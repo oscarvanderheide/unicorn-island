@@ -86,15 +86,15 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | boar (zwijn) and two piglets | rubs its side on its tree: first leaves on the piglets; a long rub, and only two snouts stick out of the heap; they shake it off; dig up a mushroom | own |
 | fox (bosvos) and wood mouse (bosmuis), the signpost's clearing | mousing: a tap on it or on one of its three ferns: listens, gathers, a high leap, nose first into the fern, only legs and brush out; comes up with a frond on its head while the mouse looks on. The next: the mouse climbs up it and sits on its head, it looks left and right. The next: looks up, curls up, the mouse on its back. The next: one eye open, the mouse runs, it stretches. No unicorn in it (`fox.js`) | own |
 | witch, harpist, woodpecker | their stories, the concert, the stuck beak | own |
-| red ladybird (lieveheersbeestje0), the beech | climbs a stalk of grass; it bends right down under it and flings it off. The next: rocks on the tip first, and goes twice as high | own |
-| yellow ladybird (1), the oak | plays dead: tips on its back, legs up, now and then one eye open. The next: it paddles and cannot get up; the next: rocks until it pops upright | own |
-| orange ladybird (2), the bluebells | creeps head first into a big bellflower and rings it from inside, legs out; then peeps out of the next bell; then rings all three, itself the clapper | own |
-| black ladybird (3), the fawn's glade | flies a round and lands with a wing hanging out like a shirt tail; goes round after it, and then both hang out; folds them away one by one | own |
-| pink ladybird (4), the landing glade | eats three greenflies, rounder with each; tries to fly, twice, falls asleep; new greenflies come | own |
-| blue caterpillar (rups0), the cabin | hangs from its twig and spins itself in; the cocoon shakes and a butterfly sits on it; it flies off over the trees; the next caterpillar climbs up | own |
-| brown caterpillar (rups1), the hedgehog's nook | stands up stiff between two twigs and is a twig; caught looking out of one eye; sways and falls flat | own |
-| lilac caterpillar (rups2), the picnic | eats a big leaf from one side, then the other, looks out through a hole in it, leaves only the rib; a new leaf comes up | own |
-| green caterpillar (rups3), the boars' glade | rolls itself up in a golden leaf and sleeps; walks off in it; comes back, is not in it any more, and the leaf springs open | own |
+| red ladybird (lieveheersbeestje0), the beech | a leap, twice head over heels; all of these creep about, do their trick where they are, and go on | own |
+| yellow ladybird (1), the oak | plays dead: tips on its back, legs up, peeps left and right; paddles, rocks, pops upright | own |
+| orange ladybird (2), the bluebells | spins like a top and staggers, giddy | own |
+| black ladybird (3), the fawn's glade | flies a round and lands with a wing hanging out like a shirt tail; goes round after it, folds it away | own |
+| pink ladybird (4), the landing glade | opens its wings and flies a hop further, as it always did (Oscar asked for it back, 2026-12-23; `ladybug.js`) | thin |
+| blue caterpillar (rups0), the cabin | spins itself in; the cocoon shakes, a butterfly flies out of it and away, and another caterpillar looks out | own |
+| brown caterpillar (rups1), the hedgehog's nook | stands up stiff and is a twig; peeps out of one eye; sways and falls flat | own |
+| lilac caterpillar (rups2), the picnic | a leaf comes down before it; three bites, and it is gone | own |
+| green caterpillar (rups3), the boars' glade | a golden leaf comes down on it; it sleeps rolled up in it, walks a way in it, and it springs open | own |
 | orange caterpillar (rups4), the witch's garden | wriggles out of its coat and has another colour under it, five in turn; the empty coat lies there a while | own |
 
 ## Meadow (wei)

@@ -1,21 +1,22 @@
-// The forest's ladybirds and caterpillars, one in each clearing, and no two do the same (Oscar, 2026-12-23: "they should all
-// do something unique. that way it feels fun to find a new one"). Each does what such a small animal really does, a step
-// further with every tap:
-//   ladybirds     0 beech      climbs a stalk of grass, which bends down under it and flings it off
-//                 1 oak        plays dead on its back, one eye open; then it cannot get up again
-//                 2 bluebells  creeps into a big bellflower and rings it from inside
+// The forest's ladybirds and caterpillars, one to a clearing. Each creeps about on its own small round, and a tap brings a trick
+// that no other one does, right where it is; then it goes on (Oscar, 2026-12-23: "they should all do something unique", "dont make them
+// stick to plants. i like them walkin around a bit. and just have them do some trick or whatever").
+//   ladybirds     0 beech      a leap, head over heels
+//                 1 oak        plays dead on its back, peeps, and has trouble getting up again
+//                 2 bluebells  spins like a top and stands there giddy
 //                 3 fawn       lands with a wing hanging out, like a shirt tail, and folds it away
-//                 4 glade      eats three greenflies and is then too round to take off
-//   caterpillars  0 cabin      spins itself in; a butterfly comes out
-//                 1 nook       stands up stiff between two twigs and is a twig
-//                 2 picnic     eats a big leaf from the edge, looks out through it, leaves the rib
-//                 3 boars      rolls itself up in a golden leaf and walks off in it
+//                 (4, the first she meets, on the landing glade, hops and flies off as it always did: ladybug.js)
+//   caterpillars  0 cabin      spins itself in; a butterfly comes out, and there was another one in there
+//                 1 nook       stands up stiff and is a twig, sways and falls flat
+//                 2 picnic     a leaf comes down and it eats it
+//                 3 boars      walks a way rolled up in a golden leaf
 //                 4 witch      wriggles out of its coat, and has another colour underneath
-// Every one is a flip book: a card with a few drawings, what it sits on drawn along with it, so nothing can slip apart.
 import { piece, ink, line, C, E, S as R, U } from './cut.js';
 
-/** one unit of a drawing in the world: much bigger than real ones, to be seen on a phone from the clearings' far cameras */
-const K = 0.0047,
+/** one unit of a drawing in the world, for the ladybirds and for the caterpillars: the size they have always had. Oscar, 2026-12-23,
+ *  when they had been drawn larger for their tricks: "i never asked you to make them bigger" */
+const LB = 0.31 / 90,
+  RUPS = 0.24 / 84,
   DARK = '#432d36',
   GREEN = '#6f9a52',
   GREEN2 = '#8db565',
@@ -54,7 +55,7 @@ function beetle(g, x, y, o) {
   g.translate(19 * (fat > 1 ? 1.1 : 1), by - 4);
   g.rotate(o.open || 0);
   g.scale(fat, fat);
-  piece(g, col[0], E(-28, -5, 33, 22));
+  piece(g, col[0], E(-28, -5, 32, 22));
   ink(g, col[1], U(E(-43, -7, 6, 6), E(-19, -9, 6, 6), E(-31, 6, 5, 5)));
   ink(g, col[2], E(-32, -20, 9, 3, -0.2));
   g.restore();
@@ -83,8 +84,7 @@ function face(g, x, y, d, shut) {
 const RED = ['#e44538', '#382632', '#ffb39b'],
   YELLOW = ['#f2c53d', '#382632', '#fff0b0'],
   ORANGE = ['#ee8a2e', '#382632', '#ffd09a'],
-  PLUM = ['#4a3542', '#e8524a', '#a98b9d'],
-  PINK = ['#f07fae', '#5a2f4a', '#ffd0e2'];
+  PLUM = ['#4a3542', '#e8524a', '#a98b9d'];
 
 /* ---------------- a caterpillar ---------------- */
 /** `pts`: its five rings' middles, tail first, the head at the last. o: c [body, dark, spot], shut, look (-1, 1), bare (no feet), up
@@ -163,253 +163,136 @@ const creep = (x, y, k) =>
     ]
   ][k].map(([a, b]) => [x + a, y - 16 + b]);
 
-/* ---------------- one bug and its book ---------------- */
-/** `big`: drawn larger, where the clearing's camera stands furthest off. `book`: { w, h, draw: [one drawing each], roam (how far it creeps to and fro at rest), gait [frames], rest: [the drawings it
- *  shows while it waits, for every stage], beats(b): [what a tap plays, for every stage], alone (seconds after which it goes on by
- *  itself; without it, it waits until she has gone) }. A beat is a list of [drawing or drawings, seconds, at its start, all through] */
-function bug(S, name, at, book) {
-  const f = S.figure(name, {
+/* ---------------- one bug, its round and its trick ---------------- */
+/** `at`: [x, z, how wide its round is]. `book`: { w, h, draw: [one drawing each], trick(b): gives the list a tap plays }. The first drawing
+ *  is the ladybird at rest, or the first three the caterpillar creeping (`b.first` moves them on: a new coat). A list has
+ *  [drawing or drawings, seconds, at its start, all through]. The drawings' middle is the bug's middle: it is turned over it */
+function bug(S, name, i, [cx, cz, radius], book) {
+  const worm = name.startsWith('rups'),
+    K = worm ? RUPS : LB,
+    f = S.figure(name, {
       w: book.w,
       h: book.h,
-      size: book.h * K * (book.big || 1),
+      size: book.h * K,
       frames: book.draw.length,
       still: true,
       thing: true,
-      // (who creeps about steps aside for her and the others; what sits on a plant stays, and the plant is solid)
-      critter: !!book.critter,
-      draw: (g, i) => book.draw[i](g)
+      critter: true,
+      draw: (g, n) => book.draw[n](g)
     }),
-    home = S.at(at);
-  [f.x, f.z] = home;
-  if (!book.critter) S.solid({ x: at[0], z: at[1], r: book.r || 0.2, of: [name] });
-  const b = { f, S, home, stage: 0, tilt: 0, face: 1, lift: 0 };
-  // (where a point of its drawing is in the world: [x, height])
-  b.point = (px, py) => [f.x + f.face * (px - book.w / 2) * K, (book.h - py) * K];
-  const beats = book.beats(b),
-    GAIT = book.gait || [0];
-  let list = null,
-    i = 0,
+    [x, z] = S.at([cx, cz]),
+    deep = worm ? 0.7 : 1,
+    b = { f, S, K, tilt: 0, lift: 0, turn: null, first: 0 };
+  let angle = i * (worm ? 2.3 : 1.7),
+    age = i * 0.37,
+    speed = 0.18,
+    rethink = 0,
+    frame = 0,
+    list = null,
+    n = 0,
     t = 0,
-    age = Math.random() * 5,
-    idle = 0,
-    way = 1,
-    pause = 1,
-    frame = 0;
-  const enter = () => {
-    t = 0;
-    const s = list[i];
-    if (s[2]) s[2]();
+    off = 0,
+    up = 0;
+  const way = i % 2 ? 1 : -1;
+  // (a caterpillar moves while it draws itself in and while it stretches, not all the time: that is what makes it creep)
+  const creepOn = (dt, k = 1) => {
+    age += dt * k;
+    const q = Math.floor(age * 3.2) % 4;
+    angle += (way * dt * k * 0.11 * [1.6, 0.2, 1.6, 0.6][q]) / radius;
+    return b.first + [0, 1, 2, 1][q];
   };
-  const play = () => {
+  /** goes on along its round during a trick, k times as fast */
+  b.walk = (dt, k) => void creepOn(dt, k);
+  f.onTap = () => {
     if (list || S.playing()) return;
-    list = beats[b.stage];
-    i = idle = 0;
-    enter();
+    list = book.trick(b);
+    n = t = 0;
+    if (list[0][2]) list[0][2]();
   };
-  const over = () => {
-    list = null;
-    b.stage = (b.stage + 1) % beats.length;
-    b.tilt = b.lift = idle = 0;
-  };
-  b.play = play;
-  f.onTap = play;
   f.act = () => {
     f.setFrame(frame);
     f.tilt = b.tilt;
+    // (turned over in the air it turns about its own middle, not its feet; in step with the drawing)
+    const a = b.turn === null ? 0 : b.turn,
+      c = 24 * K;
+    if (b.turn !== null) f.tilt = a;
+    off = Math.sin(a * f.face) * c;
+    up = c * (1 - Math.cos(a));
   };
-  const pick = (d, clock, per) => (Array.isArray(d) ? d[Math.floor(clock / per) % d.length] : d);
-  b.state = () => ({ stage: b.stage, busy: !!list, frame });
+  b.state = () => ({ busy: !!list, frame });
   b.step = dt => {
     if (S.where() !== 'bos') return;
-    age += dt;
     if (list) {
       t += dt;
-      const s = list[i];
-      frame = pick(s[0], t, 0.13);
-      if (s[3]) s[3](clamp(t / s[1]), dt);
-      if (t >= s[1]) {
-        if (++i < list.length) enter();
-        else over();
-      }
-    } else {
-      idle += dt;
-      const far = Math.hypot(S.girl.x - home[0], S.girl.z - home[1]) > 11;
-      if (b.stage && far) {
-        // (she has gone: it begins again)
-        b.stage = 0;
-        [f.x, f.z] = home;
-        if (book.reset) book.reset();
-      } else if (b.stage && book.alone && idle > book.alone) play();
-      if (book.roam && !b.stage && !list) {
-        pause -= dt;
-        if (pause < -4 - (age % 3)) pause = 1 + (age % 2);
-        if (pause > 0) frame = GAIT[0];
-        else {
-          const n = Math.floor(age * 4) % GAIT.length;
-          frame = GAIT[n];
-          f.x += way * dt * 0.1 * (book.push ? book.push[n] : 1);
-          if ((f.x - home[0]) * way > book.roam) way = -way;
-          f.face = way;
+      const [d, secs, , all] = list[n];
+      frame = Array.isArray(d) ? d[Math.floor(t / 0.13) % d.length] : d;
+      if (all) all(clamp(t / secs), dt);
+      if (t >= secs) {
+        t = 0;
+        if (++n < list.length) {
+          if (list[n][2]) list[n][2]();
+        } else {
+          list = b.turn = null;
+          b.tilt = b.lift = 0;
         }
-      } else if (!list) frame = pick(book.rest[b.stage], idle, book.slow || 0.5);
+      }
+    } else if (worm) frame = creepOn(dt);
+    else {
+      age += dt;
+      rethink -= dt;
+      if (rethink < 0) {
+        speed = Math.random() < 0.25 ? 0 : (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.22);
+        rethink = 1.2 + Math.random() * 2.5;
+      }
+      angle += dt * speed;
+      frame = 0;
     }
-    f.lift = b.lift;
-    f.floatY = f.y = (S.heightAt(f.x, f.z) ?? 0) + 0.015;
+    const nx = x + radius * Math.cos(angle),
+      nz = z + radius * deep * Math.sin(angle);
+    if (Math.abs(nx - (b.x ?? nx)) > 0.0005) f.face = nx > b.x ? 1 : -1;
+    b.x = nx;
+    f.x = nx + off + (b.dx || 0);
+    f.z = nz;
+    f.lift = b.lift + up;
+    f.floatY = f.y =
+      (S.heightAt(nx, nz) ?? 0) + (worm ? 0.02 : 0.035 + (list ? 0 : 0.012 * Math.abs(Math.sin(age * 12))));
     if (book.after) book.after(dt);
   };
   return b;
 }
 
 /* ---------------- the ladybirds ---------------- */
-// 0: the stalk of grass. `bend`: 0 upright, 1 its tip down by the ground; `at`: where on it the ladybird is, 0 to 1
-const stalk = bend => {
-  const pts = [[96, 236]];
-  for (let k = 0; k < 20; k++) {
-    const a = -Math.PI / 2 + bend * 2.45 * ((k + 1) / 20) ** 1.3,
-      [x, y] = pts[k];
-    pts.push([x + Math.cos(a) * 9.6, y + Math.sin(a) * 9.6]);
-  }
-  return pts;
-};
-const grass =
-  (bend, at = null, step = 0, open = {}) =>
-  g => {
-    const p = stalk(bend);
-    for (const [x, r] of [
-      [70, -0.5],
-      [120, 0.45],
-      [84, -0.15]
-    ])
-      piece(g, GREEN, E(x, 218, 7, 24, r), 0.5);
-    piece(g, GREEN2, U(...p.slice(1).map((q, i) => C(...p[i], ...q, 4.4))), 0.6);
-    const [x, y] = p[20],
-      a = Math.atan2(y - p[18][1], x - p[18][0]);
-    for (let i = 0; i < 5; i++) {
-      const d = i * 9 - 24,
-        s = i % 2 ? 6 : -6;
-      piece(
-        g,
-        '#d9b45f',
-        E(x + Math.cos(a) * d - Math.sin(a) * s, y + Math.sin(a) * d + Math.cos(a) * s, 10, 6, a),
-        0.4
-      );
-    }
-    if (at !== null) {
-      const i = Math.max(1, Math.round(at * 20)),
-        [bx, by] = p[i],
-        r = Math.atan2(by - p[i - 1][1], bx - p[i - 1][0]);
-      beetle(g, bx + Math.sin(r) * 4, by - Math.cos(r) * 4, { col: RED, rot: r, step, ...open });
-    } else if (at === null && step) beetle(g, 54, 234, { col: RED, step: step - 1 });
-  };
-function springer(S, name, at) {
-  const w = 300,
-    fly = S.figure(name + 'los', {
-      w: 130,
-      h: 100,
-      size: 100 * K,
-      frames: 2,
-      still: true,
-      thing: true,
-      draw: (g, i) => beetle(g, 66, 92, { col: RED, open: 0.6, beat: i })
-    });
-  fly.g.visible = false;
-  let from = [0, 0],
-    k = 0,
-    high = 0,
-    turns = 0,
-    late = 0, // (the stalk's next drawing, without it, comes a moment later)
-    tick = 0;
-  fly.act = () => {
-    fly.setFrame(tick++ % 2);
-    fly.tilt = -turns * TAU * ease(clamp(k * 1.6));
-  };
-  const off = () => {
-    late = 0;
-    fly.g.visible = false;
-  };
-  const fling = (h, n) => [
+const stand =
+  (col, o = {}) =>
+  g =>
+    beetle(g, 66, 100, { col, ...o });
+
+// 0: head over heels
+const leaper = S => ({
+  w: 132,
+  h: 106,
+  draw: [
+    stand(RED),
+    stand(RED, { shut: true, bare: true }),
+    stand(RED, { open: 0.5, beat: 0 }),
+    stand(RED, { open: 0.5, beat: 1 })
+  ],
+  trick: b => [
+    [1, 0.35, () => S.sfx.squeak()],
     [
-      [8, 9, 8, 9, 8, 9, 10],
-      0.9,
-      () => {
-        high = h;
-        turns = n;
-        late = 0.1;
-        S.sfx.boing();
+      0,
+      1.1,
+      () => S.sfx.boing(),
+      k => {
+        b.lift = 4 * 0.95 * k * (1 - k);
+        b.turn = -TAU * 2 * ease(k);
       }
     ],
-    [10, 1.1]
-  ];
-  let b;
-  const book = {
-    w,
-    h: 244,
-    draw: [
-      grass(0, null, 1),
-      grass(0, null, 2),
-      grass(0.06, 0.2, 0),
-      grass(0.12, 0.38, 1),
-      grass(0.24, 0.56, 0),
-      grass(0.42, 0.74, 1),
-      grass(0.68, 0.9, 0),
-      grass(0.92, 0.95, 1),
-      grass(-0.28),
-      grass(0.24),
-      grass(0),
-      grass(1.06, 0.95, 0, { shut: true })
-    ],
-    rest: [
-      [0, 0, 0, 1],
-      [0, 0, 1, 0]
-    ],
-    beats: () => {
-      const climb = [
-        [2, 0.4, () => S.sfx.tick()],
-        [3, 0.4, () => S.sfx.tick()],
-        [4, 0.4, () => S.sfx.tick()],
-        [5, 0.45, () => S.sfx.rustle(0.3)],
-        [6, 0.5],
-        [7, 0.6]
-      ];
-      return [
-        [...climb, [11, 0.5], ...fling(1.15, 1)],
-        // the next time it means to: it rocks on the tip first, and goes twice as high
-        [
-          ...climb,
-          ...[0, 1, 2].flatMap(i => [
-            [6, 0.2, () => S.sfx.tune(['C5', 'E5', 'G5'][i], 'musicbox', 0.12, 0.2)],
-            [i > 1 ? 11 : 7, 0.28]
-          ]),
-          ...fling(2.1, 3)
-        ]
-      ];
-    },
-    reset: off,
-    after(dt) {
-      if (late > 0 && (late -= dt) <= 0) fly.g.visible = true;
-      if (!fly.g.visible) {
-        k = 0;
-        return;
-      }
-      if (!k) from = [b.f.x + 0.42, 0.62];
-      k = Math.min(1, k + dt / 2);
-      const to = b.f.x + (54 - w / 2) * K;
-      fly.face = -1;
-      fly.x = from[0] + (to - from[0]) * ease(k);
-      fly.z = b.f.z + 0.03;
-      fly.floatY = fly.y = b.f.y;
-      fly.lift = from[1] * (1 - k) + 4 * high * k * (1 - k);
-      fly.with = b.f;
-      if (k >= 1) {
-        off();
-        S.sfx.hop();
-      }
-    }
-  };
-  b = bug(S, name, at, book);
-  fly.onTap = () => {};
-  return b;
-}
+    [1, 0.3, () => ((b.turn = null), (b.lift = 0), S.sfx.thud(0.4))],
+    [[2, 3], 0.6, () => S.sfx.flutter()],
+    [0, 0.4]
+  ]
+});
 
 // 1: dead as a doornail
 const onBack = o => g => {
@@ -430,371 +313,134 @@ const onBack = o => g => {
     }
   }
 };
-const onFeet = o => g => beetle(g, 66, 100, { col: YELLOW, ...o });
 const deadOne = S => ({
-  w: 136,
+  w: 132,
   h: 106,
   draw: [
-    onFeet({}),
-    onFeet({ step: 1 }),
-    onFeet({ bare: true, shut: true }),
+    stand(YELLOW),
+    stand(YELLOW, { bare: true, shut: true }),
     onBack({}),
     onBack({ peek: -1 }),
     onBack({ peek: 1 }),
     onBack({ kick: 1, peek: 1 }),
-    onBack({ kick: 2, peek: 1 }),
-    onFeet({ open: 0.5, beat: 0 }),
-    onFeet({ open: 0.5, beat: 1 })
+    onBack({ kick: 2, peek: 1 })
   ],
-  critter: true,
-  gait: [0, 1],
-  roam: 0.5,
-  slow: 0.75,
-  alone: 9,
-  rest: [0, [3, 3, 4, 5, 3, 3], [6, 7]],
-  beats: b => [
-    [
-      [2, 0.55, () => S.sfx.squeak()],
-      [2, 0.4, null, k => (b.tilt = -1.5 * ease(k))],
-      [3, 1.6, () => ((b.tilt = 0), S.sfx.thud(0.4))]
-    ],
-    // it has been seen: up again! but that is not so easy
-    [
-      [5, 0.8],
-      [[6, 7], 2.6, () => S.sfx.rustle(0.4), k => (b.tilt = Math.sin(k * 19) * 0.3 * (0.4 + k))]
-    ],
-    [
-      [[6, 7], 1.7, () => S.sfx.rustle(0.6), k => (b.tilt = Math.sin(k * 15.7) * 0.75 * (0.3 + k))],
-      [2, 0.3, () => S.sfx.pop(), k => ((b.tilt = 1.2 * (1 - k)), (b.lift = Math.sin(k * Math.PI) * 0.25))],
-      [[8, 9], 0.8, () => ((b.tilt = b.lift = 0), S.sfx.flutter())],
-      [0, 0.5]
-    ]
+  trick: b => [
+    [1, 0.4, () => S.sfx.squeak()],
+    [1, 0.35, null, k => (b.tilt = -1.5 * ease(k))],
+    [2, 1.7, () => ((b.tilt = 0), S.sfx.thud(0.4))],
+    // is she still there?
+    [3, 0.6],
+    [4, 0.6],
+    [2, 0.7],
+    [[5, 6], 2.6, () => S.sfx.rustle(0.5), k => (b.tilt = Math.sin(k * 25) * 0.7 * k)],
+    [1, 0.3, () => S.sfx.pop(), k => ((b.tilt = 1.2 * (1 - k)), (b.lift = Math.sin(k * Math.PI) * 0.25))],
+    [0, 0.6, () => (b.tilt = b.lift = 0)]
   ]
 });
 
-// 2: the bellflower. `sw`: how each of its three bells hangs; `ins`: which it is in, `how`: legs out (0), head out (1), as the clapper (2)
-const BELLS = [
-    [62, 70, 0.95],
-    [122, 40, 1.05],
-    [182, 74, 1.15]
-  ],
-  bells =
-    (sw, ins = -1, how = 0, o = {}) =>
-    g => {
-      for (const [x, r] of [
-        [100, -0.9],
-        [142, 0.9]
-      ])
-        piece(g, GREEN, E(x, 236, 9, 34, r), 0.5);
-      piece(
-        g,
-        GREEN2,
-        U(C(120, 246, 116, 130, 4.6), C(116, 130, 122, 30, 4.2), C(116, 130, 64, 62, 3.4), C(118, 118, 180, 66, 3.4)),
-        0.6
-      );
-      // (the one it is in hangs in front)
-      for (const i of [0, 1, 2].sort((a, b) => (a === ins) - (b === ins))) {
-        const [x, y, k] = BELLS[i];
-        g.save();
-        g.translate(x, y);
-        g.rotate(sw[i] * 0.42);
-        g.scale(k, k);
-        if (ins === i) {
-          if (how === 0) {
-            // (head first inside: its behind and its legs hang out)
-            for (const [a, c] of [
-              [-12, -20],
-              [0, 2],
-              [12, 21]
-            ])
-              piece(g, DARK, C(a, 62, c, 88, 3.4), 0.3);
-            piece(g, ORANGE[0], E(0, 58, 18, 17));
-            ink(g, ORANGE[1], U(E(-7, 64, 4.5, 4.5), E(8, 63, 4.5, 4.5)));
-          } else {
-            const d = how === 2 ? 14 : 8;
-            for (const s of [-1, 1]) piece(g, DARK, C(s * 5, 64 + d, s * 13, 92 + d, 1.9, 3), 0.2);
-            piece(g, DARK, E(0, 60 + d, 17, 18));
-            face(g, -7, 62 + d, 0, o.shut);
-            face(g, 7, 62 + d, 0, o.shut);
-          }
-        }
-        piece(
-          g,
-          i % 2 ? '#8b83dc' : '#9f95e6',
-          R([
-            [0, -8],
-            [22, 0],
-            [22, 32],
-            [36, 58],
-            [16, 52],
-            [0, 62],
-            [-16, 52],
-            [-36, 58],
-            [-22, 32],
-            [-22, 0]
-          ])
-        );
-        ink(g, '#c3bcf4', E(-10, 22, 4, 17, 0.08));
-        piece(g, GREEN, E(0, 0, 13, 7), 0.4);
-        g.restore();
-      }
-      if (o.foot != null) beetle(g, 178, 246, { col: ORANGE, step: o.foot });
-      if (o.air) beetle(g, ...o.air, { col: ORANGE, open: 0.6, beat: o.beat, rot: -0.3 });
-    };
-const ringer = S => {
-  const ding = n => () => S.sfx.tune(n, 'musicbox', 0.16, 0.5);
-  return {
-    w: 246,
-    h: 254,
-    draw: [
-      bells([0, 0, 0], -1, 0, { foot: 0 }),
-      bells([0, 0, 0], -1, 0, { foot: 1 }),
-      bells([0, 0, 0.1], -1, 0, { air: [206, 212], beat: 0 }),
-      bells([0, 0, 0], -1, 0, { air: [188, 176], beat: 1 }),
-      bells([0, 0, -1], 2, 0),
-      bells([0, 0, 1], 2, 0),
-      bells([0, 0, 0], 2, 0),
-      bells([0, -0.9, 0.2], 1, 0),
-      bells([0, 0.9, -0.1], 1, 0),
-      bells([0, 0, 0], 1, 1),
-      bells([0, 0, 0], 1, 1, { shut: true }),
-      bells([-1, -0.9, -1], 0, 2),
-      bells([1, 0.9, 1], 0, 2),
-      bells([0, 0, 0], 0, 2),
-      bells([0.3, 0, 0], -1, 0, { air: [96, 176], beat: 0 }),
-      bells([0, 0, 0], -1, 0, { air: [140, 214], beat: 1 })
-    ],
-    alone: 14,
-    rest: [[0, 0, 0, 1], [6], [9, 9, 9, 9, 10]],
-    beats: () => [
-      [
-        [2, 0.3, () => S.sfx.flutter()],
-        [3, 0.3],
-        [4, 0.36, ding('C5')],
-        [5, 0.36],
-        [4, 0.36, ding('C5')],
-        [5, 0.36],
-        [6, 0.7]
-      ],
-      [
-        [7, 0.4, ding('E5')],
-        [8, 0.4],
-        [7, 0.4, ding('E5')],
-        [8, 0.4],
-        [9, 1.1, () => S.sfx.peep()],
-        [10, 0.2]
-      ],
-      // and all three together, itself the clapper
-      [
-        ...['G5', 'E5', 'C5', 'E5', 'G5', 'C6'].map((n, i) => [i % 2 ? 12 : 11, 0.42, ding(n)]),
-        [13, 0.9],
-        [14, 0.35, () => S.sfx.flutter()],
-        [15, 0.35],
-        [0, 0.4, () => S.sfx.hop()]
-      ]
-    ]
-  };
-};
-
-// 3: a wing hangs out
-const shirt = o => g => beetle(g, 84, 104, { col: PLUM, ...o });
-const shirttail = S => ({
-  w: 156,
-  h: 110,
+// 2: a top
+const spinning = S => ({
+  w: 132,
+  h: 106,
   draw: [
-    shirt({}),
-    shirt({ step: 1 }),
-    shirt({ open: 0.6, beat: 0 }),
-    shirt({ open: 0.6, beat: 1 }),
-    shirt({ tail: 1 }),
-    shirt({ tail: 1, back: true }),
-    shirt({ tail: 2 }),
-    shirt({ tail: 2, back: true }),
-    shirt({ tail: 2, open: 0.35, shut: true }),
-    shirt({ tail: 1, open: 0.35, shut: true }),
-    shirt({ shut: true })
+    stand(ORANGE),
+    stand(ORANGE, { bare: true, shut: true }),
+    stand(ORANGE, { shut: true }),
+    stand(ORANGE, { step: 1 })
   ],
-  critter: true,
-  gait: [0, 1],
-  roam: 0.45,
-  slow: 1.1,
-  alone: 11,
-  rest: [0, [4, 5], [6, 7, 7]],
-  beats: b => {
-    let x0 = 0,
-      face = 1;
+  trick: b => {
+    const face = b.f.face;
     return [
+      [1, 0.4, () => S.sfx.squeak()],
+      // (its card turns round on its middle: seen from the side it is narrow)
       [
-        [
-          [2, 3],
-          1.9,
-          () => {
-            x0 = b.f.x;
-            S.sfx.flutter();
-          },
-          k => {
-            // once round, over its own place, and down where it was
-            const a = k * TAU,
-              x = x0 + Math.sin(a) * 0.55;
-            b.f.face = Math.cos(a) > 0 ? 1 : -1;
-            b.f.x = x;
-            b.lift = Math.sin(k * Math.PI) * 0.95;
-          }
-        ],
-        [4, 0.8, () => ((b.lift = 0), S.sfx.hop())],
-        [5, 0.9, () => S.sfx.squeak()]
+        1,
+        2.2,
+        () => S.sfx.whirr(),
+        k => ((b.f.face = face * Math.cos(k * TAU * 6) || 0.05), (b.lift = 0.05 * Math.sin(k * Math.PI)))
       ],
-      // it goes after it, round and round, and then there are two
-      [
-        [
-          [4, 5],
-          2.0,
-          () => {
-            face = b.f.face;
-            S.sfx.rustle(0.4);
-          },
-          k => (b.f.face = Math.floor(k * 8) % 2 ? -face : face)
-        ],
-        [6, 0.7, () => S.sfx.pop()],
-        [7, 0.9]
-      ],
-      // and tucks them in, one and the other
-      [
-        [8, 0.6, () => S.sfx.click(), k => (b.tilt = Math.sin(k * 25) * 0.09)],
-        [9, 0.6, () => S.sfx.click(), k => (b.tilt = Math.sin(k * 25) * 0.09)],
-        [10, 0.5, () => ((b.tilt = 0), S.sfx.click())],
-        [0, 0.35, () => S.sfx.peep(), k => (b.lift = Math.sin(k * Math.PI) * 0.14)],
-        [0, 0.5]
-      ]
+      [[2, 3], 1.7, () => ((b.f.face = face), (b.lift = 0)), k => (b.tilt = Math.sin(k * 14) * 0.3 * (1 - k))],
+      [0, 0.4, () => ((b.tilt = 0), S.sfx.hop())]
     ];
   }
 });
 
-// 4: the greenflies on their stem, and who eats them
-const flies =
-  (left, o = {}, mouth = 0) =>
-  g => {
-    piece(g, GREEN, U(E(196, 164, 8, 30, 0.9), E(150, 170, 8, 24, -0.8)), 0.5);
-    piece(g, GREEN2, U(C(172, 184, 168, 110, 5), C(168, 110, 178, 40, 4.4)), 0.6);
-    piece(g, '#f3e3a0', U(E(166, 32, 11, 11), E(190, 32, 11, 11), E(178, 20, 11, 11), E(178, 44, 11, 11)), 0.5);
-    piece(g, '#e0a83f', E(178, 32, 8, 8), 0.4);
-    // (they sit up the stem, the lowest is eaten first)
-    for (let i = 3 - left; i < 3; i++) {
-      const [x, y] = [
-        [156, 144],
-        [154, 113],
-        [158, 82]
-      ][i];
-      piece(g, '#b9dc62', E(x, y, 13, 11), 0.5);
-      piece(g, '#b9dc62', E(x - 11, y - 5, 8, 8), 0.4);
-      ink(g, '#33262e', E(x - 14, y - 6, 2.4, 2.8));
-    }
-    const up = mouth ? -0.62 : 0;
-    if (!o.none) beetle(g, mouth ? 104 : 72, mouth ? 178 : 182, { col: PINK, rot: up, ...o });
-  };
-const eater = S => {
-  const fat = [1, 1.14, 1.3, 1.5];
-  return {
-    w: 224,
-    h: 190,
-    big: 1.75,
-    r: 0.3,
-    draw: [
-      flies(3),
-      flies(3, { step: 1 }),
-      flies(2, { fat: fat[1] }),
-      flies(1, { fat: fat[2] }),
-      flies(0, { fat: fat[3] }),
-      flies(3, { step: 1 }, 1),
-      flies(2, { fat: fat[1], step: 1 }, 1),
-      flies(1, { fat: fat[2], step: 1 }, 1),
-      flies(0, { fat: fat[3], open: 0.5, beat: 0 }),
-      flies(0, { fat: fat[3], open: 0.5, beat: 1 }),
-      flies(0, { fat: fat[3], shut: true, bare: true }),
-      flies(1, { fat: fat[1] }),
-      flies(2)
-    ],
-    slow: 0.6,
-    rest: [[0, 0, 1], 2, 3, 4, 10],
-    beats: b => [
-      ...[5, 6, 7].map((d, i) => [
-        [d, 0.5],
-        [[d, i + 2], 0.8, () => S.sfx.munch()],
-        [i + 2, 0.4, () => (i > 1 ? S.sfx.burp() : S.sfx.pop())]
-      ]),
-      // up! ... no
+// 3: a wing hangs out
+const shirt = o => g => beetle(g, 84, 104, { col: PLUM, ...o });
+const shirttail = S => ({
+  w: 168,
+  h: 110,
+  draw: [
+    shirt({}),
+    shirt({ open: 0.6, beat: 0 }),
+    shirt({ open: 0.6, beat: 1 }),
+    shirt({ tail: 1 }),
+    shirt({ tail: 1, back: true }),
+    shirt({ tail: 1, open: 0.35, shut: true }),
+    shirt({ shut: true })
+  ],
+  trick: b => {
+    let face = 1;
+    return [
       [
-        [[8, 9], 1.0, () => S.sfx.flutter(), k => (b.tilt = Math.sin(k * 40) * 0.02)],
-        [4, 0.7],
-        [[8, 9], 1.7, () => S.sfx.flutter(), k => (b.tilt = Math.sin(k * 60) * 0.035)],
-        [10, 1.2, () => ((b.tilt = 0), S.sfx.thud(0.6))],
-        [10, 0.8, () => S.sfx.snore()]
+        [1, 2],
+        1.7,
+        () => S.sfx.flutter(),
+        k => {
+          // once round, over its own place, and down where it was
+          const a = k * TAU;
+          b.f.face = Math.cos(a) > 0 ? 1 : -1;
+          b.dx = Math.sin(a) * 0.5;
+          b.lift = Math.sin(k * Math.PI) * 0.9;
+        }
       ],
-      // slept it off, and there are new ones
-      [
-        [11, 0.6, () => S.sfx.peep()],
-        [12, 0.6, () => S.sfx.peep()],
-        [0, 0.6, () => S.sfx.peep()]
-      ]
-    ]
-  };
-};
+      [3, 0.6, () => ((b.dx = b.lift = 0), S.sfx.hop())],
+      [4, 0.9, () => ((face = b.f.face), S.sfx.squeak())],
+      // it goes after it, round and round
+      [3, 1.4, () => S.sfx.rustle(0.4), k => (b.f.face = Math.floor(k * 6) % 2 ? face : -face)],
+      [5, 0.9, () => ((b.f.face = face), S.sfx.click()), k => (b.tilt = Math.sin(k * 38) * 0.09)],
+      [6, 0.5, () => ((b.tilt = 0), S.sfx.click())],
+      [0, 0.35, () => S.sfx.peep(), k => (b.lift = Math.sin(k * Math.PI) * 0.12)]
+    ];
+  }
+});
 
 /* ---------------- the caterpillars ---------------- */
 const LIME = ['#a8cf5f', '#8fb54d', '#f2c65c'],
   BROWN = ['#b98f62', '#a37a50', '#e8cf9a'],
   LILAC = ['#b99ae0', '#a283cc', '#f2a7c0'],
   SKY = ['#7fc0d8', '#65a8c4', '#fff0b0'];
+const walks = (x, y, c) => [0, 1, 2].map(k => g => worm(g, creep(x, y, k), { c }));
 
-// 0: its cocoon on a forked twig
-const fork = g => {
-  piece(
-    g,
-    '#8d6a48',
-    U(C(58, 232, 66, 120, 8, 6), C(66, 120, 60, 34, 6, 4), C(66, 116, 176, 78, 5.4, 4), C(62, 64, 30, 40, 4, 3)),
-    0.7
-  );
-  piece(
-    g,
-    GREEN2,
-    U(E(48, 26, 16, 8, 0.7), E(76, 22, 16, 8, -0.7), E(22, 32, 14, 7, 0.4), E(190, 70, 15, 8, -0.4)),
-    0.6
-  );
-};
-const silk = (g, k, rot = 0, open = false) => {
+// 0: its cocoon
+const silk = (g, rot = 0, o = {}) => {
   g.save();
-  g.translate(128, 98);
+  g.translate(70, 104);
   g.rotate(rot);
-  piece(g, '#f1e6cf', C(0, -4, 0, 12, 2.5), 0.3);
+  if (o.out) head(g, 0, -84, SKY, {});
   piece(
     g,
     '#f1e6cf',
-    R(
-      [
-        [0, 4],
-        [22, 18],
-        [25, 50],
-        [14, 84],
-        [0, 96],
-        [-14, 84],
-        [-25, 50],
-        [-22, 18]
-      ].map(([x, y]) => [x * k, y])
-    )
+    R([
+      [0, 4],
+      [24, -4],
+      [28, -36],
+      [16, -72],
+      [0, -84],
+      [-16, -72],
+      [-28, -36],
+      [-24, -4]
+    ])
   );
-  for (const y of [28, 44, 60, 76])
+  for (const y of [-16, -32, -48, -64])
     line(g, '#d2bf9a', 2.4, [
-      [-17 * k, y],
+      [-18, y],
       [0, y + 6],
-      [17 * k, y - 2]
+      [18, y - 2]
     ]);
-  if (open) ink(g, '#6b5445', E(0, 62, 10, 24));
+  if (o.face) head(g, 0, -50, SKY, {});
   g.restore();
-};
-const onBough = k => {
-  // (along the bough, which slants up a little)
-  const p = creep(122, 102, k);
-  return p.map(([x, y]) => [x, y - (x - 122) * 0.33]);
 };
 const wings = (g, x, y, k, col, col2) => {
   for (const s of [-1, 1]) {
@@ -806,399 +452,179 @@ const wings = (g, x, y, k, col, col2) => {
   for (const s of [-1, 1]) piece(g, DARK, C(x, y - 24, x + s * 10, y - 44, 1.7, 3), 0.2);
   piece(g, DARK, E(x, y - 24, 8, 8), 0.4);
 };
-function spinner(S, name, at) {
+function spinner(S, name, i, at) {
   const moth = S.figure(name + 'vlinder', {
     w: 124,
     h: 104,
-    size: 104 * K,
+    size: 104 * RUPS,
     frames: 3,
     still: true,
     thing: true,
-    draw: (g, i) => wings(g, 62, 56, [1, 0.6, 0.2][i], '#7fc0d8', '#f2a7c0')
+    draw: (g, n) => wings(g, 62, 56, [1, 0.6, 0.2][n], '#7fc0d8', '#f2a7c0')
   });
   moth.g.visible = false;
+  moth.noAside = true;
   let b,
-    mode = null, // sits on its cocoon, flies off
-    k = 0,
-    clock = 0;
-  moth.act = () =>
-    moth.setFrame(
-      mode === 'fly' ? [0, 1, 2, 1][Math.floor(clock * 14) % 4] : [0, 0, 1, 2, 1][Math.floor(clock * 3) % 5]
-    );
-  const worms = k => g => {
-    fork(g);
-    worm(g, onBough(k), { c: SKY });
-  };
-  const book = {
-    w: 214,
-    h: 240,
+    k = -1,
+    from = [0, 0, 0];
+  moth.act = tick => moth.setFrame([0, 1, 2, 1][tick % 4]);
+  return (b = bug(S, name, i, at, {
+    w: 140,
+    h: 128,
     draw: [
-      worms(0),
-      worms(1),
-      worms(2),
-      g => {
-        fork(g);
-        worm(
-          g,
-          [
-            [128, 104],
-            [128, 122],
-            [130, 141],
-            [136, 158],
-            [148, 170]
-          ],
-          { c: SKY, bare: true }
-        );
-      },
-      g => {
-        fork(g);
-        silk(g, 1);
-        head(g, 128, 122, SKY, {});
-      },
-      g => (fork(g), silk(g, 1)),
-      g => (fork(g), silk(g, 1.04, 0.2)),
-      g => (fork(g), silk(g, 1.04, -0.2)),
-      g => (fork(g), silk(g, 0.8, 0, true)),
-      // (the next one climbs up the stem)
-      g => {
-        fork(g);
-        worm(
-          g,
-          [
-            [44, 214],
-            [47, 195],
-            [48, 176],
-            [50, 157],
-            [52, 139]
-          ],
-          { c: SKY, bare: true, up: true }
-        );
-      },
-      fork
+      ...walks(70, 124, SKY),
+      g => silk(g, 0, { face: true }),
+      g => silk(g),
+      g => silk(g, 0.16),
+      g => silk(g, -0.16),
+      g => silk(g, 0, { out: true })
     ],
-    slow: 0.45,
-    rest: [[0, 0, 1, 2, 1], [5], 8, 10],
-    beats: () => [
+    trick: () => [
+      [2, 0.4, () => S.sfx.squeak()],
+      [[2, 3], 0.8, () => S.sfx.rustle(0.4)],
+      [3, 0.7],
+      [4, 1.0, () => S.sfx.pop()],
+      [[5, 6], 1.2, () => S.sfx.knock()],
       [
-        [[1, 2], 0.6],
-        [3, 1.0, () => S.sfx.squeak()],
-        [[3, 4], 1.0, () => S.sfx.rustle(0.4)],
-        [4, 0.8],
-        [5, 0.8, () => S.sfx.pop()]
+        4,
+        2.2,
+        () => {
+          k = 0;
+          from = [b.f.x, b.f.y, b.f.z];
+          moth.g.visible = true;
+          S.sfx.chime();
+          S.sfx.flutter();
+        }
       ],
-      [
-        [[6, 7], 1.0, () => S.sfx.knock()],
-        [5, 0.7],
-        [[6, 7], 1.2, () => S.sfx.rustle(0.7)],
-        [
-          8,
-          1.8,
-          () => {
-            mode = 'sit';
-            k = 0;
-            moth.g.visible = true;
-            S.sfx.chime();
-          }
-        ]
-      ],
-      [
-        [
-          8,
-          4.2,
-          () => {
-            mode = 'fly';
-            k = 0;
-            S.sfx.flutter();
-          }
-        ],
-        [10, 0.6]
-      ],
-      [
-        [9, 1.3, () => S.sfx.peep()],
-        [0, 0.4]
-      ]
+      // and there was another one in there
+      [7, 1.2, () => S.sfx.peep()],
+      [2, 0.4, () => S.sfx.pop(), q => (b.lift = Math.sin(q * Math.PI) * 0.15)]
     ],
-    alone: 9,
-    reset() {
-      mode = null;
-      moth.g.visible = false;
-    },
     after(dt) {
-      if (!mode) return;
-      clock += dt;
-      const [x, y] = b.point(128, 176);
-      moth.floatY = moth.y = b.f.y;
-      moth.with = b.f;
-      if (mode === 'sit') {
-        moth.x = x;
-        moth.z = b.f.z + 0.04;
-        moth.lift = y;
-        return;
-      }
+      if (k < 0) return;
       // up in a widening spiral, away over the trees
       k = Math.min(1, k + dt / 4.2);
       const a = k * TAU * 1.75,
-        r = 0.9 * Math.min(1, k * 3) + k * 0.6;
-      moth.x = x + Math.sin(a) * r;
-      moth.z = b.f.z + 0.04 - k * 0.8;
-      moth.lift = y + ease(k) * 4.6;
-      if (k >= 1) book.reset();
+        r = 0.8 * Math.min(1, k * 3) + k * 0.6;
+      moth.x = from[0] + Math.sin(a) * r;
+      moth.floatY = moth.y = from[1];
+      moth.z = from[2] + 0.04 - k * 0.8;
+      moth.lift = 0.2 + ease(k) * 4.8;
+      moth.with = b.f;
+      if (k >= 1) {
+        k = -1;
+        moth.g.visible = false;
+      }
     }
-  };
-  return (b = bug(S, name, at, book));
+  }));
 }
 
-// 1: a twig between twigs. Its two neighbours are real ones
-const twigs = g => {
-  piece(g, BROWN[1], U(C(44, 176, 38, 66, 9, 7), C(40, 104, 20, 76, 5, 3.5)), 0.6);
-  piece(g, BROWN[0], U(C(150, 176, 158, 78, 9, 7), C(155, 118, 176, 94, 5, 3.5)), 0.6);
-  piece(g, GREEN2, U(E(14, 68, 13, 7, 0.7), E(184, 86, 13, 7, -0.6)), 0.5);
-};
-const twigged = (pts, o) => g => {
-  twigs(g);
-  worm(g, pts, { c: BROWN, ...o });
-};
-const POLE = d => [0, 1, 2, 3, 4].map(i => [98 + d * i * i * 0.9, 160 - i * 19]);
+// 1: a twig
+const POLE = d => [0, 1, 2, 3, 4].map(n => [70 + d * n * n * 0.9, 134 - n * 19]),
+  twig = (d, o) => g => worm(g, POLE(d), { c: BROWN, twig: true, up: true, bare: true, ...o });
 const stiff = S => ({
-  w: 200,
-  h: 180,
-  big: 1.2,
+  w: 140,
+  h: 154,
   draw: [
-    twigged(creep(98, 176, 0)),
-    twigged(creep(98, 176, 1)),
-    twigged(creep(98, 176, 2)),
-    twigged(
-      [
-        [76, 160],
-        [94, 158],
-        [107, 144],
-        [112, 125],
-        [112, 106]
-      ],
-      { up: true, bare: true }
-    ),
-    twigged(POLE(0.15), { twig: true, up: true, bare: true, shut: true }),
-    twigged(POLE(0.15), { twig: true, up: true, bare: true, wink: true, look: -1 }),
-    twigged(POLE(0.15), { twig: true, up: true, bare: true, wink: true, look: 1 }),
-    twigged(POLE(1.6), { twig: true, up: true, bare: true }),
-    twigged(POLE(-1.6), { twig: true, up: true, bare: true })
+    ...walks(70, 150, BROWN),
+    g =>
+      worm(
+        g,
+        [
+          [48, 134],
+          [66, 132],
+          [79, 118],
+          [84, 99],
+          [84, 80]
+        ],
+        { c: BROWN, up: true, bare: true }
+      ),
+    twig(0.15, { shut: true }),
+    twig(0.15, { wink: true, look: -1 }),
+    twig(0.15, { wink: true, look: 1 }),
+    twig(1.6),
+    twig(-1.6)
   ],
-  slow: 0.5,
-  alone: 10,
-  rest: [
-    [0, 0, 1, 2, 1, 0],
-    [4, 4, 4, 5, 4, 4, 6],
-    [4, 4, 5, 6]
-  ],
-  beats: () => [
-    [
-      [3, 0.3, () => S.sfx.squeak()],
-      [4, 1.6, () => S.sfx.click()]
-    ],
-    // caught looking
-    [
-      [5, 0.7, () => S.sfx.peep()],
-      [6, 0.7],
-      [4, 0.9, () => S.sfx.click()]
-    ],
-    // so stiff for so long: it sways, further and further, and down it goes
-    [
-      [7, 0.4, () => S.sfx.rustle(0.3)],
-      [8, 0.4],
-      [7, 0.45, () => S.sfx.rustle(0.3)],
-      [8, 0.4],
-      [3, 0.2],
-      [0, 0.9, () => S.sfx.thud(0.5)]
-    ]
+  trick: () => [
+    [3, 0.3, () => S.sfx.squeak()],
+    [4, 1.6, () => S.sfx.click()],
+    [5, 0.7, () => S.sfx.peep()],
+    [6, 0.7],
+    [4, 0.8, () => S.sfx.click()],
+    // so stiff for so long: it sways, and down it goes
+    [7, 0.4, () => S.sfx.rustle(0.3)],
+    [8, 0.4],
+    [7, 0.4, () => S.sfx.rustle(0.3)],
+    [8, 0.4],
+    [3, 0.2],
+    [0, 0.9, () => S.sfx.thud(0.5)]
   ]
 });
 
-// 2: the leaf. `bites`: [x, y, r] out of its edge
-const LEAF = [];
-for (let i = 0; i < 72; i++) {
-  // (a big round leaf with a point at its top)
-  const a = (i / 72) * TAU,
-    s = Math.sin(a),
-    c = Math.cos(a);
-  LEAF.push([112 + c * 74 * (1 - 0.16 * Math.max(0, s) ** 2), 100 + s * 80 - (s < 0 ? 12 * (-s) ** 6 : 0)]);
-}
-const BITES = [
-  [44, 126, 26],
-  [38, 92, 24],
-  [62, 62, 25],
-  [158, 38, 27],
-  [184, 72, 26],
-  [186, 112, 25]
-];
-const leaf =
-  (n, more = () => {}, size = 1) =>
+// 2: a leaf comes down, and goes
+const leaf = (x, y, rot, left) => g => {
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  // (three bites, from the caterpillar's side)
+  const edge = [-24, -8, 6, 18][3 - left];
+  piece(
+    g,
+    '#79b356',
+    R([
+      [edge, -12],
+      [6 + edge / 3, -19],
+      [24, -10],
+      [31, 0],
+      [24, 10],
+      [6 + edge / 3, 19],
+      [edge, 12],
+      [edge + 9, 0]
+    ])
+  );
+  line(g, '#c5d98c', 3, [
+    [edge + 10, 0],
+    [26, 0]
+  ]);
+  g.restore();
+};
+const gnaw =
+  (l, k, o = {}) =>
   g => {
-    piece(g, GREEN2, U(C(112, 236, 112, 170, 6, 5), E(88, 226, 24, 7, 0.4), E(138, 226, 24, 7, -0.4)), 0.6);
-    g.save();
-    g.translate(112, 184);
-    g.scale(size, size);
-    g.translate(-112, -184);
-    if (n === 'rib') {
-      piece(g, '#c5d98c', C(112, 184, 112, 26, 5, 2.6), 0.6);
-      for (const [y, l] of [
-        [150, 34],
-        [118, 40],
-        [86, 36],
-        [58, 24]
-      ])
-        piece(g, '#c5d98c', U(C(112, y, 112 - l, y - 24, 3, 2), C(112, y, 112 + l, y - 24, 3, 2)), 0.4);
-    } else {
-      const eaten = BITES.slice(0, n),
-        // (a point within a bite is pushed back to the bite's edge, towards the leaf's middle)
-        pts = LEAF.map(([x, y]) => {
-          for (const [bx, by, r] of eaten) {
-            if (Math.hypot(x - bx, y - by) >= r) continue;
-            const a = Math.atan2(y - 100, x - 112),
-              dx = -Math.cos(a),
-              dy = -Math.sin(a),
-              q = (x - bx) * dx + (y - by) * dy,
-              c = (x - bx) ** 2 + (y - by) ** 2 - r * r,
-              s = -q + Math.sqrt(Math.max(0, q * q - c));
-            x += dx * s;
-            y += dy * s;
-          }
-          return [x, y];
-        });
-      piece(g, '#79b356', c => {
-        c.moveTo(...pts[0]);
-        for (const p of pts) c.lineTo(...p);
-        c.closePath();
-      });
-      line(g, '#c5d98c', 4, [
-        [112, 182],
-        [112, 34]
-      ]);
-      for (const [y, l] of [
-        [150, 30],
-        [118, 34],
-        [86, 28]
-      ])
-        for (const s of [-1, 1])
-          line(g, '#c5d98c', 2.6, [
-            [112, y],
-            [112 + s * l, y - 20]
-          ]);
-    }
-    g.restore();
-    more(g);
+    if (l) l(g);
+    worm(g, creep(110, 124, k), { c: LILAC, ...o });
   };
-const LEFT = o => g =>
-    worm(
-      g,
-      [
-        [94, 214],
-        [76, 206],
-        [58, 194],
-        [44, 178],
-        [38, 160]
-      ],
-      { c: LILAC, bare: true, up: true, ...o }
-    ),
-  RIGHT = o => g =>
-    worm(
-      g,
-      [
-        [130, 214],
-        [150, 206],
-        [168, 194],
-        [180, 178],
-        [186, 160]
-      ],
-      { c: LILAC, bare: true, up: true, ...o }
-    ),
-  THROUGH = o => g => {
-    ink(g, '#3f6b38', E(112, 104, 31, 31));
-    head(g, 112, 106, LILAC, o);
-  },
-  FAT = o => g => worm(g, creep(112, 236, 0), { c: LILAC, bare: true, ...o });
 const gnawer = S => ({
-  w: 224,
-  h: 242,
-  big: 1.25,
+  w: 220,
+  h: 128,
   draw: [
-    leaf(0, LEFT({})),
-    leaf(0, LEFT({ look: 1 })),
-    leaf(1, LEFT({ chew: true })),
-    leaf(3, LEFT({ shut: true })),
-    leaf(4, RIGHT({ chew: true })),
-    leaf(6, RIGHT({ shut: true })),
-    leaf(6),
-    leaf(6, THROUGH({})),
-    leaf(6, THROUGH({ look: -1 })),
-    leaf(6, THROUGH({ look: 1, chew: true })),
-    leaf('rib', FAT({})),
-    leaf('rib', FAT({ shut: true })),
-    leaf(0, FAT({}), 0.3),
-    leaf(0, FAT({}), 0.7)
+    ...walks(110, 124, LILAC),
+    gnaw(leaf(186, 26, -0.4, 3), 0),
+    gnaw(leaf(178, 64, 0.4, 3), 0),
+    gnaw(leaf(184, 104, 0, 3), 0),
+    gnaw(leaf(184, 104, 0, 2), 0, { chew: true }),
+    gnaw(leaf(184, 104, 0, 1), 0, { chew: true }),
+    gnaw(null, 0, { chew: true }),
+    gnaw(null, 1, { shut: true })
   ],
-  slow: 0.7,
-  rest: [[0, 0, 1], 3, 5, [7, 8, 7, 9], [10, 11, 11]],
-  beats: () => {
+  trick: () => {
     const munch = () => S.sfx.munch();
     return [
-      [
-        [2, 0.35, munch],
-        [3, 0.4],
-        [2, 0.35, munch],
-        [3, 0.5]
-      ],
-      [
-        [4, 0.35, munch],
-        [5, 0.4],
-        [4, 0.35, munch],
-        [5, 0.5]
-      ],
-      // where has it gone? ... peekaboo
-      [
-        [6, 1.3, () => S.sfx.nibble()],
-        [7, 1.2, () => (S.sfx.pop(), S.sfx.peep())],
-        [9, 0.4]
-      ],
-      [
-        [9, 0.5, munch],
-        [7, 0.3],
-        [9, 0.5, munch],
-        [10, 1.0, () => S.sfx.burp()]
-      ],
-      // a new leaf comes up
-      [
-        [12, 0.6, () => S.sfx.rustle(0.5)],
-        [13, 0.6],
-        [0, 0.5, () => S.sfx.pop()]
-      ]
+      [3, 0.35, () => S.sfx.rustle(0.4)],
+      [4, 0.35],
+      [5, 0.7],
+      [6, 0.45, munch],
+      [6, 0.2],
+      [7, 0.5, munch],
+      [8, 0.5, munch],
+      [9, 1.1, () => S.sfx.burp()]
     ];
   }
 });
 
-// 3: rolled up in a leaf that fell from the boars' golden tree
+// 3: rolled up in a leaf
 const GOLD = '#e3b94c',
   GOLD2 = '#c99a35';
-const flatLeaf = g => {
-  piece(g, GOLD2, C(150, 92, 176, 84, 3), 0.4);
-  piece(
-    g,
-    GOLD,
-    R([
-      [12, 94],
-      [38, 80],
-      [92, 76],
-      [140, 82],
-      [162, 92],
-      [140, 102],
-      [92, 106],
-      [38, 104]
-    ])
-  );
-  line(g, GOLD2, 3, [
-    [30, 93],
-    [150, 92]
-  ]);
-};
 const roll =
   (o = {}) =>
   g => {
@@ -1229,80 +655,65 @@ const roll =
     if (!o.empty && !o.out) head(g, 124, y - 1, LIME, o);
   };
 const roller = S => ({
-  w: 184,
+  w: 168,
   h: 112,
   draw: [
-    g => (flatLeaf(g), worm(g, creep(84, 98, 0), { c: LIME })),
-    g => (flatLeaf(g), worm(g, creep(84, 98, 1), { c: LIME })),
-    g => (flatLeaf(g), worm(g, creep(84, 98, 2), { c: LIME })),
+    ...walks(84, 108, LIME),
+    // (the leaf comes down on it)
     g => {
-      worm(g, creep(84, 98, 0), { c: LIME, shut: true });
+      worm(g, creep(84, 108, 0), { c: LIME });
       piece(
         g,
         GOLD,
         R([
-          [20, 100],
-          [22, 72],
-          [60, 58],
-          [104, 62],
-          [112, 84],
-          [108, 102],
-          [60, 106]
+          [36, 26],
+          [62, 12],
+          [110, 14],
+          [134, 30],
+          [104, 42],
+          [60, 42]
         ])
       );
       line(g, GOLD2, 3, [
-        [34, 86],
-        [100, 84]
+        [52, 27],
+        [118, 28]
       ]);
+    },
+    g => {
+      worm(g, creep(84, 108, 0), { c: LIME, shut: true });
+      piece(
+        g,
+        GOLD,
+        R([
+          [20, 104],
+          [22, 76],
+          [60, 62],
+          [104, 66],
+          [112, 88],
+          [108, 106],
+          [60, 110]
+        ])
+      );
     },
     roll(),
     roll({ shut: true }),
     roll({ step: 0 }),
     roll({ step: 1 }),
-    roll({ empty: true }),
-    roll({ step: 0, look: 1 })
+    roll({ empty: true })
   ],
-  slow: 0.55,
-  alone: 12,
-  rest: [
-    [0, 0, 1, 2, 1],
-    [4, 5, 5, 5],
-    [4, 4, 9]
-  ],
-  beats: b => {
-    let x0 = 0;
-    return [
-      [
-        [2, 0.3],
-        [3, 0.5, () => S.sfx.rustle(0.6)],
-        [4, 0.5, () => S.sfx.rustle(0.6), k => (b.tilt = Math.sin(k * 12) * 0.12)],
-        [5, 0.9, () => ((b.tilt = 0), S.sfx.snore())]
-      ],
-      // up, and off, coat and all
-      [
-        [9, 0.6, () => S.sfx.pop()],
-        [[6, 7], 2.8, () => ((x0 = b.f.x), (b.f.face = 1), S.sfx.rustle(0.4)), k => (b.f.x = x0 + 0.75 * k)],
-        [4, 0.4]
-      ],
-      // back again, faster; it is not in it any more ... and the leaf springs open
-      [
-        [
-          [6, 7],
-          1.7,
-          () => ((x0 = b.f.x), (b.f.face = -1), S.sfx.rustle(0.6)),
-          k => (b.f.x = x0 + (b.home[0] - x0) * k)
-        ],
-        [4, 0.4],
-        [8, 1.1, () => S.sfx.squeak()],
-        [3, 0.25, () => S.sfx.boing()],
-        [2, 0.4, () => (b.f.face = 1), k => (b.lift = Math.sin(k * Math.PI) * 0.22)],
-        [0, 0.5, () => S.sfx.hop()]
-      ]
-    ];
-  }
+  trick: b => [
+    [3, 0.5, () => S.sfx.rustle(0.4)],
+    [4, 0.4, () => S.sfx.rustle(0.6)],
+    [6, 1.1, () => S.sfx.snore(), k => (b.tilt = Math.sin(k * 12) * 0.06)],
+    [5, 0.5, () => ((b.tilt = 0), S.sfx.pop())],
+    // off it goes, leaf and all
+    [[7, 8], 2.6, () => S.sfx.rustle(0.4), (k, dt) => b.walk(dt, 2.5)],
+    [9, 0.8, () => S.sfx.squeak()],
+    [2, 0.4, () => S.sfx.boing(), k => (b.lift = Math.sin(k * Math.PI) * 0.2)]
+  ]
 });
 
-// 4: a new coat under the old one. Its coats, in turn; the last has all the colours
+// 4: a new coat under the old one. Its coats, in turn
 const COATS = [
   ['#efb34a', '#d99a37', '#8d5a9a'],
   ['#f07fae', '#ffd0e2', '#a13f6e'],
@@ -1310,96 +721,89 @@ const COATS = [
   ['#5a4a68', '#8a78a0', '#ffe27a'],
   ['#e8645a', '#f2c53d', '#fff6d8']
 ];
-const SHEDS = 4;
-function changer(S, name, at) {
+const SHEDS = 4,
+  POSES = 6;
+function changer(S, name, i, at) {
   // (the empty coat, lying where it wriggled out: rings gone flat)
   const old = S.figure(name + 'jasje', {
     w: 120,
     h: 40,
-    size: 40 * K * 1.35,
+    size: 40 * RUPS,
     frames: COATS.length,
     still: true,
     thing: true,
-    draw: (g, i) => {
+    draw: (g, n) => {
       for (let k = 0; k < 4; k++)
-        piece(g, COATS[i][k % 2], E(24 + k * 23, 27 - (k % 2) * 4, 15, 8, k % 2 ? 0.2 : -0.15), 0.5);
-      ink(g, COATS[i][2], U(E(24, 26, 3, 2), E(47, 22, 3, 2), E(70, 26, 3, 2), E(93, 22, 3, 2)));
+        piece(g, COATS[n][k % 2], E(24 + k * 23, 27 - (k % 2) * 4, 15, 8, k % 2 ? 0.2 : -0.15), 0.5);
+      ink(g, COATS[n][2], U(E(24, 26, 3, 2), E(47, 22, 3, 2), E(70, 26, 3, 2), E(93, 22, 3, 2)));
     }
   });
   old.g.visible = false;
-  old.onTap = () => b.play();
   let b,
     coat = 0,
+    lying = 0,
     left = 0;
-  const draw = [];
-  COATS.forEach((c, i) => {
-    const next = COATS[(i + 1) % COATS.length];
-    for (const k of [0, 1, 2]) draw.push(g => worm(g, creep(70, 82, k), { c }));
-    draw.push(g => worm(g, creep(70, 82, 1), { c, shut: true }));
-    draw.push(g => worm(g, creep(70, 82, 0), { c, next, from: 3 }));
-    draw.push(g => worm(g, creep(70, 82, 2), { c, next, from: 1 }));
+  old.act = () => old.setFrame(lying);
+  const draw = COATS.flatMap((c, n) => {
+    const next = COATS[(n + 1) % COATS.length];
+    return [
+      ...walks(70, 82, c),
+      g => worm(g, creep(70, 82, 1), { c, shut: true }),
+      g => worm(g, creep(70, 82, 0), { c, next, from: 3 }),
+      g => worm(g, creep(70, 82, 2), { c, next, from: 1 })
+    ];
   });
-  const N = 6,
-    sheds = Array.from({ length: COATS.length }, (_, i) => [
-      [[i * N, i * N + 3], 1.2, () => S.sfx.squeak(), k => (b.tilt = Math.sin(k * 38) * 0.1)],
-      [i * N + 4, 0.7, () => ((b.tilt = 0), S.sfx.pop())],
-      [i * N + 5, 0.6, () => S.sfx.rustle(0.4)],
-      [
-        ((i + 1) % COATS.length) * N,
-        0.9,
-        () => {
-          old.x = b.f.x - b.f.face * 0.12;
-          old.z = b.f.z - 0.05;
-          old.floatY = old.y = b.f.y;
-          old.face = b.f.face;
-          old.with = b.f;
-          coat = i;
-          left = SHEDS;
-          old.g.visible = true;
-          S.sfx.chime();
-        },
-        (k, dt) => (b.f.x += b.f.face * dt * 0.5)
-      ],
-      [[1, 2].map(q => ((i + 1) % COATS.length) * N + q), 0.5, null, (k, dt) => (b.f.x += b.f.face * dt * 0.3)]
-    ]);
-  old.act = () => old.setFrame(coat);
-  const book = {
+  return (b = bug(S, name, i, at, {
     w: 140,
-    h: 90,
-    big: 1.35,
-    critter: true,
+    h: 86,
     draw,
-    slow: 0.4,
-    rest: COATS.map((_, i) => [0, 0, 1, 2, 1].map(q => i * N + q)),
-    beats: () =>
-      sheds.map(l => [
-        // (it turns back when it has come far enough from its own spot)
-        [l[0][0], 0.05, () => Math.abs(b.f.x - b.home[0]) > 0.3 && (b.f.face = b.f.x > b.home[0] ? -1 : 1)],
-        ...l
-      ]),
-    reset: () => (old.g.visible = false),
+    trick: () => {
+      const a = coat * POSES,
+        n = ((coat + 1) % COATS.length) * POSES;
+      return [
+        [[a, a + 3], 1.2, () => S.sfx.squeak(), k => (b.tilt = Math.sin(k * 38) * 0.1)],
+        [a + 4, 0.7, () => ((b.tilt = 0), S.sfx.pop())],
+        [a + 5, 0.6, () => S.sfx.rustle(0.4)],
+        [
+          [n, n + 1, n + 2, n + 1],
+          1.3,
+          () => {
+            [old.x, old.z] = [b.f.x, b.f.z - 0.05];
+            old.floatY = old.y = b.f.y;
+            old.face = b.f.face;
+            old.with = b.f;
+            old.noAside = true;
+            lying = coat;
+            coat = (coat + 1) % COATS.length;
+            b.first = n;
+            left = SHEDS;
+            old.g.visible = true;
+            S.sfx.chime();
+          },
+          (k, dt) => b.walk(dt, 2.5)
+        ]
+      ];
+    },
     after(dt) {
       if (left > 0 && (left -= dt) <= 0) old.g.visible = false;
     }
-  };
-  return (b = bug(S, name, at, book));
+  }));
 }
 
-/** all ten. `spots`: { beech: [x, z], ... } in the set's measure; gives { step(dt), state() } */
+/** all nine. `spots`: { beech: [x, z, how wide its round is], ... } in the set's measure; gives { step(dt), state() } */
 export function bosBugs(S, spots) {
-  const beetleOf = (i, name, book) => bug(S, 'lieveheersbeestje' + i, spots[name], book),
-    wormOf = (i, name, book) => bug(S, 'rups' + i, spots[name], book);
+  const beetleOf = (i, place, book) => bug(S, 'lieveheersbeestje' + i, i, spots[place], book),
+    wormOf = (i, place, book) => bug(S, 'rups' + i, i, spots[place], book);
   const all = {
-    lieveheersbeestje0: springer(S, 'lieveheersbeestje0', spots.beech),
+    lieveheersbeestje0: beetleOf(0, 'beech', leaper(S)),
     lieveheersbeestje1: beetleOf(1, 'oak', deadOne(S)),
-    lieveheersbeestje2: beetleOf(2, 'bluebells', ringer(S)),
+    lieveheersbeestje2: beetleOf(2, 'bluebells', spinning(S)),
     lieveheersbeestje3: beetleOf(3, 'fawn', shirttail(S)),
-    lieveheersbeestje4: beetleOf(4, 'glade', eater(S)),
-    rups0: spinner(S, 'rups0', spots.cabin),
+    rups0: spinner(S, 'rups0', 0, spots.cabin),
     rups1: wormOf(1, 'nook', stiff(S)),
     rups2: wormOf(2, 'picnic', gnawer(S)),
     rups3: wormOf(3, 'boars', roller(S)),
-    rups4: changer(S, 'rups4', spots.witch)
+    rups4: changer(S, 'rups4', 4, spots.witch)
   };
   return {
     step: dt => {

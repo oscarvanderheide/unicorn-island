@@ -24,9 +24,8 @@ set's own.
 | The owl's nest | A hollow tree. The owl's, kept as a secret | **Tree**, grass: the hollow with its rim, the branch to sit on | finding it |
 | The south-west jetty | A landing of round logs | **Jetty**, bare shore grass: mossy posts | the boat |
 
-**One bug in each clearing** (2026-12-23, `bosbugs.js`), on open grass off its ways, with the plant it uses: beech, a stalk of grass; oak, bare lawn;
-bluebells, a tall bellflower; fawn, bare lawn; landing glade, a flower with greenflies; cabin, a forked twig; nook, two twigs; picnic, a big
-leaf beside the cloth; boars, a leaf from their golden tree; witch, bare ground. No second one in any of them: finding the next is the fun.
+**One bug in each clearing** (2026-12-23, `bosbugs.js`; the landing glade's `ladybug.js`), creeping about on open grass on a small round, with nothing
+of its own standing there. No second one in any of them: finding the next is the fun.
 
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 

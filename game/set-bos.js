@@ -37,6 +37,7 @@ import { woodland } from './woodland.js';
 import { TRAIL, mockTrail, mockArea, mockRing } from './trailmock.js';
 import { crossing } from './crossing.js';
 import { picnic } from './picnic.js';
+import { ladybug } from './ladybug.js';
 import { bosBugs } from './bosbugs.js';
 import { mushroom } from './potion.js';
 import { treehouse } from './treehouse.js';
@@ -645,24 +646,25 @@ export default {
       hut: wayOut(WAYS[2][0], 2),
       dorp: wayOut(WAYS[0][0], WAYS[0][0].length - 3)
     });
-    // a ladybird or a caterpillar in each clearing, on open grass clear of its ways and of who lives there (bosbugs.js)
+    // a ladybird or a caterpillar in each clearing, creeping about on its own small round (bosbugs.js)
     const bugs = bosBugs(
       S,
       Object.fromEntries(
         Object.entries({
-          beech: [2.4, 0.75],
-          oak: [0.1, -0.6],
-          bluebells: [1.0, 0.35],
-          fawn: [0.9, 0.2],
-          glade: [-3.4, 0.2],
-          cabin: [0.65, 1.0],
-          nook: [1.55, -0.55],
-          picnic: [-1.8, -0.2],
-          boars: [1.1, -0.1],
-          witch: [1.2, 0.9]
-        }).map(([name, [dx, dz]]) => [name, [room(name).x + dx, room(name).z + dz]])
+          beech: [2.3, 0.6, 0.8],
+          oak: [0.1, -0.6, 0.9],
+          bluebells: [0.6, 0.45, 0.6],
+          fawn: [0.8, 0.3, 0.7],
+          cabin: [0.8, 1.0, 0.45],
+          nook: [1.5, -0.4, 0.45],
+          picnic: [-1.8, 0.1, 0.4],
+          boars: [1.0, 0.0, 0.5],
+          witch: [1.4, 0.9, 0.5]
+        }).map(([name, [dx, dz, r]]) => [name, [room(name).x + dx, room(name).z + dz, r]])
       )
     );
+    // the first one she meets hops and flies off when tapped, nothing more (Oscar, 2026-12-23)
+    const firstBeetle = ladybug(S, 4, BR[0] - 3.2, BR[1] - 4.4, 0.72);
     const theTree = treehouse(S, tx, tz); // the big oak and its treehouse (treehouse.js)
     // a tree each for the squirrel and the woodpecker away from the oak (planted first, so no pine grows into them)
     const cabinTree = S.lollipop(ax + 2.12, az + 1.56, H_GRASS, 0.7, '#7fa676', '#a3c08c', 480, 1.5);
@@ -1310,6 +1312,7 @@ export default {
         hoots.step(e);
         cross.step(e);
         bugs.step(e.dt);
+        firstBeetle(e.dt);
         theShroom.step(e);
         for (const c of Object.values(live)) {
           if (c.f.perched && S.playing()) table.releaseGuest(c.f);

@@ -201,8 +201,9 @@ a tap, no prank with a prop, and the camera never moves. So all five differ from
 - Picnic, harp, tower of animals and films go first: a joke whose animal is asked away ends there (`take`).
 - **Ladybirds and caterpillars** (2026-12-23, `bosbugs.js`). Oscar: "they should all do something unique. that way it feels fun to find a new
   one". Still ten, now one in each clearing (beech and bluebells had two, cabin and boars none), each doing what such a bug really does,
-  and drawn half as big again, since the clearings' cameras stand far off. Each is a flip book: the bug and what it sits on are one card, so
-  they cannot slip apart. Rows in `characters.md`. Tests: `t-bos-bugs.mjs` (films each tap), `t-bos-bugsheet.mjs` (every drawing).
+  at the size they always had (drawn larger at first; Oscar: "i never asked you to make them bigger"). The first one, on the landing glade,
+  only hops and flies off, as before: his wish. They stood by plants of their own at first: "dont make them stick to plants. i like them walkin
+  around a bit". So each creeps about, one tap is one trick where it stands, and what it needs for it is gone afterwards. Rows in `characters.md`. Tests: `t-bos-bugs.mjs` (films each tap), `t-bos-bugsheet.mjs` (every drawing).
 - Tests: `t-bos-grap.mjs`, `t-bos-sheet.mjs` (pictures), `t-bos-break.mjs` (broken off, `NOUNI=1`), `t-bos-treehouse.mjs`.
 
 ## 7. The rest
