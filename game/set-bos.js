@@ -653,12 +653,12 @@ export default {
         Object.entries({
           beech: [2.3, 0.6, 0.8],
           oak: [0.1, -0.6, 0.9],
-          bluebells: [0.6, 0.45, 0.6],
+          bluebells: [0.6, 0.1, 0.55],
           fawn: [0.8, 0.3, 0.7],
           cabin: [0.8, 1.0, 0.45],
           nook: [1.5, -0.4, 0.45],
           picnic: [-1.8, 0.1, 0.4],
-          boars: [1.0, 0.0, 0.5],
+          boars: [1.0, -0.35, 0.45],
           witch: [1.4, 0.9, 0.5]
         }).map(([name, [dx, dz, r]]) => [name, [room(name).x + dx, room(name).z + dz, r]])
       )
