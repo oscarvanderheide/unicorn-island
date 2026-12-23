@@ -14,7 +14,7 @@ Islands (set names): `dorp` `bos` `wei` `strand` `regenboog` `sneeuw` `kasteel`,
 From the root of your task worktree, with its server running (`.claude/tools/task.sh start` printed both ports; `cat "$(git rev-parse --absolute-git-dir)/task-ports"` shows them again):
 
 ```sh
-SERVE=<port> PORT=<cdp port> SETS=wei,dorp node cdp.mjs tests/t-paper-placelook.mjs     # PLACES=a,b for only those
+SETS=wei,dorp node cdp.mjs tests/t-paper-placelook.mjs     # PLACES=a,b for only those
 ```
 
 The shots land in `tmp-shots/look-<set>-<place>.png`, 750 × 313 points at ×2, the way Oscar holds his phone. A film on arriving is waited out.
