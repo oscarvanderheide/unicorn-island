@@ -7,6 +7,13 @@
 // On 2026-12-23 the tunnel to roodnoot got stuck: thirty tests waited on it without end, and the ones that gave up all
 // started on the Mac together (load 300). So every step has a time limit, the tests have ssh connections of their own (not
 // the shared one Oscar works over), one failure keeps the others away for a while, and the Mac runs MAC_RUNS games at a time.
+// It got stuck because the tunnel passes 5 GB and no more (in 30 days, says Microsoft), and a day of tests had used it up: 9 MB
+// up for every test (the whole game) and about 1 MB down for every picture. Since then a test sends only the files that
+// changed since this worktree's last run (roodnoot keeps a copy), and pictures come back `SHOTS` pixels wide (750 unless you
+// say otherwise; they travel as JPEG and are PNG again here, at the same names). The full pictures wait on roodnoot for a day:
+//   node .claude/tools/roodnoot.mjs full tmp-shots/<picture>.png ...     fetches them, over the small ones
+//   SHOTS=full node cdp.mjs tests/<test>.mjs                             brings every picture of that run back whole
+// Use those for the picture you really need to see closely: a whole one is twenty times a small one.
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import {
@@ -24,12 +31,12 @@ import { tmpdir } from 'node:os';
 import { relative, isAbsolute, resolve, join } from 'node:path';
 
 const HOST = 'roodnoot',
-  RUNS = '/localscratch/oheide/tmp/unicorn-island/runs',
+  ROOT = '/localscratch/oheide/tmp/unicorn-island/v2',
+  RUNS = ROOT + '/runs',
+  FULL = ROOT + '/full',
   RUNNER = '.claude/tools/roodnoot-run.py';
-// PAUSED 2026-12-23 17:10: only ROOD=1 goes to roodnoot, everything else runs on the Mac. The tunnel to roodnoot stopped
-// passing anything on, and each failed try restarts it under Oscar's own work. Before this goes back to false: the tunnel
-// works, and a test uploads only what changed (the tunnel service allows 5 GB in 30 days; a whole upload is 9 MB).
-const PAUSED = true;
+// true: only ROOD=1 goes to roodnoot, everything else runs on the Mac (as on 2026-12-23 from 17:10, while the tunnel was stuck)
+const PAUSED = false;
 const MAC_RUNS = 2,
   LINE = 47391, // the first of the ports that stand for a turn on the Mac
   DOWN = '/tmp/eh-roodnoot-down',
@@ -83,6 +90,13 @@ const run = (cmd, args, { input = '', show, hold, limit = 20 } = {}) =>
     p.on('close', code => finish(code ?? 255));
   });
 const lastLine = s => s.trim().split('\n').pop();
+// what an rsync says it sent and received, in bytes
+const bytes = r => (/sent (\d+) bytes\s+received (\d+) bytes/.exec(r.out) || [0, 0, 0]).slice(1).map(Number);
+const kb = n => (n < 1e6 ? Math.ceil(n / 1000) + ' KB' : (n / 1e6).toFixed(1) + ' MB');
+// this worktree's folder name, which is also its name on roodnoot
+const here = () => process.cwd().split('/').pop().replace(/[^\w.-]/g, '_').replace(/^[^A-Za-z0-9_]+/, '') || 'main';
+// every file under a folder
+const under = d => readdirSync(d, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? under(join(d, f.name)) : [join(d, f.name)]));
 
 // a port nobody uses
 export const freePort = () =>
@@ -157,22 +171,28 @@ export async function onRoodnoot(script) {
   };
   const since = existsSync(DOWN) ? (Date.now() - statSync(DOWN).mtimeMs) / 1000 : Infinity;
   if (since < DOWN_FOR) return no(`it did not answer ${Math.round(since)} s ago`);
-  const check = await run('ssh', [...SSH, HOST, 'python3 - check'], { input: readFileSync(RUNNER) });
-  if (check.code) return down('it cannot be reached: ' + lastLine(check.err));
-  if (check.out.trim() !== 'ok') return no(check.out.trim().replace(/^busy /, '') || 'no answer');
-
-  const dir = `${RUNS}/${Date.now()}-${process.pid}`,
+  // (the check also makes the run folder there, from what this worktree sent last time: see roodnoot-run.py)
+  const id = `${Date.now()}-${process.pid}`,
+    dir = `${RUNS}/${id}`,
     e = ['-e', 'ssh ' + SSH.join(' ')];
+  const check = await run('ssh', [...SSH, HOST, `python3 - check ${here()} ${id}`], { input: readFileSync(RUNNER) });
+  if (check.code) return down('it cannot be reached: ' + lastLine(check.err));
+  const [ok, start] = check.out.trim().split(' ');
+  if (ok !== 'ok') return no(check.out.trim().replace(/^busy /, '') || 'no answer');
+
   const tidy = () => run('ssh', [...SSH, HOST, `rm -rf ${dir}`]);
   const skip = ['--exclude=/tests/tmp', '--exclude=.DS_Store'];
   const what = ['game', 'tests', 'cdp.mjs', 'serve.py', RUNNER, test].map(f => './' + f);
-  const up = await run('rsync', ['-azR', ...e, ...skip, ...what, `${HOST}:${dir}/`], { limit: 120 });
+  // (a copy of another worktree has other times on the same files: there, compare what is in them)
+  const how = ['-azR', '--delete', '--stats', ...(start === 'other' ? ['-c'] : [])];
+  const up = await run('rsync', [...how, ...e, ...skip, ...what, `${HOST}:${dir}/`], { limit: 120 });
   if (up.code) {
     await tidy();
     return no('the upload failed: ' + lastLine(up.err));
   }
+  const shots = process.env.SHOTS === 'full' ? 0 : Math.max(100, Math.min(4000, Math.round(+process.env.SHOTS) || 750));
   console.log('on roodnoot (ROOD=0 for the Mac)');
-  const job = JSON.stringify({ test, env }) + '\n';
+  const job = JSON.stringify({ test, env, key: here(), shots }) + '\n';
   const r = await run('ssh', [...SSH, HOST, `cd ${dir} && exec python3 ${RUNNER}`], {
     input: job,
     show: true,
@@ -185,8 +205,22 @@ export async function onRoodnoot(script) {
   try {
     const want = ['/tmp-*/', '/tmp-*/**', '/tests/', '/tests/tmp/', '/tests/tmp/**', '/.git/', '/.git/watch-last.json'];
     const pick = [...want.map(f => '--include=' + f), '--exclude=*'];
-    const back = await run('rsync', ['-az', ...e, ...pick, `${HOST}:${dir}/`, got + '/'], { limit: 120 });
+    const back = await run('rsync', ['-az', '--stats', ...e, ...pick, `${HOST}:${dir}/`, got + '/'], { limit: 120 });
     if (back.code) console.log('the pictures could not be fetched from roodnoot: ' + lastLine(back.err));
+    // the small pictures came as <name>.png.jpg: PNG again, at the names the test gave them
+    const small = under(got).filter(f => f.endsWith('.png.jpg'));
+    for (const f of small) {
+      try {
+        execFileSync('sips', ['-s', 'format', 'png', f, '--out', f.slice(0, -4)], { stdio: 'ignore' });
+        rmSync(f);
+      } catch {}
+    }
+    const [a, b] = bytes(up),
+      [c, d] = bytes(back);
+    console.log(
+      `(over the tunnel: ${kb(a + c)} up, ${kb(b + d)} down` +
+        (small.length ? `; ${small.length} pictures, ${shots} wide. Whole: node .claude/tools/roodnoot.mjs full <picture> ...)` : ')')
+    );
     const last = join(got, '.git/watch-last.json');
     if (existsSync(last)) {
       const git = execFileSync('git', ['rev-parse', '--absolute-git-dir'], { encoding: 'utf8' }).trim();
@@ -208,4 +242,21 @@ export async function onRoodnoot(script) {
   if (r.code === 255 || r.code === 124) return down('the connection broke during the test');
   if (r.code === 75) return no('it is full of other tests');
   return r.code;
+}
+
+// node .claude/tools/roodnoot.mjs full tmp-shots/a.png ...: the full pictures of this worktree's last runs, from roodnoot
+if (process.argv[1] && resolve(process.argv[1]) === resolve(RUNNER, '../roodnoot.mjs') && process.argv[2] === 'full') {
+  const files = process.argv.slice(3).map(f => relative(process.cwd(), resolve(f)));
+  if (!files.length || files.some(f => f.startsWith('..') || !f.endsWith('.png'))) {
+    console.log('usage, from the worktree root: node .claude/tools/roodnoot.mjs full tmp-shots/<picture>.png ...');
+    process.exit(2);
+  }
+  const tmp = mkdtempSync(join(tmpdir(), 'eh-full-'));
+  writeFileSync(join(tmp, 'list'), files.join('\n') + '\n');
+  const from = `${HOST}:${FULL}/${here()}/`;
+  const r = await run('rsync', ['-az', '--stats', '-e', 'ssh ' + SSH.join(' '), '--files-from=' + join(tmp, 'list'), from, './'], { limit: 120 });
+  rmSync(tmp, { recursive: true, force: true });
+  if (r.code) console.log('not fetched (a full picture waits on roodnoot for a day, under the name the test gave it): ' + lastLine(r.err));
+  else console.log(`${files.length} full picture(s) fetched (over the tunnel: ${kb(bytes(r)[1])} down)`);
+  process.exit(r.code ? 1 : 0);
 }
