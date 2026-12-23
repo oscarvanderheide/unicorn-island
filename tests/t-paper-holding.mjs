@@ -1,7 +1,7 @@
 // What she holds is in her hand, and what she does not hold does not float (Oscar, 2026-12-23: "on starting area i still
 // see floating flower in front of her": a tulip dragged to her with the finger hung beside her, her arms down). Real fingers
 // on the glass, taps and drags, because the test door __p.holdFlower goes past the ways a child picks something up.
-//   ONLY=drag|play|fall|save|kinds|things node cdp.mjs tests/t-paper-holding.mjs     WHO=fenna: with her sister     SET=, KINDS= for kinds
+//   ONLY=drag|play|fall|save|kinds|things|sweet node cdp.mjs tests/t-paper-holding.mjs     WHO=fenna: with her sister     SET=, KINDS= for kinds
 // Pictures: tmp-shots/holding-*.png. The parts do not depend on each other: run them side by side.
 import assert from 'node:assert/strict';
 export default async function (t) {
@@ -233,9 +233,15 @@ export default async function (t) {
           await t.sleep(1800);
           const f = await flower(kind);
           if (!f) continue;
+          const had = (await look()).ground.map(e => e[0]);
           await drag(f, await hand());
           q = await look();
-          if (!q.hand.length && !q.float.length && !q.ground.length && q.view !== 'back') q = null;
+          // (not lifted, or it landed on the unicorn standing right behind her hands: another one. What floats is never let by)
+          if (!q.float.length && q.pose !== 'hold') {
+            const went = q.ground.filter(e => !had.includes(e[0]));
+            console.log(`     ${kind}: ${went.length ? 'landed on ' + (went[0][1] || 'the ground') : 'did not come along'}, another one`);
+            q = null;
+          }
         }
         if (!q) { ok(false, `${set} ${kind}: no finger could reach one`); continue; }
         await right(`${set} ${kind} dragged`, true);
@@ -244,6 +250,26 @@ export default async function (t) {
         await t.sleep(300);
       }
     }
+  }
+  if (only === 'sweet') {
+    // the sweet for the gummy bear in the cake
+    await open('taart');
+    await t.ev(`import('./cake-lift.js').then(m => m.cakeLink.gummy.give(2))`);
+    await t.sleep(900);
+    const q = await t.ev(`(() => {
+      const h = __p.dbg.handOf(), g = ${G};
+      const L = __p.dbg.figures.filter(f => f !== g && f.g.visible && f.H < 0.6).map(f => {
+        const p = f.mesh.worldToLocal(h.clone());
+        return [f.name, +Math.hypot(Math.max(0, Math.abs(p.x) - f.W / 2), Math.max(0, -p.y, p.y - f.H), p.z).toFixed(2)];
+      });
+      return { pose: g.drawnPose, near: L.filter(a => a[1] < 0.2) };
+    })()`);
+    ok(q.pose === 'hold', 'a sweet: her arms are out', q);
+    ok(q.near.length === 1, 'a sweet: it is at her hands', q);
+    await shot('sweet');
+    await t.ev('__p.dbg.letGo()');
+    await t.sleep(400);
+    ok((await t.ev(G + '.drawnPose')) !== 'hold', 'a sweet put down: her arms come down');
   }
   if (only === 'things') {
     // everything on an island that a tap can put in her hands: each figure is tapped with her beside it, and when that fills
@@ -284,7 +310,9 @@ export default async function (t) {
         })()`);
         if (q.holding && !q.playing) {
           ok(!!q.pose && q.pose !== 'walk', `${set} ${n}: her arms are out (${q.pose})`, q);
-          ok(q.near.length > 0, `${set} ${n}: it is at her hands (${q.near.map(a => a.join(' ')).join(', ')})`, q);
+          // (a kite is up in the air: its string ends in her hands)
+          if (!/vlieger|viskite/.test(n))
+            ok(q.near.length > 0, `${set} ${n}: it is at her hands (${q.near.map(a => a.join(' ')).join(', ')})`, q);
           await shot(`thing-${set}-${n}`);
         }
         await t.ev('__p.dbg.letGo()');
