@@ -14,7 +14,7 @@
 //   marshmallows(S, x, z, o)         a patch of big soft marshmallows on the candy island: each squashes under her
 //                                     feet with a squeak and puffs up again
 //   bubbles(S, x, y, z)              now and then the fountain lets go of a few soap bubbles that drift about at her
-//                                     height; walk into one and it pops
+//                                     height; walk into one or tap it and it pops
 // Whoever walks counts: her, her unicorn on its own feet, her sister when she is out playing.
 import { THREE, paper, card, slab } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
@@ -286,7 +286,17 @@ export function bubbles(S, x, y, z, o = {}) {
       s.userData.live = true;
       s.renderOrder = 3;
       S.world(s);
-      all.push((b = { s }));
+      const made = (b = { s });
+      all.push(made);
+      // a tap pops it (Oscar, 2026-12-23), with a finger's width round it: it is small, and it moves
+      const mid = new THREE.Vector3();
+      s.raycast = (rc, hits) => {
+        if (!made.on || !s.visible) return;
+        s.getWorldPosition(mid);
+        if (rc.ray.distanceToPoint(mid) > made.r + 0.14) return;
+        hits.push({ distance: rc.ray.origin.distanceTo(mid), point: mid.clone(), object: s });
+      };
+      S.tapAdrift(s, () => pop(made));
     }
     Object.assign(b, {
       on: true,

@@ -1044,6 +1044,12 @@ function buildSet(def) {
       tapTarget(obj, fn, s.taps, s.tapSpots);
       if (name) s.names[name] = fn;
     },
+    // a small thing adrift that a finger can hit (a soap bubble): only the finger's own ray asks it (its `raycast` says
+    // how wide it is to a finger), so a controller's ✕ and a near miss still go to what stands there
+    tapAdrift: (obj, fn) => {
+      obj.userData.tap = fn;
+      s.taps.push(obj);
+    },
     // a rail she is led along (the candy island's cake stair): fn(ix, iz, keys, goal) turns her push into a way along it,
     // [x, z], or null where it has nothing to say. keys: the push is her own (keys, stick); goal: where a walk is taking her
     guide: fn => {

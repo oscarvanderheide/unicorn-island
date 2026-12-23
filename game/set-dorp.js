@@ -906,9 +906,13 @@ export default {
     // the square: not a round in front of a row, but cut to the doors that stand round it (it narrows at each lane)
     const SQUARE = shoreThrough(
       [
-        [-6.4, 1.5],
-        [-5.2, -0.2],
-        [-3.7, -1.5],
+        // (its west end is broad and runs in under the clothes shop's whole front, door and window. Oscar, 2026-12-23:
+        // the stones "dont connect to the outfit shop", and the point they ended in looked weird from high up)
+        [-8.75, 1.0],
+        [-8.3, -0.35],
+        [-6.7, -1.2],
+        [-5.2, -1.8],
+        [-3.9, -2.1],
         [-2.3, -3.0],
         [-0.3, -3.6],
         [1.6, -4.0],
@@ -920,14 +924,15 @@ export default {
         [5.2, 3.9],
         [2.6, 4.5],
         [-0.4, 4.6],
-        [-3.2, 3.6],
-        [-5.4, 2.6]
+        [-3.4, 4.2],
+        [-6.0, 3.4],
+        [-7.9, 2.4]
       ],
       61,
       6,
       0.06
     );
-    cobbledRound(root, lay, SQ[0], SQ[1], 8.4, 8.4, 61, 1.25, undefined, SQUARE);
+    cobbledRound(root, lay, SQ[0], SQ[1], 10.4, 10.4, 61, 1.25, undefined, SQUARE);
     // the lanes as a map, for finding a far way (paper.js wayTo; a tap from the park on the square goes through the arch,
     // one across the brook goes over a footbridge): each lane's line, its ends joined to the nearest point of another
     // lane, and a ring round the fountain that the square's lanes all join
@@ -1175,7 +1180,7 @@ export default {
     ].map(([x, z], i) => bench(S, x, H_GRASS, z, i === 2 ? -0.33 : 0, i === 2 ? OMA_YAW : 0)); // (on grandma's she sits on the free left half: in the middle, grandma's card stood in front of hers)
     // lanterns, each beside a path: a tap lights one, a tap puts it out (Oscar: "let me turn them on")
     const lamps = [
-      [-6.3, 0.9], // the square's west rim, by the shop's front
+      [-9.3, 0.35], // the square's west end, at the shop's corner (clear of its window and door)
       [-0.7, 5.6], // by the lane south, towards the brook, on its bank
       [11.5, -3.6], // by the lane from the forest's bridge
       [-11.9, 0.9], // beside the rose arch
