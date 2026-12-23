@@ -99,6 +99,13 @@ export function sandKids(S, o) {
     part(0.13, 0.035, '#d9574f', 0);
     part(0.14, 0.17, '#d9574f', 0.53);
   }
+  // (put there from the start: nobody here moves while she is far off, and until she had been near the sand it stood at the
+  // world's middle, beside the fountain on the square: Oscar, 2026-12-23)
+  const spadeRests = () => {
+    spade.position.set(o.mound[0] + 0.5, o.y + 0.5, o.mound[1] - 0.15);
+    spade.rotation.set(0, 0, Math.PI - 0.2);
+  };
+  spadeRests();
   // the sand she has thrown up in front of her hole, and what she finds in it
   const thing = (name, spec, by) => {
     const c = S.figure('zand-' + name, spec);
@@ -913,10 +920,7 @@ export function sandKids(S, o) {
           dy = low.y - top.y;
         spade.position.set(top.x - ox, top.y, top.z - oz + 0.06);
         spade.rotation.set(0, 0, Math.atan2(-dx, dy));
-      } else {
-        spade.position.set(o.mound[0] + 0.5, o.y + 0.5, o.mound[1] - 0.15);
-        spade.rotation.set(0, 0, Math.PI - 0.2);
-      }
+      } else spadeRests();
     }
   };
 }
