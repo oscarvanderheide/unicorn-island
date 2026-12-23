@@ -3,8 +3,10 @@
 import { film } from './film.mjs';
 export default async function (t) {
   const sets = (process.env.SETS || 'dorp').split(','),
-    TAPS = +(process.env.TAPS || 3),
+    BEATS = { dorp: 2, bos: 2, wei: 2, strand: 2, regenboog: 4, kasteel: 5, sneeuw: 3 },
     NO = process.env.NOUNI,
+    // (a long beat: the pictures further apart)
+    LONG = { bos2: 0.55, wei2: 0.85, strand2: 0.5, sneeuw2: 0.75 },
     ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   const until = async (x, s = 40) => {
@@ -15,6 +17,7 @@ export default async function (t) {
     ok(false, 'never: ' + x);
   };
   for (const s of sets) {
+    const TAPS = +(process.env.TAPS || BEATS[s]);
     await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&set=${s}${NO ? '&stage=zoek' : ''}`);
     await until('true');
     await t.sleep(2500);
@@ -32,7 +35,7 @@ export default async function (t) {
       crop = p ? [Math.max(0, Math.min(490, p[0] - 130)), Math.max(0, Math.min(143, p[1] - 90)), 260, 170] : [200, 40, 420, 270];
     console.log('at', JSON.stringify([x, z, p]));
     for (let i = 1; i <= TAPS; i++) {
-      const r = await film(t, { every: 0.45, n: 16, cols: 4, crop, scale: 1.5, info: `JSON.stringify(${W}.mode)` });
+      const r = await film(t, { every: LONG[s + i] || 0.45, n: 16, cols: 4, crop, scale: 1.5, info: `JSON.stringify(${W}.mode)` });
       await t.ev(`__p.tap('vogelaar-${s}')`);
       if (process.env.AGAIN) {
         await t.sleep(1800);

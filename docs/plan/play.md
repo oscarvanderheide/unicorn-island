@@ -91,6 +91,15 @@ purpose or interesting interactions. im sure u can create something funny". What
 - **Each island its own joke**, a beat further with every tap (`JOKES` in `watcher.js`). No camera, nothing saved, no order.
 - **Village**: his bush gets up on two boots and tiptoes to another spot (away from her; only where there is room); a tap on the way and
   it is just a bush; the next time it goes home.
+- **Forest** (moved to the beech clearing's east side): a fir among the firs, eyes shut; it looks; then its needles tickle, it sneezes them all off
+  and stands in striped underwear behind his picture.
+- **Meadow** (moved to the open grass at the corn's edge): a corn cob on his hat for a horn, he neighs; two birds eat the horn.
+- **Beach**: his hat gets up, a crab lives in it; he pats his bare head; the next tap it comes home.
+- **Candy island**: a bite of his floss with each tap, until a thin lollipop is all he has to hide behind; then it grows back.
+- **Castle**: a statue on a foot of its own by the lake path: looks, scratches its nose, stands in another way twice, asks.
+- **Snow**: a snowman. Her unicorn walks up and eats the carrot (`S.uni.stay`, so it is hers again the moment she wants it), they
+  look at each other, the snow flies off, he is beside himself; from then on, until the page is loaded anew, he looks at it. Without a unicorn he
+  shivers his snow and nose off and asks.
 - Test with pictures: `t-paper-watchman.mjs` (`SETS=dorp TAPS=3`, `NOUNI=1`, `AGAIN=1` a second tap on the way).
 
 ### Who likes what (Oscar, 2026-12-03)
