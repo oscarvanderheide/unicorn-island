@@ -259,7 +259,7 @@ function drawPostbode(g, f) {
 /* ---------- the window lady ---------- */
 // head and shoulders, seen in her window over the sill: grey-blond hair in a bun, round glasses, a pink cardigan.
 // 0 looks out and smiles, 1 waves, 2 shakes out a little striped rug (dust flies), 3 waters her window box
-const RAAM = { cx: 84 },
+const RAAM = { cx: 120 },
   CARDI = '#E98FAF',
   CARDI2 = '#D3789A';
 /* ---------- the fruit picker ---------- */
@@ -354,22 +354,25 @@ function drawPlukster(g, f) {
   });
 }
 
+// She is two cards, with the wall between them (villagers.js): herself in the room, and what comes out over the sill, her arms
+// and what she holds. So the window's own frame cuts her off, and her arms lie in front of it. The sill is at RAAM_SILL.
+// 0 looks out, 1 waves, 2 and 6 shake the rug, 3 waters her flowers, 4 it slipped, 5 laughs behind her hand
+export const RAAM_SILL = 150;
 function drawRaamvrouw(g, f) {
   const cx = RAAM.cx,
     [sk, sk2] = SKIN.sun,
     hair = '#D9C9A3',
     HC = [cx, 74];
-  // the shoulders: the bottom of the card is the sill
   piece(
     g,
     CARDI,
     S([
-      [cx - 54, 162],
-      [cx - 52, 132],
+      [cx - 54, 178],
+      [cx - 52, 134],
       [cx - 30, 116],
       [cx + 30, 116],
-      [cx + 52, 132],
-      [cx + 54, 162]
+      [cx + 52, 134],
+      [cx + 54, 178]
     ])
   );
   piece(
@@ -383,70 +386,11 @@ function drawRaamvrouw(g, f) {
     0.5
   );
   ink(g, CARDI2, U(E(cx + 2, 142, 3, 3), E(cx + 2, 155, 3, 3)));
-  if (f === 1) {
-    sleeve(g, CARDI, [cx + 34, 140], [cx + 62, 118], [cx + 64, 80], 11);
-    hand(g, sk, [cx + 64, 76], 10);
-  } else if (f === 2) {
-    // the rug held out of the window by both hands, flapping, with dust
-    sleeve(g, CARDI, [cx + 30, 140], [cx + 62, 128], [cx + 82, 120], 11);
-    piece(
-      g,
-      '#9ED9CF',
-      S([
-        [cx + 80, 110],
-        [cx + 138, 96],
-        [cx + 146, 116],
-        [cx + 140, 140],
-        [cx + 84, 136]
-      ])
-    );
-    ink(g, '#F4A6C4', U(C(cx + 96, 106, cx + 100, 134, 3), C(cx + 116, 102, cx + 120, 136, 3)));
-    hand(g, sk, [cx + 82, 120], 10);
-    for (const [x, y, r] of [
-      [cx + 152, 92, 4],
-      [cx + 158, 112, 3.4],
-      [cx + 150, 132, 3]
-    ])
-      piece(g, '#E2D6C1', E(x, y, r, r), 0.4);
-  } else if (f === 3) {
-    sleeve(g, CARDI, [cx + 34, 140], [cx + 60, 140], [cx + 80, 132], 11);
-    put(g, cx + 96, 128, 0.7, 0.5, () => {
-      piece(
-        g,
-        '#9ED9CF',
-        round(
-          [
-            [-22, -14],
-            [18, -14],
-            [20, 16],
-            [-20, 16]
-          ],
-          5
-        )
-      );
-      piece(g, '#9ED9CF', C(18, -4, 46, -22, 4.5), 0.5);
-    });
-    hand(g, sk, [cx + 80, 132], 10);
-    for (const [x, y] of [
-      [cx + 132, 128],
-      [cx + 136, 144],
-      [cx + 128, 156]
-    ])
-      piece(g, '#8FC3E0', E(x, y, 2.6, 4), 0.4);
-  } else if (f === 4) {
-    // the rug has slipped out of her hands: both still held out, empty
-    piece(g, CARDI, C(cx + 22, 146, cx + 68, 144, 11, 9));
-    piece(g, CARDI, C(cx + 34, 138, cx + 76, 118, 11, 9));
-    hand(g, sk, [cx + 74, 144], 9.5);
-    hand(g, sk, [cx + 83, 115], 10);
-  } else if (f !== 5) {
-    sleeve(g, CARDI, [cx + 34, 140], [cx + 46, 154], [cx + 30, 158], 11);
-  }
-  head(g, HC[0], HC[1], f === 2 ? 0.1 : f === 4 ? 0.16 : f === 5 ? 0.08 : 0, {
+  head(g, HC[0], HC[1], f === 2 ? 0.1 : f === 6 ? 0.03 : f === 4 ? 0.16 : f === 5 ? 0.08 : 0, {
     r: 40,
     skin: [sk, sk2],
     ear: true,
-    mouth: f === 1 || f === 2 ? 'laugh' : f === 4 ? 'oh' : 'smile',
+    mouth: f === 1 || f === 2 || f === 6 ? 'laugh' : f === 4 ? 'oh' : 'smile',
     eyes: f === 5 ? 'glad' : 'open',
     back: (_, r) => piece(g, hair, U(E(-6, -r + 2, 22, 18), E(-4, 2, r + 3, r - 2))),
     top: (_, r) => {
@@ -488,7 +432,112 @@ function drawRaamvrouw(g, f) {
   if (f === 5) {
     // laughing behind her hand
     piece(g, CARDI, C(cx + 40, 146, cx + 27, 112, 11, 9));
-    hand(g, sk, [cx + 21, 101], 11);
+    hand(g, sk2, [cx + 21, 101], 11);
+  }
+}
+
+/** her arms, over the sill, and what is in her hands (the frames as above) */
+function drawRaamarmen(g, f) {
+  const cx = RAAM.cx,
+    [sk] = SKIN.sun,
+    // (her far arm lies along the sill: she leans on it)
+    rest = () => {
+      sleeve(g, CARDI, [cx - 40, 138], [cx - 36, 149], [cx - 10, 148], 11);
+      hand(g, sk, [cx - 4, 148], 9.5);
+    };
+  if (f === 2 || f === 6) {
+    // the rug hangs from both her hands, down over the window box, and swings out from side to side
+    const s = f === 2 ? 1 : -1,
+      L = cx - 46,
+      R = cx + 46,
+      T = 146,
+      B = 222;
+    piece(
+      g,
+      CREAM,
+      P([
+        [L + s * 13, B - 6],
+        [R + s * 13, B - 6 - s * 5],
+        [R + s * 16, B + 9 - s * 5],
+        [L + s * 16, B + 9]
+      ]),
+      0.4
+    );
+    piece(
+      g,
+      '#9ED9CF',
+      S([
+        [L, T],
+        [cx, T + 3],
+        [R, T],
+        [R + 2 + s * 3, T + 38],
+        [R + s * 14, B - s * 5],
+        [cx + s * 14, B + 4],
+        [L + s * 14, B],
+        [L - 2 + s * 3, T + 38]
+      ])
+    );
+    for (const [y, w, c] of [
+      [164, 5, '#F4A6C4'],
+      [206, 5, '#F4A6C4']
+    ]) {
+      const x = s * 14 * ((y - T) / (B - T)) ** 1.6;
+      ink(g, c, C(L - 4 + x, y, R + 4 + x, y - s * 2, w));
+    }
+    const m = s * 5;
+    for (const x of [-28, 0, 28])
+      ink(
+        g,
+        '#F2C65C',
+        P([
+          [cx + x + m, 175],
+          [cx + x + m + 9, 185],
+          [cx + x + m, 195],
+          [cx + x + m - 9, 185]
+        ])
+      );
+    sleeve(g, CARDI, [cx - 44, 134], [cx - 48, 142], [cx - 42, 146], 10);
+    sleeve(g, CARDI, [cx + 44, 134], [cx + 48, 142], [cx + 42, 146], 10);
+    hand(g, sk, [cx - 38, 148], 9.5);
+    hand(g, sk, [cx + 38, 148], 9.5);
+    for (const [x, y, r] of [
+      [62, 176, 4.5],
+      [74, 196, 3.6],
+      [64, 212, 3.2]
+    ])
+      piece(g, '#E2D6C1', E(cx + s * x + s * 6, y, r, r), 0.4);
+  } else if (f === 3) {
+    rest();
+    sleeve(g, CARDI, [cx + 34, 142], [cx + 48, 140], [cx + 60, 128], 11);
+    put(g, cx + 72, 122, 0.7, 0.45, () => {
+      piece(
+        g,
+        '#9ED9CF',
+        round(
+          [
+            [-22, -14],
+            [18, -14],
+            [20, 16],
+            [-20, 16]
+          ],
+          5
+        )
+      );
+      piece(g, '#9ED9CF', C(18, -4, 44, -20, 4.5), 0.5);
+    });
+    hand(g, sk, [cx + 58, 124], 10);
+  } else if (f === 4) {
+    // the rug has slipped out of her hands: both still held out, empty
+    sleeve(g, CARDI, [cx - 38, 140], [cx - 46, 152], [cx - 34, 168], 11);
+    sleeve(g, CARDI, [cx + 38, 140], [cx + 46, 152], [cx + 34, 168], 11);
+    hand(g, sk, [cx - 31, 174], 10);
+    hand(g, sk, [cx + 31, 174], 10);
+  } else {
+    rest();
+    if (f === 1) {
+      sleeve(g, CARDI, [cx + 38, 142], [cx + 62, 126], [cx + 66, 92], 11);
+      hand(g, sk, [cx + 66, 86], 10.5);
+    }
   }
 }
 
@@ -1200,12 +1249,29 @@ export const PEOPLE3 = {
     feet: POST.cx
   },
   raamvrouw: {
-    w: 272,
-    h: 178,
+    w: 240,
+    h: 250,
     draw: drawRaamvrouw,
-    frames: 6,
-    size: 0.78,
-    does: ['looks out', 'waves', 'shakes out her rug', 'waters her flowers', 'it slipped', 'laughs'],
+    frames: 7,
+    size: 0.86,
+    does: [
+      'looks out',
+      'waves',
+      'shakes out her rug',
+      'waters her flowers',
+      'it slipped',
+      'laughs',
+      'shakes it the other way'
+    ],
+    feet: RAAM.cx
+  },
+  raamarmen: {
+    w: 240,
+    h: 250,
+    draw: drawRaamarmen,
+    frames: 7,
+    size: 0.86,
+    does: ['leans on the sill', 'waves', 'the rug', 'the watering can', 'empty hands', 'leans on the sill', 'the rug'],
     feet: RAAM.cx
   },
   dorpskat: {

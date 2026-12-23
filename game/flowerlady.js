@@ -449,7 +449,11 @@ export function flowerLady(S, o) {
       }
       const live = new THREE.Group();
       live.userData.live = true;
-      b.add(live);
+      // (in the window somebody looks out of they stay small, or they hide her face)
+      const low = new THREE.Group();
+      low.scale.setScalar(hh.leaves(w.i).length ? 0.52 : 1);
+      low.add(live);
+      b.add(low);
       S.root.add(b);
       list.push({ w, b, live, t: 9 });
     }
@@ -495,7 +499,7 @@ export function flowerLady(S, o) {
     sfx.chime();
     return true;
   };
-  const LIVES = { oma: 'oma', muzikant: 'muzikant', postbode: 'post', 'raam-raam': 'raam' };
+  const LIVES = { oma: 'oma', muzikant: 'muzikant', postbode: 'post', 'raam-raam': 'raam', 'raam-raam-armen': 'raam' };
   S.shared.bunchTo = (who, flowers) => {
     // (a whole bunch back to her: she ties it anew)
     if (who === keeper) whole = flowers;

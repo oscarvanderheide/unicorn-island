@@ -56,7 +56,7 @@ import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
 import { paperBoat, reeds, rushes } from './brook.js';
 import { nestBirds } from './nestbirds.js';
-import { PEOPLE3, HOUSE_WALLS } from './people3.js';
+import { PEOPLE3, RAAM_SILL, HOUSE_WALLS } from './people3.js';
 import { pen } from './pen.js';
 import { flock, bubbles } from './walkfx.js';
 import { keeps } from './gifts.js';
@@ -1120,6 +1120,8 @@ export default {
         roof: '#b85c48',
         door: '#9B7FD0',
         shutter: '#8fb8b0',
+        // (hers: she looks out of it)
+        opens: [2],
         seed: 2,
         yaw: 0.14
       }),
@@ -1663,7 +1665,7 @@ export default {
     let lady = null;
     const win = windows(S, HOUSES, {
       onPeek: () => lady.tap(),
-      peek: { raam: { win: 2, spec: PEOPLE3.raamvrouw } },
+      peek: { raam: { win: 2, spec: PEOPLE3.raamvrouw, arms: PEOPLE3.raamarmen, sill: RAAM_SILL } },
       onHouse: k => !!(post && post.tapHouse(k)) || theLady.toHouse(k),
       onWindow: k => {
         if (k !== 'muzikant') return false;

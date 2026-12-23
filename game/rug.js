@@ -18,7 +18,7 @@ const NU = 25,
   NV = 19,
   WIDE = 1.25,
   DEEP = 0.86, // how big it lies on the path
-  UP = 0.55; // (as she holds it, up in her window, it is a small thing)
+  UP = 0.28; // (as she holds it, up in her window, it is a small thing)
 const mix = (a, b, k) => a + (b - a) * k,
   lim = (v, a, b) => Math.max(a, Math.min(b, v)),
   soft = k => k * k * (3 - 2 * k);
@@ -73,7 +73,8 @@ function rugTexture() {
 export function rugLady(S, win, below) {
   const { girl, sfx } = S,
     p = win.peekers.raam,
-    f = p.f;
+    f = p.f,
+    arms = p.arms; // (what she holds is on this card, out in front of the wall)
   const mat = new THREE.MeshStandardMaterial({
       map: rugTexture(),
       side: THREE.DoubleSide,
@@ -125,8 +126,8 @@ export function rugLady(S, win, below) {
   };
   /** where she holds it */
   const hands = () => {
-    const q = f.point([190, 122]);
-    return [q.x, q.y, q.z + 0.12];
+    const q = arms.point([120, 178]);
+    return [q.x, q.y, q.z + 0.08];
   };
   const pos = [0, 0, 0],
     tilt = [0, 0];
@@ -264,13 +265,15 @@ export function rugLady(S, win, below) {
     });
   let hits = 0;
   const rain = dt => {
-    if (wet > 0) {
+    // (she comes to the window first)
+    if (wet > 0 && dark) wet = 0;
+    if (wet > 0 && p.up >= 1) {
       wet -= dt;
-      if (f.g.visible && f.frame === 3 && (drip -= dt) <= 0) {
+      if (f.frame === 3 && (drip -= dt) <= 0) {
         drip = 0.13;
         const d = drops.find(q => q.t < 0);
         if (d) {
-          const q = f.point([220, 146]),
+          const q = arms.point([214, 126]),
             on = under(),
             j = (Math.random() - 0.5) * 0.16;
           d.t = 0;
@@ -303,13 +306,16 @@ export function rugLady(S, win, below) {
     win.lookOut('raam', 3, secs);
   };
 
+  /** the rug in her hands swings out to one side, and to the other */
+  const flapRug = k => (p.frame = Math.floor(k) % 2 ? 6 : 2);
+
   /** a tap on her, or on her window */
   const tap = () => {
     // (her shutters are shut at night: then a tap is a knock like at any window)
     if (dark) return false;
     look = 4;
     day = Math.max(day, 14);
-    if (mode === 'home' && wet > 0 && f.g.visible) return true;
+    if (mode === 'home' && wet > 0) return true;
     if (mode === 'home' && turn === 0) {
       turn = 1;
       win.lookOut('raam', 2, 3);
@@ -336,11 +342,18 @@ export function rugLady(S, win, below) {
     go('up');
   };
   S.tap(rug, floatUp);
-  f.onTap = tap;
+  f.onTap = arms.onTap = tap;
 
   return {
     tap,
     up: floatUp,
+    /** (for tests: __p.toyDo('kleed', 'show', 3)) her in drawing `frame`, the camera close; -1: away from the window */
+    show: (frame, secs = 60) => {
+      day = 99;
+      look = secs + 3;
+      if (frame < 0) p.want = 0;
+      else win.lookOut('raam', frame, secs);
+    },
     state: () => ({
       mode,
       turn,
@@ -361,6 +374,7 @@ export function rugLady(S, win, below) {
         gz = girl.z - oz;
       if (mode === 'home' && !night) {
         // her own day
+        if (p.frame === 2 || p.frame === 6) flapRug(time * 3.5);
         const d = Math.hypot(gx - (f.x - ox), gz - (f.z - oz + 1.2));
         if (d < 3.2 && !waved) {
           waved = true;
@@ -375,14 +389,17 @@ export function rugLady(S, win, below) {
           } else water(4.5);
         }
       } else if (mode === 'shake') {
+        if (night) go('home');
+        // (she comes to the window with it first)
+        else if (p.up < 1) t = 0;
         // harder and harder ...
-        f.lean = Math.sin(t * 24) * 0.05 * Math.min(1, t);
+        flapRug(t * (3 + t * 2));
         if (Math.floor(t * 4) !== Math.floor((t - dt) * 4)) sfx.flutter();
         if (t > 1.25) {
           // ... and there it goes
-          f.lean = 0;
           win.lookOut('raam', 4, 4);
           f.setFrame(4);
+          arms.setFrame(4);
           from = hands();
           count.fell++;
           drape = 0;
@@ -476,9 +493,12 @@ export function rugLady(S, win, below) {
           sfx.flutter();
           go('catch');
         }
-      } else if (mode === 'catch' && t > 1.4) {
-        if (!night) win.lookOut('raam', 1, 1.6);
-        go('home');
+      } else if (mode === 'catch') {
+        flapRug(t * 3.5);
+        if (t > 1.4) {
+          if (!night) win.lookOut('raam', 1, 1.6);
+          go('home');
+        }
       }
       if (spin.visible) {
         cloth();

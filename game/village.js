@@ -119,7 +119,8 @@ export function townhouse(S, x, y, z, o = {}) {
     holes = [rect(doorX, 0.62, 0.52, 1.2)],
     wins = [],
     panes = [],
-    shutters = [];
+    shutters = [],
+    casements = [];
   const downX = doorX < 0 ? w * 0.2 : -w * 0.22;
   wins.push([downX, 1.0, 0.5, 0.55]);
   if (w > 2.5) wins.push([w * 0.38 * Math.sign(downX) + 0.0001, 1.0, 0.36, 0.55]);
@@ -129,6 +130,47 @@ export function townhouse(S, x, y, z, o = {}) {
   if (ups === 2) for (const s of [-1, 1]) wins.push([s * w * 0.22, upY, 0.42, 0.5]);
   if (kind !== 'point' || w > 2.0) wins.push([0, top - 0.42, 0.26, 0.3]); // a little attic window up in the gable
   for (const [cx, cy, ww, hh] of wins) holes.push(rect(cx, cy, ww, hh));
+  // a window somebody looks out of: shut it is like the others; its two halves, glass and bars, swing into the room, and
+  // behind them is a bit of that room, with a curtain at each side
+  const openWindow = (cx, cy, ww, hh, i) => {
+    const room = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.9), pane);
+    room.position.set(cx, cy, -0.36);
+    room.userData.live = true;
+    face.add(room);
+    panes.push(room);
+    for (const s of [-1, 1]) {
+      const cloth = card(
+        [
+          [0, -hh / 2 - 0.1],
+          [0, hh / 2 + 0.1],
+          [-s * 0.17, hh / 2 + 0.1],
+          [-s * 0.13, 0.08],
+          [-s * 0.06, -0.08],
+          [-s * 0.09, -hh / 2 - 0.1]
+        ],
+        0.015,
+        paper('#c9b8e8', { side: THREE.DoubleSide })
+      );
+      cloth.position.set(cx + s * (ww / 2 + 0.05), cy, -0.28);
+      face.add(cloth);
+    }
+    const leaves = [-1, 1].map(s => {
+      const hinge = new THREE.Group(),
+        glass = new THREE.Mesh(new THREE.PlaneGeometry(ww / 2, hh), pane);
+      hinge.position.set(cx + (s * ww) / 2, cy, 0);
+      hinge.userData.live = true;
+      glass.position.set((-s * ww) / 4, 0, -T / 2 - 0.01);
+      hinge.add(glass);
+      for (const bar of [rect((-s * ww) / 4, 0, ww / 2, 0.04), rect(-s * (ww / 2 - 0.01), 0, 0.02, hh)]) {
+        const b = card(bar, 0.015, trimM);
+        b.position.z = T / 2 + 0.005;
+        hinge.add(b);
+      }
+      face.add(hinge);
+      return { hinge, s };
+    });
+    casements[i] = { leaves, open: 0, want: 0 };
+  };
   const face = new THREE.Group();
   face.position.z = d / 2;
   g.add(face);
@@ -141,10 +183,11 @@ export function townhouse(S, x, y, z, o = {}) {
       holes.map(hl => hl.slice().reverse())
     )
   );
-  for (const [cx, cy, ww, hh] of wins) {
+  wins.forEach(([cx, cy, ww, hh], i) => {
     const f = card(rect(cx, cy, ww + 0.12, hh + 0.12), 0.02, trimM, trimM, [rect(cx, cy, ww, hh).reverse()]);
     f.position.z = T / 2 + 0.005;
     face.add(f);
+    if ((o.opens || []).includes(i)) return void openWindow(cx, cy, ww, hh, i);
     for (const bar of [rect(cx, cy, ww, 0.04), rect(cx, cy, 0.04, hh)]) {
       const b = card(bar, 0.015, trimM);
       b.position.z = T / 2 + 0.005;
@@ -152,10 +195,10 @@ export function townhouse(S, x, y, z, o = {}) {
     }
     const p = new THREE.Mesh(new THREE.PlaneGeometry(ww, hh), pane);
     p.position.set(cx, cy, -T / 2 - 0.01);
-    p.userData.live = true; // (it is hidden while somebody looks out, so it stays itself)
+    p.userData.live = true;
     face.add(p);
     panes.push(p);
-  }
+  });
   // shutters beside the windows below the attic, in the door's colour: folded back against the wall by day, shut at
   // night, and a tap on a window swings them (each on its hinge, so they stay themselves: live)
   const shutterM = paper(o.shutter || o.door || '#5f86b0', { side: THREE.DoubleSide });
@@ -271,6 +314,12 @@ export function townhouse(S, x, y, z, o = {}) {
       return { at: [qx, y + cy, qz], w: ww, h: hh, i, shutters: !!shutters[i] };
     }),
     panes,
+    /** the two halves of window i, if it is one that opens (o.opens), and how far open it is, 0 .. 1; openWindow(i, true/false) */
+    leaves: i => (casements[i] ? casements[i].leaves.map(l => l.hinge) : []),
+    opened: i => (casements[i] ? casements[i].open : 0),
+    openWindow(i, v) {
+      if (casements[i]) casements[i].want = v ? 1 : 0;
+    },
     /** the door opens a crack for `secs` (a neighbour taking in a letter, the postman at the door) */
     openDoor(secs = 1.6, wide = 0.9) {
       if (doorWant === 0) S.sfx.door(1);
@@ -298,6 +347,11 @@ export function townhouse(S, x, y, z, o = {}) {
       }
       doorOpen += (doorWant - doorOpen) * Math.min(1, dt * 5);
       door.rotation.y = -doorOpen * 1.2;
+      for (const c of casements) {
+        if (!c || c.open === c.want) continue;
+        c.open = c.want > c.open ? Math.min(1, c.open + dt * 4) : Math.max(0, c.open - dt * 4);
+        for (const { hinge, s } of c.leaves) hinge.rotation.y = -s * c.open * 1.72;
+      }
       for (const sh of shutters) {
         if (!sh) continue;
         if (sh.wait > 0 && (sh.wait -= dt) <= 0) sh.want = 1;

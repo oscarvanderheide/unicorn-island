@@ -44,6 +44,10 @@ unicorn is his.
 - The window lady's taps take turns, rug and watering can, so the flower does not hang on her watering by chance (she still does
   that too). The rug (`rug.js`) is one cloth that hangs round whoever is under it. It floats home by itself when the girl
   starts on a toy, rides, flies, swims, goes far off, or when night falls; it is not in the save. The flower stays a minute.
+- She is two cards with the wall between them (2026-12-23; Oscar, of one card before a shut window: "as if shes partly outside partly
+  inside"): the window's two halves swing in, she comes up from below the sill inside the room, and her arms, rug and can come
+  out over it (`raamvrouw`, `raamarmen`, people3.js; `windows()`, villagers.js; `opens`, village.js). Flowers in her box stay
+  small, so they do not hide her face. Her poses close by: `t-dorp-windowlady` (`FROM=`).
 - Tests that film them as contact sheets: `t-dorp-cat`, `t-dorp-scarf`, `t-dorp-rug` (`PART=`), and their `...edge` ones.
 
 ## Round 2: the pond
