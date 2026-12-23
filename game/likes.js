@@ -475,7 +475,11 @@ export function likes(S) {
     const h = S.hand();
     S.confetti(h.x, h.y + 0.05, h.z + 0.1, STINK, 7, PUFF, 1.1, true);
   };
-  const run = (f, list, shake = 0, it = null) => runs.push({ f, list, t: 0, shake, it });
+  const run = (f, list, shake = 0, it = null) => {
+    // (while they answer: whoever is up to something of their own stops for it, the pen's foals)
+    f.taking = true;
+    runs.push({ f, list, t: 0, shake, it });
+  };
   /** f answers `kind` with act `name`: the thing at its mouth (the acts that do something with it) */
   const HOLDS_IT = new Set([
     'peck',
@@ -633,6 +637,7 @@ export function likes(S) {
         const done = !r.list.length && (!r.shake || r.t >= r.shake) && !(r.it && r.it.tw);
         if (done && r.shake) r.f.lean = 0;
         if (done && r.it) r.it.off();
+        if (done) r.f.taking = false;
         return !done;
       });
     }

@@ -52,7 +52,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | mother duck (eend2) | pond | one quack: the ducklings race out and climb on her back, the fourth on her head; she sinks to her neck, they float off | own |
 | ducklings eendje0–3 | reeds | a tap on the reeds and they swim out in a row behind their mother. One tapped shoots past them all, looks round, and leads everybody round once more, wiggling | own |
 | tortoise (schildpad) | cat's islet | tucks in, shuffles, the head comes out at the back, looks, in again, out right; then plods on. Tapped as it walks: legs a fan, dust, no faster, then it sits down (`tortoise.js`) | own |
-| foals veulen0–4 | pen, after finished rounds | hop, neigh, hearts; the others answer | hop ⧉ |
+| foals veulen0–4 | pen, after finished rounds | each its own, and it stays that foal's: one copies her unicorn (or the girl, without one) and is copied when tapped; one hides its head behind a neighbour; one gallops at the jump, brakes and crawls under; one chases its tail till it is dizzy; one sleeps on while it is tickled, one leg, two, four (2026-12-23) | own |
 | grandma (oma) | bench by her side door | knits; dozes when alone. A tap: knits like mad, the scarf grows over the grass, the third winds round the unicorn (round the girl before there is one). Its end pulled: undone to bare needles, she laughs (`scarf.js`) | own |
 | father (vader) | playground bench | starts awake, pretends to read his paper upside down | own |
 | accordion man (muzikant) | doorstep | plays Happy Birthday, tips his cap; tapped while playing: faster, faster, until it wheezes; folds it and starts slowly; the dog howls along | own |

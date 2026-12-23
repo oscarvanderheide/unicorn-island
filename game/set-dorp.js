@@ -1403,11 +1403,13 @@ export default {
     const theGlass = greenhouse(S, GLASS[0], GLASS[1], H_GRASS, { bunch });
 
     // on the hill beside her house, west of her garden (Oscar, 2026-12-20: "pen besides house sounds nice, makes it feel more personal")
-    const PEN = [-5.6, -15.4, -2.0, -12.8]; // (at the hill's back: in front, the houses of the square stood between it and the camera)
+    // (at the hill's back: in front, the houses of the square stood between it and the camera. 2026-12-23: 0.8 longer to the
+    // east and half a step nearer, so that five foals can each do what they do in it)
+    const PEN = [-5.6, -15.25, -1.2, -12.3],
+      GATE = [(PEN[0] + PEN[2]) / 2 - 0.7, (PEN[0] + PEN[2]) / 2 + 0.7];
     {
       const [x0, z0, x1, z1] = PEN,
-        g0 = (x0 + x1) / 2 - 0.7,
-        g1 = (x0 + x1) / 2 + 0.7;
+        [g0, g1] = GATE;
       const rail = (ax, az, bx, bz) => {
         const l = Math.hypot(bx - ax, bz - az),
           r = put(box(l, 0.05, 0.04), (ax + bx) / 2, H_HIGH + 0.42, (az + bz) / 2),
@@ -1430,7 +1432,7 @@ export default {
       rail(x1, z0, x1, z1);
     }
     // the babies of the rounds gone by live in it (pen.js)
-    const thePen = pen(S, PEN);
+    const thePen = pen(S, PEN, GATE, H_HIGH);
 
     /* ---------------- single things: the sword's stone, the zipline's pole, the bike, the mud ---------------- */
     // the brambles that shut the bridge to the meadow: watered, they bloom into roses and curl aside (props.js). The fountain fills the can as well as the well
@@ -1808,8 +1810,9 @@ export default {
       [APPLE, -6.6, -14.9, 0.6, 1.3],
       [APPLE, -6.3, -12.3, 0.55, 1.05],
       // the leafy bank on the outside of the bend
-      [LEAF2, -2.4, -9.9, 0.7, 1.3],
-      [LEAF, -1.2, -11.0, 0.6, 1.1],
+      // (2026-12-23: at its very edge by the picket fence; they stood right before the pen from where she looks into it)
+      [LEAF2, -0.75, -9.75, 0.6, 1.1],
+      [LEAF, -0.25, -10.75, 0.5, 0.9],
       // behind the high gable and the post office
       ['pine', 1.2, -8.9, 1.8],
       ['pine', 4.0, -8.3, 1.6],
@@ -2074,6 +2077,7 @@ export default {
         huizen: HOUSES,
         ramen: win,
         postbode: post,
+        hek: thePen,
         dorpskat: cat,
         bootje: theBoat,
         waterrad: theRun,
@@ -2113,7 +2117,19 @@ export default {
           ly: 0.5,
           yaw: -0.3
         }, // her garden: one settled view, nearly north, of the door, both beds and the first stretch of path; it barely moves while she plays on the lawn
-        { name: 'wei', zone: [PEN[0] - 0.4, PEN[1] - 0.8, PEN[2] + 1.0, PEN[3] + 1.5], span: 9, rise: 0.5 }, // the old babies' pen behind the orchard shoulder: its own close view
+        // the babies' pen: a settled view from a little higher, so that five foals behind each other are all seen, with her
+        // at its fence (2026-12-23)
+        {
+          name: 'wei',
+          zone: [PEN[0] - 0.4, PEN[1] - 0.8, PEN[2] + 1.0, PEN[3] + 1.7],
+          ax: (PEN[0] + PEN[2]) / 2,
+          az: PEN[3] - 0.7,
+          fx: 0.4,
+          fz: 0.35,
+          span: 8.4,
+          rise: 0.74,
+          range: 1.8
+        },
         { name: 'bocht', zone: [-5.5, -11.6, -1.0, -3.4], span: 9, tall: 7, rise: 0.5 }, // the bend and the stair down: gliding with her, the treads and her feet in view
         {
           name: 'speeltuin',

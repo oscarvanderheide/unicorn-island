@@ -2622,9 +2622,9 @@ const sfx = {
     tone(open ? 220 : 180, 0.12, 'triangle', 0.1, open ? 1.3 : 0.7);
     noise(0.08, 0.05, 3000);
   },
-  neigh(p = 1) {
-    tone(660 * p, 0.4, 'triangle', 0.06, 1.25, 9);
-    setTimeout(() => tone(880 * p, 0.3, 'sine', 0.05), 120);
+  neigh(p = 1, v = 1) {
+    tone(660 * p, 0.4, 'triangle', 0.06 * v, 1.25, 9);
+    setTimeout(() => tone(880 * p, 0.3, 'sine', 0.05 * v), 120);
   },
   hop() {
     tone(440, 0.1, 'sine', 0.07, 1.6);

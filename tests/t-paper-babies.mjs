@@ -30,19 +30,17 @@ export default async function (t) {
     const shown = [];
     for (let i = 0; i < 5; i++) shown.push((await fig('veulen' + i)).shown);
     ok(shown.every(Boolean), 'five babies of rounds gone by stand in the pen');
-    await t.ev(`__p.placeAt(1.4, 10.2)`);
+    await t.ev(`__p.placeAt(-3.4, -11.5)`);
     await t.sleep(2500);
     await t.shot('tmp-shots/babies-pen.png');
-    const f = await fig('veulen1');
-    const [sx, sy] = await t.ev(`__p.point(${f.x}, ${f.y + 0.45}, ${f.z})`);
+    // (what each of them does: tests/t-dorp-foals.mjs)
+    const f = await fig('veulen4');
+    const [sx, sy] = await t.ev(`__p.point(${f.x}, ${f.y + 0.3}, ${f.z})`);
     await t.click(sx, sy);
-    await t.sleep(120);
-    ok((await fig('veulen1')).hop > 0, 'a tap on one: she hops');
-    await t.sleep(500);
-    await t.shot('tmp-shots/babies-pen-hello.png');
-    ok(await until(`__p.dbg.figures.find(f => f.name === 'veulen4').hop > 0`, 3), 'and the others answer one by one');
-    await t.sleep(1500);
-    await t.ev(`__p.placeAt(6.2, 10.6)`);
+    await t.sleep(200);
+    ok((await t.ev(`__p.toy('hek')`)).acts.sleeper === 'kick' && !((await fig('veulen4')).hop > 0), 'a tap on the sleeper: a leg kicks, and no hop');
+    await t.sleep(3000);
+    await t.ev(`__p.placeAt(-5.9, -11.5)`);
     await t.sleep(2500);
     await t.shot('tmp-shots/babies-pen-front.png');
   }
@@ -67,7 +65,7 @@ export default async function (t) {
     await t.sleep(1500);
     await t.shot('tmp-shots/babies-bed.png');
     ok(await until(`__p.quest().stage === 'zoek'`, 40), 'morning: a new round');
-    await t.ev(`__p.placeAt(1.4, 10.2)`);
+    await t.ev(`__p.placeAt(-3.4, -11.5)`);
     await t.sleep(2500);
     await t.shot('tmp-shots/babies-pen-after.png');
     ok((await fig('veulen2')).shown && !(await fig('veulen3')).shown, 'three in the pen now');

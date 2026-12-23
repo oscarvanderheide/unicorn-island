@@ -42,7 +42,7 @@ const HORN = [177, 24]; // (the tip of her horn, where the standing baby wears w
 /* each pose: { draw(g, u), head: [x, y, rot, flip] } */
 const hide = tailUp => ({
   // bottom up, head down low and her eyes shut: whom she cannot see, cannot see her
-  head: [140, 142, 0.35],
+  head: [138, 150, 0.5],
   draw(g, u) {
     leg(g, u, 80, 140, 78, 183, true);
     leg(g, u, 132, 150, 128, 183, true);
@@ -51,7 +51,7 @@ const hide = tailUp => ({
     leg(g, u, 64, 140, 62, 187);
     leg(g, u, 118, 152, 114, 187);
     babyMark(g, u, 76, 114, 1.25);
-    headAt(g, u, 140, 142, 0.35, 'shut');
+    headAt(g, u, 138, 150, 0.5, 'shut');
   }
 });
 const peek = {
@@ -146,10 +146,9 @@ const dizzy = side => ({
     headAt(g, u, 116, 100, side * 0.16, 'dizzy');
   }
 });
-/** asleep on her side, her legs along the grass. `kick`: how her two hind legs go, each 0 (lying) to 1 (up in the air);
- *  `awake`: her head up */
-const sleep = (kick = [0, 0], awake = false) => ({
-  head: awake ? [140, 128, 0] : [138, 152, 0.22],
+/** asleep on her side, her legs along the grass. `kick`: how her two hind legs go, each 0 (lying) to 1 (up in the air) */
+const sleep = (kick = [0, 0]) => ({
+  head: [138, 152, 0.22],
   draw(g, u) {
     const L = (x, y, k, a0, a1, far) => {
       const a = a0 + (a1 - a0) * k,
@@ -161,7 +160,7 @@ const sleep = (kick = [0, 0], awake = false) => ({
     tail(g, u, 30, 156, -0.4);
     piece(g, u.body, E(86, 154, 60, 33));
     babyMark(g, u, 62, 142, 1.25);
-    headAt(g, u, ...(awake ? [140, 128, 0, 'open'] : [138, 152, 0.22, 'shut']));
+    headAt(g, u, 138, 152, 0.22, 'shut');
     leg(g, u, 112, 172, 144, 183);
     L(56, 166, kick[0], 0.4, -1.75);
   }
@@ -196,8 +195,7 @@ const KINDS = {
       two: sleep([1, 1]),
       two2: sleep([0.72, 0.8]),
       four: rolled(false),
-      four2: rolled(true),
-      awake: sleep([0, 0], true)
+      four2: rolled(true)
     }
   }
 };
