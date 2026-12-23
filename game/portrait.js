@@ -3,6 +3,7 @@
 // that is the joke: it is meant to be her. Painted big, for they are looked at from where the camera always is.
 import { E, S, P, C, U, piece, ink, line, eye } from './cut.js';
 import { drawKid, dollLook } from './kids.js';
+import { easelPicture, EASEL_CANVAS } from './people.js';
 
 const W = 170,
   H = 180,
@@ -135,14 +136,14 @@ const WRONG = [
 ];
 export const WRONGS = WRONG.length;
 
-/** a canvas of the painter's: `what` 'blank', 'begun' (patches of her colours), 'wrong' (`n`: which) or 'right' */
+/** a canvas of the painter's: `what` 'own' (`n`: 1 to 3, a picture of her own, bit by bit), 'blank', 'begun' (patches of her colours), 'wrong' (`n`: which) or 'right' */
 export function portrait(who, wear, what, n = 0) {
   const o = dollLook(who, wear);
   return {
     w: W,
     h: H,
     draw: g =>
-      on(g, what === 'blank' ? null : what === 'right' ? '#CDE8EE' : '#F6E3B8', () => {
+      on(g, what === 'blank' || what === 'own' ? null : what === 'right' ? '#CDE8EE' : '#F6E3B8', () => {
         if (what === 'begun') {
           ink(
             g,
@@ -173,6 +174,15 @@ export function portrait(who, wear, what, n = 0) {
             [70, 102],
             [102, 106]
           ]);
+        } else if (what === 'own') {
+          const [cx, cy, cw, ch] = EASEL_CANVAS,
+            k = Math.max((W - 24) / cw, (H - 24) / ch);
+          g.save();
+          g.translate(W / 2, H / 2);
+          g.scale(k, k);
+          g.translate(-cx - cw / 2, -cy - ch / 2);
+          easelPicture(g, n);
+          g.restore();
         } else if (what === 'wrong') WRONG[n % WRONG.length](g, o);
         else if (what === 'right') {
           ink(g, '#FFF3C4', E(85, 84, 66, 66));

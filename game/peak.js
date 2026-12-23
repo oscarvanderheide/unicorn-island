@@ -412,6 +412,12 @@ export function waterSlide(S, path, o) {
   let clock = 0;
   return {
     state: () => ({ riding: t >= 0, rides, t }),
+    /** a spot in the flume, `k` of the way down (0 to 1), in the world's measure, and how steep it runs there */
+    at: k => {
+      const p = curve.getPointAt(clamp(k, 0, 1)),
+        d = curve.getTangentAt(clamp(k, 0, 1));
+      return { x: p.x + ox, y: p.y, z: p.z + oz, dx: d.x, dy: d.y };
+    },
     step({ dt }) {
       clock += dt;
       for (const { f, y, k } of foam) {

@@ -31,6 +31,7 @@ export default async function (t) {
   await t.ev(`__p.placeAt(${x - 1.5}, ${z + 1.2})`);
   await wait(2.5);
   console.log('wears', JSON.stringify(await t.ev('__p.dbg.figures.find(f => f.kid).wear')));
+  await t.shot(`tmp-shots/portret-${who}-0.png`);
   const r = await film(t, { every: 0.5, n: 24, cols: 4, crop: [150, 0, 450, 313], scale: 0.9, info: `${P}.shows + ' ' + ${P}.mode` });
   await t.ev(`__p.tap('schilder')`);
   ok(await until(`${P}.shows === 'wrong'`, 20), 'a tap: a portrait, not at all like her');
@@ -50,7 +51,8 @@ export default async function (t) {
     await until(`!${P}.mode`);
     await t.ev(`__p.tap('schilder')`);
     ok(await until(`${P}.pic === ${k}`, 12), 'a picture of her own, ' + k);
-    if (k === 1) ok(!(await t.ev(`${P}.shows`)), 'the big canvas is gone');
+    if (k === 1) ok((await t.ev(`${P}.shows`)) === 'own', 'on the same canvas');
+    if (k === 2) await t.shot(`tmp-shots/portret-${who}-2b.png`);
   }
   await wait(0.4);
   await t.shot(`tmp-shots/portret-${who}-3.png`);

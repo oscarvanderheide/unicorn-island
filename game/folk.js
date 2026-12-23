@@ -570,15 +570,16 @@ export function fisher(S, x, z, face = -1) {
   };
 }
 
-/** The painter and her easel (the easel stands to her right). Tapped, she puts up a big canvas, measures the girl with her thumb
+/** The painter and her easel (the easel stands to her right). Tapped, she wipes her canvas, measures the girl with her brush
  *  and paints her portrait: a duck, in the girl's own hair and dress. The next tap she wipes it off and tries again: and it is
- *  her, just as she stands there (Oscar, 2026-12-23, liked the idea). After that the big canvas goes, and three taps are a picture
- *  of her own as before; then another portrait, wrong in another way (portrait.js). */
+ *  her, just as she stands there (Oscar, 2026-12-23, liked the idea). After that three taps are a picture
+ *  of her own as before; then another portrait, wrong in another way (portrait.js).
+ *  One canvas, always the same size (Oscar, 2026-12-23: it grew for the portraits, "that looks very strange"). */
 export function painter(S, x, z) {
   const { girl, sfx } = S,
     f = make(S, 'schilder', PEOPLE.schilder, x, z),
     ez = make(S, 'ezel', PROPS.ezel, x + 1.05, z - 0.05, 0.3);
-  // the big canvas, on the easel's ledge, before the small one
+  // her canvas, on the easel's ledge: big, for it is looked at from where the camera always is
   const TALL = 1.14,
     doek = new THREE.Mesh(
       new THREE.PlaneGeometry((TALL * 170) / 180, TALL).translate(0, TALL / 2, 0),
@@ -587,29 +588,25 @@ export function painter(S, x, z) {
   doek.position.set(0, (1 - 180 / ez.h) * ez.H, 0.02);
   doek.castShadow = true;
   doek.userData.tap = () => paint();
-  doek.visible = false;
+  ez.mesh.add(doek);
   let mode = null, // paint (one of her own) | look | sketch | done | oh | proud
     t = 0,
     pic = 0,
     done = 0,
     turn = 0, // whose turn: 0 a wrong portrait, 1 the right one, 2 to 4 her own picture
     tries = 0,
-    shows = null; // what is on the big canvas
-  const put = what => {
+    shows = null; // what is on the canvas
+  const put = (what, n = tries) => {
     shows = what;
     doek.material.map?.dispose();
-    const c = portrait(girl.kid, { ...girl.wear }, what, tries),
+    const c = portrait(girl.kid, { ...girl.wear }, what, n),
       m = new THREE.CanvasTexture(cutout(c.w, c.h, c.draw, PAPER, 1.4, 2));
     m.colorSpace = THREE.SRGBColorSpace;
     m.anisotropy = 4;
-    const first = !doek.material.map;
     doek.material.map = m;
-    if (first) {
-      doek.material.needsUpdate = true;
-      ez.mesh.add(doek);
-    }
-    doek.visible = true;
+    doek.material.needsUpdate = true;
   };
+  put('blank');
   const go = m => {
     mode = m;
     t = 0;
@@ -621,8 +618,7 @@ export function painter(S, x, z) {
       return;
     }
     if (turn === 2) {
-      doek.visible = false;
-      shows = null;
+      put('blank');
       pic = 0;
       sfx.rustle();
     }
@@ -642,7 +638,6 @@ export function painter(S, x, z) {
             ? 2
             : 0
     );
-  ez.act = () => ez.setFrame(pic);
   return {
     f,
     state: () => ({ frame: f.frame, pic, done, turn, tries, shows, mode }),
@@ -652,7 +647,7 @@ export function painter(S, x, z) {
         now = { clean: on(0.35), begun: on(0.8), swish: on(0.1) || on(0.75) || on(1.4) };
       t += dt;
       if (mode === 'look') {
-        // a clean canvas, and a good look at her, thumb out
+        // a clean canvas, and a good look at her, brush held up
         if (now.clean) {
           put('blank');
           sfx.rustle();
@@ -699,6 +694,7 @@ export function painter(S, x, z) {
         }
       } else if (mode === 'paint' && t > 1.3) {
         pic++;
+        put('own', pic);
         ez.hopV = 1.2;
         turn = (turn + 1) % 5;
         if (pic === 3) {
