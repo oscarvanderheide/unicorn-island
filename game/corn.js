@@ -90,6 +90,8 @@ export const CORN = {
 const LAMB_IN_CORN = {
   w: 300,
   h: 250,
+  // (small enough that the stalks' feet stay inside the cloud)
+  fill: 0.76,
   draw(g) {
     const stalk = (x, v, k) => {
       g.save();

@@ -1325,7 +1325,7 @@ export default {
       [3.35, -2.3, 0.84],
       [3.2, 2.0, 0.9]
     ]);
-    const calfBottle = bottle(S, [22.95, -1.95, G(22.95, -1.95) - 0.02], field.kalf, [23.9, -2.75], [22.55, -2.0]);
+    const calfBottle = bottle(S, [22.95, -1.95, G(22.95, -1.95) - 0.02], field.kalf, [22.55, -2.0]);
     // (the bale: straw for under the strawberries, at the back of the field)
     const rollBale = bale(S, [6.75, -14.5], { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
     // by the bridge, before the corn: somebody who holds up a stalk of it (cornprop.js)
@@ -1357,7 +1357,8 @@ export default {
       set: 'wei',
       ewe: herd.schaap,
       lamb: herd.lam,
-      gap: [GATE[0] - 1.05, GATE[1] + 0.25],
+      // (on the patch's level grass: nearer the gate the ground rises and hid her back feet. Oscar, 2026-12-24)
+      gap: [GATE[0] - 2.05, GATE[1] + 0.25],
       home: EWE_HOME,
       route: [[GATE[0] + 1.4, GATE[1] - 0.1], [12.9, -0.5], [15.6, -1.9], EWE_HOME],
       gate,
@@ -2094,7 +2095,7 @@ export default {
         farmer: [10.9, -8.5], // (before the field, where the way up from the lane ends)
         football: [26.6, 4.4],
         cross: [6.0, 0.4], // (the ewe's patch)
-        gap: [GATE[0] - 1.5, GATE[1] + 0.2], // (before the gate, on the patch's side)
+        gap: [GATE[0] - 2.9, GATE[1] + 0.2], // (before the ewe at the gate, on the patch's side)
         ridge: [GATE[0] + 2.0, GATE[1] - 0.1], // (inside the gate: the farm's first view)
         sheep: [15.6, -1.9],
         hill: [KNOLL[0] - 0.4, KNOLL[1] + 0.6],
