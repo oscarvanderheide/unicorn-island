@@ -1,14 +1,14 @@
 // The two children on the playground (sandkids.js): WHO=girl (three taps: bone, teapot, mole; DOG=1 her dog is with her and gets the
 // bone) | boy (the robot; BONK=1 a tap on his bucket under way; RIDE=1 asked while he is on the slide; BLOCK=1 she stands in his
-// way) | both (at once, she runs over the heap meanwhile)
+// way; HEAP=1 she stays on the heap) | both (at once, she runs over the heap meanwhile)
 import { film } from './film.mjs';
 export default async function (t) {
-  const port = process.env.SERVE || 8765, E = process.env, who = E.WHO || 'girl', tag = who + (E.DOG ? '-dog' : '') + (E.BONK ? '-bonk' : '') + (E.RIDE ? '-ride' : '') + (E.BLOCK ? '-block' : '');
+  const port = process.env.SERVE || 8765, E = process.env, who = E.WHO || 'girl', tag = who + (E.DOG ? '-dog' : '') + (E.BONK ? '-bonk' : '') + (E.RIDE ? '-ride' : '') + (E.BLOCK ? '-block' : '') + (E.HEAP ? '-heap' : '');
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   const ok = (v, m) => console.log((v ? 'ok   ' : 'FAIL ') + m), st = () => t.ev(`__p.toy('zandkinderen')`), until = async (e, s = 25) => { for (let i = 0; i < s * 5; i++) { if (await t.ev(e)) return true; await t.sleep(200); } return false; };
   await t.go(`http://127.0.0.1:${port}/game/?set=dorp&test`); await until('!!window.__p && !!__p.toy("zandkinderen")'); await t.sleep(1500);
   if (E.DOG) { await t.ev(`__p.placeAt(-0.5, 2.4)`); await t.sleep(1500); await t.ev(`__p.tap('hond')`); await t.sleep(1000); }
-  const [hx, hz] = E.BLOCK ? [-25.4, -7.1] : [-25.2, -6.0]; await t.ev(`__p.placeAt(${hx}, ${hz})`); await t.sleep(2500);
+  const [hx, hz] = E.HEAP ? [-27.1, -6.75] : E.BLOCK ? [-25.4, -7.1] : [-25.2, -6.0]; await t.ev(`__p.placeAt(${hx}, ${hz})`); await t.sleep(2500);
   if (E.DOG) { await until(`(d => Math.hypot(d[0] + 25.2, d[1] + 6) < 4)(__p.toy('dog').at)`, 40); await t.sleep(1500); console.log('dog', JSON.stringify(await t.ev(`__p.toy('dog')`))); }
   await t.shot(`tmp-shots/sand-${tag}-0.png`);
   const spot = n => t.ev(`(f => __p.point(f.x, 0.55, f.z))(__p.dbg.figures.find(f => f.name === '${n}'))`), info = `(s => (s.hole || '') + ' ' + (s.robot || '') + (s.robot ? '' : ' ' + (s.ride || '')))(__p.toy('zandkinderen'))`;

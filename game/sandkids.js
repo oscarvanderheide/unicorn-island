@@ -517,6 +517,15 @@ export function sandKids(S, o) {
         beat = 0.46,
         step = t % beat < 0.3,
         n = Math.floor(t / beat);
+      if (f.x - FROM[0] < 0.3 && onIt()) {
+        // (somebody is on the heap: he waits a moment, quite still, and then lets himself fall where he is, before it)
+        R.robot = 0;
+        f.lean = 0;
+        r.t = was;
+        f.face = -1;
+        if ((r.wait = (r.wait || 0) + dt) > 2.2) next('fall', { aside: Math.max(0.01, f.z - FROM[1]) });
+        return;
+      }
       if (n !== r.n) {
         r.n = n;
         heard(f, 'bleep', 0.8);
@@ -530,13 +539,13 @@ export function sandKids(S, o) {
           f.z += Math.min(st, Math.max(0, Math.min(block.z + 0.95, FRONT) - f.z));
           r.held += dt;
           // (clear of them, or no room to get clearer: on past them)
-          if (f.z > block.z + 0.76 || r.held > 1.4 || f.z >= FRONT - 0.05) f.x -= st;
+          if (f.z > block.z + 0.76 || r.held > 1.4 || f.z >= FRONT - 0.05) f.x = Math.max(FROM[0], f.x - st);
         } else if (Math.abs(dx) > 0.05) {
           f.x += Math.sign(dx) * Math.min(st, Math.abs(dx));
           f.face = Math.sign(dx);
         } else if (Math.abs(FROM[1] - f.z) > 0.05)
           f.z += Math.sign(FROM[1] - f.z) * Math.min(st, Math.abs(FROM[1] - f.z));
-        else if (!onIt()) {
+        else {
           f.face = -1;
           next('fall');
         }
@@ -550,15 +559,15 @@ export function sandKids(S, o) {
         f.lean = 1.42 * k * k;
         if (k >= 1) {
           heard(f, 'thud', 1);
-          S.confetti(M[0], o.y + 0.25, M[1] + 0.1, SAND, 26, S.circleGeo, 2.8);
-          flatten(true);
+          S.confetti(M[0], o.y + 0.25, M[1] + 0.1 + (r.aside || 0), SAND, 26, S.circleGeo, 2.8);
+          if (!(r.aside > 0.4)) flatten(true);
           // off it flies, all the way back
           helmet.off();
           pail.setFrame(0);
           pail.g.visible = true;
-          at(pail, M[0] - 0.05, o.y + 0.3, M[1] + 0.2);
+          at(pail, M[0] - 0.05, o.y + 0.3, M[1] + 0.2 + (r.aside || 0));
           fly = { t: 0, from: pos(pail) };
-          next('lie');
+          next('lie', { aside: r.aside });
         }
       }
     } else if (r.ph === 'lie') {
@@ -567,8 +576,8 @@ export function sandKids(S, o) {
       if (t > 0.9) {
         f.lean = 0;
         R.robot = null;
-        f.x = M[0] + 0.62;
-        f.z = M[1] + 0.12;
+        // (where the middle of him lay)
+        f.x -= 0.4;
         f.hopV = 1.6;
         next('sit');
       }

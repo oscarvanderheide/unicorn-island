@@ -103,6 +103,18 @@ unicorn is his.
 - **Boy**: a bucket stands by his spot. Bucket on, stiff steps to her heap, falls in. On the slide he comes down first.
 - **Fat pigeon**: the third of the five; its own drawing, opt-in in `flock` (crabs, sandpipers and rabbits use it too).
 
+**Built 2026-12-23**, all five. Not yet judged by Oscar. What came out differently, or was chosen while building (Claude's):
+
+- The drawing is seen big for about six seconds. It is in the save from the moment he starts to dig. The first unicorn stays on it.
+  A game taken up again with a unicorn has it drawn in at once; else while she is more than 12 steps from the house.
+- The boot is full of water; the fish leaps back into the bag. The sausages hang from his bag; he gives them once the dog has been close
+  behind him for about three seconds. No dog free: back into the bag.
+- The accordion wheezes at the fourth tap in one song. If she hurried him less than six seconds before the end, the song goes round again.
+- The girl drops everything back in the hole. The mole sits on her head. The dog comes for the bone only when it is following her.
+- The boy steps round whoever is in his way. Is somebody on the heap, he waits two seconds and falls on the sand before it. The bucket bounces home.
+- All their sounds are heard from close by only (`heard`), but for the bonk she makes herself.
+- Checks: `tests/t-dorp-accordion`, `-postbag`, `-tekening`, `-sandjokes`, `-dikkeduif`, `-pleinsoak` (everybody at random), `-sandsound` (JOKES=1).
+
 ## Round 4: the foals in the pen (`pen.js`) (U)
 
 They are only there after a finished round. The jumper (run-up, stops, crawls under), the tail chaser (dizzy, sits), the

@@ -198,6 +198,8 @@ export function postBag(S, o) {
             }
           } else if (act.kind === 'vis') {
             // it wriggles, harder and harder, and with one leap it is back in the bag
+            // (beside his nose, not before it)
+            p.x += 0.13 * f.face;
             put(it, p, -0.03);
             it.lean = Math.sin(t * 24) * (0.15 + t * 0.22);
             if (past(0.5) || past(1.2)) sfx.splash(0.5);

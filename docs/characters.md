@@ -44,9 +44,9 @@ in the source. It was not played through, so a row can be wrong in the detail.
 
 | Who | Where | Now | Is |
 | --- | --- | --- | --- |
-| dog (hond) | square | follows, fetches, rolls over, goes into its kennel, sock dance | own |
-| pigeons duif1–5 | square | fly up when she walks in or taps | flock |
-| girl zandkind1, boy zandkind2 | sand heap, slide | play by themselves, and she can help or flatten the heap; a tap on the child only greets | hop |
+| dog (hond) | square | follows, fetches, rolls over, goes into its kennel, sock dance; one errand at a time for the others (`errand`): howls along with the accordion, trots after the postman's sausages, takes the sand girl's bone and buries it | own |
+| pigeons duif1–5 | square | fly up when she walks in or taps; duif3 is too fat: looks left and right, waddles after them; a tap: flaps, a finger high | own |
+| girl zandkind1, boy zandkind2 | sand heap, slide | play by themselves, and she can help or flatten the heap; tap her: digs herself in, pops up with a bone, a teapot, a mole; tap him or his bucket: a robot, bonk, falls into the heap | own |
 | cart woman (plukster) | market garden | apples, petals, bouquets (being changed 2026-12-22) | own |
 | first duck (eend1) | pond | goes under tail last, comes up with a hat: water lily, leaf (over its eyes), paper boat, the fisher's float. Wears it until the next dive (`pondfolk.js`) | own |
 | mother duck (eend2) | pond | one quack: the ducklings race out and climb on her back, the fourth on her head; she sinks to her neck, they float off | own |
@@ -55,11 +55,11 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | foals veulen0–4 | pen, after finished rounds | hop, neigh, hearts; the others answer | hop ⧉ |
 | grandma (oma) | bench by her side door | knits; dozes when alone. A tap: knits like mad, the scarf grows over the grass, the third winds round the unicorn (round the girl before there is one). Its end pulled: undone to bare needles, she laughs (`scarf.js`) | own |
 | father (vader) | playground bench | starts awake, pretends to read his paper upside down | own |
-| accordion man (muzikant) | doorstep | plays Happy Birthday, tips his cap | own |
+| accordion man (muzikant) | doorstep | plays Happy Birthday, tips his cap; tapped while playing: faster, faster, until it wheezes; folds it and starts slowly; the dog howls along | own |
 | fisher (visser) | pond | a fish, a fish, a boot; a lucky fish for the boot; holds on when the duck comes up under his float, and laughs | own |
 | window lady (raamvrouw) | upstairs window | a tap: the rug slips, sails down onto the girl, who walks about as a rug; the next tap: she waters, a flower comes up on the girl's hair (`rug.js`) | own |
 | sill cat (dorpskat) | sill in grandma's gable, above her bench | three taps: pushes its flower pot into her lap; stroked: leans until it slides off, hangs, climbs up (`benchlife.js`) | own |
-| postman (postbode) | round of the houses | the lost letters and his cap; afterwards a tap: waves | thin |
+| postman (postbode) | round of the houses | the lost letters and his cap; then the village's drawing for her house (once), and a fish, a boot, sausages (`postbag.js`) | own |
 | nestlings (nestkaart) | windowsill | stretch, beaks wide | flock |
 | butterflies | flowers | land on her head when she stands still | own |
 | dolphin (dolfijn) | bridge | leaps over it; tapped in the air it flips | own |
