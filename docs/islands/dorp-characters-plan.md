@@ -21,12 +21,16 @@ unicorn is his.
 
 ## Round 1: around grandma's bench
 
-- **Cat** (`sillCat`, benchlife.js). Each tap sends it on: the sill, grandma's roof, the post office, the accordion man's, and back
-  the same way. Second: stroke it (drag) on its sill and it leans further and further until it slides off, scrambles back, washes a
+- **Cat** (`sillCat`, benchlife.js). Each tap sends it on: the sill, grandma's roof, the post office, the accordion man's. There it
+  sees the baby birds in a thought bubble, tiptoes along the cornice, wiggles, leaps for the pink house, falls short (cartoon: it hangs
+  there running, then drops flat), washes a paw, trots home past the doors and jumps up to its sill. Second: stroke it (drag) on its sill and it leans further and further until it slides off, scrambles back, washes a
   paw; on a roof it purrs. (It pushed a flower pot into grandma's lap for a day. Oscar, 2026-12-23: "dont like the cat
   interaction with her pushing the flower pot. get rid of that flower pot. i'd rather the cat gets on the roof. and when we
   interact again, she gets on anotheeer roof, and another, and back, etc. also dont like how camera zooms when we get close to
-  cat dont do that".)
+  cat dont do that". And the same day: "the cat interaction is really fun. the way she wiggles before jumping is awesome. but she
+  gets partly into the house at some point. and for the second and further houses she is like at the front of the roof, should be
+  more north on the rooftiles lets say. im also thinking that instead of going back .. she sees the birds (thinking bubble?) tries
+  to jump to the house with the birds but falls (cartoon style) and then walks back and jumps to her starting point.")
 - **Grandma** (`grandma`, folk.js) (U). Each tap: she knits like mad for a moment and the striped scarf (now part of her
   drawing: make the growing part a separate piece) grows off the bench and over the path. When it is long enough:
   - with the unicorn: wound round and round it until only eyes and horn stick out; a shake, and it wears a normal scarf;
@@ -39,10 +43,11 @@ unicorn is his.
 
 **Built 2026-12-23**, all three, both ways each. Not yet judged by Oscar. Claude's choices while building:
 
-- The cat's window is in grandma's gable, straight above the bench (`gableSill`, `benchlife.js`). Its places on the roofs are low, on
-  eaves and gable steps: the ridges stick out of a phone's picture. The camera never moves for it; only the sharp part of the picture
+- The cat's window is in grandma's gable, straight above the bench (`gableSill`, `benchlife.js`). Its places on the roofs are on
+  the tiles (`tiles()` works out their height and slope; the card tips along, or half of it is inside the roof) but low: the ridges
+  stick out of a phone's picture. The camera never moves for it; only the sharp part of the picture
   reaches the roofs while it is out there. If the next roof is out of the picture or under a button, she walks to where she sees
-  it first. The pink house is left out: the nest and the mother bird are there.
+  it first. It never reaches the pink house: the nest is there.
 - No zoom for grandma either: the camera stays as it is while she knits, winds and is pulled undone (Oscar, 2026-12-23, asked
   whether the scarf's zoom should go as well as the cat's: "yes that zoom should go too"). The window lady's went for the same reason (Claude's pick, not yet his word).
 - The scarf (`scarf.js`) is one strip along one way: needles, grass, round the wearer; growing, winding and undoing are its length

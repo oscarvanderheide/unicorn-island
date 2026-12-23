@@ -2,15 +2,18 @@
 // either funny, cute, meaningful"; docs/islands/dorp-characters-plan.md). The ideas are Claude's, Oscar said go.
 //
 //   the cat     sits on the sill in grandma's gable. A tap: up it goes, onto her roof and over the ridge. Again: across to the
-//               post office, up and down the steps of its gable. Again: over to the accordion man's; and then back, a
-//               roof at a time, to its sill (Oscar, 2026-12-23: "i'd rather the cat gets on the roof. and when we interact
-//               again, she gets on anotheeer roof, and another, and back"; the flower pot it pushed off the sill before is
-//               gone, and so is the camera leaning in: "dont do that"). Stroked with a finger on its sill it leans over
-//               further and further, slides off, hangs there kicking, scrambles back up and washes a paw as if nothing
-//               happened; stroked on a roof it purrs
+//               post office's tiles. Again: over that ridge and across to the accordion man's. And then it sees the baby birds
+//               in a thought bubble, tiptoes along the cornice, wiggles, leaps for the pink house ... and is a hand short. It
+//               treads the air, looks at you, and down it goes, flat on the cobbles. It sits up, washes a paw as if nothing
+//               happened, trots home past the doors and jumps up to its sill (Oscar, 2026-12-23: "she sees the birds (thinking
+//               bubble?) tries to jump to the house with the birds but falls (cartoon style) and then walks back and jumps to
+//               her starting point"; "the way she wiggles before jumping is awesome"). No camera leaning in: "dont do that".
+//               Stroked with a finger on its sill it leans over further and further, slides off, hangs there kicking,
+//               scrambles back up and washes a paw; stroked on a roof it purrs
 import { THREE, paper, card, edgeMat } from './kit.js';
 import { box } from './village.js';
-import { PEOPLE3, CAT } from './people3.js';
+import { PEOPLE3, PROPS3, CAT, CAT_THOUGHT } from './people3.js';
+import { nightlight } from './bubble.js';
 
 const mix = (a, b, k) => a + (b - a) * k;
 
@@ -77,34 +80,73 @@ export function gableSill(S, house, { y = 1.2, mid = 0.14 } = {}) {
 }
 
 /** the ways over the roofs: `homes`, the spots where the cat sits (the sill, then a roof each), and `ways`, how it gets from
- *  each to the next: { pts, by }, by[i] being how it goes from pts[i] to pts[i + 1] ('leap', 'hop' or 'walk'). Back is the same
- *  way the other way round. Every spot is where its feet are, in front of the gable, so that no gable hides it; all of them
- *  low on the roofs, since the ridges stick out of a phone's picture */
-function roofWays(S, sill, { oma, post, muzikant }) {
-  const spot = (hh, lx, up, lz = hh.d / 2 + 0.06) => {
+ *  each to the next, the last one back to the sill: { pts, by }, by[i] being how it goes from pts[i] to pts[i + 1]: 'leap',
+ *  'hop', 'walk', 'trot' (on the ground), or a beat on the spot: 'think', 'miss' (the leap that falls short), 'fall', 'splat'.
+ *  Every spot is where its feet are, and `a` how far its card is tipped there, as the tiles are: a card standing upright on a
+ *  slope was half inside the roof. All spots are low on the roofs, since the ridges stick out of a phone's picture */
+function roofWays(S, sill, { oma, post, muzikant, raam }) {
+  const spot = (hh, lx, lz, up, a = 0) => {
     const [x, z] = S.at(hh.loc(lx, lz));
-    return { p: [x, hh.g.position.y + up, z], yaw: hh.yaw * 0.6 };
+    return { p: [x, hh.g.position.y + up, z], yaw: hh.yaw * 0.6, a };
   };
-  // grandma's roof is a plain slope (its boards: townhouse(), village.js); the post office has steps, the accordion man's a bell
-  const slope = lx => spot(oma, lx, oma.h + 0.96 - Math.abs(lx) * 0.742, oma.d / 2 - 0.12),
-    s = post.w / 2 / 3.4,
-    stair = [2.9, 1.9, 0.9, 0, -0.9, -1.9, -2.9].map((k, i) =>
-      spot(post, k * s, post.h + 0.28 * (3 - Math.abs(3 - i)))
-    );
+  /** on the tiles of a roof that rises by `rise` (its boards: townhouse(), village.js) */
+  const tiles = (hh, rise, lx, lz) => {
+    const m = (rise + 0.08) / (hh.w / 2 + 0.12),
+      y = hh.h + rise / 2 + 0.05 + m * (hh.w / 4 + 0.02 - Math.abs(lx)) + 0.035 * Math.hypot(1, m);
+    return spot(hh, lx, lz, y, -Math.sign(lx) * Math.atan(m));
+  };
+  const O = (lx, lz) => tiles(oma, (oma.w / 2) * 0.75, lx, lz),
+    P = (lx, lz) => tiles(post, 0.72, lx, lz),
+    M = (lx, lz) => tiles(muzikant, 0.71, lx, lz);
+  // a cornice along the accordion man's front, for tiptoeing: over his ridge it would be out of the picture
+  const edge = box(muzikant.w + 0.16, 0.045, 0.18, paper('#f6efe2'));
+  edge.position.set(0, muzikant.h, muzikant.d / 2 + 0.12);
+  muzikant.g.add(edge);
+  const E = lx => spot(muzikant, lx, muzikant.d / 2 + 0.13, muzikant.h + 0.035);
   const homes = [
-    { p: sill.at(0.12, 0.13), yaw: 0, look: [8.2, 2.1] },
-    { ...slope(-0.98), look: [8.2, 2.1] },
-    { ...stair[6], look: [7, 1.5] },
-    { ...spot(muzikant, muzikant.w / 2 - 0.09, muzikant.h + 0.06), look: [5, 1] }
+    { p: sill.at(0.12, 0.13), yaw: 0, a: 0, look: [8.2, 2.1] },
+    { ...O(-0.92, 0.68), look: [8.2, 2.1] },
+    { ...P(0.72, 0.12), look: [7, 1.5] },
+    { ...M(1.08, 0.3), look: [5, 1] }
   ];
+  // the end: a hand short of the pink house's roof, straight down beside its door, and home along the doorsteps
+  const up = raam.g.position.y,
+    on = (x, z, y = 0.03) => {
+      const [wx, wz] = S.at([x, z]);
+      return { p: [wx, up + y, wz], yaw: 0, a: 0 };
+    },
+    [cx, cz] = raam.loc(raam.w / 2, raam.d / 2),
+    short = on(cx + 0.46, cz + 0.2, raam.h + 0.12),
+    flat = on(cx + 0.46, cz + 0.2);
   // (round the eave, not through it)
   const round = oma.loc(1, 0).map((v, i) => (v - [oma.x, oma.z][i]) * 0.4);
   return {
     homes,
+    // (what has to be in the picture before it starts on the end)
+    end: [short, homes[0]],
     ways: [
-      { pts: [homes[0], slope(0.98), slope(0), homes[1]], by: ['leap', 'walk', 'walk'], round },
-      { pts: [homes[1], ...stair], by: ['leap', 'hop', 'hop', 'hop', 'hop', 'hop', 'hop'] },
-      { pts: [homes[2], homes[3]], by: ['leap'] }
+      { pts: [homes[0], O(0.98, 0.68), O(0, 0.68), homes[1]], by: ['leap', 'walk', 'walk'], round },
+      { pts: [homes[1], homes[2]], by: ['leap'] },
+      { pts: [homes[2], P(0, 0.3), P(-1.05, 0.5), homes[3]], by: ['walk', 'walk', 'leap'] },
+      {
+        pts: [
+          homes[3],
+          homes[3],
+          E(0.95),
+          E(-1.02),
+          short,
+          flat,
+          flat,
+          on(1.6, -2.9),
+          on(3.4, -2.75),
+          on(5.6, -2.0),
+          on(6.5, -0.25),
+          on(7.5, 0.6),
+          on(8.95, 0.78),
+          homes[0]
+        ],
+        by: ['think', 'hop', 'walk', 'miss', 'fall', 'splat', 'trot', 'trot', 'trot', 'trot', 'trot', 'trot', 'leap']
+      }
     ]
   };
 }
@@ -112,33 +154,37 @@ function roofWays(S, sill, { oma, post, muzikant }) {
 /** the cat on that sill, above grandma's bench, and on the roofs of `houses` (townhouse(), village.js) */
 export function sillCat(S, sill, houses) {
   const f = S.figure('dorpskat', PEOPLE3.dorpskat),
-    { homes, ways } = roofWays(S, sill, houses),
+    { homes, ways, end } = roofWays(S, sill, houses),
+    bubble = S.figure('kat-denkt-vogels', PROPS3.kattengedachte),
     off = (CAT.w / 2 - CAT.cx) / CAT.unit, // (the cat sits left of the middle of its card)
     down = (CAT.h - CAT.sill) / CAT.unit;
   f.turns = 0;
   f.still = true;
+  bubble.thing = bubble.still = bubble.bubble = true;
+  bubble.turns = 0;
+  bubble.g.visible = false;
+  bubble.mesh.castShadow = false;
   let mode = 'sit', // sit | go | proud | purr | lean | hang | climb | wash
     t = 0,
     home = 0, // which of its places it sits on
-    dir = 1,
     way = null, // on its way: { pts, by, i, round }
-    beat = '', // crouch | air | land | walk
+    beat = '', // crouch | air | land | walk | think | fall | splat
     bt = 0,
     lean = 0, // 0 .. 1: how far it leans over while it is stroked
     stroke = null,
     idle = 0,
     trips = 0,
     slides = 0,
+    falls = 0,
     sharp = 0; // (how long the sharp part of the picture still reaches the roofs)
   const go = m => {
     mode = m;
     t = 0;
   };
   const calm = () => ['sit', 'purr', 'wash', 'proud'].includes(mode);
-  /** its feet at p, its card turned by yaw, looking left or right, tipped by `tip` as it climbs (about its feet) */
-  const put = ([x, y, z], yaw = 0, face = 1, tip = 0) => {
-    const a = tip * face,
-      lx = face * off * Math.cos(a) + down * Math.sin(a),
+  /** its feet at p, its card turned by yaw, looking left or right, tipped by `a` (about its feet; to the left is more) */
+  const put = ([x, y, z], yaw = 0, face = 1, a = 0) => {
+    const lx = face * off * Math.cos(a) + down * Math.sin(a),
       ly = face * off * Math.sin(a) - down * Math.cos(a);
     f.face = face;
     f.yaw = yaw;
@@ -147,8 +193,11 @@ export function sillCat(S, sill, houses) {
     f.z = z - lx * Math.sin(yaw);
     f.floatY = f.y = y + ly;
   };
-  // (on a roof its tail hangs to the outside, clear of the gable)
-  const rest = () => put(homes[home].p, homes[home].yaw, home === 3 ? -1 : 1);
+  // (on a roof its tail hangs down the slope; sitting it keeps itself nearly upright, and a little higher, clear of the tiles)
+  const rest = () => {
+    const { p, yaw, a } = homes[home];
+    put([p[0], p[1] + Math.abs(a) * 0.06, p[2]], yaw, home > 1 ? -1 : 1, a * 0.45);
+  };
   rest();
   /** can that place be seen, and tapped: in the picture, and not under one of the buttons */
   const inView = ({ p }) =>
@@ -163,23 +212,19 @@ export function sillCat(S, sill, houses) {
   /** one tap: on to the next roof. While it is on its way a tap changes nothing */
   const tap = () => {
     if (S.playing() || !calm()) return;
-    if (home + dir < 0 || home + dir >= homes.length) dir = -dir;
-    const next = homes[home + dir],
+    const to = (home + 1) % homes.length,
       off2 = () => {
         if (!calm()) return;
-        const w = ways[Math.min(home, home + dir)];
-        way =
-          dir > 0 ? { ...w, i: 0 } : { pts: w.pts.slice().reverse(), by: w.by.slice().reverse(), round: w.round, i: 0 };
-        home += dir;
+        way = { ...ways[home], i: 0 };
+        home = to;
         trips++;
         go('go');
-        beat = way.by[0] === 'leap' ? 'crouch' : way.by[0] === 'hop' ? 'air' : 'walk';
-        bt = 0;
+        first();
         S.sfx.meow();
       };
     // (where it is going has to be in the picture: else she first walks to where she can see it)
-    if (inView(next) || S.riding()) off2();
-    else S.walkThen(...next.look, off2, 0.6);
+    if (S.riding() || (to ? inView(homes[to]) : end.every(inView))) off2();
+    else S.walkThen(...(to ? homes[to] : homes[3]).look, off2, 0.6);
   };
   f.onTap = tap;
   const v = new THREE.Vector3();
@@ -224,7 +269,17 @@ export function sillCat(S, sill, houses) {
       stroke = null;
     }
   });
-  /** a moment of the way over the roofs; gives back which drawing */
+  /** the beat the next bit of its way starts with, and the drawing for it */
+  const FIRST = { leap: ['crouch', 2], miss: ['crouch', 2], hop: ['air', 4], walk: ['walk', 13], trot: ['walk', 13] };
+  const first = () => {
+    const by = way.by[way.i],
+      [b, fr] = FIRST[by] || [by, 6];
+    beat = b;
+    bt = 0;
+    if (by === 'fall') S.sfx.whistle(1.3);
+    return fr;
+  };
+  /** a moment of its way; gives back which drawing */
   const travel = dt => {
     bt += dt;
     const A = way.pts[way.i],
@@ -243,14 +298,29 @@ export function sillCat(S, sill, houses) {
         rest();
         return 6;
       }
-      const b = way.by[way.i];
-      beat = b === 'leap' ? 'crouch' : b === 'hop' ? 'air' : 'walk';
-      return b === 'leap' ? 2 : b === 'hop' ? 4 : 13;
+      return first();
     };
+    if (beat === 'think') {
+      // the birds! It sits up, and there they are over its head
+      rest3();
+      bubble.g.visible = bt > 0.45 && bt < 3.1;
+      if (bubble.g.visible && bt - dt <= 0.45) {
+        bubble.hopV = 2.2;
+        S.sfx.pop();
+        const [x, y, z] = A.p,
+          W = CAT_THOUGHT.w / CAT_THOUGHT.unit;
+        // (its smallest puff is beside its cheek: over its head there is no picture left)
+        bubble.x = x + W / 2 + 0.17;
+        bubble.z = z + 0.35;
+        bubble.floatY = bubble.y = y + 0.22 - (CAT_THOUGHT.h - CAT_THOUGHT.tip) / CAT_THOUGHT.unit;
+      }
+      if (S.eve) nightlight(bubble, S.eve());
+      return bt > 3.4 ? on() : bt < 0.2 ? 0 : 6;
+    }
     if (beat === 'crouch') {
-      // down on its belly, its eyes on the other side, and its behind wiggles
-      put(A.p, A.yaw, face);
-      if (bt > 0.85) {
+      // down on its belly, its eyes on the other side, and its behind wiggles (for the birds it takes its time)
+      put(A.p, A.yaw, face, A.a);
+      if (bt > (by === 'miss' ? 1.5 : 0.85)) {
         beat = 'air';
         bt = 0;
         S.sfx.whoosh();
@@ -258,16 +328,17 @@ export function sillCat(S, sill, houses) {
       return bt > 0.25 && Math.floor(bt * 9) % 2 ? 3 : 2;
     }
     if (beat === 'walk') {
-      const k = Math.min(1, bt / (Math.hypot(flat, dy) / 1.25));
-      put([A.p[0] + dx * k, A.p[1] + dy * k, A.p[2] + dz * k], A.yaw, face, Math.atan2(dy, flat) * 0.8);
-      return k >= 1 ? on() : 13 + (Math.floor(bt * 7) % 2);
+      const k = Math.min(1, bt / (Math.hypot(flat, dy) / (by === 'trot' ? 1.9 : 1.25)));
+      put([A.p[0] + dx * k, A.p[1] + dy * k, A.p[2] + dz * k], A.yaw, face, Math.atan2(dy, flat) * 0.95 * face);
+      return k >= 1 ? on() : 13 + (Math.floor(bt * (by === 'trot' ? 9 : 7)) % 2);
     }
     if (beat === 'air') {
       const hop = by === 'hop',
-        secs = hop ? 0.36 : 0.6 + Math.hypot(flat, dy) * 0.13,
-        high = hop ? 0.14 : 0.3 + flat * 0.12,
+        secs = hop ? 0.4 : 0.6 + Math.hypot(flat, dy) * 0.13,
+        // (from roof to roof it keeps low: any higher and it is out of the picture)
+        high = hop ? 0.16 : Math.abs(dy) > 0.9 ? 0.3 + flat * 0.12 : 0.15 + flat * 0.07,
         k = Math.min(1, bt / secs),
-        out = way.round && (A === homes[0] || B === homes[0]) ? Math.sin(k * Math.PI) : 0;
+        out = way.round && way.i === 0 ? Math.sin(k * Math.PI) : 0;
       put(
         [
           A.p[0] + dx * k + out * (way.round?.[0] || 0),
@@ -276,18 +347,53 @@ export function sillCat(S, sill, houses) {
         ],
         mix(A.yaw, B.yaw, k),
         face,
-        Math.max(-0.6, Math.min(0.6, Math.atan2(dy + 4 * high * (1 - 2 * k), flat || 0.1) * 0.7))
+        Math.max(-0.6, Math.min(0.6, Math.atan2(dy + 4 * high * (1 - 2 * k), flat || 0.1) * 0.7)) * face
       );
       if (k >= 1) {
+        // (a hand short: nothing to land on)
+        if (by === 'miss') return on();
         beat = 'land';
         bt = 0;
         S.sfx.thud(hop ? 0.12 : 0.3);
       }
       return 4;
     }
+    if (beat === 'fall') {
+      // it treads the air, looks at you ... and only then does it fall
+      const HANG = 1.15,
+        k = Math.max(0, bt - HANG) / 0.5,
+        // (hanging, its feet are this far under its paws)
+        legs = 0.34,
+        y = mix(A.p[1], B.p[1] + legs, Math.min(1, k * k));
+      put([A.p[0], y + (k ? 0 : Math.abs(Math.sin(bt * 14)) * 0.035), A.p[2]], 0, 1);
+      f.g.scale.y = k ? 1 + 0.18 * Math.min(1, k) : 1;
+      if (k >= 1) {
+        f.g.scale.y = 1;
+        falls++;
+        S.sfx.thud(1);
+        S.sfx.bonk(0.5);
+        S.confetti(B.p[0], B.p[1] + 0.1, B.p[2] + 0.1, ['#e9dcc0', '#d9c6a2', '#fbf7ee'], 14, undefined, 1.8);
+        return (on(), 15);
+      }
+      return 8 + (Math.floor(bt * (k ? 16 : 11)) % 2);
+    }
+    if (beat === 'splat') {
+      // flat on the cobbles, its eyes going round; then it sits up, looks if you saw it, and washes a paw
+      put(A.p, 0, 1);
+      f.g.scale.y = bt < 0.3 ? 1 - 0.3 * Math.sin((bt / 0.3) * Math.PI) : 1;
+      if (bt > 4.3) return on();
+      return bt < 2 ? 15 + (Math.floor(bt * 5) % 2) : bt < 2.9 ? 6 : 7;
+    }
     // on its front paws first
-    put(B.p, B.yaw, face);
+    put(B.p, B.yaw, face, B.a);
     return bt > (by === 'hop' ? 0.12 : 0.24) ? on() : 5;
+  };
+  // (still on the last roof while it thinks, though `home` is the sill already)
+  const rest3 = () => {
+    const h = home;
+    home = 3;
+    rest();
+    home = h;
   };
   return {
     f,
@@ -300,7 +406,7 @@ export function sillCat(S, sill, houses) {
       lean = Math.min(1, lean + k);
     },
     unstroke: () => (stroke = null),
-    state: () => ({ mode, beat: way ? beat : '', home, dir, trips, lean, slides, frame: f.frame }),
+    state: () => ({ mode, beat: way ? beat : '', home, trips, lean, slides, falls, frame: f.frame }),
     busy: () => !calm() && mode !== 'lean',
     step({ dt }) {
       t += dt;
