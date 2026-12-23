@@ -124,8 +124,35 @@ function drawDuivenman(g, f) {
     hand(g, sk, [cx + 38, 229], 9.5);
   }
   // the scarf
-  piece(g, '#C9574F', round([[cx - 26, 134], [cx + 30, 134], [cx + 30, 152], [cx - 26, 152]], 8), 0.7);
-  if (!out) piece(g, '#B0463F', round([[cx - 22, 146], [cx - 6, 146], [cx - 8, 186], [cx - 24, 186]], 4), 0.6);
+  piece(
+    g,
+    '#C9574F',
+    round(
+      [
+        [cx - 26, 134],
+        [cx + 30, 134],
+        [cx + 30, 152],
+        [cx - 26, 152]
+      ],
+      8
+    ),
+    0.7
+  );
+  if (!out)
+    piece(
+      g,
+      '#B0463F',
+      round(
+        [
+          [cx - 22, 146],
+          [cx - 6, 146],
+          [cx - 8, 186],
+          [cx - 24, 186]
+        ],
+        4
+      ),
+      0.6
+    );
   // where he looks: the glint of his glasses is his eyes, big enough to be seen from across the square
   const [lx, ly] = [
     [3, 4],
@@ -156,12 +183,60 @@ function drawDuivenman(g, f) {
       }
       // the moustache
       const m = f === 6 ? 12 : 17;
-      piece(g, HAIR, SH([[14, m - 4], [30, m - 5], [46, m + 9], [34, m + 9], [15, m + 6], [-3, m + 10], [-17, m + 8], [0, m - 5]]), 0.7);
+      piece(
+        g,
+        HAIR,
+        SH([
+          [14, m - 4],
+          [30, m - 5],
+          [46, m + 9],
+          [34, m + 9],
+          [15, m + 6],
+          [-3, m + 10],
+          [-17, m + 8],
+          [0, m - 5]
+        ]),
+        0.7
+      );
       ink(g, sk2, E(16, m - 5, 6, 5));
       // the bowler
-      piece(g, FELT, SH([[-r + 3, -16], [-r + 3, -46], [-22, -72], [22, -72], [r - 3, -46], [r - 3, -16]]));
-      piece(g, '#C9574F', P([[-r + 5, -30], [r - 5, -30], [r - 4, -20], [-r + 4, -20]]), 0.4);
-      piece(g, FELT2, round([[-r - 10, -22], [r + 12, -22], [r + 12, -13], [-r - 10, -13]], 5), 0.8);
+      piece(
+        g,
+        FELT,
+        SH([
+          [-r + 3, -16],
+          [-r + 3, -46],
+          [-22, -72],
+          [22, -72],
+          [r - 3, -46],
+          [r - 3, -16]
+        ])
+      );
+      piece(
+        g,
+        '#C9574F',
+        P([
+          [-r + 5, -30],
+          [r - 5, -30],
+          [r - 4, -20],
+          [-r + 4, -20]
+        ]),
+        0.4
+      );
+      piece(
+        g,
+        FELT2,
+        round(
+          [
+            [-r - 10, -22],
+            [r + 12, -22],
+            [r + 12, -13],
+            [-r - 10, -13]
+          ],
+          5
+        ),
+        0.8
+      );
     }
   });
 }
@@ -173,7 +248,16 @@ export const DUIVENMAN = {
   size: 1.5,
   still: true,
   feet: CX,
-  does: ['looks at them', 'looks ahead', 'hand in the bag', 'throws', 'looks up', 'arms out', 'tickled', 'crumbs on his arms']
+  does: [
+    'looks at them',
+    'looks ahead',
+    'hand in the bag',
+    'throws',
+    'looks up',
+    'arms out',
+    'tickled',
+    'crumbs on his arms'
+  ]
 };
 
 /** x, z: his spot (the set's measure); flock: the square's pigeons (walkfx.js) */
@@ -205,7 +289,12 @@ export function pigeonMan(S, x, z, flock) {
         a = i * 2.4 + tx * 7,
         cx = tx + Math.cos(a) * 0.13 * (i ? 1 : 0),
         cz = tz + 0.08 + Math.sin(a) * 0.09 * (i ? 1 : 0);
-      Object.assign(c, { t: -i * 0.04, from: [p.x, p.y, p.z], to: [cx, (S.heightAt(cx, cz) ?? f.y) + 0.035, cz], eaten: false });
+      Object.assign(c, {
+        t: -i * 0.04,
+        from: [p.x, p.y, p.z],
+        to: [cx, (S.heightAt(cx, cz) ?? f.y) + 0.035, cz],
+        eaten: false
+      });
       mine.push(c);
     }
     return () => {
@@ -231,7 +320,9 @@ export function pigeonMan(S, x, z, flock) {
     [-1.9, 0.5]
   ];
   const gap = (px, pz) =>
-    Math.min(...[girl, S.riding() ? null : S.uni].filter(q => q && q.g.visible).map(q => Math.hypot(q.x - px, q.z - pz)));
+    Math.min(
+      ...[girl, S.riding() ? null : S.uni].filter(q => q && q.g.visible).map(q => Math.hypot(q.x - px, q.z - pz))
+    );
   const places = n => {
     const all = RING.map(([dx, dz]) => [f.x + dx, f.z + dz]).filter(([a, b]) => S.free(a, b));
     return [...all.filter(p => gap(...p) > 0.85), ...all.filter(p => gap(...p) <= 0.85)].slice(0, n);
@@ -305,8 +396,10 @@ export function pigeonMan(S, x, z, flock) {
   const feed = (list, own) => {
     const at = places(list.length);
     list.forEach((b, i) => {
-      if (!at[i]) return;
-      const [px, pz] = at[i],
+      if (!at.length) return;
+      // (each to the crumbs nearest to it, so that they do not cross)
+      at.sort((p, q) => Math.hypot(p[0] - b.f.x, p[1] - b.f.z) - Math.hypot(q[0] - b.f.x, q[1] - b.f.z));
+      const [px, pz] = at.shift(),
         eat = toss(px, pz, own ? 2 : 3);
       flock.call(b, {
         at: () => [px, S.heightAt(px, pz) ?? f.y, pz],
@@ -320,7 +413,13 @@ export function pigeonMan(S, x, z, flock) {
   };
   const perch = (b, p, k, delay) => {
     b.f.with = f;
-    flock.call(b, { at: on(p, k), then: 'perch', delay, high: p === HAT, face: p === HAT ? f.face : Math.sign(p[0] - CX) * f.face });
+    flock.call(b, {
+      at: on(p, k),
+      then: 'perch',
+      delay,
+      high: p === HAT,
+      face: p === HAT ? f.face : Math.sign(p[0] - CX) * f.face
+    });
   };
   return {
     f,
@@ -344,7 +443,13 @@ export function pigeonMan(S, x, z, flock) {
       let fr = secs % 9 < 6 ? 0 : 1;
       f.lean = 0;
       // (the picture stays as it is; only what is sharp in it reaches him)
-      if (act && Math.hypot(girl.x - f.x, girl.z - f.z) > 3 && Math.hypot(girl.x - f.x, girl.z - f.z) < 9 && !S.playing()) S.lens({ range: 4 });
+      if (
+        act &&
+        Math.hypot(girl.x - f.x, girl.z - f.z) > 3 &&
+        Math.hypot(girl.x - f.x, girl.z - f.z) < 9 &&
+        !S.playing()
+      )
+        S.lens({ range: 4 });
       if (act) {
         rest = 0;
         if (ph === 'reach') {
@@ -365,7 +470,9 @@ export function pigeonMan(S, x, z, flock) {
               });
             } else {
               sfx.rustle(0.4);
-              const list = birds.slice().sort((a, b) => Math.hypot(a.f.x - f.x, a.f.z - f.z) - Math.hypot(b.f.x - f.x, b.f.z - f.z));
+              const list = birds
+                .slice()
+                .sort((a, b) => Math.hypot(a.f.x - f.x, a.f.z - f.z) - Math.hypot(b.f.x - f.x, b.f.z - f.z));
               if (act === 'hat') {
                 hatBird = list.shift();
                 perch(hatBird, HAT, 0, 0.6);

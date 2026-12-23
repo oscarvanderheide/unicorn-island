@@ -83,6 +83,7 @@ export function flock(S, kind, spots, area, o = {}) {
       high = b.mode === 'perch' ? f.y : undefined;
     b.order = null;
     b.flap = 0;
+    b.off = high !== undefined;
     let ax = f.x - sx,
       az = f.z - sz;
     const l = Math.hypot(ax, az) || 1;
@@ -109,7 +110,9 @@ export function flock(S, kind, spots, area, o = {}) {
     }
     // (no room that way: a pigeon always flies, over her head to where one of them began, or else up and down again)
     if (fly) {
-      const s = spots.map(q => S.at(q)).sort((p, q) => Math.hypot(q[0] - sx, q[1] - sz) - Math.hypot(p[0] - sx, p[1] - sz)),
+      const s = spots
+          .map(q => S.at(q))
+          .sort((p, q) => Math.hypot(q[0] - sx, q[1] - sz) - Math.hypot(p[0] - sx, p[1] - sz)),
         [x, z] = s.find(q => okAt(q[0], q[1], b)) || [f.x, f.z],
         d = Math.hypot(x - f.x, z - f.z);
       Object.assign(b, { from: { x: f.x, z: f.z, y: high }, to: { x, z }, dur: 0.9 + d * 0.28, arc: 1.2 + d * 0.08 });
@@ -119,8 +122,20 @@ export function flock(S, kind, spots, area, o = {}) {
     // (nowhere to go: a startled hop where it stands)
     f.hopV = 1.6;
   }
+  /** how far a flight swings towards us or away, so that it goes round who stands in its way (o.post: [x, z], the set's
+   *  measure) and not through him */
+  const bow = b => {
+    if (!o.post || b.called?.walk || b.called?.then === 'perch' || b.off) return 0;
+    const [px, pz] = S.at(o.post),
+      dx = b.to.x - b.from.x,
+      u = Math.abs(dx) < 0.05 ? -1 : (px - b.from.x) / dx;
+    if (u < 0 || u > 1) return 0;
+    const past = b.from.z + (b.to.z - b.from.z) * u - pz;
+    return Math.abs(past) > 0.5 ? 0 : ((past < 0 ? -0.6 : 0.6) - past) / Math.max(0.35, Math.sin(u * Math.PI));
+  };
   /** off to where it was called */
   const start = b => {
+    b.off = false;
     const o = b.order,
       f = b.f,
       [x, y, z] = o.at(),
@@ -256,7 +271,7 @@ export function flock(S, kind, spots, area, o = {}) {
             // (a bird: quick up, a glide, a soft landing; a runner: at one pace, a little slower at the end)
             e = fly ? k * k * (3 - 2 * k) : k * (1.25 - 0.25 * k);
           f.x = b.from.x + (b.to.x - b.from.x) * e;
-          f.z = b.from.z + (b.to.z - b.from.z) * e;
+          f.z = b.from.z + (b.to.z - b.from.z) * e + bow(b) * Math.sin(k * Math.PI);
           if (fly) {
             const here = S.heightAt(f.x, f.z) ?? f.y ?? 0,
               y0 = b.from.y ?? here,

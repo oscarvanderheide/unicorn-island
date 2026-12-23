@@ -1212,7 +1212,7 @@ export default {
         (((x - SQ[0]) / 4.6) ** 2 + ((z - SQ[1]) / 3.4) ** 2 < 1 || Math.hypot(x - MAN[0], z - MAN[1]) < 2.0) &&
         Math.hypot(x - SQ[0], z - SQ[1]) > 1.15 &&
         z > SQ[1] - 2.2,
-      { fly: true, shy: 1.3 }
+      { fly: true, shy: 1.3, post: MAN }
     );
     const feeder = pigeonMan(S, MAN[0], MAN[1], pigeons);
     // and now and then the fountain lets go of a few soap bubbles, which drift over the square at her height and pop when
