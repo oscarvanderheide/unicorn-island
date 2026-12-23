@@ -12,9 +12,11 @@
 //             colour. They come down beside the ways round the square. An envelope has the colour of the
 //             house it goes to; when she picks one up she thinks of the house.
 //             All five home: his cap is hers (Oscar: "maybe get postman cap/hat as a reward for delivering all letters").
+//             After that a tap has him dig in his bag: one last letter, for her, and then sillier things (postbag.js).
 import { THREE } from './kit.js';
 import { bubbleOver } from './bubble.js';
 import { PEOPLE3, PROPS3, LETTER_COLORS } from './people3.js';
+import { postBag } from './postbag.js';
 
 /** the windows' life. houses: { key: townhouse }; peek: { key: { win, fig } } somebody who looks out of window `win` */
 export function windows(S, houses, o = {}) {
@@ -97,7 +99,7 @@ export function windows(S, houses, o = {}) {
 /** the postman and his letters. o: { houses: { key: townhouse }, office: key of his house, round: [[x, z], ...] his walk
  *  along the houses (a stop at each door is a point marked { door: key }), spots: [[x, y, z]] where each letter comes
  *  down, doors: { key: index of LETTER_COLORS } who gets which letter, slots: { key: [door, x, y, z] } where on
- *  its door it goes in, deliver(key, i) when letter i is taken in: the door's own answer } */
+ *  its door it goes in, deliver(key, i) when letter i is taken in: the door's own answer, dog, home: for his bag (postbag.js) } */
 export function postman(S, o) {
   const f = S.figure('postbode', PEOPLE3.postbode),
     home = o.round[0];
@@ -121,6 +123,7 @@ export function postman(S, o) {
   // which house a letter goes to, in her thoughts; and which letter is still out, in his
   const where = bubbleOver(S, 'brief-adres', PROPS3.adres, 0, 1.7, 'pick'),
     which = bubbleOver(S, 'brief-zoek', PROPS3.brief, 0, 0.95, 'pick');
+  const inBag = postBag(S, { f, dog: o.dog, home: o.home, think: secs => where.show(secs, S.girl, null, 1, 4) });
   const think = secs => held && where.show(secs, S.girl, null, 1, held.i);
   let held = null,
     lastFound = 0,
@@ -248,6 +251,7 @@ export function postman(S, o) {
   };
   f.onTap = () => {
     const g = gear();
+    if (g.cap && cheer <= 0) return void inBag.tap();
     if (!g.drop) {
       // the first time: he waves hello, his bag swings open, and away go his letters
       wave = 1.2;
@@ -293,6 +297,7 @@ export function postman(S, o) {
       held: held ? held.i : null,
       at: [f.x, f.z],
       inside,
+      bag: inBag.state(),
       letters: letters.map(l => [l.mode, +l.L.x.toFixed(2), +l.L.z.toFixed(2)])
     }),
     blow,
@@ -317,10 +322,15 @@ export function postman(S, o) {
       } else if (bagless) {
         // his bag empty: he waits by his own door, scratching his head
         walkTo(home[0], home[1] + 0.3, dt);
+      } else if (inBag.busy()) {
+        // (he stands still for what is in his bag)
+        pause = Math.max(pause, 0.4);
       } else if (eve > 0.72) {
         if (walkTo(home[0], home[1], dt)) inside = true;
       } else {
         inside = false;
+        // (with the sausages out of his bag he does not dawdle on his doorstep)
+        if (inBag.trailing() && leg === 1 && pause > 2.2) pause = 0.5;
         if (pause > 0) pause -= dt;
         else {
           const p = o.round[leg];
@@ -345,7 +355,8 @@ export function postman(S, o) {
               ? 3
               : 0
             : 0;
-      f.setFrame(fr);
+      const bagged = inBag.step({ dt, eve }, !walking);
+      f.setFrame(bagged ?? fr);
       // carrying one for a long while: she thinks of its house once more
       if (held && (carried += dt) > 25) {
         carried = 0;

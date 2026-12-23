@@ -180,9 +180,9 @@ function drawWorst(g) {
   g.save();
   g.translate(4, 8);
   const pts = [
-    [46, 40, 0.5],
-    [58, 88, -0.45],
-    [44, 134, 0.45]
+    [48, 40, 0.24],
+    [53, 88, -0.2],
+    [48, 134, 0.22]
   ];
   line(g, '#8D4A3A', 4, [
     [40, 12],
@@ -194,7 +194,7 @@ function drawWorst(g) {
     piece(g, '#C9604E', C(x - dx, y - dy, x + dx, y + dy, 13.5));
     ink(g, '#E08A74', C(x - dx - 5, y - dy, x + dx - 5, y + dy, 3.4));
   }
-  piece(g, '#8D4A3A', U(E(55, 64, 4, 4), E(51, 111, 4, 4)), 0.4);
+  piece(g, '#8D4A3A', U(E(53, 64, 4.5, 4), E(50, 111, 4.5, 4)), 0.4);
   g.restore();
 }
 function drawBot(g) {

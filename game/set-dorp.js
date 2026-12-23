@@ -1683,6 +1683,9 @@ export default {
       const SHED_DOOR = [SHED[0] - 0.6, SHED[1] + 1.25];
       post = postman(S, {
         houses: HOUSES,
+        dog: theDog,
+        // the village's drawing: in her gable, over the door, dry under the eave, where whoever comes up the path sees it
+        home: { x: HOUSE.x, y: H_HIGH + 1.75, z: HOUSE.z + HOUSE.d / 2 + 0.06 },
         round,
         // where each letter comes down: on open ground beside a way she walks, never up on something or in the water
         // (Oscar, 2026-12-22: "They end up in weird places"). By the lane south before the footbridge, before the rose
