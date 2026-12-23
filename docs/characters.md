@@ -97,6 +97,10 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | hen (erfkip) | goes to her nest by the hen house and lays an egg; with three she sits on them | own |
 | hen (erfkip2) | a dust bath; comes out as a ball of fluff, then shakes it smooth | own |
 | goat (geit) | climbs the rock face, a ledge higher with every tap; bleats from the top, then comes down | own |
+| mimic (naaap) | on its shelf on the mountain's lowest face; climbs beside her when she climbs the first wall, dances when she dances. A tap, by turns: the painter (thumb out, one eye shut, a leaf for a palette), the otter flat on its back, the girls' dance (`monkeys.js`) | own |
+| swinger (slingeraap) | on a vine over the chasm, a real pendulum: a tap pushes it, most in the middle of the swing; high enough it lets go, rolls over in the air, lands on the goat's side, and jumps for the vine when it comes back | own |
+| monkey mother (moederaap) | goes through her little one's fur. A tap when she is on that ledge: goes through the girl's hair and finds a leaf (eats it), a flower (behind her ear), a whole banana (home, half for the little one). The girl elsewhere: finds something in the fur and eats it | own |
+| little monkey (aapkind) | wants up the rock: slips from the second knob onto its bottom, then from the fourth; the third time, and ever after, all the way up, waves, climbs down | own |
 | peacock (erfpauw) | opens its fan; the next tap it rattles and turns right round, fluffy behind first | own |
 | sheep schaap, schaap2 | wool flies off, shorn | own ⧉ |
 | lamb (lam) | leaps, goes along | own |

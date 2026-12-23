@@ -74,6 +74,7 @@ import { lick, learnToMoo, mudRoll, wildLap, layEgg, dustBath, climb, proud } fr
 import { MUDPIG, RUNPIG, YARDHEN } from './farmcards.js';
 import { hopWay, curtain, caveMouth } from './gorge.js';
 import { ropeBridge, crags, waterSlide } from './peak.js';
+import { monkeys } from './monkeys.js';
 import { ALPENROSE, GENTIAN, turf, strata, rockGarden } from './alpine.js';
 
 const H_SAND = -0.32,
@@ -996,6 +997,8 @@ export default {
         step(e);
       };
     }
+    // the mountain's monkeys, on its west half and over the chasm; the east half is the goat's (monkeys.js)
+    const troop = monkeys(S, { low: T1W, high: T2W, Y0: H_GRASS, Y1: H_T1, Y2: H_T2, goat: () => field.geit.f });
     const meadowFolk = () => Object.values(field);
     const stepFieldFolk = fieldFolk(S, G);
     const TRAMP = [16.7, 7.65];
@@ -1548,7 +1551,8 @@ export default {
         // the first ledges
         trail(T1W, [48.6, -5.8], H_T1, 2, 0),
         trail(T1W, [52.3, -5.7], H_T1, 2, 0, 0.9),
-        cushion(T1W, [51.5, -5.4], 1.5, 0, 0.9),
+        // (beside the first wall on its west side: on the east side the monkeys climb)
+        cushion(T1W, [49.2, -5.6], 1.5, 0, 0.9),
         trail(T1E, [57.0, -6.0], H_T1, 2, 2, 0.9),
         trail(T1E, [60.9, -5.8], H_T1, 2, 0),
         cushion(T1E, [59.4, -5.2], 1.6, 1, 1),
@@ -1907,6 +1911,7 @@ export default {
         } else outX = 99;
         theCurtain.step(e);
         bridge.step(e);
+        troop.step(e);
         pillarWay.step(e);
         glide.step(e);
         // the look up at the mountain, out of the waterfall: from far back, then in to her
@@ -1951,6 +1956,7 @@ export default {
         stenen: gorgeWay,
         gordijn: theCurtain,
         brug: bridge,
+        apen: troop,
         pilaren: pillarWay,
         waterglijbaan: glide,
         duiken: { state: () => ({ found, snorkel: S.gear.snorkel, swimming: !!girl.swimming }) }

@@ -21,6 +21,7 @@ Coordinates are the set's own (world = set + (44.15, 1.53)). It replaces the roc
 | First look | A few seconds from far back and low, the whole mountain over her, then in to her | `uitzicht`, widened by `S.lens` |
 | Basin, x 46 to 62, z -5 to 10 | The painter, the otter's tarn, the sleeping giant on the south grass, dandelion clocks, poppies | `kom`; `reus` close at the giant |
 | First ledge, 3.2 high | Climbing wall 1 up its west half; the rope bridge over the chasm to the east half, where the goat lives | `berg1` |
+| The monkeys' rock (`monkeys.js`) | A family of four on the west half and over the chasm; the east half is the goat's. The mimic's shelf on the first face, east of wall 1; the mother and her little one at the foot of the second face; the swinger's old branch and vine behind the rope bridge | none of their own |
 | Second ledge, 6.4 | Wall 2 up its east half; back west over two rock pillars; five coins there | `berg2` |
 | Third ledge 9.4, top 12.2 | Walls 3 and 4; the nest | `berg2`, `top` |
 | The way down (`peak.js` waterSlide) | From the spring on the top, a wooden flume with running water, round the mountain's east side, SPLASH into the tarn, her unicorn after her | the slide's own |
@@ -39,6 +40,14 @@ Claude's; each kind stands in patches placed by hand (`set-wei.js`, "the mountai
 - Alpine roses on the first ledges and gentians higher up: both can be picked. Small umbrella trees in the ledges' back
   corners and on the ridge's skyline. Grass climbs the feet of the folded peaks.
 - Kept clear: the climbing walls, the bridge's ends, the pillars, the goat's spots, the slide.
+
+## The monkeys (2026-12-23)
+
+Oscar: "several monkeys there, because they are good climbers and they can sort of also climb the mountain." Four, as one family;
+who does what is Claude's (`docs/characters.md`). Kept clear of them: the climbing walls, the way from wall 1 to the bridge, the
+bridge, the pillars, the coins, the flume, the goat's shelves, the top. On the rock a hand is always on a knob of stone and the card
+stands square to the face (`climber` in `monkeys.js`): new holds go in the lists of knobs. All drawings: `game/monkeys.html`.
+Test: `ONLY=mimic|climb|swing|mum|kid|place node cdp.mjs tests/t-wei-monkeys.mjs`.
 
 ## Good to know
 
