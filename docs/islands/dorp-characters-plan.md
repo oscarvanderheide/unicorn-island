@@ -170,3 +170,19 @@ tap, and the egg keeps what it does now.
   crown, star, scarf and wings, never hats or socks.
 - Drawings: `BABY_POSES` in `figures.js`, pose `scratch` in `kids.js`; all in all coats: `tests/t-paper-unisheet`. Checks:
   `tests/t-paper-unipet` (films one), `tests/t-paper-unipet-rules` (ONLY=walk|ride|swim|egg|sister|pen|aside).
+
+## The baby birds in the nest (`nestbirds.js`)
+
+Oscar, 2026-12-23: "when clicking, one of them should fly a little circle. second click, another bird, but it fails to fly and
+falls then mother bird comes and puts it back in the nest".
+
+**Built 2026-12-23**, not yet judged by Oscar. Chosen while building (Claude's):
+
+- It falls into the flower box of the window straight below: soft, always the same spot, and nest, box and gable fit one picture. Two
+  feet stick out, then it comes up with a leaf on its head. With a bouquet in the box it comes down before the flowers.
+- The mother is always there, on a step of the same house's gable, so one sees where she comes from. A tap on her is a tap on the nest.
+- After the two it starts again; a tap while they are busy changes nothing. The same by night, and with or without the unicorn.
+- From far off, or from right in front of the box, she first walks to a spot beside the window. The camera leans in; no gust of wind
+  crosses the picture meanwhile (`calm` in `S.lens`).
+- Every bird is a card of its own (`nestcards.js`, on the sheet people3.html), the straw another: nothing is swapped or appears.
+- Test: `t-dorp-nest` (`PART=circle|fall|back|far`, `FLOWERS=1`, `NIGHT=1`).
