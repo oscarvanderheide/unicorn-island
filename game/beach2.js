@@ -567,6 +567,13 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       }
     return best;
   };
+  // (the treasure is there only once they have seen the lost star from the lighthouse: before that they need no snorkel, and
+  // the spade digs up crabs and socks. Oscar, 2026-12-22)
+  const there = () => S.quest.stage !== 'baby' || starPast(S.gear, 'seen');
+  const under = o => {
+    const [cx, cz] = site;
+    return !treasure && there() && Math.hypot(o.x - cx, o.z - cz) < 1.0;
+  };
   // the film at the shells: the camera comes in on the hole while she digs and the chest comes up
   const film = {
     cinema: true,
