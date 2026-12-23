@@ -127,6 +127,22 @@ unicorn is his.
 - All their sounds are heard from close by only (`heard`), but for the bonk she makes herself.
 - Checks: `tests/t-dorp-accordion`, `-postbag`, `-tekening`, `-sandjokes`, `-pleinsoak` (everybody at random), `-pleingifts` (gifts go first; what they wear in the new drawings), `-pleinrest`, `-sandsound` (JOKES=1).
 
+**Changed 2026-12-23** after Oscar saw it: "the brown kid in the playground now goes from the slide on repeat. i think i want to have him go
+down the slide as an additional interaction instead. his franktenstein interaction with bucket on head is amazing except that we still
+see part of his face and hair"; "how she shovels is kinda ... mechanic. her interaction is great"; of the father: "boring. i was
+thinking maybe the newspaper should have eye holes and when we interact he raises it and you see him looking through the
+holes". Not yet judged. Chosen while building (Claude's):
+
+- **Boy, by himself**: fills his bucket by hand, turns it over, pats it, lifts it: a tower. It falls; he thinks; again. Every third stands
+  longer. She can run or tap it down. It says why he has a bucket.
+- **Boy, tapped**: the robot first, then the slide, by turns (a tap on the bucket is always the robot; also when she is at the
+  slide's ladder herself). The bucket is bigger, on the sand too, his curls are flat under it, and his arms are longer to show past it.
+- **Girl**: digs beside her, bent at the waist (`dig` in `kids.js`, a hinge), waits with the load, turns and throws it; every third
+  load she pats the heap. Her hole is as it was.
+- **Father**: a wide newspaper; the holes are there while he reads too. His eyes go left, right, then after her. A tap while he spies:
+  caught. No camera; the sharp part of the picture reaches his bench. The upside-down paper is gone.
+- Films: `t-dorp-playground` (`PART=tower|topple|slide|robot|dig|father|midtap|sheet`).
+
 ## Round 4: the foals in the pen (`pen.js`) (U)
 
 They are only there after a finished round. The jumper (run-up, stops, crawls under), the tail chaser (dizzy, sits), the

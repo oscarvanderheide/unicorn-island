@@ -51,7 +51,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | --- | --- | --- | --- |
 | dog (hond) | beside its kennel, east of grandma's house | follows, fetches, rolls over, goes into its kennel, sock dance; one errand at a time for the others (`errand`): howls along with the accordion, trots after the postman's sausages, takes the sand girl's bone and buries it | own |
 | pigeons duif1–5 | square | all fly up when she walks in or taps, and land a few steps on | own |
-| girl zandkind1, boy zandkind2 | sand heap, slide | play by themselves, and she can help or flatten the heap; tap her: digs herself in, pops up with a bone, a teapot, a mole; tap him or his bucket: a robot, bonk, falls into the heap | own |
+| girl zandkind1, boy zandkind2 | sand heap, slide | play by themselves: she shovels a heap, he turns towers out of his bucket and looks on as they fall; she can help or flatten both; tap her: digs herself in, pops up with a bone, a teapot, a mole; tap him, by turns: a robot with the bucket over his whole head, bonk, falls into the heap, or down the slide onto his bottom; a tap on the bucket: always the robot | own |
 | cart woman (plukster) | market garden | apples, petals, bouquets (being changed 2026-12-22) | own |
 | first duck (eend1) | pond | goes under tail last, comes up with a hat: water lily, leaf (over its eyes), paper boat, the fisher's float. Wears it until the next dive (`pondfolk.js`) | own |
 | mother duck (eend2) | pond | one quack: the ducklings race out and climb on her back, the fourth on her head; she sinks to her neck, they float off | own |
@@ -59,7 +59,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | tortoise (schildpad) | cat's islet | tucks in, shuffles, the head comes out at the back, looks, in again, out right; then plods on. Tapped as it walks: legs a fan, dust, no faster, then it sits down (`tortoise.js`) | own |
 | foals veulen0–4 | pen, after finished rounds | each its own, and it stays that foal's: one copies her unicorn (or the girl, without one) and is copied when tapped; one hides its head behind a neighbour; one gallops at the jump, brakes and crawls under; one chases its tail till it is dizzy; one sleeps on while it is tickled, one leg, two, four (2026-12-23) | own |
 | grandma (oma) | bench by her side door | knits; dozes when alone. A tap: knits like mad, the scarf grows over the grass, the third winds round the unicorn (round the girl before there is one). Its end pulled: undone to bare needles, she laughs (`scarf.js`) | own |
-| father (vader) | playground bench | starts awake, pretends to read his paper upside down | own |
+| father (vader) | playground bench | up goes his newspaper, and his eyes follow her through the two holes in it; tapped while he spies: caught, eyes shut tight, and another look (`folk.js` father) | own |
 | accordion man (muzikant) | doorstep | plays Happy Birthday, tips his cap; tapped while playing: faster, faster, until it wheezes; folds it and starts slowly; the dog howls along | own |
 | fisher (visser) | pond | a small fish, a big orange fish, a boot; a lucky fish for the boot; holds on when the duck comes up under his float, and laughs | own |
 | window lady (raamvrouw) | upstairs window | a tap: the rug slips, sails down onto the girl, who walks about as a rug; the next tap: she waters, a flower comes up on the girl's hair (`rug.js`) | own |

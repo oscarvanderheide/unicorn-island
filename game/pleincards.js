@@ -266,40 +266,101 @@ function drawMol(g, f) {
     );
   }
 }
-// the boy's bucket: 0 stands on the sand, its handle down; 1 upside down over his head, the handle under his chin, two dents for eyes
+// the boy's bucket, big enough to go right over his head: 0 stands on the sand, its handle down; 1 upside down over his head,
+// the handle fallen against its side; 2 upside down on the sand, the handle fallen against its side
 function drawEmmer(g, f) {
   const c = '#5FA9A0',
     c2 = '#478B83',
     rim = '#7FC4BA';
   if (!f) {
-    piece(g, c2, E(66, 34, 44, 10));
+    piece(g, c2, E(70, 26, 55, 10));
     piece(
       g,
       c,
       P([
-        [22, 34],
-        [110, 34],
-        [98, 112],
-        [34, 112]
+        [14, 26],
+        [126, 26],
+        [116, 130],
+        [24, 130]
       ])
     );
-    piece(g, rim, U(C(22, 34, 110, 34, 6)), 0.6);
-    piece(g, GOLD, U(C(24, 42, 40, 72, 3.4), C(40, 72, 90, 72, 3.4), C(90, 72, 108, 42, 3.4)), 0.7);
+    piece(g, rim, C(15, 27, 125, 27, 6), 0.6);
+    piece(g, GOLD, U(C(17, 34, 36, 70, 3.6), C(36, 70, 104, 70, 3.6), C(104, 70, 123, 34, 3.6)), 0.7);
     return;
   }
-  piece(g, GOLD, U(C(22, 98, 40, 120, 3.6), C(40, 120, 92, 120, 3.6), C(92, 120, 110, 98, 3.6)), 0.7);
+  if (f === 2) {
+    // (drawn standing on its foot: the figure itself is turned over, sandkids.js setPail)
+    piece(
+      g,
+      c,
+      P([
+        [14, 28],
+        [126, 28],
+        [116, 130],
+        [24, 130]
+      ])
+    );
+    piece(g, rim, C(15, 27, 125, 27, 6), 0.6);
+    piece(g, c2, C(27, 129, 113, 129, 4.5), 0.5);
+    piece(g, GOLD, U(C(17, 22, 36, 56, 3.6), C(36, 56, 104, 56, 3.6), C(104, 56, 123, 22, 3.6)), 0.7);
+    return;
+  }
   piece(
     g,
     c,
     P([
-      [34, 20],
-      [98, 20],
-      [112, 100],
-      [20, 100]
+      [24, 10],
+      [116, 10],
+      [126, 112],
+      [14, 112]
     ])
   );
-  piece(g, rim, C(21, 100, 111, 100, 6.5), 0.6);
-  piece(g, c2, C(36, 20, 96, 20, 4.5), 0.5);
+  piece(g, rim, C(15, 112, 125, 112, 6), 0.6);
+  piece(g, c2, C(27, 11, 113, 11, 4.5), 0.5);
+  // (its handle fallen against it: under his chin it hid his arms)
+  piece(g, GOLD, U(C(17, 105, 36, 74, 3.6), C(36, 74, 104, 74, 3.6), C(104, 74, 123, 105, 3.6)), 0.7);
+}
+// what comes out of it: 0 a fine tower, the bucket's own shape, 1 a crack and its top slides, 2 half down, 3 a heap
+function drawToren(g, f) {
+  const c = '#D8BB82', // (damp, from down below: darker than the sand it stands on)
+    c2 = '#B99A60',
+    c3 = '#E6CF9C';
+  const body = [
+    [
+      [27, 30],
+      [113, 30],
+      [123, 131],
+      [17, 131]
+    ],
+    [
+      [40, 40],
+      [118, 26],
+      [126, 131],
+      [15, 131]
+    ],
+    [
+      [44, 82],
+      [92, 64],
+      [132, 131],
+      [10, 131]
+    ]
+  ][f];
+  if (!body) {
+    piece(g, c, U(E(70, 122, 60, 12), E(62, 112, 38, 18), E(96, 118, 26, 12)));
+    ink(g, c2, U(E(50, 120, 9, 3), E(88, 116, 12, 3.4)));
+    return;
+  }
+  if (f) piece(g, c, U(E(26, 126, 20, 9), E(116, 125, 20, 10)));
+  piece(g, c, P(body));
+  if (f < 2) piece(g, c3, f ? C(42, 41, 116, 28, 4.5) : C(30, 31, 110, 31, 4.5), 0.5);
+  ink(g, c2, U(E(48, 104, 6, 2.6), E(92, 88, 7, 2.8), E(72, 118, 5, 2.4)));
+  if (f)
+    line(g, '#A98C55', 3, [
+      [84, f === 1 ? 34 : 72],
+      [72, 84],
+      [84, 100],
+      [70, 128]
+    ]);
 }
 // a hole in the sand, seen a little from above: a dark mouth with a rim of dug-up sand behind it (its front rim is a card of its own)
 function drawZandrand(g) {
@@ -352,14 +413,24 @@ export const PLEIN = {
     does: ['screwed up', 'oh!', 'dives']
   },
   emmer: {
-    w: 132,
-    h: 134,
+    w: 140,
+    h: 140,
     draw: drawEmmer,
-    frames: 2,
-    size: 0.42,
+    frames: 3,
+    size: 0.58,
     still: true,
     thing: true,
-    does: ['on the sand', 'on his head']
+    does: ['on the sand', 'on his head', 'turned over on the sand']
+  },
+  zandtoren: {
+    w: 140,
+    h: 140,
+    draw: drawToren,
+    frames: 4,
+    size: 0.56,
+    still: true,
+    thing: true,
+    does: ['stands', 'cracks', 'slumps', 'a heap']
   },
   zandrand: {
     w: 200,

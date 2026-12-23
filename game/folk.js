@@ -261,41 +261,94 @@ export function grandma(S, x, z, bench, yaw = 0) {
   };
 }
 
-/** a father on the playground's bench, at (x, z) the bench's own spot (the set's measure): reading, and nodding off. A tap
- *  and he starts awake, then holds his paper upside down as if he had been reading all along (Oscar, 2026-12-21: "at least
- *  one of them should have like a parent sitting there, and we can have some sort of funny interaction") */
+/** a father on the playground's bench, at (x, z) the bench's own spot (the set's measure): reading, and nodding off. His
+ *  newspaper has two holes in it. A tap: up it goes, and his eyes follow her through them (Oscar, 2026-12-23: "maybe the
+ *  newspaper should have eye holes and when we interact he raises it and you see him looking through the holes"). A tap
+ *  while he spies: caught! He shuts them tight, nobody here, and then has another look. */
 export function father(S, x, z) {
   const f = make(S, 'vader', PEOPLE3.vader, x + 0.22, z + 0.22, 0);
   f.lift = 0.12;
   f.face = -1;
   f.turns = 0;
+  const UP = 0.3,
+    LOOK = 6.2;
   let t = 0,
-    wake = 0,
-    wakes = 0,
+    spy = null, // { t: how long the paper has been up, caught: seconds left of being caught }
+    spies = 0,
+    caughts = 0,
     zz = 0;
+  const dozing = () => t % 16 > 9;
   f.onTap = () => {
-    if (wake > 0) return;
-    wake = 4.4;
-    wakes++;
-    f.hopV = 2.4;
-    S.sfx.boing();
-    S.confetti(f.x, f.y + 1.5, f.z, ['#f4ecdc', '#fbf7ee'], 8, undefined, 2);
+    if (!spy) {
+      if (dozing()) {
+        // (wide awake at once)
+        f.hopV = 2;
+        S.sfx.boing();
+      }
+      spy = { t: 0, caught: 0 };
+      spies++;
+      S.sfx.rustle(1);
+    } else if (spy.t > UP && spy.t < LOOK && spy.caught <= 0) {
+      spy.caught = 2.1;
+      caughts++;
+      S.sfx.squeak();
+    }
   };
-  f.act = () => f.setFrame(wake > 3.2 ? 2 : wake > 0 ? 3 : t % 16 > 9 ? 1 : 0);
+  // where his eyes go: first ahead, left, right; from then on after her (his card faces left: her right is his left)
+  const eyes = () => {
+    const s = spy.t - UP,
+      dx = S.girl.x - f.x;
+    if (s < 0.7) return 3;
+    if (s < 1.3) return 4;
+    if (s < 1.9) return 5;
+    if (s % 2.3 < 0.16) return 6;
+    return Math.abs(dx) < 0.8 ? 3 : dx > 0 ? 4 : 5;
+  };
+  f.act = () =>
+    f.setFrame(
+      !spy
+        ? dozing()
+          ? 1
+          : 0
+        : spy.caught > 0
+          ? spy.caught > 1.5
+            ? 7
+            : 6
+          : spy.t < UP
+            ? 2
+            : spy.t > LOOK
+              ? 8
+              : eyes()
+    );
   return {
     f,
-    state: () => ({ frame: f.frame, wakes }),
+    state: () => ({ frame: f.frame, spies, caughts, up: !!spy }),
     step({ dt }) {
+      if (spy) {
+        // (the camera stays as it is; only the sharp part of the picture reaches his bench: docs/characters.md)
+        if (Math.hypot(S.girl.x - f.x, S.girl.z - f.z) < 14 && !S.playing()) S.lens({ range: 4 });
+        if (spy.caught > 0) {
+          // (the paper trembles)
+          spy.caught -= dt;
+          f.lean = spy.caught > 0 && spy.caught < 1.5 ? Math.sin(spy.caught * 40) * 0.012 : 0;
+          if (spy.caught <= 0) spy.t = Math.min(spy.t, 2.4);
+          return;
+        }
+        const was = spy.t;
+        spy.t += dt;
+        if (was < LOOK && spy.t >= LOOK) S.sfx.rustle(0.7);
+        if (spy.t > LOOK + 1.1) {
+          spy = null;
+          t = 0;
+        }
+        return;
+      }
       t += dt;
-      if (wake > 0) {
-        wake -= dt;
-        if (wake <= 0) t = 0;
-        else if (wake < 3.2 && wake + dt >= 3.2) S.sfx.hum ? S.sfx.hum() : S.sfx.hello();
-      } else if (t % 16 > 9) {
+      if (dozing()) {
         zz -= dt;
         if (zz <= 0) {
           zz = 1.1;
-          S.confetti(f.x - 0.2, (f.y || 0) + 1.45, f.z + 0.05, ['#fbf7ee'], 1, undefined, 0.5, true);
+          S.confetti(f.x - 0.2, (f.y || 0) + 1.6, f.z + 0.05, ['#fbf7ee'], 1, undefined, 0.5, true);
         }
       }
     }

@@ -1,5 +1,5 @@
 // The two children on the playground (sandkids.js): WHO=girl (three taps: bone, teapot, mole; DOG=1 her dog is with her and gets the
-// bone) | boy (the robot; BONK=1 a tap on his bucket under way; RIDE=1 asked while he is on the slide; BLOCK=1 she stands in his
+// bone) | boy (the robot; BONK=1 a tap on his bucket under way; RIDE=1 his bucket tapped while he is on the slide; BLOCK=1 she stands in his
 // way; HEAP=1 she stays on the heap) | both (at once, she runs over the heap meanwhile)
 import { film } from './film.mjs';
 export default async function (t) {
@@ -21,7 +21,7 @@ export default async function (t) {
   }
   if (who === 'boy' || who === 'both') {
     if (E.RIDE) { await t.ev(`__p.toyDo('zandkinderen', 'slide')`); await until(`__p.toy('zandkinderen').ride === 'climb'`); } else await until(`__p.toy('zandkinderen').ride === null`, 20);
-    const a = await film(t, { every: 0.45, n: 36, cols: 6, crop, scale: 0.75, info }); await t.click(...(await spot('zandkind2'))); if (who === 'both') { await t.sleep(400); await t.click(...(await spot('zandkind1'))); }
+    const a = await film(t, { every: 0.45, n: 36, cols: 6, crop, scale: 0.75, info }); if (E.RIDE) await t.ev(`__p.tap('zand-emmer')`); else await t.click(...(await spot('zandkind2'))); if (who === 'both') { await t.sleep(400); await t.click(...(await spot('zandkind1'))); }
     if (E.BONK) { await until(`__p.toy('zandkinderen').robot === 'walk'`); await t.sleep(900); await t.click(...(await spot('zandkind2'))); }
     await a.save(`tmp-shots/sand-${tag}.jpg`); ok(await until(`__p.toy('zandkinderen').robot === null && __p.toy('zandkinderen').robots === 1`, 30), 'the robot is a boy again'); ok(await until(`__p.toy('zandkinderen').hole === null`), 'and she digs on ' + JSON.stringify(await st()));
     await t.shot(`tmp-shots/sand-${tag}-1.png`);

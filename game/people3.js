@@ -1082,71 +1082,61 @@ function drawNestje(g, f) {
 }
 
 /* ---------- the father on the playground's bench ---------- */
-// he reads his newspaper (0), nods off behind it (1); a tap and he shoots up, the paper in the air (2), and pretends he was
-// reading all along, holding it upside down (3): the house in its picture stands on its roof
+// he reads his newspaper (0), nods off behind it (1). There are two round holes in it, a pair of eyes apart. The paper goes up
+// (2), and there he is, looking through them: ahead (3), to the left (4), to the right (5), eyes shut: nobody here (6), caught
+// (7). And a look over the top of it, was that all right? (8)
 function drawVader(g, f) {
-  const cx = 100,
+  const cx = 112,
     [sk, sk2] = SKIN.sun,
     shirt = '#7FA676',
     shirt2 = '#6A9163',
     hair = '#5A3E2B',
     doze = f === 1,
-    up = f === 2,
-    flip = f === 3;
-  const paperAt = (px, py, rot, upside) =>
+    spies = f > 2 && f < 8;
+  // the paper: a wide sheet, its fold, a headline, print, and the holes (what is behind them is printed on: eyes, or his shirt)
+  const paperAt = (px, py, rot) =>
     turn(g, px, py, rot, () => {
-      piece(
-        g,
-        CREAM,
+      const box = (x0, y0, x1, y1) =>
         P([
-          [px - 46, py - 32],
-          [px + 46, py - 32],
-          [px + 46, py + 32],
-          [px - 46, py + 32]
-        ])
-      );
-      line(g, '#B7AD9C', 1.6, [
+          [px + x0, py + y0],
+          [px + x1, py + y0],
+          [px + x1, py + y1],
+          [px + x0, py + y1]
+        ]);
+      piece(g, CREAM, box(-76, -50, 76, 52));
+      ink(g, '#8F877C', box(-66, -42, 66, -34));
+      line(g, '#C9BFAD', 1.8, [
         [px, py - 30],
-        [px, py + 30]
+        [px, py + 50]
       ]);
-      turn(g, px, py, upside ? Math.PI : 0, () => {
-        // on the left page a picture of a house, on the right page lines of print
-        piece(
-          g,
-          '#A9D3E0',
-          P([
-            [px - 40, py - 24],
-            [px - 6, py - 24],
-            [px - 6, py + 20],
-            [px - 40, py + 20]
-          ]),
-          0.3
-        );
-        ink(
-          g,
-          '#C0504D',
-          P([
-            [px - 37, py - 4],
-            [px - 23, py - 18],
-            [px - 9, py - 4]
-          ])
-        );
-        ink(
-          g,
-          '#F2C65C',
-          P([
-            [px - 33, py - 4],
-            [px - 13, py - 4],
-            [px - 13, py + 14],
-            [px - 33, py + 14]
-          ])
-        );
-        for (let i = 0; i < 6; i++)
-          line(g, '#8F877C', 2.4, [
-            [px + 8, py - 22 + i * 9],
-            [px + 38 - (i % 3) * 7, py - 22 + i * 9]
+      for (const s of [-1, 1])
+        for (let i = 0; i < 3; i++)
+          line(g, '#B7AD9C', 3, [
+            [px + s * 10, py + 24 + i * 9],
+            [px + s * (66 - (i % 2) * 12), py + 24 + i * 9]
           ]);
-      });
+      ink(g, '#A9D3E0', box(-70, -26, -52, 14));
+      ink(g, '#F2C65C', box(52, -26, 70, 14));
+      for (const s of [-1, 1]) {
+        const x = px + s * 27,
+          y = py - 6;
+        ink(g, '#8A7A66', E(x, y, 20, 20));
+        ink(g, spies ? sk : shirt2, E(x, y + 1, 17.5, 17.5));
+        if (!spies) continue;
+        if (f === 6) {
+          line(g, DARK, 4.5, [
+            [x - 12, y - 1],
+            [x, y + 6],
+            [x + 12, y - 1]
+          ]);
+          continue;
+        }
+        const wide = f === 7,
+          look = f === 4 ? -6 : f === 5 ? 6 : 0;
+        ink(g, '#FCF8F1', E(x, y, wide ? 17 : 14.5, wide ? 17 : 14));
+        ink(g, DARK, E(x + look, y, wide ? 5 : 7.5, wide ? 5.5 : 8.5));
+        ink(g, '#FCF8F1', E(x + look + 2, y - 3, 2, 2.2));
+      }
     });
   // legs over the seat's edge
   leg(g, '#46597A', '#3A2E2E', [cx + 6, 196], [cx + 36, 210], [cx + 34, 246], 12);
@@ -1164,33 +1154,26 @@ function drawVader(g, f) {
       [cx - 34, 164]
     ])
   );
-  if (up) {
-    arm(g, shirt2, sk2, [cx - 20, 140], [cx - 46, 112], [cx - 52, 82], 9, 9);
-    head(g, cx + 4, 86, -0.08, {
-      skin: [sk, sk2],
-      eyes: 'wide',
-      mouth: 'oh',
-      ear: true,
-      top: (g, r) => hairTop(g, hair, r)
-    });
-    arm(g, shirt, sk, [cx + 20, 140], [cx + 48, 116], [cx + 56, 84], 9, 9);
-    paperAt(cx + 40, 36, 0.5, false);
-    return;
-  }
   head(g, cx + 4, doze ? 100 : 86, doze ? 0.3 : 0, {
     skin: [sk, sk2],
-    eyes: doze ? 'shut' : flip ? 'glad' : 'open',
-    mouth: flip ? 'oh' : doze ? 'small' : 'smile',
+    eyes: doze ? 'shut' : 'open',
+    mouth: doze ? 'small' : 'smile',
     ear: true,
     top: (g, r) => hairTop(g, hair, r)
   });
   // his arms go behind the newspaper; only his fingers come round its edges
-  const [px, py, rot] = doze ? [cx + 34, 190, -0.12] : [cx + 30, 160, flip ? 0.06 : 0];
-  const hold = [-44, 44].map(dx => [px + dx * Math.cos(rot), py + 14 + dx * Math.sin(rot)]);
-  arm(g, shirt2, sk2, [cx - 18, 142], [cx - 30, 188], hold[0], 9, 9);
-  arm(g, shirt, sk, [cx + 22, 142], [cx + 62, 194], hold[1], 9, 9);
-  paperAt(px, py, rot, flip);
-  for (const [hx, hy] of hold) piece(g, sk, E(hx, hy, 6, 9), 0.5);
+  const [px, py, rot] = doze
+    ? [cx + 14, 192, -0.1]
+    : !f
+      ? [cx + 10, 180, 0]
+      : f === 2 || f === 8
+        ? [cx + 6, 144, 0]
+        : [cx + 4, 90, 0];
+  const hold = [-74, 74].map(dx => [px + dx * Math.cos(rot), py + 10 + dx * Math.sin(rot)]);
+  arm(g, shirt2, sk2, [cx - 18, 142], [cx - 44, spies ? 140 : 184], hold[0], 9, 9);
+  arm(g, shirt, sk, [cx + 22, 142], [cx + 56, spies ? 140 : 188], hold[1], 9, 9);
+  paperAt(px, py, rot);
+  for (const [hx, hy] of hold) piece(g, sk, E(hx, hy, 6.5, 10), 0.5);
 }
 
 /* ---------- the bridge keeper ---------- */
@@ -1302,7 +1285,15 @@ export const PEOPLE3 = {
     does: ['stands', 'scratches the head', 'cheers', 'has an idea'],
     feet: 104
   },
-  vader: { w: 200, h: 264, draw: drawVader, frames: 4, size: 1.32, does: ['reads', 'dozes', 'starts', 'pretends'] },
+  vader: {
+    w: 226,
+    h: 264,
+    draw: drawVader,
+    frames: 9,
+    size: 1.52,
+    heads: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(f => (f === 1 ? [130, 56] : [116, 40])),
+    does: ['reads', 'dozes', 'paper up', 'looks', 'looks left', 'looks right', 'eyes shut', 'caught', 'over the top']
+  },
   // the fruit picker by the cart in the orchard (loosefruit.js, props.js stall): her basket is a card of its own in her
   // arms, so that what she is given can lie in it
   plukster: { w: 220, h: 320, draw: drawPlukster, frames: 2, size: 1.55, does: ['holds her basket', 'glad'], feet: 90 },
