@@ -14,18 +14,19 @@ export default async function (t) {
   await put(3.2, 4.0); await tap(4.4, 4.2); ok(await digs(), 'digs'); await t.sleep(500);
   const b4 = await st(), o4 = (await t.ev('__p.info()')).girl; await tap(4.4, 4.2); await t.sleep(100); console.log('taps while she digs: scoop', b4.scoop, 'of', b4.many, 'then', (await st()).many, JSON.stringify(o4), JSON.stringify(b4.heaps), JSON.stringify(W(4.4, 4.2))); await idle();
   let s = await st(); ok(s.digs === 4 && s.holes === 1, `a tap on her hole while she digs: a scoop more (${s.digs} scoops, ${s.holes} hole) ${JSON.stringify(s.sand)}`); await t.shot('tmp-shots/odd-1-more.png');
-  await tap(5.6, 3.4); ok(await digs(), 'digs again'); await t.sleep(400); await tap(7.0, 3.6); await t.sleep(200); ok(!!(await st()).next, 'a tap further on is kept'); await idle(); await t.sleep(300); await digs(); await idle();
+  await t.sleep(5000); await tap(5.6, 3.4); ok(await digs(), 'digs again'); await t.sleep(400); await tap(7.0, 3.6); await t.sleep(200); ok(!!(await st()).next, 'a tap further on is kept'); await idle(); await t.sleep(300); await digs(); await idle();
   s = await st(); ok(s.holes === 3, 'and she digs there next: holes ' + s.holes); await t.sleep(800); await t.shot('tmp-shots/odd-2-three.png');
   if (process.env.SHORT) return;
   // off halfway
   await tap(5.0, 5.0); await digs(); await t.sleep(1100); const [a, b] = W(7.5, 3.6); await t.ev(`__p.walkTo(${a}, ${b})`); ok(await until(`!__p.toy('schep').digging`, 3), 'sent off halfway: she goes'); await t.sleep(1800);
   s = await st(); ok(s.held && s.grip < 0.08, 'the spade is still in her hands, gap ' + s.grip); await t.shot('tmp-shots/odd-3-off.png');
   // close to the slope and to the boards
-  await put(5.2, 5.0); await tap(6.2, 5.3); ok(await digs(), 'a hole by the slope'); await idle(); await t.sleep(700); await t.shot('tmp-shots/odd-4-slope.png');
+  await put(5.2, 5.0); await tap(6.4, 4.7); ok(await digs(), 'a hole by the slope'); await idle(); await t.sleep(700); await t.shot('tmp-shots/odd-4-slope.png');
   await put(1.2, 2.6); await tap(0.35, 2.4); const by = await digs(); console.log('by the boards:', by); await idle(); await t.sleep(700); await t.shot('tmp-shots/odd-5-boards.png');
   // through a hole and over a heap on foot
   s = await st(); const h = s.holes; ok(h > 0, 'holes ' + h); const heap = s.heaps[0];
   await t.ev(`__p.placeAt(${heap[0]}, ${heap[1] + 0.9})`); await t.sleep(2600); await t.ev(`__p.walkTo(${heap[0]}, ${heap[1]})`); await t.sleep(900);
   const her = await t.ev('__p.info()'), g = await t.ev(`__p.ground(${her.girl[0]}, ${her.girl[1]})`); console.log('on the heap', JSON.stringify(her.girl), JSON.stringify(g), 'heights', JSON.stringify(s.sand[0])); await t.shot('tmp-shots/odd-6-heap.png');
+  await t.click(691, 43); await t.sleep(5000); await t.shot('tmp-shots/odd-7-evening.png');
   console.log(JSON.stringify((await st()).field), 'stats', JSON.stringify(await t.ev('__p.stats()')).slice(0, 300)); console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }
