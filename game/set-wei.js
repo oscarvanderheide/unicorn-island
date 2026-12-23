@@ -1835,6 +1835,8 @@ export default {
       S,
       [
         [53.2, H_TOPM + 0.12, -14.4],
+        // (still level until it is past the top's edge: going down sooner, the grass there came up through the flume)
+        [53.95, H_TOPM + 0.08, -14.15],
         [54.6, H_TOPM - 0.7, -13.7],
         [55.6, 9.9, -11.9],
         [57.2, 8.6, -9.4],
