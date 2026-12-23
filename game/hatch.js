@@ -314,6 +314,66 @@ export function nest(S, x, y, z, o = {}) {
       sfx.hop();
     }
   };
+  // her sister is there for it (Oscar, 2026-11-30: "it takes too longer for other girl to get there and the hugging feels
+  // rushed"), from the moment the sun hangs on its thread (Oscar, 2026-12-24: "the sister should already join on the scene
+  // at the top when the sun sort of hangs by a thread"): once the camera stands still she comes up the last wall and
+  // stands on the nest's other side, looking at the sun and the egg with her
+  let sisterIn = -1; // (seconds until she sets off, -1: not waiting)
+  const sisterUp = () => {
+    const was = S.zus();
+    if (was && was.out && was.owner === hugOwner && !was.leave) return;
+    const wasOut = !!(was && was.out && Math.abs((was.y || 0) - y) < 0.45),
+      w = wallOf(),
+      z0 = sisterCome(S, hugOwner, w ? w.foot : [wx + 4, wz + 1.5]);
+    if (z0 && w && !wasOut) {
+      // on the wall, as high as she can be while still out of the picture
+      const H = w.y1 - w.y0,
+        onWall = w.foot[1] - 0.33;
+      let h0 = 0;
+      for (let h = H; h >= 0; h -= 0.05)
+        if (!seen(w.foot[0], w.y0 + h + (z0.H || 1), onWall)) {
+          h0 = h;
+          break;
+        }
+      z0.x = w.foot[0];
+      z0.z = onWall;
+      z0.y = w.y0;
+      z0.lift = h0;
+      z0.poseName = 'hold';
+      z0.view = 'back';
+      climb = { mode: 'up', h: h0, t: 0 };
+    }
+    if (z0 && o.sisterFrom && !w) {
+      [z0.x, z0.z] = S.at(o.sisterFrom);
+      z0.y = S.heightAt(z0.x, z0.z) ?? z0.y;
+    }
+  };
+  // after it all she goes and stands by the water slide, hopping: down they go together (Oscar, 2026-12-24: "the other
+  // character ... should also go down the water slide"). The slide takes her along (peak.js); goes the girl down another
+  // way, she climbs down her wall and home
+  let waits = null,
+    skipTo = 0; // (for tests)
+  const waitStep = dt => {
+    const z = S.zus();
+    if (!z || !z.out || z.owner !== hugOwner || z.leave) {
+      waits = null;
+      return;
+    }
+    if (z.sliding) return;
+    waits.t += dt;
+    if (S.playing()) return;
+    if (y - (girl.y || 0) > 1) {
+      waits = null;
+      if (wallOf()) climb = { mode: 'go', h: 0, t: 0 };
+      else sisterHome(S, hugOwner, -1);
+      return;
+    }
+    if (sisterRun(z, ...S.at(o.slideAt), dt, 2.4)) {
+      z.view = 'side';
+      z.face = Math.sign(girl.x - z.x) || 1;
+      if (Math.floor(waits.t / 3.2) !== Math.floor((waits.t - dt) / 3.2)) z.hopV = 2;
+    }
+  };
   let hugAt = -1;
   const HUG = 5.6; // (when the hug began in the film, and how long it lasts)
   let downAt = -1,
@@ -410,6 +470,7 @@ export function nest(S, x, y, z, o = {}) {
         S.confetti(wx, NEST_Y + 0.3, wz + 0.1, ['#e8cf86', '#fbf5ea', '#f2c65c'], 10, S.starGeo, 1.6);
         S.coins.reward('nest', wx, NEST_Y + 1, wz);
         sunFilm();
+        sisterIn = 1.4;
       },
       1.1
     );
@@ -429,6 +490,10 @@ export function nest(S, x, y, z, o = {}) {
     sunG.userData.wob = 1;
     face(taps);
     girl.face = 1;
+    {
+      const zs = S.zus();
+      if (zs && zs.out && zs.owner === hugOwner && !climb && !zs.walking) zs.hopV = 1.6;
+    }
     if (taps === 1) sfx.yawn ? sfx.yawn() : sfx.peep();
     else sfx.swish(1);
     if (sunTo >= 1) {
@@ -458,6 +523,22 @@ export function nest(S, x, y, z, o = {}) {
   );
 
   return {
+    /** the slide has let her sister go in the water: a moment there, and home */
+    sisterDown() {
+      waits = null;
+      setTimeout(() => sisterHome(S, hugOwner, 1), 2500);
+    },
+    /** (for tests) the sun is down and it hatches: `to` seconds into it at once */
+    seek(to = 0) {
+      if (!inNest) {
+        inNest = true;
+        [girl.x, girl.z] = SPOT;
+        S.eggInNest([wx, NEST_Y, wz]);
+      }
+      sunTo = sunK = 1;
+      S.night();
+      skipTo = to;
+    },
     state: () => ({
       inNest,
       sun: +sunK.toFixed(2),
@@ -469,10 +550,21 @@ export function nest(S, x, y, z, o = {}) {
       looked,
       hatched,
       climb: climb && climb.mode,
+      waits: !!waits,
       sisterOut: (z => !!(z && z.out && z.owner === hugOwner))(S.zus())
     }),
     step({ dt, time }) {
       if (climb) climbStep(dt);
+      if (waits) waitStep(dt);
+      if (sisterIn > 0 && (sisterIn -= dt) <= 0 && egg()) sisterUp();
+      // (up on the top: to her place by the nest)
+      if (inNest && egg() && !climb) {
+        const zs = S.zus();
+        if (zs && zs.out && zs.owner === hugOwner && !zs.leave && sisterRun(zs, wx + 1.05, wz + 0.75, dt, 2.6)) {
+          zs.face = -1;
+          zs.view = 'side';
+        }
+      }
       const eve = S.eve(),
         waiting = egg() && !inNest,
         u = S.uni;
@@ -500,6 +592,8 @@ export function nest(S, x, y, z, o = {}) {
         sunTo = sunK = 0;
         taps = 0;
         hatching = -1;
+        sisterIn = -1;
+        waits = null;
         face(0);
         blanket.visible = false;
       }
@@ -592,7 +686,8 @@ export function nest(S, x, y, z, o = {}) {
       }
       if (hatching >= 0) {
         const was = hatching;
-        hatching += dt;
+        hatching = Math.max(hatching + dt, skipTo);
+        skipTo = 0;
         const t = hatching;
         // fireflies out of the grass, drawing in to circle the nest
         flyMat.opacity =
@@ -676,43 +771,8 @@ export function nest(S, x, y, z, o = {}) {
             S.confetti(u.x, (u.y || 0) + 1, u.z, ['#f4a6c4', '#e98f8f'], 4, S.heartGeo || S.starGeo, 1.2);
           }
         }
-        // her sister is there for it (Oscar, 2026-11-30: "it takes too longer for other girl to get there and the hugging feels
-        // rushed"): she sets off up the last steps as soon as it starts to hatch and stands by the nest watching with her
-        if (was < 1.0 && t >= 1.0) {
-          const zw = S.zus(),
-            wasOut = !!(zw && zw.out && Math.abs((zw.y || 0) - y) < 0.45),
-            w = wallOf(),
-            z0 = sisterCome(S, hugOwner, w ? w.foot : [wx + 4, wz + 1.5]);
-          if (z0 && w && !wasOut) {
-            // on the wall, as high as she can be while still out of the picture
-            const H = w.y1 - w.y0,
-              onWall = w.foot[1] - 0.33;
-            let h0 = 0;
-            for (let h = H; h >= 0; h -= 0.05)
-              if (!seen(w.foot[0], w.y0 + h + (z0.H || 1), onWall)) {
-                h0 = h;
-                break;
-              }
-            z0.x = w.foot[0];
-            z0.z = onWall;
-            z0.y = w.y0;
-            z0.lift = h0;
-            z0.poseName = 'hold';
-            z0.view = 'back';
-            climb = { mode: 'up', h: h0, t: 0 };
-          }
-          if (z0 && o.sisterFrom && !w) {
-            [z0.x, z0.z] = S.at(o.sisterFrom);
-            z0.y = S.heightAt(z0.x, z0.z) ?? z0.y;
-          }
-        }
-        {
-          const zs = S.zus();
-          if (t < 14.6 && !climb && zs && zs.out && zs.owner === hugOwner && sisterRun(zs, wx + 1.05, wz + 0.75, dt, 3.2)) {
-            zs.face = -1;
-            zs.view = 'side';
-          }
-        }
+        // (night by the sky button, with nobody putting the sun to bed: she sets off now)
+        if (was < 1.0 && t >= 1.0) sisterUp();
         // the girls hug their baby (Oscar, 2026-11-30: "before the constellation ... let the girls hug the cute baby unicorn"):
         // one girl each side, and only once both are there does the hug begin; it lasts, with hearts, the baby nuzzling each
         // in turn, and a quiet moment after it before the stars
@@ -798,11 +858,16 @@ export function nest(S, x, y, z, o = {}) {
             const zw = S.zus();
             if (zw) zw.with = null;
             if (u) u.busy = false;
+            if (o.slideAt && zw && zw.out && zw.owner === hugOwner) {
+              zw.poseName = null;
+              waits = { t: 0 };
+            }
             setTimeout(() => {
               S.morning();
-              // (down the wall she came up by, and home)
+              if (waits) return;
               const zs = S.zus();
               if (wallOf() && zs && zs.out && zs.owner === hugOwner) {
+                // (down the wall she came up by, and home)
                 zs.poseName = null;
                 climb = { mode: 'go', h: 0, t: 0 };
               } else sisterHome(S, hugOwner, -1);

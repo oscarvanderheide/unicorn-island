@@ -48,6 +48,7 @@ export function come(S, owner, from, { far = Infinity } = {}) {
   z.ownerSet = S.where();
   z.leave = null;
   z.onTap = null;
+  z.swims = false;
   z.asleep = false;
   z.dozing = false;
   z.poseName = null;

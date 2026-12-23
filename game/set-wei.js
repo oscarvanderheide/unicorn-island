@@ -1121,6 +1121,7 @@ export default {
         toTop: then => (toTop ? toTop(then) : then()), // (a tap on the sun from lower down: up the walls first)
         sisterWall: () => walls[3], // (her sister climbs up the last wall for the hatching, and down it after the stars)
         beacon: true,
+        slideAt: [52.15, -14.35], // (beside the slide's mouth, where her sister waits to go down with her)
         after: done => herd.summit.start(done)
       });
     }
@@ -1861,6 +1862,8 @@ export default {
           return inPoly(TARN, x, z) ? null : H_GRASS;
         },
         up: then => (toTop ? toTop(then) : then()),
+        sister: () => (herd.nest.state().waits ? S.zus() : null),
+        sisterDown: () => herd.nest.sisterDown(),
         wet: () => {
           herd.otter.f.hopV = 2.4;
           sfx.peep();

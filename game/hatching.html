@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Papieren ei</title>
+<!-- A sheet of the egg's drawings as it hatches (game/hatchegg.js) and of the sisters' hug. ?coat=n: another round's baby -->
+<style>
+html,body{margin:0;min-height:100%;background:#6d6aa8}
+.row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0;padding:8px}
+.fr{margin:-30px -18px -4px;display:flex;flex-direction:column;align-items:center;font:500 11px system-ui;color:#fff}
+#hug{position:relative;height:330px}
+#hug canvas{position:absolute}
+</style>
+<div id="egg" class="row"></div>
+<div id="hug"></div>
+<script type="module">
+import { HATCHEGG, POSES } from './hatchegg.js';
+import { cutout, paperCanvas, setCoat, FIGS, babyPose, drawKid } from './figures.js';
+const grain = paperCanvas(512, 7), q = new URLSearchParams(location.search);
+setCoat(+(q.get('coat') || 0));
+for (const [i, n] of POSES.entries()) {
+  const c = cutout(HATCHEGG.w, HATCHEGG.h, g => HATCHEGG.draw(g, i), grain), d = document.createElement('div');
+  c.style.width = '190px'; d.className = 'fr'; d.append(c, n); document.getElementById('egg').append(d);
+}
+/* the hug as the stage puts it: baby and girl as their cards stand, 200 points to a step of the world */
+const hug = document.getElementById('hug'), PX = 190;
+const put = (c, w, x, size, h, flip, z) => { const H = size * PX, W = H * w / h; c.style.cssText = `width:${W}px;height:${H}px;left:${x - W / 2}px;bottom:10px;z-index:${z};transform:scaleX(${flip})`; hug.append(c); };
+let x = 130;
+const S = window.SHEET || [];
+for (const who of ['anna', 'fenna']) for (const [kid, baby, d] of [['hugA', 0, 1.15], ['hug1', 'lean2', 0.68], ['hug2', 'rub2', 0.68]]) {
+  const F = FIGS[who], B = FIGS.baby;
+  put(cutout(F.w, F.h, g => drawKid(g, who, { pose: kid }), grain), F.w, x, F.size, F.h, 1, 2);
+  put(cutout(B.w, B.h, g => B.draw(g, baby ? babyPose(baby) : 0), grain), B.w, x + d * PX, B.size, B.h, -1, 1);
+  x += 330;
+}
+window.__ready = true;
+if (q.has('hug')) document.getElementById('egg').remove(); else document.getElementById('hug').remove();
+window.__ready = true;
+</script>

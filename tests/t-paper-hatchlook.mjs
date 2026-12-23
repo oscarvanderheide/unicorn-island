@@ -1,0 +1,73 @@
+// The hatching up close, as contact sheets taken inside the page (film.mjs): the sun, the egg, the hug, mama's light, the
+// dream and the way down. ONLY=sun|egg|hug|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
+//   ONLY=egg,hug node cdp.mjs tests/t-paper-hatchlook.mjs      sheets: tmp-shots/hl-<part>[-fenna].png
+import { film } from './film.mjs';
+export default async function (t) {
+  const port = process.env.SERVE || 8765, only = (process.env.ONLY || 'sun,egg,hug,light').split(','), who = process.env.WHO || 'anna';
+  const has = p => only.includes(p), name = p => `tmp-shots/hl-${p}${who === 'fenna' ? '-fenna' : ''}.png`;
+  const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
+  const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (v && !(typeof v === 'string' && v.startsWith('ERR'))) return true; await t.sleep(50); } return false; };
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  const open = async q => { await t.go(`http://127.0.0.1:${port}/game/?test&who=${who}${q || ''}`); for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); };
+  const nest = () => t.ev(`__p.toy('nest')`);
+  const clickAt = async (x, y, z) => { const [sx, sy] = await t.ev(`__p.point(${x}, ${y}, ${z})`); await t.click(sx, sy); };
+  if (has('dream')) {
+    await open();
+    ok(await t.ev(`__p.storyPoint(__p.storyPoints()[0])`), await t.ev(`__p.storyPoints()[0]`));
+    const r = await film(t, { every: 0.8, n: 24, crop: [175, 0, 400, 313], cols: 6, scale: 0.75 });
+    await r.save(name('dream'));
+  }
+  if (has('light')) {
+    // (from the top with the baby there, straight to mama bowing her head)
+    await open();
+    ok(await t.ev(`__p.storyPoint('The unicorn is out (she can ride her)')`), 'the unicorn is out');
+    await t.sleep(3000);
+    await t.ev(`{ const p = __p.places('wei').top; __p.placeAt(p[0], p[1]); }`);
+    await t.ev(`__p.evening()`);
+    await t.sleep(1500);
+    await t.ev(`__p.toyDo('summit', 'start')`);
+    await t.sleep(2500);
+    await t.ev(`__p.watch('excuse', 3); __p.toyDo('summit', 'seek', 19)`);
+    const r = await film(t, { every: 0.7, n: 30, crop: [0, 0, 750, 313], cols: 5, scale: 0.5, info: `__p.toy('summit').t` });
+    await r.save(name('light'));
+  }
+  if (['sun', 'egg', 'hug', 'slide'].some(has)) {
+    await open();
+    ok(await t.ev(`__p.storyPoint('The mountain: the egg up to the nest on the top')`), 'the mountain');
+    await t.sleep(4000);
+    ok((await t.ev('__p.who().girl')) === who, 'played by ' + who);
+    if (has('slide') && !has('sun') && !has('egg') && !has('hug')) {
+      // (the sun film first, for her sister; then past the hatching)
+      await t.ev(`__p.toyDo('nest', 'seek', 0)`);
+    } else if (!has('sun')) await t.ev(`__p.toyDo('nest', 'seek', 0)`);
+    else {
+    const n = (await nest()).nestAt;
+    await clickAt(n[0], n[1] + 0.1, n[2]);
+    ok(await until(`__p.toy('nest').inNest`, 8), 'the egg hops in');
+    if (has('sun')) { const r = await film(t, { every: 0.6, n: 16, crop: [0, 0, 750, 313], cols: 4, scale: 0.6 }); await r.save(name('sun')); }
+    await t.sleep(3500);
+    for (let i = 0; i < 12 && (await nest()).taps < 3; i++) { await clickAt(...(await nest()).sunAt); await t.sleep(2200); }
+    }
+    ok(await until(`__p.toy('nest').hatching`, 20), 'it hatches');
+    if (has('egg')) {
+      ok(await until(`__p.toy('nest').t >= 4`, 20), 'first knock');
+      const r = await film(t, { every: 0.5, n: 30, crop: [255, 60, 240, 240], cols: 6, scale: 1, info: `__p.toy('nest').t` });
+      await r.save(name('egg'));
+    }
+    if (has('hug')) {
+      ok(await until(`__p.toy('nest').t >= 13`, 40), 'the baby is out');
+      const r = await film(t, { every: 0.6, n: 32, crop: [195, 50, 360, 250], cols: 6, scale: 0.8, info: `__p.toy('nest').t` });
+      await r.save(name('hug'));
+    }
+    if (has('slide')) {
+      ok(await until(`__p.toy('nest').looked && !__p.toy('summit').going && !__p.info().playing`, 120), 'morning');
+      await t.sleep(1500);
+      ok(await t.ev(`__p.toy('nest').waits`), 'her sister waits by the slide');
+      await t.shot(name('wait'));
+      await t.ev(`__p.tap('waterglijbaan')`);
+      const r = await film(t, { every: 0.8, n: 24, crop: [100, 0, 550, 313], cols: 6, scale: 0.55, info: `__p.toy('nest').sisterOut` });
+      await r.save(name('slide'));
+    }
+  }
+  console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
+}

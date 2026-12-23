@@ -1,5 +1,5 @@
-// The lighthouse on the beach (Oscar, 2026-12-22, the lost star): her mama's little light lands in it, and from then on it
-// blinks, by day too, until they have been up. "its fine if the lighthouse is just something we enter at the bottom and
+// The lighthouse on the beach (Oscar, 2026-12-22, the lost star): her mama's little light lands in it, and from then on its
+// lamp glows and turns, by day too, until they have been up. "its fine if the lighthouse is just something we enter at the bottom and
 // come out at the top without showing inside": they go in at the door, the camera stays outside and glides up along the
 // windows, lit one by one as they climb, and out of the hatch at the top they come. There evening falls, and the big lamp
 // is hers to turn: it looks where her finger points, out over the sea. Far off something small lies on the waves and
@@ -278,7 +278,7 @@ export function lighthouse(S, x, y, z) {
   pool.rotation.x = -Math.PI / 2;
   pool.visible = false;
   S.world(pool);
-  // by night the two old beams go round by themselves; and a soft halo, and the blink that shows by day too
+  // by night the two old beams go round by themselves; and a soft halo, and the glow that shows by day too
   const beams = live(new THREE.Group());
   beams.position.y = LAMP;
   beams.visible = false;
@@ -343,8 +343,8 @@ export function lighthouse(S, x, y, z) {
     turnLamp = 0,
     freshly = false,
     glow = 0,
-    blinkT = 0,
     forced = false,
+    rise = 0,
     lastStep = 0,
     pace = 0,
     lookTo = [wx, wz];
@@ -720,12 +720,21 @@ export function lighthouse(S, x, y, z) {
     },
     'vuurtoren'
   );
+  // which way the beams would have to turn for one of them to point at the camera
+  const toUs = () => {
+    const [ex, ez] = S.camAt();
+    return Math.atan2(-(ez - wz), ex - wx);
+  };
   S.shared.light = {
     at: [wx, y + LAMP, wz],
-    /** the film on the mountain (mountain.js): the little light has landed, blink from now on; 0 seconds in */
-    blink(on) {
+    /** the film on the mountain (mountain.js): the little light has landed; the lamp warms up and its light begins to turn */
+    call(on) {
       forced = on;
-      blinkT = 0;
+      if (on) {
+        rise = 0;
+        // (its beam first points out over the sea, and comes round to us)
+        beams.rotation.y = toUs() + 1.1;
+      }
     }
   };
   return {
@@ -750,28 +759,31 @@ export function lighthouse(S, x, y, z) {
         w.lit += ((mode ? w.on : eve > 0.5 ? 0.6 : 0) - w.lit) * Math.min(1, dt * 6);
         w.m.emissiveIntensity = w.lit * 1.8;
       }
-      // blink, blink ... blink, blink: by day too, till they have been up
+      // it calls them, by day too, till they have been up: the lamp glows warm and its light goes round, slowly, and each time
+      // a beam comes past us it swells, softly, and ebbs away again. (It was a hard blink-blink of a yellow disc; Oscar,
+      // 2026-12-24: "the flashing of the lighthouse looks kind of weird")
       const calls = forced || (S.gear.star === 'sent' && S.quest.stage === 'baby' && !mode);
-      blinkT = calls ? blinkT + dt : 0;
-      const b = blinkT % 2.6,
-        blink = calls && (b < 0.4 || (b > 0.75 && b < 1.15)) ? 1 : 0;
+      rise = calls ? Math.min(1, rise + dt / 1.8) : 0;
+      const swell = calls ? Math.pow(Math.abs(Math.cos(beams.rotation.y - toUs())), 5) : 0,
+        call = ease(rise) * (0.35 + 0.65 * swell);
       const up = mode === 'round' || mode === 'lamp' || mode === 'found',
         // (dark while her mama's stars come out, until the little light lands in it: mountain.js)
         waits = S.quest.stage === 'baby' && !S.gear.star,
         night = eve > 0.5 && !calls && !mode && !waits;
       if (!up) turnLamp = 0;
       lit += ((up ? turnLamp : 0) - lit) * Math.min(1, dt * 3);
-      const want = calls ? blink : Math.max(lit, night ? 1 : 0);
-      glow += (want - glow) * Math.min(1, dt * (calls ? 14 : 4));
+      const want = calls ? call : Math.max(lit, night ? 1 : 0);
+      glow += (want - glow) * Math.min(1, dt * (calls ? 9 : 4));
       glassM.emissiveIntensity = glow * 2.2;
       halo.material.opacity = glow * (up ? 0.22 : 0.55) * (0.35 + 0.65 * eve);
-      flash.material.opacity = calls ? glow * 0.95 : 0;
+      flash.material.opacity = calls ? ease(rise) * (0.1 + 0.6 * swell) * (1 - 0.6 * eve) : 0;
+      flash.scale.setScalar(3 + 1.8 * swell);
       light.intensity = glow * (up ? 2.2 : 3.4) * (0.4 + 0.6 * eve);
-      beams.visible = night && glow > 0.02;
-      beamM.opacity = glow * 0.5;
-      if (beams.visible) beams.rotation.y += dt * 0.6;
+      beams.visible = (night || (calls && eve > 0.3)) && glow > 0.02;
+      beamM.opacity = (calls ? ease(rise) * eve : glow) * 0.5;
+      if (beams.visible || calls) beams.rotation.y += dt * (calls ? 0.85 : 0.6);
       // the lamp and its light
-      if (!up) phi += dt * (night ? 0.6 : 0);
+      if (!up && (night || calls)) phi = -beams.rotation.y;
       const drop = y + LAMP - WATER_Y,
         slope = Math.atan2(drop, far),
         L = Math.hypot(drop, far);

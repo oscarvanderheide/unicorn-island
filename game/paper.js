@@ -8738,14 +8738,20 @@ function frame(now) {
         ground = t;
       }
     } // (on the card drawn there, not in it)
-    if (f === girl || f === uni) {
+    // (her sister too, where a moment has let her into the water: `swims`, the meadow's slide)
+    const dips = f === zus && zus.out && zus.swims;
+    if (f === zus && !dips && f.swimY) {
+      f.swimY = 0;
+      f.swimming = false;
+    }
+    if (f === girl || f === uni || dips) {
       const fl = floorAt(f.x, f.z, f),
         wet = !f.lift && !(f === uni && uni.away) && !!fl?.swim;
       // (how far in she is, 0 at the shore to 1, where a water has a sandy shelf)
       const deep = wet && fl.shelf ? shelfDeep(fl.shelf, f.x, f.z) : 1;
       f.swimY =
         (f.swimY || 0) +
-        ((wet ? (fl.wade || (f === girl ? 0.5 : 0.34)) * deep : 0) - (f.swimY || 0)) * Math.min(1, dt * 9);
+        ((wet ? (fl.wade || (f === uni ? 0.34 : 0.5)) * deep : 0) - (f.swimY || 0)) * Math.min(1, dt * 9);
       // (off a sandy shore she walks in and out, deeper with each step: no jump, no splash. Oscar, 2026-12-04: "som sort of
       // jumping animation and sound and splatter. its weird. we should like gradually enter the water")
       const gently = wet ? deep < 1 : f.shelved && f.swimY < 0.2;

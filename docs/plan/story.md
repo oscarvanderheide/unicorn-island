@@ -698,8 +698,10 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
 **The beats**, and who thinks what (one cloud at a time, about 3 s, once everybody stands still):
 
 1. **Mountain** (`mountain.js`): her mama in stars, the tip of the horn a blinking empty outline. She bows her head, a soft
-   light gathers at her nose and flies to the lighthouse, which starts to blink. *Baby: mama and the empty spot* (the "mama
-   cloud", always the same picture).
+   light gathers at her nose and flies to the lighthouse: its lamp warms up and its light goes round, slowly, swelling each
+   time a beam comes past. (2026-12-24, Oscar: "the flashing of the lighthouse looks kind of weird", so no more hard
+   blink-blink; and no thought bubble after it: "we already know or get an idea of where we should go to".) Her sister is up
+   there from the moment the sun hangs on its thread, and goes down the water slide with the girl and the unicorn.
 2. **Lighthouse** (`lighthouse.js`): in at the door, a window lights up floor by floor, out at the top (Oscar: "its fine if
    the lighthouse is just something we enter at the bottom and come out at the top without showing inside"). She turns the
    big lamp with her finger; the beam finds the star on the waves. *Baby: the star dropping into the empty spot.* Later it

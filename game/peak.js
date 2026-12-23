@@ -169,7 +169,7 @@ export function crags(S, list, cols = ['#a59b99', '#918a8e', '#b1a8a4']) {
  *  sits down in it and off she goes, faster and faster, her unicorn behind her, SPLASH into the water at its end.
  *  path: [x, y, z] each, from its mouth to its end over the water. o: { stand ([x, z] on the top where she steps in), ground
  *  ((x, z) => what a leg stands on, or null for no leg), up (then: gets her up to the top first), into ([x, z] where she
- *  lands), wet (() => after the splash) } */
+ *  lands), sister (her sister, when she stands ready to come along, or null), sisterDown (what she does once she is in the water), wet (() => after the splash) } */
 export function waterSlide(S, path, o) {
   const { girl, sfx } = S,
     uni = S.uni,
@@ -292,8 +292,7 @@ export function waterSlide(S, path, o) {
   let t = -1,
     rides = 0,
     from = null,
-    uniT = -1,
-    uniFrom = null,
+    along = [], // (who comes down behind her: her sister, when she is up there (hatch.js), and her unicorn)
     splashed = false,
     out = null;
   // how far down after q seconds: away slowly, then quicker and quicker
@@ -359,28 +358,45 @@ export function waterSlide(S, path, o) {
           o.wet?.();
         }
       }
-      if (uni && !uni.away && uniT > -5) {
-        uniT += dt;
-        if (uniT >= 0 && uniT < T) {
-          uniFrom = uniFrom || [uni.x, uni.z];
-          uni.busy = true;
-          uni.with = girl;
-          place(uni, far(uniT));
-          if (uniT < 0.35) {
-            uni.x = uniFrom[0] + (uni.x - uniFrom[0]) * ease(uniT / 0.35);
-            uni.z = uniFrom[1] + (uni.z - uniFrom[1]) * ease(uniT / 0.35);
+      for (const r of along) {
+        const f = r.f;
+        if (r.done || (f === uni && uni.away)) continue;
+        r.t += dt;
+        if (r.t < 0) continue;
+        if (r.t < T) {
+          r.from = r.from || [f.x, f.z];
+          if (f === uni) uni.busy = true;
+          else {
+            f.sliding = true;
+            f.poseName = 'sit';
           }
-        } else if (uniT >= T && uni.busy) {
-          if (uniT - dt < T) uniFrom = [uni.x, uni.z, uni.y];
-          if (fling(uni, uniT - T, uniFrom, [into[0] - 0.8, into[1] - 0.55])) {
-            uni.floatY = undefined;
-            uni.busy = false;
-            uni.with = null;
-            splash(uni);
+          f.with = girl;
+          place(f, far(r.t));
+          if (r.t < 0.35) {
+            f.x = r.from[0] + (f.x - r.from[0]) * ease(r.t / 0.35);
+            f.z = r.from[1] + (f.z - r.from[1]) * ease(r.t / 0.35);
+          }
+          continue;
+        }
+        if (!r.off) {
+          r.off = [f.x, f.z, f.y];
+          if (f !== uni) f.poseName = 'up';
+        }
+        if (fling(f, r.t - T, r.off, r.to)) {
+          r.done = true;
+          f.floatY = undefined;
+          f.with = null;
+          splash(f);
+          if (f === uni) uni.busy = false;
+          else {
+            f.poseName = null;
+            f.sliding = false;
+            f.swims = true;
+            r.home();
           }
         }
       }
-      if (splashed && t > T + 1.0 && !(uni && uni.busy && !uni.away && uniT > -5)) {
+      if (splashed && t > T + 1.0 && along.every(r => r.done || (r.f === uni && uni.away))) {
         t = -1;
         girl.view = 'front';
         S.stopPlay();
@@ -393,8 +409,16 @@ export function waterSlide(S, path, o) {
     rides++;
     splashed = false;
     from = [girl.x, girl.z];
-    uniFrom = null;
-    uniT = uni && !uni.away && !uni.waits ? -0.75 : -9;
+    along = [];
+    const z = o.sister && o.sister();
+    if (z)
+      along.push({
+        f: z,
+        t: -0.85,
+        to: [into[0] + 0.85, into[1] - 0.45],
+        home: () => o.sisterDown(z)
+      });
+    if (uni && !uni.away && !uni.waits) along.push({ f: uni, t: z ? -1.7 : -0.75, to: [into[0] - 0.8, into[1] - 0.55] });
     toy.look = from;
     S.play(toy);
     sfx.whoosh();

@@ -12,13 +12,13 @@
 //              Since 2026-12-22 (Oscar, the lost star): one star is missing, the tip of her horn. The horn's two lines stop
 //              short of it, and the empty spot blinks. Mama shows faintly in her stars, bows her head to her baby, and a
 //              little light leaves her, flies over the girls and all the way south into the beach's lighthouse, which
-//              begins to blink: that is where to go. Then her baby thinks of her, with the empty spot (loststar.js)
+//              begins to shine and turn: that is where to go. (No thought bubble after it: Oscar, 2026-12-24, "we already
+//              know or get an idea of where we should go to")
 import { THREE, card, sunPts, PAPER } from './kit.js';
 import { cutout, FIGS } from './figures.js';
 import { UNICORN_STARS as DOTS, STAR_NOTES as NOTES } from './constellation.js';
 import { along } from './witchfly.js';
-import { bubbleOver } from './bubble.js';
-import { MAMA_GAP } from './loststar.js';
+import { glowTex } from './beach.js';
 
 /** the top of the mountain: `on(x, z)` says whether a spot (the world's measure) is on its top; at: its middle, [x, y, z] in the set's measure */
 /** avoid: where the nest stands ([x, z], the set's measure): nobody is put in it */
@@ -119,7 +119,6 @@ export function summit(S, on, at, avoid) {
     }
     gap.position.set(big[0].x, big[0].y, 0.02);
   };
-  const cloud = bubbleOver(S, 'berg-mama', MAMA_GAP, 0, 1.9);
   alive.position.z = -0.02;
   sky.add(alive);
   const dust = new THREE.Group();
@@ -172,6 +171,7 @@ export function summit(S, on, at, avoid) {
   const LEAD = 2.2;
   let t = -1,
     running = false,
+    closing = false,
     goals = null,
     lineAt = null,
     shown = 0,
@@ -179,26 +179,30 @@ export function summit(S, on, at, avoid) {
     comet = null;
   // the little light that leaves her (Oscar, 2026-12-22: "she sends a light to the lighthouse which gives us a purpose to go
   // to the beach"): small, round and soft, with a tail of lights behind it, not a star: the star is what is missing
-  const lightM = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false });
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), lightM('#fffbe6'));
-  head.userData.live = true;
-  head.visible = false;
-  S.world(head);
-  const tail = Array.from({ length: 22 }, (_, i) => {
-    const m = new THREE.Mesh(
-      new THREE.SphereGeometry(0.16 * (1 - i / 24), 8, 6),
-      lightM(i % 3 ? '#ffe9a8' : '#fff6d0')
+  // (soft glows, not balls: Oscar, 2026-12-24, "the flashing of the lighthouse looks kind of weird")
+  const soft = (col, size) => {
+      const m = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: glowTex(),
+          color: col,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          fog: false,
+          blending: THREE.AdditiveBlending
+        })
+      );
+      m.userData.live = true;
+      m.userData.size = size;
+      m.visible = false;
+      S.world(m);
+      return m;
+    },
+    head = soft('#fff3cf', 1.5),
+    // the tail: a soft streak, and sparks that drift out of it
+    tail = Array.from({ length: 34 }, (_, i) =>
+      i % 3 === 2 ? soft('#ffffff', 0.2) : soft('#ffdf9a', 1.0 * (1 - i / 36))
     );
-    m.userData.live = true;
-    m.visible = false;
-    S.world(m);
-    return m;
-  });
-  const landGlow = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), lightM('#fff1b8'));
-  landGlow.userData.live = true;
-  landGlow.visible = false;
-  S.world(landGlow);
-  const trail = [];
   // the way south to the lighthouse from up here, in the world's measure (lighthouse.js puts it in shared; the beach is
   // built after the meadow, so it is asked for when the film plays)
   let lampAt = null,
@@ -275,6 +279,7 @@ export function summit(S, on, at, avoid) {
   const done = () => {
     t = -1;
     running = false;
+    closing = false;
     goals = null;
     sky.visible = false;
     keepGlow.material.opacity = keepHalo.material.opacity = 0;
@@ -286,19 +291,17 @@ export function summit(S, on, at, avoid) {
     for (const b of big) b.on = 0;
     bow(0);
     gap.visible = false;
-    if (S.shared.light) S.shared.light.blink(false);
-    cloud.hide();
+    if (S.shared.light) S.shared.light.call(false);
     head.visible = false;
     tail.forEach(m => {
       m.visible = false;
     });
-    landGlow.visible = false;
     comet = null;
     const u = S.uni;
     if (u) u.busy = false;
     S.stopPlay();
     S.shared.sawStars = true;
-    // (from now on the star is lost, and the lighthouse blinks)
+    // (from now on the star is lost, and the lighthouse calls)
     if (!S.gear.star) S.starTo('sent');
     const z = S.zus();
     if (z && z.owner === sisOwner) {
@@ -470,7 +473,7 @@ export function summit(S, on, at, avoid) {
         head.visible = true;
         head.position.copy(p);
         head.material.opacity = Math.min(1, k * 1.6);
-        head.scale.setScalar(0.3 + k * 0.7 + Math.sin(time * 14) * 0.1 * k);
+        head.scale.setScalar(head.userData.size * (0.3 + k * 0.7 + Math.sin(time * 5) * 0.08 * k));
         if (wasT < 16.1 || Math.floor(T * 3) !== Math.floor(wasT * 3))
           sfx.note(NOTES[5] * (1 + Math.floor((T - 16.1) * 3) * 0.25));
       }
@@ -508,14 +511,15 @@ export function summit(S, on, at, avoid) {
             [wx + d[0] * 1 - d[1] * 3, ay + 9, wz + d[1] * 1 + d[0] * 3],
             [mid(0.14)[0], ay + 4.5, mid(0.14)[1]],
             [mid(0.5)[0], ay * 0.6 + 6, mid(0.5)[1]],
-            [mid(0.86)[0], lampAt[1] + 3.2, mid(0.86)[1]],
+            // (in level at the lamp from our side of it, between the roof and the rail, never through the roof)
+            [mid(0.88)[0], lampAt[1] + 1.6, mid(0.88)[1]],
+            [lampAt[0] - d[0] * 1.6, lampAt[1] + 0.12, lampAt[2] - d[1] * 1.6],
             [...lampAt]
           ],
           secs: 5.2,
           land: [...lampAt],
           follow: true
         };
-        trail.length = 0;
         head.visible = true;
         sfx.whoosh();
       }
@@ -527,8 +531,8 @@ export function summit(S, on, at, avoid) {
         look.rate = 1.4;
         look.shot = { ...look.shot, fy: 0, ly: q[1] - 1.6 * k - 0.4, span: 15 + 3 * k, rise: 0.2, dof: 0 };
       }
-      // it is in: the lamp goes blink, blink ... and back to them
-      if (wasT < 27.4 && T >= 27.4)
+      // it is in: the lamp warms up and its light begins to turn, slowly, once round ... and back to them
+      if (wasT < 29.4 && T >= 29.4)
         S.dip(() => {
           look.shot = { ...look.shot, yaw: yawS, fy: 1, ly: 0.75, span: 9.5, rise: 0.1, dof: 0.15 };
           look.look = [wx + d[0] * 0.8, wz + d[1] * 0.8];
@@ -539,33 +543,29 @@ export function summit(S, on, at, avoid) {
         comet.t += dt;
         const k = Math.min(1, comet.t / comet.secs),
           q = along(comet.pts, k);
+        // (small where it passes close by the camera, or it fills the picture; and it sinks into the lamp, growing smaller)
+        const [ex, ez, ey] = S.camAt(),
+          near = p => Math.min(1, Math.hypot(p[0] - ex, p[1] - ey, p[2] - ez) / 11),
+          sink = comet.land ? 1 - 0.55 * Math.max(0, (k - 0.9) / 0.1) : 1;
         head.position.set(...q);
         head.material.opacity = 1;
-        head.scale.setScalar(1 + Math.sin(time * 20) * 0.15);
-        trail.unshift(q);
-        trail.length = Math.min(trail.length, tail.length);
-        // (small where it passes close by the camera, or it fills the picture)
-        const [ex, ez, ey] = S.camAt(),
-          near = p => Math.min(1, Math.hypot(p[0] - ex, p[1] - ey, p[2] - ez) / 11);
-        head.scale.multiplyScalar(near(q));
+        head.scale.setScalar(head.userData.size * (1 + Math.sin(time * 7) * 0.06) * near(q) * sink);
         tail.forEach((m, i) => {
-          const p = trail[i];
-          m.visible = !!p;
-          if (p) {
-            m.position.set(...p);
-            m.scale.setScalar(near(p));
-            m.material.opacity = 0.85 * (1 - i / tail.length) * near(p);
-          }
+          const back = comet.t - (i + 1) * 0.022,
+            spark = i % 3 === 2;
+          m.visible = back > 0;
+          if (!m.visible) return;
+          const p = along(comet.pts, Math.min(1, back / comet.secs)),
+            o = spark ? i * 0.014 : 0;
+          m.position.set(p[0] + Math.sin(i * 7.3) * o, p[1] + Math.sin(i * 4.1) * o - o * 0.6, p[2] + Math.cos(i * 5.7) * o);
+          m.scale.setScalar(m.userData.size * near(p) * sink);
+          m.material.opacity =
+            (1 - i / tail.length) * (spark ? 0.9 * Math.abs(Math.sin(time * 6 + i * 2.1)) : 0.4) * near(p);
         });
-        if (Math.floor(comet.t * 10) !== Math.floor((comet.t - dt) * 10))
-          S.confetti(q[0], q[1], q[2], ['#fff6d0', '#ffe9a8', '#fbf5ea'], 2, S.starGeo, 0.5);
         if (k >= 1) {
           if (comet.land) {
-            landGlow.visible = true;
-            landGlow.position.set(...comet.land);
-            landGlow.userData.t = 0;
             sfx.chime();
-            if (S.shared.light) S.shared.light.blink(true);
+            if (S.shared.light) S.shared.light.call(true);
           }
           head.visible = false;
           tail.forEach(m => {
@@ -574,28 +574,28 @@ export function summit(S, on, at, avoid) {
           comet = null;
         }
       }
-      if (landGlow.visible) {
-        const g = (landGlow.userData.t = (landGlow.userData.t || 0) + dt);
-        landGlow.scale.setScalar(0.3 + g * 0.9);
-        landGlow.material.opacity = Math.max(0, 0.85 - g * 0.35) * (0.8 + Math.sin(time * 6) * 0.2);
-      }
-      // there! the baby whinnies and hops that way, and thinks of her mama, with the empty spot that blinks
-      cloud.step(dt);
+      // there! the baby whinnies and hops that way, and the girls hop too
       if (u && !u.away)
-        [29.4, 30.2].forEach((at, i) => {
+        [31.2, 32.0].forEach((at, i) => {
           if (wasT < at && T >= at) {
             u.hopV = 2.4;
             if (!i) sfx.neigh();
           }
         });
-      if (u && !u.away && wasT < 31 && T >= 31) cloud.show(4.4, u);
-      if (wasT < 34 && T >= 34) {
+      if (wasT < 32.8 && T >= 32.8) {
         girl.hopV = 2;
         if (z && z.out) z.hopV = 2.2;
       }
       // and morning comes, as the film closes (Oscar, 2026-11-30: "after this movie thingy make it day again automatically")
-      if (wasT < 35.6 && T >= 35.6) S.morning();
-      if (T > 37.6) done();
+      if (wasT < 34.2 && T >= 34.2) S.morning();
+      if (T > 36.2 && !closing) {
+        // (the camera has to come all the way round again: in the dark)
+        closing = true;
+        S.dip(() => {
+          done();
+          S.cut('film: over');
+        }, 0.5);
+      }
     }
   };
 }
