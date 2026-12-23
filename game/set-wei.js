@@ -2042,35 +2042,25 @@ export default {
           yaw: -0.15,
           ly: 1.6
         },
-        // close first, wide later (docs/islands/wei-v2-plan.md): in the corn low and from the south, so the stalks close in
-        // round her and the rows run off ahead (Oscar, 2026-12-20: "more south instead of west. its ok not to show the
-        // mountain", "a bit lower"). The stalks between her and the camera bow away (part)
+        // close first, wide later (docs/islands/wei-v2-plan.md): from where the bridge lands and all through the corn the
+        // camera stays low, close and turned, so the field feels big; only near its east way out does it swing back
+        // (Oscar, 2026-12-24, a try: before, `maisbrug` ended at x -8.8 and a second lens `mais` took over to 4.3:
+        // span 10, rise 0.24, riseTall 0.32, yaw -0.25, ly 1.1, min 6, dof 0.6). `pad` keeps it from flicking at the edge
         {
           name: 'maisbrug',
-          zone: [-17, -14, -8.8, 12],
+          zone: [-17, -14, 1.6, 12],
           span: 7.6,
           tall: 6,
           rise: 0.37,
           riseTall: 0.43,
           yaw: -0.98,
           ly: 0.63,
-          pad: 0.35
-        },
-        {
-          name: 'mais',
-          zone: [-8.8, -14, 4.3, 12],
-          span: 10,
-          tall: 7,
-          rise: 0.24,
-          riseTall: 0.32,
-          yaw: -0.25,
-          ly: 1.1,
-          min: 6,
-          dof: 0.6
+          pad: 0.6,
+          soft: true
         },
         // the ewe's patch: out of the corn the camera lifts a little and turns towards the gate in the hedge; over the hedge
         // only the farm's treetops and the farmhouse's roof
-        { name: 'ooi', zone: [4.3, -8, 8.05, 8], span: 8.5, tall: 6.5, rise: 0.28, riseTall: 0.36, ly: 0.6 },
+        { name: 'ooi', zone: [1.6, -8, 8.05, 8], span: 8.5, tall: 6.5, rise: 0.28, riseTall: 0.36, ly: 0.6 },
         // the farm: through the gate the camera rises and pulls back wide over its swells
         // in the yard the camera looks a little higher, so the roofs are in the picture
         { name: 'hof', zone: [4.0, -28, 35.0, -7.7], span: 14.5, tall: 9, rise: 0.33, riseTall: 0.42, ly: 1.7 },
