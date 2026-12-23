@@ -677,7 +677,7 @@ export function flamingo(S, x, z, name = 'flamingo', kind = 'legs') {
     return true;
   };
   f.onTap = () => {
-    if (!start(kind === 'legs' ? LEGS : NECK)) return;
+    if (f.perched || !start(kind === 'legs' ? LEGS : NECK)) return;
     shows++;
     sfx.peep();
     if (kind === 'legs') friend?.later(0.16, 'along');

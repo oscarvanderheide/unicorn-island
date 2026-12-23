@@ -107,7 +107,7 @@ export function lollySnail(S, spots, name = 'lollyslak', joke) {
     sfx.click();
   };
   const act = joke?.(f);
-  f.onTap = () => (act && hid < 0 ? act.tap() : hide());
+  f.onTap = () => (act && hid < 0 && !f.perched ? act.tap() : hide());
   if (act) f.relocate = act.off;
   f.act = tick => f.setFrame(act?.frame(tick) ?? (hid >= 0 ? (hid < 3.2 ? 2 : 3) : f.walking ? (Math.floor(tick / 6) % 2 ? 1 : 0) : 0));
   return {

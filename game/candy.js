@@ -111,6 +111,8 @@ export function wanderer(S, spec, spots, name, say, joke) {
   const act = joke?.(f, { follow: s => (follow = s), errand: () => !!job, aside });
   f.onTap = () => {
     if (!act) return hum();
+    // (carried on a head or a back it only says so)
+    if (f.perched) return say();
     hums++;
     act.tap();
   };

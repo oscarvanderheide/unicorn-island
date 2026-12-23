@@ -58,6 +58,23 @@ a time, shipped each time. What does not come out nicely stays out, with a line 
 - **Floss man**: a tap while she already has floss: it sticks to his lip as a splendid moustache, and he twirls it.
 - Leave: monkey, parrot, rabbit, birds, bears.
 
+**Built** (2026-12-23), all eleven. Most of it is in `game/candy-jokes.js`; a wanderer or a snail takes one as its `joke`. While one
+plays, `closer()` brings the camera nearer if she is near. What differs from the ideas above, or is good to know:
+
+- Alpaca 1 keeps its hairdo on while it trots after her, about eight seconds after the last tap. A sugar errand waits for the
+  joke and goes on after it; the sack goes up with the bubble. No new errand starts while an alpaca is busy with a joke.
+- Alpaca 2: the third tap lifts it; it comes down by itself after four seconds, or at a tap. The gum lands over its whole face and
+  it licks it off (gum on the nose was too close to the beach's scoop on the ice cream man's nose).
+- Marshmallow sheep 2 calls and the first one comes to it, so it happens where she is. When the first cannot come (carried, over
+  10 m away, blocked, no room to trot) its own front foot sticks to the ground. Its grazing spots moved a step from the edge.
+- Maypole: they start from wherever they are in their round. When she or the unicorn stands in their way they only cheer. The
+  dance waits until the knot is undone.
+- Flamingos: they stand in jelly, so the splash is a wave in it (`candysteps.js` `fall`). The second one does the legs along with the
+  first but keeps one down; after the neck both flap their wings.
+- Snails: the west bend's has the house, the bay's draws, a heart and the next time a flower. No free ground: it hides, as before.
+- Floss seller: the vendor's `again` hook, as for the ice cream.
+- Tests: `t-snoep-look.mjs` (films each), `t-snoep-edges.mjs` (broken off halfway), `t-snoep-wear.mjs` (a boot on in every drawing).
+
 ## 3. Snow (sneeuw)
 
 - **Reindeer 1**: its nose is a lamp. A tap turns it on; tapped again it blinks; it lights up the snow round it in the evening.
