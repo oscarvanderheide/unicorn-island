@@ -129,7 +129,7 @@ export default async function (t) {
     await off(() => tapOn('her'), 'off');
   }
   if (part('ring')) {
-    await board('wit'); await wind(2.2);
+    await board('wit'); await t.sleep(3000); await wind(2.2);
     await until(q => q.uni === 'on', 14);
     // a miss: reaching where no ring is
     await until(q => q.handTh < 25 && q.handTh > -60, 14); await tap([400, 26]); await t.sleep(80); const m0 = await st(); ok(m0.reach > 0, 'a tap: she reaches'); await t.sleep(900); const m = await st(); ok(m.caught === 0, 'nothing there: nothing happens'); 
