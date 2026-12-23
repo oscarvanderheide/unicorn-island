@@ -542,7 +542,9 @@ export default {
       const pil = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.6), P('sheet'));
       pil.castShadow = true;
       pil.position.set(s * 0.5, 0.47, 0);
-      S.wall(s * BX, -D / 2 + 0.62, 0.86, 0.5);
+      // (half her card's width, 0.35, wider than the bed at either end: her middle stopped at the bed's edge, so half of her
+      // stood in it. Oscar, 2026-12-23. It closes the slit between the bed and the lamp's table too)
+      S.wall(s * BX, -D / 2 + 0.62, 0.8 + 0.35, 0.5);
       // her blanket, drawn on paper and standing at the bed's front: lying flat when the bed is empty, drawn up over whoever lies here
       const [bc, bl] = quilt === 'pink' ? ['#ef9fb8', '#f8c6d6'] : ['#efcb58', '#f7e29a'];
       // (when somebody sleeps here her own blanket is part of her drawing, kids.js 'bedL' / 'bedR', over this one)
@@ -730,7 +732,8 @@ export default {
       put(box(0.66, 0.05, 0.5, 'wood'), TX, TH - 0.025, TZ);
       for (const lx of [-0.27, 0.27])
         for (const lz of [-0.19, 0.19]) put(box(0.05, TH - 0.05, 0.05, 'wood2'), TX + lx, (TH - 0.05) / 2, TZ + lz);
-      S.wall(TX, TZ, 0.36, 0.28);
+      // (half her card's width wider on either side, as at the beds)
+      S.wall(TX, TZ, 0.33 + 0.34, 0.34);
     }
     const album = S.figure('fotoboek', PHOTOBOOK),
       [awx, awz] = S.at([TX, TZ]);
@@ -800,7 +803,8 @@ export default {
 
     // (her card is about 0.7 wide: a margin of half that, or she walked into the side walls)
     S.floor(0, rect(-W / 2 + 0.38, -D / 2 + 0.1, W / 2 - 0.38, D / 2 - 0.02));
-    S.door('voordeur', [-W / 2, D / 2 - 0.3, W / 2, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1]); // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it)
+    // walking down over the doormat is the way out, and only there (Oscar, 2026-12-23: the whole front of the room was one)
+    S.door('voordeur', [-0.6, D / 2 - 0.3, 0.6, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1]);
 
     /* ---------------- a bed is a toy: she hops on and lies down under her blanket; any push or a touch and she is up again ---------------- */
     // over a sleeper's head: her head across, the top of her own card up. (Only the card's own sheet: other things hang on it, hidden
