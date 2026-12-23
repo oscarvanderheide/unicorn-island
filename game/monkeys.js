@@ -106,6 +106,17 @@ export function monkeys(S, o) {
         T = secs;
         f.pic = side > 0 ? 'climb1' : 'climb2';
       },
+      /** hanging from `knob` by one arm, swaying by a about its hand */
+      hang(knob, a = 0) {
+        const [gx, gy] = GRIP.hang,
+          up = (1 - gy / f.h) * f.H,
+          q = F(knob[0]),
+          x = knob[0] - (gx / f.w - 0.5) * f.W * Math.cos(q.yaw) + up * Math.sin(a);
+        f.yaw = q.yaw;
+        f.pic = 'hang';
+        f.lean = a;
+        put(f, x + q.nx * off, knob[1] - up * Math.cos(a), q.z + q.nz * off);
+      },
       /** to a place for its feet, not to a knob */
       to(place, secs = 0.4, pic = 'climb1') {
         from = f.at;
@@ -332,6 +343,7 @@ export function monkeys(S, o) {
       t = 0,
       from = null,
       flights = 0,
+      armed = false, // (it lets go only on a swing she pushed: caught again, it swings out)
       pushes = 0;
     /** its card so that its middle, `up` above its feet, is at x, y, turned by a */
     const hung = (x, y, z, up, a) => {
@@ -350,6 +362,7 @@ export function monkeys(S, o) {
       if (mode !== 'on') return sfx.squawk();
       // (a push the way it is going, the same each time: in the middle of the swing it does most, as on any swing)
       pushes++;
+      armed = true;
       const a = amp();
       om += (Math.abs(om) > 0.05 ? Math.sign(om) : -Math.sign(th || 1)) * 0.75;
       if (amp() > 0.92) om *= 0.86;
@@ -380,8 +393,9 @@ export function monkeys(S, o) {
           const a = amp();
           f.face = 1;
           f.pic = a < 0.25 ? 'vine' : om > 0.25 ? 'vineF' : om < -0.25 ? 'vineB' : f.pic;
-          if (a > 0.74 && th > 0.62 && om < 0.5 && om >= 0 && clear()) {
+          if (armed && a > 0.74 && th > 0.62 && om < 0.5 && om >= 0 && clear()) {
             mode = 'fly';
+            armed = false;
             t = 0;
             from = [x + 0.42 * Math.sin(th), y - 0.42 * Math.cos(th), th];
             flights++;
@@ -570,8 +584,7 @@ export function monkeys(S, o) {
         }
         if (mode === 'slip') {
           // one hand lets go, it hangs there by the other, and that one lets go too
-          f.pic = 'hang';
-          f.lean = Math.sin(t * 16) * 0.09;
+          C.hang(KNOBS[at], Math.sin(t * 13) * 0.16);
           if (t > 0.8) {
             mode = 'slide';
             t = 0;
@@ -608,8 +621,7 @@ export function monkeys(S, o) {
           return;
         }
         if (mode === 'top') {
-          f.pic = Math.floor(t / 1.1) % 2 ? 'climb1' : 'hang';
-          f.lean = f.pic === 'hang' ? Math.sin(t * 5) * 0.06 : 0;
+          C.hang(KNOBS[at], Math.sin(t * 4) * 0.12);
           if (t > 4.6) {
             mode = 'down';
             f.lean = 0;
