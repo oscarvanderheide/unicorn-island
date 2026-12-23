@@ -30,7 +30,7 @@ export default async function (t) {
     const shown = [];
     for (let i = 0; i < 5; i++) shown.push((await fig('veulen' + i)).shown);
     ok(shown.every(Boolean), 'five babies of rounds gone by stand in the pen');
-    await t.ev(`__p.placeAt(-3.4, -11.5)`);
+    await t.ev(`__p.placeAt(-3.5, -10.9)`);
     await t.sleep(2500);
     await t.shot('tmp-shots/babies-pen.png');
     // (what each of them does: tests/t-dorp-foals.mjs)
@@ -40,7 +40,7 @@ export default async function (t) {
     await t.sleep(200);
     ok((await t.ev(`__p.toy('hek')`)).acts.sleeper === 'kick' && !((await fig('veulen4')).hop > 0), 'a tap on the sleeper: a leg kicks, and no hop');
     await t.sleep(3000);
-    await t.ev(`__p.placeAt(-5.9, -11.5)`);
+    await t.ev(`__p.placeAt(-5.95, -10.9)`);
     await t.sleep(2500);
     await t.shot('tmp-shots/babies-pen-front.png');
   }
@@ -65,7 +65,7 @@ export default async function (t) {
     await t.sleep(1500);
     await t.shot('tmp-shots/babies-bed.png');
     ok(await until(`__p.quest().stage === 'zoek'`, 40), 'morning: a new round');
-    await t.ev(`__p.placeAt(-3.4, -11.5)`);
+    await t.ev(`__p.placeAt(-3.5, -10.9)`);
     await t.sleep(2500);
     await t.shot('tmp-shots/babies-pen-after.png');
     ok((await fig('veulen2')).shown && !(await fig('veulen3')).shown, 'three in the pen now');

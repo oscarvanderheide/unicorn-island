@@ -29,7 +29,7 @@ been written down yet.
 - **North bank**: the lantern at (3.5, 6.5) stood between two footbridges, and one is gone. (The water wheel that drove nothing is gone too: a big one drives the apple run.)
 - **Pinwheels**: three on the island (her garden, the playground's way, the pond). Only the first has a reason; the one by the pond spins beside the birdwatcher.
 - **The park's arch** leads from one lawn to another: the ground is the same on both sides.
-- Behind or before a fence wrongly: nothing. The field's picket fence closes one side only, and the pen's trees hide its gate from the bend.
+- Behind or before a fence wrongly: nothing. The field's picket fence closes one side only. (The pen's trees hid its gate until 2026-12-23; they stand aside now.)
 
 Map: `SETS=dorp node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as of 2026-12-01 is next to this file
 (`dorp-map.jpg`, `dorp-map-labels.jpg`). The village stands at the world's origin, so the map's numbers are the set's own.

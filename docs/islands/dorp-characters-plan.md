@@ -128,8 +128,8 @@ foal, not to its spot, so it stays the same one when a new baby comes.
 - **Who is who** follows from the foal's round (`kindsOf`, `pen.js`): 0 copycat, 1 hider, 2 jumper, 3 tail chaser, 4 sleeper, and
   round again. Five in a row are always five different ones; the sixth is a copycat again and takes the first one's place. The
   place in the pen goes with the character (it was: the newest nearest the gate).
-- **The pen** is 0.8 longer and half a step deeper, with a striped jump at the back, its own camera a little higher, and the two
-  trees that stood before it moved to the end of the picket fence. In the old one they hid each other.
+- **The pen** is half a step longer and stands nearly a step nearer, clear of the hill's edge, with a striped jump at the back,
+  its own camera a little higher, and the two trees that stood before it moved to the end of the picket fence. In the old one they hid each other.
 - **Copycat**: her walking, turning, hop and lean, 0.7 s later, half as big; the girl's floss as a sway. Only while she is within
   4.4 steps. Tapped, it sways, and her unicorn does that after it; without one the girl does her floss. When she rides, it copies
   the unicorn under her; when they fly it stops.
@@ -137,6 +137,7 @@ foal, not to its spot, so it stays the same one when a new baby comes.
   neighbour, or walking up to it: found.
 - **Jumper**: from one end of its lane to the other, so the next time it goes back. Somebody in the way: it waits, or stops short.
 - **Sleeper**: always asleep. Given something it stands up for it and lies down again.
+- The girl walks round each foal, wherever it is. Worn things sit between the ears instead of on the horn when a head is down.
 - Their hello to her own baby is a soft neigh from each, no hop. `f.taking` (`likes.js`) says that somebody is answering a gift.
 - The postman waits a little way off while the dog howls at the accordion man's door, or leaves that door out.
 - Drawings: `foals.js`; all poses in all coats: `tests/t-dorp-foalsheet`. Checks: `tests/t-dorp-foals` (PART=), `-foalsoak`,

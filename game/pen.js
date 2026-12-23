@@ -40,14 +40,14 @@ export function pen(S, [x0, z0, x1, z1], [g0], y) {
     W = (x, z) => S.at([x, z]),
     mid = W((x0 + x1) / 2, (z0 + z1) / 2),
     LANE = z0 + 0.55,
-    BAR = (x0 + x1) / 2;
+    BAR = (x0 + x1) / 2 + 0.1;
   // where each has her place: a low one and the copycat (room round it) in front on either side of the gate, two behind them,
   // and at the back the jumper's lane from rail to rail, the pole in the middle, seen through the gap between the others
   const HOME = {
-    copycat: W(x0 + 0.95, z1 - 0.75),
+    copycat: W(x0 + 0.95, z1 - 0.7),
     sleeper: W(x1 - 0.68, z1 - 0.85),
-    hider: W(x0 + 1.35, z1 - 1.5),
-    chaser: W(x1 - 1.45, z1 - 1.6),
+    hider: W(x0 + 1.38, z1 - 1.58),
+    chaser: W(x1 - 1.32, z1 - 1.6),
     jumper: W(x0 + 0.7, LANE)
   };
   const FAR = W(x1 - 0.7, LANE)[0],
@@ -132,13 +132,18 @@ export function pen(S, [x0, z0, x1, z1], [g0], y) {
     f.onTap = () => tap(q);
     return q;
   });
-  // (she walks round them: each one's own place is hers, also while she is away from it; none for who is not there)
+  // she walks round them, wherever they are; but nobody is ever shut in: a foal who comes to stand where somebody is, is not
+  // solid until they have gone
   const NAMES = foals.map(q => q.f.name),
-    seats = foals.flatMap(q => {
-      const at = W(0, 0),
-        spots = q.kind === 'jumper' ? [LEFT, FAR] : [q.hx];
-      return spots.map(x => ({ q, x: x - at[0], z: q.hz - at[1], o: S.solid({ x: 999, z: 999, r: 0.01, of: NAMES }) }));
-    });
+    [ox, oz] = W(0, 0);
+  for (const q of foals) q.solid = S.solid({ x: 999, z: 999, r: 0.01, of: NAMES });
+  const solid = () => {
+    for (const q of foals) {
+      const f = q.f,
+        on = f.g.visible && !others().some(w => Math.hypot(w.x - f.x, w.z - f.z) < 0.64);
+      on ? q.solid.move(f.x - ox, f.z - oz, 0.4) : q.solid.move(999, 999, 0.01);
+    }
+  };
   const by = k => foals[FOALS.indexOf(k)],
     jumperF = () => by('jumper').f,
     pose = (q, name) => {
@@ -613,7 +618,6 @@ export function pen(S, [x0, z0, x1, z1], [g0], y) {
       if (q.act || q.by) over(q);
       q.f.g.visible = n >= 0;
     });
-    for (const e of seats) e.q.n >= 0 ? e.o.move(e.x, e.z, 0.4) : e.o.move(999, 999, 0.01);
   };
   fill();
   return {
@@ -662,6 +666,7 @@ export function pen(S, [x0, z0, x1, z1], [g0], y) {
           if (dist(f, girl) < SEE) f.face = girl.x < f.x ? -1 : 1;
         }
       }
+      solid();
       // her own baby comes up to the fence: a soft hello from each who is awake, once each time she comes, and she says it back
       for (const h of hellos) h[1] -= dt;
       for (const [q] of hellos.filter(h => h[1] <= 0)) q === uni ? sfx.neigh(1, 0.7) : say(q, 0.4);

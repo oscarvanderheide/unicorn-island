@@ -1403,9 +1403,9 @@ export default {
     const theGlass = greenhouse(S, GLASS[0], GLASS[1], H_GRASS, { bunch });
 
     // on the hill beside her house, west of her garden (Oscar, 2026-12-20: "pen besides house sounds nice, makes it feel more personal")
-    // (at the hill's back: in front, the houses of the square stood between it and the camera. 2026-12-23: 0.8 longer to the
-    // east and half a step nearer, so that five foals can each do what they do in it)
-    const PEN = [-5.6, -15.25, -1.2, -12.3],
+    // (at the hill's back: in front, the houses of the square stood between it and the camera. 2026-12-23: a step nearer
+    // and half a step longer, so that five foals can each do what they do in it, and well inside the hill's edge)
+    const PEN = [-5.65, -14.5, -1.5, -11.7],
       GATE = [(PEN[0] + PEN[2]) / 2 - 0.7, (PEN[0] + PEN[2]) / 2 + 0.7];
     {
       const [x0, z0, x1, z1] = PEN,
@@ -2121,7 +2121,7 @@ export default {
         // at its fence (2026-12-23)
         {
           name: 'wei',
-          zone: [PEN[0] - 0.4, PEN[1] - 0.8, PEN[2] + 1.0, PEN[3] + 1.7],
+          zone: [PEN[0] - 0.4, PEN[1] - 0.8, PEN[2] + 1.0, PEN[3] + 1.35],
           ax: (PEN[0] + PEN[2]) / 2,
           az: PEN[3] - 0.7,
           fx: 0.4,

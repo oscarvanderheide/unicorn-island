@@ -37,7 +37,8 @@ function leg(g, u, x, y, hx, hy, far = false) {
   piece(g, far ? u.shade : u.body, C(x, y, hx - Math.cos(a) * 7, hy - Math.sin(a) * 7, far ? 10.5 : 12));
   piece(g, far ? u.hoof2 : u.hoof, E(hx, hy, far ? 7 : 7.5, far ? 12 : 13.5, a));
 }
-const HORN = [177, 24]; // (the tip of her horn, where the standing baby wears what she is given)
+const HORN = [177, 24], // (the tip of her horn, where the standing baby wears what she is given)
+  CROWN = [150, 58]; // (between her ears: there when her head is down, where from the tip it would hang in the air)
 
 /* each pose: { draw(g, u), head: [x, y, rot, flip] } */
 const hide = tailUp => ({
@@ -220,7 +221,10 @@ export function foalSpec(n, kind) {
       frames: N0 + list.length,
       still: true, // (its frames past the walk are poses: pen.js says which one shows)
       // the top of the head in every drawing, for what they wear (wear.js)
-      heads: [...Array(N0).fill(HORN), ...list.map(p => headPoint(...HORN, ...p.head))]
+      heads: [
+        ...Array(N0).fill(HORN),
+        ...list.map(p => headPoint(...(Math.abs(p.head[2]) > 0.4 ? CROWN : HORN), ...p.head))
+      ]
     });
   }
   return specs.get(key);
