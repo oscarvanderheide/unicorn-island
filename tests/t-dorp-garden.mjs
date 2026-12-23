@@ -70,7 +70,20 @@ export default async function (t) {
     // a full crate bursts open at a real tap; the apples go back by hand and under a finger, over the wheel, till it is full
     await t.ev('__p.placeAt(-6.6, 11.2)');
     await t.sleep(4000);
-    ok('both full', JSON.stringify((await run()).crates) === '[5,5]', JSON.stringify((await run()).balls));
+    ok(
+      'four apples and five pears',
+      JSON.stringify((await run()).crates) === '[4,5]',
+      JSON.stringify((await run()).balls)
+    );
+    // the apple that lies ready: a tap, and it goes the whole way by itself
+    ok('one lies ready', !!(await run()).ready && (await run()).balls.some(b => b[0] > -4.5));
+    await t.shot('tmp-shots/garden-ready.png');
+    await t.click(...(await t.ev('__p.point(-4.2, 0.95, 8.22)')));
+    ok('a tap lets it go', await until("!__p.toy('waterrad').ready", 5));
+    await until("__p.toy('waterrad').lifted === 1", 15);
+    for (let i = 0; i < 8; i++) await t.shot(`tmp-shots/garden-lift-${i}.png`);
+    ok('it fills the crate', await until("__p.toy('waterrad').filled === 1", 25));
+    ok('no other while she looks on', !(await run()).ready);
     await t.click(...(await t.ev('__p.point(-9.0, 0.25, 8.5)')));
     ok('it bursts open', await until("__p.toy('waterrad').bursts === 1", 6));
     await until("__p.toy('waterrad').open[0] > 1.3", 5);
@@ -83,7 +96,7 @@ export default async function (t) {
     const [n] = (await loose()).map(a => a[4]);
     await t.ev(`__p.tap('${n}')`);
     ok('a tap: she picks it up', await until("__p.toy('fruit').held", 12));
-    ok('the trough asks for it', await until("__p.toy('waterrad').asks[0] > 0.9", 4));
+    ok('the trough asks for it', await until("__p.toy('waterrad').asks > 0.3", 4));
     await t.shot('tmp-shots/garden-asks.png');
     await t.click(...(await t.ev('__p.point(-9.0, 0.25, 8.5)')));
     ok('a tap on the crate: she takes it to the trough', await until("__p.toy('waterrad').entered === 1", 12));
@@ -130,12 +143,14 @@ export default async function (t) {
     ok('the wheel takes them up', await until("__p.toy('waterrad').lifted >= 2", 20));
     await until("__p.toy('waterrad').balls.some(b => b[1] > 1.8)", 15);
     await t.shot('tmp-shots/garden-gutters.png');
-    ok('the crate is full again', await until("__p.toy('waterrad').filled === 1", 40), JSON.stringify(await run()));
+    ok('the crate is full again', await until("__p.toy('waterrad').filled === 2", 40), JSON.stringify(await run()));
     ok(
       'one of apples, one of pears',
       JSON.stringify((await run()).kinds.map(k => [...new Set(k)])) === '[["appel"],["peer"]]'
     );
     ok('nothing fell beside it', (await run()).spilt === 0);
+    await t.ev('__p.placeAt(0, 21)');
+    ok('out of sight, the next one lies ready', await until("__p.toy('waterrad').ready", 10));
     await t.shot('tmp-shots/garden-full.png');
   }
   if (!ONLY || ONLY === 'tilt') {
@@ -179,6 +194,8 @@ export default async function (t) {
     await go();
     await t.ev('__p.placeAt(-7.4, 11.4)');
     await t.sleep(2000);
+    await call('waterrad', 'letGo');
+    ok('the ready one fills the crate', await until("__p.toy('waterrad').filled === 1", 40));
     await call('waterrad', 'tapCrate', 0);
     await call('waterrad', 'tapCrate', 1);
     ok('all ten out', await until("__p.toy('fruit').loose >= 10", 10));
@@ -194,7 +211,7 @@ export default async function (t) {
       if (k === 6) await t.shot('tmp-shots/garden-sort.png');
       await t.sleep(1300);
     }
-    ok('both full again', await until("__p.toy('waterrad').filled === 2", 40));
+    ok('both full again', await until("__p.toy('waterrad').filled === 3", 50));
     const s = await run();
     ok('each its own', JSON.stringify(s.kinds.map(k => [...new Set(k)])) === '[["appel"],["peer"]]', JSON.stringify(s));
   }

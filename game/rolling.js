@@ -115,8 +115,8 @@ export const RUN = (() => {
   const WX = -8.0,
     RIM = 1.6;
   return {
-    r: 0.15,
-    wheel: { x: WX, h: RIM - 0.3, rim: RIM, at: 1.48, n: 8, load: -0.52, tip: Math.PI * 0.64 },
+    r: 0.115,
+    wheel: { x: WX, h: RIM - 0.3, rim: RIM, at: 1.48, n: 8, load: -0.28, tip: Math.PI * 0.64 },
     trough: { top: [-3.7, 0.86], end: [-6.88, 0.34], th: 0.022 },
     // (tilt: + is its left end down. `stop`: a little board across its right end, so that what the wheel tips in does not
     // roll back out under the wheel: tilted that way the apples wait there in a row)
@@ -129,8 +129,8 @@ export const RUN = (() => {
     // (the gate on the upper one: about so far left of its pin, so high)
     gate: { at: 0.6, h: 0.16 },
     crates: [
-      { x: -9.0, w: 1.0, h: 0.5 },
-      { x: -11.68, w: 1.0, h: 0.5 }
+      { x: -9.0, w: 0.84, h: 0.32 },
+      { x: -11.68, w: 0.84, h: 0.32 }
     ],
     full: 5
   };
@@ -182,14 +182,14 @@ export const sorter = crateOf => {
     };
   return me;
 };
-/** the three sides of a crate */
+/** the three sides of a crate (felt a little higher than drawn, or the fifth would roll out over the low side) */
 export const crateBoards = q => {
   const x0 = q.x - q.w / 2,
     x1 = q.x + q.w / 2,
     th = 0.02;
   return [
     { ax: x0, ah: 0.03, bx: x1, bh: 0.03, th, still: true, crate: q },
-    { ax: x0, ah: 0.03, bx: x0, bh: q.h, th, crate: q },
-    { ax: x1, ah: 0.03, bx: x1, bh: q.h, th, crate: q }
+    { ax: x0, ah: 0.03, bx: x0, bh: q.h + 0.14, th, crate: q },
+    { ax: x1, ah: 0.03, bx: x1, bh: q.h + 0.14, th, crate: q }
   ];
 };
