@@ -48,14 +48,15 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | pigeons duif1–5 | square | fly up when she walks in or taps | flock |
 | girl zandkind1, boy zandkind2 | sand heap, slide | play by themselves, and she can help or flatten the heap; a tap on the child only greets | hop |
 | cart woman (plukster) | market garden | apples, petals, bouquets (being changed 2026-12-22) | own |
-| ducks eend1, eend2 | pond | tail up, splash, quack, swim to the next spot | thin ⧉ |
-| ducklings eendje0–3 | reeds | a tap on the reeds and they swim out in a row | flock |
-| tortoise (schildpad) | cat's islet | tucks in, then plods to its next spot | thin ⧉ beach turtle |
+| first duck (eend1) | pond | goes under tail last, comes up with a hat: water lily, leaf (over its eyes), paper boat, the fisher's float. Wears it until the next dive (`pondfolk.js`) | own |
+| mother duck (eend2) | pond | one quack: the ducklings race out and climb on her back, the fourth on her head; she sinks to her neck, they float off | own |
+| ducklings eendje0–3 | reeds | a tap on the reeds and they swim out in a row behind their mother. One tapped shoots past them all, looks round, and leads everybody round once more, wiggling | own |
+| tortoise (schildpad) | cat's islet | tucks in, shuffles, the head comes out at the back, looks, in again, out right; then plods on. Tapped as it walks: legs a fan, dust, no faster, then it sits down (`tortoise.js`) | own |
 | foals veulen0–4 | pen, after finished rounds | hop, neigh, hearts; the others answer | hop ⧉ |
 | grandma (oma) | bench by her side door | knits; dozes when alone. A tap: knits like mad, the scarf grows over the grass, the third winds round the unicorn (round the girl before there is one). Its end pulled: undone to bare needles, she laughs (`scarf.js`) | own |
 | father (vader) | playground bench | starts awake, pretends to read his paper upside down | own |
 | accordion man (muzikant) | doorstep | plays Happy Birthday, tips his cap | own |
-| fisher (visser) | pond | a fish, a fish, a boot; a lucky fish for the boot | own |
+| fisher (visser) | pond | a fish, a fish, a boot; a lucky fish for the boot; holds on when the duck comes up under his float, and laughs | own |
 | window lady (raamvrouw) | upstairs window | a tap: the rug slips, sails down onto the girl, who walks about as a rug; the next tap: she waters, a flower comes up on the girl's hair (`rug.js`) | own |
 | sill cat (dorpskat) | sill in grandma's gable, above her bench | three taps: pushes its flower pot into her lap; stroked: leans until it slides off, hangs, climbs up (`benchlife.js`) | own |
 | postman (postbode) | round of the houses | the lost letters and his cap; afterwards a tap: waves | thin |
@@ -115,7 +116,7 @@ Being changed 2026-12-22 (the farm).
 | snorkeller | goes under, only the snorkel shows | own |
 | seal pup (zeehondje), seal (zeehond) | claps, comes up beside her; kicks the ball back | own |
 | crab (krab) | dances, digs in, goes along | own |
-| turtle (schildpad) | tucks in, plods | thin ⧉ village tortoise |
+| turtle (schildpad) | tucks in, plods | thin |
 | gull (meeuw) | flies from perch to perch | thin |
 | crabs ×3, sandpipers ×4 | run | flock |
 | ice cream man | sells | job |

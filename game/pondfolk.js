@@ -37,7 +37,7 @@ function makeRoom(f, others, mid, dt) {
   const [x, z] = others()[0] || [99, 99],
     dz = f.z - z;
   if (Math.abs(f.x - x) > 0.95 || Math.abs(dz) > 0.5) return;
-  const way = f.z + Math.sign(dz || 1) * 0.6 * dt;
+  const way = f.z + Math.sign(dz || 1) * 1.1 * dt;
   if (Math.abs(way - mid) < 1.25) f.z = way;
 }
 /** the next of `spots` after number `at` that is well clear of where another duck is, or is going (`others()`: [[x, z],
@@ -407,7 +407,15 @@ export function hatDuck(
           const [ox, oz] = others()[0] || [99, 99];
           if (rowing()) {
             if (Math.hypot(ox - f.x, oz - f.z) < 1.5) to = [midX, midZ];
-          } else makeRoom(f, others, midZ, dt);
+          } else {
+            makeRoom(f, others, midZ, dt);
+            // (she is on her way to just here: it goes elsewhere)
+            const goal = others()[1];
+            if (goal && !to && Math.hypot(goal[0] - f.x, goal[1] - f.z) < 1.2) {
+              at = freeSpot(S, spots, at, others);
+              to = S.at(spots[at]);
+            }
+          }
           // (made room, it goes back to its spot when that is clear again)
           const [x, z] = S.at(spots[at]);
           if (
@@ -766,9 +774,12 @@ export function brood(S, name, { spots, reeds, lap, centre, others = () => [], a
 
   return {
     f: m,
-    where: () => (to ? [[m.x, m.z], to] : [[m.x, m.z]]),
+    where: () => {
+      const goal = mum.inRow && waitM > 0 ? along(mum.d) : to; // (or where she waits for the row)
+      return goal ? [[m.x, m.z], goal] : [[m.x, m.z]];
+    },
     kids,
-    rowing: () => mum.inRow,
+    rowing: () => mum.inRow && waitM <= 0,
     outing,
     call,
     race,
