@@ -595,6 +595,52 @@ function gullHead(g, x, y, { dir = 1, up = 0, tail = null, eyes = '', gape = 0 }
   cheek(g, -1, 9, 5.5, 4);
   g.restore();
 }
+/** the lifeguard's whistle, held in the beak by its end (origin: the middle of the head) */
+function beakWhistle(g) {
+  piece(g, '#F2C65C', U(E(38, 6, 9.5, 9), P([[20, -3], [38, -3], [38, 5], [20, 5]])));
+  ink(g, '#C99B2E', E(38, 6, 3.4, 3.4));
+}
+// the gull of the bay (critters2.js) with the lifeguard's whistle: 0-3 as the gull above; 4 stands with it in its beak, 5-6 blows
+// it, cheeks out; 7-8 flies with it
+function drawBaaimeeuw(g, f) {
+  if (f < 4) return drawMeeuw(g, f);
+  const k = GULL;
+  if (f > 6) {
+    const up = f === 7;
+    drawMeeuw(g, up ? 1 : 2);
+    g.save();
+    g.translate(126, 68 + (up ? 4 : -3));
+    beakWhistle(g);
+    piece(g, k.beak, S([[12, -5], [29, 0], [30, 4], [12, 8]]), 0.6);
+    g.restore();
+    return;
+  }
+  const blow = f > 4,
+    hy = blow ? 52 : 58;
+  for (const x of [84, 96]) {
+    piece(g, x < 90 ? k.leg2 : k.beak, C(x, 112, x, 130, 2.2));
+    piece(g, x < 90 ? k.leg2 : k.beak, E(x + 4, 133, 8, 3));
+  }
+  piece(g, k.tip, S([[44, 90], [14, 92], [14, 92], [20, 104], [46, 104]]));
+  piece(g, k.body, U(E(82, 94, 40, blow ? 26 : 23, -0.1), C(104, 86, 116, hy + 2, 16, 17)));
+  piece(g, k.wing, S([[100, 86], [94, 104], [62, 110], [30, 100], [30, 100], [62, 84]]), 0.7);
+  g.save();
+  g.translate(116, hy);
+  if (f === 6) g.rotate(-0.12);
+  beakWhistle(g);
+  if (blow) piece(g, k.body, U(E(0, 0, 17, 17), E(7, 9, 13, 11)));
+  piece(g, k.beak, S([[12, -5], [29, 0], [30, 4], [12, 8]]), 0.6);
+  if (blow) {
+    shut(g, 4, -5, 5.4);
+    cheek(g, 6, 10, 8, 6, 0.55);
+    for (const [a, r] of f === 5 ? [[-0.5, 1], [0.1, 1]] : [[-0.8, 1.15], [-0.2, 1.15], [0.35, 1.15]])
+      line(g, WHITE, 3, [[38 + Math.cos(a) * 14 * r, 6 + Math.sin(a) * 14 * r], [38 + Math.cos(a) * 21 * r, 6 + Math.sin(a) * 21 * r]]);
+  } else {
+    eye(g, 5, -5, 4.2);
+    cheek(g, 1, 6, 5.5, 4);
+  }
+  g.restore();
+}
 function drawSteigermeeuw(g, f) {
   if (f < 4) return drawMeeuw(g, f);
   if (f > 13) {
@@ -2368,6 +2414,14 @@ export const ANIMALS2 = {
     does: ['claws up', 'left high', 'right high', 'dug in']
   },
   meeuw: { w: 180, h: 148, draw: drawMeeuw, frames: 4, size: 0.7, does: ['stand', 'wings up', 'wings down', 'fish'] },
+  baaimeeuw: {
+    w: 180,
+    h: 148,
+    draw: drawBaaimeeuw,
+    frames: 9,
+    size: 0.7,
+    does: ['stand', 'wings up', 'wings down', 'fish', 'whistle', 'blows', 'blows', 'flies, whistle', 'flies, whistle']
+  },
   emmervis: { w: 56, h: 64, draw: drawEmmervis, frames: 1, size: 0.3, thing: true, does: ['tail'] },
   steigermeeuw: {
     w: 180,

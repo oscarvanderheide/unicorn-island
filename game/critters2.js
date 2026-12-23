@@ -296,49 +296,98 @@ export function crab(S, x, z, spots) {
   };
 }
 /** the gull sits on a post. A tap: it flaps up and over to its next perch (`perches`: [x, z, height] in the set's measure).
- *  Every other time it lands with a little fish in its beak; a tap then and it gulps it down */
+ *  Every other time it lands with a little fish in its beak; a tap then and it gulps it down.
+ *  The lifeguard's joke (beach2.js) borrows it: `call(p)` and it comes and sits at p (in the world's measure) until `home()`;
+ *  while it is out, `out.tap` answers the taps. `carry` puts the whistle in its beak, `blow()` blows it */
 export function gull(S, perches) {
   const { sfx } = S,
-    f = make(S, 'meeuw', perches[0][0], perches[0][1]),
+    spec = ANIMALS2.baaimeeuw,
+    f = S.figure('meeuw', spec),
     P = perches.map(([x, z, h]) => [...S.at([x, z]), h]);
+  [f.x, f.z] = S.at(perches[0]);
   let at = 0,
     t = -1,
+    secs = 1.7,
+    high = 1.5,
     from = null,
+    to = P[0],
+    then = null,
     flights = 0,
-    fish = false;
+    fish = false,
+    carry = false,
+    puffs = 0,
+    out = null;
   f.floatY = f.y = P[0][2];
+  /** off it goes to p; `o`: how long, how high, and what it does there */
+  const fly = (p, o = {}) => {
+    from = [f.x, f.z, f.floatY];
+    to = p;
+    secs = o.secs || 1.7;
+    high = o.high ?? 1.5;
+    then = o.then || null;
+    t = 0;
+    sfx.flutter();
+  };
   f.onTap = () => {
     if (t >= 0) return;
+    if (out) return out.tap?.();
     if (fish) {
       fish = false;
       f.hopV = 1.6;
       sfx.munch();
       return;
     }
-    from = P[at];
     at = (at + 1) % P.length;
-    t = 0;
     flights++;
-    sfx.flutter();
+    fly(P[at], {
+      then: () => {
+        fish = flights % 2 === 0;
+      }
+    });
   };
-  f.act = tick => f.setFrame(t >= 0 ? 1 + (Math.floor(tick / 2) % 2) : fish ? 3 : 0);
+  f.act = tick => {
+    const w = Math.floor(tick / 2) % 2;
+    f.setFrame(t >= 0 ? (carry ? 7 : 1) + w : puffs > 0 ? 5 + w : carry ? 4 : fish ? 3 : 0);
+  };
   return {
     f,
-    state: () => ({ frame: f.frame, flights, fish, flying: t >= 0, at }),
+    fly,
+    flying: () => t >= 0,
+    away: () => !!out,
+    call(p, o) {
+      out = o;
+      fish = false;
+      fly(p, { secs: 2.6, high: 1.6, then: o.then });
+    },
+    home() {
+      if (!out) return;
+      out = null;
+      carry = false;
+      fly(P[at], { secs: 2.8, high: 1.6 });
+    },
+    set carry(v) {
+      carry = v;
+    },
+    blow(d) {
+      puffs = d;
+    },
+    state: () => ({ frame: f.frame, flights, fish, flying: t >= 0, at, out: !!out, carry, pos: [f.x, f.floatY, f.z] }),
     step({ dt }) {
+      if (puffs > 0) puffs -= dt;
       if (t < 0) return;
       t += dt;
-      const to = P[at],
-        k = Math.min(1, t / 1.7),
+      const k = Math.min(1, t / secs),
         e = k * k * (3 - 2 * k);
       f.x = from[0] + (to[0] - from[0]) * e;
       f.z = from[1] + (to[1] - from[1]) * e;
-      f.floatY = f.y = from[2] + (to[2] - from[2]) * e + Math.sin(k * Math.PI) * 1.5;
+      f.floatY = f.y = from[2] + (to[2] - from[2]) * e + Math.sin(k * Math.PI) * high;
       if (Math.abs(to[0] - from[0]) > 0.1) f.face = Math.sign(to[0] - from[0]);
       if (k >= 1) {
         t = -1;
-        fish = flights % 2 === 0;
         f.hopV = 0.8;
+        const go = then;
+        then = null;
+        go?.();
       }
     }
   };

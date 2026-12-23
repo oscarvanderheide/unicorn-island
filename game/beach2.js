@@ -1006,77 +1006,284 @@ export function vendor(S, who, item, x, z, fr) {
 /** the ice cream man at his cart (`x`, `z`: where he stands, the set's measure) */
 export const iceCream = (S, x, z) => vendor(S, 'ijsverkoper', 'ijsje', x, z, { rest: 0, make: 1, give: 2, wave: 3 });
 
-/** the lifeguard on her tall chair, looking out to sea */
-export function lifeguard(S, x, z) {
-  const { sfx } = S,
+/** the lifeguard on her tall chair, looking out to sea. A tap: she turns her binoculars on whoever stands below: two enormous
+ *  eyes in the lenses. Again: she blows her whistle, and everybody in the bay puts a hand up (`hands`: lagoon.js), as if they
+ *  were counted. Then the bay's gull (`gull`: critters2.js) comes to look, on the parasol beside her (`post`: [x, z, height]).
+ *  Tapped there it takes the whistle out of her hands; every tap after that and it blows it, up go the hands, and she looks at
+ *  the empty end of her cord. A tap on her and it brings it back; it does so by itself when nobody is left to look.
+ *  `held` says who has the whistle, and only this file changes it; none of it is saved, so a new day starts with hers */
+export function lifeguard(S, x, z, { hands, gull, post }) {
+  const { sfx, girl } = S,
     f = S.figure('badmeester', CARDS3.badmeester),
-    [wx, wz] = S.at([x, z]);
+    [wx, wz] = S.at([x, z]),
+    perch = [...S.at([post[0], post[1]]), post[2]];
   f.x = wx;
   f.z = wz;
   f.face = 1;
   S.solid({ x, z, r: 0.5 });
-  let t = -1,
-    looks = 0;
-  f.onTap = () => {
-    if (t >= 0) return;
+  let mode = null, // eyes | blow | given (she has it back)
+    t = 0,
+    looks = 0,
+    blows = 0,
+    seen = 0, // (how long her last look at you still counts: the next tap blows the whistle)
+    held = 'her', // her | gull
+    missing = 0, // she looks at the end of her cord
+    look = 0, // how long the camera still stands back over the bay
+    alone = 0;
+  const LOOK = 7.4, // first whoever whistles, then down over the bay, where the hands go up
+    WHO = 1.3;
+  const go = m => {
+    mode = m;
     t = 0;
-    looks++;
   };
-  f.act = () => f.setFrame(t < 0 ? 0 : t < 1.8 ? 1 : 2);
+  const near = d => Math.hypot(girl.x - wx, girl.z - wz) < d;
+  /** where the gull hangs in the air when it takes the whistle: its beak before her chest */
+  const chest = () => {
+    const p = f.point([126, 150]);
+    return [p.x + 0.42, wz + 0.14, p.y - 0.4];
+  };
+  let stood = [0, 0];
+  const up = () => {
+    hands();
+    look = LOOK;
+    stood = [girl.x, girl.z];
+  };
+  const visit = {
+    tap() {
+      if (held === 'her') {
+        // over to her, the whistle out of her hands, and back to the parasol
+        if (mode) return;
+        gull.fly(chest(), {
+          secs: 1,
+          high: 0.35,
+          then() {
+            held = 'gull';
+            gull.carry = true;
+            missing = 2.6;
+            sfx.pop();
+            gull.fly(perch, { secs: 1.1, high: 0.5 });
+          }
+        });
+        return;
+      }
+      blows++;
+      gull.blow(1.3);
+      sfx.note(1760);
+      setTimeout(() => sfx.note(1660), 170);
+      setTimeout(() => sfx.note(1760), 420);
+      gull.f.hopV = 1;
+      missing = 2.6;
+      up();
+    }
+  };
+  const back = then => {
+    if (gull.flying()) return;
+    gull.fly(chest(), {
+      secs: 1,
+      high: 0.35,
+      then() {
+        held = 'her';
+        missing = 0;
+        gull.carry = false;
+        go('given');
+        sfx.hello();
+        gull.home();
+        then?.();
+      }
+    });
+  };
+  f.onTap = () => {
+    if (held === 'gull') return back();
+    if (mode === 'eyes' && t > 0.9) return blow();
+    if (mode || gull.flying()) return;
+    if (seen > 0) return blow();
+    looks++;
+    seen = 14;
+    go('eyes');
+    sfx.boing();
+  };
+  const blow = () => {
+    if (gull.flying() && gull.away()) return;
+    go('blow');
+    blows++;
+    seen = 0;
+    sfx.note(1568);
+    setTimeout(() => sfx.note(1568), 180);
+    f.hopV = 1.2;
+    up();
+  };
+  f.act = () =>
+    f.setFrame(
+      mode === 'eyes'
+        ? (t > 1.3 && t < 1.5) || (t > 2.5 && t < 2.68)
+          ? 4
+          : 3
+        : mode === 'blow'
+          ? t < 1.3
+            ? 2
+            : 1
+          : mode === 'given'
+            ? 2
+            : held === 'gull'
+              ? missing > 0
+                ? 6
+                : 5
+              : 0
+    );
   return {
     f,
-    state: () => ({ looks, frame: f.frame }),
+    state: () => ({ looks, blows, mode, held, frame: f.frame, look }),
     step({ dt }) {
-      if (t < 0) return;
-      const was = t;
       t += dt;
-      if (was < 1.8 && t >= 1.8) {
-        sfx.note(1568);
-        setTimeout(() => sfx.note(1568), 180);
-        f.hopV = 1.2;
+      if (seen > 0) seen -= dt;
+      if (missing > 0) missing -= dt;
+      if (mode === 'eyes' && t > 3.6) mode = null;
+      if (mode === 'given' && t > 1.3) mode = null;
+      if (mode === 'blow' && t > LOOK - 0.4) {
+        mode = null;
+        if (!gull.away() && !gull.flying() && !gull.f.perched && near(11)) gull.call(perch, visit);
       }
-      if (t > 3.4) t = -1;
+      // nobody here any more: it gives it back, and goes home
+      alone = near(14) ? 0 : alone + dt;
+      if (alone > 3 && gull.away() && !gull.flying()) {
+        if (held === 'gull') back();
+        else gull.home();
+      }
+      gull.f.with = gull.away() && gull.flying() ? f : null;
+      if (look > 0) {
+        look -= dt;
+        // (she walks on: the camera comes along)
+        if (Math.hypot(girl.x - stood[0], girl.z - stood[1]) > 0.8) look = 0;
+      }
+      if (S.playing() || !near(13)) return;
+      if (look > 0 && look < LOOK - WHO) {
+        const [ax, az] = S.at([8.2, 13.9]);
+        S.lens({ anchor: true, span: 10.6, tall: 10.5, rise: 0.4, riseTall: 0.6, ax, az, fx: 0, fz: 0, ly: -0.1, range: 5, dof: 0.4 });
+      } else if ((near(7) && (mode === 'eyes' || look > 0 || missing > 0)) || (gull.away() && gull.flying() && near(6)))
+        S.lens({ anchor: true, span: 6.8, tall: 4.8, rise: 0.17, ax: wx, az: wz + 0.3, fx: 0.25, fz: 0.2, ly: 0.62, min: 4, range: 2.5, dof: 0.6 });
     }
   };
 }
 
-/** the sunbather on her towel with her book */
-export function sunbather(S, x, z) {
-  const { sfx } = S,
+/** the sunbather on her towel, her book open on her tummy. A tap: she sits up and lifts it off, and where it lay there is a pale
+ *  book on a pink tummy; she lays it back exactly there. Stand so that your shadow falls on her (between her and the sea: the
+ *  sun, paper.js `sun3`, stands over it) and she shuffles out of it, towel and all; left alone she shuffles home.
+ *  `lane` [x0, x1]: how far along her line she can lie, clear of the parasol and the sand's edge */
+export function sunbather(S, x, z, lane) {
+  const { sfx, girl } = S,
     f = S.figure('zonnebader', CARDS3.zonnebader),
-    [wx, wz] = S.at([x, z]);
+    [wx, wz] = S.at([x, z]),
+    ox = wx - x,
+    HALF = 0.85, // of her, for a shadow to fall on
+    HOP = 0.3; // one shove along the sand
   f.x = wx;
   f.z = wz;
   f.face = -1;
+  f.turns = 0;
   // (she lies the long way, her card two wide: one round solid in her middle let the unicorn trot over her head and feet,
   // so three along her length)
-  for (const dx of [-0.6, 0, 0.6]) S.solid({ x: x + dx, z, r: 0.42 });
-  let mode = null,
+  const parts = [-0.6, 0, 0.6],
+    solids = parts.map(dx => S.solid({ x: x + dx, z, r: 0.42 }));
+  let mode = null, // look | shuffle
     t = 0,
-    peeks = 0,
-    waves = 0;
+    looks = 0,
+    shuffles = 0,
+    shade = 0,
+    away = 0,
+    from = 0,
+    to = wx;
+  const place = () => solids.forEach((o, i) => o.move(f.x - ox + parts[i], z, 0.42));
   f.onTap = () => {
-    if (mode === 'peek' && t > 0.3) {
-      mode = 'wave';
-      t = 0;
-      waves++;
-      sfx.hello();
-    } else if (!mode) {
-      mode = 'peek';
-      t = 0;
-      peeks++;
-      sfx.peep();
-    }
+    if (mode) return;
+    mode = 'look';
+    t = 0;
+    looks++;
+    sfx.rustle();
   };
-  f.act = () => f.setFrame(mode === 'peek' ? 1 : mode === 'wave' ? 2 : 0);
+  f.act = () =>
+    f.setFrame(
+      mode === 'look'
+        ? t < 0.5
+          ? 4
+          : t < 2.9
+            ? 5
+            : t < 4.3
+              ? 6
+              : 4
+        : mode === 'shuffle'
+          ? (t / 0.5) % 1 < 0.55
+            ? 7
+            : 8
+          : 3
+    );
+  /** where along her line your shadow lies, if it reaches her at all (or null) */
+  const shadowOn = () => {
+    if (girl.lift || girl.walking || S.playing() || S.flying() || S.eve() > 0.5) return null;
+    for (const h of [0.5, 0.8, 1.1]) {
+      const sx = girl.x + (h * 7) / 11,
+        sz = girl.z - (h * 8) / 11;
+      if (Math.abs(sz - wz) < 0.26 && Math.abs(sx - f.x) < HALF) return sx;
+    }
+    return null;
+  };
+  const inWay = (q, a, b) => q?.g?.visible && Math.abs(q.z - wz) < 0.62 && q.x > Math.min(a, b) - 1.15 && q.x < Math.max(a, b) + 1.15;
+  const shove = goal => {
+    if (Math.abs(goal - f.x) < 0.25 || inWay(S.uni, f.x, goal) || inWay(girl, f.x, goal)) return false;
+    mode = 'shuffle';
+    t = 0;
+    from = f.x;
+    to = goal;
+    shuffles++;
+    return true;
+  };
   return {
     f,
-    state: () => ({ mode, peeks, waves, frame: f.frame }),
+    state: () => ({ mode, looks, shuffles, frame: f.frame, at: [f.x, f.z], shade }),
     step({ dt }) {
-      if (!mode) return;
+      const was = t;
       t += dt;
-      if (mode === 'peek' && t > 2.2) mode = null;
-      if (mode === 'wave' && t > 2.4) mode = null;
+      if (mode === 'look') {
+        const cross = q => was < q && t >= q;
+        if (cross(0.5)) sfx.swish(1);
+        if (cross(1.1)) sfx.boing();
+        if (cross(2.9)) sfx.giggle();
+        if (cross(4.8)) sfx.rustle();
+        if (t > 4.8) mode = null;
+        if (!S.playing() && Math.hypot(girl.x - f.x, girl.z - f.z) < 6)
+          S.lens({ anchor: true, span: 6, tall: 4.4, rise: 0.34, ax: f.x, az: f.z + 0.35, fx: 0.25, fz: 0.25, ly: 0, min: 4 });
+        return;
+      }
+      if (mode === 'shuffle') {
+        // shove, rest, shove: the card slides only in the first half of each
+        const n = Math.max(1, Math.round(Math.abs(to - from) / HOP)),
+          i = Math.min(n, Math.floor(t / 0.5)),
+          k = Math.min(1, (t / 0.5 - i) / 0.55),
+          e = i >= n ? 1 : (i + k * k * (3 - 2 * k)) / n;
+        if (Math.floor(was / 0.5) !== i && i < n) sfx.rustle();
+        if (!S.playing() && Math.hypot(girl.x - f.x, girl.z - f.z) < 3.6)
+          S.lens({ anchor: true, span: 7.4, tall: 5, rise: 0.36, ax: (from + to) / 2, az: f.z + 0.5, fx: 0.25, fz: 0.25, ly: 0, min: 4 });
+        f.x = from + (to - from) * e;
+        place();
+        if (i >= n) {
+          mode = null;
+          shade = 0;
+        }
+        return;
+      }
+      const sx = shadowOn();
+      shade = sx === null ? 0 : shade + dt;
+      if (shade > 1) {
+        // out of it, to the end of her line that lies furthest from it
+        const [a, b] = lane.map(q => q + ox),
+          free = q => Math.abs(q - sx),
+          goals = [sx + 1.25, sx - 1.25].map(q => Math.max(a, Math.min(b, q))).sort((p, q) => free(q) - free(p));
+        if (!goals.some(q => free(q) > HALF + 0.12 && shove(q))) shade = 0;
+      }
+      away = Math.hypot(girl.x - f.x, girl.z - f.z) > 3.6 ? away + dt : 0;
+      if (away > 2.5) {
+        away = 0;
+        shove(wx);
+      }
     }
   };
 }

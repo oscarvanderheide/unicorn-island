@@ -203,10 +203,36 @@ function drawZwemkind(g, f) {
     suit2 = '#7CC2B6',
     hair = '#E2803E',
     hair2 = '#C96A2C';
+  if (f === 6 || f === 7) {
+    // head down: the ring stays on the water, and out of it stick two legs, kicking
+    ripple(g, cx, WL + 2, 74);
+    ring(g, cx, WL - 14, true);
+    const k = f === 6 ? 1 : -1;
+    piece(g, suit, S([[cx - 27, WL - 8], [cx - 24, WL - 38], [cx - 8, WL - 50], [cx + 10, WL - 50], [cx + 25, WL - 38], [cx + 28, WL - 8]]));
+    for (const [x, dx, c] of [[10, 14 * k + 8, sk2], [-10, -14 * k - 4, sk]]) {
+      piece(g, c, C(cx + x, WL - 42, cx + x + dx, WL - 104, 10, 8));
+      piece(g, c, E(cx + x + dx + 7, WL - 108 - 3 * k * Math.sign(x), 14, 8, -0.25 * k * Math.sign(x)), 0.7);
+    }
+    ring(g, cx, WL - 14, false);
+    drops(g, k > 0 ? [[cx + 62, WL - 40], [cx - 56, WL - 52], [cx + 48, WL - 64]] : [[cx + 52, WL - 50], [cx - 62, WL - 38], [cx - 48, WL - 66]]);
+    return;
+  }
+  const up = f === 4,
+    dip = f === 5,
+    tow = f === 8;
   ripple(g, cx, WL + 2, 74);
   ring(g, cx, WL - 14, true);
+  if (dip || tow) {
+    // bent over the ring's front edge: face to the water, about to dive; or holding on in front with both hands
+    g.save();
+    g.translate(cx, WL - 18);
+    g.rotate(dip ? 0.62 : 0.24);
+    g.translate(-cx, -(WL - 18));
+  }
   // her far arm
-  if (f === 1) arm(g, suit2, sk2, [cx + 6, WL - 58], [cx + 40, WL - 46], [cx + 70, WL - 26], 8);
+  if (dip) arm(g, suit2, sk2, [cx + 6, WL - 58], [cx + 34, WL - 70], [cx + 54, WL - 79], 8);
+  else if (tow) arm(g, suit2, sk2, [cx + 6, WL - 56], [cx + 36, WL - 58], [cx + 62, WL - 62], 8);
+  else if (f === 1) arm(g, suit2, sk2, [cx + 6, WL - 58], [cx + 40, WL - 46], [cx + 70, WL - 26], 8);
   else arm(g, suit2, sk2, [cx + 6, WL - 58], [cx + 30, WL - 40], [cx + 52, WL - 30], 8);
   const body = S([
     [cx - 24, WL - 70],
@@ -231,17 +257,20 @@ function drawZwemkind(g, f) {
       g.fill();
     }
   });
-  ring(g, cx, WL - 14, false);
+  if (!dip && !tow) ring(g, cx, WL - 14, false);
   // her near arm
-  if (f === 2) arm(g, suit, sk, [cx - 10, WL - 58], [cx + 24, WL - 44], [cx + 58, WL - 18], 8.5);
+  if (up) arm(g, suit, sk, [cx - 14, WL - 60], [cx - 32, WL - 96], [cx - 44, WL - 131], 8.5);
+  else if (dip) arm(g, suit, sk, [cx - 8, WL - 56], [cx + 26, WL - 72], [cx + 48, WL - 88], 8.5);
+  else if (tow) arm(g, suit, sk, [cx - 8, WL - 50], [cx + 30, WL - 50], [cx + 58, WL - 52], 8.5);
+  else  if (f === 2) arm(g, suit, sk, [cx - 10, WL - 58], [cx + 24, WL - 44], [cx + 58, WL - 18], 8.5);
   else if (f === 3) arm(g, suit, sk, [cx - 10, WL - 58], [cx - 36, WL - 86], [cx - 34, WL - 120], 8.5);
   else arm(g, suit, sk, [cx - 10, WL - 58], [cx + 8, WL - 36], [cx + 34, WL - 30], 8.5);
   head(g, cx + 4, WL - 98, f === 3 ? -0.12 : 0, {
     skin: [sk, sk2],
     r: 33,
     ear: true,
-    eyes: f === 3 ? 'glad' : 'open',
-    mouth: f === 3 ? 'laugh' : 'smile',
+    eyes: f === 3 || tow ? 'glad' : dip ? 'shut' : 'open',
+    mouth: f === 3 || tow ? 'laugh' : dip ? 'none' : up ? 'oh' : 'smile',
     back: (_, r) => {
       piece(g, hair2, E(-6, 0, r + 3, r));
       for (const s of [-1, 1]) piece(g, hair, E(-r + 4, s * 16 - 10, 13, 12), 0.7);
@@ -264,6 +293,10 @@ function drawZwemkind(g, f) {
       piece(g, '#F2C65C', U(E(-18, -r + 2, 6, 6), E(-8, -r - 2, 6, 6), E(-12, -r + 8, 5, 5)), 0.5);
     }
   });
+  if (dip || tow) {
+    g.restore();
+    ring(g, cx, WL - 14, false);
+  }
   if (f === 3)
     drops(g, [
       [cx + 36, WL - 26],
@@ -343,11 +376,12 @@ function drawDrijver(g, f) {
     ]);
   }
   if (f === 2) arm(g, sk, sk, [206, WL - 4], [214, WL - 46], [200, WL - 84], 8.5, 9.5); // a wave, out of the water by his head
+  if (f === 3) arm(g, sk, sk, [204, WL - 8], [201, WL - 62], [204, WL - 116], 8.5, 10); // a hand up, and he floats on, eyes shut
   // his head, flat on the water, his face to the sky: bald, white hair round the back, a white moustache
   headUp(g, hx, hy, 0.05, {
     skin: [sk, sk2],
     r: 28,
-    eyes: f === 0 ? 'shut' : f === 2 ? 'glad' : 'open',
+    eyes: f === 0 || f === 3 ? 'shut' : f === 2 ? 'glad' : 'open',
     mouth: f === 1 ? 'oh' : f === 2 ? 'laugh' : 'smile',
     back: (_, r) => piece(g, '#F4ECDC', E(-r + 7, -13, 10, 11)),
     top: (_, r) =>
@@ -427,6 +461,18 @@ function drawSnorkelaar(g, f) {
       piece(g, FOAM, E(x, y, r, r), 0.3);
       ink(g, WATER, E(x - 1, y - 1, r * 0.5, r * 0.5));
     }
+    return;
+  }
+  if (f === 4) {
+    // under water, and all the same: a hand up, beside the tube's tip
+    ripple(g, cx, WL + 2, 46);
+    piece(g, TUBE, C(cx + 27, WL - 2, cx + 27, WL - 34, 6));
+    piece(g, TIP, round([[cx + 19, WL - 44], [cx + 35, WL - 44], [cx + 35, WL - 32], [cx + 19, WL - 32]], 3), 0.6);
+    const hx = cx - 12,
+      hy = WL - 78;
+    piece(g, sk, U(C(cx - 12, WL - 2, hx, hy, 9.5, 9), E(hx, hy - 6, 14, 14), ...[[-13, -30], [-4.5, -36], [4.5, -36], [13, -29]].map(([x, y]) => C(hx + x * 0.75, hy - 8, hx + x, hy + y, 4.8, 4.6)), C(hx + 8, hy, hx + 23, hy - 11, 5, 4.6)));
+    line(g, sk2, 2, arc(hx + 1, hy - 8, 7, 0.1 * PI, 0.7 * PI));
+    drops(g, [[cx - 40, WL - 36], [cx + 12, WL - 56], [cx - 34, WL - 58]], 4);
     return;
   }
   ripple(g, cx, WL + 2, 64);
@@ -1142,15 +1188,19 @@ export const CARDS4 = {
     does: ['doze', 'doze', 'look', 'wave', 'wave, both socks', 'doze', 'doze', 'look']
   },
   peuter: { w: 200, h: 178, draw: drawPeuter, frames: 4, size: 0.78, does: ['sit', 'pat', 'pour', 'clap'] },
-  zwemkind: { w: 180, h: 176, draw: drawZwemkind, frames: 4, size: 0.8, does: ['float', 'paddle', 'paddle', 'wave'] },
-  drijver: { w: 320, h: 196, draw: drawDrijver, frames: 3, size: 1.25, does: ['float', 'fountain', 'wiggle'] },
+  zwemkind: { 
+    // (the top of her head in each drawing, for what she wears: none while only her legs are out)
+    heads: [[88, 14], [88, 14], [88, 14], [84, 14], [88, 14], [158, 38], null, null, [118, 18]],
+    w: 180, h: 176, draw: drawZwemkind, frames: 9, size: 0.8, does: ['float', 'paddle', 'paddle', 'wave', 'hand up', 'dives in', 'legs up', 'legs up', 'is towed'] },
+  drijver: { w: 320, h: 196, draw: drawDrijver, frames: 4, size: 1.25, does: ['float', 'fountain', 'wiggle', 'hand up'] },
   snorkelaar: {
+    heads: [[78, 88], [111, 147], [76, 88], null, null],
     w: 170,
     h: 216,
     draw: drawSnorkelaar,
-    frames: 4,
+    frames: 5,
     size: 0.92,
-    does: ['look', 'face in', 'blow', 'under']
+    does: ['look', 'face in', 'blow', 'under', 'hand up']
   },
   zeehondje: { w: 196, h: 132, draw: drawZeehondje, frames: 3, size: 0.5, does: ['float', 'clap', 'dive'] },
   badeend: { w: 290, h: 206, draw: drawBadeend, frames: 2, size: 1.0, thing: true, does: ['float', 'squeak'] }
