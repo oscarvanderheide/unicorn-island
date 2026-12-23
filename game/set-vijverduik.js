@@ -567,6 +567,8 @@ export default {
     S.door('vijverduik', [-6, 0.4, -5.8, 0.6], [0, 0], [0, 1], false, begin, null, () => false);
 
     return {
+      // (seen flat from the side: its ground is an upright card, footing.js)
+      sideOn: true,
       start: [0, 0],
       uni: [-1, 0],
       shadow: { follow: 20 },

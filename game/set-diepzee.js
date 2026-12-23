@@ -1058,6 +1058,8 @@ export default {
     S.door('diepzee', [-17.9, 1.4, -17.8, 1.5], [0, 0.5], [0, 1], false, begin);
 
     return {
+      // (seen flat from the side: its ground is an upright card, footing.js)
+      sideOn: true,
       start: [0, 0.5],
       uni: [-1, 0.5],
       shadow: { follow: 20 },

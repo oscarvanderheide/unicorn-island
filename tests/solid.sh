@@ -1,0 +1,17 @@
+#!/bin/sh
+# t-paper-solid.mjs over the whole world, in five parts side by side (five fit on roodnoot at once), and one word at the end.
+cd "$(dirname "$0")/.." || exit 1
+out=$(mktemp -d)
+i=0
+for sets in dorp,huis,winkel,kat bos,sneeuw,hol,grot,boomhut,blokhut,kersthuis,raket,maan wei,taart kasteel,kasteelzaal,kasteeltoren,schatkamer,kasteeltrap,kasteelpuzzel1,kasteelpuzzel2,kasteelpuzzel3 strand,regenboog,duik,vijverduik,duikboot,diepzee,verkeer,ziekenhuis,mri; do
+  i=$((i + 1))
+  SETS=$sets PORT=$((${PORT:-9480} + i)) node cdp.mjs tests/t-paper-solid.mjs >"$out/$i" 2>&1 &
+done
+wait
+grep -h '^==\|^   \|ERR\|STUCK\|TEST ERROR\|EXC\|own grid' "$out"/*
+n=$(cat "$out"/* | grep -c '^OK every place')
+bad=$(cat "$out"/* | grep -c '^   FAIL')
+into=$(cat "$out"/* | sed -n 's/^she can stand in something at \([0-9]*\) spots/\1/p' | awk '{s += $1} END {print s + 0}')
+rm -r "$out"
+echo "solid: $n of 5 parts clean, $bad places or doors out of reach, she can stand in something at $into spots"
+[ "$n" = 5 ]

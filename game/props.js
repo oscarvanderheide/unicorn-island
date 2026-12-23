@@ -392,6 +392,8 @@ export function meadow(S, n, pick, seed, flowers = 2.5, greens = ['#86a466', '#9
       const g = paper(greens[Math.floor(R() * greens.length)]),
         t = new THREE.Mesh(tuft, [g, g]);
       t.castShadow = t.receiveShadow = true;
+      // (grass: she walks through it, footing.js)
+      t.userData.walkIn = true;
       t.rotation.y = R() * 0.6 - 0.3;
       t.scale.setScalar(0.8 + R() * 0.7);
       const ty = levelUnder(tops, x, z, y, 0.17 * t.scale.x);
@@ -402,6 +404,7 @@ export function meadow(S, n, pick, seed, flowers = 2.5, greens = ['#86a466', '#9
       if (R() < 0.5) {
         const t2 = new THREE.Mesh(tuft, [g, g]);
         t2.castShadow = true;
+        t2.userData.walkIn = true;
         t2.position.set(x + 0.16 + R() * 0.1, y, z + R() * 0.12 - 0.06);
         t2.rotation.y = R() * 0.8 - 0.4;
         t2.scale.setScalar(0.6 + R() * 0.4);

@@ -116,6 +116,7 @@ import { makePhotos, makeEye, openViewfinder, wipePrints } from './camera.js';
 import { weather, weatherAuto } from './weather.js';
 import { ORIGIN, CASTLE_SEA, WORLDS, SPREAD } from './lands.js';
 import { makeWatch } from './watch.js';
+import { makeFooting } from './footing.js';
 const SETS = {
   eiland,
   dorp,
@@ -1143,7 +1144,8 @@ function buildSet(def) {
     besideSpot,
     faceTo,
     wayFor: (f, x, z) => wayTo(x, z, f),
-    free: (x, z, fromH) => free(x, z, fromH),
+    // (may something be there: a ball, a coin, someone set down. Clear of what is drawn by a hand's width, not by her whole card)
+    free: (x, z, fromH) => free(x, z, fromH, girl, 0.1),
     heightAt: (x, z) => heightAt(x, z),
     riding: () => ride.on,
     takeOff: first => takeOff(first), // (on her winged unicorn's back: up they go, as the wing button does; the witch's wings film ends so, `first`: with the first flight's film)
@@ -1759,6 +1761,7 @@ function loadWorld(name) {
 function dropSet(s) {
   s.table?.dispose();
   scene.remove(s.root);
+  footing.forget(s);
   s.root.traverse(o => {
     if (o.geometry) o.geometry.dispose();
   });
@@ -5454,11 +5457,13 @@ function clearWay(ax, az, bx, bz, me = girl) {
     n = Math.max(1, Math.ceil(d / 0.12));
   let h = heightAt(ax, az, me);
   if (h === null) return false;
+  let was = inDrawn(ax, az, h, me);
   for (let i = 1; i <= n; i++) {
     const x = ax + ((bx - ax) * i) / n,
       z = az + ((bz - az) * i) / n;
-    if (!free(x, z, h, me)) return false;
+    if (!free(x, z, h, me, 0, was)) return false;
     h = heightAt(x, z, me);
+    if (was) was = inDrawn(x, z, h, me);
   }
   return true;
 }
@@ -5543,6 +5548,7 @@ function wayNear(gx, gz, me) {
   const key = (i, j) => (i + 64) * 256 + j + 64,
     from = new Map([[key(0, 0), null]]),
     hs = new Map([[key(0, 0), heightAt(x0, z0, me) ?? 0]]),
+    was = inDrawn(x0, z0, heightAt(x0, z0, me) ?? 0, me),
     q = [[0, 0]];
   let best = [0, 0],
     bd = Math.hypot(gx - x0, gz - z0);
@@ -5565,7 +5571,8 @@ function wayNear(gx, gz, me) {
       if (from.has(k) || Math.abs(a) > R || Math.abs(b) > R) continue;
       const x = x0 + a * step,
         z = z0 + b * step;
-      if (!free(x, z, h, me)) continue;
+      // (standing in something she first finds her way out of it)
+      if (!free(x, z, h, me, 0, was && Math.hypot(x - x0, z - z0) < 0.8 ? was : 0)) continue;
       if (
         di &&
         dj &&
@@ -5620,9 +5627,24 @@ function wayNear(gx, gz, me) {
 }
 /** a place to go, with the way to it */
 function goTo(x, z, more = {}) {
-  const way = wayTo(x, z),
-    end = way.length ? way[way.length - 1] : [x, z];
-  return { x: end[0], z: end[1], gx: x, gz: z, way, again: 10, ...more };
+  inviteTo({ gx: x, gz: z, ...more });
+  const look = () => {
+    const way = wayTo(x, z),
+      end = way.length ? way[way.length - 1] : [x, z];
+    return { x: end[0], z: end[1], gx: x, gz: z, way, again: 10, ...more };
+  };
+  loose = false;
+  const q = look();
+  // (a scene asked her to come and what is drawn closes the only way: then she goes as she always did, past it. Better a
+  //  brush along a table than a toy that never starts)
+  const short = Math.hypot(q.x - x, q.z - z);
+  if ((more.then || more.gift) && short > Math.max(0.3, more.near || 0)) {
+    loose = true;
+    const p = look();
+    if (Math.hypot(p.x - x, p.z - z) < short - 0.3) return { ...p, loose: true };
+    loose = false;
+  }
+  return q;
 }
 const herOnScreen = () => {
   const v = new THREE.Vector3(girl.x, girl.y + (girl.lift || 0) + 0.5, girl.z).project(camera),
@@ -5986,7 +6008,90 @@ function standing(me, gx, gz, people = true) {
   }
   return out;
 }
-function free(x, z, fromH, me = girl) {
+/* ---------------- what is drawn is solid (footing.js) ---------------- */
+const reachOf = f => {
+  if (f.box) return f.box;
+  const b = [1e9, 1e9, -1e9, -1e9];
+  for (const [x, z] of f.pts) {
+    b[0] = Math.min(b[0], x);
+    b[1] = Math.min(b[1], z);
+    b[2] = Math.max(b[2], x);
+    b[3] = Math.max(b[3], z);
+  }
+  return b;
+};
+const footing = makeFooting({
+  // every floor of set `s` there, also one that is only there at her height, or shut just now
+  floors: (s, x, z) => {
+    const out = [];
+    let top = null;
+    for (const f of s.floors) {
+      if (f.off && !f.band) continue;
+      if (!f.band && top !== null) continue;
+      const b = f.reach || (f.reach = reachOf(f));
+      if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue;
+      if (
+        f.box
+          ? x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]
+          : inPoly(f.pts, x, z) && (!f.inset || edgeDist(f.pts, x, z) > f.inset)
+      ) {
+        const h = f.fn && f.h !== null ? f.fn(x, z) : f.h;
+        if (!f.band) top = h ?? NaN;
+        if (h !== null) out.push(h);
+      }
+    }
+    return out;
+  },
+  range: s => {
+    let lo = 1e9,
+      hi = -1e9;
+    for (const f of s.floors) {
+      if (f.h === null) continue;
+      const hs = f.fn && f.pts ? [f.h, ...f.pts.map(([x, z]) => f.fn(x, z))] : [f.h];
+      // (a slope may bulge between its corners)
+      lo = Math.min(lo, ...hs) - (f.fn ? 0.5 : 0);
+      hi = Math.max(hi, ...hs) + (f.fn ? 1.5 : 0);
+    }
+    return [lo, hi];
+  },
+  tell: (s, m, cells) => footTell && footTell(s, m, cells)
+});
+// she walks past what is drawn, for this walk only (goTo)
+let loose = false;
+let footTell = null,
+  footOn = true;
+// half her card, and half the unicorn's (its nose and tail are thin: a little less than the card)
+const HALF = 0.26,
+  HALF_RIDE = 0.4;
+/** how much of `me` standing at (x, z) on a floor at h is in something drawn (0: nothing). Only for her and her unicorn: who
+ *  lives here walks as its own scene says. `half`: another width than her own (a ball) */
+function inDrawn(x, z, h, me, half = 0) {
+  if (!footOn || loose || (me !== girl && me !== uni)) return 0;
+  let n = 0;
+  for (const s of sets) {
+    if (s.sunk || x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;
+    // (a doorway: the door's own card stands in it)
+    if (s.doors.some(d => x > d.zone[0] && x < d.zone[2] && z > d.zone[1] && z < d.zone[3])) return 0;
+    n += footing.hits(s, x, z, h, half || HALF, camYaw, !half && ride.on ? HALF_RIDE : 0);
+  }
+  // (where a scene asks her to stand she may stand, close by what she does it with: at a counter, a well)
+  if (n && !half && invite && Math.hypot(x - invite[0], z - invite[1]) < 0.6)
+    n = sets.reduce((k, s) => k + (s.sunk ? 0 : footing.hits(s, x, z, h, 0)), 0) && !invite[2] ? 1 : 0;
+  return n;
+}
+// where a scene has asked her to come: [x, z, is that spot itself in something drawn]
+let invite = null;
+function inviteTo(q) {
+  if (!q || !(q.then || q.gift)) return (invite = null);
+  const x = q.gx ?? q.x,
+    z = q.gz ?? q.z,
+    h = heightAt(x, z);
+  if (invite && invite[0] === x && invite[1] === z) return invite;
+  return (invite = [x, z, h !== null && sets.some(s => !s.sunk && footing.hits(s, x, z, h, 0) > 0)]);
+}
+/** can `me` step to (x, z) from a floor at fromH. `half`: how wide it is (0: as wide as `me`; -1: never mind what is drawn).
+ *  `was`: how much of it is in something already: a step that makes that no worse is always free, so nobody is ever stuck */
+function free(x, z, fromH, me = girl, half = 0, was = 0) {
   const h = heightAt(x, z, me);
   if (h === null || Math.abs(h - fromH) > 0.34) return false;
   if (around) for (const [ax, az, r] of around) if (Math.hypot(x - ax, z - az) < r) return false;
@@ -6001,7 +6106,7 @@ function free(x, z, fromH, me = girl) {
     const m = around ? 0.15 : 0;
     for (const [cx, cz, hx, hz] of s.walls) if (Math.abs(x - cx) < hx + m && Math.abs(z - cz) < hz + m) return false;
   }
-  return true;
+  return half < 0 || inDrawn(x, z, h, me, half) <= was;
 }
 function move(f, dx, dz) {
   const x0 = f.x,
@@ -6018,17 +6123,18 @@ function move(f, dx, dz) {
   return ok;
 }
 function tryMove(f, dx, dz) {
-  const fromH = heightAt(f.x, f.z, f) ?? 0;
-  if (free(f.x + dx, f.z + dz, fromH, f)) {
+  const fromH = heightAt(f.x, f.z, f) ?? 0,
+    was = inDrawn(f.x, f.z, fromH, f);
+  if (free(f.x + dx, f.z + dz, fromH, f, 0, was)) {
     f.x += dx;
     f.z += dz;
     return true;
   }
-  if (Math.abs(dx) > 1e-4 && free(f.x + dx, f.z, fromH, f)) {
+  if (Math.abs(dx) > 1e-4 && free(f.x + dx, f.z, fromH, f, 0, was)) {
     f.x += dx;
     return true;
   }
-  if (Math.abs(dz) > 1e-4 && free(f.x, f.z + dz, fromH, f)) {
+  if (Math.abs(dz) > 1e-4 && free(f.x, f.z + dz, fromH, f, 0, was)) {
     f.z += dz;
     return true;
   }
@@ -6040,7 +6146,7 @@ function tryMove(f, dx, dz) {
       s = Math.sin(a),
       ax = dx * c - dz * s,
       az = dx * s + dz * c;
-    if (free(f.x + ax, f.z + az, fromH, f)) {
+    if (free(f.x + ax, f.z + az, fromH, f, 0, was)) {
       f.x += ax;
       f.z += az;
       return true;
@@ -8117,10 +8223,14 @@ function frame(now) {
           break;
         }
       }
+  loose = !!(target && target.loose);
+  if (invite && !(target && (target.then || target.gift))) invite = null;
+  else if (target) inviteTo(target);
   // never stuck: if she ever stands where she could not walk (a toy let her off inside a tree), she steps to the nearest spot where she can
   if (!playing && !flight.on) {
     const h = heightAt(girl.x, girl.z, girl);
-    if (h === null || !free(girl.x, girl.z, h))
+    // (what is only drawn there never moves her: she can always walk out of it)
+    if (h === null || !free(girl.x, girl.z, h, girl, -1))
       // (8 steps out: a save made on the candy bay's old south bank stands in the sea now)
       search: for (let r = 0.2; r < 8; r += 0.2)
         for (let a = 0; a < 12; a++) {
@@ -8339,6 +8449,17 @@ function frame(now) {
   taste.step(dt);
   wear.step();
   stepSeaLife(dt);
+  // what is drawn is solid: worked out bit by bit after the start, and what moves again wherever it comes to rest
+  footing.step(sets, set, time < 3 ? 8 : 2);
+  if (stepped && tick % 2 === 0) {
+    const who = [
+      [girl.x, girl.z],
+      [uni.x, uni.z]
+    ];
+    for (const s of sets)
+      if (!s.sunk && girl.x > s.box[0] && girl.x < s.box[2] && girl.z > s.box[1] && girl.z < s.box[3])
+        footing.settle(s, girl.x, girl.z, who);
+  }
   // figures: smooth positions, poses that step like stop motion
   // (an island she is not on, and that the camera has not been near for two seconds, sleeps: its figures and its trees are
   // left as they are. Its own step goes on, so whatever happens there while she is away still happens. ?sleep=0 to compare)
@@ -9568,6 +9689,26 @@ window.__p = {
     },
     sets: () => sets,
     floorAt: (x, z, who) => floorAt(x, z, who),
+    /** (for tests/t-paper-solid.mjs) work out at once what is drawn everywhere, `tell`ing whose each cell is; on or off */
+    footing(tell, only) {
+      const t0 = performance.now(),
+        some = sets.filter(s => !only || only.includes(s.name));
+      footTell = tell || null;
+      for (const s of some) footing.forget(s);
+      const each = {};
+      for (const s of some) {
+        const t = performance.now();
+        footing.step([], s, 1e9);
+        footing.settle(s, 0, 0, [], true);
+        const g = footing.cells(s);
+        each[s.name] = [Math.round(performance.now() - t), g.cells.size, g.live.length, g.moving.size];
+      }
+      footTell = null;
+      return { ms: Math.round(performance.now() - t0), each };
+    },
+    footCells: s => footing.cells(s),
+    footOn: on => (footOn = on),
+    riding: on => (ride.on = on),
     scene,
     renderer,
     figures,

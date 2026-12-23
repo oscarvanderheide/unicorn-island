@@ -714,6 +714,8 @@ export default {
     S.door('duik', [-7.2, 0.3, 7.2, 0.6], [0, 0], [0, 1], true, begin); // (the front strip: swum out of at the surface, the toy puts her there; arriving, she starts at the top)
 
     return {
+      // (seen flat from the side: its ground is an upright card, footing.js)
+      sideOn: true,
       start: [0, 0],
       uni: [-1, 0],
       shadow: { follow: 20 },

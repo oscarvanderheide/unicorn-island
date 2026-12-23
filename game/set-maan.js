@@ -907,6 +907,8 @@ export default {
     S.door('maan', [-15.9, 1.4, -15.8, 1.5], [0, 0.5], [0, 1], false, begin);
 
     return {
+      // (seen flat from the side: its ground is an upright card, footing.js)
+      sideOn: true,
       start: [0, 0.5],
       uni: [-1, 0.5],
       shadow: { follow: 20 },

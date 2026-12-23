@@ -259,6 +259,8 @@ export function cardField(S, kinds, bunch = null, o = {}) {
         alphaTest: 0.5
       });
       mesh.userData.live = true;
+      // (plants: she wades through them, footing.js)
+      mesh.userData.walkIn = true;
       mesh.frustumCulled = false;
       S.root.add(mesh);
       GROWN.push(me);
