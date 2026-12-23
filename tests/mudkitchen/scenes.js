@@ -143,4 +143,35 @@ if (v === 'eaters') {
   cell(1050, 30, 480, 420, (w, h) => { close(w, h, 0.56); cake(g, 215, 372, 105, BLOOM, 0.6);
     stand(g, animal('vogel', 1), 360, 170, 130, -0.15, 1, 0.8); stand(g, cardOf('yellowdaisy'), 414, 88, 100, 2.7, 1, 0.6); }, 'Leave it on the table, and a blackbird flies off with whatever sticks out on top.');
 }
+
+const basin = cardFrom('basin', 150, 90, q => { piece(q, '#EFE4CF', S([[14, 24], [136, 24], [128, 58], [104, 82], [46, 82], [22, 58]])); piece(q, '#6E9DC4', E(75, 24, 66, 16), 0.6); ink(q, '#D9CBB2', E(75, 25, 58, 11)); ink(q, '#7A543A', E(82, 29, 34, 5)); }, 4);
+/* ---------- second round: all of it in the island's own view, no closer camera (Oscar: "i dont want it to be like a game room") ---------- */
+if (v === 'island1' || v === 'island2') {
+  const done = v === 'island2', m = done ? { ...FIRST, stir: 0.8, things: [{ petal: '#F2C65C', x: -0.5, y: 0.3, rot: 0.4 }] } : FIRST;
+  size(1500, 626); g.drawImage(plate, 0, 0);
+  g.save(); g.fillStyle = '#B08A5C'; g.globalAlpha = 0.85; g.beginPath(); S([[372, 440], [430, 392], [620, 366], [900, 372], [1150, 392], [1236, 440], [1190, 500], [960, 528], [640, 532], [440, 500]])(g); g.fill(); g.restore();
+  const shade = (x, y, w, h) => ink2(g, 'rgba(60,45,20,.26)', E(x, y, w, h));
+  // she and her sister at the far side of the tub
+  shade(520, 392, 40, 8);
+  stand(g, kid('anna', { pose: 'hold' }), 528, 384, 118, 0, 1, 0.3); if (!done) stand(g, kid('fenna'), 784, 384, 134, 0, 1, 0.3);
+  shade(425, 474, 84, 13); stand(g, earth, 418, 484, 108, 0, 1, 0.2); stand(g, trowel, 424, 420, 72, 0.3, 1, 0.2);
+  shade(668, 500, 178, 24); bowl(g, 655, 412, 178, 0.36, m, 0.55, { deep: 0.46, drips: [0.8, 2.1] });
+  shade(868, 424, 34, 7); stand(g, bucket, 866, 428, 76, 0, 1, 0.3);
+  for (const [dx, dy] of [[0, 0], [-6, 14], [6, 22]]) ink2(g, '#BFE6F0', E(866 + dx, 318 + dy, 3.4, 5.6));
+  // the crates, big and open, where a finger gets at them
+  shade(985, 440, 72, 10); stand(g, crate('appel'), 985, 446, 98, 0, 1, 0.3); shade(1132, 440, 72, 10); stand(g, crate('peer'), 1132, 446, 98, 0, 1, 0.3);
+  // the plank the cakes are tipped out on
+  shade(1010, 528, 130, 12);
+  piece2(g, '#8D6A48', P([[905, 500], [929, 500], [927, 530], [907, 530]]), 0.6); piece2(g, '#8D6A48', P([[1091, 500], [1115, 500], [1113, 530], [1093, 530]]), 0.6);
+  piece2(g, '#f7f1e5', P([[888, 474], [1132, 474], [1144, 508], [876, 508]]), 1); piece2(g, '#D3A873', P([[891, 477], [1129, 477], [1138, 496], [882, 496]]), 0); piece2(g, '#B98A5A', P([[880, 496], [1140, 496], [1140, 506], [880, 506]]), 0.3);
+  if (done) {
+    cake(g, 985, 490, 56, FIRST, 0.33); stand(g, basin, 1096, 494, 50, 0, 1, 0.3);
+    stand(g, kid('fenna', { view: 'side', pose: 'hold' }), 842, 540, 140, 0, 1, 0.3);
+    g.save(); g.scale(-1, 1); stand(g, animal('hond', 0), -1190, 540, 82, 0, 1, 0.3); g.restore();
+  } else {
+    stand(g, cardOf('leaf'), 915, 494, 34, 1.2, 1, 0.3); stand(g, cardOf('pinkdaisy'), 950, 496, 52, 1.35, 1, 0.3); stand(g, cardOf('pebble'), 996, 494, 20, 0, 1, 0.3); stand(g, cardOf('cone'), 1026, 495, 32, 0.2, 1, 0.3);
+    g.save(); g.scale(-1, 1); stand(g, animal('hond', 3), -1225, 520, 80, 0, 1, 0.3); g.restore();
+    stand(g, basin, 1088, 494, 50, 0, 1, 0.3); stand(g, cardOf('apple'), 655, 338, 46, -0.2, 1, 0.4); touch(655, 318);
+  }
+}
 document.title = 'ready';

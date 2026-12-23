@@ -165,7 +165,7 @@ export function petal(g, x, y, r, rot, col) {
 
 /** the old enamel bowl: cream, a blue rim with two chips out of it. x, y: the middle of its opening; R half as wide */
 export function bowl(g, x, y, R, sq, m, sc = 1, o = {}) {
-  const H = R * 0.62, r = R * sq;
+  const H = R * (o.deep || 0.62), r = R * sq;
   g.save(); g.shadowColor = 'rgba(50,35,30,.35)'; g.shadowBlur = R * 0.07; g.shadowOffsetX = R * 0.05; g.shadowOffsetY = R * 0.04;
   const body = q => { q.moveTo(x - R, y); q.bezierCurveTo(x - R * 0.97, y + H * 0.75, x - R * 0.7, y + H * 1.04, x - R * 0.46, y + H * 1.12); q.quadraticCurveTo(x, y + H * 1.24, x + R * 0.46, y + H * 1.12); q.bezierCurveTo(x + R * 0.7, y + H * 1.04, x + R * 0.97, y + H * 0.75, x + R, y); q.closePath(); };
   g.fillStyle = '#f7f1e5'; g.lineWidth = R * 0.035; g.strokeStyle = '#f7f1e5'; g.lineJoin = 'round'; g.beginPath(); body(g); g.fill(); g.stroke(); g.restore();
