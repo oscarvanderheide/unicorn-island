@@ -1,11 +1,13 @@
 // The last characters that only hopped, each filmed at 750 x 313: the mother unicorn at the feast, the chicks in the corn, the
 // sea turtle beside the boat, the stable's foal.   ONLY=mama,kuiken,schildpad,veulen   Q='&px=.3&msaa=0&dof=0' on a slow machine
 //   SERVE=8854 PORT=9454 node cdp.mjs tests/t-paper-lasthop.mjs
+import { mkdirSync } from 'node:fs';
 import { film } from './film.mjs';
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean),
   Q = process.env.Q || '',
   HOST = `http://127.0.0.1:${process.env.SERVE || 8765}/game/?`;
 export default async function (t) {
+  mkdirSync('tmp-shots', { recursive: true });
   const part = n => !ONLY.length || ONLY.includes(n),
     ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m),
     until = async (x, s = 60) => {
