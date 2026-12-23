@@ -15,7 +15,7 @@ export default async function (t) {
   if (part === 'hangs') { console.log('at once', JSON.stringify(await st())); await t.shot(`tmp-shots/bag-${tag}-0.png`); await t.ev(`__p.placeAt(4, 0)`); await t.sleep(1500); await her(); console.log(JSON.stringify(await st())); await t.shot(`tmp-shots/bag-${tag}.png`); return; }
   const near = async () => { const [x, z] = await t.ev(`__p.toy('postbode').at`); await t.ev(`__p.placeAt(${x - 1.5}, ${z + 1.3})`); await t.sleep(2000); return t.ev(`(f => __p.point(f.x, 0.9, f.z))(__p.dbg.figures.find(f => f.name === 'postbode'))`); };
   const info = `(s => (s.bag.act || s.bag.fly || (s.bag.trail ? 'trail' + (s.bag.trail.given ? '!' : '') : '-')))(__p.toy('postbode'))`;
-  if (process.env.DOG) { await t.ev(`__p.placeAt(-0.5, 2.4)`); await t.sleep(1500); await t.ev(`__p.tap('hond')`); await t.sleep(1200); }
+  if (process.env.DOG) { await t.ev(`__p.placeAt(10.3, 1.6)`); await t.sleep(1500); await t.ev(`__p.tap('hond')`); await t.sleep(1200); }
   if (part === 'letter') {
     const p = await near(), a = await film(t, { every: 0.55, n: 30, cols: 6, crop: [150, 0, 450, 300], scale: 0.75, info }); await t.click(...p); await a.save(`tmp-shots/bag-${tag}.jpg`);
     ok(await until(`__p.toy('postbode').bag.hangs`), 'it hangs ' + JSON.stringify(await st())); await her(); await t.shot(`tmp-shots/bag-${tag}-home.png`);

@@ -7,7 +7,7 @@ export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   const ok = (v, m) => console.log((v ? 'ok   ' : 'FAIL ') + m), st = () => t.ev(`__p.toy('zandkinderen')`), until = async (e, s = 25) => { for (let i = 0; i < s * 5; i++) { if (await t.ev(e)) return true; await t.sleep(200); } return false; };
   await t.go(`http://127.0.0.1:${port}/game/?set=dorp&test`); await until('!!window.__p && !!__p.toy("zandkinderen")'); await t.sleep(1500);
-  if (E.DOG) { await t.ev(`__p.placeAt(-0.5, 2.4)`); await t.sleep(1500); await t.ev(`__p.tap('hond')`); await t.sleep(1000); }
+  if (E.DOG) { await t.ev(`__p.placeAt(10.3, 1.6)`); await t.sleep(1500); await t.ev(`__p.tap('hond')`); await t.sleep(1000); }
   const [hx, hz] = E.HEAP ? [-27.1, -6.75] : E.BLOCK ? [-25.4, -7.1] : [-25.2, -6.0]; await t.ev(`__p.placeAt(${hx}, ${hz})`); await t.sleep(2500);
   if (E.DOG) { await until(`(d => Math.hypot(d[0] + 25.2, d[1] + 6) < 4)(__p.toy('dog').at)`, 40); await t.sleep(1500); console.log('dog', JSON.stringify(await t.ev(`__p.toy('dog')`))); }
   await t.shot(`tmp-shots/sand-${tag}-0.png`);

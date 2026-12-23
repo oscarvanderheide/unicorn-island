@@ -58,7 +58,6 @@ import { paperBoat, reeds, rushes, nest } from './brook.js';
 import { PEOPLE3, HOUSE_WALLS } from './people3.js';
 import { pen } from './pen.js';
 import { flock, bubbles } from './walkfx.js';
-import { DIKKEDUIF } from './pleincards.js';
 import { keeps } from './gifts.js';
 import { PROPS } from './people.js';
 import { BLOOMS, POT } from './bloomcards.js';
@@ -1203,8 +1202,7 @@ export default {
         ((x - SQ[0]) / 4.6) ** 2 + ((z - SQ[1]) / 3.4) ** 2 < 1 &&
         Math.hypot(x - SQ[0], z - SQ[1]) > 1.15 &&
         z > SQ[1] - 2.2,
-      // (the third, in front of the fountain, has had a crumb from everybody)
-      { fly: true, shy: 1.3, fat: { i: 2, spec: DIKKEDUIF } }
+      { fly: true, shy: 1.3 }
     );
     // and now and then the fountain lets go of a few soap bubbles, which drift over the square at her height and pop when
     // she walks into them (Oscar: "de zeepbellen bij de fontein vind ik ook een leuk idee")
@@ -1226,10 +1224,10 @@ export default {
     const theSwing = swing(S, SW[0], H_GRASS + 0.015, SW[1]),
       theSlide = slide(S, SL[0], H_GRASS + 0.015, SL[1]),
       theSeesaw = seesaw(S, SS[0], H_GRASS + 0.015, SS[1]); // (at the front of the sand, left of the slide's ladder: both ends on the sand)
-    // the ball, and the dog who lives on the fountain square and fetches it (dog.js). It waits at the front of the sand,
+    // the ball, and the dog who lives in the kennel east of grandma's house and fetches it (dog.js). The ball waits at the front of the sand,
     // between the swing and the slide's ladder, in the open (Oscar, 2026-12-07: behind the slide it was too hard to see)
     const theBall = ball(S, PLAY[0] + 3.6, H_GRASS + 0.015, PLAY[1] + 2.2),
-      theDog = dog(S, SQ[0] - 1.5, SQ[1] + 1.2, theBall); // on the square, in the open
+      theDog = dog(S, 11.5, 1.0, theBall); // beside its kennel (seek.js, paper.js HIDES), clear of the door (Oscar, 2026-12-23)
     // two village children in the open front of the sand: one pats a mound, the other rolls the ball back (sandkids.js)
     const theKids = sandKids(S, {
       mound: [PLAY[0] - 1.6, PLAY[1] + 1.7],

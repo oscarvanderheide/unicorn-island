@@ -2,7 +2,7 @@
 // starts. PART=worn: each wears something through every new drawing (bag, wheeze, howl, hole, bucket), a picture of each moment.
 export default async function (t) {
   const port = process.env.SERVE || 8765, ok = (v, m) => console.log((v ? 'ok   ' : 'FAIL ') + m), until = async (e, s = 15) => { for (let i = 0; i < s * 10; i++) { if (await t.ev(e)) return true; await t.sleep(100); } return false; };
-  const worn = process.env.PART === 'worn' ? { postbode: 'laars', muzikant: 'sok', hond: 'sok', duif3: 'laars', zandkind1: 'sok', zandkind2: 'laars' } : {};
+  const worn = process.env.PART === 'worn' ? { postbode: 'laars', muzikant: 'sok', hond: 'sok', zandkind1: 'sok', zandkind2: 'laars' } : {};
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 3, mobile: true }); await t.go(`http://127.0.0.1:${port}/game/people3.html`);
   await t.ev(`localStorage.setItem('eh-paper-save-test', ${JSON.stringify(JSON.stringify({ v: 1, who: 'anna', stage: 'baby', gear: { grown: false, feathers: [], worn, tekening: { uni: 0 }, post: { drop: true, got: [0, 1, 2, 3, 4], cap: true } }, coins: 5, seen: ['ei', 'uitgekomen'], taken: [], set: 'dorp' }))})`);
   await t.go(`http://127.0.0.1:${port}/game/?test`); await until(`!!window.__p && __p.info().set === 'dorp' && !!__p.toy('postbode')`, 30); await t.sleep(2000);
@@ -10,10 +10,8 @@ export default async function (t) {
   if (process.env.PART === 'worn') {
     const shot = async (n, k) => { const [x, y] = await t.ev(`(f => __p.point(f.x, 0.6, f.z))(__p.dbg.figures.find(f => f.name === '${n}'))`); console.log(k, n, await t.ev(`__p.wears('${n}')`)); await t.send('Page.enable').catch(() => 0); const r = await t.send('Page.captureScreenshot', { format: 'png', clip: { x: Math.max(0, x - 75), y: Math.max(0, y - 75), width: 150, height: 130, scale: 1 } }); (await import('node:fs')).writeFileSync(`tmp-shots/worn-${k}.png`, Buffer.from(r.result.data, 'base64')); };
     await beside('postbode', -1.6, 1.4); await t.ev(`__p.tap('postbode')`); await t.sleep(900); await shot('postbode', 'post-dig'); await t.sleep(1700); await shot('postbode', 'post-up');
-    await t.ev(`__p.placeAt(-0.5, 2.4)`); await t.sleep(1000); await t.ev(`__p.tap('hond')`); await t.sleep(600); await t.ev(`__p.placeAt(3.6, -1.6)`); await t.sleep(1500); await t.ev(`__p.tap('muzikant')`);
+    await t.ev(`__p.placeAt(10.3, 1.6)`); await t.sleep(1000); await t.ev(`__p.tap('hond')`); await t.sleep(600); await t.ev(`__p.placeAt(3.6, -1.6)`); await t.sleep(5000); await t.ev(`__p.tap('muzikant')`);
     if (await until(`__p.toy('dog').frame === 5`, 12)) await shot('hond', 'dog-howl'); for (let i = 0; i < 4; i++) { await t.ev(`__p.tap('muzikant')`); await t.sleep(500); } await until(`__p.toy('muzikant').mode === 'wheeze'`, 5); await t.sleep(700); await shot('muzikant', 'acc-wheeze'); await until(`__p.toy('muzikant').mode === 'fold'`, 6); await t.sleep(400); await shot('muzikant', 'acc-fold');
-    await t.ev(`__p.placeAt(4.6, 3.2)`); await t.sleep(1500); await shot('duif3', 'duif-stand'); await t.ev(`__p.toyDo('duiven', 'scare', 1.8, 2)`); await t.sleep(1300); await shot('duif3', 'duif-look'); await until(`__p.toy('duiven').at[2][2] === 'waddle'`, 8); await t.sleep(500); await shot('duif3', 'duif-waddle'); await t.ev(`__p.tap('duif3')`); await t.sleep(300); await shot('duif3', 'duif-flap'); await until(`__p.toy('duiven').at[2][2] === 'idle'`, 15);
-    { const [x, z] = await at('duif3'); await t.ev(`__p.placeAt(${x}, ${z + 0.05})`); await t.sleep(700); await shot('duif3', 'duif-under'); }
     await t.ev(`__p.placeAt(-25.2, -5.6)`); await t.sleep(2000); await t.ev(`__p.toyDo('zandkinderen', 'find', 2)`); await t.ev(`__p.tap('zandkind1'), __p.tap('zand-emmer')`); await until(`__p.toy('zandkinderen').robot === 'walk'`, 20); await t.sleep(900); await shot('zandkind2', 'boy-robot'); await until(`/up/.test(__p.toy('zandkinderen').hole)`, 12); await t.sleep(700); await shot('zandkind1', 'girl-mole'); return;
   }
   // (the postman, the pigeons and the two children take no gifts, likes.js TYPE; he has his answers there: a sock, no; a flower or a boot, yes)

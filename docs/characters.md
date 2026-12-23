@@ -44,8 +44,8 @@ in the source. It was not played through, so a row can be wrong in the detail.
 
 | Who | Where | Now | Is |
 | --- | --- | --- | --- |
-| dog (hond) | square | follows, fetches, rolls over, goes into its kennel, sock dance; one errand at a time for the others (`errand`): howls along with the accordion, trots after the postman's sausages, takes the sand girl's bone and buries it | own |
-| pigeons duif1–5 | square | fly up when she walks in or taps; duif3 is too fat: looks left and right, waddles after them; a tap: flaps, a finger high | own |
+| dog (hond) | beside its kennel, east of grandma's house | follows, fetches, rolls over, goes into its kennel, sock dance; one errand at a time for the others (`errand`): howls along with the accordion, trots after the postman's sausages, takes the sand girl's bone and buries it | own |
+| pigeons duif1–5 | square | all fly up when she walks in or taps, and land a few steps on | own |
 | girl zandkind1, boy zandkind2 | sand heap, slide | play by themselves, and she can help or flatten the heap; tap her: digs herself in, pops up with a bone, a teapot, a mole; tap him or his bucket: a robot, bonk, falls into the heap | own |
 | cart woman (plukster) | market garden | apples, petals, bouquets (being changed 2026-12-22) | own |
 | first duck (eend1) | pond | goes under tail last, comes up with a hat: water lily, leaf (over its eyes), paper boat, the fisher's float. Wears it until the next dive (`pondfolk.js`) | own |

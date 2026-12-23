@@ -86,7 +86,7 @@ unicorn is his.
   and starts again slowly. If the dog is with her, it sits and howls along.
 - **Sand girl**: digs down until only sand flies; her head pops up with a bone, a teapot, a surprised mole. The dog wants the bone.
 - **Boy**: bucket over his head, walks as a robot; a tap on the bucket goes bonk; he ends by falling into the sand heap.
-- **One fat pigeon** of the five stays when the rest fly up, looks left and right, and walks after them.
+- (Taken out 2026-12-23: Oscar did not like it, "all pidgeons should fly") **One fat pigeon** of the five stays when the rest fly up, looks left and right, and walks after them.
 
 **Worked out 2026-12-23** (Claude's design, before building):
 
@@ -101,7 +101,7 @@ unicorn is his.
 - **Sand girl**: digs herself in beside her heap; her card really goes down into the sand. Finds by turns: bone, teapot, mole.
   The dog carries the bone round and drops it in the hole again, so it is there to be found.
 - **Boy**: a bucket stands by his spot. Bucket on, stiff steps to her heap, falls in. On the slide he comes down first.
-- **Fat pigeon**: the third of the five; its own drawing, opt-in in `flock` (crabs, sandpipers and rabbits use it too).
+- **Fat pigeon** (taken out 2026-12-23): the third of the five; its own drawing, opt-in in `flock` (crabs, sandpipers and rabbits use it too).
 
 **Built 2026-12-23**, all five. Not yet judged by Oscar. What came out differently, or was chosen while building (Claude's):
 
@@ -114,7 +114,7 @@ unicorn is his.
 - The boy takes the nearest free way past whoever is about, before them or behind them. Is somebody on the heap, he waits two seconds and falls on the sand before it. The bucket bounces home.
 - The postman, the pigeons and the two children still take no gifts (they are not in `likes.js` TYPE): as it was.
 - All their sounds are heard from close by only (`heard`), but for the bonk she makes herself.
-- Checks: `tests/t-dorp-accordion`, `-postbag`, `-tekening`, `-sandjokes`, `-dikkeduif`, `-pleinsoak` (everybody at random), `-pleingifts` (gifts go first; what they wear in the new drawings), `-pleinrest`, `-sandsound` (JOKES=1).
+- Checks: `tests/t-dorp-accordion`, `-postbag`, `-tekening`, `-sandjokes`, `-pleinsoak` (everybody at random), `-pleingifts` (gifts go first; what they wear in the new drawings), `-pleinrest`, `-sandsound` (JOKES=1).
 
 ## Round 4: the foals in the pen (`pen.js`) (U)
 

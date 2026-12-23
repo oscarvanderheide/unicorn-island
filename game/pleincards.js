@@ -1,5 +1,5 @@
 // The drawings for the square's and the playground's jokes (docs/islands/dorp-characters-plan.md, round 3): what the postman
-// digs up out of his bag and the drawing the village made, what the sand girl finds, the boy's bucket, the fat pigeon.
+// digs up out of his bag and the drawing the village made, what the sand girl finds, the boy's bucket.
 // All face right, cut as docs/STYLE.md says. On the sheet people3.html.
 import { E, S, C, U, P, piece, ink, line, eye } from './cut.js';
 import { COATS } from './figures.js';
@@ -308,123 +308,6 @@ function drawZandrand(g) {
   ink(g, '#D3B881', U(E(58, 38, 12, 4), E(108, 36, 16, 5), E(146, 41, 9, 3.4)));
 }
 
-/* ---------- the fat pigeon ---------- */
-// one of the five, but round as a ball: 0 stands, 1 pecks, 2 looks round at us (both eyes, worried), 3 and 4 waddle (tipped to one
-// foot, then to the other), 5 flaps as hard as it can with its wings far too small
-function drawDikkeduif(g, f) {
-  const b = '#AEB2C8',
-    b2 = '#9095B0',
-    belly = '#C9CCDC',
-    headC = '#BCC0D4',
-    feet = '#EE98B0',
-    peck = f === 1,
-    tip = f === 3 ? -1 : f === 4 ? 1 : 0;
-  // feet
-  for (const [x, up] of [
-    [74, tip > 0 ? 7 : 0],
-    [98, tip < 0 ? 7 : 0]
-  ]) {
-    piece(g, feet, C(x, 128 - up, x + 1, 142 - up, 3.2));
-    piece(g, feet, E(x + 5, 144 - up, 9, 3.2), 0.5);
-  }
-  g.save();
-  g.translate(86, 140);
-  g.rotate(tip * 0.11);
-  g.translate(-82, -140);
-  piece(
-    g,
-    b2,
-    P([
-      [40, 84],
-      [14, 72],
-      [14, 95],
-      [38, 106]
-    ])
-  );
-  if (f === 5)
-    piece(
-      g,
-      b2,
-      S([
-        [74, 72],
-        [58, 30],
-        [84, 36],
-        [98, 68]
-      ])
-    );
-  piece(g, b, E(84, 92, 52, 44));
-  piece(g, belly, E(96, 104, 34, 28), 0.5);
-  const [hx, hy] = peck ? [136, 112] : f === 2 ? [112, 42] : [120, 44];
-  piece(g, b, peck ? C(112, 84, 130, 104, 20, 15) : C(108, 76, hx - 3, hy + 10, 24, 15));
-  ink(g, '#9ED9CF', peck ? E(121, 92, 11, 7, 0.7) : E(hx - 6, 66, 14, 6, 0.1));
-  ink(g, '#BBA6EA', peck ? E(127, 100, 9, 6, 0.7) : E(hx - 4, 58, 12, 5, 0.1));
-  piece(g, headC, E(hx, hy, 19, 17));
-  if (f === 2) {
-    piece(
-      g,
-      DARK,
-      P([
-        [hx - 5, hy + 3],
-        [hx + 7, hy + 3],
-        [hx + 1, hy + 15]
-      ]),
-      0.5
-    );
-    eye(g, hx - 9, hy - 3, 5);
-    eye(g, hx + 10, hy - 3, 5);
-  } else {
-    piece(
-      g,
-      '#4B3D3D',
-      P([
-        [hx + 16, hy - 2],
-        [hx + 30, hy + 3],
-        [hx + 16, hy + 7]
-      ]),
-      0.5
-    );
-    ink(g, CREAM, E(hx + 15, hy - 1, 3.6, 2.6));
-    eye(g, hx + 5, hy - 3, 4.8);
-    ink(g, 'rgba(240,120,150,.35)', E(hx, hy + 8, 6, 4));
-  }
-  // the near wing: a stub that hardly covers its side
-  if (f === 5)
-    piece(
-      g,
-      b,
-      S([
-        [62, 82],
-        [40, 40],
-        [72, 44],
-        [86, 78]
-      ]),
-      0.8
-    );
-  else {
-    piece(
-      g,
-      b2,
-      S([
-        [50, 84],
-        [76, 76],
-        [88, 90],
-        [66, 106],
-        [46, 98]
-      ]),
-      0.7
-    );
-    line(g, '#6E7390', 3, [
-      [60, 90],
-      [75, 87]
-    ]);
-    line(g, '#6E7390', 3, [
-      [58, 98],
-      [73, 95]
-    ]);
-  }
-  g.restore();
-}
-
 export const PLEIN = {
   feestbrief: {
     w: 140,
@@ -488,22 +371,4 @@ export const PLEIN = {
     thing: true,
     does: ['dug-up sand']
   }
-};
-export const DIKKEDUIF = {
-  w: 176,
-  h: 162,
-  draw: drawDikkeduif,
-  frames: 6,
-  size: 0.52,
-  still: true,
-  // (what it wears, wear.js)
-  heads: [
-    [120, 27],
-    [140, 95],
-    [112, 25],
-    [116, 27],
-    [124, 27],
-    [120, 27]
-  ],
-  does: ['stands', 'pecks', 'looks round', 'waddles', 'waddles', 'flaps']
 };

@@ -8,7 +8,7 @@ export default async function (t) {
   const st = () => t.ev(`__p.toy('muzikant')`), until = async (e, secs = 20) => { for (let i = 0; i < secs * 5; i++) { if (await t.ev(e)) return true; await t.sleep(200); } return false; };
   const ok = (v, m) => console.log((v ? 'ok   ' : 'FAIL ') + m);
   await t.ev(`{ const s = __p.dbg.sfx, was = s.song; window.__songs = []; s.song = (...a) => { const q = was(...a), e = { name: a[0], speed: a[2], from: a[3], dur: q.dur, at: __p.clock(), end: null }; __songs.push(e); return { dur: q.dur, stop: f => { e.end = __p.clock(); q.stop(f); } }; }; }`);
-  if (process.env.DOG) { await t.ev(`__p.placeAt(-0.5, 2.4)`); await t.sleep(1500); await t.ev(`__p.tap('hond')`); await t.sleep(1000); await t.ev(`__p.walkTo(3.6, -1.6)`); await t.sleep(5000); }
+  if (process.env.DOG) { await t.ev(`__p.placeAt(10.3, 1.6)`); await t.sleep(1500); await t.ev(`__p.tap('hond')`); await t.sleep(1000); await t.ev(`__p.walkTo(3.6, -1.6)`); await t.sleep(5000); }
   else { await t.ev(`__p.placeAt(3.6, -1.6)`); await t.sleep(3000); }
   const m = await t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === 'muzikant'))`);
   const at = () => t.ev(`__p.point(${m[0]}, 1.0, ${m[1]})`), p = await at(); // (the camera glides: looked up again for every tap)

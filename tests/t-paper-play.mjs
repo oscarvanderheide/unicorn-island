@@ -87,12 +87,12 @@ export default async function (t) {
   if (!only || only === 'dog') {
     await open('?set=dorp', LAND); await t.sleep(1500);
     const dogAt = async () => (await t.ev(`__p.toy('dog')`)), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-    const d0 = await dogAt(); ok(d0.mode === 'wait' && d0.frame === 3, 'the dog sits on the square and waits: it does not come to her');
-    await t.ev('__p.placeAt(.4, 1.6)'); await t.sleep(1200); ok((await dogAt()).frame === 0, 'when she comes close it gets up and looks at her'); await t.shot('tmp-shots/y-dog-land.png');
+    const d0 = await dogAt(); ok(d0.mode === 'wait' && d0.frame === 3, 'the dog sits by its kennel and waits: it does not come to her');
+    await t.ev('__p.placeAt(10.3, 1.6)'); await t.sleep(1200); ok((await dogAt()).frame === 0, 'when she comes close it gets up and looks at her'); await t.shot('tmp-shots/y-dog-land.png');
     // hello: a real tap on the dog
     await tapOn('hond'); await t.sleep(200); ok((await dogAt()).mode === 'follow' && await t.ev(`__p.hop('hond')`) > 0, 'a tap: it hops, and from now on it comes along');
     // it comes along, and sits down when she stands still
-    await t.ev('__p.walkTo(-2.2, 3.6)'); await t.sleep(3800); const g1 = await t.ev('__p.info()'), d1 = await dogAt();
+    await t.ev('__p.walkTo(7.5, 3.4)'); await t.sleep(3800); const g1 = await t.ev('__p.info()'), d1 = await dogAt();
     ok(far(d1.at, g1.girl) < 2.3, `she walked off and the dog is with her (${far(d1.at, g1.girl).toFixed(1)} steps away)`);
     await t.sleep(2200); ok((await dogAt()).frame === 3, 'she stands still: the dog sits down');
     await tapOn('hond'); await t.sleep(350); ok((await dogAt()).frame === 4, 'a tap on her friend: belly up'); await t.shot('tmp-shots/y-dog-roll-land.png'); await t.sleep(1700);
