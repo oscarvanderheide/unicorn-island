@@ -209,3 +209,16 @@ a tap, no prank with a prop, and the camera never moves. So all five differ from
 **Second round without the camera** (2026-12-23): the ring child, grandpa and the snorkel boy swim where they show from the lifeguard's
 chair; the moat's singing swan sits in the middle of the water, its head free above the chain; the carousel no longer pulls the camera closer
 when she comes near (nothing in story or quest needed it).
+
+## 8. The last ones that only hopped
+
+**Built** (2026-12-23; the ideas are Claude's, on Oscar's word that an animal does what it really does, a step further a tap, without
+the camera). Test with pictures: `t-paper-lasthop.mjs` (`ONLY=mama,kuiken,schildpad,veulen`).
+
+- **Mother unicorn** at the feast (`mamacare.js`, her poses in `figures.js` GROWN_POSES): strokes her baby's mane with her nose; the next tap
+  she takes it under her wing, the next it hops out. Without the baby near, or with the girl on it, she bows her head. The dance ends it.
+- **Corn chicks** (`farmbits.js`, `brood`): in under the hen, three heads out, never one chick by itself.
+- **Sea turtle** (`voyage.js`, `stepTurtle`): dives, bubbles show her way, comes up beside the boat and swims along, longer each tap. From
+  the boat a tap never reached her (it steered): `ferry.friends` lists who may be tapped out there, her and the whale while it is up.
+- **Tame foal** (`stallen.js`, `rear`): up on its hind legs, higher each of three taps; the old horse answers.
+- Left: the six feast guests that only hop.

@@ -219,7 +219,8 @@ export function voyage(S, ferry, over = null) {
     tt = 0,
     bub = 0,
     dives = 0;
-  const DEEP = 0.75;
+  const DEEP = 0.75,
+    BUBBLE = new THREE.CircleGeometry(0.12, 14);
   const turtleGo = m => {
     tm = m;
     tt = 0;
@@ -256,7 +257,13 @@ export function voyage(S, ferry, over = null) {
     tt += dt;
     // down she tips, up she comes
     const dip =
-      tm === 'round' ? 0 : tm === 'down' ? Math.min(1, tt / 0.8) : tm === 'along' ? Math.max(0, 1 - tt / 0.8) : 1;
+      tm === 'round'
+        ? 0
+        : tm === 'down' || tm === 'home'
+          ? Math.min(1, tt / 0.8)
+          : tm === 'along'
+            ? Math.max(0, 1 - tt / 0.8)
+            : 1;
     let speed = 0.55;
     if (tm === 'round') {
       ta += dt * 0.25;
@@ -266,7 +273,7 @@ export function voyage(S, ferry, over = null) {
       turtle.face = -Math.sin(ta) >= 0 ? 1 : -1;
     } else if (tm === 'down') {
       if (tt > 0.85) turtleGo('under');
-    } else if (tm !== 'up') {
+    } else if (tm !== 'up' && (tm !== 'home' || tt > 0.85)) {
       const with_ = tm !== 'home' && escort();
       if (tm === 'under' && !with_ && tt < dt * 1.5) ta += 2.2;
       const q = with_ ? beside() : ringOf(ta),
@@ -293,10 +300,10 @@ export function voyage(S, ferry, over = null) {
         }
       } else {
         if ((bub -= dt) <= 0) {
-          bub = 0.16;
-          S.confetti(turtle.x, WATER_Y + 0.02, turtle.z, ['#ffffff', '#cfeaf0'], 1, undefined, 0.35);
+          bub = 0.13;
+          S.confetti(turtle.x, WATER_Y + 0.05, turtle.z, ['#ffffff', '#cfeaf0'], 2, BUBBLE, 0.3);
         }
-        if (d < 0.15 && tt > 0.7) {
+        if (d < 0.15 && tt > (tm === 'home' ? 1.5 : 0.7)) {
           if (with_) turtleGo('along');
           else {
             // (up on her own round again)
@@ -316,7 +323,7 @@ export function voyage(S, ferry, over = null) {
     stroke = sp < 0.5 ? Math.min(3, Math.floor(sp * 8)) : 0;
     turtle.floatY = turtle.y =
       WATER_Y - turtle.H * (22 / 130) + Math.sin(time * 1.1) * 0.025 + (stroke ? 0.02 : 0) - up * DEEP;
-    turtle.lean = (tm === 'down' ? -0.5 : 0.35) * Math.sin(up * Math.PI) * turtle.face;
+    turtle.lean = (tm === 'down' || tm === 'home' ? -0.5 : 0.35) * Math.sin(up * Math.PI) * turtle.face;
     turtle.walking = false;
   };
 

@@ -1248,7 +1248,13 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   // nearly straight up. The old one hears it each time, and answers from up there.
   const HIND = 0.27; // from the middle of its card to its hind hooves
   const rear = () => {
-    if (fo.rear || fo.mode !== 'bij' || fo.way.length || fo.busy) return;
+    if (fo.rear) return;
+    if (fo.mode !== 'bij' || fo.way.length || (fo.busy && !fo.aside)) {
+      // (walking, or at its hay: in a moment, when it stands)
+      fo.wish = 4;
+      return;
+    }
+    fo.wish = 0;
     fo.rear = { t: 0, n: (fo.rears = ((fo.rears || 0) % 3) + 1) };
     fo.love = 0;
     sfx.neigh(1.6 + fo.rear.n * 0.1);
@@ -1601,6 +1607,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       fo.rear = null;
       foal.lean = foal.lift = 0;
     }
+    if (fo.wish > 0 && (fo.wish -= dt) > 0 && here && fo.mode === 'bij' && !fo.way.length) rear();
     if (stepRear(dt)) frame = 0;
     foal.x = OX + X + fo.x + (fo.rear?.dx || 0);
     foal.z = OZ + Z + fo.z;

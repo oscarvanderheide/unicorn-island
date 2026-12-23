@@ -81,9 +81,9 @@ export default async function (t) {
     await until(fig('mais-kip'));
     await wait(1);
     const [hx, hz] = await at('mais-kip');
-    await put(hx - 0.7, hz + 1.3);
+    await put(hx + (+process.env.DX || 1.2), hz + (+process.env.DZ || 0.35));
     await wait(4.5);
-    const r = await film(t, { every: 0.45, n: 24, cols: 5, crop: [200, 40, 380, 273], scale: 0.9 });
+    const r = await film(t, { every: 0.45, n: 24, cols: 5, crop: [150, 0, 450, 313], scale: 0.8 });
     await t.ev(`__p.tap('mais-kuiken2')`);
     await wait(5.2);
     await t.shot('tmp-shots/lh-kuiken.png');
