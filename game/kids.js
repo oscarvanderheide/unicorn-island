@@ -125,6 +125,13 @@ function dollOf(who, look = LOOKS[who] || {}) {
   return o;
 }
 
+/** the same, for whoever paints her (portrait.js): in the dress she has on */
+export const dollLook = (who, wear) => {
+  const o = dollOf(who);
+  if (DRESS[wear?.dress]) o.dress = DRESS[wear.dress][0];
+  return o;
+};
+
 const DRESS = {
   kerstpak: ['#D63343', '#FFF9ED'],
   jurkgeel: ['#F7D04A', '#DDA92A'],
@@ -366,7 +373,8 @@ export const SCOOPS = [
 ];
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
 function rig(o, view, pose, f) {
-  const s = f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
+  const s =
+      f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
     sh = o.neck + 12,
     thigh = o.hem - 10,
     L = o.foot - 2 - thigh,

@@ -9,7 +9,7 @@
 // Nobody makes a sound by themselves. Every maker takes the set's toolbox and a place in the set's own measure, and gives
 // back { f, step, state } for the set to step and the tests to ask.
 import { PEOPLE3 } from './people3.js';
-import { THREE, paper, card, slab, facet } from './kit.js';
+import { THREE, paper, card, slab, facet, PAPER } from './kit.js';
 import { PEOPLE, PROPS } from './people.js';
 import { PEOPLE2 } from './people2.js';
 import { STORY } from './story.js';
@@ -22,7 +22,8 @@ import { ANIMALS2 } from './animals2.js';
 import { gift } from './gear.js';
 import { broomFor } from './witchfly.js';
 import { FIGS } from './figures.js';
-import { E as cE, P as cP, S as cS, piece as cPiece, ink as cInk } from './cut.js';
+import { E as cE, P as cP, S as cS, piece as cPiece, ink as cInk, cutout } from './cut.js';
+import { portrait } from './portrait.js';
 import { standCard } from './cardfield.js';
 import { drawWing } from './wing.js';
 
@@ -571,42 +572,139 @@ export function fisher(S, x, z, face = -1) {
   };
 }
 
-/** the painter and her easel (the easel stands to her right) */
+/** The painter and her easel (the easel stands to her right). Tapped, she puts up a big canvas, measures the girl with her thumb
+ *  and paints her portrait: a duck, in the girl's own hair and dress. The next tap she wipes it off and tries again: and it is
+ *  her, just as she stands there (Oscar, 2026-12-23, liked the idea). After that the big canvas goes, and three taps are a picture
+ *  of her own as before; then another portrait, wrong in another way (portrait.js). */
 export function painter(S, x, z) {
   const { girl, sfx } = S,
     f = make(S, 'schilder', PEOPLE.schilder, x, z),
     ez = make(S, 'ezel', PROPS.ezel, x + 1.05, z - 0.05, 0.3);
-  let mode = null,
+  // the big canvas, on the easel's ledge, before the small one
+  const TALL = 1.14,
+    doek = new THREE.Mesh(
+      new THREE.PlaneGeometry((TALL * 170) / 180, TALL).translate(0, TALL / 2, 0),
+      new THREE.MeshStandardMaterial({ alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 })
+    );
+  doek.position.set(0, (1 - 180 / ez.h) * ez.H, 0.02);
+  doek.castShadow = true;
+  doek.userData.tap = () => paint();
+  doek.visible = false;
+  let mode = null, // paint (one of her own) | look | sketch | done | oh | proud
     t = 0,
     pic = 0,
-    done = 0;
+    done = 0,
+    turn = 0, // whose turn: 0 a wrong portrait, 1 the right one, 2 to 4 her own picture
+    tries = 0,
+    shows = null; // what is on the big canvas
+  const put = what => {
+    shows = what;
+    doek.material.map?.dispose();
+    const c = portrait(girl.kid, { ...girl.wear }, what, tries),
+      m = new THREE.CanvasTexture(cutout(c.w, c.h, c.draw, PAPER, 1.4, 2));
+    m.colorSpace = THREE.SRGBColorSpace;
+    m.anisotropy = 4;
+    const first = !doek.material.map;
+    doek.material.map = m;
+    if (first) {
+      doek.material.needsUpdate = true;
+      ez.mesh.add(doek);
+    }
+    doek.visible = true;
+  };
+  const go = m => {
+    mode = m;
+    t = 0;
+  };
   const paint = () => {
     if (mode) return;
-    if (pic === 3) {
+    if (turn < 2) {
+      go('look');
+      return;
+    }
+    if (turn === 2) {
+      doek.visible = false;
+      shows = null;
       pic = 0;
       sfx.rustle();
     }
-    mode = 'paint';
-    t = 0;
+    go('paint');
     sfx.swish(3);
   };
   f.onTap = paint;
   ez.onTap = paint;
+  const brush = tick => Math.floor(tick / 2) % 2;
   f.act = tick =>
-    f.setFrame(mode === 'paint' ? Math.floor(tick / 2) % 2 : mode === 'proud' ? 3 : near(f, girl, 3.5) ? 2 : 0);
+    f.setFrame(
+      mode === 'paint' || mode === 'sketch'
+        ? brush(tick)
+        : mode === 'proud'
+          ? 3
+          : mode === 'look' || mode === 'oh' || near(f, girl, 3.5)
+            ? 2
+            : 0
+    );
   ez.act = () => ez.setFrame(pic);
   return {
     f,
-    state: () => ({ frame: f.frame, pic, done }),
+    state: () => ({ frame: f.frame, pic, done, turn, tries, shows, mode }),
     step({ dt }) {
       if (!mode) return;
+      const on = s => t < s && t + dt >= s,
+        now = { clean: on(0.35), begun: on(0.8), swish: on(0.1) || on(0.75) || on(1.4) };
       t += dt;
-      if (mode === 'paint' && t > 1.3) {
+      if (mode === 'look') {
+        // a clean canvas, and a good look at her, thumb out
+        if (now.clean) {
+          put('blank');
+          sfx.rustle();
+        }
+        if (t > 1.3) go('sketch');
+      } else if (mode === 'sketch') {
+        if (now.swish) sfx.swish(3);
+        if (now.begun) put('begun');
+        if (t > 2.1) {
+          ez.hopV = 1.2;
+          if (turn === 0) {
+            put('wrong');
+            go('oh');
+            if (tries % 3) sfx.boing();
+            else sfx.quack();
+          } else {
+            put('right');
+            go('proud');
+            tries++;
+            f.hopV = 2.4;
+            sfx.chime();
+            S.confetti(
+              ez.x,
+              (ez.y || 0) + 1.3,
+              ez.z + 0.1,
+              ['#e98f8f', '#f2c65c', '#9ed9cf', '#bba6ea'],
+              18,
+              S.heartGeo,
+              2.4
+            );
+          }
+          turn++;
+        }
+      } else if (mode === 'oh') {
+        // (she looks from the girl to the canvas and back; the girl finds it very funny)
+        f.lean = Math.sin(Math.min(t / 1.6, 1) * Math.PI * 2) * 0.06;
+        if (now.begun) {
+          sfx.giggle();
+          if (near(f, girl, 4) && !girl.walking && !S.playing()) girl.hopV = 1.4;
+        }
+        if (t > 1.7) {
+          f.lean = 0;
+          mode = null;
+        }
+      } else if (mode === 'paint' && t > 1.3) {
         pic++;
         ez.hopV = 1.2;
+        turn = (turn + 1) % 5;
         if (pic === 3) {
-          mode = 'proud';
-          t = 0;
+          go('proud');
           done++;
           f.hopV = 2.4;
           sfx.chime();
