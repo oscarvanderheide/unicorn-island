@@ -69,7 +69,7 @@ export const WEAR = {
 };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
  *  'hold' and 'up' walk too when f is a walk drawing, so she can carry something along */
-export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide', 'swim', 'scratch'];
+export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide', 'swim', 'scratch', 'hink'];
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
  *  Both arms straight and side by side swing to one side, the hips to the other; the arm that crosses her belly is in
  *  front of her, the one out on its own side behind her, and on the next swing they change over */
@@ -366,7 +366,8 @@ export const SCOOPS = [
 ];
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
 function rig(o, view, pose, f) {
-  const s = f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
+  const s =
+      f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
     sh = o.neck + 12,
     thigh = o.hem - 10,
     L = o.foot - 2 - thigh,
@@ -407,6 +408,14 @@ function rig(o, view, pose, f) {
       // (stretched: they have to show beside a big head of hair)
       r.handN = [cx + 13 + A * 1.3, sh - A * 0.95];
       r.handF = [cx - 12 - A * 1.45, sh - A * 0.8];
+    }
+    // hopping on one leg (hopscotch.js): the other foot up behind her, both arms out; 1: tipping the other way
+    if (pose === 'hink') {
+      r.hipN = [cx + 2, thigh];
+      r.footN = [cx + 3, o.foot - 2];
+      r.footF = [cx - 38, o.hem + 1];
+      r.handN = [cx + 13 + A * 0.92, sh + A * (f ? 0.45 : -0.5)];
+      r.handF = [cx - 12 - A * 0.92, sh + A * (f ? -0.5 : 0.45)];
     }
     if (pose === 'dig' || pose === 'schep') {
       const [bend, dip, x, y, a, b] = (pose === 'dig' ? DIGS : SCOOPS)[f],

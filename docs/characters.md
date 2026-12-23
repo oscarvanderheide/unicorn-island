@@ -142,6 +142,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | marshmallow sheep spekschaap1, 2 | 1 goes flat as a pancake and springs up; 2 is sticky, they trot on as one long sheep | own |
 | monkey (aapje) | slides down, cartwheels, claps | own |
 | maypole children kind, kind2 | she can join in; 1 runs the wrong way and knots the ribbons, 2 has cheeks full of gumballs | own |
+| hopscotch child (hinkelkind), east bend | hops along on her spot when somebody goes; tries it herself now and then and never gets past the pair; a tap: falls on her bottom, the marshmallow sticks to it, she turns round and round after it (a tap: round again) and sits it back into the hole | own |
 | flamingos flamingo, flamingo2 | 1 changes legs and lifts both, 2 loops its neck; each joins in the other's | own |
 | parrot (papegaai) | squawks; the oar and drum story | own |
 | rabbit | hides in holes and peeks | own |

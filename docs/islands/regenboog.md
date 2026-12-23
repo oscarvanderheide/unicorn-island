@@ -24,7 +24,7 @@ been written down yet.
 | The games terrace | A village green with games. The children keep the maypole going, the monkey the lollipop | **Maypole**, lilac terrace: two children, two benches looking at it. **Three houses** along the back under bunting, a sign on each: memory, xylophone, stamps | dancing round the maypole |
 | The woods way | An avenue from the square up to the cake | **Way**, biscuits: gumdrop edges, floss trees behind, butterflies | the walk up, with the cake ahead |
 | The cake's garden | A cake as big as a tower, on its own lawn. Nobody seen; two lambs (the sticky one grazes on the west lawn, a step from its edge, where the two can trot as one) and the rabbit live there | **Cake**, green lawn: the door, the slide down its east side, the rainbow tree at the slide's foot. **Behind**: rabbit holes, clouds. Pompom beds before the door | the climb and the slide |
-| The east bend | **No shape and no keeper**, a wide bare bend between the square and the sweets quarter | **Raspberry pond**, pink ground: two flamingos, the birdwatcher. By itself: the square of marshmallow tiles | hopping on the marshmallows |
+| The east bend | The place where a candy-island child plays, beside the way from the square to the market | **Hopscotch**, on a lilac floor of its own, north of the way: a row of big marshmallows west to east (one, one, two, one, two, a round peppermint one), the child before the first one (`hopscotch.js`). **Raspberry pond**, pink ground south of the way: two flamingos, the birdwatcher | hopping; the strip south of the row, to step on from |
 | The market street | The town's fair. The candyfloss lady keeps the first stall, the honey bear the lemonade stand (`lemonade.js`); the gumball machine and the fountain need nobody | **Row**, on a biscuit pavement like the square's, between candy canes under one bunting: floss cart with two sugar sacks beside it, gumball machine, lemonade stand, chocolate fountain. The way runs into the pavement. Past its east end the big cupcake, a hiding place | strolling along the stalls |
 | The alpacas' stop, west of the way | Where the sugar is brought. Two alpacas, who carry it to the floss cart one sack at a time (`sugar.js`; a tap on the sacks sends one) | **Sacks**, ground white with sugar, half in the trees' shade: the trough behind them | the loaded one's lane, along the ground's east edge |
 | The rides | The fair's rides, before the stalls | **Gumball bath**, mint lawn: red-rimmed floor before its machine. **Seesaw**, a lilac-rimmed floor of its own, east | walking round both; the bear's green gumball comes to rest north-west of the bath |
@@ -32,11 +32,16 @@ been written down yet.
 
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
-- **East bend**: marshmallow tiles and flamingos share only the pink ground. Swap test: the flamingos' pond and the west bend's mushrooms could trade places.
+- **East bend**: the flamingos' pond could trade places with the west bend's mushrooms.
 - **West bend**: jelly and glitter heap lie by the way for no reason.
 - **Three jellies** (purple, orange, raspberry) and **four heaps** to run through (sprinkles twice in the bay and on the square's rim, glitter at the west bend): the same thing all over the island.
 - **The market** has two workers and no customers; the strip behind the stalls is bare.
 - On the wrong side of a fence: nothing.
+
+**The hopscotch, 2026-12-23** (Oscar: "maybe we can have hopscotch somewhere else. i think candy island would be a great fit"; the
+spot, the marshmallows and the child are Claude's). It took the place of the square of marshmallow tiles that lay there by
+itself (Oscar's pick of 2026-12-19): the same marshmallows, bigger, still squeaking when walked over. A tap squashes one at once and
+she hops there; any order is good, nothing is counted. No camera of its own.
 
 **The bay, 2026-12-22** (Oscar: "the starting area feels either too large or too empty ... dont overcrowd either"; the layout is
 Claude's). One way of golden biscuits runs from the jetty to the doors' step and stays. Sand is where feet go; what is not walked is lawn.

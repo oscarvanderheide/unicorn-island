@@ -11,12 +11,10 @@
 //                                     come and dance round her
 //   prints(S, o)                     footprints where she walks on sand or snow: hers, her sister's, the unicorn's
 //                                     round hooves; on the beach they fade after a while, in the snow they stay long
-//   marshmallows(S, x, z, o)         a patch of big soft marshmallows on the candy island: each squashes under her
-//                                     feet with a squeak and puffs up again
 //   bubbles(S, x, y, z)              now and then the fountain lets go of a few soap bubbles that drift about at her
 //                                     height; walk into one or tap it and it pops
 // Whoever walks counts: her, her unicorn on its own feet, her sister when she is out playing.
-import { THREE, paper, card, slab } from './kit.js';
+import { THREE, paper, card } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 import { E, S as SH, piece, ink } from './cut.js';
 
@@ -961,72 +959,6 @@ export function prints(S, o) {
         im.instanceMatrix.needsUpdate = true;
         if (im.instanceColor) im.instanceColor.needsUpdate = true;
       });
-    }
-  };
-}
-
-/** a patch of n x m marshmallows round (x, z), the set's measure, on ground at height y: pink and white by turns */
-export function marshmallows(S, x, z, y = 0, o = {}) {
-  const n = o.n || 3,
-    m = o.m || 3,
-    size = o.size || 0.5,
-    gap = 0.07,
-    tall = 0.13;
-  // a pillow: a square with round corners, a little puffed
-  const pts = [];
-  for (let k = 0; k < 4; k++)
-    for (let j = 0; j <= 4; j++) {
-      const a = (k + j / 4) * (Math.PI / 2),
-        cx = (k === 0 || k === 3 ? 1 : -1) * (size / 2 - 0.09),
-        cz = (k < 2 ? 1 : -1) * (size / 2 - 0.09);
-      pts.push([cx + Math.cos(a) * 0.09, cz + Math.sin(a) * 0.09]);
-    }
-  const cols = [
-    ['#f7b8cf', '#e99ab6'],
-    ['#fbf3ea', '#eadfd0']
-  ];
-  const tiles = [];
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < m; j++) {
-      const [top, side] = cols[(i + j) % 2],
-        g = new THREE.Group(),
-        mesh = slab(pts, tall, tall, paper(top), paper(side));
-      g.add(mesh);
-      const lx = x + (i - (n - 1) / 2) * (size + gap),
-        lz = z + (j - (m - 1) / 2) * (size + gap);
-      g.position.set(lx, y, lz);
-      g.rotation.y = (((i * 7 + j * 3) % 5) - 2) * 0.04;
-      g.userData.live = true;
-      S.root.add(g);
-      const [wx, wz] = S.at([lx, lz]);
-      tiles.push({ g, wx, wz, k: 0, v: 0, on: false });
-    }
-  let squeaks = 0;
-  return {
-    state: () => ({ squeaks, down: tiles.filter(t => t.k < -0.2).length, at: tiles.map(t => [t.wx, t.wz]) }),
-    step({ dt }) {
-      dt = Math.min(dt, 0.05);
-      const g = S.girl;
-      if (Math.hypot(g.x - tiles[0].wx, g.z - tiles[0].wz) > 12 && tiles.every(t => !t.v && !t.k)) return;
-      const who = movers(S);
-      for (const t of tiles) {
-        const on = who.some(f => Math.abs(f.x - t.wx) < size * 0.55 && Math.abs(f.z - t.wz) < size * 0.55);
-        if (on && !t.on) {
-          // stepped on: down it goes with a squeak
-          t.v -= 3.2;
-          squeaks++;
-          S.sfx.squeak();
-        }
-        t.on = on;
-        // a soft spring, pressed down while someone stands on it; it puffs up again with a wobble
-        const want = on ? -0.55 : 0;
-        t.v += ((want - t.k) * 60 - t.v * 7) * dt;
-        t.k += t.v * dt;
-        if (!on && Math.abs(t.k) < 0.002 && Math.abs(t.v) < 0.01) t.k = t.v = 0;
-        const sy = Math.max(0.3, 1 + t.k),
-          sx = 1 + Math.max(0, -t.k) * 0.22 - Math.max(0, t.k) * 0.15;
-        t.g.scale.set(sx, sy, sx);
-      }
     }
   };
 }
