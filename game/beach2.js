@@ -349,7 +349,8 @@ export const CHEST = {
  *                  air and lands on the heap, and she walks down into the one and over the other. A tap on the same hole
  *                  while she digs is one scoop more, a tap further on is the next hole.
  *                  The stick and the arrows walk without digging. A finished hole now and then has something in it: a
- *                  crab that scuttles off, a lost sock, a coin. The tide fills the holes in again
+ *                  crab that scuttles off, a lost sock, a coin. After a good minute the wind levels hole and
+ *                  heap again
  *    the shells    a tap on it (with the spade or without: then she fetches it first) and she digs there, a little film:
  *                  on the second scoop the chest's lid shows, on the third it pops up out of the sand. She sticks the
  *                  spade in the sand, the lid lifts, opens: gold, and the snorkel flies to her
