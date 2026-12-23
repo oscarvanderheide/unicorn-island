@@ -102,9 +102,12 @@ least where the water wheel is".
     the colours of what was squashed. In an empty jar the plate comes up by itself. The tap pours it all into one glass,
     the plate goes up, and a tap on the full glass: she drinks it.
   - **Not made yet:** flowers in the jar, what a drink does to her, villagers nearby who react, the finished look.
-  - **The jar is flat, front to back:** in a round one the plate's near edge hides the fruit it squashes from the camera.
+  - **Flat paper, no glass** (Oscar, the same evening, of a see-through jar: "you really went for like 3d glass look. i think
+    flat paper style would be much better"): the press and the drinking glass are cut-outs (`sheet` in `applerun.js`), a few
+    sheets a finger apart with the fruit between them; the inside of jar, tube and glass is pale paper, the juice a flat sheet.
 - **An apple lies ready on the trough** behind a peg ("put on apple on the right gutter. and when we click it it glides to the
-  wheel"; signs were refused). The next one lies there once nobody is looking. While fruit is carried the trough hops; a tap
+  wheel"; signs were refused). The next one lies there once nobody is looking, however much fruit lies about ("start with an apple on
+  the gutter like i had before"). While fruit is carried the trough hops; a tap
   on a crate, the wheel or the press with fruit in her hands: she takes it to the trough.
 - **Put down where she stands:** fruit starts to roll at her hands, or where the finger lets go, never at the top.
 - **The dog** ("i like the dog playing with the apples. but its a bit too wild"): he fetches one piece now and then at a trot,

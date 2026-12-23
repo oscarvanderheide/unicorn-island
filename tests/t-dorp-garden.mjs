@@ -111,6 +111,7 @@ export default async function (t) {
     }
     ok('squashed', await until("__p.toy('waterrad').down === 1 && __p.toy('waterrad').squashed === 2", 12));
     let s = await run();
+    await t.shot('tmp-shots/garden-press.png');
     ok('two pieces of juice, the gate shut', Math.abs(s.level - 2) < 0.05 && s.shut === 1, JSON.stringify(s));
     await t.click(...(await at(-11.82, 0.4, 8.4)));
     ok('the tap pours it', await until("__p.toy('waterrad').poured === 1", 8));

@@ -13,14 +13,15 @@
 //                one is at the trough and another right across is over the funnel's lip ("in the drawing the basket of the
 //                waterwheel dont get close to the tunnel"): flaps down, and the fruit rolls in here and out there. A basket
 //                just missed: wait for the next. A tap on it spins it
-//   the tube     from the funnel down through the glass jar's side. A gate slides down in it while the plate is low or the
+//   the tube     from the funnel down through the jar's side. A gate slides down in it while the plate is low or the
 //                jar holds three; what comes then waits behind it, in sight
 //   the screw    a tap on it is a quarter of the way down, a finger drags it down or up. The plate squashes what lies under
 //                it and the juice rises, in the colour of what went in. Down in an empty jar it comes up again by itself
 //   the tap      pours the glass full; then the plate goes up. A tap on the full glass: she drinks it
 // On the trough, in the tube and in the jar fruit is a real ball in one upright plane (rolling.js), and in each crate in
 // another. Fruit that falls beside it all rolls away in the grass (loosefruit.js).
-import { THREE, paper } from './kit.js';
+import { THREE, paper, makePaper, PAPER } from './kit.js';
+import { cutout, piece, ink, line, E, P as cutAt } from './cut.js';
 import { rolling, RUN, tubeLine, pressBoards, crateBoards } from './rolling.js';
 
 const box = (w, h, d, m) => {
@@ -244,144 +245,186 @@ export function appleRun(S, o) {
   /* ---------------- the press: funnel, tube, jar, screw, tap and glass ---------------- */
   const Q = RUN.press,
     J = Q.jar,
-    FLAT = 0.45, // (the jar is flat, front to back: a round one's plate would hide what it squashes)
-    glassy = (color, opacity) =>
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }),
-    clear = glassy('#cfe6e4', 0.06),
-    edge = paper('#b9d3cf'),
-    red = paper('#e98f7f'),
-    brass = paper('#d9a53c'),
-    turned = (r0, r1, h, m, n = 28) => {
-      const q = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, n), m);
-      q.castShadow = q.receiveShadow = true;
-      return q;
-    },
+    PX = 200, // (a card's drawing: this many units to one of the world)
     pressG = new THREE.Group();
   pressG.position.set(J.x, y, Z);
   pressG.userData.live = true;
   S.root.add(pressG);
-  const inPress = (m, x, h, z = 0, flat = false) => {
+  const inPress = (m, x, h, z = 0) => {
     m.position.set(x - J.x, h, z);
-    if (flat) m.scale.z = FLAT;
     pressG.add(m);
     return m;
   };
-  // the block it stands on, and the jar: a pale back, a clear front, an edge above and below
-  inPress(box(J.half * 2 + 0.16, J.floor - 0.03, 0.56, wood2), J.x, (J.floor - 0.03) / 2);
-  const wallH = J.rim - J.floor,
-    half = (from, m) =>
-      new THREE.Mesh(new THREE.CylinderGeometry(J.half, J.half, wallH, 36, 1, true, from, Math.PI), m),
-    backM = paper('#cfe3df', { side: THREE.BackSide });
-  inPress(half(Math.PI / 2, backM), J.x, J.floor + wallH / 2, 0, true);
-  inPress(half(-Math.PI / 2, clear), J.x, J.floor + wallH / 2, 0, true).renderOrder = 4;
-  inPress(turned(J.half, J.half, 0.03, edge), J.x, J.floor - 0.015, 0, true);
-  const LID = J.rim + 0.035;
-  inPress(turned(J.half + 0.03, J.half + 0.03, 0.07, wood), J.x, LID, 0, true);
-  inPress(turned(0.09, 0.11, 0.06, wood2, 16), J.x, LID + 0.06);
-  // (a streak of light on the glass)
-  const shine = box(0.03, 0.45, 0.004, glassy('#ffffff', 0.75));
-  shine.castShadow = false;
-  inPress(shine, J.x - J.half * 0.78, J.floor + 0.45, J.half * FLAT * 0.7).renderOrder = 5;
-  // the funnel and the tube
-  const cone = new THREE.Mesh(
-    new THREE.CylinderGeometry(Q.lip, Q.tube + 0.01, Q.top - Q.neck, 32, 1, true),
-    paper('#b98a5a', { side: THREE.DoubleSide })
+  // All of it is cut from paper, flat sheets a finger apart (Oscar, 2026-12-23, of a jar of see-through glass: "you really
+  // went for like 3d glass look. i think flat paper style would be much better"): behind, the machine on one sheet with
+  // the inside of jar and tube in pale paper; then the juice, the fruit, plate and screw, and in front the lid and the rims.
+  /** a cut-out from x0 to x1 and from h0 to h1 round its own origin; draw(g, X, H) gets the way from there to the paper */
+  const sheet = (x0, x1, h0, h1, draw) => {
+    const w = Math.round((x1 - x0) * PX),
+      h = Math.round((h1 - h0) * PX),
+      t = new THREE.CanvasTexture(
+        cutout(
+          w,
+          h,
+          g =>
+            draw(
+              g,
+              x => (x - x0) * PX,
+              q => (h1 - q) * PX
+            ),
+          PAPER,
+          2
+        )
+      );
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    const geo = new THREE.PlaneGeometry(x1 - x0, h1 - h0);
+    geo.translate((x0 + x1) / 2, (h0 + h1) / 2, 0);
+    const m = new THREE.Mesh(
+      geo,
+      new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 })
+    );
+    m.castShadow = true;
+    return m;
+  };
+  const WOOD = '#C79A66',
+    DARK = '#8D6A48',
+    RED = '#E98F7F',
+    BRASS = '#E6B748',
+    PALE = '#EEF6F1',
+    RIM = '#9CC6BE',
+    rect = (X, H, x0, x1, h0, h1, c = 5) => {
+      const l = X(x0),
+        t = H(h1),
+        w = X(x1) - l,
+        h = H(h0) - t;
+      return g => g.roundRect(l, t, w, h, Math.min(c, w / 2, h / 2));
+    },
+    jx = v => v - J.x,
+    LID = J.rim + 0.035,
+    x0 = -J.half,
+    x1 = J.half,
+    fx = jx(Q.x),
+    band = off => [...tubeLine(-off), ...tubeLine(off).reverse()].map(([a, h]) => [jx(a), h]);
+  const behind = sheet(-0.68, fx + 0.45, -0.02, Q.top + 0.12, (g, X, H) => {
+    piece(g, DARK, rect(X, H, fx - 0.045, fx + 0.045, 0, Q.neck), 0.6);
+    piece(g, RIM, cutAt(band(Q.tube + 0.035).map(([a, h]) => [X(a), H(h)])));
+    piece(g, RIM, rect(X, H, x0 - 0.03, x1 + 0.03, J.floor - 0.03, J.rim + 0.02, 8));
+    ink(g, PALE, rect(X, H, x0, x1, J.floor, J.rim + 0.02, 5));
+    ink(g, PALE, cutAt(band(Q.tube).map(([a, h]) => [X(a), H(h)])));
+    ink(g, PALE, rect(X, H, x1 - 0.04, x1 + 0.05, Q.mouth - Q.tube + 0.02, Q.mouth + Q.tube - 0.02, 0));
+    // (the funnel's far side, seen over its lip)
+    piece(g, DARK, E(X(fx), H(Q.top), Q.lip * PX, 0.065 * PX));
+  });
+  inPress(behind, J.x, 0, -0.07);
+  const front = sheet(-0.68, fx + 0.45, -0.02, Q.top + 0.12, (g, X, H) => {
+    // (the block, the lid with the screw's collar, the ring where the tube goes in, the funnel's near side)
+    piece(g, DARK, rect(X, H, x0 - 0.09, x1 + 0.09, 0.01, J.floor - 0.01, 9));
+    ink(g, '#7A5A3E', rect(X, H, x0 - 0.05, x1 + 0.05, 0.17, 0.18, 0));
+    piece(g, WOOD, rect(X, H, x0 - 0.06, x1 + 0.06, LID - 0.04, LID + 0.04, 7));
+    piece(g, DARK, rect(X, H, -0.1, 0.1, LID + 0.03, LID + 0.09, 5));
+    piece(g, WOOD, g => {
+      g.moveTo(X(fx - Q.lip), H(Q.top));
+      g.quadraticCurveTo(X(fx), H(Q.top - 0.125), X(fx + Q.lip), H(Q.top));
+      g.lineTo(X(fx + Q.tube + 0.04), H(Q.neck));
+      g.lineTo(X(fx - Q.tube - 0.04), H(Q.neck));
+      g.closePath();
+    });
+  });
+  inPress(front, J.x, 0, 0.09);
+  const gate = inPress(
+    sheet(-0.05, 0.05, -0.22, 0.22, (g, X, H) => piece(g, RED, rect(X, H, -0.02, 0.02, -0.175, 0.175, 4))),
+    Q.gate,
+    Q.mouth,
+    0.06
   );
-  cone.castShadow = true;
-  inPress(cone, Q.x, (Q.top + Q.neck) / 2);
-  const ringOf = (r, t, m) => new THREE.Mesh(new THREE.TorusGeometry(r, t, 8, 36), m);
-  const lipRing = inPress(ringOf(Q.lip - 0.005, 0.014, wood2), Q.x, Q.top - 0.01);
-  lipRing.rotation.x = Math.PI / 2;
-  const path = new THREE.CurvePath(),
-    line = tubeLine().map(([x, h]) => new THREE.Vector3(x - J.x, h, 0));
-  line.slice(1).forEach((b, i) => path.add(new THREE.LineCurve3(line[i], b)));
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(path, 40, Q.tube + 0.01, 20), clear);
-  tube.renderOrder = 4;
-  // (its far side is solid: without anything at its own depth the lens blurred the tube and the fruit in it)
-  pressG.add(tube, new THREE.Mesh(tube.geometry, backM));
-  // (its two edges as the camera sees them, or a clear tube is nothing at all)
-  for (const off of [-1, 1]) {
-    const side = new THREE.CurvePath(),
-      pts = tubeLine(off * (Q.tube + 0.012)).map(([x, h]) => new THREE.Vector3(x - J.x, h, 0));
-    pts.slice(1).forEach((b, i) => side.add(new THREE.LineCurve3(pts[i], b)));
-    pressG.add(new THREE.Mesh(new THREE.TubeGeometry(side, 40, 0.013, 6), edge));
-  }
-  const collar = inPress(ringOf(Q.tube + 0.012, 0.022, wood2), J.x + J.half + 0.01, Q.mouth - 0.01);
-  collar.rotation.y = Math.PI / 2;
-  // (a post behind it carries the funnel)
-  inPress(box(0.09, Q.neck + 0.1, 0.08, wood2), Q.x, (Q.neck + 0.1) / 2, -Q.tube - 0.1);
-  const gate = inPress(box(0.03, Q.tube * 2, 0.27, red), Q.gate, Q.mouth);
-  // the screw: handle, rod and plate go up and down as one
+  // the screw: handle, rod and plate go up and down as one, the handle turning: a flat bar, seen shorter and longer
   const TRAVEL = Q.plate.up - Q.plate.down,
     HANDLE = LID + 0.14 + TRAVEL,
-    PLATE = 0.06,
-    screw = new THREE.Group(),
-    spinG = new THREE.Group();
+    PLATE = 0.07,
+    screw = new THREE.Group();
   pressG.add(screw);
-  const plate = turned(J.half - 0.04, J.half - 0.04, PLATE, wood);
-  plate.scale.z = 0.3;
-  plate.position.set(0, Q.plate.up + PLATE / 2, -0.03);
-  screw.add(plate, spinG);
-  const rodH = HANDLE - Q.plate.up - PLATE,
-    rod = turned(0.036, 0.036, rodH, brass, 12);
-  rod.position.y = HANDLE - rodH / 2;
-  const thread = new THREE.CatmullRomCurve3(
-    Array.from({ length: 81 }, (_, i) => {
-      const a = (i / 80) * TAU * 8;
-      return new THREE.Vector3(Math.cos(a) * 0.04, HANDLE - rodH + (i / 80) * rodH, Math.sin(a) * 0.04);
-    })
-  );
-  const bar = box(0.96, 0.075, 0.075, red);
-  bar.position.y = HANDLE;
-  spinG.add(rod, new THREE.Mesh(new THREE.TubeGeometry(thread, 200, 0.012, 5), paper('#a87b1f')), bar);
-  for (const s of [-1, 1]) {
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), red);
-    knob.castShadow = true;
-    knob.position.set(s * 0.48, HANDLE, 0);
-    spinG.add(knob);
-  }
-  // the juice, the tap and the glass
-  const juiceM = glassy('#ee9a3a', 0.72),
-    juice = inPress(
-      new THREE.Mesh(new THREE.CylinderGeometry(J.half - 0.02, J.half - 0.02, 1, 36), juiceM),
-      J.x,
-      J.floor,
-      0,
-      true
-    );
-  juice.renderOrder = 3;
+  const rodLow = Q.plate.up + PLATE / 2,
+    rod = sheet(-0.54, 0.54, Q.plate.up - 0.05, HANDLE + 0.05, (g, X, H) => {
+      piece(g, BRASS, rect(X, H, -0.035, 0.035, rodLow, HANDLE, 3));
+      for (let h = rodLow + 0.07; h < HANDLE - 0.03; h += 0.075)
+        line(g, '#B98630', 4, [
+          [X(-0.03), H(h - 0.012)],
+          [X(0.03), H(h + 0.012)]
+        ]);
+      piece(g, WOOD, rect(X, H, x0 + 0.05, x1 - 0.05, Q.plate.up, Q.plate.up + PLATE, 6));
+    }),
+    bar = sheet(-0.62, 0.62, -0.13, 0.13, (g, X, H) => {
+      piece(g, RED, rect(X, H, -0.5, 0.5, -0.04, 0.04, 8));
+      for (const q of [-0.5, 0.5]) piece(g, RED, E(X(q), H(0), 0.088 * PX, 0.088 * PX));
+    });
+  rod.position.z = 0.05;
+  bar.position.set(0, HANDLE, 0.13);
+  screw.add(rod, bar);
+  // the juice: a flat sheet that rises behind the fruit. (Its colour changes: a paper of its own, not the shared one)
+  const juiceM = makePaper('#ee9a3a', { side: THREE.DoubleSide }),
+    juice = inPress(new THREE.Mesh(new THREE.PlaneGeometry(J.half * 2 - 0.02, 1), juiceM), J.x, J.floor, -0.045);
   juice.visible = false;
+  // the tap, its lever a piece of its own, and the glass
   const TAPX = J.x - J.half - 0.33,
     tapG = new THREE.Group(),
-    pipe = turned(0.032, 0.032, 0.3, brass, 12),
-    spout = turned(0.034, 0.03, 0.1, brass, 12),
-    lever = box(0.15, 0.03, 0.04, brass);
-  pipe.rotation.z = Math.PI / 2;
-  pipe.position.set(0.13, 0, 0);
-  spout.position.set(0, -0.04, 0);
-  lever.position.set(0, 0.06, 0);
-  tapG.add(pipe, spout, lever);
-  inPress(tapG, TAPX, 0.39, 0.12);
+    lever = sheet(-0.14, 0.14, -0.06, 0.08, (g, X, H) => {
+      piece(g, BRASS, rect(X, H, -0.018, 0.018, -0.02, 0.03, 2));
+      piece(g, BRASS, rect(X, H, -0.1, 0.1, 0.015, 0.05, 4));
+    });
+  tapG.add(
+    sheet(-0.1, 0.4, -0.13, 0.08, (g, X, H) => {
+      piece(g, BRASS, rect(X, H, -0.035, 0.36, -0.035, 0.03, 6));
+      piece(g, BRASS, rect(X, H, -0.04, 0.04, -0.095, 0.025, 5));
+    }),
+    lever
+  );
+  lever.position.set(0, 0.045, 0.01);
+  inPress(tapG, TAPX, 0.4, 0.07);
   const glass = new THREE.Group(),
-    GH = 0.28,
-    cup = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.1, GH, 24, 1, true), glassy('#cfe6e4', 0.15)),
-    drink = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.092, 1, 24), paper('#ee9a3a')),
-    glassAt = [TAPX + ox, y + 0.02, ZW + 0.12];
-  cup.position.y = GH / 2;
-  cup.renderOrder = 4;
-  glass.add(new THREE.Mesh(cup.geometry, backM).translateY(GH / 2));
-  drink.visible = false;
-  const bottom = turned(0.102, 0.1, 0.015, edge, 24),
-    brim = ringOf(0.124, 0.008, edge);
-  brim.rotation.x = Math.PI / 2;
-  brim.position.y = GH;
-  glass.add(cup, bottom, brim, drink);
+    GH = 0.27,
+    WIDE = [0.09, 0.125], // (half as wide, at its foot and at its rim)
+    drinkM = makePaper('#ee9a3a', { side: THREE.DoubleSide }),
+    drink = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), drinkM),
+    glassAt = [TAPX + ox, y + 0.02, ZW + 0.09],
+    cupOf = (X, H, a, b, h0, h1) =>
+      cutAt([
+        [X(-b), H(h1)],
+        [X(b), H(h1)],
+        [X(a), H(h0)],
+        [X(-a), H(h0)]
+      ]);
+  glass.add(
+    sheet(-0.17, 0.17, -0.03, GH + 0.04, (g, X, H) => {
+      piece(g, RIM, cupOf(X, H, ...WIDE, 0, GH));
+      ink(g, '#E4F0EC', cupOf(X, H, WIDE[0] - 0.012, WIDE[1] - 0.016, 0.018, GH));
+    }),
+    drink
+  );
+  drink.position.z = 0.012;
+  /** the juice in the glass, as high as a share k of it */
+  const fillTo = k => {
+    drink.visible = k > 0.01;
+    if (!drink.visible) return;
+    const top = 0.02 + (GH - 0.05) * k,
+      a = WIDE[0] - 0.013,
+      b = a + ((WIDE[1] - WIDE[0]) * top) / GH,
+      q = drink.geometry.attributes.position;
+    [
+      [-b, top],
+      [b, top],
+      [-a, 0.02],
+      [a, 0.02]
+    ].forEach(([u, h], i) => q.setXY(i, u, h));
+    q.needsUpdate = true;
+    drink.geometry.computeBoundingSphere();
+  };
+  fillTo(0);
   glass.userData.live = true;
   S.root.add(glass);
   glass.position.set(glassAt[0] - ox, glassAt[1], glassAt[2] - oz);
-  const stream = turned(0.014, 0.014, 1, paper('#ee9a3a'), 8);
+  const stream = inPress(new THREE.Mesh(new THREE.PlaneGeometry(0.03, 1), drinkM), TAPX, 0.2, 0.105);
   stream.visible = false;
-  inPress(stream, TAPX, 0.2, 0.12);
   S.wall((J.x + Q.x) / 2, Z, (Q.x - J.x) / 2 + J.half + 0.05, 0.3);
 
   // P: how it stands. down: how far the plate is (0 up, 1 down) and `to` where it goes; mash: what was squashed, each as
@@ -826,9 +869,9 @@ export function appleRun(S, o) {
     P.spin += (P.down - was) * Math.PI * 4;
     screw.position.y = -TRAVEL * P.down;
     P.nudge = Math.max(0, P.nudge - dt);
-    spinG.rotation.y = -P.spin + Math.sin(P.nudge * 40) * 0.12 * P.nudge;
+    bar.scale.x = 0.45 + 0.55 * Math.abs(Math.cos(P.spin + Math.sin(P.nudge * 40) * 0.5 * P.nudge));
     tapG.rotation.z = P.down > 0.98 || P.pour ? Math.sin(P.nudge * 45) * 0.25 * P.nudge : 0;
-    lever.rotation.y += ((P.pour ? 1.3 : 0) - lever.rotation.y) * Math.min(1, dt * 12);
+    lever.scale.x += ((P.pour ? 0.35 : 1) - lever.scale.x) * Math.min(1, dt * 12);
     const under = plateAt(P.down);
     for (const p of inside)
       if (p.h < J.floor + R + 0.06 && under < p.h + R) {
@@ -883,20 +926,15 @@ export function appleRun(S, o) {
       }
     }
     juice.visible = P.level > 0.01;
-    juice.scale.y = Math.max(0.001, P.level * 0.13);
+    juice.scale.y = Math.max(0.001, P.level * 0.17);
     juice.position.y = J.floor + juice.scale.y / 2;
     juiceM.color.copy(mix);
-    if (P.pour) {
-      drink.material.color.copy(mix);
-      stream.material.color.copy(mix);
-    }
+    if (P.pour) drinkM.color.copy(mix);
     stream.visible = !!P.pour;
-    const low = 0.03 + P.fill * GH;
+    const low = 0.04 + P.fill * (GH - 0.05);
     stream.scale.y = 0.31 - low;
     stream.position.y = (0.31 + low) / 2;
-    drink.visible = P.fill > 0.01;
-    drink.scale.y = Math.max(0.001, P.fill * (GH - 0.02));
-    drink.position.y = 0.01 + drink.scale.y / 2;
+    fillTo(P.fill);
     // the gate: open while the plate is up and there is room; never down onto fruit
     const room = inside.length + mash.length < Q.holds,
       inWay = sim.balls.some(p => Math.abs(p.x - Q.gate) < R + 0.03 && p.h < Q.mouth + Q.tube),
@@ -1024,7 +1062,8 @@ export function appleRun(S, o) {
           unseenAt(C.q.x + ox, y, CZ + oz)
         )
           fill(C);
-      if (!ready && fruit.all.filter(b => b.state !== 'gone').length < 22) {
+      // (whatever else lies about: with a lawn full of fruit none was laid, and she came to an empty gutter)
+      if (!ready) {
         if (unseenAt(READY + ox, y + T0[1], ZW) && !sim.balls.some(p => p.x > T1[0] - 0.1)) lay();
       }
       v += (1 - v) * Math.min(1, dt * 0.45);
