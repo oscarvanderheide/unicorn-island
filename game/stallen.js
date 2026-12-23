@@ -1241,10 +1241,59 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   );
   foal.onTap = () => {
     if (!free()) return;
-    if (fo.tame && !inside()) {
-      foal.hopV = 1.8;
-      sfx.neigh(1.6);
-    } else goOud();
+    if (fo.tame && !inside()) rear();
+    else goOud();
+  };
+  // Tame, and tapped: up on its hind legs, to be as tall as the old one. Not very high; the next time higher, and the third time
+  // nearly straight up. The old one hears it each time, and answers from up there.
+  const HIND = 0.27; // from the middle of its card to its hind hooves
+  const rear = () => {
+    if (fo.rear || fo.mode !== 'bij' || fo.way.length || fo.busy) return;
+    fo.rear = { t: 0, n: (fo.rears = ((fo.rears || 0) % 3) + 1) };
+    fo.love = 0;
+    sfx.neigh(1.6 + fo.rear.n * 0.1);
+  };
+  /** every frame it is at it: how far it leans back, about its hind hooves; true while it lasts */
+  const stepRear = dt => {
+    const r = fo.rear;
+    if (!r) return false;
+    const was = r.t,
+      on = s => was < s && r.t >= s;
+    r.t += dt;
+    const top = [0.38, 0.62, 0.85][r.n - 1],
+      long = 0.9 + r.n * 0.35,
+      up = Math.min(1, r.t / 0.4),
+      down = clamp((r.t - long) / 0.35, 0, 1);
+    let a = top * (1 - (1 - up) * (1 - up)) * (1 - down * down);
+    // (its front hooves paw the air)
+    if (r.t > 0.4 && r.t < long) a += Math.sin((r.t - 0.4) * 11) * 0.05;
+    foal.lean = a * foal.face;
+    foal.lift = Math.sin(a) * HIND;
+    r.dx = -foal.face * HIND * (1 - Math.cos(a));
+    if (on(long + 0.35)) {
+      sfx.thud(0.4);
+      S.confetti(
+        OX + X + fo.x + foal.face * 0.25,
+        Y + 0.05,
+        OZ + Z + fo.z + 0.05,
+        ['#e8d9b0', '#d8c394'],
+        2 + r.n,
+        undefined,
+        0.8
+      );
+    }
+    // the old one: his ears, a breath, and a low neigh
+    if (on(long + 0.7)) {
+      o.wake = 5;
+      o.flick = 1;
+      breath(1);
+      sfx.neigh(0.6, 0.6);
+    }
+    if (r.t > long + 1.1) {
+      fo.rear = null;
+      foal.lean = foal.lift = 0;
+    }
+    return true;
   };
   const hearts = (x, y, z, n = 5) => {
     const p = V3(x, y, z);
@@ -1352,6 +1401,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
           break;
         case 'bij':
           // it stays with her; a hand on its neck and its eyes fall shut
+          if (fo.rear) break;
           if (there && moving && d < fo.near && d < 1.3 && Math.abs(hz - fo.z) < 0.6) {
             // (she comes right at it: a step back, towards the old one)
             go([[fo.x + Math.sign(fo.x - hx) * 0.15, Math.max(hz - 0.8, -0.15)]], 2.4, 'bij');
@@ -1546,7 +1596,13 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       }
     }
     if (fo.past && !uniWay.length) letUni();
-    foal.x = OX + X + fo.x;
+    // (it goes somewhere, or she does: down on its four legs at once)
+    if (fo.rear && (fo.mode !== 'bij' || walking || S.playing())) {
+      fo.rear = null;
+      foal.lean = foal.lift = 0;
+    }
+    if (stepRear(dt)) frame = 0;
+    foal.x = OX + X + fo.x + (fo.rear?.dx || 0);
     foal.z = OZ + Z + fo.z;
     foal.walking = walking;
     fo.near = d;

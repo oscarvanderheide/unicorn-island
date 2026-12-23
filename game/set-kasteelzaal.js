@@ -62,6 +62,7 @@ import { CARDS3 } from './cards3.js';
 import { CARDS6 } from './cards6.js';
 import { orkest } from './orkest.js';
 import { feastGuests } from './castle-jokes.js';
+import { mamaCare } from './mamacare.js';
 
 const W = 9.6,
   D = 4.8,
@@ -1704,20 +1705,18 @@ export default {
       return q;
     });
     // (tapped: a piece of their own joke, castle-jokes.js. Only while nothing else goes on: no film, no dance, nobody asleep)
-    const party = feastGuests(S, {
-      guests,
-      free: () =>
-        awake() &&
-        awakeK >= 1 &&
-        !movie &&
-        unfolding < 0 &&
-        feastT < 0 &&
-        !dancing &&
-        bravo < 0 &&
-        sleepy < 0 &&
-        S.where() === 'kasteelzaal' &&
-        !S.playing()
-    });
+    const quiet = () =>
+      awake() &&
+      awakeK >= 1 &&
+      !movie &&
+      unfolding < 0 &&
+      feastT < 0 &&
+      !dancing &&
+      bravo < 0 &&
+      sleepy < 0 &&
+      S.where() === 'kasteelzaal' &&
+      !S.playing();
+    const party = feastGuests(S, { guests, free: quiet });
     const witch = guests.find(q => q.n === 'heks');
     const garland = new THREE.Group();
     garland.scale.x = 0.01;
@@ -2226,6 +2225,21 @@ export default {
       }
       mama.strolling = false;
       return true;
+    };
+
+    // (tapped, at her place: she cares for her baby, mamacare.js)
+    const care = mamaCare(S, {
+      mama,
+      free: quiet,
+      home: () => {
+        const [hx, hz] = S.at(HONOUR);
+        return Math.hypot(mama.x - hx, mama.z - hz) < 0.1;
+      }
+    });
+    mama.onTap = () => {
+      if (care.tap()) return;
+      mama.hopV = 2.2;
+      sfx.neigh();
     };
 
     /* ---------------- waking: the pop-up unfolding, after the tower's magic ---------------- */
@@ -2764,6 +2778,7 @@ export default {
           feastT = -1;
         }
         party.step(dt);
+        care.step(dt);
         if (wasHere && !here && !dancing) {
           // (she left in the middle of somebody's joke)
           party.stop();
@@ -3017,6 +3032,7 @@ export default {
             sleepy: sleepy >= 0,
             dances,
             party: party.state(),
+            care: care.state(),
             guests: guests.filter(q => q.f.g.visible).length,
             folk: folk.map(q => [q.n, q.taps, q.how]),
             gather: +gather.toFixed(2),
