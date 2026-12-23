@@ -82,7 +82,7 @@ def box(env):
 
 def main():
     job = json.loads(sys.stdin.readline())
-    test = None
+    test, gone = None, threading.Event()
 
     def stop(*_):
         if test:
@@ -93,6 +93,7 @@ def main():
         while os.read(0, 4096):
             pass
         # (nobody will come for the pictures any more)
+        gone.set()
         if os.path.dirname(os.getcwd()) == HOME + '/runs':
             if test:
                 test.kill()
@@ -110,6 +111,8 @@ def main():
     both = 'python3 serve.py "$SERVE" >/dev/null 2>&1 & sleep 0.5; node cdp.mjs "$1" 2>&1'
     test = subprocess.Popen(box(env) + ['sh', '-c', both, 'sh', job['test']], stdin=subprocess.DEVNULL)
     code = test.wait()
+    if gone.is_set():
+        time.sleep(20)  # (hangup is tidying up, and ends this program when it is done)
     os._exit(code if code >= 0 else 1)
 
 
