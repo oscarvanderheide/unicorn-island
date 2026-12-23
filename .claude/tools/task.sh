@@ -91,8 +91,8 @@ start)
   read -r s c < <(ports "$name"); echo "$s $c" > "$(git -C "$WTS/$name" rev-parse --absolute-git-dir)/task-ports"
   say "worktree: $WTS/$name   (branch task/$name, from $base $(git -C "$WTS/$name" log -1 --format=%h))"
   say "go there: EnterWorktree with path $WTS/$name (or cd into it)"
-  say "server:   python3 serve.py $s        (from the worktree root, in the background; it stops after 20 idle minutes)  ->  http://127.0.0.1:$s/game/"
-  say "tests:    SERVE=$s PORT=$c node cdp.mjs tests/t-paper-smoke.mjs"
+  say "tests:    node cdp.mjs tests/t-paper-smoke.mjs        (runs on roodnoot, or here when that cannot be; no server needed)"
+  say "server:   python3 serve.py $s        (only to open the game yourself: from the worktree root, in the background; it stops after 20 idle minutes)  ->  http://127.0.0.1:$s/game/"
   say "publish:  .claude/tools/task.sh ship      finished: .claude/tools/task.sh done"
   ;;
 ship)

@@ -15,7 +15,7 @@ island's note.
 ## The map
 
 ```sh
-SERVE=<port> PORT=<cdp port> SETS=wei node cdp.mjs tests/t-paper-map.mjs
+SETS=wei node cdp.mjs tests/t-paper-map.mjs
 ```
 
 For each set it keeps, in `tmp-shots/`:

@@ -2,6 +2,19 @@
 // ten times faster than the software renderer; GL=soft falls back to SwiftShader.
 import { spawn, execFileSync } from 'node:child_process';
 import { rmSync, readFileSync } from 'node:fs';
+// On Oscar's Mac the test runs on roodnoot (his GPU server), and here only when that cannot be: .claude/tools/roodnoot.mjs.
+// ROOD=0 runs it here.
+if (process.platform === 'darwin' && process.env.ROOD !== '0' && process.env.GL !== 'soft') {
+  const code = await (await import('./.claude/tools/roodnoot.mjs')).onRoodnoot(process.argv[2]);
+  if (code !== null) process.exit(code);
+  // here after all: the game's server may not be running, since a test on roodnoot does not need it
+  const serve = process.env.SERVE || '8765';
+  if (!(await fetch(`http://127.0.0.1:${serve}/`, { method: 'HEAD' }).catch(() => null))) {
+    const srv = spawn('python3', ['serve.py', serve], { stdio: 'ignore' });
+    process.on('exit', () => srv.kill());
+    await new Promise(r => setTimeout(r, 800));
+  }
+}
 const port = +process.env.PORT || 9333;   // t.mjs gives every test its own port and profile so they can run side by side
 // A run never outlives its welcome (2026-12-02: two hung runs had drawn the game for 50 minutes and 2½ hours, load 90 on
 // Oscar's Mac). A whole run ends after LIMIT seconds (default 15 minutes), and a page that leaves one call unanswered for
@@ -20,12 +33,13 @@ try {
     console.log('swept away a left-behind headless Chrome', m[1], m[2]);
   }
 } catch {}
+// roodnoot (GL=gpu): its Chromium on the NVIDIA card through EGL (Vulkan runs too, but silently draws no shadows).
 // Oscar's Mac: Google Chrome on the GPU. Anywhere else (a claude.ai/code cloud session runs Linux, without a GPU):
 // the Chromium installed there, with the software renderer and without the sandbox (it runs as root).
 const MAC = process.platform === 'darwin';
 const CHROME = process.env.CHROME || (MAC ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '/opt/pw-browsers/chromium');
 const SOFT = process.env.GL ? process.env.GL === 'soft' : !MAC;
-const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, ...(MAC ? [] : ['--no-sandbox', '--disable-dev-shm-usage']), ...(SOFT ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']), ...(process.env.FLAGS ? process.env.FLAGS.split(' ') : []), '--window-size=1200,750', '--force-device-scale-factor=1', '--autoplay-policy=no-user-gesture-required', '--mute-audio', `--user-data-dir=/tmp/eh-cdp-profile-${port}`, 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, ...(MAC ? [] : ['--no-sandbox', '--disable-dev-shm-usage']), ...(SOFT ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [MAC ? '--use-angle=metal' : '--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist']), ...(process.env.FLAGS ? process.env.FLAGS.split(' ') : []), '--window-size=1200,750', '--force-device-scale-factor=1', '--autoplay-policy=no-user-gesture-required', '--mute-audio', `--user-data-dir=/tmp/eh-cdp-profile-${port}`, 'about:blank'], { stdio: 'ignore' });
 // never leave a headless Chrome running the game behind (it slows the real browser down): close it however this script ends
 process.on('exit', () => { try { chrome.kill('SIGKILL'); } catch {} try { rmSync(`/tmp/eh-cdp-profile-${port}`, { recursive: true, force: true, maxRetries: 3 }); } catch {} });   // (and its profile: they had grown to 16 GB in /tmp by 2026-12-01)
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => process.exit(1));
