@@ -126,16 +126,16 @@ in the source. It was not played through, so a row can be wrong in the detail.
 
 | Who | Now | Is |
 | --- | --- | --- |
-| candyfloss man | sells; asked again while she has floss: a moustache of floss, twirled | rich |
-| alpacas alpaca, alpaca2 | carry sugar sacks; a tap: 1 a new hairdo each time, 2 a gum bubble that lifts it off its feet; then follow | rich |
-| marshmallow sheep spekschaap1, 2 | 1 goes flat as a pancake and springs up; 2 is sticky, they trot on as one long sheep | rich |
+| candyfloss man | sells; asked again while she has floss: a moustache of floss, twirled | own |
+| alpacas alpaca, alpaca2 | carry sugar sacks; a tap: 1 a new hairdo each time, 2 a gum bubble that lifts it off its feet; then follow | own |
+| marshmallow sheep spekschaap1, 2 | 1 goes flat as a pancake and springs up; 2 is sticky, they trot on as one long sheep | own |
 | monkey (aapje) | slides down, cartwheels, claps | own |
-| maypole children kind, kind2 | she can join in; 1 runs the wrong way and knots the ribbons, 2 has cheeks full of gumballs | rich |
-| flamingos flamingo, flamingo2 | 1 changes legs and lifts both, 2 loops its neck; each joins in the other's | rich |
+| maypole children kind, kind2 | she can join in; 1 runs the wrong way and knots the ribbons, 2 has cheeks full of gumballs | own |
+| flamingos flamingo, flamingo2 | 1 changes legs and lifts both, 2 loops its neck; each joins in the other's | own |
 | parrot (papegaai) | squawks; the oar and drum story | own |
 | rabbit | hides in holes and peeks | own |
 | birds baaivogel1–2, suikervogel1–3 | fly to another perch | flock |
-| snails baaislak, lollyslak | baaislak draws with sugar, lollyslak shuts its door and puts a light on | rich |
+| snails baaislak, lollyslak | baaislak draws with sugar, lollyslak shuts its door and puts a light on | own |
 | honey bear and cubs, gummy bear | their story; hug, colours, slide | own |
 
 ## Castle (kasteel, kasteelzaal)

@@ -17,7 +17,7 @@ export default async function (t) {
   await part('hair', async () => {
     await at(10.7, 5.0);
     const f = await film(t, { every: 0.5, n: 24, cols: 6, crop: [100, 0, 550, 313], scale: 0.7 });
-    for (let i = 0; i < 3; i++) { await tap('alpaca'); await t.sleep(2300); }
+    for (let i = 0; i < 3; i++) { await tap('alpaca'); await t.sleep(1500); await t.shot('tmp-shots/hair-full' + i + '.png'); await t.sleep(800); }
     await f.save('tmp-shots/hair.jpg');
     await t.sleep(5000); console.log(JSON.stringify(await toy('alpaca')));
   });
