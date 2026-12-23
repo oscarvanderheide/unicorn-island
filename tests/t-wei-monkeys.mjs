@@ -1,12 +1,12 @@
 // The mountain's monkeys (game/monkeys.js), as strips of pictures: tmp-shots/ap-<part>-<n>.jpg
-//   ONLY=mimic|climb|swing|mum|kid|place   node cdp.mjs tests/t-wei-monkeys.mjs    (one part a run: they go side by side)
+//   ONLY=place,mimic,climb,swing,mum,kid   node cdp.mjs tests/t-wei-monkeys.mjs
 //   NOUNI=1: before the egg has hatched    KID=fenna
 import { film } from './film.mjs';
 const O = [44.15, 1.53];
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   const url = `http://127.0.0.1:${process.env.SERVE}/game/`,
-    part = process.env.ONLY || 'place';
+    parts = (process.env.ONLY || 'place,mimic,climb,swing,mum,kid').split(',');
   if (process.env.NOUNI || process.env.KID) {
     const save = { v: 1, who: process.env.KID || 'anna', stage: process.env.NOUNI ? 'zoek' : 'baby', gear: { oars: true, island: true }, seen: ['ei', 'eiland', 'buiten'], where: [50.6, 0.6], isle: ['wei', ...O] };
     await t.go(url + '?test');
@@ -23,22 +23,22 @@ export default async function (t) {
     if (tap) await t.ev(`__p.tap('${tap}')`);
     await r.save(`tmp-shots/ap-${name}.jpg`);
   };
-  if (part === 'place') {
+  if (parts.includes('place')) {
     for (const [n, x, z] of [['climb', 50.6, -3.9], ['basin', 54.6, 0.2], ['view', 47.8, -0.4], ['ledge', 50.4, -6.6], ['bridge', 52.9, -7.6], ['mid', 54.8, -7.5], ['goat', 58.6, -7.2]]) {
       await stand(x, z, 4.5); await t.shot(`tmp-shots/ap-place-${n}.png`);
     }
     console.log(JSON.stringify(await t.ev(`__p.toy('apen')`)));
   }
-  if (part === 'mimic') {
+  if (parts.includes('mimic')) {
     await stand(52.0, -3.2);
     for (const k of [1, 2, 3]) { await reel('mimic-' + k, 5, [200, 20, 420, 270], 'naaap'); console.log(k, await st('naaap')); await t.sleep(1200); }
     await reel('mimic-idle', 14, [200, 20, 420, 270], null);
   }
-  if (part === 'climb') {
-    await stand(50.4, -3.9);
-    await reel('climb', 7, [150, 0, 450, 313], 'klimwand1'); console.log(await st('naaap'));
+  if (parts.includes('climb')) {
+    await stand(51.85, -2.73); // (from a step aside: right before the wall her unicorn stands in her way)
+    await reel('climb', 9, [150, 0, 450, 313], 'klimwand1'); console.log(await st('naaap'));
   }
-  if (part === 'swing') {
+  if (parts.includes('swing')) {
     await stand(53.0, -7.5);
     await reel('swing-0', 3, [330, 60, 420, 250], null);
     for (const k of [1, 2]) { await reel('swing-' + k, 3, [330, 60, 420, 250], 'slingeraap'); console.log(k, await st('slingeraap')); }
@@ -46,11 +46,11 @@ export default async function (t) {
     const r = await film(t, { every: 0.3, n: 32, cols: 5, crop: [330, 30, 420, 283], scale: 0.9, info: `__p.toy('apen').slingeraap.mode + ' ' + __p.toy('apen').slingeraap.amp` });
     await t.ev(`__p.tap('slingeraap')`); await r.save('tmp-shots/ap-swing-3.jpg'); console.log(await st('slingeraap'));
   }
-  if (part === 'mum') {
+  if (parts.includes('mum')) {
     await stand(+(process.env.X || 51.6), +(process.env.Z || -7.4));
     for (const k of [1, 2, 3]) { await reel('mum-' + k, k === 3 ? 13 : 9, [170, 20, 460, 285], 'moederaap', `__p.toy('apen').moederaap.mode`); console.log(k, await st('moederaap')); await t.sleep(1500); }
   }
-  if (part === 'kid') {
+  if (parts.includes('kid')) {
     await stand(51.4, -6.6);
     for (const [k, s] of [[1, 9], [2, 10], [3, 16]]) { await reel('kid-' + k, s, [250, 0, 420, 313], 'aapkind', `__p.toy('apen').aapkind.mode`, 20); console.log(k, await st('aapkind')); await until(`!__p.toy('apen').aapkind.mode`, 20); }
   }

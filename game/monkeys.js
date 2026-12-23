@@ -89,12 +89,15 @@ export function monkeys(S, o) {
     };
     const set = ([x, y]) => {
       const q = F(x);
-      f.yaw = q.yaw;
+      // (`out`: standing on a shelf it stands a little off the rock and turns to whoever looks, instead of flat against it)
+      const o = off + 0.14 * api.out;
+      f.yaw = q.yaw * (1 - 0.75 * api.out);
       f.face = 1;
       f.at = [x, y];
-      put(f, x + q.nx * off, y, q.z + q.nz * off);
+      put(f, x + q.nx * o, y, q.z + q.nz * o);
     };
-    return {
+    const api = {
+      out: 0,
       set,
       busy: () => !!to,
       /** one reach to `knob` */
@@ -134,6 +137,7 @@ export function monkeys(S, o) {
         return true;
       }
     };
+    return api;
   };
   const gx = () => girl.x - OX,
     gz = () => girl.z - OZ;
@@ -143,7 +147,7 @@ export function monkeys(S, o) {
     const f = make('naaap'),
       F = face(o.low),
       C = climber(f, F),
-      SHELF = [52.5, o.Y0 + 0.95];
+      SHELF = [52.02, o.Y0 + 0.95];
     // its shelf: a tongue of stone with grass on it
     {
       const lip = (w, d, a = 0.25) =>
@@ -163,8 +167,8 @@ export function monkeys(S, o) {
     }
     // the knobs: over from the shelf, then up beside her wall
     const WAY = [
-      [52.25, o.Y0 + 1.95],
-      [51.85, o.Y0 + 2.0],
+      [52.1, o.Y0 + 1.95],
+      [51.77, o.Y0 + 2.04],
       [51.42, o.Y0 + 1.95],
       [51.68, o.Y0 + 2.28],
       [51.42, o.Y0 + 2.6],
@@ -191,6 +195,7 @@ export function monkeys(S, o) {
       asked = false,
       wave = 0;
     const home = [SHELF[0], SHELF[1] - 0.03];
+    C.out = 1;
     C.set(home);
     const ACTS = {
       paint: [3.8, q => (Math.floor(q / 0.95) % 2 ? 'paint2' : 'paint')],
@@ -230,7 +235,9 @@ export function monkeys(S, o) {
           }
           return;
         }
+        C.out = clamp(C.out + (at === -1 ? dt : -dt) / 0.3, 0, 1);
         if (C.step(dt)) return;
+        if (at === -1 && C.out < 1) C.set(home);
         // she is on the wall beside it: up and down with her
         const climbs =
           S.playing() && girl.view === 'back' && Math.abs(gx() - 50.2) < 0.5 && Math.abs(gz() - F(50.2).z) < 0.9;
@@ -281,7 +288,8 @@ export function monkeys(S, o) {
     const f = make('slingeraap'),
       PV = [54.95, o.Y1 + 2.5, -9.95],
       L = 1.45,
-      LAND = [56.75, o.Y1, -9.35],
+      // (before the slide's nearest leg, which stands at 56.63, -9.49: behind it, it was hidden)
+      LAND = [56.9, o.Y1, -8.65],
       [, gy] = GRIP.vine,
       UP = (1 - gy / f.h) * f.H; // (from its feet to its hands)
     // a crooked old branch out of the west rock's side, a tuft of leaves at its bends, and the vine from its tip
@@ -444,7 +452,7 @@ export function monkeys(S, o) {
           return;
         }
         // back: a jump to where the vine is by then
-        const k = Math.min(1, t / 0.45),
+        const k = Math.min(1, t / 0.55),
           e = ease(k),
           a = th * e,
           bx = x + UP * Math.sin(th),
