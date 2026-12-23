@@ -83,6 +83,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | travelling squirrel eekhoorn2 | buries seeds that grow into trees; a tap: one long leap towards her, and it follows | own |
 | treehouse squirrel | from the chair to a bough, on to the zipline's grip, and home, one further a tap; picks the witch's acorn (`potion.js` acornStore) | own |
 | boar (zwijn) and two piglets | rubs its side on its tree: first leaves on the piglets; a long rub, and only two snouts stick out of the heap; they shake it off; dig up a mushroom | own |
+| fox (bosvos) and wood mouse (bosmuis), the signpost's clearing | mousing: a tap on it or on one of its three ferns: listens, gathers, a high leap, nose first into the fern, only legs and brush out; comes up with a frond on its head while the mouse looks on. The next: the mouse climbs up it and sits on its head, it looks left and right. The next: looks up, curls up, the mouse on its back. The next: one eye open, the mouse runs, it stretches. No unicorn in it (`fox.js`) | own |
 | witch, harpist, woodpecker | their stories, the concert, the stuck beak | own |
 | ladybirds ×5, caterpillars ×5 | open their wings; curl up and wiggle | flock |
 

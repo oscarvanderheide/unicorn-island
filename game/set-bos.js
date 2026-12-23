@@ -20,6 +20,7 @@ import {
 import { ladybug } from './ladybug.js';
 import { jetty } from './jetty.js';
 import { shore, meadow, bouquet, pinwheel, cabin, witchHouse, GROUND } from './props.js';
+import { fox } from './fox.js';
 import { deerLeaps, digger, cheeks, rubber, FERN, BUSH, LOG } from './forest-jokes.js';
 import { findSpots, inOval, plantAt, FERNCARD, TOADSTOOL, fallenLeaf } from './flora.js';
 import { E, C, piece } from './cut.js';
@@ -1035,9 +1036,30 @@ export default {
             [rx, mouthZ + 1.0, 1.3],
             [hwx - 1, hwz + 1.5, 2.0],
             [gx, gz, 2.0],
+            [CR[0] - 2.5, CR[1] - 0.9, 1.5], // (the fox's ferns, here and beyond the signpost)
+            [CR[0] + 2.1, CR[1] - 1.4, 1.2],
             [HARPIST[0], HARPIST[1] + 0.6, 1.8]
           ].some(([qx, qz, r]) => Math.hypot(x - qx, z - qz) < r)
       ),
+      // the fox and the wood mouse in the ferns at the back of the signpost's clearing, two beside the beech and one beyond the
+      // signpost: each fern, and from where it leaps at it (clear of the beech, the bushes, where her sister and the unicorn
+      // wait, and never where the photo button lies over the picture)
+      bosvos: fox(S, {
+        ferns: [
+          [-1.95, -1.55, -2.6, -0.5],
+          [-3.2, -0.95, -2.15, -0.75],
+          [1.75, -1.75, 2.65, -1.15]
+        ].map(([x, z, fx, fz]) => [CR[0] + x, CR[1] + z, CR[0] + fx, CR[1] + fz]),
+        rests: [
+          [-2.4, -0.75],
+          [2.2, -0.95],
+          [-1.9, 1.3]
+        ].map(([x, z]) => [CR[0] + x, CR[1] + z]),
+        behind: [
+          [-1.4, -2.3],
+          [0.6, -2.2]
+        ].map(([x, z]) => [CR[0] + x, CR[1] + z])
+      }),
       eekhoorn3: squirrel(S, SQ3[0], SQ3[1], 1.2, 'eekhoorn3', [SQ3[0] + 0.5, SQ3[1] - 0.2, 0.1])
     };
     // her feather at night: hide and seek through the wood to her nest in the old hollow tree (owlseek.js); the lantern

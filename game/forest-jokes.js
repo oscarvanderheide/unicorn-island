@@ -143,7 +143,7 @@ function take(S, c, j, others = () => false) {
   };
 }
 /** walks f to (x, z), round what is in the way; true once it is there */
-function walker(S, f) {
+export function walker(S, f) {
   let path = [],
     goal = null,
     late = 0;

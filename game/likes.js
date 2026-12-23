@@ -41,6 +41,7 @@ export const TASTE = {
   koe: { loves: ['bloem', 'mais'], act: 'gobble' },
   // the forest
   egel: { loves: ['appel'] },
+  bosvos: { loves: ['appel'] },
   eekhoorn: { loves: ['denappel'], act: 'twirl' },
   hert: { loves: ['appel', 'wortel'] },
   zwijn: { loves: ['denappel', 'appel', 'pompoen'], act: 'gobble' },
@@ -146,6 +147,8 @@ const KIND = {
     'konijn',
     'eekhoorn',
     'egel',
+    'bosvos',
+    'bosmuis',
     'otter',
     'aapje',
     'naaap',
