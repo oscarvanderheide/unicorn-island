@@ -748,6 +748,9 @@ fortune tellers ball will tell show us the cave."
   all, and the planks stay where she leaves them. Nothing announces from afar that it can be opened: opening it is the reveal.
   `S.gear.bridgeDown` keeps it down for the round; every new dream it is up again. A first game that has been in the forest already,
   and any start in the forest, finds it down. It is Oscar's exception to "no closed-off areas in the village" (2026-12-20).
-  Story point "The drawbridge: the keeper lets her", test `tests/t-paper-drawbridge.mjs` (`PART=shut|open|saves`).
+  Once open it is her own toy (Oscar, 2026-12-23: "we should also be able to raise the bridge again ourselves"): the wheel turns
+  both ways, by a finger round it, taps, or up and down on the stick. It stays where she leaves it (not saved: a new visit finds
+  it down), does not go up with her unicorn or sister on it, and the keeper lets it down when she is on the forest's side.
+  Story point "The drawbridge: the keeper lets her", test `tests/t-paper-drawbridge.mjs` (`PART=shut|open|again|saves`).
 - **The poles** along the village's two long bridges are solid, and she walks in a strip between them (`between` in `set-dorp.js`;
   Oscar: "i can just walk through them"). Test `tests/t-paper-bridgepoles.mjs`.

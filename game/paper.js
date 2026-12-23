@@ -6509,7 +6509,10 @@ canvas.addEventListener('pointerdown', e => {
     } // (unless the toy lets a few things of its own be tapped: the picnic's food)
     {
       const [hx, hy] = herOnScreen();
-      if (playing.touch && playing.touch(Math.hypot(e.clientX - hx, e.clientY - hy), e.clientX, e.clientY)) return;
+      const took = playing.touch && playing.touch(Math.hypot(e.clientX - hx, e.clientY - hy), e.clientX, e.clientY);
+      // (it may answer with something to drag, as S.drag's: the drawbridge's wheel, turned round with the finger)
+      if (took && took.move) dragging = { id: e.pointerId, d: took };
+      if (took) return;
     } // (a toy that takes the taps itself, given how far from her they are: the rocking unicorn)
     const [hx, hy] = herOnScreen();
     if (Math.hypot(e.clientX - hx, e.clientY - hy) < (playing.herself ?? 34)) {

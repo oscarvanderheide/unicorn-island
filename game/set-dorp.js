@@ -664,7 +664,7 @@ export default {
     // A tap on the narrow planks carries on to the far landing. A new tap can redirect her.
     S.groundTap((x, z) => {
       if (x < NORTH.x0 - 0.18 || x > NORTH.x1 + 0.18 || z < NORTH.z0 - 0.4 || z > NORTH.z1) return false;
-      if (gate.shut()) {
+      if (gate.closed()) {
         gate.ask();
         return true;
       }
