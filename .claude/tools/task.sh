@@ -62,12 +62,12 @@ if d['counted']:
     for l in d['lines']: print('  ' + l)
 PY
 }
-solid_check() {   # what is drawn is solid, and every place still in reach (game/footing.js, tests/solid.sh): about a minute, on roodnoot only
+solid_check() {   # what is drawn is solid, and every place still in reach (game/footing.js, tests/solid.sh): about a minute; on roodnoot, or as one run on the Mac while that is paused
   [ -n "$(git diff --name-only origin/main...HEAD -- game/ | grep -E '\.js$')" ] || return 0
   [ "${SOLID:-1}" = 0 ] && { say "note: shipped without the check of what is solid (SOLID=0)"; return 0; }
   local out r; out=$(ROOD=1 MAX=${SOLID_MAX:-240} sh tests/solid.sh 2>&1); r=$?
   [ $r = 0 ] && { printf '%s\n' "$out" | tail -1; return 0; }
-  [ $r = 2 ] && { say "note: what is solid was NOT checked (roodnoot out of reach, or too busy for four minutes): run sh tests/solid.sh later, and say so to Oscar"; return 0; }
+  [ $r = 2 ] && { say "note: what is solid was NOT checked (roodnoot out of reach, or no turn for it within four minutes): run sh tests/solid.sh later, and say so to Oscar"; return 0; }
   printf '%s\n' "$out" | grep -E 'FAIL|ERR|^solid'
   die "not shipped: a place she can no longer reach, or something new she can stand in (above; tests/t-paper-solid.mjs says how to read it). Move the thing, or mark what she is meant to walk through with userData.walkIn = true. If it is not yours and cannot wait: SOLID=0 .claude/tools/task.sh ship, and tell Oscar"
 }
