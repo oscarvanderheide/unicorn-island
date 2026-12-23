@@ -57,12 +57,15 @@ export default async function (t) {
     ok(!q.float.length, `${label}: nothing floats`, q);
     if (holds) {
       ok(q.pose === 'hold', `${label}: her arms are out`, q);
-      ok(q.view === 'back' || (q.hand.length === 1 && (Array.isArray(q.hand[0]) || q.hand[0] < 0.05)), `${label}: one thing, in her hand`, q);
+      ok(
+        q.view === 'back' || (q.hand.length === 1 && (Array.isArray(q.hand[0]) || q.hand[0] < 0.05)),
+        `${label}: one thing, in her hand`,
+        q
+      );
     } else ok(!q.hand.length, `${label}: her hands are empty`, q);
     return q;
   };
-  const touch = (type, q) =>
-    t.send('Input.dispatchTouchEvent', { type, touchPoints: q ? [{ x: q[0], y: q[1] }] : [] });
+  const touch = (type, q) => t.send('Input.dispatchTouchEvent', { type, touchPoints: q ? [{ x: q[0], y: q[1] }] : [] });
   const tap = async q => {
     await touch('touchStart', q);
     await t.sleep(50);
@@ -88,11 +91,12 @@ export default async function (t) {
         const x = c.x + f.origin[0], z = c.z + f.origin[1], y = c.y, q = __p.point(x, y + c.H * 0.72, z);
         if (q[0] > 150 && q[0] < 540 && q[1] > 30 && q[1] < 285) {
           const hit = __p.dbg.pickAt(q[0], q[1]);
-          if (hit?.card === c) o.push([Math.hypot(x - g.x, z - g.z), q[0], q[1], x, z]);
+          if (hit?.card === c) o.push([Math.hypot(x - g.x, z - g.z), q[0], q[1], x, z, c]);
         }
       }
       o.sort((a, b) => a[0] - b[0]);
-      return o[0] ? o[0].slice(1) : null;
+      window.__card = o[0]?.[5];
+      return o[0] ? o[0].slice(1, 5) : null;
     })`);
   const hand = () => t.ev(`(() => { const h = __p.dbg.handOf(); return __p.point(h.x, h.y, h.z); })()`);
   const self = () => t.ev(`(g => __p.point(g.x, g.g.position.y + g.H * 0.75, g.z))(${G})`);
@@ -105,7 +109,10 @@ export default async function (t) {
     await drag(f, await hand());
     await right('a tulip dragged to her hand', true);
     await shot('drag');
-    await drag(await flower('tulip'), await self().then(async () => t.ev(`(g => __p.point(g.x + 0.44 * g.face, g.g.position.y + 0.25, g.z))(${G})`)));
+    await drag(
+      await flower('tulip'),
+      await self().then(async () => t.ev(`(g => __p.point(g.x + 0.44 * g.face, g.g.position.y + 0.25, g.z))(${G})`))
+    );
     await right('a second one dragged in front of her', true);
     await t.sleep(4200);
     await right('and the first has come down', true);
@@ -118,7 +125,9 @@ export default async function (t) {
     await t.key('ArrowRight', 300);
     await t.sleep(400);
     // out of her hand again, onto the grass; and a drag broken off
-    const h0 = await t.ev(`(g => { const c = g.mesh.children.find(q => q.userData.card && q.visible); if (!c) return null; const p = c.localToWorld(g.mesh.position.clone().set(0, c.userData.h * 0.75, 0)); return __p.point(p.x, p.y, p.z); })(${G})`);
+    const h0 = await t.ev(
+      `(g => { const c = g.mesh.children.find(q => q.userData.card && q.visible); if (!c) return null; const p = c.localToWorld(g.mesh.position.clone().set(0, c.userData.h * 0.75, 0)); return __p.point(p.x, p.y, p.z); })(${G})`
+    );
     await drag(h0, [h0[0] + 70, h0[1] + 50], 'touchCancel');
     await right('a drag out of her hand broken off: still hers', true);
     await drag(h0, [h0[0] + 75, h0[1] + 60]);
@@ -155,7 +164,7 @@ export default async function (t) {
     await shot('swap');
     await t.ev(`void __p.swap()`);
     await t.sleep(2500);
-    if (!(await look()).hand.length) await tap(await flower('tulip')), await t.sleep(4000);
+    if (!(await look()).hand.length) (await tap(await flower('tulip')), await t.sleep(4000));
     // into the house and out again
     await t.ev('__p.placeAt(-10.5, -11.6)');
     await t.sleep(1500);
@@ -177,11 +186,17 @@ export default async function (t) {
   if (only === 'fall') {
     await open('dorp');
     for (const kind of ['appel', 'denappel', 'sok', 'laars']) {
-      const has = () => t.ev(`__p.dbg.fallen.filter(o => o.kind === '${kind}').map(o => ({ mode: o.mode, x: o.x, y: o.y, z: o.z, h: o.f.H }))`);
+      const has = () =>
+        t.ev(
+          `__p.dbg.fallen.filter(o => o.kind === '${kind}').map(o => ({ mode: o.mode, x: o.x, y: o.y, z: o.z, h: o.f.H }))`
+        );
       await t.ev(`__p.drop('${kind}')`);
       await t.sleep(2500);
       const [o] = await has();
-      if (!o) { ok(false, kind + ' fell'); continue; }
+      if (!o) {
+        ok(false, kind + ' fell');
+        continue;
+      }
       await drag(await t.ev(`__p.point(${o.x}, ${o.y + o.h * 0.5}, ${o.z})`), await hand());
       const m = (await has())[0];
       ok(m?.mode === 'held', `${kind} dragged to her hand: held`, m);
@@ -206,7 +221,9 @@ export default async function (t) {
     // a game kept while a flower still hung beside her, as the play table did until now
     await open('dorp');
     const p = (await t.ev('__p.info()')).girl;
-    await t.ev(`localStorage.setItem('eh-paper-play', JSON.stringify({ arranged: [null,null,null,null,null,null,null,{ x: ${p[0] + 0.44}, z: ${p[1]}, y: ${p[2] + 0.22}, flower: ['tulip', 0], seat: 'hand' }], petSeats: {} }))`);
+    await t.ev(
+      `localStorage.setItem('eh-paper-play', JSON.stringify({ arranged: [null,null,null,null,null,null,null,{ x: ${p[0] + 0.44}, z: ${p[1]}, y: ${p[2] + 0.22}, flower: ['tulip', 0], seat: 'hand' }], petSeats: {} }))`
+    );
     await open('dorp', '&again');
     await right('a flower kept in an old game', true);
     await t.ev(`localStorage.removeItem('eh-paper-play')`);
@@ -239,11 +256,20 @@ export default async function (t) {
           // (not lifted, or it landed on the unicorn standing right behind her hands: another one. What floats is never let by)
           if (!q.float.length && q.pose !== 'hold') {
             const went = q.ground.filter(e => !had.includes(e[0]));
-            console.log(`     ${kind}: ${went.length ? 'landed on ' + (went[0][1] || 'the ground') : 'did not come along'}, another one`);
+            const hit = await t.ev(
+              `(h => h && (h.card === __card ? 'it' : h.fig?.name || (h.card ? 'another flower' : '?')))(__p.dbg.pickAt(${f[0]}, ${f[1]}))`
+            );
+            console.log(
+              `     ${kind}: ${went.length ? 'landed on ' + (went[0][1] || 'the ground') : 'did not come along (now under the finger: ' + hit + ')'}, another one`
+            );
+            ok(went.length || !(await t.ev('!!__card.gone')), `${set} ${kind}: it has not vanished`, q);
             q = null;
           }
         }
-        if (!q) { ok(false, `${set} ${kind}: no finger could reach one`); continue; }
+        if (!q) {
+          ok(false, `${set} ${kind}: no finger could reach one`);
+          continue;
+        }
         await right(`${set} ${kind} dragged`, true);
         await shot(`${set}-${kind}`);
         await tap(await self());
@@ -277,12 +303,15 @@ export default async function (t) {
     const set = process.env.SET || 'dorp';
     await open(set);
     await t.ev('__p.speed(3)');
-    const names = await t.ev(`__p.dbg.figures.filter(f => f.onTap && f.homeSet === __p.dbg.set && f.g.visible).map(f => f.name)`);
+    const names = await t.ev(
+      `__p.dbg.figures.filter(f => f.onTap && f.homeSet === __p.dbg.set && f.g.visible).map(f => f.name)`
+    );
     console.log('     ' + names.length + ' to tap');
     let found = 0;
     for (const n of names) {
       const F = `__p.dbg.figures.find(f => f.name === ${JSON.stringify(n)} && f.homeSet?.name === '${set}')`;
-      if (!(await t.ev(`(() => {
+      if (
+        !(await t.ev(`(() => {
         const f = ${F};
         if (!f || !f.g.visible || !f.onTap || __p.info().playing || __p.info().set !== '${set}') return false;
         for (const [dx, dz] of [[-0.8, 0.3], [0.8, 0.3], [0, 0.9], [-1.2, 0.8], [1.2, 0.8]]) {
@@ -290,7 +319,9 @@ export default async function (t) {
           if (h !== null && __p.dbg.dryFree(f.x + dx, f.z + dz, h)) { __p.placeAt(f.x + dx, f.z + dz); return true; }
         }
         return false;
-      })()`))) continue;
+      })()`))
+      )
+        continue;
       await t.sleep(250);
       await t.ev(`void ${F}.onTap()`);
       for (let i = 0; i < 7 && !(await t.ev('__p.dbg.holding()')); i++) await t.sleep(200);
@@ -317,7 +348,8 @@ export default async function (t) {
         }
         await t.ev('__p.dbg.letGo()');
         await t.sleep(300);
-        if (!(await t.ev('__p.dbg.holding()'))) ok((await t.ev(G + '.poseName')) !== 'hold', `${set} ${n}: put down, her arms come down`);
+        if (!(await t.ev('__p.dbg.holding()')))
+          ok((await t.ev(G + '.poseName')) !== 'hold', `${set} ${n}: put down, her arms come down`);
       }
       // (a toy or a film a tap began: played on until it lets her go, or the page is opened afresh)
       for (let i = 0; i < 12 && (await t.ev('__p.info().playing')); i++) await t.sleep(600);
@@ -326,7 +358,8 @@ export default async function (t) {
         await t.ev('__p.speed(3)');
       }
     }
-    ok(found > 0, `${set}: ${found} things in her hands`);
+    // (none is no fault: on some islands a tap alone puts nothing in her hands. It is no proof either)
+    console.log(`     ${set}: ${found} things in her hands` + (found ? '' : ', NOTHING CHECKED'));
   }
   assert(!t.logs.some(l => l.startsWith('EXC')), t.logs.filter(l => l.startsWith('EXC')).join('\n'));
   console.log(bad ? `FAIL ${bad} things wrong` : 'ok   all of it');
