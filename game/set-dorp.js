@@ -54,7 +54,8 @@ import { cardField } from './cardfield.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
-import { paperBoat, reeds, rushes, nest } from './brook.js';
+import { paperBoat, reeds, rushes } from './brook.js';
+import { nestBirds } from './nestbirds.js';
 import { PEOPLE3, HOUSE_WALLS } from './people3.js';
 import { pen } from './pen.js';
 import { flock, bubbles } from './walkfx.js';
@@ -1757,11 +1758,14 @@ export default {
     // a nest of card on the sill of the window lady's other window, clear of her roof (on the gutter it was half inside
     // the roof: Oscar, 2026-12-21)
     const nw = HOUSES.raam.wins[1],
-      theNest = nest(
+      theNest = nestBirds(
         S,
         nw.at[0] + HOUSES.raam.out[0] * 0.24,
-        nw.at[1] - nw.h / 2 - 0.14,
-        nw.at[2] + HOUSES.raam.out[1] * 0.24
+        nw.at[1] - nw.h / 2 - 0.16,
+        nw.at[2] + HOUSES.raam.out[1] * 0.24,
+        HOUSES.raam,
+        HOUSES.raam.wins[0],
+        () => !!S.gear.tuin?.boxes?.raam
       );
     // a paper aeroplane on the lawn just north of the pond (it lay on the terrace by her house: Oscar, 2026-12-21, "move this
     // elsewhere ... the area with the pond"; toys.js)

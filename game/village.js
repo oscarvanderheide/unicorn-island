@@ -248,6 +248,7 @@ export function townhouse(S, x, y, z, o = {}) {
     x,
     z,
     w,
+    h,
     d,
     g,
     face,

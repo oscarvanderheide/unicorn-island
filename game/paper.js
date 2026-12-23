@@ -3097,6 +3097,8 @@ scene.add(gust.g);
     gust.curls.push(m);
   }
 }
+// (a lens with `calm`, S.lens: something small is going on close by, no gust now either: the nest, nestbirds.js)
+let calm = false;
 function stepWind(dt, stepped) {
   stepFloaters(dt);
   if (!set.seaAsk) {
@@ -3105,7 +3107,7 @@ function stepWind(dt, stepped) {
     return;
   }
   if (gust.t < 0) {
-    if (playing && playing.cinema) return;
+    if ((playing && playing.cinema) || calm) return;
     /* (no gust starts across a story's film: its dark curls drew the eye away) */ gust.next -= dt;
     if (gust.next > 0) return;
     gust.t = 0;
@@ -3115,7 +3117,7 @@ function stepWind(dt, stepped) {
     gust.next = 24 + Math.random() * 22;
     sfx.gust();
   }
-  if (playing && playing.cinema && gust.t < 5.6) gust.t = 5.6; // (one on its way when a film starts fades away)
+  if (((playing && playing.cinema) || calm) && gust.t < 5.6) gust.t = 5.6; // (one on its way when a film starts fades away)
   const before = gust.x;
   gust.t += dt;
   gust.x += 8.5 * dt;
@@ -8649,6 +8651,7 @@ function frame(now) {
     else if (cam.fx > 0.995 && cam.fz > 0.995) anchored = false;
     const holdAt = lens?.anchor ? [lens.ax, lens.az] : anchored && shot.fx === 1 && shot.fz === 1 ? [cam.ax, cam.az] : null;
     if (lens?.anchor && cam.fx > 0.995 && cam.fz > 0.995) [cam.ax, cam.az] = holdAt;
+    calm = !!lens?.calm;
     lens = null;
     if (reveal && ((playing && playing.shot) || flight.on)) reveal = null;
     if (reveal && (reveal.t += dt) > REVEAL.hold + REVEAL.glide) reveal = null;
