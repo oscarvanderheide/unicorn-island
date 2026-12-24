@@ -295,7 +295,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
     // (onto an animal: tied on)
     const near = riders
       .map(r => [r, S.onScreen(r.f.x, (r.f.y || 0) + (r.f.airUp || 0) + r.f.H * 0.5, r.f.z)])
-      .filter(([r]) => r.f !== b.who && r.f.g.visible)
+      .filter(([r]) => r.f !== b.who && (r.f.g || r.f.mesh)?.visible !== false)
       .map(([r, p]) => [r, Math.hypot(p[0] - q.x, p[1] - q.y)])
       .sort((a, c) => a[1] - c[1])[0];
     if (near && near[1] < 60) give(b, near[0].f);
@@ -389,7 +389,8 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
         (a, i) => a.b && { i, size: +a.b.size.toFixed(2), at: S.onScreen(a.b.x, a.b.y + a.b.size * SIZE * 0.5, a.b.z) }
       ),
       bunch: with_(girl).map(b => S.onScreen(b.x, b.y + SIZE * 0.5, b.z)),
-      riders: riders.map(r => [r.f.name, lift(r.f), +r.h.toFixed(2), r === guest])
+      riders: riders.map(r => [r.f.name, lift(r.f), +r.h.toFixed(2), r === guest]),
+      where: riders.map(r => S.onScreen(r.f.x, (r.f.y || 0) + (r.f.airUp || 0) + r.f.H * 0.5, r.f.z))
     }),
     /** (for the test: `n` full balloons for whoever has this name) */
     tie(name, n = 1) {
@@ -401,6 +402,10 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
         give(b, r.f);
       }
       return !!r;
+    },
+    /** (for the test: whoever has this name loses them all) */
+    loose(name) {
+      riders.filter(r => r.f.name === name).forEach(r => with_(r.f).forEach(letGo));
     },
     /** (for the test: a full balloon in her hand) */
     get() {
