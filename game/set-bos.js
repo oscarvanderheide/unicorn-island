@@ -35,6 +35,7 @@ import { way, ground } from './paths.js';
 import { playTable } from './play-table.js';
 import { forestLife } from './forest-life.js';
 import { woodland } from './woodland.js';
+import { gnomeTower } from './gnometower.js';
 import { TRAIL, mockTrail, mockArea, mockRing } from './trailmock.js';
 import { crossing } from './crossing.js';
 import { picnic } from './picnic.js';
@@ -710,7 +711,7 @@ export default {
         Object.entries({
           beech: [1.9, -0.7, 0.6],
           oak: [0.1, -0.6, 0.9],
-          bluebells: [0.6, 0.1, 0.55],
+          bluebells: [-0.1, 0.75, 0.35], // (clear of where the gnomes' tower stands)
           fawn: [0.8, 0.3, 0.7],
           cabin: [0.8, 1.0, 0.45],
           nook: [1.5, -0.4, 0.45],
@@ -729,6 +730,13 @@ export default {
 
     /* ---------------- the wood: thick between the rooms, low on each room's camera side ---------------- */
     // where the tests and the toys stand her: kept clear of trunks
+    // the gnomes' homes at the back rim of the bluebells' glade, the biggest one's first (gnometower.js)
+    const GNOMES = [
+      [-2.2, -1.75],
+      [-0.4, -2.25],
+      [0.85, -2.0],
+      [2.1, -1.65]
+    ].map(([dx, dz]) => [BELLS[0] + dx, BELLS[1] + dz]);
     const KEEP = [
       [nx + 2.6, nz + 0.4],
       [nx + 1.2, nz + 0.4],
@@ -908,6 +916,8 @@ export default {
         // (where the rock has grown since the wood was laid: no pine, and the ones after it keep their looks; and between
         // the cave's camera and the rock's north end, no higher than the camera's line to the rock's middle)
         if (inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < 0.5) continue;
+        // (nor where the gnomes' trees stand)
+        if (GNOMES.some(([hx3, hz3]) => Math.hypot(x - hx3, z - hz3) < 1.05)) continue;
         const hh = Math.min(h, rockCap(x, z));
         if (hh < 0.95) continue;
         TREEPTS.push([x, z]);
@@ -1282,23 +1292,30 @@ export default {
       stump: [CR[0] - 4.6, CR[1] + 2.6],
       fern: [CR[0] + 1.9, CR[1] + 3.2]
     });
-    // The owl's hiding tree keeps its own tap.
     const wood = woodland(
       S,
-      loosePines.filter(t => !OWL_HIDES.some(q => q[3] === t)),
       FAIRY,
       riseAt,
       {
         hedgehog: live.egel,
         nook: [nx, nz],
         heapAt: HEAP,
-        butterfly: flies.vlinder1,
-
         perchTree: cabinTree,
         leaves,
         heap: 2
       }
     );
+    const gnomes = gnomeTower(S, {
+      homes: GNOMES,
+      // (where the tower stands: beside her as she comes in, else further back or west)
+      spots: [
+        [1.1, 0.0],
+        [0.0, -0.9],
+        [-1.4, 0.1]
+      ].map(([dx, dz]) => [BELLS[0] + dx, BELLS[1] + dz]),
+      ground: riseAt,
+      flutter: (x, z) => flies.vlinder1.visit(...S.at([x, z]), 0.25)
+    });
     const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f]);
     // The bells lead from the sleeping pines to the beech.
     const BLUES = (() => {
@@ -1410,6 +1427,7 @@ export default {
       step: e => {
         smiles(e.dt);
         wood.step(e);
+        gnomes.step(e);
         leaves.step(e);
         hoots.step(e);
         cross.step(e);
@@ -1446,6 +1464,7 @@ export default {
         },
         vuurvliegjes: glow,
         woodland: wood,
+        kabouters: gnomes,
         bladeren: leaves,
         playTable: table,
         bugs,

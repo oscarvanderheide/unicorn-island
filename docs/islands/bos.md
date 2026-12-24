@@ -58,6 +58,7 @@ Later, with the baby unicorn:
 
 - Leaf piles to jump in, puffballs, ferns that swish, bluebells that ring, six berry plants whose berries colour her footsteps (yellow then blue makes green).
 - The harpist's concert: animals come and sit round her. The picnic, where they come one by one.
+- The gnomes by the bluebells: a tap at a door, and its gnome climbs on top of the others. The doors are small, the place to tap is the whole foot of the tree. Small on big holds; a much bigger one on a small one brings it down at once. With all four up the top one lifts his hat to her, they tumble, and get up in each other's hats. A flower more by the doors each time, up to three. A tap on the tower makes it wobble, two make it fall. Test: `tests/t-bos-gnomes.mjs`.
 - Hide and seek with her sister round the beech. The treehouse and the zipline to the village.
 - One bug in every clearing, each with its own trick; the fox and the mouse; the boars; the fawn that comes along.
 
@@ -80,7 +81,7 @@ Older layouts and inventories: [history/bos.md](../history/bos.md).
 | The oak's glade | A treehouse, and the zipline to the village | **Oak**, grass: ladder, platform, the zipline's start, a squirrel at the foot | climbing up and the ride down; the lawn by the tree, where the squirrel digs |
 | The witch's garden | The witch's hut and yard, a little green and dim under the pines. The witch keeps it, badly (`witchhut.js`) | **Pot**, dark green ground: the fire, the witch, the potion's things. **Hut**, darker moss: crooked lilac boards, plum shingles with moss and pale glowing toadstools, a cloth patch, always lit windows. On its east corner the mishap, to be read at a glance: a bottle of growing potion fell over, a vine shot up out of the puddle, and a pumpkin went through the roof. The broom stands at the yard's west edge | the potion; nothing of the hut stands west or south of the door, where the films are |
 | The hedgehog's nook | A sheltered corner where leaves blow together. The hedgehog's | **Leaf heap**, grass: the hedgehog, a fern, fallen leaves among the trunks | the jump that wakes the hedgehog |
-| The bluebells | A flowery bend in the wood. No keeper | **Bluebells**, grass: the butterfly | picking |
+| The bluebells | The gnomes' doorsteps, in a flowery bend in the wood. Four gnomes live here (`gnometower.js`) | **Their homes**, grass, along the back rim: three fat old trees and a stump, each with a little door in the colour of its gnome's hat. **Bluebells**, grass: the butterfly | the gnomes' tower, east of the middle; picking |
 | The boars' glade | A boar family's clearing. The piglets', no mother seen | **Piglets**, grass: the red toadstool. **Golden tree**: the boar rubs its side on it and its leaves come down on the piglets. No mud | the leaves |
 | The owl's nest | A hollow tree. The owl's, kept as a secret | **Tree**, grass: the hollow with its rim, the branch to sit on | finding it |
 | The south-west jetty | A landing of round logs | **Jetty**, bare shore grass: mossy posts | the boat |

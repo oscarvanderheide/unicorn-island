@@ -73,6 +73,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | treehouse squirrel | from the chair to a bough, on to the zipline's grip, and home, one further a tap; picks the witch's acorn (`potion.js` acornStore) | own |
 | boar (zwijn) and two piglets | rubs its side on its tree: first leaves on the piglets; a long rub, and only two snouts stick out of the heap; they shake it off; dig up a mushroom | own |
 | fox (bosvos) and wood mouse (bosmuis), the signpost's clearing | mousing: a tap on it or on one of its three ferns: listens, gathers, a high leap, nose first into the fern, only legs and brush out; comes up with a frond on its head while the mouse looks on. The next: the mouse climbs up it and sits on its head, it looks left and right. The next: looks up, curls up, the mouse on its back. The next: one eye open, the mouse runs, it stretches. No unicorn in it (`fox.js`) | own |
+| four gnomes (kabouters), the bluebells | out of their little doors and on top of each other, until the top one is as tall as she is and lifts his hat; they tumble and get up in each other's hats; big on small gives way at once | own |
 | witch, harpist, woodpecker | their stories, the concert, the stuck beak | own |
 | red ladybird (lieveheersbeestje0), the beech | a leap, twice head over heels; all of these creep about, do their trick where they are, and go on | own |
 | yellow ladybird (1), the oak | plays dead: tips on its back, legs up, peeps left and right; paddles, rocks, pops upright | own |
