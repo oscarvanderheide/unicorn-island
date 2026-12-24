@@ -11,6 +11,8 @@ of the game, and at the top the stars, mama, the feast and home to bed.
   mean (`puzzle-design`). After the last key nothing is difficult any more: the ending is only reward, and takes its time.
 - Everything earned stays earned: gates stay open, puzzles stay toys.
 
+The waterfall pans and the floating duck keep moving from afar. Their sounds stay within seven steps of their own water and fall quiet in flight.
+
 ## The story here
 
 Bubble = what is in the thought bubble.
