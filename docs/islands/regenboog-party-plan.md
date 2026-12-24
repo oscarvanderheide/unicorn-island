@@ -206,6 +206,10 @@ Each step can be played, and the story can be finished after each one.
 
 1. **Two tries, in a page of their own, without decoration:** the folding cake (does it look like paper when it opens?) and the
    chutes (can a finger do it on a phone?). Show Oscar both before going on.
+   Built 2026-12-24 in `tests/islands/tries/` (`cake.html`, `sweets.html`; `build.mjs <outdir>` makes the page Oscar plays:
+   https://claude.ai/artifact/F2V6LcHNdeHtHDvvbjTiSQ). `lanterncake.js` (`cake.pose(ks, lean)`) is meant to move into the game.
+   Learned: taps while the cake folds down must do nothing, or a tapping child keeps it popping up; the star leans with the
+   top tier. Not checked: a real phone, the sounds. Awaiting Oscar.
 2. **The square:** flat cake, joke, bear, table. The places not yet built have their things on the table already.
 3. **The high point:** up, star, dark, surprise, fall. Until the train is there, the cake folds up under them to bring them down.
 4. **The train.**
