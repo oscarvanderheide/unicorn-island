@@ -218,6 +218,9 @@ Each step can be played, and the story can be finished after each one.
      the paper works are built. New in a save is only `gear.wrapped`. Until the present is open (`gear.babyFell`, an old name that
      saves have) nothing is kept, so a game closed halfway begins again at the bear, wrapped parcel and all.
    - The cake is swapped for the stage in the dark: nobody sees a cake before it erupts.
+   - One glance must be enough to see who is there and what to do: the camera looks down on them, so plain ground lies behind whoever
+     matters; few things in view, one thing at a time. The honey bear and the cubs hide behind the houses until the surprise, and again
+     during the present; four guests, off to the sides; nobody looks out of the cake's doors while the present is opened.
    - The bear stands on the stage's right at the party, the guests on the left and behind him.
    - After the films the cake stays tall. The next dream folds it into its stage again.
 3. **The train.** After the guests and the hats it takes all three down, the baby in the last carriage: `game/partytrain.js`, test

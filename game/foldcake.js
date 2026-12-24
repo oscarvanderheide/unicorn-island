@@ -152,15 +152,16 @@ export function foldingCake(S, x, z, bearAt, mama) {
   lolly.thing = true;
   lolly.with = bear;
   bear.setFrame(SHUT);
-  S.solid({ x: bearAt[0], z: bearAt[1], r: 0.72, of: ['gombeerlolly'] });
+  S.solid({ x: bearAt[0], z: bearAt[1], r: 0.72, of: ['gombeerlolly', 'gombeer'] });
   // what he has behind his back: the star, later the parcel with the star glowing through it
   const star = skyStar(S, 'verloren-ster-taart', 0.95),
     parcel = S.figure('sterpakje', { ...PARCEL, size: 1.05 }),
-    box = S.figure('grote-knop', { ...BUTTON, size: 0.85 });
+    box = S.figure('grote-knop', { ...BUTTON, size: 1.1 });
   for (const f of [parcel, box]) {
-    f.thing = f.fx = true;
+    f.thing = f.fx = f.finger = true;
     f.g.visible = false;
   }
+  star.f.finger = true;
   const clue = [
     ['snoep', SWEET, 0.8],
     ['ballon', BALLOON, 1.05],
@@ -216,7 +217,9 @@ export function foldingCake(S, x, z, bearAt, mama) {
     wraps = -1,
     evening = false,
     asks = null,
-    holding = false;
+    holding = false,
+    calm = false,
+    nobody = false; // nobody looks out of the cake's little doors: they would draw the eye
   const giggle = () => {
     shake = 1;
     quiet = 11 + Math.random() * 6;
@@ -279,7 +282,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
       px = bear.x + out,
       py = 0.62 + 0.12 * hide + Math.sin(time * 1.7) * 0.02 + bear.lift,
       pz = bear.z - 0.22,
-      pulse = 0.75 + 0.25 * Math.sin(time * 2.4);
+      pulse = 0.9 + 0.3 * Math.sin(time * 2.4);
     if (wraps >= 0) {
       // he works at it with his back to us: the light comes out all round him
       const k = ease((wraps - 1.4) / 0.8) * (1 - 0.5 * ease((wraps - 5) / 1));
@@ -300,7 +303,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
       y: py + (wrapped ? 0.2 : 0),
       z: pz - (wrapped ? 0.04 : 0),
       spin: 0.12 + shake * 0.2 * Math.sin(time * 20),
-      size: wrapped ? 0.6 : 1,
+      size: wrapped ? 0.8 : 1,
       glow: pulse
     });
     parcel.g.visible = wrapped;
@@ -339,7 +342,8 @@ export function foldingCake(S, x, z, bearAt, mama) {
     shake = Math.max(0, shake - dt * 0.9);
     if (party) {
       if (state !== 'lift') {
-        if (bear.frame !== (holding ? GIVES : GLAD)) bear.setFrame(holding ? GIVES : GLAD);
+        if (bear.frame !== (holding ? GIVES : calm ? LOOKS : GLAD))
+          bear.setFrame(holding ? GIVES : calm ? LOOKS : GLAD);
         if (!S.playing()) bear.lean += (Math.sin(time * 2) * 0.04 - bear.lean) * Math.min(1, dt * 5);
       }
       lolly.lean = 0;
@@ -419,6 +423,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
     if (pressed) return;
     pressed = true;
     box.setFrame(1);
+    box.mat.emissiveIntensity = 0;
     box.hopV = 0;
     sfx.click();
     sfx.thud(0.5);
@@ -454,7 +459,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
     touch(d, px, py) {
       if (toy.ph !== 'button') return null;
       const p = S.fingerAt(px, py, new THREE.Vector3(box.x, 0, box.z));
-      if (p && Math.hypot(p.x - box.x, p.y - box.y - 0.4) < 0.95) press();
+      if (p && Math.hypot(p.x - box.x, p.y - box.y - 0.5) < 1.1) press();
       else {
         // (beside it: he holds it out once more)
         box.hopV = 1.6;
@@ -498,7 +503,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
         toy.ph = 'stage';
         t = 0;
         toy.look = [cx + 1.7, cz + 0.6];
-        Object.assign(shot, { span: 9.8, ly: 1.05, rise: 0.13, riseTall: 0.2 });
+        Object.assign(shot, { span: 9.8, ly: 1.0, rise: 0.4, riseTall: 0.42 });
         return;
       }
       if (toy.ph === 'stage') {
@@ -519,11 +524,18 @@ export function foldingCake(S, x, z, bearAt, mama) {
           s = k * (1 + 0.3 * Math.sin(k * Math.PI));
         box.g.visible = true;
         box.g.scale.setScalar(Math.max(0.001, s));
-        box.x = bear.x - 1.12;
+        box.x = bear.x - 1.2;
         box.z = bear.z + 0.12;
         // (it bobs a little on his paw: there it is)
         box.floatY = box.y = 1.12 + Math.sin(t * 3.2) * 0.035;
         box.lean = Math.sin(t * 3.2 + 1) * 0.03;
+        // (it is evening: the button has a light of its own, slowly brighter and dimmer)
+        if (box.mat.emissiveMap !== box.mat.map) {
+          box.mat.emissiveMap = box.mat.map;
+          box.mat.emissive.set('#ffffff');
+          box.mat.needsUpdate = true;
+        }
+        box.mat.emissiveIntensity = 0.42 + 0.16 * Math.sin(t * 3.2);
         if (at(2.8) || at(5.4)) {
           box.hopV = 1.7;
           sfx.squeak();
@@ -615,9 +627,11 @@ export function foldingCake(S, x, z, bearAt, mama) {
     party = found = true;
     t = 0;
     toy.ph = 'gather';
-    toy.look = [cx + 1.6, cz + 1.4];
+    toy.look = [cx + 1.5, cz + 2.9];
     toy.rate = 1.2;
-    Object.assign(shot, { span: 11.5, tall: 9, ly: 1.15, rise: 0.16, riseTall: 0.22, dof: 0.2 });
+    Object.assign(shot, { span: 12.5, tall: 9.5, ly: 1.0, rise: 0.42, riseTall: 0.45, dof: 0.2 });
+    // (the bears round the square run and hide: only the four of them are left, till the surprise)
+    S.shared.hush = true;
     sfx.giggle();
     S.play(toy);
     sisterCome(S, me, [cx - 0.5, cz + 4.4]);
@@ -669,6 +683,10 @@ export function foldingCake(S, x, z, bearAt, mama) {
     /** in the film: one arm held out, or both up */
     pose(how) {
       holding = how === 'gives';
+      calm = how === 'calm';
+    },
+    doors(on) {
+      nobody = !on;
     },
     tall,
     reachFor: climb,
@@ -682,7 +700,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
       wraps: +wraps.toFixed(1),
       wrapped: !!gear.wrapped,
       frame: bear.frame,
-      button: toy.ph === 'button' && state === 'lift' ? [box.x, box.y + 0.42, box.z] : null,
+      button: toy.ph === 'button' && state === 'lift' ? [box.x, box.y + 0.52, box.z] : null,
       ks: ks.map(k => +k.toFixed(2)),
       top: state === 'flat' ? HIGH : +onIt(0, 0).y.toFixed(2)
     }),
@@ -717,7 +735,11 @@ export function foldingCake(S, x, z, bearAt, mama) {
       // eyes behind the little doors blink, not all at once
       cake.tiers.forEach((q, i) =>
         q.doors.forEach((d, k) =>
-          cake.look(i, k, (time * 0.9 + i * 1.7 + k * 2.3) % 4.1 < 0.14 ? 2 : (i * 3 + k) % 4 === 1 ? 1 : 0)
+          cake.look(
+            i,
+            k,
+            nobody ? 1 : (time * 0.9 + i * 1.7 + k * 2.3) % 4.1 < 0.14 ? 2 : (i * 3 + k) % 4 === 1 ? 1 : 0
+          )
         )
       );
     }

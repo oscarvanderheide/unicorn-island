@@ -17,17 +17,12 @@ const ease = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k)),
 // who comes, where from and where to: [name, from, to, delay, its drawing when it is glad], in steps from the cake's middle: close
 // groups to the left and the right of it, the front open where she walks
 const GUESTS = [
-  // (from behind the wood, round the end of the party table)
-  // on the left, by the table: the candyfloss lady, the monkey at her cart, the snail
-  ['suikerspin', [-8.6, -5.2], [-7.9, -0.7], 0.8],
-  ['aapje', [-8.2, -5.0], [-7.2, -0.2], 0.35, 1],
-  ['lollyslak', [-8.9, -5.8], [-7.9, 0.7], 0.65],
-  // close by the cake on its left: the sheep, and the parrot who drums to the tune
-  ['spekschaap1', [-2.2, -2.4], [-3.3, 1.7], 0, 3],
-  ['papegaai', [-6.0, -6.6], [-4.5, 1.9], 0.45, 1],
-  // and on the right, behind the bear, the tall ones
+  // few, so that each is seen: on the left the sheep, and the parrot who drums to the tune
+  ['spekschaap1', [-4.2, -4.4], [-5.0, 0.9], 0, 3],
+  ['papegaai', [-6.0, -6.6], [-6.5, 1.5], 0.45, 1],
+  // on the right, behind the bear, the flamingo and the monkey
   ['flamingo', [5.2, -5.6], [5.9, 0.6], 0.2],
-  ['alpaca', [6.4, -6.2], [7.3, 0.1], 0.5, 3]
+  ['aapje', [6.4, -6.2], [7.2, 1.0], 0.5, 1]
 ];
 
 /** cake: foldcake.js; table: partytable.js */
@@ -277,6 +272,7 @@ export function partyNight(S, cake, table) {
     /** everybody jumps out */
     surprise() {
       here = fest = true;
+      S.shared.hush = false;
       for (const q of guests) q.t = 0;
       cheer = 9;
       falls = 16;
@@ -315,6 +311,7 @@ export function partyNight(S, cake, table) {
       hushTo = 0;
       shine = shineTo = 0;
       over = began = fest = false;
+      S.shared.hush = false;
       from = null;
       falls = fallen = 0;
       flakes.visible = false;

@@ -224,9 +224,9 @@ export function mamaFlies(S, onIsland, hill, table) {
     shot: {
       span: 8.2,
       tall: 9,
-      rise: 0.16,
-      riseTall: 0.2,
-      ly: 0.85,
+      rise: 0.45,
+      riseTall: 0.45,
+      ly: 0.95,
       fy: 1,
       fx: 1,
       fz: 1,
@@ -246,11 +246,12 @@ export function mamaFlies(S, onIsland, hill, table) {
     comingT = 0,
     callT = 0;
   const lawnSpots = () => ({
-      uni: [cx + 0.7, cz + 4.0],
-      girl: [cx - 0.75, cz + 4.1],
-      zus: [cx - 1.8, cz + 4.1]
+      // (well clear of the cake: the plain ground of the square is behind them)
+      uni: [cx + 0.7, cz + 5.1],
+      girl: [cx - 0.75, cz + 5.2],
+      zus: [cx - 1.8, cz + 5.2]
     }),
-    BEAR = [cx + 3.2, cz + 3.5];
+    BEAR = [cx + 3.1, cz + 4.6];
   // her sister, while this film has her (sister.js)
   const sis = () => (sisterMine(S, me) ? S.zus() : null);
 
@@ -300,9 +301,11 @@ export function mamaFlies(S, onIsland, hill, table) {
     t = 0;
     from = [hill.bear.x, hill.bear.z];
     hill.hands(true);
-    film.look = [cx + 0.8, cz + 3.9];
+    hill.doors(false);
+    S.shared.hush = true;
+    film.look = [cx + 0.8, cz + 5.0];
     film.rate = 1;
-    Object.assign(film.shot, { span: 9, tall: 7, ly: 0.95, rise: 0.17, riseTall: 0.22, dof: 0.2 });
+    Object.assign(film.shot, { span: 7.8, tall: 7, ly: 0.85, rise: 0.5, riseTall: 0.5, dof: 0.2 });
     S.play(film);
   };
   const gift = (x, y, z, spin = 0, size = 1) => {
@@ -353,12 +356,15 @@ export function mamaFlies(S, onIsland, hill, table) {
       sfx.whoosh();
     }
     if (in_(G.gives, G.there)) {
+      // (from behind his back onto his paw, held out a moment, and down in front of her)
       const k = (t - G.gives) / (G.there - G.gives),
-        e = ease(k);
+        e = ease(k / 0.3),
+        f = ease((k - 0.5) / 0.5),
+        paw = [BEAR[0] - 1.2, 1.12, BEAR[1] - 0.12 + 0.2 * e];
       gift(
-        mix(BEAR[0] + 0.9, spot[0], e),
-        mix(0.7, 0.02, k) + Math.sin(k * Math.PI) * 1.5,
-        mix(BEAR[1] - 0.2, spot[1], e),
+        mix(mix(BEAR[0] + 0.9, paw[0], e), spot[0], f),
+        mix(mix(0.7, paw[1], e), 0.02, f) + Math.sin(f * Math.PI) * 0.5,
+        mix(paw[2], spot[1], f),
         0.12 - e * 0.12
       );
     }
@@ -425,10 +431,10 @@ export function mamaFlies(S, onIsland, hill, table) {
     // the lamps lower; over the houses, far away: her mama
     if (at(G.up)) {
       party.hush(true);
-      film.look = [cx - 1.6, cz + 3.4];
+      film.look = [cx - 1.5, cz + 4.5];
       film.rate = 0.7;
-      Object.assign(film.shot, { span: 17, tall: 13, ly: 3.0, rise: 0.03, riseTall: 0.05, dof: 0 });
-      sky.place([cx - 7.4, 5.0, cz - 13], 1.15, [cx - 1, cz + 16]);
+      Object.assign(film.shot, { span: 24, tall: 15, ly: 3.2, rise: 0.03, riseTall: 0.05, dof: 0 });
+      sky.place([cx - 4.6, 7.4, cz - 13], 1.25, [cx - 1, cz + 16]);
     }
     const beat = 0.5 + 0.5 * Math.sin((t - G.mama) * 3.6);
     if (t >= G.up && t < G.end) {
@@ -444,9 +450,11 @@ export function mamaFlies(S, onIsland, hill, table) {
     // her baby turns: she wants to bring it to her
     if (at(G.cloud - 0.3)) {
       for (const f of [girl, z, u]) if (f) ((f.view = 'side'), (f.face = f === u ? -1 : 1));
-      film.look = [cx - 0.6, cz + 3.7];
-      Object.assign(film.shot, { span: 12.5, ly: 2.1 });
+      film.look = [cx - 0.2, cz + 5.0];
+      film.rate = 1.1;
+      Object.assign(film.shot, { span: 8, tall: 7, ly: 0.9, rise: 0.45, dof: 0.15 });
     }
+    if (at(G.cloud)) hill.pose('calm');
     if (at(G.cloud)) keyB.show(G.try1 - G.cloud - 0.5, headOf, u.H * 0.82, 1);
     // she flaps as hard as she can: a little, and then a hoof's height off the ground
     const flies = (a, b, high) => {
@@ -624,6 +632,8 @@ export function mamaFlies(S, onIsland, hill, table) {
       S.save();
       S.morning();
       unpark();
+      hill.doors(true);
+      S.shared.hush = false;
       if (S.playing() === film2) S.stopPlay();
       sisterHome(S, me, -1);
     }
@@ -661,6 +671,18 @@ export function mamaFlies(S, onIsland, hill, table) {
         f.floatY = f.y = hill.TOP;
       });
       train.ride(() => sis() && sisterHome(S, me, -1));
+    },
+    /** (for a test: the present at once, the three of them down from the train) */
+    presentNow() {
+      hill.tall();
+      party.lamps(true, true);
+      party.ready();
+      party.surprise();
+      party.hatsFrom([cx, 2, cz + 3]);
+      sisterCome(S, me, [cx - 2.2, cz + 3.4]);
+      [girl.x, girl.z] = [cx - 1, cz + 3.6];
+      [S.uni.x, S.uni.z] = [cx + 0.6, cz + 3.9];
+      present();
     },
     /** (for a test: on to this second of the film on the square) */
     seek(to) {
