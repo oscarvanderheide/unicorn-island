@@ -12,7 +12,8 @@ import { cottage } from './biscuit-cards.js';
 const W = 7.5,
   D = 3,
   H = FLOOR / 100 + 0.1,
-  SPAN = 7.9;
+  SPAN = 7.9,
+  LENS = 17;
 
 export default {
   name: 'snoepwerk',
@@ -27,8 +28,8 @@ export default {
       floor: '#e6b583',
       boards: '#d39c68',
       wall: '#f7dcc0',
-      side: '#eab98c',
-      dark: '#4a3030',
+      side: '#f6d9b4',
+      dark: '#8a5a4a',
       windows: WINDOWS,
       sky: '#a9dbe2',
       door: 'snoepwerk',
@@ -36,16 +37,19 @@ export default {
       arrive: () => {
         S.girl.lift = 0;
         S.girl.poseName = null;
+        S.girl.view = 'front';
         // (first she sees where she is; then the picture goes up to the dough)
         B.view.y = 1e4;
         B.view.look = 1.6;
       }
     });
+    // (nor do its walls: a doll's house stands open to the light)
+    root.traverse(o => o.isMesh && (o.castShadow = false));
     // the square's houses through the windows
     for (const [cx, cy, , h] of WINDOWS)
-      put(cottage(0.62, '#58afac', '#f6cf8f'), cx + 0.12, cy - h / 2 - 0.04, -D / 2 - 0.08);
+      put(cottage(0.62, '#58afac', '#f6cf8f'), cx + 0.08, cy - h / 2 - 0.02, -D / 2 - 0.08);
     const room = worksRoom(root, D),
-      day = S.lamp(0, '#ffe2b4', 6, 1),
+      day = S.lamp(0, '#fff0d8', 7, 1),
       hot = S.lamp(1, '#ff9a4a', 2.6, 1.4);
 
     /* her finger: more than one may be busy at a time, so the bakery takes its own before the game does */
@@ -112,12 +116,17 @@ export default {
           return;
         }
         B.view.h = (SPAN * 100 * innerHeight) / innerWidth;
-        B.view.foot = FLOOR + 14;
+        B.view.foot = FLOOR + 40;
         if (!still) B.tick(Math.min(0.1, dt));
         B.view.y = B.clamp(B.view.y, 0, Math.max(0, B.view.foot - B.view.h));
         glow = room.step(dt);
         const mid = B.view.y + B.view.h / 2;
-        S.lens({ ly: Y(mid) - 0.5, glide: 5 });
+        // (from far off with a long lens: what lies a little deeper stays where it belongs beside the ball's way)
+        S.lens({
+          ly: Y(mid) - 0.5,
+          glide: 5,
+          dist: SPAN / 2 / (Math.tan((LENS * Math.PI) / 360) * (innerWidth / innerHeight))
+        });
         day.intensity += (2.2 - day.intensity) * Math.min(1, dt * 4);
         day.position.set(0.4, Y(mid - 40), 1.7);
         hot.position.set(X(628), Y(520), 0.35);
@@ -149,7 +158,7 @@ export default {
           tall: SPAN,
           rise: 0.07,
           riseTall: 0.07,
-          fov: 17,
+          fov: LENS,
           dof: 0.25,
           range: 4,
           min: 3

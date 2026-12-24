@@ -49,8 +49,8 @@ export default async function (t) {
   await t.ev(`__w.view.look = 9; __w.view.y = 9999`);
   await t.sleep(1500);
   await shot('6-shop-again');
-  await t.ev(`(p => __p.walkTo(p[0], p[1] + 1.2))(__p.places('snoepwerk').start)`);
+  await t.ev(`(p => __p.walkTo(p[0], p[1] + 0.68))(__p.places('snoepwerk').start)`);
   await t.sleep(3000);
-  ok((await t.ev('__p.state().set')) === 'regenboog', 'out over the mat, on the square');
+  ok((await t.ev('__p.info().set')) === 'regenboog', 'out over the mat, on the square');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 6)));
 }

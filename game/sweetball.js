@@ -711,6 +711,7 @@ function follow(dt) {
     held.y += d;
   }
 }
+let acc = 0;
 function tick(dt) {
   acc += dt;
   while (acc > 0) {

@@ -13,8 +13,8 @@ export const Y = y => (FLOOR - y) / 100;
 /** the cream edge of every card in here, in the flat measure */
 const EDGE = 2.4;
 export const HUE = {
-  biscuit: '#e2994f',
-  biscuitDark: '#c67c3c',
+  biscuit: '#ebb273',
+  biscuitDark: '#cf8f4f',
   icing: '#fff1d2',
   copper: '#c8733f',
   copperLight: '#e8a470',
@@ -66,11 +66,10 @@ export function part(draw, box, z = 0, o = {}) {
     }),
     depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: maps[0], alphaTest: 0.5 }),
     m = new THREE.Mesh(geo, mat);
-  if (o.glow) {
-    mat.emissive.set('#ffffff');
-    mat.emissiveMap = maps[0];
-    mat.emissiveIntensity = o.glow;
-  }
+  // (indoors, under four floors: the paper gives back a little light of its own)
+  mat.emissive.set('#ffffff');
+  mat.emissiveMap = maps[0];
+  mat.emissiveIntensity = o.glow || 0.16;
   m.castShadow = o.shadow !== false;
   m.receiveShadow = true;
   m.customDepthMaterial = depth;
@@ -82,7 +81,7 @@ export function part(draw, box, z = 0, o = {}) {
     if (i === on) return;
     on = i;
     mat.map = depth.map = maps[i];
-    if (o.glow) mat.emissiveMap = maps[i];
+    mat.emissiveMap = maps[i];
   };
   return m;
 }
@@ -136,6 +135,40 @@ const icing = (g, l, xa, xb, col = HUE.icing) => {
 };
 const dots = (g, l, xa, xb, down = 17, col = HUE.biscuitDark) => {
   for (let x = xa; x <= xb; x += 19) ink(g, col, E(x, yOn(l, x) + down, 2, 2));
+};
+
+/** an arm or a handle: one soft curve from a over b to c, r thick on either side */
+const bow = (a, b, c, r) => g => {
+  const L = [],
+    Q = [];
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10,
+      u = 1 - t,
+      x = u * u * a[0] + 2 * u * t * b[0] + t * t * c[0],
+      y = u * u * a[1] + 2 * u * t * b[1] + t * t * c[1],
+      q = Math.atan2(u * (b[1] - a[1]) + t * (c[1] - b[1]), u * (b[0] - a[0]) + t * (c[0] - b[0]));
+    L.push([x - Math.sin(q) * r, y + Math.cos(q) * r]);
+    Q.push([x + Math.sin(q) * r, y - Math.cos(q) * r]);
+  }
+  P([...L, ...Q.reverse()])(g);
+};
+
+/** a line of piped sugar along a bench's foot, and little sugar hearts */
+const piped = (g, a, b) => {
+  for (let x = a + 4; x < b - 2; x += 7) ink(g, HUE.icing, E(x, 616.5, 2.6, 1.7));
+};
+const hearts = (g, at) => {
+  for (const [x, y] of at)
+    piece(
+      g,
+      '#ef8fae',
+      q => {
+        q.moveTo(x, y + 6);
+        q.bezierCurveTo(x - 10, y - 1, x - 5, y - 8, x, y - 3);
+        q.bezierCurveTo(x + 5, y - 8, x + 10, y - 1, x, y + 6);
+      },
+      0.2
+    );
 };
 
 /* ---- the bears who work here ---- */
@@ -281,10 +314,10 @@ function seesaw(add, f) {
 
 /* ---- the storey with the chocolate and the oven ---- */
 function chocolate(add, solid) {
-  const left = B.lines[6],
-    right = B.lines[7],
-    low = B.lines[9],
-    lowR = B.lines[10];
+  const left = B.lines[7],
+    right = B.lines[8],
+    low = B.lines[10],
+    lowR = B.lines[11];
 
   /* the bear's landing, on the lift's posts */
   solid(74, 190, 522, 530, -1.42, -0.13, HUE.woodLight);
@@ -365,21 +398,30 @@ function chocolate(add, solid) {
         ink(g, '#a4562c', E(245, 440, 70, 11));
         ink(g, HUE.choc, E(245, 441, 66, 9));
         ink(g, HUE.chocLight, E(226, 438, 26, 2.6));
-        // (over the lip, where the fall begins)
+        // (the lip: the front edge bends out, and the chocolate goes over it: the fall is drawn from here)
         piece(
           g,
           HUE.copperLight,
-          smooth([
-            [200, 446],
-            [290, 446],
-            [294, 454],
-            [286, 463],
-            [204, 463],
-            [196, 454]
-          ]),
+          q => (
+            q.moveTo(192, 449),
+            q.quadraticCurveTo(245, 458, 298, 449),
+            q.quadraticCurveTo(300, 462, 290, 465),
+            q.quadraticCurveTo(245, 471, 200, 465),
+            q.quadraticCurveTo(190, 462, 192, 449)
+          ),
           0.4
         );
-        ink(g, HUE.choc, box(206, 440, 78, 26, 4));
+        ink(
+          g,
+          HUE.choc,
+          q => (
+            q.moveTo(196, 443),
+            q.lineTo(294, 443),
+            q.quadraticCurveTo(286, 450, 284, 468),
+            q.lineTo(206, 468),
+            q.quadraticCurveTo(204, 450, 196, 443)
+          )
+        );
         for (const x of [167, 323]) (ink(g, HUE.gold, E(x, 446, 3.6, 3.6)), ink(g, '#fff1d2', E(x - 1, 445, 1.2, 1.2)));
       },
       [158, 424, 332, 504],
@@ -470,27 +512,37 @@ function chocolate(add, solid) {
   const fall = add(
     part(
       [0, 1, 2, 3].map(n => g => {
-        const shape = (a, b) => q => {
-          q.moveTo(a, 444);
-          q.lineTo(b, 444);
-          q.quadraticCurveTo(b - 3, 462, b, yOn(left, b) - 2);
+        const shape = d => q => {
+          const a = 206 - d,
+            b = 284 + d;
+          q.moveTo(a - 9, 444);
+          q.quadraticCurveTo(245, 452, b + 9, 444);
+          q.quadraticCurveTo(b, 450, b - 1, 466);
+          q.quadraticCurveTo(b - 4, 474, b, yOn(left, b) - 1);
           for (let i = 6; i > 0; i--) {
             const x = a + ((b - a) * (i - 1)) / 6,
               m = a + ((b - a) * (i - 0.5)) / 6;
-            q.quadraticCurveTo(m, yOn(left, m) + ((i + n) % 2 ? 4 : -1), x, yOn(left, x) - 2);
+            q.quadraticCurveTo(m, yOn(left, m) + ((i + n) % 2 ? 5 : 0), x, yOn(left, x) - 1);
           }
-          q.quadraticCurveTo(a + 3, 462, a, 444);
+          q.quadraticCurveTo(a + 4, 474, a + 1, 466);
+          q.quadraticCurveTo(a, 450, a - 9, 444);
         };
-        ink(g, B.CREAM, q => shape(204, 286)(q));
-        piece(g, HUE.choc, shape(206.5, 283.5), 0);
+        // (a cream edge down its two sides only: at the top it is the pan's chocolate, at the foot the way's)
+        g.save();
+        g.beginPath();
+        g.rect(190, 452, 110, 60);
+        g.clip();
+        piece(g, B.CREAM, shape(2.4), 0);
+        g.restore();
+        piece(g, HUE.choc, shape(0), 0);
         for (let i = 0; i < 7; i++) {
           const x = 213 + i * 10.4,
-            y = 448 + ((i * 13 + n * 8) % 32),
+            y = 455 + ((i * 13 + n * 8) % 32),
             foot = yOn(left, x) - 8;
           ink(g, i % 3 ? HUE.chocLight : '#6e3f2d', box(x, y, 3, Math.max(3, Math.min(15, foot - y)), 1.5));
         }
       }),
-      [202, 444, 288, 502],
+      [190, 442, 300, 504],
       -0.016,
       { edge: 0, shadow: false }
     )
@@ -545,12 +597,13 @@ function chocolate(add, solid) {
               q.lineTo(82, 620);
               q.closePath();
             },
-            hole(108, 158, 578, 613),
-            hole(172, 216, 592, 613)
+            hole(106, 162, 573, 612),
+            hole(178, 222, 590, 612)
           ),
           0.8
         );
         dots(g, l, 236, 326, 11);
+        piped(g, 88, 334);
         icing(g, l, 98, 334);
       },
       [80, 486, 345, 620],
@@ -609,6 +662,12 @@ function chocolate(add, solid) {
           0.8
         );
         dots(g, l, 426, 516, 11);
+        piped(g, 416, 706);
+        hearts(g, [
+          [686, 580],
+          [686, 600],
+          [590, 586]
+        ]);
         icing(g, l, 416, 692);
       },
       [406, 522, 713, 620],
@@ -662,10 +721,12 @@ function chocolate(add, solid) {
       -0.06
     )
   );
-  solid(560, 696, 552, 574, -0.9, -0.09, HUE.ovenDark);
   const heat = add(
     part(
       g => {
+        g.beginPath();
+        body(g);
+        g.clip();
         piece(g, '#5c2b2c', box(566, 444, 124, 112, 6), 0);
         ink(g, '#8f3d2c', E(628, 552, 58, 84));
         ink(g, '#c9602f', E(628, 554, 48, 62));
@@ -744,37 +805,48 @@ function chocolate(add, solid) {
   );
 
   /* who works here */
-  const stirrer = add(
-      bear({ col: '#e9a14e', shade: '#c9793a', nose: HUE.choc, apron: '#8fd0c2', oneArm: true }, 126, 520, 97, -0.6)
+  const HONEY = '#eda857',
+    BROWN = '#cf9263',
+    stirrer = add(
+      bear({ col: HONEY, shade: '#c9793a', nose: HUE.choc, apron: '#8fd0c2', oneArm: true }, 118, 520, 97, -0.6)
     ),
-    baker = add(
-      bear({ col: '#c98a5a', shade: '#a2663d', apron: '#f6c9d2', hat: true, oneArm: true }, 500, 620, 104, -0.6)
+    baker = add(bear({ col: BROWN, shade: '#a2663d', apron: '#f6c9d2', hat: true, oneArm: true }, 482, 620, 104, -0.6)),
+    // (an arm comes from behind the bear's side; the paw at its end lies over what it holds)
+    stirArm = add(
+      part(g => piece(g, HONEY, bow([134, 502], [168, 494], [170, 446], 7.5), 0.6), [124, 436, 180, 512], -0.63, {
+        at: [134, 502]
+      })
     ),
     spoon = add(
       part(
         g => {
-          piece(g, HUE.woodLight, limb(146, 429, 214, 443, 3, 2.6), 0.4);
-          piece(g, HUE.choc, E(214, 444, 9, 4.5), 0);
-          piece(g, '#e9a14e', limb(146, 488, 166, 436, 9, 7.5), 0.6);
-          piece(g, '#e9a14e', E(166, 434, 9, 8), 0.3);
+          piece(g, HUE.woodLight, bow([164, 426], [186, 432], [214, 444], 3), 0.5);
+          piece(g, HUE.chocLight, E(216, 446, 12, 4), 0);
+          piece(g, HONEY, E(172, 432, 9.5, 9), 0.5);
+          ink(g, '#c9793a', all(E(167, 437, 1.6, 2.2), E(172, 439, 1.6, 2.2), E(177, 437, 1.6, 2.2)));
         },
-        [134, 422, 226, 500],
+        [160, 420, 230, 452],
         -0.05,
-        { at: [146, 488] }
+        { at: [172, 432] }
       )
     ),
     lever = add(
       part(
         g => {
-          piece(g, HUE.wood, limb(562, 552, 528, 540, 3, 3.4), 0.4);
-          piece(g, '#c98a5a', limb(512, 580, 530, 542, 8.5, 7), 0.6);
-          piece(g, '#f6c9d2', E(530, 540, 10, 9), 0.5);
-          piece(g, HUE.gold, E(562, 552, 5, 5), 0.3);
+          piece(g, HUE.wood, U(limb(566, 556, 536, 548, 3.4, 3), E(566, 556, 7, 7)), 0.5);
+          ink(g, HUE.gold, E(566, 556, 3.4, 3.4));
+          piece(g, '#ef8fae', E(537, 549, 11, 10), 0.6);
+          piece(g, '#fff1d2', box(526, 557, 21, 6, 2.5), 0.3);
         },
-        [500, 528, 570, 592],
-        -0.4,
-        { at: [562, 552] }
+        [522, 536, 576, 566],
+        -0.05,
+        { at: [566, 556] }
       )
+    ),
+    bakeArm = add(
+      part(g => piece(g, BROWN, bow([500, 594], [530, 596], [537, 560], 7.5), 0.6), [490, 552, 548, 606], -0.63, {
+        at: [500, 594]
+      })
     );
 
   /* on the wall behind: what they cook with */
@@ -843,14 +915,14 @@ function chocolate(add, solid) {
       const near = b && b.st !== 'gone' && b.y > 440 && b.y < 520 && b.x < 345 && b.x > 150,
         o = B.oven;
       lean += ((near ? 1 : 0) - lean) * (1 - Math.exp(-5 * dt));
-      pan.rotation.x = 0.1 + 0.26 * lean + 0.02 * Math.sin(t * 2);
+      pan.rotation.z = 0.012 * Math.cos((Math.floor(t * 12) / 12) * 2.6) * (1 + lean);
       fall.userData.show(Math.floor(t * 9) % 4);
-      fall.scale.x = 0.9 + 0.1 * lean;
+      fall.scale.x = 0.97 + 0.03 * lean;
       // (he stirs round: held poses, twelve a second)
       const q = (Math.floor(t * 12) / 12) * 2.6;
-      spoon.position.x = X(146) + 0.06 * Math.cos(q);
-      spoon.position.y = Y(488) + 0.018 * Math.sin(q);
-      stirrer.rotation.z = -0.035 * Math.cos(q);
+      spoon.position.set(X(172) + 0.05 * Math.cos(q), Y(432) + 0.012 * Math.sin(q), -0.05);
+      stirArm.rotation.z = -0.075 * Math.cos(q);
+      stirrer.rotation.z = -0.03 * Math.cos(q);
       const under = B.balls.find(v => v.under);
       hood.visible = !!under;
       if (under) {
@@ -868,7 +940,9 @@ function chocolate(add, solid) {
       door.rotation.y = 1.9 * open;
       const baking = o.ball && o.t > 0.35;
       pump += ((baking ? 1 : 0) - pump) * (1 - Math.exp(-8 * dt));
-      lever.rotation.z = (0.05 + 0.2 * pump) * Math.sin(t * (baking ? 15 : 1.4));
+      const k = (0.05 + 0.2 * pump) * Math.sin(t * (baking ? 15 : 1.4));
+      lever.rotation.z = k;
+      bakeArm.rotation.z = -0.62 * k;
       heat.material.emissiveIntensity = 0.3 + 0.75 * o.glow + 0.06 * Math.sin(t * 9);
       fire.userData.show(Math.floor(t * (6 + 5 * pump)) % 3);
       seen -= dt;
@@ -897,9 +971,9 @@ const STOREYS = [
   [838, FLOOR, '#f8dbe0', '#f3ccd4', '#fdeef0']
 ];
 export const WINDOWS = [
-  [0, Y(300), 0.92, 0.9],
-  [0, Y(548), 0.92, 0.84],
-  [0, Y(764), 0.92, 0.84]
+  [0, Y(300), 0.72, 0.8],
+  [0, Y(550), 0.72, 0.74],
+  [0, Y(766), 0.72, 0.74]
 ];
 function papers(add, D) {
   for (const [y0, y1, c, stripe, print] of STOREYS) {
@@ -932,7 +1006,16 @@ function papers(add, D) {
     map.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(7.5, h / 100),
-      new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: 0.95, bumpMap: paperBump, bumpScale: 0.8 })
+      new THREE.MeshStandardMaterial({
+        map,
+        alphaTest: 0.5,
+        roughness: 0.95,
+        bumpMap: paperBump,
+        bumpScale: 0.8,
+        emissive: '#ffffff',
+        emissiveMap: map,
+        emissiveIntensity: 0.34
+      })
     );
     m.receiveShadow = true;
     m.userData.live = true;
@@ -967,24 +1050,117 @@ function plain(add, l) {
   );
 }
 
+/** a window: its frame with a cross in it, little curtains, and something cooling on the sill */
+function pane(add, z, [, cy, w, h], i) {
+  const y = FLOOR - cy * 100,
+    a = 375 - w * 50,
+    b = 375 + w * 50,
+    t = y - h * 50,
+    f = y + h * 50,
+    open = (x0, y0, x1, y1) => g => (
+      g.moveTo(x0, y0),
+      g.lineTo(x0, y1),
+      g.lineTo(x1, y1),
+      g.lineTo(x1, y0),
+      g.closePath()
+    );
+  add(
+    part(
+      g => {
+        piece(
+          g,
+          '#fdf6e6',
+          all(
+            q => (
+              q.moveTo(a - 6, t - 6),
+              q.lineTo(b + 6, t - 6),
+              q.lineTo(b + 6, f),
+              q.lineTo(b + 9, f),
+              q.lineTo(b + 9, f + 8),
+              q.lineTo(a - 9, f + 8),
+              q.lineTo(a - 9, f),
+              q.lineTo(a - 6, f),
+              q.closePath()
+            ),
+            open(a, t, 373, y - 6),
+            open(377, t, b, y - 6),
+            open(a, y - 2, 373, f),
+            open(377, y - 2, b, f)
+          ),
+          0.6
+        );
+        for (const s of [-1, 1]) {
+          const x = 375 + s * (w * 50 + 5);
+          piece(
+            g,
+            '#f3a9bf',
+            q => (
+              q.moveTo(x, t - 7),
+              q.lineTo(375, t - 7),
+              q.quadraticCurveTo(375 + s * 8, t + 16, x, t + 34),
+              q.closePath()
+            ),
+            0.5
+          );
+          ink(
+            g,
+            '#fbd3de',
+            q => (
+              q.moveTo(x - s * 9, t - 6),
+              q.lineTo(x - s * 15, t - 6),
+              q.quadraticCurveTo(x - s * 12, t + 14, x - s * 2, t + 30),
+              q.closePath()
+            )
+          );
+        }
+        piece(g, '#e2b04a', box(a - 8, t - 11, w * 100 + 16, 5, 2.5), 0.4);
+        // (a tart, a loaf, a pudding)
+        const c = ['#d9606a', '#e0a058', '#8fd0c2'][i];
+        piece(
+          g,
+          HUE.woodLight,
+          q => (q.moveTo(384, f - 7), q.lineTo(410, f - 7), q.lineTo(406, f), q.lineTo(388, f), q.closePath()),
+          0.4
+        );
+        piece(
+          g,
+          c,
+          q => (
+            q.moveTo(386, f - 7),
+            q.quadraticCurveTo(388, f - 19, 397, f - 18),
+            q.quadraticCurveTo(406, f - 19, 408, f - 7),
+            q.closePath()
+          ),
+          0.3
+        );
+        ink(g, '#fff1d2', U(E(393, f - 13, 1.8, 1.8), E(401, f - 12, 1.8, 1.8)));
+      },
+      [a - 10, t - 12, b + 10, f + 9],
+      z
+    )
+  );
+}
+
 export function worksRoom(root, D) {
   const add = m => (root.add(m), m),
     solid = (x0, x1, y0, y1, z0, z1, c) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry((x1 - x0) / 100, (y1 - y0) / 100, z1 - z0), paper(c));
       m.position.set(X((x0 + x1) / 2), Y((y0 + y1) / 2), (z0 + z1) / 2);
-      m.castShadow = m.receiveShadow = true;
+      // (the house's own floors and posts would keep the sun out of every room below them)
+      m.receiveShadow = true;
       return add(m);
     },
     back = -D / 2 + 0.06;
   papers(add, D);
+  WINDOWS.forEach((w, i) => pane(add, back + 0.03, w, i));
   // the floors: whole at the back, and open in the middle where the sweets come through
   for (const [, y] of STOREYS.slice(0, 4)) {
     solid(74, 322, y, y + 10, back, -0.13, HUE.woodLight);
-    solid(428, 745, y, y + 10, back, -0.13, HUE.woodLight);
+    solid(428, 740, y, y + 10, back, -0.13, HUE.woodLight);
     solid(322, 428, y, y + 10, back, -0.6, HUE.woodLight);
     for (const [a, b] of [
       [72, 324],
-      [426, 746]
+      [426, 742]
     ])
       add(
         part(
@@ -1018,7 +1194,7 @@ export function worksRoom(root, D) {
   const swings = B.flaps.map(f => seesaw(add, f)),
     choc = chocolate(add, solid);
   B.lines.forEach((l, i) => {
-    if (!l.bare && !(i >= 6 && i <= 10)) plain(add, l);
+    if (!l.bare && !(i >= 7 && i <= 11)) plain(add, l);
   });
   const bucket = add(
     part(
