@@ -553,7 +553,7 @@ export default {
     // the first that holds the spot counts, so she could not walk out to the boat)
     {
       const on = (a, o) => [JETTY[0] + o, JETTY[1] + a];
-      S.floor(-0.12, [on(1, -0.6), on(3.2, -0.6), on(3.2, 0.6), on(1, 0.6)]);
+      S.floor(-0.12, [on(-0.45, -0.6), on(3.2, -0.6), on(3.2, 0.6), on(-0.45, 0.6)]);
     }
     S.floor(H_GRASS, STREAM).fn = () => null;
     // the mountain's two treats on the way up (peak.js): a rope bridge over the chasm between the first tier's halves, and
@@ -1105,9 +1105,9 @@ export default {
     const folk = {
       bakker: baker(S, 23.95, -13.2, -1), // (at the long table's end)
       schilder: painter(S, 34.9, 3.7), // on the stream's bank, beside the rabbits' hill
-      fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, 32.9, 1.4, {
-        // (across the lane from the pasture's gate: when he plays, the animals come out to him)
-        rim: [31.9, 1.8, 2.0, 1.4],
+      fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, 33.2, 7.8, {
+        // (on the south lawn, past the rabbits: when he plays, the animals come out of the pasture and down to him)
+        rim: [32.2, 8.3, 2.0, 1.4],
         sound: () => S.sfx.song('jacques', 'flute'),
         play: [0, 1],
         rest: 2,

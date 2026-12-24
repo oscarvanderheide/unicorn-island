@@ -18,8 +18,8 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 | --- | --- | --- |
 | North-west, first inside the gate | The one field; the farmer hoes it | One ploughed piece over a small hill, six rows that bend with the slope: four of the farmer's turnips, the front two the girls' to sow, water and pull. The enormous turnip and room to pull at the front, the scarecrow just north of the field, in the middle of its width; at the end of the girls' rows the well and the pan on its stove, for what they pull |
 | North, at the head of the way | The farmhouse; the cook | House, barn, the trodden yard: the baker, the long table, the harvest wagon coming in from the field, the gardener asleep in his barrow under the big tree; hens loose by their house, the peacock |
-| North-east, below the barn | One pasture for all; the flute player is its shepherd, across the lane from the gate | Cows, sheep and pigs together, one fence, one gate on the lane, the shed closing the north side. A little table with the calf's bottle, the cow's hay, on the right the pigs' mud, big enough for all three |
-| South-east, by the stream | The quiet corner; the rabbits, the painter | The rabbits' hill with two holes, the hay beside it; the painter at her easel by the water |
+| North-east, below the barn | One pasture for all; the flute player on the south lawn is its shepherd | Cows, sheep and pigs together, one fence, one gate on the lane, the shed closing the north side. A little table with the calf's bottle, the cow's hay, on the right the pigs' mud, big enough for all three |
+| South-east, by the stream | The quiet corner; the rabbits, the painter | The rabbits' hill with two holes, the hay beside it; the painter at her easel by the water; the flute player on the open lawn south of them |
 | South-west | The play lawn | Football and kite on one mown field, the trampoline in its north corner by the hedge, away from the water |
 
 - **One field, one pasture:** a turnip patch, a vegetable bed and a corn patch side by side read as three copies of one thing, and so do pens in a row.
@@ -75,5 +75,5 @@ Not an egg as an ingredient: she is carrying the unicorn's egg just then.
 ## The draft
 
 Tried in the game: the soup, the bottle, the flute player and the animals coming to him, the spoon with every vegetable, the cake and the picnic.
-Not tried yet: walking everywhere, the ewe's walk, the boat, the painter's portrait in its new place, hide and seek, the climb and the slide at
-their new place, the flight to the castle.
+Also the walk from place to place, the ewe's walk, the boat, the painter, one round of hide and seek and the climb (`tests/t-wei-way.mjs`).
+Not tried yet: the slide and the hatching film at their new place, the flight to the castle.

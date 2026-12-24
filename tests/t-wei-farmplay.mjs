@@ -23,7 +23,7 @@ export default async function (t) {
       await t.sleep(1200);
     },
     until = async (js, s = 10) => {
-      for (const end = Date.now() + s * 1000; Date.now() < end; await t.sleep(60)) if (await t.ev(js)) return true;
+      for (const end = Date.now() + s * 1000; Date.now() < end; await t.sleep(60)) if ((await t.ev(js)) === true) return true;
       return false;
     },
     shot = async n => {
@@ -91,12 +91,12 @@ export default async function (t) {
     await shot('soup');
   }
   if (only === 'flute') {
-    await put(30.4, 0.2);
+    await put(31.0, 8.6);
     await t.ev(`__p.tap('fluitist')`);
     const who = ['schaap', 'schaap2', 'lam', 'big', 'big2'],
       at = () =>
         t.ev(`__p.dbg.figures.filter(f => ${JSON.stringify(who)}.includes(f.name)).map(f => [f.name, +(f.x - ${O[0]}).toFixed(1), +(f.z - ${O[1]}).toFixed(1)])`);
-    const all = await until(`__p.dbg.figures.filter(f => ${JSON.stringify(who)}.includes(f.name)).every(f => f.z > ${O[1]} - .5)`, 40);
+    const all = await until(`__p.dbg.figures.filter(f => ${JSON.stringify(who)}.includes(f.name)).every(f => f.z > ${O[1]} + 6)`, 50);
     ok(all, 'the animals come out to him: ' + JSON.stringify(await at()));
     await t.sleep(1500);
     await shot('flute');
