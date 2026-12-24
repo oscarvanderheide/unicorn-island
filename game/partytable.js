@@ -133,7 +133,7 @@ export const parcelCard = list => ({
       g.beginPath();
       SM(pts)(g);
       g.clip();
-      drawPrints(g, list(), 7, 12, 136, 136, 250);
+      drawPrints(g, list(), 7, 12, 136, 136, 200);
       g.restore();
     }
     for (let i = 0; i < 10; i += 2)
