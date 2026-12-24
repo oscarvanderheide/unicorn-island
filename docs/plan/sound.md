@@ -1,0 +1,239 @@
+# Music and sound: the plan
+
+**Status: a plan. Nothing in it is made yet.** Codex makes the sounds from this page and from the list in
+[sound-list.md](sound-list.md). Read this page whole first; then make round 1 (below) and stop there until it has been listened to.
+
+First read [GAME.md](../GAME.md), and the page of an island ([islands/](../islands/)) before making that island's sounds.
+
+## How it should feel
+
+A calm world made by hand. The players are 4 and 7. A child can play for an hour, and a parent in the same room does not mind.
+
+- **Calm, not sleepy.** Music has a pulse you could walk to, a little tune, and air between the notes. Only the lullaby may make
+  somebody sleepy.
+- **Real and close by.** Things sound like what they are: wood, paper, cloth, water, straw, breath, small acoustic instruments in a
+  small room. Never a synthesiser, a game beep, a cartoon library, a slot machine or a film trailer.
+- **Small.** Paper people make small sounds. A giant's stomp is a big soft thump on a rug, not an explosion.
+- **Funny by timing, not by volume.** A dry little "plop" at the right moment is funnier than a loud boing.
+- **One thing at a time.** As in the pictures: one thing to listen to. Everything else steps back for it.
+
+| Yes | No |
+| --- | --- |
+| nylon guitar, harp, felt piano, clarinet, flute, viola, marimba, kalimba, accordion, soft hand drum | synth pads, drones, electronic drums, big orchestra hits, bright plucks |
+| a cow at the other side of a field | a cow in your ear |
+| a wooden "tok", a paper rustle, a breath out | beeps, zaps, sparkles on everything, coin jingles |
+| a warm "hm?" or a short laugh | spoken words, baby talk, screaming, evil laughs |
+| a wrong try: a soft funny answer | a buzzer or a sad trombone |
+
+Rules that already hold in this game:
+
+- **No single bright chimes as a signal.** They make you think you must pay attention to something. A reward is a soft, low, wooden or harp
+  figure, and it comes seldom.
+- **No drone.** One was tried under everything and taken out.
+- **Musicians in the game play tunes that everybody knows**, not improvised chords.
+- **Waves are heard only down by the water**, not up on the grass.
+- **The game must work with the sound off.** No sound carries something that cannot also be seen.
+- **No words anywhere**, in any language, sung or spoken.
+
+## What there is now
+
+- **Seven music tracks** in `game/music/` (free recordings, chosen by ear), one an island, played by `game/music.js`. They set the mood quite
+  well, so listen to them first. Each stays until its new one is liked better in a side-by-side comparison.
+- **Nearly 80 effects made by code** (`const sfx` in `game/paper.js`): short electronic tones and hisses. The same few are used everywhere:
+  `peep`, `hop`, `chime`, `click` and `thud` each stand for a hundred different things. This is what sounds fake. All of it is to be replaced.
+- **The musicians and musical toys** are made by code too, note by note (`SONGS`, `PLAY` in `game/paper.js`).
+- **Water** is one made-up hiss that grows by the water (`startWash`). There are no birds, wind, crickets or any other background sound but
+  a hiss for a gust of wind.
+- **A listening page with animals** done by people, toys and paper (`game/animal-sounds.html`), not used in the game.
+- The submarine, traffic, rocket and hospital islands have no music of their own: the last island's plays on, softer.
+
+## What Codex's sound tool can do
+
+Its [help page](https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex) (sound came to Codex on 2026-12-24)
+says: effects, ambience and instrumental music from a written description; no audio can be given as an example; usage limits apply. News
+reports add that it makes no songs with singing. What was not found: how long one piece can be, whether it can loop, how well it keeps to a key or a tempo, and
+in what format it comes. Round 1 finds that out. What follows from it:
+
+- "Like that other file" does not work. Every description must stand on its own: use the fixed style lines below, word for word.
+- Loops, equal loudness, trimming and tuning are done afterwards with ffmpeg or a small script, not hoped for.
+- A melody that must be exact is built from single recorded notes (see "Notes"), not asked for.
+- Before anything goes online, check in OpenAI's terms that the sounds may be used in a public game.
+
+## The style lines
+
+Put these at the start of every description, then the text from the tables.
+
+**Effects:** `Close, dry, natural foley recording in a small quiet room. Handmade paper-and-wood toy theatre. Soft attack, warm,
+no reverb tail, no music, no voice, no synthetic or electronic sound, no background noise. One single event, then silence.`
+
+**Animals:** `Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never
+alarmed. No other animals, no music, no background.`
+
+**People:** `One friendly person, wordless, mouth nearly closed, relaxed and quiet. No words, no language, no acting for the stage.`
+
+**Background sound:** `Very quiet, even, natural outdoor recording. Nothing stands out, nothing repeats noticeably, no music, no people,
+no traffic.`
+
+**Music:** `Quiet instrumental for a handmade paper world. Few acoustic instruments, played softly by real players in a small room. Warm, unhurried,
+a little playful. A simple hummable tune with rests in it. No drum kit, no synthesiser, no pads, no vocals, no build-up, no big ending.`
+
+A take that breaks a "no" is thrown away, not repaired. Laughter or a voice that sounds even slightly unreal is thrown away too: then
+a breath, a hum or nothing is better.
+
+## The music
+
+### One tune that belongs to the baby unicorn
+
+A short tune is hidden in several pieces, and heard whole only when it matters: at the first flight, when mama comes, and in bed. A child
+of 7 will recognise it; nobody needs to. Proposed, in the game's own notation (`C4:2` is two beats):
+
+```
+G4 C5 D5 E5:2 G5 E5 D5:2 C5 A4 C5 G4:3
+```
+
+Ask for it by these notes. If the tool does not keep to them after a few tries, play the tune itself with single notes (see "Notes") over a
+generated accompaniment.
+
+### One family of keys
+
+**All music uses only the white notes** (C major, A minor, F, G or D minor without sharps or flats), tuned to A = 440 Hz. The reason:
+nearly all musical toys in the game play C, D, E, G and A, and the musicians play in C. So whatever a child taps fits
+the music that is playing. Check it with a tuner after making it, and shift the piece if it is off.
+
+### How it plays
+
+- A piece is **2 to 2½ minutes**, without a clear beginning or end. If the tool makes shorter pieces, make two or three parts in the same
+  key, tempo and instruments and join them at a bar line.
+- **After each round 15 to 30 seconds without music.** The background sound carries on, so it is never dead silent. This is what keeps
+  it from getting on your nerves after an hour.
+- Tapping, animals and toys are louder than the music. The music steps back (to about a third) for a musician, a musical toy or a story moment,
+  and comes back slowly.
+- In the evening the same piece sounds a little darker and softer (a filter in the game, no new file) and crickets come in.
+- Indoors: the same piece, half as loud, as now.
+
+### The pieces
+
+"First" is made first, "then" after that, "last" when the rest is good. File names are those `game/music.js` uses.
+
+| File | Where | When | Description (after the style line) |
+| --- | --- | --- | --- |
+| `dorp` | the village, her house, the shop | first | Morning in a small village where everybody knows you. Fingerpicked nylon guitar, soft plucked double bass, a few notes of melodica, a light shaker. C major, 92 bpm. Cheerful, nothing has to be done today. |
+| `bos` | the forest by day, witch, cabin, treehouse | first | Wondering what is behind the next tree. Low clarinet and nylon guitar take turns, kalimba, an occasional wooden knock. D minor on white notes, 72 bpm. Curious and cosy, slightly mysterious, never threatening. Long rests. |
+| `bos-nacht` | the forest by night with the lantern | then | The same wood by night, and it is magical. Soft celesta, one held low viola note now and then, kalimba very sparse. A minor, 60 bpm. Tiptoeing, eyes wide open, safe. |
+| `wei` | the meadow: corn and farm | first | Pottering about on a friendly farm in the sun. Two acoustic guitars, a soft fiddle, a little harmonium, foot tapping on a wooden floor. G on white notes, 88 bpm. Loose and good-humoured. |
+| `berg` | the gorge and the mountain | then | Climbing, and the world gets bigger. Low flute, warm horn far away, guitar in slow steps, a few strings. C major, 66 bpm. Wide, brave and quiet. Holds the first five notes of the unicorn's tune. |
+| `strand` | the beach | first | A long day by the sea. Ukulele and nylon guitar, soft marimba, brushes on a hand drum. F on white notes, 76 bpm. Lazy and sunny, a little swing. No steel drums, no party. |
+| `regenboog` | candy island before the party (provisional) | last | Somebody is secretly preparing something. Tiptoeing pizzicato, bassoon, toy piano, a soft triangle now and then. C major, slow waltz, 104 bpm. Mischievous, holding back a giggle. |
+| `regenboog-feest` | candy island from the surprise on (provisional) | last | The same waltz, now everybody plays. Accordion, clarinet, toy piano, hand claps, small brass. C major, 120 bpm. A handmade fairground: joyful, warm, not loud. |
+| `kasteel` | the castle's gardens and rooms | first | Gardens asleep in the mist. Harp, viola, wooden recorder, a hint of an old court dance. A minor moving to C major, 66 bpm. Old, beautiful, a bit solemn, patient. It must leave room to think. |
+| `feest` | the feast in the great hall | then | Everybody dances. Fiddle, accordion, clarinet, hand drum, claps. C major, 112 bpm. A village dance, not a ball. Ends clearly after 60 to 75 seconds. |
+| `sneeuw` | the snow island, Santa's house | then | Snow has fallen and the whole day is free. Celesta, clarinet, warm low strings, one soft sleigh bell. F on white notes, 70 bpm. Snug. Not an existing Christmas song. |
+| `vlucht` | flying on the unicorn | first | Gliding high over small islands. Harp in flowing waves, flute with the whole unicorn's tune, soft strings beneath. C major, 80 bpm. Free and light, like a long breath out. |
+| `zee` | rowing, the seven rings | then | A small boat on a big calm sea. Concertina and guitar rocking in 6/8. A minor to C major, 60 dotted beats a minute. Expectant. |
+| `onderwater` | diving and the deep sea | then | Floating. Bowed vibraphone, harp harmonics, slow soft marimba. F on white notes, 56 bpm. Weightless, friendly, few notes. |
+| `maan` | the rocket and the moon | last | Walking on the moon in slow hops. Musical saw played very gently, celesta, plucked bass. C major, 60 bpm. Quiet, a bit silly, wide. |
+| `verkeer` | the traffic town | last | A toy town on wheels. Clarinet, pizzicato, wood block, muted trumpet. G on white notes, 100 bpm. Neat and funny. |
+| `wiegelied` | the dream, the sisters in bed, the flight home | first | A lullaby: the whole unicorn's tune. Felt piano and music box, later one cello. C major, 3/4, 63 bpm. Ends clearly after about 60 seconds. |
+| `mama` | the top of the tower: mama comes down | then | The whole tune, the only big moment in the game. Begins with one harp, viola and cello join, then all strings, warm horn; back to one harp. C major, 63 bpm, about 75 seconds. Moving, not sad, never pompous. |
+
+- **The hospital** gets no piece of its own: the village's, softer. **The submarine's islet**: `zee`.
+- **The dune:** on the way up the music fades, and at the first top there is only wind, far waves and a gull. The beach's music begins
+  at the second top. This is the most important silence in the game.
+- **The hatching:** no island music. Twinkle Twinkle on the music box stays, as now, with a much nicer music box.
+- **Silent on purpose**, a second or two: just before the egg cracks, before the eruption, after the star is taken off the cake, before mama appears.
+
+## The sounds
+
+All effects, animals, people, background sounds and notes are in **[sound-list.md](sound-list.md)**, by island, with a file name, a length and how many
+takes. What holds for all:
+
+- **Takes.** What is heard often has 3 to 6 slightly different takes and the game never plays the same one twice in a row. This does more
+  against "fake" than anything else. Footsteps, hops, taps and the baby unicorn have the most.
+- **How many.** The list holds about 450 sounds, and nearly 1,200 files with every take. If usage limits get in the way, make `core`,
+  `unicorn` and `people` in full, and of the rest one or two takes first.
+- **Short.** Most effects are under a second. An animal: one call, not a concert.
+- **Own voices.** Two of the same animal differ (the lamb and the ewe, the five pigeons, the five foals), and an animal keeps its voice
+  on every island.
+- **Not everybody sounds.** A butterfly, a snail or a caterpillar makes hardly any noise: a paper tick at most. Silence is funny too.
+- **Nothing calls out by itself all the time.** By itself an animal sounds at most now and then (once in 20 to 60 seconds, irregular, softer when far off).
+  Exceptions are where the story needs it: the lost lamb in the corn, the owl by night.
+- **Loud things are made small:** cannon, foghorn, thunder of the eruption, giant, rocket. Round and low, no crack, no shock. Nothing may
+  frighten a child of 4 with the volume up.
+
+### Real animals or people doing animals?
+
+To be chosen by ear in round 1. The plan is written for **real animals, softly recorded**. The other way is a person who plays the animal, as you do
+when reading aloud: funnier and more handmade, but quickly tiring. A mix is possible: real animals, with a person's voice only for
+the joke (the calf that learns to moo).
+
+## Notes
+
+Several puzzles depend on pitch and shape, and the accordion man plays faster and faster. So musicians and toys are **not** recorded as whole tunes.
+Codex makes single notes, and the game plays the tunes with them, as it does now.
+
+- For each instrument in the list: **C and G in every octave it uses**, plus E for the harp and the music box. The game shifts them at most a few steps.
+- One note, played softly, let ring until it is gone (bowed and blown instruments: 3 seconds held). No vibrato at the start, no room.
+- **Exactly in tune**: measure each one and correct it. A note that is off by more than 5 cents is wrong.
+- The tunes stay: Happy Birthday (accordion), Twinkle Twinkle (harp, music box), Frère Jacques (flute), Old MacDonald (guitar), Ode to Joy
+  and the fanfare (trumpet).
+- The forest's toadstools and harp, the royal orchestra and the parrot's drums are puzzles: do not change their pitches or their order.
+
+## Files
+
+| | Music | Background sound | Effects, animals, people, notes |
+| --- | --- | --- | --- |
+| Folder | `game/music/` | `game/sfx/air/` | `game/sfx/<group>/` |
+| Name | `strand.m4a` | `waves.m4a` | `cow-1.m4a`, `cow-2.m4a` … |
+| Kind | AAC in m4a, stereo, 44.1 kHz, about 80 kb/s | the same, stereo, about 64 kb/s | AAC in m4a, mono, 44.1 kHz, about 64 kb/s |
+| Loudness | -20 LUFS | -30 LUFS | by the class in the list, below |
+| Length | 2 to 2½ min | 30 to 45 s, loops | as in the list |
+| Size | under 1.6 MB | under 400 kB | an island's effects together under 1.5 MB |
+
+- **Loudness by class.** *Soft* (footsteps, rustle, taps): peak -18 dBFS. *Normal* (animals, people, toys): -12. *Big* (cannon, giant, eruption): -8.
+  Nothing louder.
+- **Start and end.** The sound starts within 10 ms of the file's start (else a tap feels late); a fade of at least 30 ms at the end. Check it on the finished m4a, because AAC may add silence in front.
+- **Loops:** the game overlaps the end with the beginning by 0.4 s, so the end must sound like the beginning. Listen to the seam three times in a
+  row. Nothing in the loop that you recognise when it comes round: no single bird that always calls at second 12.
+- **For a phone's speaker:** nothing important below 150 Hz, nothing sharp above 8 kHz. Listen on a phone, with the volume at half.
+- **Write down how it was made.** `game/sfx/CREDITS.md` and `game/music/CREDITS.md`: file, date, the full description used. Without it nobody can make a second
+  take that fits. Uncompressed originals stay out of git.
+
+## In rounds
+
+Listen after every round. Do not make the next one before that.
+
+1. **The first listen, about 25 files.** This decides the feel of everything else.
+   - Music: `dorp` and `strand`, two versions each. Also try how long a piece can be and whether a loop works.
+   - The baby unicorn: `baby-hello` and `baby-happy`, all takes.
+   - The four most heard: `step-grass`, `hop`, `tap`, `reward`.
+   - The sea: `air/waves`.
+   - Animals both ways, real and by a person: cow, duck, sheep.
+   - The accordion's notes, with Happy Birthday played from them.
+   - Flying: `wing-beat` and `air/flight-wind`.
+2. **Everywhere:** the groups `core`, `unicorn`, `people`, `air` and `notes`, and the music marked "first". After this the game already sounds different on every
+   island, because all old effects are replaced.
+3. **The village and the forest**, then **the meadow and the beach**: their own animals, people and toys.
+4. **The castle, the sea, the snow** and the story moments.
+5. **The small islands**, and the music marked "last".
+6. **Candy island**, only when it has been built. It is still being changed (`docs/islands/regenboog-party-plan.md`, on branch `claude/project-thread-4wt5q2` until it is on main).
+
+**How to hand in a round:** one page, `game/sound-board.html`, in the manner of `game/animal-sounds.html`: a block per group, a big button per take, its name, a heart to
+choose, the old sound beside the new one, and a switch that plays the island's music and background sound under it. A sound that is fine by itself can be far too
+much over music. The hearts make a list that can be copied.
+
+## Into the game
+
+Making sounds and building them in are two jobs. Building in comes after each round has been approved. For whoever does it:
+
+- `sfx.<name>()` stays as it is called now; inside, it plays a sample if there is one and the old tone if not. The list says which file replaces which name.
+  So all of round 2 works without touching the nearly 190 files that make sounds.
+- In a second step the places that use a general sound for something particular get their own (`sfx.peep` for a duckling, a mouse, a caterpillar).
+- `step`, `creak`, `yawn`, `clink` and `squeal` are already asked for in the game but do not exist; they work as soon as they are added.
+- `bleat`, `sneeze` and `giggle` are written twice in `const sfx`; the last one counts.
+- One place where all sound comes together, with four volumes: music, background, effects, notes. Now music and effects each have their own (`AudioContext` in
+  `music.js` and in `paper.js`), so one cannot step back for the other.
+- Load per island, on arrival, and let go of music that is no longer needed: a piece of 2½ minutes takes about 50 MB of memory once unpacked, and now every island visited stays.
+- Sounds in the world get softer with distance and come a little from the left or right.
+- At most eight effects at once, and the same one not twice within 80 ms.
+- `music.js` has no idea yet of flying, evening, the mountain, the dune or a film; those need a way to ask.
+- Proposed: a button to switch the sound off. There is none now.

@@ -79,6 +79,7 @@ Fantasy 7 (cameras that make things feel big or small).
 | `docs/plan/look.md` | each island's own plants and props, how things are planted, what is flat and what is folded |
 | `docs/plan/play.md` | what is played on every island: gifts, clothes, rain, hide and seek, the birdwatcher, the photo camera |
 | `docs/plan/story.md` | every story decision and film in the order they were made. Long: look up the film you change |
+| `docs/plan/sound.md` | the plan for music and sounds: how they should feel, the music of every island; the list of all effects is in `sound-list.md` |
 | `docs/plan/build.md` | how the code is built and what a frame costs |
 | `docs/testing.md` | how to check a change |
 | `docs/history/` | how it was before, back to the pixel game this one grew out of. Nothing in it is a task |
