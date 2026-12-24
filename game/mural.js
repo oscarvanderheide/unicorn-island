@@ -111,7 +111,7 @@ function pigment(seed) {
   return { c, g, line, fill, wear };
 }
 
-const COAL = '#33231d',
+const COAL = '#664a30',
   RED = '#e2341c',
   // the shores (the world's own, a little rounder)
   FOREST = [
@@ -554,7 +554,7 @@ function carve(c, seed, deep = 0.8) {
   const out = canvas(W, H),
     g = out.getContext('2d'),
     light = tinted(groove, '#fff3d6'),
-    dark = tinted(groove, '#5d4029'),
+    dark = tinted(groove, '#4f3622'),
     floor = tinted(groove, '#8a6644');
   g.globalAlpha = 0.85;
   g.drawImage(light, 2.6, 3.4);

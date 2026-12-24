@@ -814,4 +814,6 @@ prehistoric, not too much detail".
   the wall of a rock cave": a baby on the bare rock between the forest and the mountain, big head, short body; and the last
   room's back wall is real rock (`rockFace`): broken faces, cracks, damp, moss at its foot, an overhang, fallen stones, calmer
   where the drawing is.
+  "the carving should be more ... brownish. its very black now": earth brown, not charcoal black, and not so rusty that the red
+  way is lost in it.
 - Story point "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|ball|pumpkin`).
