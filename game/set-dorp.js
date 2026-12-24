@@ -1274,6 +1274,8 @@ export default {
     });
     // the orchard's fruit (loosefruit.js), its two crates, and the mud tub it goes into with whatever else (mudtub.js)
     const theFruit = looseFruit(S, -10, 11, H_GRASS);
+    // (the kitchen's own ground: grass trodden to bare earth from the heap to the crates)
+    root.add(slab(blob(-8.0, 10.45, 4.6, 2.15, 731, 40, 0.06), H_GRASS + 0.014, 0.012, paper('#d2ba8e'), whiteEdge));
     const theTub = mudTub(S, {
       x: -8.9,
       z: 10.7,
@@ -1282,7 +1284,7 @@ export default {
       heap: [-11.45, 9.7],
       pail: [-6.75, 9.0],
       dip: [-7.0, 7.42],
-      bench: [-4.75, 9.2],
+      bench: [-5.0, 9.2],
       fruit: theFruit,
       bunch
     });

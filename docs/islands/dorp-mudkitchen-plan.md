@@ -16,6 +16,9 @@ test `tests/t-dorp-mudtub.mjs`.
   from the crates or off the grass. What she holds, fruit or a flower, goes in with a tap on the tub.
 - **In the mud** apples, pears and stones sink a good way, leaves and flowers float. Fruit bleeds red or yellow; a flower falls apart
   into its petals. A tap on a thing: out it jumps. A tap on bare mud: a poke.
+- **Where:** one patch of trodden earth between the orchard and the lane: heap, tub, bucket at the water, bench along the brook, and the
+  two crates (bigger, eight each) in front of the bench, not hidden behind it as in the drawing. When she stirs from the front she walks round
+  to the far side meanwhile, so she never stands before the mud. The dog sits and watches (`S.calm`).
 - Too full: it runs over the edge. Nothing is kept between visits, and nothing is right or finished.
 - **Not built yet:** the basin and the cakes, and who gets one. That waits until Oscar has tried the stirring.
 

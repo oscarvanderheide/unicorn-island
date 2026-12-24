@@ -473,6 +473,9 @@ export function mudTub(S, o) {
   root.position.set(o.x, y, o.z);
   root.userData.live = true;
   S.root.add(root);
+  // (for the unicorn, the dog and what rolls: they do not feel what is only drawn, footing.js)
+  S.solid({ x: o.x, z: o.z, r: R });
+  S.solid({ x: o.heap[0], z: o.heap[1], r: 0.4 });
 
   /* ---------------- the tub ---------------- */
   const enamel = new THREE.MeshStandardMaterial({ color: '#efe4cf', side: THREE.DoubleSide, roughness: 0.9 }),
@@ -681,8 +684,13 @@ export function mudTub(S, o) {
       if (!girl.walking && girl.view === 'back') girl.view = 'front';
       return;
     }
-    const s = dx < 0 ? -1 : 1;
-    S.walkThen(X + s * R * 0.62, Z - R - 0.12, () => (girl.view = girl.views.front ? 'front' : girl.view), 0.4);
+    // (coming from the bucket's side no further than the middle: the unicorn behind her stood in front of the bucket)
+    S.walkThen(
+      X - (dx < 0 ? R * 0.62 : 0.2),
+      Z - R - 0.25,
+      () => (girl.view = girl.views.front ? 'front' : girl.view),
+      0.4
+    );
   };
   const feed = p => {
     // what she has in her hands goes in where the finger is

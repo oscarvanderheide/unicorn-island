@@ -1,9 +1,9 @@
 // The mud tub by the village's brook (game/mudtub.js), with real fingers: earth and water carried over it, fruit out of a crate,
 // finds off the bench, stirred thin and stiff, something tapped out again.
-//   ONLY=look,stir,stiff,fruit,held node cdp.mjs tests/t-dorp-mudtub.mjs
-const ONLY = (process.env.ONLY || 'look,stir,stiff,fruit,held').split(',');
+//   ONLY=look,stir,arrive,flower,stiff,fruit,held node cdp.mjs tests/t-dorp-mudtub.mjs
+const ONLY = (process.env.ONLY || 'look,stir,arrive,flower,stiff,fruit,held').split(',');
 export default async function (t) {
-  await t.size?.(750, 313);
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: false });
   let bad = 0;
   const ok = (what, good, ...a) => {
     if (!good) bad++;
@@ -62,6 +62,15 @@ export default async function (t) {
       pail = await at(-6.75, 0.7, 9.0);
     if (part === 'look') {
       await t.shot('tmp-shots/mudtub-look.png');
+      const q = async (x, z) => (await inTub(x, z)).map(Math.round);
+      console.log(
+        'the mud, in points: ',
+        await q(-1, 0),
+        await q(1, 0),
+        'back and front',
+        await q(0, -1),
+        await q(0, 1)
+      );
       console.log(JSON.stringify(await toy()), JSON.stringify(await toy('kratten')));
     }
     if (part === 'stir') {
@@ -70,7 +79,7 @@ export default async function (t) {
       await t.sleep(1500);
       await t.click(...pail);
       ok('a tap tips it too', await until("__p.toy('moddertobbe').water === 2", 6));
-      for (const x of [-5.59, -5.03, -4.47, -3.91]) await t.click(...(await at(x, 0.52, 9.2)));
+      for (const x of [-5.84, -5.28, -4.72, -4.16]) await t.click(...(await at(x, 0.52, 9.2)));
       ok('finds in', await until("__p.toy('moddertobbe').dropped === 4", 6), JSON.stringify((await toy()).has));
       await t.sleep(900);
       await t.shot('tmp-shots/mudtub-in.png');
@@ -84,6 +93,47 @@ export default async function (t) {
       await t.sleep(700);
       await t.shot('tmp-shots/mudtub-petals.png');
       ok('petals', (await toy()).petalsIn > 0);
+    }
+    if (part === 'arrive') {
+      // from the lawn in front of it: she walks round to its far side while the finger goes on stirring
+      await t.ev('__p.placeAt(-6.4, 12.7)');
+      await t.sleep(3000);
+      await pull(await at(-6.75, 0.7, 9.0), await inTub(0.3, 0));
+      ok('water from the other side', await until("__p.toy('moddertobbe').water === 1", 6));
+      await t.sleep(1500);
+      await stir(2, 0.5);
+      ok('stirring while she walks', (await toy()).speed > 0.3, (await toy()).speed);
+      await t.shot('tmp-shots/mudtub-arrive1.png');
+      await stir(3, 0.5);
+      ok('and on', (await toy()).speed > 0.3);
+      await t.sleep(2500);
+      const { girl, uni } = await t.ev('__p.info()');
+      ok('she stands at the far side', girl[1] < 9.2 && girl[0] < -8.5, girl.join(' '));
+      ok('and the unicorn not in the tub', Math.hypot(uni[0] - G[0], uni[1] - G[2]) > G[3], uni.join(' '));
+      await t.shot('tmp-shots/mudtub-arrive2.png');
+    }
+    if (part === 'flower') {
+      for (const [k, kind] of ['tulip', 'tulip'].entries()) {
+        await t.ev(`__p.holdFlower('${kind}')`);
+        await t.sleep(1200);
+        await t.click(...(await inTub(0.2, 0.1)));
+        ok(
+          'her flower goes in',
+          await until(`__p.toy('moddertobbe').dropped === ${k + 1}`, 6),
+          JSON.stringify((await toy()).has)
+        );
+        await t.sleep(700);
+      }
+      await t.shot('tmp-shots/mudtub-flower.png');
+      for (let i = 0; i < 3 && !(await toy()).petalsIn; i++) await stir(3, 0.45);
+      ok('into its petals', (await toy()).petalsIn > 0);
+      await t.shot('tmp-shots/mudtub-flower2.png');
+      for (let i = 0; i < 5; i++) {
+        await t.click(...pail);
+        await until(`__p.toy('moddertobbe').water === ${i + 1}`, 8);
+      }
+      ok('too full: over the edge', (await toy()).over > 0, JSON.stringify([(await toy()).over, (await toy()).level]));
+      await t.shot('tmp-shots/mudtub-full.png');
     }
     if (part === 'stiff') {
       await pull(heap, await inTub(-0.3, 0));
@@ -103,7 +153,7 @@ export default async function (t) {
     }
     if (part === 'fruit') {
       ok('crates full', JSON.stringify((await toy('kratten')).crates) === '[8,8]');
-      for (const [k, x] of [-5.7, -4.2].entries()) {
+      for (const [k, x] of [-5.95, -4.62].entries()) {
         await pull(await at(x, 0.45, 11.0), await inTub(k ? 0.4 : -0.1, 0.1));
         ok(
           'fruit in',
@@ -123,13 +173,13 @@ export default async function (t) {
       ok('tapped, out it jumps', await until("__p.toy('moddertobbe').out === 1", 3), JSON.stringify(q));
       await t.sleep(300);
       await t.shot('tmp-shots/mudtub-out.png');
-      await t.click(...(await at(-5.7, 0.15, 11.2)));
+      await t.click(...(await at(-5.95, 0.15, 11.2)));
       ok('a crate bursts open', await until("__p.toy('kratten').bursts === 1", 5));
       await t.sleep(1500);
       await t.shot('tmp-shots/mudtub-crate.png');
     }
     if (part === 'held') {
-      await t.click(...(await at(-5.7, 0.15, 11.2)));
+      await t.click(...(await at(-5.95, 0.15, 11.2)));
       await until("__p.toy('fruit').loose >= 6", 8);
       await t.sleep(2500);
       const n = (await toy('fruit')).at.find(a => a[3] === 'loose')[4];
@@ -141,7 +191,7 @@ export default async function (t) {
       await t.ev('__p.placeAt(-9.6, 8.55)');
       await t.sleep(1500);
       for (let i = 0; i < 4; i++) {
-        await pull(await at(-4.2 + (i - 1.5) * 0.2, 0.45, 11.0), await inTub(-0.5 + i * 0.3, 0.2));
+        await pull(await at(-4.62 + (i - 1.5) * 0.2, 0.45, 11.0), await inTub(-0.5 + i * 0.3, 0.2));
         await t.sleep(300);
       }
       const was = (await toy()).colour;

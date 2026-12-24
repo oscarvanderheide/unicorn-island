@@ -1,9 +1,8 @@
-// Round things rolling in one upright plane: the fruit of the village's juice press (applerun.js). Oscar, 2026-12-22, of the
-// run before this one: "its buggy sometimes when the apples make their way from the water wheel and sort of slide down on
+// Round things rolling in one upright plane: the fruit in the village's two crates (fruitcrates.js). Oscar, 2026-12-22, of the
+// apple run that was here then: "its buggy sometimes when the apples make their way from the water wheel and sort of slide down on
 // the wooden structure. Make sure it looks tight." There each apple was led along a line and put onto the next one; tilted
 // another way they went through each other's planks. Now they are real balls: they fall, lie against wood and against one
-// another, and nothing is led anywhere. Only numbers, no drawing, so it can be tried without the game
-// (tests/t-rolling.mjs).
+// another, and nothing is led anywhere. Only numbers, no drawing, so it can be tried without the game.
 //   balls    { x, h, vx, vh, turn }: the middle, across and up
 //   boards   { ax, ah, bx, bh, th }: straight pieces of wood, `th` half as thick; they may move from step to step
 const G = 9.8,
@@ -114,8 +113,8 @@ export function rolling(r) {
 export const RUN = {
   r: 0.115,
   crates: [
-    { x: -5.7, w: 1.2, h: 0.4 },
-    { x: -4.2, w: 1.2, h: 0.4 }
+    { x: -5.95, w: 1.2, h: 0.4 },
+    { x: -4.62, w: 1.2, h: 0.4 }
   ],
   crateZ: 11.0,
   full: 8

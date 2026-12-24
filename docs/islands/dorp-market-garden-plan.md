@@ -85,7 +85,7 @@ the apples ... slide down on the wooden structure. Make sure it looks tight ... 
 least where the water wheel is".
 
 - **Gone:** the cart, its heap, the woman catching and fetching apples, trees over the trough, fruit dropping by itself.
-- **Juice press** (`applerun.js`, places in `rolling.js` `RUN`; plain working version since the evening of 2026-12-23), from the
+- **Juice press** (all of it gone since 2026-12-24, with the trough, wheel, pool, `applerun.js` and its tests; the crates and the loose fruit stayed, now in `fruitcrates.js`) (`applerun.js`, places in `rolling.js` `RUN`; plain working version since the evening of 2026-12-23), from the
   lane westward: two crates, a low trough, the wheel, a funnel with a glass tube, a glass jar with a screw, a tap and a
   glass. It took the place of the apple run (two tilting gutters and one going south, filling the crates), of which Oscar
   said "it feels kinda random. i think we can make something much more fun out of it".
