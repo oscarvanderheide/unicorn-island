@@ -2,9 +2,9 @@
 
 ## What is in play
 
-- The seven existing island recordings stay. Village and beach alternatives are listening tests only. Flight has two auditions, Soar and Glide. Test the first few seconds with wind and wings separately before choosing one.
-- Twelve animal recordings are on the village test site. The rest of the [sound list](sound-list.md) is a production checklist, not a list of installed assets.
-- Audition new material on a separate board before integration. Keep the kids’ release unchanged until explicitly approved.
+- The seven existing island recordings stay. Village and beach alternatives are listening tests only. Both flight auditions, Soar and Glide, were rejected. Keep the existing music unchanged.
+- The test build uses twelve village recordings plus 29 additional effects. See `game/sfx/CREDITS.md` on main for the complete inventory. The rest of the [sound list](sound-list.md) is a production checklist, not a list of installed assets.
+- Continue integrating warm effects on the test site with a separate listening board. Audition music before integration. Keep the kids’ release unchanged until explicitly approved.
 - Leave the two baby unicorn auditions out. The whinny sounds startling and the snorts feel uncanny. Try a tiny warm nuzzle or a sleepy breath in a future audition. Silence is fine.
 - For the village cat use a short low greeting. The night owl gives two unmistakable hollow hoots. The gull gives a short, raspy laughing call. Avoid a long mewing cry.
 
@@ -238,7 +238,7 @@ Listen after every round. Do not make the next one before that.
    - The sea: `air/waves`.
    - Natural animal calls with Warm processing, beginning with cow, duck and sheep.
    - The accordion's notes, with Happy Birthday played from them.
-   - Flying: the music `vlucht`, two versions, with `wing-beat` and `air/flight-wind`.
+   - Flying: leave both music auditions out. Evaluate wing and wind effects independently.
 2. **Everywhere:** the groups `core`, `unicorn`, `people`, `air` and `notes`, and the music marked "first". After this the game already sounds different on every
    island. Keep the existing fallback wherever a replacement is still under review.
 3. **The village and the forest**, then **the meadow and the beach**: their own animals, people and toys.
