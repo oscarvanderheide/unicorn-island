@@ -394,7 +394,12 @@ const world = { ms: 0 };
      ly, min         how far above her the camera looks (a toy's shot: up the ladder), and how close it may come (8 steps, or less)
      near, side      a still camera's give: how far she may come towards it, or to either side, from where it looks before it
                      moves along with her. So there is always ground beyond her to tap on the way back (Oscar, 2026-12-18:
-                     "its tricky to walk back because we need to get like almost outside of the visible part of the screen") */
+                     "its tricky to walk back because we need to get like almost outside of the visible part of the screen")
+     dist            how many steps from her the camera stands, whatever the window's shape (instead of span and tall): where
+                     rock or sea is behind it (the meadow's gorge, eastcam.js)
+     fov             how wide its lens is, up and down, in degrees (0: the usual one): wide and close by, what stands behind
+                     her towers over her
+     glide           how fast it goes there (1.7 as usual) */
 const SHOT_KEYS = [
   'ax',
   'az',
@@ -412,7 +417,9 @@ const SHOT_KEYS = [
   'ly',
   'min',
   'near',
-  'side'
+  'side',
+  'dist',
+  'fov'
 ];
 const SHOT_DEF = {
   ax: 0,
@@ -433,6 +440,8 @@ const SHOT_DEF = {
   ly: 0,
   min: 8,
   pad: 0.8,
+  dist: 0,
+  fov: 0,
   play: true
 };
 const SHOT0 = { ...SHOT_DEF, name: 'eiland', fx: 0.7, fz: 0.6, lag: 0.8, span: 12.5, tall: 7.5 }; // the test island's, and the look it was approved with
@@ -440,8 +449,9 @@ let shot = SHOT0,
   camYaw = 0,
   shotChanges = 0,
   lens = null,
+  herPace = 1, // (S.slow)
   nudge = false; // (nudge: for this frame, the sky button wiggles to be noticed)   // (lens: a set's wish for this frame only, S.lens: say a deeper sharp part while something far off matters)
-const cam = { ...SHOT0 }; // what the camera is doing right now: on its way to `shot`
+const cam = { ...SHOT0, far: 0 }; // (far: how much of its distance is `dist`, 0 to 1)   // what the camera is doing right now: on its way to `shot`
 const inZone = (s, x, z, pad = 0) =>
   !s.zone || (x > s.zone[0] - pad && x < s.zone[2] + pad && z > s.zone[1] - pad && z < s.zone[3] + pad);
 function shotFor(x, z) {
@@ -1065,6 +1075,12 @@ function buildSet(def) {
     levelWay: fn => {
       s.levelWay = fn;
     },
+    /** a tap that hit nothing that answers by itself: fn(cx, cy, hit, onHer) with the finger's place on the screen and the piece of
+     *  ground under it (three's hit, or null on the sky and the sea's end). True: taken. 'hold': taken, and a finger that
+     *  stays down and moves asks again (the meadow's gorge: she keeps to the stones, wherever the finger is) */
+    screenTap: fn => {
+      s.screenTap = fn;
+    },
     groundTap: fn => {
       s.groundTap = fn;
     }, // a tap on the bare ground (the world's measure): fn(x, z, fromHer) says true if it took it (the beach's spade: dig there; fromHer: how far the finger is from her middle on the screen)   // (a name: the tests can tap it by name)
@@ -1108,6 +1124,17 @@ function buildSet(def) {
     lens: o => {
       lens = o;
     },
+    slow: k => {
+      herPace = k;
+    }, // for this frame: she walks k times as fast (up the beach's dune: a climb is slower than a walk)
+    /** how many steps away a camera with that span (or tall) stands in this window; is it upright; its usual lens; and the
+     *  lens that sees `wide` degrees from side to side */
+    camDist: (span, tall) =>
+      Math.max(8, (portrait ? tall : span) / 2 / (Math.tan(THREE.MathUtils.degToRad(camFov / 2)) * camera.aspect)),
+    upright: () => portrait,
+    lensFov: () => camFov,
+    fovFor: wide =>
+      THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(wide / 2)) / camera.aspect)),
     nudgeSky: () => {
       nudge = true;
     }, // for this frame: the day/night button wiggles now and then (the mountain's top by day: night is what is wanted)   // for this frame: shot keys laid over the shot (the meadow's sun out over the sea, sharp while it hangs there)
@@ -1250,17 +1277,23 @@ function buildSet(def) {
       wearCoat();
       writeSave();
     },
-    hatch: (x, z) => {
+    /** the egg's own card is out of sight while the hatching one stands in for it (hatch.js) */
+    eggHide: on => {
+      eggHid = on;
+    },
+    hatch: (x, z, quiet = false) => {
       wearCoat();
       coins.reward('uitgekomen', x, 1, z);
       quest.stage = 'baby';
       eggShow = 0;
       eggNest = null;
+      eggHid = false;
       eggF.floatY = undefined;
       uni.away = false;
       uni.x = x;
       uni.z = z;
       uni.y = heightAt(x, z) ?? 0;
+      if (quiet) return; // (hatch.js lets her jump out of the shell itself)
       uni.hopV = 3.6;
       sfx.neigh();
       confetti(x, uni.y + 0.9, z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 26, starGeo, 3);
@@ -1318,6 +1351,13 @@ function buildSet(def) {
     camAt: () => [camera.position.x, camera.position.z, camera.position.y],
     /** she is up on her flying unicorn */
     flying: () => flight.on,
+    /** the finger's line into the world: { from: [x, y, z], to: [x, y, z] (its direction) } */
+    fingerRay: (cx, cy) => {
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      return { from: ray.ray.origin.toArray(), to: ray.ray.direction.toArray() };
+    },
     /** where the finger points, on the upright plane through `at` (a Vector3 in the world) that faces the camera */
     fingerAt: (cx, cy, at) => {
       const r = canvas.getBoundingClientRect();
@@ -1944,7 +1984,7 @@ function makeFigure(name, spec0) {
           h1,
           kid1 ? c => drawKid(c, kid1, { view, pose: ps, f: i, wear: wear1, eyes }) : c => dv(c, i),
           PAPER,
-          1.25
+          spec0.res || 1.25 // (`res`: sharper, for a drawing the camera comes close to: the hatching egg)
         )
       );
       t.colorSpace = THREE.SRGBColorSpace;
@@ -2072,7 +2112,7 @@ eggF.act = tick => {
 let eggNest = null; // [x, y, z]: the egg sits in the nest on the meadow's hill (hatch.js) instead of hopping after her
 function stepEgg(dt) {
   const on = quest.stage === 'ei';
-  eggF.g.visible = on;
+  eggF.g.visible = on && !eggHid;
   eggF.follows = on && !eggNest;
   if (on && eggNest) {
     // (it hops in, in one arc from where it stood: put there at once it jumped a few steps in one frame, the continuity
@@ -3138,10 +3178,14 @@ function stepWind(dt, stepped) {
     gust.t = -1;
     return;
   }
+  // (the curls blow east and are cut to be seen from the south: with the camera looking along the wind, in the meadow's
+  // gorge, they were black hooks before the lens)
+  const along = Math.abs(Math.sin(camYaw)) > 0.6;
   if (gust.t < 0) {
-    if (playing && playing.cinema) return;
+    if ((playing && playing.cinema) || along) return;
     /* (no gust starts across a story's film: its dark curls drew the eye away) */ gust.next -= dt;
-    if (gust.next > 0) return;
+    // (nor while the camera is turned far round: a gust crosses from the west, and would blow right through the lens)
+    if (gust.next > 0 || Math.cos(camYaw) < 0.8) return;
     gust.t = 0;
     gust.n++;
     gust.x = camLook.x - 26;
@@ -3149,7 +3193,7 @@ function stepWind(dt, stepped) {
     gust.next = 24 + Math.random() * 22;
     sfx.gust();
   }
-  if (playing && playing.cinema && gust.t < 5.6) gust.t = 5.6; // (one on its way when a film starts fades away)
+  if (((playing && playing.cinema) || along) && gust.t < 5.6) gust.t = 5.6; // (one on its way when a film starts fades away)
   const before = gust.x;
   gust.t += dt;
   gust.x += 8.5 * dt;
@@ -3307,7 +3351,8 @@ function stepWater(dt) {
 /** Where the story stands (quest.js): 'dream' at the very start, 'zoek' while the egg is to be found, 'baby' once the unicorn is with her */
 const quest = { stage: 'baby' },
   shared = {};
-let eggShow = 0;
+let eggShow = 0,
+  eggHid = false;
 /** the baby unicorn's drawing: she stays a baby the whole game (Oscar, 2026-11-28), with little wings once the witch brewed them */
 const uniSpec = () => FIGS[gear.wings ? 'babyWings' : 'baby'];
 /* Every round of the story has a baby of her own (Oscar, 2026-12-03): gear.coat is this round's coat (figures.js COATS),
@@ -6194,9 +6239,7 @@ const onFoot = f => {
     return h !== null && Math.abs((f.y || 0) + (f.lift || 0) - h) < (wetAt(f.x, f.z, f) ? 0.7 : 0.35) ? h : null;
   },
   rootedAt = f =>
-    sets.some(s =>
-      s.solids.some(o => o.fig === f || (Math.abs(o.x - f.x) < o.r && Math.abs(o.z - f.z) < o.r))
-    ),
+    sets.some(s => s.solids.some(o => o.fig === f || (Math.abs(o.x - f.x) < o.r && Math.abs(o.z - f.z) < o.r))),
   // (she was sent up to it)
   meantFor = f => !!invite && Math.hypot(invite[0] - f.x, invite[1] - f.z) < f.W * 0.5 + 0.8;
 // (for tests: `ROUND` off, she walks through them)
@@ -6695,9 +6738,22 @@ canvas.addEventListener('pointerdown', e => {
   }
   if (hit && hit.object.userData.tap) {
     if (lift(hit)) return;
+    // (with the camera right behind her the stone she wants lies behind her on the picture: the set may say what it means)
+    if (
+      hit.object.userData.fig === girl &&
+      sets.some(q => q.screenTap && q.screenTap(e.clientX, e.clientY, null, true))
+    )
+      return;
     hit.object.userData.tap(hit);
     return;
   } // (the hit goes along: a field of flowers is one piece and has to know which flower)
+  for (const q of sets) {
+    const took = q.screenTap && q.screenTap(e.clientX, e.clientY, hit),
+      at = [e.clientX, e.clientY];
+    if (!took) continue;
+    hold = took === 'hold' ? { id: e.pointerId, x: at[0], y: at[1], t: performance.now(), ask: q, at } : null;
+    return;
+  }
   {
     const p = hit ? hit.point : groundPoint(e.clientX, e.clientY),
       [hx, hy] = herOnScreen(),
@@ -6770,7 +6826,7 @@ const endHold = e => {
       hold.up = time;
       return;
     }
-    if (performance.now() - hold.t > 220) target = null;
+    if (!hold.ask && performance.now() - hold.t > 220) target = null;
     hold = null;
   }
 };
@@ -8385,7 +8441,14 @@ function frame(now) {
   } else stickYaw = null; // the stick: left is left on the screen, up is away from the camera, whatever the shot
   const ownPush = !!(ix || iz);
   let toGo = 0; // (how far it still is to the next corner of her walk)
-  if (hold && !flight.landing && performance.now() - hold.t > 220) {
+  if (hold && hold.ask) {
+    // (a set that answers the finger itself: asked again once the finger has gone somewhere else)
+    if (!playing && Math.hypot(hold.x - hold.at[0], hold.y - hold.at[1]) > 24 && performance.now() - hold.t > 250) {
+      hold.t = performance.now();
+      hold.at = [hold.x, hold.y];
+      if (!hold.ask.screenTap(hold.x, hold.y, pickAt(hold.x, hold.y))) hold = null;
+    }
+  } else if (hold && !flight.landing && performance.now() - hold.t > 220) {
     const p = groundPoint(hold.x, hold.y);
     if (p) target = { x: p.x, z: p.z };
   }
@@ -8493,8 +8556,9 @@ function frame(now) {
         }
   }
   // (swimming is slower than walking)
-  const speed = pace * (flight.on ? 6.2 : ride.on ? 3.6 : girl.swimming ? (girl.shelved ? 2.2 : 1.45) : 2.3),
+  const speed = pace * (flight.on ? 1 : herPace) * (flight.on ? 6.2 : ride.on ? 3.6 : girl.swimming ? (girl.shelved ? 2.2 : 1.45) : 2.3),
     il = Math.hypot(ix, iz);
+  herPace = 1;
   push = il ? [ix / il, iz / il] : [0, 0];
   stepDoors(dt);
   stepWater(dt);
@@ -8738,14 +8802,21 @@ function frame(now) {
         ground = t;
       }
     } // (on the card drawn there, not in it)
-    if (f === girl || f === uni) {
+    // (her sister too, where a moment has let her into the water: `swims`, the meadow's slide)
+    const dips = f === zus && zus.out && zus.swims;
+    if (f === zus && !dips && f.swimY) {
+      f.swimY = 0;
+      f.swimming = false;
+    }
+    if (f === girl || f === uni || dips) {
       const fl = floorAt(f.x, f.z, f),
         wet = !f.lift && !(f === uni && uni.away) && !!fl?.swim;
       // (how far in she is, 0 at the shore to 1, where a water has a sandy shelf)
       const deep = wet && fl.shelf ? shelfDeep(fl.shelf, f.x, f.z) : 1;
-      f.swimY =
-        (f.swimY || 0) +
-        ((wet ? (fl.wade || (f === girl ? 0.5 : 0.34)) * deep : 0) - (f.swimY || 0)) * Math.min(1, dt * 9);
+      // (riding, she is as far down as her unicorn: else she sat in the air above it while it swam)
+      const down =
+        f === girl && ride.on ? uni.swimY || 0 : wet ? (fl.wade || (f === uni ? 0.34 : 0.5)) * deep : 0;
+      f.swimY = (f.swimY || 0) + (down - (f.swimY || 0)) * Math.min(1, dt * 9);
       // (off a sandy shore she walks in and out, deeper with each step: no jump, no splash. Oscar, 2026-12-04: "som sort of
       // jumping animation and sound and splatter. its weird. we should like gradually enter the water")
       const gently = wet ? deep < 1 : f.shelved && f.swimY < 0.2;
@@ -9102,14 +9173,21 @@ function frame(now) {
                     ? 1.2
                     : reveal
                       ? 3
-                      : softT < 8
+                      : softT < 8 && !want.glide
                         ? 0.85 * ease01(softT / 2)
-                        : 1.7)
+                        : want.glide || 1.7)
           );
+    // (a toy's, a flight's or a look's own span is not held to the place's distance and lens)
+    if (want !== base) {
+      const own = playing && playing.shot ? playing.shot : FLY || revealShot;
+      if (!own.dist) want.dist = 0;
+      if (!own.fov) want.fov = 0;
+    }
     const tanH = Math.tan(THREE.MathUtils.degToRad(camFov / 2)) * camera.aspect,
       // (of whoever says the span now: a toy's or a flight's own shot is not held back by the place it is played at)
       far = playing && playing.shot ? playing.shot.far : FLY || reveal ? undefined : base.far;
     for (const n of SHOT_KEYS) {
+      if (n === 'dist' || n === 'fov') continue;
       // (the turn round her goes the short way: a shot that circles her, the cake's stair, may leave it a whole turn on)
       let w = n === 'yaw' ? want.yaw + Math.PI * 2 * Math.round((cam.yaw - want.yaw) / (Math.PI * 2)) : want[n];
       if (n === 'span' && far && !portrait) w = Math.min(w, 2 * far * tanH);
@@ -9117,6 +9195,18 @@ function frame(now) {
     } // (a toy may bring its own way of looking: the balloon pulls the camera far back)
     const vw = portrait ? cam.tall : cam.span;
     camDist = clamp(vw / 2 / tanH, cam.min, 110);
+    if (want.dist) {
+      if (cam.far < 0.001) cam.dist = camDist;
+      cam.dist += (want.dist - cam.dist) * k;
+    }
+    cam.far += ((want.dist ? 1 : 0) - cam.far) * k;
+    if (cam.far > 0.001) camDist = lerp(camDist, cam.dist, cam.far);
+    cam.fov = (cam.fov || camFov) + ((want.fov || camFov) - (cam.fov || camFov)) * k;
+    if (Math.abs(cam.fov - camFov) < 0.02) cam.fov = camFov;
+    if (camera.fov !== cam.fov) {
+      camera.fov = cam.fov;
+      camera.updateProjectionMatrix();
+    }
     camH = camDist * (portrait ? cam.riseTall : cam.rise);
     {
       const far = Math.max(0, camDist - 45);
@@ -9171,7 +9261,10 @@ function frame(now) {
         lookZ -= d * tx;
       }
     }
-    camLook.lerp(new THREE.Vector3(lookX, girl.y * cam.fy + 0.5 + cam.ly, lookZ), camCut ? 1 : Math.min(1, dt * 2));
+    camLook.lerp(
+      new THREE.Vector3(lookX, girl.y * cam.fy + 0.5 + cam.ly, lookZ),
+      camCut ? 1 : Math.min(1, dt * (want.glide ? 4 : 2))
+    );
     camCut = false;
     camPos.set(
       cam.ax + (camLook.x - cam.ax) * cam.lag + Math.sin(cam.yaw) * camDist,
@@ -9206,7 +9299,7 @@ function frame(now) {
   {
     // first person: the camera from the director, glided into her eyes; she (and the unicorn she rides) out of the way
     const top = (1 - kidPoints(girl.kid, 'front').top[1] / girl.h) * girl.H,
-      s = eyeView.apply(camera, [girl.x, girl.y + (girl.lift || 0) + top - 0.2, girl.z], camFov, dt),
+      s = eyeView.apply(camera, [girl.x, girl.y + (girl.lift || 0) + top - 0.2, girl.z], cam.fov || camFov, dt),
       hide = s > 0.55;
     if (hide !== eyeHid.length > 0) {
       if (hide) {
@@ -9509,6 +9602,8 @@ window.__p = {
     target = goTo(x, z);
     return target.way.map(([a, b]) => [+a.toFixed(2), +b.toFixed(2)]);
   },
+  /** (for tests) where she is walking to, or null */
+  goal: () => target && [target.gx ?? target.x, target.gz ?? target.z],
   /** what fell from trees, and (for tests) let the tree nearest her drop this: 'appel', 'rups', 'sok', 'laars', 'vogelaar' */
   coins: () => purse.coins,
   /** (for tests and screenshots) give her this many coins at once */

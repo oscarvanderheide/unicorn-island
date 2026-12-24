@@ -1,0 +1,101 @@
+# The village's mud kitchen: design (2026-12-23) and what is built
+
+Oscar, of the juice press: "it looks really low effort. the interaction feels kinda meh ... i want something open ended
+play. my kids like mixing ingredients together. a witch pot doesnt really fit the style of the starting island". Of three
+ideas he took this one: "yeaah mud kitchen sounds great". It took the place of the press, its trough and its funnel.
+
+## Rethink (2026-12-24, drawings, waiting for Oscar)
+
+Oscar, of the tub in the game: "hmm not nice. feels really out of place such a large tub. we need to rethink. take a step back. mud
+kitchen is nice but not in this way". The mistake: the tub was made as big as a finger needs, not as big as a thing in that garden is.
+
+![a kitchen of old planks; a muddy spot at the brook](dorp-mudkitchen-rethink.jpg)
+
+- **Rule:** everything the size it would have beside the girls. The finger's room comes from elsewhere: it may circle anywhere over the
+  kitchen, and she stirs along with her spoon.
+- **Top (Claude's choice):** a play kitchen of old planks, as people build in gardens: bowl, pans on hooks, a pot, an oven that bakes the cake.
+- **Bottom:** the mud is the ground, where the brook wets its bank; stamp and stir with a stick; a plank with pots.
+
+## Built (2026-12-24), turned down the same day: the tub
+
+Oscar, of the second drawings: "ok. not sure what the purpose of the water wheel is anymore". So the wheel and its pool are gone,
+and the bucket is dipped in the brook. `game/mudtub.js` (tub, mud, heap, bucket, bench), `game/fruitcrates.js` (the two crates),
+test `tests/t-dorp-mudtub.mjs`.
+
+- **Stirring** is the only thing a finger does on the mud. More water: thinner, it swirls on after the finger and closes again. More
+  earth: stiff, the furrow stays. The colours really run through each other (`mudFlow`), and slowly become one.
+- **In it goes** by finger, let go over the tub, or by a tap (a tap throws it in by itself): earth, water, the finds on the bench, fruit
+  from the crates or off the grass. What she holds, fruit or a flower, goes in with a tap on the tub.
+- **In the mud** apples, pears and stones sink a good way, leaves and flowers float. Fruit bleeds red or yellow; a flower falls apart
+  into its petals. A tap on a thing: out it jumps. A tap on bare mud: a poke.
+- **Where:** one patch of trodden earth between the orchard and the lane: heap, tub, bucket at the water, bench along the brook, and the
+  two crates (bigger, eight each) in front of the bench, not hidden behind it as in the drawing. When she stirs from the front she walks round
+  to the far side meanwhile, so she never stands before the mud. The dog sits and watches (`S.calm`).
+- Too full: it runs over the edge. Nothing is kept between visits, and nothing is right or finished.
+- **Not built yet:** the basin and the cakes, and who gets one. That waits until Oscar has tried the stirring.
+
+## Second round (2026-12-23), after Oscar saw the first drawings
+
+Oscar: "i see like zoomed in views? i dont want it to be like a game room but something in the actual island view. and there should
+be some stuff like crates of fruit and the mud kitchen itself feels kinda small". **This replaces every closer camera, the
+table and the big bowl on it below.** He said ok to it, without the wheel.
+
+![mixing, in the island view](dorp-mudkitchen-island1.jpg)
+![a cake turned out, the same view](dorp-mudkitchen-island2.jpg)
+
+- **The camera never moves closer.** All of it happens in the area's ordinary shot, and she can walk off at any moment.
+- **A big old tub on the ground** instead of a bowl on a table: a quarter of the screen wide (about 178 points at 750), so a finger
+  stirs in it right there. The girls stand at its far side.
+- **Round it:** two big open crates of apples and pears, the heap of earth, the bucket, a low bench with loose finds.
+- **Cakes:** the tub is too big to tip, so a small basin from the bench is dipped in it and turned over on the bench. The mud in
+  the tub stays as they made it.
+- How the mud behaves, bleeds and holds things, and who gets a cake, stays as below. Reactions must read at this size: whole-body ones.
+
+## First round (its close views are off)
+
+![in its spot](dorp-mudkitchen-place.jpg)
+![close by, while she mixes](dorp-mudkitchen-mix.jpg)
+![the moments](dorp-mudkitchen-moments.jpg)
+![three bowls and what comes out](dorp-mudkitchen-bowls.jpg)
+![who gets it](dorp-mudkitchen-eaters.jpg)
+
+- **Place and keeper:** a play kitchen of old planks on the brook's south bank, where the press stands; the sisters' own.
+  **Their round:** earth from the heap, water from the bucket, fruit from the crates, flowers and leaves from the garden,
+  into the bowl, out on the table, to somebody.
+- **Groups:** the table is the anchor. On it one enamel bowl, under it the two crates (they move here), a heap of earth with a
+  trowel on one side, the bucket on the other under the wheel's baskets, all on one patch of trodden earth.
+- **Left open, for:** the lawn towards the lane, where the trough stood: the dog, and carrying a cake away.
+- **The wheel** stays in the drawings: each basket drops a splash in the bucket. The kitchen works without it.
+
+## How it plays
+
+- **A tap on the bowl:** the girls stand behind the table, facing us, and the camera glides in until the bowl is half as wide
+  as the screen. In the ordinary shot the bowl is too small to stir. It is the same place, no sheet opens over it, and there are no
+  buttons or rows of choices: what lies on the table is what there is. A tap beside the table: back out.
+- **One finger action: stir.** What it does depends on what is in the bowl. Soup swirls on after the finger and closes
+  again; dough keeps the furrow, and holds the spot where she stopped. Pressing on a fruit squashes it.
+- **Two things decide the mud:** earth and water, by the scoop, as much as she likes, back and forth: too runny, more
+  earth; too stiff, more water. Nothing is ever wrong or finished.
+- **How things get in:** a finger drags them from the table over the bowl and lets go. Earth: drag the trowel, one scoop; water: drag
+  from the bucket, a ladle comes along full. The table holds a few loose things from round about, others each time she comes, plus
+  what she carried here; the crates stay below. A finger can also pull a thing back out, dripping.
+- **Her sister** comes to stand at the table too while they mix (Claude's idea; usually only one girl is out).
+- **Everything goes in,** also whatever she carries here from elsewhere. Heavy things plop and sink, light ones stay on top until
+  stirred under. Fruit, petals and grass bleed: first a blot, then streaks, then one new colour. When she stops, it stays so.
+- **Out:** drag the bowl over by its rim, lift it. What sank is on top. Stiff mud stands, soft mud sags, soup runs over the table.
+- **Then:** leave it, or carry it to somebody. At the table itself, while the camera is still close: the dog, once it is her
+  friend, eats it, gets a mud beard and shakes itself; a bird (new here) takes what sticks out on top. Everybody else stands further off
+  and answers when a cake is carried to them, with the whole body, because the ordinary shot is far: the flower lady (by her
+  bed, south of the hedge) pretends to eat and it goes behind her back into the bed; grandma nibbles politely. The drawing of
+  who gets it is enlarged, and the wheel does not stand behind the flower lady.
+- **A second use nobody asks for:** splashing in the soup, burying a thing and finding it again, drawing in stiff mud.
+- **Works without the unicorn.**
+
+## Before decorating anything
+
+The feel of the mud cannot be judged from drawings. First a page of its own, as `flowertable.html` was: the bowl, earth, water,
+an apple and petals, to stir with a finger. Only when that is fun does it go on the island.
+
+The drawings come from one rule (`tests/mudkitchen/mud.js`: how wet, which colours, how far stirred, what is in it), with
+the game's own figures and things over a shot of the real spot. `node cdp.mjs tests/t-dorp-mudsheet.mjs` makes them again.
+The bowl, table, bucket, earth, leaves, grass, pebble and snail are new drawings.

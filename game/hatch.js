@@ -10,16 +10,21 @@
 //                (Oscar: it should set in the sea, not in the land behind the hill), with sleepy stars: evening. (However night comes, with the sky button too: an egg in
 //                the nest at night hatches, if she is near)
 //   hatching     slow, a little magic: fireflies come out of the grass and circle the nest, a music box plays, the egg glows
-//                in slow beats like a heart, rocks once, twice, three times, cracks with light shining out of the crack,
-//                cracks again (the tip of a horn and two ears peep out), and then bursts in a flash: the baby unicorn
-//   then         the baby hops and gives her a heart, and the next morning comes. (Oscar: "no need to show the castle yet": the
+//                in slow beats like a heart and stirs; then a knock from inside, and a crack that runs on with every knock, a
+//                bit of shell falls, an eye looks out, a horn comes through the top, and she stands up with the top of the
+//                shell on her head, shakes it off and jumps out (the drawings: hatchegg.js, shared with the dream)
+//   then         she fluffs up, and the girls hug her in turns, and the next morning comes. (Oscar: "no need to show the castle yet": the
 //                star picture seen from the mountain by the waterfall, mountain.js, and the baby's wish for wings at the meadow's
 //                east end are the hints)
 import { THREE, paper, card, slab, circlePts, sunPts, whiteEdge } from './kit.js';
+import { HATCHEGG, SHOWS, POSES as SHELLS, hatcher } from './hatchegg.js';
+import { babyPose } from './figures.js';
+import { glowTex } from './beach.js';
 import { come as sisterCome, run as sisterRun, home as sisterHome, seen } from './sister.js';
 
 const ease = k => k * k * (3 - 2 * k),
-  lerp = (a, b, k) => a + (b - a) * k;
+  lerp = (a, b, k) => a + (b - a) * k,
+  clamp01 = k => Math.max(0, Math.min(1, k));
 
 /** the nest itself, its foot at 0: a ring of twigs round a bed of hay. The egg lies on it at 0.1. Also the egg's own nest
  *  in its cave (set-hol.js: Oscar, 2026-12-20, "the nest design in the cave is kinda shitty. the one on the mountain is
@@ -202,39 +207,66 @@ export function nest(S, x, y, z, o = {}) {
   };
   face(0);
 
-  // the fireflies of the hatching, and the light that shines out of the cracks
-  const flyMat = new THREE.MeshBasicMaterial({ color: '#fff3a6', transparent: true, opacity: 0, depthWrite: false });
+  // the fireflies of the hatching: soft lights
+  const flyMat = new THREE.SpriteMaterial({
+    map: glowTex(),
+    color: '#fff0a0',
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    fog: false
+  });
   const flies = Array.from({ length: 16 }, (_, i) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), flyMat);
+    const m = new THREE.Sprite(flyMat);
+    m.scale.setScalar(0.17 + (i % 3) * 0.05);
     m.visible = false;
     m.userData.live = true;
     S.world(m);
     return { m, a: (i / 16) * Math.PI * 2, r0: 2.2 + (i % 4) * 0.5, h: 0.2 + (i % 3) * 0.3, sp: 0.6 + (i % 5) * 0.12 };
   });
-  const beamMat = new THREE.MeshBasicMaterial({
-    color: '#fff6cf',
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-    side: THREE.DoubleSide
-  });
-  const beams = new THREE.Group();
-  beams.userData.live = true;
-  beams.visible = false;
-  S.world(beams);
-  for (let i = 0; i < 7; i++) {
-    const b = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 1.3), beamMat);
-    b.geometry.translate(0, 0.65, 0);
-    b.rotation.z = (i - 3) * 0.42;
-    beams.add(b);
-  }
-  const flash = new THREE.Mesh(
-    new THREE.CircleGeometry(1.4, 28),
-    new THREE.MeshBasicMaterial({ color: '#fffbe6', transparent: true, opacity: 0, depthWrite: false })
-  );
-  flash.userData.live = true;
-  flash.visible = false;
-  S.world(flash);
+  // the egg as it hatches (hatchegg.js): a card of its own that takes the place of the egg's in the nest. The shell and its
+  // bits stay lying there afterwards, until there is another egg
+  const eggCard = S.figure('broedei', HATCHEGG),
+    hatchling = hatcher(eggCard, {
+      unit: HATCHEGG.size / HATCHEGG.h,
+      add: m => S.world(m),
+      sfx,
+      keep: true,
+      lit: 0.12,
+      // (the bits on the hay, the top of the shell on the grass beside the nest)
+      floor: i => (i === 2 ? -0.075 : 0.05)
+    });
+  eggCard.g.visible = false;
+  eggCard.act = () => {
+    eggCard.setFrame(hatchling.frame());
+    eggCard.tilt = hatchling.tilt();
+    glows(eggCard, eggLit);
+  };
+  let shellOut = false; // (it stands in the nest: hatching, or empty)
+  // a card that shows in the dark by itself, so strongly: the egg, and by its light the baby and the girls
+  const glows = (f, k, col = '#fff2c4') => {
+    const m = f.mat;
+    if (k > 0) {
+      if (!m.emissiveMap) m.needsUpdate = true;
+      m.emissiveMap = m.map;
+      m.emissive.set(col);
+      m.emissiveIntensity = k;
+    } else if (m.emissiveMap) {
+      m.emissive.set('#000000');
+      m.emissiveMap = null;
+      m.emissiveIntensity = 1;
+      m.needsUpdate = true;
+    }
+  };
+  let eggLit = 0,
+    warm = 0; // (how bright the egg is; how much of it falls on the three of them)
+  const shellAway = () => {
+    shellOut = false;
+    eggCard.g.visible = false;
+    hatchling.stop();
+    hatchling.clear();
+    S.eggHide(false);
+  };
 
   const hugOwner = {}; // (her sister, out for the hug and the stars after it)
   // her sister climbs up the last wall to the top, as the girl did, and down it again when it is all over (Oscar,
@@ -314,8 +346,141 @@ export function nest(S, x, y, z, o = {}) {
       sfx.hop();
     }
   };
-  let hugAt = -1;
-  const HUG = 5.6; // (when the hug began in the film, and how long it lasts)
+  // her sister is there for it (Oscar, 2026-11-30: "it takes too longer for other girl to get there and the hugging feels
+  // rushed"), from the moment the sun hangs on its thread (Oscar, 2026-12-24: "the sister should already join on the scene
+  // at the top when the sun sort of hangs by a thread"): once the camera stands still she comes up the last wall and
+  // stands on the nest's other side, looking at the sun and the egg with her
+  let sisterIn = -1; // (seconds until she sets off, -1: not waiting)
+  const sisterUp = () => {
+    const was = S.zus();
+    if (was && was.out && was.owner === hugOwner && !was.leave) return;
+    const wasOut = !!(was && was.out && Math.abs((was.y || 0) - y) < 0.45),
+      w = wallOf(),
+      z0 = sisterCome(S, hugOwner, w ? w.foot : [wx + 4, wz + 1.5]);
+    if (z0 && w && !wasOut) {
+      // on the wall, as high as she can be while still out of the picture
+      const H = w.y1 - w.y0,
+        onWall = w.foot[1] - 0.33;
+      let h0 = 0;
+      for (let h = H; h >= 0; h -= 0.05)
+        if (!seen(w.foot[0], w.y0 + h + (z0.H || 1), onWall)) {
+          h0 = h;
+          break;
+        }
+      z0.x = w.foot[0];
+      z0.z = onWall;
+      z0.y = w.y0;
+      z0.lift = h0;
+      z0.poseName = 'hold';
+      z0.view = 'back';
+      climb = { mode: 'up', h: h0, t: 0 };
+    }
+    if (z0 && o.sisterFrom && !w) {
+      [z0.x, z0.z] = S.at(o.sisterFrom);
+      z0.y = S.heightAt(z0.x, z0.z) ?? z0.y;
+    }
+  };
+  // after it all she goes and stands by the water slide, hopping: down they go together (Oscar, 2026-12-24: "the other
+  // character ... should also go down the water slide"). The slide takes her along (peak.js); goes the girl down another
+  // way, she climbs down her wall and home
+  let waits = null,
+    skipTo = 0; // (for tests)
+  const waitStep = dt => {
+    const z = S.zus();
+    if (!z || !z.out || z.owner !== hugOwner || z.leave) {
+      waits = null;
+      return;
+    }
+    if (z.sliding) return;
+    waits.t += dt;
+    if (S.playing()) return;
+    if (y - (girl.y || 0) > 1) {
+      waits = null;
+      if (wallOf()) climb = { mode: 'go', h: 0, t: 0 };
+      else sisterHome(S, hugOwner, -1);
+      return;
+    }
+    if (sisterRun(z, ...S.at(o.slideAt), dt, 2.4)) {
+      z.view = 'side';
+      z.face = Math.sign(girl.x - z.x) || 1;
+      if (Math.floor(waits.t / 3.2) !== Math.floor((waits.t - dt) / 3.2)) z.hopV = 2;
+    }
+  };
+  // when the first knock comes in the film, and when she is out of the shell
+  const KNOCK = 4,
+    OUT = KNOCK + SHOWS.nest.out,
+    BIG = 1.5, // (the egg swells before it breaks: she grew in it)
+    SMALL = 0.9; // (she comes out as big as she looked in the shell, and fluffs up)
+  // the hug (Oscar, 2026-12-24: "they hold out their arms. But when the other girl is then hugging, it looks a bit weird that
+  // the other girl that's not hugging still has her arms out"): in turns. The baby trots to the girl, who goes down on her
+  // knees and takes it in her arms, and it leans into her; then it trots to her sister. Who is not hugging stands with her
+  // hands together, waiting. hugAt: when it began in the film; TURN: how long one of them has the baby, TROT: its way there
+  const TROT = 0.9,
+    TURN = 4.6,
+    NEAR = 0.68; // (how close the baby comes: her arm round its neck)
+  const spotB = [wx + 0.25, wz + 0.6], // where the baby stands, with a girl on each side
+    spotL = [spotB[0] - 1.05, spotB[1] + 0.17],
+    spotR = [spotB[0] + 1.05, spotB[1] + 0.17] /* (clear of the stones by the slide) */;
+  let hugAt = -1,
+    hugs = 2, // (how many girls there are to hug)
+    shows = null, // (the baby's drawing, or null: its own)
+    actWas = null,
+    takes = false;
+  const hugLasts = () => hugs * (TROT + TURN) + 1.4;
+  const takeBaby = u => {
+    if (takes) return;
+    takes = true;
+    actWas = u.act;
+    u.act = tick => {
+      if (shows && !u.walking) u.setFrame(babyPose(shows), 'side');
+      else if (actWas) actWas(tick);
+      glows(u, warm + 0.06);
+    };
+  };
+  const letBaby = u => {
+    if (!takes || !u) return;
+    takes = false;
+    shows = null;
+    u.act = actWas;
+    u.strolling = u.walking = false;
+    u.floatY = undefined;
+    u.g.scale.setScalar(1);
+    glows(u, 0);
+  };
+  // (the light of the egg on the two girls)
+  const lit2 = () => {
+    for (const f of [girl, S.zus()]) if (f) glows(f, warm, '#ffe0b0');
+  };
+  // one paper heart that goes up slowly, swaying, out of the hug
+  const heart = new THREE.Mesh(
+    S.heartGeo || S.starGeo,
+    paper('#f29ab4', { side: THREE.DoubleSide, extra: { emissive: '#f29ab4', emissiveIntensity: 0.45 } })
+  );
+  heart.userData.live = true;
+  heart.visible = false;
+  S.world(heart);
+  let heartT = -1,
+    heartAt = [0, 0, 0];
+  const heartUp = (...p) => {
+    heartAt = p;
+    heartT = 0;
+  };
+  const heartStep = dt => {
+    heartT += dt;
+    const k = heartT / 2;
+    heart.visible = k < 1;
+    if (k >= 1) heartT = -1;
+    heart.position.set(heartAt[0] + Math.sin(heartT * 2.6) * 0.06, heartAt[1] + heartT * 0.09, heartAt[2]);
+    heart.rotation.z = Math.sin(heartT * 2.6 + 0.6) * 0.18;
+    heart.scale.setScalar(Math.max(0.01, 1.3 * Math.min(1, k * 6) * (1 - ease(clamp01((k - 0.65) / 0.35)))));
+  };
+  const poses = (a, b) => {
+    girl.poseName = a;
+    const z = S.zus();
+    if (z && z.out && z.owner === hugOwner && !climb) z.poseName = z.walking ? null : b;
+  };
+  // the drawings of the film, made ahead: one a frame while the fireflies come
+  let todo = [];
   let downAt = -1,
     inNest = false,
     sunTo = 0,
@@ -390,6 +555,9 @@ export function nest(S, x, y, z, o = {}) {
     if (S.playing() !== watch) S.play(watch);
   };
   const CLOSE = watch.shot,
+    // (the egg from close by, a girl on each side of it; and then the three of them)
+    EGGSHOT = { ...CLOSE, span: 4.4, tall: 2.6, min: 4, rise: 0.16, riseTall: 0.26, ly: 0.06, range: 0.9 },
+    HUGSHOT = { ...CLOSE, span: 5.6, tall: 3.1, min: 4, rise: 0.16, riseTall: 0.26, ly: 0.05, range: 1.2 },
     WIDE = { span: 9.5, tall: 7, rise: 0.22, riseTall: 0.3, ly: 0.9, fy: 1, lag: 1, yaw: 0 }; // (fy 1: up on the mountain the camera keeps her own height)
 
   const put = () => {
@@ -410,6 +578,7 @@ export function nest(S, x, y, z, o = {}) {
         S.confetti(wx, NEST_Y + 0.3, wz + 0.1, ['#e8cf86', '#fbf5ea', '#f2c65c'], 10, S.starGeo, 1.6);
         S.coins.reward('nest', wx, NEST_Y + 1, wz);
         sunFilm();
+        sisterIn = 1.4;
       },
       1.1
     );
@@ -429,6 +598,10 @@ export function nest(S, x, y, z, o = {}) {
     sunG.userData.wob = 1;
     face(taps);
     girl.face = 1;
+    {
+      const zs = S.zus();
+      if (zs && zs.out && zs.owner === hugOwner && !climb && !zs.walking) zs.hopV = 1.6;
+    }
     if (taps === 1) sfx.yawn ? sfx.yawn() : sfx.peep();
     else sfx.swish(1);
     if (sunTo >= 1) {
@@ -458,6 +631,22 @@ export function nest(S, x, y, z, o = {}) {
   );
 
   return {
+    /** the slide has let her sister go in the water: a moment there, and home */
+    sisterDown() {
+      waits = null;
+      setTimeout(() => sisterHome(S, hugOwner, 1), 2500);
+    },
+    /** (for tests) the sun is down and it hatches: `to` seconds into it at once */
+    seek(to = 0) {
+      if (!inNest) {
+        inNest = true;
+        [girl.x, girl.z] = SPOT;
+        S.eggInNest([wx, NEST_Y, wz]);
+      }
+      sunTo = sunK = 1;
+      S.night();
+      skipTo = to;
+    },
     state: () => ({
       inNest,
       sun: +sunK.toFixed(2),
@@ -469,10 +658,26 @@ export function nest(S, x, y, z, o = {}) {
       looked,
       hatched,
       climb: climb && climb.mode,
+      waits: !!waits,
       sisterOut: (z => !!(z && z.out && z.owner === hugOwner))(S.zus())
     }),
     step({ dt, time }) {
       if (climb) climbStep(dt);
+      if (shellOut) {
+        hatchling.step(dt);
+        if (hatching < 0) eggLit = Math.max(0, eggLit - dt * 0.1);
+      }
+      if (heartT >= 0) heartStep(dt);
+      if (waits) waitStep(dt);
+      if (sisterIn > 0 && (sisterIn -= dt) <= 0 && egg()) sisterUp();
+      // (up on the top: to her place by the nest)
+      if (inNest && egg() && !climb) {
+        const zs = S.zus();
+        if (zs && zs.out && zs.owner === hugOwner && !zs.leave && sisterRun(zs, wx + 1.1, wz + 0.4, dt, 2.6)) {
+          zs.face = -1;
+          zs.view = 'side';
+        }
+      }
       const eve = S.eve(),
         waiting = egg() && !inNest,
         u = S.uni;
@@ -494,12 +699,20 @@ export function nest(S, x, y, z, o = {}) {
         wob = Math.max(0, wob - dt * 2.5);
         g.rotation.z = Math.sin(wob * 18) * 0.05 * wob;
       }
+      // (another egg to be brought: last round's shell is gone)
+      if (shellOut && egg() && !inNest) shellAway();
       // a new round (the story starts again after the flight home): the nest is empty, the sun can be put to bed again
       if (!egg() && S.quest.stage !== 'baby' && (inNest || sunTo > 0)) {
         inNest = false;
         sunTo = sunK = 0;
         taps = 0;
         hatching = -1;
+        sisterIn = -1;
+        waits = null;
+        letBaby(u);
+        warm = 0;
+        lit2();
+        shellAway();
         face(0);
         blanket.visible = false;
       }
@@ -589,204 +802,219 @@ export function nest(S, x, y, z, o = {}) {
           f.a = Math.random() * 6.28;
           f.m.visible = true;
         }
+        shellOut = true;
+        [eggCard.x, eggCard.z] = [wx, wz];
+        eggCard.y = eggCard.floatY = NEST_Y;
+        eggCard.g.scale.setScalar(1);
+        eggCard.g.visible = true;
+        hatchling.clear();
+        hatchling.set('whole');
+        S.eggHide(true);
+        todo = [
+          ...SHELLS.map((_, i) => () => eggCard.prime(i)),
+          ...['lean2', 'rub2', 'shake', 'shake2'].map(n => () => u && u.prime(babyPose(n))),
+          ...['wacht', 'hugA', 'hug1', 'hug2'].flatMap(n => [() => girl.prime(0, n), () => S.zus()?.prime(0, n)])
+        ];
       }
       if (hatching >= 0) {
         const was = hatching;
-        hatching += dt;
+        hatching = Math.max(hatching + dt, skipTo);
+        skipTo = 0;
         const t = hatching;
         // fireflies out of the grass, drawing in to circle the nest
         flyMat.opacity =
-          Math.min(1, t / 1.5) * (t < 12 ? 1 : Math.max(0, 1 - (t - 12) / 1.5)) * (0.75 + Math.sin(time * 6) * 0.25);
+          Math.min(1, t / 1.5) * (t < OUT ? 1 : Math.max(0, 1 - (t - OUT) / 1.5)) * (0.75 + Math.sin(time * 6) * 0.25);
         for (const f of flies) {
           f.a += dt * f.sp;
-          const r = t < 12 ? lerp(f.r0, 0.7, ease(Math.min(1, t / 5))) : 0.7 + (t - 12) * 3,
-            hy = t < 12 ? lerp(f.h, 0.5 + f.h, ease(Math.min(1, t / 5))) : 0.8 + f.h + (t - 12) * 2;
+          const r = t < OUT ? lerp(f.r0, 0.95, ease(Math.min(1, t / 6))) : 0.95 + (t - OUT) * 2,
+            hy = 0.2 + f.h + (t < OUT ? 0 : (t - OUT) * 1.4);
           f.m.position.set(
             wx + Math.cos(f.a) * r,
             NEST_Y + hy + Math.sin(time * 3 + f.a) * 0.08,
-            wz + Math.sin(f.a) * r * 0.6
+            wz + Math.sin(f.a) * 0.4 - 0.85 // (behind the girls, never over their faces)
           );
-          f.m.visible = t < 14;
+          f.m.visible = t < OUT + 1.6;
         }
-        // the egg glows in slow beats, like a heart, brighter and brighter
-        if (t < 12) S.eggGlow(Math.min(1, 0.2 + t / 9) * (0.65 + 0.35 * Math.max(0, Math.sin(t * 2.6))));
-        girl.face = Math.sign(wx - girl.x) || 1;
-        for (const [at, v] of [
-          [4.6, 1.2],
-          [6.0, 1.6],
-          [7.2, 2.2]
-        ])
+        if (todo.length) todo.shift()();
+        lit2();
+        // the egg glows in slow beats, like a heart, and swells a little with them; it stirs once, twice
+        if (t < OUT) {
+          // (once it cracks it keeps an even, softer light, or the cracks are lost in it)
+          const beat = Math.min(1, 0.2 + t / 9) * (0.65 + 0.35 * Math.max(0, Math.sin(t * 2.6))) * 0.7;
+          eggLit = lerp(beat, 0.3, clamp01(t - KNOCK + 0.6));
+          warm = 0.16 * clamp01(t / 5);
+          eggCard.g.scale.setScalar(lerp(1, BIG, ease(clamp01((t - 0.6) / 3))));
+          girl.face = Math.sign(wx - girl.x) || 1;
+        } else eggLit = Math.max(0.12, 0.3 - (t - OUT) * 0.1);
+        for (const at of [1.7, 2.9])
           if (was < at && t >= at) {
-            S.eggHop(v);
-            sfx.click();
-          } // it rocks: once, twice, three times
-        if (was < 8.2 && t >= 8.2) {
-          S.eggFrame(1);
-          sfx.click();
-          beams.visible = true;
-          S.confetti(wx, NEST_Y + 0.5, wz + 0.1, ['#fbf5ea', '#f2c65c'], 8, undefined, 1.4);
-        } // a crack, and light shines out
-        if (was < 10.2 && t >= 10.2) {
-          S.eggFrame(2);
-          sfx.click();
-          sfx.chime();
-          S.confetti(wx, NEST_Y + 0.5, wz + 0.1, ['#fbf5ea', '#f2c65c'], 10, undefined, 1.6);
-        } // the tip of a horn and two ears peep out
-        if (beams.visible) {
-          beams.position.set(wx, NEST_Y + 0.45, wz + 0.08);
-          beams.rotation.z = Math.sin(time * 0.8) * 0.2;
-          const grow = t < 10.2 ? 0.5 : t < 12 ? 0.8 + (t - 10.2) * 0.4 : 1.6;
-          beams.scale.setScalar(grow);
-          beamMat.opacity = (t < 12 ? 0.55 : Math.max(0, 0.55 - (t - 12) * 1.2)) * (0.8 + Math.sin(time * 9) * 0.2);
+            eggCard.hopV = 0.8;
+            sfx.rustle();
+          }
+        // the camera comes close for it
+        if (was < 1.6 && t >= 1.6) {
+          watch.look = [wx + 0.05, wz + 0.2];
+          watch.shot = EGGSHOT;
         }
-        if (was < 12 && t >= 12) {
-          S.eggGlow(0);
-          S.eggFrame(0);
+        // a knock, a crack that runs through the shell, a bit that falls, an eye ... (hatchegg.js SHOWS.nest)
+        if (was < KNOCK && t >= KNOCK) hatchling.start('nest');
+        const zh = S.zus(),
+          sisHere = zh && zh.out && zh.owner === hugOwner && !climb;
+        if (t > KNOCK + 1 && t < OUT) poses('wacht', 'wacht');
+        for (const [at, who] of [
+          [KNOCK + 4.9, zh],
+          [KNOCK + 6.1, girl],
+          [KNOCK + 13.9, girl],
+          [KNOCK + 14.1, zh]
+        ])
+          if (was < at && t >= at && (who === girl || sisHere)) who.hopV = 1.5;
+        // out she jumps, over the edge of the shell and onto the grass, still damp and small; she shakes herself and is fluffy
+        if (was < OUT && t >= OUT) {
+          hatchling.stop();
+          hatchling.dim(0.4);
+          hatchling.set('empty');
           inNest = false;
           hatched++;
-          S.hatch(wx, wz + 0.55);
-          flash.visible = true;
-          sfx.chime();
-          S.confetti(
-            wx,
-            NEST_Y + 0.8,
-            wz + 0.2,
-            ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a', '#fbf5ea'],
-            40,
-            S.starGeo,
-            3.2
-          );
-        } // and bursts: the baby
-        if (flash.visible) {
-          const k = (t - 12) / 0.9;
-          flash.position.set(wx, NEST_Y + 1.0, wz + 0.3);
-          flash.scale.setScalar(0.4 + k * 1.5);
-          flash.material.opacity = Math.max(0, 0.9 - k);
-          if (k >= 1) flash.visible = false;
+          S.hatch(wx, wz + 0.12, true);
+          sfx.hop();
+          if (u) {
+            takeBaby(u);
+            u.hop = u.hopV = 0;
+            u.face = 1;
+          }
+          watch.look = [spotB[0], spotB[1]];
+          watch.shot = HUGSHOT;
+          poses(null, null);
         }
-        if (t > 13 && beams.visible && beamMat.opacity <= 0) beams.visible = false;
-        if (u && t > 12.8 && t < 15) {
+        if (u && !u.away && takes && t >= OUT && t < OUT + 2.6) {
+          const q = clamp01((t - OUT) / 0.65),
+            y1 = S.heightAt(...spotB) ?? y,
+            fluff = clamp01((t - OUT - 1.0) / 0.9);
           u.busy = true;
-          if (was < 13.2 && t >= 13.2) {
-            u.hopV = 2.4;
+          u.with = eggCard;
+          u.view = 'side';
+          u.x = lerp(wx, spotB[0], q);
+          u.z = lerp(wz + 0.12, spotB[1], q);
+          u.floatY = q < 1 ? lerp(NEST_Y + 0.22, y1, q) + 2.0 * q * (1 - q) : undefined;
+          if (q < 1) u.y = u.floatY;
+          shows = t > OUT + 0.95 && t < OUT + 1.75 ? (Math.floor(t / 0.13) % 2 ? 'shake' : 'shake2') : null;
+          u.g.scale.setScalar(lerp(SMALL, 1, ease(fluff)) + Math.sin(fluff * Math.PI) * 0.05);
+          if (was < OUT + 0.65 && t >= OUT + 0.65) {
+            sfx.step ? sfx.step() : sfx.click();
+            S.confetti(u.x, y1 + 0.1, u.z + 0.1, ['#fbf5ea', '#eee0c8'], 5, undefined, 0.9);
+          }
+          if (was < OUT + 1.0 && t >= OUT + 1.0) sfx.rustle();
+          if (was < OUT + 1.9 && t >= OUT + 1.9) {
             sfx.neigh();
+            u.hopV = 1.8;
           }
-          if (was < 14.2 && t >= 14.2) {
-            u.hopV = 1.6;
-            S.confetti(u.x, (u.y || 0) + 1, u.z, ['#f4a6c4', '#e98f8f'], 4, S.heartGeo || S.starGeo, 1.2);
-          }
+          // (she looks at the one, and at the other)
+          if (t > OUT + 2.0) u.face = -1;
         }
-        // her sister is there for it (Oscar, 2026-11-30: "it takes too longer for other girl to get there and the hugging feels
-        // rushed"): she sets off up the last steps as soon as it starts to hatch and stands by the nest watching with her
-        if (was < 1.0 && t >= 1.0) {
-          const zw = S.zus(),
-            wasOut = !!(zw && zw.out && Math.abs((zw.y || 0) - y) < 0.45),
-            w = wallOf(),
-            z0 = sisterCome(S, hugOwner, w ? w.foot : [wx + 4, wz + 1.5]);
-          if (z0 && w && !wasOut) {
-            // on the wall, as high as she can be while still out of the picture
-            const H = w.y1 - w.y0,
-              onWall = w.foot[1] - 0.33;
-            let h0 = 0;
-            for (let h = H; h >= 0; h -= 0.05)
-              if (!seen(w.foot[0], w.y0 + h + (z0.H || 1), onWall)) {
-                h0 = h;
-                break;
-              }
-            z0.x = w.foot[0];
-            z0.z = onWall;
-            z0.y = w.y0;
-            z0.lift = h0;
-            z0.poseName = 'hold';
-            z0.view = 'back';
-            climb = { mode: 'up', h: h0, t: 0 };
-          }
-          if (z0 && o.sisterFrom && !w) {
-            [z0.x, z0.z] = S.at(o.sisterFrom);
-            z0.y = S.heightAt(z0.x, z0.z) ?? z0.y;
-          }
-        }
-        {
-          const zs = S.zus();
-          if (t < 14.6 && !climb && zs && zs.out && zs.owner === hugOwner && sisterRun(zs, wx + 1.05, wz + 0.75, dt, 3.2)) {
-            zs.face = -1;
-            zs.view = 'side';
-          }
-        }
+        // (night by the sky button, with nobody putting the sun to bed: she sets off now)
+        if (was < 1.0 && t >= 1.0) sisterUp();
         // the girls hug their baby (Oscar, 2026-11-30: "before the constellation ... let the girls hug the cute baby unicorn"):
-        // one girl each side, and only once both are there does the hug begin; it lasts, with hearts, the baby nuzzling each
-        // in turn, and a quiet moment after it before the stars
-        if (u && !u.away && t > 14.6 && (hugAt < 0 || t < hugAt + HUG + 1.0)) {
+        // one girl each side of it, and only once both are there does it go to the first of them (in turns: see TURN above)
+        if (u && !u.away && t > OUT + 0.7 && (hugAt < 0 || t < hugAt + hugLasts())) {
           u.busy = true;
-          const zs = S.zus(),
-            L = [u.x - 0.5, u.z + 0.05],
-            R = [u.x + 0.5, u.z + 0.05];
-          if (was < 14.6 && t >= 14.6) {
-            watch.look = [u.x, u.z + 0.2];
-            watch.shot.span = 6.8;
-          }
-          let inL = false;
+          let inL = true,
+            inR = true;
+          const sis = zh && zh.out && zh.owner === hugOwner && !climb;
           {
-            const dx = L[0] - girl.x,
-              dz = L[1] - girl.z,
+            const dx = spotL[0] - girl.x,
+              dz = spotL[1] - girl.z,
               d = Math.hypot(dx, dz);
-            if (d > 0.05) {
-              const st = Math.min(d, 1.8 * dt);
+            if (d > 0.05 && hugAt < 0) {
+              const st = Math.min(d, 1.5 * dt),
+                x0 = girl.x,
+                z0 = girl.z;
               S.move(girl, (dx / d) * st, (dz / d) * st);
-              girl.walking = true;
+              girl.walking = Math.hypot(girl.x - x0, girl.z - z0) > st * 0.2;
+              girl.dirX = dx / d;
+              girl.dirZ = dz / d;
+              inL = false;
             } else {
               girl.walking = false;
-              inL = true;
+              girl.view = 'side';
             }
             girl.face = 1;
-            girl.view = 'side';
           }
-          const sis = zs && zs.out && zs.owner === hugOwner && !climb;
-          let inR = !sis;
-          if (sis && sisterRun(zs, R[0], R[1], dt, 3.2)) {
-            zs.face = -1;
-            zs.view = 'side';
-            inR = true;
-          }
-          if (hugAt < 0 && ((inL && inR && t > 15.2) || t > 19.5)) {
-            hugAt = t;
-            sfx.giggle ? sfx.giggle() : sfx.hello();
-            u.hopV = 1.2;
-          }
-          const k = hugAt < 0 ? -1 : t - hugAt,
-            hug = k >= 0.2 && k < HUG;
-          girl.poseName = hug ? 'hold' : null;
-          if (sis) zs.poseName = hug && !zs.walking ? 'hold' : null;
-          // (arms round the baby: their cards belong against its card)
-          girl.with = u;
-          if (sis) zs.with = u;
-          [0.5, 1.6, 2.7, 3.8, 4.9].forEach((at, i) => {
-            if (hugAt >= 0 && was - hugAt < at && k >= at) {
-              S.confetti(
-                u.x + (i % 2 ? 0.3 : -0.3),
-                (u.y || 0) + 1.1,
-                u.z + 0.1,
-                ['#f4a6c4', '#e98f8f', '#f8c6d8'],
-                4,
-                S.heartGeo || S.starGeo,
-                1.3
-              );
-              u.face = i % 2 ? 1 : -1;
-              u.hopV = 0.9;
+          if (sis) {
+            if (hugAt < 0) inR = sisterRun(zh, spotR[0], spotR[1], dt, 2);
+            if (inR) {
+              zh.walking = false;
+              zh.face = -1;
+              zh.view = 'side';
             }
-          });
-          if (hugAt >= 0 && was - hugAt < 3.2 && k >= 3.2) sfx.neigh();
+          }
+          if (hugAt < 0 && t > OUT + 2.7 && ((inL && inR) || t > OUT + 7)) {
+            hugAt = t;
+            hugs = sis ? 2 : 1;
+            sfx.hello();
+          }
+          if (hugAt < 0) poses(inL ? 'wacht' : null, 'wacht');
+          else {
+            const k = t - hugAt,
+              kw = was - hugAt,
+              n = Math.floor(k / (TROT + TURN)),
+              m = k - n * (TROT + TURN);
+            u.with = girl;
+            girl.with = u;
+            if (sis) zh.with = u;
+            if (n < hugs) {
+              // whose turn it is: s, on her side of the baby
+              const s = n ? 1 : -1,
+                who = n ? zh : girl,
+                goal = who.x - s * NEAR,
+                dx = goal - u.x,
+                off = m > TROT + TURN - 0.7; // (and it lets go again)
+              if (Math.abs(dx) > 0.02 && !off) {
+                const st = Math.min(Math.abs(dx), 1.25 * dt);
+                u.x += Math.sign(dx) * st;
+                u.walking = u.strolling = true;
+                u.dirX = Math.sign(dx);
+                u.dirZ = 0;
+              } else u.walking = u.strolling = false;
+              u.view = 'side';
+              u.face = s;
+              const at = m - TROT,
+                held = at > 0.15 && !off,
+                squeeze = Math.floor((at - 0.15) / 1.1) % 2 === 1;
+              shows = held ? (squeeze ? 'rub2' : 'lean2') : null;
+              const mine = held ? (squeeze ? 'hug2' : 'hug1') : m > 0.25 ? 'hugA' : 'wacht';
+              poses(n ? 'wacht' : mine, n ? mine : 'wacht');
+              for (const h of [1.1, 3.2])
+                if (at >= h && at - (k - kw) < h) heartUp(u.x + s * 0.3, (u.y || 0) + 1.02, u.z + 0.02);
+              if (at >= 0.2 && at - (k - kw) < 0.2) sfx.giggle();
+              if (at >= 2.2 && at - (k - kw) < 2.2) sfx.neigh(1.15, 0.5);
+            } else {
+              // between them again, glad
+              const dx = spotB[0] - u.x;
+              shows = null;
+              if (Math.abs(dx) > 0.03) {
+                u.x += Math.sign(dx) * Math.min(Math.abs(dx), 1.2 * dt);
+                u.walking = u.strolling = true;
+                u.dirX = u.face = Math.sign(dx);
+                u.dirZ = 0;
+              } else {
+                if (u.walking) u.hopV = 1.6;
+                u.walking = u.strolling = false;
+              }
+              poses(null, null);
+            }
+          }
         }
-        if (hugAt >= 0 ? was < hugAt + HUG + 1.0 && t >= hugAt + HUG + 1.0 : was < 21 && t >= 21) {
+        if (hugAt >= 0 ? t >= hugAt + hugLasts() : t >= OUT + 9) {
           // (no baby to hug: on after a while all the same)
           hatching = -1;
           looked++;
           girl.poseName = null;
           const zs = S.zus();
           if (zs && zs.owner === hugOwner) zs.poseName = null;
-          if (u) {
-            u.lean = 0;
-          }
+          letBaby(u);
+          hatchling.dim(0);
+          warm = 0;
+          lit2();
           sunTo = sunK = 0;
           taps = 0;
           face(0);
@@ -795,14 +1023,20 @@ export function nest(S, x, y, z, o = {}) {
           const morning = () => {
             // (out of the hug: the stars film let them step apart from the baby first)
             girl.with = null;
+            if (u) u.with = null;
             const zw = S.zus();
             if (zw) zw.with = null;
             if (u) u.busy = false;
+            if (o.slideAt && zw && zw.out && zw.owner === hugOwner) {
+              zw.poseName = null;
+              waits = { t: 0 };
+            }
             setTimeout(() => {
               S.morning();
-              // (down the wall she came up by, and home)
+              if (waits) return;
               const zs = S.zus();
               if (wallOf() && zs && zs.out && zs.owner === hugOwner) {
+                // (down the wall she came up by, and home)
                 zs.poseName = null;
                 climb = { mode: 'go', h: 0, t: 0 };
               } else sisterHome(S, hugOwner, -1);

@@ -1,14 +1,19 @@
-// The lighthouse on the beach (Oscar, 2026-12-22, the lost star): her mama's little light lands in it, and from then on it
-// blinks, by day too, until they have been up. "its fine if the lighthouse is just something we enter at the bottom and
-// come out at the top without showing inside": they go in at the door, the camera stays outside and glides up along the
-// windows, lit one by one as they climb, and out of the hatch at the top they come. There evening falls, and the big lamp
-// is hers to turn: it looks where her finger points, out over the sea. Far off something small lies on the waves and
-// catches the light: the star from the tip of mama's horn. Then the way back to the boat, and morning.
-// Once it has been found she can go up as often as she likes and play with the lamp (a tap on her: down again).
+// The lighthouse on the beach (Oscar, 2026-12-22, the lost star): her mama's little light lands in it, and from then on its
+// lamp glows and turns, by day too, until they have been up. "its fine if the lighthouse is just something we enter at the bottom and
+// come out at the top without showing inside": they go in at the door, the camera stays outside and goes up round the
+// tower in one slow turn, past the windows, lit one by one as they climb; evening falls. At the top a little house with
+// two doors stands on the gallery, the way in and out up there, light inside: out they come. The big lamp is hers to turn:
+// it looks where her finger points, out over the sea. Where its light falls on the lost star, that comes up out of the waves
+// and shines: nothing gave it away before. Her sister comes up after them, the two wonder how to get there, and think of a
+// boat (Oscar, 2026-12-23). The boat itself is not shown: they find it on the beach.
+// Down again: once the star has been seen, a tap on nearly anything (not on the lamp, the star or the baby) and they walk
+// back in at the lit doors. A finger that drags turns the lamp. Before that, the lit doors take them down.
+// She can go up as often as she likes and play with the lamp.
 import { THREE, paper, card, whiteEdge, WATER_Y } from './kit.js';
 import { glowTex, beamTex } from './beach.js';
-import { bubbleOver } from './bubble.js';
-import { MAMA_KEY, starPast } from './loststar.js';
+import { bubbleOverTwo } from './bubble.js';
+import { TO_THE_STAR } from './loststar.js';
+import { come as sisterCome, home as sisterHome, mine as sisterMine } from './sister.js';
 
 // how it is built: the wall's height, how wide at the foot and at the top, and eight sides, one of them looking at us
 const H = 5,
@@ -28,7 +33,15 @@ const H = 5,
   // the porch at the foot: how far it stands out, half its width, its height
   PORCH = 0.72,
   PW = 0.52,
-  PH = 1.62;
+  PH = 1.62,
+  // which way they look out up there: east over the open sea (0 is east, minus to the north)
+  BASE = -0.19,
+  // the little house on the gallery, over the stair: half its width, its height, how deep; and where it stands: to the
+  // right of the lamp and a little to our side of it
+  TW = 0.42,
+  TH = 1.4,
+  TD = 0.65,
+  TOPDOOR = [1.26, -0.5];
 const ease = k => {
   k = Math.max(0, Math.min(1, k));
   return k * k * (3 - 2 * k);
@@ -37,6 +50,13 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function lighthouse(S, x, y, z) {
   const { girl, uni, sfx } = S,
+    out = [Math.cos(BASE), Math.sin(BASE)],
+    /** a place up there: so far to the right and so far ahead, looking out to sea (in the lighthouse's own measure) */
+    spot = (right, ahead) => [out[0] * ahead - out[1] * right, out[1] * ahead + out[0] * right],
+    P = (right, ahead) => {
+      const [a, b] = spot(right, ahead);
+      return [wx + a, wz + b];
+    },
     g = new THREE.Group(),
     [wx, wz] = S.at([x, z]);
   g.position.set(x, y, z);
@@ -195,14 +215,15 @@ export function lighthouse(S, x, y, z) {
   grip.position.set(PW * 2 - 0.1, 0.78, 0.05);
   hinge.add(grip);
 
-  /* ---------------- the windows, up the side we see ---------------- */
+  /* ---------------- the windows, going up round the tower as the stair does (and the camera, in the film) ---------------- */
   const lean = Math.atan2(R0 - R1, H),
     wins = [
-      [0.24, 2.45],
-      [-0.24, 3.05],
-      [0.24, 3.65],
-      [-0.24, 4.25]
-    ].map(([px, h]) => {
+      [0, 0.2, 2.4],
+      [-Math.PI / 4, 0, 2.95],
+      [0, -0.2, 3.5],
+      [-Math.PI / 4, 0, 4.05],
+      [-Math.PI / 2, 0, 4.45]
+    ].map(([side, px, h]) => {
       const m = glowing('#8e93a8', '#ffc766'),
         frame = card(
           [
@@ -229,12 +250,78 @@ export function lighthouse(S, x, y, z) {
           )
         );
       for (const o of [frame, pane]) {
+        const turn = new THREE.Group();
+        turn.rotation.y = side;
         o.position.set(px, h, wide(h) * APO + 0.015);
         o.rotation.x = -lean;
-        g.add(o);
+        turn.add(o);
+        g.add(turn);
       }
       return { m, on: 0, lit: 0 };
     });
+
+  /* ---------------- the little house over the stair, on the gallery: two doors that open inwards, light inside ---------------- */
+  const hut = new THREE.Group();
+  {
+    const [a, b] = spot(...TOPDOOR);
+    hut.position.set(a, DECK + 0.015, b);
+    hut.rotation.y = Math.atan2(-out[0], -out[1]);
+    g.add(hut);
+  }
+  const part = (w, h, d, px, py, pz, col) => {
+    const m = fold(new THREE.BoxGeometry(w, h, d), col);
+    m.position.set(px, py, pz);
+    hut.add(m);
+    return m;
+  };
+  for (const q of [-1, 1]) part(0.06, TH, TD, q * (TW + 0.03), TH / 2, -TD / 2, '#fbf5ea');
+  part(TW * 2 + 0.12, 0.06, TD, 0, TH + 0.03, -TD / 2, '#fbf5ea');
+  const insideM = glowing('#e9b878', '#ffc874'),
+    inside = live(new THREE.Mesh(new THREE.BoxGeometry(TW * 2, TH, 0.04), insideM));
+  inside.position.set(0, TH / 2, -TD + 0.02);
+  hut.add(inside);
+  const cap = card(
+    [
+      [-TW - 0.16, 0],
+      [TW + 0.16, 0],
+      [0, 0.34]
+    ],
+    TD + 0.1,
+    paper('#d9706c'),
+    whiteEdge
+  );
+  cap.position.set(0, TH + 0.06, -TD / 2);
+  hut.add(cap);
+  const leaves = [-1, 1].map(q => {
+    const h = live(new THREE.Group());
+    h.position.set(q * TW, 0, -0.03);
+    hut.add(h);
+    const leaf = card(
+      [
+        [0, 0.02],
+        [-q * (TW - 0.01), 0.02],
+        [-q * (TW - 0.01), TH - 0.01],
+        [0, TH - 0.01]
+      ],
+      0.04,
+      paper('#8fb7a6'),
+      whiteEdge
+    );
+    h.add(leaf);
+    const knob = fold(new THREE.OctahedronGeometry(0.04), '#f2c65c');
+    knob.position.set(-q * (TW - 0.08), 0.66, 0.04);
+    h.add(knob);
+    return { h, q };
+  });
+  const hutLight = (() => {
+    const m = soft(glowTex(), '#ffd08a'),
+      q = live(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.1), m));
+    // (its light on the planks before the doors)
+    q.rotation.x = -Math.PI / 2;
+    q.position.set(0, 0.02, 0.32);
+    hut.add(q);
+    return m;
+  })();
 
   /* ---------------- the big lamp: a barrel on a stand, with a long handle at its back ---------------- */
   const stand = fold(new THREE.CylinderGeometry(0.1, 0.24, LAMP - DECK - 0.1, 6), '#8d6a48');
@@ -278,7 +365,7 @@ export function lighthouse(S, x, y, z) {
   pool.rotation.x = -Math.PI / 2;
   pool.visible = false;
   S.world(pool);
-  // by night the two old beams go round by themselves; and a soft halo, and the blink that shows by day too
+  // by night the two old beams go round by themselves; and a soft halo, and the glow that shows by day too
   const beams = live(new THREE.Group());
   beams.position.y = LAMP;
   beams.visible = false;
@@ -316,17 +403,17 @@ export function lighthouse(S, x, y, z) {
   const light = S.lamp(4, '#ffc98a', 13, 1.3);
   light.position.set(x, y + LAMP + 0.1, z);
   S.wall(x, z, R0 * 0.98, R0 * 0.98);
-  S.solid({ x, z: z + zf + PORCH * 0.4, r: PW + 0.06 });
+  S.solid({ x, z: z + zf + PORCH * 0.4, r: PW + 0.06, of: ['girl', 'unicorn', 'zus'] });
 
   /* ---------------- going up ---------------- */
-  const cloud = bubbleOver(S, 'vuurtoren-mama', MAMA_KEY, 0, 1.6);
+  const cloud = bubbleOverTwo(S, 'vuurtoren-hoe', TO_THE_STAR, 0, 1.3),
+    ME = { name: 'vuurtoren' },
+    sis = () => (sisterMine(S, ME) ? S.zus() : null);
   const DOOR = [wx, wz + front + 0.75],
     INSIDE = [wx, wz + zf + 0.3],
     Y = y + DECK + 0.02;
-  // which way they look out up there: over the boat's jetty, a little north of where the star lies
-  let out = [0.7, 0.7],
-    base = Math.PI / 4,
-    mode = null,
+  const base = BASE;
+  let mode = null,
     t = 0,
     open = 0,
     wantOpen = 0,
@@ -338,74 +425,130 @@ export function lighthouse(S, x, y, z) {
     idle = 0,
     climbs = 0,
     found = 0,
-    upTo = 0,
     lit = 0,
     turnLamp = 0,
     freshly = false,
     glow = 0,
-    blinkT = 0,
     forced = false,
+    rise = 0,
     lastStep = 0,
-    pace = 0,
-    lookTo = [wx, wz];
+    // the doors up there: how far open, and wanted; and the finger on the screen, once the lamp is free play
+    open2 = 0,
+    wantOpen2 = 0,
+    knock = 0,
+    finger = null,
+    down2 = false,
+    sisterUp = false;
   const star = () => S.shared.seaStar,
     withUni = () => !!uni && !uni.away;
   const film = {
     name: 'lighthouse',
     cinema: true,
     look: [wx, wz + front],
-    rate: 1.5,
+    rate: 1.2,
     shot: {},
     // (once she has the lamp: where her finger is on the water)
     steer: false,
     herself: 0,
     at: () => [1e6, 1e6],
     aim(cx, cy) {
-      const p = S.groundAt(cx, cy),
-        [ex, ez, ey] = S.camAt();
-      if (p) {
-        // (the ground plane lies at her feet, up here: on along the same line of sight, down to the water)
-        const k = (ey - WATER_Y) / Math.max(0.05, ey - girl.y);
-        return { x: ex + (p[0] - ex) * k, z: ez + (p[1] - ez) * k };
-      }
-      return null;
+      const [ex, ez, ey] = S.camAt();
+      // (a finger on the sky: the water right under it, at the horizon)
+      let p = S.groundAt(cx, cy);
+      for (let i = 1; !p && i < 40; i++) p = S.groundAt(cx, cy + i * 12);
+      if (!p) return null;
+      // (the ground plane lies at her feet, up here: on along the same line of sight, down to the water)
+      const k = (ey - WATER_Y) / Math.max(0.05, ey - girl.y);
+      return { x: ex + (p[0] - ex) * k, z: ez + (p[1] - ez) * k };
     },
-    touch(d) {
+    touch(d, cx, cy) {
       if (mode !== 'lamp') return true;
-      if (!freshly && d < 40) {
-        down();
+      if (atDoors(cx, cy)) {
+        leave();
         return true;
       }
-      return false;
+      // (looking for the star, the finger is the lamp's)
+      if (freshly) return false;
+      finger = { cx, cy, x0: cx, y0: cy, since: t, turns: false };
+      const lift = () => {
+        const q = finger;
+        finger = null;
+        if (q && !q.turns && mode === 'lamp') tapped(q.x0, q.y0);
+      };
+      return {
+        move(ax, ay) {
+          if (!finger) return;
+          finger.cx = ax;
+          finger.cy = ay;
+          if (Math.hypot(ax - finger.x0, ay - finger.y0) > 12) finger.turns = true;
+        },
+        end: lift,
+        cancel: () => {
+          finger = null;
+        }
+      };
     },
     step(dt, inp) {
       play(dt, inp || {});
     }
   };
-  const near = {
-    span: 9.5,
-    tall: 7,
-    rise: 0.2,
-    riseTall: 0.3,
-    ly: 0.75,
-    fy: 1,
-    yaw: 0,
-    dof: 0.4,
-    range: 5,
-    fx: 1,
-    fz: 1,
-    lag: 1,
-    min: 3
-  };
-  // (a glide sets off softly: the place it looks at is brought there by play(), slowly at first; now: at once)
-  const frame = (shot, rate, look, now = false) => {
-    film.shot = { ...near, ...shot };
-    film.rate = rate;
-    if (!look) return;
-    lookTo = look;
-    if (now) film.look = look;
-    else pace = 0;
-  };
+  /* the camera: one slow glide at a time, from where it is to the next picture, setting off and arriving softly. A picture:
+     where it looks (x, z, and h, the height), how wide, how steeply down, and from which side */
+  let cam = null,
+    from = null,
+    to = null,
+    gt = 0,
+    gT = 1,
+    since = 0;
+  const FOOT = { x: wx, z: wz + front, h: y + 2.4, span: 17, rise: 0.21, yaw: 0, dof: 0.35 },
+    EAST = Math.atan2(-out[0], -out[1]),
+    pic = (right, ahead, h, span, rise, dof = 0) => {
+      const [a, b] = P(right, ahead);
+      return { x: a, z: b, h, span, rise, yaw: EAST, dof };
+    },
+    // out over the sea past the lamp: the tower to the right, the open water to the left
+    VIEW = pic(-1.9, 4, Y + 0.5, 13, 0.17),
+    // the two of them before the lamp, thinking, room for their cloud
+    THINK = pic(-1.4, 0, Y + 1.4, 10, 0.1);
+  const glide = (next, secs) => {
+      from = { ...cam };
+      to = next;
+      gt = 0;
+      gT = secs;
+    },
+    put = next => {
+      cam = { ...next };
+      to = null;
+      since = 0;
+    },
+    stepCam = dt => {
+      since += dt;
+      if (to) {
+        gt += dt;
+        const k = Math.min(1, gt / gT),
+          e = k * k * k * (k * (k * 6 - 15) + 10);
+        for (const n in cam) cam[n] = from[n] + (to[n] - from[n]) * e;
+        if (k >= 1) to = null;
+      }
+      film.look = [cam.x, cam.z];
+      film.shot = {
+        span: cam.span,
+        tall: cam.span * 0.75,
+        rise: cam.rise,
+        riseTall: cam.rise + 0.06,
+        fy: 0,
+        ly: cam.h - 0.5,
+        yaw: cam.yaw,
+        dof: cam.dof,
+        range: 5 + (1 - cam.dof / 0.35) * 25,
+        fx: 1,
+        fz: 1,
+        lag: 1,
+        min: 3
+      };
+      // (from the beach's own picture into this one softly, and then right on it)
+      film.rate = Math.min(6, 0.9 + since * 0.9);
+    };
   const go = (f, tx, tz, v, dt) => {
     const dx = tx - f.x,
       dz = tz - f.z,
@@ -432,47 +575,85 @@ export function lighthouse(S, x, y, z) {
     fn(girl);
     if (withUni()) fn(uni);
   };
-  /** where they stand up there: she at the handle, wherever the lamp looks; her baby at the rail on her right */
+  /** where they stand up there: she at the handle, wherever the lamp looks; her baby at the rail on her left */
   const handle = () => {
-      const a = phi + Math.PI - 0.32;
+      const a = phi + Math.PI + 0.32;
       return [wx + Math.cos(a) * 1.32, wz + Math.sin(a) * 1.32];
     },
-    rail = () => {
-      const a = base + 1.5;
-      return [wx + Math.cos(a) * 1.42, wz + Math.sin(a) * 1.42];
-    };
+    RAILSPOT = P(-1.3, 0.55),
+    BEFORE = P(TOPDOOR[0], -0.97),
+    WITHIN = P(TOPDOOR[0], 0),
+    BESIDE = P(0.66, -1.24);
+  const up = f => {
+    f.floatY = f.y = Y;
+    f.lift = 0;
+    f.poseName = null;
+  };
   const start = () => {
     if (S.playing() || mode) return;
     const s = star();
-    if (s) {
-      const dx = s.home[0] - wx,
-        dz = s.home[1] - wz;
-      base = Math.atan2(dz, dx) - 0.2;
-    }
-    out = [Math.cos(base), Math.sin(base)];
-    freshly = !!s && !starPast(S.gear, 'seen');
+    freshly = !!s && s.here() && S.gear.star === 'sent';
     climbs++;
     film.cinema = true;
     film.steer = false;
-    aim = null;
-    phi = base - 0.75;
-    far = 20;
-    turned = held = idle = found = upTo = 0;
+    aim = finger = null;
+    phi = base - 0.6;
+    far = 18;
+    turned = held = idle = found = knock = open2 = wantOpen2 = 0;
+    down2 = sisterUp = false;
     set('in');
     if (withUni()) uni.busy = true;
-    frame({}, 1.6, [wx, wz + front], true);
+    put(FOOT);
     S.play(film);
+    stepCam(0);
     sfx.click();
   };
-  const down = () => {
-    set('down');
+  /** the finger is on the lit doors */
+  const atDoors = (cx, cy) => {
+      const [a, b] = P(...TOPDOOR),
+        [tx, ty] = S.onScreen(a, Y + TH + 0.25, b),
+        [bx, by] = S.onScreen(a, Y, b),
+        h = by - ty;
+      return Math.abs(cx - (tx + bx) / 2) < h * 0.36 && cy > ty - 6 && cy < by + 10;
+    },
+    onIt = (cx, cy, px, py, pz, r) => {
+      const [a, b] = S.onScreen(px, py, pz),
+        [, c] = S.onScreen(px, py + r, pz);
+      return Math.hypot(cx - a, cy - b) < Math.max(16, Math.abs(b - c));
+    };
+  /** a tap up there, the star seen: the star, the baby and the lamp answer; anything else, and down they go */
+  const tapped = (cx, cy) => {
+    const s = star();
+    if (s && s.here() && onIt(cx, cy, s.x, WATER_Y + 0.4, s.z, 1)) {
+      aim = [s.x, s.z];
+      s.twinkle();
+    } else if (withUni() && onIt(cx, cy, uni.x, uni.y + uni.H * 0.5, uni.z, uni.H * 0.45)) {
+      uni.hopV = 2.4;
+      sfx.neigh();
+    } else if (onIt(cx, cy, wx, y + LAMP, wz, 0.5)) {
+      // (a push: round it swings to the other side)
+      const a = base + (phi > base ? -0.4 : 0.45);
+      aim = [wx + Math.cos(a) * far, wz + Math.sin(a) * far];
+    } else leave();
+  };
+  /** back in at the lit doors, she and her sister and the baby, one after the other */
+  const leave = () => {
+    set('leave');
     film.steer = false;
     film.cinema = true;
+    finger = null;
+    down2 = false;
+    wantOpen2 = 1;
+    sfx.click();
+    both(f => (f.poseName = null));
+  };
+  const below = () => {
     sfx.hop();
     S.dip(() => {
       set('out');
-      open = wantOpen = 0;
+      open = wantOpen = open2 = wantOpen2 = 0;
       lit = 0;
+      sisterUp = !!sis();
       both(f => {
         f.floatY = undefined;
         f.lift = 0;
@@ -481,31 +662,27 @@ export function lighthouse(S, x, y, z) {
         f.view = 'front';
         f.g.visible = false;
       });
+      const q = sis();
+      if (q) {
+        // (behind the shut door, a little further in than the girl)
+        q.floatY = undefined;
+        [q.x, q.z] = [INSIDE[0], INSIDE[1] - 0.16];
+        q.y = S.heightAt(...INSIDE) ?? y;
+        q.view = 'front';
+        q.walking = false;
+      }
       for (const w of wins) w.on = 0;
       S.morning();
-      frame({}, 1.6, [wx, wz + front], true);
+      put(FOOT);
+      stepCam(0);
       S.cut('down from the lighthouse');
     }, 0.6);
   };
-  const behind = (span = 12, rise = 0.17) => ({
-    span,
-    tall: span * 0.75,
-    rise,
-    riseTall: rise + 0.05,
-    fy: 0,
-    ly: Y - 0.35,
-    yaw: Math.atan2(-out[0], -out[1]),
-    dof: 0,
-    range: 30
-  });
-  // (off the middle, so the tower stands in the left of the picture and the open sea fills the rest)
-  const ahead = () => [wx + out[0] * 5 - out[1] * 1.7, wz + out[1] * 5 + out[0] * 1.7];
 
   const play = (dt, inp) => {
     const was = t;
     t += dt;
-    pace = Math.min(2.6, pace + dt * 1.3);
-    film.look = [0, 1].map(i => film.look[i] + (lookTo[i] - film.look[i]) * Math.min(1, dt * pace));
+    stepCam(dt);
     const hit = m => was < m && t >= m,
       s = star();
     if (mode === 'in') {
@@ -528,73 +705,70 @@ export function lighthouse(S, x, y, z) {
       return;
     }
     if (mode === 'climb') {
-      // the camera outside, up along the windows: each lights up as they pass
-      const k = Math.min(1, t / 3.3);
-      frame(
-        { ly: 0.8 + (DECK - 0.1) * ease(k), rise: 0.2 - 0.1 * k, span: 9.5 + 2 * k },
-        3,
-        [wx, wz + front * (1 - k)],
-        true
-      );
-      if (Math.floor(t / 0.24) !== Math.floor(was / 0.24) && t < 3.4)
+      // the camera outside, up round the tower in one slow turn, till it looks out over the sea past the lamp; behind the
+      // windows they climb, each lights up as they pass, and evening falls
+      if (hit(0.02)) {
+        glide(VIEW, 7.6);
+        S.night();
+      }
+      if (Math.floor(t / 0.3) !== Math.floor(was / 0.3) && t < 5)
         sfx.step ? sfx.step() : sfx.note(180 + (lastStep++ % 2) * 25);
       wins.forEach((w, i) => {
-        if (hit(0.55 + i * 0.65)) {
+        if (hit(0.6 + i * 0.95)) {
           w.on = 1;
-          sfx.note(392 * 2 ** ([0, 4, 7, 12][i] / 12));
+          sfx.note(392 * 2 ** ([0, 4, 7, 12, 16][i] / 12));
         }
       });
-      if (t > 3.7) {
-        // up through the hatch, right behind the lamp's stand
-        set('hatch');
+      // at the top, behind the doors: her baby first
+      if (hit(4.6)) {
         both(f => {
-          f.floatY = f.y = Y - 0.7;
-          f.x = wx + (f === uni ? 0.42 : -0.38);
-          f.z = wz + 0.66;
+          up(f);
+          [f.x, f.z] = WITHIN;
           f.view = 'front';
-          f.poseName = null;
-          f.g.visible = true;
         });
-        if (freshly || S.eve() < 0.5) S.night();
       }
-      return;
-    }
-    if (mode === 'hatch') {
-      const rise = (f, at) => {
-        const k = ease((t - at) / 0.55);
-        f.floatY = f.y = Y - 0.7 * (1 - k) + Math.sin(k * Math.PI) * 0.22;
-      };
-      rise(girl, 0);
-      if (withUni()) rise(uni, 0.35);
-      if (hit(0.05) || (withUni() && hit(0.4))) sfx.hop();
-      if (t > 1.0) {
+      if (hit(5.6)) (withUni() ? uni : girl).g.visible = true;
+      if (t > 5.8) {
         set('round');
+        wantOpen2 = 1;
         turnLamp = 1;
-        if (freshly && withUni()) uni.hopV = 1.6;
+        sfx.creak ? sfx.creak() : sfx.click();
       }
       return;
     }
     if (mode === 'round') {
-      // round to the side that looks out to sea; the camera comes round behind them
-      if (hit(0.3)) frame(behind(14), 1.2, [wx, wz]);
-      if (hit(2.0)) frame(behind(), 1.2, ahead());
-      let there = go(girl, ...arc(girl, handle()), 1.5, dt);
-      if (withUni()) there = go(uni, ...arc(uni, rail()), 1.6, dt) && there;
-      there = there && Math.hypot(girl.x - handle()[0], girl.z - handle()[1]) < 0.1;
-      if ((there && t > 3.4) || t > 6) {
+      // out of the doors, and round to where they look out to sea
+      both(f => (f.floatY = f.y = Y));
+      let there = !withUni() || walkOut(uni, RAILSPOT, 1.7, dt, t > 0.5);
+      const at = withUni() ? 1.5 : 0.5;
+      if (hit(at)) girl.g.visible = true;
+      there = walkOut(girl, handle(), 1.5, dt, t > at) && there;
+      if ((there && t > 3) || t > 8) {
         set('lamp');
         film.cinema = false;
-        film.steer = true;
+        film.steer = freshly;
         both(f => {
           f.view = 'back';
           f.walking = false;
+          f.outside = false;
         });
+        if (withUni()) uni.strolling = false;
       }
       return;
     }
     if (mode === 'lamp') {
       // the lamp looks where her finger is. It is heavy: it comes along a little behind, and rolls on when she lets go
-      let to = inp.destination;
+      let to = freshly ? inp.destination : null;
+      if (finger) {
+        if (t - finger.since > 0.3) finger.turns = true;
+        const q = finger.turns && film.aim(finger.cx, finger.cy);
+        if (q) to = [q.x, q.z];
+      }
+      // (✕, or the space bar: down again)
+      if (inp.act && t > 0.3) {
+        leave();
+        return;
+      }
       if (inp.move && !to)
         to = [wx + Math.cos(phi) * far + inp.move[0] * 6, wz + Math.sin(phi) * far + inp.move[1] * 6];
       if (to) aim = to;
@@ -602,7 +776,7 @@ export function lighthouse(S, x, y, z) {
       const p0 = phi;
       if (aim) {
         const a = Math.atan2(aim[1] - wz, aim[0] - wx),
-          d = Math.max(-0.95, Math.min(0.95, wrap(a - base)));
+          d = Math.max(sis() ? -0.35 : -0.65, Math.min(0.45, wrap(a - base)));
         const turn = (base + d - phi) * Math.min(1, dt * 3.2);
         phi += Math.max(-1.5 * dt, Math.min(1.5 * dt, turn));
         far += (Math.max(9, Math.min(40, Math.hypot(aim[0] - wx, aim[1] - wz))) - far) * Math.min(1, dt * 3.2);
@@ -613,6 +787,13 @@ export function lighthouse(S, x, y, z) {
       const [hx, hz] = handle();
       girl.x = hx;
       girl.z = hz;
+      girl.floatY = girl.y = Y;
+      if (withUni()) uni.floatY = uni.y = Y;
+      const z = sis();
+      if (z) {
+        z.floatY = z.y = Y;
+        z.view = 'back';
+      }
       girl.view = 'back';
       girl.poseName = 'hold';
       girl.walking = v > 0.12;
@@ -624,9 +805,11 @@ export function lighthouse(S, x, y, z) {
             (Math.abs(wrap(Math.atan2(s.z - wz, s.x - wx) - phi)) < 0.045 &&
               Math.abs(far - Math.hypot(s.x - wx, s.z - wz)) < 9);
         held = on ? held + dt : Math.max(0, held - dt * 2);
-        s.shine(on ? 1 : freshly ? 0.05 : 0.5);
-        // (after a while without finding it, it catches the moon more and more by itself)
-        s.wink(freshly ? (t < 9 ? 4 : t < 20 ? 2.2 : 1.1) : 3);
+        // (not found yet: nothing of it shows but where the light falls. A long while without finding it, and a faint gleam
+        // comes and goes on the water)
+        if (!freshly) s.shine(on ? 1 : 0.5);
+        else if (on) s.shine(1);
+        else if (t > 14 && Math.floor(t / 6) !== Math.floor(was / 6)) s.glimmer();
         if (freshly && held > 0.45) {
           freshly = false;
           found = 1;
@@ -640,7 +823,15 @@ export function lighthouse(S, x, y, z) {
           set('found');
         } else if (held > 0.3 && held - dt <= 0.3) s.twinkle();
       }
-      if (!freshly && mode === 'lamp' && idle > 25) down();
+      if (mode === 'lamp') {
+        // the doors stand open, light inside; a while nothing done, and they creak and light up once
+        knock = Math.max(0, knock - dt * 0.8);
+        if (!freshly && idle > 6 && Math.floor(idle / 7) !== Math.floor((idle - dt) / 7)) {
+          knock = 1;
+          sfx.creak ? sfx.creak() : sfx.click();
+        }
+        if (!freshly && idle > 25) leave();
+      }
       return;
     }
     if (mode === 'found') {
@@ -652,24 +843,77 @@ export function lighthouse(S, x, y, z) {
       both(f => {
         f.view = 'back';
       });
-      const low = { ...behind(11, 0.2), ly: WATER_Y + 0.4 };
-      if (hit(0.5)) frame(low, 0.95, [s.x, s.z]);
-      for (const m of [2.6, 3.5, 4.4]) if (hit(m)) s.twinkle();
-      if (hit(5.0)) frame(behind(12), 1.6, [s.x, s.z]);
-      if (hit(6.0)) frame({ ...behind(9.5, 0.12), ly: Y + 0.85 }, 1.3, railLook());
-      if (withUni() && hit(7.6)) {
+      girl.floatY = girl.y = Y;
+      if (withUni()) uni.floatY = uni.y = Y;
+      // out over the water to it, and there it bobs and twinkles; and back to them in the same line
+      if (hit(0.7)) {
+        const k = 0.86;
+        glide({ ...VIEW, x: wx + (s.x - wx) * k, z: wz + (s.z - wz) * k, h: WATER_Y + 1.5, span: 11.5, rise: 0.2 }, 4);
+        wantOpen2 = 0;
+      }
+      for (const m of [3.6, 4.7, 5.8]) if (hit(m)) s.twinkle();
+      if (hit(6.9)) glide(THINK, 3.8);
+      // up comes her sister, to see what it is
+      if (hit(9.4)) {
+        const [a, b] = WITHIN,
+          z = sisterCome(S, ME, [a, b]);
+        if (z) {
+          [z.x, z.z] = [a, b];
+          up(z);
+          z.view = 'front';
+          z.outside = false;
+        }
+        wantOpen2 = 1;
+        sfx.creak ? sfx.creak() : sfx.click();
+      }
+      const z = sis();
+      if (z) {
+        z.floatY = z.y = Y;
+        if (walkOut(z, BESIDE, 1.5, dt, t > 9.9) && t < 12.6) z.view = 'back';
+      }
+      // how do they get there? They think, and think ... a boat!
+      if (hit(12.6)) {
+        for (const f of [girl, z]) if (f) f.view = 'front';
+        cloud.show(9.6, girl, z || girl);
+      }
+      if (t > 12.6) {
+        const idea = t > 12.6 + 10 * TO_THE_STAR.beat;
+        for (const f of [girl, z])
+          if (f) {
+            f.view = 'front';
+            f.poseName = idea ? null : 'think';
+            if (hit(12.6 + 14 * TO_THE_STAR.beat)) f.hopV = 2.2;
+          }
+        if (hit(12.6 + 14 * TO_THE_STAR.beat)) sfx.chime();
+      }
+      if (withUni() && hit(19.4)) {
         uni.hopV = 2.2;
         sfx.neigh();
       }
-      if (withUni() && hit(8.2)) cloud.show(4.6, uni);
-      if (hit(13)) {
-        // from the star back over the water to the jetty, where the boat lies
-        frame(low, 0.9, [s.x, s.z]);
-        S.morning();
+      if (hit(22.2)) glide(VIEW, 3.6);
+      if (t > 22.6) {
+        for (const f of [girl, z]) if (f) f.poseName = null;
+        set('lamp');
+        idle = 0;
+        film.cinema = false;
+        aim = null;
       }
-      const b = S.shared.boat && S.shared.boat.boat;
-      if (b && hit(15.2)) frame({ ...behind(11, 0.26), ly: WATER_Y + 0.8 }, 0.9, [b.x, b.z]);
-      if (t > 18.6) down();
+      return;
+    }
+    if (mode === 'leave') {
+      // (who stands nearest the doors goes first)
+      const z = sis();
+      both(f => (f.floatY = f.y = Y));
+      if (z) z.floatY = z.y = Y;
+      const first = z || girl;
+      if (z) walkIn(z, 2.1, dt);
+      if (!z || t > 1.4) walkIn(girl, 1.7, dt);
+      if (withUni() && t > (z ? 2 : 0.7)) walkIn(uni, 1.8, dt);
+      if (!down2 && ((first.goesIn && t > 1.9) || t > 5)) {
+        down2 = true;
+        for (const f of [girl, uni, z]) if (f) f.goesIn = false;
+        below();
+      }
       return;
     }
     if (mode === 'out') {
@@ -683,7 +927,10 @@ export function lighthouse(S, x, y, z) {
         if (hit(1.7)) uni.g.visible = true;
         if (t > 1.7) go(uni, uni.z < DOOR[1] - 0.2 ? wx : wx + 0.75, DOOR[1] + 0.1, 1.6, dt);
       }
-      if (t > 3.1) {
+      // (her sister runs on home)
+      const z = sis();
+      if (z && t > 2.7 && go(z, wx, DOOR[1] + 0.1, 2, dt)) sisterHome(S, ME, -1);
+      if (t > (sisterUp ? 4.2 : 3.1)) {
         wantOpen = 0;
         both(f => {
           f.walking = false;
@@ -698,19 +945,30 @@ export function lighthouse(S, x, y, z) {
       }
     }
   };
-  // the way round the gallery: never through the lamp in the middle
+  // the way round the gallery: never through the lamp in the middle, always on the side the camera sees
   const arc = (f, [tx, tz]) => {
     const a = Math.atan2(f.z - wz, f.x - wx),
       b = Math.atan2(tz - wz, tx - wx),
-      d = wrap(b - a);
+      // (measured from straight behind the lamp, so the short way never runs round its far side)
+      mid = base + Math.PI,
+      d = wrap(b - mid) - wrap(a - mid);
     if (Math.abs(d) < 0.3) return [tx, tz];
     const n = a + Math.sign(d) * 0.3;
-    return [wx + Math.cos(n) * 1.4, wz + Math.sin(n) * 1.4];
+    return [wx + Math.cos(n) * 1.42, wz + Math.sin(n) * 1.42];
   };
-  const railLook = () => {
-    const [rx, rz] = rail();
-    // (she in the left of the picture, her cloud over the open sea beside her)
-    return [rx + out[0] * 0.8 - out[1] * 1.6, rz + out[1] * 0.8 + out[0] * 1.6];
+  /** out of the doors and to a place on the gallery; true once there */
+  const walkOut = (f, to, v, dt, may) => {
+    if (!may) return false;
+    if (!f.outside) {
+      if (go(f, ...BEFORE, v, dt)) f.outside = true;
+      return false;
+    }
+    return go(f, ...arc(f, to), v, dt) && Math.hypot(f.x - to[0], f.z - to[1]) < 0.1;
+  };
+  /** to the doors and in; f.goesIn once it is on the threshold */
+  const walkIn = (f, v, dt) => {
+    if (f.goesIn) go(f, ...WITHIN, v, dt);
+    else if (go(f, ...arc(f, BEFORE), v, dt) && Math.hypot(f.x - BEFORE[0], f.z - BEFORE[1]) < 0.1) f.goesIn = true;
   };
   S.tap(
     g,
@@ -720,12 +978,21 @@ export function lighthouse(S, x, y, z) {
     },
     'vuurtoren'
   );
+  // which way the beams would have to turn for one of them to point at the camera
+  const toUs = () => {
+    const [ex, ez] = S.camAt();
+    return Math.atan2(-(ez - wz), ex - wx);
+  };
   S.shared.light = {
     at: [wx, y + LAMP, wz],
-    /** the film on the mountain (mountain.js): the little light has landed, blink from now on; 0 seconds in */
-    blink(on) {
+    /** the film on the mountain (mountain.js): the little light has landed; the lamp warms up and its light begins to turn */
+    call(on) {
       forced = on;
-      blinkT = 0;
+      if (on) {
+        rise = 0;
+        // (its beam first points out over the sea, and comes round to us)
+        beams.rotation.y = toUs() + 1.1;
+      }
     }
   };
   return {
@@ -738,6 +1005,11 @@ export function lighthouse(S, x, y, z) {
       far: +far.toFixed(1),
       base: +base.toFixed(2),
       door: DOOR,
+      // (for a test: is the star still to be found, what the cloud shows, the doors up there, who is up)
+      fresh: freshly,
+      cloud: cloud.on() ? cloud.frame() : null,
+      doorsAt: [P(...TOPDOOR)[0], Y + TH / 2, P(...TOPDOOR)[1]],
+      sister: !!sis(),
       blinking: S.gear.star === 'sent',
       open: +open.toFixed(2)
     }),
@@ -746,32 +1018,45 @@ export function lighthouse(S, x, y, z) {
       cloud.step(dt);
       open += (wantOpen - open) * Math.min(1, dt * 6);
       hinge.rotation.y = -open * 1.9;
+      open2 += (wantOpen2 - open2) * Math.min(1, dt * 5);
+      for (const { h, q } of leaves) h.rotation.y = -q * (open2 * 1.45 - Math.sin(knock * Math.PI * 3) * 0.12 * knock);
       for (const w of wins) {
         w.lit += ((mode ? w.on : eve > 0.5 ? 0.6 : 0) - w.lit) * Math.min(1, dt * 6);
         w.m.emissiveIntensity = w.lit * 1.8;
       }
-      // blink, blink ... blink, blink: by day too, till they have been up
+      // it calls them, by day too, till they have been up: the lamp glows warm and its light goes round, slowly, and each time
+      // a beam comes past us it swells, softly, and ebbs away again. (It was a hard blink-blink of a yellow disc; Oscar,
+      // 2026-12-24: "the flashing of the lighthouse looks kind of weird")
       const calls = forced || (S.gear.star === 'sent' && S.quest.stage === 'baby' && !mode);
-      blinkT = calls ? blinkT + dt : 0;
-      const b = blinkT % 2.6,
-        blink = calls && (b < 0.4 || (b > 0.75 && b < 1.15)) ? 1 : 0;
-      const up = mode === 'round' || mode === 'lamp' || mode === 'found',
+      rise = calls ? Math.min(1, rise + dt / 1.8) : 0;
+      const swell = calls ? Math.pow(Math.abs(Math.cos(beams.rotation.y - toUs())), 5) : 0,
+        call = ease(rise) * (0.35 + 0.65 * swell);
+      const up = mode === 'round' || mode === 'lamp' || mode === 'found' || mode === 'leave',
         // (dark while her mama's stars come out, until the little light lands in it: mountain.js)
         waits = S.quest.stage === 'baby' && !S.gear.star,
         night = eve > 0.5 && !calls && !mode && !waits;
       if (!up) turnLamp = 0;
       lit += ((up ? turnLamp : 0) - lit) * Math.min(1, dt * 3);
-      const want = calls ? blink : Math.max(lit, night ? 1 : 0);
-      glow += (want - glow) * Math.min(1, dt * (calls ? 14 : 4));
+      const want = calls ? call : Math.max(lit, night ? 1 : 0);
+      glow += (want - glow) * Math.min(1, dt * (calls ? 9 : 4));
       glassM.emissiveIntensity = glow * 2.2;
+      // (light in the little house while they are up, and a soft pool of it before its doors)
+      insideM.emissiveIntensity = (up || mode === 'climb' ? 0.75 + knock * 0.5 : 0) * eve;
+      hutLight.opacity = up ? open2 * eve * (0.4 + knock * 0.4) : 0;
       halo.material.opacity = glow * (up ? 0.22 : 0.55) * (0.35 + 0.65 * eve);
-      flash.material.opacity = calls ? glow * 0.95 : 0;
+      flash.material.opacity = calls ? ease(rise) * (0.1 + 0.6 * swell) * (1 - 0.6 * eve) : 0;
+      flash.scale.setScalar(3 + 1.8 * swell);
       light.intensity = glow * (up ? 2.2 : 3.4) * (0.4 + 0.6 * eve);
-      beams.visible = night && glow > 0.02;
-      beamM.opacity = glow * 0.5;
-      if (beams.visible) beams.rotation.y += dt * 0.6;
+      // (while they are up there its warm light also falls on them from our side: seen against the lamp they were all dark)
+      if (up) {
+        const [a, b] = spot(0.4, -2.7);
+        light.position.set(x + a, Y + 1.5, z + b);
+      } else light.position.set(x, y + LAMP + 0.1, z);
+      beams.visible = (night || (calls && eve > 0.3)) && glow > 0.02;
+      beamM.opacity = (calls ? ease(rise) * eve : glow) * 0.5;
+      if (beams.visible || calls) beams.rotation.y += dt * (calls ? 0.85 : 0.6);
       // the lamp and its light
-      if (!up) phi += dt * (night ? 0.6 : 0);
+      if (!up && (night || calls)) phi = -beams.rotation.y;
       const drop = y + LAMP - WATER_Y,
         slope = Math.atan2(drop, far),
         L = Math.hypot(drop, far);

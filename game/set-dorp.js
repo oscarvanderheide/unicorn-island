@@ -39,8 +39,8 @@ import { flowerGarden } from './flowerplot.js';
 import { greenhouse } from './greenhouse.js';
 import { flowerLady } from './flowerlady.js';
 import { looseFruit } from './loosefruit.js';
-import { appleRun } from './applerun.js';
-import { RUN } from './rolling.js';
+import { mudTub } from './mudtub.js';
+import { fruitCrates } from './fruitcrates.js';
 import { grandma, fisher, player, father } from './folk.js';
 import { dolphin } from './critters2.js';
 import { tortoise } from './tortoise.js';
@@ -215,12 +215,10 @@ export default {
         [9.0, 16.2]
       ],
       BROOK_W = 0.9,
-      // (a pool at the water wheel, twice as wide: Oscar, 2026-12-22, "the water could be made a bit wider, at least where
-      // the water wheel is, because otherwise it looks too tight, especially when the paper boat is going to pass by")
       brookWide =
         (more = 0) =>
-        (x, z) =>
-          BROOK_W + more + (z < 9 ? 1.45 * Math.exp(-(((x - RUN.wheel.x) / 1.75) ** 4)) : 0),
+        () =>
+          BROOK_W + more,
       // (how far the water lies under the grass, and under the sand on the beach)
       BROOK_Y = H_GRASS - 0.2,
       BROOK_SAND_Y = H_SAND - 0.16;
@@ -727,11 +725,7 @@ export default {
     const BED = [-4.7, 18.6],
       GLASS = [-9.0, 19.6],
       PICK = [1.05, 18.0],
-      LADY = [0.35, 21.5],
-      // (the apple run, applerun.js, rolling.js RUN for where it is across: the plane all of it stands in, along the
-      // bank, and the big wheel's middle, in the pool)
-      RUN_Z = 8.22,
-      WHEEL_Z = 7.7;
+      LADY = [0.35, 21.5];
     // the clothes shop, on the lawn west of the terrace, a short way from its door down to the west lane (Oscar: by the
     // paddock it felt cramped; then it stood on the north bridge's path; then it stood against the terrace's corner)
     // (2026-12-20: on the square now, in the row of houses against the hill)
@@ -1259,7 +1253,7 @@ export default {
     /* ---------------- the market garden, in the south (docs/islands/dorp-market-garden-plan.md) ----------------
        Oscar, 2026-12-22, of the flower garden with the well and the rows: "it feels like some low effort filler shit which
        is not nice for something so close to the start of the game". Now a place the flower lady keeps. North
-       of the hedge the orchard, its apples and the water wheel. South of it, through the one opening on the lane: to the
+       of the hedge the orchard, its apples and the mud tub. South of it, through the one opening on the lane: to the
        east the bed of flowers to pick, her shed beside it and she herself in front; to the west the heaps of earth for the
        big flowers, and past them the greenhouse, where those are made. (Oscar, 2026-12-23: "the glass building should go
        much more west ... next to it we have the spots for the larger flowers ... where the glass building was we can have
@@ -1278,9 +1272,23 @@ export default {
       skip: { raam: [1], oma: [1] }, // (the nest's window, and the one upstairs where the cat used to sit)
       thanks: k => k === 'raam' && win.lookOut('raam', 1, 3)
     });
-    // the orchard's fruit (loosefruit.js), and the way it goes from the grass over the water wheel into the crates
+    // the orchard's fruit (loosefruit.js), its two crates, and the mud tub it goes into with whatever else (mudtub.js)
     const theFruit = looseFruit(S, -10, 11, H_GRASS);
-    const theRun = appleRun(S, { y: H_GRASS, z: RUN_Z, wheelZ: WHEEL_Z, fruit: theFruit });
+    // (the kitchen's own ground: grass trodden to bare earth from the heap to the crates)
+    root.add(slab(blob(-8.0, 10.45, 4.6, 2.15, 731, 40, 0.06), H_GRASS + 0.014, 0.012, paper('#d2ba8e'), whiteEdge));
+    const theTub = mudTub(S, {
+      x: -8.9,
+      z: 10.7,
+      r: 1.7,
+      y: H_GRASS,
+      heap: [-11.45, 9.7],
+      pail: [-6.75, 9.0],
+      dip: [-7.0, 7.42],
+      bench: [-5.0, 9.2],
+      fruit: theFruit,
+      bunch
+    });
+    const theCrates = fruitCrates(S, { y: H_GRASS, fruit: theFruit, feed: () => theTub.feed() });
     let theSprinkler = null;
     const WAY_PTS = Object.values(WAYS).flatMap(([line]) => line);
     const live = {
@@ -1757,8 +1765,6 @@ export default {
     const theBoat = paperBoat(S, {
       bank: [SILL.at[0] + 1.0, H_GRASS + 0.01, SILL.at[1] - 1.3],
       path: [
-        // (past the water wheel it keeps to the north side of the pool: the wheel dips in along the south bank.
-        // Oscar, 2026-12-21: the boat sailed straight through the wheel, which stood in the middle of the brook)
         ...spline(BROOK.slice(SILL.i - 1)).map(({ x, z }) => [
           x,
           // (on the pond's level up to the fall's curtain in mid-stream, then down onto the brook)
@@ -1767,7 +1773,7 @@ export default {
             (x - SILL.at[0]) * SILL.u[0] + (z - SILL.at[1]) * SILL.u[1] < FALL_OUT / 2 + 0.05)
             ? H_GRASS + 0.03
             : BROOK_Y + 0.02,
-          z - 0.42 * Math.exp(-(((x - RUN.wheel.x) / 1.9) ** 2))
+          z
         ]),
         ...spline(BROOK_RUN)
           .slice(1)
@@ -1883,7 +1889,7 @@ export default {
       if (kind === 'pine') S.pine(x, z, y, size, ['#6f9670', '#7fa676', '#5f8665'][n % 3]);
       else {
         const t = S.lollipop(x, z, y, size, kind[0], kind[1], 100 + n, stick || 1.0 + (n % 3) * 0.2);
-        // the orchard's trees shake down their own fruit, apples or pears, to roll, carry, give or put on the wheel (loosefruit.js)
+        // the orchard's trees shake down their own fruit, apples or pears, to roll, carry, give or throw in the mud tub (loosefruit.js)
         if (use) {
           // (the two that carry the hammock are old ones, half as big again: Oscar, 2026-12-21, "the trees are too tiny
           // for the hammock". The rest of the orchard stays low, under her feet as seen from the square)
@@ -2075,7 +2081,8 @@ export default {
         lady.step(e);
         post.step(e);
         theBoat.step(e);
-        theRun.step(e);
+        theTub.step(e);
+        theCrates.step(e);
         theReeds.step(e);
         theNest.step(e);
       },
@@ -2114,7 +2121,8 @@ export default {
         hek: thePen,
         dorpskat: cat,
         bootje: theBoat,
-        waterrad: theRun,
+        moddertobbe: theTub,
+        kratten: theCrates,
         riet: theReeds,
         nestje: theNest,
         wip: theSeesaw,
@@ -2277,7 +2285,7 @@ export default {
           span: 13,
           tall: 6,
           rise: 0.34
-        }, // the apple run, whole: the trough by the lane, the wheel, the gutters, the crate of apples and the one of pears
+        }, // the mud kitchen, whole: the heap of earth, the tub, the bucket, the crates, the bench
         {
           name: 'boerderij',
           zone: [-13.8, 12.4, 7.2, 23.4],
@@ -2305,7 +2313,7 @@ export default {
         start: [sx, sz],
         fountain: [SQ[0], SQ[1] + 2.0],
         lady: [LADY[0] - 1.1, LADY[1] + 0.3],
-        run: [-7.6, 10.4],
+        run: [-9.8, 8.7],
         hammock: [2.9, 13.6],
         swing: [SW[0], SW[1] + 0.95],
         slide: [SL[0] - 0.4, SL[1] + 0.15],

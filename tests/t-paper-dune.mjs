@@ -99,7 +99,7 @@ export default async function (t) {
   // the jetty's folk: the boy pulls up a crab; the fisherwoman's fish is taken by the gull (waiting on what they do: the
   // game's clock runs slow in a software-drawn headless Chrome)
   await t.ev(`__p.tap('krabber')`);
-  await wait(`__p.toy('krabber').frame === 2`, 20);
+  await wait(`__p.toy('krabber').mode === 'one1'`, 20);
   await shot('a-crab');
   for (let k = 0; k < 2; k++) {
     await wait(`!__p.toy('krabber').mode`, 30);
@@ -107,8 +107,8 @@ export default async function (t) {
   }
   await wait(`!__p.toy('krabber').mode`, 30);
   await t.ev(`__p.tap('krabber')`);
-  await wait(`__p.toy('krabber').frame === 3`, 20);
-  await shot('tips-bucket');
+  await wait(`__p.toy('krabber').mode === 'out4'`, 30);
+  await shot('crabs-leave');
   console.log('crabber', JSON.stringify(await t.ev(`__p.toy('krabber')`)));
   await walk([-13, -12.25], [-17, -12.25], [-20.7, -12.25], 'fishing');
   await t.ev(`__p.tap('visvrouw')`);

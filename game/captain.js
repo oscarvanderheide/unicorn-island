@@ -799,7 +799,7 @@ export function captain(S, x, y, z, chart) {
           act = null;
           f.setFrame(0);
         }
-      } else if (calling() && !(S.playing() && S.playing().cinema)) {
+      } else if (calling() && !(S.playing() && (S.playing().cinema || S.playing().name === 'lighthouse'))) {
         // both arms, then the horn; then a while nothing, a little longer each time
         const was = callT;
         callT += dt;

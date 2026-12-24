@@ -1,8 +1,8 @@
-// The brook's toys and hidden bits (brook.js): the paper boat's whole trip, the water wheel, the ducklings, the nest.
-// Shots after the camera settles. ONLY=boat,wheel,ducks,nest  WAIT=ms
+// The brook's toys and hidden bits (brook.js): the paper boat's whole trip, the ducklings, the nest.
+// Shots after the camera settles. ONLY=boat,ducks,nest  WAIT=ms
 export default async function (t) {
   const port = process.env.SERVE || 8765, wait = +(process.env.WAIT || 8000);
-  const only = (process.env.ONLY || 'boat,wheel,ducks,nest').split(',');
+  const only = (process.env.ONLY || 'boat,ducks,nest').split(',');
   const bad = [], no = m => (bad.push(m), console.log('BAD', m));
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
   await t.go(`http://127.0.0.1:${port}/game/?test&set=dorp`);
@@ -16,12 +16,6 @@ export default async function (t) {
     await t.ev(`__p.placeAt(0.51, -7.3)`); await t.sleep(wait);
     await t.ev(`__p.toyDo('nestje', 'tap')`); await t.sleep(600);
     await t.shot('tmp-shots/brook-nest.png');
-  }
-  if (only.includes('wheel')) {
-    await t.ev(`__p.placeAt(-5.6, 9.6)`); await t.sleep(wait);
-    await t.shot('tmp-shots/brook-wheel.png');
-    await t.ev(`__p.toyDo('waterrad', 'spin')`); await t.sleep(800);
-    await t.shot('tmp-shots/brook-wheel-tap.png');
   }
   if (only.includes('ducks')) {
     await t.ev(`__p.placeAt(-18.3, 3.4)`); await t.sleep(wait);

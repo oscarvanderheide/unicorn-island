@@ -518,36 +518,10 @@ export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow, sta
   if (starred) starOn(g, 152, 148, 26, 14, 124);
   babyHead(g, u, crowned);
 }
-/** the baby walking towards us: round chest, big face, two front legs stepping */
-export function drawBabyFront(
-  g,
-  f,
-  wing = false,
-  u = coat(),
-  crowned = crownNow,
-  starred = starNow,
-  scarfed = scarfNow
-) {
-  const s = swing(f),
-    cx = 110,
-    l1 = Math.max(0, s) * 8,
-    l2 = Math.max(0, -s) * 8;
-  piece(g, u.pink, E(cx + 50, 128, 12, 9, 0.5));
-  piece(g, u.lilac, E(cx + 54, 140, 9, 7, 0.2)); // the tail peeks out behind
-  piece(g, u.shade, C(cx - 26, 150, cx - 26, 174 - l2, 9.5));
-  piece(g, u.hoof2, E(cx - 26, 180 - l2, 10, 6));
-  piece(g, u.shade, C(cx + 26, 150, cx + 26, 174 - l1, 9.5));
-  piece(g, u.hoof2, E(cx + 26, 180 - l1, 10, 6));
-  if (wing)
-    for (const d of [-1, 1]) {
-      piece(g, u.lilac, E(cx + d * 46, 124, 15, 24, d * 0.45), 0.7);
-      piece(g, '#FFFDF8', E(cx + d * 43, 119, 11, 19, d * 0.45), 0.6);
-    }
-  piece(g, u.body, E(cx, 140, 44, 36));
-  piece(g, u.body, C(cx - 16, 156, cx - 16, 182 - l1, 11.5));
-  piece(g, u.hoof, E(cx - 16, 188 - l1, 12.5, 7));
-  piece(g, u.body, C(cx + 16, 156, cx + 16, 182 - l2, 11.5));
-  piece(g, u.hoof, E(cx + 16, 188 - l2, 12.5, 7));
+/** the baby's face straight on, its middle at (cx, 94), crown at 54, horn tip at 20: her ears, and over them (and over a
+ *  scarf) her face. look: 'open' or 'shut'; side: she looks to our left (-1) or right (1); horned: false
+ *  leaves her horn off (it is drawn by who puts something over it) */
+export function frontEars(g, u, cx) {
   // ears, the head, the muzzle
   piece(
     g,
@@ -585,30 +559,17 @@ export function drawBabyFront(
       [cx + 26, 58]
     ])
   );
-  if (scarfed)
-    scarfOn(
-      g,
-      [
-        [cx - 36, 120],
-        [cx - 18, 133],
-        [cx + 18, 133],
-        [cx + 36, 120]
-      ],
-      [
-        [cx + 20, 134],
-        [cx + 24 + s * 2, 152],
-        [cx + 22 + s * 3, 168]
-      ]
-    );
-  if (starred) starOn(g, cx, 152, 32, 32, 126);
+}
+export function frontFace(g, u, cx, look = 'open', side = 0, horned = true) {
   piece(g, u.body, E(cx, 94, 44, 40));
-  piece(g, u.muzzle, E(cx, 116, 24, 16), 0.5);
-  ink(g, '#D99AAE', U(E(cx - 8, 114, 2.6, 2), E(cx + 8, 114, 2.6, 2)));
+  piece(g, u.muzzle, E(cx + side * 3, 116, 24, 16), 0.5);
+  ink(g, '#D99AAE', U(E(cx - 8 + side * 4, 114, 2.6, 2), E(cx + 8 + side * 4, 114, 2.6, 2)));
   // mane tufts on top, the horn in the middle
   piece(g, u.lilac, E(cx - 26, 64, 13, 10, -0.7), 0.7);
   piece(g, u.mint, E(cx + 24, 62, 12, 9, 0.6), 0.7);
   piece(g, u.pink, E(cx - 10, 58, 17, 11, -0.3), 0.7);
   piece(g, u.pink, E(cx + 10, 58, 14, 10, 0.3), 0.7);
+  if (horned) {
   piece(
     g,
     u.horn,
@@ -628,8 +589,16 @@ export function drawBabyFront(
     [cx - 3, 36],
     [cx + 3, 34]
   ]);
-  eye(g, cx - 18, 92, 5.4);
-  eye(g, cx + 18, 92, 5.4);
+  }
+  if (look === 'shut')
+    for (const d of [-1, 1])
+      line(g, '#33262e', 3.2, [
+        [cx + d * 18 - 7, 91],
+        [cx + d * 18 - 3, 94.5],
+        [cx + d * 18 + 3, 94.5],
+        [cx + d * 18 + 7, 91]
+      ]);
+  else for (const d of [-1, 1]) eye(g, cx + d * 18 + side * 4, 92, 5.4);
   ink(g, 'rgba(240,120,150,.4)', U(E(cx - 30, 106, 7, 5), E(cx + 30, 106, 7, 5)));
   if (g.colour) {
     g.save();
@@ -637,10 +606,59 @@ export function drawBabyFront(
     g.lineWidth = 2.2;
     g.lineCap = 'round';
     g.beginPath();
-    g.arc(cx, 120, 6, 0.4, Math.PI - 0.4);
+    g.arc(cx + side * 4, 120, 6, 0.4, Math.PI - 0.4);
     g.stroke();
     g.restore();
   }
+}
+/** the baby walking towards us: round chest, big face, two front legs stepping */
+export function drawBabyFront(
+  g,
+  f,
+  wing = false,
+  u = coat(),
+  crowned = crownNow,
+  starred = starNow,
+  scarfed = scarfNow
+) {
+  const s = swing(f),
+    cx = 110,
+    l1 = Math.max(0, s) * 8,
+    l2 = Math.max(0, -s) * 8;
+  piece(g, u.pink, E(cx + 50, 128, 12, 9, 0.5));
+  piece(g, u.lilac, E(cx + 54, 140, 9, 7, 0.2)); // the tail peeks out behind
+  piece(g, u.shade, C(cx - 26, 150, cx - 26, 174 - l2, 9.5));
+  piece(g, u.hoof2, E(cx - 26, 180 - l2, 10, 6));
+  piece(g, u.shade, C(cx + 26, 150, cx + 26, 174 - l1, 9.5));
+  piece(g, u.hoof2, E(cx + 26, 180 - l1, 10, 6));
+  if (wing)
+    for (const d of [-1, 1]) {
+      piece(g, u.lilac, E(cx + d * 46, 124, 15, 24, d * 0.45), 0.7);
+      piece(g, '#FFFDF8', E(cx + d * 43, 119, 11, 19, d * 0.45), 0.6);
+    }
+  piece(g, u.body, E(cx, 140, 44, 36));
+  piece(g, u.body, C(cx - 16, 156, cx - 16, 182 - l1, 11.5));
+  piece(g, u.hoof, E(cx - 16, 188 - l1, 12.5, 7));
+  piece(g, u.body, C(cx + 16, 156, cx + 16, 182 - l2, 11.5));
+  piece(g, u.hoof, E(cx + 16, 188 - l2, 12.5, 7));
+  frontEars(g, u, cx);
+  if (scarfed)
+    scarfOn(
+      g,
+      [
+        [cx - 36, 120],
+        [cx - 18, 133],
+        [cx + 18, 133],
+        [cx + 36, 120]
+      ],
+      [
+        [cx + 20, 134],
+        [cx + 24 + s * 2, 152],
+        [cx + 22 + s * 3, 168]
+      ]
+    );
+  if (starred) starOn(g, cx, 152, 32, 32, 126);
+  frontFace(g, u, cx);
   if (crowned) crown(g, cx, 57);
 }
 /** the baby walking away: her round bottom with the curly tail, the back of her head and mane, the horn tip */

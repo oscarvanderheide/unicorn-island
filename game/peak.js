@@ -5,7 +5,7 @@
 //   waterSlide   a wooden flume from the spring on the top down into the tarn: the way down as a treat. (First a zipline;
 //                Oscar, 2026-12-22: "we already have a zipline ... if you have another fun alternative thats also fine")
 // All think in the set's measure.
-import { THREE, paper, facet, rng, clamp } from './kit.js';
+import { THREE, paper, facet, rng, clamp, inPoly } from './kit.js';
 import { waterPaper } from './gorge.js';
 
 const mesh = (geo, col) => {
@@ -15,7 +15,9 @@ const mesh = (geo, col) => {
   return m;
 };
 
-/** from a to b ([x, z] each) at height y, w wide (the floor reaches `over` onto each ledge) */
+/** from a to b ([x, z] each) at height y, w wide (the floor reaches `over` onto each ledge). ledges: the outlines of the
+ *  rock at both ends: the outer planks lie on top of the rock, over its crooked edge, and each post stands on it, a hand's
+ *  width in. (They went by a and b alone: the first plank ran through the rock and a post hung over the drop, Oscar 2026-12-24) */
 export function ropeBridge(S, a, b, y, o = {}) {
   const { girl, sfx } = S,
     w = o.width || 0.8,
@@ -29,17 +31,35 @@ export function ropeBridge(S, a, b, y, o = {}) {
     nx = -uz,
     nz = ux;
   const P = (t, s) => [a[0] + ux * t + nx * s, a[1] + uz * t + nz * s];
-  S.floor(y, [P(-over, w / 2), P(L + over, w / 2), P(L + over, -w / 2), P(-over, -w / 2)], 0, o.band ?? 0.6);
+  // how far along the bridge the rock begins or ends, at `s` beside its middle
+  const rim = (end, s) => {
+      const pts = o.ledges && o.ledges[end],
+        d = end ? -0.02 : 0.02;
+      if (!pts) return end ? L : 0;
+      let t = end ? L + 1.2 : -1.2;
+      while (inPoly(pts, ...P(t, s)) && Math.abs(t - L / 2) > 0.1) t += d;
+      return t;
+    },
+    rims = [0, 1].map(e => [-w / 2, 0, w / 2].map(s => rim(e, s))),
+    t0 = Math.min(...rims[0]) - 0.14,
+    t1 = Math.max(...rims[1]) + 0.14,
+    TOP = 0.055;
+  S.floor(
+    y + (o.ledges ? TOP : 0),
+    [P(-over, w / 2), P(L + over, w / 2), P(L + over, -w / 2), P(-over, -w / 2)],
+    0,
+    o.band ?? 0.6
+  );
   const g = new THREE.Group();
   g.userData.live = true;
   S.root.add(g);
   const planks = [],
-    n = Math.max(4, Math.round(L / 0.24));
+    n = Math.max(4, Math.round((t1 - t0) / 0.24));
   for (let i = 0; i <= n; i++) {
-    const t = (i / n) * L,
+    const t = t0 + (i / n) * (t1 - t0),
       [x, z] = P(t, 0),
       m = mesh(new THREE.BoxGeometry(0.17, 0.04, w * 0.95), i % 3 === 1 ? '#a77e54' : '#b98d5e');
-    m.position.set(x, y - 0.02, z);
+    m.position.set(x, y + TOP - 0.02, z);
     m.rotation.y = -Math.atan2(dz, dx);
     g.add(m);
     planks.push({ m, t, x, z, dip: 0 });
@@ -47,24 +67,26 @@ export function ropeBridge(S, a, b, y, o = {}) {
   // the posts at both ends and the two ropes, hand-high, sagging a little
   const ropeMat = paper('#c9b48a');
   for (const s of [-1, 1]) {
-    for (const t of [-0.1, L + 0.1]) {
-      const [x, z] = P(t, (s * w) / 2),
+    const from = rim(0, s * (w / 2 + 0.06)) - 0.2,
+      to = rim(1, s * (w / 2 + 0.06)) + 0.2;
+    for (const t of [from, to]) {
+      const [x, z] = P(t, s * (w / 2 + 0.06)),
         p = mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.9, 6), '#8d6a48');
       p.position.set(x, y + 0.42, z);
       g.add(p);
     }
     const pts = [];
     for (let i = 0; i <= 12; i++) {
-      const t = -0.1 + (i / 12) * (L + 0.2),
-        [x, z] = P(t, (s * w) / 2);
+      const t = from + (i / 12) * (to - from),
+        [x, z] = P(t, s * (w / 2 + 0.06));
       pts.push(new THREE.Vector3(x, y + 0.72 - 0.18 * Math.sin((i / 12) * Math.PI), z));
     }
     const rope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.016, 5), ropeMat);
     g.add(rope);
     // the little ropes from the rail down to the planks
     for (let i = 1; i < 6; i++) {
-      const t = (i / 6) * L,
-        [x, z] = P(t, (s * w) / 2),
+      const t = from + (i / 6) * (to - from),
+        [x, z] = P(t, s * (w / 2 + 0.03)),
         h = 0.72 - 0.18 * Math.sin((i / 6) * Math.PI),
         r = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, h, 3), ropeMat);
       r.position.set(x, y + h / 2, z);
@@ -92,9 +114,10 @@ export function ropeBridge(S, a, b, y, o = {}) {
       // under her the planks dip, most where she stands, and spring back after
       const mid = Math.sin(Math.max(0, Math.min(1, t / L)) * Math.PI);
       for (const p of planks) {
-        const want = on ? 0.13 * mid * Math.exp(-(((p.t - t) / 0.7) ** 2)) : 0;
+        const want =
+          on && p.t > rims[0][1] + 0.3 && p.t < rims[1][1] - 0.3 ? 0.13 * mid * Math.exp(-(((p.t - t) / 0.7) ** 2)) : 0;
         p.dip += (want - p.dip) * Math.min(1, dt * 8);
-        p.m.position.y = y - 0.02 - p.dip;
+        p.m.position.y = y + TOP - 0.02 - p.dip;
       }
       if (on) {
         girl.lift = -0.13 * mid + 0.012 * Math.sin(performance.now() / 90);
@@ -123,7 +146,11 @@ export function crags(S, list, cols = ['#a59b99', '#918a8e', '#b1a8a4']) {
       turn = R() * 6.283,
       at = (j, v) => {
         const a = turn + (j / N) * 6.283,
-          q = r * (1 - v) ** 0.86 * (1 + (wob[j % N] - 1) * (1 - v * 0.4)) * (v > 0.05 && v < 0.95 ? 0.94 + 0.12 * ((j * 3 + Math.round(v * 10)) % 2) : 1);
+          q =
+            r *
+            (1 - v) ** 0.86 *
+            (1 + (wob[j % N] - 1) * (1 - v * 0.4)) *
+            (v > 0.05 && v < 0.95 ? 0.94 + 0.12 * ((j * 3 + Math.round(v * 10)) % 2) : 1);
         return [Math.cos(a) * q, v * h, Math.sin(a) * q];
       };
     const body = (levels, col, grow, ragged = 0) => {
@@ -169,7 +196,7 @@ export function crags(S, list, cols = ['#a59b99', '#918a8e', '#b1a8a4']) {
  *  sits down in it and off she goes, faster and faster, her unicorn behind her, SPLASH into the water at its end.
  *  path: [x, y, z] each, from its mouth to its end over the water. o: { stand ([x, z] on the top where she steps in), ground
  *  ((x, z) => what a leg stands on, or null for no leg), up (then: gets her up to the top first), into ([x, z] where she
- *  lands), wet (() => after the splash) } */
+ *  lands), sister (her sister, when she stands ready to come along, or null), sisterDown (what she does once she is in the water), wet (() => after the splash) } */
 export function waterSlide(S, path, o) {
   const { girl, sfx } = S,
     uni = S.uni,
@@ -292,8 +319,7 @@ export function waterSlide(S, path, o) {
   let t = -1,
     rides = 0,
     from = null,
-    uniT = -1,
-    uniFrom = null,
+    along = [], // (who comes down behind her: her sister, when she is up there (hatch.js), and her unicorn)
     splashed = false,
     out = null;
   // how far down after q seconds: away slowly, then quicker and quicker
@@ -331,7 +357,21 @@ export function waterSlide(S, path, o) {
   const toy = {
     rate: 1.5,
     look: null,
-    shot: { span: 8, tall: 6.5, rise: 0.3, riseTall: 0.4, ly: 0, fy: 1, fx: 1, fz: 1, lag: 1, yaw: 0, dof: 0.4, range: 3, min: 4 },
+    shot: {
+      span: 8,
+      tall: 6.5,
+      rise: 0.3,
+      riseTall: 0.4,
+      ly: 0,
+      fy: 1,
+      fx: 1,
+      fz: 1,
+      lag: 1,
+      yaw: 0,
+      dof: 0.4,
+      range: 3,
+      min: 4
+    },
     step(dt) {
       t += dt;
       const k = far(t);
@@ -343,7 +383,8 @@ export function waterSlide(S, path, o) {
           girl.z = from[1] + (girl.z - from[1]) * ease(t / 0.35);
         }
         girl.poseName = 'sit';
-        if (Math.floor(t * 9) !== Math.floor((t - dt) * 9)) S.confetti(girl.x, girl.y + 0.15, girl.z, ['#ffffff', '#b9e4ee'], 2, undefined, 0.7);
+        if (Math.floor(t * 9) !== Math.floor((t - dt) * 9))
+          S.confetti(girl.x, girl.y + 0.15, girl.z, ['#ffffff', '#b9e4ee'], 2, undefined, 0.7);
         if (Math.floor(t * 1.2) !== Math.floor((t - dt) * 1.2)) sfx.swish(1);
         toy.look = [girl.x, girl.z];
         toy.shot.span = 8 + 5 * Math.sin(Math.min(1, k * 1.15) * Math.PI);
@@ -359,28 +400,45 @@ export function waterSlide(S, path, o) {
           o.wet?.();
         }
       }
-      if (uni && !uni.away && uniT > -5) {
-        uniT += dt;
-        if (uniT >= 0 && uniT < T) {
-          uniFrom = uniFrom || [uni.x, uni.z];
-          uni.busy = true;
-          uni.with = girl;
-          place(uni, far(uniT));
-          if (uniT < 0.35) {
-            uni.x = uniFrom[0] + (uni.x - uniFrom[0]) * ease(uniT / 0.35);
-            uni.z = uniFrom[1] + (uni.z - uniFrom[1]) * ease(uniT / 0.35);
+      for (const r of along) {
+        const f = r.f;
+        if (r.done || (f === uni && uni.away)) continue;
+        r.t += dt;
+        if (r.t < 0) continue;
+        if (r.t < T) {
+          r.from = r.from || [f.x, f.z];
+          if (f === uni) uni.busy = true;
+          else {
+            f.sliding = true;
+            f.poseName = 'sit';
           }
-        } else if (uniT >= T && uni.busy) {
-          if (uniT - dt < T) uniFrom = [uni.x, uni.z, uni.y];
-          if (fling(uni, uniT - T, uniFrom, [into[0] - 0.8, into[1] - 0.55])) {
-            uni.floatY = undefined;
-            uni.busy = false;
-            uni.with = null;
-            splash(uni);
+          f.with = girl;
+          place(f, far(r.t));
+          if (r.t < 0.35) {
+            f.x = r.from[0] + (f.x - r.from[0]) * ease(r.t / 0.35);
+            f.z = r.from[1] + (f.z - r.from[1]) * ease(r.t / 0.35);
+          }
+          continue;
+        }
+        if (!r.off) {
+          r.off = [f.x, f.z, f.y];
+          if (f !== uni) f.poseName = 'up';
+        }
+        if (fling(f, r.t - T, r.off, r.to)) {
+          r.done = true;
+          f.floatY = undefined;
+          f.with = null;
+          splash(f);
+          if (f === uni) uni.busy = false;
+          else {
+            f.poseName = null;
+            f.sliding = false;
+            f.swims = true;
+            r.home();
           }
         }
       }
-      if (splashed && t > T + 1.0 && !(uni && uni.busy && !uni.away && uniT > -5)) {
+      if (splashed && t > T + 1.0 && along.every(r => r.done || (r.f === uni && uni.away))) {
         t = -1;
         girl.view = 'front';
         S.stopPlay();
@@ -393,8 +451,17 @@ export function waterSlide(S, path, o) {
     rides++;
     splashed = false;
     from = [girl.x, girl.z];
-    uniFrom = null;
-    uniT = uni && !uni.away && !uni.waits ? -0.75 : -9;
+    along = [];
+    const z = o.sister && o.sister();
+    if (z)
+      along.push({
+        f: z,
+        t: -0.85,
+        to: [into[0] + 0.8, into[1] + 0.4] /* (clear of the otter, which floats further back) */,
+        home: () => o.sisterDown(z)
+      });
+    if (uni && !uni.away && !uni.waits)
+      along.push({ f: uni, t: z ? -1.7 : -0.75, to: [into[0] - 0.8, into[1] - 0.55] });
     toy.look = from;
     S.play(toy);
     sfx.whoosh();

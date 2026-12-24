@@ -224,6 +224,50 @@ export const STAR_SEA = {
     waves(g, [142], 34, 168, '#DCEFF6', 5);
   }
 };
+/** up the lighthouse: how do we get there ... the star, out on the waves ... a boat! (one cloud over both sisters) */
+export const TO_THE_STAR = {
+  w: 240,
+  h: 170,
+  frames: 8,
+  size: 0.6,
+  film: [0, 1, 2, 3, 3, 0, 1, 2, 3, 3, 4, 5, 4, 5, 6, 7],
+  beat: 0.42,
+  draw(g, f) {
+    if (f < 4) {
+      for (let i = 0; i < f; i++) piece(g, '#8E93A8', E(62 + i * 58, 88, 17, 17), 0.5);
+      return;
+    }
+    const b = f % 2,
+      boat = f > 5;
+    drawLostStar(g, boat ? 200 : 120, (boat ? 74 : 66) + b * 7, boat ? 34 : 50, 0.6, -Math.PI / 2 + (b ? 0.1 : -0.1));
+    if (boat) {
+      g.save();
+      g.translate(-4, 14 + (b ? 0 : 5));
+      g.scale(0.84, 0.84);
+      THOUGHTS.boot.draw(g);
+      g.restore();
+    }
+    piece(
+      g,
+      '#8FC3E0',
+      P([
+        [6, 128],
+        [36, 114],
+        [66, 128],
+        [96, 114],
+        [126, 128],
+        [156, 114],
+        [186, 128],
+        [212, 114],
+        [234, 126],
+        [224, 166],
+        [18, 166]
+      ]),
+      0.6
+    );
+    waves(g, [148], 30, 212, '#DCEFF6', 5);
+  }
+};
 /** just the star */
 export const STAR = { w: 140, h: 140, frames: 1, size: 0.5, draw: g => drawLostStar(g, 70, 74, 64) };
 const beam = (g, x, y, dir, a) =>

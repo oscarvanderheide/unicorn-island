@@ -1210,35 +1210,70 @@ function crabAt(g, x, y, k = 1, rot = 0) {
     ink(g, DARK, U(E(-4.5, -7, 1.8, 1.8), E(4.5, -7, 1.8, 1.8)));
   });
 }
-/** a red sand bucket standing with its bottom middle at (x, y), turned by rot; `full` crabs looking over its rim */
-function bucketAt(g, x, y, rot, full) {
+/** a red sand bucket standing with its bottom middle at (x, y), turned by rot; `n` crabs looking over its rim (0 to 3) */
+function bucketAt(g, x, y, rot, n) {
   put(g, x, y, 1, rot, () => {
-    if (full) {
-      crabAt(g, -6, -34, 0.62, -0.3);
-      crabAt(g, 9, -36, 0.56, 0.35);
-    }
+    if (n > 2) crabAt(g, 1, -46, 0.85, 0.05);
+    if (n > 1) crabAt(g, 13, -35, 0.8, 0.35);
+    if (n) crabAt(g, n > 1 ? -12 : 0, -35, 0.85, n > 1 ? -0.3 : 0);
     piece(
       g,
       '#E0625C',
       S([
-        [-17, -30],
-        [17, -30],
-        [13, 0],
-        [-13, 0]
+        [-19, -32],
+        [19, -32],
+        [14, 0],
+        [-14, 0]
       ])
     );
-    ink(g, '#C44E4A', U(E(0, -29, 17, 3.2), E(0, -12, 15, 1.6)));
-    line(g, '#8D6A48', 1.6, arc(0, -30, 17, PI, 2 * PI, 8));
+    ink(g, '#C44E4A', U(E(0, -31, 19, 3.2), E(0, -13, 16.5, 1.6)));
+    line(g, '#8D6A48', 1.6, arc(0, -32, 19, PI, 2 * PI, 8));
   });
+}
+/** `n` crabs hanging one from the other's legs, the first at (x, y); the row swings out by `sw` further down */
+function crabChain(g, x, y, n, k, sw) {
+  for (let i = n - 1; i >= 0; i--) crabAt(g, x + sw * i * i * 3, y + i * 33 * k, k, -sw * 0.09 * i);
 }
 // the crabbing boy: a small boy in a sailor's striped shirt and a yellow sun hat sits on the jetty's edge, his bare legs
 // dangling over the water, a line in his hands with a bit of bacon on the end, his red bucket on the planks beside him.
-// 0 waits, the line down in the water (legs one way), 1 the same (legs the other way: he swings them), 2 pulls up a crab on
-// his line, laughing, 3 tips his bucket out over the water (the crabs go back in), glad
-const KRAB = { cx: 104 };
+// Each frame is a row of KRAB_POSES: legs a | b (he swings them) | toes (a crab on each big toe) | kickA | kickB (and he
+// kicks), n: how many crabs look out of his bucket, act: what his hands and face do, sw: which way what hangs is swinging,
+// out: how many crabs hang out of the bucket, down to the water
+const KRAB = { cx: 140 };
+const KRAB_POSES = {
+  wait0a: { legs: 'a', n: 0, act: 'wait' },
+  wait0b: { legs: 'b', n: 0, act: 'wait' },
+  wait1a: { legs: 'a', n: 1, act: 'wait' },
+  wait1b: { legs: 'b', n: 1, act: 'wait' },
+  wait3a: { legs: 'a', n: 3, act: 'wait' },
+  wait3b: { legs: 'b', n: 3, act: 'wait' },
+  one1: { legs: 'a', n: 0, act: 'up', crabs: 1, sw: -1 },
+  one2: { legs: 'b', n: 0, act: 'up', crabs: 1, sw: 1 },
+  onein: { legs: 'a', n: 0, act: 'in', crabs: 1 },
+  heave: { legs: 'b', n: 1, act: 'heave' },
+  row1: { legs: 'a', n: 1, act: 'up', crabs: 3, sw: -1 },
+  row2: { legs: 'b', n: 1, act: 'up', crabs: 3, sw: 1 },
+  rowin: { legs: 'a', n: 1, act: 'in', crabs: 3 },
+  bare: { legs: 'toes', n: 3, act: 'up', crabs: 0, sw: 0 },
+  kick1: { legs: 'kickA', n: 3, act: 'tickled' },
+  kick2: { legs: 'kickB', n: 3, act: 'tickled' },
+  out1: { legs: 'a', n: 3, act: 'hum', out: 1 },
+  out2: { legs: 'b', n: 2, act: 'hum', out: 2 },
+  out3: { legs: 'a', n: 1, act: 'hum', out: 3 },
+  out4: { legs: 'b', n: 1, act: 'hum', out: 4 },
+  bye1: { legs: 'a', n: 1, act: 'hum', bye: -1 },
+  bye2: { legs: 'b', n: 1, act: 'hum', bye: 1 },
+  look: { legs: 'a', n: 0, act: 'look' },
+  shake: { legs: 'a', n: -1, act: 'shake' },
+  shake2: { legs: 'b', n: -1, act: 'shake', sw: 1 },
+  laugh: { legs: 'b', n: 0, act: 'laugh' }
+};
+const KRAB_NAMES = Object.keys(KRAB_POSES);
 function drawKrabber(g, f) {
   const cx = KRAB.cx,
     D = JETTY.deck,
+    W = JETTY.water,
+    { legs, n, act, crabs = 0, sw = 0, out = 0, bye = 0 } = KRAB_POSES[KRAB_NAMES[f]],
     [sk, sk2] = SKIN.rose,
     shirt = '#F4ECDC',
     stripe = '#6F8FB5',
@@ -1247,21 +1282,33 @@ function drawKrabber(g, f) {
     hat = '#E6B748',
     hat2 = '#CF9C35',
     hair = '#8B5A3C';
-  const up = f === 2,
-    tip = f === 3,
-    sw = f === 1 ? 1 : -1;
-  // the bucket on the deck at his left; tipped out over the edge, in his left hand
-  if (!tip) bucketAt(g, cx - 64, D, 0, f >= 2);
+  const bx = cx - 66,
+    kick = legs.startsWith('kick'),
+    toes = kick || legs === 'toes',
+    ls = legs === 'b' ? 1 : -1;
+  if (n >= 0) bucketAt(g, bx, D, 0, n);
+  // out of the bucket and down, one holding on to the other
+  if (out) crabChain(g, bx - 27, D - 19, out, 0.95, -0.4);
+  // the last one waves before it lets go
+  if (bye) {
+    crabAt(g, bx - 27, D - 19, 0.95, 0.1 * bye);
+    piece(g, '#E2654E', C(bx - 40, D - 30, bx - 44 + bye * 5, D - 52, 3.2), 0.6);
+    piece(g, '#E2654E', E(bx - 44 + bye * 6, D - 56, 6.5, 5.4), 0.6);
+  }
   // the legs: from the seat over the edge, the knees towards us, the shins hanging down, swinging
   for (const [s, col] of [
     [-1, sk2],
     [1, sk]
   ]) {
-    const hip = [cx + s * 13, D - 4],
-      knee = [cx + s * 16 + sw * s * 3, D + 14],
-      foot = [cx + s * 15 + sw * 7 * (s > 0 ? 1 : -1), D + 60];
+    const hi = kick && (s > 0) === (legs === 'kickA'),
+      hip = [cx + s * 13, D - 4],
+      knee = kick ? [cx + s * 26, D + (hi ? 2 : 12)] : [cx + s * 16 + ls * s * 3, D + 14],
+      foot = kick
+        ? [cx + s * 54, D + (hi ? 14 : 48)]
+        : [cx + s * (toes ? 20 : 15) + (toes ? 0 : ls * 7 * s), D + (toes ? 54 : 60)];
     piece(g, col, U(C(...hip, ...knee, 11.5), C(...knee, ...foot, 10.5, 9)));
     piece(g, col, E(foot[0] + s * 2, foot[1] + 6, 9, 7.5), 0.7);
+    if (toes) crabAt(g, foot[0] + s * (kick ? 12 : 5), foot[1] + (kick ? 24 : 32), 0.9, s * (kick ? -0.45 : -0.1));
   }
   // shorts over the edge, then the striped shirt
   piece(
@@ -1301,55 +1348,79 @@ function drawKrabber(g, f) {
     0.5
   );
   // the arms and the line
-  const L = up
-    ? [
-        [cx + 40, D - 128],
-        [cx + 60, D - 140]
-      ]
-    : tip
-      ? [
-          [cx - 34, D - 40],
-          [cx - 58, D - 26]
-        ]
-      : [
-          [cx - 8, D - 30],
-          [cx + 10, D - 32]
-        ];
-  if (up) {
-    arm(g, shirt, sk, [cx - 24, D - 62], [cx - 34, D - 36], [cx - 14, D - 26], 9, 8.5);
-    arm(g, shirt, sk, [cx + 24, D - 62], [cx + 40, D - 92], L[0], 9, 8.5);
-    // the line from his hand, short, with the crab hanging on its bacon
-    piece(g, '#4B3D3D', C(L[0][0], L[0][1], L[0][0] + 4, D - 72, 1.1), 0.3);
-    crabAt(g, L[0][0] + 4, D - 62, 0.95, 0.2);
-  } else if (tip) {
-    // the bucket held out over the edge, upside down, the crabs falling back into the water
-    arm(g, shirt, sk, [cx - 24, D - 62], [cx - 44, D - 46], L[0], 9, 8.5);
-    arm(g, shirt, sk, [cx + 24, D - 62], [cx + 30, D - 34], [cx + 16, D - 22], 9, 8.5);
-    bucketAt(g, cx - 66, D - 20, 2.3, false);
-    crabAt(g, cx - 70, D + 26, 0.62, 0.9);
-    crabAt(g, cx - 54, D + 64, 0.56, -0.6);
-    piece(g, '#9CCDE6', U(E(cx - 68, JETTY.water - 6, 4, 6), E(cx - 50, JETTY.water - 8, 3.4, 5.5)), 0.4);
+  const left = (e, h) => arm(g, shirt, sk, [cx - 24, D - 62], e, h, 9, 8.5),
+    right = (e, h) => arm(g, shirt, sk, [cx + 24, D - 62], e, h, 9, 8.5),
+    string = (...q) => piece(g, '#4B3D3D', strip(q, 1.1), 0.3);
+  if (act === 'up') {
+    // his hand high, and from it the line with whoever hangs on the bacon (or nobody)
+    const h = [cx + 62, D - 142];
+    left([cx - 34, D - 36], [cx - 14, D - 26]);
+    right([cx + 42, D - 92], h);
+    if (crabs) {
+      string(h, [h[0] + sw * 2, D - 112]);
+      crabChain(g, h[0] + sw * 3, D - 94, crabs, crabs > 1 ? 1.3 : 1.2, sw);
+    } else {
+      string(h, [h[0] + 3, D - 100], [h[0] - 2, D - 72], [h[0] + 4, D - 54]);
+    }
+  } else if (act === 'heave') {
+    // both hands on the line, leaning back, and it will not come
+    left([cx - 6, D - 44], [cx + 30, D - 62]);
+    right([cx + 44, D - 58], [cx + 40, D - 74]);
+    string([cx + 40, D - 74], [cx + 58, D + 20], [cx + 62, W - 24]);
+    crabAt(g, cx + 62, W - 14, 1.3, 0);
+  } else if (act === 'in') {
+    // over the bucket with them
+    const h = [cx - 62, D - (crabs > 1 ? 150 : 112)];
+    right([cx + 30, D - 36], [cx + 12, D - 26]);
+    crabChain(g, bx + 2, h[1] + 34, crabs, crabs > 1 ? 1.05 : 1.2, 0);
+    left([cx - 46, D - 84], h);
+    string(h, [h[0] - 1, h[1] + 18]);
+  } else if (act === 'look') {
+    left([cx - 40, D - 46], [cx - 50, D - 34]);
+    right([cx + 30, D - 36], [cx + 12, D - 26]);
+  } else if (act === 'shake') {
+    // upside down, and only a drop comes out
+    bucketAt(g, bx + 2, D - 92, PI + sw * 0.25, 0);
+    left([cx - 42, D - 62], [bx + 12, D - 84]);
+    right([cx + 30, D - 36], [cx + 12, D - 26]);
+    piece(g, '#9CCDE6', E(bx + 2, D - 38 + sw * 14, 4.5, 6.5), 0.4);
+  } else if (act === 'tickled') {
+    // he has let go of everything and holds his tummy
+    left([cx - 40, D - 40], [cx - 10, D - 30]);
+    right([cx + 40, D - 40], [cx + 10, D - 28]);
   } else {
-    arm(g, shirt, sk, [cx - 24, D - 62], [cx - 30, D - 40], L[0], 9, 8.5);
-    arm(g, shirt, sk, [cx + 24, D - 62], [cx + 30, D - 42], L[1], 9, 8.5);
+    left([cx - 30, D - 40], [cx - 8, D - 30]);
+    right([cx + 30, D - 42], [cx + 10, D - 32]);
     // the line down past his knees into the water, a pink bit of bacon on its end
-    piece(
-      g,
-      '#4B3D3D',
-      U(C(cx + 2, D - 32, cx + 40, D + 8, 1.1), C(cx + 40, D + 8, cx + 46, JETTY.water - 10, 1.1)),
-      0.3
-    );
-    piece(g, '#F4A6C4', E(cx + 46, JETTY.water - 6, 4.5, 3.5), 0.4);
+    string([cx + 2, D - 32], [cx + 40, D + 8], [cx + 46, W - 10]);
+    piece(g, '#F4A6C4', E(cx + 46, W - 6, 4.5, 3.5), 0.4);
     line(g, '#9CCDE6', 2, [
-      [cx + 36, JETTY.water],
-      [cx + 56, JETTY.water]
+      [cx + 36, W],
+      [cx + 56, W]
     ]);
   }
-  head(g, cx + 2, D - 104, up ? -0.12 : tip ? 0.12 : 0.18, {
+  const FACE = {
+      wait: [0.18, 'open', 'small'],
+      up: crabs ? [-0.12, 'glad', 'laugh'] : [0.1, 'wide', 'oh'],
+      heave: [-0.2, 'shut', 'small'],
+      in: [0.1, 'glad', 'laugh'],
+      tickled: [legs === 'kickA' ? -0.24 : -0.12, 'glad', 'laugh'],
+      hum: [-0.2, 'shut', 'oh'],
+      look: [0.3, 'wide', 'oh'],
+      shake: [-0.05, 'wide', 'oh'],
+      laugh: [-0.16, 'glad', 'laugh']
+    },
+    [tilt, eyes, mouth] = FACE[act],
+    west = act === 'look' || act === 'shake' || act === 'in';
+  g.save();
+  // (looking at his bucket: the same head, the other way round)
+  g.translate(cx + (west ? -2 : 2), D - 104);
+  if (west) g.scale(-1, 1);
+  head(g, 0, 0, tilt, {
     skin: [sk, sk2],
     r: 38,
-    eyes: up || tip ? 'glad' : 'open',
-    mouth: up ? 'laugh' : tip ? 'smile' : 'small',
+    eyes,
+    mouth,
     top: (_, r) => {
       hairTop(g, hair, r);
       // a soft sun hat with a brim all round
@@ -1357,6 +1428,7 @@ function drawKrabber(g, f) {
       ink(g, hat2, E(0, -r + 1, r - 6, 3));
     }
   });
+  g.restore();
 }
 // the fisherwoman: an old woman in a teal sun hat and a red cardigan on a folding stool at the far end of the jetty, her
 // long rod out over the water, its float bobbing far below.
@@ -1583,14 +1655,17 @@ export const PEOPLE2 = {
   },
   // (the beach's jetty, 2026-12-20: the card's bottom less 10 units is the water, `deck` the jetty's planks)
   krabber: {
-    w: 208,
+    w: 250,
     h: 310,
     draw: drawKrabber,
-    frames: 4,
+    frames: KRAB_NAMES.length,
+    still: true,
     size: 1.55,
-    does: ['waits', 'swings his legs', 'a crab', 'tips the bucket'],
+    does: KRAB_NAMES,
     deck: JETTY.deck,
-    seat: [KRAB.cx, JETTY.deck]
+    seat: [KRAB.cx, JETTY.deck],
+    line: KRAB.cx + 46,
+    pail: KRAB.cx - 93
   },
   visvrouw: {
     w: 300,
@@ -1608,4 +1683,4 @@ export const PROPS2 = {
   noot2: { w: 78, h: 78, draw: moved(2, 5, drawNoot2), frames: 2, size: 0.22, does: ['crotchet', 'two semiquavers'] }
 };
 // (the village's new people, people3.js, are cut by the same doll)
-export { head, arm, leg, sleeve, hand, hairTop, round, strip, turn, put, arc, SKIN };
+export { eyeAt, head, arm, leg, sleeve, hand, hairTop, round, strip, turn, put, arc, SKIN };

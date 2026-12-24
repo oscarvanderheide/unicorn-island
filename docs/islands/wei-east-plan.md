@@ -15,15 +15,15 @@ Coordinates are the set's own (world = set + (44.15, 1.53)). It replaces the roc
 
 | Place | What happens | Camera |
 | --- | --- | --- |
-| Gorge, x 32.6 to 45.9 (`gorge.js` hopWay) | Rock walls on both sides, a stream on its floor, fourteen stones. Each sings a note; walked in order they play "Twinkle, twinkle". Off the stones there is no floor. A push along the row keeps her to its middle (`S.guide`) | `kloof`: low, close behind her, looking east |
-| Waterfall, x 45.9 (`gorge.js` curtain, waterWipe) | Running water off a rock arch. It parts round her; water falls over the whole picture, and behind it the camera changes sides | cut behind the water, both ways |
-| First look | A few seconds from far back and low, the whole mountain over her, then in to her | `uitzicht`, widened by `S.lens` |
-| Basin, x 46 to 62, z -5 to 10 | The painter, the otter's tarn, the sleeping giant on the south grass, dandelion clocks, poppies | `kom`; `reus` close at the giant |
+| Gorge, x 32.6 to 45.9 (`gorge.js` hopWay) | Rock walls on both sides, a stream on its floor, fourteen stones. Each sings a note; walked in order they play "Twinkle, twinkle". Off the stones there is no floor. A push along the row keeps her to its middle (`S.guide`) | `kloof`: close behind her on the gorge's middle line, see below |
+| Waterfall, x 45.9 (`gorge.js` curtain) | Running water off a rock arch. It is drawn aside like a curtain as she comes, and stays open until the camera is through after her | no cut: it follows her through |
+| First look | Out of the water the camera sinks low beside her and looks up along the mountain, then draws back as she walks on | `uitzicht`, by `eastcam.js` |
+| Basin, x 46 to 62, z -5 to 10 | The painter, the otter's tarn, the sleeping giant on the south grass, dandelion clocks, poppies | `kom`: 12 steps off, a wide lens (42°), the mountain up to its top; `reus` close at the giant |
 | First ledge, 3.2 high | Climbing wall 1 up its west half; the rope bridge over the chasm to the east half, where the goat lives | `berg1` |
 | The monkeys' rock (`monkeys.js`) | A family of four on the west half and over the chasm; the east half is the goat's. The mimic's shelf on the first face, east of wall 1; the mother and her little one at the foot of the second face; the swinger's old branch and vine behind the rope bridge | none of their own |
 | The bell's cave (`flowercave.js`) | On the first ledge, west half, in the rock behind the monkeys' mother: long bellflowers from the rim down to the grass hide its mouth. Now and then they stir and a gold glint slips out, more often the longer she is there; they part when she is close, and a tap on them takes her in (`set-grot.js`, door `belgrot`) | `berg1` |
 | Second ledge, 6.4 | Wall 2 up its east half; back west over two rock pillars; five coins there | `berg2` |
-| Third ledge 9.4, top 12.2 | Walls 3 and 4; the nest | `berg2`, `top` |
+| Third ledge 9.4, top 12.2 | Walls 3 and 4; the nest | `berg3`, `top` |
 | The way down (`peak.js` waterSlide) | From the spring on the top, a wooden flume with running water, round the mountain's east side, SPLASH into the tarn, her unicorn after her | the slide's own |
 
 The crags with snow behind the ledges (`peak.js` crags) are what makes the four ledges one mountain. The old top was 8.2 high.
@@ -66,8 +66,50 @@ the bridge, in a face the camera always sees from the front. The gorge's niche i
 - Test: `SPEED=1 node cdp.mjs tests/t-paper-east.mjs` (`ONLY=gorge,climb,slide`). At the usual test speed on a slow machine she
   steps past her goal and stands there; that is the test, not the game.
 
-## 2026-12-22, evening: both ways through the gorge
+## Round the giant
 
-The camera looks the way she goes: west again when she turns back, with the stones ahead of her, and a tap at her own feet takes
-her two stones back. The water curtain is not drawn while it hangs between her and the camera. The sleeping giant has routes
-round him from every side, and a shot from behind him (`reusachter`).
+The sleeping giant has routes round him from every side, and a shot from behind him (`reusachter`).
+
+## The camera, stretch by stretch (2026-12-24)
+
+Oscar: past the stone in the waterfall "the camera is all wrong", and in the mountains it was very low and showed the island's side;
+"really redo the camera work here and check it frame by frame and think ahead of how we want things to be". What went wrong: a
+shot's distance came from the width of the picture, so in a squarer window it stood 1.7 times as far back, in the rock and under the
+sea. Now it is a number of steps from her (`dist`), the same in every window. `eastcam.js`: her place on the way says where the
+camera is, one table for each direction, and between two marks everything glides.
+
+| Stretch | Going east | Coming back |
+| --- | --- | --- |
+| Farm to the mouth, x 22 to 32 | From the farm's picture down to right behind her, over the heads of the boys at their football | Behind her until the camera itself is out of the rocks, then up to the farm's picture |
+| The stones, x 32 to 44 | 5 steps behind her, 2.5 high: the stones ahead, the waterfall at the end | The same, the farm at the end |
+| Through the water, x 44 to 48 | Straight after her, through the opened water | The same |
+| Out in the open, x 48 to 54 | Down to 0.9 high beside her, looking as far up the mountain as it can with her feet in the picture | From the basin's picture down behind her |
+| Basin, from x 55 | `kom`: 12 steps back, the whole mountain over her | |
+
+- She turns back in the open: it swings round her. She turns back within four steps of the waterfall or at the gorge's mouth: no room
+  between the rocks, so a short dip to dark and it stands on her other side
+  (not where both directions have nearly the same picture). Put down somewhere by a landing or a save, it is there at once. On her way
+  from the water to the first wall it keeps east of the rock south of the arch.
+- On each ledge (`berg1`, `berg1oost`, `berg2`, `berg2w`, `berg3`, `top`) it stands 10 steps off, between her and the next way up (coming
+  up over the pillars, `berg2w` goes on to the third ledge and the top: its zone holds theirs).
+- Check: `t-wei-eastfilm.mjs` (a filmstrip and every frame measured), `t-wei-ledges.mjs`; both in a 1150 x 820 window and at 750 x 313.
+
+## Clicks and taps (2026-12-24)
+
+Oscar, on a laptop: hard to get onto the stones, and on a ledge "it often happens that I suddenly go back down". `S.screenTap` in
+`set-wei.js` reads a tap by what it is roughly near, before the usual way-finding does:
+
+- In the gorge: near a stone, that stone; the rock ahead, onwards; the waterfall or anything beyond it, right through to the first look.
+- On a ledge: the ledge itself, walk there; a higher ledge or the direction of the next way on, that way; down only for a tap well
+  below her feet on ground that is really lower. While climbing, one tap below her does not turn her round, holding it there does.
+- Check with real mouse clicks: `PART=gorge|ledges node cdp.mjs tests/t-wei-clicks.mjs`.
+
+## The stream (2026-12-24)
+
+Oscar: the water that ran south to the sea "looks weird", land turning into water at once. Now it comes from somewhere and goes
+somewhere. A spring at the foot of the ridge's highest crag, a brook over the ridge's grass, a step down onto the arch, and over its
+edge: the waterfall. From the pool under it through the gorge, out of the mouth in a bend round the rock's foot, over a sill into the
+sea in a small cove (`weiLand` in `lands.js`). It lies in a bed cut 0.15 into the land (`BED`, `STREAM` in `set-wei.js`), with a dry strip of
+gravel, some boulders and golden grass on the west bank. No floor on it but the stones.
+
+The rope bridge: its outer planks lie on the rock and the posts stand on it; `ropeBridge` finds the ledges' edges itself (`o.ledges`).

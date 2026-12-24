@@ -1,6 +1,7 @@
 // The voyage to the rainbow island (Oscar: "we need to travel further over sea and encounter things like whales, maybe rings
 // to row through, other kind of sea things"). Out on the open water between the beach's jetty and the island's:
-//   the rings      seven floating rings, red and white, in a winding row along the way. Rowing through one: it turns
+//   the rings      seven floating rings, red and white, in a winding row along the way. They lie under the water till she
+//                  sits in the boat, then come up one after the other (Oscar, 2026-12-23). Rowing through one: it turns
 //                  gold with a little tune, one note higher for each; all seven on one trip and a coin. Through the last
 //                  (while the island still lies under the sea): the film of the lost star (starchase.js), which floats ahead
 //                  of the boat all along the rings; at its end the island rises right under the boat and throws her up
@@ -136,14 +137,16 @@ export function voyage(S, ferry, over = null) {
       g.add(m);
       parts.push(m);
     } // (big enough for the boat with her unicorn standing in it: Oscar saw it go through the ring)
-    return { g, p, parts, done: false, wob: 0 };
+    g.visible = false;
+    return { g, p, parts, done: false, wob: 0, up: 0 };
   });
   let passed = 0,
     trips = -1,
     allRings = 0,
     cineT = 0,
     blasts = 0,
-    ahead = false;
+    ahead = false,
+    rowT = 0;
   // the last ring is one more on the way, as far from the one before as the others (Oscar). Through it, with all seven gold
   // and the island still under the sea: the film (starchase.js; until 2026-12-22 a band she could only row onwards in: "the sea
   // starts rumbling and at some point further east the island rises"). It rises under the boat, as before
@@ -345,6 +348,7 @@ export function voyage(S, ferry, over = null) {
       whale: { up: W.up > 0.5, blows: W.blows, at: [wp.x, wp.z], frame: whale.frame },
       fished,
       ringsAt: rings.map(r => [r.p.x, r.p.z]),
+      ringsUp: rings.map(r => +r.up.toFixed(2)),
       bottle: [bp.x, bp.z],
       turtle: { mode: tm, at: [turtle.x, turtle.z], round: [tc.x, tc.z] }
     }),
@@ -377,14 +381,26 @@ export function voyage(S, ferry, over = null) {
           if (after) star.follow(dt, bt.x, bt.z, 0);
         }
       }
-      for (const r of rings) {
+      // (somebody in the boat, sitting: the rings come up, the nearest first; nobody: down they go again)
+      const rows = fs.mode === 'sail' || fs.mode === 'dock' || fs.mode === 'blast';
+      rowT = rows ? rowT + dt : 0;
+      for (const [i, r] of rings.entries()) {
         // The return trip is free sailing. The hoops come back at the beach.
-        r.g.visible = !(fs.lies === 'regenboog' && S.gear.parrotOar === 'back');
+        const wants = rows && rowT > 0.7 + i * 0.45 && !(fs.lies === 'regenboog' && S.gear.parrotOar === 'back'),
+          was = r.up;
+        r.up = Math.max(0, Math.min(1, r.up + (wants ? dt / 0.9 : -dt / 0.7)));
+        r.g.visible = r.up > 0;
         if (!r.g.visible) continue;
-        r.g.position.y = WATER_Y + 0.15 + Math.sin(time * 1.4 + r.p.x) * 0.06;
+        if (wants && !was) {
+          sfx.splash(0.35);
+          S.confetti(r.p.x, WATER_Y + 0.15, r.p.z, ['#cfeaf0', '#ffffff'], 10, undefined, 2.2);
+        }
+        // (a little too high, and back)
+        const e = r.up >= 1 ? 1 : 1 - (1 - r.up) ** 2 * (1 - 1.6 * r.up);
+        r.g.position.y = WATER_Y + 0.15 + Math.sin(time * 1.4 + r.p.x) * 0.06 - (1 - e) * 2.8;
         r.wob = Math.max(0, r.wob - dt);
         r.g.rotation.z = Math.sin(r.wob * 14) * r.wob * 0.25;
-        if (!r.done && sailing() && near(r.p, 1.8)) {
+        if (!r.done && r.up > 0.7 && sailing() && near(r.p, 1.8)) {
           r.done = true;
           r.wob = 1;
           passed++;

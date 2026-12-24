@@ -55,6 +55,7 @@ export function climbWall(S, o) {
     h = 0,
     auto = 0,
     upFor = 0,
+    downFor = 0,
     rung = 0,
     ups = 0,
     after = null;
@@ -64,6 +65,7 @@ export function climbWall(S, o) {
   const shot = () => ({
     span: 8.5,
     tall: 6.5,
+    ...(o.shot || {}),
     rise: 0.12,
     riseTall: 0.16,
     fy: 0,
@@ -176,7 +178,10 @@ export function climbWall(S, o) {
     step(dt, inp) {
       t += dt;
       if (mode === 'wall') {
-        let v = -(inp.y || 0) * 1.25;
+        // (one click below her, made while she climbs, does not turn her round: only holding down does. Oscar, 2026-12-24:
+        // "it often happens that i suddenly go back down")
+        downFor = inp.y > 0 ? downFor + dt : 0;
+        let v = inp.y > 0 && downFor < 0.45 ? 0 : -(inp.y || 0) * 1.25;
         const was = h;
         if (inp.y < 0) upFor += dt;
         else {

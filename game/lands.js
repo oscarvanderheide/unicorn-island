@@ -325,7 +325,11 @@ export function weiLand() {
       [43.4, 3.7],
       [39.4, 5.0],
       [35.8, 6.0],
-      [32.6, 6.8],
+      // (a little cove against the rock's foot, where the gorge's stream runs out into the sea)
+      [34.0, 6.2],
+      [32.9, 5.5],
+      [31.9, 5.4],
+      [31.0, 6.7],
       [30.6, 9.6],
       [26.4, 11.6],
       [22.0, 11.6],

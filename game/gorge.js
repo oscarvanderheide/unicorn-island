@@ -2,10 +2,10 @@
 // farmland, there are mountains with like a very narrow path with water, and we have to cross it with the stepping stones
 // ... maybe something that we exit through the waterfall in the narrow passage"). Everything thinks in the set's measure.
 //   hopWay     a row of stones (or rock pillars) she hops along: a floor along the row, and between two stones she is up in
-//              the air, a hop as high as the gap is wide. Each stone she lands on dips; the gorge's stones each sing a note,
+//              the air, one low arc from stone to stone. Each stone she lands on dips; the gorge's stones each sing a note,
 //              and walked in order they play a tune (Claude's)
-//   curtain    water pouring off a rock arch over the gorge, in running sheets. Where she walks through, it parts round her,
-//              water falls over the whole picture, and when it is gone the camera stands on the other side (waterWipe)
+//   curtain    water pouring off a rock arch over the gorge, in running sheets. Where she walks through, it is drawn aside
+//              like a curtain, and stays open until the camera has come through after her
 import { THREE, paper, slab, card, circlePts, whiteEdge, rng, facet, clamp } from './kit.js';
 
 /** a hop along `stones` ([x, z, r] each, in order), at height y. o: { floor: true (lay the way as a floor), band (the
@@ -70,12 +70,10 @@ export function hopWay(S, stones, y, o = {}) {
       if (!best || d < best.d) best = { i, t, d, l: Math.sqrt(l2) };
     }
     if (!best || best.d > R) return null;
-    const { i, t, l } = best,
-      a = st[i].r / l,
-      b = 1 - st[i + 1].r / l;
-    if (t <= a) return [i, 0];
-    if (t >= b) return [i + 1, 0];
-    return [null, Math.sin(((t - a) / (b - a)) * Math.PI)];
+    const { i, t, l } = best;
+    // the hop is one low arc from the middle of a stone to the middle of the next, soft at both ends. (It was only as long
+    // as the gap between them: up and down again in a tenth of a second, fourteen times. Oscar: "too jumpy and buggy")
+    return [t <= st[i].r / l ? i : t >= 1 - st[i + 1].r / l ? i + 1 : null, Math.sin(t * Math.PI) ** 2];
   };
   return {
     stones: st,
@@ -110,8 +108,8 @@ export function hopWay(S, stones, y, o = {}) {
     step({ dt }) {
       const w = !S.playing() && Math.abs((girl.y || 0) - y) < 0.4 ? where() : null;
       if (w) {
-        // (a hop as high as the gap is wide: where she is says how high she is)
-        girl.lift = w[1] * (o.hop ?? 0.26);
+        // (where she is says how high she is)
+        girl.lift = w[1] * (o.hop ?? 0.15);
         hopping = true;
       } else if (hopping) {
         hopping = false;
@@ -193,54 +191,10 @@ export const waterPaper = (o = {}) => {
   });
 };
 
-/** the wipe as she goes through: sheets of water fall over the whole picture, the camera changes behind them, and they
- *  fall on out of it. Gives back { step(dt) => 'falling' | 'cover' (the first moment nothing of the scene can be seen) |
- *  'leaving' | 'over' }: it goes by the game's clock, so a slow phone never shows the camera's change bare */
-export function waterWipe() {
-  const el = document.createElement('div');
-  el.id = 'waterwipe';
-  el.style.cssText = 'position:fixed;inset:-2px;z-index:3;pointer-events:none;overflow:hidden';
-  const runs = [],
-    N = 9,
-    cols = ['#8fd0e2', '#b9e4ee', '#e9f7fa', '#a5dae8'];
-  for (let i = 0; i < N; i++) {
-    const d = document.createElement('div');
-    d.style.cssText = `position:absolute;top:-6%;height:112%;left:${(i * 100) / N - 1}%;width:${100 / N + 2}%;background:linear-gradient(90deg,${cols[i % 4]} 0 34%,#fff 34% 42%,${cols[(i + 1) % 4]} 42% 78%,#dff2f7 78% 86%,${cols[i % 4]} 86%);border-radius:0 0 40% 40%`;
-    el.appendChild(d);
-    const late = (i * 5) % 4;
-    const run = d.animate(
-      [{ transform: 'translateY(-115%)' }, { transform: 'translateY(0)', offset: 0.36 }, { transform: 'translateY(0)', offset: 0.6 }, { transform: 'translateY(118%)' }],
-      { duration: 860, delay: late * 18, fill: 'both', easing: 'ease-in-out' }
-    );
-    run.pause();
-    runs.push(run);
-  }
-  document.body.appendChild(el);
-  let t = 0,
-    covered = false;
-  const show = () => runs.forEach(a => (a.currentTime = t));
-  show();
-  return {
-    step(dt) {
-      t += Math.min(dt, 0.06) * 1000;
-      show();
-      if (t > 1000) {
-        el.remove();
-        return 'over';
-      }
-      if (t < 390) return 'falling';
-      if (covered) return 'leaving';
-      covered = true;
-      return 'cover';
-    }
-  };
-}
-
 /** water pouring off an arch over a passage: sheets of running water hanging in the plane x = px from z0 to z1, y from y0
- *  (the water) to y1 (the arch's underside). Where she passes, they part. o: { before (dir: 1 east, -1 west; every
- *  frame from when she is through until the water hides the picture: the camera is to stay as it was), out (dir: once,
- *  behind the water: the camera may change) } */
-export function curtain(S, px, z0, z1, y0, y1, o = {}) {
+ *  (the water) to y1 (the arch's underside). It is drawn aside while she passes and
+ *  until the camera, behind her, is through it too */
+export function curtain(S, px, z0, z1, y0, y1) {
   const { girl, sfx } = S,
     root = S.root,
     [ox, oz] = S.at([0, 0]),
@@ -312,23 +266,30 @@ export function curtain(S, px, z0, z1, y0, y1, o = {}) {
     side = null,
     through = 0,
     shake = 0,
-    wipe = null,
-    changed = false;
+    open = 0;
   return {
-    state: () => ({ through, open: sheets.filter(s => s.open > 0.5).length }),
+    state: () => ({ through, open: +open.toFixed(2) }),
     step({ dt }) {
       t += dt;
       // (twelve pictures a second, like everything that moves here)
       map.offset.y = ((Math.floor(t * 12) / 12) * 0.95) % 1;
       const gx = girl.x - ox,
         gz = girl.z - oz,
-        by = Math.abs(gx - px) < 0.8 && gz > z0 - 0.2 && gz < z1 + 0.2;
+        mid = (z0 + z1) / 2,
+        half = W / 2,
+        [cx, cz] = S.camAt(),
+        camX = cx - ox,
+        inIt = gz > z0 - 0.3 && gz < z1 + 0.3,
+        // (she is about to go through, or she is through and the camera is still on its way)
+        between = (gx - px) * (camX - px) < 0 && Math.abs(camX - px) < 7 && Math.abs(gx - px) < 8,
+        want = (inIt && Math.abs(gx - px) < 1.5) || between || Math.hypot(camX - px, cz - oz - mid) < 1.6 ? 1 : 0;
+      open += (want - open) * Math.min(1, dt * (want ? 6 : 1.6));
+      // to both sides, like a curtain: the sheets crowd together against the rock
       for (const s of sheets) {
-        const want = by && Math.abs(gz - s.z) < 0.5 ? 1 : 0;
-        s.open += (want - s.open) * Math.min(1, dt * (want ? 9 : 2.5));
-        const away = s.z < gz ? -1 : 1;
-        s.m.position.z = s.z + away * s.open * 0.42;
-        s.m.scale.x = 1 - 0.35 * s.open;
+        const q = s.z - mid,
+          k = Math.min(1, Math.abs(q) / half);
+        s.m.position.z = mid + (q < 0 ? -1 : 1) * half * (k + (0.8 + 0.2 * k - k) * open);
+        s.m.scale.x = 1 - 0.62 * open;
       }
       for (const { f, y, k, r } of foam) {
         const q = Math.sin(Math.floor(t * 12) * 0.55 + k);
@@ -341,32 +302,15 @@ export function curtain(S, px, z0, z1, y0, y1, o = {}) {
         q.r.scale.setScalar(0.35 + k * 0.95);
         q.r.material.opacity = 0.6 * (1 - k);
       }
-      // through it: the water falls over the whole picture, and behind that the camera is on the other side; she shakes
-      // herself dry
+      // through it: a splash, and she shakes herself dry
       const now = gx < px ? -1 : 1;
-      // (the camera close behind her, on the other side of the curtain still: the water would hang before her)
-      const cam = S.camAt()[0] - ox < px ? -1 : 1;
-      if (!wipe || changed) g.visible = cam === now;
-      if (wipe) {
-        const w = wipe.step(dt);
-        if (w === 'falling') o.before?.(side);
-        else if (w === 'cover') {
-          o.out?.(side);
-          changed = true;
-        }
-        else if (w === 'over') wipe = null;
-      } else if (side !== null && now !== side && gz > z0 - 0.3 && gz < z1 + 0.3 && !S.playing()) {
+      if (side !== null && now !== side && inIt && !S.playing()) {
         through++;
-        side = now;
         sfx.splash();
-        wipe = waterWipe();
-        changed = false;
-        o.before?.(side);
         S.confetti(girl.x, (girl.y || 0) + 0.9, girl.z, ['#bfe3ea', '#d6eef2', '#ffffff'], 16, undefined, 1.6);
         shake = 1.5;
       }
-      // (turned round while the water still falls over the picture: that is seen once it is gone)
-      if (!wipe) side = now;
+      side = now;
       if (shake > 0) {
         shake -= dt;
         if (shake < 0.7) girl.lean = Math.sin(shake * 40) * 0.08 * (shake / 0.7);

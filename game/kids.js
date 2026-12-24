@@ -404,6 +404,8 @@ const plukAt = f => {
     ease = q => q * q * (3 - 2 * q);
   return [ease(Math.min(1, k / PLUKLOW)), ease(Math.max(0, (k - PLUKLOW) / (1 - PLUKLOW)))];
 };
+/** the hug's drawings: how far she bends, how far she goes down on her knees, how far round her arm goes */
+const HUGS = { hugA: [0.1, 8, 0], hug1: [0.3, 8, 1.12], hug2: [0.36, 9, 1.2] };
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
 function rig(o, view, pose, f) {
   const s =
@@ -543,6 +545,43 @@ function rig(o, view, pose, f) {
     }
     // scratching her unicorn behind the ears (unipet.js): her near hand out on its head, to and fro
     if (pose === 'scratch') r.handN = [cx + 13 + A * (f % 2 ? 0.98 : 0.78), sh - A * (f % 2 ? 0.02 : 0.14)];
+    // on her knees with her arms round her baby's neck (hatch.js, Oscar, 2026-12-24: the old hug, arms held out, "looks quite low
+    // effort"): 'hugA' down on her knees, her arms open; 'hug1' and 'hug2' the hug, her cheek against its cheek, and a squeeze.
+    // Her far arm is behind its neck: its card hides it, so it is not drawn
+    if (HUGS[pose]) {
+      const [bend, dip, reach] = HUGS[pose],
+        px = cx - 4,
+        py = o.hem - 14,
+        // (Fenna's longer legs fold up further)
+        down = dip + (L - 28) * 0.95,
+        c = Math.cos(bend),
+        n = Math.sin(bend),
+        to = ([u, v]) => [px + (u - px) * c - (v - py) * n, py + down + (u - px) * n + (v - py) * c],
+        floor = o.foot - 1;
+      r.kneel = true;
+      r.hinge = { px, py, bend, dip: down, to };
+      r.hipN = [cx + 12, floor];
+      r.footN = [cx - 24, floor + 1];
+      r.hipF = [cx + 20, floor - 2];
+      r.footF = [cx - 14, floor - 2];
+      if (reach) {
+        // (round the neck: out over its mane and down its far shoulder)
+        r.elbowN = [cx + 13 + A * 0.62, sh - 1];
+        r.handN = [cx + 13 + A * reach, sh + 7];
+        r.around = true;
+      } else {
+        r.handN = [cx + 13 + A * 0.96, sh + A * 0.12];
+        r.handF = [cx + 4 + A * 0.98, sh - A * 0.42];
+      }
+      r.at = { near: to(r.handN), far: to(r.handN) };
+    }
+    // waiting for her turn: her two hands together before her tummy
+    if (pose === 'wacht') {
+      r.handN = [cx + 19, sh + A * 0.74];
+      r.handF = [cx + 10, sh + A * 0.78];
+      r.elbowN = [cx + 5, sh + A * 0.5];
+      r.bent = true;
+    }
     if (pose === 'up') {
       r.handN = [cx + 13 + A * 0.9, sh - A * 0.7];
       r.handF = [cx + 4 + A * 0.9, sh - A * 0.6];
@@ -2034,18 +2073,20 @@ function kidSide(g, o, R, wear, eyes) {
     };
   const farLeg = straight(() => {
     piece(g, sk2, C(...R.hipF, ...R.footF, legR));
-    shoe(g, o.shoe2, R.footF, 12, R.toe);
-    if (boy) shortLeg(g, R.hipF, R.footF, true);
+    shoe(g, o.shoe2, R.footF, 12, R.toe || R.kneel);
+    if (boy && !R.kneel) shortLeg(g, R.hipF, R.footF, true);
   });
   const nearLeg = straight(() => {
     piece(g, sk, C(...R.hipN, ...R.footN, legR));
-    shoe(g, o.shoe, R.footN, 13, R.toe);
-    if (boy) shortLeg(g, R.hipN, R.footN, false);
+    shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel);
+    if (boy && !R.kneel) shortLeg(g, R.hipN, R.footN, false);
   });
   if (on) tail(g, cx - 18, o.hem - 14, 1, on);
   if (!R.toe && !R.over) farLeg();
-  piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8));
-  if (boy) sleeve(g, dress2(o, wear), R.shF, R.handF);
+  if (!R.around) {
+    piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8));
+    if (boy) sleeve(g, dress2(o, wear), R.shF, R.handF);
+  }
   hairSideBehind(g, ho, R);
   if (!R.toe && !R.over) nearLeg();
   dress(g, o, cx, wear);
@@ -2068,12 +2109,14 @@ function kidSide(g, o, R, wear, eyes) {
       [0, 1, 2, 3, 4].map(i => [cx + 16 - i * 5.5, o.neck + 3 + Math.sin((i / 4) * Math.PI * 0.85) * 13])
     );
   if (wear.neck === 'sjaal') scarf(g, cx + 3, o.neck, 11, 9);
-  held(g, wear.hand, R.handN[0] + 2, R.handN[1] + 3);
+  // (hugging or with her hands together, what she carries in her hand is put away)
+  if (!R.kneel && !R.bent) held(g, wear.hand, R.handN[0] + 2, R.handN[1] + 3);
   // near arm with a round hand (thinking, it is bent up to her chin: drawn after her face)
   if (!R.think) {
-    piece(g, sk, C(...R.shN, ...R.handN, 6.5, 8));
+    if (R.elbowN) piece(g, sk, U(C(...R.shN, ...R.elbowN, 6.5, 7), C(...R.elbowN, ...R.handN, 7, 8)));
+    else piece(g, sk, C(...R.shN, ...R.handN, 6.5, 8));
     if (on) piece(g, o.skin, E(...R.handN, 6, 6), 0.4);
-    if (boy) sleeve(g, sc, R.shN, R.handN);
+    if (boy) sleeve(g, sc, R.shN, R.elbowN || R.handN);
   }
   // head: the hair behind, the face, then the hair on top with a fringe (and the clip)
   hairSideBack(g, ho, R);
@@ -2096,7 +2139,8 @@ function kidSide(g, o, R, wear, eyes) {
   if (wear.lik) licked(g, o, cx + 4, hy, r, true, wear.head);
   hatOn(g, wear, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
   // face: two dot eyes (the far one a little smaller), rosy cheeks, a small smile
-  const look = R.think && eyes === 'open' ? 'up' : eyes;
+  // (her eyes shut in the hug)
+  const look = R.around ? 'shut' : R.think && eyes === 'open' ? 'up' : eyes;
   eyeAt(g, cx + 28, hy + 6, 5, look);
   eyeAt(g, cx + 8, hy + 6, 4.3, look);
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx + 36, hy + 20, 8, 5.5));

@@ -187,9 +187,10 @@ export function lagoon(S, { y, sand, x0 }) {
   });
   // the sand runs down into the water in one smooth slope
   const slope = slopeShore(S, { sand, south: x => southOf(sand, x), x0, x1: EAST, dry: SAND_Y, top: TOP });
-  // open water: anybody swims here (paper.js: S.water). Past the slope it gets deeper step by step over two metres:
-  // she walks in, no jump (Oscar, 2026-12-04)
-  S.water(y, pts, true, 0, { d: 2, land: [sand, slope] });
+  // open water: anybody swims here (paper.js: S.water). Past the slope it gets deeper step by step, but soon: she walks in,
+  // no jump (Oscar, 2026-12-04), and a step or two out she is in it to her middle (over two metres she seemed to stand on
+  // the water, Oscar 2026-12-24)
+  S.water(y, pts, true, 0, { d: 0.9, land: [sand, slope] });
   const inside = (x, z, m = 0.45) => inPoly(pts, x, z) && edgeDist(pts, x, z) > m; // (the set's measure)
   const near = (f, d) => Math.hypot(girl.x - f.x, girl.z - f.z) < d,
     local = (x, z) => [x - ox, z - oz];

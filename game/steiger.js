@@ -1,6 +1,9 @@
 // The beach's fishing jetty (2026-12-20, docs/islands/strand-dune-plan.md): who sits on it when she comes off the bridge.
-//   the crabbing boy   on the jetty's edge, legs swinging over the water. A tap and he pulls up a crab on his line and
-//                      drops it in his bucket; with three in it he tips the bucket out and they plop back in
+//   the crabbing boy   on the jetty's edge, legs swinging over the water. Every tap a step further (Oscar, 2026-12-23: "feels
+//                      kind of boring ... something more fun"; the steps are Claude's): one crab on his line, into the bucket;
+//                      a whole row of them, each holding on to the next; a bare line, for they have him by the toes, and he
+//                      kicks and laughs; and while he hums and looks away they climb out of his bucket as a row, down to
+//                      the water, the last one waving. He looks in, turns it over: one drop. Then it begins again
 //   the fisherwoman    dozing on her stool at the jetty's far end, a gull on the post beside her. A tap and she wakes with
 //                      a bite and holds up a fish, proud, and the gull swoops down and flies off with it. Her face; then she
 //                      dozes off again, and in a while the gull comes back to its post, the fish's tail out of its beak
@@ -14,62 +17,116 @@ import { paperThing, PAIL } from './tackle.js';
 
 const SPLASH = ['#8fd0e0', '#f6efe2', '#7fbcc0'];
 
+/** a figure's little scenes: rows of [frame name(s), seconds, what happens as it begins]. More names: they take turns */
+export function scenes(f, names) {
+  const at = Object.fromEntries(names.map((n, i) => [n, i]));
+  let row = null,
+    i = 0,
+    t = 0,
+    over = null;
+  return {
+    at,
+    busy: () => !!row,
+    play(rows, then) {
+      row = rows;
+      over = then;
+      i = 0;
+      t = 0;
+      rows[0][2]?.();
+    },
+    stop() {
+      row = null;
+    },
+    /** the frame to show now, or null when nothing plays */
+    frame(tick) {
+      if (!row) return null;
+      const q = [].concat(row[i][0]);
+      return at[q[Math.floor(tick / 3) % q.length]];
+    },
+    now: () => (row ? [].concat(row[i][0])[0] : null),
+    step(dt) {
+      if (!row) return;
+      t += dt;
+      while (row && t >= row[i][1]) {
+        t -= row[i][1];
+        if (++i < row.length) row[i][2]?.();
+        else {
+          const then = over;
+          row = null;
+          then?.();
+        }
+      }
+    }
+  };
+}
+
 /** the crabbing boy, sitting at (x, z) on the jetty's edge (z: the edge facing the camera, he sits just off it) */
-export function crabber(S, x, z, deckY) {
+export function crabber(S, x, z) {
   const spec = PEOPLE2.krabber,
     f = S.figure('krabber', spec),
     k = spec.size / spec.h,
-    [wx, wz] = S.at([x, z]);
-  f.x = wx;
+    [wx, wz] = S.at([x, z]),
+    play = scenes(f, spec.does);
+  f.x = wx + (spec.w / 2 - spec.seat[0]) * k;
   f.z = wz;
   // (the card's bottom 10 units under the water's top; the planks are `deck` units up it)
   f.floatY = f.y = WATER_Y - 10 * k;
   f.turns = 0;
   S.solid({ x, z: z - 0.32, r: 0.38 });
-  let mode = null,
-    t = 0,
-    crabs = 0,
-    pulls = 0;
-  const lineAt = () => [f.x + (46 / spec.w - 0.5) * spec.w * k * (f.face || 1), WATER_Y, f.z];
+  let stage = 0,
+    inside = 0,
+    taps = 0;
+  const { sfx } = S,
+    drops = (px, n, up = 0) => S.confetti(f.x + (px - spec.w / 2) * k, WATER_Y + up, f.z, SPLASH, n, undefined, 1.2),
+    plop = px => () => {
+      sfx.splash(0.4);
+      drops(px, 6);
+    };
+  const STAGES = [
+    // one on the bacon
+    () => [
+      [['one1', 'one2'], 1.5, () => (sfx.splash(), drops(spec.line, 6))],
+      ['onein', 0.6, () => sfx.hop()],
+      ['wait1a', 0.3, () => ((inside = 1), sfx.click())]
+    ],
+    // it is heavy: a whole row
+    () => [
+      ['heave', 0.9, () => (sfx.rustle(), drops(spec.line, 4))],
+      [['row1', 'row2'], 2.2, () => (sfx.splash(), sfx.giggle(), drops(spec.line, 12))],
+      ['rowin', 0.8, () => sfx.hop()],
+      ['wait3a', 0.3, () => ((inside = 3), sfx.click())]
+    ],
+    // nobody on the line: they are on his toes
+    () => [
+      ['bare', 1.1, () => (sfx.splash(0.5), drops(spec.line, 5))],
+      [['kick1', 'kick2'], 2.4, () => (sfx.squeak(), sfx.giggle())],
+      ['wait3b', 0.3, plop(spec.seat[0])]
+    ],
+    // he hums a tune, and they are off
+    () => [
+      ['out1', 0.7, () => sfx.whistle?.()],
+      ['out2', 0.7, () => sfx.click()],
+      ['out3', 0.7, () => sfx.click()],
+      ['out4', 1.1, () => sfx.click()],
+      [['bye1', 'bye2'], 1.7, plop(spec.pail)],
+      ['look', 1.1, () => ((inside = 0), plop(spec.pail)())],
+      [['shake', 'shake2'], 1.5, () => sfx.rattle?.()],
+      ['laugh', 1.3, () => sfx.giggle()]
+    ]
+  ];
   f.onTap = () => {
-    if (mode) return;
-    if (crabs >= 3) {
-      mode = 'tip';
-      t = 0;
-      S.sfx.rustle();
-      return;
-    }
-    mode = 'pull';
-    t = 0;
-    pulls++;
-    S.sfx.splash();
-    S.confetti(...lineAt(), SPLASH, 6, undefined, 1.2);
+    if (play.busy()) return;
+    taps++;
+    play.play(STAGES[stage]());
+    stage = (stage + 1) % STAGES.length;
   };
-  f.act = tick => f.setFrame(mode === 'pull' && t > 0.25 ? 2 : mode === 'tip' ? 3 : Math.floor(tick / 5) % 2 ? 1 : 0);
+  f.act = tick =>
+    f.setFrame(play.frame(tick) ?? play.at[`wait${inside}${Math.floor(tick / 5) % 2 ? 'b' : 'a'}`]);
   return {
     f,
-    state: () => ({ frame: f.frame, crabs, pulls, mode }),
+    state: () => ({ frame: f.frame, stage, crabs: inside, taps, mode: play.now() }),
     step({ dt }) {
-      if (!mode) return;
-      t += dt;
-      if (mode === 'pull' && t > 0.25 && t - dt <= 0.25) {
-        f.hopV = 1.2;
-        S.sfx.hop();
-      }
-      if (mode === 'pull' && t > 2.2) {
-        crabs++;
-        mode = null;
-      }
-      if (mode === 'tip' && t > 0.5 && t - dt <= 0.5) {
-        const [lx, , lz] = lineAt();
-        S.sfx.splash();
-        S.confetti(lx - 0.6 * (f.face || 1), WATER_Y, lz, SPLASH, 12, undefined, 1.4);
-      }
-      if (mode === 'tip' && t > 2.4) {
-        crabs = 0;
-        mode = null;
-        S.sfx.hello();
-      }
+      play.step(dt);
     }
   };
 }
