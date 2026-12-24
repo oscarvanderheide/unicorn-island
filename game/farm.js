@@ -34,6 +34,13 @@ const box = (w, h, d, col) => mesh(new THREE.BoxGeometry(w, h, d), col),
 // a pale pip standing in it looked like an egg (Oscar: "not sure we even need white dots")
 const HOLE = slab(blob(0, 0, 0.13, 0.09, 543, 12, 0.1), 0.004, 0.004, null, null).geometry;
 
+// in a whole field (`field`): the hole and the ring of loose earth round it, larger, so they show on the ridges from afar;
+// and what a finger finds of it
+const PIT = slab(blob(0, 0, 0.16, 0.115, 543, 14, 0.1), 0.004, 0.004, null, null).geometry,
+  HEAP = slab(blob(0, 0, 0.25, 0.185, 547, 16, 0.14), 0.004, 0.012, null, null).geometry,
+  TOUCH = new THREE.PlaneGeometry(0.6, 0.5).rotateX(-Math.PI / 2),
+  UNSEEN = new THREE.MeshBasicMaterial({ visible: false });
+
 let wellTex = null;
 function wellWater() {
   if (wellTex) return wellTex;
@@ -288,7 +295,11 @@ export function cardOf(kind) {
 
 // (o.bloom: a card field of flowers (bloomcards.js, with a bouquet): the rows grow flowers, picked into her bouquet, in
 // place of vegetables: the village's flower garden. o.tag: a second garden's figures get names of their own)
-export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = null, bloom = null, tag = '', xs = null, bed = true, ripe = 0, lie = null }) {
+// (o.field: a whole field in place of a bed, the meadow's. { grown, sprouts: [[row, how far along it 0..1], ...] what stands
+// there at the start, slope(x, z): how the ground tilts, [along x, along z], pours: how many a full can gives, busy(): her
+// hands hold something else that waters }. `xs` is then a list per row. A pour also reaches the hole on either side, `wet`
+// lets anything else water it, and the holes are one drawing)
+export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = null, bloom = null, tag = '', xs = null, bed = true, ripe = 0, lie = null, field = null }) {
   const { girl, sfx } = S;
   /* ---------------- the watering can: a paper card like everything she holds (things.js: empty, full, pouring) ---------------- */
   const can = S.figure(tag + 'gieter', THINGS.gieter);
@@ -349,8 +360,8 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     g.position.set(rx, y, rz);
     S.root.add(g);
     const row = { g, n, mid: S.at([rx, rz]), spots: [] };
-    for (const px0 of XS) {
-      const px = px0 + (n % 2 ? SHIFT : -SHIFT),
+    for (const px0 of field ? XS[n] : XS) {
+      const px = px0 + (field ? 0 : n % 2 ? SHIFT : -SHIFT),
         // (`lie`: where a plant of a bent row on a slope stands, [how far south of its row, how high])
         [dz, dy] = lie ? lie(rx + px, rz) : [0, 0],
         sg = new THREE.Group();
@@ -361,14 +372,24 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       const mound = mesh(HOLE, '#6b4a30');
       mound.position.y = 0.021;
       mound.castShadow = false;
+      if (field) {
+        // (what a finger finds of a hole, not drawn: the holes are drawn all together below)
+        mound.geometry = TOUCH;
+        mound.material = UNSEEN;
+        sg.userData.walkIn = true;
+      }
       sg.add(mound);
-      const sprout = cardOf('kiem');
-      sprout.position.z = 0.02;
-      sg.add(sprout);
+      let sprout = null;
+      const sprouted = () => {
+        sprout = cardOf('kiem');
+        sprout.position.z = 0.02;
+        sg.add(sprout);
+      };
+      if (!field) sprouted();
       // a card of each kind, made when it first comes up here; one shows at a time
       const grown = {};
       const [wx, wz] = S.at([rx + px, rz + dz]);
-      const sp = { row, kind: null, sg, sprout, grown, x: wx, z: wz, stage: 0, grow: 0, back: 0 };
+      const sp = { row, kind: null, sg, grown, x: wx, z: wz, y: y + dy, stage: 0, grow: 0, back: 0 };
       if (bloom) {
         // a flower of every kind waits here, put away; the one that grew shows
         sp.cards = {};
@@ -387,7 +408,8 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
         }
       }
       sp.show = () => {
-        sprout.visible = sp.stage === 1;
+        if (!sprout && sp.stage === 1) sprouted();
+        if (sprout) sprout.visible = sp.stage === 1;
         if (bloom) {
           for (const k in sp.cards) bloom.show(sp.cards[k], sp.stage === 2 && k === sp.kind);
           mound.visible = sp.stage === 0 || sp.stage === 1;
@@ -399,19 +421,70 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
           sg.add(grown[sp.kind]);
         }
         for (const k in grown) grown[k].visible = sp.stage === 2 && k === sp.kind;
-        mound.visible = sp.stage !== -1 && (sp.stage !== 2 || sp.kind === 'wortel');
+        const hole = sp.stage !== -1 && (sp.stage !== 2 || sp.kind === 'wortel');
+        if (field) drawHole(sp, hole);
+        else mound.visible = hole;
       };
       if (ripe && !bloom) {
         sp.kind = KINDS[n ? 0 : 2];
         sp.stage = Math.abs(Math.sin(px * 7.3 + n * 2.1)) < ripe ? 2 : 1;
       }
-      sp.show();
+      if (field) {
+        const [sx, sz] = field.slope(rx + px, rz + dz);
+        sp.lies = [rx + px, sp.y, rz + dz, sx, sz];
+      } else sp.show();
       S.tap(sg, () => tapSpot(sp));
       row.spots.push(sp);
       spots.push(sp);
     }
     return row;
   });
+  // the field's holes: a ring of loose earth thrown up round a dark hole, lying as the hill lies. Two draws for all of them
+  const holes = field
+    ? [
+        [HEAP, '#c39a6b', 0.024],
+        [PIT, '#543520', 0.036]
+      ].map(([geo, col, up]) => {
+        const m = new THREE.InstancedMesh(geo, paper(col), spots.length);
+        m.receiveShadow = true;
+        m.frustumCulled = false;
+        m.userData.live = true;
+        S.root.add(m);
+        return { m, up };
+      })
+    : [];
+  const AS = new THREE.Object3D();
+  function drawHole(sp, on) {
+    const [hx, hy, hz, sx, sz] = sp.lies,
+      i = spots.indexOf(sp);
+    for (const { m, up } of holes) {
+      AS.position.set(hx, hy + up, hz);
+      AS.rotation.set(Math.atan(sz), 0, -Math.atan(sx));
+      AS.scale.setScalar(on ? 0.94 + 0.12 * Math.abs(Math.sin(i * 5.3)) : 0.0001);
+      AS.updateMatrix();
+      m.setMatrixAt(i, AS.matrix);
+      m.instanceMatrix.needsUpdate = true;
+    }
+  }
+  if (field) {
+    [field.sprouts, field.grown].forEach((list, k) =>
+      list.forEach(([r, u]) => {
+        const row = rows[r].spots,
+          sp = row[Math.round(u * (row.length - 1))];
+        sp.kind = nextKind();
+        sp.stage = k + 1;
+      })
+    );
+    for (const sp of spots) sp.show();
+  }
+  /** water reaches this hole (or the sprout in it): it grows, after `wait` seconds. False when there is nothing to grow */
+  const sprinkle = (sp, wait = 0) => {
+    if (!sp || sp.grow || (sp.stage !== 0 && sp.stage !== 1)) return false;
+    if (sp.stage === 0) sp.kind = nextKind();
+    sp.grow = (sp.stage ? 0.71 : 0.01) - wait;
+    watered++;
+    return true;
+  };
   if (bloom) {
     bloom.build();
     for (const sp of spots) sp.show();
@@ -488,7 +561,8 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     ])
   );
   const dropped = []; // { f, kind, x, z, eaten }
-  let pour = null,
+  let sung = 0,
+    pour = null,
     flying = null,
     pulled = 0,
     watered = 0,
@@ -576,11 +650,19 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       );
       return;
     } // (beside it, so she does not hide what she does)
-    if (sp.stage === 1 || sp.grow) {
+    if (field) {
+      // (nothing to do here, or her hands hold the sprinkler: the tap is for the ground, she walks there)
+      if (sp.stage === -1 || sp.grow || field.busy()) return 'on';
+      if (!C.held) {
+        can.hopV = 2.6;
+        sfx.peep();
+        return 'on';
+      }
+    } else if (sp.stage === 1 || sp.grow) {
       sp.sg.scale.y = 1.3;
       return;
     }
-    if (sp.stage !== 0) return;
+    if (sp.stage !== 0 && !field) return;
     if (C.held && !C.full) return void thinkWell(); // an empty can: the well
     if (!C.held) {
       can.hopV = 2.6;
@@ -595,6 +677,11 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
           t: 0,
           at: sp,
           done: () => {
+            if (field) {
+              const i = sp.row.spots.indexOf(sp);
+              [0, -1, 1].forEach((d, k) => sprinkle(sp.row.spots[i + d], k * 0.3));
+              return;
+            }
             sp.kind = nextKind();
             sp.grow = 0.01;
             watered++;
@@ -633,7 +720,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       putDown();
     }
     S.hands.take(me, putDown);
-    flying = { from: new THREE.Vector3(sp.x, y + 0.15, sp.z), kind: sp.kind, t: 0 };
+    flying = { from: new THREE.Vector3(sp.x, sp.y + 0.15, sp.z), kind: sp.kind, t: 0 };
     inHand[sp.kind].g.visible = true; // up it pops, into her hand
   }
   S.tap(theWell.g, () => {
@@ -645,7 +732,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
         if (theWell.draw() && C.held)
           setTimeout(() => {
             wellThought.hide();
-            C.full = 3;
+            C.full = field ? field.pours : 3;
             sfx.chime();
           }, 600);
       },
@@ -689,6 +776,13 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       S.hands.free(me);
       return kind;
     },
+    /** (for tests) as a tap on hole `i` */
+    tapAt: i => tapSpot(spots[i]),
+    /** a drop comes down at (wx, wz), in the world's measure: now and then the hole there takes it and grows */
+    wet(wx, wz) {
+      const sp = spots.find(q => Math.hypot(q.x - wx, q.z - wz) < 0.36);
+      return !!sp && Math.random() < 0.35 && sprinkle(sp);
+    },
     // for other things that want water (the fountain fills the can too; the brambles on the bridge are watered open)
     holding: () => C.held,
     full: () => C.full,
@@ -700,7 +794,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     },
     fill() {
       if (!C.held) return false;
-      C.full = 3;
+      C.full = field ? field.pours : 3;
       sfx.chime();
       return true;
     },
@@ -744,6 +838,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
           done();
         }
       }
+      sung -= dt;
       for (const sp of spots) {
         sp.sg.scale.y += (1 - sp.sg.scale.y) * Math.min(1, dt * 8);
         if (sp.grow) {
@@ -753,8 +848,13 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
             sp.stage = st;
             sp.show();
             sp.sg.scale.y = 0.4;
-            sfx.hop();
-            if (st === 2) S.confetti(sp.x, y + 0.5, sp.z, ['#9ed9a0', '#f2c65c', '#fbf5ea'], 8, S.starGeo, 1.6);
+            // (a whole field coming up: one of them is heard at a time)
+            if (!field || sung <= 0) {
+              sfx.hop();
+              sung = 0.45;
+            }
+            if (st === 2)
+              S.confetti(sp.x, sp.y + 0.5, sp.z, ['#9ed9a0', '#f2c65c', '#fbf5ea'], field ? 4 : 8, S.starGeo, 1.6);
           }
           if (sp.grow > 1.7) sp.grow = 0;
         }

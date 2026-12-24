@@ -1,56 +1,5 @@
-// The farm's field on the meadow (fieldfolk.js ACRE): the ploughed ground, straw under the strawberries, and the young
-// turnips that stand in its rows.
+// The farm's field on the meadow (fieldfolk.js ACRE): the ploughed ground its rows of holes lie in (farm.js).
 import { THREE, paper } from './kit.js';
-import { S, piece, line } from './cut.js';
-
-/** a young turnip: a few leaves, and a bit of purple shoulder out of the soil (for cardfield.js) */
-export const TOPS = {
-  w: 120,
-  h: 90,
-  size: 0.36,
-  n: 2,
-  pick: false,
-  draw(g, v) {
-    const leaf = (a, l, w, col) => {
-      g.save();
-      g.translate(60, 74);
-      g.rotate(a);
-      piece(
-        g,
-        col,
-        S([
-          [-3, 0],
-          [-w, -l * 0.62],
-          [0, -l],
-          [w, -l * 0.62],
-          [3, 0]
-        ]),
-        0.6
-      );
-      line(g, '#dfe8b8', 1.8, [
-        [0, -4],
-        [0, -l * 0.8]
-      ]);
-      g.restore();
-    };
-    leaf(-0.95, 48, 11, '#5f8f4c');
-    leaf(0.95, 46, 11, '#5f8f4c');
-    leaf(v ? 0.4 : -0.42, 56, 12, '#6fa35b');
-    leaf(v ? -0.2 : 0.2, 60, 13, '#7db067');
-    piece(
-      g,
-      '#b98ac6',
-      S([
-        [44, 82],
-        [50, 72],
-        [60, 69],
-        [70, 72],
-        [76, 82]
-      ]),
-      0.5
-    );
-  }
-};
 
 /** ploughed ground: `f` { side, bend, z: [north, south], head (south of it the ground is trodden flat), turnips and
  *  berries: [x, ...] the rows }, a ridge under every row, strewn with straw under the berries, and furrows between them,

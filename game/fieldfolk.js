@@ -286,14 +286,14 @@ export const ACRE = {
   },
   z: [-12.2, -4.0],
   head: -5.2,
-  /** every row, from the back to the front, as long as the field: the farmer's, and the front two hers to sow */
+  /** every row, from the back to the front, as long as the field, all hers to water (farm.js) */
   rows: [-11.4, -10.3, -9.2, -8.1, -7.0, -5.9],
   turnips: [11.1, 11.86, 12.62, 13.38]
 };
 export const TURNIP_AT = [12.5, -4.05];
 /** where he hoes: down the furrow between the second and third row, a stretch at a time, and back */
-const FURROW = -7.55,
-  STOPS = [14.6, 13.2, 12.2, 13.8, 16.4];
+export const FURROW = -7.55;
+const STOPS = [14.6, 13.2, 12.2, 13.8, 16.4];
 
 export const FIELD = {
   boer: FARMER,

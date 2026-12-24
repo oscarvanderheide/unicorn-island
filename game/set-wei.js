@@ -26,8 +26,8 @@ import { piece as cutPiece, E as cutE } from './cut.js';
 import { CARDS3 } from './cards3.js';
 import { ANIMALS } from './animals.js';
 import { ANIMALS2 } from './animals2.js';
-import { fieldFolk, TURNIP_AT, ACRE } from './fieldfolk.js';
-import { TOPS, ploughed } from './turnipfield.js';
+import { fieldFolk, TURNIP_AT, ACRE, FURROW } from './fieldfolk.js';
+import { ploughed } from './turnipfield.js';
 import { cornProp } from './cornprop.js';
 import { trampoline } from './trampoline.js';
 import {
@@ -63,6 +63,7 @@ import { baker, painter, musician, gardener } from './folk.js';
 import { yardFeast } from './yardfeast.js';
 import { catapult } from './catapult.js';
 import { shed, SHED_HALF } from './shed.js';
+import { sprinkler } from './sprinkler.js';
 import { bedtime } from './bedtime.js';
 import { barn, henHouse, yardFence, cart } from './farmstead.js';
 import { well, farm, scarecrow } from './farm.js';
@@ -901,7 +902,7 @@ export default {
     // the farm's other buildings and its yard (farmstead.js; docs/islands/wei-farmstead-plan.md): the barn joined to the
     // house, the cowshed north of the cows' paddock, the hen house and the kitchen garden on the west side, the well
     // between house and table, the cart by the gate; the fence along the yard's front from the knoll to the paddock
-    barn(S, 27.8, G(27.8, -18.8), -18.8);
+    const theBarn = barn(S, 27.8, G(27.8, -18.8), -18.8);
     const stable = shed(S, SHED[0], G(SHED[0], -9.2), SHED[1]);
     laid.push([[-2, -2.6], [2, -2.6], [2, 0.4], [-2, 0.4]].map(([a, b]) => [SHED[0] + a, SHED[1] + b]));
     henHouse(S, 31.6, G(31.6, -13.6), -13.6);
@@ -1098,8 +1099,7 @@ export default {
         wheat: WHEAT,
         dandelion: DANDELION,
         alpenrose: ALPENROSE,
-        gentian: GENTIAN,
-        knol: TOPS
+        gentian: GENTIAN
       },
       bunch
     );
@@ -1248,13 +1248,6 @@ export default {
         }
       };
     });
-    // the turnip rows of the farm's field; the enormous one grows at their end (fieldfolk.js)
-    {
-      const RT = rng(485);
-      for (const z of ACRE.rows.slice(0, -2))
-        for (let x = ACRE.side(z, -1) + 0.45; x < ACRE.side(z, 1) - 0.35; x += 0.56)
-          flora.add('knol', x + (RT() - 0.5) * 0.08, G(x, z + ACRE.bend(x)) + 0.05, z + ACRE.bend(x) + (RT() - 0.5) * 0.06, { scale: 0.95 + RT() * 0.25 });
-    }
     const flies = {
       vlinder1: butterfly(S, -12.4, 1.0, 'w1'),
       vlinder2: butterfly(S, 6.0, 2.4, 'w2', '#bba6ea', '#f6efe2'),
@@ -1438,15 +1431,70 @@ export default {
         tag: 'wei-',
         can: [21.2, -6.9],
         well: theWell,
-        rows: ACRE.rows.slice(-2).map(gz => [15.7, gz]),
-        xs: [...Array(10)].map((_, i) => (i - 4.5) * 0.74),
+        // (every row of the field, a hole each three quarters of a step from end to end)
+        rows: ACRE.rows.map(gz => [15.7, gz]),
+        xs: ACRE.rows.map(r => {
+          const a = ACRE.side(r, -1) + 0.62,
+            b = ACRE.side(r, 1) - 0.62,
+            n = Math.round((b - a) / 0.75);
+          return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n - 15.7);
+        }),
         bed: false,
         lie: (x, z) => [ACRE.bend(x), G(x, z + ACRE.bend(x)) - G(15.7, -6.4)],
-        ripe: 0.7,
-        y: G(15.7, -6.4) + 0.05
+        y: G(15.7, -6.4) + 0.05,
+        // (a few vegetables all over the field, the rest is hers to water)
+        field: {
+          grown: [
+            [0, 0.25],
+            [1, 0.8],
+            [2, 0.35],
+            [2, 0.95],
+            [3, 0.08],
+            [4, 0.62],
+            [5, 0.3],
+            [5, 0.85]
+          ],
+          sprouts: [
+            [1, 0.3],
+            [3, 0.68],
+            [4, 0.15],
+            [5, 0.55]
+          ],
+          pours: 6,
+          slope: (x, z) => [(G(x + 0.2, z) - G(x - 0.2, z)) / 0.4, (G(x, z + 0.2) - G(x, z - 0.2)) / 0.4],
+          busy: () => fieldSprinkler.state().mode === 'held'
+        }
       }),
       crow = scarecrow(S, 15.7, G(15.7, -13.0), -13.0),
       thePot = soupPot(S, { at: STOVE, y: G(...STOVE), farm: moestuin });
+    // the sprinkler, in the big barn (sprinkler.js, as the one in the village's shed): put down in the field, every hole
+    // round it comes up by and by
+    const inField = (x, z, m = 0) => {
+        const r = z - ACRE.bend(x);
+        return r > ACRE.z[0] + m && r < ACRE.z[1] - m && x > ACRE.side(r, -1) + m && x < ACRE.side(r, 1) - m;
+      },
+      fieldSprinkler = sprinkler(S, {
+        name: 'veldsproeier',
+        shed: theBarn,
+        door: [27.2, -16.3],
+        look: [26.4, -16.1],
+        inside: theBarn.on,
+        y: (x, z) => G(x, z) + (inField(x, z) ? 0.05 : 0.01),
+        slow: 0.3,
+        land(x, z) {
+          moestuin.wet(...S.at([x, z]));
+          return inField(x, z, -0.1);
+        },
+        // (in the field it stands in a furrow, between the plants; not in the one the farmer hoes)
+        settle([x, z]) {
+          if (!inField(x, z)) return [x, z];
+          const r = z - ACRE.bend(x),
+            furrows = ACRE.rows.map(q => q + 0.55).filter(q => Math.abs(q - FURROW) > 0.1);
+          return [x, furrows.sort((a, b) => Math.abs(a - r) - Math.abs(b - r))[0] + ACRE.bend(x)];
+        },
+        ok: (x, z) => bare(x, z)
+      });
+    S.tap(theBarn.g, fieldSprinkler.shedTap, 'boerenschuur');
     // (right at the end of her rows, so it is filled in two steps from the soil)
     const KATAPULT = [22.0, -3.7];
     laid.push(blob(15.7, -6.5, 1.9, 1.8, 612, 24, 0.05), blob(...STOVE, 0.9, 0.5, 613, 16, 0), blob(...KATAPULT, 1.3, 0.65, 614, 16, 0));
@@ -2087,6 +2135,8 @@ export default {
         katapult.step(e);
         abed.step(e);
         moestuin.step(e);
+        theBarn.step(e.dt);
+        fieldSprinkler.step(e);
         crow.step(e);
         thePot.step(e);
         if (!calfBottle.still(pauw.f)) pauw.step(e);
@@ -2139,6 +2189,8 @@ export default {
         katapult,
         slapers: abed,
         moestuin,
+        veldsproeier: fieldSprinkler,
+        boerenschuur: theBarn,
         vogelverschrikker: crow,
         soeppan: thePot,
         ...flies,
