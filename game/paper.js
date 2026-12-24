@@ -948,15 +948,12 @@ function stepSeaLife(dt) {
 /** a spot on the castle's island in the world's measure, from its own: the island has moved more than once */
 const atCastle = (x, z) => [ORIGIN.kasteel[0] + x, ORIGIN.kasteel[1] + z];
 /** build one set at its place in the world */
-/** where the birdwatcher hides on each island (the world's measure), a few steps from the birds he watches (watcher.js) */
+/** where the birdwatcher hides on each island (the world's measure; watcher.js) */
 const WATCH = {
-  dorp: [-22.9, 7.9], // (the park, on the duck pond's near bank at its south-west: 2026-12-20, the walk from home)
-  // (2026-12-23: a fir among the firs, on the beech clearing's east side between two ways. He was in the wood by the east
-  // way, where a bush and the pines hid him)
-  bos: [0.0, -39.2],
-  // (2026-12-23: in the open at the corn's edge, by the ewe's patch; he was in the corn, and nobody saw him)
-  wei: [49.9, 4.6],
-  strand: [50.35, 38.35], // (at the big dune's foot, beside the sandpipers he watches: 2026-12-22)
+  dorp: [-22.9, 7.9], // (the park, on the duck pond's near bank at its south-west)
+  bos: [-1.2, -42.7], // (between the pines at the back of the beech's clearing, off its grass)
+  wei: [39.05, -1.12], // (in the corn, at the back rim of its round clearing, as the camera looks there)
+  strand: [50.35, 38.35], // (at the big dune's foot, beside the sandpipers he watches)
   regenboog: [171.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
   // (on the north path by the lake, watching the swans)
   kasteel: atCastle(1.85, 2.32),

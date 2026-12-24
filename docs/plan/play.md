@@ -68,39 +68,23 @@ come):
 
 ## The birdwatcher on every island
 
-The birdwatcher is a running gag. Besides tumbling out of a shaken tree now and then, the birdwatcher hides on
-every island (watcher.js; where, `WATCH` in paper.js): crouched behind a little heap of that island's own stuff (a bush in
-the village, ferns and leaves in the forest, hay on the meadow, sand with a spade on the beach, candy floss on the rainbow
-island, a clipped hedge ball at the castle, a snowdrift on the snow island), only his hat and his binoculars over it, a
-little way off the island's birds he is watching (ducks, owl, lamb, gull, flamingos, peacock, penguins). (Until 2026-12-23 a tap only
-made him pop up and wave; what he does now: "He is looking for a unicorn", below.) Nothing counts him. While
-he is out of a tree (dazed, waving, running off) his heap stands empty, so there is only ever one of him. His spots were
-found by a script: at least 1.6 from any figure (people, animals, figure props) and with ground 1.3 to every side; the
-shots were checked by eye for walls, ponds, trees and igloos. Test: `tests/t-paper-watcher.mjs` (`SETS=...`; on the first
-island also the tree tumble). The heaps, the spots and the peek drawing are mine.
+A running gag: one man in a green coat who tries to hide on every island, and does it badly.
 
-### He is looking for a unicorn (2026-12-23)
-
-On all islands he needs one purpose that ties his appearances together, and it has to be funny. What follows is
-Claude's.
-
-- **His arms** were printed on (`line()`), so only the hands were cut out of the card. He is drawn anew in `watchercards.js`, for the
-  tree tumble too. All his drawings on one sheet: `tests/watchmansheet.html`.
-- **What he is after**: a unicorn. When hers is near he always happens to look the other way. Asked, he holds up his own drawing of
-  one, looks round, and shrugs. That needs no unicorn, so it works from the first day.
-- **Each island its own joke**, a beat further with every tap (`JOKES` in `watcher.js`). No camera, nothing saved, no order.
-- **Village**: his bush gets up on two boots and tiptoes to another spot (away from her; only where there is room); a tap on the way and
-  it is just a bush; the next time it goes home.
-- **Forest** (moved to the beech clearing's east side): a fir among the firs, eyes shut; it looks; then its needles tickle, it sneezes them all off
-  and stands in striped underwear behind his picture.
-- **Meadow** (moved to the open grass at the corn's edge): a corn cob on his hat for a horn, he neighs; two birds eat the horn.
-- **Beach**: his hat gets up, a crab lives in it; he pats his bare head; the next tap it comes home.
-- **Candy island**: a bite of his floss with each tap, until a thin lollipop is all he has to hide behind; then it grows back.
-- **Castle**: a statue on a foot of its own by the lake path: looks, scratches its nose, stands in another way twice, asks.
-- **Snow**: a snowman. Her unicorn walks up and eats the carrot (`S.uni.stay`, so it is hers again the moment she wants it), they
-  look at each other, the snow flies off, he is beside himself; from then on, until the page is loaded anew, he looks at it. Without a unicorn he
-  shivers his snow and nose off and asks.
-- Test with pictures: `t-paper-watchman.mjs` (`SETS=dorp TAPS=3`, `NOUNI=1`, `AGAIN=1` a second tap on the way).
+- **Always the same man**, so that they know him again at once: the same drawing, his green coat, hat, face and boots in plain
+  sight (`drawMan` in `watchercards.js`). He never dresses up so far that he looks like somebody else, and he has no other activity:
+  a trick or a story of his own per island made him cheesy.
+- **How he hides belongs to the island** and is plain at a glance: a pose and at most a thing or two from that very spot
+  (`HIDES` in `watchercards.js`; where, `WATCH` in `paper.js`). He stands among what he pretends to be, never on a way or in the
+  middle of ground she uses.
+  - **Meadow**: in the corn, at the back rim of the round clearing, arms along his sides, as thin as he can, a cob on his hat.
+  - **Forest**: among the pines behind the beech's clearing, a tree, his hands together over his head for its top.
+  - Elsewhere, until his way of hiding there is chosen: behind a heap of that island's own stuff, with his binoculars.
+- **What he does**: he looks left and right whether anybody sees him. When she comes close he shuts his eyes, so nobody can. A
+  tap: he peeps with one eye and shuts it again, the same everywhere. Nothing counts him, nothing is saved, the story does not need him.
+- He is also the man who now and then tumbles out of a shaken tree. While he is out (dazed, waving, running off) his hiding place is
+  empty, so there is only ever one of him.
+- Test: `tests/t-paper-watcher.mjs` (`SETS=...`; in the village also the tree). Pictures: `tests/t-hideman-look.mjs`. All his
+  drawings on one sheet: `tests/watchmansheet.html`.
 
 ### Who likes what
 

@@ -30,7 +30,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | --- | --- | --- |
 | her baby unicorn | the place decides (`unipet.js`). A tap: leans against her to be scratched, more with every tap, until she steps aside and it topples; by flowers: petals on its nose; at smooth water: a fright at its own reflection; beside somebody asleep: tiptoes, and freezes if tapped. On a toy, ridden or in the water: the old hop | own |
 | the sisters | floss together | own |
-| the birdwatcher (every island) | he is looking for a unicorn and always looks the other way from hers (`watcher.js`). Asked, he holds up his own drawing of one. Village: his bush gets up on two boots and tiptoes off; tapped on the way it is just a bush. Forest: a fir with a face, sneezes its needles off. Meadow: a corn cob on his hat for a horn, two birds eat it. Beach: his hat walks off on a crab. Candy: eats the floss he hides behind, then a lollipop has to do. Castle: a statue with an itchy nose that changes its pose. Snow: a snowman; her unicorn eats his carrot nose, and he has found one | own |
+| the birdwatcher (every island) | one man in a green coat who hides, badly (`watcher.js`). Meadow: thin among the corn, a cob on his hat. Forest: a tree among the pines, his hands for its top. He looks left and right; close by he shuts his eyes; a tap, and he peeps with one | the same everywhere, on purpose |
 
 ## Village (dorp)
 
