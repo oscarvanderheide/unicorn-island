@@ -1105,6 +1105,10 @@ function buildSet(def) {
         return false;
       };
     },
+    // (a low step with a lip: fn(x, z, y), the world's measure, gives the height for who walks there, or null)
+    lip: fn => {
+      s.lip = fn;
+    },
     floorBox: (h, x0, z0, x1, z1) => {
       s.floors.push({ h, box: [x0 + ox, z0 + oz, x1 + ox, z1 + oz] });
     },
@@ -9049,8 +9053,19 @@ function frame(now) {
     // (in the air the ground below only leads her gently up and down: over the castle island's terraces she jumped three
     // steps in one frame)
     const airborne = flight.alt > 0.6 && (f === girl || f === uni);
-    f.y += (ground - f.y) * Math.min(1, dt * (airborne ? 1.7 : ground > f.y ? 40 : 14));
-    if (ground > f.y + 0.05 && !f.floatY && !airborne) f.y = ground - 0.05; // (up a step at once, or her feet are in it while she climbs; down softly)
+    // (a low step with a lip, the village's beach: up from just before its edge, and over it in a little hop)
+    const walker = (f === girl || f === uni || f === zus) && f.floatY === undefined && !f.swimming && !airborne;
+    let soft = false;
+    if (walker && set.lip) {
+      const low = ground < -0.2 ? set.lip(f.x, f.z, f.y) : null;
+      if (low !== null) ground = low;
+      soft = ground > -0.4 && ground < 0.05 && f.y > -0.4 && f.y < 0.05;
+      if (soft && f.lipAt !== undefined && Math.abs(ground - f.lipAt) > 0.2 && f.walking && !f.hop && !f.hopV)
+        f.hopV = 1.9;
+      f.lipAt = ground;
+    }
+    f.y += (ground - f.y) * Math.min(1, dt * (airborne ? 1.7 : ground > f.y ? (soft ? 18 : 40) : 14));
+    if (ground > f.y + 0.05 && !f.floatY && !airborne && !soft) f.y = ground - 0.05; // (up a step at once, or her feet are in it while she climbs; down softly)
     if (f.hopV || f.hop > 0) {
       f.hop += f.hopV * dt;
       f.hopV -= 14 * dt;

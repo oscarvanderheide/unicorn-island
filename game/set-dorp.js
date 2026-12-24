@@ -64,7 +64,7 @@ import { nestBirds } from './nestbirds.js';
 import { PEOPLE3, RAAM_SILL, HOUSE_WALLS } from './people3.js';
 import { pen } from './pen.js';
 import { pigeonMan } from './pigeonman.js';
-import { flock, bubbles } from './walkfx.js';
+import { flock, bubbles, prints } from './walkfx.js';
 import { keeps } from './gifts.js';
 import { PROPS } from './people.js';
 import { BLOOMS, POT } from './bloomcards.js';
@@ -684,6 +684,15 @@ export default {
     });
     S.floor(DECK, between(EAST.x0, EAST.x1, eastPoles[0], eastPoles.at(-1), 2.4 * K, 'x'));
     S.floor(H_SAND, SAND, 0.22);
+    // the step between the beach and the green: whoever walks is up on the green already a little before its edge (and
+    // comes down only a little past it), or half their card stood inside the land. In between it hops (paper.js)
+    const [ox, oz] = S.at([0, 0]);
+    S.lip((x, z, y) => {
+      const u = x - ox,
+        w = z - oz,
+        r = y > H_SAND / 2 ? 0.27 : 0.21;
+      return [GRASS, ISLE.GRASS].some(o => edgeDist(o, u, w) < r) ? H_GRASS : null;
+    });
     const riseAt = (x, z) => {
       for (const r of RISES) if (inPoly(r.pts, x, z)) return r.h;
       return null;
@@ -1025,6 +1034,18 @@ export default {
     lay(blob(PLAY[0], PLAY[1], 6.7, 3.8, 68, 48, 0.05), sandP);
     // (and a lobe of it out to the west, under the whole seesaw: Oscar, 2026-12-21, "seesaw not fully in the sand")
     lay(blob(PLAY[0] - 5.4, PLAY[1] + 0.5, 2.9, 2.3, 69, 36, 0.05), sandP);
+    // footprints in the playground's sand, as on the beach (walkfx.js): just over the sand's own card
+    const PLAYSAND = [
+      blob(PLAY[0], PLAY[1], 6.7, 3.8, 68, 48, 0.05),
+      blob(PLAY[0] - 5.4, PLAY[1] + 0.5, 2.9, 2.3, 69, 36, 0.05)
+    ];
+    const playSteps = prints(S, {
+      on: (x, z) => PLAYSAND.some(o => inPoly(o, x, z)),
+      col: '#c39f62',
+      ground: '#ecd3a0',
+      lift: 0.015 + layer * 0.003 + 0.002,
+      life: 40
+    });
 
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, HX, H_HIGH, HZ, 'voordeur', {
@@ -2096,6 +2117,7 @@ export default {
         theBall.step(e.dt);
         theDog.step(e);
         theKids.step(e);
+        playSteps.step(e);
         theShed.step(e.dt);
         theSprinkler.step(e);
         thePen.step(e);

@@ -1208,25 +1208,26 @@ function drawVader(g, f) {
           ]);
       ink(g, '#A9D3E0', box(-70, -26, -52, 14));
       ink(g, '#F2C65C', box(52, -26, 70, 14));
+      // (two small holes, and behind them eyes the size of the ones in his head)
       for (const s of [-1, 1]) {
-        const x = px + s * 27,
+        const x = px + s * 16,
           y = py - 6;
-        ink(g, '#8A7A66', E(x, y, 20, 20));
-        ink(g, spies ? sk : shirt2, E(x, y + 1, 17.5, 17.5));
+        ink(g, '#8A7A66', E(x, y, 10.5, 10.5));
+        ink(g, spies ? sk : shirt2, E(x, y + 0.5, 9, 9));
         if (!spies) continue;
         if (f === 6) {
-          line(g, DARK, 4.5, [
-            [x - 12, y - 1],
-            [x, y + 6],
-            [x + 12, y - 1]
+          line(g, DARK, 2.6, [
+            [x - 6.5, y - 0.5],
+            [x, y + 3],
+            [x + 6.5, y - 0.5]
           ]);
           continue;
         }
         const wide = f === 7,
-          look = f === 4 ? -6 : f === 5 ? 6 : 0;
-        ink(g, '#FCF8F1', E(x, y, wide ? 17 : 14.5, wide ? 17 : 14));
-        ink(g, DARK, E(x + look, y, wide ? 5 : 7.5, wide ? 5.5 : 8.5));
-        ink(g, '#FCF8F1', E(x + look + 2, y - 3, 2, 2.2));
+          look = f === 4 ? -3 : f === 5 ? 3 : 0;
+        ink(g, '#FCF8F1', E(x, y, wide ? 8.5 : 7.2, wide ? 8.5 : 7));
+        ink(g, DARK, E(x + look, y, wide ? 2.8 : 4, wide ? 3 : 4.4));
+        ink(g, '#FCF8F1', E(x + look + 1.2, y - 1.6, 1.2, 1.3));
       }
     });
   // legs over the seat's edge
