@@ -16,7 +16,7 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 
 | Where | What it is, who keeps it | What stands there |
 | --- | --- | --- |
-| North-west, first inside the gate | The one field; the farmer hoes it | One ploughed piece over a small hill, six rows that bend with the slope: four of the farmer's turnips, the front two the girls' to sow, water and pull. The enormous turnip and room to pull at the front, the scarecrow just north of the field, in the middle of its width; at the end of the girls' rows the well and the pan on its stove, for what they pull |
+| North-west, first inside the gate | The one field; the farmer hoes it | One ploughed piece over a small hill, six rows that bend with the slope: four of the farmer's turnips, the front two the girls' to sow, water and pull. The enormous turnip and room to pull at the front, the scarecrow just north of the field, in the middle of its width; at the end of the girls' rows the well and the catapult, before them the pan on its stove, for what they pull |
 | North, at the head of the way | The farmhouse; the cook | House, barn, the trodden yard: the baker, the long table, the harvest wagon coming in from the field, the gardener asleep in his barrow under the big tree; hens loose by their house, the peacock |
 | North-east, below the barn | One pasture for all; the flute player on the south lawn is its shepherd | Cows, sheep and pigs together, one fence, one gate on the lane, the shed closing the north side. A little table with the calf's bottle, the cow's hay lying loose by her, on the right the pigs' mud, big enough for all three |
 | South-east, by the stream | The quiet corner; the rabbits, the painter | The rabbits' hill with two holes; the painter at her easel by the water; the flute player on the open lawn south of them |
@@ -28,7 +28,7 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
   asleep, one digs up a carrot, one washes its ears and hides its eyes behind them. When she looks down a hole they all vanish into the other one.
 - **No rulers:** the field has round corners, is narrower at the back and lies over its hill; the pasture's fence follows the lane, the rock and the yard.
   Grass is left standing along both.
-- **The pan belongs to the field**, not to the baker: a blue enamel pan on a low brick stove at the end of the girls' rows. A black pot over a
+- **The pan belongs to the field**, not to the baker: a blue enamel pan on a low brick stove before the girls' rows. A black pot over a
   fire belongs to the witch.
 - **The flute player** stands outside the pasture: when he plays, the animals come out to him and sit round him.
 - **No milking:** no pail, no bench, no milk can. The bottle stands on its table in the pasture and is always full.
@@ -47,11 +47,11 @@ strawberries, no errands.
 
 ## The catapult
 
-A wooden frame on four wheels between the field and the pasture (`game/catapult.js`): a long arm wound down with a rope, a bucket on its end.
+A wooden frame on four wheels at the end of the girls' rows, two steps from the soil so it is quickly filled, aimed at the pasture (`game/catapult.js`): a long arm wound down with a rope, a bucket on its end.
 
 1. Four vegetables lie in it from the start, one of each kind. A vegetable in her hands, a tap: it goes in with the others, five at most.
 2. Empty hands, a tap: the arm flies up against its padded bar and everything in the bucket sails over the fence. The picture slides towards
-   the pasture while she stands there, so it shows where they come down. Then the arm is wound down again by itself.
+   the pasture until all is eaten or she walks off, so it shows where they come down. Then the arm is wound down again by itself.
 3. Each lands on a spot of its own, by chance out of a list that keeps clear of the table, the hay and the mud. The carrot sticks upright in the
    ground, the tomato goes splat, the cabbage loses its leaves, the pumpkin bounces three times.
 4. The animal nearest to each walks to it and eats it: cows, sheep, lamb and pigs. The nearest to two eats one after the other. At night they

@@ -50,7 +50,7 @@ export default async function (t) {
     ok(out.length && Math.min(...out) >= 0.3, 'every vegetable at least .3 inside the field: ' + Math.min(...out));
   }
   if (only === 'catapult') {
-    await put(23.0, -4.0);
+    await put(20.0, -3.2);
     const at = () => toy('katapult');
     await shot('kata-0rest');
     ok((await at()).load.length === 4, 'four vegetables in it from the start');
@@ -77,7 +77,7 @@ export default async function (t) {
     await shot('kata-6empty');
   }
   if (only === 'soup') {
-    await put(22.9, -3.6);
+    await put(20.4, -2.6);
     await take('tomaat');
     await t.ev(`__p.tap('soeppan')`);
     ok(await until(`__p.toy('soeppan').items.length === 1`, 10), 'the tomato is in the pan');

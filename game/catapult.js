@@ -131,7 +131,8 @@ export function catapult(S, o) {
     kick = 0,
     mode = 'rest', // 'rest' | 'dip' (a last tug) | 'fire' | 'up' | 'wind'
     t = 0,
-    // (she stands at it: the picture slides over to the pasture, so it shows where they come down)
+    // (from the throw until all is eaten or she walks off: the picture slides over to the pasture, so it shows where they
+    //  come down; while she fills it, it stays on the field)
     watching = false,
     asked = false, // (tapped while it is being wound down: it goes once it is down)
     put = null, // on its way from her hands into the bucket
@@ -225,7 +226,6 @@ export function catapult(S, o) {
       () => {
         girl.view = 'side';
         girl.face = 1;
-        watching = true;
         if (put) return;
         const holds = o.farm.state().holding;
         if (mode !== 'rest') {
@@ -234,6 +234,7 @@ export function catapult(S, o) {
         }
         if (!holds || load.length >= MOST) {
           mode = 'dip';
+          watching = load.length > 0;
           t = 0;
           sfx.squeak();
           return;
@@ -451,7 +452,8 @@ export function catapult(S, o) {
       const dt = Math.min(e.dt, 0.05);
       t += dt;
       if (watching && Math.hypot(girl.x - stand[0], girl.z - stand[1]) > 0.9) watching = false;
-      if (watching && !S.playing()) S.lens({ ax: px + 4.2, fx: 0.5 });
+      if (mode === 'rest' && !lying.length) watching = false;
+      if (watching && !S.playing()) S.lens({ ax: px + 10.2, fx: 0.5, glide: 3 });
       if (mode === 'dip') {
         // she gives it a last tug, and lets go
         a = REST + 0.13 * Math.sin(Math.min(1, t / 0.32) * 1.57);

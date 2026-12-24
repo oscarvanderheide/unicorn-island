@@ -1433,7 +1433,7 @@ export default {
     // 2026-12-22)
     // (asleep in the shade of the yard's big tree)
     const BARROW = [19.8, -14.9],
-      STOVE = [21.7, -4.4];
+      STOVE = [18.6, -2.6];
     const moestuin = farm(S, {
         tag: 'wei-',
         can: [21.2, -6.9],
@@ -1447,7 +1447,8 @@ export default {
       }),
       crow = scarecrow(S, 15.7, G(15.7, -13.0), -13.0),
       thePot = soupPot(S, { at: STOVE, y: G(...STOVE), farm: moestuin });
-    const KATAPULT = [25.0, -4.2];
+    // (right at the end of her rows, so it is filled in two steps from the soil)
+    const KATAPULT = [22.0, -3.7];
     laid.push(blob(15.7, -6.5, 1.9, 1.8, 612, 24, 0.05), blob(...STOVE, 0.9, 0.5, 613, 16, 0), blob(...KATAPULT, 1.3, 0.65, 614, 16, 0));
     // the gardener dozes in his wheelbarrow at the end of his rows (from the village: Oscar, 2026-12-22, "probably
     // better off in the farm area in meadow"). A tap or a full can wakes him
