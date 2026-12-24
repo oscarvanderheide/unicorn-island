@@ -224,14 +224,15 @@ export function nest(S, x, y, z, o = {}) {
     S.world(m);
     return { m, a: (i / 16) * Math.PI * 2, r0: 2.2 + (i % 4) * 0.5, h: 0.2 + (i % 3) * 0.3, sp: 0.6 + (i % 5) * 0.12 };
   });
-  // the egg as it hatches (hatchegg.js): a card of its own that takes the place of the egg's in the nest. The shell and its
-  // bits stay lying there afterwards, until there is another egg
+  // the egg as it hatches (hatchegg.js): a card of its own that takes the place of the egg's in the nest. The shell and
+  // its bits fold away once she is out: the nest is empty (Oscar, 2026-12-24, on the shell that stayed: "it makes it feel
+  // crowded up there. dont do that")
   const eggCard = S.figure('broedei', HATCHEGG),
     hatchling = hatcher(eggCard, {
       unit: HATCHEGG.size / HATCHEGG.h,
       add: m => S.world(m),
       sfx,
-      keep: true,
+      hold: true,
       lit: 0.12,
       // (the bits on the hay, the top of the shell on the grass beside the nest)
       floor: i => (i === 2 ? -0.075 : 0.05)
@@ -665,7 +666,10 @@ export function nest(S, x, y, z, o = {}) {
       if (climb) climbStep(dt);
       if (shellOut) {
         hatchling.step(dt);
-        if (hatching < 0) eggLit = Math.max(0, eggLit - dt * 0.1);
+        if (hatching < 0) {
+          eggLit = 0;
+          if (!inNest && hatchling.light() < 0.01) shellAway();
+        }
       }
       if (heartT >= 0) heartStep(dt);
       if (waits) waitStep(dt);
@@ -885,6 +889,12 @@ export function nest(S, x, y, z, o = {}) {
           watch.look = [spotB[0], spotB[1]];
           watch.shot = HUGSHOT;
           poses(null, null);
+        }
+        // and the empty shell folds away behind her
+        if (t > OUT + 0.4) {
+          const left = 1 - ease(clamp01((t - OUT - 0.4) / 0.7));
+          eggCard.g.scale.setScalar(Math.max(0.01, BIG * left));
+          eggCard.g.visible = left > 0.02;
         }
         if (u && !u.away && takes && t >= OUT && t < OUT + 2.6) {
           const q = clamp01((t - OUT) / 0.65),
