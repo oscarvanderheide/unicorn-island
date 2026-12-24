@@ -22,7 +22,10 @@ export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
-  ok(await t.ev(`__p.storyPoint('Candy island: ${again ? 'the parrot and the drums' : 'the baby fell off the cake'}')`), 'story point');
+  ok(
+    await t.ev(`__p.storyPoint('Candy island: ${again ? 'the parrot and the drums' : 'the baby fell off the cake'}')`),
+    'story point'
+  );
   await t.sleep(3000);
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
   await t.sleep(2500);
@@ -34,7 +37,13 @@ export default async function (t) {
     await shot('00-square');
     ok(await tall(), 'the cake stands tall afterwards');
     await t.ev(`__p.tap('vouwtaart')`);
-    ok(await until(film, tr(q => q.ph === 'lay' && q.t > 2.8)), 'a tap on it: the train');
+    ok(
+      await until(
+        film,
+        tr(q => q.ph === 'lay' && q.t > 2.8)
+      ),
+      'a tap on it: the train'
+    );
     await shot('01-streamer');
     for (const [at, name] of [
       [-32, 'climb-west'],
@@ -43,10 +52,21 @@ export default async function (t) {
       [28, 'fall'],
       [75, 'bows']
     ]) {
-      await until(film, tr(q => (q.ph === 'go' && q.head >= at) || q.ph === 'out'), 50);
+      await until(
+        film,
+        tr(q => (q.ph === 'go' && q.head >= at) || q.ph === 'out'),
+        50
+      );
       await shot(`1-${at}-${name}`);
     }
-    ok(await until(film, tr(q => !q.ph), 40), 'the ride ends');
+    ok(
+      await until(
+        film,
+        tr(q => !q.ph),
+        40
+      ),
+      'the ride ends'
+    );
     await t.sleep(1500);
     await shot('4-after');
     const i = await t.ev('__p.info()');
@@ -55,9 +75,15 @@ export default async function (t) {
     return;
   }
   await t.ev(`__p.toyDo('mamavlucht', 'trainNow')`);
-  await until(film, tr(q => q.ph === 'lay' && q.t > 2.8));
+  await until(
+    film,
+    tr(q => q.ph === 'lay' && q.t > 2.8)
+  );
   await shot('01-streamer');
-  await until(film, tr(q => q.ph === 'in' && q.t > 1.7));
+  await until(
+    film,
+    tr(q => q.ph === 'in' && q.t > 1.7)
+  );
   await shot('02-in');
   // (where on the way, in steps along it)
   for (const [at, name] of [
@@ -69,19 +95,49 @@ export default async function (t) {
     [75, 'bows'],
     [82, 'square']
   ]) {
-    if (name === 'front') await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 375, y: 200, button: 'left', buttons: 1, clickCount: 1 });
-    await until(film, tr(q => q.head >= at || q.ph === 'out' || !q.ph), 40);
+    if (name === 'front')
+      await t.send('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        x: 375,
+        y: 200,
+        button: 'left',
+        buttons: 1,
+        clickCount: 1
+      });
+    await until(
+      film,
+      tr(q => q.head >= at || q.ph === 'out' || !q.ph),
+      40
+    );
     await shot(`1-${String(at).padStart(4, '0')}-${name}`);
     if (name === 'front') {
       ok((await film()).train.hands, 'a finger: their arms go up');
-      await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 375, y: 200, button: 'left', buttons: 0, clickCount: 1 });
+      await t.send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x: 375,
+        y: 200,
+        button: 'left',
+        buttons: 0,
+        clickCount: 1
+      });
       await t.sleep(150);
       ok(!(await film()).train.hands, 'let go: down again');
     }
   }
-  await until(film, tr(q => q.ph === 'out' && q.t > 2.3), 20);
+  await until(
+    film,
+    tr(q => q.ph === 'out' && q.t > 2.3),
+    20
+  );
   await shot('2-out');
-  ok(await until(film, tr(q => !q.ph), 20), 'the ride ends');
+  ok(
+    await until(
+      film,
+      tr(q => !q.ph),
+      20
+    ),
+    'the ride ends'
+  );
   await t.sleep(2500);
   ok(await tall(), 'the cake stays tall');
   await t.sleep(1500);

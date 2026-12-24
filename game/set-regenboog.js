@@ -50,6 +50,7 @@ import { candySteps, raspberry } from './candysteps.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
 import { foldingCake } from './foldcake.js';
+import { openWorks, works } from './sweetworks.js';
 import { partyTable } from './partytable.js';
 import { cardField } from './cardfield.js';
 import { POMPOM, FLOSS } from './flowercards.js';
@@ -400,15 +401,43 @@ export default {
     /* the square: the bears' home with its bakery on the west, the sweet shop on the east, the way north between them.
        Flat cut-paper fronts like the doors' (biscuit-cards.js), each with a body of card behind it */
     const house = (x, z, size, roof, wall, body) => {
-      put(cottage(size, roof, wall), x, 0, z + 0.62);
+      const front = put(cottage(size, roof, wall), x, 0, z + 0.62);
       const w = size * 0.8,
         b = new THREE.Mesh(new THREE.BoxGeometry(w, size * 0.42, 1.2), paper(body));
       b.position.set(x, size * 0.21, z);
       b.castShadow = true;
       root.add(b);
       S.wall(x, z, w / 2 + 0.05, 0.72);
+      return front;
     };
-    house(-10.9, 7.6, 3.5, '#e36277', '#ed9d59', '#d98a52');
+    // (the bears' bakery: a tap, she goes to its door and in, to the wall of the sweet works, sweetworks.js)
+    const bakery = house(-10.9, 7.6, 3.5, '#e36277', '#ed9d59', '#d98a52');
+    let atWorks = false;
+    const toWorks = () => {
+      if (S.playing() || atWorks) return;
+      const [dx, dz] = S.at([-10.9, 9.35]);
+      S.walkThen(
+        dx,
+        dz,
+        () => {
+          if (atWorks) return;
+          atWorks = true;
+          S.girl.view = 'back';
+          S.sfx.hop();
+          openWorks({
+            kid: S.girl.kid,
+            wear: S.closet.worn(),
+            look: S.looks.of(),
+            done() {
+              atWorks = false;
+              S.girl.view = 'front';
+            }
+          });
+        },
+        0.45
+      );
+    };
+    S.tap(bakery, toWorks, 'snoepwerk');
     house(-1.1, 7.6, 3.2, '#58afac', '#f6cf8f', '#e2b36e');
     // bunting from house to house, half hung: its east end still hangs down, the ladder under it
     {
@@ -1311,6 +1340,7 @@ export default {
         koek: biscuits,
         step: scooter,
         vouwtaart: cake,
+        snoepwerk: { state: () => ({ open: atWorks }) },
         feesttafel: table,
         mamavlucht: mamaFilm,
         kauwgom: gumMachine,

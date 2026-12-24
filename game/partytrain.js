@@ -256,9 +256,7 @@ export function partyTrain(S, cake, party) {
       loop.rotation.z = d * 0.35;
       g.add(loop);
     }
-    g.add(
-      Object.assign(card(circlePts(0.2 * s, 10), 0.09, paper('#fff4d8'), whiteEdge), { castShadow: false })
-    );
+    g.add(Object.assign(card(circlePts(0.2 * s, 10), 0.09, paper('#fff4d8'), whiteEdge), { castShadow: false }));
     return g;
   };
   const pw = curve.getPointAt(sWrap / LEN),
@@ -282,7 +280,8 @@ export function partyTrain(S, cake, party) {
         [-W, H]
       ];
     for (const z of [-0.75, 0.7]) add(card(wall, 0.06, paper('#f2a65a'), whiteEdge, [door]), 0, 0, z, box);
-    for (const x of [-W, W]) add(new THREE.Mesh(new THREE.BoxGeometry(0.06, H, 1.5), paper('#d98a45')), x, H / 2, 0, box);
+    for (const x of [-W, W])
+      add(new THREE.Mesh(new THREE.BoxGeometry(0.06, H, 1.5), paper('#d98a45')), x, H / 2, 0, box);
     add(new THREE.Mesh(new THREE.BoxGeometry(2 * W + 0.3, 0.32, 1.85), paper('#e0457b')), 0, H + 0.1, 0, box);
     add(bow(0.8, '#7fd3bd'), 0, H + 0.45, 0.6, box);
     for (const x of [-0.93, 0.93])
@@ -341,7 +340,18 @@ export function partyTrain(S, cake, party) {
     ['#ffd45e', -0.2, 1.75],
     ['#f08fb4', 0.2, 2.05]
   ].forEach(([c, x, y], i) => {
-    add(card(circlePts(0.27, 16).map(([a, b]) => [a, b * 1.15]), 0.04, paper(c), whiteEdge), x, y, 0.02 * i, balloons);
+    add(
+      card(
+        circlePts(0.27, 16).map(([a, b]) => [a, b * 1.15]),
+        0.04,
+        paper(c),
+        whiteEdge
+      ),
+      x,
+      y,
+      0.02 * i,
+      balloons
+    );
     add(new THREE.Mesh(new THREE.BoxGeometry(0.02, y - 0.6, 0.02), paper('#fff4e6')), x, (y + 0.3) / 2, 0, balloons);
   });
 
@@ -528,7 +538,12 @@ export function partyTrain(S, cake, party) {
         seat(0.5, head);
         toy.look = [p.x + clamp(d.x, -1, 1) * 1.0, p.z];
         const down = again && t < up ? 0.4 : ease((head - START) / 9);
-        Object.assign(toy.shot, { span: mix(11.5, 10.5, down), ly: p.y - 0.25 + Math.min(0, d.y) * 1.8, rise: mix(0.14, 0.2, down), riseTall: 0.26 });
+        Object.assign(toy.shot, {
+          span: mix(11.5, 10.5, down),
+          ly: p.y - 0.25 + Math.min(0, d.y) * 1.8,
+          rise: mix(0.14, 0.2, down),
+          riseTall: 0.26
+        });
         // the curtain swings as they go by, and a few drops fall off them
         const near = Math.exp(-(((head - GAP - sFall) / 1.6) ** 2));
         drips.forEach((m, i) => {
@@ -653,6 +668,14 @@ export function partyTrain(S, cake, party) {
     clear() {
       gift.visible = false;
     },
-    state: () => ({ ph, t: +t.toFixed(2), head: +(head - S0).toFixed(1), len: +LEN.toFixed(1), hands, wrapped, shown: +(shown - from).toFixed(1) })
+    state: () => ({
+      ph,
+      t: +t.toFixed(2),
+      head: +(head - S0).toFixed(1),
+      len: +LEN.toFixed(1),
+      hands,
+      wrapped,
+      shown: +(shown - from).toFixed(1)
+    })
   };
 }
