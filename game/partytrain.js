@@ -7,6 +7,8 @@
 // The rail, its poles, the fall and the machine are there only while it rides, so nothing about where she can walk changes.
 // The fall and the machine stand in for the sweet works' and the paper works' own (step 5): the way is one list, PATH.
 import { THREE, paper, makePaper, card, circlePts, whiteEdge } from './kit.js';
+import { E, U, P, S as SM, piece, ink } from './cut.js';
+import { standCard } from './cardfield.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   mix = (a, b, k) => a + (b - a) * k,
@@ -79,6 +81,38 @@ const PATH = [
   ];
 
 /** cake: foldcake.js, party: party.js */
+/** a bow in one drawing, its knot at (x, y): two loops, two tails, the knot; about 150 wide */
+const drawBow = (d, x, y, c) => {
+  const at = pts => pts.map(([a, b]) => [x + a, y + b]),
+    flip = pts => pts.map(([a, b]) => [-a, b]),
+    tail = [
+      [-4, 0],
+      [-34, 56],
+      [-20, 54],
+      [-10, 66],
+      [10, 4]
+    ],
+    loop = [
+      [0, 4],
+      [-26, -34],
+      [-58, -42],
+      [-72, -12],
+      [-58, 20],
+      [-26, 18]
+    ],
+    fold = [
+      [-14, 0],
+      [-34, -16],
+      [-52, -14],
+      [-50, 4],
+      [-32, 8]
+    ];
+  piece(d, c, U(P(at(tail)), P(at(flip(tail)))), 0.4);
+  piece(d, c, U(SM(at(loop)), SM(at(flip(loop)))), 0.7);
+  ink(d, 'rgba(40,60,70,.22)', U(SM(at(fold)), SM(at(flip(fold)))));
+  piece(d, c, E(x, y, 15, 17), 0.6);
+};
+
 export function partyTrain(S, cake, party) {
   const { girl, sfx } = S,
     [cx, , cz] = cake.top,
@@ -216,7 +250,8 @@ export function partyTrain(S, cake, party) {
           }
       }
       const right = pts[pts.length - 1][0];
-      return card([...pts, [right, 0], [-1.36, 0]], 0.05, paper(c), whiteEdge);
+      // (no white edge: all of it is one stream of chocolate)
+      return card([...pts, [right, 0], [-1.36, 0]], 0.05, paper(c), paper(c));
     };
   add(sheet(MILK[2], 3), 0.05, 5.2, -0.05, fall);
   for (let i = 0; i < 4; i++) {
@@ -244,19 +279,12 @@ export function partyTrain(S, cake, party) {
   }
 
   /* ---- the wrapping machine: a gift box with a doorway, a big bow on its lid. It comes out towards us ---- */
+  // (one drawing, loops, tails and knot together; its middle is where it is put)
   const bow = (s, c) => {
-    const g = new THREE.Group();
-    for (const d of [-1, 1]) {
-      const loop = card(
-        circlePts(0.5, 12).map(([x, y]) => [x * s + d * 0.42 * s, y * s * 0.62 + 0.1 * s]),
-        0.05,
-        paper(c),
-        whiteEdge
-      );
-      loop.rotation.z = d * 0.35;
-      g.add(loop);
-    }
-    g.add(Object.assign(card(circlePts(0.2 * s, 10), 0.09, paper('#fff4d8'), whiteEdge), { castShadow: false }));
+    const g = new THREE.Group(),
+      m = standCard({ w: 160, h: 130, draw: d => drawBow(d, 80, 50, c) }, 1.05 * s, 2);
+    m.position.y = -0.6 * s;
+    g.add(m);
     return g;
   };
   const pw = curve.getPointAt(sWrap / LEN),
@@ -279,13 +307,49 @@ export function partyTrain(S, cake, party) {
         [W, H],
         [-W, H]
       ];
-    for (const z of [-0.75, 0.7]) add(card(wall, 0.06, paper('#f2a65a'), whiteEdge, [door]), 0, 0, z, box);
-    for (const x of [-W, W])
-      add(new THREE.Mesh(new THREE.BoxGeometry(0.06, H, 1.5), paper('#d98a45')), x, H / 2, 0, box);
-    add(new THREE.Mesh(new THREE.BoxGeometry(2 * W + 0.3, 0.32, 1.85), paper('#e0457b')), 0, H + 0.1, 0, box);
-    add(bow(0.8, '#7fd3bd'), 0, H + 0.45, 0.6, box);
-    for (const x of [-0.93, 0.93])
-      add(new THREE.Mesh(new THREE.BoxGeometry(0.2, H, 0.03), paper('#e0457b')), x, H / 2, 0.78, box);
+    add(card(wall, 0.06, paper('#f2a65a'), whiteEdge, [door]), 0, 0, -0.78, box);
+    for (const x of [-W + 0.04, W - 0.04])
+      add(new THREE.Mesh(new THREE.BoxGeometry(0.06, H, 1.56), paper('#d98a45')), x, H / 2, 0, box);
+    add(new THREE.Mesh(new THREE.BoxGeometry(2 * W + 0.24, 0.32, 1.58), paper('#c93a6a')), 0, H + 0.1, 0, box);
+    // (its face is one drawing: the box, the ribbon round it, the lid and the bow tied on top hang together)
+    const face = standCard(
+      {
+        w: 280,
+        h: 400,
+        draw(d) {
+          const strip = (a, b, y0, y1) =>
+            P([
+              [a, y0],
+              [b, y0],
+              [b, y1],
+              [a, y1]
+            ]);
+          piece(
+            d,
+            '#f2a65a',
+            P([
+              [25, 396],
+              [25, 110],
+              [255, 110],
+              [255, 396],
+              [212, 396],
+              [212, 201],
+              [185, 170],
+              [95, 170],
+              [68, 201],
+              [68, 396]
+            ]),
+            0.4
+          );
+          ink(d, '#e0457b', U(strip(38, 55, 110, 393), strip(225, 242, 110, 393), strip(130, 150, 110, 167)));
+          piece(d, '#e0457b', strip(12, 268, 98, 132), 0.8);
+          drawBow(d, 140, 76, '#7fd3bd');
+        }
+      },
+      4,
+      1.6
+    );
+    add(face, 0, -0.03, 0.81, box);
   }
 
   /* ---- the carriages: a macaron each, hollow, on biscuit wheels ---- */
@@ -311,8 +375,26 @@ export function partyTrain(S, cake, party) {
     round(0.56, 0.44, 0.03, shell, under, { hole: 0.34 });
     round(0.54, 0.47, 0.1, shell, shell, { hole: 0.34 });
     round(0.47, 0.57, 0.06, shell, under, { hole: 0.34 });
-    for (const x of [-0.3, 0.3])
-      for (const z of [-0.42, 0.42]) add(card(circlePts(0.14, 10), 0.05, paper('#d9a05c'), whiteEdge), x, 0.13, z, g);
+    // (one biscuit board under it carries the shell and the four wheels, and reaches back to the next carriage)
+    const board = card(
+      [
+        [-0.74, -0.09],
+        [-0.46, -0.09],
+        [-0.46, -0.44],
+        [0.46, -0.44],
+        [0.46, 0.44],
+        [-0.46, 0.44],
+        [-0.46, 0.09],
+        [-0.74, 0.09]
+      ],
+      0.07,
+      paper('#c98d4b'),
+      paper('#b67c3d')
+    );
+    board.rotation.x = -Math.PI / 2;
+    add(board, 0, 0.1, 0, g);
+    for (const x of [-0.27, 0.27])
+      for (const z of [-0.47, 0.44]) add(card(circlePts(0.13, 12), 0.04, paper('#e0ab66'), whiteEdge), x, 0.12, z, g);
     // (a bow on each side: which one we see hangs on the way it goes)
     const ribbon = add(new THREE.Group(), 0, 0.42, 0, g);
     for (const s of [0, Math.PI]) {

@@ -25,6 +25,9 @@ Read `docs/STYLE.md` before you draw: few clean pieces, round and chubby, dot ey
 - **Everything has to be cut out.** What sticks out (arms, a rod, ears) is a `piece()`, not a printed line, or it is missing from the card.
 - Arms are one soft curve, no elbows, and hands do not cover the eyes.
 - Someone lying down lies: crown away from the feet, nose to the sky.
+- **One object is one thing.** Every part visibly joins the next: a wheel on its board, a ribbon that runs on under the lid, a bow with its knot and
+  tails, a pipe that goes into something. No part floats beside or merely touches another. Draw a thing as one card where it does not have to
+  move; where a part moves, show what holds it. Parts of one material get no white edge between them.
 - What she holds goes at her hand, at every step and from every side, not floating beside her.
 - **The size it would really have beside the girls** (1.2 and 1.38 tall). A mud tub as big as a finger needs, and not as big as a tub in a garden is, looks out of place. Find the finger's room elsewhere: let it work anywhere round the thing.
 - **A new trick does not change who somebody was.** Same size, same place, same drawing, unless that was asked for.
