@@ -76,13 +76,14 @@ export default async function (t) {
       [25.6, 'lights-up'],
       [28.0, 'runs-down'],
       [29.9, 'surprise'],
-      [32.5, 'party'],
-      [36.8, 'hats'],
-      [40.6, 'glad'],
-      [44.2, 'wings-no'],
-      [49.4, 'flies'],
-      [53.4, 'falls'],
-      [55.0, 'cream']
+      [31.4, 'party'],
+      [34.6, 'guests'],
+      [39.4, 'hats'],
+      [43.2, 'glad'],
+      [46.8, 'wings-no'],
+      [52, 'flies'],
+      [56.0, 'falls'],
+      [57.6, 'cream']
     ]) {
       await until(film, q => q.t >= a || !q.film, 40);
       await shot('1-' + String(a).padStart(4, '0') + '-' + name);

@@ -328,6 +328,7 @@ theatre.add(stars);
 
 // rain (rain.js): grey paper clouds on threads, let down while it rains, and a paper rainbow after it
 const GLOOM = new THREE.Color('#141a3c');
+const GALA = { key: new THREE.Color('#ffd49a'), hemi: new THREE.Color('#ffcfa0') };
 const DUSK = { sky: new THREE.Color('#f2a27c'), key: new THREE.Color('#ff9d63'), hemi: new THREE.Color('#d79ab0') };
 const GREY = {
   sky: new THREE.Color('#b9c2c8'),
@@ -1208,6 +1209,10 @@ function buildSet(def) {
     /** every light out (0 .. 1), for a film: asked for every frame, or it comes back by itself. Never saved */
     gloom: k => {
       gloom = k;
+    },
+    /** a square full of lamps (0 .. 1): warm and bright under a night sky. Asked for every frame, as gloom is */
+    gala: k => {
+      gala = k;
     },
     night: (now = false) => {
       eveTarget = 1;
@@ -6924,6 +6929,7 @@ canvas.addEventListener('lostpointercapture', e => {
 let eve = 0,
   eveTarget = 0,
   gloom = 0,
+  gala = 0,
   dusk = 0,
   rainTarget = 0; // (rain.js: 1 while it rains; never in the evening. It is not chosen: weather.js lets it rain)
 const skyBtn = document.getElementById('sky');
@@ -9067,6 +9073,14 @@ function frame(now) {
   hemi.intensity = lerp(0.85, 1.05, eve);
   fill.intensity = lerp(0.45, 0.25, eve);
   scene.fog.color.copy(C('#efd2b4', '#5a5478', eve));
+  if (gala > 0.001) {
+    key.color.lerp(GALA.key, gala * 0.85);
+    key.intensity = lerp(key.intensity, 2.9, gala);
+    hemi.color.lerp(GALA.hemi, gala * 0.8);
+    hemi.groundColor.lerp(GALA.hemi, gala * 0.5);
+    hemi.intensity = lerp(hemi.intensity, 1.25, gala);
+    gala *= Math.exp(-dt * 3);
+  }
   // (every light out, while a film asks for it: S.gloom)
   if (gloom > 0.001) {
     key.intensity *= 1 - 0.86 * gloom;
@@ -9086,6 +9100,8 @@ function frame(now) {
   }
   sun.position.y = lerp(4.6, 24, eve);
   moon.position.y = lerp(22, 4.8, eve);
+  // (from the candy island the village's painted sky is a small piece with a hard edge, its foot the sunset's orange)
+  sky.visible = !skyOff && !(set.name === 'regenboog' && eve > 0.4);
   for (const s of stars.children) s.position.y = lerp(28, 3.5 + (s.id % 5) * 0.7, eve);
   // rain: grey and soft, the sun pulled up, grey clouds let down; after it, the rainbow a while (rain.js)
   {

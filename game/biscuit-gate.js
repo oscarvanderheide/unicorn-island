@@ -769,7 +769,9 @@ export function biscuitGate(S) {
       b.visible = hunt.home(i);
       const x = px + 0.86 + i * 0.73 - hug * (0.44 + i * 0.18) - wait * (2.5 + i * 1.28);
       const bx = x + (porches[i][0] - x) * porch,
-        by = 0.035 + 0.035 * Math.sin(time * 3 + i * 1.4),
+        // (at the party they jump for joy: party.js)
+        joy = S.shared.cubsCheer > 0 ? Math.abs(Math.sin(time * 6 + i * 1.1)) * 0.4 : 0,
+        by = 0.035 + 0.035 * Math.sin(time * 3 + i * 1.4) + joy,
         z = pz + 0.31 + i * 0.13 - wait * 0.32,
         bz = z + (porches[i][1] - z) * porch;
       const k = squeeze(b),

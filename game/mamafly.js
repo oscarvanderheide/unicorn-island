@@ -154,22 +154,23 @@ const B = {
   light: 24.9, // the star lights up
   flow: 25.9, // out to the whole cake; its light runs down, layer by layer, over the bunting, into the houses
   surprise: 29.4, // and everybody jumps out
-  near: 34.6, // close to the three of them again
-  hats: 35.2, // down come the hats
-  glad: 39.6, // all three on: they hop
-  spread: 42.0, // her baby stretches as her mama did
-  round: 43.4, // and looks round at her own back: no wings?
-  look: 45.2, // she looks up to where her mama was
-  ready: 46.4, // she wiggles her bottom, ready to go (mine: the cartoon wind-up)
-  dash: 47.2, // to the edge
-  leap: 47.55, // and off she leaps
-  flap: 48.3, // paddling her legs in the air: it works!
-  stop: 50.3, // her legs stop. She hangs there
-  down: 50.8, // she looks down
-  us: 51.5, // she looks at us
-  shiver: 52.3, // a little shiver
-  drop: 52.6, // and down she drops, with a whistle
-  end: 57.0
+  guests: 32.0, // down to them: a half circle round the cake
+  near: 37.2, // close to the three of them again
+  hats: 37.8, // down come the hats
+  glad: 42.2, // all three on: they hop
+  spread: 44.6, // her baby stretches as her mama did
+  round: 46, // and looks round at her own back: no wings?
+  look: 47.8, // she looks up to where her mama was
+  ready: 49, // she wiggles her bottom, ready to go (mine: the cartoon wind-up)
+  dash: 49.8, // to the edge
+  leap: 50.15, // and off she leaps
+  flap: 50.9, // paddling her legs in the air: it works!
+  stop: 52.9, // her legs stop. She hangs there
+  down: 53.4, // she looks down
+  us: 54.1, // she looks at us
+  shiver: 54.9, // a little shiver
+  drop: 55.2, // and down she drops, with a whistle
+  end: 59.6
 };
 // the second film's beats, on the lawn (her girl has come down to her)
 const C2 = {
@@ -191,6 +192,7 @@ const FALL_A = -2.75,
   // (which way they all face on the top: to the left of the film's picture, where she leaps)
   LEAP_FACE = -1,
   HANG_UP = 1.0,
+  BELLY = 1.25,
   GRAV = 15;
 
 /** onIsland(x, z): she stands on the candy island (the world's measure) */
@@ -1330,6 +1332,8 @@ export function mamaFlies(S, onIsland, hill, table) {
         if (at(B.surprise)) {
           party.surprise();
           sfx.cheer();
+          // (the island's welcome: a tune, the parrot drumming to it)
+          sfx.tune('G4:.5 C5:.5 E5:.5 G5:1.5 E5:.5 G5:1 A5:.5 G5:.5 E5:.5 C5:.5 D5:.5 E5:1 C5:2', undefined, 0.3);
           sfx.boing();
           girl.hopV = 2.2;
           u.hopV = 2.8;
@@ -1338,6 +1342,12 @@ export function mamaFlies(S, onIsland, hill, table) {
         if (at(B.surprise + 1.2) || at(B.surprise + 2.6)) {
           sfx.cheer();
           u.hopV = 2.4;
+        }
+        if (at(B.guests)) {
+          const [cx, cz] = topXZ();
+          film.look = [cx - 0.6, cz + 2];
+          film.shot = { ...film.shot, span: 15.5, tall: 11, ly: 1.75 - topY(), rise: 0.12, riseTall: 0.18 };
+          film.rate = 0.7;
         }
         // close to the three of them again: the hats from the table come down on ribbons, one each
         if (at(B.near)) {
@@ -1472,15 +1482,20 @@ export function mamaFlies(S, onIsland, hill, table) {
           u.x = spots.hang[0];
           u.z = spots.hang[1];
           u.lean = 0;
-          const y = fallY - 0.5 * GRAV * d * d,
+          // (first against the gummy bear's soft belly, behind the bowl: boing, up once more, and then into the cream)
+          const hit = Math.sqrt((2 * (fallY - BELLY)) / GRAV),
+            up = d - hit,
+            y = up < 0 ? fallY - 0.5 * GRAV * d * d : BELLY + 4.4 * up - 0.5 * GRAV * up * up,
             g0 = S.heightAt(u.x, u.z) ?? 0;
           // (the camera, left looking at where she was, cuts to the lawn as she falls out of the bottom of the picture)
+          u.z = spots.hang[1] - 0.45 * (up < 0 ? ease(d / hit) : 1 - ease(up / 0.75));
+          if (up >= 0 && up - dt < 0) party.belly();
           if (!cutDown && y < fallY - 2.2) {
             cutDown = true;
             film.look = [spots.hang[0], spots.hang[1]];
             // (the lawn's own height: the garden stands raised on its sheet of sponge cake)
-            film.shot.ly = g0 + 0.9 - 0.5 - (girl.y || 0);
-            film.shot.span = 6.6;
+            film.shot.ly = g0 + 1.35 - (girl.y || 0);
+            film.shot.span = 9;
             film.shot.rise = 0.2;
             film.shot.dof = 0.2;
             S.cut('film: down to her baby hanging in the air');

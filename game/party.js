@@ -64,13 +64,17 @@ const BOWL = {
     );
   }
 };
-// who comes, where from and where to: [name, from, to, delay], in steps from the cake's middle
+// who comes, where from and where to: [name, from, to, delay, its drawing when it is glad], in steps from the cake's middle: a half
+// circle round its front, the bowl and the bear in the gap on the left
 const GUESTS = [
-  ['aapje', [-6.6, -5.6], [-7.3, 1.7], 0.35],
-  ['alpaca', [6.4, -6.2], [7.0, 0.3], 0.5],
-  ['flamingo', [5.2, -5.6], [5.7, 1.5], 0.2],
-  ['spekschaap1', [2.2, -2.4], [3.3, 1.9], 0],
-  ['lollyslak', [2.4, -2.2], [4.4, 2.9], 0.65]
+  ['suikerspin', [-6.9, -6.4], [-7.6, 0.4], 0.8],
+  ['aapje', [-6.6, -5.6], [-6.4, 2.2], 0.35, 1],
+  ['lollyslak', [-2.6, -2.2], [-1.7, 4.3], 0.65],
+  ['spekschaap1', [2.2, -2.4], [0.5, 4.5], 0, 3],
+  // (the parrot drums to the tune)
+  ['papegaai', [6.0, -6.6], [2.5, 4.1], 0.45, 1],
+  ['flamingo', [5.2, -5.6], [4.3, 3.1], 0.2],
+  ['alpaca', [6.4, -6.2], [5.7, 1.5], 0.5, 3]
 ];
 
 /** cake: foldcake.js; table: partytable.js; land: () => [x, z] where the baby lands (the world's measure) */
@@ -175,18 +179,66 @@ export function partyNight(S, cake, table, land) {
   let shine = 0,
     shineTo = 0;
 
+  /* ---- paper confetti, coming down slowly all over the square ---- */
+  const BITS = 130,
+    flakes = new THREE.InstancedMesh(
+      new THREE.PlaneGeometry(0.13, 0.08),
+      new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }),
+      BITS
+    ),
+    rnd = i => (((Math.sin(i * 127.1) * 43758.5) % 1) + 1) % 1,
+    D = new THREE.Object3D();
+  flakes.frustumCulled = false;
+  flakes.userData.live = flakes.userData.walkIn = true;
+  flakes.visible = false;
+  for (let i = 0; i < BITS; i++) flakes.setColorAt(i, new THREE.Color(CONFETTI[i % CONFETTI.length]));
+  S.world(flakes);
+  let falls = 0,
+    fallen = 0;
+  const snow = dt => {
+    // (falls: how long there is new paper; what is in the air comes all the way down)
+    if (falls <= 0 && fallen <= 0) {
+      flakes.visible = false;
+      return;
+    }
+    if (falls > 0 && !flakes.visible) fallen = 0.001;
+    flakes.visible = true;
+    falls -= dt;
+    fallen += dt;
+    for (let i = 0; i < BITS; i++) {
+      const way = 8.5 + rnd(i) * 2,
+        v = 0.75 + rnd(i + 300) * 0.5,
+        late = rnd(i + 600) * 2.5,
+        s = fallen * v - late + (i % 3 ? 0 : 5),
+        round = Math.floor(s / way),
+        gone = s < 0 || (falls <= 0 && (fallen + falls) * v - late + (i % 3 ? 0 : 5) < round * way);
+      D.position.set(
+        cx + (rnd(i + 900) - 0.5) * 18 + Math.sin(fallen * 1.3 + i) * 0.25,
+        way - (((s % way) + way) % way),
+        cz - 3.5 + rnd(i + 1200) * 9
+      );
+      D.rotation.set(fallen * (1 + rnd(i)) + i, fallen * 1.7 + i, 0);
+      D.scale.setScalar(gone ? 0.0001 : 1);
+      D.updateMatrix();
+      flakes.setMatrixAt(i, D.matrix);
+    }
+    flakes.instanceMatrix.needsUpdate = true;
+    if (falls < -15) falls = fallen = 0;
+  };
+
   /* ---- the guests ---- */
   const real = S.myFigures(),
-    guests = GUESTS.map(([name, from, to, wait]) => {
+    guests = GUESTS.map(([name, from, to, wait, glad = 0]) => {
       const o = real.find(f => f.name === name);
       if (!o) return null;
       const f = S.figure('feest-' + name, o.spec);
       f.g.visible = false;
-      return { f, from: [cx + from[0], cz + from[1]], to: [cx + to[0], cz + to[1]], wait, t: -1 };
+      return { f, from: [cx + from[0], cz + from[1]], to: [cx + to[0], cz + to[1]], wait, glad, t: -1 };
     }).filter(Boolean),
     missing = GUESTS.map(q => q[0]).filter(n => !guests.some(q => q.f.name === 'feest-' + n));
   let here = false,
-    cheer = 0;
+    cheer = 0,
+    drum = -1;
   const seat = q => {
     q.t = 9;
     [q.f.x, q.f.z] = q.to;
@@ -294,7 +346,10 @@ export function partyNight(S, cake, table, land) {
     surprise() {
       here = true;
       for (const q of guests) q.t = 0;
-      cheer = 6;
+      cheer = 9;
+      falls = 16;
+      drum = 0;
+      S.shared.cubsCheer = 9;
       for (const [dx, y] of [
         [-4.6, 2.4],
         [3.9, 2.4],
@@ -307,6 +362,11 @@ export function partyNight(S, cake, table, land) {
       for (const q of hats) q.t = -q.i * 0.45;
     },
     hatsOn: () => hats.every(q => q.t > 3 || !headOf(q.who)),
+    /** she lands against his belly */
+    belly() {
+      sfx.boing();
+      cake.bear.hopV = 1.4;
+    },
     splash() {
       wobble = 1;
       const [x, z] = land();
@@ -326,6 +386,8 @@ export function partyNight(S, cake, table, land) {
       level.fill(0);
       shine = shineTo = 0;
       over = began = false;
+      falls = fallen = 0;
+      flakes.visible = false;
     },
     state: () => ({
       here,
@@ -372,6 +434,16 @@ export function partyNight(S, cake, table, land) {
         halos[i].opacity = level[i] * (i === 5 ? 0.75 : 0.5) * (0.25 + 0.75 * eve);
       }
       for (const l of floods) l.intensity = level[5] * eve * 16;
+      // (the whole square warm and bright once the light has run all the way: the brightest picture after the darkest)
+      if ((filming || began) && S.where() === 'regenboog') S.gala(level[5] * eve * (bowl.visible ? 1 : 0.35));
+      // (the cake's own lamps go with its layers: lying flat it has none)
+      const lies = cake.state().state;
+      if (lies === 'fold' || lies === 'flat')
+        for (let i = 0; i < 4; i++) {
+          want[i] = 0;
+          if (lies === 'flat') holders[i].visible = false;
+        }
+      snow(dt);
       shine += (shineTo - shine) * Math.min(1, dt * 3);
       const u = S.uni;
       neck.visible = shine > 0.02 && !!u && !u.away;
@@ -385,6 +457,19 @@ export function partyNight(S, cake, table, land) {
         neck.scale.setScalar(0.75 + 0.1 * Math.sin(performance.now() / 300));
       }
       cheer = Math.max(0, cheer - dt);
+      if (S.shared.cubsCheer > 0) S.shared.cubsCheer = Math.max(0, S.shared.cubsCheer - dt);
+      if (drum >= 0) {
+        // (rat-a-tat under the tune, he bobs along)
+        const beat = q => Math.floor(q / 0.3);
+        if (beat(drum + dt) !== beat(drum)) {
+          const n = beat(drum + dt);
+          sfx.note([131, 196, 165, 196][n % 4]);
+          const p = guests.find(q => q.f.name === 'feest-papegaai');
+          if (p && drum > 1.6 && !(p.f.hop > 0)) p.f.hopV = 1.2;
+        }
+        drum += dt;
+        if (drum > 5.4) drum = -1;
+      }
       for (const q of guests) {
         if (q.t < 0 || !here) continue;
         const was = q.t;
@@ -406,7 +491,9 @@ export function partyNight(S, cake, table, land) {
           q.f.finger = false;
           sfx.hop();
         }
-        // (hopping for joy, each in its own time; later now and then)
+        // (cheering, and hopping for joy, each in its own time; later now and then)
+        const show = cheer > 0 && Math.floor(q.t * 2.6 + q.wait * 7) % 3 ? q.glad : 0;
+        if (q.f.frame !== show) q.f.setFrame(show);
         if (!(q.f.hop > 0) && Math.random() < dt * (cheer > 0 ? 2.2 : 0.12)) q.f.hopV = 2 + Math.random();
       }
       for (const q of hats) {
