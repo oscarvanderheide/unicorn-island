@@ -7,6 +7,7 @@ import { THREE, paper, slab } from './kit.js';
 import { bubbleOver } from './bubble.js';
 import { drawCake } from './bakeui.js';
 import { drawPail, drawBasket } from './picnicfood.js';
+import { THINGS } from './things.js';
 import { come, home } from './sister.js';
 
 const WISH = {
@@ -32,16 +33,12 @@ const NEED = [
   ['melk', 'aardbei'],
   ['melk'],
   ['aardbei']
-].map(list => ({
-  w: 220,
-  h: 250,
+].map(() => ({
+  w: 80,
+  h: 96,
   draw: g => {
-    const one = list.length === 1;
-    for (const [i, what] of list.entries()) {
-      const x = one ? 110 : 62 + i * 96;
-      if (what === 'melk') drawPail(g, 6, x, 62, 1.15);
-      else drawBasket(g, 6, x, 66, 1.0);
-    }
+    g.translate(-20, -16);
+    THINGS.mais.draw(g, 0);
   }
 }));
 // who sits where (from the table's middle) and from how far out each walks in. Behind the table and at its ends: nothing

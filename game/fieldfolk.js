@@ -139,17 +139,17 @@ function seated(g, shirt, skin, hair) {
  *  camera; along the south the ground is trodden flat, from `head` on: there the enormous turnip grows, with room for a row
  *  of people to pull at it, and there she comes in from the way up from the lane (the set's measure) */
 export const ACRE = {
-  x: [7.5, 13.15],
-  z: [-13.95, -9.05],
-  head: -10.45,
-  turnips: [8.0, 8.76, 9.52],
-  berries: [10.65, 11.6, 12.55],
+  x: [10.5, 14.2],
+  z: [-9.6, -3.6],
+  head: -5.0,
+  turnips: [11.1, 11.86, 12.62, 13.38],
+  berries: [99],
   berriesZ: [-13.2, -12.1, -11.0]
 };
-export const TURNIP_AT = [8.15, -9.8];
+export const TURNIP_AT = [11.3, -4.35];
 /** where he hoes: down the furrow between the second and third row, a stretch at a time, and back */
-const FURROW = 9.14,
-  STOPS = [-11.2, -12.0, -12.8, -13.3, -12.4];
+const FURROW = 12.24,
+  STOPS = [-5.8, -6.6, -7.4, -8.6, -7.0];
 
 export const FIELD = {
   boer: person('#bd6243', '#e5ac7c', '#885133', true),
@@ -220,7 +220,7 @@ export function fieldFolk(S, ground) {
       onward ? 9 + (Math.floor(tick / 3) % 2) : [0, 1, 2, 3, 1, 2, 3, 3, 0, 0, 0, 0][Math.floor(work * 5) % 12],
     // (it jumps out from behind the first strawberry plant)
     mouseFrom: [ACRE.berries[0], ACRE.berriesZ[2] - 0.12],
-    sisterFrom: [11.2, -4.6]
+    sisterFrom: [14.4, -2.0]
   });
   const play = football(S, ground, place);
   /** still(f): somebody who drinks from the bottle stands still (farmbits.js) */
@@ -279,10 +279,10 @@ export function fieldFolk(S, ground) {
      she      standing in its way she stops it, walking into it she takes it along. With the ball at her feet both boys come
               and wait for a pass; a tap on one of them sends it to him, a tap on the ball to the one further off
      a boy    a tap: a cartwheel, and the next ball he gets he keeps up a few times before he passes it */
-const MID = [26.7, 2.7],
+const MID = [14.6, 4.2],
   SPOT = [
-    [24.3, 2.6],
-    [29.1, 2.8]
+    [12.2, 4.1],
+    [17.0, 4.3]
   ],
   RUN = 2.7;
 function football(S, ground, place) {
@@ -290,7 +290,7 @@ function football(S, ground, place) {
     [ox, oz] = S.at([0, 0]),
     R = (a, b) => a + Math.random() * (b - a),
     f = place('voetbal', ...MID, 1),
-    ball = { x: 25.0, z: 2.7, h: 0, vx: 0, vz: 0, vh: 0, turn: 0 };
+    ball = { x: 13.0, z: 4.2, h: 0, vx: 0, vz: 0, vh: 0, turn: 0 };
   let who = 0, // the boy whose ball it is now
     hers = false, // she has it at her feet
     cool = 0,
