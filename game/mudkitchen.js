@@ -294,6 +294,24 @@ export function mudKitchen(S, o) {
     sfx.splash(0.3);
   });
 
+  /* the cooking plates: two round slices of a log above the oven (Oscar, 2026-12-24: "the stove in the mud kitchen needs like
+     two circular pieces of wood on top as cooking pits"). A cake out of the oven comes to stand on the right one */
+  const PLATES = [0.265, 0.685];
+  for (const x of PLATES) {
+    const disc = (r, h, m) => {
+      const q = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.03, 36), m);
+      q.position.set(x, TOP + h, 0.05);
+      q.castShadow = q.receiveShadow = true;
+      root.add(q);
+    };
+    // (bark, the pale wood, and two rings in it)
+    disc(0.18, 0.045, paper('#6f4c33'));
+    disc(0.153, 0.05, paper('#ecd2a2'));
+    disc(0.1, 0.053, paper('#c08f5c'));
+    disc(0.075, 0.056, paper('#ecd2a2'));
+    disc(0.03, 0.059, paper('#c08f5c'));
+  }
+
   /* the oven and its cakes */
   const oven = part(0.475, 0.06, D / 2, card(OVEN, 'modder-oven', 0.82)),
     glow = new THREE.Mesh(
@@ -313,7 +331,7 @@ export function mudKitchen(S, o) {
       'taart|' + v
     )
   );
-  const shelf = { x: o.x + 0.48, y: y + TOP + 0.02, z: o.z + 0.07, tilt: 0, front: true };
+  const shelf = { x: o.x + PLATES[1], y: y + TOP + 0.06, z: o.z + 0.07, tilt: 0, front: true };
   tap(oven, () => {
     if (bake >= 0) return;
     bake = 0;
