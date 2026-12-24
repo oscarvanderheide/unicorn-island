@@ -48,7 +48,7 @@ export const KID = {
 };
 /** what the stall sells, per slot (the ids of quest.js SHOP) */
 export const WEAR = {
-  head: ['strik', 'krans', 'hoed', 'kroon', 'pet', 'feesthoed', 'muts', 'kattenoren', 'heksenhoed', 'piraat'],
+  head: ['strik', 'krans', 'hoed', 'kroon', 'pet', 'feesthoed', 'muts', 'kattenoren', 'heksenhoed'],
   neck: ['ketting', 'sjaal'],
   hand: ['knuffel', 'ballon', 'beer', 'toverstaf'],
   dress: [
@@ -58,6 +58,7 @@ export const WEAR = {
     'onesie',
     'verband',
     'kerstpak',
+    'piraat',
     'jurkstip',
     'jurkbloem',
     'jurkster',
@@ -134,6 +135,7 @@ export const dollLook = (who, wear) => {
 
 const DRESS = {
   kerstpak: ['#D63343', '#FFF9ED'],
+  piraat: ['#35456B', '#EBC35E'],
   jurkgeel: ['#F7D04A', '#DDA92A'],
   jurkblauw: ['#7CC4EE', '#4E9CD4'],
   jurkstip: ['#E8505B', '#C23A48'],
@@ -723,7 +725,48 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
 /* ---------- pieces every view shares ---------- */
 const shoe = (g, col, [x, y], rx, toe) => piece(g, col, toe ? E(x + 5, y - 3, 7.5, rx) : E(x + 5, y + 6, rx, 7.5));
 /** the dress, a little A, with a band at the hem; a bought dress is another colour, the rainbow one is six strips */
-function dress(g, o, cx, wear) {
+function dress(g, o, cx, wear, back = false) {
+  cloth(g, o, cx, wear);
+  if (wear.dress === 'piraat' && !back) pirateCoat(g, o, cx);
+}
+/** the pirate's coat stands open over a striped shirt, with a belt and a gold buckle (over a dress and over a boy's shirt) */
+function pirateCoat(g, o, cx) {
+  const y = waistOf(o),
+    x0 = o.neck - 1,
+    open = P([
+      [cx - 9, x0],
+      [cx + 9, x0],
+      [cx + 12, y],
+      [cx - 12, y]
+    ]);
+  piece(g, '#FFF9ED', open, 0.3);
+  if (g.colour) {
+    g.save();
+    g.beginPath();
+    open(g);
+    g.clip();
+    for (let q = x0 + 9; q < y; q += 10) ink(g, '#D63343', C(cx - 20, q, cx + 20, q, 2.4));
+    g.restore();
+  }
+  piece(g, '#6E4126', C(cx - 19, y, cx + 19, y, 4.5), 0.5);
+  piece(g, GOLD, C(cx - 3, y, cx + 3, y, 6.5), 0.4);
+}
+/** the pirate's wooden leg, instead of the leg from `a` (the hip) to `b` (the foot): her knee in a cuff, a peg below it */
+function pegLeg(g, o, a, b, skin, far = false) {
+  const n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+    len = Math.min(n * 0.6, 24),
+    at = d => [b[0] + ((a[0] - b[0]) * d) / n, b[1] + ((a[1] - b[1]) * d) / n],
+    end = at(-6);
+  piece(g, skin, C(...a, ...at(len), 8));
+  piece(g, far ? '#8D6A48' : '#B57E50', C(...at(len), ...end, 7, 4));
+  piece(g, far ? '#5A3D2A' : '#6E4126', C(...at(len + 2), ...at(len - 3), 9.5), 0.4);
+}
+/** the pirate's eyepatch over the eye at (x, y), its band up under the hat on both sides */
+function patch(g, x, y, from, to) {
+  line(g, '#2E3350', 2.6, [from, [x, y - 4], to]);
+  piece(g, '#2E3350', E(x, y, 9, 9.5), 0.5);
+}
+function cloth(g, o, cx, wear) {
   if (o.boy && !ones(wear)) {
     shirt(g, o, cx, wear);
     return;
@@ -1214,27 +1257,32 @@ function headwear(g, kind, hx, hy, r, side) {
       ])
     );
   }
-  if (kind === 'piraat') {
-    // the pirate hat out of the chest on the palm island: dark blue, turned up, a cream edge and a skull with a pink bow
-    const b = hy - r * 0.6,
-      w = r + 15,
-      up = y => [
-        [hx - w, b + 2 + y],
-        [hx - w * 0.72, b - 20 + y],
-        [hx - w * 0.3, b - 38 + y],
-        [hx, b - 43 + y],
-        [hx + w * 0.3, b - 38 + y],
-        [hx + w * 0.72, b - 20 + y],
-        [hx + w, b + 2 + y],
-        [hx, b - 7 + y]
+  if (kind === 'piraathoed') {
+    // the pirate's hat (part of the outfit out of the chest on the palm island): tall, dark blue, its brim turned up to two
+    // points with a gold edge, a skull with a pink bow, and a red feather
+    const b = hy - r * 0.56,
+      w = r + 13,
+      top = Math.min(56, b - 9),
+      rim = [
+        [hx - w, b - 12],
+        [hx - w * 0.62, b - top * 0.56],
+        [hx - w * 0.26, b - top * 0.92],
+        [hx, b - top],
+        [hx + w * 0.26, b - top * 0.92],
+        [hx + w * 0.62, b - top * 0.56],
+        [hx + w, b - 12],
+        [hx + w * 0.55, b + 3],
+        [hx, b - 3],
+        [hx - w * 0.55, b + 3]
       ];
-    piece(g, '#F6E7C3', S(up(0)), 0.9);
-    piece(g, '#35456B', S(up(0).map(([x, y]) => [hx + (x - hx) * 0.9, b - 14 + (y - b + 14) * 0.8])), 0.4);
+    piece(g, '#D63343', S([[hx - w * 0.45, b - 20], [hx - w * 0.78, b - top * 0.72], [hx - w * 0.62, b - top * 1.02], [hx - w * 0.3, b - top * 0.8]]), 0.7);
+    piece(g, GOLD, S(rim), 0.9);
+    piece(g, '#35456B', S(rim.map(([x, y]) => [hx + (x - hx) * 0.89, b - top * 0.4 + (y - b + top * 0.4) * 0.84])), 0.4);
     const sx = hx + (side ? 6 : 0),
-      sy = b - 24;
-    piece(g, '#FFFDF7', U(E(sx, sy, 8.5, 7.5), E(sx, sy + 7, 5, 4)), 0.4);
-    ink(g, '#35456B', U(E(sx - 3.2, sy + 1, 2, 2.4), E(sx + 3.2, sy + 1, 2, 2.4)));
-    piece(g, '#F58DB9', U(E(sx - 5, sy - 8, 5, 3.4, 0.4), E(sx + 5, sy - 8, 5, 3.4, -0.4)), 0.4);
+      sy = b - top * 0.46;
+    piece(g, '#FFFDF7', U(E(sx, sy, 10, 9), E(sx, sy + 8.5, 6, 4.5)), 0.4);
+    ink(g, '#35456B', U(E(sx - 3.8, sy + 1, 2.5, 3), E(sx + 3.8, sy + 1, 2.5, 3)));
+    piece(g, '#F58DB9', U(E(sx - 6, sy - 10, 6, 4, 0.4), E(sx + 6, sy - 10, 6, 4, -0.4)), 0.4);
   }
   if (kind === 'feesthoed') {
     // a party hat: a blue cone with pink bands and a gold bobble
@@ -1369,7 +1417,7 @@ function headwear(g, kind, hx, hy, r, side) {
 
 /** a thing to wear on its own, for the shop's rack: drawn in the middle of a 120 x 120 canvas */
 export function drawWearIcon(g, id) {
-  if (id === 'verband' || id === 'kerstpak') {
+  if (id === 'verband' || id === 'kerstpak' || id === 'piraat') {
     g.save();
     g.translate(5, -17);
     g.scale(0.55, 0.55);
@@ -1378,7 +1426,7 @@ export function drawWearIcon(g, id) {
     return;
   }
   if (WEAR.head.includes(id)) {
-    const hy = { kroon: 104, hoed: 92, krans: 96, pet: 92, feesthoed: 104, muts: 94, kattenoren: 100, heksenhoed: 96, piraat: 98 };
+    const hy = { kroon: 104, hoed: 92, krans: 96, pet: 92, feesthoed: 104, muts: 94, kattenoren: 100, heksenhoed: 96 };
     // (the small ones drawn larger, so the card is not mostly empty)
     const k = { feesthoed: 1.8, kattenoren: 1.5 }[id] || 1;
     g.save();
@@ -2113,8 +2161,9 @@ function kidSide(g, o, R, wear, eyes) {
     if (boy && !R.kneel) shortLeg(g, R.hipF, R.footF, true);
   });
   const nearLeg = straight(() => {
-    piece(g, sk, C(...R.hipN, ...R.footN, legR));
-    shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel);
+    if (wear.dress === 'piraat') pegLeg(g, o, R.hipN, R.footN, sk);
+    else piece(g, sk, C(...R.hipN, ...R.footN, legR));
+    if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel);
     if (boy && !R.kneel) shortLeg(g, R.hipN, R.footN, false);
   });
   if (on) tail(g, cx - 18, o.hem - 14, 1, on);
@@ -2178,7 +2227,8 @@ function kidSide(g, o, R, wear, eyes) {
   // (her eyes shut in the hug)
   const look = R.around ? 'shut' : R.think && eyes === 'open' ? 'up' : eyes;
   eyeAt(g, cx + 28, hy + 6, 5, look);
-  eyeAt(g, cx + 8, hy + 6, 4.3, look);
+  if (wear.dress === 'piraat') patch(g, cx + 8, hy + 6, [cx - 22, hy - 14], [cx + 34, hy - 12]);
+  else eyeAt(g, cx + 8, hy + 6, 4.3, look);
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx + 36, hy + 20, 8, 5.5));
   ink(g, o.cheek || 'rgba(240,120,140,.35)', E(cx + 2, hy + 20, 6, 4.5));
   if (R.think) {
@@ -2239,7 +2289,13 @@ function kidFB(g, o, R, wear, eyes, back) {
   // seen from the front her ponytail or her long hair peeks out beside her head; it swings as she walks
   if (!back) hairFrontBehind(g, ho, R);
   // legs: the one that steps lifts its foot a little
-  for (const [sx, l] of R.legs) {
+  for (const [i, [sx, l]] of R.legs.entries()) {
+    // (the wooden one is the same leg seen from the front and from behind)
+    if (wear.dress === 'piraat' && i === (back ? 0 : 1)) {
+      pegLeg(g, o, [cx + sx + hip, thigh], [cx + sx, o.foot - 2 - l], back ? o.skin2 : o.skin, back);
+      if (boy) shortLeg(g, [cx + sx + hip, thigh - 4], [cx + sx, o.foot - 2 - l], back);
+      continue;
+    }
     piece(
       g,
       on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin,
@@ -2265,7 +2321,7 @@ function kidFB(g, o, R, wear, eyes, back) {
     const k = hip / (thigh - o.neck);
     g.transform(1, 0, k, 1, -k * o.neck, 0);
   }
-  dress(g, o, cx, wear);
+  dress(g, o, cx, wear, back);
   if (hip) g.restore();
   if (!back) {
     if (!boy) collar(g, o, cx);
@@ -2342,7 +2398,8 @@ function kidFB(g, o, R, wear, eyes, back) {
   if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
   hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
   const look = R.think && eyes === 'open' ? 'up' : eyes;
-  eyeAt(g, cx - 14, hy + 8, 5, look);
+  if (wear.dress === 'piraat') patch(g, cx - 14, hy + 8, [cx - 34, hy - 10], [cx + 26, hy - 16]);
+  else eyeAt(g, cx - 14, hy + 8, 5, look);
   eyeAt(g, cx + 14, hy + 8, 5, look);
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx - 25, hy + 20, 7.5, 5));
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx + 25, hy + 20, 7.5, 5));
@@ -2442,7 +2499,7 @@ function hatOn(g, wear, x, y, r, side) {
   if (!wear.head) return;
   if (!wear.lik) return headwear(g, wear.head, x, y, r, side);
   // (the tall ones have less room above them on her card)
-  const up = { feesthoed: 6, heksenhoed: 8, kroon: 14, muts: 12, kerstmuts: 16 }[wear.head] ?? 18;
+  const up = { feesthoed: 6, heksenhoed: 8, kroon: 14, muts: 12, kerstmuts: 16, piraathoed: 4 }[wear.head] ?? 18;
   g.save();
   g.translate(x, y - up);
   g.rotate(0.2);
@@ -2667,6 +2724,7 @@ function scanPatient(g, o, wear, eyes, fitted) {
 /** draw a sister: who 'anna' | 'fenna'; f is the walk drawing (1..WALK) when pose is 'walk' */
 export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = NONE, eyes = 'open', look } = {}) {
   if (wear?.dress === 'kerstpak') wear = { ...wear, head: 'kerstmuts' };
+  if (wear?.dress === 'piraat') wear = { ...wear, head: 'piraathoed' };
   if (pose === 'mri' || pose === 'mriCoil')
     return scanPatient(g, dollOf(who, look), wear || NONE, eyes, pose === 'mriCoil');
   const bm = /^bed([LR])([0-2])?$/.exec(pose || ''),

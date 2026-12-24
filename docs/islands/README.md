@@ -12,6 +12,7 @@ stands where now. **Read it before you change anything there, and keep it as it 
 | `regenboog` | the candy island (being rebuilt) | [regenboog.md](regenboog.md) | the boat and the seven rings |
 | `kasteel` | the castle | [kasteel.md](kasteel.md) | only by air |
 | `sneeuw` | the snow island, a bonus | [sneeuw.md](sneeuw.md) | only by air |
+| `palm` | the palm island, a bonus | [palm.md](palm.md) | the boat, after the candy island |
 | `duikboot` | the submarine, a bonus | [duikboot.md](duikboot.md) | only by air |
 | `verkeer` | the traffic town, a bonus | [verkeer.md](verkeer.md) | only by air |
 | `ziekenhuis` | the hospital with the scanner, a secret | [ziekenhuis.md](ziekenhuis.md) | only by air |
@@ -20,8 +21,8 @@ stands where now. **Read it before you change anything there, and keep it as it 
 The files ending in `-plan.md` tell how a part was designed and built. The island's page names the ones that still hold.
 Earlier layouts are in [history](../history/).
 
-**Jetties and the boat** (`boat.js`, `jetty.js`): the village, the forest, the meadow, the beach and the candy island have a jetty for the boat; the
-castle and the bonus islands have none (the submarine's jetty is only for the submarine). If she stands on any of these jetties, anywhere on
+**Jetties and the boat** (`boat.js`, `jetty.js`): the village, the forest, the meadow, the beach and the candy island have a jetty for the boat, and so has the palm island; the
+castle and the other bonus islands have none (the submarine's jetty is only for the submarine). If she stands on any of these jetties, anywhere on
 the planks, the boat rows in from the sea to fetch her. It comes to the beach as soon as it has its oar, to the other islands only
 once she has been on the candy island, so it never turns up before the story has given it. A jetty's planks need a floor that comes
 before any floor that says "no ground here" (a stream, the sea beside the farm), or she cannot walk out to the boat.

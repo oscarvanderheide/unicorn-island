@@ -1,7 +1,8 @@
 // The palm island: a small sandy island far south in the sea, at the west end of the row of sandbanks by the candy island.
 // Only the boat goes there (jetty.js, boat.js). A pirate's hideaway: an old striped sail hung between two palms, and in its
-// shade the chest with the pirate hat. A first rough version, to look at.
-//   the chest   a tap: she walks to it, it opens, and the hat is hers (kids.js `piraat`). After that a tap opens and shuts it
+// shade the chest with the pirate's outfit.
+//   the chest   a tap: she walks to it, it opens, and the pirate's outfit is hers (kids.js `piraat`: hat, eyepatch, coat,
+//               wooden leg). After that it shuts and opens, and opening it puts the outfit on her or her sister again
 import { THREE, paper, slab, card, blob, ribbon, whiteEdge, edgeMat } from './kit.js';
 import { palm } from './beach.js';
 import { CHEST } from './beach2.js';
@@ -23,12 +24,12 @@ export default {
     root.add(slab(LAND, H, 0.32, P('#f7e6bf'), whiteEdge));
     root.add(slab(GREEN, H + 0.02, 0.03, P('#b9c98a'), whiteEdge));
     S.sea({ land: [RIM], x0: -16, x1: 16, z0: -13, z1: 13, deep: [120, 100, 0, 0], fine: 1.8 });
-    jetty(S, 'palm', [6.5, 1.0], [1, 0.3], -0.2);
+    jetty(S, 'palm', [7.1, 1.2], [1, 0.3], -0.2);
     S.floor(H, LAND);
     S.floor(SHORE, RIM, 0.22);
 
     // the way feet go: from the jetty to the shade
-    const way = ribbon([[5.6, 0.8], [3.4, 0.9], [1.2, 0.1], [-0.5, -0.3]], 0.6, 1304);
+    const way = ribbon([[5.05, 0.8], [3.4, 0.9], [1.2, 0.1], [-0.5, -0.3]], 0.6, 1304);
     root.add(slab(way, H + 0.012, 0.012, P('#ecd3a0'), whiteEdge));
 
     // the grove: two palms that carry the sail, a small one behind, one alone by the west shore
@@ -59,15 +60,17 @@ export default {
     chest.x = S.at(C)[0];
     chest.z = S.at(C)[1];
     let open = false;
-    const has = () => S.closet.owns('piraat');
     chest.onTap = () => {
       const at = S.at([C[0] + 1.0, C[1] + 0.35]);
       S.walkThen(at[0], at[1], () => {
         girl.face = -1;
         open = !open;
         chest.setFrame(open ? 2 : 0);
+        if (!open) return sfx.thud();
         sfx.chime();
-        if (open && !has()) S.closet.buy('piraat');
+        if (!S.closet.owns('piraat')) S.closet.buy('piraat');
+        else if (!S.closet.wearing('piraat')) S.closet.put('piraat');
+        S.save();
       });
     };
     return {
