@@ -36,6 +36,7 @@ import { skyStar, MAMA_KEY } from './loststar.js';
 import { E, U, P, C, piece, ink, line } from './cut.js';
 import { starPull } from './starpull.js';
 import { partyNight } from './party.js';
+import { partyTrain } from './partytrain.js';
 
 /** the witch on her broom, for a thought bubble */
 const WITCH_FLYING = {
@@ -1038,7 +1039,18 @@ export function mamaFlies(S, onIsland, hill, table) {
   };
   /* the star comes out of the icing: hers to do (starpull.js). She to its left, her sister to its right, her baby in front */
   const pull = starPull(S, star, () => starAt()),
-    party = partyNight(S, hill, table, landAt);
+    party = partyNight(S, hill, table, landAt),
+    train = partyTrain(S, hill, party);
+  party.after = () => train.clear();
+  // down from the cake: by train (partytrain.js), and then the cake folds up by itself, a sigh, with nobody on it
+  const rideDown = () =>
+    train.ride(() =>
+      hill.down(() => {
+        if (!sis()) return;
+        if (fell()) zusDown = { pts: [], hatch: null };
+        else sisterHome(S, me, -1);
+      }, true)
+    );
   let pulling = null,
     popH = 0;
   film.touch = (d, x, y) => pull.touch(x, y);
@@ -1214,6 +1226,7 @@ export function mamaFlies(S, onIsland, hill, table) {
       film: t >= 0,
       pull: pulling ? pull.state() : null,
       party: party.state(),
+      train: train.state(),
       t: +t.toFixed(1),
       film2: t2 >= 0,
       t2: +t2.toFixed(1),
@@ -1238,6 +1251,19 @@ export function mamaFlies(S, onIsland, hill, table) {
       if (S.gear.sawMama || S.gear.babyFell || S.quest.stage !== 'baby' || !S.uni || S.uni.away) return false;
       startPull();
       return true;
+    },
+    /** (for a test: the train at once, from the tall cake, her baby in the bowl already) */
+    trainNow() {
+      const [px, pz] = topXZ();
+      hill.tall();
+      sisterCome(S, me, [px + 0.5, pz]);
+      [girl, S.zus()].forEach((f, i) => {
+        if (!f) return;
+        f.x = px + (i ? 0.5 : -0.1);
+        f.z = pz;
+        f.floatY = f.y = topY();
+      });
+      rideDown();
     },
     /** (for a test: on to this second of the first film) */
     seek(to) {
@@ -1581,11 +1607,7 @@ export function mamaFlies(S, onIsland, hill, table) {
         else if (u) u.busy = false;
         if (S.playing() === film) S.stopPlay();
         if (hill?.lifts)
-          hill.down(() => {
-            if (!sis()) return;
-            if (fell()) zusDown = { pts: [], hatch: null };
-            else sisterHome(S, me, -1);
-          });
+          rideDown();
       }
     }
   };

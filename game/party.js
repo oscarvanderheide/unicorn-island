@@ -64,17 +64,19 @@ const BOWL = {
     );
   }
 };
-// who comes, where from and where to: [name, from, to, delay, its drawing when it is glad], in steps from the cake's middle: a half
-// circle round its front, the bowl and the bear in the gap on the left
+// who comes, where from and where to: [name, from, to, delay, its drawing when it is glad], in steps from the cake's middle: close
+// groups to the left and the right of it, the front open where she walks
 const GUESTS = [
-  ['suikerspin', [-6.9, -6.4], [-7.6, 0.4], 0.8],
-  ['aapje', [-6.6, -5.6], [-6.4, 2.2], 0.35, 1],
-  ['lollyslak', [-2.6, -2.2], [-1.7, 4.3], 0.65],
-  ['spekschaap1', [2.2, -2.4], [0.5, 4.5], 0, 3],
-  // (the parrot drums to the tune)
-  ['papegaai', [6.0, -6.6], [2.5, 4.1], 0.45, 1],
-  ['flamingo', [5.2, -5.6], [4.3, 3.1], 0.2],
-  ['alpaca', [6.4, -6.2], [5.7, 1.5], 0.5, 3]
+  // by the bowl, left of the bear: the candyfloss lady, the monkey at her cart, the snail
+  ['suikerspin', [-6.9, -6.4], [-7.9, -1.0], 0.8],
+  ['aapje', [-6.6, -5.6], [-7.0, -0.2], 0.35, 1],
+  ['lollyslak', [-6.2, -6.0], [-7.9, 0.7], 0.65],
+  // close by the cake on its right: the sheep, and the parrot who drums to the tune
+  ['spekschaap1', [2.2, -2.4], [2.75, 1.5], 0, 3],
+  ['papegaai', [6.0, -6.6], [3.6, 2.0], 0.45, 1],
+  // and behind those two, the tall ones
+  ['flamingo', [5.2, -5.6], [5.0, 0.7], 0.2],
+  ['alpaca', [6.4, -6.2], [6.0, 0.2], 0.5, 3]
 ];
 
 /** cake: foldcake.js; table: partytable.js; land: () => [x, z] where the baby lands (the world's measure) */
@@ -358,6 +360,11 @@ export function partyNight(S, cake, table, land) {
       ])
         S.confetti(cx + dx, y, cz + 0.6, CONFETTI, 26, undefined, 3.4);
     },
+    /** they cheer and wave again (the train goes by) */
+    wave() {
+      cheer = Math.max(cheer, 4);
+      S.shared.cubsCheer = 4;
+    },
     hatsDown() {
       for (const q of hats) q.t = -q.i * 0.45;
     },
@@ -373,6 +380,7 @@ export function partyNight(S, cake, table, land) {
       S.confetti(x, 0.7, z + 0.2, ['#fffaf2', '#ffffff', '#f6ece2'], 34, undefined, 3);
     },
     clear() {
+      me.after?.();
       setHere(false);
       if (bearOver) bearTo(false);
       bowlOn(false);

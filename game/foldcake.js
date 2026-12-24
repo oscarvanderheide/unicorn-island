@@ -518,14 +518,15 @@ export function foldingCake(S, x, z, bearAt, mama) {
       after = null;
     }
   };
-  function down(then) {
+  /** empty: the girls have left it another way (the train), it folds up by itself */
+  function down(then, empty = false) {
     after = then;
     state = 'fold';
     floor.off = true;
     downToy.ph = 'fold';
-    t = 0;
+    t = empty ? HOLD - 0.4 : 0;
     Object.assign(downToy.shot, { span: 17, ly: 2.0 });
-    riders = riding();
+    riders = empty ? [] : riding();
     for (const q of riders) {
       settle(q.f);
       // (the floor under them is gone from now on, and the first step down comes a frame later)
@@ -558,6 +559,17 @@ export function foldingCake(S, x, z, bearAt, mama) {
       return [p.x, p.y, p.z + 0.02, mix(0.95, 1.5, s), (lean * 10) / 7];
     },
     down,
+    /** at once tall (a test, and a story point on its top) */
+    tall() {
+      rest.fill(1);
+      ks.fill(1);
+      vs.fill(0);
+      grown = 1;
+      size = BIG;
+      state = 'up';
+      pose();
+      floor.off = false;
+    },
     reachFor,
     bear,
     state: () => ({
