@@ -9,7 +9,7 @@
 //   hatcher     plays a show on a figure: bits of shell that fall and fold away, the glow behind it, the knocks
 import { THREE, card, paper } from './kit.js';
 import { E, P, U, piece, ink, line } from './cut.js';
-import { coat, frontEars, frontFace } from './figures.js';
+import { FIGS, coat, frontEars, frontFace } from './figures.js';
 import { glowTex } from './beach.js';
 
 const SHELL = '#fbf5ea',
@@ -248,7 +248,10 @@ const D = {
   bareright: { head: 1, bits: 2, bare: true, side: 1 },
   bareshut: { head: 1, bits: 2, bare: true, look: 'shut' },
   duck: { head: 0.55, bits: 2, bare: true, look: 'shut' },
-  empty: { bits: 2, bare: true, gone: true }
+  empty: { bits: 2, bare: true, gone: true },
+  // (the empty shell in two cards, while she leaps up out of it between them: its front, and the inside of its back)
+  cup: { bits: 2, bare: true, gone: true, part: 'front' },
+  back: { bits: 2, bare: true, gone: true, part: 'back' }
 };
 export const POSES = Object.keys(D);
 const HEAD = 0.76; // (her head in the egg against the baby's own drawing, both in drawing units)
@@ -280,8 +283,14 @@ export const HATCHEGG = {
       hy = 104 - up * 56,
       lid = o.head === undefined ? o.lift || 0 : Math.max(3, 82 - hy);
     // the inside: the back of the shell, warm light in it
-    piece(g, INSIDE, U(P(lower), E(62, 74, 39.5, 9)));
-    ink(g, WARM, E(62, 78, 35, 9));
+    if (o.part !== 'front') {
+      piece(g, INSIDE, U(P(lower), E(62, 74, 39.5, 9)));
+      ink(g, WARM, E(62, 78, 35, 9));
+    }
+    if (o.part === 'back') {
+      g.restore();
+      return;
+    }
     if (!o.gone) ink(g, '#ffd46e', E(62, 92, 31, 19)); // (light, not a dark hole: with two spots over it that was a laughing mouth)
     const lidAt = draw => {
       g.save();
@@ -462,10 +471,17 @@ export const SHOWS = {
   }
 };
 
+const BABY_UNIT = FIGS.baby.size / FIGS.baby.h,
+  CROUCH = 0.2,
+  FLY = 0.95;
+/** when she is down on the ground, and when the whole leap is over, in seconds from its start */
+export const LEAP_DOWN = CROUCH + FLY,
+  LEAP = LEAP_DOWN + 0.8;
 const G = 5.5; // (bits of card, not stones: they fall a little slower)
 /** plays a show on the figure `f` (made from HATCHEGG). o: { unit (how big a drawing unit is in the world), lift (how far a
  *  bit falls: the ground under the egg's foot), add(mesh) puts one in the world, sfx, keep (the bits stay lying), lit
- *  (a bit's own light, so that it shows at night), back (the glow stands this far behind it) } */
+ *  (a bit's own light, so that it shows at night), back (the glow stands this far behind it), behind
+ *  (a second figure from HATCHEGG: the back of the shell while she leaps out) } */
 export function hatcher(f, o) {
   const { sfx } = o,
     bits = [];
@@ -527,7 +543,81 @@ export function hatcher(f, o) {
     }
     bits.length = 0;
   };
+  /* her leap out of the shell. She comes up from inside it, between its back and its front: crouched where her head just
+     went down, then up in one stretch, over the edge only when her hooves are clear of it, down in front, a soft bend of
+     the knees, and then her card turns side on. All of it moves every frame, not in the steps the drawings change in */
+  let leap = null;
+  // (a card that glows by itself: its light goes with its new drawing at once, or it is dark for a moment)
+  const lights = q => {
+    if (q.mat.emissiveMap) q.mat.emissiveMap = q.mat.map;
+  };
+  const leapStep = dt => {
+    const L = leap,
+      b = L.baby,
+      U = o.unit * L.k,
+      ease = q => q * q * (3 - 2 * q),
+      mix = (a, c, q) => a + (c - a) * Math.max(0, Math.min(1, q)),
+      s0 = (HEAD * U) / BABY_UNIT,
+      face = 106 * BABY_UNIT * s0; // (how high her face is over her hooves)
+    L.t += dt;
+    const y0 = f.g.position.y,
+      low = q => y0 + 76.8 * U - 0.05 * q - face * mix(0.72, 0.64, q),
+      p = Math.min(1, (L.t - CROUCH) / FLY),
+      after = L.t - LEAP_DOWN;
+    let sx, sy, y, h = 0;
+    if (p <= 0) {
+      const q = ease(Math.max(0, L.t) / CROUCH);
+      [sx, sy, y] = [mix(0.85, 0.9, q), mix(0.72, 0.64, q), low(q)];
+    } else {
+      const top = y0 + 78 * U + 0.07; // (just clear of the edge: higher, and her head left the picture)
+      y = p < 0.42 ? mix(low(1), top, Math.sin((p / 0.42) * (Math.PI / 2))) : mix(top, L.to[1], ((p - 0.42) / 0.58) ** 2);
+      sx = mix(0.9, 1, p / 0.45);
+      sy = p < 0.14 ? mix(0.64, 1.1, ease(p / 0.14)) : mix(1.1, 1, (p - 0.14) / 0.35);
+      h = p < 0.32 ? 0 : (p - 0.32) / 0.68;
+      h = h * (1.6 - 0.6 * h);
+    }
+    if (after > 0) {
+      const q = Math.sin(Math.min(1, after / 0.3) * Math.PI) * 0.16,
+        w = Math.max(0, Math.min(1, (after - 0.42) / 0.32));
+      sy = 1 - q;
+      sx = (1 + q * 0.7) * Math.max(0.06, Math.abs(Math.cos(w * Math.PI)));
+      if (w >= 0.5 && b.view !== 'side') {
+        b.view = 'side';
+        b.face = L.face;
+        b.setFrame(0, 'side');
+        lights(b);
+        b.mesh.scale.x = L.face;
+      }
+    }
+    const s = mix(s0, L.size, p);
+    b.g.scale.set(s * sx, s * sy, s);
+    b.x = mix(f.x, L.to[0], h);
+    b.z = mix(f.z - 0.03, L.to[2], h);
+    b.y = b.floatY = y;
+    if (L.t >= LEAP) {
+      b.g.scale.setScalar(L.size);
+      leap = null;
+    }
+  };
   const me = {
+    /** baby: her figure; to: [x, y, z] where she lands; size: how big she is there; face: which way she then looks */
+    leap(baby, to, size, face = 1) {
+      leap = { baby, to, size, face, t: 0, k: f.g.scale.x };
+      pose = 'cup';
+      f.setFrame(me.frame());
+      lights(f);
+      baby.with = f;
+      baby.walking = false;
+      baby.hop = baby.hopV = 0;
+      baby.view = 'front';
+      baby.setFrame(0, 'front');
+      baby.g.visible = true;
+      leapStep(0);
+      // (there in this same frame, or she is seen for one frame where she was last)
+      baby.g.position.set(baby.x, baby.y, baby.z);
+      baby.g.rotation.copy(f.g.rotation);
+    },
+    leaping: () => !!leap,
     pose: () => pose,
     on: () => t >= 0,
     t: () => t,
@@ -558,6 +648,16 @@ export function hatcher(f, o) {
     bits: () => bits,
     out: () => t >= 0 && t >= show.out,
     step(dt) {
+      if (leap) leapStep(dt);
+      const back = o.behind;
+      if (back) {
+        back.g.visible = f.g.visible && pose === 'cup';
+        back.x = f.x;
+        back.z = f.z - 0.06;
+        back.y = back.floatY = f.floatY;
+        back.with = f;
+        back.g.scale.copy(f.g.scale);
+      }
       if (t >= 0) {
         t += dt;
         while (at < show.beats.length && t >= show.beats[at][0]) {

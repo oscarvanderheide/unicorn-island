@@ -18,6 +18,13 @@ export default async function (t) {
     await t.sleep(1500);
     ok(await until('!!window.__p', 30), 'the very start');
     await t.sleep(5500);
+    if (has('leap')) {
+      // (frame by frame: the leap)
+      await t.sleep(6100);
+      const l = await film(t, { every: 0.1, n: 48, crop: [265, 0, 220, 170], cols: 8, scale: 1 });
+      await l.save(name('leap-dream'));
+      return;
+    }
     await t.sleep(700); await t.shot(name('dream-0')); await t.sleep(1500); await t.shot(name('dream-1')); await t.sleep(600);
     const r = await film(t, { every: 0.45, n: 24, crop: [265, 0, 220, 170], cols: 7, scale: 1 });
     await r.save(name('dream'));
@@ -36,7 +43,7 @@ export default async function (t) {
     const r = await film(t, { every: 0.7, n: 30, crop: [0, 0, 750, 313], cols: 5, scale: 0.5, info: `__p.toy('summit').t` });
     await r.save(name('light'));
   }
-  if (['sun', 'egg', 'hug', 'slide', 'stills'].some(has)) {
+  if (['sun', 'egg', 'hug', 'slide', 'stills', ...(has('dream') ? [] : ['leap'])].some(has)) {
     await open();
     ok(await t.ev(`__p.storyPoint('The mountain: the egg up to the nest on the top')`), 'the mountain');
     await t.sleep(4000);
@@ -62,6 +69,12 @@ export default async function (t) {
     if (has('stills')) {
       ok(await until(`__p.toy('summit').going`, 30), 'the stars');
       for (const at of [7, 14]) { await until(`__p.toy('summit').t >= ${at}`, 30); await t.shot(name('stars' + at)); }
+    }
+    if (has('leap')) {
+      await until(`__p.toy('nest').t >= 18.2`, 60);
+      const l = await film(t, { every: 0.1, n: 24, crop: [235, 30, 280, 250], cols: 8, scale: 0.8, info: `__p.toy('nest').t` });
+      await l.save(name('leap'));
+      return;
     }
     if (has('egg')) {
       ok(await until(`__p.toy('nest').t >= 4`, 20), 'first knock');

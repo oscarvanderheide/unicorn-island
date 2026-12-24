@@ -125,7 +125,7 @@ a second agent's ideas were turned down. What was decided, and what was built th
   **How it hatches** (2026-12-24): one set of drawings,
   `hatchegg.js` (sheet: `hatching.html`), for the nest and, shorter, for the dream. A crack runs on through the shell with each
   knock, two bits fall out, her face looks out (her own two eyes), a horn comes through the top, she stands up with the top of the shell for a hat,
-  shakes it off and jumps out; no flash, no burst of confetti. The shell folds away: the nest is empty. Then the hug, **in turns**: the
+  shakes it off, crouches in the shell and leaps out of it (`leap` in `hatchegg.js`: up between the shell's back and front, over the edge, a soft landing, then her card turns side on); no flash, no burst of confetti. The shell folds away: the nest is empty. Then the hug, **in turns**: the
   baby trots to the girl, who goes down on her knees with her arm round its neck while it leans into her, and then to her
   sister; who is not hugging waits with her hands together.
 - **The look up**: then the camera looks out east with them, low, at the stars and the castle far off with a warm
