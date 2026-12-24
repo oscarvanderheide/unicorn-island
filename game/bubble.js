@@ -64,6 +64,30 @@ function drawPompoen(g) {
   ]);
   ink(g, 'rgba(255,255,255,.3)', E(70, 86, 10, 18, 0.4));
 }
+/** the big pumpkin sitting on the bridge, from rail to rail: nobody gets past (set-hol.js) */
+function drawPompoenBrug(g) {
+  const wood = '#C99B62',
+    wood2 = '#A97A4E';
+  for (const x of [16, 204]) piece(g, wood2, C(x, 96, x, 168, 6, 6), 0.5);
+  piece(g, wood2, C(16, 108, 204, 108, 4, 4), 0.4);
+  g.save();
+  g.translate(27, 0);
+  g.scale(0.83, 0.83);
+  drawPompoen(g);
+  g.restore();
+  for (let i = 0; i < 8; i++)
+    piece(
+      g,
+      i % 2 ? wood : '#D6AC76',
+      P([
+        [6 + i * 26, 142],
+        [30 + i * 26, 142],
+        [30 + i * 26, 164],
+        [6 + i * 26, 164]
+      ]),
+      0.4
+    );
+}
 /** the castle's tower far off, a warm light at its top: the place she wants to go */
 function drawKasteel(g) {
   const wall = '#F6E7D8',
@@ -431,6 +455,7 @@ export const THOUGHTS = {
   roeispanen: { w: 200, h: 170, draw: drawRoeispanen, frames: 1, size: 0.5 },
   nacht: { w: 220, h: 180, draw: drawNacht, frames: 1, size: 0.55 },
   pompoen: { w: 200, h: 170, draw: drawPompoen, frames: 1, size: 0.5 },
+  pompoenbrug: { w: 220, h: 180, draw: drawPompoenBrug, frames: 1, size: 0.5 },
   kasteel: { w: 200, h: 220, draw: drawKasteel, frames: 1, size: 0.6 },
   vleugels: { w: 220, h: 100, draw: drawVleugels, frames: 1, size: 0.4 },
   // "...": somebody thinking who does not know yet; frame n shows the first n dots (0 to 3), bubbleOver's `ponder` plays them

@@ -12,6 +12,8 @@
 //      each gap. A wall wheel turns its matching tile; the water runs as far as the bits join up. All joined: the bud drinks
 //      and opens
 //   4. the nest, and in it the egg. A tap: she takes it, holds it up, and from then on it hops along behind her
+//   5. an old drawing on that room's wall (mural.js): the way to the mountain. Her sister comes running in, is glad of the
+//      egg, finds the drawing and beckons her over; together they see where to go, and that the big pumpkin is in the way
 import { THREE, paper, slab, card, blob, circlePts, facet, edgeMat, whiteEdge, PAPER, paperBump } from './kit.js';
 import { cutout, E, C, U, S as shape, piece, ink } from './cut.js';
 
@@ -86,6 +88,9 @@ import { EGG } from './quest.js';
 import { gift } from './gear.js';
 import { openPuzzle, pictureCanvas, paintStone, PW, PH } from './holpuzzle.js';
 import { nestModel } from './hatch.js';
+import { bubbleOver, bubbleOverTwo, THOUGHTS } from './bubble.js';
+import { come, home, mine, run } from './sister.js';
+import { mural } from './mural.js';
 
 // A ring of cut paper with open spaces between the spokes. The pale handle
 // travels with the wheel so even a quarter turn is easy to follow.
@@ -1042,6 +1047,235 @@ export default {
       );
     };
 
+    /* ---------------- 5: the drawing on the wall ---------------- */
+    // Oscar, 2026-12-24: "the other sister should actually be going to the wall where there are like mural drawings ... she
+    // sort of urges the other sister to come and look. And they look at it together. And then they will realize there's an
+    // issue because they have crossed on the way to the forest the bridge with the large pumpkin. So they think, but they
+    // don't know the solution." She is free meanwhile: the film starts when she comes to her sister, or on a tap on her
+    // sister or the drawing. Seen once a story round (S.gear.sawMural); a tap on it later is a look of her own
+    const MU = [12.5, -D / 2 + 0.06],
+      wall = mural();
+    wall.g.position.set(MU[0], 0, MU[1]);
+    root.add(wall.g);
+    const me = {},
+      // (where they look at it from: beside it, so nobody stands in front of it)
+      SIS = S.at([10.6, -2.1]),
+      HER = S.at([9.9, -2.0]),
+      GLAD = S.at([10.35, 0.75]),
+      onWall = (u, v) => {
+        const [x, y] = wall.at(u, v);
+        return { x: S.at([MU[0] + x, 0])[0], y };
+      },
+      both = bubbleOverTwo(S, 'hol-pompoen', THOUGHTS.pompoenbrug, 0, 1.15),
+      mineOnly = bubbleOver(S, 'hol-pompoen-een', THOUGHTS.pompoenbrug, 0, 1.15),
+      dotsHer = bubbleOver(S, 'hol-weetniet-zij', THOUGHTS.dots, 0, 1, true),
+      dotsSis = bubbleOver(S, 'hol-weetniet-zus', THOUGHTS.dots, 0, 1, true),
+      lookZ = S.at([0, -2.4])[1],
+      lookToy = {
+        cinema: true,
+        look: [0, lookZ],
+        rate: 1.1,
+        shot: { span: 4.4, tall: 3.6, rise: 0.16, riseTall: 0.2, ly: 1.2, fx: 1, fz: 1, lag: 1, min: 3, dof: 0.3, range: 3 },
+        step() {}
+      };
+    /** the camera on (x, y) of the wall, `span` steps wide */
+    const aim = (x, y, span) => {
+      lookToy.look = [x, lookZ];
+      lookToy.shot.ly = y - 0.5;
+      lookToy.shot.span = span;
+      lookToy.shot.tall = span * 0.85;
+    };
+    // the film's beats, in seconds: the forest and the starting island, along the red way, the mountain's top, back to the
+    // two of them (glad: there it must go!), the pumpkin on the bridge, and no idea what to do about it
+    const F = { way: 2.6, top: 5.4, back: 8.6, joy: 9.6, oh: 11.6, wonder: 16.2, end: 21.4 };
+    let act = null, // her sister: null, 'in', 'glad', 'over', 'see', 'call'; the look: 'film', 'own'
+      actT = 0,
+      going = false;
+    const wanted = () =>
+      S.quest.stage === 'ei' && !S.gear.sawMural && !S.gear.metWitch && !S.gear.potion && !S.coins.had('pompoen');
+    const to = q => {
+      act = q;
+      actT = 0;
+    };
+    const lookNow = () => {
+      if (S.playing() || going || taking) return;
+      going = true;
+      // (she has not come in yet, or it is seen already: a look of her own)
+      const two = (act === 'call' || act === 'see') && mine(S, me);
+      S.walkThen(
+        ...HER,
+        () => {
+          going = false;
+          if (S.playing()) return;
+          S.faceTo(...S.at(MU));
+          const q = onWall(0.38, 0.5);
+          aim(q.x, q.y, 5.4);
+          to(two ? 'film' : 'own');
+          S.play(lookToy);
+        },
+        0.4
+      );
+      // (stopped on her way: the next tap starts it again)
+      setTimeout(() => (going = false), 6000);
+    };
+    S.tap(wall.g, lookNow, 'muurtekening');
+    const stepMural = dt => {
+      for (const b of [both, mineOnly, dotsHer, dotsSis]) b.step(dt);
+      if (S.where() !== 'hol') {
+        act = null;
+        going = false;
+        return;
+      }
+      wall.draw();
+      const was = actT;
+      actT += dt;
+      const at = b => was < b && actT >= b,
+        looking = act === 'film' || act === 'own';
+      if (act && !looking && !mine(S, me)) act = null;
+      if (!act) {
+        // (her sister comes after her, once the egg is hers and she is in this room)
+        if (wanted() && !S.playing() && !taking && girl.x > S.at([9.7, 0])[0]) {
+          if (come(S, me, S.at([7.6, 0.4]))) to('in');
+        }
+        return;
+      }
+      const q = mine(S, me) ? S.zus() : null;
+      if (q && !looking) q.onTap = lookNow;
+      const [mx] = S.at(MU);
+      if (act === 'in') {
+        // to the egg first: there it is!
+        if (run(q, ...GLAD, dt, 2.7)) to('glad');
+      } else if (act === 'glad') {
+        q.view = 'side';
+        q.face = Math.sign(S.eggAt()[0] - q.x) || 1;
+        if (at(0.15)) {
+          q.hopV = 2.2;
+          q.poseName = 'up';
+          (sfx.giggle || sfx.peep)();
+          S.eggHop(1.8);
+        }
+        if (at(1.0)) q.poseName = 'wacht';
+        // (something on the wall: her head turns to it, a breath, and off she goes)
+        if (actT > 1.9) {
+          q.poseName = null;
+          q.face = 1;
+        }
+        if (actT > 2.6) to('over');
+      } else if (act === 'over') {
+        if (run(q, ...SIS, dt, 2.5)) to('see');
+      } else if (act === 'see') {
+        q.view = 'side';
+        q.face = 1;
+        if (at(0.7)) {
+          q.poseName = 'wijs';
+          q.hopV = 1.6;
+          sfx.peep();
+        }
+        if (actT > 2.2) to('call');
+      } else if (act === 'call') {
+        // come and look! Three curls of her hand, then she looks at the wall again a while, and back
+        const u = actT % 5.2,
+          toHer = u < 2.7;
+        q.view = 'side';
+        q.face = toHer ? Math.sign(girl.x - q.x) || -1 : 1;
+        q.poseName = toHer ? (Math.floor(u / 0.42) % 2 ? 'wenk1' : 'wenk0') : u < 4.4 ? 'wijs' : 'wacht';
+        if (Math.floor(actT / 5.2) !== Math.floor(was / 5.2) || was === 0) {
+          q.hopV = 1.7;
+          (sfx.hello || sfx.peep)();
+        }
+        if (!S.playing() && !going && Math.hypot(girl.x - q.x, girl.z - q.z) < 1.25) lookNow();
+      } else if (act === 'film') {
+        if (S.playing() !== lookToy) {
+          act = null;
+          return;
+        }
+        const mid = (HER[0] + SIS[0]) / 2;
+        girl.view = 'side';
+        girl.face = 1;
+        if (q) {
+          q.view = 'side';
+          if (actT < F.back) {
+            q.face = 1;
+            q.poseName = 'wijs';
+          }
+        }
+        if (at(F.way)) aim(onWall(0.5, 0).x, onWall(0, 0.68).y, 3.8);
+        if (at(F.top)) aim(onWall(0.79, 0).x, onWall(0, 0.45).y, 4.4);
+        if (at(F.back)) {
+          aim((mid + mx) / 2, 1.15, 6.6);
+          if (q) q.poseName = null;
+        }
+        // there it is, the mountain: that is where the egg must go
+        if (at(F.joy)) {
+          girl.hopV = 1.8;
+          if (q) {
+            q.face = -1;
+            q.hopV = 2.1;
+          }
+          S.eggHop(2.2);
+          (sfx.giggle || sfx.peep)();
+        }
+        if (actT > F.joy && actT < F.joy + 1) {
+          girl.poseName = 'up';
+          if (q) q.poseName = 'up';
+        } else if (actT >= F.joy + 1 && actT < F.oh + 0.2) {
+          girl.poseName = null;
+          if (q) q.poseName = null;
+        }
+        // oh: the pumpkin on that bridge
+        if (at(F.oh)) {
+          aim(mid + 0.8, 1.42, 7.8);
+          S.gear.sawPumpkin = true;
+          if (q) {
+            both.show(F.wonder - F.oh - 0.3, girl, q);
+            q.face = -1;
+          } else mineOnly.show(F.wonder - F.oh - 0.3, girl);
+          sfx.thud();
+        }
+        if (actT > F.oh + 0.6 && actT < F.wonder) {
+          girl.poseName = 'wacht';
+          if (q) q.poseName = 'wacht';
+        }
+        if (at(F.wonder)) {
+          girl.poseName = null;
+          dotsHer.show(F.end - F.wonder - 0.5, girl, null, -1);
+          if (q) {
+            q.poseName = null;
+            q.face = 1;
+            dotsSis.show(F.end - F.wonder - 0.9, q, null, 1);
+          }
+        }
+        if (actT >= F.end) {
+          act = null;
+          girl.poseName = null;
+          S.gear.sawMural = true;
+          S.save();
+          S.stopPlay();
+          home(S, me, -1);
+        }
+      } else if (act === 'own') {
+        if (S.playing() !== lookToy) {
+          act = null;
+          return;
+        }
+        girl.view = 'side';
+        girl.face = 1;
+        if (at(1.4)) aim(onWall(0.5, 0).x, onWall(0, 0.68).y, 3.8);
+        if (at(3.2)) aim(onWall(0.79, 0).x, onWall(0, 0.45).y, 4.4);
+        // (the pumpkin is still in the way: she thinks of it again; only before the witch does she not know what to do)
+        const stuck = S.gear.sawPumpkin && S.quest.stage === 'ei' && !S.coins.had('pompoen');
+        if (at(5.4) && stuck) {
+          aim(HER[0] + 1.2, 1.42, 7.6);
+          mineOnly.show(2.8, girl);
+        }
+        if (at(8.4) && stuck && !S.gear.metWitch) dotsHer.show(2.8, girl);
+        if (actT > (!stuck ? 5.6 : S.gear.metWitch ? 8.6 : 11.4)) {
+          act = null;
+          S.stopPlay();
+        }
+      }
+    };
+
     const openAll = () => {
       solve1();
       for (let i = 0; i < 3; i++) {
@@ -1306,6 +1540,7 @@ export default {
         for (const { hold, s } of petals) hold.rotation.y = s * open[2] * 1.45;
         // the egg glows a little in its nest
         glowT += dt;
+        stepMural(dt);
       },
       toys: {
         hol: {
@@ -1324,6 +1559,9 @@ export default {
             drink,
             opened: [...opened],
             egg: nestEgg.g.visible,
+            mural: act,
+            muralT: actT,
+            wonders: dotsHer.on(),
             taking
           })
         }
@@ -1342,6 +1580,8 @@ export default {
           lag: 1,
           span: i === 2 ? 8.5 : 8.4,
           tall: 6.2,
+          // (the last room: a little higher, for the drawing on its wall)
+          ...(i === 3 ? { ly: 0.4 } : {}),
           rise: i === 2 ? 0.55 : 0.42,
           riseTall: 0.55
         })),
@@ -1352,7 +1592,8 @@ export default {
         ...Object.fromEntries(GX.map((x, i) => ['poort' + i, [x, 0.8, 0]])),
         steen: [PDX, 0.6, PDZ + 0.26],
         ...Object.fromEntries(DISCS.map((q, i) => ['schijf' + i, discs[i].wheel.position.toArray()])),
-        nest: [NX, 0.4, NZ]
+        nest: [NX, 0.4, NZ],
+        muurtekening: [MU[0] + 0.5, 1.0, MU[1]]
       },
       places: {
         start: [-13.6, 0.7],

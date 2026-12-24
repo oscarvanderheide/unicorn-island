@@ -238,7 +238,8 @@ be shown like they are now"):
 
 - **Nothing for the potion before she has met the witch** (`gear.metWitch`, saved first, cleared each new round; an old save
   with a find or the potion counts as met). Before that, the piglets only squeal, the squirrel only hops, grandma only waves,
-  and a bonk on the pumpkin makes her think of the witch (her card in a bubble), not of a potion she has never seen.
+  and a bonk on the pumpkin made her think of the witch, not of a potion she has never seen (since 2026-12-24 she thinks
+  "...", see "The drawing in the cave" at the end).
 - **The first meeting is a little film** (`folk.js` witch, mode `meet`, about 14 seconds): dark film bars slide in and the
   buttons step aside (any toy with `cinema: true`, `paper.js` `filmBars`); she walks to the front of the pot; the house's
   window glows and the chimney puffs lilac; the cold pot lights itself, bubbles, and six notes rise; pop, the witch jumps out
@@ -777,3 +778,24 @@ fortune tellers ball will tell show us the cave."
   Story point "The drawbridge: the keeper lets her", test `tests/t-paper-drawbridge.mjs` (`PART=shut|open|again|saves`).
 - **The poles** along the village's two long bridges are solid, and she walks in a strip between them (`between` in `set-dorp.js`;
   Oscar: "i can just walk through them"). Test `tests/t-paper-bridgepoles.mjs`.
+
+## The drawing in the cave (Oscar, 2026-12-24)
+
+Oscar: at the pumpkin without the potion "the girls should not think of the witch because they haven't met her yet. Instead,
+they should just think without knowing an answer." In the cave, after the egg, "the other sister should actually be going to
+the wall where there are like mural drawings with like a very rough sketch of the forest and starting island and the bridges
+between them, and also the meadow. And it should have drawn in red, maybe like striped, a path to the mountain ... she sort of
+urges the other sister to come and look. And they look at it together. And then they will realize there's an issue ... the
+bridge with the large pumpkin. So they think, but they don't know the solution." Of the drawing: "It really needs to feel like
+prehistoric, not too much detail".
+
+- **The pumpkin** (`pumpkin.js`): before the witch is met a tap gives "..." and her hand under her chin (`wonder`). Once she is
+  met, but without the potion, she thinks of the potion as before (Claude's reading; Oscar did not say).
+- **The cave** (`set-hol.js`, part 5; the drawing `mural.js`): once the egg is hers her sister runs in through the gate, is glad
+  of the egg, finds the drawing, points at it and beckons (poses `wenk0`, `wenk1`, `wijs` in `kids.js`). The girl is free
+  meanwhile; walking up to her sister, or a tap on her or the drawing, starts the film (21 s): the islands, along the red way,
+  the mountain's top, both glad; then one bubble with the pumpkin on the bridge, then "..." over each. Her sister runs off.
+  `S.gear.sawMural` and `sawPumpkin` are kept, both forgotten at a new dream. A girl who walks out past it misses nothing she
+  needs: coming back, her sister comes again, until the witch is met. A tap on the drawing later is a shorter look of her own.
+- **The fortune teller** showed the witch at this point already (`nextHints`); a test now checks it.
+- Story point "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|ball|pumpkin`).

@@ -2,14 +2,15 @@
 // pumkpin should be paper style and the small one too"). The witch's growing potion went wrong in the night: one of her
 // pumpkins grew as big as a house and rolled onto the bridge, and there it is stuck. It is made like a paper honeycomb
 // pumpkin: flat card slices in its outline, standing round its middle, a card stalk and a card leaf. Big or small, the same.
-//   a tap          she walks up to it, bonk, and above her head a thought bubble shows what she needs: the witch's potion
+//   a tap          she walks up to it, bonk, and thinks: "..." as long as she does not know the witch; once she has met her,
+//                  a thought bubble shows what she needs: the witch's potion
 //   with the potion  (Oscar: "when i have the potion i just walk up to the pumkping and it shrinks. theres no kind of
 //                  indication that its related to the potion at all") she walks up, holds the bottle over it and tips it:
 //                  pink drops fall on the pumpkin, it sparkles pink, and then with a long squeak it shrinks and shrinks to a
 //                  little paper pumpkin, which hops to the side of the bridge and stays there (a tap: boing)
 // The same toy as the brambles were (paper.js restoreSave and openGates call openGate; tests read state().open)
 import { THREE, paper, card, whiteEdge } from './kit.js';
-import { bubbleOver } from './bubble.js';
+import { bubbleOver, THOUGHTS } from './bubble.js';
 import { STORY } from './story.js';
 import { pourer } from './potion.js';
 import { broomFor } from './witchfly.js';
@@ -87,7 +88,9 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
   const wall = S.wall(x, z, R * 0.95, span / 2 + 0.2),
     [wx, wz] = S.at([x, z]);
   const think = bubbleOver(S, 'gedachte-drankje', wishFor, 0, 1.4),
-    thinkWitch = bubbleOver(S, 'gedachte-heks', STORY.heks, 3, 1.3); // (before she has met the witch she thinks of her, not of a potion she has never seen)
+    // (before she has met the witch she has no idea what to do: "...", her hand under her chin. Oscar, 2026-12-24: "they should
+    // just think without knowing an answer")
+    wonder = bubbleOver(S, 'gedachte-weetniet', THOUGHTS.dots, 0, 1.1, true);
   // the camera comes close while she pours, so the bottle and the drops are seen
   const pourToy = {
     look: [0, 0],
@@ -199,7 +202,8 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
             sfx.thud();
             S.gear.sawPumpkin = true;
             S.save();
-            (S.gear.metWitch ? think : thinkWitch).show(3.2, girl);
+            if (S.gear.metWitch) think.show(3.2, girl, null, side);
+            else wonder.show(4.2, girl, null, side);
           }
         },
         1.0
@@ -208,7 +212,7 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
     'pompoen'
   );
   return {
-    state: () => ({ stage: at, open: at === 2, wishing: think.on() || thinkWitch.on(), pouring: pour >= 0 }),
+    state: () => ({ stage: at, open: at === 2, wishing: think.on(), wondering: wonder.on(), pouring: pour >= 0 }),
     openGate() {
       set(2);
     },
@@ -216,7 +220,7 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
       // a new story round (after the flight home): the witch's pumpkin is big on the bridge again
       if (at === 2 && S.quest.stage !== 'baby' && !S.coins.had('pompoen')) set(0);
       think.step(dt);
-      thinkWitch.step(dt);
+      wonder.step(dt);
       broom.step(dt);
       if (flyby >= 0) {
         const was = flyby;
