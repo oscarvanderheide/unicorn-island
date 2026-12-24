@@ -38,9 +38,9 @@ export const PUDDLES = {
     [-14.4, -26.7]
   ],
   wei: [
-    [96.65, 1.93],
-    [66.55, 3.13],
-    [73.65, 5.13]
+    [102.65, 1.93],
+    [68.95, 1.9],
+    [77.0, 2.4]
   ], // (the basin under the mountain, the farm's south slope, the lawn before the gorge)
   strand: [
     [67.65, 34.13],

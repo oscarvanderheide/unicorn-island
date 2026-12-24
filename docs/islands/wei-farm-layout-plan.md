@@ -4,6 +4,9 @@ The things on the farm are good one by one, but kinds are mixed: animals stand i
 jetty's path cuts the south lawn in half. The strawberries and the baker's thought (a pail and a basket side by side) are not clear or
 pretty enough. Everything below is a proposal.
 
+The farm is six steps wider: the gorge, the mountain, the basin and the castle's island beyond them all move six steps east, unchanged. The
+field, the yard and the pasture each get level ground with rolling grass between them.
+
 ![now and new](wei-farm-layout-map.jpg)
 
 ## One crossing, four corners
@@ -12,13 +15,16 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 
 | Where | What it is, who keeps it | What stands there |
 | --- | --- | --- |
-| North-west, first inside the gate | The one field; the farmer hoes it | One ploughed piece, six rows as long as the field: four of the farmer's turnips, the front two the girls' to sow, water and pull. The enormous turnip and room to pull at the front, the scarecrow in the middle, well and sleeping gardener at the end of the girls' rows |
+| North-west, first inside the gate | The one field; the farmer hoes it | One ploughed piece, six rows as long as the field: four of the farmer's turnips, the front two the girls' to sow, water and pull. The enormous turnip and room to pull at the front, the scarecrow just north of the field, in the middle of its width; well and sleeping gardener at the end of the girls' rows |
 | North, at the head of the way | The farmhouse; the cook | House, barn, the trodden yard: the harvest wagon full of cobs, the cook, the pot on its fire, the long table; hens loose by their house, the peacock |
 | North-east, below the barn | One pasture for all; the flute player is its shepherd | Cows, sheep and pigs together, one fence, one gate on the lane, the shed closing the north side. The milking bench on the left, the pigs' mud on the right |
-| South-east, by the stream | The quiet corner; the rabbits, the painter | The rabbits' hill with the hay beside it; the painter at her easel by the water |
-| South-west | The play lawn | Football, trampoline, kite on one mown field |
+| South-east, by the stream | The quiet corner; the rabbits, the painter | The rabbits' hill with two holes, the hay beside it; the painter at her easel by the water |
+| South-west | The play lawn | Football and kite on one mown field, the trampoline in its north corner by the hedge, away from the water |
 
 - **One field, one pasture:** a turnip patch, a vegetable bed and a corn patch side by side read as three copies of one thing, and so do pens in a row.
+- **The hens** keep a house of their own by the yard, outside the pasture.
+- **The rabbits:** only the shy one goes down its hole when she comes near. The other three stay, and each has its own joke in three taps: one flops over
+  asleep, one digs up a carrot, one washes its ears and hides its eyes behind them. When she looks down a hole they all vanish into the other one.
 - **Corn grows only in the big cornfield.** The wagon brings the cobs from there to the pot.
 - **The jetty** goes to the bay between the corn and the farm, four steps south of the lane: a sheltered place for a boat. The farm's south
   shore then has one way out, the bridge to the beach.
@@ -55,4 +61,4 @@ The milk, the strawberries and the cake as an errand go. One pot, one thing to b
 ## The draft
 
 Moved in the game and looked at from above and from the phone's view. Not tried yet: walking everywhere, the ewe's walk, the boat, the painter's
-portrait in its new place, hide and seek. The popcorn is one still picture (`?set=wei&pop`), nothing moves.
+portrait in its new place, hide and seek, the climb and the slide at their new place, the flight to the castle. The popcorn is one still picture (`?set=wei&pop`), nothing moves.

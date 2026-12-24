@@ -20,35 +20,35 @@ export function eastCam(S, o) {
     [AX, AZ] = o.arch;
   // [u, yaw, dist, high, up, fov]; 'farm' and 'basin' stand for those pictures themselves
   const EAST = [
-      [22.0, 'farm'],
+      [28.0, 'farm'],
       // (over the heads of the boys at their football)
-      [28.8, -0.8, 7.5, 4.9, 1.3, 32],
-      [31.6, null, 5.2, 2.7, 1.3, 38],
-      [34.0, null, 5.0, 2.5, 1.45, 40],
-      [44.0, null, 5.0, 2.4, 1.6, 40],
-      [47.4, null, 4.6, 2.1, 1.7, 42],
-      [49.6, -1.42, 4.4, 1.5, 1.8, 46],
+      [34.8, -0.8, 7.5, 4.9, 1.3, 32],
+      [37.6, null, 5.2, 2.7, 1.3, 38],
+      [40.0, null, 5.0, 2.5, 1.45, 40],
+      [50.0, null, 5.0, 2.4, 1.6, 40],
+      [53.4, null, 4.6, 2.1, 1.7, 42],
+      [55.6, -1.42, 4.4, 1.5, 1.8, 46],
       // out in the open: down low beside her, and up along the mountain
-      [51.6, -0.75, 5.4, 0.9, 'tall', 50],
-      [53.6, -0.45, 6.6, 0.9, 'tall', 50],
-      [58.0, 'basin']
+      [57.6, -0.75, 5.4, 0.9, 'tall', 50],
+      [59.6, -0.45, 6.6, 0.9, 'tall', 50],
+      [64.0, 'basin']
     ],
     WEST = [
-      [21.5, 'farm'],
-      [24.6, 0.45, 8.0, 4.6, 1.3, 30],
+      [27.5, 'farm'],
+      [30.6, 0.45, 8.0, 4.6, 1.3, 30],
       // (behind her until it is out from between the rocks itself)
-      [27.4, null, 5.2, 2.8, 1.35, 36],
-      [34.0, null, 5.0, 2.5, 1.45, 40],
-      [44.0, null, 5.0, 2.5, 1.5, 40],
-      [47.6, null, 5.2, 2.7, 1.5, 40],
-      [50.0, 1.2, 6.5, 3.4, 1.4, 36],
-      [55.0, 'basin']
+      [33.4, null, 5.2, 2.8, 1.35, 36],
+      [40.0, null, 5.0, 2.5, 1.45, 40],
+      [50.0, null, 5.0, 2.5, 1.5, 40],
+      [53.6, null, 5.2, 2.7, 1.5, 40],
+      [56.0, 1.2, 6.5, 3.4, 1.4, 36],
+      [61.0, 'basin']
     ];
   const at = () => {
     const x = girl.x - OX,
       z = girl.z - OZ;
     // (beside the way, on the farm's grass, it is the farm's picture sooner: there the rock stands at her back)
-    if (x < 32.5) return x - 3 * Math.max(0, Math.abs(z - o.mid(x)) - 1.2);
+    if (x < 38.5) return x - 3 * Math.max(0, Math.abs(z - o.mid(x)) - 1.2);
     if (x <= AX) return x;
     // (north of the way, at the mountain's foot, it is the basin's picture sooner: there the ridge's corner stands between)
     return AX + Math.hypot(x - AX, (z - AZ) * 0.9) + 1.6 * Math.max(0, AZ - z - 1);
@@ -105,7 +105,7 @@ export function eastCam(S, o) {
     // (and only if it has far to go: beside the way both lines have nearly the same picture)
     const u = at(),
       gap = Math.abs(read(EAST, u, x, -1).yaw - read(WEST, u, x, 1).yaw);
-    if (x > 26.5 && x < AX + 4 && gap > 1 && !S.playing()) over();
+    if (x > 32.5 && x < AX + 4 && gap > 1 && !S.playing()) over();
   };
   const over = () => {
     if (dipping > 0) return;
@@ -130,7 +130,7 @@ export function eastCam(S, o) {
         z = girl.z - OZ,
         // (put down here from somewhere else: a landing, a save)
         put = last && Math.hypot(x - last[0], z - last[1]) > 1.5,
-        near = x > 21.5 && x < 63.5 && z > -5.2 && z < 4.4 && Math.abs(girl.y || 0) < 1;
+        near = x > 27.5 && x < 69.5 && z > -5.2 && z < 4.4 && Math.abs(girl.y || 0) < 1;
       last = [x, z];
       if (!near) {
         far = was = null;
@@ -141,11 +141,11 @@ export function eastCam(S, o) {
       // (put down in here by a landing, a door or a save: from the side she is on)
       if (was === null || Math.abs(x - was) > 1.5) {
         far = x;
-        if (x > 48.5 && was === null) turn = goal = 1;
-        else if (x > 32 && x < AX) turn = goal = 0;
+        if (x > 54.5 && was === null) turn = goal = 1;
+        else if (x > 38 && x < AX) turn = goal = 0;
       }
       was = x;
-      if (x < 32.2 || x > AX + 0.9) {
+      if (x < 38.2 || x > AX + 0.9) {
         // (she has turned when she is half a step back from the furthest she came)
         if (goal === 0) {
           far = Math.max(far, x);
@@ -183,7 +183,7 @@ export function eastCam(S, o) {
       ...out,
       riseTall: out.rise,
       fx: 1,
-      fz: x > 32 && x < AX + 1 ? 0 : 1,
+      fz: x > 38 && x < AX + 1 ? 0 : 1,
       az: OZ + o.mid(x),
       lag: 1,
       glide: off ? 6 : 3

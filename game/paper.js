@@ -978,8 +978,8 @@ const HIDES = {
   wei: [
     // (two bales on the farm's lawn, one by the lane and one by the hay heap. Only two: the rowing boat by the giant's
     // lawn was the third, and Oscar had it taken away, 2026-12-24)
-    [63.05, -2.0],
-    [65.5, 6.7]
+    [69.2, 2.5],
+    [67.0, 6.9]
   ],
   regenboog: [
     // (by the way to the paper works, between the square and the balloon wood, on the lawn between the biscuit doors and the square)

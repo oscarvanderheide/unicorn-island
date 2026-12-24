@@ -30,9 +30,9 @@ export default async function (t) {
     await t.sleep(3500);
   };
   // from the hedge's side, by finger
-  const [wx, , wz] = holes[3];
+  const [wx, , wz] = holes[0];
   await stand(wx - 0.7, wz + 1.5);
-  await click(3);
+  await click(0);
   await t.sleep(1500);
   await upTo(2.5, 'watched');
   await upTo(2.95, 'diving');

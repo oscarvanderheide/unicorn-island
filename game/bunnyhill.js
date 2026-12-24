@@ -1,14 +1,17 @@
-// The meadow's rabbit hill: a smooth green hump with holes in it on the south lawn, where the rabbits live. She can walk
-// all over it.
-//   come near a rabbit   it dives into its hole and peeks out of another one, further off
-//   walk over a hole     whoever is down there pops up under her and bumps her into a little jump
-//   tap a hole           she bends down to look in it. Behind her the others creep out to watch; she looks round and there
-//                        is nobody; she looks in again and one comes up nose to nose, and down she sits
+// The meadow's rabbit hill: a smooth green hump with two holes in it on the south lawn, where the rabbits live. She can walk
+// all over it. Only the shy one flees when she comes near: down its hole, and it peeks out of the other one. The other three
+// stay where they sit, and each does something of its own when tapped, a step further with every tap:
+//   the sleepy one   flops over on its side as rabbits do; one eye open; up again
+//   the digger       digs, the earth flying out behind it; deeper, till only its behind sticks out; up with a carrot
+//   the washer       washes one ear, held down before its face; hides its eyes behind both; they spring up
+//   walk over a hole whoever is down there pops up under her and bumps her into a little jump
+//   tap a hole       she bends down to look in it. Behind her the others creep up to watch; she looks round and there is
+//                    nobody (all three went down the other hole); she looks in again and the shy one comes up nose to nose
 import { THREE, paper, slab, blob } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 
 /** where the hill lies (the set's measure), how far it reaches and how high it is */
-export const HILL = { x: 25.4, z: 5.2, rx: 2.5, rz: 1.8, h: 0.9 };
+export const HILL = { x: 28.6, z: 5.0, rx: 2.5, rz: 1.8, h: 0.9 };
 
 /** how much the hill lifts the ground at (x, z), the set's measure. Level at its foot and on its top: no edge to see */
 export function hillRise(x, z) {
@@ -16,14 +19,13 @@ export function hillRise(x, z) {
   return r2 < 1 ? HILL.h * (1 - r2) ** 1.6 : 0;
 }
 
-// the holes, as parts of the hill's half width and half depth from its middle: two in front, one at each side, one on top
+// the holes, as parts of the hill's half width and half depth from its middle: one in front, one at the side
 const HOLES = [
-  [-0.42, 0.52],
-  [0.34, 0.56],
-  [0.66, -0.02],
-  [-0.68, -0.08],
-  [0.02, -0.12]
+  [-0.36, 0.5],
+  [0.56, 0.12]
 ];
+// where the three who stay sit, as parts of the same: on top, at the right foot, at the left foot
+const HOMES = { slaper: [0.02, -0.16], graver: [0.98, 0.72], wasser: [-1.02, 0.16] };
 const UP = new THREE.Vector3(0, 1, 0);
 
 /** G(x, z): the ground's height in the set's measure */
@@ -52,19 +54,49 @@ export function bunnyHill(S, root, G) {
     return { x: wx, z: wz, y: G(x, z), i, g };
   });
 
-  const bunnies = [0, 1, 2, 3].map(i => {
-    const f = S.figure('konijn' + (i + 1), ANIMALS2.konijn),
-      b = { f, hole: i, mode: 'sit', t: 0, from: null, to: null, then: null, wait: 0 };
+  // the shy one, and the three who stay put
+  const bunnies = ['bang', 'slaper', 'graver', 'wasser'].map((who, i) => {
+    const f = S.figure('konijn' + (i + 1), ANIMALS2.heuvelkonijn),
+      u = HOMES[who],
+      b = {
+        f,
+        who,
+        home: u ? S.at([HILL.x + u[0] * HILL.rx, HILL.z + u[1] * HILL.rz]) : null,
+        side: who === 'graver' ? -1 : 1,
+        hole: i ? 1 : 0,
+        mode: 'sit',
+        step: 0, // (how far its own joke has come: 0 at rest)
+        t: 0,
+        from: null,
+        to: null,
+        then: null,
+        wait: 0
+      };
     f.underfoot = true;
     f.noAside = true;
-    f.face = i % 2 ? -1 : 1;
-    [f.x, f.z] = beside(holes[i]);
-    f.act = tick =>
+    f.face = b.side;
+    [f.x, f.z] = b.home || beside(holes[0]);
+    f.act = tick => {
+      f.tilt = 0;
       f.setFrame(
-        b.mode === 'peek' ? 3 : b.mode === 'hop' ? (b.t < 0.2 ? 1 : 2) : f.hop > 0 ? 1 : tick % 40 < 3 ? 2 : 0
+        b.mode === 'peek'
+          ? 3
+          : b.mode === 'hop'
+            ? b.t < 0.2
+              ? 1
+              : 2
+            : b.step
+              ? pose(b, tick)
+              : f.hop > 0
+                ? 1
+                : tick % 40 < 3
+                  ? 2
+                  : 0
       );
+    };
     f.onTap = () => {
       if (joke) return;
+      if (b.home) return b.mode === 'sit' ? further(b) : undefined;
       if (b.mode === 'peek') dive(b, 0);
       else if (b.mode === 'sit') dive(b, 0.35);
       f.hopV = 2.4;
@@ -73,18 +105,82 @@ export function bunnyHill(S, root, G) {
     return b;
   });
 
-  /** beside a hole, a little towards us: where one sits */
-  function beside(h) {
-    return [h.x + (h.i % 2 ? -0.42 : 0.42), h.z + 0.1];
+  /* ---------------- the jokes of the three who stay ---------------- */
+  const EARTH = ['#c29a68', '#8f6c49', '#e6c98f'];
+  /** the drawing for how far its joke is */
+  function pose(b, tick) {
+    if (b.who === 'slaper') {
+      b.f.tilt = b.step === 1 ? 0.02 * Math.sin(b.t * 2.4) : 0;
+      return b.step === 1 ? 4 : 5;
+    }
+    if (b.who === 'graver') {
+      if (b.step === 1) return tick % 8 < 4 ? 6 : 2;
+      if (b.step === 2) {
+        b.f.tilt = 0.12 * Math.sin(b.t * 13);
+        return 7;
+      }
+      return tick % 14 < 7 ? 8 : 0;
+    }
+    b.f.tilt = b.step === 1 ? 0.05 * Math.sin(b.t * 9) : 0;
+    return b.step === 1 ? 9 : 10;
   }
-  const taken = (i, me) => bunnies.some(q => q !== me && q.hole === i);
-  /** the free hole furthest from her */
-  const away = b =>
-    holes
-      .filter(h => h.i !== b.hole && !taken(h.i, b))
-      .sort((p, q) => Math.hypot(q.x - girl.x, q.z - girl.z) - Math.hypot(p.x - girl.x, p.z - girl.z))[0] ||
-    holes[b.hole];
+  /** a tap: the next beat, and after the last one back to rest */
+  function further(b) {
+    b.step++;
+    b.t = 0;
+    b.dug = 0;
+    const { f } = b;
+    if (b.who === 'slaper') {
+      if (b.step === 1) (sfx.thud(0.4), (f.hopV = 1.2));
+      else if (b.step === 2) sfx.squeak();
+    } else if (b.who === 'graver') {
+      if (b.step === 3) carrot(b);
+    } else if (b.step === 1) sfx.squeak();
+    else if (b.step === 2) sfx.peep();
+    if (b.step > (b.who === 'graver' ? 3 : 2)) rest(b, true);
+  }
+  function carrot(b) {
+    b.f.hopV = 3.2;
+    sfx.boing();
+    S.confetti(b.f.x, (b.f.y || 0) + 0.2, b.f.z + 0.05, EARTH, 12, undefined, 2.4);
+  }
+  /** up it gets, and it is itself again */
+  function rest(b, glad) {
+    if (glad) {
+      b.f.hopV = 3;
+      if (b.who === 'graver') sfx.munch();
+      else sfx.boing();
+      if (b.who === 'wasser') S.confetti(b.f.x, (b.f.y || 0) + 0.6, b.f.z + 0.05, ['#fbf7ee', '#cfeaf0'], 6, undefined, 1.4);
+    }
+    b.step = 0;
+    b.t = 0;
+  }
+  /** its joke going on by itself between two taps; left alone it comes to rest */
+  function ownWork(b, dt) {
+    const every = s => Math.floor(b.t / s) !== Math.floor((b.t - dt) / s);
+    if (b.who === 'graver' && b.step < 3) {
+      if (every(b.step === 1 ? 0.28 : 0.2)) {
+        // (out behind it, as a dog does)
+        S.confetti(b.f.x - b.f.face * 0.24, (b.f.y || 0) + 0.12, b.f.z + 0.04, EARTH, b.step === 1 ? 3 : 5, undefined, 1.6);
+        if (every(0.6)) sfx.rustle();
+      }
+      // (it does not stop halfway: a while of digging and it has its carrot, tapped or not)
+      if (b.t > (b.step === 1 ? 2.6 : 2.2)) further(b);
+    } else if (b.who === 'graver') {
+      if (every(0.8)) sfx.munch();
+      if (b.t > 4.5) rest(b, false);
+    } else if (b.who === 'slaper' && b.step === 1) {
+      if (b.t > 9) rest(b, false);
+    } else if (b.t > (b.who === 'slaper' ? 5 : 3.6)) rest(b, b.who === 'wasser');
+  }
+
+  /** beside a hole, a little towards us: where the shy one sits */
+  function beside(h) {
+    return [h.x + (h.i % 2 ? 0.42 : -0.42), h.z + 0.12];
+  }
+  const taken = (i, me) => bunnies.some(q => q !== me && !q.home && q.hole === i);
   const hop = (b, to, dur, then) => {
+    b.step = 0;
     b.from = [b.f.x, b.f.z];
     b.to = to;
     b.dur = dur;
@@ -110,7 +206,9 @@ export function bunnyHill(S, root, G) {
       b.mode = 'wait';
       b.wait = delay;
       b.t = 0;
-    } else hop(b, [h.x, h.z + 0.02], 0.28, 'down');
+      return;
+    }
+    hop(b, [h.x, h.z + 0.02], Math.max(0.28, Math.hypot(h.x - b.f.x, h.z - b.f.z) / 5), 'down');
   }
   const peek = (b, h) => {
     b.hole = h.i;
@@ -148,13 +246,23 @@ export function bunnyHill(S, root, G) {
     waiting.walking = false;
     waiting = null;
   };
+  /** the three go back to where they always sit: out of the hole one after another, or over the grass */
+  const homeward = () => {
+    let k = 0;
+    for (const b of bunnies)
+      if (b.home) {
+        if (b.mode === 'down') ((b.t = 0), (b.wait = 0.3 + 0.55 * k++));
+        else if (b.mode === 'hop' && b.then === 'down') continue;
+        else if (Math.hypot(b.f.x - b.home[0], b.f.z - b.home[1]) > 0.05) hop(b, b.home, 0.6, 'sit');
+      } else if (b.mode !== 'down' && b.mode !== 'peek') dive(b, 0);
+  };
   const stopJoke = () => {
     if (!joke) return;
     if (joke.at) {
       girl.lean = 0;
       if (joke.pose !== 'hold') girl.poseName = null;
     }
-    for (const b of bunnies) if (b.mode !== 'down' && b.mode !== 'peek') dive(b, 0);
+    homeward();
     joke = null;
     free();
   };
@@ -210,30 +318,31 @@ export function bunnyHill(S, root, G) {
     j.t += dt;
     const at = s => was < s && j.t >= s;
     // the three who come to watch, and whoever lives in the hole she looks into
-    const mine = bunnies.find(b => b.hole === j.h.i) || bunnies[0],
-      others = bunnies.filter(b => b !== mine);
+    const mine = bunnies[0],
+      others = bunnies.slice(1);
     if (was === 0) {
       looks++;
       j.pose = girl.poseName === 'hold' ? 'hold' : null;
       bend(true);
-      for (const b of bunnies) if (b.mode === 'sit' || b.mode === 'peek') dive(b, 0);
+      mine.hole = j.h.i;
+      if (mine.mode === 'sit' || mine.mode === 'peek') dive(mine, 0);
+      for (const b of others) ((b.step = 0), (b.hole = 1 - j.h.i));
     }
     // they creep out behind her back, one after another
     others.forEach((b, k) => {
       if (at(1.0 + k * 0.4)) {
-        const h = holes[b.hole];
-        b.f.x = h.x;
-        b.f.z = h.z + 0.02;
-        hop(b, seats(j.at, j.side)[k], 0.6, 'sit');
+        // (from wherever it sits, over the grass)
+        if (b.mode === 'down') ((b.f.x = holes[b.hole].x), (b.f.z = holes[b.hole].z + 0.02));
+        hop(b, seats(j.at, j.side)[k], 0.7, 'sit');
         sfx.hop();
       }
     });
     // they see her stir and are off down their holes, just as she looks round
     if (at(2.75)) {
-      for (const b of others) dive(b, 0);
+      others.forEach((b, k) => dive(b, 0.01 + k * 0.12));
       sfx.rustle();
     }
-    if (at(3.05)) bend(false);
+    if (at(3.45)) bend(false);
     if (at(4.5)) bend(true);
     if (at(5.4)) {
       mine.hole = j.h.i;
@@ -250,7 +359,8 @@ export function bunnyHill(S, root, G) {
       sfx.hop();
       S.confetti(girl.x, girl.y + 1.1, girl.z + 0.05, ['#f4a6c4', '#f2c65c', '#9ed9cf'], 8, S.starGeo, 1.6);
     }
-    if (at(6.3)) others.forEach((b, k) => peek(b, holes.filter(h => h.i !== mine.hole)[k]));
+    // and there they come again, all three out of that one hole
+    if (at(6.3)) homeward();
     if (j.t > 7.4) {
       if (j.pose !== 'hold') girl.poseName = null;
       girl.lean = 0;
@@ -266,11 +376,11 @@ export function bunnyHill(S, root, G) {
       looks,
       holes: holes.map(h => [h.x, h.y, h.z]),
       joke: joke ? +joke.t.toFixed(2) : null,
-      at: bunnies.map(b => [b.mode, b.hole, +(b.f.hop || 0).toFixed(2)])
+      at: bunnies.map(b => [b.mode, b.hole, b.step, +(b.f.hop || 0).toFixed(2)])
     }),
     step({ dt }) {
       dt = Math.min(dt, 0.05);
-      if (Math.hypot(holes[4].x - girl.x, holes[4].z - girl.z) > 14) return;
+      if (Math.hypot(holes[0].x - girl.x, holes[0].z - girl.z) > 14) return;
       if (joke) play(dt);
       // whoever is down a hole she walks over pops up under her
       const on = holes.find(h => Math.hypot(girl.x - h.x, girl.z - h.z) < 0.26);
@@ -278,7 +388,7 @@ export function bunnyHill(S, root, G) {
         girl.hopV = 3.4;
         sfx.hop();
         // (one that is down comes up under her; one already up top stays where it is, never put there out of thin air)
-        const b = !taken(on.i) && bunnies.find(q => q.mode === 'down');
+        const b = !taken(on.i) && bunnies.find(q => !q.home && q.mode === 'down');
         if (b) {
           peek(b, on);
           b.f.hopV = 3;
@@ -291,24 +401,31 @@ export function bunnyHill(S, root, G) {
           d = Math.hypot(girl.x - f.x, girl.z - f.z);
         b.t += dt;
         if (b.mode === 'sit') {
-          if (!joke && girl.walking && d < 1.1) dive(b, 0);
+          if (b.step) ownWork(b, dt);
+          else if (!joke && !b.home && girl.walking && d < 1.1) dive(b, 0);
           else if (!joke && d < 3 && Math.abs(girl.x - f.x) > 0.2) f.face = girl.x < f.x ? -1 : 1;
         } else if (b.mode === 'wait') {
-          if (b.t > b.wait) hop(b, [holes[b.hole].x, holes[b.hole].z + 0.02], 0.28, 'down');
+          if (b.t > b.wait) dive(b, 0);
         } else if (b.mode === 'hop') {
           const k = Math.min(1, b.t / b.dur);
           f.x = b.from[0] + (b.to[0] - b.from[0]) * k;
           f.z = b.from[1] + (b.to[1] - b.from[1]) * k;
           if (k < 1) continue;
-          if (b.then === 'down') gone(b, joke ? 9 : 0.7);
+          if (b.then === 'down') gone(b, joke && !b.home ? 9 : 0.7);
           else {
             b.mode = 'sit';
             if (joke) f.face = -joke.side;
+            else if (b.home) f.face = b.side;
           }
         } else if (b.mode === 'down') {
-          if (b.t > b.wait && !joke) {
-            peek(b, away(b));
-          }
+          if (b.t <= b.wait) continue;
+          if (b.home) {
+            if (joke && joke.t < 6.3) continue;
+            f.x = holes[b.hole].x;
+            f.z = holes[b.hole].z + 0.02;
+            hop(b, b.home, 0.6, 'sit');
+            sfx.hop();
+          } else if (!joke) peek(b, holes[1 - b.hole]);
         } else if (b.mode === 'peek' && !joke) {
           // (too near: down it goes; left alone a while: out it hops)
           if (girl.walking && d < 0.9 && over < 0) gone(b, 0.7);

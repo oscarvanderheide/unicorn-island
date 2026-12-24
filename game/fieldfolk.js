@@ -139,7 +139,7 @@ function seated(g, shirt, skin, hair) {
  *  camera; along the south the ground is trodden flat, from `head` on: there the enormous turnip grows, with room for a row
  *  of people to pull at it, and there she comes in from the way up from the lane (the set's measure) */
 export const ACRE = {
-  x: [10.4, 17.5],
+  x: [11.0, 20.4],
   z: [-12.0, -3.7],
   head: -5.1,
   /** every row, from the back to the front, as long as the field: the farmer's, and the front two hers to sow */
@@ -148,10 +148,10 @@ export const ACRE = {
   berries: [99],
   berriesZ: [-13.2, -12.1, -11.0]
 };
-export const TURNIP_AT = [11.4, -4.45];
+export const TURNIP_AT = [12.3, -4.45];
 /** where he hoes: down the furrow between the second and third row, a stretch at a time, and back */
 const FURROW = -7.45,
-  STOPS = [13.4, 12.2, 11.4, 12.8, 14.4];
+  STOPS = [14.6, 13.2, 12.2, 13.8, 16.4];
 
 export const FIELD = {
   boer: person('#bd6243', '#e5ac7c', '#885133', true),
@@ -281,10 +281,10 @@ export function fieldFolk(S, ground) {
      she      standing in its way she stops it, walking into it she takes it along. With the ball at her feet both boys come
               and wait for a pass; a tap on one of them sends it to him, a tap on the ball to the one further off
      a boy    a tap: a cartwheel, and the next ball he gets he keeps up a few times before he passes it */
-const MID = [14.6, 4.2],
+const MID = [15.7, 6.5],
   SPOT = [
-    [12.2, 4.1],
-    [17.0, 4.3]
+    [13.3, 6.4],
+    [18.1, 6.6]
   ],
   RUN = 2.7;
 function football(S, ground, place) {
@@ -292,7 +292,7 @@ function football(S, ground, place) {
     [ox, oz] = S.at([0, 0]),
     R = (a, b) => a + Math.random() * (b - a),
     f = place('voetbal', ...MID, 1),
-    ball = { x: 13.0, z: 4.2, h: 0, vx: 0, vz: 0, vh: 0, turn: 0 };
+    ball = { x: 14.1, z: 6.5, h: 0, vx: 0, vz: 0, vh: 0, turn: 0 };
   let who = 0, // the boy whose ball it is now
     hers = false, // she has it at her feet
     cool = 0,

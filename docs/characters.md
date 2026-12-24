@@ -115,7 +115,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | corn hen (mais-kip) | clucks, chicks follow | thin |
 | corn chicks ×3 | a tap on any: all in under the hen, who shakes out her feathers; a head left, a head right, the third on her back; the next tap out again (2026-12-23) | own |
 | corn rabbit (mais-konijn) | flees twice, the third time it stays; a tap: leaps for joy over the corn, one more each time, up to three | own |
-| rabbits konijn1–4 | live in the rabbit hill: dive, peek out of another hole; bump her up from below; creep out behind her back while she looks down a hole | own |
+| rabbits konijn1–4 | the shy one dives and peeks out of the other hole, and bumps her up from below; the sleepy one flops over, opens one eye; the digger digs till only its behind shows and comes up with a carrot; the washer washes an ear, hides its eyes behind both; together they creep up behind her back while she looks down a hole | own |
 | **giant (reus)** | nose, belly, toes, the bell film, a toss, a stomp. The best in the game: measure the others by it | own |
 
 ## Beach (strand)

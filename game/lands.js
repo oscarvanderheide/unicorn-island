@@ -274,7 +274,8 @@ export function inset(pts, d) {
 }
 /** how far east the meadow's mountain end lies from where it was before 2026-12-20 (the valley and the farm came in
  *  between): everything at the waterfall and on the mountain, and the castle's island beyond, moved this much east */
-export const WEI_EAST = 30;
+// (six more for a wider farm: field, yard and pasture each on level ground of their own)
+export const WEI_EAST = 36;
 /** the meadow, in its own measure (made at its real size: not spread again). Since 2026-12-20 (Oscar: "wouldnt it make
  *  for a nicer experience when the meadow starts of with the corn field and then we get to a small open patch with a
  *  fence and the mama [ewe] ... then we get to the farmland ... further east the island narrows and we have to go through
@@ -297,42 +298,43 @@ export function weiLand() {
       // Oscar 2026-12-22: "way too close to the island edge")
       [8.4, -9.4],
       [8.2, -13.4],
-      [10.6, -17.8],
-      [14.4, -22.0],
-      [19.6, -24.6],
-      [26.0, -24.6],
-      [31.6, -21.0],
-      [34.6, -15.0],
-      [34.4, -8.6],
+      [11.2, -17.4],
+      [15.4, -21.4],
+      [21.6, -24.4],
+      [30.6, -24.8],
+      [37.2, -21.2],
+      [40.4, -15.0],
+      [40.4, -8.6],
       // (east of the farm the mountains, shore to shore, with one narrow gorge through them, and beyond it the basin under
       // the tall mountain: docs/islands/wei-east-plan.md)
-      [35.4, -9.6],
-      [39.0, -10.4],
-      [43.0, -11.6],
-      [46.4, -15.6],
-      [50.4, -18.6],
-      [55.0, -19.4],
-      [59.6, -17.6],
-      [62.2, -12.4],
-      [62.8, -5.0],
-      [62.2, 1.6],
-      [60.2, 7.0],
-      [56.0, 9.6],
-      [51.4, 10.2],
-      [48.8, 7.8],
+      [41.4, -9.6],
+      [45.0, -10.4],
+      [49.0, -11.6],
+      [52.4, -15.6],
+      [56.4, -18.6],
+      [61.0, -19.4],
+      [65.6, -17.6],
+      [68.2, -12.4],
+      [68.8, -5.0],
+      [68.2, 1.6],
+      [66.2, 7.0],
+      [62.0, 9.6],
+      [57.4, 10.2],
+      [54.8, 7.8],
       // (a bay under the gorge's south wall: the camera looks up at the mountain from over it)
-      [47.3, 4.0],
-      [43.4, 3.7],
-      [39.4, 5.0],
-      [35.8, 6.0],
+      [53.3, 4.0],
+      [49.4, 3.7],
+      [45.4, 5.0],
+      [41.8, 6.0],
       // (a little cove against the rock's foot, where the gorge's stream runs out into the sea)
-      [34.0, 6.2],
-      [32.9, 5.5],
-      [31.9, 5.4],
-      [31.0, 6.7],
-      [30.6, 9.6],
-      [26.4, 11.6],
-      [22.0, 11.6],
+      [40.0, 6.2],
+      [38.9, 5.5],
+      [37.9, 5.4],
+      [37.0, 6.7],
+      [35.6, 8.9],
+      [31.0, 10.8],
+      [26.4, 11.5],
+      [22.4, 11.6],
       [19.5, 11.45], // (where the beach's bridge leaves)
       [17.0, 12.2],
       // (the south-west corner a step further out: the balloon stands here beside the trampoline, Oscar 2026-12-22: "make

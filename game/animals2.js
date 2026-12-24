@@ -1356,15 +1356,16 @@ function rabEar(g, x, y, a, col) {
     );
   });
 }
-function rabHead(g, x, y, e1, e2) {
+function rabHead(g, x, y, e1, e2, shut = false) {
   const k = RAB;
   g.save();
   g.translate(x, y);
-  rabEar(g, 2, -18, e2, k.w2);
+  if (e2 !== null) rabEar(g, 2, -18, e2, k.w2);
   piece(g, k.w, U(E(0, 0, 27, 25), E(17, 8, 14, 12)));
-  rabEar(g, -12, -16, e1, k.w);
+  if (e1 !== null) rabEar(g, -12, -16, e1, k.w);
   piece(g, k.nose, E(29, 5, 3.8, 3.2), 0.4);
-  eye(g, 8, -4, 5.4);
+  if (shut) line(g, '#4A3B3F', 2.4, arc(8, -5, 5, 0.1 * PI, 0.9 * PI));
+  else eye(g, 8, -4, 5.4);
   cheek(g, 2, 10, 8, 5.5);
   smile(g, 22, 13, 3.6);
   g.restore();
@@ -1429,6 +1430,79 @@ function rabbit(g, f) {
   piece(g, k.w, C(98, 126, 104, 152, 7.5, 6.5));
   piece(g, k.w, E(108, 158, 9.5, 5));
   rabHead(g, 104, 88, -0.3, 0.1);
+}
+
+/** the rabbits of the meadow's hill (bunnyhill.js): the four of the white rabbit, and what each of them does by itself.
+ *  4 flopped over on its side, eyes shut, 5 the same with one eye open and an ear up; 6 digs, head low, 7 is down in its
+ *  own hole but for its behind, 8 eats the carrot it found; 9 washes one ear, pulled down before its face, 10 hides its
+ *  eyes behind both */
+function drawHeuvelkonijn(g, f) {
+  if (f < 4) return drawKonijn(g, f);
+  const k = RAB,
+    G = 164;
+  g.save();
+  g.translate(7, 0);
+  if (f === 4 || f === 5) {
+    piece(g, k.w, E(28, 138, 8.5, 8.5));
+    piece(g, k.w2, C(44, 142, 18, 152, 8, 5.5));
+    piece(g, k.w, E(70, 143, 42, 20));
+    piece(g, k.w, C(48, 150, 20, 160, 8.5, 5.5));
+    piece(g, k.w, C(88, 150, 104, 160, 6.5, 5));
+    if (f === 4) rabHead(g, 122, 138, -1.75, -1.5, true);
+    else rabHead(g, 122, 136, -0.35, -1.5);
+  } else if (f === 6) {
+    piece(g, k.w, E(32, 104, 9, 9));
+    piece(g, k.w2, C(96, 132, 128, 158, 7, 5.5));
+    piece(g, k.w, E(64, 124, 37, 29, 0.5));
+    piece(g, k.w, E(54, 157, 20, 6.5));
+    rabHead(g, 108, 128, -1.5, -1.2);
+    piece(g, k.w, C(88, 138, 108, 159, 7.5, 6));
+  } else if (f === 7) {
+    piece(
+      g,
+      k.w,
+      S([
+        [44, G],
+        [44, G],
+        [46, 130],
+        [66, 104],
+        [96, 102],
+        [116, 124],
+        [120, G],
+        [120, G]
+      ])
+    );
+    piece(g, k.w, E(78, 112, 12, 11));
+    piece(g, k.w, E(56, 155, 11, 8));
+    piece(g, k.w, E(106, 155, 11, 8));
+  } else {
+    piece(g, k.w, U(E(34, 142, 9, 9), E(30, 136, 6, 6)));
+    piece(g, k.w, E(70, 128, 36, 33));
+    piece(g, k.w, E(88, 157, 20, 6.5));
+    if (f === 8) {
+      rabHead(g, 104, 88, -0.45, -0.15);
+      for (const a of [-0.5, 0, 0.5]) rot(g, 143, 107, 1.75 + a, () => piece(g, '#6E9C5C', E(0, -8, 3.4, 9), 0.5));
+      piece(
+        g,
+        '#E88B45',
+        S([
+          [120, 98],
+          [142, 99],
+          [147, 107],
+          [141, 114],
+          [121, 104]
+        ])
+      );
+      piece(g, k.w, C(98, 126, 128, 112, 7.5, 6.5));
+    } else {
+      rabHead(g, 104, 88, null, f === 10 ? null : 0.1, f === 9);
+      if (f === 10) rabEar(g, 114, 72, 2.85, k.w2);
+      rabEar(g, f === 10 ? 98 : 112, 70, f === 10 ? 3.0 : 2.7, k.w);
+      piece(g, k.w, C(92, 128, 104, 112, 7, 6.5));
+      piece(g, k.w, C(106, 130, f === 10 ? 122 : 126, 112, 7, 6.5));
+    }
+  }
+  g.restore();
 }
 
 // the parrot: red, with yellow and blue wings, a pale face and a big hooked beak. 0 perched, 1 wings spread, 2 beak open (talking)
@@ -3082,6 +3156,14 @@ export const ANIMALS2 = {
   dolfijn: { w: 240, h: 240, draw: drawDolfijn, frames: 3, size: 1.3, does: ['rise', 'top', 'dive'] },
   zeehond: { w: 198, h: 160, draw: drawZeehond, frames: 3, size: 0.8, does: ['lie', 'clap', 'ball'] },
   konijn: { w: 176, h: 176, draw: drawKonijn, frames: 4, size: 0.6, does: ['sit', 'hop', 'land', 'peek'] },
+  heuvelkonijn: {
+    w: 176,
+    h: 176,
+    draw: drawHeuvelkonijn,
+    frames: 11,
+    size: 0.6,
+    does: ['sit', 'hop', 'land', 'peek', 'flop', 'one eye', 'dig', 'deep', 'carrot', 'wash', 'hide']
+  },
   papegaai: { w: 170, h: 190, draw: drawPapegaai, frames: 3, size: 0.6, does: ['perched', 'wings', 'talk'] },
   flamingo: {
     w: 160,
