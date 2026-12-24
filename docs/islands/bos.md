@@ -50,6 +50,7 @@ Later, with the baby unicorn:
 
 Who does what when touched: [characters.md](../characters.md). How the rooms were made:
 [bos-rooms-plan.md](bos-rooms-plan.md) (built, newest layout), [bos-harp-plan.md](bos-harp-plan.md) (the waking; older).
+Planned, not built: [bos-clearing-plan.md](bos-clearing-plan.md) (a lane of sleeping trees, a larger clearing, hide and seek).
 
 Older layouts and inventories: [history/bos.md](../history/bos.md).
 
