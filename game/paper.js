@@ -9075,10 +9075,10 @@ function frame(now) {
   scene.fog.color.copy(C('#efd2b4', '#5a5478', eve));
   if (gala > 0.001) {
     key.color.lerp(GALA.key, gala * 0.85);
-    key.intensity = lerp(key.intensity, 2.9, gala);
+    key.intensity = lerp(key.intensity, 2.45, gala);
     hemi.color.lerp(GALA.hemi, gala * 0.8);
     hemi.groundColor.lerp(GALA.hemi, gala * 0.5);
-    hemi.intensity = lerp(hemi.intensity, 1.25, gala);
+    hemi.intensity = lerp(hemi.intensity, 1.0, gala);
     gala *= Math.exp(-dt * 3);
   }
   // (every light out, while a film asks for it: S.gloom)

@@ -1346,7 +1346,7 @@ export function mamaFlies(S, onIsland, hill, table) {
         if (at(B.guests)) {
           const [cx, cz] = topXZ();
           film.look = [cx - 0.6, cz + 2];
-          film.shot = { ...film.shot, span: 15.5, tall: 11, ly: 1.75 - topY(), rise: 0.12, riseTall: 0.18 };
+          film.shot = { ...film.shot, span: 16.5, tall: 11.5, ly: 1.15 - topY(), rise: 0.12, riseTall: 0.18 };
           film.rate = 0.7;
         }
         // close to the three of them again: the hats from the table come down on ribbons, one each

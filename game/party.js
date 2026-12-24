@@ -435,7 +435,7 @@ export function partyNight(S, cake, table, land) {
       }
       for (const l of floods) l.intensity = level[5] * eve * 16;
       // (the whole square warm and bright once the light has run all the way: the brightest picture after the darkest)
-      if ((filming || began) && S.where() === 'regenboog') S.gala(level[5] * eve * (bowl.visible ? 1 : 0.35));
+      if ((filming || began) && S.where() === 'regenboog') S.gala(bowl.visible ? level[5] * eve : 0);
       // (the cake's own lamps go with its layers: lying flat it has none)
       const lies = cake.state().state;
       if (lies === 'fold' || lies === 'flat')
