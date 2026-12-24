@@ -373,7 +373,10 @@ export function biscuitGate(S) {
   // Where they are once the doors are open, relative to the gate: on the town's square, dressing it for a party. The big
   // bear under the bunting's west end, the pink one with it, well away from the one who hides behind his lollipop; the other two at the party table, by its left end
   let walked = null,
-    hid = 0; // (1: behind the houses, for the surprise at the party: S.shared.hush, foldcake.js and mamafly.js)
+    // 1: behind the houses. The mint cub at the party table only for the surprise and the present (S.shared.hush, foldcake.js and
+    // mamafly.js); the others from the moment they are there until the surprise, so that nobody competes with the one who hides
+    hid = 0,
+    hidMint = 0;
   const home = [-3.6, -19.9],
     porches = [
       [-2.55, -19.6],
@@ -717,8 +720,13 @@ export function biscuitGate(S) {
     );
     parent.position.x += (home[0] - parent.position.x) * porch;
     parent.position.z += (home[1] - parent.position.z) * porch;
-    const hide = S.shared.hush && porch === 1 ? 1 : 0;
-    hid += Math.sign(hide - hid) * Math.min(Math.abs(hide - hid), dt / 1.3);
+    if (door === 0) S.shared.partied = false;
+    const toHide = (was, on) => {
+      const to = on && porch === 1 ? 1 : 0;
+      return was + Math.sign(to - was) * Math.min(Math.abs(to - was), dt / 1.3);
+    };
+    hidMint = toHide(hidMint, S.shared.hush);
+    hid = toHide(hid, S.shared.hush || !(S.shared.partied || gear.babyFell));
     const off = ease(hid),
       skip = Math.abs(Math.sin(hid * Math.PI * 4)) * 0.22;
     parent.position.z -= 3.6 * off;
@@ -774,14 +782,16 @@ export function biscuitGate(S) {
       [0.92, -0.06]
     ];
     babies.forEach((b, i) => {
-      b.visible = hunt.home(i) && hid < 0.98;
+      const gone = i === 1 ? hidMint : hid,
+        jump = Math.abs(Math.sin(gone * Math.PI * 4)) * 0.22;
+      b.visible = hunt.home(i) && gone < 0.98;
       const x = px + 0.86 + i * 0.73 - hug * (0.44 + i * 0.18) - wait * (2.5 + i * 1.28);
       const bx = x + (porches[i][0] - x) * porch,
         // (at the party they jump for joy: party.js)
         joy = S.shared.cubsCheer > 0 ? Math.abs(Math.sin(time * 6 + i * 1.1)) * 0.4 : 0,
-        by = 0.035 + 0.035 * Math.sin(time * 3 + i * 1.4) + joy + skip,
+        by = 0.035 + 0.035 * Math.sin(time * 3 + i * 1.4) + joy + jump,
         z = pz + 0.31 + i * 0.13 - wait * 0.32,
-        bz = z + (porches[i][1] - z) * porch - 3.6 * off;
+        bz = z + (porches[i][1] - z) * porch - 3.6 * ease(gone);
       const k = squeeze(b),
         solo = k * (1 - joining()),
         side = i === 0 ? 1 : -1;

@@ -273,6 +273,7 @@ export function partyNight(S, cake, table) {
     surprise() {
       here = fest = true;
       S.shared.hush = false;
+      S.shared.partied = true;
       for (const q of guests) q.t = 0;
       cheer = 9;
       falls = 16;

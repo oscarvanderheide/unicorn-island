@@ -524,11 +524,11 @@ export function foldingCake(S, x, z, bearAt, mama) {
           s = k * (1 + 0.3 * Math.sin(k * Math.PI));
         box.g.visible = true;
         box.g.scale.setScalar(Math.max(0.001, s));
-        box.x = bear.x - 1.2;
+        box.x = bear.x - 1.08;
         box.z = bear.z + 0.12;
-        // (it bobs a little on his paw: there it is)
-        box.floatY = box.y = 1.12 + Math.sin(t * 3.2) * 0.035;
-        box.lean = Math.sin(t * 3.2 + 1) * 0.03;
+        // (flat on his paw, which shows below it)
+        box.floatY = box.y = 1.2;
+        box.lean = 0;
         // (it is evening: the button has a light of its own, slowly brighter and dimmer)
         if (box.mat.emissiveMap !== box.mat.map) {
           box.mat.emissiveMap = box.mat.map;

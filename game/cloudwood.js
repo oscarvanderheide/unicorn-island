@@ -99,6 +99,8 @@ const flossTree = (col, light) => ({
 });
 // where the buds hang on a tree, on its drawing
 const BUDS = [
+  [110, 196],
+  [232, 192],
   [58, 214],
   [122, 258],
   [222, 262],
@@ -136,7 +138,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
   const anchors = [];
   for (const [x, z, col, light] of trees) {
     const spec = flossTree(col, light),
-      high = 4.0,
+      high = 4.9,
       u = high / spec.h,
       y = S.heightAt(...S.at([x, z])) ?? 0,
       m = standCard(spec, high, 1.6);

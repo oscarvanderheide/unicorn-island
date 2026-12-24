@@ -182,7 +182,7 @@ export function partyTrain(S, cake, party) {
     // (round the cake it hangs from the layers' rims by itself: poles would stand before the little doors)
     if (near < 4.6 || p.y - y0 < 0.75) continue;
     const m = add(cane(p.y - y0 - 0.08), p.x, y0 + (p.y - y0 - 0.08) / 2, p.z);
-    poles.push({ m, s: (i / N) * LEN });
+    poles.push({ m, s: (i / N) * LEN, y: y0, h: p.y - y0 - 0.08 });
   }
 
   /* ---- the chocolate fall: a curtain of brown strips between two canes, the train goes by behind it ---- */
@@ -372,9 +372,22 @@ export function partyTrain(S, cake, party) {
         j = Math.floor((clamp(b, 0, LEN) / LEN) * N);
       geo.setDrawRange(i * 18, Math.max(0, j - i) * 18);
       const there = s => s >= a && s <= b;
-      for (const q of poles) q.m.visible = there(q.s);
-      fall.visible = there(sFall);
-      box.visible = there(sWrap);
+      // (each comes up out of the ground as the rail gets there, and goes down again behind the train)
+      const grown = s => ease(clamp((b - s) / 1.4, 0, 1)) * ease(clamp((s - a) / 1.4, 0, 1));
+      for (const q of poles) {
+        const e = grown(q.s);
+        q.m.visible = there(q.s) && e > 0.01;
+        q.m.scale.y = Math.max(0.01, e);
+        q.m.position.y = q.y + (q.h / 2) * e;
+      }
+      for (const [g, s] of [
+        [fall, sFall],
+        [box, sWrap]
+      ]) {
+        const e = grown(s);
+        g.visible = e > 0.01;
+        g.scale.setScalar(Math.max(0.01, e));
+      }
     },
     seat = (i, s = head) => {
       curve.getPointAt(clamp((s - i * GAP) / LEN, 0, 1), p);
@@ -421,7 +434,11 @@ export function partyTrain(S, cake, party) {
       }
     };
   const OFF = { girl: [cx - 1.0, cz + 3.6], zus: [cx - 2.2, cz + 3.4], uni: [cx + 0.6, cz + 3.9] },
-    LAY = 3.4;
+    LAY = 3.0,
+    // only the piece of rail near the train lies there: it rolls out before them and rolls up behind them, so that there is one
+    // rail to look at and not five loops of it
+    AHEAD = 6,
+    BEHIND = GAP * 2 + 2.6;
   const toy = {
     cinema: true,
     rate: 1.2,
@@ -456,7 +473,7 @@ export function partyTrain(S, cake, party) {
       if (baby) baby.busy = true;
       if (ph === 'lay') {
         // the streamer shoots out, and lies there as a rail; the carriages open on it one by one
-        show(again ? 0 : S0, mix(again ? 0 : S0, LEN, ease(t / LAY)));
+        show(again ? 0 : S0, mix(again ? 0 : S0, head + AHEAD, ease(t / LAY)));
         cars.forEach((q, i) => {
           const k = clamp((t - 1.5 - i * 0.35) / 0.35, 0, 1),
             s = k * (1 + 0.35 * Math.sin(k * Math.PI));
@@ -496,6 +513,7 @@ export function partyTrain(S, cake, party) {
         if (inp?.act) hands = true;
         else if (toy.key) hands = false;
         toy.key = !!inp?.act;
+        show(Math.max(again ? 0 : S0, head - BEHIND), Math.min(LEN, head + AHEAD));
         place();
         riders.forEach(q => sit(q));
         seat(0.5, head);
@@ -504,8 +522,8 @@ export function partyTrain(S, cake, party) {
         Object.assign(toy.shot, {
           span: mix(11.5, 10.5, down),
           ly: p.y - 0.25 + Math.min(0, d.y) * 1.8,
-          rise: mix(0.14, 0.2, down),
-          riseTall: 0.26
+          rise: mix(0.26, 0.4, down),
+          riseTall: 0.42
         });
         // the curtain swings as they go by, and a few drops fall off them
         const near = Math.exp(-(((head - GAP - sFall) / 1.6) ** 2));
@@ -551,7 +569,7 @@ export function partyTrain(S, cake, party) {
       Object.assign(toy.shot, { span: 14, ly: 0.9, rise: 0.18, riseTall: 0.24 });
       if (t > 1.8) {
         const k = (t - 1.8) / 1.7;
-        show(mix(again ? 0 : S0, LEN, ease(k)), LEN);
+        show(mix(END - BEHIND, LEN, ease(k)), LEN);
         cars.forEach((q, i) => {
           const s = 1 - ease((t - 2.2 - i * 0.2) / 0.4);
           if (s <= 0 && q.g.visible) {

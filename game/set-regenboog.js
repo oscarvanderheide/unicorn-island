@@ -1078,16 +1078,8 @@ export default {
       mid: [-20.5, 12.8],
       rx: 6,
       rz: 5,
-      trees: [
-        [-23.4, 10.6, '#f4b6cc', '#fbdbe6'],
-        [-16.7, 10.0, '#c3b0e4', '#dfd3f2'],
-        [-25.2, 13.4, '#a9cbe2', '#d3e6f1']
-      ],
-      clouds: [
-        [-22.0, 1.9, 11.0, 0.9],
-        [-16.4, 2.5, 11.2, 1.0],
-        [-19.2, 2.9, 11.8, 1.15]
-      ],
+      trees: [[-23.2, 10.9, '#f4b6cc', '#fbdbe6']],
+      clouds: [[-19.2, 2.9, 11.8, 1.15]],
       lambAt: [-21.4, 14.2],
       table: [TABLE[0] - 1.08, 1.2, TABLE[1] - 0.1]
     });
@@ -1458,16 +1450,16 @@ export default {
         {
           name: 'wolkenbos',
           zone: [-27, 8.8, -14.4, 14.9],
-          ax: -21.0,
-          az: 13.6,
+          ax: -21.2,
+          az: 13.4,
           fx: 0.45,
           fz: 0.55,
           lag: 0.8,
-          span: 13.2,
+          span: 11.6,
           tall: 9,
-          rise: 0.2,
-          riseTall: 0.27,
-          ly: 1.85,
+          rise: 0.3,
+          riseTall: 0.36,
+          ly: 1.75,
           fy: 1,
           near: NEAR,
           side: SIDE,
