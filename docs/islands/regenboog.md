@@ -369,3 +369,7 @@ bear's lemonade floated over the island's edge; the island needs no coast line; 
 ### The rainbow island (`regenboog`): built as a first pass
 
 East of the beach over a long bridge (its own). (`eiland` is still the name of the first test island, a world of its own.) **A real rainbow** at the back, big enough to walk under: a tap and she is carried up one side, goes slowly over the top and fast down the other, the camera far back. **Paint**: three puddles; walking through one colours her feet and her next thirty-odd steps leave prints of that colour, which stay (the newest 140). **Mushrooms**: four springy ones; walking onto one bounces her, the big one highest. Two flamingos in a pink pond (tap one, the other does the same a moment later), the parrot on its perch (squawks), the rabbit and its three holes (a tap: down one, and it peeks out of the next; a tap on the peeking rabbit: found). Trees in the rainbow's six colours. To come: the rainbow tree and its fruit if the adventure wants them, the boat from the beach.
+
+## Sound effects
+
+The parrot, monkey, rabbit, alpaca and flamingo have distinct recorded sounds during their tricks. The parrot still plays the drum pattern as before.

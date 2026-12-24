@@ -329,7 +329,7 @@ export function oarThief(S, parrot, kit, perch) {
           won++;
           round++;
           f.hopV = 2.4;
-          sfx.squawk();
+          sfx.parrot();
           sfx.chime();
           const st = kit.stone();
           S.confetti(st.x, st.top + 0.9, st.z + 0.3, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 14, S.starGeo, 2);
@@ -339,7 +339,7 @@ export function oarThief(S, parrot, kit, perch) {
         gt = 0;
         wrong++;
         heard = 0;
-        sfx.squawk();
+        sfx.parrot();
       }
     }
   };
@@ -353,7 +353,7 @@ export function oarThief(S, parrot, kit, perch) {
   };
   const startGame = () => {
     f.hopV = 1.6;
-    sfx.squawk();
+    sfx.parrot();
     if (game !== 'idle') return;
     game = 'walk';
     gt = 0;
@@ -395,7 +395,7 @@ export function oarThief(S, parrot, kit, perch) {
         heard = 0;
         if (!tune.length) tune = newTune(TUNES[round]);
         f.hopV = 1.6;
-        sfx.squawk();
+        sfx.parrot();
       }
     } else if (game === 'show') {
       if (!whack && shown < tune.length && gt >= shown * BEAT) {
@@ -415,7 +415,7 @@ export function oarThief(S, parrot, kit, perch) {
         shown = 0;
         heard = 0;
         f.hopV = 1.4;
-        sfx.squawk();
+        sfx.parrot();
       }
     } // (nothing, or only half, for a few seconds: once more)
     else if (game === 'oops') {
@@ -430,7 +430,7 @@ export function oarThief(S, parrot, kit, perch) {
     else if (game === 'yay') {
       if (Math.floor(gt / 0.45) !== Math.floor((gt - dt) / 0.45) && gt < 1.3) {
         f.hopV = 2;
-        sfx.squawk();
+        sfx.parrot();
       }
       if (gt > 1.8) {
         if (round >= TUNES.length) {
@@ -574,7 +574,7 @@ export function oarThief(S, parrot, kit, perch) {
         0.35
       );
       f.hopV = 1.4;
-      sfx.squawk();
+      sfx.parrot();
       return true;
     }, // (test hook too)
     step({ dt, time }) {
@@ -622,7 +622,7 @@ export function oarThief(S, parrot, kit, perch) {
           fly = { from: [f.x, f.y, f.z] };
           S.play(film);
           sfx.flutter();
-          sfx.squawk();
+          sfx.parrot();
         }
         return;
       }
@@ -671,7 +671,7 @@ export function oarThief(S, parrot, kit, perch) {
           if (Math.floor(t * 5) % 2) sfx.splash();
         }
         if (Math.floor((t - dt) / 0.6) !== Math.floor(t / 0.6)) {
-          sfx.squawk();
+          sfx.parrot();
           grabs++;
         }
         if (k >= 1) {
@@ -723,7 +723,7 @@ export function oarThief(S, parrot, kit, perch) {
         holdAt(FEET, G);
         holding = FEET;
         if (Math.floor((t - dt) / 0.62) !== Math.floor(t / 0.62) && n < 3) {
-          sfx.squawk();
+          sfx.parrot();
           grabs++;
           S.confetti(G[0], G[1] + 0.5, G[2] + 0.05, ['#D8574F', '#5B8FD0', '#F2CF5B'], 2, undefined, 0.6);
         }
@@ -897,7 +897,7 @@ export function oarThief(S, parrot, kit, perch) {
         fr = Math.floor(t * 6) % 2 ? 1 : 2;
         if (Math.floor(t / 0.45) !== Math.floor((t - dt) / 0.45)) {
           f.hopV = 2;
-          sfx.squawk();
+          sfx.parrot();
         }
         arm.eps = aim(beak(), arm.phi, lerp(arm.eps, 1.15 + Math.sin(t * 9) * 0.15, Math.min(1, dt * 8)), GRIP);
         holding = BEAK;
@@ -1025,7 +1025,7 @@ export function oarThief(S, parrot, kit, perch) {
         f.lean = 0;
         if (!fly.dropped && e > 0.62) {
           fly.dropped = true;
-          sfx.squawk();
+          sfx.parrot();
           if (S.feathers.wants('papegaai')) S.feathers.float('papegaai', f.x, f.y + 0.2, f.z);
         }
         if (k >= 1) {
@@ -1057,7 +1057,7 @@ export function oarThief(S, parrot, kit, perch) {
       whack = null;
       game = 'idle';
       f.hopV = 2.6;
-      sfx.squawk();
+      sfx.parrot();
       return true;
     }
   };

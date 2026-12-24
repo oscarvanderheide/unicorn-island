@@ -135,3 +135,5 @@ Built from their walk round the village:
     footbridge, before the rose arch, on the square's west side, past the footbridge, at the foot of her stair. Never up
     on something, in the water or behind a thing. When the village changes, look at the five again (`t-dorp-letters`).
   - A game taken up again with letters still out had lost them for good: mended (`t-dorp-postload`).
+
+The nest can cheep once when she walks within 3.5 steps. It waits until she leaves and at least 45 seconds pass before calling again. Tapping still plays the full scene.

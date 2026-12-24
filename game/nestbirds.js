@@ -88,7 +88,8 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
     t = 0,
     turn = 0, // whose turn a tap is: 0 the circle, 1 the fall
     asked = false, // (she is on her way to look)
-    call = 5,
+    call = 0,
+    greeted = false,
     open = 0, // all three with their beaks wide, for so long still
     idle = 0,
     flaps = 0,
@@ -363,7 +364,8 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       pos[i] = home[i].slice();
       f.lean = 0;
     });
-    call = 6;
+    call = 45;
+    greeted = true;
     idle = 0;
   };
 
@@ -385,12 +387,12 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       } else {
         // a cheep now and then gives them away, when she is close enough to hear
         call -= dt;
-        if (call <= 0) {
-          call = 6 + Math.random() * 6;
-          if (near(7)) {
-            open = 0.8;
-            sfx.nestling();
-          }
+        if (!near(5)) greeted = false;
+        if (!greeted && call <= 0 && girl.walking && S.audible(x, z, 3.5) && !S.playing() && !S.flying()) {
+          greeted = true;
+          call = 45 + Math.random() * 45;
+          open = 0.8;
+          sfx.nestling();
         }
         // (each shuts its eyes for a moment in its own time)
         pose.forEach((_, i) => (idle + i * 1.7) % 5 > 4.75 && (pose[i] = 'sleep'));

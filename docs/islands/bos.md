@@ -194,3 +194,7 @@ during the game: only when the owl is at her last place, on the branch of their 
   cleared when a figure's material goes back to the pool; `renderer.localClippingEnabled` in paper.js).
 - Checked: `t-paper-owlfind.mjs` (all ok: no owlets before, a shot of every hiding place hidden and peeking at 750 × 313,
   the nest empty, the owlets after the tap, the feather). Not checked: the sounds by ear, the day nest after the feather.
+
+## Sound effects
+
+The owl gives a low double hoot. The wild boar has its own grunt during the tree joke.

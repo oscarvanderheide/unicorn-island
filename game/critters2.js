@@ -79,7 +79,7 @@ export function lamb(S, x, z, name = 'lam') {
     more = 1;
     wait = 0;
     leaps++;
-    sfx.peep();
+    sfx.lamb();
   };
   f.onTap = leap;
   f.act = () => f.setFrame(f.hop > 0 ? 3 : 0);
@@ -527,7 +527,7 @@ export function turtle(S, x, z, spots, loads = () => false) {
     mode = 'tuck';
     t = 0;
     tucks++;
-    sfx.peep();
+    sfx.turtle();
   };
   c.onTap = () => {
     if (cm === 'ride' && mode === null && aboard()) {
@@ -687,7 +687,7 @@ export function seal(S, x, z, y) {
       t = 0;
       claps++;
       last = -1;
-      sfx.bark();
+      sfx.seal();
     }
   };
   f.act = () => f.setFrame(mode === 'clap' ? (Math.floor(t / 0.2) % 2 ? 0 : 1) : mode === 'ball' ? 2 : 0);
@@ -795,7 +795,7 @@ export function flamingo(S, x, z, name = 'flamingo', kind = 'legs') {
         for (const at of [0.6, 1.15, 1.6]) if (cross(at)) sfx.blub();
         if (cross(1.95)) {
           f.hopV = 1.1;
-          sfx.squawk();
+          sfx.flamingo();
         }
         if (cross(2.3)) {
           sfx.boing();
@@ -849,7 +849,7 @@ export function parrot(S, x, z, y) {
       t += dt;
       if (said < 2 && t > 0.5 + said * 0.45) {
         said++;
-        sfx.squawk();
+        sfx.parrot();
       }
       if (t > 1.5) t = -1;
     }
@@ -873,7 +873,7 @@ export function rabbit(S, holes) {
       t = 0;
       found++;
       f.hopV = 3;
-      sfx.peep();
+      sfx.rabbit();
       S.confetti(f.x, f.y + 0.4, f.z, ['#f4a6c4', '#f2c65c', '#9ed9cf'], 10, S.starGeo, 2);
     } else if (!mode) {
       mode = 'in';

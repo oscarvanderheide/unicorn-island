@@ -152,12 +152,12 @@ export const learnToMoo = (S, mother) => f => {
       if (n === 1 && at(0.3)) sfx.squeak();
       if (n === 2 && at(0.3)) {
         sfx.squeak();
-        setTimeout(() => sfx.moo(), 160);
+        setTimeout(() => sfx.calf(), 160);
       }
       if (n === 3) {
         if (at(0.5)) {
           sfx.foghorn();
-          sfx.moo();
+          sfx.calf();
         }
         // (it shakes with it)
         f.tilt = t > 0.5 && t < 1.9 ? Math.sin(t * 60) * 0.025 : 0;
@@ -560,7 +560,7 @@ export const climb = (S, steps) => f => {
         t = 0;
         down = false;
         behind = 0;
-        sfx.bleat();
+        sfx.goat();
       } else {
         down = at === steps.length - 1;
         leap();
@@ -636,7 +636,7 @@ export const climb = (S, steps) => f => {
         return true;
       }
       if (phase === 'call') {
-        if (was < 0.3 && t >= 0.3) sfx.bleat();
+        if (was < 0.3 && t >= 0.3) sfx.goat();
         if (t > 1.8) phase = null;
         return true;
       }

@@ -1118,7 +1118,7 @@ export function sealBall(S, theSeal, ballAt, y) {
             mode = 'hold';
             t = 0;
             catches++;
-            sfx.bark();
+            sfx.seal();
             S.coins.reward('zeehondbal', nx, ny + 0.6, nz);
           } else {
             mode = null;
@@ -1141,7 +1141,7 @@ export function sealBall(S, theSeal, ballAt, y) {
           from = [nx, nz, ny];
           to = [girl.x + Math.sign(nx - girl.x) * 0.6, girl.z + 0.1, H0];
           sfx.boing();
-          sfx.bark();
+          sfx.seal();
         }
       }
     }

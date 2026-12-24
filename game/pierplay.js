@@ -243,7 +243,7 @@ export function pierRod(S, x, y, z, edge) {
       got = CATCH[n++ % CATCH.length];
       splash(12);
       if (got === 'seal') {
-        sfx.bark();
+        sfx.seal();
         go('seal');
       } else {
         sfx.splash();

@@ -219,3 +219,9 @@ From the running game, 2026-12-23 (every figure's tap read):
   mother unicorn (`characters-plan.md`, section 8). The sheep and mama of `set-eiland.js` stand on a test page only, not in the game.
 - **Thin** (one small thing): the pig, the corn hen, the castle's rabbit, the drivers and cyclists; the egg's island's duck dives.
 - **Nothing, on purpose**: frog, goose and goslings by the road; gulls, dolphins and the whale far out at sea.
+
+## Recorded sounds
+
+Use a species cue for the action that already makes the animal react. A seal calls with `sfx.seal()` even on the fishing line.
+The village alone adds occasional greetings in passing. The king uses `kingSnore` for a reaction and `snore` for ordinary sleep.
+Eating, swallowing and clapping follow the character's existing animation beats.
