@@ -838,7 +838,7 @@ export default {
         [13.0, 3.4],
         [14.2, 1.95]
       ],
-      // (not on the strip where the sunbather shuffles to and fro)
+      // (clear of the swimmers' towels)
       (x, z) => shoreAt(x, z, 2.2) && x > 12.2 && z > 1.65 && Math.hypot(x - 10.4, z - 4.5) > 2.6,
       {
         name: 'krabbetje',
@@ -908,7 +908,8 @@ export default {
     const people = {
       ijsverkoper: iceCream(S, -3.6, 0.75), // (beside the boardwalk on its way from the dune, where everybody passes, west of the way to the water)
       badmeester: lifeguard(S, 9.2, 4.5, { hands: pool.handsUp, gull: live.meeuw, post: [10.13, 1.6, H_SAND + 1.86] }),
-      zonnebader: sunbather(S, 12.3, 1.1, [11.5, 13.6]),
+      // (on the open sand between the way to the water and the swimmers' towels; before the lighthouse she lay in the way)
+      zonnebader: sunbather(S, 4.8, 1.75, [3.6, 5.5]),
       peuter: kid,
       vader: father(S, -10.4, 2.5, kid) // (at the top of the slope, facing the castle, out of the crab's and the turtle's way)
     };
@@ -1448,7 +1449,7 @@ export default {
         cross: [treasureSpot[0], treasureSpot[1] + 0.7],
         icecream: [-3.2, 2.05],
         lifeguard: [8.3, 4.9],
-        sunbather: [12.2, 1.85],
+        sunbather: [4.7, 2.55],
         ...pool.places,
         kite: [-10.2, -5.2],
         square: [0.6, -1.3], // (where the ways meet)
