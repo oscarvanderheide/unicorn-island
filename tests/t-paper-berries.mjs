@@ -39,7 +39,7 @@ export default async function (t) {
     assert(await until(`${toy}.berries[${v}].some(b => b?.squash)`, 8), 'she steps on a berry of plant ' + v);
   };
   await t.sleep(23000);
-  await t.ev(`__p.placeAt(${plants[2][0] + 0.3},${plants[2][1] - 1.6})`);
+  await t.ev(`__p.placeAt(${plants[2][0] + 0.9},${plants[2][1] + 1.9})`);
   await t.sleep(1500);
   await step(2);
   assert.equal((await state()).juice, 2);

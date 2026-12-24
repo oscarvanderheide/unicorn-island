@@ -656,16 +656,17 @@ export default {
     // the old beech, its signpost and the berry plants on its grass, and hide and seek (crossing.js)
     // (at the back rim: nobody walks behind its crown)
     const BEECH = [CR[0] - 1.8, CR[1] - 3.4];
-    // seven berry plants, a colour each, spread over the open grass clear of the ways: red, orange, yellow, green, teal,
-    // blue, purple
+    // seven berry plants, a colour each, in three small groups in the shade at the rim, the middle left open for running: the
+    // three colours that mix (red, yellow, blue) by the beech's foot, teal and purple at the wood's edge south of the way
+    // west, orange and green at the end of the fallen log. In the order red, orange, yellow, green, teal, blue, purple
     const PLANTS = [
-      [0.4, -0.7],
-      [-0.9, 3.5],
-      [-1.5, 0.9],
-      [1.6, 3.0],
-      [-3.8, -3.3],
-      [-4.7, 1.9],
-      [-5.0, -1.8]
+      [-4.8, -3.45],
+      [6.55, -3.3],
+      [-4.05, -3.8],
+      [7.1, -2.95],
+      [-5.4, 1.6],
+      [-3.55, -3.1],
+      [-4.75, 1.95]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
     // (each board of its signpost points the way its path leaves the clearing: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)

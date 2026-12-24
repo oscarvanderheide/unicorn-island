@@ -50,7 +50,7 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 
 - **No bushes any more.** They looked like nothing real. Instead seven small plants, one colour each: a stalk of berries out of a few broad leaves.
 - **Clearly make-believe, and never eaten:** the nearest real plant, lords-and-ladies, is poisonous and draws small children. So rainbow colours, a leaf shape of their own, and nobody in the game eats the berries.
-- **Spread over the open clearing,** each by itself, none in a path. The bushes by the bluebells and the oak go too, so this is the one place that has them.
+- **In small groups of two or three at the clearing's rim** (the picture still shows them one by one), where such plants grow: in the shade, by a trunk or a log, none in a path. One by one over the lawn they looked strewn about. The bushes by the bluebells and the oak go too, so this is the one place that has them.
 - **What stays:** a tap and berries drop; stepping on one colours her footsteps. The berries grow back.
 - **Colours mix:** from yellow on to blue, and her steps turn green.
 

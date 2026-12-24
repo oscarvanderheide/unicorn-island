@@ -1,7 +1,7 @@
 // The forest's crossing (Oscar, 2026-11-29: "a signpost would be nice but it needs more. its just a weird place. you can
 // redesign some paths and whatnot"). The paths from the bridge, to the cave, to the cabin and the witch, and east to the
 // orchard and the oak all start at one round place now: an old silver beech at its back, a signpost on a ring of trodden
-// earth where three of the ways meet, seven berry plants spread over the grass and the wood's pines round it. It is where hide and seek is played:
+// earth where three of the ways meet, seven berry plants in small groups at its rim and the wood's pines round it. It is where hide and seek is played:
 //   a tap on the beech   she walks up to it, stands against the trunk facing us with her hands over her eyes and counts
 //                        (ten notes, a paper number floating up with each, the camera close on her), while her sister
 //                        runs in and crouches behind one of the pines at the clearing's edge
@@ -390,7 +390,7 @@ function beech(S, x, z, onTap) {
 }
 
 /* ---------------- the berry plants ---------------- */
-// Seven small plants, one colour each, each by itself on the open grass (Oscar, 2026-12-24: the bushes with berries of
+// Seven small plants, one colour each, in groups of two or three at the clearing's rim (Oscar, 2026-12-24: the bushes with berries of
 // every colour did not look like anything real; he liked the single stalks). A stalk out of a few broad leaves with a
 // spike of berries at its top, make-believe, and nobody eats them. A tap: a berry drops and rolls off; step on it and her
 // footsteps take its colour. What fell grows back.
