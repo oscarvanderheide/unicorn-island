@@ -42,7 +42,8 @@ export default async function (t) {
   // real taps, at the picture's upper half, left, middle and right in turn, wherever that lands: a tree, the grass, the sky
   let taps = 0;
   const girl = async () => (await t.ev('__p.info()')).girl;
-  for (; taps < 14 && (await girl())[0] > -1.6; taps++) {
+  // (until she is out on the clearing: from there a tap up there leads on to the cave)
+  for (; taps < 14 && (await girl())[1] > -39.5; taps++) {
     await t.click([375, 250, 470, 330][taps % 4], [110, 90, 130, 60][taps % 4]);
     await t.sleep(300);
     if (process.env.PICTURES) await t.shot(`tmp-shots/lt-${String(taps).padStart(2, '0')}.png`);
