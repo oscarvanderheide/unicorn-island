@@ -32,7 +32,8 @@ import {
   grassBump
 } from './kit.js';
 import { shore, meadow, bouquet } from './props.js';
-import { paint, mushroom, rainbowTree } from './wonders.js';
+import { mushroom, rainbowTree } from './wonders.js';
+import { paperWorks } from './paperworks.js';
 import { flamingo, parrot, rabbit } from './critters2.js';
 import { butterfly } from './critters.js';
 import { sugarBirds, lollySnail, marshLambs } from './candy-critters.js';
@@ -366,7 +367,7 @@ export default {
     const cake = foldingCake(S, FOLD[0], FOLD[1], BEAR, () => mamaFilm),
       table = partyTable(S, TABLE[0], TABLE[1]),
       mood = sweetMood(S, cake.bear);
-    // the palette in the sweets quarter, a step up, where she paints with three colours (wonders.js paint)
+    // the palette in the sweets quarter, a step up, where she paints with three colours (paperworks.js)
     const PALETTE = palette(PAL[0], PAL[1], 3.6, 1.9);
     S.floor(H_PAL, PALETTE);
     // the floors: the terrace (from below it keeps her a step off its cliff), the land
@@ -446,12 +447,13 @@ export default {
     };
     S.tap(bakery, toWorks, 'snoepwerk');
     house(-1.1, 7.6, 3.2, '#58afac', '#f6cf8f', '#e2b36e');
-    // bunting from house to house, half hung: its east end still hangs down, the ladder under it
+    // bunting from house to house, only just hung: the ladder still leans against the east house, by its end
     {
       const g = put(garland(), SQ[0] - 0.35, 1.8, 8.75);
       g.scale.set(0.78, 0.9, 1);
       g.rotation.z = -0.1;
-      put(ladder(), -3.2, 0, 8.95).scale.setScalar(1.12);
+      const l = put(ladder(), -2.95, 0, 8.85);
+      l.rotation.set(-0.16, 0, -0.27);
     }
     // the kick scooter waits on the open lawn by the doors, where there is room to ride
     const scooter = kickScooter(S, -8.55, 25.1, H_GRASS);
@@ -917,18 +919,19 @@ export default {
         );
       });
     }
-    // the palette, a step up, where she paints with three colours (wonders.js paint)
+    // the palette, a step up, where she paints with three colours (paperworks.js)
     root.add(slab(PALETTE, H_PAL, 0.12, paper('#e8c99a'), paper('#c9a274')));
-    const pots = paint(
+    const pots = paperWorks(
       S,
+      PAL,
+      H_PAL,
       [
         { x: PAL[0] - 2.4, z: PAL[1] - 1.0, r: 0.38, col: '#e98f8f' },
         { x: PAL[0] - 2.9, z: PAL[1], r: 0.38, col: '#f2d86b' },
         { x: PAL[0] - 2.4, z: PAL[1] + 1.0, r: 0.38, col: '#8fc3e0' }
       ],
-      H_PAL,
-      [PAL[0] - 1.6, PAL[1] - 1.1, PAL[0] + 1.7, PAL[1] + 1.1],
-      { x: PAL[0] + 2.3, z: PAL[1] - 0.9, r: 0.34 }
+      { x: PAL[0] + 2.75, z: PAL[1] - 0.7, r: 0.32 },
+      [TABLE[0] - 0.98, 0.62, TABLE[1] + 0.14]
     );
     // a heap of sprinkles to kick through, as the forest's leaves (leafpile.js), by the square's sweet shop
     const sprinkles = leafPiles(

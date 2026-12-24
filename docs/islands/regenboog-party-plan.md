@@ -145,16 +145,21 @@ Test: `tests/t-paper-sweetroad.mjs`. The road by itself, without the game: `test
 
 ### The paper works
 
-![the paper works](regenboog-party/wrap.jpg)
+![everybody and the lollipop wrapped in the paper they made](regenboog-party/wrap.jpg)
 
-- **The paper:** today's sheet and paints (`paint` in `wonders.js`). New: everybody leaves their own print (hooves, paws, the
-  snail's line, the ball's band), and pulling the roll's end gives a clean sheet. The last sheet is the machine's paper.
-- **The machine:** a table of folded card with a crank she turns. Whatever she leads or carries onto the belt goes in and comes
-  out wrapped in that paper, in its own outline, with a bow. An animal walks on in it. A tap: it bursts open.
-- Made as one drawing over the figure's own cut-out (its outline filled with the paper, folds and a bow), so it works for every
-  figure without a drawing for each.
-- **For the table:** the monkey is wrapped up, one end of ribbon sticking out. Pull it with a finger, he spins free. Then she
-  wraps one thing for the table, for a guest she does not know yet. That thing is kept (`gear.party.present`) and is in the present at the party.
+Built: `game/paperworks.js`, on the palette in the sweets quarter. There is no machine and no crank: the sheet comes off a
+big roll, and that is all there is.
+
+- **The paper:** three paints, a white sheet, water to wash in. Everybody leaves their own print: her shoe, her sister's, the
+  baby's hoof. Colours mix where they cross.
+- **A finger on the roll:** the painted sheet folds itself round whoever stands on it, and round the big lollipop that always
+  does, printed just as they made it, with a bow. A clean sheet rolls out. Who is wrapped walks on in it, the feet sticking
+  out; a tap bursts it open, and by itself it opens after a while.
+- **For the party:** a sheet with prints on it also flies to the party table (`gear.paper`: the prints). The bear wraps the
+  star in it, so the present is in their own paper. The newest sheet counts until he wraps.
+- **The girls make the paper themselves.** Nobody else does it for them.
+
+What the bear hides stays hidden: at most a tip or a little light behind him, never the star itself, until the present opens.
 
 ## Where everything goes
 

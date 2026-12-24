@@ -14,7 +14,8 @@ import { E, U, P, C, piece, ink, line } from './cut.js';
 import { lanternCake } from './lanterncake.js';
 import { GOMBEER } from './gummy.js';
 import { LOLLY } from './sweetcards.js';
-import { SHEET, PARCEL } from './partytable.js';
+import { parcelCard } from './partytable.js';
+import { paperCard, redraw, SAMPLE } from './paperworks.js';
 import { skyStar } from './loststar.js';
 import { bubbleOver } from './bubble.js';
 import { come as sisterCome, run as goTo } from './sister.js';
@@ -155,6 +156,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
   S.solid({ x: bearAt[0], z: bearAt[1], r: 0.72, of: ['gombeerlolly', 'gombeer'] });
   // what he has behind his back: the star, later the parcel with the star glowing through it
   const star = skyStar(S, 'verloren-ster-taart', 0.95),
+    PARCEL = parcelCard(() => gear.paper || SAMPLE),
     parcel = S.figure('sterpakje', { ...PARCEL, size: 1.05 }),
     box = S.figure('grote-knop', { ...BUTTON, size: 1.1 });
   for (const f of [parcel, box]) {
@@ -165,9 +167,9 @@ export function foldingCake(S, x, z, bearAt, mama) {
   const clue = [
     ['snoep', SWEET, 0.8],
     ['ballon', BALLOON, 1.05],
-    ['papier', SHEET, 0.85]
+    ['papier', paperCard(() => SAMPLE), 0.85]
   ].map(([n, spec, size]) => bubbleOver(S, 'gedachte-gombeer-' + n, { ...spec, size, frames: 1 }, 0, 1.4));
-  const missing = () => [!(gear.sweets || []).length, !gear.lambDown || !!S.shared.balloonsComing, false];
+  const missing = () => [!(gear.sweets || []).length, !gear.lambDown || !!S.shared.balloonsComing, !gear.paper || !!S.shared.paperComing];
 
   /* ---------------- how it moves: a spring in every tier ---------------- */
   const ks = [0, 0, 0, 0],
@@ -269,7 +271,8 @@ export function foldingCake(S, x, z, bearAt, mama) {
     think();
   };
   bear.onTap = lolly.onTap = star.f.onTap = parcel.onTap = askBear;
-  /** what he holds: behind him, looking out at his far side; `front`: on his paw, held out */
+  let printed = null;
+  /** what he holds, behind him: only a tip of it and a little of its light ever show, what it is stays a surprise */
   const holds = () => {
     const has =
       gear.star === 'cake' && !!gear.island && !S.shared.starFell && !gear.babyFell && S.where() === 'regenboog';
@@ -278,11 +281,11 @@ export function foldingCake(S, x, z, bearAt, mama) {
       parcel.g.visible = false;
       return;
     }
-    const out = mix(1.22, 0.86, hide),
+    const out = mix(0.5, 0.3, hide),
       px = bear.x + out,
       py = 0.62 + 0.12 * hide + Math.sin(time * 1.7) * 0.02 + bear.lift,
       pz = bear.z - 0.22,
-      pulse = 0.9 + 0.3 * Math.sin(time * 2.4);
+      pulse = 0.35 + 0.15 * Math.sin(time * 2.4);
     if (wraps >= 0) {
       // he works at it with his back to us: the light comes out all round him
       const k = ease((wraps - 1.4) / 0.8) * (1 - 0.5 * ease((wraps - 5) / 1));
@@ -291,8 +294,8 @@ export function foldingCake(S, x, z, bearAt, mama) {
         y: 0.95,
         z: bear.z - 0.35,
         spin: 0,
-        size: 1 + 1.1 * k,
-        glow: 0.7 + 0.5 * k + 0.2 * Math.sin(time * 11) * k
+        size: 1,
+        glow: 0.4 + 1.1 * k + 0.2 * Math.sin(time * 11) * k
       });
       parcel.g.visible = false;
       return;
@@ -307,6 +310,11 @@ export function foldingCake(S, x, z, bearAt, mama) {
       glow: pulse
     });
     parcel.g.visible = wrapped;
+    // (in the paper they made themselves)
+    if (wrapped && gear.paper && printed !== gear.paper) {
+      printed = gear.paper;
+      redraw(parcel.mat.map, PARCEL, 1.25);
+    }
     if (!wrapped) return;
     parcel.x = px;
     parcel.z = pz;
