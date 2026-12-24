@@ -440,10 +440,10 @@ export default async function (t) {
     // 3: the turning stones in the groove: the water runs as far as their bits join up
     await t.ev(`__p.placeAt(${pl.three[0] - 1.5}, ${pl.three[1]})`); await t.sleep(3000); await t.shot('tmp-shots/y-hol-3-land.png');
     { const h = await hol(); ok(h.water[0] === 1 && h.water[1] === 0 && !h.opened[2], 'the water runs from the spring and waits at the first stone, turned wrong'); }
-    await tapSpot('schijf0'); await t.sleep(2200); ok(!(await hol()).right[0], 'a tap: she turns it a quarter round'); await tapSpot('schijf0'); await t.sleep(2600);
+    await tapSpot('schijf0'); await t.sleep(3600); ok(!(await hol()).right[0], 'a tap: she turns it a quarter round'); await tapSpot('schijf0'); await t.sleep(3800);
     { const h = await hol(); ok(h.right[0] && h.water[1] > 0, 'turned right: the water runs on over it'); }
     await t.sleep(2500); await t.shot('tmp-shots/y-hol-3b-land.png'); ok((await hol()).water[3] > .5 && !(await hol()).right[1], 'the second stone takes it in, but sends it out the wrong side: it spills');
-    for (const i of [1, 2]) for (let k = 0; k < 4 && !(await hol()).right[i]; k++) { await tapSpot('schijf' + i); await t.sleep(2200); }
+    for (const i of [1, 2]) for (let k = 0; k < 4 && !(await hol()).right[i]; k++) { await tapSpot('schijf' + i); await t.sleep(3600); }
     ok((await hol()).right.every(Boolean), 'all three turned right');
     ok(await until(`__p.toy('hol').drink > .3`, 12), 'the water reaches the bud and it drinks'); await t.shot('tmp-shots/y-hol-3c-land.png'); ok(await until(`__p.toy('hol').opened[2]`, 5), 'and the bud opens: the way to the nest'); await t.sleep(900); await t.shot('tmp-shots/y-hol-3d-land.png');
     await t.ev(`__p.placeAt(${pl.nest[0] - .9}, ${pl.nest[1] + .5})`); await t.sleep(2400); await t.shot('tmp-shots/y-hol-4-land.png'); await t.ev(`__p.tap('nestei')`); ok(await until(`__p.quest().stage === 'ei'`, 9), 'a tap on the egg in its nest: she takes it, and it is hers'); await t.sleep(600); await t.shot('tmp-shots/y-hol-egg-land.png');

@@ -369,9 +369,16 @@ export default {
         root.add(m);
         S.wall(x, mid, 0.3, len / 2);
       }
-    // the last room's far left corner, above its door: the tall wall is seen slantwise there, and close to it she looked
-    // to be standing up in the rock, so the floor she walks on ends a step short of it
-    S.wall(GX[2] + 0.55, -2.475, 0.55, 1.025);
+    // every room's far corners above its doors: the tall walls are seen slantwise there, and close to one she looked to be
+    // standing up in the rock, so the floor she walks on ends a step short of each. Short on both sides of a wall: with one
+    // side only, a tap on the rock was nearest to the floor behind it and took her into the next room (beside the ball it
+    // is shorter, so she can still get behind the ball)
+    for (const [i, near] of [
+      [0, -1.8],
+      [1, -1.8],
+      [2, -1.45]
+    ])
+      S.wall(GX[i] + 0.1, (near - 3.5) / 2, 1.0, (near + 3.5) / 2);
     const walls = GX.map(x => S.wall(x, 0, 0.26, G + 0.05)),
       open = [0, 0, 0],
       opened = [false, false, false];
@@ -985,6 +992,8 @@ export default {
     // the spring: a lip of stone in the back wall, a thin fall of water, a little pool at its foot
     {
       const [x, z] = SPRING;
+      // (nobody goes behind it, where she is not seen)
+      S.solid({ x, z, r: 0.5 });
       const spring = paperCard(160, 180, springDrawing, 1.22);
       spring.position.set(x, 0.56, z);
       root.add(spring);
