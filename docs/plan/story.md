@@ -733,4 +733,4 @@ answer. In the cave, after the egg, the sister goes to a wall with a very rough 
   nest. The baby stays brown. After it all fades again. Nothing on it is red or glows at any other time.
 - **The wall** is cut paper: pieces in slightly different sands over its whole width, the drawing on top, thicker plates and a
   brow of rock round it, moss, fallen stones. Not a painted or bumpy rock: that is too realistic for this game.
-- Story point "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|egg|walk|ball|pumpkin`).
+- Story points "The cave, its three puzzles solved: to the egg" and "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|egg|walk|ball|pumpkin`).

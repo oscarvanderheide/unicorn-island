@@ -76,8 +76,12 @@ export default async function (t) {
   }
   // from before the egg: she takes it, and her sister strolls in meanwhile
   if (!only || only === 'egg') {
-    await point('The forest awake: to the cave');
-    await t.ev(`__p.toyDo('hol', 'openGate')`);
+    await point('The cave, its three puzzles solved: to the egg');
+    ok((await hol()).opened.every(Boolean) && (await hol()).egg, 'the ways are open, the egg still in its nest');
+    await t.shot('tmp-shots/egg-start.png');
+    // (through the last opening, by a tap on it)
+    await t.ev(`__p.tap('holpoort2')`);
+    ok(await until(`__p.toy('hol') && __p.info().girl[0] > __p.places('hol').nest[0] - 2.6`, 12), 'she walks through to the egg');
     const n = (await t.ev(`__p.places('hol')`)).nest;
     await t.ev(`__p.placeAt(${n[0] - 0.9}, ${n[1] + 0.5})`);
     await t.sleep(3000);

@@ -2580,7 +2580,10 @@ const heartGeo = (() => {
 
 /* ---------------- sound: a few soft synth notes ---------------- */
 let ac = null;
-const villageVoices = villageAudio(() => ac, () => set?.name === 'dorp');
+const villageVoices = villageAudio(
+  () => ac,
+  () => set?.name === 'dorp'
+);
 // the sound is set up on her first touch (that takes a tenth of a second here: in the middle of play it was a hitch)
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => audio(), { once: true, capture: true });
 function audio() {
@@ -7400,6 +7403,8 @@ function restoreSave(sv) {
   uni.g.visible = !uni.away;
   if (purse.seen.has('pompoen') || quest.stage === 'baby')
     for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate(); // the pumpkin shrank when she poured the potion over it (not just because she has the potion: then she still pours it)
+  if (sv.open)
+    for (const s of sets) if (s.toys && s.toys[sv.open] && s.toys[sv.open].openGate) s.toys[sv.open].openGate();
   eve = eveTarget = sv.eve ? 1 : 0;
   rainTarget = 0; // (a save from when rain was a sky of its own opens by day: the weather lets it rain, weather.js)
   skyIcon(!!eveTarget);
@@ -7652,8 +7657,15 @@ const STORY_POINTS = [
       ['The drawbridge: the keeper lets her', { stage: 'zoek', gear: { sawCave: true }, at: ['dorp', 'gate'] }],
       ['The forest asleep: the harpist', { stage: 'zoek', at: ['bos', 'start'] }],
       ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'crossing'] }],
+      [
+        'The cave, its three puzzles solved: to the egg',
+        { stage: 'zoek', gear: { forestAwake: true }, open: 'hol', at: ['hol', 'three'] }
+      ],
       ['The drawing on the cave wall: the way to the mountain', { stage: 'ei', at: ['hol', 'nest'], seen: ['ei'] }],
-      ['The egg found, on her way out of its cave', { stage: 'ei', gear: { sawMural: true, sawPumpkin: true }, at: ['hol', 'start'], seen: ['ei'] }],
+      [
+        'The egg found, on her way out of its cave',
+        { stage: 'ei', gear: { sawMural: true, sawPumpkin: true }, at: ['hol', 'start'], seen: ['ei'] }
+      ],
       ['The witch, with the egg (meeting her)', { stage: 'ei', at: ['bos', 'witch'], seen: ['ei'] }],
       [
         'The witch met: nothing found yet',
@@ -8044,7 +8056,9 @@ function goToPoint(name, o) {
         eve: o.eve || 0,
         t: Date.now(),
         point: name,
-        after: o.after || null
+        after: o.after || null,
+        // (a place whose puzzles are solved already: the toy whose gates stand open)
+        open: o.open || null
       })
     );
   location.replace(location.href);
