@@ -52,6 +52,8 @@ maypole, both sisters can join in, and the honey bear pours lemonade.
 - **Balloons:** let one swell till it bursts, hang from a bunch, tie some to her sister, the baby, a lamb, the bear.
 - **The paper works:** paint feet in three colours that mix, wrap up whoever stands on the sheet, burst out again.
 - In the bay: the rainbow to slide down, drums with the parrot, sprinkles, the wobbly jelly, the cubs.
+- **The gumball bath** by the doors: walk through it and the balls roll out of her way and back into a heap. A turn of the machine's crank
+  and a gumball rolls out; tap it, and she blows a bubble that lifts her off her feet.
 - The hopscotch of marshmallows. The flamingos' jelly. The fruit tree between the two houses: the rainbow fruit many animals love.
 - The candyfloss lady; a tap on the sacks and an alpaca brings her sugar. The kick scooter by the doors.
 
@@ -75,6 +77,7 @@ How each area stands today, kept by whoever adds or moves something there (`plac
 | The balloon wood, north-west | The town's balloon tree, by the sea. The lambs' lawn | **One tree** with four big balloons, each another colour, and right of it the lamb on its cloud. A bank of pale clouds comes up behind them while she is there. A marshmallow lamb grazes at either side | the ground under the lamb, to go up and come down |
 | The candyfloss corner, south of it | Where the floss for the party is spun. The candyfloss lady keeps it | **Cart**, a small biscuit floor beside the way: two sacks of sugar at it. **Sacks**, ground white with sugar, west: the trough, two alpacas | the alpaca's lane from the sacks to the cart; the lawn south of it, the lollipop snail |
 | The hopscotch, east of the square | Where a child of the island plays | **Hopscotch**, a lilac floor: a row of big marshmallows, the child before the first. **Flamingos' jelly**, south-east of the way: two flamingos, the birdwatcher. After the party, behind the hopscotch: **maypole** with two children, **lemonade stand** | before the party the lawn behind the hopscotch is empty: the dance comes there |
+| The gumball bath, just inside the doors, east | Where everybody who comes in may play. Nobody keeps it, the machine works by itself | **Bath**, a mint lawn: a round red-rimmed floor full of loose balls, the gumball machine at its north-east shoulder. A camera of its own (`ballenbad`), near and from above, or the biscuit wall hides the balls | walking through the balls, and round it to the hopscotch |
 | The paper works, far east | Where the town's paper is made, by the sea. Nobody seen: it is theirs | **Palette**, yellow ground: three paints, the sheet coming off its big roll, the big lollipop, water to wash in; behind it three paintings on a low line. A camera of its own from higher up (`palet`) | walking over the sheet |
 
 ## Rules that came out of playing it
