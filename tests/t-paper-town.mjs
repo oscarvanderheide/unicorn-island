@@ -37,8 +37,7 @@ export default async function (t) {
     ? [
         ['pond', 'eastbend'],
         ['eastbend', 'children'],
-        ['children', 'lemonade'],
-        ['lemonade', 'square']
+        ['children', 'square']
       ]
     : [
         ['lawn', 'square'],
@@ -50,6 +49,13 @@ export default async function (t) {
         ['eastbend', 'paint']
       ];
   for (const [a, b] of ways) await walk(a, b);
+  if (after) {
+    await t.ev(`__p.placeAt(${P.lemonade.join()})`);
+    await t.sleep(3500);
+    const l = await t.ev(`__p.toy('limonade')`);
+    ok(l.here && l.up === 1, `the honey bear is behind its lemonade stand (${JSON.stringify(l)})`);
+    await t.shot('tmp-shots/town-after-lemonade.png');
+  }
   console.log('errors', JSON.stringify(await t.ev('window.__errs || []')));
   console.log(bad ? `${bad} FAILED` : 'all ok');
 }

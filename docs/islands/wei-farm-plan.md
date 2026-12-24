@@ -6,7 +6,7 @@ A farm-like area with a large field of corn, hay or something else tall to walk 
 first, further out later. Perhaps a hill. The mountain is much higher and with good camera movement feels like a real climb. Something interesting with a close camera near the giant, asleep or awake.
 
 Written and built as a first version the same night, while he slept, following `.claude/skills/island-design` and the way
-the forest (`bos-rooms-plan.md`) and the candy town (`regenboog-town-plan.md`) were redone. **Everything here that is not
+the forest (`bos-rooms-plan.md`) and the candy town (`../history/regenboog-town-plan.md`) were redone. **Everything here that is not
 in his message above is Claude's guess, marked (mine), for him to change.**
 
 ![the plan on today's map](wei-farm-sketch.jpg)

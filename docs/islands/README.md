@@ -9,7 +9,7 @@ stands where now. **Read it before you change anything there, and keep it as it 
 | `bos` | the forest | [bos.md](bos.md) | the drawbridge from the village |
 | `wei` | the meadow | [wei.md](wei.md) | the bridge with the giant pumpkin |
 | `strand` | the beach | [strand.md](strand.md) | the bridge with the gap, with the baby unicorn |
-| `regenboog` | the candy island (being rebuilt) | [regenboog.md](regenboog.md) | the boat and the seven rings |
+| `regenboog` | the candy island | [regenboog.md](regenboog.md) | the boat and the seven rings |
 | `kasteel` | the castle | [kasteel.md](kasteel.md) | only by air |
 | `sneeuw` | the snow island, a bonus | [sneeuw.md](sneeuw.md) | only by air |
 | `duikboot` | the submarine, a bonus | [duikboot.md](duikboot.md) | only by air |

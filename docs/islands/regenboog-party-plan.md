@@ -1,11 +1,11 @@
 # The candy island as a surprise party to welcome them: the plan to build from
 
-**Status: agreed, and being built.** The party welcomes the girls and the unicorn: no birthday, no candle to blow out, no "Lang zal
+**Status: built.** [The island's page](regenboog.md) says how it is now; this file keeps why, and how the toys work. The party welcomes the girls and the unicorn: no birthday, no candle to blow out, no "Lang zal
 ze leven". It is risky to build, so build it in small steps and check each with care. Step 1 (two tries) is done.
 
 Why: the old island had many fun things but was a bit of a mess and not memorable. The new one should feel like a magical
 Disneyland. Old things may be used again but need not be. No slide down from the cake: the water slide on the meadow's mountain is
-much more impressive. This file goes before `regenboog.md`, `regenboog-town-plan.md` and the handoff wherever they differ.
+much more impressive. Where `regenboog.md` says something else, that page is right.
 
 The same plan in plain words: <https://claude.ai/artifact/FYi8kUpEr5aPhb6tgMY1Qd>. Pictures: `regenboog-party/*.jpg`,
 drawn by `tests/islands/regenboog-party.html?pic=<name>` with the game's own figures. They show ideas and mood, not the game's camera.
@@ -24,42 +24,13 @@ sees them all together once. The present is the star itself: the eruption threw 
 
 Three things to keep right in every step:
 
-1. **One thing to look at** in each picture, and one colour of its own for each place (below).
+1. **One thing to look at** in each picture, and one colour of its own for each place.
 2. **The bear is the one you remember.** He is huge, he hides badly, and he turns up in every place.
 3. **Hiding is standing still.** Someone who hides stands behind a thing much too small for them. When she looks
    or walks their way they freeze (eyes to the side, breath held); when she walks on, they peek out behind her back. Nobody steps
    away or is pushed.
 
 ![the party](regenboog-party/party.jpg)
-
-## The lie of the land
-
-![the map](regenboog-party/map.jpg)
-
-In the set's own measure, as in `set-regenboog.js` (world = set + (155.05, 53.53)). These are first numbers: put them on the map
-(`t-paper-map.mjs`) before anything is built.
-
-| Place | Where | Its colour | The one thing to look at | What goes from there now |
-| --- | --- | --- | --- | --- |
-| The bay | south of the biscuit wall (z about 28.5), unchanged | sand and mint | the rainbow, then the doors | nothing |
-| The square | middle (-6, 14), radius about 8.5 | cream biscuit | the flat cake with the star | the woods way; the two houses move to its back edge |
-| The sweet works | a room; its front on the square's back edge, (-6, 1) | caramel | the wall of chutes | the cake's garden |
-| The cloud wood | middle (-23, 8), one step up (about 1.2) | pale pink and white | the highest cloud, with the lamb | the west bend and the games terrace |
-| The paper works | middle (13, 10) | lemon and mint | the wrapping machine | the east bend, market and rides |
-
-The north shore comes in from about z -18 to about -10: the cake's garden is no longer needed. The bay, the jetty and the rainbow
-do not move, so the voyage, the landing and the parrot stay as they are.
-
-**Cameras.** One still picture per place, gliding from one to the next, as now (`shots`). None turns with every step she takes
-(the hill that turned as she walked round it did not feel nice).
-
-- `plein`: wider than today, about 15 across, low, with the flat cake a little right of the middle and the table left of it. The
-  bear's hiding place must be inside it.
-- The cloud wood: wide, looking a little up. Going up on balloons the picture follows her, at the same distance.
-- The paper works: from a little higher, so that the paper on the ground reads (today's `palet` has the right tilt).
-- The sweet works: seen from the front, cut open, as today's room in the cake.
-- No zoom for a toy or a character. The camera only does something of its own in the films: the bear's secret, up, the star,
-  the train.
 
 ## The story, beat by beat
 
@@ -163,30 +134,6 @@ big roll, and that is all there is.
 - **The girls make the paper themselves.** Nobody else does it for them.
 
 What the bear hides stays hidden: at most a tip or a little light behind him, never the star itself, until the present opens.
-
-## Where everything goes
-
-| Now | Then |
-| --- | --- |
-| Rainbow, parrot, drums, cubs, biscuit doors | stay |
-| Honey bear, family, bakery | on the square; its front is the way into the sweet works |
-| Gummy bear and his bowl | the big character, all over the island (`gummy.js`: colours and drawing stay, the pond goes) |
-| `lemonade.js` | stays, opens at the party |
-| `sugar.js`: alpacas, trough, sacks | the cloud wood; the sacks go to the sweet works |
-| Floss seller, both lambs, one snail | the cloud wood |
-| Paint | the paper works |
-| Monkey | the wrapping machine |
-| `chocfountain.js` | the fall in the sweet works |
-| Hopscotch, scooter, sugar birds, flamingos, birdwatcher | the square's edge, a group each |
-| Maypole | the square, from the party on, both sisters can join |
-| Slide, stair, `cake-lift.js`, `set-taart.js` | go |
-| `games.js` memory and xylophone, stamps, seesaw, gumball machine and bath, mushrooms, jellies, glitter heap, rabbit, rainbow tree, big cupcake | go from here; a thing goes only when the place that replaces it is there. Ask before moving one to another island |
-
-What hangs on them, outside the set: the hiding places and `WATCH.regenboog` in `paper.js`, the hiding places in `seek.js`, the puddles in
-`rain.js`, the story book's points in `paper.js` (`start`, `square`, `door`, `slide`, `drums`), the rainbow fruit (`likes.js`, `giant.js` and
-others eat it: another tree must give it, or it leaves the game), `t-paper-candy*`, `t-paper-loststar`, `t-paper-macarons`, `t-paper-mama`,
-`t-paper-cake*`. Look up the rainbow fruit first. The big
-cupcake is what her sister hides behind in hide-and-seek (`seek.js`): that game needs another prop here.
 
 ## In what order
 

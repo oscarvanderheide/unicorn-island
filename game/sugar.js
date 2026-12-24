@@ -1,7 +1,6 @@
-// The market's sugar (2026-12-22, Claude's; the alpacas have carried sugar since 2026-12-18, but nobody saw it): the sacks
-// stand by the way in, where the alpacas are. Now and then one of them takes a sack on its back and walks it to the candy
-// floss lady, who waves; a puff of sugar and a puff of floss over her cart. A tap on the sacks: a sack hops onto one of them
-// at once and off it goes. One at a time; the other stays by the trough.
+// The candy floss lady's sugar: the sacks stand on the alpacas' white ground. Now and then one of them takes a sack on its back
+// and walks it to the lady, who waves; a puff of sugar and a puff of floss over her cart. A tap on the sacks: a sack hops onto
+// one of them at once and off it goes. One at a time; the other stays by the trough.
 import { sugarSack, trough } from './biscuit-cards.js';
 
 /** at: [x, z] of the sacks, the trough and where the lady takes them (the set's measure); alpacas: [wanderer, wanderer] */

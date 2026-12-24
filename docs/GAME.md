@@ -27,7 +27,7 @@ It is two things at once, and every area needs both:
 | Forest | lost without it being scary; the signpost guides you; by night with a lantern, magical | [bos.md](islands/bos.md) |
 | Meadow | small and lost in the corn, a friendly farm, then an adventurous climb until you see it all | [wei.md](islands/wei.md) |
 | Beach | over the dune: the ocean, a deep breath. Then fun, and swimming | [strand.md](islands/strand.md) |
-| Candy island | crazy, fun, Disneyland (being rebuilt) | [regenboog.md](islands/regenboog.md) |
+| Candy island | a surprise party that turns out to be for them | [regenboog.md](islands/regenboog.md) |
 | Castle | the big puzzle adventure, and at its end the reward | [kasteel.md](islands/kasteel.md) |
 | Snow, and small islands out at sea | bonuses for whoever can fly | [the list](islands/README.md) |
 
@@ -42,7 +42,7 @@ The beats with their thought bubbles are on each island's page. Together:
 3. **Village:** the potion shrinks the giant pumpkin on the bridge.
 4. **Meadow:** corn, farm, gorge, mountain; the hatching; mama in the stars, one star missing; a light to the lighthouse.
 5. **Beach:** the ocean; the star seen from the lighthouse; the snorkel, the oar, the boat, the seven rings.
-6. **Candy island:** thrown up by the eruption; the star; the baby wants to fly after her mama and falls; the parrot's feather.
+6. **Candy island:** thrown up by the eruption; a surprise party to welcome them; the present is the star; the baby sees her mama and finds she cannot fly yet; the parrot's feather.
 7. **Forest and beach:** the witch's first try; the gull's feather; the owl's feather, by night; the wings; the first flight.
 8. **Castle:** the gardens, the halls, the tower, the star back in its place, mama, the feast, home to bed.
 
