@@ -1,6 +1,8 @@
 import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
 
 export const raspberry = [13, 19.6];
+/** the gumball bath: its middle, and how far a ball rolls out from it */
+export const BATH = [7.2, 24.2, 1.6];
 const jellies = [
   [...raspberry, 2.1, 1.32, '#f55485', '#c33767', '#ff94ad'],
   [5.6, 37.9, 1.65, 1.3, '#a279ed', '#7750c3', '#ddbcff']
@@ -143,9 +145,93 @@ export function candySteps(S, flamingos) {
       surface.computeVertexNormals();
     };
   });
+  // The gumball bath, on its lawn by the doors, the machine at its shoulder: a round floor with a red rim like the machine's own
+  // (set-regenboog.js). A gentle inward slope gathers the balls into a new pile each time.
+  for (const [r, h, col] of [
+    [BATH[2] + 0.32, 0.05, '#e2525c'],
+    [BATH[2] + 0.12, 0.056, '#fff0cc']
+  ])
+    S.root.add(
+      slab(
+        circlePts(r, 41, 48).map(([a, b]) => [BATH[0] + a, BATH[1] + b]),
+        h,
+        h,
+        paper(col),
+        whiteEdge
+      )
+    );
+  const dip = patch('loose gumballs', BATH[0], 0.056, BATH[1]);
+  const palette = ['#fa596e', '#ffbd32', '#6acbc0', '#9168cb', '#fc91bd', '#82b849'];
+  const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.135, 12, 8), paper('#ffffff').clone(), 60);
+  balls.material.roughness = 0.24;
+  balls.castShadow = true;
+  balls.frustumCulled = false;
+  dip.add(balls);
+  const matrix = new THREE.Matrix4();
+  const pile = Array.from({ length: balls.count }, (_, i) => {
+    balls.setColorAt(i, new THREE.Color(palette[i % palette.length]));
+    const r = 0.16 * Math.sqrt(i);
+    // (big and small, so they lie in a heap and never in rows)
+    return { x: r * Math.cos(i * 2.4), z: r * Math.sin(i * 2.4), u: 0, v: 0, r: 0.1 + ((i * 7) % 11) * 0.0065 };
+  });
+  let settle = 3;
+  function roll(x, z, dt, onLawn) {
+    if (onLawn && Math.hypot(x, z) < 2.6) settle = 3;
+    if (settle <= 0) return;
+    settle -= dt;
+    for (const b of pile) {
+      const dx = b.x - x,
+        dz = b.z - z,
+        d = Math.hypot(dx, dz);
+      const push = onLawn ? (110 * Math.max(0, 0.61 - d)) / Math.max(0.001, d) : 0;
+      b.u = (b.u + dt * (push * dx - 4 * b.x)) * Math.exp(-2.2 * dt);
+      b.v = (b.v + dt * (push * dz - 4 * b.z)) * Math.exp(-2.2 * dt);
+      b.x += dt * b.u;
+      b.z += dt * b.v;
+    }
+    for (let i = 0; i < pile.length; i++) {
+      const a = pile[i];
+      for (let j = i + 1; j < pile.length; j++) {
+        const b = pile[j],
+          dx = b.x - a.x,
+          dz = b.z - a.z,
+          d = Math.hypot(dx, dz);
+        const near = a.r + b.r;
+        if (d >= near || !d) continue;
+        const sep = (near - d) / 2 / d;
+        const impulse = (0.8 * Math.max(0, (a.u - b.u) * dx + (a.v - b.v) * dz)) / (d * d);
+        a.x -= dx * sep;
+        a.z -= dz * sep;
+        b.x += dx * sep;
+        b.z += dz * sep;
+        a.u -= dx * impulse;
+        a.v -= dz * impulse;
+        b.u += dx * impulse;
+        b.v += dz * impulse;
+      }
+      const r = Math.hypot(a.x, a.z);
+      if (r > BATH[2]) {
+        const bounce = (1.6 * Math.max(0, a.x * a.u + a.z * a.v)) / (r * r);
+        a.u -= bounce * a.x;
+        a.v -= bounce * a.z;
+        a.x *= BATH[2] / r;
+        a.z *= BATH[2] / r;
+      }
+      balls.setMatrixAt(i, matrix.makeScale(a.r / 0.135, a.r / 0.135, a.r / 0.135).setPosition(a.x, a.r, a.z));
+    }
+    balls.instanceMatrix.needsUpdate = true;
+  }
+
   const step = ({ dt }) => {
+    const x = S.girl.x - ox,
+      z = S.girl.z - oz;
+    const grounded = Math.abs(S.girl.y || 0) < 0.35;
     for (const ripple of ripples) ripple(dt);
     falls.length = 0;
+    const n = Math.max(1, Math.ceil(dt * 90));
+    for (let i = 0; i < n; i++) {
+      roll(x - dip.position.x, z - dip.position.z, dt / n, grounded);
+    }
   };
   /** something sits down in the jelly at x, z (the world's measure) */
   step.fall = (x, z) => falls.push([x - ox, z - oz]);

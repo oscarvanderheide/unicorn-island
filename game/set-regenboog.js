@@ -7,21 +7,12 @@
 //   the floss corner   south of it: the candy floss lady at her cart, the alpacas who bring her sugar (sugar.js)
 //   the hopscotch      east of the square (hopscotch.js), the flamingos' jelly south of it (candysteps.js). After the party the
 //                      maypole and the lemonade stand are behind it
+//   the gumball bath   just inside the doors, on the right: a bath of loose balls to walk through (candysteps.js), the gumball
+//                      machine at its shoulder (gumball.js)
 //   the paper works    in the far east, by the sea: paint, the sheet, the roll (paperworks.js)
 import { hairdos, bubbleGum, atHome, sugarTrail } from './candy-jokes.js';
 import { biscuitGate, cove } from './biscuit-gate.js';
-import {
-  THREE,
-  rng,
-  paper,
-  slab,
-  card,
-  blob,
-  edgeMat,
-  whiteEdge,
-  grassMap,
-  grassBump
-} from './kit.js';
+import { THREE, rng, paper, slab, card, blob, edgeMat, whiteEdge, grassMap, grassBump } from './kit.js';
 import { shore, meadow, bouquet } from './props.js';
 import { rainbowTree } from './wonders.js';
 import { paperWorks } from './paperworks.js';
@@ -34,7 +25,8 @@ import { drums } from './feathers.js';
 import { oarThief } from './parrotoar.js';
 import { candyFloss, alpaca, children } from './candy.js';
 import { regenboogLand, BACK } from './lands.js';
-import { candySteps, raspberry } from './candysteps.js';
+import { candySteps, raspberry, BATH } from './candysteps.js';
+import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
 import { foldingCake } from './foldcake.js';
 import { openWorks } from './sweetroad.js';
@@ -105,6 +97,9 @@ const SQ = [-6, 15],
   // after the party: the maypole and the honey bear's lemonade stand, behind the hopscotch
   POLE = [7.6, 9.0],
   STAND = [3.4, 10.7],
+  // the gumball machine, at the bath's north-east shoulder: its balls roll out towards the bath, and it stands out of the
+  // hopscotch's picture
+  GUM = [9.5, 22.5],
   // the painting corner
   PAL = [17.4, 9.8];
 // (a step in from the shore, so her mat in front of them lies on the island: Oscar 2026-12-18 "the matt near the drums is partly
@@ -214,6 +209,8 @@ export default {
     ground(blob(CART[0], CART[1] + 0.3, 2.3, 1.35, 808, 48, 0.02), 0.012, '#f3c99a');
     ground(blob(CART[0], CART[1] + 0.3, 2.1, 1.17, 808, 48, 0.02), 0.022, '#fff0cc');
     ground(blob(PAL[0] + 0.1, PAL[1] - 0.2, 4.15, 2.4, 807, 56, 0.03), 0.012, '#fbe3ae');
+    // the gumball bath's mint lawn, by the doors
+    ground(blob(BATH[0] + 0.5, BATH[1] - 0.5, 3.6, 2.85, 810, 64, 0.03), 0.012, '#a6d9bb');
     // the folding cake (foldcake.js): its top is a floor while it stands tall
     let mamaFilm = null;
     const cake = foldingCake(S, FOLD[0], FOLD[1], BEAR, () => mamaFilm),
@@ -510,6 +507,8 @@ export default {
         }
       };
     })();
+    // the gumball machine by the bath: a turn of its crank, and a gumball rolls out (gumball.js)
+    const gumMachine = gumballs(S, GUM[0], H_GRASS, GUM[1]);
     // the painting corner: three paintings hung up to dry between two short candy canes behind the palette, low, so the rides
     // behind show over them (a tap: they swing)
     const LINE = [PAL[0] + 1.75, PAL[1] - 2.0],
@@ -702,6 +701,8 @@ export default {
       children: [POLE[0] + 1.0, POLE[1] + 2.2],
       eastbend: [8.2, 16.6],
       pond: [raspberry[0] - 1.8, raspberry[1] + 1.0],
+      bath: [BATH[0] - 2.6, BATH[1]],
+      gumball: [GUM[0] - 0.4, GUM[1] + 1.6],
       candyfloss: [CART[0], CART[1] + 1.4],
       lemonade: [STAND[0] - 1.0, STAND[1] + 1.1],
       paint: [PAL[0] - 4.0, PAL[1] + 0.2],
@@ -768,6 +769,7 @@ export default {
         mood.step(e.dt);
         wood.step(e);
         mamaFilm.step(e);
+        gumMachine.step(e);
         stepCandy(e);
         if (S.where() === 'regenboog' && !S.playing()) {
           for (const c of chimes) {
@@ -813,6 +815,7 @@ export default {
         boom: fruitTree,
         regenboog: biscuits.entry,
         verf: pots,
+        kauwgom: gumMachine,
         suiker: sugar,
         hinkelen: hink,
         kinderen: later.kids,
@@ -917,7 +920,7 @@ export default {
         // C, the hopscotch, and the maypole behind it later on (two zones, one picture: by the way to the paper works it ends
         // sooner, or the way on lay under the buttons, out of a finger's reach)
         ...[
-          [1.4, 1.0, 12.4, 28.3],
+          [1.4, 1.0, 12.4, 21.0],
           [12.4, 13.6, 19.4, 28.3]
         ].map(zone => ({
           name: 'oostbocht',
@@ -938,6 +941,25 @@ export default {
           dof: 0.6,
           range: 3
         })),
+        // the gumball bath by the doors: near and from above, over the biscuit wall, which would hide the balls from further off
+        {
+          name: 'ballenbad',
+          zone: [1.4, 21.0, 12.4, 28.3],
+          ax: BATH[0] + 0.5,
+          az: 23.5,
+          fx: 0.3,
+          fz: 0.1,
+          lag: 0.7,
+          span: 9.2,
+          tall: 7.5,
+          rise: 0.6,
+          riseTall: 0.6,
+          fy: 1,
+          near: 2.4,
+          side: SIDE,
+          dof: 0.4,
+          range: 4
+        },
         // the painting corner: from higher up while she is on the palette, so the whole sheet lies in the picture (Oscar,
         // 2026-12-01: "the normal camera angle is kinda shitty for this")
         {
@@ -963,6 +985,7 @@ export default {
         scooter: [-8.55, H_GRASS + 0.4, 25.1],
         vouwtaart: [FOLD[0], 0.8, FOLD[1]],
         gombeer: [BEAR[0], 1.6, BEAR[1]],
+        kauwgomautomaat: gumMachine.spots.kauwgomautomaat,
         regenboog: [-25.2, 1.97, 33.6]
       },
       places: PLACES
