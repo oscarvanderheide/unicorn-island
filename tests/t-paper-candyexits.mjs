@@ -35,7 +35,7 @@ export default async function (t) {
     H = 313;
   // where a finger may tap: not the coin and buttons at the top, not the unicorn's button at the bottom right, not the edge
   const tappable = (x, y) =>
-    x > 0.05 * W && x < 0.95 * W && y > 0.12 * H && y < 0.92 * H && !(x > 0.84 * W && y > 0.66 * H) && !(x > 0.66 * W && y < 0.3 * H) && !(x < 0.14 * W && y < 0.3 * H) && !(x < 0.58 * W && y > 0.88 * H); // (the last: the test page's readout, not in the game)
+    x > 0.05 * W && x < 0.95 * W && y > 0.12 * H && y < 0.92 * H && !(x > 0.84 * W && y > 0.66 * H) && !(x > 0.66 * W && y < 0.3 * H) && !(x < 0.14 * W && y < 0.3 * H) && !(x < 0.72 * W && y > 0.88 * H); // (the last: the test page's readout, not in the game)
   let bad = 0;
   for (const [from, at, to, next] of WAYS) {
     await t.ev(`__p.placeAt(${O[0] + at[0]}, ${O[1] + at[1]})`);

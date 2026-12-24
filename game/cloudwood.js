@@ -173,14 +173,19 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
   // a bank of pale clouds that comes up behind the trees when she walks in, and sinks away when she goes: the wood is a quiet place
   // of its own, without the houses and the maypole behind it. It rises along when she goes up
   const bank = [
-    [-5.6, 3.3, 0],
-    [0.2, 3.7, -0.35],
-    [6.0, 3.4, -0.1]
+    [-5.6, 4.0, 0],
+    [0.2, 4.6, -0.35],
+    [6.0, 4.1, -0.1]
   ].map(([dx, high, dz], i) => {
     const m = standCard({ ...CLOUD, draw: g => CLOUD.draw(g, i % 2) }, high, 2);
     m.userData.walkIn = m.userData.live = true;
     m.castShadow = false;
-    m.material.color.set(['#f3dbe6', '#ece0f3', '#f6e0e4'][i]);
+    m.receiveShadow = false;
+    // (lit a little from within: a pale sky behind the trees, not a brown wall)
+    m.material.color.set(['#ffeaf3', '#f6ecff', '#ffeef1'][i]);
+    m.material.emissive.set(['#ffd9ea', '#ead9ff', '#ffdfe6'][i]);
+    m.material.emissiveIntensity = 0.3;
+    m.material.emissiveMap = m.material.map;
     m.position.set(mid[0] + dx, -high, mid[1] - 4.35 + dz);
     m.visible = false;
     root.add(m);
@@ -417,7 +422,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
       bank.forEach((m, i) => {
         const e = banked * banked * (3 - 2 * banked);
         m.visible = banked > 0.01;
-        m.position.y = -3.6 + e * 4.5 + her.h * 0.75 + Math.sin(time * 0.4 + i * 2) * 0.05;
+        m.position.y = -4.6 + e * 5.4 + her.h * 0.12 + Math.sin(time * 0.4 + i * 2) * 0.05;
       });
       for (const c of sky) {
         c.rests = Math.max(0, (c.rests || 0) - dt);
