@@ -7,10 +7,9 @@
 //                 paper. No basket and no pails (Oscar, 2026-12-23: "the flower lady should not have the basket ... right
 //                 now flower lady is very confusing"): what she is making is in her hands, and one can see what it still lacks
 //   thoughts      only when somebody does something with her (Oscar, 2026-12-23: "flower lady should only show the thinking
-//                 bubble when interacting with her"). A tap: she thinks of a flower, and then of that flower in a bouquet
+//                 bubble when interacting with her"). A tap: she thinks of a bouquet of three flowers
 //   a flower      the cone is empty at first. A flower given to her flies over into it. With three she ties a ribbon round
-//                 it, and the bouquet floats slowly over into the girl's hands ("its not clear thats happening right now, it
-//                 should maybe just slowly float to our hands")
+//                 it, and the bouquet goes over into the girl's hands, in under a second
 //   the hint      as the girl has it, she thinks of a house with bare window boxes, and of the same house with flowers in
 //                 them. Five seconds later she has a new empty cone
 //   window boxes  under the windows of the four houses on the square hang boxes with only leaves in them. While the girl has
@@ -194,7 +193,7 @@ const THINKS = {
   }
 };
 
-const WANT = [0, 1],
+const WANT = [1],
   HOUSE = [2, 3],
   BEAT = 1.7; // (how long each picture of a thought stays)
 
@@ -331,41 +330,57 @@ export function flowerLady(S, o) {
       h
     );
   };
-  const put = list => {
+  /** a flower's height in the cone, and how far up it its foot stands (as drawPosy draws it, cardfield.js) */
+  const inPaperSize = kind => {
+    const D = holdOf(kind),
+      q = Math.min(200 / Math.max(D.w, 130), 285 / D.h),
+      px = HIGH / 330;
+    return { h: D.h * q * px, foot: (30 + Math.max(0, 205 - D.h * q)) * px };
+  };
+  /** `from`: { at, h, tilt } the flower as it was in the girl's hand (props.js) */
+  const put = (list, from = null) => {
     if (mode !== 'wait' || !list.length) return false;
     const more = list.slice(0, MANY - given.length);
     mode = 'take';
     thinks.hide();
     glad = 2;
-    more.forEach(([kind, v], i) =>
-      fly(
-        handCard(kind, v, 0.6),
-        arc(herHand(), () => conePos().map((q, k) => q + [0, 0.2, -0.02][k]), 0.45),
-        {
-          wait: i * 0.5,
-          secs: 1,
-          done() {
-            given = [...given, [kind, v]];
-            show(false);
-            cone.scale.setScalar(1.18);
-            keeper.hopV = 1.8;
-            sfx.pop();
-            sfx.rustle();
-            if (i < more.length - 1) return;
-            mode = given.length >= MANY ? 'tie' : 'wait';
-            t = 0;
-          }
+    more.forEach(([kind, v], i) => {
+      // (as big as it was in her hand, and smaller all the way over into the paper)
+      const end = inPaperSize(kind),
+        start = (from && from.h) || 0.6,
+        over = arc(
+          (from && from.at) || herHand(),
+          () => conePos().map((q, k) => q + [0, end.foot, -0.02][k]),
+          0.45
+        ),
+        tilt = (from && from.tilt) || 0;
+      fly(handCard(kind, v, start), e => [...over(e), null, tilt * (1 - e)], {
+        wait: i * 0.5,
+        secs: 1,
+        size: end.h / start,
+        done() {
+          given = [...given, [kind, v]];
+          show(false);
+          cone.scale.setScalar(1.18);
+          keeper.hopV = 1.8;
+          sfx.pop();
+          sfx.rustle();
+          if (i < more.length - 1) return;
+          mode = given.length >= MANY ? 'tie' : 'wait';
+          t = 0;
         }
-      )
-    );
+      });
+    });
     return true;
   };
   keeper.onGift = kind => {
     if (kind !== 'bloem') return false;
     const q = S.shared.gave,
       list = whole || (q ? [[q.kind, q.v || 0]] : []);
+    // (a single one comes straight out of her hand)
+    const from = !whole && q;
     whole = null;
-    return put(list);
+    return put(list, from);
   };
   const inPaper = kind => {
     const D = holdOf(kind),
@@ -390,9 +405,8 @@ export function flowerLady(S, o) {
     const kind = posy(given);
     S.faceTo(kx, kz);
     glad = 3;
-    // (she holds out her hands first, `behave` keeps them out; then it comes, slowly, in a low arc, and stops in her fist
-    //  just as she will hold it: props.js inFist. Oscar, 2026-12-23: "girl should stick out her hands and then it should
-    //  float into her hands. now it floats a bit too far")
+    // (she holds out her hands first, `behave` keeps them out; then it hops over in a low arc and stops in her fist just
+    //  as she will hold it: props.js inFist)
     girl.poseName = 'hold';
     const LEAN = 0.5,
       BIG = holdOf(kind).size * 1.15,
@@ -420,8 +434,8 @@ export function flowerLady(S, o) {
         return [x, h, z, null, -girl.face * LEAN * e + keeper.face * -0.1 * (1 - e)];
       },
       {
-        wait: 0.7,
-        secs: 2.6,
+        wait: 0.35,
+        secs: 0.9,
         size: BIG / HIGH,
         // (till then it stays in the lady's hands)
         start: () => (cone.visible = false),

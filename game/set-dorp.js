@@ -1394,11 +1394,11 @@ export default {
     const garden = cardField(S, BLOOMS, bunch);
     {
       const R = rng(913);
-      lay(blob(PICK[0], PICK[1], 1.95, 1.2, 880, 44, 0.03), paper('#9c7553'));
+      lay(blob(PICK[0], PICK[1], 2.05, 1.32, 880, 44, 0.03), paper('#9c7553'));
       for (const [dz, wide, n, kind] of [
         [-0.72, 1.3, 6, 'sun'],
         [0.02, 1.6, 8, 'spike'],
-        [0.7, 1.3, 7, 'rose']
+        [0.6, 1.2, 7, 'rose']
       ])
         for (let i = 0; i < n; i++)
           garden.add(

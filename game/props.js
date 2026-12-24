@@ -286,7 +286,15 @@ export function bouquet(S) {
     who => {
       if (!hand) return false;
       // (which flower it was, for whoever keeps it: grandma puts it in her hair, gifts.js)
-      S.shared.gave = { kind: hand.o.kind, v: hand.o.v || 0 };
+      // (and how it was in her hand, its foot and lean: whoever takes it can start from there, flowerlady.js)
+      hand.g.updateWorldMatrix(true, false);
+      S.shared.gave = {
+        kind: hand.o.kind,
+        v: hand.o.v || 0,
+        h: hand.g.userData.h,
+        at: hand.g.getWorldPosition(new THREE.Vector3()).toArray(),
+        tilt: hand.g.rotation.z * Math.sign(girl.mesh.scale.x || 1)
+      };
       // (a whole bunch in paper: one of its flowers is worn, the rest goes into their window boxes, flowerlady.js)
       const all = flowersIn(hand.o.kind);
       if (all) {
