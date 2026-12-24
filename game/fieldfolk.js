@@ -1,50 +1,33 @@
-// The hoe comes down in two strokes. The players plant one shoe and swing the other.
-import { C, E, P, U, piece, ink, line, eye } from './cut.js';
+// The farmer on his field, and the two boys with their football. The players plant one shoe and swing the other.
+import { C, E, P, S, U, piece, ink, line, eye } from './cut.js';
+import { head, sleeve, hand, turn, SKIN } from './people2.js';
 import { enormousTurnip } from './farm-jokes.js';
 
 const dark = '#483838',
   cream = '#fff4df';
-function person(shirt, skin, hair, farmer = false, curls = false) {
+function person(shirt, skin, hair, curls = false) {
   return {
     w: 200,
     h: 240,
-    size: farmer ? 1.65 : 1.14,
-    frames: farmer ? 11 : 6,
+    size: 1.14,
+    frames: 6,
     still: true,
     // (the players: 0 stands, 1-3 the kick, 4-5 running)
     draw(g, frame) {
-      // (the farmer: 0 stands, 1-3 hoes, 4-5 walks, 6 pulls with both hands, 7 sits on the ground, 8 wipes his brow, 9-10
-      // walks on along his row with the hoe over his shoulder)
-      const carries = farmer && frame > 8;
-      if (carries) {
-        frame -= 5;
-        piece(g, '#895534', C(134, 158, 34, 76, 6));
-        piece(g, '#72828b', C(38, 66, 24, 88, 7));
-      }
-      if (farmer && frame === 7) return seated(g, shirt, skin, hair);
-      const bend = farmer ? [0, 9, 20, 12, 0, 0, 4, 0, 0][frame] : 0;
-      const foot = farmer ? [0, 0, 0, 0, 26, -24, 16, 0, 0][frame] : [0, -32, 52, 17, 34, -30][frame],
-        rear = farmer && frame > 5 ? (frame === 6 ? 12 : -5) : frame === 4 ? -34 : frame === 5 ? 30 : -5;
-      const shorts = farmer ? '#41687a' : '#475071';
+      const foot = [0, -32, 52, 17, 34, -30][frame],
+        rear = frame === 4 ? -34 : frame === 5 ? 30 : -5;
       for (const [x, dx] of [
         [83, rear],
         [111, foot]
       ]) {
         const y = 217 - Math.abs(dx) * 0.46;
-        piece(g, farmer ? shorts : shirt, C(x, 178, x + dx, y, 11, 9));
-        piece(g, farmer ? '#885436' : dark, C(x + dx - 3, y, x + dx + 12, y, 10, 9));
+        piece(g, shirt, C(x, 178, x + dx, y, 11, 9));
+        piece(g, dark, C(x + dx - 3, y, x + dx + 12, y, 10, 9));
       }
       piece(g, shirt, C(96, 123, 96, 166, 28, 33));
-      piece(g, shorts, C(76, 174, 116, 174, 16));
-      if (farmer) {
-        piece(g, shorts, U(C(115, 141, 113, 174, 16), C(92, 113, 113, 150, 6)));
-        ink(g, '#efbc50', E(108, 139, 4, 4));
-      } else {
-        ink(g, cream, C(68, 148, 124, 148, 6));
-      }
-      g.save();
-      g.translate(bend * 0.72, bend);
-      const y = farmer ? 80 : 74;
+      piece(g, '#475071', C(76, 174, 116, 174, 16));
+      ink(g, cream, C(68, 148, 124, 148, 6));
+      const y = 74;
       piece(g, hair, E(91, y - 3, 46, 46));
       if (curls)
         for (const [x, dy] of [
@@ -65,73 +48,225 @@ function person(shirt, skin, hair, farmer = false, curls = false) {
         [135, y + 26],
         [140, y + 23]
       ]);
-      if (farmer) {
-        piece(g, '#eab955', C(93, 34, 93, 56, 23, 38));
-        ink(g, '#b0653e', C(61, 46, 125, 46, 6));
-        piece(g, '#f2ce76', E(96, 56, 74, 10, 0.06));
-      }
-      g.restore();
-      if (farmer && frame === 6) {
-        piece(g, shirt, C(104, 128, 150, 152, 12, 9));
-        piece(g, skin, E(156, 154, 10, 10));
-      }
-      if (farmer && frame < 4) {
-        const x = [177, 168, 155, 134][frame],
-          h = [162, 195, 220, 220][frame];
-        piece(g, '#895534', C(90, 112, x, h, 6));
-        piece(g, '#72828b', C(x - 15, h + 3, x + 5, h, 7));
-        piece(g, skin, E(90 + (x - 90) * 0.67, 112 + (h - 112) * 0.67, 10, 10));
-      }
-      const hand = farmer
-        ? carries
-          ? [130, 154]
-          : frame === 6
-            ? [150, 162]
-            : frame === 8
-              ? [128, 74]
-              : frame > 3
-                ? [88 + (frame === 4 ? -16 : 18), 170]
-                : [111, 125 + bend]
-        : [69 - foot * 0.48, 164 - Math.abs(foot) * 0.4];
+      const hand = [69 - foot * 0.48, 164 - Math.abs(foot) * 0.4];
       piece(g, shirt, C(79, 125, hand[0], hand[1], 13, 10));
       piece(g, skin, E(...hand, 11, 11));
     }
   };
 }
 
-/** the farmer, sat down with a bump: his legs out before him, his hands behind him, his hat askew */
-function seated(g, shirt, skin, hair) {
-  const shorts = '#41687a';
-  piece(g, shirt, C(82, 158, 54, 212, 11, 9));
-  piece(g, skin, E(52, 214, 10, 10));
-  for (const [x, y] of [
-    [164, 214],
-    [156, 218]
-  ]) {
-    piece(g, shorts, C(98, 212, x, y, 14, 11));
-    piece(g, '#885436', C(x + 8, y - 12, x + 9, y + 2, 9, 10));
-  }
-  piece(g, shirt, C(94, 156, 94, 196, 28, 32));
-  piece(g, shorts, U(C(78, 206, 112, 206, 19), C(110, 172, 108, 200, 15), C(88, 146, 108, 180, 6)));
-  ink(g, '#efbc50', E(104, 172, 4, 4));
-  const y = 112;
-  piece(g, hair, E(87, y - 3, 46, 46));
-  piece(g, skin, E(103, y + 6, 39, 38));
-  piece(g, hair, U(E(75, y - 18, 30, 20, -0.75), E(100, y - 26, 34, 13)));
-  piece(g, skin, E(70, y + 11, 10, 11));
-  eye(g, 121, y + 5, 5.6);
-  ink(g, 'rgba(238,107,122,.46)', E(107, y + 18, 10, 6));
-  ink(g, dark, E(129, y + 26, 6, 6.5));
-  g.save();
-  g.translate(90, y - 24);
-  g.rotate(-0.28);
-  piece(g, '#eab955', C(-1, -22, -1, 0, 23, 38));
-  ink(g, '#b0653e', C(-33, -10, 31, -10, 6));
-  piece(g, '#f2ce76', E(2, 0, 74, 10, 0.06));
-  g.restore();
-  piece(g, shirt, C(76, 156, 62, 208, 13, 10));
-  piece(g, skin, E(60, 212, 11, 11));
+/* ---------------- the farmer ----------------
+   The same paper doll as the other grown-ups (people2.js), drawn at 200 units a step like all of them: a tall thin man with
+   his trousers in his boots, a straw hat, a moustache, and a stalk of straw in the corner of his mouth.
+   0 leans on his hoe, 1-3 hoes, 4-5 walks, 6 pulls with both hands, 7 sits on the ground, 8 wipes his brow, 9-10 walks on
+   along his row with the hoe over his shoulder, 11 stands with his hands empty, 12 wipes his brow, leaning on his hoe */
+const RUST = '#C4694A',
+  RUST2 = '#A9573B',
+  DENIM = '#5B86A0',
+  DENIM2 = '#4A7089',
+  BOOT = '#7A5A3E',
+  BOOT2 = '#63482F',
+  HAIR = '#8A5634',
+  HAIR2 = '#74462A',
+  STRAW = '#E6B748',
+  STRAW2 = '#CF9C35',
+  SHAFT = '#8D6A48',
+  IRON = '#8B979C';
+const [FACE, FACE2] = SKIN.sun;
+/** his hoe: the shaft from (x0, y0) to (x1, y1), the blade at its foot, turned by `rot` */
+function hoeAt(g, x0, y0, x1, y1, rot = 0) {
+  piece(g, SHAFT, C(x0, y0, x1, y1, 4.5));
+  turn(g, x1, y1, rot, () => piece(g, IRON, C(x1 - 3, y1, x1 + 18, y1 + 2, 6, 5)));
 }
+/** a leg in a boot that comes half way up the shin */
+function bootLeg(g, col, boot, hip, knee, foot) {
+  piece(g, col, U(C(...hip, ...knee, 11.5), C(...knee, ...foot, 11, 10)));
+  const m = [(knee[0] + foot[0]) / 2, (knee[1] + foot[1]) / 2];
+  piece(g, boot, U(C(...m, ...foot, 12.5, 11.5), E(foot[0] + 7, foot[1] + 8, 17, 8.5)));
+}
+/** his head, with the hat, at (x, y) */
+function farmerHead(g, x, y, rot, eyes, mouth, hat = 0) {
+  head(g, x, y, rot, {
+    skin: [FACE, FACE2],
+    r: 40,
+    ear: true,
+    eyes,
+    mouth,
+    back: (_, r) => piece(g, HAIR2, E(-9, -3, r, r - 5)),
+    top: (_, r) =>
+      piece(
+        g,
+        HAIR,
+        S([
+          [-r + 11, 24],
+          [-r - 3, 6],
+          [-r, -20],
+          [-16, -r + 4],
+          [-4, -r + 12],
+          [-15, -12],
+          [-18, 6],
+          [-17, 20]
+        ])
+      ),
+    front: () => {
+      if (mouth !== 'oh') {
+        // (the stalk sticks out from under the moustache)
+        piece(g, STRAW, C(22, 24, 47, 17, 1.8), 0.5);
+        piece(g, STRAW, E(50, 15, 6, 3, -0.4), 0.5);
+      }
+      piece(g, HAIR, U(E(8, 17.5, 9.5, 4.8, -0.2), E(24, 17.5, 9.5, 4.8, 0.2)), 0.5);
+      turn(g, 0, -20, hat - 0.06, () => {
+        piece(
+          g,
+          STRAW,
+          S([
+            [-27, -20],
+            [-26, -44],
+            [-12, -55],
+            [12, -55],
+            [26, -44],
+            [27, -20]
+          ])
+        );
+        ink(g, RUST2, C(-30, -27, 30, -27, 4.5));
+        piece(g, STRAW, E(1, -20, 53, 7.5));
+        line(g, STRAW2, 1.8, [
+          [-40, -18],
+          [42, -18]
+        ]);
+      });
+    }
+  });
+}
+/** his thin body from the hips up: the shirt, the bib of his dungarees with a brace over each shoulder */
+function farmerBody(g, cx) {
+  piece(
+    g,
+    RUST,
+    S([
+      [cx - 23, 140],
+      [cx + 23, 140],
+      [cx + 32, 166],
+      [cx + 33, 252],
+      [cx, 260],
+      [cx - 33, 252],
+      [cx - 32, 166]
+    ])
+  );
+  piece(
+    g,
+    DENIM,
+    U(
+      S([
+        [cx - 12, 186],
+        [cx + 27, 186],
+        [cx + 34, 220],
+        [cx + 34, 262],
+        [cx, 268],
+        [cx - 34, 262],
+        [cx - 34, 220]
+      ]),
+      C(cx - 8, 190, cx - 14, 146, 4.5),
+      C(cx + 23, 190, cx + 20, 146, 4.5)
+    ),
+    0.7
+  );
+  ink(g, STRAW, U(E(cx - 8, 192, 3.2, 3.2), E(cx + 23, 192, 3.2, 3.2)));
+  line(g, DENIM2, 2.2, [
+    [cx - 1, 206],
+    [cx + 17, 206]
+  ]);
+}
+function drawFarmer(g, f) {
+  const cx = 134,
+    HIP = 254;
+  if (f === 7) return farmerSits(g, cx);
+  const carries = f === 9 || f === 10,
+    step = f === 4 || f === 9 ? 1 : f === 5 || f === 10 ? -1 : 0,
+    // (his near foot forward has to pass the far one, so that step is longer)
+    far0 = step > 0 ? 34 : 20,
+    brow = f === 8 || f === 12,
+    leans = f === 0 || f === 12,
+    rot = [0, -0.04, 0.24, 0.14, 0, 0, -0.16][f] || 0,
+    co = Math.cos(rot),
+    si = Math.sin(rot),
+    /** a point of his upper body, where it is when he bends at the hips */
+    at = (x, y) => [cx + (x - cx) * co - (y - HIP) * si, HIP + (x - cx) * si + (y - HIP) * co],
+    far = at(cx + 20, 160),
+    near = at(cx - 12, 162);
+  if (carries) hoeAt(g, cx + 34, 206, cx - 72, 112, -2.4);
+  if (f === 6) {
+    // (his heels dug in)
+    bootLeg(g, DENIM2, BOOT2, [cx + 10, HIP], [cx + 26, 276], [cx + 40, 302]);
+    bootLeg(g, DENIM, BOOT, [cx - 12, HIP], [cx + 2, 282], [cx + 6, 303]);
+  } else {
+    const wide = f > 0 && f < 4 ? 9 : 0;
+    bootLeg(g, DENIM2, BOOT2, [cx + 13, HIP], [cx + 15 - step * far0 * 0.45 + wide, 280], [cx + 15 - step * far0 + wide, 302]);
+    bootLeg(g, DENIM, BOOT, [cx - 13, HIP], [cx - 13 + step * far0 * 0.5 - wide, 280], [cx - 14 + step * far0 - wide, 303]);
+  }
+  // the hoe in his hands: [the shaft's top, its foot, the far hand, the near hand]
+  const H = leans
+    ? [[cx + 58, 146], [cx + 62, 305], [cx + 59, 178], [cx + 60, 206]]
+    : f === 1
+      ? [[cx - 20, 196], [cx + 96, 232], [cx + 50, 218], [cx + 14, 206]]
+      : f === 2
+        ? [[cx - 6, 176], [cx + 98, 302], [cx + 62, 258], [cx + 28, 217]]
+        : f === 3
+          ? [[cx - 12, 172], [cx + 66, 304], [cx + 42, 263], [cx + 16, 219]]
+          : null;
+  const mid = (a, b, dx, dy) => [(a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy],
+    farHand = H ? H[2] : f === 6 ? [cx + 74, 214] : carries ? [cx + 26, 198] : [cx + 25 + step * 18, 236];
+  sleeve(g, RUST2, far, mid(far, farHand, H ? 6 : 2, H ? 8 : 0), farHand, 9.5);
+  if (!H) hand(g, FACE2, farHand, 9);
+  turn(g, cx, HIP, rot, () => {
+    farmerBody(g, cx);
+    farmerHead(g, cx + 5, 102, f === 6 ? 0.1 : 0, brow || f === 6 ? 'shut' : 'open', f === 6 ? 'small' : 'smile', brow ? -0.2 : 0);
+  });
+  if (H) {
+    hoeAt(g, ...H[0], ...H[1], f === 1 ? 0.3 : 0);
+    hand(g, FACE2, farHand, 9);
+  }
+  const nearHand = brow
+    ? [cx - 8, 70]
+    : H
+      ? H[3]
+      : f === 6
+        ? [cx + 66, 220]
+        : carries
+          ? [cx + 12, 188]
+          : [cx - 18 - step * 20, 236];
+  const elbow = brow ? [cx - 48, 118] : mid(near, nearHand, H || f === 6 ? -4 : -5, H || f === 6 ? 12 : 0);
+  sleeve(g, RUST, near, elbow, nearHand, 10);
+  hand(g, FACE, nearHand);
+}
+/** sat down with a bump: his boots out before him, his hands behind him, his hat askew */
+function farmerSits(g, cx) {
+  const x = cx - 18;
+  sleeve(g, RUST2, [x + 14, 204], [x - 24, 236], [x - 42, 292], 9.5);
+  hand(g, FACE2, [x - 43, 300], 9);
+  for (const [dx, y, col, boot] of [
+    [92, 290, DENIM2, BOOT2],
+    [84, 298, DENIM, BOOT]
+  ]) {
+    piece(g, col, C(x, 296, x + dx, y + 4, 13, 11));
+    piece(g, boot, U(C(x + dx - 24, y + 3, x + dx, y + 4, 12.5, 12), E(x + dx + 6, y - 6, 9, 17)));
+  }
+  g.save();
+  g.translate(x - cx, 44);
+  farmerBody(g, cx);
+  g.restore();
+  farmerHead(g, x + 5, 146, -0.08, 'wide', 'oh', -0.3);
+  sleeve(g, RUST, [x - 14, 206], [x - 40, 246], [x - 50, 294], 10);
+  hand(g, FACE, [x - 52, 302]);
+}
+const FARMER = {
+  w: 268,
+  h: 330,
+  size: 1.65,
+  frames: 13,
+  still: true,
+  draw: drawFarmer
+};
 
 /** The farm's one field, on the open grass west of the kitchen garden: turnips on its west side, strawberries on straw on
  *  its east side, no fence round it (Oscar, 2026-12-23: squeezed in by the gate the farmer's field felt "very crowded", and
@@ -161,8 +296,8 @@ const FURROW = -7.55,
   STOPS = [14.6, 13.2, 12.2, 13.8, 16.4];
 
 export const FIELD = {
-  boer: person('#bd6243', '#e5ac7c', '#885133', true),
-  spits: person('#db6755', '#ae6948', '#453135', false, true),
+  boer: FARMER,
+  spits: person('#db6755', '#ae6948', '#453135', true),
   keeper: person('#479a95', '#f3be91', '#bd6e38'),
   voetbal: {
     w: 100,

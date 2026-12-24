@@ -881,12 +881,12 @@ export function enormousTurnip(S, o) {
   f.onTap = turnip.onTap = mouse.onTap = tap;
   f.act = tick => {
     const away = !!phase;
-    if (phase === 'walk' || phase === 'home') f.setFrame(f.walking ? 4 + (Math.floor(tick / 3) % 2) : 0);
+    if (phase === 'walk' || phase === 'home') f.setFrame(f.walking ? 4 + (Math.floor(tick / 3) % 2) : 11);
     else if (phase === 'pop' || phase === 'sat') f.setFrame(7);
-    else if (phase === 'cheer') f.setFrame(0);
+    else if (phase === 'cheer') f.setFrame(11);
     else if (phase === 'wait') f.setFrame(t > 0.5 && t < 2 ? 8 : 6);
     else if (away) f.setFrame(6);
-    else if (wave > 0 || knock > 0) f.setFrame(wave > 0 ? 8 : 0);
+    else if (wave > 0 || knock > 0) f.setFrame(wave > 0 ? 12 : 0);
     else f.setFrame(o.act(tick));
     hoe.g.visible = away;
     mouse.setFrame(

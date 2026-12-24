@@ -255,8 +255,8 @@ export const HOE = {
   size: 1.05,
   thing: true,
   draw(g) {
-    piece(g, '#895534', C(36, 8, 26, 138, 5));
-    piece(g, '#72828b', C(12, 142, 28, 140, 6));
+    piece(g, '#8D6A48', C(36, 8, 26, 138, 4.2));
+    piece(g, '#8B979C', C(12, 142, 28, 140, 6));
   }
 };
 /** the field mouse from the corn: 0 stands, 1-2 runs, 3 pulls, 4 sits */

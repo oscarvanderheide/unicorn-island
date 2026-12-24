@@ -197,7 +197,7 @@ const MOUTH = {
 export const MOUTHS = {
   hond: [0.9, 0.42],
   kip: [0.95, 0.82],
-  boer: [0.68, 0.42],
+  boer: [0.6, 0.38],
   spits: [0.68, 0.4],
   keeper: [0.68, 0.4],
   tuinman: [0.3, 0.5],
