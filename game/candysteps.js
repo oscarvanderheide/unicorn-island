@@ -1,8 +1,9 @@
+import { tray } from './gumhouse.js';
 import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
 
-export const raspberry = [13, 19.6];
+export const raspberry = [6.6, 24.0];
 /** the gumball bath: its middle, and how far a ball rolls out from it */
-export const BATH = [7.2, 24.2, 1.6];
+export const BATH = [12.1, 25.0, 1.65];
 const jellies = [
   [...raspberry, 2.1, 1.32, '#f55485', '#c33767', '#ff94ad'],
   [5.6, 37.9, 1.65, 1.3, '#a279ed', '#7750c3', '#ddbcff']
@@ -147,19 +148,7 @@ export function candySteps(S, flamingos) {
   });
   // The gumball bath, on its lawn by the doors, the machine at its shoulder: a round floor with a red rim like the machine's own
   // (set-regenboog.js). A gentle inward slope gathers the balls into a new pile each time.
-  for (const [r, h, col] of [
-    [BATH[2] + 0.32, 0.05, '#e2525c'],
-    [BATH[2] + 0.12, 0.056, '#fff0cc']
-  ])
-    S.root.add(
-      slab(
-        circlePts(r, 41, 48).map(([a, b]) => [BATH[0] + a, BATH[1] + b]),
-        h,
-        h,
-        paper(col),
-        whiteEdge
-      )
-    );
+  tray(S, BATH[0], BATH[1], BATH[2]);
   const dip = patch('loose gumballs', BATH[0], 0.056, BATH[1]);
   const palette = ['#fa596e', '#ffbd32', '#6acbc0', '#9168cb', '#fc91bd', '#82b849'];
   const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.135, 12, 8), paper('#ffffff').clone(), 60);

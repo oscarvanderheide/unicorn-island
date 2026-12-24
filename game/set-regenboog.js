@@ -25,6 +25,7 @@ import { drums } from './feathers.js';
 import { oarThief } from './parrotoar.js';
 import { candyFloss, alpaca, children } from './candy.js';
 import { regenboogLand, BACK } from './lands.js';
+import { doily, gumHouse, crust } from './gumhouse.js';
 import { candySteps, raspberry, BATH } from './candysteps.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
@@ -99,7 +100,7 @@ const SQ = [-6, 15],
   STAND = [3.4, 10.7],
   // the gumball machine, at the bath's north-east shoulder: its balls roll out towards the bath, and it stands out of the
   // hopscotch's picture
-  GUM = [9.5, 22.5],
+  GUM = [30, 45],
   // the painting corner
   PAL = [17.4, 9.8];
 // (a step in from the shore, so her mat in front of them lies on the island: Oscar 2026-12-18 "the matt near the drums is partly
@@ -210,7 +211,10 @@ export default {
     ground(blob(CART[0], CART[1] + 0.3, 2.1, 1.17, 808, 48, 0.02), 0.022, '#fff0cc');
     ground(blob(PAL[0] + 0.1, PAL[1] - 0.2, 4.15, 2.4, 807, 56, 0.03), 0.012, '#fbe3ae');
     // the gumball bath's mint lawn, by the doors
-    ground(blob(BATH[0] + 0.5, BATH[1] - 0.5, 3.6, 2.85, 810, 64, 0.03), 0.012, '#a6d9bb');
+    ground(doily(BATH[0], BATH[1] - 1.3, 3.5), 0.014, '#fffaf0');
+    crust(S, raspberry[0], raspberry[1], 2.1, 1.32);
+    gumHouse(S, BATH[0], H_GRASS, BATH[1] - 3.2);
+    S.solid({ x: BATH[0], z: BATH[1] - 3.2, r: 1.2 });
     // the folding cake (foldcake.js): its top is a floor while it stands tall
     let mamaFilm = null;
     const cake = foldingCake(S, FOLD[0], FOLD[1], BEAR, () => mamaFilm),
@@ -687,7 +691,7 @@ export default {
     // (his spot, the world's measure: `WATCH` in paper.js, the gap at [14.1, 16.2])
     for (const [x, z] of [
       [12.95, 16.3],
-      [15.25, 16.15],
+      [14.1, 16.2],
       [16.4, 16.2],
       [17.55, 16.35]
     ])
@@ -930,7 +934,7 @@ export default {
         // sooner, or the way on lay under the buttons, out of a finger's reach)
         ...[
           [1.4, 1.0, 12.4, 21.0],
-          [12.4, 13.6, 19.4, 28.3]
+          [12.4, 13.6, 19.4, 21.0]
         ].map(zone => ({
           name: 'oostbocht',
           zone,
@@ -953,18 +957,19 @@ export default {
         // the gumball bath by the doors: near and from above, over the biscuit wall, which would hide the balls from further off
         {
           name: 'ballenbad',
-          zone: [1.4, 21.0, 12.4, 28.3],
-          ax: BATH[0] + 0.5,
-          az: 23.5,
-          fx: 0.3,
-          fz: 0.1,
+          zone: [1.4, 21.0, 17.4, 28.3],
+          ax: 10.6,
+          az: 24.6,
+          fx: 0.4,
+          fz: 0.15,
           lag: 0.7,
-          span: 9.2,
+          span: 12.4,
           tall: 7.5,
-          rise: 0.6,
+          rise: 0.33,
+          ly: 1.5,
           riseTall: 0.6,
           fy: 1,
-          near: 2.4,
+          near: 3.2,
           side: SIDE,
           dof: 0.4,
           range: 4

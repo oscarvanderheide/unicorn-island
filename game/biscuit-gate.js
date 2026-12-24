@@ -681,7 +681,7 @@ export function biscuitGate(S) {
     wings.position.y = leaves.position.y = -8.5 * cutaway;
     walls.forEach((w, i) => {
       const along = i ? girl.x - ox : ox - girl.x,
-        close = !S.flying() && along > 3.2 && girl.z < oz && girl.z > oz - 8;
+        close = !S.flying() && along > 3.2 && girl.z < oz && girl.z > oz - 10;
       w.position.y += ((close ? -1.65 : 0) - w.position.y) * (1 - Math.exp(-6 * dt));
       w.visible = w.position.y > -1.6;
     });
