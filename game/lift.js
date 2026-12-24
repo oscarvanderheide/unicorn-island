@@ -1,7 +1,7 @@
 // Balloons against weight, for the cloud wood (cloudwood.js): only numbers, so that it can be tried without the game.
 // As many balloons as somebody weighs and they hang just off the ground; every one more is a bit higher; one too few and they
 // sink. Never fast, never a fall.
-export const WEIGHT = { slak: 1, lam: 2, uni: 3, girl: 6, alpaca: 7, beer: 20 };
+export const WEIGHT = { slak: 1, lam: 2, uni: 3, girl: 6, zus: 5, alpaca: 7, beer: 20 };
 export const MOST = 9; // she can hold so many
 const LOW = 0.5,
   EACH = 1.15,

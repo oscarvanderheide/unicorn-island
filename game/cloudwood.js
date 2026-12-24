@@ -12,6 +12,7 @@ import { E, U, P, S as SM, C, piece, ink, line } from './cut.js';
 import { standCard } from './cardfield.js';
 import { CLOUD } from './sweetcards.js';
 import { ANIMALS2 } from './animals2.js';
+import { come as sisterCome, run as sisterRun, home as sisterHome, mine as sisterMine } from './sister.js';
 import { WEIGHT, MOST, hangs, rise, airUp } from './lift.js';
 
 const COLS = ['#e8587f', '#4f9fd0', '#f0b429', '#48b29d', '#9470dd', '#ee7f3c'];
@@ -191,7 +192,8 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
     root.add(m);
     return m;
   });
-  let banked = 0;
+  let banked = 0,
+    sunk = 0;
 
   /* ---- the balloons: a fixed number, used again and again ---- */
   const hitGeo = new THREE.CircleGeometry(0.5, 12),
@@ -316,6 +318,42 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
     lamb.hopV = 1.6;
     if (lambIs === 'up') nest.dip = 1;
   };
+  // her sister: with three balloons in the girl's hand she comes running to the foot of the tree, to be given some. She goes home when
+  // the girl has left the wood, or let all of them go, for a while
+  const guest = { f: null, w: WEIGHT.zus, h: 0 },
+    SPOT = [mx - 1.3, mz + 1.9];
+  let bored = 0;
+  const sister = (dt, inWood) => {
+    const z = S.zus?.();
+    if (!z) return;
+    if (!sisterMine(S, me)) {
+      if (guest.f) {
+        with_(guest.f).forEach(letGo);
+        airUp(guest.f, 'ballon', 0);
+        riders.splice(riders.indexOf(guest), 1);
+        guest.f = null;
+        guest.h = 0;
+      }
+      if (inWood && !z.out && !S.playing() && !S.riding() && with_(girl).length >= 3 && sisterCome(S, me, SPOT)) {
+        guest.f = z;
+        bored = 0;
+        riders.push(guest);
+      }
+      return;
+    }
+    if (S.playing()) return;
+    const there = guest.h > 0.02 || sisterRun(z, ...SPOT, dt, 2.2);
+    if (there) {
+      z.view = 'front';
+      z.poseName = 'up';
+    }
+    bored = inWood && (with_(girl).length || with_(z).length) ? 0 : bored + dt;
+    if (bored > (inWood ? 9 : 2.5) && guest.h < 0.05) {
+      with_(z).forEach(letGo);
+      z.poseName = null;
+      sisterHome(S, me, -1);
+    } else if (!inWood && bored > 1) with_(z).forEach(letGo);
+  };
   const place = () => {
     lambIs = gear.lambDown ? 'home' : 'up';
     for (const b of with_(lamb)) gone(b);
@@ -351,8 +389,19 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
         (a, i) => a.b && { i, size: +a.b.size.toFixed(2), at: S.onScreen(a.b.x, a.b.y + a.b.size * SIZE * 0.5, a.b.z) }
       ),
       bunch: with_(girl).map(b => S.onScreen(b.x, b.y + SIZE * 0.5, b.z)),
-      riders: riders.map(r => [r.f.name, lift(r.f), +r.h.toFixed(2)])
+      riders: riders.map(r => [r.f.name, lift(r.f), +r.h.toFixed(2), r === guest])
     }),
+    /** (for the test: `n` full balloons for whoever has this name) */
+    tie(name, n = 1) {
+      const r = riders.find(q => q.f.name === name) || (name === 'zus' && guest.f ? guest : null);
+      for (let i = 0; r && i < n; i++) {
+        const b = all.find(q => q.st === 'none');
+        if (!b) return;
+        Object.assign(b, { size: 1, want: 1, x: r.f.x, y: (r.f.y || 0) + 1.5, z: r.f.z });
+        give(b, r.f);
+      }
+      return !!r;
+    },
     /** (for the test: a full balloon in her hand) */
     get() {
       const a = anchors.find(q => q.b);
@@ -416,22 +465,30 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
         if (r.h > 0 || f.airs?.ballon) airUp(f, 'ballon', r.h ? r.h + bob : 0);
       }
       girl.highUp = her.h;
+      // (up in the air we see her face)
+      if (her.h > 0.12 && !S.playing()) girl.view = 'front';
       if (with_(girl).length && !S.playing()) girl.poseName = 'hold';
       else if (her.had) girl.poseName = girl.poseName === 'hold' ? null : girl.poseName;
       her.had = with_(girl).length > 0;
 
       /* the lamb */
       const inWood = S.where() === 'regenboog' && Math.hypot((girl.x - mx) / rx, (girl.z - mz) / rz) < 1.05;
+      sister(dt, inWood);
       banked += Math.sign((inWood ? 1 : 0) - banked) * Math.min(dt / 1.6, Math.abs((inWood ? 1 : 0) - banked));
       bank.forEach((m, i) => {
         const e = banked * banked * (3 - 2 * banked);
         m.visible = banked > 0.01;
         m.position.y = -4.6 + e * 5.4 + her.h * 0.12 + Math.sin(time * 0.4 + i * 2) * 0.05;
       });
+      // (up on the terrace behind the wood the lamb would hang before the steps and before her: its cloud goes down out of the way,
+      // and comes up again as she comes down)
+      const down = S.where() === 'regenboog' && girl.z < mz - 4.3 && lambIs !== 'with' ? 1 : 0;
+      sunk += Math.sign(down - sunk) * Math.min(dt / 1.4, Math.abs(down - sunk));
       for (const c of sky) {
         c.rests = Math.max(0, (c.rests || 0) - dt);
         c.dip = Math.max(0, c.dip - dt * 1.4);
-        c.m.position.y = c.y + Math.sin(time * 0.7 + c.x) * 0.06 - Math.sin(c.dip * Math.PI) * 0.14;
+        c.m.position.y =
+          c.y + Math.sin(time * 0.7 + c.x) * 0.06 - Math.sin(c.dip * Math.PI) * 0.14 - 8 * sunk * sunk * (3 - 2 * sunk);
       }
       if (lambIs === 'up') {
         lamb.x = nx;
