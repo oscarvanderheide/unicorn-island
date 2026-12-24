@@ -1465,7 +1465,7 @@ export default {
           tall: 9,
           rise: 0.1,
           riseTall: 0.2,
-          ly: 1.35,
+          ly: 1.65,
           fy: 1,
           near: NEAR,
           side: SIDE,

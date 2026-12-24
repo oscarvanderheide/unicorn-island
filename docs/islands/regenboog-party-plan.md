@@ -157,7 +157,11 @@ plate. The last thing each of them ate goes on working outside for the times abo
   lamb hops on. But then they are heavier, and lighter by the lamb's own bunch: let go, balance, land. Clouds on the way are
   places to rest. If it stands still for long, the lamb on its cloud drops one balloon more towards her.
 - Up here the baby kicks her legs and will not come down (her wish to fly begins here; her mama's wings do the rest). No thought cloud needed: the picture says it.
-- She cannot float off the wood: the balloons only go up and down, and the edge is above her own ground. This keeps the castle shut.
+- She cannot float off the wood: towards its edge the balloons bring her down by themselves, and she walks on with them. This keeps the
+  castle shut.
+- Built roughly (`game/cloudwood.js`, the numbers in `lift.js`; test `tests/t-paper-cloudwood.mjs`) on the open ground of the west bend, the
+  terrace still behind it. Down on the ground the lamb's three balloons fly to the party table by themselves. Not there yet: resting on the
+  lower clouds, balloons for her sister, the lambs and the alpacas, the baby who will not come down, and the wood's own land.
 
 ### The paper works
 
