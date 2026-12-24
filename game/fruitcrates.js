@@ -1,5 +1,5 @@
 // The two fruit crates by the village's brook, one of apples and one of pears: "they are our source of fruit" (Oscar,
-// 2026-12-23). A finger takes a piece out; a tap on the fruit and she throws one in the brook, as with the crates beside them, and
+// 2026-12-23). A finger takes a piece out; a tap on the fruit and she takes one in her hands, and
 // another comes in its place (Claude, 2026-12-24); a tap on the slats and the front drops open and all of it rolls out over the lawn ("we should be
 // able to open the apple crate always"). Full again once nobody is looking. (They came with the juice press, which is gone.)
 // In its crate fruit is a real ball in one upright plane (rolling.js); outside it is loose fruit (loosefruit.js).
@@ -13,8 +13,7 @@ const box = (w, h, d, m) => {
 };
 const R = RUN.r;
 
-/** o: { y: the ground, fruit (loosefruit.js), feed(): what she holds goes in the brook, false when her hands are empty,
- *  toss(at, take): she walks to `at` and throws what take() gives, { kind, at: [x, y, z] } or null, in the brook } */
+/** o: { y: the ground, fruit (loosefruit.js) } */
 export function fruitCrates(S, o) {
   const { sfx } = S,
     { y, fruit } = o,
@@ -91,17 +90,23 @@ export function fruitCrates(S, o) {
       C.sim.remove(p);
       p.b.f.g.scale.setScalar(1);
     };
-    const throwOne = (cx, cy) => {
-      const p = nearest(cx, cy);
-      o.toss([p.x + ox, q.z + oz + 0.8], () => {
-        const ball = C.sim.balls.includes(p) ? p : C.sim.balls[0];
-        if (!ball || C.t >= 0) return null;
-        takeOut(ball);
-        C.more.push(3.5);
-        fruit.gone(ball.b);
-        const [px, pz] = planeAt(q, ball.x);
-        return { kind, at: [px, y + ball.h - R, pz] };
-      });
+    /** one leaves the crate, another comes in its place after a while */
+    const lose = p => {
+      const ball = C.sim.balls.includes(p) ? p : C.sim.balls[0];
+      if (!ball || C.t >= 0) return null;
+      takeOut(ball);
+      C.more.push(3.5);
+      return ball;
+    };
+    C.lose = lose;
+    const takeOne = (cx, cy) => {
+      const p = nearest(cx, cy),
+        go = () => {
+          const ball = lose(p);
+          if (ball) fruit.take(ball.b);
+        };
+      if (Math.hypot(S.girl.x - ox - p.x, S.girl.z - oz - q.z - 0.8) < 1.3) go();
+      else S.walkThen(p.x + ox, q.z + oz + 0.8, go, 0.9);
     };
     // (a finger takes the nearest one out: from there on it is held as any loose fruit is, loosefruit.js)
     let from = null;
@@ -130,8 +135,7 @@ export function fruitCrates(S, o) {
         from = null;
         if (q && q.hand) q.hand.end(cx, cy);
         else if (q && Math.hypot(cx - q.cx, cy - q.cy) < 14) {
-          if (cy < S.onScreen(C.q.x + ox, y + 0.25, C.q.z + oz + CD / 2)[1] && C.sim.balls.length && !fruit.holding())
-            throwOne(cx, cy);
+          if (cy < S.onScreen(C.q.x + ox, y + 0.25, C.q.z + oz + CD / 2)[1] && C.sim.balls.length) takeOne(cx, cy);
           else tapCrate(C);
         }
       },
@@ -146,7 +150,6 @@ export function fruitCrates(S, o) {
   for (const q of RUN.crates) S.wall(q.x, q.z, q.w / 2 + 0.03, CD / 2 + 0.03 + Math.abs(q.a) * 0.4);
   function tapCrate(C) {
     if (S.playing() || C.t >= 0) return;
-    if (fruit.holding() && o.feed()) return;
     // (from far off she walks up to it first)
     const { x, z } = C.q;
     if (Math.hypot(S.girl.x - ox - x, S.girl.z - oz - z) > 3) S.walkThen(x + ox, z + oz + 0.95, () => open(C), 1.1);
@@ -177,6 +180,18 @@ export function fruitCrates(S, o) {
   };
   return {
     tapCrate: i => tapCrate(crates[i]),
+    /** where somebody small stands to get at the apples (the set's measure) */
+    beside: [RUN.crates[0].x + 0.1, RUN.crates[0].z + CD / 2 + 0.5],
+    /** an apple is knocked out: { kind, at }, or null when there is none */
+    knock() {
+      const C = crates[0],
+        ball = C.lose([...C.sim.balls].sort((a, b) => b.h - a.h)[0]);
+      if (!ball) return null;
+      fruit.gone(ball.b);
+      C.shake = Math.max(C.shake, 0.4);
+      const [px, pz] = planeAt(C.q, ball.x);
+      return { kind: C.kind, at: [px, y + ball.h - R, pz] };
+    },
     state: () => ({ bursts, picked, crates: crates.map(C => C.has.length), open: crates.map(C => +C.open.toFixed(2)) }),
     step({ dt }) {
       dt = Math.min(dt, 0.05);

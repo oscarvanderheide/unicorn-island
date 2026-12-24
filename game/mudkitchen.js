@@ -287,9 +287,11 @@ export function mudKitchen(S, o) {
     return g;
   };
   /** what a tap does, while she is not busy with something else */
-  const tap = (g, fn) =>
+  const tap = (g, fn, own) =>
     S.tap(g, () => {
       if (S.playing()) return;
+      // (with something in her hands a tap on the kitchen puts it on the stove; the cupboard still opens: `own`)
+      if (!own && brook.serve(plateFor())) return;
       // (from far off she walks up to it first)
       const [fx, fz] = at(1.15, 0.8);
       if (Math.hypot(S.girl.x - ox - o.x, S.girl.z - oz - o.z) > 3) S.walkThen(fx + ox, fz + oz, fn, 0.5);
@@ -416,13 +418,38 @@ export function mudKitchen(S, o) {
     hot.position.set(px, TOP + 0.077, 0.05);
     hot.userData.live = true;
     root.add(hot);
-    return { x: sx, y: y + TOP + 0.075, z: sz, tilt: 0, once: true, px, hot, heat: 0, last: null, beat: 0 };
+    return {
+      x: sx,
+      y: y + TOP + 0.075,
+      z: sz,
+      tilt: 0,
+      once: true,
+      stand: at(1.15, 0.8),
+      px,
+      hot,
+      heat: 0,
+      last: null,
+      beat: 0
+    };
   });
   /** the plate to put something on: a free one, the right one first for a cake, or the one that was used longest */
   const plateFor = first => {
     const order = first ? [plates[1], plates[0]] : plates;
     return order.find(p => !brook.on(p)) || [...order].sort((a, b) => b.heat - a.heat)[0];
   };
+  // (the plates themselves, for a tap: lying over them and standing behind them, unseen)
+  {
+    const m = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }),
+      w = PLATES[1] - PLATES[0] + 0.42,
+      flat = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.42), m),
+      back = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.3), m);
+    flat.rotation.x = -Math.PI / 2;
+    back.position.set(0, 0.15, -0.16);
+    tap(part((PLATES[0] + PLATES[1]) / 2, TOP + 0.085, 0.05, flat, back), () => {
+      for (const p of plates) if (!brook.on(p)) smoke(p.px, TOP + 0.15, 2);
+      sfx.puff();
+    });
+  }
   // (a finger lets something go over the stove)
   brook.rests.push((cx, cy) => {
     const far = p => {
@@ -464,7 +491,7 @@ export function mudKitchen(S, o) {
     peeks++;
     sfx.door(true);
   };
-  for (const d of doors) tap(d.g, cupboard);
+  for (const d of doors) tap(d.g, cupboard, true);
   let cooked = 0;
   const near = fn => {
     if (S.playing()) return;
@@ -506,6 +533,7 @@ export function mudKitchen(S, o) {
     stock.push(kept);
   });
 
+  let glint = 0;
   /** what stands on the stove gets hot, does what it does for a while, and simmers on until it is tapped again */
   const cook = (p, dt) => {
     const t = brook.on(p),
@@ -515,7 +543,9 @@ export function mudKitchen(S, o) {
       p.heat = p.beat = 0;
       p.sung = false;
     }
-    p.hot.material.opacity += ((here ? 0.8 : 0) - p.hot.material.opacity) * Math.min(1, dt * 2.5);
+    // (a free plate glows at her when she has something in her hands: here too)
+    const wants = !here && brook.holds() ? 0.45 + 0.35 * Math.sin((glint += dt) * 3) : 0;
+    p.hot.material.opacity += ((here ? 0.8 : wants) - p.hot.material.opacity) * Math.min(1, dt * 2.5);
     if (!here || t.kind === 'taart') return;
     const was = p.heat;
     p.heat += dt;

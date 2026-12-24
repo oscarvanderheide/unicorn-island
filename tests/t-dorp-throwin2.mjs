@@ -75,6 +75,9 @@ export default async function (t) {
     const n = async () => (await t.ev(`__p.toy('kratten').crates`))[0];
     for (let i = 1; i < 4; i++) {
       await t.click(...(await at(-5.35, 0.36, 10.15)));
+      for (let k = 0; k < 25 && !(await t.ev(`__p.toy('fruit').held`)); k++) await t.sleep(200);
+      await t.sleep(400);
+      await t.click(...(await at(-7.2, 0.02, 7.0)));
       for (let k = 0; k < 25 && (await st()).thrown < i; k++) await t.sleep(200);
     }
     await t.sleep(500);

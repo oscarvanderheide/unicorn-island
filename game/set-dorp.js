@@ -1830,12 +1830,10 @@ export default {
       }),
       theCrates = fruitCrates(S, {
         y: H_GRASS,
-        fruit: theFruit,
-        feed: () => theBrook.feed(),
-        toss: theBrook.tossFruit
+        fruit: theFruit
       }),
       theKitchen = mudKitchen(S, { x: -10.65, z: 10.7, a: 0.17, y: H_GRASS, brook: theBrook }),
-      theHerd = brookAnimals(S, theBrook, { sheep: [-8.4, 12.3], hen: [-5.7, 11.9], dog: theDog });
+      theHerd = brookAnimals(S, theBrook, { sheep: [-8.4, 12.3], hen: [-5.7, 11.9], dog: theDog, crates: theCrates });
     // reeds at the duck pond's far edge, and the ducklings behind them
     const theReeds = reeds(S, pcx - 0.9, H_GRASS, pcz - 1.95, live.eend2);
     // a nest of card on the sill of the window lady's other window, clear of her roof (on the gutter it was half inside

@@ -54,7 +54,6 @@ export function looseFruit(S, x, z, y) {
       bed: () => 0.02,
       enter: () => false,
       falls: () => false,
-      throws: () => false,
       tap() {},
       at: null
     };
@@ -239,25 +238,28 @@ export function looseFruit(S, x, z, y) {
       }
     }
   }
+  /** into her hands with it, from where it is */
+  function take(b) {
+    if (held) down();
+    S.hands.take(me, down, eat);
+    held = b;
+    b.state = 'held';
+    b.t = 0;
+    b.from = [b.x, b.z, b.lift];
+    b.vx = b.vz = b.vy = 0;
+    sfx.hop();
+  }
   function tapFruit(b) {
     if (S.playing()) return;
     if (b.state === 'run') return void run.tap(b);
     if (b.state !== 'loose' || b.held || held === b) return;
-    if (!held && run.throws(b)) return;
     // picked up: she walks to it and it goes into her hands
     S.walkThen(
       b.x - girl.face * 0.3,
       b.z + 0.1,
       () => {
         if (b.state !== 'loose' || b.held) return;
-        if (held) down();
-        S.hands.take(me, down, eat);
-        held = b;
-        b.state = 'held';
-        b.t = 0;
-        b.from = [b.x, b.z, b.lift];
-        b.vx = b.vz = b.vy = 0;
-        sfx.hop();
+        take(b);
       },
       0.9
     );
@@ -278,6 +280,7 @@ export function looseFruit(S, x, z, y) {
     drop,
     all,
     finger, // (its handlers for a drag: the crates hand a piece over with them)
+    take,
     takeHeld,
     spare,
     gone,
