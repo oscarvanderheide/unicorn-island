@@ -16,6 +16,16 @@ kitchen is nice but not in this way". The mistake: the tub was made as big as a 
 - **Top (Claude's choice):** a play kitchen of old planks, as people build in gardens: bowl, pans on hooks, a pot, an oven that bakes the cake.
 - **Bottom:** the mud is the ground, where the brook wets its bank; stamp and stir with a stick; a plank with pots.
 
+### The plank kitchen, and bringing things to it (mockup, 2026-12-24)
+
+Oscar: "i like the kitchen of old planks style but i dunno how to make this work with bringing random objects/items to it", then "make a mockup".
+
+![the mockup: a cake with all of it in](dorp-mudkitchen-mock.jpg)
+
+Playable: `node tests/mudkitchen/build-mock.mjs <out.html>` (`mock.js`; test `tests/t-dorp-mudmock.mjs`). A basket on a hook goes on her arm; what is
+tapped goes in it (six at most); a tap on the bowl tips it all in. Without the basket: one thing in her hands. Every thing keeps its drawing,
+bleeds its colour, and ends in the cake; the ball does not fit and lies on top. Stirring works anywhere over the kitchen. Not agreed yet.
+
 ## Built (2026-12-24), turned down the same day: the tub
 
 Oscar, of the second drawings: "ok. not sure what the purpose of the water wheel is anymore". So the wheel and its pool are gone,
