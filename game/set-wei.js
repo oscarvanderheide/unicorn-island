@@ -2099,7 +2099,6 @@ export default {
         tramp.step(e);
         for (const q of Object.values(field)) if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q)) q.step(e);
         corncobs.step(e);
-        calfBottle.step(e);
         rollBale.step(e);
         for (const b of yardBales) b.step(e);
         hens.step(e);
@@ -2136,6 +2135,8 @@ export default {
         bellCave.step(e);
         pillarWay.step(e);
         glide.step(e);
+        // (last, so that whoever drinks stays put whatever else moved them)
+        calfBottle.step(e);
       },
       toys: {
         schuur: stable,

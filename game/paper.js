@@ -1267,6 +1267,7 @@ function buildSet(def) {
     stopPlay,
     playing: () => playing,
     walkThen,
+    camera, // (to draw a thing a little before another: the bottle's teat, farmbits.js)
     /** the unicorn flutters in a bow to (x, z), over what is in between (a hedge that closed between her and it) */
     leap: (x, z) => flutter(x, z),
     walkBeside,
@@ -3720,8 +3721,13 @@ function approachGift(gift) {
   if (feed) {
     const [x, z] = feed;
     const [px, pz] = besideSpot(x, z, 0.89, 0.08);
-    if (Math.hypot(px - girl.x, pz - girl.z) > 0.13) {
-      if (!target) target = goTo(px, pz, { gift });
+    // (a fence or a wall may keep her from the very spot: where her walk ends, near enough, will do)
+    if (Math.hypot(px - girl.x, pz - girl.z) > 0.13 && !(gift.there && Math.hypot(x - girl.x, z - girl.z) < 1.6)) {
+      const then = () => {
+        gift.there = true;
+        approachGift(gift);
+      };
+      if (!target && !gift.there) target = goTo(px, pz, { gift, then, near: 1.5 });
       return;
     }
     if (Math.hypot(f.x - x, f.z - z) > 0.12) {

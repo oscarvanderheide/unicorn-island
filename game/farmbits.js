@@ -195,6 +195,38 @@ export function milkTable(S, root, [x, z], y) {
   S.wall(x, z, 0.6, 0.22);
   return top;
 }
+/* where the teat goes, on each drawing that can get the bottle (side view, first frame): [across, down] as parts of the
+   card from its top left, then, for one who lies down, which side of the drawing the bottle comes from and how far it
+   tips (1.64 level, more: from above) */
+const LIPS = {
+  unicorn: [0.9, 0.59],
+  kalf: [0.82, 0.585],
+  koe: [0.857, 0.494],
+  schaap: [0.732, 0.704],
+  lam: [0.72, 0.632],
+  geit: [0.897, 0.43],
+  varken: [0.8, 0.71],
+  kip: [0.86, 0.4],
+  'mais-kuiken': [0.84, 0.47],
+  pauw: [0.75, 0.55],
+  konijn: [0.757, 0.579],
+  'mais-konijn': [0.757, 0.579],
+  otter: [0.875, 0.758],
+  slingeraap: [0.5, 0.56],
+  moederaap: [0.5, 0.56],
+  naaap: [0.5, 0.56],
+  aapkind: [0.5, 0.565],
+  boer: [0.665, 0.436],
+  spits: [0.555, 0.41],
+  keeper: [0.61, 0.41],
+  bakker: [0.48, 0.36],
+  schilder: [0.545, 0.31],
+  fluitist: [0.4, 0.39],
+  steuner: [0.67, 0.46],
+  tuinman: [0.33, 0.57, -1, 2.2],
+  reus: [0.32, 0.68, 1, 2.6]
+};
+const lipsOf = w => (w.kid ? [0.62, 0.36] : LIPS[nameAt(w)] || mouthAt(w));
 const VOICE = {
   koe: 'moo',
   kalf: 'moo',
@@ -206,8 +238,8 @@ const VOICE = {
   pauw: 'peep',
   konijn: 'squeak'
 };
-/** The bottle on its table in the pasture. Whoever she taps with it in her hands drinks from it in three gulps and is left
- *  with a milk moustache (and most with a burp); she still has it then, for the next one. It is always full. A tap on
+/** The bottle on its table in the pasture. Whoever she taps with it in her hands drinks from it in three gulps (and most
+ *  burp after); she still has it then, for the next one. It is always full. A tap on
  *  herself puts it back on the table.
  *  post: [x, z, y] where it stands; calf: the calf's wanderer (candy.js), which stands still while she has the bottle */
 export function bottle(S, [px, pz, py], calf) {
@@ -224,8 +256,8 @@ export function bottle(S, [px, pz, py], calf) {
     back = null,
     drunk = 0,
     wanted = null,
+    pin = null,
     wait = 0;
-  const wet = []; // milk moustaches: { m, f, t }
   const rest = () => {
     f.x = hx;
     f.z = hz;
@@ -278,6 +310,8 @@ export function bottle(S, [px, pz, py], calf) {
   c.onGift = kind => kind === 'melkfles' || (had ? had(kind) : false);
   S.offer(
     who => {
+      // (a tap on whoever is drinking: they go on drinking)
+      if (drink && who === drink.f) return 'melkfles';
       if (!held || !who.mesh) return false;
       drink = { f: who, t: 0, gulps: 0, from: [f.x, f.y, f.z] };
       held = false;
@@ -286,49 +320,57 @@ export function bottle(S, [px, pz, py], calf) {
       drink.with = who.with;
       who.with = f;
       who.walking = false;
-      who.face = girl.x < who.x ? -1 : 1;
+      // (one who lies down, or leans on something, is not turned round: the whole card would jump over)
+      const lips = LIPS[nameAt(who)];
+      if (!(lips && lips[2]) && nameAt(who) !== 'steuner') who.face = girl.x < who.x ? -1 : 1;
+      drink.pin = { x: who.x, z: who.z, y: who.y, floatY: who.floatY, face: who.face };
       return 'melkfles';
     },
     who => {
+      if (drink && who === drink.f) return 'melkfles';
       if (!held || S.playing()) return null;
       if (who) {
         wanted = who;
         wait = 8;
+        pin = { x: who.x, z: who.z, y: who.y, floatY: who.floatY, face: who.face };
         if (!who.feedAt) who.feedAt = () => held && [who.x, who.z];
       }
       return 'melkfles';
     }
   );
+  // the mouth point of w's drawing, where it is in the world this moment (the card's own flip, lean, hop and turn), a
+  // little towards the camera so that the teat is drawn before the face
+  const at = new THREE.Vector3();
   const mouth = w => {
-    const [fx, fy] = w.kid ? [0.62, 0.36] : w === S.uni ? [0.9, 0.4] : mouthAt(w),
-      dx = (fx - 0.5) * w.W * (w.view === 'side' ? w.face : 1);
-    return [
-      w.x + dx * Math.cos(w.g.rotation.y),
-      w.y + (w.lift || 0) + w.pose.position.y + (1 - fy) * w.H,
-      w.z - dx * Math.sin(w.g.rotation.y) + 0.025
-    ];
+    const [fx, fy] = lipsOf(w);
+    w.mesh.updateWorldMatrix(true, false);
+    w.mesh.localToWorld(at.set((fx - 0.5) * w.W, (1 - fy) * w.H, 0));
+    const d = at.distanceTo(S.camera.position);
+    at.lerp(S.camera.position, Math.min(1, 0.12 / d));
+    return [at.x, at.y, at.z];
   };
-  const moustache = w => {
-    for (const q of wet) if (q.f === w) q.t = 0;
-    const [fx, fy] = w.kid ? [0.6, 0.35] : w === S.uni ? [0.88, 0.41] : mouthAt(w),
-      m = new THREE.Group(),
-      r = 0.05 * Math.sqrt(w.H);
-    for (const s of [-1, 1]) {
-      const d = new THREE.Mesh(new THREE.CircleGeometry(r, 12), paper('#fffdf6', { side: THREE.DoubleSide }));
-      d.scale.set(1.15, 0.6, 1);
-      d.rotation.z = s * -0.35;
-      d.position.set(s * r * 0.85, 0, 0);
-      m.add(d);
+  // who drinks keeps still, side on in the first drawing, where it was when she got there
+  const hold = drink => {
+    const w = drink.f,
+      p = drink.pin;
+    if (w.view !== 'side' || w.frame !== 0 || w.poseName) {
+      w.poseName = null;
+      w.setFrame(0, 'side');
     }
-    m.position.set((fx - 0.5) * w.W - r, (1 - fy) * w.H + r * 0.4, 0.013);
-    w.mesh.add(m);
-    wet.push({ m, f: w, t: 14 });
+    w.x = p.x;
+    w.z = p.z;
+    w.y = p.y;
+    w.floatY = p.floatY;
+    w.face = p.face;
+    w.mesh.scale.x = w.face;
+    w.walking = false;
+    w.hop = w.hopV = 0;
+    w.lean = 0;
   };
   const thanks = w => {
     const kind = kindAt(w),
       v = VOICE[nameAt(w)];
     w.hopV = 3;
-    moustache(w);
     S.confetti(w.x, (w.y || 0) + w.H, w.z, ['#f4a6c4', '#f8dde4', '#fcf8f1'], 10, S.heartGeo, 2);
     if (w === S.uni) sfx.neigh();
     else if (v) sfx[v]?.();
@@ -350,21 +392,14 @@ export function bottle(S, [px, pz, py], calf) {
       held,
       drinking: drink ? drink.f.name : null,
       drunk,
-      home: !held && !drink && !back,
-      wet: wet.map(q => q.f.name)
+      home: !held && !drink && !back
     }),
     step({ dt }) {
-      for (let i = wet.length - 1; i >= 0; i--) {
-        const q = wet[i];
-        if ((q.t -= dt) > 0) continue;
-        q.f.mesh.remove(q.m);
-        q.m.children.forEach(d => d.geometry.dispose());
-        wet.splice(i, 1);
-      }
       if (!held) inHand = false;
       if (held) {
         if (wanted && (wait -= dt) < 0) wanted = null;
-        if (wanted) wanted.walking = false;
+        // (nor hops off while she is on her way to them)
+        if (wanted?.mesh && wanted !== c) hold({ f: wanted, pin });
         // the calf stands and looks her way until she brings the bottle
         c.walking = false;
         if (!S.playing()) c.face = girl.x < c.x ? -1 : 1;
@@ -383,13 +418,16 @@ export function bottle(S, [px, pz, py], calf) {
         // at their mouth, tipped up: three big gulps
         const w = drink.f;
         drink.t += dt;
+        hold(drink);
+        const [, , side = 1, tip = 1.64] = lipsOf(w),
+          from = w.face * side;
         const [mx, my, mz] = mouth(w),
           k = Math.min(1, drink.t / 0.4),
           [fx, fy, fz] = drink.from;
         // Both cards pivot at their feet. Keep the teat (y=14 of 160) on the
         // lower lip while the base lifts with each swallow.
-        f.face = -w.face;
-        f.lean = k * w.face * (1.64 + 0.055 * Math.sin(drink.t * 7));
+        f.face = -from;
+        f.lean = k * from * (tip + 0.055 * Math.sin(drink.t * 7));
         const length = (f.H * 146) / 160,
           reach = length * Math.sin(f.lean);
         f.x = fx + (mx + reach * Math.cos(f.g.rotation.y) - fx) * k;

@@ -34,7 +34,7 @@ Bubble = what is in the thought bubble.
   her; close by, the stalks before them bow down so they can be seen) and the rabbit hidden in it.
 - **The vegetables:** sow, water, pull, give to anybody, make soup of them in the blue pan before the rows, or throw them over the
   fence with the catapult (`catapult.js`): four lie in it from the start, five fit, and each lands somewhere else, where the nearest animal walks to it.
-- The calf's bottle (on its table in the pasture, always full), the enormous turnip, football, bales to roll, the cow's loose hay in the pasture (straw flies up when walked through), the
+- The calf's bottle (on its table in the pasture, always full; people and animals drink from it with the teat at their mouth, which every drawing that can be fed needs in `LIPS`, farmbits.js), the enormous turnip, football, bales to roll, the cow's loose hay in the pasture (straw flies up when walked through), the
   trampoline, the kite. The flute player: sit down by him and the sheep and piglets come out of the pasture to listen.
 - **The pasture's shed** (`shed.js`): a tap and she walks up, and its two wide doors swing open; a tap and they shut. Inside: straw to walk on, a
   lantern, and on two bales a heap of hay with three pairs of ears: each tap one more kitten looks out, and then all dive back in.
