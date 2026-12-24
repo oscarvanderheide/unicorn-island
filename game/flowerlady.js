@@ -14,9 +14,9 @@
 //                 them. Five seconds later she has a new empty cone
 //   window boxes  under the windows of the four houses on the square hang boxes with only leaves in them. While the girl has
 //                 a bouquet, those of the houses near her stir by turns: the box hops and its leaves reach up. Nothing goes
-//                 in by itself (Oscar, 2026-12-23: "when getting close to a house with bouquet it suddenly puts flowers there
-//                 very confusing"). A tap on a house, a window or a box: she walks up to it and throws the flowers
-//                 into the boxes one after another. Given to a neighbour they fly to theirs. Kept in S.gear.tuin.boxes
+//                 in by itself. A tap on a house, a window or a box: she walks up to it and throws the three flowers into
+//                 one box (the tapped one if it is still open, else the next). Given to a neighbour they fly into one of
+//                 theirs. The first bouquet in a box pays three coins. Kept in S.gear.tuin.boxes, by house and box
 //   a new petal   with each bouquet there is a new petal on the flower table (S.gear.tuin.shapes); it shows there by itself
 //                 the next time (it used to whirl over to the greenhouse: one thing too many to understand about her)
 import { THREE, paper } from './kit.js';
@@ -46,6 +46,7 @@ const flat = (m, w, h, foot = true) => {
   return q;
 };
 const MANY = 3; // (flowers in a bouquet)
+const PAY = 3; // (coins, the first time a window box gets a bouquet)
 const BACK = 1.9; // (how far before the doorstep she stands to throw them)
 const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 const P3 = new THREE.Vector3();
@@ -170,7 +171,8 @@ const THINKS = {
         ]),
         0.5
       );
-      if (f === 2) continue;
+      // (one bouquet fills one box)
+      if (f === 2 || x > 110) continue;
       blossom(g, x - 15, 136, 0.48, '#F4A6C4', '#F2C65C');
       blossom(g, x + 15, 136, 0.48, '#BBA6EA', '#F2C65C');
       blossom(g, x, 131, 0.52, '#F2C65C', '#A9713F');
@@ -516,62 +518,81 @@ export function flowerLady(S, o) {
       low.add(live);
       b.add(low);
       S.root.add(b);
-      const e = { w, b, green, live, t: 9, stir: 9, dip: 9, y: b.position.y };
+      const e = { w, b, green, live, now: null, t: 9, stir: 9, dip: 9, y: b.position.y };
       S.tap(b, () => {
-        if ((o.mail && o.mail(key)) || toHouse(key)) return;
+        if ((o.mail && o.mail(key)) || toHouse(key, e)) return;
         e.stir = 0;
         sfx.rustle();
       });
       list.push(e);
     }
-    boxes[key] = { list, hh, now: null };
+    boxes[key] = { list, hh };
   }
   const away = m => {
     m.removeFromParent();
     m.geometry.dispose();
   };
-  /** `keep`: the flowers that stood there stay for now, each as `old` of the one that takes its place */
-  const plant = (key, flowers, pop, keep) => {
-    const q = boxes[key];
-    if (!q) return;
-    q.now = flowers;
-    q.list.forEach((e, k) => {
-      const old = [...e.live.children];
-      if (!keep) old.splice(0).forEach(away);
-      e.t = pop ? -k * 0.35 : 9;
-      if (!flowers) return;
-      const n = e.w.w > 0.4 ? 3 : 2;
-      for (let i = 0; i < n; i++) {
-        const [kind, v] = flowers[(i + k) % flowers.length],
-          H = headFor(kind, v);
-        if (!H) continue;
-        const own = !!flowerFrom(kind),
-          m = flat(H[0], H[1], H[2], !own);
-        // (inside the box, behind its front board and its leaves: a hair further out their stems stuck out before the wood)
-        m.position.set((i - (n - 1) / 2) * (e.w.w / n) * 1.05, own ? 0.17 + (i % 2) * 0.05 : 0.02, i * 0.012 - 0.02);
-        m.userData.old = old[i];
-        e.live.add(m);
-      }
-    });
+  /** one box's flowers, at most three. `keep`: the ones that stood there stay for now, each as `old` of the one that takes
+   *  its place. Gives the new cards */
+  const plant = (e, flowers, pop, keep) => {
+    e.now = flowers;
+    const old = [...e.live.children],
+      put = [],
+      n = flowers ? Math.min(MANY, flowers.length) : 0;
+    old.splice(keep ? n : 0).forEach(away);
+    e.t = pop ? 0 : 9;
+    for (let i = 0; i < n; i++) {
+      const [kind, v] = flowers[i],
+        H = headFor(kind, v);
+      if (!H) continue;
+      const own = !!flowerFrom(kind),
+        m = flat(H[0], H[1], H[2], !own);
+      // (inside the box, behind its front board and its leaves: a hair further out their stems stuck out before the wood)
+      m.position.set((i - (n - 1) / 2) * (e.w.w / MANY) * 1.05, own ? 0.17 + (i % 2) * 0.05 : 0.02, i * 0.012 - 0.02);
+      m.userData.old = old[i];
+      e.live.add(m);
+      put.push(m);
+    }
+    return put;
   };
+  /** the flowers saved for box i of a house (an older save has one list for the whole house) */
+  const saved = (b, i) => (Array.isArray(b) ? b : b && b[i]) || null;
   let seen;
   const load = () => {
     seen = S.gear.tuin;
     const b = (seen && seen.boxes) || {};
-    for (const key of Object.keys(boxes)) if (boxes[key].now !== (b[key] || null)) plant(key, b[key] || null, false);
+    for (const [key, q] of Object.entries(boxes))
+      q.list.forEach((e, i) => {
+        if (e.now !== saved(b[key], i)) plant(e, saved(b[key], i), false);
+      });
   };
-  /** flowers into the boxes of house `key`. `from()` ([x, y, z] in the world): they fly there from it, one after another;
-   *  gone(): the last has left, then(): the last is in */
-  const fill = (key, flowers, from, then, gone, thrown) => {
+  /** a box without a whole bouquet in it */
+  const open = e => !e.now || e.now.length < MANY;
+  /** the one box of a house that the flowers go into: the one tapped, if it is still open; else an empty one; else the tapped one */
+  const boxFor = (key, tapped) => {
+    const { list } = boxes[key];
+    if (tapped && open(tapped)) return tapped;
+    return list.find(e => !e.now) || list.find(open) || tapped || list[0];
+  };
+  /** flowers into one window box of house `key` (`at`, or the next open one). `from()` ([x, y, z] in the world): they fly
+   *  there from it, one after another; gone(): the last has left, then(): the last is in. Without `from` (tests) every box
+   *  of the house has them at once */
+  const fill = (key, flowers, from, then, gone, thrown, at) => {
     if (!boxes[key]) return false;
     filled++;
-    plant(key, flowers, !from, !!from);
+    const { hh, list } = boxes[key],
+      [ux, uz] = hh.out,
+      into = from ? [at || boxFor(key)] : list,
+      kept = (S.gear.tuin && S.gear.tuin.boxes) || {},
+      now = Object.fromEntries(list.map((e, i) => [i, saved(kept[key], i)]).filter(([, v]) => v));
+    // (the first bouquet in a box is paid for, once)
+    let pay = false;
+    if (from && flowers.length >= MANY) pay = !S.coins.had(`bak-${key}-${list.indexOf(into[0])}`, true);
+    const all = into.flatMap(e => {
+      now[list.indexOf(e)] = flowers;
+      return plant(e, flowers, !from, !!from).map(m => ({ e, m }));
+    });
     if (from) {
-      const { hh, list } = boxes[key],
-        [ux, uz] = hh.out,
-        all = list.flatMap(e => e.live.children.slice(e.w.w > 0.4 ? -3 : -2).map((m, i) => ({ e, m, i })));
-      // (as in paper: first one for every box, then the second)
-      all.sort((a, b) => a.i - b.i);
       all.forEach(({ e, m }, n) => {
         m.visible = false;
         const c = new THREE.Mesh(m.geometry.clone(), m.material);
@@ -612,12 +633,17 @@ export function flowerLady(S, o) {
             e.dip = 0;
             sfx.pop();
             sfx.note && sfx.note(NOTES[n % NOTES.length]);
-            if (n === all.length - 1 && then) then();
+            if (n !== all.length - 1) return;
+            if (pay) {
+              m.getWorldPosition(P3);
+              S.coins.earn(P3.x, P3.y + 0.2, P3.z, PAY);
+            }
+            if (then) then();
           }
         });
       });
     }
-    S.gear.tuin = { ...(S.gear.tuin || {}), boxes: { ...((S.gear.tuin || {}).boxes || {}), [key]: flowers } };
+    S.gear.tuin = { ...(S.gear.tuin || {}), boxes: { ...kept, [key]: now } };
     seen = S.gear.tuin;
     S.save();
     if (!from) sfx.chime();
@@ -631,11 +657,12 @@ export function flowerLady(S, o) {
     if (key) fill(key, flowers, () => [who.x, (who.y || 0) + 0.7, who.z + 0.15]);
   };
   /** a tap on house `key` with a flower or a bunch in her hand: she brings it to the door. True when it was for that */
-  const toHouse = key => {
+  const toHouse = (key, tapped) => {
     if (!bunch.holds() || !boxes[key] || S.playing()) return false;
     if (flights.length) return true;
     const { hh, list } = boxes[key];
-    const low = list.reduce((a, b) => (b.y < a.y ? b : a)).w.at;
+    const into = boxFor(key, tapped),
+      low = list.reduce((a, b) => (b.y < a.y ? b : a)).w.at;
     let [dx, dz] = hh.doorAt;
     const [ux, uz] = hh.out;
     // (she stays a few steps back and throws them from there: Oscar, 2026-12-23, "we now move like very very close to it")
@@ -655,7 +682,7 @@ export function flowerLady(S, o) {
         const f = bunch.holds();
         if (!f || flights.length) return;
         // (side on, so the bouquet is seen in her hands)
-        S.faceTo(low[0], low[2]);
+        S.faceTo(into.w.at[0], into.w.at[2]);
         throwing = true;
         fill(
           key,
@@ -667,7 +694,8 @@ export function flowerLady(S, o) {
           },
           // (the paper stays in her hand until the last flower is out of it)
           () => bunch.holds() === f && bunch.takeOut(),
-          true
+          true,
+          into
         );
       },
       0.7
@@ -714,12 +742,13 @@ export function flowerLady(S, o) {
         .map(q => ({ q, d: Math.hypot(q.hh.doorAt[0] - girl.x, q.hh.doorAt[1] - girl.z) }))
         .filter(({ d }) => d < 9)
         .sort((a, b) => a.d - b.d),
-      bare = near.filter(({ q }) => !q.now),
+      bare = near.filter(({ q }) => q.list.some(open)),
       list = bare.length ? bare : near;
     stir = 1.5;
     if (!list.length) return;
     // (the nearest first, then the next, by turns)
-    list[stirs++ % Math.min(3, list.length)].q.list.forEach((e, k) => (e.stir = -k * 0.14));
+    const { q } = list[stirs++ % Math.min(3, list.length)];
+    (bare.length ? q.list.filter(open) : q.list).forEach((e, k) => (e.stir = -k * 0.14));
     sfx.rustle();
   };
 
@@ -790,7 +819,9 @@ export function flowerLady(S, o) {
       flying: flights.length,
       thinking: thinks.on(),
       shapes: (S.gear.tuin && S.gear.tuin.shapes) || 0,
-      boxes: Object.fromEntries(Object.entries(boxes).map(([k, q]) => [k, q.now ? q.now.length : 0]))
+      // (how many of each house's boxes have flowers, and how many it has)
+      boxes: Object.fromEntries(Object.entries(boxes).map(([k, q]) => [k, q.list.filter(e => e.now).length])),
+      places: Object.fromEntries(Object.entries(boxes).map(([k, q]) => [k, q.list.length]))
     }),
     step({ dt }) {
       dt = Math.min(dt, 0.05);

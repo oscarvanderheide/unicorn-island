@@ -168,14 +168,14 @@ export default async function (t) {
     }
     ok(
       'in the window boxes',
-      await until("__p.toy('bloemenvrouw').boxes.post === 3 && !__p.toy('bloemenvrouw').flying", 12)
+      await until("__p.toy('bloemenvrouw').boxes.post === 1 && !__p.toy('bloemenvrouw').flying", 12)
     );
     ok(
       'and in no other',
-      JSON.stringify((await lady()).boxes).match(/3/g).length === 1,
+      Object.values((await lady()).boxes).filter(n => n).length === 1,
       JSON.stringify((await lady()).boxes)
     );
-    ok('kept', (await t.ev('__p.gear().tuin.boxes.post.length')) === 3);
+    ok('kept', (await t.ev('Object.values(__p.gear().tuin.boxes.post)[0].length')) === 3);
     await t.sleep(1000);
     await t.shot('tmp-shots/garden-boxes.png');
     // the next one
