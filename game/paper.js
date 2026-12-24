@@ -334,7 +334,10 @@ theatre.add(stars);
 // rain (rain.js): grey paper clouds on threads, let down while it rains, and a paper rainbow after it
 const GLOOM = new THREE.Color('#141a3c');
 const GALA = { key: new THREE.Color('#ffd49a'), hemi: new THREE.Color('#ffcfa0') };
-const TWILIGHT = { sky: new THREE.Color('#7f74ae'), key: new THREE.Color('#d9b8e6'), hemi: new THREE.Color('#8f88d6') };
+const TWILIGHT = {
+  violet: { sky: new THREE.Color('#7f74ae'), key: new THREE.Color('#d9b8e6'), hemi: new THREE.Color('#8f88d6'), dim: 0.24 },
+  wood: { sky: new THREE.Color('#5f8583'), key: new THREE.Color('#dfe3b4'), hemi: new THREE.Color('#6aa39c'), dim: 0.38 }
+};
 const DUSK = { sky: new THREE.Color('#f2a27c'), key: new THREE.Color('#ff9d63'), hemi: new THREE.Color('#d79ab0') };
 const GREY = {
   sky: new THREE.Color('#b9c2c8'),
@@ -1227,9 +1230,11 @@ function buildSet(def) {
     gala: k => {
       gala = k;
     },
-    /** early evening (0 .. 1), violet and soft, while it is day elsewhere: the fortune teller's islet. Asked for every frame */
-    twilight: k => {
+    /** a light of its own for one place (0 .. 1) while it is day elsewhere, asked for every frame: 'violet', early evening on
+     *  the fortune teller's islet; 'wood', green and dim under the witch's pines */
+    twilight: (k, tone = 'violet') => {
       twilight = k;
+      twilightTone = TWILIGHT[tone];
     },
     night: (now = false) => {
       eveTarget = 1;
@@ -7032,6 +7037,7 @@ let eve = 0,
   gala = 0,
   dusk = 0,
   twilight = 0,
+  twilightTone = null,
   rainTarget = 0; // (rain.js: 1 while it rains; never in the evening. It is not chosen: weather.js lets it rain)
 const skyBtn = document.getElementById('sky');
 /** the button shows the sun by day and the moon at night (an svg has no `hidden` of its own: the attribute is set).
@@ -9253,11 +9259,11 @@ function frame(now) {
   // (a scrap of evening by day: S.twilight. At night there is nothing to add)
   if (twilight > 0.001) {
     const k = twilight * (1 - eve);
-    key.color.lerp(TWILIGHT.key, k * 0.85);
-    key.intensity *= 1 - 0.24 * k;
-    hemi.color.lerp(TWILIGHT.hemi, k * 0.85);
-    scene.background.lerp(TWILIGHT.sky, k * 0.75);
-    scene.fog.color.lerp(TWILIGHT.sky, k * 0.75);
+    key.color.lerp(twilightTone.key, k * 0.85);
+    key.intensity *= 1 - twilightTone.dim * k;
+    hemi.color.lerp(twilightTone.hemi, k * 0.85);
+    scene.background.lerp(twilightTone.sky, k * 0.75);
+    scene.fog.color.lerp(twilightTone.sky, k * 0.75);
     twilight *= Math.exp(-dt * 4);
   }
   // (every light out, while a film asks for it: S.gloom)

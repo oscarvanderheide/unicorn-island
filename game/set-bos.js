@@ -18,7 +18,8 @@ import {
   grassBump
 } from './kit.js';
 import { jetty } from './jetty.js';
-import { shore, meadow, bouquet, pinwheel, cabin, witchHouse, GROUND } from './props.js';
+import { shore, meadow, bouquet, pinwheel, cabin, GROUND } from './props.js';
+import { witchHut } from './witchhut.js';
 import { fox } from './fox.js';
 import { deerLeaps, digger, cheeks, rubber, FERN, BUSH, LOG } from './forest-jokes.js';
 import { findSpots, inOval, plantAt, FERNCARD, TOADSTOOL, fallenLeaf } from './flora.js';
@@ -637,7 +638,9 @@ export default {
     for (const r of ROOMS) if (r.name !== 'witch') lawn(r.floor);
     for (const w of WAYS) lawn(w.pts);
     // the witch's garden, her own green (last, over the ends of the ways that come into it)
-    lay(land(blob(hwx - 0.3, hwz + 1.4, 3.9, 2.4, 239, 40, 0.06)), paper('#7f9e6a'));
+    lay(land(blob(hwx - 0.3, hwz + 1.4, 3.9, 2.4, 239, 40, 0.06)), paper('#6a8c64'));
+    // (and closer round the hut the darker moss of a place where the sun does not come)
+    lay(land(blob(hwx + 0.25, hwz + 0.55, 2.7, 1.55, 243, 36, 0.08)), paper('#567a5b'));
     for (const f of RIMS) lay(f, MOSSY);
     for (const f of EARTH) f();
     // the signpost on the clearing's east side, where three of its four ways meet, on a ring of trodden earth (a true
@@ -1175,7 +1178,7 @@ export default {
     }); // the forest's companion: the fawn, once it has come to her (she waits quietly), comes along (companion.js)
     // the picnic in the clearing: the hedgehog, fawn and two squirrels join her (picnic.js); butterflies about
     // the witch's house in her own corner (laid above, before the trees: Oscar, "she needs her own little house")
-    const house = witchHouse(S, hwx, H_GRASS, hwz);
+    const house = witchHut(S, hwx, H_GRASS, hwz);
     for (const [cx, cz] of [
       [hx + 0.6, hz - 0.4],
       [nx - 1.0, nz - 0.6],
@@ -1447,6 +1450,7 @@ export default {
         ...flies,
         uilroep: hoots,
         heks,
+        heksenhut: house,
         verstoppertje: cross,
         rodepaddenstoel: theShroom,
         harpist: harp,
@@ -1585,6 +1589,7 @@ export default {
           tall: 7.5,
           rise: 0.45,
           riseTall: 0.6,
+          ly: 0.55,
           yaw: -0.4
         }),
         // the hedgehog's nook: level, close

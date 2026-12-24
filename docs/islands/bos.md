@@ -78,7 +78,7 @@ Older layouts and inventories: [history/bos.md](../history/bos.md).
 | The fawn's glade | The fawn's clearing, until the fawn goes along with her. After that **no keeper** | **Tree**, grass, north-east: the squirrel at its foot, its hole beside it. **What the fawn leaps over**, grass, the glade's back rim: a fern, a hazel, a fallen trunk. One puffball at the south edge. It lies open to the picnic glade and the cabin | meeting the fawn |
 | The cabin | A log cabin. Nobody seen; a woodpecker and a squirrel live round it | **Cabin**, grass: the squirrel at the door, the woodpecker on its tree. No woodpile, bench or trodden way | going in |
 | The oak's glade | A treehouse, and the zipline to the village | **Oak**, grass: ladder, platform, the zipline's start, a squirrel at the foot | climbing up and the ride down; the lawn by the tree, where the squirrel digs |
-| The witch's garden | The witch's cottage and yard. The witch keeps it | **Pot**, dark green ground: the fire, the witch, the potion's things. **House**: pumpkins at the door. The broom stands at the yard's west edge | the potion |
+| The witch's garden | The witch's hut and yard, a little green and dim under the pines. The witch keeps it, badly (`witchhut.js`) | **Pot**, dark green ground: the fire, the witch, the potion's things. **Hut**, darker moss: crooked lilac boards, plum shingles with moss and pale glowing toadstools, a cloth patch, always lit windows. On its east corner the mishap, to be read at a glance: a bottle of growing potion fell over, a vine shot up out of the puddle, and a pumpkin went through the roof. The broom stands at the yard's west edge | the potion; nothing of the hut stands west or south of the door, where the films are |
 | The hedgehog's nook | A sheltered corner where leaves blow together. The hedgehog's | **Leaf heap**, grass: the hedgehog, a fern, fallen leaves among the trunks | the jump that wakes the hedgehog |
 | The bluebells | A flowery bend in the wood. No keeper | **Bluebells**, grass: the butterfly | picking |
 | The boars' glade | A boar family's clearing. The piglets', no mother seen | **Piglets**, grass: the red toadstool. **Golden tree**: the boar rubs its side on it and its leaves come down on the piglets. No mud | the leaves |
@@ -102,6 +102,9 @@ Ferns grow in small groups among dense pines, clear of the paths and lawns.
 (yaw -0.4), high enough to see over the pines in front and into the pot. The pot stands beside her, full of green brew, and turns with
 her card, so the spoon always goes into the brew and she never stands in the pot. The bottle hangs above the hat (and above the
 pumpkin in the village) before it tips; its drops are pastel pink.
+
+**The witch's hut** is clumsy, not scary: a tap, and its chimney hiccups and coughs out a cloud in the wrong shape (a fish, a duck, a boot). From far
+off she walks up to it first.
 
 **The birdwatcher plays a tree** beside the way from the beech's clearing east to the fawn, in the front row of the pines on its north side (`WATCHER` in set-bos.js, `WATCH` in paper.js: the same spot). Nothing tall stands before him: his arms, held up as a treetop, are the joke. Not in an open clearing.
 The five coloured toadstools are solid and play by tap. The little bluebells still ring as she passes.
