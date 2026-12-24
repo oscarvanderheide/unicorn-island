@@ -107,9 +107,10 @@ export default async function (t) {
     };
     await watch('coming', 9);
     await call('kratten', 'tapCrate', 0);
-    await watch('a crate burst', 6);
+    // (it may go after an apple of the burst at once: that counts too)
+    const burst = await watch('a crate burst', 6);
     await t.shot('tmp-shots/garden-dog.png');
-    let got = 0;
+    let got = burst.m.fetch || 0;
     for (let i = 0; i < 6 && !got; i++) {
       const c = await watch('later', 8);
       got = c.m.fetch || 0;
