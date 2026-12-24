@@ -37,10 +37,29 @@ export default async function (t) {
   if (part === 'light') {
     await point('The beach: the lighthouse blinks');
     ok((await star()) === 'sent' && (await toy('vuurtoren')).blinking, 'the lighthouse blinks');
+    ok((await toy('zeester')).vis === 0 && (await toy('voyage')).ringsUp.every(u => !u), 'no star and no rings on the sea');
+    // the boat found first: she thinks of the lighthouse, and stays on the jetty
+    await t.ev(`__p.placeAt(...__p.toy('boot').stands[0])`);
+    ok(await until(async () => (await toy('boot')).thinks === 'vuurtoren'), 'at the boat first: she thinks of the lighthouse');
+    await shot('boat-first');
+    await t.ev(`__p.tap('boot')`);
+    await t.sleep(2500);
+    ok(!(await toy('boot')).mode && !(await toy('voyage')).ringsUp.some(u => u), 'the boat stays, and no rings');
     await t.ev(`__p.placeAt(...__p.places('strand').light)`);
     await t.sleep(2500);
     await t.ev(`__p.tap('vuurtoren')`);
     ok(await until(async () => (await toy('vuurtoren')).mode === 'lamp'), 'up there, her hand on the lamp');
+    ok((await toy('zeester')).vis === 0, 'and still no star to see');
+    // (down without finding it, by the lit doors, and up again)
+    {
+      const d = await t.ev(`__p.point(...__p.toy('vuurtoren').doorsAt)`);
+      await t.click(d[0], d[1]);
+      ok(await until(async () => !(await toy('vuurtoren')).mode), 'a tap on the lit doors: down');
+      ok((await star()) === 'sent' && (await toy('vuurtoren')).blinking, 'and it blinks on');
+      await t.sleep(1500);
+      await t.ev(`__p.tap('vuurtoren')`);
+      await until(async () => (await toy('vuurtoren')).mode === 'lamp');
+    }
     await shot('lamp');
     await until(async () => {
       if ((await toy('vuurtoren')).mode !== 'lamp') return true;
@@ -50,6 +69,14 @@ export default async function (t) {
     });
     ok((await star()) === 'seen', 'the beam finds the star');
     await shot('found');
+    ok(await until(async () => (await toy('vuurtoren')).cloud === 7), 'her sister is up too, and they think of a boat');
+    ok((await toy('vuurtoren')).sister, 'both sisters');
+    await shot('boat-idea');
+    await until(async () => (await toy('vuurtoren')).mode === 'lamp');
+    await t.sleep(600);
+    // anywhere on the sea
+    await t.click(120, 150);
+    ok((await toy('vuurtoren')).mode === 'leave', 'one tap on the sea: they go');
     ok(await until(async () => !(await toy('vuurtoren')).mode), 'and down again');
     ok(!(await toy('vuurtoren')).blinking, 'it blinks no more');
   }
@@ -61,6 +88,8 @@ export default async function (t) {
     await t.sleep(1500);
     await t.ev(`__p.tap('boot')`);
     ok(await until(async () => (await toy('boot')).mode === 'sail'), 'she sails');
+    ok(await until(async () => (await toy('voyage')).ringsUp.every(u => u === 1)), 'the rings come up once she is in the boat');
+    await shot('rings');
     const rings = (await toy('voyage')).ringsAt;
     await t.ev(`__p.watch('excuse', 6)`);
     await t.ev(`__p.toyDo('voyage', 'pass', 6)`);

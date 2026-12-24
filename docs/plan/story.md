@@ -702,16 +702,31 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
    time a beam comes past. (2026-12-24, Oscar: "the flashing of the lighthouse looks kind of weird", so no more hard
    blink-blink; and no thought bubble after it: "we already know or get an idea of where we should go to".) Her sister is up
    there from the moment the sun hangs on its thread, and goes down the water slide with the girl and the unicorn.
-2. **Lighthouse** (`lighthouse.js`): in at the door, a window lights up floor by floor, out at the top (Oscar: "its fine if
-   the lighthouse is just something we enter at the bottom and come out at the top without showing inside"). She turns the
-   big lamp with her finger; the beam finds the star on the waves. *Baby: the star dropping into the empty spot.* Later it
-   is free play. Before it, the boat makes *her think of the blinking lighthouse*, and the treasure is not there yet (the
-   shovel always is).
+2. **Lighthouse** (`lighthouse.js`; new order 2026-12-23). Oscar: "I see the star already sort of lighting up ... weird that we need
+   the lighthouse at all"; "we go up the lighthouse to spot the star, and then ... a thinking bubble that the girls are thinking
+   like what to do, and then they think of a boat"; no bubble with mama; "not clear how we go down"; "I don't want the camera to
+   show the boat already"; the rings "only when we enter the boat". (Entering at the foot and coming out at the top without showing
+   the inside stays: "its fine".)
+   - **Before the climb** nothing on the sea gives the star away (`seastar.js`: `vis` is 0 while `gear.star` is `sent`), and there
+     are no rings.
+   - **Up:** one slow turn of the camera round the tower, past windows that light up one by one, while evening falls. It ends
+     looking east over the open sea and does not turn again up there: the star lies out there, away from the boat's jetty.
+   - **The star:** she turns the big lamp with her finger. Where the light falls on the star it comes up out of the waves and
+     shines. After 14 s without finding it a faint gleam comes and goes there. The camera goes out to it and back.
+   - **The idea:** her sister comes up after them (Claude's reading of "the girls"). One cloud over both: dots, the star on the
+     waves, a boat beside the star (`TO_THE_STAR`).
+   - **Down:** a little house with two doors stands on the gallery, light inside: the way they came out. Once the star is seen, one
+     tap on nearly anything takes them back in at those doors; only the lamp, the star and the baby answer for themselves, and a
+     finger that drags turns the lamp. Before the star is found, a tap on the doors goes down, and the lighthouse goes on calling. After a
+     while without a tap the doors creak and light up, and after 25 s they go by themselves.
+   - Later it is free play. Boat found first: *she thinks of the blinking lighthouse*, and the treasure is not there yet (the shovel
+     always is).
 3. **Beach** (`captain.js`, `treasuremap.js`): before the lighthouse a tap on Captain Ko is a joke (he peers at the lamp
    through his telescope, it blinks, he staggers, his hat flies up). After it he waves both arms and blows his horn till she
    comes. *Ko: the oar under the waves, then the chest*, then the map. With the oar in the boat the star twinkles far out.
    *Girl: the star on the waves.*
-4. **Rings and eruption** (`voyage.js`, `seastar.js`, `starchase.js`): the star floats ahead through the seven rings, off
+4. **Rings and eruption** (`voyage.js`, `seastar.js`, `starchase.js`): once she sits in the boat the rings come up out of the water,
+   the nearest first (nobody in the boat: no rings). The star floats ahead through the seven rings, off
    again each time she comes near. After the seventh a film of 14 s, no clouds: calm, a first growl, she stops and looks
    round, the sea boils, she stretches out her hand, a second of silence, and up they go. Once she has slid off the rainbow
    the star comes down behind the biscuit doors (`biscuit-gate.js`); sparkles rise there till they are open. A tap on the

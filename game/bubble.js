@@ -670,9 +670,11 @@ const puffCard = r => ({
 const CLOUD_FOOT = 1 - 202 / 260;
 /** one bubble two think together (Oscar, 2026-12-02: "a single thining bubble with dots connected to both girls"): the cloud
  *  over and between their heads, and from it a trail of three puffs down to each head, the smallest just over it, as
- *  bubbleOver puts its own. show(secs, a, b) */
+ *  bubbleOver puts its own. show(secs, a, b). spec.film: frames played one after the other, spec.beat seconds each; the last
+ *  two go on for as long as the cloud is there (and by night it lights up a little by itself, as bubbleOver's) */
 export function bubbleOverTwo(S, name, spec, frame = 0, size = 1.25) {
-  const cloud = S.figure(name, thought(spec, frame, size, false, false));
+  const film = spec.film,
+    cloud = S.figure(name, thought(spec, frame, size, false, false, !!film));
   // (the puffs as thought() draws its own, 15, 10 and 6 of the card's 260 high, and a little bigger: the trails are longer)
   const R = [15, 10, 6].map(r => (r * size * 1.4) / 260),
     trails = [0, 1].map(s =>
@@ -690,6 +692,7 @@ export function bubbleOverTwo(S, name, spec, frame = 0, size = 1.25) {
     if (c.mesh) c.mesh.castShadow = false;
   }
   let t = 0,
+    pt = 0,
     a = null,
     b = null;
   const head = f => {
@@ -704,8 +707,11 @@ export function bubbleOverTwo(S, name, spec, frame = 0, size = 1.25) {
       return cloud;
     },
     on: () => t > 0,
+    /** which picture of its film shows now */
+    frame: () => cloud.frame,
     show(secs, fa, fb) {
       t = secs;
+      pt = 0;
       a = fa;
       b = fb;
       for (const c of all) c.hopV = 2.2;
@@ -724,28 +730,45 @@ export function bubbleOverTwo(S, name, spec, frame = 0, size = 1.25) {
       const on = t > 0;
       for (const c of all) c.g.visible = on;
       if (!on) return;
+      if (film) {
+        const n = Math.floor(pt / spec.beat),
+          fr = film[n < film.length ? n : film.length - 2 + (n % 2)];
+        pt += dt;
+        if (cloud.frame !== fr) cloud.setFrame(fr);
+        if (S.eve) for (const c of all) nightlight(c, S.eve());
+      }
+      // (measured across the picture and towards the camera, so it also stands right where the camera looks another way than
+      //  north: up the lighthouse)
       const hs = [head(a), head(b)],
-        cx = (hs[0].x + hs[1].x) / 2,
+        [ex, ez] = film ? S.camAt() : [0, 1],
+        mx = film ? (a.x + b.x) / 2 : 0,
+        mz = film ? (a.z + b.z) / 2 : 0,
+        l = Math.hypot(ex - mx, ez - mz) || 1,
+        tx = (ex - mx) / l,
+        tz = (ez - mz) / l,
+        us = hs.map(h => h.x * tz - h.z * tx),
+        vs = hs.map(h => h.x * tx + h.z * tz),
+        cu = (us[0] + us[1]) / 2,
+        cv = Math.max(...vs) + 0.14,
         top = Math.max(hs[0].y, hs[1].y),
         foot = top + 0.33 * size,
-        cz = Math.max(hs[0].z, hs[1].z) + 0.14;
-      cloud.x = cx;
-      cloud.z = cz;
+        put = (q, u, v) => {
+          q.x = u * tz + v * tx;
+          q.z = v * tz - u * tx;
+          q.face = 1;
+        };
+      put(cloud, cu, cv);
       cloud.floatY = cloud.y = foot - cloud.H * CLOUD_FOOT;
-      cloud.face = 1;
       // each trail: from under the cloud, a little out towards that head, down to just over it
       hs.forEach((h, s) => {
-        const side = Math.sign(h.x - cx) || (s ? 1 : -1),
-          x0 = cx + side * 0.2 * size,
+        const side = Math.sign(us[s] - cu) || (s ? 1 : -1),
+          u0 = cu + side * 0.2 * size,
           y0 = foot + 0.02;
         trails[s].forEach((q, i) => {
           const k = [0.16, 0.56, 1][i],
-            px = x0 + (h.x - x0) * k,
             py = y0 + (h.y + q.r - y0) * k;
-          q.x = px;
-          q.z = cz - 0.01;
+          put(q, u0 + (us[s] - u0) * k, cv - 0.01);
           q.floatY = q.y = py - q.r;
-          q.face = 1;
         });
       });
     }

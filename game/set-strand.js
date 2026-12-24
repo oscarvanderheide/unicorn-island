@@ -811,7 +811,7 @@ export default {
         open: () => !S.shared.island || S.shared.island.risen()
       }
     ]);
-    const lostStar = seaStar(S, S.at([31.5, 12.5])); // the lost star on the waves (seastar.js)
+    const lostStar = seaStar(S, S.at([35.7, -14.4])); // the lost star on the waves, out on the open sea east of the lighthouse (seastar.js)
     S.shared.boat = theBoat; // (the candy island's parrot takes one of its oars: parrotoar.js)
     const homeOar = oarCarry(S, theBoat); // up from the dive with the oar: held up high, carried on her shoulder to the boat, laid in (oarcarry.js)
     const theVoyage = voyage(S, theBoat, { x: ORIGIN.regenboog[0] - 27, z: ORIGIN.regenboog[1] + 39 }); // (over the sunk island, west of its rainbow: where it rises under the boat, at the end of the band after the last ring)   // what she meets on the way (voyage.js)
