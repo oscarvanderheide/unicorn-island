@@ -61,7 +61,10 @@ export function flock(S, kind, spots, area, o = {}) {
               : FR.stand
       );
     // (a pigeon is up the moment it is tapped)
-    f.onTap = () => go(b, S.girl.x, S.girl.z, fly ? 0 : 1);
+    f.onTap = () => {
+      if (kind === 'duif') S.sfx.pigeon?.();
+      go(b, S.girl.x, S.girl.z, fly ? 0 : 1);
+    };
     return b;
   });
   let flights = 0,
@@ -117,8 +120,9 @@ export function flock(S, kind, spots, area, o = {}) {
       Object.assign(b, { mode: 'lift', wait: delay, t: 0, peck: 0 });
       return;
     }
-    // (nowhere to go: a startled hop where it stands)
-    f.hopV = 1.6;
+    // (nowhere to go: a startled hop where it stands, one at a time: asked again every frame she is near, it rose into
+    // the sky)
+    if (!f.hopV && !f.hop) f.hopV = 1.6;
   }
   /** how far a flight swings towards us or away, so that it goes round who stands in its way (the man at o.post: [x, z], the
    *  set's measure; and her) and not through them. Asked once, as it sets off */
@@ -159,7 +163,7 @@ export function flock(S, kind, spots, area, o = {}) {
     },
     /** let it fly, away from (x, z), the world's measure */
     off: (b, x, z, delay = 0) => go(b, x, z, delay),
-    state: () => ({ flights, at: birds.map(b => [+(b.f.x - ox).toFixed(2), +(b.f.z - oz).toFixed(2), b.mode]) }),
+    state: () => ({ flights, at: birds.map(b => [+(b.f.x - ox).toFixed(2), +(b.f.z - oz).toFixed(2), b.mode, +(b.f.hop || 0).toFixed(2)]) }),
     /** (tests) startle them all from (x, z), the world's measure */
     scare(x, z) {
       for (const b of birds) go(b, x, z, R() * 0.2);
@@ -370,11 +374,11 @@ export function bubbles(S, x, y, z, o = {}) {
   let next = 1.5,
     pops = 0,
     blown = 0;
-  const pop = b => {
+  const pop = (b, audible = true) => {
     b.s.visible = false;
     b.on = false;
     pops++;
-    S.sfx.pop();
+    if (audible) S.sfx.pop();
     S.confetti(b.x, b.y, b.z, ['#fffdf8', '#dff1f6', '#f6dbe8'], 5, undefined, 0.6);
   };
   // one more bubble, off towards `a` (radians round the fountain) at speed `sp`, after `delay`, from `out` off its middle
@@ -473,7 +477,7 @@ export function bubbles(S, x, y, z, o = {}) {
         const hit = who.some(
           f => Math.hypot(f.x - b.x, f.z - b.z) < 0.28 + b.r && b.y < (f.y || 0) + (f.H || 1.2) + 0.2
         );
-        if (hit || b.age > b.life || floor === null) pop(b);
+        if (hit || b.age > b.life || floor === null) pop(b, hit && S.audible(b.x, b.z));
       }
     }
   };

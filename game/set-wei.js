@@ -51,7 +51,8 @@ import { jetty } from './jetty.js';
 import { cottage, meadow, bouquet, lantern, GROUND } from './props.js';
 import { cardField } from './cardfield.js';
 import { LAVENDER, POPPY, WHEAT, DANDELION } from './flowercards.js';
-import { fluff, movers, flock } from './walkfx.js';
+import { fluff, movers } from './walkfx.js';
+import { bunnyHill, hillRise, HILL } from './bunnyhill.js';
 import { leafPiles } from './leafpile.js';
 import { CORN, fieldGate, lostLamb, ewePath } from './corn.js';
 import { cobs, bottle, bale, rollable, BALE_END, cornHens, cornBunny } from './farmbits.js';
@@ -304,8 +305,8 @@ export default {
     // where it meets the flat ground again. Worked out once on a grid (the set's measure) and read back between its points
     const PADS = [
       [22.5, -13.8, 9.0, 11.0], // the farmyard: house, barn, cowshed and the long table, level
-      [16.7, 7.65, 1.3, 2.3], // the trampoline
-      [13.0, 8.5, 1.3, 2.2], // the balloon beside it
+      [13.4, 8.0, 1.3, 2.3], // the trampoline
+      [17.0, 8.5, 1.3, 2.2], // the balloon beside it
       [28.9, -4.0, 1.65, 2.35], // level mud wallow
       [10.3, -11.4, 3.6, 5.2] // the farm's field, level (centre, flat out to, blended by)
     ];
@@ -326,7 +327,8 @@ export default {
         const d = Math.hypot(x - cx, z - cz);
         if (d < r1) h += (swell(cx, cz) - h) * (1 - ss((d - r0) / (r1 - r0)));
       }
-      return h;
+      // the rabbits' hill (bunnyhill.js)
+      return h + hillRise(x, z);
     };
     const G0 = [2.0, -29.0],
       GD = 0.2,
@@ -463,13 +465,16 @@ export default {
       });
       // the stream: a bed of pale gravel, and the water in it, which leaves a strip of the gravel dry along the west bank. At
       // the shore its edge is running water: it falls over the sill into the sea
-      root.add(slab(STREAM, WATER - 0.02, 0.5, P('#d8cbb0'), P('#c9b99a')));
+      // (the bed stops short of the shore: flush with it, its side and the falling water's lay in one plane and flickered)
+      const gravel = STREAM.map(([x, z], i) => (i < BED.length ? [x, z] : [x, z - 0.12]));
+      root.add(slab(gravel, WATER - 0.02, 0.5, P('#d8cbb0'), P('#c9b99a')));
       const wet = STREAM.map(([x, z], i) => {
           const west = x < 33.3 && z > -1.3 && z < 5.2;
           return west ? [x + 0.2 + 0.07 * Math.sin(i * 1.9), z] : [x, z];
         }),
         fallMat = waterPaper();
-      root.add(slab(wet, WATER, 0.6, P('water'), fallMat));
+      // (its side is the fall: down to the sea's floor, or a dark slot shows under it behind the waves)
+      root.add(slab(wet, WATER, 0.92, P('water'), fallMat));
       // foam where it falls, and a few boulders the stream has rolled down: at the bend, and on both sides of the sill
       const foam = paper('#fbfdfc', { extra: { emissive: '#dff2f7', emissiveIntensity: 0.35 } }),
         shore = SAND0.slice(coastE, coastW + 1);
@@ -524,6 +529,7 @@ export default {
       step.position.set(46.2, (5.62 + ARCH) / 2, gN(46.2) + 0.05);
       root.add(step);
     }
+    const JETTY = [28.2, 9.9]; // (where its planks leave the shore, running out south-east)
     S.sea({ land: [SAND], wavesUnderLand: true, x0: -34, x1: 92, z0: -52, z1: 38, deep: [230, 180, 0, 0], fine: 1.8 });
 
     // where she can stand: the first floor that holds the spot counts. (Each rock keeps her a step off its face from below:
@@ -541,6 +547,13 @@ export default {
       { notes: TWINKLE, seed: 4800, reach: 1.1, mats: [P('stone'), P('rock')], depth: 0.4, width: 1.1 }
     );
     S.guide((ix, iz, own) => (own ? (gorgeWay.guide(ix, iz) ?? pillarWay.guide(ix, iz)) : null));
+    // (the jetty's planks out over the water, before the stream and the farm's ground: off the land those have no floor, and
+    // the first that holds the spot counts, so she could not walk out to the boat)
+    {
+      const u = Math.SQRT1_2,
+        on = (a, o) => [JETTY[0] + u * (a - o), JETTY[1] + u * (a + o)];
+      S.floor(-0.12, [on(1, -0.6), on(3.2, -0.6), on(3.2, 0.6), on(1, 0.6)]);
+    }
     S.floor(H_GRASS, STREAM).fn = () => null;
     // the mountain's two treats on the way up (peak.js): a rope bridge over the chasm between the first tier's halves, and
     // two rock pillars to hop across between the second's (the floors before the rock's, so they count there)
@@ -706,6 +719,8 @@ export default {
       const BASE = new THREE.Color('#bcc56e'),
         HIGH = new THREE.Color('#c5ca76'),
         WORN = new THREE.Color('#cdc995'),
+        HILLTOP = new THREE.Color('#dbdc8c'),
+        HILLFOOT = new THREE.Color('#93a84f'),
         // (the play field's mown stripes, one light, one lighter)
         MOWN = [new THREE.Color('#c9d07c'), new THREE.Color('#b3c164')],
         pos = [],
@@ -730,6 +745,9 @@ export default {
           if (inPoly(PLAYFIELD, x, z))
             c.lerp(MOWN[Math.floor((x + z * 0.25 + 100) / 1.2) % 2], ss(edgeDist(PLAYFIELD, x, z) / 0.25));
           c.lerp(WORN, t * 0.9);
+          // (the rabbits' hill: lighter the higher, a darker ring round its foot, so it reads from above)
+          const up = hillRise(x, z) / HILL.h;
+          if (up > 0) c.lerp(HILLTOP, ss(up)).lerp(HILLFOOT, Math.max(0, 1 - Math.abs(up - 0.07) / 0.09));
           col.push(c.r, c.g, c.b);
         }
       for (let i = 0; i < GN[0] - 1; i++)
@@ -1052,7 +1070,7 @@ export default {
     const meadowFolk = () => Object.values(field);
     root.add(ploughed(ACRE, TURNIP_AT, G));
     const stepFieldFolk = fieldFolk(S, G);
-    const TRAMP = [16.7, 7.65];
+    const TRAMP = [13.4, 8.0];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
     // the kite on the windy knoll's top: run up there and it climbs, the wind holds it (on the farm's lower ground it is too still)
     const theKite = kite(
@@ -1064,7 +1082,7 @@ export default {
       ),
       // the balloon beside the trampoline, on the farm's south lawn, by the shore so it hides nobody behind it (Oscar,
       // 2026-12-22: "the hot air balloon should go to the area where the trampoline is"; it stood by the tarn)
-      BALLOON = [13.0, 8.5],
+      BALLOON = [17.0, 8.5],
       theBalloon = balloon(S, BALLOON[0], G(...BALLOON) + 0.03, BALLOON[1]),
       bunch = bouquet(S);
     // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
@@ -1281,8 +1299,8 @@ export default {
     // the field's own ground: a darker, furrowed green under the corn
     root.add(slab(CORNP, H_GRASS + 0.006, 0.004, paper('#9fae5c'), paper('#9fae5c')));
     // the hay: two rolled bales by the farmhouse, which she can push (farmbits.js), and a loose heap of it in the yard
-    // where the rabbits are
-    const HAY = [12.8, 4.4];
+    // by the rabbits' hill
+    const HAY = [16.3, 6.0];
     const yardBales = [
       [27.0, -17.0],
       [25.9, -16.2]
@@ -1329,13 +1347,12 @@ export default {
       return roll;
     });
     // the yard, a loose heap of hay to run through: the straw flies up and comes down wherever it will, like the forest's
-    // leaves (leafpile.js). And rabbits in the grass round it that hop off when she comes, to chase round the heap and the
-    // house (walkfx.js flock, as the village's pigeons)
+    // leaves (leafpile.js). And west of it the rabbits' hill with its holes (bunnyhill.js)
     const yard = (x, z) =>
-      x > 10.0 &&
-      x < 15.6 &&
-      z > 2.0 &&
-      z < -4.4 &&
+      x > 13.8 &&
+      x < 19.0 &&
+      z > 3.2 &&
+      z < 7.6 &&
       inPoly(GRASS0, x, z) &&
       edgeDist(GRASS0, x, z) > 0.8 &&
       Math.hypot(x - HOUSE[0], z - HOUSE[1]) > 1.8 &&
@@ -1355,18 +1372,7 @@ export default {
       cols: ['#e8cf7a', '#d9b95e', '#f0dc94', '#c9a44e'],
       mound: '#d8b862'
     });
-    const rabbits = flock(
-      S,
-      'konijn',
-      [
-        [11.0, 3.4],
-        [14.6, 3.2],
-        [11.4, 5.8],
-        [14.4, 5.6]
-      ],
-      yard,
-      { shy: 1.5, speed: 3.2 }
-    );
+    const rabbits = bunnyHill(S, root, G);
     // the farm's small things to do (farmbits.js): ripe cobs at the corn's edges (near the bridge, at the clearing and
     // facing the ewe's patch), the calf's bottle by the road, a round bale up on the knoll that rolls down
     // through the hay, and in the corn the hen on her nest and the shy rabbit
@@ -1785,7 +1791,7 @@ export default {
       ],
       [...Array.from({ length: 13 }, (_, i) => [i, i + 1]), [4, 14], [12, 15], [13, 15], [15, 16], [16, 17], [17, 18]]
     );
-    jetty(S, 'wei', [28.2, 9.9], [1, 1]); // a rustic jetty in the farm's south-east cove, with a box of flowers: the boat comes in here too (boat.js, jetty.js)
+    jetty(S, 'wei', JETTY, [1, 1]); // a rustic jetty in the farm's south-east cove, with a box of flowers: the boat comes in here too (boat.js, jetty.js)
     // the climb (climbwall.js): four walls of small stones on the rock faces, one up each tier, zigzagging up: the first
     // up the west half's face out of the basin; over the rope bridge to the east half; the second up there; back west over
     // the pillars; the third and the last up to the top and the nest. Up there a tap on anything lower takes her all the
@@ -1979,7 +1985,8 @@ export default {
       S,
       [
         [55.0, -15.6, 2.5, 10.4, 0, 0.42],
-        [59.4, -16.6, 3.6, 15.2, 0.34, 0.36],
+        // (lower than the top: at 15.2 it stood right before mama's stars and the castle; Oscar, 2026-12-24)
+        [59.4, -16.6, 3.6, 8.6, 0, 0.42],
         [48.6, -15.4, 2.2, 9.2, 0.2, 0.4],
         [61.6, -14.4, 1.7, 8.6, 0, 0.5]
       ],

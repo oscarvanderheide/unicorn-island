@@ -278,7 +278,7 @@ export function dolphin(S, B, water = -0.55) {
     if (t >= 0 && !flip) {
       flip = 1;
       flips++;
-      sfx.hop();
+      sfx.dolphin();
     }
   };
   f.act = () => {

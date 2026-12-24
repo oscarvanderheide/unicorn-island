@@ -11,6 +11,15 @@ something funny up their sleeve, and nothing has to be done today. It is cosy bu
 - **She must see from her front door** that it is a nice place to walk into: houses in a loose cluster at angles, never a
   straight row of backs; nothing tall between the camera and her door.
 
+A ball at rest stays silent. Nearby bounces, doors and window activity are audible. Bubbles pop aloud on contact or a tap and expire quietly on their own.
+
+## Animals by ear
+
+On foot, a nearby pigeon, duck, dog, cat, hen or sheep can greet her. One call at most in 12 seconds across the village,
+then 45 to 90 seconds of rest for that kind of animal. Standing still never starts another greeting. Taps take priority.
+Ducklings, foals, nestlings, the tortoise, hedgehog and dolphin keep their sounds for their own actions.
+The recordings and their prompts are in `game/sfx/`.
+
 ## The story here
 
 Bubble = what is in the thought bubble.

@@ -133,7 +133,8 @@ export function jetty(S, kind, at, dir, h = -0.12, len = 3.2) {
       });
     }
   }
-  const entry = { name: kind, stand: S.at(p(len - 0.45, 0)), moor: S.at(p(len + 1.35, 0)) };
+  // (`long`: how far its planks run back from where she gets in: anywhere on them the boat comes for her)
+  const entry = { name: kind, stand: S.at(p(len - 0.45, 0)), moor: S.at(p(len + 1.35, 0)), long: len - 0.45 };
   (S.shared.jetties = S.shared.jetties || []).push(entry);
   return entry;
 }

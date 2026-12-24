@@ -55,9 +55,13 @@ export default async function (t) {
     }
     ok(await until(`__p.toy('nest').hatching`, 20), 'it hatches');
     // (whole pictures of the moments that matter)
-    if (has('stills')) for (const at of [5.9, 8.2, 9.1, 10.4, 13.6, 15.9, 18.1, 24, 30]) {
+    if (has('stills')) for (const at of [9.1, 10.7, 13.6, 15.9, 20.6, 30]) {
       await until(`__p.toy('nest').t >= ${at}`, 40);
       await t.shot(name('at' + at));
+    }
+    if (has('stills')) {
+      ok(await until(`__p.toy('summit').going`, 30), 'the stars');
+      for (const at of [7, 14]) { await until(`__p.toy('summit').t >= ${at}`, 30); await t.shot(name('stars' + at)); }
     }
     if (has('egg')) {
       ok(await until(`__p.toy('nest').t >= 4`, 20), 'first knock');

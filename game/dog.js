@@ -80,15 +80,19 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
       b.vx *= drag;
       b.vz *= drag;
       if (Math.hypot(b.vx, b.vz) < 0.12) b.vx = b.vz = 0;
-      b.vy -= 9.8 * dt;
-      b.lift += b.vy * dt;
-      if (b.lift <= 0) {
-        b.lift = 0;
-        if (b.vy < -1.4) {
-          b.vy *= -0.45;
-          sfx.thud();
-        } else b.vy = 0;
-      }
+      // Gravity acts only in flight. Measure the impact at the ground, not below
+      // it at the end of a long frame, which used to start a fresh bounce at rest.
+      if (b.lift > 0 || b.vy > 0) {
+        const height = b.lift, speed = b.vy;
+        b.lift += (speed - 4.9 * dt) * dt;
+        b.vy -= 9.8 * dt;
+        if (b.lift <= 0) {
+          const impact = Math.sqrt(speed * speed + 19.6 * height);
+          b.lift = 0;
+          b.vy = impact > 1.4 ? impact * 0.45 : 0;
+          if (b.vy && S.audible(b.x, b.z)) sfx.thud(Math.min(0.7, impact * 0.2));
+        }
+      } else b.vy = 0;
       b.roll -= (b.vx * dt) / 0.2;
     }
     f.x = b.x;

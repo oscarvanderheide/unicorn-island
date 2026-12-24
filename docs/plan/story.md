@@ -124,8 +124,8 @@ a second agent's ideas were turned down. What was decided, and what was built th
   it to bed (the sky button works too); in the dark the egg glows, knocks and cracks, and the baby is there (`hatch.js`).
   **How it hatches** (2026-12-24): one set of drawings,
   `hatchegg.js` (sheet: `hatching.html`), for the nest and, shorter, for the dream. A crack runs on through the shell with each
-  knock, a bit falls out, an eye looks out, a horn comes through the top, she stands up with the top of the shell for a hat,
-  shakes it off and jumps out; no flash, no burst of confetti. The shell stays in the nest. Then the hug, **in turns**: the
+  knock, two bits fall out, her face looks out (her own two eyes), a horn comes through the top, she stands up with the top of the shell for a hat,
+  shakes it off and jumps out; no flash, no burst of confetti. The shell folds away: the nest is empty. Then the hug, **in turns**: the
   baby trots to the girl, who goes down on her knees with her arm round its neck while it leans into her, and then to her
   sister; who is not hugging waits with her hands together.
 - **The look up**: then the camera looks out east with them, low, at the stars and the castle far off with a warm
@@ -714,23 +714,24 @@ answer. In the cave, after the egg, the sister goes to a wall with a very rough 
 
 - **The pumpkin** (`pumpkin.js`): before the witch is met a tap gives "..." and her hand under her chin (`wonder`). Once she is
   met, but without the potion, she thinks of the potion as before.
-- **The cave** (`set-hol.js`, part 5; the drawing `mural.js`): once the egg is hers her sister runs in through the gate, is glad
-  of the egg, finds the drawing, points at it and beckons (poses `wenk0`, `wenk1`, `wijs` in `kids.js`). The girl is free
-  meanwhile; walking up to her sister, or a tap on her or the drawing, starts the film (24 s): the two before it, then through
-  their eyes along the red way to the mountain's top, both glad; then one bubble with the pumpkin on the bridge, then "..." over each. Her sister runs off.
-  `S.gear.sawMural` and `sawPumpkin` are kept, both forgotten at a new dream. A girl who walks out past it misses nothing she
-  needs: coming back, her sister comes again, until the witch is met. A tap on the drawing later is a shorter look of her own.
-- **The fortune teller** showed the witch at this point already (`nextHints`); a test now checks it.
-- **The drawing itself**: carved lines, no hands: the real shores in one measure, the cave and bridges where they are, the unicorn (red horn)
-  beside them. The film goes close, the girls
-  out of the picture, along the red way from the cave to the nest, a glow running with it; in the room a soft glow passes
-  along the way every six seconds.
-  Carved, not pasted on: every line is a groove in the
-  rock, shaded at its upper left, lit on its lower right lip, with the colour left in it (`carve` in `mural.js`).
-  The baby unicorn is right of the mountains, not on an island: the girls' own baby (`figures.js`) in the same carved outline as
-  the islands, with a dot eye and a smile. Never a dark silhouette with a pale eye: that is creepy.
-  The last room's back wall is cut paper: one bare face, a few plates of card in three sands, a brow of rock, moss, fallen
-  stones. Not a painted or bumpy rock: that is too realistic for this game.
-  The carving is earth brown, not charcoal black, and not so rusty that the red
-  way is lost in it.
-- Story point "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|ball|pumpkin`).
+- **The cave** (`set-hol.js`, part 5; the drawing `mural.js`): while the egg is being picked up her sister strolls in through
+  the opening, to the spot from where they will look. She watches, is glad of the egg, takes a breath, and only then sees the
+  wall, points and beckons (poses `wenk0`, `wenk1`, `wijs` in `kids.js`). Nothing in it is rushed. The girl is free meanwhile;
+  walking up to her sister, or a tap on her or the drawing, starts the film (26 s): the two before it, then through their eyes
+  along the way to the mountain's top, both glad; then one bubble with the pumpkin on the bridge, then "..." over each. Her
+  sister walks out through the opening, never through the rock beside it.
+- **Nobody leaves with the egg before the drawing is seen**, or she would stand at the pumpkin without knowing where to go: once
+  her sister is in, the flower's petals fold shut over the opening (`shut`, `held`), and they open again after the film. When the
+  girl goes there meanwhile, her sister hops and beckons again.
+  `S.gear.sawMural` and `sawPumpkin` are kept, both forgotten at a new dream. A tap on the drawing later is a shorter look of her own.
+- **The fortune teller** shows the witch from then on (`nextHints`).
+- **The drawing itself**: carved lines in earth brown, without hands: the real shores in one measure, the cave and bridges where
+  they are, the mountain only on the meadow's east end. Every line is a groove, shaded at its upper left, lit on its lower
+  right lip (`carve`). The baby unicorn is right of the mountains: the girls' own baby (`figures.js`) as a carved outline with a
+  dot eye and a smile. Never a dark silhouette with a pale eye: that is creepy.
+- **Faint until they look** (`FAINT`, `CLEAR`, `light`): in this room the egg is what matters, so the drawing is hardly seen. Only in the
+  film it becomes clearer, still soft and never bright, and the way turns red piece by piece as their eyes go along it, then the egg in the
+  nest. The baby stays brown. After it all fades again. Nothing on it is red or glows at any other time.
+- **The wall** is cut paper: pieces in slightly different sands over its whole width, the drawing on top, thicker plates and a
+  brow of rock round it, moss, fallen stones. Not a painted or bumpy rock: that is too realistic for this game.
+- Story points "The cave, its three puzzles solved: to the egg" and "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|egg|walk|ball|pumpkin`).

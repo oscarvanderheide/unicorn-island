@@ -64,29 +64,111 @@ function drawPompoen(g) {
   ]);
   ink(g, 'rgba(255,255,255,.3)', E(70, 86, 10, 18, 0.4));
 }
-/** the big pumpkin sitting on the bridge, from rail to rail: nobody gets past (set-hol.js) */
+// the big pumpkin where it is stuck: the piece of the meadow's bridge under it seen from the side, as in the game (pumpkin.js,
+// the east bridge): grey planks on posts in the water, the pumpkin in slices of card, wider than its bridge leaves room for
 function drawPompoenBrug(g) {
-  const wood = '#C99B62',
-    wood2 = '#A97A4E';
-  for (const x of [16, 204]) piece(g, wood2, C(x, 96, x, 168, 6, 6), 0.5);
-  piece(g, wood2, C(16, 108, 204, 108, 4, 4), 0.4);
-  g.save();
-  g.translate(27, 0);
-  g.scale(0.83, 0.83);
-  drawPompoen(g);
-  g.restore();
-  for (let i = 0; i < 8; i++)
+  // the water, in two cut waves
+  piece(
+    g,
+    '#4FA39A',
+    SM([
+      [22, 146],
+      [50, 140],
+      [82, 146],
+      [112, 140],
+      [142, 146],
+      [172, 140],
+      [198, 146],
+      [184, 162],
+      [150, 170],
+      [70, 170],
+      [36, 162]
+    ]),
+    0.5
+  );
+  piece(
+    g,
+    '#2F7F7C',
+    SM([
+      [44, 160],
+      [70, 155],
+      [98, 160],
+      [126, 155],
+      [152, 160],
+      [176, 156],
+      [160, 172],
+      [110, 178],
+      [60, 172]
+    ]),
+    0.4
+  );
+  // posts, and the planks seen on their edge
+  for (const x of [24, 78, 142, 196])
     piece(
       g,
-      i % 2 ? wood : '#D6AC76',
+      '#8A7A68',
       P([
-        [6 + i * 26, 142],
-        [30 + i * 26, 142],
-        [30 + i * 26, 164],
-        [6 + i * 26, 164]
+        [x - 5, 120],
+        [x + 5, 120],
+        [x + 5, 152],
+        [x - 5, 152]
       ]),
-      0.4
+      0.5
     );
+  piece(
+    g,
+    '#CFC5B4',
+    P([
+      [3, 117],
+      [217, 117],
+      [217, 129],
+      [3, 129]
+    ]),
+    0.8
+  );
+  ink(
+    g,
+    '#B98A52',
+    P([
+      [3, 125],
+      [217, 125],
+      [217, 129],
+      [3, 129]
+    ])
+  );
+  for (let x = 21; x < 215; x += 18)
+    ink(
+      g,
+      '#8F8473',
+      P([
+        [x, 117],
+        [x + 1.8, 117],
+        [x + 1.8, 125],
+        [x, 125]
+      ])
+    );
+  // the pumpkin: its slices one in front of the other, each with its white cut edge
+  piece(
+    g,
+    '#5F8A46',
+    P([
+      [104, 26],
+      [102, 8],
+      [114, 4],
+      [113, 11],
+      [116, 26]
+    ]),
+    0.7
+  );
+  piece(g, '#E57A2C', E(110, 70, 68, 48));
+  for (const [rx, col] of [
+    [50, '#F6A552'],
+    [31, '#EF8F3A'],
+    [12, '#C9602A']
+  ]) {
+    ink(g, '#F6E6CC', E(110, 70, rx + 1.8, 47.5));
+    ink(g, col, E(110, 70, rx, 47.5));
+  }
 }
 /** the castle's tower far off, a warm light at its top: the place she wants to go */
 function drawKasteel(g) {

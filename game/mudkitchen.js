@@ -367,7 +367,7 @@ export function mudKitchen(S, o) {
   tap(sleeper, () => {
     hop = 1;
     open = Math.max(open, 2);
-    sfx.peep();
+    sfx.hedgehog();
   });
   let hop = 0;
 

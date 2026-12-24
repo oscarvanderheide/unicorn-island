@@ -176,7 +176,7 @@ export function pen(S, [x0, z0, x1, z1], [g0], y) {
     p === null ? sfx[name](w) : sfx[name](p, w);
   }
   const voice = q => 1.12 + 0.05 * FOALS.indexOf(q.kind) + 0.03 * (q.n % 3);
-  const say = (q, v = 0.6, p = 1) => heard(q.f, 'neigh', v, voice(q) * p);
+  const say = (q, v = 0.6, p = 1) => heard(q.f, 'foal', v, voice(q) * p);
   const puff = (f, dx = 0, n = 5) =>
     S.confetti(f.x + dx, f.y + 0.05, f.z + 0.06, ['#cfd39a', '#b9c07c', '#e6dfb8'], n, undefined, 0.9);
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);

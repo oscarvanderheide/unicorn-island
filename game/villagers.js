@@ -380,7 +380,7 @@ export function postman(S, o) {
           if (walkTo(p[0], p[1], dt)) {
             if (p[2]) {
               o.houses[p[2]].openDoor(1.4, 0.6);
-              S.sfx.click && S.sfx.click();
+              if (S.audible(f.x, f.z)) S.sfx.click();
               pause = 2.2;
             } else pause = leg === 0 ? 14 : 0.1;
             leg = (leg + 1) % o.round.length;

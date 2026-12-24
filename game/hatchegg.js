@@ -6,7 +6,7 @@
 //               behind it; a bit of shell gone and an eye in the hole; her horn through the top; the top of the shell
 //               lifted, first on her eyes, then as a hat on her head
 //   SHOWS       what comes when, in seconds from the first knock: `nest` takes its time, `dream` is the short one
-//   hatcher     plays a show on a figure: bits of shell that fall and stay lying, the glow behind it, the knocks
+//   hatcher     plays a show on a figure: bits of shell that fall and fold away, the glow behind it, the knocks
 import { THREE, card, paper } from './kit.js';
 import { E, P, U, piece, ink, line } from './cut.js';
 import { coat, frontEars, frontFace } from './figures.js';
@@ -160,25 +160,31 @@ const crackAt = (g, c, w) => {
   if (w > 1.2) all([WARM, -0.4]);
 };
 
-/* the bits that fall out: first the one under the crack (the hole she looks out of), then two at its left */
+/* the bits that fall out: first the right half of the hole she looks out of, then the left half. Wide enough for both her
+   eyes (Oscar, 2026-12-24, on one eye in a small hole: "a differnt (kinda creepy) eye from what the baby unicorn actually has") */
 export const BITS = [
   [
+    [88, 69],
+    [82, 73],
+    [77, 67],
     [71, 72],
+    [68, 66],
+    [65, 78],
+    [69, 90],
+    [79, 89],
+    [86, 80]
+  ],
+  [
     [68, 66],
     [59, 71],
     [55, 65],
-    [50, 73],
-    [52, 83],
-    [60, 88],
-    [69, 86],
-    [73, 80]
-  ],
-  [
-    [50, 73],
-    [41, 70],
-    [39, 80],
-    [47, 88],
-    [52, 83]
+    [49, 73],
+    [40, 70],
+    [38, 80],
+    [45, 89],
+    [58, 88],
+    [69, 90],
+    [65, 78]
   ],
   // (the top of the shell, when she shakes it off)
   [
@@ -207,8 +213,8 @@ const holed = (out, holes) => g => {
   for (const h of holes) P(area(h) * area(out) > 0 ? h.slice().reverse() : h)(g);
 };
 
-/* the drawings. c: how far the crack is, w: how wide; bits: how many have fallen; eye: who looks out of the hole; horn: how
-   far it is through the top; fur: her coat fills the hole; lift, tip: the top of the shell lifted off and tipped; head: how far her head is up out of the
+/* the drawings. c: how far the crack is, w: how wide; bits: how many have fallen; eye: how her face looks out of the hole; horn: how
+   far it is through the top; lift, tip: the top of the shell lifted off and tipped; head: how far her head is up out of the
    shell (0 hidden .. 1), look and side: her eyes; bare: the top is gone; shell: only what is left of it */
 const D = {
   whole: {},
@@ -222,15 +228,13 @@ const D = {
   crack8: { c: 1, w: 3 },
   split: { lift: 2.5 },
   hole: { lift: 2.5, bits: 1 },
-  peek0: { lift: 2.5, bits: 1, eye: 'half' },
-  peek: { lift: 2.5, bits: 1, eye: 'open' },
-  blink: { lift: 2.5, bits: 1, eye: 'shut' },
-  glance: { lift: 2.5, bits: 1, eye: 'left' },
-  coat1: { lift: 2.5, bits: 1, fur: true },
-  hole2: { lift: 3, bits: 2, fur: true },
-  horn1: { lift: 4, bits: 2, fur: true, horn: 0.35 },
-  horn2: { lift: 4, bits: 2, fur: true, horn: 0.75 },
-  up1: { head: 0.3, tip: -0.03, bits: 2 },
+  hole2: { lift: 3, bits: 2 },
+  peek0: { lift: 3, bits: 2, eye: 'low' },
+  peek: { lift: 3, bits: 2, eye: 'open' },
+  blink: { lift: 3, bits: 2, eye: 'shut' },
+  glance: { lift: 3, bits: 2, eye: 'left' },
+  horn1: { lift: 4, bits: 2, horn: 0.35, eye: 'shut' },
+  horn2: { lift: 4, bits: 2, horn: 0.75, eye: 'shut' },
   up2: { head: 0.72, tip: 0.05, bits: 2 },
   up2shut: { head: 0.72, tip: 0.05, bits: 2, look: 'shut' },
   up3: { head: 0.86, tip: 0.1, bits: 2, look: 'shut' },
@@ -357,25 +361,16 @@ export const HATCHEGG = {
     }
     // the shell's lower part before her, the hole in it
     const low = holed(lower, bits);
-    if (o.eye) {
-      // (she stands behind the hole: her white coat fills it, one eye in the middle)
-      clipped(g, holed(BITS[0], []), () => {
-        ink(g, u.body, E(o.eye === 'half' ? 72 : 62, 80, 17, 16));
-        const x = o.eye === 'half' ? 68 : o.eye === 'left' ? 57.5 : 61.5;
-        if (o.eye === 'shut') line(g, '#33262e', 2.8, [
-            [55.5, 77.5],
-            [59, 80.3],
-            [64, 80.3],
-            [67.5, 77.5]
-          ]);
-        else {
-          ink(g, '#33262e', E(x, 77.5, 4.6, 5.8));
-          ink(g, '#fff', E(x + 1.6, 75.2, 1.7, 1.7));
-        }
-        ink(g, 'rgba(240,120,150,.4)', E(70, 85, 5, 3));
+    if (o.eye)
+      // (her own face, the one that comes up out of the shell, seen through the hole)
+      clipped(g, U(...bits.map(b => P(b))), () => {
+        ink(g, u.body, E(62, 82, 40, 24));
+        g.translate(62, o.eye === 'low' ? 91 : 82);
+        g.scale(HEAD, HEAD);
+        g.translate(-110, -94);
+        frontFace(g, u, 110, o.eye === 'shut' ? 'shut' : 'open', o.eye === 'left' ? -1 : 0, false);
       });
-    }
-    if ((o.head !== undefined || o.fur) && bits.length)
+    if (o.head !== undefined && bits.length)
       clipped(g, U(...bits.map(b => P(b))), () => {
         ink(g, u.body, E(58, 82, 34, 24));
         ink(g, u.shade, E(44, 86, 12, 14, 0.3));
@@ -411,17 +406,16 @@ export const SHOWS = {
       [3.35, 'crack8', { chime: 1 }],
       [3.6, 'split', { light: 0.8 }],
       [4.7, 'hole', { bit: [0, 0.5], knock: 0.4 }],
-      [5.6, 'peek0', { peep: 1 }],
-      [5.75, 'peek'],
-      [6.6, 'blink'],
-      [6.8, 'peek'],
-      [7.3, 'glance'],
-      [8.0, 'peek'],
-      [8.25, 'coat1'],
-      [8.7, 'hole2', { bit: [1, -0.6], knock: 0.6 }],
+      [5.6, 'hole2', { bit: [1, -0.6], knock: 0.5 }],
+      [6.3, 'peek0', { peep: 1 }],
+      [6.45, 'peek'],
+      [7.2, 'blink'],
+      [7.38, 'peek'],
+      [7.9, 'glance'],
+      [8.6, 'peek'],
       [9.1, 'horn1', { knock: 0.5 }],
       [9.25, 'horn2'],
-      [10.1, 'up1', { light: 1 }],
+      [10.1, 'peek', { light: 1 }],
       [10.25, 'up2', { peep: 1 }],
       [10.95, 'up2shut'],
       [11.12, 'up2'],
@@ -449,13 +443,13 @@ export const SHOWS = {
       [1.65, 'crack7'],
       [1.8, 'crack8'],
       [2.0, 'split'],
-      [2.7, 'hole', { bit: [0, 0.5] }],
-      [3.3, 'peek0'],
-      [3.45, 'peek', { peep: 1 }],
-      [4.1, 'blink'],
-      [4.28, 'peek'],
-      [4.8, 'hole2', { bit: [1, -0.6], knock: 0.5 }],
-      [5.0, 'horn2'],
+      [2.6, 'hole', { bit: [0, 0.5] }],
+      [3.0, 'hole2', { bit: [1, -0.6], knock: 0.4 }],
+      [3.4, 'peek0'],
+      [3.55, 'peek', { peep: 1 }],
+      [4.2, 'blink'],
+      [4.38, 'peek'],
+      [5.0, 'horn2', { knock: 0.5 }],
       [5.5, 'up2'],
       [6.0, 'up3'],
       [6.15, 'hat'],
@@ -482,7 +476,8 @@ export function hatcher(f, o) {
     rock = 0,
     hard = 0,
     want = 0,
-    light = 0;
+    light = 0,
+    wide = 0; // (how big the light behind it is)
   const glow = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: glowTex(),
@@ -586,8 +581,10 @@ export function hatcher(f, o) {
       rock = Math.max(0, rock - dt * 1.7);
       light += (want - light) * Math.min(1, dt * 2.2);
       glow.visible = light > 0.01;
+      if (!glow.visible) wide = 0;
       if (glow.visible) {
-        const k = f.g.scale.x;
+        // (`hold`: it stays when the shell folds away)
+        const k = (wide = o.hold ? Math.max(wide, f.g.scale.x) : f.g.scale.x);
         glow.position.set(f.x, f.g.position.y + 0.33 * k, f.z - (o.back ?? 0.1));
         glow.scale.setScalar(k * (1.2 + light * 0.9));
         glow.material.opacity = light * 0.55 * (o.dim ?? 1);

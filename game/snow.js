@@ -1804,7 +1804,7 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     p.slides++;
     p.f.walking = false;
     p.f.face = vx >= 0 ? 1 : -1;
-    S.sfx.swish(2);
+    if (S.audible(p.f.x, p.f.z)) S.sfx.swish(2);
   };
   /** how much somebody at x, z would stand in front of or behind the others (0: not at all) */
   const crowd = (f, x, z) => {
@@ -1915,7 +1915,7 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     // (straight out of the doorway first: at a slant it stood against the igloo's wall)
     mother.goal = [dx0 + (Math.random() - 0.5) * 0.3, dz0 + 1.1 + Math.random() * 0.4];
     mother.f.hopV = 1.6;
-    sfx.peep();
+    if (S.audible(dx0, dz0)) sfx.peep();
   };
   const stepFamily = dt => {
     // (one of them busy with something of its own: the other minds itself, and nobody goes indoors)

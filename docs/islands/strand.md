@@ -13,6 +13,8 @@ Two feelings, one after the other:
   beach work, so do not fill it.
 - The water is the biggest toy: a wide lagoon along the whole south coast, one smooth slope in, room to swim.
 
+The beach ball and the toddler pouring water are audible only nearby on the beach. The whale’s splash fades with distance out at sea.
+
 ## The story here
 
 Bubble = what is in the thought bubble.

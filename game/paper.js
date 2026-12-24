@@ -54,6 +54,7 @@ import * as LOST from './loststar.js';
 import { CAVE } from './fortune.js';
 import { CHEST } from './beach2.js';
 import eiland from './set-eiland.js';
+import { villageAudio } from './village-audio.js';
 import dorp from './set-dorp.js';
 import bos from './set-bos.js';
 import huis from './set-huis.js';
@@ -938,7 +939,8 @@ function stepSeaLife(dt) {
       f.floatY = f.y = WATER_Y - f.H * 0.8 * (0.9 - 0.86 * up);
       w.frame = w.t > 3.8 ? 2 : w.t > 1.0 && w.t < 2.4 ? 1 : 0;
       if (w.t > 1.0 && w.t - dt <= 1.0) {
-        sfx.splash();
+        const distance = Math.hypot(girl.x - w.x, girl.z - w.z);
+        if (set.seaAsk && distance < 10) sfx.splash(0.7 * (1 - distance / 10));
         confetti(w.x + 0.3, WATER_Y + 1.6, w.z, ['#fbf7ee', '#cfeaf0', '#e8f4f6'], 22, undefined, 3.4, true);
       } // the spout
       if (w.t > 5.2) w.t = -10 - Math.random() * 10;
@@ -1028,7 +1030,7 @@ function buildSet(def) {
     root,
     girl,
     uni,
-    sfx,
+    sfx: s.name === 'dorp' ? villageVoices.effects(sfx) : sfx,
     confetti,
     bitGeo,
     starGeo,
@@ -1411,6 +1413,8 @@ function buildSet(def) {
       return !!f && !f.swim;
     }, // is there ground here (any island's, a jetty, a mountain), not water? (the boat keeps off it)
     land: (x, z) => s.floors.some(f => f.pts && !f.swim && f.h !== null && inPoly(f.pts, x, z)), // is this spot (the world's measure) on this island's own ground (not a bridge, not the water)?
+    // Neighbours keep moving off camera. Only nearby actions on her island are audible.
+    audible: (x, z, radius = 6) => set === s && Math.hypot(girl.x - x, girl.z - z) < radius,
     where: () => set.name, // the set she stands on now
     /** a thing the finger can drag: obj's pieces call d.start(x, y), d.move(x, y), d.end(x, y) with the finger's place on the screen */
     drag: (obj, d) => {
@@ -2586,6 +2590,10 @@ const heartGeo = (() => {
 
 /* ---------------- sound: a few soft synth notes ---------------- */
 let ac = null;
+const villageVoices = villageAudio(
+  () => ac,
+  () => set?.name === 'dorp'
+);
 // the sound is set up on her first touch (that takes a tenth of a second here: in the middle of play it was a hitch)
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => audio(), { once: true, capture: true });
 function audio() {
@@ -3662,6 +3670,7 @@ function approachGift(gift) {
   give(f);
 }
 function tapFigure(f) {
+  villageVoices.interrupt();
   if (f !== girl && !f.thing && offerGift(f)) return; // (what she holds is given to the living only: not to the kite, the can or a basket)
   if (f === uni) {
     // (a moment may want the tap on her for itself: on the candy island, fallen off the cake, she waits for her girl)
@@ -7428,6 +7437,8 @@ function restoreSave(sv) {
   uni.g.visible = !uni.away;
   if (purse.seen.has('pompoen') || quest.stage === 'baby')
     for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate(); // the pumpkin shrank when she poured the potion over it (not just because she has the potion: then she still pours it)
+  if (sv.open)
+    for (const s of sets) if (s.toys && s.toys[sv.open] && s.toys[sv.open].openGate) s.toys[sv.open].openGate();
   eve = eveTarget = sv.eve ? 1 : 0;
   rainTarget = 0; // (a save from when rain was a sky of its own opens by day: the weather lets it rain, weather.js)
   skyIcon(!!eveTarget);
@@ -7681,8 +7692,15 @@ const STORY_POINTS = [
       ['The drawbridge: the keeper lets her', { stage: 'zoek', gear: { sawCave: true }, at: ['dorp', 'gate'] }],
       ['The forest asleep: the harpist', { stage: 'zoek', at: ['bos', 'start'] }],
       ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'crossing'] }],
-      ['The egg found, in its cave', { stage: 'ei', at: ['hol', 'start'], seen: ['ei'] }],
+      [
+        'The cave, its three puzzles solved: to the egg',
+        { stage: 'zoek', gear: { forestAwake: true }, open: 'hol', at: ['hol', 'three'] }
+      ],
       ['The drawing on the cave wall: the way to the mountain', { stage: 'ei', at: ['hol', 'nest'], seen: ['ei'] }],
+      [
+        'The egg found, on her way out of its cave',
+        { stage: 'ei', gear: { sawMural: true, sawPumpkin: true }, at: ['hol', 'start'], seen: ['ei'] }
+      ],
       ['The witch, with the egg (meeting her)', { stage: 'ei', at: ['bos', 'witch'], seen: ['ei'] }],
       [
         'The witch met: nothing found yet',
@@ -8070,7 +8088,9 @@ function goToPoint(name, o) {
         eve: o.eve || 0,
         t: Date.now(),
         point: name,
-        after: o.after || null
+        after: o.after || null,
+        // (a place whose puzzles are solved already: the toy whose gates stand open)
+        open: o.open || null
       })
     );
   location.replace(location.href);
@@ -9442,6 +9462,7 @@ function frame(now) {
   }
   if (skyBtn.classList.contains('nudge') !== nudge) skyBtn.classList.toggle('nudge', nudge);
   nudge = false;
+  villageVoices.update(girl, set.figs, playing || through || flight.on || homeTrip || opening?.isConnected);
   photos.show(!!gear.camera);
   // a film, a door or the camera taken away (a new game) shuts the viewfinder
   if (finder && ((playing && playing.cinema && playing !== eyeToy) || through || homeTrip || !gear.camera)) closeEye();

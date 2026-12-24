@@ -37,14 +37,14 @@ export function tortoise(S, x, z, spots) {
     if (!mode) {
       begin('tuck');
       tucks++;
-      sfx.click();
+      sfx.tortoise();
     } else if (mode === 'walk') {
       begin('rush');
       rushes++;
       sfx.swish(3);
     } else {
       knock = 0.5;
-      sfx.click();
+      sfx.tortoise();
     }
   };
   f.act = tick => {
@@ -78,9 +78,9 @@ export function tortoise(S, x, z, spots) {
       knock = Math.max(0, knock - dt);
       const every = secs => Math.floor(t / secs) !== Math.floor(was / secs);
       if (mode === 'tuck') {
-        if (shuffles(t) && every(0.22)) sfx.click();
-        if (was < 1.8 && t >= 1.8) sfx.peep();
-        if (was < 4.7 && t >= 4.7) sfx.peep();
+        if (shuffles(t) && every(0.22)) sfx.tortoise();
+        if (was < 1.8 && t >= 1.8) sfx.tortoise();
+        if (was < 4.7 && t >= 4.7) sfx.tortoise();
         if (t > 5.7) {
           at = (at + 1) % spots.length;
           to = S.at(spots[at]);
