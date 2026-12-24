@@ -93,7 +93,15 @@ function mingle(S, f, lean) {
       d = Math.hypot(dx, dz);
     // (she stands in his way: he waits, and tries somebody else)
     const her = [S.girl, S.uni].some(o => o.g.visible && Math.hypot(o.x - f.x - (dx / (d || 1)) * 0.3, o.z - f.z - (dz / (d || 1)) * 0.3) < 0.5);
-    if (d > 0.08 && !her && stuck < 0.6) {
+    // (a penguin in his way, and he getting closer to it: he goes to another, as they do for each other, `crowd` in snow.js)
+    const over = (x, z) =>
+        S.shared.penguins.flock().reduce((n, q) => {
+          const a = Math.abs(q.x - x) / 0.62,
+            b = Math.abs(q.z - z) / 0.42;
+          return a < 1 && b < 1 ? n + 2 - a - b : n;
+        }, 0),
+      through = over(f.x + (dx / (d || 1)) * 0.15, f.z + (dz / (d || 1)) * 0.15) > over(f.x, f.z);
+    if (d > 0.08 && !her && !through && stuck < 0.6) {
       const go = Math.min(d, SPEED * dt);
       f.walking = !!S.move(f, (dx / d) * go, (dz / d) * go);
       stuck = f.walking ? 0 : stuck + dt;
@@ -103,7 +111,7 @@ function mingle(S, f, lean) {
     }
     if (d <= 0.08 && pal) f.face = Math.sign(pal.x - f.x) || 1;
     goal = null;
-    wait = 2 + Math.random() * 2.5;
+    wait = through ? 0.4 + Math.random() : 2 + Math.random() * 2.5;
   };
 }
 

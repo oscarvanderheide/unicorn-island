@@ -357,7 +357,7 @@ const HIDES = {
   // the snow: a penguin among the penguins, his arms flat along his sides and only his hands sticking out, a white bib and a
   // paper beak on a string (how he waddles: watcher.js)
   sneeuw(g, eyes) {
-    for (const s of [-1, 1]) piece(g, COAT.skin, E(70 + s * 42, 143, 12, 6, s * 0.15));
+    for (const s of [-1, 1]) piece(g, COAT.skin, E(70 + s * 33, 139, 7, 4.5, s * 0.3));
     drawMan(g, {
       thin: 0.85,
       eyes,
@@ -365,7 +365,7 @@ const HIDES = {
       mouth: 'none',
       arms: null
     });
-    for (const s of [-1, 1]) piece(g, COAT.coat2, C(70 + s * 25, 106, 70 + s * 31, 138, 7));
+    for (const s of [-1, 1]) piece(g, COAT.coat2, C(70 + s * 23, 107, 70 + s * 27, 134, 4.5));
     piece(g, '#FCF8F1', E(70, 122, 21, 25), 0.6);
     line(g, '#C9445A', 2, [
       [47, 76],
