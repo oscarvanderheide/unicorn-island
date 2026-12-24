@@ -87,7 +87,7 @@ decorate a house nearby. No cart. The crates of apples stand by the water wheel,
 - **Put down where she stands:** fruit starts to roll at her hands, or where the finger lets go, never at the top.
 - **The dog**: he fetches one piece now and then at a trot,
   stays off the press (`S.calm` in `applerun.js`, read by `dog.js`), and sits and watches while fruit is on its way.
-- **Fruit size** `RUN.r` 0.115 (was 0.15, "too big"). Loose fruit comes to lie `APART` from the next one.
+- **Fruit size** `RUN.r` 0.115 (0.15 was too big). Loose fruit comes to lie `APART` from the next one.
 - **The pool** at the wheel is twice the brook's width (`brookWide` in `set-dorp.js`; `ribbon` takes a width that varies).
 - **Flower lady** (`flowerlady.js`), west of the lane just inside the hedge, two pails beside her. Her thought: a bouquet of
   three, those she has in colour, the others white. Two are there from the start, so the first flower makes a bouquet. Then

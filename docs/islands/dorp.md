@@ -30,7 +30,7 @@ Bubble = what is in the thought bubble.
    On to [the meadow](wei.md).
 
 **When she is lost:** the fortune teller's ball. The first ask shows where to go, the next one what is there. Never how a puzzle
-is solved. Nobody else gives this hint; the baby unicorn does not either ("too easy").
+is solved. Nobody else gives this hint; the baby unicorn does not either: too easy.
 
 ## Just to play
 
