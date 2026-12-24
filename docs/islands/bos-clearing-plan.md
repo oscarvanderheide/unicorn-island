@@ -15,6 +15,7 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 - **Now:** one pair of sleeping pines closes the glade. Behind it lies an ordinary path of about 11 steps, and the beech's clearing already shows from it.
 - **New:** five pairs, along a path of about 12 steps. The harpist's sprinkle wakes only the first pair. Every next pair stands up when the girls are two steps away.
 - **(Idea)** Each pair sounds the next note of his tune. The last pair finishes it, and there the clearing opens.
+- **The bluebells** along the way stay. During this walk they open silently with their pair; ringing as she passes comes afterwards.
 - **(Idea)** Her sister walks along. At the end she runs ahead to the beech: an invitation to play.
 - **Camera:** low and close behind them, turned about 40 degrees, like the climb up the dune.
 - **Once.** The trees stay up for good, and it is saved per pair, so stopping halfway loses nothing. After that it is a normal path.
@@ -29,13 +30,15 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 - **The signpost** gets a place of its own on the east side, where three of the four paths meet. The beech stands free, further back.
 - **The birdwatcher** stays a badly hidden tree among the pines at the back, and moves with the edge.
 - **Not touched:** the pumpkin's bridge. It is the village's.
-- **To watch:** new land means that all 1,100 pines are laid again. Every forest area needs one look afterwards, and the owl's hiding places by night have to be measured again. The drawing on the cave's wall shows the islands with their real shores: its forest has to grow along, and the wall has little room left on that side.
+- **To watch:** new land means that all 1,100 pines are laid again. Every forest area needs one look afterwards, and the owl's hiding places by night have to be measured again. The old drawing on the cave's wall shows the real shores, and the grown forest no longer fits on it: that drawing has to be scaled again.
+- **Near the cave** the wood gets thinner, from about 7 steps to about 4. The way there bends, so the clearing does not show from the cave.
+- **The owl's night game** loses its log and its first pine to the clearing. The hollow log (part 5) can take over from the one, a pine at the back edge from the other.
 
 ## 3. Hide and seek
 
 - **Now:** a tap on the beech, she counts to ten, and the camera comes closer. But bushes left and right are still in the picture, and all five hiding places are the same bush.
 - **Counting:** closer, until only the trunk is behind her. Then slowly back to a clearing where nothing moves.
-- **Five kinds of places,** each with a small sign of its own (see the picture): in a leaf pile, up in the beech, behind a pine, in the hollow log, behind a berry bush. There are several piles and pines, so it stays a search.
+- **Five kinds of places,** each with a small sign of its own (see the picture): in a leaf pile, up in the beech, behind a pine, in the hollow log, behind a berry bush. There are several piles and pines, so it stays a search. The pines are on the west side, away from the birdwatcher.
 - **Hints:** nothing for the first ten seconds. Then her place gives its sign for a second, now and then, and more often when the girl is near. It gets no clearer than that.
 - **A wrong guess** always answers: leaves fly up, a bird flutters out, a beetle walks out of the log.
 - **For a four-year-old:** tapping any place does something, and one of them is right. **For a seven-year-old:** noticing that the berries are disappearing.
@@ -45,7 +48,7 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 ![](bos-clearing-bushes.jpg)
 
 - **What is wrong now:** some 55 small leaves, tiny berries scattered like baubles, and one bush that has to do everything.
-- **1, rainbow bough (recommended):** a few big leaves and one bough, with seven berries in rainbow order. Berries still drop and still colour her footsteps.
+- **1, rainbow bough (recommended):** a heap of big leaves and one bough, with seven berries in rainbow order. The heap is high enough to hide the bigger sister (the two drawings on the right), and she peeks out under the bough. Berries still drop and still colour her footsteps.
 - **2, leaf clouds:** quiet, made like the beech's crown. **3, berry fan:** the most cheerful, but it hides her sister least well.
 - **Where:** two at the back edge of the clearing, at least 1.5 steps from any path, and one by the bluebells. The other four go, the oak's too.
 
@@ -58,18 +61,19 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 
 ## 6. The fox
 
-**Recommended: move it to the fawn's glade,** and make that glade a third wider. Once the fawn goes along with her, nobody lives there, and the ferns and the fallen trunk it needs are already there. Everything the fox and the mouse do stays the same. The clearing then has one thing less to look at.
+**Recommended: it stays.** It feels cramped now because the clearing is small: 45 square steps, against about 130 in the plan. It gets a spot of its own right of the beech, with its three ferns. Its other candidate, the fawn's glade, is only 15 square steps and already has the fawn, a squirrel and three things to leap over.
 
-If it stays: in the clearing's west corner, away from the beech.
+**(Idea)** Now and then it dives into a leaf pile instead of a fern. Real foxes hunt like that.
 
 ## Build order
 
 Each step can be played by itself.
 
 1. **The new berry bush,** and the bushes out of the paths.
-2. **The land and the larger clearing:** signpost, beech, big leaf piles, camera; the fox to its glade.
-3. **The lane of sleeping trees.**
-4. **Hide and seek:** the counting shot, the five places, the hints.
-5. **The log to jump from,** then the whirlwind.
+2. **The land:** the island grows, the areas move, the clearing is large. What stands there now moves along.
+3. **The clearing itself:** signpost, beech and fox in their places, the big leaf piles, the camera.
+4. **The lane of sleeping trees.**
+5. **Hide and seek:** the counting shot, the five places, the hints. The hollow log comes with it.
+6. **Jumping from the log,** then the whirlwind.
 
-Steps 2 and 3 change where she can walk, so each also gets one run of the forest's path test.
+Steps 2 and 4 change where she can walk, so each also gets one run of the forest's path test.
