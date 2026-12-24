@@ -48,9 +48,9 @@ Bubble = what is in the thought bubble.
   after the other and sleep in one heap in the straw; in the morning they walk back to where they were. A tap: it lifts its head and says
   something. The bottle or something to eat: it gets up, meets her on the doorstep, and goes back to bed; she does not walk in among them. The flute player plays for her alone then. The ewe and the lamb
   only go in once the lamb is home.
-- **The rabbit hill** (`bunnyhill.js`): a smooth hump with two holes, to walk all over. Only the shy rabbit dives in when she comes near. The
-  other three stay, each with a joke of its own in three taps. A tap on a hole and she bends to look in, while they all come up
-  behind her back.
+- **The rabbit hill** (`bunnyhill.js`): a smooth hump with two holes, to walk all over. The four rabbits run off when she comes near (or taps
+  one), in little hops round whatever is in the way, and sit again when left alone. Now and then one runs into a hole and comes out of the other.
+  No tricks of their own: they are too small for those to be seen.
 - The monkeys, the goat and the otter on the mountain; the painter by the stream who paints her.
 - **The secret:** the bell in the cave behind the flowers wakes the sleeping giant, who throws her sky high.
 

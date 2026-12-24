@@ -1278,6 +1278,8 @@ function buildSet(def) {
     // (by solids and walls only: a car or a ball asks this for itself, and it is drawn there; what is drawn is for whoever
     //  walks, her and her unicorn)
     free: (x, z, fromH) => free(x, z, fromH, girl, -1),
+    // (by what is drawn too, a hand's width round: for a small animal that runs about by itself)
+    clear: (x, z, fromH) => free(x, z, fromH, girl, 0.1),
     heightAt: (x, z) => heightAt(x, z),
     riding: () => ride.on,
     takeOff: first => takeOff(first), // (on her winged unicorn's back: up they go, as the wing button does; the witch's wings film ends so, `first`: with the first flight's film)

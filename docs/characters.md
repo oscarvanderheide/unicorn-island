@@ -116,7 +116,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | scarecrow and its three birds | their own game | own |
 | corn hen and her chicks (mais-kip, mais-kuiken1-3) | a tap on any of them: the chicks run in under her, she plumps down, heads pop out left, right and on her back; the next tap they tumble out | own |
 | corn rabbit (mais-konijn) | flees twice, the third time it stays; a tap: leaps for joy over the corn, one more each time, up to three | own |
-| rabbits konijn1–4 | the shy one dives and peeks out of the other hole, and bumps her up from below; the sleepy one flops over, opens one eye; the digger digs till only its behind shows and comes up with a carrot; the washer washes an ear, hides its eyes behind both; together they creep up behind her back while she looks down a hole | own |
+| rabbits konijn1–4 | run off in little hops when somebody comes near; now and then one goes down a hole and comes out of the other | own |
 | **giant (reus)** | nose, belly, toes, the bell film, a toss, a stomp. The best in the game: measure the others by it | own |
 
 ## Beach (strand)

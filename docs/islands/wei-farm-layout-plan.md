@@ -25,8 +25,7 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 - **The field starts nearly empty:** a few vegetables over the whole of it, the rest holes to water. Rows of small turnips as decoration made it three patches in one.
 - **One field, one pasture:** a turnip patch, a vegetable bed and a corn patch side by side read as three copies of one thing, and so do pens in a row.
 - **The hens** keep a house of their own by the yard, outside the pasture.
-- **The rabbits:** only the shy one goes down its hole when she comes near. The other three stay, and each has its own joke in three taps: one flops over
-  asleep, one digs up a carrot, one washes its ears and hides its eyes behind them. When she looks down a hole they all vanish into the other one.
+- **The rabbits:** they only run off when she comes near, and now and then go down one hole and out of the other.
 - **No rulers:** the field has round corners, is narrower at the back and lies over its hill; the pasture's fence follows the lane, the rock and the yard.
   Grass is left standing along both.
 - **The pan belongs to the field**, not to the baker: a blue enamel pan on a low brick stove before the girls' rows. A black pot over a
