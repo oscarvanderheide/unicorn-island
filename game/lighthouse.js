@@ -507,7 +507,7 @@ export function lighthouse(S, x, y, z) {
       return { x: a, z: b, h, span, rise, yaw: EAST, dof };
     },
     // out over the sea past the lamp: the tower to the right, the open water to the left
-    VIEW = pic(-1.9, 4, Y + 0.65, 13, 0.17),
+    VIEW = pic(-1.9, 4, Y + 0.5, 13, 0.17),
     // the two of them before the lamp, thinking, room for their cloud
     THINK = pic(-1.4, 0, Y + 1.4, 10, 0.1);
   const glide = (next, secs) => {
@@ -720,14 +720,14 @@ export function lighthouse(S, x, y, z) {
         }
       });
       // at the top, behind the doors: her baby first
-      if (hit(5.6)) {
+      if (hit(4.6)) {
         both(f => {
           up(f);
           [f.x, f.z] = WITHIN;
           f.view = 'front';
         });
-        (withUni() ? uni : girl).g.visible = true;
       }
+      if (hit(5.6)) (withUni() ? uni : girl).g.visible = true;
       if (t > 5.8) {
         set('round');
         wantOpen2 = 1;
@@ -906,9 +906,9 @@ export function lighthouse(S, x, y, z) {
       both(f => (f.floatY = f.y = Y));
       if (z) z.floatY = z.y = Y;
       const first = z || girl;
-      if (z) walkIn(z, 1.7, dt);
-      if (!z || t > 1) walkIn(girl, 1.7, dt);
-      if (withUni() && t > (z ? 1.7 : 0.7)) walkIn(uni, 1.8, dt);
+      if (z) walkIn(z, 2.1, dt);
+      if (!z || t > 1.4) walkIn(girl, 1.7, dt);
+      if (withUni() && t > (z ? 2 : 0.7)) walkIn(uni, 1.8, dt);
       if (!down2 && ((first.goesIn && t > 1.9) || t > 5)) {
         down2 = true;
         for (const f of [girl, uni, z]) if (f) f.goesIn = false;
