@@ -3214,7 +3214,7 @@ const sfx = {
 recordedEffects(sfx, () => ac, () => set?.name);
 
 /* ---------------- gusts of wind ----------------
-   Now and then a gust crosses the picture from the left: a few dark curls of paper, turning as they go. Where it passes,
+   Now and then a gust crosses the picture from the left: a few small, thin grey curls you can half see through, turning as they go. Where it passes,
    the crowns of trees sway, and whatever a set says the wind does (set.wind(x, z): its toy windmills spin). Only out of
    doors, on sets with a sea round them. (Oscar's idea, 2026-11-26.) */
 const gust = { g: new THREE.Group(), curls: [], t: -1, next: 9, x: 0, z: 0, n: 0 };
@@ -3222,7 +3222,14 @@ gust.g.userData.live = true;
 gust.g.visible = false;
 scene.add(gust.g);
 {
-  const mat = new THREE.MeshStandardMaterial({ color: '#3f3a48', roughness: 1, side: THREE.DoubleSide });
+  const mat = new THREE.MeshStandardMaterial({
+    color: '#c9ced2',
+    roughness: 1,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.7,
+    depthWrite: false
+  });
   for (let c = 0; c < 4; c++) {
     // a curl: a ribbon wound into a spiral, with a long tail behind it
     const pos = [],
@@ -3278,8 +3285,8 @@ scene.add(gust.g);
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, mat);
-    m.position.set(-c * 2.3 - (c % 2) * 0.7, 1.4 + ((c * 7) % 4) * 0.34, (((c * 5) % 3) - 1) * 1.1 - 0.6);
-    m.scale.setScalar(0.9 + (c % 3) * 0.2);
+    m.position.set(-c * 1.7 - (c % 2) * 0.5, 1.4 + ((c * 7) % 4) * 0.34, (((c * 5) % 3) - 1) * 1.1 - 0.6);
+    m.scale.setScalar(0.5 + (c % 3) * 0.1);
     gust.g.add(m);
     gust.curls.push(m);
   }
