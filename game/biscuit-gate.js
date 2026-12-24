@@ -371,12 +371,13 @@ export function biscuitGate(S) {
     sniff = 0;
   const count = () => gear.cubsHome || 0;
   // Where they are once the doors are open, relative to the gate: on the town's square, dressing it for a party. The big
-  // bear by the ladder, busy with the bunting, the pink one with it; the other two before the table, at the sweets
+  // bear by the ladder, busy with the bunting, the pink one with it; one at the table's left end by the
+  // balloons, one before the cake
   let walked = null;
   const home = [2.3, -20.1],
     porches = [
       [3.35, -19.7],
-      [-6.95, -17.3],
+      [-8.15, -17.75],
       [-2.0, -18.3]
     ];
   const paws = [-1, 1].map(side => {

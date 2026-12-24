@@ -90,7 +90,7 @@ const BOWL = {
 const GUESTS = [
   // (from behind the wood, round the end of the party table)
   // by the bowl, left of the bear: the candyfloss lady, the monkey at her cart, the snail
-  ['suikerspin', [-8.6, -5.2], [-7.9, -1.0], 0.8],
+  ['suikerspin', [-8.6, -5.2], [-7.9, -0.7], 0.8],
   ['aapje', [-8.2, -5.0], [-7.2, -0.2], 0.35, 1],
   ['lollyslak', [-8.9, -5.8], [-7.9, 0.7], 0.65],
   // close by the cake on its right: the sheep, and the parrot who drums to the tune

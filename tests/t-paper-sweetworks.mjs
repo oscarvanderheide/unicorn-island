@@ -12,7 +12,7 @@ export default async function (t) {
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   const mod = `import('/game/sweetworks.js').then(m => m.works)`;
-  if (part !== 'look') {
+  if (part === 'ways' || !part) {
     // (the wall by itself, without the game's picture: only its physics)
     const out = await t.ev(`(async () => {
       const w = await ${mod}, res = [];

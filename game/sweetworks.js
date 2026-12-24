@@ -933,23 +933,18 @@ function drawFolk(f) {
   if (f.choc > 0 && f.id !== 'girl') {
     g.globalAlpha = Math.min(1, f.choc * 4);
     const [mx, my, s] = f.id === 'bear' ? [0, f.h * 0.555, 13] : [w * 0.37, f.h * 0.29, 6];
-    g.fillStyle = '#7a4630';
-    g.beginPath();
-    for (let i = 0; i <= 6; i++) g.lineTo(mx + (i / 3 - 1) * s, -my - s * 0.25);
-    for (let i = 6; i >= 0; i--)
-      g.quadraticCurveTo(
-        mx + ((i + 0.5) / 3 - 1) * s,
-        -my + s * (0.9 + 0.5 * Math.sin((i / 6) * Math.PI)),
-        mx + (i / 3 - 1) * s,
-        -my + s * 0.35 * Math.sin((i / 6) * Math.PI)
-      );
-    g.fill();
-    g.strokeStyle = '#4a2320';
-    g.lineWidth = 1.4;
-    g.lineCap = 'round';
-    g.beginPath();
-    g.arc(mx, -my - s * 0.05, s * 0.4, 0.3, 2.8);
-    g.stroke();
+    for (const [c, dx, dy, w, h] of [
+      ['#8f5a43', 0, 0, 1, 0.42],
+      ['#8f5a43', -0.55, 0.35, 0.36, 0.4],
+      ['#8f5a43', 0.05, 0.48, 0.34, 0.4],
+      ['#8f5a43', 0.6, 0.32, 0.34, 0.38],
+      ['#4a2320', 0, -0.02, 0.36, 0.12]
+    ]) {
+      g.fillStyle = c;
+      g.beginPath();
+      g.ellipse(mx + dx * s, -my + dy * s, w * s, h * s, 0, 0, TAU);
+      g.fill();
+    }
   }
   g.restore();
 }

@@ -234,7 +234,7 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
       name
     );
   };
-  if (have.sweets) thing('feestsnoep', SWEETS, 0.86, -1.05, -0.08, () => sfx.squeak());
+  if (have.sweets) thing('feestsnoep', SWEETS, 0.86, 1.05, -0.08, () => sfx.squeak());
   /* ---- the sweets on the stand ---- */
   const stand = have.sweets && things[0].g,
     U1 = 0.86 / 190,
@@ -277,7 +277,7 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
         const at = all.findIndex(q => q.spot === spot);
         if (at >= 0) all.splice(at, 1);
         all.push({ ...b, spot });
-        lay(b, spot, { t: -0.7 - n++ * 0.45, from: [from[0] - x + 1.05, from[1] - H - 0.02, from[2] - z + 0.08] });
+        lay(b, spot, { t: -0.7 - n++ * 0.45, from: [from[0] - x - 1.05, from[1] - H - 0.02, from[2] - z + 0.08] });
       }
       S.gear.sweets = shown = all;
       S.save();
@@ -308,12 +308,12 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
       }
     }
   };
-  if (have.balloons) thing('feestballonnen', BALLOONS, 1.5, 0.93, -0.2, () => sfx.squeak());
-  if (have.present) thing('cadeautje', PRESENT, 0.44, 1.2, 0.08, () => sfx.rustle());
+  if (have.balloons) thing('feestballonnen', BALLOONS, 1.5, -1.08, -0.2, () => sfx.squeak());
+  if (have.present) thing('cadeautje', PRESENT, 0.44, -0.98, 0.14, () => sfx.rustle());
   // (the hats big, at the front edge, the one for a horn in the middle: they say who the party is for)
-  thing('feesthoed1', HATS[0], 0.66, -0.46, 0.2, () => sfx.note(523));
-  thing('feesthoed3', HATS[1], 0.8, 0.12, 0.24, () => sfx.note(659));
-  thing('feesthoed2', HATS[2], 0.66, 0.68, 0.2, () => sfx.note(587));
+  thing('feesthoed1', HATS[0], 0.66, -0.58, 0.2, () => sfx.note(523));
+  thing('feesthoed3', HATS[1], 0.8, -0.04, 0.24, () => sfx.note(659));
+  thing('feesthoed2', HATS[2], 0.66, 0.5, 0.2, () => sfx.note(587));
   // (a tap on the cloth: she comes and stands at its end, never in front of the hats)
   const [ax, az] = S.at([x + W + 0.45, z + 0.62]);
   S.tap(front, () => S.walkThen(ax, az, () => {}, 0.3), 'feesttafel');
