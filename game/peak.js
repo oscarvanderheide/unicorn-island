@@ -44,7 +44,12 @@ export function ropeBridge(S, a, b, y, o = {}) {
     t0 = Math.min(...rims[0]) - 0.14,
     t1 = Math.max(...rims[1]) + 0.14,
     TOP = 0.055;
-  S.floor(y + (o.ledges ? TOP : 0), [P(-over, w / 2), P(L + over, w / 2), P(L + over, -w / 2), P(-over, -w / 2)], 0, o.band ?? 0.6);
+  S.floor(
+    y + (o.ledges ? TOP : 0),
+    [P(-over, w / 2), P(L + over, w / 2), P(L + over, -w / 2), P(-over, -w / 2)],
+    0,
+    o.band ?? 0.6
+  );
   const g = new THREE.Group();
   g.userData.live = true;
   S.root.add(g);
@@ -109,7 +114,8 @@ export function ropeBridge(S, a, b, y, o = {}) {
       // under her the planks dip, most where she stands, and spring back after
       const mid = Math.sin(Math.max(0, Math.min(1, t / L)) * Math.PI);
       for (const p of planks) {
-        const want = on && p.t > rims[0][1] + 0.3 && p.t < rims[1][1] - 0.3 ? 0.13 * mid * Math.exp(-(((p.t - t) / 0.7) ** 2)) : 0;
+        const want =
+          on && p.t > rims[0][1] + 0.3 && p.t < rims[1][1] - 0.3 ? 0.13 * mid * Math.exp(-(((p.t - t) / 0.7) ** 2)) : 0;
         p.dip += (want - p.dip) * Math.min(1, dt * 8);
         p.m.position.y = y + TOP - 0.02 - p.dip;
       }
@@ -140,7 +146,11 @@ export function crags(S, list, cols = ['#a59b99', '#918a8e', '#b1a8a4']) {
       turn = R() * 6.283,
       at = (j, v) => {
         const a = turn + (j / N) * 6.283,
-          q = r * (1 - v) ** 0.86 * (1 + (wob[j % N] - 1) * (1 - v * 0.4)) * (v > 0.05 && v < 0.95 ? 0.94 + 0.12 * ((j * 3 + Math.round(v * 10)) % 2) : 1);
+          q =
+            r *
+            (1 - v) ** 0.86 *
+            (1 + (wob[j % N] - 1) * (1 - v * 0.4)) *
+            (v > 0.05 && v < 0.95 ? 0.94 + 0.12 * ((j * 3 + Math.round(v * 10)) % 2) : 1);
         return [Math.cos(a) * q, v * h, Math.sin(a) * q];
       };
     const body = (levels, col, grow, ragged = 0) => {
@@ -347,7 +357,21 @@ export function waterSlide(S, path, o) {
   const toy = {
     rate: 1.5,
     look: null,
-    shot: { span: 8, tall: 6.5, rise: 0.3, riseTall: 0.4, ly: 0, fy: 1, fx: 1, fz: 1, lag: 1, yaw: 0, dof: 0.4, range: 3, min: 4 },
+    shot: {
+      span: 8,
+      tall: 6.5,
+      rise: 0.3,
+      riseTall: 0.4,
+      ly: 0,
+      fy: 1,
+      fx: 1,
+      fz: 1,
+      lag: 1,
+      yaw: 0,
+      dof: 0.4,
+      range: 3,
+      min: 4
+    },
     step(dt) {
       t += dt;
       const k = far(t);
@@ -359,7 +383,8 @@ export function waterSlide(S, path, o) {
           girl.z = from[1] + (girl.z - from[1]) * ease(t / 0.35);
         }
         girl.poseName = 'sit';
-        if (Math.floor(t * 9) !== Math.floor((t - dt) * 9)) S.confetti(girl.x, girl.y + 0.15, girl.z, ['#ffffff', '#b9e4ee'], 2, undefined, 0.7);
+        if (Math.floor(t * 9) !== Math.floor((t - dt) * 9))
+          S.confetti(girl.x, girl.y + 0.15, girl.z, ['#ffffff', '#b9e4ee'], 2, undefined, 0.7);
         if (Math.floor(t * 1.2) !== Math.floor((t - dt) * 1.2)) sfx.swish(1);
         toy.look = [girl.x, girl.z];
         toy.shot.span = 8 + 5 * Math.sin(Math.min(1, k * 1.15) * Math.PI);

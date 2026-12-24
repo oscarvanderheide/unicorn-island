@@ -16,9 +16,12 @@ export default async function (t) {
     await t.ev(`__p.walkTo(${W(34.4, 0.3)})`); await until(`__p.info().girl[0] > 78.2`, 25); await t.sleep(3500); await say('p1', await t.ev('__p.info().girl[0] > 78.2'));
     await t.ev(`__p.walkTo(${W(41.0, -0.8)})`); await until(`__p.info().girl[0] > 84`, 30);
 
-    await t.ev(`__p.walkTo(${W(48.6, -0.4)})`); await until(`!!document.getElementById('waterwipe')`, 60); for (let i = 0; i < 9; i++) await say('w' + i, true);
+    await t.ev(`__p.walkTo(${W(48.6, -0.4)})`); await until(`__p.toy('gordijn').through`, 60); for (let i = 0; i < 9; i++) await say('w' + i, true);
     await until(`__p.info().shot === 'uitzicht'`, 15); await t.sleep(1100); await say('p5', true); await t.sleep(5000); await say('p6', true);
-    await t.ev(`__p.walkTo(${W(44.0, -0.8)})`); await until(`!!document.getElementById('waterwipe')`, 90); for (let i = 0; i < 4; i++) await say('b' + i, true); await t.sleep(3000); await say('b9', true);
+    await t.ev(`__p.walkTo(${W(44.0, -0.8)})`); await until(`__p.toy('gordijn').through`, 90); for (let i = 0; i < 4; i++) await say('b' + i, true); await t.sleep(3000); await say('b9', true);
+    // out at the farm's end, and straight in again
+    await t.ev(`__p.walkTo(${W(29.6, 0)})`); await until(`__p.info().girl[0] < 74`, 60); await t.sleep(300); await say('m0', true);
+    await t.ev(`__p.walkTo(${W(34.4, 0.3)})`); await until(`__p.info().girl[0] > 76`, 30); await say('m1', true); await until(`__p.info().girl[0] > 78`, 30); await say('m2', true);
     console.log('tune', JSON.stringify(await t.ev(`__p.toy('stenen')`)), JSON.stringify(await t.ev(`__p.toy('gordijn')`)));
   }
   if (only.includes('climb')) {

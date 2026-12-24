@@ -17,7 +17,7 @@ export default async function (t) {
       return i;
     };
   if (part === 'ledges') {
-    const SPOTS = { ledge1w: [50.2, -6.1], ledge1e: [57.4, -7.4], ledge2e: [58, -9.5], ledge2w: [52.0, -11.3], ledge3: [51.0, -12.6], top: [52.2, -14.2] };
+    const SPOTS = { ledge1w: [51.0, -7.0], ledge1e: [56.9, -6.9], ledge2e: [58.9, -10.2], ledge2w: [52.2, -11.0], ledge3: [50.4, -13.2], top: [51.6, -14.9] };
     const kind = (g, y) => {
       if (!g) return '.';
       const [x, z] = [g[0] - 44.15, g[1] - 1.53],

@@ -6232,9 +6232,7 @@ const onFoot = f => {
     return h !== null && Math.abs((f.y || 0) + (f.lift || 0) - h) < (wetAt(f.x, f.z, f) ? 0.7 : 0.35) ? h : null;
   },
   rootedAt = f =>
-    sets.some(s =>
-      s.solids.some(o => o.fig === f || (Math.abs(o.x - f.x) < o.r && Math.abs(o.z - f.z) < o.r))
-    ),
+    sets.some(s => s.solids.some(o => o.fig === f || (Math.abs(o.x - f.x) < o.r && Math.abs(o.z - f.z) < o.r))),
   // (she was sent up to it)
   meantFor = f => !!invite && Math.hypot(invite[0] - f.x, invite[1] - f.z) < f.W * 0.5 + 0.8;
 // (for tests: `ROUND` off, she walks through them)
@@ -6734,7 +6732,10 @@ canvas.addEventListener('pointerdown', e => {
   if (hit && hit.object.userData.tap) {
     if (lift(hit)) return;
     // (with the camera right behind her the stone she wants lies behind her on the picture: the set may say what it means)
-    if (hit.object.userData.fig === girl && sets.some(q => q.screenTap && q.screenTap(e.clientX, e.clientY, null, true)))
+    if (
+      hit.object.userData.fig === girl &&
+      sets.some(q => q.screenTap && q.screenTap(e.clientX, e.clientY, null, true))
+    )
       return;
     hit.object.userData.tap(hit);
     return;
@@ -6743,8 +6744,7 @@ canvas.addEventListener('pointerdown', e => {
     const took = q.screenTap && q.screenTap(e.clientX, e.clientY, hit),
       at = [e.clientX, e.clientY];
     if (!took) continue;
-    hold =
-      took === 'hold' ? { id: e.pointerId, x: at[0], y: at[1], t: performance.now(), ask: q, at } : null;
+    hold = took === 'hold' ? { id: e.pointerId, x: at[0], y: at[1], t: performance.now(), ask: q, at } : null;
     return;
   }
   {
@@ -9253,7 +9253,10 @@ function frame(now) {
         lookZ -= d * tx;
       }
     }
-    camLook.lerp(new THREE.Vector3(lookX, girl.y * cam.fy + 0.5 + cam.ly, lookZ), camCut ? 1 : Math.min(1, dt * (want.glide ? 4 : 2)));
+    camLook.lerp(
+      new THREE.Vector3(lookX, girl.y * cam.fy + 0.5 + cam.ly, lookZ),
+      camCut ? 1 : Math.min(1, dt * (want.glide ? 4 : 2))
+    );
     camCut = false;
     camPos.set(
       cam.ax + (camLook.x - cam.ax) * cam.lag + Math.sin(cam.yaw) * camDist,

@@ -57,7 +57,15 @@ export function eastCam(S, o) {
       const q = o[yaw],
         d = q.dist || S.camDist(q.span, q.tall),
         rise = S.upright() ? q.riseTall : q.rise;
-      return { yaw: q.yaw || 0, dist: d, rise, ly: q.ly, fov: q.fov || S.lensFov(), dof: q.dof ?? 1, range: q.range ?? 1 };
+      return {
+        yaw: q.yaw || 0,
+        dist: d,
+        rise,
+        ly: q.ly,
+        fov: q.fov || S.lensFov(),
+        dof: q.dof ?? 1,
+        range: q.range ?? 1
+      };
     }
     // (a wide window is no taller for it: its sides would stretch)
     const fov = Math.min(key[5], S.fovFor(84)),
@@ -85,6 +93,23 @@ export function eastCam(S, o) {
       behind = Math.atan2(cx - gx, o.mid(cx) - o.mid(gx));
     out.yaw = mix(a.yaw ?? behind, b.yaw ?? behind, k);
     return out;
+  };
+  // She turned back close to the rocks, at the waterfall or at the gorge's mouth: there is no room for the camera to come round
+  // (it went through the rock), so the picture dips to dark for a moment and it stands on the other side of her
+  let dipping = 0;
+  const turned = (to, x) => {
+    [goal, far] = [to, x];
+    // (the camera stands in or behind the rocks only this near)
+    if (x > 26.5 && x < AX + 4 && !S.playing()) over();
+  };
+  const over = () => {
+    if (dipping > 0) return;
+    dipping = 1.5; // (no longer, should a door's own fade come in between)
+    S.dip(() => {
+      turn = goal;
+      dipping = 0;
+      look();
+    }, 0.3);
   };
   // which way she goes: east from the farm, west from the basin. Out of the gorge the camera comes round behind her (by the
   // south, over open ground) when she turns back; in the gorge it stays as she came in
@@ -115,22 +140,35 @@ export function eastCam(S, o) {
         // (she has turned when she is half a step back from the furthest she came)
         if (goal === 0) {
           far = Math.max(far, x);
-          if (x > AX && x < far - 0.5) [goal, far] = [1, x];
+          if (x > AX && x < far - 0.5) turned(1, x);
         } else {
           far = Math.min(far, x);
-          if (x < AX && x > far + 0.5) [goal, far] = [0, x];
+          if (x < AX && x > far + 0.5) turned(0, x);
         }
       } else far = x;
-      turn = clamp(turn + Math.sign(goal - turn) * dt * 0.9, 0, 1);
+      dipping = Math.max(0, dipping - dt);
+      if (!dipping) turn = clamp(turn + Math.sign(goal - turn) * dt * 0.9, 0, 1);
       if (Math.abs(goal - turn) < 0.01) turn = goal;
       if (S.playing()) return;
-      const u = at(),
-        e = read(EAST, u, x, -1),
-        w = read(WEST, u, x, 1),
-        k = turn * turn * (3 - 2 * turn),
-        out = {};
-      for (const n of Object.keys(e)) out[n] = mix(e[n], w[n], k);
-      S.lens({ ...out, riseTall: out.rise, fx: 1, fz: x > 32 && x < AX + 1 ? 0 : 1, az: OZ + o.mid(x), lag: 1, glide: 3 });
+      look();
     }
   };
+  function look() {
+    const x = girl.x - OX,
+      u = at(),
+      e = read(EAST, u, x, -1),
+      w = read(WEST, u, x, 1),
+      k = turn * turn * (3 - 2 * turn),
+      out = {};
+    for (const n of Object.keys(e)) out[n] = mix(e[n], w[n], k);
+    S.lens({
+      ...out,
+      riseTall: out.rise,
+      fx: 1,
+      fz: x > 32 && x < AX + 1 ? 0 : 1,
+      az: OZ + o.mid(x),
+      lag: 1,
+      glide: 3
+    });
+  }
 }
