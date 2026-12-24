@@ -67,7 +67,7 @@ export default async function (t) {
   await shot('9-by-the-table');
   await t.sleep(9000);
   const left = await t.ev(`__p.toy('snoepwerk')`);
-  ok(left.girl?.tint && !left.girl.choc && left.girl.up < 0.02, 'only the colour is left: ' + JSON.stringify(left));
+  ok(left.baby?.tint && !left.baby.choc && left.baby.up < 0.02, 'only the colour is left: ' + JSON.stringify(left));
   await shot('10-only-colour');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }
