@@ -1550,7 +1550,8 @@ export function pondDress(S, pts, cx, cz, y, seed = 7, gap = null) {
  *  treasure room's chests and heaps, 42 more the first time for things off the path (13 of them on the bonus islands): 108
  *  once only. A child playing the story through once ends with about 70 to 90 (an estimate: trees, digging and the game
  *  houses add a few). Each new story round gives about 20 again (the treasure room, the pumpkin, the nest), and every
- *  time the game is opened the beach's red cross gives 5 and the bottle 1. The prices follow the story: each step is what
+ *  time the game is opened the beach's red cross gives 5 and the bottle 1. The village's eleven window boxes add 22, once
+ *  (2 for the first bouquet in each, flowerlady.js). The prices follow the story: each step is what
  *  she has by then.
  *    2 to 3     a first visit, with the village's coins
  *    5 to 6     after the forest and the meadow (about 20)

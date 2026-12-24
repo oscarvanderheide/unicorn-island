@@ -16,7 +16,7 @@
 //                 a bouquet, those of the houses near her stir by turns: the box hops and its leaves reach up. Nothing goes
 //                 in by itself. A tap on a house, a window or a box: she walks up to it and throws the three flowers into
 //                 one box (the tapped one if it is still open, else the next). Given to a neighbour they fly into one of
-//                 theirs. The first bouquet in a box pays three coins. Kept in S.gear.tuin.boxes, by house and box
+//                 theirs. The first bouquet in a box pays two coins. Kept in S.gear.tuin.boxes, by house and box
 //   a new petal   with each bouquet there is a new petal on the flower table (S.gear.tuin.shapes); it shows there by itself
 //                 the next time (it used to whirl over to the greenhouse: one thing too many to understand about her)
 import { THREE, paper } from './kit.js';
@@ -46,7 +46,7 @@ const flat = (m, w, h, foot = true) => {
   return q;
 };
 const MANY = 3; // (flowers in a bouquet)
-const PAY = 3; // (coins, the first time a window box gets a bouquet)
+const PAY = 2; // (coins, the first time a window box gets a bouquet)
 const BACK = 1.9; // (how far before the doorstep she stands to throw them)
 const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 const P3 = new THREE.Vector3();

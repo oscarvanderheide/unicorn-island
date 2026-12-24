@@ -48,7 +48,7 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
 - The mud kitchen of old planks: four parts, each answers by itself, in any order.
 - The playground (swing, slide, seesaw, sand), the ball, the dog, the duck pond and its secret crown.
 - The flower bed, the greenhouse table, bouquets for the houses. Apples and pears.
-- Window boxes on the square: one bouquet fills one box, and the first bouquet in each box pays three coins.
+- Window boxes on the square: one bouquet fills one box, and the first bouquet in each box pays two coins.
 - The postman's letters: an errand with colours, for whoever likes to finish something. His cap is the thanks.
 - Pigeons, soap bubbles, the washing line, the window lady's rug, grandma's scarf, the cat over the roofs.
 - The shop with clothes, the mirror in her bedroom, the zipline coming in from the forest.
