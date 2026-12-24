@@ -38,13 +38,13 @@ export default async function (t) {
     ok((await nest()).taps === 3, 'three taps on the sun, in the film');
     ok(await until(`__p.toy('nest').hatching`, 14), 'night: it hatches');
     for (const a of [1.2, 1.8, 2.4, 3.0, 4, 6]) { await until(`__p.toy('nest').t >= ${a}`, 30); await shot('sis-' + a); }
-    for (const a of [15, 18]) { await until(`__p.toy('nest').t >= ${a}`, 30); await shot('hug-' + a); }
+    for (const a of [20, 24, 30]) { await until(`__p.toy('nest').t >= ${a}`, 30); await shot('hug-' + a); }
     ok(await until(`__p.toy('summit').going`, 20), 'then the stars');
     for (let k = 0; k < 8; k++) { await shot('glide-' + k); await t.sleep(400); }
     for (const a of [6, 14]) { await until(`__p.toy('summit').t >= ${a}`, 30); await shot('stars-' + a); }
     ok(await until(`!__p.toy('summit').going`, 30), 'over');
     for (let k = 0; k < 14; k++) { await t.sleep(700); await shot('after-' + k); }
-    ok(await until(`!__p.toy('nest').sisterOut`, 20), 'her sister has gone home');
+    ok(await until(`__p.toy('nest').waits`, 10), 'her sister waits by the slide');
   }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }

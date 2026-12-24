@@ -21,7 +21,7 @@ export default async function (t) {
     await at(3, 'h-4-fireflies'); await at(8.8, 'h-4b-crack'); await at(10.8, 'h-4c-horn'); await at(12.2, 'h-5-burst');
     ok(await t.ev(`__p.quest().stage === 'baby'`), 'it hatches: the baby unicorn');
     await at(14.3, 'h-6-hello');
-    ok(await until(`__p.toy('nest').looked`, 15), 'the look up is over'); console.log('nest', JSON.stringify(await t.ev(`__p.toy('nest')`))); await t.sleep(4000); await t.shot('tmp-shots/h-10-after-land.png');
+    ok(await until(`__p.toy('nest').looked`, 40), 'the look up is over'); console.log('nest', JSON.stringify(await t.ev(`__p.toy('nest')`))); await t.sleep(4000); await t.shot('tmp-shots/h-10-after-land.png');
   }
   if (!only || only === 'potion') {
     await point('The pumpkin on the bridge');
