@@ -1078,6 +1078,21 @@ export function brookPlay(S, o) {
     toss(t) {
       if (t.st === 'home') dropIn(t, ...aim(), 0.8, 1.1);
     },
+    /** she walks to `at` (world) and throws a piece of fruit in: take() gives { kind, at }, or null when it is gone meanwhile */
+    tossFruit(at, take) {
+      const go = () => {
+        const q = take();
+        if (!q) return;
+        arms = S.hands.busy(null) ? 0 : 0.5;
+        girl.face = q.at[0] + ox < girl.x ? -1 : 1;
+        girl.hopV = 2.2;
+        COUNT.byHand++;
+        sfx.swish(2);
+        sendFruit(q.kind, q.at, ...aim(), 0.75, 1.1);
+      };
+      if (Math.hypot(girl.x - at[0], girl.z - at[1]) < 1.3) go();
+      else S.walkThen(at[0], at[1], go, 0.9);
+    },
     /** what she holds goes in, somewhere in the pool; false: her hands are empty */
     feed: () => giveHeld(...aim()),
     screens,

@@ -1,5 +1,6 @@
 // The two fruit crates by the village's brook, one of apples and one of pears: "they are our source of fruit" (Oscar,
-// 2026-12-23). A finger takes a piece out; a tap and the front drops open and all of it rolls out over the lawn ("we should be
+// 2026-12-23). A finger takes a piece out; a tap on the fruit and she throws one in the brook, as with the crates beside them, and
+// another comes in its place (Claude, 2026-12-24); a tap on the slats and the front drops open and all of it rolls out over the lawn ("we should be
 // able to open the apple crate always"). Full again once nobody is looking. (They came with the juice press, which is gone.)
 // In its crate fruit is a real ball in one upright plane (rolling.js); outside it is loose fruit (loosefruit.js).
 import { THREE, paper } from './kit.js';
@@ -12,7 +13,8 @@ const box = (w, h, d, m) => {
 };
 const R = RUN.r;
 
-/** o: { y: the ground, fruit (loosefruit.js), feed(): what she holds goes in the brook, false when her hands are empty } */
+/** o: { y: the ground, fruit (loosefruit.js), feed(): what she holds goes in the brook, false when her hands are empty,
+ *  toss(at, take): she walks to `at` and throws what take() gives, { kind, at: [x, y, z] } or null, in the brook } */
 export function fruitCrates(S, o) {
   const { sfx } = S,
     { y, fruit } = o,
@@ -65,7 +67,32 @@ export function fruitCrates(S, o) {
       shake: 0,
       open: 0,
       t: -1,
-      out: []
+      out: [],
+      // (seconds until another comes in the place of one she threw)
+      more: []
+    };
+    /** the piece nearest the finger */
+    const nearest = (cx, cy) => {
+      const far = p => {
+        const [sx, sy] = S.onScreen(p.x + ox, y + p.h, CZ + oz);
+        return Math.hypot(sx - cx, sy - cy);
+      };
+      return [...C.sim.balls].sort((a, b) => far(a) - far(b))[0];
+    };
+    const takeOut = p => {
+      C.sim.remove(p);
+      p.b.f.g.scale.setScalar(1);
+    };
+    const throwOne = (cx, cy) => {
+      const p = nearest(cx, cy);
+      o.toss([p.x + ox, CZ + oz - 0.75], () => {
+        const q = C.sim.balls.includes(p) ? p : C.sim.balls[0];
+        if (!q || C.t >= 0) return null;
+        takeOut(q);
+        C.more.push(3.5);
+        fruit.gone(q.b);
+        return { kind, at: [q.x, y + q.h - R, CZ] };
+      });
     };
     // (a finger takes the nearest one out: from there on it is held as any loose fruit is, loosefruit.js)
     let from = null;
@@ -79,13 +106,9 @@ export function fruitCrates(S, o) {
         if (!from) return;
         if (from.hand) return from.hand.move(cx, cy);
         if (Math.hypot(cx - from.cx, cy - from.cy) < 9 || fruit.holding()) return;
-        const far = p => {
-            const [sx, sy] = S.onScreen(p.x + ox, y + p.h, CZ + oz);
-            return Math.hypot(sx - from.cx, sy - from.cy);
-          },
-          p = [...C.sim.balls].sort((a, b) => far(a) - far(b))[0];
+        const p = nearest(from.cx, from.cy);
         if (!p) return;
-        C.sim.remove(p);
+        takeOut(p);
         picked++;
         p.b.state = 'loose';
         p.b.z = CZ + oz + 0.45;
@@ -97,7 +120,11 @@ export function fruitCrates(S, o) {
         const q = from;
         from = null;
         if (q && q.hand) q.hand.end(cx, cy);
-        else if (q && Math.hypot(cx - q.cx, cy - q.cy) < 14) tapCrate(C);
+        else if (q && Math.hypot(cx - q.cx, cy - q.cy) < 14) {
+          if (cy < S.onScreen(C.q.x + ox, y + 0.25, CZ + oz + CD / 2)[1] && C.sim.balls.length && !fruit.holding())
+            throwOne(cx, cy);
+          else tapCrate(C);
+        }
       },
       cancel() {
         const q = from;
@@ -154,8 +181,26 @@ export function fruitCrates(S, o) {
       for (const C of crates) C.sim.step(dt, () => C.boards);
       for (const C of crates) {
         const { q } = C;
+        C.more = C.more.map(s => s - dt);
+        if (C.more[0] <= 0 && C.t < 0) {
+          C.more.shift();
+          if (C.sim.balls.length < RUN.full) {
+            // (where the heap is lowest, and clear of what lies there: inside another one it was shot out of the crate)
+            const top = x =>
+                C.sim.balls.reduce((m, p) => (Math.abs(p.x - x) < R * 2.1 ? Math.max(m, p.h + R * 2.1) : m), 0.05 + R),
+              x = [0, -1, 1, -2, 2].map(k => q.x + k * R * 1.9).sort((a, b) => top(a) - top(b))[0],
+              h = top(x);
+            ballOf(fruit.spare(C.kind, x + ox, CZ + oz, h - R), x, h, C.sim).grow = 0.05;
+            sfx.pop();
+          }
+        }
         C.has = [...C.sim.balls];
         for (const p of C.has) {
+          if (p.grow) {
+            p.grow = Math.min(1, p.grow + dt * 4);
+            p.b.f.g.scale.setScalar(p.grow);
+            if (p.grow === 1) p.grow = 0;
+          }
           const b = p.b;
           // (still on its way from the gutter's end to over the crate)
           p.z = Math.min(CZ, (p.z ?? CZ) + (p.vz || 0) * dt);
@@ -189,6 +234,7 @@ export function fruitCrates(S, o) {
             const p = C.out.shift();
             if (!C.sim.balls.includes(p)) continue;
             C.sim.remove(p);
+            p.b.f.g.scale.setScalar(1);
             const off = (p.x - q.x) / (q.w / 2);
             fruit.fly(
               p.b,

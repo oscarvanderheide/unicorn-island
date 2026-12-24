@@ -1797,7 +1797,12 @@ export default {
         },
         under: decks
       }),
-      theCrates = fruitCrates(S, { y: H_GRASS, fruit: theFruit, feed: () => theBrook.feed() }),
+      theCrates = fruitCrates(S, {
+        y: H_GRASS,
+        fruit: theFruit,
+        feed: () => theBrook.feed(),
+        toss: theBrook.tossFruit
+      }),
       theKitchen = mudKitchen(S, { x: -10.5, z: 10.3, y: H_GRASS, brook: theBrook }),
       theHerd = brookAnimals(S, theBrook, { sheep: [-8.6, 12.1], hen: [-4.6, 11.7], dog: theDog });
     // reeds at the duck pond's far edge, and the ducklings behind them

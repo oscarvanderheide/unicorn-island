@@ -7,7 +7,7 @@ in animals lol. they need to get out themselves. i did like the mud kitchen thou
 different way where it is just a thing with several fixed interactions maybe."
 
 - **One thing to do, and it answers at once.** A tap on anything in a crate and she throws it in; a finger carries it and lets it go or flicks
-  it. What she holds (a flower, fruit) goes in with a tap on the water. Out again by finger, onto the grass. A finger through the water pulls it along.
+  it. A tap on the slats of a fruit crate still drops its front open and all rolls out. What she holds (a flower, fruit) goes in with a tap on the water. Out again by finger, onto the grass. A finger through the water pulls it along.
 - **In the water** (`game/brookplay.js`, drawings `brookcards.js`): stones sink with rings, the duck squeaks, the ball skims, flowers give off
   their colour and colours mix, fruit bobs. All of it drifts under the footbridge and out to sea; the crates fill again by themselves.
 - **Animals** (`brookAnimals`): the orchard's sheep and hen (a tap: she lifts it over her head and throws; or by finger) and the village's dog
