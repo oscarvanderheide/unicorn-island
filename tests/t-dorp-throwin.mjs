@@ -94,7 +94,7 @@ export default async function (t) {
       await t.shot('tmp-shots/throwin-held.png');
     }
     if (part === 'fruit') {
-      const a = await at(-5.35, 0.3, 10.4);
+      const a = await at(-5.35, 0.3, 10.15);
       await drag(a, await at(-7, 0.35, 7.4));
       ok('an apple out of its crate', await until('q.afloat.includes("appel")'), JSON.stringify((await st()).afloat));
       await t.sleep(600);

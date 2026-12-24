@@ -74,7 +74,7 @@ export default async function (t) {
     // a tap on an apple: in the brook with it; on the slats: the front drops open
     const n = async () => (await t.ev(`__p.toy('kratten').crates`))[0];
     for (let i = 1; i < 4; i++) {
-      await t.click(...(await at(-5.35, 0.36, 10.4)));
+      await t.click(...(await at(-5.35, 0.36, 10.15)));
       for (let k = 0; k < 25 && (await st()).thrown < i; k++) await t.sleep(200);
     }
     await t.sleep(500);
@@ -87,7 +87,7 @@ export default async function (t) {
     await t.sleep(5500);
     ok('the crate is full again', (await n()) === 8, await n());
     ok('and none lies beside it', (await t.ev(`__p.toy('fruit').loose`)) === 0);
-    await t.click(...(await at(-5.35, 0.1, 10.62)));
+    await t.click(...(await at(-5.35, 0.1, 10.35)));
     await t.sleep(3500);
     ok('the slats tapped: it bursts open', (await t.ev(`__p.toy('kratten').bursts`)) === 1);
     for (let i = 0; i < 3; i++) {
@@ -101,7 +101,7 @@ export default async function (t) {
     await t.sleep(900);
     await t.click(...(await at(-10.92, 0.2, 10.5)));
     await t.sleep(300);
-    ok('the hedgehog is there', (await t.ev(`__p.toy('modderkeuken').open`)) > 0.7);
+    ok('the cupboard is open', (await t.ev(`__p.toy('modderkeuken').open`)) > 0.7);
     await t.shot('tmp-shots/throwin2-hedgehog.png');
   }
 }

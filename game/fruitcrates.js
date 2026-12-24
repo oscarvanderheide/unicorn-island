@@ -26,15 +26,20 @@ export function fruitCrates(S, o) {
       new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
     );
   const CD = 0.36, // (how deep)
-    CZ = RUN.crateZ,
     slat = paper('#e2c98a'),
     slat2 = paper('#c9a960');
   const KINDS = ['appel', 'peer'];
+  /** where in the set something is that lies `x` along a crate's plane (the crates stand a little turned) */
+  const planeAt = (q, x, out = 0) => [
+    q.x + Math.cos(q.a) * (x - q.x) + Math.sin(q.a) * out,
+    q.z - Math.sin(q.a) * (x - q.x) + Math.cos(q.a) * out
+  ];
   let bursts = 0,
     picked = 0;
   const crates = RUN.crates.map((q, i) => {
     const g = new THREE.Group();
-    g.position.set(q.x, y, CZ);
+    g.position.set(q.x, y, q.z);
+    g.rotation.y = q.a;
     g.userData.live = true;
     S.root.add(g);
     const put = (m, x, h, z, to = g) => {
@@ -74,7 +79,8 @@ export function fruitCrates(S, o) {
     /** the piece nearest the finger */
     const nearest = (cx, cy) => {
       const far = p => {
-        const [sx, sy] = S.onScreen(p.x + ox, y + p.h, CZ + oz);
+        const [px, pz] = planeAt(q, p.x),
+          [sx, sy] = S.onScreen(px + ox, y + p.h, pz + oz);
         return Math.hypot(sx - cx, sy - cy);
       };
       return [...C.sim.balls].sort((a, b) => far(a) - far(b))[0];
@@ -85,13 +91,14 @@ export function fruitCrates(S, o) {
     };
     const throwOne = (cx, cy) => {
       const p = nearest(cx, cy);
-      o.toss([p.x + ox, CZ + oz - 0.75], () => {
-        const q = C.sim.balls.includes(p) ? p : C.sim.balls[0];
-        if (!q || C.t >= 0) return null;
-        takeOut(q);
+      o.toss([p.x + ox, q.z + oz - 0.75], () => {
+        const ball = C.sim.balls.includes(p) ? p : C.sim.balls[0];
+        if (!ball || C.t >= 0) return null;
+        takeOut(ball);
         C.more.push(3.5);
-        fruit.gone(q.b);
-        return { kind, at: [q.x, y + q.h - R, CZ] };
+        fruit.gone(ball.b);
+        const [px, pz] = planeAt(q, ball.x);
+        return { kind, at: [px, y + ball.h - R, pz] };
       });
     };
     // (a finger takes the nearest one out: from there on it is held as any loose fruit is, loosefruit.js)
@@ -111,7 +118,7 @@ export function fruitCrates(S, o) {
         takeOut(p);
         picked++;
         p.b.state = 'loose';
-        p.b.z = CZ + oz + 0.45;
+        p.b.z = q.z + oz + 0.45;
         from.hand = fruit.finger(p.b);
         from.hand.start(from.cx, from.cy);
         from.hand.move(cx, cy);
@@ -121,7 +128,7 @@ export function fruitCrates(S, o) {
         from = null;
         if (q && q.hand) q.hand.end(cx, cy);
         else if (q && Math.hypot(cx - q.cx, cy - q.cy) < 14) {
-          if (cy < S.onScreen(C.q.x + ox, y + 0.25, CZ + oz + CD / 2)[1] && C.sim.balls.length && !fruit.holding())
+          if (cy < S.onScreen(C.q.x + ox, y + 0.25, C.q.z + oz + CD / 2)[1] && C.sim.balls.length && !fruit.holding())
             throwOne(cx, cy);
           else tapCrate(C);
         }
@@ -134,10 +141,17 @@ export function fruitCrates(S, o) {
     });
     return C;
   });
-  for (const q of RUN.crates) S.wall(q.x, CZ, q.w / 2 + 0.05, CD / 2 + 0.03);
+  for (const q of RUN.crates) S.wall(q.x, q.z, q.w / 2 + 0.03, CD / 2 + 0.03 + Math.abs(q.a) * 0.4);
   function tapCrate(C) {
     if (S.playing() || C.t >= 0) return;
     if (fruit.holding() && o.feed()) return;
+    // (from far off she walks up to it first)
+    const { x, z } = C.q;
+    if (Math.hypot(S.girl.x - ox - x, S.girl.z - oz - z) > 3) S.walkThen(x + ox, z + oz + 0.95, () => open(C), 1.1);
+    else open(C);
+  }
+  function open(C) {
+    if (C.t >= 0) return;
     C.shake = Math.max(C.shake, 0.5);
     C.t = 0;
     sfx.hinge();
@@ -150,7 +164,7 @@ export function fruitCrates(S, o) {
     for (let k = C.sim.balls.length; k < RUN.full; k++) {
       const x = C.q.x + (k < 5 ? k - 2 : k - 6) * R * 2.05,
         h = 0.05 + R + (k < 5 ? 0 : R * 1.8);
-      ballOf(fruit.spare(C.kind, x + ox, CZ + oz, h - R), x, h, C.sim).turn = [0.2, -0.3, 0.1, -0.15, 0.35][k % 5];
+      ballOf(fruit.spare(C.kind, x + ox, C.q.z + oz, h - R), x, h, C.sim).turn = [0.2, -0.3, 0.1, -0.15, 0.35][k % 5];
     }
   };
   for (const C of crates) fill(C);
@@ -164,9 +178,9 @@ export function fruitCrates(S, o) {
     state: () => ({ bursts, picked, crates: crates.map(C => C.has.length), open: crates.map(C => +C.open.toFixed(2)) }),
     step({ dt }) {
       dt = Math.min(dt, 0.05);
-      const seen = S.root.visible && Math.hypot(S.girl.x - ox - RUN.crates[0].x, S.girl.z - oz - CZ) < 19;
+      const seen = S.root.visible && Math.hypot(S.girl.x - ox - RUN.crates[0].x, S.girl.z - oz - RUN.crates[0].z) < 19;
       const away = C => {
-        const [sx, sy] = S.onScreen(C.q.x + ox, y, CZ + oz);
+        const [sx, sy] = S.onScreen(C.q.x + ox, y, C.q.z + oz);
         return !seen || sx < -60 || sy < -60 || sx > innerWidth + 60 || sy > innerHeight + 60;
       };
       for (const C of crates)
@@ -181,7 +195,7 @@ export function fruitCrates(S, o) {
       for (const C of crates) C.sim.step(dt, () => C.boards);
       for (const C of crates) {
         const { q } = C;
-        const nearby = S.audible(q.x + ox, CZ + oz);
+        const nearby = S.audible(q.x + ox, q.z + oz);
         C.more = C.more.map(s => s - dt);
         if (C.more[0] <= 0 && C.t < 0) {
           C.more.shift();
@@ -191,7 +205,7 @@ export function fruitCrates(S, o) {
                 C.sim.balls.reduce((m, p) => (Math.abs(p.x - x) < R * 2.1 ? Math.max(m, p.h + R * 2.1) : m), 0.05 + R),
               x = [0, -1, 1, -2, 2].map(k => q.x + k * R * 1.9).sort((a, b) => top(a) - top(b))[0],
               h = top(x);
-            ballOf(fruit.spare(C.kind, x + ox, CZ + oz, h - R), x, h, C.sim).grow = 0.05;
+            ballOf(fruit.spare(C.kind, x + ox, C.q.z + oz, h - R), x, h, C.sim).grow = 0.05;
             if (nearby && !away(C)) sfx.pop(0.45);
           }
         }
@@ -203,17 +217,16 @@ export function fruitCrates(S, o) {
             if (p.grow === 1) p.grow = 0;
           }
           const b = p.b;
-          // (still on its way from the gutter's end to over the crate)
-          p.z = Math.min(CZ, (p.z ?? CZ) + (p.vz || 0) * dt);
-          b.x = p.x + ox;
-          b.z = p.z + oz + 0.01;
+          const [px, pz] = planeAt(q, p.x, 0.01);
+          b.x = px + ox;
+          b.z = pz + oz;
           b.lift = p.h - R;
           b.roll = p.turn;
           if (nearby && p.knock > 0.9) sfx.woodTap(0.35);
           p.knock = 0;
           if (p.h < R + 0.02 && Math.abs(p.x - q.x) > q.w / 2) {
             C.sim.remove(p);
-            fruit.fly(b, p.vx, 0.8, 1.2, CZ + oz + 0.55);
+            fruit.fly(b, p.vx, 0.8, 1.2, q.z + oz + 0.55);
           }
         }
         C.has = [...C.sim.balls];
@@ -228,7 +241,7 @@ export function fruitCrates(S, o) {
             bursts++;
             C.out = [...C.has].sort((a, b) => a.h - b.h);
             if (nearby) sfx.woodTap();
-            S.confetti(q.x + ox, y + 0.3, CZ + oz + 0.4, ['#e2c98a', '#c9a960', '#f6efe2'], 9, undefined, 1.8);
+            S.confetti(q.x + ox, y + 0.3, q.z + oz + 0.4, ['#e2c98a', '#c9a960', '#f6efe2'], 9, undefined, 1.8);
           }
           while (C.t > 0.5 && C.out.length && C.t > 0.56 + (RUN.full + 2 - C.out.length) * 0.05) {
             const p = C.out.shift();
@@ -241,7 +254,7 @@ export function fruitCrates(S, o) {
               off * 1.6 + (Math.random() - 0.5) * 1.6,
               1.4 + p.h * 1.5 + Math.random() * 0.8,
               1.2 + Math.random() * 1.6,
-              CZ + oz + 0.6
+              q.z + oz + 0.6
             );
           }
           if (C.t > 3) {
@@ -257,8 +270,8 @@ export function fruitCrates(S, o) {
   };
 }
 
-/** a crate like those two with a fixed front, for other things to stand in: its middle at (x, z), `w` wide */
-export function woodCrate(S, x, y, z, w) {
+/** a crate like those two with a fixed front, for other things to stand in: its middle at (x, z), `w` wide, turned by `a` */
+export function woodCrate(S, x, y, z, w, a = 0) {
   const g = new THREE.Group(),
     slat = paper('#e2c98a'),
     slat2 = paper('#c9a960'),
@@ -268,12 +281,13 @@ export function woodCrate(S, x, y, z, w) {
       g.add(m);
     };
   g.position.set(x, y, z);
+  g.rotation.y = a;
   put(box(w, 0.04, D, slat2), 0, 0.03, 0);
   for (const s of [-1, 1]) put(box(0.04, 0.34, D, slat2), (s * w) / 2, 0.17, 0);
   put(box(w, 0.34, 0.03, slat2), 0, 0.17, -D / 2);
   for (const k of [0, 1]) put(box(w + 0.04, 0.11, 0.03, slat), 0, 0.1 + k * 0.135, D / 2);
   for (const s of [-1, 1]) put(box(0.07, 0.28, 0.02, slat2), s * (w / 2 - 0.05), 0.17, D / 2 + 0.022);
   S.root.add(g);
-  S.wall(x, z, w / 2 + 0.05, D / 2 + 0.03);
+  S.wall(x, z, w / 2 + 0.03, D / 2 + 0.03 + Math.abs(a) * 0.4);
   return g;
 }

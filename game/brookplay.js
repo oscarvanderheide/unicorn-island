@@ -448,21 +448,43 @@ export function brookPlay(S, o) {
     return [in_ ? clamp(d + rnd(-0.9, 0.7), POOL[0] + 0.6, POOL[1] - 0.6) : clamp(d, 1, way.L - 2), rnd(-0.6, 0.15)];
   };
   let arms = 0;
+  /** between her raised hands: where the bottom is of what she holds up (world) */
+  const above = () => Math.max(S.hand().y - 0.1, (girl.y || 0) + (girl.H || 1.2) * 0.74);
+  // (what she holds up just now: { go } throws it at once, because the next thing is already coming)
+  let up = null;
+  const holdUp = q => {
+    const was = up;
+    up = q;
+    if (was) was.go();
+  };
+  /** it goes up in her hands, she holds it there a good moment, and in it goes */
+  const raise = t => {
+    const me = {
+      go() {
+        if (up === me) up = null;
+        if (t.hold !== me) return;
+        t.hold = null;
+        girl.hopV = 2.2;
+        sfx.swish(2);
+        dropIn(t, ...aim(), 0.6, 0.8);
+      }
+    };
+    holdUp(me);
+    t.hold = me;
+    girl.face = t.x + ox < girl.x ? -1 : 1;
+    arms = S.hands.busy(null) ? 0 : 1.45;
+    sfx.hop();
+    COUNT.byHand++;
+    fly(t, [girl.x - ox, above() + 0.1, girl.z - oz + 0.06], 0.4, 0.1, () => {
+      t.st = 'held';
+      t.t = 0;
+    });
+    t.spin = 0;
+  };
   /** she takes it and throws it in */
   const throwIt = t => {
     const go = () => {
-      if (t.st !== 'home' && t.st !== 'lie') return;
-      const h = S.hand(),
-        [d, v] = aim();
-      girl.face = t.x + ox < girl.x ? -1 : 1;
-      arms = S.hands.busy(null) ? 0 : 0.5;
-      sfx.hop();
-      COUNT.byHand++;
-      fly(t, [h.x - ox, h.y + 0.25, h.z - oz + 0.06], 0.26, 0.12, () => {
-        girl.hopV = 2.2;
-        sfx.swish(2);
-        dropIn(t, d, v, 0.6, 0.8);
-      });
+      if (t.st === 'home' || t.st === 'lie') raise(t);
     };
     if (Math.hypot(girl.x - ox - t.x, girl.z - oz - t.z) < 1.5) go();
     else S.walkThen(t.x + ox, t.z + oz + (t.st !== 'home' ? 0.1 : t.slot.front ? 0.8 : -0.75), go, 1.1);
@@ -755,10 +777,14 @@ export function brookPlay(S, o) {
         back = i % 2 === 0,
         K = AFLOAT[kind],
         t = make(kind, K, 'beek|' + kind);
+      // (the crate stands a little turned, by q.a)
+      const along = ((i + 0.5) / n - 0.5) * (q.w - 0.12),
+        out = (back ? -0.08 : 0.07) + i * 0.004,
+        [ca, sa] = [Math.cos(q.a || 0), Math.sin(q.a || 0)];
       t.slot = {
-        x: q.x + ((i + 0.5) / n - 0.5) * (q.w - 0.12),
+        x: q.x + ca * along + sa * out,
         y: y + 0.09 + (back ? 0.07 : 0),
-        z: q.z + (back ? -0.08 : 0.07) + i * 0.004,
+        z: q.z - sa * along + ca * out,
         tilt: K.lays ? Math.sin(i * 2.3) * 0.16 : 0
       };
       goHome(t);
@@ -888,8 +914,19 @@ export function brookPlay(S, o) {
           if (me.st || Math.hypot(girl.x - f.x, girl.z - f.z) > 1.6) return;
           lift();
           me.st = 'raise';
+          me.up = false;
           me.from = [f.x, me.h, f.z];
-          arms = S.hands.busy(null) ? 0 : 0.8;
+          me.hold = {
+            go() {
+              if (up === me.hold) up = null;
+              if (me.st !== 'raise') return;
+              girl.hopV = 2.4;
+              sfx.swish(3);
+              toWater(...aim(), 0.65, 0.7);
+            }
+          };
+          holdUp(me.hold);
+          arms = S.hands.busy(null) ? 0 : 1.75;
           sfx.hop();
         },
         0.75
@@ -912,18 +949,15 @@ export function brookPlay(S, o) {
           (clamp((x0 - f.x) / Math.max(dt, 0.004) / 9, -0.6, 0.6) + Math.sin(t * 9) * 0.07 - f.tilt) *
           Math.min(1, dt * 9);
       } else if (me.st === 'raise') {
-        const k = ease(Math.min(1, t / 0.4)),
-          top = (girl.y || 0) + (girl.H || 1.2) * 0.96;
+        // (up onto her hands, and there it lies kicking for a good moment)
+        const k = ease(Math.min(1, t / 0.5)),
+          top = above();
         f.finger = true;
         f.x = me.from[0] + (girl.x - me.from[0]) * k;
         f.z = me.from[2] + (girl.z + 0.05 - me.from[2]) * k;
-        me.h = me.from[1] + (top - me.from[1]) * k + Math.sin(k * Math.PI) * 0.2;
-        f.tilt = Math.sin(t * 16) * 0.08 * k;
-        if (t > 0.85) {
-          girl.hopV = 2.4;
-          sfx.swish(3);
-          toWater(...aim(), 0.65, 0.7);
-        }
+        me.h = me.from[1] + (top - me.from[1]) * k + Math.sin(k * Math.PI) * 0.1;
+        f.tilt = Math.sin(t * 13) * 0.07 * k;
+        if (t > 1.6) me.hold.go();
       } else if (me.st === 'fly' || me.st === 'down') {
         const T = me.st === 'fly' ? me.secs : 0.28,
           k = Math.min(1, t / T);
@@ -1083,12 +1117,12 @@ export function brookPlay(S, o) {
       const go = () => {
         const q = take();
         if (!q) return;
-        arms = S.hands.busy(null) ? 0 : 0.5;
-        girl.face = q.at[0] + ox < girl.x ? -1 : 1;
-        girl.hopV = 2.2;
-        COUNT.byHand++;
-        sfx.swish(2);
-        sendFruit(q.kind, q.at, ...aim(), 0.75, 1.1);
+        const t = spare(q.kind, FRUIT[q.kind], 'beek|' + q.kind);
+        [t.x, t.y, t.z] = q.at;
+        t.tilt = 0;
+        t.g.visible = true;
+        place(t);
+        raise(t);
       };
       if (Math.hypot(girl.x - at[0], girl.z - at[1]) < 1.3) go();
       else S.walkThen(at[0], at[1], go, 0.9);
@@ -1152,6 +1186,12 @@ export function brookPlay(S, o) {
           t.z += (t.h.z - t.z) * k;
           t.y += (y + 0.4 - t.y) * k;
           t.tilt += (clamp((x0 - t.x) * 3, -0.5, 0.5) - t.tilt) * Math.min(1, dt * 9);
+        } else if (t.st === 'held') {
+          t.x = girl.x - ox;
+          t.z = girl.z - oz + 0.06;
+          t.y += (above() + 0.1 - t.y) * Math.min(1, dt * 14);
+          t.tilt += (Math.sin(t.t * 5) * 0.06 - t.tilt) * Math.min(1, dt * 9);
+          if (t.t > 0.9) t.hold.go();
         } else if (t.st === 'fly') {
           const k = Math.min(1, t.t / t.secs);
           t.x = t.from[0] + (t.to[0] - t.from[0]) * k;

@@ -12,7 +12,7 @@ stays as one thing with several fixed interactions.
 - **Animals** (`brookAnimals`): the orchard's sheep and hen (a tap: she lifts it over her head and throws; or by finger) and the village's dog
   (finger only, its tap stays its own). Each swims to the orchard's bank, climbs out, shakes itself dry in its own way and walks home.
 - **The mud kitchen** (`game/mudkitchen.js`): old planks, at the girls' size. Four parts, each answers a tap by itself, no order: pans ring,
-  the spoon whirls the mud, the oven bakes a mud cake (another each time; it can be thrown in and melts), the hedgehog sleeps in the cupboard.
+  the spoon whirls the mud, the oven bakes a mud cake (another each time; it can be thrown in and melts), the cupboard holds rattling pots (no animal in it).
 - **Where, and why:** the brook is widened to about 3 at the orchard so that what floats is seen. Kitchen and crates stand in one row on
   the bank, the kitchen at the west end: at the east end it hid the footbridge. She stands between the row and the water.
 - Test: `tests/t-dorp-throwin.mjs` (`ONLY=tap,colour,held,fruit,sheep,hen,dog,far,kitchen`).

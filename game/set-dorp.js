@@ -1777,12 +1777,27 @@ export default {
       under: decks
     });
     // the pool at the orchard: crates along its bank, and all of it can go in, the animals too (brookplay.js)
-    root.add(slab(blob(-7.45, 10.15, 4.6, 1.05, 731, 40, 0.06), H_GRASS + 0.014, 0.012, paper('#d2ba8e'), whiteEdge));
+    // (set down by hand along the bend of the bank, each a little turned, on ground trodden the way feet go past them:
+    // in one straight row they looked sterile)
+    const TROD = [
+        [-12.0, 10.9],
+        [-10.6, 11.0],
+        [-8.9, 10.35],
+        [-7.3, 10.55],
+        [-5.6, 10.2],
+        [-4.0, 10.85],
+        [-2.7, 11.3]
+      ],
+      trodWide = x => {
+        const k = Math.min(1, Math.max(0, (x + 12.0) / 9.3));
+        return 0.3 + 1.75 * Math.sqrt(Math.sin(Math.PI * k)) + 0.18 * Math.sin(x * 2.3);
+      };
+    root.add(slab(ribbon(TROD, trodWide, 731, 0.12), H_GRASS + 0.014, 0.012, paper('#d2ba8e'), whiteEdge));
     const CRATES = [
-      { x: -8.85, z: 10.4, w: 1.25, has: ['roze', 'geel', 'blauw', 'roze', 'geel', 'blauw'] },
-      { x: -7.45, z: 10.4, w: 1.25, has: ['steen', 'badeend', 'steen', 'strandbal'] }
+      { x: -8.8, z: 10.1, a: 0.15, w: 1.25, has: ['roze', 'geel', 'blauw', 'roze', 'geel', 'blauw'] },
+      { x: -7.4, z: 10.55, a: -0.13, w: 1.25, has: ['steen', 'badeend', 'steen', 'strandbal'] }
     ];
-    for (const q of CRATES) woodCrate(S, q.x, H_GRASS, q.z, q.w);
+    for (const q of CRATES) woodCrate(S, q.x, H_GRASS, q.z, q.w, q.a);
     const theBrook = brookPlay(S, {
         path: BROOK_WAY,
         wide: brookWide(),
@@ -1804,8 +1819,8 @@ export default {
         feed: () => theBrook.feed(),
         toss: theBrook.tossFruit
       }),
-      theKitchen = mudKitchen(S, { x: -10.5, z: 10.3, y: H_GRASS, brook: theBrook }),
-      theHerd = brookAnimals(S, theBrook, { sheep: [-8.6, 12.1], hen: [-4.6, 11.7], dog: theDog });
+      theKitchen = mudKitchen(S, { x: -10.65, z: 10.7, a: 0.17, y: H_GRASS, brook: theBrook }),
+      theHerd = brookAnimals(S, theBrook, { sheep: [-8.4, 12.3], hen: [-5.7, 11.9], dog: theDog });
     // reeds at the duck pond's far edge, and the ducklings behind them
     const theReeds = reeds(S, pcx - 0.9, H_GRASS, pcz - 1.95, live.eend2);
     // a nest of card on the sill of the window lady's other window, clear of her roof (on the gutter it was half inside
@@ -2303,18 +2318,18 @@ export default {
         { name: 'noordlaan-in', zone: [9.6, -3.8, 12.0, 0.2], ax: 10.4, az: -10.6, span: 14, far: 15 },
         {
           name: 'appelbaan',
-          zone: [-14.6, 8.0, -2.5, 12.6],
+          zone: [-14.6, 8.0, 1.2, 14.2],
           ax: -7.8,
           az: 8.7,
-          fx: 0.3,
-          fz: 0.35,
+          fx: 0.5,
+          fz: 0.5,
           span: 12,
           tall: 6,
           rise: 0.5
-        }, // the brook's pool, whole, and the crates along it
+        }, // the brook's pool, whole, and the crates along it, for all of the lawn north of the hedge: from the garden's view the tall flowers stood before them and took the taps
         {
           name: 'boerderij',
-          zone: [-13.8, 12.4, 7.2, 23.4],
+          zone: [-13.8, 14.2, 7.2, 23.4],
           ax: -1.9,
           az: 15.0 + GS,
           fx: 0.55,

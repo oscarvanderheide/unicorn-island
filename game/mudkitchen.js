@@ -6,11 +6,10 @@
 //   the bowl      the spoon goes round in the mud and it slops over the edge; tap on and it goes faster
 //   the oven      rattles, smokes, and a mud cake hops out onto the shelf, another one each time. A cake is a thing like those in
 //                 the crates: it can be carried off, and thrown in the brook, where it melts (brookplay.js)
-//   the cupboard  its doors fly open: the hedgehog sleeps in there, among the pots
+//   the cupboard  its doors fly open and the pots and jars in there rattle; a tap on them and they do it again
 import { THREE, paper } from './kit.js';
 import { E, S as Sm, C, P, piece, ink } from './cut.js';
 import { matOf } from './gifts.js';
-import { ANIMALS } from './animals.js';
 
 const PAN = (col, r) => ({
   w: 60,
@@ -83,6 +82,61 @@ const DOOR = {
     ink(g, '#A97B4D', C(28, 9, 28, 95, 0.9));
     ink(g, '#A97B4D', C(50, 9, 50, 95, 0.9));
     piece(g, '#EFE4CF', E(60, 50, 5, 5), 0.4);
+  }
+};
+// what is in the cupboard: a pile of bowls, a jar of pebbles, a little kettle
+const POTS = {
+  w: 150,
+  h: 92,
+  draw(g) {
+    const bowl = (y, w, c) => {
+      piece(
+        g,
+        c,
+        Sm([
+          [36 - w, y],
+          [36 + w, y],
+          [36 + w * 0.6, y + 17],
+          [36 - w * 0.6, y + 17]
+        ])
+      );
+    };
+    bowl(68, 27, '#6E9DC4');
+    bowl(55, 24, '#EFE4CF');
+    bowl(42, 21, '#D98C6A');
+    piece(
+      g,
+      '#CFE0DF',
+      P([
+        [72, 36],
+        [98, 36],
+        [98, 87],
+        [72, 87]
+      ])
+    );
+    for (const [x, y, c] of [
+      [79, 79, '#B9B4AE'],
+      [91, 80, '#A39C94'],
+      [85, 70, '#C9A98A'],
+      [78, 62, '#A39C94'],
+      [92, 64, '#B9B4AE']
+    ])
+      ink(g, c, E(x, y, 6, 5));
+    piece(
+      g,
+      '#B98A5A',
+      P([
+        [69, 28],
+        [101, 28],
+        [101, 38],
+        [69, 38]
+      ]),
+      0.5
+    );
+    piece(g, '#8FB58A', E(125, 70, 18, 17));
+    piece(g, '#8FB58A', C(138, 66, 147, 54, 3.5), 0.4);
+    piece(g, '#6f9a6a', E(125, 52, 10, 4), 0.4);
+    piece(g, '#EFE4CF', E(125, 46, 4, 4), 0.4);
   }
 };
 /** the cakes: v says what is on top */
@@ -172,7 +226,7 @@ const CAKE = {
   }
 };
 
-/** o: { x, z: its middle, y: the ground, brook (brookplay.js) } */
+/** o: { x, z: its middle, a: how far it is turned, y: the ground, brook (brookplay.js) } */
 export function mudKitchen(S, o) {
   const { sfx } = S,
     { y, brook } = o,
@@ -181,8 +235,17 @@ export function mudKitchen(S, o) {
     D = 0.52,
     TOP = 0.66, // (the shelf comes to the little sister's middle)
     root = new THREE.Group();
+  const turn = o.a || 0;
   root.position.set(o.x, y, o.z);
+  root.rotation.y = turn;
   S.root.add(root);
+  /** where in the set a spot (x, z) of the kitchen is */
+  const at = (x, z) => [o.x + Math.cos(turn) * x + Math.sin(turn) * z, o.z - Math.sin(turn) * x + Math.cos(turn) * z];
+  /** bits that fly up at a spot of it */
+  const bits = (x, h, z, ...rest) => {
+    const [px, pz] = at(x, z);
+    S.confetti(px + ox, y + h, pz + oz, ...rest);
+  };
   const wood = ['#c79a66', '#d3a873', '#c08f5c'].map(c => paper(c)),
     dark = paper('#8d6a48');
   const plank = (w, h, d, x, q, z, m, to = root) => {
@@ -201,7 +264,7 @@ export function mudKitchen(S, o) {
   plank(W - 0.1, TOP - 0.08, 0.03, 0, TOP / 2, -D / 2 + 0.03, dark);
   plank(0.05, TOP - 0.05, D - 0.04, 0.02, TOP / 2, 0, wood[2]);
   plank(W - 0.1, 0.04, D - 0.04, 0, 0.05, 0, wood[2]);
-  S.wall(o.x, o.z, W / 2 + 0.06, D / 2 + 0.05);
+  S.wall(o.x, o.z, W / 2 + 0.04, D / 2 + 0.05 + Math.abs(turn) * 0.5);
   // (a tap on it is never a tap on the water behind it)
   brook.screens.push([o.x + ox, y, o.z + oz - D / 2, W + 0.1, 1.5]);
   const card = (D_, key, w, v = 0, hang = 0) => {
@@ -221,8 +284,15 @@ export function mudKitchen(S, o) {
     return g;
   };
   /** what a tap does, while she is not busy with something else */
-  const tap = (g, fn) => S.tap(g, () => !S.playing() && fn());
-  const smoke = (x, h, n) => S.confetti(o.x + ox + x, y + h, o.z + oz, ['#f6f1e6', '#e6dfd2'], n, S.circleGeo, 0.9);
+  const tap = (g, fn) =>
+    S.tap(g, () => {
+      if (S.playing()) return;
+      // (from far off she walks up to it first)
+      const [fx, fz] = at(1.15, 0.8);
+      if (Math.hypot(S.girl.x - ox - o.x, S.girl.z - oz - o.z) > 3) S.walkThen(fx + ox, fz + oz, fn, 0.5);
+      else fn();
+    });
+  const smoke = (x, h, n) => bits(x, h, 0, ['#f6f1e6', '#e6dfd2'], n, S.circleGeo, 0.9);
 
   /* the pans */
   const pans = [
@@ -235,14 +305,16 @@ export function mudKitchen(S, o) {
     tap(g, () => {
       p.v += (p.a > 0 ? -1 : 1) * 7;
       sfx.pan(pitch);
-      S.confetti(o.x + ox + g.position.x, y + TOP + 0.5, o.z + oz, ['#fbf7ee', '#f2c65c'], 3, undefined, 0.8);
+      bits(g.position.x, TOP + 0.5, 0, ['#fbf7ee', '#f2c65c'], 3, undefined, 0.8);
     });
     return p;
   });
 
   /* the bowl */
-  const R = 0.27,
-    bowl = part(-0.46, TOP + 0.03, 0.05),
+  // (clear of the board behind it, all the way round)
+  const R = 0.25,
+    BOWL_Z = 0.115,
+    bowl = part(-0.46, TOP + 0.03, BOWL_Z),
     enamel = new THREE.MeshStandardMaterial({ color: '#efe4cf', side: THREE.DoubleSide, roughness: 0.9 }),
     side = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 0.62, 0.19, 36, 1, true), enamel),
     rim = new THREE.Mesh(new THREE.TorusGeometry(R, 0.016, 6, 40), paper('#6e9dc4')),
@@ -331,23 +403,23 @@ export function mudKitchen(S, o) {
       'taart|' + v
     )
   );
-  const shelf = { x: o.x + PLATES[1], y: y + TOP + 0.06, z: o.z + 0.07, tilt: 0, front: true };
+  const [plateX, plateZ] = at(PLATES[1], 0.07),
+    [doorX, doorZ] = at(0.475, D / 2 + 0.05);
+  const shelf = { x: plateX, y: y + TOP + 0.06, z: plateZ, tilt: 0, front: true };
   tap(oven, () => {
     if (bake >= 0) return;
     bake = 0;
     sfx.hinge();
   });
 
-  /* the cupboard, and who is asleep in it */
+  /* the cupboard, and what is in it */
   const inside = new THREE.Mesh(
     new THREE.PlaneGeometry(0.8, 0.54),
     new THREE.MeshStandardMaterial({ color: '#5a4334', roughness: 1 })
   );
   inside.position.set(-0.44, 0.33, D / 2 - 0.2);
   root.add(inside);
-  const sleeper = part(-0.42, 0.075, D / 2 - 0.12, card(ANIMALS.egel, 'modder-egel3', 0.46, 3)),
-    balled = sleeper.children[0].material,
-    awake = matOf('modder-egel0', ANIMALS.egel, 0),
+  const pots = part(-0.44, 0.07, D / 2 - 0.12, card(POTS, 'modder-potten', 0.72)),
     doors = [-1, 1].map(s => {
       const g = part(-0.44 + s * 0.405, 0.06, D / 2, card(DOOR, 'modder-deur', 0.4));
       g.children[0].position.x = -s * 0.2;
@@ -360,16 +432,17 @@ export function mudKitchen(S, o) {
   const cupboard = () => {
     if (open > 0) return void (open = Math.min(open, 0.01));
     open = 3.6;
+    rattle = 1;
     peeks++;
     sfx.door(true);
   };
   for (const d of doors) tap(d.g, cupboard);
-  tap(sleeper, () => {
-    hop = 1;
+  tap(pots, () => {
+    rattle = 1;
     open = Math.max(open, 2);
-    sfx.hedgehog();
+    sfx.pan(1.5);
   });
-  let hop = 0;
+  let rattle = 0;
 
   return {
     state: () => ({
@@ -400,10 +473,10 @@ export function mudKitchen(S, o) {
           sfx.splash(0.1 + whirl * 0.012);
           if (whirl > 5) {
             const q = Math.random() * 6.28;
-            S.confetti(
-              o.x + ox - 0.46 + Math.cos(q) * R,
-              y + TOP + 0.24,
-              o.z + oz + 0.05 + Math.sin(q) * R,
+            bits(
+              -0.46 + Math.cos(q) * R,
+              TOP + 0.24,
+              BOWL_Z + Math.sin(q) * R,
               ['#7e5742', '#94694f', '#694534'],
               Math.round(whirl / 3),
               S.circleGeo,
@@ -436,7 +509,7 @@ export function mudKitchen(S, o) {
             baked++;
             smoke(0.48, 0.45, 6);
             sfx.chime();
-            brook.pop(next, [o.x + 0.475, y + 0.12, o.z + D / 2 + 0.05], shelf);
+            brook.pop(next, [doorX, y + 0.12, doorZ], shelf);
           }
         }
       }
@@ -446,13 +519,10 @@ export function mudKitchen(S, o) {
       ajar += (to - ajar) * Math.min(1, dt * (to ? 9 : 7));
       if (was > 0.12 && ajar <= 0.12) sfx.door(false);
       for (const { g, s } of doors) g.rotation.y = -s * ajar * -1.9;
-      // (it looks up, and curls up again before the doors shut)
-      const up = open > 0.7 && open < 3.0;
-      sleeper.children[0].material = up || hop > 0 ? awake : balled;
-      hop = Math.max(0, hop - dt * 1.6);
-      sleeper.visible = ajar > 0.02;
-      sleeper.position.y = 0.075 + Math.abs(Math.sin(hop * 9)) * 0.1 * hop;
-      sleeper.rotation.z = up || hop > 0 ? 0 : Math.sin(tick * 0.06) * 0.03;
+      rattle = Math.max(0, rattle - dt * 1.5);
+      pots.visible = ajar > 0.02;
+      pots.position.y = 0.07 + Math.abs(Math.sin(rattle * 14)) * 0.035 * rattle;
+      pots.rotation.z = Math.sin(rattle * 22) * 0.06 * rattle;
     }
   };
 }
