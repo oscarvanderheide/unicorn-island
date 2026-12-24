@@ -410,6 +410,9 @@ const plukAt = f => {
 /** the hug's drawings: how far she bends, how far she goes down on her knees, how far round her arm goes */
 const HUGS = { hugA: [0.1, 8, 0], hug1: [0.3, 8, 1.12], hug2: [0.36, 9, 1.2] };
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
+/** how many drawings she lies back in ('lig'), and how many her blanket comes up in ('bedL0' .. 'bedL19', then 'bedL') */
+export const LIG = 20,
+  QUILTS = 20;
 function rig(o, view, pose, f) {
   const s =
       f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
@@ -442,6 +445,24 @@ function rig(o, view, pose, f) {
       r.footF = [cx + 20 + L, o.hem - 10];
       r.handN = [cx + 27, sh + A * 0.86];
       r.handF = [cx - 8, sh + A * 0.9];
+    }
+    // lying back in bed, 'lig1' .. 'lig20' (set-huis.js): her card leans back, and on it her legs turn the other way about
+    // her hips, from straight out before her to straight down, so on the bed they stay where they lie
+    const lig = /^lig(\d+)$/.exec(pose);
+    if (lig) {
+      const u = +lig[1] / LIG,
+        a = (u * Math.PI) / 2,
+        l = L + 22 * (1 - u),
+        leg = ([x, y], n) => [x + l * Math.cos(a) - n * Math.sin(a), y + l * Math.sin(a) + n * Math.cos(a)],
+        to = (p, q) => p + (q - p) * u;
+      r.toe = u < 0.6 ? 1 : 0;
+      r.turn = a;
+      r.hipN = [cx + 6, o.hem - 8];
+      r.hipF = [cx - 2, o.hem - 12];
+      r.footN = leg(r.hipN, 3);
+      r.footF = leg(r.hipF, 2);
+      r.handN = [cx + to(27, 20), sh + A * to(0.86, 1)];
+      r.handF = [cx - to(8, 19), sh + A * to(0.9, 1)];
     }
     // down a slide: sitting, both arms in the air
     if (pose === 'whee') {
@@ -733,7 +754,16 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
 }
 
 /* ---------- pieces every view shares ---------- */
-const shoe = (g, col, [x, y], rx, toe) => piece(g, col, toe ? E(x + 5, y - 3, 7.5, rx) : E(x + 5, y + 6, rx, 7.5));
+const shoe = (g, col, [x, y], rx, toe, turn = 0) => {
+  if (!turn) return piece(g, col, toe ? E(x + 5, y - 3, 7.5, rx) : E(x + 5, y + 6, rx, 7.5));
+  // (lying back: turned about her ankle with her leg)
+  g.save();
+  g.translate(x, y);
+  g.rotate(turn);
+  g.translate(-x, -y);
+  piece(g, col, E(x + 5, y - 3, 7.5, rx));
+  g.restore();
+};
 /** the dress, a little A, with a band at the hem; a bought dress is another colour, the rainbow one is six strips */
 function dress(g, o, cx, wear, back = false) {
   cloth(g, o, cx, wear);
@@ -2180,13 +2210,13 @@ function kidSide(g, o, R, wear, eyes) {
     };
   const farLeg = straight(() => {
     piece(g, sk2, C(...R.hipF, ...R.footF, legR));
-    shoe(g, o.shoe2, R.footF, 12, R.toe || R.kneel);
+    shoe(g, o.shoe2, R.footF, 12, R.toe || R.kneel, R.turn);
     if (boy && !R.kneel) shortLeg(g, R.hipF, R.footF, true);
   });
   const nearLeg = straight(() => {
     if (wear.dress === 'piraat') pegLeg(g, o, R.hipN, R.footN, sk);
     else piece(g, sk, C(...R.hipN, ...R.footN, legR));
-    if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel);
+    if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel, R.turn);
     if (boy && !R.kneel) shortLeg(g, R.hipN, R.footN, false);
   });
   if (on) tail(g, cx - 18, o.hem - 14, 1, on);
@@ -2551,8 +2581,8 @@ function coverEye(g, col, skin, sh, cx, hy, s) {
    (Oscar: the blanket "should be more like its part of the character", and the 3D pillow swallowed her head.) She is drawn
    from the front and the card is laid on its side; 'bedL': the bed's mattress is to the drawing's left (the pillow lies
    there, under her head), 'bedR' the other way. Her blanket goes from her chin to past her toes. While she pulls it up
-   (getting into bed, set-huis.js) it is drawn part way: 'bedL0' no blanket yet, 'bedL1' over her legs, 'bedL2' to her
-   tummy, then 'bedL' up to her chin; the same for 'bedR'. */
+   (getting into bed, set-huis.js) it is drawn part way: 'bedL0' no blanket yet, 'bedL1' .. 'bedL19' a little further each,
+   then 'bedL' up to her chin; the same for 'bedR'. */
 const QUILT = { anna: ['#EF9FB8', '#F8C6D6'], fenna: ['#EFCB58', '#F7E29A'] };
 function pillow(g, o, cx, d, col = '#FBF5EA') {
   const hy = o.headY,
@@ -2753,7 +2783,7 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
   if (wear?.dress === 'piraat') wear = { ...wear, head: 'piraathoed' };
   if (pose === 'mri' || pose === 'mriCoil')
     return scanPatient(g, dollOf(who, look), wear || NONE, eyes, pose === 'mriCoil');
-  const bm = /^bed([LR])([0-2])?$/.exec(pose || ''),
+  const bm = /^bed([LR])(\d+)?$/.exec(pose || ''),
     bed = bm ? (bm[1] === 'L' ? 1 : -1) : 0,
     nap = pose === 'napL' ? 1 : pose === 'napR' ? -1 : 0;
   // asleep on the castle's floor after the feast: as in bed, on a red velvet cushion, with no blanket
@@ -2769,7 +2799,7 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
       R = rig(o, 'front', 'stand', 0);
     pillow(g, o, R.cx, bed);
     kidFB(g, o, R, wear || NONE, eyes, false);
-    const part = bm[2] === undefined ? 1 : [0, 0.45, 0.75][+bm[2]];
+    const part = bm[2] === undefined ? 1 : +bm[2] / QUILTS;
     if (part) quilt(g, o, who, R.cx, bed, part);
     return;
   }

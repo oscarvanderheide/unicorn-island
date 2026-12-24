@@ -2109,7 +2109,17 @@ function makeFigure(name, spec0) {
     }
   };
   /** one drawing of a pose made ahead */
-  fig.prime = (i, ps) => tex('side', i, ps, 'open').image;
+  fig.prime = (i, ps, v = 'side') => tex(v, i, ps, 'open').image;
+  /** her pose drawn this very frame, all of it, not at the next stop-motion tick: for a movement that has to run smoothly */
+  fig.drawNow = () => {
+    fig.eyes = fig.asleep ? 'shut' : fig.eyes;
+    fig.setFrame(0, fig.view);
+    fig.sitY = seatDrop(fig);
+    fig.bob = fig.tilt = 0;
+    pose.position.y = -(fig.sink || 0) - fig.sitY;
+    pose.rotation.z = 0;
+    mesh.scale.x = fig.view === 'side' ? fig.face : 1;
+  };
   /** make the standing frame and the walk of every view ahead of time: at once (now) or a few per frame */
   fig.warmUp = now => {
     for (const v of Object.keys(views))
@@ -2174,6 +2184,12 @@ function makeFigure(name, spec0) {
   return fig;
 }
 const fig = (name, k) => makeFigure(name, FIGS[k]);
+/** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
+function seatDrop(f) {
+  return f.kid && /^(sit|ride|lig\d+)$/.test(f.poseName || '')
+    ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
+    : 0;
+}
 /** the unicorn flutters in a bow to (x, z), over what is in between */
 function flutter(x, z) {
   if (uniLeap || uni.busy || uni.away || ride.on) return;
@@ -9076,10 +9092,7 @@ function frame(now) {
                     : 0,
           f.view
         );
-        f.sitY =
-          f.kid && (f.poseName === 'sit' || f.poseName === 'ride')
-            ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
-            : 0; // sitting, she sits on the ground
+        f.sitY = seatDrop(f); // sitting, she sits on the ground
         // (`f.tired`, 0 to 1: she trudges, and standing still her whole body goes up and down while she gets her breath back)
         const tired = f.tired || 0;
         f.bob = f.walking ? (1 - Math.abs(sw)) * 0.045 * (1 + 0.6 * tired) : 0;
