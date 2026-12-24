@@ -513,6 +513,8 @@ export function foldingCake(S, x, z, bearAt, mama) {
     riders = riding();
     for (const q of riders) {
       settle(q.f);
+      // (the floor under them is gone from now on, and the first step down comes a frame later)
+      q.f.floatY = q.f.y;
       q.off = false;
       q.at = [q.f.x - cx, q.f.z - cz];
       q.f.view = 'front';
