@@ -1,6 +1,6 @@
 ---
 name: placing-things
-description: Where anything on an island goes, and what it stands next to. Load it EVERY time something is added to, moved on or taken off an island, even one animal, person, building, tree, lamp, prop, toy or flower patch, also when the request is only "add a goat", "put a swing somewhere" or "make this corner nicer", and when a place feels random, messy, empty, dull, too dark, disconnected or crowded. It makes an area read as a farm, playground, harbour or garden that someone keeps, instead of a bunch of things on a lawn. island-design covers how an island unfolds; this covers what stands where, and why.
+description: Where anything on an island goes, and what it stands next to. Load it EVERY time something is added to, moved on or taken off an island, even one animal, person, building, tree, lamp, prop, toy or flower patch, also when the request is only "add a goat", "put a swing somewhere" or "make this corner nicer", and when a place feels random, messy, empty, dull, too dark, disconnected or crowded. It makes an area read as a farm, playground, harbour or garden that someone keeps, instead of a bunch of things on a lawn. island-design covers how an island unfolds, characters-and-objects what a thing looks like and does; this covers what stands where, and why.
 ---
 
 # Real places: every thing stands where someone put it
@@ -18,6 +18,17 @@ Oscar, in his words:
 - "you hardly did anything to do design" (said of a first try that only moved the same things round).
 - "i dont like randomly placed stuff just to fill up the space."
 - "we gotta think like i dunno professional decorators. how to group things."
+
+## Think like a designer
+
+You are laying out a place, not filling a map. Ask what belongs together in the real world: what does a farm look like, a town square, a harbour? Why is it like
+that there? Then ask what this island's place is for, on its page (`docs/islands/<set>.md`, "How it feels"): a farm yard may bustle, the top of the dune
+may not hold one single thing.
+
+- **What do you see first**, coming in? Choose one thing for that, and let the rest lead to it or stand back.
+- **Big, middle, small.** One big shape carries a group, a few middle ones support it, the small things lie at their feet.
+- **What can go?** Taking away is designing too. An empty corner is no reason to add anything.
+- **It is not finished when it fits, but when it could not stand anywhere else.**
 
 ## Before you place anything
 
@@ -85,11 +96,16 @@ him that sketch first unless he has said to go ahead.
   leave at a slant. No ruler lines, no square crossings, and no even wave either ("the paths ... feel too straight, not natural").
 - **A fence shuts something in or out.** It runs from something to something and has its gate where the path is. Think
   about who is inside: people and visitors stay outside a pen unless they work there, and animals can get out by the gate.
-- **Big enough for its use.** The girls are 1.2 and 1.38 tall; measure by them. A hammock's trees carry a hammock; the
+- **As big as it really is beside the girls**, and big enough for its use. The girls are 1.2 and 1.38 tall; measure by them. A hammock's trees carry a hammock; the
   bigger sister fits through a door; a kite stands on the very top of the hill; a swing has its whole arc free.
+  Never bigger only because a finger has to hit it: the mud tub made that way "feels really out of place such a large tub".
 - **Things that work together face each other**; people face what they do and, as far as that allows, the camera. The
   camera mostly looks north, and most props show one front, to the south. So put what serves a spot north of it or beside
   it (the shed behind the yard, its door onto it), and check in the code whether a prop can be turned.
+- **Houses stand loosely, at angles**, doors to the place they share. A straight row seen from her door is a wall of backs ("looks miserable").
+- **Hard to see? Clear what is behind it** before you move it or make it bigger: the washing line was fine once no flowers stood behind it.
+- **Nothing lies on a raised patch of its own** unless it has a reason to: boards lie on the sand, beds in the lawn.
+- **Between the camera and her stands nothing tall**: check from the area's ordinary shot, also what a row hides behind it.
 - **Air.** A yard is mostly open ground. Big things (a house, a barn, a shed, a well, a long table) stand several steps
   apart, with lawn or bare earth between their cards as the camera sees them, not merely between their footprints on the
   map. If an area gets a new building or anything wide, grow the land with it: an island can always be pushed out. Judge it
@@ -141,6 +157,8 @@ worked in, not its neighbours; short, and as it is now, not what changed:
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
+
+If what there is to do there changed too, change "Just to play" on the same page, and the row in `docs/characters.md`.
 
 ## Worked example: the village gardens (2026-12-21)
 

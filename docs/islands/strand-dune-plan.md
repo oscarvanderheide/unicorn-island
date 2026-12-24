@@ -1,40 +1,32 @@
 # The west dune and the fishing pier
 
-**Since 2026-12-22** the way is shorter (Oscar: "can we make the jetty shorter?"). The jetty ends at the fisherwoman, x -23.7.
-At x -20.7 the stair starts straight away and climbs south along the dune's back to the lookout: about 32 steps from the
-bridge to the sand instead of 45. The south leg, the bend round the dune and its west approach are gone.
+**Since 2026-12-24** the way climbs towards the open sea. Oscar did not want the camera to "sort of rotate all around us"; the
+climb "really close behind us" and a bit tired; at the top "this beautiful, amazing view of the sea" that gives calm, with
+"dune on both left and right side" and the waves never "from the side". And no "double stairs on the dune. we need to extend
+the jetty and come up from the other side" (a first version climbed west from x -13.4, beside the stair down).
 
-- **Camera** (2026-12-24, Oscar: it "sort of rotates all around us. I don't like it. Not at all"): since the stair climbs south
-  the camera had to go from the jetty's side (it looks north) to behind her back, and went 203 degrees round and then part of
-  the way back. Now it turns 132 degrees (`CLIMB`), once, in the first half of the stair, comes in close over her right
-  shoulder and keeps that side over the top. She climbs slower (`S.slow`), slowest near the top; down she walks as ever.
-  What is left: at the foot of the stair it still comes round from her front, since she walks towards the camera there.
-  Only another route can take that away (below). Film it: `tests/t-strand-climb.mjs` (`SHAPE=laptop|phone`, `BACK=1`).
+- **The way:** the jetty runs on to x -28.4 (the fisherwoman at its end, as before); at x -24.5 (`XT`) one stair climbs south in a
+  hollow between two shoulders of sand to the first top (place `view`), from where only sea shows, no island. Then nearly
+  level boards east along the crossing to the lookout, and the stair down to the beach. From the beach only that one shows.
+- Claude read "the other side" as the north-west, looking south. Straight up from the west, looking east, she would see the bar and the
+  lighthouse first. Oscar was told and can still choose that.
+- **The dune:** the old ridge as it was, and a west part (`west`, `rim`, `D2` in set-strand.js); the island's sand goes out to x -29.5.
+- **The way on, left out of the ocean view.** Oscar (2026-12-24) loves the walk up, the look at the sea, and then the reveal of the busy
+  beach, but "it might be a little bit difficult for my kids to see that they need to walk left". So the left shoulder slopes down before the
+  crossing and has no marram there: its boards and rails show from the first top. The dune on the left is a round top *behind* the boards
+  (`hump`). And once she has her breath back and has looked for a few seconds, one of the four gulls lands on the rail to the left, hops one
+  post further, and flies off (`guide`, toy `wijzer`); again some 11 seconds later. A tap on it there takes her to the lookout. The camera does nothing.
+- **Camera:** 0 on the jetty, round behind her from x -15.5 to the first half of the stair (yaw 3.0), back to 0 on the way to the beach.
+  About 350 degrees in all, at most 64 a second (before 2026-12-24: 406 and 117; the version beside the stair down: 205 and 48).
+  `lay(...)` in `step` blends the lenses by where she is. `mist` in a lens is sea mist.
+- **Tired:** `S.slow` and `S.girl.tired` (0 to 1, paper.js): she trudges, and at the top her body goes up and down some seconds.
+- **The sea** has two sets of rows (`turnedSea`, `seaFacing` in paper.js): the second runs north to south and rises when the camera looks
+  east or west, as the first sinks. Every row has its own rhythm, else the crests join into long slanting lines. For every island.
+- **Taps** (`S.levelWay`): four stations with a flight between every two; a tap on a flight or the sand beside it takes all of it.
+- **Tests:** `t-strand-climb.mjs` films it and measures the turning (`WAY="-17,-12.25 -24.5,-12.25 -24.5,-1.7 -14,-1.7"`),
+  `t-strand-walkpics.mjs` and `t-strand-view.mjs` shoot it, `t-paper-dune.mjs` taps the way (`STEP=dune`, `STEP=back`), `t-strand-wayleft.mjs` waits for the gull and taps it.
 - **On the jetty** (`game/pierplay.js`, Claude's ideas): a rod in a bucket (tap: she casts; a tap when the float dips hauls up a
   fish, a boot, a starfish or the seal; a tap far away puts the rod back), three loose planks, fish that leap over before her.
-
-### Proposal, not built: climb towards the open sea (2026-12-24, Claude's, waits for Oscar)
-
-Oscar wants the climb close behind her, a bit tired, and at the top "this beautiful, amazing view of the sea" with gulls and
-calm; now the first thing she sees there is the lagoon and the whole beach, "a little bit overwhelming".
-
-- **The way:** leave the jetty at about x -13.4 (between the crabbing boy and the rod, before the fisherwoman, who stays a
-  detour), a fenced plank path south onto the sand, one bend, and up the dune **westward** at about z -7, in a hollow between
-  two shoulders of sand. Then south along the crest to today's lookout, and today's stair down east to the beach.
-- **Camera:** 0 on the jetty, a quarter turn at the most (to 90-100 degrees, behind her) in the bend, never in front of her.
-  Along the crest it looks at the sea past her; down the last stair it eases back to 0. The way back is the same, mirrored.
-- **What she sees:** climbing, only sand, marram and sky. On top open sea, horizon, sky and a few gulls: the lagoon, the bar and
-  everybody are behind the camera. The beach comes second, while she goes down.
-- **Cost:** the island is not turned and nothing on the beach moves, but the dune's north half is reshaped, the old north stair
-  goes, rails close the new path off from the kite's mound, and the two palms there may have to move out of the camera's way.
-  The rod, the crabbing boy and the tests that know `stair` and `bend` need a look.
-- **Tried** in a rough version on the local branch `task/dune-view` (not on main). Pictures from it, in order: climbing, the last
-  steps, the first top, going down: [laptop](strand-climb-laptop.jpg), [phone](strand-climb-phone.jpg). Over the whole way the
-  camera turns 210 degrees in all, at most 44 a second (today 279, at most 104), also on the way back.
-- **Learned there:** the village lies north-west and the traffic island south-west of the top, so open sea shows only between
-  them (yaw about 1.75) and a light sea mist has to fade them. The two palms on the kite's mound stand before the camera and
-  must move. Still wrong: the end of the jetty shows on the right while she climbs (a higher shoulder of sand there), taps on
-  the slope do not work, no puffing yet.
 
 The map and the notes below are of 2026-12-20; the jetty's west and south parts in them are no longer there.
 

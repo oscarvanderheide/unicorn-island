@@ -113,10 +113,10 @@ export function rolling(r) {
 export const RUN = {
   r: 0.115,
   crates: [
-    { x: -5.95, w: 1.2, h: 0.4 },
-    { x: -4.62, w: 1.2, h: 0.4 }
+    { x: -5.35, w: 1.2, h: 0.4 },
+    { x: -4.02, w: 1.2, h: 0.4 }
   ],
-  crateZ: 11.0,
+  crateZ: 10.4,
   full: 8
 };
 /** the three sides of a crate (felt a little higher than drawn, or the fifth would roll out over the low side) */

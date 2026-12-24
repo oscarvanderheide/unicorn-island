@@ -1,4 +1,14 @@
-# The snow island (`sneeuw`): inventory and brief
+# The snow island (`sneeuw`)
+
+## How it feels
+
+A holiday: Christmas, sheltered in a snowy hollow, with the whole day to play. (Claude's wording; Oscar has not described
+this island yet.) It is a bonus for whoever can fly: no story, nothing to solve.
+
+## What the girls can do here
+
+No story beats. Find the lost presents for Santa and visit his house, ride the sleigh, throw snowballs with her sister, build up the
+snowman, slide on the ice with the penguins, light up the reindeer. *Deep tracks stay behind in the snow.*
 
 Map: `SETS=sneeuw node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). Copies as of 2026-12-01 are next to this file:
 `sneeuw-map.jpg` and `sneeuw-map-labels.jpg` (before), `sneeuw-map-rebuilt.jpg` (after). The map is in the world's

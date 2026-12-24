@@ -6,7 +6,7 @@ The last island should feel like a whole adventure before the girls even touch t
 
 ## How to work from this plan
 
-Read the [game decisions](../PLAN.md), [story](../plan/story.md), [map guide](README.md) and [island-design](../../.claude/skills/island-design/SKILL.md). Use [adventure-progression](../../.claude/skills/adventure-progression/SKILL.md) for the map below, [puzzle-design](../../.claude/skills/puzzle-design/SKILL.md) for each challenge and [physical-toy-design](../../.claude/skills/physical-toy-design/SKILL.md) for working toys. Review play with [independent-playtesting](../../.claude/skills/independent-playtesting/SKILL.md) and appearance with [paper-look](../../.claude/skills/paper-look/SKILL.md).
+Read the [game decisions](../GAME.md), [story](../plan/story.md), [map guide](README.md) and [island-design](../../.claude/skills/island-design/SKILL.md). Use [adventure-progression](../../.claude/skills/adventure-progression/SKILL.md) for the map below, [puzzle-design](../../.claude/skills/puzzle-design/SKILL.md) for each challenge and [physical-toy-design](../../.claude/skills/physical-toy-design/SKILL.md) for working toys. Review play with [independent-playtesting](../../.claude/skills/independent-playtesting/SKILL.md) and appearance with [paper-look](../../.claude/skills/paper-look/SKILL.md).
 
 Work one playable piece at a time. If something is too ambitious, show Oscar the specific difficulty and discuss alternatives before cutting a feature or changing how it plays. No silent simplification. In particular, keep the actual steering, working mechanisms, alternative solutions and consequences of wrong ideas. A pretty film of the intended solution would lose the game.
 

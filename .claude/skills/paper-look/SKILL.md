@@ -33,6 +33,9 @@ Checklist (each line is something Oscar has caught himself):
 - **The picture as a whole.** Busy blobs in the soft-focus foreground; a toy's spot so tight she covers it; an empty stretch that reads as unfinished.
 - **Thought bubbles** in a shot: do the small puffs lead to the thinker's head?
 
+Afterwards, yourself: read "How it feels" on the island's page and look at the shots once more. Is that what you feel? The reviewer does not get that page
+beforehand.
+
 ## 3. Check, fix, shoot again
 
 The reviewer can be wrong: look at each shot it names yourself before you act. A thing that belongs nowhere is fixed with the `placing-things` skill, not by nudging it. Fix what is real, shoot those places again (`PLACES=`), and look. Then tell Oscar in a line or two what the look found, what you fixed, and what you left and why.

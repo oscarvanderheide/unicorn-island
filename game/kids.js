@@ -582,6 +582,20 @@ function rig(o, view, pose, f) {
       r.elbowN = [cx + 5, sh + A * 0.5];
       r.bent = true;
     }
+    // "come and look!": her near arm out before her, its hand going out and curling back to her (wenk0, wenk1), and her other
+    // arm pointing behind her at what there is to see (set-hol.js)
+    if (pose === 'wenk0' || pose === 'wenk1') {
+      const back = pose === 'wenk1';
+      r.elbowN = [cx + 13 + A * 0.85, sh + A * 0.2];
+      r.handN = back ? [cx + 13 + A * 1.1, sh - A * 0.72] : [cx + 13 + A * 1.6, sh - A * 0.25];
+      r.handF = [cx - 12 - A * 1.05, sh - A * 0.05];
+      r.bent = true;
+    }
+    // pointing at something up on a wall before her
+    if (pose === 'wijs') {
+      r.handN = [cx + 13 + A * 1.15, sh - A * 0.5];
+      r.bent = true;
+    }
     if (pose === 'up') {
       r.handN = [cx + 13 + A * 0.9, sh - A * 0.7];
       r.handF = [cx + 4 + A * 0.9, sh - A * 0.6];

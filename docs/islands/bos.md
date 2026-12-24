@@ -1,10 +1,58 @@
-# The forest (`bos`): a wood to walk through
+# The forest (`bos`)
 
-Map: `SETS=bos node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). `bos-map-wood.jpg` is the map as of 2026-12-02.
-The map is in the world's measure; `set-bos.js` uses its own: world = set + (2.04, -34.25). Coordinates below are the
-set's own.
+## How it feels
 
-**2026-12-19: redone as rooms in a thick wood, with two coves: `bos-rooms-plan.md` (built; it says what changed from the plan). Later that day the island grew by a third, two sleeping birches bowed over the glade's way out took the place of the three sleepy trees (they stand up at the waking), and the harpist got his own place by the fairy ring where the animals come to listen (the plan's first section).**
+A place where you can feel lost without it being scary (Oscar, 2026-12-24). Thick wood on all sides, a clearing you did not
+expect, somebody living there, and then trees again. The signpost by the old beech is what guides you through: you really
+need it, so it has to be right.
+
+- **By day** it is wondering what is round the next tree. **By night**, later in the game, she walks it again with a lantern
+  in her hand, and it is magical: fireflies, glowing toadstools, a fox's eyes, an owl calling from the dark.
+- **Keep it so:** trees from shore to shore, no lawn left over, no drawn paths (Oscar: "it will help to make it feel more like
+  they have to explore. and it will give the signposts more purpose"). Dark is cosy here, never threatening: whoever lives in
+  the dark is friendly and a bit silly.
+- A tree in front of her stays where it is; trees that vanish were turned down. No building stands between the camera and
+  her. No invisible walls: where she cannot go stand more trees.
+
+## The story here
+
+Bubble = what is in the thought bubble.
+
+1. **The forest asleep.** She comes into a closed glade. Two birches bend over the only way out, asleep. The harpist's harp has
+   lost its strings. *Bubble, the harpist (when she comes to him or taps him): his harp whole again.* She plays the five
+   coloured toadstools of the ring, each gives a string, and he plays. The birches stretch and stand up straight.
+2. **The signpost** in the beech's clearing: pictures of the cave, the witch's house, the treehouse and the cabin, pointing the way as
+   she sees it.
+3. **The egg's cave.** Three rooms, one puzzle each: the picture on the stone, the ball that has to roll into its hollow, the
+   stones that turn so the water reaches the flower. Then the egg in its nest. It hops along behind her from now on.
+4. **The drawing on the cave wall.** Her sister beckons. A red way runs from the cave to the top of the mountain.
+   *One bubble over both: the pumpkin on the bridge. Then "..." over each: they do not know what to do about it yet.*
+5. **The witch** comes flying in on her broom, glad about the egg. *Bubbles, both girls: the pumpkin. The witch: "...", then aha,
+   then three, one at a time, each with who has it:* the red mushroom (the piglets), the tiniest acorn (the squirrel in the
+   treehouse), the smallest button (grandma, in [the village](dorp.md)). None of these can be found before she has asked.
+6. **The potion.** All three in the pot. Off to the pumpkin.
+
+Later, with the baby unicorn:
+
+7. **One feather is not enough.** With the parrot's feather to the witch. *Bubbles, the girls: mama, and the baby plopping down.*
+   She tries, the baby gets two tiny wings, wobbles, plops. *Bubbles, the witch: the owl with its feather by night, then the gull.*
+8. **The owl, hide and seek by night.** By day she sleeps. *Bubble, she: the moon.* By night the girl has her lantern; the owl hides
+   four times, just out of the picture, and peeks and hoots; then home to a hollow tree where the owlets come out. Her
+   feather rocks down.
+9. **The wings.** With all three feathers to the witch: coloured steam, wings, and the first flight straight from there. After that:
+   *bubble, the baby: the castle's tower with the stars over it.* On to [the castle](kasteel.md).
+
+## Just to play
+
+- Leaf piles to jump in, puffballs, ferns that swish, bluebells that ring, berries that stain her footsteps.
+- The harpist's concert: animals come and sit round her. The picnic, where they come one by one.
+- Hide and seek with her sister round the beech. The treehouse and the zipline to the village.
+- One bug in every clearing, each with its own trick; the fox and the mouse; the boars; the fawn that comes along.
+
+Who does what when touched: [characters.md](../characters.md). How the rooms were made:
+[bos-rooms-plan.md](bos-rooms-plan.md) (built, newest layout), [bos-harp-plan.md](bos-harp-plan.md) (the waking; older).
+
+Older layouts and inventories: [history/bos.md](../history/bos.md).
 
 ## Areas now
 
@@ -34,87 +82,6 @@ of its own standing there. No second one in any of them: finding the next is the
 - **Leaves under pines**: the leaf piles in the glade and the nook, and no leafy tree near either. In the nook they are the hedgehog's bed; in the glade they are nobody's.
 - **The boars** have no mud or mother, **the cabin** nothing that says who lives there: nothing is wrong there, but either could be any clearing.
 
-## Why again
-
-The first layout (2026-12-01, "a dark pine wood with sunny rooms") kept the trees away from every camera, so the middle
-of the island became open lawn with trees round the edges. Oscar played it: "not too happy about the forest. there's a
-lot of empty space. doesnt really feel like a forest. the idea is to discover things walking through the trees. the tree
-with the road signs also isnt really in a central area. this needs a redesign".
-
-## Brief
-
-**Idea: a wood to walk through.** Trees from shore to shore. The trails wind between the trunks like tunnels. Everybody
-who lives here has a small clearing of their own off a trail, glimpsed between the trunks and found by walking.
-
-**The camera:** a tree between the camera and her stays where it stands; she is hidden behind it a moment (Oscar,
-2026-12-02: trees disappearing, "dont fucking do that"; the rule that took them away is gone from the game). So plant
-the camera's side with care: thin there, so she is found again a step later. At the oak the camera stands low on the
-grass, and the spot where it stands is kept open.
-
-**Landmarks:** the old silver beech with its signpost in the middle, the cave's rock (north), the big oak with the
-treehouse (east), the witch's lilac house (west), the log cabin (deep in the east wood). The witch's house, the cabin
-and the cave each have their own part of the wood (Oscar: "the witch house, wood cabin and cave are like too close").
-They are 34 (witch to cabin), 16 (cabin to cave) and 19 (witch to cave) steps apart, with trees all the way between
-them; before they were 6.6 and 13 apart, nearly in a row.
-
-**No building between the camera and her:** a tree in front of her is taken away, a house is not. So every building
-stands with nothing she walks to north of it: the cabin north of the east trail with its door onto its own side trail
-(in the south-west it stood between the camera and the west trail), the witch's house at the west trail's end, the rock
-at the back, the oak at the east end.
-
-**Trails**: since 2026-12-02 none is drawn. Oscar, choosing from the mock-ups in `trailmock.js`: "no paths for the
-forest. it will help to make it feel more like they have to explore. and it will give the signposts more purpose". The
-trees still keep off these lines, so they are gaps through the wood that the signpost by the beech points along
-(`?trail=now` shows the old trodden earth with its mossy rim, `?trail=<kind>` the other mock-ups). Every one goes from
-somewhere to somewhere:
-
-- **The main trail:** the bridge → north through the wood → the beech, in the middle where the trails meet.
-- **To the cave:** the beech → north-east, bending back to the cave's mouth. Straight north she walked behind the
-  beech's crown.
-- **West:** the beech → west through the wood → the witch's garden.
-- **The boars:** the boar piglets' own trail, north out of the west trail into the deep wood, a dead end where they root.
-- **The bluebells:** a little trail south-west out of the west trail, a dead end in a glade of bluebells (and a butterfly).
-- **The cabin:** a short trail north out of the east trail, up to the cabin's door.
-- **East:** the beech → east past the fawn's clearing → the glade under the oak. From there a little trail goes on to
-  the harpist, tucked away by the shore.
-- **The fairy ring:** a little trail east out of the main trail, a dead end at a ring of toadstools in the wood.
-- **The jetty:** north past the hedgehog's nook → the witch's pot.
-- **The landings:** the bridge and the jetty land in notches with two treads of their own wood, and the trail starts as
-  wide as the planks (as on the meadow).
-
-**Clearings** (`CLEARINGS`: no tree stands in one; the small ones are laid in a lighter green): the beech's ring and its
-two bushes, the cave's mouth, the cabin, the witch's garden, the hedgehog's nook, the boar piglets, the picnic (off
-every trail between the rock and the fawn, in a wide sunny glade with trees round its edge: Oscar wanted it "within the
-forest in some area surrounded by trees not with paths", and then "in some sort of open spot"), the fawn's, the squirrel's round tree, the oak's glade, the harpist's, the bluebells, the fairy ring.
-
-**Height:** three low mossy banks at the back, as before (the cave's rock sits in one); the tallest pines stand there.
-The pines get smaller towards the south shore, the camera's side.
-
-**Trees:** a jittered grid about 1.6 apart over the whole island. A tree stands wherever a spot is free: not on a trail
-or within 0.6 of one, not in a clearing, not on a bank's edge, not in front of a door, not on the bridge's landing, not
-on the spots the tests stand her on. That makes about 190 pines.
-
-- **Two kinds of pine, for the phone.**
-  - Only a pine standing just south of a spot where she walks or stands is a tree of its own: within 3.8 south of a
-    trail's or a clearing's outline and 1.2 to either side. That is about 85 of them; a shot takes one away while it
-    stands in front of her, and a tap shakes it.
-  - All the others (about 105) are plain cards in one piece (`deepWood`, cardfield.js, one draw). They never stand
-    between the camera and her.
-- **Draw calls** (`__p.stats()`):
-
-  | Where                     | Before the wood (main) | All pines loose | Now |
-  | ------------------------- | ---------------------- | --------------- | --- |
-  | Start                     | 338                    | 490             | 368 |
-  | Crossing                  | 323                    | about 360       | 336 |
-  | Picnic                    | 308                    | about 330       | 310 |
-  | The village from her door | 406                    | 394–410         | 394 |
-
-**Floor:** fern beds and leaf carpets among the trunks, fairy rings in the shade, bluebells in their own glade, by the
-fairy ring and on the picnic's back rim. None stand in front of the witch.
-
-**What stayed:** every toy, place name, camera, coin and test spot. They moved only with what they belong to: the beech's
-places and camera, the cabin and its squirrel (now in the east wood), the picnic, the boars' place.
-
 ## Forest walk, 2026-12-20
 
 The crossing has two hiding bushes. The other berry bushes grow by the bluebells and the oak. Each bush has seven berries in rainbow colours.
@@ -122,26 +89,6 @@ Ferns grow in small groups among dense pines, clear of the paths and lawns.
 The five coloured toadstools are solid and play by tap. The little bluebells still ring as she passes.
 The fallen log doubles as a seat outside the owl game. The woodpecker drums on the cabin tree.
 The fawn, hedgehog and two squirrels follow the paths to the picnic.
-
-## What is where (set coordinates)
-
-| What                                       | Where                           | Hangs on it                                                                                 |
-| ------------------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------- |
-| The village's bridge                       | lands at (8.2, 11.7) in a notch | place `start`; `t-paper-cross`                                                              |
-| Jetty of round logs                        | (-17.7, 10.2) in a notch        | the boat; play `boat`                                                                       |
-| The old beech, ring, signpost, two bushes | (-0.5, 0.8)                     | hide and seek; places `crossing`, `clearing`; camera `kruispunt`; story `crossing`          |
-| The cave's rock and its mouth              | (3.1, -7.9)                     | door to the egg's cave; the owl; camera `grot`; place `grot`; play `egg`; `t-paper-owlfind` |
-| The log cabin                              | (18.6, -5.4)                    | the workshop; place `atelier`; play `cabin`                                                 |
-| The witch's house and pot                  | (-15.6, -3.2)                   | potion, wings; place `witch`                                                                |
-| The hedgehog's nook                        | (-16.8, 2.6)                    | place `nook`; play `animals`                                                                |
-| The boar piglets                           | (-10.4, -6.6)                   | the red mushroom; place `zwijn`                                                             |
-| The picnic                                 | (8.8, -5.6)                     | place `picnic`; `t-paper-sisters`, play `forest`                                            |
-| The fawn's clearing                        | (12.2, -2.0)                    | places `orchard`, `hert`                                                                    |
-| The big oak and treehouse                  | (24.0, -1.0)                    | camera `eik`; place `oak`; play `treehouse`                                                 |
-| The harpist                                | (26.6, 5.4)                     | place `harp`; play `music`                                                                  |
-| Bluebells glade, fairy ring                | (-12.2, 5.6), (13.6, 6.3)       | flowers to pick; a butterfly                                                                |
-| The owl's hiding places                    | a pine at (-0.3, -3.6), a log beside the west way, a pine by the witch's garden, a fern by the way to the nook | `OWL_HIDES`; hide and seek by night (`owlseek.js`); `t-paper-owlfind` |
-| The owl's nest: an old hollow tree         | (-5.4, -9.7) in a nook of pines | `NEST`; owlets; the owl's feather                                                           |
 
 ## 2026-12-17: taken out, fixed
 
@@ -166,6 +113,7 @@ Oscar: "the puzzles in the cave are also ... well ... too stupid. we can be more
 - **Room 1, the picture on the stone** (`holpuzzle.js`): a stone stand at the room's back, a slab on top with an old picture worn faint on it. A tap: she walks up beside it and a paper sheet opens over the game (as the mirror's): the stone's face on the left with the picture faint and each piece's outline pressed in, the four jigsaw pieces of the picture lying about on the right (the egg in its nest on a hill under the moon: what lies at the cave's end). Drag a piece near its own place and it clicks in; anywhere else it stays where let go. A piece in shows on the slab in the room too. All four in: the picture glows, three notes, the sheet closes by itself, the vines lift. Closing: the green tick (what is in stays in), a tap beside the sheet, Escape. A loose piece wiggles now and then as a hint.
 - **Room 2, the ball**: a flat paper disc standing up to the camera, turning as it rolls. Not a wall any more (the stone was one, and she slid round it, so neither walking into it nor a tap ever pushed it; the egg test's known failure): walking into it shoves it the way from her middle to its middle, it rolls on and slows, bounces softly a little short of the walls, and the plate is a hollow that catches it when it rolls near. A tap on it: she walks into it on the line from where she stands, so a finger aims it by where she stands. Real physics (my choice): aiming is the skill.
 - **Room 3, turning stones** (my choice; the three stones to lift aside were three taps in any order, the mushrooms again): the groove from the spring to the bud is cut in three places, and in each gap lies a round stone set in the floor with its own bit of groove, bent or straight. A tap turns one a quarter round. The water runs as far as the bits join up: where they do not it stops at the edge and pools, and that stone jiggles; a stone that takes it in but leads nowhere fills and spills over its edge. All three right: the water reaches the bud, it drinks and opens. Solved by watching the water, in at most six taps from the start.
+- **The last room's wall** (2026-12-24): behind the nest the old drawing of the islands, with the red way to the mountain (`mural.js`; `docs/plan/story.md`, "The drawing in the cave").
 - A save from after the egg finds all three solved, as before (`openAll`). The coins are still `hol0` to `hol2`.
 - Tests: `t-paper-play.mjs` `ONLY=egg` (real drags on the sheet, keys and taps on the ball, taps on the stones), `t-paper-holways.mjs`.
 
@@ -181,11 +129,17 @@ Oscar: "the puzzles in the cave are also ... well ... too stupid. we can be more
 - **Planting:** nothing grows before a door or where something is done (a squirrel's tree stood before the cabin's door).
 - **Films and potion:** the gift film no longer lurches the camera on its first frame; the potion pours from the open bottle's mouth at the hat and the pumpkin; a potion shows beside the coins until the pumpkin has shrunk.
 
-## From the plan
+## 2026-12-22, evening: Oscar's second play-through
 
-Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+- **Berry footsteps** last three times as long. **The hiding bushes** are young firs in the pines' own paper.
+- **The cave's way out** is in the left wall of the first room, seen through its opening. No arrows anywhere (Oscar).
+- **The cave's camera** turns softly (`soft: true` on a shot, paper.js).
+- **Caterpillars** (mine to draw, his to ask); since 2026-12-23 one bug to a clearing, each with its own trick (`bosbugs.js`).
+- **Picnic:** the girls sit further apart, eating is slower, the animals walk round the cloth.
+- **Potion:** flat paper drops, a slower pour at the hat; the bottle goes round the pumpkin in an arc.
 
-### The owl: hide and seek by night (Oscar, 2026-12-03)
+**2026-12-23, hide and seek:** the beech's clearing has five hiding bushes (leafy shrubs, `crossing.js`): the two at the back and three more round its edge (`FAR` in `set-bos.js`), south-east, south-west and west.
+## The owl: hide and seek by night (Oscar, 2026-12-03)
 
 "the owl game in the night to get its feather is weird as fuck. it should be like hide and seek. we interact with the owl
 and it flies off outside of the screen (but not to far) and then it hides somewhere s.t. we can only see part of its body.
@@ -228,7 +182,7 @@ spot." Built that day (`owlseek.js`, replacing `owlHoots` in feathers.js; placed
   the island's map (nothing runs into each other). Not checked: the sounds by ear; the companion fawn or the baby
   standing in front of a hiding place (they follow her and can; a tap on them then does what it always does).
 
-#### Harder, and the owlets a surprise (Oscar, same day)
+### Harder, and the owlets a surprise (Oscar, same day)
 
 "the weird tree log with spikes in front of the cave is ugly and serves no purpose. the hide and seek game is a little bit
 too easy. the baby owls are already visible before strating the game. they should only become visible after the owl is
@@ -248,18 +202,3 @@ the baby owls reveal themselves. and then we get the feather."
   cleared when a figure's material goes back to the pool; `renderer.localClippingEnabled` in paper.js).
 - Checked: `t-paper-owlfind.mjs` (all ok: no owlets before, a shot of every hiding place hidden and peeking at 750 × 313,
   the nest empty, the owlets after the tap, the feather). Not checked: the sounds by ear, the day nest after the feather.
-
-### The forest (`bos`): built as a first pass
-
-Bigger than the pixel game's. A log cabin (no inside yet), the cave's rock with a close shot at its mouth (no inside yet), the clearing with the picnic the animals come to, the orchard, the nook, the oak with a platform. Hedgehog, owl, squirrel. The crossing (2026-11-29): an old silver beech in a ring of trodden earth where every path starts, a picture signpost, and hide and seek with her sister in the bushes round it (`crossing.js`). To come: a fawn, a row of boar piglets, more squirrels (cards drawn); the inside of the cave and the cabin; the ride down the zipline from the oak to the village; hide and seek in the bushes; mushrooms.
-
-## 2026-12-22, evening: Oscar's second play-through
-
-- **Berry footsteps** last three times as long. **The hiding bushes** are young firs in the pines' own paper.
-- **The cave's way out** is in the left wall of the first room, seen through its opening. No arrows anywhere (Oscar).
-- **The cave's camera** turns softly (`soft: true` on a shot, paper.js).
-- **Caterpillars** (mine to draw, his to ask); since 2026-12-23 one bug to a clearing, each with its own trick (`bosbugs.js`).
-- **Picnic:** the girls sit further apart, eating is slower, the animals walk round the cloth.
-- **Potion:** flat paper drops, a slower pour at the hat; the bottle goes round the pumpkin in an arc.
-
-**2026-12-23, hide and seek:** the beech's clearing has five hiding bushes (leafy shrubs, `crossing.js`): the two at the back and three more round its edge (`FAR` in `set-bos.js`), south-east, south-west and west.

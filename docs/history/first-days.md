@@ -1,6 +1,8 @@
 # Eenhoornland in paper (2.0): the plan's history
 
-Moved out of `PLAN.md` on 2026-12-02 so a session reading the plan reads less: the first day's log, the first night's log and what was not right after it, and the list of what the pixel game had. Nothing here is a current task; `PLAN.md` is the summary and the plan.
+`PLAN.md` was the plan for turning the pixel game into this paper one; what still holds of it is in [GAME.md](../GAME.md) since 2026-12-24.
+
+Moved out of `PLAN.md` on 2026-12-02 so a session reading the plan reads less: the first day's log, the first night's log and what was not right after it, and the list of what the pixel game had. Nothing here is a current task.
 
 ## Log of 2026-11-26 (as it happened; the sections above are the summary)
 

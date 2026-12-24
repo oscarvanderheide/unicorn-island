@@ -28,7 +28,7 @@ export default async function (t) {
     const toy = n => t.ev(`__p.toy('${n}')`), bos = await t.ev(`__p.places('bos')`), d = await t.ev(`__p.places('dorp')`), w = await t.ev(`__p.places('wei')`), hut = await t.ev(`__p.places('boomhut')`), at = n => t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === '${n}'))`);
     const toWitch = async () => { await t.ev(`__p.placeAt(${bos.witch[0] - 9}, ${bos.witch[1] + 2})`); await t.sleep(1500); await t.ev(`__p.placeAt(${bos.witch[0] - .9}, ${bos.witch[1] + .3})`); await t.sleep(2600); };
     ok(!(await t.ev(`__p.canReach(${w.cross[0]}, ${w.cross[1]})`)), 'the pumpkin shuts the bridge to the meadow');
-    await t.ev(`__p.placeAt(${d.thorns[0]}, ${d.thorns[1]})`); await t.sleep(2400); await clickAt(d.thorns[0] + 1.6, 1.2, d.thorns[1]); ok(await until(`__p.toy('pompoen').wishing`, 6), 'a tap on the pumpkin before she has met the witch: bonk, and she thinks of the witch'); await t.sleep(500); await t.shot('tmp-shots/p-1-pumpkin-land.png');
+    await t.ev(`__p.placeAt(${d.thorns[0]}, ${d.thorns[1]})`); await t.sleep(2400); await clickAt(d.thorns[0] + 1.6, 1.2, d.thorns[1]); ok(await until(`__p.toy('pompoen').wondering`, 6), 'a tap on the pumpkin before she has met the witch: bonk, and she wonders (...)'); await t.sleep(500); await t.shot('tmp-shots/p-1-pumpkin-land.png');
     // before the witch is met, nothing for the potion can be found: the piglets only squeal and run
     { const z = await at('zwijn'); await t.ev(`__p.placeAt(${z[0] + 1.4}, ${z[1] + .8})`); await t.sleep(2400); await clickOn('zwijn'); await t.sleep(3500); const m = await toy('rodepaddenstoel'); ok(!m.digging && !m.dug, 'before the witch: a tap on the piglets digs up no mushroom'); }
     // the first meeting: a little film

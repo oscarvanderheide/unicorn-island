@@ -11,20 +11,9 @@ island at a time; he picks, then it is built.
 
 ## The bar
 
-- It comes from who this one is and what is within its reach. If it could be given to any other animal, it is not good enough.
-- She does something, something visible follows, and a four-year-old sees why. A second tap gets the next beat of the same
-  joke, or something next to the character gives the second interaction.
-- A hop, a sound and a puff of hearts is a greeting, not an interaction. It never counts.
-- Whatever involves her unicorn also has a version for when she has none yet (Oscar, 2026-12-23).
-- **The camera does not move for it** (Oscar, 2026-12-23: "dont zoom. in general for these interactions that have no
-  story/quest purpose i dont want to zoom", and again: "in all the other interactions you been working on ... please no zoom"),
-  not from coming near and not after a tap. It has to be seen from the place's ordinary picture: draw it bigger or make the
-  movement clearer, or leave it out. Story and quest cameras and each area's own picture stay. The soft focus stays
-  as it is too, before, during and after a tap: no `S.lens({ range })` (Oscar, 2026-12-23: "when i tap on the pidgeon
-  granda in townsquare the part behind it loses its blur").
-- No joke twice in the world. Look down the "Now" columns first.
-- Gifts (`likes.js`) and worn flowers and socks (`wear.js`) work on nearly everybody in the same way, so they do not count.
-- Small creatures in a flock may stay a flock. Better nothing of their own than something thin.
+The rules for a new interaction are in the skill `characters-and-objects` (`.claude/skills/characters-and-objects/SKILL.md`, "What they do when touched"):
+it comes from who they are, a hop does not count, no joke twice, also without the unicorn, no zoom. Gifts (`likes.js`) and worn flowers
+and socks (`wear.js`) work on nearly everybody in the same way, so they do not count.
 
 ## How to read it
 
@@ -50,7 +39,10 @@ in the source. It was not played through, so a row can be wrong in the detail.
 
 | Who | Where | Now | Is |
 | --- | --- | --- | --- |
-| dog (hond) | beside its kennel, east of grandma's house | follows, fetches, rolls over, goes into its kennel, sock dance; one errand at a time for the others (`errand`): howls along with the accordion, trots after the postman's sausages, takes the sand girl's bone and buries it | own |
+| dog (hond) | beside its kennel, east of grandma's house | follows, fetches, rolls over, goes into its kennel, can be dropped in the brook by finger: loves it, shakes itself dry over her, sock dance; one errand at a time for the others (`errand`): howls along with the accordion, trots after the postman's sausages, takes the sand girl's bone and buries it | own |
+| sheep (boomgaardschaap) | before the orchard's trees | thrown in the brook: comes out thin and dripping, then all its wool springs out at once; walks home (`brookplay.js`) | own |
+| hen (boomgaardkip) | by the fruit crates | thrown in the brook: feathers fly, climbs out and tells the girl off, three hops and clucks; walks home | own |
+| hedgehog (in the mud kitchen) | the cupboard | asleep in a ball; looks up when the doors open, curls up before they shut (`mudkitchen.js`) | own |
 | pigeons duif1–5 | square | all fly up when she walks in or taps, and land a few steps on; also off the old man's hat and arms | own |
 | old man (duivenman) | square, west of the fountain | by himself: looks at the pigeons, now and then drops them a few crumbs. A tap: crumbs from his paper bag, all five fly in to eat; the next: one sits on his hat, he looks up at it; the next: crumbs on his sleeves, arms out, all five on him; then a tap tickles him, and after a while they fly off (`pigeonman.js`) | own |
 | girl zandkind1, boy zandkind2 | sand heap, slide | play by themselves: she shovels a heap, he turns towers out of his bucket and looks on as they fall; she can help or flatten both; tap her: digs herself in, pops up with a bone, a teapot, a mole; tap him, by turns: a robot with the bucket over his whole head, bonk, falls into the heap, or down the slide onto his bottom; a tap on the bucket: always the robot | own |

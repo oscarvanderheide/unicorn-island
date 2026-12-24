@@ -113,7 +113,7 @@ export function dog(S, x, z, theBall = null) {
   f.face = 1;
   f.gentle = true;
   (S.nudgers = S.nudgers || []).push(f); // (lying fruit is nudged aside as it runs: loosefruit.js)
-  /* Where something is going on that wants looking at (the village's mud tub): S.calm = { busy(): is it going on now and is
+  /* Where something is going on that wants looking at (nothing does now; the village's mud tub did): S.calm = { busy(): is it going on now and is
      she at it, keep: [x0, z0, x1, z1] ground it stays off, seats: [[x, z], ..] where it may sit and watch, look: x }. Oscar, 2026-12-23: "i like
      the dog playing with the apples. but its a bit too wild. makes it difficult to concentrate on the gutters and wheel." So it
      goes after fruit only now and then, one piece, at a trot, and never there */
@@ -318,7 +318,21 @@ export function dog(S, x, z, theBall = null) {
               : 0
     );
   };
+  // (in the air, in the brook, shaking itself: brookplay.js has it, and gives it back where it stands)
+  const loan = {
+    may: () => ['wait', 'home', 'follow', 'roll'].includes(mode),
+    lift() {
+      f.lean = 0;
+      if (mode === 'roll') mode = 'follow';
+    },
+    done() {
+      still = 0;
+      t = 0;
+      if (mode === 'wait') mode = 'home';
+    }
+  };
   const step = ({ dt }) => {
+    if (f.aloft) return;
     t += dt;
     if (mode !== 'fetch' && mode !== 'bring') rest -= dt;
     sock.step();
@@ -470,7 +484,7 @@ export function dog(S, x, z, theBall = null) {
       f.face = girl.x < f.x ? -1 : 1;
       return;
     }
-    // (she is at the mud tub and something goes on there: it sits down beside it and watches)
+    // (she is busy at a place like that: it sits down beside it and watches)
     if (S.calm && S.calm.busy()) {
       // (the first seat that is not right where she stands)
       const clear = q => q && Math.hypot(q[0] - girl.x, q[1] - girl.z) > 1.4;
@@ -497,7 +511,8 @@ export function dog(S, x, z, theBall = null) {
   return {
     f,
     step,
-    errand,
+    errand: j => !f.aloft && errand(j),
+    loan,
     kennel: kennelTap,
     state: () => ({ mode, job: job && job.name, socks, hellos, still, frame: f.frame, at: [f.x, f.z], home: f.follows })
   };

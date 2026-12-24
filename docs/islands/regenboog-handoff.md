@@ -42,7 +42,7 @@ you redo the whole island").
 - `.claude/CLAUDE.md`: the project's working rules. Use one worktree per task (`task.sh start`, `ship`, `done`), check
   with headless Chrome (`cdp.mjs`), heed the continuity watchdog, and avoid the git traps. Follow it; other sessions
   work in the same repository at the same time.
-- `docs/PLAN.md`: what Oscar decided for the whole game. `docs/STYLE.md`: before drawing anything.
+- `docs/GAME.md`: what Oscar decided for the whole game. `docs/STYLE.md`: before drawing anything.
 - `docs/islands/README.md`, then `docs/islands/regenboog.md`: the inventory, the earlier attempts, the diagnosis, and
   the plan for levels and open play.
 - The memory notes on his taste are summed up in `.claude/CLAUDE.md` under "What Oscar wants from the game". In short:
@@ -73,7 +73,7 @@ and `regenboog-spiral-sketch.jpg`.
 - **The camera.** Its yaw is `atan2` of where she stands round the hill's middle (`step` in `set-regenboog.js`, `S.lens`).
   So every step she takes swings the camera a little, and on a lap that is a long ring, the camera is always moving. The
   cake's stair works because it is one short climb, a moment of its own. Other islands use still shots per area, set in
-  `shots` zones, that glide from one to the next; the FF7/9-style cameras in `docs/PLAN.md` are an example.
+  `shots` zones, that glide from one to the next; the FF7/9-style cameras in `docs/GAME.md` are an example.
 - **Random.** The rings were filled evenly, so things stand where there was room, not where they belong. The walk then
   became "thing, thing, thing" along a ring, with no areas, no landmark to aim for, and no reason why the rabbit is here
   and the xylophone there. Growing the island by a quarter spread things out but did not give them reasons.

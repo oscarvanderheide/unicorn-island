@@ -21,4 +21,6 @@ Use the project's headless browser setup. The builder may prepare the starting s
 
 Reproduce the observations with taps. Distinguish an unclear goal, a missed touch, a state that cannot recover, an accidental bypass and a genuinely interesting hard choice. Preserve productive difficulty. Never quietly simplify a game or introduce demonstrations. Fix the specific problem within scope and repeat the affected check. A reviewer who knows the solution can verify a repair but cannot give a second first impression.
 
+Judge it for both girls, 4 and 7: what does one get out of it who only taps, and what does one who wants to know how it works?
+
 Report independent completion, shortcuts, stalls, recovery and what remains unplayed. A successful adult or agent run is evidence of reachability, not proof the girls will find it fun or easy.
