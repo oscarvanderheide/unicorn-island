@@ -79,7 +79,7 @@ export function watcher(S, kind, x, z) {
   f.x = x;
   f.z = z;
   // (up on his heap of earth)
-  if (kind === 'dorp') f.sink = -0.05;
+  if (kind === 'dorp') f.sink = -0.1;
   // (the one who walks about has no fixed place to be solid at)
   if (!mixes) S.solid({ x: x - ox, z: z - oz, r: 0.3, of: [f.name] });
   f.onTap = () => {

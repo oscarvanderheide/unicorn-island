@@ -71,17 +71,16 @@ come):
 A running gag: one man in a green coat who tries to hide on every island, and does it badly.
 
 - **Always the same man**, so that they know him again at once: the same drawing, his green coat and boots always in plain
-  sight, and on the first islands his hat and face too (`drawMan` in `watchercards.js`). He never dresses up so far that he looks like somebody else, and he has no other activity:
+  sight (`drawMan` in `watchercards.js`). He never dresses up so far that he looks like somebody else, and he has no other activity:
   a trick or a story of his own per island made him cheesy.
 - **How he hides belongs to the island** and is plain at a glance: a pose and at most a thing or two from that very spot
   (`HIDES` in `watchercards.js`; where, `WATCH` in `paper.js`). He stands among what he pretends to be, never on a way or in the
-  middle of ground she uses. He need not be seen whole: partly behind something is better. On the first islands his face shows; by the beach they
-  know him, and his green coat and boots are enough.
+  middle of ground she uses. He need not be seen whole: partly behind something is better. His face need not show: his green coat and boots are enough.
   - **Meadow**: in the thick of the corn, stalks all round him, beside the way through. Nobody sees him until she passes: the stalks before
     her bow down and he does not. Arms along his sides, as thin as he can, a cob on his hat.
   - **Forest**: in between the pines behind the beech's clearing, one of them partly in front of him, a tree, his hands together over his head for its top.
-  - **Village**: one of the big flowers beside the greenhouse, on a real heap of earth in the back row, as tall as
-    the flowers round him, his arms flat along his sides. That heap is his: nothing
+  - **Village**: one of the big flowers beside the greenhouse, on a real heap of earth in the back row, a whole
+    flower head over his own, his green coat and boots below it, no taller than anywhere else. A tap, and he lifts it to peep. That heap is his: nothing
     can be planted in it.
   - **Beach**: a parasol beside the swimmers' green one, in the same stripes, pulled down over his head: only his green coat and his boots stick
     out. A tap, and he lifts it a little to peep. A towel lies in his shade.

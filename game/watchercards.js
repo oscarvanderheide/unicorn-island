@@ -3,7 +3,7 @@
 // An arm that reaches out of his body is a piece() of its own: as a line() only its hand was on the white card, and the
 // hand floated beside him (Oscar, 2026-12-23: "missing part of his arms").
 import { E, S, C, U, P, piece, ink, line, eye } from './cut.js';
-import { drawRing } from './ownflower.js';
+import { drawRing, drawHeart } from './ownflower.js';
 
 const DARK = '#33262E';
 export const COAT = {
@@ -294,11 +294,10 @@ const HIDES = {
     for (const k of [0, 2, 4]) ink(g, GREEN, P([TOP, rim[k + 1], rim[k]]));
     piece(g, '#A9764A', E(70, 1 - up, 5, 5), 0.5);
   },
-  // the village: one of the big paper flowers. His coat is the stalk
+  // the village: one of the big paper flowers, its whole head over his own. His coat is the stalk. To peep with one eye he
+  // lifts it a little
   dorp(g, eyes) {
-    drawRing(g, 70, 66, 0.58, 0, { s: 0, c: 0, a: 0, l: 1 });
-    drawRing(g, 70, 66, 0.58, 1, { s: 1, c: 3, a: 0.2, l: 1 });
-    // (his arms flat along his sides)
+    const y = eyes === 'one' ? 0 : 48;
     drawMan(g, {
       thin: 0.62,
       eyes,
@@ -314,6 +313,9 @@ const HIDES = {
         ]
       ]
     });
+    drawRing(g, 70, y, 0.74, 0, { s: 0, c: 0, a: 0, l: 1 });
+    drawRing(g, 70, y, 0.74, 1, { s: 1, c: 3, a: 0.2, l: 1 });
+    drawHeart(g, 0, 70, y, 0.8);
   },
   // the candy island: a candy cane in a row of them. One arm up over his head for the hook, a red ribbon wound round him
   regenboog(g, eyes) {
@@ -400,16 +402,14 @@ const HIDES = {
 const PAD_X = 72,
   PAD_Y = 68,
   // (how tall he is beside the girls, as he was when he fell out of a tree)
-  TALL = 1.15,
-  // (on these islands taller: in the village as tall as the big flowers round him)
-  TALLER = { dorp: 1.65 };
+  TALL = 1.15;
 /** his card for island `kind` */
 export const hidingMan = kind => ({
   w: 140 + 2 * PAD_X,
   h: 196 + PAD_Y,
   frames: EYES.length,
   still: true,
-  size: (TALL * (TALLER[kind] || 1) * (196 + PAD_Y)) / 196,
+  size: (TALL * (196 + PAD_Y)) / 196,
   does: EYES,
   draw(g, f) {
     g.save();
