@@ -133,8 +133,8 @@ export function foldingCake(S, x, z, bearAt, mama) {
       }
       // (with them on it a layer opens softer than in the joke)
       const slow = pump > 1.2 || state === 'fold',
-        w = slow ? 70 : state === 'lift' ? 45 : 210,
-        c = slow ? 15 : state === 'lift' ? 8 : 9.5;
+        w = slow ? 70 : state === 'lift' ? 26 : 210,
+        c = slow ? 15 : state === 'lift' ? 6.5 : 9.5;
       vs[i] += (-w * (ks[i] - rest[i]) - c * vs[i]) * dt;
       ks[i] += vs[i] * dt;
       if (ks[i] < 0) {
@@ -153,7 +153,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
       vl += (-60 * lean - 3.2 * vl) * dt;
       lean += vl * dt;
     }
-    size += (mix(SMALL, BIG, grown) - size) * (1 - Math.exp(-(grown ? 4.5 : 9) * dt));
+    size += (mix(SMALL, BIG, grown) - size) * (1 - Math.exp(-(grown ? 3 : 9) * dt));
   };
   const V = new THREE.Vector3();
   /** a spot on its top as it stands now, `a`, `b` steps from the middle, in the world's measure */
@@ -453,7 +453,8 @@ export function foldingCake(S, x, z, bearAt, mama) {
     step(dt) {
       t += dt;
       const u = uni();
-      if (u && !u.waits) u.busy = true;
+      // (her baby too, where it fell: it does not come after her girl now)
+      if (u) u.busy = true;
       if (downToy.ph === 'fold') {
         const k = t - HOLD;
         for (let i = 0; i < 4; i++) rest[i] = 1 - ease((k - (3 - i) * 0.75) / 1.5);

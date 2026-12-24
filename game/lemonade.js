@@ -56,7 +56,7 @@ export function lemonadeBear(S, x, z, biscuits) {
       gz = girl.z - oz,
       jumped = !last || Math.hypot(gx - last[0], gz - last[1]) > 3;
     last = [gx, gz];
-    const want = !!gear.biscuitOpen && gz < 24 && gx > (here ? 7 : 8),
+    const want = !!gear.biscuitOpen && gz < 24 && gx > (here ? 9.5 : 10.5),
       // (put somewhere else at once, or the doors shut again, a new round of the story: at once)
       now = jumped || !gear.biscuitOpen;
     if (want && !here && !biscuits.state().hugging && (now || !inPicture(HOME))) {

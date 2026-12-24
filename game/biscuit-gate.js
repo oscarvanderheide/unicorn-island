@@ -445,7 +445,7 @@ export function biscuitGate(S) {
       return;
     }
     if (S.playing() || hugT >= 0) return;
-    const hugAt = bear === parent || bear === babies[0] ? [2.7, -18.6] : [-4.6, -16.2];
+    const hugAt = bear === parent || bear === babies[0] ? [1.9, -18.6] : [-4.6, -16.2];
     S.walkThen(
       ox + hugAt[0],
       oz + hugAt[1],
