@@ -7,7 +7,9 @@ const ALL = [
   // from, where she starts, the way a child would tap along (the set's measure), the area that should come
   ['plein', [-6, 22.5], [[-6, 25], [-6, 31]], 'biscuit'],
   ['taarttuin', [-4.0, -3.0], [[-4.6, -0.6], [-4.6, 4], [-5.4, 8]], 'plein'],
-  ['spellen', [-17.6, 2.6], [[-19.1, 6], [-19.1, 10], [-17.6, 15]], 'westbocht'],
+  // (the cloud wood lies between the terrace and the bend)
+  ['spellen', [-17.6, 2.6], [[-19.1, 6], [-19.1, 10]], 'wolkenbos'],
+  ['wolkenbos', [-19.1, 10.6], [[-18.4, 13], [-17.6, 15], [-17.6, 18.2]], 'westbocht'],
   ['westbocht', [-17.0, 16.6], [[-17.6, 18.2], [-14.4, 19.7], [-10.9, 19.4], [-7, 18]], 'plein'],
   ['plein', [-6, 19], [[-10.9, 19.4], [-14.4, 19.7], [-17.6, 18.2]], 'westbocht'],
   ['snoep', [13.6, 2.0], [[13.1, 5.4], [12.6, 9.4], [11.6, 13.6], [7.6, 19.2]], 'oostbocht'],
