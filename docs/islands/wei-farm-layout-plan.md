@@ -42,8 +42,8 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 
 ## The baker: one cake
 
-He thinks of one thing, a cake with cherries. She bakes it at the farmhouse door and puts it on his table, and the picnic begins. No milk, no
-strawberries, no errands.
+He thinks of one thing, a cake with cherries. She bakes it at the farmhouse door, where it stays to be eaten bite by bite. Only a tap on him or his table
+brings it to him. Nobody gathers round it: a film in which nothing happens is worse than none. No milk, no strawberries, no errands.
 
 ## The catapult
 

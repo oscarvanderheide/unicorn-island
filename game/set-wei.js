@@ -1508,17 +1508,13 @@ export default {
         );
       }
     });
-    // the long table in the yard and its picnic (yardfeast.js, docs/islands/wei-farm-picnic-plan.md, step one)
+    // the long table in the yard and the baker who would like a cake on it (yardfeast.js)
     const feast = yardFeast(S, {
       root,
       at: TABLE,
       y: G(...TABLE),
       bake,
-      baker: folk.bakker,
-      flute: folk.fluitist,
-      boys: stepFieldFolk.players,
-      sheep: [herd.schaap, herd.schaap2, herd.lam],
-      others: [field.koe, field.kalf, field.piglet, field.piglet2]
+      baker: folk.bakker
     });
     // at night they all sleep in the shed, close together (bedtime.js): [who, its bed (from the middle of the shed's front),
     // which way it looks, its first lying drawing, its sound], the ones at the back first

@@ -630,9 +630,16 @@ export function bakeryGame(S, house, door, at) {
             if (c) {
               cake = { ...c, bites: 0 };
               made++;
-              if (big) {
-                toDoor();
-                take();
+              // (a new one always stands by the door, wherever the last one had got to)
+              if (where !== 'door') {
+                S.hands.free(me);
+                if (where === 'hands') girl.poseName = null;
+                where = 'door';
+                fly = null;
+                f.with = null;
+                f.floatY = undefined;
+                f.g.visible = true;
+                [f.x, f.y, f.z] = home;
               }
               f.redress();
               f.hopV = 2;
@@ -652,9 +659,7 @@ export function bakeryGame(S, house, door, at) {
       sfx.click();
       return;
     }
-    // with a long table to carry it to, the cake by the door is picked up, not bitten
-    if (where === 'hands') return;
-    if (big && where === 'door') return S.walkBeside(home[0], home[2], () => cake && where === 'door' && take(), 0.6, 0.3);
+    if (where === 'hands' || fly) return;
     const side = girl.x < f.x ? -1 : 1;
     S.walkThen(
       f.x + side * 0.7,
@@ -702,7 +707,24 @@ export function bakeryGame(S, house, door, at) {
       big = spot;
       onSet = then;
     },
-    setDown,
+    /** to the long table with it: fetched from the door first, if it still stands there. False when there is none to bring */
+    bring() {
+      if (!cake || where === 'table') return false;
+      if (where === 'hands') setDown();
+      else
+        S.walkBeside(
+          home[0],
+          home[2],
+          () => {
+            if (!cake || where !== 'door') return;
+            take();
+            setDown();
+          },
+          0.6,
+          0.3
+        );
+      return true;
+    },
     held: () => where === 'hands',
     step({ dt }) {
       // (gone from the farm with it: it is back by its door)

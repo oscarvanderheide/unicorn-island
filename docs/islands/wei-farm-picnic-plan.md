@@ -109,7 +109,9 @@ A test walking beats 1 to 5 with real taps at 750 × 313, a wrong order (bake fi
 and a blind play-through (independent-playtesting). The gathering film needs its routes checked on the map: cows out
 through the paddock's gap, sheep out through the pen's gate.
 
-## Built: step 1 (`game/yardfeast.js`, test `tests/t-paper-picnic.mjs`)
+## Built: step 1 (`game/yardfeast.js`)
+
+**Now:** the gathering film is gone, and the cake stays by the door to be eaten there; see [wei.md](wei.md), "The story here". What follows is how it was.
 
 The long table with the baker at its left end and the flute player at its right; the baker's thought of a cake (on a tap
 and once when she comes near; no bun until the picnic has been held); a new cake is in her hands, a tap on herself puts it

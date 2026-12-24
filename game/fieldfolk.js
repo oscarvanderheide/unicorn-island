@@ -411,8 +411,6 @@ export function fieldFolk(S, ground) {
   };
   step.play = play;
   step.turnip = turnip;
-  // (the two boys, for the picnic: yardfeast.js)
-  step.players = play.players;
   return step;
 }
 

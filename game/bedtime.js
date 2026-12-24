@@ -32,9 +32,8 @@ export function bedtime(S, shed, list, bottle) {
     })),
     of = new Map(sleepers.map(m => [m.q, m]));
   let night = false;
-  const feast = () => S.playing()?.name === 'picknick',
-    // (somebody else has it just now: the bottle, the picnic, her head)
-    lent = m => m.f.perched || feast() || (m.mode !== 'fed' && bottle.still(m.f)),
+  // (somebody else has it just now: the bottle, her head)
+  const lent = m => m.f.perched || (m.mode !== 'fed' && bottle.still(m.f)),
     drinks = m => bottle.state().drinking === m.f.name,
     seen = () => S.where() === 'wei' && Math.hypot(girl.x - fx, girl.z - fz) < 15,
     walk = tick => 1 + (Math.floor(tick / 3) % 2);

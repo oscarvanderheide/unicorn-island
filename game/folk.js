@@ -1134,7 +1134,6 @@ export function musician(S, name, spec, note, x, z, o) {
     loop = o.loop || 4.6,
     reward = o.reward || (name === 'harpist' ? 'harp' : 'luister-' + name);
   let tune = null,
-    gigging = false,
     mode = null,
     t = 0,
     plays = 0,
@@ -1290,20 +1289,6 @@ export function musician(S, name, spec, note, x, z, o) {
     f.setFrame(mode === 'play' ? o.play[Math.floor(tick / 3) % o.play.length] : mode === 'end' ? o.end : o.rest);
   return {
     f,
-    /** play along in a film, sitting or not (yardfeast.js) */
-    gig(on) {
-      gigging = on;
-      if (on) {
-        mode = 'play';
-        t = 0;
-        next = 0.2;
-        tune = o.sound();
-      } else if (mode === 'play') {
-        if (tune && tune.stop) tune.stop();
-        mode = 'end';
-        t = 0;
-      }
-    },
     state: () => ({
       frame: f.frame,
       plays,
@@ -1354,7 +1339,7 @@ export function musician(S, name, spec, note, x, z, o) {
             tune = o.sound();
             again = Math.max(loop, ((tune && tune.dur) || 0) + 1.2);
           }
-        } else if (sit === null && !gigging) {
+        } else if (sit === null) {
           mode = 'end';
           t = 0;
         }
