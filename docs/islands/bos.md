@@ -43,14 +43,14 @@ Later, with the baby unicorn:
 
 ## Just to play
 
-- Leaf piles to jump in, puffballs, ferns that swish, bluebells that ring, berries that stain her footsteps.
+- Leaf piles to jump in, puffballs, ferns that swish, bluebells that ring, seven berry plants whose berries colour her footsteps (yellow then blue makes green).
 - The harpist's concert: animals come and sit round her. The picnic, where they come one by one.
 - Hide and seek with her sister round the beech. The treehouse and the zipline to the village.
 - One bug in every clearing, each with its own trick; the fox and the mouse; the boars; the fawn that comes along.
 
 Who does what when touched: [characters.md](../characters.md). How the rooms were made:
 [bos-rooms-plan.md](bos-rooms-plan.md) (built, newest layout), [bos-harp-plan.md](bos-harp-plan.md) (the waking; older).
-Planned, not built: [bos-clearing-plan.md](bos-clearing-plan.md) (a lane of sleeping trees, a larger clearing, hide and seek).
+Planned, not built: [bos-clearing-plan.md](bos-clearing-plan.md) (a lane of sleeping trees, a larger clearing, hide and seek; its first step, the berry plants, is built).
 
 Older layouts and inventories: [history/bos.md](../history/bos.md).
 
@@ -58,16 +58,16 @@ Older layouts and inventories: [history/bos.md](../history/bos.md).
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The old beech's clearing | A meeting of ways in a wood | the beech: the signpost and its ring of earth; round the clearing the hide-and-seek bushes; one of the pines on its east edge is the owl's first hiding place; the birdwatcher pretending to be a tree among the pines at the back, off the grass; the fox's ferns at the back rim, two at the hazel's foot beside the beech and one beyond the signpost: a wood mouse lives in them | hide and seek, and finding the way |
+| The old beech's clearing | A meeting of ways in a wood | the beech: the signpost and its ring of earth; seven berry plants, a colour each, spread over the open grass clear of the ways; her sister hides behind one of four pines at the edge; one of the pines on its east edge is the owl's first hiding place; the birdwatcher pretending to be a tree among the pines at the back, off the grass; the fox's ferns at the back rim, two at the hazel's foot beside the beech and one beyond the signpost: a wood mouse lives in them | hide and seek, and finding the way |
 | The landing glade | A clearing where a gnome plays the harp for the animals | **Harpist**, grass, north-east: his toadstool seat, the ring of coloured toadstools before him. **Leaf piles**: two side by side on the open grass, west of the ring. **Way out**, north: two sleeping birches bowed over it | the concert: the animals come and sit; jumping in the leaves |
 | The cave's hollow | A rock with a cave in it, where the egg was. The owl keeps watch | **Rock**, grass: the dark mouth, the owl asleep on the ledge, pines close round it. Nothing at the door | the owl's hunt and the walk in |
 | The picnic glade | A picnic by the water. Whoever laid it is not there | **Cloth**, grass: basket and bowl | sitting down to eat |
 | The fawn's glade | The fawn's clearing, until the fawn goes along with her. After that **no keeper** | **Tree**, grass, north-east: the squirrel at its foot, its hole beside it. **What the fawn leaps over**, grass, the glade's back rim: a fern, a hazel, a fallen trunk. One puffball at the south edge. It lies open to the picnic glade and the cabin | meeting the fawn |
 | The cabin | A log cabin. Nobody seen; a woodpecker and a squirrel live round it | **Cabin**, grass: the squirrel at the door, the woodpecker on its tree. No woodpile, bench or trodden way | going in |
-| The oak's glade | A treehouse, and the zipline to the village | **Oak**, grass: ladder, platform, the zipline's start, a squirrel at the foot, a berry bush at the east edge | climbing up and the ride down; the lawn by the tree, where the squirrel digs |
+| The oak's glade | A treehouse, and the zipline to the village | **Oak**, grass: ladder, platform, the zipline's start, a squirrel at the foot | climbing up and the ride down; the lawn by the tree, where the squirrel digs |
 | The witch's garden | The witch's cottage and yard. The witch keeps it | **Pot**, dark green ground: the fire, the witch, the potion's things. **House**: pumpkins at the door. The broom stands at the yard's west edge | the potion |
 | The hedgehog's nook | A sheltered corner where leaves blow together. The hedgehog's | **Leaf heap**, grass: the hedgehog, a fern, fallen leaves among the trunks | the jump that wakes the hedgehog |
-| The bluebells | A flowery bend in the wood. No keeper | **Bluebells**, grass: the butterfly, a berry bush | picking |
+| The bluebells | A flowery bend in the wood. No keeper | **Bluebells**, grass: the butterfly | picking |
 | The boars' glade | A boar family's clearing. The piglets', no mother seen | **Piglets**, grass: the red toadstool. **Golden tree**: the boar rubs its side on it and its leaves come down on the piglets. No mud | the leaves |
 | The owl's nest | A hollow tree. The owl's, kept as a secret | **Tree**, grass: the hollow with its rim, the branch to sit on | finding it |
 | The south-west jetty | A landing of round logs | **Jetty**, bare shore grass: mossy posts | the boat |
@@ -78,13 +78,11 @@ of its own standing there. No second one in any of them: finding the next is the
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
 - **The fawn's glade**: squirrel, puffball and coin have nothing to do with each other or the fawn. Swap test: its squirrel and the oak's, or its puffball and the boars' toadstool, could trade places.
-- Berry bushes stand in three clearings (beech, bluebells, oak). (The squirrels each do their own thing since 2026-12-23.)
 - **Leaves under pines**: the leaf piles in the glade and the nook, and no leafy tree near either. In the nook they are the hedgehog's bed; in the glade they are nobody's.
 - **The boars** have no mud or mother, **the cabin** nothing that says who lives there: nothing is wrong there, but either could be any clearing.
 
 ## Forest walk, 2026-12-20
 
-The crossing has two hiding bushes. The other berry bushes grow by the bluebells and the oak. Each bush has seven berries in rainbow colours.
 Ferns grow in small groups among dense pines, clear of the paths and lawns.
 The five coloured toadstools are solid and play by tap. The little bluebells still ring as she passes.
 The fallen log doubles as a seat outside the owl game. The woodpecker drums on the cabin tree.
@@ -131,14 +129,15 @@ The cave's puzzles were too easy. The first is a real puzzle on a pedestal, seen
 
 ## 2026-12-22, evening: the second play-through
 
-- **Berry footsteps** last three times as long. **The hiding bushes** are young firs in the pines' own paper.
+- **Berry footsteps** last three times as long.
 - **The cave's way out** is in the left wall of the first room, seen through its opening. No arrows anywhere.
 - **The cave's camera** turns softly (`soft: true` on a shot, paper.js).
 - **Caterpillars**; since 2026-12-23 one bug to a clearing, each with its own trick (`bosbugs.js`).
 - **Picnic:** the girls sit further apart, eating is slower, the animals walk round the cloth.
 - **Potion:** flat paper drops, a slower pour at the hat; the bottle goes round the pumpkin in an arc.
 
-**2026-12-23, hide and seek:** the beech's clearing has five hiding bushes (leafy shrubs, `crossing.js`): the two at the back and three more round its edge (`FAR` in `set-bos.js`), south-east, south-west and west.
+**Berry plants and hide and seek** (`crossing.js`; places in `set-bos.js`, `PLANTS` and `HIDE_PINES`): each plant is a stalk of nine berries of one colour, make-believe and never eaten; a tap drops one, stepping on it colours her steps, and it grows back. There are no bushes. Until hide and seek is rebuilt, her sister hides behind one of four of the wood's own pines round the clearing and leans out beside it now and then. Test: `tests/t-paper-berries.mjs` (`ONLY=berries` or `hide`).
+
 ## The owl: hide and seek by night
 
 The owl's feather is won by hide and seek at night. She flies off just out of the picture and hides so that only part of

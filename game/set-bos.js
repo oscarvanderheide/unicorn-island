@@ -619,13 +619,20 @@ export default {
       lay(blob(CR[0], CR[1], 1.0, 1.0, 241, 44, 0), GROUND.grass); // (moss in the middle, round its roots)
     }
 
-    /* ---------------- things: the cabin, the beech and the bushes somebody hides in, the big oak with the treehouse ---------------- */
+    /* ---------------- things: the cabin, the beech and the berry plants, the big oak with the treehouse ---------------- */
     const theCabin = cabin(S, ax, H_GRASS, az); // a cabin of logs where the pixel game had the atelier (Oscar: a log cabin, not a normal house)
-    // the old beech, its signpost and the bushes round the clearing, for hide and seek (crossing.js; they were grey balls)
+    // the old beech, its signpost and the berry plants on its grass, and hide and seek (crossing.js)
     const BEECH = [CR[0] - 1.15, CR[1] - 0.75];
-    const BUSHES = [
-      [-3.15, -1.95],
-      [3.0, -2.05]
+    // seven berry plants, a colour each, spread over the open grass clear of the ways: red, orange, yellow, green, teal,
+    // blue, purple
+    const PLANTS = [
+      [3.25, -1.55],
+      [1.9, 2.5],
+      [-1.95, 2.2],
+      [-0.1, 2.95],
+      [-2.55, -2.35],
+      [-3.35, 1.15],
+      [-0.3, -2.75]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
     // (each board of its signpost points the way its path leaves the beech's room: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
@@ -633,14 +640,15 @@ export default {
       const l = Math.hypot(L[k][0] - CR[0], L[k][1] - CR[1]);
       return [(L[k][0] - CR[0]) / l, (L[k][1] - CR[1]) / l];
     };
-    // three more round the clearing's edge for hide and seek, a little further off (Oscar, 2026-12-22: she always hid in
-    // one of two). They come last: the bushes' own order gives them their seeds
-    const FAR = [
-      [4.2, 2.15],
-      [-3.5, 1.2],
-      [-5.2, -1.15]
+    // the wood's own pines at the clearing's edge, for hide and seek: the one nearest each spot, made a tree of its own
+    // below. Beside the ways, and tall enough to hide her sister
+    const HIDE_PINES = [
+      [-4.05, -2.65],
+      [5.13, -2.58],
+      [5.36, 0.93],
+      [-4.85, 1.79]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
-    const cross = crossing(S, BEECH, [...BUSHES, [BELLS[0] + 0.79, BELLS[1] - 0.76], [tx + 3.1, tz + 1.6], ...FAR], {
+    const cross = crossing(S, BEECH, PLANTS, {
       grot: wayOut(WAYS[1][0], 2),
       heks: wayOut(WAYS[3][0], 2),
       hut: wayOut(WAYS[2][0], 2),
@@ -838,6 +846,8 @@ export default {
         if (
           // (the owl's pine by the beech: a tree of its own, so that she can shake it and a tap can find her)
           Math.hypot(x - OWL_HIDES[0][0], z - OWL_HIDES[0][1]) < 0.1 ||
+          // (and those her sister hides behind)
+          HIDE_PINES.some(([hx2, hz2]) => Math.hypot(x - hx2, z - hz2) < 0.1) ||
           (d < 1.25 &&
             hh > 1.6 &&
             ROOMS.some(r => inPoly(r.floor, x, z + 1.1) || inPoly(r.floor, x - 1.1, z) || inPoly(r.floor, x + 1.1, z)))
@@ -892,6 +902,11 @@ export default {
         q[1] = t.z;
         q[3] = t;
       }
+    cross.hideBehind(
+      HIDE_PINES.map(([hx2, hz2]) =>
+        loosePines.reduce((a, b) => (Math.hypot(b.x - hx2, b.z - hz2) < Math.hypot(a.x - hx2, a.z - hz2) ? b : a))
+      )
+    );
     console.log('TREES', n, nDeep, loosePines.length, LOW.length);
 
     // the forest's own floor (flora.js): ferns, toadstools, fallen leaves, and a few flowers to pick, no tufts. Planted, not

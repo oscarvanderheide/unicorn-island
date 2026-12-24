@@ -240,8 +240,8 @@ stones east began in the trees. Now (`crossing.js`, `set-bos.js`):
   treehouse, a little house (the village).
 - **Hide and seek** (in place of grey bushes): a tap on the beech
   and she turns her back, leans on the trunk and counts ten notes, the camera close on her, while her sister runs in and
-  crouches behind one of the four bushes round the clearing. Near the right bush it rustles and the top of her head peeks
-  over. A tap on a bush: she walks over and looks; the wrong one, a little bird flutters out and her sister giggles and
+  crouches behind one of four pines round the clearing. Near the right pine it rustles and she leans out beside it.
+  A tap on a pine: she walks over and looks; the wrong one, a little bird flutters out and her sister giggles and
   peeks; the right one, her sister jumps up laughing (a coin the first time). She waits by the beech for another round, and
   runs home when the girl walks off. Test: `t-paper-story.mjs` `ONLY=crossing`.
 

@@ -1,13 +1,12 @@
 // The forest's crossing (Oscar, 2026-11-29: "a signpost would be nice but it needs more. its just a weird place. you can
 // redesign some paths and whatnot"). The paths from the bridge, to the cave, to the cabin and the witch, and east to the
 // orchard and the oak all start at one round place now: a ring of trodden earth round an old silver beech, a signpost at
-// its foot, and a ring of thick bushes round the clearing. It is where hide and seek is played (PLAN.md had "hide and seek
-// in the bushes" for the forest, and the bushes stood there in grey):
+// its foot, seven berry plants spread over the grass and the wood's pines round it. It is where hide and seek is played:
 //   a tap on the beech   she walks up to it, stands against the trunk facing us with her hands over her eyes and counts
 //                        (ten notes, a paper number floating up with each, the camera close on her), while her sister
-//                        runs in and crouches behind one of the bushes
-//   then                 she takes her hands away: find her. Coming near the right bush, it rustles and the top of her sister's head
-//                        peeks over it, now and then. A tap on a bush: she walks over and looks behind it; the wrong one,
+//                        runs in and crouches behind one of the pines at the clearing's edge
+//   then                 she takes her hands away: find her. Coming near the right pine, it rustles and her sister leans out
+//                        beside it, now and then. A tap on a pine: she walks over and looks behind it; the wrong one,
 //                        a little bird flutters out of it and somewhere her sister giggles (and peeks); the right one, her
 //                        sister jumps up laughing, and they hop together (a coin, the first time)
 //   again                her sister waits by the beech a while: a tap on the beech and she hides somewhere else. Walk off
@@ -390,156 +389,112 @@ function beech(S, x, z, onTap) {
   };
 }
 
-/* ---------------- the bushes she hides behind ---------------- */
-/** a leafy forest shrub (Oscar, 2026-12-22: the young firs looked like the tips of trees): a low, wide thicket of
- *  single pointed leaves, darkest at the back, a couple of twigs showing underneath and two fern fronds at its foot; its
- *  greens are the wood's own. Rainbow berries hang on the front. `v` (0..3) its own cut. 170 x 112: her sister crouched
- *  behind it is hidden and her head shows when she peeks */
-const bushDrawing = v => ({
-  w: 170,
-  h: 112,
+/* ---------------- the berry plants ---------------- */
+// Seven small plants, one colour each, each by itself on the open grass (Oscar, 2026-12-24: the bushes with berries of
+// every colour did not look like anything real; he liked the single stalks). A stalk out of a few broad leaves with a
+// spike of berries at its top, make-believe, and nobody eats them. A tap: a berry drops and rolls off; step on it and her
+// footsteps take its colour. What fell grows back.
+const JUICE = ['#c93a4c', '#e2803e', '#e9bd3a', '#7fae45', '#3fa3a0', '#5273c4', '#9a5bb5'];
+// two colours on her shoes make a third (Claude's idea): red and yellow orange, yellow and blue green, red and blue purple
+const MIX = { '0,2': 1, '2,5': 3, '0,5': 6 };
+const STALK = 0.95,
+  UNIT = STALK / 190;
+/** the shape of plant `v` (0..6): how far it leans and how high its stalk goes, in its drawing's points (120 x 190) */
+const stalkOf = v => {
+  const lean = [-8, 6, 0, 10, -5, 8, -10][v],
+    H = 142 * [1, 0.86, 1.04, 0.9, 1, 0.82, 0.94][v];
+  return t => [60 + lean * t * t, 176 - H * t];
+};
+// where its berries sit: how far up the stalk, how far to the side, how big. The later ones hang in front
+const SPIKE = [
+  [0.6, -11, 1],
+  [0.62, 11, 1],
+  [0.73, -11, 0.94],
+  [0.75, 11, 0.94],
+  [0.67, 0, 1],
+  [0.86, -9, 0.86],
+  [0.88, 9, 0.86],
+  [0.8, 0, 0.94],
+  [0.98, 0, 0.8]
+];
+const plantDrawing = v => ({
+  w: 120,
+  h: 190,
   draw(g) {
-    const R = rng(700 + v * 31),
-      j = k => (R() - 0.5) * k;
-    // one leaf from (x, y) pointing the way `a` (0 = right, -PI/2 = up), `n` long, with its midrib
-    const leaf = (col, x, y, a, n, lift) => {
+    const at = stalkOf(v);
+    // one broad leaf from the plant's foot, pointing the way `a` (-PI/2 = up), `n` long, with its midrib
+    const leaf = (col, a, n) => {
       const c = Math.cos(a),
         s = Math.sin(a),
-        at = (u, w) => [x + c * u * n - s * w * n, y + s * u * n + c * w * n];
-      piece(g, col, SM([at(0, 0), at(0.3, 0.3), at(0.68, 0.24), at(1.05, 0), at(0.68, -0.24), at(0.3, -0.3)]), lift);
-      line(g, 'rgba(255,250,215,.28)', 1.2, [at(0.12, 0), at(0.82, 0)]);
+        p = (u, w) => [60 + c * u * n - s * w * n, 176 + s * u * n + c * w * n];
+      piece(g, col, SM([p(0, 0), p(0.25, 0.32), p(0.65, 0.29), p(1.08, 0), p(0.65, -0.29), p(0.25, -0.32)]), 0.7);
+      line(g, 'rgba(255,250,215,.35)', 1.6, [p(0.15, 0), p(0.8, 0)]);
     };
-    for (const [x, y] of [
-      [58, 66],
-      [112, 62],
-      [86, 56]
-    ])
-      line(g, '#6d4f38', 5, [
-        [85, 110],
-        [x + j(8), y]
-      ]);
-    // the dark heart of it, so nothing shows through
-    piece(
-      g,
-      '#496c4a',
-      SM([
-        [18, 100],
-        [22, 66],
-        [48, 40],
-        [86, 28],
-        [124, 40],
-        [150, 68],
-        [152, 100],
-        [120, 106],
-        [52, 106]
-      ]),
-      1
-    );
-    // rings of leaves, outside in: [middle, half width, half height, how many, colour, length]
-    for (const [cx, cy, rx, ry, n, col, len] of [
-      [85, 74, 62, 44, 17, '#557b52', 25],
-      [85, 80, 46, 30, 12, '#69905c', 24],
-      [58, 84, 26, 18, 8, '#7fa567', 21],
-      [116, 82, 26, 18, 8, '#7fa567', 21],
-      [86, 62, 24, 18, 8, '#8cb06c', 20]
-    ])
-      for (let k = 0; k < n; k++) {
-        const a = -Math.PI * 1.12 + (k / (n - 1)) * Math.PI * 1.24 + j(0.2);
-        leaf(col, cx + Math.cos(a) * rx * 0.72 + j(6), cy + Math.sin(a) * ry * 0.72 + j(5), a + j(0.5), len + j(6), 0.55);
-      }
-    for (const [x, side] of [
-      [30, -1],
-      [140, 1]
-    ])
-      for (let k = 0; k < 6; k++) {
-        const u = k / 5,
-          px = x + side * u * 22,
-          py = 108 - Math.sin(u * 2.2) * 26;
-        leaf('#9dbb72', px, py, -Math.PI / 2 + side * (0.5 + u), 13 - k, 0.35);
-        leaf('#8aab66', px, py, Math.PI / 2 - side * (1.5 - u), 11 - k, 0.35);
-      }
+    leaf('#5f8a57', -Math.PI / 2 - 0.95, 52);
+    if (v % 2 === 0) leaf('#5f8a57', -Math.PI / 2 + 1, 48);
+    piece(g, '#5f8a57', U(...Array.from({ length: 8 }, (_, i) => C(...at(i / 8), ...at((i + 1) / 8), 4 - i * 0.2))), 0.3);
+    leaf('#86ad63', -Math.PI / 2 + (v % 2 ? 0.6 : -0.35), 44);
   }
 });
-// All seven are independent cutouts. Each has a place to return to among the leaves.
-const branches = [
-  [0.19, 0.51],
-  [-0.36, 0.35],
-  [0.44, 0.35],
-  [-0.13, 0.6],
-  [0.03, 0.29],
-  [-0.08, 0.43],
-  [0.29, 0.25]
-];
 const dropGeo = new THREE.CircleGeometry(0.018, 7);
 const ripe = color => ({
   w: 80,
   h: 80,
   draw(g) {
-    piece(g, color, E(40, 42, 29, 28));
-    ink(g, 'rgba(255,255,255,.13)', E(37, 39, 26, 24));
-    ink(g, '#fff1ce', E(26, 33, 6, 4, -0.65));
-    piece(g, '#739441', E(46, 15, 12, 5, -0.4), 0.4);
+    piece(g, color, E(40, 40, 29, 28));
+    ink(g, 'rgba(255,255,255,.13)', E(37, 37, 26, 24));
+    ink(g, '#fff1ce', E(30, 29, 6, 4, -0.6));
   }
 });
-function bush(S, x, z, seed, onTap, onSquish, templates) {
-  // (x, z: the set's measure; what it gives back, the world's)
+/** plant `v` at x, z (the set's measure; what it gives back, the world's); its berries roll towards `mid`, the open grass */
+function plant(S, x, z, v, mid, onSquish) {
   const [wx, wz] = S.at([x, z]),
+    ground = S.heightAt(wx, wz) ?? 0,
+    color = JUICE[v],
     g = new THREE.Group();
-  g.position.set(x, S.heightAt(wx, wz) ?? 0, z);
+  g.position.set(x, ground, z);
   g.userData.live = true;
   S.root.add(g);
-  // a paper card turned to the camera (it was five green balls and six red ones)
   const turn = new THREE.Group();
   g.add(turn);
-  turn.add(standCard(bushDrawing(seed % 4), seed % 2 ? 0.94 : 1.03));
-  S.solid({ x, z, r: 0.55 });
-  S.tap(g, () => onTap(), 'struik' + seed);
-  const inward = seed % 2 ? -1 : 1,
-    random = rng(seed * 57);
-  // A fan of landing spots facing the open lawn. Leave room between neighbouring fruit.
-  const landings =
-    seed !== 703
-      ? [
-          [0.7, 0.96],
-          [0.08, 1.35],
-          [1.35, 0.22],
-          [0.5, 1.61],
-          [0.96, 0.42],
-          [0.15, 0.94],
-          [1.09, 1.32]
-        ]
-      : [
-          [1.14, 0.35],
-          [1.38, -0.77],
-          [0.9, -0.23],
-          [1.72, 0.04],
-          [0.85, -0.85],
-          [1.64, 0.6],
-          [1.34, -0.33]
-        ];
+  const stalk = standCard(plantDrawing(v), STALK);
+  stalk.position.y = -8 * UNIT;
+  turn.add(stalk);
+  S.solid({ x, z, r: 0.16 });
+  S.tap(g, () => drop(), 'besplant' + v);
+  const random = rng(700 + v * 57),
+    at = stalkOf(v),
+    open = Math.atan2(mid[0] - x, mid[1] - z);
+  // a fan of landing spots on the open side, with room between neighbouring berries
+  const landings = SPIKE.map((_, k) => {
+    const a = open + ((k * 4) % 9) * 0.27 - 1.08,
+      d = [0.62, 0.98, 1.3][k % 3];
+    return [Math.sin(a) * d, Math.cos(a) * d];
+  });
+  const card = standCard(ripe(color), 0.138);
+  card.geometry.translate(0, -0.069, 0);
   let wob = 0,
-    next = 0,
-    lastSpot = -1;
-  const berries = branches.map(([bx, by], i) => {
-    const { template, color } = templates[i];
-    const card = template.clone();
-    card.customDepthMaterial = template.customDepthMaterial;
-    card.raycast = template.raycast;
+    next = 0;
+  const berries = SPIKE.map(([t, side, size], i) => {
+    const mine = i ? card.clone() : card;
+    mine.customDepthMaterial = card.customDepthMaterial;
+    mine.raycast = card.raycast;
     const berry = new THREE.Group();
     berry.userData.live = true;
-    berry.add(card);
+    berry.add(mine);
     const start = new THREE.Vector3(),
       end = new THREE.Vector3();
     let age = 0,
       spot = -1,
       squashed = false;
     function grow() {
+      const [px, py] = at(t);
       turn.add(berry);
-      berry.position.set(inward * bx, by + (random() - 0.5) * 0.055, 0.015);
+      berry.position.set((px + side - 60) * UNIT, (180 - py) * UNIT, 0.012 + i * 0.003);
       berry.rotation.set(0, 0, 0);
-      berry.scale.setScalar(1);
+      berry.scale.setScalar(size);
       berry.visible = true;
-      card.rotation.z = (random() - 0.5) * 1.5;
+      mine.rotation.z = 0;
       squashed = false;
       spot = -1;
     }
@@ -547,10 +502,10 @@ function bush(S, x, z, seed, onTap, onSquish, templates) {
     S.tap(
       berry,
       () => {
-        if (spot === -1) return onTap(i);
+        if (spot === -1) return drop(i);
         if (!squashed) S.walkThen(...S.at([end.x, end.z]), () => {});
       },
-      'bes' + seed + '-' + i
+      'bes' + v + '-' + i
     );
     return {
       get spot() {
@@ -562,8 +517,7 @@ function bush(S, x, z, seed, onTap, onSquish, templates) {
         age = 0;
         S.root.attach(berry);
         start.copy(berry.position);
-        const [dx, dz] = landings[k];
-        end.set(x + (seed === 700 ? dx : -dx), 0.074, z + dz);
+        end.set(x + landings[k][0], ground + 0.074, z + landings[k][1]);
       },
       step(dt) {
         if (spot === -1) return;
@@ -576,7 +530,7 @@ function bush(S, x, z, seed, onTap, onSquish, templates) {
           progress = 0.26 * fall + 0.74 * roll * (2 - roll);
         berry.position.lerpVectors(start, end, progress);
         berry.position.y = start.y + (end.y - start.y) * fall * fall + 0.072 * Math.sin(Math.PI * bounce);
-        card.rotation.z = (start.x - end.x) * roll * (2 - roll) * 13;
+        mine.rotation.z = (start.x - end.x) * roll * (2 - roll) * 13;
         const fx = wx + berry.position.x - x,
           fz = wz + berry.position.z - z;
         if (fall === 1 && S.girl.walking && !S.riding?.() && Math.hypot(S.girl.x - fx, S.girl.z - fz) < 0.25) {
@@ -584,38 +538,31 @@ function bush(S, x, z, seed, onTap, onSquish, templates) {
           squashed = true;
           age = 0;
           S.sfx.pop();
-          S.confetti(fx, 0.08, fz, [color, '#fff1ce'], 7, dropGeo, 0.55);
-          onSquish(color);
+          S.confetti(fx, ground + 0.08, fz, [color, '#fff1ce'], 7, dropGeo, 0.55);
+          onSquish(v);
         }
       }
     };
   });
+  /** one berry lets go: the one that was tapped, else the next one that still hangs */
+  function drop(index) {
+    wob = 1;
+    S.sfx.rustle();
+    let i = index ?? next;
+    for (let n = 0; n < berries.length && berries[i].spot !== -1; n++) i = (i + 1) % berries.length;
+    if (berries[i].spot !== -1) return;
+    const free = landings.map((_, k) => k).filter(k => !berries.some(b => b.spot === k));
+    berries[i].release(free[Math.floor(random() * free.length)]);
+    next = (i + 1) % berries.length;
+  }
   return {
-    g,
-    x: wx,
-    z: wz,
     at: [wx, wz],
     fruit: () => berries.map(b => b.state()),
-    drop(index) {
-      let i = index ?? next;
-      for (let n = 0; n < berries.length && berries[i].spot !== -1; n++) i = (i + 1) % berries.length;
-      if (berries[i].spot !== -1) return;
-      const free = landings.map((_, k) => k).filter(k => !berries.some(b => b.spot === k));
-      if (!free.length) return;
-      const choices = free.length > 1 ? free.filter(k => k !== lastSpot) : free;
-      lastSpot = lastSpot < 0 ? 0 : choices[Math.floor(random() * choices.length)];
-      berries[i].release(lastSpot);
-      next = (i + 1) % berries.length;
-    },
-    shake(k = 1) {
-      wob = Math.max(wob, k);
-    },
     step(dt) {
       for (const b of berries) b.step(dt);
       if (wob > 0) {
         wob = Math.max(0, wob - dt * 2.2);
-        g.rotation.z = Math.sin(wob * 26) * 0.07 * wob;
-        g.scale.setScalar(1 + Math.sin(wob * 13) * 0.03 * wob);
+        g.rotation.z = Math.sin(wob * 26) * 0.09 * wob;
       }
       const [cx, cz] = S.camAt();
       turn.rotation.y = Math.atan2(cx - wx, cz - wz) * 0.85;
@@ -623,8 +570,9 @@ function bush(S, x, z, seed, onTap, onSquish, templates) {
   };
 }
 
-/** the crossing: `c` the beech's foot, `spots` the bushes, both in the set's measure; `ways`: which way each board's path
- *  leaves the crossing, { grot, heks, hut, dorp: [dx, dz] } */
+/** the crossing: `c` the beech's foot, `spots` the seven berry plants, both in the set's measure; `ways`: which way each board's path
+ *  leaves the crossing, { grot, heks, hut, dorp: [dx, dz] }. hideBehind(trees), once the wood stands: the pines for hide and
+ *  seek */
 export function crossing(S, c, spots, ways) {
   const { girl, sfx } = S,
     [cx, cz] = S.at(c);
@@ -661,6 +609,7 @@ export function crossing(S, c, spots, ways) {
   const tree = beech(S, c[0], c[1], () => start());
   let stepsLeft = 0,
     juice = 0,
+    juiceOf = -1,
     juiceColor;
   const trail = prints(S, {
     walker: girl,
@@ -677,26 +626,17 @@ export function crossing(S, c, spots, ways) {
       return true;
     }
   });
-  const fruit = ['#b83046', '#dc712e', '#e7b525', '#75a339', '#329c9c', '#4968bd', '#974daf'].map(color => {
-    const card = standCard(ripe(color), 0.116);
-    card.geometry.translate(0, -0.058, 0);
-    return { template: card, color };
-  });
-  const bushes = spots.map(([x, z], i) =>
-    bush(
-      S,
-      x,
-      z,
-      700 + i,
-      index => look(i, index),
-      color => {
-        juiceColor = new THREE.Color(color);
-        stepsLeft = 18;
-        juice = 24;
-      },
-      fruit
-    )
+  const plants = spots.map(([x, z], v) =>
+    plant(S, x, z, v, [c[0] + 1.15, c[1] + 0.75], k => {
+      // (still wet from another berry: the two colours mix)
+      juiceOf = juice > 0 ? (MIX[[juiceOf, k].sort().join()] ?? k) : k;
+      juiceColor = new THREE.Color(JUICE[juiceOf]);
+      stepsLeft = 18;
+      juice = 24;
+    })
   );
+  // the pines she may hide behind (hideBehind)
+  let hides = [];
   const COUNT = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319]; // ten notes up: one, two, three ... ten
   // where she counts: just in front of the trunk's roots, which reach about 0.8 out (at 0.62 her feet stood in them)
   const SPOT = [cx, cz + 1.02];
@@ -739,9 +679,9 @@ export function crossing(S, c, spots, ways) {
     },
     step() {}
   }; // (close on her at the trunk: where her sister runs is not seen)
-  // the bushes she may hide behind: the clearing's own, not the two out by the bluebells and the oak
-  const HIDES = [0, 1, 4, 5, 6].filter(i => i < bushes.length);
-  const hideAt = i => [bushes[i].x, bushes[i].z - 0.6]; // behind it, away from the camera
+  // behind its trunk, away from the camera, crouching; LOW: how far she sinks down behind it
+  const LOW = -0.5,
+    hideAt = i => [hides[i].x, hides[i].z - 0.5];
   const zs = () => (mine(S, me) ? S.zus() : null);
 
   function start() {
@@ -756,9 +696,9 @@ export function crossing(S, c, spots, ways) {
       SPOT[1],
       () => {
         if (S.playing()) return;
-        const free = HIDES.filter(i => i !== me.last),
+        const free = hides.map((_, i) => i).filter(i => i !== me.last),
           i = free[Math.floor(Math.random() * free.length)];
-        const z = come(S, me, [bushes[i].x, bushes[i].z - 4]);
+        const z = come(S, me, [hides[i].x, hides[i].z - 4]);
         if (!z) {
           tree.shake();
           sfx.rustle();
@@ -782,23 +722,18 @@ export function crossing(S, c, spots, ways) {
       0.5
     );
   }
-  function look(i, index) {
-    const b = bushes[i];
-    if (me.mode !== 'seek' || !HIDES.includes(i)) {
-      b.drop(index);
-      b.shake();
-      sfx.rustle();
-      return;
-    }
+  function look(i) {
+    const b = hides[i];
+    b.t.wob = 1;
+    sfx.rustle();
     S.walkThen(
-      b.x + (girl.x < b.x ? -0.75 : 0.75),
-      b.z + 0.75,
+      b.x + b.side * 1.3,
+      b.z + 0.35,
       () => {
-        // (in front of it and a little to the side, clear of it: she must be free to walk on)
-
+        // (beside it, on the clearing's side, with room between for her sister to jump out)
         if (me.mode !== 'seek') return;
         girl.face = girl.x < b.x ? 1 : -1;
-        b.shake();
+        b.t.wob = 1;
         sfx.rustle();
         if (i === me.at) {
           me.mode = 'found';
@@ -808,13 +743,13 @@ export function crossing(S, c, spots, ways) {
         }
         // not here: a little bird flutters out, and somewhere her sister giggles and peeks
         me.bird = i;
-        S.confetti(b.x, (b.g.position.y || 0) + 0.9, b.z, ['#b58a5e', '#e2c08a', '#7fa676'], 6, undefined, 2.2);
+        S.confetti(b.x, (S.heightAt(b.x, b.z) ?? 0) + 1.3, b.z, ['#b58a5e', '#e2c08a', '#7fa676'], 6, undefined, 2.2);
         sfx.flutter ? sfx.flutter() : sfx.peep();
         setTimeout(() => {
           if (me.mode === 'seek') {
             me.peek = 1;
             sfx.giggle();
-            bushes[me.at].shake(0.5);
+            hides[me.at].t.wob = 0.5;
           }
         }, 700);
       },
@@ -825,7 +760,14 @@ export function crossing(S, c, spots, ways) {
   return {
     tree,
     sign,
-    bushes,
+    /** the pines round the clearing she may hide behind (S.pine's own, so each can be tapped and shaken by itself) */
+    hideBehind(trees) {
+      hides = trees.map(t => {
+        const [x, z] = S.at([t.x, t.z]);
+        return { t, x, z, side: x < cx ? 1 : -1 };
+      });
+    },
+    look,
     state: () => ({
       mode: me.mode,
       at: me.at,
@@ -833,14 +775,18 @@ export function crossing(S, c, spots, ways) {
       peeking: me.peek > 0,
       sister: !!zs(),
       sign: shown,
-      bushes: bushes.map(b => b.at),
-      berries: bushes.map(b => b.fruit()),
+      hides: hides.map(b => [b.x, b.z]),
+      plants: plants.map(b => b.at),
+      berries: plants.map(b => b.fruit()),
+      juice: juice > 0 ? juiceOf : -1,
       prints: trail.state(),
       stepsLeft
     }),
     step({ dt }) {
       tree.step(dt);
-      for (const b of bushes) b.step(dt);
+      for (const b of plants) b.step(dt);
+      // (while she seeks, a tap on one of those pines looks behind it; else it is a tree like the others)
+      hides.forEach((b, i) => (b.t.onShake = me.mode === 'seek' ? () => look(i) : null));
       juice = Math.max(0, juice - dt);
       if (!juice || S.where() !== 'bos') stepsLeft = 0;
       trail.step({ dt });
@@ -898,13 +844,13 @@ export function crossing(S, c, spots, ways) {
         const [hx, hz] = hideAt(me.at),
           there = run(z, hx, hz, dt, 3.4);
         if (there) {
-          z.lift = Math.max(-0.72, (z.lift || 0) - dt * 3);
+          z.lift = Math.max(LOW, (z.lift || 0) - dt * 3);
           z.view = 'front';
         }
         if (me.t > 8 && !there) {
           z.x = hx;
           z.z = hz;
-          z.lift = -0.72;
+          z.lift = LOW;
         } // (never stuck)
         if (me.t >= 5.7 && (there || me.t > 8)) {
           if (S.playing() === countToy) S.stopPlay();
@@ -919,27 +865,32 @@ export function crossing(S, c, spots, ways) {
         }
       } else if (me.mode === 'seek') {
         const [hx, hz] = hideAt(me.at);
-        z.x = hx;
         z.z = hz;
         z.walking = false;
         z.view = 'front';
-        const b = bushes[me.at],
+        const b = hides[me.at],
           close = Math.hypot(girl.x - b.x, girl.z - b.z) < 2.4;
         me.peekT -= dt;
         if (close && me.peekT <= 0 && me.peek <= 0) {
           me.peek = 1;
           me.peekT = 3.6;
-          b.shake(0.6);
+          b.t.wob = 0.6;
           sfx.rustle();
         } // she cannot keep still when someone is near
         if (me.peek > 0) me.peek = Math.max(0, me.peek - dt * 1.1);
-        z.lift = -0.72 + Math.sin((1 - me.peek) * Math.PI) * (me.peek > 0 ? 0.4 : 0);
+        // she leans out beside it, on the clearing's side, and ducks back
+        const out = me.peek > 0 ? Math.sin((1 - me.peek) * Math.PI) : 0;
+        z.x = hx + b.side * out * 0.42;
+        z.lift = LOW + out * 0.12;
         if (Math.hypot(girl.x - cx, girl.z - cz) > 11) {
           home(S, me, 1);
           me.mode = null;
         } // she walked off: her sister gives up and runs home
       } else if (me.mode === 'found') {
         z.lift = Math.min(0, (z.lift || 0) + dt * 4);
+        // out from behind it, beside her
+        const b = hides[me.at];
+        z.x += Math.max(-dt * 2, Math.min(dt * 2, b.x + b.side * 0.55 - z.x));
         if (me.t < dt * 1.5) {
           z.hopV = 3.4;
           girl.hopV = 2.6;

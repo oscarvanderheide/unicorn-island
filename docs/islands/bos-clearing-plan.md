@@ -1,6 +1,6 @@
 # The forest: a lane of sleeping trees and a larger clearing (plan, 2026-12-24)
 
-**A plan only. Nothing of this is built.** "(Idea)" marks what was not asked for and is Claude's own proposal.
+**Only step 1 of the build order, the berry plants, is built.** The rest is a plan. "(Idea)" marks what was not asked for and is Claude's own proposal.
 
 **The feeling:** close and dark between the sleeping trees, then suddenly room, light and leaves to run through.
 
@@ -49,10 +49,10 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 ![](bos-clearing-berries.jpg)
 
 - **No bushes any more.** They looked like nothing real. Instead seven small plants, one colour each: a stalk of berries out of a few broad leaves.
-- **Clearly make-believe, and never eaten:** the nearest real plant, lords-and-ladies, is poisonous and draws small children. So rainbow colours, a leaf shape of their own, and nobody in the game eats the berries. (Proposed, not decided.)
+- **Clearly make-believe, and never eaten:** the nearest real plant, lords-and-ladies, is poisonous and draws small children. So rainbow colours, a leaf shape of their own, and nobody in the game eats the berries.
 - **Spread over the open clearing,** each by itself, none in a path. The bushes by the bluebells and the oak go too, so this is the one place that has them.
 - **What stays:** a tap and berries drop; stepping on one colours her footsteps. The berries grow back.
-- **(Idea) Colours mix:** from yellow on to blue, and her steps turn green.
+- **Colours mix:** from yellow on to blue, and her steps turn green.
 
 ## 5. Leaves, and playing without a goal
 
@@ -71,11 +71,11 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 
 Each step can be played by itself.
 
-1. **The berry plants,** and the two bushes out of the paths. The other three stay, without berries, until step 5: hide and seek needs them.
+1. **The berry plants. Built.** All the bushes are gone; until step 5 her sister hides behind four pines at the clearing's edge.
 2. **The land:** the island grows, the areas move, the clearing is large. What stands there now moves along.
 3. **The clearing itself:** signpost, beech and fox in their places, the big leaf piles, the camera.
 4. **The lane of sleeping trees.**
-5. **Hide and seek:** the counting shot, the four kinds of places, the hints. The hollow log comes with it, and the last bushes go.
+5. **Hide and seek:** the counting shot, the four kinds of places, the hints. The hollow log comes with it.
 6. **Jumping from the log,** then the whirlwind.
 
 Steps 2 and 4 change where she can walk, so each also gets one run of the forest's path test.

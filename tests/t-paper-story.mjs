@@ -71,8 +71,8 @@ export default async function (t) {
     await t.ev(`__p.tap('beuk')`); ok(await until(`__p.toy('verstoppertje').mode === 'count'`, 6), 'a tap on the beech: she counts against the trunk'); await t.sleep(2200); await t.shot('tmp-shots/x-2-count-land.png');
     ok(await until(`__p.toy('verstoppertje').mode === 'seek'`, 12), 'done counting: her sister is hiding'); await t.sleep(1200);
     const st = await t.ev(`__p.toy('verstoppertje')`), wrong = (st.at + 1) % 4;
-    await t.ev(`__p.tap('struik${700 + wrong}')`); await t.sleep(3500); await t.shot('tmp-shots/x-3-wrong-land.png'); ok((await t.ev(`__p.toy('verstoppertje').mode`)) === 'seek', 'the wrong bush: a bird, and still looking');
-    await t.ev(`__p.tap('struik${700 + st.at}')`); ok(await until(`__p.toy('verstoppertje').mode === 'found'`, 8), 'the right bush: found her'); await t.sleep(300); await t.shot('tmp-shots/x-4-found-land.png');
+    await t.ev(`__p.toyDo('verstoppertje','look',${wrong})`); await t.sleep(3500); await t.shot('tmp-shots/x-3-wrong-land.png'); ok((await t.ev(`__p.toy('verstoppertje').mode`)) === 'seek', 'the wrong pine: a bird, and still looking');
+    await t.ev(`__p.toyDo('verstoppertje','look',${st.at})`); ok(await until(`__p.toy('verstoppertje').mode === 'found'`, 8), 'the right pine: found her'); await t.sleep(300); await t.shot('tmp-shots/x-4-found-land.png');
     ok(await until(`__p.toy('verstoppertje').mode === 'again'`, 5), 'she waits by the beech');
     await t.ev(`__p.tap('beuk')`); ok(await until(`__p.toy('verstoppertje').mode === 'count'`, 6), 'a tap on the beech: again');
   }
