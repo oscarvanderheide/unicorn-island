@@ -132,7 +132,7 @@ export default async function (t) {
   await wait(`__p.toy('boswakker').asleep === false && !document.body.classList.contains('cinema')`, 25);
   s = await st();
   ok(!s.asleep && !s.waking, 'the forest is awake');
-  ok(s.trees.every(q => q[2] === 'awake') && !s.wall, 'the pines stand, the way is open ' + JSON.stringify(s.trees));
+  ok(s.trees.every(q => q[2] === 'asleep') && !s.wall, 'the way is open, and the pines sleep on until she comes ' + JSON.stringify(s.trees));
   const pl2 = await t.ev(`__p.places('bos')`);
   ok(Math.abs(s.harpist[0] - pl2.concert[0]) < 0.6 && pl2.concert[1] - s.harpist[1] > 2.4 && pl2.concert[1] - s.harpist[1] < 3.6, 'the harpist sits by the fairy ring ' + JSON.stringify(s.harpist));
   await t.shot('tmp-shots/boswake-y-open.png');

@@ -760,19 +760,18 @@ export function crossing(S, c, SP, mid, spots, ways) {
       // (she jumps up in the middle of it, the girl at its edge)
       to: [x - side * 0.25, z - 0.1],
       ready: () => leaves.gather(i, 9),
-      inside: g => Math.hypot((g.x - x) / 1.25, (g.z - z) / 0.95) < 0.85,
+      inside: g => Math.hypot(g.x - x, g.z - z) < 0.75,
       put(q, out) {
         q.x = x - side * 0.25;
         q.z = z - 0.1;
         q.lift = -q.H - 0.06 + out * 0.78;
         q.lean = 0;
-        leaves.shiver(i, out > 0);
+        leaves.shiver(i, out > 0, [hx, hz]);
       },
       sign: () => sfx.rustle(),
       touch() {},
       found() {
-        leaves.shiver(i, false);
-        leaves.burst(i);
+        leaves.burst(i, [hx, hz], 1.3);
       },
       miss: () => sfx.rustle()
     };

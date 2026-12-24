@@ -656,18 +656,19 @@ export default {
     // the old beech, its signpost and the berry plants on its grass, and hide and seek (crossing.js)
     // (at the back rim: nobody walks behind its crown)
     const BEECH = [CR[0] - 1.8, CR[1] - 3.4];
-    // seven berry plants, a colour each, in three small groups in the shade at the rim, the middle left open for running: the
-    // three colours that mix (red, yellow, blue) by the beech's foot, teal and purple at the wood's edge north of the way
-    // west, orange and green at the end of the fallen log. In the order red, orange, yellow, green, teal, blue, purple;
-    // third and fourth: which way its berries roll, else to the clearing's middle (not against the beech's roots)
+    // seven berry plants, a colour each, in two small groups in the shade at the rim, the middle left open for running: the
+    // three colours that mix (red, yellow, blue) by the beech's foot, the other four at the wood's edge north of the way west.
+    // In the order red, orange, yellow, green, teal, blue, purple;
+    // third and fourth: which way its berries roll, else to the clearing's middle (not against the beech's roots, nor
+    // in between the other plants, where she cannot step)
     const PLANTS = [
       [-4.35, -3.6, -3.6, 0],
-      [6.55, -3.3],
+      [-4.6, -1.35],
       [-3.6, -3.9, -3.6, 0],
-      [7.1, -2.95],
-      [-6.0, -1.0],
+      [-5.3, -0.55, -4.6, 2],
+      [-6.05, -0.85, -5.9, 2],
       [-3.2, -3.25, -3.6, 0],
-      [-5.45, -1.4]
+      [-5.4, -1.5, -3.6, -2.2]
     ].map(([x, z, ox = 0, oz = 0]) => [CR[0] + x, CR[1] + z, CR[0] + ox, CR[1] + oz]);
     // (each board of its signpost points the way its path leaves the clearing: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
@@ -678,12 +679,9 @@ export default {
     // the wood's own pines at the clearing's edge, for hide and seek: the one nearest each spot, made a tree of its own
     // below. Clear of the ways and of the beech's crown, tall enough to
     // hide her sister, with open grass beside each
-    // the beech's four big heaps of leaves (leafpile.js)
+    // the beech's leaves: one wide heap in the middle of the open field, before the beech (leafpile.js)
     const LEAFY = [
-      [-3.6, -1.1],
-      [-2.9, 2.7],
-      [0.4, 1.3],
-      [3.0, 2.4]
+      [-0.8, 1.9]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
     const HIDE_PINES = [
       [-6.0, -2.9],
@@ -732,8 +730,7 @@ export default {
       [hx - 2.1, hz + 1.2],
       [gx + 1.4, gz + 2.7],
       [hwx - 3.2, hwz + 3.15],
-      // (the sleeping pines either side of the glade's way out, the harpist by them and on his toadstool by the ring)
-      ...[-1.2, 1.2].map(k => [gateAt.at[0] + gateAt.across[0] * k, gateAt.at[1] + gateAt.across[1] * k]),
+      // (the harpist by the ring, and the sleeping pines)
       HARPIST,
       ...LANE.pairs.flatMap(q => q.trees)
     ];
@@ -775,10 +772,12 @@ export default {
       }
     // (the lane has cameras of its own, that look along it)
     for (let s = LANE.s0; s < LANE.s1; s += 0.5) {
-      const yaw = LANE.yaw(s),
-        u = [Math.sin(yaw), Math.cos(yaw)],
-        [x, z] = LANE.at(s);
-      for (const c of LANECAMS) for (const k of [-0.4, 0.4]) SEEN.push([x + u[1] * k, z - u[0] * k, { u, ...c }]);
+      const [x, z] = LANE.at(s);
+      LANECAMS.forEach((c, i) => {
+        const yaw = i ? LANE.clear(s) : LANE.yaw(s),
+          u = [Math.sin(yaw), Math.cos(yaw)];
+        for (const k of [-0.4, 0.4]) SEEN.push([x + u[1] * k, z - u[0] * k, { u, ...c }]);
+      });
     }
     // (and where it comes round into the clearing: it swings over this corner of the wood, so nothing tall stands in it)
     for (let s = LANE.s1 - 1; s < LANE.s1 + 2.2; s += 0.6)
@@ -1118,8 +1117,8 @@ export default {
             [hwx - 1, hwz + 1.5, 2.0],
             [gx, gz, 2.0],
             [CR[0] + 1.8, CR[1] - 3.0, 1.9], // (the fox's ferns)
-            // (the big leaf piles)
-            ...LEAFY.map(([x, z]) => [x, z, 1.5]),
+            // (the big heap of leaves)
+            ...LEAFY.map(([x, z]) => [x, z, 2.6]),
             [HARPIST[0], HARPIST[1] + 0.6, 1.8]
           ].some(([qx, qz, r]) => Math.hypot(x - qx, z - qz) < r)
       ),
@@ -1253,8 +1252,8 @@ export default {
         [BR[0] - 1.5, BR[1] - 3.0, 44],
         // (the hedgehog's heap in its nook, higher and wider: it dives under it, woodland.js)
         [...HEAP, 40, 1.35],
-        // the old beech's own, on its clearing: four big ones to run through
-        ...LEAFY.map(p => [...p, 135, 2])
+        // the old beech's own, on its clearing: a wide one to run through
+        ...LEAFY.map(p => [...p, 420, 3.8])
       ],
       riseAt,
       (x, z) => inPoly(GRASS, x, z) || inPoly(GRASS_E, x, z)
@@ -1263,7 +1262,8 @@ export default {
     cross.hideIn({
       pines: hidePines,
       leaves,
-      heaps: LEAFY.map((p, i) => [3 + i, p]),
+// (two places in the wide heap: its left and its right half)
+      heaps: [-1.15, 1.15].map(dx => [3, [LEAFY[0][0] + dx, LEAFY[0][1]]]),
       log: hoots.covers[OWL_HIDES.findIndex(q => q[2] === 'log')]
     });
     // The owl's hiding tree keeps its own tap.
@@ -1286,12 +1286,18 @@ export default {
     const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f]);
     // The bells lead from the sleeping pines to the beech.
     const BLUES = (() => {
-      // (six, alternately either side of the way, evenly from a step past the trees to its end)
-      const pts = [];
-      let L = 0;
-      for (let i = 0; i < OUT.length - 1; i++) L += Math.hypot(OUT[i + 1][0] - OUT[i][0], OUT[i + 1][1] - OUT[i][1]);
+      // (six, either side of the way, each between two pairs of pines, on the side where the low camera behind the girls
+      // does not come by: it went right over one, a black curl across the whole picture)
+      const pts = [],
+        lens = [];
+      for (let s = LANE.s0 - 1.5; s < LANE.s1 + 1; s += 0.3) {
+        const [x, z] = LANE.at(s),
+          y = LANE.yaw(s);
+        for (let d = 4.5; d <= 8; d += 0.5) lens.push([x + Math.sin(y) * d, z + Math.cos(y) * d]);
+      }
+      const room4 = ([x, z]) => Math.min(...lens.map(q => Math.hypot(q[0] - x, q[1] - z)));
       for (let k = 0; k < 6; k++) {
-        let s = gateAt.t + 0.9 + ((L - gateAt.t - 1.2) * k) / 5;
+        let s = (LANE.pairs[k].s + LANE.pairs[k + 1].s) / 2 + 0.15;
         for (let i = 0; i < OUT.length - 1; i++) {
           const [a, b2] = [OUT[i], OUT[i + 1]],
             l = Math.hypot(b2[0] - a[0], b2[1] - a[1]);
@@ -1300,8 +1306,11 @@ export default {
             continue;
           }
           const d = [(b2[0] - a[0]) / l, (b2[1] - a[1]) / l],
-            side = k % 2 ? -1.05 : 1.05;
-          pts.push([a[0] + d[0] * s - d[1] * side, a[1] + d[1] * s + d[0] * side]);
+            [l1, l2] = (k % 2 ? [-1.55, 1.55] : [1.55, -1.55]).map(side => [
+              a[0] + d[0] * s - d[1] * side,
+              a[1] + d[1] * s + d[0] * side
+            ]);
+          pts.push(room4(l1) > 0.9 || room4(l1) >= room4(l2) ? l1 : l2);
           break;
         }
       }
@@ -1397,6 +1406,7 @@ export default {
       }),
       arrive: () => cross.invite()
     });
+    S.steerTap(wake.steer);
     return {
       table,
       step: e => {
@@ -1674,7 +1684,7 @@ export default {
         // (where he plays once the forest is awake, and she sits to listen)
         concert: [FAIRY[0], FAIRY[1] + 1.85],
         // (between the first pair of the lane's pines)
-        lane: LANE.at(LANE.s0 - 0.6),
+        lane: LANE.at(LANE.s0 - 2),
         clearing: [CR[0] - 0.5, CR[1] - 0.2],
         crossing: [CR[0] - 0.5, CR[1] - 0.2],
         grot: [rx, mouthZ + 0.5],

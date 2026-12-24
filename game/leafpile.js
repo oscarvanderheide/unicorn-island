@@ -38,7 +38,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         r = Math.sqrt(R()) * (low ? 0.8 : 0.95),
         x = px + Math.cos(a) * r * 0.62 * size,
         z = pz + Math.sin(a) * r * 0.44 * size,
-        top = 0.2 * size * (1 - r * r),
+        top = 0.2 * Math.min(size, 2.2) * (1 - r * r), // (a wide heap is not a hill)
         home = {
           x,
           z,
@@ -91,7 +91,8 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
   const draw = () => {
     leaves.forEach((l, i) => {
       // (a heap with something under it trembles)
-      const sh = heaps[l.pile].shiver && !l.flying && !l.back ? heaps[l.pile].shiver : 0;
+      const { shiver, at } = heaps[l.pile],
+        sh = shiver && !l.flying && !l.back && (!at || Math.hypot(l.x - at[0], l.z - at[1]) < 0.7) ? shiver : 0;
       o.position.set(l.x, l.y + (sh ? 0.012 * sh * Math.sin(clock * 23 + i) : 0), l.z);
       o.rotation.set(l.rx, l.ry, l.rz + (sh ? 0.12 * sh * Math.sin(clock * 17 + i * 1.7) : 0));
       o.scale.setScalar(l.s);
@@ -121,17 +122,18 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
   return {
     /** how full heap i is (0..1) */
     heap: i => leaves.filter(l => l.pile === i && inHeap(l, heaps[i])).length / heaps[i].n,
-    /** everything in heap i flies up and out from its middle (the hedgehog jumping out) */
-    burst(i) {
-      const p = heaps[i];
+    /** everything in heap i flies up and out from its middle (the hedgehog jumping out); `at`, `r`: only round that spot */
+    burst(i, at, r = 1) {
+      const h = heaps[i],
+        p = { ...h, ...(at && { px: at[0], pz: at[1] }) };
       for (const l of leaves) {
-        if (!inHeap(l, p)) continue;
+        if (!inHeap(l, h) || (at && Math.hypot(l.x - at[0], l.z - at[1]) > r)) continue;
         const dx = l.x - p.px + (R() - 0.5) * 0.2,
           dz = l.z - p.pz + (R() - 0.5) * 0.2,
           d = Math.hypot(dx, dz) || 1;
         kick(l, dx / d, dz / d, 1.2 + R() * 1.6);
       }
-      p.shiver = 0;
+      h.shiver = 0;
       draw();
     },
     /** heap i's own leaves lying within `reach` skitter back into it over the ground, as if pulled in from under it */
@@ -146,9 +148,10 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
       }
       return n;
     },
-    /** heap i trembles (something is hiding in it) or lies still */
-    shiver(i, on) {
+    /** heap i trembles (something is hiding in it) or lies still; `at`: only round that spot */
+    shiver(i, on, at = null) {
       heaps[i].shiver = on ? 1 : 0;
+      heaps[i].at = at;
     },
     /** (for tests) n of heap i's leaves fall from a little above x, z (the world's measure) */
     drop(i, x, z, n = 4) {
