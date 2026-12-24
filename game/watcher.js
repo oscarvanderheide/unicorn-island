@@ -6,7 +6,7 @@
 //   peeps with one eye, and quickly shuts it again. That is all: no trick, no story, nothing counts him, nothing is saved
 // He is also the man who now and then tumbles out of a shaken tree (paper.js `fallen`); as long as he is out, he is not here.
 // Built for each island right after the island itself (paper.js, `WATCH`), at a spot in the world's measure.
-import { E, U, C, piece, ink } from './cut.js';
+import { E, U, piece, ink } from './cut.js';
 import { hidingMan, PEEKING } from './watchercards.js';
 
 /* the heaps he hides behind, one kind per island: a paper card, wider than he is, drawn like everything else */
@@ -23,25 +23,7 @@ const padded = draw => (g, fr) => {
   draw(g, fr);
   g.restore();
 };
-const bumps = (g, cols, n, y0) => {
-  for (let i = 0; i < n; i++) {
-    const x = 26 + (i * 168) / (n - 1),
-      r = 30 + ((i * 37) % 3) * 6;
-    piece(g, cols[i % cols.length], E(x, y0 + 26 - r * 0.6, r, r * 0.9));
-  }
-};
 const HEAPS = {
-  // a cloud of candy floss
-  regenboog: g => {
-    bumps(g, ['#F8C3DA', '#F4A6C4', '#FBD7E6'], 6, 54);
-    piece(g, '#F8C3DA', E(110, 94, 102, 22));
-    for (const [x, y, c] of [
-      [60, 94, '#9ED9CF'],
-      [120, 98, '#F2C65C'],
-      [158, 104, '#BBA6EA']
-    ])
-      piece(g, c, C(x - 5, y, x + 5, y, 2.4), 0.3);
-  },
   // a clipped hedge in a ball
   kasteel: g => {
     piece(g, '#4F7A55', U(E(110, 66, 96, 50), E(110, 96, 104, 22)));

@@ -683,6 +683,15 @@ export default {
       [6.6, 4.4, 1]
     ])
       flora.add('cloud', x, H_GRASS, z, { scale: s });
+    // a row of candy canes behind the flamingos' pond, with a gap in it: there stands the man who hides, being one
+    // (his spot, the world's measure: `WATCH` in paper.js, the gap at [14.1, 16.2])
+    for (const [x, z] of [
+      [12.95, 16.3],
+      [15.25, 16.15],
+      [16.4, 16.2],
+      [17.55, 16.35]
+    ])
+      flora.add('cane', x, H_GRASS, z, { v: 0, scale: 0.8, flip: false });
 
     // the named places (the tests and the place shots go by them)
     const PLACES = {

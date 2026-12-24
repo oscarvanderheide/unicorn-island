@@ -326,6 +326,40 @@ const HIDES = {
       ]
     });
   },
+  // the candy island: a candy cane in a row of them. One arm up over his head for the hook, a red ribbon wound round him
+  regenboog(g, eyes) {
+    // (an arc like the hook of a real one, and to the same side)
+    const hook = [180, 155, 130, 105, 80, 55, 30, 5].map(a => {
+      const r = (a * Math.PI) / 180;
+      return [66 + 34 * Math.cos(r), 14 - 32 * Math.sin(r)];
+    });
+    drawMan(g, {
+      thin: 0.62,
+      eyes,
+      mouth: 'flat',
+      glasses: null,
+      over: true,
+      arms: [
+        [[54, 108], [34, 80], ...hook],
+        [
+          [86, 106],
+          [89, 138]
+        ]
+      ]
+    });
+    for (const y of [104, 122, 140])
+      piece(
+        g,
+        '#e9636f',
+        P([
+          [46, y + 5],
+          [94, y - 7],
+          [94, y + 1],
+          [46, y + 13]
+        ]),
+        0.4
+      );
+  },
   // the castle: a clipped bush in a pot, a ball of box on his hat and on each hand
   kasteel(g, eyes) {
     drawMan(g, {
@@ -381,7 +415,7 @@ const PAD_X = 72,
   // (on these islands a little taller: among the big flowers he was the smallest)
   TALLER = { dorp: 1.22 };
 // (the islands where his way of hiding is chosen; on the others he still sits behind his heap)
-const CHOSEN = ['dorp', 'bos', 'wei', 'strand', 'sneeuw'];
+const CHOSEN = ['dorp', 'bos', 'wei', 'strand', 'regenboog', 'sneeuw'];
 /** his card for island `kind`, or null where he only sits behind his heap */
 export const hidingMan = kind =>
   CHOSEN.includes(kind) && {

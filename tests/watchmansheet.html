@@ -4,7 +4,7 @@ import { cutout, paperCanvas } from '../game/cut.js';
 import { hidingMan, PEEKING } from '../game/watchercards.js';
 import { THINGS } from '../game/things.js';
 const all = [...[0,1,2,3].map(i => [THINGS.vogelaar, i, 'tree']), ...[0,1].map(i => [PEEKING, i, 'heap'])];
-for (const k of ['dorp','bos','wei','strand','kasteel','sneeuw']) { const s = hidingMan(k); if (s) all.push(...[0,1,2,3].map(i => [s, i, k])); }
+for (const k of ['dorp','bos','wei','strand','regenboog','kasteel','sneeuw']) { const s = hidingMan(k); if (s) all.push(...[0,1,2,3].map(i => [s, i, k])); }
 const P = paperCanvas(256, 3);
 for (const [s, i, k] of all) {
   const c = cutout(s.w, s.h, g => s.draw(g, i), P, 1.25), d = document.createElement('div');
