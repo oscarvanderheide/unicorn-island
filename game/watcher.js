@@ -112,7 +112,7 @@ export function watcher(S, kind, x, z) {
   f.x = x;
   f.z = z;
   // (up on his heap of earth)
-  if (kind === 'dorp') f.sink = -0.1;
+  if (kind === 'dorp') f.sink = -0.05;
   if (heap) {
     // (a little behind his heap, so from the camera it is in front of his legs; his eyes just over it)
     f.z = z - 0.14;

@@ -80,8 +80,8 @@ A running gag: one man in a green coat who tries to hide on every island, and do
   - **Meadow**: in the thick of the corn, stalks all round him, beside the way through. Nobody sees him until she passes: the stalks before
     her bow down and he does not. Arms along his sides, as thin as he can, a cob on his hat.
   - **Forest**: in between the pines behind the beech's clearing, one of them partly in front of him, a tree, his hands together over his head for its top.
-  - **Village**: one of the big flowers beside the greenhouse, on a real heap of earth in the back row, a little taller than
-    elsewhere, his arms flat along his sides and a leaf in each hand. That heap is his: nothing
+  - **Village**: one of the big flowers beside the greenhouse, on a real heap of earth in the back row, as tall as
+    the flowers round him, his arms flat along his sides. That heap is his: nothing
     can be planted in it.
   - **Beach**: a parasol beside the swimmers' green one, in the same stripes, pulled down over his head: only his green coat and his boots stick
     out. A tap, and he lifts it a little to peep. A towel lies in his shade.
