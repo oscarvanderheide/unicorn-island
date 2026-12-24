@@ -3722,7 +3722,7 @@ function approachGift(gift) {
     const [x, z] = feed;
     const [px, pz] = besideSpot(x, z, 0.89, 0.08);
     // (a fence or a wall may keep her from the very spot: where her walk ends, near enough, will do)
-    if (Math.hypot(px - girl.x, pz - girl.z) > 0.13 && !(gift.there && Math.hypot(x - girl.x, z - girl.z) < 1.6)) {
+    if (Math.hypot(px - girl.x, pz - girl.z) > 0.13 && !(gift.there && Math.hypot(x - girl.x, z - girl.z) < 1.15)) {
       const then = () => {
         gift.there = true;
         approachGift(gift);

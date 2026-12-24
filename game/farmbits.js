@@ -224,7 +224,9 @@ const LIPS = {
   fluitist: [0.4, 0.39],
   steuner: [0.67, 0.46],
   tuinman: [0.33, 0.57, -1, 2.2],
-  reus: [0.32, 0.68, 1, 2.6]
+  reus: [0.32, 0.68, 1, 2.6],
+  vogelverschrikker: [0.5, 0.335],
+  vogel: [0.8, 0.45]
 };
 const lipsOf = w => (w.kid ? [0.62, 0.36] : LIPS[nameAt(w)] || mouthAt(w));
 const VOICE = {
@@ -312,7 +314,8 @@ export function bottle(S, [px, pz, py], calf) {
     who => {
       // (a tap on whoever is drinking: they go on drinking)
       if (drink && who === drink.f) return 'melkfles';
-      if (!held || !who.mesh) return false;
+      // (not the egg: it has no mouth)
+      if (!held || !who.mesh || who.name === 'ei') return false;
       drink = { f: who, t: 0, gulps: 0, from: [f.x, f.y, f.z] };
       held = false;
       wanted = null;
@@ -328,7 +331,7 @@ export function bottle(S, [px, pz, py], calf) {
     },
     who => {
       if (drink && who === drink.f) return 'melkfles';
-      if (!held || S.playing()) return null;
+      if (!held || S.playing() || who?.name === 'ei') return null;
       if (who) {
         wanted = who;
         wait = 8;
