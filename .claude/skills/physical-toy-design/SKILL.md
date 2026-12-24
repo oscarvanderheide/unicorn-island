@@ -23,4 +23,4 @@ Write down one finger action, what changes while the finger moves, what continue
 
 ## Evidence before polish
 
-At phone size capture the initial, partial, reversed and successful arrangements. Watch movement between them, including the finger release. Check that she can see the effect with sound off, the camera stays readable, and her sister and unicorn keep clear. Try an unplanned use after success. Report what actually worked, what got stuck and what remains untested. Use paper-look for the finished setting.
+How much of this you run is in the skill `testing`; mostly one run with these pictures. At phone size capture the initial, partial, reversed and successful arrangements. Watch movement between them, including the finger release. Check that she can see the effect with sound off, the camera stays readable, and her sister and unicorn keep clear. Try an unplanned use after success. Report what actually worked, what got stuck and what remains untested. 

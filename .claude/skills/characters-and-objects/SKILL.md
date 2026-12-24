@@ -67,4 +67,4 @@ For new characters or a whole island's worth: show the ideas first, let the owne
 
 ## When it is done
 
-Look at it in the place's ordinary shot at 750 × 313, next to her, in front of what is really behind it. Tap it five times. Then update its row in `docs/characters.md`.
+Look at it in the place's ordinary shot at 750 × 313, next to her, in front of what is really behind it. Two or three taps in the same run show its beats. Then update its row in `docs/characters.md`.

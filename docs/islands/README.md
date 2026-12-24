@@ -77,8 +77,7 @@ where they stand.
 - **Heights are climbed, not stair-stepped,** where it is a mountain or a cliff: stones on the rock (`climbwall.js`). A
   waterfall runs down a face it touches.
 - **Things are flat paper:** a new prop is cut from card (`cut.js` drawings as figures, `card()` pieces), not a 3D solid.
-- **Check from both sides:** the map for the layout, and the place shots at 750 × 313 (`tests/t-paper-placelook.mjs`,
-  `/paper-look`) for what the camera sees.
+- **Check from both sides:** the map for the layout, and the place shots at 750 × 313 (`tests/t-paper-placelook.mjs`) for what the camera sees.
 
 ## How an island is laid out anew
 
@@ -87,5 +86,5 @@ where they stand.
    story, the toys and the tests. The skills `island-design` and `placing-things` say how.
 2. Draw one or two layouts on the map. The owner picks one or scribbles on it.
 3. Build it. Toys and story spots are moved, never dropped; their cameras, places and tests move with them.
-4. Make the map again (its report should be quiet), take the place shots, run `/paper-look`, then ship.
+4. Make the map again (its report should be quiet), take the place shots, look at them once, then ship (skill `testing`).
 5. Write the island's page anew, and move what no longer holds to `docs/history/`.

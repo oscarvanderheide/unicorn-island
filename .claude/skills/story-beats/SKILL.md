@@ -59,5 +59,5 @@ Any order she can come in must make sense: the boat before the lighthouse, the p
 
 ## Check it
 
-Play from the beat before to the beat after, with the sound off, as somebody who does not know the story. After each bubble say out loud: what do we want,
+One run through the film with pictures (skill `testing`). Go through them from the beat before to the beat after, with the sound off, as somebody who does not know the story. After each bubble say out loud: what do we want,
 and where do we go? If you need the notes for it, it is not clear. If you know how to solve it, it is too much. Then update the island's page.

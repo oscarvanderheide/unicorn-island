@@ -80,7 +80,7 @@ Fantasy 7 (cameras that make things feel big or small).
 | `docs/plan/play.md` | what is played on every island: gifts, clothes, rain, hide and seek, the birdwatcher, the photo camera |
 | `docs/plan/story.md` | every story decision and film in the order they were made. Long: look up the film you change |
 | `docs/plan/build.md` | how the code is built and what a frame costs |
-| `docs/testing.md` | how to check a change |
+| `.claude/skills/testing/` | how much to test a change, and with what |
 | `docs/history/` | how it was before, back to the pixel game this one grew out of. Nothing in it is a task |
 
 When notes disagree: what the owner says now, then the island's page, then the newer dated section.

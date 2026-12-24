@@ -62,6 +62,8 @@ If the toy is new and big, first make the action by itself, playable, without de
 
 ## Check it
 
+How much of this you run is in the skill `testing`; the rest you think through.
+
 - Tap it ten times like a four-year-old. Is the tenth still nice?
 - Do it in the wrong order, half, with both hands full, and walk off in the middle.
 - Can you see what happened at 750 × 313 in the area's ordinary picture? The camera does not come closer for a toy. Make it bigger or

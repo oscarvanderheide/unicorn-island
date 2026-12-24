@@ -135,9 +135,8 @@ Write this in your message (a line each for one thing; fuller, with the sketch, 
 - **Say each thing's reason** in the area out loud: "the woodpile is against the shed because the stove pot is there".
   Not only the new ones.
 - **The swap test.** Could two things from different groups trade places without anyone minding? Then neither belongs yet.
-- **The stranger test.** For more than one small thing, give an Agent only the shots at 750 × 313, none of your reasons.
-  Ask: what is this place, who works here, what belongs with what, which things can you not explain? What it cannot
-  explain, a child will not either. (`/paper-look` does this together with its own checks.)
+- **The stranger test.** Look at the shot as if you had not built it: what is this place, who works here, what belongs with what, which things
+  can you not explain? What you cannot explain, a child will not either. (`paper-look` has a real stranger do it, when thorough testing is asked for.)
 - **It still works:** she can walk to it and round it, doors and gates swing free, films, hiding spots, cameras, named
   places and tests that pointed at the old spot point at the new one (`grep` the old coordinates; some tables in
   `paper.js` and `rain.js` are in the world's measure).

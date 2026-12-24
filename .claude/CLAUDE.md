@@ -16,11 +16,11 @@ Load the skill that fits (`.claude/skills/<name>/SKILL.md`). They hold the taste
 | make or tune a puzzle or a hint | `puzzle-design` |
 | change the story, a film or a thought bubble | `story-beats` |
 | change gates, routes, landing, quest objects or saves | `adventure-progression` |
-| show how it looks | `paper-look` first |
-| call a new game or route ready | `independent-playtesting` |
+| test a change | `testing`: how much, and with what |
+| test thoroughly, when asked | `paper-look` for how it looks, `independent-playtesting` for how it plays |
 
-- His examples show a principle: extend them with ideas of your own, and say which are yours.
-- Never quietly build something simpler than what was agreed. Tell him what is hard and talk about it first.
+- The owner's examples show a principle: extend them with ideas of your own, and say which are yours.
+- Never quietly build something simpler than what was agreed. Say what is hard and talk about it first.
 - When you change an island, a character or a story beat, update its page in the same commit: as it is now, short. When a correction holds for more than this one spot, put it in the skill it belongs to.
 
 ## The repository
@@ -54,18 +54,22 @@ Ship as often as there is something worth showing. When the task is finished, af
 
 ## Checking a change
 
-The rules. How and why, and every tool: `docs/testing.md`.
+Three levels. The skill `testing` says how; read it before the first run of a task.
+
+- **Look, the default:** build it, one run with a few pictures at 750 × 313 (a phone, lying down), fix what is wrong, ship. The owner tests it by playing.
+- **Path:** one run of the one test that covers it, only when a change could stop the girls from finishing the story or changes where she can walk.
+- **Thorough:** only when the owner points at something, or before a version goes to the children's own address.
+
+At every level: never repeat a test that passed, never let anyone wait for a test when there is already something to see, and say in one line what was not checked.
 
 - **Run a test** from the worktree root: `ONLY=<part> node cdp.mjs tests/<test>.mjs`, in the background, never a second copy of one that is waiting. It goes to the machine roodnoot by itself and falls back to the Mac. Go there only through `cdp.mjs`, no ssh, scp or rsync of your own: it holds patient data. Never copy Claude, keys or logins there.
 - **Small pictures.** They come back 600 wide in `tmp-shots/`; `PICS=400` when less will do. Full ones cost the tunnel's monthly limit: fetch only the one you need (`node .claude/tools/roodnoot.mjs full tmp-shots/<picture>.png`).
-- **No full test rounds before a ship.** Check what you changed, look at it at 750 × 313 (a phone, lying down), ship, and say plainly what was and was not checked.
-- **Look at every shot** for things running into each other or standing before her.
-- **`CONTINUITY` lines** at the end of a run are jumps, overlaps and people inside things. A new or changed scene is not finished while it prints them: fix it, or mark it as meant.
+- **`CONTINUITY` lines** at the end of a run are jumps, overlaps and people inside things: fix each, or mark it as meant.
 - **What is drawn is solid by itself.** What she walks through gets `userData.walkIn = true`. A creature on a card with `thing: true` needs `critter: true`.
 - **Never shove a figure out of somebody's way**: she walks round them.
 - **Plan a scene before writing it:** for each beat the shot, who stands where, and how each gets there. Walk or glide; cut only in the dark.
 - Tests run at three times the speed. If one fails only then, try `SPEED=1` before blaming the game.
-- Servers: only `serve.py`, never `python3 -m http.server` (it runs forever and drains his battery).
+- Servers: only `serve.py`, never `python3 -m http.server` (it runs forever and drains the battery).
 - `?dev` on the game's address opens the story book (jump to any part) and a readout. If a message holds a pasted readout, its `?dev&load=...` link opens exactly that game.
 
 ## Traps (each has cost a debugging round)

@@ -1,6 +1,6 @@
 ---
 name: paper-look
-description: A second pair of eyes on how an island of the game looks from the camera before it is shown. Shoots every named place of the island(s) at a phone's size and has a reviewer who did not build it look for overlaps, hidden figures, scattered planting, copied props and cramped spots. Use after placing, moving or adding things on a set, before shipping, or when asked "/paper-look <island>".
+description: A second pair of eyes on how an island of the game looks from the camera before it is shown. Shoots every named place of the island(s) at a phone's size and has a reviewer who did not build it look for overlaps, hidden figures, scattered planting, copied props and cramped spots. Part of testing thoroughly (skill testing): use it when asked for, or before a version goes to the children's address, not after every change. Also when asked "/paper-look <island>".
 ---
 
 # /paper-look <island ...> [places]
@@ -38,4 +38,4 @@ beforehand.
 
 ## 3. Check, fix, shoot again
 
-The reviewer can be wrong: look at each shot it names yourself before you act. A thing that belongs nowhere is fixed with the `placing-things` skill, not by nudging it. Fix what is real, shoot those places again (`PLACES=`), and look. Then report in a line or two what the look found, what you fixed, and what you left and why.
+The reviewer can be wrong: look at each shot it names yourself before you act. A thing that belongs nowhere is fixed with the `placing-things` skill, not by nudging it. Fix what is real, shoot only those places again (`PLACES=`), once. Then report in a line or two what the look found, what you fixed, and what you left and why.

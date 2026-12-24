@@ -45,4 +45,4 @@ Stop there, however long she waits. Never demonstrate even one move, point out a
 
 ## Check the reasoning
 
-Play a wrong approach before the intended one. Wait through repeated hints, leave mid-attempt, return and finish. Check that a near miss teaches something and does not erase unrelated progress. For a new substantial puzzle use independent-playtesting before calling it ready. Keep the solution in the builder's notes, away from the reviewer.
+Think these through; how much you run is in the skill `testing`. Play a wrong approach before the intended one. Wait through repeated hints, leave mid-attempt, return and finish. Check that a near miss teaches something and does not erase unrelated progress. For a blind play-through, when asked for: independent-playtesting.
