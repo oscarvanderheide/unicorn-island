@@ -437,7 +437,7 @@ export default {
       f.mat.needsUpdate = true;
       // (some flaps, then a short glide with the wings held up)
       f.act = tick => {
-        f.setFrame((tick + i * 17) % 44 < 12 ? 1 : 1 + (Math.floor(tick / 3) % 2));
+        f.setFrame((tick + i * 17) % 44 < 12 ? 1 : 1 + (Math.floor((tick + i * 2) / 3) % 2));
         glow();
       };
       const [cx, cz] = S.at(
