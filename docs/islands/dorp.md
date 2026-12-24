@@ -114,7 +114,7 @@ Map: `SETS=dorp node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as
 Built from their walk round the village:
 
 - The pond is not for swimming in . A tap on the bubbling ring:
-  without the snorkel she thinks of it; with it she leaps from the south bank and dives. First a dive seen from the side
+  without the snorkel she thinks of it; with it she walks to the west bank, puts it on, waits a moment, leaps in and dives. First a dive seen from the side
   (`set-vijverduik.js`, `t-paper-pondcrown`): push the weeds aside, tickle the sleeping carp twice, and under it lies a
   golden crown, which the baby unicorn wears from then on. Later leaps bring up the small finds.
 - The washing line pays a coin, and nobody hides behind it. The paper airplane lies north of the pond; the paper boat is

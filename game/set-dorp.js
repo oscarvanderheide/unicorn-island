@@ -1338,13 +1338,15 @@ export default {
         away: () => secret.state().diving
       })
     };
-    // the pond's secret: with the snorkel, a jump from the south bank into the ring, and up she comes with something
+    // the pond's secret: with the snorkel, a jump from the west bank into the ring, and up she comes with something
     // funny (pondsecret.js)
     const ringX = pcx + 0.1;
-    let bankZ = pcz;
+    // (where she jumps from: the west bank, level with the ring)
+    const ringZ = pcz + 0.05;
+    let bankX = pcx;
     POND.forEach(([x, z], i) => {
       const [u, v] = POND[(i + 1) % POND.length];
-      if (x > ringX !== u > ringX) bankZ = Math.max(bankZ, z + ((v - z) * (ringX - x)) / (u - x));
+      if (z > ringZ !== v > ringZ) bankX = Math.min(bankX, x + ((u - x) * (ringZ - z)) / (v - z));
     });
     // (a tortoise on the islet's lawn: a tap and it tucks in, comes out the wrong way round, tortoise.js, then plods to its next spot; Oscar, 2026-12-22: another
     // animal here. The spots stay south of the door's front)
@@ -1354,7 +1356,7 @@ export default {
       [HUT[0] + 2.0, HUT[1] + 2.8]
     ];
     live.schildpad = tortoise(S, ...SPOTS[0], SPOTS);
-    const secret = pondSecret(S, [ringX, pcz + 0.05], H_GRASS, [ringX, bankZ + 0.4], [live.eend1.f, live.eend2.f]);
+    const secret = pondSecret(S, [ringX, ringZ], H_GRASS, [bankX - 0.4, ringZ], [live.eend1.f, live.eend2.f]);
 
     const flies = {
       vlinder1: butterfly(S, HX - 3.5, HZ + 0.3, 'v1'),

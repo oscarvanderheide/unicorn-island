@@ -2490,7 +2490,7 @@ function stepMask(dt) {
       f = girl.face * 0.07 * k;
     mask.x = top.x - ux * d + uy * f;
     mask.z = top.z + 0.04;
-    mask.floatY = mask.y = top.y - uy * d + ux * f;
+    mask.floatY = mask.y = top.y - uy * d + ux * f + (playing.maskUp || 0); // (maskUp: on its way down onto her face)
     mask.face = girl.face;
     mask.lean = a;
     return;
