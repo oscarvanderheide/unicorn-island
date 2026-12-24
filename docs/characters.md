@@ -194,6 +194,8 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | Who | Now | Is |
 | --- | --- | --- |
 | oyster, its crab, ray | asleep, snoring bubbles; opens like a mouth on the oar, on a later dive on its pearl, and shuts with a big bubble; the crab on its lid slides down it; bursts from the sand | own |
+| garden eels ×5 (tuinalen) | stare at her; a tap, or swimming close, and they shoot into the sand: the smallest looks first; the tall one comes up tail first; it goes on and on up to the surface | own |
+| child in the ring, from below (ringbenen) | a tap tickles her legs; the next, she looks under water upside down | own |
 | octopus, whale, anglerfish | changes colour and inks; sings back; lights up | own |
 | jellyfish ×3, fish | pulse; scatter | flock |
 | walrus (the submarine's jetty) | drums on his belly and fish leap to the beat: one, two, three with a roll; laughs. Then the submarine | own |

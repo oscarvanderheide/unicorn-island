@@ -11,6 +11,11 @@
 //   the crab     naps on the oyster's lid; as that goes up it slides down it, off the hinge, and digs in
 //   the ray      lies flat in the sand; a tap and it lifts off in a puff of sand and glides away
 //   the oar      a tap on it, or on the open oyster: she swims to it and takes it. It shines, and the boat can go
+//   the eels     five garden eels stand in the sand like candles and stare at her, wherever she goes. A tap, or swimming by
+//                close: down they shoot, and come back up: first only the smallest, to look; the next time the tall one
+//                comes up tail first, and they all look at it; then it goes on and on, right up to the surface
+//   the child    in her swimming ring, seen from below: two legs that paddle. A tap tickles them; the next, and she looks
+//                under water, upside down, with her cheeks full of air
 //   for fun      a school of fish (a tap: they dart apart, and come together again), seaweed that sways harder at a tap
 import { THREE, paper, card, edgeMat } from './kit.js';
 import { E, C, U, P, piece, ink, eye } from './cut.js';
@@ -106,6 +111,75 @@ const ROG = {
     eye(g, 132, f === 1 ? 54 : 56, 4.4);
   }
 };
+/** the child in the ring (cards4.js zwemkind) from below, hung from the surface: 0, 1 she paddles; 2, 3 she kicks; 4, 5 her
+ *  head is down here too, upside down, cheeks full of air, waving */
+const BENEN = {
+  w: 200,
+  h: 200,
+  frames: 6,
+  size: 1.25,
+  draw(g, f) {
+    const sk = '#F4CDB0',
+      sk2 = '#E2B293',
+      suit = '#9ED9CF',
+      hair = '#E2803E',
+      hair2 = '#C96A2C';
+    if (f < 4) {
+      const [a, b] = [
+        [8, -6],
+        [-6, 10],
+        [44, -40],
+        [-34, 38]
+      ][f];
+      for (const [x, dx, c] of [
+        [14, a, sk2],
+        [-14, b, sk]
+      ]) {
+        piece(g, c, C(100 + x, 52, 100 + x + dx * 0.7, 98, 13, 11));
+        piece(g, c, C(100 + x + dx * 0.7, 98, 100 + x + dx, 142 - Math.abs(dx) * 0.4, 11, 9));
+        piece(g, c, E(110 + x + dx, 150 - Math.abs(dx) * 0.4, 18, 9.5, 0.15), 0.7);
+      }
+      piece(g, suit, E(100, 44, 33, 26));
+    } else {
+      const up = f === 5 ? 1 : 0;
+      piece(g, sk2, C(124, 58, 156, 96 - up * 12, 9, 8));
+      piece(g, sk2, C(156, 96 - up * 12, 172 - up * 4, 124 - up * 48, 8, 8));
+      piece(g, suit, U(E(100, 48, 32, 30), C(100, 40, 100, 66, 27, 22)));
+      for (const x of [-1, 1]) piece(g, hair2, E(100 + x * 27, 158, 14, 14));
+      piece(g, hair2, E(100, 122, 40, 39));
+      piece(g, sk, E(100, 112, 36, 34));
+      piece(
+        g,
+        hair,
+        P([
+          [64, 120],
+          [76, 128],
+          [92, 124],
+          [108, 130],
+          [124, 123],
+          [136, 120],
+          [130, 146],
+          [112, 160],
+          [88, 160],
+          [70, 146]
+        ]),
+        0.7
+      );
+      for (const x of [-1, 1]) {
+        piece(g, sk, E(100 + x * 26, 98, 16, 14), 0.5);
+        ink(g, 'rgba(240,120,150,.5)', E(100 + x * 28, 98, 9, 8));
+        eye(g, 100 + x * 14, 114, 5);
+      }
+      ink(g, '#b5605f', E(100, 92, 5, 4));
+      piece(g, sk, C(76, 58, 46, 92 - up * 8, 9, 8));
+      piece(g, sk, C(46, 92 - up * 8, 30 + up * 4, 126 - up * 52, 8, 8));
+    }
+    piece(g, '#E48AAE', E(100, 26, 74, 17));
+    piece(g, '#F4A6C4', E(100, 21, 74, 15), 0.5);
+    for (const x of [-52, -18, 18, 52]) ink(g, '#FCF8F1', E(100 + x, 25 - Math.abs(x) * 0.05, 8, 6));
+  }
+};
+
 export default {
   name: 'duik',
   build(S) {
@@ -251,7 +325,7 @@ export default {
         [0.1, 0.42],
         [0.08, 0]
       ];
-      put(card(coral, 0.06, P3('#f4a6c4'), edgeMat), -1.9, 0.2, -1.3);
+      put(card(coral, 0.06, P3('#f4a6c4'), edgeMat), -1.65, 0.2, -1.3);
       put(
         card(
           coral.map(([x, y]) => [-x * 0.8, y * 0.8]),
@@ -273,7 +347,7 @@ export default {
       [-0.6, -1.6, 2.0, '#93b97c', 3],
       [3.7, -1.7, 2.2, '#7fa86a', 4],
       [6.0, -1.5, 2.6, '#6f9a5c', 5],
-      [-2.6, 0.55, 0.9, '#93b97c', 6],
+      [-6.4, 0.55, 0.9, '#93b97c', 6],
       [6.5, 0.55, 0.8, '#7fa86a', 7]
     ]) {
       const pts = [],
@@ -506,6 +580,166 @@ export default {
       )
     );
 
+    /* ---------------- the garden eels ---------------- */
+    const EX = -3.2,
+      eels = [],
+      eelBox = new THREE.Group();
+    eelBox.position.set(EX, 0.1, -0.15);
+    eelBox.userData.live = true;
+    root.add(eelBox);
+    [
+      [-0.78, 0.72],
+      [-0.4, 0.98],
+      [0, 1.3],
+      [0.4, 0.62],
+      [0.76, 1.02]
+    ].forEach(([ex, tall], i) => {
+      const e = new THREE.Group(),
+        body = new THREE.Group(),
+        end = new THREE.Group(),
+        face = new THREE.Group(),
+        tail = new THREE.Group();
+      e.position.set(ex, 0, (i % 2) * 0.05);
+      eelBox.add(e);
+      e.add(body, end);
+      end.add(face, tail);
+      const add = (into, pts, c, x, y, z) => {
+        const m = card(pts, 0.025, P3(c), edgeMat);
+        m.position.set(x, y, z);
+        into.add(m);
+      };
+      const main = i === 2 ? '#f6dfa6' : '#fcf1dc',
+        spot = i === 2 ? '#e2803e' : '#e98f6a';
+      // (its body is one unit long, and is drawn out to how far it stands out of the sand)
+      add(body, rect(-0.07, -0.02, 0.07, 1), main, 0, 0, 0);
+      for (let k = 0; k < 6; k++) add(body, rect(-0.072, 0.1 + k * 0.155, 0.072, 0.15 + k * 0.155), spot, 0, 0, 0.012);
+      const oval = (rx, ry) =>
+        Array.from({ length: 18 }, (_, k) => [Math.cos((k / 9) * Math.PI) * rx, Math.sin((k / 9) * Math.PI) * ry]);
+      add(face, oval(0.17, 0.115), main, 0.06, 0.02, 0.02);
+      add(face, oval(0.062, 0.07), '#fcf8f1', 0.07, 0.075, 0.045);
+      add(face, oval(0.034, 0.042), '#33262e', 0.088, 0.075, 0.06);
+      add(face, rect(0, -0.009, 0.09, 0.009), '#8d5a48', 0.125, -0.02, 0.05);
+      add(
+        tail,
+        [
+          [-0.07, -0.03],
+          [0.07, -0.03],
+          [0.045, 0.16],
+          [0.0, 0.3],
+          [-0.045, 0.16]
+        ],
+        main,
+        0,
+        0,
+        0.02
+      );
+      add(tail, rect(-0.058, 0.06, 0.058, 0.11), spot, 0, 0, 0.04);
+      tail.visible = false;
+      eels.push({ e, body, end, face, tail, tall, up: tall, to: tall, ph: i * 1.7, look: 1 });
+    });
+    // (the low heap of sand they live in)
+    {
+      const heap = [];
+      for (let i = 0; i <= 24; i++)
+        heap.push([-1.15 + (i / 24) * 2.3, 0.16 * Math.sin((i / 24) * Math.PI) + Math.sin(i * 1.3) * 0.012]);
+      const m = card([[-1.15, -0.2], ...heap, [1.15, -0.2]].reverse(), 0.06, P3('#e6cb94'), edgeMat);
+      m.position.z = 0.12;
+      eelBox.add(m);
+      const hit = new THREE.Mesh(
+        new THREE.BoxGeometry(2.2, 1.5, 0.3),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.position.y = 0.7;
+      eelBox.add(hit);
+    }
+    // eelT: how long ago they shot down (-1: they stand and stare); beat: how they come back up
+    let eelT = -1,
+      beat = -1,
+      brushed = false;
+    const eelsDown = next => {
+      if (eelT >= 0 && eelT < 1.3) return;
+      if (next) beat = (beat + 1) % 3;
+      eelBeat = next ? beat : 0;
+      eelT = 0;
+      sfx.swish();
+      S.confetti(W(EX), 0.35, oz, ['#ecd3a0', '#f7ecd0'], 12, undefined, 1.3);
+    };
+    let eelBeat = 0;
+    S.tap(eelBox, () => eelsDown(true), 'tuinalen');
+    const stepEels = (dt, time) => {
+      if (eelT >= 0) eelT += dt;
+      const T = eelT,
+        // (the tall one's moment: the others look at it)
+        show = T > 2.5 && T < 5 && eelBeat > 0;
+      eels.forEach((q, i) => {
+        if (T >= 0) {
+          const back = eelBeat === 0 ? (i === 3 ? 1.3 : 2.7 + i * 0.14) : i === 2 ? 2.1 : 1.3 + i * 0.13;
+          let to = T < 0.05 * i ? q.tall : T < back ? -0.45 : q.tall;
+          if (i === 2 && eelBeat === 1) {
+            if (T > 4.4 && T < 5.1) to = -0.45;
+            const wrong = T > 1 && T < 4.75;
+            q.tail.visible = wrong;
+            q.face.visible = !wrong;
+          }
+          if (i === 2 && eelBeat === 2 && T > 2.6 && T < 5) to = 2.95;
+          if (to !== q.to) {
+            if (to > q.to) sfx.pop();
+            q.to = to;
+          }
+        }
+        q.up += (q.to - q.up) * Math.min(1, dt * (q.to < 0 ? 13 : q.to > 2 ? 2.6 : 8));
+        const stand = Math.max(0.001, q.up);
+        q.body.scale.y = stand;
+        q.end.position.y = q.up;
+        q.e.visible = q.up > -0.4;
+        q.e.rotation.z = Math.sin(time * 1.3 + q.ph) * (q.up > 1.6 ? 0.03 : 0.07);
+        const dx = (show && i !== 2 ? EX + eels[2].e.position.x : x) - (EX + q.e.position.x),
+          dy = (show && i !== 2 ? eels[2].up : h) - q.up;
+        if (Math.abs(dx) > 0.12) q.look = Math.sign(dx);
+        q.face.scale.x = q.look;
+        q.face.rotation.z = q.look * Math.max(-0.35, Math.min(0.75, Math.atan2(dy, Math.abs(dx) + 0.4)));
+      });
+      if (T > 5.8) eelT = -1;
+      // (she swims by close: they shoot down as well, once each time she comes)
+      const near = S.playing() === toy && Math.abs(x - EX) < 1.1 && h < 1.5;
+      if (near && !brushed && eelT < 0) eelsDown(false);
+      brushed = near;
+    };
+
+    /* ---------------- the child in the ring, from below ---------------- */
+    const legs = S.figure('benen-duik', BENEN);
+    legs.x = ox + 4.7;
+    legs.z = oz - 0.5;
+    legs.floatY = legs.y = SURF - 1.13;
+    legs.face = -1;
+    // (a finger's worth round the two thin legs)
+    const legBox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 1.05, 0.2),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    legBox.position.y = 0.5;
+    legs.g.add(legBox);
+    let legT = -1,
+      peeks = 0;
+    legs.onTap = () => {
+      if (legT >= 0 && legT < 1) return;
+      peeks++;
+      legT = 0;
+      sfx.giggle();
+      S.confetti(legs.x, SURF - 0.7, legs.z + 0.2, ['#f6efe2', '#cfeaf0'], 10, undefined, 1.4, true);
+    };
+    const stepLegs = (dt, time) => {
+      legs.x = ox + 4.7 + Math.sin(time * 0.35) * 0.25;
+      if (legT < 0) return legs.setFrame(Math.floor(time * 1.6) % 2);
+      legT += dt;
+      // (the first tap: only a tickle; the second she comes to see who that was)
+      const peek = peeks % 2 === 0;
+      if (peek && legT > 0.6 && legT - dt <= 0.6) sfx.blub();
+      if (peek && legT > 0.6) legs.setFrame(4 + (Math.floor(legT * 4) % 2));
+      else legs.setFrame(2 + (Math.floor(legT * 9) % 2));
+      if (legT > (peek ? 3.8 : 1.5)) legT = -1;
+    };
+
     /* ---------------- the fish ---------------- */
     const school = [...Array(6)].map((_, i) => {
       const f = S.figure('vis-duik' + i, FISH[i % 3]);
@@ -556,7 +790,7 @@ export default {
       done = false,
       shine = 0;
     const W = lx => lx + ox,
-      mine = new Set([crab.g, ray.g, oyster, ...oars.map(o => o.g)]);
+      mine = new Set([crab.g, ray.g, oyster, eelBox, legs.g, ...oars.map(o => o.g)]);
     // the beam of light down from the surface where she goes up with the oar: the way out, plain to see
     const beamM = new THREE.MeshBasicMaterial({
       color: '#fffbea',
@@ -625,13 +859,15 @@ export default {
         return false;
       },
       step(dt, inp) {
-        // (only the oyster, the crab, the ray and the oar take a finger: anywhere else it steers her)
+        // (only the oyster, the crab, the ray, the eels, the child's legs and the oar take a finger: anywhere else it steers her)
         intro = Math.max(0, intro - dt);
         clock += dt;
         if (inp.act && !intro) {
           // ✕ on the controller (or a tap on her): the nearest thing down here that waits for her
           const cands = [];
           if (!open) cands.push([HX - 1.2, openUp]);
+          if (eelT < 0) cands.push([EX, () => eelsDown(true)]);
+          if (legT < 0) cands.push([4.7, () => legs.onTap()]);
           if (rayMode === 'on') cands.push([5.0, () => ray.onTap()]);
           oars.forEach(o => {
             if (!o.held && !S.gear.oars && open) cands.push([o.x, toOar]);
@@ -781,6 +1017,8 @@ export default {
           w.kick = Math.max(0, w.kick - dt * 0.8);
           w.g.rotation.z = Math.sin(time * 1.1 + w.ph) * (0.07 + w.kick * 0.3);
         }
+        stepEels(dt, time);
+        stepLegs(dt, time);
         surf.position.x = Math.sin(time * 0.6) * 0.12;
         lamp.intensity += (1.4 - lamp.intensity) * Math.min(1, dt * 4);
         beam.position.x = glow.position.x;
@@ -865,7 +1103,8 @@ export default {
           q.vx += ((gx - q.sx) * 1.6 - q.vx) * Math.min(1, dt * (scatter > 0.2 ? 0.4 : 2.5));
           q.vy += ((gy - q.sy) * 1.6 - q.vy) * Math.min(1, dt * (scatter > 0.2 ? 0.4 : 2.5));
           q.sx += q.vx * dt;
-          q.sy += q.vy * dt;
+          // (never up out of the water, nor into the sand)
+          q.sy = Math.max(0.5, Math.min(SURF - 0.4, q.sy + q.vy * dt));
           q.f.x = ox + q.sx;
           q.f.floatY = q.f.y = q.sy;
           q.f.face = Math.abs(q.vx) > 0.15 ? Math.sign(q.vx) : dir;
@@ -892,11 +1131,14 @@ export default {
           })
         },
         duikkrab: { f: crab, state: () => ({ mode: crabMode }) },
+        tuinalen: { state: () => ({ beat: eelBeat, t: eelT, up: eels.map(q => +q.up.toFixed(2)) }) },
+        ringbenen: { f: legs, state: () => ({ peeks, t: legT }) },
         duikrog: { f: ray, state: () => ({ mode: rayMode }) },
         duikoester: { state: () => ({ open, gape, pearls }) }
       },
       shots: [SHOT],
       spots: {
+        tuinalen: [-3.2, 0.7, 0],
         oester: [1.5, 0.75, 0.3],
         duikrog: [5.0, 0.3, 0.36],
         roeispaan1: [1.5, 0.68, 0.12]

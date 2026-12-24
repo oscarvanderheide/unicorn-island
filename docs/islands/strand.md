@@ -139,4 +139,10 @@ The seal has the same call on the shore, with the ball and on the fishing line. 
 
 Sandpipers patter together and crabs click when they scatter. The lagoon pup, dancing crab, jumping fish and pufferfish have their own cues. Below the surface the ray, crab and oyster react to touch.
 
+## Under water
+
+The oyster is the one big thing there, right of the middle; keep the water in front of it and round it free. To laugh at, each in its
+own corner: five garden eels in the sand on the left, the legs of the child in the ring at the surface on the right, the ray in
+the sand below her. No more than that. Tests: `t-paper-dive` (`ONLY=dive`, the oar), `t-paper-divefun`.
+
 The spade scrapes sand, the chest latch clinks and the lid creaks. The lighthouse doors creak once after seven idle seconds.
