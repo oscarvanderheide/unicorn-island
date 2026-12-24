@@ -36,7 +36,13 @@ const BITS = {
  *  set's own measure), eaters(): who may come and eat now, { f, step } each } */
 export function catapult(S, o) {
   const { girl, sfx } = S,
-    [px, pz] = S.at(o.at);
+    [px, pz] = S.at(o.at),
+    // (turned a little, so it aims into the pasture: `along` its length and `out` to its near side, from its middle)
+    yaw = o.yaw || 0,
+    from = (along, out) => [along * Math.cos(yaw) + out * Math.sin(yaw), out * Math.cos(yaw) - along * Math.sin(yaw)],
+    [hx, hz] = from(-1.95, 0.12),
+    stand = [px + hx, pz + hz],
+    [bx, bz] = from(-1.1, 0);
 
   /* ---------------- the wood ---------------- */
   const WOOD = paper('#b98d5e'),
@@ -49,6 +55,7 @@ export function catapult(S, o) {
     drum = new THREE.Group();
   g.userData.live = true;
   g.position.set(o.at[0], o.y, o.at[1]);
+  g.rotation.y = yaw;
   const add = (to, geo, mat, x, y, z) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
@@ -118,7 +125,7 @@ export function catapult(S, o) {
     add(bucket, facet(new THREE.CylinderGeometry(r + 0.012, r, 0.055, 10, 1, true)), both('#e0bd86'), 0, y, 0);
   o.root.add(g);
   S.solid({ x: o.at[0], z: o.at[1], r: 0.5 });
-  S.solid({ x: o.at[0] - 1.1, z: o.at[1], r: 0.34 });
+  S.solid({ x: o.at[0] + bx, z: o.at[1] + bz, r: 0.34 });
 
   let a = REST,
     kick = 0,
@@ -197,7 +204,8 @@ export function catapult(S, o) {
       c = Math.cos(a),
       l = LONG + u,
       n = 0.05 + up;
-    return [px + kick + AXLE[0] - s * l + c * n, o.y + AXLE[1] + c * l + s * n, pz + dz, a - REST + lean];
+    const [x, z] = from(kick + AXLE[0] - s * l + c * n, dz);
+    return [px + x, o.y + AXLE[1] + c * l + s * n, pz + z, a - REST + lean];
   };
   // (a card is held by its middle: it leans about its foot)
   const hold = (f, [x, y, z, lean]) => {
@@ -213,8 +221,7 @@ export function catapult(S, o) {
   const onTap = () => {
     if (S.playing() || put) return;
     S.walkThen(
-      px - 1.95,
-      pz + 0.12,
+      ...stand,
       () => {
         girl.view = 'side';
         girl.face = 1;
@@ -443,7 +450,7 @@ export function catapult(S, o) {
     step(e) {
       const dt = Math.min(e.dt, 0.05);
       t += dt;
-      if (watching && Math.hypot(girl.x - px + 1.95, girl.z - pz) > 0.9) watching = false;
+      if (watching && Math.hypot(girl.x - stand[0], girl.z - stand[1]) > 0.9) watching = false;
       if (watching && !S.playing()) S.lens({ ax: px + 4.2, fx: 0.5 });
       if (mode === 'dip') {
         // she gives it a last tug, and lets go
@@ -481,12 +488,14 @@ export function catapult(S, o) {
         if (k >= 1) {
           mode = 'rest';
           t = 0;
-          if (asked && Math.hypot(girl.x - px + 1.95, girl.z - pz) < 0.6) onTap();
+          if (asked && Math.hypot(girl.x - stand[0], girl.z - stand[1]) < 0.6) onTap();
           asked = false;
         }
       }
       kick = mode === 'up' ? -0.07 * Math.exp(-t * 6) * Math.cos(t * 16) : 0;
-      g.position.x = o.at[0] + kick;
+      const [kx, kz] = from(kick, 0);
+      g.position.x = o.at[0] + kx;
+      g.position.z = o.at[1] + kz;
       arm.rotation.z = a;
       drum.rotation.z = -(a - REST) * 5;
       // the rope, from the drum to its knot on the arm

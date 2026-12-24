@@ -1447,7 +1447,7 @@ export default {
       }),
       crow = scarecrow(S, 15.7, G(15.7, -13.0), -13.0),
       thePot = soupPot(S, { at: STOVE, y: G(...STOVE), farm: moestuin });
-    const KATAPULT = [25.0, -5.0];
+    const KATAPULT = [25.0, -4.2];
     laid.push(blob(15.7, -6.5, 1.9, 1.8, 612, 24, 0.05), blob(...STOVE, 0.9, 0.5, 613, 16, 0), blob(...KATAPULT, 1.3, 0.65, 614, 16, 0));
     // the gardener dozes in his wheelbarrow at the end of his rows (from the village: Oscar, 2026-12-22, "probably
     // better off in the farm area in meadow"). A tap or a full can wakes him
@@ -1473,6 +1473,7 @@ export default {
     // bottle's table, the hay and the mud, and whoever is nearest in there walks to each and eats it
     const katapult = catapult(S, {
       at: KATAPULT,
+      yaw: 0.35,
       y: G(...KATAPULT),
       root,
       farm: moestuin,
