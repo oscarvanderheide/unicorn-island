@@ -49,8 +49,8 @@ export const PUDDLES = {
   ],
   regenboog: [
     [153.05, 77.83],
-    [174.35, 55.63],
-    [160.05, 53.03]
+    [164.55, 76.03],
+    [138.85, 77.33]
   ],
   kasteel: [
     // (from the island's own middle: it has moved more than once)

@@ -150,15 +150,16 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | candyfloss man | sells; asked again while she has floss: a moustache of floss, twirled | own |
 | alpacas alpaca, alpaca2 | carry sugar sacks; a tap: 1 a new hairdo each time, 2 a gum bubble that lifts it off its feet; then follow | own |
 | marshmallow sheep spekschaap1, 2 | 1 goes flat as a pancake and springs up; 2 is sticky, they trot on as one long sheep | own |
-| monkey (aapje) | slides down, cartwheels, claps | own |
-| maypole children kind, kind2 | she can join in; 1 runs the wrong way and knots the ribbons, 2 has cheeks full of gumballs | own |
-| hopscotch child (hinkelkind), east bend | hops along on her spot when somebody goes; tries it herself now and then and never gets past the pair; a tap: falls on her bottom, the marshmallow sticks to it, she turns round and round after it (a tap: round again) and sits it back into the hole | own |
+| maypole children kind, kind2 (after the party) | she can join in; 1 runs the wrong way and knots the ribbons, 2 has cheeks full of gumballs | own |
+| hopscotch child (hinkelkind) | hops along on her spot when somebody goes; tries it herself now and then and never gets past the pair; a tap: falls on her bottom, the marshmallow sticks to it, she turns round and round after it (a tap: round again) and sits it back into the hole | own |
 | flamingos flamingo, flamingo2 | 1 changes legs and lifts both, 2 loops its neck; each joins in the other's | own |
 | parrot (papegaai) | squawks; the oar and drum story | own |
-| rabbit | hides in holes and peeks | own |
 | birds baaivogel1–2, suikervogel1–3 | fly to another perch | flock |
 | snails baaislak, lollyslak | baaislak draws with sugar, lollyslak shuts its door and puts a light on | own |
-| honey bear and cubs, gummy bear | their story; hug, colours, slide | own |
+| honey bear and cubs | their story; a hug; after the party the big one pours lemonade | own |
+| gummy bear | hides behind his lollipop, thinks of what is missing, wraps, gives the present | own |
+| lamb on the cloud (wolkenlam) | comes down with her on nine balloons, gives its own to the party | own |
+| bears in the bakery | pour chocolate, shake sprinkles over the sweet | own |
 
 ## Castle (kasteel, kasteelzaal)
 

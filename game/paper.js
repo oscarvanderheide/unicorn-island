@@ -980,10 +980,9 @@ const HIDES = {
     [60.95, 4.13]
   ],
   regenboog: [
-    // (at the garden stair's foot behind the houses, at the market's east end past the chocolate fountain, on the lawn
-    // between the biscuit doors and the square)
-    [148.45, 57.93],
-    [180.65, 54.13],
+    // (by the way to the paper works, between the square and the balloon wood, on the lawn between the biscuit doors and the square)
+    [165.65, 63.33],
+    [139.45, 67.33],
     [156.05, 77.53]
   ],
   kasteel: [
@@ -7668,7 +7667,8 @@ const T0 = { potion: true, metWitch: true },
   T1 = { ...T0, snorkel: true },
   T1b = { ...T1, oars: true },
   T2 = { ...T1b, island: true, boat: 'regenboog', sawMama: true },
-  T3 = { ...T2 },
+  // (the candy island's doors open, the cubs home)
+  T3 = { ...T2, biscuitOpen: true, metCub: true, cubsHome: 3, cubMask: 7 },
   T4 = { ...T3, wings: true };
 const BITS3 = ['paddenstoel', 'eikel', 'knoop'];
 const STORY_POINTS = [
@@ -7809,7 +7809,7 @@ const STORY_POINTS = [
         'Candy island: the parrot and the drums',
         {
           stage: 'baby',
-          gear: { ...T2, parrotOar: 'water' },
+          gear: { ...T3, parrotOar: 'water' },
           at: ['regenboog', 'drums'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
@@ -7818,7 +7818,7 @@ const STORY_POINTS = [
         "The parrot's feather: to the witch",
         {
           stage: 'baby',
-          gear: { ...T2, parrotOar: 'back', feathers: ['papegaai'] },
+          gear: { ...T3, parrotOar: 'back', feathers: ['papegaai'] },
           at: ['bos', 'witch'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
@@ -7828,7 +7828,7 @@ const STORY_POINTS = [
         'The gull: on the beach',
         {
           stage: 'baby',
-          gear: { ...T2, parrotOar: 'back', wingTry: true, feathers: ['papegaai'] },
+          gear: { ...T3, parrotOar: 'back', wingTry: true, feathers: ['papegaai'] },
           at: ['strand', 'gull'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
@@ -7837,7 +7837,7 @@ const STORY_POINTS = [
         'The owl: in the forest',
         {
           stage: 'baby',
-          gear: { ...T2, parrotOar: 'back', wingTry: true, feathers: ['papegaai', 'meeuw'] },
+          gear: { ...T3, parrotOar: 'back', wingTry: true, feathers: ['papegaai', 'meeuw'] },
           at: ['bos', 'owl'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }

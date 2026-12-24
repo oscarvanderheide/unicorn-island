@@ -1,9 +1,8 @@
-// The market's lemonade stand, kept by the honey bear (Oscar, 2026-12-22: "The honey bear"; until then it stood there with
-// nobody behind it). A tap on the stand or the bear: she comes to the counter's left side, the bear hops, a glass hops into
+// The lemonade stand on the candy island, kept by the honey bear, open once the party has been (`open`). A tap on the stand or the bear: she comes to the counter's left side, the bear hops, a glass hops into
 // her hands, she drinks it up in two gulps and it hops back.
 //
 // There is one honey bear (biscuit-gate.js). Once the doors are open it lives on the square, where the whole family hugs
-// her; when she is off to the market it is at its stand. It leaves home and comes back there only while that spot is not in
+// her; when she is east of the square it is at its stand. It leaves home and comes back there only while that spot is not in
 // the picture. The stand can be seen from far along the way, so there it comes up from behind its counter, and ducks down
 // behind it again when she leaves.
 import { lemonadeStand, lemonadeGlass, cub } from './biscuit-cards.js';
@@ -11,7 +10,7 @@ import { lemonadeStand, lemonadeGlass, cub } from './biscuit-cards.js';
 const BUTTER = '#ffae44';
 
 /** x, z: the stand (the set's measure); biscuits: the bay's toy (bearOut), which has the bear at home */
-export function lemonadeBear(S, x, z, biscuits) {
+export function lemonadeBear(S, x, z, biscuits, open = () => true) {
   const { girl, sfx, gear } = S,
     [ox, oz] = S.at([0, 0]),
     put = (m, px, py, pz) => {
@@ -40,7 +39,7 @@ export function lemonadeBear(S, x, z, biscuits) {
     sip = -1,
     up = 0, // how far it has come up from behind the counter
     last = null;
-  const HOME = [-3.7, 9.9]; // (its spot on the square: biscuit-gate.js home)
+  const HOME = [-9.6, 10.1]; // (its spot on the square: biscuit-gate.js home)
   const inPicture = ([px, pz]) => {
     const [, camZ] = S.camAt();
     if (pz + oz > camZ - 0.5) return false;
@@ -56,7 +55,7 @@ export function lemonadeBear(S, x, z, biscuits) {
       gz = girl.z - oz,
       jumped = !last || Math.hypot(gx - last[0], gz - last[1]) > 3;
     last = [gx, gz];
-    const want = !!gear.biscuitOpen && gz < 24 && gx > (here ? 9.5 : 10.5),
+    const want = open() && !!gear.biscuitOpen && gz < 24 && gx > (here ? 0.6 : 1.6),
       // (put somewhere else at once, or the doors shut again, a new round of the story: at once)
       now = jumped || !gear.biscuitOpen;
     if (want && !here && !biscuits.state().hugging && (now || !inPicture(HOME))) {
