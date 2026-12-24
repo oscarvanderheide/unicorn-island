@@ -154,22 +154,28 @@ function starOn(g, x, y, a, b, y0) {
   piece(g, '#F6D46A', P(starPts(x, y, 17, 9)), 0.8);
   ink(g, '#FFF3C4', P(starPts(x, y, 7.5, 4)));
 }
-function crown(g, x, y) {
+/** her crown, its foot at (x, y), tilted by `rot`: on her mane beside the horn and under it, for both are yellow */
+function crown(g, x, y, rot) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  g.scale(0.85, 0.85);
   piece(
     g,
     '#F2C65C',
     P([
-      [x - 16, y + 3],
-      [x - 19, y - 18],
-      [x - 8, y - 9],
-      [x, y - 23],
-      [x + 8, y - 9],
-      [x + 19, y - 18],
-      [x + 16, y + 3]
+      [-16, 3],
+      [-19, -18],
+      [-8, -9],
+      [0, -23],
+      [8, -9],
+      [19, -18],
+      [16, 3]
     ]),
     0.8
   );
-  piece(g, '#E98FB0', E(x, y - 6, 4, 4.5), 0.3);
+  piece(g, '#E98FB0', E(0, -6, 4, 4.5), 0.3);
+  g.restore();
 }
 const starPts = (x, y, R, r = R * 0.45, rot = 0) => {
   const p = [];
@@ -252,6 +258,7 @@ export function babyHead(g, u, crowned = false, look = 'open') {
   piece(g, u.mint, E(124, 100, 13, 10, -1.4), 0.7);
   piece(g, u.pink, E(140, 64, 19, 12, -0.5), 0.7);
   piece(g, u.pink, E(166, 58, 14, 9, 0.3), 0.7);
+  if (crowned) crown(g, 139, 54, -0.42);
   piece(
     g,
     u.horn,
@@ -271,7 +278,6 @@ export function babyHead(g, u, crowned = false, look = 'open') {
     [168, 36],
     [177, 34]
   ]);
-  if (crowned) crown(g, 162, 58);
   if (look === 'open') eye(g, 174, 90, 5.6);
   else if (look === 'wide') eye(g, 174, 89, 8);
   else if (look === 'shut')
@@ -560,7 +566,7 @@ export function frontEars(g, u, cx) {
     ])
   );
 }
-export function frontFace(g, u, cx, look = 'open', side = 0, horned = true) {
+export function frontFace(g, u, cx, look = 'open', side = 0, horned = true, crowned = false) {
   piece(g, u.body, E(cx, 94, 44, 40));
   piece(g, u.muzzle, E(cx + side * 3, 116, 24, 16), 0.5);
   ink(g, '#D99AAE', U(E(cx - 8 + side * 4, 114, 2.6, 2), E(cx + 8 + side * 4, 114, 2.6, 2)));
@@ -569,6 +575,7 @@ export function frontFace(g, u, cx, look = 'open', side = 0, horned = true) {
   piece(g, u.mint, E(cx + 24, 62, 12, 9, 0.6), 0.7);
   piece(g, u.pink, E(cx - 10, 58, 17, 11, -0.3), 0.7);
   piece(g, u.pink, E(cx + 10, 58, 14, 10, 0.3), 0.7);
+  if (crowned) crown(g, cx - 24, 52, -0.35);
   if (horned) {
   piece(
     g,
@@ -658,8 +665,7 @@ export function drawBabyFront(
       ]
     );
   if (starred) starOn(g, cx, 152, 32, 32, 126);
-  frontFace(g, u, cx);
-  if (crowned) crown(g, cx, 57);
+  frontFace(g, u, cx, 'open', 0, true, crowned);
 }
 /** the baby walking away: her round bottom with the curly tail, the back of her head and mane, the horn tip */
 export function drawBabyBack(
@@ -749,7 +755,7 @@ export function drawBabyBack(
     piece(g, '#E98FB0', U(E(cx - 10, 106, 10, 6, 0.35), E(cx + 10, 106, 10, 6, -0.35)), 0.6);
     piece(g, '#D9749A', E(cx, 107, 4, 5), 0.4);
   }
-  if (crowned) crown(g, cx, 58);
+  if (crowned) crown(g, cx + 24, 58, 0.35);
 }
 /** what the grown unicorn does beside walking, side on: her neck, her head [x, y, turned], her eyes; `open`: her folded wing is not
  *  drawn, for it is a card of its own then (mamacare.js) */

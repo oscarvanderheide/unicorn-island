@@ -116,7 +116,7 @@ Built from their walk round the village:
 - The pond is not for swimming in . A tap on the bubbling ring:
   without the snorkel she thinks of it; with it she walks to the west bank, puts it on, waits a moment, leaps in and dives. First a dive seen from the side
   (`set-vijverduik.js`, `t-paper-pondcrown`): push the weeds aside, tickle the sleeping carp twice, and under it lies a
-  golden crown, which the baby unicorn wears from then on. Later leaps bring up the small finds.
+  golden crown, which the baby unicorn wears from then on: tilted on her mane, behind the horn, never over it. Later leaps bring up the small finds.
 - The washing line pays a coin, and nobody hides behind it. The paper airplane lies north of the pond; the paper boat is
   flat paper.
 - Grandma knits to the right of her house before a patch of sunflowers; no lamp post squeezed against the houses; the

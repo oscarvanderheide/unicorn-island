@@ -503,7 +503,7 @@ export default {
           got += dt;
           const hand = S.hand(),
             k = uni.away ? 0 : Math.max(0, Math.min(1, (got - 1.2) / 0.9)),
-            to = uni.point([169, 52], 0.02);
+            to = uni.point([136, 47], 0.02);
           crown.x = hand.x + (to.x - hand.x) * k;
           crown.floatY = crown.y = hand.y + (to.y - hand.y) * k + Math.sin(k * Math.PI) * 0.6;
           crown.z = oz + 0.5;
