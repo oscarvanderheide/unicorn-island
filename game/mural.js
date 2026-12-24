@@ -1,18 +1,17 @@
 // The old drawing on the wall of the egg's cave (set-hol.js; Oscar, 2026-12-24: "mural drawings with like a very rough sketch
 // of the forest and starting island and the bridges between them, and also the meadow ... drawn in red, maybe like striped, a
-// path to the mountain"; "It really needs to feel like prehistoric, not too much detail"). The map as the world lies: the
-// forest above the starting island, the meadow with its high mountain to the east, a bridge between each, and in red dashes
-// the way from this cave to the nest on the mountain's top. Drawn as if dabbed on the rock with earth colours: every line
-// and field is made of many uneven dabs, then worn away in grains, so the rock shows through.
-import { THREE, card, paper } from './kit.js';
+// path to the mountain"; "It really needs to feel like prehistoric, not too much detail"). Of three he chose the charcoal
+// lines: no hands, a little unicorn, "the islands need to be a bit more like the actual islands ... the mountain area is
+// really only the east side of the meadow", "properly drawn on the wall", the red line "animated subtly". So the shores are
+// the real ones (lands.js, from above, north up) drawn roughly, all in one measure: a place (x, z) of the world is at
+// ((x + 35) * 8.1 + 20, (z + 57) * 8.1 + 15). The cave, her house, the bridges and the way stand where they really are.
+// Only the mountain is seen from the side. Lines are many uneven dabs, then worn away in grains; there is no paper under
+// them: they lie straight on the cave's own wall. The dashes of the way are pieces of their own, so a glow can run along.
+import { THREE } from './kit.js';
 
-// the painting, in its own measure; the piece of rock it is on is a little bigger all round
+// the painting, in its own measure
 const W = 1200,
-  H = 640,
-  MX = 70,
-  MT = 70,
-  FW = W + 2 * MX,
-  FH = 875;
+  H = 720;
 
 const dice = seed => () => {
   seed = (seed + 0x6d2b79f5) | 0;
@@ -87,43 +86,6 @@ function pigment(seed) {
     g.fill();
     line(p, 9, col, { closed: true });
   };
-  /** a hand held against the rock, and paint blown round it */
-  const hand = (x, y, s, turn, col) => {
-    const t = canvas(W, H),
-      h = t.getContext('2d');
-    h.fillStyle = col;
-    for (let i = 0; i < 2600; i++) {
-      const a = r() * 6.283,
-        d = Math.pow(r(), 0.7) * 78 * s;
-      h.globalAlpha = 0.35 * (1 - d / (84 * s)) + 0.12;
-      h.beginPath();
-      h.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1 + r() * 3.6 * s, 0, 7);
-      h.fill();
-    }
-    h.globalAlpha = 1;
-    h.globalCompositeOperation = 'destination-out';
-    h.translate(x, y);
-    h.rotate(turn);
-    h.scale(s, s);
-    h.lineCap = 'round';
-    h.lineWidth = 12;
-    h.beginPath();
-    h.ellipse(0, 12, 20, 23, 0, 0, 7);
-    h.fill();
-    for (const [x0, y0, x1, y1] of [
-      [-14, 0, -23, -34],
-      [-5, -4, -8, -47],
-      [5, -4, 8, -46],
-      [14, 0, 22, -34],
-      [16, 18, 38, 2]
-    ]) {
-      h.beginPath();
-      h.moveTo(x0, y0);
-      h.lineTo(x1, y1);
-      h.stroke();
-    }
-    g.drawImage(t, 0, 0);
-  };
   /** the years: grains of it gone, and here and there a patch */
   const wear = (k, patches) => {
     g.globalCompositeOperation = 'destination-out';
@@ -146,393 +108,512 @@ function pigment(seed) {
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
   };
-  return { c, g, line, fill, hand, wear };
+  return { c, g, line, fill, wear };
 }
 
-function rock(g, base, dark, light) {
-  const r = dice(31);
-  g.fillStyle = base;
-  g.fillRect(0, 0, FW, FH);
-  for (let i = 0; i < 110; i++) {
-    const x = r() * FW,
-      y = r() * FH,
-      R = 60 + r() * 190,
-      q = g.createRadialGradient(x, y, 0, x, y, R),
-      c = r() < 0.5 ? dark : light;
-    q.addColorStop(0, c + '2e');
-    q.addColorStop(1, c + '00');
-    g.fillStyle = q;
-    g.fillRect(x - R, y - R, 2 * R, 2 * R);
-  }
-  for (let i = 0; i < 9000; i++) {
-    g.fillStyle = (r() < 0.5 ? dark : light) + (r() < 0.5 ? '30' : '55');
-    g.beginPath();
-    g.arc(r() * FW, r() * FH, r() * 1.9, 0, 7);
-    g.fill();
-  }
-  // a few old cracks
-  g.strokeStyle = dark + '88';
-  for (let i = 0; i < 6; i++) {
-    let x = r() * FW,
-      a = i % 2 ? -1.57 : 1.57,
-      y = i % 2 ? FH : 0;
-    g.lineWidth = 1 + r() * 2;
-    g.beginPath();
-    g.moveTo(x, y);
-    for (let k = 0; k < 14 + r() * 12; k++) {
-      a += (r() - 0.5) * 0.9;
-      x += Math.cos(a) * 14;
-      y += Math.sin(a) * 14;
-      g.lineTo(x, y);
-    }
-    g.stroke();
-  }
-}
-const pebble = (x, y, a, b, seed) => {
-  const r = dice(seed);
-  return [...Array(13)].map((_, i) => {
-    const t = (i / 13) * 6.283,
-      k = 0.9 + r() * 0.2;
-    return [x + Math.cos(t) * a * k, y + Math.sin(t) * b * k];
-  });
-};
+const COAL = '#33231d',
+  RED = '#e2341c',
+  // the shores (the world's own, a little rounder)
+  FOREST = [
+    [50, 205],
+    [36, 145],
+    [100, 74],
+    [210, 34],
+    [330, 30],
+    [460, 66],
+    [552, 106],
+    [582, 165],
+    [548, 232],
+    [490, 226],
+    [466, 284],
+    [372, 306],
+    [306, 294],
+    [266, 244],
+    [228, 302],
+    [140, 300],
+    [78, 248]
+  ],
+  START = [
+    [62, 365],
+    [110, 352],
+    [160, 336],
+    [250, 326],
+    [304, 340],
+    [332, 382],
+    [388, 390],
+    [428, 435],
+    [437, 492],
+    [402, 560],
+    [370, 600],
+    [352, 662],
+    [295, 690],
+    [230, 681],
+    [188, 630],
+    [178, 562],
+    [105, 556],
+    [84, 500],
+    [30, 455],
+    [20, 405]
+  ],
+  // (open where the mountain stands on it)
+  MEADOW = [
+    [946, 408],
+    [916, 325],
+    [850, 278],
+    [762, 280],
+    [708, 325],
+    [706, 385],
+    [732, 426],
+    [700, 436],
+    [660, 408],
+    [592, 400],
+    [542, 452],
+    [546, 520],
+    [592, 562],
+    [660, 558],
+    [712, 538],
+    [748, 575],
+    [830, 584],
+    [903, 572],
+    [932, 536],
+    [1018, 522],
+    [1062, 562],
+    [1126, 562],
+    [1168, 490],
+    [1182, 412]
+  ],
+  // the way: out of the cave, over both bridges, past the farm and through the valley, up to the nest
+  WAY = [
+    [356, 122],
+    [372, 172],
+    [392, 230],
+    [386, 300],
+    [386, 390],
+    [398, 458],
+    [440, 502],
+    [540, 508],
+    [640, 496],
+    [740, 482],
+    [840, 484],
+    [940, 474],
+    [1030, 468],
+    [1092, 440],
+    [1136, 396],
+    [1076, 348],
+    [1140, 296],
+    [1092, 248],
+    [1122, 196],
+    [1112, 150]
+  ];
 
-/** the islands as fields of earth colour, what stands on them in dark brown, the way in red */
-function paint(g) {
-  const DARK = '#4a2c20',
-    islands = pigment(15),
-    things = pigment(13),
-    hands = pigment(20),
-    way = pigment(18);
-  rock(g, '#e6cfb0', '#b38d68', '#f6e8d0');
-  // the forest, the starting island, the meadow
-  islands.fill(pebble(300, 178, 240, 138, 4), '#8a6a3c');
-  islands.fill(pebble(300, 512, 200, 90, 6), '#d08a3a');
-  islands.fill(
-    [
-      [600, 470],
-      [582, 525],
-      [640, 588],
-      [800, 612],
-      [980, 606],
-      [1130, 562],
-      [1172, 480],
-      [1130, 430],
-      [950, 420],
-      [735, 436]
-    ],
-    '#c9a03c'
-  );
-  islands.wear(0.22, 40);
+/** the islands and what stands on them, in charcoal */
+function paint() {
+  const p = pigment(3),
+    line = (pts, w, o) => p.line(pts, w, COAL, o),
+    sharp = { straight: true };
+  line(FOREST, 12, { closed: true });
+  line(START, 12, { closed: true });
+  line(MEADOW, 12);
   // the two bridges
   const bridge = ([ax, ay], [bx, by], half, n) => {
     const l = Math.hypot(bx - ax, by - ay),
       nx = (-(by - ay) / l) * half,
       ny = ((bx - ax) / l) * half;
     for (const s of [-1, 1])
-      things.line(
+      line(
         [
           [ax + nx * s, ay + ny * s],
           [bx + nx * s, by + ny * s]
         ],
-        10,
-        DARK
+        9
       );
     for (let i = 0; i <= n; i++) {
       const k = (i + 0.5) / (n + 1),
         x = ax + (bx - ax) * k,
         y = ay + (by - ay) * k;
-      things.line(
+      line(
         [
           [x - nx * 1.25, y - ny * 1.25],
           [x + nx * 1.25, y + ny * 1.25]
         ],
-        8,
-        DARK
+        6
       );
     }
   };
-  bridge([312, 312], [312, 430], 22, 4);
-  bridge([496, 512], [592, 508], 22, 3);
-  // firs, and this cave
+  bridge([386, 300], [386, 396], 21, 4);
+  bridge([432, 506], [546, 508], 21, 4);
+  // firs
   for (const [x, y, h] of [
-    [110, 225, 105],
-    [165, 140, 88],
-    [400, 165, 110],
-    [465, 220, 92],
-    [330, 125, 78],
-    [265, 122, 80]
-  ])
-    things.fill(
-      [
-        [x - h * 0.32, y - h * 0.12],
-        [x - h * 0.1, y - h * 0.6],
-        [x, y - h],
-        [x + h * 0.1, y - h * 0.6],
-        [x + h * 0.32, y - h * 0.12]
-      ],
-      DARK
-    );
-  things.fill(
-    [
-      [187, 215],
-      [193, 190],
-      [215, 177],
-      [237, 190],
-      [243, 215]
-    ],
-    '#1f1512'
-  );
-  // a hut with its door, and two girls
-  {
-    const q = things.g;
-    q.fillStyle = DARK;
-    q.beginPath();
-    for (const [x, y] of [
-      [169, 552],
-      [169, 508],
-      [143, 514],
-      [215, 448],
-      [287, 514],
-      [261, 508],
-      [261, 552]
-    ])
-      q.lineTo(x, y);
-    q.fill();
-    things.line(
-      [
-        [143, 514],
-        [215, 448],
-        [287, 514]
-      ],
-      10,
-      DARK,
-      { straight: true }
-    );
-    q.globalCompositeOperation = 'destination-out';
-    q.beginPath();
-    q.ellipse(215, 538, 13, 27, 0, 0, 7);
-    q.fill();
-    q.globalCompositeOperation = 'source-over';
-  }
-  for (const [x, h] of [
-    [395, 64],
-    [440, 54]
+    [92, 200, 78],
+    [150, 145, 80],
+    [168, 252, 84],
+    [232, 118, 72],
+    [262, 208, 80],
+    [450, 160, 78],
+    [518, 200, 84]
   ]) {
-    const y = 575;
-    things.line(
+    line(
+      [
+        [x, y],
+        [x, y - h]
+      ],
+      8
+    );
+    for (const [k, w] of [
+      [0.22, 0.3],
+      [0.48, 0.23],
+      [0.73, 0.15]
+    ])
+      line(
+        [
+          [x - h * w, y - h * k + h * 0.08],
+          [x, y - h * (k + 0.16)],
+          [x + h * w, y - h * k + h * 0.08]
+        ],
+        6.5,
+        sharp
+      );
+  }
+  // this cave
+  p.fill(
+    [
+      [318, 118],
+      [324, 86],
+      [352, 68],
+      [382, 86],
+      [390, 118]
+    ],
+    COAL
+  );
+  // her house, and the two of them
+  line(
+    [
+      [176, 426],
+      [226, 372],
+      [276, 426]
+    ],
+    9,
+    sharp
+  );
+  line(
+    [
+      [190, 420],
+      [190, 462]
+    ],
+    8
+  );
+  line(
+    [
+      [262, 420],
+      [262, 462]
+    ],
+    8
+  );
+  line(
+    [
+      [215, 462],
+      [216, 440],
+      [226, 432],
+      [236, 440],
+      [237, 462]
+    ],
+    6
+  );
+  for (const [x, h] of [
+    [268, 72],
+    [318, 60]
+  ]) {
+    const y = 580;
+    line(
       [
         [x, y - h * 0.32],
         [x, y - h * 0.72]
       ],
-      12,
-      DARK
+      9
     );
-    things.line(
+    line(
       [
         [x - h * 0.17, y],
         [x, y - h * 0.34],
         [x + h * 0.17, y]
       ],
-      9,
-      DARK,
-      { straight: true }
+      7,
+      sharp
     );
-    things.line(
+    line(
       [
-        [x - h * 0.26, y - h * 0.72],
+        [x - h * 0.27, y - h * 0.74],
         [x, y - h * 0.6],
-        [x + h * 0.26, y - h * 0.74]
+        [x + h * 0.27, y - h * 0.76]
       ],
-      8,
-      DARK,
-      { straight: true }
+      6,
+      sharp
     );
-    things.g.beginPath();
-    things.g.arc(x, y - h * 0.88, h * 0.13, 0, 7);
-    things.g.fill();
+    p.g.fillStyle = COAL;
+    p.g.beginPath();
+    p.g.arc(x, y - h * 0.88, h * 0.14, 0, 7);
+    p.g.fill();
   }
-  // the high mountain and its smaller ones, a deer and grass at its foot, the nest with an egg on its top
-  things.fill(
-    [
-      [735, 440],
-      [790, 330],
-      [822, 325],
-      [880, 215],
-      [950, 100],
-      [1005, 210],
-      [1035, 265],
-      [1085, 205],
-      [1168, 430],
-      [950, 445]
-    ],
-    '#7a4a34'
-  );
-  {
-    const x = 820,
-      y = 592,
-      s = 30;
-    things.fill(
-      [
-        [x - s, y - s * 0.95],
-        [x - s * 0.3, y - s * 1.12],
-        [x + s * 0.6, y - s * 1.05],
-        [x + s * 0.75, y - s * 0.7],
-        [x, y - s * 0.6],
-        [x - s * 0.95, y - s * 0.62]
-      ],
-      DARK
-    );
-    for (const d of [-0.85, -0.6, 0.4, 0.64])
-      things.line(
-        [
-          [x + s * d, y - s * 0.7],
-          [x + s * (d + 0.05), y]
-        ],
-        6,
-        DARK
-      );
-    things.line(
-      [
-        [x + s * 0.62, y - s],
-        [x + s * 0.95, y - s * 1.5],
-        [x + s * 1.25, y - s * 1.42]
-      ],
-      12,
-      DARK,
-      { straight: true }
-    );
-    for (const p of [
-      [
-        [0.95, 1.5],
-        [0.85, 2.05],
-        [1.1, 2.3]
-      ],
-      [
-        [0.98, 1.5],
-        [1.25, 1.9],
-        [1.5, 2.1]
-      ]
-    ])
-      things.line(
-        p.map(([u, v]) => [x + s * u, y - s * v]),
-        4.5,
-        DARK
-      );
-  }
+  // the corn, in the meadow's west
   for (const [x, y] of [
-    [665, 575],
-    [1075, 560]
+    [588, 470],
+    [636, 460],
+    [610, 546],
+    [664, 542]
   ])
-    for (const d of [-0.45, 0, 0.45])
-      things.line(
+    for (const d of [-1, 0, 1])
+      line(
         [
-          [x + d * 14, y],
-          [x + d * 44, y - 34 * (1 - Math.abs(d) * 0.4)]
+          [x + d * 5, y],
+          [x + d * 14, y - 30 + 7 * Math.abs(d)]
         ],
-        8,
-        DARK
+        5.5
       );
-  things.g.fillStyle = '#f3e3c4';
-  things.g.beginPath();
-  things.g.ellipse(950, 80, 12, 17, 0, 0, 7);
-  things.g.fill();
-  things.line(
+  // the high mountain on the meadow's east end and a smaller one before it, the nest on its top
+  line(
     [
-      [922, 84],
-      [935, 98],
-      [965, 98],
-      [978, 84]
+      [1004, 408],
+      [1046, 306],
+      [1068, 292],
+      [1112, 134],
+      [1148, 226],
+      [1164, 240],
+      [1190, 412]
     ],
-    10,
-    DARK
+    13,
+    sharp
   );
-  things.wear(0.13, 26);
-  hands.hand(600, 130, 1.05, -0.2, '#9a3a22');
-  hands.hand(700, 215, 0.8, 0.15, '#9a3a22');
-  hands.hand(545, 340, 0.6, 0.3, '#9a3a22');
-  hands.wear(0.05, 0);
-  // the way: a dash of red, a gap, from the cave over both bridges and up to the nest
+  line(
+    [
+      [946, 412],
+      [990, 300],
+      [1022, 352]
+    ],
+    11,
+    sharp
+  );
+  line(
+    [
+      [1084, 106],
+      [1096, 124],
+      [1128, 124],
+      [1140, 106]
+    ],
+    8
+  );
+  p.wear(0.14, 26);
+  // the little unicorn, on the farm's lawn, on its way to the mountain (clearer than the rest: not worn)
   {
-    const q = along([
-      [215, 205],
-      [275, 235],
-      [318, 300],
-      [312, 400],
-      [335, 470],
-      [420, 512],
-      [500, 512],
-      [590, 505],
-      [690, 520],
-      [800, 500],
-      [905, 470],
-      [1010, 435],
-      [925, 380],
-      [985, 325],
-      [930, 265],
-      [955, 210],
-      [950, 160]
-    ]);
-    let d = 0,
-      cur = [];
-    const dash = () => {
-      if (cur.length > 3) way.line([cur[0], cur[cur.length >> 1], cur[cur.length - 1]], 18, '#c22a17');
-      cur = [];
-    };
-    for (let i = 1; i < q.length; i++) {
-      d += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]);
-      if (d % 50 < 30) cur.push(q[i]);
-      else dash();
-    }
-    dash();
-    way.wear(0.05, 6);
+    const X = 764,
+      Y = 430,
+      k = 0.96,
+      at = pts => pts.map(([x, y]) => [X + x * k, Y + y * k]);
+    p.fill(
+      at([
+        [2, -52],
+        [22, -60],
+        [50, -57],
+        [72, -64],
+        [82, -50],
+        [74, -34],
+        [50, -30],
+        [22, -29],
+        [5, -34]
+      ]),
+      COAL
+    );
+    line(
+      at([
+        [70, -50],
+        [82, -74],
+        [90, -90]
+      ]),
+      17
+    );
+    line(
+      at([
+        [88, -91],
+        [102, -84],
+        [111, -77]
+      ]),
+      13
+    );
+    line(
+      at([
+        [88, -96],
+        [84, -108]
+      ]),
+      6
+    );
+    for (const [a, b, c] of [
+      [10, 4, 8],
+      [24, 24, 20],
+      [62, 66, 60],
+      [74, 88, 86]
+    ])
+      line(
+        at([
+          [a, -36],
+          [b, -18],
+          [c, 0]
+        ]),
+        8
+      );
+    line(
+      at([
+        [4, -48],
+        [-14, -46],
+        [-20, -28],
+        [-28, -20]
+      ]),
+      8
+    );
+    for (const [x, y] of [
+      [80, -96],
+      [73, -83],
+      [66, -70]
+    ])
+      line(
+        at([
+          [x, y],
+          [x - 13, y + 3],
+          [x - 18, y + 11]
+        ]),
+        5
+      );
+    p.line(
+      at([
+        [97, -97],
+        [106, -113],
+        [115, -129]
+      ]),
+      7,
+      RED
+    );
   }
-  g.globalCompositeOperation = 'multiply';
-  g.drawImage(hands.c, MX, MT);
-  g.drawImage(islands.c, MX, MT);
-  g.globalCompositeOperation = 'source-over';
-  g.drawImage(things.c, MX, MT);
-  g.drawImage(way.c, MX, MT);
+  // the egg in its nest
+  p.g.fillStyle = RED;
+  p.g.beginPath();
+  p.g.ellipse(1112, 100, 13, 18, 0, 0, 7);
+  p.g.fill();
+  return p.c;
 }
 
-/** the smooth piece of the cave's wall it is on, `wide` steps wide, its foot at its bottom. draw(): paint it (once, when
- *  somebody comes into the cave: it is a lot of dabs). `at(u, v)`: a place in the painting (0 to 1, from its top left) in
- *  the wall's own measure */
-export function mural(wide = 3.4) {
-  const k = wide / FW,
-    tall = FH * k,
-    // (its edge uneven, like the rows of rock behind it)
-    edge = [[-wide / 2, 0]];
-  for (let i = 0; i <= 5; i++) edge.push([-wide / 2 + 0.05 * Math.sin(i * 2.1), (tall - 0.2) * ((i + 0.3) / 5.6)]);
-  for (let i = 0; i <= 20; i++)
-    edge.push([-wide / 2 + 0.08 + (i / 20) * (wide - 0.16), tall - 0.1 + 0.05 * Math.sin(i * 0.9) + 0.03 * Math.sin(i * 2.3)]);
-  for (let i = 5; i >= 0; i--) edge.push([wide / 2 - 0.05 * Math.sin(i * 1.7), (tall - 0.2) * ((i + 0.3) / 5.6)]);
-  edge.push([wide / 2, 0]);
-  const g = new THREE.Group(),
-    back = card(edge.map(p => [...p]).reverse(), 0.08, paper('#e6cfb0'), paper('#c4a27e'));
-  g.add(back);
-  const cv = canvas(FW, FH),
-    tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  const geo = new THREE.ShapeGeometry(new THREE.Shape(edge.map(([x, y]) => new THREE.Vector2(x, y)))),
-    pos = geo.attributes.position,
-    uv = geo.attributes.uv;
-  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / wide + 0.5, pos.getY(i) / tall);
-  const face = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: THREE.DoubleSide }));
-  face.position.z = 0.045;
-  face.receiveShadow = true;
-  g.add(face);
+// the way as dashes: each its middle, its direction, and how far along the way it is (0 to 1)
+const way = along(WAY),
+  far = [0];
+for (let i = 1; i < way.length; i++)
+  far.push(far[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]));
+const LONG = far[far.length - 1],
+  /** a place on the way, k from 0 (the cave) to 1 (the nest) */
+  onWay = k => {
+    const d = Math.max(0, Math.min(1, k)) * LONG;
+    let i = far.findIndex(f => f >= d);
+    if (i < 1) i = 1;
+    const t = (d - far[i - 1]) / (far[i] - far[i - 1] || 1);
+    return [0, 1].map(j => way[i - 1][j] + (way[i][j] - way[i - 1][j]) * t);
+  },
+  DASH = 27,
+  COUNT = Math.round(LONG / 46),
+  dashes = [...Array(COUNT)].map((_, i) => {
+    const k = (i + 0.5) / COUNT,
+      a = onWay(k - DASH / 2 / LONG),
+      b = onWay(k + DASH / 2 / LONG),
+      l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return { k, a, b, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] };
+  });
+function paintWay() {
+  const p = pigment(5);
+  for (const { a, b, m } of dashes) p.line([a, m, b], 15, RED);
+  p.wear(0.06, 8);
+  return p.c;
+}
+
+/** the drawing, `wide` steps wide, its bottom left and right at the group's own (-wide/2, 0) and (wide/2, 0); it has
+ *  nothing behind it, so put it just before a smooth wall. draw(): paint it (once, when somebody comes into the cave: it is
+ *  a lot of dabs). at(u, v): a place in it (0 to 1, from its top left) in the group's measure; onWay(k): the same for a
+ *  place on the red way. glow(k, by): the red way lit softly round k, `by` 0 to 1 */
+export function mural(wide = 3.1) {
+  const k = wide / W,
+    tall = H * k,
+    at = (u, v) => [-wide / 2 + u * wide, tall - v * tall],
+    g = new THREE.Group(),
+    sheet = () => {
+      const t = new THREE.CanvasTexture(canvas(4, 4));
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      return t;
+    },
+    skin = (map, more = {}) =>
+      new THREE.MeshStandardMaterial({ map, roughness: 0.95, transparent: true, depthWrite: false, ...more }),
+    coal = sheet(),
+    red = sheet(),
+    lines = new THREE.Mesh(new THREE.PlaneGeometry(wide, tall), skin(coal));
+  lines.position.y = tall / 2;
+  lines.renderOrder = 1;
+  const pos = [],
+    uv = [],
+    tint = [],
+    index = [];
+  dashes.forEach(({ m, d }, i) => {
+    for (const [s, t] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1]
+    ]) {
+      const x = m[0] + d[0] * s * 23 - d[1] * t * 13,
+        y = m[1] + d[1] * s * 23 + d[0] * t * 13;
+      pos.push(...at(x / W, y / H), 0.004);
+      uv.push(x / W, 1 - y / H);
+      tint.push(1, 1, 1);
+    }
+    const j = i * 4;
+    index.push(j, j + 2, j + 1, j, j + 3, j + 2);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(tint, 3));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  const dots = new THREE.Mesh(geo, skin(red, { vertexColors: true }));
+  dots.renderOrder = 2;
+  for (const m of [lines, dots]) {
+    m.receiveShadow = true;
+    m.castShadow = false;
+    m.userData.live = true;
+    g.add(m);
+  }
+  g.userData.live = true;
   let drawn = false;
+  const glow = (head, by = 1) => {
+    const c = geo.attributes.color;
+    dashes.forEach((q, i) => {
+      const w = by * Math.exp(-(((q.k - head) / 0.075) ** 2));
+      for (let j = 0; j < 4; j++) c.setXYZ(i * 4 + j, 0.72 + 0.95 * w, 0.72 + 1.5 * w, 0.72 + 1.1 * w);
+    });
+    c.needsUpdate = true;
+  };
+  glow(-1, 0);
   return {
     g,
     tall,
-    at: (u, v) => [-wide / 2 + (MX + u * W) * k, tall - (MT + v * H) * k],
+    at,
+    onWay: q => {
+      const [x, y] = onWay(q);
+      return at(x / W, y / H);
+    },
+    glow,
     draw() {
       if (drawn) return;
       drawn = true;
-      paint(cv.getContext('2d'));
-      tex.needsUpdate = true;
+      coal.image = paint();
+      red.image = paintWay();
+      for (const t of [coal, red]) {
+        t.dispose();
+        t.needsUpdate = true;
+      }
     }
   };
 }

@@ -793,9 +793,17 @@ prehistoric, not too much detail".
   met, but without the potion, she thinks of the potion as before (Claude's reading; Oscar did not say).
 - **The cave** (`set-hol.js`, part 5; the drawing `mural.js`): once the egg is hers her sister runs in through the gate, is glad
   of the egg, finds the drawing, points at it and beckons (poses `wenk0`, `wenk1`, `wijs` in `kids.js`). The girl is free
-  meanwhile; walking up to her sister, or a tap on her or the drawing, starts the film (21 s): the islands, along the red way,
-  the mountain's top, both glad; then one bubble with the pumpkin on the bridge, then "..." over each. Her sister runs off.
+  meanwhile; walking up to her sister, or a tap on her or the drawing, starts the film (24 s): the two before it, then through
+  their eyes along the red way to the mountain's top, both glad; then one bubble with the pumpkin on the bridge, then "..." over each. Her sister runs off.
   `S.gear.sawMural` and `sawPumpkin` are kept, both forgotten at a new dream. A girl who walks out past it misses nothing she
   needs: coming back, her sister comes again, until the witch is met. A tap on the drawing later is a shorter look of her own.
 - **The fortune teller** showed the witch at this point already (`nextHints`); a test now checks it.
+- **The drawing itself** (Oscar, 2026-12-24, choosing from three): the charcoal lines; "dont do the hands ... we need to show a
+  little unicorn drawing somewhere. the islands need to be a bit more like the actual islands ... the starting island is too
+  small. the mountain area is really only the east side of the meadow ... make sure its properly drawn on the wall of the cave.
+  and when both sisters are there we could have like a zoom as if we were looking from their eyes and the red stripped line
+  could be animated subtly". So: the real shores in one measure, the cave and bridges where they are, the unicorn (red horn) on
+  the farm's lawn, lines straight on the front row of rock, which rises there to one smooth face. The film goes close, the girls
+  out of the picture, along the red way from the cave to the nest, a glow running with it; in the room a soft glow passes
+  along the way every six seconds.
 - Story point "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|ball|pumpkin`).

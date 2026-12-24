@@ -211,7 +211,9 @@ export default {
       GAP = 0.7, // (the middle of the opening, in z)
       inside = d => FLOOR.map(([x, z]) => [x < 0 ? Math.max(x, wallX(z) + d) : x, z]);
     root.add(slab(inside(-0.15), 0, 0.14, P('floor'), P('floor2')));
-    root.add(slab(rect(wallX(GAP) - 1.7, GAP - 0.75, wallX(GAP) + 0.35, GAP + 0.75), 0.004, 0.02, P('floor'), P('floor')));
+    root.add(
+      slab(rect(wallX(GAP) - 1.7, GAP - 0.75, wallX(GAP) + 0.35, GAP + 0.75), 0.004, 0.02, P('floor'), P('floor'))
+    );
     for (const [x, z, rx, rz, c] of [
       [-11.7, -2.0, 1.2, 0.6, 'moss'],
       [-9.6, 2.0, 1.3, 0.6, 'moss2'],
@@ -223,21 +225,31 @@ export default {
     ])
       root.add(slab(blob(x, z, rx, rz, 900 + Math.round(x * 3), 22, 0.1), 0.02, 0.02, P(c), P(c)));
     // the walls: rows of rock, cut wavy, one behind the other
-    const wavy = (w, h, seed, amp) => {
+    // (`up`: how much higher it stands at x)
+    const wavy = (w, h, seed, amp, up = null) => {
       const pts = [[-w / 2, 0]];
-      for (let i = 0; i <= 36; i++) {
+      for (let i = 0; i <= 36; i += up ? 0.25 : 1) {
         const x = -w / 2 + (i / 36) * w;
-        pts.push([x, h + Math.sin(i * 0.7 + seed) * amp + Math.sin(i * 0.31 + seed * 2) * amp * 0.7]);
+        pts.push([
+          x,
+          h + (up ? up(x) : 0) + Math.sin(i * 0.7 + seed) * amp + Math.sin(i * 0.31 + seed * 2) * amp * 0.7
+        ]);
       }
       pts.push([w / 2, 0]);
       return pts;
     };
+    // (in the last room the front row rises to one smooth face of rock: the old drawing is on it, part 5)
+    const ease = k => {
+        const c = Math.max(0, Math.min(1, k));
+        return c * c * (3 - 2 * c);
+      },
+      FACE = x => 1.25 * ease((x - 9.3) / 1.1) * ease((15.9 - x) / 1.0);
     [
       [W + 4, 3.5, 1, 0.24, 'rock3', -D / 2 - 0.75],
       [W + 2.6, 2.7, 2, 0.22, 'rock', -D / 2 - 0.4],
-      [W + 1.2, 1.75, 3, 0.16, 'rock2', -D / 2 - 0.05]
-    ].forEach(([w, h, sd, amp, c, z]) => {
-      const m = card(wavy(w, h, sd, amp), 0.1, P(c), edgeMat);
+      [W + 1.2, 1.75, 3, 0.16, 'rock2', -D / 2 - 0.05, FACE]
+    ].forEach(([w, h, sd, amp, c, z, up]) => {
+      const m = card(wavy(w, h, sd, amp, up), 0.1, P(c), edgeMat);
       m.position.set(0, 0, z);
       root.add(m);
     });
@@ -295,7 +307,10 @@ export default {
     daylight.castShadow = false;
     root.add(daylight);
     // (a finger's target: the whole opening and the light before it)
-    const outTap = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.5, 1.4), new THREE.MeshBasicMaterial({ visible: false }));
+    const outTap = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 1.5, 1.4),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
     outTap.position.set(wallX(GAP) - 0.1, 0.75, GAP);
     root.add(outTap);
     S.tap(outTap, () => S.walkThen(...S.at([OUT[0], GAP]), () => {}, 0.3), 'holuit');
@@ -915,7 +930,19 @@ export default {
         w.geometry.setDrawRange(0, 0);
         return w;
       });
-      const d = { g, ...q, i, len: c.getLength(), water, f: 0, from: 0, rot: -q.r * (Math.PI / 2), turning: 0, due: false, wob: 0 };
+      const d = {
+        g,
+        ...q,
+        i,
+        len: c.getLength(),
+        water,
+        f: 0,
+        from: 0,
+        rot: -q.r * (Math.PI / 2),
+        turning: 0,
+        due: false,
+        wob: 0
+      };
       const wheel = paperCard(200, 200, wheelDrawing(wheelColors[i]), 0.66); // (half the size: Oscar, 2026-12-22)
       wheel.position.set(3.95 + i * 1.24, 0.66, -D / 2 + 0.32);
       // (a finger's target about as big as the wheel was before)
@@ -1053,18 +1080,20 @@ export default {
     // issue because they have crossed on the way to the forest the bridge with the large pumpkin. So they think, but they
     // don't know the solution." She is free meanwhile: the film starts when she comes to her sister, or on a tap on her
     // sister or the drawing. Seen once a story round (S.gear.sawMural); a tap on it later is a look of her own
-    const MU = [12.5, -D / 2 + 0.06],
+    // (on the face of the front row of rock itself, a hair before it)
+    const MU = [13.1, -D / 2 + 0.006],
+      FOOT = 0.18,
       wall = mural();
-    wall.g.position.set(MU[0], 0, MU[1]);
+    wall.g.position.set(MU[0], FOOT, MU[1]);
     root.add(wall.g);
     const me = {},
       // (where they look at it from: beside it, so nobody stands in front of it)
-      SIS = S.at([10.6, -2.1]),
-      HER = S.at([9.9, -2.0]),
+      SIS = S.at([10.4, -2.1]),
+      HER = S.at([9.7, -2.0]),
       GLAD = S.at([10.35, 0.75]),
       onWall = (u, v) => {
         const [x, y] = wall.at(u, v);
-        return { x: S.at([MU[0] + x, 0])[0], y };
+        return { x: S.at([MU[0] + x, 0])[0], y: y + FOOT };
       },
       both = bubbleOverTwo(S, 'hol-pompoen', THOUGHTS.pompoenbrug, 0, 1.15),
       mineOnly = bubbleOver(S, 'hol-pompoen-een', THOUGHTS.pompoenbrug, 0, 1.15),
@@ -1075,7 +1104,19 @@ export default {
         cinema: true,
         look: [0, lookZ],
         rate: 1.1,
-        shot: { span: 4.4, tall: 3.6, rise: 0.16, riseTall: 0.2, ly: 1.2, fx: 1, fz: 1, lag: 1, min: 3, dof: 0.3, range: 3 },
+        shot: {
+          span: 4.4,
+          tall: 3.6,
+          rise: 0.16,
+          riseTall: 0.2,
+          ly: 1.2,
+          fx: 1,
+          fz: 1,
+          lag: 1,
+          min: 3,
+          dof: 0.3,
+          range: 3
+        },
         step() {}
       };
     /** the camera on (x, y) of the wall, `span` steps wide */
@@ -1084,10 +1125,35 @@ export default {
       lookToy.shot.ly = y - 0.5;
       lookToy.shot.span = span;
       lookToy.shot.tall = span * 0.85;
+      lookToy.shot.rise = 0.16;
+      lookToy.shot.dof = 0.3;
     };
-    // the film's beats, in seconds: the forest and the starting island, along the red way, the mountain's top, back to the
+    // Through their eyes (Oscar, 2026-12-24: "when both sisters are there we could have like a zoom as if we were looking
+    // from their eyes"): close to the wall, level, neither of them in the picture, breathing a little; the eyes go along
+    // the red way, k from the cave (0) to the nest (1), and it glows where they look
+    const through = k => {
+      const [x, y] = wall.onWay(k);
+      aim(
+        S.at([MU[0] + x * 0.86 + 0.014 * Math.sin(actT * 1.7), 0])[0],
+        FOOT + wall.tall / 2 + (y - wall.tall / 2) * 0.75 + 0.012 * Math.sin(actT * 2.3),
+        1.95
+      );
+      lookToy.shot.rise = 0.04;
+      lookToy.shot.dof = 0;
+    };
+    // (the soft light that runs along it by itself, every six seconds)
+    let glowAt = 0,
+      flyK = 1;
+    const lookingClose = () =>
+      (act === 'film' && actT > F.eyes - 0.4 && actT < F.back) || (act === 'own' && actT > 0.4 && actT < 8.2);
+    const eyes = (from, to2) => {
+      const k = ease((actT - from - 1.3) / (to2 - from - 2.6));
+      through(k);
+      wall.glow(k, Math.min(1, (actT - from) / 0.8));
+    };
+    // the film's beats, in seconds: the two of them before it, then through their eyes along the red way to the top, back to the
     // two of them (glad: there it must go!), the pumpkin on the bridge, and no idea what to do about it
-    const F = { way: 2.6, top: 5.4, back: 8.6, joy: 9.6, oh: 11.6, wonder: 16.2, end: 21.4 };
+    const F = { eyes: 1.8, back: 11.6, joy: 12.6, oh: 14.6, wonder: 19.2, end: 24.4 };
     let act = null, // her sister: null, 'in', 'glad', 'over', 'see', 'call'; the look: 'film', 'own'
       actT = 0,
       going = false;
@@ -1108,8 +1174,7 @@ export default {
           going = false;
           if (S.playing()) return;
           S.faceTo(...S.at(MU));
-          const q = onWall(0.38, 0.5);
-          aim(q.x, q.y, 5.4);
+          aim((HER[0] + S.at(MU)[0]) / 2 + 0.4, 1.3, 6.6);
           to(two ? 'film' : 'own');
           S.play(lookToy);
         },
@@ -1127,6 +1192,8 @@ export default {
         return;
       }
       wall.draw();
+      glowAt = (glowAt + dt) % 6;
+      wall.glow(glowAt / 3.6 - 0.12, 0.55);
       const was = actT;
       actT += dt;
       const at = b => was < b && actT >= b,
@@ -1199,8 +1266,7 @@ export default {
             q.poseName = 'wijs';
           }
         }
-        if (at(F.way)) aim(onWall(0.5, 0).x, onWall(0, 0.68).y, 3.8);
-        if (at(F.top)) aim(onWall(0.79, 0).x, onWall(0, 0.45).y, 4.4);
+        if (actT > F.eyes && actT < F.back) eyes(F.eyes, F.back);
         if (at(F.back)) {
           aim((mid + mx) / 2, 1.15, 6.6);
           if (q) q.poseName = null;
@@ -1260,16 +1326,15 @@ export default {
         }
         girl.view = 'side';
         girl.face = 1;
-        if (at(1.4)) aim(onWall(0.5, 0).x, onWall(0, 0.68).y, 3.8);
-        if (at(3.2)) aim(onWall(0.79, 0).x, onWall(0, 0.45).y, 4.4);
+        if (actT > 0.8 && actT < 8.2) eyes(0.8, 8.2);
         // (the pumpkin is still in the way: she thinks of it again; only before the witch does she not know what to do)
         const stuck = S.gear.sawPumpkin && S.quest.stage === 'ei' && !S.coins.had('pompoen');
-        if (at(5.4) && stuck) {
+        if (at(8.2) && stuck) {
           aim(HER[0] + 1.2, 1.42, 7.6);
           mineOnly.show(2.8, girl);
         }
-        if (at(8.4) && stuck && !S.gear.metWitch) dotsHer.show(2.8, girl);
-        if (actT > (!stuck ? 5.6 : S.gear.metWitch ? 8.6 : 11.4)) {
+        if (at(11.2) && stuck && !S.gear.metWitch) dotsHer.show(2.8, girl);
+        if (actT > (!stuck ? 8.4 : S.gear.metWitch ? 11.4 : 14.2)) {
           act = null;
           S.stopPlay();
         }
@@ -1310,12 +1375,16 @@ export default {
         }
         light.position.set(girl.x, 2.3, S.at([0, 0.6])[1]);
         light.intensity += (1.5 + (eve || 0) * 1.3 - light.intensity) * Math.min(1, dt * 4);
-        for (const b of bugs)
+        // (none of them right before our eyes while we look through theirs, part 5)
+        flyK += ((lookingClose() ? 0.001 : 1) - flyK) * Math.min(1, dt * 4);
+        for (const b of bugs) {
+          b.m.scale.setScalar(flyK);
           b.m.position.set(
             b.x + Math.sin(time * 0.5 + b.p) * 0.7,
             b.y + Math.sin(time * 0.8 + b.p * 2) * 0.25,
             b.z + Math.cos(time * 0.4 + b.p) * 0.5
           );
+        }
         // 1
         if (picGlow > 0 && picGlow < 1) {
           picGlow = Math.min(1, picGlow + dt / 1.2);
@@ -1531,7 +1600,11 @@ export default {
           q.m.scale.set(2 - k, k, 1);
         }
         // (the two petals, open, are walls: she could walk through them up and down the screen. Oscar, 2026-12-22)
-        if (opened[2] && petalWalls[0][0] > 100 && !(Math.abs(girl.x - at(7.5, 0, 0)[0]) < 1.1 && Math.abs(Math.abs(girl.z - at(0, 0, 0)[2]) - 1.2) < 0.45))
+        if (
+          opened[2] &&
+          petalWalls[0][0] > 100 &&
+          !(Math.abs(girl.x - at(7.5, 0, 0)[0]) < 1.1 && Math.abs(Math.abs(girl.z - at(0, 0, 0)[2]) - 1.2) < 0.45)
+        )
           for (const w of petalWalls) w[0] = at(7.53, 0, 0)[0];
         if (!opened[2]) for (const w of petalWalls) w[0] = 999;
         daylight.material[0].opacity = 0.62 + 0.12 * Math.sin(time * 1.2);
@@ -1581,7 +1654,7 @@ export default {
           span: i === 2 ? 8.5 : 8.4,
           tall: 6.2,
           // (the last room: a little higher, for the drawing on its wall)
-          ...(i === 3 ? { ly: 0.4 } : {}),
+          ...(i === 3 ? { ly: 0.6 } : {}),
           rise: i === 2 ? 0.55 : 0.42,
           riseTall: 0.55
         })),
@@ -1593,7 +1666,7 @@ export default {
         steen: [PDX, 0.6, PDZ + 0.26],
         ...Object.fromEntries(DISCS.map((q, i) => ['schijf' + i, discs[i].wheel.position.toArray()])),
         nest: [NX, 0.4, NZ],
-        muurtekening: [MU[0] + 0.5, 1.0, MU[1]]
+        muurtekening: [MU[0] + 0.3, 1.0, MU[1]]
       },
       places: {
         start: [-13.6, 0.7],

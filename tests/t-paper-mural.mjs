@@ -1,7 +1,7 @@
 // The drawing on the wall of the egg's cave (set-hol.js, mural.js): after the egg her sister comes in, finds the drawing and
 // beckons; together they look, think of the pumpkin on the bridge and do not know what to do; the fortune teller then shows
 // the witch; the pumpkin itself makes her wonder too. Stills: tmp-shots/mural-*
-//   node cdp.mjs tests/t-paper-mural.mjs     ONLY=film|ball|pumpkin
+//   node cdp.mjs tests/t-paper-mural.mjs     ONLY=film|walk|ball|pumpkin
 export default async function (t) {
   const only = process.env.ONLY || '',
     ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
@@ -38,12 +38,15 @@ export default async function (t) {
     await t.click(x, y);
     ok(await until(`__p.toy('hol').mural === 'film'`, 8), 'a tap on the drawing: she walks up, and they look');
     for (const [s, n] of [
-      [2.2, '3islands'],
-      [4.9, '4way'],
-      [8.0, '5mountain'],
-      [10.2, '6joy'],
-      [13.8, '7pumpkin'],
-      [18.4, '8wonder']
+      [1.6, '3both'],
+      [3.4, '4cave'],
+      [5.8, '4start'],
+      [6.9, '4meadow'],
+      [8.2, '4valley'],
+      [11.3, '5mountain'],
+      [13.2, '6joy'],
+      [16.8, '7pumpkin'],
+      [21.4, '8wonder']
     ]) {
       await until(`__p.toy('hol').muralT > ${s}`, 12);
       await t.shot(`tmp-shots/mural-${n}.png`);
@@ -60,6 +63,14 @@ export default async function (t) {
     await t.sleep(600);
     await t.shot('tmp-shots/mural-10own.png');
     ok(await until(`!__p.info().playing`, 8), 'which ends too');
+  }
+  if (!only || only === 'walk') {
+    await point('The drawing on the cave wall: the way to the mountain');
+    ok(await until(`__p.toy('hol').mural === 'call'`, 20), 'she calls');
+    const at = await t.ev(`__p.places('hol').nest`),
+      near = [at[0] - 1.35, at[1] - 1.7];
+    await t.ev(`__p.placeAt(${near[0]}, ${near[1]})`);
+    ok(await until(`__p.toy('hol').mural === 'film'`, 10), 'standing by her sister starts the film, without a tap');
   }
   if (!only || only === 'ball') {
     await point('The drawing on the cave wall: the way to the mountain');
