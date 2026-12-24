@@ -321,7 +321,6 @@ export default {
       [27.4, -13.8, 9.6, 11.6], // the farmyard: house, barn, cowshed and the long table, level
       [12.1, 3.5, 1.4, 2.6], // the trampoline
       [35.5, -6.2, 1.65, 2.35], // level mud wallow
-      [15.7, -8.2, 6.9, 9.2] // the farm's field, level (centre, flat out to, blended by)
     ];
     // the kite lies on the open south lawn, where the wind comes in off the sea (Oscar, 2026-12-22: it "doesnt feel right
     // near the farm house"; the knoll it had there is gone)
@@ -332,6 +331,8 @@ export default {
       0.72 +
       0.14 * Math.sin(0.55 * x + 0.3) * Math.cos(0.5 * z) -
       0.42 * ss((z - 1) / 9) +
+      // (the rise the farmer's field lies over, highest at its back, where the scarecrow stands)
+      0.62 * bump(x, z, 15.6, -12.2, 8.0, 9.0) +
       0.3 * bump(x, z, 25.0, -8.0, 6.5, 5.0) -
       0.32 * ss((x - 30) / 7);
     const rawFarm = (x, z) => {
@@ -855,20 +856,44 @@ export default {
     // make a little bit more sense"), twice the room they had, open to the lane on the south: [west, north, east, south,
     // the middle of the way in]
     // one pasture for all of them, one way in from the lane; the shed's front closes its north side (below)
-    const PEN = [26.4, -8.9, 37.7, -2.45],
+    const FRONT = -8.9, // (the shed's front, where the fence meets it)
       SHED = [35.3, -10.25],
       GAP = 31.8,
-      PASTURE = rect(...PEN);
-    {
-      const [w, n, e, s] = PEN;
-      yardFence(S, G, [[GAP + 0.95, s], [e, s], [e, n], [SHED[0] + 1.45, n]], 437);
-      yardFence(S, G, [[SHED[0] - 1.45, n], [w, n], [w, s], [GAP - 0.95, s]], 438);
-    }
+      // (no ruler either: along the lane, round the rock's foot to the shed, and from the shed round the yard's edge)
+      soft = p => {
+        for (let k = 0; k < 2; k++)
+          p = [
+            p[0],
+            ...p.slice(0, -1).flatMap((a, i) => {
+              const b = p[i + 1];
+              return [0.25, 0.75].map(q => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]);
+            }),
+            p[p.length - 1]
+          ];
+        // (a post every 0.85 step along it, however short the pieces of the bend)
+        const far = [0];
+        for (let i = 1; i < p.length; i++) far.push(far[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+        const L = far[far.length - 1],
+          n = Math.round(L / 0.85);
+        return Array.from({ length: n + 1 }, (_, q) => {
+          const d = (L * q) / n,
+            i = Math.max(1, far.findIndex(f => f >= d - 1e-6)),
+            u = (d - far[i - 1]) / (far[i] - far[i - 1]);
+          return [0, 1].map(c => p[i - 1][c] + (p[i][c] - p[i - 1][c]) * u);
+        });
+      },
+      EASTRUN = soft([[GAP + 0.95, -2.3], [35.6, -2.2], [37.7, -3.2], [38.0, -6.2], [37.6, -8.4], [SHED[0] + 1.45, FRONT]]),
+      WESTRUN = soft([[SHED[0] - 1.45, FRONT], [32.0, -9.6], [28.6, -9.5], [26.3, -7.6], [25.7, -4.4], [27.4, -2.2], [GAP - 0.95, -2.3]]),
+      PASTURE = [...EASTRUN, ...WESTRUN];
+    yardFence(S, G, EASTRUN, 437, true);
+    yardFence(S, G, WESTRUN, 438, true);
     // the pens' grass a little paler, laid into the farm's ground by the planting below (nothing grows on it)
     laid.push(PASTURE);
     {
-      const { x, z } = ACRE;
-      laid.push(rect(x[0], z[0], x[1], z[1]), blob(21.6, -14.0, 1.2, 0.8, 1, 12, 0));
+      const { side, bend, z } = ACRE,
+        at = way => r => [side(r, way), r + bend(side(r, way))],
+        down = Array.from({ length: 24 }, (_, i) => z[0] + ((z[1] - z[0]) * i) / 23);
+      laid.push([...down.map(at(-1)), ...down.map(at(1)).reverse()], blob(21.6, -14.0, 1.2, 0.8, 1, 12, 0));
     }
 
     /* ---------------- things ---------------- */
@@ -1235,8 +1260,8 @@ export default {
     {
       const RT = rng(485);
       for (const z of ACRE.rows.slice(0, -2))
-        for (let x = ACRE.x[0] + 0.45; x < ACRE.x[1] - 0.25; x += 0.56)
-          flora.add('knol', x + (RT() - 0.5) * 0.08, G(x, z) + 0.05, z + (RT() - 0.5) * 0.06, { scale: 0.95 + RT() * 0.25 });
+        for (let x = ACRE.side(z, -1) + 0.45; x < ACRE.side(z, 1) - 0.35; x += 0.56)
+          flora.add('knol', x + (RT() - 0.5) * 0.08, G(x, z + ACRE.bend(x)) + 0.05, z + ACRE.bend(x) + (RT() - 0.5) * 0.06, { scale: 0.95 + RT() * 0.25 });
     }
     const flies = {
       vlinder1: butterfly(S, -12.4, 1.0, 'w1'),
@@ -1431,10 +1456,11 @@ export default {
         rows: ACRE.rows.slice(-2).map(gz => [15.7, gz]),
         xs: [...Array(12)].map((_, i) => (i - 5.5) * 0.74),
         bed: false,
+        lie: (x, z) => [ACRE.bend(x), G(x, z + ACRE.bend(x)) - G(15.7, -6.4)],
         ripe: 0.7,
         y: G(15.7, -6.4) + 0.05
       }),
-      crow = scarecrow(S, 15.7, G(15.7, -12.9), -12.9),
+      crow = scarecrow(S, 15.7, G(15.7, -13.0), -13.0),
       thePot = soupPot(S, { at: [25.0, -13.0], y: G(25.0, -13.0), farm: moestuin });
     laid.push(blob(15.7, -6.5, 1.9, 1.8, 612, 24, 0.05));
     // the gardener dozes in his wheelbarrow at the end of his rows (from the village: Oscar, 2026-12-22, "probably
@@ -1504,6 +1530,18 @@ export default {
       S.umbrella(x, z, y, r, ['#7f9d5e', '#6f9057', '#86a466'][k % 3], '#a3bf76', 470 + k);
       for (const dx of [-0.4, 0.35]) spots.push([x + dx, G(x + dx, z + 0.2), z + 0.2 + R() * 0.1, { tuft: true }]);
     });
+    // (grass left standing at the field's rim and along the pasture's posts, where no scythe comes)
+    {
+      const RE = rng(533);
+      for (let r = -11.9; r < -5.4; r += 0.55)
+        for (const way of [-1, 1]) {
+          if (RE() < 0.35) continue;
+          const x = ACRE.side(r, way) + way * (0.22 + RE() * 0.2),
+            z = r + ACRE.bend(x) + RE() * 0.2;
+          spots.push([x, G(x, z), z, { tuft: true }]);
+        }
+      for (const [x, z] of [...EASTRUN, ...WESTRUN]) if (RE() < 0.4) spots.push([x, G(x, z), z + 0.12, { tuft: true }]);
+    }
     let si = 0;
     const grass = meadow(S, spots.length, () => spots[si++] || null, 462, 0, ['#7f9d5e', '#8fb06c', '#86a466'], bunch);
     // golden grass in tufts along the back of each tier, where it never hides her

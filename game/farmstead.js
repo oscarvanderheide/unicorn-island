@@ -139,7 +139,8 @@ export function henHouse(S, x, y, z) {
   return g;
 }
 /** posts and two rails along a line [[x, z], ...], each post on the ground under it. Solid */
-export function yardFence(S, G, line, seed = 9) {
+/** `round`: the line is a bend in many short pieces; only its two ends get a tall post */
+export function yardFence(S, G, line, seed = 9, round = false) {
   const WOOD = paper('#b98d5e'),
     R = rng(seed),
     post = (x, z, h) => {
@@ -157,7 +158,9 @@ export function yardFence(S, G, line, seed = 9) {
     for (let k = 0; k <= n; k++) {
       const x = ax + ((bx - ax) * k) / n,
         z = az + ((bz - az) * k) / n;
-      post(x, z, k === 0 || k === n ? 0.72 : 0.52);
+      // (in a bend the next piece begins with this same post)
+      if (round && k === n && i < line.length - 2) continue;
+      post(x, z, round ? (i + k === 0 || (k === n && i === line.length - 2) ? 0.72 : 0.52) : k === 0 || k === n ? 0.72 : 0.52);
       if (k === n) continue;
       const x2 = ax + ((bx - ax) * (k + 1)) / n,
         z2 = az + ((bz - az) * (k + 1)) / n;

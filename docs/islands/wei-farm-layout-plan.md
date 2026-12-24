@@ -15,7 +15,7 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 
 | Where | What it is, who keeps it | What stands there |
 | --- | --- | --- |
-| North-west, first inside the gate | The one field; the farmer hoes it | One ploughed piece, six rows as long as the field: four of the farmer's turnips, the front two the girls' to sow, water and pull. The enormous turnip and room to pull at the front, the scarecrow just north of the field, in the middle of its width; well and sleeping gardener at the end of the girls' rows |
+| North-west, first inside the gate | The one field; the farmer hoes it | One ploughed piece over a small hill, six rows that bend with the slope: four of the farmer's turnips, the front two the girls' to sow, water and pull. The enormous turnip and room to pull at the front, the scarecrow just north of the field, in the middle of its width; well and sleeping gardener at the end of the girls' rows |
 | North, at the head of the way | The farmhouse; the cook | House, barn, the trodden yard: the harvest wagon full of cobs, the cook, the pot on its fire, the long table; hens loose by their house, the peacock |
 | North-east, below the barn | One pasture for all; the flute player is its shepherd | Cows, sheep and pigs together, one fence, one gate on the lane, the shed closing the north side. The milking bench on the left, the pigs' mud on the right |
 | South-east, by the stream | The quiet corner; the rabbits, the painter | The rabbits' hill with two holes, the hay beside it; the painter at her easel by the water |
@@ -25,6 +25,9 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 - **The hens** keep a house of their own by the yard, outside the pasture.
 - **The rabbits:** only the shy one goes down its hole when she comes near. The other three stay, and each has its own joke in three taps: one flops over
   asleep, one digs up a carrot, one washes its ears and hides its eyes behind them. When she looks down a hole they all vanish into the other one.
+- **No rulers:** the field has round corners, is narrower at the back and lies over its hill; the pasture's fence follows the lane, the rock and the yard.
+  Grass is left standing along both.
+- **The cook's pot** is a blue enamel pan on a low brick stove. A black pot over a fire belongs to the witch.
 - **Corn grows only in the big cornfield.** The wagon brings the cobs from there to the pot.
 - **The jetty** goes to the bay between the corn and the farm, four steps south of the lane: a sheltered place for a boat. The farm's south
   shore then has one way out, the bridge to the beach.
@@ -51,6 +54,19 @@ The milk, the strawberries and the cake as an errand go. One pot, one thing to b
 - **The cake** can still be baked at the farmhouse door and put on the long table.
 - Not an egg as an ingredient: she is carrying the unicorn's egg just then.
 - The other idea: pancakes, with a pail of milk as the one thing to bring. They fly out of the pan onto somebody's head.
+
+## More to do with the vegetables (ideas, nothing picked or built)
+
+Now: sow, water, pull, give away, soup. Each idea is one action, and each vegetable answers in its own way.
+
+1. **Dress the scarecrow.** A vegetable in her hands, a tap on the scarecrow: it sticks on him. Carrot nose, tomato cheeks, cabbage hair, pumpkin head; any
+   order, any number. The three birds come and eat it off again, so he is always ready for the next face.
+2. **The big wooden spoon.** It lies over a log by the fence, as a catapult. Put something in it, pull, let go: over the fence it flies. The pumpkin bounces, the
+   tomato goes splat, the cabbage loses its leaves, the carrot sticks upright in the ground. The animals run for it.
+3. **The carrot thief.** Now and then a carrot in her front rows sinks into the ground by itself. Pull quickly and there is a rabbit hanging on it.
+4. **The vegetable band.** Give the flute player a vegetable and he plays on it: a carrot flute, a pumpkin drum, a squeaking cabbage. The animals dance along.
+
+First 1 and 2; 3 is a small surprise beside them.
 
 ## Build order
 

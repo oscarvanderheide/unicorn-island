@@ -139,18 +139,27 @@ function seated(g, shirt, skin, hair) {
  *  camera; along the south the ground is trodden flat, from `head` on: there the enormous turnip grows, with room for a row
  *  of people to pull at it, and there she comes in from the way up from the lane (the set's measure) */
 export const ACRE = {
-  x: [11.0, 20.4],
-  z: [-12.0, -3.7],
-  head: -5.1,
+  // no ruler: it lies over the rise between the hedge, the lane and the way to the house as a plough would go there. Its
+  // rows bend with the slope, lower at both ends (`bend`), its corners are round, and it is narrower at the back (`side`)
+  mid: 15.7,
+  bend: x => 1.25 * ((x - 15.7) / 5) ** 2 - (0.22 * (x - 15.7)) / 5,
+  /** the west (-1) or east (1) edge at the row `r` */
+  side: (r, way) => {
+    const v = Math.max(0, Math.min(1, (r + 12.2) / 8.2)),
+      half = (4.0 + 1.1 * v) * Math.max(0, 1 - Math.abs(2 * v - 1) ** 5) ** 0.3;
+    return 15.6 + 0.35 * Math.sin(v * 4) + way * half;
+  },
+  z: [-12.2, -4.0],
+  head: -5.2,
   /** every row, from the back to the front, as long as the field: the farmer's, and the front two hers to sow */
-  rows: [-11.3, -10.2, -9.1, -8.0, -6.9, -5.8],
+  rows: [-11.4, -10.3, -9.2, -8.1, -7.0, -5.9],
   turnips: [11.1, 11.86, 12.62, 13.38],
   berries: [99],
   berriesZ: [-13.2, -12.1, -11.0]
 };
-export const TURNIP_AT = [12.3, -4.45];
+export const TURNIP_AT = [12.5, -4.05];
 /** where he hoes: down the furrow between the second and third row, a stretch at a time, and back */
-const FURROW = -7.45,
+const FURROW = -7.55,
   STOPS = [14.6, 13.2, 12.2, 13.8, 16.4];
 
 export const FIELD = {
@@ -206,9 +215,9 @@ export function fieldFolk(S, ground) {
     f.face = face;
     return f;
   }
-  const farmer = place('boer', STOPS[0], FURROW, -1);
+  const farmer = place('boer', STOPS[0], FURROW + ACRE.bend(STOPS[0]), -1);
   // (she and her unicorn walk round him while he hoes)
-  const body = S.solid({ x: STOPS[0], z: FURROW, r: 0.32, of: ['boer'] }),
+  const body = S.solid({ x: STOPS[0], z: FURROW + ACRE.bend(STOPS[0]), r: 0.32, of: ['boer'] }),
     [ox, oz] = S.at([0, 0]);
   let work = 0,
     stop = 0,
@@ -233,7 +242,7 @@ export function fieldFolk(S, ground) {
     } else if (turnip.busy()) onward = false;
     else if (onward) {
       // on to the next stretch of the furrow, unless somebody stands in it
-      const [x, z] = S.at([STOPS[stop], FURROW]),
+      const [x, z] = S.at([STOPS[stop], FURROW + ACRE.bend(STOPS[stop])]),
         dx = x - farmer.x,
         dz = z - farmer.z,
         d = Math.hypot(dx, dz),

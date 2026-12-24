@@ -288,7 +288,7 @@ export function cardOf(kind) {
 
 // (o.bloom: a card field of flowers (bloomcards.js, with a bouquet): the rows grow flowers, picked into her bouquet, in
 // place of vegetables: the village's flower garden. o.tag: a second garden's figures get names of their own)
-export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = null, bloom = null, tag = '', xs = null, bed = true, ripe = 0 }) {
+export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = null, bloom = null, tag = '', xs = null, bed = true, ripe = 0, lie = null }) {
   const { girl, sfx } = S;
   /* ---------------- the watering can: a paper card like everything she holds (things.js: empty, full, pouring) ---------------- */
   const can = S.figure(tag + 'gieter', THINGS.gieter);
@@ -351,9 +351,11 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     const row = { g, n, mid: S.at([rx, rz]), spots: [] };
     for (const px0 of XS) {
       const px = px0 + (n % 2 ? SHIFT : -SHIFT),
+        // (`lie`: where a plant of a bent row on a slope stands, [how far south of its row, how high])
+        [dz, dy] = lie ? lie(rx + px, rz) : [0, 0],
         sg = new THREE.Group();
       sg.userData.live = true;
-      sg.position.set(px, 0, 0);
+      sg.position.set(px, dy, dz);
       g.add(sg);
       // (a hole, the seed hidden in it; pulled, the soil lies smooth a while, then the hole is there again)
       const mound = mesh(HOLE, '#6b4a30');
@@ -365,7 +367,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       sg.add(sprout);
       // a card of each kind, made when it first comes up here; one shows at a time
       const grown = {};
-      const [wx, wz] = S.at([rx + px, rz]);
+      const [wx, wz] = S.at([rx + px, rz + dz]);
       const sp = { row, kind: null, sg, sprout, grown, x: wx, z: wz, stage: 0, grow: 0, back: 0 };
       if (bloom) {
         // a flower of every kind waits here, put away; the one that grew shows
