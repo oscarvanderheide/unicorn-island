@@ -463,13 +463,16 @@ export default {
       });
       // the stream: a bed of pale gravel, and the water in it, which leaves a strip of the gravel dry along the west bank. At
       // the shore its edge is running water: it falls over the sill into the sea
-      root.add(slab(STREAM, WATER - 0.02, 0.5, P('#d8cbb0'), P('#c9b99a')));
+      // (the bed stops short of the shore: flush with it, its side and the falling water's lay in one plane and flickered)
+      const gravel = STREAM.map(([x, z], i) => (i < BED.length ? [x, z] : [x, z - 0.12]));
+      root.add(slab(gravel, WATER - 0.02, 0.5, P('#d8cbb0'), P('#c9b99a')));
       const wet = STREAM.map(([x, z], i) => {
           const west = x < 33.3 && z > -1.3 && z < 5.2;
           return west ? [x + 0.2 + 0.07 * Math.sin(i * 1.9), z] : [x, z];
         }),
         fallMat = waterPaper();
-      root.add(slab(wet, WATER, 0.6, P('water'), fallMat));
+      // (its side is the fall: down to the sea's floor, or a dark slot shows under it behind the waves)
+      root.add(slab(wet, WATER, 0.92, P('water'), fallMat));
       // foam where it falls, and a few boulders the stream has rolled down: at the bend, and on both sides of the sill
       const foam = paper('#fbfdfc', { extra: { emissive: '#dff2f7', emissiveIntensity: 0.35 } }),
         shore = SAND0.slice(coastE, coastW + 1);
