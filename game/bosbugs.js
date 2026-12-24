@@ -247,6 +247,11 @@ function bug(S, name, i, [cx, cz, radius], book) {
       angle += dt * speed;
       frame = 0;
     }
+    put();
+    if (book.after) book.after(dt);
+  };
+  /** puts its card where its round has got to */
+  const put = () => {
     const nx = x + radius * Math.cos(angle),
       nz = z + radius * deep * Math.sin(angle);
     if (Math.abs(nx - (b.x ?? nx)) > 0.0005) f.face = nx > b.x ? 1 : -1;
@@ -256,8 +261,10 @@ function bug(S, name, i, [cx, cz, radius], book) {
     f.lift = b.lift + up;
     f.floatY = f.y =
       (S.heightAt(nx, nz) ?? 0) + (worm ? 0.02 : 0.035 + (list ? 0 : 0.012 * Math.abs(Math.sin(age * 12))));
-    if (book.after) book.after(dt);
   };
+  // (from the start, not from the first step: the forest is there before she is in it, and a figure without a place stands at 0, 0,
+  // which is the village square)
+  put();
   return b;
 }
 
