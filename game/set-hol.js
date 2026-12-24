@@ -168,6 +168,9 @@ const COL = {
   twig: '#a97a4e'
 };
 const NOTES = [392, 523.3, 659.3];
+// at a wheel: how long her hands take to get up to it before it gives, and how long she heaves it round
+const ARMS_UP = 0.6,
+  TURN = 0.75;
 
 export default {
   name: 'hol',
@@ -957,16 +960,22 @@ export default {
     const turn = d => {
       if (d.turning > 0 || d.due || S.playing()) return;
       turningOne = d;
-      S.walkBeside(
-        ...S.at([d.wheel.position.x, -1.7]),
+      // right up beside it, on the side she comes from, so her hands are at its rim and she does not stand before it (a
+      // spot a step in front of the wheel left her reaching at nothing)
+      const [wx, wz] = S.at([d.wheel.position.x, d.wheel.position.z]),
+        side = girl.x < wx ? -1 : 1;
+      S.walkThen(
+        wx + side * 0.46,
+        wz + 0.22,
         () => {
           if (turningOne !== d || d.turning > 0 || d.due) return;
+          S.faceTo(wx, wz);
           girl.poseName = 'hold';
           // (the stone moves once the water has run back off it: it never turns with water on it)
           d.due = true;
+          d.wait = ARMS_UP;
           sfx.whirr();
         },
-        0.85,
         0.5
       );
     };
@@ -1729,22 +1738,26 @@ export default {
         plate.position.y += ((onPlate ? -0.03 : 0) - plate.position.y) * Math.min(1, dt * 8);
         // 3: the wheels turn their matching stones; the water runs along the way as far as it is joined up, and drains back where it is not
         for (const d of discs) {
-          if (d.due && CHAIN.slice(2 * d.i + 1).every(q => q.f === 0)) {
+          if (d.wait > 0) d.wait -= dt;
+          if (d.due && d.wait <= 0 && CHAIN.slice(2 * d.i + 1).every(q => q.f === 0)) {
             d.due = false;
             d.r++;
-            d.turning = 0.45;
+            d.turning = TURN;
           }
           if (d.turning > 0) {
             d.turning -= dt;
+            // (she heaves it round: a lean into it and back)
+            if (turningOne === d && !girl.walking) girl.lean = girl.face * 0.16 * Math.sin(Math.PI * Math.max(0, d.turning / TURN));
             if (d.turning <= 0) {
               d.turning = 0;
+              girl.lean = 0;
               sfx.thud();
               girl.poseName = null;
               if (turningOne === d) turningOne = null;
             }
           }
           const goal = -d.r * (Math.PI / 2);
-          d.rot += (goal - d.rot) * Math.min(1, dt * (d.turning > 0 ? 9 : 14));
+          d.rot += (goal - d.rot) * Math.min(1, dt * (d.turning > 0 ? 6 : 14));
           d.g.rotation.y = d.rot;
           d.wheel.rotation.z = d.rot;
         }
