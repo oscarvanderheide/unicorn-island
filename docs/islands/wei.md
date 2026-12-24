@@ -92,3 +92,5 @@ The calf learns to moo in its own higher voice. The cow answers with a separate 
 The lost lamb and ewe have distinct voices. The ewe’s reply carries up to 14 steps. The otter dives with a plunk, the peacock calls when it fans out and the scarecrow sends birds scattering. The gate clacks open when the sheep finally push through. Loose fleece makes a soft fabric sound.
 
 Picking a strawberry gives a short leafy snap. The pail rings softly and the sign answers with a wooden tap.
+
+Hide-and-seek hints are silent until she guesses or finds her sister.

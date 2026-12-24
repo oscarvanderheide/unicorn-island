@@ -182,7 +182,7 @@ down on the grass when the puddle dries. Her sister and the unicorn wade too. Te
 
 ## Hide and seek all over an island
 
-The sister hides somewhere on the island, and a giggle or a bit of her dress peeks out. Find her, and she runs off to
+The sister hides somewhere on the island and peeks out. Find her, and she runs off to
 hide again. Nobody may stand inside another object. The forest
 keeps its own round at the beech (crossing.js); this is the village's, the meadow's, the candy island's and the castle's
 (seek.js, spots in paper.js `HIDES`).
@@ -191,7 +191,7 @@ keeps its own round at the beech (crossing.js); this is the village's, the meado
   crouched behind one of three things of that island's own, one that is out of the picture, so nobody sees her come: a
   washing line with a striped and a dotted sheet (village), three corn sheaves leant together (meadow), a giant cupcake
   (candy island), an archery target on a straw bale (castle).
-- **Clues**: every 6 to 10 s the thing rustles and she giggles (twice as often when the girl is within 3.4); near, she
+- **Clues** stay silent while she waits. The hiding place wobbles every 6 to 10 seconds, twice as often within 3.4 steps. Up close she
   peeks: her head and eyes come up over the top for a moment. After 30 s unfound a few little hearts drift from the girl
   the way she is.
 - **Found**: a tap on her or on what she hides behind, or walking right up to it: she jumps out to the side (away from
