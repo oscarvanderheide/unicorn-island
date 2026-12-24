@@ -1,39 +1,73 @@
-// The meadow's bakery: make a cake of your own (Oscar, 2026-11-30). A tap on the house opens the sheet; three layers, icing,
-// things on top, done; she carries the cake to the long table (yardfeast.js), and bites take it away.   SERVE=8781 node cdp.mjs tests/t-paper-bakery.mjs
+// The bears' bakery on the candy island (game/sweetroad.js): in by its door, a real finger on the sweet and on each thing along the
+// road, one eaten, and three out with her to the party table.      node cdp.mjs tests/t-paper-bakery.mjs     Stills: tests/tmp/bakery
 export default async function (t) {
-  const port = process.env.SERVE || 8765, fs = await import('node:fs'); fs.mkdirSync('tmp-shots', { recursive: true });
-  const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
-  const LAND = { width: 750, height: 313, deviceScaleFactor: 2, mobile: true };
-  const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { if (await t.ev(expr) === true) return true; await t.sleep(50); } return false; };
-  await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/game/?set=wei`);
-  for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
-  await t.sleep(1500);
-  await t.ev(`__p.placeAt(...(([x, z]) => [x - .6, z + 1.6])(__p.places('wei').bakery))`); await t.sleep(2500);
-  await t.shot('tmp-shots/bake-0-house.png');
-  await t.ev(`__p.call('bakkerij', 'tap')`);
-  ok(await until(`!!document.getElementById('bakebook')`, 8), 'a tap on the bakery: she goes to its door and the sheet opens');
-  await t.sleep(500); await t.shot('tmp-shots/bake-1-sheet.png');
-  const tap = async sel => { const r = await t.ev(`(() => { const b = document.querySelectorAll('${sel}'); return [...b].map(e => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }); })()`); return r; };
-  const rows = await tap('.bake-row');
-  const cards = async i => t.ev(`[...document.querySelectorAll('.bake-row')[${i}].querySelectorAll('.bake-card')].map(e => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })`);
-  const lay = await cards(0);
-  for (const k of [1, 2, 0]) { await t.click(...lay[k]); await t.sleep(700); }
-  await t.shot('tmp-shots/bake-2-layers.png');
-  const ice = await cards(1); await t.click(...ice[0]); await t.sleep(1100);
-  await t.shot('tmp-shots/bake-3-icing.png');
-  const tops = await cards(2); for (const k of [0, 1, 5, 5, 3, 6, 2, 4]) { await t.click(...tops[k]); await t.sleep(150); }
-  const st = await t.ev(`(() => { const q = document.querySelector('.bake-stand').getBoundingClientRect(); return [q.left, q.top, q.width]; })()`);
-  for (const [x, y] of [[80, 150], [140, 150], [110, 120]]) await t.click(st[0] + x / 220 * st[2], st[1] + (y - 18) / 220 * st[2]);
-  await t.sleep(300); await t.shot('tmp-shots/bake-4-decorated.png');
-  const done = await tap('.bake-end.done'); await t.click(...done[0]);
-  console.log(await t.ev(`JSON.stringify([!!document.getElementById('bakebook'), __p.toy('bakkerij')])`));
-  ok(await until(`!document.getElementById('bakebook') && __p.toy('bakkerij').cake && __p.toy('bakkerij').cake.layers === 3`, 3), 'done: the sheet closes, and her cake of three layers is in her hands');
-  await t.sleep(800);
-  await t.ev(`__p.tap('tafel')`);
-  ok(await until(`__p.toy('picknick').done === true && __p.toy('picknick').phase === null && !__p.info().playing`, 40), 'set on the long table: the picnic, and it ends');
-  await t.sleep(1500); await t.shot('tmp-shots/bake-5-outside.png');
-  for (let i = 0; i < 5; i++) { await t.ev(`__p.tap('taart')`); await t.sleep(1800); if (i === 1) await t.shot('tmp-shots/bake-6-bites.png'); }
-  ok(await until(`__p.toy('bakkerij').cake === null && __p.toy('bakkerij').eaten === 1`, 4), 'five bites and it is all gone');
-  await t.shot('tmp-shots/bake-7-gone.png');
-  console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 3)));
+  const fs = await import('node:fs'),
+    dir = 'tests/tmp/bakery';
+  fs.mkdirSync(dir, { recursive: true });
+  const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m),
+    shot = l => t.shot(`${dir}/${l}.png`);
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+  for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
+  ok(await t.ev(`__p.storyPoint('Candy island: the town, the doors open')`), 'story point');
+  await t.sleep(3000);
+  for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
+  await t.sleep(2500);
+  await t.ev(`__p.placeAt(...__p.places('regenboog').square)`);
+  await t.sleep(1200);
+  await t.ev(`__p.tap('snoepwerk')`);
+  let open = false;
+  for (let i = 0; i < 60 && !open; i++) (open = await t.ev(`!!document.getElementById('sweetworks')`)), await t.sleep(200);
+  ok(open, 'a tap on the bakery: she goes in');
+  await t.ev(`import('/game/sweetroad.js').then(m => { window.__w = m.works; })`);
+  const rests = async i => {
+    let y = false;
+    for (let n = 0; n < 80 && !y; n++)
+      (y = await t.ev(`__w.balls.some(b => b.st === 'free' && Math.abs(b.x - __w.stops[${i}]) < 20 && b.still > 0.3)`)), await t.sleep(150);
+    ok(y, 'the sweet lies in hollow ' + i);
+    await t.sleep(700);
+  };
+  const on = async () => t.click(...(await t.ev('(b => [(b.x - __w.view.x) * __w.view.k, (b.y - __w.view.y) * __w.view.k])(__w.balls[0])')));
+  for (const [i, x, y, name, wait, is] of [
+    [0, 190, 120, 'chocolate', 700, 'b.choc > 0.3'],
+    [1, 440, 60, 'oven', 1000, 'b.air > 0.4'],
+    [2, 250, 120, 'sprinkles', 600, 'b.spr.length > 5']
+  ]) {
+    await rests(i);
+    await t.click(x, y);
+    await t.sleep(wait);
+    await shot(`${i + 1}-${name}`);
+    await t.sleep(1500);
+    ok(await t.ev(`(b => ${is})(__w.balls[0])`), name);
+    await on();
+  }
+  for (let n = 0; n < 80 && !(await t.ev('__w.balls.some(b => b.x > 2600 && b.still > 0.3)')); n++) await t.sleep(150);
+  await shot('4-plate');
+  await on();
+  await t.sleep(2000);
+  ok(await t.ev('__w.folk.some(f => f.ate)'), 'one is eaten');
+  await shot('5-eaten');
+  // three sweets lie on the plate: they go out with her
+  await t.ev(`[[0.4, 0, 0, 1, 0], [0, 0.5, 0, 0, 1], [0, 0, 0.4, 0, 0.5]].forEach(([r, y, b, air, choc], i) => __w.drop({ x: 2620 + i * 80, paint: [r, y, b], air, choc }))`);
+  await t.sleep(300);
+  await t.click(719, 31);
+  await t.sleep(500);
+  ok(!(await t.ev(`!!document.getElementById('sweetworks')`)), 'out again by the x');
+  await shot('6-outside');
+  await t.sleep(900);
+  await shot('7-sweets-fly');
+  await t.sleep(2600);
+  const table = await t.ev(`__p.toy('feesttafel')`);
+  ok(table.sweets === 3 && !table.flying, 'her sweets lie on the party table: ' + JSON.stringify(table));
+  console.log('outside', JSON.stringify(await t.ev(`__p.toy('snoepwerk')`)));
+  await shot('8-on-the-table');
+  // she walks on: what the sweets did goes on for a while, then only the colour is left
+  await t.ev(`(P => __p.walkTo(P[0] + 1, P[1]))(__p.places('regenboog').table)`);
+  await t.sleep(2500);
+  await shot('9-by-the-table');
+  await t.sleep(9000);
+  const left = await t.ev(`__p.toy('snoepwerk')`);
+  ok(left.girl?.tint && !left.girl.choc && left.girl.up < 0.02, 'only the colour is left: ' + JSON.stringify(left));
+  await shot('10-only-colour');
+  console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }

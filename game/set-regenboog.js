@@ -50,7 +50,7 @@ import { candySteps, raspberry } from './candysteps.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
 import { foldingCake } from './foldcake.js';
-import { openWorks } from './sweetworks.js';
+import { openWorks } from './sweetroad.js';
 import { sweetMood } from './sweetmood.js';
 import { cloudWood } from './cloudwood.js';
 import { WEIGHT } from './lift.js';
@@ -414,7 +414,7 @@ export default {
       S.wall(x, z, w / 2 + 0.05, 0.72);
       return front;
     };
-    // (the bears' bakery: a tap, she goes to its door and in, to the wall of the sweet works, sweetworks.js)
+    // (the bears' bakery: a tap, she goes to its door and in, to the sweets' road, sweetroad.js)
     const bakery = house(-10.9, 7.6, 3.5, '#e36277', '#ed9d59', '#d98a52');
     let atWorks = false;
     const toWorks = () => {
@@ -445,8 +445,6 @@ export default {
       );
     };
     S.tap(bakery, toWorks, 'snoepwerk');
-    // (the bakery as a room, set-snoepwerk.js: being built, only the tests go in yet)
-    S.door('snoepwerk', [-11.2, 8.9, -10.6, 9.0], [-10.9, 9.35], [0, -1], false, null, null, () => false);
     house(-1.1, 7.6, 3.2, '#58afac', '#f6cf8f', '#e2b36e');
     // bunting from house to house, half hung: its east end still hangs down, the ladder under it
     {
@@ -1376,7 +1374,7 @@ export default {
         koek: biscuits,
         step: scooter,
         vouwtaart: cake,
-        snoepwerk: { state: () => ({ open: atWorks, ...mood.state() }), inside: () => S.through('snoepwerk') },
+        snoepwerk: { state: () => ({ open: atWorks, ...mood.state() }) },
         feesttafel: table,
         wolkenbos: wood,
         mamavlucht: mamaFilm,

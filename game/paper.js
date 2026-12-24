@@ -79,7 +79,6 @@ import grot from './set-grot.js';
 import hol from './set-hol.js';
 import winkel from './set-winkel.js';
 import kat from './set-kat.js';
-import snoepwerk from './set-snoepwerk.js';
 import kasteelzaal from './set-kasteelzaal.js';
 import kasteeltoren from './set-kasteeltoren.js';
 import schatkamer from './set-schatkamer.js';
@@ -132,7 +131,6 @@ const SETS = {
   hol,
   winkel,
   kat,
-  snoepwerk,
   boomhut,
   blokhut,
   kasteelzaal,
@@ -5191,7 +5189,6 @@ const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 },
     'grot',
     'winkel',
     'kat',
-    'snoepwerk',
     'boomhut',
     'blokhut',
     'kasteelzaal',
