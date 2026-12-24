@@ -48,7 +48,7 @@ export const KID = {
 };
 /** what the stall sells, per slot (the ids of quest.js SHOP) */
 export const WEAR = {
-  head: ['strik', 'krans', 'hoed', 'kroon', 'pet', 'feesthoed', 'muts', 'kattenoren', 'heksenhoed'],
+  head: ['strik', 'krans', 'hoed', 'kroon', 'pet', 'feesthoed', 'muts', 'kattenoren', 'heksenhoed', 'piraat'],
   neck: ['ketting', 'sjaal'],
   hand: ['knuffel', 'ballon', 'beer', 'toverstaf'],
   dress: [
@@ -1214,6 +1214,28 @@ function headwear(g, kind, hx, hy, r, side) {
       ])
     );
   }
+  if (kind === 'piraat') {
+    // the pirate hat out of the chest on the palm island: dark blue, turned up, a cream edge and a skull with a pink bow
+    const b = hy - r * 0.6,
+      w = r + 15,
+      up = y => [
+        [hx - w, b + 2 + y],
+        [hx - w * 0.72, b - 20 + y],
+        [hx - w * 0.3, b - 38 + y],
+        [hx, b - 43 + y],
+        [hx + w * 0.3, b - 38 + y],
+        [hx + w * 0.72, b - 20 + y],
+        [hx + w, b + 2 + y],
+        [hx, b - 7 + y]
+      ];
+    piece(g, '#F6E7C3', S(up(0)), 0.9);
+    piece(g, '#35456B', S(up(0).map(([x, y]) => [hx + (x - hx) * 0.9, b - 14 + (y - b + 14) * 0.8])), 0.4);
+    const sx = hx + (side ? 6 : 0),
+      sy = b - 24;
+    piece(g, '#FFFDF7', U(E(sx, sy, 8.5, 7.5), E(sx, sy + 7, 5, 4)), 0.4);
+    ink(g, '#35456B', U(E(sx - 3.2, sy + 1, 2, 2.4), E(sx + 3.2, sy + 1, 2, 2.4)));
+    piece(g, '#F58DB9', U(E(sx - 5, sy - 8, 5, 3.4, 0.4), E(sx + 5, sy - 8, 5, 3.4, -0.4)), 0.4);
+  }
   if (kind === 'feesthoed') {
     // a party hat: a blue cone with pink bands and a gold bobble
     const b = hy - r * 0.7,
@@ -1356,7 +1378,7 @@ export function drawWearIcon(g, id) {
     return;
   }
   if (WEAR.head.includes(id)) {
-    const hy = { kroon: 104, hoed: 92, krans: 96, pet: 92, feesthoed: 104, muts: 94, kattenoren: 100, heksenhoed: 96 };
+    const hy = { kroon: 104, hoed: 92, krans: 96, pet: 92, feesthoed: 104, muts: 94, kattenoren: 100, heksenhoed: 96, piraat: 98 };
     // (the small ones drawn larger, so the card is not mostly empty)
     const k = { feesthoed: 1.8, kattenoren: 1.5 }[id] || 1;
     g.save();

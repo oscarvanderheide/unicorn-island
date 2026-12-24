@@ -32,7 +32,7 @@ export const PAGES = [
     ],
     rewards: ['verband', 'kerstpak']
   },
-  { tab: 'feesthoed', ids: ['kroon', 'strik', 'krans', 'hoed', 'feesthoed', 'muts', 'kattenoren', 'heksenhoed'], rewards: ['pet'] },
+  { tab: 'feesthoed', ids: ['kroon', 'strik', 'krans', 'hoed', 'feesthoed', 'muts', 'kattenoren', 'heksenhoed'], rewards: ['pet', 'piraat'] },
   { tab: 'toverstaf', ids: ['ketting', 'sjaal', 'knuffel', 'ballon', 'beer', 'toverstaf', 'vleugels', 'vlinder', 'cape'], rewards: [] }
 ];
 /** everything for sale */

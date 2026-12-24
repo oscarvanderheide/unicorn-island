@@ -95,6 +95,7 @@ import boomhut from './set-boomhut.js';
 import blokhut from './set-blokhut.js';
 import kersthuis from './set-kersthuis.js';
 import raket from './set-raket.js';
+import palmIsland from './set-palm.js';
 import maan from './set-maan.js';
 import duikboot from './set-duikboot.js';
 import verkeer from './set-verkeer.js';
@@ -148,6 +149,7 @@ const SETS = {
   vijverduik,
   kersthuis,
   raket,
+  palm: palmIsland,
   maan,
   duikboot,
   verkeer,
