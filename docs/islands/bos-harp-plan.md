@@ -423,7 +423,7 @@ in `game/` changed). One spot per area, so one picture each, not her walk throug
 | Between areas | (the rest) | `bos`, as today | often half hidden for a step; Oscar: "i want to feel a bit lost in the forest" | | |
 
 - **Turns stay within ±0.4** (about 23 degrees), **except the cave** (1.3, about 75°, decided after the pictures). The
-  game has shots up to 0.4 round already (the village, 0.3; the oak, −0.25). `docs/PLAN.md` says "Never turned far
+  game has shots up to 0.4 round already (the village, 0.3; the oak, −0.25). `docs/GAME.md` says "Never turned far
   from north": the cave is the one place that goes against it, on purpose. Its cost is the stick (Traps).
 - **What made the low shots high.** The forest was planted for a camera that looks north. The loose pines are the ones
   just south of where she walks, and those stand between a low camera and her. So the boars' and the cave's shots, meant

@@ -1,12 +1,17 @@
-# The candy island (`regenboog`): inventory and brief
+# The candy island (`regenboog`)
+
+> **Being rebuilt (since 2026-12-24). This page gets its feeling and its story beats when that is done.** Until then, in Oscar's words: a really
+> crazy, fun, Disneyland type of experience. The plan he said yes to, a surprise party that welcomes the girls and the baby
+> unicorn (no birthday), is `regenboog-party-plan.md`; it comes to main with the new island. What must hold for the
+> story: the eruption throws them onto the island, they get the star here, the baby wants to fly after her mama and falls, and the
+> parrot's feather makes them think of the witch.
+>
+> **Everything below describes the island as it was before.**
 
 Map: `SETS=regenboog node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). The island lies under the sea until the seven
 rings are done; `?set=regenboog` (what the map and the place shots load) raises it at once. A copy as of 2026-12-01 is
 next to this file (`regenboog-map.jpg`, `regenboog-map-labels.jpg`). The map is in the world's measure. `set-regenboog.js`
 uses its own: world = set + (155.05, 53.53). Coordinates below are the set's own, as in the code.
-
-**This island is going to be rebuilt** (Oscar said yes on 2026-12-24): `regenboog-party-plan.md`, a surprise party to welcome the
-girls and the baby. What follows here is the island as it is until then.
 
 **Taking this island on next? Start with `regenboog-handoff.md`** (2026-12-17): Oscar's goals, what was tried, what must
 not break.
@@ -291,7 +296,7 @@ This is three levels, few edges, each edge meant. The low rises under the game h
 
 Everything on the island now has a place; if it is cramped, a level grows or a fourth comes (Oscar: "we can make the
 levels bigger or add another level"). The camera's turns are Oscar's idea and go against the old rule "never turned far
-from north" (`docs/PLAN.md`); kept moderate, and turning only while she climbs, so a child sees it go round. The cake's
+from north" (`docs/GAME.md`); kept moderate, and turning only while she climbs, so a child sees it go round. The cake's
 stair already turns the camera round her (`S.lens`); a resting shot that faces another way is new work in `camera.js`.
 
 **Ways up and down** (the session's own ideas, each on a thing that is there):
@@ -355,7 +360,7 @@ bear, the rainbow tree, the game houses, the monkey, the birdwatcher, the cupcak
 
 ## From the plan
 
-Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+From the old plan, moved here on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
 
 ### The candy island, set right (Oscar, 2026-12-01)
 

@@ -1,5 +1,7 @@
 # The story
 
+**The story as it is now, in short: the numbered beats on each island's page (`docs/islands/`), in order in [GAME.md](../GAME.md).** This is the long version, to look things up in.
+
 Everything Oscar decided about the story's thread, the films and the climbs, in the order it was written down. Later sections refine earlier ones: where two disagree, the later one is what is built. Where each island's own toys and characters are decided, see `docs/islands/<island>.md`.
 
 **The story's first act, built 2026-11-27** (the thread put back in, from the start to the hatching; `tests/t-paper-play.mjs`, parts `egg`, `witch`, `hatch`):
@@ -238,7 +240,8 @@ be shown like they are now"):
 
 - **Nothing for the potion before she has met the witch** (`gear.metWitch`, saved first, cleared each new round; an old save
   with a find or the potion counts as met). Before that, the piglets only squeal, the squirrel only hops, grandma only waves,
-  and a bonk on the pumpkin makes her think of the witch (her card in a bubble), not of a potion she has never seen.
+  and a bonk on the pumpkin made her think of the witch, not of a potion she has never seen (since 2026-12-24 she thinks
+  "...", see "The drawing in the cave" at the end).
 - **The first meeting is a little film** (`folk.js` witch, mode `meet`, about 14 seconds): dark film bars slide in and the
   buttons step aside (any toy with `cinema: true`, `paper.js` `filmBars`); she walks to the front of the pot; the house's
   window glows and the chimney puffs lilac; the cold pot lights itself, bubbles, and six notes rise; pop, the witch jumps out
@@ -778,3 +781,40 @@ fortune tellers ball will tell show us the cave."
   Story point "The drawbridge: the keeper lets her", test `tests/t-paper-drawbridge.mjs` (`PART=shut|open|again|saves`).
 - **The poles** along the village's two long bridges are solid, and she walks in a strip between them (`between` in `set-dorp.js`;
   Oscar: "i can just walk through them"). Test `tests/t-paper-bridgepoles.mjs`.
+
+## The drawing in the cave (Oscar, 2026-12-24)
+
+Oscar: at the pumpkin without the potion "the girls should not think of the witch because they haven't met her yet. Instead,
+they should just think without knowing an answer." In the cave, after the egg, "the other sister should actually be going to
+the wall where there are like mural drawings with like a very rough sketch of the forest and starting island and the bridges
+between them, and also the meadow. And it should have drawn in red, maybe like striped, a path to the mountain ... she sort of
+urges the other sister to come and look. And they look at it together. And then they will realize there's an issue ... the
+bridge with the large pumpkin. So they think, but they don't know the solution." Of the drawing: "It really needs to feel like
+prehistoric, not too much detail".
+
+- **The pumpkin** (`pumpkin.js`): before the witch is met a tap gives "..." and her hand under her chin (`wonder`). Once she is
+  met, but without the potion, she thinks of the potion as before (Claude's reading; Oscar did not say).
+- **The cave** (`set-hol.js`, part 5; the drawing `mural.js`): once the egg is hers her sister runs in through the gate, is glad
+  of the egg, finds the drawing, points at it and beckons (poses `wenk0`, `wenk1`, `wijs` in `kids.js`). The girl is free
+  meanwhile; walking up to her sister, or a tap on her or the drawing, starts the film (24 s): the two before it, then through
+  their eyes along the red way to the mountain's top, both glad; then one bubble with the pumpkin on the bridge, then "..." over each. Her sister runs off.
+  `S.gear.sawMural` and `sawPumpkin` are kept, both forgotten at a new dream. A girl who walks out past it misses nothing she
+  needs: coming back, her sister comes again, until the witch is met. A tap on the drawing later is a shorter look of her own.
+- **The fortune teller** showed the witch at this point already (`nextHints`); a test now checks it.
+- **The drawing itself** (Oscar, 2026-12-24, choosing from three): the charcoal lines; "dont do the hands ... we need to show a
+  little unicorn drawing somewhere. the islands need to be a bit more like the actual islands ... the starting island is too
+  small. the mountain area is really only the east side of the meadow ... make sure its properly drawn on the wall of the cave.
+  and when both sisters are there we could have like a zoom as if we were looking from their eyes and the red stripped line
+  could be animated subtly". So: the real shores in one measure, the cave and bridges where they are, the unicorn (red horn)
+  beside them. The film goes close, the girls
+  out of the picture, along the red way from the cave to the nest, a glow running with it; in the room a soft glow passes
+  along the way every six seconds.
+  Carved, not pasted on ("its like a map glued to the wall rather than a carving in the wall"): every line is a groove in the
+  rock, shaded at its upper left, lit on its lower right lip, with the colour left in it (`carve` in `mural.js`).
+  "the unicorn should not be on the island... and its a grown unicorn not a baby unicorn. and the wall feels very bland. not like
+  the wall of a rock cave": a baby on the bare rock between the forest and the mountain, big head, short body; and the last
+  room's back wall is real rock (`rockFace`): broken faces, cracks, damp, moss at its foot, an overhang, fallen stones, calmer
+  where the drawing is.
+  "the carving should be more ... brownish. its very black now": earth brown, not charcoal black, and not so rusty that the red
+  way is lost in it.
+- Story point "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|ball|pumpkin`).

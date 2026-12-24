@@ -1,16 +1,35 @@
-# Designing an island
+# The islands
 
-Oscar, 2026-12-01: "the paths sometimes feel random. The placement of the patches of grass or flower beds feels random.
-Some areas perhaps could benefit from like little hills to make it feel less flat ... how to get a better, more coherent
-and unique feel for each island."
+Each island has one page. It says how the place should feel, what the girls do there for the story, what there is just to play, and what
+stands where now. **Read it before you change anything there, and keep it as it is now, not as a diary.**
 
-The islands grew one wish at a time: each new thing was put where there was room and checked in a shot of its own spot.
-Nobody looked at an island whole. From now on an island is laid out **on its map first**, against a brief, and only then
-built.
+| Set | Island | Page | Reached by |
+| --- | --- | --- | --- |
+| `dorp` | the village, where it starts | [dorp.md](dorp.md) | home |
+| `bos` | the forest | [bos.md](bos.md) | the drawbridge from the village |
+| `wei` | the meadow | [wei.md](wei.md) | the bridge with the giant pumpkin |
+| `strand` | the beach | [strand.md](strand.md) | the bridge with the gap, with the baby unicorn |
+| `regenboog` | the candy island (being rebuilt) | [regenboog.md](regenboog.md) | the boat and the seven rings |
+| `kasteel` | the castle | [kasteel.md](kasteel.md) | only by air |
+| `sneeuw` | the snow island, a bonus | [sneeuw.md](sneeuw.md) | only by air |
+| `duikboot` | the submarine, a bonus | [duikboot.md](duikboot.md) | only by air |
+| `verkeer` | the traffic town, a bonus | [verkeer.md](verkeer.md) | only by air |
+| `ziekenhuis` | the hospital with the scanner, a secret | [ziekenhuis.md](ziekenhuis.md) | only by air |
+| `raket` | the rocket to the moon, a bonus | no page; the top of `game/set-raket.js` and `set-maan.js` | only by air |
 
-This page is for laying out a whole island. For adding or moving things on one, and for what belongs next to what, load the
-`placing-things` skill (`.claude/skills/placing-things/SKILL.md`). It keeps a short table, "Areas now", near the top of each
-island's note.
+The files ending in `-plan.md` tell how a part was designed and built. The island's page names the ones that still hold.
+Earlier layouts are in [history](../history/).
+
+## What an island's page looks like
+
+1. **How it feels**, in a few lines, in Oscar's words where he gave them. What to keep, and what would spoil it.
+2. **The story here**, in short numbered beats: what she sees, what she does, what changes. In italics who thinks what in a thought bubble.
+   No bubble is also worth writing down.
+3. **Just to play:** what there is with no reason at all.
+4. **Areas now**, the table that `placing-things` asks for: the real place, who keeps it, its groups, what is left open.
+5. What Oscar said while playing, as long as it still holds.
+
+Where it says that something is Claude's, Oscar has not decided it, and it is easy to change.
 
 ## The map
 
@@ -29,22 +48,10 @@ For each set it keeps, in `tmp-shots/`:
 
 It also prints what runs into each other: flat card on one level partly over other flat card (a pasture over a bed; a
 piece lying wholly inside another, a bed in its field, is fine), and trees, figures and props standing against higher
-ground (a tree in the mountain). In the page, `__p.map()` turns the camera to look down; `__p.map(false)` gives it back.
+ground (a tree in the mountain). The map is in the world's measure; a set's own measure starts at its `ORIGIN` in `game/lands.js`. In the page, `__p.map()` turns the camera to look down; `__p.map(false)` gives it back.
 
 Trees and figures are cards that turn to the game's camera, so from above you mostly see their shadows. The labels show
 where they stand.
-
-## The brief, one per island (`<set>.md` here)
-
-Write it before moving anything:
-
-1. **One idea** in one sentence. Everything on the island serves it or goes.
-2. **Landmarks**: three to five things you can see from far away. They give the island its shape.
-3. **Zones**: which part is for what. Things that belong together stand together.
-4. **Paths**: one main way from the arrival to the main landmark; branches each end *at* something. Stepping stones only
-   where you would really step: over water, through a garden, up to a door.
-5. **Height**: where the land rises and why. It rises towards the back and the landmarks and frames the camera's view.
-6. **What must stay**: what the story, the coins, the toys and the tests depend on, and where it may move to.
 
 ## Rules of layout
 
@@ -74,12 +81,12 @@ Write it before moving anything:
 - **Check from both sides:** the map for the layout, and the place shots at 750 × 313 (`tests/t-paper-placelook.mjs`,
   `/paper-look`) for what the camera sees.
 
-## How an island is redone
+## How an island is laid out anew
 
-1. Make the map and an inventory (`<set>.md`: what is there, what must stay).
-2. Write the brief, and draw one or two layouts on the map.
-3. Oscar picks one or scribbles on it.
-4. Rebuild the layout. Toys and story spots are moved, never dropped. Their cameras, places and tests move with them.
-5. Make the map again (the report should be quiet), take the place shots, run `/paper-look`, then ship.
-
-The meadow (`wei.md`) is the first.
+1. The feeling first, in a sentence or two. Then **landmarks** (three to five things you see from far away), **zones** (what belongs together
+   stands together), **ways** (each from somewhere to somewhere), **height** (rising towards the back and the landmarks), and what must stay for the
+   story, the toys and the tests. The skills `island-design` and `placing-things` say how.
+2. Draw one or two layouts on the map. Oscar picks one or scribbles on it.
+3. Build it. Toys and story spots are moved, never dropped; their cameras, places and tests move with them.
+4. Make the map again (its report should be quiet), take the place shots, run `/paper-look`, then ship.
+5. Write the island's page anew, and move what no longer holds to `docs/history/`.

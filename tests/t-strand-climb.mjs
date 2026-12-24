@@ -23,7 +23,7 @@ export default async function (t) {
     [ox, oz] = [L.north[0], L.square[1] + 1.3];
   let way = process.env.WAY
     ? process.env.WAY.split(' ').map(p => p.split(',').map(Number))
-    : [[-15, -12.25], [-20.7, -12.25], [-20.7, -1.7], [-18.9, -1.7], [-11.9, -1.7], [-7.5, -1.2]];
+    : [[-15, -12.25], [-24.5, -12.25], [-24.5, -1.7], [-11.9, -1.7], [-7.5, -1.2]];
   if (process.env.BACK) way = way.reverse();
   await t.ev(`__p.placeAt(${way[0][0] + ox}, ${way[0][1] + oz})`);
   await t.sleep(3500);

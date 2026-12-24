@@ -5,6 +5,8 @@ description: Use when designing or changing a hands-on toy such as gears, water,
 
 # Can she invent her own game?
 
+This is about toys with working parts. Whether it is fun at all, and simple enough, comes first: `open-ended-play`.
+
 Identify the part of the toy Oscar wants her to control. Preserve it. If the promised interaction proves impractical, show the limitation and discuss alternatives before reducing it to a tap sequence or a film.
 
 ## Make the smallest working toy first

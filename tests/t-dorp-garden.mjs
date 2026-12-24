@@ -86,7 +86,7 @@ export default async function (t) {
       await mouse('mouseReleased', ...b);
     };
   if (!ONLY || ONLY === 'dog') {
-    // the dog comes along and plays with an apple now and then, but keeps out of the mud tub (mudtub.js) and sits while she is at it
+    // the dog comes along and plays with an apple now and then, fetches one that rolls about
     await t.ev('__p.placeAt(12.4, 1.6)');
     await t.sleep(1500);
     await t.ev("__p.tap('hond')");
@@ -94,38 +94,27 @@ export default async function (t) {
     await t.ev('__p.placeAt(-6.4, 12.4)');
     const watch = async (what, secs) => {
       const m = {};
-      let inside = 0,
-        far = null;
+      let far = null;
       for (let i = 0; i < secs * 2; i++) {
         const d = await toy('dog'),
           [x, z] = d.at;
         m[d.mode] = (m[d.mode] || 0) + 1;
-        if (i > 16 && Math.hypot(x + 8.9, z - 10.7) < 1.7) inside++;
         far = [x.toFixed(1), z.toFixed(1), d.frame];
         await t.sleep(500);
       }
-      console.log('    ', what, JSON.stringify(m), 'inside', inside, 'at the end', far.join(' '));
-      return { m, inside };
+      console.log('    ', what, JSON.stringify(m), 'at the end', far.join(' '));
+      return { m };
     };
     await watch('coming', 9);
     await call('kratten', 'tapCrate', 0);
-    const a = await watch('a crate burst', 12);
-    let b = { m: {}, inside: 0 };
-    for (let i = 0; i < 4; i++) {
-      await call('moddertobbe', 'throwIn', 'appel', 0, 0);
-      const c = await watch('something falls in the mud', 2);
-      if (i) for (const k in c.m) b.m[k] = (b.m[k] || 0) + c.m[k];
-      b.inside += c.inside;
-    }
+    await watch('a crate burst', 6);
     await t.shot('tmp-shots/garden-dog.png');
-    ok('it stays out of the tub', !a.inside && !b.inside);
-    ok('and only watches meanwhile', !b.m.fetch && !b.m.bring);
     let got = 0;
     for (let i = 0; i < 6 && !got; i++) {
       const c = await watch('later', 8);
       got = c.m.fetch || 0;
     }
-    ok('and later it fetches one', got > 0);
+    ok('it fetches one', got > 0);
   }
   if (!ONLY || ONLY === 'bouquet') {
     const { film } = await import('./film.mjs');

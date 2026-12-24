@@ -132,7 +132,7 @@ const COVER = {
     },
     // by the forest's way behind grandma's: her rose bush, round and full to the ground. (Two apple crates and one on top
     // stood here: "right now it's near the doghouse, but it serves no purpose there". Oscar, 2026-12-22: the crates belong
-    // to the mud tub now, fruitcrates.js)
+    // to the brook now, fruitcrates.js)
     {
       w: 220,
       h: 200,

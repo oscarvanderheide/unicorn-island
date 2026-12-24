@@ -26,8 +26,9 @@ export default async function (t) {
   // Tap the actual boards on screen. Walking directly to world coordinates misses blocked taps.
   const [ox, oz] = [P.north[0], P.square[1] + 1.3];
   const go = async (name, destination = name) => {
+    // (destination: a place, or a spot in the set's measure)
     const [x, z] = P[name] || [ox + name[0], oz + name[1]];
-    const [tx, tz] = P[destination] || [x, z];
+    const [tx, tz] = P[destination] || [ox + destination[0], oz + destination[1]];
     // (first the camera comes to rest: on a slow machine that takes a while)
     for (let k = 0, was = [0, 0]; k < 60; k++) {
       const now = await t.ev(`__p.screenOf(${x},0,${z})`);
@@ -35,7 +36,7 @@ export default async function (t) {
       was = now;
       await t.sleep(400);
     }
-    const [u, v] = await t.ev(`__p.screenOf(${x},__p.dbg.heightAt(${x},${z}) ?? 0,${z})`);
+    const [u, v] = await t.ev(`__p.screenOf(${x},${name[2] > 0 ? name[2] : `__p.dbg.heightAt(${x},${z}) ?? 0`},${z})`);
     assert.ok(u > 0 && u < 750 && v > 0 && v < 310, name + ' is off screen at ' + [u, v]);
     await t.click(u, v);
     assert.ok(
@@ -59,30 +60,36 @@ export default async function (t) {
     n++;
     await t.shot(`tmp-shots/dune-${String(n).padStart(2, '0')}-${name}.png`);
   };
+  let over;
   const back = async () => {
-    await walk([-5, -1.9], [-11, -1.7], [-15, -1.7], 'lookout');
+    await walk([-5, -1.9], [-11, -1.7]);
+    await over();
+  };
+  over = async () => {
+    await go([-15, -1.7], 'lookout');
     await shot('back-top');
-    await go([-20.7, -4.2], 'bend');
+    await go([-22, -1.7], 'view');
+    await shot('back-view');
+    await go([-26.3, -4, 2.8], [-24.5, -11.9]);
     await shot('back-jetty');
-    await walk([-20.7, -12.25], [-17, -12.25], [-13, -12.25], 'steiger', [-5, -12.25], [-2, -12.25], 'start');
+    await walk([-22.8, -12.4], [-20.5, -12.25], [-17, -12.25], [-13, -12.25], 'steiger', [-5, -12.25], [-2, -12.25], 'start');
     await shot('back-bridge');
   };
   if (process.env.STEP === 'back') {
-    await t.ev(`__p.placeAt(${P.square[0]},${P.square[1]})`);
+    await t.ev(`__p.placeAt(${P.foot[0]},${P.foot[1]})`);
     await t.sleep(2500);
-    return back();
+    return over();
   }
   // STEP=dune: from the crabber on (the rest of the jetty, the stair, the view); a slow machine does the way in parts
   if (process.env.STEP === 'dune') {
     await t.ev(`__p.placeAt(${P.steiger[0]},${P.steiger[1]})`);
     await t.sleep(4000);
-    await walk([-13, -12.25], [-17, -12.25], [-20.7, -12.25], 'fishing', 'bend');
-    await shot('bend');
-    await go('stair');
-    await shot('climbing');
-    assert.equal((await go('lookout')).shot, 'uitzicht', 'the lookout has its own shot');
+    await walk([-13, -12.25], [-17, -12.25], [-20.5, -12.25], [-24, -12.25]);
+    await go([-24.5, -8.5], 'view');
+    await shot('open-sea');
+    assert.equal((await go([-22.4, -3.6, 3], 'lookout')).shot, 'uitzicht', 'the lookout has its own shot');
     await shot('the-view');
-    await go('foot');
+    await go([-17.6, -1.7], 'foot');
     return shot('down');
   }
   await shot('bridge');
@@ -110,7 +117,7 @@ export default async function (t) {
   await wait(`__p.toy('krabber').mode === 'out4'`, 30);
   await shot('crabs-leave');
   console.log('crabber', JSON.stringify(await t.ev(`__p.toy('krabber')`)));
-  await walk([-13, -12.25], [-17, -12.25], [-20.7, -12.25], 'fishing');
+await walk([-13, -12.25], [-17, -12.25], [-20.5, -12.25], [-24, -12.25]);
   await t.ev(`__p.tap('visvrouw')`);
   await wait(`__p.toy('visvrouw').mode === 'fish'`, 30);
   await t.sleep(300);
@@ -121,14 +128,12 @@ export default async function (t) {
   const vs = await t.ev(`__p.toy('visvrouw')`);
   console.log('fisherwoman', JSON.stringify(vs));
   assert.ok(vs.stolen >= 1, 'the gull took her fish');
-  await go('bend');
-  await shot('bend');
-  await go('stair');
-  await shot('climbing');
-  const top = await go('lookout');
+  await go([-24.5, -8.5], 'view');
+  await shot('open-sea');
+  const top = await go([-22.4, -3.6, 3], 'lookout');
   assert.equal(top.shot, 'uitzicht', 'the lookout has its own shot');
   await shot('the-view');
-  await go('foot');
+  await go([-17.6, -1.7], 'foot');
   await shot('down');
   await walk([-7, -1.9], [-3, -1.9]);
   const beach = await go('square');
