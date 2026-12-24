@@ -24,7 +24,7 @@ climb, and she gets a bit tired; at the top a wide view of the sea that gives ca
 - **Tests:** `t-strand-climb.mjs` films it and measures the turning (`WAY="-17,-12.25 -24.5,-12.25 -24.5,-1.7 -14,-1.7"`),
   `t-strand-walkpics.mjs` and `t-strand-view.mjs` shoot it, `t-paper-dune.mjs` taps the way (`STEP=dune`, `STEP=back`), `t-strand-wayleft.mjs` waits for the gull and taps it.
 - **On the jetty** (`game/pierplay.js`, Claude's ideas): a rod in a bucket (tap: she casts; a tap when the float dips hauls up a
-  fish, a boot, a starfish or the seal; a tap far away puts the rod back), three loose planks, fish that leap over before her.
+  fish, a boot, a starfish or the seal; a tap far away puts the rod back), fish that leap over before her.
 
 The map and the notes below are of 2026-12-20; the jetty's west and south parts in them are no longer there.
 

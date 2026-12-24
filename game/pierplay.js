@@ -4,7 +4,6 @@
 //                  dips, a tap hauls up whatever took it: a fish that wriggles and jumps back, somebody's old boot, a starfish.
 //                  And now and then it is the seal who has hold of it. Too early or too late is only a splash: the float bobs on.
 //                  A tap on her, or the stick, and she puts the rod back
-//   loose planks   three of them, each with its own clack; water squirts up between them
 //   leaping fish   where she walks, one leaps right over the planks before her, from the sea to the shore's side or back
 import { THREE, paper, card, whiteEdge, WATER_Y } from './kit.js';
 import { PROPS } from './people.js';
@@ -272,45 +271,6 @@ export function pierRod(S, x, y, z, edge) {
     'hengel'
   );
   return { toy, state: () => ({ mode, casts, caught: n, got }), step() {}, next: k => (n = k) };
-}
-
-/** loose planks across the way: `at` [[x, z, across, along], ...] each a board on the deck (height y) that clacks and dips when
- *  she steps on it, with drops up through the gap */
-export function loosePlanks(S, y, at) {
-  const { girl, sfx, root } = S,
-    [ox, oz] = S.at([0, 0]);
-  const boards = at.map(([x, z, across, along], i) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(along, 0.07, across), paper(['#b88a56', '#d8b684', '#ad7f4e'][i % 3]));
-    m.userData.live = true;
-    m.castShadow = m.receiveShadow = true;
-    m.position.set(x, y + 0.02, z);
-    root.add(m);
-    return { m, x, z, hx: along / 2 + 0.1, hz: across / 2, t: 9, on: false };
-  });
-  let clacks = 0;
-  return {
-    state: () => ({ clacks }),
-    step({ dt }) {
-      boards.forEach((b, i) => {
-        const on =
-          !S.flying() && !S.playing() && Math.abs(girl.x - ox - b.x) < b.hx && Math.abs(girl.z - oz - b.z) < b.hz && Math.abs((girl.y || 0) - y) < 0.3;
-        if (on && !b.on) {
-          b.t = 0;
-          clacks++;
-          sfx.note([392, 523.3, 659.3][i % 3]);
-          sfx.woodTap();
-          const side = girl.z - oz > b.z ? -1 : 1;
-          b.side = side;
-          S.confetti(b.x + ox, y + 0.08, b.z + oz + side * b.hz * 0.7, SPLASH, 7, S.circleGeo, 2);
-        }
-        b.on = on;
-        b.t += dt;
-        const k = Math.exp(-b.t * 5) * Math.cos(b.t * 17);
-        b.m.rotation.x = b.t < 1.4 ? (b.side || 1) * 0.12 * k : 0;
-        b.m.position.y = y + 0.02 + (b.t < 1.4 ? 0.03 * k : 0);
-      });
-    }
-  };
 }
 
 /** a fish that leaps right over the planks a little before her, now and then while she walks there. `x0`..`x1`: along the

@@ -56,7 +56,7 @@ import { ANIMALS2 } from './animals2.js';
 import { crabber, fisherwoman } from './steiger.js';
 import { mermaids } from './mermaids.js';
 import { toddler, father, beachKit } from './beachkit.js';
-import { pierRod, loosePlanks, leapingFish } from './pierplay.js';
+import { pierRod, leapingFish } from './pierplay.js';
 
 const H_SAND = -0.32,
   H_DUNE = 0,
@@ -465,13 +465,8 @@ export default {
       )
     };
     const maids = mermaids(S); // on three rocks in the sea north of the jetty, half way
-    // between them, the rod she can fish with herself, three loose planks, and the fish that leap over (pierplay.js)
+    // between them, the rod she can fish with herself, and the fish that leap over (pierplay.js)
     const rod = pierRod(S, ROD, DECK, JT.z0 + 0.3, JT.z0),
-      loose = loosePlanks(S, DECK, [
-        [-4.6, (JT.z0 + JT.z1) / 2, 1.62, 0.34],
-        [-6.2, (JT.z0 + JT.z1) / 2, 1.62, 0.34],
-        [-7.6, (JT.z0 + JT.z1) / 2, 1.62, 0.34]
-      ]),
       leaper = leapingFish(S, JT.x0 + 3.6, -1.5, JT.z0, JT.z1, DECK);
 
     // up along the dune's back from the north, and at the top a few boards east to the lookout; down the far side
@@ -1258,7 +1253,6 @@ export default {
         maids.step(e);
         jettyFolk.krabber.step(e);
         jettyFolk.visvrouw.step(e);
-        loose.step(e);
         leaper.step(e);
         diveSpot.step(e);
         homeOar.step(e);
@@ -1302,7 +1296,6 @@ export default {
         wijzer: guide,
         ...maids.toys,
         hengel: rod,
-        losseplanken: loose,
         springvis: leaper,
         duikplek: diveSpot,
         dief: theft,
