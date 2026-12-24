@@ -53,9 +53,12 @@ const print = (g, u) => {
   const c = spotCols(u);
   SPOTS.forEach(([x, y, r], i) => ink(g, c[i % 4], E(x, y, r, r * 1.06)));
 };
-export function eggShell(g, u = coat()) {
+export function eggShell(g, u = coat(), cracked = 0) {
   piece(g, SHELL, P(OVAL));
-  clipped(g, P(OVAL), () => print(g, u));
+  clipped(g, P(OVAL), () => {
+    print(g, u);
+    if (cracked) crackAt(g, 0.85, 2.6);
+  });
 }
 
 /* the crack: it starts at the right of the middle, under the first knock, and runs both ways round. Uneven steps, as
@@ -205,7 +208,7 @@ const holed = (out, holes) => g => {
 };
 
 /* the drawings. c: how far the crack is, w: how wide; bits: how many have fallen; eye: who looks out of the hole; horn: how
-   far it is through the top; lift, tip: the top of the shell lifted off and tipped; head: how far her head is up out of the
+   far it is through the top; fur: her coat fills the hole; lift, tip: the top of the shell lifted off and tipped; head: how far her head is up out of the
    shell (0 hidden .. 1), look and side: her eyes; bare: the top is gone; shell: only what is left of it */
 const D = {
   whole: {},
@@ -223,9 +226,10 @@ const D = {
   peek: { lift: 2.5, bits: 1, eye: 'open' },
   blink: { lift: 2.5, bits: 1, eye: 'shut' },
   glance: { lift: 2.5, bits: 1, eye: 'left' },
-  hole2: { lift: 3, bits: 2 },
-  horn1: { lift: 4, bits: 2, horn: 0.35 },
-  horn2: { lift: 4, bits: 2, horn: 0.75 },
+  coat1: { lift: 2.5, bits: 1, fur: true },
+  hole2: { lift: 3, bits: 2, fur: true },
+  horn1: { lift: 4, bits: 2, fur: true, horn: 0.35 },
+  horn2: { lift: 4, bits: 2, fur: true, horn: 0.75 },
   up1: { head: 0.3, tip: -0.03, bits: 2 },
   up2: { head: 0.72, tip: 0.05, bits: 2 },
   up2shut: { head: 0.72, tip: 0.05, bits: 2, look: 'shut' },
@@ -254,6 +258,7 @@ export const HATCHEGG = {
   size: (0.56 * 242) / 150,
   res: 2.4,
   thing: true,
+  coat: true, // (drawn again when another round's baby is in it: paper.js wearCoat)
   draw(g, f) {
     const u = coat(),
       o = D[POSES[f]] || D.whole;
@@ -273,7 +278,7 @@ export const HATCHEGG = {
     // the inside: the back of the shell, warm light in it
     piece(g, INSIDE, U(P(lower), E(62, 74, 39.5, 9)));
     ink(g, WARM, E(62, 78, 35, 9));
-    if (!o.gone) ink(g, '#8a6348', E(62, 92, 31, 19));
+    if (!o.gone) ink(g, '#ffd46e', E(62, 92, 31, 19)); // (light, not a dark hole: with two spots over it that was a laughing mouth)
     const lidAt = draw => {
       g.save();
       g.translate(62, 68 - lid);
@@ -370,7 +375,7 @@ export const HATCHEGG = {
         ink(g, 'rgba(240,120,150,.4)', E(70, 85, 5, 3));
       });
     }
-    if (o.head !== undefined && bits.length)
+    if ((o.head !== undefined || o.fur) && bits.length)
       clipped(g, U(...bits.map(b => P(b))), () => {
         ink(g, u.body, E(58, 82, 34, 24));
         ink(g, u.shade, E(44, 86, 12, 14, 0.3));
@@ -412,7 +417,7 @@ export const SHOWS = {
       [6.8, 'peek'],
       [7.3, 'glance'],
       [8.0, 'peek'],
-      [8.25, 'hole'],
+      [8.25, 'coat1'],
       [8.7, 'hole2', { bit: [1, -0.6], knock: 0.6 }],
       [9.1, 'horn1', { knock: 0.5 }],
       [9.25, 'horn2'],
@@ -550,6 +555,10 @@ export function hatcher(f, o) {
       t = -1;
       want = 0;
     },
+    /** the light behind it goes to this, slowly */
+    dim(k) {
+      want = k;
+    },
     clear,
     bits: () => bits,
     out: () => t >= 0 && t >= show.out,
@@ -581,7 +590,7 @@ export function hatcher(f, o) {
         const k = f.g.scale.x;
         glow.position.set(f.x, f.g.position.y + 0.33 * k, f.z - (o.back ?? 0.1));
         glow.scale.setScalar(k * (1.2 + light * 0.9));
-        glow.material.opacity = light * 0.75 * (o.dim ?? 1);
+        glow.material.opacity = light * 0.55 * (o.dim ?? 1);
       }
       for (let i = bits.length - 1; i >= 0; i--) {
         const b = bits[i],

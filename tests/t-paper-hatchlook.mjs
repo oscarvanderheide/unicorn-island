@@ -1,5 +1,5 @@
 // The hatching up close, as contact sheets taken inside the page (film.mjs): the sun, the egg, the hug, mama's light, the
-// dream and the way down. ONLY=sun|egg|hug|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
+// dream and the way down. ONLY=sun|egg|hug|stills|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
 //   ONLY=egg,hug node cdp.mjs tests/t-paper-hatchlook.mjs      sheets: tmp-shots/hl-<part>[-fenna].png
 import { film } from './film.mjs';
 export default async function (t) {
@@ -13,8 +13,12 @@ export default async function (t) {
   const clickAt = async (x, y, z) => { const [sx, sy] = await t.ev(`__p.point(${x}, ${y}, ${z})`); await t.click(sx, sy); };
   if (has('dream')) {
     await open();
-    ok(await t.ev(`__p.storyPoint(__p.storyPoints()[0])`), await t.ev(`__p.storyPoints()[0]`));
-    const r = await film(t, { every: 0.8, n: 24, crop: [175, 0, 400, 313], cols: 6, scale: 0.75 });
+    // (the first story point starts the page afresh)
+    await t.ev(`__p.storyPoint(__p.storyPoints()[0])`);
+    await t.sleep(1500);
+    ok(await until('!!window.__p', 30), 'the very start');
+    await t.sleep(5500);
+    const r = await film(t, { every: 0.45, n: 42, crop: [265, 0, 220, 170], cols: 7, scale: 1 });
     await r.save(name('dream'));
   }
   if (has('light')) {
@@ -31,7 +35,7 @@ export default async function (t) {
     const r = await film(t, { every: 0.7, n: 30, crop: [0, 0, 750, 313], cols: 5, scale: 0.5, info: `__p.toy('summit').t` });
     await r.save(name('light'));
   }
-  if (['sun', 'egg', 'hug', 'slide'].some(has)) {
+  if (['sun', 'egg', 'hug', 'slide', 'stills'].some(has)) {
     await open();
     ok(await t.ev(`__p.storyPoint('The mountain: the egg up to the nest on the top')`), 'the mountain');
     await t.sleep(4000);
@@ -49,14 +53,19 @@ export default async function (t) {
     for (let i = 0; i < 12 && (await nest()).taps < 3; i++) { await clickAt(...(await nest()).sunAt); await t.sleep(2200); }
     }
     ok(await until(`__p.toy('nest').hatching`, 20), 'it hatches');
+    // (whole pictures of the moments that matter)
+    if (has('stills')) for (const at of [5.9, 8.2, 9.1, 10.4, 13.6, 15.9, 18.1, 24, 30]) {
+      await until(`__p.toy('nest').t >= ${at}`, 40);
+      await t.shot(name('at' + at));
+    }
     if (has('egg')) {
       ok(await until(`__p.toy('nest').t >= 4`, 20), 'first knock');
-      const r = await film(t, { every: 0.5, n: 30, crop: [255, 60, 240, 240], cols: 6, scale: 1, info: `__p.toy('nest').t` });
+      const r = await film(t, { every: 0.5, n: 30, crop: [255, 40, 240, 230], cols: 6, scale: 1, info: `__p.toy('nest').t` });
       await r.save(name('egg'));
     }
     if (has('hug')) {
       ok(await until(`__p.toy('nest').t >= 13`, 40), 'the baby is out');
-      const r = await film(t, { every: 0.6, n: 32, crop: [195, 50, 360, 250], cols: 6, scale: 0.8, info: `__p.toy('nest').t` });
+      const r = await film(t, { every: 0.6, n: 32, crop: [165, 30, 420, 260], cols: 6, scale: 0.8, info: `__p.toy('nest').t` });
       await r.save(name('hug'));
     }
     if (has('slide')) {

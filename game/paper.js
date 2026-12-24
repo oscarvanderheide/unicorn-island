@@ -1277,17 +1277,23 @@ function buildSet(def) {
       wearCoat();
       writeSave();
     },
-    hatch: (x, z) => {
+    /** the egg's own card is out of sight while the hatching one stands in for it (hatch.js) */
+    eggHide: on => {
+      eggHid = on;
+    },
+    hatch: (x, z, quiet = false) => {
       wearCoat();
       coins.reward('uitgekomen', x, 1, z);
       quest.stage = 'baby';
       eggShow = 0;
       eggNest = null;
+      eggHid = false;
       eggF.floatY = undefined;
       uni.away = false;
       uni.x = x;
       uni.z = z;
       uni.y = heightAt(x, z) ?? 0;
+      if (quiet) return; // (hatch.js lets her jump out of the shell itself)
       uni.hopV = 3.6;
       sfx.neigh();
       confetti(x, uni.y + 0.9, z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 26, starGeo, 3);
@@ -1978,7 +1984,7 @@ function makeFigure(name, spec0) {
           h1,
           kid1 ? c => drawKid(c, kid1, { view, pose: ps, f: i, wear: wear1, eyes }) : c => dv(c, i),
           PAPER,
-          1.25
+          spec0.res || 1.25 // (`res`: sharper, for a drawing the camera comes close to: the hatching egg)
         )
       );
       t.colorSpace = THREE.SRGBColorSpace;
@@ -2106,7 +2112,7 @@ eggF.act = tick => {
 let eggNest = null; // [x, y, z]: the egg sits in the nest on the meadow's hill (hatch.js) instead of hopping after her
 function stepEgg(dt) {
   const on = quest.stage === 'ei';
-  eggF.g.visible = on;
+  eggF.g.visible = on && !eggHid;
   eggF.follows = on && !eggNest;
   if (on && eggNest) {
     // (it hops in, in one arc from where it stood: put there at once it jumped a few steps in one frame, the continuity
@@ -3345,7 +3351,8 @@ function stepWater(dt) {
 /** Where the story stands (quest.js): 'dream' at the very start, 'zoek' while the egg is to be found, 'baby' once the unicorn is with her */
 const quest = { stage: 'baby' },
   shared = {};
-let eggShow = 0;
+let eggShow = 0,
+  eggHid = false;
 /** the baby unicorn's drawing: she stays a baby the whole game (Oscar, 2026-11-28), with little wings once the witch brewed them */
 const uniSpec = () => FIGS[gear.wings ? 'babyWings' : 'baby'];
 /* Every round of the story has a baby of her own (Oscar, 2026-12-03): gear.coat is this round's coat (figures.js COATS),

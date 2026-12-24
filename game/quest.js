@@ -1,12 +1,12 @@
 // The thread of the adventure: what belongs to the story and not to one island.
 //   EGG      the unicorn's egg, a card: 0 whole, 1 cracked, 2 open with a horn and two ears peeping out, 3 the empty shell
-//   dream    the dream the sisters share at the very start: a cloud above their beds in which the egg wobbles, cracks
-//            and opens. Then it is morning, and the egg is somewhere to be found (the cave in the forest: set-hol.js)
+//   dream    the dream the sisters share at the very start: a cloud above their beds in which the egg hatches (hatchegg.js). Then it is morning, and the egg is somewhere to be found (the cave in the forest: set-hol.js)
 // The stage keeps where the story stands (S.quest.stage: 'dream', 'zoek' = looking for the egg, 'baby' = the unicorn is
 // with her). A start by a direct link (?set=...) is at 'baby', so every island can be looked at with the unicorn there.
 import { THREE, paper, card, circlePts } from './kit.js';
 import { FIGS, coat } from './figures.js';
-import { P, C, piece, ink, line } from './cut.js';
+import { P, piece, ink } from './cut.js';
+import { HATCHEGG, SHOWS, eggShell, hatcher } from './hatchegg.js';
 
 const OVAL = (cx, cy, rx, ry, n = 26, top = 1) => {
   const p = [];
@@ -37,18 +37,8 @@ export const EGG = {
     const u = coat(),
       shell = '#fbf5ea',
       spot = [u.pink, u.lilac, u.mint, u.markCol || u.horn];
-    const spots = () =>
-      [
-        [44, 62, 7],
-        [78, 58, 6],
-        [62, 96, 8],
-        [86, 100, 6],
-        [40, 104, 5]
-      ].forEach(([x, y, r], i) => ink(g, spot[i % 4], P(OVAL(x, y, r, r, 12))));
     if (f < 2) {
-      piece(g, shell, P(OVAL(62, 84, 40, 52, 30, 1.12)));
-      spots();
-      if (f === 1) line(g, '#8d6a48', 2.6, ZIG);
+      eggShell(g, u, f);
       return;
     }
     // the lower half of the shell, its edge broken in points
@@ -200,16 +190,31 @@ export function dream(S, at, heads = null) {
       });
     });
   };
-  const egg = S.figure('droomei', EGG),
+  const egg = S.figure('droomei', HATCHEGG),
     baby = S.figure('droomeenhoorn', FIGS.baby),
-    [wx, wz] = S.at([at[0], at[2]]);
+    [wx, wz] = S.at([at[0], at[2]]),
+    BABY = 0.86, // (as big as the one that looks out of the shell)
+    // when it knocks for the first time, when she is out, when the cloud folds up
+    KNOCK = 1.7,
+    OUT = KNOCK + SHOWS.dream.out,
+    FOLD = OUT + 2.9,
+    // the hatching itself is the nest's (hatchegg.js), only shorter
+    hatch = hatcher(egg, {
+      unit: 0.56 / 150,
+      add: m => S.world(m),
+      sfx: S.sfx,
+      lit: 0.55,
+      back: 0.05,
+      dim: 0.7,
+      floor: () => -0.12
+    });
   for (const f of [egg, baby]) {
     f.g.visible = false;
     f.z = wz + 0.08;
     f.thing = true;
   }
-  egg.g.scale.setScalar(1.7);
-  baby.g.scale.setScalar(0.72);
+  egg.g.scale.setScalar(1.45);
+  baby.g.scale.setScalar(BABY);
   const glow = f => {
     if (f.mat.emissiveMap !== f.mat.map) {
       f.mat.emissiveMap = f.mat.map;
@@ -226,12 +231,11 @@ export function dream(S, at, heads = null) {
   };
   let t = -1,
     done = null,
-    popped = false,
-    frame = 0;
+    popped = false;
   egg.act = tick => {
-    egg.setFrame(frame);
+    egg.setFrame(hatch.frame());
     if (t >= 0) glow(egg);
-    egg.tilt = frame < 2 && t > 1 ? Math.sin(tick * (frame ? 1.5 : 0.9)) * (frame ? 0.2 : 0.12) : 0;
+    egg.tilt = t > 0.9 && t < KNOCK ? Math.sin(tick * 0.9) * 0.08 : hatch.tilt();
   };
   baby.act = () => {
     baby.setFrame(0);
@@ -243,7 +247,9 @@ export function dream(S, at, heads = null) {
       t = 0;
       done = fn;
       popped = false;
-      frame = 0;
+      egg.g.scale.setScalar(1.45);
+      hatch.clear();
+      hatch.set('whole');
       g.visible = true;
       g.scale.setScalar(0.01);
       aim();
@@ -252,33 +258,33 @@ export function dream(S, at, heads = null) {
       if (t < 0) return;
       t += dt > 0 ? Math.min(dt, 0.05) : 0;
       aim();
-      const k = t < 0.9 ? t / 0.9 : t > 8.2 ? Math.max(0, 1 - (t - 8.2) / 0.7) : 1;
+      const k = t < 0.9 ? t / 0.9 : t > FOLD ? Math.max(0, 1 - (t - FOLD) / 0.7) : 1;
       g.scale.setScalar(Math.max(0.01, k * (1 + Math.sin(t * 1.3) * 0.015)));
-      // the egg wobbles, cracks, and then (Oscar: "just let the egg hatch and then some confetti and then the egg dissapears and the baby unicorn appears") a burst of confetti: the egg is gone and the baby is there
-      frame = t < 3 ? 0 : 1;
-      egg.g.visible = k > 0.6 && !popped;
+      // the egg wobbles, there is a knock, a crack runs through it, somebody looks out ... and out she hops, over the edge of
+      // the shell (Oscar, 2026-12-24, on the old egg that burst in confetti: "very childish")
+      if (t >= KNOCK && t - dt < KNOCK && !hatch.on()) hatch.start('dream');
+      hatch.step(dt);
       egg.x = wx;
       egg.floatY = egg.y = at[1] - 0.56;
-      if (t > 4.6 && !popped) {
+      if (t >= OUT && !popped) {
         popped = true;
-        baby.hopV = 2.6;
+        hatch.set('empty');
         S.sfx.hello();
-        S.confetti(
-          wx,
-          at[1] - 0.2,
-          wz + 0.1,
-          ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a', '#fbf5ea'],
-          26,
-          S.starGeo,
-          2.4
-        );
       }
+      const q = popped ? Math.min(1, (t - OUT) / 0.55) : 0,
+        left = 1 - Math.max(0, Math.min(1, (t - OUT - 0.45) / 0.5)); // (the empty shell folds away behind her)
+      egg.g.scale.setScalar(1.45 * Math.max(0.01, left));
+      egg.g.visible = k > 0.6 && left > 0.02;
       baby.g.visible = popped && k > 0.6;
+      baby.with = egg;
       baby.x = wx;
-      baby.floatY = baby.y = at[1] - 0.5;
-      if (popped && t > 5.6 && !(baby.hop > 0) && Math.floor(t * 1.2) % 2 === 0) baby.hopV = 1.4;
-      if (t > 8.9) {
+      baby.floatY = baby.y = at[1] - 0.5 + 0.22 * (1 - q) + 0.9 * q * (1 - q);
+      if (popped && t > OUT + 1.1 && !(baby.hop > 0) && Math.floor(t * 1.2) % 2 === 0) baby.hopV = 1.4;
+      if (t > FOLD + 0.7) {
         t = -1;
+        hatch.stop();
+        hatch.clear();
+        hatch.step(9);
         g.visible = egg.g.visible = baby.g.visible = false;
         dark(egg);
         dark(baby);

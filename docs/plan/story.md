@@ -132,7 +132,13 @@ a second agent's ideas were turned down. What he decided, and what was built tha
   more witch frames). Poured over the pumpkin: it shrinks with a squeak and hops to the side of the bridge.
 - **The hatching: putting the sun to bed** (his pick): a nest on the meadow hill's top glows while the egg is still to be
   brought; the egg hops in; by day a big paper sun with a sleepy face hangs over the sea behind the hill and three taps put
-  it to bed (the sky button works too); in the dark the egg glows, wobbles, cracks, and the baby is there (`hatch.js`).
+  it to bed (the sky button works too); in the dark the egg glows, knocks and cracks, and the baby is there (`hatch.js`).
+  **How it hatches** (2026-12-24, Oscar: the cracking "looks very childish"; the hug "quite low effort"): one set of drawings,
+  `hatchegg.js` (sheet: `hatching.html`), for the nest and, shorter, for the dream. A crack runs on through the shell with each
+  knock, a bit falls out, an eye looks out, a horn comes through the top, she stands up with the top of the shell for a hat,
+  shakes it off and jumps out; no flash, no burst of confetti. The shell stays in the nest. Then the hug, **in turns**: the
+  baby trots to the girl, who goes down on her knees with her arm round its neck while it leans into her, and then to her
+  sister; who is not hugging waits with her hands together.
 - **The look up** (his idea): then the camera looks out east with them, low, at the stars and the castle far off with a warm
   light at the top of its keep; she wags, hops, tries to fly there and plops on her bottom. That is why the castle, and
   why wings. Then morning.
