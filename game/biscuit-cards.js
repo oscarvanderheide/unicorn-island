@@ -108,9 +108,9 @@ const flags = ({ path }, pts, from = 0) => {
     const [a, b] = pts[i],
       mx = (a + x) / 2,
       my = (b + y) / 2,
-      ux = (x - a) * 0.36,
-      uy = (y - b) * 0.36;
-    path(`M${mx - ux} ${my - uy} L${mx + ux} ${my + uy} L${mx - uy * 0.4} ${my + 25} Z`, PARTY[(i + from) % 4]);
+      ux = (x - a) * 0.46,
+      uy = (y - b) * 0.46;
+    path(`M${mx - ux} ${my - uy} L${mx + ux} ${my + uy} L${mx - uy * 0.4} ${my + 36} Z`, PARTY[(i + from) % 4]);
   });
 };
 /** paper hats, one in the other; (x, y) the middle of the lowest one's rim */
@@ -133,16 +133,17 @@ export function partyCub(col, what, size = 0.84) {
       q.g.translate(25, 0);
       drawCub(q, col);
       flags(q, [
-        [18, 38],
-        [50, 30],
-        [84, 30],
-        [116, 36],
-        [146, 52]
+        // (high on its forehead: its eyes stay free)
+        [14, 20],
+        [48, 12],
+        [82, 10],
+        [116, 16],
+        [148, 40]
       ]);
       flags(
         q,
         [
-          [146, 52],
+          [148, 40],
           [166, 84],
           [134, 106],
           [98, 116],

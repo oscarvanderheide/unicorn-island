@@ -168,7 +168,7 @@ export function cubHunt(S, { prop, wall, ox, oz, burst, coats }) {
     cart.rotation.z = 0.02 * jig * Math.sin(time * 12);
     sleeper.visible = sleeping;
     // (the balloon under it lifts it out of the heap)
-    sleeper.position.y = 0.3 - BALLOON + (stuck ? 1.4 : 1.2) * breath * (1 - out) + 1.4 * out * out * (3 - 2 * out);
+    sleeper.position.y = 0.3 - BALLOON + (stuck ? 1.55 : 1.4) * breath * (1 - out) + 1.55 * out * out * (3 - 2 * out);
     sleeper.rotation.z = 0.12 * Math.sin(time * 5) * out;
     if (wake >= 0) {
       wake += dt;
@@ -195,8 +195,11 @@ export function cubHunt(S, { prop, wall, ox, oz, burst, coats }) {
       const t = run.t,
         leap = Math.min(1, t / 0.9),
         legs = Math.hypot(hx - land[0], hz - land[1]),
-        k = Math.min(1, Math.max(0, (t - 1.1) / (legs / 3.2)));
+        // (caught: it stands there a moment with its flags or its hats, and only then runs)
+        stays = i < 2 ? 2.7 : 1.1,
+        k = Math.min(1, Math.max(0, (t - stays) / (legs / 3.2)));
       b.visible = true;
+      b.rotation.z = i < 2 && t > 1.1 && k === 0 ? 0.13 * Math.sin((t - 1.1) * 11) * Math.min(1, (stays - t) * 2) : 0;
       if (t < 0.9 || k === 0) {
         b.position.set(
           from[0] + (land[0] - from[0]) * leap,

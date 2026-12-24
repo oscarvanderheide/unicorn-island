@@ -373,7 +373,11 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
         const free = all.filter(q => q.st === 'none');
         // (always three over for the lamb)
         if (free.length < 4) continue;
-        const b = free[Math.floor(R() * free.length)];
+        // (each another colour than what already hangs in the tree)
+        const hang = anchors.filter(q => q.b).map(q => q.b.col),
+          other = free.filter(q => !hang.includes(q.col)),
+          from = other.length ? other : free,
+          b = from[Math.floor(R() * from.length)];
         a.b = b;
         Object.assign(b, { st: 'bud', size: 0.05, want: BUD, x: a.x, y: a.y, z: a.z, t: R() * 6, held: 0 });
       }

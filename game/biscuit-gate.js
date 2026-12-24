@@ -1,7 +1,21 @@
 import { cubHunt } from './cub-hunt.js';
 import { THREE, slab, blob, paper, whiteEdge, grassMap, grassBump, inPoly } from './kit.js';
 import { leafPiles } from './leafpile.js';
-import { missing, cub, biscuit, hedge, tree, love, bearPaw, pail, honeyPot, flossBasket } from './biscuit-cards.js';
+import {
+  missing,
+  cub,
+  partyCub,
+  hatStack,
+  bundle,
+  biscuit,
+  hedge,
+  tree,
+  love,
+  bearPaw,
+  pail,
+  honeyPot,
+  flossBasket
+} from './biscuit-cards.js';
 import { standCard } from './cardfield.js';
 import { CLOUD } from './sweetcards.js';
 import { rainbow, BANDS } from './wonders.js';
@@ -340,7 +354,13 @@ export function biscuitGate(S) {
   const heart = prop(love(), 0, 0, 0, stage);
   const pearl = new THREE.MeshBasicMaterial({ color: '#fff8eb', side: THREE.DoubleSide });
   const sphere = new THREE.SphereGeometry(1, 24, 16);
-  const babies = coats.map(c => prop(cub(c, false, 0.84), 0, 0, 0, stage));
+  // (the pink and the mint one come home with what they were busy with. When all three are there it goes behind their backs, the
+  // hats behind the mint one, the bunting behind the big bear, and they smile as if nothing is going on)
+  const babies = coats.map(() => group(0, 0, 0, stage));
+  const plain = babies.map((b, i) => prop(cub(coats[i], false, 0.84), 0, 0, 0, b)),
+    laden = ['flags', 'hats'].map((what, i) => prop(partyCub(coats[i], what), 0, 0, 0, babies[i])),
+    hatsBack = prop(hatStack(), 0.3, -0.05, 0.34, babies[1]),
+    flagsBack = prop(bundle(), 0, -0.06, 0.5, parent);
   const drops = [-1, 1].map(s =>
     prop(new THREE.Mesh(sphere, new THREE.MeshBasicMaterial({ color: '#74d7fa' })), s * 0.26, 0.71, 0.04, parent)
   );
@@ -781,6 +801,16 @@ export function biscuitGate(S) {
       [0.5, 0.06],
       [0.92, -0.06]
     ];
+    // (after the hug: quick, away with it)
+    const away = n === 3 ? ease((age - 1.2) / 0.45) : 0;
+    laden.forEach((m, i) => {
+      m.visible = away < 0.5;
+      plain[i].visible = !m.visible;
+    });
+    hatsBack.visible = flagsBack.visible = away >= 0.5 && walked !== 1;
+    hatsBack.position.set(0.32 * away, 0.6 - 0.28 * away, -0.05);
+    hatsBack.rotation.z = -0.55 * away;
+    flagsBack.scale.x = Math.max(0.01, away);
     babies.forEach((b, i) => {
       const gone = i === 1 ? hidMint : hid,
         jump = Math.abs(Math.sin(gone * Math.PI * 4)) * 0.22;
