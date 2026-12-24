@@ -25,7 +25,9 @@ pics.square = () => {
   cane(112, 190, 130); cane(640, 186, 130, { flip: true }); bunting(118, 74, 470, 92, 34, 15, 15); { const g = G(); g.save(); g.strokeStyle = '#8a6250'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(470, 92); g.quadraticCurveTo(486, 130, 480, 176); g.stroke(); g.restore(); for (let i = 0; i < 4; i++) flat(COL[(i + 3) % 6], P([[480 + (i % 2), 108 + i * 17], [482, 122 + i * 17], [494, 113 + i * 17]]), { edge: 1, lift: 0.5 }); }
   put(biscuit('ladder', () => BIS.ladder()), 520, 184, 86, { rot: 0.1 });
   // the table with three empty places, and somebody's legs under the cloth
-  put(c3('alpaca', 0), 222, 196, 64, { sh: 0.3 }); table(226, 196, 170, 46); etagere(176, 144, 19, false); { const g = G(); flat('#d9b48a', R(226, 108, 5, 40), { edge: 0.8, lift: 0.4 }); for (const a of [-1, 0, 1]) flat('#d9b48a', C(228, 108, 228 + a * 14, 96, 1.8), { lift: 0.3 }); flat('#ef8fae', E(278, 141, 11, 5), { edge: 0.8 }); flat('#ef8fae', R(267, 131, 22, 10), { lift: 0 }); flat('#fbe1e8', E(278, 131, 11, 4.4), { lift: 0.2 }); streamer(290, 138, 26, '#ef8fae', 3, 2); }
+  put(c3('alpaca', 0), 222, 196, 64, { sh: 0.3 }); table(226, 196, 170, 46); etagere(164, 144, 19, false); { const g = G(); flat('#d9b48a', R(226, 108, 5, 40), { edge: 0.8, lift: 0.4 }); for (const a of [-1, 0, 1]) flat('#d9b48a', C(228, 108, 228 + a * 14, 96, 1.8), { lift: 0.3 }); flat('#ef8fae', E(278, 141, 11, 5), { edge: 0.8 }); flat('#ef8fae', R(267, 131, 22, 10), { lift: 0 }); flat('#fbe1e8', E(278, 131, 11, 4.4), { lift: 0.2 }); streamer(290, 138, 26, '#ef8fae', 3, 2); }
+  // three small hats, for whoever it may be: one has a hole in it, just right for a horn
+  hatOn(193, 159, 23, -0.06, '#4fa3d8'); hatOn(213, 160, 20, 0.05, '#f2ca62'); hatOn(248, 160, 20, 0.03, '#8fd0c2'); flat('#6a4038', E(248, 150, 3, 3.6), { lift: 0 });
   // the little folded cake with the star on it
   stand(392, 246, 46, 26); const top = cake(392, 219, 37, { open: 0, wins: false }); put(star(), 392, top + 2, 34, { floor: false }); glow(392, top - 14, 44, '255,226,150', 0.5);
   hidingBear(598, 254, 112, 0);
@@ -48,7 +50,7 @@ pics.party = () => {
   cot(62, 334, 130, '#c9605e', '#f0b97a'); cot(692, 332, 134, '#a88fd8', '#efc08a');
   ground('#e6bcc4', '#a06a80', q => { q.moveTo(-20, 326); q.quadraticCurveTo(375, 296, 770, 326); q.lineTo(770, 440); q.lineTo(-20, 440); }, 0); cobble(375, 380, 330, 70);
   const back = () => rail([[640, 250], [560, 214], [470, 196], [375, 190], [290, 196]], 9);
-  back(); const top = cake(375, 372, 118, { open: 1, lit: true, th: 0.56 }); candle(375, top + 4, 26, 7);
+  back(); const top = cake(375, 372, 118, { open: 1, lit: true, th: 0.56 });
   // the rails wind once round it and away
   rail([[212, 206], [230, 236], [300, 262], [400, 266], [500, 246], [600, 262], [668, 312], [640, 352], [560, 366]], 11);
   for (const [x, y] of [[214, 210], [600, 262], [668, 312]]) cane(x, 372, 372 - y + 14, { alpha: 1 });
@@ -56,7 +58,7 @@ pics.party = () => {
   // light: windows, bulbs, star
   const g = G(); glow(375, 210, 250, '255,180,110', 0.2); [[375, 372, 118, 0], [375, 0, 0, 0]].slice(0, 0);
   let y = 372, rr = 118; for (let i = 0; i < 4; i++) { const h = rr * 2 * 0.56 * 0.62; for (let j = 0; j < 9; j++) { const a = (Math.PI * (j + 0.5)) / 9, bx = 375 - rr * 1.02 * Math.cos(a), by = y - h + rr * 0.2 * Math.sin(a) + 3; flat('#fff2b8', E(bx, by, 2.6, 2.6), { lift: 0 }); glow(bx, by, 9, '255,200,100', 0.5); } for (let k = 0; k < [5, 4, 3, 2][i]; k++) { const n = [5, 4, 3, 2][i], a = Math.PI * ((k + 1) / (n + 1)), wx = 375 - rr * 0.96 * Math.cos(a); glow(wx, y - h * 0.42 + rr * 0.18 * Math.sin(a), h * 0.5, '255,190,90', 0.35); } y -= h; rr *= 0.76; }
-  glow(375, top - 34, 100, '255,210,120', 0.6); candle(375, top + 4, 26, 7); put(star(), 375, top - 14, 46, { floor: false });
+  glow(375, top - 24, 100, '255,210,120', 0.6); put(star(), 375, top + 4, 50, { floor: false });
   train(286, 258, 0.22, 1.15, true);
   bunting(-10, 60, 300, 40, 40, 14, 16); bunting(450, 40, 760, 60, 40, 14, 16);
   balloon(120, 120, 20, COL[0], 100, 330); balloon(152, 146, 18, COL[1], 100, 330, 'bear'); balloon(88, 156, 17, COL[2], 96, 330, 'star'); balloon(632, 126, 20, COL[3], 652, 330, 'heart'); balloon(668, 150, 18, COL[4], 654, 330); 
