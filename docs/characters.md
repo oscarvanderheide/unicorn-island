@@ -230,3 +230,5 @@ Eating, swallowing and clapping follow the character's existing animation beats.
 Island recordings load on entry after audio is unlocked. Register each local cue and the places where it plays in
 `game/recordings.js`. A delayed cue from an island she has left stays silent. Quiet animals use the sound of their
 movement, such as sandpiper feet or a crab snapping its claws. Keep puzzle pitches separate from animal recordings.
+
+During hide and seek, the sister gives silent visual clues while she waits. She laughs in response to a guess or discovery.

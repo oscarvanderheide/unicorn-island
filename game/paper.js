@@ -1147,6 +1147,11 @@ function buildSet(def) {
     /** a tap that hit nothing that answers by itself: fn(cx, cy, hit, onHer) with the finger's place on the screen and the piece of
      *  ground under it (three's hit, or null on the sky and the sea's end). True: taken. 'hold': taken, and a finger that
      *  stays down and moves asks again (the meadow's gorge: she keeps to the stones, wherever the finger is) */
+    /** fn(p, up, fig): where a tap sends her, before what is under the finger gets it, or null (p: the ground there; up: above her;
+     *  fig: the figure under the finger) */
+    steerTap: fn => {
+      s.steerTap = fn;
+    },
     screenTap: fn => {
       s.screenTap = fn;
     },
@@ -6834,6 +6839,20 @@ canvas.addEventListener('pointerdown', e => {
       return;
     }
   } // something to drag with the finger comes first (the castle's keys, to their gate)
+  // (a set may say where a tap goes before the thing under the finger does: the forest's lane of pines, where the camera
+  // looks along the way. Not a tap on her, her unicorn or her sister)
+  if (!through) {
+    const fig = pickAt(e.clientX, e.clientY)?.object.userData.fig,
+      to =
+        !fig || ![girl, uni, zus].includes(fig)
+          ? set?.steerTap?.(groundPoint(e.clientX, e.clientY), e.clientY < herOnScreen()[1] + 12, fig)
+          : null;
+    if (to) {
+      target = goTo(...to);
+      hold = null;
+      return;
+    }
+  }
   const hit = pickAt(e.clientX, e.clientY); // something to drag with the finger (the castle's keys, to their gate)
   function lift(piece) {
     if (through || ride.on) return false;
@@ -7696,7 +7715,7 @@ const STORY_POINTS = [
       ['The drawbridge: the keeper lets her', { stage: 'zoek', gear: { sawCave: true }, at: ['dorp', 'gate'] }],
       ['The forest asleep: the harpist', { stage: 'zoek', at: ['bos', 'start'] }],
       ['The lane of sleeping trees', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'lane'] }],
-      ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true, forestLane: [0, 1, 2, 3] }, at: ['bos', 'crossing'] }],
+      ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true, forestLane: [0, 1, 2, 3, 4, 5, 6, 7, 8] }, at: ['bos', 'crossing'] }],
       [
         'The cave, its three puzzles solved: to the egg',
         { stage: 'zoek', gear: { forestAwake: true }, open: 'hol', at: ['hol', 'three'] }

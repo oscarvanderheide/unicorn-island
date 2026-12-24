@@ -103,3 +103,5 @@ The parrot, the alpacas and the flamingos have recorded sounds of their own duri
 The honey bear, cubs, gummy bear and candy lambs have distinct recordings. The hidden gummy bear’s occasional hint carries six steps.
 
 Wrapping a present or folding the painted sheet gives a paper flick. Pressing a soft tile makes a short rubber sound.
+
+Hide-and-seek hints are silent until she guesses or finds her sister.
