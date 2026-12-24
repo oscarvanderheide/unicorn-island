@@ -8,7 +8,7 @@ import { THREE, paper, slab, blob } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 
 /** where the hill lies (the set's measure), how far it reaches and how high it is */
-export const HILL = { x: 12.3, z: 4.35, rx: 2.5, rz: 1.8, h: 0.9 };
+export const HILL = { x: 12.7, z: 4.35, rx: 2.5, rz: 1.8, h: 0.9 };
 
 /** how much the hill lifts the ground at (x, z), the set's measure. Level at its foot and on its top: no edge to see */
 export function hillRise(x, z) {
@@ -49,7 +49,7 @@ export function bunnyHill(S, root, G) {
     }
     root.add(g);
     const [wx, wz] = S.at([x, z]);
-    return { x: wx, z: wz, i };
+    return { x: wx, z: wz, y: G(x, z), i, g };
   });
 
   const bunnies = [0, 1, 2, 3].map(i => {
@@ -152,18 +152,24 @@ export function bunnyHill(S, root, G) {
     if (!joke) return;
     if (joke.at) {
       girl.lean = 0;
-      girl.poseName = null;
+      if (joke.pose !== 'hold') girl.poseName = null;
     }
     for (const b of bunnies) if (b.mode !== 'down' && b.mode !== 'peek') dive(b, 0);
     joke = null;
     free();
   };
+  /** where the three who watch sit, behind her back */
+  const seats = (at, side) => [0, 1, 2].map(k => [at[0] + side * (0.55 + k * 0.45), at[1] + (k - 1) * 0.28 + 0.12]);
   const look = h => {
-    if (joke) return;
-    // (she kneels on the side of the hole she comes from, so it is beside her in the picture)
-    const side = girl.x < h.x ? -1 : 1,
-      at = [h.x + side * 0.55, h.z + 0.12];
-    joke = { h, side, at: false, t: 0, step: 0 };
+    // (not from her unicorn's back)
+    if (joke || S.riding?.()) return;
+    // (she kneels on the side of the hole she comes from, so it is beside her in the picture; on the other side when the
+    // hedge or something else leaves no room there for those behind her)
+    let side = girl.x < h.x ? -1 : 1;
+    const room = k => seats([h.x + k * 0.55, h.z + 0.12], k).every(p => S.free(p[0], p[1]));
+    if (!room(side) && room(-side)) side = -side;
+    const at = [h.x + side * 0.55, h.z + 0.12];
+    joke = { h, side, at: false, t: 0, w: 0, d: Math.hypot(girl.x - at[0], girl.z - at[1]) };
     sfx.rustle();
     S.walkThen(
       at[0],
@@ -174,14 +180,13 @@ export function bunnyHill(S, root, G) {
       0.9
     );
   };
-  holes.forEach((h, i) =>
-    S.tap(root.children[root.children.length - holes.length + i], () => look(h), 'hol' + (i + 1))
-  );
+  holes.forEach((h, i) => S.tap(h.g, () => look(h), 'hol' + (i + 1)));
 
   /** she bends over the hole, or comes up again */
   const bend = down => {
     if (S.riding?.()) return;
-    girl.poseName = down ? 'sit' : null;
+    // (with something in her hands she only leans over: it stays where it is)
+    if (joke.pose !== 'hold') girl.poseName = down ? 'sit' : null;
     girl.face = down ? -joke.side : joke.side;
     girl.lean = down ? joke.side * 0.42 : 0;
   };
@@ -189,9 +194,11 @@ export function bunnyHill(S, root, G) {
     const j = joke;
     if (!j.at) {
       // (on her way there; if something stops her, it is forgotten)
-      j.w = (j.w || 0) + dt;
+      j.w += dt;
       park(dt, j.h, j.side);
-      if (j.w > 8) {
+      // (sent somewhere else on the way, or stopped short: forgotten)
+      const far = Math.hypot(girl.x - j.h.x - j.side * 0.55, girl.z - j.h.z - 0.12);
+      if (j.w > 8 || far > j.d + 0.7 || (j.w > 0.6 && !girl.walking)) {
         joke = null;
         free();
       }
@@ -207,6 +214,7 @@ export function bunnyHill(S, root, G) {
       others = bunnies.filter(b => b !== mine);
     if (was === 0) {
       looks++;
+      j.pose = girl.poseName === 'hold' ? 'hold' : null;
       bend(true);
       for (const b of bunnies) if (b.mode === 'sit' || b.mode === 'peek') dive(b, 0);
     }
@@ -216,15 +224,16 @@ export function bunnyHill(S, root, G) {
         const h = holes[b.hole];
         b.f.x = h.x;
         b.f.z = h.z + 0.02;
-        hop(b, [j.at[0] + j.side * (0.55 + k * 0.45), j.at[1] + (k - 1) * 0.28 + 0.12], 0.6, 'sit');
+        hop(b, seats(j.at, j.side)[k], 0.6, 'sit');
         sfx.hop();
       }
     });
-    if (at(3.1)) bend(false); // (she looks round)
-    if (at(3.35)) {
-      for (const b of others) gone(b, 9);
+    // they see her stir and are off down their holes, just as she looks round
+    if (at(2.75)) {
+      for (const b of others) dive(b, 0);
       sfx.rustle();
     }
+    if (at(3.05)) bend(false);
     if (at(4.5)) bend(true);
     if (at(5.4)) {
       mine.hole = j.h.i;
@@ -234,7 +243,7 @@ export function bunnyHill(S, root, G) {
     }
     if (at(5.7)) {
       girl.lean = 0;
-      girl.poseName = S.riding?.() ? null : 'sit';
+      if (j.pose !== 'hold') girl.poseName = 'sit';
       girl.x += j.side * 0.18;
       j.at = [girl.x, girl.z];
       girl.hopV = 3.2;
@@ -243,7 +252,7 @@ export function bunnyHill(S, root, G) {
     }
     if (at(6.3)) others.forEach((b, k) => peek(b, holes.filter(h => h.i !== mine.hole)[k]));
     if (j.t > 7.4) {
-      girl.poseName = null;
+      if (j.pose !== 'hold') girl.poseName = null;
       girl.lean = 0;
       joke = null;
       free();
@@ -255,6 +264,7 @@ export function bunnyHill(S, root, G) {
     holes,
     state: () => ({
       looks,
+      holes: holes.map(h => [h.x, h.y, h.z]),
       joke: joke ? +joke.t.toFixed(2) : null,
       at: bunnies.map(b => [b.mode, b.hole, +(b.f.hop || 0).toFixed(2)])
     }),
@@ -267,8 +277,9 @@ export function bunnyHill(S, root, G) {
       if (on && over !== on.i && !joke && girl.walking && !S.riding?.()) {
         girl.hopV = 3.4;
         sfx.hop();
-        const b = bunnies.find(q => q.mode === 'down') || bunnies.find(q => q.mode !== 'hop' && q.hole === on.i);
-        if (b && !(taken(on.i, b) && b.mode === 'down')) {
+        // (one that is down comes up under her; one already up top stays where it is, never put there out of thin air)
+        const b = !taken(on.i) && bunnies.find(q => q.mode === 'down');
+        if (b) {
           peek(b, on);
           b.f.hopV = 3;
         }

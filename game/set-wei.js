@@ -1292,7 +1292,7 @@ export default {
     root.add(slab(CORNP, H_GRASS + 0.006, 0.004, paper('#9fae5c'), paper('#9fae5c')));
     // the hay: two rolled bales by the farmhouse, which she can push (farmbits.js), and a loose heap of it in the yard
     // by the rabbits' hill
-    const HAY = [15.4, 5.9];
+    const HAY = [16.3, 6.0];
     const yardBales = [
       [27.0, -17.0],
       [25.9, -16.2]
@@ -1341,10 +1341,10 @@ export default {
     // the yard, a loose heap of hay to run through: the straw flies up and comes down wherever it will, like the forest's
     // leaves (leafpile.js). And west of it the rabbits' hill with its holes (bunnyhill.js)
     const yard = (x, z) =>
-      x > 10.0 &&
-      x < 15.6 &&
-      z > 2.0 &&
-      z < 7.0 &&
+      x > 13.8 &&
+      x < 19.0 &&
+      z > 3.2 &&
+      z < 7.6 &&
       inPoly(GRASS0, x, z) &&
       edgeDist(GRASS0, x, z) > 0.8 &&
       Math.hypot(x - HOUSE[0], z - HOUSE[1]) > 1.8 &&
