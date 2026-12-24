@@ -5,6 +5,7 @@
 //   chocolate   round the mouth, licked off after about eight
 import { E, U, piece, ink } from './cut.js';
 import { standCard } from './cardfield.js';
+import { airUp } from './lift.js';
 
 const AIR = 10,
   LONG = 6,
@@ -91,7 +92,7 @@ export function sweetMood(S, bear) {
         q.up = mix(q.up || 0, q.air > 0 && !busy ? q.high * (id === 'bear' ? 0.35 : 1) : 0, k);
         q.tall = mix(q.tall || 0, q.long > 0 && !busy ? q.much : 0, 1 - Math.exp(-5 * dt));
         q.t = (q.t || 0) + dt;
-        f.airUp = q.up < 0.01 ? 0 : q.up * (1 + 0.1 * Math.sin(q.t * 2.2));
+        airUp(f, 'snoep', q.up < 0.01 ? 0 : q.up * (1 + 0.1 * Math.sin(q.t * 2.2)));
         f.mesh.scale.y = q.tall < 0.004 ? 1 : 1 + q.tall * (1 + 0.06 * Math.sin(q.t * 9));
         const was = q.choc;
         q.choc = Math.max(0, q.choc - dt);

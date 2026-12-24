@@ -52,6 +52,8 @@ import { mamaFlies } from './mamafly.js';
 import { foldingCake } from './foldcake.js';
 import { openWorks } from './sweetworks.js';
 import { sweetMood } from './sweetmood.js';
+import { cloudWood } from './cloudwood.js';
+import { WEIGHT } from './lift.js';
 import { partyTable } from './partytable.js';
 import { cardField } from './cardfield.js';
 import { POMPOM, FLOSS } from './flowercards.js';
@@ -1070,6 +1072,29 @@ export default {
       vlinder3: butterfly(S, -0.8, -5.6, 'snoepvlinder3', '#c9b6f0', '#ffd28a'),
       vlinder4: butterfly(S, 14.2, 0.6, 'snoepvlinder4', '#ffb4b3', '#c6ead8')
     });
+    // the cloud wood, rough: on the open ground of the west bend, until its own land is made (cloudwood.js)
+    const wood = cloudWood(S, {
+      mid: [-20.5, 12.8],
+      rx: 6,
+      rz: 5,
+      trees: [
+        [-23.4, 10.6, '#f4b6cc', '#fbdbe6'],
+        [-16.7, 10.0, '#c3b0e4', '#dfd3f2'],
+        [-25.2, 13.4, '#a9cbe2', '#d3e6f1']
+      ],
+      clouds: [
+        [-22.0, 2.4, 11.0, 0.9],
+        [-16.4, 3.1, 11.2, 1.0],
+        [-19.2, 3.35, 11.8, 1.15]
+      ],
+      lambAt: [-21.4, 14.2],
+      table: [TABLE[0] - 1.08, 1.2, TABLE[1] - 0.1]
+    });
+    wood.also([
+      [S.uni, WEIGHT.uni],
+      [live.lollyslak.f, WEIGHT.slak],
+      [cake.bear, WEIGHT.beer]
+    ]);
     const drumKit = drums(S, DRUMS[0], H_GRASS, DRUMS[1], live.papegaai);
     const thief = oarThief(S, live.papegaai, drumKit, PERCH);
     live.flamingo.pair(live.flamingo2);
@@ -1130,6 +1155,7 @@ export default {
       lawn: [SQ[0], 23.6],
       shop: [-2.4, 9.6],
       westbend: [-18.2, 17.2],
+      cloudwood: [-19.6, 14.0],
       shrooms: [-21.6, 20.6],
       stairs: FOOT,
       games: [GAMES[0], GAMES[1] + 3.6],
@@ -1311,6 +1337,7 @@ export default {
         cake.step(e);
         table.step(e);
         mood.step(e.dt);
+        wood.step(e);
         mamaFilm.step(e);
         gumMachine.step(e);
         stepCandy(e);
@@ -1348,6 +1375,7 @@ export default {
         vouwtaart: cake,
         snoepwerk: { state: () => ({ open: atWorks, ...mood.state() }) },
         feesttafel: table,
+        wolkenbos: wood,
         mamavlucht: mamaFilm,
         kauwgom: gumMachine,
         opkomst: { state: () => ({ risen, rising: rising >= 0, rises }), rise: () => S.shared.island.rise() },

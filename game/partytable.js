@@ -1,8 +1,8 @@
 // The party table on the candy island's square (docs/islands/regenboog-party-plan.md, step 2): a white cloth, and on it what
 // the bears have ready for guests they do not know yet. Three small hats, one with a hole in it, just right for a horn.
 // The stand is empty until she has made sweets in the sweet works (sweetworks.js): those that came all the way down hop out of the
-// bakery after her and onto it, three at most, the newest instead of the oldest (gear.sweets). The balloons and the present come from
-// the two places still to be built (the cloud wood, the paper works); until those are there they lie on it already (`have`).
+// bakery after her and onto it, three at most, the newest instead of the oldest (gear.sweets). The balloons are
+// the lamb's, once she has helped it down (cloudwood.js). The present comes from the paper works, still to be built: it lies there already.
 // A tap on a thing: it hops.
 import { THREE, paper, slab, card, whiteEdge } from './kit.js';
 import { E, P, S as SM, C, U, piece, ink, line } from './cut.js';
@@ -332,6 +332,9 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
     bring: sweets.bring,
     step({ dt }) {
       if (stand) sweets.step(dt);
+      // (the balloons are the lamb's from the cloud wood: there once it is down and they have flown here)
+      const air = things.find(q => q.name === 'feestballonnen');
+      if (air) air.g.visible = !!S.gear.lambDown && !S.shared.balloonsComing;
       for (const q of things)
         if (q.t > 0) {
           q.t = Math.max(0, q.t - dt * 1.3);

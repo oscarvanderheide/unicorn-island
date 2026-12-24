@@ -4639,6 +4639,7 @@ function goHome() {
     delete gear.babyFell;
     delete gear.star;
     delete gear.sweets;
+    delete gear.lambDown;
     delete gear.scarf; // (hers alone: the next baby gets its own)
     delete gear.picnic;
     delete gear.melk;
@@ -7392,6 +7393,7 @@ function restoreSave(sv) {
   delete gear.schilderij;
   delete gear.orkest;
   delete gear.sweets;
+  delete gear.lambDown;
   gear.crown = gear.scarf = false; // (a save from before the crown, or grandma's scarf, has none)
   Object.assign(gear, sv.gear || {});
   delete gear.grown;
@@ -9382,8 +9384,9 @@ function frame(now) {
         lookZ -= d * tx;
       }
     }
+    // (`highUp`: she hangs from her balloons, the picture goes up with her: cloudwood.js)
     camLook.lerp(
-      new THREE.Vector3(lookX, girl.y * cam.fy + 0.5 + cam.ly, lookZ),
+      new THREE.Vector3(lookX, (girl.y + (playing ? 0 : girl.highUp || 0)) * cam.fy + 0.5 + cam.ly, lookZ),
       camCut ? 1 : Math.min(1, dt * (want.glide ? 4 : 2))
     );
     camCut = false;
