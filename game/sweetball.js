@@ -700,7 +700,7 @@ function follow(dt) {
     if (y < 60) to = view.y - 240 * dt * 6;
     if (y > view.h - 60) to = view.y + 240 * dt * 6;
   } else if (view.look > 0) return;
-  else if (focus) to = focus.y > 860 ? max : focus.y - view.h * 0.4;
+  else if (focus) to = focus.y > 860 ? max : focus.y - view.h * 0.48;
   else if (now > upAt) {
     focus = balls.filter(b => b.y < 150)[0] || null;
   }

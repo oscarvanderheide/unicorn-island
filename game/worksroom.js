@@ -3,7 +3,7 @@
 // rolls on is exactly where it is drawn. One thing is one silhouette with one cream edge; what moves hangs on a pin that is seen.
 //   the ball's plane is z = 0; a way it rolls on lies a hair behind it, the bears and the walls well behind it
 import { THREE, PAPER, paperBump, paper, lazyTex } from './kit.js';
-import { cutout, piece, ink, line, E, U, P, S as smooth, C as limb } from './cut.js';
+import { cutout, piece, ink, line, E, U, P } from './cut.js';
 import * as B from './sweetball.js';
 
 /** the shop's floor lies at this height of the flat measure */
@@ -345,25 +345,25 @@ function chocolate(add, solid) {
     )
   );
 
-  /* the pan: it hangs by its two ears in a yoke under the beam, and leans over when a sweet comes by */
+  /* the pan: one round copper kettle on two chains under the beam, tipped a little towards us, so one sees into it */
+  const PAN = [245, 446];
   add(
     part(
       g => {
-        piece(
-          g,
-          HUE.wood,
-          U(
-            box(156, 420, 178, 9, 3),
-            box(161, 420, 12, 26, 3),
-            box(317, 420, 12, 26, 3),
-            E(167, 446, 10, 10),
-            E(323, 446, 10, 10)
-          ),
-          0.6
-        );
+        for (const x of [167, 323]) {
+          piece(g, HUE.wood, box(x - 11, 422, 22, 6, 2), 0.4);
+          for (const y of [431.5, 438.5])
+            piece(
+              g,
+              HUE.gold,
+              all(E(x, y, 3.4, 4.8), q => (q.moveTo(x + 1.5, y), q.ellipse(x, y, 1.5, 2.6, 0, 0, Math.PI * 2, true))),
+              0
+            );
+        }
       },
-      [154, 418, 336, 458],
-      -0.1
+      [154, 420, 336, 446],
+      -0.07,
+      { edge: 1, res: 3 }
     )
   );
   const pan = add(
@@ -373,64 +373,41 @@ function chocolate(add, solid) {
           g,
           HUE.copper,
           q => {
-            q.moveTo(171, 440);
-            q.bezierCurveTo(171, 482, 196, 502, 245, 502);
-            q.bezierCurveTo(294, 502, 319, 482, 319, 440);
-            q.ellipse(245, 440, 74, 14, 0, 0, Math.PI, true);
+            q.moveTo(173, 446);
+            q.bezierCurveTo(173, 490, 200, 512, 245, 512);
+            q.bezierCurveTo(290, 512, 317, 490, 317, 446);
+            q.ellipse(245, 446, 72, 17, 0, 0, Math.PI, true);
             q.closePath();
-            q.moveTo(171, 446);
-            q.ellipse(167, 446, 7, 7, 0, 0, 7);
-            q.moveTo(330, 446);
-            q.ellipse(323, 446, 7, 7, 0, 0, 7);
+            for (const x of [167, 323]) (q.moveTo(x + 8, 446), q.ellipse(x, 446, 8, 7, 0, 0, Math.PI * 2, true));
           },
           0.8
         );
-        ink(
-          g,
-          HUE.copperLight,
-          q => (
-            q.moveTo(180, 456),
-            q.quadraticCurveTo(184, 482, 204, 492),
-            q.quadraticCurveTo(192, 476, 190, 458),
-            q.closePath()
-          )
-        );
-        ink(g, '#a4562c', E(245, 440, 70, 11));
-        ink(g, HUE.choc, E(245, 441, 66, 9));
-        ink(g, HUE.chocLight, E(226, 438, 26, 2.6));
-        // (the lip: the front edge bends out, and the chocolate goes over it: the fall is drawn from here)
-        piece(
-          g,
-          HUE.copperLight,
-          q => (
-            q.moveTo(192, 449),
-            q.quadraticCurveTo(245, 458, 298, 449),
-            q.quadraticCurveTo(300, 462, 290, 465),
-            q.quadraticCurveTo(245, 471, 200, 465),
-            q.quadraticCurveTo(190, 462, 192, 449)
-          ),
-          0.4
-        );
-        ink(
-          g,
-          HUE.choc,
-          q => (
-            q.moveTo(196, 443),
-            q.lineTo(294, 443),
-            q.quadraticCurveTo(286, 450, 284, 468),
-            q.lineTo(206, 468),
-            q.quadraticCurveTo(204, 450, 196, 443)
-          )
-        );
-        for (const x of [167, 323]) (ink(g, HUE.gold, E(x, 446, 3.6, 3.6)), ink(g, '#fff1d2', E(x - 1, 445, 1.2, 1.2)));
+        ink(g, '#b5622f', q => {
+          q.moveTo(317, 448);
+          q.bezierCurveTo(317, 490, 290, 512, 245, 512);
+          q.bezierCurveTo(284, 504, 300, 484, 302, 456);
+          q.closePath();
+        });
+        ink(g, HUE.copperLight, q => {
+          q.moveTo(181, 462);
+          q.quadraticCurveTo(186, 486, 206, 498);
+          q.quadraticCurveTo(194, 480, 193, 465);
+          q.closePath();
+        });
+        // (the rim, with a lip pressed out in front; in it the chocolate)
+        ink(g, HUE.copperLight, U(E(245, 446, 71, 16), E(245, 460, 19, 6)));
+        ink(g, '#6b3d2c', E(245, 445.5, 65, 12.5));
+        ink(g, HUE.choc, U(E(245, 447, 63, 11), E(245, 459, 14, 5)));
+        ink(g, HUE.chocLight, E(268, 441, 24, 2.2));
+        for (const x of [167, 323]) ink(g, '#8a4a26', E(x, 446, 3.4, 3));
       },
-      [158, 424, 332, 504],
+      [158, 428, 332, 514],
       -0.06,
-      { at: [245, 446] }
+      { at: PAN }
     )
   );
 
-  /* the way under the pan: a long biscuit on a bracket, the copper tray that catches the chocolate is part of it */
+  /* the way under the pan: the same biscuit as the one across, its foot on the bear's landing */
   add(
     part(
       g => {
@@ -441,142 +418,98 @@ function chocolate(add, solid) {
           q => {
             q.moveTo(150, yOn(l, 150) - B.T);
             q.lineTo(345, yOn(l, 345) - B.T);
-            q.quadraticCurveTo(353, 466, 349, 476);
-            q.lineTo(333, 481);
-            q.lineTo(333, 528);
-            q.quadraticCurveTo(326, 533, 318, 528);
-            q.quadraticCurveTo(316, 500, 296, 494);
-            q.lineTo(290, 520);
-            q.quadraticCurveTo(287, 530, 276, 530);
-            q.lineTo(214, 526);
-            q.quadraticCurveTo(202, 525, 199, 514);
-            q.lineTo(178, 516);
-            q.lineTo(174, 524);
-            q.lineTo(148, 524);
-            q.closePath();
+            q.quadraticCurveTo(354, 466, 347, 477);
+            q.lineTo(331, 481);
+            q.lineTo(331, 528);
+            q.quadraticCurveTo(323, 533, 316, 528);
+            q.quadraticCurveTo(309, 496, 282, 499);
+            q.lineTo(180, 521);
+            q.lineTo(176, 525);
+            q.lineTo(149, 525);
+            q.quadraticCurveTo(145, 514, 150, yOn(l, 150) - B.T);
           },
           0.8
         );
-        piece(
-          g,
-          HUE.copper,
-          q => {
-            q.moveTo(196, yOn(l, 196) + 9);
-            q.lineTo(296, yOn(l, 296) + 9);
-            q.lineTo(290, 520);
-            q.quadraticCurveTo(287, 530, 276, 530);
-            q.lineTo(214, 526);
-            q.quadraticCurveTo(202, 525, 200, 514);
-            q.closePath();
-          },
-          0.4
-        );
-        ink(
-          g,
-          HUE.copperLight,
-          q => (q.moveTo(210, 508), q.lineTo(284, 498), q.lineTo(283, 503), q.lineTo(211, 513), q.closePath())
-        );
-        dots(g, l, 302, 340, 13);
+        dots(g, l, 166, 336, 11);
         icing(g, l, 150, 345);
-        // the chocolate lies in the way and runs over its front into the tray
-        piece(
-          g,
-          HUE.choc,
-          q => {
-            q.moveTo(196, yOn(l, 196) - B.T);
-            q.lineTo(294, yOn(l, 294) - B.T);
-            q.lineTo(293, yOn(l, 293) + 9);
-            [
-              [280, 17],
-              [266, 8],
-              [252, 24],
-              [238, 9],
-              [224, 18],
-              [210, 8]
-            ].forEach(([x, d], i, a) => {
-              const px = i ? a[i - 1][0] : 293;
-              q.quadraticCurveTo((px + x) / 2, yOn(l, x) + d + (d > 12 ? 7 : -3), x, yOn(l, x) + d * 0.72);
-            });
-            q.quadraticCurveTo(200, yOn(l, 200) + 12, 196, yOn(l, 196) + 2);
-            q.closePath();
-          },
-          0.3
-        );
       },
-      [144, 458, 354, 534],
+      [144, 458, 356, 534],
       -0.03
     )
   );
 
-  /* the chocolate that falls: from the lip into the way, never still */
+  /* the bowl that catches the chocolate: it stands on its foot on the long bench below, in front of the way */
+  add(
+    part(
+      g => {
+        const f = x => yOn(low, x) - B.T + 1;
+        piece(
+          g,
+          HUE.copper,
+          q => {
+            q.moveTo(206, 516);
+            q.bezierCurveTo(207, 543, 222, 553, 238, 555);
+            q.quadraticCurveTo(239, 568, 224, f(224));
+            q.lineTo(266, f(266));
+            q.quadraticCurveTo(251, 570, 252, 555);
+            q.bezierCurveTo(268, 553, 283, 543, 284, 516);
+            q.ellipse(245, 516, 39, 8, 0, 0, Math.PI, true);
+            q.closePath();
+          },
+          0.8
+        );
+        ink(g, HUE.copperLight, E(245, 516, 38, 7.4));
+        ink(g, '#6b3d2c', E(245, 516, 34, 5.6));
+        ink(g, HUE.choc, E(245, 517, 32, 4.6));
+        ink(g, HUE.copperLight, q => {
+          q.moveTo(213, 526);
+          q.quadraticCurveTo(217, 541, 230, 547);
+          q.quadraticCurveTo(222, 538, 221, 528);
+          q.closePath();
+        });
+      },
+      [204, 506, 286, 592],
+      0.045
+    )
+  );
+
+  /* the chocolate: one smooth ribbon from the lip into the bowl, never still. A sweet goes by behind it */
   const fall = add(
     part(
       [0, 1, 2, 3].map(n => g => {
-        const shape = d => q => {
-          const a = 206 - d,
-            b = 284 + d;
-          q.moveTo(a - 9, 444);
-          q.quadraticCurveTo(245, 452, b + 9, 444);
-          q.quadraticCurveTo(b, 450, b - 1, 466);
-          q.quadraticCurveTo(b - 4, 474, b, yOn(left, b) - 1);
-          for (let i = 6; i > 0; i--) {
-            const x = a + ((b - a) * (i - 1)) / 6,
-              m = a + ((b - a) * (i - 0.5)) / 6;
-            q.quadraticCurveTo(m, yOn(left, m) + ((i + n) % 2 ? 5 : 0), x, yOn(left, x) - 1);
-          }
-          q.quadraticCurveTo(a + 4, 474, a + 1, 466);
-          q.quadraticCurveTo(a, 450, a - 9, 444);
-        };
-        // (a cream edge down its two sides only: at the top it is the pan's chocolate, at the foot the way's)
-        g.save();
+        const w = i => 1.1 * Math.sin((n * Math.PI) / 2 + i);
+        ink(g, HUE.choc, q => {
+          q.moveTo(232, 458);
+          q.quadraticCurveTo(245, 455, 258, 458);
+          q.bezierCurveTo(262, 472, 266 + w(1), 486, 269 + w(2), 517);
+          q.quadraticCurveTo(245, 523, 221 + w(3), 517);
+          q.bezierCurveTo(224 + w(4), 486, 228, 472, 232, 458);
+        });
+        // (two long gleams that run down in it)
+        ink(g, HUE.chocLight, q => {
+          q.moveTo(238, 462);
+          q.quadraticCurveTo(233 + w(0), 486, 231 + w(1), 511);
+          q.quadraticCurveTo(236, 513, 238 + w(1), 511);
+          q.quadraticCurveTo(239 + w(0), 486, 238, 462);
+        });
+        ink(g, '#74432f', q => {
+          q.moveTo(255, 464);
+          q.quadraticCurveTo(259 + w(2), 488, 262 + w(3), 512);
+          q.quadraticCurveTo(258, 514, 256 + w(3), 512);
+          q.quadraticCurveTo(255, 488, 255, 464);
+        });
+        // (rings where it goes in)
+        g.lineWidth = 1.3;
+        g.strokeStyle = HUE.chocLight;
         g.beginPath();
-        g.rect(190, 452, 110, 60);
-        g.clip();
-        piece(g, B.CREAM, shape(2.4), 0);
-        g.restore();
-        piece(g, HUE.choc, shape(0), 0);
-        for (let i = 0; i < 7; i++) {
-          const x = 213 + i * 10.4,
-            y = 455 + ((i * 13 + n * 8) % 32),
-            foot = yOn(left, x) - 8;
-          ink(g, i % 3 ? HUE.chocLight : '#6e3f2d', box(x, y, 3, Math.max(3, Math.min(15, foot - y)), 1.5));
-        }
+        g.ellipse(245, 518, 25 + n * 1.6, 3.4, 0, 0.25, Math.PI - 0.25);
+        g.stroke();
       }),
-      [190, 442, 300, 504],
-      -0.016,
-      { edge: 0, shadow: false }
+      [212, 452, 278, 524],
+      0.055,
+      { edge: 0, shadow: false, at: [245, 458] }
     )
   );
-  const hood = add(
-    part(
-      g => {
-        g.translate(245, 480);
-        piece(
-          g,
-          HUE.choc,
-          q => {
-            q.moveTo(-24, 8);
-            q.bezierCurveTo(-24, -26, 24, -26, 24, 8);
-            q.quadraticCurveTo(20, 14, 16, 5);
-            q.quadraticCurveTo(10, -3, 5, 3);
-            q.quadraticCurveTo(0, 10, -5, 2);
-            q.quadraticCurveTo(-11, -4, -15, 5);
-            q.quadraticCurveTo(-20, 14, -24, 8);
-          },
-          0.4
-        );
-        ink(
-          g,
-          HUE.chocLight,
-          q => (q.moveTo(-14, -8), q.quadraticCurveTo(-4, -18, 8, -13), q.quadraticCurveTo(-3, -13, -14, -8))
-        );
-      },
-      [218, 455, 272, 496],
-      0.05,
-      { at: [245, 480], edge: 1.4 }
-    )
-  );
-  hood.visible = false;
 
   /* the long way back to the middle, left: a biscuit bench on arches, with its end turned up so nothing rolls off */
   add(
@@ -656,18 +589,48 @@ function chocolate(add, solid) {
               q.lineTo(412, 620);
               q.quadraticCurveTo(407, 608, 416, yOn(l, 416) - B.T);
             },
-            hole(600, 662, 577, 613),
-            hole(530, 580, 593, 613)
+            hole(597, 659, 578, 613)
           ),
           0.8
         );
-        dots(g, l, 426, 516, 11);
-        piped(g, 416, 706);
-        hearts(g, [
-          [686, 580],
-          [686, 600],
-          [590, 586]
-        ]);
+        dots(g, l, 426, 536, 11);
+        piped(g, 416, 554);
+        // (the oven stands through the bench: its red foot, the fire's mouth right under its own)
+        piece(
+          g,
+          HUE.oven,
+          all(
+            P([
+              [558, yOn(l, 558) + 2],
+              [698, yOn(l, 690) + 2],
+              [698, 619],
+              [558, 619]
+            ]),
+            hole(597, 659, 578, 613)
+          ),
+          0.6
+        );
+        piece(
+          g,
+          HUE.gold,
+          all(
+            q => (
+              q.moveTo(592, 613),
+              q.lineTo(592, 609),
+              q.ellipse(628, 609, 36, 36, 0, Math.PI, 0),
+              q.lineTo(664, 613),
+              q.closePath()
+            ),
+            hole(597, 659, 578, 613)
+          ),
+          0.3
+        );
+        for (const [x, y] of [
+          [568, 612],
+          [688, 612],
+          [688, 566]
+        ])
+          ink(g, '#f0a3a0', E(x, y, 3, 3));
         icing(g, l, 416, 692);
       },
       [406, 522, 713, 620],
@@ -690,7 +653,7 @@ function chocolate(add, solid) {
         piece(
           g,
           HUE.oven,
-          all(body, box(650, 412, 24, 46, 2), hole(576, 680, 454, 547), hole(604, 658, 578, 616)),
+          all(body, box(650, 412, 24, 46, 2), hole(576, 680, 454, 547), hole(597, 659, 578, 616)),
           0.9
         );
         piece(
@@ -742,7 +705,8 @@ function chocolate(add, solid) {
   const fire = add(
     part(
       [0, 1, 2].map(n => g => {
-        piece(g, '#4a2428', box(596, 572, 70, 48, 3), 0);
+        g.translate(-3, 0);
+        piece(g, '#4a2428', box(592, 566, 78, 54, 3), 0);
         const flame = (x, w, h, c) =>
           piece(
             g,
@@ -771,7 +735,7 @@ function chocolate(add, solid) {
           g.restore();
         }
       }),
-      [596, 572, 666, 620],
+      [590, 566, 666, 620],
       -0.25,
       { edge: 0, glow: 0.6, shadow: false }
     )
@@ -810,43 +774,46 @@ function chocolate(add, solid) {
     stirrer = add(
       bear({ col: HONEY, shade: '#c9793a', nose: HUE.choc, apron: '#8fd0c2', oneArm: true }, 118, 520, 97, -0.6)
     ),
-    baker = add(bear({ col: BROWN, shade: '#a2663d', apron: '#f6c9d2', hat: true, oneArm: true }, 482, 620, 104, -0.6)),
+    baker = add(bear({ col: BROWN, shade: '#a2663d', apron: '#f6c9d2', hat: true, oneArm: true }, 482, 612, 100, -0.6)),
     // (an arm comes from behind the bear's side; the paw at its end lies over what it holds)
     stirArm = add(
-      part(g => piece(g, HONEY, bow([134, 502], [168, 494], [170, 446], 7.5), 0.6), [124, 436, 180, 512], -0.63, {
+      part(g => piece(g, HONEY, bow([134, 502], [170, 494], [176, 440], 7.5), 0.6), [124, 436, 180, 512], -0.63, {
         at: [134, 502]
       })
     ),
     spoon = add(
       part(
         g => {
-          piece(g, HUE.woodLight, bow([164, 426], [186, 432], [214, 444], 3), 0.5);
-          piece(g, HUE.chocLight, E(216, 446, 12, 4), 0);
-          piece(g, HONEY, E(172, 432, 9.5, 9), 0.5);
-          ink(g, '#c9793a', all(E(167, 437, 1.6, 2.2), E(172, 439, 1.6, 2.2), E(177, 437, 1.6, 2.2)));
+          piece(g, HUE.woodLight, bow([172, 425], [196, 431], [226, 447], 3), 0.5);
+          // (its end is down in the chocolate, a ring round it)
+          ink(g, HUE.choc, E(228, 449, 12, 4.4));
+          line(g, HUE.chocLight, 1.4, [
+            [214, 447],
+            [220, 444.6],
+            [230, 444],
+            [240, 446.4]
+          ]);
+          piece(g, HONEY, E(180, 431, 9.5, 9), 0.5);
+          ink(g, '#c9793a', all(E(175, 436, 1.6, 2.2), E(180, 438, 1.6, 2.2), E(185, 436, 1.6, 2.2)));
         },
-        [160, 420, 230, 452],
+        [166, 420, 242, 455],
         -0.05,
-        { at: [172, 432] }
+        { at: [180, 431], edge: 0 }
       )
     ),
-    lever = add(
+    // (his arm with the oven glove on, held out to the oven's door: one piece, from his shoulder)
+    glove = add(
       part(
         g => {
-          piece(g, HUE.wood, U(limb(566, 556, 536, 548, 3.4, 3), E(566, 556, 7, 7)), 0.5);
-          ink(g, HUE.gold, E(566, 556, 3.4, 3.4));
-          piece(g, '#ef8fae', E(537, 549, 11, 10), 0.6);
-          piece(g, '#fff1d2', box(526, 557, 21, 6, 2.5), 0.3);
+          piece(g, BROWN, bow([500, 581], [522, 584], [532, 562], 7.5), 0.6);
+          piece(g, '#ef8fae', U(E(542, 541, 12.5, 14.5), E(528, 548, 5, 8, -0.5), box(526, 550, 23, 11, 4)), 0.6);
+          piece(g, '#fff1d2', box(523, 557, 26, 7, 3), 0.4);
+          hearts(g, [[543, 541]]);
         },
-        [522, 536, 576, 566],
-        -0.05,
-        { at: [566, 556] }
+        [490, 524, 558, 592],
+        -0.56,
+        { at: [502, 580] }
       )
-    ),
-    bakeArm = add(
-      part(g => piece(g, BROWN, bow([500, 594], [530, 596], [537, 560], 7.5), 0.6), [490, 552, 548, 606], -0.63, {
-        at: [500, 594]
-      })
     );
 
   /* on the wall behind: what they cook with */
@@ -908,6 +875,7 @@ function chocolate(add, solid) {
   let open = 0,
     lean = 0,
     pump = 0,
+    bulge = 0,
     seen = 0;
   return {
     /** t: the works' clock; b: the ball they look at; dt */
@@ -917,19 +885,15 @@ function chocolate(add, solid) {
       lean += ((near ? 1 : 0) - lean) * (1 - Math.exp(-5 * dt));
       pan.rotation.z = 0.012 * Math.cos((Math.floor(t * 12) / 12) * 2.6) * (1 + lean);
       fall.userData.show(Math.floor(t * 9) % 4);
-      fall.scale.x = 0.97 + 0.03 * lean;
       // (he stirs round: held poses, twelve a second)
       const q = (Math.floor(t * 12) / 12) * 2.6;
-      spoon.position.set(X(172) + 0.05 * Math.cos(q), Y(432) + 0.012 * Math.sin(q), -0.05);
+      spoon.position.set(X(180) + 0.05 * Math.cos(q), Y(431) + 0.01 * Math.sin(q), -0.05);
       stirArm.rotation.z = -0.075 * Math.cos(q);
       stirrer.rotation.z = -0.03 * Math.cos(q);
       const under = B.balls.find(v => v.under);
-      hood.visible = !!under;
-      if (under) {
-        const r = B.rad(under);
-        hood.position.set(X(under.x), Y(under.y - r * 0.42), 0.05);
-        hood.scale.setScalar(r / 17 + 0.02 * Math.sin(t * 30));
-      }
+      // (the ribbon bulges a little as the sweet goes by behind it)
+      bulge += ((under && Math.abs(under.x - 245) < 22 ? 1 : 0) - bulge) * (1 - Math.exp(-9 * dt));
+      fall.scale.x = 1 + 0.16 * bulge;
       // the oven's door: open for a sweet that comes, shut while it bakes, and it pops open when it is done
       const comes = B.balls.some(
           v => v.st === 'free' && !(v.hot > B.now) && v.x > 455 && v.x < 600 && v.y > 440 && v.y < 520
@@ -940,19 +904,18 @@ function chocolate(add, solid) {
       door.rotation.y = 1.9 * open;
       const baking = o.ball && o.t > 0.35;
       pump += ((baking ? 1 : 0) - pump) * (1 - Math.exp(-8 * dt));
-      const k = (0.05 + 0.2 * pump) * Math.sin(t * (baking ? 15 : 1.4));
-      lever.rotation.z = k;
-      bakeArm.rotation.z = -0.62 * k;
+      // (he waves it in, and beats time while it bakes)
+      glove.rotation.z = (0.05 + 0.13 * pump) * Math.sin((Math.floor(t * 12) / 12) * (baking ? 13 : 1.4));
       heat.material.emissiveIntensity = 0.3 + 0.75 * o.glow + 0.06 * Math.sin(t * 9);
       fire.userData.show(Math.floor(t * (6 + 5 * pump)) % 3);
       seen -= dt;
       if (o.ball && o.t > 1.24) seen = 1.6;
       stirrer.userData.see(b, !!under || lean > 0.6);
       baker.userData.see(o.ball || b, seen > 0);
-      baker.position.y = Y(620) + (seen > 0 ? 0.05 * Math.abs(Math.sin(seen * 9)) : 0);
+      baker.position.y = Y(612) + (seen > 0 ? 0.05 * Math.abs(Math.sin(seen * 9)) : 0);
       return o.glow;
     },
-    state: () => ({ door: +open.toFixed(2), lean: +lean.toFixed(2), under: hood.visible })
+    state: () => ({ door: +open.toFixed(2), lean: +lean.toFixed(2), under: !!B.balls.find(v => v.under) })
   };
 }
 const eyeRing = (x, y, r) => g => {

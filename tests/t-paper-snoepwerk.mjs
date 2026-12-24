@@ -28,13 +28,13 @@ export default async function (t) {
     let hit = false;
     for (let i = 0; i < 160 && !hit; i++) (hit = await t.ev(`(b => !!b && (${until}))(__w.focus)`)), await t.sleep(25);
     await t.ev(`__p.toyDo('snoepwerken', 'hold')`);
-    await t.ev(`__w.view.look = 9; __w.view.y = 520 - __w.view.h / 2`);
+    await t.ev(`__w.view.look = 9; __w.view.y = 496 - __w.view.h / 2`);
     await t.sleep(1300);
     ok(hit, label + ' ' + JSON.stringify(await st()));
     await shot(label);
     await t.ev(`__p.toyDo('snoepwerken', 'go')`);
   };
-  await at('2-under-the-chocolate', { x: 338, y: 440, paint: [0.4, 0, 0], air: 0.8 }, 'b.x < 246');
+  await at('2-under-the-chocolate', { x: 338, y: 440, paint: [0.4, 0, 0], air: 0.8 }, 'b.x < 232');
   await at('3-into-the-oven', { x: 470, y: 460, paint: [0, 0.5, 0], len: 1 }, `b.x > 545`);
   await at('4-it-rises', { x: 470, y: 460, paint: [0, 0, 0.5] }, `b.st === 'oven' && __w.oven.t > 0.85`);
   await at('5-the-door-pops-open', { x: 470, y: 460, paint: [0.5, 0, 0] }, `b.baked > 0 && b.x < 600`);
