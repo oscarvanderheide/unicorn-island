@@ -806,4 +806,6 @@ prehistoric, not too much detail".
   the farm's lawn, lines straight on the front row of rock, which rises there to one smooth face. The film goes close, the girls
   out of the picture, along the red way from the cave to the nest, a glow running with it; in the room a soft glow passes
   along the way every six seconds.
+  Carved, not pasted on ("its like a map glued to the wall rather than a carving in the wall"): every line is a groove in the
+  rock, shaded at its upper left, lit on its lower right lip, with the colour left in it (`carve` in `mural.js`).
 - Story point "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|ball|pumpkin`).

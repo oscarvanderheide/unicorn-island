@@ -6,7 +6,7 @@
 // the real ones (lands.js, from above, north up) drawn roughly, all in one measure: a place (x, z) of the world is at
 // ((x + 35) * 8.1 + 20, (z + 57) * 8.1 + 15). The cave, her house, the bridges and the way stand where they really are.
 // Only the mountain is seen from the side. Lines are many uneven dabs, then worn away in grains; there is no paper under
-// them: they lie straight on the cave's own wall. The dashes of the way are pieces of their own, so a glow can run along.
+// them: they are cut into the cave's own wall (carve). The dashes of the way are pieces of their own, so a glow can run along.
 import { THREE } from './kit.js';
 
 // the painting, in its own measure
@@ -499,6 +499,54 @@ function paint() {
   return p.c;
 }
 
+/** what is painted, cut into the rock (Oscar, 2026-12-24: "its like a map glued to the wall rather than a carving in the
+ *  wall"): a groove under every line, a little wider and rougher than its colour. The light comes from the upper left, so the
+ *  groove's upper left side lies in shadow and its lower right lip catches the light; the colour is left deep in it */
+function carve(c, seed, deep = 0.8) {
+  const r = dice(seed),
+    tinted = (src, col) => {
+      const t = canvas(W, H),
+        h = t.getContext('2d');
+      h.drawImage(src, 0, 0);
+      h.globalCompositeOperation = 'source-in';
+      h.fillStyle = col;
+      h.fillRect(0, 0, W, H);
+      return t;
+    },
+    // (the groove: the line thickened, its edge chipped)
+    groove = canvas(W, H),
+    q = groove.getContext('2d');
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * 6.283,
+      d = 1.2 + r() * 1.6;
+    q.drawImage(c, Math.cos(a) * d, Math.sin(a) * d);
+  }
+  q.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 9000; i++) {
+    q.globalAlpha = 0.25 + r() * 0.5;
+    q.beginPath();
+    q.arc(r() * W, r() * H, 0.6 + r() * 1.6, 0, 7);
+    q.fill();
+  }
+  const out = canvas(W, H),
+    g = out.getContext('2d'),
+    light = tinted(groove, '#fff3d6'),
+    dark = tinted(groove, '#5d4029'),
+    floor = tinted(groove, '#8a6644');
+  g.globalAlpha = 0.85;
+  g.drawImage(light, 2.6, 3.4);
+  g.globalAlpha = 1;
+  g.drawImage(dark, 0, 0);
+  // (the bottom of the groove, away from its shaded side)
+  const f = floor.getContext('2d');
+  f.globalCompositeOperation = 'destination-in';
+  f.drawImage(groove, 3, 4);
+  g.drawImage(floor, 0, 0);
+  g.globalAlpha = deep;
+  g.drawImage(c, 0.8, 1);
+  return out;
+}
+
 // the way as dashes: each its middle, its direction, and how far along the way it is (0 to 1)
 const way = along(WAY),
   far = [0];
@@ -562,8 +610,8 @@ export function mural(wide = 3.1) {
       [1, 1],
       [-1, 1]
     ]) {
-      const x = m[0] + d[0] * s * 23 - d[1] * t * 13,
-        y = m[1] + d[1] * s * 23 + d[0] * t * 13;
+      const x = m[0] + d[0] * s * 25 - d[1] * t * 18,
+        y = m[1] + d[1] * s * 25 + d[0] * t * 18;
       pos.push(...at(x / W, y / H), 0.004);
       uv.push(x / W, 1 - y / H);
       tint.push(1, 1, 1);
@@ -608,8 +656,8 @@ export function mural(wide = 3.1) {
     draw() {
       if (drawn) return;
       drawn = true;
-      coal.image = paint();
-      red.image = paintWay();
+      coal.image = carve(paint(), 41, 0.9);
+      red.image = carve(paintWay(), 42, 0.95);
       for (const t of [coal, red]) {
         t.dispose();
         t.needsUpdate = true;
