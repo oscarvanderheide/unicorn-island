@@ -215,6 +215,25 @@ Each step can be played, and the story can be finished after each one.
    folds up under the girls. Left for step 3: his secret thought, the surprise and the light that go with it. The garden, its
    stair and the rainbow tree stay: rainbow fruit is asked for on other islands.
 3. **The high point:** up, star, dark, surprise, fall. Until the train is there, the cake folds up under them to bring them down.
+   The beats and their shots (cake front = the camera looks north, as the square's own does; seconds count from the pop):
+
+   | When | What happens | The shot | Who stands where, and how they get there |
+   | --- | --- | --- | --- |
+   | the lift | evening falls; the lamps on the cake, the bunting and the houses go on; a layer at a time up | as it is now | as it is now |
+   | hers | the star is pulled out of the icing, three pulls, threads of icing; a tap is a tug too; after 8 s her sister tugs once and waits | cake front, close on the top | she walks to the star's left, her sister to its right, the baby in front on the right |
+   | 0 | pop: the star over her head | the same, then it glides out until the whole cake and both houses are in it | they stay |
+   | 2.4 | the lamps go out: houses, bunting, then the layers from the bottom up; two seconds of dark | wide, cake front | they stay |
+   | 7 | mama in stars, she opens her wings; the baby thinks of her with the star in its place | a cut in the dark: low behind them, out to the castle | side by side, their backs to us |
+   | 23 | the star round the baby's neck | a cut in the dark: cake front, close | the baby left, then she, then her sister |
+   | 25 | the star lights up; its light runs down the layers, over the bunting, into the houses | glides out to wide | they stay |
+   | 29 | surprise: everybody jumps out from behind the houses and the cake; drums, confetti | wide, still | the guests to the right of the cake and by the table; the gummy bear came over to the left in the dark |
+   | 33 | three hats come down on ribbons, the one with the hole over the horn | glides to the top, close | they look up, then at each other |
+   | 38 | the baby stretches, looks for wings, leaps, hangs, falls | as in `mamafly.js` | off to the left |
+   | 49 | against the gummy bear's belly and into a bowl of cream | a cut as she falls: the ground on the left | the bear behind the bowl, in front of the table |
+   | 52 | the cake folds up under the girls; she walks to the bowl: the helicopter, the thinking, the witch; then it is morning | as it is now | her girl and her sister left of the bowl |
+
+   For the story afterwards: the star is worn, the baby has fallen (`babyFell`), the second film sets `sawMama`, and only then does
+   the parrot come for the oar.
 4. **The train.**
 5. **The sweet works, the cloud wood, the paper works,** one at a time, each with its old things going.
 6. **The bay's cubs, who hides where, the north shore.** Then `independent-playtesting`, with this plan kept away from the player.
