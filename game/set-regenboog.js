@@ -969,7 +969,7 @@ export default {
           pad: 0,
           ax: PAL[0],
           az: PAL[1] - 0.3,
-          fx: 0.15,
+          fx: 0.4,
           fz: 0.2,
           lag: 0.8,
           span: 9.4,

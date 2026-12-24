@@ -217,17 +217,19 @@ export function biscuitGate(S) {
     crust = paper('#ffcf80');
   // (from shore to shore, its ends at the water's edge: round its west end she could walk past the doors, Oscar 2026-12-18 "i can walk all the way to the
   // left to go around the sort of yellowish wall and allows me to skip the gate")
-  for (const [x0, x1] of [
+  // (each side sinks into the ground while she walks close along the inside of it: it hid her there, from the camera's side)
+  const walls = [
     [-26.8, -4.75],
     [4.75, 19.9]
-  ])
-    root.add(
+  ].map(([x0, x1]) => {
+    const g = group(0, 0, 0, stage);
+    g.add(
       slab(
         [
-          [X + x0, Z - 1.75],
-          [X + x1, Z - 1.75],
-          [X + x1, Z - 0.95],
-          [X + x0, Z - 0.95]
+          [x0, -1.75],
+          [x1, -1.75],
+          [x1, -0.95],
+          [x0, -0.95]
         ],
         1.55,
         1.55,
@@ -235,6 +237,8 @@ export function biscuitGate(S) {
         brick
       )
     );
+    return g;
+  });
   // The whole accessible shoreline fits inside the clearing. No route round a hinge.
   const wall = (x, z, w, d) => S.wall(X + x, Z + z, w, d);
   wall(-17.5, -0.25, 15.5, 1.98);
@@ -668,11 +672,19 @@ export function biscuitGate(S) {
     if (!gear.biscuitOpen && !gear.cubsHome && !gear.metCub) opening = 0;
     // After crossing, lower only the foreground scenery as the camera moves over it.
     // The family stays in the square. Reverse the same motion on the walk back.
-    const target = S.flying() ? 0 : ease((oz - girl.z - 1.8) / 4.5);
+    // Away from the doors they stay down till she is at the wall: up, they stood right before the lens and hid her.
+    const aside = ease((Math.abs(girl.x - ox) - 3) / 3),
+      target = S.flying() ? 0 : ease((oz - girl.z - 1.8 + 1.2 * aside) / (4.5 - 3.3 * aside));
     cutaway += (target - cutaway) * (1 - Math.exp(-7 * dt));
     // These high cards sit between the grove and the lens in a tall window.
     clouds.visible = cutaway < 0.5;
     wings.position.y = leaves.position.y = -8.5 * cutaway;
+    walls.forEach((w, i) => {
+      const along = i ? girl.x - ox : ox - girl.x,
+        close = !S.flying() && along > 3.2 && girl.z < oz && girl.z > oz - 8;
+      w.position.y += ((close ? -1.65 : 0) - w.position.y) * (1 - Math.exp(-6 * dt));
+      w.visible = w.position.y > -1.6;
+    });
     // Keep the bay in the scene on both sides of the doorway, including on the way back, and the family on the square.
     if (girl.z < oz - 23 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
       landed = false;
