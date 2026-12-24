@@ -1092,7 +1092,7 @@ export default {
       bow: [-27.4, 35.4],
       square: [SQ[0] - 1.6, SQ[1] + 2.2],
       bear: [BEAR[0] - 1.6, BEAR[1] + 1.2],
-      table: [TABLE[0] + 0.3, TABLE[1] + 1.2],
+      table: [TABLE[0] - 1.9, TABLE[1] + 0.62],
       lawn: [SQ[0], 23.6],
       shop: [-2.4, 9.6],
       westbend: [-18.2, 17.2],

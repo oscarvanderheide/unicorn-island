@@ -233,7 +233,7 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
       }
     return card(pts, 0.02, cloth, whiteEdge);
   };
-  at(hang(W + 0.01, 9), 0, H + 0.01, D + 0.01);
+  const front = at(hang(W + 0.01, 9), 0, H + 0.01, D + 0.01);
   for (const s of [-1, 1]) at(hang(D, 2), s * (W + 0.01), H + 0.01, 0).rotation.y = Math.PI / 2;
 
   const things = [];
@@ -253,12 +253,16 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
       name
     );
   };
-  if (have.sweets) thing('feestsnoep', SWEETS, 0.86, -1.0, -0.05, () => sfx.squeak());
-  if (have.balloons) thing('feestballonnen', BALLOONS, 1.35, 0.66, -0.16, () => sfx.squeak());
-  if (have.present) thing('cadeautje', PRESENT, 0.44, 1.12, 0.1, () => sfx.rustle());
-  thing('feesthoed1', hat('#4fa3d8', '#ffe08a'), 0.42, -0.42, 0.12, () => sfx.note(523));
-  thing('feesthoed2', hat('#f2ca62', '#e98fb0'), 0.38, -0.08, 0.16, () => sfx.note(587));
-  thing('feesthoed3', hat('#8fd0c2', '#fbf5ea', true), 0.38, 0.3, 0.14, () => sfx.note(659));
+  if (have.sweets) thing('feestsnoep', SWEETS, 0.86, -1.05, -0.08, () => sfx.squeak());
+  if (have.balloons) thing('feestballonnen', BALLOONS, 1.5, 0.93, -0.2, () => sfx.squeak());
+  if (have.present) thing('cadeautje', PRESENT, 0.44, 1.2, 0.08, () => sfx.rustle());
+  // (the hats big, at the front edge, the one for a horn in the middle: they say who the party is for)
+  thing('feesthoed1', hat('#4fa3d8', '#ffe08a'), 0.66, -0.46, 0.2, () => sfx.note(523));
+  thing('feesthoed3', hat('#8fd0c2', '#e98fb0', true), 0.8, 0.12, 0.24, () => sfx.note(659));
+  thing('feesthoed2', hat('#f2ca62', '#e98fb0'), 0.66, 0.68, 0.2, () => sfx.note(587));
+  // (a tap on the cloth: she comes and stands at its end, never in front of the hats)
+  const [ax, az] = S.at([x - W - 0.45, z + 0.62]);
+  S.tap(front, () => S.walkThen(ax, az, () => {}, 0.3), 'feesttafel');
 
   return {
     state: () => ({ things: things.length, hopping: things.filter(q => q.t > 0).length }),

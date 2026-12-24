@@ -23,7 +23,7 @@ export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
-  ok(await t.ev(`__p.storyPoint('Candy island: the town, the doors open')`), 'story point');
+  ok(await t.ev(`__p.storyPoint('Candy island: ${part === 'ride' ? 'the parrot and the drums' : 'the town, the doors open'}')`), 'story point');
   await t.sleep(3000);
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
   await t.sleep(2500);
@@ -73,7 +73,8 @@ export default async function (t) {
     ok((await cake()).jokes === 2, 'and that was no tap');
   }
   if (part === 'ride') {
-    await t.ev('__p.gear().sawMama = true; __p.gear().babyFell = true; __p.gear().star = "worn"');
+    await t.ev(`(P => __p.placeAt(P[0], P[1]))(__p.places('regenboog').square)`);
+    await t.sleep(1500);
     ok(await t.ev('__p.mount()'), 'she rides her unicorn');
     await t.sleep(600);
     await t.ev(`__p.tap('vouwtaart')`);
@@ -121,7 +122,7 @@ export default async function (t) {
     ok(await until(q => q.thinks), 'and he thinks of the star');
     await t.sleep(1200);
     await shot('d-found');
-    await t.ev(`__p.placeAt(${P.table[0]}, ${P.table[1] + 0.8})`);
+    await t.ev(`__p.placeAt(${P.table[0]}, ${P.table[1]})`);
     await t.sleep(2000);
     await shot('e-table');
     for (const n of ['feestsnoep', 'feestballonnen', 'cadeautje', 'feesthoed3']) await t.ev(`__p.tap('${n}')`);

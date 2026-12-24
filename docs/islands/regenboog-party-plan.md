@@ -208,7 +208,7 @@ Each step can be played, and the story can be finished after each one.
    every gap is wider than the largest sweet (a full star, 37 across). When adding a machine, let a full star and a long sweet
    go down all 16 ways the planks can lie.
 2. **The square:** flat cake, joke, bear, table. The places not yet built have their things on the table already.
-   Built 2026-12-24 (`game/foldcake.js`, `partytable.js`; test `tests/t-paper-square.mjs`), not yet on the test address. The old
+   Built (`game/foldcake.js`, `partytable.js`; test `tests/t-paper-square.mjs`), not yet on the test address. The old
    cake, its slide, the bubble lift, the bear's sweets and the room in the cake are gone with it, so the star film
    (`mamafly.js`) already plays on the folding cake, or the story could not be finished. The way up and down is a plain
    stand-in for step 3: a second tap on the bear, he lifts all three on, a layer opens at a time; after the film the cake
