@@ -79,6 +79,8 @@ A running gag: one man in a green coat who tries to hide on every island, and do
   - **Meadow**: in the thick of the corn, stalks all round him, beside the way through. Nobody sees him until she passes: the stalks before
     her bow down and he does not. Arms along his sides, as thin as he can, a cob on his hat.
   - **Forest**: in between the pines behind the beech's clearing, one of them partly in front of him, a tree, his hands together over his head for its top.
+  - **Village**: one of the big flowers beside the greenhouse, on a real heap of earth in the back row. That heap is his: nothing
+    can be planted in it.
   - Elsewhere, until his way of hiding there is chosen: behind a heap of that island's own stuff, with his binoculars.
 - **What he does**: he looks left and right whether anybody sees him. When she comes close he shuts his eyes, so nobody can. A
   tap: he peeps with one eye and shuts it again, the same everywhere. Nothing counts him, nothing is saved, the story does not need him.

@@ -31,18 +31,6 @@ const bumps = (g, cols, n, y0) => {
   }
 };
 const HEAPS = {
-  // a round bush with leaves
-  dorp: g => {
-    bumps(g, ['#6F9A5E', '#7FAA6A', '#628E55'], 5, 50);
-    piece(g, '#7FAA6A', E(110, 92, 100, 26));
-    for (const [x, y] of [
-      [60, 60],
-      [118, 46],
-      [160, 70],
-      [92, 84]
-    ])
-      ink(g, '#A3C98A', E(x, y, 8, 4, 0.6));
-  },
   // a heap of sand with a shell and a little spade stuck in it
   strand: g => {
     piece(g, '#EAD39C', U(E(110, 86, 104, 34), E(110, 60, 70, 40)));
@@ -102,6 +90,8 @@ export function watcher(S, kind, x, z) {
     frame = 0;
   f.x = x;
   f.z = z;
+  // (up on his heap of earth)
+  if (kind === 'dorp') f.sink = -0.1;
   if (heap) {
     // (a little behind his heap, so from the camera it is in front of his legs; his eyes just over it)
     f.z = z - 0.14;

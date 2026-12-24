@@ -317,7 +317,6 @@ const HIDES = {
         ]
       ]
     });
-    piece(g, '#8d6748', U(E(70, 184, 44, 9), E(58, 180, 20, 9)));
   },
   // the castle: a clipped bush in a pot, a ball of box on his hat and on each hand
   kasteel(g, eyes) {
@@ -377,7 +376,7 @@ const PAD_X = 72,
   // (how tall he is beside the girls, as he was when he fell out of a tree)
   TALL = 1.15;
 // (the islands where his way of hiding is chosen; on the others he still sits behind his heap)
-const CHOSEN = ['bos', 'wei'];
+const CHOSEN = ['dorp', 'bos', 'wei'];
 /** his card for island `kind`, or null where he only sits behind his heap */
 export const hidingMan = kind =>
   CHOSEN.includes(kind) && {

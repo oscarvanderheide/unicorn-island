@@ -950,7 +950,7 @@ const atCastle = (x, z) => [ORIGIN.kasteel[0] + x, ORIGIN.kasteel[1] + z];
 /** build one set at its place in the world */
 /** where the birdwatcher hides on each island (the world's measure; watcher.js) */
 const WATCH = {
-  dorp: [-22.9, 7.9], // (the park, on the duck pond's near bank at its south-west)
+  dorp: [-4.95, 16.75], // (one of the heaps of earth for the big flowers: `taken` in set-dorp.js, keep the two the same)
   bos: [-1.55, -43.7], // (in between the pines behind the beech's clearing, one of them partly in front of him)
   wei: [41.15, 2.63], // (in the thick of the corn beside the way through: the stalks bow down as she passes, and he does not)
   strand: [50.35, 38.35], // (at the big dune's foot, beside the sandpipers he watches)
