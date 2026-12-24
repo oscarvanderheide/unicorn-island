@@ -246,7 +246,7 @@ const NUMBERS = Array.from({ length: 10 }, (_, k) => {
     w,
     h: 100,
     frames: 1,
-    size: 0.34,
+    size: 0.46,
     thing: true,
     draw(g) {
       const strokes = r =>
@@ -678,6 +678,8 @@ export function crossing(S, c, SP, mid, spots, ways) {
   // where she may hide (hideIn)
   let hides = [];
   const COUNT = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319]; // ten notes up: one, two, three ... ten
+  // (seconds from one number to the next: slow enough to count along)
+  const BEAT = 0.62;
   // where she counts: just in front of the trunk's roots, which reach about 0.8 out (at 0.62 her feet stood in them)
   const SPOT = [cx, cz + 1.02];
   const numbers = NUMBERS.map((spec, k) => {
@@ -690,7 +692,7 @@ export function crossing(S, c, SP, mid, spots, ways) {
   const count = t => {
     const head = t !== null && S.head(girl);
     numbers.forEach((f, k) => {
-      const age = head ? (t - 0.5 - k * 0.45) / 1.1 : -1;
+      const age = head ? (t - 0.5 - k * BEAT) / 1.25 : -1;
       f.g.visible = age > 0 && age < 1;
       if (!f.g.visible) return;
       const side = k % 2 ? 1 : -1;
@@ -707,9 +709,9 @@ export function crossing(S, c, SP, mid, spots, ways) {
     shot: null,
     step() {}
   };
-  // while her sister comes running, and then close on her at the trunk: where her sister goes is not seen
+  // while her sister comes running, and a little nearer while she counts: she is seen whole, with the numbers over her head
   const MEET = { span: 6.4, tall: 5, rise: 0.2, riseTall: 0.3, ly: 0.5, min: 4, fx: 1, fz: 1, lag: 1, dof: 1, range: 1.6 },
-    CLOSE = { span: 2.5, tall: 1.8, rise: 0.05, riseTall: 0.12, ly: 0.12, min: 1.7, fx: 1, fz: 1, lag: 1, dof: 1.2, range: 1 };
+    COUNTING = { ...MEET, span: 6.8, tall: 4.6, rise: 0.14, riseTall: 0.24, ly: 0.68, dof: 0.6, range: 4 };
   // beside the beech, where her sister stands before she runs off and after she is found
   const BESIDE = [cx + 1.0, cz + 0.55];
   const zs = () => (mine(S, me) ? S.zus() : null);
@@ -1041,8 +1043,8 @@ export function crossing(S, c, SP, mid, spots, ways) {
           z.face = -1;
           z.hopV = 2;
           sfx.giggle();
-          countToy.shot = CLOSE;
-          countToy.rate = 2.2;
+          countToy.shot = COUNTING;
+          countToy.rate = 1.4;
           me.mode = 'count';
           me.t = 0;
         }
@@ -1050,7 +1052,7 @@ export function crossing(S, c, SP, mid, spots, ways) {
         girl.poseName = 'hide';
         count(me.t);
         COUNT.forEach((hz, k) => {
-          const at = 0.5 + k * 0.45;
+          const at = 0.5 + k * BEAT;
           if (me.t >= at && me.t - dt < at) sfx.note(hz);
         });
         me.out = 0;
@@ -1066,7 +1068,7 @@ export function crossing(S, c, SP, mid, spots, ways) {
             hides[me.at].ready?.();
           }
         }
-        if (me.t >= 5.7 && me.gone) {
+        if (me.t >= 1.2 + 10 * BEAT && me.gone) {
           if (S.playing() === countToy) S.stopPlay();
           girl.view = 'front';
           girl.poseName = null;
