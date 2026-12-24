@@ -960,8 +960,7 @@ const WATCH = {
   wei: [41.15, 2.63], // (in the thick of the corn beside the way through: the stalks bow down as she passes, and he does not)
   strand: [71.6, 35.05], // (beside the swimmers' green parasol, a parasol too; his towel is with theirs in set-strand.js)
   regenboog: [169.15, 69.73], // (the gap in the row of candy canes behind the flamingos' pond: set-regenboog.js)
-  // (on the north path by the lake, watching the swans)
-  kasteel: atCastle(1.85, 2.32),
+  kasteel: atCastle(10.7, -12.5), // (a clipped bush in a pot beside the one the rose keeper clips)
   sneeuw: [16.4, -100.6] // (among the penguins: from here he waddles along with them)
 };
 /** where her sister hides on each island, in hide and seek (seek.js; the forest has its own round at the beech): three

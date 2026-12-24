@@ -28,7 +28,7 @@ export default async function (t) {
     await t.shot(`tmp-shots/watch-${s}-tap.png`);
     ok((await t.ev(`__p.watcher('${s}')`)).found === 1, `${s}: a tap reaches him`);
     if (s !== 'dorp') continue;
-    // one man: while he is out of a tree, his heap stands empty
+    // one man: while he is out of a tree, his hiding place stands empty
     await t.ev(`__p.drop('vogelaar')`);
     await t.sleep(1500);
     const out = await t.ev(`__p.fallen().some(o => o.kind === 'vogelaar')`);

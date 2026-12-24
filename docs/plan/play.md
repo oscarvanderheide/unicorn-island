@@ -87,7 +87,7 @@ A running gag: one man in a green coat who tries to hide on every island, and do
     out. A tap, and he lifts it a little to peep. A towel lies in his shade.
   - **Snow**: a penguin among the penguins, arms flat along his sides, a white bib and a paper beak. He waddles after them, his
     whole body rocking left and right, stands beside one as if he belongs, and goes on to the next.
-  - Elsewhere, until his way of hiding there is chosen: behind a heap of that island's own stuff, with his binoculars.
+  - **Castle**: a clipped bush in a pot beside the one the rose keeper clips, a ball of box on his hat and one on each hand.
 - **What he does**: he looks left and right whether anybody sees him. When she comes close he shuts his eyes, so nobody can. A
   tap: he peeps with one eye and shuts it again, the same everywhere. Nothing counts him, nothing is saved, the story does not need him.
 - He is also the man who now and then tumbles out of a shaken tree. While he is out (dazed, waving, running off) his hiding place is
