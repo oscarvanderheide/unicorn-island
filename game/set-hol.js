@@ -1039,7 +1039,9 @@ export default {
     let taking = false,
       glowT = 0,
       // (part 5: her sister strolls in meanwhile)
-      sisterIn = () => {};
+      sisterIn = () => {},
+      // (part 5: the last gate's petals folded shut again, until the drawing is seen)
+      shut = false;
     nestEgg.act = tick => {
       nestEgg.setFrame(0);
       nestEgg.tilt = Math.sin(tick * 0.5) * 0.05;
@@ -1335,7 +1337,7 @@ export default {
           (y - wall.tall / 2) * 0.75 -
           0.14 * ease((k - 0.75) / 0.25) +
           0.012 * Math.sin(actT * 2.3),
-        1.95
+        2.4
       );
       lookToy.shot.rise = 0.04;
       lookToy.shot.dof = 0;
@@ -1346,12 +1348,12 @@ export default {
       red = 0;
     const lookingClose = () =>
       (act === 'film' && actT > F.eyes - 0.4 && actT < F.back) || (act === 'own' && actT > 0.4 && actT < 10.2);
-    // (the way turns red piece by piece as the eyes go along it, then the egg, then the baby; then a moment to look)
+    // (the way turns red piece by piece as the eyes go along it, then the egg; then a moment to look)
     const eyes = (from, to2) => {
-      const end = to2 - 3.6,
+      const end = to2 - 2.6,
         k = ease((actT - from - 1.3) / (end - from - 1.3));
       through(k);
-      red = k + 0.5 * Math.max(0, Math.min(1, (actT - end) / 3.4));
+      red = k + 0.15 * Math.max(0, Math.min(1, (actT - end) / 1));
     };
     // the film's beats, in seconds: the two of them before it, then through their eyes along the red way to the top, back to the
     // two of them (glad: there it must go!), the pumpkin on the bridge, and no idea what to do about it
@@ -1367,13 +1369,31 @@ export default {
       actT = 0;
       leg = 0;
     };
+    // Nobody leaves with the egg before the drawing is seen: else she stands at the pumpkin without knowing where to go. The
+    // flower's petals fold shut behind her sister (`shut`), and open again after the look. The gap itself holds the girl from
+    // the moment she takes the egg (`held`), not her sister, who still has to come in
+    let held = false;
+    const hold = () => {
+      const x = girl.x - wx0;
+      held =
+        opened[2] && !!S.zus() && fresh() && (taking || S.quest.stage === 'ei') && x > (held ? GX[2] : GX[2] + 0.6);
+      shut = held && mine(S, me) && S.zus().x - wx0 > GX[2] + 0.7;
+      if (opened[2]) walls[2][2] = held ? 0.26 : 0;
+    };
     /** her sister walks along these spots; true once she is at the last */
     const follow = (q, spots, dt, v) => {
+      const w = walls[2][2];
+      if (opened[2]) walls[2][2] = 0;
       if (leg < spots.length && run(q, ...spots[leg], dt, v)) leg++;
+      walls[2][2] = w;
       return leg >= spots.length;
     };
     sisterIn = () => {
-      if (fresh() && come(S, me, S.at([7.0, 0.2]))) to('in');
+      const q = fresh() && come(S, me, S.at([7.0, 0.2]));
+      if (!q) return;
+      to('in');
+      // (inside already: on to her spot, not back to the opening first)
+      if (q.x - wx0 > 9) leg = 2;
     };
     const lookNow = () => {
       if (S.playing() || going || taking) return;
@@ -1402,8 +1422,10 @@ export default {
       if (S.where() !== 'hol') {
         act = null;
         going = false;
+        held = shut = false;
         return;
       }
+      hold();
       wall.draw();
       const was = actT;
       actT += dt;
@@ -1416,7 +1438,7 @@ export default {
       if (act && !looking && !mine(S, me)) act = null;
       if (!act) {
         // (her sister comes after her, once the egg is hers and she is in this room)
-        if (wanted() && !S.playing() && !taking && girl.x > S.at([9.7, 0])[0]) {
+        if (wanted() && !S.playing() && !taking && girl.x > S.at([GX[2] + 0.6, 0])[0]) {
           sisterIn();
         }
         return;
@@ -1445,13 +1467,13 @@ export default {
           (sfx.giggle || sfx.peep)();
         }
         if (at(1.2)) q.poseName = null;
-        if (at(3.0)) q.poseName = 'wacht';
-        if (at(4.4)) {
+        if (at(3.2)) q.poseName = 'wacht';
+        if (at(6.2)) {
           q.poseName = 'wijs';
           q.hopV = 1.6;
           sfx.peep();
         }
-        if (actT > 6.0) to('call');
+        if (actT > 7.8) to('call');
       } else if (act === 'away') {
         // out through the opening, and only behind it out of the picture
         if (follow(q, OUT_WAY, dt, 2.0)) {
@@ -1469,6 +1491,8 @@ export default {
           q.hopV = 1.7;
           (sfx.hello || sfx.peep)();
         }
+        // (she wants to go: not yet! Come and look first)
+        if (shut && !S.playing() && !going && actT > 2.7 && girl.x - wx0 < GX[2] + 1.2) to('call');
         if (!S.playing() && !going && Math.hypot(girl.x - q.x, girl.z - q.z) < 1.25) lookNow();
       } else if (act === 'film') {
         if (S.playing() !== lookToy) {
@@ -1808,10 +1832,11 @@ export default {
           heart.scale.setScalar(Math.max(0.01, oe));
         }
         // the gates, and the light in each open gap; the daylight at the way out breathes
+        const isOpen = i => opened[i] && !(i === 2 && shut);
         for (let i = 0; i < 3; i++) {
-          open[i] += ((opened[i] ? 1 : 0) - open[i]) * Math.min(1, dt * 3.5);
+          open[i] += ((isOpen(i) ? 1 : 0) - open[i]) * Math.min(1, dt * 3.5);
           gateGlow[i].material.opacity = open[i] * (0.24 + 0.07 * Math.sin(time * 1.6 + i));
-          gateGlow[i].hit.position.y = opened[i] ? 1.2 : -50;
+          gateGlow[i].hit.position.y = isOpen(i) ? 1.2 : -50;
         }
         for (const q of shrooms) {
           if (q.t > 1.6) continue;
@@ -1823,12 +1848,12 @@ export default {
         }
         // (the two petals, open, are walls: she could walk through them up and down the screen. Oscar, 2026-12-22)
         if (
-          opened[2] &&
+          isOpen(2) &&
           petalWalls[0][0] > 100 &&
           !(Math.abs(girl.x - at(7.5, 0, 0)[0]) < 1.1 && Math.abs(Math.abs(girl.z - at(0, 0, 0)[2]) - 1.2) < 0.45)
         )
           for (const w of petalWalls) w[0] = at(7.53, 0, 0)[0];
-        if (!opened[2]) for (const w of petalWalls) w[0] = 999;
+        if (!isOpen(2)) for (const w of petalWalls) w[0] = 999;
         daylight.material[0].opacity = 0.62 + 0.12 * Math.sin(time * 1.2);
         vines.position.y = open[0] * 2.3;
         door.position.y = -open[1] * 2.6;
@@ -1858,7 +1883,9 @@ export default {
             muralT: actT,
             zusAt: S.zus() && S.zus().out ? [S.zus().x - wx0, S.zus().z - wz0] : null,
             wonders: dotsHer.on(),
-            taking
+            taking,
+            shut,
+            held
           })
         }
       },

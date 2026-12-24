@@ -7649,8 +7649,8 @@ const STORY_POINTS = [
       ['The drawbridge: the keeper lets her', { stage: 'zoek', gear: { sawCave: true }, at: ['dorp', 'gate'] }],
       ['The forest asleep: the harpist', { stage: 'zoek', at: ['bos', 'start'] }],
       ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'crossing'] }],
-      ['The egg found, in its cave', { stage: 'ei', at: ['hol', 'start'], seen: ['ei'] }],
       ['The drawing on the cave wall: the way to the mountain', { stage: 'ei', at: ['hol', 'nest'], seen: ['ei'] }],
+      ['The egg found, on her way out of its cave', { stage: 'ei', gear: { sawMural: true, sawPumpkin: true }, at: ['hol', 'start'], seen: ['ei'] }],
       ['The witch, with the egg (meeting her)', { stage: 'ei', at: ['bos', 'witch'], seen: ['ei'] }],
       [
         'The witch met: nothing found yet',

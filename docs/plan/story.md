@@ -719,16 +719,18 @@ answer. In the cave, after the egg, the sister goes to a wall with a very rough 
   walking up to her sister, or a tap on her or the drawing, starts the film (26 s): the two before it, then through their eyes
   along the way to the mountain's top, both glad; then one bubble with the pumpkin on the bridge, then "..." over each. Her
   sister walks out through the opening, never through the rock beside it.
-  `S.gear.sawMural` and `sawPumpkin` are kept, both forgotten at a new dream. A girl who walks out past it misses nothing she
-  needs: coming back, her sister comes again, until the witch is met. A tap on the drawing later is a shorter look of her own.
+- **Nobody leaves with the egg before the drawing is seen**, or she would stand at the pumpkin without knowing where to go: once
+  her sister is in, the flower's petals fold shut over the opening (`shut`, `held`), and they open again after the film. When the
+  girl goes there meanwhile, her sister hops and beckons again.
+  `S.gear.sawMural` and `sawPumpkin` are kept, both forgotten at a new dream. A tap on the drawing later is a shorter look of her own.
 - **The fortune teller** shows the witch from then on (`nextHints`).
 - **The drawing itself**: carved lines in earth brown, without hands: the real shores in one measure, the cave and bridges where
   they are, the mountain only on the meadow's east end. Every line is a groove, shaded at its upper left, lit on its lower
   right lip (`carve`). The baby unicorn is right of the mountains: the girls' own baby (`figures.js`) as a carved outline with a
   dot eye and a smile. Never a dark silhouette with a pale eye: that is creepy.
 - **Faint until they look** (`FAINT`, `CLEAR`, `light`): in this room the egg is what matters, so the drawing is hardly seen. Only in the
-  film it becomes clearer, still soft and never bright, and the way turns red piece by piece as their eyes go along it, then the egg in the nest, then the
-  baby. After it all fades again. Nothing on it is red or glows at any other time.
+  film it becomes clearer, still soft and never bright, and the way turns red piece by piece as their eyes go along it, then the egg in the
+  nest. The baby stays brown. After it all fades again. Nothing on it is red or glows at any other time.
 - **The wall** is cut paper: pieces in slightly different sands over its whole width, the drawing on top, thicker plates and a
   brow of rock round it, moss, fallen stones. Not a painted or bumpy rock: that is too realistic for this game.
 - Story point "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|egg|walk|ball|pumpkin`).

@@ -31,6 +31,13 @@ export default async function (t) {
     await t.sleep(420);
     await t.shot('tmp-shots/mural-2call2.png');
     ok(!(await t.ev('__p.info().playing')), 'she herself is free meanwhile');
+    // no way out before it is seen: she walks at the opening, on her own feet
+    ok((await hol()).shut, 'the petals are shut behind her sister');
+    await t.ev(`__p.keys(['a'])`);
+    await t.sleep(3500);
+    await t.shot('tmp-shots/mural-2shut.png');
+    await t.ev(`__p.keys([])`);
+    ok((await hol()).held && !(await t.ev('__p.info().playing')), 'and she cannot leave');
     const [x, y] = await t.ev(`__p.screen('muurtekening')`);
     await t.click(x, y);
     ok(await until(`__p.toy('hol').mural === 'film'`, 8), 'a tap on the drawing: she walks up, and they look');
@@ -54,6 +61,7 @@ export default async function (t) {
     await t.sleep(900);
     await t.shot('tmp-shots/mural-9away2.png');
     ok(await until(`!__p.toy('hol').mural`, 10), 'her sister is out through the opening');
+    ok(!(await hol()).shut && !(await hol()).held, 'the petals are open again');
     const g = await t.ev('__p.gear()');
     ok(g.sawMural && g.sawPumpkin, 'both kept');
     await t.sleep(4000);

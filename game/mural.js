@@ -286,10 +286,9 @@ function baby(g, x, y, k, col) {
   g.restore();
 }
 
-/** what turns red under their eyes: the way, the egg in its nest, the baby */
-function wayAndWho(p, col) {
+/** what turns red under their eyes: the way, and the egg in its nest */
+function wayAndEgg(p, col) {
   for (const { a, b, m } of dashes) p.line([a, m, b], 15, col);
-  baby(p.g, 1206, 244, 1.27, col);
   p.g.fillStyle = col;
   p.g.beginPath();
   p.g.ellipse(1112, 100, 13, 18, 0, 0, 7);
@@ -492,8 +491,9 @@ function paint() {
     8
   );
   p.wear(0.14, 26);
-  // (the way, the egg and the baby in the same brown: they turn red only while somebody looks, paintRed)
-  wayAndWho(p, COAL);
+  // the baby, always brown; the way and the egg too, until somebody looks (paintRed)
+  baby(p.g, 1206, 244, 1.27, COAL);
+  wayAndEgg(p, COAL);
   return p.c;
 }
 
@@ -570,10 +570,10 @@ const LONG = far[far.length - 1],
   });
 function paintRed() {
   const p = pigment(5);
-  wayAndWho(p, RED);
+  wayAndEgg(p, RED);
   return p.c;
 }
-// the red pieces: each dash, then the egg, then the baby, by when they light up; four corners each, in the painting's measure
+// the red pieces: each dash, then the egg, by when they light up; four corners each, in the painting's measure
 const PIECES = [
   ...dashes.map(({ k, m, d }) => ({
     k: k * 0.97,
@@ -584,10 +584,7 @@ const PIECES = [
       [-1, 1]
     ].map(([s, t]) => [m[0] + d[0] * s * 25 - d[1] * t * 18, m[1] + d[1] * s * 25 + d[0] * t * 18])
   })),
-  ...[
-    [1.06, 1088, 72, 1136, 128],
-    [1.2, 1200, 244, 1490, 505]
-  ].map(([k, x, y, u, v]) => ({
+  ...[[1.06, 1088, 72, 1136, 128]].map(([k, x, y, u, v]) => ({
     k,
     c: [
       [x, y],
@@ -602,7 +599,7 @@ const PIECES = [
  *  nothing behind it, so put it just before a flat wall. draw(): paint it (once, when somebody comes into the cave: it is
  *  a lot of dabs). at(u, v): a place in it (0 to 1, from its top left) in the group's measure; onWay(k): the same for a
  *  place on the way. light(show, k): `show` 0 to 1 how clearly the drawing is seen (FAINT when nobody looks: the egg is what
- *  matters in that room), k how far the red has come along the way (0 none, 1 the nest, 1.06 the egg, 1.2 the baby) */
+ *  matters in that room), k how far the red has come along the way (0 none, 1 the nest, 1.06 the egg) */
 export function mural(wide = 3.875) {
   const k = wide / W,
     tall = H * k,
