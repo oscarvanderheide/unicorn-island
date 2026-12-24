@@ -95,3 +95,7 @@ How the toys and the films work, and why: [regenboog-party-plan.md](regenboog-pa
 foot), `t-paper-party`, `t-paper-partytrain`, `t-paper-sweetroad`, `t-paper-cloudwood`, `t-paper-paperworks`, `t-paper-baycubs`.
 
 Earlier versions: [history/regenboog.md](../history/regenboog.md).
+
+## Sound effects
+
+The parrot, the alpacas and the flamingos have recorded sounds of their own during their tricks (`game/recordings.js`). The parrot still plays the drum pattern itself.

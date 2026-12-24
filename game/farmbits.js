@@ -278,7 +278,7 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
         sfx.hop();
         // the calf has seen the milk: a moo, and it waits where it is for her (Oscar, 2026-12-24: it walked to her)
         c.hopV = 2.2;
-        sfx.moo();
+        sfx.calf();
       },
       0.6,
       0.3

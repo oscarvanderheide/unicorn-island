@@ -95,3 +95,7 @@ where they stand.
 3. Build it. Toys and story spots are moved, never dropped; their cameras, places and tests move with them.
 4. Make the map again (its report should be quiet), take the place shots, look at them once, then ship (skill `testing`).
 5. Write the island's page anew, and move what no longer holds to `docs/history/`.
+
+## Sound effects
+
+Shared interaction sounds live in `game/recordings.js`. The stage loads them on first audio use. The original cues cover loading and browsers without AAC. Volume follows the existing movement and distance cues. An identical recording already playing cannot start again until it ends.

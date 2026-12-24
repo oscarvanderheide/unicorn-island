@@ -1027,7 +1027,7 @@ export default {
           [22.4, -3.4]
         ],
         'kalf',
-        () => S.sfx.moo(),
+        () => S.sfx.calf(),
         learnToMoo(S, () => answer)
       ),
       geit: wanderer(
@@ -1039,7 +1039,7 @@ export default {
           [59.2, -7.7]
         ],
         'geit',
-        () => S.sfx.bleat(),
+        () => S.sfx.goat(),
         climb(S, SHELVES)
       )
     };

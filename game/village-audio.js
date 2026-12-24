@@ -1,4 +1,5 @@
 // The village keeps the stage's AudioContext and the animals' own animation cues.
+import { buffers, loadRecordings } from './recordings.js';
 const calls = {
   hond: 'dog', dorpskat: 'cat', boomgaardkip: 'hen', boomgaardschaap: 'sheep',
   eend1: 'duck', eend2: 'duck'
@@ -9,19 +10,13 @@ const cues = {
   dolphin: 'dolphin', tortoise: 'tortoise', foal: 'foal'
 };
 export function villageAudio(context, inVillage) {
-  const buffers = new Map(), rest = new Map();
+  const rest = new Map();
   let loading = false, current = null, next = 0, check = 0, last = null;
   const near = new Set();
 
   function load(ac) {
     loading = true;
-    for (const id of Object.values(cues)) {
-      fetch(new URL('./sfx/village/' + id + '.m4a', import.meta.url))
-        .then(r => r.arrayBuffer())
-        .then(bytes => ac.decodeAudioData(bytes))
-        .then(buffer => buffers.set(id, buffer))
-        .catch(() => {}); // Keep the original cue on browsers without AAC.
-    }
+    loadRecordings(ac, Object.values(cues).map(id => 'village/' + id));
   }
 
   function fade() {
@@ -39,7 +34,7 @@ export function villageAudio(context, inVillage) {
   }
 
   function play(id, volume, passing = false, rate = 1) {
-    const ac = context(), buffer = buffers.get(id);
+    const ac = context(), buffer = buffers.get('village/' + id);
     if (!inVillage() || document.hidden) return true;
     if (!buffer || ac?.state !== 'running') return false;
     if (!passing) interrupt();
@@ -99,7 +94,7 @@ export function villageAudio(context, inVillage) {
       if (!id || !f.g.visible || f.perched) continue;
       const d = Math.hypot(f.x - girl.x, f.z - girl.z);
       if (d > 5) near.delete(f);
-      if (d >= 4 || near.has(f) || !buffers.has(id)) continue;
+      if (d >= 4 || near.has(f) || !buffers.has('village/' + id)) continue;
       near.add(f);
       if (d < closest && !(rest.get(id) > now)) {
         closest = d;

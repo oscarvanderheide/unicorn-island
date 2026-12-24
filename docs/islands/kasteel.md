@@ -11,6 +11,8 @@ of the game, and at the top the stars, mama, the feast and home to bed.
   mean (`puzzle-design`). After the last key nothing is difficult any more: the ending is only reward, and takes its time.
 - Everything earned stays earned: gates stay open, puzzles stay toys.
 
+The waterfall pans and the floating duck keep moving from afar. Their sounds stay within seven steps of their own water and fall quiet in flight.
+
 ## The story here
 
 Bubble = what is in the thought bubble.
@@ -80,3 +82,7 @@ Map: `SETS=kasteel node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy
 (`kasteel-map.jpg`, `kasteel-map-labels.jpg`). The map is in the world's measure; the set's own is world = set + (107.75,
 -0.57). Coordinates below are the set's own, as in the code. Only the grounds: the hall, the stair, the puzzle rooms, the
 tower and the treasure room are sets of their own and not part of this.
+
+## Sound effects
+
+The sleeping king has a soft recorded snore when disturbed. His regular sleeping sound carries only six steps. The court claps with recorded hands.

@@ -602,7 +602,7 @@ export function rubber(S, c, tree, busy) {
     if (phase === 'wait' && t < 0.5) return;
     phase = n === 2 ? 'burst' : 'rub';
     t = 0;
-    sfx.oink();
+    sfx.boar();
   };
   for (const p of c.figs) p.onTap = own;
   const j = {
@@ -663,7 +663,7 @@ export function rubber(S, c, tree, busy) {
           if (n)
             for (const p of kids) {
               S.confetti(p.x, (p.y || 0) + 0.25, p.z + 0.05, FALL, n === 2 ? 14 : 5, LEAF, 2.3);
-              sfx.oink();
+              sfx.boar();
             }
           n = 0;
         }

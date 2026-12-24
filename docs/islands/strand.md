@@ -129,3 +129,7 @@ too large for it, and a random tap gave a feather. A little puzzle took its plac
   bucket and back, and after the feather flies down to its place beside the row.
 - Test `t-paper-gullgame.mjs` (walk up, one wrong pick, three right ones by real taps, the feather). It also checks that the buckets stand in a row whenever it waits and that the gull never jumps; `SLOW=4` runs it on a slowed CPU. Checked at 750 x 313:
   the arrival, the hiding, a swap, the crab, the fish, the prize, after. Not checked: the sounds by ear; riding up to it.
+
+## Sound effects
+
+The seal has the same call on the shore, with the ball and on the fishing line. The bucket gull still hops to attract attention, but calls at most once every 45 seconds while waiting nearby.

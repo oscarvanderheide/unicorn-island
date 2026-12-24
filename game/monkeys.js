@@ -218,7 +218,7 @@ export function monkeys(S, o) {
       asked = true;
       roam = null;
       // (at once a sign that it heard: it looks round)
-      sfx.squawk();
+      sfx.monkey();
     };
     return {
       f,
@@ -367,7 +367,7 @@ export function monkeys(S, o) {
       );
     f.yaw = 0;
     f.onTap = () => {
-      if (mode !== 'on') return sfx.squawk();
+      if (mode !== 'on') return sfx.monkey();
       // (a push the way it is going, the same each time: in the middle of the swing it does most, as on any swing)
       pushes++;
       armed = true;
@@ -408,7 +408,7 @@ export function monkeys(S, o) {
             from = [x + 0.42 * Math.sin(th), y - 0.42 * Math.cos(th), th];
             flights++;
             sfx.whoosh();
-            sfx.squawk();
+            sfx.monkey();
           }
           return;
         }
@@ -468,7 +468,7 @@ export function monkeys(S, o) {
         f.lean = a;
         if (k >= 1) {
           mode = 'on';
-          sfx.squawk();
+          sfx.monkey();
           // (it is as heavy as the swing it lands on: the rest of the swing is gentler)
           om *= 0.7;
         }
@@ -587,7 +587,7 @@ export function monkeys(S, o) {
           }
           mode = goal === KNOBS.length - 1 ? 'top' : 'slip';
           t = 0;
-          if (mode === 'top') sfx.squawk();
+          if (mode === 'top') sfx.monkey();
           return;
         }
         if (mode === 'slip') {
@@ -698,7 +698,7 @@ export function monkeys(S, o) {
         what = n++ % 3;
         side = pickSide();
         mode = 'go';
-        sfx.squawk();
+        sfx.monkey();
       } else {
         // (the girl is not up here: then her little one's fur, or her own, and there is something in it)
         mode = 'self';

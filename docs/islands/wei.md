@@ -84,3 +84,7 @@ the top left beside the coins. With it she can wake the giant, and then comes so
   down asleep again. Asleep without the bell he is as before (sneeze, belly bounce, toes).
   Claude's picks: the hanky as the parachute, the two pops before the throw, the stomp, the wave, the bell in the row.
 - Test: `tests/t-paper-bell.mjs` (`ONLY=cave|giant`).
+
+## Sound effects
+
+The calf learns to moo in its own higher voice. The cow answers with a separate recording. The goat, lamb, pigs and mountain monkeys also have their own calls.

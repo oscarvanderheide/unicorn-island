@@ -40,7 +40,7 @@ export function gullSteals(S, gull, vendor, far) {
     mode = 'back';
     t = 0;
     from = [f.x, f.z, f.floatY ?? f.y];
-    sfx.squawk ? sfx.squawk() : sfx.peep();
+    sfx.gull();
     f.hopV = 2;
     drop = { x: f.x + f.face * 0.2, z: f.z + 0.35, y: (f.floatY ?? f.y) + 0.4, vy: 0 };
     ice.g.visible = true;
@@ -60,7 +60,7 @@ export function gullSteals(S, gull, vendor, far) {
     if (S.feathers.wants('meeuw') && !vendor.state().held) {
       showWish = 2.6;
       wish.hopV = 2;
-      sfx.squawk ? sfx.squawk() : sfx.peep();
+      sfx.gull();
       f.hopV = 1.4;
       return;
     }
@@ -108,7 +108,7 @@ export function gullSteals(S, gull, vendor, far) {
             steals++;
             ice.g.visible = true;
             girl.hopV = 3;
-            sfx.squawk ? sfx.squawk() : sfx.peep();
+            sfx.gull();
             S.confetti(h.x, h.y + 0.2, h.z, ['#f4a6c4', '#9ed9cf', '#fbf5ea'], 8, undefined, 1.6);
           }
           mode = 'off';

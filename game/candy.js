@@ -25,10 +25,7 @@ export const alpaca = (S, spots, name = 'alpaca', joke) =>
     CARDS3.alpaca,
     spots,
     name,
-    () => {
-      S.sfx.peep();
-      setTimeout(() => S.sfx.peep(), 200);
-    },
+    () => S.sfx.alpaca(),
     joke
   );
 /** the candy floss seller. Asked again while she still holds her floss: a tuft of it sticks to the seller's lip, a splendid
@@ -263,7 +260,7 @@ export function monkey(S, x, z, y, ground = 0, open = () => true) {
       }
     if (go < 0.6) {
       mode = 'wave';
-      sfx.squawk();
+      sfx.monkey();
       return;
     }
     mode = 'down';
@@ -296,7 +293,7 @@ export function monkey(S, x, z, y, ground = 0, open = () => true) {
           if (Math.hypot(girl.x - wx, girl.z - wz) < 7) {
             mode = 'wave';
             t = 0;
-            sfx.squawk();
+            sfx.monkey();
           }
         }
         return;
@@ -316,7 +313,7 @@ export function monkey(S, x, z, y, ground = 0, open = () => true) {
             sfx.hop();
           } else {
             mode = 'wave';
-            sfx.squawk();
+            sfx.monkey();
           }
           t = 0;
         }

@@ -54,6 +54,7 @@ import * as LOST from './loststar.js';
 import { CAVE } from './fortune.js';
 import { CHEST } from './beach2.js';
 import eiland from './set-eiland.js';
+import { loadRecordings, recordedEffects } from './recordings.js';
 import { villageAudio } from './village-audio.js';
 import dorp from './set-dorp.js';
 import bos from './set-bos.js';
@@ -2599,6 +2600,7 @@ function audio() {
   if (!ac) {
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
+      loadRecordings(ac);
     } catch {}
   }
   if (ac && ac.state === 'suspended') ac.resume();
@@ -3193,6 +3195,8 @@ const sfx = {
     tone(140, 0.7, 'sawtooth', 0.018, 1.5);
   }
 };
+
+recordedEffects(sfx, () => ac);
 
 /* ---------------- gusts of wind ----------------
    Now and then a gust crosses the picture from the left: a few dark curls of paper, turning as they go. Where it passes,

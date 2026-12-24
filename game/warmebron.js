@@ -489,9 +489,11 @@ export function warmebron(S, o) {
   let gurgle = 0;
   const DROPS = ['#d9f0e2', '#fbf8ec'],
     spray = (x, y, z, n, up = 1.6) => S.confetti(wX + x, Y + y, wZ + z, DROPS, n, S.circleGeo, up);
+  // The duck loops through both pools even when the camera is at the lake.
+  const hearPools = () => !S.flying() && S.audible(wX, wZ, 7);
   let wetAt = -9;
   const plash = (v = 0.6) => {
-    if (time - wetAt < 0.16) return;
+    if (!hearPools() || time - wetAt < 0.16) return;
     wetAt = time;
     sfx.splash(v);
   };
@@ -646,11 +648,11 @@ export function warmebron(S, o) {
     if (f(was) !== f(bud.warm)) {
       bud.head.show(f(bud.warm));
       bud.vy += 0.5;
-      if (bud.warm > was) sfx.pop();
+      if (bud.warm > was && hearPools()) sfx.pop();
       if (f(bud.warm) === 3 && bud.warm > was) {
         opened++;
         petals(bud, 6);
-        sfx.chime();
+        if (hearPools()) sfx.chime();
         if (beeT < 0) beeT = 0;
       }
     }
@@ -669,7 +671,7 @@ export function warmebron(S, o) {
       bee.m.position.set(x, y, bud.z + 0.12 + e * (0.35 + Math.sin(a) * 0.3));
       bee.m.rotation.y = yaw;
       bee.show(Math.floor(beeT * 12) % 2);
-      if (Math.floor(beeT * 1.6) !== Math.floor(t0 * 1.6)) sfx.buzz();
+      if (hearPools() && Math.floor(beeT * 1.6) !== Math.floor(t0 * 1.6)) sfx.buzz();
       if (u >= 1) beeT = -1;
     }
   };
@@ -935,7 +937,7 @@ export function warmebron(S, o) {
     Object.assign(duck, { at: 'flower', f, t: 0 });
     f.load = 1;
     f.vy -= 0.8;
-    sfx.quack();
+    if (hearPools()) sfx.quack();
   };
   const fling = () => {
     const f = duck.f;
@@ -944,7 +946,7 @@ export function warmebron(S, o) {
     duck.flung++;
     toss(pu, 1.3);
     petals(f, 5);
-    sfx.boing();
+    if (hearPools()) sfx.boing();
   };
   const along = (c, d, prof, u) => {
     const s = lerp(prof[0][0], prof[prof.length - 1][0], u);
@@ -978,7 +980,7 @@ export function warmebron(S, o) {
       const [mx, mz] = p === pu ? MOUTH1 : MOUTH2;
       if (!duck.held && Math.hypot(duck.x - mx, duck.z - mz) < 0.34) {
         Object.assign(duck, { at: p === pu ? 'fall' : 'away', t: 0, from: [duck.x, duck.y, duck.z] });
-        if (p === pu) sfx.squeak();
+        if (p === pu && hearPools()) sfx.squeak();
       }
       const ax = duck.x - p.x,
         az = duck.z - p.z,
@@ -1035,14 +1037,14 @@ export function warmebron(S, o) {
           plash(0.5);
         } else {
           Object.assign(duck, { at: 'under', t: 0 });
-          sfx.gulp ? sfx.gulp() : sfx.blub();
+          if (hearPools()) sfx.gulp ? sfx.gulp() : sfx.blub();
         }
       }
     } else if (duck.at === 'under') {
       // the water takes it round below: the spring gurgles, and there it is
       duck.y = -0.6;
       if (duck.t > 1.6 && duck.t - dt <= 1.6) {
-        sfx.blub();
+        if (hearPools()) sfx.blub();
         pu.push(...SPRING, 0.4, 0.09);
       }
       if (duck.t > 2.5) {
@@ -1059,7 +1061,7 @@ export function warmebron(S, o) {
         duck.laps++;
         pu.push(...SPRING, 0.35, 0.16);
         spray(SPRING[0], U.y + 0.05, SPRING[1], 9, 1.8);
-        sfx.pop();
+        if (hearPools()) sfx.pop();
         plash(0.7);
       }
     } else if (duck.at === 'held') {
@@ -1089,7 +1091,7 @@ export function warmebron(S, o) {
         p.push(duck.x, duck.z, 0.3, -0.16);
         spray(duck.x, p.y + 0.05, duck.z, 10, 1.8);
         plash(0.8);
-        sfx.quack();
+        if (hearPools()) sfx.quack();
       }
     }
     duck.tilt += (tilt - duck.tilt) * Math.min(1, dt * 9);
