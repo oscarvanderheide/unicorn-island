@@ -1,6 +1,6 @@
 // How the girls look in the water and with the snorkel on, close up: each sister in every direction, moving and still, on
 // one sheet, tmp-shots/swimsheet-<part>.png. For the eye; the only check is how much of her stands out of the water.
-//   ONLY=swim|mask PICS=1200 node cdp.mjs tests/t-paper-swimsheet.mjs
+//   ONLY=swim|mask (of mask: BANK=1 the pond's bank, DIVE=1 the dive) PICS=1200 node cdp.mjs tests/t-paper-swimsheet.mjs
 import fs from 'node:fs';
 export default async function (t) {
   const port = process.env.SERVE || 8765,
@@ -17,7 +17,7 @@ export default async function (t) {
     head = false;
   const HER = `__p.dbg.figures.find(f => f.name === 'girl')`;
   const snap = async (label, wide = 110, up) => {
-    const [x, y] = await t.ev(`${head ? '__p.point(...__p.headOf())' : `(f => __p.point(f.g.position.x, f.g.position.y + 0.35, f.g.position.z))(${HER})`}`),
+    const [x, y] = await t.ev(`${head ? '(v => __p.point(v.x, v.y - 0.2, v.z))(__p.dbg.handOf("top"))' : `(f => __p.point(f.g.position.x, f.g.position.y + 0.35, f.g.position.z))(${HER})`}`),
       h = wide * 0.75;
     const r = await t.send('Page.captureScreenshot', {
       format: 'png',
@@ -54,23 +54,7 @@ export default async function (t) {
   }
   if (!only || only === 'mask') {
     head = true;
-    for (const who of ['anna', 'fenna']) {
-      // on the pond's bank: the mask comes down, she stands, she leaps
-      await open(`set=dorp&who=${who}`);
-      await t.ev(`__p.gear({ snorkel: true, crown: true })`);
-      const [sx, sz] = await t.ev(`(() => { const s = __p.toy('eend1').at; return [s[0] + 2.6, s[1] + 2.4]; })()`);
-      await t.ev(`__p.watch('excuse', 3); __p.placeAt(${sx}, ${sz})`); await t.sleep(900);
-      await t.ev(`__p.tap('vijverduik')`);
-      for (let i = 0; i < 200 && !(await t.ev(`__p.toy('vijver').diving`)); i++) await t.sleep(50);
-      await t.sleep(150); await snap(`${who}: putting it on`, 100);
-      await t.sleep(250); await snap(`${who}: on, on the bank`, 90);
-      await t.sleep(250); await snap(`${who}: a moment later`, 110);
-      // the meadow's tarn: she swims with it on
-      await open(`set=wei&who=${who}`);
-      await t.ev(`__p.gear({ snorkel: true })`);
-      await t.ev(`(o => { __p.watch('excuse', 3); __p.placeAt(o.x - 0.9, o.z); })(__p.dbg.figures.find(f => f.name === 'otter'))`);
-      await t.sleep(900);
-      for (const v of ['side', 'front', 'back']) { await t.ev(`__p.face('${v}')`); await t.sleep(400); await snap(`${who}: in the tarn, ${v}`, 90); }
+    const dive = async who => {
       // under the bay
       await open(`set=duik&who=${who}`);
       await t.sleep(2000);
@@ -78,8 +62,30 @@ export default async function (t) {
         await keys(k); await t.sleep(700); await snap(`${who}: under the bay, ${name}`, 110);
       }
       await keys([]);
+    };
+    for (const who of ['anna', 'fenna']) {
+      if (process.env.DIVE) { await dive(who); continue; }
+      // on the pond's bank: the mask comes down, she stands, she leaps
+      await open(`set=dorp&who=${who}`);
+      await t.ev(`__p.gear({ snorkel: true, crown: true })`);
+      const [sx, sz] = await t.ev(`(() => { const s = __p.toy('eend1').at; return [s[0] + 2.6, s[1] + 2.4]; })()`);
+      await t.ev(`__p.watch('excuse', 3); __p.placeAt(${sx}, ${sz})`); await t.sleep(900);
+      await t.ev(`__p.tap('vijverduik')`);
+      for (let i = 0; i < 200 && !(await t.ev(`__p.toy('vijver').diving`)); i++) await t.sleep(50);
+      const pond = `${who}: `;
+      head = false;
+      for (let i = 0; i < 5; i++) { await snap(`${pond}on the bank, ${i}`, 220); await t.sleep(130); }
+      head = true;
+      if (process.env.BANK) continue;
+      // the meadow's tarn: she swims with it on
+      await open(`set=wei&who=${who}`);
+      await t.ev(`__p.gear({ snorkel: true })`);
+      await t.ev(`(o => { __p.watch('excuse', 3); __p.placeAt(o.x - 0.9, o.z); })(__p.dbg.figures.find(f => f.name === 'otter'))`);
+      await t.sleep(900);
+      for (const v of ['side', 'front', 'back']) { await t.ev(`__p.face('${v}')`); await t.sleep(400); await snap(`${who}: in the tarn, ${v}`, 90); }
+      await dive(who);
     }
-    await sheet('mask', 10);
+    await sheet('mask', 5);
   }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }

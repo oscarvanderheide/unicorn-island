@@ -480,7 +480,7 @@ export default {
           sp > 0.35 ? -girl.face * Math.max(0.25, Math.PI / 2 - Math.atan2(vh, Math.abs(vx))) : -girl.face * 0.3;
         girl.lean = (girl.lean || 0) + (Math.max(-1.45, Math.min(1.45, want)) - (girl.lean || 0)) * Math.min(1, dt * 5);
         girl.view = 'side';
-        girl.poseName = 'up';
+        girl.poseName = Math.abs(girl.lean || 0) > 0.8 ? 'duik' : 'up'; // (lying along, she looks ahead)
         girl.x = ox + x;
         girl.z = oz;
         girl.lift = h;

@@ -416,6 +416,9 @@ export const LIG = 20,
 // swimming seen from the side, how far her head is turned back up from her body, which lies along the water
 const HEAD_UP = 0.8;
 function rig(o, view, pose, f) {
+  // ('duik': lying along under water, both arms ahead as in 'up')
+  const diving = pose === 'duik';
+  if (diving) pose = 'up';
   const s =
       f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
     sh = o.neck + 12,
@@ -645,14 +648,16 @@ function rig(o, view, pose, f) {
       r.shF = [cx - 5, sh];
       r.handN = [cx + 3 + Math.sin(a) * L2, sh - Math.cos(a) * L2];
       r.handF = [cx - 5 - Math.sin(a) * L2, sh + Math.cos(a) * L2];
-      // (her head up out of the water, looking where she goes: turned back about her neck, `head`)
+      r.footN = [cx + 6 + k, o.foot + 2];
+      r.footF = [cx - 6 - k, o.foot + 2];
+    }
+    // (lying along the water or diving through it, her head is up, looking where she goes: turned back about her neck)
+    if (pose === 'swim' || diving) {
       const px = cx + 2,
         py = o.neck - 6,
         c = Math.cos(HEAD_UP),
         n = Math.sin(HEAD_UP);
       r.head = { px, py, to: ([x, y]) => [px + (x - px) * c + (y - py) * n, py - (x - px) * n + (y - py) * c] };
-      r.footN = [cx + 6 + k, o.foot + 2];
-      r.footF = [cx - 6 - k, o.foot + 2];
     }
     // the floss seen from the side: the swing goes towards us and away, so what shows is one arm in front of her belly
     // and the other behind her back, changing over

@@ -296,7 +296,6 @@ export function pondSecret(S, at, ground, shore, ducks = []) {
         sfx.splash();
         splash(wx, wz, 16, 2.8);
         girl.g.visible = false;
-        film.mask = false; // (her mask goes under with her)
         // (as long as the crown lies down there, the leap goes on into the depths, seen from the side)
         if (!S.gear.crown) {
           t = IDLE;
