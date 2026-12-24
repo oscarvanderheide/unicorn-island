@@ -44,9 +44,7 @@ export default async function (t) {
     await t.ev(`__p.placeAt(${b.dive[0] - .9}, ${b.dive[1] - .9})`); await t.sleep(2400); await t.shot('tmp-shots/dv-6-spot-land.png');
     await clickOn('duikplek'); ok(await until(`__p.info().set === 'duik'`, 10), 'with the snorkel she swims onto the bubbles and dives'); await t.sleep(2500); await t.shot('tmp-shots/dv-7-under-land.png');
     ok((await toy('duik')).playing, 'she swims down there');
-    await clickOn('duikschelp'); await t.sleep(600); ok((await toy('duikschelp')).open, 'the clam opens on a pearl'); await t.shot('tmp-shots/dv-11-clam-land.png');
-    await clickOn('roeispaan1'); await t.sleep(1500); ok((await toy('duik')).held === 0, 'the crab sits on the first oar');
-    await clickOn('duikkrab'); ok(await until(`__p.toy('duikkrab').mode !== 'on'`, 4), 'a tap on the crab: it scuttles off'); await t.sleep(1500);
+    ok(!(await toy('duikoester')).open, 'the oyster is asleep, no oar to be seen'); await clickOn('oester'); ok(await until(`__p.toy('duikoester').gape > .7`, 4), 'a tap on the oyster: it opens'); await t.shot('tmp-shots/dv-10-oyster-land.png'); await t.sleep(1800); ok((await toy('duik')).held === 0, 'the oar lies in it, not hers yet'); await t.shot('tmp-shots/dv-11-open-land.png');
     await clickOn('roeispaan1'); ok(await until(`__p.toy('duik').held === 1 && __p.gear().oars`, 10), 'she swims down and takes the oar (the boat has one): ' + JSON.stringify(await toy('duik'))); await t.shot('tmp-shots/dv-8-oar1-land.png');
     await clickOn('duikrog'); ok(await until(`__p.toy('duikrog').mode !== 'on'`, 4), 'a tap on the ray: it glides away'); await t.sleep(1200); await t.shot('tmp-shots/dv-9-ray-land.png');
     await t.sleep(1500); await t.shot('tmp-shots/dv-10b-way-up-land.png');

@@ -192,7 +192,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 
 | Who | Now | Is |
 | --- | --- | --- |
-| oar crab, ray, shell | shuffles off the oar; bursts from the sand; opens on its pearl | own |
+| oyster, its crab, ray | asleep, snoring bubbles; opens like a mouth on the oar, on a later dive on its pearl, and shuts with a big bubble; the crab on its lid slides down it; bursts from the sand | own |
 | octopus, whale, anglerfish | changes colour and inks; sings back; lights up | own |
 | jellyfish ×3, fish | pulse; scatter | flock |
 | walrus (the submarine's jetty) | drums on his belly and fish leap to the beat: one, two, three with a roll; laughs. Then the submarine | own |

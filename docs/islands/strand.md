@@ -29,7 +29,8 @@ Bubble = what is in the thought bubble.
 5. **Captain Ko** only jokes at first. After the lighthouse he waves and blows his horn. *Bubbles, Ko: the oar under the waves, then
    the chest.* He shows his map: a red cross between the parasol and the sandcastle.
 6. **Dig for the treasure.** One tap, one hole. The chest holds the snorkel.
-7. **The dive** in the ring of bubbles. A crab sits on the oar. With the oar back to the boat. *Bubble, she: the star on the waves.*
+7. **The dive** in the ring of bubbles. A large oyster sleeps on the bottom, a crab napping on its lid. A tap: it
+   opens like a mouth, the crab slides off, and there lies the oar. A tap on that and it is hers. With the oar back to the boat. *Bubble, she: the star on the waves.*
 8. **The seven rings.** Once she sits in the boat they come up out of the water. The star floats ahead and is off again each time she comes
    near. After the seventh the sea boils and throws them up: [the candy island](regenboog.md).
 
@@ -134,6 +135,6 @@ too large for it, and a random tap gave a feather. A little puzzle took its plac
 
 The seal has the same call on the shore, with the ball and on the fishing line. The bucket gull still hops to attract attention, but calls at most once every 45 seconds while waiting nearby.
 
-Sandpipers patter together and crabs click when they scatter. The lagoon pup, dancing crab, jumping fish and pufferfish have their own cues. Below the surface the ray, crab and clam react to touch.
+Sandpipers patter together and crabs click when they scatter. The lagoon pup, dancing crab, jumping fish and pufferfish have their own cues. Below the surface the ray, crab and oyster react to touch.
 
 The spade scrapes sand, the chest latch clinks and the lid creaks. The lighthouse doors creak once after seven idle seconds.
