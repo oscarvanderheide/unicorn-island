@@ -63,6 +63,7 @@ import { baker, painter, musician, gardener } from './folk.js';
 import { yardFeast } from './yardfeast.js';
 import { catapult } from './catapult.js';
 import { shed, SHED_HALF } from './shed.js';
+import { bedtime } from './bedtime.js';
 import { barn, henHouse, yardFence, cart } from './farmstead.js';
 import { well, farm, scarecrow } from './farm.js';
 import { THINGS } from './things.js';
@@ -1116,7 +1117,8 @@ export default {
         end: 3,
         from: [0.45, 0.98],
         loop: 5.0,
-        guests: () => [herd.schaap, herd.schaap2, herd.lam, field.piglet, field.piglet2]
+        // (at night they sleep on, and he plays for her alone)
+        guests: () => [herd.schaap, herd.schaap2, herd.lam, field.piglet, field.piglet2].filter(q => !abed.has(q))
       })
     }; // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     let toTop = null; // (up the climbing walls to the top, wall by wall: set once the walls are built)
@@ -1493,6 +1495,7 @@ export default {
         const [ox, oz] = S.at([0, 0]);
         return [field.piglet, field.piglet2, field.kalf, field.koe, herd.schaap, herd.schaap2, herd.lam, herd.varken].filter(
           q =>
+            !abed.has(q) &&
             !q.f.perched &&
             !q.f.away &&
             inPoly(PASTURE, q.f.x - ox, q.f.z - oz) &&
@@ -1515,6 +1518,24 @@ export default {
       sheep: [herd.schaap, herd.schaap2, herd.lam],
       others: [field.koe, field.kalf, field.piglet, field.piglet2]
     });
+    // at night they all sleep in the shed, close together (bedtime.js): [who, its bed (from the middle of the shed's front),
+    // which way it looks, its first lying drawing, its sound], the ones at the back first
+    const home = () => eweGap.state().phase === 'home',
+      abed = bedtime(
+        S,
+        stable,
+        [
+          [field.koe, [0.72, -1.75], 1, 7, 'moo'],
+          [herd.schaap, [-0.92, -1.2], 1, 5, 'bleat', home],
+          [field.kalf, [0.08, -1.15], -1, 8, 'calf'],
+          [herd.schaap2, [1.02, -0.68], 1, 5, 'bleat'],
+          [herd.lam, [-0.72, -0.62], 1, 4, 'lamb', home],
+          [herd.varken, [-0.02, -0.24], 1, 4, 'oink', () => !herd.varken.busy()],
+          [field.piglet, [0.62, -0.22], 1, 8, 'oink'],
+          [field.piglet2, [1.12, -0.2], -1, 8, 'oink']
+        ],
+        calfBottle
+      );
     // groves of umbrella trees (paper.js umbrella), two or three together, at the back, never in a row and never at the
     // rock; none along the south shore (there they stand between the camera and her); a few tufts at their feet
     const LONE = [
@@ -2066,6 +2087,7 @@ export default {
         bakery.step(e);
         stable.step(e);
         katapult.step(e);
+        abed.step(e);
         moestuin.step(e);
         crow.step(e);
         thePot.step(e);
@@ -2073,7 +2095,7 @@ export default {
         bake.step(e);
         feast.step(e);
         tramp.step(e);
-        for (const q of Object.values(field)) if (!q.f.perched && !calfBottle.still(q.f)) q.step(e);
+        for (const q of Object.values(field)) if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q)) q.step(e);
         corncobs.step(e);
         calfBottle.step(e);
         rollBale.step(e);
@@ -2103,7 +2125,7 @@ export default {
           ...Object.values(folk),
           ...Object.values(herd)
         ])
-          if (!q.f?.perched && !calfBottle.still(q.f)) q.step(e);
+          if (!q.f?.perched && !calfBottle.still(q.f) && !abed.has(q)) q.step(e);
         gorgeWay.step(e);
         eastView.step(e);
         theCurtain.step(e);
@@ -2116,6 +2138,7 @@ export default {
       toys: {
         schuur: stable,
         katapult,
+        slapers: abed,
         moestuin,
         vogelverschrikker: crow,
         soeppan: thePot,

@@ -91,10 +91,17 @@ export default async function (t) {
     await ready();
     const at = () =>
       t.ev(`['schaap', 'lam'].map(n => __p.dbg.figures.find(f => f.name === n)).map(f => [+(f.x - ${O[0]}).toFixed(1), +(f.z - ${O[1]}).toFixed(1)])`);
+    // (EVE=1: the same when night has fallen: she waits at the gate all the same, and goes to bed once her lamb is home)
+    if (process.env.EVE) {
+      await t.ev(`__p.evening(true)`);
+      await t.sleep(1500);
+      ok((await t.ev(`__p.toy('ooi').phase`)) === 'wait', 'she waits at the gate at night too');
+    }
     console.log('phase', await t.ev(`__p.toy('ooi').phase`), JSON.stringify(await at()));
     await t.ev(`(f => { const [e, l] = ['schaap', 'lam'].map(n => f.find(q => q.name === n)); l.x = e.x - 2; l.z = e.z + .4; })(__p.dbg.figures)`);
     ok(await until(`!['wait', 'none'].includes(__p.toy('ooi').phase)`, 15), 'her lamb is back');
     ok(await until(`__p.toy('ooi').phase === 'home'`, 80), 'they are home: ' + JSON.stringify(await at()));
+    if (process.env.EVE) ok(await until(`[1, 4].every(i => __p.toy('slapers').modes[i] === 'bed')`, 25), 'and then to bed, she and her lamb');
   }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 5)), 'failed', bad);
 }

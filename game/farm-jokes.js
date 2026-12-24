@@ -10,7 +10,7 @@ import { TURNIP, HOE, MOUSE, NEST, NESTRIM } from './farmcards.js';
 
 const ease = k => k * k * (3 - 2 * k);
 /** one step of f to (x, z) at v; true once it is there */
-function go(S, f, x, z, v, dt) {
+export function go(S, f, x, z, v, dt) {
   const dx = x - f.x,
     dz = z - f.z,
     d = Math.hypot(dx, dz);

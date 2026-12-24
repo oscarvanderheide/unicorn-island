@@ -7,10 +7,12 @@ const PIG = ANIMALS.varken,
 /** the piglet that loves its mud: 0-2 clean, 4 on its back in it, 5-7 brown all over (but for its nose), standing and walking */
 export const MUDPIG = {
   ...PIG,
-  frames: 8,
+  frames: 10,
   still: true,
   draw(g, f) {
     if (f < 4) return PIG.draw(g, f);
+    // (8, 9: lying in the straw, asleep and awake)
+    if (f > 7) return PIG.draw(g, f - 4);
     if (f > 4) return PIG.draw(g, f - 5, MUD);
     g.save();
     g.translate(0, 134);
@@ -23,10 +25,12 @@ export const MUDPIG = {
 /** the piglet that runs: 4-5 at full speed, its tail straight behind it; 6 its curl half back, 7 wound up too tight */
 export const RUNPIG = {
   ...PIG,
-  frames: 8,
+  frames: 10,
   still: true,
   draw(g, f) {
     if (f < 4) return PIG.draw(g, f);
+    // (8, 9: lying in the straw, asleep and awake)
+    if (f > 7) return PIG.draw(g, f - 4);
     PIG.draw(g, f === 4 ? 1 : f === 5 ? 2 : 0, { run: f < 6, tail: f < 6 ? 1 : f === 6 ? 0.55 : -0.35 });
   }
 };

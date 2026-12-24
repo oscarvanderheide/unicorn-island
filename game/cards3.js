@@ -2066,6 +2066,11 @@ function drawFles(g) {
 // no horns, no bell). 0 stands, 1-2 walk, 3 the cow moos (head up, mouth open, eyes shut happily) / the calf jumps for joy
 const COW = { c: WHITE, c2: '#E6DED2', spot: '#5E4A42', pink: '#F4B8C4', horn: '#F2E3B8' };
 function bovine(g, f, calf) {
+  // the last two: lying down, asleep, and lying with her head up and her eyes open
+  const first = calf ? 8 : 7,
+    lie = f >= first,
+    doze = f === first;
+  if (lie) f = 0;
   const k = COW,
     sw = f === 1 ? 1 : f === 2 ? -1 : 0,
     joy = f === 3,
@@ -2083,11 +2088,13 @@ function bovine(g, f, calf) {
   };
   g.save();
   if (jump) g.translate(0, -20);
-  for (const [x, s] of [
-    [80, sw],
-    [150, -sw]
-  ])
-    leg(x, s, k.c2);
+  if (lie) g.translate(0, 44);
+  else
+    for (const [x, s] of [
+      [80, sw],
+      [150, -sw]
+    ])
+      leg(x, s, k.c2);
   piece(
     g,
     k.c2,
@@ -2102,7 +2109,7 @@ function bovine(g, f, calf) {
     0.4
   );
   piece(g, k.spot, E(38, 160, 6, 9), 0.3); // the tail and its tuft
-  if (!calf) {
+  if (!calf && !lie) {
     // the udder, between her legs, with two teats (nobody milks her)
     for (const x of [114, 130]) piece(g, '#EE9FB2', C(x, 166, x, 178, 4.5, 4), 0.3);
     piece(g, '#F6BCC8', E(122, 156, 20, 16), 0.4);
@@ -2126,14 +2133,21 @@ function bovine(g, f, calf) {
       g.fill();
     }
   });
-  for (const [x, s] of [
-    [94, -sw],
-    [164, sw]
-  ])
-    leg(x, s, k.c);
+  if (lie)
+    // (her legs folded under her)
+    for (const x of [72, 142]) {
+      piece(g, k.c, C(x, 152, x + 34, 155, 11, 9));
+      piece(g, k.spot, E(x + 42, 156, 8, 7), 0.3);
+    }
+  else
+    for (const [x, s] of [
+      [94, -sw],
+      [164, sw]
+    ])
+      leg(x, s, k.c);
   // the head, on the right; up when she moos
   const hx = calf ? 198 : 204,
-    hy = moo ? 70 : calf ? [92, 88, 78, 64, 86][try_] : [84, 92, 76, 60][lick];
+    hy = doze ? 112 : moo ? 70 : calf ? [92, 88, 78, 64, 86][try_] : [84, 92, 76, 60][lick];
   // (the neck slim and high, into the body's shoulder: a thick one hung under the head like a white bib)
   piece(g, k.c, C(162, 106, hx - 10, hy + 6, 22, 18));
   if (!calf)
@@ -2167,7 +2181,8 @@ function bovine(g, f, calf) {
       ]),
       0.4
     );
-  if (joy || lick === 3 || try_ === 3) line(g, DARK, 2.4, arc(hx + 4, hy - 4, 5.5, 1.2 * PI, 1.8 * PI));
+  if (doze) line(g, DARK, 2.4, arc(hx + 4, hy - 10, 6.5, 0.2 * PI, 0.8 * PI));
+  else if (joy || lick === 3 || try_ === 3) line(g, DARK, 2.4, arc(hx + 4, hy - 4, 5.5, 1.2 * PI, 1.8 * PI));
   else if (try_ === 4) {
     ink(g, '#ffffff', E(hx + 4, hy - 6, 9.5, 10.5));
     ink(g, DARK, E(hx + 5, hy - 6, 5, 5.6));
@@ -2463,19 +2478,19 @@ export const CARDS3 = {
     w: 260,
     h: 220,
     draw: drawKoe,
-    frames: 7,
+    frames: 9,
     still: true,
     size: 1.35,
-    does: ['stand', 'walk', 'walk', 'moo', 'lick', 'lick', 'lick']
+    does: ['stand', 'walk', 'walk', 'moo', 'lick', 'lick', 'lick', 'asleep', 'lying']
   },
   kalf: {
     w: 200,
     h: 190,
     draw: drawKalf,
-    frames: 8,
+    frames: 10,
     still: true,
     size: 0.95,
-    does: ['stand', 'walk', 'walk', 'jump', 'peep', 'half a moo', 'moo', 'astonished']
+    does: ['stand', 'walk', 'walk', 'jump', 'peep', 'half a moo', 'moo', 'astonished', 'asleep', 'lying']
   },
   geit: { w: 190, h: 210, draw: drawGeit, frames: 5, still: true, size: 1.0, does: ['stand', 'walk', 'walk', 'rear'] },
   fles: { w: 120, h: 140, draw: drawFles, frames: 1, size: 0.55, does: ['bottle'] },

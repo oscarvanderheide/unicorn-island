@@ -58,8 +58,11 @@ function sheepHead(g, x, y, s = 1, look = '', ear = 0) {
   piece(g, k.face, E(0, 0, 19, 23, -0.4));
   piece(g, k.wool, U(E(-9, -19, 11, 10), E(4, -21, 10, 9), E(-3, -26, 9, 8)));
   rot(g, -11, -7, -0.45 + ear * 1.4, () => piece(g, k.face, E(-9 - ear * 3, 0, 11 + ear * 3, 6), 0.6));
-  ink(g, WHITE, E(4.5, -3.5, wide ? 8.4 : 6.2, wide ? 9.4 : 6.8));
-  eye(g, wide ? 5.5 : 5, -3.5, 4.2);
+  if (look === 'sleep') line(g, CREAM, 2.2, arc(4.5, -7, 6, 0.15 * PI, 0.85 * PI));
+  else {
+    ink(g, WHITE, E(4.5, -3.5, wide ? 8.4 : 6.2, wide ? 9.4 : 6.8));
+    eye(g, wide ? 5.5 : 5, -3.5, 4.2);
+  }
   ink(g, `rgba(246,140,165,${glad ? 0.8 : 0.5})`, E(-4, 9, glad ? 7.5 : 6, glad ? 5.5 : 4.5));
   ink(g, '#E9A0AE', E(11.5, 15, 3, 2.3, -0.4));
   if (wide) ink(g, CREAM, E(5, 17, 2.4, 2.8));
@@ -122,11 +125,19 @@ function drawSchaap(g, f) {
     [80, 142, 20],
     [60, 140, 17]
   ];
-  leg(80, sw, k.face2, 150);
-  leg(126, -sw, k.face2, 150);
+  // 5 lying asleep, 6 lying with her head up
+  const lie = f > 4;
+  g.save();
+  if (lie) g.translate(0, 12);
+  else {
+    leg(80, sw, k.face2, 150);
+    leg(126, -sw, k.face2, 150);
+  }
   piece(g, k.wool2, U(...lumps.map(([x, y, r]) => E(x + 2, y + 4, r, r))));
-  leg(66, -sw, k.face, 150);
-  leg(112, sw, k.face, 150);
+  if (!lie) {
+    leg(66, -sw, k.face, 150);
+    leg(112, sw, k.face, 150);
+  }
   piece(g, k.wool, U(...lumps.map(([x, y, r]) => E(x, y, r, r)), E(92, 128, 26, 26)));
   for (const [x, y, r] of [
     [74, 126, 13],
@@ -135,14 +146,18 @@ function drawSchaap(g, f) {
     [88, 142, 12]
   ])
     piece(g, k.wool, E(x, y, r, r), 0.5);
-  sheepHead(g, 146, 118, 1, '', 0);
+  if (lie) for (const x of [64, 116]) piece(g, k.face, C(x, 159, x + 24, 161, 5.5, 4.5));
+  sheepHead(g, 146, f === 5 ? 136 : 118, 1, f === 5 ? 'sleep' : '', 0);
+  g.restore();
 }
 
 // the lamb: a small cloud on long legs, a big head. 0 stands, 1-2 walk, 3 is in the middle of a leap: all four legs out, ears flying
 function drawLam(g, f) {
   const k = SHEEP,
     sw = step(f) * 4,
-    leap = f === 3;
+    leap = f === 3,
+    // 4 lying asleep, 5 lying with its head up
+    lie = f > 3;
   const lumps = [
     [52, 100, 14],
     [64, 90, 15],
@@ -153,7 +168,7 @@ function drawLam(g, f) {
   ];
   const leg = (x1, y1, x2, y2, col) => piece(g, col, C(x1, y1, x2, y2, 4.2, 3.8));
   g.save();
-  g.translate(0, 10);
+  g.translate(0, lie ? 24 : 10);
   if (leap) {
     g.translate(72, 100);
     g.rotate(-0.22);
@@ -162,7 +177,7 @@ function drawLam(g, f) {
   if (leap) {
     leg(60, 106, 34, 120, k.face2);
     leg(88, 108, 110, 124, k.face2);
-  } else {
+  } else if (!lie) {
     leg(62, 108, 62 + sw, 133, k.face2);
     leg(90, 108, 90 - sw, 133, k.face2);
   }
@@ -171,7 +186,7 @@ function drawLam(g, f) {
   if (leap) {
     leg(54, 104, 22, 104, k.face);
     leg(90, 106, 120, 112, k.face);
-  } else {
+  } else if (!lie) {
     leg(54, 108, 54 - sw, 134, k.face);
     leg(82, 108, 82 + sw, 134, k.face);
   }
@@ -182,7 +197,8 @@ function drawLam(g, f) {
     [74, 108, 9]
   ])
     piece(g, k.wool, E(x, y, r, r), 0.5);
-  sheepHead(g, 108, 80, 0.8, leap ? 'glad' : '', leap ? 1 : 0);
+  if (lie) for (const x of [48, 84]) leg(x, 118, x + 18, 119, k.face);
+  sheepHead(g, 108, f === 4 ? 95 : 80, 0.8, leap ? 'glad' : f === 4 ? 'sleep' : '', leap ? 1 : 0);
   g.restore();
 }
 
@@ -3069,11 +3085,11 @@ export const ANIMALS2 = {
     w: 210,
     h: 190,
     draw: drawSchaap,
-    frames: 5,
+    frames: 7,
     size: 1.2,
-    does: ['stand', 'walk', 'walk', 'puffed', 'shorn']
+    does: ['stand', 'walk', 'walk', 'puffed', 'shorn', 'asleep', 'lying']
   },
-  lam: { w: 160, h: 160, draw: drawLam, frames: 4, size: 0.75, does: ['stand', 'walk', 'walk', 'leap'] },
+  lam: { w: 160, h: 160, draw: drawLam, frames: 6, size: 0.75, does: ['stand', 'walk', 'walk', 'leap', 'asleep', 'lying'] },
   bij: { w: 96, h: 88, draw: drawBij, frames: 2, size: 0.22, does: ['wings up', 'wings down'] },
   otter: { w: 200, h: 110, draw: drawOtter, frames: 3, size: 0.5, does: ['float', 'tap', 'dive'] },
   krab: {

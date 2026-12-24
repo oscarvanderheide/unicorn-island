@@ -140,6 +140,8 @@ export function wanderer(S, spec, spots, name, say, joke) {
     /** the plain happy hop, for who asks it from elsewhere (bubble-bay.js) */
     hum,
     joke: act,
+    /** on an errand (`send`) */
+    errand: () => !!job,
     state: () => ({ hums, following: follow > 0, at: [f.x, f.z], frame: f.frame, ...act?.state?.() }),
     /** send it to x, z (the world's measure); `there` when it has come, `v`: how fast. Nothing (null): the errand is off */
     send(x, z, there, v = 0.7) {

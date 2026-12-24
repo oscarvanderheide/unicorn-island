@@ -38,6 +38,10 @@ Bubble = what is in the thought bubble.
   trampoline, the kite. The flute player: sit down by him and the sheep and piglets come out of the pasture to listen.
 - **The pasture's shed** (`shed.js`): a tap and she walks up, and its two wide doors swing open; a tap and they shut. Inside: straw to walk on, a
   lantern, and on two bales a heap of hay with three pairs of ears: each tap one more kitten looks out, and then all dive back in.
+  **At night** (`bedtime.js`) the doors stand open, the lantern burns, and the cow, her calf, the sheep, the lamb and the three pigs walk in one
+  after the other and sleep in one heap in the straw; in the morning they walk back to where they were. A tap: it lifts its head and says
+  something. The bottle or something to eat: it gets up, meets her on the doorstep, and goes back to bed; she does not walk in among them. The flute player plays for her alone then. The ewe and the lamb
+  only go in once the lamb is home.
 - **The rabbit hill** (`bunnyhill.js`): a smooth hump with two holes, to walk all over. Only the shy rabbit dives in when she comes near. The
   other three stay, each with a joke of its own in three taps. A tap on a hole and she bends to look in, while they all come up
   behind her back.

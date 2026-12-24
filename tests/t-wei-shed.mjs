@@ -38,5 +38,49 @@ export default async function (t) {
     await t.sleep(2500);
     await shot('3evening');
   }
+  const all = m => `__p.toy('slapers').modes.every(q => q === '${m}')`;
+  if (only === 'night') {
+    await put(33.4, -4.2);
+    await t.ev(`__p.evening(true)`);
+    await t.sleep(4500);
+    await shot('4walk');
+    ok(await until(all('bed'), 30), 'all in bed ' + JSON.stringify((await toy('slapers')).modes));
+    await put(34.2, -6.9);
+    await shot('5asleep');
+    await t.ev(`__p.tap('koe')`);
+    await t.sleep(600);
+    ok((await toy('slapers')).up === 1, 'a tap: the cow lifts her head');
+    await shot('6tap');
+    // the bottle for the calf
+    await t.ev(`__p.tap('melkfles')`);
+    ok(await until(`__p.toy('fles').held === true`, 10), 'the bottle in her hands');
+    await t.ev(`__p.tap('kalf')`);
+    ok(await until(`__p.toy('fles').drinking === 'kalf'`, 14), 'the calf drinks');
+    await t.sleep(1500);
+    await shot('7bottle');
+    ok(await until(`!__p.toy('fles').drinking`, 12), 'it has had enough');
+    await t.ev(`__p.tap('melkfles')`);
+    ok(await until(`__p.toy('fles').home === true`, 12), 'the bottle is back on its table');
+    ok(await until(all('bed'), 12), 'and the calf is in bed again');
+    await t.ev(`__p.evening(false)`);
+    await t.sleep(6000);
+    await shot('8morning');
+    ok(await until(all('out'), 30), 'all out again ' + JSON.stringify((await toy('slapers')).modes));
+    await t.sleep(1000);
+    await shot('9day');
+  }
+  if (only === 'late') {
+    // (from the corn: she is not there to see them go)
+    await put(-5.8, -1.6);
+    await t.ev(`__p.evening(true)`);
+    ok(await until(all('bed'), 5), 'in bed at once');
+    await put(34.2, -6.9);
+    await shot('late');
+    await t.ev(`__p.tap('fluitist')`);
+    ok(await until(`__p.toy('fluitist').sitting === true`, 25), 'she sits with the flute player');
+    await t.sleep(1500);
+    ok((await toy('fluitist')).invited === 0 && (await t.ev(all('bed'))), 'and the animals sleep on');
+    await shot('flute');
+  }
   console.log(bad ? `${bad} FAILED` : 'all ok', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 4)));
 }

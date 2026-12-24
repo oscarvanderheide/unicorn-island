@@ -51,7 +51,9 @@ export function shed(S, x, y, z) {
     S.wall(x + s * HALF, z - DEEP / 2, 0.12, DEEP / 2 + 0.1);
     S.wall(x + s * (HALF + WAY / 2) * 0.5, z, (HALF - WAY / 2) / 2, 0.1);
   }
-  const shutWall = S.wall(x, z, WAY / 2, 0.1);
+  const shutWall = S.wall(x, z, WAY / 2, 0.1),
+    // (while they sleep there is no room for her among them: she stays on the doorstep)
+    full = S.wall(x, z + 0.05, 0, 0);
   // a white frame round the way in
   box(WAY + 0.28, 0.12, 0.05, 0, HIGH + 0.05, front + 0.05, '#f4ecdc');
   for (const s of [-1, 1]) box(0.12, HIGH, 0.05, s * (WAY / 2 + 0.06), HIGH / 2, front + 0.05, '#f4ecdc');
@@ -100,7 +102,8 @@ export function shed(S, x, y, z) {
   box(0.17, 0.22, 0.17, 0, -0.44, 0, glow, lamp);
   box(0.21, 0.04, 0.21, 0, -0.57, 0, '#4b4450', lamp);
   const light = S.lamp(12, '#ffb866', 5, 1.3);
-  light.position.set(x + 0.1, y + 1.45, z - DEEP / 2 + 0.75);
+  // (a step before the way in: from its lantern's own spot it lit only the backs of who lies in front)
+  light.position.set(x + 0.1, y + 1.5, z + 0.75);
 
   /* ---------------- the doors ---------------- */
   const leaves = [-1, 1].map(s => {
@@ -123,6 +126,9 @@ export function shed(S, x, y, z) {
     return { pivot, s };
   });
   let k = 0,
+    // (while the animals walk in or out it stays open)
+    busy = () => false,
+    crowd = false,
     open = false,
     visits = 0;
   const wallAt = [shutWall[2], shutWall[3]];
@@ -144,6 +150,7 @@ export function shed(S, x, y, z) {
       () => {
         girl.view = 'back';
         // (nobody is shut in)
+        if (open && busy()) return void sfx.hinge?.();
         if (open && (inside(girl) || inside(S.uni))) return void sfx.hinge?.();
         set(!open);
         if (open) visits++;
@@ -191,6 +198,11 @@ export function shed(S, x, y, z) {
     front: [wx, wz],
     deep: DEEP,
     open: () => k > 0.95,
+    keep: fn => (busy = fn),
+    inside,
+    /** full of sleepers, or not */
+    fill: on => (crowd = on),
+    cats,
     set,
     state: () => ({ open, k, out, asleep, visits }),
     step({ dt, eve }) {
@@ -200,6 +212,9 @@ export function shed(S, x, y, z) {
         for (const { pivot, s } of leaves) pivot.rotation.y = s * ease(k) * WIDE;
         [shutWall[2], shutWall[3]] = k > 0.6 ? [0, 0] : wallAt;
       }
+      if (!crowd) full[2] = full[3] = 0;
+      else if (!full[2] && ![girl, S.uni].some(f => f && Math.abs(f.x - wx) < HALF + 0.2 && Math.abs(f.z - wz + DEEP / 2) < DEEP / 2 + 0.35))
+        [full[2], full[3]] = [WAY / 2, 0.12];
       cats.g.visible = k > 0;
       asleep = eve > 0.5;
       if (asleep) out = 0;
