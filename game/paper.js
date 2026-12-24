@@ -3145,7 +3145,8 @@ function stepWind(dt, stepped) {
   if (gust.t < 0) {
     if (playing && playing.cinema) return;
     /* (no gust starts across a story's film: its dark curls drew the eye away) */ gust.next -= dt;
-    if (gust.next > 0) return;
+    // (nor while the camera is turned far round: a gust crosses from the west, and would blow right through the lens)
+    if (gust.next > 0 || Math.cos(camYaw) < 0.8) return;
     gust.t = 0;
     gust.n++;
     gust.x = camLook.x - 26;

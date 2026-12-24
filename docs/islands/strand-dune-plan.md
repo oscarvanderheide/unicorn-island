@@ -28,7 +28,13 @@ calm; now the first thing she sees there is the lagoon and the whole beach, "a l
 - **Cost:** the island is not turned and nothing on the beach moves, but the dune's north half is reshaped, the old north stair
   goes, rails close the new path off from the kite's mound, and the two palms there may have to move out of the camera's way.
   The rod, the crabbing boy and the tests that know `stair` and `bend` need a look.
-- Not tried in the game yet: whether the palms or the dune's north shoulder come before the camera, and how the sea looks there.
+- **Tried** in a rough version on the local branch `task/dune-view` (not on main). Pictures from it, in order: climbing, the last
+  steps, the first top, going down: [laptop](strand-climb-laptop.jpg), [phone](strand-climb-phone.jpg). Over the whole way the
+  camera turns 210 degrees in all, at most 44 a second (today 279, at most 104), also on the way back.
+- **Learned there:** the village lies north-west and the traffic island south-west of the top, so open sea shows only between
+  them (yaw about 1.75) and a light sea mist has to fade them. The two palms on the kite's mound stand before the camera and
+  must move. Still wrong: the end of the jetty shows on the right while she climbs (a higher shoulder of sand there), taps on
+  the slope do not work, no puffing yet.
 
 The map and the notes below are of 2026-12-20; the jetty's west and south parts in them are no longer there.
 
