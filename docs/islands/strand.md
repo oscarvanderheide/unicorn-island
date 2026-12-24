@@ -82,8 +82,10 @@ still speaks of the pier, the stepped shore or the square, it describes the earl
 The chart has only a red cross, between the parasol and the castle: no trail and no shells. On the sand five
 shells at (-8.8, 5.6) mark the spot. Digging there works independently, and once she knows
 the map she can tap the spot empty-handed to fetch the spade. Other holes still give ordinary finds.
-The chart (`beachchart.js`) is framed on the island, to scale: only the last planks of the way in, no cloud, landmarks in
-their own order of size.
+The chart (`beachchart.js`) is an old treasure map: worn, folded parchment, brown pen lines, washes that have faded, a compass with
+a lily to the north and no letters. The red cross is its only strong colour. Never bright flat colours or toys on it: that makes it
+a cartoon. It is framed on the island, to scale: only the last planks of the way in, landmarks in their own order of size.
+Look at it: `tests/t-strand-chart.mjs`.
 The bucket gull arrives when the witch asks for the other feathers after Candy Island. The lagoon reaches farther
 east and south. At the striped bar north of the square, tap either dancer for music.
 
