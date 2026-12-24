@@ -45,6 +45,7 @@ import { bosLand, BACK, SPREAD, bosGrow, ORIGIN } from './lands.js';
 import { leafPiles } from './leafpile.js';
 import { puffballs, fireflies } from './walkfx.js';
 import { forestWake } from './boswake.js';
+import { lanePath, LANECAMS } from './boslane.js';
 import { clipTo } from './polyclip.js';
 
 /** a tile of the pixel game's map -> a place on this set (0.6 of a step per tile, the middle of the forest is 0, 0) */
@@ -383,7 +384,7 @@ export default {
           W([1, -38.8]),
           W([-2.4, -40.9])
         ],
-        1.2
+        1.9
       ],
       [
         [
@@ -569,6 +570,14 @@ export default {
       const { p, across } = at(t);
       return { at: p, across, t };
     })();
+    // and on from there the lane of sleeping pines, to where the beech's clearing begins (boslane.js)
+    const LANE = (() => {
+      const p = lanePath(OUT, gateAt.t, 99),
+        floor = room('beech').floor;
+      let s = gateAt.t;
+      while (s < 25 && !inPoly(floor, ...p.at(s))) s += 0.1;
+      return lanePath(OUT, gateAt.t, s);
+    })();
     // where she can stand: the rooms, the ways, the notches' flares (the treads have their own, above)
     for (const r of ROOMS) S.floor(H_GRASS, r.floor);
     for (const w of WAYS) S.floor(H_GRASS, w.pts);
@@ -722,8 +731,9 @@ export default {
       [gx + 1.4, gz + 2.7],
       [hwx - 3.2, hwz + 3.15],
       // (the sleeping pines either side of the glade's way out, the harpist by them and on his toadstool by the ring)
-      ...[-0.95, 0.95].map(k => [gateAt.at[0] + gateAt.across[0] * k, gateAt.at[1] + gateAt.across[1] * k]),
-      HARPIST
+      ...[-1.2, 1.2].map(k => [gateAt.at[0] + gateAt.across[0] * k, gateAt.at[1] + gateAt.across[1] * k]),
+      HARPIST,
+      ...LANE.pairs.flatMap(q => q.trees)
     ];
     // the owl's hide and seek by night (owlseek.js, Oscar 2026-12-03): four hiding places, each a hop out of the picture
     // from the last (measured in t-paper-owlfind.mjs), and her nest in the old hollow tree in its secret room. Since the
@@ -742,11 +752,11 @@ export default {
       return [a[0] + dx * t + n[0] * side, a[1] + dz * t + n[1] * side];
     };
     const OWL_HIDES = [
-      // (up in a pine by the way from the glade, just before the clearing: one of the wood's own, made a tree of its own below)
-      [...W([3.0, -39.4]), 'pine'],
-      [...W([-6, -38.8]), 'log'], // (at the clearing's south edge)
-      [...W([-14.6, -44.6]), 'pine'], // (up in a pine where the way west to the witch leaves the clearing)
-      [...W([-23.0, -43.7]), 'fern'] // (beside that way, just before her garden)
+      // (up in a pine behind the way east, a step off it; none by the lane of sleeping pines, whose camera looks along it)
+      [...W([9.0, -42.3]), 'pine'],
+      [...W([-1.7, -46.3]), 'log'], // (at the clearing's back rim, just west of the way to the cave)
+      [...W([-11.6, -47.4]), 'pine'], // (behind the clearing, left of the beech)
+      [...W([-15.0, -44.6]), 'fern'] // (beside the way west to the witch)
     ];
     // every spot where she walks, and from where its camera looks: a tree may stand south of her (towards the camera) only
     // as tall as the line from the camera to her head lets it. At d steps from her towards a camera D back and H high, that
@@ -756,7 +766,27 @@ export default {
       for (let x = r.x - r.w; x <= r.x + r.w; x += 0.6)
         for (let z = r.z - r.d; z <= r.z + r.d; z += 0.6)
           if (((x - r.x) / r.w) ** 2 + ((z - r.z) / r.d) ** 2 < 1 && inPoly(r.floor, x, z)) SEEN.push([x, z, r.cam]);
-    for (const w of WAYS) for (const [x, z] of w.pts.filter((_, i) => i % 2 === 0)) SEEN.push([x, z, WAYCAM]);
+    for (const w of WAYS)
+      for (const [x, z] of w.pts.filter((_, i) => i % 2 === 0)) {
+        const { s } = LANE.find(x, z);
+        if (w !== WAYS[0] || s < LANE.s0 || s > LANE.s1) SEEN.push([x, z, WAYCAM]);
+      }
+    // (the lane has cameras of its own, that look along it)
+    for (let s = LANE.s0; s < LANE.s1; s += 0.5) {
+      const yaw = LANE.yaw(s),
+        u = [Math.sin(yaw), Math.cos(yaw)],
+        [x, z] = LANE.at(s);
+      for (const c of LANECAMS) for (const k of [-0.4, 0.4]) SEEN.push([x + u[1] * k, z - u[0] * k, { u, ...c }]);
+    }
+    // (and where it comes round into the clearing: it swings over this corner of the wood, so nothing tall stands in it)
+    for (let s = LANE.s1 - 1; s < LANE.s1 + 2.2; s += 0.6)
+      for (let k = 0; k <= 1; k += 0.125) {
+        const yaw = LANE.yaw(LANE.s1) * (1 - k) - 0.08 * k,
+          u = [Math.sin(yaw), Math.cos(yaw)],
+          [x, z] = LANE.at(s);
+        for (const side of [-0.8, 0, 0.8])
+          SEEN.push([x + u[1] * side, z - u[0] * side, { u, D: 6.4 + 2.2 * k, H: 2.3 + 1.4 * k }]);
+      }
     const tallest = (x, z) => {
       let m = 9;
       for (const [px, pz, c] of SEEN) {
@@ -1261,7 +1291,7 @@ export default {
             continue;
           }
           const d = [(b2[0] - a[0]) / l, (b2[1] - a[1]) / l],
-            side = k % 2 ? -0.72 : 0.72;
+            side = k % 2 ? -1.05 : 1.05;
           pts.push([a[0] + d[0] * s - d[1] * side, a[1] + d[1] * s + d[0] * side]);
           break;
         }
@@ -1347,7 +1377,16 @@ export default {
         inPoly(GL.floor, x, z) || edgeDist(GL.floor, x, z) < 0.9 || FLARES.some(f => inPoly(f, x, z)) || z > 11,
       gate: gateAt.at,
       across: gateAt.across,
-      blues: BLUES
+      blues: BLUES,
+      lane: LANE,
+      // (which pair each bluebell opens with: the lane's own six; the others, further off, with the first pair)
+      blueOf: BLUES.map((p, i) => {
+        const { s } = LANE.find(...p);
+        return i > 5 || s < LANE.pairs[0].s - 1.6
+          ? -1
+          : LANE.pairs.reduce((a, q, k) => (Math.abs(q.s - s) < Math.abs(LANE.pairs[a].s - s) ? k : a), 0);
+      }),
+      arrive: () => cross.invite()
     });
     return {
       table,
@@ -1625,6 +1664,8 @@ export default {
         harp: [HARPIST[0] + 0.6, HARPIST[1] + 1.3],
         // (where he plays once the forest is awake, and she sits to listen)
         concert: [FAIRY[0], FAIRY[1] + 1.85],
+        // (between the first pair of the lane's pines)
+        lane: LANE.at(LANE.s0 - 0.6),
         clearing: [CR[0] - 0.5, CR[1] - 0.2],
         crossing: [CR[0] - 0.5, CR[1] - 0.2],
         grot: [rx, mouthZ + 0.5],

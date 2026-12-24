@@ -141,6 +141,7 @@ export default async function (t) {
   await wait(`(() => { const g = __p.info().girl; return Math.hypot(g[0] - ${beech[0]}, g[1] - ${beech[1]}) < 1.5 })()`, 30);
   g = await her();
   ok(Math.hypot(g[0] - beech[0], g[1] - beech[1]) < 1.5, `she walks out between the pines to the beech (${g[0].toFixed(2)}, ${g[1].toFixed(2)})`);
+  ok((await st()).lane.pairs.every(q => q !== 'asleep'), 'the lane\'s pines stood up as she came by');
   await t.shot('tmp-shots/boswake-z-out.png');
   // back to the harpist in his seat: a tap and he plays, she sits, the animals come and sit
   await t.ev(`__p.walkTo(${pl2.concert[0]}, ${pl2.concert[1]})`);
@@ -159,4 +160,5 @@ export default async function (t) {
   await t.sleep(2500);
   s = await st();
   ok(!s.asleep, 'after a reload it is still awake');
+  ok(s.lane.pairs.every(q => q === 'awake'), 'and so is the lane');
 }

@@ -1,6 +1,6 @@
 # The forest: a lane of sleeping trees and a larger clearing (plan, 2026-12-24)
 
-**Steps 1 to 3 of the build order, the berry plants, the larger land and the clearing itself, are built.** The rest is a plan. "(Idea)" marks what was not asked for and is Claude's own proposal.
+**Steps 1 to 4 of the build order, the berry plants, the larger land, the clearing itself and the lane, are built.** The rest is a plan. "(Idea)" marks what was not asked for and is Claude's own proposal.
 
 **The feeling:** close and dark between the sleeping trees, then suddenly room, light and leaves to run through.
 
@@ -17,7 +17,7 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 - **(Idea)** Each pair sounds the next note of his tune. The last pair finishes it, and there the clearing opens.
 - **The bluebells** along the way stay. During this walk they open silently with their pair; ringing as she passes comes afterwards.
 - **(Idea)** Her sister walks along. At the end she runs ahead to the beech: an invitation to play.
-- **Camera:** low and close behind them, turned about 40 degrees, like the climb up the dune.
+- **Camera:** low and close behind them, turning with the way's bends (up to about 60 degrees), like the climb up the dune.
 - **Once.** The trees stay up for good, and it is saved per pair, so stopping halfway loses nothing. After that it is a normal path.
 - **Walking back:** the camera stays on the same side, a bit higher. She walks towards us, and it never swings round. Seen from the usual side, the woken trees would stand in front of her.
 - **(Idea)** At night the trees shut their eyes again, but stay standing.
@@ -74,7 +74,7 @@ Each step can be played by itself.
 1. **The berry plants. Built.** All the bushes are gone; until step 5 her sister hides behind four pines at the clearing's edge.
 2. **The land. Built.** the island grows, the areas move, the clearing is large. What stands there now moves along.
 3. **The clearing itself. Built:** signpost, beech and fox in their places, the big leaf piles, the camera.
-4. **The lane of sleeping trees.**
+4. **The lane of sleeping trees. Built,** without the trees shutting their eyes at night.
 5. **Hide and seek:** the counting shot, the four kinds of places, the hints. The hollow log comes with it.
 6. **Jumping from the log,** then the whirlwind.
 

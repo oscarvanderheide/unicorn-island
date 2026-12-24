@@ -4,6 +4,7 @@ import { rng } from './kit.js';
 import { bubbleOver } from './bubble.js';
 import { pineTree } from './flowercards.js';
 import { HARP_LOST, drawGoldenHarp } from './people2.js';
+import { sleepLane } from './boslane.js';
 
 /** the strings he lost, one for each toadstool she plays */
 const N = HARP_LOST.length, capIds = HARP_LOST.map((_, i) => i + 1);
@@ -162,8 +163,8 @@ export function forestWake(S, o) {
     [nx, nz] = o.across;
   const trees = [-1, 1].map((k, i) => {
     // (one a little further back than the other, so their crowns lie one over the other and not side by side)
-    const x = gx + nx * 0.95 * k,
-      z = gz + nz * 0.95 * k - (i ? 0.3 : 0),
+    const x = gx + nx * 1.2 * k,
+      z = gz + nz * 1.2 * k - (i ? 0.3 : 0),
       f = S.figure('slaapden' + i, SLEEPING_PINE);
     [f.x, f.z] = W([x, z]);
     f.y = o.ground(x, z);
@@ -231,6 +232,16 @@ export function forestWake(S, o) {
   });
 
 
+  // the four pairs further on: each stands up as she comes near (boslane.js), and the bluebells beside it open with it
+  const laneBlue = o.blueOf;
+  const lane = sleepLane(S, {
+    path: o.lane,
+    spec: SLEEPING_PINE,
+    ground: o.ground,
+    gateOpen: () => !asleep,
+    opened: i => blues.forEach((b, k) => laneBlue[k] === i && b.setFrame(1)),
+    arrive: o.arrive
+  });
   const dream = bubbleOver(S, 'harpdroom', {
     w: 166, h: 330,
     draw(g) {
@@ -265,7 +276,8 @@ export function forestWake(S, o) {
       t.state = on ? 'asleep' : 'awake';
       t.pose = on ? 0 : 4;
     });
-    blues.forEach(b => b.setFrame(on ? 0 : 1));
+    lane.lay();
+    blues.forEach((b, k) => b.setFrame(on || (laneBlue[k] >= 0 && !lane.up(laneBlue[k])) ? 0 : 1));
     tied = on ? melody().length : N;
     flights.forEach(f => f.g.visible = false);
     waking = null;
@@ -412,11 +424,13 @@ export function forestWake(S, o) {
       outFor += dt;
       if (outFor > 0.6) {
         gear.forestAwake = true;
+        lane.wakeAll();
         show(false);
         S.save();
       }
     } else outFor = 0;
     sideways();
+    lane.step(dt);
     for (const t of trees) {
       t.wob = Math.max(0, t.wob - dt * 0.8);
       if (t.state === 'asleep') t.pose = Math.floor((clock + t.i * 1.3) / 1.7) % 2;
@@ -426,7 +440,7 @@ export function forestWake(S, o) {
       b.ring = Math.max(0, b.ring - dt * 0.9);
       // (open, each rings softly as she walks by: once, until she has gone on a little way)
       const d = Math.hypot(girl.x - b.x, girl.z - b.z);
-      if (b.frame === 1 && !waking && girl.walking && d < 0.7 && !b.rang) {
+      if (b.frame === 1 && !waking && lane.done() && girl.walking && d < 0.7 && !b.rang) {
         b.rang = true;
         b.ring = 0.7;
         passRings++;
@@ -487,10 +501,11 @@ export function forestWake(S, o) {
     },
     wake() {
       gear.forestAwake = true;
+      lane.wakeAll();
       show(false);
     },
     state: () => ({
-      asleep, tied, passRings, waking, film: film?.name, heard: !!gear.forestHeard, melody: [...melody()], inGlade: herIn(),
+      lane: lane.state(), asleep, tied, passRings, waking, film: film?.name, heard: !!gear.forestHeard, melody: [...melody()], inGlade: herIn(),
       caps: capIds.map(i => W(wood.capAt(i))),
       trees: trees.map(t => [t.f.x, t.f.z, t.state, t.pose]),
       wall: wall.some(q => q.r),

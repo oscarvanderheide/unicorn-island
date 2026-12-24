@@ -20,6 +20,10 @@ Bubble = what is in the thought bubble.
 1. **The forest asleep.** She comes into a closed glade. Two birches bend over the only way out, asleep. The harpist's harp has
    lost its strings. *Bubble, the harpist (when she comes to him or taps him): his harp whole again.* She plays the five
    coloured toadstools of the ring, each gives a string, and he plays. The birches stretch and stand up straight.
+   Behind them the way to the beech is a **lane of four more sleeping pairs** (`boslane.js`): each stands up as the girls come near, with
+   the next notes of his tune and its bluebells, and the last one opens on the clearing. Her sister walks along and runs ahead
+   to the beech at the end. It happens once; what stands stays up, saved pair by pair. The camera looks along the way: low and
+   close behind them the first time, higher from the same side ever after, both ways.
 2. **The signpost** in the beech's clearing: pictures of the cave, the witch's house, the treehouse and the cabin, pointing the way as
    she sees it.
 3. **The egg's cave.** Three rooms, one puzzle each: the picture on the stone, the ball that has to roll into its hollow, the
@@ -50,7 +54,7 @@ Later, with the baby unicorn:
 
 Who does what when touched: [characters.md](../characters.md). How the rooms were made:
 [bos-rooms-plan.md](bos-rooms-plan.md) (built, newest layout), [bos-harp-plan.md](bos-harp-plan.md) (the waking; older).
-Planned, not built: [bos-clearing-plan.md](bos-clearing-plan.md) (a lane of sleeping trees, a larger clearing, hide and seek; its first three steps, the berry plants, the larger land and the clearing itself, are built).
+Planned, not built: [bos-clearing-plan.md](bos-clearing-plan.md) (a lane of sleeping trees, a larger clearing, hide and seek; its first four steps, the berry plants, the larger land, the clearing itself and the lane, are built).
 
 Older layouts and inventories: [history/bos.md](../history/bos.md).
 
@@ -149,10 +153,10 @@ her shows; a tap, and she is off again, about four times, each time to a new pla
 - **At night** the girl has her lantern and the owl calls from her ledge. A tap on her: found! She pops up, wings out, and
   hoots; the girl hoots back; she flies off in a long arc, a trail of pale stars behind her, and lands out of the
   picture. The camera does not follow her any more (the glide showed where she went).
-- **Four hiding places**, each with something of the forest's own to hide behind (new props, cut like the rest): a mossy
-  stone behind the picnic (ear tufts and eyes over its top), an old broken stump below the cave (half of her round its
-  side), a fallen log west of the beech's ring (head over it), a fern clump towards the hedgehog's nook (ears and eyes
-  over the fronds). She sits behind it as seen from wherever the camera is, so the right part shows from any side.
+- **Four hiding places**, each with something of the forest's own to hide behind (new props, cut like the rest): up
+  in a pine behind the way east, a fallen log at the clearing's back rim (head over it), up in a pine left of the beech, a
+  fern clump by the way west to the witch (ears and eyes over the fronds). None by the lane of sleeping pines: its camera
+  looks along the way, so the next place would be in the picture. She sits behind it as seen from wherever the camera is, so the right part shows from any side.
 - **Slightly out of the picture**: every hop goes sideways (east, then west three times), since the camera sees far to
   the north and a place north of her stayed in the picture. Each place was picked by measuring, at 750 × 313 from where
   the girl stands when she finds her, which spots land just past the edge: the landings are 50 to 175 px out. A first try

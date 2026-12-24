@@ -767,6 +767,18 @@ export function crossing(S, c, SP, mid, spots, ways) {
       });
     },
     look,
+    /** her sister, who came along down the lane, runs ahead to the beech and waits there: come and play (boslane.js) */
+    invite() {
+      const z = !me.mode && !S.playing() && come(S, me, [cx + 1, cz + 0.55]);
+      if (!z) return;
+      z.onTap = () => {
+        z.hopV = 1.6;
+        sfx.giggle();
+      };
+      sfx.giggle();
+      me.mode = 'again';
+      me.t = me.idle = 0;
+    },
     state: () => ({
       mode: me.mode,
       at: me.at,
