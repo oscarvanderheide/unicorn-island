@@ -631,6 +631,7 @@ const seaRoot = new THREE.Group();
 seaRoot.name = 'sea';
 scene.add(seaRoot);
 let seaRows = [],
+  seaTurned = [], // (the same sea cut the other way, for when the camera looks east or west: see seaFacing)
   seaBaked = null,
   seaChunks = []; // (the glued sea lies in pieces: one the camera cannot see is not drawn)
 const view = new THREE.Frustum(),
@@ -641,6 +642,7 @@ function buildSea() {
   });
   seaRoot.clear();
   seaRows = [];
+  seaTurned = [];
   seaBaked = null;
   seaChunks = [];
   const asks = sets.map(s => s.seaAsk).filter(Boolean);
@@ -698,8 +700,68 @@ function buildSea() {
       seaRows.push({ m, z, base: a, k });
     }
   }
-  if (BAKE) seaBaked = bakeSea(seaRows, seaRoot);
+  if (BAKE) {
+    seaBaked = bakeSea(seaRows, seaRoot);
+    turnedSea(waveMasks, { x0, x1, z0, z1, fine, blues });
+    bakeSea(seaTurned, seaRoot, true);
+  }
   buildSeaLife(land, x0, x1, z0, z1);
+}
+/** the rows of the sea stand like the waves of a toy theatre: right from the front, bare card from the side. So there is a
+ *  second sea whose rows run north to south, for when the camera looks east or west; seaFacing lets one sink as the other rises */
+function turnedSea(masks, { x0, x1, z0, z1, fine, blues }) {
+  let k = 0;
+  for (let x = x0; x <= x1; x += 0.75, k++) {
+    // each row has a rhythm of its own: seen this low, crests that shift evenly from row to row join up into long slanting lines
+    const own = (Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1) * Math.PI * 2;
+    // the row is cut wherever it crosses a shore
+    const dry = [];
+    for (const p of masks) {
+      const at = [];
+      for (let i = 0; i < p.length; i++) {
+        const [ax, az] = p[i],
+          [bx, bz] = p[(i + 1) % p.length];
+        if (ax > x !== bx > x) at.push(az + ((x - ax) / (bx - ax)) * (bz - az));
+      }
+      at.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < at.length; i += 2) if (at[i + 1] - at[i] > 0.8) dry.push([at[i] + 0.4, at[i + 1] - 0.4]);
+    }
+    dry.sort((p, q) => p[0] - q[0]);
+    const parts = [];
+    let from = z0;
+    for (const [a, b] of dry) {
+      if (a > from) parts.push([from, a]);
+      from = Math.max(from, b);
+    }
+    parts.push([from, z1]);
+    for (const [a, b] of parts) {
+      const w = b - a;
+      if (w < 0.5) continue;
+      const n = Math.ceil(w * fine),
+        pts = [[0, 0]];
+      for (let i = 0; i <= n; i++) {
+        const u = (i / n) * w,
+          z = b - u;
+        pts.push([u, 0.5 + Math.sin(z * 2.1 + own) * 0.08 + Math.sin(z * 0.7 + own * 1.7) * 0.05]);
+      }
+      pts.push([w, 0]);
+      const m = card(pts, 0.05, paper(blues[k % blues.length]), whiteEdge);
+      m.position.set(x, -1.08, b);
+      m.rotation.y = Math.PI / 2;
+      m.castShadow = false;
+      m.userData.live = true;
+      seaRoot.add(m);
+      seaTurned.push({ m, z: b, base: x, k });
+    }
+  }
+}
+/** which of the two seas stands up: the one whose rows face the camera */
+const seaLow = [{ value: 0 }, { value: 1 }];
+function seaFacing(yaw) {
+  const t = Math.min(1, Math.max(0, (Math.abs(Math.sin(yaw)) - 0.5) / 0.35)),
+    up = t * t * (3 - 2 * t);
+  seaLow[0].value = up;
+  seaLow[1].value = 1 - up;
 }
 /* ---------------- life on the sea (Oscar: "the sea also feels kinda boring") ----------------
    Out on the water, away from the islands: little sailboats drifting slowly round, rocking; now and then a fish leaps
@@ -7074,7 +7136,7 @@ function bake(root) {
  *  every corner remembers its colour and which row it belongs to (aK), and the graphics chip does the rocking from the clock (uTick) */
 const seaTick = { value: 0 },
   seaMats = new Map();
-function bakeSea(rows, root) {
+function bakeSea(rows, root, turned = false) {
   const lots = new Map(),
     v = new THREE.Vector3();
   root.updateMatrixWorld(true);
@@ -7090,12 +7152,18 @@ function bakeSea(rows, root) {
       for (let i = gr.start, e = Math.min(P.count, gr.start + gr.count); i < e; i++) {
         v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
         if ((i - gr.start) % 3 === 0) {
-          const key = m.uuid + '|' + Math.floor(v.x / 44) + '|' + Math.floor(r.z / 22);
+          const key =
+            m.uuid +
+            '|' +
+            Math.floor(v.x / (turned ? 22 : 44)) +
+            '|' +
+            Math.floor((turned ? v.z : r.z) / (turned ? 44 : 22));
           lot = lots.get(key);
           if (!lot) lots.set(key, (lot = { m, p: [], n: [], u: [], k: [], c: [] }));
         } // every triangle goes to the piece of sea its first corner lies in
         lot.p.push(v.x - (o.position.x - r.base), v.y, v.z); // glued at rest; the rocking is added again on the chip
-        lot.n.push(N.getX(i), N.getY(i), N.getZ(i));
+        if (turned) lot.n.push(N.getZ(i), N.getY(i), -N.getX(i));
+        else lot.n.push(N.getX(i), N.getY(i), N.getZ(i));
         lot.u.push(U.getX(i), U.getY(i));
         lot.k.push(r.k);
         lot.c.push(m0.color.r, m0.color.g, m0.color.b);
@@ -7113,26 +7181,30 @@ function bakeSea(rows, root) {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(lot.u, 2));
     g.setAttribute('aK', new THREE.Float32BufferAttribute(lot.k, 1));
     g.setAttribute('color', new THREE.Float32BufferAttribute(lot.c, 3));
-    let mat = seaMats.get(lot.m.uuid); // made once and kept: every set has a sea
+    const way = turned ? 1 : 0;
+    let mat = seaMats.get(lot.m.uuid + way); // made once and kept: every set has a sea
     if (!mat) {
-      seaMats.set(lot.m.uuid, (mat = lot.m.clone()));
+      seaMats.set(lot.m.uuid + way, (mat = lot.m.clone()));
       mat.onBeforeCompile = sh => {
         sh.uniforms.uTick = seaTick;
+        sh.uniforms.uLow = seaLow[way];
         sh.vertexShader =
-          'attribute float aK; uniform float uTick;\n' +
+          'attribute float aK; uniform float uTick; uniform float uLow;\n' +
           sh.vertexShader.replace(
             '#include <begin_vertex>',
-            '#include <begin_vertex>\n transformed.x += sin(uTick * .05 + aK * 1.7) * .12;'
+            '#include <begin_vertex>\n transformed.' +
+              (turned ? 'z' : 'x') +
+              ' += sin(uTick * .05 + aK * 1.7) * .12; transformed.y -= uLow * .66;'
           );
       };
-      mat.customProgramCacheKey = () => 'sea';
+      mat.customProgramCacheKey = () => 'sea' + way;
     }
     const m = new THREE.Mesh(g, mat);
     m.receiveShadow = true;
     m.frustumCulled = false;
     out.add(m);
     g.computeBoundingBox();
-    seaChunks.push({ m, box: g.boundingBox.clone().expandByScalar(0.6) });
+    seaChunks.push({ m, way, box: g.boundingBox.clone().expandByScalar(0.6) });
   }
   root.add(out);
   return out;
@@ -8556,7 +8628,10 @@ function frame(now) {
         }
   }
   // (swimming is slower than walking)
-  const speed = pace * (flight.on ? 1 : herPace) * (flight.on ? 6.2 : ride.on ? 3.6 : girl.swimming ? (girl.shelved ? 2.2 : 1.45) : 2.3),
+  const speed =
+      pace *
+      (flight.on ? 1 : herPace) *
+      (flight.on ? 6.2 : ride.on ? 3.6 : girl.swimming ? (girl.shelved ? 2.2 : 1.45) : 2.3),
     il = Math.hypot(ix, iz);
   herPace = 1;
   push = il ? [ix / il, iz / il] : [0, 0];
@@ -8814,8 +8889,7 @@ function frame(now) {
       // (how far in she is, 0 at the shore to 1, where a water has a sandy shelf)
       const deep = wet && fl.shelf ? shelfDeep(fl.shelf, f.x, f.z) : 1;
       // (riding, she is as far down as her unicorn: else she sat in the air above it while it swam)
-      const down =
-        f === girl && ride.on ? uni.swimY || 0 : wet ? (fl.wade || (f === uni ? 0.34 : 0.5)) * deep : 0;
+      const down = f === girl && ride.on ? uni.swimY || 0 : wet ? (fl.wade || (f === uni ? 0.34 : 0.5)) * deep : 0;
       f.swimY = (f.swimY || 0) + (down - (f.swimY || 0)) * Math.min(1, dt * 9);
       // (off a sandy shore she walks in and out, deeper with each step: no jump, no splash. Oscar, 2026-12-04: "som sort of
       // jumping animation and sound and splatter. its weird. we should like gradually enter the water")
@@ -8887,8 +8961,14 @@ function frame(now) {
           f.kid && (f.poseName === 'sit' || f.poseName === 'ride')
             ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
             : 0; // sitting, she sits on the ground
-        f.bob = f.walking ? (1 - Math.abs(sw)) * 0.045 : 0;
-        f.tilt = f.walking ? sw * 0.03 : 0;
+        // (`f.tired`, 0 to 1: she trudges, and standing still her whole body goes up and down while she gets her breath back)
+        const tired = f.tired || 0;
+        f.bob = f.walking ? (1 - Math.abs(sw)) * 0.045 * (1 + 0.6 * tired) : 0;
+        f.tilt = f.walking ? sw * (0.03 + 0.055 * tired) : 0;
+        if (tired || f.panted) {
+          f.pose.scale.y = 1 + (f.walking ? 0 : 0.04 * tired * Math.sin(tick * 0.62));
+          f.panted = tired > 0;
+        }
         if (!f.walking) f.phase = 0;
       } else {
         f.bob = 0;
@@ -9230,6 +9310,11 @@ function frame(now) {
         scene.fog.far = lerp(95 + far * 3, 250, air);
       }
       // (the first flight's look towards the castle: the haze draws back for it, and comes again)
+      // (rough: a sea mist that lets the other islands fade, on top of the beach's dune)
+      if (want.mist) {
+        scene.fog.near = lerp(scene.fog.near, 9, want.mist);
+        scene.fog.far = lerp(scene.fog.far, 52, want.mist);
+      }
       if (want.haze) {
         scene.fog.near = lerp(scene.fog.near, 170, want.haze);
         scene.fog.far = lerp(scene.fog.far, 480, want.haze);
@@ -9274,6 +9359,7 @@ function frame(now) {
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     camYaw = Math.atan2(camPos.x - camLook.x, camPos.z - camLook.z);
+    seaFacing(camYaw);
     if (shadowFollow) {
       // the shadow sheet goes where the camera looks, in whole stitches of its own weave, so shadows never crawl
       const d = sunDir.copy(sun3).normalize(),
@@ -9368,7 +9454,7 @@ function drawStage() {
         s.wasSunk = !!s.sunk;
       }
     }
-    for (const c of seaChunks) c.m.visible = view.intersectsBox(c.box);
+    for (const c of seaChunks) c.m.visible = seaLow[c.way].value < 0.99 && view.intersectsBox(c.box);
   }
   if (POST) {
     renderer.setRenderTarget(rt);
@@ -10040,6 +10126,7 @@ window.__p = {
     get set() {
       return set;
     },
+    girl: () => girl,
     sets: () => sets,
     floorAt: (x, z, who) => floorAt(x, z, who),
     /** (for tests/t-paper-solid.mjs) work out at once what is drawn everywhere, `tell`ing whose each cell is; on or off */
