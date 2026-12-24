@@ -733,7 +733,9 @@ export default {
     for (const [x, z, a, w, d, c] of [
       [-10.4, 2.45, 0.08, 1.8, 0.95, '#e98f8f'],
       [9.4, 2.15, 0.12, 1.4, 0.6, '#f2c65c'],
-      [11.1, 2.25, -0.14, 1.4, 0.6, '#9ed9cf']
+      [11.1, 2.25, -0.14, 1.4, 0.6, '#9ed9cf'],
+      // (in the shade of the birdwatcher, who is a parasol: paper.js `WATCH`)
+      [7.35, 2.35, 0.16, 1.4, 0.6, '#e98f8f']
     ])
       for (let i = 0; i < 6; i++) {
         const u0 = -w / 2 + (i * w) / 6,

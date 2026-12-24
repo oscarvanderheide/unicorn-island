@@ -265,26 +265,33 @@ const HIDES = {
       ]
     });
   },
-  // the beach: dug in, lying down, with a tower on him as on a sand castle. His belly and his boots stick out
+  // the beach: a parasol beside a real one, in its colours. He is the pole, stiff as he can
   strand(g, eyes) {
-    const SAND = '#EAD39C',
-      SAND2 = '#DDC085';
-    for (const x of [160, 183]) piece(g, COAT.boots, U(E(x, 142, 10, 17), E(x + 2, 154, 10, 10)));
-    piece(g, COAT.coat, E(84, 150, 32, 24));
-    piece(g, SAND, U(E(70, 176, 118, 24), E(26, 164, 42, 22), E(138, 164, 52, 22)));
-    ink(g, '#F6E7C0', E(120, 158, 24, 5, 0.1));
-    g.save();
-    g.translate(8, 128);
-    g.rotate(-0.16);
-    drawHead(g, 0, 0, { eyes, mouth: 'flat' });
-    g.restore();
-    piece(g, SAND, E(8, 160, 36, 13));
-    // (the bucket's tower, with a paper flag)
-    piece(g, '#C9822E', C(134, 134, 134, 92, 2));
-    piece(g, '#D9685E', P([[135, 90], [160, 99], [135, 108]]), 0.5);
-    piece(g, SAND2, P([[116, 152], [152, 152], [147, 124], [121, 124]]));
-    piece(g, '#F4A6C4', E(56, 178, 9, 7, 0.3), 0.5);
-    piece(g, '#FBF5EA', E(150, 178, 8, 6, -0.3), 0.5);
+    const GREEN = '#9ED9CF',
+      CREAM = '#FBF5EA',
+      TOP = [70, -42],
+      // (the rim, from left to right: it hangs a little lower in the middle, as the real one seen from the front)
+      rim = [-56, -34, 18, 70, 122, 174, 196].map(x => [x, 24 - (((x - 70) / 126) ** 2) * 16]);
+    piece(g, '#A9764A', C(70, 44, 70, 0, 5));
+    drawMan(g, {
+      thin: 0.62,
+      eyes,
+      mouth: 'flat',
+      glasses: null,
+      arms: [
+        [
+          [54, 106],
+          [51, 138]
+        ],
+        [
+          [86, 106],
+          [89, 138]
+        ]
+      ]
+    });
+    piece(g, CREAM, P([TOP, ...rim.slice().reverse()]));
+    for (const k of [0, 2, 4]) ink(g, GREEN, P([TOP, rim[k + 1], rim[k]]));
+    piece(g, '#A9764A', E(70, -43, 5, 5), 0.5);
   },
   // the village: one of the big paper flowers. His coat is the stalk
   dorp(g, eyes) {
@@ -367,11 +374,11 @@ const HIDES = {
   }
 };
 const PAD_X = 72,
-  PAD_Y = 44,
+  PAD_Y = 68,
   // (how tall he is beside the girls, as he was when he fell out of a tree)
   TALL = 1.15;
 // (the islands where his way of hiding is chosen; on the others he still sits behind his heap)
-const CHOSEN = ['dorp', 'bos', 'wei', 'sneeuw'];
+const CHOSEN = ['dorp', 'bos', 'wei', 'strand', 'sneeuw'];
 /** his card for island `kind`, or null where he only sits behind his heap */
 export const hidingMan = kind =>
   CHOSEN.includes(kind) && {

@@ -62,7 +62,7 @@ east side, the dancers and the guitarist at the bar, Ko at his landing.
 crab shoots out of it.
 
 **Left open, for:** the frisbee (between the way to the water and the towels); the sandpipers (west shore). The **birdwatcher**
-moves from the bench to the dune's foot beside them. The shell heap by the bench goes.
+stands beside the swimmers' green parasol. The shell heap by the bench goes.
 
 ## Claude's own, easy to strike
 

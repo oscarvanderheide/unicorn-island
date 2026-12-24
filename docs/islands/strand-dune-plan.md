@@ -49,7 +49,7 @@ fisherwoman and gull ─┬──────── crabbing boy ─────
 - After the rowboat the view comes close behind her. The grassy shoulders hide the beach until the lookout. A tap on either slope from the top takes her down that flight. One bearing looks across the climb, lookout and descent.
   Open the view at the top. Ease back to the beach view once her feet reach the sand.
 - The dune outside the rails has no walking floor. The raised walkway, lookout and treads carry her across it.
-  The kite path branches north. The birdwatcher is on the south sand with the sandpipers.
+  The kite path branches north. The sandpipers have the south sand to themselves.
 - In the bay, three short steps with rails lead up to the board. The spade rests low in one hand for walking.
   She grips the T and shaft separately to dig.
 

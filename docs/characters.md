@@ -30,7 +30,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | --- | --- | --- |
 | her baby unicorn | the place decides (`unipet.js`). A tap: leans against her to be scratched, more with every tap, until she steps aside and it topples; by flowers: petals on its nose; at smooth water: a fright at its own reflection; beside somebody asleep: tiptoes, and freezes if tapped. On a toy, ridden or in the water: the old hop | own |
 | the sisters | floss together | own |
-| the birdwatcher (every island) | one man in a green coat who hides, badly (`watcher.js`). Meadow: thin among the corn, a cob on his hat. Forest: a tree among the pines, his hands for its top. Snow: waddles along with the penguins. Village: a big flower on one of the heaps by the greenhouse. He looks left and right; close by he shuts his eyes; a tap, and he peeps with one | the same everywhere, on purpose |
+| the birdwatcher (every island) | one man in a green coat who hides, badly (`watcher.js`). Meadow: thin among the corn, a cob on his hat. Forest: a tree among the pines, his hands for its top. Beach: a parasol beside the swimmers' green one. Snow: waddles along with the penguins. Village: a big flower on one of the heaps by the greenhouse. He looks left and right; close by he shuts his eyes; a tap, and he peeps with one | the same everywhere, on purpose |
 
 ## Village (dorp)
 

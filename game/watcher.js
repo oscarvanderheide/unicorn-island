@@ -6,7 +6,7 @@
 //   peeps with one eye, and quickly shuts it again. That is all: no trick, no story, nothing counts him, nothing is saved
 // He is also the man who now and then tumbles out of a shaken tree (paper.js `fallen`); as long as he is out, he is not here.
 // Built for each island right after the island itself (paper.js, `WATCH`), at a spot in the world's measure.
-import { E, U, C, piece, ink, line } from './cut.js';
+import { E, U, C, piece, ink } from './cut.js';
 import { hidingMan, PEEKING } from './watchercards.js';
 
 /* the heaps he hides behind, one kind per island: a paper card, wider than he is, drawn like everything else */
@@ -31,17 +31,6 @@ const bumps = (g, cols, n, y0) => {
   }
 };
 const HEAPS = {
-  // a heap of sand with a shell and a little spade stuck in it
-  strand: g => {
-    piece(g, '#EAD39C', U(E(110, 86, 104, 34), E(110, 60, 70, 40)));
-    ink(g, '#F6E7C0', E(92, 50, 28, 10, -0.2));
-    piece(g, '#F4A6C4', E(150, 88, 10, 8, 0.3), 0.5);
-    line(g, '#C9822E', 5, [
-      [176, 46],
-      [168, 86]
-    ]);
-    piece(g, '#5B9BD5', E(166, 92, 10, 12), 0.5);
-  },
   // a cloud of candy floss
   regenboog: g => {
     bumps(g, ['#F8C3DA', '#F4A6C4', '#FBD7E6'], 6, 54);
