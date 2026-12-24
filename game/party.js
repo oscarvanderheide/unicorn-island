@@ -446,6 +446,12 @@ export function partyNight(S, cake, table, land) {
       if ((filming || began) && S.where() === 'regenboog') S.gala(bowl.visible ? level[5] * eve : 0);
       // (the cake's own lamps go with its layers: lying flat it has none)
       const lies = cake.state().state;
+      // (after the party it stays lit)
+      if (S.gear.sawMama && !began && lies === 'up')
+        for (let i = 0; i < ROWS; i++) {
+          want[i] = 1;
+          if (holders[i]) holders[i].visible = true;
+        }
       if (lies === 'fold' || lies === 'flat')
         for (let i = 0; i < 4; i++) {
           want[i] = 0;

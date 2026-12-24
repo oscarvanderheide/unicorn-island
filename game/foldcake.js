@@ -195,6 +195,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
     if (jokes === 1 || Math.random() < 0.4) wait(FOLDING - 0.4, giggle);
   };
   const reachFor = () => {
+    if (state === 'up' && !S.playing()) return mama().again();
     if (busy()) return;
     // (from the side she is on, never in front of it)
     const s = girl.x > cx ? 1 : -1;
@@ -254,8 +255,8 @@ export function foldingCake(S, x, z, bearAt, mama) {
     wait(0.9, think);
   };
   const askBear = () => {
-    if (S.playing() || state !== 'flat') return;
-    if (bearAway) {
+    if (S.playing()) return;
+    if (bearAway || state !== 'flat') {
       giggle();
       bear.hopV = 1.8;
       return;
@@ -518,6 +519,18 @@ export function foldingCake(S, x, z, bearAt, mama) {
       after = null;
     }
   };
+  // at once tall: after the party it stays so (gear.babyFell), also in a game opened again
+  function tall() {
+    rest.fill(1);
+    ks.fill(1);
+    vs.fill(0);
+    lean = vl = 0;
+    grown = 1;
+    size = BIG;
+    state = 'up';
+    pose();
+    floor.off = false;
+  }
   /** empty: the girls have left it another way (the train), it folds up by itself */
   function down(then, empty = false) {
     after = then;
@@ -559,17 +572,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
       return [p.x, p.y, p.z + 0.02, mix(0.95, 1.5, s), (lean * 10) / 7];
     },
     down,
-    /** at once tall (a test, and a story point on its top) */
-    tall() {
-      rest.fill(1);
-      ks.fill(1);
-      vs.fill(0);
-      grown = 1;
-      size = BIG;
-      state = 'up';
-      pose();
-      floor.off = false;
-    },
+    tall,
     reachFor,
     bear,
     state: () => ({
@@ -598,9 +601,11 @@ export function foldingCake(S, x, z, bearAt, mama) {
       }
       stepBear(dt);
       // (a game opened again with her on the tall cake: beside it)
-      if (state === 'flat' && !S.playing() && !S.flying() && Math.hypot(girl.x - cx, girl.z - cz) < 0.9) {
+      if (state === 'flat' && gear.babyFell && !S.playing()) tall();
+      const inside = state === 'flat' ? 0.9 : state === 'up' ? 2.6 : 0;
+      if (!S.playing() && !S.flying() && (girl.y || 0) < TOP - 1 && Math.hypot(girl.x - cx, girl.z - cz) < inside) {
         girl.x = OFF.girl[0];
-        girl.z = OFF.girl[1];
+        girl.z = cz + (state === 'up' ? 3.5 : 2.5);
       }
       if (reach > 0) {
         reach -= dt;

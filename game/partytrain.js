@@ -2,6 +2,8 @@
 // shoots out from the cake's top and turns into a rail, three macaron carriages pop open on it, she and her sister hop in,
 // and down it goes: once round the cake, behind the chocolate fall, low through the west wood, past the houses, through the wrapping
 // machine and along the front of the square. A finger on the picture and up go their arms.
+// Later, as often as they like, a tap on the tall cake: the train starts on the square, climbs the cake first, and does it all
+// again, the baby in the last carriage.
 // The rail, its poles, the fall and the machine are there only while it rides, so nothing about where she can walk changes.
 // The fall and the machine stand in for the sweet works' and the paper works' own (step 5): the way is one list, PATH.
 import { THREE, paper, makePaper, card, circlePts, whiteEdge } from './kit.js';
@@ -11,6 +13,24 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   ease = k => ((k = clamp(k, 0, 1)), k * k * (3 - 2 * k));
 // the way, in steps from the cake's middle: [x, height, z]
 const PATH = [
+    // (the climb, only when they ride again later: from the front of the square twice round, close to the cake)
+    [2.4, 0.5, 3.5],
+    [0, 0.5, 3.5],
+    [-2.3, 0.6, 2.6],
+    [-3.15, 0.9, 0],
+    [-2.2, 1.25, -2.25],
+    [0.1, 1.6, -3.1],
+    [2.25, 1.9, -2.2],
+    [3.1, 2.15, 0],
+    [2.0, 2.45, 2.15],
+    [-0.1, 2.75, 2.85],
+    [-2.1, 3.05, 1.95],
+    [-2.8, 3.4, -0.1],
+    [-1.9, 3.75, -1.95],
+    [0.1, 4.1, -2.6],
+    [1.95, 4.45, -1.7],
+    [2.7, 4.8, 0.3],
+    // (the top)
     [1.95, 5.02, 1.82],
     [0, 5.02, 1.85],
     [-1.95, 4.98, 1.67],
@@ -19,11 +39,11 @@ const PATH = [
     [0.05, 4.35, -2.93],
     [2.15, 4.15, -2.13],
     [2.65, 3.7, -0.13],
-    [2.35, 3.1, 2.8],
-    [-0.15, 2.85, 3.9],
-    [-3.55, 3.0, 4.0],
+    [2.6, 3.0, 2.9],
+    [-0.15, 2.4, 4.0],
+    [-3.55, 2.15, 4.1],
     // (behind the chocolate fall, and into the west wood)
-    [-8.05, 2.5, 3.87],
+    [-8.05, 2.1, 3.87],
     [-11.6, 1.3, 3.2],
     [-12.75, 0.9, 1.07],
     [-12.5, 1.3, -1.53],
@@ -45,10 +65,12 @@ const PATH = [
     [0.15, 0.5, 5.07],
     [-1.65, 0.5, 4.77]
   ],
-  FALL = 10.75, // which points of the way the fall and the machine stand at
-  WRAP = 22.45,
+  TOP = 16, // the point of the way at the cake's top, where the first ride begins
+  FALL = 26.75, // which points of the way the fall and the machine stand at
+  WRAP = 38.45,
   GAP = 1.2, // from one carriage to the next
-  RIDE = 28,
+  RIDE = 28, // from the top down, in seconds
+  CLIMB = 17,
   LINE = ['#fff3ee', '#e0457b'],
   CARS = [
     ['#f08fb4', '#fbe3ec'],
@@ -67,7 +89,7 @@ export function partyTrain(S, cake, party) {
     );
   curve.arcLengthDivisions = 600;
   const LEN = curve.getLength(),
-    N = 260,
+    N = 380,
     pts = curve.getSpacedPoints(N),
     // how far along point i of the list lies
     along = i => {
@@ -171,20 +193,65 @@ export function partyTrain(S, cake, party) {
     drips = [];
   add(fall, pf.x, 0, pf.z + 0.75);
   for (const s of [-1, 1]) add(cane(5.3, 0.12), s * 1.45, 2.65, 0, fall);
-  add(new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.34, 0.4), paper('#6b3d2a')), 0, 5.3, 0, fall);
-  for (let i = 0; i < 7; i++) {
-    const pts2 = [
-      [-0.2, 0],
-      [0.2, 0],
-      [0.2, -3.1],
-      [0.1, -3.36],
-      [-0.1, -3.36],
-      [-0.2, -3.1]
-    ].reverse();
-    const m = card(pts2, 0.04, paper(i % 2 ? '#6b3d2a' : '#7d4a33'), paper('#8d5a40'));
-    add(m, (i - 3) * 0.37, 5.2, 0.05 + (i % 2) * 0.05, fall);
+  add(new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.34, 0.4), paper('#f2c79a')), 0, 5.3, 0, fall);
+  // (each strip a paper of its own with long drops cut out of a lighter one, sliding down at its own pace)
+  const flow = document.createElement('canvas');
+  flow.width = 64;
+  flow.height = 256;
+  {
+    const g = flow.getContext('2d');
+    g.fillStyle = '#d9d9d9';
+    g.fillRect(0, 0, 64, 256);
+    g.fillStyle = '#ffffff';
+    for (const [x, y, l, w] of [
+      [18, 20, 90, 9],
+      [44, 120, 100, 11],
+      [22, 165, 50, 7]
+    ]) {
+      g.beginPath();
+      g.moveTo(x, y);
+      g.quadraticCurveTo(x + w, y + l * 0.7, x + w, y + l);
+      g.arc(x, y + l, w, 0, Math.PI);
+      g.quadraticCurveTo(x - w, y + l * 0.7, x, y);
+      g.fill();
+    }
+  }
+  const MILK = ['#c08a60', '#ad7449', '#cf9e74'];
+  for (let i = 0; i < 9; i++) {
+    const map = new THREE.CanvasTexture(flow);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(2.4, 0.6);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const w = 0.19,
+      foot = -5.0 + (i % 2) * 0.12,
+      edge = [];
+    // (a round lobe at its foot: side by side they make the scalloped edge)
+    for (let k = 0; k <= 8; k++) {
+      const a = Math.PI + (k / 8) * Math.PI;
+      edge.push([Math.cos(a) * w, foot + Math.sin(a) * 0.17]);
+    }
+    const m = card([...edge, [w, 0], [-w, 0]], 0.04, makePaper(MILK[i % 3], { map }), paper('#dcb48e'));
+    add(m, (i - 4) * 0.31, 5.2, 0.04 + (i % 3) * 0.05, fall);
     m.castShadow = true;
-    drips.push(m);
+    drips.push({ m, map, v: 0.42 + ((i * 5) % 7) * 0.07 });
+  }
+  // the puddle it falls in
+  for (const [r, y, c] of [
+    [1.75, 0.02, MILK[1]],
+    [1.35, 0.05, MILK[2]]
+  ]) {
+    const m = card(
+      Array.from({ length: 48 }, (_, k) => {
+        const a = (k / 48) * Math.PI * 2,
+          q = r * (1 + 0.06 * Math.sin(a * 5) + 0.04 * Math.sin(a * 3 + 1));
+        return [Math.cos(a) * q, Math.sin(a) * q * 0.5];
+      }),
+      0.03,
+      paper(c),
+      paper('#dcb48e')
+    );
+    m.rotation.x = -Math.PI / 2;
+    add(m, 0, y, 0.25, fall);
   }
 
   /* ---- the wrapping machine: a gift box with a doorway, a big bow on its lid. It comes out towards us ---- */
@@ -236,21 +303,26 @@ export function partyTrain(S, cake, party) {
   /* ---- the carriages: a macaron each, hollow, on biscuit wheels; the last one brings something for the baby ---- */
   const cars = CARS.map(([shell, cream]) => {
     const g = new THREE.Group(),
-      ring = (r, h, y, c) => {
-        const m = new THREE.Mesh(
-          new THREE.CylinderGeometry(r, r, h, 14, 1, true).toNonIndexed(),
-          paper(c, { side: THREE.DoubleSide })
-        );
-        m.geometry.computeVertexNormals();
+      under = '#' + new THREE.Color(shell).multiplyScalar(0.82).getHexString(),
+      // (flat rounds of paper, one on the other: the shell, the cream with its wavy edge, the shell; hollow where she stands)
+      round = (r, y, h, c, side, { wave = 0, hole = 0 } = {}) => {
+        const pts = Array.from({ length: 72 }, (_, k) => {
+          const a = (k / 72) * Math.PI * 2,
+            q = r + wave * Math.sin(a * 14);
+          return [Math.cos(a) * q, Math.sin(a) * q];
+        });
+        const m = card(pts, h, paper(c), paper(side), hole ? [circlePts(hole, 28)] : []);
+        m.rotation.x = -Math.PI / 2;
         m.castShadow = true;
         return add(m, 0, y, 0, g);
       };
-    ring(0.52, 0.2, 0.22, shell);
-    ring(0.48, 0.1, 0.36, cream);
-    ring(0.52, 0.18, 0.49, shell);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(0.5, 14), paper(shell));
-    floor.rotation.x = -Math.PI / 2;
-    add(floor, 0, 0.14, 0, g);
+    round(0.46, 0.12, 0.07, shell, under);
+    round(0.54, 0.19, 0.12, shell, shell);
+    round(0.56, 0.31, 0.03, shell, under);
+    round(0.54, 0.34, 0.1, cream, '#fffaf0', { wave: 0.035, hole: 0.34 });
+    round(0.56, 0.44, 0.03, shell, under, { hole: 0.34 });
+    round(0.54, 0.47, 0.1, shell, shell, { hole: 0.34 });
+    round(0.47, 0.57, 0.06, shell, under, { hole: 0.34 });
     for (const x of [-0.3, 0.3])
       for (const z of [-0.42, 0.42]) add(card(circlePts(0.14, 10), 0.05, paper('#d9a05c'), whiteEdge), x, 0.13, z, g);
     // (a bow on each side: which one we see hangs on the way it goes)
@@ -287,7 +359,9 @@ export function partyTrain(S, cake, party) {
   /* ---- the ride ---- */
   const p = new THREE.Vector3(),
     d = new THREE.Vector3(),
-    START = 0.35 + GAP * 2,
+    S0 = along(TOP) - 0.35, // where the first ride's rail begins
+    START = S0 + 0.35 + GAP * 2,
+    LOW = 0.35 + GAP * 2,
     END = LEN - 0.3,
     // how fast: slow off the top, faster the lower it is
     speeds = (() => {
@@ -309,12 +383,14 @@ export function partyTrain(S, cake, party) {
       return mix(START, END, (i - 1 + (k - speeds[i - 1]) / (speeds[i] - speeds[i - 1])) / (speeds.length - 1));
     };
   let t = -1,
+    again = false, // from the square, the climb first
     ph = null,
     head = START,
     hands = false,
     riders = [],
     waved = 0,
     over = null,
+    baby = null,
     wrapped = false,
     shown = 0,
     from = 0;
@@ -345,25 +421,25 @@ export function partyTrain(S, cake, party) {
           q.ribbon.visible = true;
           sfx.pop?.();
           S.confetti(p.x, p.y + 1.2, p.z + 0.9, ['#ffd45e', '#7fd3bd', '#e0457b'], 12, undefined, 2);
-          if (i === 2) wrapped = true;
+          if (i === 2 && !again) wrapped = true;
         }
       });
       seat(2);
-      balloons.visible = !wrapped;
+      balloons.visible = !wrapped && !baby;
       balloons.position.copy(p);
       balloons.rotation.z = -Math.sign(d.x) * Math.min(0.5, Math.hypot(d.x, d.z) * 0.3) * (ph === 'go' ? 1 : 0);
-      gift.visible = wrapped;
+      if (!again) gift.visible = wrapped;
       if (wrapped && ph !== 'out') gift.position.set(p.x, p.y + 0.25, p.z);
     },
-    sit = (q, i) => {
-      seat(i);
+    sit = q => {
+      seat(q.seat);
       const f = q.f;
       f.x = p.x;
       f.z = p.z;
       f.floatY = f.y = p.y + 0.15;
       if (Math.abs(d.x) > 0.2) f.face = Math.sign(d.x);
-      f.view = hands ? 'front' : 'side';
-      f.poseName = hands ? 'up' : null;
+      f.view = hands && q.who !== 'uni' ? 'front' : 'side';
+      if (q.who !== 'uni') f.poseName = hands ? 'up' : null;
       f.lean = 0;
     },
     hop = (q, k, x, y, z) => {
@@ -380,7 +456,7 @@ export function partyTrain(S, cake, party) {
         q.gone = false;
       }
     };
-  const OFF = { girl: [cx - 1.0, cz + 3.6], zus: [cx - 2.2, cz + 3.4] },
+  const OFF = { girl: [cx - 1.0, cz + 3.6], zus: [cx - 2.2, cz + 3.4], uni: [cx + 0.6, cz + 3.9] },
     GIFT = [cx - 2.55, cz + 0.95],
     LAY = 3.4;
   const toy = {
@@ -414,9 +490,10 @@ export function partyTrain(S, cake, party) {
     },
     step(dt, inp) {
       t += dt;
+      if (baby) baby.busy = true;
       if (ph === 'lay') {
         // the streamer shoots out, and lies there as a rail; the carriages open on it one by one
-        show(0, LEN * ease(t / LAY));
+        show(again ? 0 : S0, mix(again ? 0 : S0, LEN, ease(t / LAY)));
         cars.forEach((q, i) => {
           const k = clamp((t - 1.5 - i * 0.35) / 0.35, 0, 1),
             s = k * (1 + 0.35 * Math.sin(k * Math.PI));
@@ -425,8 +502,8 @@ export function partyTrain(S, cake, party) {
           q.g.scale.set(1.08 * s + 0.001, s + 0.001, 0.86 * s + 0.001);
         });
         place();
-        balloons.visible = t > 2.6;
-        riders.forEach(q => (q.f.view = 'front'));
+        balloons.visible = t > 2.6 && !baby;
+        for (const q of riders) if (q.who !== 'uni') q.f.view = 'front';
         if (t > LAY) next('in');
         return;
       }
@@ -437,7 +514,7 @@ export function partyTrain(S, cake, party) {
           if (k < 1) last = false;
           if (k > 0 && !q.gone) sfx.hop();
           q.gone = k > 0;
-          seat(i);
+          seat(q.seat);
           if (k > 0) hop(q, k, p.x, p.y + 0.15, p.z);
         });
         place();
@@ -449,26 +526,29 @@ export function partyTrain(S, cake, party) {
       }
       if (ph === 'go') {
         const was = head;
-        head = far(t / RIDE);
+        const up = again ? CLIMB : 0,
+          k = clamp(t / up, 0, 1);
+        // (up slowly, evenly, and over the top into the ride down)
+        head = t < up ? mix(LOW, START, k * (1 + 0.25 * k * (k - 1))) : far((t - up) / RIDE);
         // (a key held does what a finger does)
         if (inp?.act) hands = true;
         else if (toy.key) hands = false;
         toy.key = !!inp?.act;
         place();
-        riders.forEach(sit);
+        riders.forEach(q => sit(q));
         seat(0.5, head);
         toy.look = [p.x + clamp(d.x, -1, 1) * 1.0, p.z];
-        const down = ease((head - START) / 9);
-        Object.assign(toy.shot, { span: mix(11.5, 10.5, down), ly: p.y - 0.25, rise: mix(0.14, 0.2, down), riseTall: 0.26 });
+        const down = again && t < up ? 0.4 : ease((head - START) / 9);
+        Object.assign(toy.shot, { span: mix(11.5, 10.5, down), ly: p.y - 0.25 + Math.min(0, d.y) * 1.8, rise: mix(0.14, 0.2, down), riseTall: 0.26 });
         // the curtain swings as they go by, and a few drops fall off them
         const near = Math.exp(-(((head - GAP - sFall) / 1.6) ** 2));
-        drips.forEach((m, i) => {
-          m.rotation.x = -near * 0.35 * Math.abs(Math.sin(t * 5 + i));
-          m.scale.y = 1 + 0.06 * Math.sin(t * 4 + i * 1.9);
+        drips.forEach(({ m, map, v }, i) => {
+          m.rotation.x = -near * 0.12 * Math.abs(Math.sin(t * 5 + i));
+          map.offset.y = (map.offset.y + dt * v) % 1;
         });
         if (was < sFall + 1 && head >= sFall + 1) {
           sfx.swish(1);
-          S.confetti(p.x, p.y + 1.2, p.z + 0.4, ['#6b3d2a', '#8d5a40'], 16, undefined, 2);
+          S.confetti(p.x, p.y + 1.2, p.z + 0.4, MILK, 16, undefined, 2);
         }
         if (Math.floor(head / 1.1) !== Math.floor(was / 1.1)) sfx.tick?.();
         // everybody waves as it goes round the square
@@ -477,9 +557,9 @@ export function partyTrain(S, cake, party) {
           party.wave();
           sfx.tune('C5:.5 E5:.5 G5:1 E5:.5 G5:.5 A5:1 G5:.5 E5:.5 C5:1 D5:.5 E5:.5 D5:1 C5:2', undefined, 0.28, 0.8);
         }
-        if (t >= RIDE) {
+        if (t >= up + RIDE) {
           hands = false;
-          riders.forEach(sit);
+          riders.forEach(q => sit(q));
           next('out');
           gift.userData.at = [gift.position.x, gift.position.y, gift.position.z];
         }
@@ -493,11 +573,13 @@ export function partyTrain(S, cake, party) {
         if (k < 1) last = false;
         if (k > 0 && !q.gone) sfx.hop();
         q.gone = k > 0;
-        q.f.view = 'front';
-        q.f.poseName = null;
+        if (q.who !== 'uni') {
+          q.f.view = 'front';
+          q.f.poseName = null;
+        }
         if (k > 0) hop(q, k, x, S.heightAt(x, z) ?? 0, z);
       });
-      {
+      if (wrapped) {
         const k = clamp((t - 1.2) / 1.0, 0, 1),
           a = gift.userData.at;
         gift.position.set(
@@ -512,7 +594,7 @@ export function partyTrain(S, cake, party) {
       Object.assign(toy.shot, { span: 14, ly: 0.9, rise: 0.18, riseTall: 0.24 });
       if (t > 1.8) {
         const k = (t - 1.8) / 1.7;
-        show(LEN * ease(k), LEN);
+        show(mix(again ? 0 : S0, LEN, ease(k)), LEN);
         cars.forEach((q, i) => {
           const s = 1 - ease((t - 2.2 - i * 0.2) / 0.4);
           if (s <= 0 && q.g.visible) {
@@ -530,6 +612,8 @@ export function partyTrain(S, cake, party) {
         q.f.walking = false;
         q.f.finger = q.was;
       }
+      if (baby) baby.busy = false;
+      baby = null;
       ph = null;
       t = -1;
       S.stopPlay();
@@ -541,11 +625,16 @@ export function partyTrain(S, cake, party) {
   show(0, 0);
   return {
     /** down from the top; `then` once they stand on the square */
-    ride(then) {
+    ride(then, low = false) {
       over = then;
+      again = low;
       const z = S.zus();
-      riders = [{ who: 'girl', f: girl }];
-      if (z && z.out && z.owner && !z.leave) riders.push({ who: 'zus', f: z });
+      riders = [{ who: 'girl', f: girl, seat: 0 }];
+      if (z && z.out && z.owner && !z.leave) riders.push({ who: 'zus', f: z, seat: 1 });
+      // (her baby in the last carriage, when it is with her: then no balloons, and no present)
+      const u = S.uni;
+      baby = again && u && !u.away ? u : null;
+      if (baby) riders.push({ who: 'uni', f: baby, seat: 2 });
       for (const q of riders) {
         // (carried, so faster than she walks: watch.js)
         q.was = q.f.finger;
@@ -554,15 +643,15 @@ export function partyTrain(S, cake, party) {
         q.f.poseName = null;
         q.f.floatY = q.f.y;
       }
-      head = START;
+      head = again ? LOW : START;
       wrapped = hands = false;
       waved = 0;
       gift.rotation.y = 0;
-      gift.visible = false;
+      if (!again) gift.visible = false;
       all.visible = true;
       for (const q of cars) q.g.visible = q.ribbon.visible = false;
       toy.look = [cx, cz];
-      Object.assign(toy.shot, { span: 18, ly: 3.7, rise: 0.12, riseTall: 0.18 });
+      Object.assign(toy.shot, { span: 18, ly: again ? 2.6 : 3.7, rise: 0.12, riseTall: 0.18 });
       next('lay');
       show(0, 0);
       sfx.whoosh();
@@ -572,6 +661,6 @@ export function partyTrain(S, cake, party) {
     clear() {
       gift.visible = false;
     },
-    state: () => ({ ph, t: +t.toFixed(2), head: +head.toFixed(1), len: +LEN.toFixed(1), hands, wrapped, shown: +(shown - from).toFixed(1) })
+    state: () => ({ ph, t: +t.toFixed(2), head: +(head - S0).toFixed(1), len: +LEN.toFixed(1), hands, wrapped, shown: +(shown - from).toFixed(1) })
   };
 }

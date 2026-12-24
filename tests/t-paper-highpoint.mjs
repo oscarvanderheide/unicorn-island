@@ -94,7 +94,7 @@ export default async function (t) {
     ok(await until(film, q => !q.train.ph, 60), 'the ride ends');
     await t.sleep(1600);
     await shot('2-folds');
-    ok(await until(cake, q => q.state === 'flat', 20), 'the cake is flat again');
+    ok(await until(cake, q => q.state === 'up', 5), 'the cake stays tall');
     await t.sleep(1200);
   }
   await shot('3-square');

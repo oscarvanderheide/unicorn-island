@@ -1042,15 +1042,22 @@ export function mamaFlies(S, onIsland, hill, table) {
     party = partyNight(S, hill, table, landAt),
     train = partyTrain(S, hill, party);
   party.after = () => train.clear();
-  // down from the cake: by train (partytrain.js), and then the cake folds up by itself, a sigh, with nobody on it
+  // down from the cake: by train (partytrain.js). The cake stays tall, and lit
   const rideDown = () =>
-    train.ride(() =>
-      hill.down(() => {
-        if (!sis()) return;
-        if (fell()) zusDown = { pts: [], hatch: null };
-        else sisterHome(S, me, -1);
-      }, true)
-    );
+    train.ride(() => {
+      if (!sis()) return;
+      if (fell()) zusDown = { pts: [], hatch: null };
+      else sisterHome(S, me, -1);
+    });
+  // and later, as often as they like: the train climbs the cake from the square first
+  const rideAgain = () => {
+    if (!S.gear.sawMama || S.playing() || S.flying()) return;
+    const [cx, cz] = topXZ();
+    S.walkThen(cx - 0.4, cz + 5.0, () => {
+      sisterCome(S, me, [cx - 1.4, cz + 5.0]);
+      train.ride(() => sis() && sisterHome(S, me, -1), true);
+    }, 0.6);
+  };
   let pulling = null,
     popH = 0;
   film.touch = (d, x, y) => pull.touch(x, y);
@@ -1246,6 +1253,7 @@ export function mamaFlies(S, onIsland, hill, table) {
       S.night();
       party.lamps(true);
     },
+    again: rideAgain,
     /** they stand on the tall cake: is the film due, then it begins */
     begin() {
       if (S.gear.sawMama || S.gear.babyFell || S.quest.stage !== 'baby' || !S.uni || S.uni.away) return false;
