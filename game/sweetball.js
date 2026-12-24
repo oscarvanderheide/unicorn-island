@@ -7,7 +7,7 @@ import { TAU } from './cut.js';
 import { wake, sfx } from './workssnd.js';
 const CREAM = '#f7f1e5';
 /** the picture over the building: y its top, h its height, look: how long it stays where she dragged it */
-export const view = { y: 0, h: 313, look: 0 };
+export const view = { y: 0, h: 313, look: 0, foot: 1036 };
 const W = 750,
   H = 1036,
   R0 = 13,
@@ -692,7 +692,7 @@ function follow(dt) {
   view.look = Math.max(0, view.look - dt);
   if (!balls.includes(focus)) focus = null;
   const held = [...fingers.values()].find(f => f.held),
-    max = Math.max(0, H - view.h);
+    max = Math.max(0, view.foot - view.h);
   let to = view.y;
   if (held) {
     // holding one near the edge of the picture moves it along

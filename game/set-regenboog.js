@@ -445,6 +445,8 @@ export default {
       );
     };
     S.tap(bakery, toWorks, 'snoepwerk');
+    // (the bakery as a room, set-snoepwerk.js: being built, only the tests go in yet)
+    S.door('snoepwerk', [-11.2, 8.9, -10.6, 9.0], [-10.9, 9.35], [0, -1], false, null, null, () => false);
     house(-1.1, 7.6, 3.2, '#58afac', '#f6cf8f', '#e2b36e');
     // bunting from house to house, half hung: its east end still hangs down, the ladder under it
     {
@@ -1374,7 +1376,7 @@ export default {
         koek: biscuits,
         step: scooter,
         vouwtaart: cake,
-        snoepwerk: { state: () => ({ open: atWorks, ...mood.state() }) },
+        snoepwerk: { state: () => ({ open: atWorks, ...mood.state() }), inside: () => S.through('snoepwerk') },
         feesttafel: table,
         wolkenbos: wood,
         mamavlucht: mamaFilm,
