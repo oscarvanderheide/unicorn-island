@@ -653,6 +653,9 @@ export default {
 
     /* ---------------- things: the cabin, the beech and the berry plants, the big oak with the treehouse ---------------- */
     const theCabin = cabin(S, ax, H_GRASS, az); // a cabin of logs where the pixel game had the atelier (Oscar: a log cabin, not a normal house)
+    // the man who plays a tree (watcher.js; `WATCH` in paper.js has the same spot): beside the way east to the fawn, in the
+    // front row of the pines on its north side
+    const WATCHER = W([5.4, -43.35]);
     // the old beech, its signpost and the berry plants on its grass, and hide and seek (crossing.js)
     // (at the back rim: nobody walks behind its crown)
     const BEECH = [CR[0] - 1.8, CR[1] - 3.4];
@@ -730,8 +733,9 @@ export default {
       [hx - 2.1, hz + 1.2],
       [gx + 1.4, gz + 2.7],
       [hwx - 3.2, hwz + 3.15],
-      // (the harpist by the ring, and the sleeping pines)
+      // (the harpist by the ring, the man who plays a tree, and the sleeping pines)
       HARPIST,
+      WATCHER,
       ...LANE.pairs.flatMap(q => q.trees)
     ];
     // the owl's hide and seek by night (owlseek.js, Oscar 2026-12-03): four hiding places, each a hop out of the picture
@@ -761,6 +765,8 @@ export default {
     // as tall as the line from the camera to her head lets it. At d steps from her towards a camera D back and H high, that
     // is 1.1 + (H - 1.1) d / D. Low growth there, the tall wood behind (the plan's "front")
     const SEEN = [];
+    // (the man who plays a tree: nothing tall before him, his arms are the joke)
+    for (const k of [-0.5, 0, 0.5]) SEEN.push([WATCHER[0] + k, WATCHER[1], WAYCAM]);
     for (const r of ROOMS)
       for (let x = r.x - r.w; x <= r.x + r.w; x += 0.6)
         for (let z = r.z - r.d; z <= r.z + r.d; z += 0.6)
@@ -962,7 +968,7 @@ export default {
         q[1] = t.z;
         q[3] = t;
       }
-    // (the one at the back is behind the log now, and the birdwatcher near it: three of the four)
+    // (the one at the back is behind the log now: three of the four)
     const hidePines = HIDE_PINES.filter((_, i) => i !== 1).map(([hx2, hz2]) =>
       loosePines.reduce((a, b) => (Math.hypot(b.x - hx2, b.z - hz2) < Math.hypot(a.x - hx2, a.z - hz2) ? b : a))
     );
