@@ -369,6 +369,9 @@ export default {
         root.add(m);
         S.wall(x, mid, 0.3, len / 2);
       }
+    // the last room's far left corner, above its door: the tall wall is seen slantwise there, and close to it she looked
+    // to be standing up in the rock, so the floor she walks on ends a step short of it
+    S.wall(GX[2] + 0.55, -2.475, 0.55, 1.025);
     const walls = GX.map(x => S.wall(x, 0, 0.26, G + 0.05)),
       open = [0, 0, 0],
       opened = [false, false, false];
@@ -1057,11 +1060,13 @@ export default {
     };
     nestEgg.onTap = () => {
       if (S.playing() || taking || S.quest.stage !== 'zoek') return;
-      taking = true;
+      // (taken only once she is there: a tap elsewhere on the way used to leave the egg untouchable and the way back shut)
       S.walkThen(
         nwx - 1.0,
         nwz + 0.35,
         () => {
+          if (taking) return;
+          taking = true;
           nestEgg.g.visible = false;
           sisterIn();
           const landing = [nwx - 1.0, nwz + 1.16];
