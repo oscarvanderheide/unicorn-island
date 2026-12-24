@@ -216,7 +216,7 @@ const LIPS = {
   moederaap: [0.5, 0.56],
   naaap: [0.5, 0.56],
   aapkind: [0.5, 0.565],
-  boer: [0.665, 0.436],
+  boer: [0.59, 0.39],
   spits: [0.555, 0.41],
   keeper: [0.61, 0.41],
   bakker: [0.48, 0.36],
