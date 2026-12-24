@@ -1,4 +1,4 @@
-# The farm in four corners (a draft in the game, not for main yet)
+# The farm in four corners (built)
 
 The things on the farm are good one by one, but kinds are mixed: animals stand in six places, digging in two, play in three, and the
 jetty's path cuts the south lawn in half. The strawberries and the baker's thought (a pail and a basket side by side) are not clear or
@@ -72,7 +72,7 @@ Now: sow, water, pull, give away, soup, the spoon. Each idea is one action, and 
 
 Not an egg as an ingredient: she is carrying the unicorn's egg just then.
 
-## The draft
+## Tried and not tried
 
 Tried in the game: the soup, the bottle, the flute player and the animals coming to him, the spoon with every vegetable, the cake and the picnic.
 Also the walk from place to place, the ewe's walk, the boat, the painter, one round of hide and seek and the climb (`tests/t-wei-way.mjs`).

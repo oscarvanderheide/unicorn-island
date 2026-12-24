@@ -18,9 +18,8 @@ Bubble = what is in the thought bubble.
 
 1. **The corn.** A patch of grass by the bridge, then stalks taller than she is. A lamb bleats somewhere in it. At the shut gate
    its mother calls. *Bubble, the ewe, when tapped: her lamb among the corn.* Bring her the lamb and the two bump the gate open.
-2. **The farm.** Nothing has to be done. For who likes a thread: the baker stands at a long empty table. *Bubble, the baker: a cake,
-   and what is still missing, milk or strawberries.* Milk the cow, pick strawberries, bake, carry the cake to the table, and the
-   whole farm comes to eat.
+2. **The farm.** Nothing has to be done. For who likes a thread: the baker stands at a long empty table. *Bubble, the baker: a cake.*
+   She bakes one at the farmhouse door, carries it to the table, and the whole farm comes to eat.
 3. **The gorge.** Stepping stones that sing, rock on both sides, out through the waterfall, and there is the mountain, right up.
 4. **The climb.** Walls to climb, a rope bridge, rock pillars, four ledges. The nest glows at the top.
 5. **The hatching.** The egg hops into the nest. The sun hangs on its thread: three taps and it is in bed. In the dark the egg
@@ -32,17 +31,19 @@ Bubble = what is in the thought bubble.
 ## Just to play
 
 - The corn itself; cobs to give to anybody; the hen with her chicks and the rabbit hidden in it.
-- Milking, strawberries, the calf's bottle, the enormous turnip, football, bales to roll, the hay heap, the trampoline, the kite, the
-  balloon.
-- **The rabbit hill** (`bunnyhill.js`): a smooth hump with five holes, to walk all over. A rabbit she comes near dives in and
-  peeks out of another hole; walking over a hole bumps her into a little jump; a tap on a hole and she bends to look in,
-  the others creep out behind her back, are gone when she looks round, and one comes up nose to nose so that she sits down.
-- The monkeys, the goat and the otter on the mountain; the painter who paints her.
+- **The vegetables:** sow, water, pull, give to anybody, make soup of them in the blue pan at the end of the rows, or throw them over the
+  fence with the big wooden spoon (`spooncatapult.js`): each lands in its own way and the nearest animal runs to eat it.
+- The calf's bottle (on its table in the pasture, always full), the enormous turnip, football, bales to roll, the hay heap, the
+  trampoline, the kite. The flute player: sit down by him and the sheep and piglets come out of the pasture to listen.
+- **The rabbit hill** (`bunnyhill.js`): a smooth hump with two holes, to walk all over. Only the shy rabbit dives in when she comes near. The
+  other three stay, each with a joke of its own in three taps. A tap on a hole and she bends to look in, while they all come up
+  behind her back.
+- The monkeys, the goat and the otter on the mountain; the painter by the stream who paints her.
 - **The secret:** the bell in the cave behind the flowers wakes the sleeping giant, who throws her sky high.
 
 Who does what when touched: [characters.md](../characters.md). The newest plans, all built: the route
-[wei-v2-plan.md](wei-v2-plan.md), the east [wei-east-plan.md](wei-east-plan.md), the farm's picnic and field
-[wei-farm-picnic-plan.md](wei-farm-picnic-plan.md). Older: `wei-farm-plan.md`, `wei-farmstead-plan.md`.
+[wei-v2-plan.md](wei-v2-plan.md), the east [wei-east-plan.md](wei-east-plan.md), the farm
+[wei-farm-layout-plan.md](wei-farm-layout-plan.md). Older: `wei-farm-picnic-plan.md`, `wei-farm-plan.md`, `wei-farmstead-plan.md`.
 
 Older layouts and inventories: [history/wei.md](../history/wei.md).
 
@@ -51,9 +52,10 @@ Older layouts and inventories: [history/wei.md](../history/wei.md).
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
 | Landing and corn (west) | A maize field, with a patch of grass where the village's bridge lands | The grass: a man in a yellow waistcoat who holds up one stalk standing apart from the field (`cornprop.js`), on the north side, off the way in. In the corn: the hen's nest, the rabbit's hollows, the round clearing with a coin; east of it, among the stalks beside the way through, the birdwatcher, thin, a cob on his hat | The rest of the grass: arriving, and seeing the corn |
-| Farm (north) | A family farm, kept by the farmer who hoes the field; the baker is its cook | Farmhouse and barn at the back, cowshed east; yard of trodden ground (no front fence) with the long table, baker, flute player, peacock; west: hen house far back with a straw nest against its west side and a hollow of bare dust before it (the hens lay and bathe there), well, kitchen garden with the scarecrow and the gardener asleep in his barrow at the end of the rows, soup pot, and further west the farm's one field, on open grass and without a fence (`ACRE` in `fieldfolk.js`; by the gate it was too crowded, and the strawberries and the farmer are one field): three rows of turnips where the farmer hoes, three rows of strawberries on straw with their sign behind them, the ground at the south end trodden flat for the enormous turnip, whoever pulls at it, and the basket; the round bale (that straw) at its back corner. Below the yard one row of pens along the lane, both rectangles of about 5.6 by 4.9 with their way in on the south: sheep, the track, cows (inside: stool, pail and hay, where she is milked; outside at the gate: the milk churn with the bottle under its tap), pigs. South of the lane two boys play football on open grass. Between the hedge and the sheep only grass, poppies and the farmer's trodden way from the lane up to the field. Flat but for the rabbit hill on the south lawn, west of the path, with the hay heap (their food) at its east foot; by the shore there one mown play field with the trampoline (below the hill, low, so it hides nothing), the balloon (tall, so it stands where nothing to look at lies behind it) and the kite | The yard, for picnic guests; open grass round every group, nothing near the shore |
+| Farm | A family farm in four corners round one crossing; the farmer keeps the field, the baker is the cook | **Field** (north-west): one ploughed piece over a small hill, never a rectangle, six rows that bend with the slope, four of the farmer's turnips and the front two hers; the enormous turnip at its front, the scarecrow just north of it in the middle; at the east end of her rows the well and the pan on its stove. **Yard** (north): farmhouse and barn at the back, trodden ground, the baker at the long table, the harvest wagon, the gardener asleep in his barrow under the big tree, the peacock; the hens at their own house, outside the pasture. **Pasture** (north-east): one round fence for cows, sheep and pigs, its one gate on the lane, the shed closing the north side; a table with the bottle, hay, a big mud. The wooden spoon stands between field and pasture. **South-east:** the rabbits' hill and its hay, the painter by the stream, the flute player on the open lawn below them. **South-west:** football and kite on one mown lawn, the trampoline in its north corner, away from the water. Why it lies so: [wei-farm-layout-plan.md](wei-farm-layout-plan.md) | The yard, for picnic guests; open grass round every group, nothing near the shore |
+| Jetty and beach bridge | The jetty lies in the bay between the corn and the farm, four steps south of the lane; the bridge to the beach leaves the middle of the south shore | | The way to both |
 | The gorge and its stream (between farm and mountain, `wei-east-plan.md`) | A stream that has cut its way through the rock, kept by nobody | The stream: a spring on the ridge, the brook, the waterfall over the arch, the pool, fourteen stones, the bend round the rock's foot, the fall into the sea in a small cove. Boulders where the water rolled them, golden grass on the outer bank | The bank by the first stone: to step across |
-| Under the mountain (east, `wei-east-plan.md`) | A mountain meadow by a tarn, kept by nobody: the giant sleeps here, the painter comes for the view | The tarn at the mountain's foot: the water slide's end, the otter. Three ledges on the second tier's face, for the goat to climb. On the west half a family of four monkeys: one on a shelf low on the first face, mother and little one on the first ledge, one on a vine over the chasm; behind the mother, long hanging flowers over the mouth of the bell's cave. The rocks' own planting: `wei-east-plan.md`, "What grows on the rocks". The giant on the south grass, with poppies at his head and dandelion clocks. The painter below the bridge, looking up at the mountain | The middle, to stand and look up; the foot of the first climbing wall |
+| Under the mountain (east, `wei-east-plan.md`) | A mountain meadow by a tarn, kept by nobody: the giant sleeps here | The tarn at the mountain's foot: the water slide's end, the otter. Three ledges on the second tier's face, for the goat to climb. On the west half a family of four monkeys: one on a shelf low on the first face, mother and little one on the first ledge, one on a vine over the chasm; behind the mother, long hanging flowers over the mouth of the bell's cave. The rocks' own planting: `wei-east-plan.md`, "What grows on the rocks". The giant on the south grass, with poppies at his head and dandelion clocks. | The middle, to stand and look up; the foot of the first climbing wall |
 
 ## The giant's bell
 
@@ -90,7 +92,5 @@ the top left beside the coins. With it she can wake the giant, and then comes so
 The calf learns to moo in its own higher voice. The cow answers with a separate recording. The goat, lamb, pigs and mountain monkeys also have their own calls.
 
 The lost lamb and ewe have distinct voices. The ewe’s reply carries up to 14 steps. The otter dives with a plunk, the peacock calls when it fans out and the scarecrow sends birds scattering. The gate clacks open when the sheep finally push through. Loose fleece makes a soft fabric sound.
-
-Picking a strawberry gives a short leafy snap. The pail rings softly and the sign answers with a wooden tap.
 
 Hide-and-seek hints are silent until she guesses or finds her sister.
