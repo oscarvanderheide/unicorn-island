@@ -402,94 +402,117 @@ function paint() {
     8
   );
   p.wear(0.14, 26);
-  // the little unicorn, on the farm's lawn, on its way to the mountain (clearer than the rest: not worn)
+  // the baby unicorn, on the bare rock between the islands, looking to the mountain (Oscar, 2026-12-24: "the unicorn should
+  // not be on the island... and its a grown unicorn not a baby unicorn"): a big round head, a small body, short legs, a stub of
+  // a horn (not worn: it must read at once)
   {
-    const X = 764,
-      Y = 430,
-      k = 0.96,
+    const X = 775,
+      Y = 246,
+      k = 1.3,
       at = pts => pts.map(([x, y]) => [X + x * k, Y + y * k]);
     p.fill(
       at([
-        [2, -52],
-        [22, -60],
-        [50, -57],
-        [72, -64],
-        [82, -50],
-        [74, -34],
-        [50, -30],
-        [22, -29],
-        [5, -34]
+        [-32, -52],
+        [-14, -60],
+        [10, -58],
+        [24, -50],
+        [24, -36],
+        [6, -29],
+        [-16, -29],
+        [-33, -36]
       ]),
       COAL
     );
     line(
       at([
-        [70, -50],
-        [82, -74],
-        [90, -90]
+        [16, -52],
+        [26, -68],
+        [32, -80]
       ]),
-      17
+      21
     );
-    line(
+    p.fill(
       at([
-        [88, -91],
-        [102, -84],
-        [111, -77]
+        [14, -92],
+        [22, -112],
+        [42, -118],
+        [58, -106],
+        [74, -93],
+        [76, -81],
+        [62, -75],
+        [42, -74],
+        [22, -78]
       ]),
-      13
-    );
-    line(
-      at([
-        [88, -96],
-        [84, -108]
-      ]),
-      6
+      COAL
     );
     for (const [a, b, c] of [
-      [10, 4, 8],
-      [24, 24, 20],
-      [62, 66, 60],
-      [74, 88, 86]
+      [-27, -32, -28],
+      [-15, -14, -17],
+      [8, 7, 9],
+      [19, 23, 21]
     ])
       line(
         at([
-          [a, -36],
-          [b, -18],
+          [a, -34],
+          [b, -16],
           [c, 0]
         ]),
-        8
+        9
       );
+    // (an ear, a tuft of mane, a short curly tail)
     line(
       at([
-        [4, -48],
-        [-14, -46],
-        [-20, -28],
-        [-28, -20]
+        [24, -110],
+        [17, -130]
       ]),
-      8
+      9
     );
     for (const [x, y] of [
-      [80, -96],
-      [73, -83],
-      [66, -70]
+      [16, -104],
+      [11, -90],
+      [13, -76]
     ])
       line(
         at([
           [x, y],
-          [x - 13, y + 3],
-          [x - 18, y + 11]
+          [x - 9, y - 1],
+          [x - 14, y + 7]
         ]),
-        5
+        6
       );
+    line(
+      at([
+        [-32, -48],
+        [-46, -56],
+        [-56, -48],
+        [-54, -36],
+        [-61, -29]
+      ]),
+      9
+    );
+    line(
+      at([
+        [-40, -50],
+        [-48, -42],
+        [-47, -33]
+      ]),
+      6
+    );
     p.line(
       at([
-        [97, -97],
-        [106, -113],
-        [115, -129]
+        [42, -117],
+        [47, -131],
+        [52, -145]
       ]),
-      7,
+      9,
       RED
     );
+    // (its eye: bare rock)
+    p.g.globalCompositeOperation = 'destination-out';
+    p.g.beginPath();
+    p.g.arc(...at([[48, -95]])[0], 7, 0, 7);
+    p.g.fill();
+    p.g.globalCompositeOperation = 'source-over';
   }
   // the egg in its nest
   p.g.fillStyle = RED;
@@ -577,11 +600,172 @@ function paintWay() {
   return p.c;
 }
 
+const soft = (a, b, x) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+/** a wall of real rock (Oscar, 2026-12-24: "the wall feels very bland. not like the wall of a rock cave"), from x0 to x1 and
+ *  `high` steps high, in the measure of where it is put: broken faces, each leaning its own way, cracks between them, layers,
+ *  damp and moss at its foot; it leans in over the floor and hangs over at its top. Within `calm` (x0, y0, x1, y1) it is
+ *  smoother: there the old ones drew. `out(x, y)`: how far it stands out there; draw(): paint a strip of it, to be
+ *  called every frame (all at once it would hold the game up for more than half a second) */
+export function rockFace(x0, x1, high, calm) {
+  const CW = 1.25,
+    CH = 0.66,
+    hash = (i, j, n) => dice(i * 7919 + j * 104729 + n * 1301)(),
+    warp = (x, y) => [
+      x + 0.09 * Math.sin(y * 5.1 + x * 1.3) + 0.03 * Math.sin(y * 17 + x * 6),
+      y + 0.22 * Math.sin(x * 0.8) + 0.05 * Math.sin(x * 4.3 + 1) + 0.02 * Math.sin(x * 15)
+    ],
+    cells = new Map(),
+    cell = (i, j) => {
+      const key = i * 1000 + j;
+      let c = cells.get(key);
+      if (!c)
+        cells.set(
+          key,
+          (c = {
+            x: (i + 0.15 + 0.7 * hash(i, j, 1)) * CW,
+            y: (j + 0.15 + 0.7 * hash(i, j, 2)) * CH,
+            b: hash(i, j, 3),
+            gx: hash(i, j, 4) - 0.5,
+            gy: hash(i, j, 5) - 0.62,
+            tone: hash(i, j, 6)
+          })
+        );
+      return c;
+    },
+    // the face a place is on, and how far it is from the crack round it
+    near = (x, y) => {
+      const [u, v] = warp(x, y),
+        i = Math.floor(u / CW),
+        j = Math.floor(v / CH);
+      let d1 = 9,
+        d2 = 9,
+        c = null,
+        n = null;
+      for (let a = -1; a <= 1; a++)
+        for (let b = -1; b <= 1; b++) {
+          const q = cell(i + a, j + b),
+            d = Math.hypot(u - q.x, (v - q.y) * 1.35);
+          if (d < d1) {
+            d2 = d1;
+            n = c;
+            d1 = d;
+            c = q;
+          } else if (d < d2) {
+            d2 = d;
+            n = q;
+          }
+        }
+      return { c, n: n || c, gap: d2 - d1, u, v };
+    },
+    // 0 where they drew, 1 well outside it
+    wild = (x, y) =>
+      soft(0, 0.55, Math.hypot(Math.max(calm[0] - x, 0, x - calm[2]), Math.max(calm[1] - y, 0, y - calm[3]))),
+    out = (x, y) => {
+      const { c, n, gap, u, v } = near(x, y),
+        lean = q => 0.26 * q.b + 0.36 * q.gx * (u - q.x) + 0.5 * q.gy * (v - q.y),
+        // (one face goes over into the next in a short slope)
+        own = 0.5 + 0.5 * soft(0, 0.13, gap),
+        k = 0.16 + 0.84 * wild(x, y);
+      return (
+        k * (own * lean(c) + (1 - own) * lean(n)) +
+        k * 0.035 * Math.sin(v * 13 + 1.5 * Math.sin(u * 2.3)) * Math.sin(u * 3.7 + v * 2) +
+        0.035 * Math.sin(x * 1.9 + y) +
+        0.03 * Math.sin(y * 3.1 - x) +
+        0.1 +
+        0.2 * (1 - soft(0, 0.4, y)) +
+        0.3 * soft(calm[3] + 0.05, high, y)
+      );
+    },
+    top = x => high - 0.12 + 0.13 * Math.sin(x * 2.3) + 0.07 * Math.sin(x * 6.1);
+  const NX = Math.round((x1 - x0) / 0.045),
+    NY = Math.round(high / 0.045),
+    geo = new THREE.PlaneGeometry(x1 - x0, high, NX, NY),
+    P = geo.attributes.position;
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i) + (x0 + x1) / 2,
+      y = ((P.getY(i) + high / 2) / high) * top(x);
+    P.setXYZ(i, x, y, out(x, y));
+    geo.attributes.uv.setXY(i, (x - x0) / (x1 - x0), y / (high + 0.2));
+  }
+  geo.computeVertexNormals();
+  const tex = new THREE.CanvasTexture(canvas(4, 4));
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
+  // (it throws no shadow: on its own slopes that came out in steps)
+  mesh.receiveShadow = true;
+  mesh.userData.live = true;
+  // (plain rock until it is painted)
+  {
+    const g = tex.image.getContext('2d');
+    g.fillStyle = '#cfae88';
+    g.fillRect(0, 0, 4, 4);
+  }
+  const K = 200,
+    w = Math.round((x1 - x0) * K),
+    h = Math.round((high + 0.2) * K),
+    r = dice(77);
+  let row = 0,
+    cv = null,
+    im = null;
+  return {
+    mesh,
+    out,
+    draw() {
+      if (row >= h) return;
+      if (!cv) {
+        cv = canvas(w, h);
+        im = cv.getContext('2d').createImageData(w, h);
+      }
+      const end = Math.min(h, row + 14);
+      for (let py = row; py < end; py++)
+        for (let px = 0; px < w; px++) {
+          const x = x0 + px / K,
+            y = (h - py) / K,
+            { c, n, gap, v } = near(x, y),
+            far = wild(x, y),
+            // (light rock where they drew, more colour in it outside)
+            layer = Math.sin(v * 21 + 2 * Math.sin(x * 1.7)) * 0.5 + Math.sin(v * 47 + x * 2) * 0.3,
+            blot = Math.sin(x * 2.7 + 1.3 * Math.sin(y * 3)) * Math.sin(y * 3.9 + 1.1 * Math.sin(x * 2.1)),
+            // (only here and there a crack between two faces, and it comes and goes)
+            some = soft(0.15, 0.75, Math.abs(c.tone - n.tone) * 1.5 + 0.35 * Math.sin(x * 3.1 + y * 4.7)),
+            crack = (1 - soft(0.004, 0.02 + 0.035 * some, gap)) * some * (0.22 + 0.7 * far),
+            damp = soft(0.35, 0.9, Math.sin(x * 3.3 + 0.4 * Math.sin(y * 2)) * soft(0.6, high, y)) * far,
+            moss = soft(0.25, 0.75, 1 - y / 0.55 + 0.45 * Math.sin(x * 5.3) * Math.sin(x * 2.1 + 1)) * far,
+            l =
+              1 +
+              (0.05 + 0.2 * far) * (c.tone - 0.55) +
+              (0.02 + 0.045 * far) * layer +
+              0.045 * blot +
+              (r() - 0.5) * 0.1 -
+              0.2 * damp -
+              0.62 * crack,
+            o = (py * w + px) * 4,
+            mix = (a, b) => a + (b - a) * moss * 0.6;
+          im.data[o] = mix(214, 136) * l;
+          im.data[o + 1] = mix(184 - 8 * far * c.b, 158) * l;
+          im.data[o + 2] = mix(150 - 14 * far * (1 - c.b), 104) * l;
+          im.data[o + 3] = 255;
+        }
+      row = end;
+      if (row < h) return;
+      cv.getContext('2d').putImageData(im, 0, 0);
+      im = null;
+      tex.image = cv;
+      tex.dispose();
+      tex.needsUpdate = true;
+    }
+  };
+}
+
 /** the drawing, `wide` steps wide, its bottom left and right at the group's own (-wide/2, 0) and (wide/2, 0); it has
- *  nothing behind it, so put it just before a smooth wall. draw(): paint it (once, when somebody comes into the cave: it is
+ *  nothing behind it; `out(x, y)`, in the group's measure, is how far the rock it lies on stands out. draw(): paint it (once, when somebody comes into the cave: it is
  *  a lot of dabs). at(u, v): a place in it (0 to 1, from its top left) in the group's measure; onWay(k): the same for a
  *  place on the red way. glow(k, by): the red way lit softly round k, `by` 0 to 1 */
-export function mural(wide = 3.1) {
+export function mural(wide = 3.1, out = () => 0) {
   const k = wide / W,
     tall = H * k,
     at = (u, v) => [-wide / 2 + u * wide, tall - v * tall],
@@ -596,8 +780,19 @@ export function mural(wide = 3.1) {
       new THREE.MeshStandardMaterial({ map, roughness: 0.95, transparent: true, depthWrite: false, ...more }),
     coal = sheet(),
     red = sheet(),
-    lines = new THREE.Mesh(new THREE.PlaneGeometry(wide, tall), skin(coal));
-  lines.position.y = tall / 2;
+    lines = new THREE.Mesh(
+      new THREE.PlaneGeometry(wide, tall, 110, 66),
+      skin(coal, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })
+    );
+  {
+    const P = lines.geometry.attributes.position;
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i),
+        y = P.getY(i) + tall / 2;
+      P.setXYZ(i, x, y, out(x, y) + 0.012);
+    }
+    lines.geometry.computeVertexNormals();
+  }
   lines.renderOrder = 1;
   const pos = [],
     uv = [],
@@ -612,7 +807,8 @@ export function mural(wide = 3.1) {
     ]) {
       const x = m[0] + d[0] * s * 25 - d[1] * t * 18,
         y = m[1] + d[1] * s * 25 + d[0] * t * 18;
-      pos.push(...at(x / W, y / H), 0.004);
+      const q = at(x / W, y / H);
+      pos.push(...q, out(...q) + 0.02);
       uv.push(x / W, 1 - y / H);
       tint.push(1, 1, 1);
     }
@@ -625,7 +821,10 @@ export function mural(wide = 3.1) {
   geo.setAttribute('color', new THREE.Float32BufferAttribute(tint, 3));
   geo.setIndex(index);
   geo.computeVertexNormals();
-  const dots = new THREE.Mesh(geo, skin(red, { vertexColors: true }));
+  const dots = new THREE.Mesh(
+    geo,
+    skin(red, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })
+  );
   dots.renderOrder = 2;
   for (const m of [lines, dots]) {
     m.receiveShadow = true;

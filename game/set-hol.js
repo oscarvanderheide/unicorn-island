@@ -90,7 +90,7 @@ import { openPuzzle, pictureCanvas, paintStone, PW, PH } from './holpuzzle.js';
 import { nestModel } from './hatch.js';
 import { bubbleOver, bubbleOverTwo, THOUGHTS } from './bubble.js';
 import { come, home, mine, run } from './sister.js';
-import { mural } from './mural.js';
+import { mural, rockFace } from './mural.js';
 
 // A ring of cut paper with open spaces between the spokes. The pale handle
 // travels with the wheel so even a quarter turn is easy to follow.
@@ -225,31 +225,21 @@ export default {
     ])
       root.add(slab(blob(x, z, rx, rz, 900 + Math.round(x * 3), 22, 0.1), 0.02, 0.02, P(c), P(c)));
     // the walls: rows of rock, cut wavy, one behind the other
-    // (`up`: how much higher it stands at x)
-    const wavy = (w, h, seed, amp, up = null) => {
+    const wavy = (w, h, seed, amp) => {
       const pts = [[-w / 2, 0]];
-      for (let i = 0; i <= 36; i += up ? 0.25 : 1) {
+      for (let i = 0; i <= 36; i++) {
         const x = -w / 2 + (i / 36) * w;
-        pts.push([
-          x,
-          h + (up ? up(x) : 0) + Math.sin(i * 0.7 + seed) * amp + Math.sin(i * 0.31 + seed * 2) * amp * 0.7
-        ]);
+        pts.push([x, h + Math.sin(i * 0.7 + seed) * amp + Math.sin(i * 0.31 + seed * 2) * amp * 0.7]);
       }
       pts.push([w / 2, 0]);
       return pts;
     };
-    // (in the last room the front row rises to one smooth face of rock: the old drawing is on it, part 5)
-    const ease = k => {
-        const c = Math.max(0, Math.min(1, k));
-        return c * c * (3 - 2 * c);
-      },
-      FACE = x => 1.25 * ease((x - 9.3) / 1.1) * ease((15.9 - x) / 1.0);
     [
       [W + 4, 3.5, 1, 0.24, 'rock3', -D / 2 - 0.75],
       [W + 2.6, 2.7, 2, 0.22, 'rock', -D / 2 - 0.4],
-      [W + 1.2, 1.75, 3, 0.16, 'rock2', -D / 2 - 0.05, FACE]
-    ].forEach(([w, h, sd, amp, c, z, up]) => {
-      const m = card(wavy(w, h, sd, amp, up), 0.1, P(c), edgeMat);
+      [W + 1.2, 1.75, 3, 0.16, 'rock2', -D / 2 - 0.05]
+    ].forEach(([w, h, sd, amp, c, z]) => {
+      const m = card(wavy(w, h, sd, amp), 0.1, P(c), edgeMat);
       m.position.set(0, 0, z);
       root.add(m);
     });
@@ -1080,10 +1070,44 @@ export default {
     // issue because they have crossed on the way to the forest the bridge with the large pumpkin. So they think, but they
     // don't know the solution." She is free meanwhile: the film starts when she comes to her sister, or on a tap on her
     // sister or the drawing. Seen once a story round (S.gear.sawMural); a tap on it later is a look of her own
-    // (on the face of the front row of rock itself, a hair before it)
-    const MU = [13.1, -D / 2 + 0.006],
+    // (this room's back wall is real rock, calmer where the drawing is cut into it; stones that fell from it lie at its foot)
+    const MU = [13.1, -D / 2],
       FOOT = 0.18,
-      wall = mural();
+      ease = k => {
+        const c = Math.max(0, Math.min(1, k));
+        return c * c * (3 - 2 * c);
+      },
+      rock = rockFace(8.45, 16.6, 3.05, [MU[0] - 1.6, FOOT, MU[0] + 1.6, FOOT + 1.9]),
+      wall = mural(3.1, (x, y) => rock.out(MU[0] + x, FOOT + y));
+    rock.mesh.position.z = MU[1];
+    root.add(rock.mesh);
+    root.add(
+      slab(
+        [
+          [10.5, -2.95],
+          [16.3, -2.95],
+          [16.1, -1.7],
+          [15.2, -0.9],
+          [12, -1.2]
+        ],
+        -0.012,
+        0.05,
+        P('floor2'),
+        P('floor2')
+      )
+    );
+    for (const [x, z, r, turn] of [
+      [15.15, -2.35, 0.3, 0.4],
+      [15.6, -2.05, 0.19, 1.9],
+      [14.85, -2.1, 0.12, 3.1]
+    ]) {
+      const m = new THREE.Mesh(facet(new THREE.DodecahedronGeometry(r, 0)), P(r > 0.25 ? 'rock3' : 'rock'));
+      m.scale.y = 0.72;
+      m.rotation.y = turn;
+      m.position.set(x, r * 0.5, z);
+      m.castShadow = m.receiveShadow = true;
+      root.add(m);
+    }
     wall.g.position.set(MU[0], FOOT, MU[1]);
     root.add(wall.g);
     const me = {},
@@ -1192,6 +1216,7 @@ export default {
         return;
       }
       wall.draw();
+      rock.draw();
       glowAt = (glowAt + dt) % 6;
       wall.glow(glowAt / 3.6 - 0.12, 0.55);
       const was = actT;

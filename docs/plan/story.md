@@ -802,10 +802,14 @@ prehistoric, not too much detail".
   little unicorn drawing somewhere. the islands need to be a bit more like the actual islands ... the starting island is too
   small. the mountain area is really only the east side of the meadow ... make sure its properly drawn on the wall of the cave.
   and when both sisters are there we could have like a zoom as if we were looking from their eyes and the red stripped line
-  could be animated subtly". So: the real shores in one measure, the cave and bridges where they are, the unicorn (red horn) on
-  the farm's lawn, lines straight on the front row of rock, which rises there to one smooth face. The film goes close, the girls
+  could be animated subtly". So: the real shores in one measure, the cave and bridges where they are, the unicorn (red horn)
+  beside them. The film goes close, the girls
   out of the picture, along the red way from the cave to the nest, a glow running with it; in the room a soft glow passes
   along the way every six seconds.
   Carved, not pasted on ("its like a map glued to the wall rather than a carving in the wall"): every line is a groove in the
   rock, shaded at its upper left, lit on its lower right lip, with the colour left in it (`carve` in `mural.js`).
+  "the unicorn should not be on the island... and its a grown unicorn not a baby unicorn. and the wall feels very bland. not like
+  the wall of a rock cave": a baby on the bare rock between the forest and the mountain, big head, short body; and the last
+  room's back wall is real rock (`rockFace`): broken faces, cracks, damp, moss at its foot, an overhang, fallen stones, calmer
+  where the drawing is.
 - Story point "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|ball|pumpkin`).
