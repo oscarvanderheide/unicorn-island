@@ -153,9 +153,7 @@ export const ACRE = {
   head: -5.2,
   /** every row, from the back to the front, as long as the field: the farmer's, and the front two hers to sow */
   rows: [-11.4, -10.3, -9.2, -8.1, -7.0, -5.9],
-  turnips: [11.1, 11.86, 12.62, 13.38],
-  berries: [99],
-  berriesZ: [-13.2, -12.1, -11.0]
+  turnips: [11.1, 11.86, 12.62, 13.38]
 };
 export const TURNIP_AT = [12.5, -4.05];
 /** where he hoes: down the furrow between the second and third row, a stretch at a time, and back */
@@ -229,8 +227,9 @@ export function fieldFolk(S, ground) {
     y: ground(...TURNIP_AT),
     act: tick =>
       onward ? 9 + (Math.floor(tick / 3) % 2) : [0, 1, 2, 3, 1, 2, 3, 3, 0, 0, 0, 0][Math.floor(work * 5) % 12],
-    // (it jumps out from behind the first strawberry plant)
-    mouseFrom: [ACRE.berries[0], ACRE.berriesZ[2] - 0.12],
+    // (it jumps up out of a furrow a few steps behind the row of people. Measured from the turnip and not from the rows, so
+    // that it stays near when the field changes: too far off it never gets there in time, and the turnip never comes out)
+    mouseFrom: [TURNIP_AT[0] + 4.3, TURNIP_AT[1] - 2.39],
     sisterFrom: [14.4, -2.0]
   });
   const play = football(S, ground, place);
