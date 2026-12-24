@@ -959,7 +959,7 @@ const WATCH = {
   regenboog: [171.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
   // (on the north path by the lake, watching the swans)
   kasteel: atCastle(1.85, 2.32),
-  sneeuw: [17.6, -97.0]
+  sneeuw: [16.4, -100.6] // (among the penguins: from here he waddles along with them)
 };
 /** where her sister hides on each island, in hide and seek (seek.js; the forest has its own round at the beech): three
  *  spots each, the world's measure, picked from the island's map */

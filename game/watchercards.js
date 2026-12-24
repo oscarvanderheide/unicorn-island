@@ -346,23 +346,18 @@ const HIDES = {
     piece(g, '#C77B52', P([[38, 142], [102, 142], [94, 190], [46, 190]]));
     piece(g, '#D98F63', P([[32, 130], [108, 130], [106, 146], [34, 146]]));
   },
-  // the snow: a penguin among the penguins, a white bib and a paper beak on a string
+  // the snow: a penguin among the penguins, his arms flat along his sides and only his hands sticking out, a white bib and a
+  // paper beak on a string (how he waddles: watcher.js)
   sneeuw(g, eyes) {
+    for (const s of [-1, 1]) piece(g, COAT.skin, E(70 + s * 42, 143, 12, 6, s * 0.15));
     drawMan(g, {
+      thin: 0.85,
       eyes,
       glasses: null,
       mouth: 'none',
-      arms: [
-        [
-          [46, 106],
-          [22, 132]
-        ],
-        [
-          [94, 106],
-          [118, 132]
-        ]
-      ]
+      arms: null
     });
+    for (const s of [-1, 1]) piece(g, COAT.coat2, C(70 + s * 25, 106, 70 + s * 31, 138, 7));
     piece(g, '#FCF8F1', E(70, 122, 21, 25), 0.6);
     line(g, '#C9445A', 2, [
       [47, 76],
@@ -376,7 +371,7 @@ const PAD_X = 72,
   // (how tall he is beside the girls, as he was when he fell out of a tree)
   TALL = 1.15;
 // (the islands where his way of hiding is chosen; on the others he still sits behind his heap)
-const CHOSEN = ['dorp', 'bos', 'wei'];
+const CHOSEN = ['dorp', 'bos', 'wei', 'sneeuw'];
 /** his card for island `kind`, or null where he only sits behind his heap */
 export const hidingMan = kind =>
   CHOSEN.includes(kind) && {

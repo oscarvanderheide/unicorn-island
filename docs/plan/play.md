@@ -81,6 +81,8 @@ A running gag: one man in a green coat who tries to hide on every island, and do
   - **Forest**: in between the pines behind the beech's clearing, one of them partly in front of him, a tree, his hands together over his head for its top.
   - **Village**: one of the big flowers beside the greenhouse, on a real heap of earth in the back row. That heap is his: nothing
     can be planted in it.
+  - **Snow**: a penguin among the penguins, arms flat along his sides, a white bib and a paper beak. He waddles after them, his
+    whole body rocking left and right, stands beside one as if he belongs, and goes on to the next.
   - Elsewhere, until his way of hiding there is chosen: behind a heap of that island's own stuff, with his binoculars.
 - **What he does**: he looks left and right whether anybody sees him. When she comes close he shuts his eyes, so nobody can. A
   tap: he peeps with one eye and shuts it again, the same everywhere. Nothing counts him, nothing is saved, the story does not need him.

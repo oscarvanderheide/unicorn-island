@@ -63,20 +63,60 @@ const HEAPS = {
       [118, 80]
     ])
       ink(g, '#79A077', E(x, y, 9, 5, 0.5));
-  },
-  // a snowdrift with a little sparkle
-  sneeuw: g => {
-    piece(g, '#FBFDFF', U(E(110, 84, 104, 36), E(78, 58, 50, 34), E(146, 62, 46, 30)));
-    ink(g, '#DCE8F6', E(110, 104, 96, 10));
-    ink(g, '#DCE8F6', E(70, 70, 18, 6, 0.3));
-    for (const [x, y] of [
-      [120, 40],
-      [170, 64]
-    ])
-      ink(g, '#BFD8F4', U(E(x, y, 6, 1.6), E(x, y, 1.6, 6)));
   }
 };
 
+
+/** he goes about with the penguins (snow.js, `S.shared.penguins`): picks one, waddles up beside it, body rocking left and
+ *  right on stiff legs, stands there as if he belongs, and after a while goes on to another */
+function mingle(S, f, lean) {
+  const STEP = 0.24, // (seconds a side: held, as all that moves here)
+    LEAN = 0.2,
+    SPEED = 0.6;
+  let goal = null,
+    pal = null,
+    wait = 1.5,
+    t = 0,
+    stuck = 0;
+  S.shared.mingler = f;
+  const choose = () => {
+    const { flock, area } = S.shared.penguins,
+      others = flock().filter(q => q !== pal);
+    pal = others[Math.floor(Math.random() * others.length)] || null;
+    if (!pal) return;
+    // (beside it, on the side he comes from, inside the ground they wander on)
+    const s = f.x < pal.x ? -1 : 1,
+      [x0, z0, x1, z1] = area;
+    goal = [Math.max(x0, Math.min(x1, pal.x + s * 0.78)), Math.max(z0, Math.min(z1, pal.z + 0.06))];
+  };
+  return dt => {
+    t += dt;
+    f.walking = false;
+    if (!goal) {
+      lean.k = 0;
+      if ((wait -= dt) > 0 || !S.shared.penguins) return;
+      choose();
+      t = stuck = 0;
+      return;
+    }
+    const dx = goal[0] - f.x,
+      dz = goal[1] - f.z,
+      d = Math.hypot(dx, dz);
+    // (she stands in his way: he waits, and tries somebody else)
+    const her = [S.girl, S.uni].some(o => o.g.visible && Math.hypot(o.x - f.x - (dx / (d || 1)) * 0.3, o.z - f.z - (dz / (d || 1)) * 0.3) < 0.5);
+    if (d > 0.08 && !her && stuck < 0.6) {
+      const go = Math.min(d, SPEED * dt);
+      f.walking = !!S.move(f, (dx / d) * go, (dz / d) * go);
+      stuck = f.walking ? 0 : stuck + dt;
+      if (Math.abs(dx) > 0.04) f.face = Math.sign(dx);
+      lean.k = (Math.floor(t / STEP) % 2 ? 1 : -1) * LEAN;
+      return;
+    }
+    if (d <= 0.08 && pal) f.face = Math.sign(pal.x - f.x) || 1;
+    goal = null;
+    wait = 2 + Math.random() * 2.5;
+  };
+}
 
 /** the man hiding at (x, z) of the world, on island `kind` */
 export function watcher(S, kind, x, z) {
@@ -84,6 +124,8 @@ export function watcher(S, kind, x, z) {
     card = hidingMan(kind),
     f = S.figure('vogelaar-' + kind, card || PEEKING),
     heap = card ? null : S.figure('vogelaar-hoop-' + kind, { ...HEAP, draw: padded(HEAPS[kind]) });
+  const lean = { k: 0 },
+    mixes = kind === 'sneeuw' ? mingle(S, f, lean) : null;
   let clock = 0,
     peep = 0, // (seconds left of the one eye open)
     found = 0,
@@ -102,24 +144,30 @@ export function watcher(S, kind, x, z) {
     // (he stands in his heap's solid, his legs behind its drawing: meant, so the continuity watchdog lets it be, watch.js)
     f.with = heap;
   }
-  S.solid({ x: x - ox, z: z - oz, r: heap ? 0.5 : 0.3, of: [f.name, heap?.name] });
+  // (the one who walks about has no fixed place to be solid at)
+  if (!mixes) S.solid({ x: x - ox, z: z - oz, r: heap ? 0.5 : 0.3, of: [f.name, heap?.name] });
   f.onTap = () => {
     found++;
     peep = 1.2;
     S.sfx.rustle();
   };
   if (heap) heap.onTap = f.onTap;
-  f.act = () => f.setFrame(frame);
+  f.act = () => {
+    f.setFrame(frame);
+    if (mixes) f.tilt = lean.k;
+  };
   return {
     f,
     heap,
-    state: () => ({ found, at: [x, z], shown: f.g.visible, frame }),
+    state: () => ({ found, at: [f.x, f.z], walks: !!f.walking, shown: f.g.visible, frame }),
     step({ dt, away }) {
       // (while he lies dazed under a tree he shook out of, or runs off, he is not here as well: one man)
       f.g.visible = !away;
       clock += dt;
       peep = Math.max(0, peep - dt);
-      const near = Math.hypot(S.girl.x - x, S.girl.z - z) < 2.4,
+      if (mixes && !away) mixes(Math.min(dt, 0.05));
+      // (on his way he has to see where he goes)
+      const near = !f.walking && Math.hypot(S.girl.x - f.x, S.girl.z - f.z) < 2.4,
         side = Math.floor(clock / 2.6) % 2;
       frame = heap ? (peep ? 0 : 1) : peep ? 3 : near ? 2 : side;
       if (heap) f.face = side ? 1 : -1;
