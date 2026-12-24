@@ -1,23 +1,29 @@
-// A rough picture of the paper works: the monkey has paint on his feet and runs over the paper, and she takes its end to fold it
-// round the big lollipop. The roll and the sheet are one thing: the sheet comes off the roll.
+// A rough picture of the paper works: she and her baby step in the paint and make the wrapping paper with their own feet, colours
+// mix where they cross. ?after: she has pulled its end over the big lollipop. The roll and the sheet are one thing: the sheet comes off the roll.
 import * as K from '../../regenboog-party-kit.js';
-const { E, P, U, put, kid, c3, lolly, flat, ground, finish } = K;
+const { E, P, put, kid, lolly, flat, ground, finish } = K;
 K.scene(750, 313);
-// a monkey's foot: a sole and four toes, the way it goes (0: up)
-const foot = (x, y, r, a, col) => {
+// a shoe's print: sole and heel; a hoof's: a small open heart (0: they go to the right)
+const print = (draw, r) => (x, y, a, col) => {
   const g = K.g;
   g.save();
   g.translate(x, y);
   g.rotate(a);
+  g.scale(1, 0.72);
   g.fillStyle = col;
   g.beginPath();
-  g.ellipse(0, r * 0.35, r * 0.62, r * 0.8, 0, 0, 7);
-  for (const [u, v] of [[-0.66, -0.62], [-0.24, -0.95], [0.24, -0.95], [0.66, -0.62]]) (g.moveTo(u * r, v * r), g.arc(u * r, v * r, r * 0.23, 0, 7));
+  draw(g, r);
   g.fill();
   g.restore();
 };
+const shoe = print((g, r) => (g.ellipse(r * 0.35, 0, r * 0.72, r * 0.48, 0, 0, 7), g.moveTo(-r * 0.45, 0), g.ellipse(-r * 0.8, 0, r * 0.32, r * 0.36, 0, 0, 7)), 12),
+  hoof = print((g, r) => (g.moveTo(r * 0.2, 0), g.bezierCurveTo(r, -r * 0.2, r * 0.8, -r, -r * 0.1, -r * 0.8), g.bezierCurveTo(-r, -r * 0.6, -r, r * 0.6, -r * 0.1, r * 0.8), g.bezierCurveTo(r * 0.8, r, r, r * 0.2, r * 0.2, 0)), 9);
 const PAPER = '#fffaf0',
-  PINK = '#ef6f8e';
+  RED = '#ec7f8c',
+  BLUE = '#6fb2dc',
+  YELLOW = '#f2cf57',
+  VIOLET = '#a98bd8',
+  after = location.search === '?after';
 K.sky('#f6ecc4', '#f4e6c0');
 ground('#cfe6da', '#a9cdbd', q => {
   q.moveTo(-20, 118);
@@ -27,18 +33,24 @@ ground('#cfe6da', '#a9cdbd', q => {
 }, 0);
 // the sheet and the roll it comes off, one piece of paper; its end is in her hand
 flat(PAPER, q => {
-  q.moveTo(120, 206);
-  if (location.search === '?after') {
-    q.lineTo(398, 206);
-    for (let i = 1; i <= 6; i++) q.lineTo(398 + (i % 2 ? 7 : 0), 206 + (62 * i) / 6);
+  q.moveTo(120, 172);
+  if (after) {
+    q.lineTo(410, 172);
+    for (let i = 1; i <= 8; i++) q.lineTo(410 + (i % 2 ? 7 : 0), 172 + (96 * i) / 8);
   } else {
-    q.lineTo(540, 206);
-    q.quadraticCurveTo(586, 206, 606, 186);
-    q.lineTo(634, 208);
-    q.quadraticCurveTo(612, 268, 556, 268);
+    q.lineTo(690, 172);
+    q.quadraticCurveTo(704, 220, 690, 268);
   }
   q.lineTo(120, 268);
 }, { lift: 0.7, edge: 1.4 });
+// the three paints, behind the paper
+for (const [x, c] of [[290, RED], [365, YELLOW], [440, BLUE]])
+  flat(c, q => {
+    for (let i = 0; i <= 40; i++) {
+      const a = (i / 40) * Math.PI * 2, r = 1 + 0.07 * Math.sin(a * 3 + x) + 0.05 * Math.sin(a * 5);
+      q.lineTo(x + Math.cos(a) * 32 * r, 143 + Math.sin(a) * 11 * r);
+    }
+  }, { lift: 0.4, edge: 1.4 });
 // (the roll lies on its side: the same paper as the sheet, its end towards us)
 const BACK = [40, -46];
 flat('#f1e6d3', q => {
@@ -62,10 +74,20 @@ flat(PAPER, E(120, 204, 64, 64), { lift: 0.5, edge: 1 });
 }
 flat('#d9a05c', E(120, 204, 17, 17), { lift: 0 });
 flat('#8a5a3c', E(120, 204, 9, 9), { lift: 0 });
-// his feet, in one colour, from the roll to where he is
-for (let i = 0; i < 7; i++) foot(212 + i * 25, 250 - (i % 2) * 20, 9, 1.5, PINK);
-const after = location.search === '?after';
-if (!after) lolly(0, 512, 254, 172);
+// the baby's hooves, red, from the red paint to where she stands; hers, blue, the other way over them; violet where they cross
+if (!after) {
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8, x = 296 + 260 * t, y = 168 + 82 * Math.sin(t * 1.5) + (i % 2 ? 6 : -6);
+    hoof(x, y, 0.5 * (1 - t), i === 4 || i === 5 ? VIOLET : RED);
+  }
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8, x = 438 - 165 * t, y = 166 + 78 * Math.sin(t * 1.5) + (i % 2 ? 7 : -7);
+    shoe(x, y, Math.PI - 0.6 * (1 - t), i === 3 || i === 4 ? VIOLET : BLUE);
+  }
+} else
+  for (const [x, y, k, a, c] of [[246, 212, 0, 2.9, BLUE], [262, 188, 1, 0.4, RED], [290, 204, 1, 0.4, RED], [312, 226, 0, 2.7, VIOLET], [336, 210, 0, 2.7, BLUE], [330, 246, 1, 0.2, RED], [366, 238, 1, 0.1, VIOLET], [376, 192, 0, 2.6, BLUE], [232, 246, 0, 3.1, BLUE], [396, 250, 1, 0, RED]])
+    (k ? hoof : shoe)(x, y, a, c);
+if (!after) lolly(0, 640, 246, 172);
 else {
   // wrapped: the stick still tells what is in it
   flat('rgba(70,40,60,.2)', E(520, 254, 30, 8), { lift: 0 });
@@ -81,11 +103,17 @@ else {
     q.lineTo(486, 204);
     q.quadraticCurveTo(496, 192, 500, 178);
   }, { lift: 0.9, edge: 1.8 });
-  for (const [x, y, a] of [[480, 116, 1.2], [506, 98, 1.5], [540, 112, 1.9], [500, 140, 1.3], [534, 148, 1.7]]) foot(x, y, 9, a, PINK);
+  for (const [x, y, k, a, c] of [[478, 112, 0, 2.7, BLUE], [506, 92, 1, 0.3, RED], [543, 108, 0, 2.6, BLUE], [500, 132, 1, 0.4, VIOLET], [536, 146, 1, 0.2, RED], [476, 148, 0, 2.9, BLUE]])
+    (k ? hoof : shoe)(x, y, a, c);
   for (const s of [-1, 1]) flat('#58b7a6', E(513 + s * 15, 178, 15, 9, s * -0.35), { lift: 0.5, edge: 1 });
   flat('#3f9c8c', E(513, 180, 6, 6), { lift: 0.3 });
 }
-put(c3('aapje', 1), after ? 430 : 408, 258, 100);
-put(kid('anna', after ? { pose: 'up', f: 0 } : { pose: 'hold', f: 0 }), 650, 268, 128, { flip: true });
+if (!after) {
+  put(kid('anna', { view: 'side', pose: 'stand', f: 0 }), 262, 262, 128, { flip: true });
+  put(K.baby(0), 566, 264, 84);
+} else {
+  put(kid('anna', { pose: 'up', f: 0 }), 650, 268, 128, { flip: true });
+  put(K.baby(0), 420, 292, 84);
+}
 finish(0.12);
 window.ready = 1;
