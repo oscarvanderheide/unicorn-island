@@ -952,7 +952,7 @@ const atCastle = (x, z) => [ORIGIN.kasteel[0] + x, ORIGIN.kasteel[1] + z];
 const WATCH = {
   dorp: [-22.9, 7.9], // (the park, on the duck pond's near bank at its south-west)
   bos: [-1.55, -43.7], // (in between the pines behind the beech's clearing, one of them partly in front of him)
-  wei: [39.05, -1.12], // (in the corn, at the back rim of its round clearing, as the camera looks there)
+  wei: [41.15, 2.63], // (in the thick of the corn beside the way through: the stalks bow down as she passes, and he does not)
   strand: [50.35, 38.35], // (at the big dune's foot, beside the sandpipers he watches)
   regenboog: [171.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
   // (on the north path by the lake, watching the swans)
