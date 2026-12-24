@@ -105,12 +105,6 @@ export default async function (t) {
     Object.entries(await t.ev(`__p.places('regenboog')`)).map(([k, v]) => [k, [v[0] - O[0], v[1] - O[1]]])
   );
 
-  // (ZONES=1: tries the bend's camera off the cloud wood's ground, before set-regenboog.js has it)
-  const zones = () =>
-    t.ev(`(() => { const q = __p.dbg.sets().find(s => s.name === 'regenboog').shots, o = [${O}], a = q.find(s => s.name === 'westbocht'), b = q.find(s => s.name === 'wolkenbos');
-      const top = a.zone[1]; a.zone = [a.zone[0], o[1] + 14.9, a.zone[2], a.zone[3]]; b.zone = [b.zone[0], top, a.zone[2], b.zone[3]]; return [a.zone, b.zone]; })()`);
-  if (process.env.ZONES) console.log('zones', JSON.stringify(await zones()));
-
   /** a bud held until it is full; false when none can be reached */
   const pickOne = async () => {
     const b = (await wood()).buds.filter(q => q && open(...q.at))[0];
@@ -131,19 +125,22 @@ export default async function (t) {
   if (part === 'around') {
     await t.ev(`__p.placeAt(...__p.places('regenboog').square)`);
     await t.sleep(2500);
-    const c = [-6, 14],
-      r = 5.2,
-      a0 = Math.atan2((await me())[1] - c[1], (await me())[0] - c[0]);
-    let taps = 0;
-    for (let k = 1; k <= 8; k++) {
-      const a = a0 + (k * Math.PI) / 4;
-      taps += await walk([[c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]], 1.5);
-      if (k % 2) await shot('at-' + k);
-    }
+    // (from its west side round the front to the bear and in behind it, and back)
+    const way = [
+      [-10.4, 13.4],
+      [-9.8, 18.4],
+      [-6, 19.8],
+      [-1.6, 18.6],
+      [0.6, 15.6]
+    ];
+    let taps = await walk(way, 1.5);
+    await shot('1-east');
+    taps += await walk([...way].reverse(), 1.5);
+    await shot('2-west');
     ok(true, `round the cake in ${taps} taps`);
     return errors();
   }
-  const toWood = [[-10.9, 19.4], [-14.4, 19.7], [-17.6, 18.2], [-17.6, 15], P.cloudwood];
+  const toWood = [[-10.9, 19.4], [-14.4, 19.7], [-17.6, 18.2], [-18.2, 14.6], [-19, 12], P.cloudwood];
   if (part === 'friends') {
     await walk(toWood);
     ok((await pickTo(3)) >= 3, 'three picked by finger');
@@ -167,7 +164,7 @@ export default async function (t) {
       'dragged onto her sister: tied on'
     );
     await shot('1-sister');
-    for (let i = 0; i < 9 && (await wood()).riders[1][1] < 3; i++) {
+    for (let i = 0; i < 9 && (await wood()).riders[1][1] < 4; i++) {
       if (!(await wood()).n) await pickTo(1);
       await drag('uni');
     }
@@ -278,7 +275,7 @@ export default async function (t) {
   ok(got >= 9, `nine picked by finger, hanging (${got})`);
   if ((await wood()).lamb === 'up') {
     // (under the lamb: a tap on the ground there)
-    const P2 = [P.cloudwood[0] + 0.6, P.cloudwood[1] - 1.7];
+    const P2 = [-19.2, 7.7];
     for (let i = 0; i < 4 && !(await until(wood, z => z.lamb === 'with', 5)); i++) {
       const p = await on(...P2);
       console.log('tap under the lamb', p.map(Math.round), JSON.stringify((await me()).map(v => +v.toFixed(1))));
@@ -296,12 +293,12 @@ export default async function (t) {
   ok(await until(wood, z => z.lamb === 'home', 20), 'down again with the lamb');
 
   /* ---- away while its three balloons are still flying, and a reload ---- */
-  await t.sleep(900);
+  await t.sleep(1200);
+  await shot('6b-balloons-fly');
   await t.ev(`__p.placeAt(...__p.places('dorp').start || Object.values(__p.places('dorp'))[0])`);
   await t.sleep(5000);
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await load();
-  if (process.env.ZONES) await zones();
   await t.ev(`__p.placeAt(...__p.places('regenboog').table)`);
   await t.sleep(5000);
   const kept = await toy('feesttafel');

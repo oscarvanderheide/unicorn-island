@@ -1,7 +1,7 @@
 // Candy island's animals stacked by a finger at 750 x 313, as the girls do it (Oscar, 2026-12-19: "cant stack new animals
 // on each other or my head"): each in ANIMALS is set beside her and dragged onto her head, then the next one onto that
 // one, a tower; then each again onto another animal on the ground. Prints what sits where; close-ups go to
-// tmp-shots/candystack-<step>.png. ANIMALS=konijn,spekschaap1 to choose; WHERE=<world x>,<world z> where she stands
+// tmp-shots/candystack-<step>.png. ANIMALS=flamingo,spekschaap1 to choose; WHERE=<world x>,<world z> where she stands
 const O = [135.049, 53.53];
 import fs from 'node:fs';
 export default async function (t) {
@@ -15,7 +15,7 @@ export default async function (t) {
   await t.ev(`__p.story('Candy island: the town, the doors open')`);
   await t.sleep(3500);
   fs.mkdirSync('tmp-shots', { recursive: true });
-  const names = (process.env.ANIMALS || 'konijn,spekschaap1,spekschaap2,lollyslak,flamingo').split(',');
+  const names = (process.env.ANIMALS || 'spekschaap1,spekschaap2,lollyslak,flamingo').split(',');
   const [wx, wz] = (process.env.WHERE || `${O[0] - 7.4},${O[1] - 3.2}`).split(',').map(Number);
   console.log('pets', JSON.stringify(await t.ev('__p.petNames()')));
   await t.ev(`__p.placeAt(${wx}, ${wz})`);

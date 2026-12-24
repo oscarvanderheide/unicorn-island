@@ -192,8 +192,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
     root.add(m);
     return m;
   });
-  let banked = 0,
-    sunk = 0;
+  let banked = 0;
 
   /* ---- the balloons: a fixed number, used again and again ---- */
   const hitGeo = new THREE.CircleGeometry(0.5, 12),
@@ -256,6 +255,8 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
     b.t = 0;
     sfx.flutter();
   };
+  // (the lambs of the meadow do not say how tall they are)
+  const tall = f => f.H || 0.8;
   const with_ = f => all.filter(b => b.st === 'tied' && b.who === f).sort((p, q) => p.k - q.k);
   const give = (b, f) => {
     const a = anchors.find(q => q.b === b);
@@ -294,7 +295,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
     if (Math.hypot(q.x - q.x0, q.y - q.y0) < 16) return letGo(b);
     // (onto an animal: tied on)
     const near = riders
-      .map(r => [r, S.onScreen(r.f.x, (r.f.y || 0) + (r.f.airUp || 0) + r.f.H * 0.5, r.f.z)])
+      .map(r => [r, S.onScreen(r.f.x, (r.f.y || 0) + (r.f.airUp || 0) + tall(r.f) * 0.5, r.f.z)])
       .filter(([r]) => r.f !== b.who && (r.f.g || r.f.mesh)?.visible !== false)
       .map(([r, p]) => [r, Math.hypot(p[0] - q.x, p[1] - q.y)])
       .sort((a, c) => a[1] - c[1])[0];
@@ -390,7 +391,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
       ),
       bunch: with_(girl).map(b => S.onScreen(b.x, b.y + SIZE * 0.5, b.z)),
       riders: riders.map(r => [r.f.name, lift(r.f), +r.h.toFixed(2), r === guest]),
-      where: riders.map(r => S.onScreen(r.f.x, (r.f.y || 0) + (r.f.airUp || 0) + r.f.H * 0.5, r.f.z))
+      where: riders.map(r => S.onScreen(r.f.x, (r.f.y || 0) + (r.f.airUp || 0) + tall(r.f) * 0.5, r.f.z))
     }),
     /** (for the test: `n` full balloons for whoever has this name) */
     tie(name, n = 1) {
@@ -485,15 +486,10 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
         m.visible = banked > 0.01;
         m.position.y = -4.6 + e * 5.4 + her.h * 0.12 + Math.sin(time * 0.4 + i * 2) * 0.05;
       });
-      // (up on the terrace behind the wood the lamb would hang before the steps and before her: its cloud goes down out of the way,
-      // and comes up again as she comes down)
-      const down = S.where() === 'regenboog' && girl.z < mz - 4.3 && lambIs !== 'with' ? 1 : 0;
-      sunk += Math.sign(down - sunk) * Math.min(dt / 1.4, Math.abs(down - sunk));
       for (const c of sky) {
         c.rests = Math.max(0, (c.rests || 0) - dt);
         c.dip = Math.max(0, c.dip - dt * 1.4);
-        c.m.position.y =
-          c.y + Math.sin(time * 0.7 + c.x) * 0.06 - Math.sin(c.dip * Math.PI) * 0.14 - 8 * sunk * sunk * (3 - 2 * sunk);
+        c.m.position.y = c.y + Math.sin(time * 0.7 + c.x) * 0.06 - Math.sin(c.dip * Math.PI) * 0.14;
       }
       if (lambIs === 'up') {
         lamb.x = nx;
@@ -587,7 +583,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
             h =
               f === girl
                 ? S.hand()
-                : { x: f.x, y: (f.y || 0) + (f.floatY === undefined ? f.airUp || 0 : 0) + f.H * 0.75, z: f.z },
+                : { x: f.x, y: (f.y || 0) + (f.floatY === undefined ? f.airUp || 0 : 0) + tall(f) * 0.75, z: f.z },
             [fx, fy] = FAN[i % 9].map(v => v * 1.2),
             low = f === girl ? 0.25 : 0;
           b.size += (1 - b.size) * (1 - Math.exp(-7 * dt));
