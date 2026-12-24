@@ -1,6 +1,6 @@
 # The forest: a lane of sleeping trees and a larger clearing (plan, 2026-12-24)
 
-**Only step 1 of the build order, the berry plants, is built.** The rest is a plan. "(Idea)" marks what was not asked for and is Claude's own proposal.
+**Steps 1 and 2 of the build order, the berry plants and the larger land, are built.** The rest is a plan. "(Idea)" marks what was not asked for and is Claude's own proposal.
 
 **The feeling:** close and dark between the sleeping trees, then suddenly room, light and leaves to run through.
 
@@ -72,7 +72,7 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 Each step can be played by itself.
 
 1. **The berry plants. Built.** All the bushes are gone; until step 5 her sister hides behind four pines at the clearing's edge.
-2. **The land:** the island grows, the areas move, the clearing is large. What stands there now moves along.
+2. **The land. Built.** the island grows, the areas move, the clearing is large. What stands there now moves along.
 3. **The clearing itself:** signpost, beech and fox in their places, the big leaf piles, the camera.
 4. **The lane of sleeping trees.**
 5. **Hide and seek:** the counting shot, the four kinds of places, the hints. The hollow log comes with it.

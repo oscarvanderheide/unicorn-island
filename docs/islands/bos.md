@@ -50,7 +50,7 @@ Later, with the baby unicorn:
 
 Who does what when touched: [characters.md](../characters.md). How the rooms were made:
 [bos-rooms-plan.md](bos-rooms-plan.md) (built, newest layout), [bos-harp-plan.md](bos-harp-plan.md) (the waking; older).
-Planned, not built: [bos-clearing-plan.md](bos-clearing-plan.md) (a lane of sleeping trees, a larger clearing, hide and seek; its first step, the berry plants, is built).
+Planned, not built: [bos-clearing-plan.md](bos-clearing-plan.md) (a lane of sleeping trees, a larger clearing, hide and seek; its first two steps, the berry plants and the larger land, are built).
 
 Older layouts and inventories: [history/bos.md](../history/bos.md).
 
@@ -58,7 +58,7 @@ Older layouts and inventories: [history/bos.md](../history/bos.md).
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The old beech's clearing | A meeting of ways in a wood | the beech: the signpost and its ring of earth; seven berry plants, a colour each, spread over the open grass clear of the ways; her sister hides behind one of four pines at the edge; one of the pines on its east edge is the owl's first hiding place; the birdwatcher pretending to be a tree among the pines at the back, off the grass; the fox's ferns at the back rim, two at the hazel's foot beside the beech and one beyond the signpost: a wood mouse lives in them | hide and seek, and finding the way |
+| The old beech's clearing (15 by 11 steps, the largest open place in the wood) | A meeting of ways in a wood | the beech: the signpost and its ring of earth; seven berry plants, a colour each, spread over the open grass clear of the ways; her sister hides behind one of four pines at the edge; the birdwatcher pretending to be a tree among the pines at the back, off the grass; the fox's ferns at the back rim, two at the hazel's foot beside the beech and one beyond the signpost: a wood mouse lives in them | hide and seek, finding the way, and running. Still bare: the leaf piles, the log and the signpost's own place come next (bos-clearing-plan.md) |
 | The landing glade | A clearing where a gnome plays the harp for the animals | **Harpist**, grass, north-east: his toadstool seat, the ring of coloured toadstools before him. **Leaf piles**: two side by side on the open grass, west of the ring. **Way out**, north: two sleeping birches bowed over it | the concert: the animals come and sit; jumping in the leaves |
 | The cave's hollow | A rock with a cave in it, where the egg was. The owl keeps watch | **Rock**, grass: the dark mouth, the owl asleep on the ledge, pines close round it. Nothing at the door | the owl's hunt and the walk in |
 | The picnic glade | A picnic by the water. Whoever laid it is not there | **Cloth**, grass: basket and bowl | sitting down to eat |
@@ -137,6 +137,8 @@ The cave's puzzles were too easy. The first is a real puzzle on a pedestal, seen
 - **Potion:** flat paper drops, a slower pour at the hat; the bottle goes round the pumpkin in an arc.
 
 **Berry plants and hide and seek** (`crossing.js`; places in `set-bos.js`, `PLANTS` and `HIDE_PINES`): each plant is a stalk of nine berries of one colour, make-believe and never eaten; a tap drops one, stepping on it colours her steps, and it grows back. There are no bushes. Until hide and seek is rebuilt, her sister hides behind one of four of the wood's own pines round the clearing and leans out beside it now and then. Test: `tests/t-paper-berries.mjs` (`ONLY=berries` or `hide`).
+
+**The large clearing's land** (2026-12-24): the shore is pushed 5 steps west and 3 north (`bosPush` in `lands.js`); the clearing, the witch's garden, the boars and the owl's nest moved out with everything in them (`SHIFT`, `SIZE` in `set-bos.js`). The south shore, bridge, jetty and everything east of the cave stay. The old drawing in the cave shows the new shore (`mural.js`). The fallen trunk in the fawn's glade is close to the way to the clearing: keep that way south of it, or the animals cannot get to the concert. The owl's night places (`OWL_HIDES`): a pine by the way from the glade, a log at the clearing's south edge, a pine where the way west leaves it, a fern before the witch's garden.
 
 ## The owl: hide and seek by night
 

@@ -41,7 +41,7 @@ import { ladybug } from './ladybug.js';
 import { bosBugs } from './bosbugs.js';
 import { mushroom } from './potion.js';
 import { treehouse } from './treehouse.js';
-import { bosLand, BACK, SPREAD, bosGrow } from './lands.js';
+import { bosLand, BACK, SPREAD, bosGrow, ORIGIN } from './lands.js';
 import { leafPiles } from './leafpile.js';
 import { puffballs, fireflies } from './walkfx.js';
 import { forestWake } from './boswake.js';
@@ -81,7 +81,23 @@ const ROOM0 = {
   boars: [-9.4, -7.6, 2.2, 1.7],
   nest: [-5.4, -9.1, 1.8, 1.6]
 };
-const M = ([x, z]) => {
+// The rooms that moved out when the beech's clearing became large (docs/islands/bos-clearing-plan.md): how far, on top of
+// the above. Everything laid out in a room goes along with it. And the clearing's own size now, half its width and depth
+const SHIFT = { beech: [-3.34, -4.19], witch: [-5.3, -0.75], boars: [-5.83, -3.98], nest: [-2.1, -4.4] },
+  SIZE = { beech: [7.5, 5.5] };
+const M = p => {
+  const [x, z] = spread(p);
+  let near = 1.35,
+    by = null;
+  for (const [name, [cx, cz, w, d]] of Object.entries(ROOM0)) {
+    const e = Math.hypot((p[0] - cx) / (w + 2), (p[1] - cz) / (d + 2));
+    if (e < near) [near, by] = [e, SHIFT[name]];
+  }
+  return by ? [x + by[0], z + by[1]] : [x, z];
+};
+/** a place on the island's map, in the world's measure */
+const W = ([x, z]) => [x - ORIGIN.bos[0], z - ORIGIN.bos[1]];
+const spread = ([x, z]) => {
   let sx = 0,
     sz = 0,
     sw = 0;
@@ -333,7 +349,7 @@ export default {
     };
     const CAMS = {
       glade: camOf(12, 0.68),
-      beech: camOf(6.7, 0.37, -0.08, 4),
+      beech: camOf(10, 0.37, -0.08, 4),
       cave: camOf(10, 0.35, 1.3),
       picnic: camOf(7.1, 0.36, -0.2, 4),
       fawn: camOf(8.5, 0.5, -0.2),
@@ -345,8 +361,9 @@ export default {
       boars: camOf(7.5, 0.5, 0.2, 3),
       nest: camOf(7, 0.6, 0.2, 3)
     };
-    const ROOMS = Object.entries(ROOM0).map(([name, [x0, z0, w, d]], i) => {
-      const [x, z] = M([x0, z0]);
+    const ROOMS = Object.entries(ROOM0).map(([name, [x0, z0, w0, d0]], i) => {
+      const [x, z] = M([x0, z0]),
+        [w, d] = SIZE[name] ?? [w0, d0];
       return { name, x, z, w, d, cam: CAMS[name], pts: blob(x, z, w, d, 250 + i, 40, 0.06) };
     });
     const room = name => ROOMS.find(r => r.name === name);
@@ -354,99 +371,103 @@ export default {
     const WAYCAM = camOf(11, 0.6);
     const WAYS = [
       // the landing glade's way out, between the sleeping pines, to the beech: it leaves the glade's back straight away
-      // from the camera, so the pines stand either side of it in the picture, and bends west once it is in the wood
+      // from the camera, so the pines stand either side of it in the picture, and bends west once it is in the wood.
+      // (W: read off the island's map. The rest was laid out before the island grew: M)
       [
         [
-          [6.4, 5.6],
-          [6.3, 4.0],
-          [5.4, 2.6],
-          [3.4, 1.6],
-          [0.9, 1.0]
+          M([6.4, 5.6]),
+          M([6.3, 4.0]),
+          W([7.2, -33.9]),
+          W([5.6, -36]),
+          W([3.4, -37.6]),
+          W([1, -38.8]),
+          W([-1.0, -39.8])
         ],
         1.2
       ],
       [
         [
-          [-0.8, -3.3],
-          [0.6, -4.8],
-          [2.6, -6.2]
+          W([-1.4, -45.2]),
+          W([0.6, -44.7]),
+          W([2.4, -45.2]),
+          W([4.2, -46.6])
         ],
         1.2
       ], // the beech, north-east up to the cave's hollow
       [
         [
-          [0.9, -1.2],
-          [4.0, -2.2],
-          [7.2, -1.8],
-          [10.2, -0.9]
+          W([0.2, -43]),
+          W([5, -42.4]),
+          W([9.4, -40.1]),
+          M([10.2, -0.9])
         ],
         1.2
-      ], // east, from the beech to the fawn's glade
+      ], // east, from the beech to the fawn's glade (south of the old trunk the fawn leaps over)
       [
         [
-          [-6.0, -1.0],
-          [-8.6, -2.2],
-          [-11.6, -2.0]
+          W([-14.2, -43]),
+          W([-18, -42.6]),
+          W([-21.6, -41.4])
         ],
         1.2
       ], // west, from the beech to the witch's garden
       [
         [
-          [-8.8, -2.4],
-          [-9.2, -4.4],
-          [-9.4, -6.2]
+          W([-18.2, -42.8]),
+          W([-18.8, -46.6]),
+          W([-18.2, -50.3])
         ],
         1.0
       ], // the boar piglets' own way, north out of the west one
       [
         [
-          [-8.2, -8.2],
-          [-6.8, -9.1],
-          [-6.0, -9.4]
+          W([-16.2, -52.6]),
+          W([-13.6, -53.8]),
+          W([-11.6, -54])
         ],
         0.95
       ], // past the boars, narrow, to the owl's nest: a secret
       [
         [
-          [12.1, -2.3],
-          [12.4, -4.4],
-          [12.6, -5.9]
+          M([12.1, -2.3]),
+          M([12.4, -4.4]),
+          M([12.6, -5.9])
         ],
         1.1
       ], // north out of the fawn's glade to the picnic
       [
         [
-          [14.7, -1.4],
-          [16.3, -2.6],
-          [17.4, -3.2]
+          M([14.7, -1.4]),
+          M([16.3, -2.6]),
+          M([17.4, -3.2])
         ],
         1.1
       ], // north-east out of the fawn's glade to the cabin
       [
         [
-          [14.9, 0.0],
-          [17.6, 0.6],
-          [20.8, 1.2]
+          M([14.9, 0.0]),
+          M([17.6, 0.6]),
+          M([20.8, 1.2])
         ],
         1.2
       ], // east out of the fawn's glade to the oak's lawn
       [
         [
-          [-16.4, 0.6],
-          [-16.8, 1.6],
-          [-17.0, 2.4]
+          W([-26, -38.4]),
+          W([-25, -36.2]),
+          W([-23.4, -34.4])
         ],
         1.1
       ], // south out of the witch's garden to the hedgehog's nook
       [
         [
-          [-15.6, 4.4],
-          [-14.6, 5.2],
-          [-13.8, 5.6]
+          M([-15.6, 4.4]),
+          M([-14.6, 5.2]),
+          M([-13.8, 5.6])
         ],
         1.1
       ] // on to the bluebells
-    ].map(([L, w]) => [L.map(M), w]);
+    ];
     // the jetty's way up to the bluebells starts at the jetty (below, once its notch is cut)
     // (the room's lawn, a lighter green than the forest floor, clipped to the land; the old beech has a ring of earth of its own)
     const land = clipLand => clipTo(clipLand, SAND) || clipLand;
@@ -554,7 +575,7 @@ export default {
     for (const f of FLARES) S.floor(H_GRASS, f);
     // (the boar glade's south-east edge cut across the ground beside it and left a thin point of floor there: walking to the
     // owl's nest she slid into its tip and no tap got her on. A small patch of floor fills it)
-    S.floor(H_GRASS, blob(-13.05, -12.2, 0.55, 0.55, 263, 16, 0));
+    S.floor(H_GRASS, blob(-18.88, -16.18, 0.55, 0.55, 263, 16, 0));
     // the ways as a map, for finding a far way (paper.js wayTo): each way's line, its ends joined to the other ends in the
     // same room and to the way they branch off
     {
@@ -626,13 +647,13 @@ export default {
     // seven berry plants, a colour each, spread over the open grass clear of the ways: red, orange, yellow, green, teal,
     // blue, purple
     const PLANTS = [
-      [3.25, -1.55],
-      [1.9, 2.5],
-      [-1.95, 2.2],
-      [-0.1, 2.95],
-      [-2.55, -2.35],
-      [-3.35, 1.15],
-      [-0.3, -2.75]
+      [4.4, 1.6],
+      [-0.7, 4.1],
+      [-3.6, 1.6],
+      [2.7, 3.5],
+      [-5.2, -2.7],
+      [-5.0, 3.0],
+      [1.4, -4.2]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
     // (each board of its signpost points the way its path leaves the beech's room: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
@@ -641,12 +662,13 @@ export default {
       return [(L[k][0] - CR[0]) / l, (L[k][1] - CR[1]) / l];
     };
     // the wood's own pines at the clearing's edge, for hide and seek: the one nearest each spot, made a tree of its own
-    // below. Beside the ways, and tall enough to hide her sister
+    // below. Clear of the ways and of the beech's crown, tall enough to
+    // hide her sister, with open grass beside each
     const HIDE_PINES = [
-      [-4.05, -2.65],
-      [5.13, -2.58],
-      [5.36, 0.93],
-      [-4.85, 1.79]
+      [-7.2, -3.4],
+      [4.4, -5.4],
+      [7.4, 2.6],
+      [-8.0, 1.5]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
     const cross = crossing(S, BEECH, PLANTS, {
       grot: wayOut(WAYS[1][0], 2),
@@ -709,15 +731,12 @@ export default {
         n = dx > 0 ? [dz, -dx] : [-dz, dx]; // (the side away from the camera: north)
       return [a[0] + dx * t + n[0] * side, a[1] + dz * t + n[1] * side];
     };
-    const WR = M(ROOM0.witch);
     const OWL_HIDES = [
-      // (up in one of the pines at the old beech's clearing's edge, out of the picture of the cave's camera. Oscar,
-      // 2026-12-22, of a mossy stone put there for her: "it looks weird there. cant we get rid of the stone and have another
-      // hiding spot for the owl instead"). It is one of the wood's own pines, made a tree of its own below
-      [-0.34, -3.63, 'pine'],
-      [...along(WAYS[3][0], 0.32, 1.7), 'log'], // (beside the way west, clear of it, and out of the picture from the stone)
-      [WR[0] + 4.4, WR[1] - 1.2, 'pine'], // (up in a pine at the witch's garden's east side: the wood's own pine nearest this spot)
-      [...along(WAYS[9][0], 0.56, -1.65), 'fern'] // (beside the way down from her garden to the nook)
+      // (up in a pine by the way from the glade, just before the clearing: one of the wood's own, made a tree of its own below)
+      [...W([3.0, -39.4]), 'pine'],
+      [...W([-5.9, -37.9]), 'log'], // (at the clearing's south edge)
+      [...W([-15.4, -44.6]), 'pine'], // (up in a pine where the way west to the witch leaves the clearing)
+      [...W([-23.0, -43.7]), 'fern'] // (beside that way, just before her garden)
     ];
     // every spot where she walks, and from where its camera looks: a tree may stand south of her (towards the camera) only
     // as tall as the line from the camera to her head lets it. At d steps from her towards a camera D back and H high, that
@@ -844,10 +863,10 @@ export default {
         // a pine on a room's back or sides, a step from where she walks, is a tree of its own: a tap shakes it. All the
         // others are plain cards in one piece (one draw, for the phone)
         if (
-          // (the owl's pine by the beech: a tree of its own, so that she can shake it and a tap can find her)
-          Math.hypot(x - OWL_HIDES[0][0], z - OWL_HIDES[0][1]) < 0.1 ||
+          // (the owl's pines: trees of their own, so that she can shake it and a tap can find her)
+          OWL_HIDES.some(q => q[2] === 'pine' && Math.hypot(x - q[0], z - q[1]) < 0.75) ||
           // (and those her sister hides behind)
-          HIDE_PINES.some(([hx2, hz2]) => Math.hypot(x - hx2, z - hz2) < 0.1) ||
+          HIDE_PINES.some(([hx2, hz2]) => Math.hypot(x - hx2, z - hz2) < 0.75) ||
           (d < 1.25 &&
             hh > 1.6 &&
             ROOMS.some(r => inPoly(r.floor, x, z + 1.1) || inPoly(r.floor, x - 1.1, z) || inPoly(r.floor, x + 1.1, z)))
@@ -1411,13 +1430,13 @@ export default {
         // Stay near her shoulder as she picks a way past the sign.
         {
           name: 'kruispunt',
-          zone: [CR[0] - 4.15, CR[1] - 3.45, CR[0] + 4.15, CR[1] + 3.45],
+          zone: [CR[0] - 7.5, CR[1] - 5.5, CR[0] + 7.5, CR[1] + 5.5],
           ax: CR[0] + 0.1,
           az: CR[1] + 0.48,
           fx: 0.58,
           fz: 0.65,
-          span: 6.7,
-          tall: 4.2,
+          span: 10,
+          tall: 6.3,
           rise: 0.37,
           riseTall: 0.44,
           yaw: -0.08,
