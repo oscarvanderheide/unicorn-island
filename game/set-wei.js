@@ -1170,7 +1170,8 @@ export default {
         [-3.2, -4.4],
         [-6.0, -3.4]
       ],
-      HOLLOWS = [[...NEST, 0.8], ...BUNNY.map(([x, z]) => [x, z, 0.42])];
+      // (the hen's is longer towards the camera, which looks from the south-west here: stalks before her hid the chicks)
+      HOLLOWS = [[...NEST, 1.0], [NEST[0] - 0.6, NEST[1] + 0.4, 1.0], [NEST[0] - 1.2, NEST[1] + 0.8, 0.9], ...BUNNY.map(([x, z]) => [x, z, 0.42])];
     for (const [cx, cz] of [[10.2, 3.4], [32.4, -8.6], [66.9, 3.6], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, in the basin's far corner, in the corn's round clearing
     // a little hoard on the second ledge's west half, for who hopped the pillars to it
     for (const [x, z] of [
@@ -1384,7 +1385,7 @@ export default {
     const rollBale = bale(S, [22.3, -14.2]);
     // by the bridge, before the corn: somebody who holds up a stalk of it (cornprop.js)
     const prop = cornProp(S, [-11.7, -0.45], corn);
-    const hens = cornHens(S, NEST, corn);
+    const hens = cornHens(S, NEST, corn, -0.98); // (the turn of the corn's lens, `maisbrug`)
     const bunny = cornBunny(S, BUNNY, corn);
     // the first time, with the egg: the lamb is lost in the corn, and its mother calls at the gate in the hedge. Bring her
     // the lamb and she butts the gate open; the two go up into their pasture (corn.js). Any other time the gate stands open

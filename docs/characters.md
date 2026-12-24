@@ -112,8 +112,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | football boys (spits, keeper) | real football: they pass, wait for her, she keeps the ball (2026-12-22) | own |
 | baker, painter, flute player, gardener | a bun; the painter: her portrait, first a duck in her own hair and dress (then a nose, then all askew), the next tap a lovely one in what she wears, then a picture of the painter's own in three taps, all on one canvas that never changes size (2026-12-23); a concert; wakes up | own |
 | scarecrow and its three birds | their own game | own |
-| corn hen (mais-kip) | clucks, chicks follow | thin |
-| corn chicks ×3 | a tap on any: all in under the hen, who shakes out her feathers; a head left, a head right, the third on her back; the next tap out again (2026-12-23) | own |
+| corn hen and her chicks (mais-kip, mais-kuiken1-3) | a tap on any of them: the chicks run in under her, she plumps down, heads pop out left, right and on her back; the next tap they tumble out | own |
 | corn rabbit (mais-konijn) | flees twice, the third time it stays; a tap: leaps for joy over the corn, one more each time, up to three | own |
 | rabbits konijn1–4 | the shy one dives and peeks out of the other hole, and bumps her up from below; the sleepy one flops over, opens one eye; the digger digs till only its behind shows and comes up with a carrot; the washer washes an ear, hides its eyes behind both; together they creep up behind her back while she looks down a hole | own |
 | **giant (reus)** | nose, belly, toes, the bell film, a toss, a stomp. The best in the game: measure the others by it | own |

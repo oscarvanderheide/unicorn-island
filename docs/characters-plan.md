@@ -222,7 +222,7 @@ when she comes near (nothing in story or quest needed it).
 
 - **Mother unicorn** at the feast (`mamacare.js`, her poses in `figures.js` GROWN_POSES): strokes her baby's mane with her nose; the next tap
   she takes it under her wing, the next it hops out. Without the baby near, or with the girl on it, she bows her head. The dance ends it.
-- **Corn chicks** (`farmbits.js`, `brood`): in under the hen, three heads out, never one chick by itself.
+- **Corn chicks** (`farmbits.js`, `brood`): a tap on the hen or any chick: in under her, three heads out, never one chick by itself. Nobody stirs because she comes near.
 - **Sea turtle** (`voyage.js`, `stepTurtle`): dives, bubbles show her way, comes up beside the boat and swims along, longer each tap. From
   the boat a tap never reached her (it steered): `ferry.friends` lists who may be tapped out there, her and the whale while it is up.
 - **Tame foal** (`stallen.js`, `rear`): up on its hind legs, higher each of three taps; the old horse answers.

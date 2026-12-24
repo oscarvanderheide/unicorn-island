@@ -30,7 +30,8 @@ Bubble = what is in the thought bubble.
 
 ## Just to play
 
-- The corn itself; cobs to give to anybody; the hen with her chicks and the rabbit hidden in it.
+- The corn itself; cobs to give to anybody; the hen with her chicks (tap one and all three hide under
+  her; close by, the stalks before them bow down so they can be seen) and the rabbit hidden in it.
 - **The vegetables:** sow, water, pull, give to anybody, make soup of them in the blue pan at the end of the rows, or throw them over the
   fence with the big wooden spoon (`spooncatapult.js`): each lands in its own way and the nearest animal runs to eat it.
 - The calf's bottle (on its table in the pasture, always full), the enormous turnip, football, bales to roll, the cow's loose hay in the pasture (straw flies up when walked through), the

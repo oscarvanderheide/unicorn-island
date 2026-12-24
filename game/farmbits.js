@@ -9,8 +9,9 @@
 //             and they drink from it. It is always full. A tap on her puts it back on the table
 //   bale      a round bale: a push and it rolls, faster and faster down a slope, and stops where the ground levels out.
 //             Pushed again on the level it rolls on a little; next time she comes to the meadow it is back in its place
-//   hens      a hen on her nest in a hollow in the corn, her chicks about her. Walk close and the chicks scatter peeping and
-//             the hen stands up clucking; then they gather back. Before she is close, a cluck and a shiver of the stalks
+//   hens      a hen on her nest in a hollow in the corn, her chicks about her. Close by, the stalks before them bow down. A tap
+//             on any of the four and the chicks run in under her, and look out left, right and on her back; the next tap they
+//             come out. Before she is close, a cluck and a shiver of the stalks
 //   bunny     a rabbit hides in the corn with only its ears up. Walk close and it hops off to its next hiding place, and
 //             the next; the third time it stays, and lets her pat it
 import { THREE, paper, slab } from './kit.js';
@@ -620,120 +621,135 @@ export function bale(S, home, opts) {
 }
 
 /* ---------------- the hen on her nest in the corn ---------------- */
-/** at: [x, z] her nest, in a hollow among the stalks; field: the corn (cardfield.js), to shiver it */
-export function cornHens(S, at, field) {
+/** at: [x, z] her nest, in a hollow among the stalks; field: the corn (cardfield.js), to shiver it and to bow it down before
+ *  her; yaw: how far the camera is turned there, so the chicks stand beside her in the picture and not behind her */
+export function cornHens(S, at, field, yaw = 0) {
   const { girl, sfx } = S,
     [wx, wz] = S.at(at),
     hen = S.figure('mais-kip', ANIMALS.kip),
+    // [to the right in the picture, towards the camera]
     AROUND = [
-      [0.5, 0.18],
-      [-0.48, 0.26],
-      [0.12, 0.42]
+      [-0.52, 0.16],
+      [0.54, 0.12],
+      [-0.12, 0.5]
     ],
-    chicks = AROUND.map(([dx, dz], i) => {
-      const f = S.figure('mais-kuiken' + (i + 1), ANIMALS.kuiken);
-      const c = { f, home: [wx + dx, wz + dz], to: null };
-      [f.x, f.z] = c.home;
-      f.face = dx < 0 ? -1 : 1;
-      f.onTap = () => brood();
-      f.act = tick => f.setFrame(f.walking ? 1 + (Math.floor(tick / 2) % 2) : 0);
-      return c;
-    });
+    // under her: where each goes in, and where its head comes out ([right, up]): left, right and on her back
+    TUCK = [-0.12, 0.12, 0],
+    PEEP = [
+      [-0.34, 0],
+      [0.36, 0],
+      [-0.06, 0.27]
+    ],
+    FULL = 4; // (seconds under her until all three have looked out for a while)
+  // a spot `r` to the right and `n` nearer in the picture, with the camera turned by `a`
+  const spot = (r, n, a) => [wx + r * Math.cos(a) + n * Math.sin(a), wz - r * Math.sin(a) + n * Math.cos(a)];
+  let turned = yaw;
+  const right = (dx, dz) => dx * Math.cos(turned) - dz * Math.sin(turned);
+  const chicks = AROUND.map(([r, n], i) => {
+    const f = S.figure('mais-kuiken' + (i + 1), ANIMALS.kuiken);
+    const c = { f, home: spot(r, n, yaw), in: false };
+    [f.x, f.z] = c.home;
+    f.with = hen;
+    f.face = r < 0 ? 1 : -1;
+    f.onTap = () => brood();
+    f.act = tick => f.setFrame(f.walking ? 1 + (Math.floor(tick / 2) % 2) : 0);
+    return c;
+  });
   hen.x = wx;
   hen.z = wz;
   let up = 0,
-    calm = 0,
     call = 6,
+    chirp = 2,
     found = false,
-    under = -1, // how long they are in under the hen
-    out = false; // (tapped again: they come out when they have looked round)
-  // A tap on a chick, any of them, and all three do what chicks do when something is up: in under the hen. She settles and
-  // shakes her feathers out; then a head left of her, a head right of her, and the third has climbed on her back. The next tap
-  // they come out again (Oscar, 2026-12-23: never one singled out of a flock).
-  const TUCK = [
-      [-0.12, 0],
-      [0.12, 0],
-      [0, 0]
-    ],
-    PEEP = [
-      [-0.32, 0],
-      [0.33, 0],
-      [-0.04, 0.33]
-    ];
+    under = -1, // -1: about her; 0: running in; more: how long all three have been in under her
+    out = false; // (tapped again: they come out when all three have looked round)
+  // One thing to do, on her or on any chick (never one singled out of a flock): she gets up, all three run in under her, she
+  // plumps down on them and shakes her feathers out; then a head left of her, a head right of her, and the third up on her
+  // back. The next tap they tumble out again. Nobody does anything because the girl comes near.
   const brood = () => {
     if (S.playing()) return;
     if (under >= 0) {
-      if (under > 3.4) out = true;
+      out = true;
       return;
     }
     under = 0;
-    up = 0;
-    chicks.forEach(c => {
-      c.in = false;
-      c.back = 0;
-      c.f.with = hen;
-    });
+    out = false;
+    const [cx, cz] = S.camAt();
+    turned = Math.atan2(cx - wx, cz - wz);
+    chicks.forEach(c => (c.in = false));
+    hen.hopV = 2;
     sfx.cluck();
     [0, 1, 2].forEach(i => setTimeout(() => sfx.peep(), 120 * i));
+  };
+  /** f one step on its way to (x, z); true when it is there */
+  const go = (f, x, z, speed, dt) => {
+    const dx = x - f.x,
+      dz = z - f.z,
+      l = Math.hypot(dx, dz),
+      v = Math.min(l, speed * dt);
+    f.walking = l > 0.03;
+    if (!f.walking) return true;
+    f.x += (dx / l) * v;
+    f.z += (dz / l) * v;
+    const s = right(dx, dz);
+    if (Math.abs(s) > 0.03) f.face = Math.sign(s);
+    return false;
   };
   /** the chicks under her, every frame */
   const stepBrood = dt => {
     const was = under;
     if (chicks.every(c => c.in)) under += dt;
     const on = s => was < s && under >= s;
-    hen.lean = under > 0.2 && under < 1.1 ? Math.sin(under * 26) * 0.07 : 0;
-    if (on(0.2)) sfx.rustle();
+    if (was === 0 && under > 0) {
+      hen.hopV = 1.6;
+      sfx.cluck();
+    }
+    hen.lean = under > 0.35 && under < 1.2 ? Math.sin(under * 26) * 0.09 : 0;
+    if (on(0.35)) sfx.rustle();
     chicks.forEach((c, i) => {
       const f = c.f;
       if (!c.in) {
-        // (home to her, as fast as those legs go: behind her card, a hair)
-        const dx = hen.x + TUCK[i][0] - f.x,
-          dz = hen.z - 0.07 - f.z,
-          l = Math.hypot(dx, dz),
-          v = Math.min(l, 1.9 * dt);
-        f.walking = l > 0.03;
-        if (f.walking) {
-          f.x += (dx / l) * v;
-          f.z += (dz / l) * v;
-          if (Math.abs(dx) > 0.03) f.face = Math.sign(dx);
-        } else c.in = true;
+        // (behind her card, a hair)
+        const [x, z] = spot(TUCK[i], -0.08, turned);
+        c.in = go(f, x, z, 1.7, dt);
         return;
       }
-      const from = 1.5 + i * 0.7,
-        k = clamp((under - from) / 0.35, 0, 1);
-      f.x = hen.x + TUCK[i][0] + (PEEP[i][0] - TUCK[i][0]) * k;
+      const from = 1.4 + i * 0.75,
+        q = clamp((under - from) / 0.4, 0, 1),
+        // (out a little too far, and back)
+        k = q + Math.sin(q * Math.PI) * 0.25;
+      [f.x, f.z] = spot(TUCK[i] + (PEEP[i][0] - TUCK[i]) * k, -0.08, turned);
       f.lift = PEEP[i][1] * k;
-      if (k > 0) f.face = i === 0 ? -1 : 1;
+      if (q > 0) f.face = i === 0 ? -1 : 1;
       if (on(from)) sfx.peep();
     });
     // out again: tapped, or left alone for a while
-    if (under > 3.4 && (out || under > 14 || !near(hen, girl, 4))) {
+    if (under > FULL && (out || under > 14 || !near(hen, girl, 4))) {
       under = -1;
       out = false;
-      calm = 4;
+      up = 1.6;
+      chirp = 6;
       hen.lean = 0;
+      hen.hopV = 2;
+      sfx.cluck();
       chicks.forEach((c, i) => {
-        c.to = null;
         c.f.lift = 0;
         c.f.hopV = 2 + i * 0.3;
-        c.f.with = null;
       });
       sfx.peep();
     }
   };
-  hen.onTap = () => {
-    if (under >= 0) return brood();
-    hen.hopV = 2.4;
-    sfx.cluck();
-    up = Math.max(up, 1.5);
-  };
-  hen.act = () => hen.setFrame(up > 0 ? (hen.walking ? 1 : 0) : 3);
+  hen.onTap = brood;
+  hen.act = () => hen.setFrame(up > 0 || under === 0 ? 0 : 3);
   return {
     state: () => ({ found, up: up > 0, under: +under.toFixed(1), chicks: chicks.map(c => [c.f.x, c.f.z]) }),
     step({ dt }) {
       up = Math.max(0, up - dt);
-      calm = Math.max(0, calm - dt);
-      const d = Math.hypot(girl.x - wx, girl.z - wz);
+      const d = Math.hypot(girl.x - wx, girl.z - wz),
+        close = d < 3.2;
+      if (close) found = true;
+      // (with her close by, the stalks before the nest bow down too, so all four are seen)
+      field.showing = close ? hen : null;
       // not yet found: now and then a cluck from the corn, and the stalks over the nest shiver
       if (!found && !S.playing() && (call -= dt) <= 0) {
         call = 7 + Math.random() * 4;
@@ -743,36 +759,13 @@ export function cornHens(S, at, field) {
         }
       }
       if (under >= 0) return stepBrood(dt);
-      // she comes close: the chicks scatter peeping, the hen gets up and clucks at her
-      if (d < 1.7 && calm <= 0 && !S.playing()) {
-        found = true;
-        calm = 7;
-        up = 4;
-        hen.hopV = 2.2;
-        hen.face = girl.x < hen.x ? -1 : 1;
-        sfx.cluck();
-        chicks.forEach((c, i) => {
-          const ax = c.home[0] - girl.x,
-            az = c.home[1] - girl.z,
-            l = Math.hypot(ax, az) || 1;
-          c.to = [c.home[0] + (ax / l) * 1.0 + (i - 1) * 0.3, c.home[1] + (az / l) * 0.6];
-          c.back = 2.4 + i * 0.3;
-          setTimeout(() => sfx.peep(), 120 * i);
-        });
-      }
-      for (const c of chicks) {
-        if (c.back > 0) c.back -= dt;
-        const [tx, tz] = c.to && c.back > 0 ? c.to : c.home,
-          dx = tx - c.f.x,
-          dz = tz - c.f.z,
-          l = Math.hypot(dx, dz);
-        if (l < 0.05) {
-          c.f.walking = false;
-          if (near(c.f, girl, 2)) c.f.face = girl.x < c.f.x ? -1 : 1;
-          continue;
-        }
-        const v = Math.min(l, (c.back > 0 ? 2.4 : 0.8) * dt);
-        c.f.walking = S.move(c.f, (dx / l) * v, (dz / l) * v);
+      let home = true;
+      for (const c of chicks) if (!go(c.f, ...c.home, 1.1, dt)) home = false;
+      // at rest all three bob up one after the other now and then, peeping: here we are
+      if (home && close && !S.playing() && (chirp -= dt) <= 0) {
+        chirp = 5 + Math.random() * 3;
+        chicks.forEach((c, i) => (c.f.hopV = 1.3 + i * 0.35));
+        sfx.peep();
       }
     }
   };
