@@ -137,9 +137,11 @@ Test: `tests/t-paper-sweetroad.mjs`. The road by itself, without the game: `test
 - Up here the baby kicks her legs and will not come down (her wish to fly begins here; her mama's wings do the rest). No thought cloud needed: the picture says it.
 - She cannot float off the wood: towards its edge the balloons bring her down by themselves, and she walks on with them. This keeps the
   castle shut.
-- Built roughly (`game/cloudwood.js`, the numbers in `lift.js`; test `tests/t-paper-cloudwood.mjs`) on the open ground of the west bend, the
-  terrace still behind it. Known fault: from the wood to the west bend by taps alone takes too many (`t-paper-candyexits.mjs`). Down on the ground the lamb's three balloons fly to the party table by themselves. Not there yet: resting on the
-  lower clouds, balloons for her sister, the lambs and the alpacas, the baby who will not come down, and the wood's own land.
+- Built roughly (`game/cloudwood.js`, the numbers in `lift.js`; test `tests/t-paper-cloudwood.mjs`) on the open ground of the west bend, as
+  a picture to say yes or no to: one tree with four big balloons, the lamb on its cloud, and a bank of pale clouds that rises behind the
+  tree while she is there, so that the houses do not distract. Down on the ground the lamb's three balloons fly to the party table by
+  themselves. In the code but not tried yet: the baby who will not come down, balloons for the lambs. Without lower clouds there is
+  nothing to rest on now. Not there yet: balloons for her sister and the alpacas, and the wood's own land.
 
 ### The paper works
 

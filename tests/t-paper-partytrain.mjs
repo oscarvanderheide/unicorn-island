@@ -23,7 +23,9 @@ export default async function (t) {
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   ok(
-    await t.ev(`__p.storyPoint('Candy island: ${again ? 'the parrot and the drums' : 'the baby has the star, and cannot fly'}')`),
+    await t.ev(
+      `__p.storyPoint('Candy island: ${again ? 'the parrot and the drums' : 'the baby has the star, and cannot fly'}')`
+    ),
     'story point'
   );
   await t.sleep(3000);
@@ -142,10 +144,6 @@ export default async function (t) {
   ok(await tall(), 'the cake stays tall');
   await t.sleep(1500);
   await shot('4-after');
-  const i = await t.ev('__p.info()');
-  ok(!i.playing, 'she can walk: ' + JSON.stringify([i.x, i.z, i.y]));
-  const m = await film();
-  await t.ev(`__p.walkTo(${m.girlSpot[0]}, ${m.girlSpot[1]})`);
-  ok(await until(film, q => q.film2, 20), 'by the bowl: the second film');
+  // (the story goes on by itself from here: the present, t-paper-party.mjs)
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }

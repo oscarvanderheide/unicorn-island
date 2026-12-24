@@ -653,7 +653,8 @@ export function partyTrain(S, cake, party) {
         const k = (t - 1.8) / 1.7;
         show(mix(END - BEHIND, LEN, ease(k)), LEN);
         cars.forEach((q, i) => {
-          const s = 1 - ease((t - 2.2 - i * 0.2) / 0.4);
+          // (whole till the last: then it bursts into confetti)
+          const s = t < 2.2 + i * 0.3 ? 1 : 0;
           if (s <= 0 && q.g.visible) {
             q.g.visible = false;
             S.confetti(q.g.position.x, 0.8, q.g.position.z, CARS[i], 14, undefined, 2.4);

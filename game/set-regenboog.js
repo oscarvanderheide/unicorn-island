@@ -1078,7 +1078,7 @@ export default {
       mid: [-20.5, 12.8],
       rx: 6,
       rz: 5,
-      trees: [[-23.2, 10.9, '#f4b6cc', '#fbdbe6']],
+      trees: [[-23.2, 10.9, '#f8c6d8', '#fff0f5']],
       clouds: [[-19.2, 2.9, 11.8, 1.15]],
       lambAt: [-21.4, 14.2],
       table: [TABLE[0] - 1.08, 1.2, TABLE[1] - 0.1]

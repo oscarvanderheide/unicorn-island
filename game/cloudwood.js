@@ -14,7 +14,7 @@ import { CLOUD } from './sweetcards.js';
 import { ANIMALS2 } from './animals2.js';
 import { WEIGHT, MOST, hangs, rise, airUp } from './lift.js';
 
-const COLS = ['#f08fa8', '#8fc3e0', '#f2c65c', '#9ed9cf', '#bba6ea', '#f0a070'];
+const COLS = ['#e8587f', '#4f9fd0', '#f0b429', '#48b29d', '#9470dd', '#ee7f3c'];
 const star = (x, y, r) =>
   SM(
     Array.from({ length: 10 }, (_, i) => {
@@ -99,15 +99,13 @@ const flossTree = (col, light) => ({
 });
 // where the buds hang on a tree, on its drawing
 const BUDS = [
-  [110, 196],
-  [232, 192],
-  [58, 214],
-  [122, 258],
-  [222, 262],
-  [286, 212]
+  [82, 204],
+  [258, 204],
+  [134, 264],
+  [207, 264]
 ];
-const SIZE = 0.85, // a full balloon's height
-  BUD = 0.62,
+const SIZE = 1.1, // a full balloon's height
+  BUD = 0.8,
   FULL = 0.92,
   BURST = 1.5; // (held on for so long after it is full)
 // how a bunch fans out over a hand: the first nine, and three more for the lamb's
@@ -524,7 +522,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
               f === girl
                 ? S.hand()
                 : { x: f.x, y: (f.y || 0) + (f.floatY === undefined ? f.airUp || 0 : 0) + f.H * 0.75, z: f.z },
-            [fx, fy] = FAN[i % 9],
+            [fx, fy] = FAN[i % 9].map(v => v * 1.2),
             low = f === girl ? 0.25 : 0;
           b.size += (1 - b.size) * (1 - Math.exp(-7 * dt));
           let to = [h.x + fx, h.y + fy + low + Math.sin(time * 1.9 + b.i) * 0.03, h.z - 0.1 - i * 0.012];
