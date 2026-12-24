@@ -4640,6 +4640,7 @@ function goHome() {
     delete gear.star;
     delete gear.sweets;
     delete gear.lambDown;
+    delete gear.wrapped;
     delete gear.scarf; // (hers alone: the next baby gets its own)
     delete gear.picnic;
     delete gear.melk;
@@ -7394,6 +7395,7 @@ function restoreSave(sv) {
   delete gear.orkest;
   delete gear.sweets;
   delete gear.lambDown;
+  delete gear.wrapped;
   gear.crown = gear.scarf = false; // (a save from before the crown, or grandma's scarf, has none)
   Object.assign(gear, sv.gear || {});
   delete gear.grown;
@@ -7761,7 +7763,27 @@ const STORY_POINTS = [
         }
       ],
       [
-        'Candy island: the baby fell off the cake',
+        'Candy island: all three things on the party table',
+        {
+          stage: 'baby',
+          gear: {
+            ...T2,
+            sawMama: false,
+            parrotOar: 'water',
+            island: true,
+            metCub: true,
+            cubsHome: 3,
+            cubMask: 7,
+            biscuitOpen: true,
+            lambDown: true,
+            sweets: [{ paint: [0.6, 0, 0], len: 0, air: 0.3, choc: 0, baked: 0, wet: 0, spr: [], spot: 0 }]
+          },
+          at: ['regenboog', 'square'],
+          seen: ['ei', 'uitgekomen', 'eiland']
+        }
+      ],
+      [
+        'Candy island: the baby has the star, and cannot fly',
         {
           stage: 'baby',
           gear: {

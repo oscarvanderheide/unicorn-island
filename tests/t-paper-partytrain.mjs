@@ -1,5 +1,5 @@
 // The party train on the candy island (docs/islands/regenboog-party-plan.md, step 4; partytrain.js): begun straight from the
-// tall cake, the baby in the bowl already. Stills: tests/tmp/train      node cdp.mjs tests/t-paper-partytrain.mjs
+// tall cake. Stills: tests/tmp/train      node cdp.mjs tests/t-paper-partytrain.mjs
 // PART=again: the ride of later, by a tap on the tall cake, the climb first (tests/tmp/train-again)
 export default async function (t) {
   const fs = await import('node:fs'),
@@ -23,7 +23,7 @@ export default async function (t) {
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   ok(
-    await t.ev(`__p.storyPoint('Candy island: ${again ? 'the parrot and the drums' : 'the baby fell off the cake'}')`),
+    await t.ev(`__p.storyPoint('Candy island: ${again ? 'the parrot and the drums' : 'the baby has the star, and cannot fly'}')`),
     'story point'
   );
   await t.sleep(3000);

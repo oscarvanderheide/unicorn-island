@@ -121,7 +121,7 @@ to roll through, but nobody could see what was going on: too much at once, in to
 - **The plate** at the end: a tap, and whoever is nearest eats it, she or her baby, and becomes a bit like it (`sweetmood.js`). Three
   at most; what lies there when she leaves goes to the party table.
 
-Test: `tests/t-paper-bakery.mjs`. The road by itself, without the game: `tests/bakery.html`.
+Test: `tests/t-paper-sweetroad.mjs`. The road by itself, without the game: `tests/sweetroad.html`.
 
 ### The cloud wood
 
@@ -190,53 +190,24 @@ Each step can be played, and the story can be finished after each one.
    wall was fun but slow, and a ball blown up to a star was too large for the gaps. So: everything rolls 1.7 times as fast (`TEMPO`), and
    every gap is wider than the largest sweet (a full star, 37 across). When adding a machine, let a full star and a long sweet
    go down all 16 ways the planks can lie.
-2. **The square:** flat cake, joke, bear, table. The places not yet built have their things on the table already.
-   Built (`game/foldcake.js`, `partytable.js`; test `tests/t-paper-square.mjs`), not yet on the test address. The old
-   cake, its slide, the bubble lift, the bear's sweets and the room in the cake are gone with it, so the star film
-   (`mamafly.js`) already plays on the folding cake, or the story could not be finished. The way up and down is a plain
-   stand-in for step 3: a second tap on the bear, he lifts all three on, a layer opens at a time; after the film the cake
-   folds up under the girls. Left for step 3: his secret thought, the surprise and the light that go with it. The garden, its
-   stair and the rainbow tree stay: rainbow fruit is asked for on other islands.
-3. **The high point.** The beats above go before this table. The star in the icing, its pull, the leap, the fall and the bowl go; the
-   unfolding, the surprise, the hats, the train and the second film stay. What was built first: up, star, dark, surprise, fall. Until the train is there, the cake folds up under them to bring them down.
-   The beats and their shots (cake front = the camera looks north, as the square's own does; seconds count from the pop):
-
-   | When | What happens | The shot | Who stands where, and how they get there |
-   | --- | --- | --- | --- |
-   | the lift | evening falls; the lamps on the cake, the bunting and the houses go on; a layer at a time up | as it is now | as it is now |
-   | hers | the star is pulled out of the icing, three pulls, threads of icing; a tap is a tug too; after 8 s her sister tugs once and waits | cake front, close on the top | she walks to the star's left, her sister to its right, the baby in front on the right |
-   | 0 | pop: the star over her head | the same, then it glides out until the whole cake and both houses are in it | they stay |
-   | 2.4 | the lamps go out: houses, bunting, then the layers from the bottom up; two seconds of dark | wide, cake front | they stay |
-   | 7 | mama in stars, she opens her wings; the baby thinks of her with the star in its place | a cut in the dark: low behind them, out to the castle | side by side, their backs to us |
-   | 23 | the star round the baby's neck | a cut in the dark: cake front, close | the baby left, then she, then her sister |
-   | 25 | the star lights up; its light runs down the layers, over the bunting, into the houses | glides out to wide | they stay |
-   | 29 | surprise: everybody jumps out from behind the houses and the cake; drums, confetti | wide, still | the guests to the right of the cake and by the table; the gummy bear came over to the left in the dark |
-   | 33 | three hats come down on ribbons, the one with the hole over the horn | glides to the top, close | they look up, then at each other |
-   | 38 | the baby stretches, looks for wings, leaps, hangs, falls | as in `mamafly.js` | off to the left |
-   | 49 | against the gummy bear's belly and into a bowl of cream | a cut as she falls: the ground on the left | the bear behind the bowl, in front of the table |
-   | 52 | the cake folds up under the girls; she walks to the bowl: the helicopter, the thinking, the witch; then it is morning | as it is now | her girl and her sister left of the bowl |
-
-   Written roughly (`game/starpull.js` the pull, `game/party.js` lamps, guests, hats, bowl; `mamafly.js` runs it; test
-   `tests/t-paper-highpoint.mjs`); it plays from the bear to the morning. The bear's secret thoughts wait for the three places they are about (step 5).
-
-   For the story afterwards: the star is worn, the baby has fallen (`babyFell`), the second film sets `sawMama`, and only then does
-   the parrot come for the oar.
-4. **The train.** It takes over when the baby has landed in the cream; nothing is saved on the way.
-
-   | When | What happens | The shot | Who is where |
-   | --- | --- | --- | --- |
-   | 0 | a streamer shoots out from the cake's top and is a rail; three macaron carriages pop open on it | wide, cake front | the girls on the top |
-   | 3.4 | they hop in: she in front, her sister behind, balloons in the last one | the same | the baby in the bowl |
-   | 5.4 | down, 28 s: once round the cake, behind the chocolate fall, low through the west wood, past the houses, a plunge into the wrapping machine, out with bows on, along the front of the square. A finger: arms up | goes along with them, looking north | the guests wave |
-   | 33 | they hop off, the wrapped present hops to the bowl, the streamer rolls up behind them | still, the square | in front of the cake |
-   | 37 | the cake stays tall and lit, from now on | the square's own | her sister goes to the baby |
-
-   Written roughly (`game/partytrain.js`, test `tests/t-paper-partytrain.mjs`). The way is one list, `PATH`. The chocolate fall
-   and the wrapping machine are stand-ins until step 5, and like the rail they are only there during the ride. Afterwards a tap on
-   the tall cake is a ride: the train starts on the square, climbs twice round the cake and does it all again, the baby in the
-   last carriage. Missing: the baby opening the present (what is in it comes from step 5).
-5. **The sweet works, the cloud wood, the paper works,** one at a time, each with its old things going.
-6. **The bay's cubs, who hides where, the north shore.** Then `independent-playtesting`, with this plan kept away from the player.
+2. **The square and its high point,** beats 2 to 13 above. Written roughly:
+   `game/foldcake.js` the stage, the bear, his clue, the wrapping, the hats, the button and the eruption; `party.js` lamps, guests and hats;
+   `partytable.js` the table; `mamafly.js` the guests, the present, mama and the second film. Test: `tests/t-paper-party.mjs`.
+   - What is still missing on the table is read from what she has done (`gear.sweets`, `gear.lambDown`); the paper lies there until
+     the paper works are built. New in a save is only `gear.wrapped`. Until the present is open (`gear.babyFell`, an old name that
+     saves have) nothing is kept, so a game closed halfway begins again at the bear, wrapped parcel and all.
+   - The cake is swapped for the stage in the dark: nobody sees a cake before it erupts.
+   - One glance must be enough to see who is there and what to do: the camera looks down on them, so plain ground lies behind whoever
+     matters; few things in view, one thing at a time. The honey bear and the cubs hide behind the houses until the surprise, and again
+     during the present; four guests, off to the sides; nobody looks out of the cake's doors while the present is opened.
+   - The bear stands on the stage's right at the party, the guests on the left and behind him.
+   - After the films the cake stays tall. The next dream folds it into its stage again.
+3. **The train.** After the guests and the hats it takes all three down, the baby in the last carriage: `game/partytrain.js`, test
+   `tests/t-paper-partytrain.mjs`. The way is one list, `PATH`. The chocolate fall and the wrapping machine are stand-ins until
+   step 4, and like the rail they are only there during the ride. Afterwards a tap on the tall cake is a ride: the train starts on
+   the square, climbs twice round the cake and does it all again.
+4. **The sweet works, the cloud wood, the paper works,** one at a time, each with its old things going.
+5. **The bay's cubs, who hides where, the north shore.** Then `independent-playtesting`, with this plan kept away from the player.
 
 ## Other ideas
 

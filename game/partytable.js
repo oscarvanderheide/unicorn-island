@@ -2,7 +2,8 @@
 // the bears have ready for guests they do not know yet. Three small hats, one with a hole in it, just right for a horn.
 // The stand is empty until she has made sweets in the bakery (sweetroad.js): those that lie on its plate hop out of the
 // bakery after her and onto it, three at most, the newest instead of the oldest (gear.sweets). The balloons are
-// the lamb's, once she has helped it down (cloudwood.js). The present comes from the paper works, still to be built: it lies there already.
+// the lamb's, once she has helped it down (cloudwood.js). The sheet of wrapping paper comes from the paper works, still to be
+// built: it lies there already, and flies to the bear when all three things are there (foldcake.js).
 // A tap on a thing: it hops.
 import { THREE, paper, slab, card, whiteEdge } from './kit.js';
 import { E, P, S as SM, C, U, piece, ink, line } from './cut.js';
@@ -113,57 +114,113 @@ const BALLOONS = {
     }
   }
 };
-/** something wrapped up, a bow on it */
-const PRESENT = {
-  w: 130,
-  h: 128,
+/** the wrapping paper: lemon, with mint and pink stars on it */
+const STARRY = (g, at) => {
+  at.forEach(([x, y, r, c]) =>
+    ink(
+      g,
+      c,
+      P(
+        Array.from({ length: 10 }, (_, i) => {
+          const a = -Math.PI / 2 + (i * Math.PI) / 5,
+            k = i % 2 ? r * 0.5 : r;
+          return [x + Math.cos(a) * k, y + Math.sin(a) * k];
+        })
+      )
+    )
+  );
+};
+const MINT = '#7fc4b6',
+  PINK = '#f08fa8',
+  LEMON = '#f7dc78';
+/** a sheet of it, one corner curling over */
+export const SHEET = {
+  w: 150,
+  h: 120,
   draw(g) {
     piece(
       g,
-      '#e98fb0',
+      LEMON,
       P([
-        [14, 52],
-        [116, 52],
-        [111, 120],
-        [19, 120]
+        [14, 22],
+        [112, 12],
+        [138, 40],
+        [132, 108],
+        [18, 112]
       ]),
       0.8
     );
-    DOTS(
-      g,
-      [
-        [32, 70],
-        [46, 98],
-        [88, 74],
-        [100, 100],
-        [30, 110]
-      ],
-      '#fbd9e4'
-    );
+    STARRY(g, [
+      [38, 42, 10, MINT],
+      [76, 36, 9, PINK],
+      [58, 72, 10, PINK],
+      [98, 66, 11, MINT],
+      [34, 94, 9, MINT],
+      [78, 96, 9, PINK],
+      [116, 94, 9, PINK]
+    ]);
     piece(
       g,
-      '#f4a6c4',
+      '#fff6d2',
       P([
-        [8, 38],
-        [122, 38],
-        [122, 58],
-        [8, 58]
+        [112, 12],
+        [138, 40],
+        [106, 44]
       ]),
       0.6
     );
-    piece(
+  }
+};
+/** the star wrapped up in it, a bow round its middle */
+export const PARCEL = {
+  w: 150,
+  h: 150,
+  frames: 1,
+  draw(g) {
+    const pts = Array.from({ length: 10 }, (_, i) => {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5,
+        k = i % 2 ? 40 : 68;
+      return [75 + Math.cos(a) * k, 80 + Math.sin(a) * k];
+    });
+    piece(g, LEMON, SM(pts), 0.8);
+    for (let i = 0; i < 10; i += 2)
+      line(g, '#e6bf4e', 2, [
+        [75, 80],
+        [75 + (pts[i][0] - 75) * 0.8, 80 + (pts[i][1] - 80) * 0.8]
+      ]);
+    STARRY(g, [
+      [34, 66, 7, MINT],
+      [116, 66, 7, MINT],
+      [48, 122, 6, MINT],
+      [102, 122, 6, MINT]
+    ]);
+    // a ribbon down its front, tied in a bow at the top
+    ink(
       g,
-      '#9ed9cf',
+      PINK,
       P([
-        [56, 38],
-        [74, 38],
-        [74, 120],
-        [56, 120]
-      ]),
-      0.3
+        [69, 34],
+        [81, 34],
+        [81, 124],
+        [69, 124]
+      ])
     );
-    piece(g, '#9ed9cf', U(E(44, 25, 22, 12, 0.4), E(86, 25, 22, 12, -0.4)), 0.6);
-    piece(g, '#7fc4b6', E(65, 30, 9, 9), 0.5);
+    for (const s of [-1, 1]) {
+      piece(
+        g,
+        PINK,
+        P([
+          [75, 44],
+          [75 + s * 12, 74],
+          [75 + s * 19, 68],
+          [75 + s * 25, 70]
+        ]),
+        0.5
+      );
+      piece(g, PINK, E(75 + s * 17, 38, 17, 10, s * -0.35), 0.6);
+      ink(g, '#d9607f', E(75 + s * 18, 38, 8, 4, s * -0.35));
+    }
+    piece(g, '#d9607f', E(75, 41, 7, 8), 0.4);
   }
 };
 
@@ -218,6 +275,7 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
   for (const s of [-1, 1]) at(hang(D, 2), s * (W + 0.01), H + 0.01, 0).rotation.y = Math.PI / 2;
 
   const things = [];
+  let fly = 0;
   const thing = (name, spec, high, px, pz, sound) => {
     const g = new THREE.Group();
     g.userData.live = true;
@@ -309,7 +367,8 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
     }
   };
   if (have.balloons) thing('feestballonnen', BALLOONS, 1.5, -1.08, -0.2, () => sfx.squeak());
-  if (have.present) thing('cadeautje', PRESENT, 0.44, -0.98, 0.14, () => sfx.rustle());
+  // (until the paper works are built: a sheet of its paper lies there already. The bear takes it to wrap the star in)
+  if (have.present) thing('pakpapier', SHEET, 0.42, -0.98, 0.14, () => sfx.rustle());
   // (the hats big, at the front edge, the one for a horn in the middle: they say who the party is for)
   thing('feesthoed1', HATS[0], 0.66, -0.58, 0.2, () => sfx.note(523));
   thing('feesthoed3', HATS[1], 0.8, -0.04, 0.24, () => sfx.note(659));
@@ -335,6 +394,28 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
       // (the balloons are the lamb's from the cloud wood: there once it is down and they have flown here)
       const air = things.find(q => q.name === 'feestballonnen');
       if (air) air.g.visible = !!S.gear.lambDown && !S.shared.balloonsComing;
+      const sheet = things.find(q => q.name === 'pakpapier');
+      if (sheet) {
+        const to = S.shared.paperTo;
+        if (to && !S.gear.wrapped) {
+          // (it floats over to the bear)
+          fly = Math.min(1, fly + dt / 1.5);
+          const k = fly * fly * (3 - 2 * fly);
+          sheet.g.position.set(
+            x - 0.98 + (to[0] - x + 0.98) * k,
+            sheet.y + (to[1] - sheet.y) * k + Math.sin(k * Math.PI) * 1.6,
+            z + 0.14 + (to[2] - z - 0.14) * k
+          );
+          sheet.g.rotation.z = Math.sin(k * 9) * 0.25 * (1 - k);
+          sheet.g.visible = fly < 1;
+          return;
+        }
+        fly = 0;
+        sheet.g.visible = !S.gear.wrapped;
+        sheet.g.position.x = x - 0.98;
+        sheet.g.position.z = z + 0.14;
+        if (!(sheet.t > 0)) sheet.g.position.y = sheet.y;
+      }
       for (const q of things)
         if (q.t > 0) {
           q.t = Math.max(0, q.t - dt * 1.3);

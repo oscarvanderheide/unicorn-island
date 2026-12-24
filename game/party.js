@@ -2,107 +2,31 @@
 // mamafly.js plays its film on top. It decides nothing itself, the film calls it:
 //   the lights   little bulbs along every layer of the cake and the bunting, warm windows in the two houses. ring(i, on)
 //   the guests   copies of who lives on the island (the real ones go on with their day), hidden till they jump out
-//   the hats     the three from the table: down on ribbons, onto three heads. Only for the party, her clothes stay hers
-//   the bowl     of whipped cream the baby falls into, the gummy bear behind it
-// While her baby sits in the bowl (gear.babyFell, not yet gear.sawMama) all of it stands there, also in a game opened again.
+//   the hats     the three from the table: the gummy bear throws them onto three heads. Only for the party, her clothes stay hers
+// While her baby has its star but not yet the idea of the witch (gear.babyFell, not yet gear.sawMama) all of it stands there,
+// also in a game opened again.
 // Afterwards it goes once she is away from the square.
 import { THREE } from './kit.js';
 import { glowTex } from './beach.js';
-import { standCard } from './cardfield.js';
-import { E, P, S as SM, U, piece, ink } from './cut.js';
 import { HATS } from './partytable.js';
 import { run as goTo } from './sister.js';
 
 const ease = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k)),
   CONFETTI = ['#ff8fb4', '#ffd166', '#7fd1c7', '#b69cf0', '#fffaf2'];
 
-/** what fn draws shows only inside the shape */
-const within = (g, shape, fn) => {
-  if (!g.colour) return;
-  g.save();
-  g.beginPath();
-  shape(g);
-  g.clip();
-  fn();
-  g.restore();
-};
-const CREAM = {
-  w: 260,
-  h: 120,
-  draw(g) {
-    piece(
-      g,
-      '#fffaf2',
-      U(
-        E(50, 78, 42, 34),
-        E(96, 54, 44, 40),
-        E(150, 48, 46, 40),
-        E(204, 74, 44, 36),
-        P([
-          [30, 70],
-          [230, 70],
-          [230, 118],
-          [30, 118]
-        ])
-      ),
-      0.7
-    );
-    ink(g, '#f3e6dc', U(E(70, 88, 20, 6), E(150, 66, 24, 6), E(196, 94, 18, 5)));
-  }
-};
-const BOWL = {
-  w: 280,
-  h: 130,
-  draw(g) {
-    const body = SM([
-      [16, 30],
-      [140, 36],
-      [264, 30],
-      [236, 96],
-      [190, 122],
-      [90, 122],
-      [44, 96]
-    ]);
-    piece(g, '#8fc3e0', body, 0.8);
-    within(g, body, () => {
-      for (let i = 0; i < 5; i++)
-        ink(
-          g,
-          '#b9dcee',
-          P([
-            [30 + i * 52, 20],
-            [54 + i * 52, 20],
-            [70 + i * 40, 126],
-            [52 + i * 40, 126]
-          ])
-        );
-    });
-    piece(
-      g,
-      '#fffaf2',
-      U(E(140, 28, 126, 13), E(52, 38, 22, 15), E(104, 42, 24, 17), E(164, 40, 26, 14), E(218, 39, 22, 17)),
-      0.7
-    );
-  }
-};
 // who comes, where from and where to: [name, from, to, delay, its drawing when it is glad], in steps from the cake's middle: close
 // groups to the left and the right of it, the front open where she walks
 const GUESTS = [
-  // (from behind the wood, round the end of the party table)
-  // by the bowl, left of the bear: the candyfloss lady, the monkey at her cart, the snail
-  ['suikerspin', [-8.6, -5.2], [-7.9, -0.7], 0.8],
-  ['aapje', [-8.2, -5.0], [-7.2, -0.2], 0.35, 1],
-  ['lollyslak', [-8.9, -5.8], [-7.9, 0.7], 0.65],
-  // close by the cake on its right: the sheep, and the parrot who drums to the tune
-  ['spekschaap1', [2.2, -2.4], [2.75, 1.5], 0, 3],
-  ['papegaai', [6.0, -6.6], [3.6, 2.0], 0.45, 1],
-  // and behind those two, the tall ones
-  ['flamingo', [5.2, -5.6], [5.0, 0.7], 0.2],
-  ['alpaca', [6.4, -6.2], [6.0, 0.2], 0.5, 3]
+  // few, so that each is seen: on the left the sheep, and the parrot who drums to the tune
+  ['spekschaap1', [-4.2, -4.4], [-5.0, 0.9], 0, 3],
+  ['papegaai', [-6.0, -6.6], [-6.5, 1.5], 0.45, 1],
+  // on the right, behind the bear, the flamingo and the monkey
+  ['flamingo', [5.2, -5.6], [5.9, 0.6], 0.2],
+  ['aapje', [6.4, -6.2], [7.2, 1.0], 0.5, 1]
 ];
 
-/** cake: foldcake.js; table: partytable.js; land: () => [x, z] where the baby lands (the world's measure) */
-export function partyNight(S, cake, table, land) {
+/** cake: foldcake.js; table: partytable.js */
+export function partyNight(S, cake, table) {
   const { sfx, girl } = S,
     [cx, , cz] = cake.top,
     ROWS = 6;
@@ -271,23 +195,16 @@ export function partyNight(S, cake, table, land) {
   };
 
   /* ---- the hats ---- */
-  const ribbonGeo = new THREE.PlaneGeometry(0.05, 7).translate(0, 3.5, 0),
+  const FLY = 1.1, // how long a hat is in the air
     hats = [
-      ['girl', HATS[0], 0.46, '#ffe08a'],
-      ['uni', HATS[1], 0.42, '#e98fb0'],
-      ['zus', HATS[2], 0.46, '#e98fb0']
-    ].map(([who, spec, size, col], i) => {
+      ['girl', HATS[0], 0.46],
+      ['uni', HATS[1], 0.42],
+      ['zus', HATS[2], 0.46]
+    ].map(([who, spec, size], i) => {
       const f = S.figure('feesthoed-' + who, { ...spec, frames: 1, size });
       f.thing = f.fx = true;
       f.g.visible = false;
-      const r = new THREE.Mesh(
-        ribbonGeo,
-        new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide, transparent: true })
-      );
-      r.userData.live = true;
-      r.visible = false;
-      S.world(r);
-      return { who, f, r, t: -1, i };
+      return { who, f, t: -1, i };
     });
   // (which way her baby's head is: gliding over as she turns, or the hat would jump)
   let turned = -1;
@@ -305,23 +222,8 @@ export function partyNight(S, cake, table, land) {
     return [h.x, h.y - 0.07, h.z + 0.04, 0];
   };
 
-  /* ---- the bowl, and the bear behind it ---- */
-  const bowl = new THREE.Group(),
-    back = standCard(CREAM, 0.85, 2),
-    front = standCard(BOWL, 0.72, 2);
-  back.position.set(0, 0.12, -0.2);
-  front.position.set(0, 0, 0.3);
-  bowl.add(back, front);
-  bowl.userData.live = bowl.userData.walkIn = true;
-  bowl.visible = false;
-  S.world(bowl);
-  let wobble = 0,
-    bearOver = false;
-  const bearSpot = () => {
-    const [x, z] = land();
-    return [x + 0.1, z - 0.8];
-  };
-
+  let bearOver = false,
+    fest = false;
   const setHere = on => {
     here = on;
     for (const q of guests) {
@@ -332,15 +234,13 @@ export function partyNight(S, cake, table, land) {
   const bearTo = over => {
     bearOver = over;
     cake.bearOut(over);
-    if (over) [cake.bear.x, cake.bear.z] = bearSpot();
-  };
-  const bowlOn = on => {
-    bowl.visible = on;
-    const [x, z] = land();
-    bowl.position.set(x, S.heightAt(x, z) ?? 0, z);
+    if (over) [cake.bear.x, cake.bear.z] = cake.bearSpot;
   };
   let over = false,
-    began = false;
+    began = false,
+    from = null,
+    hush = 0,
+    hushTo = 0;
   const waiting = () => !!S.gear.babyFell && !S.gear.sawMama;
   const me = {
     missing,
@@ -353,13 +253,16 @@ export function partyNight(S, cake, table, land) {
     row(i, on) {
       want[i] = on ? 1 : 0;
     },
+    /** the lamps lower, while they look at the stars */
+    hush(on) {
+      hushTo = on ? 1 : 0;
+    },
     neck(on) {
       shineTo = on ? 1 : 0;
     },
-    /** in the dark: the bear goes over to the left with the bowl, the hats are off the table */
+    /** the bear stands beside the stage, the hats are off the table, nobody else to be seen yet */
     ready() {
       bearTo(true);
-      bowlOn(true);
       table.hats(false);
       for (const q of guests) {
         q.t = -1;
@@ -368,7 +271,8 @@ export function partyNight(S, cake, table, land) {
     },
     /** everybody jumps out */
     surprise() {
-      here = true;
+      here = fest = true;
+      S.shared.hush = false;
       for (const q of guests) q.t = 0;
       cheer = 9;
       falls = 16;
@@ -387,41 +291,34 @@ export function partyNight(S, cake, table, land) {
       cheer = Math.max(cheer, 4);
       S.shared.cubsCheer = 4;
     },
-    hatsDown() {
-      for (const q of hats) q.t = -q.i * 0.45;
+    /** he throws them one by one, from [x, y, z] */
+    hatsFrom(at) {
+      from = at;
+      for (const q of hats) q.t = 0.001 - q.i * 0.95;
     },
     hatsOn: () => hats.every(q => q.t > 3 || !headOf(q.who)),
-    /** she lands against his belly */
-    belly() {
-      sfx.boing();
-      cake.bear.hopV = 1.4;
-    },
-    splash() {
-      wobble = 1;
-      const [x, z] = land();
-      S.confetti(x, 0.7, z + 0.2, ['#fffaf2', '#ffffff', '#f6ece2'], 34, undefined, 3);
-    },
     clear() {
-      me.after?.();
       setHere(false);
       if (bearOver) bearTo(false);
-      bowlOn(false);
       table.hats(true);
       for (const h of holders) h.visible = false;
       for (const q of hats) {
         q.t = -1;
-        q.f.g.visible = q.r.visible = false;
+        q.f.g.visible = false;
       }
       want.fill(0);
       level.fill(0);
+      hushTo = 0;
       shine = shineTo = 0;
-      over = began = false;
+      over = began = fest = false;
+      S.shared.hush = false;
+      from = null;
       falls = fallen = 0;
       flakes.visible = false;
     },
     state: () => ({
       here,
-      bowl: bowl.visible,
+      fest,
       bearOver,
       over,
       lamps: level.map(v => +v.toFixed(2)),
@@ -430,12 +327,13 @@ export function partyNight(S, cake, table, land) {
       missing
     }),
     step(dt, filming) {
-      // (a game opened again while the baby sits in the bowl: it is still evening, and everybody is there)
-      if (waiting() && !filming && !began) {
+      // (a game opened again before the second film: it is still evening, and everybody is there)
+      if (waiting() && !began && (here || !filming)) {
         began = true;
         if (!here) {
           me.ready();
           setHere(true);
+          fest = true;
           for (const q of hats) q.t = 9;
           S.night();
         }
@@ -465,7 +363,7 @@ export function partyNight(S, cake, table, land) {
       }
       for (const l of floods) l.intensity = level[5] * eve * 16;
       // (the whole square warm and bright once the light has run all the way: the brightest picture after the darkest)
-      if ((filming || began) && S.where() === 'regenboog') S.gala(bowl.visible ? level[5] * eve : 0);
+      if ((filming || began) && S.where() === 'regenboog') S.gala(fest ? level[5] * eve * (1 - 0.75 * hush) : 0);
       // (the cake's own lamps go with its layers: lying flat it has none)
       const lies = cake.state().state;
       // (after the party it stays lit)
@@ -533,31 +431,28 @@ export function partyNight(S, cake, table, land) {
         if (!(q.f.hop > 0) && Math.random() < dt * (cheer > 0 ? 2.2 : 0.12)) q.f.hopV = 2 + Math.random();
       }
       for (const q of hats) {
-        if (q.t === -1 && !here) continue;
-        if (q.t > -1.5 && here && q.t !== -1) q.t += dt;
+        if (q.t === -1) continue;
+        q.t += dt;
         const at = q.t > 0 ? headOf(q.who) : null;
         q.f.g.visible = !!at;
-        q.r.visible = !!at && q.t < 4.2;
         if (!at) continue;
-        const k = ease(q.t / 3),
-          y = at[1] + (1 - k) * 3.4 - Math.sin(k * Math.PI) * 0.1,
-          x = at[0] + Math.sin(q.t * 2.4) * 0.14 * (1 - k);
+        // from his paws in a high arc onto a head
+        const k = from ? Math.min(1, q.t / FLY) : 1,
+          e = ease(k),
+          x = from && k < 1 ? from[0] + (at[0] - from[0]) * e : at[0],
+          y = from && k < 1 ? from[1] + (at[1] - from[1]) * k + Math.sin(k * Math.PI) * 1.5 : at[1];
         q.f.x = x;
-        q.f.z = at[2];
+        q.f.z = from && k < 1 ? from[2] + (at[2] - from[2]) * e : at[2];
         q.f.floatY = q.f.y = y;
-        // (her baby's sits askew once she has fallen)
-        q.f.lean = at[3] + (q.who === 'uni' && S.gear.babyFell ? 0.3 : 0) + Math.sin(q.t * 2.4) * 0.12 * (1 - k);
-        // the ribbon lets go and is drawn up again
-        q.r.position.set(x, y + q.f.H * 0.9 + Math.max(0, q.t - 3) * 5, at[2] + 0.01);
-        if (q.t - dt < 3 && q.t >= 3) {
+        q.f.finger = k < 1;
+        q.f.lean = at[3] + (k < 1 ? (1 - k) * 6.28 : 0);
+        if (q.t - dt <= 0) sfx.whoosh();
+        if (q.t - dt < FLY && q.t >= FLY && from) {
           sfx.note([523, 659, 784][q.i]);
           S.confetti(x, y + 0.3, at[2] + 0.1, CONFETTI, 8, undefined, 1.4);
         }
       }
-      if (wobble > 0) {
-        wobble = Math.max(0, wobble - dt * 0.8);
-        bowl.rotation.z = Math.sin(wobble * 26) * 0.07 * wobble;
-      }
+      hush += (hushTo - hush) * Math.min(1, dt * 1.6);
       if (bearOver && cheer > 0 && !(cake.bear.hop > 0)) cake.bear.hopV = 1.8;
     }
   };
