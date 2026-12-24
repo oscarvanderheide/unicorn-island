@@ -1,6 +1,6 @@
 // The party train (docs/islands/regenboog-party-plan.md, step 4): the way down from the cake after the surprise. A streamer
 // shoots out from the cake's top and turns into a rail, three macaron carriages pop open on it, she and her sister hop in,
-// and down it goes: once round the cake, low through the west wood, behind the houses' chocolate fall, through the wrapping
+// and down it goes: once round the cake, behind the chocolate fall, low through the west wood, past the houses, through the wrapping
 // machine and along the front of the square. A finger on the picture and up go their arms.
 // The rail, its poles, the fall and the machine are there only while it rides, so nothing about where she can walk changes.
 // The fall and the machine stand in for the sweet works' and the paper works' own (step 5): the way is one list, PATH.
@@ -22,22 +22,21 @@ const PATH = [
     [2.35, 3.1, 2.8],
     [-0.15, 2.85, 3.9],
     [-3.55, 3.0, 4.0],
-    // (the west wood)
+    // (behind the chocolate fall, and into the west wood)
     [-8.05, 2.5, 3.87],
-    [-12.05, 1.3, 3.47],
-    [-14.45, 0.9, 1.27],
-    [-14.35, 1.2, -1.53],
-    [-11.45, 2.2, -3.23],
-    [-8.25, 3.3, -3.03],
-    [-4.45, 3.35, -4.33],
-    // (behind the cake, before the houses)
-    [0.15, 2.7, -4.73],
-    [4.55, 2.3, -4.43],
-    // (the chocolate fall)
-    [8.15, 1.7, -2.13],
-    [11.25, 1.25, -1.23],
-    // (the wrapping machine)
-    [14.55, 1.0, 0.47],
+    [-11.6, 1.3, 3.2],
+    [-12.75, 0.9, 1.07],
+    [-12.5, 1.3, -1.53],
+    [-10.6, 2.3, -3.1],
+    [-8.0, 3.3, -3.1],
+    [-4.45, 3.4, -4.33],
+    // (behind the cake, before the houses, and high past the tree in front of it: she stays in the picture)
+    [0.15, 3.35, -4.73],
+    [4.55, 3.5, -4.5],
+    [8.15, 3.6, -2.8],
+    [11.7, 3.0, -2.1],
+    // (down into the wrapping machine)
+    [14.45, 1.15, 0.3],
     [14.85, 0.9, 3.67],
     // (and the front of the square)
     [11.55, 0.85, 5.47],
@@ -46,7 +45,7 @@ const PATH = [
     [0.15, 0.5, 5.07],
     [-1.65, 0.5, 4.77]
   ],
-  FALL = 19.35, // which points of the way the fall and the machine stand at
+  FALL = 10.75, // which points of the way the fall and the machine stand at
   WRAP = 22.45,
   GAP = 1.2, // from one carriage to the next
   RIDE = 28,
@@ -171,8 +170,8 @@ export function partyTrain(S, cake, party) {
     fall = new THREE.Group(),
     drips = [];
   add(fall, pf.x, 0, pf.z + 0.75);
-  for (const s of [-1, 1]) add(cane(4.5, 0.12), s * 1.45, 2.25, 0, fall);
-  add(new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.34, 0.4), paper('#6b3d2a')), 0, 4.5, 0, fall);
+  for (const s of [-1, 1]) add(cane(5.3, 0.12), s * 1.45, 2.65, 0, fall);
+  add(new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.34, 0.4), paper('#6b3d2a')), 0, 5.3, 0, fall);
   for (let i = 0; i < 7; i++) {
     const pts2 = [
       [-0.2, 0],
@@ -183,7 +182,7 @@ export function partyTrain(S, cake, party) {
       [-0.2, -3.1]
     ].reverse();
     const m = card(pts2, 0.04, paper(i % 2 ? '#6b3d2a' : '#7d4a33'), paper('#8d5a40'));
-    add(m, (i - 3) * 0.37, 4.4, 0.05 + (i % 2) * 0.05, fall);
+    add(m, (i - 3) * 0.37, 5.2, 0.05 + (i % 2) * 0.05, fall);
     m.castShadow = true;
     drips.push(m);
   }
@@ -229,7 +228,7 @@ export function partyTrain(S, cake, party) {
     for (const z of [-0.75, 0.7]) add(card(wall, 0.06, paper('#f2a65a'), whiteEdge, [door]), 0, 0, z, box);
     for (const x of [-W, W]) add(new THREE.Mesh(new THREE.BoxGeometry(0.06, H, 1.5), paper('#d98a45')), x, H / 2, 0, box);
     add(new THREE.Mesh(new THREE.BoxGeometry(2 * W + 0.3, 0.32, 1.85), paper('#e0457b')), 0, H + 0.1, 0, box);
-    add(bow(1.1, '#7fd3bd'), 0, H + 0.6, 0.6, box);
+    add(bow(0.8, '#7fd3bd'), 0, H + 0.45, 0.6, box);
     for (const x of [-0.93, 0.93])
       add(new THREE.Mesh(new THREE.BoxGeometry(0.2, H, 0.03), paper('#e0457b')), x, H / 2, 0.78, box);
   }
@@ -254,7 +253,13 @@ export function partyTrain(S, cake, party) {
     add(floor, 0, 0.14, 0, g);
     for (const x of [-0.3, 0.3])
       for (const z of [-0.42, 0.42]) add(card(circlePts(0.14, 10), 0.05, paper('#d9a05c'), whiteEdge), x, 0.13, z, g);
-    const ribbon = add(bow(0.42, '#ffd45e'), 0, 0.42, 0.55, g);
+    // (a bow on each side: which one we see hangs on the way it goes)
+    const ribbon = add(new THREE.Group(), 0, 0.42, 0, g);
+    for (const s of [0, Math.PI]) {
+      const b = bow(0.42, '#ffd45e');
+      b.rotation.y = s;
+      add(b, 0, 0, s ? -0.55 : 0.55, ribbon);
+    }
     ribbon.visible = false;
     g.rotation.order = 'YZX';
     g.scale.set(1.08, 1, 0.86);
@@ -454,7 +459,7 @@ export function partyTrain(S, cake, party) {
         seat(0.5, head);
         toy.look = [p.x + clamp(d.x, -1, 1) * 1.0, p.z];
         const down = ease((head - START) / 9);
-        Object.assign(toy.shot, { span: mix(11, 9.5, down), ly: p.y + 0.55, rise: mix(0.14, 0.2, down), riseTall: 0.26 });
+        Object.assign(toy.shot, { span: mix(11.5, 10.5, down), ly: p.y - 0.25, rise: mix(0.14, 0.2, down), riseTall: 0.26 });
         // the curtain swings as they go by, and a few drops fall off them
         const near = Math.exp(-(((head - GAP - sFall) / 1.6) ** 2));
         drips.forEach((m, i) => {
@@ -504,7 +509,7 @@ export function partyTrain(S, cake, party) {
         if (k < 1) last = false;
       }
       toy.look = [cx - 1.6, cz + 1.4];
-      Object.assign(toy.shot, { span: 13, ly: 1.4, rise: 0.18, riseTall: 0.24 });
+      Object.assign(toy.shot, { span: 14, ly: 0.9, rise: 0.18, riseTall: 0.24 });
       if (t > 1.8) {
         const k = (t - 1.8) / 1.7;
         show(LEN * ease(k), LEN);
@@ -557,7 +562,7 @@ export function partyTrain(S, cake, party) {
       all.visible = true;
       for (const q of cars) q.g.visible = q.ribbon.visible = false;
       toy.look = [cx, cz];
-      Object.assign(toy.shot, { span: 17, ly: 2.7, rise: 0.12, riseTall: 0.18 });
+      Object.assign(toy.shot, { span: 18, ly: 3.7, rise: 0.12, riseTall: 0.18 });
       next('lay');
       show(0, 0);
       sfx.whoosh();

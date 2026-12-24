@@ -36,14 +36,15 @@ export default async function (t) {
     [7, 'top-west'],
     [15, 'east'],
     [21, 'front'],
-    [33, 'wood'],
-    [40, 'wood-north'],
-    [53, 'behind'],
-    [65, 'fall'],
-    [67.5, 'fall-out'],
-    [75, 'machine'],
-    [79, 'bows'],
-    [86, 'square']
+    [29, 'fall'],
+    [32.5, 'fall-out'],
+    [40, 'wood'],
+    [57, 'behind'],
+    [62, 'high'],
+    [66, 'plunge'],
+    [71, 'machine'],
+    [75, 'bows'],
+    [82, 'square']
   ]) {
     if (name === 'front') await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 375, y: 200, button: 'left', buttons: 1, clickCount: 1 });
     await until(film, tr(q => q.head >= at || q.ph === 'out' || !q.ph), 40);
