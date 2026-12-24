@@ -72,12 +72,30 @@ export default async function (t) {
   await t.ev(`__w.drop({ x: 505, y: 915, paint: [0.5, 0, 0.4], choc: 0.6, len: 1.2 })`);
   await t.sleep(1800);
   await shot('4-below');
-  await t.ev(`(() => { const mk = o => __w.drop(o); [[0, { paint: [0, 0, 0.6], air: 1 }], [1, { paint: [0.6, 0, 0], choc: 1 }], [2, { paint: [0, 0.6, 0.3], len: 1.6 }]].forEach(([i, o]) => __w.eat(__w.folk[i], mk({ x: 505, y: 880, ...o }))); })()`);
+  await t.ev(`(() => { const mk = o => __w.drop(o); [[0, { paint: [0, 0, 0.6], choc: 1 }], [1, { paint: [0.6, 0, 0], choc: 1, air: 0.7 }], [2, { paint: [0, 0.6, 0.3], len: 1.6 }]].forEach(([i, o]) => __w.eat(__w.folk[i], mk({ x: 505, y: 880, ...o }))); })()`);
   await t.sleep(2600);
   await shot('5-eaten');
-  await t.click(31, 31);
+  // three sweets have come all the way down: they go out with her
+  await t.ev(`[[0.6, 0, 0, 0, 1.4, 0], [0, 0.6, 0, 1, 0, 0], [0, 0.3, 0.5, 0, 0, 1]].forEach(([r, y, b, air, len, choc], i) => __w.drop({ x: 330 + i * 60, y: 990, paint: [r, y, b], air, len, choc }))`);
+  await t.sleep(300);
+  await t.click(719, 31);
   await t.sleep(500);
   ok(!(await t.ev(`!!document.getElementById('sweetworks')`)), 'out again by the x');
   await shot('6-outside');
+  await t.sleep(900);
+  await shot('7-sweets-fly');
+  await t.sleep(2600);
+  const table = await t.ev(`__p.toy('feesttafel')`);
+  ok(table.sweets === 3 && !table.flying, 'her sweets lie on the party table: ' + JSON.stringify(table));
+  console.log('outside', JSON.stringify(await t.ev(`__p.toy('snoepwerk')`)));
+  await shot('8-on-the-table');
+  // she walks on: what the sweets did goes on for a while, then only the colour is left
+  await t.ev(`(P => __p.walkTo(P[0] + 1, P[1]))(__p.places('regenboog').table)`);
+  await t.sleep(2500);
+  await shot('9-by-the-table');
+  await t.sleep(9000);
+  const left = await t.ev(`__p.toy('snoepwerk')`);
+  ok(left.girl?.tint && !left.girl.choc && left.girl.up < 0.02, 'only the colour is left: ' + JSON.stringify(left));
+  await shot('10-only-colour');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }

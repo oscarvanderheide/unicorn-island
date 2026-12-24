@@ -1994,6 +1994,8 @@ function makeFigure(name, spec0) {
     }),
     new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5 })
   ];
+  // (a used one may still have a sweet's colour: sweetmood.js)
+  mat.color.set('#ffffff');
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
   mesh.receiveShadow = false;
@@ -4399,11 +4401,17 @@ function takeCoin(o) {
 }
 /* what she wears: bought once, then hers (both sisters may wear it), each sister her own things on */
 const wardrobe = { own: new Set(), on: { anna: {}, fenna: {} } };
+// (what a sweet from the sweet works did to each sister's drawing, sweetmood.js: never saved)
+const sweetOn = {};
 const redressBoth = () => {
-  girl.redress({ ...wardrobe.on[girl.kid] });
-  zus.redress({ ...wardrobe.on[zus.kid] });
+  girl.redress({ ...wardrobe.on[girl.kid], ...(sweetOn[girl.kid] || {}) });
+  zus.redress({ ...wardrobe.on[zus.kid], ...(sweetOn[zus.kid] || {}) });
 };
 const closet = {
+  sweet(extra) {
+    sweetOn[girl.kid] = extra;
+    redressBoth();
+  },
   owns: id => wardrobe.own.has(id),
   wearing: id => Object.values(wardrobe.on[girl.kid]).includes(id),
   worn: () => ({ ...wardrobe.on[girl.kid] }),
@@ -4630,6 +4638,7 @@ function goHome() {
     delete gear.sawMama;
     delete gear.babyFell;
     delete gear.star;
+    delete gear.sweets;
     delete gear.scarf; // (hers alone: the next baby gets its own)
     delete gear.picnic;
     delete gear.melk;
@@ -7382,6 +7391,7 @@ function restoreSave(sv) {
   delete gear.petSeats;
   delete gear.schilderij;
   delete gear.orkest;
+  delete gear.sweets;
   gear.crown = gear.scarf = false; // (a save from before the crown, or grandma's scarf, has none)
   Object.assign(gear, sv.gear || {});
   delete gear.grown;
@@ -7402,7 +7412,10 @@ function restoreSave(sv) {
   for (const k of sv.seen || []) purse.seen.add(k);
   for (const id of sv.own || []) wardrobe.own.add(id);
   Object.assign(wardrobe.on, sv.on || {});
-  for (const w of ['anna', 'fenna']) setLook(w, sv.look && sv.look[w]);
+  for (const w of ['anna', 'fenna']) {
+    setLook(w, sv.look && sv.look[w]);
+    delete sweetOn[w];
+  }
   redressBoth();
   showCoins(); // (the sister button's face is drawn after this, with her look)
   uni.away = ['dream', 'zoek', 'ei'].includes(quest.stage);
@@ -8980,7 +8993,11 @@ function frame(now) {
       f.mesh.scale.x = f.view === 'side' ? f.face : 1;
     }
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
-    f.g.position.set(f.x, f.y + (f.lift || 0) + (f.stroking ? f.strokeUp || 0 : 0) + dustY(f, dt), f.z);
+    f.g.position.set(
+      f.x,
+      f.y + (f.lift || 0) + (f.stroking ? f.strokeUp || 0 : 0) + dustY(f, dt) + (f.airUp || 0),
+      f.z
+    );
     f.drawnAt = [f.g.position.x, f.g.position.z];
     f.drawnFloat = f.floatY;
     f.g.rotation.z = f.lean || 0; // a toy lifts her and leans her, smoothly, about the point she sits or stands on

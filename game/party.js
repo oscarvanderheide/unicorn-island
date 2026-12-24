@@ -33,7 +33,18 @@ const CREAM = {
     piece(
       g,
       '#fffaf2',
-      U(E(50, 78, 42, 34), E(96, 54, 44, 40), E(150, 48, 46, 40), E(204, 74, 44, 36), P([[30, 70], [230, 70], [230, 118], [30, 118]])),
+      U(
+        E(50, 78, 42, 34),
+        E(96, 54, 44, 40),
+        E(150, 48, 46, 40),
+        E(204, 74, 44, 36),
+        P([
+          [30, 70],
+          [230, 70],
+          [230, 118],
+          [30, 118]
+        ])
+      ),
       0.7
     );
     ink(g, '#f3e6dc', U(E(70, 88, 20, 6), E(150, 66, 24, 6), E(196, 94, 18, 5)));
@@ -54,7 +65,17 @@ const BOWL = {
     ]);
     piece(g, '#8fc3e0', body, 0.8);
     within(g, body, () => {
-      for (let i = 0; i < 5; i++) ink(g, '#b9dcee', P([[30 + i * 52, 20], [54 + i * 52, 20], [70 + i * 40, 126], [52 + i * 40, 126]]));
+      for (let i = 0; i < 5; i++)
+        ink(
+          g,
+          '#b9dcee',
+          P([
+            [30 + i * 52, 20],
+            [54 + i * 52, 20],
+            [70 + i * 40, 126],
+            [52 + i * 40, 126]
+          ])
+        );
     });
     piece(
       g,
@@ -67,10 +88,11 @@ const BOWL = {
 // who comes, where from and where to: [name, from, to, delay, its drawing when it is glad], in steps from the cake's middle: close
 // groups to the left and the right of it, the front open where she walks
 const GUESTS = [
+  // (from behind the wood, round the end of the party table)
   // by the bowl, left of the bear: the candyfloss lady, the monkey at her cart, the snail
-  ['suikerspin', [-6.9, -6.4], [-7.9, -1.0], 0.8],
-  ['aapje', [-6.6, -5.6], [-7.0, -0.2], 0.35, 1],
-  ['lollyslak', [-6.2, -6.0], [-7.9, 0.7], 0.65],
+  ['suikerspin', [-8.6, -5.2], [-7.9, -1.0], 0.8],
+  ['aapje', [-8.2, -5.0], [-7.2, -0.2], 0.35, 1],
+  ['lollyslak', [-8.9, -5.8], [-7.9, 0.7], 0.65],
   // close by the cake on its right: the sheep, and the parrot who drums to the tune
   ['spekschaap1', [2.2, -2.4], [2.75, 1.5], 0, 3],
   ['papegaai', [6.0, -6.6], [3.6, 2.0], 0.45, 1],

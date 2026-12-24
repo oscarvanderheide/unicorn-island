@@ -142,7 +142,8 @@ A wall seen from the front. A ball of dough rolls down through what she leads it
 | Sprinkles | a sneeze of sprinkles that stay on the floor and scatter when walked through | once |
 | Baked | crunches so loudly that everyone looks round | once |
 
-For the table: any three. The honey bear puts each on the stand itself.
+For the table: any three. What came all the way down hops out of the bakery after her and onto the stand; the newest takes the oldest's
+plate. The last thing each of them ate goes on working outside for the times above (`sweetmood.js`); the sprinkles' sneeze stays inside.
 
 ### The cloud wood
 

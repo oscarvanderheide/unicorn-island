@@ -117,7 +117,8 @@ function dollOf(who, look = LOOKS[who] || {}) {
     boy: look.body === 'jongen',
     bril: !!look.bril
   };
-  const h = HAIRS[look.hair];
+  // (`verf`: the colour of the sweet she ate, for as long as it lasts: sweetmood.js)
+  const h = look.verf || HAIRS[look.hair];
   if (h) [o.hair, o.hair2] = h;
   const s = SKINS[look.skin];
   if (s) [o.skin, o.skin2, o.cheek, o.mouth] = s;
@@ -939,6 +940,19 @@ function chinArm(g, sk, sk2, sh, el, hand) {
   piece(g, sk, U(C(...sh, ...el, 6.5, 7), C(...el, ...hand, 7, 6.5)));
   piece(g, sk2, E(hand[0], hand[1], 8.5, 7.5));
   piece(g, sk, E(hand[0], hand[1] - 0.5, 7, 6), 0.4);
+}
+/** chocolate all round her mouth, below her eyes (`wear.baard`): she ate a sweet with chocolate on it */
+export function chocBeard(g, x, y, w) {
+  ink(
+    g,
+    '#8f5a43',
+    U(
+      E(x, y, w, 7.5),
+      E(x - w * 0.5, y + 5, w * 0.36, 6),
+      E(x + w * 0.05, y + 7, w * 0.32, 6),
+      E(x + w * 0.55, y + 4, w * 0.34, 6)
+    )
+  );
 }
 function smile(g, x, y, a0, a1, col = '#8a3d4c') {
   if (g.colour) {
@@ -2159,11 +2173,12 @@ function kidSide(g, o, R, wear, eyes) {
   eyeAt(g, cx + 8, hy + 6, 4.3, look);
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx + 36, hy + 20, 8, 5.5));
   ink(g, o.cheek || 'rgba(240,120,140,.35)', E(cx + 2, hy + 20, 6, 4.5));
+  if (wear.baard) chocBeard(g, cx + 20, hy + 23, 13);
   if (R.think) {
     hmm(g, cx + 21, hy + 21, o.mouth);
     chinArm(g, sk, sk2, R.shN, R.elbowN, R.handN);
     if (boy) sleeve(g, sc, R.shN, R.elbowN);
-  } else smile(g, cx + 20, hy + 18, 0.35, Math.PI - 0.5, o.mouth);
+  } else smile(g, cx + 20, hy + 18, 0.35, Math.PI - 0.5, wear.baard ? '#4a2320' : o.mouth);
   if (o.bril)
     glasses(g, [[cx + 28, hy + 6]], 7.5, 10, [
       [
@@ -2324,10 +2339,11 @@ function kidFB(g, o, R, wear, eyes, back) {
   eyeAt(g, cx + 14, hy + 8, 5, look);
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx - 25, hy + 20, 7.5, 5));
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx + 25, hy + 20, 7.5, 5));
+  if (wear.baard) chocBeard(g, cx, hy + 23, 15);
   if (R.think) {
     hmm(g, cx + 2, hy + 20, o.mouth);
     chinArm(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, R.shR, R.elbowR, R.handR);
-  } else smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, o.mouth);
+  } else smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, wear.baard ? '#4a2320' : o.mouth);
   if (o.bril)
     glasses(
       g,
@@ -2645,6 +2661,7 @@ function scanPatient(g, o, wear, eyes, fitted) {
 /** draw a sister: who 'anna' | 'fenna'; f is the walk drawing (1..WALK) when pose is 'walk' */
 export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = NONE, eyes = 'open', look } = {}) {
   if (wear?.dress === 'kerstpak') wear = { ...wear, head: 'kerstmuts' };
+  if (wear?.verf) look = { ...(look || LOOKS[who]), verf: wear.verf };
   if (pose === 'mri' || pose === 'mriCoil')
     return scanPatient(g, dollOf(who, look), wear || NONE, eyes, pose === 'mriCoil');
   const bm = /^bed([LR])([0-2])?$/.exec(pose || ''),

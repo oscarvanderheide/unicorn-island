@@ -195,7 +195,7 @@ export function partyTrain(S, cake, party) {
   for (const s of [-1, 1]) add(cane(5.3, 0.12), s * 1.45, 2.65, 0, fall);
   add(new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.34, 0.4), paper('#fff3ee')), 0, 5.3, 0, fall);
   // (sheets of milk chocolate with fat round drips at their foot, as icing has: each pours down in front of the one before)
-  const MILK = ['#b07c66', '#c79a84', '#9c6852', '#bb8b75'],
+  const MILK = ['#9c6a50', '#ae7d63', '#8a5a42', '#a47157'],
     LOBES = [0.34, 0.1, 0.52, 0.22, 0.44, 0.06],
     sheet = (c, turn) => {
       const n = LOBES.length,
@@ -203,7 +203,7 @@ export function partyTrain(S, cake, party) {
         pts = [];
       for (let i = 0; i < n; i++) {
         const x = -1.36 + i * w,
-          y = -4.4 - LOBES[(i + turn) % n];
+          y = -4.5 - LOBES[(i + turn) % n];
         // (a drip, and the round bay up to the next one)
         for (let k = 0; k <= 8; k++) {
           const a = Math.PI + (k / 8) * Math.PI;
@@ -212,7 +212,7 @@ export function partyTrain(S, cake, party) {
         if (i < n - 1)
           for (let k = 1; k < 5; k++) {
             const a = Math.PI - (k / 5) * Math.PI;
-            pts.push([x + w * 0.9 + Math.cos(a) * w * 0.1, -4.0 + Math.sin(a) * w * 0.1]);
+            pts.push([x + w * 0.9 + Math.cos(a) * w * 0.1, -4.1 + Math.sin(a) * w * 0.1]);
           }
       }
       const right = pts[pts.length - 1][0];

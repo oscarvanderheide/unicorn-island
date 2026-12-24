@@ -50,7 +50,8 @@ import { candySteps, raspberry } from './candysteps.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
 import { foldingCake } from './foldcake.js';
-import { openWorks, works } from './sweetworks.js';
+import { openWorks } from './sweetworks.js';
+import { sweetMood } from './sweetmood.js';
 import { partyTable } from './partytable.js';
 import { cardField } from './cardfield.js';
 import { POMPOM, FLOSS } from './flowercards.js';
@@ -143,7 +144,7 @@ const SQ = [-6, 15],
   // on it the folding cake, the bear beside it, the party table on its other side
   FOLD = [-6, 14.6],
   BEAR = [-1.9, 14.0],
-  TABLE = [-9.9, 12.2],
+  TABLE = [-12, 12.2], // (left of the way to the bakery's door)
   GAMES = [-19.5, 0.5],
   SWEETS = [16.5, 2.5],
   // the sweets quarter's market (Oscar, 2026-12-18: "we gotta think like i dunno professional decorators. how to group
@@ -361,7 +362,8 @@ export default {
     // the folding cake (foldcake.js): its top is a floor while it stands tall
     let mamaFilm = null;
     const cake = foldingCake(S, FOLD[0], FOLD[1], BEAR, () => mamaFilm),
-      table = partyTable(S, TABLE[0], TABLE[1]);
+      table = partyTable(S, TABLE[0], TABLE[1]),
+      mood = sweetMood(S, cake.bear);
     // the palette in the sweets quarter, a step up, where she paints with three colours (wonders.js paint)
     const PALETTE = palette(PAL[0], PAL[1], 3.6, 1.9);
     S.floor(H_PAL, PALETTE);
@@ -428,9 +430,12 @@ export default {
             kid: S.girl.kid,
             wear: S.closet.worn(),
             look: S.looks.of(),
-            done() {
+            tint: mood.tint(),
+            done(made, ate) {
               atWorks = false;
               S.girl.view = 'front';
+              table.bring(made, [-10.9, 0.5, 8.6]);
+              mood.take(ate);
             }
           });
         },
@@ -1121,7 +1126,7 @@ export default {
       bow: [-27.4, 35.4],
       square: [SQ[0] - 1.6, SQ[1] + 2.2],
       bear: [BEAR[0] - 1.6, BEAR[1] + 1.2],
-      table: [TABLE[0] - 1.9, TABLE[1] + 0.62],
+      table: [TABLE[0] + 1.9, TABLE[1] + 0.62],
       lawn: [SQ[0], 23.6],
       shop: [-2.4, 9.6],
       westbend: [-18.2, 17.2],
@@ -1305,6 +1310,7 @@ export default {
         hink.step(e);
         cake.step(e);
         table.step(e);
+        mood.step(e.dt);
         mamaFilm.step(e);
         gumMachine.step(e);
         stepCandy(e);
@@ -1340,7 +1346,7 @@ export default {
         koek: biscuits,
         step: scooter,
         vouwtaart: cake,
-        snoepwerk: { state: () => ({ open: atWorks }) },
+        snoepwerk: { state: () => ({ open: atWorks, ...mood.state() }) },
         feesttafel: table,
         mamavlucht: mamaFilm,
         kauwgom: gumMachine,

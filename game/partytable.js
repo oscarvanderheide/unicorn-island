@@ -1,10 +1,13 @@
 // The party table on the candy island's square (docs/islands/regenboog-party-plan.md, step 2): a white cloth, and on it what
 // the bears have ready for guests they do not know yet. Three small hats, one with a hole in it, just right for a horn.
-// The stand of sweets, the balloons and the present come from the three places still to be built (the sweet works, the cloud
-// wood, the paper works); until those are there, their things lie on the table already (`have`). A tap on a thing: it hops.
+// The stand is empty until she has made sweets in the sweet works (sweetworks.js): those that came all the way down hop out of the
+// bakery after her and onto it, three at most, the newest instead of the oldest (gear.sweets). The balloons and the present come from
+// the two places still to be built (the cloud wood, the paper works); until those are there they lie on it already (`have`).
+// A tap on a thing: it hops.
 import { THREE, paper, slab, card, whiteEdge } from './kit.js';
 import { E, P, S as SM, C, U, piece, ink, line } from './cut.js';
 import { standCard } from './cardfield.js';
+import { drawSweet, outline } from './sweetworks.js';
 
 const DOTS = (g, pts, col) => pts.forEach(([x, y]) => ink(g, col, E(x, y, 4, 4)));
 /** a paper party hat; `hole`: the one for a horn */
@@ -52,7 +55,7 @@ const hat = (col, dots, hole) => ({
 });
 /** the three of them, by who they are for: her, her baby (the hole), her sister */
 export const HATS = [hat('#4fa3d8', '#ffe08a'), hat('#8fd0c2', '#e98fb0', true), hat('#f2ca62', '#e98fb0')];
-/** a stand of three plates with a sweet on each */
+/** a stand of three plates, for the sweets she makes in the sweet works */
 const SWEETS = {
   w: 170,
   h: 190,
@@ -65,42 +68,18 @@ const SWEETS = {
       [46, 32]
     ])
       piece(g, '#9ed9cf', E(85, y, r, 9), 0.6);
-    // (each looks like what was done to it: a round pink one dipped in chocolate, a long yellow one, a small lilac puff)
-    piece(g, '#f08fb0', E(48, 126, 25, 22), 0.6);
-    ink(
-      g,
-      '#7a4a3a',
-      SM([
-        [24, 118],
-        [48, 100],
-        [73, 118],
-        [64, 124],
-        [56, 117],
-        [46, 126],
-        [34, 117]
-      ])
-    );
-    piece(g, '#f2c65c', C(98, 132, 134, 126, 13, 13), 0.6);
-    for (const x of [104, 116, 128])
-      line(g, '#fff3c4', 4, [
-        [x - 4, 143 - (x - 104) * 0.16],
-        [x + 4, 117 - (x - 104) * 0.16]
-      ]);
-    piece(g, '#bba6ea', U(E(70, 76, 14, 12), E(88, 70, 16, 15), E(102, 79, 12, 10)), 0.6);
-    DOTS(
-      g,
-      [
-        [74, 72],
-        [87, 64],
-        [98, 74],
-        [86, 78]
-      ],
-      '#fff6e8'
-    );
-    piece(g, '#f4a6c4', E(85, 26, 15, 13), 0.6);
-    ink(g, 'rgba(255,255,255,.7)', E(80, 21, 4, 3));
   }
 };
+/** one of the sweets she made (sweetworks.js), as it looked there */
+const sweetSpec = b => ({
+  w: 120,
+  h: 70,
+  draw(g) {
+    const R = 27;
+    piece(g, '#f7f1e5', SM(outline(b, R).map(([x, y]) => [60 + x, 36 + y])), 0.5);
+    drawSweet(g, b, 60, 36, R);
+  }
+});
 /** three balloons on a wooden stand */
 const BALLOONS = {
   w: 170,
@@ -256,6 +235,79 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
     );
   };
   if (have.sweets) thing('feestsnoep', SWEETS, 0.86, -1.05, -0.08, () => sfx.squeak());
+  /* ---- the sweets on the stand ---- */
+  const stand = have.sweets && things[0].g,
+    U1 = 0.86 / 190,
+    // (each plate's own height; the widest below)
+    SPOTS = [
+      [0, 40],
+      [0, 94],
+      [0, 144]
+    ],
+    HIGH = 70 * U1 * 1.05;
+  let on = [], // { b, m, spot, fly }
+    shown = null;
+  const lay = (b, spot, fly) => {
+    const m = standCard(sweetSpec(b), HIGH, 3),
+      q = { b, m, spot, fly, home: [SPOTS[spot][0] * U1, SPOTS[spot][1] * U1 - HIGH * 0.13, 0.02 + spot * 0.004] };
+    m.userData.walkIn = true;
+    stand.add(m);
+    m.position.set(...q.home);
+    m.visible = !fly;
+    on.push(q);
+    return q;
+  };
+  const off = q => {
+    stand.remove(q.m);
+    q.m.geometry.dispose();
+    q.m.material.map?.dispose();
+    on = on.filter(p => p !== q);
+  };
+  const sweets = {
+    /** new ones come out of the bakery at [x, y, z] (the set's measure) */
+    bring(list, from) {
+      if (!list.length) return;
+      const all = [...(S.gear.sweets || [])];
+      let n = 0;
+      for (const b of list.slice(-3)) {
+        // (a free plate, else the oldest one's: the bears have eaten that)
+        const spot = [0, 1, 2].find(i => !on.some(q => q.spot === i)) ?? on[0].spot,
+          old = on.find(q => q.spot === spot);
+        if (old) off(old);
+        const at = all.findIndex(q => q.spot === spot);
+        if (at >= 0) all.splice(at, 1);
+        all.push({ ...b, spot });
+        lay(b, spot, { t: -0.7 - n++ * 0.45, from: [from[0] - x + 1.05, from[1] - H - 0.02, from[2] - z + 0.08] });
+      }
+      S.gear.sweets = shown = all;
+      S.save();
+    },
+    step(dt) {
+      // (another game, or a new dream: what that one has)
+      if ((S.gear.sweets || null) !== shown) {
+        for (const q of [...on]) off(q);
+        shown = S.gear.sweets || null;
+        for (const b of shown || []) lay(b, b.spot);
+      }
+      for (const q of on) {
+        const f = q.fly;
+        if (!f) continue;
+        f.t += dt;
+        if (f.t < 0) continue;
+        if (!q.m.visible) sfx.hop();
+        q.m.visible = true;
+        const k = Math.min(1, f.t / 0.9);
+        q.m.position.set(...[0, 1, 2].map(i => f.from[i] + (q.home[i] - f.from[i]) * k));
+        q.m.position.y += Math.sin(k * Math.PI) * 1.5;
+        q.m.rotation.z = (1 - k) * 7;
+        if (k === 1) {
+          q.fly = null;
+          things[0].t = 0.6;
+          sfx.squeak();
+        }
+      }
+    }
+  };
   if (have.balloons) thing('feestballonnen', BALLOONS, 1.5, 0.93, -0.2, () => sfx.squeak());
   if (have.present) thing('cadeautje', PRESENT, 0.44, 1.2, 0.08, () => sfx.rustle());
   // (the hats big, at the front edge, the one for a horn in the middle: they say who the party is for)
@@ -263,7 +315,7 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
   thing('feesthoed3', HATS[1], 0.8, 0.12, 0.24, () => sfx.note(659));
   thing('feesthoed2', HATS[2], 0.66, 0.68, 0.2, () => sfx.note(587));
   // (a tap on the cloth: she comes and stands at its end, never in front of the hats)
-  const [ax, az] = S.at([x - W - 0.45, z + 0.62]);
+  const [ax, az] = S.at([x + W + 0.45, z + 0.62]);
   S.tap(front, () => S.walkThen(ax, az, () => {}, 0.3), 'feesttafel');
 
   return {
@@ -271,8 +323,15 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
     hats(on) {
       for (const q of things) if (q.name.startsWith('feesthoed')) q.g.visible = on;
     },
-    state: () => ({ things: things.length, hopping: things.filter(q => q.t > 0).length }),
+    state: () => ({
+      things: things.length,
+      hopping: things.filter(q => q.t > 0).length,
+      sweets: on.length,
+      flying: on.filter(q => q.fly).length
+    }),
+    bring: sweets.bring,
     step({ dt }) {
+      if (stand) sweets.step(dt);
       for (const q of things)
         if (q.t > 0) {
           q.t = Math.max(0, q.t - dt * 1.3);

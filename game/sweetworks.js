@@ -3,10 +3,10 @@
 // under a finger. Any ball can be picked up and dropped anywhere, so nothing is ever lost. Who eats a sweet becomes a bit like it.
 //   a sweet = { paint: red, yellow, blue drops; len; air; choc; sprinkles; baked; wet }
 // Its measures and its pace were tuned by playing: TEMPO, LONG, the dishes' width, and every gap wider than a full star.
-// The way out: the round x at the top left, over the lift's shaft, or Escape. What lies on the wall lies there the next time.
+// The way out: the round x at the top right, or Escape. What lies on the wall lies there the next time; the sweets that have come all
+// the way down go out with her, to the party table (partytable.js), and what they ate shows outside for a while (sweetmood.js).
 import * as K from './worksdraw.js';
 import { E, U, P, S, C, TAU, rng } from './cut.js';
-import { HAIRS } from './kids.js';
 import { wake, sfx } from './workssnd.js';
 const { R, flat, shade } = K,
   CREAM = '#f7f1e5';
@@ -125,7 +125,7 @@ const css = c => `rgb(${c.map(Math.round).join(',')})`;
 const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 const dark = (c, k) => c.map(v => v * (1 - k));
 /** its outline round its own middle; u runs -1..1 along it */
-function outline(b, r) {
+export function outline(b, r) {
   const pts = [],
     n = 44,
     lx = r * (1 + 0.55 * b.len),
@@ -579,6 +579,7 @@ function eat(f, b) {
   balls = balls.filter(q => q !== b);
   b.st = 'gone';
   f.meal = b;
+  f.ate = true;
   f.chew = 0.9;
   f.hap = 6;
   (b.baked ? sfx.crunch : sfx.gulp)();
@@ -866,14 +867,17 @@ function drawWall() {
   flat('#f7e3c0', E(97, 10, 26, 6), { lift: 0.3 });
   K.finish(0.08);
 }
+/** what a sweet does to the drawing of a sister (kids.js `wear`): her hair its colour, chocolate round her mouth */
+export const mood = f => ({
+  ...(f.tint ? { verf: [hex(f.tint), hex(dark(f.tint, 0.16))] } : {}),
+  ...(f.choc > 0 ? { baard: 1 } : {})
+});
 const kidCard = f => {
-  const c = f.tint ? hex(f.tint) : '';
-  if (c && !HAIRS['z' + c]) HAIRS['z' + c] = [c, hex(dark(f.tint, 0.16))];
   return K.kid(who.kid, {
     view: f.hap > 0 ? 'front' : 'side',
     pose: f.up > 0.3 || f.hap > 4.4 ? 'up' : 'stand',
-    wear: who.wear,
-    look: c ? { ...who.look, hair: 'z' + c } : who.look
+    wear: { ...who.wear, ...mood(f) },
+    look: who.look
   });
 };
 const tinted = new Map();
@@ -925,14 +929,10 @@ function drawFolk(f) {
   const flip = f.id !== 'bear' && !(f.id === 'girl' && f.hap > 0) ? -1 : 1;
   g.scale(flip / Math.sqrt(tall), tall);
   g.drawImage(c, -w / 2, -f.h * 0.97, w, f.h);
-  if (f.choc > 0) {
+  // (hers is in her own drawing)
+  if (f.choc > 0 && f.id !== 'girl') {
     g.globalAlpha = Math.min(1, f.choc * 4);
-    const [mx, my, s] =
-      f.id === 'bear'
-        ? [0, f.h * 0.555, 13]
-        : f.id === 'baby'
-          ? [w * 0.37, f.h * 0.29, 6]
-          : [f.hap > 0 ? 0 : w * 0.13, f.h * 0.56, 7];
+    const [mx, my, s] = f.id === 'bear' ? [0, f.h * 0.555, 13] : [w * 0.37, f.h * 0.29, 6];
     g.fillStyle = '#7a4630';
     g.beginPath();
     for (let i = 0; i <= 6; i++) g.lineTo(mx + (i / 3 - 1) * s, -my - s * 0.25);
@@ -1285,12 +1285,14 @@ function tick(dt) {
 const CSS = `
 #sweetworks{position:fixed;inset:0;z-index:10;background:#f1c296;touch-action:none;user-select:none;-webkit-user-select:none}
 #sweetworks canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#sweetworks button{position:absolute;top:8px;left:8px;width:46px;height:46px;border-radius:50%;border:0;background:#f3ead8;box-shadow:0 3px 0 #b9a888;display:grid;place-items:center;cursor:pointer}
+#sweetworks button{position:absolute;top:8px;right:8px;width:46px;height:46px;border-radius:50%;border:0;background:#f3ead8;box-shadow:0 3px 0 #b9a888;display:grid;place-items:center;cursor:pointer}
 #sweetworks svg{width:22px;height:22px}`;
 /** she steps in. o: { kid, wear, look } her own drawing, done() when she goes out again */
 export function openWorks(o) {
   if (document.getElementById('sweetworks')) return;
   who = o;
+  // (coming in she looks as she does outside)
+  folk[1].tint = o.tint || null;
   if (!document.getElementById('workscss')) {
     const st = document.createElement('style');
     st.id = 'workscss';
@@ -1313,7 +1315,36 @@ export function openWorks(o) {
       removeEventListener('resize', size);
       removeEventListener('keydown', key, true);
       room.remove();
-      o.done?.();
+      // (still chewing: it works outside)
+      for (const f of folk)
+        if (f.chew > 0) {
+          f.chew = 0;
+          after(f);
+        }
+      const made = b =>
+          b.len > 0.1 ||
+          b.air > 0.1 ||
+          b.choc > 0.1 ||
+          b.baked > 0.1 ||
+          b.spr.length > 2 ||
+          Math.max(...b.paint) > 0.05,
+        ready = balls.filter(b => b.st === 'free' && b.y > 880 && made(b));
+      balls = balls.filter(b => !ready.includes(b));
+      const ate = folk
+        .filter(f => f.ate)
+        .map(f => ({
+          id: f.id,
+          tint: f.tint,
+          ...mood({ tint: f.tint }),
+          air: f.meal.air,
+          len: f.meal.len,
+          choc: f.meal.choc
+        }));
+      for (const f of folk) f.ate = false;
+      o.done?.(
+        ready.map(({ paint, len, air, choc, baked, spr }) => ({ paint, len, air, choc, baked, spr, wet: 0 })),
+        ate
+      );
     },
     key = e => {
       if (e.key !== 'Escape') return;
