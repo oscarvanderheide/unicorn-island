@@ -94,6 +94,7 @@ import boomhut from './set-boomhut.js';
 import blokhut from './set-blokhut.js';
 import kersthuis from './set-kersthuis.js';
 import raket from './set-raket.js';
+import palmIsland from './set-palm.js';
 import maan from './set-maan.js';
 import duikboot from './set-duikboot.js';
 import verkeer from './set-verkeer.js';
@@ -147,6 +148,7 @@ const SETS = {
   vijverduik,
   kersthuis,
   raket,
+  palm: palmIsland,
   maan,
   duikboot,
   verkeer,
@@ -950,19 +952,16 @@ function stepSeaLife(dt) {
 /** a spot on the castle's island in the world's measure, from its own: the island has moved more than once */
 const atCastle = (x, z) => [ORIGIN.kasteel[0] + x, ORIGIN.kasteel[1] + z];
 /** build one set at its place in the world */
-/** where the birdwatcher hides on each island (the world's measure), a few steps from the birds he watches (watcher.js) */
+/** where the birdwatcher hides on each island (the world's measure; watcher.js) */
 const WATCH = {
-  dorp: [-22.9, 7.9], // (the park, on the duck pond's near bank at its south-west: 2026-12-20, the walk from home)
-  // (2026-12-23: a fir among the firs, on the beech clearing's east side between two ways. He was in the wood by the east
-  // way, where a bush and the pines hid him)
-  bos: [0.0, -39.2],
-  // (2026-12-23: in the open at the corn's edge, by the ewe's patch; he was in the corn, and nobody saw him)
-  wei: [49.9, 4.6],
-  strand: [50.35, 38.35], // (at the big dune's foot, beside the sandpipers he watches: 2026-12-22)
+  dorp: [-4.95, 16.75], // (one of the heaps of earth for the big flowers: `taken` in set-dorp.js, keep the two the same)
+  bos: [-1.55, -43.7], // (in between the pines behind the beech's clearing, one of them partly in front of him)
+  wei: [41.15, 2.63], // (in the thick of the corn beside the way through: the stalks bow down as she passes, and he does not)
+  strand: [71.6, 35.05], // (beside the swimmers' green parasol, a parasol too; his towel is with theirs in set-strand.js)
   regenboog: [171.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
   // (on the north path by the lake, watching the swans)
   kasteel: atCastle(1.85, 2.32),
-  sneeuw: [17.6, -97.0]
+  sneeuw: [16.4, -100.6] // (among the penguins: from here he waddles along with them)
 };
 /** where her sister hides on each island, in hide and seek (seek.js; the forest has its own round at the beech): three
  *  spots each, the world's measure, picked from the island's map */

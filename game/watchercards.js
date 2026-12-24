@@ -1,8 +1,9 @@
-// The birdwatcher's drawings (watcher.js: behind his heap on every island; things.js: fallen out of a tree). One man, put
-// together from what he does with his legs, arms, eyes and mouth, so that every pose is cut from the same paper.
+// The birdwatcher's drawings (watcher.js: hiding on every island; things.js: fallen out of a tree). One man: always the same
+// green coat, hat, face and boots, however he hides, put together from what he does with his legs, arms, eyes and mouth.
 // An arm that reaches out of his body is a piece() of its own: as a line() only its hand was on the white card, and the
 // hand floated beside him (Oscar, 2026-12-23: "missing part of his arms").
 import { E, S, C, U, P, piece, ink, line, eye } from './cut.js';
+import { drawRing } from './ownflower.js';
 
 const DARK = '#33262E';
 export const COAT = {
@@ -107,75 +108,40 @@ export const ARMS = {
       [112, 98],
       [110, 84]
     ]
-  ],
-  shrug: [
-    [
-      [46, 108],
-      [28, 122],
-      [12, 106]
-    ],
-    [
-      [94, 108],
-      [112, 122],
-      [128, 106]
-    ]
-  ],
-  hold: [
-    [
-      [46, 104],
-      [22, 74],
-      [26, 24]
-    ],
-    [
-      [94, 104],
-      [118, 74],
-      [114, 24]
-    ]
   ]
 };
 const down = (pts, dy) => pts.map(([x, y]) => [x, y + dy]);
 
-/** his picture of what he is looking for: a unicorn, by his own hand. Its middle at (x, y), `w` wide */
-export function unicornPicture(g, x, y, w) {
-  g.save();
-  g.translate(x, y);
-  g.scale(w / 120, w / 120);
-  piece(g, '#FBF5EA', box(-60, -45, 60, 45, 3));
-  ink(g, '#A9D8E6', box(-54, -39, 54, 39, 3));
-  // (big and plain, a head and a neck: at this size nothing else is seen)
-  piece(g, '#F2A7C0', U(E(-22, -8, 14, 20, 0.3), E(-30, 14, 14, 20, 0.2), E(-6, -27, 13, 9, 0.2)), 0.4);
-  piece(g, '#FFFDF8', U(C(-10, 34, 0, 0, 17, 15), E(8, -6, 20, 18, 0.1), E(28, 4, 15, 12, 0.15)), 0.4);
-  piece(
-    g,
-    '#EDB637',
-    P([
-      [4, -20],
-      [18, -20],
-      [22, -44]
-    ]),
-    0.4
-  );
-  piece(
-    g,
-    '#FFFDF8',
-    P([
-      [-12, -16],
-      [-1, -21],
-      [-9, -34]
-    ]),
-    0.3
-  );
-  ink(g, DARK, E(13, -7, 3.6, 4.6));
-  ink(g, 'rgba(240,120,150,.55)', E(31, 6, 7, 5));
-  g.restore();
+/** his head, its middle at (x, y) */
+function drawHead(g, x, y, { eyes = 'open', mouth = 'smile', hat = true } = {}) {
+  piece(g, COAT.skin, E(x, y, 24, 24));
+  const dx = { side: 6, left: -6 }[eyes] || 0;
+  for (const s of [-1, 1])
+    // ('one': he peeps through one eye)
+    if (eyes === 'shut' || (eyes === 'one' && s < 0))
+      line(g, DARK, 2.6, [
+        [x + s * 9 - 5, y + 1],
+        [x + s * 9, y + 4],
+        [x + s * 9 + 5, y + 1]
+      ]);
+    else eye(g, x + s * 9 + dx, y + 2, eyes === 'dazed' ? 2.6 : 3.6);
+  for (const s of [-16, 16]) ink(g, 'rgba(240,120,150,.4)', E(x + s, y + 11, 5, 3.5));
+  if (mouth === 'o') ink(g, DARK, E(x, y + 14, 5, 6));
+  else if (mouth !== 'none')
+    line(g, DARK, 2.4, [
+      [x - 7, y + (mouth === 'flat' ? 15 : 13)],
+      [x, y + (mouth === 'flat' ? 15 : 16)],
+      [x + 7, y + (mouth === 'flat' ? 15 : 13)]
+    ]);
+  if (hat) piece(g, COAT.hat, U(E(x, y - 16, 26, 7), E(x, y - 22, 18, 12)));
 }
 
 /** the man, on a field of 140 x 196, his boots at the foot of it.
- *  o: legs 'spread' | 'stand' | 'sit' | null, arms (ARMS, or his own points), eyes 'open' | 'dazed' | 'shut' | 'side',
- *  mouth 'smile' | 'o' | 'flat', glasses 'chest' | 'eyes' | 'aside' | null, hat, k (other colours) */
+ *  o: legs 'spread' | 'stand' | 'sit' | null, arms (ARMS, or his own points), eyes 'open' | 'dazed' | 'shut' | 'side' | 'left' | 'one',
+ *  mouth 'smile' | 'o' | 'flat', glasses 'chest' | 'eyes' | 'aside' | null, hat, thin (0 to 1: how much of his width is left, his knees together) */
 export function drawMan(g, o = {}) {
-  const { legs = 'stand', arms = ARMS.down, eyes = 'open', mouth = 'smile', glasses = 'chest', hat = true } = o,
-    k = { ...COAT, ...o.k },
+  const { legs = 'stand', arms = ARMS.down, eyes = 'open', mouth = 'smile', glasses = 'chest', hat = true, thin = 1 } = o,
+    k = COAT,
     body = legs === 'sit' ? 118 : 96,
     dy = body - 96,
     hy = body - 26;
@@ -198,20 +164,21 @@ export function drawMan(g, o = {}) {
   } else if (legs) {
     const wide = legs === 'spread';
     for (const s of [-1, 1]) {
+      const at = x => 70 + s * x * thin;
       piece(
         g,
         k.shorts,
         round(
           [
-            [70 + s * 4, 140],
-            [70 + s * 22, 140],
-            [70 + s * (wide ? 30 : 22), 172],
-            [70 + s * (wide ? 14 : 8), 172]
+            [at(4), 140],
+            [at(22), 140],
+            [at(wide ? 30 : 22), 172],
+            [at(wide ? 14 : 8), 172]
           ],
-          6
+          6 * thin
         )
       );
-      piece(g, k.boots, E(70 + s * (wide ? 24 : 15), 178, 11, 7));
+      piece(g, k.boots, E(at(wide ? 24 : 15), 178, 11, 7));
     }
   }
   piece(
@@ -219,10 +186,10 @@ export function drawMan(g, o = {}) {
     k.coat,
     round(
       [
-        [42, body],
-        [98, body],
-        [104, body + 50],
-        [36, body + 50]
+        [70 - 28 * thin, body],
+        [70 + 28 * thin, body],
+        [70 + 34 * thin, body + 50],
+        [70 - 34 * thin, body + 50]
       ],
       16
     )
@@ -235,38 +202,7 @@ export function drawMan(g, o = {}) {
     ink(g, k.lens, E(62, body + 20, 4, 4));
     ink(g, k.lens, E(78, body + 20, 4, 4));
   }
-  piece(g, k.skin, E(70, hy, 24, 24));
-  if (eyes === 'shut')
-    for (const x of [61, 79])
-      line(g, DARK, 2.6, [
-        [x - 5, hy + 1],
-        [x, hy + 4],
-        [x + 5, hy + 1]
-      ]);
-  else {
-    const dx = eyes === 'side' ? 6 : 0;
-    eye(g, 61 + dx, hy + 2, eyes === 'dazed' ? 2.6 : 3.6);
-    eye(g, 79 + dx, hy + 2, eyes === 'dazed' ? 2.6 : 3.6);
-  }
-  for (const x of [54, 86]) ink(g, 'rgba(240,120,150,.4)', E(x, hy + 11, 5, 3.5));
-  if (mouth === 'o') ink(g, DARK, E(70, hy + 14, 5, 6));
-  else
-    line(
-      g,
-      DARK,
-      2.4,
-      mouth === 'flat'
-        ? [
-            [63, hy + 15],
-            [77, hy + 15]
-          ]
-        : [
-            [63, hy + 13],
-            [70, hy + 16],
-            [77, hy + 13]
-          ]
-    );
-  if (hat) piece(g, k.hat, U(E(70, hy - 16, 26, 7), E(70, hy - 22, 18, 12)));
+  drawHead(g, 70, hy, { eyes, mouth, hat });
   if (glasses === 'eyes') {
     piece(g, k.glass, box(48, hy - 8, 92, hy + 12, 6));
     ink(g, k.lens, E(59, hy + 2, 7, 7));
@@ -278,378 +214,197 @@ export function drawMan(g, o = {}) {
   if (inFront) draw();
 }
 
-/* ---- behind his heap: a wider and taller field, with room over his head for his picture ---- */
-const PAD_X = 30,
-  PAD_Y = 100;
-/** a fir of three layers with a face in it: his costume for the wood. `legsOut`: his boots under it */
-function fir(g, face) {
-  for (const s of [-1, 1]) piece(g, COAT.boots, E(70 + s * 15, 178, 12, 8));
-  piece(g, '#7A4A32', box(56, 150, 84, 176, 4));
-  for (const [y, w, h, c] of [
-    [164, 66, 78, '#41663F'],
-    [108, 54, 78, '#4B7447'],
-    [40, 40, 72, '#577F50']
-  ])
-    piece(
-      g,
-      c,
-      P([
-        [70 - w, y],
-        [70, y - h],
-        [70 + w, y],
-        [70 + w * 0.6, y - 7],
-        [70 + w * 0.3, y + 3],
-        [70, y - 6],
-        [70 - w * 0.3, y + 3],
-        [70 - w * 0.6, y - 7]
-      ])
-    );
-  piece(g, COAT.skin, E(70, 72, 25, 23), 0.5);
-  features(g, 70, 70, face);
-}
-/** eyes and a mouth on their own, for a face that looks out of something */
-function features(g, x, y, { eyes = 'open', mouth = 'smile' }) {
-  if (eyes === 'shut')
-    for (const e of [-9, 9])
-      line(g, DARK, 2.6, [
-        [x + e - 5, y + 1],
-        [x + e, y + 4],
-        [x + e + 5, y + 1]
-      ]);
-  else for (const e of [-9, 9]) eye(g, x + e + (eyes === 'side' ? 6 : 0), y + 2, 4);
-  if (mouth === 'o') ink(g, DARK, E(x, y + 14, 5, 6));
-  else if (mouth !== 'none')
-    line(g, DARK, 2.4, [
-      [x - 7, y + 12],
-      [x, y + (mouth === 'flat' ? 12 : 15)],
-      [x + 7, y + 12]
-    ]);
-}
-/** out of the costume: long red underwear with white stripes, and a few twigs left on his head */
-const UNDER = { coat: '#D9685E', coat2: '#D9685E', shorts: '#D9685E' };
-function bare(g, o) {
-  drawMan(g, { glasses: null, hat: false, k: UNDER, over: true, ...o });
-  for (const y of [112, 124, 136])
-    line(g, '#FBF5EA', 4, [
-      [44, y],
-      [96, y]
-    ]);
-  for (const [x, y, r] of [
-    [58, 46, -0.5],
-    [71, 41, 0],
-    [84, 46, 0.5]
-  ])
-    piece(g, '#5C8D55', E(x, y, 5, 12, r), 0.5);
-}
-/** a cob of corn tied on his hat for a horn; `eaten`: only the cob is left */
-function cob(g, eaten) {
-  piece(g, eaten ? '#E9DDB8' : '#F2C230', C(70, 24, 70, -26, eaten ? 7 : 12, eaten ? 5 : 6));
-  if (!eaten)
-    for (let i = 0; i < 6; i++)
+/* ---- hiding, one way for each island. Every drawing has the same four frames, his eyes: to the right, to the left, shut,
+   and one eye open. He never dresses up: his coat and his boots are always to be seen, and mostly his face, that is the joke ---- */
+const EYES = ['side', 'left', 'shut', 'one'];
+const HIDES = {
+  // the corn: arms along his sides, as thin as he can, a cob on his hat
+  wei(g, eyes) {
+    drawMan(g, {
+      thin: 0.62,
+      eyes,
+      mouth: 'flat',
+      glasses: null,
+      arms: [
+        [
+          [54, 106],
+          [51, 138]
+        ],
+        [
+          [86, 106],
+          [89, 138]
+        ]
+      ]
+    });
+    piece(g, '#F2C230', C(70, 34, 70, -14, 11, 6));
+    for (let i = 0; i < 5; i++)
       line(g, '#D79B1E', 2, [
-        [60 + i, 20 - i * 8],
-        [80 - i, 16 - i * 8]
+        [59 + i, 26 - i * 9],
+        [81 - i, 22 - i * 9]
       ]);
-  piece(g, '#7FAA5A', U(E(58, 26, 7, 15, -0.5), E(82, 26, 7, 15, 0.5)));
-  // (the string under his chin)
-  line(g, '#C9445A', 3, [
-    [46, 62],
-    [56, 88],
-    [70, 94],
-    [84, 88],
-    [94, 62]
-  ]);
-}
-/** no hat: three hairs on a round head */
-const HAIRS = [-8, 0, 8];
-function bald(g, o) {
-  drawMan(g, { hat: false, ...o });
-  for (const x of HAIRS) piece(g, '#8A5E3A', C(70 + x * 0.6, 48, 70 + x * 1.5, 36, 2.6), 0.3);
-}
-/** cheeks full of candy floss, a pink ring round his mouth */
-function full(g, o) {
-  drawMan(g, o);
-  piece(g, '#F2B79C', U(E(48, 80, 13, 12), E(92, 80, 13, 12)), 0.4);
-  ink(g, 'rgba(244,130,170,.75)', E(70, 84, 11, 7));
-  ink(g, DARK, E(70, 84, 4, 2.6));
-}
-/** a great round lollipop on a thin stick, its middle at (x, y) */
-function lolly(g, x, y, r) {
-  piece(g, '#FBF5EA', C(x, y, x, 180, 4));
-  piece(g, '#F2779F', E(x, y, r, r));
-  for (let i = 0; i < 3; i++) ink(g, i % 2 ? '#F2779F' : '#FBF5EA', E(x, y, r * (0.75 - i * 0.24), r * (0.75 - i * 0.24)));
-}
-/** all of stone: the statue of a great explorer */
-const STONE = {
-  coat: '#C3C8CE',
-  coat2: '#AEB4BC',
-  skin: '#D6DADF',
-  hat: '#AEB4BC',
-  shorts: '#B7BDC4',
-  boots: '#9AA1AA',
-  glass: '#87909B',
-  lens: '#CFCBC0'
-};
-const stone = o => ({ k: STONE, eyes: 'shut', mouth: 'flat', ...o });
-const HERO = [
-    [
-      [46, 106],
-      [26, 124],
-      [42, 138]
-    ],
-    [
-      [94, 104],
-      [128, 82]
-    ]
-  ],
-  NOSE = [
-    HERO[0],
-    [
-      [94, 106],
-      [114, 112],
-      [82, 82]
-    ]
-  ],
-  DANCE = [
-    [
-      [46, 104],
-      [22, 70],
-      [54, 24]
-    ],
-    [
-      [94, 104],
-      [118, 70],
-      [86, 24]
-    ]
-  ],
-  STRONG = [
-    [
-      [46, 106],
-      [16, 104],
-      [22, 68]
-    ],
-    [
-      [94, 106],
-      [124, 104],
-      [118, 68]
-    ]
-  ],
-  SIPS = [
-    [
-      [46, 106],
-      [30, 118],
-      [48, 92]
-    ],
-    [
-      [94, 106],
-      [110, 118],
-      [92, 92]
-    ]
-  ],
-  PAT = [
-    [
-      [46, 106],
-      [26, 80],
-      [46, 48]
-    ],
-    [
-      [94, 106],
-      [114, 80],
-      [94, 48]
-    ]
-  ],
-  HUG = [
-    [
-      [46, 108],
-      [48, 128],
-      [66, 122]
-    ],
-    [
-      [94, 108],
-      [92, 128],
-      [76, 122]
-    ]
-  ];
-/** a man of snow: three balls, sticks, coals, and a carrot. `nose` */
-function snowman(g, { nose = true, ...face }) {
-  piece(g, '#8A6242', U(C(40, 112, 8, 84, 4, 3), C(18, 93, 8, 104, 3, 2)));
-  piece(g, '#8A6242', U(C(100, 112, 132, 84, 4, 3), C(122, 93, 132, 104, 3, 2)));
-  piece(g, '#F4F6F8', E(70, 150, 50, 38));
-  piece(g, '#FCFCFA', E(70, 108, 38, 32));
-  piece(g, '#FCFCFA', E(70, 66, 29, 27));
-  for (const y of [100, 116, 140]) ink(g, DARK, E(70, y, 4, 4));
-  piece(g, '#D9685E', U(E(70, 88, 28, 7), C(88, 90, 94, 116, 7)), 0.6);
-  features(g, 70, 60, { mouth: 'none', ...face });
-  if (face.mouth !== 'o')
-    for (const [x, y] of [
-      [58, 80],
-      [66, 83],
-      [74, 83],
-      [82, 80]
-    ])
-      ink(g, DARK, E(x, y, 2.2, 2.2));
-  piece(g, COAT.hat, U(E(70, 42, 28, 7), E(70, 35, 19, 13)));
-  if (nose)
-    piece(
-      g,
-      '#EE8A35',
-      P([
-        [68, 64],
-        [68, 77],
-        [110, 73]
-      ])
-    );
-}
-/** the snow off him, but for what lies on his hat and his shoulders */
-function snowy(g, o) {
-  drawMan(g, o);
-  piece(g, '#FCFCFA', U(E(70, 33, 17, 7), E(44, 100, 11, 6), E(96, 100, 11, 6)), 0.5);
-}
-
-const man = o => g => {
-  if (o.picture) unicornPicture(g, 70, -22, 124);
-  drawMan(g, o);
-};
-const POSES = {
-  jump: man({ legs: 'spread', arms: ARMS.up, mouth: 'o' }),
-  peek: man({ arms: ARMS.eyes, glasses: 'eyes' }),
-  aside: man({ arms: ARMS.aside, glasses: 'aside' }),
-  wave: man({ arms: ARMS.wave }),
-  show: man({ arms: ARMS.hold, over: true, picture: true }),
-  showSide: man({ arms: ARMS.hold, over: true, picture: true, eyes: 'side' }),
-  shrug: man({ arms: ARMS.shrug, mouth: 'flat' }),
-  // the wood: a fir
-  fir: g => fir(g, { eyes: 'shut' }),
-  firLook: g => fir(g, { eyes: 'side', mouth: 'flat' }),
-  firItch: g => fir(g, { eyes: 'shut', mouth: 'o' }),
-  bare: g => bare(g, { arms: ARMS.up, mouth: 'o' }),
-  bareHide: g => {
-    bare(g, { arms: null, eyes: 'side', mouth: 'flat' });
-    unicornPicture(g, 70, 128, 104);
-    for (const x of [18, 122]) piece(g, COAT.skin, E(x, 126, 8, 8));
+    piece(g, '#7FAA5A', U(E(58, 26, 7, 17, -0.4), E(82, 26, 7, 17, 0.4)));
   },
-  // the meadow: a horn
-  horn: g => {
-    drawMan(g, { arms: ARMS.shrug, mouth: 'smile' });
-    cob(g, false);
+  // the wood: a tree. His hands together over his head for its top
+  bos(g, eyes) {
+    drawMan(g, {
+      thin: 0.8,
+      eyes,
+      mouth: 'flat',
+      over: true,
+      arms: [
+        [
+          [50, 108],
+          [22, 74],
+          [62, 6]
+        ],
+        [
+          [90, 108],
+          [118, 74],
+          [78, 6]
+        ]
+      ]
+    });
   },
-  hornCall: g => {
-    drawMan(g, { arms: ARMS.up, eyes: 'shut', mouth: 'o' });
-    cob(g, false);
+  // the beach: a parasol beside a real one, in its colours, pulled down over his head: only his coat and his boots stick out.
+  // To peep with one eye he lifts it a little
+  strand(g, eyes) {
+    const GREEN = '#9ED9CF',
+      CREAM = '#FBF5EA',
+      up = eyes === 'one' ? 42 : 0,
+      TOP = [70, 2 - up],
+      // (the rim, from left to right: it hangs a little lower in the middle, as the real one seen from the front)
+      rim = [-56, -34, 18, 70, 122, 174, 196].map(x => [x, 102 - up - (((x - 70) / 126) ** 2) * 16]);
+    drawMan(g, {
+      thin: 0.62,
+      eyes,
+      mouth: 'flat',
+      glasses: null,
+      arms: [
+        [
+          [54, 106],
+          [51, 138]
+        ],
+        [
+          [86, 106],
+          [89, 138]
+        ]
+      ]
+    });
+    piece(g, CREAM, P([TOP, ...rim.slice().reverse()]));
+    for (const k of [0, 2, 4]) ink(g, GREEN, P([TOP, rim[k + 1], rim[k]]));
+    piece(g, '#A9764A', E(70, 1 - up, 5, 5), 0.5);
   },
-  hornUp: g => {
-    drawMan(g, { arms: ARMS.down, eyes: 'side', mouth: 'flat' });
-    cob(g, false);
+  // the village: one of the big paper flowers. His coat is the stalk
+  dorp(g, eyes) {
+    drawRing(g, 70, 66, 0.68, 0, { s: 0, c: 0, a: 0, l: 1 });
+    drawRing(g, 70, 66, 0.68, 1, { s: 1, c: 3, a: 0.2, l: 1 });
+    // (his arms flat along his sides, a leaf in each hand, as leaves on a stalk)
+    for (const s of [-1, 1])
+      piece(
+        g,
+        '#7FAA5A',
+        S([
+          [70 + s * 17, 147],
+          [70 + s * 30, 124],
+          [70 + s * 60, 112],
+          [70 + s * 48, 138]
+        ])
+      );
+    drawMan(g, {
+      thin: 0.62,
+      eyes,
+      glasses: null,
+      arms: [
+        [
+          [54, 106],
+          [51, 138]
+        ],
+        [
+          [86, 106],
+          [89, 138]
+        ]
+      ]
+    });
   },
-  hornAside: g => {
-    drawMan(g, { arms: ARMS.aside, glasses: 'aside' });
-    cob(g, false);
+  // the castle: a clipped bush in a pot, a ball of box on his hat and on each hand
+  kasteel(g, eyes) {
+    drawMan(g, {
+      thin: 0.8,
+      eyes,
+      mouth: 'flat',
+      glasses: null,
+      arms: [
+        [
+          [50, 106],
+          [12, 104]
+        ],
+        [
+          [90, 106],
+          [128, 104]
+        ]
+      ]
+    });
+    const ball = (x, y, r) => {
+      piece(g, '#4F7A55', E(x, y, r, r));
+      ink(g, '#79A077', U(E(x - r * 0.3, y - r * 0.4, 4, 2.4, 0.5), E(x + r * 0.4, y + 2, 4, 2.4, -0.4)));
+    };
+    ball(70, 18, 22);
+    ball(-6, 82, 21);
+    ball(146, 82, 21);
+    piece(g, '#C77B52', P([[38, 142], [102, 142], [94, 190], [46, 190]]));
+    piece(g, '#D98F63', P([[32, 130], [108, 130], [106, 146], [34, 146]]));
   },
-  eaten: g => {
-    drawMan(g, { arms: ARMS.down, eyes: 'side', mouth: 'flat' });
-    cob(g, true);
-  },
-  eatenCall: g => {
-    drawMan(g, { arms: ARMS.up, eyes: 'shut', mouth: 'o' });
-    cob(g, true);
-  },
-  // the beach: his hat has gone
-  bald: g => bald(g, { arms: ARMS.aside, glasses: 'aside' }),
-  pat: g => bald(g, { arms: PAT, mouth: 'o', over: true }),
-  baldShrug: g => bald(g, { arms: ARMS.shrug, eyes: 'side', mouth: 'flat' }),
-  // the candy island: he eats what he hides behind
-  sip: g => {
-    drawMan(g, { arms: SIPS, eyes: 'shut', over: true });
-    piece(g, '#F4A6C4', U(E(60, 88, 15, 12), E(80, 87, 15, 13), E(70, 80, 14, 9)));
-  },
-  full: g => full(g, { arms: ARMS.down, eyes: 'side' }),
-  fullOh: g => full(g, { arms: ARMS.up }),
-  thin: g => {
-    drawMan(g, { arms: null, eyes: 'shut', glasses: null });
-    lolly(g, 70, 74, 21);
-    for (const a of HUG) arm(g, COAT, a);
-  },
-  thinPeek: g => {
-    drawMan(g, { arms: null, eyes: 'side', glasses: null });
-    lolly(g, 52, 74, 21);
-    for (const a of HUG) arm(g, COAT, down(a, 0).map(([x, y]) => [x - 10, y]));
-  },
-  // the castle: a statue
-  hero: man(stone({ arms: HERO })),
-  heroLook: man(stone({ arms: HERO, eyes: 'side' })),
-  heroNose: man(stone({ arms: NOSE, eyes: 'open', mouth: 'o', over: true })),
-  dance: man(stone({ arms: DANCE, legs: 'stand' })),
-  strong: man(stone({ arms: STRONG, legs: 'spread' })),
-  // the snow
-  snowman: g => snowman(g, { eyes: 'open' }),
-  snowLook: g => snowman(g, { eyes: 'side' }),
-  snowShut: g => snowman(g, { eyes: 'shut' }),
-  snowOh: g => snowman(g, { eyes: 'open', mouth: 'o', nose: false }),
-  snowJump: g => snowy(g, { legs: 'spread', arms: ARMS.up, mouth: 'o' }),
-  snowShow: g => {
-    unicornPicture(g, 70, -22, 124);
-    snowy(g, { arms: ARMS.hold, over: true });
-  },
-  joy: g => snowy(g, { legs: 'spread', arms: ARMS.up, eyes: 'shut' }),
-  snowWave: g => snowy(g, { arms: ARMS.wave }),
-  cold: g => snowy(g, { arms: HUG, eyes: 'shut', mouth: 'flat', over: true })
-};
-const NAMES = Object.keys(POSES);
-/** the drawing of a pose, by its name */
-export const manFrame = name => NAMES.indexOf(name);
-export const WATCHMAN = {
-  w: 200,
-  h: 196 + PAD_Y,
-  frames: NAMES.length,
-  still: true,
-  size: (1.15 * (196 + PAD_Y)) / 196,
-  does: NAMES,
-  draw(g, f) {
-    g.save();
-    g.translate(PAD_X, PAD_Y);
-    POSES[NAMES[f]](g);
-    g.restore();
+  // the snow: a penguin among the penguins, his arms flat along his sides and only his hands sticking out, a white bib and a
+  // paper beak on a string (how he waddles: watcher.js)
+  sneeuw(g, eyes) {
+    for (const s of [-1, 1]) piece(g, COAT.skin, E(70 + s * 33, 139, 7, 4.5, s * 0.3));
+    drawMan(g, {
+      thin: 0.85,
+      eyes,
+      glasses: null,
+      mouth: 'none',
+      arms: null
+    });
+    for (const s of [-1, 1]) piece(g, COAT.coat2, C(70 + s * 23, 107, 70 + s * 27, 134, 4.5));
+    piece(g, '#FCF8F1', E(70, 122, 21, 25), 0.6);
+    line(g, '#C9445A', 2, [
+      [47, 76],
+      [93, 76]
+    ]);
+    piece(g, '#EE8A35', P([[60, 76], [80, 76], [70, 94]]), 0.7);
   }
 };
-
-/** his hat with a crab under it, on its way: 0 a hat, 1 and 2 legs under it, 3 claws up */
-export const HATCRAB = {
-  w: 90,
-  h: 70,
-  frames: 4,
-  size: 0.42,
-  thing: true,
-  does: ['a hat', 'walk', 'walk', 'claws'],
-  draw(g, f) {
-    if (f) {
-      const sw = f === 1 ? 4 : -4;
-      for (const s of [-1, 1]) {
-        for (const i of [0, 1, 2]) piece(g, '#D9573F', C(45 + s * (10 + i * 7), 44, 45 + s * (16 + i * 10) + sw * (i % 2 ? 1 : -1), 60, 3.4), 0.4);
-        if (f === 3) piece(g, '#E8694F', U(C(45 + s * 24, 46, 45 + s * 34, 30, 3.5), E(45 + s * 34, 22, 7, 8)));
-      }
-      piece(g, '#E8694F', E(45, 48, 22, 9));
-      for (const s of [-1, 1]) eye(g, 45 + s * 8, 50, 3.4);
+const PAD_X = 72,
+  PAD_Y = 68,
+  // (how tall he is beside the girls, as he was when he fell out of a tree)
+  TALL = 1.15,
+  // (on these islands a little taller: among the big flowers he was the smallest)
+  TALLER = { dorp: 1.22 };
+// (the islands where his way of hiding is chosen; on the others he still sits behind his heap)
+const CHOSEN = ['dorp', 'bos', 'wei', 'strand', 'sneeuw'];
+/** his card for island `kind`, or null where he only sits behind his heap */
+export const hidingMan = kind =>
+  CHOSEN.includes(kind) && {
+    w: 140 + 2 * PAD_X,
+    h: 196 + PAD_Y,
+    frames: EYES.length,
+    still: true,
+    size: (TALL * (TALLER[kind] || 1) * (196 + PAD_Y)) / 196,
+    does: EYES,
+    draw(g, f) {
+      g.save();
+      g.translate(PAD_X, PAD_Y);
+      HIDES[kind](g, EYES[f]);
+      g.restore();
     }
-    const y = f ? 0 : 12;
-    piece(g, COAT.hat, U(E(45, 38 + y, 34, 8), E(45, 28 + y, 23, 16)));
-  }
-};
-/** the carrot, fallen in the snow */
-export const NOSE_CARROT = {
-  w: 70,
-  h: 40,
-  frames: 1,
-  size: 0.17,
-  thing: true,
-  draw(g) {
-    piece(
-      g,
-      '#EE8A35',
-      P([
-        [12, 12],
-        [12, 28],
-        [60, 22]
-      ])
-    );
-  }
+  };
+/** behind a heap: 0 his binoculars at his eyes, 1 to the side */
+export const PEEKING = {
+  w: 140,
+  h: 196,
+  frames: 2,
+  still: true,
+  size: TALL,
+  does: ['peek', 'aside'],
+  draw: (g, f) => drawMan(g, f ? { arms: ARMS.aside, glasses: 'aside' } : { arms: ARMS.eyes, glasses: 'eyes' })
 };

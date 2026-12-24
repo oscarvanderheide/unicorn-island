@@ -1400,6 +1400,7 @@ export default {
       {
         y: H_GRASS,
         bunch,
+        taken: 1, // (the birdwatcher, who pretends to be a flower: paper.js `WATCH`)
         first: {
           0: 'eigen|7.6.0.100|1.3.0.100|3',
           2: 'eigen|0.1.0.110|5.7.10.110|1.3.0.90|0',

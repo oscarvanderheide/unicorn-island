@@ -73,6 +73,7 @@ export const WORLDS = [
     'kersthuis',
     'kat',
     'raket',
+    'palm',
     'maan',
     'duikboot',
     'diepzee',
@@ -661,6 +662,8 @@ export function sneeuwLand() {
  *  flying unicorn gets here; set-raket.js). Made at its real size, and inside the sea's reach that the other islands
  *  already ask for, so the waves need no more room */
 ORIGIN.raket = [70, -55];
+/** the palm island: far south, at the west end of the row of sandbanks by the candy island; only by boat (set-palm.js) */
+ORIGIN.palm = [60, 82];
 /** the moon: a room far beside the world, seen from the side (set-maan.js); the rocket goes there and back */
 ORIGIN.maan = [-460, 640];
 

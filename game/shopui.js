@@ -30,7 +30,7 @@ export const PAGES = [
       'onesiekonijn',
       'onesiedraak'
     ],
-    rewards: ['verband', 'kerstpak']
+    rewards: ['verband', 'kerstpak', 'piraat']
   },
   { tab: 'feesthoed', ids: ['kroon', 'strik', 'krans', 'hoed', 'feesthoed', 'muts', 'kattenoren', 'heksenhoed'], rewards: ['pet'] },
   { tab: 'toverstaf', ids: ['ketting', 'sjaal', 'knuffel', 'ballon', 'beer', 'toverstaf', 'vleugels', 'vlinder', 'cape'], rewards: [] }

@@ -1756,6 +1756,11 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     make('pinguin4', CARDS5.pinguin, 'mother'),
     make('pinguinkuiken', CARDS5.pinguinkuiken, 'chick')
   ];
+  // (for the man who hides among them, watcher.js: who is outdoors and on the snow, and the ground they wander on)
+  S.shared.penguins = {
+    flock: () => flock.filter(p => !p.inside && !p.joke && p.f.g.visible && ['wait', 'walk'].includes(p.mode)).map(p => p.f),
+    area: [...at([area[0], area[1]]), ...at([area[2], area[3]])]
+  };
   const mother = flock[3],
     chick = flock[4],
     // (a hand's breadth further out than the doorway: right in it they stood inside the wall, and never got away)
@@ -1809,7 +1814,7 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
   /** how much somebody at x, z would stand in front of or behind the others (0: not at all) */
   const crowd = (f, x, z) => {
     let n = 0;
-    for (const o of [...flock.map(q => q.f), S.girl, S.uni]) {
+    for (const o of [...flock.map(q => q.f), S.girl, S.uni, S.shared.mingler]) {
       if (!o || o === f || !o.g.visible || o.away || (o === chick.f && f === mother.f)) continue;
       const dx = Math.abs(o.x - x) / 0.62,
         dz = Math.abs(o.z - z) / 0.42;

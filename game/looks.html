@@ -33,6 +33,7 @@ for (const body of ['meisje', 'jongen']) for (const who of ['anna', 'fenna']) {
 { const r = row('met bril, en met dingen van het kraampje aan');
   const wears = [{}, { dress: 'onesie' }, { dress: 'jurkregenboog', head: 'kroon' }, { dress: 'jurkblauw', head: 'hoed', back: 'vleugels' }, { dress: 'jurkgeel', neck: 'ketting', hand: 'knuffel', head: 'strik' }];
   for (const style of STYLES) box(r, style, ...wears.flatMap((wear, i) => ['side', 'front', 'back'].map(view => one(i % 2 ? 'fenna' : 'anna', { style, body: i > 2 ? 'jongen' : 'meisje', bril: true, skin: 'bruin', hair: 'zwart' }, { view, wear }, .28)))); }
+{ const r = row('de piraat uit de kist'); for (const [who, body] of [['anna', 'meisje'], ['fenna', 'meisje'], ['fenna', 'jongen'], ['anna', 'jongen']]) box(r, who + ' ' + body, ...[...POSES, ['side', 'up', 0], ['front', 'bedL', 0]].map(([view, pose, f]) => one(who, { body }, { view, pose, f, wear: { dress: 'piraat' } }))); }
 { const r = row('in bed en op het kussen'); for (const style of STYLES) box(r, style, ...['bedL', 'napR'].map(pose => one('anna', { style, skin: 'honing', hair: 'rood' }, { pose }, .3))); }
 window.__bad = bad; window.__ready = true;
 </script>

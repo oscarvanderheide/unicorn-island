@@ -29,34 +29,44 @@ export function islets(S, [bx, bz]) {
     g.add(slab(blob(0, 0, 1.5, 1.25, 860 + i, 32, 0.06), 0, 0.14, paper('#ffe8b6'), whiteEdge));
     return g;
   });
-  const [palm, rock, light, sand] = islands;
-  // A bent palm and a brass-bound chest. Its lid turns around the back edge.
-  box(palm, -0.69, 0.75, -0.29, 0.17, 1.65, 0.17, '#ac7050').rotation.z = -0.19;
-  for (let i = 0; i < 7; i++) {
-    const crown = put(palm, new THREE.Group(), -0.54, 1.54, -0.29);
-    crown.rotation.y = (i * 2 * Math.PI) / 7;
-    const leaf = put(
-      crown,
-      new THREE.Mesh(new THREE.OctahedronGeometry(1), paper(i % 2 ? '#60aa85' : '#8fc578')),
-      0.48,
-      0.07,
-      0
-    );
-    leaf.scale.set(0.69, 0.09, 0.24);
-    leaf.rotation.z = i % 2 ? 0.24 : -0.28;
+  const [clam, rock, light, sand] = islands;
+  // A giant shell, lying shut: its upper half turns up around the hinge at the back, and the rainbow is inside.
+  const trunk = put(clam, new THREE.Group(), 0, 0, 0.1);
+  const lid = put(trunk, new THREE.Group(), 0, 0.47, -0.5);
+  // (a fan of seven rounded ribs, from the hinge at (0, 0) to the front)
+  const fan = (R, w) => {
+    const pts = [[-0.2 * w, 0]];
+    for (let i = 0; i <= 56; i++) {
+      const u = i / 56,
+        a = Math.PI * (1.02 - 1.04 * u),
+        r = R * (0.93 + 0.08 * Math.abs(Math.sin(u * Math.PI * 7))) * (0.72 + 0.28 * Math.sin(a));
+      pts.push([Math.cos(a) * r * w, 0.12 + Math.max(0, Math.sin(a)) * r]);
+    }
+    pts.push([0.2 * w, 0]);
+    return pts;
+  };
+  const shell = (g, y, t, c, k = 1, w = 0.98) =>
+    put(g, slab(fan(1.12 * k, w), 0, t, paper(c), paper(c)), 0, y, 0.06 * (1 - k));
+  const low = put(trunk, new THREE.Group(), 0, 0, -0.5);
+  shell(low, 0.1, 0.1, '#d97f93', 0.72);
+  shell(low, 0.2, 0.1, '#e98fa8', 0.9);
+  shell(low, 0.27, 0.07, '#fff3f0');
+  lid.position.y = 0.28;
+  shell(lid, 0.07, 0.07, '#f7b9cf');
+  shell(lid, 0.15, 0.08, '#ee9dbb', 0.86);
+  shell(lid, 0.23, 0.08, '#f7b9cf', 0.68);
+  shell(lid, 0.3, 0.07, '#ee9dbb', 0.46);
+  // (its ribs, on the inside of the upper half: they fan out from the hinge once it stands open)
+  for (let i = 1; i < 7; i++) {
+    const a = Math.PI * (1.02 - (1.04 * i) / 7),
+      R = 1.0 * (0.72 + 0.28 * Math.sin(a)),
+      x = (Math.cos(a) * R * 0.98) / 2,
+      z = 0.12 + (Math.max(0, Math.sin(a)) * R) / 2,
+      rib = box(lid, x, -0.008, z, Math.hypot(2 * x, 2 * (z - 0.12)) * 0.86, 0.02, 0.035, '#fbd9e6');
+    rib.rotation.y = -Math.atan2(z - 0.12, x);
   }
-  const trunk = put(palm, new THREE.Group(), 0.43, 0, 0.19);
-  const lid = put(trunk, new THREE.Group(), 0, 0.47, -0.36);
-  box(trunk, 0, 0.23, 0, 1.19, 0.46, 0.74, '#ae653c');
-  box(lid, 0, 0.14, 0.36, 1.19, 0.28, 0.74, '#cc8154');
-  const brass = '#ffd467';
-  for (const x of [-0.43, 0.43]) {
-    box(trunk, x, 0.23, 0, 0.11, 0.48, 0.77, brass);
-    box(lid, x, 0.14, 0.36, 0.11, 0.3, 0.77, brass);
-  }
-  box(lid, 0, 0.03, 0.75, 0.21, 0.23, 0.05, brass);
   const colors = ['#f47396', '#ffab5c', '#ffe06f', '#85dfaa', '#74cfee', '#c09bf4'];
-  for (let i = 0; i < 6; i++) box(trunk, -0.45 + i * 0.18, 0.47, 0.03, 0.18, 0.04, 0.57, colors[i]);
+  for (let i = 0; i < 6; i++) box(trunk, -0.4 + i * 0.16, 0.285, 0.02, 0.16, 0.04, 0.5, colors[i]);
   doll(rock, 'zeehond', 1.22, -0.37, 0.1);
   const pup = doll(rock, 'zeehond', 0.7, 0.58, 0.36, 1);
   const tower = (y, r1, r2, h, c) =>
