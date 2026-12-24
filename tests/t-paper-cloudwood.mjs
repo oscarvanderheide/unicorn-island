@@ -55,6 +55,23 @@ export default async function (t) {
   const fill = async n => {
     for (let i = 0; i < 60 && (await q()).n < n; i++) (await t.ev(`__p.toyDo('wolkenbos', 'get')`), await t.sleep(250));
   };
+  if (process.env.PART === 'friends') {
+    // (only who else can hang from them: her sister, the baby who will not come down, a lamb)
+    await fill(3);
+    ok(await until(z => z.riders.some(r => r[3]), 15000), 'her sister comes');
+    await t.sleep(2500);
+    await shot('f1-her-sister');
+    await t.ev(`__p.toyDo('wolkenbos', 'tie', 'zus', 6)`);
+    ok(await until(z => z.riders.some(r => r[3] && r[2] > 1)), 'and hangs from six');
+    await shot('f2-sister-hangs');
+    const uni = (await q()).riders[1][0];
+    ok(await t.ev(`__p.toyDo('wolkenbos', 'tie', '${uni}', 4)`) !== false, 'the baby gets four');
+    ok(await until(z => z.riders[1][2] > 1), 'and hangs');
+    await shot('f3-baby-hangs');
+    console.log('riders', JSON.stringify((await q()).riders));
+    console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
+    return;
+  }
   await fill(6);
   ok(await until(z => Math.abs(z.up - 0.5) < 0.06), 'six: just off the ground');
   await shot('5-six');
