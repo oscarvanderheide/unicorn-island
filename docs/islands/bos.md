@@ -21,14 +21,14 @@ Bubble = what is in the thought bubble.
    lost its strings. *Bubble, the harpist (when she comes to him or taps him): his harp whole again.* She plays the five
    coloured toadstools of the ring, each gives a string, and he plays. His
    music opens the way but wakes no tree: the first two only stir. From there to the beech runs a **lane of thirteen sleeping pines**
-   (`boslane.js`), left and right in turn like the teeth of a zip, so close that they make one roof. Each, the first too, sleeps until the girls are right before it, then stands up with
+   (`boslane.js`), left and right in turn like the teeth of a zip, each slumped right across the way with its top in the grass, so there is no way through to be seen. Each, the first too, sleeps until the girls are nearly at it, then stands up with
    the next notes of his tune and its bluebells, and the last one opens on the clearing. Her sister walks along and runs ahead
    to the beech at the end. While the lane sleeps it lies in the dark. Each pine
    that stands up is lit from within and little warm lights wind up out of the grass into its crown, so behind the girls it is lit and
    before them dark. At the last one a shiver runs down all the pines, the lights fly over the girls' heads into the beech, and the day
-   comes back. It happens once; what stands stays up, saved tree by tree. The camera looks along the way: low and
-   close behind them the first time, higher from the same side ever after, both ways, and never with a pine before her.
-   **A tap on the lane is on or back**, whatever is under the finger (`steer`): four taps from the glade to the clearing. The wood beside
+   comes back. It happens once; what stands stays up, saved tree by tree. The lane is one even, gentle curve, and the camera looks exactly along it from right behind her: low and
+   close the first time, higher from the same side ever after, both ways, and never with a pine before her.
+   **A tap on the lane is on or back**, whatever is under the finger (`steer`): three or four taps from the glade to the clearing, and from the clearing a tap on the lane's mouth takes her in. The wood beside
    it opens only once the whole lane stands, or she walks round the sleepers. The lane ends five steps before the
    clearing, and from outside it a standing pine lets a tap through to the ground behind: nearer, they stood before the ways to the cave and
    the treehouse. A tap on one of the

@@ -22,7 +22,7 @@ export default async function (t) {
     await t.sleep(2500);
     const pl = await t.ev(`__p.places('bos')`),
       // (to the treehouse through the fawn's glade)
-      glade = to === 'oak' ? [pl.orchard, [pl.orchard[0] + 2.5, pl.orchard[1] + 0.6], [pl.oak[0] - 4.6, pl.oak[1] - 2.1]] : [],
+      glade = to === 'oak' ? [pl.orchard, [pl.orchard[0] + 2.5, pl.orchard[1] + 0.6], [(pl.orchard[0] + pl.oak[0] - 2.1) / 2, (pl.orchard[1] + pl.oak[1] - 1.5) / 2], [pl.oak[0] - 4.6, pl.oak[1] - 2.1]] : [],
       way = [...WAYS[to], ...glade, pl[to]],
       end = way.at(-1);
     let n = 0,
@@ -42,7 +42,7 @@ export default async function (t) {
       await until('!__p.info().girl.walking && !__p.info().target', 6);
       const now = await t.ev('__p.info().girl.slice(0, 2)');
       console.log(to, n + 1, 'tap', Math.round(a), Math.round(b), 'from', x.toFixed(1), z.toFixed(1), 'to', now.map(v => v.toFixed(1)).join());
-      if (n < 5) await t.shot(`tmp-shots/tap-${to}-${n + 1}.png`);
+      if (n < 5 || n > 14) await t.shot(`tmp-shots/tap-${to}-${n + 1}.png`);
     }
     assert(n < (to === 'oak' ? 21 : 9), `${to}: ${n} taps, still ${far.toFixed(1)} away`);
     console.log('ok', to, n, 'taps');

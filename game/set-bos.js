@@ -377,11 +377,12 @@ export default {
       [
         [
           M([6.4, 5.6]),
-          M([6.3, 4.0]),
-          W([7.2, -33.9]),
-          W([5.6, -36]),
-          W([3.4, -37.6]),
-          W([1, -38.8]),
+          // (one even, gentle curve all the way: the camera looks along it from right behind her)
+          W([8.16, -29.88]),
+          W([6.58, -32.59]),
+          W([4.73, -35.04]),
+          W([2.61, -37.24]),
+          W([0.24, -39.2]),
           W([-2.4, -40.9])
         ],
         1.9
@@ -1294,33 +1295,14 @@ export default {
     const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f]);
     // The bells lead from the sleeping pines to the beech.
     const BLUES = (() => {
-      // (six, either side of the way, each between two pairs of pines, on the side where the low camera behind the girls
-      // does not come by: it went right over one, a black curl across the whole picture)
-      const pts = [],
-        lens = [];
-      for (let s = LANE.s0 - 1.5; s < LANE.s1 + 1; s += 0.3) {
-        const [x, z] = LANE.at(s),
-          y = LANE.yaw(s);
-        for (let d = 4.5; d <= 8; d += 0.5) lens.push([x + Math.sin(y) * d, z + Math.cos(y) * d]);
-      }
-      const room4 = ([x, z]) => Math.min(...lens.map(q => Math.hypot(q[0] - x, q[1] - z)));
+      // (six along the lane, each right across the way from a pine, so in the gap between two on its own side: clear of the
+      // trunks and of the low camera behind the girls)
+      const pts = [];
       for (let k = 0; k < 6; k++) {
-        let s = (LANE.pairs[Math.floor(k * 2.2)].s + LANE.pairs[Math.floor(k * 2.2) + 1].s) / 2;
-        for (let i = 0; i < OUT.length - 1; i++) {
-          const [a, b2] = [OUT[i], OUT[i + 1]],
-            l = Math.hypot(b2[0] - a[0], b2[1] - a[1]);
-          if (s > l && i < OUT.length - 2) {
-            s -= l;
-            continue;
-          }
-          const d = [(b2[0] - a[0]) / l, (b2[1] - a[1]) / l],
-            [l1, l2] = (k % 2 ? [-1.55, 1.55] : [1.55, -1.55]).map(side => [
-              a[0] + d[0] * s - d[1] * side,
-              a[1] + d[1] * s + d[0] * side
-            ]);
-          pts.push(room4(l1) > 0.9 || room4(l1) >= room4(l2) ? l1 : l2);
-          break;
-        }
+        const i = Math.floor(k * 2.2),
+          { s, trees } = LANE.pairs[i],
+          p = LANE.at(s);
+        pts.push([2 * p[0] - trees[0][0], 2 * p[1] - trees[0][1]]);
       }
       for (const index of [1, 2, 6, 9]) {
         for (const [f, side] of [

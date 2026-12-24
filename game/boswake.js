@@ -83,15 +83,15 @@ const PINE_TIERS = (() => {
   }
   return out;
 })();
-/** the bent spine for `bend` (1 asleep): it leans a little from the foot and turns more and more towards the top, so
- *  the trunk curves and the crown droops over. Returns where a point on the upright pine's middle line lies, and its turn */
+/** the bent spine for `bend` (1 asleep): it leans from the foot and turns on evenly, so it lies slumped over
+ *  the way with its top nearly in the grass at the other side. Returns where a point on the upright pine's middle line lies, and its turn */
 function spineOf(bend) {
   const STEP = 2,
     spine = [[0, 0, 0]];
   for (let s = STEP; s <= PINE_LEN + 40; s += STEP) {
     const [x, y] = spine.at(-1),
       k = Math.min(1, s / PINE_LEN),
-      a = bend * (0.42 * k + 1.1 * k * k - 0.42 * k * k * k);
+      a = bend * (0.42 + 2.1 * k);
     spine.push([x + Math.sin(a) * STEP, y - Math.cos(a) * STEP, a]);
   }
   return s => spine[Math.min(spine.length - 1, Math.max(0, Math.round(s / STEP)))];
