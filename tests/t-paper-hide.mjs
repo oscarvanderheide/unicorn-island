@@ -1,6 +1,5 @@
-// Hide and seek in the forest's clearing (game/crossing.js): a round in every place, or in those of AT=0,3,7. While she
-// counts, nobody sees her sister go into her place; the wrong place leaves her seeking; her place gives its sign after ten
-// seconds; and she is found there. SWAP=1: the other girl counts.
+// Hide and seek in the forest's clearing (game/crossing.js): a round in every place, or in those of AT=0,3,7. Her
+// sister runs off to her place; the wrong place leaves her seeking; her place gives its sign soon; and she is found there. SWAP=1: the other girl counts.
 //   AT=<places> node cdp.mjs tests/t-paper-hide.mjs
 import assert from 'node:assert/strict';
 

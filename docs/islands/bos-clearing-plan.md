@@ -36,6 +36,8 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 
 ## 3. Hide and seek
 
+(As planned it was too hard for four and seven. How it works now: [bos.md](bos.md), "Hide and seek".)
+
 - **Now:** a tap on the beech, she counts to ten, and the camera comes closer. But bushes left and right are still in the picture, and all five hiding places are the same bush.
 - **Counting:** closer, until only the trunk is behind her. Then slowly back to a clearing where nothing moves.
 - **Four kinds of places,** each with a small sign of its own (see the picture): in a leaf pile, up in the beech, behind a pine, in the hollow log. The pile has two places and there are three pines, so it stays a search. The pines are on the west side, away from the birdwatcher.

@@ -3,15 +3,15 @@
 // orchard and the oak all start at one round place now: an old silver beech at its back, a signpost on a ring of trodden
 // earth where three of the ways meet, six berry plants in small groups at its rim and the wood's pines round it. It is where hide and seek is played:
 //   a tap on the beech   she walks up to it and her sister comes running. She turns her back to the trunk, her hands over
-//                        her eyes, and counts (ten notes, a paper number floating up with each), the camera so close that
-//                        her sister runs out of the picture past us; where to, nobody sees
-//   then                 the picture opens on a clearing where nothing moves. She is in one of four kinds of places: under a
-//                        heap of leaves, up in the beech, behind a pine, in the fallen log. After ten seconds the place gives
-//                        a sign for a second now and then, more often when the girl is near, and never a clearer one: the
-//                        heap trembles and a tuft of hair sticks out, two feet dangle out of the crown and a leaf falls, she
-//                        leans out beside the pine, her shoes slide out of the log. A tap on a place (or a walk through a
-//                        heap): she looks. The wrong one answers too: leaves fly, a bird flutters out of the pine, a beetle
-//                        walks out of the log. The right one: her sister jumps up laughing (a coin, the first time)
+//                        her eyes, and counts (ten notes, a paper number floating up with each), all of it in the picture.
+//                        Her sister runs off towards the place she has in mind: which side she leaves by is the first clue
+//   then                 the picture opens on the whole clearing. She is under a heap of leaves, up in the beech, behind a
+//                        pine, the hollow stump, the big fern or the thin post of the signpost, or in the fallen log. Right
+//                        away and every few seconds her place gives a sign: the heap trembles and a tuft of hair sticks out,
+//                        two feet dangle out of the crown, she leans out beside the pine, looks over the fern. After a while
+//                        she stays half out, giggling. A tap on a place (or a walk through a heap): she looks. The wrong one
+//                        answers too: leaves fly, a bird flutters out of the pine, a beetle walks out of the log. The right
+//                        one: her sister jumps up laughing (a coin, the first time)
 //   again                her sister waits by the beech a while: a tap on the beech and she hides somewhere else, never twice
 //                        running in the same kind of place. Walk off and she runs home
 // The signpost is one card cut like the rest (STYLE.md): four boards with pictures, no words, pointing the way the paths go:
@@ -222,6 +222,87 @@ const SIGN0 = [
   ['dorp', 1, 0.26]
 ];
 export const WEGWIJZER = { w: 220, h: 310, draw: drawWegwijzer, frames: 1, size: 1.75, thing: true };
+
+/* ---------------- two places to hide behind ---------------- */
+/** a hollow stump, cut long ago: roots, a pale ring round a dark hole, moss on its side */
+const STUMP = {
+  w: 200,
+  h: 130,
+  draw(g) {
+    piece(
+      g,
+      '#7d5a40',
+      P([
+        [40, 34],
+        [160, 34],
+        [164, 88],
+        [192, 122],
+        [150, 116],
+        [126, 126],
+        [98, 114],
+        [70, 126],
+        [48, 115],
+        [8, 122],
+        [36, 88]
+      ])
+    );
+    for (const [x, y0, y1] of [
+      [62, 58, 100],
+      [92, 62, 92],
+      [122, 60, 104],
+      [146, 56, 88]
+    ])
+      line(g, '#64452f', 4, [
+        [x, y0],
+        [x + 3, y1]
+      ]);
+    piece(g, '#e6c392', E(100, 34, 62, 19), 0.6);
+    ink(g, '#c79c67', E(100, 34, 50, 14));
+    ink(g, '#4a3427', E(100, 35, 37, 10));
+    lumps(g, '#89a653', [
+      [44, 52, 15],
+      [54, 68, 12],
+      [40, 78, 10]
+    ]);
+  }
+};
+/** a big old fern: broad fronds arching out from one foot */
+const BIGFERN = {
+  w: 260,
+  h: 180,
+  draw(g) {
+    const frond = (x, y, w, col) => {
+      const [fx, fy] = [130, 174],
+        mid = [(fx + x) / 2, Math.min(fy, y) + (fy - y) * 0.22],
+        at = t => [
+          (1 - t) ** 2 * fx + 2 * t * (1 - t) * mid[0] + t * t * x,
+          (1 - t) ** 2 * fy + 2 * t * (1 - t) * mid[1] + t * t * y
+        ],
+        rim = [];
+      for (const side of [1, -1])
+        for (let k = 0; k <= 9; k++) {
+          const t = (side > 0 ? k : 9 - k) / 9,
+            [px, py] = at(t),
+            [qx, qy] = at(Math.min(1, t + 0.02)),
+            [bx, by] = at(Math.max(0, t - 0.02)),
+            l = Math.hypot(qx - bx, qy - by),
+            u = side * w * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.88)) * (k % 2 ? 1 : 0.72);
+          rim.push([px - ((qy - by) / l) * u, py + ((qx - bx) / l) * u]);
+        }
+      piece(g, col, P(rim), 0.6);
+      line(g, 'rgba(240,250,210,.35)', 2.5, [at(0.12), at(0.5), at(0.92)]);
+    };
+    frond(66, 26, 20, '#4c7550');
+    frond(196, 24, 20, '#4c7550');
+    frond(130, 12, 22, '#557f55');
+    frond(12, 82, 19, '#5f8a57');
+    frond(248, 80, 19, '#5f8a57');
+    frond(38, 134, 17, '#719a60');
+    frond(222, 134, 17, '#719a60');
+    frond(96, 62, 18, '#719a60');
+    frond(166, 64, 18, '#6a9560');
+  }
+};
 
 /* ---------------- the numbers she counts ---------------- */
 // (Oscar, 2026-12-22: "there's counting in letters from 1 to 10. use the same style that is used for the z's when they are
@@ -611,6 +692,7 @@ export function crossing(S, c, SP, mid, spots, ways) {
   // a board is a way: a tap on it and she sets off down that path (it stands before the ways to the cave and the treehouse,
   // and a tap on those only made it wobble)
   sign.onTap = hit => {
+    if (me.mode === 'seek') return look(hides.indexOf(signPlace));
     signWob = 1;
     sfx.click();
     const v = hit?.uv ? ((1 - hit.uv.y) * WEGWIJZER.h - 62) / 55 : 0,
@@ -788,12 +870,14 @@ export function crossing(S, c, SP, mid, spots, ways) {
     kind: 'beech',
     x: cx,
     z: cz,
+    // (round behind the trunk and up)
+    run: [cx + 0.1, cz - 0.85],
     spot: SPOT,
     to: BESIDE,
     put(q, out) {
       q.x = cx + 0.8;
       q.z = cz - 0.05;
-      q.lift = 2.3 - out * 0.42;
+      q.lift = 2.3 - out * 0.72;
       q.lean = 0;
     },
     sign() {
@@ -815,11 +899,13 @@ export function crossing(S, c, SP, mid, spots, ways) {
       kind: 'log',
       x,
       z,
+      // (to its open end)
+      run: [END + 0.2, z + 0.4],
       spot: [x + 0.75, z + 0.75],
       to: [x + 0.2, z - 0.3],
       // (lying in it, her feet to its open end; found, she jumps up behind it)
       put(q, out) {
-        q.x = END - 0.16 + out * 0.46;
+        q.x = END - 0.16 + out * 0.7;
         q.z = z - 0.05;
         q.lift = 0.1;
         q.lean = Math.PI / 2 + out * Math.sin(me.t * 14) * 0.03;
@@ -837,6 +923,94 @@ export function crossing(S, c, SP, mid, spots, ways) {
         beetle.home = [END - 0.1, z + 0.14];
       }
     };
+  };
+
+  // behind something that stands on the grass by itself: her eyes come up over it
+  const behindPlace = (kind, card, run) => {
+    const { x, z, top } = card,
+      side = x < mx ? 1 : -1;
+    return {
+      kind,
+      x,
+      z,
+      run: [x, z - 0.4],
+      spot: [x + side * 1.05, z + 0.3],
+      to: [x + side * 0.35, z - 0.45],
+      put(q, out) {
+        q.x = x;
+        q.z = z - 0.38;
+        q.lift = top - q.H - 0.1 + out * 0.52;
+        q.lean = 0;
+      },
+      sign() {
+        card.shake(0.6);
+        sfx.rustle();
+      },
+      touch() {
+        card.shake(1);
+        sfx.rustle();
+      },
+      miss: () => card.miss()
+    };
+  };
+  // the thin post of the signpost hides next to nothing of her: the easy one, and the joke
+  const signPlace = {
+    kind: 'sign',
+    x: sign.x,
+    z: sign.z,
+    run: [sign.x, sign.z - 0.45],
+    spot: [sign.x - 1.05, sign.z + 0.3],
+    to: [sign.x + 0.55, sign.z - 0.3],
+    put(q, out) {
+      q.x = sign.x + out * 0.28;
+      q.z = sign.z - 0.4;
+      q.lift = q.lean = 0;
+    },
+    sign() {
+      signWob = 0.6;
+      sfx.giggle();
+    },
+    touch() {
+      signWob = 1;
+      sfx.click();
+    },
+    miss: () => S.confetti(sign.x, groundAt(sign.x, sign.z) + 1.7, sign.z, ['#fbf7ee', '#9fd3dc'], 5, undefined, 1.6)
+  };
+  /* the two that stand there for it: a hollow stump and a big fern */
+  const covers = [];
+  const coverCard = (D, height, [px, pz], r, name, onTap, miss) => {
+    const [x, z] = S.at([px, pz]),
+      g = new THREE.Group();
+    g.position.set(px, groundAt(x, z), pz);
+    g.userData.live = true;
+    S.root.add(g);
+    const turn = new THREE.Group();
+    g.add(turn);
+    turn.add(standCard(D, height));
+    S.solid({ x: px, z: pz, r });
+    let wob = 0;
+    const c = {
+      x,
+      z,
+      top: height,
+      miss: () => miss(x, z),
+      shake: k => (wob = Math.max(wob, k)),
+      step(dt) {
+        wob = Math.max(0, wob - dt * 2.2);
+        g.rotation.z = Math.sin(wob * 26) * 0.05 * wob;
+        const [ax, az] = S.camAt();
+        turn.rotation.y = Math.atan2(ax - x, az - z) * 0.85;
+      }
+    };
+    S.tap(g, onTap, name);
+    covers.push(c);
+    return c;
+  };
+  const tapCover = kind => () => {
+    const i = hides.findIndex(h => h.kind === kind);
+    if (me.mode === 'seek') return look(i);
+    hides[i].touch();
+    hides[i].miss();
   };
 
   function start() {
@@ -904,8 +1078,9 @@ export function crossing(S, c, SP, mid, spots, ways) {
         if (b.kind !== 'beech') girl.face = girl.x < b.x ? 1 : -1;
         b.touch();
         if (i === me.at) return find();
-        // not here: something else comes out, and somewhere her sister giggles
+        // not here: something else comes out, and her sister giggles and shows where she is
         b.miss();
+        me.peekT = 1.5;
         setTimeout(() => me.mode === 'seek' && sfx.giggle(), 700);
       },
       0.6
@@ -923,12 +1098,27 @@ export function crossing(S, c, SP, mid, spots, ways) {
     sign,
     /** where her sister may hide: pines (S.pine's own, so each can be tapped and shaken by itself), the leaf heaps
      *  (leafpile.js: which ones, and where), the log (owlseek.js cover), and always the beech's crown */
-    hideIn({ pines, leaves, heaps, log }) {
+    hideIn({ pines, leaves, heaps, log, stump, fern }) {
       hides = [
         ...pines.map(pinePlace),
         ...heaps.map(([i, at]) => heapPlace(leaves, i, at)),
         crownPlace,
-        logPlace(log)
+        logPlace(log),
+        behindPlace(
+          'stump',
+          coverCard(STUMP, 0.82, stump, 0.42, 'holle-stronk', tapCover('stump'), (x, z) => {
+            beetleT = 4.2;
+            beetle.home = [x + 0.45, z + 0.2];
+          })
+        ),
+        behindPlace(
+          'fern',
+          coverCard(BIGFERN, 0.95, fern, 0.4, 'grote-varen', tapCover('fern'), (x, z) => {
+            S.confetti(x, groundAt(x, z) + 0.9, z, ['#f2c94c', '#f3a6c0', '#9fd3dc'], 6, undefined, 1.6);
+            sfx.flutter ? sfx.flutter() : sfx.peep();
+          })
+        ),
+        signPlace
       ];
     },
     /** a tap on the log: while she seeks she looks into it (true), else it is a seat */
@@ -972,6 +1162,7 @@ export function crossing(S, c, SP, mid, spots, ways) {
     step({ dt }) {
       tree.step(dt);
       for (const b of plants) b?.step(dt);
+      for (const c of covers) c.step(dt);
       // (while she seeks, a tap on one of those pines looks behind it; else it is a tree like the others)
       hides.forEach((b, i) => b.t && (b.t.onShake = me.mode === 'seek' ? () => look(i) : null));
       if (beetleT > 0) {
@@ -1057,10 +1248,14 @@ export function crossing(S, c, SP, mid, spots, ways) {
         });
         me.out = 0;
         if (!me.gone && me.t > 0.9) {
-          // off she runs, past the camera, always the same way whatever place she has in mind; once nothing of her is in
-          // the picture she is in it
-          run(z, cx + 2.6, cz + 5, dt, 3.6);
-          if (me.t > 1.6 && !seen(z.x, z.y || 0, z.z) && !seen(z.x, (z.y || 0) + 0.6, z.z) && !seen(z.x, (z.y || 0) + z.H, z.z)) {
+          // off she runs towards her place, so a child sees which way; out of the picture or there, she is in it
+          const b = hides[me.at],
+            there = run(z, ...(b.run || b.to), dt, 3.6);
+          if (
+            there ||
+            (me.t > 1.6 && !seen(z.x, z.y || 0, z.z) && !seen(z.x, (z.y || 0) + 0.6, z.z) && !seen(z.x, (z.y || 0) + z.H, z.z))
+          ) {
+            if (there) b.sign();
             me.gone = true;
             z.walking = false;
             z.view = 'front';
@@ -1077,7 +1272,7 @@ export function crossing(S, c, SP, mid, spots, ways) {
           sfx.chime();
           me.mode = 'seek';
           me.t = 0;
-          me.peekT = 10;
+          me.peekT = 1.2;
         }
       } else if (me.mode === 'seek') {
         const b = hides[me.at];
@@ -1086,11 +1281,15 @@ export function crossing(S, c, SP, mid, spots, ways) {
         me.peekT -= dt;
         if (me.peekT <= 0 && me.peek <= 0) {
           me.peek = 1;
-          me.peekT = Math.hypot(girl.x - b.x, girl.z - b.z) < 3 ? 4 : 8;
+          me.peekT = 3.6;
           b.sign();
         }
-        if (me.peek > 0) me.peek = Math.max(0, me.peek - dt * 0.8);
-        me.out = me.peek > 0 ? Math.min(1, Math.sin((1 - me.peek) * Math.PI) * 1.4) : 0;
+        if (me.peek > 0) me.peek = Math.max(0, me.peek - dt * 0.45);
+        me.out = me.peek > 0 ? Math.min(1, Math.sin((1 - me.peek) * Math.PI) * 1.6) : 0;
+        // (not found for a while: she stays half out, too curious to keep hidden)
+        me.out = Math.max(me.out, 0.75 * Math.max(0, Math.min(1, (me.t - 16) / 1.5)));
+        // (the whole clearing in the picture, every place in it)
+        if (Math.hypot(girl.x - mx, girl.z - mz) < 7.5) S.lens({ az: mz + 1.3, span: 12.8, tall: 8, rise: 0.42, fx: 0.3, fz: 0.1, dof: 0.1, range: 9 });
         // (she walks right into the heap her sister is under)
         if (girl.walking && b.inside?.(girl)) return find();
         // she walked off: her sister gives up and runs home

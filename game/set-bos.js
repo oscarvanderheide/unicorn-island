@@ -1278,7 +1278,11 @@ export default {
       leaves,
 // (two places in the wide heap: its left and its right half)
       heaps: [-1.15, 1.15].map(dx => [3, [LEAFY[0][0] + dx, LEAFY[0][1]]]),
-      log: hoots.covers[OWL_HIDES.findIndex(q => q[2] === 'log')]
+      log: hoots.covers[OWL_HIDES.findIndex(q => q[2] === 'log')],
+      // (the stump of a tree that stood at the clearing's south-west rim, and a big fern in the wood's edge between the
+      // heap and the lane: either side of the open grass, both clear of the ways)
+      stump: [CR[0] - 4.6, CR[1] + 2.6],
+      fern: [CR[0] + 1.9, CR[1] + 3.2]
     });
     // The owl's hiding tree keeps its own tap.
     const wood = woodland(
