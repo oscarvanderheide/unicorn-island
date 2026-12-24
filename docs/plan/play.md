@@ -75,9 +75,9 @@ A running gag: one man in a green coat who tries to hide on every island, and do
   a trick or a story of his own per island made him cheesy.
 - **How he hides belongs to the island** and is plain at a glance: a pose and at most a thing or two from that very spot
   (`HIDES` in `watchercards.js`; where, `WATCH` in `paper.js`). He stands among what he pretends to be, never on a way or in the
-  middle of ground she uses.
+  middle of ground she uses. He need not be seen whole: partly behind something is better, as long as his face shows.
   - **Meadow**: in the corn, at the back rim of the round clearing, arms along his sides, as thin as he can, a cob on his hat.
-  - **Forest**: among the pines behind the beech's clearing, a tree, his hands together over his head for its top.
+  - **Forest**: in between the pines behind the beech's clearing, one of them partly in front of him, a tree, his hands together over his head for its top.
   - Elsewhere, until his way of hiding there is chosen: behind a heap of that island's own stuff, with his binoculars.
 - **What he does**: he looks left and right whether anybody sees him. When she comes close he shuts his eyes, so nobody can. A
   tap: he peeps with one eye and shuts it again, the same everywhere. Nothing counts him, nothing is saved, the story does not need him.
