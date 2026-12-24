@@ -36,6 +36,7 @@ import { playTable } from './play-table.js';
 import { forestLife } from './forest-life.js';
 import { woodland } from './woodland.js';
 import { gnomeTower } from './gnometower.js';
+import { tidyGnomes } from './tidygnomes.js';
 import { TRAIL, mockTrail, mockArea, mockRing } from './trailmock.js';
 import { crossing } from './crossing.js';
 import { picnic } from './picnic.js';
@@ -722,7 +723,7 @@ export default {
       )
     );
     // the first one she meets hops and flies off when tapped, nothing more (Oscar, 2026-12-23)
-    const firstBeetle = ladybug(S, 4, BR[0] - 3.2, BR[1] - 4.4, 0.72);
+    const firstBeetle = ladybug(S, 4, BR[0] - 3.4, BR[1] - 5.7, 0.72);
     const theTree = treehouse(S, tx, tz); // the big oak and its treehouse (treehouse.js)
     // a tree each for the squirrel and the woodpecker away from the oak (planted first, so no pine grows into them)
     const cabinTree = S.lollipop(ax + 2.12, az + 1.56, H_GRASS, 0.7, '#7fa676', '#a3c08c', 480, 1.5);
@@ -1262,16 +1263,14 @@ export default {
       schurker: rubber(S, live.zwijn, BOARTREE, () => theShroom.state().digging)
     };
     const theShroom = mushroom(S, live.zwijn);
-    // leaf piles at the forest's entrance, on the open lawn where the bridge from the village lands (Oscar 2026-12-17: "put
-    // them at the forest entrance though thats a nicer place", now the basket and the sticks are gone from there). They
-    // were on the picnic's lawn and in the fawn's orchard first; pines in front hid them elsewhere. One each side of the way
-    // up from the bridge, a few steps in from the shore. Walk into one and the leaves fly (leafpile.js)
+    // the leaves, each heap by its number: 0 the tidy gnomes', on the open lawn west of the way up from the bridge
+    // (tidygnomes.js), 1 the hedgehog's, 2 the old beech's
+    const TIDYHEAP = [BR[0] - 1.9, BR[1] - 3.0];
     const leaves = leafPiles(
       S,
       [
-        // (well up from the shore: Oscar, "dont put the leaves so close to the water")
-        [BR[0] + 1.4, BR[1] - 2.6, 46],
-        [BR[0] - 1.5, BR[1] - 3.0, 44],
+        // (well up from the shore)
+        [...TIDYHEAP, 90, 1.5],
         // (the hedgehog's heap in its nook, higher and wider: it dives under it, woodland.js)
         [...HEAP, 40, 1.35],
         // the old beech's own, on its clearing: a wide one to run through
@@ -1285,7 +1284,7 @@ export default {
       pines: hidePines,
       leaves,
 // (two places in the wide heap: its left and its right half)
-      heaps: [-1.15, 1.15].map(dx => [3, [LEAFY[0][0] + dx, LEAFY[0][1]]]),
+      heaps: [-1.15, 1.15].map(dx => [2, [LEAFY[0][0] + dx, LEAFY[0][1]]]),
       log: hoots.covers[OWL_HIDES.findIndex(q => q[2] === 'log')],
       // (the stump of a tree that stood at the clearing's south-west rim, and a big fern in the wood's edge between the
       // heap and the lane: either side of the open grass, both clear of the ways)
@@ -1302,9 +1301,10 @@ export default {
         heapAt: HEAP,
         perchTree: cabinTree,
         leaves,
-        heap: 2
+        heap: 1
       }
     );
+    const tidy = tidyGnomes(S, { leaves, heap: 0, at: TIDYHEAP, wide: 1.5, ground: riseAt });
     const gnomes = gnomeTower(S, {
       homes: GNOMES,
       // (where the tower stands: beside her as she comes in, else further back or west)
@@ -1428,6 +1428,7 @@ export default {
         smiles(e.dt);
         wood.step(e);
         gnomes.step(e);
+        tidy.step(e);
         leaves.step(e);
         hoots.step(e);
         cross.step(e);
@@ -1465,6 +1466,7 @@ export default {
         vuurvliegjes: glow,
         woodland: wood,
         kabouters: gnomes,
+        opruimkabouters: tidy,
         bladeren: leaves,
         playTable: table,
         bugs,

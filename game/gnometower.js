@@ -18,11 +18,11 @@ const GNOMES = [
   { size: 0.45, hat: '#7FA8D2', coat: '#CF6F5A', beard: '#7A5A3E', braids: true },
   { size: 0.36, hat: '#ED80AB', coat: '#83B767', beard: '#F4ECDC' }
 ];
-const TALL = 178, // a gnome's drawing, feet to tip, in units
+export const TALL = 178, // a gnome's drawing, feet to tip, in units
   SHOULDER = 114, // how high the next one stands on him: on his squashed hat
   HEAD = 90; // where a hat's card starts
 
-const body = (o, up) => ({
+export const body = (o, up) => ({
   w: 120,
   h: 122,
   draw(g) {
@@ -71,7 +71,7 @@ const body = (o, up) => ({
     g.restore();
   }
 });
-const hat = (col, flat) => ({
+export const hat = (col, flat) => ({
   w: 104,
   h: 104,
   draw(g) {

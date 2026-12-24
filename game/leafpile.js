@@ -148,6 +148,31 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
       }
       return n;
     },
+    /** heap i's own leaves lying within r of x, z skitter back into it (a gnome's rake: tidygnomes.js); gives how many */
+    sweep(i, x, z, r) {
+      let n = 0;
+      for (const l of leaves) {
+        if (l.pile !== i || l.flying || l.back || Math.hypot(l.x - x, l.z - z) > r) continue;
+        if (Math.hypot(l.x - l.home.x, l.z - l.home.z) < 0.05) continue;
+        l.back = { x: l.x, z: l.z, y: l.y, rz: l.rz, t: -R() * 0.3, d: 0.6 + R() * 0.5 };
+        n++;
+      }
+      return n;
+    },
+    /** the leaf of heap i nearest x, z that lies outside it, for which ok(x, z) holds: [x, z], or null */
+    stray(i, x, z, ok = () => true) {
+      let best = null,
+        bd = 1e9;
+      for (const l of leaves) {
+        if (l.pile !== i || l.flying || l.back || inHeap(l, heaps[i])) continue;
+        const d = Math.hypot(l.x - x, l.z - z);
+        if (d < bd && ok(l.x, l.z)) [best, bd] = [[l.x, l.z], d];
+      }
+      return best;
+    },
+    /** how many of heap i's leaves are in the air, and how many on their way back */
+    aloft: i => leaves.filter(l => l.pile === i && l.flying).length,
+    coming: i => leaves.filter(l => l.pile === i && l.back).length,
     /** heap i trembles (something is hiding in it) or lies still; `at`: only round that spot */
     shiver(i, on, at = null) {
       heaps[i].shiver = on ? 1 : 0;
