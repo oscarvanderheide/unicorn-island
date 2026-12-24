@@ -170,6 +170,24 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
     return { m, x, y, z, s, dip: 0 };
   });
 
+  // a bank of pale clouds that comes up behind the trees when she walks in, and sinks away when she goes: the wood is a quiet place
+  // of its own, without the houses and the maypole behind it. It rises along when she goes up
+  const bank = [
+    [-5.6, 3.3, 0],
+    [0.2, 3.7, -0.35],
+    [6.0, 3.4, -0.1]
+  ].map(([dx, high, dz], i) => {
+    const m = standCard({ ...CLOUD, draw: g => CLOUD.draw(g, i % 2) }, high, 2);
+    m.userData.walkIn = m.userData.live = true;
+    m.castShadow = false;
+    m.material.color.set(['#f3dbe6', '#ece0f3', '#f6e0e4'][i]);
+    m.position.set(mid[0] + dx, -high, mid[1] - 4.35 + dz);
+    m.visible = false;
+    root.add(m);
+    return m;
+  });
+  let banked = 0;
+
   /* ---- the balloons: a fixed number, used again and again ---- */
   const hitGeo = new THREE.CircleGeometry(0.5, 12),
     hitMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }),
@@ -360,7 +378,31 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
         const f = r.f,
           extra = r === her && lambIs === 'with',
           n = lift(f) + (extra ? lift(lamb) : 0);
-        r.h = rise(r.h, hangs(r.w + (extra ? WEIGHT.lam : 0), n, k0(f)), dt);
+        const was = r.h;
+        let to = hangs(r.w + (extra ? WEIGHT.lam : 0), n, k0(f));
+        // (the baby has once hung up there: she kicks and flaps and will not come down, for a good while)
+        if (f === S.uni) {
+          if (n >= r.w && was > 0.3) ((r.will = 5), (r.top = to));
+          else if (r.will > 0) {
+            r.will -= dt;
+            to = Math.max(to, Math.min(r.top, was) * k0(f));
+          }
+          f.kicks = r.will > 0 && n < r.w;
+          if (f.kicks) f.lean = Math.sin(time * 14) * 0.12;
+          else if (r.kicked) f.lean = 0;
+          r.kicked = f.kicks;
+        }
+        r.h = rise(was, to, dt);
+        // (sinking onto one of the lower clouds she comes to rest on it, till she walks off)
+        if (r === her)
+          for (const c of sky.slice(0, -1)) {
+            const [px, pz] = S.at([c.x, c.z]),
+              top = c.y + c.s * 0.55 - (S.heightAt(f.x, f.z) || 0);
+            if (Math.hypot(f.x - px, f.z - pz) > 1.0 || was < top - 0.12 || r.h >= top) continue;
+            if (!c.rests) ((c.dip = 1), sfx.hop());
+            c.rests = 0.3;
+            r.h = top;
+          }
         const bob = r.h > 0.02 ? Math.sin(time * 1.7 + r.w) * 0.05 * Math.min(1, r.h) : 0;
         if (r.h > 0 || f.airs?.ballon) airUp(f, 'ballon', r.h ? r.h + bob : 0);
       }
@@ -370,7 +412,15 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
       her.had = with_(girl).length > 0;
 
       /* the lamb */
+      const inWood = S.where() === 'regenboog' && Math.hypot((girl.x - mx) / rx, (girl.z - mz) / rz) < 1.05;
+      banked += Math.sign((inWood ? 1 : 0) - banked) * Math.min(dt / 1.6, Math.abs((inWood ? 1 : 0) - banked));
+      bank.forEach((m, i) => {
+        const e = banked * banked * (3 - 2 * banked);
+        m.visible = banked > 0.01;
+        m.position.y = -3.6 + e * 4.5 + her.h * 0.75 + Math.sin(time * 0.4 + i * 2) * 0.05;
+      });
       for (const c of sky) {
+        c.rests = Math.max(0, (c.rests || 0) - dt);
         c.dip = Math.max(0, c.dip - dt * 1.4);
         c.m.position.y = c.y + Math.sin(time * 0.7 + c.x) * 0.06 - Math.sin(c.dip * Math.PI) * 0.14;
       }

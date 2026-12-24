@@ -1096,6 +1096,8 @@ export default {
     wood.also([
       [S.uni, WEIGHT.uni],
       [live.lollyslak.f, WEIGHT.slak],
+      [lambs[0], WEIGHT.lam],
+      [lambs[1], WEIGHT.lam],
       [cake.bear, WEIGHT.beer]
     ]);
     const drumKit = drums(S, DRUMS[0], H_GRASS, DRUMS[1], live.papegaai);
@@ -1457,17 +1459,17 @@ export default {
         // the cloud wood: wide and low, a little up into the trees; when she hangs from her balloons it goes up with her
         {
           name: 'wolkenbos',
-          zone: [-27, 8.8, -14.4, 15.4],
-          ax: -20.2,
-          az: 13.2,
+          zone: [-27, 8.8, -14.4, 14.9],
+          ax: -21.0,
+          az: 13.6,
           fx: 0.45,
-          fz: 0.3,
+          fz: 0.55,
           lag: 0.8,
-          span: 13.4,
+          span: 12.6,
           tall: 9,
-          rise: 0.14,
-          riseTall: 0.22,
-          ly: 1.45,
+          rise: 0.24,
+          riseTall: 0.3,
+          ly: 1.35,
           fy: 1,
           near: NEAR,
           side: SIDE,
