@@ -18,7 +18,8 @@ export default async function (t) {
     await t.sleep(1500);
     ok(await until('!!window.__p', 30), 'the very start');
     await t.sleep(5500);
-    const r = await film(t, { every: 0.45, n: 42, crop: [265, 0, 220, 170], cols: 7, scale: 1 });
+    await t.sleep(700); await t.shot(name('dream-0')); await t.sleep(1500); await t.shot(name('dream-1')); await t.sleep(600);
+    const r = await film(t, { every: 0.45, n: 24, crop: [265, 0, 220, 170], cols: 7, scale: 1 });
     await r.save(name('dream'));
   }
   if (has('light')) {

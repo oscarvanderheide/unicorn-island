@@ -193,7 +193,7 @@ export function dream(S, at, heads = null) {
   const egg = S.figure('droomei', HATCHEGG),
     baby = S.figure('droomeenhoorn', FIGS.baby),
     [wx, wz] = S.at([at[0], at[2]]),
-    BABY = 0.86, // (as big as the one that looks out of the shell)
+    BABY = 0.92, // (as big as the one that looks out of the shell)
     // when it knocks for the first time, when she is out, when the cloud folds up
     KNOCK = 1.7,
     OUT = KNOCK + SHOWS.dream.out,
@@ -213,7 +213,7 @@ export function dream(S, at, heads = null) {
     f.z = wz + 0.08;
     f.thing = true;
   }
-  egg.g.scale.setScalar(1.45);
+  egg.g.scale.setScalar(1.75);
   baby.g.scale.setScalar(BABY);
   const glow = f => {
     if (f.mat.emissiveMap !== f.mat.map) {
@@ -247,7 +247,7 @@ export function dream(S, at, heads = null) {
       t = 0;
       done = fn;
       popped = false;
-      egg.g.scale.setScalar(1.45);
+      egg.g.scale.setScalar(1.75);
       hatch.clear();
       hatch.set('whole');
       g.visible = true;
@@ -265,7 +265,7 @@ export function dream(S, at, heads = null) {
       if (t >= KNOCK && t - dt < KNOCK && !hatch.on()) hatch.start('dream');
       hatch.step(dt);
       egg.x = wx;
-      egg.floatY = egg.y = at[1] - 0.56;
+      egg.floatY = egg.y = at[1] - 0.6;
       if (t >= OUT && !popped) {
         popped = true;
         hatch.set('empty');
@@ -273,7 +273,7 @@ export function dream(S, at, heads = null) {
       }
       const q = popped ? Math.min(1, (t - OUT) / 0.55) : 0,
         left = 1 - Math.max(0, Math.min(1, (t - OUT - 0.45) / 0.5)); // (the empty shell folds away behind her)
-      egg.g.scale.setScalar(1.45 * Math.max(0.01, left));
+      egg.g.scale.setScalar(1.75 * Math.max(0.01, left));
       egg.g.visible = k > 0.6 && left > 0.02;
       baby.g.visible = popped && k > 0.6;
       baby.with = egg;
