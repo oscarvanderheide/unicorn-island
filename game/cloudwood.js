@@ -486,10 +486,14 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
         m.visible = banked > 0.01;
         m.position.y = -4.6 + e * 5.4 + her.h * 0.12 + Math.sin(time * 0.4 + i * 2) * 0.05;
       });
+      // (the lamb down and she gone from the wood: its empty cloud drifts up and away, or it hangs over the sea in every wide picture;
+      // back in the wood it comes down again)
+      const off = lambIs === 'home' ? 1 - banked : 0;
       for (const c of sky) {
         c.rests = Math.max(0, (c.rests || 0) - dt);
         c.dip = Math.max(0, c.dip - dt * 1.4);
-        c.m.position.y = c.y + Math.sin(time * 0.7 + c.x) * 0.06 - Math.sin(c.dip * Math.PI) * 0.14;
+        c.m.position.y = c.y + Math.sin(time * 0.7 + c.x) * 0.06 - Math.sin(c.dip * Math.PI) * 0.14 + 9 * off * off;
+        c.m.visible = off < 0.99;
       }
       if (lambIs === 'up') {
         lamb.x = nx;

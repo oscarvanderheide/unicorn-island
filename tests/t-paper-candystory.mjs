@@ -310,7 +310,7 @@ export default async function (t) {
   await shot('7-back-at-the-table');
 
   /* ---- the paper works ---- */
-  await walk([[-9.6, 17.6], [-6, 19.4], [-1, 19.4], [3, 20.6], [7.6, 19.2], [11.6, 13.6], [12.6, 9.8], P.paint], 1.3);
+  await walk([[-9.6, 17.6], [-6, 19.4], [-1, 19.4], [3, 20.6], [8.6, 17.4], [11.6, 13.6], [12.6, 9.8], P.paint], 1.3);
   const C = [P.paint[0] + 4, P.paint[1] - 0.2];
   for (const [x, z] of [
     [-2.4, 1.0],
@@ -340,7 +340,7 @@ export default async function (t) {
     [
       [12.6, 9.4],
       [11.6, 13.6],
-      [7.6, 19.2],
+      [8.6, 17.4],
       [3, 20.6],
       [-1, 19.4]
     ],
