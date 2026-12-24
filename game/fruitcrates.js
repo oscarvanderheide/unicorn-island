@@ -1,4 +1,4 @@
-// The two fruit crates by the village's mud tub, one of apples and one of pears: "they are our source of fruit" (Oscar,
+// The two fruit crates by the village's brook, one of apples and one of pears: "they are our source of fruit" (Oscar,
 // 2026-12-23). A finger takes a piece out; a tap and the front drops open and all of it rolls out over the lawn ("we should be
 // able to open the apple crate always"). Full again once nobody is looking. (They came with the juice press, which is gone.)
 // In its crate fruit is a real ball in one upright plane (rolling.js); outside it is loose fruit (loosefruit.js).
@@ -12,7 +12,7 @@ const box = (w, h, d, m) => {
 };
 const R = RUN.r;
 
-/** o: { y: the ground, fruit (loosefruit.js), feed(): what she holds goes in the tub, false when her hands are empty } */
+/** o: { y: the ground, fruit (loosefruit.js), feed(): what she holds goes in the brook, false when her hands are empty } */
 export function fruitCrates(S, o) {
   const { sfx } = S,
     { y, fruit } = o,
@@ -209,4 +209,25 @@ export function fruitCrates(S, o) {
       }
     }
   };
+}
+
+/** a crate like those two with a fixed front, for other things to stand in: its middle at (x, z), `w` wide */
+export function woodCrate(S, x, y, z, w) {
+  const g = new THREE.Group(),
+    slat = paper('#e2c98a'),
+    slat2 = paper('#c9a960'),
+    D = 0.36,
+    put = (m, px, py, pz) => {
+      m.position.set(px, py, pz);
+      g.add(m);
+    };
+  g.position.set(x, y, z);
+  put(box(w, 0.04, D, slat2), 0, 0.03, 0);
+  for (const s of [-1, 1]) put(box(0.04, 0.34, D, slat2), (s * w) / 2, 0.17, 0);
+  put(box(w, 0.34, 0.03, slat2), 0, 0.17, -D / 2);
+  for (const k of [0, 1]) put(box(w + 0.04, 0.11, 0.03, slat), 0, 0.1 + k * 0.135, D / 2);
+  for (const s of [-1, 1]) put(box(0.07, 0.28, 0.02, slat2), s * (w / 2 - 0.05), 0.17, D / 2 + 0.022);
+  S.root.add(g);
+  S.wall(x, z, w / 2 + 0.05, D / 2 + 0.03);
+  return g;
 }

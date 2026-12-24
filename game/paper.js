@@ -2854,9 +2854,9 @@ const sfx = {
     noise(1.3, 0.035, 900);
   },
   // a knock on a tin bucket (sandkids.js)
-  bonk(v = 1) {
-    tone(310, 0.42, 'sine', 0.1 * v, 0.86);
-    tone(742, 0.3, 'triangle', 0.045 * v, 0.95);
+  bonk(v = 1, p = 1) {
+    tone(310 * p, 0.42, 'sine', 0.1 * v, 0.86);
+    tone(742 * p, 0.3, 'triangle', 0.045 * v, 0.95);
     noise(0.04, 0.05 * v, 1500);
   },
   // a stiff little step of a robot

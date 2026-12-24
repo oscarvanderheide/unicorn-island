@@ -1,10 +1,31 @@
-# The village's mud kitchen: design (2026-12-23) and what is built
+# The village's mud kitchen and the brook's pool: what is built, and what was turned down
+
+## Built (2026-12-24): throwing things in the brook, and a small mud kitchen
+
+Oscar: "yeah i like throwing things in the brook. great idea. so we need some crates with things to throw in. we should also be able to throw
+in animals lol. they need to get out themselves. i did like the mud kitchen though and we do have some space so perhaps we can keep it in a
+different way where it is just a thing with several fixed interactions maybe."
+
+- **One thing to do, and it answers at once.** A tap on anything in a crate and she throws it in; a finger carries it and lets it go or flicks
+  it. What she holds (a flower, fruit) goes in with a tap on the water. Out again by finger, onto the grass. A finger through the water pulls it along.
+- **In the water** (`game/brookplay.js`, drawings `brookcards.js`): stones sink with rings, the duck squeaks, the ball skims, flowers give off
+  their colour and colours mix, fruit bobs. All of it drifts under the footbridge and out to sea; the crates fill again by themselves.
+- **Animals** (`brookAnimals`): the orchard's sheep and hen (a tap: she lifts it over her head and throws; or by finger) and the village's dog
+  (finger only, its tap stays its own). Each swims to the orchard's bank, climbs out, shakes itself dry in its own way and walks home.
+- **The mud kitchen** (`game/mudkitchen.js`): old planks, at the girls' size. Four parts, each answers a tap by itself, no order: pans ring,
+  the spoon whirls the mud, the oven bakes a mud cake (another each time; it can be thrown in and melts), the hedgehog sleeps in the cupboard.
+- **Where, and why:** the brook is widened to about 3 at the orchard so that what floats is seen. Kitchen and crates stand in one row on
+  the bank, the kitchen at the west end: at the east end it hid the footbridge. She stands between the row and the water.
+- Test: `tests/t-dorp-throwin.mjs` (`ONLY=tap,colour,held,fruit,sheep,hen,dog,far,kitchen`).
+
+# Before that
+
 
 Oscar, of the juice press: "it looks really low effort. the interaction feels kinda meh ... i want something open ended
 play. my kids like mixing ingredients together. a witch pot doesnt really fit the style of the starting island". Of three
 ideas he took this one: "yeaah mud kitchen sounds great". It took the place of the press, its trough and its funnel.
 
-## Rethink (2026-12-24, drawings, waiting for Oscar)
+## Rethink (2026-12-24, drawings)
 
 Oscar, of the tub in the game: "hmm not nice. feels really out of place such a large tub. we need to rethink. take a step back. mud
 kitchen is nice but not in this way". The mistake: the tub was made as big as a finger needs, not as big as a thing in that garden is.
@@ -27,14 +48,14 @@ tapped goes in it (six at most); a tap on the bowl tips it all in. Without the b
 bleeds its colour, and ends in the cake; the ball does not fit and lies on top. Stirring works anywhere over the kitchen.
 
 **Turned down** (Oscar, 2026-12-24): "not really feeling the open endedness. feels very arranged and difficult for girls to understand. maybe mud
-kitchen too tricky." A chain of steps is a recipe, not open play. Proposed instead, no answer yet: throwing things in the brook (one action that
-answers at once: floating, sinking, flowers colouring the water). The tub stays in the game until Oscar decides.
+kitchen too tricky." A chain of steps is a recipe, not open play. Proposed instead, and built (above): throwing things in the brook (one action that
+answers at once: floating, sinking, flowers colouring the water).
 
 ## Built (2026-12-24), turned down the same day: the tub
 
 Oscar, of the second drawings: "ok. not sure what the purpose of the water wheel is anymore". So the wheel and its pool are gone,
 and the bucket is dipped in the brook. `game/mudtub.js` (tub, mud, heap, bucket, bench), `game/fruitcrates.js` (the two crates),
-test `tests/t-dorp-mudtub.mjs`.
+test `tests/t-dorp-mudtub.mjs`. Tub and test were removed later that day; they are in the history.
 
 - **Stirring** is the only thing a finger does on the mud. More water: thinner, it swirls on after the finger and closes again. More
   earth: stiff, the furrow stays. The colours really run through each other (`mudFlow`), and slowly become one.

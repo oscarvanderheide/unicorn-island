@@ -50,7 +50,10 @@ in the source. It was not played through, so a row can be wrong in the detail.
 
 | Who | Where | Now | Is |
 | --- | --- | --- | --- |
-| dog (hond) | beside its kennel, east of grandma's house | follows, fetches, rolls over, goes into its kennel, sock dance; one errand at a time for the others (`errand`): howls along with the accordion, trots after the postman's sausages, takes the sand girl's bone and buries it | own |
+| dog (hond) | beside its kennel, east of grandma's house | follows, fetches, rolls over, goes into its kennel, can be dropped in the brook by finger: loves it, shakes itself dry over her, sock dance; one errand at a time for the others (`errand`): howls along with the accordion, trots after the postman's sausages, takes the sand girl's bone and buries it | own |
+| sheep (boomgaardschaap) | before the orchard's trees | thrown in the brook: comes out thin and dripping, then all its wool springs out at once; walks home (`brookplay.js`) | own |
+| hen (boomgaardkip) | by the fruit crates | thrown in the brook: feathers fly, climbs out and tells the girl off, three hops and clucks; walks home | own |
+| hedgehog (in the mud kitchen) | the cupboard | asleep in a ball; looks up when the doors open, curls up before they shut (`mudkitchen.js`) | own |
 | pigeons duif1–5 | square | all fly up when she walks in or taps, and land a few steps on; also off the old man's hat and arms | own |
 | old man (duivenman) | square, west of the fountain | by himself: looks at the pigeons, now and then drops them a few crumbs. A tap: crumbs from his paper bag, all five fly in to eat; the next: one sits on his hat, he looks up at it; the next: crumbs on his sleeves, arms out, all five on him; then a tap tickles him, and after a while they fly off (`pigeonman.js`) | own |
 | girl zandkind1, boy zandkind2 | sand heap, slide | play by themselves: she shovels a heap, he turns towers out of his bucket and looks on as they fall; she can help or flatten both; tap her: digs herself in, pops up with a bone, a teapot, a mole; tap him, by turns: a robot with the bucket over his whole head, bonk, falls into the heap, or down the slide onto his bottom; a tap on the bucket: always the robot | own |

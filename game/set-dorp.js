@@ -39,8 +39,7 @@ import { flowerGarden } from './flowerplot.js';
 import { greenhouse } from './greenhouse.js';
 import { flowerLady } from './flowerlady.js';
 import { looseFruit } from './loosefruit.js';
-import { mudTub } from './mudtub.js';
-import { fruitCrates } from './fruitcrates.js';
+import { fruitCrates, woodCrate } from './fruitcrates.js';
 import { grandma, fisher, player, father } from './folk.js';
 import { dolphin } from './critters2.js';
 import { tortoise } from './tortoise.js';
@@ -55,6 +54,8 @@ import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './
 import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
 import { paperBoat, reeds, rushes } from './brook.js';
+import { brookPlay, brookAnimals } from './brookplay.js';
+import { mudKitchen } from './mudkitchen.js';
 import { nestBirds } from './nestbirds.js';
 import { PEOPLE3, RAAM_SILL, HOUSE_WALLS } from './people3.js';
 import { pen } from './pen.js';
@@ -215,10 +216,15 @@ export default {
         [9.0, 16.2]
       ],
       BROOK_W = 0.9,
+      smooth = k => {
+        const q = Math.max(0, Math.min(1, k));
+        return q * q * (3 - 2 * q);
+      },
       brookWide =
         (more = 0) =>
-        () =>
-          BROOK_W + more,
+        x =>
+          // (west of the lane it widens into a pool, for all that is thrown in: brookplay.js)
+          BROOK_W + more + 2.0 * smooth((x + 12.4) / 2.2) * smooth((-3.2 - x) / 2.2),
       // (how far the water lies under the grass, and under the sand on the beach)
       BROOK_Y = H_GRASS - 0.2,
       BROOK_SAND_Y = H_SAND - 0.16;
@@ -1253,7 +1259,7 @@ export default {
     /* ---------------- the market garden, in the south (docs/islands/dorp-market-garden-plan.md) ----------------
        Oscar, 2026-12-22, of the flower garden with the well and the rows: "it feels like some low effort filler shit which
        is not nice for something so close to the start of the game". Now a place the flower lady keeps. North
-       of the hedge the orchard, its apples and the mud tub. South of it, through the one opening on the lane: to the
+       of the hedge the orchard, its apples and the brook's pool. South of it, through the one opening on the lane: to the
        east the bed of flowers to pick, her shed beside it and she herself in front; to the west the heaps of earth for the
        big flowers, and past them the greenhouse, where those are made. (Oscar, 2026-12-23: "the glass building should go
        much more west ... next to it we have the spots for the larger flowers ... where the glass building was we can have
@@ -1272,23 +1278,8 @@ export default {
       skip: { raam: [1], oma: [1] }, // (the nest's window, and the one upstairs where the cat used to sit)
       thanks: k => k === 'raam' && win.lookOut('raam', 1, 3)
     });
-    // the orchard's fruit (loosefruit.js), its two crates, and the mud tub it goes into with whatever else (mudtub.js)
+    // the orchard's fruit (loosefruit.js); its crates and what is thrown in the brook come with the brook, below
     const theFruit = looseFruit(S, -10, 11, H_GRASS);
-    // (the kitchen's own ground: grass trodden to bare earth from the heap to the crates)
-    root.add(slab(blob(-8.0, 10.45, 4.6, 2.15, 731, 40, 0.06), H_GRASS + 0.014, 0.012, paper('#d2ba8e'), whiteEdge));
-    const theTub = mudTub(S, {
-      x: -8.9,
-      z: 10.7,
-      r: 1.7,
-      y: H_GRASS,
-      heap: [-11.45, 9.7],
-      pail: [-6.75, 9.0],
-      dip: [-7.0, 7.42],
-      bench: [-5.0, 9.2],
-      fruit: theFruit,
-      bunch
-    });
-    const theCrates = fruitCrates(S, { y: H_GRASS, fruit: theFruit, feed: () => theTub.feed() });
     let theSprinkler = null;
     const WAY_PTS = Object.values(WAYS).flatMap(([line]) => line);
     const live = {
@@ -1762,27 +1753,53 @@ export default {
     // It lies folded at the pond's lip, on the north bank; it floats on the pond through the opening, drops onto the
     // brook at the sill, down the fall, along the run on the beach, and on the real sea it soaks and sinks
     const BOAT_OUT = [SURF.at[0] + SURF.u[0] * 1.2, SURF.at[1] + SURF.u[1] * 1.2];
+    const BROOK_WAY = [
+      ...spline(BROOK.slice(SILL.i - 1)).map(({ x, z }) => [
+        x,
+        // (on the pond's level up to the fall's curtain in mid-stream, then down onto the brook)
+        inPoly(POND, x, z) ||
+        (Math.hypot(x - SILL.at[0], z - SILL.at[1]) < 1.2 &&
+          (x - SILL.at[0]) * SILL.u[0] + (z - SILL.at[1]) * SILL.u[1] < FALL_OUT / 2 + 0.05)
+          ? H_GRASS + 0.03
+          : BROOK_Y + 0.02,
+        z
+      ]),
+      ...spline(BROOK_RUN)
+        .slice(1)
+        .map(({ x, z }) => [x, BROOK_SAND_Y + 0.02, z]),
+      [BOAT_OUT[0], -0.56, BOAT_OUT[1]],
+      [BOAT_OUT[0] + 0.9, -0.56, BOAT_OUT[1] + 2.4]
+    ];
     const theBoat = paperBoat(S, {
       bank: [SILL.at[0] + 1.0, H_GRASS + 0.01, SILL.at[1] - 1.3],
-      path: [
-        ...spline(BROOK.slice(SILL.i - 1)).map(({ x, z }) => [
-          x,
-          // (on the pond's level up to the fall's curtain in mid-stream, then down onto the brook)
-          inPoly(POND, x, z) ||
-          (Math.hypot(x - SILL.at[0], z - SILL.at[1]) < 1.2 &&
-            (x - SILL.at[0]) * SILL.u[0] + (z - SILL.at[1]) * SILL.u[1] < FALL_OUT / 2 + 0.05)
-            ? H_GRASS + 0.03
-            : BROOK_Y + 0.02,
-          z
-        ]),
-        ...spline(BROOK_RUN)
-          .slice(1)
-          .map(({ x, z }) => [x, BROOK_SAND_Y + 0.02, z]),
-        [BOAT_OUT[0], -0.56, BOAT_OUT[1]],
-        [BOAT_OUT[0] + 0.9, -0.56, BOAT_OUT[1] + 2.4]
-      ],
+      path: BROOK_WAY,
       under: decks
     });
+    // the pool at the orchard: crates along its bank, and all of it can go in, the animals too (brookplay.js)
+    root.add(slab(blob(-7.45, 10.15, 4.6, 1.05, 731, 40, 0.06), H_GRASS + 0.014, 0.012, paper('#d2ba8e'), whiteEdge));
+    const CRATES = [
+      { x: -8.85, z: 10.4, w: 1.25, has: ['roze', 'geel', 'blauw', 'roze', 'geel', 'blauw'] },
+      { x: -7.45, z: 10.4, w: 1.25, has: ['steen', 'badeend', 'steen', 'strandbal'] }
+    ];
+    for (const q of CRATES) woodCrate(S, q.x, H_GRASS, q.z, q.w);
+    const theBrook = brookPlay(S, {
+        path: BROOK_WAY,
+        wide: brookWide(),
+        green: SURF.at,
+        y: H_GRASS,
+        pool: [-11.6, -3.6],
+        crates: CRATES,
+        fruit: theFruit,
+        bunch,
+        boat: () => {
+          const q = theBoat.state();
+          return q.sailing && !q.sunk ? theBoat.g.position.toArray() : null;
+        },
+        under: decks
+      }),
+      theCrates = fruitCrates(S, { y: H_GRASS, fruit: theFruit, feed: () => theBrook.feed() }),
+      theKitchen = mudKitchen(S, { x: -10.5, z: 10.3, y: H_GRASS, brook: theBrook }),
+      theHerd = brookAnimals(S, theBrook, { sheep: [-8.6, 12.1], hen: [-4.6, 11.7], dog: theDog });
     // reeds at the duck pond's far edge, and the ducklings behind them
     const theReeds = reeds(S, pcx - 0.9, H_GRASS, pcz - 1.95, live.eend2);
     // a nest of card on the sill of the window lady's other window, clear of her roof (on the gutter it was half inside
@@ -1889,7 +1906,7 @@ export default {
       if (kind === 'pine') S.pine(x, z, y, size, ['#6f9670', '#7fa676', '#5f8665'][n % 3]);
       else {
         const t = S.lollipop(x, z, y, size, kind[0], kind[1], 100 + n, stick || 1.0 + (n % 3) * 0.2);
-        // the orchard's trees shake down their own fruit, apples or pears, to roll, carry, give or throw in the mud tub (loosefruit.js)
+        // the orchard's trees shake down their own fruit, apples or pears, to roll, carry, give or throw in the brook (loosefruit.js)
         if (use) {
           // (the two that carry the hammock are old ones, half as big again: Oscar, 2026-12-21, "the trees are too tiny
           // for the hammock". The rest of the orchard stays low, under her feet as seen from the square)
@@ -2081,7 +2098,9 @@ export default {
         lady.step(e);
         post.step(e);
         theBoat.step(e);
-        theTub.step(e);
+        theBrook.step(e);
+        theHerd.step(e);
+        theKitchen.step(e);
         theCrates.step(e);
         theReeds.step(e);
         theNest.step(e);
@@ -2121,7 +2140,8 @@ export default {
         hek: thePen,
         dorpskat: cat,
         bootje: theBoat,
-        moddertobbe: theTub,
+        beek: theBrook,
+        modderkeuken: theKitchen,
         kratten: theCrates,
         riet: theReeds,
         nestje: theNest,
@@ -2279,13 +2299,13 @@ export default {
           name: 'appelbaan',
           zone: [-14.6, 8.0, -2.5, 12.6],
           ax: -7.8,
-          az: 8.4,
+          az: 8.7,
           fx: 0.3,
           fz: 0.35,
-          span: 13,
+          span: 12,
           tall: 6,
-          rise: 0.34
-        }, // the mud kitchen, whole: the heap of earth, the tub, the bucket, the crates, the bench
+          rise: 0.5
+        }, // the brook's pool, whole, and the crates along it
         {
           name: 'boerderij',
           zone: [-13.8, 12.4, 7.2, 23.4],

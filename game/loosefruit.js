@@ -2,13 +2,13 @@
 // and who has it.
 //   the orchard  a tap on one of its trees shakes down two or three of its own fruit, apples or pears, that bounce and roll
 //                (Oscar, 2026-12-21: the orchard "needs some sort of open ended thing")
-//   the crates   eight apples and eight pears in the two crates by the tub (fruitcrates.js): a finger takes one out; burst open, they roll all over the lawn
-//   a finger     takes hold of a piece of fruit and carries it: let go over the mud tub it goes in, anywhere else it
+//   the crates   eight apples and eight pears in the two crates by the brook (fruitcrates.js): a finger takes one out; burst open, they roll all over the lawn
+//   a finger     takes hold of a piece of fruit and carries it: let go over the brook it falls in, anywhere else it
 //                drops in the grass there
 //   a tap        she walks to it and picks it up. Held, it can be given to whoever she taps next (a munch), eaten (a tap on
-//                her), or thrown in the mud tub (a tap on it). Walking into one nudges it along
+//                her), or thrown in the brook (a tap on the water). Walking into one nudges it along
 //   the dog      when it is following her, it fetches one now and then and brings it to her feet; it sits and
-//                watches while she is at the mud tub (dog.js, S.calm)
+//                watches where something is going on (dog.js, S.calm)
 // Nothing is kept between visits: a new page has the crates full and the fruit on the trees. Fruit that ends where nobody
 // can stand goes quietly away.
 // (Until 2026-12-22 this was loosefruit.js, with a heap of apples on a fruit cart: "Get rid of the cart.")
@@ -44,12 +44,12 @@ const MOST = 22;
 const APART = 0.42;
 
 /** (x, z): where fruit that is nowhere waits, the set's measure; y: the ground. Gives back step(dt), state() and what the
- *  mud tub needs. `run` is filled in by it: { over(cx, cy): is that spot of the screen over the tub, enter(b, cx, cy),
- *  tap(b): one of its own tapped, bed(x): how high it is kept there, at: [x, y, z] of the tub } */
+ *  brook needs. `run` is filled in by it: { over(cx, cy): is that spot of the screen over the water, enter(b, cx, cy),
+ *  falls(b): does it roll into the water here, tap(b): one of its own tapped, bed(x): how high it is kept there, at: [x, y, z] } */
 export function looseFruit(S, x, z, y) {
   const { girl, sfx } = S,
     me = {},
-    run = { over: () => false, bed: () => 0.02, enter: () => false, tap() {}, at: null };
+    run = { over: () => false, bed: () => 0.02, enter: () => false, falls: () => false, tap() {}, at: null };
   S.rollers = S.rollers || [];
   const all = [];
   let n = 0;
@@ -144,7 +144,7 @@ export function looseFruit(S, x, z, y) {
     }
     return true;
   };
-  /** what is in her hands, given over to whatever asks for it (the mud tub) */
+  /** what is in her hands, given over to whatever asks for it (the brook) */
   const takeHeld = () => {
     const b = held;
     if (!b) return null;
@@ -359,6 +359,8 @@ export function looseFruit(S, x, z, y) {
             b.kick(b.x - q.x, b.z - q.z, ...(q.gentle ? [0.8, 0] : [2.2, 0.6]));
             break;
           }
+        // (rolling over the brook's bank, it falls in)
+        if (!b.held && Math.hypot(b.vx, b.vz) > 0.25 && run.falls(b)) continue;
         b.step(dt);
         // (fruit that has come to rest where nobody can stand is gone)
         if (!b.held && S.heightAt(b.x, b.z) === null && !b.moving()) gone(b);
