@@ -305,7 +305,7 @@ export default {
     // where it meets the flat ground again. Worked out once on a grid (the set's measure) and read back between its points
     const PADS = [
       [22.5, -13.8, 9.0, 11.0], // the farmyard: house, barn, cowshed and the long table, level
-      [13.2, 8.7, 1.3, 2.3], // the trampoline
+      [13.4, 8.0, 1.3, 2.3], // the trampoline
       [17.0, 8.5, 1.3, 2.2], // the balloon beside it
       [28.9, -4.0, 1.65, 2.35], // level mud wallow
       [10.3, -11.4, 3.6, 5.2] // the farm's field, level (centre, flat out to, blended by)
@@ -1062,7 +1062,7 @@ export default {
     const meadowFolk = () => Object.values(field);
     root.add(ploughed(ACRE, TURNIP_AT, G));
     const stepFieldFolk = fieldFolk(S, G);
-    const TRAMP = [13.2, 8.7];
+    const TRAMP = [13.4, 8.0];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
     // the kite on the windy knoll's top: run up there and it climbs, the wind holds it (on the farm's lower ground it is too still)
     const theKite = kite(
