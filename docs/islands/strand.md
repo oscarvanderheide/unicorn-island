@@ -133,3 +133,7 @@ too large for it, and a random tap gave a feather. A little puzzle took its plac
 ## Sound effects
 
 The seal has the same call on the shore, with the ball and on the fishing line. The bucket gull still hops to attract attention, but calls at most once every 45 seconds while waiting nearby.
+
+Sandpipers patter together and crabs click when they scatter. The lagoon pup, dancing crab, jumping fish and pufferfish have their own cues. Below the surface the ray, crab and clam react to touch.
+
+The spade scrapes sand, the chest latch clinks and the lid creaks. Loose planks keep their individual notes over a wooden tap. The lighthouse doors creak once after seven idle seconds.

@@ -80,14 +80,14 @@ A running gag: one man in a green coat who tries to hide on every island, and do
   - **Meadow**: in the thick of the corn, stalks all round him, beside the way through. Nobody sees him until she passes: the stalks before
     her bow down and he does not. Arms along his sides, as thin as he can, a cob on his hat.
   - **Forest**: in between the pines behind the beech's clearing, one of them partly in front of him, a tree, his hands together over his head for its top.
-  - **Village**: one of the big flowers beside the greenhouse, on a real heap of earth in the back row, a little taller than
-    elsewhere, his arms flat along his sides and a leaf in each hand. That heap is his: nothing
+  - **Village**: one of the big flowers beside the greenhouse, on a real heap of earth in the back row, as tall as
+    the flowers round him, his arms flat along his sides. That heap is his: nothing
     can be planted in it.
   - **Beach**: a parasol beside the swimmers' green one, in the same stripes, pulled down over his head: only his green coat and his boots stick
     out. A tap, and he lifts it a little to peep. A towel lies in his shade.
   - **Snow**: a penguin among the penguins, arms flat along his sides, a white bib and a paper beak. He waddles after them, his
     whole body rocking left and right, stands beside one as if he belongs, and goes on to the next.
-  - Elsewhere, until his way of hiding there is chosen: behind a heap of that island's own stuff, with his binoculars.
+  - **Castle**: a clipped bush in a pot beside the one the rose keeper clips, a ball of box on his hat and one on each hand.
 - **What he does**: he looks left and right whether anybody sees him. When she comes close he shuts his eyes, so nobody can. A
   tap: he peeps with one eye and shuts it again, the same everywhere. Nothing counts him, nothing is saved, the story does not need him.
 - He is also the man who now and then tumbles out of a shaken tree. While he is out (dazed, waving, running off) his hiding place is

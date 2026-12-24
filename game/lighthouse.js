@@ -689,7 +689,7 @@ export function lighthouse(S, x, y, z) {
       // in at the door, she first, her baby behind her
       if (hit(0.15)) {
         wantOpen = 1;
-        sfx.creak ? sfx.creak() : sfx.click();
+        sfx.hinge();
       }
       if (t > 0.7 && girl.g.visible && go(girl, ...INSIDE, 1.5, dt)) girl.g.visible = false;
       if (withUni() && t > 1.1 && uni.g.visible) {
@@ -732,7 +732,7 @@ export function lighthouse(S, x, y, z) {
         set('round');
         wantOpen2 = 1;
         turnLamp = 1;
-        sfx.creak ? sfx.creak() : sfx.click();
+        sfx.hinge();
       }
       return;
     }
@@ -783,7 +783,7 @@ export function lighthouse(S, x, y, z) {
       }
       const v = Math.abs(phi - p0) / Math.max(dt, 0.001);
       turned += Math.abs(phi - p0);
-      if (Math.floor(turned / 0.16) !== Math.floor((turned - Math.abs(phi - p0)) / 0.16)) sfx.click();
+      if (Math.floor(turned / 0.16) !== Math.floor((turned - Math.abs(phi - p0)) / 0.16)) sfx.ratchet();
       const [hx, hz] = handle();
       girl.x = hx;
       girl.z = hz;
@@ -826,9 +826,9 @@ export function lighthouse(S, x, y, z) {
       if (mode === 'lamp') {
         // the doors stand open, light inside; a while nothing done, and they creak and light up once
         knock = Math.max(0, knock - dt * 0.8);
-        if (!freshly && idle > 6 && Math.floor(idle / 7) !== Math.floor((idle - dt) / 7)) {
+        if (!freshly && idle >= 7 && idle - dt < 7) {
           knock = 1;
-          sfx.creak ? sfx.creak() : sfx.click();
+          sfx.hinge();
         }
         if (!freshly && idle > 25) leave();
       }
@@ -864,7 +864,7 @@ export function lighthouse(S, x, y, z) {
           z.outside = false;
         }
         wantOpen2 = 1;
-        sfx.creak ? sfx.creak() : sfx.click();
+        sfx.hinge();
       }
       const z = sis();
       if (z) {
@@ -919,7 +919,7 @@ export function lighthouse(S, x, y, z) {
     if (mode === 'out') {
       if (hit(0.5)) {
         wantOpen = 1;
-        sfx.creak ? sfx.creak() : sfx.click();
+        sfx.hinge();
       }
       if (hit(0.95)) girl.g.visible = true;
       if (t > 0.95) go(girl, wx - 0.45, DOOR[1] + 0.2, 1.5, dt);

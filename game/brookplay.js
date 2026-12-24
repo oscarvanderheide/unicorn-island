@@ -1292,7 +1292,7 @@ export function brookAnimals(S, brook, { sheep, hen, dog }) {
     dry: 3,
     heavy: 0.9,
     deep: 0.42,
-    sound: k => (k === 'dry' ? (sfx.boing(), sfx.puff(), (f.hopV = 3)) : k === 'up' || k === 'out' ? sfx.bleat() : 0),
+    sound: k => (k === 'dry' ? (sfx.wool(), (f.hopV = 3)) : k === 'up' || k === 'out' ? sfx.bleat() : 0),
     after: t => t > 1.8
   }));
   // the hen: she will have none of it, and says so

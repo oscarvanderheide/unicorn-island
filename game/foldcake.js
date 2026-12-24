@@ -225,7 +225,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
   const giggle = () => {
     shake = 1;
     quiet = 11 + Math.random() * 6;
-    sfx.giggle();
+    sfx.gummy();
   };
   // (his thoughts come out from the ear on the stage's side)
   const ear = { x: bx - 0.95, z: bz + 0.4, y: 0 };
@@ -379,7 +379,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
       // (away a good while: he hides again)
       else if (found && d > 9) found = false;
       quiet -= dt;
-      if (quiet < 0 && !found && gear.star === 'cake') giggle();
+      if (quiet < 0 && d < 6 && !found && gear.star === 'cake') giggle();
     }
     const peeks = !found && away > 0.7,
       frame = found ? LOOKS : peeks ? LOOKS : SHUT;

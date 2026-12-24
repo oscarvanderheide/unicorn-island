@@ -828,7 +828,7 @@ export function scarecrow(S, x, y, z) {
     sfx.rustle();
     if (up < 0.3) {
       flights++;
-      sfx.flutter();
+      sfx.scarecrow();
     }
     calm = 3.5;
   };

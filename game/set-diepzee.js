@@ -784,12 +784,12 @@ export default {
       if (octoS.hide > 0) return;
       octoS.ci = (octoS.ci + 1) % 4;
       octoS.blush = 0.5;
-      sfx.peep();
+      sfx.octopus();
     };
     angler.onTap = () => {
       anglerS.happy = 1.4;
       anglerS.flash = 1;
-      sfx.chime();
+      sfx.angler();
       if (!got.angler) {
         got.angler = true;
         S.coins.reward('hengelvis', angler.x, angler.y + 0.8, angler.z);
@@ -799,13 +799,13 @@ export default {
       j.f.onTap = () => {
         j.pulse = 0.5;
         j.vy = 1.6;
-        sfx.blub();
+        sfx.jellyfish();
       };
     });
     for (const q of school)
       q.f.onTap = () => {
         scatter = 1;
-        sfx.splash();
+        sfx.school();
         for (const p of school) {
           const a = Math.random() * Math.PI * 2;
           p.vx = Math.cos(a) * 3;
@@ -1254,7 +1254,7 @@ export default {
             once(
               'whale',
               () => {
-                if (whaleS.wait <= 0 && whaleS.sing <= 0) setTimeout(() => sfx.whale(196), 500);
+                if (whaleS.wait <= 0 && whaleS.sing <= 0) setTimeout(() => sfx.whaleReply(196), 500);
               },
               whaleS.x,
               12.5

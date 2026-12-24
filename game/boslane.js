@@ -1,0 +1,283 @@
+// The lane of sleeping pines, from the harpist's glade to the old beech's clearing. His tune wakes only the pair at the
+// glade's way out (boswake.js). Four more pairs sleep bowed over the way behind it: each stands up as the girls come near,
+// with the next notes of his tune and its bluebells opening beside it, and the last finishes the tune where the clearing
+// opens. They stay up for good, kept pair by pair in the save (gear.forestLane), so stopping halfway loses nothing.
+// Her sister walks along behind her, and at the end runs ahead to the beech.
+// The camera follows the way's own bends: on the first walk low and close behind them, looking up at the trees; once all
+// of them stand, from the same side but higher, both ways, so no tree ever stands before her and it never swings round.
+import { come, run, home, mine } from './sister.js';
+
+const smooth = k => {
+  const q = Math.max(0, Math.min(1, k));
+  return q * q * (3 - 2 * q);
+};
+/** the two ways of looking down the lane: D steps back and H above her feet (set-bos.js keeps the wood low by them) */
+export const LANECAMS = [
+  { D: 6, H: 2.3 },
+  { D: 9, H: 5 }
+];
+const FIRST = { fx: 1, fz: 1, lag: 1, span: 6.1, tall: 5, rise: 0.17, riseTall: 0.26, ly: 0.78, min: 6, dof: 0.7, range: 2, glide: 2.8 },
+  AFTER = { fx: 1, fz: 1, lag: 1, span: 9.2, tall: 6.6, rise: 0.5, riseTall: 0.6, ly: 0.1, min: 7, dof: 1, range: 1, glide: 2.2 };
+
+// how far the pines stand from the way's middle: their crowns just meet over it, and awake they leave the view open
+const WIDE = 1.5;
+/** the lane along `line` (the set's measure), from `s0` steps along it (the first pair) to `s1` (the clearing's edge):
+ *  at(s) a point of it, on in a straight line before its start; yaw(s) the way to look along it from behind; find(x, z)
+ *  how far along it that is and how far off it; pairs: where the four pairs after the first stand */
+export function lanePath(line, s0, s1) {
+  const legs = line.slice(1).map((p, i) => {
+    const a = line[i],
+      l = Math.hypot(p[0] - a[0], p[1] - a[1]);
+    return { a, l, d: [(p[0] - a[0]) / l, (p[1] - a[1]) / l] };
+  });
+  const at = s => {
+    let q = legs[0];
+    for (const leg of legs) {
+      q = leg;
+      if (s <= leg.l) break;
+      if (leg !== legs.at(-1)) s -= leg.l;
+    }
+    return [q.a[0] + q.d[0] * s, q.a[1] + q.d[1] * s];
+  };
+  const yaw = s => {
+    // (from 5 steps back on the way; just past the first pair, from right between them, or the left one stood before her)
+    const p = at(s),
+      b = at(s - Math.max(2, Math.min(5, s - s0)));
+    return Math.atan2(b[0] - p[0], b[1] - p[1]);
+  };
+  const find = (x, z) => {
+    let best = { s: 0, off: 1e9 },
+      sum = 0;
+    for (const { a, l, d } of legs) {
+      const k = Math.max(0, Math.min(l, (x - a[0]) * d[0] + (z - a[1]) * d[1])),
+        off = Math.hypot(a[0] + d[0] * k - x, a[1] + d[1] * k - z);
+      if (off < best.off) best = { s: sum + k, off };
+      sum += l;
+    }
+    return best;
+  };
+  const pairs = [1, 2, 3, 4].map(k => {
+    const s = s0 + ((s1 - 0.3 - s0) * k) / 4,
+      p = at(s),
+      q = at(s - 0.4),
+      l = Math.hypot(p[0] - q[0], p[1] - q[1]),
+      d = [(p[0] - q[0]) / l, (p[1] - q[1]) / l];
+    // (one a little further along than the other, so their crowns lie one over the other)
+    return {
+      s,
+      trees: [-1, 1].map((side, i) => [
+        p[0] - d[1] * WIDE * side + d[0] * 0.3 * i,
+        p[1] + d[0] * WIDE * side + d[1] * 0.3 * i
+      ])
+    };
+  });
+  return { at, yaw, find, pairs, s0, s1 };
+}
+
+// what each pair sounds as it stands up: his tune (boswake.js), a few notes further every time
+const TUNE = ['G4 B4', 'B4 D5', 'D5 E5', 'G5:2 D5 B4 G4:2'];
+
+/** o: { path (lanePath), spec (the sleeping pine's drawing), ground(x, z), gateOpen(): the first pair stands,
+ *  opened(i): a pair stands up (its bluebells), arrive(): her sister runs ahead to the beech } */
+export function sleepLane(S, o) {
+  const { girl, sfx } = S,
+    { path } = o,
+    STORY = !new URLSearchParams(location.search).has('set'),
+    ALL = path.pairs.map((_, i) => i);
+  const asleepStage = () => STORY && (S.quest.stage === 'dream' || S.quest.stage === 'zoek');
+  let clock = 0,
+    laid = false;
+  const pairs = path.pairs.map(({ s, trees }, i) => {
+    const yaw = path.yaw(s),
+      q = { s, i, state: 'asleep', t: 0, trees: [] };
+    q.trees = trees.map(([x, z], k) => {
+      const f = S.figure(`laanden${i}-${k}`, o.spec);
+      [f.x, f.z] = S.at([x, z]);
+      f.y = o.ground(x, z);
+      // (square to the way and never turning, like the first pair, so the two crowns do not cut through each other)
+      f.yaw = yaw;
+      const t = { f, x, z, k, wob: 0, pose: 0 };
+      S.solid({ x, z, r: 0.26 });
+      f.onTap = () => {
+        t.wob = 1;
+        sfx.rustle();
+        if (q.state === 'asleep') sfx.tune('A2:.6', 'guitar', 0.38, 0.4);
+      };
+      f.act = () => {
+        f.setFrame(t.pose);
+        f.tilt = Math.sin(t.wob * 14) * 0.035 * t.wob;
+      };
+      return t;
+    });
+    // each bows over the way, towards the other: which is on the left as the lane is looked along
+    const [a, b] = q.trees,
+      left = (a.x - b.x) * Math.cos(yaw) - (a.z - b.z) * Math.sin(yaw) < 0;
+    a.f.face = left ? 1 : -1;
+    b.f.face = -a.f.face;
+    b.f.with = a.f;
+    return q;
+  });
+  const stand = (q, up) => {
+    q.state = up ? 'awake' : 'asleep';
+    for (const t of q.trees) {
+      t.pose = up ? 4 : 0;
+      if (!up) t.f.yaw = path.yaw(q.s);
+    }
+  };
+  const done = () => pairs.every(q => q.state !== 'asleep');
+  /** as the save has it */
+  function lay() {
+    const up = asleepStage() ? S.gear.forestLane || [] : ALL;
+    pairs.forEach(q => stand(q, up.includes(q.i)));
+  }
+  const spark = ([x, z], y, n) => {
+    const [wx, wz] = S.at([x, z]);
+    S.confetti(wx, y, wz, ['#fff6d8', '#e6b748'], n, S.starGeo, 0.8);
+  };
+  function wakePair(q) {
+    q.state = 'waking';
+    q.t = 0;
+    S.gear.forestLane = [...new Set([...(S.gear.forestLane || []), q.i])];
+    S.save();
+    sfx.tune(TUNE[q.i], 'harp', 0.42, 0.9);
+    o.opened(q.i);
+  }
+
+  /* her sister, a step behind on the other side of the way */
+  const me = {};
+  let goal = null,
+    joined = false;
+  function follow(her, dt) {
+    const z = S.zus();
+    if (!joined) {
+      const [x, y] = path.at(her.s - 5);
+      if (!come(S, me, S.at([x, y]))) return;
+      joined = true;
+      goal = null;
+    }
+    if (!mine(S, me)) {
+      joined = false;
+      return;
+    }
+    const s = her.s - 0.85,
+      p = path.at(s),
+      yaw = path.yaw(s),
+      to = S.at([p[0] + Math.cos(yaw) * 0.42, p[1] - Math.sin(yaw) * 0.42]),
+      dx = to[0] - z.x,
+      dz = to[1] - z.z,
+      d = Math.hypot(dx, dz);
+    if (d > 2.2) {
+      // (still on her way here: round what stands between)
+      if (!goal || Math.hypot(goal[0] - to[0], goal[1] - to[1]) > 1.2) goal = to;
+      run(z, goal[0], goal[1], dt, 3.6);
+      return;
+    }
+    goal = null;
+    z.way = null;
+    const go = d < 0.12 ? 0 : Math.min(d, dt * Math.min(3.4, 0.8 + d * 3));
+    z.walking = go > dt * 0.3;
+    if (!z.walking) return;
+    z.x += (dx / d) * go;
+    z.z += (dz / d) * go;
+    const across = dx * Math.cos(yaw) - dz * Math.sin(yaw),
+      near = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    if (Math.abs(across) > Math.abs(near) * 1.4) {
+      z.view = 'side';
+      z.face = Math.sign(across);
+    } else z.view = near > 0 ? 'front' : 'back';
+  }
+
+  return {
+    /** is pair i up (or standing up) */
+    up: i => pairs[i].state !== 'asleep',
+    done,
+    lay,
+    wakeAll() {
+      S.gear.forestLane = ALL;
+      pairs.forEach(q => stand(q, true));
+    },
+    state: () => ({ pairs: pairs.map(q => q.state), sister: joined && mine(S, me) }),
+    step(dt) {
+      clock += dt;
+      if (!laid) {
+        laid = true;
+        lay();
+      }
+      if (S.where() !== 'bos') return;
+      const [ox, oz] = S.at([0, 0]),
+        her = path.find(girl.x - ox, girl.z - oz),
+        there = her.off < 1.5 && !S.playing(),
+        wasDone = done();
+      // (the first time they go slowly: there is something to look at)
+      if (there && o.gateOpen() && !wasDone && her.s > path.s0 - 0.4) S.slow(0.62);
+      if (there && o.gateOpen())
+        for (const q of pairs) if (q.state === 'asleep' && Math.abs(her.s - q.s) < 2.7) wakePair(q);
+      for (const q of pairs) {
+        const t0 = q.t;
+        q.t += dt;
+        const at = t => t0 < t && q.t >= t;
+        for (const t of q.trees) {
+          t.wob = Math.max(0, t.wob - dt * 0.8);
+          const late = t.k * 0.22;
+          if (q.state === 'asleep') t.pose = Math.floor((clock + q.i * 0.9 + t.k * 1.3) / 1.7) % 2;
+          else if (q.state === 'waking') {
+            if (at(0.05 + late)) {
+              t.pose = 2;
+              t.wob = 1;
+            }
+            if (at(0.5 + late)) {
+              t.pose = 3;
+              sfx.rustle();
+              spark([t.x, t.z], 2, 9);
+            }
+            if (at(0.9 + late)) t.pose = 4;
+          }
+        }
+        // (standing, they turn after the camera like the wood's other trees; asleep they are square to the way)
+        if (q.state !== 'asleep') {
+          const [cx, cz] = S.camAt();
+          for (const { f } of q.trees)
+            f.yaw += (Math.atan2(cx - f.x, cz - f.z) * 0.85 - f.yaw) * Math.min(1, dt * (q.state === 'waking' ? 1 : 3));
+        }
+        if (q.state !== 'waking') continue;
+        // (and the harp's stars fly on to the next pair)
+        const next = pairs[q.i + 1];
+        if (next?.state === 'asleep')
+          for (let k = 1; k <= 4; k++) if (at(0.9 + k * 0.16)) spark(path.at(q.s + ((next.s - q.s) * k) / 4), 1.5, 4);
+        if (q.t > 1.7) q.state = 'awake';
+      }
+      // her sister joins her as she comes to the first pair, and at the end runs ahead: come and play
+      if (!wasDone && o.gateOpen() && there && her.s > path.s0 - 1.6) follow(her, dt);
+      else if (joined) {
+        if (done() && mine(S, me)) {
+          if (her.s > path.s1 - 1.4) {
+            joined = false;
+            o.arrive();
+          } else if (there && her.s > path.s0 - 0.5) follow(her, dt);
+          else {
+            joined = false;
+            home(S, me, 1);
+          }
+        } else if (!there || her.s < path.s0 - 2.4) {
+          joined = false;
+          if (mine(S, me)) home(S, me, 1);
+        }
+      }
+      // the camera, along the way's own bends; towards the clearing it comes round to how that is looked at
+      if (there && o.gateOpen() && her.s > path.s0 - 0.4 && her.s < path.s1 + 1.2) {
+        // (first up over the last pair, then round: turning low it went through the trees with her behind them)
+        const up = smooth((her.s - path.s1 + 1.5) / 1.3),
+          round = smooth((her.s - path.s1 + 0.4) / 1.6),
+          from = pairs.at(-1).state === 'awake' && done() ? AFTER : FIRST;
+        S.lens({
+          ...from,
+          rise: from.rise + (0.6 - from.rise) * up,
+          riseTall: from.riseTall + (0.66 - from.riseTall) * up,
+          span: from.span + (8.6 - from.span) * up,
+          ly: from.ly + (0.4 - from.ly) * up,
+          yaw: path.yaw(her.s) * (1 - round) - 0.08 * round
+        });
+      }
+    }
+  };
+}

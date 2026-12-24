@@ -178,10 +178,10 @@ export function fox(S, o) {
       hunt(i);
     } else if (phase === 'ride') {
       to('up');
-      sfx.squeak();
+      sfx.mouse();
     } else if (phase === 'sleep') {
       to('wake');
-      sfx.squeak();
+      sfx.mouse();
     } else if (i !== undefined) {
       shake(i, 0.4);
       sfx.rustle(0.4);
@@ -227,7 +227,7 @@ export function fox(S, o) {
       facing(w.x);
       shake(at, 0.9);
       sfx.rustle(0.4);
-      sfx.squeak();
+      sfx.mouse();
       to('listen');
     },
     listen() {
@@ -276,12 +276,12 @@ export function fox(S, o) {
           m.lift = 0;
         }
         mouseTo('on', RUMP);
-        sfx.peep();
+        sfx.mouse();
       }
       if (t < 2.4) return;
       ax = f.x;
       az = f.z;
-      sfx.pop();
+      sfx.fox();
       S.confetti(f.x, f.y + 0.3, f.z + 0.1, GREEN, 8, undefined, 1.4);
       if (n === 2) mouseTo('on', CROWN);
       to('out');
@@ -306,7 +306,7 @@ export function fox(S, o) {
         by = free.find(i => !hidden(i)) ?? free[0];
         mouseTo('out');
         shake(by, 0.4);
-        sfx.squeak();
+        sfx.mouse();
       }
       if (t >= 1.2 && t - dt < 1.2) facing(m.x);
       if (t >= 1.4 && t - dt < 1.4) S.confetti(f.x, f.y + 0.7, f.z + 0.05, GREEN.slice(0, 2), 5, undefined, 1);
@@ -342,7 +342,7 @@ export function fox(S, o) {
           Math.hypot(ferns[b].x - f.x, ferns[b].z - f.z) < Math.hypot(ferns[a].x - f.x, ferns[a].z - f.z) ? b : a
         );
         mouseTo('off');
-        sfx.squeak();
+        sfx.mouse();
       }
       if (t > 1.8) {
         facing(ferns[by].x);

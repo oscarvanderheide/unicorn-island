@@ -403,26 +403,26 @@ export default {
     crab.onTap = () => {
       if (crabMode !== 'on') {
         crab.hopV = 1.6;
-        sfx.click();
+        sfx.shell();
         return;
       }
       crabMode = 'off';
       crabT = 0;
       crab.hopV = 2.2;
-      sfx.click();
+      sfx.shell();
     };
     ray.onTap = () => {
       if (rayMode !== 'on') return;
       rayMode = 'off';
       rayT = 0;
-      sfx.whoosh();
+      sfx.ray();
       S.confetti(ray.x, 0.4, ray.z, ['#ecd3a0', '#d9bc85', '#f7ecd0'], 16, undefined, 1.8);
     };
     clam.onTap = () => {
       if (clamT > 0) return;
       clamT = 2.6;
       clam.setFrame(1);
-      sfx.chime();
+      sfx.clam();
       if (!S.coins.had('parel-duik')) {
         S.coins.had('parel-duik', true);
         pearls++;

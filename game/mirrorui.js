@@ -274,7 +274,7 @@ export function openMirror(o) {
   }
   glass.addEventListener('click', () => {
     view = (view + 1) % VIEWS.length;
-    o.sfx.click();
+    o.sfx.glass();
     drawMe(true);
   });
   const close = () => {

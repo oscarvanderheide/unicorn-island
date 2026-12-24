@@ -30,7 +30,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | --- | --- | --- |
 | her baby unicorn | the place decides (`unipet.js`). A tap: leans against her to be scratched, more with every tap, until she steps aside and it topples; by flowers: petals on its nose; at smooth water: a fright at its own reflection; beside somebody asleep: tiptoes, and freezes if tapped. On a toy, ridden or in the water: the old hop | own |
 | the sisters | floss together | own |
-| the birdwatcher (every island) | one man in a green coat who hides, badly (`watcher.js`). Meadow: thin among the corn, a cob on his hat. Forest: a tree among the pines, his hands for its top. Beach: a parasol beside the swimmers' green one. Snow: waddles along with the penguins. Village: a big flower on one of the heaps by the greenhouse. Candy island: a candy cane in a row of them, one arm for the hook, a red ribbon round him. He looks left and right; close by he shuts his eyes; a tap, and he peeps with one | the same everywhere, on purpose |
+| the birdwatcher (every island) | one man in a green coat who hides, badly (`watcher.js`). Meadow: thin among the corn, a cob on his hat. Forest: a tree among the pines, his hands for its top. Beach: a parasol beside the swimmers' green one. Castle: a clipped bush in a pot. Snow: waddles along with the penguins. Village: a big flower on one of the heaps by the greenhouse. Candy island: a candy cane in a row of them, one arm for the hook, a red ribbon round him. He looks left and right; close by he shuts his eyes; a tap, and he peeps with one | the same everywhere, on purpose |
 
 ## Village (dorp)
 
@@ -226,3 +226,7 @@ From the running game, 2026-12-23 (every figure's tap read):
 Use a species cue for the action that already makes the animal react. A seal calls with `sfx.seal()` even on the fishing line.
 The village alone adds occasional greetings in passing. The king uses `kingSnore` for a reaction and `snore` for ordinary sleep.
 Eating, swallowing and clapping follow the character's existing animation beats.
+
+Island recordings load on entry after audio is unlocked. Register each local cue and the places where it plays in
+`game/recordings.js`. A delayed cue from an island she has left stays silent. Quiet animals use the sound of their
+movement, such as sandpiper feet or a crab snapping its claws. Keep puzzle pitches separate from animal recordings.

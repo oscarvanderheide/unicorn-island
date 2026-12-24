@@ -392,7 +392,7 @@ export function drawbridge(S, o) {
       girl.lean = -Math.sin(turned) * 0.07;
       if (click > 0.52) {
         click = 0;
-        sfx.click();
+        sfx.ratchet();
       }
       down = turned > FULL - 1e-3 ? 1 : turned < 1e-3 ? 0 : turned / FULL;
       raised = down < 1;
@@ -469,7 +469,7 @@ export function drawbridge(S, o) {
       girl.lean = -Math.sin(turned) * 0.07;
       if (click > 0.52) {
         click = 0;
-        sfx.click();
+        sfx.ratchet();
       }
       down = turned / FULL;
       look = 0;

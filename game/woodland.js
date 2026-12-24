@@ -376,7 +376,7 @@ export function woodland(
       squash = 1;
     KNOCKS.forEach((k, i) => {
       if (was <= k && age > k) {
-        sfx.knock();
+        if (i === 0) sfx.woodpecker();
         if (i % 2 === 0) chips();
       }
     });
@@ -397,7 +397,7 @@ export function woodland(
       y = HOME[1] + (OUT[1] - HOME[1]) * k * k + 0.3 * Math.sin(Math.PI * k);
       turn = IN + k * (Math.PI * 2 + 0.9 - IN);
       if (past(was, age, POP + 0.001)) {
-        sfx.pop();
+        sfx.popfree();
         chips();
       }
     } else if (age < BACK) {

@@ -140,7 +140,7 @@ export function fruitCrates(S, o) {
     if (fruit.holding() && o.feed()) return;
     C.shake = Math.max(C.shake, 0.5);
     C.t = 0;
-    sfx.creak ? sfx.creak() : sfx.click();
+    sfx.hinge();
   }
   const ballOf = (b, x, h, sim) => {
     b.state = 'run';
@@ -181,6 +181,7 @@ export function fruitCrates(S, o) {
       for (const C of crates) C.sim.step(dt, () => C.boards);
       for (const C of crates) {
         const { q } = C;
+        const nearby = S.audible(q.x + ox, CZ + oz);
         C.more = C.more.map(s => s - dt);
         if (C.more[0] <= 0 && C.t < 0) {
           C.more.shift();
@@ -191,7 +192,7 @@ export function fruitCrates(S, o) {
               x = [0, -1, 1, -2, 2].map(k => q.x + k * R * 1.9).sort((a, b) => top(a) - top(b))[0],
               h = top(x);
             ballOf(fruit.spare(C.kind, x + ox, CZ + oz, h - R), x, h, C.sim).grow = 0.05;
-            sfx.pop();
+            if (nearby && !away(C)) sfx.pop(0.45);
           }
         }
         C.has = [...C.sim.balls];
@@ -208,7 +209,7 @@ export function fruitCrates(S, o) {
           b.z = p.z + oz + 0.01;
           b.lift = p.h - R;
           b.roll = p.turn;
-          if (p.knock > 0.9) sfx.thud();
+          if (nearby && p.knock > 0.9) sfx.woodTap(0.35);
           p.knock = 0;
           if (p.h < R + 0.02 && Math.abs(p.x - q.x) > q.w / 2) {
             C.sim.remove(p);
@@ -226,8 +227,7 @@ export function fruitCrates(S, o) {
             // open it goes, and out they roll
             bursts++;
             C.out = [...C.has].sort((a, b) => a.h - b.h);
-            sfx.thud();
-            sfx.boing();
+            if (nearby) sfx.woodTap();
             S.confetti(q.x + ox, y + 0.3, CZ + oz + 0.4, ['#e2c98a', '#c9a960', '#f6efe2'], 9, undefined, 1.8);
           }
           while (C.t > 0.5 && C.out.length && C.t > 0.56 + (RUN.full + 2 - C.out.length) * 0.05) {
@@ -246,7 +246,7 @@ export function fruitCrates(S, o) {
           }
           if (C.t > 3) {
             C.t = -1;
-            sfx.click();
+            if (nearby) sfx.woodTap();
           }
         }
         const to = C.t > 0.5 ? 1.5 : 0;

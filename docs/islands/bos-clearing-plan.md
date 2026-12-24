@@ -1,6 +1,6 @@
 # The forest: a lane of sleeping trees and a larger clearing (plan, 2026-12-24)
 
-**Only step 1 of the build order, the berry plants, is built.** The rest is a plan. "(Idea)" marks what was not asked for and is Claude's own proposal.
+**Steps 1 to 5 of the build order, up to hide and seek, are built.** The rest is a plan. "(Idea)" marks what was not asked for and is Claude's own proposal.
 
 **The feeling:** close and dark between the sleeping trees, then suddenly room, light and leaves to run through.
 
@@ -17,14 +17,14 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 - **(Idea)** Each pair sounds the next note of his tune. The last pair finishes it, and there the clearing opens.
 - **The bluebells** along the way stay. During this walk they open silently with their pair; ringing as she passes comes afterwards.
 - **(Idea)** Her sister walks along. At the end she runs ahead to the beech: an invitation to play.
-- **Camera:** low and close behind them, turned about 40 degrees, like the climb up the dune.
+- **Camera:** low and close behind them, turning with the way's bends (up to about 60 degrees), like the climb up the dune.
 - **Once.** The trees stay up for good, and it is saved per pair, so stopping halfway loses nothing. After that it is a normal path.
 - **Walking back:** the camera stays on the same side, a bit higher. She walks towards us, and it never swings round. Seen from the usual side, the woken trees would stand in front of her.
 - **(Idea)** At night the trees shut their eyes again, but stay standing.
 
 ## 2. The larger clearing
 
-- **Size:** from 8 × 7 to 15 × 11 steps, about three times the ground. The picture gets wider too: about 10 steps instead of 7.
+- **Size:** from 8 × 7 to 12 × 9 steps, twice the ground (three times, as the map draws it, is more than it needs). The picture gets wider too: between 8 and 9 steps instead of 7.
 - **The island** grows by about a tenth: 5 steps west, 3 north-west.
 - **What moves:** the witch's garden (5 steps west), the piglets and the owl's nest (north-west). The harpist, cave, picnic, cabin, oak, hedgehog, bluebells and jetty stay.
 - **The signpost** gets a place of its own on the east side, where three of the four paths meet. The beech stands free, further back.
@@ -50,7 +50,7 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 
 - **No bushes any more.** They looked like nothing real. Instead seven small plants, one colour each: a stalk of berries out of a few broad leaves.
 - **Clearly make-believe, and never eaten:** the nearest real plant, lords-and-ladies, is poisonous and draws small children. So rainbow colours, a leaf shape of their own, and nobody in the game eats the berries.
-- **Spread over the open clearing,** each by itself, none in a path. The bushes by the bluebells and the oak go too, so this is the one place that has them.
+- **In small groups of two or three at the clearing's rim** (the picture still shows them one by one), where such plants grow: in the shade, by a trunk or a log, none in a path. One by one over the lawn they looked strewn about. The bushes by the bluebells and the oak go too, so this is the one place that has them.
 - **What stays:** a tap and berries drop; stepping on one colours her footsteps. The berries grow back.
 - **Colours mix:** from yellow on to blue, and her steps turn green.
 
@@ -63,7 +63,7 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 
 ## 6. The fox
 
-**Recommended: it stays.** It feels cramped now because the clearing is small: 45 square steps, against about 130 in the plan. It gets a spot of its own right of the beech, with its three ferns. Its other candidate, the fawn's glade, is only 15 square steps and already has the fawn, a squirrel and three things to leap over.
+**Recommended: it stays.** It feels cramped now because the clearing is small: 45 square steps, against about 90 in the plan. It gets a spot of its own right of the beech, with its three ferns. Its other candidate, the fawn's glade, is only 15 square steps and already has the fawn, a squirrel and three things to leap over.
 
 **(Idea)** Now and then it dives into a leaf pile instead of a fern. Real foxes hunt like that.
 
@@ -71,11 +71,11 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 
 Each step can be played by itself.
 
-1. **The berry plants. Built.** All the bushes are gone; until step 5 her sister hides behind four pines at the clearing's edge.
-2. **The land:** the island grows, the areas move, the clearing is large. What stands there now moves along.
-3. **The clearing itself:** signpost, beech and fox in their places, the big leaf piles, the camera.
-4. **The lane of sleeping trees.**
-5. **Hide and seek:** the counting shot, the four kinds of places, the hints. The hollow log comes with it.
+1. **The berry plants. Built.** All the bushes are gone; no more bushes to hide behind.
+2. **The land. Built.** the island grows, the areas move, the clearing is large. What stands there now moves along.
+3. **The clearing itself. Built:** signpost, beech and fox in their places, the big leaf piles, the camera.
+4. **The lane of sleeping trees. Built,** without the trees shutting their eyes at night.
+5. **Hide and seek. Built:** the counting shot, the four kinds of places, the hints. The log is the one that lay there already. Not built: the coloured berry steps that lead part of the way.
 6. **Jumping from the log,** then the whirlwind.
 
 Steps 2 and 4 change where she can walk, so each also gets one run of the forest's path test.

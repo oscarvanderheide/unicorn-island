@@ -466,7 +466,7 @@ export function paperWorks(S, at, y, puddles, water, table) {
     folding.visible = true;
     sheet.scale.x = 0.001;
     act = { t: 0, list, done: false };
-    sfx.rustle();
+    sfx.page();
   }
   const fold = dt => {
     act.t += dt;
@@ -527,7 +527,7 @@ export function paperWorks(S, at, y, puddles, water, table) {
     way.m.material.map?.dispose();
     way = null;
     S.shared.paperComing = false;
-    sfx.rustle();
+    sfx.page();
   };
 
   return {

@@ -234,7 +234,7 @@ export function mudKitchen(S, o) {
       p = { g, a: 0, v: 0 };
     tap(g, () => {
       p.v += (p.a > 0 ? -1 : 1) * 7;
-      sfx.bonk(0.9, pitch);
+      sfx.pan(pitch);
       S.confetti(o.x + ox + g.position.x, y + TOP + 0.5, o.z + oz, ['#fbf7ee', '#f2c65c'], 3, undefined, 0.8);
     });
     return p;
@@ -335,7 +335,7 @@ export function mudKitchen(S, o) {
   tap(oven, () => {
     if (bake >= 0) return;
     bake = 0;
-    sfx.creak ? sfx.creak() : sfx.click();
+    sfx.hinge();
   });
 
   /* the cupboard, and who is asleep in it */

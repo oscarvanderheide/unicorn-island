@@ -947,7 +947,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     v.ear = 1;
     v.want = 0.16;
     v.look = 1.2;
-    if (p) sfx.neigh(1.25);
+    if (p) sfx.horse(1.25);
   };
   // (on his nose she strokes, anywhere else on him she combs)
   let onNose = false;
@@ -1201,7 +1201,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       leaveHay();
       foal.hopV = 2;
       fo.tries++;
-      sfx.neigh(1.7);
+      sfx.stableFoal(1.7);
       go(inside() ? [HIDE] : [OUT, PEEK, HIDE], 2.5, 'vlucht');
     };
   /** a small bite of the foal's; true when that was the last of it */
@@ -1236,7 +1236,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     },
     () => {
       foal.hopV = 1.4;
-      sfx.neigh(1.6);
+      sfx.stableFoal(1.6);
     }
   );
   foal.onTap = () => {
@@ -1257,7 +1257,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     fo.wish = 0;
     fo.rear = { t: 0, n: (fo.rears = ((fo.rears || 0) % 3) + 1) };
     fo.love = 0;
-    sfx.neigh(1.6 + fo.rear.n * 0.1);
+    sfx.stableFoal(1.6 + fo.rear.n * 0.1);
   };
   /** every frame it is at it: how far it leans back, about its hind hooves; true while it lasts */
   const stepRear = dt => {
@@ -1293,7 +1293,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       o.wake = 5;
       o.flick = 1;
       breath(1);
-      sfx.neigh(0.6, 0.6);
+      sfx.horse(0.6, 0.6);
     }
     if (r.t > long + 1.1) {
       fo.rear = null;
@@ -1462,7 +1462,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
           if (fo.t > 1.1 && fo.t - dt <= 1.1) sfx.sniff();
           if (fo.t > 2.8 && fo.t - dt <= 2.8) {
             hearts((ux + fo.x) / 2, 1.05, fo.z + 0.15, 6);
-            sfx.neigh(1.6);
+            sfx.stableFoal(1.6);
             foal.hopV = 2.2;
             uni.hopV = 2.4;
             fo.met++;
@@ -1762,7 +1762,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     if (v.cross > 0.9 && v.shake <= 0) {
       v.shake = 1;
       v.cross = 0;
-      sfx.neigh(0.8);
+      sfx.horse(0.8);
     }
     v.cross = Math.max(0, v.cross - dt * 0.12);
     const w = wads.find(

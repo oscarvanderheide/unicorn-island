@@ -1699,7 +1699,7 @@ export default {
             if (Math.abs(vz) > 0.4) hit = true;
             vz *= -0.45;
           }
-          if (hit) sfx.click();
+          if (hit) sfx.stone();
           if (Math.hypot(sx - gx, sz - gz) < CR - 0.02) {
             const e = Math.hypot(sx - gx, sz - gz) || 1;
             girl.x = wx0 + sx - ((sx - gx) / e) * CR;
@@ -1711,7 +1711,7 @@ export default {
           if (hd < 0.3) {
             onPlate = true;
             vx = vz = 0;
-            sfx.click();
+            sfx.stone();
             sfx.note(NOTES[2]);
             unlock(1);
           }

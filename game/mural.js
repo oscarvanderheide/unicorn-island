@@ -13,6 +13,11 @@ import { THREE } from './kit.js';
 const W = 1500,
   H = 720;
 
+const FIT = 0.96,
+  FIT0 = [48, 26],
+  /** a place of the drawing on the painting */
+  fit = ([x, y]) => [x * FIT + FIT0[0], y * FIT + FIT0[1]];
+
 const dice = seed => () => {
   seed = (seed + 0x6d2b79f5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -57,6 +62,8 @@ function pigment(seed) {
   const c = canvas(W, H),
     g = c.getContext('2d'),
     r = dice(seed);
+  // (a little smaller than it was laid out, for the forest's west and north to fit on the wall)
+  g.setTransform(FIT, 0, 0, FIT, ...FIT0);
   const line = (p, w, col, { closed = false, straight = false } = {}) => {
     const q = along(p, closed, straight),
       ph = r() * 9;
@@ -119,11 +126,11 @@ const COAL = '#664a30',
   RED = '#e2341c',
   // the shores (the world's own, a little rounder)
   FOREST = [
-    [50, 205],
-    [36, 145],
-    [100, 74],
-    [210, 34],
-    [330, 30],
+    [13, 205],
+    [-4, 145],
+    [60, 48],
+    [210, 8],
+    [330, 25],
     [460, 66],
     [552, 106],
     [582, 165],
@@ -135,7 +142,7 @@ const COAL = '#664a30',
     [266, 244],
     [228, 302],
     [140, 300],
-    [78, 248]
+    [75, 248]
   ],
   START = [
     [62, 365],
@@ -623,7 +630,7 @@ export function mural(wide = 3.875) {
     tint = [],
     index = [];
   PIECES.forEach(({ c }, i) => {
-    for (const [x, y] of c) {
+    for (const [x, y] of c.map(fit)) {
       pos.push(...at(x / W, y / H), 0.004);
       uv.push(x / W, 1 - y / H);
       tint.push(1, 1, 1, 0);
@@ -664,7 +671,7 @@ export function mural(wide = 3.875) {
     tall,
     at,
     onWay: q => {
-      const [x, y] = onWay(q);
+      const [x, y] = fit(onWay(q));
       return at(x / W, y / H);
     },
     light,

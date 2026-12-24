@@ -317,7 +317,7 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
   // (the paper they made with their own feet, paperworks.js. The bear takes it to wrap the star in)
   const sheetSpec = paperCard(() => S.gear.paper || SAMPLE);
   let printed = null;
-  if (have.present) thing('pakpapier', sheetSpec, 0.42, -0.98, 0.14, () => sfx.rustle());
+  if (have.present) thing('pakpapier', sheetSpec, 0.42, -0.98, 0.14, () => sfx.page());
   // (the hats big, at the front edge, the one for a horn in the middle: they say who the party is for)
   thing('feesthoed1', HATS[0], 0.66, -0.58, 0.2, () => sfx.note(523));
   thing('feesthoed3', HATS[1], 0.8, -0.04, 0.24, () => sfx.note(659));

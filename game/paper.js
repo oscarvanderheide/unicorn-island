@@ -54,7 +54,7 @@ import * as LOST from './loststar.js';
 import { CAVE } from './fortune.js';
 import { CHEST } from './beach2.js';
 import eiland from './set-eiland.js';
-import { loadRecordings, recordedEffects } from './recordings.js';
+import { loadIslandSounds, loadRecordings, recordedEffects } from './recordings.js';
 import { villageAudio } from './village-audio.js';
 import dorp from './set-dorp.js';
 import bos from './set-bos.js';
@@ -956,12 +956,11 @@ const atCastle = (x, z) => [ORIGIN.kasteel[0] + x, ORIGIN.kasteel[1] + z];
 /** where the birdwatcher hides on each island (the world's measure; watcher.js) */
 const WATCH = {
   dorp: [-4.95, 16.75], // (one of the heaps of earth for the big flowers: `taken` in set-dorp.js, keep the two the same)
-  bos: [-1.55, -43.7], // (in between the pines behind the beech's clearing, one of them partly in front of him)
+  bos: [-5.2, -48], // (in between the pines behind the beech's clearing, one of them partly in front of him)
   wei: [41.15, 2.63], // (in the thick of the corn beside the way through: the stalks bow down as she passes, and he does not)
   strand: [71.6, 35.05], // (beside the swimmers' green parasol, a parasol too; his towel is with theirs in set-strand.js)
   regenboog: [169.15, 69.73], // (the gap in the row of candy canes behind the flamingos' pond: set-regenboog.js)
-  // (on the north path by the lake, watching the swans)
-  kasteel: atCastle(1.85, 2.32),
+  kasteel: atCastle(10.7, -12.5), // (a clipped bush in a pot beside the one the rose keeper clips)
   sneeuw: [16.4, -100.6] // (among the penguins: from here he waddles along with them)
 };
 /** where her sister hides on each island, in hide and seek (seek.js; the forest has its own round at the beech): three
@@ -1815,6 +1814,7 @@ function layFarCards(s) {
 /** she stands on `s` now: its trees are themselves, every other set's are the glued piece */
 let pinned = false; // (a test may hold her on a set she does not stand on, to see that it makes no difference to the picture)
 function standOn(s) {
+  loadIslandSounds(ac, s.name);
   set = s;
   for (const q of sets)
     if (q.farTrees) {
@@ -2601,6 +2601,7 @@ function audio() {
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       loadRecordings(ac);
+      loadIslandSounds(ac, set?.name);
     } catch {}
   }
   if (ac && ac.state === 'suspended') ac.resume();
@@ -3196,7 +3197,7 @@ const sfx = {
   }
 };
 
-recordedEffects(sfx, () => ac);
+recordedEffects(sfx, () => ac, () => set?.name);
 
 /* ---------------- gusts of wind ----------------
    Now and then a gust crosses the picture from the left: a few dark curls of paper, turning as they go. Where it passes,
@@ -7694,7 +7695,8 @@ const STORY_POINTS = [
       ['The fortune teller: where is the egg?', { stage: 'zoek', at: ['kat', 'start'] }],
       ['The drawbridge: the keeper lets her', { stage: 'zoek', gear: { sawCave: true }, at: ['dorp', 'gate'] }],
       ['The forest asleep: the harpist', { stage: 'zoek', at: ['bos', 'start'] }],
-      ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'crossing'] }],
+      ['The lane of sleeping trees', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'lane'] }],
+      ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true, forestLane: [0, 1, 2, 3] }, at: ['bos', 'crossing'] }],
       [
         'The cave, its three puzzles solved: to the egg',
         { stage: 'zoek', gear: { forestAwake: true }, open: 'hol', at: ['hol', 'three'] }
@@ -8100,7 +8102,7 @@ function goToPoint(name, o) {
 }
 function openPoints() {
   if (document.getElementById('pointbook')) return;
-  sfx.click();
+  sfx.page();
   const veil = document.createElement('div');
   veil.id = 'pointbook';
   veil.style.cssText =

@@ -60,7 +60,7 @@ export const hairdos = S => (f, me) => {
       on += dt;
       // (it shows it first; then it trots after her with it)
       if (was < 2.4 && on >= 2.4) {
-        S.sfx.peep();
+        S.sfx.alpaca();
         me.follow(4);
       }
       if (on > 8) start(0);
@@ -229,7 +229,7 @@ export function lambJokes(S) {
     busy: () => flat >= 0 || held(),
     state: () => ({ flat: flat >= 0, presses }),
     tap() {
-      if (held()) return sfx.bleat();
+      if (held()) return sfx.candyLamb();
       if (flat < 0) {
         flat = 0;
         presses = 1;
@@ -275,7 +275,7 @@ export function lambJokes(S) {
         }
         if (flat > 2.8) {
           flat = -1;
-          sfx.bleat();
+          sfx.candyLamb();
           pancakeMe.follow(4);
         }
         return true;
@@ -335,7 +335,7 @@ export function lambJokes(S) {
       dir = best ? best[0] : from;
       slope = best ? best[1] : 0;
       room = best ? Math.min(3.4, best[2] - (dir === from ? 0.4 : 0)) : 0;
-      sfx.bleat();
+      sfx.candyLamb();
       if (one.perched || Math.hypot(one.x - two.x, one.z - two.z) > 10 || !best) return foot();
       two.face = dir;
       go('go');
@@ -375,7 +375,7 @@ export function lambJokes(S) {
         // (it stands and calls; the first one comes running and stops before its nose, looking away)
         if (Math.floor((t - dt) / 1.3) !== Math.floor(t / 1.3)) {
           two.hopV = 1.3;
-          sfx.bleat();
+          sfx.candyLamb();
         }
         if (slow > 0.7 || t > 7) foot();
         return true;
@@ -412,7 +412,7 @@ export function lambJokes(S) {
       }
       if (mode === 'stick') {
         if (t > 0.9) {
-          sfx.bleat();
+          sfx.candyLamb();
           go(room > 0.5 ? 'trot' : 'pull');
         }
       } else if (mode === 'trot') {

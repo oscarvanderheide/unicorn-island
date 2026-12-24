@@ -616,7 +616,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
     },
     () => {
       bGoal = b > 0.5 ? 0 : 1;
-      sfx.squeak();
+      sfx.hinge();
     }
   );
   handle(
@@ -634,7 +634,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
     },
     () => {
       qGoal = q > 0.5 ? 0 : 1;
-      sfx.squeak();
+      sfx.hinge();
     }
   );
   // the wheel by hand: it follows the finger round its middle, unless it is held
@@ -1408,7 +1408,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
           );
         }
         const wind = idle > 110 && idle % 14 < 1.1;
-        if (wind && creak < 0.02) sfx.squeak();
+        if (wind && creak < 0.02) sfx.hinge();
         creak += ((wind ? 1 : 0) - creak) * Math.min(1, dt * 4);
       } else creak *= Math.exp(-dt * 4);
       changed = 0;

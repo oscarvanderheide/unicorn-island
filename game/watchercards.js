@@ -296,20 +296,9 @@ const HIDES = {
   },
   // the village: one of the big paper flowers. His coat is the stalk
   dorp(g, eyes) {
-    drawRing(g, 70, 66, 0.68, 0, { s: 0, c: 0, a: 0, l: 1 });
-    drawRing(g, 70, 66, 0.68, 1, { s: 1, c: 3, a: 0.2, l: 1 });
-    // (his arms flat along his sides, a leaf in each hand, as leaves on a stalk)
-    for (const s of [-1, 1])
-      piece(
-        g,
-        '#7FAA5A',
-        S([
-          [70 + s * 17, 147],
-          [70 + s * 30, 124],
-          [70 + s * 60, 112],
-          [70 + s * 48, 138]
-        ])
-      );
+    drawRing(g, 70, 66, 0.58, 0, { s: 0, c: 0, a: 0, l: 1 });
+    drawRing(g, 70, 66, 0.58, 1, { s: 1, c: 3, a: 0.2, l: 1 });
+    // (his arms flat along his sides)
     drawMan(g, {
       thin: 0.62,
       eyes,
@@ -412,33 +401,20 @@ const PAD_X = 72,
   PAD_Y = 68,
   // (how tall he is beside the girls, as he was when he fell out of a tree)
   TALL = 1.15,
-  // (on these islands a little taller: among the big flowers he was the smallest)
-  TALLER = { dorp: 1.22 };
-// (the islands where his way of hiding is chosen; on the others he still sits behind his heap)
-const CHOSEN = ['dorp', 'bos', 'wei', 'strand', 'regenboog', 'sneeuw'];
-/** his card for island `kind`, or null where he only sits behind his heap */
-export const hidingMan = kind =>
-  CHOSEN.includes(kind) && {
-    w: 140 + 2 * PAD_X,
-    h: 196 + PAD_Y,
-    frames: EYES.length,
-    still: true,
-    size: (TALL * (TALLER[kind] || 1) * (196 + PAD_Y)) / 196,
-    does: EYES,
-    draw(g, f) {
-      g.save();
-      g.translate(PAD_X, PAD_Y);
-      HIDES[kind](g, EYES[f]);
-      g.restore();
-    }
-  };
-/** behind a heap: 0 his binoculars at his eyes, 1 to the side */
-export const PEEKING = {
-  w: 140,
-  h: 196,
-  frames: 2,
+  // (on these islands taller: in the village as tall as the big flowers round him)
+  TALLER = { dorp: 1.65 };
+/** his card for island `kind` */
+export const hidingMan = kind => ({
+  w: 140 + 2 * PAD_X,
+  h: 196 + PAD_Y,
+  frames: EYES.length,
   still: true,
-  size: TALL,
-  does: ['peek', 'aside'],
-  draw: (g, f) => drawMan(g, f ? { arms: ARMS.aside, glasses: 'aside' } : { arms: ARMS.eyes, glasses: 'eyes' })
-};
+  size: (TALL * (TALLER[kind] || 1) * (196 + PAD_Y)) / 196,
+  does: EYES,
+  draw(g, f) {
+    g.save();
+    g.translate(PAD_X, PAD_Y);
+    HIDES[kind](g, EYES[f]);
+    g.restore();
+  }
+});

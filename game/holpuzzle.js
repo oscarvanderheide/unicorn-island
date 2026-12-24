@@ -313,7 +313,7 @@ export function openPuzzle(o) {
         [x, y] = state.pos[i];
       if (Math.hypot(x - hx, y - hy) < 48) {
         state.placed[i] = true;
-        sfx.click();
+        sfx.stone();
         o.onPlace && o.onPlace(i);
         put(i);
         if (state.placed.every(Boolean)) win();

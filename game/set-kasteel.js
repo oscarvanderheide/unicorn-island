@@ -504,8 +504,7 @@ export default {
       }),
       petals = leafPiles(S, [[LAND[0] + 0.1, LAND[1] + 0.1, 40, 0.95]], groundAt, onLawn, {
         shape: PETAL,
-        cols: ['#f4a6c4', '#f7c1d4', '#e98fb0', '#fbd9e4'],
-        mound: '#f2b3c9'
+        cols: ['#f4a6c4', '#f7c1d4', '#e98fb0', '#fbd9e4']
       });
     for (const [x, z] of [
       [-12.4, 12],

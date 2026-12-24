@@ -50,3 +50,7 @@ sea.
   floors are as before). Kept off the castle's shore, so the castle stays for flying. Its fin flicks up behind her.
 - Still open: her sister does not swim along (she goes home when they leave the islet, as from every island); a far tap from the sea onto land walks only as far as the way-finder
   reaches (a tap is rarely far).
+
+## Sound effects
+
+The captain answers a tap. Underwater, the octopus, lantern fish, jellies and school have their own sounds. The whale replies to sonar with a recorded call and keeps the separate pitched puzzle cues.
