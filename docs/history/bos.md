@@ -11,24 +11,22 @@ set's own.
 
 ## Why again
 
-The first layout (2026-12-01, "a dark pine wood with sunny rooms") kept the trees away from every camera, so the middle
-of the island became open lawn with trees round the edges. Oscar played it: "not too happy about the forest. there's a
-lot of empty space. doesnt really feel like a forest. the idea is to discover things walking through the trees. the tree
-with the road signs also isnt really in a central area. this needs a redesign".
+The first layout (2026-12-01, a dark pine wood with sunny rooms) kept the trees away from every camera, so the middle
+of the island became open lawn with trees round the edges. Played, it did not feel like a forest: too much empty
+space, nothing to discover by walking through the trees, and the tree with the signs not in a central spot. It needed a redesign.
 
 ## Brief
 
 **Idea: a wood to walk through.** Trees from shore to shore. The trails wind between the trunks like tunnels. Everybody
 who lives here has a small clearing of their own off a trail, glimpsed between the trunks and found by walking.
 
-**The camera:** a tree between the camera and her stays where it stands; she is hidden behind it a moment (Oscar,
-2026-12-02: trees disappearing, "dont fucking do that"; the rule that took them away is gone from the game). So plant
+**The camera:** a tree between the camera and her stays where it stands; she is hidden behind it a moment (trees never disappear for the camera). So plant
 the camera's side with care: thin there, so she is found again a step later. At the oak the camera stands low on the
 grass, and the spot where it stands is kept open.
 
 **Landmarks:** the old silver beech with its signpost in the middle, the cave's rock (north), the big oak with the
 treehouse (east), the witch's lilac house (west), the log cabin (deep in the east wood). The witch's house, the cabin
-and the cave each have their own part of the wood (Oscar: "the witch house, wood cabin and cave are like too close").
+and the cave each have their own part of the wood.
 They are 34 (witch to cabin), 16 (cabin to cave) and 19 (witch to cave) steps apart, with trees all the way between
 them; before they were 6.6 and 13 apart, nearly in a row.
 
@@ -37,9 +35,8 @@ stands with nothing she walks to north of it: the cabin north of the east trail 
 (in the south-west it stood between the camera and the west trail), the witch's house at the west trail's end, the rock
 at the back, the oak at the east end.
 
-**Trails**: since 2026-12-02 none is drawn. Oscar, choosing from the mock-ups in `trailmock.js`: "no paths for the
-forest. it will help to make it feel more like they have to explore. and it will give the signposts more purpose". The
-trees still keep off these lines, so they are gaps through the wood that the signpost by the beech points along
+**Trails**: since 2026-12-02 none is drawn. Chosen from the mock-ups in `trailmock.js`: without paths it feels
+more like exploring, and the signposts get a purpose. The trees still keep off these lines, so they are gaps through the wood that the signpost by the beech points along
 (`?trail=now` shows the old trodden earth with its mossy rim, `?trail=<kind>` the other mock-ups). Every one goes from
 somewhere to somewhere:
 
@@ -58,9 +55,7 @@ somewhere to somewhere:
   wide as the planks (as on the meadow).
 
 **Clearings** (`CLEARINGS`: no tree stands in one; the small ones are laid in a lighter green): the beech's ring and its
-two bushes, the cave's mouth, the cabin, the witch's garden, the hedgehog's nook, the boar piglets, the picnic (off
-every trail between the rock and the fawn, in a wide sunny glade with trees round its edge: Oscar wanted it "within the
-forest in some area surrounded by trees not with paths", and then "in some sort of open spot"), the fawn's, the squirrel's round tree, the oak's glade, the harpist's, the bluebells, the fairy ring.
+two bushes, the cave's mouth, the cabin, the witch's garden, the hedgehog's nook, the boar piglets, the picnic (off every trail between the rock and the fawn, in a wide sunny glade with trees round its edge), the fawn's, the squirrel's round tree, the oak's glade, the harpist's, the bluebells, the fairy ring.
 
 **Height:** three low mossy banks at the back, as before (the cave's rock sits in one); the tallest pines stand there.
 The pines get smaller towards the south shore, the camera's side.
@@ -112,7 +107,7 @@ places and camera, the cabin and its squirrel (now in the east wood), the picnic
 
 ## From the plan
 
-From the old plan, moved here on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+From the old plan, moved here on 2026-12-11: decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
 
 ### The forest (`bos`): built as a first pass
 

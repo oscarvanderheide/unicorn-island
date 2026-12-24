@@ -2,13 +2,12 @@
 
 ## How it feels
 
-Joyful, no pressure, fun to explore, plenty to do (Oscar, 2026-12-24). This is home. Everybody lives here, everybody has
+Joyful, no pressure, fun to explore, plenty to do. This is home. Everybody lives here, everybody has
 something funny up their sleeve, and nothing has to be done today. It is cosy but alive.
 
 - **Its part in the game:** it teaches one thing, without saying so: whatever you touch answers. The story starts here, and
   she comes back here when she does not know what to do next (the fortune teller).
-- **Keep it so:** open from the start; the drawbridge to the forest is the one closed way (Oscar, 2026-12-20: "no need for
-  blocking areas"). No riddles: an errand here is clear at a glance. Nothing big, dark or witchy.
+- **Keep it so:** open from the start; the drawbridge to the forest is the one closed way. No riddles: an errand here is clear at a glance. Nothing big, dark or witchy.
 - **She must see from her front door** that it is a nice place to walk into: houses in a loose cluster at angles, never a
   straight row of backs; nothing tall between the camera and her door.
 
@@ -31,7 +30,7 @@ Bubble = what is in the thought bubble.
    On to [the meadow](wei.md).
 
 **When she is lost:** the fortune teller's ball. The first ask shows where to go, the next one what is there. Never how a puzzle
-is solved. Nobody else gives this hint; the baby unicorn does not either ("too easy").
+is solved. Nobody else gives this hint; the baby unicorn does not either: too easy.
 
 ## Just to play
 
@@ -57,8 +56,8 @@ been written down yet.
 | --- | --- | --- | --- |
 | The market garden, south of the brook (2026-12-22, [plan and what was built](dorp-market-garden-plan.md)) | A market garden. The flower lady keeps it | **The brook's pool** (2026-12-24, [plan and what was built](dorp-mudkitchen-plan.md)), where the brook widens before the orchard: along its south bank, on one strip of trodden earth, from west to east the sisters' little mud kitchen of old planks, the crate of flowers, the crate of stones, duck and ball, a gap to walk through, and the crates of apples and pears. All of it can go in the water. The orchard's sheep grazes on the lawn under the row, where it can be reached, and one hen has wandered over from the farm to the fruit crates. Five fruit trees down the west side; the lawn before it stays open. **Nap corner**, lawn, east of the lane: the hammock between two old trees. **Greenhouse and big flowers**, south of the low clipped hedge, west of the lane (laid out anew 2026-12-23): the greenhouse in the far west with the flower table in its open door, beside it nine heaps of earth in three loose rows with her own odd flowers in four of them, a stone way along their front to the door. **Flower bed**, dug earth, east of the lane: sunflowers, spikes and roses to pick, the flower lady in front of it with her paper cone, the shed with its sprinkler at its east end | the lane with its one opening in the hedge; the lawn south of the crates |
 | Her garden, on the shelf | The front garden of her own house. She keeps it | **Door**, lawn: two flower pots, the edged flower bed at the east wall, the stones to the stair; once the postman has brought it, the village's drawing in the gable above the door. **Washing**, lawn, west: the line and its basket. **Front edge**: tulips curling round the west corner, daisies at the bend, the low picket fence, the pinwheel; round trees behind the house | the lawn between door and tulips: the start of the game, and the view down on the village |
-| The babies' pen, on the shelf's east side | A small paddock beside her house, for the baby unicorns of earlier rounds. Empty of foals in a first game | **Pen**, the same lawn: rails, a gate in the south, and at the back a low striped jump, there for the foals to practise on (it is what the jumper crawls under); the jump is only there once the first foal is, so not in the first round (Oscar, 2026-12-23). Each foal has its own place: copycat and sleeper on either side of the gate, hider and tail chaser behind them, the jumper's lane along the back rail. The two round trees stand off to the south-east, at the picket fence's end, so that the pen is seen. No trough or shelter, and no way to the gate | the middle of the pen, inside the gate: she walks in, the hider crosses it |
-| The square | A village square, kept by the people who live on it | **Fountain**, cobbles, middle: pigeons, soap bubbles (walk into one or tap it: it pops). **The old man who feeds the pigeons** (2026-12-23), cobbles west of the fountain, between the shop and the pink house, clear of the lane from her stairs: two of the five pigeons keep near him. **Houses** round the north side, doorsteps on the cobbles: clothes shop, the lady at her window, the accordion player on his step, the post office with the postman's round, grandma's. Lanterns on the south edge and one at the shop's west corner. The cobbles run in under the shop's whole front and end there broad and round (Oscar, 2026-12-23: no point) | the cobbles south of the fountain: running, the pigeons |
+| The babies' pen, on the shelf's east side | A small paddock beside her house, for the baby unicorns of earlier rounds. Empty of foals in a first game | **Pen**, the same lawn: rails, a gate in the south, and at the back a low striped jump, there for the foals to practise on (it is what the jumper crawls under); the jump is only there once the first foal is, so not in the first round. Each foal has its own place: copycat and sleeper on either side of the gate, hider and tail chaser behind them, the jumper's lane along the back rail. The two round trees stand off to the south-east, at the picket fence's end, so that the pen is seen. No trough or shelter, and no way to the gate | the middle of the pen, inside the gate: she walks in, the hider crosses it |
+| The square | A village square, kept by the people who live on it | **Fountain**, cobbles, middle: pigeons, soap bubbles (walk into one or tap it: it pops). **The old man who feeds the pigeons** (2026-12-23), cobbles west of the fountain, between the shop and the pink house, clear of the lane from her stairs: two of the five pigeons keep near him. **Houses** round the north side, doorsteps on the cobbles: clothes shop, the lady at her window, the accordion player on his step, the post office with the postman's round, grandma's. Lanterns on the south edge and one at the shop's west corner. The cobbles run in under the shop's whole front and end there broad and round | the cobbles south of the fountain: running, the pigeons |
 | Grandma's corner | The bench at her side door. Grandma keeps it | **Bench**, grass at her gable: grandma, the sunflowers, the cat and its flower pot on the sill in the gable above; her scarf grows over the grass in front | a sit beside her |
 | The shore lawn, east of grandma's | **No shape and no keeper**: the ways from the forest's bridge, the meadow's bridge and the jetty cross here | None. Along the stone lane: the zipline's post and landing mat (fixed: the cable from the oak ends here), a rose bush, the dog's kennel and bowl with the dog beside it until she greets it, two lanterns, grass tufts. At the shore the white jetty; on the meadow's bridge the giant pumpkin, until the story takes it away | coming down the zipline; sending the dog into the kennel; hide and seek behind both |
 | The park's entrance | The gate of a village park. No keeper seen | **Arch**, on the stone way: clipped hedge either side from the hill to the brook, a tulip border on each side, a lantern before and one behind | walking through |
@@ -70,8 +69,8 @@ been written down yet.
 
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
-- **Shore lawn**: the dog waits beside its kennel since 2026-12-23 (Oscar), but nothing else around it says why it stands here. (The apple crates went to the orchard on 2026-12-22 and stand by the brook's pool now; a rose bush of grandma's is the second hiding place.)
-- **North bank**: the lantern at (3.5, 6.5) stood between two footbridges, and one is gone. (Both water wheels are gone: Oscar, 2026-12-23, "not sure what the purpose of the water wheel is anymore".)
+- **Shore lawn**: the dog waits beside its kennel since 2026-12-23, but nothing else around it says why it stands here. (The apple crates went to the orchard on 2026-12-22 and stand by the brook's pool now; a rose bush of grandma's is the second hiding place.)
+- **North bank**: the lantern at (3.5, 6.5) stood between two footbridges, and one is gone. (Both water wheels are gone: they had no purpose any more.)
 - **Pinwheels**: three on the island (her garden, the playground's way, the pond). Only the first has a reason; the one by the pond spins beside the birdwatcher.
 - **The park's arch** leads from one lawn to another: the ground is the same on both sides.
 - Behind or before a fence wrongly: nothing. The field's picket fence closes one side only. (The pen's trees hid its gate until 2026-12-23; they stand aside now.)
@@ -80,17 +79,17 @@ Map: `SETS=dorp node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as
 (`dorp-map.jpg`, `dorp-map-labels.jpg`). The village stands at the world's origin, so the map's numbers are the set's own.
 `set-dorp.js` still writes many places at the old cramped measure times `K` (1.7); the table gives them worked out.
 
-## Oscar, playing (2026-12-21)
+## Notes from playing (2026-12-21)
 
 - No rain until her unicorn flies; after that it belongs to exploring and secrets.
 - The washing line is in a good place where it is: what mattered was that no flowers stand behind it in the view she
-  gets coming out of the house. The west flower bed went ("maybe we dont need that patch of flowers at all"), grass by the trees.
-  When he says a thing is hard to see, clear what is behind it before moving it.
+  gets coming out of the house. The west flower bed went, grass by the trees.
+  When a thing is hard to see, clear what is behind it before moving it.
 - Along her shelf a low picket fence, not a hedge. The doghouse is east of grandma's house, big enough that the dog keeps its size.
 - Flowers on both sides of the rose arch. No lamp post inside the fruit stall.
 - She eats what she holds that is food (a tap on her), and puts the paper boat in the brook herself.
 - Playground: the girl builds her sand castle with a spade, cheers, pats it, jumps it flat; the two children no longer
-  trade places. Jumping into the pond stays ("its kind of fun").
+  trade places. Jumping into the pond stays.
 
 - The hammock's trees are half as big again as the rest of the orchard (they were too tiny for it).
 - The shed: a tap opens it (the door folds flat against the front, nothing to walk through), a second tap on the
@@ -98,14 +97,14 @@ Map: `SETS=dorp node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as
 - An empty can and a seed or the gardener: a thought bubble with the well.
 - The cart's pyramid is five apples, three and two (three rows looked unnatural).
 
-## Oscar, playing (2026-12-22)
+## Notes from playing (2026-12-22)
 
 Built from their walk round the village:
 
-- The pond is not for swimming in (this replaces "jumping into the pond stays", 2026-12-21). A tap on the bubbling ring:
+- The pond is not for swimming in . A tap on the bubbling ring:
   without the snorkel she thinks of it; with it she leaps from the south bank and dives. First a dive seen from the side
   (`set-vijverduik.js`, `t-paper-pondcrown`): push the weeds aside, tickle the sleeping carp twice, and under it lies a
-  golden crown, which the baby unicorn wears from then on (agreed with Oscar). Later leaps bring up the small finds.
+  golden crown, which the baby unicorn wears from then on. Later leaps bring up the small finds.
 - The washing line pays a coin, and nobody hides behind it. The paper airplane lies north of the pond; the paper boat is
   flat paper.
 - Grandma knits to the right of her house before a patch of sunflowers; no lamp post squeezed against the houses; the
@@ -116,12 +115,11 @@ Built from their walk round the village:
 - A parent reads on the playground's bench (a tap: they spy through two holes in the newspaper); the boy makes sand towers, and goes down the slide when tapped.
 - A tortoise lives on the fortune teller's islet; the camera stays with her over the bridge there.
 
-- **The postman's letters** ("They end up in weird places, and it's also not clear for each letter where we have to
-  deliver it. So please use color or something, because right now it's way too confusing"). Claude's answer:
+- **The postman's letters** (it must be clear at a glance where each letter goes, by its
+  colour):
   - Each envelope has the colour of the walls of the house it goes to (`HOUSE_WALLS` in `people3.js`), a
-    stronger shade of it (`LETTER_COLORS`), as the pale wall colour itself looked white on a small envelope. Nothing is added to the houses: tried the same day and turned down were
-    letterboxes ("Dont like the mailboxes in front of all the houses") and doors in bold colours with a picture ("No need
-    for those colored doors. Each house already has a distinct color. We can give the envelopes the same color").
+    stronger shade of it (`LETTER_COLORS`), as the pale wall colour itself looked white on a small envelope. Nothing is added to the houses: tried the same day and turned down were letterboxes before the houses and
+    doors in bold colours with a picture: each house already has a colour of its own.
   - Picking a letter up, a wrong door, or carrying it for long: she thinks of the very house. Here clear goes before
     "never show the match" (`puzzle-design`): it is an errand, not a puzzle. A tap on the postman: a letter still out.
   - They blow off one after the other with a trail of their colour, and lie on open ground beside a way: before the

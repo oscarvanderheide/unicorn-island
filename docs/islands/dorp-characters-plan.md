@@ -1,8 +1,7 @@
 # The village: something of their own for everyone
 
-Read `docs/characters.md` first (Oscar's wish, the bar, who does what now). Oscar read these ideas on 2026-12-23: "Sounds
-nice, nice ideas, but some of them really sound difficult to implement in a nice way. But perhaps you can pull it off. Make
-sure that the ones that involve the unicorn will do something else when we don't have the unicorn yet."
+Read `docs/characters.md` first (the bar, who does what now). The ideas are approved, if they can be done
+well. The ones with the unicorn do something else as long as she has none.
 
 So: one at a time, and looked at in motion before it ships. **What does not come out nicely stays out**, with a line here
 saying why; do not put a simpler version in its place without telling him. The ideas are Claude's; the condition about the
@@ -24,13 +23,8 @@ unicorn is his.
 - **Cat** (`sillCat`, benchlife.js). Each tap sends it on: the sill, grandma's roof, the post office, the accordion man's. There it
   sees the baby birds in a thought bubble, tiptoes along the cornice, wiggles, leaps for the pink house, falls short (cartoon: it hangs
   there running, then drops flat), washes a paw, trots home past the doors and jumps up to its sill. Second: stroke it (drag) on its sill and it leans further and further until it slides off, scrambles back, washes a
-  paw; on a roof it purrs. (It pushed a flower pot into grandma's lap for a day. Oscar, 2026-12-23: "dont like the cat
-  interaction with her pushing the flower pot. get rid of that flower pot. i'd rather the cat gets on the roof. and when we
-  interact again, she gets on anotheeer roof, and another, and back, etc. also dont like how camera zooms when we get close to
-  cat dont do that". And the same day: "the cat interaction is really fun. the way she wiggles before jumping is awesome. but she
-  gets partly into the house at some point. and for the second and further houses she is like at the front of the roof, should be
-  more north on the rooftiles lets say. im also thinking that instead of going back .. she sees the birds (thinking bubble?) tries
-  to jump to the house with the birds but falls (cartoon style) and then walks back and jumps to her starting point.")
+  paw; on a roof it purrs. (No flower pots pushed off, no zoom near the cat. She goes from roof to roof, a step
+  further per tap, wiggling before each jump; she sits well north on the tiles and never partly inside a house. At the end she sees the birds, jumps for their house, falls as in a cartoon, walks back and jumps to where she began.)
 - **Grandma** (`grandma`, folk.js) (U). Each tap: she knits like mad for a moment and the striped scarf (now part of her
   drawing: make the growing part a separate piece) grows off the bench and over the path. When it is long enough:
   - with the unicorn: wound round and round it until only eyes and horn stick out; a shake, and it wears a normal scarf;
@@ -41,10 +35,9 @@ unicorn is his.
   walks about as a rug with two feet; a tap on it and it floats back up. If the girl is not below, it lands on the path and
   waits there. Second: stand below while she waters and a small flower comes up on the girl's hair; hand to her mouth.
 
-**Built 2026-12-23**, all three, both ways each. Not yet judged by Oscar. Claude's choices while building:
+**Built 2026-12-23**, all three, both ways each. Not yet judged. Claude's choices while building:
 
-- **Nothing of the cat may be in or behind a house**, tail included (Oscar, 2026-12-23, after two rounds by eye: "cat still goes
-  through part of the houses. even in her default sitting position the tail is in the blue house"). `tests/t-dorp-catclear.mjs`
+- **Nothing of the cat may be in or behind a house**, tail included. `tests/t-dorp-catclear.mjs`
   measures it over everything she does, seen from four places; run it after any change to her, her sill or the four houses. Her
   card is turned as the house is, and she keeps to the tiles on the right, the ridge, and just before the gables.
 - The cat's window is in grandma's gable, straight above the bench (`gableSill`, `benchlife.js`). Its places on the roofs are on
@@ -52,16 +45,14 @@ unicorn is his.
   stick out of a phone's picture. The camera never moves for it; only the sharp part of the picture
   reaches the roofs while it is out there. If the next roof is out of the picture or under a button, she walks to where she sees
   it first. It never reaches the pink house: the nest is there.
-- No zoom for grandma either: the camera stays as it is while she knits, winds and is pulled undone (Oscar, 2026-12-23, asked
-  whether the scarf's zoom should go as well as the cat's: "yes that zoom should go too"). The window lady's went for the same reason (Claude's pick, not yet his word).
+- No zoom for grandma either: the camera stays as it is while she knits, winds and is pulled undone. The window lady's went for the same reason.
 - The scarf (`scarf.js`) is one strip along one way: needles, grass, round the wearer; growing, winding and undoing are its length
   going up or down. How wide it winds is measured on the wearer's own picture. The unicorn keeps its neck scarf in the save
   (`gear.scarf`) until the next round of the story. A tap on her no longer waves; sitting down beside her does.
 - The window lady's taps take turns, rug and watering can, so the flower does not hang on her watering by chance (she still does
   that too). The rug (`rug.js`) is one cloth that hangs round whoever is under it. It floats home by itself when the girl
   starts on a toy, rides, flies, swims, goes far off, or when night falls; it is not in the save. The flower stays a minute.
-- She is two cards with the wall between them (2026-12-23; Oscar, of one card before a shut window: "as if shes partly outside partly
-  inside"): the window's two halves swing in, she comes up from below the sill inside the room, and her arms, rug and can come
+- She is two cards with the wall between them (2026-12-23; a single card before a shut window looked partly inside, partly outside): the window's two halves swing in, she comes up from below the sill inside the room, and her arms, rug and can come
   out over it (`raamvrouw`, `raamarmen`, people3.js; `windows()`, villagers.js; `opens`, village.js). Flowers in her box stay
   small, so they do not hide her face. Her poses close by: `t-dorp-windowlady` (`FROM=`).
 - Tests that film them as contact sheets: `t-dorp-cat`, `t-dorp-scarf`, `t-dorp-rug` (`PART=`), and their `...edge` ones.
@@ -74,7 +65,7 @@ unicorn is his.
 - **Tortoise** (`turtle` in critters2.js is shared with the beach: give the village its own): tucks in, shell shuffles, the head
   comes out at the back, looks, goes in, comes out right. Tapped while walking: legs a blur, dust, no faster; then a sit-down.
 
-**Built 2026-12-23**, all four. Not yet judged by Oscar. None of them needs the unicorn. Claude's choices while building:
+**Built 2026-12-23**, all four. Not yet judged. None of them needs the unicorn. Claude's choices while building:
 
 - Everybody on the pond (`pondfolk.js`) swims at a speed towards a goal and is never put anywhere; one place (`brood`) owns the
   mother and the four ducklings. So any tap in the middle of anything only changes a goal, and all jokes can run at once.
@@ -106,11 +97,11 @@ unicorn is his.
   and starts again slowly. If the dog is with her, it sits and howls along.
 - **Sand girl**: digs down until only sand flies; her head pops up with a bone, a teapot, a surprised mole. The dog wants the bone.
 - **Boy**: bucket over his head, walks as a robot; a tap on the bucket goes bonk; he ends by falling into the sand heap.
-- **Old man with the pigeons** (built 2026-12-23, `pigeonman.js`). Oscar: "the town square feels a little bit empty on the left side of
-  the fountain because we no longer have the dog there", and of three ideas "do A": crumbs, the pigeons fly in, in the end all on his head and
+- **Old man with the pigeons** (built 2026-12-23, `pigeonman.js`). He fills the empty side of the square, left of the fountain: crumbs,
+  the pigeons fly in, in the end all on his head and
   arms. The steps between are Claude's (crumbs, one on his hat, all of them, the tickle), and so is his look. They are the square's own five birds
   (`flock` `call`): each still flies up at a tap or when she walks into it. If she stands right beside him, she steps aside before he spreads his arms.
-- (Taken out 2026-12-23: Oscar did not like it, "all pidgeons should fly") **One fat pigeon** of the five stays when the rest fly up, looks left and right, and walks after them.
+- (Taken out 2026-12-23: all pigeons should fly) **One fat pigeon** of the five stays when the rest fly up, looks left and right, and walks after them.
 
 **Worked out 2026-12-23** (Claude's design, before building):
 
@@ -127,7 +118,7 @@ unicorn is his.
 - **Boy**: a bucket stands by his spot. Bucket on, stiff steps to her heap, falls in. On the slide he comes down first.
 - **Fat pigeon** (taken out 2026-12-23): the third of the five; its own drawing, opt-in in `flock` (crabs, sandpipers and rabbits use it too).
 
-**Built 2026-12-23**, all five. Not yet judged by Oscar. What came out differently, or was chosen while building (Claude's):
+**Built 2026-12-23**, all five. Not yet judged. What came out differently, or was chosen while building (Claude's):
 
 - The drawing is seen big for about six seconds. It is in the save from the moment he starts to dig. The first unicorn stays on it.
   A game taken up again with a unicorn has it drawn in at once; else while she is more than 12 steps from the house.
@@ -140,11 +131,8 @@ unicorn is his.
 - All their sounds are heard from close by only (`heard`), but for the bonk she makes herself.
 - Checks: `tests/t-dorp-accordion`, `-postbag`, `-tekening`, `-sandjokes`, `-pleinsoak` (everybody at random), `-pleingifts` (gifts go first; what they wear in the new drawings), `-pleinrest`, `-sandsound` (JOKES=1).
 
-**Changed 2026-12-23** after Oscar saw it: "the brown kid in the playground now goes from the slide on repeat. i think i want to have him go
-down the slide as an additional interaction instead. his franktenstein interaction with bucket on head is amazing except that we still
-see part of his face and hair"; "how she shovels is kinda ... mechanic. her interaction is great"; of the father: "boring. i was
-thinking maybe the newspaper should have eye holes and when we interact he raises it and you see him looking through the
-holes". Not yet judged. Chosen while building (Claude's):
+**Changed 2026-12-23** after a first look: the boy no longer goes down the slide on repeat, but as an extra interaction; with the bucket on
+his head none of his face or hair shows; the girl shovels less mechanically; the father's newspaper has eye holes, and tapped he raises it and looks through them. Not yet judged. Chosen while building (Claude's):
 
 - **Boy, by himself**: fills his bucket by hand, turns it over, pats it, lifts it: a tower. It falls; he thinks; again. Every third stands
   longer. She can run or tap it down. It says why he has a bucket.
@@ -163,7 +151,7 @@ hider (head behind a neighbour), the sleeper (tickle: one leg kicks, then two, t
 unicorn does a moment later; **without a unicorn** (a new round) it copies the girl instead. The character belongs to the
 foal, not to its spot, so it stays the same one when a new baby comes.
 
-**Built 2026-12-23**, all five, with and without a unicorn. Not yet judged by Oscar. Chosen while building (Claude's):
+**Built 2026-12-23**, all five, with and without a unicorn. Not yet judged. Chosen while building (Claude's):
 
 - **Who is who** follows from the foal's round (`kindsOf`, `pen.js`): 0 copycat, 1 hider, 2 jumper, 3 tail chaser, 4 sleeper, and
   round again. Five in a row are always five different ones; the sixth is a copycat again and takes the first one's place. The
@@ -189,7 +177,7 @@ Instead of the hop: leans against her to be scratched until she must step aside;
 starts at its own reflection; beside a sleeper: tiptoes. Baby and grown need drawings. Before it hatches there is nothing to
 tap, and the egg keeps what it does now.
 
-**Built 2026-12-23**, all four, on every island, in `unipet.js`. Not yet judged by Oscar. Chosen while building (Claude's):
+**Built 2026-12-23**, all four, on every island, in `unipet.js`. Not yet judged. Chosen while building (Claude's):
 
 - **Who has the tap first** (unchanged): what she holds is given; then `uni.onTap` (fallen off the cake, `mamafly.js`; the
   star, `set-kasteeltoren.js`); on a toy the tap goes to the toy, in flight it is where to fly. Only what was the plain hop is
@@ -213,17 +201,16 @@ tap, and the egg keeps what it does now.
 
 ## The baby birds in the nest (`nestbirds.js`)
 
-Oscar, 2026-12-23: "when clicking, one of them should fly a little circle. second click, another bird, but it fails to fly and
-falls then mother bird comes and puts it back in the nest".
+A tap: one of them flies a little circle. The second tap: another tries, fails and falls, and the mother comes and puts it
+back in the nest.
 
-**Built 2026-12-23**, not yet judged by Oscar. Chosen while building (Claude's):
+**Built 2026-12-23**, not yet judged. Chosen while building (Claude's):
 
 - It falls into the flower box of the window straight below: soft, always the same spot, and nest and box fit one picture. Two
   feet stick out, then it comes up with a leaf on its head. With a bouquet in the box it comes down before the flowers.
-- The mother is only there for the rescue: she flies in from outside the picture and off out of it again (Oscar, 2026-12-23: "i dont like
-  the mama bird being visible by default. she should only fly by to save her baby bird and then fly off outside of the screen again").
+- The mother is only there for the rescue: she flies in from outside the picture and off out of it again.
 - After the two it starts again; a tap while they are busy changes nothing. The same by night, and with or without the unicorn.
-- No zoom (Oscar, 2026-12-23: "dont zoom. in general for these interactions that have no story/quest purpose i dont want to zoom"):
+- No zoom:
   the camera stays as it is, only the sharp part reaches the house. So the birds are a quarter bigger, and they start at once; only
   when she stands right before the flower box does she step aside first.
 - Every bird is a card of its own (`nestcards.js`, on the sheet people3.html), the straw another: nothing is swapped or appears.

@@ -1,9 +1,7 @@
 # The hospital island (`set-ziekenhuis.js`, inside: `set-mri.js`)
 
-Oscar, 2026-12-07: "a secret island with a hospital and inside it, there should be a way of going inside an MRI scanner
-and then operator will see something funny inside the character going inside the scanner. Could be a cutscene. Make sure
-there's enough other things to do see and interact with just like on other islands." (He demos the game to MRI
-researchers.) Everything past his words is Claude's own pitch.
+A secret island with a hospital, where she can go inside an MRI scanner and the operator sees something funny inside
+her; it may be a film. As on the other islands there is enough else to do and see. (Made to show to MRI researchers.) The rest is Claude's own pitch.
 
 A secret: out at sea north-west, beyond the forest's west shore and the fortune-teller's pines, where nothing points at
 it (`ORIGIN.ziekenhuis`). Only the flying unicorn gets there, as to the other bonus islands. `?set=ziekenhuis` starts there.
@@ -43,7 +41,7 @@ One wide doll's-house room in four parts, west to east:
 3. *the scan*: the camera goes into the control room, behind the operator: the scanner knocks and buzzes (soft), and the
    picture on the monitor fills in line by line: her head, from the side, in grey, as a real scan is.
 4. *the funny part*: something in it that should not be there. The first time always the best one: the activity in her
-   brain lights up red and yellow, in the shape of a unicorn (Oscar's audience will know the colours). After that, in
+   brain lights up red and yellow, in the shape of a unicorn (the girls will know the colours). After that, in
    turn: a little unicorn running in a wheel in her head; her brain full of the things she has eaten on her travels.
    The operator leans in, looks, looks at the window, looks again, and laughs till she has to hold the desk. Her unicorn
    at the glass neighs.
@@ -59,16 +57,14 @@ The places `start`, `deur`, `heli`, `ambulance`, `bank`; inside `start`, `scanne
 
 ## From the plan
 
-From the old plan, moved here on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+From the old plan, moved here on 2026-12-11: decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
 
-### The hospital island and the MRI scanner (Oscar, 2026-12-07)
+### The hospital island and the MRI scanner
 
-"How about creating a secret island with a hospital and inside it, there should be a way of going inside an MRI scanner
-and then operator will see something funny inside the character going inside the scanner. Could be a cutscene. Make sure
-there's enough other things to do see and interact with just like on other islands." (For a talk to MRI researchers,
+A secret island with a hospital and an MRI scanner she can go into (see the top). (For a
+talk to MRI researchers,
 demoing what Claude Code can make.) Built the same day (`set-ziekenhuis.js` outside, `set-mri.js` inside, the toys in
-`hospitaltoys.js`, the scan pictures in `scan.js`, figures on `ziekenhuis.html`, brief `islands/ziekenhuis.md`); what
-goes beyond his words is Claude's own.
+`hospitaltoys.js`, the scan pictures in `scan.js`, figures on `ziekenhuis.html`, brief `islands/ziekenhuis.md`).
 
 - **Where:** a secret out at sea north-west beyond the forest (`ORIGIN.ziekenhuis`), reached only by the flying unicorn
   (`?set=ziekenhuis` starts there). A white hospital with a pink heart-and-plus sign (not a red cross), glass doors that

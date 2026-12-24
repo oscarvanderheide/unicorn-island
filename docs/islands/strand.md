@@ -2,7 +2,7 @@
 
 ## How it feels
 
-Two feelings, one after the other (Oscar, 2026-12-24):
+Two feelings, one after the other:
 
 1. **A deep breath.** You climb the dune, and at the top there is only the ocean. You stop, breathe, and think of life for a
    moment. Nothing asks anything of you there.
@@ -76,16 +76,15 @@ raft (`raft.js`), Ko's landing in place of the pier, the bent boardwalk without 
 still speaks of the pier, the stepped shore or the square, it describes the earlier beach.
 
 **2026-12-21** Captain Ko thinks of the chest and shows a chart. Tap him again to see it until the snorkel is found.
-The chart has only a red cross, between the parasol and the castle: no trail and no shells (Oscar). On the sand five
+The chart has only a red cross, between the parasol and the castle: no trail and no shells. On the sand five
 shells at (-8.8, 5.6) mark the spot. Digging there works independently, and once she knows
 the map she can tap the spot empty-handed to fetch the spade. Other holes still give ordinary finds.
 The chart (`beachchart.js`) is framed on the island, to scale: only the last planks of the way in, no cloud, landmarks in
-their own order of size (Oscar: "too much focus on the bridge to get to the island. proportions feel off").
+their own order of size.
 The bucket gull arrives when the witch asks for the other feathers after Candy Island. The lagoon reaches farther
 east and south. At the striped bar north of the square, tap either dancer for music.
 
-**2026-12-22** The jetty is a third shorter (Oscar: "can we make the jetty shorter? ... we can also make the jetty itself more
-interesting"), and the north-east shore runs out further so ship and lighthouse have air (`strandLand()`, "wider to the east").
+**2026-12-22** The jetty is a third shorter, and the north-east shore runs out further so ship and lighthouse have air (`strandLand()`, "wider to the east").
 
 **2026-12-20** The fishing pier runs west, south and back east to a crossing over the full western dune.
 See [the current layout](strand-dune-plan.md) for the entrance, kite, birdwatcher, palms and board.
@@ -97,17 +96,15 @@ Map: `SETS=strand node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy 
 
 ## The boardwalk
 
-**The boardwalk is only planks (2026-12-23).** Oscar: "the boardwalk is on like a raised patch, thats ugly. dont do that, but
-since the sand is maybe curved, make sure the wooden planks dont get partly hidden". The pale strip of paper under the boards
+**The boardwalk is only planks (2026-12-23).** No raised patch under it, and no plank partly hidden by the curved sand. The
+pale strip of paper under the boards
 is gone. Each plank lies on the sand itself, as high as the highest ground under it, none lies over another, and dug sand
 stays off them (`loosewood` in `paths.js`). A side way begins at the long way's side. Pictures: `tests/t-strand-planks.mjs`.
 
-## The gull's bucket game (Oscar, 2026-12-03)
+## The gull's bucket game
 
-The lighthouse chick ("The gull: a chick that won't fly" in `docs/plan/story.md`) is gone. Oscar: "i click on the lighthouse ... then all of
-a sudden im standing on top and its actually way to small for our character. then i jut randomly click and the bird starts
-flying and i get a feather. its not fun, its not cute, its not well-implemented and in the end just straight up
-confusing" and wanted "a little a puzzle". Of the ideas offered he picked "B", the gull's cup-and-ball game. Built that day
+The lighthouse chick ("The gull: a chick that won't fly" in `docs/plan/story.md`) is gone. It was confusing: a tap put her at once on top,
+too large for it, and a random tap gave a feather. A little puzzle took its place, the gull's cup-and-ball game. Built that day
 (`gullgame.js`, `meeuwspel`):
 
 - On the open sand west of the sandcastle (set (-6.05, 1.8)) stand three upturned sand buckets in a row, the gull beside
@@ -124,8 +121,7 @@ confusing" and wanted "a little a puzzle". Of the ideas offered he picked "B", t
   finger's screen position (paper.js), so the game can tell which bucket was meant.
 - The lighthouse is only a lighthouse again (a tap: its light). The story point "The gull: on the beach" stands her at the
   new place `gull`.
-- Set right the same day (Oscar: "sometimes the buckets glitch or get on top of each other ... the gull also warps to the
-  middle bucket ... make him walk like gulls do"): a swap was only finished on a frame just before its end, so a long frame
+- Set right the same day (no bucket may pass through or lie on another, and the gull walks as gulls do): a swap was only finished on a frame just before its end, so a long frame
   skipped it and the next swap moved a bucket from where it no longer stood; now each swap finishes before the next. The
   gull no longer jumps anywhere: it waddles (quick steps, rocking from foot to foot, a tiny hop now and then) to the middle
   bucket and back, and after the feather flies down to its place beside the row.

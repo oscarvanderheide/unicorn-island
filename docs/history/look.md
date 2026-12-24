@@ -1,6 +1,6 @@
 # The look: earlier lists
 
-Moved here from [look.md](../plan/look.md) on 2026-12-24. Counts and lists of November and early December; the rule with its reasons in Oscar's words, and what was changed for it.
+Moved here from [look.md](../plan/look.md) on 2026-12-24. Counts and lists of November and early December; the rule, and what was changed for it.
 
 How each island does it:
 
@@ -15,15 +15,15 @@ How each island does it:
 
 ## Paper or folded card
 
-Oscar asked whether what lives should be paper. The rule now:
+The rule:
 
 - **A flat cut-paper card on a white backing card** (a "figure": drawn in code with `cut.js`, always facing the camera): everything that **lives** (the sisters, unicorns, animals, people, birds, butterflies), and everything she **holds, carries, kicks, eats or is given** (the ball, the watering can, a carrot, an egg, a bun, a fish, a kite). Also a scarecrow, because it is a somebody.
 - **Folded and stacked card in three dimensions**: everything she **walks on, round, into or sits on**: land, water, bridges, houses, fences, benches, beds, the swing and slide, lanterns, the fountain, the well, the picnic cloth.
-- **Plants and trees are becoming cards too** (Oscar, 2026-12-01: "the flower like thingies in the meadow should be paper style not 3d. we should be able to pluck them like other flowers. im also thinking i want the trees paper style"; "same in candy island and castle"). `cardfield.js` stands an island's plants as cut-paper cards (drawn in `flowercards.js`, each island its own), all one piece, each turned to the camera as a figure is and moving a little in the air; only the paper takes a tap; a flower that can be picked is held as the same card. Done: the meadow (lavender, poppies, wheat, golden grass, dandelion clocks, the umbrella trees), the candy island (pompoms, candy-floss trees, the rainbow tree), the castle (roses, cypresses, clipped bushes in pots). The village's and forest's garden flowers are cards too (`bloomcards.js`). Since then every tree and plant is paper (see "Nothing smooth and round" below).
+- **Plants and trees are becoming cards too**. `cardfield.js` stands an island's plants as cut-paper cards (drawn in `flowercards.js`, each island its own), all one piece, each turned to the camera as a figure is and moving a little in the air; only the paper takes a tap; a flower that can be picked is held as the same card. Done: the meadow (lavender, poppies, wheat, golden grass, dandelion clocks, the umbrella trees), the candy island (pompoms, candy-floss trees, the rainbow tree), the castle (roses, cypresses, clipped bushes in pots). The village's and forest's garden flowers are cards too (`bloomcards.js`). Since then every tree and plant is paper (see "Nothing smooth and round" below).
 - **Air** (confetti, water drops, wind curls) is loose flat paper.
 - When unsure: would a child pick it up? Then it is a card.
 
-**Nothing smooth and round** (Oscar, 2026-12-01, after asking how Paper Mario does it: "i usually prefer the paper style. should we make everything but the world itself paper style? like all the trees and whatnot?"; then "just do it all"). Paper Mario's rule, which is ours: a thing that reads from one side is a flat card turned to the camera (plants, trees, food, small props, what she taps); a thing she walks round, into or on is folded card, real 3D but only flat sheets with crisp edges (houses, towers, bridges). What looks wrong is neither: spheres, smooth cylinders, cones and tori with many sides read as clay or plastic. So:
+**Nothing smooth and round**. Paper Mario's rule, which is ours: a thing that reads from one side is a flat card turned to the camera (plants, trees, food, small props, what she taps); a thing she walks round, into or on is folded card, real 3D but only flat sheets with crisp edges (houses, towers, bridges). What looks wrong is neither: spheres, smooth cylinders, cones and tori with many sides read as clay or plastic. So:
 
 - Plants, trees, sweets, food, small props and what she taps become cards: `S.cardTree` (paper.js) for a tree, `cardfield.js` for many small plants, `S.figure` for a prop.
 - Round structures become folded card with few sides: 6 (the cat's hut is the model), 8 or 12 where a stair or a ride must still fit inside (the castle's tower stair).
@@ -37,6 +37,6 @@ Oscar asked whether what lives should be paper. The rule now:
 
 Each girl and unicorn needs a side, front and back view.
 
-- **Anna and Fenna:** stand, walk, sit, arms up (a tool is hers), carrying overhead, riding, swimming, asleep, climbing. Twenty-seven outfit pieces in five slots for sale (2026-12-20, Oscar: "some more outfits for in the store. the kids like the outfits lol. maybe we need like a second screen": fifteen new ones, all Claude's picks: dresses with dots, daisies and stars; cat, bunny and dragon suits on the unicorn onesie's cut (`ONESIE` in kids.js); a party hat, a woolly hat, cat ears, a witch's hat; a scarf; a teddy and a magic wand; butterfly wings and a cape. The shop's sheet (`shopui.js` `PAGES`) has three picture tabs beside the mirror: clothes, head, and things to hold or wear on neck and back. Prices in props.js `PRICES`, 165 coins for the new batch, not yet confirmed by Oscar).
+- **Anna and Fenna:** stand, walk, sit, arms up (a tool is hers), carrying overhead, riding, swimming, asleep, climbing. Twenty-seven outfit pieces in five slots for sale (fifteen of them new on 2026-12-20: dresses with dots, daisies and stars; cat, bunny and dragon suits on the unicorn onesie's cut (`ONESIE` in kids.js); a party hat, a woolly hat, cat ears, a witch's hat; a scarf; a teddy and a magic wand; butterfly wings and a cape. The shop's sheet (`shopui.js` `PAGES`) has three picture tabs beside the mirror: clothes, head, and things to hold or wear on neck and back. Prices in props.js `PRICES`, 165 coins for the new batch, not yet confirmed).
 - **Unicorns:** the egg (per kind), the baby, the friend she rides (with wings), the mama, the old unicorns.
 - **Animals, by island:** dog, chicken and chick, ducks, pig; hedgehog, owl, squirrel; sheep, deer, cricket, otter; crab, gull, turtle and babies; rabbit, parrot, flamingo; peacock, dragon; whale, dolphins, jellyfish.

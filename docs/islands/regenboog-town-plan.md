@@ -1,10 +1,7 @@
 # Candy island behind the gate: plan (2026-12-18, not built yet)
 
-Oscar: "when the gate opens we need to get to like the town square and it should have like two or three areas with
-different purposes. like a game area with the houses with the different games. and an area with like candy related
-things ... and then to get to the top of the cake, i like the idea of the large gummy bear and bubbles and we need to do
-something before we can go to the top with the bubble. and the way down is then still the slide i suppose. maybe like an
-entrance at the bottom into the cake and the bubble as an elevator to the top." Read `.claude/skills/island-design` first.
+When the gate opens she comes to a town square with two or three areas, each with its own purpose: a game area
+with the game houses, an area with sweets, and the way up to the cake's top with the large gummy bear and the bubble, for which she has to do something first. An entrance at the foot leads into the cake, with the bubble as a lift; the way down is the slide. Read `.claude/skills/island-design` first.
 
 Sketch: `regenboog-town-sketch.jpg` (the island from above, the bay and gate as built, the rest to come). The hill with
 its laps and turning camera (`bcfdb87`) goes; the island becomes flat town and garden, with the cake as its one height.
@@ -13,8 +10,7 @@ Everything listed below already exists in the game and gets a place with a reaso
 ## Beats
 
 1. **The doors part** (built): the bear family runs in, the camera rises over the doors.
-2. **The town square** (just north of the gate). Oscar on the village built there now: "i dont like the current village
-   that we enter when the gates open so when proceeding make sure it doesnt stay as is". So the cottages, mill and
+2. **The town square** (just north of the gate). The village built there now does not stay. So the cottages, mill and
    backdrop behind the doors go, and the square is built new, real and walkable, with no cut through the bakery. Small and round: the bakery, the bears' home, bunting. Over the roofs to the north the cake
    stands tall (the goal, seen but out of reach). Two lanes bend away west and east between houses, so neither quarter
    is seen from the square; a wider way runs north towards the cake. One still shot for the square.
@@ -35,14 +31,14 @@ Everything listed below already exists in the game and gets a place with a reaso
 7. **The top**: the bubble pops her out on top of the cake; the mama film plays the first time (as now).
 8. **Down**: the slide spirals off the cake and ends in the town square.
 
-## Oscar's answers (2026-12-18)
+## Decided (2026-12-18)
 
 - The gummy bear's task: **a sweet from each quarter** (one won at a game house, one from the gumball machine).
 - Height: **the games quarter on a terrace**, a low one with stairs up, besides the cake.
 - The cake: **glimpsed over the roofs** from the square.
-- Shipping: **wait** until the town is built and he has seen it.
-- On the first layout map: "not sure im getting confidence from that mapping you showed. i want it to feel like different
-  areas on the island. camera could help there because its outside of course so not separate rooms". So each area is a
+- Shipping: **wait** until the town is built and has been seen.
+- The island has to feel like different areas, with the camera helping, as it is outdoors and has no rooms. So
+  each area is a
   place of its own: its own ground colour and props, kept apart by candy-floss woods and gumdrop hedges, a still camera
   shot per area and per bend that glides to the next as she walks, and no quarter seen from the square.
   Layout proposed: `regenboog-town-layout.jpg` (cameras A to G).
@@ -51,12 +47,12 @@ Everything listed below already exists in the game and gets a place with a reaso
 
 - The gummy bear's task: two sweets fetched from the two quarters (above), or something else.
 - Whether to ship the opening (bay, bear, cubs, gate) before the town is built.
-- Height: he asked for going up a few times ("i was thinking more of using height"); this plan keeps only the cake as a
+- Height: going up a few times was wanted; this plan keeps only the cake as a
   height and drops the hill's levels. Keep a low rise somewhere (the games quarter on a terrace?) or not.
 - Whether the cake should show over the roofs from the square (a goal glimpsed) or stay hidden until the cake garden
   opens (a bigger reveal).
 
-Ideas here that are Claude's, not Oscar's: the quarters' contents and sides, the two sweets as the bear's task, the
+Ideas here that are Claude's: the quarters' contents and sides, the two sweets as the bear's task, the
 cutaway room inside the cake, the slide ending in the square.
 
 ## Built (2026-12-18, branch `task/candy-town`, not shipped)
@@ -86,9 +82,9 @@ Not done yet:
 - `game/bubble-bay.js` is no longer used; `tests/t-paper-bay-touch.mjs` and the candy part of `tests/t-paper-play.mjs` still aim at the old island's spots;
 - a save made on the old hill puts her back at her old spot, which may now be somewhere else on the new ground (the game steps her out of anything solid).
 
-## Second round (2026-12-18), after Oscar played it locally
+## Second round (2026-12-18), after playing it
 
-Oscar: "i like but its tricky to walk back because we need to get like almost outside of the visible part of the screen. this is especially difficult when tapping instead of moving with arrow keys (which is not possible on iphone)." "i also think the area with the cake should be somewhat elevated. that makes it more natural to not be able to walk there directly when in the game house zone for example." "im also missing some animals and things to make the world feel alive a bit." "i think the bushes/trees design could be improved. the bushes i dunno they are like inside the eartth at the bottom."
+Walking back was hard, because she had to tap almost outside the picture. The cake's area is somewhat raised, which makes it natural that she cannot walk straight to it from the game houses. Some animals and things make the world feel alive. Bushes and trees get a better design, and bushes do not sink into the ground.
 
 What changed:
 - **Walking back by tapping.** Every area's camera still stands still while she is well inside its picture, but it now gives way once she comes towards it or to its sides (`near` and `side` on a shot, paper.js): she stays round the middle of the picture, so there is always ground beyond her to tap. The town's cameras look a little lower than before (their `ly` 0.6 less). In the town the doors' wall and its trees are put away once she is north of the square's south edge, as they already were further in: the cameras that give way stood among those trees. `tests/t-paper-candyexits.mjs` taps the way from each area to the next as a child would, along the path, never under the buttons: ten of the twelve ways take two to four taps; the woods down to the square and the square to the doors (both straight towards the camera, 9 m) take five.
@@ -98,43 +94,43 @@ What changed:
 
 ## The town's own animals (2026-12-18)
 
-Oscar picked all three of Claude's ideas ("All three"). Drawings in `game/animals2.js` (on the sheet `animals2.html`), what they do in `game/candy-critters.js`, checked by `tests/t-paper-candyanimals.mjs`:
+All three of Claude's ideas were chosen. Drawings in `game/animals2.js` (on the sheet `animals2.html`), what they do in `game/candy-critters.js`, checked by `tests/t-paper-candyanimals.mjs`:
 - **Sugar birds** (three, pink with a cream belly): on the two gingerbread roofs round the square, low on the slopes, the eaves and the west roof's chimney (the bunting's string was above the square's picture, the east roof's top is under the buttons). When she walks by under them, or a tap, one flutters up and lands on another free spot; now and then one peeps with its head up.
 - **The lollipop snail** (mint, a pink lollipop with a cream swirl for a shell): crawls slowly between three spots in front of the west bend's mushrooms. A tap, or her walking right up to it, and it hides in its lollipop; it peeks out after a few seconds and crawls on.
 - **Marshmallow lambs** (two): graze the garden's lawn west of the cake, beyond the bear (behind it the garden's camera cannot see them; since the third round the slide comes down east of it). A tap and one bounces with its eyes shut, bleats and trots after her for a while, to her nearer side (a follower used to cross her card to her far side; the alpacas follow the same rule).
 
-Not yet approved by Oscar on the sheet, as STYLE.md asks.
+Not yet approved on the sheet, as STYLE.md asks.
 
 ## Third round (2026-12-18)
 
-Oscar played it again and sent fourteen points. In his words, and what changed:
-- "the boat is sort of under the jetty. move it more left. also the oar is too close to the jetty": the boat moors out past the jetty's end (set-strand.js), its oar in it.
-- "no interactions when clicking trees or bushes": every cut-paper tree and hedge in the town and along the bay's wall shakes on its foot with a rustle and petals, and she walks over to it; every third shake of a tree a sweet pops out (game/wobble.js; the sweet is Claude's idea).
-- "there's some invisible walls between the areas. dont like that. we can place the colored sort of stones more carefully to sort of make a path to the plateau with the cake and large gummy bear": the four invisible walls round the floss woods are gone. Lines of gumdrops fence the way through the woods to the garden's stair and close off the woods on either side; the two gumdrop hedges were leaky (0.8 apart) and are now set close. The bend trees she could stand behind moved in among the woods.
-- "the stairs to the game houses ... feet go through the purple when walking onto the plateau": the top step's floor reached in under the terrace's edge and, being registered first, won there; the edge strip is the terrace's now, from a hand's width out (her card turns after the camera and half of it went behind the cliff). The garden stair the same.
-- "the girls and two boys dont really do a dance when interacting with the may pole": two laps each to a skipping tune, the sisters one way and the boys the other, weaving in and out, a hop on every beat (candy.js children).
-- "the monkey doesnt really seem to do anything": a tap and it slides down its lollipop, cartwheels over to her, claps, cartwheels back and climbs up; up there it waves at her now and then when she is near (candy.js monkey).
-- "on the starting area, i can walk all the way to the left to go around the sort of yellowish wall": the biscuit wall and what keeps her in now run from shore to shore.
-- "can no longer go up the small clouds of the rainbow and slide down": the bay's rainbow is climbable again.
-- "the slide from the cake should end on the raised platform of the cake itself": it runs round the cake's east side and ends on the garden's lawn south-east of it.
-- "the small bears in the starting area should only reveal themselves after having interacted with the crying bear. once the bear in the water is found, let me float around the water in his donut": the cubs are not there until she has met him (cubs found earlier in a saved game stay home); with the third home, a tap on the empty ring and she climbs in, steered as the boat is, a tap on her and she hops ashore (cub-hunt.js).
-- "the matt near the drums is partly off the island": the drums, the rock and the parrot's perch moved a step in from the shore.
-- "the green patch is extending too far, even above the water": the patch under the bay's three east trees is smaller.
-- "when a green ball comes from the gum machine, when i click it, girl just uses it to blow bubble, cant seem to give it to the bear": the machine dropped a small green gumball to chew that looked just like the bear's. It never drops green now, nor anything on the turn that sends his rolling; a tap on his while it rolls or peeks takes her into the sprinkle heap after it.
+Fourteen points after playing it again, and what changed:
+- The boat lay partly under the jetty: the boat moors out past the jetty's end (set-strand.js), its oar in it.
+- Trees and bushes answer a tap: every cut-paper tree and hedge in the town and along the bay's wall shakes on its foot with a rustle and petals, and she walks over to it; every third shake of a tree a sweet pops out (game/wobble.js; the sweet is Claude's idea).
+- No invisible walls between the areas: the four invisible walls round the floss woods are gone. Lines of gumdrops fence the way through the woods to the garden's stair and close off the woods on either side; the two gumdrop hedges were leaky (0.8 apart) and are now set close. The bend trees she could stand behind moved in among the woods.
+- On the stair to the game houses her feet went through the terrace: the top step's floor reached in under the terrace's edge and, being registered first, won there; the edge strip is the terrace's now, from a hand's width out (her card turns after the camera and half of it went behind the cliff). The garden stair the same.
+- A real dance round the maypole: two laps each to a skipping tune, the sisters one way and the boys the other, weaving in and out, a hop on every beat (candy.js children).
+- The monkey does something: a tap and it slides down its lollipop, cartwheels over to her, claps, cartwheels back and climbs up; up there it waves at her now and then when she is near (candy.js monkey).
+- She cannot walk round the end of the start's wall: the biscuit wall and what keeps her in now run from shore to shore.
+- The rainbow can be climbed and slid down: the bay's rainbow is climbable again.
+- The cake's slide ends on the cake's own raised ground: it runs round the cake's east side and ends on the garden's lawn south-east of it.
+- The cubs show themselves only after she has met the crying bear, and once the one in the water is found she can float about in its ring: the cubs are not there until she has met him (cubs found earlier in a saved game stay home); with the third home, a tap on the empty ring and she climbs in, steered as the boat is, a tap on her and she hops ashore (cub-hunt.js).
+- The drums' mat lay partly off the island: the drums, the rock and the parrot's perch moved a step in from the shore.
+- The green patch reached over the water: the patch under the bay's three east trees is smaller.
+- A green ball could be mistaken for the bear's: the machine dropped a small green gumball to chew that looked just like the bear's. It never drops green now, nor anything on the turn that sends his rolling; a tap on his while it rolls or peeks takes her into the sprinkle heap after it.
 - paper.js: the unicorn, stuck on a corner walking after her, goes round by her steps or finds a way round as she does before it is put beside her.
 
-Not done yet: "need some more open ended play ideas or interactions because starting area feels large, and also the east area feels large with lots of walking". The doughnut ride, the rainbow and the shaking trees add some to the bay; ideas for more are offered to Oscar to pick from.
+Not done yet: more open-ended play, as the starting area and the east feel large, with lots of walking. The doughnut ride, the rainbow and the shaking trees add some to the bay; ideas for more are offered to pick from.
 
 ## Fourth round (2026-12-18/19)
 
-Oscar played the third round. His points and what changed:
-- "big green ball not coming out of the machine for me? only small otehr colored ones?": it rolled 8 m off into the sprinkle heap and hid, and was drawn sky blue. Now it rolls a few steps out of the machine and lies there, green and two and a half times the size of the small ones.
-- "the mist is also fucked ... when i move further north then sort of instantly things appear like teh gates which then dissapear": the bay's mist is gone, and the bay's wall, gates and trees stay while she flies (they came and went with the camera's height).
-- "it can take quite long for the sister to arrive at the may pole dance. use another song btw. the dance is cute i like it": "In and Out the Dusty Bluebells" (written from memory: it may not be the tune note for note), three laps to keep the pace, the sister in from the picture's edge when she is far off.
-- The cake: "should not have a door but always be open. inside, the gummy bear should be. when we make him rainbow color he will put us in bubble and we go up ... sister ... stands on the hole they came out of. sister should not walk down the cake but take the slide. we should be able to go up again by going inside and interacting with the gummy bear. so maybe get rid of the hugging interaction": an open arch; the bear in a little lemonade pond inside the cake (set-taart.js), fed there; a rainbow bear blows the bubble every time she taps him; no hug; on top her sister keeps off the hatch and goes down by the slide. A bubble now and then floats out of the arch while he is pale.
-- "some sort of interaction with the bears would be nice ... let them hug me. or like a group hug": once home inside the gate, a tap on any of the bear family and they hug her, cubs either side, the parent leaning in.
-- Decorating ("think like ... professional decorators. how to group things"), from Claude's list he OK'd: the gingerbread lane on the square (cane fences framing each house, lollipop lamps, the kick scooter in its rack: scooter.js); the game houses with gingerbread fronts ("i'd like it for the three game houses too"); the games terrace as a fair (bunting over the maypole, two wafer benches to sit on); the sweets quarter's market (cart, gumball machine and lemonade stand in one row under bunting, the sprinkle heap in front).
-- Left out of that list, and why: a mushroom ring in the floss woods (the west bend has one already: one kind per island); a candyfloss machine (the candy floss lady's cart is one). The gummy fish for a fishing spot by the bay's pond waits for Oscar's OK on the animal sheet (animals2.html, "gomvis").
+Points from the third round and what changed:
+- The big green ball was not seen coming out of the machine: it rolled 8 m off into the sprinkle heap and hid, and was drawn sky blue. Now it rolls a few steps out of the machine and lies there, green and two and a half times the size of the small ones.
+- The mist made things such as the gates appear and vanish at once: the bay's mist is gone, and the bay's wall, gates and trees stay while she flies (they came and went with the camera's height).
+- The sister took long to arrive at the maypole, and the dance needed another song: "In and Out the Dusty Bluebells" (written from memory: it may not be the tune note for note), three laps to keep the pace, the sister in from the picture's edge when she is far off.
+- The cake has no door but is always open, with the gummy bear inside. Once he is rainbow coloured he puts them in a bubble and up they go, again and again; the sister does not stand in the hole and takes the slide down, not the stair; no hug: an open arch; the bear in a little lemonade pond inside the cake (set-taart.js), fed there; a rainbow bear blows the bubble every time she taps him; no hug; on top her sister keeps off the hatch and goes down by the slide. A bubble now and then floats out of the arch while he is pale.
+- A group hug with the bears: once home inside the gate, a tap on any of the bear family and they hug her, cubs either side, the parent leaning in.
+- Decorating, from Claude's list he OK'd: the gingerbread lane on the square (cane fences framing each house, lollipop lamps, the kick scooter in its rack: scooter.js); the game houses with gingerbread fronts; the games terrace as a fair (bunting over the maypole, two wafer benches to sit on); the sweets quarter's market (cart, gumball machine and lemonade stand in one row under bunting, the sprinkle heap in front).
+- Left out of that list, and why: a mushroom ring in the floss woods (the west bend has one already: one kind per island); a candyfloss machine (the candy floss lady's cart is one). The gummy fish for a fishing spot by the bay's pond waits for an OK on the animal sheet (animals2.html, "gomvis").
 - Tests may run the game's clock up to three times as fast (`__p.speed(k)`); the candy tests do.
-- Instead of the mushroom ring and the candyfloss machine ("dont build them but build something else that fits with the style of the island instead"), Oscar picked from Claude's list: a liquorice seesaw, in the sweets quarter's open west side between the market and the palette ("put the seasaw in the east area"; it was first in the floss woods) (the village seesaw's sum in toys.js with a candy look, her baby on the other end; test `t-paper-candyseesaw.mjs`), and a chocolate fountain at the market row's east end (`chocfountain.js`: she dips a marshmallow, eats it, and wears a chocolate moustache for a few seconds; test `t-paper-candychoc.mjs`). The giant cupcake to hide behind moved from where the lemonade stand was to past the fountain.
+- Instead of the mushroom ring and the candyfloss machine , which were not wanted, these were picked from Claude's list: a liquorice seesaw, in the sweets quarter's open west side between the market and the palette (it was first in the floss woods) (the village seesaw's sum in toys.js with a candy look, her baby on the other end; test `t-paper-candyseesaw.mjs`), and a chocolate fountain at the market row's east end (`chocfountain.js`: she dips a marshmallow, eats it, and wears a chocolate moustache for a few seconds; test `t-paper-candychoc.mjs`). The giant cupcake to hide behind moved from where the lemonade stand was to past the fountain.
 - Not yet looked at: the woods camera at the square's end runs in under the square's bunting, which fills the picture (it was so before).

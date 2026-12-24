@@ -2,14 +2,13 @@
 
 ## How it feels
 
-A place where you can feel lost without it being scary (Oscar, 2026-12-24). Thick wood on all sides, a clearing you did not
+A place where you can feel lost without it being scary. Thick wood on all sides, a clearing you did not
 expect, somebody living there, and then trees again. The signpost by the old beech is what guides you through: you really
 need it, so it has to be right.
 
 - **By day** it is wondering what is round the next tree. **By night**, later in the game, she walks it again with a lantern
   in her hand, and it is magical: fireflies, glowing toadstools, a fox's eyes, an owl calling from the dark.
-- **Keep it so:** trees from shore to shore, no lawn left over, no drawn paths (Oscar: "it will help to make it feel more like
-  they have to explore. and it will give the signposts more purpose"). Dark is cosy here, never threatening: whoever lives in
+- **Keep it so:** trees from shore to shore, no lawn left over, no drawn paths. Dark is cosy here, never threatening: whoever lives in
   the dark is friendly and a bit silly.
 - A tree in front of her stays where it is; trees that vanish were turned down. No building stands between the camera and
   her. No invisible walls: where she cannot go stand more trees.
@@ -92,14 +91,14 @@ The fawn, hedgehog and two squirrels follow the paths to the picnic.
 
 ## 2026-12-17: taken out, fixed
 
-- **The gathering basket and the three stones are gone** (Oscar: the basket "way too large for the girls", its flowers placed oddly, "not at all clear what i can do with it"; the stones "random and weird", floating beside her as she walks). `play-table.js` keeps their old save slots (the first seven of `arranged`) empty, so saves still load; a flower that sat in the basket lies on the grass. Flowers, and animals on her head or on one another, stay.
+- **The gathering basket and the three stones are gone** (the basket was too large for the girls and unclear in use, the stones random and floating beside her). `play-table.js` keeps their old save slots (the first seven of `arranged`) empty, so saves still load; a flower that sat in the basket lies on the grass. Flowers, and animals on her head or on one another, stay.
 - **A tree grown from a pinecone or an apple is the forest's own pine** (`forest-life.js`, `pineTree` from flowercards.js, the same greens), not a separate drawing with baubles.
 - **The hedgehog's heap lies in the middle of its lawn** (`HEAP` in set-bos.js; before, at the rim) and the hedgehog under it sinks into it (critters.js had the sign the wrong way: hidden, it floated up).
 - **Jetty posts end inside their moss caps** (jetty.js): both tops at one height flickered.
 
 ## 2026-12-20: the cave, bigger and easier on a phone
 
-Oscar, after playing: "with the east view near the cave ... i think the cave should be a bit larger to (what is then the right but actually north because of the east view)"; "changing rooms and walking out of the cave is kinda tricky for my kids on phone"; "the nest design in the cave is kinda shitty. the one on the mountain is better. use the same design there".
+After playing: the cave is larger to the north (right in the picture, because of the view from the east); changing rooms and walking out of it must be easy on a phone; its nest has the same design as the one on the mountain.
 
 - **The rock** reaches about a step further north (`ROCK` in `set-bos.js`; its south face and mouth stay where they were). The wood was laid round the old rock (`ROCK0`), so no pine changed its place or looks; the few that stood where the rock grew are gone, and those between the cave's camera and the rock's north half are kept below the camera's line to it, so the grown part is seen. The cave's shot aims half a step further north.
 - **Inside** (`set-hol.js`): a pale chevron on the sandy trail points out, and tapping the trail walks her out. The door covers the full trail (it was a strip at the floor's edge that a walk often stopped short of). Each open gate has a pool of light in its gap, and a tap there walks her through into the next room, either way, the camera going with her. Test: `tests/t-paper-holways.mjs`.
@@ -108,7 +107,7 @@ Oscar, after playing: "with the east view near the cave ... i think the cave sho
 
 ## 2026-12-20: the cave's three puzzles, new
 
-Oscar: "the puzzles in the cave are also ... well ... too stupid. we can be more creative. maybe an actual puzzle they need to make on some pedestal (like a 2d screen appears then). dont make the ball 3d. but make it a paper style. that part of pushing it on a button is fine. for the clicking of the three mushrooms in the first room we need something new cuz we already touched mushrooms with the harp player."
+The cave's puzzles were too easy. The first is a real puzzle on a pedestal, seen as a flat sheet; not toadstools again, as those belong to the harpist. The ball is paper, not 3D; rolling it onto a button is fine.
 
 - **Room 1, the picture on the stone** (`holpuzzle.js`): a stone stand at the room's back, a slab on top with an old picture worn faint on it. A tap: she walks up beside it and a paper sheet opens over the game (as the mirror's): the stone's face on the left with the picture faint and each piece's outline pressed in, the four jigsaw pieces of the picture lying about on the right (the egg in its nest on a hill under the moon: what lies at the cave's end). Drag a piece near its own place and it clicks in; anywhere else it stays where let go. A piece in shows on the slab in the room too. All four in: the picture glows, three notes, the sheet closes by itself, the vines lift. Closing: the green tick (what is in stays in), a tap beside the sheet, Escape. A loose piece wiggles now and then as a hint.
 - **Room 2, the ball**: a flat paper disc standing up to the camera, turning as it rolls. Not a wall any more (the stone was one, and she slid round it, so neither walking into it nor a tap ever pushed it; the egg test's known failure): walking into it shoves it the way from her middle to its middle, it rolls on and slows, bounces softly a little short of the walls, and the plate is a hollow that catches it when it rolls near. A tap on it: she walks into it on the line from where she stands, so a finger aims it by where she stands. Real physics (my choice): aiming is the skill.
@@ -117,11 +116,11 @@ Oscar: "the puzzles in the cave are also ... well ... too stupid. we can be more
 - A save from after the egg finds all three solved, as before (`openAll`). The coins are still `hol0` to `hol2`.
 - Tests: `t-paper-play.mjs` `ONLY=egg` (real drags on the sheet, keys and taps on the ball, taps on the stones), `t-paper-holways.mjs`.
 
-## 2026-12-22: Oscar's notes from a playthrough
+## 2026-12-22: notes from a playthrough
 
 - **Harp:** with no string on it the harpist keeps his hands off it (in his lap, or a shrug) and sounds no harp notes.
-- **Hide and seek:** she stands clear of the beech's roots facing us, hands over her eyes, and paper numbers 1 to 10 float up, cut like the sleepers' Z's ("counting in letters from 1 to 10").
-- **The witch's wishes:** who has it, a red arrow, the thing ("we don't need to find the grandma, but we need to get something from her").
+- **Hide and seek:** she stands clear of the beech's roots facing us, hands over her eyes, and paper numbers 1 to 10 float up, cut like the sleepers' Z's.
+- **The witch's wishes:** who has it, a red arrow, the thing.
 - **Cave:** the rock reaches further north (to the right in the east view); the mouth is higher than the big sister.
 - **Water puzzle:** the wheels half the size; no leaks or puddles; the water runs back off a stone before it turns; at the bud the earth darkens and rings run out (mine) instead of a swelling blob.
 - **Picnic:** the animals come one at a time once both girls sit; on leaving the girls get up and go first, then the animals one by one. A guest out of the picture hurries (mine).
@@ -129,24 +128,20 @@ Oscar: "the puzzles in the cave are also ... well ... too stupid. we can be more
 - **Planting:** nothing grows before a door or where something is done (a squirrel's tree stood before the cabin's door).
 - **Films and potion:** the gift film no longer lurches the camera on its first frame; the potion pours from the open bottle's mouth at the hat and the pumpkin; a potion shows beside the coins until the pumpkin has shrunk.
 
-## 2026-12-22, evening: Oscar's second play-through
+## 2026-12-22, evening: the second play-through
 
 - **Berry footsteps** last three times as long. **The hiding bushes** are young firs in the pines' own paper.
-- **The cave's way out** is in the left wall of the first room, seen through its opening. No arrows anywhere (Oscar).
+- **The cave's way out** is in the left wall of the first room, seen through its opening. No arrows anywhere.
 - **The cave's camera** turns softly (`soft: true` on a shot, paper.js).
-- **Caterpillars** (mine to draw, his to ask); since 2026-12-23 one bug to a clearing, each with its own trick (`bosbugs.js`).
+- **Caterpillars**; since 2026-12-23 one bug to a clearing, each with its own trick (`bosbugs.js`).
 - **Picnic:** the girls sit further apart, eating is slower, the animals walk round the cloth.
 - **Potion:** flat paper drops, a slower pour at the hat; the bottle goes round the pumpkin in an arc.
 
 **2026-12-23, hide and seek:** the beech's clearing has five hiding bushes (leafy shrubs, `crossing.js`): the two at the back and three more round its edge (`FAR` in `set-bos.js`), south-east, south-west and west.
-## The owl: hide and seek by night (Oscar, 2026-12-03)
+## The owl: hide and seek by night
 
-"the owl game in the night to get its feather is weird as fuck. it should be like hide and seek. we interact with the owl
-and it flies off outside of the screen (but not to far) and then it hides somewhere s.t. we can only see part of its body.
-then we click it and it flies off again. should be like 4 times maybe. each time it should go to a new place slightly
-outside of the screen. and eventually it goes to its nest with the baby owls. and then we get the feather. but the
-location of the nest right now is also kinda weird so out in the open near the harp. it needs to be a more secret-like
-spot." Built that day (`owlseek.js`, replacing `owlHoots` in feathers.js; placed in set-bos.js `OWL_HIDES`, `NEST`):
+The owl's feather is won by hide and seek at night. She flies off just out of the picture and hides so that only part of
+her shows; a tap, and she is off again, about four times, each time to a new place. In the end she goes home to her nest with the owlets, and there is the feather. The nest is a secret spot, not out in the open by the harp. Built that day (`owlseek.js`, replacing `owlHoots` in feathers.js; placed in set-bos.js `OWL_HIDES`, `NEST`):
 
 - **By day** as before: she sleeps on the cave's ledge; a tap while her feather is wanted and she thinks of the moon.
 - **At night** the girl has her lantern and the owl calls from her ledge. A tap on her: found! She pops up, wings out, and
@@ -162,7 +157,7 @@ spot." Built that day (`owlseek.js`, replacing `owlHoots` in feathers.js; placed
   had two hops of about 15 steps (two screens away); one spot north of the witch's house was hidden by the house, and one
   by the boars' trail behind a wall of pines.
 - While hidden she peeks up a little, blinks and hoots softly every few seconds, more often when the girl is near (the fern
-  rustles). A tap on her, or on what she hides behind, finds her. Coming near alone does not (Oscar: "we click it").
+  rustles). A tap on her, or on what she hides behind, finds her. Coming near alone does not.
 - Mine: if she is not found for 16 s, a few pale stars drift from the girl the way she went; also on the long last
   flight home, which goes north to a nest off every trail.
 - **Her nest**: an old hollow tree (thick folded trunk, a round hole with a lip of bark, a branch stub, a dark round crown)
@@ -174,7 +169,7 @@ spot." Built that day (`owlseek.js`, replacing `owlHoots` in feathers.js; placed
   tree; left out after the tree dice are thrown, as below her ledge, so no other pine moved. Two pines added to close the
   nook's west side and back. 193 tree spots, 99 deep cards (was 106).
 - Sights on the new way: the fireflies by the picnic, the glowing toadstools by the log, the fox's eyes behind the nest.
-- Test `t-paper-owlfind.mjs`: the whole round on his phone's size, tapping the real screen where her head shows at every
+- Test `t-paper-owlfind.mjs`: the whole round at a phone's size, tapping the real screen where her head shows at every
   stop, checking each landing is just out of the picture (no more than half a picture past the edge), a shot at each. `t-paper-dive.mjs` owl part: a tap at night sends
   her off.
 - Checked: `t-paper-owlfind.mjs` (all ok, also `RIDE=1`), `t-paper-dive.mjs ONLY=owl`, shots at every hiding place and
@@ -182,12 +177,10 @@ spot." Built that day (`owlseek.js`, replacing `owlHoots` in feathers.js; placed
   the island's map (nothing runs into each other). Not checked: the sounds by ear; the companion fawn or the baby
   standing in front of a hiding place (they follow her and can; a tap on them then does what it always does).
 
-### Harder, and the owlets a surprise (Oscar, same day)
+### Harder, and the owlets a surprise
 
-"the weird tree log with spikes in front of the cave is ugly and serves no purpose. the hide and seek game is a little bit
-too easy. the baby owls are already visible before strating the game. they should only become visible after the owl is
-on its final position (the branch of the tree in which the baby owls are). and only after clicking on the owl there do
-the baby owls reveal themselves. and then we get the feather."
+No spiked log before the cave: it had no purpose. The hide and seek is a little harder. The owlets are not seen before or
+during the game: only when the owl is at her last place, on the branch of their tree, and has been tapped, do they show themselves, and then comes the feather.
 
 - **The stump is gone.** Below the cave she now hides behind one of the wood's own pines (the nearest loose pine is moved
   onto the spot, so the wood keeps its count): she peeks round its trunk, and a tap on the pine rustles it.
@@ -197,8 +190,7 @@ the baby owls reveal themselves. and then we get the feather."
 - **The owlets:** the hole is dark and empty until she sits on her branch. She hoots there now and then; walking up does
   nothing. A tap on her (or the tree): she hops and hoots, the owlets come up out of the hole one by one and peep, a
   chime, everyone hops, and her feather rocks down. After the feather they stay, also by day.
-- Their rise showed through the trunk below the hole (Oscar: "during that movement they are already visible through the
-  tree"): while they come up they are cut off below the height they stand on (a clipping plane on their own material,
+- Their rise showed through the trunk below the hole: while they come up they are cut off below the height they stand on (a clipping plane on their own material,
   cleared when a figure's material goes back to the pool; `renderer.localClippingEnabled` in paper.js).
 - Checked: `t-paper-owlfind.mjs` (all ok: no owlets before, a shot of every hiding place hidden and peeking at 750 × 313,
   the nest empty, the owlets after the tap, the feather). Not checked: the sounds by ear, the day nest after the feather.

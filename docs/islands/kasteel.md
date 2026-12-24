@@ -2,7 +2,7 @@
 
 ## How it feels
 
-The big puzzle adventure at the end, the real challenge, and then the reward for all of it (Oscar, 2026-12-24). The first
+The big puzzle adventure at the end, the real challenge, and then the reward for all of it. The first
 walk is through sleeping gardens in the mist where every gate is earned. Then the climb up the tower, the hardest puzzles
 of the game, and at the top the stars, mama, the feast and home to bed.
 
@@ -64,7 +64,7 @@ been written down yet.
 | The court | The forecourt before the drawbridge. The rose keeper, at its east end; otherwise **showpieces in a row** | **Round**, gravel, on the axis stair, drawbridge, door: the lion east of it, the fountain west. By themselves on the lawn: the golden ball on its pedestal at the west way, the rose keeper with the potted bush he clips. **Stairs' head**: a pair of potted cones. A low rose hedge along the wall's edge | the view of the castle; splashing in the fountain |
 | The warm springs, west wing, front | A hot bath by the dragon's cave | **Pools**, sand: steam, the duck, steps, warm rocks. **Cave**: embers at its mouth. **Giant flowers** round both | bathing |
 | The waterworks, west wing, back | The spring's water led down a rock face to the drawbridge's west chain | **Rock wall**, grass: gutters and dams, the dragon's skull, the heavy bucket on its chain. Stepping stones from the springs | leading the water |
-| The fair, east wing | One fair on one gravel ground, kept by the toymaker (drawn, waiting for Oscar's word) | **Carousel**, front: its crank box, the animals. **Workshop wall**, back: wheels, belts, the frog and the knight on a plank floor; the drawbridge's east chain runs from it. **The toymaker** between the two, painting a carousel horse on a trestle (`toymaker.js`; a tap: the next of five colours), with a striped toy chest to hide behind | riding, the gears |
+| The fair, east wing | One fair on one gravel ground, kept by the toymaker (drawn, not approved yet) | **Carousel**, front: its crank box, the animals. **Workshop wall**, back: wheels, belts, the frog and the knight on a plank floor; the drawbridge's east chain runs from it. **The toymaker** between the two, painting a carousel horse on a trestle (`toymaker.js`; a tap: the next of five colours), with a striped toy chest to hide behind | riding, the gears |
 | The far bank: the castle's front | The castle's door. The trumpeter keeps it | **Door**, gravel, on the axis: two gate pillars, rose hedges, clipped pairs, a bell on the wall by the door, the trumpeter in the west. **Moat**: swans, the drawbridge and its two chains | the way in |
 | The royal stables, far bank, east | A stable yard for two horses and a foal | **Stalls**, cobbles and straw: the vain horse with comb and portrait, the old horse with the foal. **Yard**: hay rack, fork, bucket, trough | combing and feeding |
 | The waterfall, far bank, west | A waterfall where sooty pans wash clean. **No cook seen** | **Fall**, rock: the pans on a line beside it, the rainbow, the moat below | washing the pans, parting the water |

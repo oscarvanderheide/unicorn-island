@@ -1,13 +1,10 @@
 # Who lives here, and what each one does
 
-Oscar, 2026-12-22: "what I want is a unique interaction for each and every character and animal in the game. And I want the
-interactions to be either funny, cute, meaningful, or a combination. Right now, a lot of the characters and animals, they
-just sort of jump up a little bit in the air just to indicate that we clicked them, but it doesn't feel like a proper
-interaction. It feels like a low effort job just to fill up the world with some faces." Also: "even a copy of the same
-animal, a unique interaction", two each where that makes sense, and "no interaction is better than a stupid interaction".
+Every character and animal in the game has an interaction of its own, funny, cute, meaningful or a mix; also two copies of
+the same animal, and two interactions each where that makes sense. Only jumping up a little when tapped is not one. No interaction is better than a stupid one.
 
-**Read this before you give anyone something to do, and change their row when you have.** Ideas go to Oscar first, one
-island at a time; he picks, then it is built.
+**Read this before you give anyone something to do, and change their row when you have.** Ideas are shown first, one island at a
+time; the owner picks, then it is built.
 
 ## The bar
 
@@ -82,7 +79,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | yellow ladybird (1), the oak | plays dead: tips on its back, legs up, peeps left and right; paddles, rocks, pops upright | own |
 | orange ladybird (2), the bluebells | spins like a top and staggers, giddy | own |
 | black ladybird (3), the fawn's glade | flies a round and lands with a wing hanging out like a shirt tail; goes round after it, folds it away | own |
-| pink ladybird (4), the landing glade | opens its wings and flies a hop further, as it always did (Oscar asked for it back, 2026-12-23; `ladybug.js`) | thin |
+| pink ladybird (4), the landing glade | opens its wings and flies a hop further, as it always did (`ladybug.js`) | thin |
 | blue caterpillar (rups0), the cabin | spins itself in; the cocoon shakes, a butterfly flies out of it and away, and another caterpillar looks out | own |
 | brown caterpillar (rups1), the hedgehog's nook | stands up stiff and is a twig; peeps out of one eye; sways and falls flat | own |
 | lilac caterpillar (rups2), the picnic | a leaf comes down before it; three bites, and it is gone | own |
@@ -107,9 +104,9 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | peacock (erfpauw) | opens its fan; the next tap it rattles and turns right round, fluffy behind first | own |
 | sheep schaap, schaap2 | wool flies off, shorn | own ⧉ |
 | lamb (lam) | leaps, goes along | own |
-| its mother at the gate (schaap, while the lamb is lost) | calls; thinks of the lamb among the corn only when tapped, never by herself (Oscar, 2026-12-23) | job |
+| its mother at the gate (schaap, while the lamb is lost) | calls; thinks of the lamb among the corn only when tapped, never by herself | job |
 | pig (varken) | oinks, shakes off mud | thin |
-| otter (Oscar calls it the beaver) | knocks with its pebble by itself; a tap: it dives and comes down the water slide into its tarn, a little hop off the end, then a high jump, then a somersault with a splash that wets her (2026-12-23) | own |
+| otter (sometimes called the beaver) | knocks with its pebble by itself; a tap: it dives and comes down the water slide into its tarn, a little hop off the end, then a high jump, then a somersault with a splash that wets her (2026-12-23) | own |
 | farmer (boer) | hoes his way along the turnip rows of the farm's field, beside the strawberries. A tap: the enormous turnip: he pulls, then she, her sister and the unicorn (or a field mouse) behind him, one more a tap; out it comes and all sit down | own |
 | corn propper (steuner) | on the grass by the village's bridge, before the corn: holds up a stalk that does not need it. A tap: waves with one hand and it sinks down on him; the next: tiptoes off, it leans after him and he runs back; the next: the tassel makes him sneeze, he sits on his bottom, it stands by itself, and he goes and holds it up again (`cornprop.js`) | own |
 | football boys (spits, keeper) | real football: they pass, wait for her, she keeps the ball (2026-12-22) | own |
@@ -207,7 +204,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | scan nurse (zuster), shopkeeper | run the scan; the shop | job |
 | scan operator (laborant) | holds a hand behind the screen and there are its bones: waves, a thumb up, a dog that barks | own |
 | drivers (fox, pig, mouse, bear), cyclists (rabbit, hedgehog) | horn or bell, each its own pitch | thin |
-| frog, goose and goslings | nothing. Oscar: no effects on the traffic islands | leave |
+| frog, goose and goslings | nothing: no effects on the traffic islands | leave |
 
 ## Order
 

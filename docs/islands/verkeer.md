@@ -1,11 +1,10 @@
 # The traffic island (`set-verkeer.js`)
 
-Oscar, 2026-12-05: "my kids like games where they can like drive around a bit in a car or scooter and wait for traffic
-lights and there's other characters in cars n bikes n whatnot. i think we can probably create like a bonus island where
-they can have an experience like that. it can be quite a large island no problem. feel free to be creative."
+A bonus island to drive around on in a car or on a scooter, waiting for traffic lights, with others in cars and on
+bikes. It may be large.
 
 A bonus out at sea south-west of the village, west of the submarine islet (`ORIGIN.verkeer`), reached by the flying
-unicorn like the other bonus islands. Everything below past his words is Claude's own pitch.
+unicorn like the other bonus islands. The rest below is Claude's own pitch.
 
 1. **One idea:** a little paper toy town, like a play mat, where everybody gets about on wheels and the traffic lights at
    the crossroads say when.
@@ -24,8 +23,7 @@ unicorn like the other bonus islands. Everything below past his words is Claude'
    so she never stands where the gables hide her; on the north road behind them the camera looks over the roofs.
 6. **Its own plants:** plane trees in a row along the main street (an avenue: a reason to be in a row), clipped box
    balls in square planters at the crossroads' corners.
-7. **Her car:** a tap on it and she climbs in, her unicorn hops into its trailer. It drives freely (Oscar, 2026-12-05:
-   "we can only stay on the road, the controls are counterintuitive, why not let us drive freely"): where the stick or
+7. **Her car:** a tap on it and she climbs in, her unicorn hops into its trailer. It drives freely: where the stick or
    the arrows point, towards a finger held on the ground, or to where a tap was, as the boat steers; over the roads and
    the grass alike. It turns as a car does (a little even standing still), and when she points away from a wall it
    stands against it backs up and comes round by itself. Houses, fences, trees, the others and whoever walks stop it;
@@ -35,7 +33,7 @@ unicorn like the other bonus islands. Everything below past his words is Claude'
    on the rails, the bike path or a road. Nobody ever bumps into anybody.
 8. **What must stay:** the places `start`, `kruispunt`, `straat`, `noord`, `oost`, `west`; the toy `auto`.
 
-## More (Oscar, 2026-12-05: "well why dont you build those things": the petrol station, the car wash, riding the train, her sister along)
+## More (the petrol station, the car wash, riding the train, her sister along)
 
 Claude's own pitch, beat by beat.
 
@@ -62,15 +60,12 @@ Claude's own pitch, beat by beat.
 
 ## From the plan
 
-From the old plan, moved here on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+From the old plan, moved here on 2026-12-11: decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
 
-### The traffic island (Oscar, 2026-12-05)
+### The traffic island
 
-"my kids like games where they can like drive around a bit in a car or scooter and wait for traffic lights and there's
-other characters in cars n bikes n whatnot ... it can be quite a large island no problem. feel free to be creative"; and
-then "we should also be able to ride a scooter, maybe a skateboard. let there be a train going around on tracks that we
-have to wait for every now and then". Built the same day (`set-verkeer.js`, brief `islands/verkeer.md`); what goes beyond
-his words is Claude's own.
+Driving around in a car or on a scooter, perhaps a skateboard, traffic lights to wait for, others in cars and on
+bikes, and a train on tracks that everyone has to wait for now and then. Built the same day (`set-verkeer.js`, brief `islands/verkeer.md`).
 
 - **Where:** a bonus south-west of the village (`ORIGIN.verkeer`), reached by the flying unicorn like the rocket and the
   submarine islets (`?set=verkeer` starts there). A paper toy town like a play mat: a ring road, a main street east to
@@ -80,8 +75,7 @@ his words is Claude's own.
   middle has lights (a tap on a pole's yellow button turns them sooner); the other four junctions are give-way, one at a
   time, and nobody goes in unless the way out is free.
 - **Her car:** pink, with a lilac trailer for her unicorn, parked by the landing. A tap and she climbs in, the unicorn
-  hops into the trailer. It drives freely (Oscar, the same day: "why not let us drive freely"; it kept its lane at
-  first): where the stick points, towards a finger held on the ground, to where a tap was, over the roads and the grass,
+  hops into the trailer. It drives freely (it kept its lane at first): where the stick points, towards a finger held on the ground, to where a tap was, over the roads and the grass,
   as the boat steers. It turns as a car does, a little even standing still, and backs up by itself when she points away
   from a wall. Houses, fences, trees, the others and whoever walks stop it; along a road it stops by itself for a red
   light, a shut crossing and the geese (steering away always works), a shut barrier is solid, and everybody brakes for
@@ -105,7 +99,7 @@ his words is Claude's own.
   over the roofs (the shot `achter`, and the car's own high shot there).
 - Test: `tests/t-paper-verkeer.mjs` (`ONLY=look|drive|wall|light|rails|tap|lay|garage|gtap|gfoot|ride|wait|board|soak`; soak: three minutes of traffic,
   nobody stuck for good).
-- **The garage** (Oscar: "well why dont you build those things"; Claude's pitch): a lay-by on the south road's westbound
+- **The garage**: a lay-by on the south road's westbound
   lane under the train's oval, a red pump at its east end and a car wash at its west end. Driving west along the south
   road she steers onto the lay-by, or a tap on the pump or the wash from anywhere takes her there, and her car slides onto
   the lay-by (the kerb's own sideways move, deeper: it never leaves its lane, the others pass it by). At the pump she hops

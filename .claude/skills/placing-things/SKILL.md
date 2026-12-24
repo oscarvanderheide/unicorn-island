@@ -9,15 +9,8 @@ Islands go wrong one addition at a time. Each session puts its new thing where t
 nobody looks at the place as a whole. So the question is never "where is there room?" but **"who put this here, and what
 for?"**
 
-Oscar, in his words:
-
-- "it ends up feeling like a bunch of 'things' placed randomly without any coherence or resemblance to how real world
-  farms or playgrounds or whatever are organized."
-- "the shed feels so randomly placed. the pot too. the well too. like think of an actual farm. where would we place things
-  relative to one another."
-- "you hardly did anything to do design" (said of a first try that only moved the same things round).
-- "i dont like randomly placed stuff just to fill up the space."
-- "we gotta think like i dunno professional decorators. how to group things."
+What to avoid: things placed at random,
+with nothing of how real farms or playgrounds are organised; a shed, a pot and a well each just somewhere; stuff that only fills space. Think of the actual farm: where would each thing stand relative to the others? Group things the way a professional decorator does. Moving the same things round is not designing.
 
 ## Think like a designer
 
@@ -63,53 +56,51 @@ It does one of these. Pick the first that is true:
 
 If none is true, the area is full or has no shape: go on to the next part, or leave the thing out and say why.
 
-When Oscar names an area ("the flute player should go to the farm area"), that settles the area, not the spot: skip 2.
-Finding the spot is this same work: a flute player wants listeners and open ground round him, so not inside a pen. When
-the lawn he points at has nothing to do with the thing, take the nearest group that does, and tell him why in a line. If
-it would be much better on another island, say that too, and still do what he asked.
+When the owner names an area (the flute player belongs on the farm, say), that settles the area, not the spot: skip 2.
+Finding the spot is this same work: a flute player wants listeners and open ground round him, so not inside a pen. When the lawn they point at has nothing
+to do with the thing, take the nearest group that does, and say why in a line. If it would be much better on another island, say that too, and still do what was asked.
 
 ## An area that feels random
 
-Moving the same things to new spots is not a redesign, and he sees it at once. If your list of changes is only
+Moving the same things to new spots is not a redesign, and it shows at once. If your list of changes is only
 coordinates, start again. Something of this kind has to change:
 
 - **The ground.** Each group gets ground of its own (trodden earth in the yard, dug soil for the rows, longer grass in the
   orchard). This does more than any prop.
 - **The land.** Make the area bigger, bend the shore, add a bank, use the corner nobody uses.
 - **An owner.** For each group ask whom she meets there and what they do with what she brings. If the answer is nobody,
-  propose someone (first an existing figure): "that would make it feel more alive".
-- **A thread.** What one group makes, the next one needs (milk and egg to the baker, cake to the picnic table). An area
-  of nice things that do not need each other feels "disconnected".
-- **Less.** Take out what has no reason to be there; give it a home elsewhere or tell him it went.
+  propose someone (first an existing figure): it makes the place feel alive.
+- **A thread.** What one group makes, the next one needs (milk and egg to the baker, cake to the picnic table). An area of nice things that do not need
+  each other feels disconnected.
+- **Less.** Take out what has no reason to be there; give it a home elsewhere or say that it went.
 
-Lay it out on the map and draw the groups, their ground and the paths before you move anything. For a whole area, show
-him that sketch first unless he has said to go ahead.
+Lay it out on the map and draw the groups, their ground and the paths before you move anything. For a whole area, show that sketch
+first unless you were told to go ahead.
 
 ## Rules for the spot itself
 
 - **Room inside the ground.** About one step between a thing and the edge of its patch, the shore, a wall or a fence, except
-  what leans there or is used from there (a woodpile on the shed, a trough at the fence). He noticed the well and the shed
-  "very close" to the yard's edge.
+  what leans there or is used from there (a woodpile on the shed, a trough at the fence). A well or a shed right at the yard's edge looks wrong.
 - **A path ends at the edge of a group's ground**, on the side you would walk in from, and at a door it meets the door.
   After you move a patch, look at every path that touched it.
 - **A path bends the way feet would go**: one lazy curve round what stands in the way, a smaller one after it, side ways that
-  leave at a slant. No ruler lines, no square crossings, and no even wave either ("the paths ... feel too straight, not natural").
+  leave at a slant. No ruler lines, no square crossings, and no even wave either.
 - **A fence shuts something in or out.** It runs from something to something and has its gate where the path is. Think
   about who is inside: people and visitors stay outside a pen unless they work there, and animals can get out by the gate.
 - **As big as it really is beside the girls**, and big enough for its use. The girls are 1.2 and 1.38 tall; measure by them. A hammock's trees carry a hammock; the
   bigger sister fits through a door; a kite stands on the very top of the hill; a swing has its whole arc free.
-  Never bigger only because a finger has to hit it: the mud tub made that way "feels really out of place such a large tub".
+  Never bigger only because a finger has to hit it: the mud tub made that way looked out of place.
 - **Things that work together face each other**; people face what they do and, as far as that allows, the camera. The
   camera mostly looks north, and most props show one front, to the south. So put what serves a spot north of it or beside
   it (the shed behind the yard, its door onto it), and check in the code whether a prop can be turned.
-- **Houses stand loosely, at angles**, doors to the place they share. A straight row seen from her door is a wall of backs ("looks miserable").
+- **Houses stand loosely, at angles**, doors to the place they share. A straight row seen from her door is a wall of backs.
 - **Hard to see? Clear what is behind it** before you move it or make it bigger: the washing line was fine once no flowers stood behind it.
 - **Nothing lies on a raised patch of its own** unless it has a reason to: boards lie on the sand, beds in the lawn.
 - **Between the camera and her stands nothing tall**: check from the area's ordinary shot, also what a row hides behind it.
 - **Air.** A yard is mostly open ground. Big things (a house, a barn, a shed, a well, a long table) stand several steps
   apart, with lawn or bare earth between their cards as the camera sees them, not merely between their footprints on the
   map. If an area gets a new building or anything wide, grow the land with it: an island can always be pushed out. Judge it
-  in the phone shots, not on the map. Oscar had to say "very very crowded" and then "its too crowded" about the same farm.
+  in the phone shots, not on the map. The farm was too crowded twice.
 - **The land must earn its place too.** When an area gets a new purpose, ask of every hill, bank and rise whether that
   place would still have it. A farmyard is flat: the knoll that suited a kite on an empty meadow only squeezed the farm,
   and was taken out.
@@ -144,9 +135,8 @@ Write this in your message (a line each for one thing; fuller, with the sketch, 
 - **Say each thing's reason** in the area out loud: "the woodpile is against the shed because the stove pot is there".
   Not only the new ones.
 - **The swap test.** Could two things from different groups trade places without anyone minding? Then neither belongs yet.
-- **The stranger test.** For more than one small thing, give an Agent only the shots at 750 × 313, none of your reasons.
-  Ask: what is this place, who works here, what belongs with what, which things can you not explain? What it cannot
-  explain, a child will not either. (`/paper-look` does this together with its own checks.)
+- **The stranger test.** Look at the shot as if you had not built it: what is this place, who works here, what belongs with what, which things
+  can you not explain? What you cannot explain, a child will not either. (`paper-look` has a real stranger do it, when thorough testing is asked for.)
 - **It still works:** she can walk to it and round it, doors and gates swing free, films, hiding spots, cameras, named
   places and tests that pointed at the old spot point at the new one (`grep` the old coordinates; some tables in
   `paper.js` and `rain.js` are in the world's measure).
@@ -163,7 +153,7 @@ If what there is to do there changed too, change "Just to play" on the same page
 ## Worked example: the village gardens (2026-12-21)
 
 - **Before:** rows, well, shed, soup pot, fruit cart and hammock, each on its own bit of lawn. First try: the same things
-  lined up better. "You hardly did anything."
+  lined up better, which was hardly a change.
 - **After:** a field in the south-west (rows, the scarecrow behind them between the neighbours' beds, a picket fence); a
   yard of sandy ground beside it (well, shed with the woodpile against it, soup pot with two log stools), with the way in
   ending at its edge; an orchard along the north (fruit trees, the cart among them, the hammock between two trees made

@@ -1,9 +1,7 @@
 # The submarine islet (`set-duikboot.js`)
 
-Oscar, 2026-12-01: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in
-some sort of 2d sideview (like when diving)", and for the reward: "a mermaid tail that should allow us to swim in the open
-sea". The walrus captain, the waterline shot and everything down below were pitched by Claude and liked ("the sub part
-also sounds nice").
+An island with a submarine at a jetty in the water. She enters it and goes down, seen flat from the side as when
+diving. The reward is a mermaid's tail that lets her swim in the open sea. The walrus captain, the waterline shot and everything down below were pitched by Claude.
 
 A bonus out at sea between the village and the beach (`ORIGIN.duikboot`, south-west of the beach's dune), reached only
 by the flying unicorn, like the rocket islet.
@@ -35,12 +33,12 @@ flying). Out at sea the tail's fin flicks up behind her now and then.
 
 ## From the plan
 
-From the old plan, moved here on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+From the old plan, moved here on 2026-12-11: decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
 
-### The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
+### The submarine and the mermaid tail (built 2026-12-02)
 
-A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in
-some sort of 2d sideview"; the reward "a mermaid tail that should allow us to swim in the open sea".
+A bonus after flying: an island with a submarine at a jetty; the reward a mermaid's tail to swim in the open
+sea.
 - **The islet** (`set-duikboot.js`, brief `islands/duikboot.md`): reached only by flying. A walrus captain, his hut, a
   harbour light, a jetty with a round yellow paper submarine (`sub.js`). A tap on it: her sister comes, the walrus opens
   the tower's door, in they go, down it goes.

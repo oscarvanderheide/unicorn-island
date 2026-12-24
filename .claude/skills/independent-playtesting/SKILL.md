@@ -1,6 +1,6 @@
 ---
 name: independent-playtesting
-description: Use for a blind gameplay review of a new puzzle, toy or adventure segment before declaring it ready, or when asked to playtest. Complements paper-look, which reviews appearance.
+description: A blind gameplay review of a puzzle, toy or adventure segment. Part of testing thoroughly (skill testing): use it when asked to playtest, or before a version goes to the children's address. Complements paper-look, which reviews appearance.
 ---
 
 # Can someone who hasn't seen the answer play it?
