@@ -120,8 +120,9 @@ export function flock(S, kind, spots, area, o = {}) {
       Object.assign(b, { mode: 'lift', wait: delay, t: 0, peck: 0 });
       return;
     }
-    // (nowhere to go: a startled hop where it stands)
-    f.hopV = 1.6;
+    // (nowhere to go: a startled hop where it stands, one at a time: asked again every frame she is near, it rose into
+    // the sky)
+    if (!f.hopV && !f.hop) f.hopV = 1.6;
   }
   /** how far a flight swings towards us or away, so that it goes round who stands in its way (the man at o.post: [x, z], the
    *  set's measure; and her) and not through them. Asked once, as it sets off */
@@ -162,7 +163,7 @@ export function flock(S, kind, spots, area, o = {}) {
     },
     /** let it fly, away from (x, z), the world's measure */
     off: (b, x, z, delay = 0) => go(b, x, z, delay),
-    state: () => ({ flights, at: birds.map(b => [+(b.f.x - ox).toFixed(2), +(b.f.z - oz).toFixed(2), b.mode]) }),
+    state: () => ({ flights, at: birds.map(b => [+(b.f.x - ox).toFixed(2), +(b.f.z - oz).toFixed(2), b.mode, +(b.f.hop || 0).toFixed(2)]) }),
     /** (tests) startle them all from (x, z), the world's measure */
     scare(x, z) {
       for (const b of birds) go(b, x, z, R() * 0.2);

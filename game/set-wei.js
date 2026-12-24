@@ -1335,7 +1335,7 @@ export default {
       x > 10.0 &&
       x < 15.6 &&
       z > 2.0 &&
-      z < -4.4 &&
+      z < 7.0 &&
       inPoly(GRASS0, x, z) &&
       edgeDist(GRASS0, x, z) > 0.8 &&
       Math.hypot(x - HOUSE[0], z - HOUSE[1]) > 1.8 &&
