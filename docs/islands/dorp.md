@@ -53,8 +53,7 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
 - The shop with clothes, the mirror in her bedroom, the zipline coming in from the forest.
 
 - The fortune teller's islet: a little mysterious, never dark or scary. Evening falls over the footbridge and stays behind on the way back.
-  The five moon stones light up under her feet with a note each; all five alight wakes the moon. By night the moon is not there: it
-  is up in the sky.
+  The five moon stones light up under her feet with a note each; all five alight: a chime, and paper stars come down.
 
 Who does what when touched: [characters.md](../characters.md).
 
@@ -78,7 +77,7 @@ been written down yet.
 | The playground | A playground. A father on the bench minds two children | **Toys**, sand: seesaw, swing, slide side by side. **Digging**, the sand's open front: the girl with her heap and spade, the boy with his bucket and its towers beside him, the ball in front. Footprints stay a while in the sand, as on the beach. **Benches**, grass at the back, looking at the toys. A wooded ridge closes it off from the pond | the front of the sand: the ball |
 | The duck pond | A park pond. The fisher's place | **Pond**, stone rim: the hat duck, the mother duck and her four ducklings (`pondfolk.js`), lilies, reeds, the fisher on the north-east bank, the ring she dives from. **Lip**, where the brook leaves: the paper boat. **South bank**, lawn: daisies, pinwheel | walking round it; the paper aeroplane on the north lawn |
 | The brook and its north bank | A brook from the pond to the sea. **No keeper; the bank is left-over lawn** | **Water**: the paper boat's lane to the sea; the pool at the orchard, where things are thrown in and drift off under the footbridge, the garden footbridge with its lantern. On the bank nothing but grass and a second lantern | following the boat along the water |
-| The fortune teller's islet | The cat's hut on its own small island, where it is always early evening because the moon sleeps there by day. She keeps it (`fortune.js`, `fortuneisle.js`) | **Hut**, lawn of a cooler green: lavender walls, a night-blue hat of a roof with its star, paper stars on threads from the eaves, the cat's face in the round window over the door until somebody is close. **Moon stones**: five from the long arched footbridge to the door, a sickle first and a full moon last. **Grove**, darker moss: blue pines round the hut's back, low ones on the left, the moon asleep over them. A few strips of mist on the water | the lawn in front: the tortoise, and walking the stones |
+| The fortune teller's islet | The cat's hut on its own small island where it is always early evening. She keeps it (`fortune.js`, `fortuneisle.js`) | **Hut**, lawn of a cooler green: lavender walls, a night-blue hat of a roof with its star, paper stars on threads from the eaves, the cat's face in the round window over the door until somebody is close. **Moon stones**: five from the long arched footbridge to the door, a sickle first and a full moon last. **Grove**, darker moss: blue pines round the hut's back, low ones on the left. No moon with a face over them: it did not belong. A few strips of mist on the water | the lawn in front: the tortoise, and walking the stones |
 
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 

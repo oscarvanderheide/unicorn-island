@@ -59,7 +59,6 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | butterflies | flowers | land on her head when she stands still | own |
 | dolphin (dolfijn) | bridge | leaps over it; tapped in the air it flips | own |
 | fortune teller (waarzegster) | hut | tells what comes next from her ball; from the round window over her door she watches the bridge, and is down at her table by the time somebody is at the door | own |
-| sleeping moon (slaapmaan) | over the pines on the cat's islet, by day | a tap: one eye opens and it swings on its thread; again: a big yawn, and asleep; all five moon stones alight: awake and glad, stars come down. By night it is up in the sky (`fortuneisle.js`) | own |
 
 ## Forest (bos)
 

@@ -1514,8 +1514,8 @@ export default {
     // village only its star shows over the trees. Stepping stones lead there from the pond
     // (on the islet's lawn itself: its raised shelf went, Oscar, 2026-12-21: "only need one green layer")
     const theHut = hut(S, HUT[0], H_GRASS, HUT[1]);
-    // its own pines, blue as evening, in one grove round its back: tall behind the hut, low on the left, where the moon sleeps
-    // over their tops. The south side stays clear, so the roof, the little door and she share the picture
+    // its own pines, blue as evening, in one grove round its back: tall behind the hut, low on the left.
+    // The south side stays clear, so the roof, the little door and she share the picture
     mossPatch(S, HUT[0] - 0.7, HUT[1] - 0.75, 3.15, 1.75, H_GRASS, paper('#5f7f86', { map: grassMap, bump: grassBump }));
     for (const [x, z, h, c] of [
       [HUT[0] - 1.5, HUT[1] - 1.9, 2.2, '#50688c'],
@@ -1528,7 +1528,6 @@ export default {
     const theIsle = fortuneIsle(S, {
       y: H_GRASS,
       stones: MOONS,
-      moon: [HUT[0] - 2.6, 2.25, HUT[1] - 0.7],
       bridge: [-28.5, -34.8],
       mist: [
         [-41.6, 8.3, 3.0],
@@ -2284,7 +2283,7 @@ export default {
           span: 11.4,
           rise: 0.27,
           ly: 0.95
-        }, // the purple hut with its whole roof, the sleeping moon over the pines, and her
+        }, // the purple hut with its whole roof, and her
         {
           name: 'vijver',
           zone: [pcx - 4.6, pcz - 3.3, pcx + 5.2, pcz + 5.4],
