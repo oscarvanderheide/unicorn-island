@@ -2807,7 +2807,7 @@ function playSong(name, inst, vol = 1, speed = 1, from = 0) {
     }
   };
 }
-function noise(dur, vol = 0.08, hp = 1200) {
+function noise(dur, vol = 0.08, hp = 1200, type = 'highpass') {
   const a = audio();
   if (!a) return;
   const t = a.currentTime,
@@ -2818,7 +2818,7 @@ function noise(dur, vol = 0.08, hp = 1200) {
     f = a.createBiquadFilter(),
     g = a.createGain();
   s.buffer = b;
-  f.type = 'highpass';
+  f.type = type;
   f.frequency.value = hp;
   g.gain.value = vol;
   s.connect(f);
@@ -2840,6 +2840,11 @@ const sfx = {
   },
   rustle(v = 1) {
     noise(0.4, 0.06 * v, 2400);
+  },
+  // a round bale rolling over (farmbits.js): a soft low bump of straw, then its dry rustle. No notes in it
+  baleRoll(v = 1) {
+    noise(0.3, 0.14 * v, 320, 'lowpass');
+    noise(0.45, 0.04 * v, 2400);
   },
   door(open) {
     tone(open ? 220 : 180, 0.12, 'triangle', 0.1, open ? 1.3 : 0.7);

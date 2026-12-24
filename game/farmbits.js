@@ -594,7 +594,6 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
         rolls++;
         rumble = 0;
         girl.face = dx < 0 ? -1 : 1;
-        sfx.squeeze?.();
       },
       0.4
     );
@@ -651,9 +650,10 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
       z = nz;
       put();
       rumble -= dt;
-      if (nv > 1.2 && rumble <= 0) {
-        rumble = 0.9;
-        sfx.rustle();
+      if (nv > 0.5 && rumble <= 0) {
+        // (dry straw going over and over: noise only, no notes; quicker the faster it rolls)
+        rumble = clamp(0.55 / nv, 0.3, 0.6);
+        sfx.baleRoll(Math.min(1, 0.4 + nv * 0.4));
       }
       if (hay && Math.hypot(x - hay[0], z - hay[1]) < hay[2] && nv > 0.6) {
         // through the hay heap: a puff of hay, and it slows right down
