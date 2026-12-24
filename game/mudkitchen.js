@@ -6,7 +6,9 @@
 //   the bowl      the spoon goes round in the mud and it slops over the edge; tap on and it goes faster
 //   the oven      rattles, smokes, and a mud cake hops out onto the shelf, another one each time. A cake is a thing like those in
 //                 the crates: it can be carried off, and thrown in the brook, where it melts (brookplay.js)
-//   the cupboard  its doors fly open and the pots and jars in there rattle; a tap on them and they do it again
+//   the cupboard  its doors open and stay open: a kettle, a pan of mud, a pot of pebbles. A tap, and it hops onto the stove
+//   the stove     two plates. Whatever stands on one gets hot: the kettle whistles, the mud plops, the pebbles jump. Anything from
+//                 the crates can be put there with a finger too: it sizzles and hops
 import { THREE, paper } from './kit.js';
 import { E, S as Sm, C, P, piece, ink } from './cut.js';
 import { matOf } from './gifts.js';
@@ -84,59 +86,60 @@ const DOOR = {
     piece(g, '#EFE4CF', E(60, 50, 5, 5), 0.4);
   }
 };
-// what is in the cupboard: a pile of bowls, a jar of pebbles, a little kettle
-const POTS = {
-  w: 150,
-  h: 92,
+/* what is in the cupboard */
+const KETTLE = {
+  w: 110,
+  h: 100,
   draw(g) {
-    const bowl = (y, w, c) => {
-      piece(
-        g,
-        c,
-        Sm([
-          [36 - w, y],
-          [36 + w, y],
-          [36 + w * 0.6, y + 17],
-          [36 - w * 0.6, y + 17]
-        ])
-      );
-    };
-    bowl(68, 27, '#6E9DC4');
-    bowl(55, 24, '#EFE4CF');
-    bowl(42, 21, '#D98C6A');
-    piece(
-      g,
-      '#CFE0DF',
-      P([
-        [72, 36],
-        [98, 36],
-        [98, 87],
-        [72, 87]
-      ])
-    );
-    for (const [x, y, c] of [
-      [79, 79, '#B9B4AE'],
-      [91, 80, '#A39C94'],
-      [85, 70, '#C9A98A'],
-      [78, 62, '#A39C94'],
-      [92, 64, '#B9B4AE']
+    piece(g, '#6f9a6a', C(30, 34, 55, 8, 4.5), 0.4);
+    piece(g, '#6f9a6a', C(55, 8, 80, 34, 4.5), 0.4);
+    piece(g, '#8FB58A', C(80, 66, 102, 42, 6), 0.5);
+    piece(g, '#8FB58A', E(55, 64, 33, 29));
+    ink(g, '#A9C9A2', E(45, 56, 11, 9));
+    piece(g, '#6f9a6a', E(55, 37, 19, 6), 0.5);
+    piece(g, '#EFE4CF', E(55, 30, 5.5, 5.5), 0.4);
+  }
+};
+const potOf = (col, rim) => g => {
+  piece(g, rim, E(12, 52, 8, 6), 0.4);
+  piece(g, rim, E(108, 52, 8, 6), 0.4);
+  piece(
+    g,
+    col,
+    P([
+      [18, 36],
+      [102, 36],
+      [96, 92],
+      [24, 92]
     ])
-      ink(g, c, E(x, y, 6, 5));
-    piece(
-      g,
-      '#B98A5A',
-      P([
-        [69, 28],
-        [101, 28],
-        [101, 38],
-        [69, 38]
-      ]),
-      0.5
-    );
-    piece(g, '#8FB58A', E(125, 70, 18, 17));
-    piece(g, '#8FB58A', C(138, 66, 147, 54, 3.5), 0.4);
-    piece(g, '#6f9a6a', E(125, 52, 10, 4), 0.4);
-    piece(g, '#EFE4CF', E(125, 46, 4, 4), 0.4);
+  );
+};
+const MUDPAN = {
+  w: 120,
+  h: 98,
+  draw(g) {
+    potOf('#6E9DC4', '#5987ad')(g);
+    piece(g, '#7e5742', E(60, 36, 43, 12), 0.6);
+    ink(g, '#94694f', E(48, 34, 11, 4));
+    ink(g, '#94694f', E(76, 38, 8, 3));
+  }
+};
+const PEBBLES = {
+  w: 120,
+  h: 98,
+  draw(g) {
+    potOf('#D98C6A', '#c0744f')(g);
+    piece(g, '#6b5148', E(60, 36, 43, 11), 0.6);
+    for (const [x, y, c] of [
+      [34, 32, '#B9B4AE'],
+      [50, 28, '#C9A98A'],
+      [66, 30, '#A39C94'],
+      [83, 31, '#B9B4AE'],
+      [58, 37, '#D8D2C8'],
+      [75, 38, '#C9A98A'],
+      [42, 38, '#A39C94']
+    ])
+      piece(g, c, E(x, y, 9, 7), 0.4);
   }
 };
 /** the cakes: v says what is on top */
@@ -403,9 +406,34 @@ export function mudKitchen(S, o) {
       'taart|' + v
     )
   );
-  const [plateX, plateZ] = at(PLATES[1], 0.07),
-    [doorX, doorZ] = at(0.475, D / 2 + 0.05);
-  const shelf = { x: plateX, y: y + TOP + 0.06, z: plateZ, tilt: 0, front: true };
+  const [doorX, doorZ] = at(0.475, D / 2 + 0.05);
+  const plates = PLATES.map(px => {
+    const [sx, sz] = at(px, 0.07),
+      hot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.185, 0.185, 0.012, 36),
+        new THREE.MeshBasicMaterial({ color: '#f0803c', transparent: true, opacity: 0, depthWrite: false })
+      );
+    hot.position.set(px, TOP + 0.077, 0.05);
+    hot.userData.live = true;
+    root.add(hot);
+    return { x: sx, y: y + TOP + 0.075, z: sz, tilt: 0, once: true, px, hot, heat: 0, last: null, beat: 0 };
+  });
+  /** the plate to put something on: a free one, the right one first for a cake, or the one that was used longest */
+  const plateFor = first => {
+    const order = first ? [plates[1], plates[0]] : plates;
+    return order.find(p => !brook.on(p)) || [...order].sort((a, b) => b.heat - a.heat)[0];
+  };
+  // (a finger lets something go over the stove)
+  brook.rests.push((cx, cy) => {
+    const far = p => {
+        const [sx, sy] = S.onScreen(p.x + ox, p.y + 0.12, p.z + oz);
+        return Math.hypot(sx - cx, sy - cy);
+      },
+      p = plates.reduce((a, b) => (far(a) <= far(b) ? a : b)),
+      [lx] = S.onScreen(p.x + ox - 0.4, p.y, p.z + oz),
+      [rx] = S.onScreen(p.x + ox + 0.4, p.y, p.z + oz);
+    return far(p) < Math.max(30, (rx - lx) * 0.45) ? p : null;
+  });
   tap(oven, () => {
     if (bake >= 0) return;
     bake = 0;
@@ -419,30 +447,115 @@ export function mudKitchen(S, o) {
   );
   inside.position.set(-0.44, 0.33, D / 2 - 0.2);
   root.add(inside);
-  const pots = part(-0.44, 0.07, D / 2 - 0.12, card(POTS, 'modder-potten', 0.72)),
-    doors = [-1, 1].map(s => {
-      const g = part(-0.44 + s * 0.405, 0.06, D / 2, card(DOOR, 'modder-deur', 0.4));
-      g.children[0].position.x = -s * 0.2;
-      g.children[0].scale.x = -s;
-      return { g, s };
-    });
+  const doors = [-1, 1].map(s => {
+    const g = part(-0.44 + s * 0.405, 0.06, D / 2, card(DOOR, 'modder-deur', 0.4));
+    g.children[0].position.x = -s * 0.2;
+    g.children[0].scale.x = -s;
+    return { g, s };
+  });
+  const stock = [];
   let open = 0,
     ajar = 0,
     peeks = 0;
   const cupboard = () => {
     if (open > 0) return void (open = Math.min(open, 0.01));
-    open = 3.6;
-    rattle = 1;
+    // (time enough to look and choose)
+    open = 14;
     peeks++;
     sfx.door(true);
   };
   for (const d of doors) tap(d.g, cupboard);
-  tap(pots, () => {
-    rattle = 1;
-    open = Math.max(open, 2);
-    sfx.pan(1.5);
+  let cooked = 0;
+  const near = fn => {
+    if (S.playing()) return;
+    const [fx, fz] = at(1.15, 0.8);
+    if (Math.hypot(S.girl.x - ox - o.x, S.girl.z - oz - o.z) > 3) S.walkThen(fx + ox, fz + oz, fn, 0.5);
+    else fn();
+  };
+  [
+    ['ketel', KETTLE, -0.71],
+    ['modderpan', MUDPAN, -0.44],
+    ['keipan', PEBBLES, -0.17]
+  ].forEach(([kind, card, px]) => {
+    const [sx, sz] = at(px, D / 2 - 0.1),
+      kept = { x: sx, y: y + 0.08, z: sz, tilt: 0 },
+      K = {
+        D: card,
+        size: 0.27,
+        deep: 0.35,
+        fast: 0.8,
+        kept,
+        // (shut away behind the doors)
+        may: t => t.slot !== kept || ajar > 0.6,
+        tap: t =>
+          near(() => {
+            if (t.st !== 'home') return;
+            if (t.slot === kept) {
+              open = Math.max(open, 8);
+              sfx.hop();
+              brook.putOn(t, plateFor(), 0.5);
+            } else if (t.slot.once) {
+              t.slot.heat = 0.9;
+              t.slot.sung = false;
+            }
+          })
+      },
+      t = brook.add(kind, K, 'modder|' + kind);
+    t.slot = kept;
+    brook.goHome(t);
+    stock.push(kept);
   });
-  let rattle = 0;
+
+  /** what stands on the stove gets hot, does what it does for a while, and simmers on until it is tapped again */
+  const cook = (p, dt) => {
+    const t = brook.on(p),
+      here = t && t.st === 'home';
+    if (!here || p.last !== t) {
+      p.last = here ? t : null;
+      p.heat = p.beat = 0;
+      p.sung = false;
+    }
+    p.hot.material.opacity += ((here ? 0.8 : 0) - p.hot.material.opacity) * Math.min(1, dt * 2.5);
+    if (!here || t.kind === 'taart') return;
+    const was = p.heat;
+    p.heat += dt;
+    const h = p.heat,
+      go = h > 0.9 && h < 6 ? Math.min(1, (h - 0.9) * 1.2, (6 - h) * 1.5) : 0,
+      passed = q => was < q && h >= q;
+    if (passed(1)) cooked++;
+    // (it trembles, and hops the more the hotter it gets)
+    t.tilt = Math.sin(h * 38) * 0.035 * go;
+    t.y = p.y + Math.abs(Math.sin(h * 11)) * (t.kind === 'ketel' ? 0.02 : t.K.kept ? 0.012 : 0.07) * go;
+    brook.place(t);
+    p.beat -= dt;
+    if (p.beat > 0) return;
+    if (!go) {
+      p.beat = 1.4;
+      if (h > 0.9) smoke(p.px, TOP + 0.42, 1);
+      return;
+    }
+    if (t.kind === 'ketel') {
+      p.beat = 0.16;
+      bits(p.px + 0.13, TOP + 0.26, 0.08, ['#f6f1e6', '#e6dfd2'], 2, S.circleGeo, 1.3);
+      if (h > 2.2 && !p.sung) {
+        p.sung = true;
+        sfx.kettle();
+      }
+    } else if (t.kind === 'modderpan') {
+      p.beat = 0.28 + Math.random() * 0.3;
+      bits(p.px, TOP + 0.3, 0.1, ['#7e5742', '#94694f', '#694534'], 4, S.circleGeo, 1.5);
+      sfx.bubblePop();
+    } else if (t.kind === 'keipan') {
+      p.beat = 0.13 + Math.random() * 0.16;
+      bits(p.px, TOP + 0.32, 0.1, ['#B9B4AE', '#C9A98A', '#A39C94', '#D8D2C8'], 2, S.circleGeo, 2.6);
+      sfx.stone(0.5);
+    } else {
+      p.beat = 0.3;
+      smoke(p.px, TOP + 0.35, 2);
+      if (t.K.squeaks && Math.random() < 0.4) sfx.squeak();
+      else sfx.puff();
+    }
+  };
 
   return {
     state: () => ({
@@ -452,6 +565,8 @@ export function mudKitchen(S, o) {
       baking: bake >= 0,
       open: +ajar.toFixed(2),
       peeks,
+      cooked,
+      stove: plates.map(p => brook.on(p)?.kind || null),
       pans: pans.map(p => +p.a.toFixed(2))
     }),
     step({ dt, tick }) {
@@ -498,18 +613,19 @@ export function mudKitchen(S, o) {
         }
         if (Math.floor(bake * 5) !== Math.floor(was * 5)) sfx.thud(0.25);
         if (bake > 1.5) {
-          // (the cake that still stood there makes room: it hops off into the brook)
+          // (what still stands there makes room)
           bake = -1;
           glow.material.opacity = 0;
           oven.rotation.z = 0;
-          const old = cakes.find(t => t.st === 'home'),
-            next = cakes[baked % 4].st === 'gone' ? cakes[baked % 4] : cakes.find(t => t.st === 'gone');
-          if (old) brook.toss(old);
+          const next = cakes[baked % 4].st === 'gone' ? cakes[baked % 4] : cakes.find(t => t.st === 'gone');
           if (next) {
             baked++;
             smoke(0.48, 0.45, 6);
             sfx.chime();
-            brook.pop(next, [doorX, y + 0.12, doorZ], shelf);
+            const p = plateFor(true),
+              old = brook.on(p);
+            if (old) brook.leave(old);
+            brook.pop(next, [doorX, y + 0.12, doorZ], p);
           }
         }
       }
@@ -519,10 +635,11 @@ export function mudKitchen(S, o) {
       ajar += (to - ajar) * Math.min(1, dt * (to ? 9 : 7));
       if (was > 0.12 && ajar <= 0.12) sfx.door(false);
       for (const { g, s } of doors) g.rotation.y = -s * ajar * -1.9;
-      rattle = Math.max(0, rattle - dt * 1.5);
-      pots.visible = ajar > 0.02;
-      pots.position.y = 0.07 + Math.abs(Math.sin(rattle * 14)) * 0.035 * rattle;
-      pots.rotation.z = Math.sin(rattle * 22) * 0.06 * rattle;
+      for (const slot of stock) {
+        const t = brook.on(slot);
+        if (t && t.st === 'home') t.g.visible = ajar > 0.02;
+      }
+      for (const p of plates) cook(p, dt);
     }
   };
 }

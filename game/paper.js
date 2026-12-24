@@ -2992,6 +2992,11 @@ const sfx = {
       tone(1000, 0.04, 'square', 0.03, 0.7);
     }, 90);
   },
+  /** a little kettle that boils (mudkitchen.js) */
+  kettle() {
+    tone(880, 1.3, 'sine', 0.03, 1.45, 9);
+    noise(1.2, 0.02, 3200);
+  },
   /** a slide whistle, high to low: something falling, as in an old cartoon (mamafly.js) */
   whistle(d = 1.0) {
     tone(1700, d, 'sine', 0.05, 0.22, 6);
