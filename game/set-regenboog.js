@@ -571,7 +571,8 @@ export default {
       //  behind them)
       [-13.8, 10.2],
       [-14.9, 9.0],
-      [-22.4, 16.6, true],
+      // (the climbing tree by the mushrooms: west of the cloud wood's picture)
+      [-25.4, 17.0, true],
       [2.6, 16.4],
       [4.2, 8.3],
       [6.6, 8.35], // Keep the overlapping crowns on separate planes at the east bend.
@@ -1450,6 +1451,26 @@ export default {
           side: SIDE,
           dof: 0.5,
           range: 4.5
+        },
+        // the cloud wood: wide and low, a little up into the trees; when she hangs from her balloons it goes up with her
+        {
+          name: 'wolkenbos',
+          zone: [-27, 8.8, -14.4, 16.2],
+          ax: -20.2,
+          az: 13.0,
+          fx: 0.45,
+          fz: 0.3,
+          lag: 0.8,
+          span: 12.5,
+          tall: 9,
+          rise: 0.1,
+          riseTall: 0.2,
+          ly: 1.35,
+          fy: 1,
+          near: NEAR,
+          side: SIDE,
+          dof: 0.5,
+          range: 4
         },
         // B, the west bend: the mushrooms, and the terrace showing above the stair for the first time
         {

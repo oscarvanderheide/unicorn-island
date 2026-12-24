@@ -104,21 +104,21 @@ const BUDS = [
   [222, 262],
   [286, 212]
 ];
-const SIZE = 0.8, // a full balloon's height
-  BUD = 0.42,
+const SIZE = 0.85, // a full balloon's height
+  BUD = 0.62,
   FULL = 0.92,
   BURST = 1.5; // (held on for so long after it is full)
 // how a bunch fans out over a hand: the first nine, and three more for the lamb's
 const FAN = [
-  [0, 1.2],
-  [-0.5, 1.05],
-  [0.5, 1.05],
-  [-0.27, 1.72],
-  [0.27, 1.75],
-  [-0.92, 1.4],
-  [0.92, 1.4],
-  [-0.62, 2.15],
-  [0.62, 2.15]
+  [0, 0.85],
+  [-0.52, 0.8],
+  [0.52, 0.8],
+  [-0.28, 1.4],
+  [0.3, 1.42],
+  [-0.98, 1.05],
+  [0.98, 1.05],
+  [-0.8, 1.65],
+  [0.84, 1.66]
 ];
 
 /** mid: [x, z], rx, rz: the wood's ground; trees: [x, z, colour, light]; clouds: [x, y, z, size]; the last is the lamb's.
@@ -248,7 +248,8 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
 
   /* ---- a finger on one ---- */
   function grab(b, x, y) {
-    if (b.st !== 'bud' && b.st !== 'tied') return false;
+    // (the lamb's own three stay with it)
+    if ((b.st !== 'bud' && b.st !== 'tied') || b.who === lamb) return false;
     b.finger = { x0: x, y0: y, x, y, t: 0 };
     if (b.st === 'bud') b.want = Math.min(1, b.want + 0.16);
     return true;
@@ -363,7 +364,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
         const bob = r.h > 0.02 ? Math.sin(time * 1.7 + r.w) * 0.05 * Math.min(1, r.h) : 0;
         if (r.h > 0 || f.airs?.ballon) airUp(f, 'ballon', r.h ? r.h + bob : 0);
       }
-      girl.highUp = her.h * 0.8;
+      girl.highUp = her.h;
       if (with_(girl).length && !S.playing()) girl.poseName = 'hold';
       else if (her.had) girl.poseName = girl.poseName === 'hold' ? null : girl.poseName;
       her.had = with_(girl).length > 0;
@@ -402,7 +403,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
         }
       } else if (lambIs === 'with') {
         shy = Math.min(1, shy + dt / 0.6);
-        const to = [girl.x - girl.face * 0.62, (girl.y || 0) + (girl.airUp || 0) + 0.12, girl.z + 0.06],
+        const to = [girl.x - girl.face * 0.85, (girl.y || 0) + (girl.airUp || 0) - 0.15, girl.z + 0.06],
           p = i => her.from[i] + (to[i] - her.from[i]) * shy;
         lamb.x = p(0);
         lamb.z = p(2);
@@ -467,7 +468,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
                 ? S.hand()
                 : { x: f.x, y: (f.y || 0) + (f.floatY === undefined ? f.airUp || 0 : 0) + f.H * 0.75, z: f.z },
             [fx, fy] = FAN[i % 9],
-            low = f === girl ? 0.35 : 0;
+            low = f === girl ? 0.25 : 0;
           b.size += (1 - b.size) * (1 - Math.exp(-7 * dt));
           let to = [h.x + fx, h.y + fy + low + Math.sin(time * 1.9 + b.i) * 0.03, h.z - 0.1 - i * 0.012];
           if (b.finger && Math.hypot(b.finger.x - b.finger.x0, b.finger.y - b.finger.y0) > 16) {
