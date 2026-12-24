@@ -5364,8 +5364,8 @@ function takeOff(first = false) {
   coins.reward('vliegen', uni.x, uni.y + 2, uni.z);
 }
 /* The first flight, a film of about eleven seconds (my idea of a special first time, after Oscar's ask). Still on the ground
-   her wings open out of the folded one and beat big and slow, the camera close and low beside them; three strong beats blow
-   the dust about, and up they go, slowly, the camera staying down so we look up at them against the sky; above the pines
+   her wings open out of the folded one and beat big and slow, the camera close beside them; three strong beats blow
+   the dust about, and up they go, slowly, the camera rising with them over the pines; above the wood
    the beats quicken, they climb high with a trail of sparkles, and the camera swings once all the way round them while it
    pulls back, until the whole world lies below; then they glide down to flying height and the girls fly on their own.
    No tap or stick does anything meanwhile, the wing button hides. */
@@ -5374,9 +5374,11 @@ function takeOff(first = false) {
 const FIRST = { open: 1.6, lift: 4.4, climb: 6.4, swing: 9.8, star: 11.6, end: 18.2, far: 7 };
 // the camera through it: [time, span, rise, how much of the height it looks up to, turn round them, sharp part]
 const FIRST_CAM = [
-  [0, 6.6, 0.12, 1, 0, 1],
-  [FIRST.open, 6, 0.04, 1, 0, 1],
-  [FIRST.lift, 8, -0.06, 1.05, 0, 1.6],
+  // (from the side the witch's film was seen from (folk.js, yaw -0.4), over the tips of the pines before her garden; as
+  // they rise the camera comes level with them, by then above the wood)
+  [0, 6.6, 0.42, 1, -0.4, 1],
+  [FIRST.open, 6.4, 0.4, 1, -0.4, 1],
+  [FIRST.lift, 8, 0.2, 1.05, -0.4, 1.6],
   // (up behind them and over the pines first: the turn round them only once the camera is well above the trees)
   [FIRST.climb, 15, 0.5, 0.85, 0.2, 2.4],
   [FIRST.swing, 26, 0.55, 0.85, Math.PI * 2, 3.4],
