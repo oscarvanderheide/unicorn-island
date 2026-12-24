@@ -653,15 +653,14 @@ export default {
         ]),
         { speed: 2.4, hop: 0.8, gap: 1.0, hello: () => S.sfx.click() }
       ), // the beach's companion: it scuttles after her (companion.js)
-      // (his beat is west of the treasure's mark: he lay on top of it)
       schildpad: turtle(
         S,
-        -9.3,
-        5.1,
+        -7.5,
+        4.7,
         [
-          [-9.3, 5.1],
-          [-8.9, 5.9],
-          [-10.3, 5.8]
+          [-7.5, 4.7],
+          [-6.3, 3.9],
+          [-10.2, 5.8]
         ],
         q => [live.krab, live.zeehond].some(o => o.f.with === q) || S.girl.with === q
       ),
@@ -739,8 +738,7 @@ export default {
       edgeDist(RIDGE, x, z) > 0.3 &&
       !laid.some(o => inPoly(o, x, z)) &&
       !pool.has(x, z);
-    // (the open sand halfway between the family's parasol and the castle, as Ko's chart shows it: Oscar, 2026-12-24)
-    const treasureSpot = [-7.2, 4.3];
+    const treasureSpot = [-8.8, 5.6];
     // the sand she digs in: a hole, a heap, and she walks down into the one and over the other
     const sand = sandField(S, {
       y: H_SAND,
@@ -1267,7 +1265,7 @@ export default {
         pier: [19.4, -5.7],
         dune: [-9, -4.6],
         crab: [4.6, 3.6],
-        turtle: [-9.1, 5.6],
+        turtle: [-7.3, 5.2],
         club: [0, -3.85],
         captain: [5.8, -2.2],
         spade: [-1.2, 4.4],
