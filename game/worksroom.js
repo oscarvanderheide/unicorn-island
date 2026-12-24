@@ -478,12 +478,12 @@ function chocolate(add, solid) {
     part(
       [0, 1, 2, 3].map(n => g => {
         const w = i => 1.1 * Math.sin((n * Math.PI) / 2 + i);
-        ink(g, HUE.choc, q => {
+        piece(g, HUE.choc, q => {
           q.moveTo(232, 458);
           q.quadraticCurveTo(245, 455, 258, 458);
-          q.bezierCurveTo(262, 472, 266 + w(1), 486, 269 + w(2), 517);
+          q.bezierCurveTo(256, 474, 259 + w(1), 492, 270 + w(2), 517);
           q.quadraticCurveTo(245, 523, 221 + w(3), 517);
-          q.bezierCurveTo(224 + w(4), 486, 228, 472, 232, 458);
+          q.bezierCurveTo(231 + w(4), 492, 234, 474, 232, 458);
         });
         // (two long gleams that run down in it)
         ink(g, HUE.chocLight, q => {

@@ -13,16 +13,18 @@ const PALE = 4;
 const RAINBOW = ['#E8505B', '#F2994A', '#F2C14E', '#5DBB63', '#4FA3D8', '#9B72E8'];
 
 /** frames: colour * 2 + (0 calm, 1 happy: mouth open, arms up); 8 + colour: the hug, eyes shut and his arms round her;
- *  12, 13, 14: pale, calm, happy and hugging */
+ *  12, 13, 14: pale, calm, happy and hugging; 15: his back; 16: one arm held out to the left, on its paw whatever he shows */
 export const GOMBEER = {
   w: 300,
   h: 340,
-  frames: 15,
+  frames: 17,
   still: true,
   size: 3.0,
   draw(g, f) {
-    const hug = f >= 12 ? f === 14 : f >= 8,
-      c = f >= 12 ? PALE : hug ? f - 8 : f >> 1,
+    const back = f === 15,
+      gives = f === 16,
+      hug = f >= 12 ? f === 14 : f >= 8,
+      c = back || gives ? 0 : f >= 12 ? PALE : hug ? f - 8 : f >> 1,
       happy = f >= 12 ? f === 13 : !hug && f & 1,
       [body, shine, shade] = COLS[c] || ['#F2994A', '#FBD3A8', '#C9762A'];
     const fill = (build, base, lift = 1) => {
@@ -55,6 +57,11 @@ export const GOMBEER = {
     // the arms: down on his tummy, or up for joy
     if (happy) {
       fill(U(C(78, 176, 28, 96, 26, 22), C(222, 176, 272, 96, 26, 22)), body);
+    } else if (gives) {
+      fill(U(C(84, 184, 34, 208, 26, 22), C(222, 170, 230, 240, 26, 22)), body);
+    } else if (back) {
+      // (bent over what he is doing, his elbows out)
+      fill(U(E(66, 206, 26, 38, 0.35), E(234, 206, 26, 38, -0.35)), body);
     } else if (!hug) {
       fill(U(C(78, 170, 70, 240, 26, 22), C(222, 170, 230, 240, 26, 22)), body);
     }
@@ -65,9 +72,14 @@ export const GOMBEER = {
     fill(U(E(92, 62, 28, 28), E(208, 62, 28, 28)), body);
     ink(g, shade, U(E(92, 64, 14, 14), E(208, 64, 14, 14)));
     fill(E(150, 112, 74, 66), body);
+    if (back) {
+      piece(g, shine, E(150, 286, 20, 18), 0.5);
+      ink(g, 'rgba(255,255,255,.5)', E(110, 76, 16, 7, -0.5));
+      return;
+    }
     fill(E(150, 136, 34, 24), shine, 0.4); // the snout
     ink(g, '#4A2E36', E(150, 124, 10, 7));
-    if (happy || hug) {
+    if (happy || hug || gives) {
       ink(g, '#8A3D4C', gg => {
         gg.moveTo(166, 140);
         gg.arc(150, 140, 16, 0, Math.PI);
@@ -95,8 +107,8 @@ export const GOMBEER = {
       ]);
     } // eyes shut tight, as in a real hug
     else {
-      eye(g, 120, 100, 7);
-      eye(g, 180, 100, 7);
+      eye(g, gives ? 112 : 120, 100, 7);
+      eye(g, gives ? 172 : 180, 100, 7);
     }
     ink(g, 'rgba(240,120,140,.45)', E(106, 128, 12, 8));
     ink(g, 'rgba(240,120,140,.45)', E(194, 128, 12, 8));

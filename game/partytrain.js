@@ -1,5 +1,5 @@
 // The party train (docs/islands/regenboog-party-plan.md, step 4): the way down from the cake after the surprise. A streamer
-// shoots out from the cake's top and turns into a rail, three macaron carriages pop open on it, she and her sister hop in,
+// shoots out from the cake's top and turns into a rail, three macaron carriages pop open on it, the three of them hop in, her baby in the last,
 // and down it goes: once round the cake, behind the chocolate fall, low through the west wood, past the houses, through the wrapping
 // machine and along the front of the square. A finger on the picture and up go their arms.
 // Later, as often as they like, a tap on the tall cake: the train starts on the square, climbs the cake first, and does it all
@@ -288,7 +288,7 @@ export function partyTrain(S, cake, party) {
       add(new THREE.Mesh(new THREE.BoxGeometry(0.2, H, 0.03), paper('#e0457b')), x, H / 2, 0.78, box);
   }
 
-  /* ---- the carriages: a macaron each, hollow, on biscuit wheels; the last one brings something for the baby ---- */
+  /* ---- the carriages: a macaron each, hollow, on biscuit wheels ---- */
   const cars = CARS.map(([shell, cream]) => {
     const g = new THREE.Group(),
       under = '#' + new THREE.Color(shell).multiplyScalar(0.82).getHexString(),
@@ -326,35 +326,6 @@ export function partyTrain(S, cake, party) {
     all.add(g);
     return { g, ribbon };
   });
-  const gift = new THREE.Group();
-  gift.userData.live = gift.userData.walkIn = true;
-  gift.visible = false;
-  S.world(gift);
-  add(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.5, 0.5), paper('#8fc3e0')), 0, 0.25, 0, gift);
-  add(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.52, 0.52), paper('#ffd45e')), 0, 0.255, 0, gift);
-  add(bow(0.5, '#ffd45e'), 0, 0.6, 0.1, gift);
-  // (until it has been wrapped: a heap of balloons on strings, let go in the machine)
-  const balloons = new THREE.Group();
-  all.add(balloons);
-  [
-    ['#ffd45e', -0.2, 1.75],
-    ['#f08fb4', 0.2, 2.05]
-  ].forEach(([c, x, y], i) => {
-    add(
-      card(
-        circlePts(0.27, 16).map(([a, b]) => [a, b * 1.15]),
-        0.04,
-        paper(c),
-        whiteEdge
-      ),
-      x,
-      y,
-      0.02 * i,
-      balloons
-    );
-    add(new THREE.Mesh(new THREE.BoxGeometry(0.02, y - 0.6, 0.02), paper('#fff4e6')), x, (y + 0.3) / 2, 0, balloons);
-  });
-
   /* ---- the ride ---- */
   const p = new THREE.Vector3(),
     d = new THREE.Vector3(),
@@ -420,15 +391,9 @@ export function partyTrain(S, cake, party) {
           q.ribbon.visible = true;
           sfx.pop?.();
           S.confetti(p.x, p.y + 1.2, p.z + 0.9, ['#ffd45e', '#7fd3bd', '#e0457b'], 12, undefined, 2);
-          if (i === 2 && !again) wrapped = true;
+          if (i === 2) wrapped = true;
         }
       });
-      seat(2);
-      balloons.visible = !wrapped && !baby;
-      balloons.position.copy(p);
-      balloons.rotation.z = -Math.sign(d.x) * Math.min(0.5, Math.hypot(d.x, d.z) * 0.3) * (ph === 'go' ? 1 : 0);
-      if (!again) gift.visible = wrapped;
-      if (wrapped && ph !== 'out') gift.position.set(p.x, p.y + 0.25, p.z);
     },
     sit = q => {
       seat(q.seat);
@@ -456,7 +421,6 @@ export function partyTrain(S, cake, party) {
       }
     };
   const OFF = { girl: [cx - 1.0, cz + 3.6], zus: [cx - 2.2, cz + 3.4], uni: [cx + 0.6, cz + 3.9] },
-    GIFT = [cx - 2.55, cz + 0.95],
     LAY = 3.4;
   const toy = {
     cinema: true,
@@ -501,7 +465,6 @@ export function partyTrain(S, cake, party) {
           q.g.scale.set(1.08 * s + 0.001, s + 0.001, 0.86 * s + 0.001);
         });
         place();
-        balloons.visible = t > 2.6 && !baby;
         for (const q of riders) if (q.who !== 'uni') q.f.view = 'front';
         if (t > LAY) next('in');
         return;
@@ -567,11 +530,10 @@ export function partyTrain(S, cake, party) {
           hands = false;
           riders.forEach(q => sit(q));
           next('out');
-          gift.userData.at = [gift.position.x, gift.position.y, gift.position.z];
         }
         return;
       }
-      // out: they hop off, the present goes to the baby's bowl, and the streamer rolls up behind them
+      // out: they hop off, and the streamer rolls up behind them
       let last = true;
       riders.forEach((q, i) => {
         const k = clamp((t - 0.4 - i * 0.4) / 0.85, 0, 1),
@@ -585,17 +547,6 @@ export function partyTrain(S, cake, party) {
         }
         if (k > 0) hop(q, k, x, S.heightAt(x, z) ?? 0, z);
       });
-      if (wrapped) {
-        const k = clamp((t - 1.2) / 1.0, 0, 1),
-          a = gift.userData.at;
-        gift.position.set(
-          mix(a[0], GIFT[0], ease(k)),
-          mix(a[1], 0, k) + Math.sin(k * Math.PI) * 1.3,
-          mix(a[2], GIFT[1], ease(k))
-        );
-        gift.rotation.y = ease(k) * Math.PI * 2;
-        if (k < 1) last = false;
-      }
       toy.look = [cx - 1.6, cz + 1.4];
       Object.assign(toy.shot, { span: 14, ly: 0.9, rise: 0.18, riseTall: 0.24 });
       if (t > 1.8) {
@@ -641,7 +592,7 @@ export function partyTrain(S, cake, party) {
       if (z && z.out && z.owner && !z.leave) riders.push({ who: 'zus', f: z, seat: 1 });
       // (her baby in the last carriage, when it is with her: then no balloons, and no present)
       const u = S.uni;
-      baby = again && u && !u.away ? u : null;
+      baby = u && !u.away ? u : null;
       if (baby) riders.push({ who: 'uni', f: baby, seat: 2 });
       for (const q of riders) {
         // (carried, so faster than she walks: watch.js)
@@ -654,8 +605,6 @@ export function partyTrain(S, cake, party) {
       head = again ? LOW : START;
       wrapped = hands = false;
       waved = 0;
-      gift.rotation.y = 0;
-      if (!again) gift.visible = false;
       all.visible = true;
       for (const q of cars) q.g.visible = q.ribbon.visible = false;
       toy.look = [cx, cz];
@@ -663,10 +612,6 @@ export function partyTrain(S, cake, party) {
       next('lay');
       show(0, 0);
       sfx.whoosh();
-    },
-    /** the present by the bowl goes with the rest of the party */
-    clear() {
-      gift.visible = false;
     },
     state: () => ({
       ph,
