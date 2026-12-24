@@ -737,7 +737,8 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
    round, the sea boils, she stretches out her hand, a second of silence, and up they go. Once she has slid off the rainbow
    the star comes down behind the biscuit doors (`biscuit-gate.js`); sparkles rise there till they are open. A tap on the
    shut doors: *Girl: the star*, then the bear.
-5. **The cake's top** (`mamafly.js`, `mamasky.js`): the star among the candles; she lifts it over her head; evening; over the
+5. **The cake's top** (`mamafly.js`, `mamasky.js`; since 2026-12-24 the folding cake on the square, `foldcake.js`: the gummy
+   bear lifts them on, it opens under them and folds up again after the film; no slide): the star in the icing; she lifts it over her head; evening; over the
    castle her mama's picture, blinking together with the star, opens two big wings of starlight. *Baby: the star dropping
    in.* The girl hangs it round her baby's neck. The baby stretches as her mama did, looks round at her own back, no wings,
    and leaps anyway: the cartoon fall and the lawn as before. Her mama's flight past the cake is gone.

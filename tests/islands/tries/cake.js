@@ -13,7 +13,7 @@ import { GOMBEER } from '../../../game/gummy.js';
 import { LOSTSTAR } from '../../../game/loststar.js';
 import { LOLLY, CANE } from '../../../game/sweetcards.js';
 import { cottage } from '../../../game/biscuit-cards.js';
-import { lanternCake } from './lanterncake.js';
+import { lanternCake } from '../../../game/lanterncake.js';
 import { wake, sfx } from './snd.js';
 
 const mix = (a, b, k) => a + (b - a) * k,

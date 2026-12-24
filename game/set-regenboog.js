@@ -4,16 +4,17 @@
 // (biscuit-gate.js): the honey bear, his cubs, the doors. Behind the doors lies the town, flat but for one terrace and the
 // cake, each area a place of its own with its own ground, its own things and a still camera of its own, kept out of sight
 // of the others by bends, candy-floss woods and gumdrop hedges (docs/islands/regenboog-town-plan.md, its layout sketch):
-//   the square         just inside the doors: the bears' home and bakery, the sweet shop, bunting; the cake over the roofs
+//   the square         a little way in from the doors: the folding cake on its foot with the lost star in its icing, the
+//                      gummy bear hiding behind a lollipop, the party table with three hats; behind them the bears' home and
+//                      the sweet shop, the bunting between them half hung (docs/islands/regenboog-party-plan.md, foldcake.js,
+//                      partytable.js)
 //   the games quarter  west, up a stair onto a lilac terrace (Oscar's pick): the three game houses round the maypole, the
 //                      monkey on his lollipop. Mushrooms to bounce on at the bend below it
 //   the sweets quarter east, a fair: the stalls on their pavement (the candy floss lady, the gumball machine, the lemonade
 //                      stand, the chocolate fountain), the gumball bath and the seesaw before them, the alpacas with their
 //                      sugar, the painting corner by the sea. The flamingos' jelly at the bend before it
-//   the cake garden    north, through the candy-floss woods: the cake with an open arch in its foot, the rainbow tree, the
-//                      rabbit behind. Inside the cake sits the gummy bear in his lemonade (set-taart.js): he needs a sweet
-//                      from each quarter before he can blow the bubble that takes her up inside it (cake-lift.js); the slide
-//                      brings her down onto the garden
+//   the garden         north, up a stair behind the square: a lawn with the rainbow tree, the rabbit and the lambs. The old
+//                      cake stood here, with a slide and a room inside it, until the folding cake took its place (2026-12-24)
 import { hairdos, bubbleGum, atHome, sugarTrail } from './candy-jokes.js';
 import { biscuitGate, cove } from './biscuit-gate.js';
 import {
@@ -48,17 +49,17 @@ import { jumpingGrove } from './jumping-grove.js';
 import { candySteps, raspberry } from './candysteps.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
-import { macaronHill } from './macarons.js';
+import { foldingCake } from './foldcake.js';
+import { partyTable } from './partytable.js';
 import { cardField } from './cardfield.js';
 import { POMPOM, FLOSS } from './flowercards.js';
 import { LOLLY, CANE, CLOUD } from './sweetcards.js';
 import { E, P as PP, piece, ink } from './cut.js';
-import { tree, hedge, cottage, garland, painting } from './biscuit-cards.js';
+import { tree, hedge, cottage, garland, ladder, painting } from './biscuit-cards.js';
 import { sugarRun } from './sugar.js';
 import { lemonadeBear } from './lemonade.js';
 import { leafPiles } from './leafpile.js';
 import { hopscotch } from './hopscotch.js';
-import { cakeLift } from './cake-lift.js';
 
 /** a gumdrop: a sugared dome of one colour with a little shine and sugar grains (cut paper, cardfield.js) */
 const GUMDROP_CARD = {
@@ -137,7 +138,11 @@ const GSTAIR_X = -4.6,
   GFOOT = [GSTAIR_X, GFACE + GSTEPS * GTREAD + 0.5],
   GTOP = [GSTAIR_X, GFACE - 0.7];
 // the areas (the set's measure): the square's middle, the quarters', the cake's
-const SQ = [-6, 22.5],
+const SQ = [-6, 15],
+  // on it the folding cake, the bear beside it, the party table on its other side
+  FOLD = [-6, 14.6],
+  BEAR = [-1.9, 14.0],
+  TABLE = [-9.9, 12.2],
   GAMES = [-19.5, 0.5],
   SWEETS = [16.5, 2.5],
   // the sweets quarter's market (Oscar, 2026-12-18: "we gotta think like i dunno professional decorators. how to group
@@ -161,7 +166,8 @@ const SQ = [-6, 22.5],
   TROUGH = [9.95, 4.6],
   // the painting corner
   PAL = [17.4, 9.8],
-  CAKE = [-2, -8.6];
+  // the middle of the garden's lawn
+  LAWN = [-2, -8.6];
 // (a step in from the shore, so her mat in front of them lies on the island: Oscar 2026-12-18 "the matt near the drums is partly
 // off the island")
 const PERCH = [-22.9, 39.8, 1.25],
@@ -259,8 +265,8 @@ export default {
     /* ---------------- the ground: every area its own colour ---------------- */
     const ground = (pts, h, col, edge) => root.add(slab(pts, h, h, paper(col), edge ? paper(edge) : whiteEdge));
     // the square: biscuit paving with a ring of icing round it
-    ground(blob(SQ[0], SQ[1], 4.5, 3.3, 801, 56, 0.02), 0.012, '#f3c99a');
-    ground(blob(SQ[0], SQ[1], 4.2, 3.05, 801, 56, 0.02), 0.022, '#fff0cc');
+    ground(blob(SQ[0], SQ[1], 7.0, 5.3, 801, 64, 0.02), 0.012, '#f3c99a');
+    ground(blob(SQ[0], SQ[1], 6.7, 5.05, 801, 64, 0.02), 0.022, '#fff0cc');
     // the band's floor in the bay, a biscuit iced round its rim as the square's: the drums, their mat and the parrot
     ground(blob(DRUMS[0] - 0.35, DRUMS[1] + 1.1, 3.3, 2.65, 804, 56, 0.02), 0.012, '#d9b8ec');
     ground(blob(DRUMS[0] - 0.35, DRUMS[1] + 1.1, 3.05, 2.42, 804, 56, 0.02), 0.018, '#fff0cc');
@@ -319,7 +325,7 @@ export default {
     root.add(slab(GARDEN, GH, GH, paper('#f4d2de', { map: grassMap, bump: grassBump }), paper('#f0cf98')));
     // (a band of cream along the sponge's top edge, as on a sheet cake: the cliff a little lower, the band over it)
     root.add(slab(GARDEN, GH + 0.006, 0.14, paper('#fff6e6'), paper('#fff6e6')));
-    ground(blob(CAKE[0], CAKE[1] + 0.8, 7.8, 6.4, 803, 64, 0.04), GH + 0.012, '#d5ecb4');
+    ground(blob(LAWN[0], LAWN[1] + 0.8, 7.8, 6.4, 803, 64, 0.04), GH + 0.012, '#d5ecb4');
     // the games quarter: a lilac terrace, one step up a stair of biscuits
     root.add(slab(TERR, H1, H1, paper('#e4d6f4', { map: grassMap, bump: grassBump }), paper('#c4ade6')));
     const faceAt = (poly, x) => {
@@ -351,22 +357,10 @@ export default {
       stairs.push(pts);
     }
     // (its floors and the palette's before the land's: a set's floors count in the order they are made)
-    // the cake (macarons.js) with no stair: the bubble takes her up inside it (cake-lift.js), and the slide brings her down
-    // round its east side onto the garden's lawn south-east of it (Oscar, 2026-12-18: "the slide from the cake should end on
-    // the raised platform of the cake itself"; it ran down over the cliff to the square), east of the rainbow tree
-    const hill = macaronHill(S, CAKE[0], CAKE[1], GH, {
-      stair: false,
-      slide: [
-        [CAKE[0] + 3.9, GH + 3.3, CAKE[1] - 1.8],
-        [CAKE[0] + 5.9, GH + 2.5, CAKE[1] - 0.6],
-        [CAKE[0] + 7.6, GH + 1.6, CAKE[1] + 1.6],
-        [CAKE[0] + 7.9, GH + 0.8, CAKE[1] + 4.4],
-        [CAKE[0] + 7.1, GH + 0.2, CAKE[1] + 6.2],
-        [CAKE[0] + 6.2, GH + 0.04, CAKE[1] + 6.9]
-      ],
-      rideT: 4.6,
-      groundAt: (x, z) => (inPoly(GARDEN, x, z) ? GH : 0)
-    });
+    // the folding cake (foldcake.js): its top is a floor while it stands tall
+    let mamaFilm = null;
+    const cake = foldingCake(S, FOLD[0], FOLD[1], BEAR, () => mamaFilm),
+      table = partyTable(S, TABLE[0], TABLE[1]);
     // the palette in the sweets quarter, a step up, where she paints with three colours (wonders.js paint)
     const PALETTE = palette(PAL[0], PAL[1], 3.6, 1.9);
     S.floor(H_PAL, PALETTE);
@@ -414,27 +408,17 @@ export default {
       root.add(b);
       S.wall(x, z, w / 2 + 0.05, 0.72);
     };
-    house(-10.6, 19.0, 3.5, '#e36277', '#ed9d59', '#d98a52');
-    house(-1.4, 19.0, 3.2, '#58afac', '#f6cf8f', '#e2b36e');
-    // bunting across the square, from house to house
-    put(garland(), SQ[0], 3.0, 19.9).scale.set(1.25, 1, 1);
-    // the gingerbread lane (Oscar, 2026-12-18: "the island ... feel kinda ... boring ... we gotta think like i dunno
-    // professional decorators. how to group things"; and the scooter "in the area with the two gingerbread houses"): the
-    // two houses face each other across the square's paving as across a lane. Each front is framed by a short fence of
-    // candy canes along its outer side, two big lollipops stand like street lamps either side of the way north between
-    // them, and the kick scooter waits near the south wall, to ride round the paving
+    house(-10.9, 7.6, 3.5, '#e36277', '#ed9d59', '#d98a52');
+    house(-1.1, 7.6, 3.2, '#58afac', '#f6cf8f', '#e2b36e');
+    // bunting from house to house, half hung: its east end still hangs down, the ladder under it
+    {
+      const g = put(garland(), SQ[0] - 0.35, 1.8, 8.75);
+      g.scale.set(0.78, 0.9, 1);
+      g.rotation.z = -0.1;
+      put(ladder(), -3.2, 0, 8.95).scale.setScalar(1.12);
+    }
+    // the kick scooter waits on the open lawn by the doors, where there is room to ride
     const scooter = kickScooter(S, -8.55, 25.1, H_GRASS);
-    for (const [x0, z0, x1, z1] of [
-      [-12.35, 19.8, -12.35, 21.6],
-      [0.15, 19.8, 0.15, 21.6]
-    ])
-      for (let k = 0; k <= 5; k++) {
-        const x = x0 + ((x1 - x0) * k) / 5,
-          z = z0 + ((z1 - z0) * k) / 5;
-        flora.add('cane', x, H_GRASS, z, { v: k % 2, scale: 0.55, flip: x0 > 0 });
-      }
-    for (const x of [-7.75, -4.25])
-      flora.add('lolly', x, H_GRASS, 19.25, { v: x < -6 ? 0 : 2, scale: 1.05, flip: x > -6 });
     // the lanes: biscuits laid like stepping stones, as in the bay (a lane is ground she walks, never a drawn path)
     const steps = new THREE.Group();
     steps.userData.live = true;
@@ -476,15 +460,20 @@ export default {
       }
       return out;
     };
-    const WEST = [
-        [-10.4, 22.6],
-        [-14.5, 21.6],
-        [-17.6, 18.8],
+    const DOORS = [
+        [-6, 27.2],
+        [-6.3, 24.4],
+        [-6, 21.4]
+      ],
+      WEST = [
+        [-10.9, 19.4],
+        [-14.4, 19.7],
+        [-17.6, 18.2],
         [FOOT[0], FOOT[1] + 1.4]
       ],
       EAST = [
-        [-1.6, 22.6],
-        [3, 21.8],
+        [-1.0, 19.4],
+        [3, 20.6],
         [7.6, 19.2],
         [11.6, 13.6],
         [12.6, 9.4],
@@ -492,11 +481,11 @@ export default {
         [13.7, 1.6]
       ],
       NORTH = [
-        [-6, 18.6],
-        [-5.6, 14],
-        [-4.7, 8.5],
+        [-5.6, 8.6],
+        [-5.4, 6.2],
         [GSTAIR_X, GFOOT[1] + 0.2]
       ];
+    lane(DOORS, 1.15, 20);
     lane(WEST, 1.15, 0);
     lane(EAST, 1.15, 40);
     lane(NORTH, 1.2, 80);
@@ -504,7 +493,7 @@ export default {
     lane(
       [
         [GSTAIR_X, GTOP[1] - 0.2],
-        [-3.6, -2.8]
+        [-3.2, -4.2]
       ],
       1.2,
       120
@@ -538,29 +527,24 @@ export default {
     };
     // the woods: two rows along the way north, a little staggered, so the garden only shows at their end
     [
-      [-9.4, 15.2],
-      [-10.6, 12.6],
-      [-9.0, 10.0],
-      [-10.2, 7.2],
-      [1.2, 9.0],
-      [0.0, 10.2],
-      [-0.4, 7.4],
+      [-10.3, 4.6],
+      [-10.5, 2.2],
+      [0.4, 4.6],
+      [2.4, 6.2],
       // (at the bends, inside them: they hide each quarter from the square; inside the gumdrops, where she cannot walk
       //  behind them)
-      [-10.6, 15.4],
-      [-11.2, 13.6],
+      [-13.8, 10.2],
+      [-14.9, 9.0],
       [-22.4, 16.6, true],
       [2.6, 16.4],
-      [3.8, 9.4],
+      [4.2, 8.3],
       [6.6, 8.35], // Keep the overlapping crowns on separate planes at the east bend.
       [8.4, 8.6],
-      // (behind the cake and between the garden and the quarters)
+      // (at the garden's back, and between it and the quarters)
       [-12.8, -9.2],
       [-14.0, -12.0],
       [8.6, -8.2],
-      [9.6, -11.0],
-      // (deep in the woods' west side)
-      [-11.8, 10.4]
+      [9.6, -11.0]
     ].forEach(([x, z, climb], i) => tall(x, z, 4.2 + R() * 1.8, i, climb));
     // gumdrop hedges: between the garden and the terrace, and between the garden and the sweets quarter
     const drop = (x, z, v) => {
@@ -571,12 +555,10 @@ export default {
     // (close enough together that she cannot slip between two: 0.8 apart she could)
     for (let i = 0; i <= 18; i++) drop(-11.6 - (0.8 / 18) * i, -6.8 + i * (12 / 18), i);
     for (let i = 0; i <= 14; i++) drop(7.2 + (1.2 / 14) * i, -6.0 + i * (9.6 / 14), i + 2);
-    // the way through the woods to the garden's stair, fenced with gumdrops where it may be left no further (Oscar,
+    // the short way behind the square to the garden's stair, fenced with gumdrops where it may be left no further (Oscar,
     // 2026-12-18: "there's some invisible walls between the areas. dont like that. we can place the colored sort of stones
-    // more carefully to sort of make a path to the plateau with the cake and large gummy bear"). The woods' camera looks
-    // along the way, and outside the two rows she was lost behind them: the gumdrops close off the woods on either side.
-    // West: from the hedge below the terrace round the west wood and down inside its row to the garden's cliff; east: up
-    // inside the row and round the trees of the east bend to the hedge between the garden and the sweets quarter
+    // more carefully"): a row on either side from the houses to the garden's cliff, and one from each house's outer side
+    // to the hedge that runs along the quarter there
     const fence = (pts, k0) => {
       let k = k0;
       for (let i = 0; i < pts.length - 1; i++) {
@@ -586,46 +568,49 @@ export default {
         for (let j = i ? 1 : 0; j <= n; j++) drop(ax + ((bx - ax) * j) / n, az + ((bz - az) * j) / n, k++);
       }
     };
-    fence(
+    for (const [pts, k0] of [
       [
-        // (from behind the bears' house, so the way from the west bend to the square is in front of it, never behind it)
-        [-12.9, 18.6],
-        [-11.6, 16.3],
-        [-11.75, 15.85],
-        [-11.9, 15.4],
-        [-12.2, 13.0],
-        [-12.9, 9.2],
-        [-12.4, 5.6]
+        [
+          [-12.9, 7.4],
+          [-12.9, 5.4]
+        ],
+        3
       ],
-      3
-    );
-    fence(
       [
-        [-11.6, 16.3],
-        [-8.6, 16.0],
-        [-8.4, 11.0],
-        [-8.0, 6.0],
-        [-8.0, 1.0]
+        [
+          [-9.3, 7.0],
+          [-8.4, 6.0],
+          [-7.9, 3.6],
+          [-7.9, 0.9]
+        ],
+        3
       ],
-      3
-    );
-    fence(
       [
-        [-1.1, 1.0],
-        [-1.0, 5.0],
-        [-1.1, 10.6],
-        [2.6, 11.0],
-        [6.0, 11.0],
-        [9.4, 10.0],
-        [9.6, 7.6],
-        [8.4, 4.2]
+        [
+          [-2.6, 7.0],
+          [-1.9, 5.8],
+          [-1.2, 3.4],
+          [-1.1, 0.9]
+        ],
+        7
       ],
-      7
-    );
+      [
+        [
+          [0.4, 7.4],
+          [2.6, 9.4],
+          [6.0, 11.0],
+          [9.4, 10.0],
+          [9.6, 7.6],
+          [8.4, 4.2]
+        ],
+        7
+      ]
+    ])
+      fence(pts, k0);
     // low hedges along the backs of the two houses, and either side of the stair
     for (const [x, z, s, pink] of [
-      [-13.4, 18.8, 1.6, true],
-      [1.6, 18.8, 1.5, false],
+      [-13.6, 8.5, 1.6, true],
+      [1.3, 9.0, 1.5, false],
       [-21.6, FACE + 1.2, 1.3, false],
       [-16.6, FACE + 1.2, 1.3, true]
     ]) {
@@ -953,7 +938,7 @@ export default {
     const hink = hopscotch(S, 4.4, 14.95, [3.45, 14.95], [10.0, 13.6]);
 
     /* ---------------- the cake garden ---------------- */
-    const fruitTree = rainbowTree(S, 4.0, GH, -5.0);
+    const fruitTree = rainbowTree(S, -2.6, GH, -6.6);
     // the rabbit's holes, on the garden's north side behind the cake
     const HOLES = [
       [-5.6, -14.6],
@@ -992,12 +977,12 @@ export default {
     ];
     // (low on the slopes and the eaves, and on the west roof's chimney: the east roof's top is under the buttons up right)
     const PERCH_BIRDS = [
-      roof(-10.6, 19.0, 3.5, 48, 128),
-      roof(-10.6, 19.0, 3.5, 100, 84),
-      roof(-10.6, 19.0, 3.5, 256, 40),
-      roof(-10.6, 19.0, 3.5, 238, 92),
-      roof(-1.4, 19.0, 3.2, 48, 128),
-      roof(-1.4, 19.0, 3.2, 104, 80)
+      roof(-10.9, 7.6, 3.5, 48, 128),
+      roof(-10.9, 7.6, 3.5, 100, 84),
+      roof(-10.9, 7.6, 3.5, 256, 40),
+      roof(-10.9, 7.6, 3.5, 238, 92),
+      roof(-1.1, 7.6, 3.2, 48, 128),
+      roof(-1.1, 7.6, 3.2, 104, 80)
     ];
     const lambs = marshLambs(S, [
       [
@@ -1046,9 +1031,9 @@ export default {
       ),
       spekschaap1: lambs[0],
       spekschaap2: lambs[1],
-      vlinder1: butterfly(S, -6.4, 12.2, 'snoepvlinder1', '#f7a8c8', '#fff0a6'),
-      vlinder2: butterfly(S, -2.8, 6.4, 'snoepvlinder2', '#9ed9cf', '#f4a6c4'),
-      vlinder3: butterfly(S, 2.4, -3.8, 'snoepvlinder3', '#c9b6f0', '#ffd28a'),
+      vlinder1: butterfly(S, -11.6, 14.6, 'snoepvlinder1', '#f7a8c8', '#fff0a6'),
+      vlinder2: butterfly(S, -4.0, 4.6, 'snoepvlinder2', '#9ed9cf', '#f4a6c4'),
+      vlinder3: butterfly(S, -0.8, -5.6, 'snoepvlinder3', '#c9b6f0', '#ffd28a'),
       vlinder4: butterfly(S, 14.2, 0.6, 'snoepvlinder4', '#ffb4b3', '#c6ead8')
     });
     const drumKit = drums(S, DRUMS[0], H_GRASS, DRUMS[1], live.papegaai);
@@ -1068,26 +1053,15 @@ export default {
       root.add(bar);
       S.solid({ x: PERCH[0], z: PERCH[1], r: 0.1 });
     }
-    // the cake's way up and what the gummy bear inside it needs (cake-lift.js; he sits in the cake, set-taart.js)
-    const lift = cakeLift(S, {
-      hill,
-      games,
-      gumMachine,
-      gum: GUM,
-      // (on its south-west side, facing the bear: the lawn south of it is the mama film's)
-      door: [CAKE[0] - 1.79, CAKE[1] + 1.79],
-      dir: [-Math.SQRT1_2, Math.SQRT1_2],
-      y: GH
-    });
-    // pompom beds by each game house's door and round the cake's door (cardfield.js)
+    // pompom beds by each game house's door and either side of the rainbow tree (cardfield.js)
     {
       const MINT = paper('#c6ead8', { map: grassMap, bump: grassBump }),
         RB = rng(664);
       [
         [-21.6, -1.2, 0.6, 0.36, 0, H1],
         [-17.4, -1.2, 0.6, 0.36, 4, H1],
-        [-4.0, -5.4, 0.55, 0.34, 2, GH],
-        [0.0, -5.4, 0.55, 0.34, 1, GH]
+        [-4.7, -6.4, 0.55, 0.34, 2, GH],
+        [-0.5, -6.4, 0.55, 0.34, 1, GH]
       ].forEach(([cx, cz, rx, rz, v, y], k) => {
         const pts = blob(cx, cz, rx, rz, 680 + k, 24, 0.09);
         root.add(slab(pts, y + 0.02, 0.02, MINT, MINT));
@@ -1116,8 +1090,11 @@ export default {
       drums: [DRUMS[0] - 1.6, DRUMS[1] + 1.4],
       biscuit: [-6, 30],
       bow: [-27.4, 35.4],
-      square: [SQ[0], SQ[1] + 0.6],
-      shop: [-1.4, 21.4],
+      square: [SQ[0] - 1.6, SQ[1] + 2.2],
+      bear: [BEAR[0] - 1.6, BEAR[1] + 1.2],
+      table: [TABLE[0] + 0.3, TABLE[1] + 1.2],
+      lawn: [SQ[0], 23.6],
+      shop: [-2.4, 9.6],
       westbend: [-18.2, 17.2],
       shrooms: [-21.6, 20.6],
       stairs: FOOT,
@@ -1137,15 +1114,12 @@ export default {
       alpacas: [12.4, 3.8],
       sprinkles: [0.2, 24.0],
       bath: [16.4, 6.6],
-      woods: [-4.8, 9.0],
+      woods: [-4.8, 5.4],
       fountain: [CHOCO[0] - 1.3, CHOCO[1] + 1.1],
       seesaw: [WIP[0] - 1.4, WIP[1] + 1.4],
       garden: [-3.4, -1.4],
-      door: [CAKE[0] - 2.9, CAKE[1] + 2.9],
-      tree: [4.0, -3.4],
-      rabbit: [0.4, -13.6],
-      hilltop: [CAKE[0] - 0.5, CAKE[1]],
-      slide: [CAKE[0] + 5.0, CAKE[1] + 7.6]
+      tree: [-2.6, -5.0],
+      rabbit: [0.4, -13.6]
     };
     const grass = meadow(S, 0, () => null, 662, 0, undefined, bunch);
     // the market's bunting, on candy-cane poles at either end and between the stalls
@@ -1160,7 +1134,7 @@ export default {
       const [ox, oz] = S.at([0, 0]);
       return inPoly(TERR, wx - ox, wz - oz) && Math.abs((S.heightAt(wx, wz) ?? -9) - H1) < 0.05 && S.free(wx, wz, H1);
     });
-    const mamaFilm = mamaFlies(S, () => true, hill);
+    mamaFilm = mamaFlies(S, () => true, cake);
 
     // three levels: the land, the terrace, the garden. A tap on another level than hers takes her there by the stairs, the
     // land's way between them in hops short enough for her way-finding (it looks some 8 m round): from a stair's foot along
@@ -1171,11 +1145,12 @@ export default {
         tt: TOPSTEP, // the terrace's top step
         tf: FOOT, // its foot
         wb: [-14.6, 18.4], // the west bend
-        sq: [-5.4, 19.6], // the square's north side
+        sq: [-6, 20.6], // the square's south side
+        sm: [-8.3, 15.2], // on it, west of the cake
+        sn: [-5.6, 9.8], // its north side, between the houses
         eb: [2.6, 20.2], // the east bend
         em: [8.2, 15.2],
         sw: [11.4, 12.2], // the sweets quarter's south side, past the end of its fence along the woods
-        wd: [-4.6, 10.2], // the middle of the woods
         gf: GFOOT, // the garden stair's foot
         gt: GTOP // its top
       };
@@ -1186,11 +1161,12 @@ export default {
         ['sq', 'eb'],
         ['eb', 'em'],
         ['em', 'sw'],
-        ['sq', 'wd'],
-        ['wd', 'gf'],
+        ['sq', 'sm'],
+        ['sm', 'sn'],
+        ['sn', 'gf'],
         ['gf', 'gt']
       ];
-      const LAND = ['tf', 'wb', 'sq', 'eb', 'em', 'sw', 'wd', 'gf'];
+      const LAND = ['tf', 'wb', 'sq', 'eb', 'em', 'sw', 'sm', 'sn', 'gf'];
       // which level a spot is on (a figure's: by her height too, so the cliff's edge never counts her up there from below)
       const levelOf = (x, z, y = null) =>
         inPoly(TERR, x, z) && (y === null || y > H1 - 0.5)
@@ -1294,37 +1270,12 @@ export default {
           }
         }
         if (!risen && rising < 0) return;
-        lift.step(e);
         biscuits.step(e);
         sprinkles.step(e);
         glitter.step(e);
         hink.step(e);
-        // From the last biscuit steps, look up past her at the tiers. Keep the
-        // camera in the gap between the trees. The cake stairs take over below.
-        const gx = S.girl.x - mx,
-          gz = S.girl.z - mz;
-        if (!S.playing() && !S.flying() && gx > -6.7 && gx < 0.1 && gz < 2.6 && gz > -7.3 && S.girl.y < GH + 0.45) {
-          const aspect = innerWidth / innerHeight;
-          S.lens({
-            ax: mx - 3.1,
-            az: mz - 5,
-            fx: 0.42,
-            fz: 0.6,
-            lag: 1,
-            span: Math.max(9, 6.7 * aspect),
-            tall: Math.max(6.7, 6.7 * aspect),
-            rise: -0.045,
-            riseTall: -0.035,
-            ly: 2.05,
-            fy: 1,
-            yaw: -0.065,
-            near: -0.45,
-            side: 2,
-            dof: 0.35,
-            range: 5
-          });
-        }
-        hill.step(e);
+        cake.step(e);
+        table.step(e);
         mamaFilm.step(e);
         gumMachine.step(e);
         stepCandy(e);
@@ -1359,9 +1310,9 @@ export default {
       toys: {
         koek: biscuits,
         step: scooter,
-        macaronberg: hill,
+        vouwtaart: cake,
+        feesttafel: table,
         mamavlucht: mamaFilm,
-        taartlift: lift,
         kauwgom: gumMachine,
         opkomst: { state: () => ({ risen, rising: rising >= 0, rises }), rise: () => S.shared.island.rise() },
         ...live,
@@ -1388,20 +1339,6 @@ export default {
       //  its near edge or its sides: there is always ground beyond her to tap the way on, Oscar 2026-12-18)
       shots: [
         ...biscuits.shots,
-        ...lift.shots,
-        // the cake's top: a closer look out over the island
-        {
-          name: 'macarontop',
-          zone: [CAKE[0] - 1.4, CAKE[1] - 1.4, CAKE[0] + 1.4, CAKE[1] + 1.4],
-          span: 11,
-          tall: 8,
-          rise: 0.34,
-          riseTall: 0.45,
-          ly: 0.6,
-          fy: 1,
-          dof: 0.4,
-          range: 4
-        },
         {
           name: 'brug-regenboog',
           zone: [BR.x0 + 0.9, BMZ - 1.5, BR.x1 - 0.2, BMZ + 1.5],
@@ -1428,31 +1365,32 @@ export default {
           dof: 0.6,
           range: 2.4
         },
-        // A, the square: still, low, looking north past the bunting; the cake over the roofs
+        // A, the square: still and low, looking north: the cake in the middle, the bear on its right, the table on its left, the
+        // houses behind. The star on the cake stays in the picture when it shoots up
         {
           name: 'plein',
-          zone: [-11.6, 17.4, -0.4, 28.3],
+          // (and on behind the houses to the garden's stair: she walks in under the bunting)
+          zone: [-13.4, 0.5, 1.4, 28.3],
           ax: SQ[0],
-          az: SQ[1] - 1.0,
+          az: SQ[1] + 0.4,
           fx: 0.25,
           fz: 0.45,
           lag: 0.6,
-          span: 11.5,
-          tall: 8,
-          rise: 0.28,
-          riseTall: 0.36,
-          // (looking up a little: the cake's top over the woods at the end of the way north, Oscar's "glimpsed over roofs")
+          span: 14,
+          tall: 9,
+          rise: 0.2,
+          riseTall: 0.28,
           ly: 1.0,
           fy: 1,
           near: -1.15,
           side: SIDE,
-          dof: 0.6,
-          range: 3
+          dof: 0.5,
+          range: 4.5
         },
         // B, the west bend: the mushrooms, and the terrace showing above the stair for the first time
         {
           name: 'westbocht',
-          zone: [-26, FOOT[1] - 0.2, -11.6, 28.3],
+          zone: [-26, FOOT[1] - 0.2, -13.4, 28.3],
           ax: -18.4,
           az: 15.0,
           fx: 0.3,
@@ -1492,7 +1430,7 @@ export default {
         // D, the east bend: past the flamingos' jelly (two zones, one picture: by the way to the market it ends sooner, or the
         // way on lay under the buttons, out of a finger's reach)
         ...[
-          [-0.4, 10.4, 9.5, 28.3],
+          [1.4, 8.6, 9.5, 28.3],
           [9.5, 14.0, 15, 28.3]
         ].map(zone => ({
           name: 'oostbocht',
@@ -1554,32 +1492,12 @@ export default {
           dof: 0.5,
           range: 3.5
         })),
-        // F, the way north through the woods: it goes along with her, the garden ahead only at the woods' end
-        {
-          name: 'bospad',
-          zone: [-11.8, 0.5, -0.2, 17.4],
-          ax: -4.6,
-          az: 8.4,
-          fx: 0.5,
-          fz: 0.7,
-          lag: 0.8,
-          span: 9,
-          tall: 7,
-          rise: 0.34,
-          riseTall: 0.42,
-          ly: 0.3,
-          fy: 1,
-          near: NEAR,
-          side: SIDE,
-          dof: 0.6,
-          range: 3
-        },
-        // G, the cake garden: wide and still, the cake in the middle, the bear on its left, the tree on its right
+        // G, the garden: wide and still, the rainbow tree in the middle
         {
           name: 'taarttuin',
           zone: [-12, -18, 8.4, 0.5],
-          ax: CAKE[0] - 0.6,
-          az: CAKE[1] + 2.6,
+          ax: LAWN[0] - 0.6,
+          az: LAWN[1] + 2.6,
           fx: 0.45,
           fz: 0.3,
           lag: 0.6,
@@ -1587,7 +1505,7 @@ export default {
           tall: 8.5,
           rise: 0.54,
           riseTall: 0.6,
-          ly: 0.6,
+          ly: 1.0,
           fy: 1,
           near: NEAR,
           side: SIDE,
@@ -1599,7 +1517,8 @@ export default {
       spots: {
         kauwgomautomaat: gumMachine.spots.kauwgomautomaat,
         scooter: [-8.55, H_GRASS + 0.4, 25.1],
-        taartdeur: [CAKE[0] - 1.79, GH + 0.55, CAKE[1] + 1.79],
+        vouwtaart: [FOLD[0], 0.8, FOLD[1]],
+        gombeer: [BEAR[0], 1.6, BEAR[1]],
         regenboog: [-25.2, 1.97, 33.6],
         paddenstoel: [-20.6, 0.6, 21.2]
       },

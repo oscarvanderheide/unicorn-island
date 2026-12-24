@@ -40,7 +40,7 @@ export function lemonadeBear(S, x, z, biscuits) {
     sip = -1,
     up = 0, // how far it has come up from behind the counter
     last = null;
-  const HOME = [-1.9, 20.4]; // (its spot on the square: biscuit-gate.js home)
+  const HOME = [-3.7, 9.9]; // (its spot on the square: biscuit-gate.js home)
   const inPicture = ([px, pz]) => {
     const [, camZ] = S.camAt();
     if (pz + oz > camZ - 0.5) return false;

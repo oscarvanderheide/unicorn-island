@@ -78,7 +78,6 @@ import { CASTLE_MARKS } from './castleland.js';
 import grot from './set-grot.js';
 import hol from './set-hol.js';
 import winkel from './set-winkel.js';
-import taart from './set-taart.js';
 import kat from './set-kat.js';
 import kasteelzaal from './set-kasteelzaal.js';
 import kasteeltoren from './set-kasteeltoren.js';
@@ -131,7 +130,6 @@ const SETS = {
   grot,
   hol,
   winkel,
-  taart,
   kat,
   boomhut,
   blokhut,
@@ -910,12 +908,11 @@ const HIDES = {
     [60.95, 4.13]
   ],
   regenboog: [
-    // (the candy town, 2026-12-18: behind a tree of the woods on the way north, at the market's east end past the
-    // chocolate fountain (it was behind the lemonade stand, which moved into the market row), behind the bears' home on the
-    // square)
-    [146.05, 62.93],
+    // (at the garden stair's foot behind the houses, at the market's east end past the chocolate fountain, on the lawn
+    // between the biscuit doors and the square)
+    [148.45, 57.93],
     [180.65, 54.13],
-    [144.45, 71.43]
+    [156.05, 77.53]
   ],
   kasteel: [
     // (the valley, the lake's north path, the fair's toy chest: seek.js asks only those she can get to)
@@ -2735,6 +2732,15 @@ const sfx = {
   boing() {
     tone(260, 0.22, 'sine', 0.09, 2.1);
   },
+  // (foldcake.js: the paper cake shooting up, and sinking back with a sigh)
+  fwoop(k = 1) {
+    noise(0.4, 0.09, 700);
+    tone(170 * k, 0.38, 'sine', 0.09, 3.2);
+  },
+  sigh() {
+    tone(420, 0.9, 'sine', 0.035, 0.45);
+    noise(0.8, 0.03, 900);
+  },
   thud(v = 1) {
     tone(120, 0.12, 'sine', 0.12 * v, 0.6);
     noise(0.08, 0.05 * v, 400);
@@ -4539,9 +4545,6 @@ function goHome() {
     delete gear.cubMask;
     delete gear.metCub;
     delete gear.biscuitOpen;
-    delete gear.bearFound;
-    delete gear.bearSweets;
-    delete gear.bearRainbow;
     delete gear.wingTry;
     delete gear.treasureMap;
     delete gear.sawMama;
@@ -5095,7 +5098,6 @@ const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 },
     'hol',
     'grot',
     'winkel',
-    'taart',
     'kat',
     'boomhut',
     'blokhut',
@@ -7651,27 +7653,6 @@ const STORY_POINTS = [
         }
       ],
       [
-        'Candy island: the cake is open, the star on its top',
-        {
-          stage: 'baby',
-          gear: {
-            ...T2,
-            sawMama: false,
-            parrotOar: 'water',
-            island: true,
-            metCub: true,
-            cubsHome: 3,
-            cubMask: 7,
-            biscuitOpen: true,
-            bearFound: 3,
-            bearSweets: 3,
-            bearRainbow: true
-          },
-          at: ['regenboog', 'door'],
-          seen: ['ei', 'uitgekomen', 'eiland']
-        }
-      ],
-      [
         'Candy island: the baby fell off the cake',
         {
           stage: 'baby',
@@ -7683,13 +7664,10 @@ const STORY_POINTS = [
             metCub: true,
             cubsHome: 3,
             cubMask: 7,
-            bearFound: 3,
-            bearSweets: 3,
-            bearRainbow: true,
             parrotOar: 'water',
             star: 'worn'
           },
-          at: ['regenboog', 'slide'],
+          at: ['regenboog', 'square'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
       ],
@@ -9588,15 +9566,9 @@ window.__p = {
       taps: Object.keys(q.names)
     };
   },
-  hillSteps() {
-    const q = sets.find(s => s.name === 'regenboog');
-    const h = q && q.toys && q.toys.macaronberg;
-    return h ? h.steps.map(p => [p[0], p[2]]) : null;
-  },
+  /** the folding cake's top when it stands tall (foldcake.js) */
   hillTop() {
-    const q = sets.find(s => s.name === 'regenboog');
-    const h = q && q.toys && q.toys.macaronberg;
-    return h ? h.top : null;
+    return sets.find(s => s.name === 'regenboog')?.toys?.vouwtaart.top ?? null;
   },
   walkTo(x, z) {
     target = goTo(x, z);

@@ -212,11 +212,6 @@ export function gumballs(S, x, y, z) {
     }
   };
   const drop = () => {
-    // (the turn that sends the bear's big green gumball rolling drops nothing else: cake-lift.js sets `big`)
-    if (api.big) {
-      api.big = false;
-      return;
-    }
     let b = pool.find(q => !q.out);
     if (!b) {
       b = pool.reduce((a, q) => (q.at < a.at ? q : a));
@@ -333,7 +328,6 @@ export function gumballs(S, x, y, z) {
   };
   const spots = { kauwgomautomaat: [x, y + 1.0, z] };
   const api = {
-    big: false,
     m,
     spots,
     state: () => ({

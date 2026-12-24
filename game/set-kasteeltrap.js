@@ -808,7 +808,7 @@ export default {
           [lx, lz] = local();
         // her feet on the stair: her card stands across the camera, so a step up beside her, or just in front of her, was drawn
         // over her feet (Oscar, twice: "we can get our feet partly in the stairs"). When a step under any part of her feet, or
-        // just in front of them, is higher, she stands on it, as on the candy island's cake (macarons.js)
+        // just in front of them, is higher, she stands on it
         if (here && !S.playing() && girl.y > 0.05) {
           const [cx, cz] = S.camAt(),
             dx = cx - girl.x,
