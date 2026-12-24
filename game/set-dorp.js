@@ -2316,27 +2316,15 @@ export default {
         }, // the lane behind her house: closer already, so the house slides out at the left as she walks up to the bridge
         // (and beside the house the ordinary picture, halfway in: from the village's the way in one go was a swoop on a big window)
         { name: 'noordlaan-in', zone: [9.6, -3.8, 12.0, 0.2], ax: 10.4, az: -10.6, span: 14, far: 15 },
-        {
-          name: 'appelbaan',
-          zone: [-14.6, 8.0, 1.2, 14.2],
-          ax: -7.8,
-          az: 8.7,
-          fx: 0.5,
-          fz: 0.5,
-          span: 12,
-          tall: 6,
-          rise: 0.5
-        }, // the brook's pool, whole, and the crates along it, for all of the lawn north of the hedge: from the garden's view the tall flowers stood before them and took the taps
-        {
-          name: 'boerderij',
-          zone: [-13.8, 14.2, 7.2, 23.4],
-          ax: -1.9,
-          az: 15.0 + GS,
-          fx: 0.55,
-          fz: 0.4,
-          span: 12.5,
-          rise: 0.44
-        }, // the flower garden: the greenhouse, the big flowers, the bed and the lady, a strip of the brook behind
+        // everything south of the brook has one view that simply walks along with her: a little closer and higher than the
+        // village's, so the crates on the bank show over the hedge and the tall flowers. It changes only where she crosses
+        // the brook. (Two settled views, the pool's and the garden's, with the village's own between, east and south of
+        // them made the picture swing on open lawn.) Three zones, as the brook bends off to the south-east
+        ...[
+          ['tuinen', [-14.6, 8.0, 3.4, 26]],
+          ['tuinen-oost', [3.4, 9.6, 5.9, 26]],
+          ['tuinen-strand', [5.9, 11.6, 8.2, 26]]
+        ].map(([name, zone]) => ({ name, zone, span: 13, tall: 7.5, rise: 0.46 })),
         { name: 'dorp', span: 14 } // everywhere else
       ],
       spots: {

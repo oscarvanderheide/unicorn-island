@@ -1239,7 +1239,9 @@ export default {
                 S.girl.tired = Math.max(S.girl.tired || 0, high);
               }
               climbZ = z;
-            } else if (z < JT.z1 + 0.1 && z > JT.z0 - 0.1 && x < -15.5)
+            } else if (z < JT.z1 + 0.1 && z > JT.z0 - 0.1 && x < -15.5 && x > JT.x0 - 1)
+              // (only on the jetty itself: without its west end this strip ran on over the sea and right across the
+              //  village's gardens, and turned the camera there by the flower lady)
               // (past the stair, by the fisherwoman, it comes half back: her card faces the jetty's side)
               lay(PIER, CORNER, x > XT ? smooth((-15.5 - x) / (-15.5 - XT)) : 1 - 0.5 * smooth((XT - x) / 2.5));
           }
