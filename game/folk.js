@@ -1367,7 +1367,7 @@ export function musician(S, name, spec, note, x, z, o) {
 /* ---------------- the witch of the forest ---------------- */
 /** A kind little witch, stirring a pot (Oscar: "dont make her look too scary ... a story element to be able to progress to
  *  the meadow"). The pot stands at her right (x, z is where she stands).
- *    before the egg is found   she is not there: only her pot, cold and empty (a tap: it wobbles)
+ *    before the egg is found   she is not there: only her pot, cold (a tap: it wobbles)
  *    the egg behind her        the first time she comes near, a little film (Oscar, 2026-11-29: "encountering her should
  *                              have some special cinematic elements to it to make it feel different from interaction with
  *                              other characters ... then she should have thinking bubbles for the items we need one by
@@ -1389,15 +1389,18 @@ export function musician(S, name, spec, note, x, z, o) {
  *  The potion shrinks the giant pumpkin on the bridge to the meadow (pumpkin.js, set-dorp.js). */
 /** the witch's pot cut from paper: 1 drawing unit is 1/200 of the pot's own measure. It is two cards, so she stirs in it
  *  and not behind it (Oscar, 2026-12-22): POTBACK, behind her, is the far half of the rim and the dark inside; POTCARD, in
- *  front, is the belly and the near half of the rim. Her spoon goes down between them. The brew is dark (Oscar,
- *  2026-12-03: a pale oval over the rim "looks weird"): the steam shows its colour */
+ *  front, is the belly and the near half of the rim. Her spoon goes down between them. The brew is green and stands a
+ *  little under the rim; its near half is on the front card, so the spoon goes into the middle of it */
+const BREW = '#86bd8c',
+  BREW_Y = 35;
 const POTBACK = {
   w: 200,
   h: 190,
   draw(g) {
     cPiece(g, '#6f5a80', cE(100, 30, 84, 24), 0.8);
     cInk(g, '#4a3a5c', cE(100, 32, 72, 18));
-    cInk(g, 'rgba(255,245,255,.14)', cE(78, 36, 22, 4));
+    cInk(g, BREW, cE(100, BREW_Y, 69, 14.5));
+    cInk(g, '#a9d3a4', cE(112, BREW_Y - 7, 30, 3));
   }
 };
 const POTCARD = {
@@ -1436,21 +1439,23 @@ const POTCARD = {
     // the lit side, printed on, and a darker belly underneath
     cInk(g, 'rgba(60,40,70,.22)', cE(100, 150, 70, 16));
     cInk(g, 'rgba(255,245,255,.22)', cE(60, 82, 15, 27, -0.3));
+    // the near half of the brew, before the spoon
+    cInk(g, BREW, cP([...half(69, 14.5, BREW_Y, 1)]));
     // the near half of the rim: a band of darker card
     cPiece(g, '#6f5a80', cP([...half(84, 24, 30, 1), ...half(72, 18, 32, -1)]), 0.8);
   }
 };
 export function witch(S, x, z, house = null) {
-  // the pot stands right under the bowl of her spoon, its rim below her hands, so she stirs in it and not beside it: the
-  // spoon dips in through the brew and the pot's front hides its bowl (Oscar, 2026-11-30: "shes like stirring next to the
-  // pot not in the pot itself"). Her card stands through the pot's middle, a little in front of it
+  // the pot stands beside her, under the bowl of her spoon: its near side hides the bowl, its rim stays clear of her dress.
+  // It keeps to the plane of her card (potStand below), whichever way the camera looks: her card stands between its halves
   const POT = 0.75,
     POT_TOP = 0.7 * POT, // (its size, and the height of its rim and brew)
-    POT_Z = 0.26; // (how far the pot's card stands in front of the pot's middle, towards the camera)
+    POT_OFF = 0.53, // (how far beside her its middle is)
+    POT_Z = 0.07; // (how far the pot's front stands before her card)
   const { girl, sfx } = S,
     f = make(S, 'heks', STORY.heks, x, z, 0),
-    [px, pz] = [x + 0.45, z - 0.04],
-    [wpx, wpz] = S.at([px, pz]);
+    [px, pz] = [x + POT_OFF, z];
+  let [wpx, wpz] = S.at([px, pz]);
   // the pot: round and plum-coloured on three little legs over a paper fire; what is in it shows on top
   const pot = new THREE.Group();
   pot.position.set(px, f.y || 0, pz);
@@ -1464,11 +1469,19 @@ export function witch(S, x, z, house = null) {
   // (sunk a little onto the fire: the rim lies under her hands, so the spoon is seen going in)
   potCard.position.set(0, -0.13, POT_Z);
   pot.add(potCard);
-  // (behind her; lowered by what the camera's downward look would lift it above the front half)
+  // (just behind her; lowered by what the camera's downward look would lift it above the front half)
   const potBack = standCard(POTBACK, 0.95);
-  potBack.position.set(0, -0.24, -0.1);
+  potBack.position.set(0, -0.17, -0.06);
   potBack.castShadow = false;
   pot.add(potBack);
+  // bubbles that swell and pop on the brew while the fire burns
+  const bubbles = [-0.17, 0.02, 0.2].map((bx, i) => {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(0.045, 14), paper(i % 2 ? '#c9e6bd' : '#a9d3a4'));
+    m.position.set(bx, 0.95 - 0.13 - (0.95 * (BREW_Y - 4)) / 190, i % 2 ? -0.045 : POT_Z + 0.01);
+    m.userData.live = true;
+    pot.add(m);
+    return m;
+  });
   const fire = new THREE.Group();
   fire.userData.live = true;
   pot.add(fire); // (the fire burns only while she is there)
@@ -1518,11 +1531,11 @@ export function witch(S, x, z, house = null) {
     look: [0, 0],
     rate: 1.2,
     shot: {
-      yaw: 0.32,
+      yaw: -0.4,
       span: 5.2,
       tall: 4,
-      rise: 0.2,
-      riseTall: 0.3,
+      rise: 0.42,
+      riseTall: 0.5,
       ly: 0.75,
       fx: 1,
       fz: 1,
@@ -1544,7 +1557,8 @@ export function witch(S, x, z, house = null) {
     showBottle.tilt = tip;
   };
   const stream = pourer(S, showBottle);
-  const HAT_AT = S.at([x - 0.55, z + 0.55]);
+  // (left of her as the camera sees it, so the bottle over it is not before her face)
+  const HAT_AT = S.at([x - 0.9, z + 0.21]);
   const present = gift(S, 'drankje', STORY.drankje);
   // her second brew, once the unicorn has hatched: wings, from three feathers (the owl's, the gull's, the peacock's)
   const featherWish = Object.fromEntries(
@@ -1571,11 +1585,11 @@ export function witch(S, x, z, house = null) {
     look: [0, 0],
     rate: 1,
     shot: {
-      yaw: 0.32,
+      yaw: -0.4,
       span: 6.6,
       tall: 4.6,
-      rise: 0.2,
-      riseTall: 0.3,
+      rise: 0.42,
+      riseTall: 0.5,
       ly: 0.8,
       fx: 1,
       fz: 1,
@@ -1619,7 +1633,7 @@ export function witch(S, x, z, house = null) {
   TRY.end = TRY.birds + 2 * 3.4 + 0.4;
   // where the baby stands for both films: on the witch's left, past her broom, in the open, where no pine stands between her
   // and the camera (Oscar, 2026-12-02: on the girls' right she was "partly behind ... a tree")
-  const BABY_AT = S.at([x - 1.55, z + 0.55]);
+  const BABY_AT = S.at([x - 1.23, z + 0.35]);
   // she and her baby step to where it can all be seen (the baby trots round in front of everybody to the witch's left)
   const stand = dt => {
     const dx = STAND[0] - girl.x,
@@ -1782,11 +1796,12 @@ export function witch(S, x, z, house = null) {
     look: [0, 0],
     rate: 0.8,
     shot: {
-      yaw: 0.34,
+      yaw: -0.4,
       span: 5.8,
       tall: 4.4,
-      rise: 0.2,
-      riseTall: 0.3,
+      // (over the tips of the pines in front, and into the pot)
+      rise: 0.4,
+      riseTall: 0.5,
       ly: 0.95,
       fx: 1,
       fz: 1,
@@ -2136,11 +2151,20 @@ export function witch(S, x, z, house = null) {
         jig = Math.max(0, jig - dt * 2.5);
         pot.rotation.z = Math.sin(jig * 18) * 0.08 * jig;
       }
-      // the pot's card turns to the camera, as she does
+      // the pot turns to the camera about her feet, as her card does, so it stays under her spoon and round it
       {
-        const [cx, cz] = S.camAt();
-        pot.rotation.y = Math.atan2(cx - wpx, cz - wpz) * 0.85;
+        const [cx, cz] = S.camAt(),
+          a = Math.atan2(cx - home[0], cz - home[1]) * 0.85;
+        pot.rotation.y = a;
+        wpx = home[0] + Math.cos(a) * POT_OFF;
+        wpz = home[1] - Math.sin(a) * POT_OFF;
+        pot.position.x = px + wpx - home[0] - POT_OFF;
+        pot.position.z = pz + wpz - home[1];
       }
+      bubbles.forEach((m, i) => {
+        const k = (time * 0.7 + i * 0.37) % 1;
+        m.scale.setScalar(fire.visible && fire.scale.x > 0.5 ? Math.max(0.001, k < 0.8 ? k * 1.25 : 0.001) : 0.001);
+      });
       if (show > 0) show -= dt;
       const on = show > 0;
       if (!on) wingWish = false;
@@ -2413,16 +2437,18 @@ export function witch(S, x, z, house = null) {
       else if (mode === 'pourhat') {
         // (slow enough for a small child to follow, Oscar 2026-12-22: the bottle comes up out of her hand, is held over
         // the hat a moment, tips, drips; then the hat shrinks)
-        const mouth = [HAT_AT[0] - 0.06, y0 + 1.1, HAT_AT[1] + 0.22],
-          up = Math.min(1, t / 1.8),
+        // (above the hat from the start: up out of the hand she holds over it, upright its foot is clear of the hat's tip)
+        const up = Math.min(1, t / 1.4),
           e = up * up * (3 - 2 * up),
-          lean = Math.max(0, Math.min(1, (t - 2.4) / 1.4)) * 2.05,
+          tipped = Math.max(0, Math.min(1, (t - 2.4) / 1.4)),
+          lean = tipped * 2.05,
+          mouth = [HAT_AT[0] - 0.06, y0 + 1.72 - 0.42 * tipped, HAT_AT[1] + 0.12],
           // (from the side away from her: from her side the bottle hid her face)
           foot = stream.foot(mouth, lean, -1);
         showBottle.g.visible = true;
-        showBottle.x = f.x - 0.4 + (foot[0] - f.x + 0.4) * e;
+        showBottle.x = f.x - 0.6 + (foot[0] - f.x + 0.6) * e;
         showBottle.z = f.z + 0.2 + (foot[2] - f.z - 0.2) * e;
-        showBottle.floatY = showBottle.y = y0 + 0.6 + (foot[1] - y0 - 0.6) * e + Math.sin(e * Math.PI) * 0.5;
+        showBottle.floatY = showBottle.y = y0 + 1.0 + (foot[1] - y0 - 1.0) * e + Math.sin(e * Math.PI) * 0.15;
         showBottle.face = 1;
         tip = -lean;
         // (its tilt set every frame, with its place: set only on the stop motion's steps it jittered)
@@ -2436,7 +2462,7 @@ export function witch(S, x, z, house = null) {
             HAT_AT[0],
             y0 + 0.3,
             HAT_AT[1] + 0.1,
-            ['#96599f', '#c7b4ee', '#f2c83f', '#f2709f'],
+            ['#96599f', '#c7b4ee', '#f2c83f', '#f6c3d5'],
             14,
             S.starGeo,
             1.8

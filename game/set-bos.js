@@ -879,9 +879,9 @@ export default {
         // of it is ever seen, every other spot. Nearer, every spot: Oscar, 2026-12-19, on a thin stretch behind the glade
         // where she stopped on open grass: "i dont like invisible walls in my game. just put more trees")
         if (d < 0.55 || (d > 5 && r1 < 0.5)) continue;
-        // The meeting looks back at the cauldron from the south-east (meetToy, yaw 0.34).
+        // The meeting looks back at the cauldron from the south-west (meetToy, yaw -0.4).
         const ahead = z - (hwz + 1.46);
-        if (ahead > 1.8 && ahead < 5.6 && Math.abs(x - (hwx - 1.55 + Math.tan(0.34) * ahead)) < 0.75) continue;
+        if (ahead > 1.8 && ahead < 5.6 && Math.abs(x - (hwx - 1.55 - Math.tan(0.4) * ahead)) < 1.3) continue;
         if (z > az + 2.4 && z < az + 5.2 && Math.abs(x - ax + 0.42 * (z - az - 1.6)) < 1.2) continue;
         if (KEEP.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.0) || owlClear(x, z)) continue;
         if (S.solids.some(s => Math.hypot(s.x - x, s.z - z) < 1.0)) continue;

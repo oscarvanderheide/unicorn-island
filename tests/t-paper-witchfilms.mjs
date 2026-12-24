@@ -68,8 +68,10 @@ export default async function (t) {
     );
     ok(await until(`__p.gear().wings`, 20), 'the baby has her wings');
     ok(await until(`__p.ride().fly`, 25), 'and they are up in the air: ' + JSON.stringify(await t.ev('__p.ride()')));
-    await t.sleep(1500);
-    await shot('wings-zz-flying');
+    for (let i = 0; i < 4; i++) {
+      await t.sleep(700);
+      await shot('wings-zz-flying-' + i);
+    }
   }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }

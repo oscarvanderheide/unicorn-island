@@ -98,6 +98,11 @@ of its own standing there. No second one in any of them: finding the next is the
 
 Ferns grow in small groups among dense pines, clear of the paths and lawns.
 
+**The witch at her pot:** every film at her hut looks from the south-west, turned to the east like the garden's own camera
+(yaw -0.4), high enough to see over the pines in front and into the pot. The pot stands beside her, full of green brew, and turns with
+her card, so the spoon always goes into the brew and she never stands in the pot. The bottle hangs above the hat (and above the
+pumpkin in the village) before it tips; its drops are pastel pink.
+
 **The birdwatcher plays a tree** beside the way from the beech's clearing east to the fawn, in the front row of the pines on its north side (`WATCHER` in set-bos.js, `WATCH` in paper.js: the same spot). Nothing tall stands before him: his arms, held up as a treetop, are the joke. Not in an open clearing.
 The five coloured toadstools are solid and play by tap. The little bluebells still ring as she passes.
 The fallen log doubles as a seat outside the owl game. The woodpecker drums on the cabin tree.
