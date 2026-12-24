@@ -121,3 +121,7 @@ bikes, and a train on tracks that everyone has to wait for now and then. Built t
   the camera, sliding over along the bench at the oval's ends); off they get together. Cars stop for her as for the girl.
 - Not yet: her sister in the car (the trailer is the unicorn's); other drivers at the garage; the traffic only moves
   while she is on the island.
+
+## Sound effects
+
+Mother goose calls when the family leaves the pond if she is within four steps. The flock crosses quietly on the way back.

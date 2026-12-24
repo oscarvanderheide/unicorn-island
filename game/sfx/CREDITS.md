@@ -169,3 +169,199 @@ Unmistakable seaside herring gull laughing call, one short descending series of 
 ## cow.m4a
 
 Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. Soft rounded tone. A contented adult cow gives one short low resonant moo.
+
+# Wildlife and action recordings
+
+Generated with OpenAI Sound, December 2026. Warm edits as above.
+
+## acorn.m4a
+
+One acorn drops onto a hollow wooden board and bounces twice with tiny woody taps. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## rub.m4a
+
+Coarse bristly fur rubs against rough tree bark with two short scrapes. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## leap.m4a
+
+Light deer hooves landing together on dry fern leaves, a delicate double thump and rustle. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## slide.m4a
+
+A small sled slides swiftly across smooth ice with a short silky scraping sound. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## pack.m4a
+
+A pair of wool mittens squeeze fresh snow together into a ball with one crisp crunch. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## snowhit.m4a
+
+One snowball lands on a coat with a soft powdery whump. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## shell.m4a
+
+A little crab snaps its claws twice with two small hollow clicks. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## popfree.m4a
+
+A stuck cork squeaks against wood then pops free with a short rounded plop. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## skid.m4a
+
+A single ice skate skids sideways on ice then stops abruptly. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## dive.m4a
+
+One small river animal dives into water with a little ka-plunk and a few clear droplets. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## owlet.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. owlet: a small hoarse peep. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## deer.m4a
+
+Clear foreground wildlife sound effect. deer: a fawn's tiny bleat, breathy.  Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## squirrel.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. squirrel: quick little chatter, claws on bark. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## mouse.m4a
+
+Clear foreground wildlife sound effect. mouse: One field mouse squeaks softly..  Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## fox.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. fox: a small sharp breath and a yip. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## woodpecker.m4a
+
+Close natural foley, one soft rounded event in a quiet setting, no music, no voice, no electronic effects. woodpecker: a drum roll on a hollow tree, not near. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## bug-buzz.m4a
+
+Clear foreground wildlife sound effect. A beetle buzzing its wings. Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## otter.m4a
+
+Clear foreground wildlife sound effect. otter: knocks a pebble on a shell; a squeak.  Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## peacock.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. peacock: One peacock gives a low soft distant honk.. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## crab.m4a
+
+Close natural foley, one soft rounded event in a quiet setting, no music, no voice, no electronic effects. crab: small claws on a board. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## sandpiper.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. sandpiper: quick feet, a thin "wheet". Rounded warm sound, no sharp treble. One event followed by silence.
+
+## seal-pup.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. seal pup: Baby seal pup gives one little soft bark.. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## swan.m4a
+
+Clear foreground wildlife sound effect. Swan honking. Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## dragon.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. dragon: the baby dragon: a small purr with a crackle in it. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## reindeer.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. reindeer: a soft low grunt and a click of its hoof. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## penguin.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. penguin: a small honk, a bit indignant. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## penguin-chick.m4a
+
+Clear foreground wildlife sound effect. A baby penguin whistles. Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## frog.m4a
+
+Clear foreground wildlife sound effect. Frog croaking. Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## candy-lamb.m4a
+
+Clear foreground wildlife sound effect. Muffled sheep baa. Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## octopus.m4a
+
+Close natural foley, one soft rounded event in a quiet setting, no music, no voice, no electronic effects. octopus: a wet arm lets go: "plock". Rounded warm sound, no sharp treble. One event followed by silence.
+
+## angler.m4a
+
+Close natural foley, one soft rounded event in a quiet setting, no music, no voice, no electronic effects. angler: An anglerfish light comes on with one tiny round underwater bubble pop.. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## jellyfish.m4a
+
+Close natural foley, one soft rounded event in a quiet setting, no music, no voice, no electronic effects. jellyfish: A soft underwater jellyfish pulse, one small watery bloop.. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## fish-school.m4a
+
+Clear foreground wildlife sound effect. Many small fish swish underwater. Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## walrus.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. walrus: a big friendly grunt. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## goose.m4a
+
+Clear foreground wildlife sound effect. Adult goose honks. Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## ewe-call.m4a
+
+Clear foreground wildlife sound effect. Ewe bleating. Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## birds-scarecrow.m4a
+
+Clear foreground wildlife sound effect. Crow cawing. Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## fish-jump.m4a
+
+Clear foreground wildlife sound effect. Small fish splashes back into a lake. Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## puffer.m4a
+
+Close natural foley, one soft rounded event in a quiet setting, no music, no voice, no electronic effects. puffer: a balloon let go under water, whizzing round, funny. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## carp.m4a
+
+Close natural foley, one soft rounded event in a quiet setting, no music, no voice, no electronic effects. carp: a fat fish is tickled and moves over. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## ray.m4a
+
+Close natural foley, one soft rounded event in a quiet setting, no music, no voice, no electronic effects. ray: bursts up out of the sand and glides off. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## clam.m4a
+
+Close natural foley, one soft rounded event in a quiet setting, no music, no voice, no electronic effects. clam: a big shell opens, slowly. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## horse.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. horse: a grown horse: a mild snort; a short neigh. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## cygnet.m4a
+
+Clear foreground wildlife sound effect. Baby swan peeping. Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## bear.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. bear: A calm adult brown bear makes one soft breathy contented rumble.. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## bear-cub.m4a
+
+Clear foreground wildlife sound effect. Young bear growling. Heard clearly at normal volume right at the start. Close detailed recording of a single brief sound with natural decay, clean and isolated. No music or speech.
+
+## gummy-bear.m4a
+
+Close natural foley, one soft rounded event in a quiet setting, no music, no voice, no electronic effects. gummy bear: One soft rubbery wobble of a huge gummy bear, low and round.. Rounded warm sound, no sharp treble. One event followed by silence.
+
+## whale-song.m4a
+
+Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. whale song: One short gentle rounded underwater humpback whale call, warm low rising tone.. Rounded warm sound, no sharp treble. One event followed by silence.

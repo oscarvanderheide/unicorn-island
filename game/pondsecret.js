@@ -373,8 +373,7 @@ export function pondSecret(S, at, ground, shore, ducks = []) {
         } // on her head, looking round
         if ([3.0, 3.6].some(a => was < a && t >= a)) {
           frog.hopV = 1.2;
-          sfx.note(110);
-          setTimeout(() => sfx.note(98), 120);
+          sfx.frog();
         } // kwaak, kwaak
         if (t >= 4.4) {
           const k = Math.min(1, (t - 4.4) / 0.8);

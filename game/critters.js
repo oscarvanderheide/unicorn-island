@@ -215,7 +215,7 @@ export function hedgehog(S, x, z) {
     hidden = false;
     roll = 0.9;
     dir = girl.x < f.x ? 1 : -1;
-    sfx.peep();
+    sfx.hedgehog();
     S.confetti(f.x, f.y + 0.2, f.z, ['#8fb06c', '#a3bf76', '#c79a66'], 7, undefined, 1.6);
   };
   f.act = tick => {
@@ -332,7 +332,7 @@ export function squirrel(S, x, z, high, name = 'eekhoorn', trunk = [x + 0.8, z -
   const forage = () => {
     if (t >= 0 || busy) return;
     t = 0;
-    sfx.peep();
+    sfx.squirrel();
   };
   f.relocate = () => {
     t = -1;

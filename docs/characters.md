@@ -226,3 +226,7 @@ From the running game, 2026-12-23 (every figure's tap read):
 Use a species cue for the action that already makes the animal react. A seal calls with `sfx.seal()` even on the fishing line.
 The village alone adds occasional greetings in passing. The king uses `kingSnore` for a reaction and `snore` for ordinary sleep.
 Eating, swallowing and clapping follow the character's existing animation beats.
+
+Island recordings load on entry after audio is unlocked. Register each local cue and the places where it plays in
+`game/recordings.js`. A delayed cue from an island she has left stays silent. Quiet animals use the sound of their
+movement, such as sandpiper feet or a crab snapping its claws. Keep puzzle pitches separate from animal recordings.

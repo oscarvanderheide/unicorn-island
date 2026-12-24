@@ -148,6 +148,6 @@ export function marshLambs(S, herds) {
   // (the first goes flat, the second is sticky: candy-jokes.js)
   const jokes = lambJokes(S);
   return herds.map((spots, i) =>
-    wanderer(S, ANIMALS2.spekschaap, spots, 'spekschaap' + (i + 1), () => S.sfx.bleat(), jokes[i])
+    wanderer(S, ANIMALS2.spekschaap, spots, 'spekschaap' + (i + 1), () => S.sfx.candyLamb(), jokes[i])
   );
 }

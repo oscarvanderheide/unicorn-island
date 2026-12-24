@@ -361,7 +361,7 @@ export default {
       tickles++;
       wake = 1.8;
       carp.hopV = 1.8;
-      sfx.boing();
+      sfx.carp();
       S.confetti(carp.x - 0.5, carp.y + 0.7, carp.z + 0.1, ['#e2f4ea', '#fbf7ee'], 9, undefined, 1.3, true);
       if (tickles >= 2) swim = 0;
     };

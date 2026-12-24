@@ -137,3 +137,7 @@ Built from their walk round the village:
   - A game taken up again with letters still out had lost them for good: mended (`t-dorp-postload`).
 
 The nest can cheep once when she walks within 3.5 steps. It waits until she leaves and at least 45 seconds pass before calling again. Tapping still plays the full scene.
+
+## Sound effects
+
+The pond frog croaks when it hops on her head. Underwater, the carp reacts to tickling.

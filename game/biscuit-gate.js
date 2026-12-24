@@ -595,7 +595,7 @@ export function biscuitGate(S) {
     }
     if (gear.metCub) {
       meeting = 2.65;
-      sfx.peep();
+      sfx.bear();
       return;
     }
     S.walkThen(
@@ -605,7 +605,7 @@ export function biscuitGate(S) {
         if (S.playing()) return;
         gear.metCub = true;
         meeting = 3.2;
-        sfx.hello();
+        sfx.bear();
         S.save();
       },
       1

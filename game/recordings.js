@@ -39,6 +39,94 @@ const actions = {
   blub: 0.44
 };
 
+// Only fetch the local cast when entering its island.
+const localCues = {
+  whaleReply: ['whale-song', 'whale'],
+  gummy: ['gummy-bear', 'giggle'],
+  cub: ['bear-cub', 'giggle'],
+  bear: ['bear', 'hello'],
+  cygnet: ['cygnet', 'peep'],
+  horse: ['horse', 'neigh'],
+  stableFoal: ['village/foal', 'neigh'],
+  clam: ['clam', 'chime'],
+  ray: ['ray', 'whoosh'],
+  carp: ['carp', 'boing'],
+  puffer: ['puffer', 'wheeze'],
+  fishJump: ['fish-jump', 'splash'],
+  scarecrow: ['birds-scarecrow', 'flutter'],
+  ewe: ['ewe-call', 'bleat'],
+  owlet: ['owlet', 'peep'],
+  deer: ['deer', 'peep'],
+  squirrel: ['squirrel', 'peep'],
+  mouse: ['mouse', 'squeak'],
+  fox: ['fox', 'pop'],
+  woodpecker: ['woodpecker', 'knock'],
+  insect: ['bug-buzz', 'flutter'],
+  acorn: ['acorn', 'pop'],
+  rub: ['rub', 'rustle'],
+  leap: ['leap', 'hop'],
+  popfree: ['popfree', 'pop'],
+  hedgehog: ['village/hedgehog', 'peep'],
+  otter: ['otter', 'giggle'],
+  dive: ['dive', 'splash'],
+  peacock: ['peacock', 'peep'],
+  shell: ['shell', 'click'],
+  crab: ['crab', 'peep'],
+  sandpiper: ['sandpiper', 'peep'],
+  sealPup: ['seal-pup', 'yip'],
+  swan: ['swan', 'flutter'],
+  dragon: ['dragon', 'swish'],
+  reindeer: ['reindeer', 'peep'],
+  penguin: ['penguin', 'peep'],
+  penguinChick: ['penguin-chick', 'peep'],
+  slide: ['slide', 'swish'],
+  pack: ['pack', 'rustle'],
+  snowhit: ['snowhit', 'rustle'],
+  skid: ['skid', 'swish'],
+  frog: ['frog', 'peep'],
+  candyLamb: ['candy-lamb', 'bleat'],
+  octopus: ['octopus', 'peep'],
+  angler: ['angler', 'chime'],
+  jellyfish: ['jellyfish', 'blub'],
+  school: ['fish-school', 'splash'],
+  walrus: ['walrus', 'hello'],
+  goose: ['goose', 'quack']
+};
+const islandCues = {
+  duik: ['shell', 'clam', 'ray'],
+  vijverduik: ['carp'],
+  bos: [
+    'owlet',
+    'deer',
+    'squirrel',
+    'mouse',
+    'fox',
+    'woodpecker',
+    'insect',
+    'acorn',
+    'rub',
+    'leap',
+    'popfree',
+    'hedgehog'
+  ],
+  wei: ['scarecrow', 'ewe', 'otter', 'dive', 'peacock'],
+  strand: ['puffer', 'fishJump', 'shell', 'crab', 'sandpiper', 'sealPup'],
+  kasteel: ['stableFoal', 'cygnet', 'horse', 'swan', 'dragon', 'peacock'],
+  sneeuw: ['reindeer', 'penguin', 'penguinChick', 'slide', 'pack', 'snowhit', 'skid'],
+  dorp: ['frog'],
+  regenboog: ['gummy', 'cub', 'bear', 'candyLamb'],
+  diepzee: ['whaleReply', 'octopus', 'angler', 'jellyfish', 'school'],
+  duikboot: ['walrus'],
+  verkeer: ['goose']
+};
+export function loadIslandSounds(ac, name) {
+  if (ac && islandCues[name])
+    loadRecordings(
+      ac,
+      islandCues[name].map(cue => localCues[cue][0])
+    );
+}
+
 const requested = new Set();
 export function loadRecordings(ac, ids = [...Object.keys(voices), ...Object.keys(actions)]) {
   for (const id of ids) {
@@ -53,7 +141,7 @@ export function loadRecordings(ac, ids = [...Object.keys(voices), ...Object.keys
 }
 
 // Install once, before the islands take references to their cues. Never replay a late download.
-export function recordedEffects(sfx, context) {
+export function recordedEffects(sfx, context, island) {
   const active = new Set(),
     original = { ...sfx };
   function play(id, volume, fallback, args) {
@@ -69,6 +157,13 @@ export function recordedEffects(sfx, context) {
     active.add(id);
     source.onended = () => active.delete(id);
     source.start();
+  }
+  for (const [cue, [id, fallback]] of Object.entries(localCues)) {
+    sfx[cue] = (...args) => {
+      // A trick may finish after she has sailed away.
+      if (!islandCues[island()]?.includes(cue)) return;
+      play(id, cue === 'fishJump' ? 0.22 : 0.48, fallback, args);
+    };
   }
   for (const [id, fallback] of Object.entries(voices)) {
     const cue = id.startsWith('village/') || ['owl', 'cow', 'pig'].includes(id) ? fallback : id;

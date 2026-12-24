@@ -778,7 +778,7 @@ export function owlSeek(S, owlToy, o = {}) {
         frame = t < 0.6 || (t > 2.0 && t < 2.6) ? 2 : 0;
         owlets.forEach((q, i) => {
           const at2 = 0.75 + i * 0.6;
-          if (t - dt < at2 && t >= at2) sfx.peep();
+          if (t - dt < at2 && t >= at2) sfx.owlet();
         });
         if (t - dt < 2.0 && t >= 2.0) {
           sfx.chime();

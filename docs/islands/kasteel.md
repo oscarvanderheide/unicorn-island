@@ -86,3 +86,5 @@ tower and the treasure room are sets of their own and not part of this.
 ## Sound effects
 
 The sleeping king has a soft recorded snore when disturbed. His regular sleeping sound carries only six steps. The court claps with recorded hands.
+
+The swans and cygnets answer separately. The stable foal uses the village foal sound, the grown horses have a deeper call and the little dragon has a smoky puff.

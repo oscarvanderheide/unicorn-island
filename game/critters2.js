@@ -132,7 +132,7 @@ export function otter(S, x, z, spots, up = null) {
     if (mode && mode !== 'knock') return;
     go('dive');
     dives++;
-    sfx.splash();
+    sfx.dive();
     drops(10, 2.4);
   };
   f.act = tick => {
@@ -229,7 +229,7 @@ export function otter(S, x, z, spots, up = null) {
         sfx.splash();
         drops([14, 24, 40][how], [2.4, 3.2, 4][how]);
         if (big && near(f, girl, 3.2) && !S.playing()) {
-          sfx.giggle();
+          sfx.otter();
           if (!girl.walking) girl.hopV = 1.6;
         }
         return;
@@ -367,7 +367,7 @@ export function crab(S, x, z, spots) {
         const beat = Math.floor(t / 0.22);
         if (beat !== last) {
           last = beat;
-          sfx.click();
+          if (beat % 2 === 0) sfx.shell();
         }
         if (t > 1.9) mode = null;
       } else if (t > 2.6) {
@@ -934,7 +934,7 @@ export function peacock(S, x, z) {
       t = 0;
       fans++;
       away = true;
-      sfx.flutter();
+      sfx.peacock();
     } else if (t > 0.7) {
       shimmers++;
       f.hopV = 1.6;
@@ -991,7 +991,7 @@ export function dragon(S, x, z) {
     n++;
     if (n < 3) {
       puffs++;
-      sfx.swish(2);
+      sfx.dragon(2);
       S.confetti(
         f.x + f.face * 0.5,
         f.y + 0.65,
@@ -1211,7 +1211,7 @@ export function swans(S, x0, x1, z, y = null) {
       mode = 'come';
       t = 0;
       for (const v of ws) v.from = v.x;
-      sfx.flutter();
+      sfx.swan();
     };
     w.f.act = () => w.f.setFrame(mode === 'bow' ? 1 : mode === 'wings' ? 2 : 0);
   }

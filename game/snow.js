@@ -110,11 +110,7 @@ export function jingle(S, n = 6) {
   const F = [1568, 1760, 2093, 2349, 1976];
   for (let i = 0; i < n; i++) setTimeout(() => S.sfx.note(F[(i * 3 + n) % F.length]), i * 70);
 }
-/** Santa's ho ho ho: three low hoots */
-const hoho = S => {
-  S.sfx.hoot();
-  setTimeout(() => S.sfx.hoot(), 420);
-};
+const hoho = S => S.sfx.hoho();
 
 /* ---------------- textures of the island's own ---------------- */
 const canvasTex = (w, h, draw, rx = 1, ry = 1) => {
@@ -1014,7 +1010,7 @@ export function snowballs(S, x, y, z, targets, extent) {
         girl.face = -1;
         girl.view = 'side';
         S.confetti(wx + 0.5, y + 0.2, wz + 0.5, PUFF, 6, undefined, 1.2);
-        sfx.rustle();
+        sfx.pack();
       },
       1.2
     );
@@ -1188,7 +1184,7 @@ export function snowballs(S, x, y, z, targets, extent) {
         sis.hitHer++;
         girl.hopV = 2.8;
         S.confetti(q.x, q.y, q.z, PUFF, 14, undefined, 2.4);
-        sfx.rustle();
+        sfx.snowhit();
         sfx.giggle();
       } else if ((ground !== null && q.y <= ground + 0.08) || q.y < -1.2 || q.t > 4) {
         sis.fly = null;
@@ -1299,7 +1295,7 @@ export function snowballs(S, x, y, z, targets, extent) {
   const splats = [];
   const splat = (px, py, pz) => {
     S.confetti(px, py + 0.1, pz, PUFF, 12, undefined, 2.2);
-    sfx.rustle();
+    sfx.snowhit();
     const h = S.heightAt(px, pz);
     if (h === null || Math.abs(h - py) > 0.3) return;
     const m = new THREE.Mesh(new THREE.CircleGeometry(0.22, 10), paper('#ffffff'));
@@ -1409,7 +1405,7 @@ export function snowballs(S, x, y, z, targets, extent) {
           hits++;
           hit.hit(q.y);
           S.confetti(q.x, q.y, q.z, PUFF, 14, undefined, 2.4);
-          sfx.rustle();
+          sfx.snowhit();
           continue;
         }
         if ((ground !== null && q.y <= ground + 0.08) || q.y < -1.2 || q.t > 4) {
@@ -1743,8 +1739,7 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
       p.flaps++;
       onSearch(f, kind === 'chick');
       f.hopV = 2.4;
-      sfx.peep();
-      setTimeout(() => sfx.peep(), 140);
+      kind === 'chick' ? sfx.penguinChick() : sfx.penguin();
       S.confetti(f.x, (f.y || 0) + 0.5, f.z, PUFF, 6, undefined, 1.4);
     };
     return p;
@@ -1809,7 +1804,7 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     p.slides++;
     p.f.walking = false;
     p.f.face = vx >= 0 ? 1 : -1;
-    if (S.audible(p.f.x, p.f.z)) S.sfx.swish(2);
+    if (S.audible(p.f.x, p.f.z)) S.sfx.slide();
   };
   /** how much somebody at x, z would stand in front of or behind the others (0: not at all) */
   const crowd = (f, x, z) => {
@@ -1920,7 +1915,7 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     // (straight out of the doorway first: at a slant it stood against the igloo's wall)
     mother.goal = [dx0 + (Math.random() - 0.5) * 0.3, dz0 + 1.1 + Math.random() * 0.4];
     mother.f.hopV = 1.6;
-    if (S.audible(dx0, dz0)) sfx.peep();
+    if (S.audible(dx0, dz0)) sfx.penguin();
   };
   const stepFamily = dt => {
     // (one of them busy with something of its own: the other minds itself, and nobody goes indoors)
@@ -1989,7 +1984,7 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
             p.mode = 'duck';
             p.t = 0;
             p.ducks++;
-            S.sfx.peep();
+            p === chick ? sfx.penguinChick() : sfx.penguin();
             return true;
           },
           hit: () => {

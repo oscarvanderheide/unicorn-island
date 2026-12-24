@@ -63,6 +63,12 @@ export function flock(S, kind, spots, area, o = {}) {
     // (a pigeon is up the moment it is tapped)
     f.onTap = () => {
       if (kind === 'duif') S.sfx.pigeon?.();
+      else if (calm <= 0 && S.audible(f.x, f.z)) {
+        // They hop in place if there is no clear path along the shore.
+        if (kind === 'strandloper') sfx.sandpiper();
+        if (kind === 'krab') sfx.crab();
+        calm = 1.5;
+      }
       go(b, S.girl.x, S.girl.z, fly ? 0 : 1);
     };
     return b;
@@ -262,7 +268,7 @@ export function flock(S, kind, spots, area, o = {}) {
           b.called = b.order;
           b.bow = bow(b);
           if (Math.abs(b.to.x - f.x) > 0.05) f.face = Math.sign(b.to.x - f.x);
-          if (!b.called?.walk) off++;
+          if (!b.called?.walk && S.audible(f.x, f.z)) off++;
         } else if (b.mode === 'go') {
           b.t += dt;
           const called = b.called;
@@ -300,7 +306,7 @@ export function flock(S, kind, spots, area, o = {}) {
             b.to = null;
             b.t = 2.5 + R() * 3.5;
             S.confetti(f.x, (f.y || 0) + 0.1, f.z + 0.05, o.dig, 6, undefined, 1.2);
-            S.sfx.rustle();
+            if (S.audible(f.x, f.z)) S.sfx.rustle();
           } else if (k >= 1) {
             b.mode = 'idle';
             b.to = null;
@@ -315,9 +321,12 @@ export function flock(S, kind, spots, area, o = {}) {
       }
       if (off) {
         flights++;
-        if ((calm -= dt) <= 0 || off > 1) {
-          fly ? sfx.flutter() : sfx.peep();
-          calm = 0.3;
+        if (calm <= 0) {
+          if (kind === 'strandloper') sfx.sandpiper();
+          else if (kind === 'krab') sfx.crab();
+          else if (fly) sfx.flutter();
+          else sfx.peep();
+          calm = fly ? 0.3 : 1.5;
         }
       }
       calm -= dt;

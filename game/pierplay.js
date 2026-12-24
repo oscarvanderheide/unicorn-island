@@ -343,7 +343,7 @@ export function leapingFish(S, x0, x1, z0, z1, y) {
         x = at;
         dir = leaps++ % 2 ? -1 : 1;
         rest = 5 + (leaps % 3) * 1.5;
-        sfx.splash(0.4);
+        sfx.fishJump(0.4);
         S.confetti(x + ox, WATER_Y, (dir > 0 ? z0 - 0.5 : z1 + 0.5) + oz, SPLASH, 8, S.circleGeo, 1.6);
         f.face = v > 0 ? 1 : -1;
       }

@@ -180,3 +180,7 @@ The first rebuild was tidy but empty: the whole south half bare snow and ten fir
   ways west and south-west). A tap: it opens and a teddy, a train or a drum pops out. After a while it is wrapped again.
   Places `present`, `present2`, and `way` (halfway up the winding way).
 - **For the phone:** about 200 draw calls at the landing (105 before, the forest about 330), the same triangles.
+
+## Sound effects
+
+Penguins honk, the chick whistles and reindeer grunt during their tricks. Sliding, skidding, squeezing snow and landing a snowball each have a separate sound. Santa uses his own chuckle.

@@ -54,7 +54,7 @@ import * as LOST from './loststar.js';
 import { CAVE } from './fortune.js';
 import { CHEST } from './beach2.js';
 import eiland from './set-eiland.js';
-import { loadRecordings, recordedEffects } from './recordings.js';
+import { loadIslandSounds, loadRecordings, recordedEffects } from './recordings.js';
 import { villageAudio } from './village-audio.js';
 import dorp from './set-dorp.js';
 import bos from './set-bos.js';
@@ -1814,6 +1814,7 @@ function layFarCards(s) {
 /** she stands on `s` now: its trees are themselves, every other set's are the glued piece */
 let pinned = false; // (a test may hold her on a set she does not stand on, to see that it makes no difference to the picture)
 function standOn(s) {
+  loadIslandSounds(ac, s.name);
   set = s;
   for (const q of sets)
     if (q.farTrees) {
@@ -2600,6 +2601,7 @@ function audio() {
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       loadRecordings(ac);
+      loadIslandSounds(ac, set?.name);
     } catch {}
   }
   if (ac && ac.state === 'suspended') ac.resume();
@@ -3195,7 +3197,7 @@ const sfx = {
   }
 };
 
-recordedEffects(sfx, () => ac);
+recordedEffects(sfx, () => ac, () => set?.name);
 
 /* ---------------- gusts of wind ----------------
    Now and then a gust crosses the picture from the left: a few dark curls of paper, turning as they go. Where it passes,

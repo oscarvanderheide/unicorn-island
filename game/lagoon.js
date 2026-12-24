@@ -459,8 +459,7 @@ export function lagoon(S, { y, sand, x0 }) {
     pup.taps++;
     pup.look();
     pup.f.hopV = 1.4;
-    sfx.yip();
-    setTimeout(() => sfx.yip(), 260);
+    sfx.sealPup();
   };
   pup.f.act = tick =>
     pup.f.setFrame(pup.mode === 'clap' ? (Math.floor(tick / 2) % 2 ? 1 : 0) : pup.mode === 'dive' ? 2 : 0);
@@ -574,7 +573,7 @@ export function lagoon(S, { y, sand, x0 }) {
             q.moved = q.home = false;
             q.look();
             f.hopV = 2;
-            sfx.yip();
+            sfx.sealPup();
             splash(f.x, f.z, 10, 2.2);
           }
         } else if (q.mode === 'back') {

@@ -663,7 +663,7 @@ export function proud(S, p) {
     turns = 0,
     mine_ = false;
   f.onTap = () => {
-    if (f.perched) return sfx.peep();
+    if (f.perched) return sfx.peacock();
     if (turn >= 0) return;
     if (fan > 0.3 && mine_) {
       turn = 0;
@@ -672,7 +672,7 @@ export function proud(S, p) {
     }
     fan = 6;
     mine_ = true;
-    sfx.peep();
+    sfx.peacock();
     sfx.flutter();
   };
   f.act = tick => {
