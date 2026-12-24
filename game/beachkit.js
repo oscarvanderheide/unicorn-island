@@ -44,7 +44,7 @@ export function toddler(S, x, z, castle) {
   const pour = () => {
     pours++;
     go('pour');
-    sfx.splash ? sfx.splash() : sfx.hop();
+    if (S.audible(f.x, f.z)) sfx.splash(0.55);
   };
   f.onTap = () => {
     if (mode === 'pour') return;

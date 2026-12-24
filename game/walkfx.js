@@ -373,11 +373,11 @@ export function bubbles(S, x, y, z, o = {}) {
   let next = 1.5,
     pops = 0,
     blown = 0;
-  const pop = b => {
+  const pop = (b, audible = true) => {
     b.s.visible = false;
     b.on = false;
     pops++;
-    S.sfx.pop();
+    if (audible) S.sfx.pop();
     S.confetti(b.x, b.y, b.z, ['#fffdf8', '#dff1f6', '#f6dbe8'], 5, undefined, 0.6);
   };
   // one more bubble, off towards `a` (radians round the fountain) at speed `sp`, after `delay`, from `out` off its middle
@@ -476,7 +476,7 @@ export function bubbles(S, x, y, z, o = {}) {
         const hit = who.some(
           f => Math.hypot(f.x - b.x, f.z - b.z) < 0.28 + b.r && b.y < (f.y || 0) + (f.H || 1.2) + 0.2
         );
-        if (hit || b.age > b.life || floor === null) pop(b);
+        if (hit || b.age > b.life || floor === null) pop(b, hit && S.audible(b.x, b.z));
       }
     }
   };

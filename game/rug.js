@@ -292,7 +292,7 @@ export function rugLady(S, win, below) {
       d.m.position.set(mix(d.a[0], d.b[0], k), mix(d.a[1], d.b[1], k * k), mix(d.a[2], d.b[2], k));
       if (k < 1) continue;
       d.t = -1;
-      if (Math.random() < 0.4) sfx.tick();
+      if (Math.random() < 0.4 && S.audible(f.x, f.z)) sfx.tick();
       if (d.on && under() && mode !== 'worn' && ++hits > 6) {
         hits = 0;
         sprout();
@@ -381,7 +381,7 @@ export function rugLady(S, win, below) {
           day = 22 + Math.random() * 18;
           if (Math.random() < 0.5) {
             win.lookOut('raam', 2, 4.5);
-            sfx.flutter && sfx.flutter();
+            if (S.audible(f.x, f.z)) sfx.flutter();
           } else water(4.5);
         }
       } else if (mode === 'shake') {

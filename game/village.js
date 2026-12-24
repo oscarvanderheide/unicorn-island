@@ -322,7 +322,7 @@ export function townhouse(S, x, y, z, o = {}) {
     },
     /** the door opens a crack for `secs` (a neighbour taking in a letter, the postman at the door) */
     openDoor(secs = 1.6, wide = 0.9) {
-      if (doorWant === 0) S.sfx.door(1);
+      if (doorWant === 0 && S.audible(dx, dz)) S.sfx.door(1);
       doorWant = wide;
       doorShut = secs;
     },
@@ -343,7 +343,7 @@ export function townhouse(S, x, y, z, o = {}) {
       pane.emissiveIntensity = lerp(pane.emissiveIntensity, 0.06 + want, Math.min(1, dt * 2));
       if (doorShut > 0 && (doorShut -= dt) <= 0) {
         doorWant = 0;
-        setTimeout(() => S.sfx.door(0), 350);
+        setTimeout(() => { if (S.audible(dx, dz)) S.sfx.door(0); }, 350);
       }
       doorOpen += (doorWant - doorOpen) * Math.min(1, dt * 5);
       door.rotation.y = -doorOpen * 1.2;

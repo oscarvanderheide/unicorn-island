@@ -4,6 +4,8 @@
 
 A holiday: Christmas, sheltered in a snowy hollow, with the whole day to play. (A first wording, easy to change.) It is a bonus for whoever can fly: no story, nothing to solve.
 
+A sliding penguin and the family coming out of the igloo are audible only nearby on the snow island.
+
 ## What the girls can do here
 
 No story beats. Find the lost presents for Santa and visit his house, ride the sleigh, throw snowballs with her sister, build up the

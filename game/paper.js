@@ -937,7 +937,8 @@ function stepSeaLife(dt) {
       f.floatY = f.y = WATER_Y - f.H * 0.8 * (0.9 - 0.86 * up);
       w.frame = w.t > 3.8 ? 2 : w.t > 1.0 && w.t < 2.4 ? 1 : 0;
       if (w.t > 1.0 && w.t - dt <= 1.0) {
-        sfx.splash();
+        const distance = Math.hypot(girl.x - w.x, girl.z - w.z);
+        if (set.seaAsk && distance < 10) sfx.splash(0.7 * (1 - distance / 10));
         confetti(w.x + 0.3, WATER_Y + 1.6, w.z, ['#fbf7ee', '#cfeaf0', '#e8f4f6'], 22, undefined, 3.4, true);
       } // the spout
       if (w.t > 5.2) w.t = -10 - Math.random() * 10;
@@ -1404,6 +1405,8 @@ function buildSet(def) {
       return !!f && !f.swim;
     }, // is there ground here (any island's, a jetty, a mountain), not water? (the boat keeps off it)
     land: (x, z) => s.floors.some(f => f.pts && !f.swim && f.h !== null && inPoly(f.pts, x, z)), // is this spot (the world's measure) on this island's own ground (not a bridge, not the water)?
+    // Neighbours keep moving off camera. Only nearby actions on her island are audible.
+    audible: (x, z, radius = 6) => set === s && Math.hypot(girl.x - x, girl.z - z) < radius,
     where: () => set.name, // the set she stands on now
     /** a thing the finger can drag: obj's pieces call d.start(x, y), d.move(x, y), d.end(x, y) with the finger's place on the screen */
     drag: (obj, d) => {
