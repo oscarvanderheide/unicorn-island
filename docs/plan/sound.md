@@ -3,7 +3,8 @@
 ## What is in play
 
 - The seven existing island recordings stay. Village and beach alternatives are listening tests only. Both flight auditions, Soar and Glide, were rejected. Keep the existing music unchanged.
-- The test build uses 94 recordings across the village, shared actions and island interactions. Load new island effects on entry and suppress calls after travel. See `game/sfx/CREDITS.md` on main for the complete inventory. The rest of the [sound list](sound-list.md) is a production checklist, not a list of installed assets.
+- The test build uses 108 recordings across the village, shared actions and island interactions. Load new island effects on entry and suppress calls after travel. See `game/sfx/CREDITS.md` on main for the complete inventory. The rest of the [sound list](sound-list.md) is a production checklist, not a list of installed assets.
+- Use the shared warm click, pop and squeeze recordings for simple feedback. Match the material when it is visible or held. Wood, glass, brass, paper, stone, cloth, sand and leaves each have a distinct sound. Keep the pitches of musical toys and limit repeated mechanical sounds.
 - Continue integrating warm effects on the test site with a separate listening board. Audition music before integration. Keep the kids’ release unchanged until explicitly approved.
 - Piglets, farm chicks and goslings still lack dedicated calls. Keep the existing shared cues or silence. The penguin chick has its own sound.
 - Leave the two baby unicorn auditions out. The whinny sounds startling and the snorts feel uncanny. Try a tiny warm nuzzle or a sleepy breath in a future audition. Silence is fine.
