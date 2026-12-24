@@ -1,18 +1,13 @@
-# The candy island as a surprise party to welcome them: the plan to build from (2026-12-24)
+# The candy island as a surprise party to welcome them: the plan to build from
 
-**Status: Oscar said yes, 2026-12-24 08:36: "it sounds amazing. it sounds very risky to build though but im sure u can pull it off with
-enough effort and careful checking. one thing i dont like is the birthday aspect. no need for that. they should just celebrate the
-arrival of the unicorn and the girls, not necessarily the birthday."** So: a welcome party, no birthday. No candle to blow out, no
-"Lang zal ze leven". The game itself is not touched yet; step 1 (two tries) comes first.
+**Status: agreed, and being built.** The party welcomes the girls and the unicorn: no birthday, no candle to blow out, no "Lang zal
+ze leven". It is risky to build, so build it in small steps and check each with care. Step 1 (two tries) is done.
 
-Where it began, Oscar, 2026-12-24: "I feel like the Candy Island is a bit of a mess. It contains so many fun elements, but it's not
-really memorable ... Rethink the entire Candy Island ... you can reuse elements that we have, but you don't have to. It should
-really have like this magical Disneyland feeling to it almost. Also note that on the cake we finally get the star and there's a
-slide down, but we already had the water slide down from the mountain top, which is much more impressive, so a slide like that
-doesn't cut it anymore." The ideas below are Claude's. This file goes before `regenboog.md`, `regenboog-town-plan.md` and the
-handoff wherever they differ.
+Why: the old island had many fun things but was a bit of a mess and not memorable. The new one should feel like a magical
+Disneyland. Old things may be used again but need not be. No slide down from the cake: the water slide on the meadow's mountain is
+much more impressive. This file goes before `regenboog.md`, `regenboog-town-plan.md` and the handoff wherever they differ.
 
-The same plan in plain words, for Oscar: <https://claude.ai/artifact/FYi8kUpEr5aPhb6tgMY1Qd>. Pictures: `regenboog-party/*.jpg`,
+The same plan in plain words: <https://claude.ai/artifact/FYi8kUpEr5aPhb6tgMY1Qd>. Pictures: `regenboog-party/*.jpg`,
 drawn by `tests/islands/regenboog-party.html?pic=<name>` with the game's own figures. They show ideas and mood, not the game's camera.
 
 Load `island-design`, `placing-things`, `physical-toy-design`, `puzzle-design` and `adventure-progression` with it.
@@ -34,7 +29,7 @@ Three things to keep right in every step:
 2. **The bear is the one you remember.** He is huge, he hides badly, and he turns up in every place.
 3. **Hiding is standing still.** Someone who hides stands behind a thing much too small for them. When she looks
    or walks their way they freeze (eyes to the side, breath held); when she walks on, they peek out behind her back. Nobody steps
-   away or is pushed (Oscar, 2026-12-24).
+   away or is pushed.
 
 ![the party](regenboog-party/party.jpg)
 
@@ -57,7 +52,7 @@ The north shore comes in from about z -18 to about -10: the cake's garden is no 
 do not move, so the voyage, the landing and the parrot stay as they are.
 
 **Cameras.** One still picture per place, gliding from one to the next, as now (`shots`). None turns with every step she takes
-(Oscar on the walk-round hill: "its not a nice feel").
+(the hill that turned as she walked round it did not feel nice).
 
 - `plein`: wider than today, about 15 across, low, with the flat cake a little right of the middle and the table left of it. The
   bear's hiding place must be inside it.
@@ -192,7 +187,7 @@ For the table: any three. The honey bear puts each on the stand itself.
 | Hopscotch, scooter, sugar birds, flamingos, birdwatcher | the square's edge, a group each |
 | Maypole | the square, from the party on, both sisters can join |
 | Slide, stair, `cake-lift.js`, `set-taart.js` | go |
-| `games.js` memory and xylophone, stamps, seesaw, gumball machine and bath, mushrooms, jellies, glitter heap, rabbit, rainbow tree, big cupcake | go from here; a thing goes only when the place that replaces it is there. Ask Oscar if one should move to another island |
+| `games.js` memory and xylophone, stamps, seesaw, gumball machine and bath, mushrooms, jellies, glitter heap, rabbit, rainbow tree, big cupcake | go from here; a thing goes only when the place that replaces it is there. Ask before moving one to another island |
 
 What hangs on them, outside the set: the hiding places and `WATCH.regenboog` in `paper.js`, the hiding places in `seek.js`, the puddles in
 `rain.js`, the story book's points in `paper.js` (`start`, `square`, `door`, `slide`, `drums`), the rainbow fruit (`likes.js`, `giant.js` and
@@ -205,12 +200,11 @@ cupcake is what her sister hides behind in hide-and-seek (`seek.js`): that game 
 Each step can be played, and the story can be finished after each one.
 
 1. **Two tries, in a page of their own, without decoration:** the folding cake (does it look like paper when it opens?) and the
-   chutes (can a finger do it on a phone?). Show Oscar both before going on.
-   Built 2026-12-24 in `tests/islands/tries/` (`cake.html`, `sweets.html`; `build.mjs <outdir>` makes the page Oscar plays:
+   chutes (can a finger do it on a phone?). Both are built, in `tests/islands/tries/` (`cake.html`, `sweets.html`; `build.mjs <outdir>` makes the page to play:
    https://claude.ai/artifact/F2V6LcHNdeHtHDvvbjTiSQ). `lanterncake.js` (`cake.pose(ks, lean)`) is meant to move into the game.
    Learned: taps while the cake folds down must do nothing, or a tapping child keeps it popping up; the star leans with the
-   top tier. Not checked: a real phone, the sounds. Oscar 2026-12-24: "impressive folding cake yes"; the wall "is fun but it feels
-   kinda slow", and a ball blown up to a star was too large for the gaps. So: everything rolls 1.7 times as fast (`TEMPO`), and
+   top tier. Not checked: a real phone, the sounds. The cake is good as it is. The
+   wall was fun but slow, and a ball blown up to a star was too large for the gaps. So: everything rolls 1.7 times as fast (`TEMPO`), and
    every gap is wider than the largest sweet (a full star, 37 across). When adding a machine, let a full star and a long sweet
    go down all 16 ways the planks can lie.
 2. **The square:** flat cake, joke, bear, table. The places not yet built have their things on the table already.
@@ -219,7 +213,7 @@ Each step can be played, and the story can be finished after each one.
 5. **The sweet works, the cloud wood, the paper works,** one at a time, each with its old things going.
 6. **The bay's cubs, who hides where, the north shore.** Then `independent-playtesting`, with this plan kept away from the player.
 
-## Other ideas, if Oscar would rather
+## Other ideas
 
 - **The whole island:** a cake cut open like a doll's house, a room per floor (the castle's tower already stacks its rooms, and
   you see it all at once); or a fair where it is always night and she switches the rides on (lovely light, no reason, and the castle

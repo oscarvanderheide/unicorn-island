@@ -5,7 +5,7 @@ rings are done; `?set=regenboog` (what the map and the place shots load) raises 
 next to this file (`regenboog-map.jpg`, `regenboog-map-labels.jpg`). The map is in the world's measure. `set-regenboog.js`
 uses its own: world = set + (155.05, 53.53). Coordinates below are the set's own, as in the code.
 
-**This island is going to be rebuilt** (Oscar said yes on 2026-12-24): `regenboog-party-plan.md`, a surprise party to welcome the
+**This island is going to be rebuilt** (agreed): `regenboog-party-plan.md`, a surprise party to welcome the
 girls and the baby. What follows here is the island as it is until then.
 
 **Taking this island on next? Start with `regenboog-handoff.md`** (2026-12-17): Oscar's goals, what was tried, what must
