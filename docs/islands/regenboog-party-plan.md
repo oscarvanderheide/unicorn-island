@@ -1,0 +1,216 @@
+# The candy island as a surprise party: the plan to build from (2026-12-24)
+
+**Status: a proposal. Nothing is built, and Oscar has not answered yet.** Oscar, 2026-12-24: "I feel like the Candy Island is a
+bit of a mess. It contains so many fun elements, but it's not really memorable ... Rethink the entire Candy Island ... you can
+reuse elements that we have, but you don't have to. It should really have like this magical Disneyland feeling to it almost. Also
+note that on the cake we finally get the star and there's a slide down, but we already had the water slide down from the mountain
+top, which is much more impressive, so a slide like that doesn't cut it anymore." That is all he said; every idea below is
+Claude's. Once he says yes, this file goes before `regenboog.md`, `regenboog-town-plan.md` and the handoff wherever they differ.
+
+The same plan in plain words, for Oscar: <https://claude.ai/artifact/FYi8kUpEr5aPhb6tgMY1Qd>. Pictures: `regenboog-party/*.jpg`,
+drawn by `tests/islands/regenboog-party.html?pic=<name>` with the game's own figures. They show ideas and mood, not the game's camera.
+
+Load `island-design`, `placing-things`, `physical-toy-design`, `puzzle-design` and `adventure-progression` with it.
+
+## The idea
+
+**The island is secretly preparing a birthday party for the baby unicorn, who has just hatched. Everybody knows, except the baby.**
+Every thing on the island is for the party, or it goes. It begins quiet and nearly empty, she meets the others one at a time, and
+sees them all together once, at the high point. The star is the candle; her mama sent it. It kept out of reach at sea because it
+was leading her baby here.
+
+Three things to keep right in every step:
+
+1. **One thing to look at** in each picture, and one colour of its own for each place (below).
+2. **The bear is the one you remember.** He is huge, he hides badly, and he turns up in every place.
+3. **Hiding is standing still.** Someone who hides stands behind a thing much too small for them. When the baby comes near, they
+   freeze (eyes to the side, breath held). Nobody steps away or is pushed (Oscar, 2026-12-24).
+
+![the party](regenboog-party/party.jpg)
+
+## The lie of the land
+
+![the map](regenboog-party/map.jpg)
+
+In the set's own measure, as in `set-regenboog.js` (world = set + (155.05, 53.53)). These are first numbers: put them on the map
+(`t-paper-map.mjs`) before anything is built.
+
+| Place | Where | Its colour | The one thing to look at | What goes from there now |
+| --- | --- | --- | --- | --- |
+| The bay | south of the biscuit wall (z about 28.5), unchanged | sand and mint | the rainbow, then the doors | nothing |
+| The square | middle (-6, 14), radius about 8.5 | cream biscuit | the flat cake with the star | the woods way; the two houses move to its back edge |
+| The sweet works | a room; its front on the square's back edge, (-6, 1) | caramel | the wall of chutes | the cake's garden |
+| The cloud wood | middle (-23, 8), one step up (about 1.2) | pale pink and white | the highest cloud, with the lamb | the west bend and the games terrace |
+| The paper works | middle (13, 10) | lemon and mint | the wrapping machine | the east bend, market and rides |
+
+The north shore comes in from about z -18 to about -10: the cake's garden is no longer needed. The bay, the jetty and the rainbow
+do not move, so the voyage, the landing and the parrot stay as they are.
+
+**Cameras.** One still picture per place, gliding from one to the next, as now (`shots`). None turns with every step she takes
+(Oscar on the walk-round hill: "its not a nice feel").
+
+- `plein`: wider than today, about 15 across, low, with the flat cake a little right of the middle and the table left of it. The
+  bear's hiding place must be inside it.
+- The cloud wood: wide, looking a little up. Going up on balloons the picture follows her, at the same distance.
+- The paper works: from a little higher, so that the paper on the ground reads (today's `palet` has the right tilt).
+- The sweet works: seen from the front, cut open, as today's room in the cake.
+- No zoom for a toy or a character. The camera only does something of its own in the films: the bear's secret, up, the candle,
+  the train.
+
+## The story, beat by beat
+
+`gear.star` keeps its stages (`sent`, `seen`, `cake`, `worn`, `home`). New, one mark each: `gear.party` = `{ secret, sweets,
+balloons, present }` and `gear.partyDone`. What she made is kept too, so it can come back on the cake: the three sweets, the
+paper, what she wrapped. A new dream clears all of it, as it clears the star.
+
+1. **The bay.** Boat, rings, eruption, the landing on the rainbow, the parrot, the three cubs: as now. Each cub is busy with the
+   party: one tangled in bunting, one with four hats over its eyes, one asleep on a balloon that sinks and rises as it breathes.
+   When the third is home the bear family looks at the baby, then at her, paw to the mouth. The doors open.
+2. **The square, empty** (`square.jpg`). Bunting up on one side only, a ladder, the party table with three empty places: a cake
+   stand, a balloon rack, a roll of ribbon. Alpaca legs under the cloth. In the middle, on a foot, the flat cake with the star.
+3. **She reaches for the star** (`gag.jpg`). FWOOP: the cake shoots up some two and a half high, star and all, wobbles, and sinks
+   back with a sigh. Every time, for as long as she likes. After the first time something giggles behind a lollipop.
+4. **The bear's secret.** A tap on him, or walking up to him. He checks that the baby is looking away, then thinks, one cloud at
+   a time: the egg cracking, the baby in a party hat, the cake with one candle. Paw to his mouth. He looks at the table. If she
+   never taps him: after a while he giggles again and his lollipop shakes. No arrow, no cloud before she has come to him.
+5. **The three places, in any order.** What is made in each walks or floats to the table by itself. The empty places are the only
+   list there is. Nobody counts.
+6. **Golden light.** With the third thing on the table the light turns to evening. The bear holds out his paw. She may play on
+   as long as she likes; walking up to him or a tap on him begins it.
+7. **Up** (`rise.jpg`). He lifts her, her sister and the baby onto the cake. She reaches once more. FWOOP four times, a layer each
+   time, with a breath between. The first two are seen from the ground, looking up; the last two from beside them. Her three
+   sweets, her balloons and her paper go by on the layers. Eyes behind every little door. About 14 s.
+8. **The candle** (`candle.jpg`). Hers to do: hold a finger, she breathes in, her cheeks fill; let go, she blows. A short breath
+   only bends the flame. A long one, or the third try whatever it is, puts it out. Without a touch for 8 s her sister breathes
+   in deeply, and waits.
+9. **The dark.** Every light on the island goes out, one ring after another. Two seconds of nothing. Over the castle her mama in
+   stars (`mamasky.js`), who opens her wings. The star comes down on its ribbon, round the baby's neck (`worn`).
+10. **Surprise.** The star lights up; from it the light runs down the cake and out over the island. Doors open, everybody jumps
+    out, the tune of "Lang zal ze leven", no words sung. Confetti stays lying about for a while afterwards.
+11. **The leap and the fall** as in `mamafly.js`: she copies her mama's wings, leaps, hangs, looks down, falls. New landing: the
+    bear's belly, then a bowl of whipped cream.
+12. **The party train** (`train.jpg`). Streamers shoot out and turn into rails. Three macaron carriages. About 35 s down: once
+    round the cake, under the chocolate fall, low through the cloud wood, into the wrapping machine and out with a bow on, round the
+    square. Everybody she met waves from where they live. A finger on the picture and she throws her arms up.
+13. **At the foot.** The baby in the cream, a party hat on, opens the present: what she wrapped really comes out. Then she looks
+    up at the sky. From here today's second film: the helicopter, her idea, the witch.
+14. **After.** The cake stays tall and lit and can be seen from the beach and from the air. Lamps on, bunting whole, nobody hides,
+    the lemonade stand is open, the maypole stands on the square with a ribbon for each sister. The train is a ride: from the
+    square it climbs slowly round the cake and does it all again.
+
+## The toys
+
+### The flat cake
+
+Four rings of folded card, one in the other, like a paper lantern. Each layer's height goes from about 0.05 to full with an
+overshoot; the sides show their folds while they are low. It is one thing with two sizes: the joke is the small one, the way up
+the real one (each layer about as high as today's tiers, `macarons.js`). Its top must be able to carry her: she, her sister and
+the baby ride on its height.
+
+### The sweet works
+
+![the sweet works](regenboog-party/works.jpg)
+
+A wall seen from the front. A ball of dough rolls down through what she leads it past. Real rolling, slow enough to follow.
+
+- She moves the **chutes** with a finger, each one a tilt left or right, and sees at once where the ball will go.
+- **Colour taps** (hold: more colour; two colours mix, `mixPaint` in `wonders.js`), **rolling pins** (longer each time),
+  **bellows** (each push rounder and lighter; very light and it rises a step back up), **chocolate fall** (longer under it, more
+  of it is covered), **sprinkle drum** (sticks only to what is wet from chocolate or colour; else it bounces off and lies there),
+  **oven** (brown, with a crust; too long is only darker, never spoilt).
+- A sweet is five numbers: colour, length, air, chocolate, sprinkles, and baked or not. The drawing is made from them, so every sweet looks like what
+  was done to it. Three finger-sized parts to touch at one time, at least 0.9 cm on his phone. If they do not fit, the wall is
+  two pictures high and the camera follows the ball down.
+- It lands on a plate. Drag it to somebody, or eat it herself. A new ball is always waiting. Nothing is wasted.
+
+**What eating does** (`eaters.jpg`), the same rule for everybody, two effects together when the sweet has both:
+
+| In the sweet | What happens | How long |
+| --- | --- | --- |
+| Colour | hair, mane or fur takes the colour (the bear all over, as now) | until the next sweet |
+| Air | floats, higher with more air, feet dangling | sinks after about 10 s |
+| Length | neck, tail or arms go long for a moment and spring back | about 6 s |
+| Chocolate | a chocolate beard, licked off | about 8 s |
+| Sprinkles | a sneeze of sprinkles that stay on the floor and scatter when walked through | once |
+| Baked | crunches so loudly that everyone looks round | once |
+
+For the table: any three. The honey bear puts each on the stand itself.
+
+### The cloud wood
+
+![the cloud wood](regenboog-party/balloons.jpg)
+
+- Balloons grow on candyfloss trees. Hold: it swells. Let go: ready. Too long: it bursts into confetti, and a new bud is there.
+- She takes one in her hand, up to nine; her sister and the baby can hold some too. Drag one onto an animal and it is tied on.
+- Lift against weight: snail 1, lamb 2, baby 3, her 6, alpaca 7, bear about 20 (he only gets onto his toes, then one foot, then up).
+  More than the weight is higher, not faster. A tap on a balloon in the air lets it go. She never falls: she sinks.
+- **The one puzzle:** the lamb on the highest cloud. With six she hangs just off the ground, with nine she reaches it, and the
+  lamb hops on. But then they are heavier, and lighter by the lamb's own bunch: let go, balance, land. Clouds on the way are
+  places to rest. If it stands still for long, the lamb on its cloud drops one balloon more towards her.
+- Up here the baby kicks her legs and will not come down. No thought cloud needed: the picture says it.
+- She cannot float off the wood: the balloons only go up and down, and the edge is above her own ground. This keeps the castle shut.
+
+### The paper works
+
+![the paper works](regenboog-party/wrap.jpg)
+
+- **The paper:** today's sheet and paints (`paint` in `wonders.js`). New: everybody leaves their own print (hooves, paws, the
+  snail's line, the ball's band), and pulling the roll's end gives a clean sheet. The last sheet is the machine's paper.
+- **The machine:** a table of folded card with a crank she turns. Whatever she leads or carries onto the belt goes in and comes
+  out wrapped in that paper, in its own outline, with a bow. An animal walks on in it. A tap: it bursts open.
+- Made as one drawing over the figure's own cut-out (its outline filled with the paper, folds and a bow), so it works for every
+  figure without a drawing for each.
+- **For the table:** the monkey is wrapped up, one end of ribbon sticking out. Pull it with a finger, he spins free. Then she
+  wraps one thing to give. That thing is kept (`gear.party.present`) and is in the present at the party.
+
+## Where everything goes
+
+| Now | Then |
+| --- | --- |
+| Rainbow, parrot, drums, cubs, biscuit doors | stay |
+| Honey bear, family, bakery | on the square; its front is the way into the sweet works |
+| Gummy bear and his bowl | the big character, all over the island (`gummy.js`: colours and drawing stay, the pond goes) |
+| `lemonade.js` | stays, opens at the party |
+| `sugar.js`: alpacas, trough, sacks | the cloud wood; the sacks go to the sweet works |
+| Floss seller, both lambs, one snail | the cloud wood |
+| Paint | the paper works |
+| Monkey | the wrapping machine |
+| `chocfountain.js` | the fall in the sweet works |
+| Hopscotch, scooter, sugar birds, flamingos, birdwatcher | the square's edge, a group each |
+| Maypole | the square, from the party on, both sisters can join |
+| Slide, stair, `cake-lift.js`, `set-taart.js` | go |
+| `games.js` memory and xylophone, stamps, seesaw, gumball machine and bath, mushrooms, jellies, glitter heap, rabbit, rainbow tree, big cupcake | go from here; a thing goes only when the place that replaces it is there. Ask Oscar if one should move to another island |
+
+What hangs on them, outside the set: the hiding places and `WATCH.regenboog` in `paper.js`, the hiding places in `seek.js`, the puddles in
+`rain.js`, the story book's points in `paper.js` (`start`, `square`, `door`, `slide`, `drums`), the rainbow fruit (`likes.js`, `giant.js` and
+others eat it: another tree must give it, or it leaves the game), `t-paper-candy*`, `t-paper-loststar`, `t-paper-macarons`, `t-paper-mama`,
+`t-paper-cake*`. Look up the rainbow fruit first. The big
+cupcake is what her sister hides behind in hide-and-seek (`seek.js`): that game needs another prop here.
+
+## In what order
+
+Each step can be played, and the story can be finished after each one.
+
+1. **Two tries, in a page of their own, without decoration:** the folding cake (does it look like paper when it opens?) and the
+   chutes (can a finger do it on a phone?). Show Oscar both before going on.
+2. **The square:** flat cake, joke, bear, table. The places not yet built have their things on the table already.
+3. **The high point:** up, candle, dark, surprise, fall. Until the train is there, the cake folds up under them to bring them down.
+4. **The train.**
+5. **The sweet works, the cloud wood, the paper works,** one at a time, each with its old things going.
+6. **The bay's cubs, who hides where, the north shore.** Then `independent-playtesting`, with this plan kept away from the player.
+
+## Other ideas, if Oscar would rather
+
+- **The whole island:** a cake cut open like a doll's house, a room per floor (the castle's tower already stacks its rooms, and
+  you see it all at once); or a fair where it is always night and she switches the rides on (lovely light, no reason, and the castle
+  has a fair). `other.jpg`
+- **Up:** the bubble through the inside, longer; or a stair of the presents she wrapped.
+- **Down:** a party blower that rolls out under them (still a slide); or the cake folds up with a sigh. `down.jpg`
+- **Sweets:** a mixing pot (too near the witch and the mud kitchen); or decorating on a conveyor belt.
+- **Balloons:** drawing a floss animal in the air with a finger. **Presents:** one huge one with a smaller one in it, and so on.
+
+## Not known yet
+
+- Whether small children read the secret. If not, it still works: the bear wants help, and there is a party.
+- Whether the chutes and the folding cake feel right: step 1.
+- All numbers above are first guesses. Nothing here has been tried in the game.
