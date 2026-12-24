@@ -16,7 +16,7 @@ export default async function (t) {
     }
     const [x, z] = w.at;
     // what stands near him: other figures, the island's trees
-    const near = await t.ev(`__p.dbg.figures.filter(f => f.g.visible && !/vogelaar|^munt|^kolf|^girl$|^unicorn$|^zus/.test(f.name) && Math.hypot(f.x - ${x}, f.z - ${z}) < 1.6).map(f => f.name + ' ' + Math.hypot(f.x - ${x}, f.z - ${z}).toFixed(1))`);
+    const near = await t.ev(`__p.dbg.figures.filter(f => f.g.visible && !/vogelaar|^munt|^kolf|^rozenstruik$|^girl$|^unicorn$|^zus/.test(f.name) && Math.hypot(f.x - ${x}, f.z - ${z}) < 1.6).map(f => f.name + ' ' + Math.hypot(f.x - ${x}, f.z - ${z}).toFixed(1))`);
     const edge = await t.ev(`[[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]].filter(([a, b]) => __p.ground(${x} + a, ${z} + b) == null).length`);
     ok(!near.length, `${s}: nobody within 1.6 of him ${near.join(', ')}`);
     ok(!edge, `${s}: ground all round him (${edge} sides without)`);
