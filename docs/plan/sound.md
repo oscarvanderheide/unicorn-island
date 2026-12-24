@@ -12,14 +12,14 @@ A calm world made by hand. The players are 4 and 7. A child can play for an hour
 - **Calm, not sleepy.** Music has a pulse you could walk to, a memorable tune and flowing accompaniment. Only the lullaby may make
   somebody sleepy.
 - **Real and close by.** Things sound like what they are: wood, paper, cloth, water, straw, breath, small acoustic instruments in a
-  small room. Never a synthesiser, a game beep, a cartoon library, a slot machine or a film trailer.
+  small room. Keep the effects natural and rounded. Avoid game beeps, cartoon stings, slot machines and trailer hits.
 - **Small.** Paper people make small sounds. A giant's stomp is a big soft thump on a rug, not an explosion.
 - **Funny by timing, not by volume.** A dry little "plop" at the right moment is funnier than a loud boing.
 - **One focus in the mix.** The instruments play together as one ensemble. The whole score softens when a toy, musician or story sound needs attention.
 
 | Yes | No |
 | --- | --- |
-| nylon guitar, harp, felt piano, clarinet, flute, viola, marimba, kalimba, accordion, soft hand drum | synth pads, drones, electronic drums, big orchestra hits, bright plucks |
+| nylon guitar, harp, felt piano, clarinet, flute, viola, marimba, kalimba, accordion, soft hand drum, warm evolving synth harmony | static drones, electronic drums, big orchestra hits, bright plucks |
 | a cow at the other side of a field | a cow in your ear |
 | a wooden "tok", a paper rustle, a breath out | beeps, zaps, sparkles on everything, coin jingles |
 | a warm "hm?" or a short laugh | spoken words, baby talk, screaming, evil laughs |
@@ -29,7 +29,7 @@ Rules that already hold in this game:
 
 - **No single bright chimes as a signal.** They make you think you must pay attention to something. A reward is a soft, low, wooden or harp
   figure, and it comes seldom.
-- **No drone.** One was tried under everything and taken out.
+- **Moving harmony.** A warm ambient synthesiser follows the chords in each island score. It fades with the music and leaves the quiet moments clear.
 - **Musicians in the game play tunes that everybody knows**, not improvised chords.
 - **Waves are heard only down by the water**, not up on the grass.
 - **The game must work with the sound off.** No sound carries something that cannot also be seen.
@@ -63,7 +63,7 @@ in what format it comes. Round 1 finds that out. What follows from it:
 
 Put these at the start of every description, then the text from the tables.
 
-**Effects:** `Close, dry, natural foley recording in a small quiet room. Handmade paper-and-wood toy theatre. Soft attack, warm,
+**Effects:** `Close, dry, natural foley recording in a small quiet room. Handmade paper-and-wood toy theatre. Rounded attack, warm body, subdued treble,
 no reverb tail, no music, no voice, no synthetic or electronic sound, no background noise. One single event, then silence.`
 
 **Animals:** `Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never
@@ -74,9 +74,11 @@ alarmed. No other animals, no music, no background.`
 **Background sound:** `Very quiet, even, natural outdoor recording. Nothing stands out, nothing repeats noticeably, no music, no people,
 no traffic.`
 
-**Music:** `Quiet instrumental for a handmade paper world. A complete acoustic ensemble playing together from the first phrase, blended in a warm room.
+**Music:** `Quiet instrumental for a handmade paper world. Acoustic instruments playing together over a clearly audible bed of warm, evolving
+synthesiser chords. Let the synth swell gently with the harmony, filling the space beneath the melody. Rounded attacks, rich low mids,
+soft treble and the gentle warmth of tape.
 An instantly singable opening melody over flowing accompaniment, moving bass and gentle harmonic changes. Repeat the hook with a
-small variation, explore a contrasting phrase, then return clearly to the opening melody. Warm, unhurried, a little playful. No drum kit, no synthesiser, no pads, no vocals, no build-up, no big ending.`
+small variation, explore a contrasting phrase, then return clearly to the opening melody. Warm, unhurried, a little playful. No drum kit, no lo-fi beat, no crackle, no hiss, no static drone, no vocals, no build-up, no big ending.`
 
 A take that breaks a "no" is thrown away, not repaired. Laughter or a voice that sounds even slightly unreal is thrown away too: then
 a breath, a hum or nothing is better.
@@ -153,6 +155,10 @@ the music that is playing. Check it with a tuner after making it, and shift the 
 - **Silent on purpose**, a second or two: just before the egg cracks, before the eruption, after the star is taken off the cake, before mama appears.
 
 ## The sounds
+
+Keep the texture of the real object or animal. Soften sharp attacks and piercing upper frequencies by ear for each sound.
+Compare at matched loudness with the original, alone and over the island music. The difference should be clear on repeated taps
+while the material, movement or animal remains easy to recognise.
 
 All effects, animals, people, background sounds and notes are in **[sound-list.md](sound-list.md)**, by island, with a file name, a length and how many
 takes. What holds for all:
