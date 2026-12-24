@@ -126,7 +126,7 @@ Built from their walk round the village:
   crate by the hiding place. The picker only receives, and a thought bubble shows what they would like.
 - Every carrot and cabbage in the gardens can be pulled; the shed has wide double doors.
 - A parent reads on the playground's bench (a tap: they spy through two small holes in the newspaper); the boy makes sand towers, and goes down the slide when tapped.
-- The beach round the lawn lies a step lower: whoever walks hops up just before the edge and down just after it, so nobody stands half inside the land.
+- The beach round the lawn lies a step lower: whoever walks jumps up just before the edge and down just after it, a high clear arc with a sound for hers, so nobody stands half inside the land.
 - A tortoise lives on the fortune teller's islet; the camera stays with her over the bridge there.
 
 - **The postman's letters** (it must be clear at a glance where each letter goes, by its

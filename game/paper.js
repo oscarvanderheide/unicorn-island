@@ -9055,19 +9055,23 @@ function frame(now) {
     // (in the air the ground below only leads her gently up and down: over the castle island's terraces she jumped three
     // steps in one frame)
     const airborne = flight.alt > 0.6 && (f === girl || f === uni);
-    // (a low step with a lip, the village's beach: up from just before its edge, and over it in a little hop)
+    // (a low step with a lip, the village's beach: a real jump, up from just before its edge and down just past it)
     const walker = (f === girl || f === uni || f === zus) && f.floatY === undefined && !f.swimming && !airborne;
-    let soft = false;
+    if (f.jump && (!walker || !set.lip)) f.jump = null;
     if (walker && set.lip) {
-      const low = ground < -0.2 ? set.lip(f.x, f.z, f.y) : null;
-      if (low !== null) ground = low;
-      soft = ground > -0.4 && ground < 0.05 && f.y > -0.4 && f.y < 0.05;
-      if (soft && f.lipAt !== undefined && Math.abs(ground - f.lipAt) > 0.2 && f.walking && !f.hop && !f.hopV)
-        f.hopV = 1.9;
-      f.lipAt = ground;
+      if (f.jump) ground = f.jump.to;
+      else {
+        const low = ground < -0.2 ? set.lip(f.x, f.z, f.y) : null;
+        if (low !== null) ground = low;
+        const step = ground > -0.4 && ground < 0.05 && f.y > -0.4 && f.y < 0.05 && Math.abs(ground - f.y) > 0.2;
+        if (step && f.walking && !f.hop && !f.hopV) {
+          f.jump = { from: f.y, to: ground, t: 0 };
+          if (f === girl) sfx.hop();
+        }
+      }
     }
-    f.y += (ground - f.y) * Math.min(1, dt * (airborne ? 1.7 : ground > f.y ? (soft ? 18 : 40) : 14));
-    if (ground > f.y + 0.05 && !f.floatY && !airborne && !soft) f.y = ground - 0.05; // (up a step at once, or her feet are in it while she climbs; down softly)
+    f.y += (ground - f.y) * Math.min(1, dt * (airborne ? 1.7 : ground > f.y ? 40 : 14));
+    if (ground > f.y + 0.05 && !f.floatY && !airborne && !f.jump) f.y = ground - 0.05; // (up a step at once, or her feet are in it while she climbs; down softly)
     if (f.hopV || f.hop > 0) {
       f.hop += f.hopV * dt;
       f.hopV -= 14 * dt;
@@ -9075,6 +9079,17 @@ function frame(now) {
         f.hop = 0;
         f.hopV = 0;
       }
+    }
+    if (f.jump) {
+      // (her feet's height goes over to the new ground, late going down and early going up, with a high arc on top)
+      const j = f.jump;
+      j.t += dt;
+      const k = Math.min(1, j.t / 0.42),
+        e = j.to > j.from ? 1 - (1 - k) * (1 - k) : k * k;
+      f.y = j.from + (j.to - j.from) * e;
+      f.hop = k < 1 ? Math.sin(k * Math.PI) * 0.36 : 0;
+      f.hopV = 0;
+      if (k === 1) f.jump = null;
     }
     if (f.dive > 0) f.dive = Math.max(0, f.dive - dt);
     if (f.flossT > 0 || f.poseName === 'floss') flossing(f, dt);

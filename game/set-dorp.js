@@ -685,12 +685,12 @@ export default {
     S.floor(DECK, between(EAST.x0, EAST.x1, eastPoles[0], eastPoles.at(-1), 2.4 * K, 'x'));
     S.floor(H_SAND, SAND, 0.22);
     // the step between the beach and the green: whoever walks is up on the green already a little before its edge (and
-    // comes down only a little past it), or half their card stood inside the land. In between it hops (paper.js)
+    // comes down only a little past it), or half their card stood inside the land. In between it jumps (paper.js)
     const [ox, oz] = S.at([0, 0]);
     S.lip((x, z, y) => {
       const u = x - ox,
         w = z - oz,
-        r = y > H_SAND / 2 ? 0.27 : 0.21;
+        r = y > H_SAND / 2 ? 0.24 : 0.2;
       return [GRASS, ISLE.GRASS].some(o => edgeDist(o, u, w) < r) ? H_GRASS : null;
     });
     const riseAt = (x, z) => {
