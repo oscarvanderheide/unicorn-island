@@ -99,7 +99,7 @@ export default async function (t) {
       ok('an apple out of its crate', await until('q.afloat.includes("appel")'), JSON.stringify((await st()).afloat));
       await t.sleep(600);
       await t.shot('tmp-shots/throwin-fruit.png');
-      await drag(await thing('appel', 'water'), await at(-7.8, 0.3, 12.2));
+      await drag(await thing('appel', 'water'), await at(-6.6, 0.3, 12.3));
       await t.sleep(900);
       const f = await t.ev(`__p.toy('fruit')`);
       ok('and out again onto the grass', f.loose === 1 && !(await st()).afloat.length, f.loose);
@@ -108,6 +108,8 @@ export default async function (t) {
         await t.click(...(await at(q[0], 0.12, q[1])));
         for (let i = 0; i < 20 && !(await t.ev(`__p.toy('fruit').held`)); i++) await t.sleep(200);
         await t.sleep(500);
+        ok('in her hand', await t.ev(`!!__p.toy('fruit').held`), JSON.stringify((await st()).animals));
+        await t.shot('tmp-shots/throwin-inhand.png');
         await t.click(...(await at(-5.4, 0.02, 7.2)));
         ok(
           'held, it goes in with a tap on the water',
