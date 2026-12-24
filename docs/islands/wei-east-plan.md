@@ -80,14 +80,16 @@ camera is, one table for each direction, and between two marks everything glides
 
 | Stretch | Going east | Coming back |
 | --- | --- | --- |
-| Farm to the mouth, x 25 to 32 | From the farm's picture down to right behind her, over the heads of the boys at their football | Behind her until the camera itself is out of the rocks, then up to the farm's picture |
+| Farm to the mouth, x 22 to 32 | From the farm's picture down to right behind her, over the heads of the boys at their football | Behind her until the camera itself is out of the rocks, then up to the farm's picture |
 | The stones, x 32 to 44 | 5 steps behind her, 2.5 high: the stones ahead, the waterfall at the end | The same, the farm at the end |
 | Through the water, x 44 to 48 | Straight after her, through the opened water | The same |
 | Out in the open, x 48 to 54 | Down to 0.9 high beside her, looking as far up the mountain as it can with her feet in the picture | From the basin's picture down behind her |
 | Basin, from x 55 | `kom`: 12 steps back, the whole mountain over her | |
 
 - She turns back in the open: it swings round her. She turns back within four steps of the waterfall or at the gorge's mouth: no room
-  between the rocks, so a short dip to dark and it stands on her other side.
+  between the rocks, so a short dip to dark and it stands on her other side
+  (not where both directions have nearly the same picture). Put down somewhere by a landing or a save, it is there at once. On her way
+  from the water to the first wall it keeps east of the rock south of the arch.
 - On each ledge (`berg1`, `berg1oost`, `berg2`, `berg2w`, `berg3`, `top`) it stands 10 steps off, between her and the next way up (coming
   up over the pillars, `berg2w` goes on to the third ledge and the top: its zone holds theirs).
 - Check: `t-wei-eastfilm.mjs` (a filmstrip and every frame measured), `t-wei-ledges.mjs`; both in a 1150 x 820 window and at 750 x 313.

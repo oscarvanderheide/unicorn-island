@@ -20,7 +20,7 @@ export function eastCam(S, o) {
     [AX, AZ] = o.arch;
   // [u, yaw, dist, high, up, fov]; 'farm' and 'basin' stand for those pictures themselves
   const EAST = [
-      [25.5, 'farm'],
+      [22.0, 'farm'],
       // (over the heads of the boys at their football)
       [28.8, -0.8, 7.5, 4.9, 1.3, 32],
       [31.6, null, 5.2, 2.7, 1.3, 38],
@@ -102,7 +102,10 @@ export function eastCam(S, o) {
   const turned = (to, x) => {
     [goal, far] = [to, x];
     // (the camera stands in or behind the rocks only this near)
-    if (x > 26.5 && x < AX + 4 && !S.playing()) over();
+    // (and only if it has far to go: beside the way both lines have nearly the same picture)
+    const u = at(),
+      gap = Math.abs(read(EAST, u, x, -1).yaw - read(WEST, u, x, 1).yaw);
+    if (x > 26.5 && x < AX + 4 && gap > 1 && !S.playing()) over();
   };
   const over = () => {
     if (dipping > 0) return;

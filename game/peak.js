@@ -460,7 +460,8 @@ export function waterSlide(S, path, o) {
         to: [into[0] + 0.8, into[1] + 0.4] /* (clear of the otter, which floats further back) */,
         home: () => o.sisterDown(z)
       });
-    if (uni && !uni.away && !uni.waits) along.push({ f: uni, t: z ? -1.7 : -0.75, to: [into[0] - 0.8, into[1] - 0.55] });
+    if (uni && !uni.away && !uni.waits)
+      along.push({ f: uni, t: z ? -1.7 : -0.75, to: [into[0] - 0.8, into[1] - 0.55] });
     toy.look = from;
     S.play(toy);
     sfx.whoosh();
