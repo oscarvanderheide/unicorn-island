@@ -45,22 +45,23 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 He thinks of one thing, a cake with cherries. She bakes it at the farmhouse door and puts it on his table, and the picnic begins. No milk, no
 strawberries, no errands.
 
-## The big wooden spoon
+## The catapult
 
-It stands in the split of a tree stump between the field and the pasture, leaning back (`game/spooncatapult.js`).
+A wooden frame on four wheels between the field and the pasture (`game/catapult.js`): a long arm wound down with a rope, a bucket on its end.
 
-![the wooden spoon](wei-farm-layout-spoon.jpg)
+1. Four vegetables lie in it from the start, one of each kind. A vegetable in her hands, a tap: it goes in with the others, five at most.
+2. Empty hands, a tap: the arm flies up against its padded bar and everything in the bucket sails over the fence. The picture slides towards
+   the pasture while she stands there, so it shows where they come down. Then the arm is wound down again by itself.
+3. Each lands on a spot of its own, by chance out of a list that keeps clear of the table, the hay and the mud. The carrot sticks upright in the
+   ground, the tomato goes splat, the cabbage loses its leaves, the pumpkin bounces three times.
+4. The animal nearest to each walks to it and eats it: cows, sheep, lamb and pigs. The nearest to two eats one after the other. At night they
+   sleep, and it lies there till morning.
 
-1. A vegetable in her hands, a tap on the spoon: it lies in the bowl.
-2. A tap: she pulls the spoon down and lets go, and it flies over the fence. Quick taps while she holds it, up to three: further down, further away.
-3. The carrot sticks upright in the ground and quivers, the tomato goes splat, the cabbage loses its leaves, the pumpkin bounces three times.
-4. Whoever is nearest in the pasture runs to it and eats it.
-
-Empty it springs too. Nothing is counted, nothing can go wrong, and all of it lands in the picture from where she stands.
+Empty it goes too. Nothing is counted, and nothing can go wrong.
 
 ## More to do with the vegetables (ideas, not picked)
 
-Now: sow, water, pull, give away, soup, the spoon. Each idea is one action, and each vegetable answers in its own way.
+Now: sow, water, pull, give away, soup, the catapult. Each idea is one action, and each vegetable answers in its own way.
 
 1. **Dress the scarecrow.** A vegetable in her hands, a tap on the scarecrow: it sticks on him. Carrot nose, tomato cheeks, cabbage hair, pumpkin head; any
    order, any number. The three birds come and eat it off again, so he is always ready for the next face.
@@ -74,6 +75,6 @@ Not an egg as an ingredient: she is carrying the unicorn's egg just then.
 
 ## Tried and not tried
 
-Tried in the game: the soup, the bottle, the flute player and the animals coming to him, the spoon with every vegetable, the cake and the picnic.
+Tried in the game: the soup, the bottle, the flute player and the animals coming to him, the catapult with every vegetable, the cake and the picnic.
 Also the walk from place to place, the ewe's walk, the boat, the painter, one round of hide and seek and the climb (`tests/t-wei-way.mjs`).
 Not tried yet: the slide and the hatching film at their new place, the flight to the castle.

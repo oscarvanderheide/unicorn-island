@@ -1,9 +1,9 @@
-// What she does in the meadow's farm: ONLY=plants (every plant stands on the field's soil), spoon (the big wooden spoon:
+// What she does in the meadow's farm: ONLY=plants (every plant stands on the field's soil), catapult (the catapult:
 // SHOTS=1 for pictures), soup (a vegetable into the pan by the field), flute (the animals come out to the flute player),
 // bottle (the bottle from its table, always full), cake (the baker's cake starts the picnic)
 const O = [44.15, 1.53];
 export default async function (t) {
-  const only = process.env.ONLY || 'spoon',
+  const only = process.env.ONLY || 'catapult',
     base = process.env.SERVE ? `http://127.0.0.1:${process.env.SERVE}/game/` : t.base;
   let bad = 0;
   const ok = (v, what) => (console.log(v ? 'ok  ' : 'FAIL', what), v || bad++);
@@ -49,34 +49,32 @@ export default async function (t) {
     console.log(JSON.stringify(out));
     ok(out.length && Math.min(...out) >= 0.3, 'every vegetable at least .3 inside the field: ' + Math.min(...out));
   }
-  if (only === 'spoon') {
-    await put(23.4, -4.0);
-    const kinds = (process.env.KIND || 'wortel,tomaat,kool,pompoen').split(',');
-    for (const [i, kind] of kinds.entries()) {
-      const pulls = +(process.env.PULLS || (i % 3) + 1);
-      await take(kind);
-      await t.ev(`__p.tap('houten-lepel')`);
-      ok(await until(`__p.toy('lepel').load === '${kind}'`, 8), 'it lies in the spoon');
-      await shot(kind + '-0load');
-      await t.ev(`__p.tap('houten-lepel')`);
-      await until(`__p.toy('lepel').pulls === 1`, 8);
-      for (let n = 1; n < pulls; n++) await t.ev(`__p.tap('houten-lepel')`);
-      ok((await toy('lepel')).pulls === pulls, pulls + ' pulls');
-      await t.sleep(90);
-      await shot(kind + '-1pull');
-      ok(await until(`__p.toy('lepel').thrown === ${i + 1}`, 8), 'thrown');
-      await t.sleep(130);
-      await shot(kind + '-2fly');
-      ok(await until(`__p.toy('lepel').lying.some(q => q.state === 'lie')`, 8), 'down: ' + JSON.stringify((await toy('lepel')).lying));
-      await shot(kind + '-3down');
-      ok(await until(`__p.toy('lepel').lying.some(q => q.state === 'eat')`, 14), 'somebody comes: ' + JSON.stringify((await toy('lepel')).lying));
-      await shot(kind + '-4eat');
-      ok(await until(`__p.toy('lepel').eaten === ${i + 1}`, 8), 'eaten');
-    }
-    await t.ev(`__p.tap('houten-lepel')`);
-    ok(await until(`__p.toy('lepel').pulls === 1`, 8), 'empty it can be pulled too');
-    await until(`__p.toy('lepel').pulls === 0`, 8);
-    ok(await until(`Math.abs(__p.toy('lepel').lean - .72) < .05`, 8), 'and stands still again');
+  if (only === 'catapult') {
+    await put(23.0, -4.0);
+    const at = () => toy('katapult');
+    await shot('kata-0rest');
+    ok((await at()).load.length === 4, 'four vegetables in it from the start');
+    if (process.env.JUST === 'look') return;
+    await take('wortel');
+    await t.ev(`__p.tap('katapult')`);
+    ok(await until(`__p.toy('katapult').load.length === 5`, 8), 'hers goes in with them');
+    await t.sleep(1500);
+    await shot('kata-1load');
+    await t.ev(`__p.tap('katapult')`);
+    ok(await until(`__p.toy('katapult').thrown === 5`, 8), 'all five fly');
+    await shot('kata-2fly');
+    await t.sleep(300);
+    await shot('kata-3fly');
+    ok(await until(`__p.toy('katapult').lying.every(q => q.state !== 'fly' && q.who)`, 8), 'down, each has its eater');
+    console.log(JSON.stringify(await at()));
+    await shot('kata-4down');
+    await until(`__p.toy('katapult').lying.some(q => q.state === 'eat')`, 14);
+    await shot('kata-5eat');
+    ok(await until(`__p.toy('katapult').eaten === 5`, 40), 'all eaten: ' + JSON.stringify((await at()).lying));
+    ok(await until(`__p.toy('katapult').mode === 'rest'`, 8), 'wound down again');
+    await t.ev(`__p.tap('katapult')`);
+    ok(await until(`__p.toy('katapult').mode === 'up'`, 8), 'empty it goes too');
+    await shot('kata-6empty');
   }
   if (only === 'soup') {
     await put(22.9, -3.6);

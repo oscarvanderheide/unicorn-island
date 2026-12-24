@@ -61,7 +61,7 @@ import { kite, balloon } from './toys.js';
 import { butterfly, pig } from './critters.js';
 import { baker, painter, musician, gardener } from './folk.js';
 import { yardFeast } from './yardfeast.js';
-import { spoonCatapult } from './spooncatapult.js';
+import { catapult } from './catapult.js';
 import { shed, SHED_HALF } from './shed.js';
 import { barn, henHouse, yardFence, cart } from './farmstead.js';
 import { well, farm, scarecrow } from './farm.js';
@@ -1445,8 +1445,8 @@ export default {
       }),
       crow = scarecrow(S, 15.7, G(15.7, -13.0), -13.0),
       thePot = soupPot(S, { at: STOVE, y: G(...STOVE), farm: moestuin });
-    const LEPEL = [25.2, -5.0];
-    laid.push(blob(15.7, -6.5, 1.9, 1.8, 612, 24, 0.05), blob(...STOVE, 0.9, 0.5, 613, 16, 0), blob(...LEPEL, 0.7, 0.5, 614, 16, 0));
+    const KATAPULT = [25.0, -5.0];
+    laid.push(blob(15.7, -6.5, 1.9, 1.8, 612, 24, 0.05), blob(...STOVE, 0.9, 0.5, 613, 16, 0), blob(...KATAPULT, 1.3, 0.65, 614, 16, 0));
     // the gardener dozes in his wheelbarrow at the end of his rows (from the village: Oscar, 2026-12-22, "probably
     // better off in the farm area in meadow"). A tap or a full can wakes him
     folk.tuinman = gardener(S, BARROW[0], BARROW[1], moestuin);
@@ -1467,16 +1467,41 @@ export default {
         () => S.sfx.peep()
       )
     );
-    // the big wooden spoon in its stump between the field and the pasture: a vegetable in it flies over the fence, and
-    // whoever is nearest in there runs and eats it (spooncatapult.js)
-    const lepel = spoonCatapult(S, {
-      at: LEPEL,
-      y: G(...LEPEL),
+    // the catapult between the field and the pasture (catapult.js): its vegetables come down on these spots, clear of the
+    // bottle's table, the hay and the mud, and whoever is nearest in there walks to each and eats it
+    const katapult = catapult(S, {
+      at: KATAPULT,
+      y: G(...KATAPULT),
+      root,
       farm: moestuin,
-      eaters: () =>
-        [field.piglet, field.piglet2, field.kalf, field.koe].filter(
-          q => !q.f.perched && !q.f.away && !q.joke?.state?.().phase && !calfBottle.still(q.f)
-        )
+      spots: [
+        [28.3, -3.5],
+        [28.4, -4.9],
+        [28.2, -6.4],
+        [29.7, -5.6],
+        [30.2, -6.4],
+        [31.2, -5.6],
+        [31.5, -7.0],
+        [31.6, -8.3],
+        [31.7, -3.6],
+        [32.8, -6.6],
+        [33.2, -3.9]
+      ],
+      eaters: () => {
+        // (at night they sleep)
+        if (S.eve() > 0.5) return [];
+        const [ox, oz] = S.at([0, 0]);
+        return [field.piglet, field.piglet2, field.kalf, field.koe, herd.schaap, herd.schaap2, herd.lam, herd.varken].filter(
+          q =>
+            !q.f.perched &&
+            !q.f.away &&
+            inPoly(PASTURE, q.f.x - ox, q.f.z - oz) &&
+            !q.state?.().friend &&
+            !q.busy?.() &&
+            !q.joke?.state?.().phase &&
+            !calfBottle.still(q.f)
+        );
+      }
     });
     // the long table in the yard and its picnic (yardfeast.js, docs/islands/wei-farm-picnic-plan.md, step one)
     const feast = yardFeast(S, {
@@ -2040,7 +2065,7 @@ export default {
         stepFieldFolk(dt, calfBottle.still);
         bakery.step(e);
         stable.step(e);
-        lepel.step(e);
+        katapult.step(e);
         moestuin.step(e);
         crow.step(e);
         thePot.step(e);
@@ -2090,7 +2115,7 @@ export default {
       },
       toys: {
         schuur: stable,
-        lepel,
+        katapult,
         moestuin,
         vogelverschrikker: crow,
         soeppan: thePot,
