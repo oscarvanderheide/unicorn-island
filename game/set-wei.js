@@ -56,7 +56,7 @@ import { fluff, movers } from './walkfx.js';
 import { bunnyHill, hillRise, HILL } from './bunnyhill.js';
 import { leafPiles } from './leafpile.js';
 import { CORN, fieldGate, lostLamb, ewePath } from './corn.js';
-import { cobs, bottle, milkTable, hayRack, bale, rollable, BALE_END, cornHens, cornBunny } from './farmbits.js';
+import { cobs, bottle, milkTable, bale, rollable, BALE_END, cornHens, cornBunny } from './farmbits.js';
 import { kite, balloon } from './toys.js';
 import { butterfly, pig } from './critters.js';
 import { baker, painter, musician, gardener } from './folk.js';
@@ -1304,9 +1304,9 @@ export default {
     crop.build();
     // the field's own ground: a darker, furrowed green under the corn
     root.add(slab(CORNP, H_GRASS + 0.006, 0.004, paper('#9fae5c'), paper('#9fae5c')));
-    // the hay: two rolled bales by the farmhouse, which she can push (farmbits.js), and a loose heap of it in the yard
-    // by the rabbits' hill
-    const HAY = [24.3, 6.7];
+    // the hay: two rolled bales by the farmhouse, which she can push (farmbits.js), and a loose heap of it in the pasture,
+    // where the cow walks
+    const HAY = [29.8, -8.0];
     const yardBales = [
       [31.6, -16.6],
       [30.8, -15.9]
@@ -1352,22 +1352,12 @@ export default {
       });
       return roll;
     });
-    // the yard, a loose heap of hay to run through: the straw flies up and comes down wherever it will, like the forest's
-    // leaves (leafpile.js). And west of it the rabbits' hill with its holes (bunnyhill.js)
-    const yard = (x, z) =>
-      x > 22.5 &&
-      x < 26.1 &&
-      z > 4.6 &&
-      z < 8.6 &&
-      inPoly(GRASS0, x, z) &&
-      edgeDist(GRASS0, x, z) > 0.8 &&
-      Math.hypot(x - HOUSE[0], z - HOUSE[1]) > 1.8 &&
-      !(x > TABLE[0] - 4.2 && x < TABLE[0] + 2.6 && Math.abs(z - TABLE[1]) < 1.6) &&
-      Math.hypot(x - TRAMP[0], z - TRAMP[1]) > 1.3 &&
-      Math.hypot(x - BALLOON[0], z - BALLOON[1]) > 1.3 &&
-      !inPoly(PASTURE, x, z) &&
-      edgeDist(PASTURE, x, z) > 0.4;
-    const hay = leafPiles(S, [[HAY[0], HAY[1], 120, 1.35]], G, yard, {
+    // the cow's hay, loose on the ground to run through: the straw flies up and comes down wherever it will in the pasture,
+    // like the forest's leaves (leafpile.js); not into the mud, the shed's front or the milk table. And south-east of the
+    // farm the rabbits' hill with its holes (bunnyhill.js)
+    const strewn = (x, z) =>
+      x < 33 && inPoly(PASTURE, x, z) && edgeDist(PASTURE, x, z) > 0.35 && Math.hypot(x - 30.0, z + 3.9) > 0.8;
+    const hay = leafPiles(S, [[HAY[0], HAY[1], 120, 1.35]], G, strewn, {
       shape: [
         [-0.1, -0.011],
         [0.09, -0.012],
@@ -1380,20 +1370,18 @@ export default {
     });
     const rabbits = bunnyHill(S, root, G);
     // the farm's small things to do (farmbits.js): ripe cobs at the corn's edges (near the bridge, at the clearing and
-    // facing the ewe's patch), the calf's bottle on its table in the pasture, a round bale up on the knoll that rolls down
-    // through the hay, and in the corn the hen on her nest and the shy rabbit
+    // facing the ewe's patch), the calf's bottle on its table in the pasture, a round bale that rolls, and in the corn the hen on her nest and the shy rabbit
     const corncobs = cobs(S, [
       [-7.5, 1.3, 0.86],
       [-4.4, -1.8, 0.8],
       [3.35, -2.3, 0.84],
       [3.2, 2.0, 0.9]
     ]);
-    // (the little table in the pasture with the calf's bottle on it, and the cow's hay)
+    // (the little table in the pasture with the calf's bottle on it)
     const MILKTABLE = [30.0, -3.9];
-    hayRack(S, [30.0, -8.0]);
     const calfBottle = bottle(S, [...MILKTABLE, milkTable(S, root, MILKTABLE, G(...MILKTABLE))], field.kalf);
     // (the bale: straw for under the strawberries, at the back of the field)
-    const rollBale = bale(S, [22.3, -14.2], { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
+    const rollBale = bale(S, [22.3, -14.2]);
     // by the bridge, before the corn: somebody who holds up a stalk of it (cornprop.js)
     const prop = cornProp(S, [-11.7, -0.45], corn);
     const hens = cornHens(S, NEST, corn);
@@ -2247,7 +2235,7 @@ export default {
         sheep: [31.8, -1.6],
         hill: [KNOLL[0] - 0.4, KNOLL[1] + 0.6],
         bakery: [HOUSE[0], HOUSE[1] + 2.0],
-        hay: [HAY[0], HAY[1] + 1.3],
+        hay: [HAY[0] + 1.3, HAY[1] + 0.5],
         trampoline: [TRAMP[0], TRAMP[1] + 1.7],
         cows: [28.6, -1.6],
         south: [19.5, 9.1],

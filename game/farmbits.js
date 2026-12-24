@@ -7,9 +7,8 @@
 //             hens, the cow and her calf, the sheep and the rabbits love them: likes.js). On its stalk a cob grows again
 //   bottle    the calf's milk bottle stands on a little table in the pasture: she takes it, taps the calf or anybody else,
 //             and they drink from it. It is always full. A tap on her puts it back on the table
-//   bale      a round bale on the windy knoll: a push and it rolls down the slope, faster and faster, and stops where the
-//             farm levels out (through the hay heap: a puff of hay). Pushed again on the level it rolls on a little; next
-//             time she comes to the meadow it is back up on the knoll
+//   bale      a round bale: a push and it rolls, faster and faster down a slope, and stops where the ground levels out.
+//             Pushed again on the level it rolls on a little; next time she comes to the meadow it is back in its place
 //   hens      a hen on her nest in a hollow in the corn, her chicks about her. Walk close and the chicks scatter peeping and
 //             the hen stands up clucking; then they gather back. Before she is close, a cluck and a shiver of the stalks
 //   bunny     a rabbit hides in the corn with only its ears up. Walk close and it hops off to its next hiding place, and
@@ -194,50 +193,6 @@ export function milkTable(S, root, [x, z], y) {
   box(x, z, 1.2, 0.44, top, 0.07, plank);
   S.wall(x, z, 0.6, 0.22);
   return top;
-}
-const HAY = {
-  w: 150,
-  h: 100,
-  frames: 1,
-  size: 0.62,
-  thing: true,
-  draw(g) {
-    piece(g, '#e3c461', E(75, 44, 56, 30));
-    piece(g, '#f0d77a', E(52, 36, 30, 20), 0.5);
-    piece(g, '#e8cc6e', E(98, 38, 28, 18), 0.5);
-    for (const [x, y, a, b] of [
-      [40, 20, 30, 8],
-      [74, 16, 78, 4],
-      [108, 22, 122, 10]
-    ])
-      piece(g, '#cfae4c', C(x, y + 10, a, b, 2.5), 0.3);
-    piece(
-      g,
-      '#b98d5e',
-      P([
-        [14, 48],
-        [136, 48],
-        [122, 84],
-        [28, 84]
-      ])
-    );
-    piece(g, '#8a5a36', C(32, 82, 26, 94, 5), 0.4);
-    piece(g, '#8a5a36', C(118, 82, 124, 94, 5), 0.4);
-    line(g, '#8a5a36', 2.5, [
-      [18, 64],
-      [132, 64]
-    ]);
-  }
-};
-/** the cow's hay in its trough: a rustle when tapped */
-export function hayRack(S, at) {
-  const rack = S.figure('hooibak', HAY);
-  [rack.x, rack.z] = S.at(at);
-  S.solid({ x: at[0], z: at[1], r: 0.3 });
-  rack.onTap = () => {
-    rack.hopV = 1.4;
-    S.sfx.rustle();
-  };
 }
 const VOICE = {
   koe: 'moo',
@@ -514,10 +469,9 @@ export const BALE_END = {
   }
 };
 /** a rolled bale (any figure drawn as BALE_END) that can be pushed: a tap and she walks round and shoves it; downhill it
- *  gathers speed, on the level it rolls a little way. home: [x, z] (the set's measure); hay: [x, z, r] a heap it may roll
- *  through, onHay() when it does; set: this set's name; wobble(): a shiver on top of the roll (hide and seek). Back home
+ *  gathers speed, on the level it rolls a little way. home: [x, z] (the set's measure); set: this set's name; wobble(): a shiver on top of the roll (hide and seek). Back home
  *  the next time she comes to the island. Gives back { push(), atHome(), moving(), state(), step({ dt }) } */
-export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wobble = null, radius = null } = {}) {
+export function rollable(S, f, home, { set = 'wei', wobble = null, radius = null } = {}) {
   const { girl, sfx } = S,
     R = f.H * 0.49,
     // (how near she may stand: hide and seek gives its own, so her sister's crouching spot stays outside it)
@@ -532,9 +486,7 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
     vz = 0,
     turn = 0,
     rolls = 0,
-    puffed = 0,
     away = false,
-    inHay = false,
     why = '',
     rumble = 0;
   const atHome = () => Math.hypot(x - home[0], z - home[1]) < 0.1;
@@ -607,7 +559,7 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
       vz = az;
     },
     moving: () => Math.hypot(vx, vz) > 0.001,
-    state: () => ({ at: [x, z], v: Math.hypot(vx, vz), rolls, puffed, why, home: atHome() }),
+    state: () => ({ at: [x, z], v: Math.hypot(vx, vz), rolls, why, home: atHome() }),
     step({ dt }) {
       // (its height, once the island's floor is there to ask)
       if (f.floatY === undefined || atHome()) put();
@@ -655,18 +607,6 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
         rumble = clamp(0.55 / nv, 0.3, 0.6);
         sfx.baleRoll(Math.min(1, 0.4 + nv * 0.4));
       }
-      if (hay && Math.hypot(x - hay[0], z - hay[1]) < hay[2] && nv > 0.6) {
-        // through the hay heap: a puff of hay, and it slows right down
-        if (!inHay) {
-          puffed++;
-          S.confetti(f.x, f.y + 0.4, f.z, ['#f0d77a', '#e3c461', '#cfae4c'], 18, undefined, 2.2);
-          onHay?.();
-          sfx.swish?.(2);
-        }
-        inHay = true;
-        vx *= 0.9;
-        vz *= 0.9;
-      } else inHay = false;
     }
   };
 }
