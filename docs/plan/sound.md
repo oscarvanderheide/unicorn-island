@@ -74,8 +74,9 @@ alarmed. No other animals, no music, no background.`
 **Background sound:** `Very quiet, even, natural outdoor recording. Nothing stands out, nothing repeats noticeably, no music, no people,
 no traffic.`
 
-**Music:** `Quiet instrumental for a handmade paper world. Acoustic instruments playing together over a clearly audible bed of warm, evolving
-synthesiser chords. Let the synth swell gently with the harmony, filling the space beneath the melody. Rounded attacks, rich low mids,
+**Music:** `Quiet instrumental for a handmade paper world. Acoustic instruments playing together in the foreground. A quiet, warm synthesiser layer sits
+well behind them at a steady level. Sustain shared notes across chord changes and overlap the moving voices smoothly. No swells,
+pulsing or fresh attacks at chord changes. Rounded attacks, rich low mids,
 soft treble and the gentle warmth of tape.
 An instantly singable opening melody over flowing accompaniment, moving bass and gentle harmonic changes. Repeat the hook with a
 small variation, explore a contrasting phrase, then return clearly to the opening melody. Warm, unhurried, a little playful. No drum kit, no lo-fi beat, no crackle, no hiss, no static drone, no vocals, no build-up, no big ending.`
@@ -126,12 +127,12 @@ the music that is playing. Check it with a tuner after making it, and shift the 
 
 | File | Where | When | Description (after the style line) |
 | --- | --- | --- | --- |
-| `dorp` | the village, her house, the shop | first | Morning in a small village where everybody knows you. A lilting nylon guitar refrain over rolling fingerpicking and soft plucked double bass, with melodica doubling the tune and shaker keeping a light pulse. C major, 92 bpm. Cheerful, nothing has to be done today. |
+| `dorp` | the village, her house, the shop | first | Morning in a small village where everybody knows you. A lilting nylon guitar refrain over rolling fingerpicking and soft plucked double bass, with melodica doubling the tune and shaker keeping a light pulse. C major, around 64 bpm. Cheerful, nothing has to be done today. |
 | `bos` | the forest by day, witch, cabin, treehouse | first | Wondering what is behind the next tree. A winding low clarinet tune over flowing nylon guitar, with kalimba woven into the pulse and an occasional wooden knock. D minor on white notes, 72 bpm. Curious and cosy, slightly mysterious, never threatening. |
 | `bos-nacht` | the forest by night with the lantern | then | The same wood by night, and it is magical. Soft celesta melody over a flowing low viola line with kalimba woven into the accompaniment. A minor, 60 bpm. Tiptoeing, eyes wide open, safe. |
 | `wei` | the meadow: corn and farm | first | Pottering about on a friendly farm in the sun. Two acoustic guitars, a soft fiddle, a little harmonium, foot tapping on a wooden floor. G on white notes, 88 bpm. Loose and good-humoured. |
 | `berg` | the gorge and the mountain | then | Climbing, and the world gets bigger. Low flute, warm horn far away, guitar in slow steps, a few strings. C major, 66 bpm. Wide, brave and quiet. Holds the first five notes of the unicorn's tune. |
-| `strand` | the beach | first | A long day by the sea. A long singing woodwind melody over gently rolling nylon guitar and ukulele, supported by soft marimba and brushed hand drum. F on white notes, 76 bpm. Lazy and sunny, a little swing. No steel drums, no party. |
+| `strand` | the beach | first | A long day by the sea. A long singing woodwind melody over gently rolling nylon guitar and ukulele, supported by soft marimba and brushed hand drum. F on white notes, around 56 bpm. Lazy and sunny, a little swing. No steel drums, no party. |
 | `regenboog` | candy island before the party (provisional) | last | Somebody is secretly preparing something. Tiptoeing pizzicato, bassoon, toy piano, a soft triangle now and then. C major, slow waltz, 104 bpm. Mischievous, holding back a giggle. |
 | `regenboog-feest` | candy island from the surprise on (provisional) | last | The same waltz, now everybody plays. Accordion, clarinet, toy piano, hand claps, small brass. C major, 120 bpm. A handmade fairground: joyful, warm, not loud. |
 | `kasteel` | the castle's gardens and rooms | first | Gardens asleep in the mist. Harp, viola, wooden recorder, a hint of an old court dance. A minor moving to C major, 66 bpm. Old, beautiful, a bit solemn, patient. It must leave room to think. |
@@ -157,7 +158,7 @@ the music that is playing. Check it with a tuner after making it, and shift the 
 ## The sounds
 
 Keep the texture of the real object or animal. Soften sharp attacks and piercing upper frequencies by ear for each sound.
-Compare at matched loudness with the original, alone and over the island music. The difference should be clear on repeated taps
+Compare at matched loudness with the original, alone and over the island music. Use the Warm versions of the foal, grass step, hop and harp reward as references for treble and attack. The difference should be clear on repeated taps
 while the material, movement or animal remains easy to recognise.
 
 All effects, animals, people, background sounds and notes are in **[sound-list.md](sound-list.md)**, by island, with a file name, a length and how many
