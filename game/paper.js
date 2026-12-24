@@ -66,7 +66,7 @@ import { piece, line, S as S2 } from './cut.js';
 import { seatSheet } from './seats.js';
 import { umbrellaTree, pineTree } from './flowercards.js';
 import { uniPet } from './unipet.js';
-import { SNORKEL, TAILFIN } from './gear.js';
+import { TAILFIN } from './gear.js';
 import { PROPS, PEOPLE } from './people.js';
 import { ANIMALS2 } from './animals2.js';
 import { ANIMALS } from './animals.js';
@@ -2084,11 +2084,11 @@ function makeFigure(name, spec0) {
   const tex = (view, i, ps = poseOf(i), eyes = fig.eyes, spread = fig.spread) => {
     // (a unicorn whose paper wings beat is drawn without her folded wing: `bare`, figures.js)
     const bare = !kid && spread && fig.spec && fig.spec.bare;
-    const key = kid ? `${view}|${ps}|${i}|${eyes}` : `${view}|${i}${bare ? '|bare' : ''}`;
+    const key = kid ? `${view}|${ps}|${i}|${eyes}|${fig.masked ?? ''}` : `${view}|${i}${bare ? '|bare' : ''}`;
     let t = cache.get(key);
     if (!t) {
       // (drawn when first shown: what it is made of is taken now, as she may change clothes or become her sister later)
-      const [w1, h1, kid1, wear1, dv] = [w, h, kid, fig.wear, (bare && bare[view]) || views[view] || views.side];
+      const [w1, h1, kid1, wear1, dv] = [w, h, kid, fig.masked != null ? { ...fig.wear, duik: fig.masked } : fig.wear, (bare && bare[view]) || views[view] || views.side];
       t = lazyTex(() =>
         cutout(
           w1,
@@ -2465,45 +2465,20 @@ function stepFin(dt) {
     confetti(fin.x, SEA_H + 0.05, fin.z + 0.1, ['#8fc3cc', '#f6efe2', '#7fbcc0'], 8, undefined, 1.8);
   }
 }
-/* the mask and snorkel she wears while she swims: a card of its own on her face */
-const mask = makeFigure('snorkel', SNORKEL);
-mask.thing = true;
-// (worn on her face: it belongs on her card, watch.js)
-mask.with = girl;
-mask.g.visible = false;
+/* the mask and snorkel she wears while she swims and dives: drawn on her head itself (kids.js, goggles), so they go with it
+   however she lies or turns */
 let bubble = 0;
 function stepMask(dt) {
   const diving = !!(playing && playing.mask); // (the dive under the pier: a toy that wants her mask on, set-duik.js)
   const fl = girl.swimming ? floorAt(girl.x, girl.z, girl) || {} : {};
-  mask.g.visible =
-    diving || (!!girl.swimming && gear.snorkel && !playing && girl.view !== 'back' && !fl.open && !fl.sea); // (no mask out at sea either: her mermaid tail is how she swims there)
-  if (!mask.g.visible) return; // (no mask in a bathing place, nor before she has found it)
-  girl.g.updateMatrixWorld(true);
-  const top = girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).top);
-  const k = girl.H / 1.2;
-  mask.g.scale.setScalar(k); // (as big as her face: Fenna's is bigger)
-  if (diving) {
-    // she lies along the water: the mask goes with her head, turned as she is (lean turns her about her feet)
-    const a = girl.lean || 0,
-      ux = -Math.sin(a),
-      uy = Math.cos(a),
-      d = (0.21 + 0.51 * 0.72) * k,
-      f = girl.face * 0.07 * k;
-    mask.x = top.x - ux * d + uy * f;
-    mask.z = top.z + 0.04;
-    mask.floatY = mask.y = top.y - uy * d + ux * f + (playing.maskUp || 0); // (maskUp: on its way down onto her face)
-    mask.face = girl.face;
-    mask.lean = a;
-    return;
-  }
-  mask.lean = 0;
-  mask.x = top.x + (girl.view === 'side' ? girl.face * 0.07 * k : 0);
-  mask.z = top.z + (girl.view === 'back' ? -0.03 : 0.04);
-  mask.floatY = mask.y = top.y - (0.21 + 0.51 * 0.72) * k;
-  mask.face = girl.view === 'side' ? girl.face : 1;
+  const on = diving || (!!girl.swimming && gear.snorkel && !playing && !fl.open && !fl.sea); // (no mask out at sea either: her mermaid tail is how she swims there)
+  // (`maskUp`, 0.5 to 0: she is pulling it down over her head, in a few held steps)
+  girl.masked = on ? Math.ceil(((diving && playing.maskUp) || 0) * 8) * 11 : null;
+  if (!on || diving) return; // (no mask in a bathing place, nor before she has found it)
   bubble -= dt;
   if (bubble <= 0 && girl.walking) {
     bubble = 0.55;
+    const top = girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).top);
     confetti(top.x, top.y - 0.45, top.z + 0.1, ['#f6efe2', '#cfeaf0'], 2, undefined, 0.9, true);
   }
 }
@@ -6185,9 +6160,12 @@ function seaAt(x, z) {
   }
   return { h: SEA_H, set: near, swim: true, open: false, wade: 0, sea: true };
 }
-// the crawl (Oscar, 2026-12-22: "we also need swimming motion in the water"): how far over she lies on the water, seen from
-// the side, and how much higher she comes than when she treads water (from the side, from the front)
-const SWIM = { lean: 1.12, up: 0.22, upFront: 0.1 };
+// the crawl: how far over she lies on the water, seen from the side, and how much higher she comes than when she treads
+// water (from the side, from the front)
+const SWIM = { lean: 1.32, up: 0.08, upFront: 0.07 };
+/** how far a girl's card goes down in deep water: to just under her neck, each sister by her own height. That is where her
+ *  shoulders are, so she also leans over about them and they stay at the surface */
+const afloat = f => ((f.h - KID[f.kid].neck - 10) / f.h) * f.H;
 /** she swims: moving through a bathing water's deep part she does the crawl (kids.js, the pose 'swim'): from the side her card
  *  lies along the water, from the front and the back it stays up and her arms go round. Still again, she treads water */
 function stroke(f, deep, dt) {
@@ -6202,20 +6180,23 @@ function stroke(f, deep, dt) {
   if (playing) {
     // (a toy has her now: it leans her itself)
     f.stroking = false;
-    f.lean = f.strokeUp = 0;
+    f.lean = f.over = f.strokeUp = 0;
     return;
   }
-  f.lean = (f.lean || 0) + ((go && side ? -f.face * SWIM.lean : 0) - (f.lean || 0)) * ease;
+  // (she turns round with her drawing, at once: eased through, she lay on her back for a moment)
+  f.over = (f.over || 0) + ((go && side ? SWIM.lean : 0) - (f.over || 0)) * ease;
+  if (side) f.overTo = f.mesh.scale.x < 0 ? -1 : 1;
+  f.lean = -(f.overTo || 1) * f.over;
   f.strokeUp = (f.strokeUp || 0) + ((go ? (side ? SWIM.up : SWIM.upFront) : 0) - (f.strokeUp || 0)) * ease;
   if (!go && Math.abs(f.lean) < 0.02 && f.strokeUp < 0.01) {
-    f.lean = f.strokeUp = 0;
+    f.lean = f.over = f.strokeUp = 0;
     f.stroking = false;
   }
   // her feet kick up a little water
   f.wake = go ? (f.wake || 0) + dt : 0;
   if (f.wake > 0.32) {
     f.wake = 0;
-    confetti(f.x - f.dirX * 0.62, f.y + 0.06, f.z - f.dirZ * 0.4 + 0.06, ['#f6efe2', '#eaf7f4'], 3, undefined, 1.3);
+    confetti(f.x - f.dirX * f.H * 0.45, f.y + 0.06, f.z - f.dirZ * 0.4 + 0.06, ['#f6efe2', '#eaf7f4'], 3, undefined, 1.3);
   }
 }
 /** how far out into a water with a sandy shelf (x, z) lies: 0 at the land's edge, 1 from `d` out */
@@ -9047,7 +9028,7 @@ function frame(now) {
       // (how far in she is, 0 at the shore to 1, where a water has a sandy shelf)
       const deep = wet && fl.shelf ? shelfDeep(fl.shelf, f.x, f.z) : 1;
       // (riding, she is as far down as her unicorn: else she sat in the air above it while it swam)
-      const down = f === girl && ride.on ? uni.swimY || 0 : wet ? (fl.wade || (f === uni ? 0.34 : 0.5)) * deep : 0;
+      const down = f === girl && ride.on ? uni.swimY || 0 : wet ? (fl.wade || (f === uni ? 0.34 : afloat(f))) * deep : 0;
       f.swimY = (f.swimY || 0) + (down - (f.swimY || 0)) * Math.min(1, dt * 9);
       // (off a sandy shore she walks in and out, deeper with each step: no jump, no splash. Oscar, 2026-12-04: "som sort of
       // jumping animation and sound and splatter. its weird. we should like gradually enter the water")

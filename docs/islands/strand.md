@@ -40,7 +40,7 @@ Later, when the witch has asked for it:
 
 ## Just to play
 
-- **Swimming:** the crawl, the raft that tips, the diving board, the big duck, the child in the ring to tow along.
+- **Swimming:** the crawl (her body lies along the water, half under, her head up; both sisters in to their shoulders), the raft that tips, the diving board, the big duck, the child in the ring to tow along.
 - Digging anywhere (a crab, a sock, a coin), building the sandcastle, jumping it flat.
 - The seal's ball, the frisbee, the kite, dancing at the bar, five scoops of ice cream, the lifeguard and her whistle.
 - On the jetty: fishing, the crab boy, the three mermaids. Captain Ko's ship with the wheel and the cannon.

@@ -16,12 +16,12 @@ export const SNORKEL = {
   size: 0.72,
   thing: true,
   draw(g) {
-    piece(g, '#f2b56b', C(92, 100, 92, 34, 6.5));
-    piece(g, '#f2b56b', C(92, 100, 74, 108, 6));
-    piece(g, '#e98f8f', C(92, 34, 92, 22, 8.5), 0.5); // the tube, its bend to her mouth, its red top
+    piece(g, '#ef7d57', C(92, 100, 92, 34, 6.5));
+    piece(g, '#ef7d57', C(92, 100, 74, 108, 6));
+    piece(g, '#fbf3e6', C(92, 34, 92, 22, 8.5), 0.5); // the tube, its bend to her mouth, its white top
     piece(
       g,
-      '#5f9fae',
+      '#4f93a5',
       P([
         [16, 62],
         [26, 52],

@@ -413,6 +413,8 @@ const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
 /** how many drawings she lies back in ('lig'), and how many her blanket comes up in ('bedL0' .. 'bedL19', then 'bedL') */
 export const LIG = 20,
   QUILTS = 20;
+// swimming seen from the side, how far her head is turned back up from her body, which lies along the water
+const HEAD_UP = 0.8;
 function rig(o, view, pose, f) {
   const s =
       f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
@@ -639,8 +641,16 @@ function rig(o, view, pose, f) {
       const a = (f / WALK) * TAU,
         k = Math.sin(a * 2) * 9,
         L2 = A * 1.08;
-      r.handN = [cx + 8 + Math.sin(a) * L2, sh - Math.cos(a) * L2];
-      r.handF = [cx - 4 - Math.sin(a) * L2, sh + Math.cos(a) * L2];
+      r.shN = [cx + 3, sh];
+      r.shF = [cx - 5, sh];
+      r.handN = [cx + 3 + Math.sin(a) * L2, sh - Math.cos(a) * L2];
+      r.handF = [cx - 5 - Math.sin(a) * L2, sh + Math.cos(a) * L2];
+      // (her head up out of the water, looking where she goes: turned back about her neck, `head`)
+      const px = cx + 2,
+        py = o.neck - 6,
+        c = Math.cos(HEAD_UP),
+        n = Math.sin(HEAD_UP);
+      r.head = { px, py, to: ([x, y]) => [px + (x - px) * c + (y - py) * n, py - (x - px) * n + (y - py) * c] };
       r.footN = [cx + 6 + k, o.foot + 2];
       r.footF = [cx - 6 - k, o.foot + 2];
     }
@@ -735,6 +745,16 @@ function rig(o, view, pose, f) {
   }
   return r;
 }
+/** what is drawn on her head goes with it when it is turned (`head`: swimming, she looks up) */
+function onHead(g, R, draw) {
+  if (!R.head) return draw();
+  g.save();
+  g.translate(R.head.px, R.head.py);
+  g.rotate(-HEAD_UP);
+  g.translate(-R.head.px, -R.head.py);
+  draw();
+  g.restore();
+}
 /** points on her card (drawing units, y down): `hand` holds a thread or a toy, `hold` is between her two hands,
  *  `top` is the top of her head, `seat` is where she sits */
 export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
@@ -747,6 +767,7 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
     return { hand, hold: hand, top, seat };
   }
   if (r.hinge) return { hand: r.at.near, hold: r.at.far, top: r.hinge.to(top), seat };
+  if (r.head) top.splice(0, 2, ...r.head.to(top));
   if (view === 'side' && spadeAngle[pose]) return { hand: r.handN, hold: r.handF, top, seat };
   if (view === 'side')
     return { hand: r.handN, hold: [(r.handN[0] + r.handF[0]) / 2 + 6, (r.handN[1] + r.handF[1]) / 2], top, seat };
@@ -2165,6 +2186,7 @@ function kidSide(g, o, R, wear, eyes) {
   if (wear.dress === 'verband') {
     bandages(g, o, R, wear, eyes, true, false);
     if (wear.lik) licked(g, o, R.cx + 4, o.headY, o.head, true);
+    if (wear.duik != null) goggles(g, o, R.cx, 'side', eyes, wear.duik);
     return;
   }
   const { cx, sh } = R,
@@ -2226,7 +2248,7 @@ function kidSide(g, o, R, wear, eyes) {
     piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8));
     if (boy) sleeve(g, dress2(o, wear), R.shF, R.handF);
   }
-  hairSideBehind(g, ho, R);
+  onHead(g, R, () => hairSideBehind(g, ho, R));
   if (!R.toe && !R.over) nearLeg();
   dress(g, o, cx, wear);
   if (!o.boy || on) collar(g, o, cx);
@@ -2257,7 +2279,13 @@ function kidSide(g, o, R, wear, eyes) {
     if (on) piece(g, o.skin, E(...R.handN, 6, 6), 0.4);
     if (boy) sleeve(g, sc, R.shN, R.elbowN || R.handN);
   }
-  // head: the hair behind, the face, then the hair on top with a fringe (and the clip)
+  onHead(g, R, () => headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }));
+}
+/** her head seen from the side: the hair behind, the face, then the hair on top with a fringe (and the clip) */
+function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
+  const { cx } = R,
+    hy = o.headY,
+    r = o.head;
   hairSideBack(g, ho, R);
   piece(g, o.skin, E(cx + 4, hy, r, r - 1));
   hairSideTop(g, ho, R);
@@ -2291,7 +2319,8 @@ function kidSide(g, o, R, wear, eyes) {
     chinArm(g, sk, sk2, R.shN, R.elbowN, R.handN);
     if (boy) sleeve(g, sc, R.shN, R.elbowN);
   } else smile(g, cx + 20, hy + 18, 0.35, Math.PI - 0.5, wear.baard ? '#4a2320' : o.mouth);
-  if (o.bril)
+  if (wear.duik != null) goggles(g, o, cx, 'side', eyes, wear.duik);
+  else if (o.bril)
     glasses(g, [[cx + 28, hy + 6]], 7.5, 10, [
       [
         [cx + 21, hy + 3],
@@ -2303,11 +2332,89 @@ function kidSide(g, o, R, wear, eyes) {
       ]
     ]);
 }
+/** her diving mask and snorkel, drawn on her head itself, so they sit right in every pose (`wear.duik`: how far the mask
+ *  still is above her eyes, 0 when it is on; paper.js, stepMask). The mask is over her eyes, its strap round the back of her
+ *  hair, the tube goes from her mouth up beside her head */
+function goggles(g, o, cx, view, eyes, up) {
+  const r = o.head,
+    hy = o.headY - up,
+    RIM = '#4f93a5',
+    STRAP = '#3d7889',
+    LENS = '#d3eef2',
+    pane = (x0, x1, y0, y1, q) =>
+      P([
+        [x0 + q, y0],
+        [x1 - q, y0],
+        [x1, y0 + q],
+        [x1, y1 - q],
+        [x1 - q, y1],
+        [x0 + q, y1],
+        [x0, y1 - q],
+        [x0, y0 + q]
+      ]),
+    tube = pts => {
+      piece(g, '#ef7d57', U(...pts.slice(1).map((p, i) => C(...pts[i], ...p, 4.2))), 0.6);
+      const [x, y] = pts.at(-1),
+        [a, b] = pts.at(-2),
+        n = Math.hypot(x - a, y - b);
+      piece(g, '#fbf3e6', C(x, y, x + ((a - x) / n) * 7, y + ((b - y) / n) * 7, 5.2), 0.4);
+    };
+  if (view === 'back') {
+    const m = r + (o.style === 'krul' ? 6 : 0);
+    piece(g, STRAP, U(C(cx - m, hy + 1, cx, hy + 5, 3.8), C(cx, hy + 5, cx + m, hy + 1, 3.8)), 0.5);
+    tube([
+      [cx + r - 4, hy + 22],
+      [cx + r + 5, hy + 10],
+      [cx + r + 6, hy - r - 6]
+    ]);
+    return;
+  }
+  if (view === 'side') {
+    piece(g, STRAP, C(cx + 2, hy + 5, cx - r - 6, hy - 3, 3.8), 0.5);
+    tube([
+      [cx + 21, hy + 24],
+      [cx + 6, hy + 31],
+      [cx - 9, hy + 25],
+      [cx - 15, hy + 10],
+      [cx - 19, hy - r - 6]
+    ]);
+    piece(g, RIM, pane(cx - 5, cx + r + 5, hy - 9, hy + 18, 7), 0.7);
+    ink(g, LENS, pane(cx, cx + r, hy - 4, hy + 13, 5));
+    if (!up) {
+      eyeAt(g, cx + 28, hy + 5, 5, eyes);
+      eyeAt(g, cx + 9, hy + 5, 4.3, eyes);
+    }
+    line(g, '#ffffff', 2.6, [
+      [cx + 16, hy + 8],
+      [cx + 21, hy - 1]
+    ]);
+    return;
+  }
+  for (const d of [-1, 1]) piece(g, STRAP, C(cx + d * 24, hy + 5, cx + d * (r + 3), hy + 1, 3.8), 0.5);
+  tube([
+    [cx - 2, hy + 27],
+    [cx - 17, hy + 33],
+    [cx - r + 3, hy + 25],
+    [cx - r - 5, hy + 8],
+    [cx - r - 6, hy - r - 6]
+  ]);
+  piece(g, RIM, pane(cx - 30, cx + 30, hy - 8, hy + 20, 8), 0.7);
+  ink(g, LENS, pane(cx - 25, cx + 25, hy - 3, hy + 15, 6));
+  if (!up) {
+    eyeAt(g, cx - 14, hy + 6, 5, eyes);
+    eyeAt(g, cx + 14, hy + 6, 5, eyes);
+  }
+  line(g, '#ffffff', 2.6, [
+    [cx - 3, hy + 10],
+    [cx + 3, hy]
+  ]);
+}
 /** the same girl seen walking towards us (back = false) or away from us (back = true) */
 function kidFB(g, o, R, wear, eyes, back) {
   if (wear.dress === 'verband') {
     bandages(g, o, R, wear, eyes, false, back);
     if (wear.lik) licked(g, o, R.cx, o.headY, o.head, false);
+    if (wear.duik != null) goggles(g, o, R.cx, back ? 'back' : 'front', eyes, wear.duik);
     return;
   }
   const { cx, sh, thigh, k } = R,
@@ -2430,6 +2537,7 @@ function kidFB(g, o, R, wear, eyes, back) {
     }
     if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
     hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
+    if (wear.duik != null) goggles(g, o, cx, 'back', eyes, wear.duik);
     return;
   }
   // the face, straight on: hair behind at the sides, a fringe on top
@@ -2463,7 +2571,8 @@ function kidFB(g, o, R, wear, eyes, back) {
     hmm(g, cx + 2, hy + 20, o.mouth);
     chinArm(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, R.shR, R.elbowR, R.handR);
   } else smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, wear.baard ? '#4a2320' : o.mouth);
-  if (o.bril)
+  if (wear.duik != null) goggles(g, o, cx, 'front', eyes, wear.duik);
+  else if (o.bril)
     glasses(
       g,
       [
