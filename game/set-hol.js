@@ -1119,10 +1119,11 @@ export default {
     ].forEach(([c, ...pts], i) => {
       const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length,
         my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
-      // (each a little over its neighbours, no gaps)
+      // (each a little over its neighbours, no gaps, and each at a depth of its own: two at the same depth flicker where
+      //  they overlap)
       rockCard(
         pts.map(([x, y]) => [mx + (x - mx) * 1.03, Math.max(0, my + (y - my) * 1.03)]),
-        0.02 + (i % 4) * 0.012,
+        0.02 + i * 0.004,
         c,
         0.03
       );
@@ -1331,13 +1332,14 @@ export default {
     const through = k => {
       const [x, y] = wall.onWay(k);
       aim(
-        S.at([MU[0] + x * 0.86 + 0.014 * Math.sin(actT * 1.7), 0])[0],
+        S.at([MU[0] + x * 0.5 + 0.014 * Math.sin(actT * 1.7), 0])[0],
         FOOT +
           wall.tall / 2 +
-          (y - wall.tall / 2) * 0.75 -
+          (y - wall.tall / 2) * 0.5 -
           0.14 * ease((k - 0.75) / 0.25) +
           0.012 * Math.sin(actT * 2.3),
-        2.4
+        // (under 3.4 this does nothing: the shot's `min` keeps the camera 3 steps off)
+        4.3
       );
       lookToy.shot.rise = 0.04;
       lookToy.shot.dof = 0;
