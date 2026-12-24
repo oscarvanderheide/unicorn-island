@@ -68,11 +68,11 @@ export default async function (t) {
   over = async () => {
     await go([-15, -1.7], 'lookout');
     await shot('back-top');
-    await go([-20.2, -5.3], 'view');
+    await go([-22, -1.7], 'view');
     await shot('back-view');
-    await go([-18.5, -8.2, 2.8], [-13.4, -11.9]);
+    await go([-26.3, -4, 2.8], [-24.5, -11.9]);
     await shot('back-jetty');
-    await walk('steiger', [-5, -12.25], [-2, -12.25], 'start');
+    await walk([-22.8, -12.4], [-20.5, -12.25], [-17, -12.25], [-13, -12.25], 'steiger', [-5, -12.25], [-2, -12.25], 'start');
     await shot('back-bridge');
   };
   if (process.env.STEP === 'back') {
@@ -84,10 +84,10 @@ export default async function (t) {
   if (process.env.STEP === 'dune') {
     await t.ev(`__p.placeAt(${P.steiger[0]},${P.steiger[1]})`);
     await t.sleep(4000);
-    await walk([-13, -12.25], [-17, -12.25], [-19.5, -12.25], [-15, -12.25], [-13.4, -12.25]);
-    await go([-16.4, -10.4], 'view');
+    await walk([-13, -12.25], [-17, -12.25], [-20.5, -12.25], [-24, -12.25]);
+    await go([-24.5, -8.5], 'view');
     await shot('open-sea');
-    assert.equal((await go([-20.2, -4.2], 'lookout')).shot, 'uitzicht', 'the lookout has its own shot');
+    assert.equal((await go([-22.4, -3.6, 3], 'lookout')).shot, 'uitzicht', 'the lookout has its own shot');
     await shot('the-view');
     await go([-17.6, -1.7], 'foot');
     return shot('down');
@@ -117,7 +117,7 @@ export default async function (t) {
   await wait(`__p.toy('krabber').mode === 'out4'`, 30);
   await shot('crabs-leave');
   console.log('crabber', JSON.stringify(await t.ev(`__p.toy('krabber')`)));
-  await walk([-13, -12.25], [-17, -12.25], [-20.7, -12.25], 'fishing');
+await walk([-13, -12.25], [-17, -12.25], [-20.5, -12.25], [-24, -12.25]);
   await t.ev(`__p.tap('visvrouw')`);
   await wait(`__p.toy('visvrouw').mode === 'fish'`, 30);
   await t.sleep(300);
@@ -128,10 +128,9 @@ export default async function (t) {
   const vs = await t.ev(`__p.toy('visvrouw')`);
   console.log('fisherwoman', JSON.stringify(vs));
   assert.ok(vs.stolen >= 1, 'the gull took her fish');
-  await walk([-15, -12.25], [-13.4, -12.25]);
-  await go([-16.4, -10.4], 'view');
+  await go([-24.5, -8.5], 'view');
   await shot('open-sea');
-  const top = await go([-20.2, -4.2], 'lookout');
+  const top = await go([-22.4, -3.6, 3], 'lookout');
   assert.equal(top.shot, 'uitzicht', 'the lookout has its own shot');
   await shot('the-view');
   await go([-17.6, -1.7], 'foot');

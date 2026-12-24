@@ -663,6 +663,8 @@ function buildSea() {
   seaRoot.add(bed);
   let k = 0;
   for (let z = z0; z <= z1; z += 0.75, k++) {
+    // each row has a rhythm of its own: seen from low down, crests that shift evenly from row to row join up into long slanting lines
+    const own = (Math.abs(Math.sin((k + 7) * 12.9898) * 43758.5453) % 1) * Math.PI * 2;
     // where land is, the row is cut around it: one stretch of water between every two stretches of land
     const dry = [];
     for (const p of waveMasks) {
@@ -689,7 +691,7 @@ function buildSea() {
       const pts = [[0, 0]];
       for (let i = 0; i <= Math.ceil(w * fine); i++) {
         const x = (i / Math.ceil(w * fine)) * w;
-        pts.push([x, 0.5 + Math.sin((a + x) * 2.1 + k * 1.3) * 0.09 + Math.sin((a + x) * 0.7 + k) * 0.05]);
+        pts.push([x, 0.5 + Math.sin((a + x) * 2.1 + own) * 0.085 + Math.sin((a + x) * 0.7 + own * 1.7) * 0.05]);
       }
       pts.push([w, 0]);
       const m = card(pts, 0.05, paper(blues[k % blues.length]), whiteEdge);
@@ -712,7 +714,7 @@ function buildSea() {
 function turnedSea(masks, { x0, x1, z0, z1, fine, blues }) {
   let k = 0;
   for (let x = x0; x <= x1; x += 0.75, k++) {
-    // each row has a rhythm of its own: seen this low, crests that shift evenly from row to row join up into long slanting lines
+    // (a rhythm of its own here too)
     const own = (Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1) * Math.PI * 2;
     // the row is cut wherever it crosses a shore
     const dry = [];
@@ -758,10 +760,14 @@ function turnedSea(masks, { x0, x1, z0, z1, fine, blues }) {
 /** which of the two seas stands up: the one whose rows face the camera */
 const seaLow = [{ value: 0 }, { value: 1 }];
 function seaFacing(yaw) {
-  const t = Math.min(1, Math.max(0, (Math.abs(Math.sin(yaw)) - 0.5) / 0.35)),
-    up = t * t * (3 - 2 * t);
-  seaLow[0].value = up;
-  seaLow[1].value = 1 - up;
+  // (one is nearly down before the other comes up: for a moment the water is calm, never a lattice of both)
+  const a = Math.abs(Math.sin(yaw)),
+    ease = t => {
+      t = Math.min(1, Math.max(0, t));
+      return t * t * (3 - 2 * t);
+    };
+  seaLow[0].value = ease((a - 0.5) / 0.22);
+  seaLow[1].value = 1 - ease((a - 0.6) / 0.21);
 }
 /* ---------------- life on the sea (Oscar: "the sea also feels kinda boring") ----------------
    Out on the water, away from the islands: little sailboats drifting slowly round, rocking; now and then a fish leaps

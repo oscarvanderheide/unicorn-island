@@ -17,11 +17,12 @@ export default async function (t) {
     console.log('FAIL not at', x, z, await t.ev('__p.info().girl'));
   };
   const go = (x, z) => t.ev(`__p.walkTo(${x + ox}, ${z + oz})`);
-  await go(-13.4, -6.5); await at(-13.4, -6.5);
-  await go(-19.9, -6.5); await at(-16.3, -6.5, '1-climb'); await at(-18.3, -6.5, '2-last', 0.5); await at(-19.9, -6.5, null, 0.35);
-  { const y = []; for (let i = 0; i < 12; i++) { y.push(await t.ev(`(()=>{const g=__p.dbg.girl(); return g ? [+(g.tired||0).toFixed(2), +g.pose.scale.y.toFixed(3)].join('/') : 'no girl'})()`)); await t.sleep(400); } console.log('breath (tired/height)', y.join(' ')); }
-  await t.sleep(300); await t.ev(`__p.face('back')`); await t.sleep(3500); await t.ev(`__p.face('back')`); await t.shot(`tmp-shots/walk-3-top-${tag}.png`);
-  await go(-19.9, -1.7); await at(-19.9, -4.2, '4-crest'); await at(-19.9, -1.7);
-  await go(-11.9, -1.7); await at(-15.4, -1.7, '5-down'); await at(-12, -1.7); await go(-7.5, -1.2); await t.sleep(2500);
+  await go(-24.5, -12.25); await at(-20, -12.25, '0-jetty'); await at(-24.5, -12.25);
+  await go(-24.5, -1.7); await at(-24.5, -7, '1-climb'); await at(-24.5, -3.6, '2-last'); await at(-24.5, -1.7, null, 0.35);
+  const breath = [];
+  for (let i = 0; i < 6; i++) { breath.push(await t.ev(`(()=>{const g=__p.dbg.girl(); return [+(g.tired||0).toFixed(2), +g.pose.scale.y.toFixed(3)].join('/')})()`)); await t.sleep(500); }
+  console.log('breath (tired/height)', breath.join(' '));
+  await t.ev(`__p.face('back')`); await t.sleep(1500); await t.ev(`__p.face('back')`); await t.shot(`tmp-shots/walk-3-top-${tag}.png`);
+  await go(-12, -1.7); await at(-19.5, -1.7, '4-crest'); await at(-15.4, -1.7, '5-down'); await at(-12, -1.7); await go(-7.5, -1.2); await t.sleep(2500);
   await t.shot(`tmp-shots/walk-6-beach-${tag}.png`);
 }

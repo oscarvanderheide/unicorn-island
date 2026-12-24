@@ -156,10 +156,7 @@ export default {
     const DUNETOP = blob(-10.75, -5.85, 1.3, 0.9, 506, 36, 0.05),
       RIDGE = blob(8.3, -7.2, 2.0, 0.75, 505, 40, 0.05);
     const ZC = -1.7,
-      ZW = -6.5, // (the climb westward runs along here, in a hollow)
-      XE = -13.4, // (where the way leaves the jetty)
-      XV = -19.9, // (the first top: open sea)
-      XC = -20.2, // (from there the short flight along the crest, wide and clear of the lookout's corner post: ridden, she needs the room)
+      XT = -24.5, // (the way up from the jetty and the first top: the dune's far side, out of the beach's sight)
       landing = -12.55,
       crest = -18.9;
     // Round off the ridge at the two shores. The crossing is a shallow saddle between higher shoulders.
@@ -170,30 +167,44 @@ export default {
     const ridgeX = z => crest + 0.54 * Math.sin((z - ZC) * 0.46) * smooth((Math.abs(z - ZC) - 0.6) / 3);
     const radius = (x, z) => {
       const dx = x - ridgeX(z);
-      const q = Math.abs(z + 1) / (z < -1 ? 10.2 : 9.08); // (the north half is fuller: it stands as a shoulder beside the climb)
-      return Math.hypot(dx / (dx < 0 ? 3.42 : 4.97), z < -1 ? q ** 3.5 : q);
+      return Math.hypot(dx / (dx < 0 ? 3.42 : 4.97), (z + 1) / 9.08);
     };
+    // the dune's west part: a hollow for the stair that climbs south, a shoulder of sand on either hand, and past the first
+    // top it falls away to the open sea. (`rim`: 1 at its foot)
+    const rim = (x, z) => {
+      const u = x - XT;
+      return ((u / (u < 0 ? 4.6 : 6)) ** 4 + ((z + 4.55) / 6.35) ** 4) ** 0.25;
+    };
+    const west = (x, z) => {
+      const u = x - XT,
+        up = smooth((z + 10.9) / 7.6),
+        across = u < 0 ? smooth((4.6 + u) / 2.3) : smooth((6 - u) / 2.2),
+        // (the right shoulder runs on beside the top; the left one makes room for the way east along the crossing)
+        beside = u < 0 ? smooth((-0.2 - z) / 1.4) : smooth((ZC - z - 0.7) / 1.3),
+        shoulder = smooth((Math.abs(u) - 0.65) / 1.5) * beside * smooth((z + 10.9) / 4);
+      return (2.38 * up + 1.15 * shoulder) * across * smooth((1.8 - z) / 2.2) * smooth((1 - rim(x, z)) / 0.2);
+    };
+    const onDune = (x, z) => radius(x, z) < 1 || rim(x, z) < 1;
     const duneHeight = (x, z) => {
-      const shoulders =
-        smooth((Math.abs(z - ZC) - 0.65) / 2.5) *
-        smooth((Math.abs(z - ZW) - 0.6) / 1.3) *
-        (z < ZC + 1.5 ? smooth((x + (z < ZW ? 21.6 : 19.3)) / 1.2) : 1);
-      return (
-        H_SAND +
-        (2.38 + shoulders * (0.66 + 0.2 * Math.sin(z * 1.6) + (z < ZC ? 0.5 : 0))) * smooth((1 - radius(x, z)) / 0.84)
-      );
+      const shoulders = smooth((Math.abs(z - ZC) - 0.65) / 2.5),
+        ridge = (2.38 + shoulders * (0.66 + 0.2 * Math.sin(z * 1.6))) * smooth((1 - radius(x, z)) / 0.84);
+      return H_SAND + Math.max(ridge, rim(x, z) < 1 ? west(x, z) : 0);
     };
     const D1 = Array.from({ length: 96 }, (_, i) => {
       const a = (i * Math.PI) / 48,
-        q = Math.sin(a),
-        z = q < 0 ? -1 - 10.2 * Math.abs(q) ** (1 / 3.5) : -1 + 9.08 * q,
+        z = -1 + 9.08 * Math.sin(a),
         c = Math.cos(a);
       return [ridgeX(z) + c * (c < 0 ? 3.42 : 4.97), z];
     });
+    const D2 = Array.from({ length: 72 }, (_, i) => {
+      const a = (i * Math.PI) / 36,
+        k = (Math.cos(a) ** 4 + Math.sin(a) ** 4) ** -0.25;
+      return [XT + Math.cos(a) * k * (Math.cos(a) < 0 ? 4.6 : 6), -4.55 + Math.sin(a) * k * 6.35];
+    });
     const H_LOOK = duneHeight(crest, ZC) + 0.06;
-    let climbX = 0; // (where she was on the stair a frame ago: is she going up?)
+    let climbZ = 0; // (where she was on the stair a frame ago: is she going up?)
     const groundAt = (x, z) => {
-      if (radius(x, z) < 1) return duneHeight(x, z);
+      if (onDune(x, z)) return duneHeight(x, z);
       return inPoly(DUNETOP, x, z)
         ? H_TOP
         : inPoly(DUNE, x, z)
@@ -219,15 +230,15 @@ export default {
       const pos = [],
         uv = [],
         tri = [];
-      for (let i = 0; i <= 64; i++)
+      for (let i = 0; i <= 104; i++)
         for (let j = 0; j <= 128; j++) {
-          const x = -23 + i * 0.16,
-            z = -11.4 + j * 0.16,
+          const x = -29.3 + i * 0.16,
+            z = -11.2 + j * 0.16,
             h = duneHeight(x, z);
           pos.push(x, h - 0.006, z);
           uv.push(x, -z);
           const a = i * 129 + j;
-          if (i && j && Math.min(radius(x, z), radius(x - 0.16, z - 0.16)) < 1)
+          if (i && j && (onDune(x, z) || onDune(x - 0.16, z - 0.16)))
             tri.push(a - 130, a - 129, a - 1, a - 1, a - 129, a);
         }
       const geo = new THREE.BufferGeometry();
@@ -268,9 +279,10 @@ export default {
     const GAP = [-15.8, -14.2],
       // West along the shore's north side, one corner, and the stair begins: up along the dune's own back to the lookout
       // (2026-12-22, Oscar: "can we make the jetty shorter?"; it went on round the dune's west side, half as long again)
-      turn = -20.7,
+      turn = XT,
       half = 0.85,
-      JT = { x0: turn - 3.0, x1: 0.87, z0: -13.1, z1: -11.4 },
+      JT = { x0: turn - 3.9, x1: 0.87, z0: -13.1, z1: -11.4 },
+      UP0 = -10.45, // (where the stair begins)
       UP1 = ZC - 0.8,
       BZ1 = JT.z0 + 0.02, // (the bridge's planks end where the jetty's begin)
       ROD = -15.4, // (the rod's bucket)
@@ -336,17 +348,17 @@ export default {
       S.floorBox(DECK, x0, z0 - 0.01, x1, z1 + 0.01);
     };
     deckRun(JT.x0, JT.z0, JT.x1, JT.z1, true);
-    deckRun(XE - 0.6, JT.z1, XE + 0.6, -9.7);
+    deckRun(XT - 0.66, JT.z1, XT + 0.66, UP0);
     for (let x = JT.x1 - 0.06; x > JT.x0 + 0.4; x -= 1.55) {
       // (none where the crabbing boy sits, nor where she fishes)
       if (Math.abs(x) > 0.72 && Math.abs(x - ROD - 0.1) > 1.2) post(x, JT.z0);
-      if (Math.abs(x - XE) > 0.7 && Math.abs(x + 10) > 0.73) post(x, JT.z1);
+      if (Math.abs(x - XT) > 0.8 && Math.abs(x + 10) > 0.73) post(x, JT.z1);
     }
-    for (const x of [XE - 0.6, XE + 0.6]) {
+    for (const x of [XT - 0.64, XT + 0.64]) {
       post(x, JT.z1);
-      post(x, -9.8);
+      post(x, UP0 - 0.1);
     }
-    rowboat(S, JT.x0 + 1.05, WATER_Y - 0.02, JT.z1 + 0.75, 0.12);
+    rowboat(S, -19.9, WATER_Y - 0.02, JT.z0 - 0.75, 0.12);
     // the stair: a row of wooden steps following the dune's face, each step a slab down into the sand, with a rope rail on
     // posts both sides. Its floor steps with the treads (each well under the 0.34 she steps up by herself)
     const [OX, pathZ] = S.at([0, ZC]),
@@ -400,8 +412,8 @@ export default {
     };
     post(JT.x0 + 0.07, JT.z0);
     // (the gull's post: one of the row, far enough from her hat to be seen, and from her pail to have to walk to it)
-    const perchX = JT.x1 - 0.06 - 14 * 1.55;
-    // four gulls circling out over the open sea, seen from the top of the dune. Lit from within a little: from there we look
+    const perchX = JT.x1 - 0.06 - 17 * 1.55;
+    // four gulls circling out over the open sea in the south, seen from the top of the dune. Lit from within a little: from there we look
     // at their shaded side
     const farGulls = [0, 1, 2, 3].map(i => {
       const f = S.figure('duinmeeuw' + i, ANIMALS2.meeuw);
@@ -417,10 +429,10 @@ export default {
       f.act = tick => f.setFrame(1 + (Math.floor(tick / 4 + i) % 2));
       const [cx, cz] = S.at(
         [
-          [-31, -6.5],
-          [-34, -2.5],
-          [-29, -4],
-          [-37, -7]
+          [-23, 17],
+          [-27, 20],
+          [-25.5, 15],
+          [-22, 22]
         ][i]
       );
       let a = i * 1.7;
@@ -456,62 +468,22 @@ export default {
       leaper = leapingFish(S, JT.x0 + 3.6, -1.5, JT.z0, JT.z1, DECK);
 
     // up along the dune's back from the north, and at the top a few boards east to the lookout; down the far side
-    const H_VIEW = Math.max(duneHeight(XV, ZW), duneHeight(XV + 0.7, ZW), duneHeight(XV, ZW + 0.6)) + 0.06;
-    for (const [z0, z1, h] of [
-      [-9.7, -9.35, H_SAND + 0.14],
-      [-9.35, -9.0, H_SAND + 0.07]
-    ]) {
-      root.add(slab(rect(XE - 0.55, z0, XE + 0.55, z1), h, 0.6, P('plank'), edgeMat));
-      S.floorBox(h, XE - 0.55, z0 - 0.01, XE + 0.55, z1 + 0.01);
-    }
-    S.floorBox(H_SAND, XE - 0.9, -9.02, XE + 0.55, ZW + 0.5);
-    for (let z = -8.85, i = 0; z < ZW + 0.4; z += 0.31, i++)
-      root.add(slab(rect(XE - 0.45, z, XE + 0.45, z + 0.26), H_SAND + 0.04, 0.05, treadMat, edgeMat));
-    const rail = pts => {
-      for (let i = 0; i < pts.length; i++) {
-        const [x, z] = pts[i];
-        post(x, z, 1.3, H_SAND + 0.55);
-        if (!i) continue;
-        const [px, pz] = pts[i - 1],
-          l = Math.hypot(x - px, z - pz),
-          rope = new THREE.Mesh(new THREE.BoxGeometry(l, 0.035, 0.035), P('#e9dcc0'));
-        rope.position.set((x + px) / 2, H_SAND + 0.5, (z + pz) / 2);
-        rope.rotation.y = -Math.atan2(z - pz, x - px);
-        root.add(rope);
-        S.wall((x + px) / 2, (z + pz) / 2, Math.max(0.05, Math.abs(x - px) / 2), Math.max(0.05, Math.abs(z - pz) / 2));
-      }
-    };
-    rail([
-      [XE + 0.6, -9.0],
-      [XE + 0.6, -7.8],
-      [XE + 0.6, ZW + 0.56],
-      [-14.3, ZW + 0.56]
-    ]);
-    rail([
-      [XE - 0.6, -9.0],
-      [XE - 0.6, ZW - 0.56],
-      [-14.3, ZW - 0.56]
-    ]);
-    stair(XV + 0.8, -14.3, H_VIEW, H_SAND + 0.05, 'x', ZW);
-    root.add(slab(rect(XV - 1, ZW - 0.8, XV + 0.81, ZW + 0.8), H_VIEW, 0.7, P('plank'), edgeMat));
-    S.floorBox(H_VIEW, XV - 1, ZW - 0.8, XV + 0.81, ZW + 0.81);
-    S.wall(XV - 1.04, ZW, 0.05, 0.8);
-    S.wall(XV - 0.1, ZW - 0.84, 0.9, 0.05);
+    const H_VIEW = Math.max(...[-0.8, 0, 0.8].flatMap(a => [-0.7, 0, 0.7].map(b => duneHeight(XT + a, ZC + b)))) + 0.06;
+    stair(UP0, UP1, DECK, H_VIEW, 'z', XT, 0.6);
+    const view = rect(XT - 0.9, UP1 - 0.01, XT + 0.9, ZC + 0.8);
+    root.add(slab(view, H_VIEW, 0.6, P('plank'), edgeMat));
+    S.floor(H_VIEW, view);
+    S.wall(XT - 0.94, ZC, 0.05, 0.8);
+    S.wall(XT, ZC + 0.84, 0.9, 0.05);
     for (const [x, z] of [
-      [XV - 1, ZW - 0.8],
-      [XV - 1, ZW],
-      [XV - 1, ZW + 0.8],
-      [XV, ZW - 0.8],
-      [XV + 0.8, ZW - 0.8]
+      [XT - 0.9, ZC],
+      [XT - 0.9, ZC + 0.84],
+      [XT, ZC + 0.84],
+      [XT + 0.9, ZC + 0.84]
     ])
       post(x, z, 0.9, H_VIEW + 0.5);
-    stair(ZW + 0.8, UP1, H_VIEW, H_LOOK, 'z', XC, 0.68);
-    const topDeck = rect(XC - 0.7, UP1 - 0.01, crest - 0.78, ZC + 0.8);
-    root.add(slab(topDeck, H_LOOK, 0.5, P('plank'), edgeMat));
-    S.floor(H_LOOK, topDeck);
-    S.wall(XC - 0.74, ZC, 0.05, 0.8);
-    S.wall((XC - 0.7 + crest - 0.8) / 2, ZC + 0.84, (crest - XC - 0.1) / 2, 0.05);
-    for (const z of [ZC - 0.6, ZC + 0.8]) post(XC - 0.7, z, 0.9, H_LOOK + 0.5);
+    // on along the crossing, nearly level, to the lookout; and from there down onto the beach
+    stair(XT + 0.9, crest - 0.8, H_VIEW, H_LOOK, 'x', ZC, 0.6);
     stair(crest + 0.8, landing, H_LOOK, H_SAND);
     const lookout = rect(crest - 0.8, ZC - 0.8, crest + 0.8, ZC + 0.8);
     root.add(slab(lookout, H_LOOK, 0.5, P('plank'), edgeMat));
@@ -526,25 +498,23 @@ export default {
       [
         [-0.4, -12.25],
         [-7, -12.25],
-        [XE, -12.25],
-        [XE, -9],
-        [XE, ZW],
-        [XV, ZW],
-        [XC, ZW + 0.5],
-        [XC, ZC],
+        [-15, -12.25],
+        [XT, -12.25],
+        [XT, UP0],
+        [XT, ZC],
         [crest, ZC],
         [landing + 0.6, ZC],
         [-5.5, -1.7],
         [0.6, -1.3]
       ],
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => [i, i + 1])
+      [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [i, i + 1])
     );
     // The way over the dune has four stations, with a flight of steps between every two. From most of them the sand hides part of
     // the next flight, so a tap on a flight, or on the sand beside it, takes the whole of it.
     // (`sent`: walkThen asks here again for the spot she is sent to)
     const stations = [
-      [XE, JT.z1 - 0.5],
-      [XV, ZW],
+      [XT, JT.z1 - 0.5],
+      [XT, ZC],
       [crest, ZC],
       [landing + 0.6, ZC]
     ];
@@ -558,18 +528,18 @@ export default {
         tz = wz - oz,
         // where along the way: 1 is the first top, 1.5 somewhere on the flight after it
         along = (px, pz, wide) =>
-          Math.abs(px - XV) < 0.85 && Math.abs(pz - ZW) < 0.85
+          Math.abs(px - XT) < 0.95 && Math.abs(pz - ZC) < 0.85
             ? 1
-            : Math.abs(pz - ZW) < wide && px > XV && px < XE + 0.7
+            : Math.abs(px - XT) < wide && pz > UP0 && pz < ZC
               ? 0.5
-              : Math.abs(px - XC) < 0.9 && pz > ZW && pz < UP1
-                ? 1.5
-                : Math.abs(pz - ZC) < 0.9 && px > XC - 0.8 && px < landing
-                  ? px < crest + 0.8
+              : Math.abs(pz - ZC) < 0.9 && px > XT && px < landing
+                ? px < crest - 0.8
+                  ? 1.5
+                  : px < crest + 0.8
                     ? 2
                     : 2.5
-                  : null,
-        jetty = z < ZW - 0.9 && z > JT.z0 && x > JT.x0 && x < XE + 4,
+                : null,
+        jetty = z <= UP0 && z > JT.z0 && x > JT.x0 && x < XT + 5,
         foot = Math.abs(z - ZC) < 0.9 && x >= landing && x < landing + 1.3,
         her = jetty ? 0 : foot ? 3 : along(x, z, 0.9);
       if (her === null) return false;
@@ -577,11 +547,9 @@ export default {
       // (which way: by the flight she tapped, or on bare sand by the side of her it lies on)
       let to = null;
       if (on !== null && on !== her) to = on > her ? Math.ceil(on) : Math.floor(on);
-      else if (on !== null || inPoly(D1, tx, tz)) {
-        const d = her < 1 ? x - tx : her < 2 ? tz - z : tx - x;
+      else if (on !== null || inPoly(D1, tx, tz) || inPoly(D2, tx, tz)) {
+        const d = her < 1 ? tz - z : her === 1 ? (tx > XT ? 1 : -1) : tx - x; // (from the first top: the sand on her left leads on, on her right back down)
         if (jetty) to = 1;
-        // (from the lookout the hump between the two flights stands before the crest)
-        else if (her === 2 && tz < ZC - 0.95) to = 1;
         else if (Math.abs(d) > 0.25) to = d > 0 ? Math.floor(her) + 1 : Math.ceil(her) - 1;
       }
       if (to === null || to < 0 || to > 3 || to === her) return false;
@@ -606,6 +574,7 @@ export default {
     // (a floor a little wider than the dune: she stops a hand off its foot, not with half of her in the sand; the stair's
     // floors, registered first, win where they cross it)
     S.floor(null, D1);
+    S.floor(null, D2);
     S.floor(H_TOP, DUNETOP);
     S.floor(H_DUNE, DUNE);
     S.floor(H_RIDGE, RIDGE);
@@ -733,6 +702,8 @@ export default {
     // (since 2026-12-20: on the green dune in the west, by the stair's foot, and on the sand dune behind the ship; none on
     // the big dune, whose bare top is the skyline from the jetty)
     const palmSites = [
+      [-11.65, -5.28, 1],
+      [-12.65, -5.05, 2],
       [-7.05, -4.8, 3],
       [7.1, -7.3, 4],
       [9.6, -7.15, 5],
@@ -853,7 +824,7 @@ export default {
     // the sand she digs in: a hole, a heap, and she walks down into the one and over the other
     const sand = sandField(S, {
       y: H_SAND,
-      box: [-24, -10, 21, 9],
+      box: [-30, -11, 21, 9],
       floor: dryCard,
       ground: [root.getObjectByName('slope').material],
       inside: (x, z) => inPoly(SAND, x, z) && edgeDist(SAND, x, z) > 0.03,
@@ -1106,13 +1077,15 @@ export default {
       // marram on the big dune: thick on both shoulders, kept off the stair and the lookout (the bare boards and the rails show
       // where the way over is)
       const stairBox = (x, z) =>
-          Math.abs(z - ZC) < 1.07 ||
-          (Math.abs(z - ZW) < 0.95 && x > XV - 0.9) ||
-          (Math.abs(x - XC) < 1.1 && z > ZW - 1 && z < ZC),
-        bigOk = (x, z) => inPoly(D1, x, z) && !stairBox(x, z) && edgeDist(D1, x, z) > 0.25;
+          (Math.abs(z - ZC) < 1.07 && x > XT - 1.1) ||
+          (Math.abs(x - XT) < 1.05 && z < ZC + 1) ||
+          (Math.abs(x - XT) < 2.4 && z > ZC),
+        bigOk = (x, z) =>
+          !stairBox(x, z) &&
+          ((inPoly(D1, x, z) && edgeDist(D1, x, z) > 0.25) || (inPoly(D2, x, z) && edgeDist(D2, x, z) > 0.6));
       plantAt(
         S,
-        findSpots(BR2, 92, 0.89, R2 => [-22.8 + R2() * 9.6, -11 + R2() * 19.5], bigOk).flatMap(([cx, cz]) =>
+        findSpots(BR2, 128, 0.89, R2 => [-29 + R2() * 15.8, -10.8 + R2() * 19.3], bigOk).flatMap(([cx, cz]) =>
           inOval(BR2, cx, cz, 0.5, 0.32, 5, 0.15, bigOk).map(([x, z]) => [x, groundAt(x, z), z])
         ),
         566,
@@ -1171,33 +1144,36 @@ export default {
             z = S.girl.z - (pathZ - ZC),
             mix = (a, b, t) => a + (b - a) * t,
             lay = (a, b, t) => S.lens(Object.fromEntries(Object.keys(a).map(k => [k, mix(a[k], b[k], t)])));
+          // Along the jetty's far end and up the stair the camera comes round behind her, slowly, with her steps; it looks south
+          // over the open sea at the top, and on the way to the beach it goes back the way it came.
           const PIER = { yaw: 0, rise: 0.42, span: 9, min: 8, ly: 0.12, dof: 0.6, mist: 0 },
-            UP = { yaw: 1.72, rise: 0.06, span: 3.4, min: 5, ly: 0.75, dof: 0.6, mist: 0 },
-            SEA = { yaw: 1.64, rise: 0.09, span: 6, min: 8, ly: 1.0, dof: 0.6, mist: 0.42 },
-            CREST = { yaw: 1.0, rise: 0.22, span: 8, min: 9, ly: 0.5, dof: 0.6, mist: 0.35 },
+            CORNER = { yaw: 1.0, rise: 0.34, span: 8, min: 8, ly: 0.2, dof: 0.6, mist: 0 },
+            UP = { yaw: 3.0, rise: 0.07, span: 3.4, min: 5, ly: 0.75, dof: 0.6, mist: 0 },
+            SEA = { yaw: 3.0, rise: 0.09, span: 6, min: 8, ly: 1.0, dof: 0.6, mist: 0.2 },
+            CREST = { yaw: 1.2, rise: 0.24, span: 9, min: 9, ly: 0.4, dof: 0.6, mist: 0.35 },
             SANDY = { yaw: 0, rise: 0.32, span: 15, min: 8, ly: 0, dof: 1, mist: 0 };
           if (S.girl.tired) S.girl.tired = Math.max(0, S.girl.tired - e.dt / 7); // (some seconds at the top and she has her breath back)
           if (!S.playing()) {
-            if (Math.abs(z - ZW) < 0.95 && x < XV + 1.4 && x > XV - 1.2) lay(UP, SEA, smooth((XV + 1.4 - x) / 1.4));
-            else if (z < ZW + 0.6 && z > -11.4 && x > XV && x < XE + 0.7) {
-              const L = Math.min(4.4, z + 11.4) + Math.max(0, XE - 0.4 - x);
-              lay(PIER, UP, smooth((L - 1.4) / 6));
+            if (Math.abs(z - ZC) < 0.95 && x > XT + 0.3 && x < landing + 0.3) {
+              // (half way along the crossing it looks down from higher: the sand on her left would hide her)
+              const t = smooth((x - XT - 0.3) / (crest - XT - 0.3));
+              if (x < crest) lay(SEA, { ...CREST, rise: CREST.rise + 0.5 * (1 - t) }, t);
+              else lay(CREST, SANDY, smooth((x - crest) / 5.6));
+            } else if (Math.abs(x - XT) < 1 && z > -11.5 && z < ZC + 0.9) {
+              const t = smooth((z + 11.8) / 6.6);
+              if (z < -4) lay(CORNER, UP, t);
+              else lay(UP, SEA, smooth((z + 4) / 2.2));
               // (climbing is slower than walking, slower towards the top, and it tires her; coming down she walks as ever)
-              if (x < climbX - 1e-4 && x < -14.3) {
-                const high = smooth((-14.3 - x) / 4.6);
+              if (z > climbZ + 1e-4 && z > UP0 && z < UP1) {
+                const high = smooth((z - UP0) / (UP1 - UP0));
                 S.slow(0.8 - 0.25 * high);
                 S.girl.tired = Math.max(S.girl.tired || 0, high);
               }
-              climbX = x;
-            } else if (Math.abs(x - XC) < 1 && z > ZW && z < UP1) lay(SEA, CREST, smooth((z - ZW - 0.6) / 4));
-            else if (Math.abs(z - ZC) < 0.95 && x > XC - 0.8 && x < landing + 0.3)
-              lay(CREST, SANDY, smooth((x - crest - 0.5) / 5.6));
+              climbZ = z;
+            } else if (z < JT.z1 + 0.1 && z > JT.z0 - 0.1 && x < -15.5)
+              // (past the stair, by the fisherwoman, it comes half back: her card faces the jetty's side)
+              lay(PIER, CORNER, x > XT ? smooth((-15.5 - x) / (-15.5 - XT)) : 1 - 0.5 * smooth((XT - x) / 2.5));
           }
-        }
-        // The dune's north shoulder stands between the camera and the jetty's far end: there it looks down from higher.
-        if (!S.playing() && S.girl.z - (pathZ - ZC) < JT.z1 + 0.1) {
-          const w = smooth((-13.9 - (S.girl.x - OX)) / 2.4);
-          if (w > 0) S.lens({ rise: 0.44 + 0.46 * w });
         }
         for (const q of farGulls) q.fly(e.dt);
         ko.step(e);
@@ -1264,7 +1240,7 @@ export default {
         vuurtoren: light,
         zeester: lostStar,
         zandkasteel: castle,
-        palm: palms[0],
+        palm: palms[2],
         bos: bunch,
         gras: grass,
         bank: benches[0]
@@ -1307,27 +1283,27 @@ export default {
         // (a small `span`, held off by `min`: so she is as near in a squarer window as on a phone)
         {
           name: 'duintrap',
-          zone: [XV + 1.2, -11.35, XE + 0.75, ZW + 0.9],
+          zone: [XT - 1.05, -11.35, XT + 1.05, UP1],
           span: 4.4,
           min: 5.6,
           tall: 5.4,
           rise: 0.15,
           fy: 1,
           ly: 0.55,
-          yaw: 1.6,
+          yaw: 3.0,
           tapRange: 6,
           hold: true,
           pad: 0.1
         },
         {
           name: 'uitzicht',
-          zone: [XV - 1.2, ZW - 1, XV + 1.2, ZC + 1],
+          zone: [XT - 1.2, UP1, crest + 0.9, ZC + 1],
           span: 11,
           tall: 7,
           rise: 0.31,
           fy: 1,
           ly: -0.12,
-          yaw: 1.6,
+          yaw: 3.0,
           tapRange: 6,
           hold: true,
           range: 6,
@@ -1336,7 +1312,7 @@ export default {
         {
           name: 'duinvoet',
           tapRange: 9,
-          zone: [XV + 1.1, ZC - 1, landing + 0.3, ZC + 1],
+          zone: [crest + 0.8, ZC - 1, landing + 0.3, ZC + 1],
           span: 16,
           tall: 9,
           rise: 0.57,
@@ -1381,9 +1357,9 @@ export default {
         steiger: [-8.35, -12.25],
         fishing: [turn, -12.25],
         rod: [ROD + 0.7, -12.4],
-        bend: [XE, ZW],
-        stair: [-17, ZW],
-        view: [XV, ZW],
+        bend: [XT, -11.2],
+        stair: [XT, -6],
+        view: [XT, ZC],
         lookout: [crest, ZC],
         foot: [landing + 0.6, ZC],
         castle: [-3.5, 4.3],

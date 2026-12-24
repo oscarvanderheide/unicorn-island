@@ -1,25 +1,25 @@
 # The west dune and the fishing pier
 
-**Since 2026-12-24** the way climbs towards the open sea. Oscar did not want the camera to "sort of rotate all around us", and
-wanted the climb "really close behind us" and a bit tired, and at the top "this beautiful, amazing view of the sea" that
-gives calm, with "dune on both left and right side" and the waves never seen "from the side".
+**Since 2026-12-24** the way climbs towards the open sea. Oscar did not want the camera to "sort of rotate all around us"; the
+climb "really close behind us" and a bit tired; at the top "this beautiful, amazing view of the sea" that gives calm, with
+"dune on both left and right side" and the waves never "from the side". And no "double stairs on the dune. we need to extend
+the jetty and come up from the other side" (a first version climbed west from x -13.4, beside the stair down).
 
-- **The way:** off the jetty at x -13.4 (between the crabbing boy and the rod; the fisherwoman is a detour), fenced planks south
-  to a bend, up the dune **westward** along z -6.5 (`ZW`) in a hollow between two shoulders of sand, to the first top (`XV`,
-  place `view`). A short wide flight south along the crest (`XC`), the lookout, and the stair down east to the beach.
-- **The dune's north half** is fuller and the island's sand runs out to z -11.3 for it, right up to the jetty; further is not
-  possible without moving the jetty. It stands before the camera when she is on the jetty's west end, so there the camera
-  looks down from higher (the last `S.lens` in `step`).
-- **Camera:** 0 on the jetty, a quarter turn in the bend to behind her, eased back to 0 on the way down to the beach; the way
-  back mirrored. In all about 205 degrees at most 48 a second (it was 406, at most 117). `lay(...)` in `step` blends the
-  five lenses by where she is. `mist` in a lens is sea mist: it fades the village and the traffic island beside the view.
+- **The way:** the jetty runs on to x -28.4 (the fisherwoman at its end, as before); at x -24.5 (`XT`) one stair climbs south in a
+  hollow between two shoulders of sand to the first top (place `view`), from where only sea shows, no island. Then nearly
+  level boards east along the crossing to the lookout, and the stair down to the beach. From the beach only that one shows.
+- Claude read "the other side" as the north-west, looking south. Straight up from the west, looking east, she would see the bar and the
+  lighthouse first. Oscar was told and can still choose that.
+- **The dune:** the old ridge as it was, and a west part (`west`, `rim`, `D2` in set-strand.js); the island's sand goes out to x -29.5.
+- **Camera:** 0 on the jetty, round behind her from x -15.5 to the first half of the stair (yaw 3.0), back to 0 on the way to the beach.
+  About 350 degrees in all, at most 64 a second (before 2026-12-24: 406 and 117; the version beside the stair down: 205 and 48).
+  `lay(...)` in `step` blends the lenses by where she is. `mist` in a lens is sea mist.
 - **Tired:** `S.slow` and `S.girl.tired` (0 to 1, paper.js): she trudges, and at the top her body goes up and down some seconds.
-- **The sea** has two sets of rows (`turnedSea` and `seaFacing` in paper.js): the second runs north to south and rises when the camera
-  looks east or west, as the first sinks. For every island.
+- **The sea** has two sets of rows (`turnedSea`, `seaFacing` in paper.js): the second runs north to south and rises when the camera looks
+  east or west, as the first sinks. Every row has its own rhythm, else the crests join into long slanting lines. For every island.
 - **Taps** (`S.levelWay`): four stations with a flight between every two; a tap on a flight or the sand beside it takes all of it.
-- **Tests:** `t-strand-climb.mjs` films it and measures the turning, `t-strand-walkpics.mjs` and `t-strand-view.mjs` shoot it, and
-  `t-paper-dune.mjs` taps the way (`STEP=dune`, `STEP=back`).
-- Two of the five palms by the kite are gone: they stood before the camera.
+- **Tests:** `t-strand-climb.mjs` films it and measures the turning (`WAY="-17,-12.25 -24.5,-12.25 -24.5,-1.7 -14,-1.7"`),
+  `t-strand-walkpics.mjs` and `t-strand-view.mjs` shoot it, `t-paper-dune.mjs` taps the way (`STEP=dune`, `STEP=back`).
 - **On the jetty** (`game/pierplay.js`, Claude's ideas): a rod in a bucket (tap: she casts; a tap when the float dips hauls up a
   fish, a boot, a starfish or the seal; a tap far away puts the rod back), three loose planks, fish that leap over before her.
 
