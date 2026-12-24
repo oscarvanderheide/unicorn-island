@@ -123,19 +123,19 @@ function bentPine(g, bend) {
   }
   return at;
 }
-// 0 and 1 asleep (1 breathing in, its top a little lower, a small round mouth: a snore), 2 and 3 waking (3 eyes open),
-// 4 awake: the wood's own pine, upright, with open eyes
-const SLEEP_BEND = [1, 1.08, 0.58, 0.24, 0];
+// 0 and 1 asleep (1 breathing in, its top a little lower, a small round mouth: a snore), 2 to 6 rising (eyes open from 4,
+// 6 stretched a little too far back), 7 awake: the wood's own pine, upright, with open eyes
+const SLEEP_BEND = [1, 1.08, 0.82, 0.56, 0.32, 0.12, -0.12, 0];
 const SLEEPING_PINE = {
-  w: 760, h: 400, frames: 5, still: true, size: 2.85, thing: true,
+  w: 760, h: 400, frames: 8, shared: true, still: true, size: 2.85, thing: true,
   draw(g, frame) {
     g.save();
     g.translate(380 - PINE_BASE[0], 389 - PINE_BASE[1]);
     let at = p => p;
-    if (frame >= 4) pine.draw(g);
+    if (frame === 7) pine.draw(g);
     else at = bentPine(g, SLEEP_BEND[frame]);
     for (const x of [91, 129]) {
-      if (frame < 3) {
+      if (frame < 4) {
         for (const k of [-1, 1]) ink(g, '#433627', C(...at([x, 299]), ...at([x + k * 9, 295]), 2.6));
       } else ink(g, '#433627', E(...at([x, 296]), 4, 6));
     }
@@ -198,7 +198,8 @@ export function forestWake(S, o) {
     ground: o.ground,
     gateOpen: () => !asleep,
     opened: i => blues.forEach((b, k) => laneBlue[k] === i && b.setFrame(1)),
-    arrive: o.arrive
+    arrive: o.arrive,
+    beech: o.beech
   });
   const trees = lane.gate;
   // (a tap on one asleep: it shivers in its sleep and snores on, a low soft note)

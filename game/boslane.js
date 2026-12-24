@@ -5,6 +5,10 @@
 // Her sister walks along behind her, and at the end runs ahead to the beech.
 // The camera follows the way's own bends: on the first walk low and close behind them, looking up at the trees; once all
 // of them stand, from the same side but higher, both ways, so no tree ever stands before her and it never swings round.
+// While it sleeps the lane lies in the dark. Every pine that stands up is lit from within, and little lights rise out of the
+// grass into its crown and stay there: behind them a lit lane, before them the dark. With the last one a shiver
+// runs down all the pines, every light flies over the girls' heads into the old beech, and the day comes back.
+import { THREE } from './kit.js';
 import { come, run, home, mine } from './sister.js';
 
 const smooth = k => {
@@ -106,11 +110,66 @@ export function lanePath(line, s0, s1) {
   return { at, yaw, clear, find, pairs, s0, s1 };
 }
 
+const UP = 7,
+  DARK = 0.82,
+  LIGHTS = 7;
+/** a warm light: a small bright heart in a wide soft glow */
+function warmLight() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d'),
+    l = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  l.addColorStop(0, 'rgba(255,255,240,1)');
+  l.addColorStop(0.16, 'rgba(255,226,140,1)');
+  l.addColorStop(0.34, 'rgba(255,184,80,.38)');
+  l.addColorStop(1, 'rgba(255,160,60,0)');
+  g.fillStyle = l;
+  g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+/** the lane's lights, all in one draw: `n` pines with LIGHTS each. put(i, x, y, z, k): where one is and how bright */
+function laneLights(S, n) {
+  const N = n * LIGHTS,
+    geo = new THREE.BufferGeometry(),
+    at = new THREE.BufferAttribute(new Float32Array(N * 3), 3),
+    col = new THREE.BufferAttribute(new Float32Array(N * 3), 3);
+  geo.setAttribute('position', at);
+  geo.setAttribute('color', col);
+  const dots = new THREE.Points(
+    geo,
+    new THREE.PointsMaterial({
+      map: warmLight(),
+      size: 0.62,
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    })
+  );
+  dots.frustumCulled = false;
+  dots.userData.live = true;
+  dots.visible = false;
+  S.world(dots);
+  return {
+    dots,
+    put(i, x, y, z, k) {
+      at.setXYZ(i, x, y, z);
+      col.setXYZ(i, k * 1.5, k * 1.35, k * 1.1);
+    },
+    show(on) {
+      dots.visible = on;
+      at.needsUpdate = col.needsUpdate = true;
+    }
+  };
+}
+
 // what each pair sounds as it stands up: his tune (boswake.js), a few notes further every time
 const TUNE = ['G4', 'B4', 'D5', 'B4', 'G5', 'D5', 'E5', 'B4', 'D5', 'G4', 'B4', 'D5', 'E5', 'G5', 'D5', 'B4', 'D5', 'G5:2 D5 B4 G4:2'];
 
 /** o: { path (lanePath), spec (the sleeping pine's drawing), ground(x, z), gateOpen(): his tune has opened the way,
- *  opened(i): a pair stands up (its bluebells), arrive(): her sister runs ahead to the beech } */
+ *  opened(i): a pair stands up (its bluebells), arrive(): her sister runs ahead to the beech, beech: where it stands } */
 export function sleepLane(S, o) {
   const { girl, sfx } = S,
     { path } = o,
@@ -153,7 +212,7 @@ export function sleepLane(S, o) {
   const stand = (q, up) => {
     q.state = up ? 'awake' : 'asleep';
     for (const t of q.trees) {
-      t.pose = up ? 4 : 0;
+      t.pose = up ? UP : 0;
       if (!up) t.f.yaw = path.yaw(q.s);
     }
   };
@@ -163,17 +222,93 @@ export function sleepLane(S, o) {
     const up = asleepStage() ? S.gear.forestLane || [] : ALL;
     pairs.forEach(q => stand(q, up.includes(q.i)));
   }
-  const spark = ([x, z], y, n) => {
-    const [wx, wz] = S.at([x, z]);
-    S.confetti(wx, y, wz, ['#fff6d8', '#e6b748'], n, S.starGeo, 0.8);
-  };
+  /* the dark, the lit pines and their lights */
+  const lights = laneLights(S, pairs.length),
+    seeds = Array.from({ length: pairs.length * LIGHTS }, (_, i) => Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1);
+  let dark = 0,
+    end = -1; // (seconds since the last pine woke; -1: not yet, or long over)
+  function glow(dt, there) {
+    const asleep = !done();
+    if (end >= 0 && (end += dt) > 9) end = -1;
+    // (the day waits until the lights are in the beech)
+    const night = asleep ? there : end >= 0 && end < 3.6;
+    dark += ((night ? DARK : 0) - dark) * Math.min(1, dt * (asleep ? 1.8 : 0.9));
+    if (dark > 0.01) S.gloom(dark);
+    const on = asleep || end >= 0;
+    for (const q of pairs) {
+      const m = q.trees[0].f.mat,
+        // (its light swells as it stretches, then stays; with the day it goes out)
+        k = q.state === 'asleep' || !on ? 0 : smooth(q.t / 0.8) * (dark / DARK) * (0.42 + 0.35 * Math.exp(-(((q.t - 0.9) / 0.5) ** 2)));
+      if (m.emissiveMap !== m.map && (on || m.emissiveMap)) {
+        if (!m.emissiveMap) m.needsUpdate = true;
+        m.emissiveMap = m.map;
+      }
+      m.emissive.set('#ffe9b0');
+      m.emissiveIntensity = k;
+    }
+    if (!on) {
+      if (lights.dots.visible) lights.show(false);
+      return;
+    }
+    const [bx, bz] = S.at(o.beech);
+    pairs.forEach((q, i) => {
+      const { f } = q.trees[0],
+        [rx, rz] = [Math.cos(f.yaw), -Math.sin(f.yaw)],
+        [nx, nz] = [Math.sin(f.yaw), Math.cos(f.yaw)];
+      for (let j = 0; j < LIGHTS; j++) {
+        const id = i * LIGHTS + j,
+          r = seeds[id],
+          up = q.state === 'asleep' ? 0 : smooth((q.t - 0.1 - j * 0.09) / 1.1);
+        if (!up) {
+          lights.put(id, f.x, -5, f.z, 0);
+          continue;
+        }
+        // (a place in the crown, higher ones nearer the trunk; it winds up to it out of the grass)
+        const h = 0.75 + (j / (LIGHTS - 1)) * 1.75,
+          side = (j % 2 ? 1 : -1) * (1.02 - h * 0.34) * (0.45 + 0.55 * r),
+          wind = (1 - up) * (0.5 + r),
+          a = up * 7 + r * 6.3,
+          u = side * up + Math.cos(a) * wind;
+        let x = f.x + rx * u + nx * (0.14 + Math.sin(a) * wind * 0.5),
+          y = f.y + 0.1 + h * up,
+          z = f.z + rz * u + nz * (0.14 + Math.sin(a) * wind * 0.5),
+          k = Math.min(1, up * 4) * (0.62 + 0.38 * Math.sin(clock * (2 + r * 2) + r * 40));
+        // the end: over their heads and into the beech, the nearest first; there they twinkle out
+        const go = end < 0 ? 0 : smooth((end - 0.9 - (pairs.length - 1 - i) * 0.06 - r * 0.4) / 2);
+        if (go) {
+          const b = r * 6.3 + j,
+            tx = bx + Math.cos(b) * (0.5 + 1.5 * seeds[(id + 5) % seeds.length]),
+            ty = 2.5 + 1.5 * seeds[(id + 9) % seeds.length],
+            tz = bz + 0.7,
+            mx = girl.x + Math.cos(b) * 0.9,
+            mz = girl.z + Math.sin(b) * 0.7,
+            my = 1.9 + 0.5 * r,
+            c0 = (1 - go) ** 2,
+            c1 = 2 * go * (1 - go),
+            c2 = go * go;
+          x = x * c0 + mx * c1 + tx * c2;
+          y = y * c0 + my * c1 + ty * c2;
+          z = z * c0 + mz * c1 + tz * c2;
+          k *= 1 - smooth((end - 6 - r * 1.5) / 1.4);
+        }
+        lights.put(id, x, y, z, k);
+      }
+    });
+    lights.show(true);
+  }
   function wakePair(q) {
     q.state = 'waking';
     q.t = 0;
     S.gear.forestLane = [...new Set([...(S.gear.forestLane || []), q.i])];
     S.save();
     sfx.tune(TUNE[q.i], 'harp', 0.42, 0.9);
+    sfx.tune(TUNE[q.i], 'musicbox', 0.5, 0.35);
     o.opened(q.i);
+    // (the last one: a shiver down the whole lane, and its lights go)
+    if (done()) {
+      end = 0;
+      for (const p of pairs) p.shake = 0.7 + (pairs.length - 1 - p.i) * 0.07;
+    }
   }
 
   /* her sister, a step behind on the other side of the way */
@@ -281,16 +416,15 @@ export function sleepLane(S, o) {
           const late = t.k * 0.15;
           if (q.state === 'asleep') t.pose = Math.floor((clock + q.i * 0.9 + t.k * 1.3) / 1.7) % 2;
           else if (q.state === 'waking') {
-            if (at(0.05 + late)) {
-              t.pose = 2;
-              t.wob = 1;
-            }
-            if (at(0.36 + late)) {
-              t.pose = 3;
-              sfx.rustle();
-              spark([t.x, t.z], 2, 9);
-            }
-            if (at(0.66 + late)) t.pose = 4;
+            // (slowly out of its bow, a stretch a little too far back, and upright)
+            const step = [0.04, 0.17, 0.3, 0.43, 0.58, 0.95].filter(k => q.t >= k + late).length;
+            if (step) t.pose = Math.min(UP, 1 + step);
+            if (at(0.3 + late)) sfx.rustle();
+            if (at(0.95 + late)) t.wob = 0.5;
+          }
+          if (q.shake > 0 && (q.shake -= dt) <= 0) {
+            t.wob = 0.9;
+            if (q.i % 4 === 0) sfx.rustle();
           }
         }
         // (standing, they turn after the camera like the wood's other trees; asleep they are square to the way)
@@ -300,12 +434,9 @@ export function sleepLane(S, o) {
             f.yaw += (Math.atan2(cx - f.x, cz - f.z) * 0.85 - f.yaw) * Math.min(1, dt * (q.state === 'waking' ? 1 : 3));
         }
         if (q.state !== 'waking') continue;
-        // (and the harp's stars fly on to the next pair)
-        const next = pairs[q.i + 1];
-        if (next?.state === 'asleep')
-          for (let k = 1; k <= 3; k++) if (at(0.6 + k * 0.14)) spark(path.at(q.s + ((next.s - q.s) * k) / 3), 1.5, 4);
         if (q.t > 1.3) q.state = 'awake';
       }
+      glow(dt, there && her.s > path.s0 - 1.2);
       // her sister joins her as she comes to the first pair, and at the end runs ahead: come and play
       if (!wasDone && o.gateOpen() && there && her.s > path.s0 - 1.6) follow(her, dt);
       else if (joined) {

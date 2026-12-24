@@ -1981,8 +1981,9 @@ function makeFigure(name, spec0) {
     h = h0,
     size = size0,
     kid = kid0;
+  // (`shared`: many of the same thing, one set of drawings between them: the lane's eighteen pines)
   const views = { side: draw, front, back },
-    cache = new Map();
+    cache = spec0.shared ? (spec0.drawings ??= new Map()) : new Map();
   // (left: the figure went with its set; its drawings still waiting in `warm` are not made)
   let left = false;
   const ahead = job => {
@@ -2005,6 +2006,12 @@ function makeFigure(name, spec0) {
   ];
   // (a used one may still have a sweet's colour: sweetmood.js)
   mat.color.set('#ffffff');
+  if (mat.emissiveMap) {
+    mat.emissive.set('#000000');
+    mat.emissiveMap = null;
+    mat.emissiveIntensity = 1;
+    mat.needsUpdate = true;
+  }
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
   mesh.receiveShadow = false;
@@ -2143,8 +2150,10 @@ function makeFigure(name, spec0) {
   fig.point = ([px, py], d = 0) => mesh.localToWorld(new THREE.Vector3((px / w - 0.5) * W, (1 - py / h) * H, d));
   fig.dispose = () => {
     left = true;
-    for (const t of cache.values()) t.dispose();
-    cache.clear();
+    if (!spec0.shared) {
+      for (const t of cache.values()) t.dispose();
+      cache.clear();
+    }
     mat.map = depth.map = null;
     mat.clippingPlanes = depth.clippingPlanes = null;
     figMats.push([mat, depth]);

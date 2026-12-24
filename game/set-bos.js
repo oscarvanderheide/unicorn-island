@@ -1410,7 +1410,8 @@ export default {
           ? -1
           : LANE.pairs.reduce((a, q, k) => (Math.abs(q.s - s) < Math.abs(LANE.pairs[a].s - s) ? k : a), 0);
       }),
-      arrive: () => cross.invite()
+      arrive: () => cross.invite(),
+      beech: BEECH
     });
     S.steerTap(wake.steer);
     return {
