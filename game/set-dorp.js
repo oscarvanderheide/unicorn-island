@@ -6,7 +6,10 @@
 // (the site takes only game/ from this branch). Trees, sea and shadows are the real thing, at the real count: they are
 // what the phone pays for.
 import { CARDS5 } from './cards5.js';
-import { THREE, rng, paper, slab, card, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge } from './kit.js';
+import { THREE, rng, paper, slab, card, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge,
+  grassMap,
+  grassBump
+} from './kit.js';
 import { cobbledRound, ground, spline } from './paths.js';
 import { mockTrail } from './trailmock.js';
 import { jetty } from './jetty.js';
@@ -48,6 +51,7 @@ import { inOval } from './flora.js';
 import { hammock } from './hammock.js';
 import { STORY } from './story.js';
 import { hut } from './fortune.js';
+import { fortuneIsle, mossPatch } from './fortuneisle.js';
 import { drawbridge } from './drawbridge.js';
 import { cardField } from './cardfield.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
@@ -126,7 +130,8 @@ export default {
     // the ground is the island's real printed paper (it costs what it will cost); what stands on it is still grey
     const sandP = GROUND.sand,
       grassP = GROUND.grass,
-      highP = GROUND.high;
+      highP = GROUND.high,
+      isleP = paper('#87a69a', { map: grassMap, bump: grassBump });
 
     // the bridges: planks on posts. East to the meadow; north to the forest, which is a set of its own standing in the same
     // world (lands.js): the bridge is this set's, all the way to the forest's shore
@@ -344,7 +349,8 @@ export default {
       [SAND, H_SAND, 0.55, sandP],
       [GRASS, H_GRASS, 0.32, grassP],
       // (the islet is green alone, its cut edge straight down into the sea: no sand rim. Oscar, 2026-12-21)
-      [ISLE.GRASS, H_GRASS, 0.95, grassP],
+      // (and of a cooler green than the village's: it is always evening there, fortuneisle.js)
+      [ISLE.GRASS, H_GRASS, 0.95, isleP],
       ...WOODS.map((pts, i) => [pts, woodH(i), woodH(i), grassP]),
       [HIGH, H_HIGH, H_HIGH, highP]
     ]); // (no darker card under the land here: out in the water it showed as brown ledges between the waves)
@@ -856,16 +862,15 @@ export default {
       0.75,
       72
     ); // down to the left: along the pond's north and west bank, round the pine spur, to the purple hut's shelf
-    stones(
-      [
-        [-35.8, 4.75],
-        [-36.5, 5.15],
-        [-37.3, 5.45],
-        [-38.0, 5.4],
-        [-38.5, 5.05]
-      ],
-      166
-    ); // off the bridge in one bow over the islet's lawn, to the hut's door
+    // off the bridge in one bow over the islet's lawn, to the hut's door: five moons, each lit by her feet (fortuneisle.js)
+    const MOONS = [
+      [-35.6, 4.75],
+      [-36.3, 5.3],
+      [-37.08, 5.72],
+      [-37.9, 5.9],
+      [-38.5, 5.36]
+    ];
+    for (const [x, z] of MOONS) laid.push(blob(x, z, 0.4, 0.4, 1, 8, 0));
     W(
       'north',
       [fromNorth.end, fromNorth.into, fromNorth.on, [10.3, -6.6], [10.6, -4.4], [10.5, -1.8], [10.6, 0.6], [10.9, 3.0]],
@@ -1488,21 +1493,31 @@ export default {
     // village only its star shows over the trees. Stepping stones lead there from the pond
     // (on the islet's lawn itself: its raised shelf went, Oscar, 2026-12-21: "only need one green layer")
     const theHut = hut(S, HUT[0], H_GRASS, HUT[1]);
-    // pines behind it and at its sides; its south side stays clear, so the purple roof, the little door and she share the picture
-    for (const [x, z, h] of [
-      [HUT[0] - 2.0, HUT[1] - 1.5, 1.9],
-      [HUT[0] - 0.5, HUT[1] - 2.0, 2.1],
-      [HUT[0] + 1.4, HUT[1] - 1.5, 1.6],
-      [HUT[0] - 3.1, HUT[1] + 0.2, 1.8],
-      [HUT[0] - 2.6, HUT[1] + 2.3, 1.6]
+    // its own pines, blue as evening, in one grove round its back: tall behind the hut, low on the left, where the moon sleeps
+    // over their tops. The south side stays clear, so the roof, the little door and she share the picture
+    mossPatch(S, HUT[0] - 0.7, HUT[1] - 0.75, 3.15, 1.75, H_GRASS, paper('#5f7f86', { map: grassMap, bump: grassBump }));
+    for (const [x, z, h, c] of [
+      [HUT[0] - 1.5, HUT[1] - 1.9, 2.2, '#50688c'],
+      [HUT[0] + 0.5, HUT[1] - 2.1, 2.7, '#5d6a9a'],
+      [HUT[0] + 1.75, HUT[1] - 1.3, 2.0, '#50688c'],
+      [HUT[0] - 3.2, HUT[1] - 0.5, 1.2, '#5d6a9a'],
+      [HUT[0] - 2.35, HUT[1] - 0.2, 0.9, '#6c7fa6']
     ])
-      S.pine(
-        x,
-        z,
-        riseAt(x, z) ?? H_GRASS,
-        h,
-        ['#6f9670', '#7fa676', '#5f8665'][Math.round(x * z) % 3 < 0 ? 0 : Math.round(x * z) % 3]
-      );
+      S.pine(x, z, H_GRASS, h, c);
+    const theIsle = fortuneIsle(S, {
+      y: H_GRASS,
+      stones: MOONS,
+      moon: [HUT[0] - 2.6, 2.25, HUT[1] - 0.7],
+      bridge: [-28.5, -34.8],
+      mist: [
+        [-41.6, 8.3, 3.0],
+        [-37.4, 8.9, 3.4],
+        [-33.6, 7.3, 2.6],
+        [-43.9, 5.0, 2.4],
+        [-41.6, 0.4, 3.0],
+        [-34.6, 1.0, 2.6]
+      ]
+    });
     for (const [cx, cz] of [
       [-16.2, -3.4], // (in the park, inside the hedge by the arch)
       [-11.9, 20.5], // (past the greenhouse, at the garden's far end)
@@ -2077,6 +2092,7 @@ export default {
         HOUSE.step(e);
         delivery(e.dt);
         theHut.step(e);
+        theIsle.step(e);
         theSwing.step(e);
         theSeesaw.step(e);
         theBall.step(e.dt);
@@ -2133,6 +2149,7 @@ export default {
         vijver: secret,
         winkel: theShop,
         kathuis: theHut,
+        maaneiland: theIsle,
         ...live,
         ...flies,
         ...folk,
@@ -2242,11 +2259,12 @@ export default {
           zone: [-43.8, 0.4, -32.4, 8.8],
           ax: HUT[0] + 0.6,
           az: HUT[1] + 1.4,
-          fx: 0.65,
+          fx: 0.55,
           fz: 0.4,
-          span: 9.5,
-          rise: 0.3
-        }, // the purple hut on its shelf: the roof, the little door and her in one picture
+          span: 11.4,
+          rise: 0.27,
+          ly: 0.95
+        }, // the purple hut with its whole roof, the sleeping moon over the pines, and her
         {
           name: 'vijver',
           zone: [pcx - 4.6, pcz - 3.3, pcx + 5.2, pcz + 5.4],

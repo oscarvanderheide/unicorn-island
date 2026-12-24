@@ -11,6 +11,7 @@ Every area has to feel unique: the same flowers, mills and grass tufts everywher
 | Island | Trees | On the ground | Small things | Light at night |
 |---|---|---|---|---|
 | Village | round trees of one colour, a few pines, fruit trees in the orchard | grass tufts, garden flowers in beds | pinwheels, benches, the fountain, the brook and its crates | lanterns |
+| The fortune teller's islet | small blue pines | a cooler green lawn, darker moss | moon stones, paper stars on threads, mist on the water | the hut's windows, the stars on the eaves |
 | Forest | pines everywhere; two birches, the old beech, the oak | ferns, toadstools, fallen leaves, bluebells, mossy stones | the signpost, the picnic, the cabin | her own lantern, fireflies, glowing toadstools |
 | Meadow | umbrella trees | tall corn, poppies, dandelion clocks, golden grass; on the mountain bellflowers, gentians, alpine roses | bales, pens, the kite, the balloon | see the set |
 | Beach | palms | sand, shells, starfish, marram on the dune | parasols, towels, boards, the ship | the lighthouse |

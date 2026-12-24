@@ -334,6 +334,7 @@ theatre.add(stars);
 // rain (rain.js): grey paper clouds on threads, let down while it rains, and a paper rainbow after it
 const GLOOM = new THREE.Color('#141a3c');
 const GALA = { key: new THREE.Color('#ffd49a'), hemi: new THREE.Color('#ffcfa0') };
+const TWILIGHT = { sky: new THREE.Color('#7f74ae'), key: new THREE.Color('#d9b8e6'), hemi: new THREE.Color('#8f88d6') };
 const DUSK = { sky: new THREE.Color('#f2a27c'), key: new THREE.Color('#ff9d63'), hemi: new THREE.Color('#d79ab0') };
 const GREY = {
   sky: new THREE.Color('#b9c2c8'),
@@ -1219,6 +1220,10 @@ function buildSet(def) {
     /** a square full of lamps (0 .. 1): warm and bright under a night sky. Asked for every frame, as gloom is */
     gala: k => {
       gala = k;
+    },
+    /** early evening (0 .. 1), violet and soft, while it is day elsewhere: the fortune teller's islet. Asked for every frame */
+    twilight: k => {
+      twilight = k;
     },
     night: (now = false) => {
       eveTarget = 1;
@@ -6996,6 +7001,7 @@ let eve = 0,
   gloom = 0,
   gala = 0,
   dusk = 0,
+  twilight = 0,
   rainTarget = 0; // (rain.js: 1 while it rains; never in the evening. It is not chosen: weather.js lets it rain)
 const skyBtn = document.getElementById('sky');
 /** the button shows the sun by day and the moon at night (an svg has no `hidden` of its own: the attribute is set).
@@ -9190,6 +9196,16 @@ function frame(now) {
     hemi.groundColor.lerp(GALA.hemi, gala * 0.5);
     hemi.intensity = lerp(hemi.intensity, 1.0, gala);
     gala *= Math.exp(-dt * 3);
+  }
+  // (a scrap of evening by day: S.twilight. At night there is nothing to add)
+  if (twilight > 0.001) {
+    const k = twilight * (1 - eve);
+    key.color.lerp(TWILIGHT.key, k * 0.85);
+    key.intensity *= 1 - 0.24 * k;
+    hemi.color.lerp(TWILIGHT.hemi, k * 0.85);
+    scene.background.lerp(TWILIGHT.sky, k * 0.75);
+    scene.fog.color.lerp(TWILIGHT.sky, k * 0.75);
+    twilight *= Math.exp(-dt * 4);
   }
   // (every light out, while a film asks for it: S.gloom)
   if (gloom > 0.001) {

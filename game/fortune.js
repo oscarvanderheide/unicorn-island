@@ -7,8 +7,8 @@
 //                       picture of what is next comes up out of it (the same pictures the baby used to think of, and before
 //                       the egg hatches: the egg, then the night). Then the cat purrs.
 // The room is set-kat.js; the hint itself is the stage's (paper.js S.hint).
-import { THREE, paper, card, edgeMat } from './kit.js';
-import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
+import { THREE, paper, card, edgeMat, facet, PAPER, lazyTex } from './kit.js';
+import { cutout, E, S as SM, C, U, P, piece, ink, line } from './cut.js';
 
 const FUR = '#F0A35E',
   FUR2 = '#D9824A',
@@ -126,7 +126,7 @@ export const PURPLEHUT = {
       for (const k of [0, 0.28, 0.56])
         piece(
           g,
-          '#5E8A63',
+          '#50688C',
           P([
             [x - 24 * (1 - k * 0.6), 168 - h * k],
             [x, 168 - h * (k + 0.46)],
@@ -137,7 +137,7 @@ export const PURPLEHUT = {
     }
     piece(
       g,
-      '#C9B4EE',
+      '#B5A2E2',
       P([
         [58, 96],
         [142, 96],
@@ -147,14 +147,16 @@ export const PURPLEHUT = {
     );
     piece(
       g,
-      '#9A7FD0',
+      '#6A62AE',
       P([
         [44, 104],
-        [100, 24],
+        [78, 62],
+        [108, 22],
+        [126, 64],
         [156, 104]
       ])
     );
-    piece(g, GOLD, star(100, 22, 19), 0.6);
+    piece(g, GOLD, star(110, 22, 19), 0.6);
     piece(
       g,
       '#4B3D6A',
@@ -169,7 +171,7 @@ export const PURPLEHUT = {
     );
     ink(g, GOLD, star(70, 122, 8));
     ink(g, GOLD, star(130, 122, 8));
-    piece(g, '#7FA676', E(100, 182, 92, 10), 0.5);
+    piece(g, '#87A69A', E(100, 182, 92, 10), 0.5);
   }
 };
 
@@ -317,6 +319,48 @@ export const KAT = {
   }
 };
 
+/** her face alone, as it shows in the round window over the door (f 1: a blink) */
+function peeper(g, f) {
+  for (const s of [-1, 1]) {
+    piece(
+      g,
+      FUR,
+      P([
+        [60 + s * 44, 58],
+        [60 + s * 42, 8],
+        [60 + s * 10, 36]
+      ])
+    );
+    ink(
+      g,
+      PINK,
+      P([
+        [60 + s * 37, 48],
+        [60 + s * 36, 20],
+        [60 + s * 18, 38]
+      ])
+    );
+  }
+  piece(g, FUR, E(60, 66, 48, 38));
+  piece(g, MUZZLE, U(E(51, 84, 13, 10), E(69, 84, 13, 10)), 0.2);
+  for (const x of [41, 79])
+    if (f) line(g, DARK, 4, arc(x, 60, 9, 0.15 * Math.PI, 0.85 * Math.PI, 6));
+    else {
+      ink(g, '#7FB35E', E(x, 62, 11, 13));
+      ink(g, DARK, E(x, 63, 6, 10));
+      ink(g, '#fff', E(x + 3, 57, 3, 3));
+    }
+  ink(
+    g,
+    PINK,
+    P([
+      [54, 76],
+      [66, 76],
+      [60, 83]
+    ])
+  );
+}
+
 /** the hut outside, in the village: six panels of purple card, a pointed roof, a star on top, an arched door that opens when
  *  she comes near. Walking into the door, or a tap on the hut, takes her in (S.door 'kat') */
 export function hut(S, x, y, z) {
@@ -324,18 +368,22 @@ export function hut(S, x, y, z) {
     g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
-  const R = 0.85,
+  const R = 0.92,
     A = R * Math.cos(Math.PI / 6),
-    HW = 1.45,
-    wall = paper('#CDBFE8'),
-    wall2 = paper('#BFAFE0'),
-    trim = paper('#FBF5EA');
+    HW = 1.75,
+    wall = paper('#B5A2E2'),
+    wall2 = paper('#A08CD4'),
+    trim = paper('#FBF5EA'),
+    DW = 0.25;
   const door = [
-    [-0.22, 0.02],
-    [0.22, 0.02],
-    ...arc(0, 0.82, 0.22, 0, Math.PI, 10).slice(1, -1),
-    [-0.22, 0.82]
+    [-DW, 0.02],
+    [DW, 0.02],
+    ...arc(0, 0.86, DW, 0, Math.PI, 10).slice(1, -1),
+    [-DW, 0.86]
   ].reverse();
+  // the round window over the door, out of which the cat keeps an eye on the bridge
+  const PEEP = [0, 1.41, 0.19],
+    peephole = arc(PEEP[0], PEEP[1], PEEP[2], 0, Math.PI * 2, 20).slice(0, -1).reverse();
   const starWin = [...Array(10)]
     .map((_, i) => {
       const a = -Math.PI / 2 + (i * Math.PI) / 5,
@@ -353,7 +401,7 @@ export function hut(S, x, y, z) {
         [R / 2 + 0.005, HW],
         [-R / 2 - 0.005, HW]
       ],
-      p = card(pts, 0.05, i % 2 ? wall2 : wall, edgeMat, front ? [door] : side ? [starWin] : []);
+      p = card(pts, 0.05, i % 2 ? wall2 : wall, edgeMat, front ? [door, peephole] : side ? [starWin] : []);
     p.position.set(Math.sin(th) * A, 0, Math.cos(th) * A);
     p.rotation.y = th;
     g.add(p);
@@ -379,31 +427,105 @@ export function hut(S, x, y, z) {
     inner.rotation.y = th + Math.PI;
     g.add(inner);
   }
-  // the roof: a six-sided point, a golden star at its tip
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(R + 0.22, 1.15, 6), paper('#A893D4'));
-  roof.rotation.y = Math.PI / 6 + Math.PI / 6;
-  roof.position.y = HW + 0.57;
-  roof.castShadow = true;
-  g.add(roof);
-  const top = card(
-    [...Array(10)].map((_, i) => {
-      const a = Math.PI / 2 + (i * Math.PI) / 5,
-        q = i % 2 ? 0.09 : 0.2;
-      return [Math.cos(a) * q, Math.sin(a) * q];
-    }),
-    0.04,
-    paper(GOLD)
+  // the roof: night-blue card in two folds, its tip bent over like an old hat, a golden star at the end; stars cut out of
+  // gold paper on its sides
+  const night = paper('#6A62AE'),
+    night2 = paper('#786FBE'),
+    R0 = R + 0.3,
+    R1 = 0.5,
+    H0 = 0.62,
+    H1 = 0.98,
+    LEAN = -0.2;
+  const brim = new THREE.Mesh(facet(new THREE.CylinderGeometry(R1, R0, H0, 6, 1, true)), night);
+  brim.rotation.y = Math.PI / 6;
+  brim.position.y = HW + H0 / 2 - 0.03;
+  brim.castShadow = true;
+  g.add(brim);
+  const hat = new THREE.Group();
+  hat.position.y = HW + H0 - 0.05;
+  hat.rotation.z = LEAN;
+  g.add(hat);
+  const tip = new THREE.Mesh(facet(new THREE.ConeGeometry(R1 + 0.06, H1, 6)), night2);
+  tip.rotation.y = Math.PI / 6;
+  tip.position.y = H1 / 2;
+  tip.castShadow = true;
+  hat.add(tip);
+  const starCard = (r, m) =>
+    card(
+      [...Array(10)].map((_, i) => {
+        const a = Math.PI / 2 + (i * Math.PI) / 5,
+          q = i % 2 ? r * 0.45 : r;
+        return [Math.cos(a) * q, Math.sin(a) * q];
+      }),
+      0.03,
+      m
+    );
+  const top = starCard(0.2, paper(GOLD));
+  top.position.y = H1 + 0.1;
+  hat.add(top);
+  const slope = Math.atan2((R0 - R1) * Math.cos(Math.PI / 6), H0);
+  for (const [i, u, v, r] of [
+    [0, -0.26, 0.42, 0.1],
+    [0, 0.2, 0.24, 0.07],
+    [1, 0.05, 0.36, 0.09],
+    [5, -0.05, 0.3, 0.09]
+  ]) {
+    const th = (i * Math.PI) / 3,
+      out = (R0 + ((R1 - R0) * v) / H0) * Math.cos(Math.PI / 6) + 0.02,
+      s = starCard(r, paper(GOLD));
+    s.position.set(
+      Math.sin(th) * out + Math.cos(th) * u,
+      HW - 0.03 + v,
+      Math.cos(th) * out - Math.sin(th) * u
+    );
+    s.rotation.set(-slope, th, 0, 'YXZ');
+    g.add(s);
+  }
+  // paper stars on threads from the corners of the eaves; they turn a little in the wind
+  const hangers = [-1, 1, -3, 3].map((c, i) => {
+    const a = (c * Math.PI) / 6,
+      h = new THREE.Group(),
+      long = [0.34, 0.24, 0.28, 0.4][i],
+      th = new THREE.Mesh(new THREE.BoxGeometry(0.014, long, 0.014), trim),
+      s = starCard(0.1, paper('#F6E7AD', { extra: { emissive: '#F2C65C', emissiveIntensity: 0.45 } }));
+    h.userData.live = h.userData.walkIn = true;
+    h.position.set(Math.sin(a) * (R0 - 0.05), HW, Math.cos(a) * (R0 - 0.05));
+    th.position.y = -long / 2;
+    s.position.y = -long - 0.07;
+    h.add(th, s);
+    g.add(h);
+    return h;
+  });
+  // the cat's face in the lit round window: she watches who comes over the bridge, blinks, and is down at her table by the
+  // time anybody is at the door
+  const lit = new THREE.Mesh(
+    new THREE.CircleGeometry(0.24, 18),
+    new THREE.MeshStandardMaterial({ color: '#7a5a3e', emissive: '#ffcf7a', emissiveIntensity: 0.75 })
   );
-  top.position.y = HW + 1.32;
-  g.add(top);
-  // a little crescent moon over the door, and a doorstep
-  const moon = card(
-    [...arc(0, 0, 0.13, -Math.PI / 2, Math.PI / 2, 10), ...arc(0.05, 0, 0.1, Math.PI / 2, -Math.PI / 2, 10)],
-    0.03,
-    paper(GOLD)
-  );
-  moon.position.set(0, 1.28, A + 0.04);
-  g.add(moon);
+  lit.position.set(PEEP[0], PEEP[1], A - 0.12);
+  g.add(lit);
+  const faces = [0, 1].map(f => {
+    const map = lazyTex(() => cutout(120, 110, c => peeper(c, f), PAPER, 2, 3));
+    map.colorSpace = THREE.SRGBColorSpace;
+    // (lit from the room: against the bright window she was a dark shape with eyes)
+    return new THREE.MeshStandardMaterial({
+      map,
+      alphaTest: 0.5,
+      roughness: 0.9,
+      emissive: '#fff0d8',
+      emissiveMap: map,
+      emissiveIntensity: 0.5
+    });
+  });
+  const puss = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.33), faces[0]);
+  puss.userData.live = true;
+  g.add(puss);
+  let up = 1;
+  const rim = card(arc(0, 0, 0.23, 0, Math.PI * 2, 20).slice(0, -1), 0.03, paper(GOLD), undefined, [
+    arc(0, 0, PEEP[2] - 0.005, 0, Math.PI * 2, 20).slice(0, -1).reverse()
+  ]);
+  rim.position.set(PEEP[0], PEEP[1], A + 0.03);
+  g.add(rim);
   {
     const st = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.06, 0.3), paper('#d9c6a2'));
     st.position.set(0, 0.03, A + 0.14);
@@ -412,12 +534,12 @@ export function hut(S, x, y, z) {
   }
   // the door: rose red, with a round window and a golden knob; it swings in
   const dGroup = new THREE.Group();
-  dGroup.position.set(-0.22, 0, A - 0.01);
+  dGroup.position.set(-DW, 0, A - 0.01);
   dGroup.userData.live = true;
   g.add(dGroup);
   dGroup.add(
     card(
-      [[0, 0.02], [0.44, 0.02], ...arc(0.22, 0.82, 0.22, 0, Math.PI, 10).slice(1, -1), [0, 0.82]],
+      [[0, 0.02], [DW * 2, 0.02], ...arc(DW, 0.86, DW, 0, Math.PI, 10).slice(1, -1), [0, 0.86]],
       0.04,
       paper('#EBA3B8'),
       edgeMat
@@ -425,10 +547,15 @@ export function hut(S, x, y, z) {
   );
   {
     const k = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), paper('#e2b04a'));
-    k.position.set(0.36, 0.5, 0.04);
+    k.position.set(0.41, 0.5, 0.04);
     dGroup.add(k);
-    const w = card(arc(0, 0, 0.07, 0, Math.PI * 2, 14), 0.02, trim);
-    w.position.set(0.22, 0.82, 0.03);
+    // a crescent moon on the door
+    const w = card(
+      [...arc(0, 0, 0.12, -Math.PI / 2, Math.PI / 2, 10), ...arc(-0.05, 0, 0.13, 1.18, -1.18, 10)],
+      0.02,
+      paper(GOLD)
+    );
+    w.position.set(DW - 0.04, 0.82, 0.03);
     dGroup.add(w);
   }
   S.solid({ x, z, r: R + 0.05 });
@@ -453,7 +580,14 @@ export function hut(S, x, y, z) {
   return {
     state: () => ({ door: want, visits }),
     places: { front: S.at([x, z + A + 0.95]) },
-    step({ dt }) {
+    step({ dt, time }) {
+      const far = Math.hypot(girl.x - sx, girl.z - sz);
+      up += ((far > 2.1 ? 1 : 0) - up) * Math.min(1, dt * 5);
+      puss.position.set(PEEP[0] + Math.sin(time * 0.5) * 0.03, PEEP[1] - 0.05 - (1 - up) * 0.42, A - 0.08);
+      puss.visible = up > 0.05;
+      const f = time % 3.7 < 0.16 ? 1 : 0;
+      if (puss.material !== faces[f]) puss.material = faces[f];
+      hangers.forEach((h, i) => (h.rotation.z = Math.sin(time * 1.1 + i * 1.7) * 0.07));
       const near = Math.hypot(girl.x - sx, girl.z - sz) < 1.3 ? 1 : 0;
       if (near !== want) {
         want = near;
