@@ -228,7 +228,7 @@ export function fortuneIsle(S, o) {
           S.confetti(wx, o.y + 0.12, wz + 0.1, ['#f2c65c', '#fbf5ea', '#bba6ea'], 4, S.starGeo, 1.5);
         }
         s.on = on;
-        // (it takes its time to go out: whoever crosses the lawn in one go has them all alight)
+        // (it goes out slowly, in nine seconds: time enough to step on all five. Walking straight to the door misses some)
         s.lit = on ? Math.min(1, s.lit + dt * 7) : Math.max(0, s.lit - dt / 9);
         const k = Math.min(1, s.lit * 1.6);
         s.gold.color.copy(DIM).lerp(BRIGHT, k);
@@ -247,7 +247,7 @@ export function fortuneIsle(S, o) {
         sfx.chime();
         for (let k = 0; k < 7; k++) {
           const [wx, wz] = S.at([o.stones[2][0] - 2.4 + k * 0.75, o.stones[2][1] - 0.2 + (k % 3) * 0.3]);
-          S.confetti(wx, o.y + 2.9 + (k % 2) * 0.5, wz, ['#f2c65c', '#f6e7ad', '#cdbff2'], 2, S.starGeo, 0.5, true);
+          S.confetti(wx, o.y + 2.9 + (k % 2) * 0.5, wz, ['#ffe9a8', '#fff6d8', '#e6dcff'], 2, S.starGeo, 0.5, true);
         }
       } else if (!all) told = false;
       for (const w of wisps) w.g.position.x = w.x + Math.sin(time * 0.16 + w.i * 1.9) * 0.7;
