@@ -161,6 +161,12 @@ export function partyNight(S, cake, table, land) {
         lights.add(o);
       }
   }
+  // (two warm lamps on the square itself, or the party stands in the dark: once the light has run down to the ground)
+  const floods = [0, 1].map(i => {
+    const l = S.lamp(i, '#ffd9a0', 15, 1.1);
+    l.position.set(cx + (i ? 4.6 : -4.4), 4.2, cz + 4.6);
+    return l;
+  });
   /* the star round her baby's neck, shining */
   const neck = new THREE.Sprite(halos[3].clone());
   neck.userData.live = true;
@@ -207,13 +213,15 @@ export function partyNight(S, cake, table, land) {
       S.world(r);
       return { who, f, r, t: -1, i };
     });
+  // (which way her baby's head is: gliding over as she turns, or the hat would jump)
+  let turned = -1;
   const headOf = who => {
     if (who === 'uni') {
       const u = S.uni;
       if (!u || u.away) return null;
       const a = u.lean || 0,
-        dx = (u.view === 'front' ? 0 : (u.face || 1) * u.W * 0.27) + Math.sin(a) * u.H * 0.8;
-      return [u.x + dx, (u.floatY ?? u.y ?? 0) + (u.lift || 0) + (u.hop || 0) + u.H * 0.84, u.z + 0.05, a];
+        dx = turned * u.W * 0.27 + Math.sin(a) * u.H * 0.6;
+      return [u.x + dx, (u.floatY ?? u.y ?? 0) + (u.lift || 0) + (u.hop || 0) + u.H * 0.62, u.z + 0.05, a];
     }
     const f = who === 'girl' ? girl : S.zus();
     if (who === 'zus' && !(f && f.out)) return null;
@@ -355,12 +363,15 @@ export function partyNight(S, cake, table, land) {
         if (Math.hypot(girl.x - cx, girl.z - cz) > 17 || S.where() !== 'regenboog') me.clear();
       } else if (began && !waiting() && !filming) me.clear();
 
-      const eve = S.eve();
+      const eve = S.eve(),
+        looks = S.uni ? (S.uni.view === 'front' ? 0 : S.uni.face || 1) : -1;
+      turned += (looks - turned) * Math.min(1, dt * 12);
       for (let i = 0; i < ROWS; i++) {
         level[i] += Math.sign(want[i] - level[i]) * Math.min(Math.abs(want[i] - level[i]), dt * 2.6);
         mats[i].color.lerpColors(OFF, ON, level[i]);
         halos[i].opacity = level[i] * (i === 5 ? 0.75 : 0.5) * (0.25 + 0.75 * eve);
       }
+      for (const l of floods) l.intensity = level[5] * eve * 16;
       shine += (shineTo - shine) * Math.min(1, dt * 3);
       const u = S.uni;
       neck.visible = shine > 0.02 && !!u && !u.away;
@@ -370,8 +381,8 @@ export function partyNight(S, cake, table, land) {
           (u.floatY ?? u.y ?? 0) + (u.lift || 0) + (u.hop || 0) + u.H * 0.42,
           u.z + 0.08
         );
-        neck.material.opacity = shine * 0.75;
-        neck.scale.setScalar(1.5 + 0.2 * Math.sin(performance.now() / 300));
+        neck.material.opacity = shine * 0.4;
+        neck.scale.setScalar(0.75 + 0.1 * Math.sin(performance.now() / 300));
       }
       cheer = Math.max(0, cheer - dt);
       for (const q of guests) {

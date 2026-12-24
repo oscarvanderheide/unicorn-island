@@ -454,7 +454,11 @@ export function castleMist(S, stage) {
       }
     S.root.add(g);
     S.glue(g);
-    return { ...b, g, k: -1, ph: i * 1.7 };
+    const glows = new Set();
+    g.traverse(o => {
+      for (const m of [o.material].flat()) if (m?.emissiveIntensity > 0.1 && m.emissive?.getHex()) glows.add(m);
+    });
+    return { ...b, g, k: -1, ph: i * 1.7, glows: [...glows].map(m => [m, m.emissiveIntensity]) };
   });
   let time = 0;
   return {
@@ -467,6 +471,9 @@ export function castleMist(S, stage) {
         // (on foot the picture is clear, but until she has climbed the maze's stairs the castle stays in its cloud: from the
         // valley and the gardens there is only a flag, the tops of the towers. Her own last steps lift it)
         below = up && lv < 2 && S.girl.z - S.at([0, 0])[1] > -7.4;
+      // (seen from another island in the evening it does not shine by itself: a white wall behind the candy island's party)
+      const dim = here ? 1 : 1 - 0.85 * S.eve();
+      for (const b of banks) for (const [m, k] of b.glows) m.emissiveIntensity = k * dim;
       for (const b of banks) {
         const want = b.level > lv && (!up || (below && b.y > 3)) ? 1 : 0;
         // (there or not there at once when it starts; afterwards it rises and thins away, or settles)

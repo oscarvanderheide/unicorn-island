@@ -223,10 +223,11 @@ const skyMat = new THREE.ShaderMaterial({
     t: { value: tex(paperCanvas(256, 11, 300, 1.4), 3) },
     eve: { value: 0 },
     wet: { value: 0 },
+    dark: { value: 0 },
     grey: { value: new THREE.Color('#b9c2c8') }
   },
   vertexShader: `varying vec2 vUv; varying float vY; void main(){ vUv=uv; vY=(modelMatrix*vec4(position,1.)).y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `uniform sampler2D t; uniform float eve, wet; uniform vec3 grey; varying vec2 vUv; varying float vY;
+  fragmentShader: `uniform sampler2D t; uniform float eve, wet, dark; uniform vec3 grey; varying vec2 vUv; varying float vY;
     void main(){
       float h=clamp((vY+1.)/9.,0.,1.);
       vec3 dayLo=vec3(1.,.84,.68), dayHi=vec3(.42,.74,.78);
@@ -234,7 +235,7 @@ const skyMat = new THREE.ShaderMaterial({
       vec3 dayMid=vec3(.97,.93,.80); vec3 day=mix(mix(dayLo,dayMid,smoothstep(.0,.35,h)),dayHi,smoothstep(.35,.9,h));
       vec3 c=mix(day, mix(eveLo,eveHi,smoothstep(.0,.6,h)), eve);
       float p=texture2D(t,vUv*vec2(6.,2.)).r; c*=.86+.16*p;
-      gl_FragColor=vec4(mix(pow(c,vec3(2.2)),grey,wet*.7),1.);
+      gl_FragColor=vec4(mix(mix(pow(c,vec3(2.2)),grey,wet*.7),vec3(.007,.01,.045),dark*.8),1.);
     }`,
   side: THREE.BackSide,
   depthWrite: false,
@@ -9053,6 +9054,7 @@ function frame(now) {
   skies.step(dt);
   rains.step(dt, rainTarget);
   skyMat.uniforms.eve.value = eve;
+  skyMat.uniforms.dark.value = gloom;
   // (the painted sky goes as grey as what is beyond it: from high up at the castle its edge is in the picture)
   skyMat.uniforms.wet.value = rains.rain;
   post.uniforms.eve.value = eve;

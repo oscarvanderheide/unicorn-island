@@ -353,7 +353,7 @@ export function mamaFlies(S, onIsland, hill, table) {
   const wideShot = () => {
     const [cx, cz] = topXZ();
     film.look = [cx - 0.3, cz];
-    film.shot = { ...film.shot, yaw: 0, span: 19, tall: 13, ly: 3.05 - topY(), rise: 0.1, riseTall: 0.16, dof: 0.12 };
+    film.shot = { ...film.shot, yaw: 0, span: 22, tall: 15, ly: 2.55 - topY(), rise: 0.1, riseTall: 0.16, dof: 0.12 };
     film.rate = 0.9;
   };
   // her sister, while this film has her (sister.js)
@@ -1046,7 +1046,7 @@ export function mamaFlies(S, onIsland, hill, table) {
     if (S.gear.star !== 'cake') S.starTo('cake');
     const [cx, cz] = topXZ();
     sisterCome(S, me, S.zus() ? [S.zus().x, S.zus().z] : topXZ());
-    pulling = { t: 0, girl: [cx - 0.68, cz - 0.66], zus: [cx + 0.74, cz - 0.6], uni: [cx + 0.72, cz + 0.45] };
+    pulling = { t: 0, girl: [cx - 0.68, cz - 0.66], zus: [cx + 0.7, cz - 0.62], uni: [cx + 1.08, cz + 0.4] };
     film.shot = { ...film.shot, yaw: 0, span: 7, ly: 0.75, rise: 0.12, riseTall: 0.18, dof: 0.2 };
     film.look = [cx, cz - 0.4];
     film.rate = 0.8;
@@ -1153,17 +1153,19 @@ export function mamaFlies(S, onIsland, hill, table) {
         ...film.shot,
         yaw: Math.atan2(-dir[0], -dir[1]),
         span: 17.5,
-        ly: 2.0,
+        ly: 2.15,
         rise: 0.04,
         riseTall: 0.07,
         dof: 0
       };
       film.rate = 0.8;
-      sky.place([base[0] + dir[0] * d + 1.5 * dir[1], topY() + 4.3, base[1] + dir[1] * d - 1.5 * dir[0]], 1.3, [
+      sky.place([base[0] + dir[0] * d + 1.5 * dir[1], topY() + 3.5, base[1] + dir[1] * d - 1.5 * dir[0]], 1.3, [
         base[0] - dir[0] * 8,
         base[1] - dir[1] * 8
       ]);
       S.cut('film: in the dark, round to the castle');
+      // (her hands are only found where she now stands on the next frame)
+      star.put(null);
     }
     if (t > L.look) for (const f of [girl, z, u && !u.away ? u : null]) if (f) f.view = 'back';
     if (t >= L.look) {

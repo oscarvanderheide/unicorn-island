@@ -233,7 +233,7 @@ Each step can be played, and the story can be finished after each one.
    | 52 | the cake folds up under the girls; she walks to the bowl: the helicopter, the thinking, the witch; then it is morning | as it is now | her girl and her sister left of the bowl |
 
    Written roughly (`game/starpull.js` the pull, `game/party.js` lamps, guests, hats, bowl; `mamafly.js` runs it; test
-   `tests/t-paper-highpoint.mjs`), not looked at yet. Missing: the drums, the parrot, the cubs and the floss seller among the
+   `tests/t-paper-highpoint.mjs`); it plays from the bear to the morning. Missing: the drums, the parrot, the cubs and the floss seller among the
    guests, the bounce off the bear's belly. The bear's secret thoughts wait for the three places they are about (step 5).
 
    For the story afterwards: the star is worn, the baby has fallen (`babyFell`), the second film sets `sawMama`, and only then does

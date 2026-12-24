@@ -3,7 +3,7 @@
 // Stills: tests/tmp/high      node cdp.mjs tests/t-paper-highpoint.mjs     PART=again: the game opened while the baby sits in the bowl
 export default async function (t) {
   const fs = await import('node:fs'),
-    again = process.env.PART === 'again',
+    again = process.env.PART === "again",
     dir = 'tests/tmp/high' + (again ? '-again' : '');
   fs.mkdirSync(dir, { recursive: true });
   for (const f of fs.readdirSync(dir)) fs.unlinkSync(`${dir}/${f}`);
