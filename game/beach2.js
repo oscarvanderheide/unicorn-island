@@ -404,7 +404,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   const holes = [],
     present = gift(S, 'duikbril-schat', SNORKEL),
     [ox, oz] = S.at([0, 0]);
-  // A wind-scoured patch and a crescent of scallops, also drawn on Ko's chart.
+  // A wind-scoured patch in a ring of scallops; Ko's chart marks it with a red cross.
   const site = S.at(cross),
     shells = new THREE.Group();
   shells.userData.live = true;
@@ -412,7 +412,9 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   S.root.add(shells);
   const patch = slab(blob(0, 0, 0.63, 0.4, 742), 0, 0.009, paper('#e6c997'), whiteEdge);
   shells.add(patch);
-  for (const [i, a] of [-1.1, -0.5, 0.07, 0.65, 1.24].entries()) {
+  // (evenly all round it, the patch in the middle: as a crescent to one side the mark looked off its spot, Oscar 2026-12-24)
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
     const shell = slab(
       blob(0, 0, 0.105, 0.145, 742 + i, 12),
       0.025,
@@ -420,7 +422,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       paper(i % 2 ? '#f2ae93' : '#fff2d6'),
       whiteEdge
     );
-    shell.position.set(Math.sin(a) * 0.82, 0, -Math.cos(a) * 0.56);
+    shell.position.set(Math.sin(a) * 0.86, 0, -Math.cos(a) * 0.6);
     shell.rotation.y = -a;
     shells.add(shell);
   }

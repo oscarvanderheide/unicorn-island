@@ -8806,9 +8806,10 @@ function frame(now) {
         wet = !f.lift && !(f === uni && uni.away) && !!fl?.swim;
       // (how far in she is, 0 at the shore to 1, where a water has a sandy shelf)
       const deep = wet && fl.shelf ? shelfDeep(fl.shelf, f.x, f.z) : 1;
-      f.swimY =
-        (f.swimY || 0) +
-        ((wet ? (fl.wade || (f === uni ? 0.34 : 0.5)) * deep : 0) - (f.swimY || 0)) * Math.min(1, dt * 9);
+      // (riding, she is as far down as her unicorn: else she sat in the air above it while it swam)
+      const down =
+        f === girl && ride.on ? uni.swimY || 0 : wet ? (fl.wade || (f === uni ? 0.34 : 0.5)) * deep : 0;
+      f.swimY = (f.swimY || 0) + (down - (f.swimY || 0)) * Math.min(1, dt * 9);
       // (off a sandy shore she walks in and out, deeper with each step: no jump, no splash. Oscar, 2026-12-04: "som sort of
       // jumping animation and sound and splatter. its weird. we should like gradually enter the water")
       const gently = wet ? deep < 1 : f.shelved && f.swimY < 0.2;

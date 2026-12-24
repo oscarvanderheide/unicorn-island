@@ -62,10 +62,10 @@ Map: `SETS=strand node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy 
 | Captain Ko's ship | (4.4, -5.3), stuck in the sand | `captain.js`; spots `stuurwiel`, `kanon` |
 | The gull's bucket game | three buckets at (-6.65..-5.45, 1.8), the gull right of them; a solid of r 0.95 | `gullgame.js`, `t-paper-gullgame`; place `gull` (where she stands to play) |
 | The sandcastle and the spade | (-3.4, 3.2) and (-2.0, 3.75) | `t-paper-dig`, `t-paper-play` (`beach`); places `castle`, `spade` |
-| The red cross | (-8.8, 5.6) | the treasure with the snorkel (`beach2.js`); place `cross` |
+| The treasure's mark (a red cross on Ko's chart, a ring of shells on the sand) | (-7.2, 4.3), halfway between the parasol and the castle | the treasure with the snorkel (`beach2.js`); place `cross` |
 | Parasol and bench | (-7.6, 3.3), bench (-8.6, 3.5) | spot `bank` |
 | The ice cream man | (-3.6, 0.75), his cart beside the boardwalk | place `icecream` |
-| The turtle | wanders (-10.2, 5.2) to (-2.6, 7.2) | place `turtle`; coin (-5.0, 7.8) |
+| The turtle | wanders between (-10.3, 5.8), (-9.3, 5.1) and (-8.9, 5.9), west of the treasure's mark | place `turtle`; coin (-5.0, 7.8) |
 | The guitarist under a parasol | (8.1, 1.6), parasol (7.4, 1.2) | the crab and the turtle come to listen |
 | The crab | wanders (3.9, 1.2) to (8.2, 5.0) | the beach's companion; place `crab` |
 | The frisbee | (0.5, 5.8), on the boardwalk | `t-paper-play` (`frisbee`) |

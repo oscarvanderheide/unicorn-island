@@ -3,7 +3,7 @@ import { beachChart } from './beachchart.js';
 import { CHEST } from './beach2.js';
 import { THOUGHTS } from './bubble.js';
 
-// The chart shows a red cross only; on the beach a crescent of shells (beach2.js) lies at that spot.
+// The chart shows a red cross only; on the beach a ring of shells (beach2.js) lies at that spot.
 export function treasureMap(S, f, chart) {
   let parchment;
   function draw() {
