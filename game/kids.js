@@ -446,8 +446,10 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 27, sh + A * 0.86];
       r.handF = [cx - 8, sh + A * 0.9];
     }
-    // lying back in bed, 'lig1' .. 'lig20' (set-huis.js): her card leans back, and on it her legs turn the other way about
-    // her hips, from straight out before her to straight down, so on the bed they stay where they lie
+    // sitting up in bed, 'lig0', and lying back, 'lig1' .. 'lig20' (set-huis.js): her card leans back, and on it her legs turn the other way about
+    // her hips, from straight out before her to straight down, so on the bed they stay where they lie.
+    // They come out from under her dress in every one of them (no `toe`: that lays them on top of it, and halfway they
+    // came through to the front)
     const lig = /^lig(\d+)$/.exec(pose);
     if (lig) {
       const u = +lig[1] / LIG,
@@ -455,7 +457,6 @@ function rig(o, view, pose, f) {
         l = L + 22 * (1 - u),
         leg = ([x, y], n) => [x + l * Math.cos(a) - n * Math.sin(a), y + l * Math.sin(a) + n * Math.cos(a)],
         to = (p, q) => p + (q - p) * u;
-      r.toe = u < 0.6 ? 1 : 0;
       r.turn = a;
       r.hipN = [cx + 6, o.hem - 8];
       r.hipF = [cx - 2, o.hem - 12];
@@ -754,8 +755,8 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
 }
 
 /* ---------- pieces every view shares ---------- */
-const shoe = (g, col, [x, y], rx, toe, turn = 0) => {
-  if (!turn) return piece(g, col, toe ? E(x + 5, y - 3, 7.5, rx) : E(x + 5, y + 6, rx, 7.5));
+const shoe = (g, col, [x, y], rx, toe, turn = null) => {
+  if (turn === null) return piece(g, col, toe ? E(x + 5, y - 3, 7.5, rx) : E(x + 5, y + 6, rx, 7.5));
   // (lying back: turned about her ankle with her leg)
   g.save();
   g.translate(x, y);

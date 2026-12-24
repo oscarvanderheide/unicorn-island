@@ -873,7 +873,7 @@ export default {
       zeds.forEach((set, n) => {
         const f = !dreamt && sleepers[n];
         const head = f ? overHead(f) : null;
-        const out = head && head.x < S.at([0, 0])[0] ? -1 : 1; // (they drift out towards the wall, away from each other)
+        const out = head && head.x < S.at([0, 0])[0] ? 1 : -1; // (from her face, not the crown by the headboard, and on towards the middle of the room)
         set.forEach((z, i) => {
           // (as slow as a sleeper's breathing: six seconds from her head to gone, a new one every two)
           const k = (zedT / 6 + i / 3 + n * 0.17) % 1;
@@ -881,7 +881,7 @@ export default {
           z.g.visible = !!head && k > 0.02 && k < 0.98;
           if (!head) return;
           const sway = Math.sin(k * Math.PI * 2);
-          z.x = head.x + out * (0.04 + k * 0.28) + sway * 0.035;
+          z.x = head.x + out * (0.2 + k * 0.32) + sway * 0.035;
           z.z = head.z + 0.12;
           z.floatY = z.y = head.y - 0.3 + k * 0.52;
           z.lean = sway * 0.16;
@@ -900,8 +900,8 @@ export default {
        the game moves, it was a row of jumps.
        At 1 she lies exactly as her sister lies asleep (paper.js stepSister: home.beds, home.lie), so a hand-over never shows */
     const TIP = 0.42,
-      LAYT = 2.4, // seconds from sitting to lying under the blanket
-      CLIMB = 1.2; // ...and from the floor to sitting on the bed
+      LAYT = 1.3, // seconds from sitting to lying under the blanket
+      CLIMB = 0.7; // ...and from the floor to sitting on the bed
     const ease = k => k * k * (3 - 2 * k),
       part = (k, a, b) => Math.max(0, Math.min(1, (k - a) / (b - a)));
     // (from the foot of her card to where she sits, as paper.js seatDrop)
@@ -917,7 +917,7 @@ export default {
         f.x = bx - b.side * (0.25 + (feetOf(f.kid) - seatUp(f.kid) - 0.25) * u);
         f.lift = 0.5 + (LIE.lift - 0.5) * u;
         f.lean = (-b.side * u * Math.PI) / 2;
-        f.poseName = n ? 'lig' + n : 'sit';
+        f.poseName = 'lig' + n;
         f.view = 'side';
         f.face = -b.side;
       } else {
@@ -942,7 +942,7 @@ export default {
       f.x = bx - b.side * 0.25;
       f.face = -b.side;
       f.view = swing > 0.5 ? 'side' : 'front';
-      f.poseName = up > 0.55 ? 'sit' : null;
+      f.poseName = up > 0.55 ? (swing > 0.5 ? 'lig0' : 'sit') : null;
       f.z = bz + (swing > 0 ? 0.5 * (1 - swing) : 0.78 - 0.28 * up);
       // (how high her feet are, standing; sitting, how high her seat is)
       f.lift =
@@ -963,8 +963,8 @@ export default {
     };
     // the drawings of it, made ahead, one a frame, from when somebody makes for her bed or lies in it
     const readyFor = (f, b) => {
-      const list = [['sit', 'side'], ['sit', 'front'], [null, 'front']];
-      for (let n = 1; n <= LIG; n++) list.push(['lig' + n, 'side']);
+      const list = [['sit', 'front'], [null, 'front']];
+      for (let n = 0; n <= LIG; n++) list.push(['lig' + n, 'side']);
       for (let n = 0; n < QUILTS; n++) list.push([(b.side < 0 ? 'bedL' : 'bedR') + n, 'front']);
       return () => {
         const next = list.shift();
@@ -1022,7 +1022,7 @@ export default {
             }
             if (!dreaming && (inp.act || inp.x)) want = 0;
             // (a moment sitting on the bed before she lies down)
-            if (want > k && t > 0.15) k = Math.min(1, k + dt / LAYT);
+            if (want > k && t > 0.08) k = Math.min(1, k + dt / LAYT);
             if (want < k) k = Math.max(0, k - (dt / LAYT) * 1.2);
             lay(girl, b, k);
             // her eyes shut a little while after the blanket is up, and open as soon as she is getting up
@@ -1132,9 +1132,9 @@ export default {
                 sfx.chime();
                 S.confetti(girl.x, 0.95, bz + 0.2, ['#f6efe2', '#f2c65c', '#b9a3e8'], 5, S.starGeo, 1.0, true);
               }
-              if (w > 1.2) k = Math.max(0, k - dt / LAYT);
+              if (w > 1.0) k = Math.max(0, k - dt / LAYT);
               lay(girl, b, k);
-              if (k <= 0 && w > 1.2) {
+              if (k <= 0 && w > 1.0) {
                 off = 0;
               }
             } else if (off < 1) {
@@ -1166,9 +1166,9 @@ export default {
               }
             } else if (zs === 'lie') {
               zt += dt;
-              if (zt > 0.15) zk = Math.min(1, zk + dt / LAYT);
+              if (zt > 0.08) zk = Math.min(1, zk + dt / LAYT);
               lay(z, other, zk);
-              if (zk >= 1 && zt > 0.15) {
+              if (zk >= 1 && zt > 0.08) {
                 // (she lies as stepSister lays her: it takes her over from here, and her eyes shut)
                 zs = 'in';
                 z.out = false;
