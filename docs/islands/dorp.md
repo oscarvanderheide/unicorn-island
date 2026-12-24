@@ -141,3 +141,5 @@ The nest can cheep once when she walks within 3.5 steps. It waits until she leav
 ## Sound effects
 
 The pond frog croaks when it hops on her head. Underwater, the carp reacts to tickling. The wet sheep’s fleece springs back with a soft flump.
+
+The three hanging pans share one brass tap at three pitches. Shutters and oven hinges creak. Fruit taps the wood and lands softly on grass within five steps. The album, letters and wrapping paper have a lighter flick.

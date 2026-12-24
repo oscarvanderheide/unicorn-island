@@ -169,7 +169,7 @@ export function pierRod(S, x, y, z, edge) {
         float.position.set(FLOAT[0], FLOAT[1] + down, FLOAT[2]);
         stretch(p.x, p.y, p.z, FLOAT[0], FLOAT[1] + down + 0.2, FLOAT[2]);
         if (mode === 'wait' && t > bite) {
-          sfx.click();
+          sfx.bubblePop();
           splash(4);
           go('bite');
         } else if (mode === 'bite' && t > 3) {
@@ -298,7 +298,7 @@ export function loosePlanks(S, y, at) {
           b.t = 0;
           clacks++;
           sfx.note([392, 523.3, 659.3][i % 3]);
-          sfx.click();
+          sfx.woodTap();
           const side = girl.z - oz > b.z ? -1 : 1;
           b.side = side;
           S.confetti(b.x + ox, y + 0.08, b.z + oz + side * b.hz * 0.7, SPLASH, 7, S.circleGeo, 2);

@@ -208,3 +208,5 @@ during the game: only when the owl is at her last place, on the branch of their 
 The owl gives a low double hoot. The wild boar has its own grunt during the tree joke.
 
 The squirrel chatters and the acorns tap as they land. The fawn calls before leaping and lands on leaves. The woodpecker drums once per sequence and pops free. The fox, mouse, owlets, hedgehog, beetles and rubbing boar have separate cues.
+
+The cave puzzle pieces click against stone. In the log cabin the paint pots clink and the colouring page rustles.

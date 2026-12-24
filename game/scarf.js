@@ -733,7 +733,7 @@ export function longScarf(S, oma) {
         }
         if (long <= want + 1e-3) {
           release();
-          sfx.pop();
+          sfx.cloth();
           go(roll.stay ? 'rolled' : 'knit');
         }
       } else if (mode === 'rolled' || (mode === 'knit' && !roll.g.visible)) {
@@ -745,7 +745,7 @@ export function longScarf(S, oma) {
           long = want = 0;
           undone++;
           pull = null;
-          sfx.pop();
+          sfx.cloth();
           go('bare');
         } else if (!pull && t > 0.4) {
           // (let go halfway: the rest stays as it is, and she knits on from there)

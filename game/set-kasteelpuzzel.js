@@ -197,7 +197,7 @@ function room(k) {
               if (done() || busy()) return;
               S.walkThen(...S.at([PX[i], -D / 2 + 1.1]), () => {}, 3);
               q.q++;
-              sfx.click();
+              sfx.woodTap();
             },
             'puzzel-schilderij' + i
           );
@@ -323,7 +323,7 @@ function room(k) {
               }
               if (sel === q) {
                 sel = null;
-                sfx.click();
+                sfx.woodTap();
                 return;
               }
               const a = sel;
@@ -577,7 +577,7 @@ function room(k) {
           // (lined up with what it clicked onto: a short slide sideways, not a jump)
           p.ease = ax === 'x' ? ['z', o.z] : ['x', o.x];
           sfx.thud();
-          setTimeout(() => sfx.click(), 120);
+          setTimeout(() => sfx.woodTap(), 120);
           S.confetti(
             ...S.at([o.x + (p.x - o.x) * 0.5, o.z + (p.z - o.z) * 0.5]).flatMap((v, j) => (j ? [p.h + 0.1, v] : [v])),
             ['#f2c65c', '#fbf5ea'],

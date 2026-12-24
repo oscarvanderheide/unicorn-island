@@ -8102,7 +8102,7 @@ function goToPoint(name, o) {
 }
 function openPoints() {
   if (document.getElementById('pointbook')) return;
-  sfx.click();
+  sfx.page();
   const veil = document.createElement('div');
   veil.id = 'pointbook';
   veil.style.cssText =

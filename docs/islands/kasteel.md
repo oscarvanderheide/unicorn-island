@@ -88,3 +88,5 @@ tower and the treasure room are sets of their own and not part of this.
 The sleeping king has a soft recorded snore when disturbed. His regular sleeping sound carries only six steps. The court claps with recorded hands.
 
 The swans and cygnets answer separately. The stable foal uses the village foal sound, the grown horses have a deeper call and the little dragon has a smoky puff. The stone lion grumbles when it accepts the ball. The bridge keeps its own rumble.
+
+Window hinges creak. The clockwork workshop, mill and puzzle cranks have separate sounds for shifting wood and moving gears.

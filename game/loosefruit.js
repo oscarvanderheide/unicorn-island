@@ -186,7 +186,7 @@ export function looseFruit(S, x, z, y) {
           b.vx = b.vz = b.vy = 0;
           b.to = null;
           b.up = b.lift;
-          sfx.pop();
+          sfx.pluck();
         }
         // (over the trough it goes along at the trough's depth, anywhere else over the grass it was picked up from)
         const over = run.over(cx, cy),
@@ -295,7 +295,7 @@ export function looseFruit(S, x, z, y) {
           if (b.lift === 0 && b.z < b.front) b.vy = 1.4; // (one more hop, clear of what it came out of)
           if (b.lift === 0 && b.z >= b.front) {
             b.state = 'loose';
-            sfx.thud();
+            if (S.audible(b.x, b.z, 5)) sfx.thud(0.28);
           }
           b.f.fx = true;
           show(b);

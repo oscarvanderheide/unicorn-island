@@ -332,7 +332,7 @@ export function townhouse(S, x, y, z, o = {}) {
       if (!sh) return false;
       sh.want = 0;
       sh.wait = 0.7;
-      S.sfx.click && S.sfx.click();
+      S.sfx.hinge();
       return true;
     },
     shut(i, v) {
@@ -768,7 +768,7 @@ export function shed(S, x, y, z, col = '#c8a070') {
   /** the door swings open for a moment */
   g.isOpen = () => hold > 0;
   g.peek = (secs = 3.2) => {
-    if (hold <= 0) S.sfx.creak ? S.sfx.creak() : S.sfx.click && S.sfx.click();
+    if (hold <= 0) S.sfx.hinge();
     hold = secs;
   };
   g.step = dt => {

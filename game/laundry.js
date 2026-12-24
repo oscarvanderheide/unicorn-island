@@ -345,7 +345,7 @@ export function laundry(S, line, tapped) {
             q.at = { slot: n };
             q.f.with = line;
             shake(q, 0.3);
-            S.sfx.click();
+            S.sfx.cloth();
             // all of the washing hung up: a coin, the first time (Oscar, 2026-12-21)
             if (all.every(o => o.at.slot != null)) {
               S.sfx.chime();

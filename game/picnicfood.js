@@ -402,7 +402,7 @@ export function milking(S, { cow, post, stool, stand, hay, y, G, baker, top, onG
     if (pail.full()) {
       // (no more will go in: the pail gives a hop, it wants to be carried)
       pail.f.hopV = 1.6;
-      return void sfx.click();
+      return void sfx.brass();
     }
     pull = 1;
     side = 1 - side;
@@ -546,7 +546,7 @@ export function strawberries(S, { field, G, baker, top, onGiven }) {
   S.solid({ x: SIGN_AT[0], z: SIGN_AT[1], r: 0.1 });
   sign.onTap = () => {
     sign.hopV = 1.6;
-    sfx.click();
+    sfx.woodTap();
   };
   const berry = S.figure('aardbei-los', LOOSE);
   berry.g.visible = false;
@@ -671,7 +671,7 @@ export function strawberries(S, { field, G, baker, top, onGiven }) {
         if (past(0.4)) {
           p.left--;
           if (!p.left) p.back = 45;
-          sfx.pop();
+          sfx.pluck();
           pick.from = [p.f.x + (p.left ? 0.2 : -0.2), p.f.y + 0.25, p.f.z + 0.1];
         }
         if (pick.from) {

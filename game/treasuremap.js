@@ -29,7 +29,7 @@ export function treasureMap(S, f, chart) {
     page = parchment ??= draw();
     document.body.append(page);
     S.gear.treasureMap = true;
-    S.sfx.click();
+    S.sfx.page();
   }
   const film = {
     look: [0, 0],

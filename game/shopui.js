@@ -138,7 +138,7 @@ export function openShop(o) {
         if (busy) return;
         if (o.owns(id)) {
           o.put(id);
-          o.sfx.click();
+          o.sfx.cloth();
           drawMe(true);
           show();
           return;
@@ -184,7 +184,7 @@ export function openShop(o) {
     b.appendChild(ic);
     b.onclick = () => {
       if (busy || page === i) return;
-      o.sfx.click();
+      o.sfx.page();
       turn(i);
     };
     tabs.appendChild(b);
@@ -219,7 +219,7 @@ export function openShop(o) {
   const close = () => {
     veil.remove();
     removeEventListener('keydown', esc);
-    o.sfx.click();
+    o.sfx.page();
     o.keeper('smile');
   };
   const esc = e => {

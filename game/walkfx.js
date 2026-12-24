@@ -387,7 +387,7 @@ export function bubbles(S, x, y, z, o = {}) {
     b.s.visible = false;
     b.on = false;
     pops++;
-    if (audible) S.sfx.pop();
+    if (audible) S.sfx.bubblePop();
     S.confetti(b.x, b.y, b.z, ['#fffdf8', '#dff1f6', '#f6dbe8'], 5, undefined, 0.6);
   };
   // one more bubble, off towards `a` (radians round the fountain) at speed `sp`, after `delay`, from `out` off its middle

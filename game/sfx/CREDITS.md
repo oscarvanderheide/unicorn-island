@@ -385,3 +385,63 @@ Close natural foley, one soft rounded event in a quiet setting, no music, no voi
 ## whale-song.m4a
 
 Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. whale song: One short gentle rounded underwater humpback whale call, warm low rising tone.. Rounded warm sound, no sharp treble. One event followed by silence.
+
+# Object interactions
+
+Generated with OpenAI Sound, December 2026. Warm edits as above.
+
+## woodtap.m4a
+
+A single short hollow clack from a small wooden toy block tapping a wooden table. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.
+
+## stone.m4a
+
+Two smooth round river pebbles knock together once, a solid muted stone clack. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.
+
+## brass.m4a
+
+A finger taps a small brass pot once. Warm low metallic tink with a short decay. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.
+
+## glass.m4a
+
+One gentle tap on a thick glass jam jar with a wooden spoon. A mellow glassy clink. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.
+
+## paper.m4a
+
+A stiff paper card flipped over by hand in one fast papery flick. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.
+
+## hinge.m4a
+
+One short low wooden hinge creak as a small wooden flap swings open. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.
+
+## switcher.m4a
+
+One tactile click of a chunky mechanical push button. Smooth padded click. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.
+
+## bubblepop.m4a
+
+A single tiny soap bubble pops. Quick soft round wet plop. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.
+
+## squeezetoy.m4a
+
+One brief, low, mellow rubber squeak as a foam toy is pressed and released. A small friendly creaky chirrup, like soft rubber rubbing rubber. At the very beginning, clear dry isolated foreground foley, no animals, speech or music.
+
+## gear.m4a
+
+A tiny clockwork gear advances one notch with a short ratchet click. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.
+
+## pluck.m4a
+
+One flower pulled free from the soil with a little snap and leafy rustle. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.
+
+## cloth.m4a
+
+One short swishing sound of a folded cotton garment shaken out. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.
+
+## sandtap.m4a
+
+One small spade scoops into damp sand with a short gritty scrape. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.
+
+## puffpop.m4a
+
+One soft round dry cartoon pop, short and bouncy like a cork popping out of a bottle. Clear foreground sound effect right at the start. Close detailed recording of a single brief action, rounded, no sharp treble, clean and isolated with natural decay. No music or speech.

@@ -39,6 +39,24 @@ const actions = {
   blub: 0.44
 };
 
+// Shared hand sounds. Keep each original cue for the first touch and browsers without AAC.
+const touches = {
+  click: ['switcher', 'click', 0.53],
+  pop: ['puffpop', 'pop', 0.36],
+  squeak: ['squeezetoy', 'squeak', 0.35],
+  woodTap: ['woodtap', 'click', 0.55],
+  stone: ['stone', 'click', 0.54],
+  brass: ['brass', 'click', 0.48],
+  glass: ['glass', 'click', 0.46],
+  page: ['paper', 'click', 0.55],
+  hinge: ['hinge', 'click', 0.35],
+  bubblePop: ['bubblepop', 'pop', 0.38],
+  ratchet: ['gear', 'click', 0.45],
+  pluck: ['pluck', 'pop', 0.65],
+  cloth: ['cloth', 'rustle', 0.44],
+  scoop: ['sandtap', 'rustle', 0.45]
+};
+
 // Only fetch the local cast when entering its island.
 const localCues = {
   snowfall: ['snowfall', 'rustle'],
@@ -133,7 +151,10 @@ export function loadIslandSounds(ac, name) {
 }
 
 const requested = new Set();
-export function loadRecordings(ac, ids = [...Object.keys(voices), ...Object.keys(actions)]) {
+export function loadRecordings(
+  ac,
+  ids = [...Object.keys(voices), ...Object.keys(actions), ...Object.values(touches).map(([id]) => id)]
+) {
   for (const id of ids) {
     if (requested.has(id)) continue;
     requested.add(id);
@@ -149,20 +170,27 @@ export function loadRecordings(ac, ids = [...Object.keys(voices), ...Object.keys
 export function recordedEffects(sfx, context, island) {
   const active = new Set(),
     original = { ...sfx };
-  function play(id, volume, fallback, args) {
-    if (document.hidden || active.has(id)) return;
+  function play(id, volume, fallback, args, rate = 1) {
+    const key = rate === 1 ? id : id + rate;
+    if (document.hidden || active.has(key)) return;
     const ac = context(),
       buffer = buffers.get(id);
     if (!buffer || ac?.state !== 'running') return original[fallback](...args);
     const source = ac.createBufferSource(),
       gain = ac.createGain();
     source.buffer = buffer;
+    source.playbackRate.value = rate;
     gain.gain.value = Math.min(0.85, volume);
     source.connect(gain).connect(ac.destination);
-    active.add(id);
-    source.onended = () => active.delete(id);
+    active.add(key);
+    source.onended = () => active.delete(key);
     source.start();
   }
+  for (const [cue, [id, fallback, volume]] of Object.entries(touches)) {
+    sfx[cue] = (level = 1) => play(id, volume * level, fallback, [level]);
+  }
+  // Three differently sized pans can ring together, even when tapped in quick succession.
+  sfx.pan = pitch => play('brass', 0.48, 'bonk', [0.9, pitch], pitch);
   for (const [cue, [id, fallback]] of Object.entries(localCues)) {
     sfx[cue] = (...args) => {
       // A trick may finish after she has sailed away.

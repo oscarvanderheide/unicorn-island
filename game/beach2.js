@@ -445,7 +445,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   const another = () => {
     dig.many = Math.min(dig.many + 1, dig.scoop + 4);
     sand.crumbs(dig.o.x - ox, lies(dig.o.x, dig.o.z), dig.o.z - oz, 5, 1);
-    sfx.pop(0.5);
+    sfx.scoop();
   };
   spade.onTap = () => {
     if (S.playing()) return;
@@ -642,7 +642,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       if (sandOk(wx - ox, wz - oz)) queued = [wx, wz];
       else return true;
       sand.crumbs(wx - ox, lies(wx, wz), wz - oz, 5, 1);
-      sfx.pop(0.5);
+      sfx.scoop();
       return true;
     }
     const lx = wx - ox,
@@ -682,7 +682,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     chest.floatY = chest.y = y - chest.H * 0.62;
     if (o.deep === 2) {
       shells.visible = false;
-      sfx.click();
+      sfx.brass();
       S.confetti(o.x, y + 0.2, o.z, ['#f2c65c', '#fbf5ea'], 6, S.starGeo, 1.4);
     } // clonk: there is something down there!
   };
@@ -738,7 +738,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     if (t > 0.9 && t - dt <= 0.9) down([girl.x - box.dir * 0.35, girl.z - 0.35]);
     if (t > 1.5 && t - dt <= 1.5) {
       chest.setFrame(1);
-      sfx.click();
+      sfx.hinge();
     }
     if (t > 2.1 && t - dt <= 2.1) {
       chest.setFrame(2);
@@ -828,7 +828,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       bx = o.x - ox + ax * o.dir,
       bz = o.z - oz + az;
     if (n === IN) {
-      sfx.rustle(0.5);
+      sfx.scoop();
       sand.crumbs(bx - o.dir * 0.04, sand.at(bx, bz), bz + 0.03, 4, 0.7);
     } else if (n === DEEP) sfx.thud(0.6);
     else if (n === LOOSE || n === OUT) {
