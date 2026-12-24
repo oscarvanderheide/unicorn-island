@@ -51,7 +51,8 @@ import { jetty } from './jetty.js';
 import { cottage, meadow, bouquet, lantern, GROUND } from './props.js';
 import { cardField } from './cardfield.js';
 import { LAVENDER, POPPY, WHEAT, DANDELION } from './flowercards.js';
-import { fluff, movers, flock } from './walkfx.js';
+import { fluff, movers } from './walkfx.js';
+import { bunnyHill, hillRise, HILL } from './bunnyhill.js';
 import { leafPiles } from './leafpile.js';
 import { CORN, fieldGate, lostLamb, ewePath } from './corn.js';
 import { cobs, bottle, bale, rollable, BALE_END, cornHens, cornBunny } from './farmbits.js';
@@ -304,8 +305,8 @@ export default {
     // where it meets the flat ground again. Worked out once on a grid (the set's measure) and read back between its points
     const PADS = [
       [22.5, -13.8, 9.0, 11.0], // the farmyard: house, barn, cowshed and the long table, level
-      [16.7, 7.65, 1.3, 2.3], // the trampoline
-      [13.0, 8.5, 1.3, 2.2], // the balloon beside it
+      [13.2, 8.7, 1.3, 2.3], // the trampoline
+      [17.0, 8.5, 1.3, 2.2], // the balloon beside it
       [28.9, -4.0, 1.65, 2.35], // level mud wallow
       [10.3, -11.4, 3.6, 5.2] // the farm's field, level (centre, flat out to, blended by)
     ];
@@ -326,7 +327,8 @@ export default {
         const d = Math.hypot(x - cx, z - cz);
         if (d < r1) h += (swell(cx, cz) - h) * (1 - ss((d - r0) / (r1 - r0)));
       }
-      return h;
+      // the rabbits' hill (bunnyhill.js)
+      return h + hillRise(x, z);
     };
     const G0 = [2.0, -29.0],
       GD = 0.2,
@@ -709,6 +711,8 @@ export default {
       const BASE = new THREE.Color('#bcc56e'),
         HIGH = new THREE.Color('#c5ca76'),
         WORN = new THREE.Color('#cdc995'),
+        HILLTOP = new THREE.Color('#dbdc8c'),
+        HILLFOOT = new THREE.Color('#93a84f'),
         // (the play field's mown stripes, one light, one lighter)
         MOWN = [new THREE.Color('#c9d07c'), new THREE.Color('#b3c164')],
         pos = [],
@@ -733,6 +737,9 @@ export default {
           if (inPoly(PLAYFIELD, x, z))
             c.lerp(MOWN[Math.floor((x + z * 0.25 + 100) / 1.2) % 2], ss(edgeDist(PLAYFIELD, x, z) / 0.25));
           c.lerp(WORN, t * 0.9);
+          // (the rabbits' hill: lighter the higher, a darker ring round its foot, so it reads from above)
+          const up = hillRise(x, z) / HILL.h;
+          if (up > 0) c.lerp(HILLTOP, ss(up)).lerp(HILLFOOT, Math.max(0, 1 - Math.abs(up - 0.07) / 0.09));
           col.push(c.r, c.g, c.b);
         }
       for (let i = 0; i < GN[0] - 1; i++)
@@ -1055,7 +1062,7 @@ export default {
     const meadowFolk = () => Object.values(field);
     root.add(ploughed(ACRE, TURNIP_AT, G));
     const stepFieldFolk = fieldFolk(S, G);
-    const TRAMP = [16.7, 7.65];
+    const TRAMP = [13.2, 8.7];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
     // the kite on the windy knoll's top: run up there and it climbs, the wind holds it (on the farm's lower ground it is too still)
     const theKite = kite(
@@ -1067,7 +1074,7 @@ export default {
       ),
       // the balloon beside the trampoline, on the farm's south lawn, by the shore so it hides nobody behind it (Oscar,
       // 2026-12-22: "the hot air balloon should go to the area where the trampoline is"; it stood by the tarn)
-      BALLOON = [13.0, 8.5],
+      BALLOON = [17.0, 8.5],
       theBalloon = balloon(S, BALLOON[0], G(...BALLOON) + 0.03, BALLOON[1]),
       bunch = bouquet(S);
     // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
@@ -1284,8 +1291,8 @@ export default {
     // the field's own ground: a darker, furrowed green under the corn
     root.add(slab(CORNP, H_GRASS + 0.006, 0.004, paper('#9fae5c'), paper('#9fae5c')));
     // the hay: two rolled bales by the farmhouse, which she can push (farmbits.js), and a loose heap of it in the yard
-    // where the rabbits are
-    const HAY = [12.8, 4.4];
+    // by the rabbits' hill
+    const HAY = [15.4, 5.9];
     const yardBales = [
       [27.0, -17.0],
       [25.9, -16.2]
@@ -1332,8 +1339,7 @@ export default {
       return roll;
     });
     // the yard, a loose heap of hay to run through: the straw flies up and comes down wherever it will, like the forest's
-    // leaves (leafpile.js). And rabbits in the grass round it that hop off when she comes, to chase round the heap and the
-    // house (walkfx.js flock, as the village's pigeons)
+    // leaves (leafpile.js). And west of it the rabbits' hill with its holes (bunnyhill.js)
     const yard = (x, z) =>
       x > 10.0 &&
       x < 15.6 &&
@@ -1358,18 +1364,7 @@ export default {
       cols: ['#e8cf7a', '#d9b95e', '#f0dc94', '#c9a44e'],
       mound: '#d8b862'
     });
-    const rabbits = flock(
-      S,
-      'konijn',
-      [
-        [11.0, 3.4],
-        [14.6, 3.2],
-        [11.4, 5.8],
-        [14.4, 5.6]
-      ],
-      yard,
-      { shy: 1.5, speed: 3.2 }
-    );
+    const rabbits = bunnyHill(S, root, G);
     // the farm's small things to do (farmbits.js): ripe cobs at the corn's edges (near the bridge, at the clearing and
     // facing the ewe's patch), the calf's bottle by the road, a round bale up on the knoll that rolls down
     // through the hay, and in the corn the hen on her nest and the shy rabbit
