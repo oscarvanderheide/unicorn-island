@@ -657,17 +657,18 @@ export default {
     // (at the back rim: nobody walks behind its crown)
     const BEECH = [CR[0] - 1.8, CR[1] - 3.4];
     // seven berry plants, a colour each, in three small groups in the shade at the rim, the middle left open for running: the
-    // three colours that mix (red, yellow, blue) by the beech's foot, teal and purple at the wood's edge south of the way
-    // west, orange and green at the end of the fallen log. In the order red, orange, yellow, green, teal, blue, purple
+    // three colours that mix (red, yellow, blue) by the beech's foot, teal and purple at the wood's edge north of the way
+    // west, orange and green at the end of the fallen log. In the order red, orange, yellow, green, teal, blue, purple;
+    // third and fourth: which way its berries roll, else to the clearing's middle (not against the beech's roots)
     const PLANTS = [
-      [-4.8, -3.45],
+      [-4.35, -3.6, -3.6, 0],
       [6.55, -3.3],
-      [-4.05, -3.8],
+      [-3.6, -3.9, -3.6, 0],
       [7.1, -2.95],
-      [-5.4, 1.6],
-      [-3.55, -3.1],
-      [-4.75, 1.95]
-    ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
+      [-6.0, -1.0],
+      [-3.2, -3.25, -3.6, 0],
+      [-5.45, -1.4]
+    ].map(([x, z, ox = 0, oz = 0]) => [CR[0] + x, CR[1] + z, CR[0] + ox, CR[1] + oz]);
     // (each board of its signpost points the way its path leaves the clearing: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
     const wayOut = (L, k) => {
@@ -962,10 +963,9 @@ export default {
         q[1] = t.z;
         q[3] = t;
       }
-    cross.hideBehind(
-      HIDE_PINES.map(([hx2, hz2]) =>
-        loosePines.reduce((a, b) => (Math.hypot(b.x - hx2, b.z - hz2) < Math.hypot(a.x - hx2, a.z - hz2) ? b : a))
-      )
+    // (the one at the back is behind the log now, and the birdwatcher near it: three of the four)
+    const hidePines = HIDE_PINES.filter((_, i) => i !== 1).map(([hx2, hz2]) =>
+      loosePines.reduce((a, b) => (Math.hypot(b.x - hx2, b.z - hz2) < Math.hypot(a.x - hx2, a.z - hz2) ? b : a))
     );
     console.log('TREES', n, nDeep, loosePines.length, LOW.length);
 
@@ -1147,6 +1147,7 @@ export default {
     // finds fireflies, glowing toadstools and a fox's eyes on the way
     const hoots = owlSeek(S, live.uil, {
       hides: OWL_HIDES,
+      tapped: i => OWL_HIDES[i][2] === 'log' && cross.tapLog(),
       nest: NEST,
       sights: [
         [7.4, -2.6, 'vuurvliegjes'],
@@ -1258,6 +1259,13 @@ export default {
       riseAt,
       (x, z) => inPoly(GRASS, x, z) || inPoly(GRASS_E, x, z)
     );
+    // her sister's places for hide and seek (crossing.js): the beech's own heaps come after the three others
+    cross.hideIn({
+      pines: hidePines,
+      leaves,
+      heaps: LEAFY.map((p, i) => [3 + i, p]),
+      log: hoots.covers[OWL_HIDES.findIndex(q => q[2] === 'log')]
+    });
     // The owl's hiding tree keeps its own tap.
     const wood = woodland(
       S,

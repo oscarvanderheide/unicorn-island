@@ -107,7 +107,8 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
   };
   draw();
 
-  // who kicks: her, the unicorn on its own feet, her sister when she is out playing. Each one's last spot gives its speed
+  // who kicks: her, the unicorn on its own feet, her sister when she is out playing (not when she hides: flying leaves would
+  // tell where). Each one's last spot gives its speed
   const last = new Map();
   let rustle = 0,
     kicks = 0;
@@ -176,7 +177,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
       clock += dt;
       const [ox, oz] = S.at([0, 0]);
       const zus = S.zus?.();
-      const movers = [S.girl, S.uni, zus && zus.out ? zus : null].filter(Boolean);
+      const movers = [S.girl, S.uni, zus && zus.out && !zus.hiding ? zus : null].filter(Boolean);
       let moved = false,
         kicked = 0;
       rustle -= dt;

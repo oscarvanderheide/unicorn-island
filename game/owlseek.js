@@ -388,7 +388,8 @@ export function owlSeek(S, owlToy, o = {}) {
       found();
       return true;
     }
-    if (!playing()) return false;
+    // (by day her sister may be in it: hide and seek, crossing.js)
+    if (!playing()) return !!o.tapped?.(i);
     covers[i].shake(0.6);
     return true;
   };
