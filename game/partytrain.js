@@ -193,52 +193,41 @@ export function partyTrain(S, cake, party) {
     drips = [];
   add(fall, pf.x, 0, pf.z + 0.75);
   for (const s of [-1, 1]) add(cane(5.3, 0.12), s * 1.45, 2.65, 0, fall);
-  add(new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.34, 0.4), paper('#f2c79a')), 0, 5.3, 0, fall);
-  // (each strip a paper of its own with long drops cut out of a lighter one, sliding down at its own pace)
-  const flow = document.createElement('canvas');
-  flow.width = 64;
-  flow.height = 256;
-  {
-    const g = flow.getContext('2d');
-    g.fillStyle = '#d9d9d9';
-    g.fillRect(0, 0, 64, 256);
-    g.fillStyle = '#ffffff';
-    for (const [x, y, l, w] of [
-      [18, 20, 90, 9],
-      [44, 120, 100, 11],
-      [22, 165, 50, 7]
-    ]) {
-      g.beginPath();
-      g.moveTo(x, y);
-      g.quadraticCurveTo(x + w, y + l * 0.7, x + w, y + l);
-      g.arc(x, y + l, w, 0, Math.PI);
-      g.quadraticCurveTo(x - w, y + l * 0.7, x, y);
-      g.fill();
-    }
-  }
-  const MILK = ['#c08a60', '#ad7449', '#cf9e74'];
-  for (let i = 0; i < 9; i++) {
-    const map = new THREE.CanvasTexture(flow);
-    map.wrapS = map.wrapT = THREE.RepeatWrapping;
-    map.repeat.set(2.4, 0.6);
-    map.colorSpace = THREE.SRGBColorSpace;
-    const w = 0.19,
-      foot = -5.0 + (i % 2) * 0.12,
-      edge = [];
-    // (a round lobe at its foot: side by side they make the scalloped edge)
-    for (let k = 0; k <= 8; k++) {
-      const a = Math.PI + (k / 8) * Math.PI;
-      edge.push([Math.cos(a) * w, foot + Math.sin(a) * 0.17]);
-    }
-    const m = card([...edge, [w, 0], [-w, 0]], 0.04, makePaper(MILK[i % 3], { map }), paper('#dcb48e'));
-    add(m, (i - 4) * 0.31, 5.2, 0.04 + (i % 3) * 0.05, fall);
+  add(new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.34, 0.4), paper('#fff3ee')), 0, 5.3, 0, fall);
+  // (sheets of milk chocolate with fat round drips at their foot, as icing has: each pours down in front of the one before)
+  const MILK = ['#b07c66', '#c79a84', '#9c6852', '#bb8b75'],
+    LOBES = [0.34, 0.1, 0.52, 0.22, 0.44, 0.06],
+    sheet = (c, turn) => {
+      const n = LOBES.length,
+        w = 2.72 / n,
+        pts = [];
+      for (let i = 0; i < n; i++) {
+        const x = -1.36 + i * w,
+          y = -4.4 - LOBES[(i + turn) % n];
+        // (a drip, and the round bay up to the next one)
+        for (let k = 0; k <= 8; k++) {
+          const a = Math.PI + (k / 8) * Math.PI;
+          pts.push([x + w * 0.4 + Math.cos(a) * w * 0.4, y + Math.sin(a) * w * 0.4]);
+        }
+        if (i < n - 1)
+          for (let k = 1; k < 5; k++) {
+            const a = Math.PI - (k / 5) * Math.PI;
+            pts.push([x + w * 0.9 + Math.cos(a) * w * 0.1, -4.0 + Math.sin(a) * w * 0.1]);
+          }
+      }
+      const right = pts[pts.length - 1][0];
+      return card([...pts, [right, 0], [-1.36, 0]], 0.05, paper(c), whiteEdge);
+    };
+  add(sheet(MILK[2], 3), 0.05, 5.2, -0.05, fall);
+  for (let i = 0; i < 4; i++) {
+    const m = add(sheet(MILK[i], i), 0.05, 5.2, 0, fall);
     m.castShadow = true;
-    drips.push({ m, map, v: 0.42 + ((i * 5) % 7) * 0.07 });
+    drips.push(m);
   }
   // the puddle it falls in
   for (const [r, y, c] of [
-    [1.75, 0.02, MILK[1]],
-    [1.35, 0.05, MILK[2]]
+    [1.75, 0.02, MILK[0]],
+    [1.35, 0.05, MILK[1]]
   ]) {
     const m = card(
       Array.from({ length: 48 }, (_, k) => {
@@ -248,7 +237,7 @@ export function partyTrain(S, cake, party) {
       }),
       0.03,
       paper(c),
-      paper('#dcb48e')
+      paper('#ecd3c8')
     );
     m.rotation.x = -Math.PI / 2;
     add(m, 0, y, 0.25, fall);
@@ -542,9 +531,11 @@ export function partyTrain(S, cake, party) {
         Object.assign(toy.shot, { span: mix(11.5, 10.5, down), ly: p.y - 0.25 + Math.min(0, d.y) * 1.8, rise: mix(0.14, 0.2, down), riseTall: 0.26 });
         // the curtain swings as they go by, and a few drops fall off them
         const near = Math.exp(-(((head - GAP - sFall) / 1.6) ** 2));
-        drips.forEach(({ m, map, v }, i) => {
-          m.rotation.x = -near * 0.12 * Math.abs(Math.sin(t * 5 + i));
-          map.offset.y = (map.offset.y + dt * v) % 1;
+        drips.forEach((m, i) => {
+          const q = (t * 0.42 + i / 3) % (4 / 3);
+          m.scale.y = 0.03 + 0.97 * Math.min(1, q);
+          m.position.z = 0.06 + (4 / 3 - q) * 0.22;
+          m.rotation.x = -near * 0.1 * Math.abs(Math.sin(t * 5 + i));
         });
         if (was < sFall + 1 && head >= sFall + 1) {
           sfx.swish(1);
@@ -628,6 +619,8 @@ export function partyTrain(S, cake, party) {
     ride(then, low = false) {
       over = then;
       again = low;
+      // (first of all: off her unicorn, if she rides it)
+      S.play(toy);
       const z = S.zus();
       riders = [{ who: 'girl', f: girl, seat: 0 }];
       if (z && z.out && z.owner && !z.leave) riders.push({ who: 'zus', f: z, seat: 1 });
@@ -655,7 +648,6 @@ export function partyTrain(S, cake, party) {
       next('lay');
       show(0, 0);
       sfx.whoosh();
-      S.play(toy);
     },
     /** the present by the bowl goes with the rest of the party */
     clear() {

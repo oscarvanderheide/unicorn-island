@@ -245,11 +245,12 @@ Each step can be played, and the story can be finished after each one.
    | 3.4 | they hop in: she in front, her sister behind, balloons in the last one | the same | the baby in the bowl |
    | 5.4 | down, 28 s: once round the cake, behind the chocolate fall, low through the west wood, past the houses, a plunge into the wrapping machine, out with bows on, along the front of the square. A finger: arms up | goes along with them, looking north | the guests wave |
    | 33 | they hop off, the wrapped present hops to the bowl, the streamer rolls up behind them | still, the square | in front of the cake |
-   | 37 | the empty cake folds up with a sigh | as step 2 | her sister goes to the baby |
+   | 37 | the cake stays tall and lit, from now on | the square's own | her sister goes to the baby |
 
    Written roughly (`game/partytrain.js`, test `tests/t-paper-partytrain.mjs`). The way is one list, `PATH`. The chocolate fall
-   and the wrapping machine are stand-ins until step 5, and like the rail they are only there during the ride. Missing: the
-   baby opening the present (what is in it comes from step 5), the cake staying tall afterwards, the train as a ride for later.
+   and the wrapping machine are stand-ins until step 5, and like the rail they are only there during the ride. Afterwards a tap on
+   the tall cake is a ride: the train starts on the square, climbs twice round the cake and does it all again, the baby in the
+   last carriage. Missing: the baby opening the present (what is in it comes from step 5).
 5. **The sweet works, the cloud wood, the paper works,** one at a time, each with its old things going.
 6. **The bay's cubs, who hides where, the north shore.** Then `independent-playtesting`, with this plan kept away from the player.
 

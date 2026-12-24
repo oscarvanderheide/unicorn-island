@@ -40,7 +40,8 @@ export default async function (t) {
       [-32, 'climb-west'],
       [-14, 'climb-front'],
       [-1, 'over-the-top'],
-      [40, 'baby']
+      [28, 'fall'],
+      [75, 'bows']
     ]) {
       await until(film, tr(q => (q.ph === 'go' && q.head >= at) || q.ph === 'out'), 50);
       await shot(`1-${at}-${name}`);

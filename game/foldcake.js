@@ -601,7 +601,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
       }
       stepBear(dt);
       // (a game opened again with her on the tall cake: beside it)
-      if (state === 'flat' && gear.babyFell && !S.playing()) tall();
+      if (state === 'flat' && (gear.babyFell || gear.sawMama) && !S.playing()) tall();
       const inside = state === 'flat' ? 0.9 : state === 'up' ? 2.6 : 0;
       if (!S.playing() && !S.flying() && (girl.y || 0) < TOP - 1 && Math.hypot(girl.x - cx, girl.z - cz) < inside) {
         girl.x = OFF.girl[0];
