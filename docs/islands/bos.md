@@ -50,7 +50,7 @@ Later, with the baby unicorn:
 
 Who does what when touched: [characters.md](../characters.md). How the rooms were made:
 [bos-rooms-plan.md](bos-rooms-plan.md) (built, newest layout), [bos-harp-plan.md](bos-harp-plan.md) (the waking; older).
-Planned, not built: [bos-clearing-plan.md](bos-clearing-plan.md) (a lane of sleeping trees, a larger clearing, hide and seek; its first two steps, the berry plants and the larger land, are built).
+Planned, not built: [bos-clearing-plan.md](bos-clearing-plan.md) (a lane of sleeping trees, a larger clearing, hide and seek; its first three steps, the berry plants, the larger land and the clearing itself, are built).
 
 Older layouts and inventories: [history/bos.md](../history/bos.md).
 
@@ -58,7 +58,7 @@ Older layouts and inventories: [history/bos.md](../history/bos.md).
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The old beech's clearing (12 by 9 steps, the largest open place in the wood) | A meeting of ways in a wood | the beech: the signpost and its ring of earth; seven berry plants, a colour each, spread over the open grass clear of the ways; her sister hides behind one of four pines at the edge; the birdwatcher pretending to be a tree among the pines at the back, off the grass; the fox's ferns at the back rim, two at the hazel's foot beside the beech and one beyond the signpost: a wood mouse lives in them | hide and seek, finding the way, and running. Still bare: the leaf piles, the log and the signpost's own place come next (bos-clearing-plan.md) |
+| The old beech's clearing (12 by 9 steps, the largest open place in the wood) | A meeting of ways in a wood | **Beech**, grass, at the back rim, so that nobody walks behind its crown: its four big heaps of leaves, spread over the clearing. **Signpost**, east, on a ring of trodden earth where three of the four ways meet. **The fox's ferns**, three at the back rim between the two: a wood mouse lives in them. Seven berry plants, a colour each, by themselves on open grass clear of the ways. Her sister hides behind one of four pines at the edge; the birdwatcher pretends to be a tree among the pines at the back | running through the leaves, hide and seek, finding the way. Still to come: the hollow log (bos-clearing-plan.md) |
 | The landing glade | A clearing where a gnome plays the harp for the animals | **Harpist**, grass, north-east: his toadstool seat, the ring of coloured toadstools before him. **Leaf piles**: two side by side on the open grass, west of the ring. **Way out**, north: two sleeping birches bowed over it | the concert: the animals come and sit; jumping in the leaves |
 | The cave's hollow | A rock with a cave in it, where the egg was. The owl keeps watch | **Rock**, grass: the dark mouth, the owl asleep on the ledge, pines close round it. Nothing at the door | the owl's hunt and the walk in |
 | The picnic glade | A picnic by the water. Whoever laid it is not there | **Cloth**, grass: basket and bowl | sitting down to eat |
@@ -78,7 +78,7 @@ of its own standing there. No second one in any of them: finding the next is the
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
 - **The fawn's glade**: squirrel, puffball and coin have nothing to do with each other or the fawn. Swap test: its squirrel and the oak's, or its puffball and the boars' toadstool, could trade places.
-- **Leaves under pines**: the leaf piles in the glade and the nook, and no leafy tree near either. In the nook they are the hedgehog's bed; in the glade they are nobody's.
+- **Leaves under pines**: the leaf piles in the glade and the nook, and no leafy tree near either (the four big ones in the clearing are the beech's). In the nook they are the hedgehog's bed; in the glade they are nobody's.
 - **The boars** have no mud or mother, **the cabin** nothing that says who lives there: nothing is wrong there, but either could be any clearing.
 
 ## Forest walk, 2026-12-20

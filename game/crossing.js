@@ -1,7 +1,7 @@
 // The forest's crossing (Oscar, 2026-11-29: "a signpost would be nice but it needs more. its just a weird place. you can
 // redesign some paths and whatnot"). The paths from the bridge, to the cave, to the cabin and the witch, and east to the
-// orchard and the oak all start at one round place now: a ring of trodden earth round an old silver beech, a signpost at
-// its foot, seven berry plants spread over the grass and the wood's pines round it. It is where hide and seek is played:
+// orchard and the oak all start at one round place now: an old silver beech at its back, a signpost on a ring of trodden
+// earth where three of the ways meet, seven berry plants spread over the grass and the wood's pines round it. It is where hide and seek is played:
 //   a tap on the beech   she walks up to it, stands against the trunk facing us with her hands over her eyes and counts
 //                        (ten notes, a paper number floating up with each, the camera close on her), while her sister
 //                        runs in and crouches behind one of the pines at the clearing's edge
@@ -570,14 +570,13 @@ function plant(S, x, z, v, mid, onSquish) {
   };
 }
 
-/** the crossing: `c` the beech's foot, `spots` the seven berry plants, both in the set's measure; `ways`: which way each board's path
+/** the crossing: `c` the beech's foot, `SP` the signpost's, `mid` the clearing's middle, `spots` the seven berry plants, all in the set's measure; `ways`: which way each board's path
  *  leaves the crossing, { grot, heks, hut, dorp: [dx, dz] }. hideBehind(trees), once the wood stands: the pines for hide and
  *  seek */
-export function crossing(S, c, spots, ways) {
+export function crossing(S, c, SP, mid, spots, ways) {
   const { girl, sfx } = S,
-    [cx, cz] = S.at(c);
-  // Just off the incoming path, clear of the trunk and the counting spot.
-  const SP = [c[0] + 1.65, c[1] + 0.78];
+    [cx, cz] = S.at(c),
+    [mx, mz] = S.at(mid);
   const sign = S.figure('wegwijzer', WEGWIJZER);
   [sign.x, sign.z] = S.at(SP);
   sign.face = 1;
@@ -627,7 +626,7 @@ export function crossing(S, c, spots, ways) {
     }
   });
   const plants = spots.map(([x, z], v) =>
-    plant(S, x, z, v, [c[0] + 1.15, c[1] + 0.75], k => {
+    plant(S, x, z, v, mid, k => {
       // (still wet from another berry: the two colours mix)
       juiceOf = juice > 0 ? (MIX[[juiceOf, k].sort().join()] ?? k) : k;
       juiceColor = new THREE.Color(JUICE[juiceOf]);
@@ -764,7 +763,7 @@ export function crossing(S, c, spots, ways) {
     hideBehind(trees) {
       hides = trees.map(t => {
         const [x, z] = S.at([t.x, t.z]);
-        return { t, x, z, side: x < cx ? 1 : -1 };
+        return { t, x, z, side: x < mx ? 1 : -1 };
       });
     },
     look,
@@ -882,7 +881,7 @@ export function crossing(S, c, spots, ways) {
         const out = me.peek > 0 ? Math.sin((1 - me.peek) * Math.PI) : 0;
         z.x = hx + b.side * out * 0.42;
         z.lift = LOW + out * 0.12;
-        if (Math.hypot(girl.x - cx, girl.z - cz) > 11) {
+        if (Math.hypot(girl.x - mx, girl.z - mz) > 11) {
           home(S, me, 1);
           me.mode = null;
         } // she walked off: her sister gives up and runs home
@@ -925,7 +924,7 @@ export function crossing(S, c, spots, ways) {
           z.view = 'side';
         }
         me.idle += dt;
-        if (me.idle > 25 || Math.hypot(girl.x - cx, girl.z - cz) > 9) {
+        if (me.idle > 25 || Math.hypot(girl.x - mx, girl.z - mz) > 9.5) {
           home(S, me, 1);
           me.mode = null;
         }

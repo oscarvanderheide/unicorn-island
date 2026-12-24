@@ -630,47 +630,57 @@ export default {
     lay(land(blob(hwx - 0.3, hwz + 1.4, 3.9, 2.4, 239, 40, 0.06)), paper('#7f9e6a'));
     for (const f of RIMS) lay(f, MOSSY);
     for (const f of EARTH) f();
-    // (Oscar, 2026-11-30: "the paths around it dont form a nice circle". The ring is a true circle round the beech)
-    const RING = 1.75;
+    // the signpost on the clearing's east side, where three of its four ways meet, on a ring of trodden earth (a true
+    // circle)
+    const SIGN = [CR[0] + 3.4, CR[1] - 0.5],
+      RING = 1.35;
     if (TRAIL !== 'now') {
-      laid.push(blob(CR[0], CR[1], RING, RING, 239, 56, 0), blob(CR[0], CR[1], 1.0, 1.0, 241, 44, 0));
-      mockRing(TRAIL, root, CR[0], CR[1], RING, 239, H_GRASS);
+      laid.push(blob(...SIGN, RING, RING, 239, 56, 0), blob(...SIGN, 0.75, 0.75, 241, 44, 0));
+      mockRing(TRAIL, root, SIGN[0], SIGN[1], RING, 239, H_GRASS);
     } else {
-      lay(blob(CR[0], CR[1], RING, RING, 239, 56, 0), ground('trail')); // the ring of earth round the beech
-      lay(blob(CR[0], CR[1], 1.0, 1.0, 241, 44, 0), GROUND.grass); // (moss in the middle, round its roots)
+      lay(blob(...SIGN, RING, RING, 239, 56, 0), ground('trail'));
+      lay(blob(...SIGN, 0.75, 0.75, 241, 44, 0), GROUND.grass); // (moss in the middle, at its foot)
     }
 
     /* ---------------- things: the cabin, the beech and the berry plants, the big oak with the treehouse ---------------- */
     const theCabin = cabin(S, ax, H_GRASS, az); // a cabin of logs where the pixel game had the atelier (Oscar: a log cabin, not a normal house)
     // the old beech, its signpost and the berry plants on its grass, and hide and seek (crossing.js)
-    const BEECH = [CR[0] - 1.15, CR[1] - 0.75];
+    // (at the back rim: nobody walks behind its crown)
+    const BEECH = [CR[0] - 1.8, CR[1] - 3.4];
     // seven berry plants, a colour each, spread over the open grass clear of the ways: red, orange, yellow, green, teal,
     // blue, purple
     const PLANTS = [
-      [3.3, 1.0],
-      [-1.0, 3.3],
-      [-2.9, 1.3],
-      [2.7, 3.0],
-      [-4.3, -2.3],
-      [-4.2, 2.3],
-      [1.2, -3.5]
+      [0.4, -0.7],
+      [-0.9, 3.5],
+      [-1.5, 0.9],
+      [1.6, 3.0],
+      [-3.8, -3.3],
+      [-4.7, 1.9],
+      [-5.0, -1.8]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
-    // (each board of its signpost points the way its path leaves the beech's room: the cave's, the way west to the witch, the
+    // (each board of its signpost points the way its path leaves the clearing: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
     const wayOut = (L, k) => {
-      const l = Math.hypot(L[k][0] - CR[0], L[k][1] - CR[1]);
-      return [(L[k][0] - CR[0]) / l, (L[k][1] - CR[1]) / l];
+      const l = Math.hypot(L[k][0] - SIGN[0], L[k][1] - SIGN[1]);
+      return [(L[k][0] - SIGN[0]) / l, (L[k][1] - SIGN[1]) / l];
     };
     // the wood's own pines at the clearing's edge, for hide and seek: the one nearest each spot, made a tree of its own
     // below. Clear of the ways and of the beech's crown, tall enough to
     // hide her sister, with open grass beside each
+    // the beech's four big heaps of leaves (leafpile.js)
+    const LEAFY = [
+      [-3.6, -1.1],
+      [-2.9, 2.7],
+      [0.4, 1.3],
+      [3.0, 2.4]
+    ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
     const HIDE_PINES = [
       [-6.0, -2.9],
       [3.6, -4.6],
       [6.6, 1.5],
       [-6.7, 1.4]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
-    const cross = crossing(S, BEECH, PLANTS, {
+    const cross = crossing(S, BEECH, SIGN, CR, PLANTS, {
       grot: wayOut(WAYS[1][0], 2),
       heks: wayOut(WAYS[3][0], 2),
       hut: wayOut(WAYS[2][0], 2),
@@ -681,7 +691,7 @@ export default {
       S,
       Object.fromEntries(
         Object.entries({
-          beech: [2.3, 0.6, 0.8],
+          beech: [1.9, -0.7, 0.6],
           oak: [0.1, -0.6, 0.9],
           bluebells: [0.6, 0.1, 0.55],
           fawn: [0.8, 0.3, 0.7],
@@ -1076,28 +1086,28 @@ export default {
             [rx, mouthZ + 1.0, 1.3],
             [hwx - 1, hwz + 1.5, 2.0],
             [gx, gz, 2.0],
-            [CR[0] - 2.5, CR[1] - 0.9, 1.5], // (the fox's ferns, here and beyond the signpost)
-            [CR[0] + 2.1, CR[1] - 1.4, 1.2],
+            [CR[0] + 1.8, CR[1] - 3.0, 1.9], // (the fox's ferns)
+            // (the big leaf piles)
+            ...LEAFY.map(([x, z]) => [x, z, 1.5]),
             [HARPIST[0], HARPIST[1] + 0.6, 1.8]
           ].some(([qx, qz, r]) => Math.hypot(x - qx, z - qz) < r)
       ),
-      // the fox and the wood mouse in the ferns at the back of the signpost's clearing, two beside the beech and one beyond the
-      // signpost: each fern, and from where it leaps at it (clear of the beech, the bushes, where her sister and the unicorn
-      // wait, and never where the photo button lies over the picture)
+      // the fox and the wood mouse in their three ferns right of the beech: each fern, and from where it leaps at it (clear of
+      // the beech and of where her sister and the unicorn wait)
       bosvos: fox(S, {
         ferns: [
-          [-1.95, -1.55, -2.6, -0.5],
-          [-3.2, -0.95, -2.15, -0.75],
-          [1.75, -1.75, 2.65, -1.15]
+          [0.5, -3.0, 1.3, -2.4],
+          [1.9, -3.6, 1.1, -2.9],
+          [2.8, -3.1, 1.9, -2.5]
         ].map(([x, z, fx, fz]) => [CR[0] + x, CR[1] + z, CR[0] + fx, CR[1] + fz]),
         rests: [
-          [-2.4, -0.75],
-          [2.2, -0.95],
-          [-1.9, 1.3]
+          [1.5, -2.3],
+          [2.5, -2.1],
+          [0.6, -2.0]
         ].map(([x, z]) => [CR[0] + x, CR[1] + z]),
         behind: [
-          [-1.4, -2.3],
-          [0.6, -2.2]
+          [-2.4, -4.3],
+          [-1.2, -4.3]
         ].map(([x, z]) => [CR[0] + x, CR[1] + z])
       }),
       eekhoorn3: squirrel(S, SQ3[0], SQ3[1], 1.2, 'eekhoorn3', [SQ3[0] + 0.5, SQ3[1] - 0.2, 0.1])
@@ -1210,7 +1220,9 @@ export default {
         [BR[0] + 1.4, BR[1] - 2.6, 46],
         [BR[0] - 1.5, BR[1] - 3.0, 44],
         // (the hedgehog's heap in its nook, higher and wider: it dives under it, woodland.js)
-        [...HEAP, 40, 1.35]
+        [...HEAP, 40, 1.35],
+        // the old beech's own, on its clearing: four big ones to run through
+        ...LEAFY.map(p => [...p, 135, 2])
       ],
       riseAt,
       (x, z) => inPoly(GRASS, x, z) || inPoly(GRASS_E, x, z)
@@ -1613,8 +1625,8 @@ export default {
         harp: [HARPIST[0] + 0.6, HARPIST[1] + 1.3],
         // (where he plays once the forest is awake, and she sits to listen)
         concert: [FAIRY[0], FAIRY[1] + 1.85],
-        clearing: [CR[0] - 0.15, CR[1] + 1.12],
-        crossing: [CR[0] - 0.15, CR[1] + 1.12],
+        clearing: [CR[0] - 0.5, CR[1] - 0.2],
+        crossing: [CR[0] - 0.5, CR[1] - 0.2],
         grot: [rx, mouthZ + 0.5],
         // (on the grass right of the cave, below the owl's ledge: the story book's owl point; at the mouth the pine hides her)
         owl: [rx + 1.9, mouthZ + 1.6],
