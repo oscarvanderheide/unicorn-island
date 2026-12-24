@@ -1659,6 +1659,7 @@ export const PEOPLE2 = {
     h: 310,
     draw: drawKrabber,
     frames: KRAB_NAMES.length,
+    still: true,
     size: 1.55,
     does: KRAB_NAMES,
     deck: JETTY.deck,
@@ -1682,4 +1683,4 @@ export const PROPS2 = {
   noot2: { w: 78, h: 78, draw: moved(2, 5, drawNoot2), frames: 2, size: 0.22, does: ['crotchet', 'two semiquavers'] }
 };
 // (the village's new people, people3.js, are cut by the same doll)
-export { head, arm, leg, sleeve, hand, hairTop, round, strip, turn, put, arc, SKIN };
+export { eyeAt, head, arm, leg, sleeve, hand, hairTop, round, strip, turn, put, arc, SKIN };

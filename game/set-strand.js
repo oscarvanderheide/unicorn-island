@@ -54,6 +54,7 @@ import { card } from './kit.js';
 import { flock, prints } from './walkfx.js';
 import { ANIMALS2 } from './animals2.js';
 import { crabber, fisherwoman } from './steiger.js';
+import { mermaids } from './mermaids.js';
 import { toddler, father, beachKit } from './beachkit.js';
 import { pierRod, loosePlanks, leapingFish } from './pierplay.js';
 
@@ -399,6 +400,7 @@ export default {
         [JT.x0 + 1.08, JT.z0 + 0.34, DECK]
       )
     };
+    const maids = mermaids(S); // on three rocks in the sea north of the jetty, half way
     // between them, the rod she can fish with herself, three loose planks, and the fish that leap over (pierplay.js)
     const rod = pierRod(S, ROD, DECK, JT.z0 + 0.3, JT.z0),
       loose = loosePlanks(S, DECK, [
@@ -1069,6 +1071,7 @@ export default {
         }
         ko.step(e);
         club.step(e);
+        maids.step(e);
         jettyFolk.krabber.step(e);
         jettyFolk.visvrouw.step(e);
         loose.step(e);
@@ -1112,6 +1115,7 @@ export default {
         kapitein: ko,
         club,
         ...jettyFolk,
+        ...maids.toys,
         hengel: rod,
         losseplanken: loose,
         springvis: leaper,
