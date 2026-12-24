@@ -4,8 +4,8 @@
 // walking through it again kicks it up again, so a pile can be spread over the glade, kicked along and found again. The
 // unicorn and her sister kick them too. Nothing to finish, nothing counted.
 //
-// The leaves are four instanced cards (one per colour of paper, so four draws for both piles), the low mound under each
-// pile shrinks as its leaves leave it. Set coordinates throughout, as the rest of set-bos.js.
+// The leaves are four instanced cards (one per colour of paper, so four draws for all piles). A heap is nothing but its
+// leaves, the lowest ones flat and close together: a mound under them was seen shrinking as they flew off. Set coordinates throughout, as the rest of set-bos.js.
 import { THREE, rng, paper, card } from './kit.js';
 
 const LEAF = [
@@ -20,7 +20,7 @@ const LEAVES = ['#d9a066', '#c98a5e', '#e2b56b', '#b9785a'];
 
 /**
  * piles: [[x, z, leaves, size = 1], ...] where they lie (size: how wide and high the heap); ground(x, z): the floor's height there; free(x, z): may a leaf land there
- * (on the island's grass, not in the sea). kind: { shape, cols, mound } for heaps of something else than leaves (the candy
+ * (on the island's grass, not in the sea). kind: { shape, cols } for heaps of something else than leaves (the candy
  * island's sprinkles: set-regenboog.js, biscuit-gate.js)
  */
 export function leafPiles(S, piles, ground, free, kind = {}) {
@@ -29,19 +29,21 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
   const R = rng(4711),
     geo = card(SHAPE, 0.006, paper(COLS[0])).geometry,
     leaves = [];
+  const UNDER = 0.75; // (how many more lie at the bottom, for each one of the heap)
   piles.forEach(([px, pz, n, size = 1], pile) => {
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n * (1 + UNDER); i++) {
+      const low = i >= n;
       // a heap: most leaves near the middle, the top ones high on the mound
       const a = R() * 6.283,
-        r = Math.sqrt(R()) * 0.95,
+        r = Math.sqrt(R()) * (low ? 0.8 : 0.95),
         x = px + Math.cos(a) * r * 0.62 * size,
         z = pz + Math.sin(a) * r * 0.44 * size,
         top = 0.2 * size * (1 - r * r),
         home = {
           x,
           z,
-          y: ground(x, z) + 0.012 + top * (0.4 + 0.6 * R()),
-          rx: -Math.PI / 2 + (R() - 0.5) * (0.5 + top * 4),
+          y: ground(x, z) + 0.012 + (low ? top * 0.4 * R() : top * (0.4 + 0.6 * R())),
+          rx: -Math.PI / 2 + (R() - 0.5) * (low ? 0.3 : 0.5 + top * 4),
           ry: (R() - 0.5) * 0.4,
           rz: R() * 6.283
         };
@@ -54,7 +56,8 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         spin: [0, 0, 0],
         ph: R() * 6.283,
         s: 1.9 + R() * 0.7,
-        col: Math.floor(R() * COLS.length),
+        // (the bottom of a heap of leaves lies in the shade: mostly its darkest paper)
+        col: low && !kind.cols && R() < 0.6 ? COLS.length - 1 : Math.floor(R() * COLS.length),
         flying: false,
         back: null, // (on its way back into its heap: the hedgehog's leaves, woodland.js)
         wet: null, // (afloat on a puddle in the rain: rain.js, through S.puddle)
@@ -73,16 +76,14 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
     return im;
   });
   const slot = leaves.map(l => leaves.filter(o => o.col === l.col).indexOf(l));
-  // the mound under each pile: a low dome of brown paper that sinks as its leaves are kicked away
-  const mounds = piles.map(([px, pz, n, size = 1]) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 6, 0, 6.283, 0, Math.PI / 2), paper(kind.mound || '#b37a4f'));
-    m.position.set(px, ground(px, pz) - 0.01, pz);
-    m.scale.set(0.5 * size, 0.16 * size, 0.36 * size);
-    m.receiveShadow = true;
-    m.userData.live = true;
-    S.root.add(m);
-    return { m, n, px, pz, size, shiver: 0 };
-  });
+  // the heaps: where, how many leaves, how wide, and whether something under it makes it tremble
+  const heaps = piles.map(([px, pz, , size = 1], i) => ({
+    n: leaves.filter(l => l.pile === i).length,
+    px,
+    pz,
+    size,
+    shiver: 0
+  }));
   const inHeap = (l, p) => !l.flying && !l.back && Math.hypot((l.x - p.px) / (0.7 * p.size), (l.z - p.pz) / (0.5 * p.size)) < 1;
   let clock = 0,
     look = 0;
@@ -90,7 +91,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
   const draw = () => {
     leaves.forEach((l, i) => {
       // (a heap with something under it trembles)
-      const sh = mounds[l.pile].shiver && !l.flying && !l.back ? mounds[l.pile].shiver : 0;
+      const sh = heaps[l.pile].shiver && !l.flying && !l.back ? heaps[l.pile].shiver : 0;
       o.position.set(l.x, l.y + (sh ? 0.012 * sh * Math.sin(clock * 23 + i) : 0), l.z);
       o.rotation.set(l.rx, l.ry, l.rz + (sh ? 0.12 * sh * Math.sin(clock * 17 + i * 1.7) : 0));
       o.scale.setScalar(l.s);
@@ -98,12 +99,6 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
       meshes[l.col].setMatrixAt(slot[i], o.matrix);
     });
     for (const im of meshes) im.instanceMatrix.needsUpdate = true;
-    for (const p of mounds) {
-      const left = leaves.filter(l => inHeap(l, p)).length;
-      const k = Math.min(1, left / (p.n * 0.8));
-      p.m.scale.set(0.5 * k * p.size, (0.15 * k * k + 0.001) * p.size, 0.36 * k * p.size);
-      p.m.visible = k > 0.05;
-    }
   };
   draw();
 
@@ -125,10 +120,10 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
   };
   return {
     /** how full heap i is (0..1) */
-    heap: i => leaves.filter(l => l.pile === i && inHeap(l, mounds[i])).length / mounds[i].n,
+    heap: i => leaves.filter(l => l.pile === i && inHeap(l, heaps[i])).length / heaps[i].n,
     /** everything in heap i flies up and out from its middle (the hedgehog jumping out) */
     burst(i) {
-      const p = mounds[i];
+      const p = heaps[i];
       for (const l of leaves) {
         if (!inHeap(l, p)) continue;
         const dx = l.x - p.px + (R() - 0.5) * 0.2,
@@ -141,7 +136,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
     },
     /** heap i's own leaves lying within `reach` skitter back into it over the ground, as if pulled in from under it */
     gather(i, reach = 5) {
-      const p = mounds[i];
+      const p = heaps[i];
       let n = 0;
       for (const l of leaves) {
         if (l.pile !== i || l.flying || l.back || Math.hypot(l.x - p.px, l.z - p.pz) > reach) continue;
@@ -153,7 +148,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
     },
     /** heap i trembles (something is hiding in it) or lies still */
     shiver(i, on) {
-      mounds[i].shiver = on ? 1 : 0;
+      heaps[i].shiver = on ? 1 : 0;
     },
     /** (for tests) n of heap i's leaves fall from a little above x, z (the world's measure) */
     drop(i, x, z, n = 4) {
@@ -169,7 +164,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
       flying: leaves.filter(l => l.flying).length,
       kicks,
       piles: piles.map(([x, z]) => S.at([x, z])),
-      left: mounds.map(p => p.m.scale.y),
+      left: heaps.map((p, i) => leaves.filter(l => l.pile === i && inHeap(l, p)).length / p.n),
       leaves: leaves.map(l => [+l.x.toFixed(2), +l.z.toFixed(2)])
     }),
     step({ dt }) {
@@ -297,7 +292,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         l.ry = h.ry;
         if (k >= 1) l.back = null;
       }
-      if (moved || kicked || mounds.some(p => p.shiver)) draw();
+      if (moved || kicked || heaps.some(p => p.shiver)) draw();
     }
   };
 }

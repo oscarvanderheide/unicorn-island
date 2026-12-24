@@ -764,7 +764,7 @@ export function crossing(S, c, SP, mid, spots, ways) {
       put(q, out) {
         q.x = x - side * 0.25;
         q.z = z - 0.1;
-        q.lift = -q.H - 0.06 + out * 0.84;
+        q.lift = -q.H - 0.06 + out * 0.78;
         q.lean = 0;
         leaves.shiver(i, out > 0);
       },
