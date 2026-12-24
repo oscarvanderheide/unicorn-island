@@ -12,17 +12,19 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 
 | Where | What it is, who keeps it | What stands there |
 | --- | --- | --- |
-| North-west, first inside the gate | The farmland; the farmer and the gardener | At the back a patch of ripe, straw-coloured corn; before it the turnip rows with the enormous turnip, the vegetable beds, the scarecrow between; the gardener asleep in his barrow at the end of the beds; the well between beds and yard |
-| North, at the head of the way | The farmhouse; the cook | House, barn, the trodden yard with the pot on its fire, the cook, the long table, the flute player, the peacock |
-| North-east, beside the barn | The animals | Cows and sheep in two pens that share a fence, open to the lane; behind them pigs, hens, the cowshed; bales and cart by the barn |
-| South-east, by the stream | The rabbits | Their hill, with the hay beside it |
+| North-west, first inside the gate | The one field; the farmer hoes it | One ploughed piece, six rows as long as the field: four of the farmer's turnips, the front two the girls' to sow, water and pull. The enormous turnip and room to pull at the front, the scarecrow in the middle, well and sleeping gardener at the end of the girls' rows |
+| North, at the head of the way | The farmhouse; the cook | House, barn, the trodden yard: the harvest wagon full of cobs, the cook, the pot on its fire, the long table; hens loose by their house, the peacock |
+| North-east, below the barn | One pasture for all; the flute player is its shepherd | Cows, sheep and pigs together, one fence, one gate on the lane, the shed closing the north side. The milking bench on the left, the pigs' mud on the right |
+| South-east, by the stream | The quiet corner; the rabbits, the painter | The rabbits' hill with the hay beside it; the painter at her easel by the water |
 | South-west | The play lawn | Football, trampoline, kite on one mown field |
 
+- **One field, one pasture:** a turnip patch, a vegetable bed and a corn patch side by side read as three copies of one thing, and so do pens in a row.
+- **Corn grows only in the big cornfield.** The wagon brings the cobs from there to the pot.
 - **The jetty** goes to the bay between the corn and the farm, four steps south of the lane: a sheltered place for a boat. The farm's south
   shore then has one way out, the bridge to the beach.
 - **The land** loses its empty north-west corner and gains a step in the south-west. The two hedges by the cowshed go.
 - **The balloon** leaves for its own island. Until that is built it can stand on the play lawn.
-- **The ewe and her lamb** walk the whole lane to their new pen, ahead of her: that also shows the way to the gorge.
+- **The ewe and her lamb** walk the lane to the pasture, ahead of her: that also shows the way to the gorge.
 
 ## The cook: popcorn
 
@@ -32,14 +34,14 @@ The milk, the strawberries and the cake as an errand go. One pot, one thing to b
 
 1. **The problem is seen:** the cook turns the pot upside down, and nothing falls out.
 2. *Bubble, on a tap: one cob of corn, big.*
-3. She picks a cob from the ripe corn beside the yard and taps the pot. In it goes, the lid goes on.
+3. She takes a cob from the wagon beside him and taps the pot. In it goes, the lid goes on.
 4. The lid rattles. Silence. One popcorn lands on the cook's hat. Then the whole pot goes up, and it rains popcorn over the yard.
 5. The animals come running to eat, the flute plays. Heaps stay to run through, as with the forest's leaves.
 
 - **Every time again,** in any number: another cob, another fountain. Two or three cobs in at once: bigger, and the lid flies off.
 - Four-year-old: throw it in and it bangs. Seven-year-old: how many cobs fit, and where does the lid land?
 - It is the soup pot, moved to the yard: vegetables still make soup in it.
-- **Milking stays** as play in the cows' pen: the milk goes into the churn, and the calf's bottle fills from it.
+- **Milking stays** as play in the pasture: the milk goes into the churn, and the calf's bottle fills from it.
 - **The cake** can still be baked at the farmhouse door and put on the long table.
 - Not an egg as an ingredient: she is carrying the unicorn's egg just then.
 - The other idea: pancakes, with a pail of milk as the one thing to bring. They fly out of the pan onto somebody's head.
@@ -52,5 +54,5 @@ The milk, the strawberries and the cake as an errand go. One pot, one thing to b
 
 ## The draft
 
-Moved in the game and looked at from above and from the phone's view. Not tried yet: walking everywhere, the ewe's walk, the boat, hide and
-seek. The popcorn is one still picture (`?set=wei&pop`), nothing moves.
+Moved in the game and looked at from above and from the phone's view. Not tried yet: walking everywhere, the ewe's walk, the boat, the painter's
+portrait in its new place, hide and seek. The popcorn is one still picture (`?set=wei&pop`), nothing moves.

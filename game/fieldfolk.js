@@ -139,17 +139,19 @@ function seated(g, shirt, skin, hair) {
  *  camera; along the south the ground is trodden flat, from `head` on: there the enormous turnip grows, with room for a row
  *  of people to pull at it, and there she comes in from the way up from the lane (the set's measure) */
 export const ACRE = {
-  x: [10.5, 14.2],
-  z: [-9.6, -3.6],
-  head: -5.0,
+  x: [10.4, 17.5],
+  z: [-12.0, -3.7],
+  head: -5.1,
+  /** every row, from the back to the front, as long as the field: the farmer's, and the front two hers to sow */
+  rows: [-11.3, -10.2, -9.1, -8.0, -6.9, -5.8],
   turnips: [11.1, 11.86, 12.62, 13.38],
   berries: [99],
   berriesZ: [-13.2, -12.1, -11.0]
 };
-export const TURNIP_AT = [11.3, -4.35];
+export const TURNIP_AT = [11.4, -4.45];
 /** where he hoes: down the furrow between the second and third row, a stretch at a time, and back */
-const FURROW = 12.24,
-  STOPS = [-5.8, -6.6, -7.4, -8.6, -7.0];
+const FURROW = -7.45,
+  STOPS = [13.4, 12.2, 11.4, 12.8, 14.4];
 
 export const FIELD = {
   boer: person('#bd6243', '#e5ac7c', '#885133', true),
@@ -204,9 +206,9 @@ export function fieldFolk(S, ground) {
     f.face = face;
     return f;
   }
-  const farmer = place('boer', FURROW, STOPS[0], -1);
+  const farmer = place('boer', STOPS[0], FURROW, -1);
   // (she and her unicorn walk round him while he hoes)
-  const body = S.solid({ x: FURROW, z: STOPS[0], r: 0.32, of: ['boer'] }),
+  const body = S.solid({ x: STOPS[0], z: FURROW, r: 0.32, of: ['boer'] }),
     [ox, oz] = S.at([0, 0]);
   let work = 0,
     stop = 0,
@@ -231,7 +233,7 @@ export function fieldFolk(S, ground) {
     } else if (turnip.busy()) onward = false;
     else if (onward) {
       // on to the next stretch of the furrow, unless somebody stands in it
-      const [x, z] = S.at([FURROW, STOPS[stop]]),
+      const [x, z] = S.at([STOPS[stop], FURROW]),
         dx = x - farmer.x,
         dz = z - farmer.z,
         d = Math.hypot(dx, dz),

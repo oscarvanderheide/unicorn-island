@@ -288,7 +288,7 @@ export function cardOf(kind) {
 
 // (o.bloom: a card field of flowers (bloomcards.js, with a bouquet): the rows grow flowers, picked into her bouquet, in
 // place of vegetables: the village's flower garden. o.tag: a second garden's figures get names of their own)
-export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = null, bloom = null, tag = '' }) {
+export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = null, bloom = null, tag = '', xs = null, bed = true, ripe = 0 }) {
   const { girl, sfx } = S;
   /* ---------------- the watering can: a paper card like everything she holds (things.js: empty, full, pouring) ---------------- */
   const can = S.figure(tag + 'gieter', THINGS.gieter);
@@ -329,7 +329,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
      row. and if we grow one, we can pick it") ---------------- */
   // (0.7 apart: the widest grown drawing, the cabbage, is about 0.6 across with its paper edge. The middle row is set off
   // by half of that, so from the game's low camera a plant in front stands between two behind it, not over one)
-  const XS = [-1.05, -0.35, 0.35, 1.05],
+  const XS = xs || [-1.05, -0.35, 0.35, 1.05],
     SHIFT = 0.175,
     spots = [];
   // what comes up next: the four kinds in a shuffled turn, so it is a surprise but they all come round
@@ -399,6 +399,10 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
         for (const k in grown) grown[k].visible = sp.stage === 2 && k === sp.kind;
         mound.visible = sp.stage !== -1 && (sp.stage !== 2 || sp.kind === 'wortel');
       };
+      if (ripe && !bloom) {
+        sp.kind = KINDS[n ? 0 : 2];
+        sp.stage = Math.abs(Math.sin(px * 7.3 + n * 2.1)) < ripe ? 2 : 1;
+      }
       sp.show();
       S.tap(sg, () => tapSpot(sp));
       row.spots.push(sp);
@@ -432,12 +436,15 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
         sn = Math.sin(a);
       return [cx + Math.sign(c) * Math.abs(c) ** 0.55 * brx * r, cz + Math.sign(sn) * Math.abs(sn) ** 0.55 * brz * r];
     });
-    const bed = slab(outline, y + 0.02, 0.02, paper(SOIL), paper(SOIL_EDGE));
-    S.root.add(bed);
-    S.tap(bed, hit => tapNear(hit));
+    const dug = slab(outline, y + 0.02, 0.02, paper(SOIL), paper(SOIL_EDGE));
+    // (`bed` false: the rows lie in a field that is there already)
+    dug.visible = bed;
+    S.root.add(dug);
+    S.tap(dug, hit => tapNear(hit));
     // crumbs: little torn bits of paper, a shade lighter or darker, lying about between the rows (never on a row)
     const R = rng(521),
       crumbs = new THREE.Group();
+    crumbs.visible = bed;
     S.root.add(crumbs);
     for (let i = 0, made = 0; i < 200 && made < 30; i++) {
       const a = R() * Math.PI * 2,

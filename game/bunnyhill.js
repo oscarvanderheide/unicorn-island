@@ -8,7 +8,7 @@ import { THREE, paper, slab, blob } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 
 /** where the hill lies (the set's measure), how far it reaches and how high it is */
-export const HILL = { x: 26.2, z: 4.9, rx: 2.5, rz: 1.8, h: 0.9 };
+export const HILL = { x: 25.4, z: 5.2, rx: 2.5, rz: 1.8, h: 0.9 };
 
 /** how much the hill lifts the ground at (x, z), the set's measure. Level at its foot and on its top: no edge to see */
 export function hillRise(x, z) {

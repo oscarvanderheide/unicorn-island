@@ -12,7 +12,7 @@
 //                                 make the fence go open") the lamb's mother stands at the shut gate in the hedge, calling.
 //                                 Bring her the lamb: it leaps to her, hearts; she butts the gate open and the two trot up
 //                                 into their pasture on the farm
-import { piece, piece as cutPiece, line, E, C, S as shape } from './cut.js';
+import { piece, line, E, C, S as shape } from './cut.js';
 import { THREE, card, paper, whiteEdge } from './kit.js';
 import { bubbleOver } from './bubble.js';
 import { ANIMALS2 } from './animals2.js';
@@ -20,8 +20,6 @@ import { ANIMALS2 } from './animals2.js';
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /** a stalk of corn: a tall green stem, long leaves arching off it by turns, a cob or two in their husks, a tassel on top */
-/** the same corn when it is ripe and dry: straw coloured, for popcorn */
-const DRY = { '#557a3a': '#b98f45', '#5f8240': '#c29a4e', '#587c3b': '#b58a40', '#7a9e4a': '#dcb765', '#86a650': '#e3c274', '#7fa24c': '#d9b25c', '#6f9444': '#c9a254', '#b9cf7c': '#efdca0', '#e9c552': '#f2b21f', '#d4a93c': '#d9921a' };
 export const CORN = {
   w: 140,
   h: 330,
@@ -29,8 +27,7 @@ export const CORN = {
   n: 3,
   pick: false,
   border: 1.5,
-  draw(g, v, dry = false) {
-    const piece = dry ? (q, col, ...r) => cutPiece(q, DRY[col] || col, ...r) : cutPiece;
+  draw(g, v) {
     const lean = (v - 1) * 7,
       x0 = 70,
       y0 = 326,
@@ -88,7 +85,6 @@ export const CORN = {
       piece(g, k % 2 ? '#c9a24e' : '#b38f45', C(x1, y1 + 12, x1 + k * 8 + lean * 0.3, y1 - 26 + Math.abs(k) * 7, 1.8, 1.2), 0.3);
   }
 };
-export const RIPECORN = { ...CORN, draw: (g, v) => CORN.draw(g, v, true) };
 
 /** what the ewe thinks of: her lamb, peeping out between stalks of corn (so that the corn is where to look) */
 const LAMB_IN_CORN = {
