@@ -10,6 +10,8 @@ const W = 750,
   H = 1036,
   R0 = 13,
   T = 4, // half a plank's thickness
+  TEMPO = 1.7, // how much faster than the first try everything rolls and falls (the paths stay the same)
+  LONG = 1.7, // no sweet gets longer than this: it would run through the planks
   clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   mix = (a, b, k) => a + (b - a) * k;
 
@@ -33,8 +35,8 @@ const lines = [
   L(716, 720, 716, 780, { bare: 1 }),
   L(708, 772, 416, 826),
   L(140, 770, 334, 826),
-  L(345, 892, 84, 950),
-  L(405, 892, 456, 906)
+  L(345, 897, 84, 953),
+  L(405, 897, 456, 910)
 ];
 /** a dish holds a ball till she taps it (its bottom drops open), or, after a while, by itself */
 const dish = (x, y, w, wait) => ({
@@ -46,13 +48,13 @@ const dish = (x, y, w, wait) => ({
   lips: [L(x - w / 2 - 15, y - 26, x - w / 2, y), L(x + w / 2, y, x + w / 2 + 15, y - 26)],
   floor: L(x - w / 2, y, x + w / 2, y)
 });
-const cup = dish(375, 118, 44, 0),
-  bell = dish(630, 292, 46, 7),
-  shak = dish(200, 740, 46, 7),
+const cup = dish(375, 118, 58, 0),
+  bell = dish(623, 292, 58, 4),
+  shak = dish(200, 740, 58, 4),
   dishes = [cup, bell, shak];
 const plate = { x: 505, y: 936, lips: [L(462, 914, 474, 936), L(536, 936, 548, 914)], floor: L(474, 936, 536, 936) };
 const flap = (x, y, side) => ({ x, y, side, a: side * 0.38, hold: null });
-const flaps = [flap(375, 166, -1), flap(375, 430, 1), flap(375, 644, -1), flap(375, 856, 1)];
+const flaps = [flap(375, 166, -1), flap(375, 435, 1), flap(375, 647, -1), flap(375, 866, 1)];
 const FL = 47;
 const knobs = [
   { x: 303, y: 28, c: 0 },
@@ -61,7 +63,7 @@ const knobs = [
 ];
 const PAINT = ['#e8505b', '#f2c14e', '#4fa3d8'];
 const bellows = { x: 676, y: 306, k: 0 },
-  shaker = { x: 200, y: 664, k: 0 },
+  shaker = { x: 200, y: 655, k: 0 },
   oven = { x: 628, y: 516, ball: null, t: 0, glow: 0 },
   rolls = { x: 134, y: 288, ball: null, t: 0, a: 0 },
   lift = { x: 44, y: 966, ball: null, t: 0 },
@@ -73,7 +75,8 @@ let balls = [],
   bits = [],
   seed = 1;
 const dough = (x, y) => ({ x, y, vx: 0, vy: 0, a: 0, paint: [0, 0, 0], len: 0, air: 0, choc: 0, spr: [], baked: 0, wet: 0, st: 'free', still: 0, id: seed++ });
-const rad = b => R0 * (1 + 0.55 * b.air) * (b.len ? 0.92 : 1);
+// (as big as it is drawn, points and all: a full star is 37 across, and the narrowest gap on the wall is wider)
+const rad = b => R0 * (1 + 0.42 * b.air) * (b.len ? 0.92 : 1);
 /** paint mixes as paint does: red and yellow orange, blue and yellow green, red and blue violet */
 const CORN = [
   [247, 227, 192],
@@ -102,11 +105,11 @@ const dark = (c, k) => c.map(v => v * (1 - k));
 function outline(b, r) {
   const pts = [],
     n = 44,
-    lx = r * (1 + 0.75 * b.len),
+    lx = r * (1 + 0.55 * b.len),
     ly = r * (1 - 0.2 * Math.min(1.6, b.len));
   for (let i = 0; i < n; i++) {
     const t = (i / n) * TAU,
-      puff = 1 + b.air * 0.13 * Math.cos(t * 6);
+      puff = (1 + b.air * 0.15 * Math.cos(t * 6)) / (1 + b.air * 0.15);
     const x = Math.cos(t) * lx * puff,
       y = Math.sin(t) * ly * puff;
     pts.push([x, y + bend(b, x / lx, r)]);
@@ -134,7 +137,7 @@ export function drawSweet(g, b, x, y, r, a = 0) {
     bk = Math.min(1.6, b.baked),
     col = bk ? [mix(base[0], 190, 0.34 * bk), mix(base[1], 112, 0.4 * bk), mix(base[2], 48, 0.44 * bk)] : base,
     pts = outline(b, r),
-    lx = r * (1 + 0.75 * b.len),
+    lx = r * (1 + 0.55 * b.len),
     ly = r * (1 - 0.2 * Math.min(1.6, b.len));
   g.save();
   g.translate(x, y);
@@ -239,6 +242,11 @@ function hit(b, l, dt) {
   return true;
 }
 const flapLine = f => ({ x1: f.x - Math.cos(f.a) * FL, y1: f.y - Math.sin(f.a) * FL, x2: f.x + Math.cos(f.a) * FL, y2: f.y + Math.sin(f.a) * FL, drag: 1.5 });
+function solids() {
+  const all = [...lines, ...flaps.map(flapLine), ...plate.lips, plate.floor];
+  for (const d of dishes) all.push(...d.lips, ...(d.open > 0 ? [] : [d.floor]));
+  return all;
+}
 function step(dt) {
   now += dt;
   for (const f of flaps) {
@@ -249,34 +257,38 @@ function step(dt) {
     d.open = Math.max(0, d.open - dt);
     d.k = mix(d.k || 0, d.open > 0 ? 1 : 0, 1 - Math.exp(-14 * dt));
   }
-  const solid = [...lines, ...flaps.map(flapLine), ...plate.lips, plate.floor];
-  for (const d of dishes) solid.push(...d.lips, ...(d.open > 0 ? [] : [d.floor]));
+  const solid = solids();
   for (const b of balls) {
     if (b.st !== 'free') continue;
-    b.vy += G * (1 - 0.72 * b.air) * dt;
-    const thin = Math.exp(-(0.15 + 1.6 * b.air) * dt);
+    const fast = dt * TEMPO;
+    b.vy += G * (1 - 0.4 * b.air) * fast;
+    const thin = Math.exp(-(0.15 + 0.5 * b.air) * fast);
     b.vx *= thin;
     b.vy *= thin;
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
+    b.x += b.vx * fast;
+    b.y += b.vy * fast;
     b.touch = false;
-    for (const l of solid) if (hit(b, l, dt)) b.touch = true;
+    for (const l of solid) if (hit(b, l, fast)) b.touch = true;
     b.x = clamp(b.x, 14, 736);
     if (b.y > 1008 - rad(b)) {
       b.y = 1008 - rad(b);
       b.vy *= -0.2;
-      b.vx *= 1 - 2 * dt;
+      b.vx *= 1 - 2 * fast;
       b.touch = true;
     }
     const v = Math.hypot(b.vx, b.vy);
     // a long one lies along the plank, a round one turns
     if (b.len > 0.4) {
-      if (b.touch) b.a += Math.atan2(Math.sin(2 * (b.on - b.a)), Math.cos(2 * (b.on - b.a))) * 0.5 * (1 - Math.exp(-12 * dt));
-    } else b.a += (b.touch ? b.roll : b.vx) * (dt / rad(b));
+      if (inDish(b)) b.on = 0;
+      if (b.touch) b.a += Math.atan2(Math.sin(2 * (b.on - b.a)), Math.cos(2 * (b.on - b.a))) * 0.5 * (1 - Math.exp(-12 * fast));
+    } else b.a += (b.touch ? b.roll : b.vx) * (fast / rad(b));
+    // a dish is a little hollow: what lies in it comes to rest in the middle
+    const bed = b.touch && [...dishes, plate].find(d => !d.open && Math.abs(b.x - d.x) < 36 && b.y > d.y - 50 && b.y < d.y);
+    if (bed) b.vx += ((bed.x - b.x) * 9 - b.vx * 2) * fast;
     b.still = v < 9 ? b.still + dt : 0;
     b.wet = Math.max(0, b.wet - dt * 0.04);
     if (b.x > curtain.x0 && b.x < curtain.x1 && b.y > curtain.y0 && b.y < curtain.y1) {
-      b.choc = Math.min(1.1, b.choc + dt * 0.62);
+      b.choc = Math.min(1.1, b.choc + dt * 1.05);
       b.wet = 1;
       b.under = true;
     } else b.under = false;
@@ -349,15 +361,15 @@ function drop(d, b) {
 function machines(dt) {
   const r = rolls.ball;
   if (r) {
-    rolls.t += dt / 1.15;
-    rolls.a += dt * 7;
+    rolls.t += dt / 0.8;
+    rolls.a += dt * 10;
     const k = rolls.t;
     if (k < 0.2) {
       r.x = mix(rolls.from[0], rolls.x, k / 0.2);
       r.y = mix(rolls.from[1], rolls.y - 26, k / 0.2);
     } else {
       if (r.len0 === undefined) (r.len0 = r.len), sfx.roll();
-      r.len = Math.min(2.6, r.len0 + 0.85 * Math.min(1, (k - 0.2) / 0.7));
+      r.len = Math.min(LONG, r.len0 + 0.85 * Math.min(1, (k - 0.2) / 0.7));
       r.air *= 1 - dt * 1.2;
       r.a = Math.PI / 2;
       r.y = mix(rolls.y - 26, rolls.y + 28, (k - 0.2) / 0.8);
@@ -376,7 +388,7 @@ function machines(dt) {
       o.x = mix(oven.from[0], oven.x, oven.t / 0.35);
       o.y = mix(oven.from[1], oven.y + 6, oven.t / 0.35);
     }
-    if (oven.t > 2.4) {
+    if (oven.t > 1.4) {
       o.baked = Math.min(1.6, o.baked + 0.8);
       o.wet = 0;
       free(o, oven.x - 6, oven.y + 6, -60, 0);
@@ -388,7 +400,7 @@ function machines(dt) {
   }
   const l = lift.ball;
   if (l) {
-    lift.t += dt / 4.2;
+    lift.t += dt / 2.4;
     const k = clamp((lift.t - 0.08) / 0.84, 0, 1),
       e = k * k * (3 - 2 * k);
     lift.y = mix(966, 44, e);
@@ -399,7 +411,7 @@ function machines(dt) {
       lift.ball = null;
       sfx.tick();
     }
-  } else lift.y = mix(lift.y, 966, 1 - Math.exp(-1.6 * dt));
+  } else lift.y = mix(lift.y, 966, 1 - Math.exp(-3 * dt));
   bellows.k = Math.max(0, bellows.k - dt * 3.4);
   shaker.k = Math.max(0, shaker.k - dt * 4);
   ring.forEach((v, i) => (ring[i] = Math.max(0, v - dt * 2.2)));
@@ -571,7 +583,7 @@ function lifted(id) {
     if (F.held) {
       const f = folk.find(q => Math.abs(q.x - b.x) < 34 && b.y > q.y - q.h - up(q) - 24 && b.y < q.y);
       if (f && f.chew <= 0) return eat(f, b);
-      free(b, b.x, b.y, clamp((F.vx || 0) * 0.5, -160, 160), clamp((F.vy || 0) * 0.5, -160, 160));
+      free(b, b.x, b.y, clamp((F.vx || 0) * 0.4, -160, 160), clamp((F.vy || 0) * 0.4, -160, 160));
     } else tapBall(b);
   }
 }
@@ -938,7 +950,7 @@ function follow(dt) {
     focus = balls.filter(b => b.y < 150)[0] || null;
   }
   to = clamp(to, 0, max);
-  const d = (to - camY) * (1 - Math.exp(-(held ? 6 : 3) * dt));
+  const d = (to - camY) * (1 - Math.exp(-(held ? 6 : 5) * dt));
   camY += d;
   if (held) {
     held.y += d;
@@ -1005,8 +1017,8 @@ function frame(t) {
 function tick(dt) {
   acc += dt;
   while (acc > 0) {
-    step(1 / 180);
-    acc -= 1 / 180;
+    step(1 / 240);
+    acc -= 1 / 240;
   }
   for (const F of fingers.values()) if (F.held) (F.ball.x += (F.x - F.ball.x) * (1 - Math.exp(-22 * dt))), (F.ball.y += (F.y - 14 - F.ball.y) * (1 - Math.exp(-22 * dt))), (F.ball.vx = F.ball.vy = 0);
   follow(dt);
@@ -1019,6 +1031,9 @@ export function start() {
 }
 // for the checks: the state, and time by hand
 window.__s = {
+  // what is drawn of a sweet, in the wall's own measure, and what it may not run through
+  shape: b => outline(b, rad(b)).map(([x, y]) => [b.x + x * Math.cos(b.a) - y * Math.sin(b.a), b.y + x * Math.sin(b.a) + y * Math.cos(b.a)]),
+  solid: () => solids(),
   get balls() { return balls; }, get cam() { return camY; }, get k() { return k; }, get ox() { return ox; }, folk, flaps, dishes, bits: () => bits, knobs, bellows, shaker, plate, lift, oven,
   stop: () => (running = false), tick, draw, dough, size, drop: (o) => { const b = Object.assign(dough(0, 0), o); balls.push(b); focus = b; return b; }, eat, clear: () => { balls = []; bits = []; focus = null; }
 };
