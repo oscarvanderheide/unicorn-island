@@ -62,7 +62,8 @@ import { butterfly, pig } from './critters.js';
 import { baker, painter, musician, gardener } from './folk.js';
 import { yardFeast } from './yardfeast.js';
 import { spoonCatapult } from './spooncatapult.js';
-import { barn, cowshed, henHouse, yardFence, cart } from './farmstead.js';
+import { shed, SHED_HALF } from './shed.js';
+import { barn, henHouse, yardFence, cart } from './farmstead.js';
 import { well, farm, scarecrow } from './farm.js';
 import { THINGS } from './things.js';
 import { soupPot } from './soup.js';
@@ -845,7 +846,7 @@ export default {
     // the middle of the way in]
     // one pasture for all of them, one way in from the lane; the shed's front closes its north side (below)
     const FRONT = -8.9, // (the shed's front, where the fence meets it)
-      SHED = [35.3, -10.25],
+      SHED = [35.1, -8.95],
       GAP = 31.8,
       // (no ruler either: along the lane, round the rock's foot to the shed, and from the shed round the yard's edge)
       soft = p => {
@@ -870,8 +871,8 @@ export default {
           return [0, 1].map(c => p[i - 1][c] + (p[i][c] - p[i - 1][c]) * u);
         });
       },
-      EASTRUN = soft([[GAP + 0.95, -2.3], [35.6, -2.2], [37.7, -3.2], [38.0, -6.2], [37.6, -8.4], [SHED[0] + 1.45, FRONT]]),
-      WESTRUN = soft([[SHED[0] - 1.45, FRONT], [32.0, -9.6], [29.0, -9.5], [27.0, -7.7], [26.6, -4.5], [28.2, -2.2], [GAP - 0.95, -2.3]]),
+      EASTRUN = soft([[GAP + 0.95, -2.3], [35.6, -2.2], [37.7, -3.2], [38.0, -6.2], [37.6, -8.4], [SHED[0] + SHED_HALF, FRONT]]),
+      WESTRUN = soft([[SHED[0] - SHED_HALF, FRONT], [32.0, -9.6], [29.0, -9.5], [27.0, -7.7], [26.6, -4.5], [28.2, -2.2], [GAP - 0.95, -2.3]]),
       PASTURE = [...EASTRUN, ...WESTRUN];
     yardFence(S, G, EASTRUN, 437, true);
     yardFence(S, G, WESTRUN, 438, true);
@@ -900,7 +901,8 @@ export default {
     // house, the cowshed north of the cows' paddock, the hen house and the kitchen garden on the west side, the well
     // between house and table, the cart by the gate; the fence along the yard's front from the knoll to the paddock
     barn(S, 27.8, G(27.8, -18.8), -18.8);
-    cowshed(S, SHED[0], G(SHED[0], -9.2), SHED[1]);
+    const stable = shed(S, SHED[0], G(SHED[0], -9.2), SHED[1]);
+    laid.push([[-2, -2.6], [2, -2.6], [2, 0.4], [-2, 0.4]].map(([a, b]) => [SHED[0] + a, SHED[1] + b]));
     henHouse(S, 31.6, G(31.6, -13.6), -13.6);
     const theWell = well(S, 22.0, G(22.0, -7.9), -7.9);
     S.solid({ x: 22.0, z: -7.9, r: 0.75 });
@@ -1121,7 +1123,7 @@ export default {
     const EWE_HOME = [32.7, -5.4];
     const herd = {
       schaap: sheep(S, EWE_HOME[0], EWE_HOME[1]), // (the lamb's mother: the first time she calls at the gate, corn.js ewePath; then she grazes in the pasture with it)
-      schaap2: sheep(S, 33.3, -7.5, 'schaap2'),
+      schaap2: sheep(S, 32.5, -7.4, 'schaap2'),
       lam: befriend(S, lamb(S, EWE_HOME[0] - 0.65, EWE_HOME[1] + 0.2), {
         hop: 2.2,
         speed: 2.6,
@@ -1169,7 +1171,7 @@ export default {
         [-6.0, -3.4]
       ],
       HOLLOWS = [[...NEST, 0.8], ...BUNNY.map(([x, z]) => [x, z, 0.42])];
-    for (const [cx, cz] of [[10.2, 3.4], [33.6, -8.2], [66.9, 3.6], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, in the basin's far corner, in the corn's round clearing
+    for (const [cx, cz] of [[10.2, 3.4], [32.4, -8.6], [66.9, 3.6], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, in the basin's far corner, in the corn's round clearing
     // a little hoard on the second ledge's west half, for who hopped the pillars to it
     for (const [x, z] of [
       [58.7, -10.5],
@@ -2048,6 +2050,7 @@ export default {
         const { dt, tick, stepped } = e;
         stepFieldFolk(dt, calfBottle.still);
         bakery.step(e);
+        stable.step(e);
         lepel.step(e);
         moestuin.step(e);
         crow.step(e);
@@ -2097,6 +2100,7 @@ export default {
         glide.step(e);
       },
       toys: {
+        schuur: stable,
         lepel,
         moestuin,
         vogelverschrikker: crow,

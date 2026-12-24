@@ -1,12 +1,12 @@
 // The meadow's farm buildings (docs/islands/wei-farmstead-plan.md; Oscar, 2026-12-22: "the area needs an actual farm
-// house. we got the animals and a corn field but not an actual farm"): the big barn joined to the farmhouse, the cowshed
-// down the yard's east side, the hen house, the yard's fence with its gate, the cart. All folded card; solid.
+// house. we got the animals and a corn field but not an actual farm"): the big barn joined to the farmhouse, the pasture's shed
+// (shed.js), the hen house, the yard's fence with its gate, the cart. All folded card; solid.
 import { THREE, paper, slab, card, edgeMat } from './kit.js';
 import { rng } from './cut.js';
 
 /** a building with its gable to the camera: `profile` is the gable's outline from the left foot over the roof to the right
- *  foot ([x, height]), `d` how deep it goes back. The first and last corners above the ground are the eaves */
-function gabled(S, x, y, z, profile, d, wall, roof) {
+ *  foot ([x, height]), `d` how deep it goes back. `door` [w, h]: an opening in the front; its walls are then the caller's. The first and last corners above the ground are the eaves */
+export function gabled(S, x, y, z, profile, d, wall, roof, door = null) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
@@ -15,7 +15,16 @@ function gabled(S, x, y, z, profile, d, wall, roof) {
     first = profile[0],
     last = profile[profile.length - 1];
   for (const s of [1, -1]) {
-    const gable = card(profile, 0.07, W, edgeMat);
+    const hole =
+        s > 0 && door
+          ? [
+              [door[0] / 2, 0],
+              [door[0] / 2, door[1]],
+              [-door[0] / 2, door[1]],
+              [-door[0] / 2, 0]
+            ]
+          : [],
+      gable = card([...profile, ...hole], 0.07, W, edgeMat);
     gable.position.z = (s * d) / 2;
     g.add(gable);
   }
@@ -47,7 +56,7 @@ function gabled(S, x, y, z, profile, d, wall, roof) {
     r.castShadow = r.receiveShadow = true;
     g.add(r);
   }
-  S.wall(x, z, (last[0] - first[0]) / 2 + 0.12, d / 2 + 0.12);
+  if (!door) S.wall(x, z, (last[0] - first[0]) / 2 + 0.12, d / 2 + 0.12);
   return g;
 }
 /** a flat piece of card on a front wall: [left, foot, width, height] */
@@ -93,26 +102,6 @@ export function barn(S, x, y, z) {
   // the hay loft, its door open on the hay
   piece(g, 1.66, [-0.45, 2.45, 0.9, 0.7], '#f4ecdc');
   piece(g, 1.68, [-0.38, 2.51, 0.76, 0.58], '#e8cf7a');
-  return g;
-}
-export function cowshed(S, x, y, z) {
-  const g = gabled(
-    S,
-    x,
-    y,
-    z,
-    [
-      [-1.35, 0],
-      [-1.35, 1.55],
-      [0, 2.55],
-      [1.35, 1.55],
-      [1.35, 0]
-    ],
-    2.6,
-    '#c4634c',
-    '#8d4636'
-  );
-  barnDoor(g, 1.36, 0, 1.2, 1.3);
   return g;
 }
 export function henHouse(S, x, y, z) {
