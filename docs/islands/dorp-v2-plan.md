@@ -1,11 +1,10 @@
-# The village, version 2: proposal (2026-12-20, awaiting Oscar)
+# The village, version 2: proposal (2026-12-20)
 
 **Next layout** — [The walk from home](dorp-v3-plan.md) proposes changes to the built version below.
 
 
-Oscar (2026-12-20): "no need for blocking areas; would be nice to have a real cozy but alive feel with other characters
-feeling like they are living there too; its alright to change the island size shape and layout; i like the feel of
-separate areas in the other island". Full proposal with beats: https://claude.ai/artifact/UPJjLZa6Xx9AzpwHP2EdUh
+No blocked areas; cosy but alive, with characters who seem to live there; the island's size, shape and layout may
+change; separate areas as on the other island. Full proposal with beats: https://claude.ai/artifact/UPJjLZa6Xx9AzpwHP2EdUh
 
 ![sketch](dorp-v2-sketch.jpg)
 
@@ -19,13 +18,13 @@ separate areas in the other island". Full proposal with beats: https://claude.ai
   windows light at night, people shelter in rain, neighbours stop and chat.
 - Memorable character: a new postman. Thread (never blocking): his letters scatter, each shows a door colour, she brings
   each to its house.
-- Open for Oscar: farm to gardens + pig to meadow; new postman and window lady; the letters thread; the brook; pen on
+- Open: farm to gardens + pig to meadow; new postman and window lady; the letters thread; the brook; pen on
   the hill.
 - Build steps: land and moves; houses; villagers' rounds and letters; boat, wheel, hidden bits.
 
 ## Built, step 1 (2026-12-20): the land
 
-Oscar said yes to all five questions (2026-12-20 19:00 UTC) and asked for a postman's cap as the reward for all letters
+Yes to all five questions, with a postman's cap as the reward for all letters
 (the letters stay optional). Built in `lands.js` (`dorpLand`), `set-dorp.js` and the new `village.js`:
 
 - The hill is 0.96 high (six steps of 0.16 south and east); her house, her garden, the old babies' pen at its back

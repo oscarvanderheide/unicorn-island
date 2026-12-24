@@ -5,7 +5,7 @@ description: Use when planning or changing gates, routes, landings, reveals, que
 
 # Walk the adventure in both directions
 
-Read the island's page (`docs/islands/<island>.md`), the plan it names, island-design and story-beats. Preserve the requested order and all promised freedoms. Discuss any proposed removal of a route, puzzle or branch with Oscar first. A plan alone authorizes no game changes.
+Read the island's page (`docs/islands/<island>.md`), the plan it names, island-design and story-beats. Preserve the requested order and all promised freedoms. Discuss any proposed removal of a route, puzzle or branch with the owner first. A plan alone authorizes no game changes.
 
 ## Draw the boundaries before placing props
 

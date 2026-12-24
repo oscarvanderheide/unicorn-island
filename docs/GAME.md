@@ -9,11 +9,11 @@ This page holds what counts everywhere. What counts in one place is on that isla
 
 ## Who it is for
 
-Oscar's two daughters, 4 and 7. Neither can be left out: **both need to get something out of every place.** The four-year-old taps, and
+Two sisters, 4 and 7. Neither can be left out: **both need to get something out of every place.** The four-year-old taps, and
 something lovely happens at once. The seven-year-old finds out how it works, what it is for, and what is hidden. Neither
 reads the game: there are no words, letters or numbers to understand.
 
-It is two things at once, and every area needs both (Oscar):
+It is two things at once, and every area needs both:
 
 - **An adventure** with a thread to follow: puzzles, gates, things to find. See the skills `story-beats`, `puzzle-design` and
   `adventure-progression`.
@@ -55,16 +55,16 @@ The game's own story book (`STORY_POINTS` in `game/paper.js`, open it with `?dev
 | No losing | No fail states, timers, scores, completion counters or collection books. Coins are the one thing counted. No sword; nothing is cut or hit |
 | A wrong try | is answered kindly or funnily, and teaches something. Never a "no" |
 | She starts it | Things wait until she touches them. Films start when she chooses, and take their time |
-| Nobody is pushed | No animal or person steps aside because she comes near ("it feels like I'm pushing animals around"). She walks round them |
+| Nobody is pushed | No animal or person steps aside because she comes near. She walks round them |
 | Camera | One settled picture per area that glides into the next. No zoom or change of blur for a joke or a toy. Turns and close-ups are for the story and for moments that are earned |
-| Calm | Few things, each richer. One thing to look at in each picture; "way too busy, almost like im watching cocomelon" is the opposite. Sound is soft and continuous; waves are heard only by the water |
+| Calm | Few things, each richer. One thing to look at in each picture, never a busy cartoon. Sound is soft and continuous; waves are heard only by the water |
 | Paper | Everything is a handmade paper diorama, flat by default (skill `characters-and-objects`) |
 | Each island its own | plants, props, companion, jokes. Nothing is copied from one island to another, except what is a running joke (the birdwatcher) |
 | One world | From the air it is one place: shores, walls and paths run on. Real bridges, nothing happens on them unless the story puts it there |
 | Room | Things stand far apart (`SPREAD` 1.7 in `game/lands.js`); a new thing never costs the open ground its place needs |
 | Evening | Lanterns come on by themselves; she can light and put out each one |
 
-He looks for ideas in Zelda: Link's Awakening (exploring), Lumino City and Paper Mario (style), Pok Pok (open-ended play) and Final
+Ideas come from Zelda: Link's Awakening (exploring), Lumino City and Paper Mario (style), Pok Pok (open-ended play) and Final
 Fantasy 7 (cameras that make things feel big or small).
 
 ## Where everything is written down
@@ -83,4 +83,4 @@ Fantasy 7 (cameras that make things feel big or small).
 | `docs/testing.md` | how to check a change |
 | `docs/history/` | how it was before, back to the pixel game this one grew out of. Nothing in it is a task |
 
-When notes disagree: what Oscar says now, then the island's page, then the newer dated section.
+When notes disagree: what the owner says now, then the island's page, then the newer dated section.

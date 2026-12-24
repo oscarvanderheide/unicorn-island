@@ -22,14 +22,14 @@ Earlier layouts are in [history](../history/).
 
 ## What an island's page looks like
 
-1. **How it feels**, in a few lines, in Oscar's words where he gave them. What to keep, and what would spoil it.
+1. **How it feels**, in a few lines. What to keep, and what would spoil it.
 2. **The story here**, in short numbered beats: what she sees, what she does, what changes. In italics who thinks what in a thought bubble.
    No bubble is also worth writing down.
 3. **Just to play:** what there is with no reason at all.
 4. **Areas now**, the table that `placing-things` asks for: the real place, who keeps it, its groups, what is left open.
-5. What Oscar said while playing, as long as it still holds.
+5. What came out of playing it, as long as it still holds, written as plain rules.
 
-Where it says that something is Claude's, Oscar has not decided it, and it is easy to change.
+Where it says that something is Claude's, it has not been decided, and it is easy to change.
 
 ## The map
 
@@ -73,8 +73,7 @@ where they stand.
 - **Bridges and jetties:** where one meets the land, cut a notch out of the island's edge as wide as the planks, about
   a step deep. The deck runs into it at its own height, with two treads of the bridge's own wood up to the grass. The way
   starts there as wide as the planks and narrows softly to its own width. The meadow does this (`NOTCHES` in
-  `set-wei.js`). Not loose planks lying on the grass, not a bare rectangle cut, not a path narrower than the bridge (Oscar
-  turned down each).
+  `set-wei.js`). Not loose planks lying on the grass, not a bare rectangle cut, not a path narrower than the bridge (each of these was tried and turned down).
 - **Heights are climbed, not stair-stepped,** where it is a mountain or a cliff: stones on the rock (`climbwall.js`). A
   waterfall runs down a face it touches.
 - **Things are flat paper:** a new prop is cut from card (`cut.js` drawings as figures, `card()` pieces), not a 3D solid.
@@ -86,7 +85,7 @@ where they stand.
 1. The feeling first, in a sentence or two. Then **landmarks** (three to five things you see from far away), **zones** (what belongs together
    stands together), **ways** (each from somewhere to somewhere), **height** (rising towards the back and the landmarks), and what must stay for the
    story, the toys and the tests. The skills `island-design` and `placing-things` say how.
-2. Draw one or two layouts on the map. Oscar picks one or scribbles on it.
+2. Draw one or two layouts on the map. The owner picks one or scribbles on it.
 3. Build it. Toys and story spots are moved, never dropped; their cameras, places and tests move with them.
 4. Make the map again (its report should be quiet), take the place shots, run `/paper-look`, then ship.
 5. Write the island's page anew, and move what no longer holds to `docs/history/`.

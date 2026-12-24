@@ -3,9 +3,9 @@
 **Claude, make the first thirty seconds work first.** A child coming out of the front door should want
 to stay in the garden. If she follows the one path out, she should be surprised to discover how many
 people live around the corner. On the way home, the noise and bustle should fall away before she sees
-her own flowers again. That's the quality Oscar is after in the reference to Aerith's house.
+her own flowers again. That is the quality of Aerith's house in Final Fantasy 7.
 
-Oscar asked for privacy, a playful lived-in square, meaningful bridges, a continuous boat ride, more room
+Wanted: privacy, a playful lived-in square, meaningful bridges, a continuous boat ride, more room
 and playmates, and a reason for the pond, gardens and fortune teller to be where they are. The particular
 map, choreography and new play ideas below are proposals. Keep the approved [v2 activities](dorp-v2-plan.md).
 Everything is open from the first morning. No new errands, gates, dialogue or compulsory introductions.
@@ -140,7 +140,7 @@ something back across to the stall. No new trading requirement.
 
 1. **Land, silhouettes, camera.** Trace the new outline over a fresh `SETS=dorp` map. Draw the
    door and toy clearances and camera footprints. Block in real house heights, banks and paths.
-   Show Oscar the doorstep, sideways at the flower bed, bend, first full square and returning
+   Show the owner the doorstep, sideways at the flower bed, bend, first full square and returning
    home at 750 × 313 before detailing. If any town roof intrudes, move the mass or change the
    terrain. Blur, fading buildings and a tighter crop that removes the lawn all fail this check.
 2. **Crossings and walks.** Prove the water section above before planting. Walk each adjacent
@@ -184,8 +184,7 @@ All three passes are on main and on the test address. What stands, and where it 
 - **Playground children** (`sandkids.js`): the sisters' own doll in another look, not a new drawing. One pats the
   mound, the other rolls a kicked ball back; they trade places. She flattens the mound by running over it, and a tap
   on the flat mound has her help.
-  What they do by themselves is heard only from close by, softly, fading out by five and a half steps (Oscar,
-  2026-12-22: her digging was heard "throughout the entire island its driving me insane").
+  What they do by themselves is heard only from close by, softly, fading out by five and a half steps (it was heard over the whole island).
   `tests/t-dorp-sandsound.mjs`.
 - **Tests**: `tests/t-dorp-walk.mjs` walks every lane with real taps at 750 × 313, there and back (more than four taps
   a leg is too many), and checks that the brook cannot be crossed off its bridges. `t-dorp-brook`, `t-dorp-post`,
@@ -196,7 +195,7 @@ All three passes are on main and on the test address. What stands, and where it 
 
 ## Further apart (2026-12-21, Claude)
 
-Oscar: "the areas need to feel a bit more separated. so maybe island needs to be enlarged to accomodate". In the
+The areas have to feel more separated, on a larger island if needed. In the
 pictures two pairs ran together: playground and pond shared a frame, and the gardens looked straight onto the square.
 
 - The land grew to the north-west and the south (`lands.js`). The playground moved to `PLAY = [-25, -8.4]`, the kitchen
@@ -212,9 +211,8 @@ pictures two pairs ran together: playground and pond shared a frame, and the gar
 
 ## The fortune teller's islet, one garden bridge (2026-12-21, Claude)
 
-Oscar: "having the two bridges here feels a bit silly ... wouldnt be a bad idea maybe to have it really be a separate
-tiny island with a slightly longer bridge to get there. then part of the west part of the island serves no purpose so
-either give it purpose or remove it".
+Two bridges here feel silly: better a tiny island of its own with a slightly longer bridge. The west part of the
+island gets a purpose or goes.
 
 - The purple hut stands on an islet of its own (`ISLE` in `lands.js`, its rise `KNOLL`), west of the pond. A footbridge
   on posts (`ISLE_BRIDGE`, the brook bridges' planks) leads there from the end of the pond's lane.
@@ -222,22 +220,21 @@ either give it purpose or remove it".
 - The brook has one footbridge, on the lane from the square to the well. The second, east one went, with its lane; the
   jetty's lane starts at the square.
 
-## Later the same day (2026-12-21, Claude, each on Oscar's remark)
+## Later the same day (2026-12-21)
 
 - The islet is sand and one green layer, the hut on the lawn itself; its footbridge is a low arch on legs
   (`archbridge` in `village.js`, a sloped floor).
 - The brook's south bank has no bed, raised or flat: the orchard trees stand on the plain lawn in loose clumps and she
   walks there. Only the park's ridge is still a raised, wooded bank.
 - The paper boat is folded from flat sheets. The pond's outlet stones lie flat. The pond's lamp stands on the lawn.
-- **The soup pot** (`soup.js`), on the lawn in front of the rows: Oscar asked for something to do with the food ("feed
-  some animals. or to put it in some pot to make soup"). A vegetable in her hands and a tap: it goes in. Empty hands: she
+- **The soup pot** (`soup.js`), on the lawn in front of the rows: something to do with the food. A vegetable in her hands and a tap: it goes in. Empty hands: she
   stirs and the broth takes the colour of what is in it. Stirred: a bowl in her hands for whoever she taps next (they
   slurp it, `likes.js` kind `soep`). One bowl per vegetable; a bowl goes back in with a tap on the pot.
 
 ## Planting in groups, not scattered (2026-12-21, Claude)
 
-Oscar: "i dont like randomly placed stuff just to fill up the space. make coherent arrangements of trees, patches,
-bushes, animals, whatnot."
+Nothing placed at random to fill space: coherent arrangements of trees, patches, bushes and
+animals.
 
 - The brook's south bank is a little orchard: seven fruit trees (apple and pear by turns) in two staggered rows west of
   the gardens' lane; east of the lane the lawn is open down to three pines where the brook meets the beach.
@@ -248,7 +245,7 @@ bushes, animals, whatnot."
 - The neighbours' three garden beds in one row, the same size, on either side of the gardens' lane, like allotments.
 - Two loose clumps of tufts on the open lawn went.
 
-## Things to do by the stall and in the orchard (2026-12-21, Claude, on Oscar's picks)
+## Things to do by the stall and in the orchard (2026-12-21)
 
 - **The dog's kennel** (`dog.js`, `seek.js`): while the dog follows her, a tap on the kennel sends it in (round to the
   door by the way-finder, its head and paws in the doorway: a second drawing of the kennel); a tap on the kennel brings it

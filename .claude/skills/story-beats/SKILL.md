@@ -11,7 +11,7 @@ Enough guidance not to wander about lost; never so much that they only follow it
 The beats are on each island's page (`docs/islands/<island>.md`, "The story here"), in order in `docs/GAME.md`. Read the beat before and after
 yours. Long descriptions of the films: look them up in `docs/plan/story.md`.
 
-## The order of every beat (Oscar, 2026-11-30)
+## The order of every beat
 
 1. **First the problem is seen,** in the world: a pumpkin on the bridge, a boat without an oar.
 2. **Then somebody thinks,** in a thought bubble: what is wrong, or what is wanted.
@@ -28,7 +28,7 @@ wish or somebody she likes, it is not a beat but a toy, and may be skipped.
 - **They think only what they can know.** Before they have met the witch they cannot think of the witch. Who does not know it yet gets the
   cloud with "..." and a hand under the chin; then, if there is an answer, the aha.
 - **What and where, never how.** Not the solution, not which one of three, not the next move.
-- **Show what it is for.** An empty sheet of paper said nothing ("bouquet on a cart? where?"); a house with flowers did.
+- **Show what it is for.** An empty sheet of paper said nothing; a house with flowers did.
 - **Prefer it when she asks:** on a tap, or once when she comes near. The ewe thinks of her lamb only when tapped. Nobody keeps repeating it.
 - **No bubble if the picture already says it.** After mama's light flies to the lighthouse nobody has to think of a lighthouse.
 - **Both sisters, one thought:** one cloud with a trail of puffs to each.
@@ -54,7 +54,7 @@ Any order she can come in must make sense: the boat before the lighthouse, the p
   glad, then trying, then sad, then an idea.
 - **Plan every beat:** the shot, who stands where, how they get there. People walk in; nobody is suddenly there. Cut only in the dark.
 - Both sisters and the baby are there when it concerns them, and none stands behind another or a tree.
-- Do not show the goal too early ("no need to show the castle yet"). Hold back what will be a reveal.
+- Do not show the goal too early. Hold back what will be a reveal.
 - If a moment is quiet, leave it quiet: no toy, no bubble, no camera trick on top of the dune.
 
 ## Check it

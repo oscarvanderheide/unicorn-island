@@ -1,51 +1,43 @@
 # Handoff: the candy island still feels random (2026-12-17)
 
-For whoever takes this on next. The candy island (set `regenboog`, `game/set-regenboog.js`) has been redone six times and
-still doesn't feel right to Oscar. This note says what he wants, what was tried and why it fell short, what must not
+For whoever takes this on next. The candy island (set `regenboog`, `game/set-regenboog.js`) has been redone six times and still doesn't feel right. This note
+says what is wanted, what was tried and why it fell short, what must not
 break, and how to check your work. Read the goals first. Everything else serves them.
 
-## The goals, in Oscar's words
+## The goals
 
 The game is for his two young daughters, who can't read. They play it on a phone lying down (750 × 313 points). It has no
 words anywhere.
 
-1. **Exploring, as a walk with discoveries.** "it really needs to feel like we are exploring the island, so we start at one
-   point and must walk a bit and see/discover/explore things and then we go up the next level." And at the start: "a
-   coherent island where we explore and then get our curiosity rewarded by finding things with cool interactions rather
-   than just randomly clicking shit on our screen filled with many different things, some of which can be interacted
-   with, some not."
-2. **Going up, a few times.** "i was thinking more of using height. like we start low in some area with some things to do.
-   and then we have to go up. and maybe with the camera rotating we see the island from another angle. and then we
-   proceed like that a few times."
-3. **Not random, not cramped.** "very messy and random. not nice to explore"; "it feels kinda cramped"; and on the latest
-   version: "it still feels ... random".
-4. **A camera that feels nice.** On the latest version: "we now sort of continously walk with camera changing position.
-   its not a nice feel." He did suggest turning the camera ("we could leverage the thing that we do on the cake with the
-   camera turning"), so turning is welcome. A camera that never stops moving is not.
-5. **Keep every thing, give each one a purpose.** "we can make the levels bigger or add another level to make sure we can
-   have place for all things we have on the island. but we must also carefully consider the interactions."
-6. **Open-ended play.** "i like open ended play things. just walking through the leaves to make them go up in the forest is
-   something thats nice. my girls like that." Nothing should look like it does something when it doesn't: "the sort of
-   purple patch on the painters board is weird and misleading since it doesnt do anything" (that patch is gone now).
-7. **Both sisters join the maypole.** "we have the may pole thing. would be nice if we could join, there's two ropes left so
-   both sisters could join and do a nice dance."
-8. **Keep the arrival.** "i kinda liked landing on the rainbow": after the seven rings the island rises out of the sea under
+1. **Exploring, as a walk with discoveries.** She starts at one point, walks a bit, discovers things, and then goes up to
+   the next level. A coherent island where exploring is rewarded with things that answer in a nice way, not a screen full of things of which some can be tapped and some not.
+2. **Going up, a few times.** Start low, in an area with some things to do, then go up; perhaps the camera turns and shows
+   the island from another side. And so on, a few times.
+3. **Not random, not cramped.** The versions so far were messy, cramped, and the latest still
+   random.
+4. **A camera that feels nice.** In the latest version she walks on while the camera keeps moving, which is not nice.
+   Turning the camera is welcome. A camera that never stops moving is not.
+5. **Keep every thing, give each one a purpose.** Levels may be larger, or one more added, so that everything on the
+   island has a place; think each interaction through.
+6. **Open-ended play.** Like walking through the forest's leaves so that they fly up. Nothing should look like it does
+   something when it doesn't, as the purple patch on the painter's board did (gone now).
+7. **Both sisters join the maypole.** Two ribbons are free, so both sisters can join the dance.
+8. **Keep the arrival.** Landing on the rainbow works: after the seven rings the island rises out of the sea under
    the boat and throws her onto the rainbow (`voyage.js`, `wonders.js` `rainbow().land()`).
 
-**What done looks like:** Oscar walks it on his phone from the jetty, and it feels like a calm walk where each bit of the
-way shows something new worth tapping, then a way up, and so on to the cake. Before you rebuild, he wants a plan with
-simple sketches to agree on. He asked for that last time ("lets have a plan with maybe some simple sketches first before
-you redo the whole island").
+**What done looks like:** you walk it on a phone from the jetty, and it feels like a calm walk where each bit of the
+way shows something new worth tapping, then a way up, and so on to the cake. Before you rebuild, make a plan with
+simple sketches to agree on.
 
 ## Read first
 
 - `.claude/CLAUDE.md`: the project's working rules. Use one worktree per task (`task.sh start`, `ship`, `done`), check
   with headless Chrome (`cdp.mjs`), heed the continuity watchdog, and avoid the git traps. Follow it; other sessions
   work in the same repository at the same time.
-- `docs/GAME.md`: what Oscar decided for the whole game. `docs/STYLE.md`: before drawing anything.
+- `docs/GAME.md`: what holds for the whole game. `docs/STYLE.md`: before drawing anything.
 - `docs/islands/README.md`, then `docs/islands/regenboog.md`: the inventory, the earlier attempts, the diagnosis, and
   the plan for levels and open play.
-- The memory notes on his taste are summed up in `.claude/CLAUDE.md` under "What Oscar wants from the game". In short:
+- What the game should be, in short:
   - A quiet world that answers touch, like Pok Pok and LEGO DUPLO, with Game Boy Zelda exploring.
   - Fewer things, each richer.
   - Every island has its own plants and props.
@@ -55,20 +47,20 @@ you redo the whole island").
 
 ## What was tried, and why each fell short
 
-| When                | What                                                     | Oscar                                                                                                                     |
+| When                | What                                                     | What was wrong |
 | ------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-01          | a candy fair round a rainbow, flat                       | (reworked)                                                                                                                |
-| then                | a dense candy wood                                       | "for candy island it should have a different feel" (too like the forest)                                                  |
-| 2026-12-02          | terraces, then smooth candy hills and a syrup river      | "it looks messy as fuck ... really too much visually with all the paper layers"                                           |
-| 2026-12-02          | a flat, calm candy garden; later three low rises         | "very messy and random. not nice to explore" (2026-12-17)                                                                 |
+| then                | a dense candy wood                                       | too like the forest; this island needs a feel of its own                                                  |
+| 2026-12-02          | terraces, then smooth candy hills and a syrup river      | messy, too much to look at with all the paper layers                                           |
+| 2026-12-02          | a flat, calm candy garden; later three low rises         | messy and random, not nice to explore                                                                 |
 | 2026-12-17, morning | three stacked levels facing the camera (never shipped)   | from the shore you already see every level, so nothing is left to find                                                    |
-| 2026-12-17, now     | a hill walked round, a lap per level, camera turning with her (on `main`, `bcfdb87`) | "it feels kinda cramped", then, a quarter bigger: "it still feels ... random", and the camera that keeps moving is "not a nice feel" |
+| 2026-12-17, now     | a hill walked round, a lap per level, camera turning with her (on `main`, `bcfdb87`) | cramped; then, a quarter bigger, still random, and the camera that keeps moving is not nice |
 
 Pictures of the version on `main` now: `regenboog-hill-map.jpg` (from above, labelled) and `regenboog-hill-shots.jpg`
 (one shot per place at 750 × 313). The plan's sketches are `regenboog-levels-sketch.jpg`, `regenboog-levels-side.jpg`
 and `regenboog-spiral-sketch.jpg`.
 
-**Why I think the walk-round version fails.** These are my views, not Oscar's; weigh them yourself.
+**Why I think the walk-round version fails.** These are Claude's views; weigh them yourself.
 
 - **The camera.** Its yaw is `atan2` of where she stands round the hill's middle (`step` in `set-regenboog.js`, `S.lens`).
   So every step she takes swings the camera a little, and on a lap that is a long ring, the camera is always moving. The
@@ -131,7 +123,7 @@ All of this is on `main`:
   lies near it at sea.
 - **The layout from before today,** flat with low rises: `git show bcfdb87^:game/set-regenboog.js`.
 
-The layout and the camera on `main` are what Oscar rejected. The machinery under them works.
+The layout and the camera on `main` were rejected. The machinery under them works.
 
 ## How to check
 
@@ -143,10 +135,10 @@ The layout and the camera on `main` are what Oscar rejected. The machinery under
   and the parrot, with the continuity watchdog. The new scene is not finished while it prints CONTINUITY lines.
 - Walk it yourself in a test: start at `start` by the jetty and tap your way round as a child would. If the camera never
   settles, or each view has nothing new, it fails goals 1 and 4, whatever the map shows.
-- `sh tests/parse.sh` after every edit. Ship with `.claude/tools/task.sh ship` and tell Oscar plainly what you checked and
+- `sh tests/parse.sh` after every edit. Ship with `.claude/tools/task.sh ship` and say plainly what you checked and
   what you didn't.
 
-## Open for you to decide (with Oscar)
+## Open for you to decide
 
 - Whether the hill walked round is worth saving with still cameras per area, or whether another shape serves goals 1–3
   better. Examples: a few distinct places strung on a way, each on its own level with a view of its own; or a valley that

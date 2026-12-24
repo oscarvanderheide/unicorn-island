@@ -2,10 +2,10 @@
 
 The games, characters and answers that are not tied to one island: memorable characters, gifts and who likes what, the birdwatcher, rain, hide and seek, the camera.
 
-## A character to remember on the meadow, the beach and the candy island (Oscar, 2026-11-30)
+## A character to remember on the meadow, the beach and the candy island
 
-Oscar: "i think meadow needs a memorable characters to interact with. so do beach and cnady island ... not necessarily for
-story but jsut in general". Of the proposals, the three picks were built (none tied to the story):
+The meadow, the beach and the candy island each have a memorable character to play with, none tied to the
+story:
 
 - **The meadow's sleeping giant** (`giant.js`), lying in the grass on the south shore: hat fallen off, white beard, a mossy
   jumper with flowers on his belly, a big toe out of a hole in his boot. He breathes; close by he snores and a Z floats up.
@@ -20,10 +20,10 @@ story but jsut in general". Of the proposals, the three picks were built (none t
   jiggles. The bowl of sweets beside the pond: she takes one, gives it to him, he gobbles it and turns its colour (red,
   green, yellow, rainbow). His head: she climbs up and slides down his tummy into the lemonade. (2026-11-30: moved to the
   south-east, out from in front of the new painting corner; the bowl is a paper card of paper gummies.)
-  (2026-11-30, Oscar: "i can not enter the yellow patch ... i want to be able to hug the large gummy": the lemonade is a
+  (The lemonade is a
   shallow bathing place, she wades in ankle-deep (`S.water(h, pts, true, wade)`); a tap on him or walking into him is a hug:
   he shuts his eyes, lifts her into his arms with his paws round her back, squishes, hearts. His old tap-jiggle is in the hug.)
-- **The gumball machine** (`gumball.js`, 2026-11-30, Oscar: the round white place in front of the rainbow "feels kinda empty"):
+- **The gumball machine** (`gumball.js`, 2026-11-30):
   a red machine with a glass globe of gumballs at the back of the place, off the line to the rainbow. A tap or walking into
   its front: she turns the crank and a gumball rolls out across the place, a real little ball (`dog.js` ball: rolls, bounces,
   walking into it nudges it; six at most, a seventh puffs the oldest). A tap on a gumball: she chews it and blows a bubble of
@@ -35,20 +35,20 @@ story but jsut in general". Of the proposals, the three picks were built (none t
   planks and steps no longer swallow their feet. Only cards made with `slab()` count: logs or boxes used as a floor do not.
 - Test: `tests/t-paper-characters.mjs` (`ONLY=giant|captain|gummy`). Not heard by ear: the snore, sneeze, foghorn, cannon.
 
-## A tap on a sister: the floss (Oscar, 2026-12-16)
+## A tap on a sister: the floss
 
-"the girls should not jump when clicked but do (part of) the floss dance (So when we keep on clicking they keep on
-flossing. make sure the movement is correct with arms in front and behind them etc)". A tap on her, or on her sister out
+The girls do not jump when tapped but do the floss dance, for as long as she keeps tapping, with the arms rightly
+in front and behind. A tap on her, or on her sister out
 with her, turns her to us and does one swing to each side and back (pose `floss`, eight drawings, `kids.js`): both arms
 straight and side by side out to one side, her hips and dress to the other; from the front the arm crossing her belly is
 over her dress and the other behind her back, changing over each swing. Taps pile up to three swings ahead, so tapping on
 keeps her going; she always stops at the end of a swing. Walking off ends it. Posed for something else (sitting, on a
 toy) a tap still gives the old hop. Test: `tests/t-paper-floss.mjs` (a sheet of every drawing).
 
-## Every gift its own answer (Oscar, 2026-12-03)
+## Every gift its own answer
 
-"yeah that sounds great. there's a lot of things to do here. make sure the objects dont glitch into the characters in a
-weird way or in things like walls or trees." A first round (all mine; more islands to come):
+What she holds or throws never cuts into characters, walls or trees. A first round (Claude's ideas; more islands to
+come):
 
 - **Kept and worn** (gifts.js `keeps`): grandma tucks a flower into her hair (the very flower she picked: cardfield.js
   `HOLDS` keeps each kind's drawing, props.js passes `S.shared.gave`); the pig wears a boot upside down on his head; the
@@ -66,9 +66,9 @@ weird way or in things like walls or trees." A first round (all mine; more islan
   giant's chew and burp, the boot kept after a reload. Not checked: the burp by ear; the flowers of every island in
   grandma's hair (daisy and tulip seen).
 
-## The birdwatcher on every island (Oscar, 2026-12-03)
+## The birdwatcher on every island
 
-"birdwatcher as a running gag is also nice." Besides tumbling out of a shaken tree now and then, the birdwatcher hides on
+The birdwatcher is a running gag. Besides tumbling out of a shaken tree now and then, the birdwatcher hides on
 every island (watcher.js; where, `WATCH` in paper.js): crouched behind a little heap of that island's own stuff (a bush in
 the village, ferns and leaves in the forest, hay on the meadow, sand with a spade on the beach, candy floss on the rainbow
 island, a clipped hedge ball at the castle, a snowdrift on the snow island), only his hat and his binoculars over it, a
@@ -81,8 +81,8 @@ island also the tree tumble). The heaps, the spots and the peek drawing are mine
 
 ### He is looking for a unicorn (2026-12-23)
 
-Oscar: "this guy hiding is missing part of his arms. he appears on all islands but doesnt really have some sort of overarching
-purpose or interesting interactions. im sure u can create something funny". What follows is Claude's.
+On all islands he needs one purpose that ties his appearances together, and it has to be funny. What follows is
+Claude's.
 
 - **His arms** were printed on (`line()`), so only the hands were cut out of the card. He is drawn anew in `watchercards.js`, for the
   tree tumble too. All his drawings on one sheet: `tests/watchmansheet.html`.
@@ -102,10 +102,10 @@ purpose or interesting interactions. im sure u can create something funny". What
   shivers his snow and nose off and asks.
 - Test with pictures: `t-paper-watchman.mjs` (`SETS=dorp TAPS=3`, `NOUNI=1`, `AGAIN=1` a second tap on the way).
 
-### Who likes what (Oscar, 2026-12-03)
+### Who likes what
 
-"when i give flower to grandma it goes into her hair but when i give it to dog or the accordeanplayer its the same as
-before", then "yes, build it". Three layers on every gift (likes.js `TASTE`, all Claude's ideas):
+A gift is answered differently by each one who gets it. Three
+layers on every gift (likes.js `TASTE`, all Claude's ideas):
 - **A favourite**: a big answer of its own, clearly more than the plain hop: hearts and a little act. `twirl` (up high,
   turning round and round: the pig with an apple or a vegetable, squirrels with a pinecone, the rabbit, the monkey, the
   jester, the candy children), `peck` (bobbing at crumbs: hens, chicks, ducks, swans with bread), `gobble` (three big bites
@@ -117,8 +117,7 @@ before", then "yes, build it". Three layers on every gift (likes.js `TASTE`, all
   sniffs a flower and sneezes. The thing never leaves her hands (each offer has a `peek`, so `give` asks before anything
   is given), and she can try somebody else. Dislikes are few: socks for people, flowers for the dog, socks and boots
   for the alpaca.
-- **Everything else** (Oscar: "it would be nice if every character had a unique interaction for each type of object",
-  the first round of it, 2026-12-03): the way their kind of one takes that kind of thing (likes.js `KIND`, `PLAIN`; the
+- **Everything else**: the way their kind of one takes that kind of thing (likes.js `KIND`, `PLAIN`; the
   answers are Claude's). Six kinds of one (people, peckers, grazers, nibblers, seals, the dragon) times four kinds of
   thing (food, a flower, a sock or boot, the lolly):
   | | food | flower | sock, boot | lolly |
@@ -135,8 +134,7 @@ before", then "yes, build it". Three layers on every gift (likes.js `TASTE`, all
   on a swimmer. One answer per gift: their very own (`onGift` says true: grandma's hair, the dog's sock, the fisherman's
   boot, the witch, the giant) wins over a favourite, a favourite over the plain answer. Who has no kind (the giant, the
   unicorns, the sea under the water, the scarecrow) answers as before.
-- **Kept and worn, one at a time** (Oscar: "yeah do that. and when i give them something else, the first item
-  dissapears", 2026-12-03; wear.js). A flower, a sock or a boot that is not eaten ends on the head of whoever got it and
+- **Kept and worn, one at a time** (what she gave before disappears when she gives something else; wear.js). A flower, a sock or a boot that is not eaten ends on the head of whoever got it and
   stays (saved, gear.worn by figure name): it flies from their mouth up onto their head at the end of their answer (the
   people turn a boot over and put it on, grazers chew and toss it up, birds tug and flap, little ones toss it till it
   lands). A sock is a night cap and a boot a hat, upside down; a flower stuck in at a slant (Claude's). A new thing to
@@ -153,11 +151,11 @@ of each kind with each kind of thing via `__p.likesTry`, a close-up shot of each
 
 ## The clothes shop
 
-Twenty-seven outfit pieces in five slots for sale (2026-12-20, Oscar: "some more outfits for in the store. the kids like the outfits lol. maybe we need like a second screen": fifteen new ones, all Claude's picks: dresses with dots, daisies and stars; cat, bunny and dragon suits on the unicorn onesie's cut (`ONESIE` in kids.js); a party hat, a woolly hat, cat ears, a witch's hat; a scarf; a teddy and a magic wand; butterfly wings and a cape. The shop's sheet (`shopui.js` `PAGES`) has three picture tabs beside the mirror: clothes, head, and things to hold or wear on neck and back. Prices in props.js `PRICES`, 165 coins for the new batch, not yet confirmed by Oscar).
+Twenty-seven outfit pieces in five slots for sale (fifteen of them new on 2026-12-20: dresses with dots, daisies and stars; cat, bunny and dragon suits on the unicorn onesie's cut (`ONESIE` in kids.js); a party hat, a woolly hat, cat ears, a witch's hat; a scarf; a teddy and a magic wand; butterfly wings and a cape. The shop's sheet (`shopui.js` `PAGES`) has three picture tabs beside the mirror: clothes, head, and things to hold or wear on neck and back. Prices in props.js `PRICES`, 165 coins for the new batch, not yet confirmed).
 
-## Rain and puddles (Oscar, 2026-12-03)
+## Rain and puddles
 
-"the girls love splashing in puddles in real life so a rain mode would be nice", then "do rain". The sky button goes
+There is rain because the girls love splashing in puddles. The sky button goes
 day, evening, rain (a cloud with drops on it), day; the rain is saved with the game, and night ends it. In the rain (rain.js,
 all Claude's from here on): the light goes grey and soft and the colours a little cooler, four grey paper clouds are let
 down on their threads, paper drops fall in a box round her (snowflakes on the snow island; nothing on the moon, under the
@@ -171,8 +169,7 @@ now and then. When it stops a paper rainbow is let down behind the islands for a
 up slowly (half a minute), so there is time to jump in them in the sun. Test: `tests/t-paper-rain.mjs`
 (`ONLY=sky|cloud|weather|splash|look`; `look` with `SETS=` shoots every puddle); `__p.rain(on, now)`, `__p.rainStats()`.
 
-Rain is weather now, not a sky (Oscar, 2026-12-04: "it serves no story purpose. its more like a nice gimmick"; the shape is
-Claude's, and he said "do 1 to 3"). The sky button is day and evening again; a save from when it rained opens by day.
+Rain is weather now, not a sky. The sky button is day and evening again; a save from when it rained opens by day.
 weather.js: when she comes onto an island that has puddles, by day, about one visit in six a shower starts by itself after
 15 to 45 seconds (never two visits in a row, never in the evening, a film or the air); it lasts two minutes, then the
 rainbow. About one visit in five instead, a little grey paper cloud is let down on its thread and drifts after her, over
@@ -183,20 +180,17 @@ village only, so on the other islands they were never seen), a few steps behind 
 picture: the rainbow arches across its top, behind the things round her. `__p.weather(what)`: `rain` (seconds), `cloud`,
 `tap`, `clear`, `auto` (off in a ?test page).
 
-Wading (Oscar, 2026-12-17: a tap on her is the floss dance now, not a hop, so "it feels as if there is no interaction with
-it. this thing with the leaves is so nice im sure you can come up with something equally awesome for the water puddles";
-all of it Claude's): stepping into a puddle throws up a crown of real paper drops (white-edged discs that arc up and fall
+Wading: stepping into a puddle throws up a crown of real paper drops (white-edged discs that arc up and fall
 back: a little ring where one lands on the water, a dark wet spot where it lands on the ground), every step in it a few
 more and a ring running out from her foot; out of it, her feet leave dark wet prints for about seven steps (the unicorn's
 round hooves ten), which dry by shrinking away. Flossing in a puddle splashes out to the side at every swing. A leaf
 from the forest's piles that lands in a puddle floats there and bobs, and is pushed along by whoever wades past; it lies
 down on the grass when the puddle dries. Her sister and the unicorn wade too. Test: `tests/t-paper-puddles.mjs`.
 
-## Hide and seek all over an island (Oscar, 2026-12-03)
+## Hide and seek all over an island
 
-"do rain. then hide and seek. make sure characters dont get into other objects. spent a lot of time fixing those kind of
-visual bugs". The game is Claude's idea from the list he picked it from ("the sister hides somewhere on the island, and a
-giggle or a bit of her dress peeks out. Find her, and she runs off to hide again"); all of it below is Claude's. The forest
+The sister hides somewhere on the island, and a giggle or a bit of her dress peeks out. Find her, and she runs off to
+hide again. Nobody may stand inside another object. The forest
 keeps its own round at the beech (crossing.js); this is the village's, the meadow's, the candy island's and the castle's
 (seek.js, spots in paper.js `HIDES`).
 - **She is there before her**: when the girl has been on one of these islands 12 s, by day, free (no toy, not riding) and
@@ -237,19 +231,16 @@ keeps its own round at the beech (crossing.js); this is the village's, the meado
   into nobody's card), and three rounds with a check that on her way she cuts into nobody's card (two
   cards at about the same depth from the camera and overlapping side by side); `__p.seek(island, hide, peek)`.
 
-## The picture never zooms for a joke (Oscar, 2026-12-23)
+## The picture never zooms for a joke
 
-"dont zoom. in general for these interactions that have no story/quest purpose i dont want to zoom." The view stays still when
+No zoom for interactions without a story or quest purpose. The view stays still when
 a character or a toy only does something funny, also after a tap; what cannot be seen that way is made bigger or left out.
 Films and quests keep their cameras, and so do the areas (`shots` in each set). `docs/characters.md`, "The bar".
 
-## The camera (Oscar, 2026-12-03 and 2026-12-04)
+## The camera
 
-"the camera also sounds nice. should be some item we get from a secret island or maybe after finishing the story once."
-Then, after the first version: "cant we have like first person view for the camera? now it just takes picture of current
-screen. and we should have a poto book in the house instead of the pictures on the corkboard thing because we will quickly
-have too many. the present should already be visible when the unicorns are bringing the kids to bed. and it should be in
-like the bottom left corner i think. make a small table for the photo book". The rest is Claude's (camera.js; the present,
+The camera is a present for finishing the story once. It is held in first person, not a picture of the current screen.
+The photos go in a book on a small table in the house, at the bottom left, not on a board, and the present is already there when the unicorns bring the girls to bed. How it works (camera.js; the present,
 the table and the book in set-huis.js):
 - **How she gets it: after the story, once.** From the night her first whole round ends (`gear.cycle`, or `gear.herd` in an
   older save) a present with a mustard bow stands low on the left of her bedroom, between the rocking unicorn and the rug.

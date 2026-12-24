@@ -1,12 +1,7 @@
 # The meadow's east: gorge, waterfall, tall mountain (built 2026-12-22)
 
-Oscar, 2026-12-22: "when we progress east from the farmland, there are mountains with like a very narrow path with water,
-and we have to cross it with the stepping stones, and then we really get into the mountain area. And the camera should
-really get sort of close and behind us, such that when we exit the narrow passage, we can look up and we see the very tall
-mountain. And maybe we can add some fun things to climb it, because now it's maybe a little bit too easy ... maybe something
-that we exit through the waterfall in the narrow passage ... There's enough room, but not too large that it feels like the
-empty plot with nothing to do." Later that day: he doubted the waterfall could be made to work, and "we already have a
-zipline ... if you have another fun alternative thats also fine". What the pieces are is Claude's.
+East of the farm lie mountains with a very narrow passage with water, crossed on stepping stones, and then the real
+mountain area begins. The camera is close behind her, so that when she leaves the passage she looks up at a very tall mountain. Fun and less easy things to climb. Perhaps she leaves the passage through a waterfall. Enough room, but no empty plot with nothing to do. As there is a zipline already, the way down is something else. What the pieces are is Claude's.
 
 Coordinates are the set's own (world = set + (44.15, 1.53)). It replaces the rock valley and the waterfall basin of
 `wei-v2-plan.md`; the corn, the ewe's patch and the farm stay as they are there.
@@ -30,7 +25,7 @@ The crags with snow behind the ledges (`peak.js` crags) are what makes the four 
 
 ## What grows on the rocks (`alpine.js`, 2026-12-22)
 
-Oscar: "the mountains look kinda bland. Could have some flowers or grassy things or other decorations". What and where is
+The mountains were bland and need flowers, grasses or other decoration. What and where is
 Claude's; each kind stands in patches placed by hand (`set-wei.js`, "the mountain's own planting"):
 
 - Grass hangs over every rim in uneven tongues, so a ledge is green from below too; only a stub at the climbing walls.
@@ -43,7 +38,7 @@ Claude's; each kind stands in patches placed by hand (`set-wei.js`, "the mountai
 
 ## The monkeys (2026-12-23)
 
-Oscar: "several monkeys there, because they are good climbers and they can sort of also climb the mountain." Four, as one family;
+Several monkeys, because they are good climbers. Four, as one family;
 who does what is Claude's (`docs/characters.md`). Kept clear of them: the climbing walls, the way from wall 1 to the bridge, the
 bridge, the pillars, the coins, the flume, the goat's shelves, the top. On the rock a hand is always on a knob of stone and the card
 stands square to the face (`climber` in `monkeys.js`): new holds go in the lists of knobs. All drawings: `game/monkeys.html`.
@@ -51,8 +46,8 @@ Test: `ONLY=mimic|climb|swing|mum|kid|place node cdp.mjs tests/t-wei-monkeys.mjs
 
 ## The bell's cave moved (2026-12-23)
 
-It was in a niche in the gorge, just before the waterfall. Oscar: "looks weird when camera is behind ... too easy in fact, yet its
-kinda awkard to reach and just feels wrong to have a treasure chest there". The new spot is Claude's: off the way from wall 1 to
+It was in a niche in the gorge, just before the waterfall. That looked strange with the camera behind her, and was too easy to
+find yet awkward to reach. The new spot is Claude's: off the way from wall 1 to
 the bridge, in a face the camera always sees from the front. The gorge's niche is gone. Test: `ONLY=cave` of `tests/t-paper-bell.mjs`.
 
 ## Good to know
@@ -72,8 +67,8 @@ The sleeping giant has routes round him from every side, and a shot from behind 
 
 ## The camera, stretch by stretch (2026-12-24)
 
-Oscar: past the stone in the waterfall "the camera is all wrong", and in the mountains it was very low and showed the island's side;
-"really redo the camera work here and check it frame by frame and think ahead of how we want things to be". What went wrong: a
+Past the stone in the waterfall the camera was wrong, and in the mountains it was very low and showed the island's side. The camera
+here is planned ahead and checked frame by frame. What went wrong: a
 shot's distance came from the width of the picture, so in a squarer window it stood 1.7 times as far back, in the rock and under the
 sea. Now it is a number of steps from her (`dist`), the same in every window. `eastcam.js`: her place on the way says where the
 camera is, one table for each direction, and between two marks everything glides.
@@ -96,7 +91,7 @@ camera is, one table for each direction, and between two marks everything glides
 
 ## Clicks and taps (2026-12-24)
 
-Oscar, on a laptop: hard to get onto the stones, and on a ledge "it often happens that I suddenly go back down". `S.screenTap` in
+On a laptop it was hard to get onto the stones, and on a ledge she often went back down. `S.screenTap` in
 `set-wei.js` reads a tap by what it is roughly near, before the usual way-finding does:
 
 - In the gorge: near a stone, that stone; the rock ahead, onwards; the waterfall or anything beyond it, right through to the first look.
@@ -106,7 +101,7 @@ Oscar, on a laptop: hard to get onto the stones, and on a ledge "it often happen
 
 ## The stream (2026-12-24)
 
-Oscar: the water that ran south to the sea "looks weird", land turning into water at once. Now it comes from somewhere and goes
+The water that ran south to the sea looked wrong, land turning into water at once. Now it comes from somewhere and goes
 somewhere. A spring at the foot of the ridge's highest crag, a brook over the ridge's grass, a step down onto the arch, and over its
 edge: the waterfall. From the pool under it through the gorge, out of the mouth in a bend round the rock's foot, over a sill into the
 sea in a small cove (`weiLand` in `lands.js`). It lies in a bed cut 0.15 into the land (`BED`, `STREAM` in `set-wei.js`), with a dry strip of

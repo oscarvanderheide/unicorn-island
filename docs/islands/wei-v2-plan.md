@@ -1,18 +1,9 @@
 # The meadow, version 2: one walk from west to east (plan, 2026-12-20)
 
-Oscar, 2026-12-20, after four rounds of the farm (`wei-farm-plan.md`): "the way the field is cut of in a straight west-east
-line at the south to make some grass area before the bridge to beach island feels very unnatural. same with the fence
-running north-south. i feel like you stopped thinking about the overal game experience and just quite literally take the
-easiest route to sort of answer my questions/suggetsions without thining it through. the area east of the fence also feels
-cramped. im also thinking .. wouldnt it make for a nicer experience when the meadow arrow starts of with the corn field and
-then we get to a small open patch with a fence and the mama [ewe]. and we have to find the baby [lamb] in the field and
-bring her to mama to make the fence go open. then we get to the farmland. and maybe the farm part can have some height
-differences because the hill thing feels .... i dunno ... weird and random... .and then further east the island narrows
-and we have to go through some valley and then we can climb and get up the mountain. ... the bridge to the beach area
-should be at the south part of the farm area. in the corn field there could be some hidden animals / characters that we
-discover by walking close to them. there could be some nice farming activities i dunno."
+After four rounds of the farm (`wei-farm-plan.md`): the field cut off in a straight line, the straight fence and the
+cramped east felt unnatural. Think of the whole experience, not of the easiest answer to each remark. So: the meadow starts with the cornfield, then a small open patch with a fence and the ewe. She finds the lamb in the field and brings it to its mother, and the fence opens onto the farm. The farm may have some height, but not a random hill. Further east the island narrows into a valley, and then comes the climb up the mountain. The bridge to the beach is at the south of the farm. In the corn hide some animals or characters that she discovers by walking close to them. There are some nice farming activities.
 
-He read the plan below (with the sketch) and said "sounds good go ahead". His three open questions were left to Claude's
+The plan below was approved. Its three open questions were left to Claude's
 picks: the bank with a hedge (not a brook), and all three farming bits. **Everything marked (mine) is Claude's.**
 
 ![the sketch](wei-v2-sketch.jpg)
@@ -62,7 +53,7 @@ Afterwards back west through the valley and the farm to the beach's bridge (its 
 ## Built (2026-12-20)
 
 Steps 1 to 3 (the shape, the corn and the ewe's patch, the farm, the valley, the mountain moved east) went to main as one
-layout in e95bbe9. Step 4, the farm's small things, is `game/farmbits.js` (all Claude's ideas within Oscar's ask):
+layout in e95bbe9. Step 4, the farm's small things, is `game/farmbits.js`:
 
 - **Cobs** on stalks at the corn's edges (near the bridge, at the clearing, two facing the ewe's patch): picked
   into her hands and given to anyone (likes.js: the hens, the cow and calf, the sheep, the rabbits love them). The cob
@@ -77,18 +68,13 @@ layout in e95bbe9. Step 4, the farm's small things, is `game/farmbits.js` (all C
   the stalks gives them away; close by the chicks scatter and come back), and a rabbit with three hiding places in the
   north that runs off twice to the place furthest from her and stays the third time.
 
-Not built: hens in the yard, beehives, a tractor (Oscar: no). The south of the farm is still open lawn; the bale ends up
+Not built: hens in the yard, beehives, a tractor. The south of the farm is still open lawn; the bale ends up
 rolling into it.
 
-## His play-through (2026-12-22)
+## Notes from a play-through (2026-12-22)
 
-Oscar: the mother sheep grew her wool and was shorn when touched; "instead she should show a thinking bubble with her
-little [lamb] that she's missing ... Maybe also a little hint that we should search inside of the cornfield. When I bring
-the [lamb] to its mother, there should be a cutscene where they bump open the gate." The kite "should be" centred on the
-hill's top; "get rid of this bench"; the rolled bale's design "is much better ... use that rolled up haystack ... also for
-the other ones, and let me also roll it", hiding spots included. "The painter should be moved a little bit more north,
-closer to the mountain. I think the flute player should go to the farm area." And about the farm: "everything is nice, but
-it feels a bit ... disconnected. I can't put my finger on it."
+The ewe no longer grows wool and is shorn when touched: she shows her lamb in a thought bubble, perhaps with a hint
+to look in the corn, and when she gets it back a film shows them bump the gate open. The kite stands at the middle of the hill's top, without the bench. All bales have the rolled design and can be rolled, those of the hiding spots too. The painter stands a little further north, closer to the mountain. The flute player belongs in the farm area. The farm is nice but disconnected.
 
 - The waiting ewe thinks of her lamb among corn stalks, on a tap and once each time the girl comes near (the second is
   Claude's). Once home, a tap puffs and shears her as before.
@@ -98,12 +84,12 @@ it feels a bit ... disconnected. I can't put my finger on it."
 - Every bale is the rolled one and can be pushed (farmbits.js rollable): the two by the farmhouse and the two hiding spots,
   which moved out of the sheep's pen (one just inside the gate, one by the road to the cows).
 - The flute player is on the farm's open lawn between the pen and the mud; the sheep (out through the pen's
-  gate), the cows and the pigs come to listen. Not inside the pen (tried; he did not want that).
+  gate), the cows and the pigs come to listen. Not inside the pen (tried and turned down).
 - The farm feeling disconnected: not built. Talk first.
 
 ## 2026-12-22: grass before the corn
 
-Oscar: "when i get to the meadow, it's immediately cornfield. that's a bit too much. There should be a little bit of an open
-area where there's just grass, and then I can enter the cornfield." The bridge now lands on an open, uneven patch of lawn
+Arriving straight into the corn was too much: first a small open area with just grass. The
+bridge now lands on an open, uneven patch of lawn
 and the field curves round it (`CORNP` in `set-wei.js`). The round clearing, two cobs and one of the lamb's spots moved
-with it. This replaces "arrive straight into the corn" above.
+with it. This replaces the arrival described above.

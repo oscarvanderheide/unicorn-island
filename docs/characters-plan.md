@@ -1,8 +1,8 @@
 # The other islands: something of their own for everyone
 
 After the village (`docs/islands/dorp-characters-plan.md`: its "Rules for all of them" count here too, and what was learned is
-under its Built notes). Oscar, 2026-12-23, after the village: "what about other islands". The ideas are Claude's; he has the
-same list in a document and may strike things out, so look at the thread's latest word before starting an island. One island at
+under its Built notes). The ideas are Claude's and may be struck out, so look at the latest word before starting an
+island. One island at
 a time, shipped each time. What does not come out nicely stays out, with a line here. **(U)**: also a version without a unicorn.
 
 ## 1. Beach (strand)
@@ -59,7 +59,7 @@ a time, shipped each time. What does not come out nicely stays out, with a line 
 - Leave: monkey, parrot, rabbit, birds, bears.
 
 **Built** (2026-12-23), all eleven. Most of it is in `game/candy-jokes.js`; a wanderer or a snail takes one as its `joke`. While one
-plays. (Until 2026-12-23 `closer()` brought the camera nearer; Oscar: no zoom. It is gone, and the lambs, the snails and the
+plays. (Until 2026-12-23 `closer()` brought the camera nearer. It is gone, and the lambs, the snails and the
 gumballs are bigger instead.) What differs from the ideas above, or is good to know:
 
 - Alpaca 1 keeps its hairdo on while it trots after her, about eight seconds after the last tap. A sugar errand waits for the
@@ -159,7 +159,7 @@ good to know:
   two and holds out the bigger half.
 - Leave: football boys (rebuilt 2026-12-22), lamb, otter, baker, painter, flute player, gardener, scarecrow, chicks, giant.
 
-**Built** (2026-12-23), in `game/farm-jokes.js` (drawings in `farmcards.js`). Oscar, the same day, about the village's cat: rather what the
+**Built** (2026-12-23), in `game/farm-jokes.js` (drawings in `farmcards.js`). The rule, learned on the village's cat: rather what the
 animal really does, a step further with the next tap, than a prank with a prop; and no camera that zooms when she comes close. So:
 
 - None starts by itself, and none moves the camera (the two hens are drawn bigger for it: their corner is far
@@ -169,12 +169,10 @@ animal really does, a step further with the next tap, than a prank with a prop; 
   gnawed was drawn and taken out: nobody could see it between the stalks). The sheep's poodle cut stays out: the alpaca does hairdos.
 - Cow: `wear.lik` in `kids.js`, for both sisters, every hat and outfit; flat again after 22 s. While she is milked or the bottle is out she does not
   lick. The calf startles itself instead of falling on its bottom.
-- Turnip: at the south end of the turnip rows in the farm's field, `TURNIP_AT` in `fieldfolk.js` (from the corn's edge to the farm on
-  2026-12-23, Oscar: "it should be more on the farm area itself. like he's working the field"; the same day into one field with the
-  strawberries, west of the kitchen garden). It stops by itself when she walks off, after 12 s without a tap, or
+- Turnip: at the south end of the turnip rows in the farm's field, `TURNIP_AT` in `fieldfolk.js` (moved from the corn's edge into one field with the strawberries, west of the kitchen garden). It stops by itself when she walks off, after 12 s without a tap, or
   when a film starts. Out of the ground it lies there until she has been far away for a while; a new one takes two and a half minutes to grow
   (his answer meanwhile is a wave). Without a unicorn the last one to pull is a field mouse from between the rows: the goat lives on the mountain.
-- **Corn propper** (`steuner`, `cornprop.js`, 2026-12-23), Claude's answer to Oscar's "doing something completely useless but funny" at the
+- **Corn propper** (`steuner`, `cornprop.js`, 2026-12-23), someone doing something completely useless but funny at the
   start of the corn: see his row in `characters.md`. Test: `t-wei-cornfolk.mjs`.
 - Tests: `t-wei-grap.mjs` (strips of pictures), `t-wei-break.mjs` (broken off halfway, `NOUNI=1`).
 - The same day the characters of beach, candy island, snow, castle and village were checked for close looks that start without a tap. Two did:
@@ -190,7 +188,7 @@ animal really does, a step further with the next tap, than a prank with a prop; 
 - **Boar** rubs its behind against a tree: the whole tree shakes and the piglets vanish under leaves; two snouts come out.
 - Leave: hedgehog, owls, witch, harpist, woodpecker, travelling squirrel.
 
-**Built** (2026-12-23), in `game/forest-jokes.js`. After Oscar's word about the village's cat: what the animal really does, a step further
+**Built** (2026-12-23), in `game/forest-jokes.js`. By the rule learned on the village's cat: what the animal really does, a step further
 a tap, no prank with a prop, and the camera never moves. So all five differ from the list:
 
 - Deer: no birds on its antlers (it is a fawn): it leaps over fern, hazel and trunk on its glade's back rim. Away from the glade it bounds on the spot.
@@ -199,18 +197,17 @@ a tap, no prank with a prop, and the camera never moves. So all five differ from
 - Treehouse squirrel: no juggling. The lookout has no branches, so it goes chair, bough, zipline grip, home.
 - Boar: a golden tree of its own to rub on (new); running a circle is gone.
 - Picnic, harp, tower of animals and films go first: a joke whose animal is asked away ends there (`take`).
-- **Ladybirds and caterpillars** (2026-12-23, `bosbugs.js`). Oscar: "they should all do something unique. that way it feels fun to find a new
-  one". Still ten, now one in each clearing (beech and bluebells had two, cabin and boars none), each doing what such a bug really does,
-  at the size they always had (drawn larger at first; Oscar: "i never asked you to make them bigger"). The first one, on the landing glade,
-  only hops and flies off, as before: his wish. They stood by plants of their own at first: "dont make them stick to plants. i like them walkin
-  around a bit". So each creeps about, one tap is one trick where it stands, and what it needs for it is gone afterwards. Rows in `characters.md`. Tests: `t-bos-bugs.mjs` (films each tap), `t-bos-bugsheet.mjs` (every drawing).
+- **Ladybirds and caterpillars** (2026-12-23, `bosbugs.js`). Each does something of its own, so that it is fun to find a new one. Still
+  ten, now one in each clearing (beech and bluebells had two, cabin and boars none), each doing what such a bug really does,
+  at the size they always had. The first one, on the landing glade,
+  only hops and flies off, as before. They do not stick to plants: each creeps about, one tap is one trick where it stands, and what it needs for it is gone afterwards. Rows in `characters.md`. Tests: `t-bos-bugs.mjs` (films each tap), `t-bos-bugsheet.mjs` (every drawing).
 - Tests: `t-bos-grap.mjs`, `t-bos-sheet.mjs` (pictures), `t-bos-break.mjs` (broken off, `NOUNI=1`), `t-bos-treehouse.mjs`.
 
 ## 7. The rest
 
 - **Walrus** (diepzee) drums on his belly; the fish bounce to it.
 - **Scan operator** (mri) waves, and on her screen her hand waves back in bones.
-- Leave the traffic islands: Oscar wants no effects there.
+- Leave the traffic islands: no effects there.
 
 **Built** (2026-12-23): the walrus in `set-duikboot.js` (one fish more a tap, up to three; his cap no longer tips at a tap); the operator in `set-mri.js`
 (`scanHand` in `scan.js`; also a thumb and a dog; not while somebody is scanned). Tests: `t-walrus-drum.mjs`, `t-mri-hand.mjs`.
@@ -221,8 +218,7 @@ when she comes near (nothing in story or quest needed it).
 
 ## 8. The last ones that only hopped
 
-**Built** (2026-12-23; the ideas are Claude's, on Oscar's word that an animal does what it really does, a step further a tap, without
-the camera). Test with pictures: `t-paper-lasthop.mjs` (`ONLY=mama,kuiken,schildpad,veulen`).
+**Built**. Test with pictures: `t-paper-lasthop.mjs` (`ONLY=mama,kuiken,schildpad,veulen`).
 
 - **Mother unicorn** at the feast (`mamacare.js`, her poses in `figures.js` GROWN_POSES): strokes her baby's mane with her nose; the next tap
   she takes it under her wing, the next it hops out. Without the baby near, or with the girl on it, she bows her head. The dance ends it.
@@ -234,12 +230,11 @@ the camera). Test with pictures: `t-paper-lasthop.mjs` (`ONLY=mama,kuiken,schild
 
 ## 9. The painter's portrait
 
-**Built** (2026-12-23; Claude's idea, Oscar liked it and pointed at the painter who was there already). `painter` in `folk.js`, the
+**Built**. `painter` in `folk.js`, the
 portraits in `portrait.js`: a big canvas on the easel (1.14 high, or it cannot be read from the ordinary camera), painted in the
 colours, hair, look and clothes of the girl who plays (`dollLook`, `drawKid`). Her own three pictures stay, after the portrait.
 Test with pictures: `t-paper-portrait.mjs` (`WHO=fenna WEAR=kroon,jurkstip`).
 
-**After Oscar played it** (2026-12-23): "The canvas grows in size for the parts where she's drawing me. That looks very strange."
-Now one canvas, always there and always as big; the painter's own pictures are on it too. Measuring, the painter holds the brush upright
-instead of a thumb (it looked like another finger). Oscar doubts the spot ("It doesn't really feel like she belongs here"): asked
-where to, not moved. The otter ("the beaver ... He's just waving at us") slides down the mountain's water slide into its tarn.
+**Changed after playing** (2026-12-23): a canvas that grew while the painter drew looked strange. Now one
+canvas, always there and always as big; the painter's own pictures are on it too. Measuring, the painter holds the brush upright
+instead of a thumb (it looked like another finger). The painter stays at this spot. The otter slides down the mountain's water slide into its tarn.

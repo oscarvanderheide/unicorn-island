@@ -1,13 +1,7 @@
 # The forest as rooms in a thick wood (plan, 2026-12-19)
 
-**Second round, later on 2026-12-19.** Oscar: "i like how the forest feels now with paths between areas but i thikn the
-island can be made somewhat larger to make the areas be located a bit further apart. The starting quest is kinda
-confusing. the design of the sleeping trees is weird. if its sleeping trees. then the path should be blocked by the way
-they hang and then when the music plays they should get erect again not evaporate. but please reconsider their design
-carefully right now they look shit. after the quest the harp player should be seated in somewhere where we can
-intereact to make him play and animals will sit down. also make sure the signs on the signpost are oriented correctly
-when taking camera position into account. the varens ... that near the starting part that prevent girls from going to
-other paths ... i dunno it feels weird that we cant cross it." What changed:
+**Second round, later on 2026-12-19.** The paths between areas work, but the areas may lie further apart on a larger
+island. The first quest was confusing. Sleeping trees must block the way by how they hang and stand up straight when the music plays, not vanish. After the quest the harpist sits where she can make him play and animals come to listen. The signpost's boards point the right way as the camera sees them. Ferns that cannot be crossed feel wrong. What changed:
 
 - **The island is 1.3 times as large** about the bridge's landing (`lands.js` `BOS_GROW`, `bosGrow`); the rooms keep their
   size and move apart, the ways between them grow longer (`set-bos.js` `M`). The positions in this note below are from
@@ -30,8 +24,7 @@ other paths ... i dunno it feels weird that we cant cross it." What changed:
   seen from where the camera stands, tilted up for a way that runs away from it (`crossing.js` `aim`).
 - **The ferns** stand only along the rooms' rims and deep in the wood, never across a way or a lawn she might want to
   cross; the low ones in front of the glade are gone.
-- **No invisible walls** (Oscar, on a thin stretch behind the glade where she stopped on open grass: "i dont like invisible
-  walls in my game. just put more trees"). The wood had three rules that thinned it: far from every floor only one tree
+- **No invisible walls**. The wood had three rules that thinned it: far from every floor only one tree
   in four, at middle distance one in two, and none within 3.6 of any room's camera foot. On the grown island those camera
   rings fell in the belts between rooms (the fawn's right on the glade's back edge) and made holes. Now every spot up to 5
   from a floor has its tree, every other one further in, and round a camera's foot the trees only stay under its lens
@@ -45,13 +38,12 @@ other paths ... i dunno it feels weird that we cant cross it." What changed:
 - Checked: `t-paper-boswake.mjs` all ok, also `STEP=edge` (asleep she reaches nothing past the glade, awake every room) (asleep she cannot pass the birches; the strings; the waking; awake she walks
   out between them to the beech; the harpist by the ring plays and all six groups of animals come); the owl's game.
 
-**Built 2026-12-19** with option B (two bays) and one change Oscar asked for when he chose it: "With two bays. also dont
-do like the "cross" of two sticks to block the area. instead we could have i dunno slightly different styled trees that
-evaporate when the harpist has done his thing." What was built, and where it went its own way from the plan below:
+**Built 2026-12-19** with option B (two bays) and one change: no crossed sticks to close the way, but trees that look
+different and open it once the harpist has played. What was built, and where it went its own way from the plan below:
 
 - **The bays** are coves, not channels: each an inlet along a slightly bent line, wide where it meets the sea and narrow at
   its rounded head, the coast softened round both so the headlands are rounded (`lands.js` `BOS_BAYS`, `polyclip.js`
-  `inlet`, `soften`). The first try, straight-sided Us, looked dug (Oscar: "the bays in that layout look very unnatural").
+  `inlet`, `soften`). The first try, straight-sided Us, looked dug.
 - **The way out is shut by three sleepy trees** (`boswake.js` `SLEEPERS`): round, dusky blue where the pines are green and
   sharp, their crowns drooping, their eyes shut, breathing slowly, a shut bellflower hanging from each. A tap while asleep:
   a muffled tok and the tree shivers. At the waking the bells open; each tree she taps rings (bim, bam, bom), rises and
@@ -72,21 +64,13 @@ The plan as it was written, before building:
 
 ![](bos-rooms-plan.jpg)
 
-## What Oscar asked
+## What it has to do
 
-> you worked on forest design yesterday. but you kinda missed the point from what i saw. you kept the island as is, and
-> just closed off initially and added some camera points. but it still doesnt like an adventure where we have to explore.
-> the trees need to be repositioned, and perhaps the island shape as well, to make the areas feel more separated.
->
-> when walking on the bridge to the forest, right now camera zooms out to show forest overview. but thats exactly what i
-> dont want anymore. the initial area should be like an open place surrounded by trees, and we cant proceed and need the
-> interaction with the harp player. think carefully about the placement of the strings it feels weird right now. like
-> one of the mushrooms ... its exactly where the harp player is.
->
-> i guess i want the areas to be separated by dense placement of trees.
+Closing off the start and adding cameras on the same island is not enough: it has to feel like an adventure where you
+> explore. So the trees move, and perhaps the island's shape, until dense wood separates the areas. The camera on the bridge gives no overview of the forest. The first area is an open place surrounded by trees that she cannot leave without the harpist. The strings are placed with care, never where the harpist himself sits.
 
-On the first mock (pines either side of where she lands): "those trees left and right of the girl shouldnt be there. the
-denseness of the forest is seen already and this makes it difficult to navigate this "open space" in the forest".
+On the first mock (pines either side of where she lands): they should not be there: the wood is dense enough to see,
+and they make the open space hard to walk in.
 
 ## Why yesterday missed
 
@@ -107,7 +91,7 @@ from one room the next is not seen. The ways between rooms are short and bend, s
 
 What this gives:
 
-- **Rooms.** Each room is an open lawn with trees all round: what Oscar asked for at the landing, and the same everywhere.
+- **Rooms.** Each room is an open lawn with trees all round, at the landing and everywhere.
 - **Getting lost a little.** The ways are narrow, with the wood close on both sides.
 - **The signpost means something.** From the beech only the mouths of the ways show; its boards say where each one goes.
 - **From above** it reads at once: light rooms on a dark wood, joined by ways.
@@ -128,7 +112,7 @@ got a low, close camera (span 9.5, rise 0.22) and the glade a higher one that lo
   0.5 from a pine's middle, so trunks 1.0 or less apart (or two staggered rows) stop her.
 - **What the mock got wrong, and the plan fixes:** the harpist sits in the ring at the right, and the old sleeping
   hedge still hangs where it stood. A first try with tall pines either side of the landing hid the glade from the bridge
-  but crowded her where she lands (Oscar: no). So from the bridge the glade itself is seen, low and close, and what lies
+  but crowded her where she lands. So from the bridge the glade itself is seen, low and close, and what lies
   beyond it is hidden by its back wall.
 
 ## The rooms
@@ -180,7 +164,7 @@ shot it must be much further, which is why the low shots (the oak's) stand in ro
 
 `brug-noord` becomes low and close behind her: about span 9.5, rise 0.22, as in the mock. It covers the whole bridge.
 Walking back to the village she faces this camera and the village comes into view as she steps off. No pines at the
-landing (Oscar). From the bridge the glade's lawn and its wall show, and nothing of the forest beyond.
+landing. From the bridge the glade's lawn and its wall show, and nothing of the forest beyond.
 
 ## The landing glade
 

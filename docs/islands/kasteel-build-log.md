@@ -1,6 +1,6 @@
 # The Sleeping Castle · build log
 
-Built in the night of 2026-12-21 to 22 from [kasteel-plan.md](kasteel-plan.md). What is real, what still stands open as a stand-in, what was not checked, and the choices made while Oscar slept.
+Built in the night of 2026-12-21 to 22 from [kasteel-plan.md](kasteel-plan.md). What is real, what still stands open as a stand-in, what was not checked, and the choices made on the way.
 
 ## What the plan asks and is not there
 
@@ -217,7 +217,7 @@ her head; a tap on a lock from far below lands on the steps; the unicorn stays b
 
 ## 2026-12-22, evening: after the fresh look
 
-Oscar on the review: "all sounds great". Built: the swan lake opens after the arch at eye level instead of over the arch's roof;
+After the review, built: the swan lake opens after the arch at eye level instead of over the arch's roof;
 the stairs' camera starts close above her and ends low, so the towers rise over her; closer before the bridge; carousel and
 workshop on one ground with the toymaker (`toymaker.js`); the maze's back hedge runs on to the stairs, so she cannot vanish
 behind it; lower posts and flower where they stood before her; a shot of its own west of the gate (`poortwest`).

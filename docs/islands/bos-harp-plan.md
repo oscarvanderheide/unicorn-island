@@ -1,16 +1,16 @@
 # The forest asleep, woken area by area (plan, 2026-12-18)
 
-**2026-12-20 (Oscar after playing it):** "cutscene with the harp player already starts when entering forest island. it should only start when talking to harp player"; "the two sleeping trees sometimes flicker. i think their design can be made a little bit better. cant they be curved a bit?"; "we need to touch all four mushrooms instead of 3. makes it feel less random". Now: arriving, she walks the glade freely; every 9 s or so he tries his tune (three notes, a dull pluck, his head hung with his cap in his hand). A tap on him, or walking within about 2 steps of him, walks her into the middle of the ring and starts his film. Four strings (HARP_LOST: red, blue, gold, green; the harpist's card has 20 drawings), one from each of the four toadstools; an old save's melody is kept and cleaned (each of 1 to 4 once), so a game that had three needs the fourth. The sleeping pines are the wood's pine bent along its spine (trunk leaning, crown drooping, the top nodding, a snore), and both cards face due south instead of each turning after the camera: two wide cards turning by their own bearings cut through each other where the crowns overlap, which was the flicker.
+**2026-12-20:** the harpist's film starts only when she comes to him, not on arriving; the sleeping trees are curved and no longer flicker; she touches all four toadstools, not three of them. Now: arriving, she walks the glade freely; every 9 s or so he tries his tune (three notes, a dull pluck, his head hung with his cap in his hand). A tap on him, or walking within about 2 steps of him, walks her into the middle of the ring and starts his film. Four strings (HARP_LOST: red, blue, gold, green; the harpist's card has 20 drawings), one from each of the four toadstools; an old save's melody is kept and cleaned (each of 1 to 4 once), so a game that had three needs the fourth. The sleeping pines are the wood's pine bent along its spine (trunk leaning, crown drooping, the top nodding, a snore), and both cards face due south instead of each turning after the camera: two wide cards turning by their own bearings cut through each other where the crowns overlap, which was the flicker.
 
-**2026-12-19, later:** no fetch quest any more (Oscar: "cant we have something more joyful than a fucking fetch quest"; "i dont like how there is a cutscene every time we give one string"). The harp starts empty and the harpist sits on the red singing toadstool, the top of the fairy ring; the other four colours make up the ring. Three different toadstools she taps each fly a string onto his harp, no film per string; a tap on him only hints. The opening film (empty harp, sleeping pines) and the finale (he plays, the camera follows the music, the pines stand up, the bluebells open) stay. The sleeping trees are pines drawn like the wood's others, no birches and no hollow trunk. Listeners sit all round the ring, outside its toadstools. What follows below about strings hidden in places is history.
+**2026-12-19, later:** no fetch quest any more. The harp starts empty and the harpist sits on the red singing toadstool, the top of the fairy ring; the other four colours make up the ring. Three different toadstools she taps each fly a string onto his harp, no film per string; a tap on him only hints. The opening film (empty harp, sleeping pines) and the finale (he plays, the camera follows the music, the pines stand up, the bluebells open) stay. The sleeping trees are pines drawn like the wood's others, no birches and no hollow trunk. Listeners sit all round the ring, outside its toadstools. What follows below about strings hidden in places is history.
 
-**2026-12-19:** Oscar: the wood must be laid anew as separate areas, the bridge must not show an overview, and the strings sit oddly. `bos-rooms-plan.md` replaces what here hangs on the trunks as they stood (the edge, the string spots, the shots' numbers); the film, the song, the bells and the waking stay.
+**2026-12-19:** The wood must be laid anew as separate areas, the bridge must not show an overview, and the strings sit oddly. `bos-rooms-plan.md` replaces what here hangs on the trunks as they stood (the edge, the string spots, the shots' numbers); the film, the song, the bells and the waking stay.
 
-A plan for Oscar to decide on, now built (below, "Built"). The sketch is `bos-harp-layout.jpg`: the whole forest from
+A plan, now built (below, "Built"). The sketch is `bos-harp-layout.jpg`: the whole forest from
 above, with the island as it was faded underneath, the areas in colour, the glade's sleeping edge and a camera for each
 area.
 
-## Built (2026-12-19, overnight, while Oscar slept: "continue. im gonna sleep. so you can do the entire forest ok?")
+## Built (2026-12-19)
 
 - **The areas' cameras** (`set-bos.js` shots), as in the cameras table; the cave from the east holds the stick's 'up'
   while it stays pushed (`hold`, paper.js). The harpist sits in the fairy ring. Shipped first, on its own.
@@ -52,23 +52,16 @@ area.
   a walk from "Morning: looking for the egg" over the bridge finds it asleep, also after a reload; a later game's
   pine and fern give their strings.
 
-**What Oscar asked.**
-
-- First: "some sort of way to make forest open up with music harp player".
-- On the first version of this plan (the landing glade only): "i like your plan and recommendations, except i want the
-  rest of the forest area to be part of the plan too. like the candy island, the forest should feel like it has separate
-  areas. and then the signpost with the cave sign, witch house sign, treehouse sign etc actually makes sense. we oculd
-  use camera angles to make areas feel more distinct. this latter technique is why many ppl still love final fantasy 7
-  to this day".
-- On the second version (all areas closed, waking one by one): see "Decided" below.
+**What it has to do.** The harpist's
+music makes the forest open up. The whole forest belongs to the plan, not only the landing glade: separate areas, as on the candy island, so that the signpost with its cave, witch's house and treehouse makes sense, and cameras that make the areas feel distinct, as in Final Fantasy 7.
 
 The rules from the `island-design` skill apply: arrive somewhere closed, one memorable character to help by really
 searching, then a magical reveal; explore by walking round; each island its own plants and
 props.
 
-Ideas marked **(mine)** are Claude's. Everything else follows from his words or from what the forest already has.
+Ideas marked **(mine)** are Claude's. Everything else follows from the request or from what the forest already has.
 
-## Decided (Oscar, 2026-12-18)
+## Decided
 
 **On the first version** every recommendation stood:
 
@@ -82,23 +75,22 @@ Ideas marked **(mine)** are Claude's. Everything else follows from his words or 
 - Her sister runs in for the waking.
 - The harpist plays his broken tune softly until she meets him.
 
-He also asked for the rest of the forest to be in the plan, as separate areas.
+The rest of the forest is in the plan too, as separate areas.
 
 **On the second version:**
 
-- **Only the glade is closed.** No hedges, gates or wakings for the west and east ("no" to closing them; "no gates for
-  east and west"). After the glade's waking the whole forest is open. The areas are separate by their trails through
+- **Only the glade is closed.** No hedges, gates or wakings for the west and east. After the glade's waking the whole forest is open. The areas are separate by their trails through
   the wood and by their cameras.
 - **No walking on a signpost tap.** The signpost stays as it is: one card, it wobbles at a tap.
-- **The picnic and the fawn belong to the middle** ("sure").
-- **Turning cameras further than about 23°**: "i dunno i find it difficult to picture in my head". Still open: pictures
-  of the angles come next (open question).
+- **The picnic and the fawn belong to the middle**.
+- **Turning cameras further than about 23°** was decided with pictures of the angles
+  (below).
 
-**Later the same day:** no mist ("dont do the mist btw i hate it in the candy island"). The glade's sleeping edge and
+**Later the same day:** no mist. The glade's sleeping edge and
 the trunks hide what lies beyond on their own. The camera pictures below show they do: from the glade's planned shot the
 beech is not in sight.
 
-**After the camera pictures:** the cave from the east ("Yes, cave from east"). The rest stay as planned.
+**After the camera pictures:** the cave from the east. The rest stay as planned.
 
 ## In one breath
 
@@ -197,8 +189,7 @@ behind her (today's shot shows it).
 
 Needs no reason, leads nowhere:
 
-- the leaf piles (Oscar: "just walking through the leaves to make them go up in the forest is something thats nice. my
-  girls like that");
+- the leaf piles;
 - the pines shake at a tap, as now;
 - the sleepy things answer touch too (mine):
   - a sleeping toadstool in the ring wobbles and snores, a slow low hum;
@@ -220,8 +211,8 @@ Coming within about 2.5 steps of him, or tapping him, starts a short film of abo
 5. The bubble pops. He holds the harp out to her, gaps facing her, with a sad face. The camera glides back and the bars
    go. Nothing points at a hiding place.
 
-Before this film the hiding places are empty. This follows the witch's rule: "the things to find for the witch should not
-be findable before we have encountered the witch".
+Before this film the hiding places are empty. This follows the witch's rule: nothing she asks for can be found before
+they have met her.
 
 ### The thread, step 2: the search
 
@@ -336,7 +327,7 @@ trail leads in from the beech past the fawn's glade; where it forks to the cabin
 
 ## Cameras: still in an area, following between
 
-This is the FF7 idea Oscar names:
+This is the Final Fantasy 7 idea:
 
 - **Each area is a room with a composed shot** that stands still while she walks round in it. Shots differ in height,
   turn, closeness and softness:
@@ -420,7 +411,7 @@ in `game/` changed). One spot per area, so one picture each, not her walk throug
 | Cabin | 15.6 −7.2 22.4 −2.4 | ax 18.8, az −4.0, fx 0.3, fz 0.3, span 9, rise 0.5, **yaw −0.4** | free | the door, the squirrel's tree | |
 | Oak | `eik`, as today (low, looking up, yaw −0.25) | | free | | |
 | Old harp glade | 23.7 3.8 28.7 7.4 | ax 26.2, az 5.4, fx 0.2, fz 0.2, span 9, rise 0.2 | free | the glade, the oak | the camera stands over the sea |
-| Between areas | (the rest) | `bos`, as today | often half hidden for a step; Oscar: "i want to feel a bit lost in the forest" | | |
+| Between areas | (the rest) | `bos`, as today | often half hidden for a step: she should feel a bit lost in the forest | | |
 
 - **Turns stay within ±0.4** (about 23 degrees), **except the cave** (1.3, about 75°, decided after the pictures). The
   game has shots up to 0.4 round already (the village, 0.3; the oak, −0.25). `docs/GAME.md` says "Never turned far
@@ -458,7 +449,7 @@ Distances are to the nearest trunk's edge. "In front" means a trunk between the 
   one round a corner, one under a toadstool, and the hints come only after a while.
 - **Open play and a thread in every area?** Yes (the areas table). The picnic, the fawn's glade and the nest are rooms
   with play and no thread, which the skill allows for a room found by walking.
-- **Areas open one at a time?** Only the glade is closed; after it the forest is open (Oscar's choice). The areas are
+- **Areas open one at a time?** Only the glade is closed; after it the forest is open. The areas are
   still not seen whole from one another: each lies down its own trail, in its own shot.
 - **Seen from above, one island?** The glade's edge runs from shore to shore along trunks that stand there today and
   crosses the main trail at its gate. Nothing else is added to the ground.
@@ -487,7 +478,7 @@ Distances are to the nearest trunk's edge. "In front" means a trunk between the 
 - **The village's first look** (`REVEAL`) as the pattern for the waking's glide along the bluebells and back.
 
 **Not reused: the xylophone** (games.js `openXylophone`). It is a sheet laid over the world with eight bars. Here
-everything happens on real things in the forest, after "each should be a small real action, not a menu". Only the idea of
+everything happens on real things in the forest, because each should be a small real action, not a menu. Only the idea of
 one note per thing carries over, through `sfx.note`.
 
 **New:**
@@ -548,10 +539,9 @@ one note per thing carries over, through `sfx.note`.
   Compare `__p.stats()` at `start`, the beech and the witch, before and after.
 - **Tests that start in the forest at stage `zoek`** must set the flag, or they meet a closed glade: the egg's way,
   `t-paper-play` `ONLY=egg`, `t-paper-cross`.
-- **Sound.** The bells and bluebells play through the soft harp and music-box voices, low (C4, G3), never a bright chime
-  (Oscar: "the chimes make my brain think I need to pay attention to something").
+- **Sound.** The bells and bluebells play through the soft harp and music-box voices, low (C4, G3), never a bright chime.
 
-## Open questions for Oscar
+## Open questions
 
 None left. The last one (turning cameras further) was answered with the pictures: the cave from the east, the rest as
 planned.

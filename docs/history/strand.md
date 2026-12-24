@@ -27,7 +27,7 @@ coordinates and "what must stay" lists here no longer hold.
 | The guitarist under a parasol | (8.1, 1.6), parasol (7.4, 1.2) | the crab and the turtle come to listen |
 | The crab | wanders (3.9, 1.2) to (8.2, 5.0) | the beach's companion; place `crab` |
 | The frisbee | (0.5, 5.8), on the boardwalk | `t-paper-play` (`frisbee`) |
-| The bathing bay | south-east, `lagoon.js`; made bigger again 2026-12-17 (about x 1..16, z 5.6..19.4; Oscar: "feels a bit cramped"). The diving board (`divingboard.js`, test `t-paper-board.mjs`): a jetty from the sand at about (11.4, 6) running south-east to a platform, the springboard pointing south-west, all turned 0.62 rad together so the camera sees their tops; a tap on the board and she walks out, bounces twice, somersaults in, and the unicorn hops in after her; place `board`. The swimmers' loops, the duck's home (5.0, 14.6) and the snorkel boy's way were moved out into the new water | the lifeguard (9.75, 6.25), the sunbather (11.9, 3.3), the swimmers, the duck; the dive (7.6, 12.0, `t-paper-dive`); places `lagoon`, `swim`, `duck`, `lifeguard`, `sunbather`; camera `lagune` |
+| The bathing bay | south-east, `lagoon.js`; made bigger again 2026-12-17 (about x 1..16, z 5.6..19.4). The diving board (`divingboard.js`, test `t-paper-board.mjs`): a jetty from the sand at about (11.4, 6) running south-east to a platform, the springboard pointing south-west, all turned 0.62 rad together so the camera sees their tops; a tap on the board and she walks out, bounces twice, somersaults in, and the unicorn hops in after her; place `board`. The swimmers' loops, the duck's home (5.0, 14.6) and the snorkel boy's way were moved out into the new water | the lifeguard (9.75, 6.25), the sunbather (11.9, 3.3), the swimmers, the duck; the dive (7.6, 12.0, `t-paper-dive`); places `lagoon`, `swim`, `duck`, `lifeguard`, `sunbather`; camera `lagune` |
 | Seven palms | one by one round the north edge, one in the west | `palms[2]` (-4.2, -6.6) is the `palm` toy (`t-paper-play` stands her at `start` + (-2.5, 2.4)) |
 | Shells, starfish, beach grass | a line along the south shore, two heaps; starfish in threes; thirteen clumps on the dune | nothing |
 
@@ -43,7 +43,7 @@ coordinates and "what must stay" lists here no longer hold.
   - the sandcastle row stops two steps short of the castle;
   - the dune row runs under the dune's edge.
 - **The decks lie on the sand.** The bridge's planks run a step onto the sand, the pier's a step and a half, the jetty's
-  more than a step. These are the "loose planks on the ground" Oscar turned down on the meadow.
+  more than a step. Such loose planks on the ground were turned down on the meadow.
 - **Things jammed:**
   - The ice cream cart stands against the dune's foot.
   - A palm grows out of the dune's edge (the report flags it, `palms[2]`).
@@ -53,7 +53,7 @@ coordinates and "what must stay" lists here no longer hold.
 - The report's other hits are not layout. Two are the bay's own water sheets (`lagoon.js`). The other two are the
   boardwalk's end boards, a little past its base.
 
-## Brief (a proposal for Oscar to change)
+## Brief (a proposal)
 
 **Idea: a day at the seaside, along one boardwalk.** Boards run from the bridge straight down to the pier. Halfway they
 meet a little square of planks, where two more ways branch off: west up onto the dunes, east past the lighthouse to the
@@ -112,7 +112,7 @@ boat. Dunes rise at the back with the palms on them. The flat sand in front is f
 
 ![the beach from above, rebuilt](../islands/strand-map-rebuilt.jpg)
 
-Built as briefed, not yet seen by Oscar:
+Built as briefed:
 - **The boardwalk** runs from the bridge in one gentle line to a square of planks at (0.3, -2.0), and on to the pier. The
   old one wiggled five times.
   - West from the square: two wooden treads up onto the green dune, and boards across it to the foot of the kite's top.
@@ -149,14 +149,14 @@ Still to judge:
 
 ## From the plan
 
-From the old plan, moved here on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+From the old plan, moved here on 2026-12-11: decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
 
 ### The beach (`strand`): built as a first pass
 
 South of the meadow over a long bridge (the beach's own). Not a port. A wide island of sand with a green dune. **The sandcastle**: every tap she builds a piece more (tower, tower, wall and gate, big tower, flag); it stays; a tap on the finished castle and she jumps on it. **The lighthouse** on its rock: a tap lights it and two beams turn over the sea; at night it is on by itself. The pier, with the gull on its posts (it flies from post to post, every other time with a fish) and the seal on a rock (claps; a tap on the clapping seal: a ball on its nose). The crab (dances; a tap on the dancing crab, or running at it: it digs in and comes up elsewhere). The turtle (tucks in, then walks on). Palms (a tap shakes one; the first time a coconut drops), parasols, benches, shells. To come: the boat to the rainbow island, shells to hold to her ear, something to dig up, the dolphin for this bridge (the dolphin code only knows bridges that run east-west).
 
-**The digging (2026-12-23).** Oscar: the playground girl "has a nice shovel animation. We need something like that too on the
-beach when we shovel ourselves, because right now it sucks", and the pile and the hole "need to be reworked". One tap still
+**The digging (2026-12-23).** The shovelling was poor beside that of the playground girl, and the pile and the hole had to be
+reworked. One tap still
 digs a whole hole in three scoops. What is new:
 - The sand is a height grid (`game/sandfield.js`): the scoop takes sand out, that same sand flies, lands and slides into a
   heap at its own slope. It is wetter and darker further down. She walks down into the hole and over the heap.

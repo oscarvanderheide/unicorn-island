@@ -1,6 +1,6 @@
 # Music
 
-Each island's track, picked by Oscar on `../sounds.html`. All are CC0 (public domain) from OpenGameArt: free to use, no
+Each island's track, picked on `../sounds.html`. All are CC0 (public domain) from OpenGameArt: free to use, no
 credit required, credited here anyway. Re-encoded to AAC 72 kb/s at -20 LUFS (`ffmpeg -af loudnorm=I=-20:TP=-2`).
 
 | File | Island | Track | By | Source |

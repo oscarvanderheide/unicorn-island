@@ -22,7 +22,7 @@ Coordinates below are the set's own, as in the code.
 | Where the lanes meet | (-1.5, 2.2), a round of trodden earth | place `cross`; lantern |
 | The windy hill | north-west, two tiers (0.48, 0.96), steps on its south side | the kite on top (-6.4, -6.5); flute player (-8.2, -3.5) and his audience; the goat; a bench; coin (-6, -5.2); camera `heuvel`; places `hill`, `goat` |
 | The bakery | (3.2, -5.7), baker at (4.75, -4.35) | the cake game (`bakeui.js`); stepping stones up from the lane; place `bakery`; `t-paper-bakery` |
-| The balloon | (13.0, 8.5), beside the trampoline (Oscar, 2026-12-22) | the ride; place `balloon`. It floats 9 up on its rope while she is north of it (it would hang before the camera) and sinks to the grass as she comes near |
+| The balloon | (13.0, 8.5), beside the trampoline | the ride; place `balloon`. It floats 9 up on its rope while she is north of it (it would hang before the camera) and sinks to the grass as she comes near |
 | Cow and calf | wandering round (9, -2) | place `cows` |
 | The waterfall and its pool | (23.5, -3.1), five singing stones | the otter; the snorkel water; camera `waterval`; places `pool`, `fall` |
 | The painter | (15.9, -3.3), "painting the waterfall" | her easel |
@@ -56,7 +56,7 @@ Coordinates below are the set's own, as in the code.
 - **Flat everywhere** except the hill and the mountain.
 - **The trees stand in a line** along the north edge, one each, instead of in groves.
 
-## Brief (a proposal for Oscar to change)
+## Brief (a proposal)
 
 **Idea: a farm valley between two heights.** The windy hill in the west and the waterfall mountain in the east hold a
 little valley of fields between them. The fields are a real quilt: they touch along their hedgerows, and they lie on low
@@ -80,8 +80,8 @@ house (middle north), the balloon (on an open green), the sleeping giant (south 
 
 Since 2026-12-02 the ways are the grass trodden paler, flush with it (`trailmock.js` worn), and only three are drawn: the
 lane village bridge → crossing → past the farmyard and the green → the pool, and the crossing → south → the beach's
-bridge. Oscar, choosing from the forest's mock-ups: "i do like the lightgreen path ... maybe we can use the light green
-for meadow ... overall i think we can also use less paths there". The rest below is found across the grass.
+bridge. A light green path suits the meadow, and fewer of them. The
+rest below is found across the grass.
 
 - The lane: village bridge → crossing → past the farmyard → the balloon green → the pool.
 - A fork from the crossing up the hill (as now), and a fork south to the beach bridge (as now).
@@ -105,12 +105,12 @@ south-east corner. None in a line, none at the rock.
 - The four coins. They may move to the new landmarks.
 - The tests that know the meadow: bakery, bell, characters, dorp, mountain, mountain-hidden, round, play, sisters, story.
 
-**Oscar's answers (2026-12-01)**
-- The farm valley between two heights: "yeah sounds great".
-- The trampoline may go to the green by the balloon: "no problem its just for entertainment".
-- The bakery becomes a farmhouse (with the cake game at its door): "farmhouse is fine".
+**Decided (2026-12-01)**
+- The farm valley between two heights: yes.
+- The trampoline may go to the green by the balloon: fine, it is just for fun.
+- The bakery becomes a farmhouse (with the cake game at its door): fine.
 
-## The layout (drawn 2026-12-01, for Oscar to scribble on)
+## The layout (drawn 2026-12-01)
 
 ![the meadow's new layout](../islands/wei-layout.jpg)
 
@@ -132,9 +132,9 @@ Drawn by `tests/islands/wei-layout.py` (coordinates are the world's, as on the m
 ![the meadow from above, rebuilt](../islands/wei-map-rebuilt.jpg)
 
 Built as drawn, with these changes:
-- **The pen** moved in from the shore. Oscar: "the sheep pen is partly outside the island".
+- **The pen** moved in from the shore: it stood partly outside the island.
 - **The ways and the bridges:** every way meets its bridge or the jetty at a landing of trodden earth as wide as the
-  planks, cut along the shore. Oscar: "either they should touch or not, but now one doesnt and the other overlaps the bridge".
+  planks, cut along the shore: they meet, without a gap or an overlap.
 - **No groves along the south shore** (south-west, south-east). From the camera they stood in front of her.
 - **The pasture's fence** is cut from card: low pointed posts and two rails. It is solid, with a gate on the north side facing the lane.
 
@@ -147,17 +147,16 @@ Not changed: the mountain, the pool, the hill, the giant, the nest, the kite, th
   - She climbs small stones stuck to the rock (`climbwall.js`), three walls zigzagging up to the nest: a tap and she
     climbs by herself, and holding up or down steers her.
   - From up there, a tap on anything lower takes her down wall by wall.
-  - Oscar: "the stairs up to the mountain are annoying and we flicker through them"; "the first climb can also be like
-    the entire height of the waterfall".
+  - The stairs up the mountain were annoying and she flickered through them; the first climb may be as high as the
+    whole waterfall.
 - **The bridges and the jetty** run into notches cut out of the island's edge, with two steps of the bridge's own wood up to the grass; each way begins there as wide as the planks and narrows to its own width.
-  Oscar: "cut out some part from the land".
 - **The flute player** moved off the hill to the open lawn in the east, by the sleeping giant. There is room there for
-  her and the animals to sit round him. Oscar: "im sure there's a better spot on the island for him and us to sit".
+  her and the animals to sit round him.
 - **The balloon** is two flat paper cards: the envelope with its ropes, and the basket's front, which she stands behind.
 
 ## From the plan
 
-From the old plan, moved here on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+From the old plan, moved here on 2026-12-11: decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
 
 ### The meadow (`wei`): built as a first pass
 

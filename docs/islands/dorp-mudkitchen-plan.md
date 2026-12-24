@@ -2,9 +2,8 @@
 
 ## Built (2026-12-24): throwing things in the brook, and a small mud kitchen
 
-Oscar: "yeah i like throwing things in the brook. great idea. so we need some crates with things to throw in. we should also be able to throw
-in animals lol. they need to get out themselves. i did like the mud kitchen though and we do have some space so perhaps we can keep it in a
-different way where it is just a thing with several fixed interactions maybe."
+Throwing things in the brook: crates with things to throw in, and animals can be thrown in too and climb out by themselves. The mud kitchen
+stays as one thing with several fixed interactions.
 
 - **One thing to do, and it answers at once.** A tap on anything in a crate and she throws it in; a finger carries it and lets it go or flicks
   it. A tap on the slats of a fruit crate still drops its front open and all rolls out. What she holds (a flower, fruit) goes in with a tap on the water. Out again by finger, onto the grass. A finger through the water pulls it along.
@@ -21,14 +20,12 @@ different way where it is just a thing with several fixed interactions maybe."
 # Before that
 
 
-Oscar, of the juice press: "it looks really low effort. the interaction feels kinda meh ... i want something open ended
-play. my kids like mixing ingredients together. a witch pot doesnt really fit the style of the starting island". Of three
-ideas he took this one: "yeaah mud kitchen sounds great". It took the place of the press, its trough and its funnel.
+The juice press looked and felt low effort. Wanted: open-ended play, mixing ingredients together, but no witch's pot,
+which does not fit the starting island. Of three ideas the mud kitchen was chosen. It took the place of the press, its trough and its funnel.
 
 ## Rethink (2026-12-24, drawings)
 
-Oscar, of the tub in the game: "hmm not nice. feels really out of place such a large tub. we need to rethink. take a step back. mud
-kitchen is nice but not in this way". The mistake: the tub was made as big as a finger needs, not as big as a thing in that garden is.
+The large tub looked out of place in the game. The mistake: the tub was made as big as a finger needs, not as big as a thing in that garden is.
 
 ![a kitchen of old planks; a muddy spot at the brook](dorp-mudkitchen-rethink.jpg)
 
@@ -39,7 +36,7 @@ kitchen is nice but not in this way". The mistake: the tub was made as big as a 
 
 ### The plank kitchen, and bringing things to it (mockup, 2026-12-24)
 
-Oscar: "i like the kitchen of old planks style but i dunno how to make this work with bringing random objects/items to it", then "make a mockup".
+The kitchen of old planks has the right look; the open question was how to bring all sorts of things to it, hence a mock-up.
 
 ![the mockup: a cake with all of it in](dorp-mudkitchen-mock.jpg)
 
@@ -47,13 +44,13 @@ Playable: `node tests/mudkitchen/build-mock.mjs <out.html>` (`mock.js`; test `te
 tapped goes in it (six at most); a tap on the bowl tips it all in. Without the basket: one thing in her hands. Every thing keeps its drawing,
 bleeds its colour, and ends in the cake; the ball does not fit and lies on top. Stirring works anywhere over the kitchen.
 
-**Turned down** (Oscar, 2026-12-24): "not really feeling the open endedness. feels very arranged and difficult for girls to understand. maybe mud
-kitchen too tricky." A chain of steps is a recipe, not open play. Proposed instead, and built (above): throwing things in the brook (one action that
+**Turned down**: too arranged, and difficult for the girls to understand. A
+chain of steps is a recipe, not open play. Proposed instead, and built (above): throwing things in the brook (one action that
 answers at once: floating, sinking, flowers colouring the water).
 
 ## Built (2026-12-24), turned down the same day: the tub
 
-Oscar, of the second drawings: "ok. not sure what the purpose of the water wheel is anymore". So the wheel and its pool are gone,
+In the second drawings the water wheel had no purpose any more. So the wheel and its pool are gone,
 and the bucket is dipped in the brook. `game/mudtub.js` (tub, mud, heap, bucket, bench), `game/fruitcrates.js` (the two crates),
 test `tests/t-dorp-mudtub.mjs`. Tub and test were removed later that day; they are in the history.
 
@@ -67,13 +64,13 @@ test `tests/t-dorp-mudtub.mjs`. Tub and test were removed later that day; they a
   two crates (bigger, eight each) in front of the bench, not hidden behind it as in the drawing. When she stirs from the front she walks round
   to the far side meanwhile, so she never stands before the mud. The dog sits and watches (`S.calm`).
 - Too full: it runs over the edge. Nothing is kept between visits, and nothing is right or finished.
-- **Not built yet:** the basin and the cakes, and who gets one. That waits until Oscar has tried the stirring.
+- **Not built yet:** the basin and the cakes, and who gets one. That waits until the stirring has been tried.
 
-## Second round (2026-12-23), after Oscar saw the first drawings
+## Second round (2026-12-23), after the first drawings
 
-Oscar: "i see like zoomed in views? i dont want it to be like a game room but something in the actual island view. and there should
-be some stuff like crates of fruit and the mud kitchen itself feels kinda small". **This replaces every closer camera, the
-table and the big bowl on it below.** He said ok to it, without the wheel.
+No zoomed-in views and no separate game room: it all happens in the ordinary view of the island, with crates of fruit, and the
+kitchen is larger. **This replaces every closer camera, the
+table and the big bowl on it below.** Agreed, without the wheel.
 
 ![mixing, in the island view](dorp-mudkitchen-island1.jpg)
 ![a cake turned out, the same view](dorp-mudkitchen-island2.jpg)
