@@ -1,5 +1,5 @@
-// The mud kitchen's design drawings (tests/mudkitchen/), each a picture: ONLY=place,mix,moments,bowls,eaters,island1,island2
-const SIZE = { place: [1500, 626], mix: [1500, 626], moments: [1560, 1180], bowls: [1560, 1010], eaters: [1560, 630], island1: [1500, 626], island2: [1500, 626] };
+// The mud kitchen's design drawings (tests/mudkitchen/), each a picture: ONLY=place,mix,moments,bowls,eaters,island1,island2,bank,planks
+const SIZE = { place: [1500, 626], mix: [1500, 626], moments: [1560, 1180], bowls: [1560, 1010], eaters: [1560, 630], island1: [1500, 626], island2: [1500, 626], bank: [1500, 626], planks: [1500, 626] };
 export default async function (t) {
   const port = process.env.SERVE || 8765, only = (process.env.ONLY || Object.keys(SIZE).join()).split(',');
   for (const v of only) {

@@ -4,7 +4,7 @@ import { FIGS, drawKid } from '../../game/figures.js';
 import { PEOPLE3 } from '../../game/people3.js';
 import { ANIMALS } from '../../game/animals.js';
 import { THINGS } from '../../game/things.js';
-import { bowl, cake, splat, stand, stuck, cardOf, cardFrom, GRAIN, piece2, ink2, line2, mudColour, css, petal } from './mud.js';
+import { mudTop as mudTop2, bowl, cake, splat, stand, stuck, cardOf, cardFrom, GRAIN, piece2, ink2, line2, mudColour, css, petal } from './mud.js';
 import { BLOOM, WOOD, SOUP, FIRST } from './mixes.js';
 
 const v = new URLSearchParams(location.search).get('v') || 'place', cv = document.getElementById('c'), g = cv.getContext('2d');
@@ -172,6 +172,67 @@ if (v === 'island1' || v === 'island2') {
     stand(g, cardOf('leaf'), 915, 494, 34, 1.2, 1, 0.3); stand(g, cardOf('pinkdaisy'), 950, 496, 52, 1.35, 1, 0.3); stand(g, cardOf('pebble'), 996, 494, 20, 0, 1, 0.3); stand(g, cardOf('cone'), 1026, 495, 32, 0.2, 1, 0.3);
     g.save(); g.scale(-1, 1); stand(g, animal('hond', 3), -1225, 520, 80, 0, 1, 0.3); g.restore();
     stand(g, basin, 1088, 494, 50, 0, 1, 0.3); stand(g, cardOf('apple'), 655, 338, 46, -0.2, 1, 0.4); touch(655, 318);
+  }
+}
+
+/* ---------- third round (Oscar, of the big tub in the game: "feels really out of place such a large tub ... take a step back"): nothing bigger than
+   the girls would really have. bank: the mud is the ground itself, where the brook wets its bank. planks: a play kitchen of old planks ---------- */
+if (v === 'bank' || v === 'planks') {
+  const shot2 = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'plate2.jpg'; });
+  size(1500, 626); g.drawImage(shot2, 0, 0);
+  const patch = (sx, sy, w, h, x, y, o = 6) => { const t = document.createElement('canvas'); t.width = w; t.height = h; const q = t.getContext('2d'); q.filter = `blur(${o}px)`; q.fillRect(o * 2, o * 2, w - o * 4, h - o * 4); q.filter = 'none'; q.globalCompositeOperation = 'source-in'; q.drawImage(shot2, sx, sy, w, h, 0, 0, w, h); g.drawImage(t, x, y); };
+  patch(725, 291, 190, 180, 915, 294); // (the girl and the unicorn that stood there)
+  for (const x of [-60, 180, 420, 560]) patch(430, 445, 420, 170, x, 515, 14);
+  const shade = (x, y, w, h) => ink2(g, 'rgba(60,45,20,.26)', E(x, y, w, h));
+  const box = (key, w, h, fn) => cardFrom(key, w, h, fn, 4);
+  const pot = (col, rim, mud) => box('pot' + col + mud, 110, 80, q => { piece(q, col, C(8, 40, 102, 40, 6, 6)); piece(q, col, P([[16, 24], [94, 24], [90, 74], [20, 74]])); piece(q, rim, E(55, 24, 42, 11), 0.5); if (mud) ink(q, mud, E(55, 25, 35, 8)); else ink(q, '#5d5a5c', E(55, 25, 35, 8)); });
+  const pan = (col) => box('pan' + col, 60, 110, q => { piece(q, '#8D6A48', C(30, 8, 30, 58, 4.5)); piece(q, col, E(30, 80, 25, 25)); ink(q, 'rgba(255,255,255,.25)', E(26, 76, 14, 14)); });
+  const spoon = box('spoon', 40, 200, q => { piece(q, '#B98A5A', C(20, 10, 20, 150, 4.5, 5)); piece(q, '#B98A5A', E(20, 170, 13, 21)); });
+  const kidAt = (who, x, y, h, o, flip = 1) => { shade(x + 14, y - 3, h * 0.28, 7); stand(g, kid(who, o), x, y, h, 0, flip, 0.3); };
+  if (v === 'bank') {
+    const X = 640, Y = 392, m = { ...FIRST, wet: 0.45, stir: 0.78, stains: [['#E46A5C', 0.12], ['#F2C65C', 0.1]], trail: { a: 0.3, turn: 5.2, r0: 0.3, r1: 0.6 }, things: [{ petal: '#F2C65C', x: 0.2, y: -0.25, rot: 0.4 }, { petal: '#F4A6C4', x: 0.34, y: 0.1, rot: 1.2 }, { petal: '#F2C65C', x: -0.2, y: 0.4, rot: 2 }] };
+    const shape = k => [[-262, -10], [-214, -52], [-120, -72], [-60, -98], [40, -96], [90, -70], [190, -62], [262, -18], [238, 34], [120, 62], [10, 72], [-130, 66], [-226, 36]].map(([a, b]) => [X + a * k * 0.72, Y + b * k * 0.78]);
+    // wet, trodden edge, then the mud itself, open to the brook at the back
+    ink2(g, 'rgba(112,120,52,.55)', S(shape(1.13))); piece2(g, '#9B7650', S(shape(1.05)), 0.3);
+    g.save(); g.beginPath(); S(shape(0.98))(g); g.clip(); mudTop2(g, X, Y, 205, 0.42, m); g.restore();
+    ink2(g, 'rgba(159,214,222,.85)', S([[X - 48, Y - 74], [X - 14, Y - 76], [X + 28, Y - 75], [X + 18, Y - 58], [X - 18, Y - 52], [X - 38, Y - 60]]));
+    // her steps in the mud
+    for (const [a, b] of [[-150, 2], [-128, 18], [-104, 30], [-76, 22]]) { ink2(g, 'rgba(70,44,30,.55)', E(X + a, Y + b, 13, 6, 0.2)); }
+    for (const [x, y, h] of [[430, 370, 46], [454, 352, 40], [838, 362, 40], [500, 452, 32]]) stand(g, cardOf('grass'), x, y, h, 0, 1, 0.2);
+    stuck(g, cardOf('apple'), X + 40, Y + 26, 32, -0.2, 0.35, [128, 90, 62], 0.02); stuck(g, cardOf('yellowleaf'), X - 40, Y + 40, 28, 0.5, 0.3, [128, 90, 62], 0.02);
+    // one stamps, the other stirs with a stick
+    kidAt('anna', 590, 396, 122, { dirt: [[60, 190, 8], [82, 176, 6]] });
+    for (const [x, y, r] of [[548, 366, 6], [534, 386, 4], [634, 364, 6], [644, 386, 4]]) piece2(g, '#7E5B40', E(x, y, r, r), 0.6);
+    kidAt('fenna', 868, 424, 138, { view: 'side', pose: 'hold' }, -1);
+    line2(g, '#f7f1e5', 11, [[840, 362], [744, 408]]); line2(g, '#8D6A48', 7, [[842, 361], [742, 409]]);
+    // a plank on two logs with three ordinary pots, and what is there to throw in
+    shade(1090, 470, 130, 11);
+    for (const x of [1000, 1172]) { piece2(g, '#8D6A48', P([[x - 16, 436], [x + 16, 436], [x + 15, 468], [x - 15, 468]]), 0.6); }
+    piece2(g, '#D3A873', P([[968, 424], [1204, 424], [1212, 438], [960, 438]]), 0.8);
+    stand(g, pot('#6E9DC4', '#EFE4CF', '#7E5B40'), 1008, 430, 40, 0, 1, 0.3); stand(g, pot('#D98C6A', '#EFE4CF'), 1086, 430, 34, 0, 1, 0.3); cake(g, 1160, 428, 22, FIRST, 0.14);
+    stand(g, crate('appel'), 1296, 470, 66, 0, 1, 0.3);
+  } else {
+    // counter, back wall with hooks, a bowl sunk in it, a stove painted on; all of it as high as they are
+    const K = box('oldplanks', 340, 250, q => {
+      for (const x of [26, 300]) piece(q, '#8D6A48', P([[x, 10], [x + 14, 10], [x + 14, 240], [x, 240]]));
+      for (const [y, c] of [[24, '#C79A66'], [50, '#D3A873'], [76, '#C08F5C']]) piece(q, c, P([[18, y], [322, y + 2], [322, y + 25], [18, y + 23]]), 0.5);
+      piece(q, '#B98A5A', P([[24, 150], [164, 150], [164, 236], [24, 236]]), 0.6); piece(q, '#EFE4CF', P([[176, 150], [316, 150], [316, 236], [176, 236]]), 0.6);
+      piece(q, '#5d5a5c', P([[196, 180], [296, 180], [296, 224], [196, 224]]), 0.4); ink(q, '#E98F6C', S([[214, 222], [226, 194], [240, 210], [252, 190], [268, 222]]));
+      for (const x of [200, 224, 248]) piece(q, '#6E9DC4', E(x, 165, 6, 6), 0.4);
+      ink(q, '#8D6A48', P([[92, 152], [96, 152], [96, 234], [92, 234]])); piece(q, '#EFE4CF', E(82, 190, 4, 4), 0.3); piece(q, '#EFE4CF', E(106, 190, 4, 4), 0.3);
+      piece(q, '#D3A873', P([[12, 126], [328, 126], [336, 152], [4, 152]]), 0.8);
+    });
+    g.save(); g.fillStyle = '#C9B083'; g.globalAlpha = 0.8; g.beginPath(); S([[420, 470], [450, 430], [560, 408], [760, 404], [900, 426], [940, 466], [860, 500], [660, 512], [480, 502]])(g); g.fill(); g.restore();
+    shade(690, 474, 180, 12); stand(g, K, 680, 480, 214, 0, 1, 0.4);
+    for (const [x, c, h] of [[590, '#6E9DC4', 54], [632, '#B9C2C8', 48], [776, '#D98C6A', 52]]) stand(g, pan(c), x, 354, h, 0, 1, 0.3); stand(g, spoon, 704, 350, 56, 0, 1, 0.3);
+    bowl(g, 616, 370, 46, 0.32, FIRST, 0.17, { deep: 0.6, drips: [1.6] });
+    stand(g, pot('#6E9DC4', '#EFE4CF', '#7E5B40'), 742, 378, 40, 0, 1, 0.3); cake(g, 800, 376, 18, FIRST, 0.12);
+    kidAt('anna', 520, 492, 128, { view: 'side', pose: 'hold' }, 1);
+    line2(g, '#f7f1e5', 9, [[546, 436], [606, 372]]); line2(g, '#B98A5A', 5, [[545, 437], [606, 372]]);
+    kidAt('fenna', 862, 494, 142, { view: 'side', pose: 'hold' }, -1); stand(g, cardOf('apple'), 834, 438, 26, 0, 1, 0.3);
+    shade(420, 494, 46, 7); stand(g, earth, 412, 500, 58, 0, 1, 0.2); stand(g, trowel, 418, 466, 42, 0.3, 1, 0.2);
+    shade(956, 474, 24, 5); stand(g, bucket, 952, 480, 54, 0, 1, 0.3);
+    stand(g, crate('appel'), 1056, 484, 66, 0, 1, 0.3); stand(g, crate('peer'), 1164, 484, 66, 0, 1, 0.3);
   }
 }
 document.title = 'ready';

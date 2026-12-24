@@ -4,7 +4,19 @@ Oscar, of the juice press: "it looks really low effort. the interaction feels ki
 play. my kids like mixing ingredients together. a witch pot doesnt really fit the style of the starting island". Of three
 ideas he took this one: "yeaah mud kitchen sounds great". It took the place of the press, its trough and its funnel.
 
-## Built (2026-12-24): the tub, to try how stirring feels
+## Rethink (2026-12-24, drawings, waiting for Oscar)
+
+Oscar, of the tub in the game: "hmm not nice. feels really out of place such a large tub. we need to rethink. take a step back. mud
+kitchen is nice but not in this way". The mistake: the tub was made as big as a finger needs, not as big as a thing in that garden is.
+
+![a kitchen of old planks; a muddy spot at the brook](dorp-mudkitchen-rethink.jpg)
+
+- **Rule:** everything the size it would have beside the girls. The finger's room comes from elsewhere: it may circle anywhere over the
+  kitchen, and she stirs along with her spoon.
+- **Top (Claude's choice):** a play kitchen of old planks, as people build in gardens: bowl, pans on hooks, a pot, an oven that bakes the cake.
+- **Bottom:** the mud is the ground, where the brook wets its bank; stamp and stir with a stick; a plank with pots.
+
+## Built (2026-12-24), turned down the same day: the tub
 
 Oscar, of the second drawings: "ok. not sure what the purpose of the water wheel is anymore". So the wheel and its pool are gone,
 and the bucket is dipped in the brook. `game/mudtub.js` (tub, mud, heap, bucket, bench), `game/fruitcrates.js` (the two crates),
