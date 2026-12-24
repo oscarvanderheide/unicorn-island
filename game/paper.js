@@ -9165,7 +9165,7 @@ function frame(now) {
                     ? 1.2
                     : reveal
                       ? 3
-                      : softT < 8
+                      : softT < 8 && !want.glide
                         ? 0.85 * ease01(softT / 2)
                         : want.glide || 1.7)
           );

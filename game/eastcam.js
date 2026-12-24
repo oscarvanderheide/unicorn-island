@@ -49,7 +49,9 @@ export function eastCam(S, o) {
       z = girl.z - OZ;
     // (beside the way, on the farm's grass, it is the farm's picture sooner: there the rock stands at her back)
     if (x < 32.5) return x - 3 * Math.max(0, Math.abs(z - o.mid(x)) - 1.2);
-    return x <= AX ? x : AX + Math.hypot(x - AX, (z - AZ) * 0.9);
+    if (x <= AX) return x;
+    // (north of the way, at the mountain's foot, it is the basin's picture sooner: there the ridge's corner stands between)
+    return AX + Math.hypot(x - AX, (z - AZ) * 0.9) + 1.6 * Math.max(0, AZ - z - 1);
   };
   const picture = (key, gx) => {
     const [, yaw, dist, high] = key;
@@ -116,13 +118,17 @@ export function eastCam(S, o) {
   let turn = 0,
     goal = 0,
     far = null,
-    was = null;
+    was = null,
+    last = null;
   return {
     state: () => ({ turn, goal, u: at() }),
     step({ dt }) {
       const x = girl.x - OX,
         z = girl.z - OZ,
+        // (put down here from somewhere else: a landing, a save)
+        put = last && Math.hypot(x - last[0], z - last[1]) > 1.5,
         near = x > 21.5 && x < 63.5 && z > -5.2 && z < 4.4 && Math.abs(girl.y || 0) < 1;
+      last = [x, z];
       if (!near) {
         far = was = null;
         // (far from it, the next way in is from this side)
@@ -151,6 +157,8 @@ export function eastCam(S, o) {
       if (Math.abs(goal - turn) < 0.01) turn = goal;
       if (S.playing()) return;
       look();
+      // (the camera is there at once, too: gliding there it came through the rock)
+      if (put) S.cut('put down');
     }
   };
   function look() {
@@ -161,6 +169,13 @@ export function eastCam(S, o) {
       k = turn * turn * (3 - 2 * turn),
       out = {};
     for (const n of Object.keys(e)) out[n] = mix(e[n], w[n], k);
+    // out of the water and round the corner to the mountain's foot: quicker after her, and no nearer to the rock south of
+    // the arch than its edge
+    const off = x > AX && girl.z - OZ < AZ - 0.7,
+      ex = x + Math.sin(out.yaw) * out.dist,
+      ez = girl.z - OZ + Math.cos(out.yaw) * out.dist;
+    const by = clamp((ez - o.mid(ex) - 0.1) / 0.8, 0, 1);
+    if (x > AX + 1.5 && ex < AX + 0.8) out.dist *= mix(1, (x - AX - 0.8) / (x - ex), by);
     S.lens({
       ...out,
       riseTall: out.rise,
@@ -168,7 +183,7 @@ export function eastCam(S, o) {
       fz: x > 32 && x < AX + 1 ? 0 : 1,
       az: OZ + o.mid(x),
       lag: 1,
-      glide: 3
+      glide: off ? 6 : 3
     });
   }
 }
