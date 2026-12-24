@@ -110,13 +110,13 @@ export default async function (t) {
     const b = (await wood()).buds.filter(q => q && open(...q.at))[0];
     if (!b) return false;
     await mouse('mousePressed', ...b.at);
-    await until(wood, z => (z.buds.find(q => q?.i === b.i)?.size || 1) > 0.93, 4);
+    await until(wood, z => (z.buds.find(q => q?.i === b.i)?.size || 1) > 0.93, 12);
     await mouse('mouseReleased', ...b.at);
     await t.sleep(250);
     return true;
   };
   const pickTo = async n => {
-    for (let i = 0; i < n * 3 && (await wood()).n < n; i++) if (!(await pickOne())) await t.sleep(800);
+    for (let i = 0; i < n * 5 && (await wood()).n < n; i++) if (!(await pickOne())) await t.sleep(800);
     return (await wood()).n;
   };
   const errors = () =>

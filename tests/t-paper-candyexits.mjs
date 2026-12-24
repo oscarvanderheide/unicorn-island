@@ -162,6 +162,10 @@ export default async function (t) {
       await t.sleep(400);
       await t.sleep(2600);
       shot = (await t.ev('__p.info()')).shot;
+      if (process.env.DEBUG) {
+        const q = (await t.ev('__p.info()')).girl;
+        console.log('   she is at', (q[0] - O[0]).toFixed(1), (q[1] - O[1]).toFixed(1), shot);
+      }
     }
     const ok = shot === next && taps <= 4;
     if (!ok) bad++;
