@@ -24,7 +24,7 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 
 ## 2. The larger clearing
 
-- **Size:** from 8 × 7 to 15 × 11 steps, about three times the ground. The picture gets wider too: about 10 steps instead of 7.
+- **Size:** from 8 × 7 to 12 × 9 steps, twice the ground (three times, as the map draws it, is more than it needs). The picture gets wider too: between 8 and 9 steps instead of 7.
 - **The island** grows by about a tenth: 5 steps west, 3 north-west.
 - **What moves:** the witch's garden (5 steps west), the piglets and the owl's nest (north-west). The harpist, cave, picnic, cabin, oak, hedgehog, bluebells and jetty stay.
 - **The signpost** gets a place of its own on the east side, where three of the four paths meet. The beech stands free, further back.
@@ -63,7 +63,7 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 
 ## 6. The fox
 
-**Recommended: it stays.** It feels cramped now because the clearing is small: 45 square steps, against about 130 in the plan. It gets a spot of its own right of the beech, with its three ferns. Its other candidate, the fawn's glade, is only 15 square steps and already has the fawn, a squirrel and three things to leap over.
+**Recommended: it stays.** It feels cramped now because the clearing is small: 45 square steps, against about 90 in the plan. It gets a spot of its own right of the beech, with its three ferns. Its other candidate, the fawn's glade, is only 15 square steps and already has the fawn, a squirrel and three things to leap over.
 
 **(Idea)** Now and then it dives into a leaf pile instead of a fern. Real foxes hunt like that.
 

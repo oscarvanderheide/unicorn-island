@@ -84,7 +84,7 @@ const ROOM0 = {
 // The rooms that moved out when the beech's clearing became large (docs/islands/bos-clearing-plan.md): how far, on top of
 // the above. Everything laid out in a room goes along with it. And the clearing's own size now, half its width and depth
 const SHIFT = { beech: [-3.34, -4.19], witch: [-5.3, -0.75], boars: [-5.83, -3.98], nest: [-2.1, -4.4] },
-  SIZE = { beech: [7.5, 5.5] };
+  SIZE = { beech: [6.2, 4.6] };
 const M = p => {
   const [x, z] = spread(p);
   let near = 1.35,
@@ -349,7 +349,7 @@ export default {
     };
     const CAMS = {
       glade: camOf(12, 0.68),
-      beech: camOf(10, 0.37, -0.08, 4),
+      beech: camOf(8.6, 0.37, -0.08, 4),
       cave: camOf(10, 0.35, 1.3),
       picnic: camOf(7.1, 0.36, -0.2, 4),
       fawn: camOf(8.5, 0.5, -0.2),
@@ -381,13 +381,13 @@ export default {
           W([5.6, -36]),
           W([3.4, -37.6]),
           W([1, -38.8]),
-          W([-1.0, -39.8])
+          W([-2.4, -40.9])
         ],
         1.2
       ],
       [
         [
-          W([-1.4, -45.2]),
+          W([-2.4, -44.9]),
           W([0.6, -44.7]),
           W([2.4, -45.2]),
           W([4.2, -46.6])
@@ -396,7 +396,7 @@ export default {
       ], // the beech, north-east up to the cave's hollow
       [
         [
-          W([0.2, -43]),
+          W([-1.2, -43]),
           W([5, -42.4]),
           W([9.4, -40.1]),
           M([10.2, -0.9])
@@ -405,7 +405,7 @@ export default {
       ], // east, from the beech to the fawn's glade (south of the old trunk the fawn leaps over)
       [
         [
-          W([-14.2, -43]),
+          W([-12.9, -43]),
           W([-18, -42.6]),
           W([-21.6, -41.4])
         ],
@@ -647,13 +647,13 @@ export default {
     // seven berry plants, a colour each, spread over the open grass clear of the ways: red, orange, yellow, green, teal,
     // blue, purple
     const PLANTS = [
-      [4.4, 1.6],
-      [-0.7, 4.1],
-      [-3.6, 1.6],
-      [2.7, 3.5],
-      [-5.2, -2.7],
-      [-5.0, 3.0],
-      [1.4, -4.2]
+      [3.3, 1.0],
+      [-1.0, 3.3],
+      [-2.9, 1.3],
+      [2.7, 3.0],
+      [-4.3, -2.3],
+      [-4.2, 2.3],
+      [1.2, -3.5]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
     // (each board of its signpost points the way its path leaves the beech's room: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
@@ -665,10 +665,10 @@ export default {
     // below. Clear of the ways and of the beech's crown, tall enough to
     // hide her sister, with open grass beside each
     const HIDE_PINES = [
-      [-7.2, -3.4],
-      [4.4, -5.4],
-      [7.4, 2.6],
-      [-8.0, 1.5]
+      [-6.0, -2.9],
+      [3.6, -4.6],
+      [6.6, 1.5],
+      [-6.7, 1.4]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
     const cross = crossing(S, BEECH, PLANTS, {
       grot: wayOut(WAYS[1][0], 2),
@@ -734,9 +734,9 @@ export default {
     const OWL_HIDES = [
       // (up in a pine by the way from the glade, just before the clearing: one of the wood's own, made a tree of its own below)
       [...W([3.0, -39.4]), 'pine'],
-      [...W([-5.9, -37.9]), 'log'], // (at the clearing's south edge)
+      [...W([-6, -38.8]), 'log'], // (at the clearing's south edge)
       [...W([-15.4, -44.6]), 'pine'], // (up in a pine where the way west to the witch leaves the clearing)
-      [...W([-23.0, -43.7]), 'fern'] // (beside that way, just before her garden)
+      [...W([-23.9, -43.8]), 'fern'] // (beside that way, just before her garden)
     ];
     // every spot where she walks, and from where its camera looks: a tree may stand south of her (towards the camera) only
     // as tall as the line from the camera to her head lets it. At d steps from her towards a camera D back and H high, that
@@ -1430,13 +1430,13 @@ export default {
         // Stay near her shoulder as she picks a way past the sign.
         {
           name: 'kruispunt',
-          zone: [CR[0] - 7.5, CR[1] - 5.5, CR[0] + 7.5, CR[1] + 5.5],
+          zone: [CR[0] - 6.2, CR[1] - 4.6, CR[0] + 6.2, CR[1] + 4.6],
           ax: CR[0] + 0.1,
           az: CR[1] + 0.48,
           fx: 0.58,
           fz: 0.65,
-          span: 10,
-          tall: 6.3,
+          span: 8.6,
+          tall: 5.4,
           rise: 0.37,
           riseTall: 0.44,
           yaw: -0.08,
