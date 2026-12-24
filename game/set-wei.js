@@ -937,12 +937,14 @@ export default {
         for (let v = -20; v <= 0; v += 0.01) if (inPoly(T2E, x, v)) best = v;
         return best;
       },
+      // (as far out as the rock comes anywhere behind its whole length, not only at its middle: the face bends there)
+      clearOf = x => Math.max(...[-0.5, -0.25, 0, 0.25, 0.5].map(d => wallAt(x + d))) + 0.13,
       SHELF = [
         [65.7, H_T1 + 0.75],
         [66.75, H_T1 + 1.45],
         [65.85, H_T1 + 2.2]
       ],
-      SHELVES = [[65.2, wallAt(65.2) + 0.9, H_T1], ...SHELF.map(([x, y]) => [x, wallAt(x) + 0.26, y])].map(
+      SHELVES = [[65.2, wallAt(65.2) + 0.9, H_T1], ...SHELF.map(([x, y]) => [x, clearOf(x), y])].map(
         ([x, z, y]) => [...S.at([x, z]), y]
       );
     for (const [i, [x, y]] of SHELF.entries()) {
@@ -1722,7 +1724,7 @@ export default {
         // the second ledges
         // (its west face: the flowers over the bell's cave, flowercave.js)
         cushion(T2W, [57.6, -9.8], 4.7, 2, 1, true),
-        trail(T2E, [65.9, -8.9], H_T2, 3, 1),
+        trail(T2E, [67.3, -9.6], H_T2, 3, 1),
         cushion(T2E, [62.9, -9.9], 4.9, 0, 0.9),
         // and up to the top
         trail(T3, [55.8, -12.6], H_T3, 2, 0),

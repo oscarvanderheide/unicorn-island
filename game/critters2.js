@@ -7,6 +7,7 @@
 import { THREE } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 import { STORY } from './story.js';
+const ease = k => k * k * (3 - 2 * k);
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const near = (f, girl, r) => Math.hypot(f.x - girl.x, f.z - girl.z) < r;
@@ -102,7 +103,8 @@ export function lamb(S, x, z, name = 'lam') {
   };
 }
 /** The otter floats on its back in the tarn, and now and then knocks its pebble on its shell. A tap: it does what otters love to
- *  do, it slides. It dives, a trail of bubbles goes off, and a moment later it comes down the mountain's water slide, SPLASH, back
+ *  do, it slides. It dives, a trail of bubbles goes off to the water slide's end, there it hops out and runs all the way up
+ *  its edge (halfway it slips back a bit), turns round at the spring and comes down the whole slide, SPLASH, back
  *  to its spot: each time it flies further up off the slide's end: a little hop, a high jump, and the third time a
  *  somersault, with a splash that wets whoever stands near (Oscar, 2026-12-23: only knocking its pebble, it was "just waving at us").
  *  `flume`: peak.js waterSlide's, set when the mountain is there; without it, it dives and comes up at its next spot. */
@@ -111,18 +113,43 @@ export function otter(S, x, z, spots, up = null) {
   const { girl, sfx } = S,
     f = make(S, 'otter', x, z),
     FLOAT = 0.03,
-    FROM = 0.6, // how far down the flume it comes into it: round the mountain's corner, out of sight
-    SLIDE = 1.9,
+    CLIMB = 4.2,
+    SLIDE = 3.6,
     BUBBLES = new THREE.CircleGeometry(0.07, 12);
-  let mode = null, // knock (by itself) | dive | under | slide | fly | up
+  let mode = null, // knock (by itself) | dive | under | climb | top | slide | fly | up
     t = 0,
     at = 0,
     dives = 0,
     slides = 0,
     from = null,
     rest = 5,
+    way = 1, // where it is in the flume, 0 the spring, 1 the end over the tarn
+    top = 0, // where it began to slide
+    dir = 1, // which way the flume takes it on the picture
     bub = 0;
   f.floatY = f.y = FLOAT;
+  // up the flume: a run, a slip back, and on again
+  const upTo = k =>
+    k < 0.5 ? 1 - 0.6 * ease(k / 0.5) : k < 0.62 ? 0.4 + 0.09 * ease((k - 0.5) / 0.12) : 0.49 * (1 - ease((k - 0.62) / 0.38));
+  /** in the flume at `way`: up (1) or down (-1) it goes; its card lies along the wood. Up it runs on the flume's edge, a balancing
+   *  act; down it lies in the water, against the near side as long as the flume is over her head: deeper in, the wood hid it */
+  const inFlume = (k, up) => {
+    const p = me.flume.at(k);
+    way = k;
+    const high = 1 - ease(clamp((k - 0.5) / 0.2, 0, 1)),
+      out = up > 0 ? 0.4 : 0.24 * high;
+    f.x = p.x + p.nx * out;
+    f.z = p.z + p.nz * out + 0.02;
+    f.floatY = f.y = p.y + (up > 0 ? 0.29 : 0.08 + 0.16 * high);
+    if (Math.abs(p.dx) > 0.12) dir = Math.sign(p.dx);
+    const steep = Math.atan2(-p.dy, Math.max(0.35, Math.abs(p.dx)));
+    f.lean = -dir * clamp(steep, 0, 0.8) * 0.85;
+    f.face = up > 0 ? -dir : (slides - 1) % 3 === 0 ? -dir : dir; // (down: feet first, or head first)
+  };
+  const spray = was => {
+    if (Math.floor(t * 10) !== Math.floor(was * 10))
+      S.confetti(f.x, f.y + 0.15, f.z, ['#ffffff', '#b9e4ee'], 2, undefined, 0.8);
+  };
   const go = m => {
     mode = m;
     t = 0;
@@ -136,7 +163,19 @@ export function otter(S, x, z, spots, up = null) {
     drops(10, 2.4);
   };
   f.act = tick => {
-    f.setFrame(mode === 'knock' ? (Math.floor(t / 0.2) % 2 ? 0 : 1) : mode === 'dive' || mode === 'up' ? 2 : 0);
+    f.setFrame(
+      mode === 'knock'
+        ? Math.floor(t / 0.2) % 2
+          ? 0
+          : 1
+        : mode === 'dive' || mode === 'up'
+          ? 2
+          : mode === 'climb'
+            ? 3 + (Math.floor(t / 0.13) % 2)
+            : mode === 'top'
+              ? 4
+              : 0
+    );
     f.tilt = mode ? 0 : Math.sin(tick * 0.35 + x) * 0.05;
   };
   const me = {
@@ -184,31 +223,57 @@ export function otter(S, x, z, spots, up = null) {
             0.3
           );
         }
+        // (it swims along under them)
+        f.x = from[0] + (end.x - from[0]) * k;
+        f.z = from[1] + (end.z - from[1]) * k;
         if (t < (me.flume ? 0.8 : 0.7)) return;
+        f.g.visible = true;
         if (me.flume) {
           slides++;
-          go('slide');
-          sfx.whoosh();
-        } else {
-          [f.x, f.z] = [end.x, end.z];
-          f.g.visible = true;
-          go('up');
+          go('climb');
+          sfx.splash();
+          drops(12, 2.4);
+        } else go('up');
+        return;
+      }
+      if (mode === 'climb') {
+        // (she comes down herself: it turns where it is, and goes before her)
+        const hers = me.flume.state().riding && t > 0.35;
+        if (t < 0.35) {
+          // out of the water, onto the wood
+          inFlume(1, 1);
+          const k = t / 0.35;
+          f.floatY = f.y = f.y * k - 0.3 * (1 - k) + 0.35 * Math.sin(k * Math.PI);
+          return;
         }
+        const k = Math.min(1, (t - 0.35) / CLIMB),
+          slip = k > 0.5 && k < 0.62;
+        inFlume(upTo(k), 1);
+        spray(was);
+        if (!slip && Math.floor(t * 4) !== Math.floor(was * 4)) sfx.click();
+        if (on(0.35 + CLIMB * 0.5)) sfx.swish(1);
+        if (k < 1 && !hers) return;
+        go(hers ? 'slide' : 'top');
+        top = way;
+        if (hers) sfx.whoosh();
+        else sfx.otter();
+        return;
+      }
+      if (mode === 'top') {
+        // it hops round, and down on its back
+        inFlume(0, t < 0.35 ? 1 : -1);
+        f.floatY = f.y = f.y + 0.3 * Math.sin(Math.min(1, t / 0.7) * Math.PI);
+        if (t < 0.7 && !me.flume.state().riding) return;
+        go('slide');
+        top = 0;
+        sfx.whoosh();
+        return;
       }
       if (mode === 'slide') {
-        const k = Math.min(1, t / SLIDE),
-          p = me.flume.at(FROM + (1 - FROM) * (0.45 * k + 0.55 * k * k)),
-          how = (slides - 1) % 3;
-        f.x = p.x;
-        f.z = p.z + 0.02;
-        f.floatY = f.y = p.y + 0.1;
-        // (feet first, or head first)
-        f.face = how === 0 ? 1 : -1;
-        f.lean = clamp(Math.atan2(-p.dy, Math.max(0.5, -p.dx)), 0, 0.8) * (p.dx < 0 ? 0.8 : 0);
-        f.g.visible = true;
-        if (Math.floor(t * 10) !== Math.floor(was * 10))
-          S.confetti(f.x, f.y + 0.15, f.z, ['#ffffff', '#b9e4ee'], 2, undefined, 0.8);
-        if (on(0.7) || on(1.4)) sfx.swish(1);
+        const k = Math.min(1, t / (0.8 + (SLIDE - 0.8) * (1 - top)));
+        inFlume(top + (1 - top) * (0.4 * k + 0.6 * k * k), -1);
+        spray(was);
+        if (on(0.7) || on(1.4) || on(2.1) || on(2.8)) sfx.swish(1);
         if (k >= 1) {
           from = [f.x, f.z, f.y];
           go('fly');

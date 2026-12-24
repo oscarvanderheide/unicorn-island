@@ -42,7 +42,16 @@ Several monkeys, because they are good climbers. Four, as one family;
 who does what is Claude's (`docs/characters.md`). Kept clear of them: the climbing walls, the way from wall 1 to the bridge, the
 bridge, the pillars, the coins, the flume, the goat's shelves, the top. On the rock a hand is always on a knob of stone and the card
 stands square to the face (`climber` in `monkeys.js`): new holds go in the lists of knobs. All drawings: `game/monkeys.html`.
+The monkeys' places are numbers in `monkeys.js`: when the mountain is moved, they move with it (once they were left six steps behind, inside the rock).
 Test: `ONLY=mimic|climb|swing|mum|kid|place node cdp.mjs tests/t-wei-monkeys.mjs`.
+
+## The otter's and the goat's way (2026-12-25)
+
+- The otter never appears somewhere: it dives, its bubbles go to the flume's end, it climbs out there, runs up on the flume's edge and slides
+  down from the spring. In the water it was hidden by the wood, seen from below; so up it runs on the edge, and down it lies against the near side.
+- The goat's shelves stand as far out as the rock behind its whole length does, its card is square to the rock up there, and it leaps
+  outward round the rock's corner.
+- Check: `PART=swing|goat|otter node cdp.mjs tests/t-wei-mountainlook.mjs`: strips, and how much of the animal is hidden in every frame.
 
 ## The bell's cave moved (2026-12-23)
 

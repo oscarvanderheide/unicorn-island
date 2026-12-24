@@ -223,8 +223,28 @@ function drawBij(g, f) {
 }
 
 // the river otter, floating on her back, drawn from the waterline up: tail tip and hind feet at the left, a shell on her cream tummy, her head at the right.
-// 0 floats, 1 taps the shell with a pebble, 2 has dived: only her tail and feet show
+// 0 floats, 1 taps the shell with a pebble, 2 has dived: only her tail and feet show; 3 and 4 she runs, stretched out and drawn
+// together, as an otter bounds
+function otterRuns(g, long) {
+  const b = '#8D6A48',
+    b2 = '#7A5A3E',
+    up = long ? 0 : 1;
+  // the far legs, then the thick tail and the long back in one, the near legs, and the head
+  piece(g, b2, C(66 + up * 14, 78, long ? 44 : 92, 101, 7, 5));
+  piece(g, b2, C(132 - up * 4, 78, long ? 156 : 116, 101, 6.5, 5));
+  piece(g, b2, C(56 + up * 8, 74, 12 + up * 6, long ? 62 : 82, 9, 3.5));
+  piece(g, b, U(E(66 + up * 10, 74, 25, 19), E(98, 70 - up * 10, 34, 17), E(132 - up * 6, 72, 21, 16), E(156 - up * 6, 54, 23, 21)));
+  piece(g, b2, E(143 - up * 6, 37, 6, 6));
+  piece(g, CREAM, E(168 - up * 6, 63, 13, 10), 0.4);
+  piece(g, '#4B3D3D', E(179 - up * 6, 56, 4.2, 3.6), 0.4);
+  piece(g, b, C(60 + up * 14, 80, long ? 32 : 102, 103, 8, 5.5));
+  piece(g, b, C(126 - up * 4, 80, long ? 168 : 106, 103, 7, 5.5));
+  eye(g, 161 - up * 6, 49, 4.8);
+  cheek(g, 152 - up * 6, 62, 6.5, 4.5);
+  smile(g, 171 - up * 6, 66, 4);
+}
 function drawOtter(g, f) {
+  if (f > 2) return otterRuns(g, f === 3);
   const b = '#8D6A48',
     b2 = '#7A5A3E',
     shell = '#F8DDE4',
@@ -3018,7 +3038,7 @@ export const ANIMALS2 = {
   },
   lam: { w: 160, h: 160, draw: drawLam, frames: 6, size: 0.75, does: ['stand', 'walk', 'walk', 'leap', 'asleep', 'lying'] },
   bij: { w: 96, h: 88, draw: drawBij, frames: 2, size: 0.22, does: ['wings up', 'wings down'] },
-  otter: { w: 200, h: 110, draw: drawOtter, frames: 3, size: 0.5, does: ['float', 'tap', 'dive'] },
+  otter: { w: 200, h: 110, draw: drawOtter, frames: 5, size: 0.5, does: ['float', 'tap', 'dive', 'run', 'run'] },
   krab: {
     w: 192,
     h: 140,

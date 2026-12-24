@@ -108,7 +108,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | lamb (lam) | leaps, goes along | own |
 | its mother at the gate (schaap, while the lamb is lost) | calls; thinks of the lamb among the corn only when tapped, never by herself | job |
 | pig (varken) | oinks, shakes off mud | thin |
-| otter (sometimes called the beaver) | knocks with its pebble by itself; a tap: it dives and comes down the water slide into its tarn, a little hop off the end, then a high jump, then a somersault with a splash that wets her (2026-12-23) | own |
+| otter (sometimes called the beaver) | knocks with its pebble by itself; a tap: it dives, bubbles to the water slide's end, runs all the way up on the flume's edge (it slips back a bit halfway), turns round at the spring and comes down the whole slide into its tarn, a little hop off the end, then a high jump, then a somersault with a splash that wets her (2026-12-23) | own |
 | farmer (boer) | tall and thin, a moustache, a stalk of straw in his mouth, his trousers in his boots; hoes his way along the turnip rows of the farm's field. A tap: the enormous turnip: he pulls, then she, her sister and the unicorn (or a field mouse) behind him, one more a tap; out it comes and all sit down | own |
 | corn propper (steuner) | on the grass by the village's bridge, before the corn: holds up a stalk that does not need it. A tap: waves with one hand and it sinks down on him; the next: tiptoes off, it leans after him and he runs back; the next: the tassel makes him sneeze, he sits on his bottom, it stands by itself, and he goes and holds it up again (`cornprop.js`) | own |
 | football boys (spits, keeper) | real football: they pass, wait for her, she keeps the ball (2026-12-22) | own |

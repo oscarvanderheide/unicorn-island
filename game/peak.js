@@ -479,11 +479,13 @@ export function waterSlide(S, path, o) {
   let clock = 0;
   return {
     state: () => ({ riding: t >= 0, rides, t }),
-    /** a spot in the flume, `k` of the way down (0 to 1), in the world's measure, and how steep it runs there */
+    /** a spot in the flume, `k` of the way down (0 to 1), in the world's measure, which way it runs there
+     *  (dx, dy), and which way its right-hand edge is (nx, nz): the inside of the bend, and the side seen from the basin higher up */
     at: k => {
       const p = curve.getPointAt(clamp(k, 0, 1)),
         d = curve.getTangentAt(clamp(k, 0, 1));
-      return { x: p.x + ox, y: p.y, z: p.z + oz, dx: d.x, dy: d.y };
+      const l = Math.hypot(d.x, d.z) || 1;
+      return { x: p.x + ox, y: p.y, z: p.z + oz, dx: d.x, dy: d.y, nx: -d.z / l, nz: d.x / l };
     },
     step({ dt }) {
       clock += dt;
