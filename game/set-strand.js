@@ -422,18 +422,24 @@ export default {
     const perchX = JT.x1 - 0.06 - 17 * 1.55;
     // four gulls circling out over the open sea in the south, seen from the top of the dune. Lit from within a little: from there we look
     // at their shaded side
+    const SEAGULL = 1.7;
     const farGulls = [0, 1, 2, 3].map(i => {
       const f = S.figure('duinmeeuw' + i, ANIMALS2.meeuw);
       f.thing = true;
-      f.g.traverse(m => {
-        if (m.isMesh && m.material?.emissive) {
-          m.material = m.material.clone();
-          m.material.emissive.set('#ffffff');
-          m.material.emissiveMap = m.material.map;
-          m.material.emissiveIntensity = 0.55;
-        }
-      });
-      f.act = tick => f.setFrame(1 + (Math.floor(tick / 4 + i) % 2));
+      // (on the figure's own material: a copy of it would keep the one drawing, and the wings would never move)
+      const glow = () => {
+        f.mat.emissiveMap = f.mat.map;
+      };
+      f.setFrame(1);
+      f.mat.emissive.set('#ffffff');
+      f.mat.emissiveIntensity = 0.55;
+      glow();
+      f.mat.needsUpdate = true;
+      // (some flaps, then a short glide with the wings held up)
+      f.act = tick => {
+        f.setFrame((tick + i * 17) % 44 < 12 ? 1 : 1 + (Math.floor(tick / 3) % 2));
+        glow();
+      };
       const [cx, cz] = S.at(
         [
           [-23, 17],
@@ -448,9 +454,12 @@ export default {
         f.x = cx + Math.cos(a) * 3.2;
         f.z = cz + Math.sin(a) * 3;
         f.floatY = f.y = 4.3 + i * 0.5 + Math.sin(a * 3) * 0.3;
-        f.face = 1;
+        // (beak first all the way round: we look south at them, so east is on the left)
+        f.face = Math.sin(a) > 0 ? 1 : -1;
       };
       f.fly(0);
+      // (drawn bigger out there, or its beating wings are too small to see)
+      f.g.scale.setScalar(SEAGULL);
       return f;
     });
     const jettyFolk = {
@@ -497,7 +506,7 @@ export default {
         wait = 0,
         go = null;
       const off = (n, secs, high) => {
-        go = { from: [f.x, f.z, f.floatY], t: 0, secs, high };
+        go = { from: [f.x, f.z, f.floatY], size: f.g.scale.x, t: 0, secs, high };
         seat = n;
         wait = 0;
       };
@@ -508,7 +517,10 @@ export default {
         onward();
         S.walkThen(...S.at(stations[2]), () => {});
       };
-      f.act = tick => f.setFrame(seat >= 0 && !go ? 0 : 1 + (Math.floor(tick / 4) % 2));
+      f.act = tick => {
+        f.setFrame(seat >= 0 && !go ? 0 : 1 + (Math.floor(tick / 3) % 2));
+        f.mat.emissiveMap = f.mat.map;
+      };
       return {
         f,
         state: () => ({ seat, flying: !!go, wait, at: [f.x, f.floatY + 0.3, f.z] }),
@@ -530,11 +542,12 @@ export default {
             const k = smooth(go.t);
             at = to.map((v, i) => go.from[i] + (v - go.from[i]) * k);
             at[2] += Math.sin(go.t * Math.PI) * go.high;
+            f.g.scale.setScalar(go.size + ((seat < 0 ? SEAGULL : 1) - go.size) * k);
           }
           [f.x, f.z] = at;
           f.floatY = f.y = at[2];
-          // (to the left on the screen, as the way goes; only its flight back out turns the other way)
-          f.face = seat < 0 ? 1 : -1;
+          // (to the left on the screen, as the way goes; out over the sea it faces where it circles)
+          if (seat >= 0 || go) f.face = seat < 0 ? 1 : -1;
           if (go && go.t >= 1) {
             go = null;
             // (back out there, it leaves them be for a good while)
@@ -722,7 +735,7 @@ export default {
         S.floor(h, pts);
         laid.push(pts);
       });
-      run([E(0.02), [-8.75, -4.0], [-8.75, -4.75], [-9.75, -5.3]], 0.7, 534);
+      run([E(0.2), [-9.15, -4.55], [-9.5, -4.95]], 0.7, 534);
     }
     // towels, striped: [middle, turned by, long, wide, its colour]. The family's at the dune's foot, the swimmers' by the lagoon
     for (const [x, z, a, w, d, c] of [
@@ -903,7 +916,7 @@ export default {
     steps.gone = (x, z) => Math.abs(sand.at(x - S.at([0, 0])[0], z - S.at([0, 0])[1])) > 0.012;
     const spade = digging(S, -2.0, 3.75, H_SAND, treasureSpot, digOk, sand),
       sealToy = sealBall(S, live.zeehond, [19.9, -5.8], DECK);
-    const fishKite = kite(S, -10.75, H_TOP, -5.95, () => true, CARDS3.viskite, 'viskite'); // (the whole beach is windy)
+    const fishKite = kite(S, -10.31, H_TOP, -5.85, () => true, CARDS3.viskite, 'viskite'); // (the whole beach is windy)
     const kid = toddler(S, -5.95, 5.65, castle);
     const people = {
       ijsverkoper: iceCream(S, -3.6, 0.75), // (beside the boardwalk on its way from the dune, where everybody passes, west of the way to the water)
