@@ -1,5 +1,7 @@
 # The story
 
+**The story as it is now, in short: the numbered beats on each island's page (`docs/islands/`), in order in [GAME.md](../GAME.md).** This is the long version, to look things up in.
+
 Everything Oscar decided about the story's thread, the films and the climbs, in the order it was written down. Later sections refine earlier ones: where two disagree, the later one is what is built. Where each island's own toys and characters are decided, see `docs/islands/<island>.md`.
 
 **The story's first act, built 2026-11-27** (the thread put back in, from the start to the hatching; `tests/t-paper-play.mjs`, parts `egg`, `witch`, `hatch`):

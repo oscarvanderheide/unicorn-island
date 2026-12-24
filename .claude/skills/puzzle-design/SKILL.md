@@ -5,7 +5,24 @@ description: Use before designing, implementing or tuning a wordless puzzle, cha
 
 # What will she figure out?
 
-Read the island brief and the relevant part of docs/PLAN.md. Work on one puzzle. Keep the promised challenge. Discuss any reduction in scope with Oscar before substituting a simpler game.
+Read the island's page (`docs/islands/<island>.md`): how it should feel, and which beat this puzzle belongs to. Work on one puzzle. Keep the promised challenge. Discuss any reduction in scope with Oscar before substituting a simpler game.
+
+## Not too easy, not too hard
+
+The girls are 4 and 7. A good puzzle makes them curious and lets them explore; it never becomes frustrating.
+
+- **Both can play it.** For the four-year-old every touch does something nice, and she can get there by trying. The seven-year-old can work
+  it out. In your plan say what each of them does.
+- **Too easy** is when tapping whatever is on screen solves it: "it requires no exploration or thinking or wondering at all. its literally just clicking
+  like 3 times". Too stupid is a real complaint here.
+- **Too hard** is when she does not see what she did, what it changed, or what she wants. Usually the answer is not an easier puzzle but a clearer
+  one: show cause and effect in one picture, fewer parts, bigger pieces. ("When i had to dig three times ... i was getting quite frustrated.")
+- **It gets harder along the way.** Village: none, only play. Forest and beach: one idea at a time, with a real search. Castle: ideas combined, the hardest
+  last. A place that is about calm or just fun gets no puzzle.
+- **Each kind once.** If they matched toadstools at the harpist, the cave needs something else.
+- **Is it a puzzle at all?** Bringing a letter to a house is an errand: make it plain (`story-beats`). Something without a right answer is a toy
+  (`open-ended-play`).
+- **Real things, really there:** push, turn, find, lead water, weigh. No abstract symbols where a real thing would do.
 
 ## Before building
 

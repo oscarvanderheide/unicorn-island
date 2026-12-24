@@ -35,7 +35,7 @@ flying). Out at sea the tail's fin flicks up behind her now and then.
 
 ## From the plan
 
-Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+From the old plan, moved here on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
 
 ### The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 

@@ -6,7 +6,22 @@ description: How Oscar wants any island or area of the game to unfold. Every are
 # Designing an island: a playground with a thread through it
 
 Oscar has had to say this to several sessions. It holds for every island. What is decided for one island lives in its
-own note in `docs/islands/`; this is the guide for any of them. Check your plan against it before you build.
+own page in `docs/islands/`; this is the guide for any of them. Check your plan against it before you build.
+
+## First the feeling
+
+Every island has a feeling of its own, and that decides the rest: how much is closed off, how full it is, how hard, where the camera stands. Read "How it feels" on
+the island's page before anything else; for a new place write it first, in one or two sentences, and let Oscar react to it.
+
+- Say it as something the girls feel, not as a theme: "lost, but not scared", "a deep breath, then fun", not "a forest with mushrooms".
+- **Each island a different one, and next to each other a contrast:** the big quiet sea before the busy beach, the dark wood after the sunny village.
+  Within one island too: quiet makes busy work.
+- **Then test every idea on it.** Does this make the place more like itself? A nice idea that fits any island makes this one weaker. That is how the candy
+  island became "a bit of a mess ... so many fun elements, but it's not really memorable".
+- **One picture to remember it by.** What will the girls tell about it at dinner?
+
+The shape below is the usual one, not a law. The village is open and has nothing to solve, because its feeling is no pressure. The beach opens with a climb
+and an empty sea. If a feeling asks for another shape, say so and why.
 
 ## In his words
 
@@ -46,8 +61,7 @@ own note in `docs/islands/`; this is the guide for any of them. Check your plan 
 - **One world.** Seen from above, flying over, it is one island: one shoreline, walls and gates that run from somewhere
   to somewhere, paths that join up.
 - **Use what lives there.** Give the island's existing characters and toys a place with a reason before drawing new ones.
-- And always (see `.claude/CLAUDE.md`, "What Oscar wants from the game"): calm, answers touch, no words, no counters, no
-  losing, the camera settles, films take their time.
+- And always: `docs/GAME.md`, "What always holds".
 
 ## Learned redoing the forest and the candy island (2026-12-18/19)
 
@@ -77,16 +91,20 @@ What Oscar had to correct there, so the next island gets it right the first time
 ## Before building
 
 Load `placing-things` as well: it says how each area is laid out as a real place, with groups that belong together. The beats
-decide what an area is for; `placing-things` decides what stands where.
+decide what an area is for; `placing-things` decides what stands where. `story-beats`, `puzzle-design` and `open-ended-play` are for
+what happens there.
 
 Write the island as beats. For each area: the first shot, what is hidden, the playground, the thread, and what changes
 when the thread is done. Then ask:
 
+- Does it feel the way its page says? What in it works against that?
+- What is there for the four-year-old, and what for the seven-year-old?
 - Is the whole area, or its goal, in its first shot?
 - Could a three-year-old get through it by tapping whatever is on screen, in order?
 - Does every area have both open play and a thread?
-- Seen from above (`AT=<place> tests/t-paper-map.mjs`), is it one island that makes sense?
+- Seen from above (`SETS=<set> node cdp.mjs tests/t-paper-map.mjs`), is it one island that makes sense?
 - Are you only moving the same things round?
 
 For a new area or a rebuilt island, show Oscar the beats and a map sketch before building. Afterwards, play it through as
-a child at 750 × 313 in a test, shoot each beat, and look for what shows too early and what never shows.
+a child at 750 × 313 in a test, shoot each beat, and look for what shows too early and what never shows. Then write the island's page: feeling, story
+beats with their bubbles, what there is to play.

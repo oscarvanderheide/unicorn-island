@@ -151,6 +151,10 @@ and the rainbow lolly). Nothing counts who liked what. Test: `tests/t-paper-like
 a real thing in her hands and a real tap; `__p.holdFlower()`, `__p.likes()`); `tests/t-paper-kinds.mjs` (`ONLY=<set>`, one
 of each kind with each kind of thing via `__p.likesTry`, a close-up shot of each, and nothing left over afterwards).
 
+## The clothes shop
+
+Twenty-seven outfit pieces in five slots for sale (2026-12-20, Oscar: "some more outfits for in the store. the kids like the outfits lol. maybe we need like a second screen": fifteen new ones, all Claude's picks: dresses with dots, daisies and stars; cat, bunny and dragon suits on the unicorn onesie's cut (`ONESIE` in kids.js); a party hat, a woolly hat, cat ears, a witch's hat; a scarf; a teddy and a magic wand; butterfly wings and a cape. The shop's sheet (`shopui.js` `PAGES`) has three picture tabs beside the mirror: clothes, head, and things to hold or wear on neck and back. Prices in props.js `PRICES`, 165 coins for the new batch, not yet confirmed by Oscar).
+
 ## Rain and puddles (Oscar, 2026-12-03)
 
 "the girls love splashing in puddles in real life so a rain mode would be nice", then "do rain". The sky button goes
