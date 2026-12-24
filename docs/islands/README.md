@@ -20,6 +20,12 @@ stands where now. **Read it before you change anything there, and keep it as it 
 The files ending in `-plan.md` tell how a part was designed and built. The island's page names the ones that still hold.
 Earlier layouts are in [history](../history/).
 
+**Jetties and the boat** (`boat.js`, `jetty.js`): the village, the forest, the meadow, the beach and the candy island have a jetty for the boat; the
+castle and the bonus islands have none (the submarine's jetty is only for the submarine). If she stands on any of these jetties, anywhere on
+the planks, the boat rows in from the sea to fetch her. It comes to the beach as soon as it has its oar, to the other islands only
+once she has been on the candy island, so it never turns up before the story has given it. A jetty's planks need a floor that comes
+before any floor that says "no ground here" (a stream, the sea beside the farm), or she cannot walk out to the boat.
+
 ## What an island's page looks like
 
 1. **How it feels**, in a few lines. What to keep, and what would spoil it.
