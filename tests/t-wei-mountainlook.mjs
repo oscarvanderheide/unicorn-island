@@ -41,7 +41,7 @@ export default async function (t) {
   const watch = (name, mode) => t.ev(`(${hid})(${JSON.stringify(name)}, ${JSON.stringify(mode)})`);
   const told = async w => { console.log(w); for (const [k, v] of Object.entries(await t.ev('(__hid.on = false, __hid.parts)'))) console.log('   ', k.padEnd(10), JSON.stringify(v)); };
   if (parts.includes('views'))
-    for (const [n, x, z] of [['basin', 60.6, 0.2], ['ledge1w', 56.2, -6.1], ['bridge', 60.75, -7.5], ['ledge1e', 63.6, -7.3], ['ledge2e', 64.0, -9.7], ['pillarsE', 63.3, -11.4], ['ledge2w', 58.2, -11.4]]) {
+    for (const [n, x, z] of [['basin', 60.6, 0.2], ['ledge1w', 56.2, -6.1], ['bridge', 60.75, -7.5], ['ledge1e', 63.6, -7.3], ['ledge2e', 64.0, -9.7], ['pillarsE', 61.65, -11.7], ['pillarsW', 60.3, -11.4], ['ledge2w', 58.2, -11.4]]) {
       await stand(x, z); await t.shot(`tmp-shots/ml-${n}.png`);
     }
   if (parts.includes('swing')) {

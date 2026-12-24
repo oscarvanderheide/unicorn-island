@@ -10,6 +10,7 @@ import { THREE, paper, slab, card, circlePts, whiteEdge, rng, facet, clamp } fro
 
 /** a hop along `stones` ([x, z, r] each, in order), at height y. o: { floor: true (lay the way as a floor), band (the
  *  floor only near its own height: over a drop), notes ([freq] per stone: it sings when she lands), mats: [top, side],
+ *  up ([metres] per stone: how much higher or lower than y its top is), still (true: it does not dip under her, a rock),
  *  seed, depth, draw (false: the set draws them), skip (which not to draw: the ends of a row that start on a ledge) }. Gives back { step(), state(), stones } */
 export function hopWay(S, stones, y, o = {}) {
   const { girl, sfx } = S,
@@ -51,11 +52,31 @@ export function hopWay(S, stones, y, o = {}) {
     });
     path.push(...L, ...Rt.reverse());
   }
-  if (o.floor !== false) S.floor(y, path, 0, o.band || 0);
+  const W = st.map(s => [s.x + ox, s.z + oz]),
+    UP = st.map((_, i) => (o.up && o.up[i]) || 0);
+  if (o.floor !== false) {
+    const f = S.floor(y, path, 0, o.band || 0);
+    // (level on a stone, and a slope between two that she hops over)
+    if (o.up)
+      f.fn = (x, z) => {
+        let best = null;
+        for (let i = 0; i < W.length - 1; i++) {
+          const dx = W[i + 1][0] - W[i][0],
+            dz = W[i + 1][1] - W[i][1],
+            l = Math.hypot(dx, dz),
+            t = clamp(((x - W[i][0]) * dx + (z - W[i][1]) * dz) / (l * l), 0, 1),
+            d = Math.hypot(x - W[i][0] - dx * t, z - W[i][1] - dz * t);
+          if (!best || d < best.d) best = { d, i, t, l };
+        }
+        const { i, t, l } = best,
+          a = st[i].r / l,
+          k = clamp((t - a) / (1 - a - st[i + 1].r / l), 0, 1);
+        return y + UP[i] + (UP[i + 1] - UP[i]) * k * k * (3 - 2 * k);
+      };
+  }
   let sung = 0,
     tune = 0,
     hopping = false;
-  const W = st.map(s => [s.x + ox, s.z + oz]);
   // where along the row she is: [the stone she stands on or null, the hop's height 0..1]
   const where = () => {
     let best = null;
@@ -118,7 +139,7 @@ export function hopWay(S, stones, y, o = {}) {
       st.forEach((s, i) => {
         const on = !!w && w[0] === i;
         if (on && !s.on) {
-          s.dip = 1;
+          s.dip = o.still ? 0 : 1;
           if (o.notes) {
             sung++;
             sfx.note(o.notes[i % o.notes.length]);
@@ -129,7 +150,7 @@ export function hopWay(S, stones, y, o = {}) {
               o.done?.();
             }
           } else sfx.hop();
-          S.confetti(W[i][0], y + 0.06, W[i][1], o.drops || ['#bfe3ea', '#f6efe2'], 5, undefined, 1.2);
+          S.confetti(W[i][0], y + UP[i] + 0.06, W[i][1], o.drops || ['#bfe3ea', '#f6efe2'], 5, undefined, 1.2);
         }
         s.on = on;
         if (s.dip > 0) s.dip = Math.max(0, s.dip - dt * 3);

@@ -84,7 +84,7 @@ import { MUDPIG, RUNPIG, YARDHEN } from './farmcards.js';
 import { hopWay, curtain, waterPaper } from './gorge.js';
 import { eastCam } from './eastcam.js';
 import { flowerCave } from './flowercave.js';
-import { ropeBridge, crags, waterSlide } from './peak.js';
+import { ropeBridge, crags, needles, waterSlide } from './peak.js';
 import { monkeys } from './monkeys.js';
 import { ALPENROSE, GENTIAN, turf, strata, rockGarden } from './alpine.js';
 
@@ -560,18 +560,27 @@ export default {
     }
     S.floor(H_GRASS, STREAM).fn = () => null;
     // the mountain's two treats on the way up (peak.js): a rope bridge over the chasm between the first tier's halves, and
-    // two rock pillars to hop across between the second's (the floors before the rock's, so they count there)
+    // two needles of rock to hop across between the second's: the mountain has split there, and they are what is left of it (the floors before the rock's, so they count there)
     const bridge = ropeBridge(S, [59.2, -7.5], [62.3, -7.5], H_T1, { ledges: [T1W, T1E] });
+    const NEEDLES = needles(
+      S,
+      [
+        { x: 60.3, z: -11.4, r: 0.52, y: H_T2 - 0.2, lean: [-0.25, -0.15], seed: 4821 },
+        { x: 61.65, z: -11.7, r: 0.47, y: H_T2 + 0.22, lean: [0.2, -0.2], seed: 4835 }
+      ],
+      [P('rock'), P('rock2')]
+    );
+    for (const { pts, h } of NEEDLES) root.add(slab(pts, h + 0.005, 0.03, paper('#b7bf72'), paper('#b7bf72')));
     const pillarWay = hopWay(
       S,
       [
         [62.95, -11.45, 0.35],
-        [61.65, -11.5, 0.36],
-        [60.35, -11.55, 0.36],
+        [61.65, -11.7, 0.42],
+        [60.3, -11.4, 0.46],
         [59.05, -11.6, 0.35]
       ],
       H_T2,
-      { seed: 4820, reach: 0.3, band: 0.6, depth: H_T2 + 0.9, mats: [P('rock2'), P('rock')], hop: 0.42, skip: [0, 3] }
+      { reach: 0.3, band: 0.6, hop: 0.42, draw: false, still: true, up: [0, 0.22, -0.2, 0], drops: ['#b7bf72', '#d8c9a8'] }
     );
     // the bell's cave, behind hanging flowers in the rock on the monkeys' ledge (flowercave.js; its room is set-grot.js)
     let toLedge = null;
@@ -1670,6 +1679,7 @@ export default {
           [58.2, -13.6]
         ];
       turf(S, rocks, (x, z) => WALLS.some(([wx, wz]) => Math.abs(x - wx) < 0.62 && Math.abs(z - wz) < 0.8));
+      turf(S, NEEDLES.map(({ pts, h }) => ({ pts, h, k: 0.55 })));
       strata(S, rocks, H_GRASS);
       const trail = (pts, at, y, n, v, k = 1) => ({ kind: 'trail', pts, at, y, n, v, k }),
         cushion = (pts, at, y, v, k = 1, hang = false) => ({ kind: 'cushion', pts, at, y, v, k, hang }),
@@ -1725,6 +1735,11 @@ export default {
         // (its west face: the flowers over the bell's cave, flowercave.js)
         cushion(T2W, [57.6, -9.8], 4.7, 2, 1, true),
         trail(T2E, [67.3, -9.6], H_T2, 3, 1),
+        // (on the two needles in the split)
+        trail(NEEDLES[1].at(H_T2 + 0.1), [61.85, -11.0], H_T2 + 0.2, 1, 1, 0.75),
+        cushion(NEEDLES[0].at(3.7), [60.1, -10.4], 3.7, 2, 0.9),
+        fern(NEEDLES[0].at(H_GRASS), 59.8, -9.8, H_GRASS, 1.1),
+        fern(NEEDLES[1].at(H_GRASS), 62.0, -9.8, H_GRASS, 1.2),
         cushion(T2E, [62.9, -9.9], 4.9, 0, 0.9),
         // and up to the top
         trail(T3, [55.8, -12.6], H_T3, 2, 0),

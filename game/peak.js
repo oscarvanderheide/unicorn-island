@@ -192,6 +192,74 @@ export function crags(S, list, cols = ['#a59b99', '#918a8e', '#b1a8a4']) {
   return g;
 }
 
+/** needles: what is left standing of the rock where a mountain has split: broad at the foot, where they run into one another,
+ *  thin in the waist, a wider head of harder rock with grass on it that she can hop onto. list: { x, z, r (its head), y (its
+ *  top), lean ([x, z]: how far its foot stands from under its head), seed }; cols: [rock, layers]. Gives back of each { pts, h }: the outline of its head, and
+ *  at(y): its outline there */
+export function needles(S, list, cols) {
+  const g = new THREE.Group();
+  S.root.add(g);
+  // [how far up, how wide]
+  const SHAPE = [
+    [0, 2.5],
+    [0.16, 1.95],
+    [0.34, 1.5],
+    [0.52, 1.12],
+    [0.68, 0.8],
+    [0.8, 0.7],
+    [0.88, 0.94],
+    [0.94, 1.04],
+    [1, 1]
+  ];
+  return list.map(({ x, z, r, y, lean = [0, 0], seed }) => {
+    const R = rng(seed),
+      N = 8,
+      Y0 = -0.9,
+      wob = Array.from({ length: N }, () => 0.86 + R() * 0.28),
+      turn = R() * 6.283,
+      rough = SHAPE.map(() => Array.from({ length: N }, () => 0.95 + R() * 0.1)),
+      point = (j, v, grow = 0) => {
+        let l = 0;
+        while (l < SHAPE.length - 2 && SHAPE[l + 1][0] < v) l++;
+        const k = clamp((v - SHAPE[l][0]) / (SHAPE[l + 1][0] - SHAPE[l][0]), 0, 1),
+          w = (SHAPE[l][1] * rough[l][j % N] * (1 - k) + SHAPE[l + 1][1] * rough[l + 1][j % N] * k) * wob[j % N] * r + grow,
+          a = turn + (j / N) * 6.283;
+        return [x + lean[0] * (1 - v) + Math.cos(a) * w, Y0 + v * (y - Y0), z + lean[1] * (1 - v) + Math.sin(a) * w];
+      },
+      sheet = (rows, col, grow = 0) => {
+        const v = [],
+          uv = [];
+        for (let l = 0; l < rows.length - 1; l++)
+          for (let j = 0; j < N; j++) {
+            const A = point(j, rows[l](j), grow),
+              B = point(j + 1, rows[l](j + 1), grow),
+              C = point(j + 1, rows[l + 1](j + 1), grow),
+              D = point(j, rows[l + 1](j), grow);
+            v.push(...A, ...C, ...B, ...A, ...D, ...C);
+          }
+        for (let k = 0; k < v.length; k += 3) uv.push((v[k] + v[k + 2]) * 0.5, v[k + 1] * 0.5);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        geo.computeVertexNormals();
+        const m = new THREE.Mesh(geo, col);
+        m.castShadow = m.receiveShadow = true;
+        g.add(m);
+      };
+    sheet(SHAPE.map(([v]) => () => v), cols[0]);
+    // layers of other rock round it, as round the ledges
+    for (const v of [0.3, 0.46, 0.63, 0.77, 0.9]) {
+      const a = v + (R() - 0.5) * 0.04,
+        ph = R() * 6.283,
+        at = j => a + 0.01 * Math.sin((j % N) * 1.6 + ph),
+        th = 0.012 + R() * 0.012;
+      sheet([at, j => at(j) + th], cols[1], 0.018);
+    }
+    const at = h => Array.from({ length: N }, (_, j) => (p => [p[0], p[2]])(point(j, (h - Y0) / (y - Y0))));
+    return { pts: at(y), h: y, at };
+  });
+}
+
 /** a water slide: a wooden flume from the mountain's top down into the tarn, water running in it all day. On the top she
  *  sits down in it and off she goes, faster and faster, her unicorn behind her, SPLASH into the water at its end.
  *  path: [x, y, z] each, from its mouth to its end over the water. o: { stand ([x, z] on the top where she steps in), ground
