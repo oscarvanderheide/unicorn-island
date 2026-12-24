@@ -947,12 +947,13 @@ export default {
         root.add(m);
       }
     const theBoat = ferry(S, [
-      { name: 'strand', stand: S.at([JE - 0.3, 0]), moor: S.at([JE + 1.2, 0]) },
+      { name: 'strand', stand: S.at([JE - 0.3, 0]), moor: S.at([JE + 1.2, 0]), long: JE - 0.3 - JX },
       {
         name: 'regenboog',
         // (out past the jetty's end, not under it: Oscar 2026-12-18 "the boat is sort of under the jetty. move it more left")
         stand: S.at([rb[0] + RBJ.x0 + 0.4, rb[1] + (RBJ.z0 + RBJ.z1) / 2]),
         moor: S.at([rb[0] + RBJ.x0 - 1.24, rb[1] + (RBJ.z0 + RBJ.z1) / 2]),
+        long: RBJ.x1 - RBJ.x0 - 0.4,
         low: true,
         open: () => !S.shared.island || S.shared.island.risen()
       }

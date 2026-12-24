@@ -529,6 +529,7 @@ export default {
       step.position.set(46.2, (5.62 + ARCH) / 2, gN(46.2) + 0.05);
       root.add(step);
     }
+    const JETTY = [28.2, 9.9]; // (where its planks leave the shore, running out south-east)
     S.sea({ land: [SAND], wavesUnderLand: true, x0: -34, x1: 92, z0: -52, z1: 38, deep: [230, 180, 0, 0], fine: 1.8 });
 
     // where she can stand: the first floor that holds the spot counts. (Each rock keeps her a step off its face from below:
@@ -546,6 +547,13 @@ export default {
       { notes: TWINKLE, seed: 4800, reach: 1.1, mats: [P('stone'), P('rock')], depth: 0.4, width: 1.1 }
     );
     S.guide((ix, iz, own) => (own ? (gorgeWay.guide(ix, iz) ?? pillarWay.guide(ix, iz)) : null));
+    // (the jetty's planks out over the water, before the stream and the farm's ground: off the land those have no floor, and
+    // the first that holds the spot counts, so she could not walk out to the boat)
+    {
+      const u = Math.SQRT1_2,
+        on = (a, o) => [JETTY[0] + u * (a - o), JETTY[1] + u * (a + o)];
+      S.floor(-0.12, [on(1, -0.6), on(3.2, -0.6), on(3.2, 0.6), on(1, 0.6)]);
+    }
     S.floor(H_GRASS, STREAM).fn = () => null;
     // the mountain's two treats on the way up (peak.js): a rope bridge over the chasm between the first tier's halves, and
     // two rock pillars to hop across between the second's (the floors before the rock's, so they count there)
@@ -1783,7 +1791,7 @@ export default {
       ],
       [...Array.from({ length: 13 }, (_, i) => [i, i + 1]), [4, 14], [12, 15], [13, 15], [15, 16], [16, 17], [17, 18]]
     );
-    jetty(S, 'wei', [28.2, 9.9], [1, 1]); // a rustic jetty in the farm's south-east cove, with a box of flowers: the boat comes in here too (boat.js, jetty.js)
+    jetty(S, 'wei', JETTY, [1, 1]); // a rustic jetty in the farm's south-east cove, with a box of flowers: the boat comes in here too (boat.js, jetty.js)
     // the climb (climbwall.js): four walls of small stones on the rock faces, one up each tier, zigzagging up: the first
     // up the west half's face out of the basin; over the rope bridge to the east half; the second up there; back west over
     // the pillars; the third and the last up to the top and the nest. Up there a tap on anything lower takes her all the

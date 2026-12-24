@@ -10,7 +10,8 @@ import { islets } from './islets.js';
 //   arriving     near any jetty the boat glides in by itself and she steps out on it. Every island but the castle's and
 //                the snow island has one (Oscar: "keep the jetties at the other islands we can then travel by boat"):
 //                the beach, the rainbow island, and the village, the meadow and the forest (jetty.js)
-//   far side     if she stands at the end of a jetty and the boat lies at another, it rows off and comes in to fetch her
+//   far side     if she stands anywhere on a jetty and the boat lies at another, it rows off and comes in to fetch her: at
+//                the beach as soon as it can go, at the other islands once she has been on the candy island
 //   no oars      at first the boat has none (Oscar, 2026-11-29: the story without the hookshot): they lie on the sea's
 //                bottom under the pier (set-duik.js). A tap on the boat then: she walks out, looks in, and thinks of the
 //                oars under the waves. With them found, they lie in the boat and it goes
@@ -137,7 +138,8 @@ export function paperOar() {
 }
 
 /** `ends0`: the beach's and the rainbow island's jetties in the world's measure, each { name, stand: [x, z] where she gets in
- *  and out, moor: [x, z] where the boat lies }; the other islands' come from S.shared.jetties (jetty.js), when they are built */
+ *  and out, moor: [x, z] where the boat lies, long: how far
+ *  its planks run back to the land }; the other islands' come from S.shared.jetties (jetty.js), when they are built */
 export function ferry(S, ends0) {
   const { girl, uni, sfx } = S,
     g = new THREE.Group();
@@ -742,6 +744,20 @@ export function ferry(S, ends0) {
     },
     'boot'
   );
+  // where the boat comes by itself: to the beach as soon as it can go, to the others once she has been thrown up onto the
+  // candy island in this dream (before that the story brings her there over land)
+  const comes = e => (!e.open || e.open()) && (e.name === 'strand' || !!S.gear.island);
+  // does she stand on this jetty, anywhere on its planks?
+  const onPlanks = e => {
+    const [sx, sz] = e.stand,
+      l = Math.hypot(e.moor[0] - sx, e.moor[1] - sz) || 1,
+      ux = (e.moor[0] - sx) / l,
+      uz = (e.moor[1] - sz) / l,
+      dx = girl.x - sx,
+      dz = girl.z - sz,
+      out = dx * ux + dz * uz;
+    return out < 1.2 && out > -(e.long || 1.2) && Math.abs(dz * ux - dx * uz) < 0.8;
+  };
   const outOf = i => {
     const [mx, mz] = ends[i].moor,
       [sx, sz] = ends[i].stand,
@@ -870,12 +886,8 @@ export function ferry(S, ends0) {
       if (!mode && !empty) {
         const d = dock(at);
         place(d.x, d.z, d.a, Math.sin(time * 1.6) * 0.025 - Math.sin(bob * 14) * 0.07 * bob);
-        // she waits at the end of another jetty: the boat rows off out to sea, and comes in to fetch her there
-        const j = !(oarsOk() && knows())
-          ? -1
-          : ends.findIndex(
-              (e, i) => i !== at && (!e.open || e.open()) && Math.hypot(girl.x - e.stand[0], girl.z - e.stand[1]) < 1.2
-            );
+        // she waits on another jetty: the boat rows off out to sea, and comes in to fetch her there
+        const j = !(oarsOk() && knows()) ? -1 : ends.findIndex((e, i) => i !== at && comes(e) && onPlanks(e));
         wait = j >= 0 && !S.playing() ? wait + dt : 0;
         if (j >= 0 && wait > 0.8) {
           empty = true;
@@ -913,7 +925,10 @@ export function ferry(S, ends0) {
             fetchTo = -1;
             remember();
           } // (out of sight, then in from the open sea to her jetty)
-          else empty = false;
+          else {
+            empty = false;
+            sfx.chime();
+          }
         }
       }
       const fl = g.userData.flag;
