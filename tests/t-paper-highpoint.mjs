@@ -88,8 +88,11 @@ export default async function (t) {
       await until(film, q => q.t >= a || !q.film, 40);
       await shot('1-' + String(a).padStart(4, '0') + '-' + name);
     }
-    ok(await until(film, q => !q.film, 20), 'the film ends');
-    await t.sleep(2600);
+    ok(await until(film, q => !q.film && q.train.ph, 20), 'the film ends, the train comes');
+    await t.sleep(5200);
+    await shot('2-train');
+    ok(await until(film, q => !q.train.ph, 60), 'the ride ends');
+    await t.sleep(1600);
     await shot('2-folds');
     ok(await until(cake, q => q.state === 'flat', 20), 'the cake is flat again');
     await t.sleep(1200);

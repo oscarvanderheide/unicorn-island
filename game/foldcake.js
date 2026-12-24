@@ -525,7 +525,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
     floor.off = true;
     downToy.ph = 'fold';
     t = empty ? HOLD - 0.4 : 0;
-    Object.assign(downToy.shot, { span: 17, ly: 2.0 });
+    Object.assign(downToy.shot, { span: 17, ly: empty ? 1.2 : 2.0 });
     riders = empty ? [] : riding();
     for (const q of riders) {
       settle(q.f);

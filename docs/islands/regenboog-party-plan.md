@@ -233,12 +233,23 @@ Each step can be played, and the story can be finished after each one.
    | 52 | the cake folds up under the girls; she walks to the bowl: the helicopter, the thinking, the witch; then it is morning | as it is now | her girl and her sister left of the bowl |
 
    Written roughly (`game/starpull.js` the pull, `game/party.js` lamps, guests, hats, bowl; `mamafly.js` runs it; test
-   `tests/t-paper-highpoint.mjs`); it plays from the bear to the morning. Missing: the drums, the parrot, the cubs and the floss seller among the
-   guests, the bounce off the bear's belly. The bear's secret thoughts wait for the three places they are about (step 5).
+   `tests/t-paper-highpoint.mjs`); it plays from the bear to the morning. The bear's secret thoughts wait for the three places they are about (step 5).
 
    For the story afterwards: the star is worn, the baby has fallen (`babyFell`), the second film sets `sawMama`, and only then does
    the parrot come for the oar.
-4. **The train.**
+4. **The train.** It takes over when the baby has landed in the cream; nothing is saved on the way.
+
+   | When | What happens | The shot | Who is where |
+   | --- | --- | --- | --- |
+   | 0 | a streamer shoots out from the cake's top and is a rail; three macaron carriages pop open on it | wide, cake front | the girls on the top |
+   | 3.4 | they hop in: she in front, her sister behind, balloons in the last one | the same | the baby in the bowl |
+   | 5.4 | down, 28 s: once round the cake, behind the chocolate fall, low through the west wood, past the houses, a plunge into the wrapping machine, out with bows on, along the front of the square. A finger: arms up | goes along with them, looking north | the guests wave |
+   | 33 | they hop off, the wrapped present hops to the bowl, the streamer rolls up behind them | still, the square | in front of the cake |
+   | 37 | the empty cake folds up with a sigh | as step 2 | her sister goes to the baby |
+
+   Written roughly (`game/partytrain.js`, test `tests/t-paper-partytrain.mjs`). The way is one list, `PATH`. The chocolate fall
+   and the wrapping machine are stand-ins until step 5, and like the rail they are only there during the ride. Missing: the
+   baby opening the present (what is in it comes from step 5), the cake staying tall afterwards, the train as a ride for later.
 5. **The sweet works, the cloud wood, the paper works,** one at a time, each with its old things going.
 6. **The bay's cubs, who hides where, the north shore.** Then `independent-playtesting`, with this plan kept away from the player.
 
