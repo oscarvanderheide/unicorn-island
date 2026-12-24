@@ -726,8 +726,8 @@ answer. In the cave, after the egg, the sister goes to a wall with a very rough 
   they are, the mountain only on the meadow's east end. Every line is a groove, shaded at its upper left, lit on its lower
   right lip (`carve`). The baby unicorn is right of the mountains: the girls' own baby (`figures.js`) as a carved outline with a
   dot eye and a smile. Never a dark silhouette with a pale eye: that is creepy.
-- **Faint until they look** (`FAINT`, `light`): in this room the egg is what matters, so the drawing is hardly seen. Only in the
-  film it becomes clear, and the way turns red piece by piece as their eyes go along it, then the egg in the nest, then the
+- **Faint until they look** (`FAINT`, `CLEAR`, `light`): in this room the egg is what matters, so the drawing is hardly seen. Only in the
+  film it becomes clearer, still soft and never bright, and the way turns red piece by piece as their eyes go along it, then the egg in the nest, then the
   baby. After it all fades again. Nothing on it is red or glows at any other time.
 - **The wall** is cut paper: pieces in slightly different sands over its whole width, the drawing on top, thicker plates and a
   brow of rock round it, moss, fallen stones. Not a painted or bumpy rock: that is too realistic for this game.

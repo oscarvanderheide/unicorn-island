@@ -111,8 +111,10 @@ function pigment(seed) {
   return { c, g, line, fill, wear };
 }
 
-// how clearly the drawing is seen while nobody looks at it
-const FAINT = 0.2;
+// how clearly the drawing is seen: while nobody looks at it, while they look, and the red then
+const FAINT = 0.3,
+  CLEAR = 0.62,
+  REDDEST = 0.78;
 const COAL = '#664a30',
   RED = '#e2341c',
   // the shores (the world's own, a little rounder)
@@ -649,13 +651,13 @@ export function mural(wide = 3.875) {
   g.userData.live = true;
   let drawn = false;
   const light = (show, head) => {
-    lines.material.opacity = FAINT + (1 - FAINT) * show;
+    lines.material.opacity = FAINT + (CLEAR - FAINT) * show;
     const c = geo.attributes.color;
     PIECES.forEach((q, i) => {
-      const on = Math.max(0, Math.min(1, (head - q.k) / 0.035)) * show,
+      const on = Math.max(0, Math.min(1, (head - q.k) / 0.035)) * show * REDDEST,
         // (the newest piece shines a moment)
         w = Math.exp(-(((q.k + 0.05 - head) / 0.06) ** 2));
-      for (let j = 0; j < 4; j++) c.setXYZW(i * 4 + j, 0.8 + 0.85 * w, 0.8 + 1.2 * w, 0.8 + 0.8 * w, on);
+      for (let j = 0; j < 4; j++) c.setXYZW(i * 4 + j, 0.8 + 0.35 * w, 0.8 + 0.5 * w, 0.8 + 0.35 * w, on);
     });
     c.needsUpdate = true;
   };
