@@ -54,6 +54,7 @@ import * as LOST from './loststar.js';
 import { CAVE } from './fortune.js';
 import { CHEST } from './beach2.js';
 import eiland from './set-eiland.js';
+import { villageAudio } from './village-audio.js';
 import dorp from './set-dorp.js';
 import bos from './set-bos.js';
 import huis from './set-huis.js';
@@ -1028,7 +1029,7 @@ function buildSet(def) {
     root,
     girl,
     uni,
-    sfx,
+    sfx: s.name === 'dorp' ? villageVoices.effects(sfx) : sfx,
     confetti,
     bitGeo,
     starGeo,
@@ -2576,6 +2577,7 @@ const heartGeo = (() => {
 
 /* ---------------- sound: a few soft synth notes ---------------- */
 let ac = null;
+const villageVoices = villageAudio(() => ac, () => set?.name === 'dorp');
 // the sound is set up on her first touch (that takes a tenth of a second here: in the middle of play it was a hitch)
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => audio(), { once: true, capture: true });
 function audio() {
@@ -3643,6 +3645,7 @@ function approachGift(gift) {
   give(f);
 }
 function tapFigure(f) {
+  villageVoices.interrupt();
   if (f !== girl && !f.thing && offerGift(f)) return; // (what she holds is given to the living only: not to the kite, the can or a basket)
   if (f === uni) {
     // (a moment may want the tap on her for itself: on the candy island, fallen off the cake, she waits for her girl)
@@ -9385,6 +9388,7 @@ function frame(now) {
   }
   if (skyBtn.classList.contains('nudge') !== nudge) skyBtn.classList.toggle('nudge', nudge);
   nudge = false;
+  villageVoices.update(girl, set.figs, playing || through || flight.on || homeTrip || opening?.isConnected);
   photos.show(!!gear.camera);
   // a film, a door or the camera taken away (a new game) shuts the viewfinder
   if (finder && ((playing && playing.cinema && playing !== eyeToy) || through || homeTrip || !gear.camera)) closeEye();

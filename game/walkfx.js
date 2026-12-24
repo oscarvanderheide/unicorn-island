@@ -61,7 +61,10 @@ export function flock(S, kind, spots, area, o = {}) {
               : FR.stand
       );
     // (a pigeon is up the moment it is tapped)
-    f.onTap = () => go(b, S.girl.x, S.girl.z, fly ? 0 : 1);
+    f.onTap = () => {
+      if (kind === 'duif') S.sfx.pigeon?.();
+      go(b, S.girl.x, S.girl.z, fly ? 0 : 1);
+    };
     return b;
   });
   let flights = 0,
