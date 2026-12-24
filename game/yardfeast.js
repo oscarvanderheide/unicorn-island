@@ -6,8 +6,6 @@
 import { THREE, paper, slab } from './kit.js';
 import { bubbleOver } from './bubble.js';
 import { drawCake } from './bakeui.js';
-import { drawPail, drawBasket } from './picnicfood.js';
-import { THINGS } from './things.js';
 import { come, home } from './sister.js';
 
 const WISH = {
@@ -20,27 +18,14 @@ const WISH = {
         layers: [0, 2],
         icing: 0,
         tops: [
-          ['aardbei', 88, 108],
+          ['kers', 88, 108],
           ['kaars', 110, 100],
-          ['aardbei', 132, 108]
+          ['kers', 132, 108]
         ]
       },
       true
     )
 };
-// what he still needs, in his thought: the pail of milk, the basket of strawberries, or both
-const NEED = [
-  ['melk', 'aardbei'],
-  ['melk'],
-  ['aardbei']
-].map(() => ({
-  w: 80,
-  h: 96,
-  draw: g => {
-    g.translate(-20, -16);
-    THINGS.mais.draw(g, 0);
-  }
-}));
 // who sits where (from the table's middle) and from how far out each walks in. Behind the table and at its ends: nothing
 // stands south of the cake, where the camera is
 const SEATS = {
@@ -52,7 +37,7 @@ const SEATS = {
   ],
   sheep: [
     [-2.8, 0.5, -2.6, 0.3],
-    [-3.9, -0.7, -2.0, -0.2],
+    [-2.2, -1.25, -1.6, -0.5],
     [-2.4, 1.2, -2.4, 0.8]
   ],
   // (the cows behind the flute player: the paddock's fence is close on that side)
@@ -61,8 +46,8 @@ const SEATS = {
   others: [
     [2.4, -0.9, 1.2, -1.0],
     [2.8, 0.2, 1.0, -0.5],
-    [2.1, 1.2, 1.0, 0.8],
-    [1.4, 1.9, 0.8, 1.0]
+    [2.1, 1.2, -0.5, 1.3],
+    [1.4, 1.9, -1.2, 0.2]
   ]
 };
 
@@ -95,8 +80,7 @@ export function yardFeast(S, o) {
   box(tx, tz, 2.2, 0.9, top, 0.02, red);
   box(tx, tz, 2.1, 0.78, top + 0.006, 0.012, cloth);
   for (const dx of [-0.8, 0, 0.8]) S.solid({ x: tx + dx, z: tz, r: 0.48 });
-  const fed = () => S.gear.melk && S.gear.aardbei;
-  o.bake.serve([wx, top + 0.01, wz + 0.1], () => !S.gear.picnic && fed() && start());
+  o.bake.serve([wx, top + 0.01, wz + 0.1], () => !S.gear.picnic && start());
 
   const wish = bubbleOver(S, 'bakker-denkt', WISH, 0, 1.25),
     bk = o.baker.f,
@@ -106,23 +90,12 @@ export function yardFeast(S, o) {
     t = 0,
     phase = null,
     cast = [];
-  const needs = NEED.map((spec, i) => bubbleOver(S, 'bakker-wil' + i, spec, 0, 1.25)),
-    bubbles = [wish, ...needs],
-    ponder = () => {
-      const m = !!S.gear.melk,
-        a = !!S.gear.aardbei,
-        b = m && a ? wish : needs[!m && !a ? 0 : !m ? 1 : 2];
-      for (const q of bubbles) if (q !== b) q.hide();
-      b.show(5, bk, bk.H * 0.7, -1);
-    },
-    hush = () => bubbles.forEach(q => q.hide()),
-    // she brings an ingredient to his table: the same as to him
-    bringing = () => (o.food || []).map(q => q.pail || q.basket).find(q => q.held());
+  const ponder = () => wish.show(5, bk, bk.H * 0.7, -1),
+    hush = () => wish.hide();
   bk.onTap = () => {
     if (S.playing()) return;
     // (with the cake in her hands, a tap on him is a tap on his table)
     if (o.bake.held()) return o.bake.setDown();
-    if (bringing()?.full()) return;
     if (S.gear.picnic) return bun();
     bk.hopV = 2;
     sfx.hop();
@@ -137,8 +110,6 @@ export function yardFeast(S, o) {
     () => {
       if (S.playing()) return;
       if (o.bake.held()) return o.bake.setDown();
-      const q = bringing();
-      if (q) S.walkThen(wx - 0.6, wz + 0.8, () => q.hand() || ponder(), 0.4);
     },
     'tafel'
   );
@@ -249,15 +220,10 @@ export function yardFeast(S, o) {
   };
 
   return {
-    state: () => ({ phase, held: o.bake.held(), thinks: bubbles.some(q => q.on()), done: !!S.gear.picnic }),
-    /** an ingredient arrived: the cake may be waiting on the table already */
-    ready() {
-      if (!S.gear.picnic && fed() && o.bake.state().where === 'table') start();
-      else if (!S.gear.picnic) ponder();
-    },
+    state: () => ({ phase, held: o.bake.held(), thinks: wish.on(), done: !!S.gear.picnic }),
     step(e) {
       const dt = Math.min(e.dt, 0.05);
-      bubbles.forEach(q => q.step(dt));
+      wish.step(dt);
       const d = Math.hypot(girl.x - bk.x, girl.z - bk.z);
       if (!S.gear.picnic && !S.playing() && !o.bake.held() && d < 3.2) {
         if (!near) ponder();

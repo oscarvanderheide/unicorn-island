@@ -35,8 +35,6 @@ export default async function (t) {
     if (p) await t.click(p[0], p[1]);
     return p;
   };
-  // (the baker's milk and strawberries already had: tests/t-paper-food.mjs gets them)
-  await t.ev(`__p.gear({ melk: true, aardbei: true })`);
   await put(21.4, -10.4, 3);
   console.log('at the table', await toy());
   await t.shot('tmp-shots/picnic-1-wish.png');

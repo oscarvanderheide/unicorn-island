@@ -5,8 +5,8 @@
 // { step, state } for the set to step and the tests to ask.
 //   cobs      ripe cobs on stalks at the corn's edges: a tap and she picks one, and whoever she taps next gets it (the
 //             hens, the cow and her calf, the sheep and the rabbits love them: likes.js). On its stalk a cob grows again
-//   bottle    the calf's milk bottle stands beside the path: she takes it, taps the calf, and it drinks it empty,
-//             then gives a jump. A tap on her puts the bottle back by the path
+//   bottle    the calf's milk bottle stands on a little table in the pasture: she takes it, taps the calf or anybody else,
+//             and they drink from it. It is always full. A tap on her puts it back on the table
 //   bale      a round bale on the windy knoll: a push and it rolls down the slope, faster and faster, and stops where the
 //             farm levels out (through the hay heap: a puff of hay). Pushed again on the level it rolls on a little; next
 //             time she comes to the meadow it is back up on the knoll
@@ -14,12 +14,12 @@
 //             the hen stands up clucking; then they gather back. Before she is close, a cluck and a shiver of the stalks
 //   bunny     a rabbit hides in the corn with only its ears up. Walk close and it hops off to its next hiding place, and
 //             the next; the third time it stays, and lets her pat it
-import { THREE, paper } from './kit.js';
+import { THREE, paper, slab } from './kit.js';
 import { ANIMALS } from './animals.js';
 import { ANIMALS2 } from './animals2.js';
 import { THINGS } from './things.js';
 import { mouthAt, kindAt, nameAt } from './likes.js';
-import { E, C, piece, ink, line } from './cut.js';
+import { E, C, P, piece, ink, line } from './cut.js';
 
 const near = (f, girl, r) => Math.hypot(f.x - girl.x, f.z - girl.z) < r;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -170,26 +170,75 @@ export function cobs(S, spots) {
 }
 
 /* ---------------- the milk bottle ---------------- */
-// the churn it is filled from: a grey milk can with a lid, two handles and a tap over the bottle's place
-const CHURN = {
+/** the little wooden table it stands on; gives back how high its top is */
+export function milkTable(S, root, [x, z], y) {
+  const top = y + 0.46,
+    wood = paper('#b98d5e'),
+    plank = paper('#d9ab73'),
+    box = (cx, cz, w, d, y1, h, m) =>
+      root.add(
+        slab(
+          [
+            [cx - w / 2, cz - d / 2],
+            [cx + w / 2, cz - d / 2],
+            [cx + w / 2, cz + d / 2],
+            [cx - w / 2, cz + d / 2]
+          ],
+          y1,
+          h,
+          m,
+          wood
+        )
+      );
+  for (const dx of [-0.46, 0.46]) for (const dz of [-0.13, 0.13]) box(x + dx, z + dz, 0.09, 0.09, top - 0.05, 0.5, wood);
+  box(x, z, 1.2, 0.44, top, 0.07, plank);
+  S.wall(x, z, 0.6, 0.22);
+  return top;
+}
+const HAY = {
   w: 150,
-  h: 200,
+  h: 100,
   frames: 1,
-  size: 0.92,
+  size: 0.62,
   thing: true,
   draw(g) {
-    piece(g, '#8d95a3', C(100, 82, 126, 82, 5), 0.5);
-    piece(g, '#6f7785', C(124, 78, 124, 92, 5), 0.4);
-    piece(g, '#a9b1bd', C(64, 158, 64, 92, 38, 36));
-    piece(g, '#bcc3cd', C(64, 74, 64, 48, 27, 21));
-    piece(g, '#8d95a3', E(64, 30, 27, 9), 0.6);
-    piece(g, '#8d95a3', E(64, 20, 8, 6), 0.4);
-    for (const y of [104, 160]) ink(g, '#8d95a3', C(26, y, 102, y, 3));
-    ink(g, '#dfe4ea', C(42, 150, 42, 100, 4));
-    ink(g, '#fffdf6', E(68, 132, 15, 19));
-    ink(g, '#fffdf6', E(68, 116, 6, 12));
+    piece(g, '#e3c461', E(75, 44, 56, 30));
+    piece(g, '#f0d77a', E(52, 36, 30, 20), 0.5);
+    piece(g, '#e8cc6e', E(98, 38, 28, 18), 0.5);
+    for (const [x, y, a, b] of [
+      [40, 20, 30, 8],
+      [74, 16, 78, 4],
+      [108, 22, 122, 10]
+    ])
+      piece(g, '#cfae4c', C(x, y + 10, a, b, 2.5), 0.3);
+    piece(
+      g,
+      '#b98d5e',
+      P([
+        [14, 48],
+        [136, 48],
+        [122, 84],
+        [28, 84]
+      ])
+    );
+    piece(g, '#8a5a36', C(32, 82, 26, 94, 5), 0.4);
+    piece(g, '#8a5a36', C(118, 82, 124, 94, 5), 0.4);
+    line(g, '#8a5a36', 2.5, [
+      [18, 64],
+      [132, 64]
+    ]);
   }
 };
+/** the cow's hay in its trough: a rustle when tapped */
+export function hayRack(S, at) {
+  const rack = S.figure('hooibak', HAY);
+  [rack.x, rack.z] = S.at(at);
+  S.solid({ x: at[0], z: at[1], r: 0.3 });
+  rack.onTap = () => {
+    rack.hopV = 1.4;
+    S.sfx.rustle();
+  };
+}
 const VOICE = {
   koe: 'moo',
   kalf: 'moo',
@@ -201,51 +250,36 @@ const VOICE = {
   pauw: 'peep',
   konijn: 'squeak'
 };
-const DRINKS = 4;
-/** The bottle by the paddock, first the calf's; Oscar, 2026-12-22: "it would be funny if we could actually feed not only the
- *  baby cow, but all the animals and also all the people". Whoever she taps with it in her hands drinks from it in three
- *  gulps, the milk in the bottle goes down a quarter, and they are left with a milk moustache (and most with a burp). Empty,
- *  it goes back under the churn's tap, where it fills up again.
- *  post: [x, z, y] where it stands; calf: the calf's wanderer (candy.js), which stands still while she has the bottle;
- *  churnAt: [x, z] */
-export function bottle(S, [px, pz, py], calf, churnAt) {
+/** The bottle on its table in the pasture. Whoever she taps with it in her hands drinks from it in three gulps and is left
+ *  with a milk moustache (and most with a burp); she still has it then, for the next one. It is always full. A tap on
+ *  herself puts it back on the table.
+ *  post: [x, z, y] where it stands; calf: the calf's wanderer (candy.js), which stands still while she has the bottle */
+export function bottle(S, [px, pz, py], calf) {
   const { girl, sfx } = S,
     me = {},
     f = S.figure('melkfles', THINGS.melkfles),
-    churn = S.figure('melkbus', CHURN),
     [hx, hz] = S.at([px, pz]);
-  f.thing = churn.thing = true;
-  [churn.x, churn.z] = S.at(churnAt);
-  S.solid({ x: churnAt[0], z: churnAt[1], r: 0.16 });
+  f.thing = true;
   const c = calf.f;
   const way = S.glide();
   let inHand = false;
   let held = false,
-    left = DRINKS,
     drink = null,
     back = null,
-    fill = 0,
     drunk = 0,
     wanted = null,
     wait = 0;
   const wet = []; // milk moustaches: { m, f, t }
-  // the milk out of the tap
-  const jet = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1, 0.02), paper('#fffdf6'));
-  jet.userData.live = true;
-  jet.visible = false;
-  S.root.add(jet);
-  f.act = () => f.setFrame(DRINKS - left);
   const rest = () => {
     f.x = hx;
     f.z = hz;
     f.floatY = f.y = py;
     f.lean = 0;
     f.face = 1;
-    f.with = churn;
-    if (left < DRINKS) fill = 0.01;
+    f.with = null;
   };
   rest();
-  // put down (a tap on her, or something else taken up): it goes back under the tap
+  // put down (a tap on her, or something else taken up): it goes back on the table
   const putBack = () => {
     // (something else taken up while somebody drinks: it goes home when they are done)
     if (drink) return;
@@ -269,9 +303,6 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
       hz,
       () => {
         if (held || drink || back) return;
-        fill = 0;
-        jet.visible = false;
-        if (left < 1) left = DRINKS;
         S.hands.take(me, putBack);
         held = true;
         f.with = girl;
@@ -284,14 +315,14 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
       0.3
     );
   };
-  f.onTap = churn.onTap = take;
+  f.onTap = take;
   const had = c.onGift;
   // (she stands a step from them, room for the bottle between)
-  c.feedAt = () => held && left > 0 && [c.x, c.z];
+  c.feedAt = () => held && [c.x, c.z];
   c.onGift = kind => kind === 'melkfles' || (had ? had(kind) : false);
   S.offer(
     who => {
-      if (!held || left < 1 || !who.mesh) return false;
+      if (!held || !who.mesh) return false;
       drink = { f: who, t: 0, gulps: 0, from: [f.x, f.y, f.z] };
       held = false;
       wanted = null;
@@ -304,18 +335,10 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
     },
     who => {
       if (!held || S.playing()) return null;
-      if (left < 1) {
-        // (empty: the churn gives a hop)
-        if (who) {
-          churn.hopV = 2.4;
-          sfx.peep();
-        }
-        return null;
-      }
       if (who) {
         wanted = who;
         wait = 8;
-        if (!who.feedAt) who.feedAt = () => held && left > 0 && [who.x, who.z];
+        if (!who.feedAt) who.feedAt = () => held && [who.x, who.z];
       }
       return 'melkfles';
     }
@@ -371,7 +394,6 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
       held,
       drinking: drink ? drink.f.name : null,
       drunk,
-      left,
       home: !held && !drink && !back,
       wet: wet.map(q => q.f.name)
     }),
@@ -382,22 +404,6 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
         q.f.mesh.remove(q.m);
         q.m.children.forEach(d => d.geometry.dispose());
         wet.splice(i, 1);
-      }
-      if (fill > 0) {
-        // under the tap: a white stream, and the milk rises
-        const k = Math.floor((fill += dt) / 0.45);
-        if (left < Math.min(DRINKS, k)) {
-          left++;
-          sfx.gulp();
-        }
-        jet.visible = left < DRINKS;
-        jet.position.set(px, py + 0.5, pz + 0.03);
-        jet.scale.y = 0.14;
-        if (left >= DRINKS) {
-          fill = 0;
-          f.hopV = 1.6;
-          sfx.chime();
-        }
       }
       if (!held) inHand = false;
       if (held) {
@@ -439,7 +445,6 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
         if (drink.t > 0.6 + drink.gulps * 0.8 && drink.gulps < 3) {
           drink.gulps++;
           sfx.gulp();
-          if (drink.gulps === 2) left--;
         }
         if (drink.t > 3) {
           const was = drink.with;
@@ -458,7 +463,7 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
           }
         }
       } else if (back) {
-        // back under the tap in a little arc
+        // back on the table in a little arc
         back.t += dt;
         const k = Math.min(1, back.t / 0.7);
         f.x = back.x + (hx - back.x) * k;
