@@ -1,6 +1,6 @@
 // The lane of sleeping pines, from the harpist's glade to the old beech's clearing. His tune opens the way
-// (boswake.js), but it wakes none of them: nine pairs sleep bowed over the way, the first at the glade's way out, close
-// enough to make one long roof. Each stands up only when the girls are right before it, with the next notes of his tune and
+// (boswake.js), but it wakes none of them: eighteen sleep bowed over the way from the glade's way out, left and
+// right in turn like the teeth of a zip, close enough to make one long roof. Each stands up only when the girls are right before it, with the next notes of his tune and
 // its bluebells opening beside it, and the last finishes the tune where the clearing opens. They stay up for good, kept pair by pair in the save (gear.forestLane), so stopping halfway loses nothing.
 // Her sister walks along behind her, and at the end runs ahead to the beech.
 // The camera follows the way's own bends: on the first walk low and close behind them, looking up at the trees; once all
@@ -21,7 +21,7 @@ const FIRST = { fx: 1, fz: 1, lag: 1, span: 6.1, tall: 5, rise: 0.17, riseTall: 
 
 // how far the pines stand from the way's middle: their crowns just meet over it, and awake they leave the view open
 const WIDE = 1.5,
-  PAIRS = 9,
+  PAIRS = 18,
   // how close she comes before a pair stands up
   NEAR = 1.25;
 /** the lane along `line` (the set's measure), from `s0` steps along it (the first pair) to `s1` (the clearing's edge):
@@ -59,20 +59,15 @@ export function lanePath(line, s0, s1) {
     }
     return best;
   };
+  // (one tree at a time, left and right in turn, as the teeth of a zip)
   const pairs = Array.from({ length: PAIRS }, (_, k) => {
     const s = s0 + ((s1 - 1.1 - s0) * k) / (PAIRS - 1),
       p = at(s),
       q = at(s - 0.4),
       l = Math.hypot(p[0] - q[0], p[1] - q[1]),
-      d = [(p[0] - q[0]) / l, (p[1] - q[1]) / l];
-    // (one a little further along than the other, so their crowns lie one over the other)
-    return {
-      s,
-      trees: [-1, 1].map((side, i) => [
-        p[0] - d[1] * WIDE * side + d[0] * 0.3 * i,
-        p[1] + d[0] * WIDE * side + d[1] * 0.3 * i
-      ])
-    };
+      d = [(p[0] - q[0]) / l, (p[1] - q[1]) / l],
+      side = k % 2 ? 1 : -1;
+    return { s, trees: [[p[0] - d[1] * WIDE * side, p[1] + d[0] * WIDE * side]] };
   });
   // once they stand she is looked down on from behind, and along a bend a pine came between: for every bit of the way the
   // look nearest to along it that no pine of the lane stands in, smoothed so the camera glides
@@ -112,7 +107,7 @@ export function lanePath(line, s0, s1) {
 }
 
 // what each pair sounds as it stands up: his tune (boswake.js), a few notes further every time
-const TUNE = ['G4 B4', 'D5', 'G5', 'D5', 'B4 D5', 'G4 B4', 'D5 E5', 'D5', 'G5:2 D5 B4 G4:2'];
+const TUNE = ['G4', 'B4', 'D5', 'B4', 'G5', 'D5', 'E5', 'B4', 'D5', 'G4', 'B4', 'D5', 'E5', 'G5', 'D5', 'B4', 'D5', 'G5:2 D5 B4 G4:2'];
 
 /** o: { path (lanePath), spec (the sleeping pine's drawing), ground(x, z), gateOpen(): his tune has opened the way,
  *  opened(i): a pair stands up (its bluebells), arrive(): her sister runs ahead to the beech } */
@@ -147,13 +142,14 @@ export function sleepLane(S, o) {
       return t;
     });
     // each bows over the way, towards the other: which is on the left as the lane is looked along
-    const [a, b] = q.trees,
-      left = (a.x - b.x) * Math.cos(yaw) - (a.z - b.z) * Math.sin(yaw) < 0;
+    const [a] = q.trees,
+      p = path.at(s),
+      left = (a.x - p[0]) * Math.cos(yaw) - (a.z - p[1]) * Math.sin(yaw) < 0;
     a.f.face = left ? 1 : -1;
-    b.f.face = -a.f.face;
-    b.f.with = a.f;
     return q;
   });
+  // (their crowns meet over the way: one drawing against the next, meant)
+  pairs.forEach((q, i) => i && (q.trees[0].f.with = pairs[i - 1].trees[0].f));
   const stand = (q, up) => {
     q.state = up ? 'awake' : 'asleep';
     for (const t of q.trees) {
@@ -227,8 +223,8 @@ export function sleepLane(S, o) {
   return {
     /** is pair i up (or standing up) */
     up: i => pairs[i].state !== 'asleep',
-    /** the first pair's two pines, at the glade's way out */
-    gate: pairs[0].trees,
+    /** the first two pines, at the glade's way out */
+    gate: [pairs[0].trees[0], pairs[1].trees[0]],
     done,
     lay,
     wakeAll() {

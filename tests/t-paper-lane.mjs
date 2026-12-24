@@ -21,18 +21,18 @@ export default async function (t) {
   assert(await until("!!window.__p && !!__p.toy('boswakker')", 20));
   await t.sleep(1500);
   const pl = await t.ev(`__p.places('bos')`);
-  assert.equal(await up(), '000000000', 'all of them sleep, the first pair too');
+  assert.equal(await up(), '0'.repeat(18), 'all of them sleep, the first pair too');
   await t.ev(`__p.walkTo(5.7, -35.9)`);
   await t.sleep(6000);
   const half = await up();
-  assert(half[0] === '1' && half[8] === '0', 'halfway: some stand ' + half);
+  assert(half[0] === '1' && half[17] === '0', 'halfway: some stand ' + half);
   assert((await t.ev("__p.toy('boswakker')")).lane.sister, 'her sister walks along');
   await t.ev('location.reload()');
   await t.sleep(1500);
   assert(await until("!!window.__p && !!__p.toy('boswakker')", 20));
   await t.sleep(2000);
   const kept = await up();
-  assert(kept[0] === '1' && kept[8] === '0', 'after a reload the same stand ' + kept);
+  assert(kept[0] === '1' && kept[17] === '0', 'after a reload the same stand ' + kept);
   // back into the glade: her sister goes home
   await t.ev(`__p.walkTo(${pl.start})`);
   await t.sleep(9000);
@@ -51,12 +51,12 @@ export default async function (t) {
     console.log('tap', taps + 1, JSON.stringify((await girl()).slice(0, 2)), await up());
   }
   assert(taps <= 7, taps + ' taps through the lane');
-  assert.equal(await up(), '111111111', 'no way round the sleepers');
+  assert.equal(await up(), '1'.repeat(18), 'no way round the sleepers');
   await t.ev(`__p.walkTo(${pl.crossing})`);
   assert(await until("__p.toy('verstoppertje').mode === 'again'", 40), 'at the end her sister runs ahead to the beech');
   await until("!__p.info().girl.walking", 8);
   await t.sleep(5000);
-  assert.equal(await up(), '111111111', 'all of them stand');
+  assert.equal(await up(), '1'.repeat(18), 'all of them stand');
   await t.shot('tmp-shots/lane-beech.png');
   await t.ev("__p.tap('beuk')");
   assert(await until("__p.toy('verstoppertje').mode === 'count'", 10), 'and a tap on the beech starts hide and seek');

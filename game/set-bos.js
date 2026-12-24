@@ -1303,7 +1303,7 @@ export default {
       }
       const room4 = ([x, z]) => Math.min(...lens.map(q => Math.hypot(q[0] - x, q[1] - z)));
       for (let k = 0; k < 6; k++) {
-        let s = (LANE.pairs[k].s + LANE.pairs[k + 1].s) / 2 + 0.15;
+        let s = (LANE.pairs[3 * k].s + LANE.pairs[3 * k + 1].s) / 2;
         for (let i = 0; i < OUT.length - 1; i++) {
           const [a, b2] = [OUT[i], OUT[i + 1]],
             l = Math.hypot(b2[0] - a[0], b2[1] - a[1]);

@@ -20,8 +20,8 @@ Bubble = what is in the thought bubble.
 1. **The forest asleep.** She comes into a closed glade. Two birches bend over the only way out, asleep. The harpist's harp has
    lost its strings. *Bubble, the harpist (when she comes to him or taps him): his harp whole again.* She plays the five
    coloured toadstools of the ring, each gives a string, and he plays. His
-   music opens the way but wakes no tree: the first two only stir. From there to the beech runs a **lane of nine sleeping pairs**
-   (`boslane.js`), so close that they make one roof. Each, the first too, sleeps until the girls are right before it, then stands up with
+   music opens the way but wakes no tree: the first two only stir. From there to the beech runs a **lane of eighteen sleeping pines**
+   (`boslane.js`), left and right in turn like the teeth of a zip, so close that they make one roof. Each, the first too, sleeps until the girls are right before it, then stands up with
    the next notes of his tune and its bluebells, and the last one opens on the clearing. Her sister walks along and runs ahead
    to the beech at the end. It happens once; what stands stays up, saved pair by pair. The camera looks along the way: low and
    close behind them the first time, higher from the same side ever after, both ways, and never with a pine before her.

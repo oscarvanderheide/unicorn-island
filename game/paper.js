@@ -7715,7 +7715,7 @@ const STORY_POINTS = [
       ['The drawbridge: the keeper lets her', { stage: 'zoek', gear: { sawCave: true }, at: ['dorp', 'gate'] }],
       ['The forest asleep: the harpist', { stage: 'zoek', at: ['bos', 'start'] }],
       ['The lane of sleeping trees', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'lane'] }],
-      ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true, forestLane: [0, 1, 2, 3, 4, 5, 6, 7, 8] }, at: ['bos', 'crossing'] }],
+      ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true, forestLane: [...Array(18).keys()] }, at: ['bos', 'crossing'] }],
       [
         'The cave, its three puzzles solved: to the egg',
         { stage: 'zoek', gear: { forestAwake: true }, open: 'hol', at: ['hol', 'three'] }
