@@ -68,8 +68,9 @@ balloons, present }` and `gear.partyDone`. What she made is kept too, so it can 
 paper, what she wrapped. A new dream clears all of it, as it clears the star.
 
 1. **The bay.** Boat, rings, eruption, the landing on the rainbow, the parrot, the three cubs: as now. Each cub is busy with the
-   party: one tangled in bunting, one with four hats over its eyes, one asleep on a balloon that sinks and rises as it breathes.
-   When the third is home the bear family hides hats and bunting behind their backs and smiles as if nothing is going on. The doors
+   party: one tangled in bunting, one with four hats over its eyes, one asleep on a balloon that sinks and rises as it breathes. Found,
+   each stands there a moment with its thing, and the first two run home with it. When the third is home the hats go behind the mint cub's
+   back and the bunting behind the big bear's, both much too large to hide, and they smile as if nothing is going on. The doors
    open.
 2. **The square, half ready.** Bunting up on one side only, a ladder, the party table with three empty places and three small hats, one
    with a hole for a horn. In the middle a low round stage: the cake folded flat, its top a plain party floor she can walk on. A tap
