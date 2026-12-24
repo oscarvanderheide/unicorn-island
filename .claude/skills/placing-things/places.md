@@ -1,7 +1,7 @@
 # How real places are organised
 
-For each: what drives the layout, what goes next to what, and what looks wrong. Written by Claude from how such places
-usually work, not by Oscar; change what does not fit. Use the logic, not the list: a place needs only the few things that
+For each: what drives the layout, what goes next to what, and what looks wrong. Written from how such places usually
+work; change what does not fit. Use the logic, not the list: a place needs only the few things that
 tell its story.
 
 ## Vegetable garden

@@ -7,7 +7,7 @@ description: Use when designing or changing a hands-on toy such as gears, water,
 
 This is about toys with working parts. Whether it is fun at all, and simple enough, comes first: `open-ended-play`.
 
-Identify the part of the toy Oscar wants her to control. Preserve it. If the promised interaction proves impractical, show the limitation and discuss alternatives before reducing it to a tap sequence or a film.
+Identify the part of the toy she is meant to control. Preserve it. If the promised interaction proves impractical, show the limitation and discuss alternatives before reducing it to a tap sequence or a film.
 
 ## Make the smallest working toy first
 
@@ -23,4 +23,4 @@ Write down one finger action, what changes while the finger moves, what continue
 
 ## Evidence before polish
 
-At phone size capture the initial, partial, reversed and successful arrangements. Watch movement between them, including the finger release. Check that she can see the effect with sound off, the camera stays readable, and her sister and unicorn keep clear. Try an unplanned use after success. Report what actually worked, what got stuck and what remains untested. Use paper-look for the finished setting.
+How much of this you run is in the skill `testing`; mostly one run with these pictures. At phone size capture the initial, partial, reversed and successful arrangements. Watch movement between them, including the finger release. Check that she can see the effect with sound off, the camera stays readable, and her sister and unicorn keep clear. Try an unplanned use after success. Report what actually worked, what got stuck and what remains untested. 

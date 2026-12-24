@@ -8,17 +8,16 @@ description: Use when designing or changing something that is there just to play
 Besides the story the girls are supposed to simply have fun, be curious, and be rewarded for it with something funny, pretty or odd.
 This is half the game, not decoration. Nothing here is needed for the story, nothing is counted, nothing is ever finished.
 
-## What Oscar said worked, and what did not
+## What worked, and what did not
 
-- **Leaf piles you run through:** "you hardly have to do anything for it. It gives a nice effect" (translated). Still the
-  measure for small things.
-- **Throwing things in the brook:** "great idea". One action, an answer at once, and every new thing you throw in makes you wonder what
+- **Leaf piles you run through:** she hardly has to do anything for it, and it gives a lovely effect. The measure for
+  small things.
+- **Throwing things in the brook:** one action, an answer at once, and every new thing you throw in makes you wonder what
   that one will do. Even the sheep.
 - **The giant** in the meadow: nose, belly, toes, each something else, and a secret that wakes him.
-- **A mud kitchen with a basket, a bowl and an order to do things in:** "not really feeling the open endedness. feels very arranged and
-  difficult for girls to understand." *A chain of steps is a recipe, not play.*
-- **A juice machine full of moving parts:** "way too busy, almost like im watching cocomelon"; "really hard to see wtf is going on".
-- **Three things to tap that each hop:** "low effort".
+- **A mud kitchen with a basket, a bowl and an order to do things in:** too arranged, and hard for the girls to understand. *A chain of steps is a recipe, not play.*
+- **A juice machine full of moving parts:** far too busy; nobody could see what was going on.
+- **Three things to tap that each hop:** filler.
 
 ## What makes it good
 
@@ -59,10 +58,11 @@ Write down, a line each: what she sees that makes her want to touch it; the one 
 gets and what the seven-year-old gets; what there is on the third visit. If the "what ifs" are hard to find, it is an effect, not a toy: make it a
 small one, or leave it out.
 
-If the toy is new and big, first make the action by itself, playable, without decoration, and let Oscar try it. He judges by feel ("fun but
-it feels kinda slow"), which no drawing shows.
+If the toy is new and big, first make the action by itself, playable, without decoration, and let the owner try it. Whether it feels fun, or slow, no drawing shows.
 
 ## Check it
+
+How much of this you run is in the skill `testing`; the rest you think through.
 
 - Tap it ten times like a four-year-old. Is the tenth still nice?
 - Do it in the wrong order, half, with both hands full, and walk off in the middle.

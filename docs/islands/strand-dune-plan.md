@@ -1,18 +1,16 @@
 # The west dune and the fishing pier
 
-**Since 2026-12-24** the way climbs towards the open sea. Oscar did not want the camera to "sort of rotate all around us"; the
-climb "really close behind us" and a bit tired; at the top "this beautiful, amazing view of the sea" that gives calm, with
-"dune on both left and right side" and the waves never "from the side". And no "double stairs on the dune. we need to extend
-the jetty and come up from the other side" (a first version climbed west from x -13.4, beside the stair down).
+**Since 2026-12-24** the way climbs towards the open sea. The camera does not turn round her; it stays close behind on the
+climb, and she gets a bit tired; at the top a wide view of the sea that gives calm, dune on both sides and the waves never from the side. No two stairs on the dune: the jetty is longer and she comes up from the other side (a first version climbed west from x -13.4, beside the stair down).
 
 - **The way:** the jetty runs on to x -28.4 (the fisherwoman at its end, as before); at x -24.5 (`XT`) one stair climbs south in a
   hollow between two shoulders of sand to the first top (place `view`), from where only sea shows, no island. Then nearly
   level boards east along the crossing to the lookout, and the stair down to the beach. From the beach only that one shows.
-- Claude read "the other side" as the north-west, looking south. Straight up from the west, looking east, she would see the bar and the
-  lighthouse first. Oscar was told and can still choose that.
+- "The other side" is the north-west, looking south. Straight up from the west, looking east, she would see the bar and the
+  lighthouse first. That can still be chosen.
 - **The dune:** the old ridge as it was, and a west part (`west`, `rim`, `D2` in set-strand.js); the island's sand goes out to x -29.5.
-- **The way on, left out of the ocean view.** Oscar (2026-12-24) loves the walk up, the look at the sea, and then the reveal of the busy
-  beach, but "it might be a little bit difficult for my kids to see that they need to walk left". So the left shoulder slopes down before the
+- **The way on, left out of the ocean view.** The walk up, the look at the sea and then the reveal of the busy beach work, but it must
+  be clear to the girls that they go left. So the left shoulder slopes down before the
   crossing and has no marram there: its boards and rails show from the first top. The dune on the left is a round top *behind* the boards
   (`hump`). And once she has her breath back and has looked for a few seconds, one of the four gulls lands on the rail to the left, hops one
   post further, and flies off (`guide`, toy `wijzer`); again some 11 seconds later. A tap on it there takes her to the lookout. The camera does nothing.
@@ -30,7 +28,7 @@ the jetty and come up from the other side" (a first version climbed west from x 
 
 The map and the notes below are of 2026-12-20; the jetty's west and south parts in them are no longer there.
 
-Oscar's revision on 2026-12-20 replaces the first layout below. The sand now reaches west under a continuous ridge.
+The revision of 2026-12-20 replaces the first layout below. The sand now reaches west under a continuous ridge.
 One smooth sand hill runs from the north shore to the south shore, with marram on both sides of the crossing.
 
 ```
@@ -59,12 +57,11 @@ Check with `tests/t-paper-dune.mjs` (screen taps both ways), `tests/t-paper-boar
 
 ## First layout, superseded
 
-Oscar, 2026-12-19, going to bed: "for the beach area ... some more walking on jetty like wooden structed after the jump
-would be ok. we could see characters fishing and things like that. then the feeling of walking over a dune and finally
-seeing the see is always magical irl and mmaybe we can reproduce somethign like that with nice camera angles."
+After the jump some more walking on a wooden jetty, with characters fishing. Then the feeling of walking over a dune
+and finally seeing the sea, which is always magical, made with good camera angles.
 
 Built overnight as a first version on main (test address), from `.claude/skills/island-design` and the way the forest and
-the candy island were redone. **Everything here is Claude's reading of that message, for Oscar to change.** The rest of the
+the candy island were redone. **Everything here is Claude's reading of that, and easy to change.** The rest of the
 beach (the sand, the gull's buckets, the castle, the pier, the bay, the boat) is as it was; see `strand.md` for it.
 
 ![the beach from above, with the jetty and the big dune](strand-dune-map.jpg)
@@ -136,7 +133,7 @@ All turning shots have `hold: true`, so on the arrow keys "up" keeps meaning wha
   `t-paper-characters`), the sounds by ear, how the leap over the gap reads from behind, the rest of the beach's place
   shots (`/paper-look strand`).
 
-## Questions for Oscar
+## Open questions
 
 1. **The turn.** Is the camera from behind (looking south) on the bridge and the jetty, swinging round on the way down
    the dune, a good trade for the reveal? Or only turn it at the lookout, and keep the bridge looking north as before?

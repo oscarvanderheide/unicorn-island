@@ -2,9 +2,9 @@
 
 How the world looks: every island its own, how things are planted, what is a flat card and what is folded card. Read with `docs/STYLE.md` before drawing.
 
-## Every island its own (Oscar, 2026-11-27)
+## Every island its own
 
-"all the areas need to feel unique. now i see like all the same elements like the flowers and mills and grass tufts everywhere. that doesnt make it feel like exploring a new area." So: **nothing grows or stands on two islands.** A shared maker is fine for how a thing works, not for how an island looks. What each has (`flora.js` holds everything that is not the village's):
+Every area has to feel unique: the same flowers, mills and grass tufts everywhere do not feel like exploring a new place. So: **nothing grows or stands on two islands.** A shared maker is fine for how a thing works, not for how an island looks. What each has (`flora.js` holds everything that is not the village's):
 
 (Brought up to date 2026-12-24 from the islands' pages.)
 
@@ -20,9 +20,9 @@ How the world looks: every island its own, how things are planted, what is a fla
 
 Still shared and to be judged: the bench (village, meadow, beach), the lantern (village, meadow), the plank bridges, picking flowers (village, forest, meadow).
 
-## How things are planted (Oscar, 2026-11-27)
+## How things are planted
 
-"the filling of the grass with things like flowers and whatnot feels very messy ... without the flowers and the tufts it feels empty. but now its just like objects randomly scattered throughout the grass fields." Tried on the meadow first (`set-wei.js`, "planting, composed"); he said "MUCH better do it for all", and every island is planted this way now. The helpers are `findSpots`, `inOval` and `plantAt` in `flora.js`.
+Without flowers and tufts the grass feels empty, but strewn over it at random they are a mess. The answer below was tried on the meadow first (`set-wei.js`, "planting, composed"); every island is planted this way now. The helpers are `findSpots`, `inOval` and `plantAt` in `flora.js`.
 
 Where the idea comes from: the remake of Link's Awakening (a toy diorama with soft focus, as ours is: flowers stand in small tidy groups on plain ground), Animal Crossing (flowers in beds and clusters, the ground itself carries the pattern), garden design in drifts (one plant per drift, as Piet Oudolf plants), and model railways (grass and flowers gather at the foot of things; bare ground between). Lumino City itself leaves most of its ground plain card.
 

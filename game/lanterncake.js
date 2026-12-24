@@ -1,11 +1,11 @@
-// The folding cake (docs/islands/regenboog-party-plan.md): four tiers of folded paper, like a paper lantern. Made to move into
-// the game as it is: it only builds and poses itself, whoever holds it decides when.
+// The folding cake (docs/islands/regenboog-party-plan.md): four tiers of folded paper, like a paper lantern. It only builds
+// and poses itself; foldcake.js decides when (and tests/islands/tries/cake.js, the try it was made in).
 //   the fold is real: every side is a strip of card folded back and forth in FOLDS pleats that keep their length. Low, the pleats
 //   lie flat and stick inwards; pulled up they straighten, so the side gets smoother as it gets higher.
 //   cake.pose(ks, lean): ks = how open each tier is (0 flat .. 1 full, a bit more when it overshoots), lean in radians
-import { THREE, paper, slab, card, circlePts, whiteEdge, paperBump } from '../../../game/kit.js';
-import { cutout, E, piece, ink } from '../../../game/cut.js';
-import { PAPER } from '../../../game/kit.js';
+import { THREE, paper, slab, card, circlePts, whiteEdge, paperBump } from './kit.js';
+import { cutout, E, piece, ink } from './cut.js';
+import { PAPER } from './kit.js';
 
 export const TIERS = [
   { r: 3.7, h: 1.95, a: '#ee9db3', b: '#e283a0', ice: '#fffaf2', doors: 7 },
@@ -80,6 +80,8 @@ function pleats(t) {
   const m = new THREE.Mesh(geo, mat);
   m.castShadow = m.receiveShadow = true;
   m.frustumCulled = false;
+  // (a finger is asked against its full height: its points move, and the ball round them is worked out only once)
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, t.h / 2, 0), Math.hypot(t.r, t.h) * 1.1);
   const L = (t.h / rows) * 1.035;
   return {
     m,

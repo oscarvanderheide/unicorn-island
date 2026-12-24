@@ -1,24 +1,24 @@
 # The beach: one wide lagoon, and the sand above it (a plan, 2026-12-22)
 
-**Oscar said "Start building" (2026-12-22). Built that day:** the lagoon, the slope, the swimming, the raft, the jetty with Ko's landing, the
+**Built on 2026-12-22:** the lagoon, the slope, the swimming, the raft, the jetty with Ko's landing, the
 paths, one music at the bar, towels, the castle's first tower, the birdwatcher's move, the chart. The toddler, the sandals and flippers, the cool box and
 Ko's fish bucket followed the same day (`beachkit.js`, test `t-paper-toddler`). On 2026-12-23 the father
 ([the sheet](strand-family.jpg)) and his sock: until he has it, it is in one dug hole in three and surely in the fourth; she carries it to him,
-a crab shoots out of it, and he keeps it on (`gear.paSok` in the save; test `t-paper-father`). The pictures below show the mock-up. What is Oscar's and what is Claude's is listed below.
+a crab shoots out of it, and he keeps it on (`gear.paSok` in the save; test `t-paper-father`). The pictures below show the mock-up. What was asked for and what is Claude's is listed below.
 
 ![the plan on the map, with pictures from the mock-up](strand-sand-plan.jpg)
 
 ![the crawl, tried out](strand-swim-try.gif)
 
-## Oscar's words (2026-12-22)
+## What was asked for
 
-- "the wet sand only makes sense when its sort of close to the lagoon. the lagoon i think should be much wider. the swimming should be
-  a fun activity now its too constrained."
-- "the jetty left of the lagoon could be removed. the jetty where the boat is east of the island could be extended and perhaps branch
-  and we can have the seal with the ball there. then the lagoon can cover like (almost?) the entire south coast line."
-- "to go from sand into water there's a few layers now but maybe we can have it smootth like the hill in meadow. we also need swimming
-  motion in the water"
-- "the paths on the island itself also feel too straight, not natural"
+- Wet sand only close to the lagoon. The lagoon is much wider, so that swimming is fun and not
+  constrained.
+- The jetty left of the lagoon goes. The one with the boat, in the east, is longer and may branch, with the seal and the ball there.
+  Then the lagoon can take almost the whole south coast.
+- From sand into water in one smooth slope, like the meadow's hill, no layers; and a swimming motion in the
+  water.
+- Paths that curve naturally, not straight.
 
 ## The water
 
@@ -64,7 +64,7 @@ crab shoots out of it.
 **Left open, for:** the frisbee (between the way to the water and the towels); the sandpipers (west shore). The **birdwatcher**
 moves from the bench to the dune's foot beside them. The shell heap by the bench goes.
 
-## Claude's own, for Oscar to strike
+## Claude's own, easy to strike
 
 The raft, Ko as keeper of the landing, the stones at the ends, the father and the toddler, whose sock it is, the plank floor, one shared
 song, the sunbather's move. The first version's tide pool and gully are gone: the wet sand is at the lagoon now.

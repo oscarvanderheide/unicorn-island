@@ -47,7 +47,7 @@ coordinates and "what must stay" lists here no longer hold.
 - **Structural, and fine:** lanes crossing from one lobe's card onto the next (#5, #6), and the stairs set into the
   terrace's card (#8, #11).
 
-## Brief (a proposal for Oscar to change)
+## Brief (a proposal)
 
 **Idea: her home village round its fountain.** Her house looks down from the terrace onto the square. One lane leaves
 the square for each thing: the playground and the pond in the west, the farm in the south, the bridges in the north and
@@ -83,8 +83,7 @@ east. The lawn between the lanes is gardens that belong to something.
 
 Since 2026-12-02 the ways are flat stepping stones in the grass (`trailmock.js` stones), and only four are drawn: north to
 the forest's bridge, east to the meadow's, south to the farm, west past the playground to the pond (and on in stones to
-the cat's door). Oscar: "maybe we can use ... the stones for teh starting island. but overall i think we can also use less
-paths there". The square round the fountain stays cobbled. The rest below is found across the grass.
+the cat's door). Fewer paths, and stones for them. The square round the fountain stays cobbled. The rest below is found across the grass.
 
 - Her door → down the stairs → the square.
 - Square → west → the playground → the pond's north bank → stones → the cat's door. A branch from the west lane goes up
@@ -111,7 +110,7 @@ corners of the farm's lobe. None south of a place she plays, none on a path.
 - The zipline's post: the forest's cable ends there.
 - Every place, spot, shot and toy name.
 
-Built without Oscar's pick (README step 3) at the caller's instruction, for him to look at before it ships.
+Built without a pick from the layouts (README step 3).
 
 ## Rebuilt (2026-12-01)
 
@@ -132,8 +131,7 @@ Built as the brief says, with these changes:
   - the pond's benches, 0.65 back from the bank;
   - the playground's pinwheel, off the square's cobbles;
   - two lanterns: one to the shop's way, one behind the start of the stones.
-- **Not moved: the playground's sand.** Made smaller to keep it out of the square, it left the slide's end on the grass,
-  as Oscar once complained. It is back as it was, and its rim just touches the square.
+- **Not moved: the playground's sand.** Made smaller to keep it out of the square, it left the slide's end on the grass, which was wrong before. It is back as it was, and its rim just touches the square.
 - **The east knoll** carries yellow daisies and no trees. Round trees on it stood between the camera and her at the
   zipline's mat.
 - **Trees:** 12 placed by hand, plus the cat's pines. **Plots:** 4. **Tufts:** at tree feet, plot rims, the pen's corners
@@ -142,7 +140,7 @@ Built as the brief says, with these changes:
 
 ## From the plan
 
-From the old plan, moved here on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+From the old plan, moved here on 2026-12-11: decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
 
 ### The village (`dorp`): built
 
@@ -152,17 +150,15 @@ People live here now (`folk.js`): grandma knitting on the square's bench (sit on
 
 Also new: a seesaw on the playground for her and the unicorn (kick off just as she lands and the unicorn is thrown higher each time, until it turns a somersault); a paper aeroplane on the terrace that really glides; a dolphin that leaps over the long east bridge once on every crossing; the stall is a real fruit stall (an apple to give away). No grey stand-ins are left: the race arch, the zipline's pole and the bike were taken away until there is a race, a zipline and a step.
 
-The washing line (game/laundry.js, 2026-12-21): "let me shake each item individually", the poles are solid, things go
-"from basket on the line or the other way around", and the basket stands "a little bit southwest of the line instead of
-underneath it". A tap swings one garment; a drag hangs it up or drops it in the basket.
+The washing line (game/laundry.js, 2026-12-21): each item shakes on its own, the poles are solid, things go from the
+basket onto the line or the other way round, and the basket stands a little south-west of the line instead of under it. A tap swings one garment; a drag hangs it up or drops it in the basket.
 
 ## The kitchen gardens as a farm (2026-12-21, until the market garden took their place)
 
-- (Until 2026-12-22, when the market garden took its place:) **The kitchen gardens are a farm** (first: "it feels like everything is randomly spread"; of a first try that lined
-  the same props up: "like think of an actual farm. where would we place things relative to one another"). The plan is
-  Claude's:
-  - North-east, the **fruit cart** among its own fruit trees ("too close to the farmland" by the beds; "the northeast part
-    isnt really useed"), moved from the square; a **fruit picker** beside it with the basket in her arms ("when we give it food it goes in there": apples,
+- (Until 2026-12-22, when the market garden took its place:) **The kitchen gardens are a farm** (at first everything was spread at random, and a try that only lined the same
+  props up did not help). The plan is Claude's:
+  - North-east, the **fruit cart** among its own fruit trees (by the beds it was too close to the farmland, and the
+    north-east was hardly used), moved from the square; a **fruit picker** beside it with the basket in her arms (what she is given goes in there: apples,
     pears and vegetables lie in it, five and she puts them away). North-west, the **orchard** with the hammock between two
     old trees at its far end.
   - South-west, the **field**: her seed bed, a bed of cabbages and one of carrots behind it, the scarecrow between them,

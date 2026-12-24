@@ -1,6 +1,6 @@
 # Castle Island · The Sleeping Castle
 
-Design brief, 21 December 2026. **Built in the night of 21 to 22 December 2026, on Oscar's word.** What is real, what is missing and what was chosen differently is in the [build log](kasteel-build-log.md). This stays the target. [The existing castle](kasteel.md) records the starting point. Keep the current ending and the girls' game intact.
+Design brief, 21 December 2026. **Built in the night of 21 to 22 December 2026.** What is real, what is missing and what was chosen differently is in the [build log](kasteel-build-log.md). This stays the target. [The existing castle](kasteel.md) records the starting point. Keep the current ending and the girls' game intact.
 
 The last island should feel like a whole adventure before the girls even touch the front door. Aim for 45–75 minutes of first-time exploration including the tower, spread over as many visits as they like. This is an estimate, never a timer. The thing they do first for a small unhappy dragon should be the reason they finally get into a magnificent castle.
 
@@ -8,7 +8,7 @@ The last island should feel like a whole adventure before the girls even touch t
 
 Read the [game decisions](../GAME.md), [story](../plan/story.md), [map guide](README.md) and [island-design](../../.claude/skills/island-design/SKILL.md). Use [adventure-progression](../../.claude/skills/adventure-progression/SKILL.md) for the map below, [puzzle-design](../../.claude/skills/puzzle-design/SKILL.md) for each challenge and [physical-toy-design](../../.claude/skills/physical-toy-design/SKILL.md) for working toys. Review play with [independent-playtesting](../../.claude/skills/independent-playtesting/SKILL.md) and appearance with [paper-look](../../.claude/skills/paper-look/SKILL.md).
 
-Work one playable piece at a time. If something is too ambitious, show Oscar the specific difficulty and discuss alternatives before cutting a feature or changing how it plays. No silent simplification. In particular, keep the actual steering, working mechanisms, alternative solutions and consequences of wrong ideas. A pretty film of the intended solution would lose the game.
+Work one playable piece at a time. If something is too ambitious, show the owner the specific difficulty and discuss alternatives before cutting a feature or changing how it plays. No silent simplification. In particular, keep the actual steering, working mechanisms, alternative solutions and consequences of wrong ideas. A pretty film of the intended solution would lose the game.
 
 ## One island, seen slowly
 
@@ -170,7 +170,7 @@ Keep the hall unfolding for the feast, the girls, unicorns and witch dancing, th
 
 These are handoff points for later work. Stop at the commissioned piece and report evidence and uncertainties. A plan or sketch is never evidence of working gameplay.
 
-1. **Map and views.** Lay out the whole landscape with simple stand-ins. Show Oscar the scaled map and phone views from the approach, each bend and the summit before detailed art. Confirm the full castle stays hidden until the stairs.
+1. **Map and views.** Lay out the whole landscape with simple stand-ins. Show the owner the scaled map and phone views from the approach, each bend and the summit before detailed art. Confirm the full castle stays hidden until the stairs.
 2. **Routes and flight.** Prove the mist, boundaries, reachable openings and safe returns at every row of the table, including leaving and reloading. Check the neighbouring islands. Show the camera descending through a gap.
 3. **Valley and mill.** Play from a real flight through returning the ball and raising the lantern. Prove the dragon can rejoin after an interruption.
 4. **Lake, then maze.** Test the optional rescue separately. Walk both ways, try to strand the boat and try every maze rotation. Reach the court without rescuing a cygnet.

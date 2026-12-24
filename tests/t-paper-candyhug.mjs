@@ -1,4 +1,4 @@
-// Tap each bear outside the mint-roofed house. A second bear invites the whole family.
+// Tap each bear on the square. A second bear invites the whole family.
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8803}/game/?test`);
@@ -21,12 +21,17 @@ export default async function (t) {
   };
   const st = () => t.ev("__p.toy('koek')");
   for (const [turn, i] of [0, 1, 2, 3, 0].entries()) {
+    // (two of them stand by the party table, the others by the ladder: from where she sees the ones she taps)
+    if (i === 2 || turn === 4) {
+      await t.ev(`__p.placeAt(...__p.places('regenboog').${i === 2 ? 'table' : 'shop'})`);
+      await t.sleep(2500);
+    }
     const s = await st();
     await t.click(...s.family[i]);
     ok(await waitFor(`__p.toy('koek').huggingBear === ${i}`, 10), 'hug bear ' + i);
     await t.sleep(400);
     if (turn === 4) {
-      await t.click(...(await st()).family[3]);
+      await t.click(...(await st()).family[1]);
       ok(await waitFor("__p.toy('koek').huggingBear === 'all'", 3), 'the others join');
       await t.sleep(350);
     }

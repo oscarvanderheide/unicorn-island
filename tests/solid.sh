@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.." || exit 1
 out=$(mktemp -d)
 i=0
 pids=
-parts="dorp,huis,winkel,kat bos,sneeuw,hol,grot,boomhut,blokhut,kersthuis,raket,maan wei,taart kasteel,kasteelzaal,kasteeltoren,schatkamer,kasteeltrap,kasteelpuzzel1,kasteelpuzzel2,kasteelpuzzel3 strand,regenboog,duik,vijverduik,duikboot,diepzee,verkeer,ziekenhuis,mri"
+parts="dorp,huis,winkel,kat bos,sneeuw,hol,grot,boomhut,blokhut,kersthuis,raket,maan wei kasteel,kasteelzaal,kasteeltoren,schatkamer,kasteeltrap,kasteelpuzzel1,kasteelpuzzel2,kasteelpuzzel3 strand,regenboog,duik,vijverduik,duikboot,diepzee,verkeer,ziekenhuis,mri"
 if grep -q '^const PAUSED = true' .claude/tools/roodnoot.mjs || [ "$ROOD" = 0 ]; then
   unset ROOD
   parts=$(echo $parts | tr ' ' ',')

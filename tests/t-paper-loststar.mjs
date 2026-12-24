@@ -109,10 +109,13 @@ export default async function (t) {
   }
 
   if (part === 'cake') {
-    await point('Candy island: the cake is open, the star on its top');
+    await point('Candy island: the town, the doors open');
     ok((await star()) === 'cake', 'the star is on the cake');
-    await t.ev(`__p.placeAt(...__p.places('regenboog').hilltop)`);
+    await t.ev(`__p.placeAt(...__p.places('regenboog').bear)`);
     const s = () => toy('mamavlucht');
+    ok(await until(async () => (await toy('vouwtaart')).found), 'close by the gummy bear: found');
+    await t.ev(`__p.tap('gombeer')`);
+    ok(await until(async () => (await toy('vouwtaart')).state === 'lift'), 'he lifts them on');
     ok(await until(async () => (await s()).film), 'on its top the film begins');
     for (const a of [2.8, 7.5, 12, 15.5, 21, 24, 29, 34]) {
       await until(async () => (await s()).t >= a || !(await s()).film);
@@ -121,6 +124,8 @@ export default async function (t) {
     }
     ok(await until(async () => !(await s()).film && (await s()).fell), 'her baby has leapt and fallen');
     ok((await star()) === 'worn', 'and still wears it');
+    ok(await until(async () => (await toy('vouwtaart')).state === 'flat' && !(await t.ev('__p.info().playing'))), 'the cake is flat again, and she can walk');
+    await shot('down');
   }
 
   if (part === 'tower') {

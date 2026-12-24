@@ -1,6 +1,6 @@
 # How a paper figure is drawn
 
-The rules behind the figures Oscar approved (the sisters in `kids.js`, the unicorns in `figures.js`, the sheep and the duck in `set-eiland.js`). A new figure follows them, so it looks cut by the same pair of scissors.
+The rules behind the approved figures (the sisters in `kids.js`, the unicorns in `figures.js`, the sheep and the duck in `set-eiland.js`). A new figure follows them, so it looks cut by the same pair of scissors.
 
 ## What a figure is
 
@@ -26,7 +26,7 @@ The rules behind the figures Oscar approved (the sisters in `kids.js`, the unico
 
 ## Canvas, facing, size
 
-- **Somebody lying on their back** has their crown away from their feet and their nose to the sky: `headUp()` in `cards4.js`, from the side. A standing head tipped back looks broken (Oscar, 2026-12-22, about the father and the floating grandpa).
+- **Somebody lying on their back** has their crown away from their feet and their nose to the sky: `headUp()` in `cards4.js`, from the side. A standing head tipped back looks broken (as with the father and the floating grandpa).
 - Every figure **faces right**; the world flips it. The feet stand on the bottom of the drawing with about 10 units of margin; leave 10 or more round the whole figure for the backing card.
 - Canvas about 140 to 200 wide. `size` is the figure's height in the world, in steps: Anna is 1.2, Fenna 1.38, the baby unicorn 1.0, the sheep .95, the duck .7. A hen is about .55, a dog .8.
 
@@ -38,4 +38,4 @@ The rules behind the figures Oscar approved (the sisters in `kids.js`, the unico
 
 ## On the sheet
 
-Every figure goes on a sheet (`figures.html`, `animals.html`) at the size it has next to Anna, and Oscar approves it there before it gets a part in the game.
+Every figure goes on a sheet (`figures.html`, `animals.html`) at the size it has next to Anna, and is approved there before it gets a part in the game.

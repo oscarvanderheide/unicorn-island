@@ -2,8 +2,7 @@
 
 ## How it feels
 
-A holiday: Christmas, sheltered in a snowy hollow, with the whole day to play. (Claude's wording; Oscar has not described
-this island yet.) It is a bonus for whoever can fly: no story, nothing to solve.
+A holiday: Christmas, sheltered in a snowy hollow, with the whole day to play. (A first wording, easy to change.) It is a bonus for whoever can fly: no story, nothing to solve.
 
 ## What the girls can do here
 
@@ -56,7 +55,7 @@ been written down yet.
 | Three igloos | (10.2, -7.4) big, (13.7, -4.9), (6.6, -8.6) | the penguins' camp; the mother and chick go in at the big one; place `igloos`; camera `iglo` |
 | Penguins | waddle in (7.6..13.6, -5.2..-3.0), slide onto the pond from (8.2..11.0, -1.6) | belly slides (`penguins`), and one joke each (`snow-jokes.js`); place `penguins` |
 | The frozen pond | (9.6, 1.0), 7 by 4 | gliding (`iceGlide`); place `pond`; camera `ijsbaan` |
-| The snowball yard | trodden round (-8.8, 2.8), the heap (-7.6, 3.6), a fort of six blocks on its south-east; no firs south of it to (-12, 9.8), so none stands between the camera and the heap (Oscar, 2026-12-02: the snowballs were hard to tap behind the trees) | snowballs (`snowballs`); spot `sneeuwhoop`; place `heap`; `t-paper-sisters` stands her at the heap + (1.2, 0.7) |
+| The snowball yard | trodden round (-8.8, 2.8), the heap (-7.6, 3.6), a fort of six blocks on its south-east; no firs south of it to (-12, 9.8), so none stands between the camera and the heap (the snowballs were hard to tap behind the trees) | snowballs (`snowballs`); spot `sneeuwhoop`; place `heap`; `t-paper-sisters` stands her at the heap + (1.2, 0.7) |
 | The snowman | (-11.6, 1.5) | built a ball at a time (`snowman`); spot `sneeuwpop`; place `snowman` |
 | Ways of packed snow | south up to the square; west to Santa's; east to the igloos; south-west to the yard | |
 | Six ice lanterns | along the west and east ways and beside the south way | lit in the evening |
@@ -130,7 +129,7 @@ the reindeer, the igloos, the penguins' area and slide spots, the pond, the heap
 
 ![the snow island from above, rebuilt](sneeuw-map-rebuilt.jpg)
 
-Built as the brief says, not yet seen by Oscar. The map's report is quiet (it named eight things before).
+Built as the brief says, not yet looked at by the owner. The map's report is quiet (it named eight things before).
 
 - **Banks:** four low banks of snow (`BANKS` in `set-sneeuw.js`), each pulled in half a step from the snow's edge, with a
   cut side a shade bluer than the snow so they read from the camera. She walks onto them anywhere.
@@ -167,8 +166,7 @@ Still to judge:
 
 ## A snowy fir wood (2026-12-02)
 
-The first rebuild was tidy but empty: the whole south half bare snow and ten firs (Oscar, on the forest: "there's a lot of
-empty space ... the idea is to discover things walking through the trees"). Now:
+The first rebuild was tidy but empty: the whole south half bare snow and ten firs. Now:
 
 - **The wood:** 64 firs in 14 stands (`STANDS`) round the island and across the south, on the banks too (the west bank's
   firs are back). Open snow is only where something is: the square, Santa's yard with the sleigh and the reindeer's
@@ -176,8 +174,7 @@ empty space ... the idea is to discover things walking through the trees"). Now:
   0.6 off every way and round, never on a bank's edge, and the tallest stand at each stand's back.
 - **The landing** at `start` is a small opening in the south wood. The way from it winds up between the firs to the
   square.
-- **The camera:** a fir between the camera and her stays where it stands; she is hidden behind it a moment (Oscar,
-  2026-12-02: trees disappearing, "dont fucking do that"). Firs at the picture's foot beside her stay, blurred.
+- **The camera:** a fir between the camera and her stays where it stands; she is hidden behind it a moment. Firs at the picture's foot beside her stay, blurred.
 - **Two presents Santa lost** in the wood, each under a fir beside a way (south-east of the winding way, and between the
   ways west and south-west). A tap: it opens and a teddy, a train or a drum pops out. After a while it is wrapped again.
   Places `present`, `present2`, and `way` (halfway up the winding way).

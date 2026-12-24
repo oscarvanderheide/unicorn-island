@@ -1,7 +1,7 @@
 # The candy island (`regenboog`)
 
-> **Being rebuilt (since 2026-12-24). This page gets its feeling and its story beats when that is done.** Until then, in Oscar's words: a really
-> crazy, fun, Disneyland type of experience. The plan he said yes to, a surprise party that welcomes the girls and the baby
+> **Being rebuilt (since 2026-12-24). This page gets its feeling and its story beats when that is done.** Until then: a really
+> crazy, fun, Disneyland type of experience. The approved plan, a surprise party that welcomes the girls and the baby
 > unicorn (no birthday), is `regenboog-party-plan.md`; it comes to main with the new island. What must hold for the
 > story: the eruption throws them onto the island, they get the star here, the baby wants to fly after her mama and falls, and the
 > parrot's feather makes them think of the witch.
@@ -13,7 +13,7 @@ rings are done; `?set=regenboog` (what the map and the place shots load) raises 
 next to this file (`regenboog-map.jpg`, `regenboog-map-labels.jpg`). The map is in the world's measure. `set-regenboog.js`
 uses its own: world = set + (155.05, 53.53). Coordinates below are the set's own, as in the code.
 
-**Taking this island on next? Start with `regenboog-handoff.md`** (2026-12-17): Oscar's goals, what was tried, what must
+**Taking this island on next? Start with `regenboog-handoff.md`** (2026-12-17): the goals, what was tried, what must
 not break.
 
 ## Areas now
@@ -27,11 +27,11 @@ been written down yet.
 | The bears' picnic, beside the way | A lawn outside the town's doors. The honey bears came for the day to pick candy floss, before the cubs hid | **Handcart**, on its own lawn south of the way: heaped with floss, the third cub asleep in the heap; the bears' blanket beside it with a honey pot and three little pails in the cubs' colours. **Hedge lawn**, north of the way: three bushes, a cub in one; the snail at its east end | the way itself, where found cubs hop home |
 | The biscuit doors | The gate in the wall round the town. The honey bear sits before it | **Doors**: a fan of sand, the way ending at their step, hedges and floss trees mirrored either side | the bear family hopping home; the doors' film |
 | The floss grove, east | Where the town's candy floss is picked. The picker is not there, only their ladder and basket | **Three trees**, mint lawn: a cub up in the middle one, the ladder and basket at the first. **Jelly** in front of them, with sprinkles fallen from the crowns north-east of it | bouncing on the jelly |
-| The square | The town's little square, just inside the doors. The honey bears, whose home and bakery is its west side (the big one is at its lemonade stand while she is at the market) | **Two houses**, facing in: the bears' home and bakery west, the sweet shop east, bunting between them, a lollipop lamp each, cane fences at the sides. **Floor**, round biscuit: the kick scooter at its south-west edge | riding the scooter |
+| The square | The town's little square, a few steps in from the doors, being dressed for a party (`regenboog-party-plan.md`, step 2). The honey bears keep it: the big one is at the bunting with the pink cub, the other two eye the sweets (it is at its lemonade stand while she is at the market) | **Folding cake**, middle of a round biscuit floor: flat on its foot, the lost star in its icing (`foldcake.js`). **The gummy bear**, right of it, behind a lollipop too thin to hide him. **Party table**, left (`partytable.js`): sweets, balloons, a present, three hats, one with a hole for a horn. **Two houses** behind, bunting half hung between them, the ladder at its loose end | the ring round the cake, for the party; the lawn between the doors and the square, for the scooter |
 | The west bend | **No clear shape and no keeper**, a stretch between the square and the terrace | **Mushrooms**, pink ground: four to bounce on, round the climbing tree. By the way: the orange jelly, a glitter heap, a snail | bouncing |
 | The games terrace | A village green with games. The children keep the maypole going, the monkey the lollipop | **Maypole**, lilac terrace: two children, two benches looking at it. **Three houses** along the back under bunting, a sign on each: memory, xylophone, stamps | dancing round the maypole |
-| The woods way | An avenue from the square up to the cake | **Way**, biscuits: gumdrop edges, floss trees behind, butterflies | the walk up, with the cake ahead |
-| The cake's garden | A cake as big as a tower, on its own lawn. Nobody seen; two lambs (the sticky one grazes on the west lawn, a step from its edge, where the two can trot as one) and the rabbit live there | **Cake**, green lawn: the door, the slide down its east side, the rainbow tree at the slide's foot. **Behind**: rabbit holes, clouds. Pompom beds before the door | the climb and the slide |
+| The way behind the houses | A short lane from the square to the garden's stair, in under the bunting; seen by the square's own camera | **Way**, biscuits: a gumdrop row and floss trees on either side | the walk up |
+| The garden | A lawn on the island's high north end. Nobody seen; two lambs and the rabbit live there. The old cake with its slide stood here | **Rainbow tree**, green lawn, in the middle: a pompom bed either side. **Behind**: rabbit holes, clouds. The lambs graze its west side | quiet for now; the plan's later steps use the north shore |
 | The east bend | The place where a candy-island child plays, beside the way from the square to the market | **Hopscotch**, on a lilac floor of its own, north of the way: a row of big marshmallows west to east (one, one, two, one, two, a round peppermint one), the child before the first one (`hopscotch.js`). **Raspberry pond**, pink ground south of the way: two flamingos, the birdwatcher | hopping; the strip south of the row, to step on from |
 | The market street | The town's fair. The candyfloss lady keeps the first stall, the honey bear the lemonade stand (`lemonade.js`); the gumball machine and the fountain need nobody | **Row**, on a biscuit pavement like the square's, between candy canes under one bunting: floss cart with two sugar sacks beside it, gumball machine, lemonade stand, chocolate fountain. The way runs into the pavement. Past its east end the big cupcake, a hiding place | strolling along the stalls |
 | The alpacas' stop, west of the way | Where the sugar is brought. Two alpacas, who carry it to the floss cart one sack at a time (`sugar.js`; a tap on the sacks sends one) | **Sacks**, ground white with sugar, half in the trees' shade: the trough behind them | the loaded one's lane, along the ground's east edge |
@@ -46,28 +46,25 @@ been written down yet.
 - **The market** has two workers and no customers; the strip behind the stalls is bare.
 - On the wrong side of a fence: nothing.
 
-**The hopscotch, 2026-12-23** (Oscar: "maybe we can have hopscotch somewhere else. i think candy island would be a great fit"; the
-spot, the marshmallows and the child are Claude's). It took the place of the square of marshmallow tiles that lay there by
-itself (Oscar's pick of 2026-12-19): the same marshmallows, bigger, still squeaking when walked over. A tap squashes one at once and
+**The hopscotch, 2026-12-23**. It took the place of the square of marshmallow tiles that lay there by
+itself: the same marshmallows, bigger, still squeaking when walked over. A tap squashes one at once and
 she hops there; any order is good, nothing is counted. No camera of its own.
 
-**The bay, 2026-12-22** (Oscar: "the starting area feels either too large or too empty ... dont overcrowd either"; the layout is
-Claude's). One way of golden biscuits runs from the jetty to the doors' step and stays. Sand is where feet go; what is not walked is lawn.
+**The bay, 2026-12-22**. One way of golden biscuits runs from the jetty to the doors' step and stays. Sand is where feet go; what is not walked is lawn.
 Each group has ground of its own, about one to a phone screen. The west shore cannot move: the jetty, the boat, the
 voyage and the parrot's film hang on it. From the bear, none of the cubs' hiding places may be in the picture.
 From above, before and after: `regenboog-bay-before-after.jpg`.
 
-**No water in the bay, 2026-12-22** (Oscar: "I don't think there should be water in the starting area of the candy island. We
-just got from the beach with a large lagoon, and we rode with a boat over the ocean"; the cub "could hide somewhere else").
+**No water in the bay, 2026-12-22** (no water in the starting area: she just came over the ocean, from a beach with a large lagoon).
 The bathing pond, the doughnut ring and the paddling in it are gone. A lawn with the bears' handcart lies there (Claude's
 choice): the third cub sleeps in the floss, two ears come up as it breathes, a tap wakes it. The blanket moved next to the
 cart, and the south shore came in about a step and a half. Do not put water back in the bay.
 
-**The honey bear's stand, 2026-12-22** (Oscar's pick). There is one honey bear: at home on the square, or at the stand. It
+**The honey bear's stand, 2026-12-22**. There is one honey bear: at home on the square, or at the stand. It
 leaves home only out of the picture; at the stand it comes up from behind the counter (`lemonade.js`).
 
-**The market, 2026-12-22** (Oscar picked it from the list of random areas; the layout is Claude's). It had a perfect row of
-stalls with "a toy box emptied in front": seesaw, sprinkles, gumballs, palette and alpacas on one floor. Now each has ground of
+**The market, 2026-12-22**. It had a perfect row of stalls and before it,
+like an emptied toy box, seesaw, sprinkles, gumballs, palette and alpacas on one floor. Now each has ground of
 its own along one way: the alpacas' stop, the pavement, the rides, the painting corner on the bare ground by the sea. The
 sprinkle heap went (the bear's gumball has not used it since 2026-12-18). What stands between the camera and the rides stays
 low (the drying line is 0.8 high). The zones of the cameras `oostbocht`, `snoep`/`snoepweg` and `palet` meet at z 14 and
@@ -118,18 +115,18 @@ z 7.7: nearer to the market, the way on lies under the buttons. From above, befo
   - the monkey sits south-west of the cake, right behind the slide's high bend, so from the camera the slide hides him
     and her;
   - a cloud stands against the memory house's east wall.
-- **The jetty's planks lie on the land.** They run onto the candy ground, with a floor bridging the step. These are the
-  "loose planks on the ground" Oscar turned down on the meadow.
+- **The jetty's planks lie on the land.** They run onto the candy ground, with a floor bridging the step. Such loose planks on the ground were
+  turned down on the meadow.
 - **Flat**, all of it, except the palette and the cake.
 - The report's two hits: the path's inner stripes run into the round place.
 
 ## History
 
 - 2026-12-01, first redo: a candy fair round a rainbow, on flat ground.
-- Then a dense candy wood. Oscar: "for candy island it should have a different feel" (too like the forest).
+- Then a dense candy wood, too like the forest: this island needs a feel of its own.
 - 2026-12-02, candy hills and a syrup river: terraces of card 0.25 high, then smooth hills (one height field, a land
-  sheet, draped ways). Oscar: "it looks messy as fuck. lets go back to the normal look ... it was really too much visually
-  with all the paper layers. we need a good redesign for this candy land."
+  sheet, draped ways). Too messy, with all the paper layers: back to the normal
+  look.
 
 ## Brief: a flat, calm candy garden (2026-12-02)
 
@@ -202,9 +199,8 @@ shots, as before.
 
 ## No ways, three low rises (2026-12-02)
 
-Oscar, on the flat island: "now its flat but thats not necessary. we can have some heightened parts, but dont go too crazy
-with it. some house can be on a heightened part. if we want a really higher part, we can add pebbles to climb. i think the
-paths are ugly. how about no paths in candy island."
+The island need not be flat: some raised parts, perhaps with a house on one, but not too many; a really high part gets
+pebbles to climb. No paths here, they are ugly.
 
 - **No ways at all:** gone are the striped ways, the round place, the flare off the jetty and the paved spots at the
   doors. The "Ways" part of the brief above no longer holds. She walks anywhere; the sweets, houses and rainbow are what she
@@ -218,11 +214,10 @@ paths are ugly. how about no paths in candy island."
 
 ## A hill you walk round (2026-12-17, built as a rough first version to try)
 
-Oscar, after the plan below: "it really needs to feel like we are exploring the island, so we start at one point and must
-walk a bit and see/discover/explore things and then we go up the next level. we could leverage the thing that we do on the
-cake with the camera turning." Asked which shape would work best for that: stacked levels that all face the camera show
+It has to feel like exploring: start at one point, walk a bit, discover things, and go up to the next level, perhaps with
+the camera turning as on the cake. Stacked levels that all face the camera show
 everything at once from the shore (the first build's own picture showed it), so the session chose a hill you walk round
-(`regenboog-spiral-sketch.jpg`). Then, on the first shots: "it feels kinda cramped".
+(`regenboog-spiral-sketch.jpg`). The first shots felt cramped.
 
 What is built:
 
@@ -247,19 +242,12 @@ by the watchdog, the sister's trampoline and hide-and-seek spots, the rain's pud
 
 Still to do (the plan below, steps 2 to 4): the mushroom that bounces her up, the slide into the lemonade, open play for
 every thing on the way, and the maypole with both sisters. Whether the climbs need to be found rather than shown by their
-canes is for Oscar to say once he has walked it.
+canes is to be judged by walking it.
 
 ## Levels and open play: the plan (2026-12-17, the first plan; the shape is now the hill above)
 
-Oscar: "the candy island feels ... very messy and random. not nice to explore ... what could we do to make it feel like a
-coherent island where we explore and then get our curiosity rewarded by finding things with cool interactions rather than
-just randomly clicking shit on our screen filled with many different things, some of which can be interacted with, some
-not." Then, on a first idea of walled rooms: "i was thinking more of using height. like we start low in some area with some
-things to do. and then we have to go up. and maybe with the camera rotating we see the island from another angle." And:
-"we can make the levels bigger or add another level to make sure we can have place for all things we have on the island.
-but we must also carefully consider the interactions. i like open ended play things. just walking through the leaves to
-make them go up in the forest is something thats nice. my girls like that." He asked for a plan with sketches before the
-island is redone.
+The island was messy and random. Wanted: a coherent island where exploring is rewarded with things that answer nicely,
+not a screen full of things of which some can be tapped and some not; going up from a low start, perhaps with the camera turning; larger levels or one more, so that everything has a place; open-ended play like the forest's leaves. First a plan with sketches.
 
 ### Why it feels messy (what the map and the shots at 750 × 313 showed)
 
@@ -281,7 +269,7 @@ back, each a big flat card with a clean cut edge and a real cliff between (the m
 From below she sees the cliff and a hint of what is up there (the top of the rainbow, the cake); up there she looks back
 over where she has been. Every way up is something to do, and the fast ways down are rides.
 
-Not the hills of 2026-12-02 ("messy as fuck ... all the paper layers"): those were many thin terraces and smooth slopes.
+Not the hills of 2026-12-02: those were many thin terraces and smooth slopes.
 This is three levels, few edges, each edge meant. The low rises under the game houses go.
 
 ![the levels from above, a sketch over today's map](regenboog-levels-sketch.jpg)
@@ -294,8 +282,7 @@ This is three levels, few edges, each edge meant. The low rises under the game h
 | **Middle: the play lawn**, one cliff up | the palette, the maypole, the gumball machine, the rainbow tree, the rabbit's holes, a sprinkle heap, the monkey and the lollipops, the stamp house                                                               | turns a little (about 30°) while she climbs, and keeps that while up here |
 | **Top: the rainbow garden**, two up     | the rainbow, its beds, the floss trees, the xylophone house, the cake (its stair is the last climb, to the top of the cake)                                                                                      | turns a little the other way; on the cake's top it looks back over it all |
 
-Everything on the island now has a place; if it is cramped, a level grows or a fourth comes (Oscar: "we can make the
-levels bigger or add another level"). The camera's turns are Oscar's idea and go against the old rule "never turned far
+Everything on the island now has a place; if it is cramped, a level grows or a fourth comes. The camera's turns go against the old rule "never turned far
 from north" (`docs/GAME.md`); kept moderate, and turning only while she climbs, so a child sees it go round. The cake's
 stair already turns the camera round her (`S.lens`); a resting shot that faces another way is new work in `camera.js`.
 
@@ -313,9 +300,7 @@ stair already turns the camera round her (`S.lens`); a resting shot that faces a
 The rule: **what looks like it could do something does something.** Only the ground, the cliffs and the bed's grass do
 nothing. Things that do nothing and add nothing go.
 
-Oscar's:
-
-- **The maypole: both sisters join.** Two children hold two of its four ribbons; she takes a third and her sister comes
+Asked for: - **The maypole: both sisters join.** Two children hold two of its four ribbons; she takes a third and her sister comes
   running for the fourth (as on the trampoline, `sister.js`), and all four dance round. The session's own addition: the
   ribbons wind round the pole as they go and stay wound; dancing the other way unwinds them.
 - **The patch on the palette.** The lilac oval at its east end is the palette's thumb hole drawn as a patch (`THUMB` in
@@ -360,14 +345,12 @@ bear, the rainbow tree, the game houses, the monkey, the birdwatcher, the cupcak
 
 ## From the plan
 
-From the old plan, moved here on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+From the old plan, moved here on 2026-12-11: decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
 
-### The candy island, set right (Oscar, 2026-12-01)
+### The candy island, set right
 
-"the recently added cake in candy island is buggy ... i cannot for the life of me climb the stairs ... we should instead zoom
-in and have almost like a side view where we spiral around the cake"; the mat at the drums and the gummy bear's lemonade
-"floating" over the island's edge; "the candy island [does not need] a coast line"; the paint "feels kinda flat ... maybe more
-arranged like a painters palette around the paper"; the hug "as if the gummy bear gets an extra pair of arms".
+The cake's stair could not be climbed: zoom in and spiral round it almost from the side. The mat at the drums and the gummy
+bear's lemonade floated over the island's edge; the island needs no coast line; the paint was flat and is better arranged like a painter's palette round the paper; in the hug the gummy bear seemed to get an extra pair of arms.
 
 - **The cake's stair** (macarons.js) is fifteen wedge wafers with no gaps, once round the cake, and a rail (`S.guide` in
   paper.js): any push on it is up or down along it. A tap on the cake: up by herself; up there a tap on the lawn: down and
@@ -379,7 +362,7 @@ arranged like a painters palette around the paper"; the hug "as if the gummy bea
 - **The painting corner** lies on a big wooden palette a step up from the lawn, the paper on it, the three paints in a curve
   round its west end, the water by the thumb hole (mine: the palette's shape, the thumb hole).
 - **The hug**: his arms are one card from his shoulders round her back (gummy.js ARMS), no arms on his own drawing.
-- **The strawberry on the cake** (macarons.js; Oscar: "add the bite", my idea): up on the top a tap on it and she goes to its
+- **The strawberry on the cake** (macarons.js): up on the top a tap on it and she goes to its
   side and takes a big bite: a bitten card, pale inside, crumbs, a munch, a giggle, her baby hops. About eight seconds later it
   is whole again with a little pop. From below, a tap on it is a tap on the cake (up she goes first).
 

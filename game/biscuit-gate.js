@@ -370,12 +370,15 @@ export function biscuitGate(S) {
     meeting = 0,
     sniff = 0;
   const count = () => gear.cubsHome || 0;
-  // Idle spots are relative to the gate. Leave both doorsteps and the middle of the square open.
-  const home = [4.1, -9.6],
+  // Where they are once the doors are open, relative to the gate: on the town's square, dressing it for a party. The big
+  // bear under the bunting's west end, the pink one with it, well away from the one who hides behind his lollipop; the other two at the party table, by its left end
+  let walked = null,
+    hid = 0; // (1: behind the houses, for the surprise at the party: S.shared.hush, foldcake.js and mamafly.js)
+  const home = [-3.6, -19.9],
     porches = [
-      [5.1, -8.15],
-      [-5.45, -9.3],
-      [-3.4, -8.15]
+      [-2.55, -19.6],
+      [-8.15, -17.75],
+      [-7.0, -18.6]
     ];
   const paws = [-1, 1].map(side => {
     const paw = prop(bearPaw(butter), 0, 0);
@@ -403,7 +406,7 @@ export function biscuitGate(S) {
       const u = S.uni && !S.uni.away ? S.uni : null;
       if (u) {
         const tx = girl.x - 1.65,
-          tz = girl.z + 0.35,
+          tz = girl.z + 0.6,
           dx = tx - u.x,
           dz = tz - u.z,
           d = Math.hypot(dx, dz),
@@ -443,7 +446,7 @@ export function biscuitGate(S) {
       return;
     }
     if (S.playing() || hugT >= 0) return;
-    const hugAt = bear === parent || bear === babies[0] ? [3.65, -6.9] : [-3.6, -6.9];
+    const hugAt = bear === parent || bear === babies[0] ? [1.9, -18.6] : [-4.6, -16.2];
     S.walkThen(
       ox + hugAt[0],
       oz + hugAt[1],
@@ -648,10 +651,10 @@ export function biscuitGate(S) {
     // These high cards sit between the grove and the lens in a tall window.
     clouds.visible = cutaway < 0.5;
     wings.position.y = leaves.position.y = -8.5 * cutaway;
-    // Keep the bay in the scene on both sides of the doorway, including on the way back.
-    if (girl.z < oz - 13 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
+    // Keep the bay in the scene on both sides of the doorway, including on the way back, and the family on the square.
+    if (girl.z < oz - 23 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
       landed = false;
-      if (gear.biscuitOpen && opening === 1 && hugT < 0) return;
+      if (gear.biscuitOpen && opening === 1 && walked === 1 && hugT < 0) return;
     }
     sprinkles.step(e);
     starStep(dt);
@@ -702,14 +705,25 @@ export function biscuitGate(S) {
     const hug = n === 3 ? Math.sin(Math.PI * ease(age / 1.5)) : 0;
     const cross = ease((door - 0.28) / 0.72);
     // Clear the doorway before turning toward the house.
-    const porch = ease((cross - 0.45) / 0.55);
+    // (a walk of its own, at their pace; a game opened again finds them there already)
+    if (walked === null || door === 0) walked = done ? 1 : 0;
+    if (cross > 0.45) walked = Math.min(1, walked + dt / 6);
+    const porch = ease(walked),
+      trot = walked > 0 && walked < 1 ? 1 : 0;
     parent.position.set(
       0.85 + 0.42 * wait + 0.45 * hug + 2.3 * cross * cross,
-      Math.abs(Math.sin(time * 7)) * 0.16 * (wait * (1 - wait) * 4 + cross * (1 - cross) * 4),
+      Math.abs(Math.sin(time * 7)) * 0.16 * (wait * (1 - wait) * 4 + Math.max(cross * (1 - cross) * 4, trot)),
       2.54 - 1.67 * wait - 4.88 * cross
     );
     parent.position.x += (home[0] - parent.position.x) * porch;
     parent.position.z += (home[1] - parent.position.z) * porch;
+    const hide = S.shared.hush && porch === 1 ? 1 : 0;
+    hid += Math.sign(hide - hid) * Math.min(Math.abs(hide - hid), dt / 1.3);
+    const off = ease(hid),
+      skip = Math.abs(Math.sin(hid * Math.PI * 4)) * 0.22;
+    parent.position.z -= 3.6 * off;
+    parent.position.y += skip;
+    parent.visible = !bearAway && hid < 0.98;
     const px = 0.85 + 0.42 * wait + 0.45 * hug + 2.3 * cross * cross,
       pz = 2.54 - 1.67 * wait - 4.88 * cross;
     parent.rotation.z = (n === 3 ? 0.09 : 0.035) * Math.sin(time * (n === 3 ? 5 : 3));
@@ -760,12 +774,14 @@ export function biscuitGate(S) {
       [0.92, -0.06]
     ];
     babies.forEach((b, i) => {
-      b.visible = hunt.home(i);
+      b.visible = hunt.home(i) && hid < 0.98;
       const x = px + 0.86 + i * 0.73 - hug * (0.44 + i * 0.18) - wait * (2.5 + i * 1.28);
       const bx = x + (porches[i][0] - x) * porch,
-        by = 0.035 + 0.035 * Math.sin(time * 3 + i * 1.4),
+        // (at the party they jump for joy: party.js)
+        joy = S.shared.cubsCheer > 0 ? Math.abs(Math.sin(time * 6 + i * 1.1)) * 0.4 : 0,
+        by = 0.035 + 0.035 * Math.sin(time * 3 + i * 1.4) + joy + skip,
         z = pz + 0.31 + i * 0.13 - wait * 0.32,
-        bz = z + (porches[i][1] - z) * porch;
+        bz = z + (porches[i][1] - z) * porch - 3.6 * off;
       const k = squeeze(b),
         solo = k * (1 - joining()),
         side = i === 0 ? 1 : -1;

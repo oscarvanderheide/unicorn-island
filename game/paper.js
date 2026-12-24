@@ -78,7 +78,6 @@ import { CASTLE_MARKS } from './castleland.js';
 import grot from './set-grot.js';
 import hol from './set-hol.js';
 import winkel from './set-winkel.js';
-import taart from './set-taart.js';
 import kat from './set-kat.js';
 import kasteelzaal from './set-kasteelzaal.js';
 import kasteeltoren from './set-kasteeltoren.js';
@@ -131,7 +130,6 @@ const SETS = {
   grot,
   hol,
   winkel,
-  taart,
   kat,
   boomhut,
   blokhut,
@@ -225,10 +223,11 @@ const skyMat = new THREE.ShaderMaterial({
     t: { value: tex(paperCanvas(256, 11, 300, 1.4), 3) },
     eve: { value: 0 },
     wet: { value: 0 },
+    dark: { value: 0 },
     grey: { value: new THREE.Color('#b9c2c8') }
   },
   vertexShader: `varying vec2 vUv; varying float vY; void main(){ vUv=uv; vY=(modelMatrix*vec4(position,1.)).y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `uniform sampler2D t; uniform float eve, wet; uniform vec3 grey; varying vec2 vUv; varying float vY;
+  fragmentShader: `uniform sampler2D t; uniform float eve, wet, dark; uniform vec3 grey; varying vec2 vUv; varying float vY;
     void main(){
       float h=clamp((vY+1.)/9.,0.,1.);
       vec3 dayLo=vec3(1.,.84,.68), dayHi=vec3(.42,.74,.78);
@@ -236,7 +235,7 @@ const skyMat = new THREE.ShaderMaterial({
       vec3 dayMid=vec3(.97,.93,.80); vec3 day=mix(mix(dayLo,dayMid,smoothstep(.0,.35,h)),dayHi,smoothstep(.35,.9,h));
       vec3 c=mix(day, mix(eveLo,eveHi,smoothstep(.0,.6,h)), eve);
       float p=texture2D(t,vUv*vec2(6.,2.)).r; c*=.86+.16*p;
-      gl_FragColor=vec4(mix(pow(c,vec3(2.2)),grey,wet*.7),1.);
+      gl_FragColor=vec4(mix(mix(pow(c,vec3(2.2)),grey,wet*.7),vec3(.007,.01,.045),dark*.8),1.);
     }`,
   side: THREE.BackSide,
   depthWrite: false,
@@ -328,6 +327,8 @@ theatre.add(stars);
 }
 
 // rain (rain.js): grey paper clouds on threads, let down while it rains, and a paper rainbow after it
+const GLOOM = new THREE.Color('#141a3c');
+const GALA = { key: new THREE.Color('#ffd49a'), hemi: new THREE.Color('#ffcfa0') };
 const DUSK = { sky: new THREE.Color('#f2a27c'), key: new THREE.Color('#ff9d63'), hemi: new THREE.Color('#d79ab0') };
 const GREY = {
   sky: new THREE.Color('#b9c2c8'),
@@ -978,12 +979,11 @@ const HIDES = {
     [60.95, 4.13]
   ],
   regenboog: [
-    // (the candy town, 2026-12-18: behind a tree of the woods on the way north, at the market's east end past the
-    // chocolate fountain (it was behind the lemonade stand, which moved into the market row), behind the bears' home on the
-    // square)
-    [146.05, 62.93],
+    // (at the garden stair's foot behind the houses, at the market's east end past the chocolate fountain, on the lawn
+    // between the biscuit doors and the square)
+    [148.45, 57.93],
     [180.65, 54.13],
-    [144.45, 71.43]
+    [156.05, 77.53]
   ],
   kasteel: [
     // (the valley, the lake's north path, the fair's toy chest: seek.js asks only those she can get to)
@@ -1206,6 +1206,14 @@ function buildSet(def) {
     nudgeSky: () => {
       nudge = true;
     }, // for this frame: the day/night button wiggles now and then (the mountain's top by day: night is what is wanted)   // for this frame: shot keys laid over the shot (the meadow's sun out over the sea, sharp while it hangs there)
+    /** every light out (0 .. 1), for a film: asked for every frame, or it comes back by itself. Never saved */
+    gloom: k => {
+      gloom = k;
+    },
+    /** a square full of lamps (0 .. 1): warm and bright under a night sky. Asked for every frame, as gloom is */
+    gala: k => {
+      gala = k;
+    },
     night: (now = false) => {
       eveTarget = 1;
       if (now) eve = 1;
@@ -1986,6 +1994,8 @@ function makeFigure(name, spec0) {
     }),
     new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5 })
   ];
+  // (a used one may still have a sweet's colour: sweetmood.js)
+  mat.color.set('#ffffff');
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
   mesh.receiveShadow = false;
@@ -2802,6 +2812,15 @@ const sfx = {
   },
   boing() {
     tone(260, 0.22, 'sine', 0.09, 2.1);
+  },
+  // (foldcake.js: the paper cake shooting up, and sinking back with a sigh)
+  fwoop(k = 1) {
+    noise(0.4, 0.09, 700);
+    tone(170 * k, 0.38, 'sine', 0.09, 3.2);
+  },
+  sigh() {
+    tone(420, 0.9, 'sine', 0.035, 0.45);
+    noise(0.8, 0.03, 900);
   },
   thud(v = 1) {
     tone(120, 0.12, 'sine', 0.12 * v, 0.6);
@@ -4382,11 +4401,17 @@ function takeCoin(o) {
 }
 /* what she wears: bought once, then hers (both sisters may wear it), each sister her own things on */
 const wardrobe = { own: new Set(), on: { anna: {}, fenna: {} } };
+// (what a sweet from the sweet works did to each sister's drawing, sweetmood.js: never saved)
+const sweetOn = {};
 const redressBoth = () => {
-  girl.redress({ ...wardrobe.on[girl.kid] });
-  zus.redress({ ...wardrobe.on[zus.kid] });
+  girl.redress({ ...wardrobe.on[girl.kid], ...(sweetOn[girl.kid] || {}) });
+  zus.redress({ ...wardrobe.on[zus.kid], ...(sweetOn[zus.kid] || {}) });
 };
 const closet = {
+  sweet(extra) {
+    sweetOn[girl.kid] = extra;
+    redressBoth();
+  },
   owns: id => wardrobe.own.has(id),
   wearing: id => Object.values(wardrobe.on[girl.kid]).includes(id),
   worn: () => ({ ...wardrobe.on[girl.kid] }),
@@ -4608,14 +4633,14 @@ function goHome() {
     delete gear.cubMask;
     delete gear.metCub;
     delete gear.biscuitOpen;
-    delete gear.bearFound;
-    delete gear.bearSweets;
-    delete gear.bearRainbow;
     delete gear.wingTry;
     delete gear.treasureMap;
     delete gear.sawMama;
     delete gear.babyFell;
     delete gear.star;
+    delete gear.sweets;
+    delete gear.lambDown;
+    delete gear.wrapped;
     delete gear.scarf; // (hers alone: the next baby gets its own)
     delete gear.picnic;
     delete gear.melk;
@@ -5164,7 +5189,6 @@ const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 },
     'hol',
     'grot',
     'winkel',
-    'taart',
     'kat',
     'boomhut',
     'blokhut',
@@ -6915,6 +6939,8 @@ canvas.addEventListener('lostpointercapture', e => {
 /* ---------------- day, evening and rain ---------------- */
 let eve = 0,
   eveTarget = 0,
+  gloom = 0,
+  gala = 0,
   dusk = 0,
   rainTarget = 0; // (rain.js: 1 while it rains; never in the evening. It is not chosen: weather.js lets it rain)
 const skyBtn = document.getElementById('sky');
@@ -7367,6 +7393,9 @@ function restoreSave(sv) {
   delete gear.petSeats;
   delete gear.schilderij;
   delete gear.orkest;
+  delete gear.sweets;
+  delete gear.lambDown;
+  delete gear.wrapped;
   gear.crown = gear.scarf = false; // (a save from before the crown, or grandma's scarf, has none)
   Object.assign(gear, sv.gear || {});
   delete gear.grown;
@@ -7387,7 +7416,10 @@ function restoreSave(sv) {
   for (const k of sv.seen || []) purse.seen.add(k);
   for (const id of sv.own || []) wardrobe.own.add(id);
   Object.assign(wardrobe.on, sv.on || {});
-  for (const w of ['anna', 'fenna']) setLook(w, sv.look && sv.look[w]);
+  for (const w of ['anna', 'fenna']) {
+    setLook(w, sv.look && sv.look[w]);
+    delete sweetOn[w];
+  }
   redressBoth();
   showCoins(); // (the sister button's face is drawn after this, with her look)
   uni.away = ['dream', 'zoek', 'ei'].includes(quest.stage);
@@ -7731,7 +7763,7 @@ const STORY_POINTS = [
         }
       ],
       [
-        'Candy island: the cake is open, the star on its top',
+        'Candy island: all three things on the party table',
         {
           stage: 'baby',
           gear: {
@@ -7743,16 +7775,15 @@ const STORY_POINTS = [
             cubsHome: 3,
             cubMask: 7,
             biscuitOpen: true,
-            bearFound: 3,
-            bearSweets: 3,
-            bearRainbow: true
+            lambDown: true,
+            sweets: [{ paint: [0.6, 0, 0], len: 0, air: 0.3, choc: 0, baked: 0, wet: 0, spr: [], spot: 0 }]
           },
-          at: ['regenboog', 'door'],
+          at: ['regenboog', 'square'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
       ],
       [
-        'Candy island: the baby fell off the cake',
+        'Candy island: the baby has the star, and cannot fly',
         {
           stage: 'baby',
           gear: {
@@ -7763,13 +7794,10 @@ const STORY_POINTS = [
             metCub: true,
             cubsHome: 3,
             cubMask: 7,
-            bearFound: 3,
-            bearSweets: 3,
-            bearRainbow: true,
             parrotOar: 'water',
             star: 'worn'
           },
-          at: ['regenboog', 'slide'],
+          at: ['regenboog', 'square'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
       ],
@@ -8989,7 +9017,11 @@ function frame(now) {
       f.mesh.scale.x = f.view === 'side' ? f.face : 1;
     }
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
-    f.g.position.set(f.x, f.y + (f.lift || 0) + (f.stroking ? f.strokeUp || 0 : 0) + dustY(f, dt), f.z);
+    f.g.position.set(
+      f.x,
+      f.y + (f.lift || 0) + (f.stroking ? f.strokeUp || 0 : 0) + dustY(f, dt) + (f.airUp || 0),
+      f.z
+    );
     f.drawnAt = [f.g.position.x, f.g.position.z];
     f.drawnFloat = f.floatY;
     f.g.rotation.z = f.lean || 0; // a toy lifts her and leans her, smoothly, about the point she sits or stands on
@@ -9069,6 +9101,7 @@ function frame(now) {
   skies.step(dt);
   rains.step(dt, rainTarget);
   skyMat.uniforms.eve.value = eve;
+  skyMat.uniforms.dark.value = gloom;
   // (the painted sky goes as grey as what is beyond it: from high up at the castle its edge is in the picture)
   skyMat.uniforms.wet.value = rains.rain;
   post.uniforms.eve.value = eve;
@@ -9081,6 +9114,23 @@ function frame(now) {
   hemi.intensity = lerp(0.85, 1.05, eve);
   fill.intensity = lerp(0.45, 0.25, eve);
   scene.fog.color.copy(C('#efd2b4', '#5a5478', eve));
+  if (gala > 0.001) {
+    key.color.lerp(GALA.key, gala * 0.85);
+    key.intensity = lerp(key.intensity, 2.45, gala);
+    hemi.color.lerp(GALA.hemi, gala * 0.8);
+    hemi.groundColor.lerp(GALA.hemi, gala * 0.5);
+    hemi.intensity = lerp(hemi.intensity, 1.0, gala);
+    gala *= Math.exp(-dt * 3);
+  }
+  // (every light out, while a film asks for it: S.gloom)
+  if (gloom > 0.001) {
+    key.intensity *= 1 - 0.86 * gloom;
+    hemi.intensity *= 1 - 0.72 * gloom;
+    fill.intensity *= 1 - 0.8 * gloom;
+    scene.background.lerp(GLOOM, gloom * 0.8);
+    scene.fog.color.lerp(GLOOM, gloom * 0.8);
+    gloom *= Math.exp(-dt * 3);
+  }
   // (halfway down the sky glows; only while a scene lets the sun set)
   if (dusk > 0.001) {
     scene.background.lerp(DUSK.sky, dusk * 0.62);
@@ -9091,6 +9141,8 @@ function frame(now) {
   }
   sun.position.y = lerp(4.6, 24, eve);
   moon.position.y = lerp(22, 4.8, eve);
+  // (from the candy island the village's painted sky is a small piece with a hard edge, its foot the sunset's orange)
+  sky.visible = !skyOff && !(set.name === 'regenboog' && eve > 0.4);
   for (const s of stars.children) s.position.y = lerp(28, 3.5 + (s.id % 5) * 0.7, eve);
   // rain: grey and soft, the sun pulled up, grey clouds let down; after it, the rainbow a while (rain.js)
   {
@@ -9354,8 +9406,9 @@ function frame(now) {
         lookZ -= d * tx;
       }
     }
+    // (`highUp`: she hangs from her balloons, the picture goes up with her: cloudwood.js)
     camLook.lerp(
-      new THREE.Vector3(lookX, girl.y * cam.fy + 0.5 + cam.ly, lookZ),
+      new THREE.Vector3(lookX, (girl.y + (playing ? 0 : girl.highUp || 0)) * cam.fy + 0.5 + cam.ly, lookZ),
       camCut ? 1 : Math.min(1, dt * (want.glide ? 4 : 2))
     );
     camCut = false;
@@ -9682,15 +9735,9 @@ window.__p = {
       taps: Object.keys(q.names)
     };
   },
-  hillSteps() {
-    const q = sets.find(s => s.name === 'regenboog');
-    const h = q && q.toys && q.toys.macaronberg;
-    return h ? h.steps.map(p => [p[0], p[2]]) : null;
-  },
+  /** the folding cake's top when it stands tall (foldcake.js) */
   hillTop() {
-    const q = sets.find(s => s.name === 'regenboog');
-    const h = q && q.toys && q.toys.macaronberg;
-    return h ? h.top : null;
+    return sets.find(s => s.name === 'regenboog')?.toys?.vouwtaart.top ?? null;
   },
   walkTo(x, z) {
     target = goTo(x, z);

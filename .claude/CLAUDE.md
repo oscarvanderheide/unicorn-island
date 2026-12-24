@@ -1,10 +1,10 @@
 # Unicorn Island
 
-A game for Oscar's two daughters, 4 and 7: a wordless paper world where two sisters find an egg, hatch a baby unicorn and help it fly to its mama. It is an adventure and a playground at once. `docs/GAME.md` says what the game is and what always holds: **read it first**, then the page of the island you work on.
+A game for two sisters, 4 and 7: a wordless paper world where two sisters find an egg, hatch a baby unicorn and help it fly to its mama. It is an adventure and a playground at once. `docs/GAME.md` says what the game is and what always holds: **read it first**, then the page of the island you work on.
 
 ## Before you change something
 
-Load the skill that fits (`.claude/skills/<name>/SKILL.md`). They hold Oscar's taste, so he does not have to say it again.
+Load the skill that fits (`.claude/skills/<name>/SKILL.md`). They hold the taste this game is made to, so nobody has to say it again.
 
 | You are going to | Read |
 | --- | --- |
@@ -16,18 +16,19 @@ Load the skill that fits (`.claude/skills/<name>/SKILL.md`). They hold Oscar's t
 | make or tune a puzzle or a hint | `puzzle-design` |
 | change the story, a film or a thought bubble | `story-beats` |
 | change gates, routes, landing, quest objects or saves | `adventure-progression` |
-| show Oscar how it looks | `paper-look` first |
-| call a new game or route ready | `independent-playtesting` |
+| test a change | `testing`: how much, and with what |
+| test thoroughly, when asked | `paper-look` for how it looks, `independent-playtesting` for how it plays |
 
-- His examples show a principle: extend them with ideas of your own, and say which are yours.
-- Never quietly build something simpler than what was agreed. Tell him what is hard and talk about it first.
-- When you change an island, a character or a story beat, update its page in the same commit: as it is now, short. When Oscar corrects something that holds for more than this one spot, put it in the skill it belongs to.
+- The owner's examples show a principle: extend them with ideas of your own, and say which are yours.
+- Never quietly build something simpler than what was agreed. Say what is hard and talk about it first.
+- When you change an island, a character or a story beat, update its page in the same commit: as it is now, short. When a correction holds for more than this one spot, put it in the skill it belongs to.
 
 ## The repository
 
 - Everything the game loads is in `game/`, plain ES modules without a build step (`docs/plan/build.md`). Notes are in `docs/` and never go online.
-- Keep names out of the game: the build refuses a copy in which "Oscar" or "vanderheide" is left outside a comment.
-- Oscar wants finished work committed and pushed without asking.
+- **In every markdown file: rules, not who said them.** Never the owner's name, no quotes of what they said, no "asked on <date>". Write what holds, as a plain sentence, with the reason if it helps.
+- Keep names out of the game too: the build refuses a copy with the owner's name left outside a comment.
+- Finished work is committed and pushed without asking.
 
 ## One worktree per task
 
@@ -37,35 +38,39 @@ Several sessions work at once. Each takes a worktree of its own, so nobody share
 .claude/tools/task.sh start <short-name>   # new worktree .claude/worktrees/<name>, branch task/<name>, from the latest main
 ```
 
-Then EnterWorktree with the path it prints (or work there with absolute paths). Tests need no server (see "Checking a change"); run the one it names, in the background, only to open the game yourself. `serve.py` stops by itself after 20 minutes without a request (Oscar: forgotten servers ate his battery); never use `python3 -m http.server`, which runs forever. `cdp.mjs` closes its headless Chrome and deletes its profile when it ends. Commit your own files by path, as often as you like. To publish:
+Then EnterWorktree with the path it prints (or work there with absolute paths). Tests need no server (see "Checking a change"); run the one it names, in the background, only to open the game yourself. `serve.py` stops by itself after 20 minutes without a request (forgotten servers run the battery down); never use `python3 -m http.server`, which runs forever. `cdp.mjs` closes its headless Chrome and deletes its profile when it ends. Commit your own files by path, as often as you like. To publish:
 
 ```sh
 .claude/tools/task.sh ship     # rebase on the latest main, check every game file parses, push to main, upload to new.unicorn-island.pages.dev
 ```
 
-Ship as often as there is something worth showing Oscar. When the task is finished, after the last ship: `.claude/tools/task.sh done` removes the worktree and its branch; it refuses while anything is not on main or not committed. `start` also sweeps away finished worktrees that someone forgot (on main, clean, idle 12 hours). `task.sh list` shows them all. Never delete another session's worktree by hand, and don't edit in the main folder itself: `ship` moves it forward.
+Ship as often as there is something worth showing. When the task is finished, after the last ship: `.claude/tools/task.sh done` removes the worktree and its branch; it refuses while anything is not on main or not committed. `start` also sweeps away finished worktrees that someone forgot (on main, clean, idle 12 hours). `task.sh list` shows them all. Never delete another session's worktree by hand, and don't edit in the main folder itself: `ship` moves it forward.
 
 ## Two games: main and kids
 
-- **`main`** is where all work goes. `task.sh ship` uploads it to the test address https://new.unicorn-island.pages.dev/, where Oscar looks at it.
-- **`kids`** is what the girls play, at https://unicorn-island.pages.dev/: the game as it was on 2026-12-17. Only when Oscar asks: put a fix on `kids` by hand (a worktree on `kids`, `git cherry-pick` or an edit, `git push origin kids`), then `.claude/tools/deploy-site.sh kids`.
-- Each address keeps its own saves. When main is good enough for the girls, Oscar decides; then `deploy-site.sh` sends main to their address and `kids` is retired.
+- **`main`** is where all work goes. `task.sh ship` uploads it to the test address https://new.unicorn-island.pages.dev/, where it is looked at.
+- **`kids`** is what the girls play, at https://unicorn-island.pages.dev/: the game as it was on 2026-12-17. Only when the owner asks: put a fix on `kids` by hand (a worktree on `kids`, `git cherry-pick` or an edit, `git push origin kids`), then `.claude/tools/deploy-site.sh kids`.
+- Each address keeps its own saves. When main is good enough for the girls, the owner decides; then `deploy-site.sh` sends main to their address and `kids` is retired.
 
 ## Checking a change
 
-The rules. How and why, and every tool: `docs/testing.md`.
+Three levels. The skill `testing` says how; read it before the first run of a task.
+
+- **Look, the default:** build it, one run with a few pictures at 750 × 313 (a phone, lying down), fix what is wrong, ship. The owner tests it by playing.
+- **Path:** one run of the one test that covers it, only when a change could stop the girls from finishing the story or changes where she can walk.
+- **Thorough:** only when the owner points at something, or before a version goes to the children's own address.
+
+At every level: never repeat a test that passed, never let anyone wait for a test when there is already something to see, and say in one line what was not checked.
 
 - **Run a test** from the worktree root: `ONLY=<part> node cdp.mjs tests/<test>.mjs`, in the background, never a second copy of one that is waiting. It goes to the machine roodnoot by itself and falls back to the Mac. Go there only through `cdp.mjs`, no ssh, scp or rsync of your own: it holds patient data. Never copy Claude, keys or logins there.
-- **Small pictures.** They come back 600 wide in `tmp-shots/`; `PICS=400` when less will do. Full ones cost Oscar's tunnel: fetch only the one you need (`node .claude/tools/roodnoot.mjs full tmp-shots/<picture>.png`).
-- **No full test rounds before a ship.** Check what you changed, look at it at 750 × 313 (his phone, lying down), ship, and say plainly what was and was not checked.
-- **Look at every shot** for things running into each other or standing before her.
-- **`CONTINUITY` lines** at the end of a run are jumps, overlaps and people inside things. A new or changed scene is not finished while it prints them: fix it, or mark it as meant.
+- **Small pictures.** They come back 600 wide in `tmp-shots/`; `PICS=400` when less will do. Full ones cost the tunnel's monthly limit: fetch only the one you need (`node .claude/tools/roodnoot.mjs full tmp-shots/<picture>.png`).
+- **`CONTINUITY` lines** at the end of a run are jumps, overlaps and people inside things: fix each, or mark it as meant.
 - **What is drawn is solid by itself.** What she walks through gets `userData.walkIn = true`. A creature on a card with `thing: true` needs `critter: true`.
 - **Never shove a figure out of somebody's way**: she walks round them.
 - **Plan a scene before writing it:** for each beat the shot, who stands where, and how each gets there. Walk or glide; cut only in the dark.
 - Tests run at three times the speed. If one fails only then, try `SPEED=1` before blaming the game.
-- Servers: only `serve.py`, never `python3 -m http.server` (it runs forever and drains his battery).
-- `?dev` on the game's address opens the story book (jump to any part) and a readout. If Oscar pastes a readout, its `?dev&load=...` link opens exactly his game.
+- Servers: only `serve.py`, never `python3 -m http.server` (it runs forever and drains the battery).
+- `?dev` on the game's address opens the story book (jump to any part) and a readout. If a message holds a pasted readout, its `?dev&load=...` link opens exactly that game.
 
 ## Traps (each has cost a debugging round)
 

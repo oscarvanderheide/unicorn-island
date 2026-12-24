@@ -1,8 +1,8 @@
 # The farm: a picnic as its thread (plan 2026-12-22; step 1 built)
 
-Oscar: "I feel like I'm missing something in this farm area ... everything is nice, but it feels a bit, I don't know,
-disconnected." Claude's answer: nothing there leads to anything else, and it is all seen at once on one lawn. He said of
-"the cake is the thread": "Yes, plan it". **Everything below that goes further than that is Claude's (mine).** It builds
+Everything on the farm was nice, but disconnected: nothing there
+leads to anything else, and it is all seen at once on one lawn. The cake is the thread. **Everything
+below that goes further than that is Claude's (mine).** It builds
 on `wei-v2-plan.md`; the corn, the lamb's gate, the valley and the mountain stay as they are.
 
 ![the plan](wei-farm-picnic-sketch.jpg)
@@ -88,7 +88,7 @@ wanting that one.
 Cowshed, big tree, long table, strawberry garden with leaves and a snail, pail, basket, low hedge. All cut from card like
 the rest. No new characters.
 
-## Choices for Oscar (with Claude's pick)
+## Choices (with Claude's pick)
 
 0. **Rooms by the land** (the bank and hedge above), or only by where the camera stands? (pick: the land; you have
    turned down camera-only separation before)
@@ -116,8 +116,8 @@ and once when she comes near; no bun until the picnic has been held); a new cake
 on the little table by the door, a tap there picks it up; a tap on the long table sets it down and, once per story round,
 starts the film. After that, five bites at the long table. The yard is level. The hide-and-seek bale by the cows moved.
 
-Oscar on the first build (2026-12-22): "it feels very very crowded with the large table in front of the house so close to
-the hill". So the knoll is smaller and further west, the house a step north, and the table group stands south-east of the
+The first build was very crowded, with the large table before the house so close to the hill. So the
+knoll is smaller and further west, the house a step north, and the table group stands south-east of the
 door, off the house's front, with the track moved south of it.
 
 ## Built: steps 3 and 4 (`game/picnicfood.js`, test `tests/t-paper-food.mjs`)
@@ -129,8 +129,8 @@ island reaches further west and north.
 
 ## Made again: milk, strawberries, pens, bottle, football (2026-12-22, tests: `tests/t-paper-farm.mjs`, `ONLY=pens|bottle|ball|milk|berries`)
 
-Oscar: the milking and the picking were "weird and confusing" ("all of a sudden there's milk in the bucket"); he left the
-answer open. What was built is Claude's. The rule: every bit of milk and every berry is seen going from where it grows, by
+The milking and the picking were confusing. What was built is
+Claude's. The rule: every bit of milk and every berry is seen going from where it grows, by
 her hands, into what she carries.
 
 - **Milking:** no flower any more (a flower is still a treat for the cow). Near the stool the cow comes and stands over the
@@ -148,8 +148,8 @@ her hands, into what she carries.
 
 ## One field, no fence (2026-12-23)
 
-Oscar: "feels very crowded where the farmer is. i dont like the strawberry field the way it is now. i think they can be merged
-somehow. no need for a fence around it". The strawberries and the farmer's turnips are one ploughed field (`ACRE` in
+It was crowded where the farmer is, and the strawberry field was not nice. The
+strawberries and the farmer's turnips are one ploughed field (`ACRE` in
 `fieldfolk.js`, `turnipfield.js`), nine strawberry plants on straw. With the fence went the gate, and with it pushing the bale
 off it: she can pick at once. The bale lies at the field's back corner and still rolls. The close camera comes only while she
 has the basket on her arm. Test: `t-paper-farm.mjs` with `ONLY=berries`, `t-wei-cornfolk.mjs` with `ONLY=field`.

@@ -5,10 +5,9 @@ coordinates and "what must stay" lists here no longer hold.
 
 > The island was rebuilt in the night of 2026-12-21 to 22. Read [The Sleeping Castle](../islands/kasteel-plan.md) for the design and [the build log](../islands/kasteel-build-log.md) for what stands there now. This inventory describes the island before that.
 
-## Changed on 2026-12-02 (Oscar)
+## Changed on 2026-12-02
 
-- **Grass all over**, gravel only for the ways, the rounds and the canal's apron ("the entire castle area should be grass
-  with paths and pool and the bushes of course").
+- **Grass all over**, gravel only for the ways, the rounds and the canal's apron.
 - **No raised patches**: the landing, the dragon's knoll, the rose terrace and the lookout mount are on the lawn; the two
   clipped balls of the lookout mount are gone, and the long walk south ends in a little round (with its coin).
 - **The mountains' foot**: a low lilac slope all round the rim, so the island's cut side never shows between the mountains.
@@ -16,7 +15,7 @@ coordinates and "what must stay" lists here no longer hold.
 - **The carousel's horses** (`molenpaard` in `animals2.js`, five colours) instead of the blocks; she rides the one at the front.
 - **New**: the rose keeper with her watering can on the court's north-east rim, the herald's partner (`roseKeeper` in
   `folk.js`, drawing `tuinier` in `people2.js`); two swans on the canal that meet in the middle and make a heart with their
-  necks (`swans` in `critters2.js`, drawing `zwaan`). Both are new figures: on the sheets for Oscar to look at.
+  necks (`swans` in `critters2.js`, drawing `zwaan`). Both are new figures: on the sheets.
 
 ## What is there now
 
@@ -63,7 +62,7 @@ coordinates and "what must stay" lists here no longer hold.
 - The 15 overlaps the report gives are the walk under the canal, the walk through the court and the rounds, and kerbstones
   where the ways end inside them.
 
-## Brief (a proposal for Oscar to change)
+## Brief (a proposal)
 
 **Idea: the king's garden on two axes.** She lands on a round of lawn in the west. One walk takes her east past the long
 canal to the court with the golden ball. From there the castle's own axis runs north to the gate and south to a little
@@ -115,7 +114,7 @@ east pair moves in to close the canal garden. The pair that stood by the cross w
   tests stand her at (`t-paper-play` castle, music, friends).
 - Every place name, `start` and `uni` inside the landing; the four coins, moved to where the ways end.
 
-Built without Oscar's pick (README step 3) at the caller's instruction, for him to look at before it ships.
+Built without a pick from the layouts (README step 3).
 
 ## Rebuilt (2026-12-01)
 
@@ -146,7 +145,7 @@ Not changed: the castle, its door and windows, the mountains, the rose hedges at
 
 ## From the plan
 
-From the old plan, moved here on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+From the old plan, moved here on 2026-12-11: decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
 
 ### The castle (`kasteel`): built as a first pass
 

@@ -1,12 +1,9 @@
 # The meadow as a farm under a high mountain (plan, 2026-12-19)
 
-**Replaced on 2026-12-20 by `wei-v2-plan.md`** (the whole island reshaped as a route). Kept for what Oscar said in its rounds.
+**Replaced on 2026-12-20 by `wei-v2-plan.md`** (the whole island reshaped as a route). Kept for what was learned in its rounds.
 
-Oscar, the evening of 2026-12-19, going to sleep: "for meadow. .... im thinking some sort of farm like area with a large
-field of i dunno corn or hay or whatever like high stuff that we can walk through. camera angle/position important here.
-we might go for up close first and zoomed out later. also somehow i have a feeling a hill could be nice but i dunno. the
-mountain could be much higher and with nice camera movement it could feel like a real climb. i think we can also do
-somethign interesting with close up camera when near the giant (sleeping or awake with bell)."
+A farm-like area with a large field of corn, hay or something else tall to walk through, where the camera matters: close
+first, further out later. Perhaps a hill. The mountain is much higher and with good camera movement feels like a real climb. Something interesting with a close camera near the giant, asleep or awake.
 
 Written and built as a first version the same night, while he slept, following `.claude/skills/island-design` and the way
 the forest (`bos-rooms-plan.md`) and the candy town (`regenboog-town-plan.md`) were redone. **Everything here that is not
@@ -26,7 +23,7 @@ balloon, painter, cows, giant, flute) are the valley beyond the ridge, where the
 | | Area | First shot (camera) | Hidden | Playground | Thread | What changes |
 |---|---|---|---|---|---|---|
 | 1 | **The farmyard** (west, where the village's bridge lands) | **A**: low and close (span 9, rise 0.26), the bridge's own camera low too, so nothing past the fence shows | everything past the fence: a wall of corn stands behind it | the farmhouse's cake game, the ewes in their pen (puff, wool flies), the round bale | a ewe bleats at the field gate, a tuft of wool on it; a round bale lies against the gate | she pushes the bale (walks into it): it rolls off across the yard and the gate swings open (mine). The bale is a toy from then on |
-| 2 | **The corn** | **B**: close and high, looking down into the stalks round her (span 6.5, rise 0.75) | the lamb, at one of three spots, different each game; a round clearing with a coin | the corn itself: every stalk bends away from whoever walks through and springs back, rustling (Oscar's tall grain, planned 2026-12-19) | the lamb bleats; near it the stalks shiver now and then (a hint that grows after a while) | found, the lamb hops out and from then on follows her (she was the meadow's companion already) |
+| 2 | **The corn** | **B**: close and high, looking down into the stalks round her (span 6.5, rise 0.75) | the lamb, at one of three spots, different each game; a round clearing with a coin | the corn itself: every stalk bends away from whoever walks through and springs back, rustling (planned 2026-12-19) | the lamb bleats; near it the stalks shiver now and then (a hint that grows after a while) | found, the lamb hops out and from then on follows her (she was the meadow's companion already) |
 | 3 | **The ridge** | **C**: stepping up out of the corn the camera rises and goes far back (span 17, rise 0.48): the valley, the waterfall, and the mountain with the nest's glow on top, the goal seen for the first time | | the kite on the top (as on the old windy hill), a bench, the goat | the glow on the mountain | |
 | 4 | **The valley** | **D**: as the meadow's camera is now | the waterfall cave and its bell (as now) | balloon, trampoline, painter, cows, otter, singing stones, dandelions, flute player | the mountain | |
 | 5 | **The mountain**, much higher | low under the rock looking up; side-on on the ledges; wide over the valley near the top (as `klim1`-`top` now, re-measured) | | | the nest on top: the hatching as now | |
@@ -59,7 +56,7 @@ the bridge, where a little trodden clearing in the corn meets it.
 - Places: `start`, `cross` (now the yard's middle), `hill` (the ridge's top), `sheep`, `bakery`, `trampoline`, `balloon`
   move with their things; new `corn`, `ridge`, `giant`.
 
-## Not decided (questions for Oscar)
+## Not decided (open questions)
 
 1. Corn (maize) or wheat? I drew corn: kids know it, and it stands taller than her. (mine)
 2. Is pushing the bale enough of a first thing, or should the farmer ask for something?
@@ -100,17 +97,16 @@ mountain's climb (up all three walls and down again), the map, and stills of eve
 **Not checked:** how the corn feels walked through by tapping on a phone (taps into the corn, many steps across), the
 draw cost of 1100 more cards on the phone, the hatching film on the higher top (see below), sounds by ear.
 
-**Open, for Oscar** (besides the four questions above):
+**Open** (besides the four questions above):
 - The ridge's terraces read a little like a layered cake. Grassy sides instead of brown card edges, or fewer, higher steps?
 - From the ridge the mountain is at the picture's right edge; turning the camera further would leave north far behind.
 - The corn is 12 steps across: is that a lovely wander or too much walking?
 
 ## Round 2 (2026-12-20): bigger
 
-Oscar on the first version: "you kept the original size of the island did you not? it looks crampe ... the farm area can
-be nicer, more space more animals and some cute interactions. the wheat/corn field is a nice way of separating the
-farmland from the rest. but the rest also feels crampe." His answers: maize is fine, the bale is fine for now, the lamb
-follows her after, the ridge looked cakey "mostly because its too small", the corn's width is fine.
+The first version kept the island's old size and was cramped. The farm needs more space, more animals and some sweet
+interactions; the cornfield separates it well from the rest, but the rest needs room too. Decided: maize is fine, the bale is fine for now, the lamb
+follows her after, the ridge looked like cake, mostly because it was too small, the corn's width is fine.
 
 - The island is about twice as big (`lands.js` weiLand), the valley by the mountain too. The village's bridge, the beach's
   jetty and the castle's bridge still land on its shore.
@@ -125,8 +121,8 @@ follows her after, the ridge looked cakey "mostly because its too small", the co
 
 ## Round 3 (2026-12-20 late morning): the lamb opens the valley
 
-- Oscar: "should the lamb finding have some story purpose? like we bring baby lamb to mother lamb on the layered hill and
-  then she does something that allows use to progress further?" He took Claude's version: a fence runs across the island's
+- Finding the lamb has a purpose: bring it to its mother, and the way opens. How: a
+  fence runs across the island's
   waist east of the ridge (x 16.5, shore to shore, the same posts and rails as the farm's), one gap where the way down to
   the valley goes through (16.5, 1.8). The first time (with the egg) the lamb's mother stands in the gap, looking west,
   calling every 6-9 s (heard from the corn). The lamb (found in the corn, following her) comes within 2.6 of her: it bounds
@@ -135,7 +131,6 @@ follows her after, the ridge looked cakey "mostly because its too small", the co
   ewePath). Shot 'pad' at the gap looks east over the valley.
 - The view from the ridge's top still shows the valley over the fence: a glimpse of where she is going, not a way there.
 - The corn ends at z 5.4: a strip of open meadow along the south shore where the beach's bridge lands; the trampoline
-  moved onto it (3.6, 7.9), between the bridge and the jetty (Oscar: "the trampoline and jetty placement are weird now").
-- Corn camera (Oscar: first "somewhat west ... show the mountain", then "more south instead of west. its ok not to show the
-  mountain", "a bit lower"): from the south, yaw -0.25, rise 0.24, ly 1.8; the stalks part along a 10-step wedge toward
-  the camera. The ridge's bench moved in from the edge (Oscar: "scary close to the edge").
+  moved onto it (3.6, 7.9), between the bridge and the jetty.
+- Corn camera (south rather than west, and a bit lower; the mountain need not show): from the south, yaw -0.25, rise 0.24, ly 1.8; the stalks part along a 10-step wedge toward
+  the camera. The ridge's bench moved in from the edge.

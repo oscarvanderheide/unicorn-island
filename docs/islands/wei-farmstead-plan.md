@@ -1,7 +1,7 @@
 # A real farm (sketch, 2026-12-22, not built)
 
-Oscar: "i also feel like the area needs an actual farm house. we got the animals and a corn field but not an actual farm.
-might need a change of the island to accommodate it". Everything below is Claude's proposal.
+There were animals and a cornfield, but no actual farm: the area needs a farmhouse, and the island may change to make
+room for it. Everything below is Claude's proposal.
 
 ![sketch](wei-farmstead-sketch.jpg)
 

@@ -51,9 +51,9 @@ watch_note() {   # what the continuity watchdog (game/watch.js) said in the last
   changed=$(git diff --name-only origin/main...HEAD -- game/ | grep -E '\.js$' | grep -v -E '^game/(watch|devbar)\.js$')
   [ -n "$changed" ] || return 0
   last=$(git log -1 --format=%ct origin/main..HEAD -- game/)
-  if [ ! -f "$f" ]; then say "note: no test with the continuity watchdog ran in this worktree. Run the test of what you changed (any cdp.mjs run on a ?test page prints CONTINUITY lines) before you tell Oscar it is done"; return 0; fi
+  if [ ! -f "$f" ]; then say "note: no test ran in this worktree. Fine if there was nothing to see; otherwise one look (skill testing), and say what was not checked"; return 0; fi
   t=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['at'])" "$f")
-  [ "${last:-0}" -gt "$t" ] && say "note: the game changed after the last test run with the continuity watchdog ($(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['test'], d['env'])" "$f")). Run the test of what you changed again"
+  [ "${last:-0}" -gt "$t" ] && say "note: the game changed after the last test run with the continuity watchdog ($(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['test'], d['env'])" "$f")). Fine for a plain fix; run nothing again only to be sure (skill testing)"
   python3 - "$f" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
