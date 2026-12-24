@@ -11,7 +11,7 @@ import { lemonadeStand, lemonadeGlass, cub } from './biscuit-cards.js';
 const BUTTER = '#ffae44';
 
 /** x, z: the stand (the set's measure); biscuits: the bay's toy (bearOut), which has the bear at home */
-export function lemonadeBear(S, x, z, biscuits) {
+export function lemonadeBear(S, x, z, biscuits, open = () => true) {
   const { girl, sfx, gear } = S,
     [ox, oz] = S.at([0, 0]),
     put = (m, px, py, pz) => {
@@ -56,7 +56,7 @@ export function lemonadeBear(S, x, z, biscuits) {
       gz = girl.z - oz,
       jumped = !last || Math.hypot(gx - last[0], gz - last[1]) > 3;
     last = [gx, gz];
-    const want = !!gear.biscuitOpen && gz < 24 && gx > (here ? 9.5 : 10.5),
+    const want = open() && !!gear.biscuitOpen && gz < 24 && gx > (here ? 0.6 : 1.6),
       // (put somewhere else at once, or the doors shut again, a new round of the story: at once)
       now = jumped || !gear.biscuitOpen;
     if (want && !here && !biscuits.state().hugging && (now || !inPicture(HOME))) {

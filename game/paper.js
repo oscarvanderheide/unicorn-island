@@ -980,10 +980,9 @@ const HIDES = {
     [60.95, 4.13]
   ],
   regenboog: [
-    // (at the garden stair's foot behind the houses, at the market's east end past the chocolate fountain, on the lawn
-    // between the biscuit doors and the square)
-    [148.45, 57.93],
-    [180.65, 54.13],
+    // (by the way to the paper works, between the square and the balloon wood, on the lawn between the biscuit doors and the square)
+    [165.65, 63.33],
+    [139.45, 67.33],
     [156.05, 77.53]
   ],
   kasteel: [

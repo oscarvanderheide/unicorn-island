@@ -20,9 +20,9 @@ const GUESTS = [
   // few, so that each is seen: on the left the sheep, and the parrot who drums to the tune
   ['spekschaap1', [-4.2, -4.4], [-5.0, 0.9], 0, 3],
   ['papegaai', [-6.0, -6.6], [-6.5, 1.5], 0.45, 1],
-  // on the right, behind the bear, the flamingo and the monkey
+  // on the right, behind the bear, the flamingo and an alpaca
   ['flamingo', [5.2, -5.6], [5.9, 0.6], 0.2],
-  ['aapje', [6.4, -6.2], [7.2, 1.0], 0.5, 1]
+  ['alpaca', [6.4, -6.2], [7.2, 1.0], 0.5]
 ];
 
 /** cake: foldcake.js; table: partytable.js */

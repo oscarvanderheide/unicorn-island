@@ -456,12 +456,38 @@ export const VOYAGE = 50; // how far the island's shore lies from the beach's, o
 // (+26.4: the island a quarter bigger since 2026-12-17, its west shore where it was: Oscar found it cramped)
 ORIGIN.regenboog = [ORIGIN.strand[0] + 15.0 + VOYAGE + 26.4, ORIGIN.strand[1] + 20];
 export function regenboogLand() {
+  // the town: from the balloon wood in the west along the sea behind the houses to the painting corner in the east. Its south
+  // lies inside the walled bay's own land (biscuit-gate.js cove)
+  const SAND = shoreThrough(
+    [
+      [-30.4, 15.0],
+      [-30.0, 9.4],
+      [-27.2, 5.0],
+      [-21.6, 2.6],
+      [-14.0, 1.4],
+      [-6.0, 0.9],
+      [1.2, 1.5],
+      [7.0, 3.1],
+      [12.2, 4.6],
+      [17.4, 5.3],
+      [21.8, 6.6],
+      [23.6, 9.8],
+      [22.2, 13.0],
+      [18.4, 15.6],
+      [16.0, 20.0],
+      [8.0, 22.4],
+      [-6.0, 22.8],
+      [-20.0, 22.4],
+      [-28.4, 20.0]
+    ],
+    601,
+    8,
+    0.08
+  );
   return {
-    SAND: blob(0, 0, 27.0, 19.0, 601, 120, 0.04),
-    GRASS: blob(0, -0.1, 26.2, 18.2, 602, 120, 0.04),
-    POND: blob(9.24, 3.64, 2.5, 1.7, 603, 32, 0.06), // (bigger again, and everything on it further apart: Oscar, "candy island still feels cramped")
-    // (since 2026-12-18 in the walled bay in the south, past the rainbow on its west shore: biscuit-gate.js. Oscar: "thats
-    // also where the jetty should be with the boat but we cant use it cuz of the missing oar")
+    SAND,
+    GRASS: inset(SAND, 0.8),
+    // (in the walled bay in the south, past the rainbow on its west shore: biscuit-gate.js)
     bridge: { x0: -35.3, x1: -31.9, z0: 37.4, z1: 38.6 }
   };
 }
