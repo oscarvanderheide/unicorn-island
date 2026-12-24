@@ -244,6 +244,62 @@ export function mudKitchen(S, o) {
   S.root.add(root);
   /** where in the set a spot (x, z) of the kitchen is */
   const at = (x, z) => [o.x + Math.cos(turn) * x + Math.sin(turn) * z, o.z - Math.sin(turn) * x + Math.cos(turn) * z];
+  /* What is carried or thrown goes round it: in front of its wood, over its top, before the back board. In its own measure, along
+     its front (u), up (h) and out of it (v) */
+  {
+    const F = D / 2 + 0.18,
+      B = -D / 2 + 0.14,
+      loc = (x, z) => [
+        Math.cos(turn) * (x - o.x) - Math.sin(turn) * (z - o.z),
+        Math.sin(turn) * (x - o.x) + Math.cos(turn) * (z - o.z)
+      ],
+      out = (u, h, v) => {
+        const [x, z] = at(u, v);
+        return [x, y + h, z];
+      };
+    brook.standsInTheWay({
+      round(from, to) {
+        const p = ([x, h, z]) => {
+            const [u, v] = loc(x, z),
+              on = Math.abs(u) < W / 2 + 0.15 && Math.abs(v) < D / 2 + 0.02;
+            return { u, v, h: h - y, top: on && h - y > TOP - 0.02, in: on && h - y <= TOP - 0.02 };
+          },
+          a = p(from),
+          b = p(to),
+          via = [];
+        if (a.in) via.push(out(a.u, a.h + 0.03, F), out(a.u, TOP + 0.16, F));
+        if (b.v < -D / 2) {
+          // (to the water behind it: over the back board, if it comes past there at all)
+          const k = (a.v + D / 2) / (a.v - b.v),
+            u = a.u + (b.u - a.u) * k;
+          if (a.v > -D / 2 && Math.abs(u) < W / 2 + 0.2) via.push(out(u, TOP + 1.0, -D / 2));
+        } else if (b.top && !a.in && !a.top) via.push(out(a.u + (b.u - a.u) * 0.6, TOP + 0.34, D / 2 + 0.12));
+        else if (b.in) via.push(out(b.u, TOP + 0.16, F), out(b.u, b.h + 0.03, F));
+        else if (a.top && !b.top) via.push(out(a.u + (b.u - a.u) * 0.3, TOP + 0.34, D / 2 + 0.12));
+        return via;
+      },
+      skin(ray, half) {
+        // (the finger's line, from over the top down: where it first meets the kitchen)
+        const top = TOP + 0.09 + half,
+          low = 0.06 + half,
+          p1 = ray(top),
+          p0 = ray(low);
+        if (!p1 || !p0) return null;
+        const [u1, v1] = loc(...p1),
+          [u0, v0] = loc(...p0),
+          // (along it, k = 0 at the top's height, 1 low by the ground, less than 0 over the top)
+          kAt = v => (v1 - v) / (v1 - v0 || 1e-6),
+          k = v1 > F ? kAt(F) : v1 < B ? kAt(B) : 0;
+        if (k > 1 || k < -1.2) return null;
+        const u = u1 + (u0 - u1) * k,
+          h = top + (low - top) * k;
+        // (coming in from the side it is up in time)
+        if (Math.abs(u) > W / 2 + 0.4) return null;
+        const [x, , z] = out(u, 0, v1 + (v0 - v1) * k);
+        return [x, z, y + h - half];
+      }
+    });
+  }
   /** bits that fly up at a spot of it */
   const bits = (x, h, z, ...rest) => {
     const [px, pz] = at(x, z);
