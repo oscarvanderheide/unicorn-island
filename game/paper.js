@@ -115,6 +115,7 @@ import { wearing } from './wear.js';
 import { rainWorld } from './rain.js';
 import { makePhotos, makeEye, openViewfinder, wipePrints } from './camera.js';
 import { weather, weatherAuto } from './weather.js';
+import { SAMPLE as PRINTS } from './paperworks.js';
 import { ORIGIN, CASTLE_SEA, WORLDS, SPREAD } from './lands.js';
 import { makeWatch } from './watch.js';
 import { makeFooting } from './footing.js';
@@ -4640,6 +4641,7 @@ function goHome() {
     delete gear.star;
     delete gear.sweets;
     delete gear.lambDown;
+    delete gear.paper;
     delete gear.wrapped;
     delete gear.scarf; // (hers alone: the next baby gets its own)
     delete gear.picnic;
@@ -7395,6 +7397,7 @@ function restoreSave(sv) {
   delete gear.orkest;
   delete gear.sweets;
   delete gear.lambDown;
+  delete gear.paper;
   delete gear.wrapped;
   gear.crown = gear.scarf = false; // (a save from before the crown, or grandma's scarf, has none)
   Object.assign(gear, sv.gear || {});
@@ -7776,6 +7779,7 @@ const STORY_POINTS = [
             cubMask: 7,
             biscuitOpen: true,
             lambDown: true,
+            paper: PRINTS,
             sweets: [{ paint: [0.6, 0, 0], len: 0, air: 0.3, choc: 0, baked: 0, wet: 0, spr: [], spot: 0 }]
           },
           at: ['regenboog', 'square'],
