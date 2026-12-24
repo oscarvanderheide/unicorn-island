@@ -19,10 +19,10 @@ Bubble = what is in the thought bubble.
 
 1. **The forest asleep.** She comes into a closed glade. Two birches bend over the only way out, asleep. The harpist's harp has
    lost its strings. *Bubble, the harpist (when she comes to him or taps him): his harp whole again.* She plays the five
-   coloured toadstools of the ring, each gives a string, and he plays. His
+   coloured toadstools of the ring, each gives a string. The island music fades as they echo her order. He plays *Moonlit Birches*, which continues when she can walk again. His
    music opens the way but wakes no tree: the first two only stir. From there to the beech runs a **lane of thirteen sleeping pines**
    (`boslane.js`), left and right in turn like the teeth of a zip, each slumped right across the way with its top in the grass, so there is no way through to be seen. Each, the first too, sleeps until the girls are nearly at it, then stands up with
-   the next notes of his tune and its bluebells, and the last one opens on the clearing. Her sister walks along and runs ahead
+   a quiet rustle and opening bluebells. Once the harp falls silent each remaining tree plays a short passage from the same recording, and the last one opens on the clearing. Her sister walks along and runs ahead
    to the beech at the end. While the lane sleeps it lies in the dark. Each pine
    that stands up is lit from within and little warm lights wind up out of the grass into its crown, so behind the girls it is lit and
    before them dark. At the last one a shiver runs down all the pines, the lights fly over the girls' heads into the beech, and the day
@@ -57,7 +57,7 @@ Later, with the baby unicorn:
 ## Just to play
 
 - Leaf piles to jump in, puffballs, ferns that swish, bluebells that ring, six berry plants whose berries colour her footsteps (yellow then blue makes green).
-- The harpist's concert: animals come and sit round her. The picnic, where they come one by one.
+- The harpist plays the same song at his concert. Animals come and sit round her. After the lane wakes, passing close by him plays a quiet excerpt once per visit. The picnic, where they come one by one.
 - Hide and seek with her sister round the beech. The treehouse and the zipline to the village.
 - One bug in every clearing, each with its own trick; the fox and the mouse; the boars; the fawn that comes along.
 

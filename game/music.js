@@ -1,3 +1,4 @@
+import { forestQuiet } from './forest-harp.js';
 // Each island's own calm music: recorded tracks Oscar picked by ear (sounds.html), free to use (CC0, see music/CREDITS.md).
 // It lives in a file of its own and only looks at the stage from outside (window.__p.stats().set: which set she stands on),
 // so paper.js needs no change. One track per island; a room or a cave keeps its island's track, softer. Moving to another
@@ -109,7 +110,8 @@ function step() {
   } // (a room, a cave, under water: her island's music, softer)
   if (!want) return;
   const t = ac.currentTime;
-  master.gain.setTargetAtTime(VOL * (indoors ? INDOORS : 1), t, 1);
+  const hush = forestQuiet();
+  master.gain.setTargetAtTime(hush ? 0 : VOL * (indoors ? INDOORS : 1), t, hush ? 0.32 : 1.4);
   if (!buffers[want]) {
     load(want);
     return;

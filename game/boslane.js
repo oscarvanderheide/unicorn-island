@@ -1,3 +1,4 @@
+import { pineSound } from './forest-harp.js';
 // The lane of sleeping pines, from the harpist's glade to the old beech's clearing. His tune opens the way
 // (boswake.js), but it wakes none of them: thirteen sleep slumped right across the way from the glade's way out, so there is no way through to be seen, left and
 // right in turn like the teeth of a zip, close enough to make one long roof. Each stands up only when the girls are right before it, with the next notes of his tune and
@@ -193,7 +194,7 @@ export function sleepLane(S, o) {
       S.solid({ x, z, r: 0.26 });
       f.onTap = () => {
         t.wob = 1;
-        sfx.rustle();
+        sfx.rustle(0.45);
         if (q.state === 'asleep') sfx.tune('A2:.6', 'guitar', 0.38, 0.4);
         return q.state === 'asleep' ? null : 'on';
       };
@@ -304,8 +305,7 @@ export function sleepLane(S, o) {
     q.t = 0;
     S.gear.forestLane = [...new Set([...(S.gear.forestLane || []), q.i])];
     S.save();
-    sfx.tune(TUNE[q.i], 'harp', 0.42, 0.9);
-    sfx.tune(TUNE[q.i], 'musicbox', 0.5, 0.35);
+    if (!pineSound(q.i)) sfx.tune(TUNE[q.i], 'harp', 0.42, 0.45);
     o.opened(q.i);
     // (the last one: a shiver down the whole lane, and its lights go)
     if (done()) {
@@ -428,12 +428,12 @@ export function sleepLane(S, o) {
             // (slowly out of its bow, a stretch a little too far back, and upright)
             const step = [0.04, 0.17, 0.3, 0.43, 0.58, 0.95].filter(k => q.t >= k + late).length;
             if (step) t.pose = Math.min(UP, 1 + step);
-            if (at(0.3 + late)) sfx.rustle();
+            if (at(0.3 + late)) sfx.rustle(0.45);
             if (at(0.95 + late)) t.wob = 0.5;
           }
           if (q.shake > 0 && (q.shake -= dt) <= 0) {
             t.wob = 0.9;
-            if (q.i % 4 === 0) sfx.rustle();
+            if (q.i % 4 === 0) sfx.rustle(0.45);
           }
         }
         // (standing, they turn after the camera like the wood's other trees; asleep they are square to the way)

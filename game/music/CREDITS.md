@@ -12,3 +12,7 @@ credit required, credited here anyway. Re-encoded to AAC 72 kb/s at -20 LUFS (`f
 | regenboog.m4a | candy island | Up in the Sky | Memoraphile @ You're Perfect Studio | https://opengameart.org/content/up-in-the-sky |
 | kasteel.m4a | the castle | A New Town | The Cynic Project / cynicmusic.com | https://opengameart.org/content/a-new-town-rpg-theme |
 | sneeuw.m4a | the snow | Heavenly Loop | isaiah658 | https://opengameart.org/content/heavenly-loop |
+
+## Forest harp
+
+`moonlit.m4a` is *Moonlit Birches*, an original Sound recording with a softened opening, reduced treble and a fading tail. The mushroom and pine cues use excerpts from this recording.
