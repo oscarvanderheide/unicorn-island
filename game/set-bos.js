@@ -659,8 +659,8 @@ export default {
     // the old beech, its signpost and the berry plants on its grass, and hide and seek (crossing.js)
     // (at the back rim: nobody walks behind its crown)
     const BEECH = [CR[0] - 1.8, CR[1] - 3.4];
-    // seven berry plants, a colour each, in two small groups in the shade at the rim, the middle left open for running: the
-    // three colours that mix (red, yellow, blue) by the beech's foot, the other four at the wood's edge north of the way west.
+    // six berry plants, a colour each, in two small groups in the shade at the rim, the middle left open for running: the
+    // three colours that mix (red, yellow, blue) by the beech's foot, the other three at the wood's edge north of the way west.
     // In the order red, orange, yellow, green, teal, blue, purple;
     // third and fourth: which way its berries roll, else to the clearing's middle (not against the beech's roots, nor
     // in between the other plants, where she cannot step)
@@ -668,16 +668,17 @@ export default {
       [-4.35, -3.6, -3.6, 0],
       [-4.6, -1.35],
       [-3.6, -3.9, -3.6, 0],
-      [-5.3, -0.55, -4.6, 2],
+      // (no green one: hard to see on the grass)
+      null,
       [-6.05, -0.85, -5.9, 2],
       [-3.2, -3.25, -3.6, 0],
       [-5.4, -1.5, -3.6, -2.2]
-    ].map(([x, z, ox = 0, oz = 0]) => [CR[0] + x, CR[1] + z, CR[0] + ox, CR[1] + oz]);
+    ].map(q => q && [CR[0] + q[0], CR[1] + q[1], CR[0] + (q[2] || 0), CR[1] + (q[3] || 0)]);
     // (each board of its signpost points the way its path leaves the clearing: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
     const wayOut = (L, k) => {
       const l = Math.hypot(L[k][0] - SIGN[0], L[k][1] - SIGN[1]);
-      return [(L[k][0] - SIGN[0]) / l, (L[k][1] - SIGN[1]) / l];
+      return [(L[k][0] - SIGN[0]) / l, (L[k][1] - SIGN[1]) / l, ...L[k]];
     };
     // the wood's own pines at the clearing's edge, for hide and seek: the one nearest each spot, made a tree of its own
     // below. Clear of the ways and of the beech's crown, tall enough to
@@ -786,7 +787,7 @@ export default {
       });
     }
     // (and where it comes round into the clearing: it swings over this corner of the wood, so nothing tall stands in it)
-    for (let s = LANE.s1 - 1; s < LANE.s1 + 2.2; s += 0.6)
+    for (let s = LANE.pairs.at(-1).s; s < LANE.s1 + 2.2; s += 0.6)
       for (let k = 0; k <= 1; k += 0.125) {
         const yaw = LANE.yaw(LANE.s1) * (1 - k) - 0.08 * k,
           u = [Math.sin(yaw), Math.cos(yaw)],
@@ -972,6 +973,7 @@ export default {
     const hidePines = HIDE_PINES.filter((_, i) => i !== 1).map(([hx2, hz2]) =>
       loosePines.reduce((a, b) => (Math.hypot(b.x - hx2, b.z - hz2) < Math.hypot(a.x - hx2, a.z - hz2) ? b : a))
     );
+    for (const t of loosePines) t.passes = true;
     console.log('TREES', n, nDeep, loosePines.length, LOW.length);
 
     // the forest's own floor (flora.js): ferns, toadstools, fallen leaves, and a few flowers to pick, no tufts. Planted, not
@@ -1303,7 +1305,7 @@ export default {
       }
       const room4 = ([x, z]) => Math.min(...lens.map(q => Math.hypot(q[0] - x, q[1] - z)));
       for (let k = 0; k < 6; k++) {
-        let s = (LANE.pairs[3 * k].s + LANE.pairs[3 * k + 1].s) / 2;
+        let s = (LANE.pairs[Math.floor(k * 2.2)].s + LANE.pairs[Math.floor(k * 2.2) + 1].s) / 2;
         for (let i = 0; i < OUT.length - 1; i++) {
           const [a, b2] = [OUT[i], OUT[i + 1]],
             l = Math.hypot(b2[0] - a[0], b2[1] - a[1]);

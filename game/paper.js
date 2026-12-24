@@ -611,6 +611,8 @@ function paperTree(x, z, y, m, top, kind, r = 0.3, tap = null) {
     if (t.onShake) return t.onShake();
     if (tap) tap(t);
     else shake(t);
+    // (one of a wood's own, beside a way: it rustles, and she walks on to the ground behind it)
+    return t.passes ? 'on' : null;
   });
   return t;
 }
@@ -1167,7 +1169,7 @@ function buildSet(def) {
       f.thing = !!spec.thing || LIFELESS.has(spec);
       f.homeSet = s;
       s.figs.push(f);
-      tapTarget(f.g, () => tapFigure(f), s.taps, s.tapSpots);
+      tapTarget(f.g, hit => tapFigure(f, hit), s.taps, s.tapSpots);
       return f;
     },
     // a door: walking into `zone` in the direction `dir` is a cut to the door of the same name on another set, where she then
@@ -3704,7 +3706,8 @@ function approachGift(gift) {
   faceTo(f.x, f.z);
   give(f);
 }
-function tapFigure(f) {
+/** `hit`: where on its card the finger came down (a signpost has a board for every way) */
+function tapFigure(f, hit) {
   villageVoices.interrupt();
   if (f !== girl && !f.thing && offerGift(f)) return; // (what she holds is given to the living only: not to the kite, the can or a basket)
   if (f === uni) {
@@ -3728,7 +3731,7 @@ function tapFigure(f) {
     }
     floss(girl);
   } // (holding something: a tap on her puts it down)
-  else if (f.onTap) f.onTap();
+  else if (f.onTap) return f.onTap(hit);
 }
 
 /* a tap on one of the sisters: a bit of the floss dance (Oscar, 2026-12-16: "the girls should not jump when clicked but do
@@ -6880,6 +6883,11 @@ canvas.addEventListener('pointerdown', e => {
     }
   }
   const hit = pickAt(e.clientX, e.clientY); // something to drag with the finger (the castle's keys, to their gate)
+  // (a thing that answers 'on' only rustled: the tap was for the ground behind it as well)
+  const walkOn = () => {
+    const p = groundPoint(e.clientX, e.clientY);
+    if (p) target = goTo(p.x, p.z);
+  };
   function lift(piece) {
     if (through || ride.on) return false;
     const d = sets.find(q => q.table)?.table.grab(piece, e.clientX, e.clientY);
@@ -6896,7 +6904,7 @@ canvas.addEventListener('pointerdown', e => {
       sets.some(q => q.screenTap && q.screenTap(e.clientX, e.clientY, null, true))
     )
       return;
-    hit.object.userData.tap(hit);
+    if (hit.object.userData.tap(hit) === 'on') walkOn();
     return;
   } // (the hit goes along: a field of flowers is one piece and has to know which flower)
   for (const q of sets) {
@@ -6916,7 +6924,7 @@ canvas.addEventListener('pointerdown', e => {
   if (near) {
     const mesh = near.obj.children[0]?.children[0];
     if (mesh?.userData.fig && lift({ object: mesh })) return;
-    near.fn();
+    if (near.fn() === 'on') walkOn();
     return;
   }
   {
@@ -7742,7 +7750,7 @@ const STORY_POINTS = [
       ['The drawbridge: the keeper lets her', { stage: 'zoek', gear: { sawCave: true }, at: ['dorp', 'gate'] }],
       ['The forest asleep: the harpist', { stage: 'zoek', at: ['bos', 'start'] }],
       ['The lane of sleeping trees', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'lane'] }],
-      ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true, forestLane: [...Array(18).keys()] }, at: ['bos', 'crossing'] }],
+      ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true, forestLane: [...Array(13).keys()] }, at: ['bos', 'crossing'] }],
       [
         'The cave, its three puzzles solved: to the egg',
         { stage: 'zoek', gear: { forestAwake: true }, open: 'hol', at: ['hol', 'three'] }

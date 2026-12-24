@@ -182,6 +182,8 @@ export function forestWake(S, o) {
       b.tilt = Math.sin(b.ring * 8) * 0.15 * b.ring;
     };
     b.onTap = () => {
+      // (it stands beside a way: she goes there too, or a tap on along the way only rang it and she stayed where she was)
+      if (Math.hypot(girl.x - b.x, girl.z - b.z) > 1) S.walkThen(b.x, b.z, () => {}, 0.7);
       if (b.frame !== 1) return;
       b.ring = 1;
       sfx.tune(['C5', 'A4', 'G4', 'E4', 'D4', 'C4'][i % 6], 'musicbox', 0.4, 0.5);

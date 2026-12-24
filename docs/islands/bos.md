@@ -20,7 +20,7 @@ Bubble = what is in the thought bubble.
 1. **The forest asleep.** She comes into a closed glade. Two birches bend over the only way out, asleep. The harpist's harp has
    lost its strings. *Bubble, the harpist (when she comes to him or taps him): his harp whole again.* She plays the five
    coloured toadstools of the ring, each gives a string, and he plays. His
-   music opens the way but wakes no tree: the first two only stir. From there to the beech runs a **lane of eighteen sleeping pines**
+   music opens the way but wakes no tree: the first two only stir. From there to the beech runs a **lane of thirteen sleeping pines**
    (`boslane.js`), left and right in turn like the teeth of a zip, so close that they make one roof. Each, the first too, sleeps until the girls are right before it, then stands up with
    the next notes of his tune and its bluebells, and the last one opens on the clearing. Her sister walks along and runs ahead
    to the beech at the end. While the lane sleeps it lies in the dark. Each pine
@@ -29,7 +29,10 @@ Bubble = what is in the thought bubble.
    comes back. It happens once; what stands stays up, saved tree by tree. The camera looks along the way: low and
    close behind them the first time, higher from the same side ever after, both ways, and never with a pine before her.
    **A tap on the lane is on or back**, whatever is under the finger (`steer`): four taps from the glade to the clearing. The wood beside
-   it opens only once the whole lane stands, or she walks round the sleepers. Test: `tests/t-paper-lane.mjs`.
+   it opens only once the whole lane stands, or she walks round the sleepers. The lane ends five steps before the
+   clearing, and from outside it a standing pine lets a tap through to the ground behind: nearer, they stood before the ways to the cave and
+   the treehouse. A tap on one of the
+   signpost's boards sends her down that board's way, and a tap on a pine or bluebell beside a way also walks her on. Test: `tests/t-bos-taps.mjs`. Test: `tests/t-paper-lane.mjs`.
 2. **The signpost** in the beech's clearing: pictures of the cave, the witch's house, the treehouse and the cabin, pointing the way as
    she sees it.
 3. **The egg's cave.** Three rooms, one puzzle each: the picture on the stone, the ball that has to roll into its hollow, the
@@ -53,7 +56,7 @@ Later, with the baby unicorn:
 
 ## Just to play
 
-- Leaf piles to jump in, puffballs, ferns that swish, bluebells that ring, seven berry plants whose berries colour her footsteps (yellow then blue makes green).
+- Leaf piles to jump in, puffballs, ferns that swish, bluebells that ring, six berry plants whose berries colour her footsteps (yellow then blue makes green).
 - The harpist's concert: animals come and sit round her. The picnic, where they come one by one.
 - Hide and seek with her sister round the beech. The treehouse and the zipline to the village.
 - One bug in every clearing, each with its own trick; the fox and the mouse; the boars; the fawn that comes along.
@@ -68,7 +71,7 @@ Older layouts and inventories: [history/bos.md](../history/bos.md).
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The old beech's clearing (12 by 9 steps, the largest open place in the wood) | A meeting of ways in a wood | **Beech**, grass, at the back rim, so that nobody walks behind its crown: its one wide heap of leaves in the middle of the open grass before it (nothing but leaves: no mound under them, it was seen shrinking as they flew off). **Signpost**, east, on a ring of trodden earth where three of the four ways meet. **The fox's ferns**, three at the back rim between the two: a wood mouse lives in them. Seven berry plants, a colour each, in two small groups in the shade at the rim: red, yellow and blue (the colours that mix) by the beech's foot, orange, green, teal and purple at the wood's edge north of the way west; none east, where the signpost and the pines hid them; the middle stays open. **The fallen log**, by the way to the cave: a seat, and a place to hide in. Hide and seek in the heap, the beech, three pines at the edge and the log | running through the leaves, hide and seek, finding the way. Still to come: a log to jump from (bos-clearing-plan.md) |
+| The old beech's clearing (12 by 9 steps, the largest open place in the wood) | A meeting of ways in a wood | **Beech**, grass, at the back rim, so that nobody walks behind its crown: its one wide heap of leaves in the middle of the open grass before it (nothing but leaves: no mound under them, it was seen shrinking as they flew off). **Signpost**, east, on a ring of trodden earth where three of the four ways meet. **The fox's ferns**, three at the back rim between the two: a wood mouse lives in them. Six berry plants, a colour each, in two small groups in the shade at the rim: red, yellow and blue (the colours that mix) by the beech's foot, orange, teal and purple at the wood's edge north of the way west; none east, where the signpost and the pines hid them; the middle stays open. **The fallen log**, by the way to the cave: a seat, and a place to hide in. Hide and seek in the heap, the beech, three pines at the edge and the log | running through the leaves, hide and seek, finding the way. Still to come: a log to jump from (bos-clearing-plan.md) |
 | The landing glade | A clearing where a gnome plays the harp for the animals | **Harpist**, grass, north-east: his toadstool seat, the ring of coloured toadstools before him. **Leaf piles**: two side by side on the open grass, west of the ring. **Way out**, north: two sleeping birches bowed over it | the concert: the animals come and sit; jumping in the leaves |
 | The cave's hollow | A rock with a cave in it, where the egg was. The owl keeps watch | **Rock**, grass: the dark mouth, the owl asleep on the ledge, pines close round it. Nothing at the door | the owl's hunt and the walk in |
 | The picnic glade | A picnic by the water. Whoever laid it is not there | **Cloth**, grass: basket and bowl | sitting down to eat |

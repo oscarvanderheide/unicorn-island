@@ -1,5 +1,5 @@
 // The lane of sleeping pines, from the harpist's glade to the old beech's clearing. His tune opens the way
-// (boswake.js), but it wakes none of them: eighteen sleep bowed over the way from the glade's way out, left and
+// (boswake.js), but it wakes none of them: thirteen sleep bowed over the way from the glade's way out, left and
 // right in turn like the teeth of a zip, close enough to make one long roof. Each stands up only when the girls are right before it, with the next notes of his tune and
 // its bluebells opening beside it, and the last finishes the tune where the clearing opens. They stay up for good, kept pair by pair in the save (gear.forestLane), so stopping halfway loses nothing.
 // Her sister walks along behind her, and at the end runs ahead to the beech.
@@ -25,7 +25,9 @@ const FIRST = { fx: 1, fz: 1, lag: 1, span: 6.1, tall: 5, rise: 0.17, riseTall: 
 
 // how far the pines stand from the way's middle: their crowns just meet over it, and awake they leave the view open
 const WIDE = 1.5,
-  PAIRS = 18,
+  PAIRS = 13,
+  // (they end this far before the clearing: nearer, they stood before the ways to the cave and the treehouse)
+  SHORT = 5,
   // how close she comes before a pair stands up
   NEAR = 1.25;
 /** the lane along `line` (the set's measure), from `s0` steps along it (the first pair) to `s1` (the clearing's edge):
@@ -65,7 +67,7 @@ export function lanePath(line, s0, s1) {
   };
   // (one tree at a time, left and right in turn, as the teeth of a zip)
   const pairs = Array.from({ length: PAIRS }, (_, k) => {
-    const s = s0 + ((s1 - 1.1 - s0) * k) / (PAIRS - 1),
+    const s = s0 + ((s1 - SHORT - s0) * k) / (PAIRS - 1),
       p = at(s),
       q = at(s - 0.4),
       l = Math.hypot(p[0] - q[0], p[1] - q[1]),
@@ -166,7 +168,7 @@ function laneLights(S, n) {
 }
 
 // what each pair sounds as it stands up: his tune (boswake.js), a few notes further every time
-const TUNE = ['G4', 'B4', 'D5', 'B4', 'G5', 'D5', 'E5', 'B4', 'D5', 'G4', 'B4', 'D5', 'E5', 'G5', 'D5', 'B4', 'D5', 'G5:2 D5 B4 G4:2'];
+const TUNE = ['G4', 'B4', 'D5', 'B4', 'G5', 'D5', 'E5', 'B4', 'D5', 'G4', 'B4', 'D5', 'G5:2 D5 B4 G4:2'];
 
 /** o: { path (lanePath), spec (the sleeping pine's drawing), ground(x, z), gateOpen(): his tune has opened the way,
  *  opened(i): a pair stands up (its bluebells), arrive(): her sister runs ahead to the beech, beech: where it stands } */
@@ -193,6 +195,7 @@ export function sleepLane(S, o) {
         t.wob = 1;
         sfx.rustle();
         if (q.state === 'asleep') sfx.tune('A2:.6', 'guitar', 0.38, 0.4);
+        return q.state === 'asleep' ? null : 'on';
       };
       f.act = () => {
         f.setFrame(t.pose);
@@ -379,14 +382,18 @@ export function sleepLane(S, o) {
         on = to && to.off < 2.2,
         least = done() ? 0.8 : 3;
       // (still in the glade: a tap on the lane's pines, or on the way between them, takes her in)
-      const [gx, gz] = path.at(path.s0);
+      const [gx, gz] = path.at(path.s0),
+        last = path.pairs.at(-1).s;
+      // (away from the lane a pine that stands lets the tap through to the ground behind it: from the clearing they stand
+      // before the ways to the cave and the treehouse, and a tap there only shook them)
+      const inLane = her.off < 1.4 && her.s > path.s0 - 0.5 && her.s < last + 1.5;
+      if (!inLane && p && fig && done() && pairs.some(q => q.trees.some(t => t.f === fig))) return [p.x, p.z];
       if (her.s < path.s0 && Math.hypot(girl.x - ox - gx, girl.z - oz - gz) < 6) {
         const pine = fig && pairs.some(q => q.trees.some(t => t.f === fig));
         return up && (pine || (!fig && on && to.s > path.s0 - 0.3)) ? S.at(path.at(path.s0 + 2)) : null;
       }
-      if (her.off > 1.4 || her.s < path.s0 || her.s > path.s1 + (up ? 0.2 : 2)) return null;
+      if (her.off > 1.4 || her.s < path.s0 || her.s > last + (up ? 0.9 : 1.5)) return null;
       if (!up && her.s < path.s0 + 0.6) return null;
-      if (up && her.s > path.s1 - 1 && !(on && to.s < path.s1)) return null;
       const s = up
         ? Math.min(path.s1 + 0.6, Math.max(her.s + least, on ? Math.min(her.s + 6, to.s) : her.s + 5))
         : Math.max(path.s0 - 1.8, Math.min(her.s - 3, on ? Math.max(her.s - 6, to.s) : her.s - 4));
@@ -455,10 +462,11 @@ export function sleepLane(S, o) {
         }
       }
       // the camera, along the way's own bends; towards the clearing it comes round to how that is looked at
-      if (there && o.gateOpen() && her.s > path.s0 - (wasDone ? 0.4 : 1.5) && her.s < path.s1 + 2) {
+      if (there && o.gateOpen() && her.s > path.s0 - (wasDone ? 0.4 : 1.5) && her.s < path.pairs.at(-1).s + 3.2) {
+        const last = path.pairs.at(-1).s;
         // (first up over the last pair, then round once she is out of them: turning earlier she was behind the last pine)
-        const up = smooth((her.s - path.s1 + 1.5) / 1.3),
-          round = smooth((her.s - path.s1 - 0.7) / 1.5),
+        const up = smooth((her.s - last - 0.3) / 1.3),
+          round = smooth((her.s - last - 1.7) / 1.5),
           from = pairs.at(-1).state === 'awake' && done() ? AFTER : FIRST;
         S.lens({
           ...from,

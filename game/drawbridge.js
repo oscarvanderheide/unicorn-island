@@ -401,7 +401,6 @@ export function drawbridge(S, o) {
       if (down === 1 && was < 1) landed();
       if (down === 0 && was > 0) {
         look = 2;
-        man.hopV = 1.6;
         knock = 0.5;
         sfx.thud(0.8);
       }
@@ -421,7 +420,8 @@ export function drawbridge(S, o) {
     girl.poseName = null;
     S.stopPlay();
   };
-  /** the planks come down on the other half: a thud and a splash */
+  /** the planks come down on the other half: a thud and a splash, and the keeper's arms go up. Nobody hops: she and the
+   *  keeper hopping a hand's height in the same instant looked like a stutter of the picture */
   const landed = () => {
     look = 2;
     knock = 1;
@@ -430,7 +430,6 @@ export function drawbridge(S, o) {
     const [tx, tz] = S.at([x, hinge - len]);
     for (const s of [-0.7, 0, 0.7])
       S.confetti(tx + s, y + 0.25, tz, ['#EAF7F4', '#9FD3DC', '#F6EFE2'], 7, undefined, 2);
-    man.hopV = 2;
   };
   /** she is over the water or on the forest's side: nobody may be shut out there */
   const beyond = () => {
@@ -475,11 +474,12 @@ export function drawbridge(S, o) {
       look = 0;
       show();
     } else {
-      // (left alone a good while the keeper gives a little hop: no more than that)
+      // (left alone a good while the keeper throws up their arms a moment: no more than that)
       idle += dt;
       if (idle > 9) {
         idle = 0;
-        man.hopV = 1.2;
+        look = 2;
+        seenDown = 1.2;
       }
     }
     if (down >= 0.9999) {
@@ -491,7 +491,6 @@ export function drawbridge(S, o) {
       S.save();
       landed();
       show();
-      girl.hopV = 1.8;
       S.coins.reward('brug', girl.x, 1, girl.z);
     }
   };

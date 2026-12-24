@@ -21,7 +21,7 @@ export default async function (t) {
   await t.shot('tmp-shots/berries-clearing.png');
   const { plants } = await state();
   assert.equal(plants.length, 7);
-  for (let v = 0; v < 7; v++) for (let i = 0; i < 9; i++) await t.ev(`__p.tap('bes${v}-${i}')`);
+  for (const v of [0, 1, 2, 4, 5, 6]) for (let i = 0; i < 9; i++) await t.ev(`__p.tap('bes${v}-${i}')`);
   await t.sleep(1600);
   await t.shot('tmp-shots/berries-dropped.png');
   for (const [v, fruit] of (await state()).berries.entries())

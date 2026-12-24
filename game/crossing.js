@@ -1,7 +1,7 @@
 // The forest's crossing (Oscar, 2026-11-29: "a signpost would be nice but it needs more. its just a weird place. you can
 // redesign some paths and whatnot"). The paths from the bridge, to the cave, to the cabin and the witch, and east to the
 // orchard and the oak all start at one round place now: an old silver beech at its back, a signpost on a ring of trodden
-// earth where three of the ways meet, seven berry plants in small groups at its rim and the wood's pines round it. It is where hide and seek is played:
+// earth where three of the ways meet, six berry plants in small groups at its rim and the wood's pines round it. It is where hide and seek is played:
 //   a tap on the beech   she walks up to it and her sister comes running. She turns her back to the trunk, her hands over
 //                        her eyes, and counts (ten notes, a paper number floating up with each), the camera so close that
 //                        her sister runs out of the picture past us; where to, nobody sees
@@ -393,7 +393,7 @@ function beech(S, x, z, onTap) {
 }
 
 /* ---------------- the berry plants ---------------- */
-// Seven small plants, one colour each, in groups of two or three at the clearing's rim (Oscar, 2026-12-24: the bushes with berries of
+// Six small plants, one colour each, in groups of two or three at the clearing's rim (Oscar, 2026-12-24: the bushes with berries of
 // every colour did not look like anything real; he liked the single stalks). A stalk out of a few broad leaves with a
 // spike of berries at its top, make-believe, and nobody eats them. A tap: a berry drops and rolls off; step on it and her
 // footsteps take its colour. What fell grows back.
@@ -596,7 +596,7 @@ function plant(S, x, z, v, mid, onSquish) {
   };
 }
 
-/** the crossing: `c` the beech's foot, `SP` the signpost's, `mid` the clearing's middle, `spots` the seven berry plants, all in the set's measure; `ways`: which way each board's path
+/** the crossing: `c` the beech's foot, `SP` the signpost's, `mid` the clearing's middle, `spots` the berry plants (null: none in that colour), all in the set's measure; `ways`: [dx, dz, x, z] which way each board's path
  *  leaves the crossing, { grot, heks, hut, dorp: [dx, dz] }. hideBehind(trees), once the wood stands: the pines for hide and
  *  seek */
 export function crossing(S, c, SP, mid, spots, ways) {
@@ -608,9 +608,14 @@ export function crossing(S, c, SP, mid, spots, ways) {
   sign.face = 1;
   S.solid({ x: SP[0], z: SP[1], r: 0.16 });
   let signWob = 0;
-  sign.onTap = () => {
+  // a board is a way: a tap on it and she sets off down that path (it stands before the ways to the cave and the treehouse,
+  // and a tap on those only made it wobble)
+  sign.onTap = hit => {
     signWob = 1;
     sfx.click();
+    const v = hit?.uv ? ((1 - hit.uv.y) * WEGWIJZER.h - 62) / 55 : 0,
+      to = ways[boards[Math.max(0, Math.min(boards.length - 1, Math.round(v)))][0]];
+    S.walkThen(...S.at(to.slice(2)), () => {}, 0.6);
   };
   // The crossing has a fixed view. Project the exits once in that view.
   const yaw = -0.08;
@@ -660,8 +665,9 @@ export function crossing(S, c, SP, mid, spots, ways) {
       return true;
     }
   });
-  const plants = spots.map(([x, z, ox, oz], v) =>
-    plant(S, x, z, v, [ox, oz], k => {
+  // (a colour without a spot has no plant: green comes only from yellow and blue)
+  const plants = spots.map((q, v) =>
+    q && plant(S, q[0], q[1], v, [q[2], q[3]], k => {
       // (still wet from another berry: the two colours mix)
       juiceOf = juice > 0 ? (MIX[[juiceOf, k].sort().join()] ?? k) : k;
       juiceColor = new THREE.Color(JUICE[juiceOf]);
@@ -955,15 +961,15 @@ export function crossing(S, c, SP, mid, spots, ways) {
       kinds: hides.map(b => b.kind),
       gone: me.gone,
       seen: !!zs() && (seen(S.zus().x, (S.zus().y || 0) + 0.1, S.zus().z) || seen(S.zus().x, (S.zus().y || 0) + 1, S.zus().z)),
-      plants: plants.map(b => b.at),
-      berries: plants.map(b => b.fruit()),
+      plants: plants.map(b => b?.at),
+      berries: plants.map(b => b?.fruit() || []),
       juice: juice > 0 ? juiceOf : -1,
       prints: trail.state(),
       stepsLeft
     }),
     step({ dt }) {
       tree.step(dt);
-      for (const b of plants) b.step(dt);
+      for (const b of plants) b?.step(dt);
       // (while she seeks, a tap on one of those pines looks behind it; else it is a tree like the others)
       hides.forEach((b, i) => b.t && (b.t.onShake = me.mode === 'seek' ? () => look(i) : null));
       if (beetleT > 0) {

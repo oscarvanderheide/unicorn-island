@@ -148,7 +148,8 @@ function cover(S, kind, x, z, name, onTap, tree) {
       () => {
         tree.wob = 1;
         S.sfx.rustle();
-        onTap();
+        // (nobody is hiding: she walks on, past it)
+        return onTap() ? null : 'on';
       },
       name
     );
