@@ -446,7 +446,7 @@ export function ewePath(S, o) {
       }
       if (t > 2.6 && t - dt <= 2.6) {
         f.hopV = 2.8;
-        sfx.peep();
+        sfx.lamb();
       }
       if (t > 3.6) {
         ewe.f.act = tick => ewe.f.setFrame(ewe.f.walking ? 1 + (Math.floor(tick / 3) % 2) : 0);
@@ -487,11 +487,11 @@ export function ewePath(S, o) {
       if (at(3.7)) {
         m.hopV = 1.8;
         f.hopV = 2.4;
-        sfx.peep();
+        sfx.lamb();
       }
       if (at(4.5)) {
         bump(true);
-        sfx.door(true);
+        sfx.gate(true);
       }
       if (t >= 4.5) o.gate.set(Math.min(1, (t - 4.5) / 0.6));
       // the camera rises and looks through: the farm, for the first time

@@ -41,6 +41,11 @@ const actions = {
 
 // Only fetch the local cast when entering its island.
 const localCues = {
+  snowfall: ['snowfall', 'rustle'],
+  skittles: ['skittles', 'thud'],
+  gate: ['gate', 'door'],
+  wool: ['wool', 'puff'],
+  lion: ['lion', 'rumble'],
   whaleReply: ['whale-song', 'whale'],
   gummy: ['gummy-bear', 'giggle'],
   cub: ['bear-cub', 'giggle'],
@@ -109,11 +114,11 @@ const islandCues = {
     'popfree',
     'hedgehog'
   ],
-  wei: ['scarecrow', 'ewe', 'otter', 'dive', 'peacock'],
+  wei: ['wool', 'gate', 'scarecrow', 'ewe', 'otter', 'dive', 'peacock'],
   strand: ['puffer', 'fishJump', 'shell', 'crab', 'sandpiper', 'sealPup'],
-  kasteel: ['stableFoal', 'cygnet', 'horse', 'swan', 'dragon', 'peacock'],
-  sneeuw: ['reindeer', 'penguin', 'penguinChick', 'slide', 'pack', 'snowhit', 'skid'],
-  dorp: ['frog'],
+  kasteel: ['lion', 'stableFoal', 'cygnet', 'horse', 'swan', 'dragon', 'peacock'],
+  sneeuw: ['snowfall', 'skittles', 'reindeer', 'penguin', 'penguinChick', 'slide', 'pack', 'snowhit', 'skid'],
+  dorp: ['wool', 'frog'],
   regenboog: ['gummy', 'cub', 'bear', 'candyLamb'],
   diepzee: ['whaleReply', 'octopus', 'angler', 'jellyfish', 'school'],
   duikboot: ['walrus'],

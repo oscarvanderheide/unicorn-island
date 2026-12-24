@@ -639,7 +639,7 @@ export function penguinJokes(S, P) {
         // (who stands further back flies further: they lie apart, not in a heap)
         q.v = [g.dir * (0.9 + g.pins.indexOf(q) * 0.85), (q.at[1] - g.z) * 2.6];
         g.v *= 0.92;
-        sfx.thud(0.7);
+        if (q === g.pins[0]) sfx.skittles(0.7);
         sfx.note(NOTES[5 - Math.min(5, g.pins.indexOf(q) * 1)]);
         S.confetti(f.x, (f.y || 0) + 0.2, f.z, SNOW, 6, undefined, 1.6);
       }

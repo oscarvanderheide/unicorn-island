@@ -183,4 +183,4 @@ The first rebuild was tidy but empty: the whole south half bare snow and ten fir
 
 ## Sound effects
 
-Penguins honk, the chick whistles and reindeer grunt during their tricks. Sliding, skidding, squeezing snow and landing a snowball each have a separate sound. Santa uses his own chuckle.
+Penguins honk, the chick whistles and reindeer grunt during their tricks. Sliding, skidding, squeezing snow and landing a snowball each have a separate sound. Santa uses his own chuckle. The penguin bowling trick has one tumble under the individual notes. Nearby firs shed snow with a soft puff.

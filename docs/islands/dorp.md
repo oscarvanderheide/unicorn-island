@@ -140,4 +140,4 @@ The nest can cheep once when she walks within 3.5 steps. It waits until she leav
 
 ## Sound effects
 
-The pond frog croaks when it hops on her head. Underwater, the carp reacts to tickling.
+The pond frog croaks when it hops on her head. Underwater, the carp reacts to tickling. The wet sheep’s fleece springs back with a soft flump.

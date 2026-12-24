@@ -214,6 +214,26 @@ A single ice skate skids sideways on ice then stops abruptly. Clear foreground s
 
 One small river animal dives into water with a little ka-plunk and a few clear droplets. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
 
+## lion.m4a
+
+A sleepy lion gives one low contented purring grunt, warm and reassuring. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## wool.m4a
+
+A thick wool blanket springs open with a quick soft flump and a fluffy fabric rustle. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## gate.m4a
+
+A small wooden garden gate swings open after a bump with a woody clack and a brief creak. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## skittles.m4a
+
+Three small soft wooden bowling pins tumble together in a fast succession of padded knocks. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
+## snowfall.m4a
+
+A heavy clump of powder snow slides off a pine branch and lands in snow with a soft muffled poof. Clear foreground sound effect heard right at the start. Close detailed recording, warm rounded sound isolated with natural decay. No music or speech.
+
 ## owlet.m4a
 
 Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never alarmed. No other animals, no music, no background. owlet: a small hoarse peep. Rounded warm sound, no sharp treble. One event followed by silence.

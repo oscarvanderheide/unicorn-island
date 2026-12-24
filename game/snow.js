@@ -235,6 +235,7 @@ export function fir(S, x, y, z, s = 1, seed = 1) {
   });
   const [wx, wz] = S.at([x, z]),
     puff = () => {
+      if (S.audible(wx, wz)) S.sfx.snowfall();
       S.confetti(wx, y + top * 0.8, wz, PUFF, 14, undefined, 1.2, true);
       S.confetti(wx, y + top * 0.5, wz + 0.3, PUFF, 8, undefined, 1.4);
     },
@@ -243,7 +244,6 @@ export function fir(S, x, y, z, s = 1, seed = 1) {
     own = t.sway.children[0].userData.tap,
     hit = () => {
       t.wob = 1;
-      S.sfx.rustle();
     };
   tapOr(S, t.g, h => own(h), null, { at: () => [wx, y + top * 0.55, wz], r: 0.75 * s, hit });
   // every new wobble, however it was started (not the wind's), shakes the snow off it

@@ -41,7 +41,7 @@ export function sheep(S, x, z, name = 'schaap') {
       t = 0;
       poofs++;
       f.hopV = 3;
-      sfx.flutter();
+      sfx.wool();
       S.confetti(f.x, f.y + 0.5, f.z, WOOL, 28, undefined, 1.7, true);
     } else {
       f.hopV = 1.8;
