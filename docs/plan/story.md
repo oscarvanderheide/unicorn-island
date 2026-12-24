@@ -726,10 +726,10 @@ answer. In the cave, after the egg, the sister goes to a wall with a very rough 
   along the way every six seconds.
   Carved, not pasted on: every line is a groove in the
   rock, shaded at its upper left, lit on its lower right lip, with the colour left in it (`carve` in `mural.js`).
-  The unicorn is not on an island and is a baby, not a grown one:
-  on the bare rock between the forest and the mountain, big head, short body; and the last
-  room's back wall is real rock (`rockFace`): broken faces, cracks, damp, moss at its foot, an overhang, fallen stones, calmer
-  where the drawing is.
+  The baby unicorn is right of the mountains, not on an island: the girls' own baby (`figures.js`) in the same carved outline as
+  the islands, with a dot eye and a smile. Never a dark silhouette with a pale eye: that is creepy.
+  The last room's back wall is cut paper: one bare face, a few plates of card in three sands, a brow of rock, moss, fallen
+  stones. Not a painted or bumpy rock: that is too realistic for this game.
   The carving is earth brown, not charcoal black, and not so rusty that the red
   way is lost in it.
 - Story point "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|ball|pumpkin`).
