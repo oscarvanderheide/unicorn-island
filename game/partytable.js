@@ -50,6 +50,8 @@ const hat = (col, dots, hole) => ({
     piece(g, '#fbf5ea', E(45, 17, 11, 11), 0.6);
   }
 });
+/** the three of them, by who they are for: her, her baby (the hole), her sister */
+export const HATS = [hat('#4fa3d8', '#ffe08a'), hat('#8fd0c2', '#e98fb0', true), hat('#f2ca62', '#e98fb0')];
 /** a stand of three plates with a sweet on each */
 const SWEETS = {
   w: 170,
@@ -242,7 +244,7 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
     g.userData.live = true;
     g.add(standCard(spec, high, 2));
     at(g, px, H + 0.02, pz);
-    const q = { g, t: 0, y: H + 0.02 };
+    const q = { g, t: 0, y: H + 0.02, name };
     things.push(q);
     S.tap(
       g,
@@ -257,14 +259,18 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
   if (have.balloons) thing('feestballonnen', BALLOONS, 1.5, 0.93, -0.2, () => sfx.squeak());
   if (have.present) thing('cadeautje', PRESENT, 0.44, 1.2, 0.08, () => sfx.rustle());
   // (the hats big, at the front edge, the one for a horn in the middle: they say who the party is for)
-  thing('feesthoed1', hat('#4fa3d8', '#ffe08a'), 0.66, -0.46, 0.2, () => sfx.note(523));
-  thing('feesthoed3', hat('#8fd0c2', '#e98fb0', true), 0.8, 0.12, 0.24, () => sfx.note(659));
-  thing('feesthoed2', hat('#f2ca62', '#e98fb0'), 0.66, 0.68, 0.2, () => sfx.note(587));
+  thing('feesthoed1', HATS[0], 0.66, -0.46, 0.2, () => sfx.note(523));
+  thing('feesthoed3', HATS[1], 0.8, 0.12, 0.24, () => sfx.note(659));
+  thing('feesthoed2', HATS[2], 0.66, 0.68, 0.2, () => sfx.note(587));
   // (a tap on the cloth: she comes and stands at its end, never in front of the hats)
   const [ax, az] = S.at([x - W - 0.45, z + 0.62]);
   S.tap(front, () => S.walkThen(ax, az, () => {}, 0.3), 'feesttafel');
 
   return {
+    /** are the hats on it? (at the party they are on three heads) */
+    hats(on) {
+      for (const q of things) if (q.name.startsWith('feesthoed')) q.g.visible = on;
+    },
     state: () => ({ things: things.length, hopping: things.filter(q => q.t > 0).length }),
     step({ dt }) {
       for (const q of things)

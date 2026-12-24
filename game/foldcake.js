@@ -234,6 +234,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
 
   /* ---------------- the bear ---------------- */
   let found = false,
+    bearAway = false,
     shake = 0,
     quiet = 9,
     was = 9,
@@ -254,6 +255,11 @@ export function foldingCake(S, x, z, bearAt, mama) {
   };
   const askBear = () => {
     if (S.playing() || state !== 'flat') return;
+    if (bearAway) {
+      giggle();
+      bear.hopV = 1.8;
+      return;
+    }
     if (!found) return caught();
     // (her baby waits where it fell, or the cake is still busy: he only laughs)
     if (uni()?.waits || pump >= 0 || grab) {
@@ -265,6 +271,14 @@ export function foldingCake(S, x, z, bearAt, mama) {
   };
   bear.onTap = lolly.onTap = askBear;
   const stepBear = dt => {
+    if (bearAway) {
+      shake = Math.max(0, shake - dt * 0.9);
+      if (bear.frame !== GLAD) bear.setFrame(GLAD);
+      bear.lean += (Math.sin(time * 2) * 0.04 - bear.lean) * Math.min(1, dt * 5);
+      bear.lift = 0;
+      lolly.lean = 0;
+      return;
+    }
     const d = Math.hypot(girl.x - bx, girl.z - bz),
       here = S.where() === 'regenboog' && d < 16,
       // (does she come his way, or look at him from near by)
@@ -438,6 +452,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
     found = true;
     Object.assign(shot, { span: 11, ly: 1.0, rise: 0.18, riseTall: 0.24 });
     sfx.giggle();
+    if (gear.star === 'cake' && !gear.babyFell) mama().evening();
     S.play(upToy);
     sisterCome(S, me, [bx - 0.9, bz + 2.3]);
     riders = riding();
@@ -525,6 +540,13 @@ export function foldingCake(S, x, z, bearAt, mama) {
   return {
     // what mamafly.js asks of the cake it plays on
     lifts: true,
+    tiers: cake.tiers,
+    bearHome: [bx, bz],
+    /** he is somewhere else (the party): he neither hides nor lifts */
+    bearOut(out) {
+      bearAway = out;
+      found = out;
+    },
     top: [cx, TOP, cz],
     TOP,
     // (straight west, to the left of the picture and clear of the party table; Oscar 2026-12-19: not away from the castle)

@@ -1134,7 +1134,7 @@ export default {
       const [ox, oz] = S.at([0, 0]);
       return inPoly(TERR, wx - ox, wz - oz) && Math.abs((S.heightAt(wx, wz) ?? -9) - H1) < 0.05 && S.free(wx, wz, H1);
     });
-    mamaFilm = mamaFlies(S, () => true, cake);
+    mamaFilm = mamaFlies(S, () => true, cake, table);
 
     // three levels: the land, the terrace, the garden. A tap on another level than hers takes her there by the stairs, the
     // land's way between them in hops short enough for her way-finding (it looks some 8 m round): from a stair's foot along

@@ -326,6 +326,7 @@ theatre.add(stars);
 }
 
 // rain (rain.js): grey paper clouds on threads, let down while it rains, and a paper rainbow after it
+const GLOOM = new THREE.Color('#141a3c');
 const DUSK = { sky: new THREE.Color('#f2a27c'), key: new THREE.Color('#ff9d63'), hemi: new THREE.Color('#d79ab0') };
 const GREY = {
   sky: new THREE.Color('#b9c2c8'),
@@ -1203,6 +1204,10 @@ function buildSet(def) {
     nudgeSky: () => {
       nudge = true;
     }, // for this frame: the day/night button wiggles now and then (the mountain's top by day: night is what is wanted)   // for this frame: shot keys laid over the shot (the meadow's sun out over the sea, sharp while it hangs there)
+    /** every light out (0 .. 1), for a film: asked for every frame, or it comes back by itself. Never saved */
+    gloom: k => {
+      gloom = k;
+    },
     night: (now = false) => {
       eveTarget = 1;
       if (now) eve = 1;
@@ -6917,6 +6922,7 @@ canvas.addEventListener('lostpointercapture', e => {
 /* ---------------- day, evening and rain ---------------- */
 let eve = 0,
   eveTarget = 0,
+  gloom = 0,
   dusk = 0,
   rainTarget = 0; // (rain.js: 1 while it rains; never in the evening. It is not chosen: weather.js lets it rain)
 const skyBtn = document.getElementById('sky');
@@ -9059,6 +9065,15 @@ function frame(now) {
   hemi.intensity = lerp(0.85, 1.05, eve);
   fill.intensity = lerp(0.45, 0.25, eve);
   scene.fog.color.copy(C('#efd2b4', '#5a5478', eve));
+  // (every light out, while a film asks for it: S.gloom)
+  if (gloom > 0.001) {
+    key.intensity *= 1 - 0.86 * gloom;
+    hemi.intensity *= 1 - 0.72 * gloom;
+    fill.intensity *= 1 - 0.8 * gloom;
+    scene.background.lerp(GLOOM, gloom * 0.8);
+    scene.fog.color.lerp(GLOOM, gloom * 0.8);
+    gloom *= Math.exp(-dt * 3);
+  }
   // (halfway down the sky glows; only while a scene lets the sun set)
   if (dusk > 0.001) {
     scene.background.lerp(DUSK.sky, dusk * 0.62);
