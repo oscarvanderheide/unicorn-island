@@ -6,7 +6,7 @@
 
 ![](bos-clearing-map.jpg)
 
-Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a phone shows at once. Ringed in red: bushes that stand in a path. Red names: what moves.
+Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a phone shows at once. Ringed in red: bushes that stand in a path. Red names: what moves. Coloured dots: the berry plants.
 
 ![](bos-clearing-story.jpg)
 
@@ -38,19 +38,20 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 
 - **Now:** a tap on the beech, she counts to ten, and the camera comes closer. But bushes left and right are still in the picture, and all five hiding places are the same bush.
 - **Counting:** closer, until only the trunk is behind her. Then slowly back to a clearing where nothing moves.
-- **Five kinds of places,** each with a small sign of its own (see the picture): in a leaf pile, up in the beech, behind a pine, in the hollow log, behind a berry bush. There are several piles and pines, so it stays a search. The pines are on the west side, away from the birdwatcher.
+- **Four kinds of places,** each with a small sign of its own (see the picture): in a leaf pile, up in the beech, behind a pine, in the hollow log. There are several piles and pines, so it stays a search. The pines are on the west side, away from the birdwatcher.
+- **(Idea) Berry steps:** sometimes her sister stepped on a berry as she ran, and a few coloured steps lead part of the way.
 - **Hints:** nothing for the first ten seconds. Then her place gives its sign for a second, now and then, and more often when the girl is near. It gets no clearer than that.
-- **A wrong guess** always answers: leaves fly up, a bird flutters out, a beetle walks out of the log.
-- **For a four-year-old:** tapping any place does something, and one of them is right. **For a seven-year-old:** noticing that the berries are disappearing.
+- **A wrong guess** always answers: leaves fly up, a bird flutters out of the pine, a beetle walks out of the log.
+- **For a four-year-old:** tapping any place does something, and one of them is right. **For a seven-year-old:** noticing the berry steps and where they point.
 
-## 4. The rainbow berry bushes
+## 4. The rainbow berry plants
 
-![](bos-clearing-bushes.jpg)
+![](bos-clearing-berries.jpg)
 
-- **What is wrong now:** some 55 small leaves, tiny berries scattered like baubles, and one bush that has to do everything.
-- **1, rainbow bough (recommended):** a heap of big leaves and one bough, with seven berries in rainbow order. The heap is high enough to hide the bigger sister (the two drawings on the right), and she peeks out under the bough. Berries still drop and still colour her footsteps.
-- **2, leaf clouds:** quiet, made like the beech's crown. **3, berry fan:** the most cheerful, but it hides her sister least well.
-- **Where:** two at the back edge of the clearing, at least 1.5 steps from any path, and one by the bluebells. The other four go, the oak's too.
+- **No bushes any more.** They looked like nothing real. Instead seven small plants, one colour each: a stalk of berries out of a few broad leaves, as lords-and-ladies grows in a real wood.
+- **Spread over the open clearing,** each by itself, none in a path. The bushes by the bluebells and the oak go too, so this is the one place that has them.
+- **What stays:** a tap and berries drop; stepping on one colours her footsteps. The berries grow back.
+- **(Idea) Colours mix:** from yellow on to blue, and her steps turn green.
 
 ## 5. Leaves, and playing without a goal
 
@@ -69,11 +70,11 @@ Top: now. Bottom: the plan. Dotted line: today's shore. White box: about what a 
 
 Each step can be played by itself.
 
-1. **The new berry bush,** and the bushes out of the paths.
+1. **The berry plants,** and the two bushes out of the paths. The other three stay, without berries, until step 5: hide and seek needs them.
 2. **The land:** the island grows, the areas move, the clearing is large. What stands there now moves along.
 3. **The clearing itself:** signpost, beech and fox in their places, the big leaf piles, the camera.
 4. **The lane of sleeping trees.**
-5. **Hide and seek:** the counting shot, the five places, the hints. The hollow log comes with it.
+5. **Hide and seek:** the counting shot, the four kinds of places, the hints. The hollow log comes with it, and the last bushes go.
 6. **Jumping from the log,** then the whirlwind.
 
 Steps 2 and 4 change where she can walk, so each also gets one run of the forest's path test.
