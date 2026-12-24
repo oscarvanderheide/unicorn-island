@@ -90,7 +90,7 @@ import { openPuzzle, pictureCanvas, paintStone, PW, PH } from './holpuzzle.js';
 import { nestModel } from './hatch.js';
 import { bubbleOver, bubbleOverTwo, THOUGHTS } from './bubble.js';
 import { come, home, mine, run } from './sister.js';
-import { mural, rockFace } from './mural.js';
+import { mural } from './mural.js';
 
 // A ring of cut paper with open spaces between the spokes. The pale handle
 // travels with the wheel so even a quarter turn is easy to follow.
@@ -1070,17 +1070,149 @@ export default {
     // issue because they have crossed on the way to the forest the bridge with the large pumpkin. So they think, but they
     // don't know the solution." She is free meanwhile: the film starts when she comes to her sister, or on a tap on her
     // sister or the drawing. Seen once a story round (S.gear.sawMural); a tap on it later is a look of her own
-    // (this room's back wall is real rock, calmer where the drawing is cut into it; stones that fell from it lie at its foot)
-    const MU = [13.1, -D / 2],
+    // This room's back wall, of cut paper as everything here (Oscar, 2026-12-24: a smooth card was "very bland", painted rock
+    // "way too realistic"): one big bare face for the drawing, and laid over it a few plates of rock in three sands, a brow of
+    // rock hanging over it, moss and fallen stones cut from card.
+    const MU = [13.45, -D / 2 + 0.034],
       FOOT = 0.18,
       ease = k => {
         const c = Math.max(0, Math.min(1, k));
         return c * c * (3 - 2 * c);
       },
-      rock = rockFace(8.45, 16.6, 3.05, [MU[0] - 1.6, FOOT, MU[0] + 1.6, FOOT + 1.9]),
-      wall = mural(3.1, (x, y) => rock.out(MU[0] + x, FOOT + y));
-    rock.mesh.position.z = MU[1];
-    root.add(rock.mesh);
+      wall = mural(3.875),
+      rockCard = (pts, z, c, t = 0.07) => {
+        const m = card(pts, t, P(c), edgeMat);
+        m.position.z = -D / 2 + z;
+        root.add(m);
+      };
+    // the bare face
+    rockCard(
+      [
+        [8.5, 0],
+        [16.5, 0],
+        [16.4, 1.6],
+        [16.6, 2.9],
+        [8.4, 2.9],
+        [8.6, 1.4]
+      ],
+      -0.02,
+      'rock2',
+      0.1
+    );
+    // plates left of it, behind the two of them, and right of it
+    rockCard(
+      [
+        [8.4, 0],
+        [10.2, 0],
+        [10.45, 0.55],
+        [10.05, 1.0],
+        [9.2, 1.15],
+        [8.4, 0.95]
+      ],
+      0.08,
+      'rock3'
+    );
+    rockCard(
+      [
+        [8.4, 1.1],
+        [9.3, 1.25],
+        [10.3, 1.05],
+        [10.95, 1.45],
+        [10.75, 2.1],
+        [10.9, 2.9],
+        [8.4, 2.9]
+      ],
+      0.07,
+      'rock'
+    );
+    rockCard(
+      [
+        [8.4, 1.75],
+        [9.1, 1.65],
+        [9.65, 2.0],
+        [9.5, 2.9],
+        [8.4, 2.9]
+      ],
+      0.13,
+      'rock3'
+    );
+    rockCard(
+      [
+        [16.6, 0],
+        [15.75, 0],
+        [15.5, 0.45],
+        [15.75, 0.95],
+        [16.6, 1.1]
+      ],
+      0.12,
+      'rock3'
+    );
+    rockCard(
+      [
+        [16.6, 0.9],
+        [15.95, 1.05],
+        [15.5, 1.55],
+        [15.7, 2.2],
+        [15.45, 2.9],
+        [16.6, 2.9]
+      ],
+      0.07,
+      'rock'
+    );
+    // the brow over it, with a few drips of stone
+    rockCard(
+      [
+        [8.3, 3.25],
+        [8.3, 2.45],
+        [8.9, 2.3],
+        [9.15, 1.95],
+        [9.4, 2.35],
+        [10.3, 2.5],
+        [10.75, 2.3],
+        [11.0, 2.0],
+        [11.2, 2.4],
+        [12.2, 2.55],
+        [13.3, 2.45],
+        [14.4, 2.58],
+        [15.2, 2.42],
+        [15.5, 2.05],
+        [15.75, 2.35],
+        [16.6, 2.4],
+        [16.6, 3.25]
+      ],
+      0.14,
+      'rock'
+    );
+    // moss along its foot
+    rockCard(
+      [
+        [8.5, 0],
+        [9.6, 0],
+        [9.5, 0.12],
+        [9.25, 0.24],
+        [9.0, 0.2],
+        [8.8, 0.32],
+        [8.5, 0.28]
+      ],
+      0.15,
+      'moss2',
+      0.04
+    );
+    rockCard(
+      [
+        [15.2, 0],
+        [16.4, 0],
+        [16.4, 0.34],
+        [16.1, 0.3],
+        [15.9, 0.18],
+        [15.6, 0.22],
+        [15.35, 0.1]
+      ],
+      0.19,
+      'moss',
+      0.04
+    );
+    // the floor goes on to the wall here, and the stones that fell
     root.add(
       slab(
         [
@@ -1096,18 +1228,29 @@ export default {
         P('floor2')
       )
     );
-    for (const [x, z, r, turn] of [
-      [15.15, -2.35, 0.3, 0.4],
-      [15.6, -2.05, 0.19, 1.9],
-      [14.85, -2.1, 0.12, 3.1]
-    ]) {
-      const m = new THREE.Mesh(facet(new THREE.DodecahedronGeometry(r, 0)), P(r > 0.25 ? 'rock3' : 'rock'));
-      m.scale.y = 0.72;
-      m.rotation.y = turn;
-      m.position.set(x, r * 0.5, z);
-      m.castShadow = m.receiveShadow = true;
-      root.add(m);
-    }
+    rockCard(
+      [
+        [14.95, 0],
+        [15.6, 0],
+        [15.66, 0.2],
+        [15.5, 0.4],
+        [15.2, 0.44],
+        [14.98, 0.26]
+      ],
+      0.5,
+      'rock3'
+    );
+    rockCard(
+      [
+        [15.4, 0],
+        [15.85, 0],
+        [15.86, 0.16],
+        [15.7, 0.28],
+        [15.46, 0.22]
+      ],
+      0.66,
+      'rock'
+    );
     wall.g.position.set(MU[0], FOOT, MU[1]);
     root.add(wall.g);
     const me = {},
@@ -1159,7 +1302,11 @@ export default {
       const [x, y] = wall.onWay(k);
       aim(
         S.at([MU[0] + x * 0.86 + 0.014 * Math.sin(actT * 1.7), 0])[0],
-        FOOT + wall.tall / 2 + (y - wall.tall / 2) * 0.75 + 0.012 * Math.sin(actT * 2.3),
+        FOOT +
+          wall.tall / 2 +
+          (y - wall.tall / 2) * 0.75 -
+          0.14 * ease((k - 0.75) / 0.25) +
+          0.012 * Math.sin(actT * 2.3),
         1.95
       );
       lookToy.shot.rise = 0.04;
@@ -1216,7 +1363,6 @@ export default {
         return;
       }
       wall.draw();
-      rock.draw();
       glowAt = (glowAt + dt) % 6;
       wall.glow(glowAt / 3.6 - 0.12, 0.55);
       const was = actT;
@@ -1315,7 +1461,7 @@ export default {
         }
         // oh: the pumpkin on that bridge
         if (at(F.oh)) {
-          aim(mid + 0.8, 1.42, 7.8);
+          aim(mid + 1.5, 1.42, 7.8);
           S.gear.sawPumpkin = true;
           if (q) {
             both.show(F.wonder - F.oh - 0.3, girl, q);
