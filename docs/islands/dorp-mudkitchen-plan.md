@@ -24,7 +24,11 @@ Oscar: "i like the kitchen of old planks style but i dunno how to make this work
 
 Playable: `node tests/mudkitchen/build-mock.mjs <out.html>` (`mock.js`; test `tests/t-dorp-mudmock.mjs`). A basket on a hook goes on her arm; what is
 tapped goes in it (six at most); a tap on the bowl tips it all in. Without the basket: one thing in her hands. Every thing keeps its drawing,
-bleeds its colour, and ends in the cake; the ball does not fit and lies on top. Stirring works anywhere over the kitchen. Not agreed yet.
+bleeds its colour, and ends in the cake; the ball does not fit and lies on top. Stirring works anywhere over the kitchen.
+
+**Turned down** (Oscar, 2026-12-24): "not really feeling the open endedness. feels very arranged and difficult for girls to understand. maybe mud
+kitchen too tricky." A chain of steps is a recipe, not open play. Proposed instead, no answer yet: throwing things in the brook (one action that
+answers at once: floating, sinking, flowers colouring the water). The tub stays in the game until Oscar decides.
 
 ## Built (2026-12-24), turned down the same day: the tub
 
