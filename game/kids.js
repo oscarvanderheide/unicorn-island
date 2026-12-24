@@ -542,6 +542,15 @@ function rig(o, view, pose, f) {
       r.hipF = to(r.hipF);
     }
     // a robot with a bucket over his head (sandkids.js): both arms stiff and far out, to show past the bucket's wide rim
+    // on her back in the hammock (hammock.js lays the card down): her legs together, her hands on her belly
+    if (pose === 'lig' && view === 'side') {
+      r.hipN = [cx + 3, thigh];
+      r.hipF = [cx - 5, thigh];
+      r.footN = [cx + 5, o.foot - 2];
+      r.footF = [cx - 4, o.foot - 2];
+      r.handN = [cx + 23, sh + A * 0.72];
+      r.handF = [cx + 12, sh + A * 0.86];
+    }
     if (pose === 'stijf') {
       r.handN = [cx + 82, sh + 13];
       r.handF = [cx + 76, sh + 5];
@@ -2766,6 +2775,16 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
   }
   const o = dollOf(who, look),
     R = rig(o, view, pose, f);
+  // (lying on her back: what hangs down behind her, her hair or her wings, is squashed under her)
+  if (pose === 'lig' && view === 'side') {
+    g.save();
+    g.beginPath();
+    g.rect(R.cx - 34, -50, 400, 500);
+    g.clip();
+    kidSide(g, o, R, wear || NONE, eyes);
+    g.restore();
+    return;
+  }
   if (R.hinge) {
     const { px, py, bend, dip } = R.hinge;
     g.save();
