@@ -111,6 +111,8 @@ function pigment(seed) {
   return { c, g, line, fill, wear };
 }
 
+// how clearly the drawing is seen while nobody looks at it
+const FAINT = 0.2;
 const COAL = '#664a30',
   RED = '#e2341c',
   // the shores (the world's own, a little rounder)
@@ -209,9 +211,9 @@ const COAL = '#664a30',
 /** the baby unicorn, right of the mountains (Oscar, 2026-12-24: "the baby unicorn should be to the right of the mountains"; a
  *  dark one with a pale eye was "creepy"): the girls' own baby as she stands in figures.js (its measure, 220 by 200), in the
  *  same carved line as the islands: only her outline, with a dot for an eye, a smile, and her mane and hooves filled in */
-function baby(g, x, y, k) {
+function baby(g, x, y, k, col) {
   const HALF = 4.6,
-    dab = (col, build) => {
+    dab = build => {
       g.fillStyle = col;
       g.beginPath();
       build();
@@ -227,7 +229,7 @@ function baby(g, x, y, k) {
     },
     // (a shape as a line round it: what lies under it goes)
     round = list => {
-      g.fillStyle = COAL;
+      g.fillStyle = col;
       ovals(list, HALF);
       g.globalCompositeOperation = 'destination-out';
       ovals(list, -HALF);
@@ -253,10 +255,10 @@ function baby(g, x, y, k) {
     oval(184, 108, 26, 22),
     ...legs.slice(2).map(q => oval(...q))
   ]);
-  g.fillStyle = COAL;
+  g.fillStyle = col;
   ovals([oval(64, 185, 13, 7), oval(120, 185, 13, 7), oval(82, 180, 10, 6), oval(138, 180, 10, 6)], 0);
   // ear, mane, horn
-  dab(COAL, () => {
+  dab(() => {
     g.moveTo(136, 66);
     g.quadraticCurveTo(138, 40, 145, 30);
     g.quadraticCurveTo(158, 42, 160, 60);
@@ -265,15 +267,15 @@ function baby(g, x, y, k) {
     [oval(126, 82, 16, 12, -1.1), oval(122, 104, 13, 10, -1.4), oval(140, 64, 19, 12, -0.5), oval(166, 57, 13, 8, 0.3)],
     0
   );
-  dab(RED, () => {
+  dab(() => {
     g.moveTo(161, 53);
     g.lineTo(180, 14);
     g.lineTo(178, 55);
   });
   // eye and smile
-  g.fillStyle = COAL;
+  g.fillStyle = col;
   ovals([oval(173, 90, 6.5, 8)], 0);
-  g.strokeStyle = COAL;
+  g.strokeStyle = col;
   g.lineWidth = 5;
   g.lineCap = 'round';
   g.beginPath();
@@ -282,7 +284,17 @@ function baby(g, x, y, k) {
   g.restore();
 }
 
-/** the islands and what stands on them, in charcoal */
+/** what turns red under their eyes: the way, the egg in its nest, the baby */
+function wayAndWho(p, col) {
+  for (const { a, b, m } of dashes) p.line([a, m, b], 15, col);
+  baby(p.g, 1206, 244, 1.27, col);
+  p.g.fillStyle = col;
+  p.g.beginPath();
+  p.g.ellipse(1112, 100, 13, 18, 0, 0, 7);
+  p.g.fill();
+}
+
+/** the islands and what stands on them, in earth brown */
 function paint() {
   const p = pigment(3),
     line = (pts, w, o) => p.line(pts, w, COAL, o),
@@ -478,12 +490,8 @@ function paint() {
     8
   );
   p.wear(0.14, 26);
-  baby(p.g, 1206, 244, 1.27);
-  // the egg in its nest
-  p.g.fillStyle = RED;
-  p.g.beginPath();
-  p.g.ellipse(1112, 100, 13, 18, 0, 0, 7);
-  p.g.fill();
+  // (the way, the egg and the baby in the same brown: they turn red only while somebody looks, paintRed)
+  wayAndWho(p, COAL);
   return p.c;
 }
 
@@ -558,17 +566,41 @@ const LONG = far[far.length - 1],
       l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     return { k, a, b, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] };
   });
-function paintWay() {
+function paintRed() {
   const p = pigment(5);
-  for (const { a, b, m } of dashes) p.line([a, m, b], 15, RED);
-  p.wear(0.06, 8);
+  wayAndWho(p, RED);
   return p.c;
 }
+// the red pieces: each dash, then the egg, then the baby, by when they light up; four corners each, in the painting's measure
+const PIECES = [
+  ...dashes.map(({ k, m, d }) => ({
+    k: k * 0.97,
+    c: [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1]
+    ].map(([s, t]) => [m[0] + d[0] * s * 25 - d[1] * t * 18, m[1] + d[1] * s * 25 + d[0] * t * 18])
+  })),
+  ...[
+    [1.06, 1088, 72, 1136, 128],
+    [1.2, 1200, 244, 1490, 505]
+  ].map(([k, x, y, u, v]) => ({
+    k,
+    c: [
+      [x, y],
+      [u, y],
+      [u, v],
+      [x, v]
+    ]
+  }))
+];
 
 /** the drawing, `wide` steps wide, its bottom left and right at the group's own (-wide/2, 0) and (wide/2, 0); it has
  *  nothing behind it, so put it just before a flat wall. draw(): paint it (once, when somebody comes into the cave: it is
  *  a lot of dabs). at(u, v): a place in it (0 to 1, from its top left) in the group's measure; onWay(k): the same for a
- *  place on the red way. glow(k, by): the red way lit softly round k, `by` 0 to 1 */
+ *  place on the way. light(show, k): `show` 0 to 1 how clearly the drawing is seen (FAINT when nobody looks: the egg is what
+ *  matters in that room), k how far the red has come along the way (0 none, 1 the nest, 1.06 the egg, 1.2 the baby) */
 export function mural(wide = 3.875) {
   const k = wide / W,
     tall = H * k,
@@ -591,18 +623,11 @@ export function mural(wide = 3.875) {
     uv = [],
     tint = [],
     index = [];
-  dashes.forEach(({ m, d }, i) => {
-    for (const [s, t] of [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1]
-    ]) {
-      const x = m[0] + d[0] * s * 25 - d[1] * t * 18,
-        y = m[1] + d[1] * s * 25 + d[0] * t * 18;
+  PIECES.forEach(({ c }, i) => {
+    for (const [x, y] of c) {
       pos.push(...at(x / W, y / H), 0.004);
       uv.push(x / W, 1 - y / H);
-      tint.push(1, 1, 1);
+      tint.push(1, 1, 1, 0);
     }
     const j = i * 4;
     index.push(j, j + 2, j + 1, j, j + 3, j + 2);
@@ -610,7 +635,7 @@ export function mural(wide = 3.875) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(tint, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(tint, 4));
   geo.setIndex(index);
   geo.computeVertexNormals();
   const dots = new THREE.Mesh(geo, skin(red, { vertexColors: true }));
@@ -623,15 +648,18 @@ export function mural(wide = 3.875) {
   }
   g.userData.live = true;
   let drawn = false;
-  const glow = (head, by = 1) => {
+  const light = (show, head) => {
+    lines.material.opacity = FAINT + (1 - FAINT) * show;
     const c = geo.attributes.color;
-    dashes.forEach((q, i) => {
-      const w = by * Math.exp(-(((q.k - head) / 0.075) ** 2));
-      for (let j = 0; j < 4; j++) c.setXYZ(i * 4 + j, 0.72 + 0.95 * w, 0.72 + 1.5 * w, 0.72 + 1.1 * w);
+    PIECES.forEach((q, i) => {
+      const on = Math.max(0, Math.min(1, (head - q.k) / 0.035)) * show,
+        // (the newest piece shines a moment)
+        w = Math.exp(-(((q.k + 0.05 - head) / 0.06) ** 2));
+      for (let j = 0; j < 4; j++) c.setXYZW(i * 4 + j, 0.8 + 0.85 * w, 0.8 + 1.2 * w, 0.8 + 0.8 * w, on);
     });
     c.needsUpdate = true;
   };
-  glow(-1, 0);
+  light(0, 0);
   return {
     g,
     tall,
@@ -640,12 +668,12 @@ export function mural(wide = 3.875) {
       const [x, y] = onWay(q);
       return at(x / W, y / H);
     },
-    glow,
+    light,
     draw() {
       if (drawn) return;
       drawn = true;
       coal.image = carve(paint(), 41, 0.9);
-      red.image = carve(paintWay(), 42, 0.95);
+      red.image = carve(paintRed(), 42, 0.95);
       for (const t of [coal, red]) {
         t.dispose();
         t.needsUpdate = true;

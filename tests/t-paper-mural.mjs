@@ -1,7 +1,7 @@
 // The drawing on the wall of the egg's cave (set-hol.js, mural.js): after the egg her sister comes in, finds the drawing and
 // beckons; together they look, think of the pumpkin on the bridge and do not know what to do; the fortune teller then shows
 // the witch; the pumpkin itself makes her wonder too. Stills: tmp-shots/mural-*
-//   node cdp.mjs tests/t-paper-mural.mjs     ONLY=film|walk|ball|pumpkin
+//   node cdp.mjs tests/t-paper-mural.mjs     ONLY=film|egg|walk|ball|pumpkin
 export default async function (t) {
   const only = process.env.ONLY || '',
     ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
@@ -25,10 +25,7 @@ export default async function (t) {
   if (!only || only === 'film') {
     await point('The drawing on the cave wall: the way to the mountain');
     await t.shot('tmp-shots/mural-0in.png');
-    ok(await until(`__p.toy('hol').mural === 'glad'`, 12), 'her sister comes running in, to the egg');
-    await t.sleep(500);
-    await t.shot('tmp-shots/mural-1glad.png');
-    ok(await until(`__p.toy('hol').mural === 'call'`, 14), 'she finds the drawing, and calls');
+    ok(await until(`__p.toy('hol').mural === 'call'`, 25), 'she finds the drawing, and calls');
     await t.sleep(200);
     await t.shot('tmp-shots/mural-2call.png');
     await t.sleep(420);
@@ -42,16 +39,21 @@ export default async function (t) {
       [3.4, '4cave'],
       [5.8, '4start'],
       [6.9, '4meadow'],
-      [8.2, '4valley'],
-      [11.3, '5mountain'],
-      [13.2, '6joy'],
-      [16.8, '7pumpkin'],
-      [21.4, '8wonder']
+      [9.4, '4valley'],
+      [13.2, '5mountain'],
+      [15.2, '6joy'],
+      [18.8, '7pumpkin'],
+      [23.4, '8wonder']
     ]) {
       await until(`__p.toy('hol').muralT > ${s}`, 12);
       await t.shot(`tmp-shots/mural-${n}.png`);
     }
-    ok(await until(`!__p.toy('hol').mural && !__p.info().playing`, 10), 'the film ends');
+    ok(await until(`!__p.info().playing`, 10), 'the film ends');
+    await t.sleep(900);
+    await t.shot('tmp-shots/mural-9away1.png');
+    await t.sleep(900);
+    await t.shot('tmp-shots/mural-9away2.png');
+    ok(await until(`!__p.toy('hol').mural`, 10), 'her sister is out through the opening');
     const g = await t.ev('__p.gear()');
     ok(g.sawMural && g.sawPumpkin, 'both kept');
     await t.sleep(4000);
@@ -59,14 +61,29 @@ export default async function (t) {
     ok(!(await hol()).mural, 'and it does not start again by itself');
     await t.click(...(await t.ev(`__p.screen('muurtekening')`)));
     ok(await until(`__p.toy('hol').mural === 'own'`, 8), 'a tap on it later: a look of her own');
-    ok(await until(`__p.toy('hol').wonders`, 14), 'and she wonders again');
+    ok(await until(`__p.toy('hol').wonders`, 17), 'and she wonders again');
     await t.sleep(600);
     await t.shot('tmp-shots/mural-10own.png');
     ok(await until(`!__p.info().playing`, 8), 'which ends too');
   }
+  // from before the egg: she takes it, and her sister strolls in meanwhile
+  if (!only || only === 'egg') {
+    await point('The forest awake: to the cave');
+    await t.ev(`__p.toyDo('hol', 'openGate')`);
+    const n = (await t.ev(`__p.places('hol')`)).nest;
+    await t.ev(`__p.placeAt(${n[0] - 0.9}, ${n[1] + 0.5})`);
+    await t.sleep(3000);
+    await t.ev(`__p.tap('nestei')`);
+    ok(await until(`__p.toy('hol').mural === 'in'`, 12), 'her sister comes in while the egg is taken');
+    for (let i = 0; i < 8; i++) {
+      await t.sleep(1100);
+      console.log(JSON.stringify(await t.ev(`[__p.toy('hol').mural, __p.toy('hol').taking]`)));
+      await t.shot(`tmp-shots/egg-${i}.png`);
+    }
+  }
   if (!only || only === 'walk') {
     await point('The drawing on the cave wall: the way to the mountain');
-    ok(await until(`__p.toy('hol').mural === 'call'`, 20), 'she calls');
+    ok(await until(`__p.toy('hol').mural === 'call'`, 25), 'she calls');
     const at = await t.ev(`__p.places('hol').nest`),
       near = [at[0] - 1.35, at[1] - 1.7];
     await t.ev(`__p.placeAt(${near[0]}, ${near[1]})`);

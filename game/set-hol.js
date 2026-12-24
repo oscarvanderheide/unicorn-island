@@ -1037,7 +1037,9 @@ export default {
     nestEgg.z = nwz + 0.05;
     nestEgg.floatY = nestEgg.y = 0.12;
     let taking = false,
-      glowT = 0;
+      glowT = 0,
+      // (part 5: her sister strolls in meanwhile)
+      sisterIn = () => {};
     nestEgg.act = tick => {
       nestEgg.setFrame(0);
       nestEgg.tilt = Math.sin(tick * 0.5) * 0.05;
@@ -1050,6 +1052,7 @@ export default {
         nwz + 0.35,
         () => {
           nestEgg.g.visible = false;
+          sisterIn();
           const landing = [nwx - 1.0, nwz + 1.16];
           present(
             [nwx, 0.5, nwz],
@@ -1073,7 +1076,7 @@ export default {
     // This room's back wall, of cut paper as everything here (Oscar, 2026-12-24: a smooth card was "very bland", painted rock
     // "way too realistic"): one big bare face for the drawing, and laid over it a few plates of rock in three sands, a brow of
     // rock hanging over it, moss and fallen stones cut from card.
-    const MU = [13.45, -D / 2 + 0.034],
+    const MU = [13.45, -D / 2 + 0.078],
       FOOT = 0.18,
       ease = k => {
         const c = Math.max(0, Math.min(1, k));
@@ -1099,7 +1102,30 @@ export default {
       'rock2',
       0.1
     );
-    // plates left of it, behind the two of them, and right of it
+    // the whole of it in pieces of slightly different sand, hardly thicker than paper under the drawing
+    [
+      ['#dfc3a2', [10.1, 0], [12.1, 0], [12.35, 0.62], [11.6, 0.95], [10.4, 0.7]],
+      ['#e9d0b4', [12.1, 0], [14.0, 0], [13.8, 0.5], [13.2, 0.85], [12.35, 0.62]],
+      ['#d9ba96', [14.0, 0], [15.9, 0], [15.7, 0.9], [14.7, 0.75], [13.8, 0.5]],
+      ['#e6caaa', [10.4, 0.7], [11.6, 0.95], [11.9, 1.7], [10.7, 1.65]],
+      ['#dcbe9b', [11.6, 0.95], [12.35, 0.62], [13.2, 0.85], [13.35, 1.55], [12.6, 1.85], [11.9, 1.7]],
+      ['#e4c8a8', [13.2, 0.85], [13.8, 0.5], [14.7, 0.75], [14.8, 1.45], [13.35, 1.55]],
+      ['#ddc09e', [14.7, 0.75], [15.7, 0.9], [15.9, 1.7], [14.8, 1.45]],
+      ['#d8b893', [10.7, 1.65], [11.9, 1.7], [12.6, 1.85], [12.4, 2.9], [10.6, 2.9]],
+      ['#e8ceb1', [12.6, 1.85], [13.35, 1.55], [14.8, 1.45], [14.5, 2.9], [12.4, 2.9]],
+      ['#dabb97', [14.8, 1.45], [15.9, 1.7], [15.9, 2.9], [14.5, 2.9]]
+    ].forEach(([c, ...pts], i) => {
+      const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length,
+        my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+      // (each a little over its neighbours, no gaps)
+      rockCard(
+        pts.map(([x, y]) => [mx + (x - mx) * 1.03, Math.max(0, my + (y - my) * 1.03)]),
+        0.02 + (i % 4) * 0.012,
+        c,
+        0.03
+      );
+    });
+    // thicker plates left of it, behind the two of them, and right of it
     rockCard(
       [
         [8.4, 0],
@@ -1257,7 +1283,9 @@ export default {
       // (where they look at it from: beside it, so nobody stands in front of it)
       SIS = S.at([10.4, -2.1]),
       HER = S.at([9.7, -2.0]),
-      GLAD = S.at([10.35, 0.75]),
+      // (in through the opening and out again, never through the rock beside it)
+      IN = [S.at([8.2, 0.1]), S.at([9.4, -0.6]), SIS],
+      OUT_WAY = [S.at([9.4, -0.6]), S.at([8.2, 0.1]), S.at([6.9, 0.2])],
       onWall = (u, v) => {
         const [x, y] = wall.at(u, v);
         return { x: S.at([MU[0] + x, 0])[0], y: y + FOOT };
@@ -1312,33 +1340,47 @@ export default {
       lookToy.shot.rise = 0.04;
       lookToy.shot.dof = 0;
     };
-    // (the soft light that runs along it by itself, every six seconds)
-    let glowAt = 0,
-      flyK = 1;
+    let flyK = 1,
+      // how clearly the drawing is seen, and how far the red has come (mural.js, light)
+      show = 0,
+      red = 0;
     const lookingClose = () =>
-      (act === 'film' && actT > F.eyes - 0.4 && actT < F.back) || (act === 'own' && actT > 0.4 && actT < 8.2);
+      (act === 'film' && actT > F.eyes - 0.4 && actT < F.back) || (act === 'own' && actT > 0.4 && actT < 10.2);
+    // (the way turns red piece by piece as the eyes go along it, then the egg, then the baby; then a moment to look)
     const eyes = (from, to2) => {
-      const k = ease((actT - from - 1.3) / (to2 - from - 2.6));
+      const end = to2 - 3.6,
+        k = ease((actT - from - 1.3) / (end - from - 1.3));
       through(k);
-      wall.glow(k, Math.min(1, (actT - from) / 0.8));
+      red = k + 0.5 * Math.max(0, Math.min(1, (actT - end) / 3.4));
     };
     // the film's beats, in seconds: the two of them before it, then through their eyes along the red way to the top, back to the
     // two of them (glad: there it must go!), the pumpkin on the bridge, and no idea what to do about it
-    const F = { eyes: 1.8, back: 11.6, joy: 12.6, oh: 14.6, wonder: 19.2, end: 24.4 };
-    let act = null, // her sister: null, 'in', 'glad', 'over', 'see', 'call'; the look: 'film', 'own'
+    const F = { eyes: 1.8, back: 13.6, joy: 14.6, oh: 16.6, wonder: 21.2, end: 26.4 };
+    let act = null, // her sister: null, 'in', 'watch', 'see', 'call', 'away'; the look: 'film', 'own'
       actT = 0,
+      leg = 0,
       going = false;
-    const wanted = () =>
-      S.quest.stage === 'ei' && !S.gear.sawMural && !S.gear.metWitch && !S.gear.potion && !S.coins.had('pompoen');
+    const fresh = () => !S.gear.sawMural && !S.gear.metWitch && !S.gear.potion && !S.coins.had('pompoen');
+    const wanted = () => S.quest.stage === 'ei' && fresh();
     const to = q => {
       act = q;
       actT = 0;
+      leg = 0;
+    };
+    /** her sister walks along these spots; true once she is at the last */
+    const follow = (q, spots, dt, v) => {
+      if (leg < spots.length && run(q, ...spots[leg], dt, v)) leg++;
+      return leg >= spots.length;
+    };
+    sisterIn = () => {
+      if (fresh() && come(S, me, S.at([7.0, 0.2]))) to('in');
     };
     const lookNow = () => {
       if (S.playing() || going || taking) return;
       going = true;
       // (she has not come in yet, or it is seen already: a look of her own)
       const two = (act === 'call' || act === 'see') && mine(S, me);
+      if (act === 'away') home(S, me, -1);
       S.walkThen(
         ...HER,
         () => {
@@ -1363,17 +1405,19 @@ export default {
         return;
       }
       wall.draw();
-      glowAt = (glowAt + dt) % 6;
-      wall.glow(glowAt / 3.6 - 0.12, 0.55);
       const was = actT;
       actT += dt;
       const at = b => was < b && actT >= b,
         looking = act === 'film' || act === 'own';
+      // (faint while nobody looks; clear for the look, and slowly faint again after it, the red with it)
+      show += Math.sign((looking ? 1 : 0) - show) * Math.min(Math.abs((looking ? 1 : 0) - show), dt / 1.4);
+      if (!looking && show < 0.01) red = 0;
+      wall.light(ease(show), red);
       if (act && !looking && !mine(S, me)) act = null;
       if (!act) {
         // (her sister comes after her, once the egg is hers and she is in this room)
         if (wanted() && !S.playing() && !taking && girl.x > S.at([9.7, 0])[0]) {
-          if (come(S, me, S.at([7.6, 0.4]))) to('in');
+          sisterIn();
         }
         return;
       }
@@ -1381,35 +1425,39 @@ export default {
       if (q && !looking) q.onTap = lookNow;
       const [mx] = S.at(MU);
       if (act === 'in') {
-        // to the egg first: there it is!
-        if (run(q, ...GLAD, dt, 2.7)) to('glad');
-      } else if (act === 'glad') {
+        // a quiet walk in, while the egg is being picked up, to the spot from where they will look
+        if (follow(q, IN, dt, 1.35)) to('watch');
+      } else if (act === 'watch') {
+        // she watches her sister with the egg until that is done
         q.view = 'side';
-        q.face = Math.sign(S.eggAt()[0] - q.x) || 1;
-        if (at(0.15)) {
-          q.hopV = 2.2;
+        q.face = Math.sign(girl.x - q.x) || 1;
+        q.poseName = 'wacht';
+        if (taking || S.playing()) actT = 0;
+        if (actT > 0.5) to('see');
+      } else if (act === 'see') {
+        // glad of the egg; a breath; then she looks round, at the wall, and only then points
+        q.view = 'side';
+        if (actT < 2.2) q.face = Math.sign(S.eggAt()[0] - q.x) || 1;
+        else q.face = 1;
+        if (at(0.2)) {
+          q.hopV = 1.8;
           q.poseName = 'up';
           (sfx.giggle || sfx.peep)();
-          S.eggHop(1.8);
         }
-        if (at(1.0)) q.poseName = 'wacht';
-        // (something on the wall: her head turns to it, a breath, and off she goes)
-        if (actT > 1.9) {
-          q.poseName = null;
-          q.face = 1;
-        }
-        if (actT > 2.6) to('over');
-      } else if (act === 'over') {
-        if (run(q, ...SIS, dt, 2.5)) to('see');
-      } else if (act === 'see') {
-        q.view = 'side';
-        q.face = 1;
-        if (at(0.7)) {
+        if (at(1.2)) q.poseName = null;
+        if (at(3.0)) q.poseName = 'wacht';
+        if (at(4.4)) {
           q.poseName = 'wijs';
           q.hopV = 1.6;
           sfx.peep();
         }
-        if (actT > 2.2) to('call');
+        if (actT > 6.0) to('call');
+      } else if (act === 'away') {
+        // out through the opening, and only behind it out of the picture
+        if (follow(q, OUT_WAY, dt, 2.0)) {
+          home(S, me, -1);
+          act = null;
+        }
       } else if (act === 'call') {
         // come and look! Three curls of her hand, then she looks at the wall again a while, and back
         const u = actT % 5.2,
@@ -1488,7 +1536,10 @@ export default {
           S.gear.sawMural = true;
           S.save();
           S.stopPlay();
-          home(S, me, -1);
+          if (q) {
+            q.poseName = null;
+            to('away');
+          }
         }
       } else if (act === 'own') {
         if (S.playing() !== lookToy) {
@@ -1497,15 +1548,15 @@ export default {
         }
         girl.view = 'side';
         girl.face = 1;
-        if (actT > 0.8 && actT < 8.2) eyes(0.8, 8.2);
+        if (actT > 0.8 && actT < 10.2) eyes(0.8, 10.2);
         // (the pumpkin is still in the way: she thinks of it again; only before the witch does she not know what to do)
         const stuck = S.gear.sawPumpkin && S.quest.stage === 'ei' && !S.coins.had('pompoen');
-        if (at(8.2) && stuck) {
+        if (at(10.2) && stuck) {
           aim(HER[0] + 1.2, 1.42, 7.6);
           mineOnly.show(2.8, girl);
         }
-        if (at(11.2) && stuck && !S.gear.metWitch) dotsHer.show(2.8, girl);
-        if (actT > (!stuck ? 8.4 : S.gear.metWitch ? 11.4 : 14.2)) {
+        if (at(13.2) && stuck && !S.gear.metWitch) dotsHer.show(2.8, girl);
+        if (actT > (!stuck ? 10.4 : S.gear.metWitch ? 13.4 : 16.2)) {
           act = null;
           S.stopPlay();
         }
@@ -1805,6 +1856,7 @@ export default {
             egg: nestEgg.g.visible,
             mural: act,
             muralT: actT,
+            zusAt: S.zus() && S.zus().out ? [S.zus().x - wx0, S.zus().z - wz0] : null,
             wonders: dotsHer.on(),
             taking
           })
