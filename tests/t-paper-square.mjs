@@ -1,5 +1,6 @@
 // The candy island's square (docs/islands/regenboog-party-plan.md, step 2; foldcake.js, partytable.js), with real taps:
 //   PART=joke   the star tapped: FWOOP, and tapped on while it goes up and sinks nothing starts again; pulled by a finger
+//   PART=ride   on her unicorn, the film seen already: the star tapped, the bear lifts them up, and the cake brings them down
 //   PART=bear   he shuts his eyes when she comes, peeks when she goes, is found; the things on the table hop
 // Stills: tests/tmp/square-<part>      PART=joke node cdp.mjs tests/t-paper-square.mjs
 export default async function (t) {
@@ -70,6 +71,39 @@ export default async function (t) {
     await mouse('mouseReleased', p[0] + 50, p[1] - 120);
     ok(await until(q => !q.grabbed && q.top < 0.95), 'let go it springs back');
     ok((await cake()).jokes === 2, 'and that was no tap');
+  }
+  if (part === 'ride') {
+    await t.ev('__p.gear().sawMama = true; __p.gear().babyFell = true; __p.gear().star = "worn"');
+    ok(await t.ev('__p.mount()'), 'she rides her unicorn');
+    await t.sleep(600);
+    await t.ev(`__p.tap('vouwtaart')`);
+    ok(await until(q => q.jokes === 1), 'riding: a tap on the cake, the joke');
+    await t.sleep(500);
+    await shot('b-riding-joke');
+    await until(q => q.joke < 0);
+    const P = await t.ev(`__p.places('regenboog')`);
+    await t.ev(`__p.walkTo(${P.bear[0]}, ${P.bear[1]})`);
+    ok(await until(q => q.found), 'found');
+    await t.sleep(1200);
+    await t.ev(`__p.tap('gombeer')`);
+    ok(await until(q => q.ph === 'hop'), 'he lifts them on');
+    await t.sleep(700);
+    await shot('c-hop');
+    ok(await until(q => q.open === 4), 'the cake opens');
+    await t.sleep(1200);
+    await shot('d-top');
+    ok(await until(q => q.state === 'fold'), 'no film this time: down again');
+    await t.sleep(3000);
+    await shot('e-down');
+    ok(await until(q => q.state === 'flat'), 'flat again');
+    await t.sleep(1500);
+    const i = await t.ev('__p.info()');
+    ok(!i.playing && Math.abs(i.girl[2] || 0) < 0.1 && !(i.lift > 0), 'and she can walk: ' + JSON.stringify([i.girl, i.uni, i.lift]));
+    await t.ev(`__p.walkTo(${P.table[0]}, ${P.table[1] + 1})`);
+    await t.sleep(3500);
+    const w = (await t.ev('__p.info()')).girl;
+    ok(Math.hypot(w[0] - P.table[0], w[1] - P.table[1] - 1) < 0.7, 'she walks to the table');
+    await shot('f-after');
   }
   if (part === 'bear') {
     const P = await t.ev(`__p.places('regenboog')`);

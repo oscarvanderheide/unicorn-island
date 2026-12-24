@@ -53,10 +53,10 @@ export function foldingCake(S, x, z, bearAt, mama) {
   for (const a of [0, Math.PI / 2]) {
     const leg = card(
       [
-        [-0.38, 0],
-        [0.38, 0],
-        [0.22, FOOT],
-        [-0.22, FOOT]
+        [-0.6, 0],
+        [0.6, 0],
+        [0.34, FOOT],
+        [-0.34, FOOT]
       ],
       0.05,
       paper('#fbf5ea'),
@@ -244,7 +244,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
     sfx.giggle();
   };
   // (out from the ear beside the lollipop, or the star in it hung behind that)
-  const ear = { x: bx - 0.8, z: bz + 0.4, y: 0 };
+  const ear = { x: bx - 0.95, z: bz + 0.4, y: 0 };
   const think = () => gear.star === 'cake' && !wish.on() && wish.show(3.4, ear, 2.5, -1);
   const caught = () => {
     found = true;
@@ -283,8 +283,8 @@ export function foldingCake(S, x, z, bearAt, mama) {
     const peeks = !found && away > 0.7,
       frame = found ? GLAD : peeks ? LOOKS : SHUT;
     if (bear.frame !== frame) bear.setFrame(frame);
-    // (peeking he leans out from behind his lollipop, to the side she is on)
-    const out = peeks ? (girl.x < bx ? 1 : -1) * 0.09 : 0;
+    // (peeking he leans out from behind his lollipop, to the side she is on; found, all the way, to the cake's side)
+    const out = found ? 0.17 : peeks ? (girl.x < bx ? 1 : -1) * 0.09 : 0;
     bear.lean += (out - bear.lean) * Math.min(1, dt * 5);
     bear.lift = Math.abs(Math.sin(shake * 18)) * 0.05 * Math.min(1, shake * 3);
     lolly.lean = Math.sin(shake * 24) * 0.045 * shake;
@@ -404,7 +404,8 @@ export function foldingCake(S, x, z, bearAt, mama) {
         if (fast > 2.5 && !(q.air > 0)) q.va = q.who === 'uni' ? 2.4 : 1.8;
         q.air = Math.max(0, (q.air || 0) + (q.va || 0) * dt);
         q.va = q.air > 0 ? (q.va || 0) - 11 * dt : 0;
-        put(q.f, seat(q.who), q.air);
+        q.sit = () => put(q.f, seat(q.who), q.air);
+        q.sit();
         if (q.who !== 'uni') q.f.poseName = t % LAYER < 1 && upToy.n ? 'up' : null;
       }
       if (t > LAYER * 4 + 2) {
@@ -418,6 +419,7 @@ export function foldingCake(S, x, z, bearAt, mama) {
         for (const q of riders) {
           put(q.f, seat(q.who));
           settle(q.f);
+          q.sit = null;
           q.f.floatY = undefined;
           q.f.y = TOP;
         }
@@ -462,16 +464,18 @@ export function foldingCake(S, x, z, bearAt, mama) {
         for (const at of [0, 1.4]) if (k >= at && k - dt < at) sfx.sigh();
         for (const q of riders) {
           // (from where each stood, to its place on the small top)
-          const p = onIt(q.at[0], q.at[1]).clone(),
-            s = seat(q.who);
-          put(q.f, p.lerp(s, ease(k / 2.2)));
+          q.sit = () => put(q.f, onIt(q.at[0], q.at[1]).clone().lerp(seat(q.who), ease(k / 2.2)));
+          q.sit();
         }
         if (k < 4.6) return;
         downToy.ph = 'off';
         t = 0;
         downToy.shot.span = 12;
         downToy.shot.ly = 0.9;
-        for (const q of riders) q.from = [q.f.x, q.f.y, q.f.z];
+        for (const q of riders) {
+          q.sit = null;
+          q.from = [q.f.x, q.f.y, q.f.z];
+        }
         return;
       }
       let last = true;
@@ -596,6 +600,8 @@ export function foldingCake(S, x, z, bearAt, mama) {
       const n = Math.max(1, Math.ceil(dt * 240));
       for (let i = 0; i < n; i++) springs(dt / n);
       pose();
+      // (whoever stands on it goes with its top in the same frame)
+      if (S.playing()) for (const q of riders) q.sit?.();
       // eyes behind the little doors blink, not all at once
       cake.tiers.forEach((q, i) =>
         q.doors.forEach((d, k) =>

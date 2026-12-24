@@ -376,8 +376,8 @@ export function biscuitGate(S) {
   const home = [2.3, -20.1],
     porches = [
       [3.35, -19.7],
-      [-6.95, -17.1],
-      [-5.95, -18.1]
+      [-6.95, -17.3],
+      [-2.0, -18.3]
     ];
   const paws = [-1, 1].map(side => {
     const paw = prop(bearPaw(butter), 0, 0);
