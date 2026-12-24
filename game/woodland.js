@@ -1,4 +1,3 @@
-import { capSound } from './forest-harp.js';
 // The bluebell garden, the orchard woodpecker and the hedgehog’s leaves.
 import { THREE } from './kit.js';
 import { standCard } from './cardfield.js';
@@ -299,7 +298,7 @@ export function woodland(
   const sing = (i, reply) => {
     const c = caps[i];
     c.age = 0;
-    if (!capSound(i, reply)) sfx.note(pitches[i] * (reply ? 1.5 : 1));
+    sfx.note(pitches[i] * (reply ? 1.5 : 1));
     if (reply) burst(c.m, c.col);
     beat++;
   };
@@ -485,7 +484,7 @@ export function woodland(
       const c = caps[i];
       if (!c) return;
       c.age = 0;
-      if (note && !capSound(i, false)) sfx.note(pitches[i]);
+      if (note) sfx.note(pitches[i]);
     },
     /** where toadstool i stands, in the set's measure */
     capAt: i => (caps[i] ? [caps[i].m.position.x, caps[i].m.position.z] : null),

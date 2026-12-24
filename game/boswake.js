@@ -1,4 +1,3 @@
-import { concert, hush, passing } from './forest-harp.js';
 // Play all five toadstools of the ring. The harp remembers them and sings them back to the pines.
 import { piece, ink, E, P, S as shape, C } from './cut.js';
 import { rng } from './kit.js';
@@ -275,7 +274,8 @@ export function forestWake(S, o) {
   }
   /* His film starts when she goes to him: a tap on him, or walking up to him (Oscar, 2026-12-19: "cutscene with the harp
      player already starts when entering forest island. it should only start when talking to harp player"). Until then
-     she walks about the glade as she likes, and now and then he shrugs. She walks up beside him, left of his harp at his own depth (in
+     she walks about the glade as she likes, and now and then he tries his tune: three notes, a dull pluck where a string is
+     missing, and he hangs his head, his cap in his hand. She walks up beside him, left of his harp at his own depth (in
      front of him the film's lower bar cut her off at the neck), and then the film begins */
   let going = 0,
     lure = 2.5,
@@ -289,8 +289,13 @@ export function forestWake(S, o) {
       intro();
     }, 0.45);
   }
+  // (soft, from across the glade: the plan's broken tune; his hands on the strings, then his head hung)
   function broken(dt) {
+    const t0 = tuneT;
     tuneT += dt;
+    // (his broken tune, heard across the glade until she meets him; his hands stay off an empty harp: people2.js)
+    if (t0 <= 0) sfx.tune('E4 G4 A4', 'harp', 0.4, 0.32);
+    if (t0 < 1.25 && tuneT >= 1.25) sfx.tune('A2:.6', 'guitar', 0.4, 0.3);
     pose = tuneT < 0.4 ? 1 : tuneT < 0.8 ? 0 : tuneT < 1.25 ? 1 : tuneT < 3.6 ? 3 : 0;
     if (tuneT >= 3.6) tuneT = -1;
   }
@@ -339,13 +344,11 @@ export function forestWake(S, o) {
   function answer() {
     waking = true;
     const tune = melody().map(i => notes[i]).join(' ');
-    hush();
-    let song;
     const beats = [
-      ...melody().map((i, k) => [0.55 + k * 0.48, () => wood.hop(i, true)]),
+      [0.55, () => sfx.tune(tune, 'harp', 0.48, 1)],
+      ...melody().map((i, k) => [0.55 + k * 0.48, () => wood.hop(i)]),
       [2.96, () => {
-        song = concert();
-        if (!song) sfx.tune(tune + ' E5:.5 D5:.5 B4 A4 G4:2', 'harp', 0.42, 1);
+        sfx.tune(tune + ' E5:.5 D5:.5 B4 A4 G4:2', 'harp', 0.42, 1);
         focus((hf.x + gateX) / 2, (hf.z + gateZ) / 2, 11, 0.48, 0.8);
       }]
     ];
@@ -354,11 +357,11 @@ export function forestWake(S, o) {
       S.confetti(hf.x + (gateX - hf.x) * k, 1 + Math.sin(k * Math.PI),
         hf.z + (gateZ - hf.z) * k, ['#fff6d8', '#e6b748'], 5, S.starGeo, 0.7);
     }]);
-    beats.push([4.8, gate], [5.4, () => !song && sfx.tune('G4 B4 D5 G5:2 D5 B4 G4:2', 'harp', 0.44, 1)]);
+    beats.push([4.8, gate], [5.4, () => sfx.tune('G4 B4 D5 G5:2 D5 B4 G4:2', 'harp', 0.44, 1)]);
     // the music settles on the first two pines: they stir, and sleep on; the stars go on down the lane, where she may go now
     trees.forEach((t, i) => beats.push([5.4 + i * 0.44, () => {
       t.wob = 1;
-      sfx.rustle(0.45);
+      sfx.rustle();
       S.confetti(t.f.x, 1.7, t.f.z, ['#fff6d8', '#b9d27a'], 12, S.starGeo, 1.2);
     }]));
     for (let i = 0; i <= 5; i++) beats.push([6.1 + i * 0.22, () => {
@@ -400,12 +403,11 @@ export function forestWake(S, o) {
         b.rang = true;
         b.ring = 0.7;
         passRings++;
+        sfx.tune(['C5', 'A4', 'G4', 'E4', 'D4', 'C4'][i % 6], 'musicbox', 0.4, 0.3);
       }
       if (d > 1.6) b.rang = false;
     });
 
-    if (!asleep && lane.done() && S.where() === 'bos' && girl.walking && !S.playing() &&
-        Math.hypot(girl.x - hf.x, girl.z - hf.z) < 3) passing();
     if (!asleep || S.where() !== 'bos') return;
     if (film || S.playing()) return;
     if (tied === N) return answer();

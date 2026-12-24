@@ -1,4 +1,3 @@
-import { forestAudio } from './forest-harp.js';
 // The stage of the paper game: the light, the lens, the theatre behind (sky, hills, clouds on threads), the two who are
 // always there (she and her unicorn), and the rules of walking and tapping. What stands on the stage are sets (set-*.js):
 // the one she is on and its neighbours across a bridge, each at its own place in one world (lands.js), built by loadWorld
@@ -1837,7 +1836,6 @@ function layFarCards(s) {
 let pinned = false; // (a test may hold her on a set she does not stand on, to see that it makes no difference to the picture)
 function standOn(s) {
   loadIslandSounds(ac, s.name);
-  forestAudio(ac, s.name);
   set = s;
   for (const q of sets)
     if (q.farTrees) {
@@ -2650,7 +2648,6 @@ function audio() {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       loadRecordings(ac);
       loadIslandSounds(ac, set?.name);
-      forestAudio(ac, set?.name);
     } catch {}
   }
   if (ac && ac.state === 'suspended') ac.resume();

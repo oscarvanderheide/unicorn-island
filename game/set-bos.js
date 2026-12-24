@@ -1,4 +1,3 @@
-import { concert } from './forest-harp.js';
 // The forest, as a blockout: real ground, real trees (as many as a forest has: this is the heaviest set for the phone), the
 // cave's rock and the rest in grey card. Reached from the village over the north bridge, through the gate (paper.js).
 // Places come from the pixel game's map (js/map.js) by T() below; shapes are cut by hand. Numbers copied, never imported.
@@ -1194,10 +1193,9 @@ export default {
     const harpO = {
       // (with the toadstools of the ring singing along, once the forest is awake)
       sound: () => {
-        const song = concert();
         if (S.gear.forestAwake)
-          for (let i = 0; i < 8; i++) setTimeout(() => wood.hop(1 + (i % 5), !song), 700 + i * 420);
-        return song || S.sfx.song('twinkle', 'harp');
+          for (let i = 0; i < 8; i++) setTimeout(() => wood.hop(1 + (i % 5), true), 700 + i * 420);
+        return S.sfx.song('twinkle', 'harp');
       },
       play: [0, 1],
       rest: 0,
