@@ -179,8 +179,9 @@ export default {
       const u = x - XT,
         up = smooth((z + 10.9) / 7.6),
         across = u < 0 ? smooth((4.6 + u) / 2.3) : smooth((6 - u) / 2.2),
-        // (the right shoulder runs on beside the top; the left one makes room for the way east along the crossing)
-        beside = u < 0 ? smooth((-0.2 - z) / 1.4) : smooth((ZC - z - 0.7) / 1.3),
+        // (the right shoulder runs on beside the top; the left one slopes down well before the way east along the crossing, so that
+        // from the first top she sees its boards go on to the left)
+        beside = u < 0 ? smooth((-0.2 - z) / 1.4) : smooth((ZC - z - 0.9) / 2.2),
         shoulder = smooth((Math.abs(u) - 0.65) / 1.5) * beside * smooth((z + 10.9) / 4);
       return (2.38 * up + 1.15 * shoulder) * across * smooth((1.8 - z) / 2.2) * smooth((1 - rim(x, z)) / 0.2);
     };
@@ -188,7 +189,10 @@ export default {
     const duneHeight = (x, z) => {
       const shoulders = smooth((Math.abs(z - ZC) - 0.65) / 2.5),
         ridge = (2.38 + shoulders * (0.66 + 0.2 * Math.sin(z * 1.6))) * smooth((1 - radius(x, z)) / 0.84);
-      return H_SAND + Math.max(ridge, rim(x, z) < 1 ? west(x, z) : 0);
+      // and one round top past the boards of the crossing: from the first top there is sand on the left too, behind the way on
+      const hump =
+        3.5 * smooth((1 - Math.hypot((x + 20.2) / 2.7, (z - 1) / 2.6)) / 0.75) * smooth((z - ZC - 0.75) / 1.1);
+      return H_SAND + Math.max(ridge, rim(x, z) < 1 ? west(x, z) : 0, radius(x, z) < 1 ? hump : 0);
     };
     const D1 = Array.from({ length: 96 }, (_, i) => {
       const a = (i * Math.PI) / 48,
@@ -386,6 +390,7 @@ export default {
       const f = S.floor(Math.max(...hs), strip(a0, a1, half)),
         o = along === 'x' ? OX : pathZ - ZC;
       f.fn = (wx, wz) => hs[Math.max(0, Math.min(n - 1, Math.floor(((along === 'x' ? wx : wz) - o - a0) / da)))];
+      const tops = []; // (the posts on the south or east side: where a gull can sit)
       for (const side of [-1, 1]) {
         const mid = pt((a0 + a1) / 2, side * (half + 0.04)),
           long = (a1 - a0) / 2 - 0.02;
@@ -395,6 +400,7 @@ export default {
           const [x, z] = pt(a0 + da * (i + 0.5), side * (half + 0.04)),
             h = hs[i];
           post(x, z, h + 1.35, h + 0.5);
+          if (side === 1) tops.push([x, z, h + 0.5]);
           if (last) {
             const run = Math.hypot(x - last.x, z - last.z),
               rise = h - last.h;
@@ -409,6 +415,7 @@ export default {
           if (i === n - 1) break;
         }
       }
+      return tops;
     };
     post(JT.x0 + 0.07, JT.z0);
     // (the gull's post: one of the row, far enough from her hat to be seen, and from her pail to have to walk to it)
@@ -483,7 +490,64 @@ export default {
     ])
       post(x, z, 0.9, H_VIEW + 0.5);
     // on along the crossing, nearly level, to the lookout; and from there down onto the beach
-    stair(XT + 0.9, crest - 0.8, H_VIEW, H_LOOK, 'x', ZC, 0.6);
+    const crossing = stair(XT + 0.9, crest - 0.8, H_VIEW, H_LOOK, 'x', ZC, 0.6);
+    // The way on goes left out of the ocean view, and the girls may not see that (Oscar, 2026-12-24). When she has looked at the sea
+    // and has her breath back, one of the four gulls glides in, sits on the rail to the left, hops one post further along,
+    // and flies off; some time later once more. A tap on it there takes her on, too.
+    const guide = (() => {
+      const f = farGulls[0],
+        circle = f.fly,
+        seats = [crossing[1], crossing[2]].map(([x, z, h]) => [...S.at([x, z]), h]);
+      let seat = -1, // (-1: out over the sea with the others)
+        wait = 0,
+        go = null;
+      const off = (n, secs, high) => {
+        go = { from: [f.x, f.z, f.floatY], t: 0, secs, high };
+        seat = n;
+        wait = 0;
+      };
+      const onward = () => (seat === 0 ? off(1, 0.9, 0.35) : off(-1, 4.5, 1.2));
+      f.onTap = () => {
+        if (seat < 0 || go) return;
+        S.sfx.squawk();
+        onward();
+        S.walkThen(...S.at(stations[2]), () => {});
+      };
+      f.act = tick => f.setFrame(seat >= 0 && !go ? 0 : 1 + (Math.floor(tick / 4) % 2));
+      return {
+        f,
+        state: () => ({ seat, flying: !!go, wait, at: [f.x, f.floatY + 0.3, f.z] }),
+        step(dt, looking) {
+          wait += dt;
+          if (!looking && seat < 0) wait = 0;
+          if (!go) {
+            if (seat < 0 && wait > 2.5) {
+              off(0, 3.4, 0.5);
+              S.sfx.squawk();
+            } else if (seat >= 0 && (wait > 3.5 || !looking)) looking ? onward() : off(-1, 4.5, 1.2);
+          }
+          circle(dt);
+          if (!go && seat < 0) return;
+          const to = seat < 0 ? [f.x, f.z, f.floatY] : seats[seat];
+          let at = to;
+          if (go) {
+            go.t = Math.min(1, go.t + dt / go.secs);
+            const k = smooth(go.t);
+            at = to.map((v, i) => go.from[i] + (v - go.from[i]) * k);
+            at[2] += Math.sin(go.t * Math.PI) * go.high;
+          }
+          [f.x, f.z] = at;
+          f.floatY = f.y = at[2];
+          // (to the left on the screen, as the way goes; only its flight back out turns the other way)
+          f.face = seat < 0 ? 1 : -1;
+          if (go && go.t >= 1) {
+            go = null;
+            // (back out there, it leaves them be for a good while)
+            wait = seat < 0 ? -9 : 0;
+          }
+        }
+      };
+    })();
     stair(crest + 0.8, landing, H_LOOK, H_SAND);
     const lookout = rect(crest - 0.8, ZC - 0.8, crest + 0.8, ZC + 0.8);
     root.add(slab(lookout, H_LOOK, 0.5, P('plank'), edgeMat));
@@ -1079,7 +1143,9 @@ export default {
       const stairBox = (x, z) =>
           (Math.abs(z - ZC) < 1.07 && x > XT - 1.1) ||
           (Math.abs(x - XT) < 1.05 && z < ZC + 1) ||
-          (Math.abs(x - XT) < 2.4 && z > ZC),
+          (Math.abs(x - XT) < 2.4 && z > ZC) ||
+          // (nor on the slope beside the way on, or it hides the boards from the first top)
+          (x > XT && x < crest - 0.4 && z < ZC && z > ZC - 2.5 - 0.35 * (x - XT)),
         bigOk = (x, z) =>
           !stairBox(x, z) &&
           ((inPoly(D1, x, z) && edgeDist(D1, x, z) > 0.25) || (inPoly(D2, x, z) && edgeDist(D2, x, z) > 0.6));
@@ -1175,7 +1241,13 @@ export default {
               lay(PIER, CORNER, x > XT ? smooth((-15.5 - x) / (-15.5 - XT)) : 1 - 0.5 * smooth((XT - x) / 2.5));
           }
         }
-        for (const q of farGulls) q.fly(e.dt);
+        {
+          const x = S.girl.x - OX,
+            z = S.girl.z - (pathZ - ZC),
+            onTop = Math.abs(x - XT) < 0.95 && Math.abs(z - ZC) < 0.85;
+          guide.step(e.dt, onTop && !S.playing() && !(S.girl.tired > 0));
+          for (const q of farGulls) if (q !== guide.f) q.fly(e.dt);
+        }
         ko.step(e);
         club.step(e);
         maids.step(e);
@@ -1222,6 +1294,7 @@ export default {
         kapitein: ko,
         club,
         ...jettyFolk,
+        wijzer: guide,
         ...maids.toys,
         hengel: rod,
         losseplanken: loose,

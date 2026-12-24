@@ -11,6 +11,11 @@ the jetty and come up from the other side" (a first version climbed west from x 
 - Claude read "the other side" as the north-west, looking south. Straight up from the west, looking east, she would see the bar and the
   lighthouse first. Oscar was told and can still choose that.
 - **The dune:** the old ridge as it was, and a west part (`west`, `rim`, `D2` in set-strand.js); the island's sand goes out to x -29.5.
+- **The way on, left out of the ocean view.** Oscar (2026-12-24) loves the walk up, the look at the sea, and then the reveal of the busy
+  beach, but "it might be a little bit difficult for my kids to see that they need to walk left". So the left shoulder slopes down before the
+  crossing and has no marram there: its boards and rails show from the first top. The dune on the left is a round top *behind* the boards
+  (`hump`). And once she has her breath back and has looked for a few seconds, one of the four gulls lands on the rail to the left, hops one
+  post further, and flies off (`guide`, toy `wijzer`); again some 11 seconds later. A tap on it there takes her to the lookout. The camera does nothing.
 - **Camera:** 0 on the jetty, round behind her from x -15.5 to the first half of the stair (yaw 3.0), back to 0 on the way to the beach.
   About 350 degrees in all, at most 64 a second (before 2026-12-24: 406 and 117; the version beside the stair down: 205 and 48).
   `lay(...)` in `step` blends the lenses by where she is. `mist` in a lens is sea mist.
@@ -19,7 +24,7 @@ the jetty and come up from the other side" (a first version climbed west from x 
   east or west, as the first sinks. Every row has its own rhythm, else the crests join into long slanting lines. For every island.
 - **Taps** (`S.levelWay`): four stations with a flight between every two; a tap on a flight or the sand beside it takes all of it.
 - **Tests:** `t-strand-climb.mjs` films it and measures the turning (`WAY="-17,-12.25 -24.5,-12.25 -24.5,-1.7 -14,-1.7"`),
-  `t-strand-walkpics.mjs` and `t-strand-view.mjs` shoot it, `t-paper-dune.mjs` taps the way (`STEP=dune`, `STEP=back`).
+  `t-strand-walkpics.mjs` and `t-strand-view.mjs` shoot it, `t-paper-dune.mjs` taps the way (`STEP=dune`, `STEP=back`), `t-strand-wayleft.mjs` waits for the gull and taps it.
 - **On the jetty** (`game/pierplay.js`, Claude's ideas): a rod in a bucket (tap: she casts; a tap when the float dips hauls up a
   fish, a boot, a starfish or the seal; a tap far away puts the rod back), three loose planks, fish that leap over before her.
 
