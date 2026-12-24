@@ -487,8 +487,23 @@ export function brookPlay(S, o) {
       if (t.st === 'home' || t.st === 'lie') raise(t);
     };
     if (Math.hypot(girl.x - ox - t.x, girl.z - oz - t.z) < 1.5) go();
-    else S.walkThen(t.x + ox, t.z + oz + (t.st !== 'home' ? 0.1 : t.slot.front ? 0.8 : -0.75), go, 1.1);
+    else S.walkThen(t.x + ox, t.z + oz + (t.st !== 'home' ? 0.1 : 0.8), go, 1.1);
   };
+  /** she walks to `at` (world) and throws a piece of fruit in: take() gives { kind, at }, or null when it is gone meanwhile */
+  function tossFruit(at, take) {
+    const go = () => {
+      const q = take();
+      if (!q) return;
+      const t = spare(q.kind, FRUIT[q.kind], 'beek|' + q.kind);
+      [t.x, t.y, t.z] = q.at;
+      t.tilt = 0;
+      t.g.visible = true;
+      place(t);
+      raise(t);
+    };
+    if (Math.hypot(girl.x - at[0], girl.z - at[1]) < 1.3) go();
+    else S.walkThen(at[0], at[1], go, 0.9);
+  }
   /** a prod: it dips and the water rings */
   const poke = t => {
     COUNT.pokes++;
@@ -804,6 +819,18 @@ export function brookPlay(S, o) {
         return !!over;
       },
       bed: () => 0.25,
+      /** a piece on the grass beside the pool, tapped: she picks it up and in it goes, like all else here (the orchard's own
+       *  fruit, further west, still goes in her hands: to eat, to give) */
+      throws(b) {
+        const [x, z] = [b.x - ox, b.z - oz];
+        if (x < o.pool[0] || x > o.pool[1] + 3 || z < 8.5 || z > 14.6) return false;
+        tossFruit([b.x, b.z + 0.1], () => {
+          if (b.state !== 'loose' || b.held) return null;
+          fruit.gone(b);
+          return { kind: b.kind, at: [b.x - ox, y + b.lift, b.z - oz] };
+        });
+        return true;
+      },
       enter(b) {
         const kind = b.kind;
         fruit.gone(b);
@@ -1112,21 +1139,7 @@ export function brookPlay(S, o) {
     toss(t) {
       if (t.st === 'home') dropIn(t, ...aim(), 0.8, 1.1);
     },
-    /** she walks to `at` (world) and throws a piece of fruit in: take() gives { kind, at }, or null when it is gone meanwhile */
-    tossFruit(at, take) {
-      const go = () => {
-        const q = take();
-        if (!q) return;
-        const t = spare(q.kind, FRUIT[q.kind], 'beek|' + q.kind);
-        [t.x, t.y, t.z] = q.at;
-        t.tilt = 0;
-        t.g.visible = true;
-        place(t);
-        raise(t);
-      };
-      if (Math.hypot(girl.x - at[0], girl.z - at[1]) < 1.3) go();
-      else S.walkThen(at[0], at[1], go, 0.9);
-    },
+    tossFruit,
     /** what she holds goes in, somewhere in the pool; false: her hands are empty */
     feed: () => giveHeld(...aim()),
     screens,

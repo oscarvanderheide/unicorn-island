@@ -49,7 +49,15 @@ const APART = 0.42;
 export function looseFruit(S, x, z, y) {
   const { girl, sfx } = S,
     me = {},
-    run = { over: () => false, bed: () => 0.02, enter: () => false, falls: () => false, tap() {}, at: null };
+    run = {
+      over: () => false,
+      bed: () => 0.02,
+      enter: () => false,
+      falls: () => false,
+      throws: () => false,
+      tap() {},
+      at: null
+    };
   S.rollers = S.rollers || [];
   const all = [];
   let n = 0;
@@ -235,6 +243,7 @@ export function looseFruit(S, x, z, y) {
     if (S.playing()) return;
     if (b.state === 'run') return void run.tap(b);
     if (b.state !== 'loose' || b.held || held === b) return;
+    if (!held && run.throws(b)) return;
     // picked up: she walks to it and it goes into her hands
     S.walkThen(
       b.x - girl.face * 0.3,

@@ -28,7 +28,9 @@ export function fruitCrates(S, o) {
   const CD = 0.36, // (how deep)
     slat = paper('#e2c98a'),
     slat2 = paper('#c9a960');
-  const KINDS = ['appel', 'peer'];
+  const KINDS = ['appel', 'peer'],
+    // (what rolls out comes down south of both crates: they stand staggered, and an apple landed among the pears)
+    CLEAR = Math.max(...RUN.crates.map(q => q.z)) + 0.65;
   /** where in the set something is that lies `x` along a crate's plane (the crates stand a little turned) */
   const planeAt = (q, x, out = 0) => [
     q.x + Math.cos(q.a) * (x - q.x) + Math.sin(q.a) * out,
@@ -91,7 +93,7 @@ export function fruitCrates(S, o) {
     };
     const throwOne = (cx, cy) => {
       const p = nearest(cx, cy);
-      o.toss([p.x + ox, q.z + oz - 0.75], () => {
+      o.toss([p.x + ox, q.z + oz + 0.8], () => {
         const ball = C.sim.balls.includes(p) ? p : C.sim.balls[0];
         if (!ball || C.t >= 0) return null;
         takeOut(ball);
@@ -226,7 +228,7 @@ export function fruitCrates(S, o) {
           p.knock = 0;
           if (p.h < R + 0.02 && Math.abs(p.x - q.x) > q.w / 2) {
             C.sim.remove(p);
-            fruit.fly(b, p.vx, 0.8, 1.2, q.z + oz + 0.55);
+            fruit.fly(b, p.vx, 0.8, 1.2, CLEAR + oz);
           }
         }
         C.has = [...C.sim.balls];
@@ -254,7 +256,7 @@ export function fruitCrates(S, o) {
               off * 1.6 + (Math.random() - 0.5) * 1.6,
               1.4 + p.h * 1.5 + Math.random() * 0.8,
               1.2 + Math.random() * 1.6,
-              q.z + oz + 0.6
+              CLEAR + oz
             );
           }
           if (C.t > 3) {
