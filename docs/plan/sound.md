@@ -104,7 +104,7 @@ the music that is playing. Check it with a tuner after making it, and shift the 
 
 - A piece is **2 to 2½ minutes**, without a clear beginning or end. If the tool makes shorter pieces, make two or three parts in the same
   key, tempo and instruments and join them at a bar line.
-- **After each round 15 to 30 seconds without music.** The background sound carries on, so it is never dead silent. This is what keeps
+- **After each round (not when flying) 15 to 30 seconds without music.** The background sound carries on, so it is never dead silent. This is what keeps
   it from getting on your nerves after an hour.
 - Tapping, animals and toys are louder than the music. The music steps back (to about a third) for a musician, a musical toy or a story moment,
   and comes back slowly.
@@ -128,14 +128,17 @@ the music that is playing. Check it with a tuner after making it, and shift the 
 | `kasteel` | the castle's gardens and rooms | first | Gardens asleep in the mist. Harp, viola, wooden recorder, a hint of an old court dance. A minor moving to C major, 66 bpm. Old, beautiful, a bit solemn, patient. It must leave room to think. |
 | `feest` | the feast in the great hall | then | Everybody dances. Fiddle, accordion, clarinet, hand drum, claps. C major, 112 bpm. A village dance, not a ball. Ends clearly after 60 to 75 seconds. |
 | `sneeuw` | the snow island, Santa's house | then | Snow has fallen and the whole day is free. Celesta, clarinet, warm low strings, one soft sleigh bell. F on white notes, 70 bpm. Snug. Not an existing Christmas song. |
-| `vlucht` | flying on the unicorn | first | Gliding high over small islands. Harp in flowing waves, flute with the whole unicorn's tune, soft strings beneath. C major, 80 bpm. Free and light, like a long breath out. |
+| `vlucht` | flying on the unicorn, over every island and the sea | first | Up in the air you are strong and can do anything you want. An uplifting tune that lifts you from its first bar: driving strummed guitars and rolling harp, warm low strings pushing forward, big soft hand drums like a heartbeat, and the whole unicorn's tune sung out by horn and fiddle together. C major, 108 bpm. Brave, proud and joyful, with wide leaps upward. Powerful through its melody and rhythm, not through volume; no film trailer, no march, no choir. |
 | `zee` | rowing, the seven rings | then | A small boat on a big calm sea. Concertina and guitar rocking in 6/8. A minor to C major, 60 dotted beats a minute. Expectant. |
 | `onderwater` | diving and the deep sea | then | Floating. Bowed vibraphone, harp harmonics, slow soft marimba. F on white notes, 56 bpm. Weightless, friendly, few notes. |
 | `maan` | the rocket and the moon | last | Walking on the moon in slow hops. Musical saw played very gently, celesta, plucked bass. C major, 60 bpm. Quiet, a bit silly, wide. |
 | `verkeer` | the traffic town | last | A toy town on wheels. Clarinet, pizzicato, wood block, muted trumpet. G on white notes, 100 bpm. Neat and funny. |
 | `wiegelied` | the dream, the sisters in bed, the flight home | first | A lullaby: the whole unicorn's tune. Felt piano and music box, later one cello. C major, 3/4, 63 bpm. Ends clearly after about 60 seconds. |
-| `mama` | the top of the tower: mama comes down | then | The whole tune, the only big moment in the game. Begins with one harp, viola and cello join, then all strings, warm horn; back to one harp. C major, 63 bpm, about 75 seconds. Moving, not sad, never pompous. |
+| `mama` | the top of the tower: mama comes down | then | The whole tune, the big moment of the story. Begins with one harp, viola and cello join, then all strings, warm horn; back to one harp. C major, 63 bpm, about 75 seconds. Moving, not sad, never pompous. |
 
+- **Flying has one piece of its own, the same everywhere.** It does not change with the island below. It takes over as she leaves the ground, and the island's music comes back only
+  when she has landed. A flight is often short, so it is strong at once, without an introduction, and the next flight goes on where the last one stopped instead of always
+  playing the same first bars. For this piece leave "quiet", "unhurried" and "no build-up" out of the style line. It is the one piece without the pause after each round.
 - **The hospital** gets no piece of its own: the village's, softer. **The submarine's islet**: `zee`.
 - **The dune:** on the way up the music fades, and at the first top there is only wind, far waves and a gull. The beach's music begins
   at the second top. This is the most important silence in the game.
@@ -202,14 +205,14 @@ Codex makes single notes, and the game plays the tunes with them, as it does now
 
 Listen after every round. Do not make the next one before that.
 
-1. **The first listen, about 25 files.** This decides the feel of everything else.
+1. **The first listen, about 30 files.** This decides the feel of everything else.
    - Music: `dorp` and `strand`, two versions each. Also try how long a piece can be and whether a loop works.
    - The baby unicorn: `baby-hello` and `baby-happy`, all takes.
    - The four most heard: `step-grass`, `hop`, `tap`, `reward`.
    - The sea: `air/waves`.
    - Animals both ways, real and by a person: cow, duck, sheep.
    - The accordion's notes, with Happy Birthday played from them.
-   - Flying: `wing-beat` and `air/flight-wind`.
+   - Flying: the music `vlucht`, two versions, with `wing-beat` and `air/flight-wind`.
 2. **Everywhere:** the groups `core`, `unicorn`, `people`, `air` and `notes`, and the music marked "first". After this the game already sounds different on every
    island, because all old effects are replaced.
 3. **The village and the forest**, then **the meadow and the beach**: their own animals, people and toys.
@@ -235,5 +238,5 @@ Making sounds and building them in are two jobs. Building in comes after each ro
 - Load per island, on arrival, and let go of music that is no longer needed: a piece of 2½ minutes takes about 50 MB of memory once unpacked, and now every island visited stays.
 - Sounds in the world get softer with distance and come a little from the left or right.
 - At most eight effects at once, and the same one not twice within 80 ms.
-- `music.js` has no idea yet of flying, evening, the mountain, the dune or a film; those need a way to ask.
+- `music.js` has no idea yet of flying (it only follows the island), evening, the mountain, the dune or a film; those need a way to ask.
 - Proposed: a button to switch the sound off. There is none now.
