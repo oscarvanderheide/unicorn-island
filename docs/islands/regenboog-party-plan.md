@@ -107,42 +107,21 @@ Four rings of folded card, one in the other, like a paper lantern. Each layer's 
 overshoot; the sides show their folds while they are low. Flat it is a stage, and it erupts once, when the red button is pressed. Its top must be able to carry her: she, her sister and
 the baby ride on its height.
 
-### The sweet works
+### The bears' bakery
 
-![the sweet works](regenboog-party/works.jpg)
+One long road over the whole picture, seen from the front, and on it one sweet that really rolls (`sweetroad.js`; a sweet's drawing: `sweet.js`).
+**In every picture there is one thing, and the wall behind it is plain.** An earlier bakery with four storeys, chutes and seesaws was fun
+to roll through, but nobody could see what was going on: too much at once, in too many layers. Do not add to this one.
 
-**What it is now becoming:** a room of the game (`set-snoepwerk.js`, drawn in `worksroom.js`): the bakery cut open like a doll's house,
-four storeys and the shop below, where she and the baby walk about. The picture follows the ball. Rules for everything in it:
-one thing is one silhouette with one cream edge; what moves hangs on a pin that is seen; nothing hangs in the air, and one thing hands
-the ball to the next; a bear works at every machine and looks at the ball, and none of them is needed for it to get down. The ball's
-measures are in `sweetball.js` and do not change: the building is drawn round them. The storey with the chocolate and the oven comes first;
-until all are done the bakery's door still opens the old wall (`sweetworks.js`). Test: `tests/t-paper-snoepwerk.mjs`.
+- The sweet rolls in by itself and comes to rest in a hollow. Each comes in another colour.
+- **The bear with the pan:** a tap, he pours chocolate over it; twice covers it all. Nothing there: a puddle, and the next one gets it.
+- **The oven:** its door shuts, the sweet swells to a star, out it hops. One that is already as big as can be bursts, and is small again.
+- **The bear with the jar:** sprinkles. What falls beside it sticks to whatever rolls over it.
+- A tap on the sweet sends it on to the next. She can also pick it up and throw it, back up the road too.
+- **The plate** at the end: a tap, and whoever is nearest eats it, she or her baby, and becomes a bit like it (`sweetmood.js`). Three
+  at most; what lies there when she leaves goes to the party table.
 
-A wall seen from the front. A ball of dough rolls down through what she leads it past. Real rolling, slow enough to follow.
-
-- She moves the **chutes** with a finger, each one a tilt left or right, and sees at once where the ball will go.
-- **Colour taps** (hold: more colour; two colours mix, `mixPaint` in `wonders.js`), **rolling pins** (longer each time),
-  **bellows** (each push rounder and lighter; very light and it rises a step back up), **chocolate fall** (longer under it, more
-  of it is covered), **sprinkle drum** (sticks only to what is wet from chocolate or colour; else it bounces off and lies there),
-  **oven** (brown, with a crust; too long is only darker, never spoilt).
-- A sweet is five numbers: colour, length, air, chocolate, sprinkles, and baked or not. The drawing is made from them, so every sweet looks like what
-  was done to it. Three finger-sized parts to touch at one time, at least 0.9 cm on his phone. If they do not fit, the wall is
-  two pictures high and the camera follows the ball down.
-- It lands on a plate. Drag it to somebody, or eat it herself. A new ball is always waiting. Nothing is wasted.
-
-**What eating does** (`eaters.jpg`), the same rule for everybody, two effects together when the sweet has both:
-
-| In the sweet | What happens | How long |
-| --- | --- | --- |
-| Colour | hair, mane or fur takes the colour (the bear all over, as now) | until the next sweet |
-| Air | floats, higher with more air, feet dangling | sinks after about 10 s |
-| Length | neck, tail or arms go long for a moment and spring back | about 6 s |
-| Chocolate | a chocolate beard, licked off | about 8 s |
-| Sprinkles | a sneeze of sprinkles that stay on the floor and scatter when walked through | once |
-| Baked | crunches so loudly that everyone looks round | once |
-
-For the table: any three. What came all the way down hops out of the bakery after her and onto the stand; the newest takes the oldest's
-plate. The last thing each of them ate goes on working outside for the times above (`sweetmood.js`); the sprinkles' sneeze stays inside.
+Test: `tests/t-paper-sweetroad.mjs`. The road by itself, without the game: `tests/sweetroad.html`.
 
 ### The cloud wood
 

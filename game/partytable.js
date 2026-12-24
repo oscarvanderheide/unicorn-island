@@ -1,6 +1,6 @@
 // The party table on the candy island's square (docs/islands/regenboog-party-plan.md, step 2): a white cloth, and on it what
 // the bears have ready for guests they do not know yet. Three small hats, one with a hole in it, just right for a horn.
-// The stand is empty until she has made sweets in the sweet works (sweetworks.js): those that came all the way down hop out of the
+// The stand is empty until she has made sweets in the bakery (sweetroad.js): those that lie on its plate hop out of the
 // bakery after her and onto it, three at most, the newest instead of the oldest (gear.sweets). The balloons are
 // the lamb's, once she has helped it down (cloudwood.js). The sheet of wrapping paper comes from the paper works, still to be
 // built: it lies there already, and flies to the bear when all three things are there (foldcake.js).
@@ -8,7 +8,7 @@
 import { THREE, paper, slab, card, whiteEdge } from './kit.js';
 import { E, P, S as SM, C, U, piece, ink, line } from './cut.js';
 import { standCard } from './cardfield.js';
-import { drawSweet, outline } from './sweetworks.js';
+import { drawSweet, outline } from './sweet.js';
 
 const DOTS = (g, pts, col) => pts.forEach(([x, y]) => ink(g, col, E(x, y, 4, 4)));
 /** a paper party hat; `hole`: the one for a horn */
@@ -71,7 +71,7 @@ const SWEETS = {
       piece(g, '#9ed9cf', E(85, y, r, 9), 0.6);
   }
 };
-/** one of the sweets she made (sweetworks.js), as it looked there */
+/** one of the sweets she made (sweet.js), as it looked there */
 const sweetSpec = b => ({
   w: 120,
   h: 70,

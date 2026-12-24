@@ -72,7 +72,6 @@ export const WORLDS = [
     'vijverduik',
     'kersthuis',
     'kat',
-    'snoepwerk',
     'raket',
     'maan',
     'duikboot',
@@ -624,7 +623,6 @@ ORIGIN.kasteelpuzzel2 = [-320, 430];
 ORIGIN.kasteelpuzzel3 = [-320, 490];
 ORIGIN.kersthuis = [-320, 550];
 ORIGIN.kat = [-200, 210];
-ORIGIN.snoepwerk = [-200, 280];
 
 /** the snow island: a bonus far out in the north, beyond the forest, over open sea (only the flying unicorn gets there, and
  *  Santa's sleigh brings her back). Made at its real size (set-sneeuw.js) */

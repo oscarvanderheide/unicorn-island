@@ -1,4 +1,4 @@
-// Flat paper drawn on a canvas of its own: what the sweet works' wall is made of (sweetworks.js).
+// Flat paper drawn on a canvas of its own: who stands along the sweets' road (sweetroad.js).
 import { cutout, paperCanvas } from './cut.js';
 import { FIGS, babyPose } from './figures.js';
 import { drawKid } from './kids.js';

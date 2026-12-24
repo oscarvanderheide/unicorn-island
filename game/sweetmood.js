@@ -1,4 +1,4 @@
-// What a sweet from the sweet works (sweetworks.js) does to who ate it, outside on the island: her, her baby and the big bear.
+// What a sweet from the bears' bakery (sweetroad.js) does to who ate it, outside on the island: her, her baby and the big bear.
 //   colour      hair, coat or fur takes it, until the next sweet (hers goes with her clothes: S.closet.sweet)
 //   air         floats, higher with more air, and sinks after about ten seconds
 //   length      tall for a moment, and springs back
@@ -53,7 +53,7 @@ export function sweetMood(S, bear) {
   const wear = q => S.closet.sweet({ ...(q.verf ? { verf: q.verf } : {}), ...(q.choc > 0 ? { baard: 1 } : {}) });
 
   return {
-    /** they come out: what each of them ate last (sweetworks.js) */
+    /** they come out: what each of them ate last (sweetroad.js) */
     take(ate) {
       for (const a of ate) {
         const f = who(a.id);
