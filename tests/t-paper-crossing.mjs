@@ -20,9 +20,12 @@ export default async function (t) {
     console.log('ring', i + 1);
   }
   await t.ev('__p.sail(...__p.toy("voyage").over)');
-  await until('__p.toy("boot").mode==="blast"');
-  await t.sleep(2450);
-  await t.shot('tmp-shots/eruption.png');
+  // (it may rise the moment she is through the last ring)
+  await until('__p.toy("boot").mode==="blast"||__p.toy("regenboog").landed===1');
+  for (const n of ['1', '2', '3', '4', '5']) {
+    await t.sleep(1300);
+    await t.shot('tmp-shots/eruption-' + n + '.png');
+  }
   await until('__p.toy("regenboog").landed===1&&!__p.info().playing');
   await t.sleep(1700);
   if (await t.ev('__p.toy("boot").discoveries.visible')) throw Error('Early treasure');

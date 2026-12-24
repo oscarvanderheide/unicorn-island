@@ -943,6 +943,8 @@ export default {
         {
           name: 'palet',
           zone: [12.4, 4.0, 24, 13.6],
+          // (lets go at once on the way out: held on longer, she stood at the picture's edge without ground before her to tap)
+          pad: 0,
           ax: PAL[0],
           az: PAL[1] - 0.3,
           fx: 0.15,

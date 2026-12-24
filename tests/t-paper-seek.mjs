@@ -1,16 +1,14 @@
 // Hide and seek with her sister on an island (seek.js).
 //   SERVE=8766 node cdp.mjs tests/t-paper-seek.mjs        SETS=dorp,wei   ONLY=look|play
 //   look: every hiding place from in front of it, at his phone's size: hidden (nothing of her shows) and peeking (her head
-//         over the top); tmp-shots/seek-<set>-<i>-{hid,peek}-s.png at 750 wide
+//         over the top); tmp-shots/seek-<set>-<i>-{hid,peek}.png
 //   play: on the first island, three rounds: a tap on the thing she hides behind finds her, she runs to the next one (not
 //         through anything: nobody comes within reach of her on the way) and ducks; after the third she runs home
-import { execSync } from 'node:child_process';
 export default async function (t) {
   const port = process.env.SERVE || 8765;
   const sets = (process.env.SETS || 'dorp,wei,regenboog,kasteel').split(',');
   const only = process.env.ONLY || '';
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
-  const small = f => execSync(`sips -Z 750 ${f} --out ${f.replace('.png', '-s.png')} >/dev/null 2>&1`);
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   for (const s of sets) {
     await t.go(`http://127.0.0.1:${port}/game/?test&set=${s}`);
@@ -57,12 +55,10 @@ export default async function (t) {
         await t.sleep(900);
         const f1 = `tmp-shots/seek-${s}-${i}-hid.png`;
         await t.shot(f1);
-        small(f1);
         await t.ev(`__p.seek('${s}', null, true)`);
         await t.sleep(620);
         const f2 = `tmp-shots/seek-${s}-${i}-peek.png`;
         await t.shot(f2);
-        small(f2);
         const q = await t.ev(`__p.seek('${s}')`);
         ok(q.mode === 'hide' && q.at === i, `${s} ${i}: she hides there (${q.mode} at ${q.at})`);
       }
@@ -149,7 +145,6 @@ export default async function (t) {
       await t.sleep(700);
       const f = `tmp-shots/seek-${s}-found${r}.png`;
       await t.shot(f);
-      small(f);
       if (r === 3) break;
       // she runs to the next one; nobody within reach of her on the way
       let worst = 9,
@@ -195,7 +190,6 @@ export default async function (t) {
       await t.sleep(1600);
       const f2 = `tmp-shots/seek-${s}-hid${r + 1}.png`;
       await t.shot(f2);
-      small(f2);
     }
     await t.sleep(3500);
     const end = await t.ev(`__p.seek('${s}')`);

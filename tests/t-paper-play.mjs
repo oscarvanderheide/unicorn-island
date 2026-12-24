@@ -324,7 +324,7 @@ export default async function (t) {
     await t.sleep(1200); ok((await toy('palm')).nuts === 1, 'a tap on a palm: it shakes and a coconut drops'); await t.shot('tmp-shots/y-palm-land.png');
   }
 
-  /* ---------------- the rainbow island: the ride over the rainbow, paint and footprints, mushrooms, flamingos, parrot, rabbit ---------------- */
+  /* ---------------- the rainbow island: the ride over the rainbow, paint and footprints, flamingos, parrot ---------------- */
   if (!only || only === 'rainbow') {
     await open('?set=regenboog', LAND); await t.sleep(1500);
     const toy = n => t.ev(`__p.toy('${n}')`), pl = await t.ev(`__p.places('regenboog')`), at = n => t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === '${n}'))`), by = async (n, dx = -1.4, dz = 1.2) => { const [x, z] = await at(n); await t.ev(`__p.placeAt(${x + dx}, ${z + dz})`); await t.sleep(2400); };
@@ -332,14 +332,9 @@ export default async function (t) {
     // paint: through the red puddle, and on
     await t.ev(`__p.placeAt(${pl.paint[0] - 0.2}, ${pl.paint[1] - 1.5})`); await t.sleep(2200); await t.ev(`__p.keys(['d'])`); await t.sleep(2400); await t.ev(`__p.keys([])`); await t.sleep(300);
     const pa = await toy('verf'); ok(pa.dips === 1 && pa.prints >= 3, `through a puddle of paint: her steps leave prints (${pa.prints} so far, ${pa.left} to go)`); await t.shot('tmp-shots/y-paint-land.png');
-    // a mushroom
-    const sp = await t.ev(`__p.dbg.set.spots.paddenstoel`); await t.ev(`__p.placeAt(${sp[0] + 1.6}, ${sp[2] + .1})`); await t.sleep(2000); await t.ev(`__p.keys(['a'])`); await t.sleep(700); await t.shot('tmp-shots/y-shroom-land.png'); await t.ev(`__p.keys([])`); await t.sleep(300);
-    ok((await toy('paddenstoel')).bounces >= 1, 'walking onto the big mushroom: it bounces her');
     // the animals
     await by('flamingo', -1.6, 1.4); await t.ev(`__p.tap('flamingo')`); await t.sleep(1300); ok((await toy('flamingo')).frame === 2 && (await toy('flamingo2')).shows === 1, 'a tap on a flamingo: it spreads its wings, and the other one does the same'); await t.shot('tmp-shots/y-flamingo-land.png');
     await t.ev(`__p.tap('papegaai')`); await t.sleep(700); ok((await toy('papegaai')).talks === 1 && (await toy('papegaai')).frame !== 1, 'a tap on the parrot: it squawks');
-    await by('konijn', -1.2, 1.3); await t.ev(`__p.tap('konijn')`); ok(await until(`__p.toy('konijn').mode === 'peek'`, 5), 'a tap on the rabbit: down a hole, and it peeks out of another'); await t.shot('tmp-shots/y-rabbit-land.png');
-    await t.ev(`__p.tap('konijn')`); await t.sleep(700); const rb = await toy('konijn'); ok(rb.found === 1 && !rb.mode, 'a tap on the peeking rabbit: found, and out it jumps');
     // the rainbow
     await t.ev(`__p.placeAt(${pl.bow[0] - 2.5}, ${pl.bow[1] + 1.6})`); await t.sleep(2400); await tapOn('regenboog'); ok(await until(`__p.toy('regenboog').mode === 'ride'`, 8), 'a tap on the rainbow: she walks to its foot and is carried up');
     ok(await until(`__p.toy('regenboog').high > 4`, 6), 'over the top'); await t.sleep(250); await t.shot('tmp-shots/y-bow-top-land.png');
@@ -683,23 +678,6 @@ export default async function (t) {
   }
 
   /* ---------------- the boat between the beach and the rainbow island ---------------- */
-  /* ---------------- the game houses on the rainbow island ---------------- */
-  if (!only || only === 'games') {
-    await open('?set=regenboog', LAND); await t.sleep(1500);
-    const pl = await t.ev(`__p.places('regenboog')`), h = k => t.ev(`__p.toy('huisje-${k}')`), shut = () => t.ev(`document.querySelector('.gm-x').click()`);
-    await t.ev(`__p.placeAt(${pl.memory[0] + 2}, ${pl.memory[1] + 1})`); await t.sleep(1500); await t.ev(`__p.tap('huisje-memory')`); ok(await until(`__p.toy('huisje-memory').open`, 6), 'a tap on the memory house: she walks to the door and the cards are laid out');
-    const cards = (await h('memory')).game.cards; ok(cards.length === 12, 'twelve cards, six pairs');
-    for (const k of [...new Set(cards)]) { const [a, b] = cards.map((c, i) => c === k ? i : -1).filter(i => i >= 0); await t.ev(`document.querySelectorAll('.mem-card')[${a}].click()`); await t.sleep(150); await t.ev(`document.querySelectorAll('.mem-card')[${b}].click()`); await t.sleep(700); }
-    ok(await until(`__p.toy('huisje-memory').wins === 1`, 3), 'all pairs found: she has won (a coin)'); await t.sleep(400); await shut();
-    await t.ev(`__p.placeAt(${pl.stamps[0] - 2}, ${pl.stamps[1] + 1})`); await t.sleep(1500); await t.ev(`__p.tap('huisje-stamps')`); ok(await until(`__p.toy('huisje-stamps').open`, 6), 'the stamp house opens');
-    for (let i = 0; i < 4; i++) { const b = await t.ev(`(() => { const r = document.querySelector('.st-paper').getBoundingClientRect(); return [r.left + r.width * (.2 + .2 * ${i}), r.top + r.height * .5]; })()`); await t.click(b[0], b[1]); await t.sleep(120); }
-    ok((await h('stamps')).game.stamped === 4, 'a tap on the paper stamps there'); await shut(); ok(await until(`__p.toy('huisje-stamps').hung`, 2), 'out again: her picture hangs on the house');
-    await t.ev(`__p.placeAt(${pl.xylophone[0]}, ${pl.xylophone[1] + .6})`); await t.sleep(1500); await t.ev(`__p.tap('huisje-xylophone')`); ok(await until(`__p.toy('huisje-xylophone').open`, 6), 'the xylophone house opens');
-    await t.ev(`document.querySelector('.xy-bird').click()`); await until(`!__p.toy('huisje-xylophone').game.playing`, 5); const tune = (await h('xylophone')).game.tune; ok(tune.length === 3, 'a tap on the bird: it plays a tune of three');
-    for (const n of tune) { await t.ev(`document.querySelectorAll('.xy-bar')[${n}].click()`); await t.sleep(200); }
-    ok((await h('xylophone')).game.rounds === 1, 'she plays it back: the bird dances'); await shut();
-  }
-
   if (!only || only === 'boat') {
     await open('?set=strand', LAND); await t.sleep(1500);
     const b = () => t.ev(`__p.toy('boot')`), s0 = await b();

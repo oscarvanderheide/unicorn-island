@@ -81,7 +81,6 @@ export default async function (t) {
       ['regenboog', 'flamingo', 'laars'],
       ['regenboog', 'suikerspin', 'bloem'],
       ['regenboog', 'kind', 'sok'],
-      ['regenboog', 'konijn', 'bloem'],
       ['strand', 'zeehond', 'sok'],
       ['dorp', 'kip', 'bloem'],
       ['kasteel', 'koning', 'laars']

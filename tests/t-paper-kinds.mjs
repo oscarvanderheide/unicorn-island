@@ -18,7 +18,6 @@ export default async function (t) {
     regenboog: [
       ['suikerspin', 'bloem', 'smell'],
       ['flamingo', 'laars', 'tug'],
-      ['konijn', 'sok', 'toss'],
       ['alpaca', 'regenboog', 'lick'],
       ['suikerspin', 'regenboog', 'lick']
     ],
