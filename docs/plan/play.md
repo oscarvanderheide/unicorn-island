@@ -70,18 +70,20 @@ come):
 
 A running gag: one man in a green coat who tries to hide on every island, and does it badly.
 
-- **Always the same man**, so that they know him again at once: the same drawing, his green coat, hat, face and boots in plain
-  sight (`drawMan` in `watchercards.js`). He never dresses up so far that he looks like somebody else, and he has no other activity:
+- **Always the same man**, so that they know him again at once: the same drawing, his green coat and boots always in plain
+  sight, and on the first islands his hat and face too (`drawMan` in `watchercards.js`). He never dresses up so far that he looks like somebody else, and he has no other activity:
   a trick or a story of his own per island made him cheesy.
 - **How he hides belongs to the island** and is plain at a glance: a pose and at most a thing or two from that very spot
   (`HIDES` in `watchercards.js`; where, `WATCH` in `paper.js`). He stands among what he pretends to be, never on a way or in the
-  middle of ground she uses. He need not be seen whole: partly behind something is better, as long as his face shows.
+  middle of ground she uses. He need not be seen whole: partly behind something is better. On the first islands his face shows; by the beach they
+  know him, and his green coat and boots are enough.
   - **Meadow**: in the thick of the corn, stalks all round him, beside the way through. Nobody sees him until she passes: the stalks before
     her bow down and he does not. Arms along his sides, as thin as he can, a cob on his hat.
   - **Forest**: in between the pines behind the beech's clearing, one of them partly in front of him, a tree, his hands together over his head for its top.
   - **Village**: one of the big flowers beside the greenhouse, on a real heap of earth in the back row. That heap is his: nothing
     can be planted in it.
-  - **Beach**: a parasol beside the swimmers' green one, open on his head in the same stripes, he the pole. A towel lies in his shade.
+  - **Beach**: a parasol beside the swimmers' green one, in the same stripes, pulled down over his head: only his green coat and his boots stick
+    out. A tap, and he lifts it a little to peep. A towel lies in his shade.
   - **Snow**: a penguin among the penguins, arms flat along his sides, a white bib and a paper beak. He waddles after them, his
     whole body rocking left and right, stands beside one as if he belongs, and goes on to the next.
   - Elsewhere, until his way of hiding there is chosen: behind a heap of that island's own stuff, with his binoculars.

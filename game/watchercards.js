@@ -215,7 +215,7 @@ export function drawMan(g, o = {}) {
 }
 
 /* ---- hiding, one way for each island. Every drawing has the same four frames, his eyes: to the right, to the left, shut,
-   and one eye open. He never dresses up: his coat, his hat and his face are always to be seen, that is the joke ---- */
+   and one eye open. He never dresses up: his coat and his boots are always to be seen, and mostly his face, that is the joke ---- */
 const EYES = ['side', 'left', 'shut', 'one'];
 const HIDES = {
   // the corn: arms along his sides, as thin as he can, a cob on his hat
@@ -265,14 +265,15 @@ const HIDES = {
       ]
     });
   },
-  // the beach: a parasol beside a real one, in its colours. He is the pole, stiff as he can
+  // the beach: a parasol beside a real one, in its colours, pulled down over his head: only his coat and his boots stick out.
+  // To peep with one eye he lifts it a little
   strand(g, eyes) {
     const GREEN = '#9ED9CF',
       CREAM = '#FBF5EA',
-      TOP = [70, -42],
+      up = eyes === 'one' ? 42 : 0,
+      TOP = [70, 2 - up],
       // (the rim, from left to right: it hangs a little lower in the middle, as the real one seen from the front)
-      rim = [-56, -34, 18, 70, 122, 174, 196].map(x => [x, 24 - (((x - 70) / 126) ** 2) * 16]);
-    piece(g, '#A9764A', C(70, 44, 70, 0, 5));
+      rim = [-56, -34, 18, 70, 122, 174, 196].map(x => [x, 102 - up - (((x - 70) / 126) ** 2) * 16]);
     drawMan(g, {
       thin: 0.62,
       eyes,
@@ -291,7 +292,7 @@ const HIDES = {
     });
     piece(g, CREAM, P([TOP, ...rim.slice().reverse()]));
     for (const k of [0, 2, 4]) ink(g, GREEN, P([TOP, rim[k + 1], rim[k]]));
-    piece(g, '#A9764A', E(70, -43, 5, 5), 0.5);
+    piece(g, '#A9764A', E(70, 1 - up, 5, 5), 0.5);
   },
   // the village: one of the big paper flowers. His coat is the stalk
   dorp(g, eyes) {
