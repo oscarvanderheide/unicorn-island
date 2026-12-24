@@ -735,8 +735,8 @@ export default {
       // (up in a pine by the way from the glade, just before the clearing: one of the wood's own, made a tree of its own below)
       [...W([3.0, -39.4]), 'pine'],
       [...W([-6, -38.8]), 'log'], // (at the clearing's south edge)
-      [...W([-15.4, -44.6]), 'pine'], // (up in a pine where the way west to the witch leaves the clearing)
-      [...W([-23.9, -43.8]), 'fern'] // (beside that way, just before her garden)
+      [...W([-14.6, -44.6]), 'pine'], // (up in a pine where the way west to the witch leaves the clearing)
+      [...W([-23.0, -43.7]), 'fern'] // (beside that way, just before her garden)
     ];
     // every spot where she walks, and from where its camera looks: a tree may stand south of her (towards the camera) only
     // as tall as the line from the camera to her head lets it. At d steps from her towards a camera D back and H high, that
