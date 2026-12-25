@@ -938,7 +938,7 @@ export default {
     }
 
     /* ---------------- things ---------------- */
-    let bake = null; // the farmhouse's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake; it stands on a little table left of the door
+    let bake = null; // the farmhouse's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake
     // the farmhouse on its level shelf at the back of the farm, looking south over the yard (it was the bakery: Oscar,
     // "farmhouse is fine"); the cake game is still at its door
     const HOUSE = [23.8, -18.6];
@@ -2306,7 +2306,6 @@ export default {
         crow.step(e);
         thePot.step(e);
         if (!calfBottle.still(pauw.f) && !feast.has(pauw.f)) pauw.step(e);
-        bake.step(e);
         feast.step(e);
         if (!calfBottle.still(ezel.f) && !feast.has(ezel.f)) ezel.step(e);
         if (!calfBottle.still(ezelkind.f) && !feast.has(ezelkind.f)) ezelkind.step(e);

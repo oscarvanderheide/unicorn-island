@@ -15,9 +15,9 @@ import { come, home } from './sister.js';
 // who stands where, from the table's middle, and from how far out each walks in: behind the table and round its ends, the
 // small ones in front, nobody between the camera and the cakes
 const SEAT = {
-  girl: [-1.35, 0.72],
-  uni: [-2.1, 0.85],
-  sister: [1.5, 0.72, 2.6, 1.2],
+  girl: [-2.05, 0.72],
+  uni: [-2.75, 0.85],
+  sister: [2.05, 0.72, 2.4, 1.2],
   baker: [0.05, -1.05],
   flute: [1.95, -1.05],
   farmer: [-1.85, -1.05, -2.4, -0.4],
@@ -25,19 +25,19 @@ const SEAT = {
     [-0.9, -1.0, -2.8, -1.2],
     [0.98, -1.0, 2.8, -1.4]
   ],
-  ewe: [-3.1, 0.2, -2.4, 0.3],
-  ewe2: [-2.75, -0.7, -1.8, -0.4],
-  lamb: [-3.15, 1.05, -2.2, 0.5],
-  cow: [-3.75, -1.15, -2.0, -0.4],
-  calf: [2.75, 0.35, 1.8, 0.3],
-  pig: [2.4, 1.1, 1.6, 0.8],
-  pig2: [0.75, 1.2, 1.6, 1.6],
-  peacock: [2.75, -0.55, 1.2, 1.0],
-  donkey: [-4.15, -0.1, -1.6, 0.2],
-  foal: [-4.35, 0.85, -1.6, 0.6],
+  ewe: [-3.65, 0.15, -2.4, 0.3],
+  ewe2: [-2.95, -0.75, -1.8, -0.4],
+  lamb: [-3.6, 1.1, -2.2, 0.5],
+  cow: [-4.1, -1.15, -2.0, -0.4],
+  calf: [3.1, 0.3, 1.8, 0.3],
+  pig: [2.8, 1.15, 1.6, 0.8],
+  pig2: [0.56, 1.2, 1.6, 1.6],
+  peacock: [3.1, -0.6, 1.2, 1.0],
+  donkey: [-4.75, -0.1, -1.6, 0.2],
+  foal: [-4.75, 0.85, -1.6, 0.6],
   // (the hens have the crumbs)
-  hen: [3.7, 0.95, 0.8, 0.4],
-  hen2: [-0.4, 1.4, -2.4, 0.8]
+  hen: [3.75, 0.95, 0.8, 0.4],
+  hen2: [-0.56, 1.4, -2.4, 0.8]
 };
 const BEAT = 0.4,
   SHARE = 0.42;
@@ -281,13 +281,13 @@ export function cakeFeast(S, o) {
     }
   };
   const SHOT = {
-    ax: wx,
+    ax: wx - 0.4,
     az: wz + 0.3,
     fx: 0,
     fz: 0,
     fy: 1,
     lag: 1,
-    span: 8.6,
+    span: 9.9,
     tall: 7,
     rise: 0.34,
     riseTall: 0.44,

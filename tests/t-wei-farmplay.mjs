@@ -8,14 +8,23 @@ export default async function (t) {
     base = process.env.SERVE ? `http://127.0.0.1:${process.env.SERVE}/game/` : t.base;
   let bad = 0;
   const ok = (v, what) => (console.log(v ? 'ok  ' : 'FAIL', what), v || bad++);
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: +(process.env.DPR || 1), mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', {
+    width: 750,
+    height: 313,
+    deviceScaleFactor: +(process.env.DPR || 1),
+    mobile: true
+  });
   await t.go(`${base}?test&set=wei${process.env.SHOTS ? '&dof=0' : '&px=.12&msaa=0&dof=0'}`);
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1000);
   if (process.env.SHOTS)
-    await t.ev(`(cv => { for (const el of document.body.querySelectorAll('*')) if (el !== cv && !el.contains(cv)) el.style.visibility = 'hidden'; })(document.querySelector('canvas'))`);
+    await t.ev(
+      `(cv => { for (const el of document.body.querySelectorAll('*')) if (el !== cv && !el.contains(cv)) el.style.visibility = 'hidden'; })(document.querySelector('canvas'))`
+    );
   // (without pictures only one frame in 1.5 s is drawn: the game's own clock then keeps up on a slow machine)
-  await t.ev(`(r => { const draw = r.render.bind(r); let at = 0; window.__draw = false; r.render = (...a) => { if (!__draw && performance.now() - at < ${process.env.SHOTS ? 6000 : 1500}) return; draw(...a); at = performance.now(); }; })(__p.dbg.renderer)`);
+  await t.ev(
+    `(r => { const draw = r.render.bind(r); let at = 0; window.__draw = false; r.render = (...a) => { if (!__draw && performance.now() - at < ${process.env.SHOTS ? 6000 : 1500}) return; draw(...a); at = performance.now(); }; })(__p.dbg.renderer)`
+  );
   const toy = n => t.ev(`__p.toy('${n}')`),
     put = async (x, z) => {
       await t.ev(`__p.watch('excuse', 3); __p.placeAt(${x + O[0]}, ${z + O[1]})`);
@@ -24,12 +33,15 @@ export default async function (t) {
       await t.sleep(1200);
     },
     until = async (js, s = 10) => {
-      for (const end = Date.now() + s * 1000; Date.now() < end; await t.sleep(60)) if ((await t.ev(js)) === true) return true;
+      for (const end = Date.now() + s * 1000; Date.now() < end; await t.sleep(60))
+        if ((await t.ev(js)) === true) return true;
       return false;
     },
     shot = async n => {
       if (!process.env.SHOTS) return;
-      await t.ev(`new Promise(done => { __draw = true; requestAnimationFrame(() => requestAnimationFrame(() => { __draw = false; done(1); })); })`);
+      await t.ev(
+        `new Promise(done => { __draw = true; requestAnimationFrame(() => requestAnimationFrame(() => { __draw = false; done(1); })); })`
+      );
       await t.shot(`tmp-shots/farm-${n}.png`);
     };
   const take = async kind => {
@@ -55,7 +67,16 @@ export default async function (t) {
   if (only === 'field') {
     await put(15.7, -2.4);
     const q = await spots();
-    console.log('holes', q.length, 'grown', count(q, 2), 'sprouts', count(q, 1), 'stats', JSON.stringify(await t.ev(`__p.stats()`)).slice(0, 400));
+    console.log(
+      'holes',
+      q.length,
+      'grown',
+      count(q, 2),
+      'sprouts',
+      count(q, 1),
+      'stats',
+      JSON.stringify(await t.ev(`__p.stats()`)).slice(0, 400)
+    );
     ok(count(q, 2) === 8 && count(q, 1) === 4 && q.length > 50, 'a few vegetables, many holes');
     await shot('field-0start');
     if (process.env.JUST === 'look') return;
@@ -76,7 +97,11 @@ export default async function (t) {
     }
     await shot('field-2sprinkler');
     ok(count(await spots(), 2) > 14, 'what it wets grows');
-    console.log('stats', JSON.stringify(await t.ev(`__p.stats()`)).slice(0, 400), JSON.stringify(await toy('veldsproeier')));
+    console.log(
+      'stats',
+      JSON.stringify(await t.ev(`__p.stats()`)).slice(0, 400),
+      JSON.stringify(await toy('veldsproeier'))
+    );
     await t.ev(`__p.toyDo('veldsproeier', 'tap')`);
     ok(await until(`__p.toy('veldsproeier').mode === 'held'`, 10), 'picked up again');
     await put(26.6, -14.6);
@@ -106,10 +131,15 @@ export default async function (t) {
     ok(await until(`__p.toy('moestuin').held`, 10), 'the can');
     await t.ev(`__p.toyDo('moestuin', 'fill')`);
     const q = await spots(),
-      i = q.findIndex((o, k) => k > 1 && [k - 1, k, k + 1].every(m => q[m]?.stage === 0 && Math.abs(q[m].at[1] - o.at[1]) < 0.4));
+      i = q.findIndex(
+        (o, k) => k > 1 && [k - 1, k, k + 1].every(m => q[m]?.stage === 0 && Math.abs(q[m].at[1] - o.at[1]) < 0.4)
+      );
     await put(q[i].at[0] - O[0] - 1, q[i].at[1] - O[1] + 0.5);
     await t.ev(`__p.toyDo('moestuin', 'tapAt', ${i})`);
-    ok(await until(`[${i - 1}, ${i}, ${i + 1}].every(k => __p.toy('moestuin').spots[k].stage === 2)`, 12), 'one pour, three grow');
+    ok(
+      await until(`[${i - 1}, ${i}, ${i + 1}].every(k => __p.toy('moestuin').spots[k].stage === 2)`, 12),
+      'one pour, three grow'
+    );
     ok((await toy('moestuin')).full === 5, 'five pours left');
   }
   if (only === 'catapult') {
@@ -162,8 +192,13 @@ export default async function (t) {
     await t.ev(`__p.tap('fluitist')`);
     const who = ['schaap', 'schaap2', 'lam', 'big', 'big2'],
       at = () =>
-        t.ev(`__p.dbg.figures.filter(f => ${JSON.stringify(who)}.includes(f.name)).map(f => [f.name, +(f.x - ${O[0]}).toFixed(1), +(f.z - ${O[1]}).toFixed(1)])`);
-    const all = await until(`__p.dbg.figures.filter(f => ${JSON.stringify(who)}.includes(f.name)).every(f => f.z > ${O[1]} + 6)`, 50);
+        t.ev(
+          `__p.dbg.figures.filter(f => ${JSON.stringify(who)}.includes(f.name)).map(f => [f.name, +(f.x - ${O[0]}).toFixed(1), +(f.z - ${O[1]}).toFixed(1)])`
+        );
+    const all = await until(
+      `__p.dbg.figures.filter(f => ${JSON.stringify(who)}.includes(f.name)).every(f => f.z > ${O[1]} + 6)`,
+      50
+    );
     ok(all, 'the animals come out to him: ' + JSON.stringify(await at()));
     await t.sleep(1500);
     await shot('flute');
@@ -187,18 +222,16 @@ export default async function (t) {
     ok(await until(`!!document.getElementById('bakebook')`, 20), 'the farmhouse: the sheet opens');
     await t.sleep(600);
     const at = sel =>
-      t.ev(`[...document.querySelectorAll('${sel}')].map(e => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })`);
+      t.ev(
+        `[...document.querySelectorAll('${sel}')].map(e => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; })`
+      );
     await t.click(...(await at('.bake-card'))[0]);
     await t.sleep(900);
     await t.click(...(await at('.bake-end.done'))[0]);
-    ok(await until(`__p.toy('bakkerij').cake && __p.toy('bakkerij').where === 'door'`, 6), 'the cake stands by the door');
-    await t.sleep(1500);
-    ok(await t.ev(`__p.toy('bakkerij').where === 'door'`), 'and stays there');
-    await shot('cake-door');
-    await t.ev(`__p.tap('tafel')`);
-    ok(await until(`__p.toy('bakkerij').where === 'hands'`, 12), 'a tap on the table: she fetches it');
-    await shot('cake-carry');
-    ok(await until(`__p.toy('picknick').cakes === 1`, 25), 'and sets it on a stand of the long table');
+    ok(
+      await until(`__p.toy('picknick').cakes === 1 && !__p.toy('picknick').trip`, 12),
+      'it goes to the long table by itself'
+    );
     await shot('cake-table');
   }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 5)), 'failed', bad);

@@ -6,8 +6,9 @@
 //            the icing (six pots; it runs over the top and drips down) and the things to put on (strawberries, cherries,
 //            hearts, stars, sprinkles, candles, flowers). A tap on one of those drops one onto the top at once and picks it;
 //            then a tap on the cake puts another just there
-//   the bin  starts again; the green tick: done. The sheet closes and her cake stands on a little table outside the door.
-//            A tap on it and she takes a bite, her baby too, crumbs fly, until it is all gone
+//   the bin  starts again; the green tick: done. The sheet closes and her cake hops out of the door to the long table in the
+//            yard, onto the next empty stand (yardfeast.js). Only with no stand free it stands on a little table by the door:
+//            a tap on it and she takes a bite, her baby too, crumbs fly, until it is all gone
 //   closing  the round ✕, a tap beside the sheet, or Escape (her cake, if any, is still put out)
 import { piece, ink, line, E, S as Sh, C, U, P, rng } from './cut.js';
 
@@ -566,19 +567,15 @@ export const sliceCard = cake => ({
 
 /** the bakery in the world: `at` is the set's spot for the little table with the cake (the set's measure). tap() is the
  *  house's tap: she walks to the door, it opens, and the sheet opens; `house` the cottage (props.js), `door` its doorstep.
- *  A second and a third cake, while the first still stands there, get a little table of their own beside it, so none is lost */
+ *  (only the cakes the long table has no room for: up to three, each on a table of its own) */
 export function bakeryGame(S, house, door, at) {
   const { girl, sfx } = S,
-    me = {},
     [dx, dz] = S.at(door);
   let made = 0,
     eaten = 0,
     open = false,
-    // the long table in the yard (yardfeast.js): where the next cake goes ([x, y, z], the world's measure; null: no room), and take it there
-    big = null,
-    // the cake in her hands, and the little table it came from
-    held = null,
-    fly = null;
+    // the long table in the yard (yardfeast.js): put(cake, from) -> false when it has no stand free
+    big = null;
   const spots = [
     [0, 0],
     [3.6, 0.05],
@@ -596,71 +593,27 @@ export function bakeryGame(S, house, door, at) {
     [f.x, f.z] = S.at([at[0] + a, at[1] + b]);
     f.y = S.heightAt(f.x, f.z) ?? 0;
     f.face = 1;
-    // (the first table always stands there; the others only with a cake on them)
-    f.g.visible = !i;
+    // (a table stands there only with a cake on it)
+    f.g.visible = false;
     f.act = () => {
       f.setFrame(0);
       f.tilt = 0;
-      f.g.visible = !i || !!o.cake;
+      f.g.visible = !!o.cake;
     };
     return o;
   });
-  S.solid({ x: at[0], z: at[1], r: 0.45 });
-  // what she carries: only the cake on its stand
-  const hand = S.figure('taart-hand', {
-    w: 220,
-    h: 250,
-    frames: 1,
-    size: 1.0,
-    thing: true,
-    draw: g => drawCake(g, held?.cake || { layers: [], tops: [] }, false)
-  });
-  hand.g.visible = false;
-  hand.with = girl;
-  hand.act = () => hand.setFrame(0);
-  const letGo = () => {
-    held = fly = null;
-    hand.g.visible = false;
-    girl.poseName = null;
-  };
-  // put down on the way (a tap on her, or something else taken up): back by the door, whole
-  const putBack = () => {
-    if (!held) return;
-    const { from, cake } = held;
-    letGo();
-    from.cake = cake;
-    from.f.redress();
-    from.f.hopV = 1.6;
-  };
-  const take = o => {
-    S.hands.take(me, putBack);
-    held = { cake: o.cake, from: o };
-    o.cake = null;
-    o.f.redress();
-    hand.redress();
-    fly = { x: o.f.x, y: o.f.y + 0.1, z: o.f.z, k: 0 };
-    [hand.x, hand.y, hand.z] = [fly.x, fly.y, fly.z];
-    hand.floatY = fly.y;
+  const finish = c => {
+    made++;
+    if (big?.put(c, [dx, (S.heightAt(dx, dz) ?? 0) + 0.2, dz])) return;
+    // (all three tables full: the last one makes room)
+    const o = spots.find(q => !q.cake) || spots[2],
+      { f } = o;
+    o.cake = { ...c, bites: 0 };
+    f.redress();
+    f.g.visible = true;
+    f.hopV = 2;
     sfx.hop();
-  };
-  const setDown = () => {
-    const to = held && big?.spot();
-    if (!to) return;
-    S.walkThen(
-      to[0] - 0.4,
-      to[2] + 0.75,
-      () => {
-        if (!held) return;
-        const { cake } = held,
-          from = [hand.x, hand.y, hand.z];
-        S.hands.free(me);
-        letGo();
-        girl.view = 'side';
-        girl.face = 1;
-        big.put(cake, from);
-      },
-      0.45
-    );
+    S.confetti(f.x, (f.y || 0) + 1.0, f.z, ['#f4a6c4', '#fbf5ea', '#f2c65c'], 14, S.starGeo, 2);
   };
   const tap = () => {
     if (S.playing() || open) return;
@@ -678,17 +631,7 @@ export function bakeryGame(S, house, door, at) {
             open = false;
             if (house.open) house.toggle();
             girl.view = 'side';
-            if (!c) return;
-            // (all three tables full: the last one makes room)
-            const o = spots.find(q => !q.cake && held?.from !== q) || spots[2],
-              { f } = o;
-            o.cake = { ...c, bites: 0 };
-            made++;
-            f.redress();
-            f.g.visible = true;
-            f.hopV = 2;
-            sfx.hop();
-            S.confetti(f.x, (f.y || 0) + 1.0, f.z, ['#f4a6c4', '#fbf5ea', '#f2c65c'], 14, S.starGeo, 2);
+            if (c) finish(c);
           }
         });
       },
@@ -747,68 +690,17 @@ export function bakeryGame(S, house, door, at) {
   return {
     tap,
     f: spots[0].f,
-    /** the long table: { spot() -> [x, y, z] or null, put(cake, from) } */
+    /** the long table: { put(cake, from) -> has it a stand free? } */
     serve: o => (big = o),
-    /** the next cake to the long table: fetched from its little table first. False when there is none to bring, or no room */
-    bring() {
-      if (!big?.spot()) return false;
-      if (held) return (setDown(), true);
-      // (a whole one first; a bitten one only when there is no other)
-      const o = spots.filter(q => q.cake).sort((a, b) => a.cake.bites - b.cake.bites)[0];
-      if (!o || o.cake.bites) return false;
-      S.walkBeside(
-        o.f.x,
-        o.f.z,
-        () => {
-          if (!o.cake || held) return;
-          take(o);
-          setDown();
-        },
-        0.6,
-        0.3
-      );
-      return true;
-    },
-    held: () => !!held,
-    /** (for tests) a cake by the door at once */
-    bakeOne(layers = [0, 2], icing = 0) {
-      const o = spots.find(q => !q.cake) || spots[2];
-      o.cake = { layers, icing, tops: [{ kind: 'kers', x: 100, y: layers.length > 1 ? 108 : 142 }], seed: 5, bites: 0 };
-      o.f.redress();
-    },
-    step({ dt }) {
-      if (!held) return;
-      // (gone from the farm with it: it is back by its door)
-      if (Math.hypot(girl.x - dx, girl.z - dz) > 45) {
-        S.hands.free(me);
-        return putBack();
-      }
-      hand.g.visible = !S.playing();
-      if (S.playing()) return;
-      girl.poseName = 'hold';
-      const h = S.hand();
-      let x = h.x + girl.face * 0.12,
-        y = h.y - 0.24,
-        z = h.z + 0.05;
-      if (fly) {
-        fly.k = Math.min(1, fly.k + Math.min(dt, 0.05) / 0.45);
-        x = fly.x + (x - fly.x) * fly.k;
-        z = fly.z + (z - fly.z) * fly.k;
-        y = fly.y + (y - fly.y) * fly.k + Math.sin(fly.k * Math.PI) * 0.3;
-        if (fly.k === 1) fly = null;
-      }
-      hand.x = x;
-      hand.z = z;
-      hand.floatY = hand.y = y;
-      hand.face = 1;
-    },
+    /** (for tests) a cake baked at once */
+    bakeOne: (layers = [0, 2], icing = 0) =>
+      finish({ layers, icing, tops: [{ kind: 'kers', x: 100, y: layers.length > 1 ? 108 : 142 }], seed: 5 }),
     state: () => ({
-      where: held ? 'hands' : 'door',
       made,
       eaten,
       doors: spots.filter(o => o.cake).length,
       cake: (c => (c ? { layers: c.layers.length, icing: c.icing, tops: c.tops.length, bites: c.bites } : null))(
-        held?.cake || spots[0].cake
+        spots[0].cake
       ),
       open
     })
