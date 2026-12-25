@@ -328,7 +328,7 @@ export default async function (t) {
         if (q.holding && !q.playing) {
           ok(!!q.pose && q.pose !== 'walk', `${set} ${n}: her arms are out (${q.pose})`, q);
           // (a kite is up in the air: its string ends in her hands)
-          if (!/vlieger|viskite/.test(n))
+          if (!/vlieger/.test(n))
             ok(q.near.length > 0, `${set} ${n}: it is at her hands (${q.near.map(a => a.join(' ')).join(', ')})`, q);
           await shot(`thing-${set}-${n}`);
         }

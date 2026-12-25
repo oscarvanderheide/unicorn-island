@@ -444,10 +444,9 @@ const KITE = {
 /** The kite: it lies in the grass until she takes it (a tap). Then it is on a string in her hand: when she runs it climbs
  *  behind her, when she stands it sinks, and up on a hill the wind holds it high even when she stands still. A tap on the
  *  kite and she winds it in and lays it down. Nothing else to it: running makes it fly */
-export function kite(S, x, y, z, windy = (wx, wz) => (S.heightAt(wx, wz) ?? 0) > 0.4, spec = KITE, name = 'vlieger') {
-  // (the beach's own kite is a fish: cards3.js)
+export function kite(S, x, y, z, windy = () => true) {
   const { girl, sfx } = S,
-    f = S.figure(name, spec),
+    f = S.figure('vlieger', KITE),
     [hx, hz] = S.at([x, z]);
   let at = [hx, hz],
     held = false,

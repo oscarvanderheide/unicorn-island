@@ -1,5 +1,5 @@
-// A third batch of paper cards (see STYLE.md): the sea (the whale, the little sailboats), the beach (a coconut, the fish
-// kite, a spade, the ice cream seller and his cones, the lifeguard on her chair, a lady sunbathing) and the rainbow island
+// A third batch of paper cards (see STYLE.md): the sea (the whale, the little sailboats), the beach (a coconut,
+// a spade, the ice cream seller and his cones, the lifeguard on her chair, a lady sunbathing) and the rainbow island
 // (the candy floss seller, an alpaca, a little monkey, a child of the island). Cut by the same scissors as people.js and
 // animals2.js. All face right (the world flips them). The sheet is cards3.html.
 import { E, S, C, U, P, piece, ink, line, eye } from './cut.js';
@@ -402,92 +402,6 @@ function drawKokos(g) {
   ])
     ink(g, '#4B3D3D', E(x, y, 3.4, 3));
   ink(g, 'rgba(255,240,220,.35)', E(26, 38, 5, 9, 0.4));
-}
-
-// the fish kite: a koi windsock, head up into the wind, turquoise with coral bands, ribbons below. 0 straight, 1 left, 2 right
-function drawVisKite(g, f) {
-  const sw = f === 1 ? -10 : f === 2 ? 10 : 0,
-    tq = '#9ED9CF',
-    tq2 = '#7CC2B6',
-    co = '#F2A07B',
-    co2 = '#E2803E';
-  // the ribbons, swinging
-  for (const [x, c, l] of [
-    [48, '#F2C65C', 0],
-    [60, co, 6],
-    [72, '#F4A6C4', 0]
-  ])
-    piece(
-      g,
-      c,
-      strip(
-        [
-          [x, 128],
-          [x + sw * 0.4, 150],
-          [x + sw, 170],
-          [x + sw * 0.7, 176 + l]
-        ],
-        3
-      ),
-      0.5
-    );
-  piece(
-    g,
-    tq2,
-    S([
-      [60, 112],
-      [38, 140],
-      [46, 122],
-      [60, 132],
-      [74, 122],
-      [82, 140]
-    ]),
-    0.7
-  ); // the tail fin
-  const body = S([
-    [60, 10],
-    [92, 30],
-    [100, 70],
-    [88, 108],
-    [60, 122],
-    [32, 108],
-    [20, 70],
-    [28, 30]
-  ]);
-  piece(g, tq, body);
-  within(g, body, () => {
-    g.fillStyle = co;
-    for (const y of [56, 86]) g.fillRect(0, y, 140, 13);
-    g.fillStyle = co2;
-    g.fillRect(0, 108, 140, 20);
-  });
-  for (const [x, y] of [
-    [44, 74],
-    [60, 70],
-    [76, 74],
-    [52, 100],
-    [68, 100]
-  ])
-    line(g, 'rgba(255,255,255,.6)', 1.8, arc(x, y, 7, 0.15 * PI, 0.85 * PI));
-  piece(g, co2, E(60, 14, 15, 6), 0.5); // its round mouth, where the wind goes in
-  ink(g, '#FCF8F1', E(60, 14, 9, 3));
-  for (const x of [44, 76]) {
-    ink(g, '#FCF8F1', E(x, 36, 8, 8));
-    eye(g, x, 37, 5);
-  }
-  cheek(g, 36, 50, 6, 4);
-  cheek(g, 84, 50, 6, 4);
-  for (const s of [-1, 1])
-    piece(
-      g,
-      tq2,
-      S([
-        [60 + s * 36, 64],
-        [60 + s * 52, 76],
-        [60 + s * 40, 84]
-      ]),
-      0.6
-    ); // side fins
 }
 
 // a child's spade: a yellow handle with a crossbar at the top, a pink blade
@@ -2500,15 +2414,6 @@ export const CARDS3 = {
   zeilboot3: { w: 200, h: 240, draw: drawBoat(BOATS.zeilboot3), frames: 2, size: 1.9, does: ['full', 'flutter'] },
   zeilboot4: { w: 200, h: 240, draw: drawBoat(BOATS.zeilboot4), frames: 2, size: 1.9, does: ['full', 'flutter'] },
   kokosnoot: { w: 80, h: 80, draw: drawKokos, frames: 1, size: 0.32, does: ['coconut'] },
-  viskite: {
-    w: 120,
-    h: 200,
-    draw: drawVisKite,
-    frames: 3,
-    size: 0.95,
-    thing: true,
-    does: ['straight', 'left', 'right']
-  },
   schep: { w: 60, h: 120, draw: drawSchep, frames: 1, size: 0.5, does: ['spade'] },
   ijsverkoper: {
     w: 300,

@@ -4,7 +4,7 @@
 //   the lagoon       all along the south coast, down a smooth slope of sand (lagoon.js, shore.js)
 //   Ko's landing     a branch of the boat's jetty in the east: the gull on its posts, the seal on a rock beside it
 //   who lives here   the crab (dances, digs in), the turtle (tucks in, walks on), the gull, the seal
-//   palms to shake (a coconut drops), a parasol and a bench to sit and look at the sea, a green dune with the fish kite
+//   palms to shake (a coconut drops), a parasol and a bench to sit and look at the sea, a green dune with the kite
 // Laid out on its map (docs/islands/strand.md): one boardwalk from the stair over the dune to the boat's jetty, in lazy bends
 // (Oscar, 2026-12-22: "the paths on the island itself also feel too straight, not natural"), and side ways that leave it at
 // a slant, to the green dune, the bar and the water. The dunes and the palms stand at the back.
@@ -149,7 +149,7 @@ export default {
 
     /* ---------------- the land: sand, the green dune and its top, a low sand dune behind the ship ---------------- */
     // the dunes are the beach's heights, at the back (the camera looks north): the green dune in the north-west with a
-    // higher top where the fish kite flies, and a low dune of sand along the north-east shore behind Captain Ko's ship.
+    // higher top where the kite flies, and a low dune of sand along the north-east shore behind Captain Ko's ship.
     // Each is low enough to walk onto anywhere (she steps up 0.34)
     const H_TOP = H_DUNE + 0.22,
       H_RIDGE = H_SAND + 0.2;
@@ -881,7 +881,7 @@ export default {
       { shy: 1.5, speed: 3.0 }
     );
     pool.wade(live.krab.f); // (the gull's feather comes when it steals her ice cream: feathers.js, below)   // (the crab, following her into the lagoon, is in it up to its middle)
-    // more to do, and more people (beach2.js): the spade and the treasure, the seal's ball, the fish kite, the ice cream man, the lifeguard, the sunbather
+    // more to do, and more people (beach2.js): the spade and the treasure, the seal's ball, the kite, the ice cream man, the lifeguard, the sunbather
     const digOk = (x, z) =>
       inPoly(SAND, x, z) &&
       edgeDist(SAND, x, z) > 0.4 &&
@@ -917,7 +917,7 @@ export default {
     steps.gone = (x, z) => Math.abs(sand.at(x - S.at([0, 0])[0], z - S.at([0, 0])[1])) > 0.012;
     const spade = digging(S, -2.0, 3.75, H_SAND, treasureSpot, digOk, sand),
       sealToy = sealBall(S, live.zeehond, [19.9, -5.8], DECK);
-    const fishKite = kite(S, -10.31, H_TOP, -5.85, () => true, CARDS3.viskite, 'viskite'); // (the whole beach is windy)
+    const theKite = kite(S, -10.31, H_TOP, -5.85, () => true); // (the whole beach is windy)
     const kid = toddler(S, -5.95, 5.65, castle);
     const people = {
       ijsverkoper: iceCream(S, -3.6, 0.75), // (beside the boardwalk on its way from the dune, where everybody passes, west of the way to the water)
@@ -1280,7 +1280,7 @@ export default {
         crabs.step(e);
         pipers.step(e);
         sealToy.step(e);
-        fishKite.step(e);
+        theKite.step(e);
         for (const q of Object.values(people)) q.step(e);
         kit.step(e);
         lostStar.step(e);
@@ -1317,7 +1317,7 @@ export default {
         ...pool.toys,
         schep: spade,
         zeehondbal: sealToy,
-        viskite: fishKite,
+        vlieger: theKite,
         boot: theBoat,
         voyage: theVoyage,
         gitarist: guitar,

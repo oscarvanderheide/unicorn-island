@@ -8,7 +8,7 @@
 //                    land rises in a bank with a hedge on top, shore to shore, and a field gate in it. The first time the
 //                    lamb's mother calls at the gate; bring her the lamb and she butts it open (corn.js ewePath)
 //   the farm         on rolling ground (one smooth height map, no terraces): the farmhouse on its shelf at the back (a tap
-//                    and she makes a cake at its door, bakeui.js), the windy knoll with the kite, the sheep's pasture, the
+//                    and she makes a cake at its door, bakeui.js), the sheep's pasture, the
 //                    cows' paddock, a hay heap with rabbits round it, the trampoline and the balloon. The beach's bridge leaves its south
 //                    shore, the jetty a little cove in the south-east
 //   the gorge        east of the farm the mountains rise from shore to shore, and one narrow gorge runs through them, a
@@ -57,7 +57,7 @@ import { bunnyHill, hillRise, HILL } from './bunnyhill.js';
 import { leafPiles } from './leafpile.js';
 import { CORN, fieldGate, lostLamb, ewePath } from './corn.js';
 import { cobs, bottle, milkTable, bale, rollable, BALE_END, cornHens, cornBunny } from './farmbits.js';
-import { kite, balloon } from './toys.js';
+import { balloon } from './toys.js';
 import { butterfly, pig } from './critters.js';
 import { baker, painter, musician, gardener } from './folk.js';
 import { yardFeast } from './yardfeast.js';
@@ -1133,15 +1133,7 @@ export default {
     const stepFieldFolk = fieldFolk(S, G);
     const TRAMP = [12.1, 3.5];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
-    // the kite on the windy knoll's top: run up there and it climbs, the wind holds it (on the farm's lower ground it is too still)
-    const theKite = kite(
-        S,
-        KNOLL[0] + 0.3,
-        G(KNOLL[0] + 0.3, KNOLL[1] - 0.1),
-        KNOLL[1] - 0.1,
-        (wx, wz) => Math.hypot(wx - S.at(KNOLL)[0], wz - S.at(KNOLL)[1]) < 3.2
-      ),
-      // the balloon beside the trampoline, on the farm's south lawn, by the shore so it hides nobody behind it (Oscar,
+    const // the balloon beside the trampoline, on the farm's south lawn, by the shore so it hides nobody behind it (Oscar,
       // 2026-12-22: "the hot air balloon should go to the area where the trampoline is"; it stood by the tarn)
       BALLOON = [17.0, 8.5],
       theBalloon = { step() {}, state: () => ({}) },
@@ -2317,7 +2309,6 @@ export default {
         hens.step(e);
         prop.step(e);
         bunny.step(e);
-        theKite.step(e);
         lambFlower.step();
         theBalloon.step(e);
         bunch.step(e);
@@ -2378,7 +2369,6 @@ export default {
         ezeltje: ezel,
         ezelveulen: ezelkind,
         trampoline: tramp,
-        vlieger: theKite,
         ballon: theBalloon,
         bos: bunch,
         gras: grass,
@@ -2498,8 +2488,7 @@ export default {
       spots: {
         ...herd.reus.spots,
         ballon: [BALLOON[0], G(...BALLOON) + 3.3, BALLOON[1]],
-        bloemengrot: [56.1, H_T1 + 1.3, -9.65],
-        vlieger: [KNOLL[0] + 0.3, G(...KNOLL) + 0.3, KNOLL[1] - 0.1]
+        bloemengrot: [56.1, H_T1 + 1.3, -9.65]
       },
       places: {
         start: [W[0] + 3.6, W[1] - 0.3],
