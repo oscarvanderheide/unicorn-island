@@ -1733,6 +1733,42 @@ export function sunbather(S, x, z, sand) {
       S.stopPlay();
     }
     S.walkThen(...SPOT, begin, 0.3);
+    pony = { way: null, since: 0 };
+  };
+  // her unicorn, at her heels, came to stand before the lady, and the next tap was for it: it looks on from behind the girl
+  const PONY = [wx + 2.05, wz - 0.1];
+  let pony = null; // { way: the corners still to walk, since: how long nothing was asked of her }
+  const lookOn = dt => {
+    const u = S.uni;
+    if (!pony) return;
+    if (!u?.g.visible || u.away || S.riding() || S.flying() || S.playing()) return void (pony = null);
+    pony.since = does || fly || play.busy() ? 0 : pony.since + dt;
+    const here = Math.hypot(girl.x - SPOT[0], girl.z - SPOT[1]) < 0.7;
+    pony.came ||= here;
+    if (pony.since > 6 || (pony.came && !here)) {
+      pony = null;
+      u.busy = u.walking = false;
+      return;
+    }
+    u.busy = true;
+    pony.way ||= [...(S.wayFor(u, ...PONY) || []), PONY];
+    const [gx, gz] = pony.way[0] || PONY,
+      dx = gx - u.x,
+      dz = gz - u.z,
+      d = Math.hypot(dx, dz),
+      v = Math.min(d, 2.8 * dt);
+    u.walking = d > 0.05;
+    if (u.walking) {
+      const [ux, uz] = [u.x, u.z];
+      S.move(u, (dx / d) * v, (dz / d) * v);
+      if (Math.abs(dx) > 0.1) u.face = Math.sign(dx);
+      // (something in its way: it stays where it is)
+      if (Math.hypot(u.x - ux, u.z - uz) < v * 0.1) pony.way = [[u.x, u.z]];
+    } else if (pony.way.length > 1) pony.way.shift();
+    else {
+      u.view = 'side';
+      u.face = -1;
+    }
   };
   f.act = tick => {
     const scene = play.frame(tick);
@@ -1761,6 +1797,8 @@ export function sunbather(S, x, z, sand) {
       load.x = h.x;
       load.z = h.z + 0.06;
       load.floatY = load.y = h.y - 0.06;
+      // (there at once: shown before it was moved, it lay a moment where the last one came down)
+      load.g.position.set(load.x, load.y, load.z);
       load.g.visible = true;
       if (was < FULL) spray(h, 10, 0.5, 0.3);
     }
@@ -1796,6 +1834,7 @@ export function sunbather(S, x, z, sand) {
       play.step(dt);
       if (shaking && Math.floor(clock / 0.16) !== Math.floor((clock - dt) / 0.16)) crumbs(150 + Math.random() * 130, 40 + Math.random() * 60, 10, 1.8, 1.4);
       if (does) girlStep(dt);
+      lookOn(dt);
       if (fly) {
         fly.t += dt;
         const k = Math.min(1, fly.t / (LAND - THROW)),

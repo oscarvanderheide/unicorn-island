@@ -18,5 +18,6 @@ export default async function (t) {
   }
   await f.save('tmp-shots/sun.jpg');
   // and away in the middle of a scoop: she just goes
-  await tap(); await t.sleep(300); await t.ev(`__p.walkTo(${x + 2}, ${z + 0.6})`); await t.sleep(1500); console.log('left', JSON.stringify(await S()));
+  await tap(); await t.sleep(300); await t.ev(`__p.walkTo(${x + 2}, ${z + 0.6})`); await t.sleep(3500);
+  console.log('left', JSON.stringify(await S()), 'unicorn from her', (await t.ev(`__p.figs ? Math.hypot(__p.figs().uni.x - __p.figs().girl.x, 0) : JSON.stringify(__p.info())`)));
 }
