@@ -106,7 +106,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | little monkey (aapkind) | wants up the rock: slips from the second knob onto its bottom, then from the fourth; the third time, and ever after, all the way up, waves, climbs down | own |
 | peacock (erfpauw) | opens its fan; the next tap it rattles and turns right round, fluffy behind first | own |
 | sheep schaap, schaap2 | wool flies off, shorn | own ⧉ |
-| lamb (lam) | leaps, goes along | own |
+| lamb (lam) | leaps, goes along; in the storm it comes for the girls and leads them to the shed (a tap then: it thinks of the shed) | own |
 | its mother at the gate (schaap, while the lamb is lost) | calls; thinks of the lamb among the corn only when tapped, never by herself | job |
 | pig (varken) | oinks, shakes off mud | thin |
 | otter (sometimes called the beaver) | knocks with its pebble by itself; a tap: it dives, bubbles to the water slide's end, runs all the way up on the flume's edge (it slips back a bit halfway), turns round at the spring and comes down the whole slide into its tarn, a little hop off the end, then a high jump, then a somersault with a splash that wets her (2026-12-23) | own |

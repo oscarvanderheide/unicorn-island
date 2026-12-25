@@ -22,12 +22,20 @@ Bubble = what is in the thought bubble.
    She bakes one at the farmhouse door, and there it stays: every tap on it is a bite, five and it is gone. A tap on the baker or his
    table and she brings it to him; he is glad with it, and it is eaten there the same way.
 3. **The gorge.** Stepping stones that sing, rock on both sides, out through the waterfall, and there is the mountain, right up.
-4. **The climb.** Walls to climb, a rope bridge, rock pillars, four ledges. The nest glows at the top.
-5. **The hatching.** The egg hops into the nest. The sun hangs on its thread: three taps and it is in bed. In the dark the egg
+4. **The storm, and a night in the shed** (`shednight.js`). The first time she comes out of the waterfall with the egg, the camera climbs
+   slowly up to the nest, and on the way it gets dark and starts to rain. Below, the two girls stand hugging themselves, shivering.
+   Then the lamb she brought home comes through the waterfall: this time it saves them. *Bubble, the lamb: the shed with its warm light.*
+   She walks back herself, her sister and the lamb ahead; the lamb waits for her and never fetches her. It is no errand: nothing has to be found or
+   brought. The rock is wet: on the first climbing wall she slides down again and thinks of the shed too. At the shed's doors they go in, lie
+   back against the sheep with the egg and the lamb between them, and sleep. In the morning the sun comes up behind the farm, and everybody walks out. *Bubble,
+   both girls: the mountain's top with the nest.* From then on the mountain is dry and open.
+   State: `S.gear.storm` (`dark`, `done`), once in a story round. The dark and the rain hold only on this island and come back when the game is opened again.
+5. **The climb.** Walls to climb, a rope bridge, rock pillars, four ledges. The nest glows at the top.
+6. **The hatching.** The egg hops into the nest. The sun hangs on its thread: three taps and it is in bed. In the dark the egg
    knocks, cracks, an eye looks out, a horn comes through, and there she is. The girls hug her in turns.
-6. **Mama in the stars.** Over the castle's tower stands a unicorn of stars; the tip of her horn is missing. She sends a light to the
+7. **Mama in the stars.** Over the castle's tower stands a unicorn of stars; the tip of her horn is missing. She sends a light to the
    lighthouse, and its lamp begins to turn. *No bubble: the light already says where to go.*
-7. **Down the water slide**, all three, and south from the farm to [the beach](strand.md).
+8. **Down the water slide**, all three, and south from the farm to [the beach](strand.md).
 
 ## Just to play
 
@@ -47,7 +55,8 @@ Bubble = what is in the thought bubble.
   **At night** (`bedtime.js`) the doors stand open, the lantern burns, and the cow, her calf, the sheep, the lamb and the three pigs walk in one
   after the other and sleep in one heap in the straw; in the morning they walk back to where they were. A tap: it lifts its head and says
   something. The bottle or something to eat: it gets up, meets her on the doorstep, and goes back to bed; she does not walk in among them. The flute player plays for her alone then. The ewe and the lamb
-  only go in once the lamb is home.
+  only go in once the lamb is home. On the night of the storm the pigs lie further back, so there is room for the girls.
+  Test of the whole night: `tests/t-wei-storm.mjs` (`ONLY=storm|back|night`).
 - **The rabbit hill** (`bunnyhill.js`): a smooth hump with two holes, to walk all over. The four rabbits run off when she comes near (or taps
   one), in little hops round whatever is in the way, and sit again when left alone. Now and then one runs into a hole and comes out of the other.
   No tricks of their own: they are too small for those to be seen.

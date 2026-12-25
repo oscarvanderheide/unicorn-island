@@ -1,0 +1,78 @@
+// The night in the shed (shednight.js), from its story points in the book. ONLY=storm (the first film), back (the wet wall,
+// then the way back to the shed on foot, a reload on the way), night (the shed and the morning). Pictures: tmp-shots/storm-*.png
+export default async function (t) {
+  const only = process.env.ONLY || 'storm',
+    base = process.env.SERVE ? `http://127.0.0.1:${process.env.SERVE}/game/` : t.base;
+  let bad = 0;
+  const ok = (v, what) => (console.log(v ? 'ok  ' : 'FAIL', what), v || bad++),
+    st = () => t.ev(`__p.toy('onweer')`),
+    until = async (js, s = 20) => {
+      for (const end = Date.now() + s * 1000; Date.now() < end; await t.sleep(120)) if ((await t.ev(js)) === true) return true;
+      return false;
+    },
+    ready = async () => {
+      for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
+      await t.sleep(1500);
+    },
+    shot = n => t.shot(`tmp-shots/storm-${n}.png`),
+    film = async (name, times) => {
+      for (const at of times) {
+        await until(`(q => !q.film || q.t >= ${at})(__p.toy('onweer'))`, 60);
+        await shot(`${name}-${String(at).padStart(4, '0')}`);
+      }
+      return until(`!__p.toy('onweer').film`, 40);
+    },
+    at = async (x, z) => t.ev(`__p.walkTo(${x + 44.15}, ${z + 1.53})`);
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  await t.go(`${base}?test`);
+  await ready();
+  const point = {
+    storm: 'The mountain: the storm comes up',
+    back: 'The storm: the lamb leads them to the shed',
+    night: 'The storm: the lamb leads them to the shed'
+  }[only];
+  await t.ev(`__p.storyPoint(${JSON.stringify(point)})`);
+  await t.sleep(1500);
+  await ready();
+  if (only === 'storm') {
+    await at(57.4, -1.2);
+    ok(await until(`__p.toy('onweer').film === 'onweer'`, 20), 'past the waterfall the storm begins');
+    ok(await film('a', [2.4, 7, 14.5, 22, 26.8]), 'the film ends');
+    ok((await st()).storm === 'dark', 'and it stays dark');
+  }
+  if (only === 'back') {
+    await t.ev(`__p.watch('excuse', 3); __p.placeAt(${56.2 + 44.15}, ${-2.6 + 1.53})`);
+    await t.sleep(2500);
+    await shot('b0');
+    await t.ev(`__p.tap('klimwand1')`);
+    ok(await until(`__p.info().girl[1] < ${-4.0 + 1.53}`, 8), 'at the wall');
+    await t.sleep(5000);
+    ok((await t.ev('__p.info().girl'))[1] > -5.6 + 1.53, 'the wet wall: she is down again');
+    await shot('b1slid');
+    let n = 0;
+    for (const [x, z] of [[52, -0.5], [47, 0], [41, 0], [36.4, 0.1], [32, -1.4]]) {
+      await at(x, z);
+      await until(`Math.abs(__p.info().girl[0] - ${x + 44.15}) < 0.7`, 14);
+      await shot('b2walk' + n++);
+      if (n === 3) {
+        await t.sleep(4500);
+        await t.ev('location.reload()');
+        await t.sleep(1500);
+        await ready();
+        ok((await st()).storm === 'dark' && (await st()).out, 'opened again: still dark, the lamb with her');
+        await shot('b3reload');
+      }
+    }
+  }
+  if (only !== 'storm') {
+    await at(34, -6.9);
+    ok(await until(`__p.toy('onweer').film === 'schuurnacht'`, 25), 'at the doors the night begins ' + JSON.stringify(await st()));
+    if (only === 'night') {
+      ok(await film('c', [4, 15, 26.5, 33]), 'the film ends');
+      ok((await st()).storm === 'done', 'the storm is over');
+      await t.sleep(6000);
+      await shot('d-after');
+    }
+  }
+  console.log(bad ? bad + ' FAILED' : 'all ok');
+}

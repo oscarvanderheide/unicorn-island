@@ -65,6 +65,7 @@ import { catapult } from './catapult.js';
 import { shed, SHED_HALF } from './shed.js';
 import { sprinkler } from './sprinkler.js';
 import { bedtime } from './bedtime.js';
+import { shedNight } from './shednight.js';
 import { barn, henHouse, yardFence, cart } from './farmstead.js';
 import { well, farm, scarecrow } from './farm.js';
 import { THINGS } from './things.js';
@@ -1577,6 +1578,7 @@ export default {
     });
     // at night they all sleep in the shed, close together (bedtime.js): [who, its bed (from the middle of the shed's front),
     // which way it looks, its first lying drawing, its sound], the ones at the back first
+    let stormNight = null;
     const home = () => eweGap.state().phase === 'home',
       abed = bedtime(
         S,
@@ -1586,10 +1588,10 @@ export default {
           [herd.schaap, [-0.92, -1.2], 1, 5, 'bleat', home],
           [field.kalf, [0.08, -1.15], -1, 8, 'calf'],
           [herd.schaap2, [1.02, -0.68], 1, 5, 'bleat'],
-          [herd.lam, [-0.72, -0.62], 1, 4, 'lamb', home],
-          [herd.varken, [-0.02, -0.24], 1, 4, 'oink', () => !herd.varken.busy()],
-          [field.piglet, [0.62, -0.22], 1, 8, 'oink'],
-          [field.piglet2, [1.12, -0.2], -1, 8, 'oink']
+          [herd.lam, [-0.72, -0.62], 1, 4, 'lamb', () => home() && !stormNight?.has(herd.lam)],
+          [herd.varken, [-0.02, -0.24], 1, 4, 'oink', () => !herd.varken.busy(), [-0.3, -0.72]],
+          [field.piglet, [0.62, -0.22], 1, 8, 'oink', null, [0.24, -0.5]],
+          [field.piglet2, [1.12, -0.2], -1, 8, 'oink', null, [0.6, -0.42]]
         ],
         calfBottle
       );
@@ -1804,7 +1806,7 @@ export default {
       },
       KLOOF = { name: 'kloof', zone: [32.0, -3.6, CURTAIN_X, 3.2], ...FARMPIC, pad: 0, hold: true },
       VIEW = { name: 'uitzicht', zone: [CURTAIN_X, -4.9, 58.5, 3.4], ...BASIN, pad: 0, hold: true };
-    const eastView = eastCam(S, { mid: gcz, arch: [52.2, -0.5], farm: FARMPIC, basin: BASIN });
+    const eastView = eastCam(S, { mid: gcz, arch: [52.2, -0.5], farm: FARMPIC, basin: BASIN, back: () => stormNight.dark() });
     // a tap in the gorge: she goes to the stone nearest to where the finger points, wherever on the picture that is, on the
     // water, a rock wall or a flower; on the waterfall or past it she goes on through it (Oscar, 2026-12-24: with a trackpad
     // "it's hard to get onto the stone in the waterfall"). A tap at her own feet or nearer the camera: a stone back
@@ -1871,6 +1873,20 @@ export default {
       if (i === mine) i = clamp(mine + (cy > feet[1] - 6 ? -out : out), 0, stones.length - 1);
       return go(stones[i].x, stones[i].z);
     };
+    // the night in the shed (shednight.js): the first time out of the waterfall with the egg a storm comes up, and the lamb
+    // brings them back to sleep with the animals
+    stormNight = shedNight(S, {
+      set: 'wei',
+      lamb: herd.lam,
+      bleat: () => S.sfx.lamb(),
+      shed: stable,
+      abed,
+      first: firstTime,
+      ready: home,
+      way: gorgeWay,
+      mid: gcz
+    });
+    stable.stays(stormNight.keeps);
     // the waterfall over the gorge's end (gorge.js)
     const theCurtain = curtain(S, CURTAIN_X, gN(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, WATER + 0.02, ARCH + 0.03);
     // the island's ways, for a tap further off than she can see her way to (the whole of the gorge is in its picture)
@@ -1920,7 +1936,10 @@ export default {
         y0,
         y1,
         seed,
-        shot: { dist: 9.5, fov: 42 }
+        shot: { dist: 9.5, fov: 42 },
+        // (only the first, from the ground: nobody is higher up in the storm)
+        wet: () => y0 === H_GRASS && !!stormNight?.dark(),
+        slid: () => stormNight.slid()
       })
     );
     const LEVELS = [H_GRASS, H_T1, H_T2, H_T3, H_TOPM];
@@ -2150,6 +2169,7 @@ export default {
         bakery.step(e);
         stable.step(e);
         katapult.step(e);
+        stormNight.step(e);
         abed.step(e);
         moestuin.step(e);
         theBarn.step(e.dt);
@@ -2189,7 +2209,7 @@ export default {
           ...Object.values(folk),
           ...Object.values(herd)
         ])
-          if (!q.f?.perched && !calfBottle.still(q.f) && !abed.has(q)) q.step(e);
+          if (!q.f?.perched && !calfBottle.still(q.f) && !abed.has(q) && !stormNight.has(q)) q.step(e);
         gorgeWay.step(e);
         eastView.step(e);
         theCurtain.step(e);
@@ -2205,6 +2225,7 @@ export default {
         schuur: stable,
         katapult,
         slapers: abed,
+        onweer: stormNight,
         moestuin,
         veldsproeier: fieldSprinkler,
         boerenschuur: theBarn,
@@ -2361,6 +2382,7 @@ export default {
         gorge: [45.4, gcz(45.4) + 0.1],
         cave: CAVE, // (before the flowers that hide the bell's cave, on the first ledge)
         view: [53.6, -0.4], // (just out of the waterfall)
+        fall: [48.4, gcz(48.4)], // (in the gorge, before the waterfall)
         basin: [60.6, 0.2],
         pool: [62.9, -1.2], // (the tarn's west bank)
         goat: [65.0, -6.9],

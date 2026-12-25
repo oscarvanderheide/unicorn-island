@@ -7,11 +7,12 @@
 import { go } from './farm-jokes.js';
 
 /** list: [the animal's toy, [x, z] its bed from the middle of the shed's front, which way it faces, its first lying drawing
- *  (asleep; the next one is awake), its sound, may it go now]; bottle: the milk bottle (farmbits.js) */
+ *  (asleep; the next one is awake), its sound, may it go now, its bed further back for a
+ *  night with guests in the straw]; bottle: the milk bottle (farmbits.js) */
 export function bedtime(S, shed, list, bottle) {
   const { girl, sfx } = S,
     [fx, fz] = shed.front,
-    sleepers = list.map(([q, [bx, bz], face, lying, say, may], i) => ({
+    sleepers = list.map(([q, [bx, bz], face, lying, say, may, aside], i) => ({
       q,
       f: q.f,
       i,
@@ -28,6 +29,8 @@ export function bedtime(S, shed, list, bottle) {
       up: 0,
       fed: 0,
       home: null,
+      own: [fx + bx, fz + bz],
+      aside: aside && [fx + aside[0], fz + aside[1]],
       with: null
     })),
     of = new Map(sleepers.map(m => [m.q, m]));
@@ -106,6 +109,12 @@ export function bedtime(S, shed, list, bottle) {
       const m = of.get(q);
       return !!m && m.mode !== 'out' && !lent(m);
     },
+    /** the i-th lifts its head a moment */
+    look: i => (sleepers[i].up = 1.8),
+    /** room at the front for who sleeps here tonight, or not (whoever lies there already stays where it is) */
+    guests: on => {
+      for (const m of sleepers) if (m.aside && m.mode !== 'bed') m.bed = on ? m.aside : m.own;
+    },
     state: () => ({ night, modes: sleepers.map(m => m.mode), up: sleepers.filter(m => m.up > 0).length }),
     step({ dt, eve }) {
       const was = night;
@@ -138,7 +147,8 @@ export function bedtime(S, shed, list, bottle) {
           shed.set(true);
           start(m, 'in', there ? 0.6 + 1.1 * turn++ : 0);
         } else if (!night && (m.mode === 'bed' || m.mode === 'in')) {
-          if (there && S.playing()) continue;
+          // (a film may ask them out: the morning after the storm, shednight.js)
+          if (there && S.playing() && !S.playing().letOut) continue;
           if (m.mode === 'bed') getUp(m);
           shed.set(true);
           start(m, 'leave', there ? 1.2 + 1.0 * turn++ : 0);

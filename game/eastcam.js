@@ -142,7 +142,7 @@ export function eastCam(S, o) {
       if (was === null || Math.abs(x - was) > 1.5) {
         far = x;
         if (x > 54.5 && was === null) turn = goal = 1;
-        else if (x > 38 && x < AX) turn = goal = 0;
+        else if (x > 38 && x < AX) turn = goal = o.back?.() ? 1 : 0; // (in the storm the way is back to the farm)
       }
       was = x;
       if (x < 38.2 || x > AX + 0.9) {

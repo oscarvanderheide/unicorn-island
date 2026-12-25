@@ -128,6 +128,8 @@ export function shed(S, x, y, z) {
   let k = 0,
     // (while the animals walk in or out it stays open)
     busy = () => false,
+    // (nor may she shut it while there is a storm to shelter from: shednight.js)
+    kept = () => false,
     crowd = false,
     open = false,
     visits = 0;
@@ -150,7 +152,7 @@ export function shed(S, x, y, z) {
       () => {
         girl.view = 'back';
         // (nobody is shut in)
-        if (open && busy()) return void sfx.hinge?.();
+        if (open && (busy() || kept())) return void sfx.hinge?.();
         if (open && (inside(girl) || inside(S.uni))) return void sfx.hinge?.();
         set(!open);
         if (open) visits++;
@@ -199,6 +201,7 @@ export function shed(S, x, y, z) {
     deep: DEEP,
     open: () => k > 0.95,
     keep: fn => (busy = fn),
+    stays: fn => (kept = fn),
     inside,
     /** full of sleepers, or not */
     fill: on => (crowd = on),
@@ -212,7 +215,8 @@ export function shed(S, x, y, z) {
         for (const { pivot, s } of leaves) pivot.rotation.y = s * ease(k) * WIDE;
         [shutWall[2], shutWall[3]] = k > 0.6 ? [0, 0] : wallAt;
       }
-      if (!crowd) full[2] = full[3] = 0;
+      // (a film may bring her in among them: shednight.js)
+      if (!crowd || S.playing()?.letIn) full[2] = full[3] = 0;
       else if (!full[2] && ![girl, S.uni].some(f => f && Math.abs(f.x - wx) < HALF + 0.2 && Math.abs(f.z - wz + DEEP / 2) < DEEP / 2 + 0.35))
         [full[2], full[3]] = [WAY / 2, 0.12];
       cats.g.visible = k > 0;

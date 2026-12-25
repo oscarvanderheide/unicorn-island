@@ -58,6 +58,7 @@ export function climbWall(S, o) {
     downFor = 0,
     rung = 0,
     ups = 0,
+    slips = false,
     after = null;
   // (fy 0: the camera looks at a height of its own, up the wall with her. With the shot's own fy, 1 on the mountain's upper
   // tiers, the tier's height counted twice and the camera looked up into the empty sky as she climbed: Oscar, 2026-12-17,
@@ -192,6 +193,16 @@ export function climbWall(S, o) {
           if ((auto > 0 && v < 0) || (auto < 0 && v > 0)) auto = 0;
           else v = 1.25 * auto;
         }
+        // (wet from the storm: a little way up her hands slip, and she slides down again. shednight.js)
+        if (o.wet?.() && h > 0.75 && !slips) {
+          slips = true;
+          after = null;
+          sfx.slide?.();
+        }
+        if (slips) {
+          auto = 0;
+          v = -1.9;
+        }
         h = Math.max(0, Math.min(H, h + v * dt));
         toy.shot = shot();
         girl.view = 'back';
@@ -212,6 +223,8 @@ export function climbWall(S, o) {
             eggLeap(true, top);
           }
           done();
+          if (slips) o.slid?.();
+          slips = false;
           return;
         } // at the foot, down again: off (she steps back from the wall as she walks on)
         if (h >= H) {
@@ -274,6 +287,7 @@ export function climbWall(S, o) {
     after = then || null;
     auto = 1;
     upFor = 0;
+    slips = false;
     going = 1;
     mode = 'wall';
     h = 0;

@@ -123,6 +123,8 @@ export function hopWay(S, stones, y, o = {}) {
   return {
     stones: st,
     path,
+    /** how high somebody else who crosses here hops now (0 beside the stones) */
+    lift: q => (Math.abs((q.y || 0) - y) < 0.45 ? where(q)?.[1] ?? 0 : 0) * (o.hop ?? 0.15),
     /** a push along the row keeps her to its middle, bend by bend (S.guide), so a stick held ahead goes from stone to stone
      *  and does not stop at the way's edge; a push across it is her own (into the cave's niche) */
     guide(ix, iz) {

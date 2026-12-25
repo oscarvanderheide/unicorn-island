@@ -1265,6 +1265,20 @@ function buildSet(def) {
       eveTarget = 1;
       dusk = Math.sin(Math.min(1, Math.max(0, k)) * Math.PI);
     },
+    /** dark and pouring, asked for every frame (shednight.js): `k` how dark it is (0 .. 1), `rain` whether it rains, `rise` the
+     *  sky glows as at sunrise. The button does nothing meanwhile; not asked for any more, it is an ordinary dry day */
+    storm: (k, rain = true, rise = false) => {
+      const was = !!eveTarget;
+      storming = 2;
+      eve = eveTarget = k;
+      rainTarget = rain ? 1 : 0;
+      if (rise) dusk = Math.sin(k * Math.PI);
+      const night = k > 0.5;
+      if (night !== was || skyNight !== night) {
+        skyIcon(night);
+        rainTarget = rain ? 1 : 0;
+      }
+    },
     ending: () => goHome(), // the end of the story: the unicorn flies the sleeping girls home to bed, and they dream of an egg again
     // an island under the sea (the rainbow island, until she has rowed through all seven rings: set-regenboog.js). Sunk, it has
     // no ground, is not drawn and nobody on it shows, and the sea is not cut round it; rising, it is drawn, `raise` lifting it
@@ -3656,7 +3670,7 @@ const skies = weather({
   camera,
   set: () => set,
   eve: () => eveTarget,
-  busy: () => !!(playing && playing.cinema) || flight.on,
+  busy: () => !!(playing && playing.cinema) || flight.on || !!storming,
   raining: () => rains.rain,
   flies: () => gear.wings,
   start: () => (rainTarget = 1),
@@ -4723,6 +4737,7 @@ function goHome() {
     delete gear.wrapped;
     delete gear.scarf; // (hers alone: the next baby gets its own)
     delete gear.picnic;
+    delete gear.storm;
     delete gear.melk;
     delete gear.aardbei;
     gear.cycle = (gear.cycle || 0) + 1;
@@ -7051,6 +7066,8 @@ let eve = 0,
   gloom = 0,
   gala = 0,
   dusk = 0,
+  storming = 0, // (frames a story's storm still holds the sky: S.storm)
+  skyNight = false,
   twilight = 0,
   twilightTone = null,
   rainTarget = 0; // (rain.js: 1 while it rains; never in the evening. It is not chosen: weather.js lets it rain)
@@ -7059,11 +7076,14 @@ const skyBtn = document.getElementById('sky');
  *  Night always stops the rain */
 function skyIcon(night) {
   if (night) rainTarget = 0;
+  skyNight = night;
   document.getElementById('sun').toggleAttribute('hidden', night);
   document.getElementById('moon').toggleAttribute('hidden', !night);
 }
 // (Oscar, 2026-12-04: rain is no longer a third sky on this button, "it serves no story purpose"; it comes by itself, weather.js)
 skyBtn.addEventListener('click', () => {
+  // (a storm is not to be clicked away)
+  if (storming) return void sfx.click();
   eveTarget = eveTarget ? 0 : 1;
   skyIcon(!!eveTarget);
   sfx.chime();
@@ -7486,7 +7506,7 @@ function writeSave() {
       look: { anna: lookOf('anna'), fenna: lookOf('fenna') },
       where: lastSpot,
       isle: lastOn,
-      eve: eveTarget,
+      eve: storming ? 0 : eveTarget,
       t: Date.now(),
       point: testPoint
     })
@@ -7506,6 +7526,7 @@ function restoreSave(sv) {
   delete gear.orkest;
   delete gear.sweets;
   delete gear.lambDown;
+  delete gear.storm;
   delete gear.paper;
   delete gear.wrapped;
   gear.crown = gear.scarf = false; // (a save from before the crown, or grandma's scarf, has none)
@@ -7776,6 +7797,7 @@ if (savesBtn) {
 const FEATHERS3 = ['uil', 'meeuw', 'papegaai'],
   GATES = ['poort-1', 'poort-2', 'poort-3', 'trap-gezien'];
 const T0 = { potion: true, metWitch: true },
+  LAMB = { lambFound: true, lambHome: true },
   T1 = { ...T0, snorkel: true },
   T1b = { ...T1, oars: true },
   T2 = { ...T1b, island: true, boat: 'regenboog', sawMama: true },
@@ -7815,7 +7837,9 @@ const STORY_POINTS = [
       ],
       ['The potion: to the pumpkin on the bridge', { stage: 'ei', gear: T0, at: ['dorp', 'thorns'], seen: ['ei'] }],
       ['The meadow: the egg to the nest on the hill', { stage: 'ei', gear: T0, at: ['wei', 'start'], seen: ['ei'] }],
-      ['The mountain: the egg up to the nest on the top', { stage: 'ei', gear: T0, at: ['wei', 'top'], seen: ['ei'] }]
+      ['The mountain: the storm comes up', { stage: 'ei', gear: { ...T0, ...LAMB }, at: ['wei', 'fall'], seen: ['ei'] }],
+      ['The storm: the lamb leads them to the shed', { stage: 'ei', gear: { ...T0, ...LAMB, storm: 'dark' }, at: ['wei', 'sheep'], seen: ['ei'] }],
+      ['The mountain: the egg up to the nest on the top', { stage: 'ei', gear: { ...T0, ...LAMB, storm: 'done' }, at: ['wei', 'top'], seen: ['ei'] }]
     ]
   ],
   [
@@ -9279,13 +9303,19 @@ function frame(now) {
   }
 
   // day and evening: the sun is pulled up out of view and the moon let down on its thread
+  if (storming && !--storming) {
+    eveTarget = rainTarget = 0;
+    skyIcon(false);
+  }
   eve += (eveTarget - eve) * Math.min(1, dt * 1.6);
   skies.step(dt);
   rains.step(dt, rainTarget);
   skyMat.uniforms.eve.value = eve;
   skyMat.uniforms.dark.value = gloom;
   // (the painted sky goes as grey as what is beyond it: from high up at the castle its edge is in the picture)
-  skyMat.uniforms.wet.value = rains.rain;
+  // (rain in the dark, a story's storm: the sky stays a night sky, only a little greyer)
+  const greyed = rains.rain * (1 - 0.62 * eve);
+  skyMat.uniforms.wet.value = greyed;
   post.uniforms.eve.value = eve;
   post.uniforms.wet.value = rains.rain;
   scene.background.copy(skyTop[0]).lerp(skyTop[1], eve);
@@ -9338,7 +9368,7 @@ function frame(now) {
   for (const s of stars.children) s.position.y = lerp(28, 3.5 + (s.id % 5) * 0.7, eve);
   // rain: grey and soft, the sun pulled up, grey clouds let down; after it, the rainbow a while (rain.js)
   {
-    const r = rains.rain;
+    const r = greyed;
     if (r > 0.001) {
       scene.background.lerp(GREY.sky, r * 0.7);
       key.color.lerp(GREY.key, r * 0.6);

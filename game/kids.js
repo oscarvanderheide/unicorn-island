@@ -70,7 +70,7 @@ export const WEAR = {
 };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
  *  'hold' and 'up' walk too when f is a walk drawing, so she can carry something along */
-export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide', 'swim', 'scratch', 'hink', 'roei'];
+export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide', 'swim', 'scratch', 'hink', 'roei', 'koud'];
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
  *  Both arms straight and side by side swing to one side, the hips to the other; the arm that crosses her belly is in
  *  front of her, the one out on its own side behind her, and on the next swing they change over */
@@ -721,6 +721,13 @@ function rig(o, view, pose, f) {
   if (pose === 'spade') {
     const sign = view === 'front' ? 1 : -1;
     r[sign > 0 ? 'handR' : 'handL'] = [cx + sign * (w0 + 19), sh + A * 0.86];
+  }
+  // ('koud': cold, her arms crossed tight over her chest, each hand on the other arm)
+  if (pose === 'koud') {
+    r.handL = [cx + w0 - 1, sh + A * 0.42];
+    r.handR = [cx - w0 + 1, sh + A * 0.32];
+    r.armsFront = view === 'front';
+    r.cold = true;
   }
   if (pose === 'hold') {
     r.handL = [cx - 9, sh + A * 0.62];
@@ -2597,7 +2604,8 @@ function kidFB(g, o, R, wear, eyes, back) {
   if (R.think) {
     hmm(g, cx + 2, hy + 20, o.mouth);
     chinArm(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, R.shR, R.elbowR, R.handR);
-  } else smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, wear.baard ? '#4a2320' : o.mouth);
+  } else if (R.cold) hmm(g, cx - 1, hy + 21, wear.baard ? '#4a2320' : o.mouth);
+  else smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, wear.baard ? '#4a2320' : o.mouth);
   if (wear.duik != null) goggles(g, o, cx, 'front', eyes, wear);
   else if (o.bril)
     glasses(
