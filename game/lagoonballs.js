@@ -1,7 +1,7 @@
 // A drift of beach balls on the bathing bay, and an upright hoop. Swimming into them sends them apart; they bump into each
-// other, roll, bob, and after a while drift back together. A tap: the ball hops away. A ball that goes through the hoop: a
+// other, roll and bob, and stay wherever they end up: bringing them together is up to the girls. A tap: the ball hops away. A ball that goes through the hoop: a
 // splash and a little fanfare, and the ball pops up. Nothing is counted.
-// `o`: { top (the water's top), home [x, z] (the drift's middle), hoop [x, z], room(x, z) (how far inside the bay, the set's
+// `o`: { top (the water's top), homes [[x, z] ...] (where each starts), hoop [x, z], room(x, z) (how far inside the bay, the set's
 // measure; below 0 outside), shoves() (figures that push, the world's measure), splash, ripple (the world's measure) }
 import { THREE, paper, rng, slab } from './kit.js';
 import { E, piece } from './cut.js';
@@ -38,11 +38,8 @@ export function beachBalls(S, o) {
   const { sfx, girl } = S,
     [ox, oz] = S.at([0, 0]),
     rand = rng(311);
-  const balls = [...Array(5)].map((_, i) => {
-    const a = i * 2.4,
-      r = 0.45 + 0.45 * Math.sqrt(i),
-      home = [o.home[0] + Math.cos(a) * r * 1.35, o.home[1] + Math.sin(a) * r * 0.8],
-      f = S.figure('strandbal' + i, {
+  const balls = o.homes.map((home, i) => {
+    const f = S.figure('strandbal' + i, {
         w: 64,
         h: 64,
         draw: drawBall(COLOURS[i % COLOURS.length]),
@@ -53,7 +50,7 @@ export function beachBalls(S, o) {
     f.noAside = true;
     f.sink = -f.H / 2;
     f.mesh.position.y = -f.H / 2;
-    const b = { f, home, x: home[0], z: home[1], was: home[1], vx: 0, vz: 0, y: 0, vy: 0, calm: 0, ph: rand() * 6, roll: rand() * 6 };
+    const b = { f, x: home[0], z: home[1], was: home[1], vx: 0, vz: 0, y: 0, vy: 0, ph: rand() * 6, roll: rand() * 6 };
     f.onTap = () => {
       const dx = b.x + ox - girl.x,
         dz = b.z + oz - girl.z,
@@ -61,7 +58,6 @@ export function beachBalls(S, o) {
       b.vx = (dx / d) * 2.4;
       b.vz = (dz / d) * 2.4;
       b.vy = 2.4;
-      b.calm = 0;
       sfx.boing();
     };
     return b;
@@ -125,19 +121,7 @@ export function beachBalls(S, o) {
           const push = (near - d) * 14 + (f.walking ? 0.5 : 0);
           b.vx += (dx / d) * push * dt * 8;
           b.vz += (dz / d) * push * dt * 8;
-          b.calm = 0;
           if (f.walking) knock();
-        }
-        b.calm += dt;
-        // left alone, it drifts back to the others
-        if (b.calm > 6) {
-          const dx = b.home[0] - b.x,
-            dz = b.home[1] - b.z,
-            d = Math.hypot(dx, dz);
-          if (d > 0.1) {
-            b.vx += (dx / d) * 0.35 * dt;
-            b.vz += (dz / d) * 0.35 * dt;
-          }
         }
         const drag = Math.exp(-dt * 1.1);
         b.vx *= drag;
@@ -178,7 +162,6 @@ export function beachBalls(S, o) {
           o.splash(b.x + ox, b.z + oz, 18, 2.8, 0.3);
           S.confetti(b.x + ox, o.top + 0.6, b.z + oz, COLOURS, 20, undefined, 2.4);
           b.vy = 4.2;
-          b.calm = 6;
         }
       }
       // they do not lie over each other

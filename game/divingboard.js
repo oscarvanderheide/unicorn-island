@@ -6,7 +6,8 @@
 //                        where she bounces; the camera comes down low and close and the film bars slide in. A tap as her
 //                        feet meet the board sends her higher; the third good one (or seven bounces) launches her, tucked
 //                        up, head over heels (twice from high up), slowly at the top. Her unicorn jumps in after her
-//   a tap on the ladder  she climbs up and stands on the platform, to look or walk about
+//   a tap on the ladder  she climbs up and stands on the platform, to look or walk about. Up there already (or on the
+//                        jetty), she climbs down it into the water
 // The board rests on its stand: it only bends while she is on it.
 import { THREE, paper, clamp } from './kit.js';
 import { somersault, readySomersault } from './somersault.js';
@@ -186,7 +187,7 @@ export function divingBoard(S, o) {
     LAND = along(LEN + 1.4),
     LADDER = P(0, PL1 + 0.4), // (in the water at the ladder's foot)
     UP = P(0, PL1 - 0.3), // (on the platform, at its top)
-    CLIMB = 3;
+    CLIMB = 2.1;
   let mode = null,
     t = 0,
     dip = 0, // (how far the board is bent down, radians)
@@ -285,6 +286,29 @@ export function divingBoard(S, o) {
             t = 0;
             from = [girl.x, girl.z];
           } else S.stopPlay();
+        }
+      } else if (mode === 'down') {
+        // and down it: a step back over the edge, then rung by rung, her back to us, into the water
+        const k = Math.min(1, t / CLIMB),
+          q = Math.min(1, k / 0.18),
+          c0 = Math.max(0, (k - 0.18) / 0.82) * RUNGS,
+          c = (Math.floor(c0) + Math.min(1, (c0 % 1) / 0.65)) / RUNGS,
+          rung = Math.floor(c0);
+        girl.view = 'back';
+        girl.poseName = k < 0.18 ? null : rung % 2 ? 'up' : 'hold';
+        girl.x = from[0] + (LADDER[0] + ox - from[0]) * q;
+        girl.z = from[1] + (LADDER[1] + oz - from[1]) * q;
+        girl.floatY = girl.y = top;
+        girl.lift = Math.max(0.001, (landing - top) * (1 - Math.min(1, c)));
+        if (rung !== Math.floor((Math.max(0, (t - dt) / CLIMB - 0.18) / 0.82) * RUNGS)) sfx.click();
+        if (k >= 1) {
+          girl.floatY = undefined;
+          girl.lift = 0;
+          girl.poseName = null;
+          sfx.splash(0.5);
+          o.splash(girl.x, girl.z, 10, 2, 0.15);
+          o.ripple(girl.x, girl.z);
+          S.stopPlay();
         }
       } else if (mode === 'walk') {
         // along the board to its tip: it bends a little under her
@@ -413,10 +437,11 @@ export function divingBoard(S, o) {
       toBoard = () => S.walkThen(...W(P(0, bz)), () => begin('walk'), 0.35);
     const from2 = ([x, z]) => Math.hypot(x + ox - girl.x, z + oz - girl.z),
       ladderNearer = girl.swimming && from2(LADDER) < from2(P(0, -0.5));
-    if (ladderNearer || what === 'up') S.walkThen(...W(LADDER), () => begin('climb'), 0.5);
-    else if (onJetty) {
-      if (what === 'jump') toBoard();
-    } else S.walkThen(...W(P(0, -0.5)), toBoard, 0.6);
+    // (up on the tower already, the ladder is the way down: not all the way round by the sand)
+    if (what === 'up' && onJetty) S.walkThen(...W(UP), () => begin('down'), 0.35);
+    else if (ladderNearer || what === 'up') S.walkThen(...W(LADDER), () => begin('climb'), 0.5);
+    else if (onJetty) toBoard();
+    else S.walkThen(...W(P(0, -0.5)), toBoard, 0.6);
   };
   // a tap on the board or the platform (not the jetty: that one is for walking on)
   S.tap(pivot, () => go(), 'springplank');
@@ -437,7 +462,7 @@ export function divingBoard(S, o) {
     step(dt) {
       // (stopped from outside, she is no longer on the board)
       if (mode && S.playing() !== toy) {
-        if (mode === 'fly' || mode === 'climb') girl.floatY = undefined;
+        if (mode === 'fly' || mode === 'climb' || mode === 'down') girl.floatY = undefined;
         somersault(girl, null);
         if (mode === 'in') S.uni.floatY = undefined;
         mode = null;

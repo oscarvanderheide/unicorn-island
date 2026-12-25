@@ -684,7 +684,14 @@ export function lagoon(S, { y, sand, x0 }) {
     seals = sealPlay(S, { rock: [11.0, 15.6], hoop: HOOP, top: TOP, floater, bob, splash, ripple, inWater, W });
   const balls = beachBalls(S, {
     top: TOP,
-    home: [0.4, 14.9],
+    // (spread over the whole bay: west, mid west, south, by the hoop's near side and far east)
+    homes: [
+      [-11.2, 15.5],
+      [-5.6, 11.0],
+      [1.4, 18.0],
+      [6.4, 13.0],
+      [16.4, 15.5]
+    ],
     hoop: HOOP,
     room: (x, z) =>
       inPoly(pts, x, z) && float.clear(x + ox, z + oz, 0.3) && seals.clear(x + ox, z + oz) ? edgeDist(pts, x, z) : -1,

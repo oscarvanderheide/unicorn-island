@@ -1007,7 +1007,7 @@ export default {
     }); // Captain Ko on his ship, stuck in the sand north of the lighthouse path (captain.js)
     // the ring of bubbles out in the bathing bay: down there lie the boat's oars. With the snorkel she swims
     // onto it and dives (set-duik.js, seen from the side); without it she thinks of the snorkel
-    const DIVE = [7.6, 12.0]; // (clear of the rubber duck and east of the seal's rock, so nothing stands in front of her)
+    const DIVE = [14.6, 12.6]; // (out in the quiet east of the bay, with water all round it)
     const diveSpot = (() => {
       const g = new THREE.Group();
       g.position.set(DIVE[0], WATER_Y + 0.03, DIVE[1]);
@@ -1473,7 +1473,7 @@ export default {
         bank: [-12.95, 0.1, 2.23]
       },
       places: {
-        dive: [7.6, 12.0],
+        dive: [14.6, 12.6],
         start: [-0.4, -12.25],
         steiger: [-8.35, -12.25],
         fishing: [turn, -12.25],
