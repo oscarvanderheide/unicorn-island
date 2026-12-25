@@ -179,7 +179,7 @@ export function lagoon(S, { y, sand, x0 }) {
   // the diving tower: a jetty out over the water at the quiet west end, a springboard off its platform into the open middle.
   // (Its floors come before the water's: the first floor that holds a spot wins, floorAt in paper.js)
   const plank = divingBoard(S, {
-    x: -8.45,
+    x: -8.74,
     top: TOP,
     deck: y + 0.5, // (the pier's deck, -0.12, with the water at -0.62)
     shore: x => southOf(sand, x),

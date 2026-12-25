@@ -133,7 +133,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | swimming child (zwemkind) | tries to dive but the ring holds: legs in the air; beside her in the water it holds on and is towed | own |
 | floating grandpa (drijver) | a fountain from his mouth, wiggles his toes | own |
 | snorkeller | goes under, only the snorkel shows | own |
-| seal pup (zeehondje), seal (zeehond) | claps, comes up beside her; kicks the ball back | own |
+| seal pup (zeehondje), seal (zeehond) | pup: tapped from the water it leads her round the bay, two more seals falling in behind; from the sand it claps, then dives. Seal: kicks the ball back | own |
 | crab (krab) | dances, digs in, goes along | own |
 | turtle (schildpad) | tucks in; its own little crab (kapiteinkrab) in a paper hat climbs on, knocks until it comes out, and rides along as captain | own |
 | gull (meeuw) | after the lifeguard's whistle: takes it to the green parasol and blows it; brings it back | own |

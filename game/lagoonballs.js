@@ -33,7 +33,7 @@ export function beachBalls(S, o) {
       for (let j = 0; j < 3; j++) k.toArray(c, (v + j) * 3);
     }
     geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
-    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+    const m = new THREE.Mesh(geo, paper('#ffffff', { extra: { vertexColors: true, flatShading: true } }));
     m.castShadow = true;
     const g = new THREE.Group();
     g.add(m);

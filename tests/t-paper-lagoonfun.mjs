@@ -23,6 +23,13 @@ export default async function (t) {
     ok(await until(`__p.toy('springplank').mode === 'fly'`, 6), 'she jumps'); await t.sleep(700); await t.shot('tmp-shots/fun-fly.png');
     ok(await until(`__p.toy('springplank').mode === 'in'`, 6), 'splash'); await t.sleep(500); await t.shot('tmp-shots/fun-splash.png');
     ok(await until(`!__p.info().playing`, 8), 'the toy lets go of her');
+    // from the dry sand, from the shallows beside the jetty, and from the water east of the board
+    for (const [n, x, z] of [['sand', -8.0, 6.2], ['shallow', -7.6, 8.0], ['east', -6.6, 13.2]]) {
+      await open(); await put(x, z, 2500); await t.ev(`__p.tap('springplank')`);
+      const jumped = await until(`__p.toy('springplank').mode === 'in'`, 20);
+      ok(jumped, `from the ${n}: up and in`); await t.sleep(1200); await t.shot(`tmp-shots/fun-from-${n}.png`);
+      if (!jumped) console.log(JSON.stringify([await t.ev(`__p.toy('springplank')`), await t.ev(`__p.info().girl`)]));
+    }
   }
   if (!only || only === 'balls') {
     await open();

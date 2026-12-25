@@ -29,7 +29,8 @@ export function divingBoard(S, o) {
   const ANG = -0.62,
     C = Math.cos(ANG),
     Sn = Math.sin(ANG),
-    F = [o.x, o.shore(o.x)],
+    // (its foot half a step out from the sand's edge: nearer it crowded the treasure's mark, which stands alone)
+    F = [o.x, o.shore(o.x) + 0.45],
     /** a place of the frame in the set's measure */
     P = (x, z) => [F[0] + x * C + z * Sn, F[1] - x * Sn + z * C],
     /** a place of the set's measure in the frame */
@@ -37,7 +38,7 @@ export function divingBoard(S, o) {
   g.position.set(F[0], 0, F[1]);
   g.rotation.y = ANG;
   const JW = 0.4, // (half the jetty's width)
-    PL0 = 4.2, // (where the platform begins, along the jetty)
+    PL0 = 3.7, // (where the platform begins, along the jetty)
     PL1 = PL0 + 1.5,
     PW = 0.7,
     bz = (PL0 + PL1) / 2, // (the board's line)
@@ -131,7 +132,7 @@ export function divingBoard(S, o) {
     new THREE.ShapeGeometry(
       new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0.5, -0.14), new THREE.Vector2(0, -0.3)])
     ),
-    new THREE.MeshLambertMaterial({ color: '#f2c65c', side: THREE.DoubleSide })
+    paper('#f2c65c', { extra: { side: THREE.DoubleSide } })
   );
   flag.position.set(-PW + 0.07, landing + 1.28, PL0 + 0.04);
   g.add(flag);
@@ -244,8 +245,13 @@ export function divingBoard(S, o) {
       } else if (mode === 'walk') {
         // along the board to its tip: it bends a little under her
         const k = Math.min(1, t / 1.5);
-        girl.x = from[0] + (STAND[0] + ox - from[0]) * k;
-        girl.z = from[1] + (STAND[1] + oz - from[1]) * k;
+        // (first onto the board's own line, then along it: cutting the corner she stepped off the planks into the water)
+        const root = W(P(0, bz)),
+          a = k < 0.25 ? from : root,
+          b = k < 0.25 ? root : W(STAND),
+          u = k < 0.25 ? k / 0.25 : (k - 0.25) / 0.75;
+        girl.x = a[0] + (b[0] - a[0]) * u;
+        girl.z = a[1] + (b[1] - a[1]) * u;
         girl.walking = k < 1;
         dip = 0.05 * Math.max(0, (k - 0.3) / 0.7);
         if (k >= 1) {
@@ -311,6 +317,7 @@ export function divingBoard(S, o) {
         u.z = ufrom[1] + (girl.z + 0.15 - ufrom[1]) * k;
         u.lift = Math.max(0.001, ufrom[2] + 0.1 + (top - ufrom[2]) * k + Math.sin(k * Math.PI) * 0.8 - (u.y ?? deck));
         if (k >= 1) {
+          u.lift = 0;
           if (!u.splashed) {
             u.splashed = true;
             sfx.splash();
@@ -343,7 +350,9 @@ export function divingBoard(S, o) {
     const [lx, lz] = Q(girl.x - ox, girl.z - oz),
       onJetty = !girl.swimming && Math.abs(lx) < 1.0 && lz > -0.3 && lz < PL1 + 0.3,
       toBoard = () => S.walkThen(...W(P(0, bz)), () => begin('walk'), 0.35);
-    if (girl.swimming) S.walkThen(...W(LADDER), () => begin('climb'), 0.5);
+    const from2 = ([x, z]) => Math.hypot(x + ox - girl.x, z + oz - girl.z),
+      ladderNearer = girl.swimming && from2(LADDER) < from2(P(0, -0.5));
+    if (ladderNearer || what === 'up') S.walkThen(...W(LADDER), () => begin('climb'), 0.5);
     else if (onJetty) {
       if (what === 'jump') toBoard();
     } else S.walkThen(...W(P(0, -0.5)), toBoard, 0.6);

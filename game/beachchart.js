@@ -285,13 +285,6 @@ export function beachChart({ sand, lagoon, rock, seal, dune, green, zc, ways, la
     ],
     0.9
   );
-  planks(
-    [
-      [11.6, 4.9],
-      [14.2, 8.7]
-    ],
-    0.45
-  );
 
   /* ---------- what stands on it ---------- */
   const palm = () => {
