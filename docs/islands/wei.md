@@ -24,8 +24,8 @@ Bubble = what is in the thought bubble.
    stands there waits for the feast (a tap: it wobbles) and is kept with the game (`S.gear.cakes`). Only when all three stands are taken a cake stays
    on a little table by the door, never picked up by itself: every tap on it is a bite, five and it is gone.
    **With the third, the feast** (`cakefeast.js`), and again with every three new ones: the baker calls, the farm walks in and stands
-   round the table to the flute; a slice flies to each of them and the cakes shrink by it; the music stops, all bite at once, three
-   times, the farmer burps; the piglet that had none jumps onto the table for the last bite; then the flute plays fast and all dance. The
+   round the table to the flute; a slice flies to each of them, and for each a straight wedge is gone from its cake, with the layers showing inside (never bite marks: only the slices are bitten); the music stops, all bite at once, three
+   times, the farmer burps; the piglet that had none jumps onto the table for the last slice; then the flute plays fast and all dance. The
    ewe and her lamb are there once they are home. The third cake begins it by itself. In the evening and in the storm the three wait. *Bubble, the baker: a cake with the sun behind it*; by day, *three cakes with bites out of them*, and a tap on the table begins it. Test: `tests/t-wei-cakefeast.mjs`.
 3. **The gorge.** Stepping stones that sing, rock on both sides, out through the waterfall, and there is the mountain, right up.
    On the last stones before the waterfall the film bars slide in bit by bit, with every step she takes, while she still walks by herself. Out in

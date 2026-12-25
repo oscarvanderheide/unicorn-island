@@ -196,6 +196,78 @@ export function drawTop(g, kind, x, y, s = 1) {
   g.restore();
 }
 
+/** a cake with slices cut out of it: `cake.cut` (0 .. 1) of it is gone, one straight wedge that opens at the front and grows
+ *  round the back. The two cuts go to the middle and show what is inside: sponge, cream, icing. Angles are seen from above,
+ *  0 towards us, to the right */
+const FROM = -0.62;
+function drawCut(g, cake, boxes) {
+  const TAU = 6.2832,
+    to = FROM + cake.cut * TAU,
+    // (round the rim from a to b)
+    arc = (w, h, y, a, b) =>
+      Array.from({ length: 17 }, (_, i) => {
+        const q = a + ((b - a) * i) / 16;
+        return [CX + Math.sin(q) * w, y + Math.cos(q) * h];
+      }),
+    // (what is left of its outside, as far as we see it)
+    walls = [
+      [to, TAU / 4],
+      [Math.max(-TAU / 4, to - TAU), FROM]
+    ].filter(([a, b]) => b - a > 0.03),
+    cuts = [FROM, to].filter((q, i) => (i ? Math.sin(q) > 0.03 && q < TAU / 2 : true)),
+    band = (w, h, y0, y1, a, b) => P([...arc(w, h, y0, a, b), ...arc(w, h, y1, a, b).reverse()]),
+    side = (w, h, y0, y1, q) => {
+      const x = CX + Math.sin(q) * w,
+        d = Math.cos(q) * h;
+      return P([
+        [CX, y0],
+        [x, y0 + d],
+        [x, y1 + d],
+        [CX, y1]
+      ]);
+    },
+    iced = cake.icing != null ? ICINGS[cake.icing] : null;
+  boxes.forEach(([l, t, r, b], i) => {
+    const [out, top] = FLAVOURS[cake.layers[i]],
+      w = (r - l) / 2,
+      m = t + (b - t) * 0.45,
+      last = i === boxes.length - 1;
+    for (const q of cuts) {
+      piece(g, out, side(w, 7, t, b, q), 0.5);
+      // (the crumb inside is lighter than the crust)
+      ink(g, 'rgba(255,248,230,.42)', side(w - 3, 7, t, b - 2, q));
+      ink(g, CREAM, side(w - 1, 7, m, m + 5, q));
+      if (last && iced) ink(g, iced, side(w, 7, t, t + 5, q));
+    }
+    for (const [a, z] of walls) {
+      piece(g, out, band(w, 7, t, b, a, z), 0.8);
+      ink(g, CREAM, band(w, 7, m, m + 5, a, z));
+    }
+    const lid = (rw, rh) => P([[CX, t], ...arc(rw, rh, t, to, FROM + TAU)]);
+    if (!last || !iced) return piece(g, top, lid(w, 7), 0.4);
+    // the icing, with the drips where there is still a side to run down
+    const R = rng(cake.seed || 7);
+    for (const [a, z] of walls) piece(g, iced, band(w + 1, 7.5, t, t + 7, a, z), 0.4);
+    for (let x = l + 6; x < r - 4; x += 9 + R() * 5) {
+      const q = Math.asin((x - CX) / w),
+        len = 6 + R() * 16,
+        rr = 3.2 + R() * 2;
+      if (walls.some(([a, z]) => q > a + 0.08 && q < z - 0.08)) ink(g, iced, C(x, t + 8, x, t + 9 + len, rr));
+    }
+    piece(g, iced, lid(w + 2, 8.5), 0.4);
+  });
+  // what lies on it goes with the slice it lies on; what stands in the middle stays till half of it is gone
+  const [l, t, r] = boxes[boxes.length - 1],
+    w = (r - l) / 2;
+  for (const o of [...cake.tops].sort((a, b) => a.y - b.y)) {
+    const u = (o.x - CX) / w,
+      v = (o.y - t) / 8.5,
+      q = v > 1.2 ? Math.asin(Math.max(-1, Math.min(1, u))) : Math.atan2(u, v),
+      turn = (((q - FROM) % TAU) + TAU) % TAU;
+    if (Math.abs(u) < 0.2 && v <= 1.2 ? cake.cut < 0.5 : turn > cake.cut * TAU) drawTop(g, o.kind, o.x, o.y);
+  }
+}
+
 /** the whole picture: `table` too (the world's card), or only the stand and the cake (the sheet) */
 export function drawCake(g, cake, table = true) {
   if (table) {
@@ -220,6 +292,7 @@ export function drawCake(g, cake, table = true) {
   );
   piece(g, '#fcf8f1', E(CX, BASE + 4, 80, 10), 0.8);
   const boxes = layerBoxes(cake);
+  if (cake.cut) return drawCut(g, cake, boxes);
   boxes.forEach(([l, t, r, b], i) => {
     const [side, top] = FLAVOURS[cake.layers[i]],
       w = (r - l) / 2;

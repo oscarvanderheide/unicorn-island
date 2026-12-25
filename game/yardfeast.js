@@ -225,11 +225,11 @@ export function yardFeast(S, o) {
     spots: stands.map(p => p.at),
     baker: o.baker.f,
     cakes: () => stands.map(p => p.cake),
-    bite(i) {
-      const p = stands[i];
-      p.cake.bites++;
-      // (the fifth bite takes the last of it; the middle of the film still asks for its colours)
-      if (p.cake.bites >= 5) p.cake = { ...p.cake, gone: true };
+    cut(i, n) {
+      const p = stands[i],
+        cut = (p.cake.cut || 0) + 1 / n;
+      // (the middle of the film still asks for the colours of one that is gone)
+      p.cake = { ...p.cake, cut, gone: cut > 0.99 };
       p.f.redress();
     },
     clear() {

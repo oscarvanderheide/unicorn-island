@@ -2,9 +2,9 @@
 // (docs/islands/wei.md, "The farm"):
 //   call    the baker laughs and calls; the picture dips
 //   walk    he stands behind his table, the flute player beside him plays, and the whole farm walks in
-//   share   one after the other a slice flies from the cakes to each of them, and the cakes get smaller by it
+//   share   one after the other a slice flies from the cakes to each of them, and a straight wedge is gone from the cake for each
 //   eat     the music stops, all bite at once, three times, and somebody burps
-//   last    one bite is left: the piglet jumps onto the table and has it
+//   last    one slice is left: the piglet jumps onto the table and has it
 //   dance   the flute plays faster, and all dance; the picture dips, and everybody is home again
 // While they are at the table their own step rests (`has`, `with`, set-wei.js).
 import { THREE } from './kit.js';
@@ -43,7 +43,7 @@ const BEAT = 0.4,
   SHARE = 0.42;
 
 /** o: { at: [x, z] the table (the world's measure), top, spots: [[x, y, z], ...] the cakes, cakes() -> what lies there,
- *  bite(i) a slice out of cake i, clear() all eaten, baker, flute (folk.js), farmer, boys: [figures],
+ *  cut(i, n) a slice out of cake i, one of its n (none left: gone), clear() all eaten, baker, flute (folk.js), farmer, boys: [figures],
  *  herd: () => [[seat, figure, sound], ...], pig2 } */
 export function cakeFeast(S, o) {
   const { girl, sfx } = S,
@@ -184,9 +184,8 @@ export function cakeFeast(S, o) {
         s.t0 = t;
         s.f.face = c.in;
         s.f.with = c.f;
-        // (one bite of the third stays, for the piglet,
-        // and the others last until the last who has some of them)
-        if (o.cakes()[i].bites < 4 || (i < 2 && beat + 3 >= who.length)) o.bite(i);
+        // (each cake in as many slices as there are who have some of it; one of the third stays, for the piglet)
+        o.cut(i, Math.ceil((who.length - i) / 3) + (i === 2 ? 1 : 0));
         sfx.click();
         beat++;
       }
@@ -234,7 +233,7 @@ export function cakeFeast(S, o) {
       if (k > 0) f.floatY = g0 + (y - g0) * k + Math.sin(k * Math.PI) * 0.9;
       if (beat === 1 && t > 1.7) {
         beat = 2;
-        o.bite(2);
+        o.cut(2, 1);
         sfx.munch();
         crumbs([x, y + 0.1, z + 0.1], 14);
         f.hopV = 1.4;
