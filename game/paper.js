@@ -10089,7 +10089,7 @@ window.__p = {
   /** where a figure (by name) or a point x, y, z of the world is on the screen, in CSS pixels (for a test's real tap or
    *  held finger). There were two of these, and the second hid the first */
   /** the game's clock k times as fast (1 to 3), so a test plays its walks and films in less time */
-  speed: k => (testSpeed = Math.max(1, Math.min(3, k || 1))),
+  speed: k => (testSpeed = Math.max(0.1, Math.min(3, k || 1))), // (below one: slow motion, to look at a movement picture by picture)
   /** she gets about k times as fast (1 or 2), the rest of the game at its own speed: dev mode's 2× button (devbar.js) */
   pace: k => (pace = Math.max(1, Math.min(2, k || 1))),
   /** (for tests) what a tap at that pixel would do: 'thing' when it lands on something that answers taps, else the place

@@ -50,7 +50,7 @@ export function beachBalls(S, o) {
     f.noAside = true;
     f.sink = -f.H / 2;
     f.mesh.position.y = -f.H / 2;
-    const b = { f, x: home[0], z: home[1], was: home[1], vx: 0, vz: 0, y: 0, vy: 0, ph: rand() * 6, roll: rand() * 6 };
+    const b = { f, x: home[0], z: home[1], was: 0, vx: 0, vz: 0, y: 0, vy: 0, ph: rand() * 6, roll: rand() * 6 };
     f.onTap = () => {
       const dx = b.x + ox - girl.x,
         dz = b.z + oz - girl.z,
@@ -68,6 +68,11 @@ export function beachBalls(S, o) {
     hoop = new THREE.Group();
   hoop.userData.walkIn = true;
   hoop.position.set(hx, o.top + 0.62, hz);
+  // (turned aslant: a seal, a card seen from the side, goes in on one side of it and comes out on the other)
+  const SLANT = 0.95,
+    across = b => (b.x - hx) * Math.sin(SLANT) + (b.z - hz) * Math.cos(SLANT),
+    along = b => (b.x - hx) * Math.cos(SLANT) - (b.z - hz) * Math.sin(SLANT);
+  hoop.rotation.y = SLANT;
   for (let i = 0; i < 10; i++) {
     const m = new THREE.Mesh(
       new THREE.RingGeometry(0.66, 0.84, 3, 1, (i / 10) * Math.PI * 2, Math.PI / 5),
@@ -103,7 +108,7 @@ export function beachBalls(S, o) {
   return {
     /** (for tests: one ball tossed over the ring) */
     drop() {
-      Object.assign(balls[0], { x: hx, z: hz + 0.5, was: hz + 0.5, vx: 0, vz: -2, y: 0, vy: 0 });
+      Object.assign(balls[0], { x: hx, z: hz + 0.5, was: 0.5, vx: 0, vz: -2, y: 0, vy: 0 });
     },
     state: () => ({ scored, at: balls.map(b => [+(b.x + ox).toFixed(2), +(b.z + oz).toFixed(2)]) }),
     step(dt) {
@@ -154,8 +159,9 @@ export function beachBalls(S, o) {
           }
         }
         // through the hoop, either way
-        const through = (b.was - hz) * (b.z - hz) < 0 && Math.abs(b.x - hx) < 0.6 && b.y < 0.9;
-        b.was = b.z;
+        const side = across(b),
+          through = b.was * side < 0 && Math.abs(along(b)) < 0.6 && b.y < 0.9;
+        b.was = side;
         if (through) {
           scored++;
           sfx.giggle();

@@ -13,7 +13,7 @@
 //                           wiggles his toes and waves
 //   the snorkel boy         swims to and fro far out. A tap: face in, and he is under; only the tip of his snorkel goes
 //                           across the water, then he comes up and blows the water out of it
-//   the seals               on their own flat rock in the east: they play ball with her (sealplay.js)
+//   the seals               on their own flat rock in the east: tapped, they swim with her and leap over her (sealplay.js)
 //   the rubber duck         a big yellow one to ride. A tap: she climbs on (it squeaks) and sits; the stick, the arrows or a
 //                           finger on the water paddle it about; a tap on her and she slides off into the water
 //   the raft                planks on floats that tip and rock under her (raft.js), in the deep west
@@ -560,7 +560,7 @@ export function lagoon(S, { y, sand, x0 }) {
     steer: true,
     look: [0, 0],
     at: () => [duck.x, duck.z],
-    lets: o => swimmers.some(q => q.f.mesh === o), // (from the duck she can still tap who swims by)
+    lets: o => swimmers.some(q => q.f.mesh === o) || seals.cards.some(f => f.mesh === o), // (from the duck she can still tap who swims by)
     step(dt, inp) {
       t += dt;
       toy.look = [duck.x, duck.z];
@@ -679,9 +679,20 @@ export function lagoon(S, { y, sand, x0 }) {
   duck.act = () => duck.setFrame(squeak > 0 ? 1 : 0);
 
   const float = raft(S, { x: -7.4, z: 15.0, top: TOP, splash, ripple });
-  // the seals' rock out in the east, past the upright hoop: they play ball with her (sealplay.js)
+  // the seals' rock out in the east, past the upright hoop: they swim with her and leap over her (sealplay.js)
   const HOOP = [6.0, 16.2],
-    seals = sealPlay(S, { rock: [11.0, 15.6], hoop: HOOP, top: TOP, floater, bob, splash, ripple, inWater, W });
+    seals = sealPlay(S, {
+      rock: [11.0, 15.6],
+      hoop: HOOP,
+      top: TOP,
+      splash,
+      ripple,
+      inWater,
+      W,
+      room: (x, z) => (inPoly(pts, x, z) && float.clear(x + ox, z + oz, 0.8) ? edgeDist(pts, x, z) : -1),
+      shore: x => southOf(sand, Math.min(EAST, Math.max(x, x0))) ?? 0,
+      busy: () => [S.uni, duck, ...swimmers.map(q => q.f)].filter(f => f.g.visible)
+    });
   const balls = beachBalls(S, {
     top: TOP,
     // (spread over the whole bay: west, mid west, south, by the hoop's near side and far east)
@@ -728,7 +739,7 @@ export function lagoon(S, { y, sand, x0 }) {
         f: boy.f,
         state: () => ({ mode: boy.mode, taps: boy.taps, frame: boy.f.frame, sink: boy.f.sink, at: [boy.f.x, boy.f.z] })
       },
-      zeehondje: { toy: seals.toy, state: seals.state, tap: seals.tap },
+      zeehondje: { state: seals.state, tap: seals.tap },
       vlot: { toy: float.toy, state: float.state },
       springplank: { toy: plank.toy, state: plank.state, tap: plank.tap },
       trapje: { state: plank.state },
@@ -751,7 +762,7 @@ export function lagoon(S, { y, sand, x0 }) {
       stepSwimmers(dt, time);
       plank.step(dt);
       float.step(dt, time);
-      seals.step(dt, time);
+      seals.step(dt);
       balls.step(dt);
       // rings on the water round whoever swims in the bay, now and then
       stepRings(dt);

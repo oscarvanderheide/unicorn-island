@@ -51,7 +51,7 @@ const strips = {
   float: () => cells(1.4, t => ({ x: 0, ...M.float(t) }), 1.9, .8, .3, .95, false, 2),
   cruise: () => cells(.67, t => ({ x: 0, ...M.cruise(t) }), 1.9, .8, .3, .95, false, 2),
   wriggle: () => cells(1.5, t => ({ dry: .3, ...M.wriggle(who, t) }), 2.6, 1.4, .2, .95, false, 1, [0, 2.6, .3]),
-  slide: () => cells(M.SLIDE, t => M.slide(t, .3 + (F_GROUND - .5) * sp.size), 3.2, 1.5, .5, .9, false, 1, [0, 1.5, .3])
+  slide: () => cells(M.SLIDE, t => M.slide(t, M.liesAt(who, .3)), 3.2, 1.5, .5, .9, false, 1, [0, 1.5, .3])
 };
 function cells(T, at, w, h, wl, x0, girl, every = 1, rock) { const out = []; for (let i = 0; i * M.TICK <= T + .001; i += every) { const s = scene(w, h, wl, rock), m = at(i * M.TICK); if (girl) s.girl(x0 + 1.55); s.put(m, x0 + (m.x || 0)); out.push(s.end(i)); } return out; }
 function chrono(l, w, h, wl, girl) { const s = scene(w, h, wl); if (girl) s.girl(.7 + 1.55); for (let t = 0; t <= l.T; t += M.TICK * 1.5) { const m = l.at(t); s.put(m, .7 + m.x); } return [s.end('')]; }

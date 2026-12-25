@@ -113,15 +113,16 @@ export function wriggle(who, t) {
 export const heaveLength = who => (STRIDE[who] ||= strides(who)).go;
 
 /** off the rock, head first over its edge: x from the edge (the middle of the body), y the middle above the water. `top` is
- *  the middle's height as it lies there */
-export const SLIDE = 0.62;
+ *  the middle's height as it lies there (liesAt) */
+export const liesAt = (who, rock) => rock + (27 / H) * COATS[who].size;
+export const SLIDE = 0.7;
 export const slide = (t, top) => {
   const k = clamp(t / SLIDE),
     e = k * k;
   return {
-    x: 1.35 * (0.35 * k + 0.65 * e),
-    y: top + 0.04 * Math.sin(clamp(k * 2.5) * Math.PI) - (top + 0.75) * clamp((k - 0.08) / 0.92) ** 1.45,
-    turn: -1.0 * smooth(clamp((k - 0.05) / 0.6)),
-    f: k < 0.2 ? F.flop : k < 0.6 ? F.arch : F.glide
+    x: 1.9 * (0.45 * k + 0.55 * e),
+    y: top + 0.04 * Math.sin(clamp(k * 2.5) * Math.PI) - (top + 0.75) * clamp((k - 0.1) / 0.9) ** 2.2,
+    turn: -1.0 * smooth(clamp((k - 0.12) / 0.7)),
+    f: k < 0.3 ? F.glide : k < 0.75 ? F.arch : F.arch1
   };
 };
