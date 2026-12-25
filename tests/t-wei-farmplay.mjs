@@ -1,7 +1,8 @@
 // What she does in the meadow's farm: ONLY=plants (every plant stands on the field's soil), catapult (the catapult:
 // SHOTS=1 for pictures), soup (a vegetable into the pan by the field), flute (the animals come out to the flute player),
 // field (what stands in the field, the sprinkler out of the barn and into the field; SHOTS=1), row (a vegetable from the back
-// row into the pan and into the catapult, the can on three holes at once), bottle (the bottle from its table, always full), cake (the baker's cake starts the picnic)
+// row into the pan and into the catapult, the can on three holes at once), holes (every hole lies on the drawn soil, in numbers), yard (the hen house and the table, round it, the hay), mud (prints out of the
+// pigs' mud), bottle (the bottle from its table, always full), cake (the baker's cake starts the picnic)
 const O = [44.15, 1.53];
 export default async function (t) {
   const only = process.env.ONLY || 'catapult',
@@ -107,6 +108,49 @@ export default async function (t) {
     await put(26.6, -14.6);
     await t.ev(`__p.tap('boerenschuur')`);
     ok(await until(`__p.toy('veldsproeier').mode === 'shed'`, 10), 'and back in the barn');
+  }
+  const walk = async (x, z, s = 12) => {
+    await t.ev(`__p.walkTo(${x + O[0]}, ${z + O[1]})`);
+    return until(`Math.hypot(__p.dbg.girl().x - ${x + O[0]}, __p.dbg.girl().z - ${z + O[1]}) < 0.45`, s);
+  };
+  if (only === 'holes') {
+    const h = await t.ev(`__p.dbg.set.toys.moestuin.holesOver()`),
+      far = h.plants.map(v => +v.toFixed(3));
+    console.log('points', h.n, 'over the soil from', h.min.toFixed(4), 'to', h.max.toFixed(4), 'plants', Math.min(...far), Math.max(...far));
+    ok(h.min > 0.002 && h.max < 0.05, 'no hole sinks into the soil or floats');
+    ok(Math.min(...far) > -0.03 && Math.max(...far) < 0, 'the plants stand on that same soil');
+    await put(15.7, -2.4);
+    await shot('holes-0field');
+    await put(19.4, -6.2);
+    await shot('holes-1east');
+  }
+  if (only === 'yard') {
+    await put(30.6, -11.2);
+    await shot('yard-0hens');
+    for (const [x, z] of [[32.6, -13.6], [34.0, -15.0], [32.6, -16.5], [31.9, -12.9]]) ok(await walk(x, z), 'round the hen house: ' + [x, z]);
+    await put(29.6, -6.2);
+    await shot('yard-1hay');
+  }
+  if (only === 'mud') {
+    await put(33.0, -6.6);
+    ok(await walk(35.0, -6.6), 'into the mud');
+    await walk(35.9, -6.7);
+    await t.sleep(2500);
+    ok(await walk(31.2, -7.0), 'and out of it');
+    await t.sleep(900);
+    const q = await t.ev(`__p.dbg.set.toys.modderstappen.list()`);
+    console.log('prints', q.length, JSON.stringify(await toy('modderstappen')), 'dry', q.map(p => +p.dry.toFixed(2)).join(' '));
+    // (the unicorn plays with the animals here and goes its own way: it is walked through by hand, between two frames)
+    await t.ev(`(() => {
+      const u = __p.dbg.figures.find(f => f.name === 'unicorn'), was = [u.x, u.z, u.walking, u.hop, u.lift], m = __p.dbg.set.toys.modderstappen;
+      Object.assign(u, { walking: true, hop: 0, lift: 0, z: ${-5.4 + O[1]} });
+      for (let x = 35.5; x > 30; x -= 0.1) { u.x = x + ${O[0]}; m.step({ dt: 0.02 }); }
+      [u.x, u.z, u.walking, u.hop, u.lift] = was;
+    })()`);
+    const hooves = (await toy('modderstappen')).hooves;
+    ok(hooves === 13, 'the unicorn leaves its own, thirteen: ' + hooves);
+    ok(q.length > 6 && q.some(p => p.dry > 0.5), 'prints that get fainter');
+    await shot('mud-prints');
   }
   if (only === 'row') {
     const back = async what => {

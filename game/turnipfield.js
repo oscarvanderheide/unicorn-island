@@ -3,7 +3,8 @@ import { THREE, paper } from './kit.js';
 
 /** ploughed ground: `f` { side, bend, z: [north, south], head (south of it the ground is trodden flat), turnips and
  *  berries: [x, ...] the rows }, a ridge under every row, strewn with straw under the berries, and furrows between them,
- *  lying on the ground's own height `G`; a mound at `at`. Its edge wanders a little, as a plough leaves it */
+ *  lying on the ground's own height `G`; a mound at `at`. Its edge wanders a little, as a plough leaves it.
+ *  `userData.soil(x, z)`: how high the drawn soil lies there, ridges and all, or null beside the field */
 export function ploughed(f, at, G) {
   const NU = 110,
     NV = 90,
@@ -54,5 +55,30 @@ export function ploughed(f, at, G) {
   const m = new THREE.Mesh(geo, mat);
   m.userData.live = true;
   m.receiveShadow = true;
+  // (its triangles, sorted by the quarter step they lie over)
+  const CELL = 0.25,
+    bins = new Map(),
+    cell = v => Math.floor(v / CELL);
+  for (let t = 0; t < idx.length; t += 3) {
+    const xs = [0, 1, 2].map(q => pos[idx[t + q] * 3]),
+      zs = [0, 1, 2].map(q => pos[idx[t + q] * 3 + 2]);
+    for (let a = cell(Math.min(...xs)); a <= cell(Math.max(...xs)); a++)
+      for (let b = cell(Math.min(...zs)); b <= cell(Math.max(...zs)); b++) {
+        const k = a * 10007 + b;
+        if (!bins.has(k)) bins.set(k, []);
+        bins.get(k).push(t);
+      }
+  }
+  m.userData.soil = (x, z) => {
+    for (const t of bins.get(cell(x) * 10007 + cell(z)) || []) {
+      const [a, b, q] = [idx[t] * 3, idx[t + 1] * 3, idx[t + 2] * 3],
+        d = (pos[b + 2] - pos[q + 2]) * (pos[a] - pos[q]) + (pos[q] - pos[b]) * (pos[a + 2] - pos[q + 2]);
+      if (!d) continue;
+      const u = ((pos[b + 2] - pos[q + 2]) * (x - pos[q]) + (pos[q] - pos[b]) * (z - pos[q + 2])) / d,
+        v = ((pos[q + 2] - pos[a + 2]) * (x - pos[q]) + (pos[a] - pos[q]) * (z - pos[q + 2])) / d;
+      if (u >= -1e-4 && v >= -1e-4 && u + v <= 1.0001) return u * pos[a + 1] + v * pos[b + 1] + (1 - u - v) * pos[q + 1];
+    }
+    return null;
+  };
   return m;
 }

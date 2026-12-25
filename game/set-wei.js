@@ -53,7 +53,7 @@ import { jetty } from './jetty.js';
 import { cottage, meadow, bouquet, lantern, GROUND } from './props.js';
 import { cardField } from './cardfield.js';
 import { LAVENDER, POPPY, WHEAT, DANDELION } from './flowercards.js';
-import { fluff, movers } from './walkfx.js';
+import { fluff, movers, prints } from './walkfx.js';
 import { bunnyHill, hillRise, HILL } from './bunnyhill.js';
 import { leafPiles } from './leafpile.js';
 import { CORN, fieldGate, lostLamb, ewePath } from './corn.js';
@@ -962,7 +962,8 @@ export default {
         [-2, 0.4]
       ].map(([a, b]) => [SHED[0] + a, SHED[1] + b])
     );
-    henHouse(S, 31.6, G(31.6, -13.6), -13.6);
+    // (north-east in the yard, clear of the long table, and not so far east that the pasture's shed stands before it)
+    henHouse(S, 32.5, G(32.5, -15.0), -15.0);
     const theWell = well(S, 22.0, G(22.0, -7.9), -7.9);
     S.solid({ x: 22.0, z: -7.9, r: 0.75 });
     // (no fence along the yard's front: with the pens just below it, two fences ran side by side. Oscar, 2026-12-22)
@@ -971,8 +972,8 @@ export default {
     // mountain's first ledge, over the rope bridge (goats belong on rocks) (candy.js wanderer)
     // the yard's hens (farm-jokes.js): one's straw nest against the hen house, out of the way of its door; the other's
     // dust bath, a bare hollow in the grass beside it, where no grass grows
-    const HENNEST = [32.8, -13.0],
-      DUST = [30.4, -10.4];
+    const HENNEST = [31.5, -14.2],
+      DUST = [31.7, -11.3];
     root.add(
       slab(blob(...DUST, 0.62, 0.4, 88, 20, 0.08), G(...DUST) + 0.005, 0.004, paper('#cdb389'), paper('#cdb389'))
     );
@@ -1048,9 +1049,9 @@ export default {
         S,
         YARDHEN,
         [
-          [31.8, -12.2],
-          [32.6, -12.0],
-          [31.3, -11.6]
+          [32.3, -13.3],
+          [33.0, -13.1],
+          [31.8, -12.9]
         ],
         'erfkip',
         () => S.sfx.cluck(),
@@ -1060,9 +1061,9 @@ export default {
         S,
         YARDHEN,
         [
-          [30.4, -10.2],
-          [31.4, -10.2],
-          [30.2, -11.6]
+          [31.7, -11.1],
+          [32.5, -11.9],
+          [31.6, -12.3]
         ],
         'erfkip2',
         () => S.sfx.cluck(),
@@ -1131,7 +1132,10 @@ export default {
     // the mountain's monkeys, on its west half and over the chasm; the east half is the goat's (monkeys.js)
     const troop = monkeys(S, { low: T1W, high: T2W, Y0: H_GRASS, Y1: H_T1, Y2: H_T2, goat: () => field.geit.f });
     const meadowFolk = () => Object.values(field);
-    root.add(ploughed(ACRE, TURNIP_AT, G));
+    const acre = ploughed(ACRE, TURNIP_AT, G),
+      // the field's soil as it is drawn, ridges and all
+      soil = (x, z) => acre.userData.soil(x, z) ?? G(x, z);
+    root.add(acre);
     const stepFieldFolk = fieldFolk(S, G);
     const TRAMP = [12.1, 3.5];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
@@ -1217,11 +1221,22 @@ export default {
       done: f => f.onTap()
     });
     herd.schaap2.f.face = -1;
+    let mudSteps = null;
     // the pig, come over from the village's old farm (Oscar, 2026-12-20: the village's farm became vegetable gardens, "yes,
     // makes sense"): in its mud on the farm's lower lawn, between the track south and the jetty
     {
       const [mx, mz] = [35.5, -5.7];
-      root.add(slab(blob(mx, mz, 1.8, 1.45, 87, 40, 0.06), G(mx, mz) + 0.02, 0.1, paper('#9c8f80'), paper('#8a7d6f')));
+      const wallow = blob(mx, mz, 1.8, 1.45, 87, 40, 0.06);
+      // who walks out of it leaves muddy prints for a dozen steps (walkfx.js)
+      mudSteps = prints(S, {
+        on: () => true,
+        muddy: { in: (x, z) => inPoly(wallow, x, z), steps: 13 },
+        col: '#63503d',
+        ground: '#b3b95f',
+        lift: 0.02,
+        life: 45
+      });
+      root.add(slab(wallow, G(mx, mz) + 0.02, 0.1, paper('#9c8f80'), paper('#8a7d6f')));
       laid.push(blob(mx, mz, 2.0, 1.65, 87, 40, 0.06));
       herd.varken = pig(S, mx, mz - 0.5);
     }
@@ -1369,8 +1384,8 @@ export default {
     // where the cow walks
     const HAY = [29.8, -8.0];
     const yardBales = [
-      [31.6, -16.6],
-      [30.8, -15.9]
+      [31.4, -17.3],
+      [30.9, -16.0]
     ].map((home, i) => {
       const f = S.figure('baal' + i, BALE_END),
         roll = rollable(S, f, home, {}),
@@ -1418,7 +1433,7 @@ export default {
     // farm the rabbits' hill with its holes (bunnyhill.js)
     const strewn = (x, z) =>
       x < 33 && inPoly(PASTURE, x, z) && edgeDist(PASTURE, x, z) > 0.35 && Math.hypot(x - 30.0, z + 3.9) > 0.8;
-    const hay = leafPiles(S, [[HAY[0], HAY[1], 120, 1.35]], G, strewn, {
+    const hay = leafPiles(S, [[HAY[0], HAY[1], 180, 1.65]], G, strewn, {
       shape: [
         [-0.1, -0.011],
         [0.09, -0.012],
@@ -1505,7 +1520,7 @@ export default {
           return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n - 15.7);
         }),
         bed: false,
-        lie: (x, z) => [ACRE.bend(x), G(x, z + ACRE.bend(x)) - G(15.7, -6.4)],
+        lie: (x, z) => [ACRE.bend(x), soil(x, z + ACRE.bend(x)) - 0.02 - G(15.7, -6.4) - 0.05],
         y: G(15.7, -6.4) + 0.05,
         // (a few vegetables all over the field, the rest is hers to water)
         field: {
@@ -1526,7 +1541,7 @@ export default {
             [5, 0.55]
           ],
           pours: 6,
-          slope: (x, z) => [(G(x + 0.2, z) - G(x - 0.2, z)) / 0.4, (G(x, z + 0.2) - G(x, z - 0.2)) / 0.4],
+          soil,
           busy: () => fieldSprinkler.state().mode === 'held'
         }
       }),
@@ -1544,7 +1559,7 @@ export default {
         door: [27.2, -16.3],
         look: [26.4, -16.1],
         inside: theBarn.on,
-        y: (x, z) => G(x, z) + (inField(x, z) ? 0.05 : 0.01),
+        y: (x, z) => (inField(x, z) ? soil(x, z) : G(x, z) + 0.01),
         slow: 0.3,
         land(x, z) {
           moestuin.wet(...S.at([x, z]));
@@ -2302,6 +2317,7 @@ export default {
         abed.step(e);
         moestuin.step(e);
         theBarn.step(e.dt);
+        mudSteps.step(e);
         fieldSprinkler.step(e);
         crow.step(e);
         thePot.step(e);
@@ -2367,6 +2383,7 @@ export default {
         weispel: pen,
         moestuin,
         veldsproeier: fieldSprinkler,
+        modderstappen: mudSteps,
         boerenschuur: theBarn,
         vogelverschrikker: crow,
         soeppan: thePot,

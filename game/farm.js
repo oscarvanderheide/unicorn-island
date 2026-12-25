@@ -34,11 +34,8 @@ const box = (w, h, d, col) => mesh(new THREE.BoxGeometry(w, h, d), col),
 // a pale pip standing in it looked like an egg (Oscar: "not sure we even need white dots")
 const HOLE = slab(blob(0, 0, 0.13, 0.09, 543, 12, 0.1), 0.004, 0.004, null, null).geometry;
 
-// in a whole field (`field`): the hole and the ring of loose earth round it, larger, so they show on the ridges from afar;
-// and what a finger finds of it
-const PIT = slab(blob(0, 0, 0.16, 0.115, 543, 14, 0.1), 0.004, 0.004, null, null).geometry,
-  HEAP = slab(blob(0, 0, 0.25, 0.185, 547, 16, 0.14), 0.004, 0.012, null, null).geometry,
-  TOUCH = new THREE.PlaneGeometry(0.6, 0.5).rotateX(-Math.PI / 2),
+// what a finger finds of a hole in a whole field (`field`)
+const TOUCH = new THREE.PlaneGeometry(0.6, 0.5).rotateX(-Math.PI / 2),
   UNSEEN = new THREE.MeshBasicMaterial({ visible: false });
 
 let wellTex = null;
@@ -293,10 +290,73 @@ export function cardOf(kind) {
   return m;
 }
 
+/** a whole field's holes, larger than a bed's so they show on the ridges from afar. spots: [{ lies: [x, z] }], soil(x, z): the
+ *  drawn soil's height. show(i, on): hole `i` there, or smooth soil. `at`: every point of the drawing (for the test) */
+function fieldHoles(S, spots, soil) {
+  const N = 24,
+    EDGE = blob(0, 0, 0.25, 0.185, 547, N, 0.09),
+    // the rings from the outside in: [how far out, how high over the soil, light earth or the dark hole]
+    RINGS = [
+      [1, 0.01, 0],
+      [0.88, 0.024, 0],
+      [0.74, 0.028, 0],
+      [0.62, 0.022, 0],
+      [0.62, 0.022, 1],
+      [0.4, 0.016, 1],
+      [0.2, 0.016, 1],
+      [0.02, 0.016, 1]
+    ],
+    EACH = N * RINGS.length,
+    COLS = ['#c39a6b', '#543520'].map(q => new THREE.Color(q)),
+    pos = new Float32Array(spots.length * EACH * 3),
+    col = [],
+    idx = [];
+  spots.forEach(({ lies: [hx, hz] }, i) => {
+    const size = 0.94 + 0.12 * Math.abs(Math.sin(i * 5.3));
+    RINGS.forEach(([out, up, k], r) =>
+      EDGE.forEach(([ex, ez], n) => {
+        const x = hx + ex * out * size,
+          z = hz + ez * out * size,
+          v = i * EACH + r * N + n,
+          w = i * EACH + r * N + ((n + 1) % N);
+        pos.set([x, soil(x, z) + up, z], v * 3);
+        col.push(COLS[k].r, COLS[k].g, COLS[k].b);
+        if (r < RINGS.length - 1 && RINGS[r + 1][0] !== out) idx.push(v, v + N, w, w, v + N, w + N);
+      })
+    );
+  });
+  const geo = new THREE.BufferGeometry(),
+    at = pos.slice();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: at.length / 3 }, (_, v) => [at[v * 3], -at[v * 3 + 2]]).flat(), 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const mat = paper('#ffffff').clone();
+  mat.vertexColors = true;
+  mat.userData = {};
+  const m = new THREE.Mesh(geo, mat);
+  m.receiveShadow = true;
+  m.frustumCulled = false;
+  m.userData.live = m.userData.walkIn = true;
+  S.root.add(m);
+  return {
+    at,
+    idx,
+    show(i, on) {
+      const from = i * EACH * 3,
+        to = from + EACH * 3;
+      // (a hole that is not there: all its points in one)
+      for (let k = from; k < to; k++) pos[k] = at[on ? k : from + ((k - from) % 3)];
+      geo.attributes.position.needsUpdate = true;
+    }
+  };
+}
+
 // (o.bloom: a card field of flowers (bloomcards.js, with a bouquet): the rows grow flowers, picked into her bouquet, in
 // place of vegetables: the village's flower garden. o.tag: a second garden's figures get names of their own)
 // (o.field: a whole field in place of a bed, the meadow's. { grown, sprouts: [[row, how far along it 0..1], ...] what stands
-// there at the start, slope(x, z): how the ground tilts, [along x, along z], pours: how many a full can gives, busy(): her
+// there at the start, soil(x, z): how high the drawn soil lies, pours: how many a full can gives, busy(): her
 // hands hold something else that waters }. `xs` is then a list per row. A pour also reaches the hole on either side, `wet`
 // lets anything else water it, and the holes are one drawing)
 export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = null, bloom = null, tag = '', xs = null, bed = true, ripe = 0, lie = null, field = null }) {
@@ -429,42 +489,19 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
         sp.kind = KINDS[n ? 0 : 2];
         sp.stage = Math.abs(Math.sin(px * 7.3 + n * 2.1)) < ripe ? 2 : 1;
       }
-      if (field) {
-        const [sx, sz] = field.slope(rx + px, rz + dz);
-        sp.lies = [rx + px, sp.y, rz + dz, sx, sz];
-      } else sp.show();
+      if (field) sp.lies = [rx + px, rz + dz];
+      else sp.show();
       S.tap(sg, () => tapSpot(sp));
       row.spots.push(sp);
       spots.push(sp);
     }
     return row;
   });
-  // the field's holes: a ring of loose earth thrown up round a dark hole, lying as the hill lies. Two draws for all of them
-  const holes = field
-    ? [
-        [HEAP, '#c39a6b', 0.024],
-        [PIT, '#543520', 0.036]
-      ].map(([geo, col, up]) => {
-        const m = new THREE.InstancedMesh(geo, paper(col), spots.length);
-        m.receiveShadow = true;
-        m.frustumCulled = false;
-        m.userData.live = true;
-        S.root.add(m);
-        return { m, up };
-      })
-    : [];
-  const AS = new THREE.Object3D();
+  // the field's holes: a ring of loose earth thrown up round a dark hole. They are one drawing, and every point of it takes
+  // the height of the soil right under it, so a hole bends with its ridge and with the hill
+  const holes = field && fieldHoles(S, spots, field.soil);
   function drawHole(sp, on) {
-    const [hx, hy, hz, sx, sz] = sp.lies,
-      i = spots.indexOf(sp);
-    for (const { m, up } of holes) {
-      AS.position.set(hx, hy + up, hz);
-      AS.rotation.set(Math.atan(sz), 0, -Math.atan(sx));
-      AS.scale.setScalar(on ? 0.94 + 0.12 * Math.abs(Math.sin(i * 5.3)) : 0.0001);
-      AS.updateMatrix();
-      m.setMatrixAt(i, AS.matrix);
-      m.instanceMatrix.needsUpdate = true;
-    }
+    holes.show(spots.indexOf(sp), on);
   }
   if (field) {
     [field.sprouts, field.grown].forEach((list, k) =>
@@ -775,6 +812,27 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       girl.poseName = null;
       S.hands.free(me);
       return kind;
+    },
+    /** (for tests) the field's holes: how far each point of their drawing, and points between, lie over the drawn soil */
+    holesOver() {
+      const { at, idx } = holes,
+        out = [];
+      for (let t = 0; t < idx.length; t += 3)
+        for (const [a, b] of [
+          [1, 0],
+          [0, 1],
+          [0, 0],
+          [0.33, 0.33],
+          [0.5, 0.5],
+          [0.5, 0],
+          [0, 0.5]
+        ]) {
+          const [x, y, z] = [0, 1, 2].map(
+            q => at[idx[t] * 3 + q] * a + at[idx[t + 1] * 3 + q] * b + at[idx[t + 2] * 3 + q] * (1 - a - b)
+          );
+          out.push(y - field.soil(x, z));
+        }
+      return { n: out.length, min: out.reduce((a, b) => Math.min(a, b)), max: out.reduce((a, b) => Math.max(a, b)), plants: spots.map(q => q.y - field.soil(...q.lies)) };
     },
     /** (for tests) as a tap on hole `i` */
     tapAt: i => tapSpot(spots[i]),

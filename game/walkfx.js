@@ -851,7 +851,8 @@ export function fireflies(S, homes, n = 5) {
 }
 
 /** footprints. o: { on(x, z): may a print lie here (the set's measure), col: the print's colour, ground: the colour it
- *  fades to, life: seconds before it is gone, deep: bigger, sunk prints (snow), max, walker: only this figure, lift: above grass } */
+ *  fades to, life: seconds before it is gone, deep: bigger, sunk prints (snow), max, walker: only this figure, lift: above grass,
+ *  muddy: { in(x, z), steps }: only who comes out of the mud leaves prints, each fainter than the last, and none in it } */
 export function prints(S, o) {
   const MAX = o.max || 220,
     life = o.life || 30,
@@ -898,16 +899,19 @@ export function prints(S, o) {
     o3 = new THREE.Object3D();
   const lists = [[], []],
     last = new Map();
+  // (how many muddy steps each still has in its feet)
+  const mud = new Map();
   let made = 0;
-  const put = (list, x, y, z, a, side) => {
+  const put = (list, x, y, z, a, side, dry = 0) => {
     if (list.length >= MAX) list.shift();
-    list.push({ x, y, z, a, side, age: 0, color: o.tint?.() ?? col });
+    list.push({ x, y, z, a, side, dry, age: 0, color: o.tint?.() ?? col });
     made++;
   };
   let dirty = false;
   return {
     // (a set may say where a print is no longer: dug up, or under a heap of sand)
     gone: null,
+    list: () => lists.flat().map(p => ({ x: p.x, z: p.z, dry: p.dry })),
     state: () => ({ feet: lists[0].length, hooves: lists[1].length, made }),
     step({ dt }) {
       dt = Math.min(dt, 0.05);
@@ -942,8 +946,20 @@ export function prints(S, o) {
         const px = x + Math.cos(a) * side * w,
           pz = z - Math.sin(a) * side * w,
           h = S.heightAt(px, pz);
+        let dry = 0;
+        if (o.muddy) {
+          if (o.muddy.in(px - ox, pz - oz)) {
+            mud.set(f, o.muddy.steps);
+            continue;
+          }
+          const left = mud.get(f) || 0;
+          if (!left) continue;
+          mud.set(f, left - 1);
+          dry = 1 - left / o.muddy.steps;
+        }
         if (h === null || !o.on(px - ox, pz - oz)) continue;
-        put(lists[uni ? 1 : 0], px, h + (o.lift ?? 0.004), pz, a, side);
+        // (in the saddle it is her unicorn that gets muddy)
+        put(lists[uni || (o.muddy && f === S.girl && S.riding?.()) ? 1 : 0], px, h + (o.lift ?? 0.004), pz, a, side, dry);
         dirty = true;
       }
       // they fade, slowly, into the ground's own colour
@@ -962,10 +978,12 @@ export function prints(S, o) {
         const list = lists[k];
         im.count = list.length;
         list.forEach((p, i) => {
-          const fade = Math.max(0, (p.age - life * 0.6) / (life * 0.4));
+          const old = Math.max(0, (p.age - life * 0.6) / (life * 0.4)),
+            fade = old + (1 - old) * p.dry * 0.75;
           o3.position.set(p.x, p.y, p.z);
           o3.rotation.set(0, p.a, 0);
-          o3.scale.setScalar(deep ? 1.7 : 1.35);
+          // (mud goes by wearing away as well: not all the ground it lies on has one colour)
+          o3.scale.setScalar((deep ? 1.7 : 1.35) * (o.muddy ? Math.max(0.01, 1.25 - p.dry * 0.4) * (1 - old) : 1));
           o3.updateMatrix();
           im.setMatrixAt(i, o3.matrix);
           c.copy(p.color).lerp(ground, fade);
