@@ -181,6 +181,7 @@ export function cakeFeast(S, o) {
         s.from = o.spots[i];
         s.t0 = t;
         s.f.face = c.in;
+        s.f.with = c.f;
         // (one bite of the third stays, for the piglet)
         if (i < 2 || o.cakes()[2].bites < 4) o.bite(i);
         sfx.click();

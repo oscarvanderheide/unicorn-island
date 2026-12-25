@@ -1,7 +1,7 @@
 // The long table in the meadow's farmyard, with three cake stands on it. The baker thinks of three cakes. What she bakes at
 // the farmhouse door (bakeui.js) stays there, to be eaten bite by bite; a tap on the table, and she fetches one and sets it on
 // a stand. With the third the whole farm comes and eats them (cakefeast.js), and the stands are empty for three new ones.
-// In the evening, and while the storm lasts, the third cake waits for the morning, until she is near the table again.
+// In the evening, and while the storm lasts, the third cake waits for the morning, until she taps them.
 import { THREE, paper, slab } from './kit.js';
 import { bubbleOver } from './bubble.js';
 import { drawCake } from './bakeui.js';
@@ -104,6 +104,9 @@ export function yardFeast(S, o) {
       S.save();
       wish.hide();
       since = 0;
+      // (the table's card is in her hands for a frame, not on its way there)
+      p.f.g.visible = false;
+      fresh = true;
     }
   });
   const feast = cakeFeast(S, {
@@ -130,7 +133,8 @@ export function yardFeast(S, o) {
   const wish = bubbleOver(S, 'bakker-denkt', WISH, 0, 1.25),
     bk = o.baker.f;
   let near = false,
-    since = 0;
+    since = 0,
+    fresh = false; // she has just set one down
   const ponder = () => wish.show(5, bk, bk.H * 0.7, -1);
   // (his own jokes, folk.js: the cloud goes, his buns fly there)
   const his = bk.onTap;
@@ -138,9 +142,17 @@ export function yardFeast(S, o) {
     wish.hide();
     return his(...a);
   };
+  const begin = () => {
+    since = 0;
+    fresh = false;
+    wish.hide();
+    feast.start();
+  };
   // a tap on the table, or on what stands there: the next cake comes to it. With none baked he thinks of them
   const tapTable = f => {
     if (S.playing() || o.bake.bring()) return;
+    // (three that waited for the morning: a tap, and the feast begins)
+    if (has() === N && o.may()) return begin();
     if (f) {
       f.hopV = 1.0;
       sfx.click();
@@ -164,6 +176,7 @@ export function yardFeast(S, o) {
       feast.step(dt);
       for (const p of stands) {
         if (p.k >= 1) continue;
+        p.f.g.visible = true;
         // out of her hands onto its stand
         p.k = Math.min(1, p.k + dt / 0.4);
         const [x, y, z] = p.at,
@@ -180,13 +193,10 @@ export function yardFeast(S, o) {
       }
       const d = Math.hypot(girl.x - wx, girl.z - wz),
         idle = !S.playing() && !o.bake.held();
-      // the third stands there: a breath, and it begins (or in the morning, when she is near)
-      since = has() === N && idle && d < 5 && o.may() && stands.every(p => p.k >= 1) ? since + dt : 0;
-      if (since > 1.2) {
-        since = 0;
-        wish.hide();
-        feast.start();
-      }
+      // she has set down the third: a breath, and it begins. In the evening and in the storm it waits until she taps it
+      if (d > 5 || !o.may()) fresh = false;
+      since = fresh && has() === N && idle && o.may() && stands.every(p => p.k >= 1) ? since + dt : 0;
+      if (since > 1.2) begin();
       const db = Math.hypot(girl.x - bk.x, girl.z - bk.z);
       if (!S.gear.picnic && !has() && idle && db < 3.2) {
         if (!near) ponder();

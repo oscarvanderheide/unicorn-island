@@ -26,6 +26,25 @@ export default async function (t) {
   await t.ev(`__p.placeAt(${26.4 + O[0]}, ${-10.4 + O[1]})`);
   await t.sleep(1500);
   await t.shot('tmp-shots/feast-0empty.png');
+  if (process.env.WAIT) {
+    // three that waited (as after a night, or opened again): nothing by itself, a tap and it begins
+    const c = { layers: [0], icing: 1, tops: [], seed: 3 };
+    await t.ev(`__p.gear({ cakes: ${JSON.stringify([c, c, c])} }); 1`);
+    ok(await until(`__p.toy('picknick').cakes === 3`, 5), 'three stand there');
+    await t.sleep(1500);
+    ok(await t.ev(`!__p.info().playing`), 'nothing by itself');
+    await t.ev(`__p.tap('tafel')`);
+    ok(await until(`__p.toy('picknick').phase === 'walk'`, 10), 'a tap: the feast');
+    await until(`__p.toy('picknick').t > 1.4`, 10);
+    await t.shot('tmp-shots/feast-2walk.png');
+    ok(await until(`__p.toy('picknick').phase === 'eat'`, 30), 'they eat');
+    await t.shot('tmp-shots/feast-eat0.png');
+    ok(await until(`__p.toy('picknick').feasts === 1 && __p.toy('picknick').cakes === 0`, 40), 'over, the stands empty');
+    await until(`!__p.info().playing`, 5);
+    await t.sleep(2500);
+    await t.shot('tmp-shots/feast-9after.png');
+    return console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 5)));
+  }
   for (let round = 0; round < (process.env.AGAIN ? 2 : 1); round++) {
     await t.ev(`[[[0, 2], 0], [[1], 1], [[2, 1, 0], 2]].forEach(a => __p.toyDo('bakkerij', 'bakeOne', ...a)); 1`);
     await t.sleep(500);
