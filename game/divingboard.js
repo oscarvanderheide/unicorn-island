@@ -95,6 +95,9 @@ export function divingBoard(S, o) {
     plat.add(box(2 * JW + 0.08, rise, run - 0.01, 0, h - rise / 2, z + run / 2, WOOD));
     rectFloor(h, -JW, z, JW, z + run);
   }
+  // (the stand under the board's foot and the board over the planks are walked on, not through: before the platform's
+  // floor, since the first floor that holds a spot wins)
+  rectFloor(BOARD_Y - 0.03, BASE - 0.4, bz - 0.2, PW, bz + 0.2);
   rectFloor(landing, -PW, PL0, PW, PL1);
   // posts down into the water: along the jetty every other plank pair, at the platform's four corners (taller there, so
   // the rail posts show)
@@ -156,7 +159,8 @@ export function divingBoard(S, o) {
   ladderHit.position.set(0, (landing + top) / 2 + 0.2, LZ);
   ladder.add(ladderHit);
   // the stand the board rests on, and the board: a pivot at its base, so it can bend
-  g.add(box(0.7, 0.14, 0.4, BASE - 0.05, landing + 0.07, bz, POST));
+  // (no higher than the board's underside: two faces in one place flickered)
+  g.add(box(0.7, 0.08, 0.4, BASE - 0.05, landing + 0.04, bz, POST));
   const pivot = new THREE.Group();
   pivot.position.set(BASE, BOARD_Y - 0.035, bz);
   g.add(pivot);
@@ -194,6 +198,11 @@ export function divingBoard(S, o) {
     from = [0, 0],
     ufrom = [0, 0, 0];
   const [ox, oz] = W([0, 0]); // (the set's origin in the world: the set's measure plus this is hers)
+  /** her feet on what is under them: the planks, the stand, and the board, which bends down towards its tip */
+  const standOn = () => {
+    const s = Q(girl.x - ox, girl.z - oz)[0] - BASE;
+    girl.y = landing + (BOARD_Y - landing) * clamp((s + 0.6) / 0.2, 0, 1) - Math.max(0, s) * Math.sin(dip);
+  };
   const film = () => mode === 'bounce' || mode === 'fly' || mode === 'in';
   // (low and close, from where the arc shows against the sea)
   const SHOT = {
@@ -286,6 +295,7 @@ export function divingBoard(S, o) {
         girl.dirX = b[0] - a[0];
         girl.dirZ = b[1] - a[1];
         dip = 0.05 * Math.max(0, (k - 0.3) / 0.7);
+        standOn();
         if (k >= 1) {
           mode = 'bounce';
           t = 0;
@@ -302,6 +312,7 @@ export function divingBoard(S, o) {
         girl.poseName = up > 0.55 && power ? 'up' : null;
         // (her feet on it, the board gives: the harder she comes down the more)
         dip = 0.04 + (1 - Math.min(1, up * 2.5)) * (0.05 + power * 0.025 + (armed ? 0.02 : 0));
+        standOn();
         if (t >= T) {
           t -= T;
           boings++;

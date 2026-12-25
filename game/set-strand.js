@@ -495,6 +495,17 @@ export default {
       [XT + 0.9, ZC + 0.84]
     ])
       post(x, z, 0.9, H_VIEW + 0.5);
+    // (the rope goes on round the platforms, from post to post, as it does beside the steps)
+    const level = (x0, z0, x1, z1, h) => {
+      const rope = new THREE.Mesh(
+        new THREE.BoxGeometry(Math.max(x1 - x0, 0.035), 0.035, Math.max(z1 - z0, 0.035)),
+        P('#e9dcc0')
+      );
+      rope.position.set((x0 + x1) / 2, h + 0.47, (z0 + z1) / 2);
+      root.add(rope);
+    };
+    level(XT - 0.9, ZC, XT - 0.9, ZC + 0.84, H_VIEW);
+    level(XT - 0.9, ZC + 0.84, XT + 0.9, ZC + 0.84, H_VIEW);
     // on along the crossing, nearly level, to the lookout; and from there down onto the beach
     const crossing = stair(XT + 0.9, crest - 0.8, H_VIEW, H_LOOK, 'x', ZC, 0.6);
     // The way on goes left out of the ocean view, and the girls may not see that (Oscar, 2026-12-24). When she has looked at the sea
@@ -565,6 +576,7 @@ export default {
     for (const z of [ZC - 0.84, ZC + 0.84]) {
       S.wall(crest, z, 0.8, 0.05);
       for (const x of [crest - 0.75, crest, crest + 0.75]) post(x, z, 0.9, H_LOOK + 0.5);
+      level(crest - 0.75, z, crest + 0.75, z, H_LOOK);
     }
 
     // the long way round by the jetty: further than she looks for a way by herself
