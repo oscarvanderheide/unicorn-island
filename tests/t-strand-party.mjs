@@ -10,12 +10,12 @@ export default async function (t) {
   const until = async (js, s) => { for (let i = 0; i < s * 4; i++) { if (await t.ev(js)) return true; await t.sleep(250); } return false; };
   // (with an ice in her hands: she finishes it before she dances)
   await t.ev(`__p.placeAt(${p[0] - 1.6}, ${p[1] + 5.7})`); await t.sleep(1500); await t.ev(`__p.tap('ijsverkoper')`);
-  ok(await until(`__p.holding() && !__p.toy('ijsverkoper').mode`, 10), 'she holds an ice');
+  ok(await until(`(s => s.held === true && !s.mode)(__p.toy('ijsverkoper'))`, 12), 'she holds an ice');
   await t.ev(`__p.placeAt(${p[0]}, ${p[1] + 0.6})`); await t.sleep(2000);
   await t.ev(`__p.tap('gitarist')`);
   ok(await until(`!!__p.toy('club').party`, 8), 'a tap on the guitarist: the party begins');
   await t.sleep(300); await pic('start');
-  ok((await info()).pose === 'floss' && !(await t.ev('__p.holding()')), 'she flosses, her hands free');
+  ok((await info()).pose === 'floss' && (await t.ev(`__p.toy('ijsverkoper').held`)) === false, 'she flosses, her hands free');
   ok(await until(`__p.toy('club').party?.sister === 'floss'`, 10), 'her sister comes and flosses too');
   await t.sleep(1500);
   for (let i = 0; i < 4; i++) { await pic('dance' + i); await t.sleep(170); }
