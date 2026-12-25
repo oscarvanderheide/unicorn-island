@@ -1,4 +1,4 @@
-// The meadow's rabbit hill: a smooth green hump with two holes in it on the south lawn, where the rabbits live. She can walk
+// The meadow's rabbit hill: a smooth green hump with two holes in it on the farm's west lawn, where the rabbits live. She can walk
 // all over it. They are too small for tricks to be seen, so they only do what reads from far off: somebody comes near (or
 // taps one) and it runs, in little hops round whatever is in the way, and sits again once it is left alone. Now and then one
 // runs into a hole instead and comes out of the other one. Walk over a hole whoever is down there pops up under her.
@@ -7,7 +7,7 @@ import { ANIMALS2 } from './animals2.js';
 import { movers } from './walkfx.js';
 
 /** where the hill lies (the set's measure), how far it reaches and how high it is */
-export const HILL = { x: 28.6, z: 5.0, rx: 2.5, rz: 1.8, h: 0.9 };
+export const HILL = { x: 17.6, z: 5.2, rx: 2.5, rz: 1.8, h: 0.9 };
 
 /** how much the hill lifts the ground at (x, z), the set's measure. Level at its foot and on its top: no edge to see */
 export function hillRise(x, z) {
@@ -27,8 +27,8 @@ const HOMES = [
   [0.98, 0.72],
   [-1.02, 0.16]
 ];
-/** how far round the hill's middle they run: short of the stream and the flute player */
-const ROAM = { x: 4.5, z: 3.3 };
+/** how far round the hill's middle they run: short of the way to the beach and the flute player */
+const ROAM = { x: 4.1, z: 3.1 };
 const SHY = 1.5,
   SPEED = 3.2,
   HOP = 0.6;

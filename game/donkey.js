@@ -334,7 +334,7 @@ export function donkey(S, o) {
         // (over the top it goes, however tired it gets)
         if (x < HILL.x + 0.3 && x > HILL.x - 2 && vx < 0.7) roll.shove(0.75, mid);
         else if (vx > 0.2 && x < HILL.x + 2.2) roll.shove(vx, mid);
-        // (and not on into the stream)
+        // (and not on over the way to the beach)
         else if (x > HILL.x + 2.6 && vx > 0.6) roll.shove(vx * (1 - 8 * dt), 0);
         if (!roll.moving() && t > 0.5) to('fetch');
         return;

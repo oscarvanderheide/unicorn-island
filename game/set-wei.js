@@ -315,14 +315,18 @@ export default {
     // where it meets the flat ground again. Worked out once on a grid (the set's measure) and read back between its points
     const PADS = [
       [27.4, -13.8, 9.6, 11.6], // the farmyard: house, barn, cowshed and the long table, level
-      [12.1, 3.5, 1.4, 2.6], // the trampoline
-      [13.6, 9.3, 1.9, 2.9], // the tumble bar
+      [26.2, 3.6, 1.4, 2.6], // the trampoline
+      [32.8, 3.3, 1.9, 2.9], // the tumble bar
+      [29.0, 10.4, 3.4, 5.2], // the vault's run-up, box and straw
       [35.5, -5.7, 2.2, 3.0] // level mud wallow
     ];
-    // the play lawn's south end: the tumble bar on its worn patch, across from the trampoline (tumblebar.js)
-    const BARS = [13.6, 9.3],
-      BARSOIL = blob(BARS[0], BARS[1], 2.0, 1.2, 477, 40, 0.09);
-    const PLAYFIELD = blob(14.4, 6.6, 4.2, 4.6, 471, 48, 0.05);
+    // the play lawn (east of the way to the beach): the trampoline and the tumble bar at the back, the bar on its worn patch
+    // (tumblebar.js); the football before them; the vault in front (vault.js)
+    const BARS = [32.8, 3.3],
+      BARSOIL = blob(BARS[0], BARS[1], 2.0, 1.2, 477, 40, 0.09),
+      // (and the donkey's: it stands at its bale all day)
+      DONKEYSOIL = blob(12.5, 5.6, 1.9, 1.0, 479, 40, 0.1);
+    const PLAYFIELD = blob(29.4, 6.9, 6.3, 5.4, 471, 48, 0.05);
     const swell = (x, z) =>
       0.72 +
       0.14 * Math.sin(0.55 * x + 0.3) * Math.cos(0.5 * z) -
@@ -699,7 +703,7 @@ export default {
           ],
           0.54
         ],
-        [[[22.2, -1.5], [21.5, 0.6], [20.3, 3.6], [19.6, 6.6], onBeach, toBeach], 0.8]
+        [[[22.2, -1.5], [22.5, 0.8], [23.1, 3.6], [22.8, 6.4], [21.1, 8.7], onBeach, toBeach], 0.8]
       ],
       GORGE_TRACK = [
         [35.6, -0.8],
@@ -778,6 +782,7 @@ export default {
           if (inPoly(PLAYFIELD, x, z))
             c.lerp(MOWN[Math.floor((x + z * 0.25 + 100) / 1.2) % 2], ss(edgeDist(PLAYFIELD, x, z) / 0.25));
           if (inPoly(BARSOIL, x, z)) c.lerp(WORN, 0.95 * ss(edgeDist(BARSOIL, x, z) / 0.35));
+          if (inPoly(DONKEYSOIL, x, z)) c.lerp(WORN, 0.8 * ss(edgeDist(DONKEYSOIL, x, z) / 0.4));
           c.lerp(WORN, t * 0.9);
           // (the rabbits' hill: lighter the higher, a darker ring round its foot, so it reads from above)
           const up = hillRise(x, z) / HILL.h;
@@ -1137,12 +1142,12 @@ export default {
       soil = (x, z) => acre.userData.soil(x, z) ?? G(x, z);
     root.add(acre);
     const stepFieldFolk = fieldFolk(S, G);
-    const TRAMP = [12.1, 3.5];
+    const TRAMP = [26.2, 3.6];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
     const bars = tumbleBar(S, BARS[0], G(...BARS), BARS[1]);
     const // the balloon beside the trampoline, on the farm's south lawn, by the shore so it hides nobody behind it (Oscar,
       // 2026-12-22: "the hot air balloon should go to the area where the trampoline is"; it stood by the tarn)
-      BALLOON = [17.0, 8.5],
+      BALLOON = [17.0, 9.6],
       theBalloon = { step() {}, state: () => ({}) },
       bunch = bouquet(S);
     // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
@@ -1159,10 +1164,10 @@ export default {
       bunch
     );
     const TABLE = [28.0, -12.6];
-    // the farm's donkey, by the big round bale between the way to the beach and the rabbits' hill (donkey.js; the bale is
+    // the farm's donkey, by the big round bale between the hedge and the rabbits' hill (donkey.js; the bale is
     // hide and seek's, which comes when the set is built)
     const ezel = donkey(S, {
-      bale: () => S.myFigures().find(f => f.roll && f.seeking && Math.hypot(f.x - 67.0, f.z - 6.9) < 1),
+      bale: () => S.myFigures().find(f => f.roll && f.seeking && Math.hypot(f.x - 57.4, f.z - 6.74) < 1),
       busy: () => ezelkind.playing()
     });
     // and its foal, in the grass before it, who plays with her baby unicorn (foal.js)
@@ -1174,9 +1179,9 @@ export default {
     const folk = {
       bakker: baker(S, 23.95, -13.2, -1), // (at the long table's end)
       schilder: painter(S, 54.35, -11.95), // halfway up the mountain, on the second ledge's west end
-      fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, 33.2, 7.8, {
-        // (on the south lawn, past the rabbits: when he plays, the animals come out of the pasture and down to him)
-        rim: [32.2, 8.3, 2.0, 1.4],
+      fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, 17.0, 10.3, {
+        // (on the west lawn, south of the rabbits: when he plays, the animals come out of the pasture, over the way and down to him)
+        rim: [16.0, 10.7, 2.0, 1.2],
         sound: () => S.sfx.song('jacques', 'flute'),
         play: [0, 1],
         rest: 2,
@@ -2523,7 +2528,7 @@ export default {
         landing: [-13.7, 2.55],
         corn: CLEAR,
         farmer: [15.7, -2.6], // (before the field, where the way up from the lane ends)
-        football: [17.6, 6.5],
+        football: [29.3, 8.0],
         cross: [6.0, 0.4], // (the ewe's patch)
         gap: [GATE[0] - 2.9, GATE[1] + 0.2], // (before the ewe at the gate, on the patch's side)
         ridge: [GATE[0] + 2.0, GATE[1] - 0.1], // (inside the gate: the farm's first view)
@@ -2532,6 +2537,7 @@ export default {
         bakery: [HOUSE[0], HOUSE[1] + 2.0],
         hay: [HAY[0] + 1.3, HAY[1] + 0.5],
         trampoline: [TRAMP[0], TRAMP[1] + 1.7],
+        donkey: [13.2, 7.4],
         cows: [28.6, -1.6],
         south: [19.5, 9.1],
         jetty: [6.3, 6.4],

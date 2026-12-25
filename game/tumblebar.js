@@ -459,7 +459,7 @@ export function tumbleBar(S, x, y, z) {
   const sisCome = () => {
     sis.leave = false;
     if (mine(S, sis) && sis.mode) return;
-    if (!come(S, sis, [wx + 4.8, wz - 0.6])) return;
+    if (!come(S, sis, [wx - 4.8, wz - 0.6])) return;
     sis.mode = 'komt';
   };
   const stepSis = dt => {

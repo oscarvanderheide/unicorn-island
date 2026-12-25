@@ -25,7 +25,7 @@ export default async function (t) {
   if (only !== 'play') {
     if (only !== 'tap') await t.go(`${base}?test&set=wei`), await ready();
     await t.ev(`__p.toyDo('ezelveulen', 'alone'); 1`);
-    await put(23, 8.8);
+    await put(13.6, 9.2);
     await t.sleep(1500);
     await shot('0');
     for (const [n, at] of [['kick', [1.3, 2.2]], ['zoom', [1.5, 2.4]], ['drink', [2.5]]]) {
@@ -44,7 +44,7 @@ export default async function (t) {
     await ready();
     if (one) await t.ev(`__p.gear({ foalFriend: true }); __p.toyDo('ezelveulen', 'next', ${+one}); 1`);
     for (let i = +one || 0; i < (+process.env.TO || 3); i++) {
-      await put(23, 8.8);
+      await put(13.6, 9.2);
       ok(await until(`${F}.mode === 'hello' || ${F}.mode === 'play'`, 15), 'they begin ' + (await st()));
       if (!one && i === 0) {
         await until(`${F}.pose === 'sniff2'`, 15);
@@ -68,7 +68,7 @@ export default async function (t) {
       }
       ok(await until(`${F}.mode === null && ${D}.mode === null && ${D}.home`, 40), g + ' is over ' + (await st()));
       if (one) break;
-      await put(10, 1);
+      await put(34, 9);
       await t.sleep(1500);
     }
     const i = await t.ev('__p.info()');

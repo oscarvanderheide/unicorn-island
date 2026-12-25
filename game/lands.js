@@ -344,10 +344,11 @@ export function weiLand() {
       [38.9, 5.5],
       [37.9, 5.4],
       [37.0, 6.7],
-      [35.6, 8.9],
-      [31.0, 10.8],
-      [26.4, 11.5],
-      [22.4, 11.6],
+      [35.8, 10.0],
+      // (the play lawn's south side two steps further out: room for the vault before the football)
+      [32.4, 13.0],
+      [27.4, 13.8],
+      [22.8, 12.3],
       [19.5, 11.45], // (where the beach's bridge leaves)
       [17.0, 12.2],
       // (the south-west corner a step further out: the balloon stands here beside the trampoline, Oscar 2026-12-22: "make

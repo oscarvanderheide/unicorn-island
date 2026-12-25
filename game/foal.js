@@ -17,10 +17,10 @@ import { go } from './farm-jokes.js';
 
 const GRASS = ['#cfd66a', '#b9c25a', '#e6e08a'],
   PETALS = ['#f4a6c4', '#f8dde4', '#e98f8f'],
-  HOME = [20.65, 7.0],
-  BED = [21.45, 6.2],
+  HOME = [11.1, 6.9],
+  BED = [11.9, 6.1],
   // round its mother and her bale
-  RING = { x: 22.2, z: 5.5, rx: 2.35, rz: 1.6 };
+  RING = { x: 12.6, z: 5.35, rx: 2.35, rz: 1.6 };
 
 /** o: { mother: donkey.js, may: () => may they play now } */
 export function foal(S, o) {
@@ -262,7 +262,7 @@ export function foal(S, o) {
   /** the middle of a bit of open lawn where she does not stand just now */
   const lawn = () => {
     const far = ([x, z]) => Math.hypot(girl.x - x, girl.z - z),
-      list = [W(25.0, 7.5), W(22.4, 7.5), W(25.4, 8.4)];
+      list = [W(14.4, 7.8), W(12.0, 7.9), W(18.9, 8.5)];
     return list.find(p => far(p) > 2.2) || list.sort((p, q) => far(q) - far(p))[0];
   };
   const hello = () => {
@@ -368,7 +368,7 @@ export function foal(S, o) {
           return t > 2 && bale && mother.state().mode !== 'watch';
         },
         // (down again, out of the mother's way)
-        dt => walkBoth(W(24.0, 7.6), W(25.2, 7.5), 2.8, dt)
+        dt => walkBoth(W(13.2, 7.6), W(14.4, 7.5), 2.8, dt)
       ]);
     },
     roll() {
@@ -500,7 +500,7 @@ export function foal(S, o) {
         return true;
       };
       return steps([
-        dt => walkBoth(W(25.5, 6.9), W(24.7, 6.3), 2.8, dt),
+        dt => walkBoth(W(14.6, 7.1), W(13.8, 6.6), 2.8, dt),
         dt => {
           // off! the foal in front
           shown = pose = null;

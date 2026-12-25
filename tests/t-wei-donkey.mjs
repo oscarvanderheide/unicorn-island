@@ -21,7 +21,7 @@ export default async function (t) {
   await t.sleep(3500);
   await until(`!!window.__p && __p.info().set === 'wei'`, 20);
   await t.sleep(1000);
-  await t.ev(`__p.placeAt(${23.6 + 44.15}, ${7.4 + 1.53})`);
+  await t.ev(`__p.placeAt(${14.2 + 44.15}, ${8.4 + 1.53})`);
   await t.sleep(1500);
   await t.shot('tmp-shots/donkey-0.png');
   const shot = (m, s, n) =>
