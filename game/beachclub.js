@@ -301,15 +301,22 @@ export function beachClub(S, guitar) {
   }
   const bar = place('strandbar', canopy, 0, -6.8);
   const { girl, sfx } = S,
-    COUNTER_Y = 0.75,
     glass = place('strandglas', GLASS_CARD, 0.1, -6.68),
-    rest = [glass.x, COUNTER_Y, glass.z];
+    // its place between the other glasses, on the counter as that is drawn: the sand the bar stands on lies lower than 0, and the bar
+    // turns a little after the camera, so never a height or a place typed by hand
+    rest = () => {
+      bar.g.updateMatrixWorld(true);
+      return bar.point([290, 180], 0.06).toArray();
+    };
   const put = ([x, y, z]) => {
     glass.x = x;
     glass.z = z;
     glass.floatY = glass.y = y;
   };
-  put(rest);
+  put(rest());
+  // (the way round the others on the counter are drawn)
+  glass.face = 1;
+  let held = rest(); // (where her hands had it last: from there it goes back)
   const ease = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
   let sip = -1,
     drinks = 0;
@@ -325,12 +332,13 @@ export function beachClub(S, guitar) {
       girl.face = 1;
       girl.poseName = sip < 2.3 ? 'hold' : null;
       const h = S.hand(),
-        hand = [h.x + 0.05, h.y - 0.22, h.z + 0.05],
+        hand = sip < 2.3 ? (held = [h.x + 0.05, h.y - 0.22, h.z + 0.05]) : held,
+        there = rest(),
         // (over to her, and back onto the counter)
         k = sip < 1.5 ? ease((sip - 0.15) / 0.55) : 1 - ease((sip - 2.3) / 0.5),
         // (up to her mouth, twice)
         up = sip > 0.95 && sip < 2.15 ? Math.max(0, Math.sin(((sip - 0.95) / 0.6) * Math.PI)) : 0;
-      put(rest.map((v, i) => v + (hand[i] - v) * k));
+      put(there.map((v, i) => v + (hand[i] - v) * k));
       // (a little arc on the way over, and up to her mouth)
       glass.floatY = glass.y += Math.sin(k * Math.PI) * 0.25 + up * 0.14;
       if (hit(0.15)) sfx.hop();
@@ -343,7 +351,7 @@ export function beachClub(S, guitar) {
       }
       if (sip > 2.9) {
         sip = -1;
-        put(rest);
+        put(there);
         girl.poseName = null;
         S.stopPlay();
       }
@@ -396,6 +404,7 @@ export function beachClub(S, guitar) {
     OVER = [115, 108];
   const step = ({ dt }) => {
     const [her, him] = pair;
+    if (sip < 0) put(rest());
     if (acts[0] !== null) {
       const was = acts[0],
         hit = m => was < m && acts[0] >= m;
