@@ -3,7 +3,7 @@
 // that really gives where she lands, six legs.
 //   on           a tap: she climbs on and starts bouncing, small
 //   higher       a push (any: the stick, a key, a touch) just as she lands and the mat throws her higher; let it be and
-//                every bounce is a little lower. High enough and she does a somersault
+//                every bounce is a little lower. High enough and she does a somersault, her knees drawn up
 //   sideways     steer while she is in the air (the stick, the arrows, a finger held beside her): she drifts that way. The
 //                mat is a bowl: landing off the middle it throws her back towards it, and the further out, the harder
 //   off          bounce too far out and she flies off over the edge, onto the grass with a tumble. Or a tap on her: at
@@ -12,7 +12,7 @@
 //                side; she bounces too, across the mat from her, about as high as she does. The mat is one: whoever lands
 //                while the other is down in it throws her up, extra high, with a giggle (and a somersault, if she is high
 //                already). When she gets off, her sister has one last bounce and runs home
-import { THREE, paper, slab } from './kit.js';
+import { THREE, paper, slab, aboutMiddle } from './kit.js';
 import { come, mine, run, home } from './sister.js';
 
 const m3 = (geo, col, o) => {
@@ -31,6 +31,8 @@ const turn = u => {
   const k = Math.max(0, Math.min(1, (u - 0.14) / 0.68));
   return k * k * k * (k * (k * 6 - 15) + 10);
 };
+/** is she rolled up, `u` of the way through: while she goes round, and out of it again for the landing */
+const tucked = u => u > 0.2 && u < 0.76;
 
 export function trampoline(S, x, y, z) {
   const { girl, sfx } = S,
@@ -300,10 +302,21 @@ export function trampoline(S, x, y, z) {
       girl.view = mode === 'air' && Math.abs(vx) > 0.4 ? 'side' : 'front';
       if (Math.abs(vx) > 0.2) girl.face = Math.sign(vx);
       girl.poseName = mode === 'air' ? (vy > 0 ? 'up' : null) : null;
+      if (mode === 'air' && tucked(flip)) {
+        // (the knees-up drawing is a side view)
+        girl.view = 'side';
+        girl.poseName = 'bal';
+      }
+      aboutMiddle(girl, mode === 'air' && flip > 0);
       girl.lean = flip > 0 ? turn(flip) * Math.PI * 2 * (girl.face || 1) : 0;
       bend(px, pz, mode === 'mat' ? dip : 0, sis.px, sis.pz, sis.mode === 'mat' ? sis.dip : 0);
       toy.look = [wx + px * 0.5, wz + pz * 0.5];
-      toy.shot.ly = Math.max(0, (h - TOP) * 0.45);
+      // (as high as they bounce, the picture rises and widens with them: the somersault stays in it. By how high the bounce
+      // goes, not by where she is now, or the picture would bob up and down)
+      const up = Math.max(want, sis.mode ? sis.want : 0);
+      toy.shot.ly = up * 0.55;
+      toy.shot.span = 10 + up * 0.5;
+      toy.shot.tall = 7.5 + up * 0.45;
     }
   };
   let rest = false;
@@ -483,6 +496,11 @@ export function trampoline(S, x, y, z) {
     zs.view = 'front';
     zs.face = Math.sign(girl.x - zs.x) || -1;
     zs.poseName = sis.leave || (sis.mode === 'air' && sis.vy > 0) ? 'up' : null; // (with the girl off the mat, never a pose of none in the air: the stage would put her down on the grass)
+    if (sis.mode === 'air' && tucked(sis.flip)) {
+      zs.view = 'side';
+      zs.poseName = 'bal';
+    }
+    aboutMiddle(zs, sis.mode === 'air' && sis.flip > 0);
     zs.lean = sis.flip > 0 ? turn(sis.flip) * Math.PI * 2 * -zs.face : 0;
     if (!S.playing()) bend(0, 0, 0, sis.px, sis.pz, sis.mode === 'mat' ? sis.dip : 0);
   };
@@ -517,6 +535,7 @@ export function trampoline(S, x, y, z) {
       best: +best.toFixed(2),
       want: +want.toFixed(2),
       flips,
+      flip,
       offs,
       at: [px, pz],
       sister: {
@@ -531,6 +550,9 @@ export function trampoline(S, x, y, z) {
     }),
     step({ dt }) {
       stepSis(dt);
+      // (stopped from outside in the middle of a somersault: their cards stand on their feet again)
+      if (!mode || S.playing() !== toy) aboutMiddle(girl, false);
+      if (!sis.mode && S.zus()) aboutMiddle(S.zus(), false);
       if (!mode && !sis.mode && !rest) {
         bend(0, 0, 0);
         rest = true;

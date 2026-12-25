@@ -8,7 +8,7 @@
 //                        up, head over heels (twice from high up), slowly at the top. Her unicorn jumps in after her
 //   a tap on the ladder  she climbs up and stands on the platform, to look or walk about
 // The board rests on its stand: it only bends while she is on it.
-import { THREE, paper, clamp } from './kit.js';
+import { THREE, paper, clamp, aboutMiddle } from './kit.js';
 
 const WOOD = '#c9a878',
   POST = '#8d6a48',
@@ -190,7 +190,6 @@ export function divingBoard(S, o) {
     power = 0, // (how high she bounces, an index of UPS)
     armed = false, // (tapped in time: the next bounce is higher)
     air = 1.25, // (how long the big jump takes)
-    saved = null, // (her card's middle and foot, while she turns about her middle)
     then = null, // (after the ladder: 'jump', or she just stands)
     from = [0, 0],
     ufrom = [0, 0, 0];
@@ -221,18 +220,6 @@ export function divingBoard(S, o) {
     armed = true;
     sfx.note([659, 784, 988, 1175][power]);
     S.confetti(girl.x, BOARD_Y + 0.1, girl.z + 0.1, ['#fff6d0', '#f2c65c', '#fcf8f1'], 8, undefined, 1.4);
-  };
-  /** turn about her middle, not her feet, while she somersaults; `false` gives her card back */
-  const middle = on => {
-    if (on && !saved) {
-      saved = [girl.sink, girl.mesh.position.y];
-      const c = girl.H * 0.42;
-      girl.sink = -c;
-      girl.mesh.position.y = -c;
-    } else if (!on && saved) {
-      [girl.sink, girl.mesh.position.y] = saved;
-      saved = null;
-    }
   };
   const toy = {
     // (a tap anywhere is for the bounce)
@@ -332,7 +319,7 @@ export function divingBoard(S, o) {
             girl.lift = 0.001;
             girl.poseName = 'up';
             from = [girl.x, girl.z];
-            middle(true);
+            aboutMiddle(girl, true);
           }
         }
       } else if (mode === 'fly') {
@@ -352,7 +339,7 @@ export function divingBoard(S, o) {
         girl.lean = -r * r * (3 - 2 * r) * turns * Math.PI * 2 * girl.face;
         dip = Math.max(0, 0.14 * (1 - t / 0.25) * Math.cos(t * 30)); // (the board springs back and shivers)
         if (k >= 1) {
-          middle(false);
+          aboutMiddle(girl, false);
           girl.floatY = undefined;
           girl.poseName = null;
           jumps++;
@@ -439,7 +426,7 @@ export function divingBoard(S, o) {
       // (stopped from outside, she is no longer on the board)
       if (mode && S.playing() !== toy) {
         if (mode === 'fly' || mode === 'climb') girl.floatY = undefined;
-        middle(false);
+        aboutMiddle(girl, false);
         if (mode === 'in') S.uni.floatY = undefined;
         mode = null;
         girl.lean = 0;
