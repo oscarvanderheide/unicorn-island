@@ -27,7 +27,7 @@ const HOMES = [
   [0.98, 0.72],
   [-1.02, 0.16]
 ];
-/** how far round the hill's middle they run: short of the painter and the flute player */
+/** how far round the hill's middle they run: short of the stream and the flute player */
 const ROAM = { x: 4.5, z: 3.3 };
 const SHY = 1.5,
   SPEED = 3.2,

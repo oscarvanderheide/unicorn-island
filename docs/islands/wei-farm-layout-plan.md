@@ -19,7 +19,7 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 | North-west, first inside the gate | The one field; the farmer hoes it | One ploughed piece over a small hill, six rows that bend with the slope, holes from end to end, all the girls' to water and pull; the farmer hoes between them. The enormous turnip and room to pull at the front, the scarecrow just north of the field, in the middle of its width; at the end of the rows the well and the catapult, before them the pan on its stove, for what they pull |
 | North, at the head of the way | The farmhouse; the cook | House, barn, the trodden yard: the baker, the long table, the gardener asleep in his barrow under the big tree; hens loose by their house, the peacock |
 | North-east, below the barn | One pasture for all; the flute player on the south lawn is its shepherd | Cows, sheep and pigs together, one fence, one gate on the lane, the shed closing the north side. A little table with the calf's bottle, the cow's hay lying loose by her, on the right the pigs' mud, big enough for all three |
-| South-east, by the stream | The quiet corner; the rabbits, the painter | The rabbits' hill with two holes; the painter at her easel by the water; the flute player on the open lawn south of them |
+| South-east, by the stream | The quiet corner; the rabbits | The rabbits' hill with two holes; the flute player on the open lawn south of them |
 | South-west | The play lawn | Football and kite on one mown field, the trampoline in its north corner by the hedge, away from the water |
 
 - **The field starts nearly empty:** a few vegetables over the whole of it, the rest holes to water. Rows of small turnips as decoration made it three patches in one.

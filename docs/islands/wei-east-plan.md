@@ -13,11 +13,11 @@ Coordinates are the set's own (world = set + (44.15, 1.53)). It replaces the roc
 | Gorge, x 32.6 to 45.9 (`gorge.js` hopWay) | Rock walls on both sides, a stream on its floor, fourteen stones. Each sings a note; walked in order they play "Twinkle, twinkle". Off the stones there is no floor. A push along the row keeps her to its middle (`S.guide`) | `kloof`: close behind her on the gorge's middle line, see below |
 | Waterfall, x 45.9 (`gorge.js` curtain) | Running water off a rock arch. It is drawn aside like a curtain as she comes, and stays open until the camera is through after her | no cut: it follows her through |
 | First look | Out of the water the camera sinks low beside her and looks up along the mountain, then draws back as she walks on | `uitzicht`, by `eastcam.js` |
-| Basin, x 46 to 62, z -5 to 10 | The painter, the otter's tarn, the sleeping giant on the south grass, dandelion clocks, poppies | `kom`: 12 steps off, a wide lens (42°), the mountain up to its top; `reus` close at the giant |
+| Basin, x 46 to 62, z -5 to 10 | The otter's tarn, the sleeping giant on the south grass, dandelion clocks, poppies | `kom`: 12 steps off, a wide lens (42°), the mountain up to its top; `reus` close at the giant |
 | First ledge, 3.2 high | Climbing wall 1 up its west half; the rope bridge over the chasm to the east half, where the goat lives | `berg1` |
 | The monkeys' rock (`monkeys.js`) | A family of four on the west half and over the chasm; the east half is the goat's. The mimic's shelf on the first face, east of wall 1; the mother and her little one at the foot of the second face; the swinger's old branch and vine behind the rope bridge | none of their own |
 | The bell's cave (`flowercave.js`) | On the first ledge, west half, in the rock behind the monkeys' mother: long bellflowers from the rim down to the grass hide its mouth. Now and then they stir and a gold glint slips out, more often the longer she is there; they part when she is close, and a tap on them takes her in (`set-grot.js`, door `belgrot`) | `berg1` |
-| Second ledge, 6.4 | Wall 2 up its east half; back west over two needles of rock; five coins there | `berg2` |
+| Second ledge, 6.4 | Wall 2 up its east half; back west over two needles of rock; five coins there; the painter at its west end | `berg2` |
 | Third ledge 9.4, top 12.2 | Walls 3 and 4; the nest | `berg3`, `top` |
 | The way down (`peak.js` waterSlide) | From the spring on the top, a wooden flume with running water, round the mountain's east side, SPLASH into the tarn, her unicorn after her | the slide's own |
 

@@ -17,7 +17,7 @@
 //                    drawn aside for her). Its stream runs from a spring on the ridge to a cove by the farm
 //                    (docs/islands/wei-east-plan.md)
 //   the basin        out of the curtain the camera looks up at the tall mountain. At its foot a meadow: the sleeping giant,
-//                    a tarn with the otter, the painter, the goat up on the first ledge
+//                    a tarn with the otter, the goat up on the first ledge, the painter on the second
 //   the mountain     four tiers, a climbing wall up each, a rope bridge over a chasm and two rock pillars to hop across on
 //                    the way; the nest on the top, and a zipline from there all the way down to the meadow
 // Shapes are cut by hand; real ground, real trees and flowers; nothing here is a grey stand-in.
@@ -440,7 +440,8 @@ export default {
     const T1W = blob(56.8, -9.6, 3.0, 4.2, 411, 13, 0.09),
       T1E = blob(65.0, -9.2, 3.2, 4.0, 412, 14, 0.09),
       T2E = blob(65.4, -11.2, 2.8, 2.4, 413, 12, 0.09),
-      T2W = blob(57.2, -11.8, 2.2, 2.0, 414, 11, 0.09),
+      // (drawn out to the west, up to the ridge: there the painter has her easel, looking out over the sea)
+      T2W = blob(57.2, -11.8, 2.2, 2.0, 414, 11, 0.09).map(([x, z]) => [x < 56 ? 56 - (56 - x) * 2.6 : x, z]),
       T3 = blob(57.6, -13.4, 2.35, 1.35, 415, 10, 0.08),
       TOPM = blob(57.7, -14.6, 2.0, 1.05, 416, 10, 0.07),
       TIERS = [
@@ -1166,7 +1167,7 @@ export default {
     const found = 0; // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
     const folk = {
       bakker: baker(S, 23.95, -13.2, -1), // (at the long table's end)
-      schilder: painter(S, 34.9, 3.7), // on the stream's bank, beside the rabbits' hill
+      schilder: painter(S, 54.35, -11.95), // halfway up the mountain, on the second ledge's west end
       fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, 33.2, 7.8, {
         // (on the south lawn, past the rabbits: when he plays, the animals come out of the pasture and down to him)
         rim: [32.2, 8.3, 2.0, 1.4],
@@ -1733,7 +1734,7 @@ export default {
       [55.0, -9.3, H_T1, 4],
       [67.0, -8.4, H_T1, 4],
       [67.0, -12.6, H_T2, 4],
-      [55.6, -12.0, H_T2, 3],
+      [54.7, -12.9, H_T2, 3],
       [56.4, -13.6, H_T3, 3],
       [59.0, -15.0, H_TOPM, 2]
     ])
@@ -1873,14 +1874,15 @@ export default {
       ledge('alpenrose', H_T1, 54.8, -6.5, 0.55, 0.45, 8);
       ledge('alpenrose', H_T1, 66.7, -9.9, 0.6, 0.4, 8);
       ledge('gentian', H_T2, 66.3, -10.0, 0.7, 0.35, 11);
-      ledge('gentian', H_T2, 55.8, -11.2, 0.4, 0.5, 8);
+      ledge('gentian', H_T2, 54.3, -10.95, 0.5, 0.25, 7);
       ledge('gentian', H_T3, 56.0, -13.1, 0.35, 0.25, 6);
       // small umbrella trees, the meadow's own, where a ledge has a back corner to spare, and two on the ridge's skyline
       [
         [54.7, -8.0, H_T1, 0.75],
         [67.3, -10.8, H_T1, 0.7],
         [66.9, -12.3, H_T2, 0.8],
-        [55.5, -12.3, H_T2, 0.6],
+        // (the painter's shade)
+        [53.85, -12.75, H_T2, 0.75],
         [52.6, -8.4, 7.0, 1.0],
         [53.2, -5.6, 5.6, 0.7],
         [45.4, -7.4, 6.6, 0.9]

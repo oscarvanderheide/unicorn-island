@@ -262,7 +262,7 @@ export default async function (t) {
     await by('bakker', 2.0, 1.2); await t.shot('tmp-shots/y-bakker-land.png'); await t.ev(`__p.tap('bakker')`); ok(await until(`__p.toy('bakker').held`, 7), 'a tap on the baker: she walks over and gets a bun'); await t.sleep(600); await t.shot('tmp-shots/y-bakker-bun-land.png');
     await t.sleep(900); await t.ev(`__p.tap('unicorn')`); await t.sleep(300); const b = await toy('bakker'); ok(!b.held && b.given === 1, 'a tap on the unicorn: it gets the bun');
     // the painter
-    await by('schilder', -1.2, 1.3); await t.shot('tmp-shots/y-schilder-land.png');
+    await by('schilder', 1.9, 0.9); await t.shot('tmp-shots/y-schilder-land.png');
     for (const w of ['wrong', 'right']) { await t.ev(`__p.tap('schilder')`); ok(await until(`__p.toy('schilder').shows === '${w}' && !__p.toy('schilder').mode`, 9), 'the painter: her portrait, ' + w); }   // (all of it: t-paper-portrait.mjs)
     for (let k = 1; k <= 3; k++) { await t.ev(`__p.tap('schilder')`); await until(`__p.toy('schilder').pic === ${k}`, 4); await t.sleep(300); }
     const pa = await toy('schilder'); ok(pa.pic === 3 && pa.done === 1 && pa.frame === 3, 'three taps on the painter: strokes, a rainbow, a unicorn, and she is proud'); await t.shot('tmp-shots/y-schilder-done-land.png');

@@ -760,6 +760,8 @@ export function painter(S, x, z) {
     doek.material.needsUpdate = true;
   };
   put('blank');
+  // (on the same ledge: not when she stands at the rock's foot below)
+  const beside = r => near(f, girl, r) && Math.abs((girl.y || 0) - (f.y || 0)) < 1.5;
   const go = m => {
     mode = m;
     t = 0;
@@ -787,7 +789,7 @@ export function painter(S, x, z) {
         ? brush(tick)
         : mode === 'proud'
           ? 3
-          : mode === 'look' || mode === 'oh' || near(f, girl, 3.5)
+          : mode === 'look' || mode === 'oh' || beside(3.5)
             ? 2
             : 0
     );
@@ -839,7 +841,7 @@ export function painter(S, x, z) {
         f.lean = Math.sin(Math.min(t / 1.6, 1) * Math.PI * 2) * 0.06;
         if (now.begun) {
           sfx.giggle();
-          if (near(f, girl, 4) && !girl.walking && !S.playing()) girl.hopV = 1.4;
+          if (beside(4) && !girl.walking && !S.playing()) girl.hopV = 1.4;
         }
         if (t > 1.7) {
           f.lean = 0;
@@ -855,7 +857,15 @@ export function painter(S, x, z) {
           done++;
           f.hopV = 2.4;
           sfx.chime();
-          S.confetti(ez.x, 1.0, ez.z, ['#e98f8f', '#f2c65c', '#9ed9cf', '#bba6ea'], 18, undefined, 2.4);
+          S.confetti(
+            ez.x,
+            (ez.y || 0) + 1.3,
+            ez.z + 0.1,
+            ['#e98f8f', '#f2c65c', '#9ed9cf', '#bba6ea'],
+            18,
+            undefined,
+            2.4
+          );
         } else {
           mode = null;
           sfx.hop();
