@@ -360,6 +360,8 @@ export function sealPlay(S, o) {
     }
     return into(gx, gz);
   };
+  /** somewhere to look round when one swims by itself: open water before the rock */
+  const roam = () => into(...o.W([rx - 3 - 1.8 * Math.random(), rz - 2 + 2.6 * Math.random()]));
   const look = s => facing(s, girl.x - s.x);
   /** come up here */
   const surface = s => go(s, 'peek', { secs: 1.8 + ((s.i * 7 + Math.floor(clock)) % 3) * 0.5, vx: 0, vz: 0, faced: false });
@@ -472,7 +474,7 @@ export function sealPlay(S, o) {
       // only its dark shape goes through the water
       wet(s, { y: -0.85, f: F.glide });
       shape = true;
-      const goal = s.leaving ? s.goal : s.wander > 0 ? s.goal : (s.goal = place(s)),
+      const goal = s.leaving ? s.goal : (s.goal = s.wander > 0 ? s.roam : place(s)),
         there = dart(s, goal, s.leaving ? FAST * 0.8 : FAST * 1.25 + 0.6 * Math.max(0, far([s.x, s.z], goal) - 2), dt);
       if (s.leaving && there) go(s, 'haul', { from: [s.x, s.z] });
       else if (s.wander > 0 && there) surface(s);
@@ -494,11 +496,11 @@ export function sealPlay(S, o) {
       }
       wet(s, M.peek(s.t, s.secs, false, true));
       foam = s.t > 0.2 && s.t < s.secs - 0.25 ? 0.3 : 0;
-      if (s.t >= s.secs) go(s, 'under', { goal: null });
+      if (s.t >= s.secs) go(s, 'under', { goal: null, roam: s.wander > 0 ? roam() : null });
       // (she is off again: after her)
       else if (speed > 0.9 && s.t > 0.8 && s.t < s.secs - 0.4 && !s.wander) s.t = s.secs - 0.4;
     } else if (s.mode === 'swim') {
-      const goal = s.wander > 0 ? s.goal : place(s);
+      const goal = s.wander > 0 ? s.roam : place(s);
       stepSwim(s, dt, goal);
       foam = 0.62;
       if (s.mode === 'swim' && still > 1.1 && s.t > 0.8 + s.i * 0.5) {
@@ -534,7 +536,7 @@ export function sealPlay(S, o) {
       }
       if (s.t >= s.path.T) {
         // (again and again while she is ahead, else up it comes beside her)
-        const goal = s.wander > 0 ? s.goal : place(s),
+        const goal = s.wander > 0 ? s.roam : place(s),
           d = far([s.x, s.z], goal);
         if (d > 1.7 && Math.sign(goal[0] - s.x) === s.dir && deep(s.x + s.dir * 1.75, s.z))
           go(s, 'porp', {
@@ -714,7 +716,7 @@ export function sealPlay(S, o) {
         if (alone < 0) {
           alone = 22;
           const s = seals[1 + (Math.floor(clock) % 2)];
-          go(s, 'off', { wander: 7, goal: o.W([rx - 3.2 + s.i * 0.7, rz - 1.4 + s.i * 0.9]) });
+          go(s, 'off', { wander: 7, roam: roam() });
         }
       }
       for (const s of seals) stepSeal(s, dt);
