@@ -9,21 +9,15 @@
 import { E, S as Sh, C, U, piece, ink, line, eye } from './cut.js';
 import { HILL } from './bunnyhill.js';
 
-const PI = Math.PI,
-  DARK = '#33262E',
-  MOUTH = '#8a4a52',
+const DARK = '#33262E',
+  MOUTH = '#A8626A',
   STRAW = '#E3C461';
 /** its colours; the foal has its own (foal.js) */
-const GREY = { fur: '#ABA09C', fur2: '#8F837F', pale: '#F6EEE2', mane: '#5C4C48', hoof: '#4B3D3D', nose: '#8d7a76' };
-const arc = (x, y, r, a, b) =>
-  Array.from({ length: 9 }, (_, i) => [
-    x + Math.cos(a + ((b - a) * i) / 8) * r,
-    y + Math.sin(a + ((b - a) * i) / 8) * r
-  ]);
+const GREY = { fur: '#ABA09C', fur2: '#8F837F', pale: '#EADFD0', mane: '#75635E', hoof: '#5A4A48', nose: '#A08C86' };
 
 /** A donkey's head, its middle at (x, y), `k` times as big. ears: [far, near], how far each is turned (0 straight up);
- *  look: open, shut, wide; mouth: smile, oh, bray, chew; flip: it looks the other way */
-export function donkeyHead(g, u, x, y, rot, k, { ears = [0.3, -0.24], look = 'open', mouth = 'smile', flip = false } = {}) {
+ *  look: open, shut, wide; mouth: shut, oh, bray, chew; flip: it looks the other way */
+export function donkeyHead(g, u, x, y, rot, k, { ears = [0.3, -0.24], look = 'open', mouth = 'shut', flip = false } = {}) {
   g.save();
   g.translate(x, y);
   if (flip) g.scale(-1, 1);
@@ -37,41 +31,40 @@ export function donkeyHead(g, u, x, y, rot, k, { ears = [0.3, -0.24], look = 'op
       g,
       col,
       Sh([
-        [-8, 6],
-        [-16, -20],
-        [-13, -44],
-        [0, -58],
-        [13, -44],
-        [16, -20],
-        [8, 6]
+        [-7, 6],
+        [-14, -18],
+        [-12, -42],
+        [1, -62],
+        [12, -42],
+        [14, -18],
+        [7, 6]
       ])
     );
-    ink(g, '#EFC3C6', E(0, -24, 7, 18));
+    ink(g, '#E6BDB9', E(0, -23, 5.6, 17));
     g.restore();
   };
-  ear(7, -20, ears[0], u.fur2);
-  piece(g, u.fur, U(E(0, 0, 32, 30), E(15, 9, 25, 21)));
-  // the pale nose, and the pale ring every donkey has round its eye
-  piece(g, u.pale, E(25, 15, 22, 17, 0.12), 0.5);
-  ink(g, u.pale, E(8, -5, 12.5, 12.5));
+  // (the unicorn's kind of face: one soft shape, the nose glued on its end, a small dark eye and nothing round it)
+  ear(6, -21, ears[0], u.fur2);
+  piece(g, u.fur, U(E(-2, -2, 31, 30), E(8, 4, 29, 26), E(18, 10, 25, 21)));
+  piece(g, u.pale, E(29, 15, 17.5, 15.5, 0.1), 0.5);
   ear(-13, -20, ears[1], u.fur);
-  // its fringe, over its forehead
-  piece(g, u.mane, U(E(-9, -29, 9, 8), E(1, -27, 10, 9), E(9, -21, 7, 7)), 0.5);
-  if (look === 'shut') line(g, DARK, 3, arc(9, -6, 7, 0.12 * PI, 0.88 * PI));
-  else {
-    eye(g, 9, -5, look === 'wide' ? 9 : 7.4);
-    ink(g, '#fff', E(6.4, -1.4, 1.7, 1.7));
-  }
-  ink(g, 'rgba(240,120,150,.42)', E(-4, 12, 8.5, 6));
-  ink(g, u.nose, U(E(38, 9, 2.8, 2.3), E(30, 7.5, 2.4, 2)));
-  if (mouth === 'smile') line(g, MOUTH, 2.4, arc(27, 17, 7, 0.12 * PI, 0.85 * PI));
-  if (mouth === 'oh') ink(g, MOUTH, E(30, 22, 4.5, 5));
-  if (mouth === 'bray') {
-    ink(g, MOUTH, E(27, 22, 12, 8));
-    ink(g, '#FCF8F1', E(27, 16.8, 7, 2.2));
-  }
+  // a lock of its mane, fallen forward between its ears
+  piece(g, u.mane, U(E(-8, -27, 12, 7.5, -0.45), E(6, -25, 12, 6.5, 0.5)), 0.5);
+  if (look === 'shut')
+    line(g, DARK, 2.5, [
+      [3, -4],
+      [4.6, -2],
+      [7, -0.8],
+      [9.6, -0.8],
+      [12, -2],
+      [13.6, -4]
+    ]);
+  else eye(g, 9, -4, look === 'wide' ? 5.8 : 4.7);
+  ink(g, 'rgba(240,120,150,.36)', E(4, 11, 7.5, 5));
+  ink(g, u.nose, E(38, 11, 2.1, 1.7));
+  if (mouth === 'oh') ink(g, MOUTH, E(32, 22, 3, 3.4));
+  if (mouth === 'bray') ink(g, MOUTH, E(31, 21.5, 8.5, 5, 0.1));
   if (mouth === 'chew') {
-    line(g, MOUTH, 2.4, arc(27, 18, 6, 0.1 * PI, 0.6 * PI));
     for (const [dx, dy] of [
       [16, 0],
       [18, 8],

@@ -2,7 +2,7 @@
 import { E, C, U, piece, ink, line } from './cut.js';
 import { donkeyHead, donkeyLeg } from './donkey.js';
 
-const WOOL = { fur: '#C2A78F', fur2: '#A38871', pale: '#FBF2E4', mane: '#7A5A48', hoof: '#5A463F', nose: '#9a7f74' };
+const WOOL = { fur: '#C2A78F', fur2: '#A38871', pale: '#F1E2CD', mane: '#8A6853', hoof: '#5A463F', nose: '#AD9184' };
 // [the far ear, the near one]
 const EARS = {
   flop: [0.26, -1.75],
@@ -136,9 +136,9 @@ function pose(g, f) {
       leg(110, 160, 124 - w * 13, 120);
       g.save();
       // (upside down: its chin to the sky)
-      g.translate(140, 172);
+      g.translate(136, 168);
       g.scale(1, -1);
-      donkeyHead(g, u, 0, 0, 0.55 + w * 0.08, K, { ears: [0.55, 0.95], look: 'shut' });
+      donkeyHead(g, u, 0, 0, 0.55 + w * 0.08, K, { ears: [0.85, 1.15], look: 'shut' });
       return g.restore();
     }
     case 13:
@@ -154,7 +154,7 @@ function pose(g, f) {
       trunk(86, 152, 0.06);
       leg(74, 172, 68, 208);
       leg(116, 172, 126, 208);
-      return head(138, 122, -0.4, { ears: EARS.back, look: 'shut', mouth: 'none' });
+      return head(138, 122, -0.4, { ears: EARS.back, look: 'shut', mouth: 'shut' });
     default:
       stands();
       return head(134, 104, 0);
@@ -167,7 +167,7 @@ const draw = (g, f) => {
   g.restore();
 };
 export const FOAL = {
-  w: 254,
+  w: 264,
   h: 236,
   frames: 16,
   size: 1.15,
