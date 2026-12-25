@@ -280,7 +280,7 @@ export function beachKit(S, { sand, deck }) {
     answers(
       g,
       1.4,
-      () => sfx.click(),
+      () => sfx.hinge(),
       k => (lid.rotation.x = -Math.min(1, k * 1.5) * 1.0)
     );
   }

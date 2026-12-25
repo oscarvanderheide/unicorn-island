@@ -15,11 +15,11 @@ import {
   sandMap,
   sandBump
 } from './kit.js';
-import { cardField, standCard, flowersIn } from './cardfield.js';
+import { cardField, flowersIn } from './cardfield.js';
 import { BLOOMS, bloomVariant } from './bloomcards.js';
 import { THINGS } from './things.js';
 import { drawWearIcon, kidPoints } from './kids.js';
-import { E, U, C as CL, S as S2, piece, ink, cutout } from './cut.js';
+import { U, S as S2, piece, cutout } from './cut.js';
 
 /** the printed papers the ground is cut from */
 export const GROUND = {
@@ -286,7 +286,15 @@ export function bouquet(S) {
     who => {
       if (!hand) return false;
       // (which flower it was, for whoever keeps it: grandma puts it in her hair, gifts.js)
-      S.shared.gave = { kind: hand.o.kind, v: hand.o.v || 0 };
+      // (and how it was in her hand, its foot and lean: whoever takes it can start from there, flowerlady.js)
+      hand.g.updateWorldMatrix(true, false);
+      S.shared.gave = {
+        kind: hand.o.kind,
+        v: hand.o.v || 0,
+        h: hand.g.userData.h,
+        at: hand.g.getWorldPosition(new THREE.Vector3()).toArray(),
+        tilt: hand.g.rotation.z * Math.sign(girl.mesh.scale.x || 1)
+      };
       // (a whole bunch in paper: one of its flowers is worn, the rest goes into their window boxes, flowerlady.js)
       const all = flowersIn(hand.o.kind);
       if (all) {
@@ -1530,189 +1538,6 @@ export function pondDress(S, pts, cx, cz, y, seed = 7, gap = null) {
   return { step() {} };
 }
 
-/* ---------------- the witch's house ---------------- */
-/** The witch's own little house, in a corner of the forest (Oscar: "she needs her own little house"): lilac walls under a
- *  tall crooked roof of dark plum paper, a round-topped green door, a round window that glows in the evening, a crooked
- *  chimney that puffs little paper clouds, and pumpkins by the door (they grow nowhere else). (x, z): the middle of the
- *  house; its front looks south, to the camera. Gives back step({ dt, eve }) */
-/** a little cloud of smoke cut from card: five round bumps, `r` across, as an outline [x, y] */
-function cloudPuff(r) {
-  const pts = [];
-  for (let i = 0; i < 30; i++) {
-    const a = (i / 30) * Math.PI * 2,
-      k = 0.82 + 0.18 * Math.abs(Math.cos(a * 2.5));
-    pts.push([Math.cos(a) * r * k, Math.sin(a) * r * k * 0.9]);
-  }
-  return pts;
-}
-/** a pumpkin cut from paper: ribs of orange side by side, a curly green stem. `v` gives each its own lean */
-const PUMPKIN = v => ({
-  w: 120,
-  h: 96,
-  draw(g) {
-    const lean = (v - 1) * 3;
-    piece(g, '#6f9057', CL(60, 34, 64 + lean, 12, 4.5, 3.5), 0.5);
-    for (const [dx, rx, c] of [
-      [-28, 22, '#d9782f'],
-      [28, 22, '#d9782f'],
-      [-12, 24, '#e8893a'],
-      [12, 24, '#e8893a'],
-      [0, 20, '#ef9a4c']
-    ])
-      piece(g, c, E(60 + dx, 60, rx, 26), 0.6);
-    ink(g, 'rgba(255,245,220,.25)', E(50, 50, 6, 10, 0.2));
-    piece(g, '#86ad6e', E(76 + lean, 30, 9, 4, -0.5), 0.4);
-  }
-});
-export function witchHouse(S, x, y, z) {
-  const [wx, wz] = S.at([x, z]),
-    g = new THREE.Group();
-  g.position.set(x, y, z);
-  S.root.add(g);
-  const add = (m, px, py, pz, to = g) => {
-    m.position.set(px, py, pz);
-    to.add(m);
-    return m;
-  };
-  const W = 1.7,
-    D = 1.4,
-    H = 1.25;
-  add(m3(new THREE.BoxGeometry(W, H, D), '#b9a3d6'), 0, H / 2, 0); // the walls
-  add(m3(new THREE.BoxGeometry(W + 0.12, 0.12, D + 0.12), '#8f7aa8'), 0, 0.06, 0); // a sill of darker paper at the foot
-  {
-    const roof = m3(new THREE.ConeGeometry(1.35, 1.75, 4, 1), '#5f4778');
-    roof.rotation.y = Math.PI / 4;
-    roof.scale.set(1.05, 1, 0.92);
-    const tilt = new THREE.Group();
-    tilt.position.set(0, H, 0);
-    tilt.rotation.z = -0.07;
-    g.add(tilt);
-    add(roof, 0.04, 0.86, 0, tilt);
-    const tip = m3(new THREE.ConeGeometry(0.12, 0.5, 6), '#5f4778');
-    tip.rotation.z = -0.55;
-    add(tip, 0.17, 1.8, 0, tilt); // its tip bends over
-    const star = card(
-      [
-        [0, 0.1],
-        [0.03, 0.03],
-        [0.1, 0.03],
-        [0.045, -0.015],
-        [0.065, -0.09],
-        [0, -0.045],
-        [-0.065, -0.09],
-        [-0.045, -0.015],
-        [-0.1, 0.03],
-        [-0.03, 0.03]
-      ],
-      0.015,
-      paper('#f2c65c')
-    );
-    star.position.set(0.33, 2.0, 0.05);
-    star.rotation.z = -0.4;
-    tilt.add(star);
-  }
-  // the door: rounded at the top, green, with a little gold knob, on two steps
-  {
-    const arch = [
-      [-0.27, 0],
-      [0.27, 0],
-      [0.27, 0.5]
-    ];
-    for (let i = 1; i < 12; i++)
-      arch.push([Math.cos((i / 12) * Math.PI) * 0.27, 0.5 + Math.sin((i / 12) * Math.PI) * 0.27]);
-    arch.push([-0.27, 0.5]);
-    add(card(arch, 0.04, paper('#5f8f6e')), -0.25, 0.12, D / 2 + 0.02);
-    {
-      const knob = m3(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 6), '#f2c65c');
-      knob.rotation.x = Math.PI / 2;
-      add(knob, -0.08, 0.48, D / 2 + 0.06);
-    }
-    add(m3(new THREE.BoxGeometry(0.7, 0.1, 0.3), '#a39e94'), -0.25, 0.05, D / 2 + 0.15);
-  }
-  // the round window: warm light in the evening
-  const glow = new THREE.MeshStandardMaterial({
-    color: '#3d3452',
-    emissive: '#ffcf86',
-    emissiveIntensity: 0,
-    roughness: 0.8
-  });
-  {
-    const win = new THREE.Mesh(new THREE.CircleGeometry(0.2, 20), glow);
-    win.userData.live = true;
-    add(win, 0.45, 0.78, D / 2 + 0.025);
-    // its frame: a ring cut from card
-    const ring = card(circlePts(0.25, 91, 18), 0.035, paper('#7a5a3e'), paper('#7a5a3e'), [
-      circlePts(0.19, 92, 18).reverse()
-    ]);
-    add(ring, 0.45, 0.78, D / 2 + 0.03);
-    add(m3(new THREE.BoxGeometry(0.02, 0.4, 0.02), '#7a5a3e'), 0.45, 0.78, D / 2 + 0.04);
-    add(m3(new THREE.BoxGeometry(0.4, 0.02, 0.02), '#7a5a3e'), 0.45, 0.78, D / 2 + 0.04);
-  }
-  // the crooked chimney, and its puffs
-  {
-    const ch = m3(new THREE.BoxGeometry(0.24, 0.7, 0.24), '#8f7aa8');
-    ch.rotation.z = 0.12;
-    add(ch, 0.5, H + 0.75, -0.25);
-  }
-  // (the puffs: little clouds cut from card, turned to the camera. Their own material: it turns lilac when she comes, paper()
-  // is shared)
-  const puffMat = paper('#efe9f2').clone(),
-    puffShape = cloudPuff(0.13),
-    puffs = [0, 1, 2].map(i => {
-      const m = card(puffShape, 0.012, puffMat);
-      m.userData.live = true;
-      m.castShadow = false;
-      g.add(m);
-      return { m, off: i / 3 };
-    });
-  // pumpkins by the door: paper cards, each turned to the camera
-  const pumpkins = [
-    [0.95, D / 2 + 0.35, 1],
-    [1.25, D / 2 + 0.05, 0.75],
-    [0.62, D / 2 + 0.5, 0.6]
-  ].map(([px, pz, s], i) => {
-    const q = new THREE.Group();
-    q.userData.live = true;
-    add(q, px, 0, pz);
-    q.add(standCard(PUMPKIN(i), 0.44 * s));
-    return q;
-  });
-  S.solid({ x, z, r: 1.05 });
-  S.solid({ x: x + 0.95, z: z + D / 2 + 0.35, r: 0.25 });
-  S.solid({ x: x + 1.25, z: z + D / 2 + 0.05, r: 0.2 });
-  let t = 0,
-    magic = 0; // magic: how long the window still glows and the chimney puffs lilac and fast (the witch arriving: folk.js)
-  const puffWhite = puffMat.color.clone(),
-    lilac = new THREE.Color('#c9b4ee');
-  return {
-    g,
-    magic(secs) {
-      magic = secs;
-    },
-    /** the top of the chimney, in the world (the witch shoots out of it on her broom) */ chimney: () =>
-      g.localToWorld(new THREE.Vector3(0.55, H + 1.15, -0.25)),
-    step({ dt, eve = 0 }) {
-      t += dt * (magic > 0 ? 3 : 1);
-      if (magic > 0) magic -= dt;
-      glow.emissiveIntensity +=
-        ((magic > 0 ? 2.2 : eve > 0.5 ? 1.5 : 0.05) - glow.emissiveIntensity) * Math.min(1, dt * 3);
-      glow.emissive.set(magic > 0 ? '#e7c8ff' : '#ffcf86');
-      for (const p of puffs) {
-        const k = (t * 0.3 + p.off) % 1;
-        p.m.position.set(0.55 + k * 0.35 + Math.sin(k * 6) * 0.06, H + 1.15 + k * 1.1, -0.25);
-        p.m.scale.setScalar(0.5 + k * 0.9);
-        p.m.visible = k < 0.92;
-      }
-      puffMat.color.copy(magic > 0 ? lilac : puffWhite);
-      {
-        const [cx, cz] = S.camAt();
-        for (const p of puffs) p.m.rotation.y = Math.atan2(cx - wx, cz - wz);
-        for (const q of pumpkins) q.rotation.y = Math.atan2(cx - wx, cz - wz) * 0.85;
-      }
-    }
-  };
-}
-
 /* ---------------- the clothes shop on the village square ---------------- */
 /** (Oscar: "the washline with clothes to buy is a cute idea but its really difficult for my kids to understand. we really
  *  need a shop with a vendor on the starting island. and there needs to be a pink unicorn onesie for sale too.")
@@ -1725,7 +1550,8 @@ export function witchHouse(S, x, y, z) {
  *  treasure room's chests and heaps, 42 more the first time for things off the path (13 of them on the bonus islands): 108
  *  once only. A child playing the story through once ends with about 70 to 90 (an estimate: trees, digging and the game
  *  houses add a few). Each new story round gives about 20 again (the treasure room, the pumpkin, the nest), and every
- *  time the game is opened the beach's red cross gives 5 and the bottle 1. The prices follow the story: each step is what
+ *  time the game is opened the beach's red cross gives 5 and the bottle 1. The village's eleven window boxes add 22, once
+ *  (2 for the first bouquet in each, flowerlady.js). The prices follow the story: each step is what
  *  she has by then.
  *    2 to 3     a first visit, with the village's coins
  *    5 to 6     after the forest and the meadow (about 20)

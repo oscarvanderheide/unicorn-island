@@ -40,7 +40,7 @@ The beats with their thought bubbles are on each island's page. Together:
 1. **Village:** the dream; the fortune teller shows the cave; the drawbridge goes down.
 2. **Forest:** wake the forest for the harpist; the cave; the egg; the witch asks for three things.
 3. **Village:** the potion shrinks the giant pumpkin on the bridge.
-4. **Meadow:** corn, farm, gorge, mountain; the hatching; mama in the stars, one star missing; a light to the lighthouse.
+4. **Meadow:** corn, farm, gorge; a storm at the mountain and a night in the shed; the climb; the hatching; mama in the stars, one star missing; a light to the lighthouse.
 5. **Beach:** the ocean; the star seen from the lighthouse; the snorkel, the oar, the boat, the seven rings.
 6. **Candy island:** thrown up by the eruption; a surprise party to welcome them; the present is the star; the baby sees her mama and finds she cannot fly yet; the parrot's feather.
 7. **Forest and beach:** the witch's first try; the gull's feather; the owl's feather, by night; the wings; the first flight.

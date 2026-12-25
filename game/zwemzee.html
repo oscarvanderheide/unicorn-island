@@ -205,7 +205,6 @@ const loop = (x, z, ax, az) => u => [x + Math.cos(u) * ax, z + Math.sin(u) * az]
 swimmer('zwemkind', 150, loop(4.0, 1.5, .9, .45), .45, { act: 3, rest: (q, tick) => q.wait ? 0 : 1 + (Math.floor(tick / 4) % 2) });
 swimmer('drijver', 178, loop(10.4, 1.2, .25, .12), .1, { face: -1, act: 1 });
 swimmer('snorkelaar', 194, u => [6.8 + Math.sin(u) * 2.6, 4.9], .25, { u: 2, act: 2 });
-swimmer('zeehondje', 116, loop(8.6, 3.2, 1.4, .45), .5, { u: 1, act: 1 });
 swimmer('badeend', 184, () => [3.4, 5.4], 0, { act: 1 });
 
 /* ---------------- tapping ---------------- */

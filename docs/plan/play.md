@@ -41,7 +41,8 @@ The girls do not jump when tapped but do the floss dance, for as long as she kee
 in front and behind. A tap on her, or on her sister out
 with her, turns her to us and does one swing to each side and back (pose `floss`, eight drawings, `kids.js`): both arms
 straight and side by side out to one side, her hips and dress to the other; from the front the arm crossing her belly is
-over her dress and the other behind her back, changing over each swing. Taps pile up to three swings ahead, so tapping on
+over her dress and the other behind her back, changing over each swing. Her feet stand apart and stay put, her knees give at each
+side, her hips are a little ahead of her arms, her head tips along and her hair comes after: without those it is stiff. Taps pile up to three swings ahead, so tapping on
 keeps her going; she always stops at the end of a swing. Walking off ends it. Posed for something else (sitting, on a
 toy) a tap still gives the old hop. Test: `tests/t-paper-floss.mjs` (a sheet of every drawing).
 
@@ -71,23 +72,22 @@ come):
 A running gag: one man in a green coat who tries to hide on every island, and does it badly.
 
 - **Always the same man**, so that they know him again at once: the same drawing, his green coat and boots always in plain
-  sight, and on the first islands his hat and face too (`drawMan` in `watchercards.js`). He never dresses up so far that he looks like somebody else, and he has no other activity:
+  sight (`drawMan` in `watchercards.js`). He never dresses up so far that he looks like somebody else, and he has no other activity:
   a trick or a story of his own per island made him cheesy.
 - **How he hides belongs to the island** and is plain at a glance: a pose and at most a thing or two from that very spot
   (`HIDES` in `watchercards.js`; where, `WATCH` in `paper.js`). He stands among what he pretends to be, never on a way or in the
-  middle of ground she uses. He need not be seen whole: partly behind something is better. On the first islands his face shows; by the beach they
-  know him, and his green coat and boots are enough.
+  middle of ground she uses. He need not be seen whole: partly behind something is better. His face need not show: his green coat and boots are enough.
   - **Meadow**: in the thick of the corn, stalks all round him, beside the way through. Nobody sees him until she passes: the stalks before
     her bow down and he does not. Arms along his sides, as thin as he can, a cob on his hat.
   - **Forest**: in between the pines behind the beech's clearing, one of them partly in front of him, a tree, his hands together over his head for its top.
-  - **Village**: one of the big flowers beside the greenhouse, on a real heap of earth in the back row, a little taller than
-    elsewhere, his arms flat along his sides and a leaf in each hand. That heap is his: nothing
+  - **Village**: one of the big flowers beside the greenhouse, on a real heap of earth in the back row, a whole
+    flower head over his own, his green coat and boots below it, no taller than anywhere else. A tap, and he lifts it to peep. That heap is his: nothing
     can be planted in it.
   - **Beach**: a parasol beside the swimmers' green one, in the same stripes, pulled down over his head: only his green coat and his boots stick
     out. A tap, and he lifts it a little to peep. A towel lies in his shade.
   - **Snow**: a penguin among the penguins, arms flat along his sides, a white bib and a paper beak. He waddles after them, his
     whole body rocking left and right, stands beside one as if he belongs, and goes on to the next.
-  - Elsewhere, until his way of hiding there is chosen: behind a heap of that island's own stuff, with his binoculars.
+  - **Castle**: a clipped bush in a pot beside the one the rose keeper clips, a ball of box on his hat and one on each hand.
 - **What he does**: he looks left and right whether anybody sees him. When she comes close he shuts his eyes, so nobody can. A
   tap: he peeps with one eye and shuts it again, the same everywhere. Nothing counts him, nothing is saved, the story does not need him.
 - He is also the man who now and then tumbles out of a shaken tree. While he is out (dazed, waving, running off) his hiding place is
@@ -182,7 +182,7 @@ down on the grass when the puddle dries. Her sister and the unicorn wade too. Te
 
 ## Hide and seek all over an island
 
-The sister hides somewhere on the island, and a giggle or a bit of her dress peeks out. Find her, and she runs off to
+The sister hides somewhere on the island and peeks out. Find her, and she runs off to
 hide again. Nobody may stand inside another object. The forest
 keeps its own round at the beech (crossing.js); this is the village's, the meadow's, the candy island's and the castle's
 (seek.js, spots in paper.js `HIDES`).
@@ -191,7 +191,7 @@ keeps its own round at the beech (crossing.js); this is the village's, the meado
   crouched behind one of three things of that island's own, one that is out of the picture, so nobody sees her come: a
   washing line with a striped and a dotted sheet (village), three corn sheaves leant together (meadow), a giant cupcake
   (candy island), an archery target on a straw bale (castle).
-- **Clues**: every 6 to 10 s the thing rustles and she giggles (twice as often when the girl is within 3.4); near, she
+- **Clues** stay silent while she waits. The hiding place wobbles every 6 to 10 seconds, twice as often within 3.4 steps. Up close she
   peeks: her head and eyes come up over the top for a moment. After 30 s unfound a few little hearts drift from the girl
   the way she is.
 - **Found**: a tap on her or on what she hides behind, or walking right up to it: she jumps out to the side (away from

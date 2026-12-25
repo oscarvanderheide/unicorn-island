@@ -99,3 +99,9 @@ Earlier versions: [history/regenboog.md](../history/regenboog.md).
 ## Sound effects
 
 The parrot, the alpacas and the flamingos have recorded sounds of their own during their tricks (`game/recordings.js`). The parrot still plays the drum pattern itself.
+
+The honey bear, cubs, gummy bear and candy lambs have distinct recordings. The hidden gummy bear’s occasional hint carries six steps.
+
+Wrapping a present or folding the painted sheet gives a paper flick. Pressing a soft tile makes a short rubber sound.
+
+Hide-and-seek hints are silent until she guesses or finds her sister.

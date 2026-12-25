@@ -95,7 +95,7 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
   const pourToy = {
     look: [0, 0],
     rate: 1.2,
-    shot: { span: 6.2, tall: 4.6, rise: 0.2, riseTall: 0.3, ly: 0.9, fx: 1, fz: 1, lag: 1, dof: 0.6, range: 2.4 },
+    shot: { span: 7.8, tall: 5.4, rise: 0.2, riseTall: 0.3, ly: 1.25, fx: 1, fz: 1, lag: 1, dof: 0.6, range: 2.4 },
     step() {}
   };
   // the bottle she pours from, and the drops that fall out of it
@@ -143,8 +143,8 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
         flyer.g.visible = false;
         broom.hide();
         pourToy.cinema = false;
-        pourToy.shot.span = 6.2;
-        pourToy.shot.ly = 0.9;
+        pourToy.shot.span = 7.8;
+        pourToy.shot.ly = 1.25;
         pourToy.look = [wx, wz + 0.3];
         if (S.playing() === pourToy) S.stopPlay();
       }
@@ -250,18 +250,19 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
       }
       // pouring: the bottle up over the pumpkin, tipped; pink drops fall on it; it sparkles pink; then it shrinks
       {
-        // (its mouth well in front of the pumpkin's face, so no card of it cuts into the pumpkin: Oscar, 2026-12-22)
+        // (above the pumpkin all the time, stalk and all: upright its foot is over the stalk, and it sinks a little as it tips)
         const yW = S.heightAt(wx, wz) ?? y,
-          mouth = [wx + side * 0.12, yW + 2.65, wz + R + 0.15];
+          tipped = Math.max(0, Math.min(1, (pour - 2.4) / 1.3)),
+          mouth = [wx + side * 0.12, yW + 3.05 - 0.45 * tipped, wz + 0.3];
         if (pour >= 0) {
           pour += dt;
           const h = S.hand(),
             up = Math.min(1, pour / 2),
             e = up * up * (3 - 2 * up),
-            lean = Math.max(0, Math.min(1, (pour - 2.4) / 1.3)) * 2.05,
+            lean = tipped * 2.05,
             foot = stream.foot(mouth, lean, side),
-            // (out of her hands it rises first and then goes over, in one arc round the pumpkin, never through it)
-            mid = [h.x + side * 0.1, mouth[1] + 0.5, mouth[2]],
+            // (out of her hands it rises straight up first and then goes over the top, never through the pumpkin)
+            mid = [h.x + side * 0.1, mouth[1] + 0.3, mouth[2]],
             at3 = k => (1 - e) * (1 - e) * [h.x, h.y, h.z][k] + 2 * e * (1 - e) * mid[k] + e * e * foot[k];
           bottle.g.visible = pour < 6.6;
           bottle.x = at3(0);
@@ -288,7 +289,7 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
           wx + (Math.random() - 0.5) * 2.4,
           y + 0.4 + Math.random() * 1.6,
           wz + 1.0,
-          ['#f2709f', '#fbc3d6', '#fff6c9'],
+          ['#f6c3d5', '#fbdbe6', '#fff6c9'],
           2,
           S.starGeo,
           0.9

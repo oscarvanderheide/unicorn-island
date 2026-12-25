@@ -207,7 +207,7 @@ export default async function (t) {
     await t.ev(`__p.tap('unicorn')`); await t.sleep(300); const b = await toy('bos'); ok(b.held === 0 && b.gifts === 1 && (await t.ev('__p.info()')).pose === null, 'a tap on the unicorn: she gives it the flower');
   }
 
-  /* ---------------- the meadow: the brambles open for water; the kite, the balloon, the stones and the dandelions ---------------- */
+  /* ---------------- the meadow: the brambles open for water; the balloon, the stones and the dandelions ---------------- */
   if (!only || only === 'meadow') {
     await open('?set=dorp', LAND); await t.sleep(1200);
     const toy = n => t.ev(`__p.toy('${n}')`), d = await t.ev(`__p.places('dorp')`), w = await t.ev(`__p.places('wei')`), tapAt = async (x, y, z) => { const [sx, sy] = await t.ev(`__p.point(${x}, ${y}, ${z})`); await t.click(sx, sy); };
@@ -222,12 +222,6 @@ export default async function (t) {
     await t.ev(`__p.placeAt(${(d.thorns[0] + w.start[0]) / 2 - 3}, ${d.thorns[1]})`); await t.sleep(1800); ok((await toy('dolfijn')).leaps === 0, 'standing on the bridge: no dolphin yet');
     await t.ev(`__p.keys(['d'])`); await t.sleep(900); const dol = await toy('dolfijn'); ok(dol.leaps === 1 && dol.up && dol.at[1] > 0, 'walking over the water: a dolphin leaps over the bridge ahead of her'); await t.shot('tmp-shots/y-dolphin-land.png');
     await t.sleep(2600); await t.ev(`__p.keys([])`); ok((await toy('dolfijn')).leaps === 1 && !(await toy('dolfijn')).up, 'once on a crossing');
-    // the kite on the hill's top
-    await t.ev(`__p.placeAt(${w.top[0] + .8}, ${w.top[1] + .3})`); await t.sleep(2400); await t.ev(`__p.tap('vlieger')`); ok(await until(`__p.toy('vlieger').held`, 5), 'a tap on the kite: she takes its string'); ok(!(await toy('moestuin')).held, 'and the can she carried is put down: one thing in her hands at a time');
-    ok(await until(`__p.toy('vlieger').alt > 2.2`, 6), 'on the windy top it goes up by itself'); await t.shot('tmp-shots/y-kite-land.png');
-    await t.ev(`__p.placeAt(${w.cross[0]}, ${w.cross[1]})`); ok(await until(`__p.toy('vlieger').alt < .8`, 9), 'down in the meadow, standing still, it sinks');
-    await t.ev(`__p.keys(['d'])`); ok(await until(`__p.toy('vlieger').alt > 1.6`, 6), 'and running lifts it again'); await t.shot('tmp-shots/y-kite-run-land.png'); await t.ev(`__p.keys([])`);
-    await t.ev(`__p.tap('vlieger')`); await t.sleep(300); ok(!(await toy('vlieger')).held, 'a tap puts it down');
     // a dandelion and the singing stones
     const cl = await t.ev(`__p.places('wei').cross`); await t.ev(`__p.placeAt(${cl[0] - 6}, ${cl[1] + 2})`); await t.sleep(2200);
     await t.ev(`__p.placeAt(${w.gorge[0]}, ${w.gorge[1]})`); await t.sleep(2200); const s1 = (await toy('stenen')).sung; await t.ev(`__p.keys(['w'])`); await t.sleep(5200); await t.ev(`__p.keys([])`);
@@ -262,7 +256,7 @@ export default async function (t) {
     await by('bakker', 2.0, 1.2); await t.shot('tmp-shots/y-bakker-land.png'); await t.ev(`__p.tap('bakker')`); ok(await until(`__p.toy('bakker').held`, 7), 'a tap on the baker: she walks over and gets a bun'); await t.sleep(600); await t.shot('tmp-shots/y-bakker-bun-land.png');
     await t.sleep(900); await t.ev(`__p.tap('unicorn')`); await t.sleep(300); const b = await toy('bakker'); ok(!b.held && b.given === 1, 'a tap on the unicorn: it gets the bun');
     // the painter
-    await by('schilder', -1.2, 1.3); await t.shot('tmp-shots/y-schilder-land.png');
+    await by('schilder', 1.9, 0.9); await t.shot('tmp-shots/y-schilder-land.png');
     for (const w of ['wrong', 'right']) { await t.ev(`__p.tap('schilder')`); ok(await until(`__p.toy('schilder').shows === '${w}' && !__p.toy('schilder').mode`, 9), 'the painter: her portrait, ' + w); }   // (all of it: t-paper-portrait.mjs)
     for (let k = 1; k <= 3; k++) { await t.ev(`__p.tap('schilder')`); await until(`__p.toy('schilder').pic === ${k}`, 4); await t.sleep(300); }
     const pa = await toy('schilder'); ok(pa.pic === 3 && pa.done === 1 && pa.frame === 3, 'three taps on the painter: strokes, a rainbow, a unicorn, and she is proud'); await t.shot('tmp-shots/y-schilder-done-land.png');
@@ -440,17 +434,17 @@ export default async function (t) {
     // 3: the turning stones in the groove: the water runs as far as their bits join up
     await t.ev(`__p.placeAt(${pl.three[0] - 1.5}, ${pl.three[1]})`); await t.sleep(3000); await t.shot('tmp-shots/y-hol-3-land.png');
     { const h = await hol(); ok(h.water[0] === 1 && h.water[1] === 0 && !h.opened[2], 'the water runs from the spring and waits at the first stone, turned wrong'); }
-    await tapSpot('schijf0'); await t.sleep(2200); ok(!(await hol()).right[0], 'a tap: she turns it a quarter round'); await tapSpot('schijf0'); await t.sleep(2600);
+    await tapSpot('schijf0'); await t.sleep(3600); ok(!(await hol()).right[0], 'a tap: she turns it a quarter round'); await tapSpot('schijf0'); await t.sleep(3800);
     { const h = await hol(); ok(h.right[0] && h.water[1] > 0, 'turned right: the water runs on over it'); }
     await t.sleep(2500); await t.shot('tmp-shots/y-hol-3b-land.png'); ok((await hol()).water[3] > .5 && !(await hol()).right[1], 'the second stone takes it in, but sends it out the wrong side: it spills');
-    for (const i of [1, 2]) for (let k = 0; k < 4 && !(await hol()).right[i]; k++) { await tapSpot('schijf' + i); await t.sleep(2200); }
+    for (const i of [1, 2]) for (let k = 0; k < 4 && !(await hol()).right[i]; k++) { await tapSpot('schijf' + i); await t.sleep(3600); }
     ok((await hol()).right.every(Boolean), 'all three turned right');
     ok(await until(`__p.toy('hol').drink > .3`, 12), 'the water reaches the bud and it drinks'); await t.shot('tmp-shots/y-hol-3c-land.png'); ok(await until(`__p.toy('hol').opened[2]`, 5), 'and the bud opens: the way to the nest'); await t.sleep(900); await t.shot('tmp-shots/y-hol-3d-land.png');
     await t.ev(`__p.placeAt(${pl.nest[0] - .9}, ${pl.nest[1] + .5})`); await t.sleep(2400); await t.shot('tmp-shots/y-hol-4-land.png'); await t.ev(`__p.tap('nestei')`); ok(await until(`__p.quest().stage === 'ei'`, 9), 'a tap on the egg in its nest: she takes it, and it is hers'); await t.sleep(600); await t.shot('tmp-shots/y-hol-egg-land.png');
     // (nobody leaves with the egg before the drawing on the wall is seen: t-paper-mural.mjs has that scene)
     ok(await until(`__p.toy('hol').mural === 'call'`, 30), 'her sister calls her to the drawing'); await t.ev(`__p.tap('muurtekening')`); ok(await until(`__p.gear().sawMural && !__p.info().playing`, 60), 'they look at it, and the way out opens'); await t.sleep(2500);
     await t.ev(`__p.walkTo(${pl.two[0]}, ${pl.two[1]})`); await t.sleep(3500); const w = await t.ev('__p.who()'), g = await t.ev('__p.info()'); ok(Math.hypot(w.egg[0] - g.girl[0], w.egg[1] - g.girl[1]) < 2.2, 'the egg hops along behind her'); await t.shot('tmp-shots/y-hol-follow-land.png');
-    await t.ev(`__p.walkTo(${pl.one[0]}, ${pl.one[1]})`); await until(`Math.abs(__p.info().girl[0] - ${pl.one[0]}) < .6`, 12); await t.ev(`__p.walkTo(${pl.start[0] + .5}, ${pl.start[1] + .6})`);   /* (room by room: a walk is found only a few steps beyond where it goes) */ ok(await until(`__p.info().set === 'bos'`, 26), 'and out into the forest again'); await t.sleep(1200); const w2 = await t.ev('__p.who()'), g2 = await t.ev('__p.info()'); ok(Math.hypot(w2.egg[0] - g2.girl[0], w2.egg[1] - g2.girl[1]) < 2.6, 'the egg came out with her'); await t.shot('tmp-shots/y-egg-forest-land.png');
+    await t.ev(`__p.walkTo(${pl.one[0]}, ${pl.one[1]})`); await until(`Math.abs(__p.info().girl[0] - ${pl.one[0]}) < .6`, 12); await t.ev(`__p.walkTo(${pl.start[0] - 3.3}, ${pl.start[1]})`);   /* (the way out, in the left wall) */   /* (room by room: a walk is found only a few steps beyond where it goes) */ ok(await until(`__p.info().set === 'bos'`, 26), 'and out into the forest again'); await t.sleep(1200); const w2 = await t.ev('__p.who()'), g2 = await t.ev('__p.info()'); ok(Math.hypot(w2.egg[0] - g2.girl[0], w2.egg[1] - g2.girl[1]) < 2.6, 'the egg came out with her'); await t.shot('tmp-shots/y-egg-forest-land.png');
   }
 
   /* ---------------- the other musicians: guitar on the beach, harp hidden in the forest, flute on the hill, the herald at the castle ---------------- */
@@ -459,7 +453,7 @@ export default async function (t) {
     const toy = n => t.ev(`__p.toy('${n}')`), at = n => t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === '${n}'))`);
     for (const [n, dx, dz] of [['fluitist', 1.6, 1.0], ['gitarist', 1.8, 1.2], ['trompetter', 1.3, 2.5]]) {
       const [x, z] = await at(n); ok(await t.ev(`__p.canReach(${x + dx}, ${z + dz})`), `she can walk to the ${n}`); await t.ev(`__p.placeAt(${x + dx}, ${z + dz})`); await t.sleep(2500);
-      ok(!(await toy(n)).playing, `the ${n} is silent until asked`); await t.ev(`__p.tap('${n}')`); ok(await until(`__p.toy('${n}').sitting && __p.toy('${n}').playing`, 6), `a tap: she sits down to listen, and the ${n} plays`); await t.sleep(1500); ok((await toy(n)).notes > 0, 'notes float up');
+      ok(!(await toy(n)).playing, `the ${n} is silent until asked`); await t.ev(`__p.tap('${n === 'gitarist' ? 'luisterdoek' : n}')`); ok(await until(`__p.toy('${n}').sitting && __p.toy('${n}').playing`, 6), `a tap: she sits down to listen, and the ${n} plays`); await t.sleep(1500); ok((await toy(n)).notes > 0, 'notes float up');
       await t.sleep(8000); const m = await toy(n); ok(m.playing && m.plays >= 1 && m.guests > 0, `the ${n} plays a whole song and keeps playing (${m.plays} runs), and the animals of the island come and sit round (${m.guests})`); await t.shot(`tmp-shots/y-${n}-land.png`);
       if (n === 'fluitist') {   // on the east lawn by the giant (once on the hill: they half vanished at its edge), none sunk in (Oscar: they half vanished at its edge); the otter stays in its pool
         ok(await until(`__p.toy('fluitist').guests === __p.toy('fluitist').invited`, 20), 'every guest gets to its seat round him');

@@ -6,13 +6,13 @@ room for it. Everything below is Claude's proposal.
 ![sketch](wei-farmstead-sketch.jpg)
 
 **Place and keeper:** a family farm, kept by the farmer who hoes by the corn; the baker is the cook of the house.
-**Their round:** house → hens → cows → corn and back with the cart to the barn.
+**Their round:** house → hens → cows → corn and back to the barn.
 
 **Groups**
 
 | Anchor | With it | Ground |
 | --- | --- | --- |
-| Farmhouse and big barn, one long building at the back | well, long table under a tree, baker, flute player, cart | trodden yard, fenced, its gate where the corn's track comes in |
+| Farmhouse and big barn, one long building at the back | well, long table under a tree, baker, flute player | trodden yard, fenced, its gate where the corn's track comes in |
 | Cowshed, down the yard's east side | cow and calf in the meadow behind it, milk bottle | grass paddock |
 | Hen house, west of the house | hens, kitchen garden | dug soil |
 | Outside the yard | sheep (west), pigs (behind the cowshed), knoll and kite (north-west), trampoline and ball (south) | meadow |

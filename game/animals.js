@@ -241,7 +241,8 @@ function drawKuiken(g, f) {
 /** o (the piglets, farmcards.js): p, p2 its two pinks; tail: how far its curl is pulled straight, 0 to 1; run: legs far out */
 function drawVarken(g, f, o = {}) {
   const sw = step(f) * (o.run ? 14 : 5),
-    mud = f === 3,
+    // (3 in its mud; 4 the same without the mud, asleep in the straw, 5 with its eyes open)
+    mud = f > 2,
     p = o.p || '#F6BFCB',
     p2 = o.p2 || '#E7A0B3',
     sn = '#EE98B0',
@@ -296,12 +297,12 @@ function drawVarken(g, f, o = {}) {
   );
   piece(g, sn, E(160, 80, 11, 13), 0.6);
   ink(g, '#B9667C', U(E(157.5, 79, 2, 3.2), E(163.5, 79, 2, 3.2)));
-  if (mud) shut(g, 140, 68, 5.4);
+  if (mud && f < 5) shut(g, 140, 68, 5.4);
   else eye(g, 140, 66, 5.4);
   cheek(g, 134, 86, 9, 6);
   smile(g, 149, 94, mud ? 6 : 5);
   g.restore();
-  if (mud) {
+  if (f === 3) {
     piece(
       g,
       m,
@@ -1268,7 +1269,7 @@ export const ANIMALS = {
   },
   kip: { w: 132, h: 112, draw: drawKip, frames: 4, size: 0.55, does: ['stand', 'walk', 'walk', 'nest'] },
   kuiken: { w: 88, h: 78, draw: drawKuiken, frames: 3, size: 0.3, does: ['stand', 'walk', 'walk'] },
-  varken: { w: 184, h: 136, draw: drawVarken, frames: 4, size: 0.75, does: ['stand', 'walk', 'walk', 'mud'] },
+  varken: { w: 184, h: 136, draw: drawVarken, frames: 6, size: 0.75, does: ['stand', 'walk', 'walk', 'mud', 'asleep', 'lying'] },
   eend: {
     w: 140,
     h: 112,

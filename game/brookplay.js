@@ -2,7 +2,8 @@
 // great idea. so we need some crates with things to throw in. we should also be able to throw in animals lol. they need to
 // get out themselves." One thing to do, in any order, nothing to finish: what goes in the water answers at once, each in its own way.
 //   the crates   flowers in one, stones, a rubber duck and a ball in the other (brookcards.js), beside the two of fruit
-//                (fruitcrates.js). A tap: she takes it out and throws it in. A finger carries it: let go over the water it falls
+//                (fruitcrates.js). A tap: she takes it out and holds it up, and the next tap says
+//                where to: the water, the kitchen's stove, or on her to put it down. A finger carries it: let go over the water it falls
 //                in, anywhere else it lies there. What went in the water is in its crate again a while later
 //   fruit        bobs along. A stone goes down with a great splash and rings. A flower gives the water its colour as long as it
 //                floats, and two colours that meet mix as paint does. The duck squeaks, the ball bounces on the water
@@ -356,6 +357,17 @@ export function brookPlay(S, o) {
     t.t = -secs;
     t.g.visible = false;
   };
+  // (something that stands in the way of what is carried and thrown, the mud kitchen: { round(from, to): the points to go by,
+  //  skin(ray, half): where a carried thing is held in front of it or over it, [x, y, z], or null })
+  let block = null;
+  /** where the finger holds something `half` its own height above its foot: [x, z, its foot's height] */
+  const heldAt = (cx, cy, lift, half) => {
+    const ray = h => onPlane(cx, cy, y + h),
+      q = block && block.skin(ray, half);
+    if (q) return q;
+    const p = ray(lift);
+    return p && [...p, y + lift - half];
+  };
   /** through the air to (x, y, z), then `then` */
   const fly = (t, to, secs, up, then) => {
     Object.assign(t, {
@@ -366,8 +378,50 @@ export function brookPlay(S, o) {
       secs,
       up,
       then,
-      spin: t.K.clonk ? 0 : rnd(-1, 1) * 2.4
+      spin: t.K.clonk ? 0 : rnd(-1, 1) * 2.4,
+      curve: null
     });
+    const via = block ? block.round(t.from, to) : [];
+    if (!via.length) return;
+    // (round the kitchen, never through its wood)
+    t.curve = new THREE.CatmullRomCurve3(
+      [t.from, ...via, to].map(q => new THREE.Vector3(...q)),
+      false,
+      'centripetal'
+    );
+    t.secs += 0.22 * via.length;
+    t.spin *= secs / t.secs;
+  };
+  /** there is always another: one of its kind takes its place in the crate (or in the kitchen's cupboard, K.kept; not on the
+   *  stove, whose spots are `once`) */
+  const another = t => {
+    const slot = t.K.kept || (t.slot && !t.slot.once && !t.K.melts ? t.slot : null);
+    if (!slot || things.some(q => q !== t && q.slot === slot)) return;
+    const n = spare(t.kind, t.K, t.key);
+    n.slot = slot;
+    away(n, 3.5);
+  };
+  // (spots where a thing can be put down: the kitchen's stove. [(cx, cy) => a slot or null])
+  const rests = [],
+    resting = (cx, cy) => rests.reduce((q, f) => q || f(cx, cy), null);
+  /** it goes to stand on `slot`, and what stood there makes room */
+  const putOn = (t, slot, up = 0.25) => {
+    const was = things.find(q => q !== t && q.slot === slot);
+    if (was) leave(was);
+    if (!t.K.kept && slot.once) another(t);
+    t.slot = slot;
+    fly(t, [slot.x, slot.y, slot.z], 0.35, up, () => {
+      goHome(t);
+      sfx.woodTap(0.8);
+    });
+    // (it comes down upright)
+    t.spin = -t.tilt / 0.35;
+  };
+  /** it makes room: back into the cupboard if it came from there, else into the brook */
+  const leave = t => {
+    t.slot = null;
+    if (t.K.kept && !things.some(q => q !== t && q.slot === t.K.kept)) putOn(t, t.K.kept, 0.4);
+    else dropIn(t, ...aim(), 0.8, 1.1);
   };
   const intoWater = (t, d, v, hard = 0.7) => {
     COUNT.thrown++;
@@ -403,14 +457,8 @@ export function brookPlay(S, o) {
     t.vb = t.K.airy ? 2.6 : -0.4;
     if (t.K.squeaks) sfx.squeak();
     if (t.K.dye) paint.blot(d, t.v, 0.5, t.K.dye, 1.1);
-    if (t.K.melts) t.slot = null;
-    if (t.slot) {
-      // (there is always another: one of its kind takes its place in the crate)
-      const n = spare(t.kind, t.K, t.key);
-      n.slot = t.slot;
-      t.slot = null;
-      away(n, 3.5);
-    }
+    another(t);
+    t.slot = null;
     // (so many afloat: the one furthest down the stream goes under)
     const wet = things.filter(q => q.st === 'water' && !q.under);
     if (wet.length > 18) wet.sort((a, b) => b.d - a.d)[0].under = 0.01;
@@ -447,25 +495,68 @@ export function brookPlay(S, o) {
       in_ = d > POOL[0] - 2 && d < POOL[1] + 2;
     return [in_ ? clamp(d + rnd(-0.9, 0.7), POOL[0] + 0.6, POOL[1] - 0.6) : clamp(d, 1, way.L - 2), rnd(-0.6, 0.15)];
   };
-  let arms = 0;
-  /** she takes it and throws it in */
-  const throwIt = t => {
+  /** between her raised hands: where the bottom is of what she holds up (world) */
+  const above = () => Math.max(S.hand().y - 0.1, (girl.y || 0) + (girl.H || 1.2) * 0.74);
+  // (what she holds up over her head now: { drop(), toWater(d, v), toStove(slot): false when it does not belong there })
+  let up = null,
+    found = false; // (has anything been thrown in this visit? Then nobody needs to show it: brookAnimals)
+  const letGo = me => {
+    if (up !== me) return false;
+    up = null;
+    S.hands.free(me);
+    girl.poseName = null;
+    return true;
+  };
+  /** it goes over her head and stays there until a tap says where to: the water, the stove, or on her, to put it down */
+  const holdUp = me => {
+    S.hands.take(me, me.drop);
+    up = me;
+    girl.poseName = 'up';
+    sfx.hop();
+  };
+  const raise = t => {
+    // (off the stove its place there is free)
+    if (t.slot && t.slot.once) t.slot = null;
+    const from = t.st === 'home' ? t.slot : null;
+    t.was = [t.x, t.z];
+    girl.face = t.x + ox < girl.x ? -1 : 1;
+    const me = {
+      drop() {
+        letGo(me);
+        // (back into its crate if that is near, else in the grass at her feet)
+        if (from && Math.hypot(from.x + ox - girl.x, from.z + oz - girl.z) < 4) putOn(t, from, 0.3);
+        else land(t, girl.x - ox + girl.face * 0.4, girl.z - oz + 0.15);
+      },
+      toWater(d, v, secs, high) {
+        letGo(me);
+        dropIn(t, d, v, secs, high);
+      },
+      toStove(slot) {
+        letGo(me);
+        putOn(t, slot, 0.3);
+      }
+    };
+    holdUp(me);
+    fly(t, [girl.x - ox, above() + 0.1, girl.z - oz + 0.06], 0.4, 0.1, () => {
+      t.st = 'held';
+      t.t = 0;
+    });
+    t.spin = 0;
+  };
+  /** she walks up to it and takes it */
+  const takeIt = t => {
     const go = () => {
       if (t.st !== 'home' && t.st !== 'lie') return;
-      const h = S.hand(),
-        [d, v] = aim();
-      girl.face = t.x + ox < girl.x ? -1 : 1;
-      arms = S.hands.busy(null) ? 0 : 0.5;
-      sfx.hop();
-      COUNT.byHand++;
-      fly(t, [h.x - ox, h.y + 0.25, h.z - oz + 0.06], 0.26, 0.12, () => {
-        girl.hopV = 2.2;
-        sfx.swish(2);
-        dropIn(t, d, v, 0.6, 0.8);
-      });
+      if (!fruit || !FRUIT[t.kind]) return raise(t);
+      // (fruit is held as all fruit is, to eat or to give too: loosefruit.js)
+      const b = fruit.spare(t.kind, t.x + ox, t.z + oz, Math.max(0, t.y - y));
+      t.slot = null;
+      t.st = 'gone';
+      t.g.visible = false;
+      fruit.take(b);
     };
     if (Math.hypot(girl.x - ox - t.x, girl.z - oz - t.z) < 1.5) go();
-    else S.walkThen(t.x + ox, t.z + oz + (t.st !== 'home' ? 0.1 : t.slot.front ? 0.8 : -0.75), go, 1.1);
+    else S.walkThen(t.x + ox, t.z + oz + (t.st !== 'home' ? 0.1 : 0.8), go, 1.1);
   };
   /** a prod: it dips and the water rings */
   const poke = t => {
@@ -488,7 +579,7 @@ export function brookPlay(S, o) {
       from = null;
       if (!q) return;
       if (!q.moved) return tapped && h.tap();
-      h.let(...flick(h));
+      h.let(...flick(h), cx, cy);
     };
     return {
       start(cx, cy) {
@@ -506,7 +597,7 @@ export function brookPlay(S, o) {
           sfx.pop();
           h.take();
         }
-        const p = onPlane(cx, cy, y + h.lift);
+        const p = heldAt(cx, cy, h.lift, h.half);
         if (!p) return;
         // (never out of her own neighbourhood: a finger near the sky is far away)
         const x = clamp(p[0], girl.x - ox - 9, girl.x - ox + 9),
@@ -520,6 +611,7 @@ export function brookPlay(S, o) {
         }
         h.moved = true;
         last = now;
+        h.y = p[2];
         h.x = x;
         h.z = z;
       },
@@ -539,15 +631,17 @@ export function brookPlay(S, o) {
     return carry(
       (t.h = {
         lift: 0.4 + t.K.size / 2,
+        half: t.K.size / 2,
+        y: y + 0.4,
         // (close together in a crate: the one nearest the finger)
         may(cx, cy) {
-          if (!['home', 'lie', 'water'].includes(t.st)) return false;
+          if (!['home', 'lie', 'water'].includes(t.st) || (t.K.may && !t.K.may(t))) return false;
           if (cx === undefined || t.st !== 'home') return true;
           const far = q => {
             const [sx, sy] = S.onScreen(q.x + ox, q.y + q.K.size * 0.62, q.z + oz);
             return Math.hypot(sx - cx, sy - cy);
           };
-          return !things.some(q => q !== t && q.st === 'home' && far(q) < far(t));
+          return !things.some(q => q !== t && q.st === 'home' && !(q.K.may && !q.K.may(q)) && far(q) < far(t));
         },
         take() {
           if (t.st === 'water') {
@@ -559,12 +653,23 @@ export function brookPlay(S, o) {
           t.h.z = t.z;
           t.st = 'finger';
         },
-        let(x, z) {
-          const w = inWater(x, z);
-          if (w) dropIn(t, ...w, 0.3 + 0.12 * Math.hypot(x - t.x, z - t.z), 0.15 * Math.hypot(x - t.x, z - t.z));
+        let(x, z, cx, cy) {
+          const w = inWater(x, z),
+            rest = cx && resting(cx, cy);
+          if (rest) putOn(t, rest);
+          else if (w)
+            ((found = true),
+              dropIn(t, ...w, 0.3 + 0.12 * Math.hypot(x - t.x, z - t.z), 0.15 * Math.hypot(x - t.x, z - t.z)));
           else land(t, x, z);
         },
-        tap: () => (t.st === 'water' ? poke(t) : throwIt(t))
+        tap: () =>
+          t.st === 'water'
+            ? poke(t)
+            : t.slot && t.slot.once && t.st === 'home' && serve(t.slot)
+              ? 0
+              : t.K.tap && t.st === 'home'
+                ? t.K.tap(t)
+                : takeIt(t)
       })
     );
   }
@@ -604,42 +709,66 @@ export function brookPlay(S, o) {
     }
     return colours.get(key);
   };
-  const sendFlower = (kind, n, from, d, v) => {
+  const sendFlower = (kind, n, from, d, v, secs, high) => {
     const D = holdOf(kind);
     if (!D) return;
     const key = 'beek|' + kind + '|' + n,
       dye = colourOf(key, matOf(key, D, n));
-    send(kind, { ...AFLOAT.roze, D, n, dye, size: 0.52 }, key, from, d, v, 0.6, 0.7);
+    send(kind, { ...AFLOAT.roze, D, n, dye, size: 0.52 }, key, from, d, v, secs, high);
+  };
+  const holds = () => !!up || !!(fruit && fruit.holding()) || !!bunch.holds();
+  /** what she has in her hands goes on that spot of the stove; false: they are empty (or hold flowers) */
+  const serve = slot => {
+    if (!up && !(fruit && fruit.holding())) return false;
+    const go = () => {
+      if (up) return void up.toStove(slot);
+      const b = fruit.takeHeld();
+      if (!b) return;
+      const h = S.hand(),
+        t = spare(b.kind, FRUIT[b.kind], 'beek|' + b.kind);
+      fruit.gone(b);
+      Object.assign(t, { x: h.x - ox, y: h.y - 0.1, z: h.z - oz + 0.05, tilt: 0, slot: null });
+      t.g.visible = true;
+      place(t);
+      putOn(t, slot, 0.3);
+    };
+    if (Math.hypot(slot.x + ox - girl.x, slot.z + oz - girl.z) < 2.2) go();
+    else S.walkThen(slot.stand[0] + ox, slot.stand[1] + oz, go, 0.6);
+    return true;
   };
   /** what she has in her hands goes in at [d, v]; false: they are empty */
   const giveHeld = (d, v) => {
-    if (!(fruit && fruit.holding()) && !bunch.holds()) return false;
+    if (!holds()) return false;
+    // (from where she stands, however far: a longer throw)
     const p = way.at(d, v),
+      far = Math.max(0, Math.hypot(p.x + ox - girl.x, p.z + oz - girl.z) - 3),
+      secs = 0.6 + far * 0.07,
+      high = 0.75 + far * 0.13,
       go = () => {
         const h = S.hand(),
           from = [h.x - ox, h.y, h.z - oz + 0.05];
-        if (fruit && fruit.holding()) {
+        if (up) up.toWater(d, v, secs, high);
+        else if (fruit && fruit.holding()) {
           const b = fruit.takeHeld(),
             kind = b.kind;
           fruit.gone(b);
-          sendFruit(kind, from, d, v, 0.6, 0.7);
+          sendFruit(kind, from, d, v, secs, high);
         } else if (bunch.holds()) {
           const q = bunch.takeOut(),
             all = flowersIn(q.kind);
           if (all)
-            all.forEach(([k, n], i) => sendFlower(k, n, from, d + (i - 1) * 0.5, clamp(v + (i - 1) * 0.3, -0.7, 0.6)));
-          else sendFlower(q.kind, q.v || 0, from, d, v);
+            all.forEach(([k, n], i) =>
+              sendFlower(k, n, from, d + (i - 1) * 0.5, clamp(v + (i - 1) * 0.3, -0.7, 0.6), secs, high)
+            );
+          else sendFlower(q.kind, q.v || 0, from, d, v, secs, high);
         } else return;
+        found = true;
+        COUNT.byHand++;
+        if (Math.abs(p.x + ox - girl.x) > 0.2) girl.face = p.x + ox < girl.x ? -1 : 1;
         girl.hopV = 2.2;
         sfx.swish(2);
       };
-    if (Math.hypot(p.x + ox - girl.x, p.z + oz - girl.z) < 3.4) go();
-    else {
-      // (to the bank on her own side)
-      const side = way.near(girl.x - ox, girl.z - oz)[1] < 0 ? -1 : 1,
-        q = way.at(d, side * (1 + 0.55 / p.half));
-      S.walkThen(q.x + ox, q.z + oz, go, 0.8);
-    }
+    go();
     return true;
   };
 
@@ -755,32 +884,54 @@ export function brookPlay(S, o) {
         back = i % 2 === 0,
         K = AFLOAT[kind],
         t = make(kind, K, 'beek|' + kind);
+      // (the crate stands a little turned, by q.a)
+      const along = ((i + 0.5) / n - 0.5) * (q.w - 0.12),
+        out = (back ? -0.08 : 0.07) + i * 0.004,
+        [ca, sa] = [Math.cos(q.a || 0), Math.sin(q.a || 0)];
       t.slot = {
-        x: q.x + ((i + 0.5) / n - 0.5) * (q.w - 0.12),
+        x: q.x + ca * along + sa * out,
         y: y + 0.09 + (back ? 0.07 : 0),
-        z: q.z + (back ? -0.08 : 0.07) + i * 0.004,
+        z: q.z - sa * along + ca * out,
         tilt: K.lays ? Math.sin(i * 2.3) * 0.16 : 0
       };
       goHome(t);
     });
   // (fruit out of its own crate, or off the grass, under a finger or rolling: loosefruit.js)
   if (fruit) {
-    let over = null;
+    let over = null,
+      foot = 0.25;
     Object.assign(fruit.run, {
       at: [0, 0, 0],
       over(cx, cy) {
-        const p = onPlane(cx, cy, y + 0.35);
+        const p = onPlane(cx, cy, y + 0.35),
+          slot = resting(cx, cy);
         over = p && inWater(...p);
-        if (over) {
+        // (before or over the kitchen, where it can be let go on the stove)
+        const held = block && block.skin(h => onPlane(cx, cy, y + h), 0.12);
+        foot = held ? held[2] - y : 0.25;
+        if (slot || held) {
+          over = { slot };
+          const [x, z, h] = held || [slot.x, slot.z, slot.y];
+          fruit.run.at = [x + ox, h, z + oz];
+        } else if (over) {
           const q = way.at(...over);
           fruit.run.at = [q.x + ox, y + 0.35, q.z + oz];
         }
         return !!over;
       },
-      bed: () => 0.25,
+      bed: () => foot,
       enter(b) {
         const kind = b.kind;
+        if (over.length === undefined && !over.slot) return false;
         fruit.gone(b);
+        if (over.slot) {
+          const t = spare(kind, FRUIT[kind], 'beek|' + kind);
+          Object.assign(t, { x: b.x - ox, y: y + b.lift, z: b.z - oz, tilt: 0, slot: null });
+          t.g.visible = true;
+          place(t);
+          putOn(t, over.slot, 0.05);
+          return true;
+        }
         sendFruit(kind, [b.x - ox, y + b.lift, b.z - oz], ...over, 0.3, 0);
         return true;
       },
@@ -798,6 +949,7 @@ export function brookPlay(S, o) {
 
   /* ---------------- animals ---------------- */
   const swimmers = [];
+  let call = 0.9; // (seconds until the water calls again)
   /** An animal that can be thrown in. f: its figure. q: { frames: [standing, a step, a step], wet: the drawing it shakes
    *  itself in, heavy: 0 .. 1.5, deep: how much of it is under, sound(what: 'up' | 'in' | 'out' | 'dry'), may(): can it be
    *  lifted now, lift(): called as it is, done(): back on its feet and dry, home: [x, z] where it walks to then (world), or null }.
@@ -816,7 +968,7 @@ export function brookPlay(S, o) {
             ? q.wet
             : me.st === 'after'
               ? (q.dry ?? a)
-              : me.st === 'walk' && f.walking
+              : (me.st === 'walk' || me.st === 'show') && f.walking
                 ? Math.floor(tick / 2) % 2
                   ? b
                   : c
@@ -854,6 +1006,8 @@ export function brookPlay(S, o) {
     };
     const h = (me.hand = {
       lift: 0.35 + f.H * 0.5,
+      half: f.H * 0.5,
+      y: y + 0.35,
       may: () => (!me.st || me.st === 'walk') && f.g.visible && (me.st === 'walk' || !q.may || q.may()),
       take() {
         lift();
@@ -862,7 +1016,7 @@ export function brookPlay(S, o) {
       },
       let(x, z) {
         const w = inWater(x, z);
-        if (w) toWater(...w, 0.3 + 0.1 * Math.hypot(x + ox - f.x, z + oz - f.z), 0.15);
+        if (w) ((found = true), toWater(...w, 0.3 + 0.1 * Math.hypot(x + ox - f.x, z + oz - f.z), 0.15));
         else {
           const ok = S.free(x + ox, z + oz, y);
           Object.assign(me, {
@@ -879,24 +1033,48 @@ export function brookPlay(S, o) {
       }
     });
     S.drag(f.g, carry(h));
-    /** she picks it up over her head and in it goes */
+    /** she picks it up over her head, and there it kicks until she says where to */
     me.thrown = () =>
       S.walkThen(
         f.x + (girl.x < f.x ? -0.7 : 0.7),
         f.z + 0.05,
         () => {
           if (me.st || Math.hypot(girl.x - f.x, girl.z - f.z) > 1.6) return;
+          const hold = {
+            drop() {
+              letGo(hold);
+              if (me.st !== 'raise') return;
+              const x = girl.x + girl.face * 0.6,
+                z = girl.z + 0.1;
+              Object.assign(me, {
+                st: 'down',
+                t: 0,
+                from: [f.x, me.h, f.z],
+                to: S.free(x, z, y) ? [x, y, z] : [girl.x, girl.y || 0, girl.z]
+              });
+            },
+            toWater(d, v, secs, high) {
+              letGo(hold);
+              toWater(d, v, secs, high);
+            },
+            // (not an animal: it says so, and she keeps it)
+            toStove() {
+              q.sound('up');
+              me.t = 0.5;
+            }
+          };
           lift();
           me.st = 'raise';
           me.from = [f.x, me.h, f.z];
-          arms = S.hands.busy(null) ? 0 : 0.8;
-          sfx.hop();
+          me.up = false;
+          me.hold = hold;
+          holdUp(hold);
         },
         0.75
       );
     const shake = (n, v) => S.confetti(f.x, (f.y || 0) + f.H * 0.55, f.z, DROPS, n, S.circleGeo, v);
     me.step = dt => {
-      if (!me.st) return;
+      if (!me.st || me.st === 'show') return;
       me.t += dt;
       const t = me.t,
         water = me.d !== undefined ? way.at(me.d, me.v) : null;
@@ -906,24 +1084,22 @@ export function brookPlay(S, o) {
           x0 = f.x;
         f.x += (h.x + ox - f.x) * k;
         f.z += (h.z + oz - f.z) * k;
-        me.h += (y + 0.35 - me.h) * k;
+        me.h += (h.y - me.h) * k;
         f.finger = true;
         f.tilt +=
           (clamp((x0 - f.x) / Math.max(dt, 0.004) / 9, -0.6, 0.6) + Math.sin(t * 9) * 0.07 - f.tilt) *
           Math.min(1, dt * 9);
       } else if (me.st === 'raise') {
-        const k = ease(Math.min(1, t / 0.4)),
-          top = (girl.y || 0) + (girl.H || 1.2) * 0.96;
+        // (up onto her hands, and there it lies kicking for a good moment)
+        const k = ease(Math.min(1, t / 0.5)),
+          top = above();
         f.finger = true;
         f.x = me.from[0] + (girl.x - me.from[0]) * k;
         f.z = me.from[2] + (girl.z + 0.05 - me.from[2]) * k;
-        me.h = me.from[1] + (top - me.from[1]) * k + Math.sin(k * Math.PI) * 0.2;
-        f.tilt = Math.sin(t * 16) * 0.08 * k;
-        if (t > 0.85) {
-          girl.hopV = 2.4;
-          sfx.swish(3);
-          toWater(...aim(), 0.65, 0.7);
-        }
+        me.h = me.from[1] + (top - me.from[1]) * k + Math.sin(k * Math.PI) * 0.1;
+        f.tilt = Math.sin(t * 13) * 0.07 * k;
+        // (carried far from its lawn it wants down)
+        if (Math.hypot(girl.x - me.was[0], girl.z - me.was[1]) > 14) me.hold.drop();
       } else if (me.st === 'fly' || me.st === 'down') {
         const T = me.st === 'fly' ? me.secs : 0.28,
           k = Math.min(1, t / T);
@@ -1074,27 +1250,20 @@ export function brookPlay(S, o) {
       });
       t.spin = 0;
     },
-    /** it goes in by itself */
-    toss(t) {
-      if (t.st === 'home') dropIn(t, ...aim(), 0.8, 1.1);
-    },
-    /** she walks to `at` (world) and throws a piece of fruit in: take() gives { kind, at }, or null when it is gone meanwhile */
-    tossFruit(at, take) {
-      const go = () => {
-        const q = take();
-        if (!q) return;
-        arms = S.hands.busy(null) ? 0 : 0.5;
-        girl.face = q.at[0] + ox < girl.x ? -1 : 1;
-        girl.hopV = 2.2;
-        COUNT.byHand++;
-        sfx.swish(2);
-        sendFruit(q.kind, q.at, ...aim(), 0.75, 1.1);
-      };
-      if (Math.hypot(girl.x - at[0], girl.z - at[1]) < 1.3) go();
-      else S.walkThen(at[0], at[1], go, 0.9);
-    },
-    /** what she holds goes in, somewhere in the pool; false: her hands are empty */
-    feed: () => giveHeld(...aim()),
+    putOn,
+    leave,
+    goHome,
+    place,
+    rests,
+    standsInTheWay: q => (block = q),
+    /** what stands on (or is on its way to) a slot */
+    on: slot => things.find(t => t.slot === slot),
+    holds,
+    serve,
+    found: () => found,
+    /** a piece of fruit goes in by itself, from (x, y, z) */
+    fallsIn: (kind, from) =>
+      sendFruit(kind, from, clamp(way.near(from[0], from[2])[0], POOL[0], POOL[1]), 0.1, 0.8, 1.0),
     screens,
     /** is (x, z) in it */
     inWater: (x, z) => !!inWater(x, z),
@@ -1117,10 +1286,26 @@ export function brookPlay(S, o) {
     step({ dt, tick }) {
       dt = Math.min(dt, 0.05);
       for (const q of swimmers) q.step(dt);
-      if (arms > 0) {
-        arms -= dt;
-        girl.poseName = arms > 0 ? 'up' : null;
+      if (up) {
+        // (her hands were wanted by something that asked nobody, a toy, a flight: it goes down)
+        if (!S.hands.busy(null) || S.playing() || S.flying()) up.drop();
+        else girl.poseName = 'up';
       }
+      // with something in her hands beside the pool the water jumps up at her: here, in here
+      if (holds() && !S.playing()) {
+        const [d, v] = way.near(girl.x - ox, girl.z - oz),
+          p = way.at(d, v);
+        call -= dt;
+        if (call <= 0 && d > POOL[0] - 1.5 && d < POOL[1] + 1.5 && (Math.abs(v) - 1) * p.half < 4.5) {
+          call = 1.5;
+          const e = clamp(d + rnd(-0.9, 0.9), POOL[0], POOL[1]),
+            w = Math.sign(v) * rnd(-0.1, 0.35),
+            q = way.at(e, w);
+          ring(e, w, 0.75);
+          S.confetti(q.x + ox, q.y + 0.05, q.z + oz, DROPS, 6, S.circleGeo, 2.1);
+          sfx.splash(0.12);
+        }
+      } else call = 0.9;
       paint.step(dt, pull);
       if (pull && (pull.t += dt) > 0.08) pull.vd = pull.vv = 0;
       for (const r of rings) {
@@ -1136,6 +1321,8 @@ export function brookPlay(S, o) {
       }
       for (const t of things) {
         const K = t.K;
+        // (left lying in the grass with her far off: back in its crate)
+        if (t.st === 'lie' && t.slot && Math.hypot(t.x + ox - girl.x, t.z + oz - girl.z) > 16) goHome(t);
         if (t.st === 'gone' || t.st === 'home' || t.st === 'lie') continue;
         t.t += dt;
         if (t.st === 'away') {
@@ -1150,13 +1337,23 @@ export function brookPlay(S, o) {
             x0 = t.x;
           t.x += (t.h.x - t.x) * k;
           t.z += (t.h.z - t.z) * k;
-          t.y += (y + 0.4 - t.y) * k;
+          t.y += (t.h.y - t.y) * k;
           t.tilt += (clamp((x0 - t.x) * 3, -0.5, 0.5) - t.tilt) * Math.min(1, dt * 9);
+        } else if (t.st === 'held') {
+          t.x = girl.x - ox;
+          t.z = girl.z - oz + 0.06;
+          t.y += (above() + 0.1 - t.y) * Math.min(1, dt * 14);
+          t.tilt += (Math.sin(t.t * 5) * 0.06 - t.tilt) * Math.min(1, dt * 9);
         } else if (t.st === 'fly') {
           const k = Math.min(1, t.t / t.secs);
-          t.x = t.from[0] + (t.to[0] - t.from[0]) * k;
-          t.z = t.from[2] + (t.to[2] - t.from[2]) * k;
-          t.y = t.from[1] + (t.to[1] - t.from[1]) * k * k + Math.sin(k * Math.PI) * t.up;
+          if (t.curve) {
+            const p = t.curve.getPointAt(ease(k));
+            [t.x, t.y, t.z] = [p.x, p.y, p.z];
+          } else {
+            t.x = t.from[0] + (t.to[0] - t.from[0]) * k;
+            t.z = t.from[2] + (t.to[2] - t.from[2]) * k;
+            t.y = t.from[1] + (t.to[1] - t.from[1]) * k * k + Math.sin(k * Math.PI) * t.up;
+          }
           t.tilt += t.spin * dt;
           if (k >= 1) t.then();
         } else if (t.st === 'water') {
@@ -1273,7 +1470,7 @@ export function brookPlay(S, o) {
 
 /* ---------------- who can be thrown in ---------------- */
 /** the sheep and the hen of the orchard, and the village's dog */
-export function brookAnimals(S, brook, { sheep, hen, dog }) {
+export function brookAnimals(S, brook, { sheep, hen, dog, crates }) {
   const { sfx, girl } = S,
     out = [];
   const animal = (name, spec, [x, z], q) => {
@@ -1283,7 +1480,7 @@ export function brookAnimals(S, brook, { sheep, hen, dog }) {
     f.z = wz;
     const me = brook.swimmer(f, { ...q(f), throws: true, home: [wx, wz] });
     out.push({ f, me });
-    return f;
+    return { f, me };
   };
   // the sheep: soaked it is a thin little thing, and dry again all of its wool springs out at once
   animal('boomgaardschaap', { ...ANIMALS2.schaap, size: 0.86 }, sheep, f => ({
@@ -1292,11 +1489,11 @@ export function brookAnimals(S, brook, { sheep, hen, dog }) {
     dry: 3,
     heavy: 0.9,
     deep: 0.42,
-    sound: k => (k === 'dry' ? (sfx.boing(), sfx.puff(), (f.hopV = 3)) : k === 'up' || k === 'out' ? sfx.bleat() : 0),
+    sound: k => (k === 'dry' ? (sfx.wool(), (f.hopV = 3)) : k === 'up' || k === 'out' ? sfx.bleat() : 0),
     after: t => t > 1.8
   }));
   // the hen: she will have none of it, and says so
-  animal('boomgaardkip', ANIMALS.kip, hen, f => {
+  const henny = animal('boomgaardkip', ANIMALS.kip, hen, f => {
     let said = 0;
     return {
       frames: [0, 1, 2],
@@ -1353,8 +1550,63 @@ export function brookAnimals(S, brook, { sheep, hen, dog }) {
       return t > 1.1;
     }
   });
+  /* The hen shows what the brook is for: with a girl near who has not thrown anything in yet, she walks up to the apple crate,
+     pecks, and one flies out and into the water. Now and then again, until a girl has done it herself */
+  let wait = 3,
+    shows = 0,
+    act = null;
+  const [bx, bz] = S.at(crates.beside);
+  const show = dt => {
+    const { f, me } = henny;
+    if (!act) {
+      const far = Math.hypot(girl.x - bx, girl.z - bz);
+      if (me.st || brook.found() || brook.holds() || shows > 3 || S.playing() || S.flying() || far > 8 || far < 0.8)
+        return;
+      wait -= dt;
+      if (wait > 0) return;
+      wait = 22;
+      shows++;
+      me.fx = f.fx;
+      me.st = 'show';
+      act = { t: 0, pecks: 0, there: false };
+    }
+    const a = act;
+    a.t += dt;
+    if (!a.there) {
+      const dx = bx - f.x,
+        dz = bz - f.z,
+        l = Math.hypot(dx, dz) || 1,
+        s = Math.min(l, 1.1 * dt);
+      f.walking = S.move(f, (dx / l) * s, (dz / l) * s);
+      if (Math.abs(dx) > 0.1) f.face = Math.sign(dx);
+      if (l > 0.12 && a.t < 5) return;
+      a.there = l <= 0.12;
+      a.t = 0;
+      f.walking = false;
+      // (somebody in the way: another time)
+      if (a.there) return;
+      act = null;
+      me.st = 'walk';
+      me.t = 0;
+      return;
+    }
+    if (a.pecks < 3 && a.t > 0.35 + a.pecks * 0.5) {
+      a.pecks++;
+      f.hopV = 2.2;
+      sfx.cluck();
+      if (a.pecks === 3) {
+        const q = crates.knock();
+        if (q) brook.fallsIn(q.kind, q.at);
+      } else sfx.woodTap(0.4);
+    }
+    if (a.t < 3.1) return;
+    act = null;
+    me.st = 'walk';
+    me.t = 0;
+  };
   return {
-    step() {
+    step({ dt }) {
+      show(Math.min(dt, 0.05));
       for (const { f, me } of out)
         if (!me.st && Math.hypot(f.x - girl.x, f.z - girl.z) < 2.6) f.face = girl.x < f.x ? -1 : 1;
     }

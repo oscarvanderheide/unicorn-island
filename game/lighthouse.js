@@ -34,8 +34,16 @@ const H = 5,
   PORCH = 0.72,
   PW = 0.52,
   PH = 1.62,
-  // which way they look out up there: east over the open sea (0 is east, minus to the north)
-  BASE = -0.19,
+  // which way they look out up there: south-east over the open sea, to where the candy island sleeps (0 is east, plus to
+  // the south). The star lies a little left of the middle of that picture (set-strand.js)
+  BASE = 0.7,
+  // the furthest the lamp's light reaches over the water
+  REACH = 80,
+  // how much later the beats after the look at the star come
+  LATE = 0.4,
+  // how long the light must rest on the star before it is all the way up, and how long it takes to sink back
+  UP = 3.4,
+  SINK = 5,
   // the little house on the gallery, over the stair: half its width, its height, how deep; and where it stands: to the
   // right of the lamp and a little to our side of it
   TW = 0.42,
@@ -500,14 +508,14 @@ export function lighthouse(S, x, y, z) {
     gt = 0,
     gT = 1,
     since = 0;
-  const FOOT = { x: wx, z: wz + front, h: y + 2.4, span: 17, rise: 0.21, yaw: 0, dof: 0.35 },
-    EAST = Math.atan2(-out[0], -out[1]),
+  const FOOT = { x: wx, z: wz + front, h: y + 2.4, span: 17, rise: 0.21, yaw: 0, dof: 0.35, haze: 0 },
+    OUT = Math.atan2(-out[0], -out[1]),
     pic = (right, ahead, h, span, rise, dof = 0) => {
       const [a, b] = P(right, ahead);
-      return { x: a, z: b, h, span, rise, yaw: EAST, dof };
+      return { x: a, z: b, h, span, rise, yaw: OUT, dof, haze: 1 };
     },
     // out over the sea past the lamp: the tower to the right, the open water to the left
-    VIEW = pic(-1.9, 4, Y + 0.5, 13, 0.17),
+    VIEW = pic(-4, 4, Y + 0.7, 15.5, 0.17),
     // the two of them before the lamp, thinking, room for their cloud
     THINK = pic(-1.4, 0, Y + 1.4, 10, 0.1);
   const glide = (next, secs) => {
@@ -540,6 +548,8 @@ export function lighthouse(S, x, y, z) {
         ly: cam.h - 0.5,
         yaw: cam.yaw,
         dof: cam.dof,
+        // (clear air: the star lies far out)
+        haze: cam.haze,
         range: 5 + (1 - cam.dof / 0.35) * 25,
         fx: 1,
         fz: 1,
@@ -650,6 +660,7 @@ export function lighthouse(S, x, y, z) {
   const below = () => {
     sfx.hop();
     S.dip(() => {
+      S.shared.boat?.hide(false);
       set('out');
       open = wantOpen = open2 = wantOpen2 = 0;
       lit = 0;
@@ -689,7 +700,7 @@ export function lighthouse(S, x, y, z) {
       // in at the door, she first, her baby behind her
       if (hit(0.15)) {
         wantOpen = 1;
-        sfx.creak ? sfx.creak() : sfx.click();
+        sfx.hinge();
       }
       if (t > 0.7 && girl.g.visible && go(girl, ...INSIDE, 1.5, dt)) girl.g.visible = false;
       if (withUni() && t > 1.1 && uni.g.visible) {
@@ -708,7 +719,7 @@ export function lighthouse(S, x, y, z) {
       // the camera outside, up round the tower in one slow turn, till it looks out over the sea past the lamp; behind the
       // windows they climb, each lights up as they pass, and evening falls
       if (hit(0.02)) {
-        glide(VIEW, 7.6);
+        glide(VIEW, 8.8);
         S.night();
       }
       if (Math.floor(t / 0.3) !== Math.floor(was / 0.3) && t < 5)
@@ -719,6 +730,7 @@ export function lighthouse(S, x, y, z) {
           sfx.note(392 * 2 ** ([0, 4, 7, 12, 16][i] / 12));
         }
       });
+      if (hit(1.5)) S.shared.boat?.hide(true);
       // at the top, behind the doors: her baby first
       if (hit(4.6)) {
         both(f => {
@@ -732,13 +744,17 @@ export function lighthouse(S, x, y, z) {
         set('round');
         wantOpen2 = 1;
         turnLamp = 1;
-        sfx.creak ? sfx.creak() : sfx.click();
+        sfx.hinge();
       }
       return;
     }
     if (mode === 'round') {
       // out of the doors, and round to where they look out to sea
       both(f => (f.floatY = f.y = Y));
+      if (freshly && s) {
+        s.peek(0);
+        s.shine(0.2);
+      }
       let there = !withUni() || walkOut(uni, RAILSPOT, 1.7, dt, t > 0.5);
       const at = withUni() ? 1.5 : 0.5;
       if (hit(at)) girl.g.visible = true;
@@ -779,11 +795,11 @@ export function lighthouse(S, x, y, z) {
           d = Math.max(sis() ? -0.35 : -0.65, Math.min(0.45, wrap(a - base)));
         const turn = (base + d - phi) * Math.min(1, dt * 3.2);
         phi += Math.max(-1.5 * dt, Math.min(1.5 * dt, turn));
-        far += (Math.max(9, Math.min(40, Math.hypot(aim[0] - wx, aim[1] - wz))) - far) * Math.min(1, dt * 3.2);
+        far += (Math.max(9, Math.min(REACH, Math.hypot(aim[0] - wx, aim[1] - wz))) - far) * Math.min(1, dt * 3.2);
       }
       const v = Math.abs(phi - p0) / Math.max(dt, 0.001);
       turned += Math.abs(phi - p0);
-      if (Math.floor(turned / 0.16) !== Math.floor((turned - Math.abs(phi - p0)) / 0.16)) sfx.click();
+      if (Math.floor(turned / 0.16) !== Math.floor((turned - Math.abs(phi - p0)) / 0.16)) sfx.ratchet();
       const [hx, hz] = handle();
       girl.x = hx;
       girl.z = hz;
@@ -798,63 +814,66 @@ export function lighthouse(S, x, y, z) {
       girl.poseName = 'hold';
       girl.walking = v > 0.12;
       if (s && s.here()) {
-        const px = wx + Math.cos(phi) * far,
-          pz = wz + Math.sin(phi) * far,
-          on =
-            Math.hypot(px - s.x, pz - s.z) < 3.4 ||
-            (Math.abs(wrap(Math.atan2(s.z - wz, s.x - wx) - phi)) < 0.045 &&
-              Math.abs(far - Math.hypot(s.x - wx, s.z - wz)) < 9);
-        held = on ? held + dt : Math.max(0, held - dt * 2);
-        // (not found yet: nothing of it shows but where the light falls. A long while without finding it, and a faint gleam
-        // comes and goes on the water)
-        if (!freshly) s.shine(on ? 1 : 0.5);
-        else if (on) s.shine(1);
-        else if (t > 14 && Math.floor(t / 6) !== Math.floor(was / 6)) s.glimmer();
-        if (freshly && held > 0.45) {
-          freshly = false;
-          found = 1;
-          film.steer = false;
-          film.cinema = true;
-          girl.poseName = null;
-          girl.walking = false;
-          aim = [s.x, s.z];
-          S.starTo('seen');
-          sfx.chime();
-          set('found');
-        } else if (held > 0.3 && held - dt <= 0.3) s.twinkle();
+        // how near the light is to it. Passing by, the star catches it for a moment; resting on it, the star slowly comes up,
+        // and sinks back when the light goes on
+        const off = Math.abs(wrap(Math.atan2(s.z - wz, s.x - wx) - phi)),
+          near = Math.abs(far - Math.hypot(s.x - wx, s.z - wz)) < 20,
+          on = near && off < 0.075,
+          k0 = held;
+        s.wink(1e9);
+        if (!freshly) s.shine(0.5);
+        else {
+          held = on ? Math.min(1, held + dt / UP) : Math.max(0, held - dt / SINK);
+          // (a long while without finding it: its own faint light breathes, slowly a little stronger)
+          const hint = Math.min(1, Math.max(0, (t - 15) / 30)) * (0.5 - 0.5 * Math.cos((t - 15) * 1.1));
+          s.peek(held, hint);
+          s.shine(0.2 + hint * 0.25 + Math.max(near ? 0.35 * Math.max(0, 1 - off / 0.16) : 0, held * 0.35));
+          for (const [i, m] of [0.25, 0.5, 0.75].entries()) if (k0 < m && held >= m) sfx.note(523.25 * 2 ** ([0, 4, 7][i] / 12));
+          if (held >= 1) {
+            freshly = false;
+            found = 1;
+            film.steer = false;
+            film.cinema = true;
+            girl.poseName = null;
+            girl.walking = false;
+            aim = [s.x, s.z];
+            S.starTo('seen');
+            sfx.chime();
+            set('found');
+          }
+        }
       }
       if (mode === 'lamp') {
         // the doors stand open, light inside; a while nothing done, and they creak and light up once
         knock = Math.max(0, knock - dt * 0.8);
-        if (!freshly && idle > 6 && Math.floor(idle / 7) !== Math.floor((idle - dt) / 7)) {
+        if (!freshly && idle >= 7 && idle - dt < 7) {
           knock = 1;
-          sfx.creak ? sfx.creak() : sfx.click();
+          sfx.hinge();
         }
         if (!freshly && idle > 25) leave();
       }
       return;
     }
     if (mode === 'found') {
-      // the beam holds it; we go and look: there it bobs, and it twinkles back
+      // the beam holds it; we lean a little nearer: there it bobs, small and far, and shines. One calm moment, and back
       const a = Math.atan2(s.z - wz, s.x - wx);
       phi += wrap(a - phi) * Math.min(1, dt * 4);
       far += (Math.hypot(s.x - wx, s.z - wz) - far) * Math.min(1, dt * 4);
-      s.shine(1);
+      s.shine(0.6);
+      s.wink(1e9);
       both(f => {
         f.view = 'back';
       });
       girl.floatY = girl.y = Y;
       if (withUni()) uni.floatY = uni.y = Y;
-      // out over the water to it, and there it bobs and twinkles; and back to them in the same line
       if (hit(0.7)) {
-        const k = 0.86;
-        glide({ ...VIEW, x: wx + (s.x - wx) * k, z: wz + (s.z - wz) * k, h: WATER_Y + 1.5, span: 11.5, rise: 0.2 }, 4);
+        const k = 0.22;
+        glide({ ...VIEW, x: VIEW.x + (s.x - VIEW.x) * k, z: VIEW.z + (s.z - VIEW.z) * k, h: VIEW.h + (WATER_Y - VIEW.h) * k, span: 13 }, 4.4);
         wantOpen2 = 0;
       }
-      for (const m of [3.6, 4.7, 5.8]) if (hit(m)) s.twinkle();
-      if (hit(6.9)) glide(THINK, 3.8);
+      if (hit(6.8)) glide(THINK, 4.6);
       // up comes her sister, to see what it is
-      if (hit(9.4)) {
+      if (hit(9.4 + LATE)) {
         const [a, b] = WITHIN,
           z = sisterCome(S, ME, [a, b]);
         if (z) {
@@ -864,34 +883,34 @@ export function lighthouse(S, x, y, z) {
           z.outside = false;
         }
         wantOpen2 = 1;
-        sfx.creak ? sfx.creak() : sfx.click();
+        sfx.hinge();
       }
       const z = sis();
       if (z) {
         z.floatY = z.y = Y;
-        if (walkOut(z, BESIDE, 1.5, dt, t > 9.9) && t < 12.6) z.view = 'back';
+        if (walkOut(z, BESIDE, 1.5, dt, t > 9.9 + LATE) && t < 12.6 + LATE) z.view = 'back';
       }
       // how do they get there? They think, and think ... a boat!
-      if (hit(12.6)) {
+      if (hit(12.6 + LATE)) {
         for (const f of [girl, z]) if (f) f.view = 'front';
         cloud.show(9.6, girl, z || girl);
       }
-      if (t > 12.6) {
-        const idea = t > 12.6 + 10 * TO_THE_STAR.beat;
+      if (t > 12.6 + LATE) {
+        const idea = t > 12.6 + LATE + 10 * TO_THE_STAR.beat;
         for (const f of [girl, z])
           if (f) {
             f.view = 'front';
             f.poseName = idea ? null : 'think';
-            if (hit(12.6 + 14 * TO_THE_STAR.beat)) f.hopV = 2.2;
+            if (hit(12.6 + LATE + 14 * TO_THE_STAR.beat)) f.hopV = 2.2;
           }
-        if (hit(12.6 + 14 * TO_THE_STAR.beat)) sfx.chime();
+        if (hit(12.6 + LATE + 14 * TO_THE_STAR.beat)) sfx.chime();
       }
-      if (withUni() && hit(19.4)) {
+      if (withUni() && hit(19.4 + LATE)) {
         uni.hopV = 2.2;
         sfx.neigh();
       }
-      if (hit(22.2)) glide(VIEW, 3.6);
-      if (t > 22.6) {
+      if (hit(22.2 + LATE)) glide(VIEW, 3.6);
+      if (t > 22.6 + LATE) {
         for (const f of [girl, z]) if (f) f.poseName = null;
         set('lamp');
         idle = 0;
@@ -919,7 +938,7 @@ export function lighthouse(S, x, y, z) {
     if (mode === 'out') {
       if (hit(0.5)) {
         wantOpen = 1;
-        sfx.creak ? sfx.creak() : sfx.click();
+        sfx.hinge();
       }
       if (hit(0.95)) girl.g.visible = true;
       if (t > 0.95) go(girl, wx - 0.45, DOOR[1] + 0.2, 1.5, dt);

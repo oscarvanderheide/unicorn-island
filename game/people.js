@@ -543,7 +543,8 @@ export function easelPicture(g, f) {
 
 /* ---------- the baker ---------- */
 // round and jolly: a tall white hat, a white apron over a striped shirt, a red neckerchief, a tray of buns held out in front.
-// 0 stands with the tray, 1 holds one bun out in his free hand (two left on the tray), 2 laughs: head back, eyes shut, hat slipping, a hand on his belly
+// 0 stands with the tray, 1 holds one bun out in his free hand (two left on the tray), 2 laughs: head back, eyes shut, hat slipping, a hand on his belly,
+// 3 looks up with an empty tray, 4 the same with the hat pushed over his eyes
 function drawBakker(g, f) {
   const cx = 100,
     [sk, sk2] = SKIN.rose,
@@ -557,7 +558,47 @@ function drawBakker(g, f) {
     red = '#E0625C',
     wood = '#C79A66',
     wood2 = '#A9825A';
-  const laugh = f === 2;
+  const laugh = f === 2,
+    up = f === 3,
+    blind = f === 4,
+    empty = up || blind;
+  const hat = rot => {
+    turn(g, 0, -34, rot, () => {
+      piece(
+        g,
+        WHITE,
+        round(
+          [
+            [-31, -76],
+            [31, -76],
+            [27, -32],
+            [-27, -32]
+          ],
+          8
+        )
+      );
+      piece(g, WHITE, U(E(-21, -76, 19, 15), E(2, -80, 21, 15), E(24, -76, 18, 14)), 0.7);
+      for (const x of [-12, 4, 18])
+        line(g, SAND, 1.8, [
+          [x, -44],
+          [x * 1.15, -64]
+        ]);
+      piece(
+        g,
+        CREAM,
+        round(
+          [
+            [-31, -47],
+            [31, -47],
+            [31, -30],
+            [-31, -30]
+          ],
+          6
+        ),
+        0.6
+      );
+    });
+  };
   leg(g, tr2, shoe2, [cx - 16, 284], [cx - 16, 304], [cx - 16, 322], 13);
   leg(g, tr, shoe, [cx + 14, 284], [cx + 14, 304], [cx + 14, 323], 13);
   turn(g, cx, 292, laugh ? -0.05 : 0, () => {
@@ -601,7 +642,7 @@ function drawBakker(g, f) {
     // the tray and the buns
     piece(g, wood, C(cx + 48, 228, cx + 136, 228, 5.5));
     ink(g, wood2, C(cx + 48, 231, cx + 136, 231, 2.2));
-    for (const x of f === 1 ? [cx + 78, cx + 112] : [cx + 70, cx + 96, cx + 122]) bun(g, x, 212);
+    if (!empty) for (const x of f === 1 ? [cx + 78, cx + 112] : [cx + 70, cx + 96, cx + 122]) bun(g, x, 212);
     piece(g, sk2, E(cx + 100, 227, 8.5, 7), 0.6);
     // the near arm: on the tray, holding a bun out, or on his belly
     if (f === 1) {
@@ -623,50 +664,25 @@ function drawBakker(g, f) {
       ]),
       0.6
     );
-    head(g, cx + 6, 106, laugh ? -0.26 : 0, {
+    head(g, cx + 6, 106, laugh ? -0.26 : up ? -0.3 : 0, {
       skin: [sk, sk2],
       r: 46,
       ear: true,
       eyes: laugh ? 'glad' : 'open',
-      mouth: laugh ? 'laugh' : 'smile',
+      mouth: laugh ? 'laugh' : empty ? 'oh' : 'smile',
       back: () => piece(g, '#7A4B2C', E(-12, -6, 48, 43)),
       top: (_, r) => {
         hairTop(g, '#8A5634', r);
-        turn(g, 0, -34, laugh ? -0.3 : 0, () => {
-          piece(
-            g,
-            WHITE,
-            round(
-              [
-                [-31, -76],
-                [31, -76],
-                [27, -32],
-                [-27, -32]
-              ],
-              8
-            )
-          );
-          piece(g, WHITE, U(E(-21, -76, 19, 15), E(2, -80, 21, 15), E(24, -76, 18, 14)), 0.7);
-          for (const x of [-12, 4, 18])
-            line(g, SAND, 1.8, [
-              [x, -44],
-              [x * 1.15, -64]
-            ]);
-          piece(
-            g,
-            CREAM,
-            round(
-              [
-                [-31, -47],
-                [31, -47],
-                [31, -30],
-                [-31, -30]
-              ],
-              6
-            ),
-            0.6
-          );
-        });
+        if (!blind) hat(laugh ? -0.3 : 0);
+      },
+      // (a bun came down on it: pushed over his eyes, and squashed)
+      front: () => {
+        if (!blind) return;
+        g.save();
+        g.translate(6, 42);
+        g.scale(1.42, 0.82);
+        hat(0.05);
+        g.restore();
       }
     });
   });
@@ -1943,7 +1959,14 @@ export const PEOPLE = {
     withoutScarf: (g, f) => drawOma(g, f, false),
     seat: [84, 208]
   },
-  bakker: { w: 256, h: 350, draw: drawBakker, frames: 3, size: 1.75, does: ['tray', 'bun', 'laugh'] },
+  bakker: {
+    w: 256,
+    h: 350,
+    draw: drawBakker,
+    frames: 5,
+    size: 1.75,
+    does: ['tray', 'bun', 'laugh', 'looks up, the tray empty', 'the hat over his eyes']
+  },
   tuinman: {
     w: 336,
     h: 300,

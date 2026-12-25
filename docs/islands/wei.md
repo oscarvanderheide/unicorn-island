@@ -18,31 +18,100 @@ Bubble = what is in the thought bubble.
 
 1. **The corn.** A patch of grass by the bridge, then stalks taller than she is. A lamb bleats somewhere in it. At the shut gate
    its mother calls. *Bubble, the ewe, when tapped: her lamb among the corn.* Bring her the lamb and the two bump the gate open.
-2. **The farm.** Nothing has to be done. For who likes a thread: the baker stands at a long empty table. *Bubble, the baker: a cake,
-   and what is still missing, milk or strawberries.* Milk the cow, pick strawberries, bake, carry the cake to the table, and the
-   whole farm comes to eat.
+2. **The farm.** Nothing has to be done. For who likes a thread: the baker stands at a long table with three empty cake stands. *Bubble, the
+   baker, the first time she is near and at a tap on the table with nothing baked: three cakes.* She bakes at the farmhouse door, and the
+   finished cake goes to the long table by itself: it hops out of the door and over the yard onto the next empty stand. The picture stands still meanwhile, with the door and the table both in it: it went there while she walked to the door, and it stays until she walks off. What
+   stands there waits for the feast (a tap: it wobbles) and is kept with the game (`S.gear.cakes`). Only when all three stands are taken a cake stays
+   on a little table by the door, never picked up by itself: every tap on it is a bite, five and it is gone.
+   **With the third, the feast** (`cakefeast.js`), and again with every three new ones: the baker calls, the farm walks in and stands
+   round the table to the flute; a slice flies to each of them, and for each a straight wedge is gone from its cake, with the layers showing inside (never bite marks: only the slices are bitten); the music stops, all bite at once, three
+   times, the farmer burps; the piglet that had none jumps onto the table for the last slice; then the flute plays fast and all dance. The
+   ewe and her lamb are there once they are home. The third cake begins it by itself. In the evening and in the storm the three wait. *Bubble, the baker: a cake with the sun behind it*; by day, *three cakes with bites out of them*, and a tap on the table begins it. Test: `tests/t-wei-cakefeast.mjs`.
 3. **The gorge.** Stepping stones that sing, rock on both sides, out through the waterfall, and there is the mountain, right up.
-4. **The climb.** Walls to climb, a rope bridge, rock pillars, four ledges. The nest glows at the top.
-5. **The hatching.** The egg hops into the nest. The sun hangs on its thread: three taps and it is in bed. In the dark the egg
+   On the last stones before the waterfall the film bars slide in bit by bit, with every step she takes, while she still walks by herself. Out in
+   the open it becomes a film, once in a story round: the whole mountain from its foot to the nest, in the sun, no rain yet.
+4. **The storm, and a night in the shed** (`shednight.js`). She climbs the first wall in dry weather, and the rain starts when she is some
+   steps on, about the middle of the first ledge: not at the wall, and not the moment she is up, because the look at the mountain has only just been. The first drops fall, she
+   goes to the ledge's edge with the egg, her sister comes running below, and it gets dark while they stand hugging themselves, shivering. One picture shows the ledge and the
+   grass together; the camera does not go up the mountain again. Then it goes down to the waterfall, where the lamb she brought home comes
+   running out: this time it saves them. *Bubble, the lamb: the shed with its warm light.*
+   She walks back herself, her sister and the lamb ahead; the lamb waits for her and never fetches her. It is no errand: nothing has to be found or
+   brought. After that first time she may climb to the top in the rain, while
+   the two wait below. The nest does not glow then: with the egg there she shivers and thinks of the shed, and the egg stays with her. At the shed's doors they go
+   well inside, out of the rain, and lie down: each on her side, half sunk in the hay, her head on the cow in the middle, her feet to the outside (`slaapL`, `slaapR` in
+   `kids.js`); the lamb against the one, the piglets at the other's feet, the egg between them. It rains on until the picture is dark. It stays dark
+   a moment, and then it is morning: the sun comes up out of the sea, between the shed and the mountain, and everybody walks out. *Bubble,
+   both girls: the mountain's top with the nest.* From then on the nest glows again and takes the egg.
+   State: `S.gear.storm` (`seen` after the look at the mountain, `dark`, `done`), once in a story round. The dark and the rain hold only on this island and come back when the game is opened again.
+5. **The climb.** Walls to climb, a rope bridge, rock pillars, four ledges. The nest glows at the top.
+6. **The hatching.** The egg hops into the nest. The sun hangs on its thread: three taps and it is in bed. In the dark the egg
    knocks, cracks, an eye looks out, a horn comes through, and there she is. The girls hug her in turns.
-6. **Mama in the stars.** Over the castle's tower stands a unicorn of stars; the tip of her horn is missing. She sends a light to the
+7. **Mama in the stars.** Over the castle's tower stands a unicorn of stars; the tip of her horn is missing. She sends a light to the
    lighthouse, and its lamp begins to turn. *No bubble: the light already says where to go.*
-7. **Down the water slide**, all three, and south from the farm to [the beach](strand.md).
+8. **Down the water slide**, all three, and south from the farm to [the beach](strand.md).
 
 ## Just to play
 
-- The corn itself; cobs to give to anybody; the hen with her chicks and the rabbit hidden in it.
-- Milking, strawberries, the calf's bottle, the enormous turnip, football, bales to roll, the hay heap, the trampoline, the kite, the
-  balloon.
-- **The rabbit hill** (`bunnyhill.js`): a smooth hump with five holes, to walk all over. A rabbit she comes near dives in and
-  peeks out of another hole; walking over a hole bumps her into a little jump; a tap on a hole and she bends to look in,
-  the others creep out behind her back, are gone when she looks round, and one comes up nose to nose so that she sits down.
-- The monkeys, the goat and the otter on the mountain; the painter who paints her.
+- The corn itself; cobs to give to anybody; the hen with her chicks (tap one and all three hide under
+  her; close by, the stalks before them bow down so they can be seen) and the rabbit hidden in it.
+- **The field:** six rows of holes and only a few vegetables standing in it. Every hole can be watered and grows a surprise. One pour of
+  the can reaches three holes side by side, a full can gives six pours. Pulled, a hole comes back by itself. Nothing in it is decoration.
+  Every point of a hole's drawing takes the height of the drawn soil under it (`soil` in `turnipfield.js`), and the plants stand on it too: nothing flat on a hill.
+- **The field's sprinkler** stands on a bale in the big red barn, whose doors open on a tap (`barn` in `farmstead.js`, `sprinkler.js`). A tap takes it, a
+  tap puts it down: in the field it stands in a furrow and everything within three steps comes up by and by, from the middle outwards; on grass it brings daisies. A tap on the
+  barn puts it back.
+- **The vegetables:** water, pull, give to anybody, make soup of them in the blue pan before the rows, or throw them over the
+  fence with the catapult (`catapult.js`): four lie in it from the start, five fit, and each lands somewhere else, where the nearest animal walks to it.
+- The calf's bottle (on its table in the pasture, always full; people and animals drink from it with the teat at their mouth, which every drawing that can be fed needs in `LIPS`, farmbits.js), the enormous turnip, football, bales to roll, the cow's loose hay in the pasture (straw flies up when walked through), the
+  trampoline. The flute player: sit down by him and the sheep and piglets come out of the pasture to listen.
+- **The tumble bar** (`tumblebar.js`) at the back of the play lawn: a low bar for the smaller sister, a high one for the taller, each always on
+  her own, facing each other. A tap: she jumps up and rolls round it; every next tap a trick, in turn: the roll, the bat (she sits up, falls back and hangs by her knees). All of it by tapping, anywhere on the picture: while
+  she rolls each tap is once more round and faster, and at full speed the next trick follows by itself; while she hangs each tap swings her higher. When the
+  tapping stops, or she is at her highest, she lets go and lands with her arms up, from high up with a somersault. A finger kept down does the same. Her sister does it all
+  after her, half a beat later. The bars run into the picture on a slant, because a card can only turn in its own plane. Poses: `rek...` in `kids.js`.
+  Test, picture by picture: `tests/t-wei-bars.mjs`.
+- **The vault** (`vault.js`) at the front of the play lawn: a springboard, a wooden box with a cushion, and a big heap of straw. A tap and she runs; every tap,
+  anywhere on the picture, makes her faster, and how fast she is at the board says what comes of it. Slow: on her tummy on the box, her legs kicking, then she
+  slides off into the straw. Faster: a leapfrog over it. Fastest: high over it, head over heels and head first into the straw, only her skirt and feet
+  sticking out. A tap in the straw makes it fly; tapping on, she runs back and goes again. Her sister goes after her, just as fast. The straw may be waded through as well.
+  Test, picture by picture: `tests/t-wei-vault.mjs`.
+- **The pasture's shed** (`shed.js`): a tap and she walks up, and its two wide doors swing open; a tap and they shut. Inside: a thick bed of loose hay, cut like the heap in the
+  pasture but lying still when she walks through it, a lantern, and on two bales a heap of hay with three pairs of ears: each tap one more kitten looks out, and then all dive back in.
+  **At night** (`bedtime.js`) the doors stand open, the lantern burns, and the cow, her calf, the sheep, the lamb and the three pigs walk in one
+  after the other and sleep in one heap in the hay; in the morning they walk back to where they were. A tap: it lifts its head and says
+  something. The bottle or something to eat: it gets up, meets her on the doorstep, and goes back to bed; she does not walk in among them. The flute player plays for her alone then. The ewe and the lamb
+  only go in once the lamb is home. On the night of the storm the cow lies in the middle and the others round her, so there is room for the girls.
+  Test of the whole night: `tests/t-wei-storm.mjs` (`ONLY=look|storm|top|nest|back|night`).
+- **The little ones play with the baby unicorn** (`pengames.js`), by themselves, by day, when she comes near the pasture on foot with her:
+  the baby leaps over the fence to the lamb, the calf and the two piglets. The first time they meet, nose to nose with the lamb. Then a game,
+  another one each time she comes back: tag round the ewe (the baby in front, then she turns round and chases them), one after the other over the
+  big pig in the mud (the last piglet lands in it), hopping and calling in turns, faster and faster. She walks about freely meanwhile; a tap on one of them and it hops. It is over
+  after one game, or when she goes far away or gets on the unicorn. Test: `tests/t-wei-pengames.mjs`.
+- **The baker** (`folk.js`), a tap, by turns: a bun for her, which she may eat or give away (he likes one himself); he juggles all
+  three from his tray; he throws them far too high, nothing comes down, he looks up, and then one lands on his hat, which goes over
+  his eyes, one goes to her unicorn, one into her hands. He never brings a cake: that is his table's. Test: `tests/t-wei-baker.mjs`.
+- **The donkey** (`donkey.js`) stands by the big round bale between the hedge and the rabbits' hill, and eats from it. A tap, a step
+  further every time: it looks round, turns its back and kicks, and the bale rolls nearly up the hill, comes back and bumps into its bottom; harder,
+  over the top and down the far side, and it noses the bale back up until it rolls home; it misses, sits on its bottom, and the bale
+  rolls against it by itself. The bale is one of hide and seek's: in a round it only brays. When she has pushed the bale away it brings it
+  back first. In the evening it sleeps standing up. Test: `tests/t-wei-donkey.mjs`.
+- **Its foal** (`foal.js`, drawn in `foalcard.js`) stands in the grass before it: brown and woolly, as tall as the baby unicorn, ears far too big, one of them
+  never up. A tap, a step further every time: it kicks like its mother and goes over flat on its chin; it tears round her and the bale, all four legs off the
+  ground; it drinks, and she looks round at it. **It is the baby unicorn's playmate:** when she comes by on foot with her, the two play, another game each
+  time, by day only. The first time they meet: nose to nose, and the horn tickles. The bale: the foal alone does nothing to it, together they kick it over the hill, and the mother
+  brings it home. Rolling on their backs in the grass, a shake, cheek to cheek. On top of the rabbits' hill: one is up there, the other noses it off and it
+  slides down. They play where she is not standing. In the evening it sleeps at its mother's feet. It is at the feast too. Test: `tests/t-wei-foal.mjs`.
+- **The pigs' mud:** who walks through it, a girl or the unicorn, leaves brown prints for thirteen steps, each fainter, and back in the mud the feet are muddy again
+  (`muddy` of `prints`, walkfx.js).
+- **The rabbit hill** (`bunnyhill.js`): a smooth hump with two holes, to walk all over. The four rabbits run off when she comes near (or taps
+  one), in little hops round whatever is in the way, and sit again when left alone. Now and then one runs into a hole and comes out of the other.
+  No tricks of their own: they are too small for those to be seen.
+- The monkeys, the goat and the otter on the mountain; the painter halfway up, who paints her.
 - **The secret:** the bell in the cave behind the flowers wakes the sleeping giant, who throws her sky high.
 
 Who does what when touched: [characters.md](../characters.md). The newest plans, all built: the route
-[wei-v2-plan.md](wei-v2-plan.md), the east [wei-east-plan.md](wei-east-plan.md), the farm's picnic and field
-[wei-farm-picnic-plan.md](wei-farm-picnic-plan.md). Older: `wei-farm-plan.md`, `wei-farmstead-plan.md`.
+[wei-v2-plan.md](wei-v2-plan.md), the east [wei-east-plan.md](wei-east-plan.md), the farm
+[wei-farm-layout-plan.md](wei-farm-layout-plan.md). Older: `wei-farm-picnic-plan.md`, `wei-farm-plan.md`, `wei-farmstead-plan.md`.
 
 Older layouts and inventories: [history/wei.md](../history/wei.md).
 
@@ -51,9 +120,10 @@ Older layouts and inventories: [history/wei.md](../history/wei.md).
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
 | Landing and corn (west) | A maize field, with a patch of grass where the village's bridge lands | The grass: a man in a yellow waistcoat who holds up one stalk standing apart from the field (`cornprop.js`), on the north side, off the way in. In the corn: the hen's nest, the rabbit's hollows, the round clearing with a coin; east of it, among the stalks beside the way through, the birdwatcher, thin, a cob on his hat | The rest of the grass: arriving, and seeing the corn |
-| Farm (north) | A family farm, kept by the farmer who hoes the field; the baker is its cook | Farmhouse and barn at the back, cowshed east; yard of trodden ground (no front fence) with the long table, baker, flute player, peacock; west: hen house far back with a straw nest against its west side and a hollow of bare dust before it (the hens lay and bathe there), well, kitchen garden with the scarecrow and the gardener asleep in his barrow at the end of the rows, soup pot, and further west the farm's one field, on open grass and without a fence (`ACRE` in `fieldfolk.js`; by the gate it was too crowded, and the strawberries and the farmer are one field): three rows of turnips where the farmer hoes, three rows of strawberries on straw with their sign behind them, the ground at the south end trodden flat for the enormous turnip, whoever pulls at it, and the basket; the round bale (that straw) at its back corner. Below the yard one row of pens along the lane, both rectangles of about 5.6 by 4.9 with their way in on the south: sheep, the track, cows (inside: stool, pail and hay, where she is milked; outside at the gate: the milk churn with the bottle under its tap), pigs. South of the lane two boys play football on open grass. Between the hedge and the sheep only grass, poppies and the farmer's trodden way from the lane up to the field. Flat but for the rabbit hill on the south lawn, west of the path, with the hay heap (their food) at its east foot; by the shore there one mown play field with the trampoline (below the hill, low, so it hides nothing), the balloon (tall, so it stands where nothing to look at lies behind it) and the kite | The yard, for picnic guests; open grass round every group, nothing near the shore |
+| Farm | A family farm in four corners round one crossing; the farmer keeps the field, the baker is the cook | **Field** (north-west): one ploughed piece over a small hill, never a rectangle, six rows of holes that bend with the slope, all hers to water, a few vegetables standing all over it; the enormous turnip at its front, the scarecrow just north of it in the middle; at the east end of the rows the well and the catapult, aimed at the pasture, and before them the pan on its stove. **Yard** (north): farmhouse and barn at the back (the sprinkler in the barn), trodden ground, the baker at the long table, the gardener asleep in his barrow under the big tree, the peacock; the hens at their own house in the north-east corner, outside the pasture, clear of the long table and not behind the shed, the nest at its near corner where it is seen. **Pasture** (north-east): one round fence for cows, sheep and pigs, its one gate on the lane, the shed closing the north side, its wide doors onto the grass; a table with the bottle, the cow's loose hay in the north-west corner, a big mud. **South-west, the animals' corner:** the donkey at its bale on a worn patch by the hedge, its foal before it, east of them the rabbits' hill, so they stand well away from the way to the beach, and the flute player on the open lawn south of it. **South-east, the play lawn,** one mown field: the trampoline and the tumble bar at the back (the bar on a worn patch, nobody playing behind it; high bounces end in a somersault, rolled up in a ball, and the picture rises with them), the two football boys before them, seven steps apart: closer together it is no game, and in front of them the vault, its lane along the shore. The way to the beach bends east between the two, so the bale never rolls onto it. Why it lies so: [wei-farm-layout-plan.md](wei-farm-layout-plan.md) | The yard, room round the long table; open grass round every group, nothing near the shore |
+| Jetty and beach bridge | The jetty lies in the bay between the corn and the farm, four steps south of the lane; the bridge to the beach leaves the middle of the south shore | | The way to both |
 | The gorge and its stream (between farm and mountain, `wei-east-plan.md`) | A stream that has cut its way through the rock, kept by nobody | The stream: a spring on the ridge, the brook, the waterfall over the arch, the pool, fourteen stones, the bend round the rock's foot, the fall into the sea in a small cove. Boulders where the water rolled them, golden grass on the outer bank | The bank by the first stone: to step across |
-| Under the mountain (east, `wei-east-plan.md`) | A mountain meadow by a tarn, kept by nobody: the giant sleeps here, the painter comes for the view | The tarn at the mountain's foot: the water slide's end, the otter. Three ledges on the second tier's face, for the goat to climb. On the west half a family of four monkeys: one on a shelf low on the first face, mother and little one on the first ledge, one on a vine over the chasm; behind the mother, long hanging flowers over the mouth of the bell's cave. The rocks' own planting: `wei-east-plan.md`, "What grows on the rocks". The giant on the south grass, with poppies at his head and dandelion clocks. The painter below the bridge, looking up at the mountain | The middle, to stand and look up; the foot of the first climbing wall |
+| Under the mountain (east, `wei-east-plan.md`) | A mountain meadow by a tarn, kept by nobody: the giant sleeps here | The tarn at the mountain's foot: the water slide's end, the otter. Three ledges on the second tier's face, for the goat to climb. On the west half a family of four monkeys: one on a shelf low on the first face, mother and little one on the first ledge, one on a vine over the chasm; behind the mother, long hanging flowers over the mouth of the bell's cave. Halfway up, on the second ledge's west end, the painter at her easel under a small umbrella tree, for the view over the sea; the ledge is drawn out west to the ridge to give her room (`tests/t-wei-painter.mjs`). The rocks' own planting: `wei-east-plan.md`, "What grows on the rocks". The giant on the south grass, with poppies at his head and dandelion clocks. | The middle, to stand and look up; the foot of the first climbing wall |
 
 ## The giant's bell
 
@@ -88,3 +158,7 @@ the top left beside the coins. With it she can wake the giant, and then comes so
 ## Sound effects
 
 The calf learns to moo in its own higher voice. The cow answers with a separate recording. The goat, lamb, pigs and mountain monkeys also have their own calls.
+
+The lost lamb and ewe have distinct voices. The ewe’s reply carries up to 14 steps. The otter dives with a plunk, the peacock calls when it fans out and the scarecrow sends birds scattering. The gate clacks open when the sheep finally push through. Loose fleece makes a soft fabric sound.
+
+Hide-and-seek hints are silent until she guesses or finds her sister.

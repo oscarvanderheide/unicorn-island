@@ -1,4 +1,4 @@
-// The painter in the meadow's basin paints the girl: first wrong, then right (game/folk.js painter, game/portrait.js).
+// The painter on the mountain's second ledge paints the girl: first wrong, then right (game/folk.js painter, game/portrait.js).
 //   WHO=fenna WEAR=kroon,jurkstip   Q='&px=.4&msaa=0&dof=0' on a slow machine   node cdp.mjs tests/t-paper-portrait.mjs
 import fs from 'node:fs';
 import { film } from './film.mjs';
@@ -28,7 +28,7 @@ export default async function (t) {
   await t.ev(`document.getElementById('devbar') && (document.getElementById('devbar').style.display = 'none')`);
   await t.ev(`__p.wear(${JSON.stringify((process.env.WEAR || '').split(',').filter(Boolean))})`);
   const [x, z] = await t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === 'schilder'))`);
-  await t.ev(`__p.placeAt(${x - 1.5}, ${z + 1.2})`);
+  await t.ev(`__p.placeAt(${x + 1.9}, ${z + 0.9})`);
   await wait(2.5);
   console.log('wears', JSON.stringify(await t.ev('__p.dbg.figures.find(f => f.kid).wear')));
   await t.shot(`tmp-shots/portret-${who}-0.png`);

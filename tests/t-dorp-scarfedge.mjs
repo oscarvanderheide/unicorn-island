@@ -13,7 +13,7 @@ export default async function (t) {
   await t.ev(`__p.keys(['a'])`); await t.sleep(300); await t.ev(`__p.keys([])`); await t.sleep(900);
   // worn: with all the rest on
   await t.ev(`{ const g = __p.gear(); g.crown = true; g.star = 'worn'; }`); await t.ev(`__p.placeAt(7.7, 2.0)`); await t.sleep(1500);
-  for (let i = 0; i < 3 && (await S()).wraps.uni < 1; i++) { await t.ev(`__p.tap('oma')`); await t.sleep(500); await until(`['knit','rolled'].includes(__p.toy('sjaal').mode)`, 16); }
+  for (let i = 0; i < 3 && (await S()).wraps.uni < 1; i++) { await t.ev(`__p.tap('oma')`); await t.sleep(500); await until(`__p.toy('sjaal').mode === 'knit'`, 16); }
   ok((await S()).wraps.uni === 1 && (await t.ev(`!!__p.gear().scarf`)), 'wound round it, and it keeps a scarf');
   await t.ev(`__p.placeAt(4.5, 4.5)`); await t.sleep(600);
   for (const k of ['a', 's', 'w', 'd']) { await t.ev(`__p.keys(['${k}'])`); await t.sleep(1300); await t.shot('tmp-shots/scarf-worn-' + k + '.png'); await t.ev(`__p.keys([])`); }

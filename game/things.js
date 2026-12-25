@@ -1227,8 +1227,9 @@ export const THINGS = {
       nozzle(dy > 0 ? -1 : 1);
     }
   },
-  // the village's soup pot (soup.js): a black pot on two logs over a fire. Two drawings, the flames and the steam a
-  // little different in each; the soup itself and what floats in it are laid on the card by soup.js
+  // the farm's soup pot (soup.js): a blue enamel pan with a cream rim, on a low brick stove with the fire inside it. Two
+  // drawings, the flames and the steam a little different in each; the soup itself and what floats in it are laid on the
+  // card by soup.js, in the pan's mouth at (110, 100)
   soeppan: {
     w: 220,
     h: 250,
@@ -1263,59 +1264,101 @@ export const THINGS = {
         ]),
         0.6
       );
-      // two logs crossed under it
-      piece(g, '#7A5A3E', C(40, 226, 176, 238, 9));
-      piece(g, '#8D6A48', C(44, 238, 180, 224, 9));
-      // the pot: two ears, the round belly, the rim, and its mouth full of broth
-      piece(g, '#33262E', U(E(38, 116, 13, 15), E(182, 116, 13, 15)));
+      // the stove: whitewashed top, bricks in three courses, the arch with the fire in it
+      const brick = '#BF7355',
+        joint = 'rgba(250,235,215,.55)';
       piece(
         g,
-        '#4B3D3D',
-        S([
-          [44, 96],
-          [30, 150],
-          [56, 204],
-          [110, 216],
-          [164, 204],
-          [190, 150],
-          [176, 96]
+        brick,
+        P([
+          [32, 176],
+          [188, 176],
+          [194, 242],
+          [26, 242]
         ])
       );
-      ink(g, 'rgba(255,255,255,.10)', E(66, 150, 9, 34, 0.2));
-      piece(g, '#33262E', E(110, 100, 70, 20), 0.6);
-      piece(g, '#EFE3B8', E(110, 100, 59, 13.5), 0.4);
-      // the fire: three tongues cut with straight edges, a yellow heart in each, licking up the belly
-      for (const [x, h, lean] of [
-        [66, 46 + d * 7, -6],
-        [110, 60 - d * 8, 3],
-        [154, 44 + d * 6, 7]
+      for (const y of [193, 210, 227])
+        line(g, joint, 2, [
+          [31, y],
+          [189, y]
+        ]);
+      for (const [y, xs] of [
+        [177, [52, 80, 140, 168]],
+        [194, [40, 66, 154, 180]],
+        [211, [52, 168]],
+        [228, [40, 180]]
+      ])
+        for (const x of xs)
+          line(g, joint, 2, [
+            [x, y],
+            [x, y + 15]
+          ]);
+      piece(
+        g,
+        '#4A332E',
+        S([
+          [76, 243],
+          [76, 243],
+          [78, 206],
+          [94, 189],
+          [126, 189],
+          [142, 206],
+          [144, 243],
+          [144, 243]
+        ]),
+        0.4
+      );
+      for (const [x, h] of [
+        [94, 26 + d * 5],
+        [111, 38 - d * 5],
+        [128, 25 + d * 4]
       ]) {
-        piece(
-          g,
-          '#E2803E',
-          P([
-            [x - 19, 240],
-            [x - 15, 240 - h * 0.45],
-            [x - 8, 240 - h * 0.3],
-            [x + lean * d * 0.6, 240 - h],
-            [x + 9, 240 - h * 0.4],
-            [x + 16, 240 - h * 0.55],
-            [x + 19, 240]
-          ])
-        );
-        piece(
-          g,
-          '#E6B748',
-          P([
-            [x - 9, 240],
-            [x - 5, 240 - h * 0.3],
-            [x + lean * d * 0.3, 240 - h * 0.6],
-            [x + 6, 240 - h * 0.28],
-            [x + 9, 240]
-          ]),
-          0.5
-        );
+        const tongue = (w, t, col) =>
+          piece(
+            g,
+            col,
+            P([
+              [x - w, 241],
+              [x - w * 0.5, 241 - t * 0.5],
+              [x + d * 2, 241 - t],
+              [x + w * 0.6, 241 - t * 0.45],
+              [x + w, 241]
+            ]),
+            0.4
+          );
+        tongue(10, h, '#E2803E');
+        tongue(5, h * 0.55, '#F0C65A');
       }
+      piece(g, '#EFE3CB', C(28, 174, 192, 174, 7));
+      // the pan: two ears, straight sides, a cream rim, and its mouth full of broth
+      piece(g, '#46708F', U(E(38, 124, 14, 9), E(182, 124, 14, 9)));
+      piece(
+        g,
+        '#5F8DAE',
+        S([
+          [42, 98],
+          [42, 98],
+          [45, 150],
+          [56, 170],
+          [110, 173],
+          [164, 170],
+          [175, 150],
+          [178, 98],
+          [178, 98]
+        ])
+      );
+      for (const [x, y, r] of [
+        [62, 132, 2.6],
+        [80, 152, 2.2],
+        [97, 130, 2.8],
+        [118, 150, 2.4],
+        [134, 129, 2.2],
+        [150, 151, 2.8],
+        [163, 130, 2.2]
+      ])
+        ink(g, 'rgba(252,248,241,.8)', E(x, y, r, r));
+      piece(g, '#FBF3E2', E(110, 100, 71, 20), 0.6);
+      piece(g, '#EFE3B8', E(110, 100, 59, 13.5), 0.4);
     },
     frames: 2,
     still: true,

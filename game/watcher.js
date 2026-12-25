@@ -1,42 +1,11 @@
 // The birdwatcher, a running gag: one man in a green coat who tries to hide on every island, and does it badly. He is always
 // the same man, the same drawing, face and hat in plain sight (watchercards.js); only how he hides belongs to the island.
-//   in the corn, thin, with a cob on his hat; in the wood, a tree; and so on (`HIDES` in watchercards.js). Where there is
-//   nothing of the island's own yet he sits behind a heap of its stuff with his binoculars
+//   in the corn, thin, with a cob on his hat; in the wood, a tree; and so on (`HIDES` in watchercards.js)
 //   He looks left and right whether anybody sees him. When she is close he shuts his eyes, so nobody can. A tap: he
 //   peeps with one eye, and quickly shuts it again. That is all: no trick, no story, nothing counts him, nothing is saved
 // He is also the man who now and then tumbles out of a shaken tree (paper.js `fallen`); as long as he is out, he is not here.
 // Built for each island right after the island itself (paper.js, `WATCH`), at a spot in the world's measure.
-import { E, U, piece, ink } from './cut.js';
-import { hidingMan, PEEKING } from './watchercards.js';
-
-/* the heaps he hides behind, one kind per island: a paper card, wider than he is, drawn like everything else */
-// The heaps are drawn on a 220 x 120 field, but they reach past it (bumps out to -16 and 236, bases down to 120) and the
-// backing card grows 5 round that: on a card of that size they were cut off straight at the sides and the bottom
-// (Oscar, 2026-12-07: "bushes with the dude with binoculars look cut off"). So the card is bigger and the drawing sits in
-// its middle (PAD), at the same size in the world (size goes with h), and sinks by what it rose so it stands where it stood.
-const PAD = [25, 15],
-  HEAP = { w: 270, h: 144, frames: 1, size: (0.62 * 144) / 120, thing: true },
-  HEAP_SINK = (0.62 / 120) * (144 - 120 - PAD[1]);
-const padded = draw => (g, fr) => {
-  g.save();
-  g.translate(PAD[0], PAD[1]);
-  draw(g, fr);
-  g.restore();
-};
-const HEAPS = {
-  // a clipped hedge in a ball
-  kasteel: g => {
-    piece(g, '#4F7A55', U(E(110, 66, 96, 50), E(110, 96, 104, 22)));
-    ink(g, '#5F8A62', E(110, 52, 80, 30));
-    for (const [x, y] of [
-      [70, 60],
-      [140, 48],
-      [118, 80]
-    ])
-      ink(g, '#79A077', E(x, y, 9, 5, 0.5));
-  }
-};
-
+import { hidingMan } from './watchercards.js';
 
 /** he goes about with the penguins (snow.js, `S.shared.penguins`): picks one, waddles up beside it, body rocking left and
  *  right on stiff legs, stands there as if he belongs, and after a while goes on to another */
@@ -100,9 +69,7 @@ function mingle(S, f, lean) {
 /** the man hiding at (x, z) of the world, on island `kind` */
 export function watcher(S, kind, x, z) {
   const [ox, oz] = S.at([0, 0]),
-    card = hidingMan(kind),
-    f = S.figure('vogelaar-' + kind, card || PEEKING),
-    heap = card ? null : S.figure('vogelaar-hoop-' + kind, { ...HEAP, draw: padded(HEAPS[kind]) });
+    f = S.figure('vogelaar-' + kind, hidingMan(kind));
   const lean = { k: 0 },
     mixes = kind === 'sneeuw' ? mingle(S, f, lean) : null;
   let clock = 0,
@@ -113,31 +80,19 @@ export function watcher(S, kind, x, z) {
   f.z = z;
   // (up on his heap of earth)
   if (kind === 'dorp') f.sink = -0.1;
-  if (heap) {
-    // (a little behind his heap, so from the camera it is in front of his legs; his eyes just over it)
-    f.z = z - 0.14;
-    f.sink = 0.12;
-    heap.x = x;
-    heap.z = z + 0.1;
-    heap.sink = HEAP_SINK;
-    // (he stands in his heap's solid, his legs behind its drawing: meant, so the continuity watchdog lets it be, watch.js)
-    f.with = heap;
-  }
   // (the one who walks about has no fixed place to be solid at)
-  if (!mixes) S.solid({ x: x - ox, z: z - oz, r: heap ? 0.5 : 0.3, of: [f.name, heap?.name] });
+  if (!mixes) S.solid({ x: x - ox, z: z - oz, r: 0.3, of: [f.name] });
   f.onTap = () => {
     found++;
     peep = 1.2;
     S.sfx.rustle();
   };
-  if (heap) heap.onTap = f.onTap;
   f.act = () => {
     f.setFrame(frame);
     if (mixes) f.tilt = lean.k;
   };
   return {
     f,
-    heap,
     state: () => ({ found, at: [f.x, f.z], walks: !!f.walking, shown: f.g.visible, frame }),
     step({ dt, away }) {
       // (while he lies dazed under a tree he shook out of, or runs off, he is not here as well: one man)
@@ -148,8 +103,7 @@ export function watcher(S, kind, x, z) {
       // (on his way he has to see where he goes)
       const near = !f.walking && Math.hypot(S.girl.x - f.x, S.girl.z - f.z) < 2.4,
         side = Math.floor(clock / 2.6) % 2;
-      frame = heap ? (peep ? 0 : 1) : peep ? 3 : near ? 2 : side;
-      if (heap) f.face = side ? 1 : -1;
+      frame = peep ? 3 : near ? 2 : side;
     }
   };
 }

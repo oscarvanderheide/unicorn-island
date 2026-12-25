@@ -24,6 +24,8 @@ wish or somebody she likes, it is not a beat but a toy, and may be skipped.
 ## Thought bubbles
 
 - **One picture, one idea.** A thing, or who has the thing with the thing. Big, whole, in the middle of the cloud.
+  `thought()` measures the drawing and fits it inside, so nothing is sized by hand. After a new or changed picture, look at the sheet
+  (`tests/t-paper-bubbles.mjs`).
 - **One bubble at a time**, about three seconds, when everybody stands still. Two things: one after the other.
 - **They think only what they can know.** Before they have met the witch they cannot think of the witch. Who does not know it yet gets the
   cloud with "..." and a hand under the chin; then, if there is an answer, the aha.

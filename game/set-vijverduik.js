@@ -361,7 +361,7 @@ export default {
       tickles++;
       wake = 1.8;
       carp.hopV = 1.8;
-      sfx.boing();
+      sfx.carp();
       S.confetti(carp.x - 0.5, carp.y + 0.7, carp.z + 0.1, ['#e2f4ea', '#fbf7ee'], 9, undefined, 1.3, true);
       if (tickles >= 2) swim = 0;
     };
@@ -480,7 +480,7 @@ export default {
           sp > 0.35 ? -girl.face * Math.max(0.25, Math.PI / 2 - Math.atan2(vh, Math.abs(vx))) : -girl.face * 0.3;
         girl.lean = (girl.lean || 0) + (Math.max(-1.45, Math.min(1.45, want)) - (girl.lean || 0)) * Math.min(1, dt * 5);
         girl.view = 'side';
-        girl.poseName = 'up';
+        girl.poseName = Math.abs(girl.lean || 0) > 0.8 ? 'duik' : 'up'; // (lying along, she looks ahead)
         girl.x = ox + x;
         girl.z = oz;
         girl.lift = h;
@@ -503,7 +503,7 @@ export default {
           got += dt;
           const hand = S.hand(),
             k = uni.away ? 0 : Math.max(0, Math.min(1, (got - 1.2) / 0.9)),
-            to = uni.point([169, 52], 0.02);
+            to = uni.point([136, 47], 0.02);
           crown.x = hand.x + (to.x - hand.x) * k;
           crown.floatY = crown.y = hand.y + (to.y - hand.y) * k + Math.sin(k * Math.PI) * 0.6;
           crown.z = oz + 0.5;

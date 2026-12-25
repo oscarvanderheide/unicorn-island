@@ -927,7 +927,7 @@ export default {
         g,
         () => {
           q.sw = 1;
-          sfx.click();
+          sfx.woodTap();
         },
         'schilderij' + i
       );
@@ -2167,7 +2167,7 @@ export default {
         wheel,
         () => {
           if (awake() || unfolding >= 0) {
-            sfx.click();
+            sfx.ratchet();
             return;
           }
           chLow = !chLow;

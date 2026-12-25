@@ -37,6 +37,12 @@ export default async function (t) {
     const q = (await st()).at.find(q => q[0] === kind && q[1] === where);
     return q && at(q[2], q[3], q[4]);
   };
+  // (she keeps what she took until the water is tapped)
+  const inIt = async () => {
+    for (let i = 0; i < 40 && !(await t.ev('__p.holding && __p.holding()')); i++) await t.sleep(200);
+    await t.sleep(500);
+    await t.click(...(await at(-7.2, 0.02, 7.0)));
+  };
   const beast = name => `q.animals.find(a => a[0] === '${name}')`;
   for (const part of ONLY) {
     await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&set=dorp`);
@@ -49,6 +55,7 @@ export default async function (t) {
       for (const k of ['steen', 'badeend', 'strandbal', 'geel']) {
         const n = (await st()).thrown;
         await t.click(...(await thing(k)));
+        await inIt();
         ok('a tap throws in: ' + k, await until(`q.thrown > ${n}`));
         if (k === 'steen') (await t.sleep(120), await t.shot('tmp-shots/throwin-stone.png'));
         await t.sleep(400);
@@ -94,7 +101,7 @@ export default async function (t) {
       await t.shot('tmp-shots/throwin-held.png');
     }
     if (part === 'fruit') {
-      const a = await at(-5.35, 0.3, 10.4);
+      const a = await at(-5.35, 0.3, 10.15);
       await drag(a, await at(-7, 0.35, 7.4));
       ok('an apple out of its crate', await until('q.afloat.includes("appel")'), JSON.stringify((await st()).afloat));
       await t.sleep(600);
@@ -155,6 +162,7 @@ export default async function (t) {
           ok('a tap: she throws it', await until(`${me}[1] === 'raise'`, 8));
           await t.sleep(500);
           await t.shot(`tmp-shots/throwin-${p}5.png`);
+          await inIt();
           ok('in it goes', await until(`${me}[4] === 2`, 4));
         }
       }
@@ -183,6 +191,7 @@ export default async function (t) {
       }
       ok('the first one made room', (await st()).afloat.includes('taart'), JSON.stringify((await st()).afloat));
       await t.click(...(await thing('taart')));
+      await inIt();
       ok('she throws the cake', await until('q.byHand === 1'));
       await t.sleep(1800);
       await t.shot('tmp-shots/throwin-kitchen4.png');
@@ -190,6 +199,7 @@ export default async function (t) {
     if (part === 'far') {
       // down the stream, under the footbridge and out to sea
       await t.click(...(await thing('strandbal')));
+      await inIt();
       await until('q.thrown > 0');
       let seen = 0;
       for (let i = 0; i < 260 && !(await st()).sea; i++) {

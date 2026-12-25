@@ -48,7 +48,7 @@ export function cubHunt(S, { prop, wall, ox, oz, burst, coats }) {
     if (home(i) || run || !gear.metCub) return;
     run = { i, from, land, t: 0 };
     idle = 0;
-    sfx.giggle();
+    sfx.cub();
     burst(from[0], from[1] + 0.5, from[2], 10);
   }
 

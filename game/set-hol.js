@@ -168,6 +168,9 @@ const COL = {
   twig: '#a97a4e'
 };
 const NOTES = [392, 523.3, 659.3];
+// at a wheel: how long her hands take to get up to it before it gives, and how long she heaves it round
+const ARMS_UP = 0.6,
+  TURN = 0.75;
 
 export default {
   name: 'hol',
@@ -366,6 +369,16 @@ export default {
         root.add(m);
         S.wall(x, mid, 0.3, len / 2);
       }
+    // every room's far corners above its doors: the tall walls are seen slantwise there, and close to one she looked to be
+    // standing up in the rock, so the floor she walks on ends a step short of each. Short on both sides of a wall: with one
+    // side only, a tap on the rock was nearest to the floor behind it and took her into the next room (beside the ball it
+    // is shorter, so she can still get behind the ball)
+    for (const [i, near] of [
+      [0, -1.8],
+      [1, -1.8],
+      [2, -1.45]
+    ])
+      S.wall(GX[i] + 0.1, (near - 3.5) / 2, 1.0, (near + 3.5) / 2);
     const walls = GX.map(x => S.wall(x, 0, 0.26, G + 0.05)),
       open = [0, 0, 0],
       opened = [false, false, false];
@@ -957,22 +970,30 @@ export default {
     const turn = d => {
       if (d.turning > 0 || d.due || S.playing()) return;
       turningOne = d;
-      S.walkBeside(
-        ...S.at([d.wheel.position.x, -1.7]),
+      // right up beside it, on the side she comes from, so her hands are at its rim and she does not stand before it (a
+      // spot a step in front of the wheel left her reaching at nothing)
+      const [wx, wz] = S.at([d.wheel.position.x, d.wheel.position.z]),
+        side = girl.x < wx ? -1 : 1;
+      S.walkThen(
+        wx + side * 0.46,
+        wz + 0.22,
         () => {
           if (turningOne !== d || d.turning > 0 || d.due) return;
+          S.faceTo(wx, wz);
           girl.poseName = 'hold';
           // (the stone moves once the water has run back off it: it never turns with water on it)
           d.due = true;
+          d.wait = ARMS_UP;
           sfx.whirr();
         },
-        0.85,
         0.5
       );
     };
     // the spring: a lip of stone in the back wall, a thin fall of water, a little pool at its foot
     {
       const [x, z] = SPRING;
+      // (nobody goes behind it, where she is not seen)
+      S.solid({ x, z, r: 0.5 });
       const spring = paperCard(160, 180, springDrawing, 1.22);
       spring.position.set(x, 0.56, z);
       root.add(spring);
@@ -1048,11 +1069,13 @@ export default {
     };
     nestEgg.onTap = () => {
       if (S.playing() || taking || S.quest.stage !== 'zoek') return;
-      taking = true;
+      // (taken only once she is there: a tap elsewhere on the way used to leave the egg untouchable and the way back shut)
       S.walkThen(
         nwx - 1.0,
         nwz + 0.35,
         () => {
+          if (taking) return;
+          taking = true;
           nestEgg.g.visible = false;
           sisterIn();
           const landing = [nwx - 1.0, nwz + 1.16];
@@ -1699,7 +1722,7 @@ export default {
             if (Math.abs(vz) > 0.4) hit = true;
             vz *= -0.45;
           }
-          if (hit) sfx.click();
+          if (hit) sfx.stone();
           if (Math.hypot(sx - gx, sz - gz) < CR - 0.02) {
             const e = Math.hypot(sx - gx, sz - gz) || 1;
             girl.x = wx0 + sx - ((sx - gx) / e) * CR;
@@ -1711,7 +1734,7 @@ export default {
           if (hd < 0.3) {
             onPlate = true;
             vx = vz = 0;
-            sfx.click();
+            sfx.stone();
             sfx.note(NOTES[2]);
             unlock(1);
           }
@@ -1729,22 +1752,26 @@ export default {
         plate.position.y += ((onPlate ? -0.03 : 0) - plate.position.y) * Math.min(1, dt * 8);
         // 3: the wheels turn their matching stones; the water runs along the way as far as it is joined up, and drains back where it is not
         for (const d of discs) {
-          if (d.due && CHAIN.slice(2 * d.i + 1).every(q => q.f === 0)) {
+          if (d.wait > 0) d.wait -= dt;
+          if (d.due && d.wait <= 0 && CHAIN.slice(2 * d.i + 1).every(q => q.f === 0)) {
             d.due = false;
             d.r++;
-            d.turning = 0.45;
+            d.turning = TURN;
           }
           if (d.turning > 0) {
             d.turning -= dt;
+            // (she heaves it round: a lean into it and back)
+            if (turningOne === d && !girl.walking) girl.lean = girl.face * 0.16 * Math.sin(Math.PI * Math.max(0, d.turning / TURN));
             if (d.turning <= 0) {
               d.turning = 0;
+              girl.lean = 0;
               sfx.thud();
               girl.poseName = null;
               if (turningOne === d) turningOne = null;
             }
           }
           const goal = -d.r * (Math.PI / 2);
-          d.rot += (goal - d.rot) * Math.min(1, dt * (d.turning > 0 ? 9 : 14));
+          d.rot += (goal - d.rot) * Math.min(1, dt * (d.turning > 0 ? 6 : 14));
           d.g.rotation.y = d.rot;
           d.wheel.rotation.z = d.rot;
         }

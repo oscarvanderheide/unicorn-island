@@ -38,9 +38,9 @@ export const PUDDLES = {
     [-14.4, -26.7]
   ],
   wei: [
-    [96.65, 1.93],
-    [66.55, 3.13],
-    [73.65, 5.13]
+    [102.65, 1.93],
+    [68.95, 1.9],
+    [77.0, 2.4]
   ], // (the basin under the mountain, the farm's south slope, the lawn before the gorge)
   strand: [
     [67.65, 34.13],
@@ -114,7 +114,8 @@ function blobShape(r, seed) {
 export function rainWorld(S) {
   const drops = { rain: null, snow: null },
     N = 1600;
-  let rain = 0, // how hard it rains now (0..1, eased)
+  let roof = null,
+    rain = 0, // how hard it rains now (0..1, eased)
     wet = 0, // how full the puddles are (0..1: fills in the rain, dries slowly after)
     hiss = null,
     duckT = 3;
@@ -496,6 +497,14 @@ export function rainWorld(S) {
     /** (for tests) how many splashes, and the last one's size (0..1) */
     stats: () => ({ ...stats }),
     inPool,
+    /** the last drop has fallen: no more rain from here on, the puddles still there */
+    dry() {
+      rain = 0;
+    },
+    /** a roof over [x0, z0, x1, z1] (the world's measure): no drop falls under it. Asked for every frame, by a film that looks in */
+    under(r) {
+      roof = r;
+    },
     /** (for tests) rain and puddles at once */
     now(on) {
       rain = wet = on ? 1 : 0;
@@ -521,6 +530,12 @@ export function rainWorld(S) {
           v = a.array,
           fall = kind === 'snow' ? 1.1 : 8.5;
         for (let i = 0; i < N; i++) {
+          // (under the roof: this one is not seen until it starts again at the top)
+          if (roof && v[i * 3 + 1] < 4) {
+            const wx = p.position.x + v[i * 3],
+              wz = p.position.z + v[i * 3 + 2];
+            if (wx > roof[0] && wx < roof[2] && wz > roof[1] && wz < roof[3]) v[i * 3 + 1] = -1;
+          }
           v[i * 3 + 1] -= fall * dt * (0.8 + (i % 7) * 0.06);
           if (kind === 'snow') v[i * 3] += Math.sin((v[i * 3 + 1] + i) * 1.3) * dt * 0.3;
           else v[i * 3] -= dt * 0.6; // (a little slant in the wind)

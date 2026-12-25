@@ -560,6 +560,7 @@ export default {
     walrus.onTap = () => {
       if (mode || drum >= 0 || S.playing()) return;
       drum = 0;
+      sfx.walrus();
       drumSong = 1 + (songs++ % 3);
     };
     const drumStep = dt => {

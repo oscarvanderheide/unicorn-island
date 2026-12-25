@@ -12,7 +12,7 @@ export default async function (t) {
   await t.ev(`__p.gear({ oars: false })`); const b = await t.ev(`__p.places('strand')`);
   await t.ev(`__p.placeAt(${b.dive[0] - .9}, ${b.dive[1] - .9})`); await t.sleep(2600); await shot('0-bubbles');
   await t.ev(`__p.tap('duikplek')`); ok(await until(`__p.info().set === 'duik'`, 10), 'dives'); await t.sleep(2500);
-  await clickOn('duikkrab'); await until(`__p.toy('duikkrab').mode !== 'on'`, 4); await t.sleep(1500);
+  await clickOn('oester'); await until(`__p.toy('duikoester').gape > .7`, 4); await t.sleep(1500);
   await clickOn('roeispaan1'); ok(await until(`__p.gear().oars`, 10), 'takes the oar'); await t.sleep(300); await shot('1-oar');
   await t.sleep(1800); await shot('2-rising'); await t.sleep(1000); await shot('3-rising');
   ok(await until(`__p.info().set === 'strand'`, 12), 'up by herself, and back at the beach'); const g0 = (await t.ev('__p.info()')).girl;

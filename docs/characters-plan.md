@@ -32,8 +32,7 @@ a time, shipped each time. What does not come out nicely stays out, with a line 
 - The gull with the whistle sits on the green parasol beside the lifeguard, not on its own post: there the bay is in the picture.
   Who has the whistle is never saved; she gets it back when the girl goes far off. The swimmers swim closer together (the
   ring child in the middle, the pup in the west), so that all hands are in one shot. `t-strand-whistle.mjs`.
-- The sunbather sits up instead of turning over, so that her front is seen. She shuffles only by day, inside a lane of 2 m, and
-  goes back when the girl has left. `t-strand-sun.mjs`.
+- The sunbather's book and shuffle were not understood and are gone: she is now heaped with sand ([characters.md](characters.md)). `t-strand-sun.mjs`.
 - The ring child lets go when the girl leaves the water, sits on a toy or is far; the ring bobs out of the unicorn's way.
   `t-strand-kid.mjs`.
 - The turtle's crab digs itself in when somebody takes the turtle or sits on it. The turtle's second spot moved off the companion
@@ -222,7 +221,7 @@ when she comes near (nothing in story or quest needed it).
 
 - **Mother unicorn** at the feast (`mamacare.js`, her poses in `figures.js` GROWN_POSES): strokes her baby's mane with her nose; the next tap
   she takes it under her wing, the next it hops out. Without the baby near, or with the girl on it, she bows her head. The dance ends it.
-- **Corn chicks** (`farmbits.js`, `brood`): in under the hen, three heads out, never one chick by itself.
+- **Corn chicks** (`farmbits.js`, `brood`): a tap on the hen or any chick: in under her, three heads out, never one chick by itself. Nobody stirs because she comes near.
 - **Sea turtle** (`voyage.js`, `stepTurtle`): dives, bubbles show her way, comes up beside the boat and swims along, longer each tap. From
   the boat a tap never reached her (it steered): `ferry.friends` lists who may be tapped out there, her and the whale while it is up.
 - **Tame foal** (`stallen.js`, `rear`): up on its hind legs, higher each of three taps; the old horse answers.

@@ -61,9 +61,9 @@ been written down yet.
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
 | The valley | A watermill at the edge of the castle's grounds. The baby dragon waits there; no miller seen | **Landing**, grass, west: wild roses, fallen petals, an urn, cypresses. **Mill**, on the stream: water gutter, the wheel with its brake, the house with a shelf under its round window, a flour sack on a trestle beside it (the mouse falls into it), the golden ball in the wheel, the paper boat. **Arch**, east: the plank bridge and the way to it, a lantern | the mill's work, which opens the arch |
-| The swan lake | The lake in the castle's gardens. The swans' | **Swan boat**, west bank: willows, reeds. **Picnic island**: the red moon bridge, a landing stage. **Grotto**, east: the stone bridge, the cygnets. **North path**, gravel: the striped hiding tent, the birdwatcher | sailing |
+| The swan lake | The lake in the castle's gardens. The swans' | **Swan boat**, west bank: willows, reeds. **Picnic island**: the red moon bridge, a landing stage. **Grotto**, east: the stone bridge, the cygnets. **North path**, gravel: the striped hiding tent | sailing |
 | The rose maze | A clipped garden with turning hedges. The gardener, asleep in the wheelbarrow | **Turning planters**: three, each with the rose sign of its colour. **Checkered lawn**: the peacock. **White garden**, west end: white roses, the stone unicorn by it. **Rabbit doors** in the hedge's foot | finding the way |
-| The court | The forecourt before the drawbridge. The rose keeper, at its east end; otherwise **showpieces in a row** | **Round**, gravel, on the axis stair, drawbridge, door: the lion east of it, the fountain west. By themselves on the lawn: the golden ball on its pedestal at the west way, the rose keeper with the potted bush he clips. **Stairs' head**: a pair of potted cones. A low rose hedge along the wall's edge | the view of the castle; splashing in the fountain |
+| The court | The forecourt before the drawbridge. The rose keeper, at its east end; otherwise **showpieces in a row** | **Round**, gravel, on the axis stair, drawbridge, door: the lion east of it, the fountain west. By themselves on the lawn: the golden ball on its pedestal at the west way, the rose keeper with the potted bush he clips, and on its other side the birdwatcher, a second one. **Stairs' head**: a pair of potted cones. A low rose hedge along the wall's edge | the view of the castle; splashing in the fountain |
 | The warm springs, west wing, front | A hot bath by the dragon's cave | **Pools**, sand: steam, the duck, steps, warm rocks. **Cave**: embers at its mouth. **Giant flowers** round both | bathing |
 | The waterworks, west wing, back | The spring's water led down a rock face to the drawbridge's west chain | **Rock wall**, grass: gutters and dams, the dragon's skull, the heavy bucket on its chain. Stepping stones from the springs | leading the water |
 | The fair, east wing | One fair on one gravel ground, kept by the toymaker (drawn, not approved yet) | **Carousel**, front: its crank box, the animals. **Workshop wall**, back: wheels, belts, the frog and the knight on a plank floor; the drawbridge's east chain runs from it. **The toymaker** between the two, painting a carousel horse on a trestle (`toymaker.js`; a tap: the next of five colours), with a striped toy chest to hide behind | riding, the gears |
@@ -86,3 +86,9 @@ tower and the treasure room are sets of their own and not part of this.
 ## Sound effects
 
 The sleeping king has a soft recorded snore when disturbed. His regular sleeping sound carries only six steps. The court claps with recorded hands.
+
+The swans and cygnets answer separately. The stable foal uses the village foal sound, the grown horses have a deeper call and the little dragon has a smoky puff. The stone lion grumbles when it accepts the ball. The bridge keeps its own rumble.
+
+Window hinges creak. The clockwork workshop, mill and puzzle cranks have separate sounds for shifting wood and moving gears.
+
+Hide-and-seek hints are silent until she guesses or finds her sister.

@@ -215,7 +215,7 @@ export function flowerGarden(S, spots, o) {
         const f = toHand(p.has, p.v);
         clear(p);
         crumbs(p);
-        sfx.pop();
+        sfx.pluck();
         bunch.add(p.wx, y, p.wz, f);
         pulled++;
         keep();

@@ -2627,7 +2627,10 @@ export default {
           gdir = 0;
           grest = 20;
         }
-      } else if ((grest -= dt) <= 0) gdir = gs > G0 + 0.1 ? -1 : 1;
+      } else if ((grest -= dt) <= 0) {
+        gdir = gs > G0 + 0.1 ? -1 : 1;
+        if (gdir === 1 && S.audible(goose.x, goose.z, 4) && !S.playing()) sfx.goose();
+      }
       if (gdir) gface = gdir;
       const walking = !!gdir && !gheld;
       [goose, ...goslings].forEach((f, i) => {

@@ -2,13 +2,13 @@
 //   ONLY=place,mimic,climb,swing,mum,kid   node cdp.mjs tests/t-wei-monkeys.mjs
 //   NOUNI=1: before the egg has hatched    KID=fenna
 import { film } from './film.mjs';
-const O = [44.15, 1.53];
+const O = [50.15, 1.53]; // (the spots below are from before the mountain moved six steps east: 44.15 + 6)
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   const url = `http://127.0.0.1:${process.env.SERVE}/game/`,
     parts = (process.env.ONLY || 'place,mimic,climb,swing,mum,kid').split(',');
   if (process.env.NOUNI || process.env.KID) {
-    const save = { v: 1, who: process.env.KID || 'anna', stage: process.env.NOUNI ? 'zoek' : 'baby', gear: { oars: true, island: true }, seen: ['ei', 'eiland', 'buiten'], where: [50.6, 0.6], isle: ['wei', ...O] };
+    const save = { v: 1, who: process.env.KID || 'anna', stage: process.env.NOUNI ? 'zoek' : 'baby', gear: { oars: true, island: true }, seen: ['ei', 'eiland', 'buiten'], where: [50.6, 0.6], isle: ['wei', 44.15, 1.53] };
     await t.go(url + '?test');
     await t.ev(`localStorage.setItem('eh-paper-save-test', JSON.stringify(${JSON.stringify(save)}))`);
     await t.go(url + '?test&load=' + Buffer.from(JSON.stringify(save)).toString('base64url'));

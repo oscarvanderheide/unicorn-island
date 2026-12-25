@@ -7,7 +7,7 @@ something funny up their sleeve, and nothing has to be done today. It is cosy bu
 
 - **Its part in the game:** it teaches one thing, without saying so: whatever you touch answers. The story starts here, and
   she comes back here when she does not know what to do next (the fortune teller).
-- **Keep it so:** open from the start; the drawbridge to the forest is the one closed way. No riddles: an errand here is clear at a glance. Nothing big, dark or witchy.
+- **Keep it so:** open from the start; the drawbridge to the forest is the one closed way. No riddles: an errand here is clear at a glance. Nothing big, dark or witchy; the fortune teller's islet may be a little mysterious, in soft evening light.
 - **She must see from her front door** that it is a nice place to walk into: houses in a loose cluster at angles, never a
   straight row of backs; nothing tall between the camera and her door.
 
@@ -48,9 +48,13 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
 - The mud kitchen of old planks: four parts, each answers by itself, in any order.
 - The playground (swing, slide, seesaw, sand), the ball, the dog, the duck pond and its secret crown.
 - The flower bed, the greenhouse table, bouquets for the houses. Apples and pears.
+- Window boxes on the square: one bouquet fills one box, and the first bouquet in each box pays two coins.
 - The postman's letters: an errand with colours, for whoever likes to finish something. His cap is the thanks.
 - Pigeons, soap bubbles, the washing line, the window lady's rug, grandma's scarf, the cat over the roofs.
 - The shop with clothes, the mirror in her bedroom, the zipline coming in from the forest.
+
+- The fortune teller's islet: a little mysterious, never dark or scary. Evening falls over the footbridge and stays behind on the way back.
+  The five moon stones light up under her feet with a note each; all five alight: a chime, and paper stars come down.
 
 Who does what when touched: [characters.md](../characters.md).
 
@@ -63,7 +67,7 @@ been written down yet.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The market garden, south of the brook (2026-12-22, [plan and what was built](dorp-market-garden-plan.md)) | A market garden. The flower lady keeps it | **The brook's pool** (2026-12-24, [plan and what was built](dorp-mudkitchen-plan.md)), where the brook widens before the orchard: along its south bank, on one strip of trodden earth, from west to east the sisters' little mud kitchen of old planks, the crate of flowers, the crate of stones, duck and ball, a gap to walk through, and the crates of apples and pears. All of it can go in the water. The orchard's sheep grazes on the lawn under the row, where it can be reached, and one hen has wandered over from the farm to the fruit crates. Five fruit trees down the west side; the lawn before it stays open. **Nap corner**, lawn, east of the lane: the hammock between two old trees. **Greenhouse and big flowers**, south of the low clipped hedge, west of the lane (laid out anew 2026-12-23): the greenhouse in the far west with the flower table in its open door, beside it nine heaps of earth in three loose rows with her own odd flowers in four of them and the birdwatcher, as a flower, on the middle one at the back, a stone way along their front to the door. **Flower bed**, dug earth, east of the lane: sunflowers, spikes and roses to pick, the flower lady in front of it with her paper cone, the shed with its sprinkler at its east end | the lane with its one opening in the hedge; the lawn south of the crates |
+| The market garden, south of the brook (2026-12-22, [plan and what was built](dorp-market-garden-plan.md)) | A market garden. The flower lady keeps it | **The brook's pool** (2026-12-24, [plan and what was built](dorp-mudkitchen-plan.md)), where the brook widens before the orchard: along the bend of its south bank, on trodden earth, each set down a little turned and not in one line, from west to east the sisters' little mud kitchen of old planks, the crate of flowers, the crate of stones, duck and ball, a gap to walk through, and the crates of apples and pears. All of it can go in the water. The orchard's sheep grazes on the lawn under the row, where it can be reached, and one hen has wandered over from the farm to the fruit crates. Five fruit trees down the west side; the lawn before it stays open. **Nap corner**, lawn, east of the lane: the hammock between two old trees: she lies in it on her back, and nothing of her goes through the cloth; rocked or wiggled too wildly it turns over, she lands on her tummy, rolls out over the grass and gets up again. **Greenhouse and big flowers**, south of the low clipped hedge, west of the lane (laid out anew 2026-12-23): the greenhouse in the far west with the flower table in its open door, beside it nine heaps of earth in three loose rows with her own odd flowers in four of them and the birdwatcher, as a flower, on the middle one at the back, a stone way along their front to the door. **Flower bed**, dug earth, east of the lane: sunflowers, spikes and roses to pick, the flower lady in front of it with her paper cone (her thought is the bouquet of three; a flower given shrinks on its way into the paper; the tied bouquet hops into the girl's hands), the shed with its sprinkler at its east end | the lane with its one opening in the hedge; the lawn south of the crates. The camera has one view for all of it, that walks along with her and never turns or zooms by itself: it changes only where she crosses the brook |
 | Her garden, on the shelf | The front garden of her own house. She keeps it | **Door**, lawn: two flower pots, the edged flower bed at the east wall, the stones to the stair; once the postman has brought it, the village's drawing in the gable above the door. **Washing**, lawn, west: the line and its basket. **Front edge**: tulips curling round the west corner, daisies at the bend, the low picket fence, the pinwheel; round trees behind the house | the lawn between door and tulips: the start of the game, and the view down on the village |
 | The babies' pen, on the shelf's east side | A small paddock beside her house, for the baby unicorns of earlier rounds. Empty of foals in a first game | **Pen**, the same lawn: rails, a gate in the south, and at the back a low striped jump, there for the foals to practise on (it is what the jumper crawls under); the jump is only there once the first foal is, so not in the first round. Each foal has its own place: copycat and sleeper on either side of the gate, hider and tail chaser behind them, the jumper's lane along the back rail. The two round trees stand off to the south-east, at the picket fence's end, so that the pen is seen. No trough or shelter, and no way to the gate | the middle of the pen, inside the gate: she walks in, the hider crosses it |
 | The square | A village square, kept by the people who live on it | **Fountain**, cobbles, middle: pigeons, soap bubbles (walk into one or tap it: it pops). **The old man who feeds the pigeons** (2026-12-23), cobbles west of the fountain, between the shop and the pink house, clear of the lane from her stairs: two of the five pigeons keep near him. **Houses** round the north side, doorsteps on the cobbles: clothes shop, the lady at her window, the accordion player on his step, the post office with the postman's round, grandma's. Lanterns on the south edge and one at the shop's west corner. The cobbles run in under the shop's whole front and end there broad and round | the cobbles south of the fountain: running, the pigeons |
@@ -71,10 +75,10 @@ been written down yet.
 | The shore lawn, east of grandma's | **No shape and no keeper**: the ways from the forest's bridge, the meadow's bridge and the jetty cross here | None. Along the stone lane: the zipline's post and landing mat (fixed: the cable from the oak ends here), a rose bush, the dog's kennel and bowl with the dog beside it until she greets it, two lanterns, grass tufts. At the shore the white jetty; on the meadow's bridge the giant pumpkin, until the story takes it away | coming down the zipline; sending the dog into the kennel; hide and seek behind both |
 | The park's entrance | The gate of a village park. No keeper seen | **Arch**, on the stone way: clipped hedge either side from the hill to the brook, a tulip border on each side, a lantern before and one behind | walking through |
 | The forest bridge's landing | A drawbridge with its keeper, on the shore behind grandma's | **Winch**, lawn left of the landing: the big wheel, its rope up to the two tall posts on the bridge, the keeper in yellow oilskins between winch and lane | the lane to the planks; the spot left of the wheel where she turns it |
-| The playground | A playground. A father on the bench minds two children | **Toys**, sand: seesaw, swing, slide side by side. **Digging**, the sand's open front: the girl with her heap and spade, the boy with his bucket and its towers beside him, the ball in front. **Benches**, grass at the back, looking at the toys. A wooded ridge closes it off from the pond | the front of the sand: the ball |
+| The playground | A playground. A father on the bench minds two children | **Toys**, sand: seesaw, swing, slide side by side. **Digging**, the sand's open front: the girl with her heap and spade, the boy with his bucket and its towers beside him, the ball in front. Footprints stay a while in the sand, as on the beach. **Benches**, grass at the back, looking at the toys. A wooded ridge closes it off from the pond | the front of the sand: the ball |
 | The duck pond | A park pond. The fisher's place | **Pond**, stone rim: the hat duck, the mother duck and her four ducklings (`pondfolk.js`), lilies, reeds, the fisher on the north-east bank, the ring she dives from. **Lip**, where the brook leaves: the paper boat. **South bank**, lawn: daisies, pinwheel | walking round it; the paper aeroplane on the north lawn |
 | The brook and its north bank | A brook from the pond to the sea. **No keeper; the bank is left-over lawn** | **Water**: the paper boat's lane to the sea; the pool at the orchard, where things are thrown in and drift off under the footbridge, the garden footbridge with its lantern. On the bank nothing but grass and a second lantern | following the boat along the water |
-| The fortune teller's islet | The cat's hut on its own small island | **Hut**, lawn: white stepping stones from the long arched footbridge to the door, pines behind, the tortoise in front | the crossing |
+| The fortune teller's islet | The cat's hut on its own small island where it is always early evening. She keeps it (`fortune.js`, `fortuneisle.js`) | **Hut**, lawn of a cooler green: lavender walls, a night-blue hat of a roof with its star, paper stars on threads from the eaves, the cat's face in the round window over the door until somebody is close. **Moon stones**: five from the long arched footbridge to the door, a sickle first and a full moon last. **Grove**, darker moss: blue pines round the hut's back, low ones on the left. No moon with a face over them: it did not belong. A few strips of mist on the water | the lawn in front: the tortoise, and walking the stones |
 
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
@@ -111,9 +115,9 @@ Map: `SETS=dorp node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as
 Built from their walk round the village:
 
 - The pond is not for swimming in . A tap on the bubbling ring:
-  without the snorkel she thinks of it; with it she leaps from the south bank and dives. First a dive seen from the side
+  without the snorkel she thinks of it; with it she walks to the west bank, puts it on, waits a moment, leaps in and dives. First a dive seen from the side
   (`set-vijverduik.js`, `t-paper-pondcrown`): push the weeds aside, tickle the sleeping carp twice, and under it lies a
-  golden crown, which the baby unicorn wears from then on. Later leaps bring up the small finds.
+  golden crown, which the baby unicorn wears from then on: tilted on her mane, behind the horn, never over it. Later leaps bring up the small finds.
 - The washing line pays a coin, and nobody hides behind it. The paper airplane lies north of the pond; the paper boat is
   flat paper.
 - Grandma knits to the right of her house before a patch of sunflowers; no lamp post squeezed against the houses; the
@@ -121,7 +125,8 @@ Built from their walk round the village:
 - The apples are a loose heap on the fruit cart (moved north, where a tree stood); an apple comes off the heap or the
   crate by the hiding place. The picker only receives, and a thought bubble shows what they would like.
 - Every carrot and cabbage in the gardens can be pulled; the shed has wide double doors.
-- A parent reads on the playground's bench (a tap: they spy through two holes in the newspaper); the boy makes sand towers, and goes down the slide when tapped.
+- A parent reads on the playground's bench (a tap: they spy through two small holes in the newspaper); the boy makes sand towers, and goes down the slide when tapped.
+- The beach round the lawn lies a step lower: whoever walks jumps up just before the edge and down just after it, a high clear arc with a sound for hers, so nobody stands half inside the land.
 - A tortoise lives on the fortune teller's islet; the camera stays with her over the bridge there.
 
 - **The postman's letters** (it must be clear at a glance where each letter goes, by its
@@ -137,3 +142,11 @@ Built from their walk round the village:
   - A game taken up again with letters still out had lost them for good: mended (`t-dorp-postload`).
 
 The nest can cheep once when she walks within 3.5 steps. It waits until she leaves and at least 45 seconds pass before calling again. Tapping still plays the full scene.
+
+## Sound effects
+
+The pond frog croaks when it hops on her head. Underwater, the carp reacts to tickling. The wet sheep’s fleece springs back with a soft flump.
+
+The three hanging pans share one brass tap at three pitches. Shutters and oven hinges creak. Fruit taps the wood and lands softly on grass within five steps. The album, letters and wrapping paper have a lighter flick.
+
+Hide-and-seek hints are silent until she guesses or finds her sister.

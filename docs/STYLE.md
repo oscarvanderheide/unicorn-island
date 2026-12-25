@@ -14,6 +14,9 @@ The rules behind the approved figures (the sisters in `kids.js`, the unicorns in
 
 - **Round and chubby, big head, short legs, no neck.** A head about as big as the body is right for a baby animal. Aim for 8 to 16 pieces; the sheep has 20 because wool is lumps.
 - **Dot eyes** with `eye()` (dark oval, white glint), radius 4 to 6 on a 200-wide canvas. One eye in side view. No eyebrows, no eyelashes, no pupils. Shut eyes are a short dark `line()` curving down.
+- **A side face is one calm shape** with the nose glued on its end, one small eye, one nostril, and mostly no mouth, as on the baby unicorn. No pale ring
+  round the eye, no second glint, no two nostrils with a smile on the nose: that makes goggles and a second little face. Cuter comes from a big round head and
+  the ears, never from a bigger eye.
 - A soft pink cheek: `ink(g, 'rgba(240,120,150,.4)', E(...))`.
 - Friendly, never fierce: no teeth, no claws, no frown.
 
@@ -35,6 +38,9 @@ The rules behind the approved figures (the sisters in `kids.js`, the unicorns in
 - Frame 0 stands. A simple walker has frames 1 and 2 (legs a few units forward and back: `const sw = f === 1 ? 1 : f === 2 ? -1 : 0`). The sisters and the unicorns have 12 walk frames (`WALK`, `swing(f)`); only who walks a lot needs that.
 - Extra frames after the walk are things it does: curled up, asleep, mouth open. Say in a comment which frame is what.
 - Figures move like stop motion: a pose is held, never tweened. Keep the difference between frames big enough to read at 50 points tall.
+
+- **A sister's somersault** is a set of drawings of its own (`rol1` to `rol3`, `kids.js`): she really gets small and round, and turns fast only while she is. Every toy where she
+  goes head over heels uses the same one, `game/somersault.js`; never turn the standing doll round.
 
 ## On the sheet
 

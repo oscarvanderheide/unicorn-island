@@ -1,104 +1,14 @@
-// The bluebell garden, the orchard woodpecker and the hedgehog’s leaves.
+// The singing toadstools, the woodpecker and the hedgehog’s leaves.
 import { THREE } from './kit.js';
 import { standCard } from './cardfield.js';
-import { E, S as curve, P, C, U, piece, ink, line, eye, TAU } from './cut.js';
+import { E, S as curve, P, C, U, piece, ink, line, eye } from './cut.js';
 
 const red = '#d95851',
   gold = '#efad43',
   blue = '#549db8',
   cream = '#fff0cc',
   bark = '#663e42';
-const colours = [red, gold, blue];
 const drawing = draw => ({ w: 120, h: 140, draw });
-const door = col =>
-  drawing(g => {
-    piece(
-      g,
-      bark,
-      U(
-        E(60, 63, 48, 53),
-        P([
-          [12, 63],
-          [108, 63],
-          [108, 128],
-          [12, 128]
-        ])
-      )
-    );
-    piece(
-      g,
-      col,
-      U(
-        E(60, 65, 38, 42),
-        P([
-          [22, 65],
-          [98, 65],
-          [98, 126],
-          [22, 126]
-        ])
-      )
-    );
-    for (const x of [40, 60, 80])
-      line(g, '#854640', 2, [
-        [x, 46],
-        [x, 124]
-      ]);
-    piece(g, bark, E(60, 59, 25, 25));
-    piece(g, '#fff3a2', E(60, 59, 19, 19));
-    line(g, bark, 5, [
-      [39, 59],
-      [81, 59]
-    ]);
-    line(g, bark, 5, [
-      [60, 38],
-      [60, 80]
-    ]);
-    piece(g, gold, E(82, 103, 8, 8));
-    piece(g, '#b87b4e', C(16, 127, 104, 127, 5));
-  });
-const gnome = col =>
-  drawing(g => {
-    for (const x of [40, 80]) piece(g, bark, E(x, 122, 16, 10));
-    piece(g, col, E(60, 96, 34, 27));
-    piece(
-      g,
-      '#fff3d9',
-      curve([
-        [20, 51],
-        [100, 51],
-        [95, 96],
-        [60, 119],
-        [28, 95]
-      ])
-    );
-    piece(g, '#ffcb9c', E(60, 67, 35, 22));
-    for (const x of [44, 76]) eye(g, x, 67, 4);
-    piece(g, '#ec8e76', E(60, 79, 11, 8));
-    piece(
-      g,
-      col,
-      curve([
-        [15, 62],
-        [38, 27],
-        [84, 3],
-        [75, 30],
-        [111, 61]
-      ])
-    );
-    piece(g, col, C(22, 54, 98, 54, 8));
-    piece(g, cream, E(81, 14, 7, 7));
-    for (const s of [-1, 1]) piece(g, '#ffcb9c', E(60 + s * 37, 91, 9, 10));
-  });
-const flower = col =>
-  drawing(g => {
-    piece(g, '#548557', C(60, 128, 60, 54, 5));
-    for (const s of [-1, 1]) piece(g, '#87b958', E(60 + s * 18, 106, 22, 10, -s * 0.6));
-    for (let i = 0; i < 6; i++) {
-      const a = (TAU * i) / 6;
-      piece(g, col, E(60 + 26 * Math.cos(a), 53 + 26 * Math.sin(a), 20, 15, a));
-    }
-    piece(g, cream, E(60, 53, 18, 18));
-  });
 const cap = col =>
   drawing(g => {
     piece(g, cream, C(60, 110, 60, 65, 21, 15));
@@ -194,10 +104,9 @@ function echo(answer) {
 
 export function woodland(
   S,
-  trees,
   [rx, rz],
   ground,
-  { hedgehog, nook, heapAt, butterfly, perchTree, leaves, heap, onSing }
+  { hedgehog, nook, heapAt, perchTree, leaves, heap, onSing }
 ) {
   let singHook = onSing || null;
   const { root, sfx, girl } = S,
@@ -216,80 +125,7 @@ export function woodland(
     const { x, y, z } = m.position;
     S.confetti(ox + x, y + 0.35, oz + z, [col, cream, '#ffd77b'], 10, shape, 1.8);
   }
-  const nearest = (x, z) =>
-    trees.reduce((a, b) => (Math.hypot(a.x - x, a.z - z) < Math.hypot(b.x - x, b.z - z) ? a : b));
   const distance = (x, z) => Math.hypot(girl.x - ox - x, girl.z - oz - z);
-
-  // The door fits between the roots under the lowest branches. The whole
-  // tree answers, so a little finger needn't hit the tiny door.
-  const home = nearest(-9.6, 5.6);
-  const { x: gx, z: gz } = home,
-    gy = ground(gx, gz);
-  const front = add(door(red), 0.19, gx, gy + 0.01, gz + 0.04);
-  const elf = add(gnome(red), 0.31, gx, gy, gz + 0.13);
-  const blooms = colours.map((col, i) => {
-    const x = gx - 0.45 - i * 0.36,
-      z = gz + 0.33 + 0.12 * Math.sin(i * 3.9);
-    return add(flower(col), 0.28, x, ground(x, z), z);
-  });
-  // Keep the fullest garden from saves made when there were three doors.
-  const planted = () => Math.min(3, S.gear.woodFlowers ?? Math.max(0, ...(S.gear.gardens || [])));
-  let growing = false,
-    outing = -1,
-    plot = 0,
-    quiet = 0,
-    away = true,
-    visits = 0;
-  function tend() {
-    if (outing >= 0) return;
-    growing = planted() < 3;
-    plot = planted() < 3 ? planted() : visits % 3;
-    outing = 0;
-    visits++;
-    away = false;
-    sfx.hello();
-  }
-  home.onShake = tend;
-  S.tap(front, tend, 'tuin');
-  S.tap(elf, () => {
-    sfx.giggle();
-    burst(elf, red, S.heartGeo);
-  });
-  blooms.forEach((m, i) => S.tap(m, () => butterfly.visit(...S.at([m.position.x, m.position.z]), 0.25)));
-  steps.push(dt => {
-    const d = distance(gx, gz);
-    if (d > 6) away = true;
-    quiet = away && d < 4 && !girl.walking && !S.playing() ? quiet + dt : 0;
-    if (quiet > 1.8) tend();
-    elf.visible = outing >= 0;
-    if (elf.visible) {
-      const m = blooms[plot],
-        before = outing;
-      outing += dt;
-      const out = clamp(outing / 1.1) - clamp((outing - 3.1) / 1.1);
-      elf.position.x = gx + out * (m.position.x + 0.24 - gx);
-      elf.position.z = gz + 0.13 + out * 0.27;
-      elf.position.y = gy + 0.055 * Math.abs(Math.sin(out * 3 * Math.PI));
-      elf.scale.setScalar(0.5 + 0.5 * out);
-      elf.rotation.z = 0.48 * jump((outing - 1.1) / 0.8);
-      front.scale.x = 1 - 0.86 * clamp(1 - out * 3);
-      if (before < 1.6 && outing >= 1.6 && planted() < 3) {
-        S.gear.woodFlowers = plot + 1;
-        sfx.rustle();
-        S.save();
-      }
-      if (before < 2.1 && outing >= 2.1) butterfly.visit(...S.at([m.position.x, m.position.z]), 0.25);
-      if (outing >= 4.2) outing = -1;
-    } else front.scale.x = 1;
-    blooms.forEach((m, i) => {
-      m.visible = i < planted();
-      m.scale.setScalar(
-        growing && plot === i && outing >= 1.6 && outing < 2.3 && i === planted() - 1
-          ? 0.1 + 0.9 * clamp((outing - 1.6) / 0.7)
-          : 1
-      );
-    });
-  });
 
   // Five singing mushrooms.
   const pitches = [330, 392, 440, 494, 587, 659],
@@ -376,7 +212,7 @@ export function woodland(
       squash = 1;
     KNOCKS.forEach((k, i) => {
       if (was <= k && age > k) {
-        sfx.knock();
+        if (i === 0) sfx.woodpecker();
         if (i % 2 === 0) chips();
       }
     });
@@ -397,7 +233,7 @@ export function woodland(
       y = HOME[1] + (OUT[1] - HOME[1]) * k * k + 0.3 * Math.sin(Math.PI * k);
       turn = IN + k * (Math.PI * 2 + 0.9 - IN);
       if (past(was, age, POP + 0.001)) {
-        sfx.pop();
+        sfx.popfree();
         chips();
       }
     } else if (age < BACK) {
@@ -489,14 +325,11 @@ export function woodland(
     /** where toadstool i stands, in the set's measure */
     capAt: i => (caps[i] ? [caps[i].m.position.x, caps[i].m.position.z] : null),
     state: () => ({
-      door: S.at([gx, gz]),
       bird: S.at([perchTree.x - 0.17, perchTree.z + 0.075]),
       knocks,
       flight: 0,
-      visits,
       notes: beat,
-      hiding,
-      flowers: planted()
+      hiding
     }),
     step({ dt }) {
       for (const step of steps) step(dt);

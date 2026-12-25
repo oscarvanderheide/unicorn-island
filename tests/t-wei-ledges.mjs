@@ -1,6 +1,7 @@
 // The meadow's mountain, ledge by ledge: what she sees standing at each place, one sheet (tmp-shots/ledges-<width>.jpg),
 // and where on the picture the next way up is. SIZE=1150x820 PICS=1500 node cdp.mjs tests/t-wei-ledges.mjs
 import { writeFileSync } from 'node:fs';
+// (the spots are from before the mountain moved six steps east: 44.15 + 6)
 const SPOTS = {
   foot1: [50.2, -4.6],
   basin: [54.6, 0.2],
@@ -27,10 +28,10 @@ export default async function (t) {
   await t.ev(`window.__tile = (() => { const c = document.createElement('canvas'), tw = 375, th = Math.round(tw * ${h} / ${w}); c.width = tw * 4; c.height = th * 4; const g = c.getContext('2d'); let n = 0;
     return { add: name => new Promise(r => requestAnimationFrame(() => { const x = (n % 4) * tw, y = Math.floor(n / 4) * th; g.drawImage(document.querySelector('canvas'), x, y, tw - 3, th - 3); g.fillStyle = '#000'; g.fillRect(x, y, 90, 15); g.fillStyle = '#fff'; g.font = '12px sans-serif'; g.fillText(name, x + 3, y + 12); n++; r(1); })), out: () => c.toDataURL('image/jpeg', 0.85) }; })(), 1`);
   for (const [name, [x, z]] of Object.entries(SPOTS)) {
-    await t.ev(`__p.placeAt(${x + 44.15}, ${z + 1.53})`);
+    await t.ev(`__p.placeAt(${x + 50.15}, ${z + 1.53})`);
     await t.sleep(4500);
     await t.ev(`__tile.add('${name}')`);
-    const s = await t.ev(`JSON.stringify({ shot: __p.info().shot, y: __p.info().girl[2], her: __p.screenOf('girl').map(Math.round), walls: [[50.2,0,-5.4],[58,3.2,-8.9],[51,6.4,-12],[52.2,9.4,-13.6]].map(([x, y, z]) => __p.screenOf(x + 44.15, y + 1.5, z + 1.53).map(Math.round)) })`);
+    const s = await t.ev(`JSON.stringify({ shot: __p.info().shot, y: __p.info().girl[2], her: __p.screenOf('girl').map(Math.round), walls: [[50.2,0,-5.4],[58,3.2,-8.9],[51,6.4,-12],[52.2,9.4,-13.6]].map(([x, y, z]) => __p.screenOf(x + 50.15, y + 1.5, z + 1.53).map(Math.round)) })`);
     console.log(name.padEnd(9), s);
   }
   writeFileSync(`tmp-shots/ledges-${w}.jpg`, Buffer.from((await t.ev('__tile.out()')).split(',')[1], 'base64'));

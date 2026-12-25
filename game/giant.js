@@ -653,6 +653,8 @@ export function giant(S, x, y, z) {
   f.floatY = f.y = y;
   f.face = 1;
   f.flat = true;
+  // (he is huge: the usual finger's width round a drawing would be a wide ring of grass that wakes his answers)
+  f.reach = 0.008;
   const at = (dx, dy) => [cx0 + ((dx + PAD) / GIANT.w - 0.5) * W, y + (1 - dy / GIANT.h) * GIANT.size]; // a point of the drawing, in the world
   for (let k = 0; k < 7; k++) S.solid({ x: x - 7.2 * 0.42 + k * 7.2 * 0.14, z, r: 0.6 });
   const zeds = [0, 1, 2].map(i => {
@@ -668,6 +670,7 @@ export function giant(S, x, y, z) {
     UW = (GIANT_UP.size * GIANT_UP.w) / GIANT_UP.h,
     sx = at(330, 0)[0];
   up.flat = true;
+  up.reach = 0.012;
   up.g.visible = false;
   up.x = sx;
   up.z = wz;
@@ -680,6 +683,7 @@ export function giant(S, x, y, z) {
     const a = S.figure('reus-arm' + i, GIANT_ARM),
       [px, py] = atU(dx, dy);
     a.flat = true;
+    a.reach = 0.03;
     a.thing = true;
     a.g.visible = false;
     a.g.scale.setScalar(ARMS);
@@ -748,6 +752,7 @@ export function giant(S, x, y, z) {
     );
     m.position.set((x0 + x1) / 2 - ox, (y0 + y1) / 2, z + 0.3);
     m.userData.live = true;
+    m.userData.partOf = list === lyingHits ? f : up;
     S.root.add(m);
     S.tap(
       m,

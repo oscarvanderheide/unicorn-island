@@ -202,7 +202,7 @@ export function gullGame(S, x, z) {
     picks++;
     pick = i;
     buckets[i].want = 1;
-    sfx.click();
+    sfx.woodTap();
     mode = i === fishIn ? 'right' : 'wrong';
     t = 0;
   };

@@ -8,8 +8,8 @@
 //                    land rises in a bank with a hedge on top, shore to shore, and a field gate in it. The first time the
 //                    lamb's mother calls at the gate; bring her the lamb and she butts it open (corn.js ewePath)
 //   the farm         on rolling ground (one smooth height map, no terraces): the farmhouse on its shelf at the back (a tap
-//                    and she makes a cake at its door, bakeui.js), the windy knoll with the kite, the sheep's pasture, the
-//                    cows' paddock, a hay heap with rabbits round it, the trampoline and the balloon. The beach's bridge leaves its south
+//                    and she makes a cake at its door, bakeui.js), the sheep's pasture, the
+//                    cows' paddock, a hay heap with rabbits round it, the trampoline and the tumble bar. The beach's bridge leaves its south
 //                    shore, the jetty a little cove in the south-east
 //   the gorge        east of the farm the mountains rise from shore to shore, and one narrow gorge runs through them, a
 //                    stream on its floor: she crosses it on fourteen stepping stones that each sing a note (in order they
@@ -17,18 +17,20 @@
 //                    drawn aside for her). Its stream runs from a spring on the ridge to a cove by the farm
 //                    (docs/islands/wei-east-plan.md)
 //   the basin        out of the curtain the camera looks up at the tall mountain. At its foot a meadow: the sleeping giant,
-//                    a tarn with the otter, the painter, the goat up on the first ledge
+//                    a tarn with the otter, the goat up on the first ledge, the painter on the second
 //   the mountain     four tiers, a climbing wall up each, a rope bridge over a chasm and two rock pillars to hop across on
 //                    the way; the nest on the top, and a zipline from there all the way down to the meadow
 // Shapes are cut by hand; real ground, real trees and flowers; nothing here is a grey stand-in.
 import { wanderer } from './candy.js';
+import { piece as cutPiece, E as cutE } from './cut.js';
 import { CARDS3 } from './cards3.js';
 import { ANIMALS } from './animals.js';
 import { ANIMALS2 } from './animals2.js';
-import { fieldFolk, TURNIP_AT, ACRE } from './fieldfolk.js';
-import { TOPS, ploughed } from './turnipfield.js';
+import { fieldFolk, TURNIP_AT, ACRE, FURROW } from './fieldfolk.js';
+import { ploughed } from './turnipfield.js';
 import { cornProp } from './cornprop.js';
 import { trampoline } from './trampoline.js';
+import { tumbleBar } from './tumblebar.js';
 import {
   THREE,
   rng,
@@ -51,18 +53,26 @@ import { jetty } from './jetty.js';
 import { cottage, meadow, bouquet, lantern, GROUND } from './props.js';
 import { cardField } from './cardfield.js';
 import { LAVENDER, POPPY, WHEAT, DANDELION } from './flowercards.js';
-import { fluff, movers } from './walkfx.js';
+import { fluff, movers, prints } from './walkfx.js';
 import { bunnyHill, hillRise, HILL } from './bunnyhill.js';
 import { leafPiles } from './leafpile.js';
 import { CORN, fieldGate, lostLamb, ewePath } from './corn.js';
-import { cobs, bottle, bale, rollable, BALE_END, cornHens, cornBunny } from './farmbits.js';
-import { kite, balloon } from './toys.js';
+import { cobs, bottle, milkTable, bale, rollable, BALE_END, cornHens, cornBunny } from './farmbits.js';
+import { balloon } from './toys.js';
 import { butterfly, pig } from './critters.js';
 import { baker, painter, musician, gardener } from './folk.js';
 import { yardFeast } from './yardfeast.js';
-import { milking, strawberries } from './picnicfood.js';
-import { barn, cowshed, henHouse, yardFence, cart } from './farmstead.js';
+import { catapult } from './catapult.js';
+import { shed, SHED_HALF } from './shed.js';
+import { sprinkler } from './sprinkler.js';
+import { bedtime } from './bedtime.js';
+import { donkey } from './donkey.js';
+import { foal } from './foal.js';
+import { penGames } from './pengames.js';
+import { shedNight } from './shednight.js';
+import { barn, henHouse, yardFence } from './farmstead.js';
 import { well, farm, scarecrow } from './farm.js';
+import { THINGS } from './things.js';
 import { soupPot } from './soup.js';
 import { bakeryGame } from './bakeui.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
@@ -79,7 +89,7 @@ import { MUDPIG, RUNPIG, YARDHEN } from './farmcards.js';
 import { hopWay, curtain, waterPaper } from './gorge.js';
 import { eastCam } from './eastcam.js';
 import { flowerCave } from './flowercave.js';
-import { ropeBridge, crags, waterSlide } from './peak.js';
+import { ropeBridge, crags, needles, waterSlide } from './peak.js';
 import { monkeys } from './monkeys.js';
 import { ALPENROSE, GENTIAN, turf, strata, rockGarden } from './alpine.js';
 
@@ -130,7 +140,7 @@ export default {
     const NOTCHES = [
       { c: [W[0] + 0.3, W[1]], u: [-1, 0], half: 0.7, wood: '#b4afa4', path: 0.9 }, // the village's bridge (set-dorp.js)
       { c: [19.5, 10.8], u: [0, 1], half: 0.7, wood: '#c9a878', path: 0.8 }, // the beach's bridge (set-strand.js), from the farm's south shore
-      { c: [28.2, 9.9], u: [1, 1], half: 0.66, wood: '#c9a878', path: 0.6 } // the jetty (jetty.js, below), in the farm's south-east cove
+      { c: [6.3, 3.6], u: [0, 1], half: 0.66, wood: '#c9a878', path: 0.6 } // the jetty (jetty.js, below), in the farm's south-east cove
     ];
     // where the line c + n s + u t leaves the polygon outward: [t, edge, point], or null
     const leave = (P, c, u, n, sv) => {
@@ -232,15 +242,15 @@ export default {
     // little narrower in the middle. The rock on each side is cut in pieces of different heights, a ragged skyline, each
     // reaching back to (and a little into) the sea.
     const GC = [
-        [32.6, 0.45],
-        [36.4, 0.2],
-        [39.2, -0.5],
-        [42.0, -0.9],
-        [44.6, -0.7],
-        [46.2, -0.5],
-        [47.6, -0.45]
+        [38.6, 0.45],
+        [42.4, 0.2],
+        [45.2, -0.5],
+        [48.0, -0.9],
+        [50.6, -0.7],
+        [52.2, -0.5],
+        [53.6, -0.45]
       ],
-      CURTAIN_X = 45.9,
+      CURTAIN_X = 51.9,
       ARCH = 5.1; // (the arch's top; it is 0.9 thick, the slab's skirt)
     const gcz = x => {
       if (x <= GC[0][0]) return GC[0][1];
@@ -251,7 +261,7 @@ export default {
         }
       return GC[GC.length - 1][1];
     };
-    const ghw = x => 1.38 - 0.16 * Math.sin(((x - 33) / 14) * Math.PI),
+    const ghw = x => 1.38 - 0.16 * Math.sin(((x - 39) / 14) * Math.PI),
       gN = x => gcz(x) - ghw(x),
       gS = x => gcz(x) + ghw(x),
       edge = (f, xa, xb) => {
@@ -267,35 +277,35 @@ export default {
     // stands in it on both sides of the gorge
     const WATER = -0.15,
       BED = [
-        [33.9, 5.0],
-        [33.8, 3.2],
-        [33.9, 2.1],
-        ...edge(x => gS(x) + 0.3, 34.2, 46.0),
-        [46.5, 0.9],
-        [47.0, 0.55],
-        [47.25, 0.0],
-        [47.28, -0.6],
-        [47.1, -1.2],
-        [46.8, -1.9],
-        ...edge(x => gN(x) - 0.3, 33.4, 46.4).reverse(),
-        [33.0, -1.25],
-        [32.68, -0.9],
-        [32.45, -0.3],
-        [32.36, 0.4],
-        [32.3, 1.0],
-        [32.05, 1.8],
-        [31.75, 2.6],
-        [31.7, 3.4],
-        [31.85, 4.2],
-        [31.75, 4.9]
+        [39.9, 5.0],
+        [39.8, 3.2],
+        [39.9, 2.1],
+        ...edge(x => gS(x) + 0.3, 40.2, 52.0),
+        [52.5, 0.9],
+        [53.0, 0.55],
+        [53.25, 0.0],
+        [53.28, -0.6],
+        [53.1, -1.2],
+        [52.8, -1.9],
+        ...edge(x => gN(x) - 0.3, 39.4, 52.4).reverse(),
+        [39.0, -1.25],
+        [38.68, -0.9],
+        [38.45, -0.3],
+        [38.36, 0.4],
+        [38.3, 1.0],
+        [38.05, 1.8],
+        [37.75, 2.6],
+        [37.7, 3.4],
+        [37.85, 4.2],
+        [37.75, 4.9]
       ],
       coastAt = ([x, z]) =>
         SAND0.reduce(
           (b, p, k) => (Math.hypot(p[0] - x, p[1] - z) < Math.hypot(SAND0[b][0] - x, SAND0[b][1] - z) ? k : b),
           0
         ),
-      coastE = coastAt([33.6, 5.9]),
-      coastW = coastAt([31.65, 5.6]),
+      coastE = coastAt([39.6, 5.9]),
+      coastW = coastAt([37.65, 5.6]),
       // the whole stream, closed along the shore
       STREAM = [...BED, ...SAND0.slice(coastE, coastW + 1).reverse()],
       fromStream = (x, z) => (inPoly(STREAM, x, z) ? 0 : edgeDist(STREAM, x, z));
@@ -304,23 +314,27 @@ export default {
     // level on a shelf for the farmhouse and the trampoline, and falls gently to the south shore and east to the valley,
     // where it meets the flat ground again. Worked out once on a grid (the set's measure) and read back between its points
     const PADS = [
-      [22.5, -13.8, 9.0, 11.0], // the farmyard: house, barn, cowshed and the long table, level
-      [13.4, 8.0, 1.3, 2.3], // the trampoline
-      [17.0, 8.5, 1.3, 2.2], // the balloon beside it
-      [28.9, -4.0, 1.65, 2.35], // level mud wallow
-      [10.3, -11.4, 3.6, 5.2] // the farm's field, level (centre, flat out to, blended by)
+      [27.4, -13.8, 9.6, 11.6], // the farmyard: house, barn, cowshed and the long table, level
+      [26.2, 3.6, 1.4, 2.6], // the trampoline
+      [32.8, 3.3, 1.9, 2.9], // the tumble bar
+      [29.0, 10.4, 3.4, 5.2], // the vault's run-up, box and straw
+      [35.5, -5.7, 2.2, 3.0] // level mud wallow
     ];
-    // the kite lies on the open south lawn, where the wind comes in off the sea (Oscar, 2026-12-22: it "doesnt feel right
-    // near the farm house"; the knoll it had there is gone)
-    // (just across the lane from the trampoline: balloon, trampoline and kite share one mown field along the shore)
-    const KNOLL = [21.3, 8.2];
-    const PLAYFIELD = blob(17.1, 8.35, 7.0, 2.35, 471, 48, 0.05);
+    // the play lawn (east of the way to the beach): the trampoline and the tumble bar at the back, the bar on its worn patch
+    // (tumblebar.js); the football before them; the vault in front (vault.js)
+    const BARS = [32.8, 3.3],
+      BARSOIL = blob(BARS[0], BARS[1], 2.0, 1.2, 477, 40, 0.09),
+      // (and the donkey's: it stands at its bale all day)
+      DONKEYSOIL = blob(12.5, 5.6, 1.9, 1.0, 479, 40, 0.1);
+    const PLAYFIELD = blob(29.4, 6.9, 6.3, 5.4, 471, 48, 0.05);
     const swell = (x, z) =>
       0.72 +
       0.14 * Math.sin(0.55 * x + 0.3) * Math.cos(0.5 * z) -
       0.42 * ss((z - 1) / 9) +
-      0.3 * bump(x, z, 21.0, -8.0, 6.5, 5.0) -
-      0.32 * ss((x - 24) / 7);
+      // (the rise the farmer's field lies over, highest at its back, where the scarecrow stands)
+      0.62 * bump(x, z, 15.6, -12.2, 8.0, 9.0) +
+      0.3 * bump(x, z, 25.0, -8.0, 6.5, 5.0) -
+      0.32 * ss((x - 30) / 7);
     const rawFarm = (x, z) => {
       let h = swell(x, z);
       for (const [cx, cz, r0, r1] of PADS) {
@@ -332,7 +346,7 @@ export default {
     };
     const G0 = [2.0, -29.0],
       GD = 0.2,
-      GN = [Math.round((50.0 - G0[0]) / GD) + 1, Math.round((13.0 - G0[1]) / GD) + 1],
+      GN = [Math.round((56.0 - G0[0]) / GD) + 1, Math.round((13.0 - G0[1]) / GD) + 1],
       HF = new Float32Array(GN[0] * GN[1]);
     for (let i = 0; i < GN[0]; i++)
       for (let k = 0; k < GN[1]; k++) {
@@ -343,7 +357,7 @@ export default {
           const hx = hedgeX(z),
             m =
               ss((x - (hx - 1.5)) / 1.4) *
-              ss((33.2 + 3.6 * ss((-z - 6) / 2) - x) / 3.6) *
+              ss((39.2 + 3.6 * ss((-z - 6) / 2) - x) / 3.6) *
               ss((edgeDist(SAND0, x, z) - 0.4) / 2.6) *
               (x > 28 ? ss((fromStream(x, z) - 0.2) / 2.2) : 1);
           h = m > 0 ? rawFarm(x, z) * m : 0;
@@ -406,35 +420,36 @@ export default {
     // [outline, height]: north, then south, west to east
     const RIDGES = [
       [
-        [...edge(gN, 33.0, 37.8), [38.0, -6.4], [37.7, -11.2], [35.4, -10.6], [34.2, -9.6], [33.0, -8.9], [32.7, -4.0]],
+        [...edge(gN, 39.0, 43.8), [44.0, -6.4], [43.7, -11.2], [41.4, -10.6], [40.2, -9.6], [39.0, -8.9], [38.7, -4.0]],
         4.2
       ],
-      [[...edge(gN, 37.4, 41.8), [42.0, -6.0], [41.8, -12.0], [39.6, -11.4], [37.5, -11.4], [37.3, -5.0]], 5.4],
-      [[...edge(gN, 41.4, 45.2), [45.4, -6.5], [45.4, -14.2], [43.4, -12.6], [41.5, -12.2], [41.2, -5.5]], 4.7],
+      [[...edge(gN, 43.4, 47.8), [48.0, -6.0], [47.8, -12.0], [45.6, -11.4], [43.5, -11.4], [43.3, -5.0]], 5.4],
+      [[...edge(gN, 47.4, 51.2), [51.4, -6.5], [51.4, -14.2], [49.4, -12.6], [47.5, -12.2], [47.2, -5.5]], 4.7],
       [
-        [...edge(gN, 44.9, 47.6), [48.0, -1.8], [48.2, -4.0], [47.9, -8.4], [47.4, -15.4], [45.2, -15.2], [44.7, -7.0]],
+        [...edge(gN, 50.9, 53.6), [54.0, -1.8], [54.2, -4.0], [53.9, -8.4], [53.4, -15.4], [51.2, -15.2], [50.7, -7.0]],
         5.6
       ],
-      [[...edge(gS, 33.6, 38.0), [38.2, 5.9], [35.8, 6.6], [33.6, 7.2], [33.3, 3.2]], 3.6],
-      [[...edge(gS, 37.6, 42.2), [42.4, 4.4], [39.4, 5.6], [37.4, 6.1]], 4.6],
-      [[...edge(gS, 41.8, 45.4), [45.5, 4.3], [43.4, 4.3], [41.6, 4.7]], 4.0],
+      [[...edge(gS, 39.6, 44.0), [44.2, 5.9], [41.8, 6.6], [39.6, 7.2], [39.3, 3.2]], 3.6],
+      [[...edge(gS, 43.6, 48.2), [48.4, 4.4], [45.4, 5.6], [43.4, 6.1]], 4.6],
+      [[...edge(gS, 47.8, 51.4), [51.5, 4.3], [49.4, 4.3], [47.6, 4.7]], 4.0],
       // (the last one ends with the arch: out of the waterfall it is open to the south at once)
-      [[...edge(gS, 45.2, 46.45), [46.3, 1.2], [45.7, 1.9], [45.0, 3.2]], ARCH - 0.2],
+      [[...edge(gS, 51.2, 52.45), [52.3, 1.2], [51.7, 1.9], [51.0, 3.2]], ARCH - 0.2],
       // a few higher crags on top, so the skyline is not a row of tables
-      [blob(39.6, -7.6, 1.5, 1.8, 4731, 24, 0.12), 6.6],
-      [blob(46.4, -8.6, 1.2, 2.2, 4732, 24, 0.12), 7.0],
-      [blob(39.8, 3.2, 1.2, 1.1, 4733, 24, 0.12), 5.5],
-      [blob(35.0, -6.6, 1.1, 1.4, 4734, 24, 0.12), 5.0]
+      [blob(45.6, -7.6, 1.5, 1.8, 4731, 24, 0.12), 6.6],
+      [blob(52.4, -8.6, 1.2, 2.2, 4732, 24, 0.12), 7.0],
+      [blob(45.8, 3.2, 1.2, 1.1, 4733, 24, 0.12), 5.5],
+      [blob(41.0, -6.6, 1.1, 1.4, 4734, 24, 0.12), 5.0]
     ].map(([pts, h]) => ({ pts, h }));
     // the mountain's tiers (each [outline, height]): the first in two halves with a chasm between them (the rope bridge
     // crosses it), the second on each half (two rock pillars stand in the chasm between them), the third on the west half,
     // and the top on that. A climbing wall up each face (below)
-    const T1W = blob(50.8, -9.6, 3.0, 4.2, 411, 13, 0.09),
-      T1E = blob(59.0, -9.2, 3.2, 4.0, 412, 14, 0.09),
-      T2E = blob(59.4, -11.2, 2.8, 2.4, 413, 12, 0.09),
-      T2W = blob(51.2, -11.8, 2.2, 2.0, 414, 11, 0.09),
-      T3 = blob(51.6, -13.4, 2.35, 1.35, 415, 10, 0.08),
-      TOPM = blob(51.7, -14.6, 2.0, 1.05, 416, 10, 0.07),
+    const T1W = blob(56.8, -9.6, 3.0, 4.2, 411, 13, 0.09),
+      T1E = blob(65.0, -9.2, 3.2, 4.0, 412, 14, 0.09),
+      T2E = blob(65.4, -11.2, 2.8, 2.4, 413, 12, 0.09),
+      // (drawn out to the west, up to the ridge: there the painter has her easel, looking out over the sea)
+      T2W = blob(57.2, -11.8, 2.2, 2.0, 414, 11, 0.09).map(([x, z]) => [x < 56 ? 56 - (56 - x) * 2.6 : x, z]),
+      T3 = blob(57.6, -13.4, 2.35, 1.35, 415, 10, 0.08),
+      TOPM = blob(57.7, -14.6, 2.0, 1.05, 416, 10, 0.07),
       TIERS = [
         [T1W, H_T1],
         [T1E, H_T1],
@@ -443,8 +458,8 @@ export default {
         [T3, H_T3],
         [TOPM, H_TOPM]
       ],
-      TARN = blob(59.5, -2.2, 2.0, 1.3, 412, 40, 0.05),
-      NEST_AT = [51.2, -14.7];
+      TARN = blob(65.5, -2.2, 2.0, 1.3, 412, 40, 0.05),
+      NEST_AT = [57.2, -14.7];
     const onRock = (x, z, m = 0) =>
       [...RIDGES.map(r => r.pts), ...TIERS.map(t => t[0])].some(q => inPoly(q, x, z) || (m && edgeDist(q, x, z) < m));
     // (the land with the stream's bed cut out of it)
@@ -469,7 +484,7 @@ export default {
       const gravel = STREAM.map(([x, z], i) => (i < BED.length ? [x, z] : [x, z - 0.12]));
       root.add(slab(gravel, WATER - 0.02, 0.5, P('#d8cbb0'), P('#c9b99a')));
       const wet = STREAM.map(([x, z], i) => {
-          const west = x < 33.3 && z > -1.3 && z < 5.2;
+          const west = x < 39.3 && z > -1.3 && z < 5.2;
           return west ? [x + 0.2 + 0.07 * Math.sin(i * 1.9), z] : [x, z];
         }),
         fallMat = waterPaper();
@@ -485,12 +500,12 @@ export default {
         root.add(m);
       }
       [
-        [31.72, 5.32, 0.3, 0.24, 0],
-        [31.42, 5.05, 0.2, 0.15, 1],
-        [32.12, 2.05, 0.24, 0.2, 1],
-        [32.3, 2.36, 0.15, 0.12, 0],
-        [33.0, -1.05, 0.22, 0.2, 0],
-        [33.25, 5.55, 0.26, 0.22, 1]
+        [37.72, 5.32, 0.3, 0.24, 0],
+        [37.42, 5.05, 0.2, 0.15, 1],
+        [38.12, 2.05, 0.24, 0.2, 1],
+        [38.3, 2.36, 0.15, 0.12, 0],
+        [39.0, -1.05, 0.22, 0.2, 0],
+        [39.25, 5.55, 0.26, 0.22, 1]
       ].forEach(([x, z, w, h, c], i) => {
         const m = new THREE.Mesh(facet(new THREE.IcosahedronGeometry(1, 1)), P(c ? 'rock' : 'rock2'));
         m.scale.set(w, h, w * 0.85);
@@ -518,19 +533,19 @@ export default {
       // grass, a step down onto the arch, along it, and over its edge
       root.add(slab(over(0.02), ARCH + 0.03, 0.03, P('water'), whiteEdge));
       const up = [
-          [46.5, -6.6],
-          [46.2, -5.6],
-          [46.6, -4.4],
-          [46.25, -3.0],
-          [46.2, gN(46.2) + 0.02]
+          [52.5, -6.6],
+          [52.2, -5.6],
+          [52.6, -4.4],
+          [52.25, -3.0],
+          [52.2, gN(52.2) + 0.02]
         ],
         step = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 5.62 - ARCH), fallMat);
       root.add(slab(ribbon(up, 0.5, 477), 5.6 + 0.04, 0.03, P('water'), whiteEdge));
-      step.position.set(46.2, (5.62 + ARCH) / 2, gN(46.2) + 0.05);
+      step.position.set(52.2, (5.62 + ARCH) / 2, gN(52.2) + 0.05);
       root.add(step);
     }
-    const JETTY = [28.2, 9.9]; // (where its planks leave the shore, running out south-east)
-    S.sea({ land: [SAND], wavesUnderLand: true, x0: -34, x1: 92, z0: -52, z1: 38, deep: [230, 180, 0, 0], fine: 1.8 });
+    const JETTY = [6.3, 5.9]; // (where its planks leave the shore, running out south-east)
+    S.sea({ land: [SAND], wavesUnderLand: true, x0: -34, x1: 98, z0: -52, z1: 38, deep: [230, 180, 0, 0], fine: 1.8 });
 
     // where she can stand: the first floor that holds the spot counts. (Each rock keeps her a step off its face from below:
     // she stood half inside it)
@@ -540,41 +555,65 @@ export default {
     const gorgeWay = hopWay(
       S,
       TWINKLE.map((_, i) => {
-        const x = 33.4 + i * 1.0;
+        const x = 39.4 + i * 1.0;
         return [x, gcz(x) + (i % 2 ? 0.1 : -0.08), 0.37];
       }),
       H_GRASS + 0.09,
-      { notes: TWINKLE, seed: 4800, reach: 1.1, mats: [P('stone'), P('rock')], depth: 0.4, width: 1.1 }
+      {
+        notes: TWINKLE,
+        seed: 4800,
+        reach: 1.1,
+        mats: [P('stone'), P('rock')],
+        depth: 0.4,
+        width: 1.1,
+        wet: (x, z) => inPoly(STREAM, x, z)
+      }
     );
     S.guide((ix, iz, own) => (own ? (gorgeWay.guide(ix, iz) ?? pillarWay.guide(ix, iz)) : null));
     // (the jetty's planks out over the water, before the stream and the farm's ground: off the land those have no floor, and
     // the first that holds the spot counts, so she could not walk out to the boat)
     {
-      const u = Math.SQRT1_2,
-        on = (a, o) => [JETTY[0] + u * (a - o), JETTY[1] + u * (a + o)];
-      S.floor(-0.12, [on(1, -0.6), on(3.2, -0.6), on(3.2, 0.6), on(1, 0.6)]);
+      const on = (a, o) => [JETTY[0] + o, JETTY[1] + a];
+      S.floor(-0.12, [on(-0.45, -0.6), on(3.2, -0.6), on(3.2, 0.6), on(-0.45, 0.6)]);
     }
     S.floor(H_GRASS, STREAM).fn = () => null;
     // the mountain's two treats on the way up (peak.js): a rope bridge over the chasm between the first tier's halves, and
-    // two rock pillars to hop across between the second's (the floors before the rock's, so they count there)
-    const bridge = ropeBridge(S, [53.2, -7.5], [56.3, -7.5], H_T1, { ledges: [T1W, T1E] });
+    // two needles of rock to hop across between the second's: the mountain has split there, and they are what is left of it (the floors before the rock's, so they count there)
+    const bridge = ropeBridge(S, [59.2, -7.5], [62.3, -7.5], H_T1, { ledges: [T1W, T1E] });
+    const NEEDLES = needles(
+      S,
+      [
+        { x: 60.3, z: -11.4, r: 0.52, y: H_T2 - 0.2, lean: [-0.25, -0.15], seed: 4821 },
+        { x: 61.65, z: -11.7, r: 0.47, y: H_T2 + 0.22, lean: [0.2, -0.2], seed: 4835 }
+      ],
+      [P('rock'), P('rock2')]
+    );
+    for (const { pts, h } of NEEDLES) root.add(slab(pts, h + 0.005, 0.03, paper('#b7bf72'), paper('#b7bf72')));
     const pillarWay = hopWay(
       S,
       [
-        [56.95, -11.45, 0.35],
-        [55.65, -11.5, 0.36],
-        [54.35, -11.55, 0.36],
-        [53.05, -11.6, 0.35]
+        [62.95, -11.45, 0.35],
+        [61.65, -11.7, 0.42],
+        [60.3, -11.4, 0.46],
+        [59.05, -11.6, 0.35]
       ],
       H_T2,
-      { seed: 4820, reach: 0.3, band: 0.6, depth: H_T2 + 0.9, mats: [P('rock2'), P('rock')], hop: 0.42, skip: [0, 3] }
+      {
+        reach: 0.3,
+        band: 0.6,
+        hop: 0.42,
+        draw: false,
+        still: true,
+        up: [0, 0.22, -0.2, 0],
+        drops: ['#b7bf72', '#d8c9a8']
+      }
     );
     // the bell's cave, behind hanging flowers in the rock on the monkeys' ledge (flowercave.js; its room is set-grot.js)
     let toLedge = null;
-    const CAVE = [50.0, -8.45]; // (its doorstep, clear of the umbrella tree and the monkeys)
+    const CAVE = [56.0, -8.45]; // (its doorstep, clear of the umbrella tree and the monkeys)
     const bellCave = flowerCave(S, {
       pts: T2W,
-      near: [50.4, -9.85],
+      near: [56.4, -9.85],
       stand: CAVE,
       y: H_T1,
       rim: H_T2,
@@ -637,6 +676,7 @@ export default {
     }
     const [, toBeach, toJetty] = NOTCHES.map(N => N.end),
       [, onBeach, onJetty] = NOTCHES.map(N => N.on);
+    lay(ribbon([[6.4, 0.6], [6.15, 1.8], [6.4, 3.0], onJetty, toJetty], 0.6, 436), '#d3cd9c');
     // The track starts at the hedge. In the corn only the stalks part as she walks.
     const FARM_TRACKS = [
         [
@@ -647,52 +687,49 @@ export default {
             [12.4, -0.6],
             [15.4, -1.2],
             [18.4, -1.5],
-            [21.4, -1.3],
-            [24.6, -1.2],
-            [28.2, -1.0],
-            [31.2, -0.6],
-            [32.2, 0.2]
+            [22.0, -1.5],
+            [25.6, -1.2],
+            [29.4, -1.1],
+            [33.4, -1.0],
+            [37.0, -0.6],
+            [38.2, 0.2]
           ],
           0.9
         ],
         [
           [
-            [15.4, -1.2],
-            [15.6, -2.1]
+            [31.7, -1.0],
+            [31.8, -2.2]
           ],
           0.54
         ],
-        [[[21.4, -1.3], [20.2, -0.4], [19.2, 2.2], [19.6, 6.0], onBeach, toBeach], 0.8],
-        [[[19.4, 4.6], [22.6, 6.0], [25.4, 7.6], onJetty, toJetty], 0.6]
+        [[[22.2, -1.5], [22.5, 0.8], [23.1, 3.6], [22.8, 6.4], [21.1, 8.7], onBeach, toBeach], 0.8]
       ],
       GORGE_TRACK = [
-        [29.8, -0.4],
-        [31.2, 0.2],
-        [32.3, 0.42]
+        [35.6, -0.8],
+        [37.2, 0.2],
+        [38.3, 0.42]
       ],
       // the farmyard, trodden all over before the farmhouse
-      YARD = blob(22.6, -13.0, 7.2, 5.0, 431, 48, 0.05);
+      YARD = blob(26.5, -12.6, 5.3, 4.5, 431, 48, 0.05);
     FARM_TRACKS.push([GORGE_TRACK, 0.85]);
     // the farmer's way from the lane up to the field, between the hedge and the sheep
     FARM_TRACKS.push([
       [
-        [11.6, -0.4],
-        [11.0, -2.4],
-        [11.45, -5.2],
-        [11.0, -7.6],
-        [11.2, -9.1]
+        [15.9, -1.2],
+        [15.6, -2.2],
+        [15.8, -3.3]
       ],
       0.6
     ]);
-    // the cart track from the corn's gate into the yard and up to the front door
+    // the track from the corn's gate into the yard and up to the front door
     FARM_TRACKS.push([
       [
-        [12.4, -0.6],
-        [18.8, -1.7],
-        [20.1, -3.6],
-        [20.0, -6.4],
-        [20.4, -10.6],
-        [19.6, -16.4]
+        [22.2, -1.5],
+        [23.5, -3.9],
+        [23.9, -6.8],
+        [24.4, -10.6],
+        [23.9, -16.4]
       ],
       0.85
     ]);
@@ -734,7 +771,7 @@ export default {
           const h = HF[i * GN[1] + k],
             x = G0[0] + i * GD,
             z = G0[1] + k * GD;
-          if (h !== h || !inPoly(SAND, x, z) || (x > 31 && fromStream(x, z) < 0.03)) continue;
+          if (h !== h || !inPoly(SAND, x, z) || (x > 37 && fromStream(x, z) < 0.03)) continue;
           id[i * GN[1] + k] = pos.length / 3;
           pos.push(x, h + 0.005, z);
           uv.push(x, -z);
@@ -744,6 +781,8 @@ export default {
           c.copy(BASE).lerp(HIGH, ss(h / 1.8));
           if (inPoly(PLAYFIELD, x, z))
             c.lerp(MOWN[Math.floor((x + z * 0.25 + 100) / 1.2) % 2], ss(edgeDist(PLAYFIELD, x, z) / 0.25));
+          if (inPoly(BARSOIL, x, z)) c.lerp(WORN, 0.95 * ss(edgeDist(BARSOIL, x, z) / 0.35));
+          if (inPoly(DONKEYSOIL, x, z)) c.lerp(WORN, 0.8 * ss(edgeDist(DONKEYSOIL, x, z) / 0.4));
           c.lerp(WORN, t * 0.9);
           // (the rabbits' hill: lighter the higher, a darker ring round its foot, so it reads from above)
           const up = hillRise(x, z) / HILL.h;
@@ -757,7 +796,7 @@ export default {
             cc = id[i * GN[1] + k + 1],
             d = id[(i + 1) * GN[1] + k + 1];
           if (a < 0 || b < 0 || cc < 0 || d < 0) continue;
-          if (G0[0] + i * GD < 32 && Math.max(pos[a * 3 + 1], pos[b * 3 + 1], pos[cc * 3 + 1], pos[d * 3 + 1]) < 0.008)
+          if (G0[0] + i * GD < 38 && Math.max(pos[a * 3 + 1], pos[b * 3 + 1], pos[cc * 3 + 1], pos[d * 3 + 1]) < 0.008)
             continue;
           idx.push(a, cc, b, b, cc, d);
         }
@@ -812,17 +851,7 @@ export default {
         ],
         SIDE = paper('#5f8645', { map: grassMap, bump: grassBump }),
         RB = rng(478);
-      for (const [i, run] of [
-        [
-          [26.2, -19.0],
-          [29.0, -15.8],
-          [29.0, -12.4]
-        ],
-        [
-          [31.6, -12.3],
-          [34.8, -12.0]
-        ]
-      ].entries())
+      for (const [i, run] of [].entries())
         for (let j = 0; j < run.length - 1; j++) {
           const [ax, az] = run[j],
             [bx, bz] = run[j + 1],
@@ -853,42 +882,71 @@ export default {
     // straight fences with square corners (Oscar, 2026-12-22, of the ovals: "a bit too small ... a rectangular structure would
     // make a little bit more sense"), twice the room they had, open to the lane on the south: [west, north, east, south,
     // the middle of the way in]
-    const PENS = [
-        [13.1, -7.2, 18.7, -2.35, 15.6],
-        [21.5, -7.2, 27.0, -2.35, 24.1]
-      ],
-      [PASTURE, PADDOCK] = PENS.map(([w, n, e, s]) => [
-        [w, n],
-        [e, n],
-        [e, s],
-        [w, s]
-      ]);
-    for (const [i, [w, n, e, s, gx]] of PENS.entries())
-      yardFence(
-        S,
-        G,
-        [
-          [gx + 0.75, s],
-          [e, s],
-          [e, n],
-          [w, n],
-          [w, s],
-          [gx - 0.75, s]
-        ],
-        437 + i
-      );
+    // one pasture for all of them, one way in from the lane; the shed's front closes its north side (below)
+    const FRONT = -8.9, // (the shed's front, where the fence meets it)
+      SHED = [35.1, -8.95],
+      GAP = 31.8,
+      // (no ruler either: along the lane, round the rock's foot to the shed, and from the shed round the yard's edge)
+      soft = p => {
+        for (let k = 0; k < 2; k++)
+          p = [
+            p[0],
+            ...p.slice(0, -1).flatMap((a, i) => {
+              const b = p[i + 1];
+              return [0.25, 0.75].map(q => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]);
+            }),
+            p[p.length - 1]
+          ];
+        // (a post every 0.85 step along it, however short the pieces of the bend)
+        const far = [0];
+        for (let i = 1; i < p.length; i++)
+          far.push(far[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+        const L = far[far.length - 1],
+          n = Math.round(L / 0.85);
+        return Array.from({ length: n + 1 }, (_, q) => {
+          const d = (L * q) / n,
+            i = Math.max(
+              1,
+              far.findIndex(f => f >= d - 1e-6)
+            ),
+            u = (d - far[i - 1]) / (far[i] - far[i - 1]);
+          return [0, 1].map(c => p[i - 1][c] + (p[i][c] - p[i - 1][c]) * u);
+        });
+      },
+      EASTRUN = soft([
+        [GAP + 0.95, -2.3],
+        [35.6, -2.2],
+        [37.7, -3.2],
+        [38.0, -6.2],
+        [37.6, -8.4],
+        [SHED[0] + SHED_HALF, FRONT]
+      ]),
+      WESTRUN = soft([
+        [SHED[0] - SHED_HALF, FRONT],
+        [32.0, -9.6],
+        [29.0, -9.5],
+        [27.0, -7.7],
+        [26.6, -4.5],
+        [28.2, -2.2],
+        [GAP - 0.95, -2.3]
+      ]),
+      PASTURE = [...EASTRUN, ...WESTRUN];
+    yardFence(S, G, EASTRUN, 437, true);
+    yardFence(S, G, WESTRUN, 438, true);
     // the pens' grass a little paler, laid into the farm's ground by the planting below (nothing grows on it)
-    laid.push(PASTURE, PADDOCK);
+    laid.push(PASTURE);
     {
-      const { x, z } = ACRE;
-      laid.push(rect(x[0], z[0], x[1], z[1]));
+      const { side, bend, z } = ACRE,
+        at = way => r => [side(r, way), r + bend(side(r, way))],
+        down = Array.from({ length: 24 }, (_, i) => z[0] + ((z[1] - z[0]) * i) / 23);
+      laid.push([...down.map(at(-1)), ...down.map(at(1)).reverse()]);
     }
 
     /* ---------------- things ---------------- */
-    let bake = null; // the farmhouse's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake; it stands on a little table left of the door
+    let bake = null; // the farmhouse's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake
     // the farmhouse on its level shelf at the back of the farm, looking south over the yard (it was the bakery: Oscar,
     // "farmhouse is fine"); the cake game is still at its door
-    const HOUSE = [19.4, -18.6];
+    const HOUSE = [23.8, -18.6];
     const bakery = cottage(S, HOUSE[0], G(...HOUSE), HOUSE[1], null, {
       wall: '#f4ead6',
       roof: '#b85c45',
@@ -898,21 +956,29 @@ export default {
     });
     // the farm's other buildings and its yard (farmstead.js; docs/islands/wei-farmstead-plan.md): the barn joined to the
     // house, the cowshed north of the cows' paddock, the hen house and the kitchen garden on the west side, the well
-    // between house and table, the cart by the gate; the fence along the yard's front from the knoll to the paddock
-    barn(S, 23.4, G(23.4, -18.8), -18.8);
-    cowshed(S, 30.2, G(30.2, -11.0), -11.0);
-    henHouse(S, 11.6, G(11.6, -20.4), -20.4);
-    const theWell = well(S, 14.2, G(14.2, -15.4), -15.4);
-    S.solid({ x: 14.2, z: -15.4, r: 0.75 });
-    cart(S, 27.4, G(27.4, -8.6), -8.6);
+    // between house and table
+    const theBarn = barn(S, 27.8, G(27.8, -18.8), -18.8);
+    const stable = shed(S, SHED[0], G(SHED[0], -9.2), SHED[1]);
+    laid.push(
+      [
+        [-2, -2.6],
+        [2, -2.6],
+        [2, 0.4],
+        [-2, 0.4]
+      ].map(([a, b]) => [SHED[0] + a, SHED[1] + b])
+    );
+    // (north-east in the yard, clear of the long table, and not so far east that the pasture's shed stands before it)
+    henHouse(S, 32.5, G(32.5, -15.0), -15.0);
+    const theWell = well(S, 22.0, G(22.0, -7.9), -7.9);
+    S.solid({ x: 22.0, z: -7.9, r: 0.75 });
     // (no fence along the yard's front: with the pens just below it, two fences ran side by side. Oscar, 2026-12-22)
     bake = bakeryGame(S, bakery, [HOUSE[0], HOUSE[1] + 1.8], [HOUSE[0] - 1.9, HOUSE[1] + 1.9]);
     // the meadow's animals (Oscar: "meadow needs more animals"): a cow and her calf in their paddock, the goat up on the
     // mountain's first ledge, over the rope bridge (goats belong on rocks) (candy.js wanderer)
     // the yard's hens (farm-jokes.js): one's straw nest against the hen house, out of the way of its door; the other's
     // dust bath, a bare hollow in the grass beside it, where no grass grows
-    const HENNEST = [10.5, -19.65],
-      DUST = [9.3, -18.5];
+    const HENNEST = [31.5, -14.2],
+      DUST = [31.7, -11.3];
     root.add(
       slab(blob(...DUST, 0.62, 0.4, 88, 20, 0.08), G(...DUST) + 0.005, 0.004, paper('#cdb389'), paper('#cdb389'))
     );
@@ -932,14 +998,17 @@ export default {
         for (let v = -20; v <= 0; v += 0.01) if (inPoly(T2E, x, v)) best = v;
         return best;
       },
+      // (as far out as the rock comes anywhere behind its whole length, not only at its middle: the face bends there)
+      clearOf = x => Math.max(...[-0.5, -0.25, 0, 0.25, 0.5].map(d => wallAt(x + d))) + 0.13,
       SHELF = [
-        [59.7, H_T1 + 0.75],
-        [60.75, H_T1 + 1.45],
-        [59.85, H_T1 + 2.2]
+        [65.7, H_T1 + 0.75],
+        [66.75, H_T1 + 1.45],
+        [65.85, H_T1 + 2.2]
       ],
-      SHELVES = [[59.2, wallAt(59.2) + 0.9, H_T1], ...SHELF.map(([x, y]) => [x, wallAt(x) + 0.26, y])].map(
-        ([x, z, y]) => [...S.at([x, z]), y]
-      );
+      SHELVES = [[65.2, wallAt(65.2) + 0.9, H_T1], ...SHELF.map(([x, y]) => [x, clearOf(x), y])].map(([x, z, y]) => [
+        ...S.at([x, z]),
+        y
+      ]);
     for (const [i, [x, y]] of SHELF.entries()) {
       const z = wallAt(x),
         lip = (w, d) => [
@@ -961,33 +1030,33 @@ export default {
         S,
         { ...MUDPIG, size: 0.39 },
         [
-          [28.0, -2.7],
-          [27.5, -3.6],
-          [28.6, -2.5]
+          [34.7, -5.0],
+          [34.4, -5.9],
+          [35.3, -4.6]
         ],
         'big',
         () => S.sfx.oink(),
-        mudRoll(S, S.at([28.35, -3.3]))
+        mudRoll(S, S.at([35.0, -5.0]))
       ),
       piglet2: wanderer(
         S,
         { ...RUNPIG, size: 0.35 },
         [
-          [29.9, -3.0],
-          [30.4, -4.0],
-          [29.6, -2.4]
+          [36.5, -5.2],
+          [36.7, -6.1],
+          [36.1, -4.7]
         ],
         'big2',
         () => S.sfx.oink(),
-        wildLap(S, [...S.at([28.95, -3.85]), 1.75, 1.0])
+        wildLap(S, [...S.at([35.5, -5.7]), 1.9, 1.35])
       ),
       erfkip: wanderer(
         S,
         YARDHEN,
         [
-          [11.8, -18.8],
-          [13.4, -19.2],
-          [12.6, -18.2]
+          [32.3, -13.3],
+          [33.0, -13.1],
+          [31.8, -12.9]
         ],
         'erfkip',
         () => S.sfx.cluck(),
@@ -997,9 +1066,9 @@ export default {
         S,
         YARDHEN,
         [
-          [9.6, -19.0],
-          [10.2, -17.8],
-          [9.2, -20.2]
+          [31.7, -11.1],
+          [32.5, -11.9],
+          [31.6, -12.3]
         ],
         'erfkip2',
         () => S.sfx.cluck(),
@@ -1009,10 +1078,10 @@ export default {
         S,
         CARDS3.koe,
         [
-          [23.0, -5.6],
-          [25.6, -6.1],
-          [24.2, -6.5],
-          [25.9, -5.3]
+          [28.8, -5.9],
+          [30.6, -6.7],
+          [29.0, -7.5],
+          [30.6, -5.4]
         ],
         'koe',
         () => S.sfx.moo(),
@@ -1022,9 +1091,9 @@ export default {
         S,
         CARDS3.kalf,
         [
-          [22.6, -4.2],
-          [23.4, -3.6],
-          [22.4, -3.4]
+          [28.0, -4.6],
+          [28.6, -3.2],
+          [28.1, -3.8]
         ],
         'kalf',
         () => S.sfx.calf(),
@@ -1034,9 +1103,9 @@ export default {
         S,
         CARDS3.geit,
         [
-          [57.6, -6.4],
-          [60.4, -6.6],
-          [59.2, -7.7]
+          [63.6, -6.4],
+          [66.4, -6.6],
+          [65.2, -7.7]
         ],
         'geit',
         () => S.sfx.goat(),
@@ -1068,22 +1137,21 @@ export default {
     // the mountain's monkeys, on its west half and over the chasm; the east half is the goat's (monkeys.js)
     const troop = monkeys(S, { low: T1W, high: T2W, Y0: H_GRASS, Y1: H_T1, Y2: H_T2, goat: () => field.geit.f });
     const meadowFolk = () => Object.values(field);
-    root.add(ploughed(ACRE, TURNIP_AT, G));
+    const acre = ploughed(ACRE, TURNIP_AT, G),
+      // the field's soil as it is drawn, ridges and all
+      soil = (x, z) => acre.userData.soil(x, z) ?? G(x, z);
+    root.add(acre);
     const stepFieldFolk = fieldFolk(S, G);
-    const TRAMP = [13.4, 8.0];
+    const TRAMP = [26.2, 3.6];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
-    // the kite on the windy knoll's top: run up there and it climbs, the wind holds it (on the farm's lower ground it is too still)
-    const theKite = kite(
-        S,
-        KNOLL[0] + 0.3,
-        G(KNOLL[0] + 0.3, KNOLL[1] - 0.1),
-        KNOLL[1] - 0.1,
-        (wx, wz) => Math.hypot(wx - S.at(KNOLL)[0], wz - S.at(KNOLL)[1]) < 3.2
-      ),
-      // the balloon beside the trampoline, on the farm's south lawn, by the shore so it hides nobody behind it (Oscar,
+    const bars = tumbleBar(S, BARS[0], G(...BARS), BARS[1]);
+    const VAULT = [29.1, 10.4],
+      // (off the lawn while it is made anew)
+      bok = { step() {}, state: () => ({}) };
+    const // the balloon beside the trampoline, on the farm's south lawn, by the shore so it hides nobody behind it (Oscar,
       // 2026-12-22: "the hot air balloon should go to the area where the trampoline is"; it stood by the tarn)
-      BALLOON = [17.0, 8.5],
-      theBalloon = balloon(S, BALLOON[0], G(...BALLOON) + 0.03, BALLOON[1]),
+      BALLOON = [17.0, 9.6],
+      theBalloon = { step() {}, state: () => ({}) },
       bunch = bouquet(S);
     // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
     const flora = cardField(
@@ -1094,33 +1162,45 @@ export default {
         wheat: WHEAT,
         dandelion: DANDELION,
         alpenrose: ALPENROSE,
-        gentian: GENTIAN,
-        knol: TOPS
+        gentian: GENTIAN
       },
       bunch
     );
-    const TABLE = [23.6, -12.4];
+    const TABLE = [28.0, -12.6];
+    // the farm's donkey, by the big round bale between the hedge and the rabbits' hill (donkey.js; the bale is
+    // hide and seek's, which comes when the set is built)
+    const ezel = donkey(S, {
+      bale: () => S.myFigures().find(f => f.roll && f.seeking && Math.hypot(f.x - 57.4, f.z - 6.74) < 1),
+      busy: () => ezelkind.playing()
+    });
+    // and its foal, in the grass before it, who plays with her baby unicorn (foal.js)
+    const ezelkind = foal(S, {
+      mother: ezel,
+      may: () => S.eve() < 0.4 && !pen.state().mode && !calfBottle.state().held && !stormNight?.dark()
+    });
     const found = 0; // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
     const folk = {
-      bakker: baker(S, TABLE[0] - 1.75, TABLE[1], -1), // (at the long table's end)
-      schilder: painter(S, 53.2, -2.9), // in the basin just out of the gorge, painting the mountain
-      fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, TABLE[0] + 1.95, TABLE[1] + 0.1, {
-        // (at the long table's other end: the picnic's music)
-        rim: [TABLE[0] + 2.0, TABLE[1] + 0.4, 2.0, 1.7],
+      bakker: baker(S, 23.95, -13.2, -1), // (at the long table's end)
+      schilder: painter(S, 54.35, -11.95), // halfway up the mountain, on the second ledge's west end
+      fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, 17.0, 10.3, {
+        // (on the west lawn, south of the rabbits: when he plays, the animals come out of the pasture, over the way and down to him)
+        rim: [16.0, 10.7, 2.0, 1.2],
         sound: () => S.sfx.song('jacques', 'flute'),
         play: [0, 1],
         rest: 2,
         end: 3,
         from: [0.45, 0.98],
         loop: 5.0,
-        guests: () => [herd.schaap, herd.schaap2, herd.lam, field.piglet, field.piglet2]
+        // (at night they sleep on, and he plays for her alone)
+        guests: () =>
+          [herd.schaap, herd.schaap2, herd.lam, field.piglet, field.piglet2].filter(q => !abed.has(q) && !pen.has(q))
       })
     }; // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     let toTop = null; // (up the climbing walls to the top, wall by wall: set once the walls are built)
-    const EWE_HOME = [15.6, -4.3];
+    const EWE_HOME = [32.7, -5.4];
     const herd = {
       schaap: sheep(S, EWE_HOME[0], EWE_HOME[1]), // (the lamb's mother: the first time she calls at the gate, corn.js ewePath; then she grazes in the pasture with it)
-      schaap2: sheep(S, 17.4, -5.6, 'schaap2'),
+      schaap2: sheep(S, 32.5, -7.4, 'schaap2'),
       lam: befriend(S, lamb(S, EWE_HOME[0] - 0.65, EWE_HOME[1] + 0.2), {
         hop: 2.2,
         speed: 2.6,
@@ -1128,12 +1208,12 @@ export default {
       }),
       /* the meadow's companion: it bounds along after her (companion.js) */ otter: otter(
         S,
-        60.5,
+        66.5,
         -2.6,
         [
-          [60.5, -2.6],
-          [60.0, -2.9],
-          [60.8, -2.2]
+          [66.5, -2.6],
+          [66.0, -2.9],
+          [66.8, -2.2]
         ],
         null
       ) /* (it no longer brings up the snorkel: that lies in the beach's treasure now) */
@@ -1149,15 +1229,26 @@ export default {
       done: f => f.onTap()
     });
     herd.schaap2.f.face = -1;
+    let mudSteps = null;
     // the pig, come over from the village's old farm (Oscar, 2026-12-20: the village's farm became vegetable gardens, "yes,
     // makes sense"): in its mud on the farm's lower lawn, between the track south and the jetty
     {
-      const [mx, mz] = [28.9, -4.0];
-      root.add(slab(blob(mx, mz, 1.3, 0.9, 87, 32, 0.06), G(mx, mz) + 0.02, 0.1, paper('#9c8f80'), paper('#8a7d6f')));
-      laid.push(blob(mx, mz, 1.5, 1.1, 87, 32, 0.06));
-      herd.varken = pig(S, mx, mz);
+      const [mx, mz] = [35.5, -5.7];
+      const wallow = blob(mx, mz, 1.8, 1.45, 87, 40, 0.06);
+      // who walks out of it leaves muddy prints for a dozen steps (walkfx.js)
+      mudSteps = prints(S, {
+        on: () => true,
+        muddy: { in: (x, z) => inPoly(wallow, x, z), steps: 13 },
+        col: '#4a3626',
+        ground: '#b3b95f',
+        lift: 0.02,
+        life: 45
+      });
+      root.add(slab(wallow, G(mx, mz) + 0.02, 0.1, paper('#9c8f80'), paper('#8a7d6f')));
+      laid.push(blob(mx, mz, 2.0, 1.65, 87, 40, 0.06));
+      herd.varken = pig(S, mx, mz - 0.5);
     }
-    herd.reus = giant(S, 55.9, H_GRASS, 6.5); // the old giant asleep in the basin's south grass, under the mountain (giant.js)
+    herd.reus = giant(S, 61.9, H_GRASS, 6.5); // the old giant asleep in the basin's south grass, under the mountain (giant.js)
     const CLEAR = [-5.8, -1.6]; // the corn's round clearing
     // who hides in the corn (farmbits.js): the hen's nest in the south of the field, the rabbit's three hiding places in
     // the north, each between two of the lamb's spots; a little hollow among the stalks for each
@@ -1167,29 +1258,38 @@ export default {
         [-3.2, -4.4],
         [-6.0, -3.4]
       ],
-      HOLLOWS = [[...NEST, 0.8], ...BUNNY.map(([x, z]) => [x, z, 0.42])];
-    for (const [cx, cz] of [[10.9, -7.6], [16.6, -4.4], [60.9, 3.6], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, in the basin's far corner, in the corn's round clearing
+      // (the hen's is longer towards the camera, which looks from the south-west here: stalks before her hid the chicks)
+      HOLLOWS = [
+        [...NEST, 1.0],
+        [NEST[0] - 0.6, NEST[1] + 0.4, 1.0],
+        [NEST[0] - 1.2, NEST[1] + 0.8, 0.9],
+        ...BUNNY.map(([x, z]) => [x, z, 0.42])
+      ];
+    for (const [cx, cz] of [[10.2, 3.4], [32.4, -8.6], [66.9, 3.6], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, in the basin's far corner, in the corn's round clearing
     // a little hoard on the second ledge's west half, for who hopped the pillars to it
     for (const [x, z] of [
-      [52.7, -10.5],
-      [52.2, -10.2],
-      [51.6, -10.1],
-      [51.0, -10.2],
-      [50.4, -10.4]
+      [58.7, -10.5],
+      [58.2, -10.2],
+      [57.6, -10.1],
+      [57.0, -10.2],
+      [56.4, -10.4]
     ])
       S.coinAt(x, z);
     // the nest on the mountain's top, where the egg hatches once the sun is put to bed (hatch.js); then the girls hug the
     // baby, and from up there her mama's stars light up in the sky, and a shooting star falls away south (mountain.js)
     {
-      herd.summit = summit(S, (x, z) => inPoly(TOPM, x - OX, z - OZ), [52.1, H_TOPM, -14.7], NEST_AT);
+      herd.summit = summit(S, (x, z) => inPoly(TOPM, x - OX, z - OZ), [58.1, H_TOPM, -14.7], NEST_AT);
       herd.nest = nest(S, NEST_AT[0], H_TOPM, NEST_AT[1], {
         drop: 14.7,
         sun: [-0.4, 1.1, -8.6],
-        sisterFrom: [53.0, -14.4], // (she comes running in over the top: no steps up there any more)
+        sisterFrom: [59.0, -14.4], // (she comes running in over the top: no steps up there any more)
         toTop: then => (toTop ? toTop(then) : then()), // (a tap on the sun from lower down: up the walls first)
         sisterWall: () => walls[3], // (her sister climbs up the last wall for the hatching, and down it after the stars)
         beacon: true,
-        slideAt: [52.15, -14.35], // (beside the slide's mouth, where her sister waits to go down with her)
+        // (in the storm the nest is wet and cold: the egg goes in only after the night in the shed, shednight.js)
+        notNow: () => !!stormNight?.dark(),
+        cold: () => stormNight.atNest(),
+        slideAt: [58.15, -14.35], // (beside the slide's mouth, where her sister waits to go down with her)
         after: done => herd.summit.start(done)
       });
     }
@@ -1205,11 +1305,11 @@ export default {
       [5.85, -3.8],
       [6.55, -4.15],
       [5.15, -4.6],
-      [55.6, 2.9],
-      [56.4, 2.6],
-      [56.0, 3.5],
-      [56.9, 3.4],
-      [55.2, 3.7]
+      [61.6, 2.9],
+      [62.4, 2.6],
+      [62.0, 3.5],
+      [62.9, 3.4],
+      [61.2, 3.7]
     ];
     // a tap: she picks one, like any flower; walking through one blows its seeds off, and it is a bare stalk for a while.
     // The seeds are little paper parachutes that ride the meadow's wind a long way before they come down (walkfx.js;
@@ -1242,20 +1342,10 @@ export default {
         }
       };
     });
-    // the turnip rows of the farm's field; the enormous one grows at their end (fieldfolk.js)
-    {
-      const RT = rng(485);
-      for (const x of ACRE.turnips)
-        for (let z = ACRE.z[0] + 0.45; z < ACRE.head - 0.15; z += 0.52) {
-          const px = x + (RT() - 0.5) * 0.06,
-            pz = z + (RT() - 0.5) * 0.1;
-          flora.add('knol', px, G(px, pz) + 0.04, pz, { scale: 0.85 + RT() * 0.3 });
-        }
-    }
     const flies = {
       vlinder1: butterfly(S, -12.4, 1.0, 'w1'),
       vlinder2: butterfly(S, 6.0, 2.4, 'w2', '#bba6ea', '#f6efe2'),
-      vlinder3: butterfly(S, 55.0, 1.0, 'w3', '#f2c65c', '#e98f8f')
+      vlinder3: butterfly(S, 61.0, 1.0, 'w3', '#f2c65c', '#e98f8f')
     };
 
     /* ---------------- planting, composed ----------------
@@ -1298,12 +1388,12 @@ export default {
     }
     // the field's own ground: a darker, furrowed green under the corn
     root.add(slab(CORNP, H_GRASS + 0.006, 0.004, paper('#9fae5c'), paper('#9fae5c')));
-    // the hay: two rolled bales by the farmhouse, which she can push (farmbits.js), and a loose heap of it in the yard
-    // by the rabbits' hill
-    const HAY = [16.3, 6.0];
+    // the hay: two rolled bales by the farmhouse, which she can push (farmbits.js), and a loose heap of it in the pasture,
+    // where the cow walks
+    const HAY = [29.8, -8.0];
     const yardBales = [
-      [27.0, -17.0],
-      [25.9, -16.2]
+      [31.4, -17.3],
+      [30.9, -16.0]
     ].map((home, i) => {
       const f = S.figure('baal' + i, BALE_END),
         roll = rollable(S, f, home, {}),
@@ -1346,22 +1436,12 @@ export default {
       });
       return roll;
     });
-    // the yard, a loose heap of hay to run through: the straw flies up and comes down wherever it will, like the forest's
-    // leaves (leafpile.js). And west of it the rabbits' hill with its holes (bunnyhill.js)
-    const yard = (x, z) =>
-      x > 13.8 &&
-      x < 19.0 &&
-      z > 3.2 &&
-      z < 7.6 &&
-      inPoly(GRASS0, x, z) &&
-      edgeDist(GRASS0, x, z) > 0.8 &&
-      Math.hypot(x - HOUSE[0], z - HOUSE[1]) > 1.8 &&
-      !(x > TABLE[0] - 4.2 && x < TABLE[0] + 2.6 && Math.abs(z - TABLE[1]) < 1.6) &&
-      Math.hypot(x - TRAMP[0], z - TRAMP[1]) > 1.3 &&
-      Math.hypot(x - BALLOON[0], z - BALLOON[1]) > 1.3 &&
-      !inPoly(PASTURE, x, z) &&
-      edgeDist(PASTURE, x, z) > 0.4;
-    const hay = leafPiles(S, [[HAY[0], HAY[1], 120, 1.35]], G, yard, {
+    // the cow's hay, loose on the ground to run through: the straw flies up and comes down wherever it will in the pasture,
+    // like the forest's leaves (leafpile.js); not into the mud, the shed's front or the milk table. And south-east of the
+    // farm the rabbits' hill with its holes (bunnyhill.js)
+    const strewn = (x, z) =>
+      x < 33 && inPoly(PASTURE, x, z) && edgeDist(PASTURE, x, z) > 0.35 && Math.hypot(x - 30.0, z + 3.9) > 0.8;
+    const hay = leafPiles(S, [[HAY[0], HAY[1], 180, 1.65]], G, strewn, {
       shape: [
         [-0.1, -0.011],
         [0.09, -0.012],
@@ -1374,20 +1454,21 @@ export default {
     });
     const rabbits = bunnyHill(S, root, G);
     // the farm's small things to do (farmbits.js): ripe cobs at the corn's edges (near the bridge, at the clearing and
-    // facing the ewe's patch), the calf's bottle by the road, a round bale up on the knoll that rolls down
-    // through the hay, and in the corn the hen on her nest and the shy rabbit
+    // facing the ewe's patch), the calf's bottle on its table in the pasture, a round bale that rolls, and in the corn the hen on her nest and the shy rabbit
     const corncobs = cobs(S, [
       [-7.5, 1.3, 0.86],
       [-4.4, -1.8, 0.8],
       [3.35, -2.3, 0.84],
       [3.2, 2.0, 0.9]
     ]);
-    const calfBottle = bottle(S, [22.95, -1.95, G(22.95, -1.95) - 0.02], field.kalf, [22.55, -2.0]);
+    // (the little table in the pasture with the calf's bottle on it)
+    const MILKTABLE = [30.0, -3.9];
+    const calfBottle = bottle(S, [...MILKTABLE, milkTable(S, root, MILKTABLE, G(...MILKTABLE))], field.kalf);
     // (the bale: straw for under the strawberries, at the back of the field)
-    const rollBale = bale(S, [6.75, -14.5], { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
+    const rollBale = bale(S, [22.3, -14.2]);
     // by the bridge, before the corn: somebody who holds up a stalk of it (cornprop.js)
     const prop = cornProp(S, [-11.7, -0.45], corn);
-    const hens = cornHens(S, NEST, corn);
+    const hens = cornHens(S, NEST, corn, -0.98); // (the turn of the corn's lens, `maisbrug`)
     const bunny = cornBunny(S, BUNNY, corn);
     // the first time, with the egg: the lamb is lost in the corn, and its mother calls at the gate in the hedge. Bring her
     // the lamb and she butts the gate open; the two go up into their pasture (corn.js). Any other time the gate stands open
@@ -1417,7 +1498,7 @@ export default {
       // (on the patch's level grass: nearer the gate the ground rises and hid her back feet. Oscar, 2026-12-24)
       gap: [GATE[0] - 2.05, GATE[1] + 0.25],
       home: EWE_HOME,
-      route: [[GATE[0] + 1.4, GATE[1] - 0.1], [12.9, -0.5], [15.6, -1.9], EWE_HOME],
+      route: [[GATE[0] + 1.4, GATE[1] - 0.1], [12.9, -0.5], [20.0, -1.3], [31.8, -1.6], EWE_HOME],
       gate,
       gateAt: GATE,
       wall: gateWall,
@@ -1431,17 +1512,84 @@ export default {
     // the kitchen garden (farm.js): the well, the can, three rows to sow, the scarecrow at their back; what she pulls
     // goes in the soup pot by the kitchen door (soup.js). (The village's vegetable garden until Oscar had it moved here,
     // 2026-12-22)
-    const BARROW = [19.7, -9.9];
+    // (asleep in the shade of the yard's big tree)
+    const BARROW = [19.8, -14.9],
+      STOVE = [18.6, -2.6];
     const moestuin = farm(S, {
         tag: 'wei-',
-        can: [15.4, -13.6],
+        can: [21.2, -6.9],
         well: theWell,
-        rows: [-11.35, -10.4, -9.45].map(gz => [16.6, gz]),
-        y: G(16.6, -10.4)
+        // (every row of the field, a hole each three quarters of a step from end to end)
+        rows: ACRE.rows.map(gz => [15.7, gz]),
+        xs: ACRE.rows.map(r => {
+          const a = ACRE.side(r, -1) + 0.62,
+            b = ACRE.side(r, 1) - 0.62,
+            n = Math.round((b - a) / 0.75);
+          return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n - 15.7);
+        }),
+        bed: false,
+        lie: (x, z) => [ACRE.bend(x), soil(x, z + ACRE.bend(x)) - 0.02 - G(15.7, -6.4) - 0.05],
+        y: G(15.7, -6.4) + 0.05,
+        // (a few vegetables all over the field, the rest is hers to water)
+        field: {
+          grown: [
+            [0, 0.25],
+            [1, 0.8],
+            [2, 0.35],
+            [2, 0.95],
+            [3, 0.08],
+            [4, 0.62],
+            [5, 0.3],
+            [5, 0.85]
+          ],
+          sprouts: [
+            [1, 0.3],
+            [3, 0.68],
+            [4, 0.15],
+            [5, 0.55]
+          ],
+          pours: 6,
+          soil,
+          busy: () => fieldSprinkler.state().mode === 'held'
+        }
       }),
-      crow = scarecrow(S, 17.9, G(17.9, -12.7), -12.7),
-      thePot = soupPot(S, { at: [17.6, -14.6], y: G(17.6, -14.6), farm: moestuin });
-    laid.push(blob(16.6, -10.4, 1.9, 1.8, 612, 24, 0.05));
+      crow = scarecrow(S, 15.7, G(15.7, -13.0), -13.0),
+      thePot = soupPot(S, { at: STOVE, y: G(...STOVE), farm: moestuin });
+    // the sprinkler, in the big barn (sprinkler.js, as the one in the village's shed): put down in the field, every hole
+    // round it comes up by and by
+    const inField = (x, z, m = 0) => {
+        const r = z - ACRE.bend(x);
+        return r > ACRE.z[0] + m && r < ACRE.z[1] - m && x > ACRE.side(r, -1) + m && x < ACRE.side(r, 1) - m;
+      },
+      fieldSprinkler = sprinkler(S, {
+        name: 'veldsproeier',
+        shed: theBarn,
+        door: [27.2, -16.3],
+        look: [26.4, -16.1],
+        inside: theBarn.on,
+        y: (x, z) => (inField(x, z) ? soil(x, z) : G(x, z) + 0.01),
+        slow: 0.3,
+        land(x, z) {
+          moestuin.wet(...S.at([x, z]));
+          return inField(x, z, -0.1);
+        },
+        // (in the field it stands in a furrow, between the plants; not in the one the farmer hoes)
+        settle([x, z]) {
+          if (!inField(x, z)) return [x, z];
+          const r = z - ACRE.bend(x),
+            furrows = ACRE.rows.map(q => q + 0.55).filter(q => Math.abs(q - FURROW) > 0.1);
+          return [x, furrows.sort((a, b) => Math.abs(a - r) - Math.abs(b - r))[0] + ACRE.bend(x)];
+        },
+        ok: (x, z) => bare(x, z)
+      });
+    S.tap(theBarn.g, fieldSprinkler.shedTap, 'boerenschuur');
+    // (right at the end of her rows, so it is filled in two steps from the soil)
+    const KATAPULT = [22.0, -3.7];
+    laid.push(
+      blob(15.7, -6.5, 1.9, 1.8, 612, 24, 0.05),
+      blob(...STOVE, 0.9, 0.5, 613, 16, 0),
+      blob(...KATAPULT, 1.3, 0.65, 614, 16, 0)
+    );
     // the gardener dozes in his wheelbarrow at the end of his rows (from the village: Oscar, 2026-12-22, "probably
     // better off in the farm area in meadow"). A tap or a full can wakes him
     folk.tuinman = gardener(S, BARROW[0], BARROW[1], moestuin);
@@ -1453,92 +1601,186 @@ export default {
         S,
         ANIMALS2.pauw,
         [
-          [20.8, -16.2],
-          [23.0, -15.6],
-          [25.4, -15.2],
-          [23.0, -15.6]
+          [25.2, -16.2],
+          [27.4, -15.6],
+          [29.8, -15.2],
+          [27.4, -15.6]
         ],
         'erfpauw',
         () => S.sfx.peep()
       )
     );
-    // what the baker needs: milk from the cow and strawberries from the patch behind the bale (picnicfood.js)
-    const TABLE_TOP = G(...TABLE) + 0.6,
-      ask = () => feast?.ready();
-    const melk = milking(S, {
-        cow: field.koe,
-        // (the milking place inside the paddock: her stool, the pail, and the cow standing over it at her hay)
-        post: [25.46, -3.6],
-        stool: [24.45, -3.7],
-        stand: [25.55, -3.95],
-        hay: [26.55, -4.0],
-        G,
-        y: G(25.3, -3.65),
-        baker: folk.bakker,
-        top: [TABLE[0] - 0.75, TABLE_TOP, TABLE[1]],
-        onGiven: () => {
-          S.gear.melk = true;
-          S.save();
-          ask();
-        }
-      }),
-      aardbeien = strawberries(S, {
-        field: ACRE,
-        G,
-        baker: folk.bakker,
-        top: [TABLE[0] + 0.75, TABLE_TOP, TABLE[1]],
-        onGiven: () => {
-          S.gear.aardbei = true;
-          S.save();
-          ask();
-        }
-      });
-    // the long table in the yard and its picnic (yardfeast.js, docs/islands/wei-farm-picnic-plan.md, step one)
+    // the catapult between the field and the pasture (catapult.js): its vegetables come down on these spots, clear of the
+    // bottle's table, the hay and the mud, and whoever is nearest in there walks to each and eats it
+    const katapult = catapult(S, {
+      at: KATAPULT,
+      yaw: 0.35,
+      y: G(...KATAPULT),
+      root,
+      farm: moestuin,
+      spots: [
+        [28.3, -3.5],
+        [28.4, -4.9],
+        [28.2, -6.4],
+        [29.7, -5.6],
+        [30.2, -6.4],
+        [31.2, -5.6],
+        [31.5, -7.0],
+        [31.6, -8.3],
+        [31.7, -3.6],
+        [32.8, -6.6],
+        [33.2, -3.9]
+      ],
+      pigSpots: [
+        [34.1, -4.7],
+        [35.4, -4.5],
+        [36.4, -5.6],
+        [34.3, -6.4],
+        [35.5, -5.7]
+      ],
+      eaters: () => {
+        // (at night they sleep)
+        if (S.eve() > 0.5) return [];
+        const [ox, oz] = S.at([0, 0]);
+        return [
+          field.piglet,
+          field.piglet2,
+          field.kalf,
+          field.koe,
+          herd.schaap,
+          herd.schaap2,
+          herd.lam,
+          herd.varken
+        ].filter(
+          q =>
+            !abed.has(q) &&
+            !pen.has(q) &&
+            !q.f.perched &&
+            !q.f.away &&
+            inPoly(PASTURE, q.f.x - ox, q.f.z - oz) &&
+            !q.state?.().friend &&
+            !q.busy?.() &&
+            !q.joke?.state?.().phase &&
+            !calfBottle.still(q.f)
+        );
+      }
+    });
+    // the long table in the yard and the baker who would like a cake on it (yardfeast.js)
     const feast = yardFeast(S, {
-      food: [melk, aardbeien],
       root,
       at: TABLE,
       y: G(...TABLE),
       bake,
       baker: folk.bakker,
       flute: folk.fluitist,
-      boys: stepFieldFolk.players,
-      sheep: [herd.schaap, herd.schaap2, herd.lam],
-      others: [field.koe, field.kalf, field.piglet, field.piglet2]
+      farmer: stepFieldFolk.farmer,
+      boys: stepFieldFolk.players.map(p => p.f),
+      herd: () => [
+        ...(home()
+          ? [
+              ['ewe', herd.schaap.f, () => S.sfx.bleat()],
+              ['lamb', herd.lam.f, () => S.sfx.lamb()]
+            ]
+          : []),
+        ['ewe2', herd.schaap2.f, () => S.sfx.bleat()],
+        ['cow', field.koe.f, () => S.sfx.moo()],
+        ['calf', field.kalf.f, () => S.sfx.calf()],
+        ['pig', field.piglet.f, () => S.sfx.oink()],
+        ['donkey', ezel.f, () => S.sfx.heehaw()],
+        ['foal', ezelkind.f, () => S.sfx.heehee()],
+        ['peacock', pauw.f, () => S.sfx.peep()],
+        ['hen', field.erfkip.f, () => S.sfx.cluck()],
+        ['hen2', field.erfkip2.f, () => S.sfx.cluck()]
+      ],
+      pig2: field.piglet2.f,
+      may: () => S.eve() < 0.4 && !stormNight?.dark() && !abed.state().modes.some(m => m !== 'out')
     });
+    // at night they all sleep in the shed, close together (bedtime.js): [who, its bed (from the middle of the shed's front),
+    // which way it looks, its first lying drawing, its sound], the ones at the back first
+    let stormNight = null;
+    // by day the little ones play with her baby unicorn when she comes by (pengames.js)
+    const pen = penGames(S, {
+      pen: PASTURE,
+      kids: () => [
+        [herd.lam, () => S.sfx.lamb()],
+        [field.kalf, () => S.sfx.calf()],
+        [field.piglet2, () => S.sfx.oink()],
+        [field.piglet, () => S.sfx.squeak()]
+      ],
+      cow: field.koe,
+      can: q =>
+        !abed.has(q) &&
+        !q.f.perched &&
+        !q.f.away &&
+        !q.busy?.() &&
+        !q.errand?.() &&
+        !q.joke?.state?.().phase &&
+        !calfBottle.still(q.f) &&
+        inPoly(PASTURE, q.f.x - S.at([0, 0])[0], q.f.z - S.at([0, 0])[1]),
+      may: () => home() && !ezelkind.playing() && S.eve() < 0.4 && !calfBottle.state().held && !stormNight?.dark()
+    });
+    const home = () => eweGap.state().phase === 'home',
+      abed = bedtime(
+        S,
+        stable,
+        [
+          // (for a night with guests: the cow in the middle, for them to lie against)
+          [field.koe, [0.72, -1.75], 1, 7, 'moo', null, [0.02, -1.2]],
+          [herd.schaap, [-0.92, -1.2], 1, 5, 'bleat', home, [-1.12, -1.45]],
+          [field.kalf, [0.08, -1.15], -1, 8, 'calf', null, [0.95, -1.7]],
+          [herd.schaap2, [1.02, -0.68], 1, 5, 'bleat', null, [1.3, -1.25]],
+          [herd.lam, [-0.72, -0.62], 1, 4, 'lamb', () => home() && !stormNight?.has(herd.lam)],
+          [herd.varken, [-0.02, -0.24], 1, 4, 'oink', () => !herd.varken.busy(), [-1.2, -1.05]],
+          [field.piglet, [0.62, -0.22], 1, 8, 'oink', null, [1.02, -0.42]],
+          [field.piglet2, [1.12, -0.2], -1, 8, 'oink', null, [1.42, -0.62]]
+        ],
+        calfBottle
+      );
     // groves of umbrella trees (paper.js umbrella), two or three together, at the back, never in a row and never at the
     // rock; none along the south shore (there they stand between the camera and her); a few tufts at their feet
     const LONE = [
-      [14.2, -23.4, 1.05],
-      [19.6, -23.4, 1.15],
-      [25.6, -22.6, 0.95], // behind the farmhouse and barn
-      [30.8, -18.6, 1.0],
-      [27.4, -14.6, 1.5] // the yard's own tree, beyond the long table
+      [14.8, -17.4, 1.05],
+      [17.8, -19.4, 1.15],
+      [31.2, -22.0, 0.95], // behind the farmhouse and barn
+      [36.6, -17.4, 1.0],
+      [20.4, -17.0, 1.5] // the yard's own tree, beyond the long table
     ].map(([x, z, r]) => [x, z, G(x, z), r]);
     LONE.forEach(([x, z, y, r], k) => {
       S.umbrella(x, z, y, r, ['#7f9d5e', '#6f9057', '#86a466'][k % 3], '#a3bf76', 470 + k);
       for (const dx of [-0.4, 0.35]) spots.push([x + dx, G(x + dx, z + 0.2), z + 0.2 + R() * 0.1, { tuft: true }]);
     });
+    // (grass left standing at the field's rim and along the pasture's posts, where no scythe comes)
+    {
+      const RE = rng(533);
+      for (let r = -11.9; r < -5.4; r += 0.55)
+        for (const way of [-1, 1]) {
+          if (RE() < 0.35) continue;
+          const x = ACRE.side(r, way) + way * (0.22 + RE() * 0.2),
+            z = r + ACRE.bend(x) + RE() * 0.2;
+          spots.push([x, G(x, z), z, { tuft: true }]);
+        }
+      for (const [x, z] of [...EASTRUN, ...WESTRUN]) if (RE() < 0.4) spots.push([x, G(x, z), z + 0.12, { tuft: true }]);
+    }
     let si = 0;
     const grass = meadow(S, spots.length, () => spots[si++] || null, 462, 0, ['#7f9d5e', '#8fb06c', '#86a466'], bunch);
     // golden grass in tufts along the back of each tier, where it never hides her
     for (const [cx, cz, h, n] of [
-      [49.0, -9.3, H_T1, 4],
-      [61.0, -8.4, H_T1, 4],
-      [61.0, -12.6, H_T2, 4],
-      [49.6, -12.0, H_T2, 3],
-      [50.4, -13.6, H_T3, 3],
-      [53.0, -15.0, H_TOPM, 2]
+      [55.0, -9.3, H_T1, 4],
+      [67.0, -8.4, H_T1, 4],
+      [67.0, -12.6, H_T2, 4],
+      [54.7, -12.9, H_T2, 3],
+      [56.4, -13.6, H_T3, 3],
+      [59.0, -15.0, H_TOPM, 2]
     ])
       for (let i = 0; i < n; i++) golden.push([cx + (i - n / 2) * 0.28 + R() * 0.1, h + 0.02, cz - R() * 0.25]);
     // (and in two clumps on the stream's west bank, a step back from the way)
     for (const [x, z] of [
-      [31.85, 1.75],
-      [31.62, 2.15],
-      [31.5, 1.8],
-      [31.5, 3.75],
-      [31.62, 4.15],
-      [31.35, 4.1]
+      [37.85, 1.75],
+      [37.62, 2.15],
+      [37.5, 1.8],
+      [37.5, 3.75],
+      [37.62, 4.15],
+      [37.35, 4.1]
     ])
       golden.push([x, H_GRASS, z]);
     for (const [x, y, z] of golden) flora.add('wheat', x, y, z, { scale: 0.75 + R() * 0.2 }); // (golden grass: wheat gone wild)
@@ -1560,11 +1802,11 @@ export default {
       patch('poppy', -13.3, -3.6, 0.6, 1.4, 14);
       patch('poppy', -2.6, 9.0, 1.4, 0.5, 14);
       patch('poppy', 2.9, -8.4, 0.9, 0.6, 10);
-      patch('lavender', 21.6, 2.6, 0.65, 1.1, 18);
+      patch('lavender', 23.4, 2.8, 0.65, 1.1, 18);
       patch('poppy', 10.1, -3.7, 0.75, 1.2, 18);
       // the basin under the mountain: poppies on its west side, lavender round the tarn's south
-      patch('poppy', 52.2, 3.4, 1.0, 0.7, 14);
-      patch('lavender', 57.4, 0.9, 0.9, 0.5, 12);
+      patch('poppy', 58.2, 3.4, 1.0, 0.7, 14);
+      patch('lavender', 63.4, 0.9, 0.9, 0.5, 12);
     }
     // the mountain's own planting (alpine.js; Oscar, 2026-12-22: "the mountains look kinda bland. Could have some flowers or
     // grassy things"): grass hanging over every rim, layers in the rock, and patches by hand. Bellflowers hang where a rim
@@ -1574,12 +1816,16 @@ export default {
       const [R1, R2, R3, R4, S1, S2, S3, S4] = RIDGES.map(r => r.pts),
         rocks = [...RIDGES, ...TIERS.map(([pts, h]) => ({ pts, h }))],
         WALLS = [
-          [50.2, -5.4],
-          [58.0, -8.9],
-          [51.0, -12.0],
-          [52.2, -13.6]
+          [56.2, -5.4],
+          [64.0, -8.9],
+          [57.0, -12.0],
+          [58.2, -13.6]
         ];
       turf(S, rocks, (x, z) => WALLS.some(([wx, wz]) => Math.abs(x - wx) < 0.62 && Math.abs(z - wz) < 0.8));
+      turf(
+        S,
+        NEEDLES.map(({ pts, h }) => ({ pts, h, k: 0.55 }))
+      );
       strata(S, rocks, H_GRASS);
       const trail = (pts, at, y, n, v, k = 1) => ({ kind: 'trail', pts, at, y, n, v, k }),
         cushion = (pts, at, y, v, k = 1, hang = false) => ({ kind: 'cushion', pts, at, y, v, k, hang }),
@@ -1591,57 +1837,62 @@ export default {
         inGorge = q => ({ ...q, turn: WEST });
       rockGarden(S, [
         // the gorge: ferns at the water, bellflowers and cushions at her height and a little above, thicker towards the fall
-        ...[33.9, 34.5, 36.6, 39.2, 39.8, 42.4, 43.1, 43.6].map((x, i) =>
-          inGorge(fern(x < 37.6 ? R1 : x < 41.6 ? R2 : R3, x, gN(x), H_GRASS + 0.02, 0.85 + (i % 3) * 0.12))
+        ...[39.9, 40.5, 42.6, 45.2, 45.8, 48.4, 49.1, 49.6].map((x, i) =>
+          inGorge(fern(x < 43.6 ? R1 : x < 47.6 ? R2 : R3, x, gN(x), H_GRASS + 0.02, 0.85 + (i % 3) * 0.12))
         ),
-        ...[35.4, 38.2, 38.7, 41.0, 43.0, 44.6, 45.1].map((x, i) =>
-          inGorge(fern(x < 37.8 ? S1 : x < 42 ? S2 : S3, x, gS(x), H_GRASS + 0.02, 0.85 + (i % 3) * 0.12))
+        ...[41.4, 44.2, 44.7, 47.0, 49.0, 50.6, 51.1].map((x, i) =>
+          inGorge(fern(x < 43.8 ? S1 : x < 48 ? S2 : S3, x, gS(x), H_GRASS + 0.02, 0.85 + (i % 3) * 0.12))
         ),
-        inGorge(cushion(R1, N(35.6), 1.5, 0, 0.9, true)),
-        inGorge(cushion(R2, N(38.4), 2.0, 1, 1, true)),
-        inGorge(cushion(R2, N(40.8), 1.2, 0, 0.85)),
-        inGorge(cushion(R3, N(42.6), 2.1, 2, 1, true)),
-        inGorge(cushion(S1, Z(36.6), 1.9, 1, 1, true)),
-        inGorge(cushion(S2, Z(39.6), 1.3, 2, 0.9, true)),
-        inGorge(cushion(S2, Z(41.4), 2.3, 0, 1, true)),
-        inGorge(cushion(S3, Z(43.9), 1.7, 1, 0.9, true)),
-        inGorge(trail(R1, N(34.6), 4.2, 3, 0)),
-        inGorge(trail(R2, N(39.6), 5.4, 3, 1, 1.1)),
-        inGorge(trail(R3, N(42.4), 4.7, 3, 0)),
-        inGorge(trail(S1, Z(35.6), 3.6, 2, 2)),
-        inGorge(trail(S2, Z(40.4), 4.6, 3, 0, 1.1)),
-        inGorge(trail(S3, Z(44.4), 4.0, 2, 1)),
+        inGorge(cushion(R1, N(41.6), 1.5, 0, 0.9, true)),
+        inGorge(cushion(R2, N(44.4), 2.0, 1, 1, true)),
+        inGorge(cushion(R2, N(46.8), 1.2, 0, 0.85)),
+        inGorge(cushion(R3, N(48.6), 2.1, 2, 1, true)),
+        inGorge(cushion(S1, Z(42.6), 1.9, 1, 1, true)),
+        inGorge(cushion(S2, Z(45.6), 1.3, 2, 0.9, true)),
+        inGorge(cushion(S2, Z(47.4), 2.3, 0, 1, true)),
+        inGorge(cushion(S3, Z(49.9), 1.7, 1, 0.9, true)),
+        inGorge(trail(R1, N(40.6), 4.2, 3, 0)),
+        inGorge(trail(R2, N(45.6), 5.4, 3, 1, 1.1)),
+        inGorge(trail(R3, N(48.4), 4.7, 3, 0)),
+        inGorge(trail(S1, Z(41.6), 3.6, 2, 2)),
+        inGorge(trail(S2, Z(46.4), 4.6, 3, 0, 1.1)),
+        inGorge(trail(S3, Z(50.4), 4.0, 2, 1)),
         // out of the fall: the gorge's own end, on the left as she looks up at the mountain
-        trail(R4, [47.9, -2.4], 5.6, 3, 0, 1.25),
-        trail(R4, [48.2, -5.2], 5.6, 3, 1, 1.1),
-        cushion(R4, [48.0, -3.6], 2.6, 1, 1.15, true),
-        cushion(R4, [47.8, -1.7], 1.5, 2, 1),
+        trail(R4, [53.9, -2.4], 5.6, 3, 0, 1.25),
+        trail(R4, [54.2, -5.2], 5.6, 3, 1, 1.1),
+        cushion(R4, [54.0, -3.6], 2.6, 1, 1.15, true),
+        cushion(R4, [53.8, -1.7], 1.5, 2, 1),
         // and the ridge's south side, near the camera in that same look
-        trail(S2, [41.2, 5.0], 4.6, 3, 0, 1.1),
-        trail(S3, [43.5, 4.6], 4.0, 3, 1, 1.15),
-        cushion(S3, [44.8, 4.6], 1.7, 0, 1.1, true),
-        cushion(S3, [42.6, 4.8], 2.2, 2, 1),
-        trail(S4, [46.2, 3.7], 4.3, 2, 2, 0.95),
-        cushion(S4, [45.9, 4.0], 2.0, 1, 1, true),
+        trail(S2, [47.2, 5.0], 4.6, 3, 0, 1.1),
+        trail(S3, [49.5, 4.6], 4.0, 3, 1, 1.15),
+        cushion(S3, [50.8, 4.6], 1.7, 0, 1.1, true),
+        cushion(S3, [48.6, 4.8], 2.2, 2, 1),
+        trail(S4, [52.2, 3.7], 4.3, 2, 2, 0.95),
+        cushion(S4, [51.9, 4.0], 2.0, 1, 1, true),
         // the first ledges
-        trail(T1W, [48.6, -5.8], H_T1, 2, 0),
-        trail(T1W, [52.3, -5.7], H_T1, 2, 0, 0.9),
+        trail(T1W, [54.6, -5.8], H_T1, 2, 0),
+        trail(T1W, [58.3, -5.7], H_T1, 2, 0, 0.9),
         // (beside the first wall on its west side: on the east side the monkeys climb)
-        cushion(T1W, [49.2, -5.6], 1.5, 0, 0.9),
-        trail(T1E, [57.0, -6.0], H_T1, 2, 2, 0.9),
-        trail(T1E, [60.9, -5.8], H_T1, 2, 0),
-        cushion(T1E, [59.4, -5.2], 1.6, 1, 1),
+        cushion(T1W, [55.2, -5.6], 1.5, 0, 0.9),
+        trail(T1E, [63.0, -6.0], H_T1, 2, 2, 0.9),
+        trail(T1E, [66.9, -5.8], H_T1, 2, 0),
+        cushion(T1E, [65.4, -5.2], 1.6, 1, 1),
         // the second ledges
         // (its west face: the flowers over the bell's cave, flowercave.js)
-        cushion(T2W, [51.6, -9.8], 4.7, 2, 1, true),
-        trail(T2E, [59.9, -8.9], H_T2, 3, 1),
-        cushion(T2E, [56.9, -9.9], 4.9, 0, 0.9),
+        cushion(T2W, [57.6, -9.8], 4.7, 2, 1, true),
+        trail(T2E, [67.3, -9.6], H_T2, 3, 1),
+        // (on the two needles in the split)
+        trail(NEEDLES[1].at(H_T2 + 0.1), [61.85, -11.0], H_T2 + 0.2, 1, 1, 0.75),
+        cushion(NEEDLES[0].at(3.7), [60.1, -10.4], 3.7, 2, 0.9),
+        fern(NEEDLES[0].at(H_GRASS), 59.8, -9.8, H_GRASS, 1.1),
+        fern(NEEDLES[1].at(H_GRASS), 62.0, -9.8, H_GRASS, 1.2),
+        cushion(T2E, [62.9, -9.9], 4.9, 0, 0.9),
         // and up to the top
-        trail(T3, [49.8, -12.6], H_T3, 2, 0),
-        trail(T3, [52.9, -12.4], H_T3, 2, 0, 0.9),
-        cushion(T3, [52.2, -12.1], 7.8, 1, 0.9),
-        trail(TOPM, [50.6, -13.8], H_TOPM, 3, 2),
-        cushion(TOPM, [51.4, -13.6], 10.7, 0, 0.9)
+        trail(T3, [55.8, -12.6], H_T3, 2, 0),
+        trail(T3, [58.9, -12.4], H_T3, 2, 0, 0.9),
+        cushion(T3, [58.2, -12.1], 7.8, 1, 0.9),
+        trail(TOPM, [56.6, -13.8], H_TOPM, 3, 2),
+        cushion(TOPM, [57.4, -13.6], 10.7, 0, 0.9)
       ]);
       // on the ledges: a patch of one flower each, out of the way of where she walks
       const RL = rng(523),
@@ -1654,27 +1905,28 @@ export default {
             });
           }
         };
-      ledge('alpenrose', H_T1, 48.8, -6.5, 0.55, 0.45, 8);
-      ledge('alpenrose', H_T1, 60.7, -9.9, 0.6, 0.4, 8);
-      ledge('gentian', H_T2, 60.3, -10.0, 0.7, 0.35, 11);
-      ledge('gentian', H_T2, 49.8, -11.2, 0.4, 0.5, 8);
-      ledge('gentian', H_T3, 50.0, -13.1, 0.35, 0.25, 6);
+      ledge('alpenrose', H_T1, 54.8, -6.5, 0.55, 0.45, 8);
+      ledge('alpenrose', H_T1, 66.7, -9.9, 0.6, 0.4, 8);
+      ledge('gentian', H_T2, 66.3, -10.0, 0.7, 0.35, 11);
+      ledge('gentian', H_T2, 54.3, -10.95, 0.5, 0.25, 7);
+      ledge('gentian', H_T3, 56.0, -13.1, 0.35, 0.25, 6);
       // small umbrella trees, the meadow's own, where a ledge has a back corner to spare, and two on the ridge's skyline
       [
-        [48.7, -8.0, H_T1, 0.75],
-        [61.3, -10.8, H_T1, 0.7],
-        [60.9, -12.3, H_T2, 0.8],
-        [49.5, -12.3, H_T2, 0.6],
-        [46.6, -8.4, 7.0, 1.0],
-        [47.2, -5.6, 5.6, 0.7],
-        [39.4, -7.4, 6.6, 0.9]
+        [54.7, -8.0, H_T1, 0.75],
+        [67.3, -10.8, H_T1, 0.7],
+        [66.9, -12.3, H_T2, 0.8],
+        // (the painter's shade)
+        [53.85, -12.75, H_T2, 0.75],
+        [52.6, -8.4, 7.0, 1.0],
+        [53.2, -5.6, 5.6, 0.7],
+        [45.4, -7.4, 6.6, 0.9]
       ].forEach(([x, z, y, r], k) =>
         S.umbrella(x, z, y, r, ['#7f9d5e', '#6f9057', '#86a466'][k % 3], '#a3bf76', 490 + k)
       );
     }
     // golden grass in tufts at the foot of the mountain's first face (at the back, where it never hides her)
-    for (let x = 48.4; x < 62; x += 0.5 + R() * 0.5) {
-      if ((x > 49.8 && x < 51.0) || (x > 52.8 && x < 56.8)) continue;
+    for (let x = 54.4; x < 68; x += 0.5 + R() * 0.5) {
+      if ((x > 55.8 && x < 57.0) || (x > 58.8 && x < 62.8)) continue;
       let z = -6.2;
       while (onRock(x, z, 0.1) && z < -2.6) z += 0.1;
       if (!onRock(x, z, 0.08) && !inPoly(TARN, x, z)) flora.add('wheat', x, H_GRASS, z, { scale: 0.7 + R() * 0.25 });
@@ -1697,9 +1949,15 @@ export default {
         dof: 0.35,
         range: 3
       },
-      KLOOF = { name: 'kloof', zone: [26.0, -3.6, CURTAIN_X, 3.2], ...FARMPIC, pad: 0, hold: true },
-      VIEW = { name: 'uitzicht', zone: [CURTAIN_X, -4.9, 52.5, 3.4], ...BASIN, pad: 0, hold: true };
-    const eastView = eastCam(S, { mid: gcz, arch: [46.2, -0.5], farm: FARMPIC, basin: BASIN });
+      KLOOF = { name: 'kloof', zone: [32.0, -3.6, CURTAIN_X, 3.2], ...FARMPIC, pad: 0, hold: true },
+      VIEW = { name: 'uitzicht', zone: [CURTAIN_X, -4.9, 58.5, 3.4], ...BASIN, pad: 0, hold: true };
+    const eastView = eastCam(S, {
+      mid: gcz,
+      arch: [52.2, -0.5],
+      farm: FARMPIC,
+      basin: BASIN,
+      back: () => stormNight.dark()
+    });
     // a tap in the gorge: she goes to the stone nearest to where the finger points, wherever on the picture that is, on the
     // water, a rock wall or a flower; on the waterfall or past it she goes on through it (Oscar, 2026-12-24: with a trackpad
     // "it's hard to get onto the stone in the waterfall"). A tap at her own feet or nearer the camera: a stone back
@@ -1707,8 +1965,8 @@ export default {
       const gx = girl.x - OX,
         gz = girl.z - OZ,
         out = eastView.state().goal ? -1 : 1; // (which way the camera looks: 1 east, -1 west)
-      if (S.playing() || Math.abs(girl.y || 0) > 1 || gz < -4.9 || gz > 4.6 || gx < 30.5 || gx > 53.5) return false;
-      if (gx < 32.4 && Math.abs(gz - gcz(gx)) > 1.6) return false;
+      if (S.playing() || Math.abs(girl.y || 0) > 1 || gz < -4.9 || gz > 4.6 || gx < 36.5 || gx > 59.5) return false;
+      if (gx < 38.4 && Math.abs(gz - gcz(gx)) > 1.6) return false;
       const { from, to } = S.fingerRay(cx, cy),
         at = k => [0, 1, 2].map(i => from[i] + to[i] * k - [OX, 0, OZ][i]),
         toCurtain = (CURTAIN_X + OX - from[0]) / to[0],
@@ -1730,7 +1988,7 @@ export default {
       if (gx > CURTAIN_X + 0.7) {
         // in the basin: only the waterfall itself is the way back in
         if (!onFall || onHer) return false;
-        const x = p && p[0] < CURTAIN_X - 0.5 ? clamp(p[0], 41, 45.4) : 42.4;
+        const x = p && p[0] < CURTAIN_X - 0.5 ? clamp(p[0], 47, 51.4) : 48.4;
         return go(x, gcz(x));
       }
       const stones = gorgeWay.stones,
@@ -1738,34 +1996,50 @@ export default {
         mine = near(gx),
         feet = S.onScreen(girl.x, girl.y || 0, girl.z);
       if (onHer) {
-        if (gx < 32.4) return go(stones[0].x, stones[0].z);
+        if (gx < 38.4) return go(stones[0].x, stones[0].z);
         const q = stones[mine + out];
-        return q ? go(q.x, q.z) : out > 0 ? go(51.4, -1.2) : go(30.8, 0.2);
+        return q ? go(q.x, q.z) : out > 0 ? go(57.4, -1.2) : go(36.8, 0.2);
       }
       // (nothing under the finger, or the finger far up on the rock: as far as it goes that way)
       let x = p ? p[0] : out > 0 ? 99 : 0;
       // (the rock and the flowers right beside the fall, too: from halfway they hang before it)
       if (out > 0 && (onFall || (x > CURTAIN_X - 1.7 && p && p[1] > 0.5))) x = Math.max(x, CURTAIN_X + 2);
-      if (gx < 32.4 && x < 32.6) return false;
+      if (gx < 38.4 && x < 38.6) return false;
       if (x > CURTAIN_X + 1.2) {
         // through the water: to the spot on the grass if that is where the finger is, else to where the mountain is seen
         const ok =
           theCurtain.state().open > 0.8 &&
           p &&
-          p[0] > 47.4 &&
-          p[0] < 53 &&
+          p[0] > 53.4 &&
+          p[0] < 59 &&
           Math.abs(p[2] + 0.8) < 2.6 &&
           S.heightAt(p[0] + OX, p[2] + OZ) === H_GRASS;
-        return ok ? go(p[0], p[2]) : go(51.4, -1.2);
+        return ok ? go(p[0], p[2]) : go(57.4, -1.2);
       }
-      if (x < 32.6) {
-        const h = p && p[0] > 24 ? S.heightAt(p[0] + OX, p[2] + OZ) : null;
-        return h !== null && Math.abs(h) < 1 ? go(p[0], p[2]) : go(29.6, 0);
+      if (x < 38.6) {
+        const h = p && p[0] > 30 ? S.heightAt(p[0] + OX, p[2] + OZ) : null;
+        return h !== null && Math.abs(h) < 1 ? go(p[0], p[2]) : go(35.6, 0);
       }
       let i = near(x);
       if (i === mine) i = clamp(mine + (cy > feet[1] - 6 ? -out : out), 0, stones.length - 1);
       return go(stones[i].x, stones[i].z);
     };
+    // the night in the shed (shednight.js): the first time out of the waterfall with the egg a storm comes up, and the lamb
+    // brings them back to sleep with the animals
+    stormNight = shedNight(S, {
+      set: 'wei',
+      lamb: herd.lam,
+      bleat: () => S.sfx.lamb(),
+      shed: stable,
+      abed,
+      first: firstTime,
+      ready: home,
+      way: gorgeWay,
+      mid: gcz,
+      fall: CURTAIN_X,
+      up: [56.2, -6.0]
+    });
+    stable.stays(stormNight.keeps);
     // the waterfall over the gorge's end (gorge.js)
     const theCurtain = curtain(S, CURTAIN_X, gN(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, WATER + 0.02, ARCH + 0.03);
     // the island's ways, for a tap further off than she can see her way to (the whole of the gorge is in its picture)
@@ -1776,22 +2050,22 @@ export default {
         [6.6, 0.4],
         [10.4, 0.2],
         [16.5, -0.6],
-        [22.5, 0.2],
-        [28.5, -0.2],
-        [32.3, 0.4],
-        ...[36.4, 40.4, 44.4, 46.6].map(x => [x, gcz(x)]),
-        [49.6, -1.0],
-        [54.6, -0.6],
-        [19.8, -8.0],
+        [23.5, -0.4],
+        [31.0, -0.4],
+        [38.3, 0.4],
+        ...[42.4, 46.4, 50.4, 52.6].map(x => [x, gcz(x)]),
+        [55.6, -1.0],
+        [60.6, -0.6],
+        [23.9, -8.0],
         // round the giant's head to his face (from behind him a tap on him went to and fro for ever)
-        [51.3, 3.4],
-        [51.2, 6.6],
-        [52.6, 8.4],
-        [55.7, 8.1]
+        [57.3, 3.4],
+        [57.2, 6.6],
+        [58.6, 8.4],
+        [61.7, 8.1]
       ],
       [...Array.from({ length: 13 }, (_, i) => [i, i + 1]), [4, 14], [12, 15], [13, 15], [15, 16], [16, 17], [17, 18]]
     );
-    jetty(S, 'wei', JETTY, [1, 1]); // a rustic jetty in the farm's south-east cove, with a box of flowers: the boat comes in here too (boat.js, jetty.js)
+    jetty(S, 'wei', JETTY, [0, 1]); // a rustic jetty in the farm's south-east cove, with a box of flowers: the boat comes in here too (boat.js, jetty.js)
     // the climb (climbwall.js): four walls of small stones on the rock faces, one up each tier, zigzagging up: the first
     // up the west half's face out of the basin; over the rope bridge to the east half; the second up there; back west over
     // the pillars; the third and the last up to the top and the nest. Up there a tap on anything lower takes her all the
@@ -1803,10 +2077,10 @@ export default {
       return best;
     };
     const walls = [
-      [50.2, T1W, H_GRASS, H_T1, 610],
-      [58.0, T2E, H_T1, H_T2, 620],
-      [51.0, T3, H_T2, H_T3, 630],
-      [52.2, TOPM, H_T3, H_TOPM, 640]
+      [56.2, T1W, H_GRASS, H_T1, 610],
+      [64.0, T2E, H_T1, H_T2, 620],
+      [57.0, T3, H_T2, H_T3, 630],
+      [58.2, TOPM, H_T3, H_TOPM, 640]
     ].map(([x, poly, y0, y1, seed]) =>
       climbWall(S, {
         x,
@@ -1820,8 +2094,8 @@ export default {
     );
     const LEVELS = [H_GRASS, H_T1, H_T2, H_T3, H_TOPM];
     {
-      const [mx0, mz0] = S.at([47.4, -16.6]),
-        [mx1, mz1] = S.at([62.8, -4.8]);
+      const [mx0, mz0] = S.at([53.4, -16.6]),
+        [mx1, mz1] = S.at([68.8, -4.8]);
       const onMountain = (x, z) => x > mx0 && x < mx1 && z > mz0 && z < mz1;
       const levelOf = y => {
         let k = 0;
@@ -1833,9 +2107,9 @@ export default {
       const here = () => levelOf(girl.y || 0);
       // the first ledge and the second are each in two halves: the bridge joins the first's, the pillars the second's.
       // On a ledge, the half she is on, and across to the other ([from, to] the world's measure)
-      const BRIDGE = [S.at([52.7, -7.5]), S.at([56.8, -7.5])],
-        PILLARS = [S.at([52.6, -11.6]), S.at([57.4, -11.45])],
-        westHalf = () => girl.x < S.at([54.75, 0])[0],
+      const BRIDGE = [S.at([58.7, -7.5]), S.at([62.8, -7.5])],
+        PILLARS = [S.at([58.6, -11.6]), S.at([63.4, -11.45])],
+        westHalf = () => girl.x < S.at([60.75, 0])[0],
         across = ([a, b], toEast, then) => {
           const [p, q] = toEast ? [a, b] : [b, a];
           S.walkThen(p[0], p[1], () => S.walkThen(q[0], q[1], then, 0.35), 0.4);
@@ -1894,7 +2168,7 @@ export default {
       // platform, it's really difficult to click in the right places to proceed. It often happens that I suddenly go back
       // down"). On her own ledge: walk there. Towards the next way up, or anywhere on it: she takes it (over the bridge or
       // the pillars, or up the wall). Down only when the finger is well below her feet, on ground that lies below her
-      const NEXT = [null, { x: 54.75, z: -7.5, y: H_T1 + 0.4 }, { x: 55.0, z: -11.5, y: H_T2 + 0.3 }];
+      const NEXT = [null, { x: 60.75, z: -7.5, y: H_T1 + 0.4 }, { x: 61.0, z: -11.5, y: H_T2 + 0.3 }];
       S.screenTap((cx, cy, hit, onHer) => {
         if (gorgeTap(cx, cy, hit, onHer)) return 'hold';
         if (onHer) return false;
@@ -1909,7 +2183,7 @@ export default {
         // her own ledge, this half of it or the other
         if (p && h !== null && Math.abs(h - LEVELS[l]) < 0.4 && Math.abs(p.y - LEVELS[l]) < 0.4) {
           const there = () => S.walkThen(p.x, p.z, () => {});
-          if ((l === 1 || l === 2) && p.x < S.at([54.75, 0])[0] !== westHalf())
+          if ((l === 1 || l === 2) && p.x < S.at([60.75, 0])[0] !== westHalf())
             across(l === 1 ? BRIDGE : PILLARS, westHalf(), there);
           else there();
           return true;
@@ -1959,6 +2233,12 @@ export default {
       });
       S.groundTap((wx, wz) => {
         if (S.playing()) return false;
+        // (into the shed when she cannot go in: to its doorstep, not round by the ways outside the pen)
+        const step = stable.doorstep(wx, wz);
+        if (step) {
+          S.walkThen(...step, () => {}, 0.5);
+          return true;
+        }
         const h = S.heightAt(wx, wz),
           l = here();
         if (h === null) {
@@ -1984,39 +2264,39 @@ export default {
     crags(
       S,
       [
-        [55.0, -15.6, 2.5, 10.4, 0, 0.42],
+        [61.0, -15.6, 2.5, 10.4, 0, 0.42],
         // (lower than the top: at 15.2 it stood right before mama's stars and the castle; Oscar, 2026-12-24)
-        [59.4, -16.6, 3.6, 8.6, 0, 0.42],
-        [48.6, -15.4, 2.2, 9.2, 0.2, 0.4],
-        [61.6, -14.4, 1.7, 8.6, 0, 0.5]
+        [65.4, -16.6, 3.6, 8.6, 0, 0.42],
+        [54.6, -15.4, 2.2, 9.2, 0.2, 0.4],
+        [67.6, -14.4, 1.7, 8.6, 0, 0.5]
       ],
       [COL.rock2, COL.rock, COL.rock2]
     );
     const glide = waterSlide(
       S,
       [
-        [53.2, H_TOPM + 0.12, -14.4],
+        [59.2, H_TOPM + 0.12, -14.4],
         // (still level until it is past the top's edge: going down sooner, the grass there came up through the flume)
-        [53.95, H_TOPM + 0.08, -14.15],
-        [54.6, H_TOPM - 0.7, -13.7],
-        [55.6, 9.9, -11.9],
-        [57.2, 8.6, -9.4],
-        [59.8, 7.5, -8.3],
-        [61.7, 6.2, -7.0],
-        [61.4, 4.7, -5.3],
-        [60.3, 3.3, -4.55],
-        [58.8, 2.1, -4.35],
-        [57.7, 1.3, -3.7],
-        [57.6, 0.8, -2.8],
-        [58.2, 0.5, -2.2]
+        [59.95, H_TOPM + 0.08, -14.15],
+        [60.6, H_TOPM - 0.7, -13.7],
+        [61.6, 9.9, -11.9],
+        [63.2, 8.6, -9.4],
+        [65.8, 7.5, -8.3],
+        [67.7, 6.2, -7.0],
+        [67.4, 4.7, -5.3],
+        [66.3, 3.3, -4.55],
+        [64.8, 2.1, -4.35],
+        [63.7, 1.3, -3.7],
+        [63.6, 0.8, -2.8],
+        [64.2, 0.5, -2.2]
       ],
       {
         topY: H_TOPM,
-        stand: [52.9, -14.5],
-        into: [59.4, -1.65],
+        stand: [58.9, -14.5],
+        into: [65.4, -1.65],
         ground: (x, z) => {
           // (no leg among the pillars she hops over, nor on the bridge)
-          if (x > 52.4 && x < 57.6 && ((z > -12.6 && z < -10.5) || (z > -8.4 && z < -6.6))) return null;
+          if (x > 58.4 && x < 63.6 && ((z > -12.6 && z < -10.5) || (z > -8.4 && z < -6.6))) return null;
           for (const [pts, h] of TIERS.slice().reverse())
             if (inPoly(pts, x, z)) return edgeDist(pts, x, z) > 0.5 ? h : null;
           return inPoly(TARN, x, z) ? null : H_GRASS;
@@ -2041,26 +2321,34 @@ export default {
       pets: [...meadowFolk(), herd.schaap, herd.schaap2, herd.lam, herd.otter].map(c => c.f),
       step(e) {
         const { dt, tick, stepped } = e;
-        stepFieldFolk(dt, calfBottle.still);
+        stepFieldFolk(dt, f => calfBottle.still(f) || feast.has(f));
         bakery.step(e);
-        melk.step(e);
-        aardbeien.step(e);
+        stable.step(e);
+        katapult.step(e);
+        stormNight.step(e);
+        pen.step(e);
+        abed.step(e);
         moestuin.step(e);
+        theBarn.step(e.dt);
+        mudSteps.step(e);
+        fieldSprinkler.step(e);
         crow.step(e);
         thePot.step(e);
-        if (!calfBottle.still(pauw.f)) pauw.step(e);
-        bake.step(e);
+        if (!calfBottle.still(pauw.f) && !feast.has(pauw.f)) pauw.step(e);
         feast.step(e);
+        if (!calfBottle.still(ezel.f) && !feast.has(ezel.f)) ezel.step(e);
+        if (!calfBottle.still(ezelkind.f) && !feast.has(ezelkind.f)) ezelkind.step(e);
         tramp.step(e);
-        for (const q of Object.values(field)) if (!q.f.perched && !calfBottle.still(q.f)) q.step(e);
+        bars.step(e);
+        bok.step(e);
+        for (const q of Object.values(field))
+          if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q) && !pen.has(q) && !feast.has(q.f)) q.step(e);
         corncobs.step(e);
-        calfBottle.step(e);
         rollBale.step(e);
         for (const b of yardBales) b.step(e);
         hens.step(e);
         prop.step(e);
         bunny.step(e);
-        theKite.step(e);
         lambFlower.step();
         theBalloon.step(e);
         bunch.step(e);
@@ -2081,7 +2369,15 @@ export default {
           ...Object.values(folk),
           ...Object.values(herd)
         ])
-          if (!q.f?.perched && !calfBottle.still(q.f)) q.step(e);
+          if (
+            !q.f?.perched &&
+            !calfBottle.still(q.f) &&
+            !abed.has(q) &&
+            !stormNight.has(q) &&
+            !pen.has(q) &&
+            !feast.has(q.f)
+          )
+            q.step(e);
         gorgeWay.step(e);
         eastView.step(e);
         theCurtain.step(e);
@@ -2090,11 +2386,19 @@ export default {
         bellCave.step(e);
         pillarWay.step(e);
         glide.step(e);
+        // (last, so that whoever drinks stays put whatever else moved them)
+        calfBottle.step(e);
       },
       toys: {
-        melk,
-        aardbeien,
+        schuur: stable,
+        katapult,
+        slapers: abed,
+        onweer: stormNight,
+        weispel: pen,
         moestuin,
+        veldsproeier: fieldSprinkler,
+        modderstappen: mudSteps,
+        boerenschuur: theBarn,
         vogelverschrikker: crow,
         soeppan: thePot,
         ...flies,
@@ -2103,8 +2407,11 @@ export default {
         ...field,
         bakkerij: bake,
         picknick: feast,
+        ezeltje: ezel,
+        ezelveulen: ezelkind,
         trampoline: tramp,
-        vlieger: theKite,
+        duikelrek: bars,
+        springbok: bok,
         ballon: theBalloon,
         bos: bunch,
         gras: grass,
@@ -2142,12 +2449,12 @@ export default {
         // the top first (its zone inside the others). `ax` and `fx`: it looks between her and the next way up, so that is
         // always in the picture (Oscar, 2026-12-24)
         ...[
-          ['top', [48.5, -16.6, 55.5, -13.75], 52.2, 0.6, 1.0],
-          ['berg3', [49.0, -13.75, 54.2, -12.05], 52.0, 0.6, 1.9],
-          ['berg2w', [47.4, -16.6, 54.75, -9.6], 51.4, 0.55, 1.7],
-          ['berg2', [54.75, -16.6, 62.8, -9.6], 53.0, 0.5, 1.4],
-          ['berg1', [47.4, -9.6, 54.75, -4.9], 57.0, 0.55, 1.5],
-          ['berg1oost', [54.75, -9.6, 62.8, -4.9], 57.8, 0.6, 1.6]
+          ['top', [54.5, -16.6, 61.5, -13.75], 58.2, 0.6, 1.0],
+          ['berg3', [55.0, -13.75, 60.2, -12.05], 58.0, 0.6, 1.9],
+          ['berg2w', [53.4, -16.6, 60.75, -9.6], 57.4, 0.55, 1.7],
+          ['berg2', [60.75, -16.6, 68.8, -9.6], 59.0, 0.5, 1.4],
+          ['berg1', [53.4, -9.6, 60.75, -4.9], 63.0, 0.55, 1.5],
+          ['berg1oost', [60.75, -9.6, 68.8, -4.9], 63.8, 0.6, 1.6]
         ].map(([name, zone, ax, fx, ly]) => ({
           name,
           zone,
@@ -2174,7 +2481,7 @@ export default {
         // behind him she would be hidden: from higher up, over his belly
         {
           name: 'reusachter',
-          zone: [51.6, 3.6, 60.0, 6.4],
+          zone: [57.6, 3.6, 66.0, 6.4],
           span: 8.5,
           tall: 6.5,
           rise: 0.72,
@@ -2182,11 +2489,11 @@ export default {
           ly: -0.5,
           pad: 0.15
         },
-        { name: 'reus', zone: [50.4, 4.9, 60.4, 10.6], span: 7.5, tall: 6, rise: 0.15, riseTall: 0.3, ly: 0.3 },
+        { name: 'reus', zone: [56.4, 4.9, 66.4, 10.6], span: 7.5, tall: 6, rise: 0.15, riseTall: 0.3, ly: 0.3 },
         // the basin: wide, the mountain behind
         {
           name: 'kom',
-          zone: [46.0, -4.9, 63.5, 11],
+          zone: [52.0, -4.9, 69.5, 11],
           ...BASIN
         },
         // close first, wide later (docs/islands/wei-v2-plan.md): from where the bridge lands and all through the corn the
@@ -2210,53 +2517,55 @@ export default {
         { name: 'ooi', zone: [1.6, -8, 8.05, 8], span: 8.5, tall: 6.5, rise: 0.28, riseTall: 0.36, ly: 0.6 },
         // the farm: through the gate the camera rises and pulls back wide over its swells
         // in the yard the camera looks a little higher, so the roofs are in the picture
-        { name: 'hof', zone: [4.0, -28, 35.0, -7.7], span: 14.5, tall: 9, rise: 0.33, riseTall: 0.42, ly: 1.7 },
+        { name: 'hof', zone: [4.0, -28, 41.0, -7.7], span: 14.5, tall: 9, rise: 0.33, riseTall: 0.42, ly: 1.7 },
         // (the patch's picture also in the two shore corners north and south of it, which fell to the widest one)
-        { name: 'ooirand', zone: [1.6, -14, 4.3, 12], span: 8.5, tall: 6.5, rise: 0.28, riseTall: 0.36, ly: 0.6 },
+        { name: 'ooirand', zone: [1.6, -14, 8.6, 12], span: 8.5, tall: 6.5, rise: 0.28, riseTall: 0.36, ly: 0.6 },
         // (it ends where the gorge's camera begins; beside that, north and south of the way in, the same picture)
         ...[
-          ['erf', [8.05, -7.7, 30.9, 11.4]],
-          ['erfnoord', [30.9, -7.7, 32.8, -3.6]],
-          ['erfzuid', [30.9, 3.2, 32.8, 11.4]]
+          ['erf', [8.05, -7.7, 36.9, 11.4]],
+          ['erfnoord', [36.9, -7.7, 38.8, -3.6]],
+          ['erfzuid', [36.9, 3.2, 38.8, 11.4]]
         ].map(([name, zone]) => ({ name, zone, span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8, pad: 0 })),
         { name: 'wei', span: 15, tall: 8.5, rise: 0.3 }
       ],
       spots: {
         ...herd.reus.spots,
         ballon: [BALLOON[0], G(...BALLOON) + 3.3, BALLOON[1]],
-        bloemengrot: [50.1, H_T1 + 1.3, -9.65],
-        vlieger: [KNOLL[0] + 0.3, G(...KNOLL) + 0.3, KNOLL[1] - 0.1]
+        bloemengrot: [56.1, H_T1 + 1.3, -9.65]
       },
       places: {
         start: [W[0] + 3.6, W[1] - 0.3],
         landing: [-13.7, 2.55],
         corn: CLEAR,
-        farmer: [10.9, -8.5], // (before the field, where the way up from the lane ends)
-        football: [26.6, 4.4],
+        farmer: [15.7, -2.6], // (before the field, where the way up from the lane ends)
+        football: [29.3, 8.0],
         cross: [6.0, 0.4], // (the ewe's patch)
         gap: [GATE[0] - 2.9, GATE[1] + 0.2], // (before the ewe at the gate, on the patch's side)
         ridge: [GATE[0] + 2.0, GATE[1] - 0.1], // (inside the gate: the farm's first view)
-        sheep: [15.6, -1.9],
-        hill: [KNOLL[0] - 0.4, KNOLL[1] + 0.6],
+        sheep: [31.8, -1.6],
+        vault: [VAULT[0] - 2.2, VAULT[1] + 1.3],
+        hill: [BARS[0] - 1.1, BARS[1] + 1.2], // (before the tumble bar)
         bakery: [HOUSE[0], HOUSE[1] + 2.0],
-        hay: [HAY[0], HAY[1] + 1.3],
-        trampoline: [TRAMP[0], TRAMP[1] + 1.2],
-        cows: [24.4, -1.9],
+        hay: [HAY[0] + 1.3, HAY[1] + 0.5],
+        trampoline: [TRAMP[0], TRAMP[1] + 1.7],
+        donkey: [13.2, 7.4],
+        cows: [28.6, -1.6],
         south: [19.5, 9.1],
-        jetty: [26.4, 8.2],
-        valley: [32.2, 0.4], // (the gorge's mouth, on the farm's side)
-        gorge: [39.4, gcz(39.4) + 0.1],
+        jetty: [6.3, 6.4],
+        valley: [38.2, 0.4], // (the gorge's mouth, on the farm's side)
+        gorge: [45.4, gcz(45.4) + 0.1],
         cave: CAVE, // (before the flowers that hide the bell's cave, on the first ledge)
-        view: [47.6, -0.4], // (just out of the waterfall)
-        basin: [54.6, 0.2],
-        pool: [56.9, -1.2], // (the tarn's west bank)
-        goat: [59.0, -6.9],
-        climb: [50.2, -4.6], // (the foot of the first wall)
-        bridge: [52.9, -7.6],
-        pillars: [57.4, -11.4],
-        top: [52.6, -14.3],
-        far: [61.2, -0.4],
-        giant: [55.7, 8.1],
+        view: [53.6, -0.4], // (just out of the waterfall)
+        fall: [48.4, gcz(48.4)], // (in the gorge, before the waterfall)
+        basin: [60.6, 0.2],
+        pool: [62.9, -1.2], // (the tarn's west bank)
+        goat: [65.0, -6.9],
+        climb: [56.2, -4.6], // (the foot of the first wall)
+        bridge: [58.9, -7.6],
+        pillars: [63.4, -11.4],
+        top: [58.6, -14.3],
+        far: [67.2, -0.4],
+        giant: [61.7, 8.1],
         balloon: [BALLOON[0] + 1.1, BALLOON[1] + 0.9]
       }
     };

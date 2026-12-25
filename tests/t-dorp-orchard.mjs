@@ -2,13 +2,15 @@
 // rolls; she picks up a pear and gives it to the dog... or puts it in the stall's basket; a real tap on the hammock and she
 // climbs in; pushes in time swing it till she tips out.
 //   SERVE=8840 PORT=9441 node cdp.mjs tests/t-dorp-orchard.mjs
+// PART=hammock: only the hammock, as contact sheets (lying, swinging, tipped out and up again)
+import { film } from './film.mjs';
 export default async function (t) {
   const port = process.env.SERVE || 8765,
     fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
   let fails = 0;
   const ok = (c, what) => (console.log((c ? 'ok   ' : 'FAIL ') + what), c || fails++);
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: process.env.PART ? 2 : 1, mobile: true });
   await t.go(`http://127.0.0.1:${port}/game/?set=dorp&test`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
@@ -25,6 +27,35 @@ export default async function (t) {
     const [x, y] = await t.ev(`__p.screen('${name}')`);
     await t.click(x, y);
   };
+  if (process.env.PART === 'hammock') {
+    await t.ev(`__p.placeAt(4.9, 13.6)`);
+    await t.sleep(3000);
+    const [cx, cy] = await t.ev(`__p.screen('hangmat')`),
+      crop = [Math.max(0, cx - 125), Math.max(0, Math.min(133, cy - 100)), 250, 180],
+      info = `(h => h.mode + ' ' + h.th.toFixed(2))(__p.toy('hangmat'))`;
+    const a = await film(t, { every: 0.12, n: 25, cols: 5, crop, scale: 1.5, info: info });
+    await tapOn('hangmat');
+    const lies = await until(async () => (await ham()).mode === 'rock', 8);
+    ok(lies, 'a tap on the hammock: she climbs in and lies down');
+    if (!lies) return console.log(JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 2)));
+    await a.save('tmp-shots/hammock-in.jpg');
+    // wiggled quickly left and right
+    const [bx, by] = await t.ev(`__p.screen('hangmat')`),
+      crop2 = [Math.max(0, bx - 100), Math.max(0, Math.min(143, by - 90)), 200, 170];
+    const b = await film(t, { every: 0.13, n: 48, cols: 8, crop: crop2, scale: 1.2, info });
+    // (by the game's own clock: on a busy machine a call from here takes longer than a turn of the wiggle)
+    await t.ev(`{ const t0 = __p.clock(), w = () => {
+      const s = __p.clock() - t0, done = __p.toy('hangmat').tips || s > 8;
+      __p.keys(done ? [] : [Math.floor(s / 0.25) % 2 ? 'a' : 'd']);
+      if (!done) requestAnimationFrame(w);
+    }; w(); }`);
+    await until(async () => (await ham()).tips, 10);
+    ok((await ham()).tips === 1, 'wiggled quickly it turns over');
+    ok(await until(async () => (await ham()).mode === null, 10), 'and she stands again');
+    await b.save('tmp-shots/hammock-tip.jpg');
+    console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 3)));
+    return;
+  }
   await t.ev(`__p.placeAt(-9.8, 13.0)`);
   await t.sleep(14000);
   await t.shot('tmp-shots/orchard-0.png');

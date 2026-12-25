@@ -8,6 +8,7 @@ import { THREE, paper } from './kit.js';
 import { P, C, E, S, piece, ink, line } from './cut.js';
 import { FIGS } from './figures.js';
 import { bubbleOver } from './bubble.js';
+import { leapIdea } from './leapidea.js';
 
 export const SNORKEL = {
   w: 120,
@@ -16,12 +17,12 @@ export const SNORKEL = {
   size: 0.72,
   thing: true,
   draw(g) {
-    piece(g, '#f2b56b', C(92, 100, 92, 34, 6.5));
-    piece(g, '#f2b56b', C(92, 100, 74, 108, 6));
-    piece(g, '#e98f8f', C(92, 34, 92, 22, 8.5), 0.5); // the tube, its bend to her mouth, its red top
+    piece(g, '#ef7d57', C(92, 100, 92, 34, 6.5));
+    piece(g, '#ef7d57', C(92, 100, 74, 108, 6));
+    piece(g, '#fbf3e6', C(92, 34, 92, 22, 8.5), 0.5); // the tube, its bend to her mouth, its white top
     piece(
       g,
-      '#5f9fae',
+      '#4f93a5',
       P([
         [16, 62],
         [26, 52],
@@ -273,7 +274,7 @@ export function gift(S, name, spec) {
  *  and leaps over in a big arc with her on its back, lands with a thud, and she slides off. Both ways, every time. Before
  *  the egg has hatched she looks at the gap and thinks of the baby (a bubble): that is who will get her over.
  *  (`mend(planks)` lays the planks for the tests' walk-everywhere check.) */
-export function leapGap(S, x, z0, z1, deck, planks) {
+export function leapGap(S, x, z0, z1, deck, planks, wreck) {
   const { girl, uni, sfx } = S,
     [wx, wa] = S.at([x, z0]),
     wb = S.at([x, z1])[1],
@@ -412,9 +413,36 @@ export function leapGap(S, x, z0, z1, deck, planks) {
       }
     }
   };
+  // (the first time, coming from the meadow, it is the baby's idea: leapidea.js)
+  const idea =
+    wreck &&
+    leapIdea(S, {
+      wx,
+      wa,
+      wb,
+      deck,
+      wreck,
+      put: (z, up, k) => {
+        dir = 1;
+        put(z, up, k);
+      },
+      over() {
+        to = wb + 0.75;
+        dir = 1;
+        t = 0.15;
+        mode = 'land';
+        S.play(toy);
+      }
+    });
   const go = side => {
     if (S.playing() || mode) return;
     rode = S.riding();
+    if (!side && idea?.due()) {
+      idea.start();
+      return;
+    }
+    // (over it before the baby ever had its idea, from the beach: then there is nothing left to suggest)
+    if (!S.gear.sawLeap) S.gear.sawLeap = true;
     from = side ? wb + 0.7 : wa - 0.7;
     to = side ? wa - 0.75 : wb + 0.75;
     dir = side ? -1 : 1;
@@ -444,17 +472,25 @@ export function leapGap(S, x, z0, z1, deck, planks) {
     S.walkThen(wx, lip, () => go(side), 1.4);
   };
   S.tap(tape, tap);
+  if (wreck) S.tap(wreck.group, tap);
   return {
     toy,
     tap,
     mend() {
       mended = true;
+      if (wreck) wreck.group.visible = false;
       wall[2] = 0;
       if (planks) planks.visible = true;
     },
-    state: () => ({ crossings, wishes, wishing: think.on(), mended, busy: !!mode }),
-    step({ dt }) {
+    state: () => ({ crossings, wishes, wishing: think.on(), mended, busy: !!mode, idea: idea?.busy() || null }),
+    step({ dt, time }) {
       think.step(dt);
+      if (wreck) {
+        idea.step(dt);
+        // (the loose board fell the first time; for the next round's baby it lies there again)
+        if (!idea.busy()) S.gear.sawLeap ? wreck.done() : wreck.back();
+        wreck.step(dt, time);
+      }
       // walking or riding into a lip, pushing on over the gap: over she goes (before the baby, she thinks of it)
       if (mended || mode || S.playing() || Math.abs(girl.x - wx) > 0.9) {
         nudge = 0;
@@ -462,8 +498,10 @@ export function leapGap(S, x, z0, z1, deck, planks) {
       }
       const p = S.pushing(),
         side = girl.z > mid ? 1 : 0,
-        edge = side ? wb : wa,
-        near = side ? girl.z - edge < 1.15 && girl.z > edge : edge - girl.z < 1.15 && girl.z < edge;
+        edge = side ? wb : wa;
+      // (the first time she need not push on: near the hole is enough)
+      if (!side && edge - girl.z < 1.9 && !S.flying() && idea?.due()) return go(0);
+      const near = side ? girl.z - edge < 1.15 && girl.z > edge : edge - girl.z < 1.15 && girl.z < edge;
       nudge = near && (side ? p[1] < -0.6 : p[1] > 0.6) ? nudge + dt : 0;
       if (nudge > 0.25) {
         nudge = 0;

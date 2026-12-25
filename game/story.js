@@ -195,8 +195,8 @@ function drawHeksShin(g) {
 /** the spoon in each frame, from the top of its handle to the middle of its bowl */
 const SPOON = [
   [
-    [HX + 62, 190],
-    [HX + 102, 272]
+    [HX + 80, 188],
+    [HX + 112, 272]
   ],
   [
     [HX + 104, 190],
@@ -276,7 +276,7 @@ function drawHeks(g, f) {
   // stirring, the spoon is out at her right and her far hand holds the top of it
   if (f < 2) spoon();
   const S2 = at([cx + 24, 198]);
-  if (f < 2) arm(g, moss2, sk2, S2, f ? [cx + 74, 224] : [cx + 52, 236], on(0.14));
+  if (f < 2) arm(g, moss2, sk2, S2, f ? [cx + 74, 224] : [cx + 62, 232], on(0.14));
   else if (ride)
     // riding, her far hand holds the stick out ahead of her: the sleeve here, behind the broom; the hand that grips it is
     // on the card in front of the broom (heksBeen), so its fingers lie over the stick
@@ -396,7 +396,7 @@ function drawHeks(g, f) {
       moss,
       sk,
       S1,
-      glad ? [cx - 48, 190] : ask ? [cx - 40, 228] : f ? [cx + 54, 230] : [cx + 30, 236],
+      glad ? [cx - 48, 190] : ask ? [cx - 40, 228] : f ? [cx + 54, 230] : [cx + 38, 236],
       glad ? [cx - 71, 148] : ask ? [cx - 53, 254] : on(0.44),
       10.5,
       10

@@ -1,5 +1,5 @@
-// The soup pot in the kitchen gardens (Oscar, 2026-12-21: "right now there isnt really much to do with the food we grow
-// here. would be nice to feed some animals. or to put it in some pot to make soup"). A black pot over a little fire.
+// The soup pot in the farm's yard (Oscar, 2026-12-21: "right now there isnt really much to do with the food we grow
+// here. would be nice to feed some animals. or to put it in some pot to make soup"). An enamel pan on a brick stove.
 //   a vegetable in her hands, a tap on the pot   it goes in with a plop and floats there as a piece of its own colour
 //   empty hands, a tap                           she stirs: the pieces go round and the broth takes the colour of what
 //                                                is in it (carrots orange, tomatoes red, cabbage green, pumpkin yellow,
@@ -23,7 +23,7 @@ export function soupPot(S, o) {
     [lx, lz] = o.at,
     [px, pz] = S.at(o.at),
     y = o.y;
-  // The pot is a card cut from paper like everything that lives here (things.js `soeppan`: the black pot, its fire in
+  // The pot is a card cut from paper like everything that lives here (things.js `soeppan`: the pan on its stove, the fire in
   // two drawings that take turns, the steam). Oscar, 2026-12-21, of the first one, a smooth round pot with cones for
   // flames: "use a paper style pot instead". What changes lies on that card as flat sheets of its own: the soup in the
   // pot's mouth, the pieces floating on it, the ladle.

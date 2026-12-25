@@ -208,8 +208,7 @@ export function biscuitGate(S) {
         [-0.075, 0.016],
         [-0.085, 0]
       ],
-      cols: ['#ff8fb4', '#ffd166', '#7fd1c7', '#b69cf0'],
-      mound: '#fbe3ea'
+      cols: ['#ff8fb4', '#ffd166', '#7fd1c7', '#b69cf0']
     }
   );
   // The biscuit wall itself, sea to sea, either side of the doors: from above a line across the island.
@@ -595,7 +594,7 @@ export function biscuitGate(S) {
     }
     if (gear.metCub) {
       meeting = 2.65;
-      sfx.peep();
+      sfx.bear();
       return;
     }
     S.walkThen(
@@ -605,7 +604,7 @@ export function biscuitGate(S) {
         if (S.playing()) return;
         gear.metCub = true;
         meeting = 3.2;
-        sfx.hello();
+        sfx.bear();
         S.save();
       },
       1

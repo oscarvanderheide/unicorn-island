@@ -484,7 +484,8 @@ export function cardField(S, kinds, bunch = null, o = {}) {
   function part(dt) {
     const [cx, cz] = S.camAt(),
       zus = S.zus?.(),
-      who = [S.girl, S.riding?.() ? null : S.uni, zus && zus.out ? zus : null].filter(Boolean);
+      // (`showing`: somebody small in the field who has to be seen now, such as the hen on her nest: farmbits.js)
+      who = [S.girl, S.riding?.() ? null : S.uni, zus && zus.out ? zus : null, me.showing].filter(Boolean);
     for (const c of cards) {
       if (!PART.has(c.kind) || c.gone) continue;
       let want = 0;

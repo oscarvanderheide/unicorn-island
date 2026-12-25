@@ -420,7 +420,8 @@ export function leeuw(S, { x, y, z, stage, bridge, ball, dragon, onBridge }) {
           );
         if (at(1.5)) {
           jawGoal = 1;
-          sfx.rumble(0.7);
+          if (kind === 'early') sfx.rumble(0.7);
+          else sfx.lion(0.7);
         }
         if (at(1.95)) {
           sfx.thud();

@@ -111,7 +111,7 @@ export const lampNose = (S, evening) => (f, me) => {
       if (!has()) {
         me.aside();
         go('look');
-        S.sfx.peep();
+        S.sfx.reindeer();
       } else if (lit > 0) {
         lit = 12;
         go('blink');
@@ -317,7 +317,7 @@ export const slippery = (S, ice) => (f, me) => {
         // (a push while it lies there: round it goes once more)
         turns++;
         t = Math.min(t, 0.4);
-        S.sfx.swish(2);
+        S.sfx.skid();
         return;
       }
       if (mode) return;
@@ -326,7 +326,7 @@ export const slippery = (S, ice) => (f, me) => {
       tx = at;
       turns = 1;
       go('to');
-      S.sfx.peep();
+      S.sfx.reindeer();
     },
     frame: tick =>
       !mode
@@ -401,7 +401,7 @@ export const slippery = (S, ice) => (f, me) => {
           f.lean = 0;
           mode = null;
           f.hopV = 1.6;
-          S.sfx.peep();
+          S.sfx.reindeer();
           me.follow(3);
         }
       }
@@ -524,8 +524,7 @@ export function penguinJokes(S, P) {
     };
     set(bowler, 'bowl', 3);
     for (const q of game.pins) set(q.p, 'pin');
-    sfx.peep();
-    setTimeout(() => sfx.peep(), 160);
+    sfx.penguin();
     return true;
   }
   // up again they stand in a row, the bowler among them: a hop each to its place, as far as there is room
@@ -577,7 +576,7 @@ export function penguinJokes(S, P) {
         g.t = 0;
         bowler.pose = 3;
         b.hopV = 1.8;
-        sfx.peep();
+        sfx.penguin();
       }
     } else if (g.phase === 'ready') {
       if (g.t > 0.8) {
@@ -585,7 +584,7 @@ export function penguinJokes(S, P) {
         g.t = 0;
         g.v = 4.3;
         bowler.pose = 4;
-        sfx.swish(3);
+        sfx.slide();
       }
     } else if (g.phase === 'roll') {
       g.v *= Math.exp(-0.75 * dt);
@@ -627,9 +626,7 @@ export function penguinJokes(S, P) {
           p.f.hopV = 2;
         }
         strikes++;
-        sfx.peep();
-        setTimeout(() => sfx.peep(), 130);
-        setTimeout(() => sfx.peep(), 260);
+        sfx.penguin();
       }
     } else if (g.t > 1) return endGame();
     for (const q of g.pins) {
@@ -642,7 +639,7 @@ export function penguinJokes(S, P) {
         // (who stands further back flies further: they lie apart, not in a heap)
         q.v = [g.dir * (0.9 + g.pins.indexOf(q) * 0.85), (q.at[1] - g.z) * 2.6];
         g.v *= 0.92;
-        sfx.thud(0.7);
+        if (q === g.pins[0]) sfx.skittles(0.7);
         sfx.note(NOTES[5 - Math.min(5, g.pins.indexOf(q) * 1)]);
         S.confetti(f.x, (f.y || 0) + 0.2, f.z, SNOW, 6, undefined, 1.6);
       }
@@ -691,7 +688,7 @@ export function penguinJokes(S, P) {
     // (something else in her hands: that stays there, and the pebble where it lies)
     if (S.hands.busy(me)) {
       stone.hopV = 1.4;
-      return sfx.peep();
+      return sfx.penguin();
     }
     leap();
     where = 'hands';
@@ -701,8 +698,7 @@ export function penguinJokes(S, P) {
       gifts++;
       set(giver, 'proud', 7);
       giver.f.hopV = 1.8;
-      sfx.peep();
-      setTimeout(() => sfx.peep(), 170);
+      sfx.penguin();
     }
   };
   stone.onTap = () => {
@@ -723,8 +719,7 @@ export function penguinJokes(S, P) {
       lay(to.x + to.face * 0.42, to.z + 0.1);
       set(p, 'proud', 7);
       to.hopV = 1.8;
-      sfx.peep();
-      setTimeout(() => sfx.peep(), 170);
+      sfx.penguin();
       return 'kiezel';
     },
     to => (wants(to) ? 'kiezel' : null)
@@ -763,7 +758,7 @@ export function penguinJokes(S, P) {
       if (where !== 'ground') return done(p);
       if (p.t > 5 && p.t - dt <= 5) {
         f.hopV = 1.4;
-        sfx.peep();
+        sfx.penguin();
       }
       if (p.t > 14 || far(f, girl) > 5) done(p);
     } else if (p.joke === 'proud') {
@@ -849,7 +844,7 @@ export function penguinJokes(S, P) {
     if (out) {
       set(p, 'home');
       f.hopV = 1.4;
-      sfx.peep();
+      sfx.penguin();
       return;
     }
     const gap = l === girl ? 0.85 : 1.35;
@@ -892,7 +887,7 @@ export function penguinJokes(S, P) {
       if (!moving && p.stood > 0.18 && p.pose !== 8) {
         p.pose = 8;
         stops++;
-        sfx.whistle ? sfx.whistle(0.5) : sfx.peep();
+        sfx.whistle ? sfx.whistle(0.5) : sfx.penguin();
       }
       // (it peeks whether she still looks)
       if (p.pose === 8 && p.stood > 4 && p.stood < 4.7) p.glance = true;
@@ -912,7 +907,7 @@ export function penguinJokes(S, P) {
     ride = { on: mum ? mother.f : girl, mum, phase: 'to', t: 0 };
     set(chick, 'ride');
     if (mum) set(mother, 'carry');
-    sfx.peep();
+    sfx.penguinChick();
     return true;
   }
   const feet = h => {
@@ -949,7 +944,7 @@ export function penguinJokes(S, P) {
         c.x = h.x + h.face * 0.3;
         c.z = h.z + 0.12;
         c.hopV = 1.8;
-        sfx.peep();
+        sfx.penguinChick();
       }
       const away = Math.hypot(c.x - P.camp[0], c.z - P.camp[1]) > P.near;
       done(chick);
@@ -998,7 +993,7 @@ export function penguinJokes(S, P) {
         r.t = 0;
         rides++;
         r.walked = 0;
-        sfx.peep();
+        sfx.penguinChick();
       }
       return;
     }
@@ -1052,7 +1047,7 @@ export function penguinJokes(S, P) {
         p.pose = 8;
         p.f.hopV = 1.8;
         p.stood = 0.3;
-        sfx.peep();
+        sfx.penguin();
         if (++p.caught > 1) set(p, 'home');
         caught++;
         return true;
@@ -1067,13 +1062,13 @@ export function penguinJokes(S, P) {
         return true;
       }
       if (p.joke) {
-        sfx.peep();
+        sfx.penguin();
         return true;
       }
       if (p.mode === 'slide' && !p.f.perched) {
         // (on its belly just now: it answers, and does it as soon as it is up)
         p.asked = true;
-        sfx.peep();
+        sfx.penguin();
         return true;
       }
       if (p.f.perched || p.mode === 'flap') return false;
@@ -1094,7 +1089,7 @@ export function penguinJokes(S, P) {
         p.caught = 0;
         p.lead = null;
         p.f.hopV = 1.4;
-        sfx.peep();
+        sfx.penguin();
         return true;
       }
       return climb(p === mother);

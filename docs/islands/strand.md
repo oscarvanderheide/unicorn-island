@@ -8,6 +8,7 @@ Two feelings, one after the other:
    moment. Nothing asks anything of you there.
 2. **Then the beach, and fun:** lots to do, and swimming is an important part of it.
 
+- **Keep it so:** where the camera turns by the dune, the sea's strips slide down and new ones come up the other way round, like scenery being changed in a toy theatre. It shows that it is all paper, and that is the fun of it. Waves that turn smoothly along with the camera were tried and are not wanted.
 - **Keep it so:** the first top of the dune stays empty: no toy, no character, no bubble, no island in sight, only sea and gulls.
   The camera does not circle or zoom there. The beach shows only after the second top. The quiet is what makes the busy
   beach work, so do not fill it.
@@ -19,18 +20,30 @@ The beach ball and the toddler pouring water are audible only nearby on the beac
 
 Bubble = what is in the thought bubble.
 
-1. **The gap in the bridge.** Before the hatching she cannot cross. *Bubble, she: the baby unicorn.* With the baby: she climbs on
-   and it leaps.
+1. **The broken bridge.** Before the hatching she cannot cross. *Bubble, she: the baby unicorn.* The first time she comes there
+   from the meadow with the baby, it is the baby's idea (`leapidea.js`): it looks over the edge, a loose board falls in, it hops for joy.
+   *Bubble, the baby: she on its back, over the hole.* It bounces before her until she taps or pushes (or by itself after some seconds),
+   and with a run-up they make one big leap with stars. Once for every baby (`S.gear.sawLeap`). After that she only walks or rides up to the
+   hole, both ways, and it is a short hop over.
 2. **The fishing jetty, the climb, the ocean.** Up the stair behind the dune, a bit tired at the top. If she stays standing
    a gull shows the way on.
 3. **The lighthouse** calls with its turning light. Up there it is evening and she turns the lamp with her finger, until its light
-   finds the star that fell in the sea. *One bubble over both sisters: "...", the star on the waves, a boat beside the star.*
-4. **The boat has no oar.** *Bubble, she: the oar under the waves.* If she finds the boat before the lighthouse: *the blinking lighthouse.*
-5. **Captain Ko** only jokes at first. After the lighthouse he waves and blows his horn. *Bubbles, Ko: the oar under the waves, then
-   the chest.* He shows his map: a red cross between the parasol and the sandcastle.
-6. **Dig for the treasure.** One tap, one hole. The chest holds the snorkel.
-7. **The dive** in the ring of bubbles. A crab sits on the oar. With the oar back to the boat. *Bubble, she: the star on the waves.*
-8. **The seven rings.** Once she sits in the boat they come up out of the water. The star floats ahead and is off again each time she comes
+   finds the star that fell in the sea, far out in the south-east where the candy island sleeps. The view from the top looks that
+   way; the rowing boat and the rings are not in it. One small tip of the star shows; in the light it slowly comes up, small and calm, without
+   flashes. *One bubble over both sisters: "...", the star on the waves, a boat beside
+   the star.*
+4. **The boat has no oar.** Down again, they walk to the boat themselves. She hops in, sits down and rows with empty hands, harder
+   and harder, before she looks left, right and at her hands. *Bubble, she: an oar.* She climbs out. No sailing boat drifts
+   through this picture. If she finds the boat before the lighthouse: *the blinking lighthouse.*
+5. **Captain Ko** only jokes at first. Once she has tried the boat he blows his horn, waves a sheet with a red cross and lets his
+   cannon bang. No film: she walks back herself, and the picture on the jetty is wide enough to show him all the way.
+   A tap on him or anywhere on his ship: she walks up to it and he shows his map straight away, no bubbles. On it a red cross between the parasol and the sandcastle.
+6. **Dig for the treasure.** The shells lie between the red parasol's camp and the sandcastle. Without the spade a tap on
+   them only makes her think of it: fetching it is her own doing. With it, one tap, one hole. The chest holds the snorkel.
+7. **The dive** in the ring of bubbles, out in the quiet east of the bay. A large oyster sleeps on the bottom, a crab napping on its lid. A tap: it
+   opens like a mouth, the crab slides off, and there lies the oar. A tap on that and it is hers. With the oar back to the boat. *Bubble, she: the star on the waves.*
+8. **The seven rings.** Once she sits in the boat with the oar they come up out of the water, never before. The last ones lie
+   in a row to the east, so she sails due east into the film. The star floats ahead and is off again each time she comes
    near. After the seventh the sea boils and throws them up: [the candy island](regenboog.md).
 
 Later, when the witch has asked for it:
@@ -40,9 +53,22 @@ Later, when the witch has asked for it:
 
 ## Just to play
 
-- **Swimming:** the crawl, the raft that tips, the diving board, the big duck, the child in the ring to tow along.
+- **Swimming:** the crawl (her body lies along the water, half under, her head up; both sisters in to their shoulders), the big duck, the child in the ring to tow along.
+- **The diving tower** at the quiet west end: a ladder up from the water (and down again from the top), the jetty from the sand, a springboard into the
+  open middle. She bounces on its tip, a little film: a tap as her feet meet the board sends her higher, the third good one
+  (or seven bounces) launches her head over heels, rolled up in a ball, slowly at the top.
+- **Beach balls** spread over the whole bay (five): they part as she swims in, hop from a tap and stay where they end up: bringing them together is up to the girls. One
+  herded through the upright hoop gets a fanfare. Nothing is counted.
+- **The paddle board** by the diving jetty (`supboard.js`): a tap and she climbs on, the baby unicorn hops onto its nose, and she paddles
+  wherever the water is tapped. On the sand or a jetty she steps off, on the water right beside the board she hops in. A tap on her: it
+  wobbles; one more while it wobbles, and over she goes, and the baby jumps in after her. The seals swim along and leap past behind it.
+  It goes round everything and never past the floats. Her sister is not on it: the baby has the nose.
+- **The seals** on their flat rock in the east, each lying about in its own way: a tap and that one slides in, comes to her under
+  water as a dark shape and pops up beside her. Then it swims with her: leaping along when she is quick, rolling and floating on its
+  back when she stays. A tap on it in the water: it dives and leaps right over her, each in its own way, or through the hoop close by;
+  a tap in the air: head over heels. They go home when she leaves the water. The camera never moves for them.
 - Digging anywhere (a crab, a sock, a coin), building the sandcastle, jumping it flat.
-- The seal's ball, the frisbee, the kite, dancing at the bar, five scoops of ice cream, the lifeguard and her whistle.
+- The seal's ball, the frisbee, the kite, dancing and a drink at the bar, five scoops of ice cream, the lifeguard and her whistle.
 - On the jetty: fishing, the crab boy, the three mermaids. Captain Ko's ship with the wheel and the cannon.
 
 Who does what when touched: [characters.md](../characters.md). The newest plans, both built: [the dune and the jetty](strand-dune-plan.md),
@@ -57,34 +83,43 @@ been written down yet.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The fishing jetty | A fishing pier on the way in from the meadow. The fisherwoman and the crabbing boy use it; a rod stands ready for whoever comes by | **Bridge head**, planks: the gap she jumps, three loose planks that clack and splash. **Crabbing**, half way: the boy with line and bucket. **Mermaids' rocks**, in the sea north of the planks from the loose planks to the crabbing boy (`mermaids.js`): three, each with a thing of her own, facing the jetty. **The rod** in its bucket on the north edge, both paper (`pierplay.js`, `tackle.js`): she throws the float out aslant to the north, where the sea is wide; a fish, a boot, a starfish or the seal. **West end**: the fisherwoman, her yellow pail with a fish in it beside her, her gull on a post of the row a little further along, the rowboat at the stair's foot | the walk, with the sea on both sides and fish leaping over; the water north of the rod, where the float lies |
+| The fishing jetty | A fishing pier on the way in from the meadow. The fisherwoman and the crabbing boy use it; a rod stands ready for whoever comes by | **Bridge head**, planks: the broken bridge she leaps (`brokenbridge.js`): both ends sag, the beams have snapped, posts lean, boards drift beside it. It has to read as broken from the meadow's shore, so what sticks out against the water matters more than the hole. **Crabbing**, half way: the boy with line and bucket. **Mermaids' rocks**, in the sea north of the planks from the bridge head to the crabbing boy (`mermaids.js`): three, each with a thing of her own, facing the jetty. **The rod** in its bucket on the north edge, both paper (`pierplay.js`, `tackle.js`): she throws the float out aslant to the north, where the sea is wide; a fish, a boot, a starfish or the seal. **West end**: the fisherwoman, her yellow pail with a fish in it beside her, her gull on a post of the row a little further along, the rowboat at the stair's foot | the walk, with the sea on both sides and fish leaping over; the water north of the rod, where the float lies |
 | The big dune | The dune crossing that hides the beach. No keeper needed | **Climb**, on the far side: from the jetty's west end one stair south in a hollow between two shoulders of sand, to the first top. **Crossing**: boards east to the lookout, the stair down onto the beach; rope rails, marram grass | the first top: nothing but open sea and gulls. The beach comes after |
-| The grass mound | **No clear shape**: a low green lawn with an edge, on dry sand. No keeper | **Kite**, grass, on the upper step: the fish kite, two palms, two treads and a plank side path | flying the kite |
-| The bar and the crossing | A beach bar on the boardwalk. Two dancers in flowered shirts, the ice cream seller | **Bar**, sand: the dancers in front, lamps, two palms to its west, the guitarist under the nearer one, a plank floor to dance on. **Ice cream cart**, on the boardwalk's south side between the dune and the way to the water | dancing |
-| The ship and the lighthouse | A rocky point with a lighthouse, and an old ship run aground, with open sand between them. Captain Ko lives in the ship | **Ship**, against a low ridge of sand: Ko at the wheel, the cannon, three palms behind. **Lighthouse**, its own flat rock, on the north-east point. **East jetty**, the boardwalk's end: the boat, and a branch to Ko's landing | the sand before the ship, so that it towers over her; climbing aboard, the boat |
+| The grass mound | **No clear shape**: a low green lawn with an edge, on dry sand. No keeper | **Kite**, grass, on the upper step: the kite (red and yellow, a tail of bows), two palms, two treads and a plank side path | flying the kite |
+| The bar and the crossing | A beach bar on the boardwalk. Two dancers in flowered shirts, the ice cream seller | **Bar**, sand: the dancers in front, lamps, two palms to its west, the guitarist under the nearer one with a mint towel beside her to sit and listen on, a plank floor to dance on: its front half is the girls'. **Ice cream cart**, on the boardwalk's south side between the dune and the way to the water | dancing |
+| The ship and the lighthouse | A rocky point with a lighthouse, and an old ship run aground, with open sand between them. Captain Ko lives in the ship | **Ship**, against a low ridge of sand: Ko at the wheel, the cannon, three palms behind. A tap on the hull or sail takes her before it, never round behind (and shows the map until she has the snorkel). **Lighthouse**, its own flat rock, on the north-east point. **East jetty**, the boardwalk's end: the boat, and a branch to Ko's landing | the sand before the ship, so that it towers over her; climbing aboard, the boat |
 | Family camp, below the dune | A family's corner of the beach, out of the wind. The father keeps it, dozing on his towel with one foot bare until she brings him his sock | **Red parasol**, dry sand at the dune's foot: the bench, the striped towel with small sandals and the cool box (a tap: its lid lifts), the bucket game and its gull. | the sandpipers' stretch of shore |
 | Digging place | Where a small child digs, just above the slope. The toddler keeps it: pats, pours, claps when the castle is finished or jumped flat (`beachkit.js`) | **Sandcastle**, one small tower standing: bucket and spade, the turtle with its small captain crab, the crab. The treasure (red cross) lies between it and the camp | digging |
-| Swimmers' towels | Where the child in the ring and the snorkel boy left their things | **Lifeguard** on her chair, and behind her the **green parasol** with two towels, beside it the birdwatcher as a second parasol with a towel in his shade, the ring child's sandals and the snorkel boy's flippers beside them, and the sunbather, who shuffles 2 m along her own strip (keep it free; the small crabs stay south of it). The bay gull sits on this parasol while it has the whistle | the frisbee, between the towels and the way to the water |
-| The lagoon | A guarded bathing water along the whole south coast, floats all round. The lifeguard keeps it | **Shore**: one smooth slope, wet only there, shells along its top, a few stones at both ends. **Shallow west**: the seal pup, the raft further out. **Middle**: the duck; and in the shallows before the lifeguard, from west to east, the snorkel boy, the child in her ring and grandpa. **East**: the diving board, the dive. Those three swim no further out than z 10: there they show in the lifeguard's ordinary picture when she whistles, and the camera does not move. Keep them so | swimming |
+| Swimmers' towels | Where the child in the ring and the snorkel boy left their things | **Lifeguard** on her chair, and behind her the **green parasol** with two towels, beside it the birdwatcher as a second parasol with a towel in his shade, the ring child's sandals and the snorkel boy's flippers beside them. The bay gull sits on this parasol while it has the whistle | the frisbee, between the towels and the way to the water; behind it the **sunbather**, asleep alone on the open sand, room at her feet for the girl who heaps sand on her (keep that spot, east of her towel, free) |
+| The lagoon | A guarded bathing water along the whole south coast, floats all round. The lifeguard keeps it | **Shore**: one smooth slope, wet only there, shells along its top, a few stones at both ends. **West**: the diving tower (its ladder faces the sea side), the paddle board ready beside its jetty, just past the slope, its nose to open water. **Middle**: the duck and the hoop, upright and turned aslant so that the seals can go through it; and in the shallows before the lifeguard, from west to east, the snorkel boy, the child in her ring and grandpa. **East**: the dive, and past it the seals' rock in open water. Those three swim no further out than z 10: there they show in the lifeguard's ordinary picture when she whistles, and the camera does not move. Keep them so | swimming |
 | Ko's landing | A branch of the boat's jetty with a platform. Captain Ko keeps it, for the boat and the seal | **Seal's rock**: seal, ball, the gull's posts, a coin; the fish bucket and a coil of rope at the posts | playing ball with the seal |
 
 **Loose there now** (2026-12-22; take a line out when it is solved):
 
 - **The grass mound** is the only lawn on the island; nothing holds it there but the kite.
 
-**2026-12-22, built:** the wide lagoon, its smooth slope (`shore.js`), the crawl (`stroke` in `paper.js`, pose `swim` in `kids.js`), the
-raft (`raft.js`), Ko's landing in place of the pier, the bent boardwalk without its square, one music at the bar. Test:
+**2026-12-22, built:** the wide lagoon, its smooth slope (`shore.js`), the crawl (`stroke` in `paper.js`, pose `swim` in `kids.js`),
+Ko's landing in place of the pier, the bent boardwalk without its square, one music at the bar. Test:
 `t-paper-lagoon`. The plan, and what of it is still to come: [strand-sand-plan.md](strand-sand-plan.md). Where the inventory below
 still speaks of the pier, the stepped shore or the square, it describes the earlier beach.
 
-**2026-12-21** Captain Ko thinks of the chest and shows a chart. Tap him again to see it until the snorkel is found.
+**2026-12-21** Captain Ko shows a chart. Tap him or his ship again to see it until the snorkel is found.
 The chart has only a red cross, between the parasol and the castle: no trail and no shells. On the sand five
-shells at (-8.8, 5.6) mark the spot. Digging there works independently, and once she knows
-the map she can tap the spot empty-handed to fetch the spade. Other holes still give ordinary finds.
-The chart (`beachchart.js`) is framed on the island, to scale: only the last planks of the way in, no cloud, landmarks in
-their own order of size.
+shells at (-8.45, 3.0) mark the spot. Digging there works independently, and a tap on the spot
+empty-handed makes her think of the spade. Other holes still give ordinary finds.
+The chart (`beachchart.js`) is an old treasure map: worn, folded parchment, brown pen lines, washes that have faded, a compass with
+a lily to the north and no letters. The red cross is its only strong colour. Never bright flat colours or toys on it: that makes it
+a cartoon. It is framed on the island, to scale: only the last planks of the way in, landmarks in their own order of size.
+Look at it: `tests/t-strand-chart.mjs`.
 The bucket gull arrives when the witch asks for the other feathers after Candy Island. The lagoon reaches farther
-east and south. At the striped bar north of the square, tap either dancer for music.
+east and south. At the striped bar north of the square, the guitarist plays for them; each dancer has a joke of their own
+when tapped. A tap on the bar or its glass: she
+walks up, drinks a glass and puts it back.
+**Joining the party:** a tap on the guitarist and the girl flosses on the plank floor, her sister comes running and flosses beside her,
+the two dancers put their drinks down and really dance, the unicorn hops on the beat at the floor's edge. The guitarist again: faster,
+faster still, then confetti and back to the first speed. Nothing holds her there: a tap on the sand, the stick or a drink ends it, and
+the camera does nothing special. To sit and listen, with the crab and the turtle: the towel. Test: `t-strand-party`; the drawings:
+`t-strand-floss-sheet`.
 
 **2026-12-22** The jetty is a third shorter, and the north-east shore runs out further so ship and lighthouse have air (`strandLand()`, "wider to the east").
 
@@ -133,3 +168,13 @@ too large for it, and a random tap gave a feather. A little puzzle took its plac
 ## Sound effects
 
 The seal has the same call on the shore, with the ball and on the fishing line. The bucket gull still hops to attract attention, but calls at most once every 45 seconds while waiting nearby.
+
+Sandpipers patter together and crabs click when they scatter. The lagoon pup, dancing crab, jumping fish and pufferfish have their own cues. Below the surface the ray, crab and oyster react to touch.
+
+## Under water
+
+The oyster is the one big thing there, right of the middle; keep the water in front of it and round it free. To laugh at, each in its
+own corner: five garden eels in the sand on the left, the legs of the child in the ring at the surface on the right, the ray in
+the sand below her. No more than that. Tests: `t-paper-dive` (`ONLY=dive`, the oar), `t-paper-divefun`.
+
+The spade scrapes sand, the chest latch clinks and the lid creaks. The lighthouse doors creak once after seven idle seconds.

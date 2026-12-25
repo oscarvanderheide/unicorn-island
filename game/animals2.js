@@ -58,8 +58,11 @@ function sheepHead(g, x, y, s = 1, look = '', ear = 0) {
   piece(g, k.face, E(0, 0, 19, 23, -0.4));
   piece(g, k.wool, U(E(-9, -19, 11, 10), E(4, -21, 10, 9), E(-3, -26, 9, 8)));
   rot(g, -11, -7, -0.45 + ear * 1.4, () => piece(g, k.face, E(-9 - ear * 3, 0, 11 + ear * 3, 6), 0.6));
-  ink(g, WHITE, E(4.5, -3.5, wide ? 8.4 : 6.2, wide ? 9.4 : 6.8));
-  eye(g, wide ? 5.5 : 5, -3.5, 4.2);
+  if (look === 'sleep') line(g, CREAM, 2.2, arc(4.5, -7, 6, 0.15 * PI, 0.85 * PI));
+  else {
+    ink(g, WHITE, E(4.5, -3.5, wide ? 8.4 : 6.2, wide ? 9.4 : 6.8));
+    eye(g, wide ? 5.5 : 5, -3.5, 4.2);
+  }
   ink(g, `rgba(246,140,165,${glad ? 0.8 : 0.5})`, E(-4, 9, glad ? 7.5 : 6, glad ? 5.5 : 4.5));
   ink(g, '#E9A0AE', E(11.5, 15, 3, 2.3, -0.4));
   if (wide) ink(g, CREAM, E(5, 17, 2.4, 2.8));
@@ -122,11 +125,19 @@ function drawSchaap(g, f) {
     [80, 142, 20],
     [60, 140, 17]
   ];
-  leg(80, sw, k.face2, 150);
-  leg(126, -sw, k.face2, 150);
+  // 5 lying asleep, 6 lying with her head up
+  const lie = f > 4;
+  g.save();
+  if (lie) g.translate(0, 12);
+  else {
+    leg(80, sw, k.face2, 150);
+    leg(126, -sw, k.face2, 150);
+  }
   piece(g, k.wool2, U(...lumps.map(([x, y, r]) => E(x + 2, y + 4, r, r))));
-  leg(66, -sw, k.face, 150);
-  leg(112, sw, k.face, 150);
+  if (!lie) {
+    leg(66, -sw, k.face, 150);
+    leg(112, sw, k.face, 150);
+  }
   piece(g, k.wool, U(...lumps.map(([x, y, r]) => E(x, y, r, r)), E(92, 128, 26, 26)));
   for (const [x, y, r] of [
     [74, 126, 13],
@@ -135,14 +146,18 @@ function drawSchaap(g, f) {
     [88, 142, 12]
   ])
     piece(g, k.wool, E(x, y, r, r), 0.5);
-  sheepHead(g, 146, 118, 1, '', 0);
+  if (lie) for (const x of [64, 116]) piece(g, k.face, C(x, 159, x + 24, 161, 5.5, 4.5));
+  sheepHead(g, 146, f === 5 ? 136 : 118, 1, f === 5 ? 'sleep' : '', 0);
+  g.restore();
 }
 
 // the lamb: a small cloud on long legs, a big head. 0 stands, 1-2 walk, 3 is in the middle of a leap: all four legs out, ears flying
 function drawLam(g, f) {
   const k = SHEEP,
     sw = step(f) * 4,
-    leap = f === 3;
+    leap = f === 3,
+    // 4 lying asleep, 5 lying with its head up
+    lie = f > 3;
   const lumps = [
     [52, 100, 14],
     [64, 90, 15],
@@ -153,7 +168,7 @@ function drawLam(g, f) {
   ];
   const leg = (x1, y1, x2, y2, col) => piece(g, col, C(x1, y1, x2, y2, 4.2, 3.8));
   g.save();
-  g.translate(0, 10);
+  g.translate(0, lie ? 24 : 10);
   if (leap) {
     g.translate(72, 100);
     g.rotate(-0.22);
@@ -162,7 +177,7 @@ function drawLam(g, f) {
   if (leap) {
     leg(60, 106, 34, 120, k.face2);
     leg(88, 108, 110, 124, k.face2);
-  } else {
+  } else if (!lie) {
     leg(62, 108, 62 + sw, 133, k.face2);
     leg(90, 108, 90 - sw, 133, k.face2);
   }
@@ -171,7 +186,7 @@ function drawLam(g, f) {
   if (leap) {
     leg(54, 104, 22, 104, k.face);
     leg(90, 106, 120, 112, k.face);
-  } else {
+  } else if (!lie) {
     leg(54, 108, 54 - sw, 134, k.face);
     leg(82, 108, 82 + sw, 134, k.face);
   }
@@ -182,7 +197,8 @@ function drawLam(g, f) {
     [74, 108, 9]
   ])
     piece(g, k.wool, E(x, y, r, r), 0.5);
-  sheepHead(g, 108, 80, 0.8, leap ? 'glad' : '', leap ? 1 : 0);
+  if (lie) for (const x of [48, 84]) leg(x, 118, x + 18, 119, k.face);
+  sheepHead(g, 108, f === 4 ? 95 : 80, 0.8, leap ? 'glad' : f === 4 ? 'sleep' : '', leap ? 1 : 0);
   g.restore();
 }
 
@@ -207,8 +223,28 @@ function drawBij(g, f) {
 }
 
 // the river otter, floating on her back, drawn from the waterline up: tail tip and hind feet at the left, a shell on her cream tummy, her head at the right.
-// 0 floats, 1 taps the shell with a pebble, 2 has dived: only her tail and feet show
+// 0 floats, 1 taps the shell with a pebble, 2 has dived: only her tail and feet show; 3 and 4 she runs, stretched out and drawn
+// together, as an otter bounds
+function otterRuns(g, long) {
+  const b = '#8D6A48',
+    b2 = '#7A5A3E',
+    up = long ? 0 : 1;
+  // the far legs, then the thick tail and the long back in one, the near legs, and the head
+  piece(g, b2, C(66 + up * 14, 78, long ? 44 : 92, 101, 7, 5));
+  piece(g, b2, C(132 - up * 4, 78, long ? 156 : 116, 101, 6.5, 5));
+  piece(g, b2, C(56 + up * 8, 74, 12 + up * 6, long ? 62 : 82, 9, 3.5));
+  piece(g, b, U(E(66 + up * 10, 74, 25, 19), E(98, 70 - up * 10, 34, 17), E(132 - up * 6, 72, 21, 16), E(156 - up * 6, 54, 23, 21)));
+  piece(g, b2, E(143 - up * 6, 37, 6, 6));
+  piece(g, CREAM, E(168 - up * 6, 63, 13, 10), 0.4);
+  piece(g, '#4B3D3D', E(179 - up * 6, 56, 4.2, 3.6), 0.4);
+  piece(g, b, C(60 + up * 14, 80, long ? 32 : 102, 103, 8, 5.5));
+  piece(g, b, C(126 - up * 4, 80, long ? 168 : 106, 103, 7, 5.5));
+  eye(g, 161 - up * 6, 49, 4.8);
+  cheek(g, 152 - up * 6, 62, 6.5, 4.5);
+  smile(g, 171 - up * 6, 66, 4);
+}
 function drawOtter(g, f) {
+  if (f > 2) return otterRuns(g, f === 3);
   const b = '#8D6A48',
     b2 = '#7A5A3E',
     shell = '#F8DDE4',
@@ -1356,15 +1392,16 @@ function rabEar(g, x, y, a, col) {
     );
   });
 }
-function rabHead(g, x, y, e1, e2) {
+function rabHead(g, x, y, e1, e2, shut = false) {
   const k = RAB;
   g.save();
   g.translate(x, y);
-  rabEar(g, 2, -18, e2, k.w2);
+  if (e2 !== null) rabEar(g, 2, -18, e2, k.w2);
   piece(g, k.w, U(E(0, 0, 27, 25), E(17, 8, 14, 12)));
-  rabEar(g, -12, -16, e1, k.w);
+  if (e1 !== null) rabEar(g, -12, -16, e1, k.w);
   piece(g, k.nose, E(29, 5, 3.8, 3.2), 0.4);
-  eye(g, 8, -4, 5.4);
+  if (shut) line(g, '#4A3B3F', 2.4, arc(8, -5, 5, 0.1 * PI, 0.9 * PI));
+  else eye(g, 8, -4, 5.4);
   cheek(g, 2, 10, 8, 5.5);
   smile(g, 22, 13, 3.6);
   g.restore();
@@ -2995,13 +3032,13 @@ export const ANIMALS2 = {
     w: 210,
     h: 190,
     draw: drawSchaap,
-    frames: 5,
+    frames: 7,
     size: 1.2,
-    does: ['stand', 'walk', 'walk', 'puffed', 'shorn']
+    does: ['stand', 'walk', 'walk', 'puffed', 'shorn', 'asleep', 'lying']
   },
-  lam: { w: 160, h: 160, draw: drawLam, frames: 4, size: 0.75, does: ['stand', 'walk', 'walk', 'leap'] },
+  lam: { w: 160, h: 160, draw: drawLam, frames: 6, size: 0.75, does: ['stand', 'walk', 'walk', 'leap', 'asleep', 'lying'] },
   bij: { w: 96, h: 88, draw: drawBij, frames: 2, size: 0.22, does: ['wings up', 'wings down'] },
-  otter: { w: 200, h: 110, draw: drawOtter, frames: 3, size: 0.5, does: ['float', 'tap', 'dive'] },
+  otter: { w: 200, h: 110, draw: drawOtter, frames: 5, size: 0.5, does: ['float', 'tap', 'dive', 'run', 'run'] },
   krab: {
     w: 192,
     h: 140,

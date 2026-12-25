@@ -1,9 +1,9 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#a9c27a;font:14px sans-serif">
 <script type="module">
 import { cutout, paperCanvas } from '../game/cut.js';
-import { hidingMan, PEEKING } from '../game/watchercards.js';
+import { hidingMan } from '../game/watchercards.js';
 import { THINGS } from '../game/things.js';
-const all = [...[0,1,2,3].map(i => [THINGS.vogelaar, i, 'tree']), ...[0,1].map(i => [PEEKING, i, 'heap'])];
+const all = [...[0,1,2,3].map(i => [THINGS.vogelaar, i, 'tree'])];
 for (const k of ['dorp','bos','wei','strand','regenboog','kasteel','sneeuw']) { const s = hidingMan(k); if (s) all.push(...[0,1,2,3].map(i => [s, i, k])); }
 const P = paperCanvas(256, 3);
 for (const [s, i, k] of all) {

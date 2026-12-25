@@ -1,5 +1,5 @@
-// The meadow's farm (Oscar, 2026-12-22): the bottle for everybody, the football, the pens.
-//   ONLY=bottle|ball|pens  SERVE=<port> PORT=<cdp> node cdp.mjs tests/t-paper-farm.mjs
+// The meadow's farm: the football, the pasture (the bottle, the pan, the spoon and the flute: t-wei-farmplay.mjs).
+//   ONLY=ball|pens  SERVE=<port> PORT=<cdp> node cdp.mjs tests/t-paper-farm.mjs
 export default async function (t) {
   const only = process.env.ONLY || 'pens',
     O = [44.15, 1.53],
@@ -29,36 +29,6 @@ export default async function (t) {
     await t.shot('tmp-shots/farm-sheep.png');
     await put(10.0, -10.4);
     await t.shot('tmp-shots/farm-berries.png');
-  }
-  if (only === 'bottle') {
-    const near = JSON.parse(
-      process.env.WHO ||
-        '["kalf","koe","varken","schaap","lam","big","bakker","fluitist","tuinman","erfpauw","erfkip","spits","keeper","boer"]'
-    );
-    for (const n of near) {
-      if ((await toy('fles')).left < 1 || !(await toy('fles')).held) {
-        await put(23.6, -1.4, 1);
-        if ((await toy('fles')).held) {
-          await t.ev(`__p.tap('melkfles')`);
-          await until(`__p.toy('fles').home && __p.toy('fles').left === 4`, 12);
-        }
-        await t.ev(`__p.tap('melkfles')`);
-        if (!(await until(`__p.toy('fles').held`, 8))) {
-          console.log('FAIL no bottle', JSON.stringify(await toy('fles')));
-          continue;
-        }
-      }
-      const at = JSON.parse(await t.ev(`JSON.stringify(__p.posOf('${n}'))`));
-      if (n !== 'kalf') await put(at[0] - O[0] - 1.6, at[1] - O[1] + 0.8, 0.6);
-      await t.ev(`__p.tap('${n}')`);
-      const drank = await until(`__p.toy('fles').drinking === '${n}'`, 14);
-      await t.sleep(1300);
-      await t.shot(`tmp-shots/drink-${n}.png`);
-      ok(
-        drank && (await until(`__p.toy('fles').wet.includes('${n}')`, 8)),
-        `${n} drinks (${JSON.stringify(await toy('fles'))})`
-      );
-    }
   }
   if (only === 'ball') {
     await put(26.7, 4.6);
@@ -97,55 +67,6 @@ export default async function (t) {
     ok(await until(`!__p.toy('voetballen').hers`, 2), 'a tap on a boy: she passes to him');
     const n = (await toy('voetballen')).passes;
     ok(await until(`__p.toy('voetballen').passes > ${n}`, 15), 'and they play on');
-  }
-  if (only === 'milk') {
-    await put(23.9, -2.9, 1);
-    ok(await until(`__p.toy('melk').ready`, 12), 'the cow comes and stands over the pail');
-    await t.ev(`__p.tap('koe')`);
-    ok(await until(`__p.toy('melk').sits`, 8), 'she sits down on the stool');
-    await t.sleep(2500);
-    await t.shot('tmp-shots/milk-sit.png');
-    for (let i = 1; i <= 6; i++) {
-      await t.ev(`__p.tap('koe')`);
-      if (i === 3) {
-        await t.ev(`__p.toyDo('melk', 'freeze')`);
-        await t.sleep(600);
-        await t.shot('tmp-shots/milk-jet.png');
-        await t.ev(`__p.toyDo('melk', 'freeze')`);
-      }
-      ok(await until(`__p.toy('melk').fill === ${i}`, 4), 'pull ' + i);
-      await t.sleep(500);
-    }
-    await t.shot('tmp-shots/milk-full.png');
-    await t.ev(`__p.tap('emmer')`);
-    ok(await until(`__p.toy('melk').held`, 5), 'the full pail in her hands');
-    await t.sleep(1000);
-    await t.shot('tmp-shots/milk-held.png');
-    await put(21.0, -11.6);
-    await t.ev(`__p.tap('bakker')`);
-    ok(await until(`__p.toy('melk').given`, 12), 'the baker has the milk');
-  }
-  if (only === 'berries') {
-    await put(11.2, -8.4, 2);
-    await t.shot('tmp-shots/berry-field.png');
-    for (let i = 0; i < 7; i++) {
-      const b = await toy('aardbeien'),
-        n = b.left.findIndex(l => l > 0);
-      await t.ev(`__p.tap('aardbeiplant${n}')`);
-      ok(await until(`__p.toy('aardbeien').picking`, 14), 'berry ' + (i + 1) + ' of plant ' + n);
-      if (i < 2) {
-        await t.sleep(700);
-        await t.shot(`tmp-shots/berry-pick${i}.png`);
-      }
-      await until(`!__p.toy('aardbeien').picking`, 5);
-    }
-    const b = await toy('aardbeien');
-    ok(b.held && b.n === 6, 'six in the basket on her arm, the seventh eaten: ' + JSON.stringify(b));
-    await t.sleep(500);
-    await t.shot('tmp-shots/berry-full.png');
-    await put(21.0, -11.6);
-    await t.ev(`__p.tap('bakker')`);
-    ok(await until(`__p.toy('aardbeien').given`, 12), 'the baker has the strawberries');
   }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 4)));
 }
