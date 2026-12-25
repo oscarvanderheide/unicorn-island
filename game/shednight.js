@@ -837,6 +837,20 @@ export function shedNight(S, o) {
   let cold = 0;
   const last = [0, 0],
     due = () => (!S.gear.storm || S.gear.storm === 'seen') && o.first() && o.ready();
+  // her sister's steps and how both shiver, drawn one by one before the storm: each made the moment it was first shown, the
+  // picture stood still as she came running
+  const todo = [
+    ...Array.from({ length: 12 }, (_, i) => z => z.prime(i + 1, 'walk')),
+    z => z.prime(0, 'koud', 'front'),
+    () => girl.prime(0, 'koud', 'front')
+  ];
+  let pause = 0;
+  const ahead = dt => {
+    if (!todo.length || (pause -= dt) > 0) return;
+    pause = 0.15;
+    const z = S.zus();
+    if (z) todo.shift()(z);
+  };
   // up on the first ledge: some steps on from where she came up, or when she stands about there a while
   let ledge = 0;
   const onLedge = dt => {
@@ -911,6 +925,7 @@ export function shedNight(S, o) {
       const x = girl.x - OX,
         z = girl.z - OZ;
       if (S.gear.storm) {
+        if (x > 53) ahead(dt);
         if (x > 53 && onLedge(dt)) {
           o.abed.guests(true);
           storm();
