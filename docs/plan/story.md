@@ -659,7 +659,7 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
      always is).
 3. **Beach** (`captain.js`, `treasuremap.js`): before the lighthouse a tap on Captain Ko is a joke (he peers at the lamp
    through his telescope, it blinks, he staggers, his hat flies up). After it, once she has sat in the boat and
-   rowed with empty hands, he blows his horn, waves his map and fires his cannon till she comes. *Ko: the oar under the waves, then the chest*, then the map. With the oar in the boat the star twinkles far out.
+   rowed with empty hands, he blows his horn, waves his map and fires his cannon till she comes. A tap on him or his ship: she walks there and he shows the map at once, no bubbles. With the oar in the boat the star twinkles far out.
    *Girl: the star on the waves.*
 4. **Rings and eruption** (`voyage.js`, `seastar.js`, `starchase.js`): once she sits in the boat with the oar the rings come up out of the
    water, the nearest first (nobody in the boat, or no oar: no rings); the last ones lie in a row east. The star floats ahead through the seven rings, off

@@ -1,9 +1,7 @@
-import { bubbleOver } from './bubble.js';
 import { beachChart } from './beachchart.js';
-import { CHEST } from './beach2.js';
-import { THOUGHTS } from './bubble.js';
 
 // The chart shows a red cross only; on the beach a crescent of shells (beach2.js) lies at that spot.
+// He shows it straight away, without a thought bubble before it.
 export function treasureMap(S, f, chart) {
   let parchment;
   function draw() {
@@ -13,54 +11,36 @@ export function treasureMap(S, f, chart) {
  filter:drop-shadow(0 6px 10px rgba(50,28,10,.45))`;
     return parchment;
   }
-  // (first what she is after, the boat's oar under the waves, then the chest that has what she needs to get at it)
-  const oar = bubbleOver(S, 'ko-roeispaan', THOUGHTS.roeispanen, 0, 1.3),
-    thought = bubbleOver(S, 'ko-schat', CHEST, 0, 1.3);
-  let page, elapsed;
+  let page = null,
+    shown = 0;
   function clear() {
     page?.remove();
     page = null;
-    oar.hide();
-    thought.hide();
-  }
-  function reveal() {
-    oar.hide();
-    thought.hide();
-    page = parchment ??= draw();
-    document.body.append(page);
-    S.gear.treasureMap = true;
-    S.sfx.page();
   }
   const film = {
     look: [0, 0],
     shot: { span: 10, tall: 6, rise: 0.2, ly: 2.1, fx: 1, fz: 1 },
     touch() {
-      if (page) {
+      // (a second quick tap on Captain Ko does not put it away at once)
+      if (page && performance.now() - shown > 450) {
         clear();
         S.stopPlay();
       }
       return true;
     },
     step(dt, inp) {
-      if (page) {
-        if (inp.act || inp.x || inp.y) film.touch();
-        return;
-      }
-      elapsed += dt;
-      const at = S.gear.oars ? 0.75 : 3.4;
-      if (!S.gear.oars && elapsed >= 0.75 && elapsed - dt < 0.75) oar.show(2.4, f, null, -1);
-      if (elapsed >= at && elapsed - dt < at) thought.show(2.5, f, null, -1);
-      oar.step(dt);
-      thought.step(dt);
-      if (elapsed >= at + 2.5) reveal();
+      if (inp.act || inp.x || inp.y) film.touch();
     }
   };
   return {
     start() {
-      elapsed = 0;
       film.look = [f.x, f.z];
+      shown = performance.now();
       S.play(film);
-      if (S.gear.treasureMap) reveal();
+      page = parchment ??= draw();
+      document.body.append(page);
+      S.gear.treasureMap = true;
+      S.sfx.page();
     },
     step() {
       if (S.playing() !== film && page) clear();

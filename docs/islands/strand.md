@@ -35,7 +35,7 @@ Bubble = what is in the thought bubble.
    through this picture. If she finds the boat before the lighthouse: *the blinking lighthouse.*
 5. **Captain Ko** only jokes at first. Once she has tried the boat he blows his horn, waves a sheet with a red cross and lets his
    cannon bang. No film: she walks back herself, and the picture on the jetty is wide enough to show him all the way.
-   *Bubbles, Ko: the oar under the waves, then the chest.* He shows his map: a red cross between the parasol and the sandcastle.
+   A tap on him or anywhere on his ship: she walks up to it and he shows his map straight away, no bubbles. On it a red cross between the parasol and the sandcastle.
 6. **Dig for the treasure.** The shells lie between the red parasol's camp and the sandcastle. Without the spade a tap on
    them only makes her think of it: fetching it is her own doing. With it, one tap, one hole. The chest holds the snorkel.
 7. **The dive** in the ring of bubbles, out in the quiet east of the bay. A large oyster sleeps on the bottom, a crab napping on its lid. A tap: it
@@ -81,7 +81,7 @@ been written down yet.
 | The big dune | The dune crossing that hides the beach. No keeper needed | **Climb**, on the far side: from the jetty's west end one stair south in a hollow between two shoulders of sand, to the first top. **Crossing**: boards east to the lookout, the stair down onto the beach; rope rails, marram grass | the first top: nothing but open sea and gulls. The beach comes after |
 | The grass mound | **No clear shape**: a low green lawn with an edge, on dry sand. No keeper | **Kite**, grass, on the upper step: the kite (red and yellow, a tail of bows), two palms, two treads and a plank side path | flying the kite |
 | The bar and the crossing | A beach bar on the boardwalk. Two dancers in flowered shirts, the ice cream seller | **Bar**, sand: the dancers in front, lamps, two palms to its west, the guitarist under the nearer one, a plank floor to dance on. **Ice cream cart**, on the boardwalk's south side between the dune and the way to the water | dancing |
-| The ship and the lighthouse | A rocky point with a lighthouse, and an old ship run aground, with open sand between them. Captain Ko lives in the ship | **Ship**, against a low ridge of sand: Ko at the wheel, the cannon, three palms behind. A tap on the hull or sail takes her before it, never round behind. **Lighthouse**, its own flat rock, on the north-east point. **East jetty**, the boardwalk's end: the boat, and a branch to Ko's landing | the sand before the ship, so that it towers over her; climbing aboard, the boat |
+| The ship and the lighthouse | A rocky point with a lighthouse, and an old ship run aground, with open sand between them. Captain Ko lives in the ship | **Ship**, against a low ridge of sand: Ko at the wheel, the cannon, three palms behind. A tap on the hull or sail takes her before it, never round behind (and shows the map until she has the snorkel). **Lighthouse**, its own flat rock, on the north-east point. **East jetty**, the boardwalk's end: the boat, and a branch to Ko's landing | the sand before the ship, so that it towers over her; climbing aboard, the boat |
 | Family camp, below the dune | A family's corner of the beach, out of the wind. The father keeps it, dozing on his towel with one foot bare until she brings him his sock | **Red parasol**, dry sand at the dune's foot: the bench, the striped towel with small sandals and the cool box (a tap: its lid lifts), the bucket game and its gull. | the sandpipers' stretch of shore |
 | Digging place | Where a small child digs, just above the slope. The toddler keeps it: pats, pours, claps when the castle is finished or jumped flat (`beachkit.js`) | **Sandcastle**, one small tower standing: bucket and spade, the turtle with its small captain crab, the crab. The treasure (red cross) lies between it and the camp | digging |
 | Swimmers' towels | Where the child in the ring and the snorkel boy left their things | **Lifeguard** on her chair, and behind her the **green parasol** with two towels, beside it the birdwatcher as a second parasol with a towel in his shade, the ring child's sandals and the snorkel boy's flippers beside them. The bay gull sits on this parasol while it has the whistle | the frisbee, between the towels and the way to the water; behind it the **sunbather**, alone on the open sand with room round her, who shuffles 2 m along her own strip (keep it free) |
@@ -97,7 +97,7 @@ raft (`raft.js`), Ko's landing in place of the pier, the bent boardwalk without 
 `t-paper-lagoon`. The plan, and what of it is still to come: [strand-sand-plan.md](strand-sand-plan.md). Where the inventory below
 still speaks of the pier, the stepped shore or the square, it describes the earlier beach.
 
-**2026-12-21** Captain Ko thinks of the chest and shows a chart. Tap him again to see it until the snorkel is found.
+**2026-12-21** Captain Ko shows a chart. Tap him or his ship again to see it until the snorkel is found.
 The chart has only a red cross, between the parasol and the castle: no trail and no shells. On the sand five
 shells at (-8.45, 3.0) mark the spot. Digging there works independently, and a tap on the spot
 empty-handed makes her think of the spade. Other holes still give ordinary finds.

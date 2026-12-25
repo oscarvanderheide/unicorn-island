@@ -224,7 +224,22 @@ export const KAPITEIN = {
         // (an old sheet with a red cross on it, held up by its lower edge)
         const a = f === 8 ? 0.22 : -0.14,
           at = (u, v) => [x + u * Math.cos(a) - v * Math.sin(a), y - 30 + u * Math.sin(a) + v * Math.cos(a)];
-        piece(g, '#EBD3A0', P([at(-34, -22), at(-10, -25), at(12, -21), at(34, -24), at(32, 0), at(35, 23), at(6, 20), at(-34, 24), at(-31, 2)]), 0.7);
+        piece(
+          g,
+          '#EBD3A0',
+          P([
+            at(-34, -22),
+            at(-10, -25),
+            at(12, -21),
+            at(34, -24),
+            at(32, 0),
+            at(35, 23),
+            at(6, 20),
+            at(-34, 24),
+            at(-31, 2)
+          ]),
+          0.7
+        );
         line(g, RED, 6, [at(-9, -9), at(9, 9)]);
         line(g, RED, 6, [at(9, -9), at(-9, 9)]);
       }
@@ -640,13 +655,23 @@ export function captain(S, x, y, z, chart) {
   bank.rotation.y = -0.12;
   S.root.add(bank); // (on the sand itself, not tilted with the ship: its foot stays under the sand)
   for (let k = 0; k < 5; k++) S.solid({ x: x - 1.8 + k * 0.95, z, r: 0.78 });
-  // a tap on the ship takes her before it, on our side: walking to the spot under the finger led her round behind it
+  // a tap on the ship takes her before it, on our side: walking to the spot under the finger led her round behind it. While
+  // she still needs his map, he shows it as she gets there, wherever on the ship or on him the finger came down
   const before = hit => {
     if (S.playing()) return;
-    const [wx, wz] = S.at([x, z]);
-    S.walkThen(Math.max(wx - 1.8, Math.min(wx + 2.0, hit?.point?.x ?? wx)), wz + 1.7, () => {}, 0.2);
+    const [wx, wz] = S.at([x, z]),
+      shows = mapWanted();
+    // (near enough will do for the map: a companion on the very spot must not keep it from her)
+    S.walkThen(
+      Math.max(wx - 1.8, Math.min(wx + 2.0, hit?.point?.x ?? wx)),
+      wz + 1.7,
+      () => {
+        if (shows && mapWanted() && !S.playing()) map.start();
+      },
+      shows ? 1.6 : 0.2
+    );
   };
-  for (const m of [far, near, sail, bank]) S.tap(m, before);
+  for (const m of [far, near, sail, bank]) S.tap(m, before, m === near ? 'koschip' : undefined);
   // the sand round the hull where it got stuck: a low paper patch
   S.root.add(slab(blob(x + 0.1, z + 0.15, 2.9, 1.05, 913, 36, 0.06), y + 0.015, 0.02, paper('#E8CF98'), whiteEdge));
 
@@ -684,8 +709,10 @@ export function captain(S, x, y, z, chart) {
     rest = 5,
     fire = () => {};
   const puzzled = () => S.gear.star === 'sent' && S.quest.stage === 'baby',
-    calling = () => S.gear.star === 'seen' && !!S.gear.boatTry && !S.gear.snorkel && !S.gear.treasureMap && S.where() === 'strand';
-  f.onTap = () => {
+    calling = () =>
+      S.gear.star === 'seen' && !!S.gear.boatTry && !S.gear.snorkel && !S.gear.treasureMap && S.where() === 'strand';
+  const mapWanted = () => !puzzled() && !S.gear.snorkel;
+  f.onTap = hit => {
     if (puzzled()) {
       if (act) return;
       act = 'peek';
@@ -693,7 +720,7 @@ export function captain(S, x, y, z, chart) {
       sfx.click();
       return;
     }
-    if (!S.gear.snorkel) map.start();
+    if (mapWanted()) return before(hit);
     if (act) return;
     act = ACTS[next++ % ACTS.length];
     t = 0;
@@ -713,7 +740,8 @@ export function captain(S, x, y, z, chart) {
     wheel.add(hb);
     S.tap(
       wheel,
-      () => {
+      hit => {
+        if (calling()) return before(hit);
         if (spin > 0.3) return;
         spin = 2.2;
         spins++;
@@ -732,28 +760,25 @@ export function captain(S, x, y, z, chart) {
     hb.position.set(0.3, 0.25, 0);
     cannon.add(hb);
     fire = () => {
-        if (bursts.length) return;
-        booms++;
-        sfx.boom ? sfx.boom() : sfx.thud();
-        const v = new THREE.Vector3(0.7, 0.37, 0);
-        cannon.localToWorld(v);
-        S.confetti(
-          v.x,
-          v.y,
-          v.z,
-          ['#F4A6C4', '#F2C65C', '#9ED9CF', '#BBA6EA', '#FBF5EA', '#E98F8F'],
-          60,
-          S.starGeo,
-          6.5
-        );
-        cannon.position.x -= 0.12;
-        bursts.push({ t: 0 });
-        rockT = Math.max(rockT, 0.8);
-        for (const q of [girl, S.uni]) if (!q.away && Math.hypot(q.x - v.x, q.z - v.z) < 6) q.hopV = 3;
-      };
-    S.tap(cannon, () => fire(), 'kanon');
+      if (bursts.length) return;
+      booms++;
+      sfx.boom ? sfx.boom() : sfx.thud();
+      const v = new THREE.Vector3(0.7, 0.37, 0);
+      cannon.localToWorld(v);
+      S.confetti(v.x, v.y, v.z, ['#F4A6C4', '#F2C65C', '#9ED9CF', '#BBA6EA', '#FBF5EA', '#E98F8F'], 60, S.starGeo, 6.5);
+      cannon.position.x -= 0.12;
+      bursts.push({ t: 0 });
+      rockT = Math.max(rockT, 0.8);
+      for (const q of [girl, S.uni]) if (!q.away && Math.hypot(q.x - v.x, q.z - v.z) < 6) q.hopV = 3;
+    };
+    S.tap(cannon, hit => (calling() ? before(hit) : fire()), 'kanon');
   }
-  const spots = { kapitein: null, stuurwiel: [x - 1.9, y + 1.75, z - 0.1], kanon: [x + 1.75, y + 1.0, z] };
+  const spots = {
+    kapitein: null,
+    koschip: [x + 0.4, y + 0.45, z + 0.3],
+    stuurwiel: [x - 1.9, y + 1.75, z - 0.1],
+    kanon: [x + 1.75, y + 1.0, z]
+  };
   return {
     f,
     spots,

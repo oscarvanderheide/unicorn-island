@@ -2,6 +2,7 @@
 //   PART=star   from the lighthouse's door: up, the star found, a boat thought of, down, to the boat, no oar (boat.js `gag`),
 //               Captain Ko calls, back to him, his map
 //   PART=sail   the oar in the boat: off, through the seven rings by taps on the water, the last ones going east, the film
+//   PART=ko     from the boat without an oar to Captain Ko's open map, by real taps (WHO=anna|fenna, TAP=ko|schip: him or his hull)
 export default async function (t) {
   const part = process.env.PART || 'star';
   const until = async (fn, secs = 60) => {
@@ -62,6 +63,42 @@ export default async function (t) {
     await t.ev(`__p.tap('kapitein')`);
     ok(await until(async () => (await toy('kapitein')).map), 'he shows his map');
     ok(!(await toy('kapitein')).calling, 'and calls no more');
+  }
+
+  if (part === 'ko') {
+    const who = process.env.WHO || 'anna',
+      on = process.env.TAP || 'ko',
+      pic = n => shot(`${who}-${on}-${n}`);
+    await point('The beach: the star seen, the boat without an oar');
+    if ((await t.ev('__p.who().girl')) !== who) await t.ev('__p.swap()');
+    await t.sleep(2500);
+    ok((await t.ev('__p.who().girl')) === who, who + ' plays');
+    const [x, z] = (await toy('boot')).stands[0];
+    await t.ev(`__p.walkTo(${x}, ${z})`);
+    ok(await until(async () => (await toy('boot')).mode === 'try'), 'she hops in the boat');
+    ok(await until(async () => !(await toy('boot')).mode, 40), 'and out again, no oar');
+    ok(await until(async () => (await toy('kapitein')).calls > 0, 20), 'Captain Ko calls');
+    await pic('calls');
+    const from = (await t.ev('__p.info()')).girl,
+      ko = await t.ev(`__p.places('strand').captain`),
+      at = on === 'ko' ? await t.ev(`__p.screen('kapitein')`) : await t.ev(`__p.screen('koschip')`);
+    await t.click(...at);
+    ok(
+      await until(async () => {
+        return (await toy('kapitein')).map;
+      }, 25),
+      'one tap: she walks there and the map is open'
+    );
+    const to = (await t.ev('__p.info()')).girl;
+    console.log('tap at', JSON.stringify(at), 'walked', JSON.stringify([from, to]), 'his place', JSON.stringify(ko));
+    ok(Math.hypot(to[0] - ko[0], to[1] - ko[1]) < 4, 'she stands before his ship');
+    await t.sleep(1500);
+    await pic('map');
+    await t.click(375, 160);
+    ok(await until(async () => !(await toy('kapitein')).map && !(await t.ev('__p.info().playing')), 6), 'a tap puts it away');
+    console.log('after', JSON.stringify([(await toy('kapitein')).map, await t.ev('__p.info().playing')]));
+    ok(!(await toy('kapitein')).calling, 'and he calls no more');
+    console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 3)));
   }
 
   if (part === 'sail') {
