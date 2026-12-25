@@ -1236,7 +1236,7 @@ export default {
       mudSteps = prints(S, {
         on: () => true,
         muddy: { in: (x, z) => inPoly(wallow, x, z), steps: 13 },
-        col: '#63503d',
+        col: '#4a3626',
         ground: '#b3b95f',
         lift: 0.02,
         life: 45

@@ -134,12 +134,12 @@ export default async function (t) {
   if (only === 'mud') {
     await put(33.0, -6.6);
     ok(await walk(35.0, -6.6), 'into the mud');
-    await walk(35.9, -6.7);
-    await t.sleep(2500);
-    ok(await walk(31.2, -7.0), 'and out of it');
+    await walk(35.0, -4.7);
+    ok(await walk(30.9, -5.2), 'and out of it');
     await t.sleep(900);
     const q = await t.ev(`__p.dbg.set.toys.modderstappen.list()`);
     console.log('prints', q.length, JSON.stringify(await toy('modderstappen')), 'dry', q.map(p => +p.dry.toFixed(2)).join(' '));
+    await shot('mud-prints');
     // (the unicorn plays with the animals here and goes its own way: it is walked through by hand, between two frames)
     await t.ev(`(() => {
       const u = __p.dbg.figures.find(f => f.name === 'unicorn'), was = [u.x, u.z, u.walking, u.hop, u.lift], m = __p.dbg.set.toys.modderstappen;
@@ -150,7 +150,6 @@ export default async function (t) {
     const hooves = (await toy('modderstappen')).hooves;
     ok(hooves === 13, 'the unicorn leaves its own, thirteen: ' + hooves);
     ok(q.length > 6 && q.some(p => p.dry > 0.5), 'prints that get fainter');
-    await shot('mud-prints');
   }
   if (only === 'row') {
     const back = async what => {

@@ -931,7 +931,8 @@ export function prints(S, o) {
         }
         const d = Math.hypot(x - was.x, z - was.z),
           uni = f === S.uni,
-          stride = uni ? 0.22 : deep ? 0.3 : 0.27;
+          // (muddy prints are larger, so they lie further apart)
+          stride = o.muddy ? (uni ? 0.29 : 0.36) : uni ? 0.22 : deep ? 0.3 : 0.27;
         if (d > 1.5) {
           last.set(f, { x, z, n: 0 });
           continue;
@@ -939,7 +940,7 @@ export function prints(S, o) {
         if (d < stride) continue;
         const a = Math.atan2(x - was.x, z - was.z),
           side = was.n % 2 ? 1 : -1,
-          w = uni ? 0.09 : 0.065;
+          w = uni ? 0.09 : o.muddy ? 0.09 : 0.065;
         was.x = x;
         was.z = z;
         was.n++;
@@ -979,11 +980,13 @@ export function prints(S, o) {
         im.count = list.length;
         list.forEach((p, i) => {
           const old = Math.max(0, (p.age - life * 0.6) / (life * 0.4)),
-            fade = old + (1 - old) * p.dry * 0.75;
+            // (the first half stays nearly as dark as the mud, only the last few go pale)
+            worn = p.dry ** 3,
+            fade = old + (1 - old) * worn * 0.75;
           o3.position.set(p.x, p.y, p.z);
           o3.rotation.set(0, p.a, 0);
           // (mud goes by wearing away as well: not all the ground it lies on has one colour)
-          o3.scale.setScalar((deep ? 1.7 : 1.35) * (o.muddy ? Math.max(0.01, 1.25 - p.dry * 0.4) * (1 - old) : 1));
+          o3.scale.setScalar((deep ? 1.7 : 1.35) * (o.muddy ? Math.max(0.01, 1.75 - worn * 0.6) * (1 - old) : 1));
           o3.updateMatrix();
           im.setMatrixAt(i, o3.matrix);
           c.copy(p.color).lerp(ground, fade);
