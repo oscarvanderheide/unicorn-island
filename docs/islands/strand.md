@@ -101,7 +101,8 @@ a lily to the north and no letters. The red cross is its only strong colour. Nev
 a cartoon. It is framed on the island, to scale: only the last planks of the way in, landmarks in their own order of size.
 Look at it: `tests/t-strand-chart.mjs`.
 The bucket gull arrives when the witch asks for the other feathers after Candy Island. The lagoon reaches farther
-east and south. At the striped bar north of the square, tap either dancer for music. A tap on the bar or its glass: she
+east and south. At the striped bar north of the square, the guitarist plays for them; each dancer has a joke of their own
+when tapped. A tap on the bar or its glass: she
 walks up, drinks a glass and puts it back.
 
 **2026-12-22** The jetty is a third shorter, and the north-east shore runs out further so ship and lighthouse have air (`strandLand()`, "wider to the east").
