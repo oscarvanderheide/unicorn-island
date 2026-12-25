@@ -49,6 +49,7 @@ export const TASTE = {
   // the meadow
   kalf: { loves: ['wortel', 'appel', 'mais'] },
   ezeltje: { loves: ['wortel', 'appel'], act: 'gobble' },
+  ezelveulen: { loves: ['wortel', 'appel'], act: 'twirl' },
   geit: { loves: ['sok', 'laars'], act: 'gobble' },
   naaap: { loves: ['appel'], act: 'hearts' },
   slingeraap: { loves: ['appel'], act: 'hearts' },
@@ -143,7 +144,7 @@ const KIND = {
     'pinguin',
     'pinguinkuiken'
   ],
-  graze: ['koe', 'kalf', 'geit', 'schaap', 'lam', 'alpaca', 'hert', 'rendier', 'veulen', 'varken', 'zwijn'],
+  graze: ['koe', 'kalf', 'geit', 'schaap', 'lam', 'alpaca', 'hert', 'rendier', 'veulen', 'varken', 'zwijn', 'ezeltje', 'ezelveulen'],
   nibble: [
     'konijn',
     'eekhoorn',

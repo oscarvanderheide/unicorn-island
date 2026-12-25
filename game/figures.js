@@ -357,6 +357,18 @@ const leaning = (k, rub) => ({
   tail: [40, 118 - k * 9, k * 0.25],
   head: [139 + k, 104 + k * 5 + (rub ? 5 : 0), -0.06 - k * 0.07 + (rub ? 0.09 : 0), 'shut']
 });
+// (the last 1 of `head`: mirrored, so that lying on her back her crown is away from her feet and her nose to the sky)
+const onBack = w => ({
+  body: [84, 158, w * 0.05],
+  legs: [
+    [62, 140, 58 - w * 11, 104],
+    [76, 138, 80 + w * 11, 102],
+    [106, 140, 108 - w * 11, 104],
+    [116, 142, 128 + w * 11, 108]
+  ],
+  tail: [46, 150, 1.0],
+  head: [122, 160, Math.PI - 1.05 + w * 0.06, 'shut', -1]
+});
 const BABY_POSES = {
   lean1: leaning(1),
   rub1: leaning(1, true),
@@ -415,7 +427,22 @@ const BABY_POSES = {
   tip3: tips(lift(0, 84, 164), [141, 94, 0.04, 'open']),
   tip4: tips(TIPS, [141, 97, 0.08, 'open']),
   // did that make a noise? one hoof in the air
-  freeze: tips(lift(2, 140, 160), [139, 92, -0.08, 'wide'])
+  freeze: tips(lift(2, 140, 160), [139, 92, -0.08, 'wide']),
+  // with the donkey's foal (foal.js): both hind legs out behind her
+  kick: {
+    body: [104, 132, 0.4],
+    legs: [
+      [70, 118, 22, 106],
+      [82, 110, 30, 82],
+      [130, 156, 134, 187],
+      [142, 152, 150, 183]
+    ],
+    tail: [54, 92, 1.0],
+    head: [146, 128, 0.12, 'shut']
+  },
+  // and on her back in the grass, her hooves in the air
+  back: onBack(1),
+  back2: onBack(-1)
 };
 const POSE_LIST = Object.values(BABY_POSES);
 export const POSE_NAMES = Object.keys(BABY_POSES);
@@ -424,12 +451,12 @@ export const babyPose = name => 1 + WALK + Object.keys(BABY_POSES).indexOf(name)
 /** where a point of the standing baby's head is in drawing f */
 export const babyHeadPoint = (px, py, f) => {
   const p = POSE_LIST[f - 1 - WALK];
-  return p ? headPoint(px, py, ...p.head.slice(0, 3)) : [px, py];
+  return p ? headPoint(px, py, ...p.head.slice(0, 3), p.head[4]) : [px, py];
 };
 function drawBabyPose(g, p, wing, u, crowned, starred, scarfed) {
   const [bx, by, br] = p.body,
     [nh, fh, nf, ff] = p.legs,
-    [hx, hy, hr, look] = p.head,
+    [hx, hy, hr, look, mirror = 1] = p.head,
     on = p.tip
       ? (l, far) => {
           // (stretched thin, on the point of the hoof)
@@ -439,10 +466,11 @@ function drawBabyPose(g, p, wing, u, crowned, starred, scarfed) {
           piece(g, far ? u.hoof2 : u.hoof, E(X - Math.cos(a) * 3, Y - Math.sin(a) * 3, 9.5, 7.5, a));
         }
       : (l, far) => leg(g, u, ...l, far),
-    turned = (x, y, a, x0, y0, draw) => {
+    turned = (x, y, a, x0, y0, draw, flip = 1) => {
       g.save();
       g.translate(x, y);
       g.rotate(a);
+      g.scale(flip, 1);
       g.translate(-x0, -y0);
       draw();
       g.restore();
@@ -459,7 +487,7 @@ function drawBabyPose(g, p, wing, u, crowned, starred, scarfed) {
   });
   // (what is round her neck goes with her head, half as far turned)
   if (scarfed || starred)
-    turned(hx, hy, hr * 0.5, 140, 108, () => {
+    turned(hx, hy, mirror < 0 ? 0 : hr * 0.5, 140, 108, () => {
       if (scarfed)
         scarfOn(
           g,
@@ -484,7 +512,7 @@ function drawBabyPose(g, p, wing, u, crowned, starred, scarfed) {
         );
       if (starred) starOn(g, hy > 124 ? 138 : 152, hy > 124 ? 134 : 148, hy > 124 ? 14 : 26, hy > 124 ? 20 : 14, 124);
     });
-  turned(hx, hy, hr, 140, 108, () => babyHead(g, u, crowned, look));
+  turned(hx, hy, hr, 140, 108, () => babyHead(g, u, crowned, look), mirror);
 }
 /** the baby: round and chubby, no neck, a little horn */
 export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow, starred = starNow, scarfed = scarfNow) {

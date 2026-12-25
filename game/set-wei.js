@@ -66,6 +66,7 @@ import { shed, SHED_HALF } from './shed.js';
 import { sprinkler } from './sprinkler.js';
 import { bedtime } from './bedtime.js';
 import { donkey } from './donkey.js';
+import { foal } from './foal.js';
 import { penGames } from './pengames.js';
 import { shedNight } from './shednight.js';
 import { barn, henHouse, yardFence } from './farmstead.js';
@@ -1162,7 +1163,13 @@ export default {
     // the farm's donkey, by the big round bale between the way to the beach and the rabbits' hill (donkey.js; the bale is
     // hide and seek's, which comes when the set is built)
     const ezel = donkey(S, {
-      bale: () => S.myFigures().find(f => f.roll && f.seeking && Math.hypot(f.x - 67.0, f.z - 6.9) < 1)
+      bale: () => S.myFigures().find(f => f.roll && f.seeking && Math.hypot(f.x - 67.0, f.z - 6.9) < 1),
+      busy: () => ezelkind.playing()
+    });
+    // and its foal, in the grass before it, who plays with her baby unicorn (foal.js)
+    const ezelkind = foal(S, {
+      mother: ezel,
+      may: () => S.eve() < 0.4 && !pen.state().mode && !calfBottle.state().held && !stormNight?.dark()
     });
     const found = 0; // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
     const folk = {
@@ -1655,6 +1662,7 @@ export default {
         ['calf', field.kalf.f, () => S.sfx.calf()],
         ['pig', field.piglet.f, () => S.sfx.oink()],
         ['donkey', ezel.f, () => S.sfx.heehaw()],
+        ['foal', ezelkind.f, () => S.sfx.heehee()],
         ['peacock', pauw.f, () => S.sfx.peep()],
         ['hen', field.erfkip.f, () => S.sfx.cluck()],
         ['hen2', field.erfkip2.f, () => S.sfx.cluck()]
@@ -1684,7 +1692,7 @@ export default {
         !q.joke?.state?.().phase &&
         !calfBottle.still(q.f) &&
         inPoly(PASTURE, q.f.x - S.at([0, 0])[0], q.f.z - S.at([0, 0])[1]),
-      may: () => home() && S.eve() < 0.4 && !calfBottle.state().held && !stormNight?.dark()
+      may: () => home() && !ezelkind.playing() && S.eve() < 0.4 && !calfBottle.state().held && !stormNight?.dark()
     });
     const home = () => eweGap.state().phase === 'home',
       abed = bedtime(
@@ -2299,6 +2307,7 @@ export default {
         bake.step(e);
         feast.step(e);
         if (!calfBottle.still(ezel.f) && !feast.has(ezel.f)) ezel.step(e);
+        if (!calfBottle.still(ezelkind.f) && !feast.has(ezelkind.f)) ezelkind.step(e);
         tramp.step(e);
         for (const q of Object.values(field))
           if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q) && !pen.has(q) && !feast.has(q.f)) q.step(e);
@@ -2367,6 +2376,7 @@ export default {
         bakkerij: bake,
         picknick: feast,
         ezeltje: ezel,
+        ezelveulen: ezelkind,
         trampoline: tramp,
         vlieger: theKite,
         ballon: theBalloon,

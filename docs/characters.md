@@ -104,6 +104,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | swinger (slingeraap) | on a vine over the chasm, a real pendulum: a tap pushes it, most in the middle of the swing; high enough it lets go, rolls over in the air, lands on the goat's side, and jumps for the vine when it comes back | own |
 | monkey mother (moederaap) | goes through her little one's fur. A tap when she is on that ledge: goes through the girl's hair and finds a leaf (eats it), a flower (behind her ear), a whole banana (home, half for the little one). The girl elsewhere: finds something in the fur and eats it | own |
 | donkey (ezeltje) | kicks its round bale at the rabbits' hill: nearly up and back against its own bottom; over the top, and it fetches it; a miss, and it sits down (`donkey.js`) | own |
+| its foal (ezelveulen) | kicks like its mother and lands flat on its chin; tears round her; drinks. With the baby unicorn: they kick the bale over the hill together, roll on their backs, and nose each other off the rabbits' hill (`foal.js`) | own |
 | little monkey (aapkind) | wants up the rock: slips from the second knob onto its bottom, then from the fourth; the third time, and ever after, all the way up, waves, climbs down | own |
 | peacock (erfpauw) | opens its fan; the next tap it rattles and turns right round, fluffy behind first | own |
 | sheep schaap, schaap2 | wool flies off, shorn | own ⧉ |

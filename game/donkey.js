@@ -5,31 +5,30 @@
 //   2  harder: over the top and down the far side. It trots after it, noses it up the hill, and it rolls home by itself
 //   3  hardest of all: it misses, and sits down on its bottom. Then the bale rolls against it, all by itself
 // She may push the bale about as well: then the donkey first brings it back. In a game of hide and seek it only brays, and in the
-// evening it sleeps standing up.
+// evening it sleeps standing up. Its foal, and what the two do for each other: foal.js.
 import { E, S as Sh, C, U, piece, ink, line, eye } from './cut.js';
 import { HILL } from './bunnyhill.js';
 
 const PI = Math.PI,
-  FUR = '#A89C97',
-  FUR2 = '#8F837F',
-  PALE = '#F1E8DA',
-  MANE = '#5C4C48',
-  HOOF = '#4B3D3D',
   DARK = '#33262E',
   MOUTH = '#8a4a52',
   STRAW = '#E3C461';
+/** its colours; the foal has its own (foal.js) */
+const GREY = { fur: '#ABA09C', fur2: '#8F837F', pale: '#F6EEE2', mane: '#5C4C48', hoof: '#4B3D3D', nose: '#8d7a76' };
 const arc = (x, y, r, a, b) =>
   Array.from({ length: 9 }, (_, i) => [
     x + Math.cos(a + ((b - a) * i) / 8) * r,
     y + Math.sin(a + ((b - a) * i) / 8) * r
   ]);
 
-/** ears: 0 up, 1 back (it kicks, it brays), 2 hanging out sideways */
-function head(g, x, y, rot, { ears = 0, shut = false, mouth = 'smile', flip = false } = {}) {
+/** A donkey's head, its middle at (x, y), `k` times as big. ears: [far, near], how far each is turned (0 straight up);
+ *  look: open, shut, wide; mouth: smile, oh, bray, chew; flip: it looks the other way */
+export function donkeyHead(g, u, x, y, rot, k, { ears = [0.3, -0.24], look = 'open', mouth = 'smile', flip = false } = {}) {
   g.save();
   g.translate(x, y);
   if (flip) g.scale(-1, 1);
   g.rotate(rot);
+  g.scale(k, k);
   const ear = (ex, ey, a, col) => {
     g.save();
     g.translate(ex, ey);
@@ -38,156 +37,154 @@ function head(g, x, y, rot, { ears = 0, shut = false, mouth = 'smile', flip = fa
       g,
       col,
       Sh([
-        [-7, 4],
-        [-12, -24],
-        [-6, -50],
-        [0, -57],
-        [6, -50],
-        [11, -24],
-        [7, 4]
+        [-8, 6],
+        [-16, -20],
+        [-13, -44],
+        [0, -58],
+        [13, -44],
+        [16, -20],
+        [8, 6]
       ])
     );
-    ink(g, '#E8BFC0', E(0, -26, 4.5, 18));
+    ink(g, '#EFC3C6', E(0, -24, 7, 18));
     g.restore();
   };
-  const a = [
-    [0.22, -0.16],
-    [-0.95, -1.2],
-    [1.9, -1.9]
-  ][ears];
-  ear(4, -20, a[0], FUR2);
-  piece(g, FUR, U(E(0, 0, 29, 27), E(16, 8, 24, 19)));
-  piece(g, PALE, E(28, 14, 19, 15.5, 0.15), 0.5);
-  ear(-13, -19, a[1], FUR);
-  // a tuft between the ears
-  piece(g, MANE, U(E(-4, -26, 9, 7), E(5, -23, 7, 6)), 0.5);
-  if (shut) line(g, DARK, 2.6, arc(8, -5, 6, 0.15 * PI, 0.85 * PI));
+  ear(7, -20, ears[0], u.fur2);
+  piece(g, u.fur, U(E(0, 0, 32, 30), E(15, 9, 25, 21)));
+  // the pale nose, and the pale ring every donkey has round its eye
+  piece(g, u.pale, E(25, 15, 22, 17, 0.12), 0.5);
+  ink(g, u.pale, E(8, -5, 12.5, 12.5));
+  ear(-13, -20, ears[1], u.fur);
+  // its fringe, over its forehead
+  piece(g, u.mane, U(E(-9, -29, 9, 8), E(1, -27, 10, 9), E(9, -21, 7, 7)), 0.5);
+  if (look === 'shut') line(g, DARK, 3, arc(9, -6, 7, 0.12 * PI, 0.88 * PI));
   else {
-    ink(g, PALE, E(8, -4, 10, 10));
-    eye(g, 9, -4, 5.6);
+    eye(g, 9, -5, look === 'wide' ? 9 : 7.4);
+    ink(g, '#fff', E(6.4, -1.4, 1.7, 1.7));
   }
-  ink(g, 'rgba(240,120,150,.35)', E(-3, 11, 7, 5));
-  ink(g, '#9C8A84', E(37, 9, 2.6, 2.2));
-  if (mouth === 'smile') line(g, MOUTH, 2.2, arc(29, 18, 6, 0.15 * PI, 0.8 * PI));
-  if (mouth === 'oh') ink(g, MOUTH, E(31, 21, 4.5, 5));
+  ink(g, 'rgba(240,120,150,.42)', E(-4, 12, 8.5, 6));
+  ink(g, u.nose, U(E(38, 9, 2.8, 2.3), E(30, 7.5, 2.4, 2)));
+  if (mouth === 'smile') line(g, MOUTH, 2.4, arc(27, 17, 7, 0.12 * PI, 0.85 * PI));
+  if (mouth === 'oh') ink(g, MOUTH, E(30, 22, 4.5, 5));
   if (mouth === 'bray') {
-    ink(g, MOUTH, E(29, 21, 11, 7));
-    ink(g, '#FCF8F1', E(29, 16.5, 7, 2.2));
+    ink(g, MOUTH, E(27, 22, 12, 8));
+    ink(g, '#FCF8F1', E(27, 16.8, 7, 2.2));
   }
   if (mouth === 'chew') {
-    line(g, MOUTH, 2.2, arc(29, 18, 6, 0.1 * PI, 0.6 * PI));
+    line(g, MOUTH, 2.4, arc(27, 18, 6, 0.1 * PI, 0.6 * PI));
     for (const [dx, dy] of [
-      [16, 2],
-      [18, 10],
-      [12, 16]
+      [16, 0],
+      [18, 8],
+      [12, 14]
     ])
-      piece(g, STRAW, C(38, 20, 38 + dx, 20 + dy, 1.8), 0.3);
+      piece(g, STRAW, C(36, 21, 36 + dx, 21 + dy, 1.8), 0.3);
   }
   g.restore();
 }
+/** a short leg with its hoof, from (x, y) to where the hoof stands */
+export function donkeyLeg(g, u, x, y, x2, y2, far, r = 13) {
+  const a = Math.atan2(y2 - y, x2 - x),
+    c = Math.cos(a),
+    s = Math.sin(a);
+  piece(g, far ? u.fur2 : u.fur, C(x, y, x2 - c * 6, y2 - s * 6, r, r * 0.82));
+  piece(g, u.hoof, C(x2 - c * 2, y2 - s * 2, x2 + c * 2, y2 + s * 2, r * 0.86, r * 0.92), 0.4);
+}
 
-function draw(g, f) {
-  const sw = f === 1 ? 1 : f === 2 ? -1 : 0,
-    kick = f === 5,
-    sits = f === 6;
-  const leg = (x, y, x2, y2, col) => {
-    piece(g, col, C(x, y, x2, y2, 11, 8.5));
-    const a = Math.atan2(y2 - y, x2 - x);
-    piece(
-      g,
-      HOOF,
-      C(x2 + Math.cos(a) * 3, y2 + Math.sin(a) * 3, x2 + Math.cos(a) * 9, y2 + Math.sin(a) * 9, 9, 9.5),
-      0.4
-    );
-  };
+const EARS = { up: [0.3, -0.24], back: [-0.8, -1.1], out: [1.75, -1.8] };
+function pose(g, f) {
+  const u = GREY,
+    sw = f === 1 ? 1 : f === 2 ? -1 : 0,
+    leg = (x, y, x2, y2, far = false) => donkeyLeg(g, u, x, y, x2, y2, far),
+    head = (x, y, rot, o) => donkeyHead(g, u, x, y, rot, 1.24, o);
   const tail = (x, y, x2, y2) => {
-    piece(g, FUR2, C(x, y, x2, y2, 4), 0.4);
-    piece(g, MANE, E(x2, y2 + 6, 7, 12, 0.2), 0.4);
+    piece(g, u.fur2, C(x, y, x2, y2, 4.5), 0.4);
+    piece(g, u.mane, E(x2, y2 + 6, 8.5, 13, 0.2), 0.4);
   };
   const trunk = (x, y, rot) => {
     g.save();
     g.translate(x, y);
     g.rotate(rot);
-    piece(g, FUR, U(E(0, 0, 64, 38), E(-36, -4, 32, 34)));
-    ink(g, PALE, E(2, 32, 44, 13));
+    piece(g, u.fur, U(E(0, 0, 62, 42), E(-28, -2, 36, 39)));
+    ink(g, u.pale, E(4, 34, 44, 15));
     // the dark cross every donkey has over its shoulders
-    line(g, MANE, 6, [
-      [-52, -30],
-      [-20, -38],
-      [20, -38],
+    line(g, u.mane, 7, [
+      [-48, -32],
+      [-20, -41],
+      [20, -40],
       [44, -30]
     ]);
-    line(g, MANE, 6, [
-      [30, -36],
-      [27, -18],
-      [28, -4]
+    line(g, u.mane, 7, [
+      [22, -39],
+      [18, -20],
+      [20, -6]
     ]);
     g.restore();
   };
+  // (hardly any neck: the mane stands up between its back and its ears)
   const neck = (x, y, x2, y2) => {
     const dx = x2 - x,
       dy = y2 - y,
-      l = Math.hypot(dx, dy);
-    // (the mane first, standing up along the back of the neck)
-    piece(
-      g,
-      MANE,
-      U(...[0.2, 0.45, 0.7, 0.95].map(k => E(x + dx * k + (dy / l) * 17, y + dy * k - (dx / l) * 17, 9, 10))),
-      0.5
-    );
-    piece(g, FUR, C(x, y, x2, y2, 23, 17));
+      l = Math.hypot(dx, dy) || 1;
+    piece(g, u.mane, U(...[0.1, 0.5, 0.9].map(k => E(x + dx * k + (dy / l) * 24, y + dy * k - (dx / l) * 24, 11, 11))), 0.5);
+    piece(g, u.fur, C(x, y, x2, y2, 29, 25));
   };
-  if (kick) {
+  if (f === 5) {
     // on its forelegs, both hind legs straight out behind it
-    leg(168, 158, 176, 210, FUR2);
-    leg(78, 112, 28, 82, FUR2);
-    tail(76, 86, 60, 52);
-    trunk(122, 130, 0.42);
-    leg(82, 120, 26, 108, FUR);
-    leg(156, 162, 158, 212, FUR);
-    neck(172, 140, 204, 126);
-    head(g, 212, 124, 0.28, { ears: 1, mouth: 'smile', shut: true });
+    leg(164, 168, 172, 212, true);
+    leg(86, 122, 34, 92, true);
+    tail(78, 104, 62, 66);
+    trunk(124, 142, 0.4);
+    leg(88, 134, 30, 122);
+    leg(150, 172, 152, 214);
+    neck(168, 152, 186, 142);
+    head(194, 142, 0.2, { ears: EARS.back, look: 'shut' });
     return;
   }
-  if (sits) {
-    tail(62, 196, 30, 206);
-    leg(148, 150, 160, 208, FUR2);
-    trunk(112, 158, -0.72);
-    // the hind legs out in front of it
-    leg(92, 194, 142, 210, FUR);
-    leg(142, 150, 140, 206, FUR);
-    neck(148, 122, 166, 92);
-    head(g, 176, 80, -0.05, { ears: 2, mouth: 'oh' });
+  if (f === 6) {
+    // on its bottom, its hind legs out in front of it
+    tail(56, 198, 28, 208);
+    leg(142, 164, 156, 212, true);
+    trunk(106, 164, -0.66);
+    leg(92, 200, 138, 212);
+    leg(134, 164, 132, 210);
+    neck(136, 134, 148, 114);
+    head(160, 98, -0.05, { ears: EARS.out, look: 'wide', mouth: 'oh' });
     return;
   }
-  leg(70, 158, 70 + sw * 11, 210, FUR2);
-  leg(154, 158, 154 - sw * 11, 210, FUR2);
-  tail(50, 122, 34 - sw * 3, 158);
-  trunk(110, 140, 0);
-  leg(84, 162, 84 - sw * 11, 212, FUR);
-  leg(168 - 6, 160, 164 + sw * 11, 212, FUR);
+  leg(74, 176, 74 + sw * 12, 211, true);
+  leg(146, 176, 146 - sw * 12, 211, true);
+  tail(50, 134, 32 - sw * 3, 166);
+  trunk(108, 152, 0);
+  leg(88, 180, 88 - sw * 12, 213);
+  leg(158, 178, 160 + sw * 12, 213);
   if (f === 3 || f === 9) {
-    neck(160, 128, 190, 116);
-    head(g, 202, f === 3 ? 122 : 112, f === 3 ? 0.35 : 0.2, { mouth: 'chew' });
+    neck(148, 142, 172, 134);
+    head(188, f === 3 ? 140 : 132, f === 3 ? 0.22 : 0.1, { mouth: 'chew' });
   } else if (f === 4) {
-    neck(158, 126, 168, 88);
-    head(g, 158, 80, 0, { flip: true });
+    neck(146, 140, 150, 116);
+    head(142, 102, 0, { flip: true });
   } else if (f === 7) {
-    neck(160, 126, 184, 84);
-    head(g, 194, 74, -0.55, { ears: 1, mouth: 'bray', shut: true });
+    neck(148, 140, 166, 116);
+    head(178, 98, -0.5, { ears: EARS.back, mouth: 'bray', look: 'shut' });
   } else if (f === 8) {
-    neck(160, 128, 190, 108);
-    head(g, 200, 110, 0.4, { ears: 2, shut: true });
+    neck(148, 142, 170, 134);
+    head(184, 136, 0.3, { ears: EARS.out, look: 'shut' });
   } else {
-    neck(160, 126, 186, 88);
-    head(g, 196, 80, 0);
+    neck(148, 140, 168, 118);
+    head(180, 103, 0);
   }
 }
+const draw = (g, f) => {
+  g.save();
+  g.translate(7, 2);
+  pose(g, f);
+  g.restore();
+};
 export const DONKEY = {
-  w: 260,
-  h: 232,
+  w: 276,
+  h: 242,
   frames: 10,
-  size: 1.42,
+  size: 1.48,
   still: true,
   draw,
   does: [
@@ -207,7 +204,7 @@ export const DONKEY = {
 const GAP = 1.14, // from the bale's middle to its own
   STRAWS = ['#e3c461', '#d6b24f', '#f0dc94'];
 
-/** o: { bale: () => the card of the bale by the rabbits' hill (seek.js: `roll`, `seeking`), or undefined while it is not there yet } */
+/** o: { bale: () => the card of the bale by the rabbits' hill (seek.js: `roll`, `seeking`), or undefined while it is not there yet; busy: () => is it left alone just now } */
 export function donkey(S, o) {
   const { sfx } = S,
     [ox, oz] = S.at([0, 0]),
@@ -225,7 +222,8 @@ export function donkey(S, o) {
     stuck = 0,
     all = 0, // seconds of this whole joke
     awake = 0,
-    way = null;
+    way = null,
+    looks = 0; // seconds it looks round at its foal
   const to = m => {
     mode = m;
     t = n = 0;
@@ -266,7 +264,8 @@ export function donkey(S, o) {
   };
   f.onTap = () => {
     if (S.playing()) return;
-    if (mode) return void (f.hopV = 1.2);
+    // (and while the foal and the unicorn play it lets the bale be)
+    if (mode || o.busy?.()) return void (f.hopV = 1.2);
     if (S.eve() > 0.5) {
       awake = 2.5;
       return sfx.sigh();
@@ -283,7 +282,7 @@ export function donkey(S, o) {
     f.setFrame(
       f.walking
         ? legs
-        : mode === 'look' || mode === 'watch' || mode === 'wind'
+        : mode === 'look' || mode === 'watch' || mode === 'wind' || (!mode && looks > 0)
           ? 4
           : mode === 'kick'
             ? 5
@@ -433,6 +432,10 @@ export function donkey(S, o) {
       f.walking = true;
       if (Math.abs(ux) > 0.1) f.face = Math.sign(ux);
     },
+    // the foal and the baby unicorn want to kick it (foal.js): it makes room, and looks on
+    room(dt) {
+      if (walk(hx - 2.9 + ox, hz - 0.35 + oz, 1.7, dt)) f.face = 1;
+    },
     wait() {
       f.walking = false;
       const [x, z] = at(),
@@ -455,6 +458,28 @@ export function donkey(S, o) {
   };
   return {
     f,
+    /** for its foal (foal.js): where the bale lies, the bale, and is it home with nobody busy with it */
+    baleAt: () => [hx + ox, hz + oz],
+    bale: () => bale,
+    ready: () => !!roll && !mode && roll.atHome() && !['run', 'hide'].includes(bale.seeking()),
+    look: secs => (looks = secs),
+    room() {
+      all = 0;
+      to('room');
+    },
+    /** they have kicked: over the hill with it, and it is the mother who brings it home */
+    kicked() {
+      if (mode !== 'room') return;
+      which = 1;
+      all = 0;
+      const dx = HILL.x - hx,
+        dz = HILL.z - hz,
+        l = Math.hypot(dx, dz);
+      roll.shove((dx / l) * 6.6, (dz / l) * 6.6);
+      to('watch');
+    },
+    /** the game is over before they kicked */
+    done: () => mode === 'room' && to('back'),
     state: () => ({
       mode,
       which,
@@ -477,6 +502,7 @@ export function donkey(S, o) {
       }
       idle += dt;
       awake -= dt;
+      looks -= dt;
       if (!mode) return;
       t += dt;
       all += dt;

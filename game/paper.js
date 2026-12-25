@@ -2949,6 +2949,11 @@ const sfx = {
       setTimeout(() => tone(300, 0.27, 'sawtooth', 0.05, 0.62, 9), d + 220);
     });
   },
+  /** and its foal, higher, and it cracks */
+  heehee() {
+    tone(720, 0.13, 'triangle', 0.06, 1.5, 6);
+    setTimeout(() => tone(620, 0.2, 'sawtooth', 0.03, 0.66, 12), 150);
+  },
   bleat() {
     tone(560, 0.45, 'triangle', 0.05, 0.92, 14);
   },
@@ -4776,6 +4781,7 @@ function goHome() {
     delete gear.picnic;
     delete gear.storm;
     delete gear.penFriends;
+    delete gear.foalFriend;
     delete gear.cakes;
     delete gear.melk;
     delete gear.aardbei;
@@ -7588,6 +7594,7 @@ function restoreSave(sv) {
   delete gear.lambDown;
   delete gear.storm;
   delete gear.penFriends;
+  delete gear.foalFriend;
   delete gear.cakes;
   delete gear.paper;
   delete gear.wrapped;
