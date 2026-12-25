@@ -120,6 +120,11 @@ export default async function (t) {
     if (process.env.JUST === 'look') return;
     await take('wortel');
     await t.ev(`__p.tap('katapult')`);
+    for (const at of [0.2, 0.36, 0.5, 0.65]) {
+      await until(`__p.toy('katapult').putting > ${at} || __p.toy('katapult').load.length === 5`, 8);
+      console.log('putting', (await toy('katapult')).putting);
+      await shot('kata-put' + at);
+    }
     ok(await until(`__p.toy('katapult').load.length === 5`, 8), 'hers goes in with them');
     await t.sleep(1500);
     await shot('kata-1load');
@@ -129,7 +134,8 @@ export default async function (t) {
     await t.sleep(300);
     await shot('kata-3fly');
     ok(await until(`__p.toy('katapult').lying.every(q => q.state !== 'fly' && q.who)`, 8), 'down, each has its eater');
-    console.log(JSON.stringify(await at()));
+    const eats = (await at()).lying.map(q => q.kind + ': ' + q.who);
+    ok(eats.some(q => /big|varken/.test(q)), 'a pig among them: ' + eats.join(', '));
     await shot('kata-4down');
     await until(`__p.toy('katapult').lying.some(q => q.state === 'eat')`, 14);
     await shot('kata-5eat');

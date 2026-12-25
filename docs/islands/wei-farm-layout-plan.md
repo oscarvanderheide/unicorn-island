@@ -53,7 +53,8 @@ A wooden frame on four wheels at the end of the girls' rows, two steps from the 
 1. Four vegetables lie in it from the start, one of each kind. A vegetable in her hands, a tap: it goes in with the others, five at most.
 2. Empty hands, a tap: the arm flies up against its padded bar and everything in the bucket sails over the fence. The picture slides towards
    the pasture until all is eaten or she walks off, so it shows where they come down. Then the arm is wound down again by itself.
-3. Each lands on a spot of its own, by chance out of a list that keeps clear of the table, the hay and the mud. The carrot sticks upright in the
+3. Each lands on a spot of its own, by chance out of a list that keeps clear of the table and the hay; one in every three comes down round the
+   pigs' mud, so they always get some too. The carrot sticks upright in the
    ground, the tomato goes splat, the cabbage loses its leaves, the pumpkin bounces three times.
 4. The animal nearest to each walks to it and eats it: cows, sheep, lamb and pigs. The nearest to two eats one after the other. At night they
    sleep, and it lies there till morning.

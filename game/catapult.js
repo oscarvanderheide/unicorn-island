@@ -33,7 +33,7 @@ const BITS = {
 };
 
 /** o: { at: [x, z], y: the ground, root, farm: the farm toy (state().holding, takeHeld()), spots: where they may land (the
- *  set's own measure), eaters(): who may come and eat now, { f, step } each } */
+ *  set's own measure), pigSpots: more of those, round the pigs' mud: one in every three comes down there, eaters(): who may come and eat now, { f, step } each } */
 export function catapult(S, o) {
   const { girl, sfx } = S,
     [px, pz] = S.at(o.at),
@@ -133,6 +133,7 @@ export function catapult(S, o) {
     t = 0,
     // (from the throw until all is eaten or she walks off: the picture slides over to the pasture, so it shows where they
     //  come down; while she fills it, it stays on the field)
+    // (a little wider too: she, the catapult and the whole pasture with the pigs' mud at its far end)
     watching = false,
     asked = false, // (tapped while it is being wound down: it goes once it is down)
     put = null, // on its way from her hands into the bucket
@@ -256,13 +257,17 @@ export function catapult(S, o) {
   /* ---------------- the throw ---------------- */
   /** `n` spots by chance, no two the same, none where something lies already; those right on top of an animal last */
   const draw = n => {
-    const free = o.spots.map(p => S.at(p)).filter(p => !lying.some(q => Math.hypot(q.to[0] - p[0], q.to[2] - p[1]) < 0.5)),
+    const open = list => list.map(p => S.at(p)).filter(p => !lying.some(q => Math.hypot(q.to[0] - p[0], q.to[2] - p[1]) < 0.5)),
       on = p => (o.eaters().some(c => Math.hypot(c.f.x - p[0], c.f.z - p[1]) < 0.7) ? 1 : 0);
-    return free
-      .map(p => [on(p) + Math.random(), p])
-      .sort((p, q) => p[0] - q[0])
-      .slice(0, n)
-      .map(p => p[1]);
+    const some = (list, n) =>
+        list
+          .map(p => [on(p) + Math.random(), p])
+          .sort((p, q) => p[0] - q[0])
+          .slice(0, n)
+          .map(p => p[1]),
+      pigs = some(open(o.pigSpots), Math.ceil(n / 3));
+    // (which vegetable goes to the pigs is chance too)
+    return [...pigs, ...some(open(o.spots), n - pigs.length)].sort(() => Math.random() - 0.5);
   };
   const throwAll = () => {
     const to = draw(load.length);
@@ -276,7 +281,7 @@ export function catapult(S, o) {
         state: 'fly',
         t: 0,
         T: 0.75 + far * 0.075 + Math.random() * 0.12,
-        up: 0.75 + far * 0.09 + Math.random() * 0.3,
+        up: Math.min(1.6, 0.75 + far * 0.09) + Math.random() * 0.3,
         spin: 6 + Math.random() * 4,
         from,
         to: [x, S.heightAt(x, z) ?? o.y, z],
@@ -436,6 +441,7 @@ export function catapult(S, o) {
   return {
     state: () => ({
       load: load.map(q => q.kind),
+      putting: put ? put.t : null,
       mode,
       lean: a,
       thrown,
@@ -453,7 +459,7 @@ export function catapult(S, o) {
       t += dt;
       if (watching && Math.hypot(girl.x - stand[0], girl.z - stand[1]) > 0.9) watching = false;
       if (mode === 'rest' && !lying.length) watching = false;
-      if (watching && !S.playing()) S.lens({ ax: px + 10.2, fx: 0.5, glide: 3 });
+      if (watching && !S.playing()) S.lens({ ax: px + 15, fx: 0.5, span: 16.8, tall: 10.8, glide: 3 });
       if (mode === 'dip') {
         // she gives it a last tug, and lets go
         a = REST + 0.13 * Math.sin(Math.min(1, t / 0.32) * 1.57);
@@ -515,12 +521,22 @@ export function catapult(S, o) {
         const q = put,
           to = nest(load.length);
         q.t += dt;
-        const k = Math.min(1, q.t / 0.45);
+        // up out of her hands, high over the rim, and only then down into the bucket through its mouth
+        const k = Math.min(1, q.t / 0.55),
+          d = Math.min(1, Math.max(0, q.t - 0.55) / 0.2),
+          [mx, mz] = from(Math.cos(a) * 0.5, 0),
+          over = [to[0] + mx, to[1] + Math.sin(a) * 0.5, to[2] + mz],
+          [cx, cz] = from(-1.95, 0.1),
+          top = [px + cx, o.y + 2.35, pz + cz];
         hold(q.f, [
-          ...[0, 1, 2].map(i => q.from[i] + (to[i] - q.from[i]) * k + (i === 1 ? Math.sin(k * Math.PI) * 0.45 : 0)),
+          ...[0, 1, 2].map(i => {
+            const w = (1 - k) * (1 - k) * q.from[i] + 2 * k * (1 - k) * top[i] + k * k * over[i];
+            return w + (to[i] - w) * d * d;
+          }),
           to[3] * k
         ]);
-        if (k >= 1) {
+        girl.poseName = q.t < 0.4 ? 'up' : null;
+        if (d >= 1) {
           put = null;
           load.push(q);
           sfx.pop();
