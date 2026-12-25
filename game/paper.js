@@ -4738,6 +4738,8 @@ function goHome() {
     delete gear.scarf; // (hers alone: the next baby gets its own)
     delete gear.picnic;
     delete gear.storm;
+    delete gear.penFriends;
+    delete gear.cakes;
     delete gear.melk;
     delete gear.aardbei;
     gear.cycle = (gear.cycle || 0) + 1;
@@ -7527,6 +7529,8 @@ function restoreSave(sv) {
   delete gear.sweets;
   delete gear.lambDown;
   delete gear.storm;
+  delete gear.penFriends;
+  delete gear.cakes;
   delete gear.paper;
   delete gear.wrapped;
   gear.crown = gear.scarf = false; // (a save from before the crown, or grandma's scarf, has none)

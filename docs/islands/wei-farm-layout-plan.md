@@ -33,7 +33,7 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 - **The flute player** stands outside the pasture: when he plays, the animals come out to him and sit round him.
 - **No milking:** no pail, no bench, no milk can. The bottle stands on its table in the pasture and is always full.
 - **Every vegetable stands on the field's soil**, at least a third of a step from its edge (`ONLY=plants` in `tests/t-wei-farmplay.mjs`).
-- **Corn grows only in the big cornfield.** The wagon brings the cobs in.
+- **Corn grows only in the big cornfield.**
 - **The jetty** goes to the bay between the corn and the farm, four steps south of the lane: a sheltered place for a boat. The farm's south
   shore then has one way out, the bridge to the beach.
 - **The land** loses its empty north-west corner and gains a step in the south-west. The two hedges by the cowshed go.

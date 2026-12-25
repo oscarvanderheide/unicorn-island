@@ -65,8 +65,9 @@ import { catapult } from './catapult.js';
 import { shed, SHED_HALF } from './shed.js';
 import { sprinkler } from './sprinkler.js';
 import { bedtime } from './bedtime.js';
+import { penGames } from './pengames.js';
 import { shedNight } from './shednight.js';
-import { barn, henHouse, yardFence, cart } from './farmstead.js';
+import { barn, henHouse, yardFence } from './farmstead.js';
 import { well, farm, scarecrow } from './farm.js';
 import { THINGS } from './things.js';
 import { soupPot } from './soup.js';
@@ -697,7 +698,7 @@ export default {
       ],
       0.6
     ]);
-    // the cart track from the corn's gate into the yard and up to the front door
+    // the track from the corn's gate into the yard and up to the front door
     FARM_TRACKS.push([
       [
         [22.2, -1.5],
@@ -894,7 +895,7 @@ export default {
       const { side, bend, z } = ACRE,
         at = way => r => [side(r, way), r + bend(side(r, way))],
         down = Array.from({ length: 24 }, (_, i) => z[0] + ((z[1] - z[0]) * i) / 23);
-      laid.push([...down.map(at(-1)), ...down.map(at(1)).reverse()], blob(21.0, -10.9, 1.2, 0.8, 1, 12, 0));
+      laid.push([...down.map(at(-1)), ...down.map(at(1)).reverse()]);
     }
 
     /* ---------------- things ---------------- */
@@ -911,15 +912,13 @@ export default {
     });
     // the farm's other buildings and its yard (farmstead.js; docs/islands/wei-farmstead-plan.md): the barn joined to the
     // house, the cowshed north of the cows' paddock, the hen house and the kitchen garden on the west side, the well
-    // between house and table, the cart by the gate; the fence along the yard's front from the knoll to the paddock
+    // between house and table
     const theBarn = barn(S, 27.8, G(27.8, -18.8), -18.8);
     const stable = shed(S, SHED[0], G(SHED[0], -9.2), SHED[1]);
     laid.push([[-2, -2.6], [2, -2.6], [2, 0.4], [-2, 0.4]].map(([a, b]) => [SHED[0] + a, SHED[1] + b]));
     henHouse(S, 31.6, G(31.6, -13.6), -13.6);
     const theWell = well(S, 22.0, G(22.0, -7.9), -7.9);
     S.solid({ x: 22.0, z: -7.9, r: 0.75 });
-    const WAGON = [21.4, -10.9]; // between the field and the yard, on its way in with the cobs
-    cart(S, WAGON[0], G(...WAGON), WAGON[1]);
     // (no fence along the yard's front: with the pens just below it, two fences ran side by side. Oscar, 2026-12-22)
     bake = bakeryGame(S, bakery, [HOUSE[0], HOUSE[1] + 1.8], [HOUSE[0] - 1.9, HOUSE[1] + 1.9]);
     // the meadow's animals (Oscar: "meadow needs more animals"): a cow and her calf in their paddock, the goat up on the
@@ -1130,7 +1129,7 @@ export default {
         from: [0.45, 0.98],
         loop: 5.0,
         // (at night they sleep on, and he plays for her alone)
-        guests: () => [herd.schaap, herd.schaap2, herd.lam, field.piglet, field.piglet2].filter(q => !abed.has(q))
+        guests: () => [herd.schaap, herd.schaap2, herd.lam, field.piglet, field.piglet2].filter(q => !abed.has(q) && !pen.has(q))
       })
     }; // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     let toTop = null; // (up the climbing walls to the top, wall by wall: set once the walls are built)
@@ -1307,12 +1306,6 @@ export default {
         }
       corn.build();
     }
-    // the harvest wagon, heaped with cobs from the cornfield
-    const crop = cardField(S, { kolf: { ...THINGS.mais, size: 0.46, n: 1, pick: false, border: 3, draw: g => THINGS.mais.draw(g, 0) } }, null, {});
-    [[-0.5, 0.72, 0.3], [-0.2, 0.76, 0.34], [0.12, 0.72, 0.3], [0.45, 0.74, 0.34], [-0.36, 0.92, 0.1], [0.0, 0.98, 0.14], [0.32, 0.92, 0.1], [-0.12, 1.12, -0.05], [0.18, 1.12, -0.05]].forEach(([dx, dy, dz], i) =>
-      crop.add('kolf', WAGON[0] + dx, G(...WAGON) + dy, WAGON[1] + dz, { flip: i % 2 === 0 })
-    );
-    crop.build();
     // the field's own ground: a darker, furrowed green under the corn
     root.add(slab(CORNP, H_GRASS + 0.006, 0.004, paper('#9fae5c'), paper('#9fae5c')));
     // the hay: two rolled bales by the farmhouse, which she can push (farmbits.js), and a loose heap of it in the pasture,
@@ -1561,6 +1554,7 @@ export default {
         return [field.piglet, field.piglet2, field.kalf, field.koe, herd.schaap, herd.schaap2, herd.lam, herd.varken].filter(
           q =>
             !abed.has(q) &&
+            !pen.has(q) &&
             !q.f.perched &&
             !q.f.away &&
             inPoly(PASTURE, q.f.x - ox, q.f.z - oz) &&
@@ -1582,6 +1576,27 @@ export default {
     // at night they all sleep in the shed, close together (bedtime.js): [who, its bed (from the middle of the shed's front),
     // which way it looks, its first lying drawing, its sound], the ones at the back first
     let stormNight = null;
+    // by day the little ones play with her baby unicorn when she comes by (pengames.js)
+    const pen = penGames(S, {
+      pen: PASTURE,
+      kids: () => [
+        [herd.lam, () => S.sfx.lamb()],
+        [field.kalf, () => S.sfx.calf()],
+        [field.piglet2, () => S.sfx.oink()],
+        [field.piglet, () => S.sfx.squeak()]
+      ],
+      cow: field.koe,
+      can: q =>
+        !abed.has(q) &&
+        !q.f.perched &&
+        !q.f.away &&
+        !q.busy?.() &&
+        !q.errand?.() &&
+        !q.joke?.state?.().phase &&
+        !calfBottle.still(q.f) &&
+        inPoly(PASTURE, q.f.x - S.at([0, 0])[0], q.f.z - S.at([0, 0])[1]),
+      may: () => home() && S.eve() < 0.4 && !calfBottle.state().held && !stormNight?.dark()
+    });
     const home = () => eweGap.state().phase === 'home',
       abed = bedtime(
         S,
@@ -2172,6 +2187,7 @@ export default {
         stable.step(e);
         katapult.step(e);
         stormNight.step(e);
+        pen.step(e);
         abed.step(e);
         moestuin.step(e);
         theBarn.step(e.dt);
@@ -2182,7 +2198,7 @@ export default {
         bake.step(e);
         feast.step(e);
         tramp.step(e);
-        for (const q of Object.values(field)) if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q)) q.step(e);
+        for (const q of Object.values(field)) if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q) && !pen.has(q)) q.step(e);
         corncobs.step(e);
         rollBale.step(e);
         for (const b of yardBales) b.step(e);
@@ -2196,7 +2212,6 @@ export default {
         grass.step(e);
         flora.step(e);
         corn.step(e);
-        crop.step(e);
         gate.step(e);
         lambLost.step(e);
         hay.step(e);
@@ -2211,7 +2226,7 @@ export default {
           ...Object.values(folk),
           ...Object.values(herd)
         ])
-          if (!q.f?.perched && !calfBottle.still(q.f) && !abed.has(q) && !stormNight.has(q)) q.step(e);
+          if (!q.f?.perched && !calfBottle.still(q.f) && !abed.has(q) && !stormNight.has(q) && !pen.has(q)) q.step(e);
         gorgeWay.step(e);
         eastView.step(e);
         theCurtain.step(e);
@@ -2228,6 +2243,7 @@ export default {
         katapult,
         slapers: abed,
         onweer: stormNight,
+        weispel: pen,
         moestuin,
         veldsproeier: fieldSprinkler,
         boerenschuur: theBarn,

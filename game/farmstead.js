@@ -219,29 +219,3 @@ export function yardFence(S, G, line, seed = 9, round = false) {
     }
   }
 }
-/** a hay cart: a box on two wheels, its shafts resting on the ground */
-export function cart(S, x, y, z) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  S.root.add(g);
-  const box = (w, h, d, px, py, pz, col) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paper(col));
-    m.position.set(px, py, pz);
-    m.castShadow = m.receiveShadow = true;
-    g.add(m);
-    return m;
-  };
-  box(1.4, 0.08, 0.8, 0, 0.48, 0, '#b98d5e');
-  for (const s of [-1, 1]) box(1.4, 0.3, 0.06, 0, 0.66, s * 0.4, '#c9a878');
-  box(1.1, 0.22, 0.62, 0, 0.7, 0, '#e8cf7a');
-  for (const s of [-1, 1]) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 10), paper('#8a5a36'));
-    w.rotation.x = Math.PI / 2;
-    w.position.set(-0.15, 0.34, s * 0.48);
-    w.castShadow = true;
-    g.add(w);
-    const shaft = box(0.9, 0.05, 0.05, 1.05, 0.28, s * 0.25, '#b98d5e');
-    shaft.rotation.z = -0.45;
-  }
-  S.solid({ x, z, r: 0.75 });
-}
