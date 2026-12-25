@@ -273,7 +273,7 @@ export function gift(S, name, spec) {
  *  and leaps over in a big arc with her on its back, lands with a thud, and she slides off. Both ways, every time. Before
  *  the egg has hatched she looks at the gap and thinks of the baby (a bubble): that is who will get her over.
  *  (`mend(planks)` lays the planks for the tests' walk-everywhere check.) */
-export function leapGap(S, x, z0, z1, deck, planks) {
+export function leapGap(S, x, z0, z1, deck, planks, wreck) {
   const { girl, uni, sfx } = S,
     [wx, wa] = S.at([x, z0]),
     wb = S.at([x, z1])[1],
@@ -444,17 +444,20 @@ export function leapGap(S, x, z0, z1, deck, planks) {
     S.walkThen(wx, lip, () => go(side), 1.4);
   };
   S.tap(tape, tap);
+  if (wreck) S.tap(wreck.group, tap);
   return {
     toy,
     tap,
     mend() {
       mended = true;
+      if (wreck) wreck.group.visible = false;
       wall[2] = 0;
       if (planks) planks.visible = true;
     },
     state: () => ({ crossings, wishes, wishing: think.on(), mended, busy: !!mode }),
-    step({ dt }) {
+    step({ dt, time }) {
       think.step(dt);
+      if (wreck) wreck.step(dt, time);
       // walking or riding into a lip, pushing on over the gap: over she goes (before the baby, she thinks of it)
       if (mended || mode || S.playing() || Math.abs(girl.x - wx) > 0.9) {
         nudge = 0;

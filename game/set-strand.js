@@ -37,6 +37,7 @@ import { voyage } from './voyage.js';
 import { ferry } from './boat.js';
 import { findSpots, inOval, plantAt, beachGrass, starfish, driftwood, rowboat } from './flora.js';
 import { leapGap, SNORKEL } from './gear.js';
+import { breakBridge } from './brokenbridge.js';
 import { bubbleOver } from './bubble.js';
 import { frisbee, kite } from './toys.js';
 import { sandField } from './sandfield.js';
@@ -279,8 +280,8 @@ export default {
       ARM = { x0: 18.85, x1: 20.15, z0: -5.2, z1: -0.6 },
       LAND = { x0: 18, x1: 21, z0: -6.7, z1: -5.2 };
     // the bridge from the meadow (this set's, all the way)
-    // (the bridge has a gap in the middle: the planks are gone. Her baby unicorn leaps it with her on its back, gear.js)
-    const GAP = [-15.8, -14.2],
+    // (the bridge is broken in the middle, brokenbridge.js. Her baby unicorn leaps it with her on its back, gear.js)
+    const GAP = [-16.2, -14.2],
       // West along the shore's north side, one corner, and the stair begins: up along the dune's own back to the lookout
       // (2026-12-22, Oscar: "can we make the jetty shorter?"; it went on round the dune's west side, half as long again)
       turn = XT,
@@ -301,7 +302,8 @@ export default {
     }
     for (let z = BZ1 - 1.2; z > BR.z0 + 0.6; z -= 1.7)
       if (z < GAP[0] - 0.4 || z > GAP[1] + 0.4) for (const x of [BR.x0, BR.x1]) post(x, z);
-    const gap = leapGap(S, 0, GAP[0], GAP[1], DECK, spare);
+    const wreck = breakBridge(S, { x0: BR.x0, x1: BR.x1, z0: GAP[0], z1: GAP[1], deck: DECK }),
+      gap = leapGap(S, 0, GAP[0], GAP[1], DECK, spare, wreck);
     {
       // (six folded sides)
       const st = new THREE.Mesh(
