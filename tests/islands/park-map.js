@@ -1,0 +1,107 @@
+// Sketches for the park island: who we could meet there, and a map of what there is to do. Ideas, not the game's camera.
+import * as K from './regenboog-party-kit.js';
+const { E, S, C, U, P, TAU, piece, ink, line, eye, put, kid, baby, beast, c3, fig, flat, ground, R, glow, finish, COL, CREAM, confetti, star, foot, rng, shade } = K;
+const G = () => K.g;
+const cheek = (g, x, y, r = 8) => ink(g, 'rgba(240,120,150,.42)', E(x, y, r, r * 0.62));
+const smile = (g, x, y, w, c = '#8A3D4C') => line(g, c, 3, [[x - w, y], [x - w * 0.4, y + w * 0.4], [x + w * 0.4, y + w * 0.4], [x + w, y]]);
+const st5 = (x, y, r, a = 0, k = 0.5) => P(Array.from({ length: 10 }, (_, i) => { const t = -Math.PI / 2 + a + (i * Math.PI) / 5, q = i % 2 ? r * k : r; return [x + Math.cos(t) * q, y + Math.sin(t) * q]; }));
+/* ---- the fairy whose wand has the hiccups */
+const FAIRY = { w: 230, h: 260, draw(g) {
+  const skin = '#EDC3A0', hair = '#E58A4E', dress = '#8FD0C2';
+  for (const s of [-1, 1]) { piece(g, '#E9DDF6', S([[112 + s * 18, 150], [112 + s * 50, 112], [112 + s * 78, 118], [112 + s * 72, 146], [112 + s * 40, 162]])); piece(g, '#F6EEFB', S([[112 + s * 18, 158], [112 + s * 52, 160], [112 + s * 62, 180], [112 + s * 36, 184]]), 0.5); }
+  for (const s of [-1, 1]) { piece(g, skin, C(112 + s * 14, 208, 112 + s * 15, 230, 7)); piece(g, '#EF6F8E', S([[112 + s * 15 - 13, 222], [112 + s * 15 + 13, 222], [112 + s * 15 + 16 + s * 4, 248], [112 + s * 15 - 16 + s * 4, 248]])); piece(g, '#F6B7C6', C(112 + s * 15 - 11, 223, 112 + s * 15 + 11, 223, 4), 0.3); }
+  piece(g, dress, S([[92, 132], [132, 132], [146, 178], [164, 210], [112, 222], [60, 210], [78, 178]]));
+  for (const [x, y] of [[88, 194], [112, 204], [136, 192], [100, 174], [126, 170]]) ink(g, '#FFF6EA', E(x, y, 5, 5));
+  piece(g, skin, C(88, 148, 62, 176, 8, 7)); piece(g, skin, C(136, 146, 172, 126, 8, 7));
+  piece(g, hair, U(E(112, 74, 56, 52), E(74, 30, 20, 18), E(150, 30, 20, 18)));
+  piece(g, skin, E(112, 88, 44, 40), 0.5); piece(g, hair, S([[66, 82], [70, 44], [112, 30], [154, 44], [158, 82], [140, 62], [112, 58], [92, 72]]), 0.4);
+  for (const s of [-1, 1]) { ink(g, '#fff', E(112 + s * 18, 90, 11, 12)); eye(g, 112 + s * 18 + 3, 91, 6.4); }
+  piece(g, '#C26E6E', E(114, 114, 6, 7), 0.2); cheek(g, 78, 106, 9); cheek(g, 146, 106, 9);
+  piece(g, '#B98F68', C(166, 132, 192, 92, 3.4)); piece(g, '#F2CA62', st5(198, 78, 22, 0.35)); eye(g, 193, 78, 2.6); eye(g, 203, 81, 2.6);
+} };
+/* ---- the park's director, who is three gnomes in one coat */
+const COAT = { w: 210, h: 330, draw(g) {
+  const coat = '#5E77B8', coat2 = '#4C639F', skin = '#F0C8A4', red = '#D9605E';
+  for (const [x, c] of [[64, '#7A5A48'], [92, '#7A5A48'], [122, '#9A6E50'], [150, '#9A6E50']]) piece(g, c, E(x, 316, 16, 9));
+  piece(g, coat, S([[62, 118], [148, 118], [160, 180], [172, 250], [182, 312], [106, 306], [28, 312], [38, 250], [50, 180]]));
+  piece(g, coat2, C(62, 140, 26, 200, 14, 13)); piece(g, coat2, C(150, 140, 188, 186, 14, 13)); piece(g, skin, E(22, 212, 10, 10)); piece(g, skin, E(194, 196, 10, 10));
+  // the middle one looks out between two buttons, the lowest one's beard and nose hang out
+  piece(g, '#2F2A40', S([[82, 184], [106, 172], [132, 184], [128, 206], [106, 212], [84, 206]]), 0); ink(g, skin, S([[86, 206], [90, 188], [106, 182], [124, 188], [126, 206], [106, 211]])); for (const s of [-1, 1]) { ink(g, '#fff', E(106 + s * 9, 193, 6.4, 7)); eye(g, 106 + s * 9 - 2, 194, 4); } piece(g, '#E8A48A', E(105, 204, 6, 5), 0.4);
+  piece(g, '#F4ECDC', S([[84, 258], [126, 258], [132, 280], [110, 312], [104, 312], [80, 280]])); piece(g, '#E8A48A', E(105, 260, 9, 7.5), 0.6); for (const s of [-1, 1]) eye(g, 105 + s * 13, 249, 4);
+  for (const y of [152, 228]) piece(g, '#F2CA62', E(106, y, 7.5, 7.5), 0.5); line(g, coat2, 3, [[106, 124], [106, 144]]);
+  // the top one has a moustache on a string
+  piece(g, skin, E(106, 86, 42, 38)); for (const s of [-1, 1]) piece(g, skin, E(106 + s * 42, 88, 9, 10), 0.4);
+  for (const s of [-1, 1]) eye(g, 106 + s * 15 + 5, 82, 5.6); piece(g, '#6B4A3A', S([[106, 102], [82, 98], [62, 110], [70, 116], [92, 114], [110, 108]]), 0.6); piece(g, '#6B4A3A', S([[108, 106], [128, 106], [150, 124], [142, 128], [122, 122], [108, 114]]), 0.6); piece(g, '#E8A48A', E(107, 97, 9, 8), 0.5); cheek(g, 76, 98, 8);
+  piece(g, '#33405F', S([[62, 58], [70, 14], [106, 8], [142, 14], [150, 58], [106, 66]])); piece(g, red, S([[62, 58], [64, 42], [106, 48], [148, 42], [150, 58], [106, 66]]), 0.3); piece(g, '#33405F', S([[42, 56], [106, 66], [170, 56], [164, 70], [106, 76], [48, 70]]), 0.6); piece(g, '#F2CA62', st5(106, 54, 9), 0.4);
+} };
+/* ---- the clown in the box who has a secret */
+const JACK = { w: 220, h: 300, draw(g) {
+  const skin = '#F3CDAE';
+  for (let i = 0; i < 6; i++) piece(g, i % 2 ? '#F2CA62' : '#E9B24A', E(112 + Math.sin(i * 0.9) * 5, 212 - i * 13, 27 - i, 9), 0.5);
+  piece(g, '#EF6F8E', S([[78, 150], [146, 150], [150, 124], [112, 112], [74, 124]])); for (let i = 0; i < 5; i++) piece(g, i % 2 ? '#FFF6EA' : '#8FBFE8', E(80 + i * 16, 124 + (i % 2) * 4, 12, 10), 0.4);
+  piece(g, '#EF6F8E', C(78, 136, 48, 164, 9, 8)); piece(g, '#FFF6EA', E(44, 168, 11, 11));
+  piece(g, skin, E(112, 82, 40, 38));
+  piece(g, '#8FD0C2', S([[70, 74], [64, 40], [30, 34], [18, 62], [30, 70], [46, 56], [84, 34], [112, 40]])); piece(g, '#B8A0E6', S([[154, 74], [160, 40], [196, 30], [210, 58], [198, 68], [180, 52], [142, 32], [108, 40]])); piece(g, '#F2CA62', S([[74, 68], [84, 34], [112, 4], [140, 34], [150, 68], [112, 56]]), 0.6); for (const [x, y] of [[23, 70], [204, 68], [112, 4]]) piece(g, '#FFF6EA', E(x, y + 3, 9, 9), 0.6);
+  for (const s of [-1, 1]) { ink(g, '#fff', E(112 + s * 15, 78, 10, 12)); eye(g, 112 + s * 15 - 4, 77, 5.6); } piece(g, '#EF6F8E', E(111, 92, 8, 7.4), 0.5); cheek(g, 82, 96, 8); cheek(g, 143, 96, 8);
+  piece(g, '#EF6F8E', C(148, 138, 134, 118, 9, 8)); // a white glove over the mouth keeps the secret in
+  piece(g, '#FFF6EA', U(E(122, 112, 17, 11), E(108, 106, 6, 5), E(107, 113, 6, 5), E(110, 120, 6, 4.6)), 0.8);
+  piece(g, '#6E8FCB', P([[48, 208], [176, 208], [176, 292], [48, 292]])); for (let i = 0; i < 3; i++) piece(g, COL[(i * 2 + 1) % 6], P([[62 + i * 36, 250], [80 + i * 36, 224], [98 + i * 36, 250], [80 + i * 36, 276]]), 0.4); piece(g, '#F2CA62', P([[42, 204], [182, 204], [182, 216], [42, 216]]), 0.6); piece(g, '#B98F68', C(176, 252, 196, 252, 4)); piece(g, '#B98F68', C(196, 252, 196, 232, 4)); piece(g, '#EF6F8E', E(196, 228, 8, 8));
+} };
+const tag = (t, x, y, r = 14) => { const g = G(); flat('#fffaf0', E(x, y, r, r), { edge: 0, lift: 0.8 }); g.fillStyle = '#5c4a5e'; g.font = `700 ${r * 1.15}px Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y + 1); };
+const pics = {};
+pics.who = () => {
+  K.scene(860, 340); const g = G(); g.fillStyle = '#e9e6e6'; g.fillRect(0, 0, 860, 340); for (let i = 0; i < 28; i += 2) { g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(i * 31, 0, 31, 260); } ground('#f3efe7', '#cfc7ba', R(-10, 258, 880, 100), 0);
+  put(kid('anna'), 58, 306, 112);
+  // A: whatever the wand hits by accident loses its colour; the flamingo has half gone
+  put(fig(FAIRY, 'fee'), 206, 306, 150); for (const [x, y, c] of [[272, 150, COL[0]], [286, 168, COL[2]], [264, 134, COL[3]], [292, 140, COL[1]], [280, 122, COL[4]]]) flat(c, E(x, y, 4, 4), { lift: 0.4 });
+  put(fig(COAT, 'jas'), 392, 308, 224);
+  put(fig(JACK, 'doos'), 566, 308, 196);
+  // D: the horse that got loose, pole and all
+  const hx = 742; flat('#e6c25e', R(hx - 5, 66, 10, 226, 4), { edge: 1.6 }); put(beast('molenpaard', 0), hx, 254, 128, { floor: false }); flat('#ef6f8e', E(hx, 64, 11, 11), { edge: 1.4 }); flat('#e6c25e', E(hx, 294, 15, 6), { edge: 1.2 });
+  g.save(); g.strokeStyle = 'rgba(110,90,120,.45)'; g.lineWidth = 2.6; g.setLineDash([5, 6]); for (const x of [676]) { g.beginPath(); g.arc(x, 296, 34, Math.PI * 1.08, Math.PI * 1.92); g.stroke(); } g.restore(); for (const [x, c] of [[640, '#4fa3d8'], [806, '#f0b429']]) { g.save(); g.translate(x, 302); g.scale(1, 0.5); g.fillStyle = c; g.beginPath(); st5(0, 0, 15, 0.3)(g); g.fill(); g.restore(); }
+  tag('A', 206, 26); tag('B', 392, 26); tag('C', 566, 26); tag('D', 742, 26); finish(0.1);
+};
+/* ---- the map ---- */
+const tree = (x, y, s, i) => { for (let k = -2; k < 3; k++) { const g = G(); g.save(); g.translate(x, y); g.rotate(k * 0.62); flat(['#5f9a6b', '#7bb277', '#4b8462'][(i + k + 6) % 3], S([[0, 3], [-s * 0.26, -s * 0.5], [0, -s * 1.1], [s * 0.26, -s * 0.5]]), { lift: 0.5, edge: 0.7 }); g.restore(); } };
+const word = (n, t, x, y, a = 'left') => { const g = G(); g.font = '600 12.5px Georgia,serif'; const w = g.measureText(t).width + 30, x0 = a === 'left' ? x : x - w / 2; flat('#fffaf0', R(x0, y - 10, w, 20, 10), { lift: 0.8 }); flat('#ef6f8e', E(x0 + 11, y, 8.5, 8.5), { lift: 0 }); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 11px Georgia,serif'; g.fillText(n, x0 + 11, y + 0.6); g.fillStyle = '#4b3d4d'; g.textAlign = 'left'; g.font = '600 12.5px Georgia,serif'; g.fillText(t, x0 + 23, y + 0.8); };
+pics.map = () => {
+  K.scene(960, 720); const g = G(); g.fillStyle = '#7fb4d0'; g.fillRect(0, 0, 960, 720); g.fillStyle = 'rgba(255,255,255,.28)'; const r = rng(4); for (let i = 0; i < 70; i++) g.fillRect(r() * 960, r() * 720, 16 + r() * 18, 2);
+  const shore = S([[110, 250], [150, 130], [330, 84], [560, 84], [720, 130], [790, 250], [780, 400], [720, 500], [610, 610], [450, 668], [280, 640], [180, 540], [110, 410]]);
+  flat('#a9d3e2', q => { q.save?.(); shore(q); }, { lift: 0, edge: 16, ecol: '#a9d3e2' }); ground('#f0dcb4', '#c9a878', shore, 9);
+  // the park's floor and the jungle's
+  flat('#f4d9d3', S([[136, 254], [172, 152], [336, 110], [556, 110], [700, 152], [764, 256], [754, 392], [704, 470], [200, 470], [136, 400]]), { lift: 0.3 });
+  flat('#a9c98a', S([[176, 498], [708, 498], [640, 570], [600, 596], [446, 646], [290, 620], [206, 550]]), { lift: 0.3 });
+  // paths
+  g.save(); g.strokeStyle = '#fbeee0'; g.lineCap = 'round'; g.lineWidth = 20; for (const p of [[[440, 470], [440, 410]], [[440, 380], [280, 420], [240, 380]], [[440, 370], [600, 420], [640, 380]], [[440, 340], [440, 260], [440, 220]], [[330, 330], [280, 270], [236, 270]], [[540, 330], [620, 270], [660, 270]]]) { g.beginPath(); g.moveTo(...p[0]); p.length > 2 ? g.quadraticCurveTo(...p[1], ...p[2]) : g.lineTo(...p[1]); g.stroke(); } g.strokeStyle = '#e8d9ad'; g.lineWidth = 15; g.beginPath(); g.moveTo(300, 590); g.bezierCurveTo(360, 540, 420, 640, 470, 580); g.bezierCurveTo(500, 548, 440, 530, 440, 486); g.stroke(); g.restore();
+  // 9: the roller coaster along the back, down into the sea in the east
+  const pts = []; for (let i = 0; i <= 120; i++) { const t = i / 120, x = 300 + t * 560; let y = 150; if (t < 0.22) y = 176 - 40 * Math.sin((t / 0.22) * Math.PI) ** 2; else if (t < 0.6) y = 176 - 118 * (0.5 - 0.5 * Math.cos(((t - 0.22) / 0.38) * Math.PI)); else y = 58 + 300 * (0.5 - 0.5 * Math.cos(((t - 0.6) / 0.4) * Math.PI)); pts.push([x, y]); }
+  pts.forEach(([x, y], i) => { if (i % 5 === 0 && i < 104) flat('#c9a9e0', R(x - 2, y, 4, Math.max(6, (i < 72 ? 196 : 196 + (i - 72) * 4.6) - y)), { lift: 0.4 }); }); g.save(); g.shadowColor = 'rgba(50,30,60,.35)'; g.shadowBlur = 4; g.shadowOffsetY = 4; g.lineJoin = 'round'; for (const [c, w] of [['#f7f1e5', 11], ['#ef6f8e', 7.5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pts.forEach(p => g.lineTo(...p)); g.stroke(); g.shadowColor = 'transparent'; } g.restore();
+  glow(636, 36, 46, '255,226,130', 0.8); put(star(), 636, 34, 34, { floor: false, ay: 0.5 });
+  const hull = (x, y, k, a = 0) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); flat('#8fc3e0', S([[-46, -24], [0, -18], [50, -28], [34, -4], [0, 0], [-34, -3]]), { edge: 1.6 }); g.restore(); };
+  hull(368, 136, 0.7, 0.16);
+  // 8: the big wheel
+  const wx = 206, wy = 196; flat('#7fa8d8', P([[wx - 4, wy], [wx + 4, wy], [wx + 34, wy + 78], [wx + 24, wy + 78], [wx, wy + 18], [wx - 24, wy + 78], [wx - 34, wy + 78]]), { edge: 0.8 }); g.save(); g.strokeStyle = '#f2ca62'; g.lineWidth = 5; g.beginPath(); g.arc(wx, wy, 56, 0, TAU); g.stroke(); g.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = (i * TAU) / 8 + 0.2; g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + Math.cos(a) * 56, wy + Math.sin(a) * 56); g.stroke(); } g.restore(); for (let i = 0; i < 8; i++) { const a = (i * TAU) / 8 + 0.2; flat(COL[i % 6], q => { q.arc(wx + Math.cos(a) * 56, wy + Math.sin(a) * 56, 10, 0, Math.PI); q.closePath(); }, { edge: 1 }); }
+  // 7: the ball bath under the gumball machine
+  flat('#e98a8a', R(646, 236, 44, 24, 4), { edge: 1.2 }); flat('#e4f1f4', E(668, 212, 30, 30), { edge: 1.4 }); const b = rng(8); for (let i = 0; i < 26; i++) { const a = b() * TAU, q = Math.sqrt(b()) * 24; flat(COL[i % 6], E(668 + Math.cos(a) * q, 216 + Math.sin(a) * q * 0.85, 4.6, 4.6), { lift: 0.2 }); } flat('#c96a72', E(660, 282, 66, 22), { edge: 1.4 }); for (let i = 0; i < 80; i++) { const a = b() * TAU, q = Math.sqrt(b()); flat(COL[i % 6], E(660 + Math.cos(a) * q * 58, 280 + Math.sin(a) * q * 16, 5.4, 5.4), { lift: 0.2 }); }
+  // 4: the square with the merry-go-round
+  const mx = 440, my = 372; flat('#fbeee0', E(mx, my + 6, 92, 34), { lift: 0.2 }); for (const x of [-36, -13, 13, 36]) flat('#fff6ea', R(mx + x - 2, my - 50, 4, 50), { lift: 0.3 }); for (const x of [-24, 24]) put(beast('molenpaard', 0), mx + x, my - 4, 32, { floor: false, sh: 0.4 }); flat('#8fd0c2', E(mx, my + 1, 54, 9), { edge: 1 }); flat('#ef8fae', P([[mx - 58, my - 48], [mx, my - 88], [mx + 58, my - 48]]), { edge: 1.2 }); for (let i = 0; i < 7; i++) flat(i % 2 ? '#fff6ea' : '#f2ca62', q => { q.arc(mx - 50 + i * 16.6, my - 49, 8.3, 0, Math.PI); q.closePath(); }, { lift: 0.4 });
+  // 5: the big sheet of paper with paint and prints
+  flat('#fffaf0', P([[176, 356], [304, 356], [322, 430], [158, 430]]), { edge: 1.4 }); const q = rng(11), cc = ['#4fa3d8', '#ef6f8e', '#5dbb8a', '#f0b429']; for (let i = 0; i < 12; i++) { g.save(); g.translate(184 + (i % 6) * 20, 372 + Math.floor(i / 6) * 28 + (i % 2) * 9); g.scale(1, 0.7); g.rotate(1.2 + q()); if (i % 3) foot(0, 0, 7, 0, cc[i % 4]); else { g.fillStyle = cc[i % 4]; g.beginPath(); st5(0, 0, 8)(g); g.fill(); } g.restore(); } for (let i = 0; i < 4; i++) { flat('#c9d2d6', R(150 + i * 4 - (i % 2) * 18, 350 + i * 20, 14, 14, 2), { edge: 0.8 }); flat(cc[i], E(157 + i * 4 - (i % 2) * 18, 351 + i * 20, 7, 3), { lift: 0 }); }
+  // 6: the garden: flamingos, alpacas, maypole
+  flat('#c3d9a0', S([[566, 350], [650, 330], [736, 352], [730, 430], [640, 450], [570, 424]]), { lift: 0.3 }); flat('#9fd0de', E(610, 410, 34, 14), { edge: 1 }); put(beast('flamingo', 0), 598, 412, 44); put(beast('flamingo', 2), 622, 416, 42, { flip: true }); put(c3('alpaca', 0), 706, 426, 46); flat('#fff6ea', R(660, 330, 4, 86), { edge: 0.8 }); for (const [x, c] of [[-28, 0], [-15, 1], [15, 2], [28, 3]]) { g.strokeStyle = COL[c]; g.lineWidth = 2.6; g.beginPath(); g.moveTo(662, 332); g.quadraticCurveTo(662 + x * 0.7, 366, 662 + x, 404); g.stroke(); } flat('#ef8fae', E(662, 330, 9, 7), { edge: 1 });
+  // 3: wall and doors
+  flat('#c4b59e', S([[104, 470], [134, 452], [300, 462], [400, 462], [480, 462], [600, 462], [742, 450], [768, 470], [742, 502], [440, 512], [134, 502]]), { edge: 1.2 }); for (let i = 0; i < 26; i++) if (i < 11 || i > 14) flat('#b3a48e', R(132 + i * 23.5, 470 + (i % 2) * 14, 17, 9, 3), { lift: 0.2 }); for (const s of [-1, 1]) flat(s < 0 ? '#7f97a0' : '#8ba4ac', P([[440, 420], [440 + s * 42, 426], [440 + s * 42, 510], [440, 510]]), { edge: 1.6 }); flat('#241c2c', R(450, 446, 22, 10, 3), { lift: 0 }); for (const x of [457, 465]) flat('#fff8e8', E(x, 451, 3, 3.4), { lift: 0 }); flat('#fff6df', q => { q.moveTo(446, 510); q.arc(453, 498, 7, Math.PI, 0); q.lineTo(460, 510); }, { lift: 0 }); flat('#7d5f48', R(378, 440, 5, 66), { edge: 0.8 }); flat('#7d5f48', R(362, 438, 22, 5), { edge: 0.8 }); flat('#e6b748', S([[356, 462], [362, 444], [370, 444], [376, 462]]), { edge: 1 });
+  // 1 and 2: the jungle
+  const j = rng(3); [[200, 540], [232, 574], [250, 520], [330, 536], [370, 520], [352, 618], [400, 640], [404, 568], [510, 536], [540, 590], [520, 632], [580, 560], [610, 530], [650, 528], [590, 604], [300, 626], [470, 636]].forEach(([x, y], i) => tree(x, y + 8, 28 + j() * 14, i)); put(kid('anna', { pose: 'sit' }), 286, 604, 44); put(beast('papegaai', 1), 372, 572, 30, { flip: true, floor: false });
+  g.save(); g.lineCap = 'round'; for (const [c, w, d] of [[CREAM, 8, []], ['#ec8a5e', 6, []], ['#f6d28a', 6, [4, 8]]]) { g.strokeStyle = c; g.lineWidth = w; g.setLineDash(d); g.lineCap = d.length ? 'butt' : 'round'; g.beginPath(); g.moveTo(512, 612); g.bezierCurveTo(520, 598, 530, 620, 540, 608); g.bezierCurveTo(548, 598, 556, 612, 562, 602); g.stroke(); } g.restore(); flat('#ec8a5e', E(565, 600, 6, 5), { edge: 1 });
+  // 10: the jetty and what lies out at sea
+  flat('#b98f68', P([[770, 330], [842, 398], [832, 408], [762, 342]]), { edge: 1.2 }); hull(884, 420, 0.85); g.save(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.setLineDash([3, 8]); g.lineCap = 'round'; g.lineWidth = 3; for (const p of [[[892, 396], [930, 320], [900, 262]], [[896, 434], [930, 500], [890, 540]], [[880, 436], [860, 560], [800, 620]]]) { g.beginPath(); g.moveTo(...p[0]); g.quadraticCurveTo(...p[1], ...p[2]); g.stroke(); } g.restore();
+  flat('#c8c2cf', S([[854, 236], [868, 180], [890, 160], [914, 180], [934, 236], [894, 246]]), { edge: 1 }); flat('#efe6ee', R(882, 112, 24, 58), { edge: 1 }); flat('#a88fd8', P([[876, 114], [894, 82], [912, 114]]), { edge: 1 });
+  flat('#f3d9a1', E(890, 572, 38, 13), { edge: 1.2 }); flat('#8d6a4c', C(896, 570, 902, 536, 3), { lift: 0.4 }); tree(902, 538, 24, 1); flat('#9a6e50', R(864, 558, 18, 13, 2), { edge: 1 }); flat('#f2ca62', R(864, 562, 18, 3), { lift: 0 });
+  flat('#b9c98a', E(780, 664, 40, 13), { edge: 1.2 }); flat('#b98f68', R(772, 642, 16, 13, 2), { edge: 1 }); g.strokeStyle = '#7a5a5e'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(773, 643); g.lineTo(764, 616); g.moveTo(787, 643); g.lineTo(796, 616); g.stroke(); flat('#ef8fae', S([[780, 634], [756, 612], [752, 588], [780, 572], [808, 588], [804, 612]]), { edge: 1.4 }); flat('#fff6ea', S([[780, 634], [772, 606], [772, 586], [780, 572], [788, 586], [788, 606]]), { lift: 0 });
+  word('1', 'landing, alone', 196, 640); word('2', 'follow the parrot', 566, 640); word('3', 'big doors, bell, tiny door', 488, 520); word('4', 'square with merry-go-round', 440, 398, 'mid'); word('5', 'making the paper', 160, 444); word('6', 'garden: flamingos, alpacas, maypole', 536, 446); word('7', 'ball bath', 612, 314); word('8', 'big wheel', 164, 284); word('9', 'roller coaster, star on top', 408, 216); word('10', 'jetty', 800, 372);
+  word('a', 'castle', 860, 258); word('b', 'treasure', 846, 596); word('c', 'balloon', 742, 690); finish(0.14);
+};
+const n = new URLSearchParams(location.search).get('pic') || 'who';
+pics[n]();
+window.ready = true;
