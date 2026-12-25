@@ -314,6 +314,8 @@ export default {
       st.castShadow = true;
       root.add(st);
     }
+    // (where she sits to listen: on the towel beside the music. A tap on the guitarist is the party, beachclub.js)
+    const LISTEN = [-4.35, -3.95];
     const guitar = musician(S, 'gitarist', PEOPLE2.gitarist, PROPS2.noot2, -3.05, -4.75, {
       sound: () => S.sfx.song('oldmac', 'guitar'),
       play: [0, 1],
@@ -321,6 +323,7 @@ export default {
       end: 3,
       from: [-0.05, 0.6],
       loop: 4.6,
+      seat: LISTEN,
       guests: () => [live.krab, live.schildpad]
     }); // she plays the guitar under the palm beside the bar, for the two who dance there (folk.js, beachclub.js)
     const disc = frisbee(S, 3.2, H_SAND, 3.2); // a frisbee on the open sand east of the boardwalk: she throws, the unicorn fetches (toys.js)
@@ -752,10 +755,12 @@ export default {
       run([E(0.2), [-9.15, -4.55], [-9.5, -4.95]], 0.7, 534);
     }
     // towels, striped: [middle, turned by, long, wide, its colour]. The family's at the dune's foot, the swimmers' by the lagoon
-    for (const [x, z, a, w, d, c] of [
+    for (const [x, z, a, w, d, c, tap] of [
       [-10.4, 2.45, 0.08, 1.8, 0.95, '#e98f8f'],
       [9.4, 2.15, 0.12, 1.4, 0.6, '#f2c65c'],
       [11.1, 2.25, -0.14, 1.4, 0.6, '#9ed9cf'],
+      // (for whoever wants to sit and listen to the guitar)
+      [...LISTEN, 0.1, 1.3, 0.6, '#9ed9cf', guitar.hear],
       // (in the shade of the birdwatcher, who is a parasol: paper.js `WATCH`)
       [7.35, 2.35, 0.16, 1.4, 0.6, '#e98f8f']
     ])
@@ -763,7 +768,9 @@ export default {
         const u0 = -w / 2 + (i * w) / 6,
           at = (u, v) => [x + u * Math.cos(a) - v * Math.sin(a), z + u * Math.sin(a) + v * Math.cos(a)],
           pts = [at(u0, -d / 2), at(u0 + w / 6, -d / 2), at(u0 + w / 6, d / 2), at(u0, d / 2)];
-        root.add(slab(pts, H_SAND + 0.03, 0.02, paper(i % 2 ? c : '#fbf5ea'), whiteEdge));
+        const strip = slab(pts, H_SAND + 0.03, 0.02, paper(i % 2 ? c : '#fbf5ea'), whiteEdge);
+        root.add(strip);
+        if (tap) S.tap(strip, tap, i ? undefined : 'luisterdoek');
       }
     // stones where the lagoon's shore ends, against the big dune in the west and by the jetty in the east: [x, z, rx, rz, high]
     for (const [i, [x, z, rx, rz, h]] of [

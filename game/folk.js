@@ -1336,7 +1336,7 @@ export function musician(S, name, spec, note, x, z, o) {
       { me, seats } = o.rim
         ? rimArc(...S.at([o.rim[0], o.rim[1]]), o.rim[2], o.rim[3], sizes, ok)
         : arc(f.x, f.z, R, sizes, ok);
-    seat = me;
+    seat = o.seat ? S.at(o.seat) : me;
     for (const a of guests) a.seats = [];
     who.forEach((q, i) => {
       q.a.seats[q.j] = seats[i];
@@ -1433,7 +1433,7 @@ export function musician(S, name, spec, note, x, z, o) {
       }
     }
   };
-  f.onTap = () => {
+  const hear = () => {
     if (S.playing() || sit || mode === 'play') return;
     gather();
     listen.look = [f.x, (f.z + seat[1]) / 2];
@@ -1449,16 +1449,21 @@ export function musician(S, name, spec, note, x, z, o) {
       0.8
     );
   };
+  f.onTap = hear;
   f.act = tick =>
     f.setFrame(mode === 'play' ? o.play[Math.floor(tick / 3) % o.play.length] : mode === 'end' ? o.end : o.rest);
   return {
     f,
-    /** play `song` in a film, without her sitting down to listen (cakefeast.js); 'rest': he stops a moment, null: it is over */
-    gig(song) {
-      if (tune && tune.stop) tune.stop();
-      gigging = !!song && song !== 'rest';
-      tune = gigging ? S.sfx.song(song, 'flute') : null;
-      mode = gigging ? 'play' : null;
+    /** she comes, sits down (on `o.seat`, or in the ring round the music) and listens: what a tap does, unless the island gives the tap
+     *  another meaning */
+    hear,
+    /** play `song` without her sitting down to listen: in a film (cakefeast.js) or for a dance (beachclub.js); 'rest': he stops a
+     *  moment, null: it is over, 'bow': it is over, and the last drawing is `o.end`. `speed`, `from`: as in S.sfx.song */
+    gig(song, inst = 'flute', speed = 1, from = 0) {
+      if (tune && tune.stop) tune.stop(gigging && song ? 0.08 : undefined);
+      gigging = !!song && song !== 'rest' && song !== 'bow';
+      tune = gigging ? S.sfx.song(song, inst, speed, from) : null;
+      mode = gigging ? 'play' : song === 'bow' ? 'end' : null;
       t = 0;
       next = 0.2;
     },

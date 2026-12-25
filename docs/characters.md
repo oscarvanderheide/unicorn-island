@@ -145,7 +145,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | ice cream man | a scoop on top each time she asks, up to five; the top one lands on the unicorn's horn, or his own nose | own |
 | lifeguard (badmeester) | two enormous eyes in the binoculars; whistles, and hands go up all over the bay | own |
 | sunbather (zonnebader) | asleep, her book over her face like a little roof that goes up and down as she snores. Each tap the girl kneels at her feet and throws a load of sand on her: her legs, her tummy, then one big hill with only her head and ten wiggling toes out of it. The fourth tap tickles the toes: she comes up laughing, shakes the sand off like a dog, waves and lies down with her book again | own |
-| guitarist, dancers (`beachclub.js`; on the sheet people2.html) | concert, salsa and rumba: they sway to her, laugh, sip. Salsa tapped: she twirls faster and faster, stands dizzy with stars round her head, her sunglasses slid down. Rumba tapped: he throws his hat up, it lands over his eyes, he gropes about until it is back | own |
+| guitarist, dancers (`beachclub.js`; on the sheet people2.html) | guitarist tapped: a party, both sisters floss, the two dance, the unicorn hops; again: faster. Her concert is a tap on the towel beside her. Salsa and rumba: they sway to her, laugh, sip. Salsa tapped: she twirls faster and faster, stands dizzy with stars round her head, her sunglasses slid down. Rumba tapped: he throws his hat up, it lands over his eyes, he gropes about until it is back | own |
 | captain Ko | horn, hat, telescope, wheel, cannon, waving his map | own |
 | father, toddler | dozes until she brings his sock; pours sand and claps for the castle (`beachkit.js`) | own |
 

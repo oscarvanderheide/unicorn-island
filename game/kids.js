@@ -935,16 +935,29 @@ function rig(o, view, pose, f) {
     r.handL = [cx - w0 - 2 - A, sh - A * 0.75];
     r.handR = [cx + w0 + 2 + A, sh - A * 0.75];
   }
-  // the floss from the front or the back: both arms straight and side by side, swung out to one side; her hips to the
-  // other (`hip`: her feet stay put). `front` is the arm drawn over her dress: from the front the one crossing her
-  // belly, from the back the one out on its own side (the other is behind her back)
+  // the floss from the front or the back: both arms straight and side by side, swung out past one hip; her hips to the other
+  // side, her feet apart on the ground. `front` is the arm drawn over her dress: from the front the one crossing her belly,
+  // from the back the one out on its own side (the other is behind her back). What keeps it from being stiff: her hips are
+  // ahead of her arms, her shoulders and head go a little against her hips, she sinks into her knees at each side and comes up
+  // in between, and her hair comes after
   if (pose === 'floss') {
     const a = flossSwing(f),
-      t = a * 0.8;
-    r.hip = -a * 9;
-    r.handL = [r.shL[0] + Math.sin(t) * A, sh + Math.cos(t) * A];
-    r.handR = [r.shR[0] + Math.sin(t) * A, sh + Math.cos(t) * A];
+      h = flossSwing(f + 0.6),
+      reach = [A * 1.2, A * 1.06],
+      cross = a > 0 ? 'L' : 'R',
+      t = a * 0.94;
+    for (const q of ['L', 'R']) {
+      const l = reach[q === cross ? 0 : 1];
+      r['hand' + q] = [r['sh' + q][0] + Math.sin(t) * l, sh + Math.cos(t) * l];
+    }
     r.front = a > 0 === (view !== 'back') ? 'L' : 'R';
+    r.k = -flossSwing(f - 1) * 9;
+    r.dance = { hip: -h * 19, shift: h * 5, dip: 1 + 5 * Math.abs(h), tilt: a * 0.1 };
+    r.hip = r.dance.hip;
+    r.legs = [
+      [-15, 0],
+      [15, 0]
+    ];
   }
   // counting at hide and seek, seen from the front: her elbows out, a hand over each eye
   if (pose === 'hide' && view === 'front') r.hide = true;
@@ -2410,9 +2423,12 @@ function bandages(g, o, R, wear, eyes, side, back) {
       }
   };
   const arm = (k, far) => wrap(C(...R['sh' + k], ...R['hand' + k], 8, 9), 8, far);
-  if (!R.toe && !R.over) legs();
-  arm(side ? 'F' : 'L', side);
-  wrap(C(cx, sh, cx, o.hem - 16, 20, 23), 12);
+  if (R.dance) legsApart(g, o, R, wear, back);
+  else if (!R.toe && !R.over) legs();
+  // (dancing, the arm behind her is behind her: the other one comes over her belly)
+  const front = R.front || (side ? 'N' : 'R');
+  arm(side ? 'F' : front === 'R' ? 'L' : 'R', side);
+  wrap(C(cx, sh, cx + (R.hip || 0), o.hem - 16, 20, 23), 12);
   if (R.toe || R.over) legs();
   if (wear.neck === 'sjaal') scarf(g, cx, sh + 2, 13, back ? 0 : 8);
   else if (wear.neck && !back)
@@ -2421,9 +2437,11 @@ function bandages(g, o, R, wear, eyes, side, back) {
       [-12, -6, 0, 6, 12].map(d => [cx + d, sh + 4 - Math.abs(d) * 0.4])
     );
   held(g, wear.hand, ...(side ? R.handN : back ? R.handL : R.handR));
-  arm(side ? 'N' : 'R', false);
+  arm(front, false);
   if (back && wg) for (const s of [-1, 1]) wing(g, cx + s * 6, sh, s, 1, false, wg);
+  if (R.dance) danceTip(g, o, R);
   wrappedHead(g, o, x, y, wear, eyes, side, back);
+  if (R.dance) g.restore();
 }
 
 function kidSide(g, o, R, wear, eyes) {
@@ -2667,6 +2685,40 @@ function goggles(g, o, cx, view, eyes, wear) {
   ]);
 }
 /** the same girl seen walking towards us (back = false) or away from us (back = true) */
+/** dancing (the floss): her head goes along, about her neck */
+function danceTip(g, o, { cx, dance }) {
+  g.save();
+  g.translate(cx, o.neck);
+  g.rotate(dance.tilt);
+  g.translate(-cx, -o.neck);
+}
+/** her legs while her hips swing: her feet stay on their spots, apart, her knees bend out as she sinks. (The rest of her is drawn
+ *  moved by `shift` and `dip`; her feet are not) */
+function legsApart(g, o, R, wear, back) {
+  const { hip, shift, dip } = R.dance,
+    { cx, thigh } = R,
+    on = ones(wear),
+    wrap = wear.dress === 'verband',
+    col = on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin;
+  g.save();
+  g.translate(-shift, -dip);
+  for (const [i, [sx]] of R.legs.entries()) {
+    const top = [cx + shift + hip + Math.sign(sx) * 10, thigh + dip],
+      foot = [cx + sx, o.foot - 2],
+      knee = [(top[0] + foot[0]) / 2 + Math.sign(sx) * dip * 0.7, (top[1] + foot[1]) / 2];
+    if (wrap) {
+      wrapped(g, U(C(...top, ...knee, 9), C(...knee, ...foot, 9), E(foot[0], foot[1] + 6, 11, 8)), 8);
+      continue;
+    }
+    if (wear.dress === 'piraat' && i === (back ? 0 : 1)) pegLeg(g, o, top, foot, back ? o.skin2 : o.skin, back);
+    else {
+      piece(g, col, U(C(...top, ...knee, 8), C(...knee, ...foot, 8)));
+      piece(g, back ? o.shoe2 : o.shoe, back ? E(foot[0], foot[1] + 3, 10, 7) : E(foot[0], foot[1] + 6, 10.5, 8));
+    }
+    if (o.boy && !on) shortLeg(g, [top[0], top[1] - 4], knee, back);
+  }
+  g.restore();
+}
 function kidFB(g, o, R, wear, eyes, back) {
   if (wear.dress === 'verband') {
     bandages(g, o, R, wear, eyes, false, back);
@@ -2706,9 +2758,18 @@ function kidFB(g, o, R, wear, eyes, back) {
   // her cape seen from the front: its inside, hanging behind her from her shoulders
   if (!back && wear.back === 'cape') piece(g, RED2, capeShape(o, cx, sh - 2, 50), 0.8);
   // seen from the front her ponytail or her long hair peeks out beside her head; it swings as she walks
-  if (!back) hairFrontBehind(g, ho, R);
+  if (!back) {
+    if (R.dance) danceTip(g, o, R);
+    hairFrontBehind(g, ho, R);
+    if (R.dance) g.restore();
+  }
+  // (dancing, her head goes along about her neck: `tip` before what belongs to it, `untip` after)
+  const D = R.dance,
+    tip = () => D && danceTip(g, o, R),
+    untip = () => D && g.restore();
+  if (D) legsApart(g, o, R, wear, back);
   // legs: the one that steps lifts its foot a little
-  for (const [i, [sx, l]] of R.legs.entries()) {
+  else for (const [i, [sx, l]] of R.legs.entries()) {
     // (the wooden one is the same leg seen from the front and from behind)
     if (wear.dress === 'piraat' && i === (back ? 0 : 1)) {
       pegLeg(g, o, [cx + sx + hip, thigh], [cx + sx, o.foot - 2 - l], back ? o.skin2 : o.skin, back);
@@ -2773,6 +2834,7 @@ function kidFB(g, o, R, wear, eyes, back) {
       ink(g, '#F7D76A', star5(cx, (o.neck + o.hem) / 2 + 4, 11));
     }
     // the back of her head is all hair (her ponytail hangs down the middle)
+    tip();
     piece(g, o.skin2, U(E(cx - r + 2, hy + 6, 7, 9), E(cx + r - 2, hy + 6, 7, 9))); // ears
     hairBack(g, ho, R);
     if (on) {
@@ -2795,9 +2857,11 @@ function kidFB(g, o, R, wear, eyes, back) {
     if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
     hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
     if (wear.duik != null) goggles(g, o, cx, 'back', eyes, wear);
+    untip();
     return;
   }
   // the face, straight on: hair behind at the sides, a fringe on top
+  tip();
   if (on) piece(g, on.c2, E(cx, hy - 1, r + 10, r + 7));
   hairFrontBack(g, ho, R);
   piece(g, o.skin, E(cx, hy, r, r - 1));
@@ -2854,6 +2918,7 @@ function kidFB(g, o, R, wear, eyes, back) {
         ]
       ]
     );
+  untip();
   if (R.hide)
     for (const s of [-1, 1]) coverEye(g, on ? on.c : o.skin, on ? on.c : o.skin, s < 0 ? R.shL : R.shR, cx, hy, s);
 }
@@ -3443,7 +3508,13 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
     kidSide(g, o, R, wear || NONE, eyes);
     g.restore();
   } else if (view === 'side') kidSide(g, o, R, wear || NONE, eyes);
-  else kidFB(g, o, R, wear || NONE, eyes, view === 'back');
+  else if (R.dance) {
+    // (all of her but her feet: legsApart puts those back)
+    g.save();
+    g.translate(R.dance.shift, R.dance.dip);
+    kidFB(g, o, R, wear || NONE, eyes, view === 'back');
+    g.restore();
+  } else kidFB(g, o, R, wear || NONE, eyes, view === 'back');
 }
 /** the old way in: frame 0 stands, frames 1..WALK walk */
 export const kidDraw = (who, view) => (g, f) => drawKid(g, who, { view, pose: f ? 'walk' : 'stand', f });

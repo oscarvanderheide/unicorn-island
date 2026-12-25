@@ -41,7 +41,8 @@ The girls do not jump when tapped but do the floss dance, for as long as she kee
 in front and behind. A tap on her, or on her sister out
 with her, turns her to us and does one swing to each side and back (pose `floss`, eight drawings, `kids.js`): both arms
 straight and side by side out to one side, her hips and dress to the other; from the front the arm crossing her belly is
-over her dress and the other behind her back, changing over each swing. Taps pile up to three swings ahead, so tapping on
+over her dress and the other behind her back, changing over each swing. Her feet stand apart and stay put, her knees give at each
+side, her hips are a little ahead of her arms, her head tips along and her hair comes after: without those it is stiff. Taps pile up to three swings ahead, so tapping on
 keeps her going; she always stops at the end of a swing. Walking off ends it. Posed for something else (sitting, on a
 toy) a tap still gives the old hop. Test: `tests/t-paper-floss.mjs` (a sheet of every drawing).
 

@@ -3986,7 +3986,7 @@ function flossing(f, dt) {
     f.flossT -= dt;
     // a soft swish at each swing
     const i = Math.floor(f.flossClock / STEP) % FLOSS;
-    if (i !== f.flossF && i % (FLOSS / 2) === 0 && f.g.visible) sfx.swish(1);
+    if (i !== f.flossF && i % (FLOSS / 2) === 0 && f.g.visible && !f.toMusic) sfx.swish(1); // (`toMusic`: at a party the music is enough)
     f.flossF = i;
   }
   if (!on || f.flossT <= 0) {

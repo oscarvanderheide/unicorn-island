@@ -30,6 +30,6 @@ export default async function (t) {
   const p = (await t.ev(`__p.places('strand')`)).pier; ok(await t.ev(`__p.canReach(${p[0]}, ${p[1]})`), 'she can walk to the landing');
   await t.ev(`__p.placeAt(${p[0]}, ${p[1] + 0.3})`); await t.sleep(2400); await t.ev(`__p.tap('zeehond')`); await t.sleep(500); ok((await t.ev(`__p.toy('zeehond').mode`)) === 'clap', 'the seal claps'); await t.shot('tmp-shots/lagoon-seal.png');
   // the bar's one music
-  await put(0, -3.6); await t.sleep(2200); await t.ev(`__p.tap('salsa')`); ok(await until(`__p.toy('gitarist').playing === true`, 8), 'a tap on a dancer: the guitarist plays'); await t.sleep(1500); await t.shot('tmp-shots/lagoon-bar.png');
+  await put(0, -3.6); await t.sleep(2200); await t.ev(`__p.tap('gitarist')`); ok(await until(`__p.toy('gitarist').playing === true`, 8), 'a tap on the guitarist: she plays'); await t.sleep(1500); await t.shot('tmp-shots/lagoon-bar.png');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }
