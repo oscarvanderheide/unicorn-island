@@ -11,7 +11,7 @@ export default async function (t) {
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
   // the slope: no step in it anywhere along the shore
-  for (const [x, z] of [[-14.5, 6.6], [-8.8, 5.6], [-1, 4], [6, 5], [13.4, 2.6]]) {
+  for (const [x, z] of [[-14.5, 6.6], [-6.4, 5.4], [-1, 4], [6, 5], [13.4, 2.6]]) {
     const hs = await t.ev(`Array.from({ length: 64 }, (_, i) => __p.ground(${x + O[0]}, ${z + O[1]} + i * 0.05)?.h ?? null)`), d = hs.slice(1).map((h, i) => Math.abs(h - hs[i]));
     ok(!hs.includes(null) && Math.max(...d) < 0.05 && hs[0] > -0.33 && hs[63] < -0.6, `the shore at x ${x}: smooth down into the water (biggest change ${Math.max(...d).toFixed(3)})`);
   }
