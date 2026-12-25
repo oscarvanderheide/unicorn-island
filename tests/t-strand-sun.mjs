@@ -12,7 +12,9 @@ export default async function (t) {
   const f = await film(t, { every: 0.33, n: 48, cols: 6, crop: [245, 90, 220, 120], scale: 1.6, info: `(s => (s.mode || '-') + ' ' + s.stage + ' ' + (s.pose || ''))(__p.toy('zonnebader'))` });
   for (let i = 0; i < 4; i++) {
     await tap();
-    for (let k = 0; k < 40 && !(await S()).mode; k++) await t.sleep(100);
+    for (let k = 0; k < 40 && !(await S()).mode; k++) await t.sleep(50);
+    // (the second tap comes while the first load is still in her hands)
+    if (!i) { await t.sleep(250); continue; }
     await idle(); await t.sleep(700); console.log('tap', i + 1, JSON.stringify(await S()));
     if (i === 2) await t.shot('tmp-shots/sun-3.png');
   }

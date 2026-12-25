@@ -1006,6 +1006,9 @@ function drawZonnebader(g, f) {
       top: (_, r) => {
         piece(g, hat, E(0, -r + 7, r + 24, 6), 0.7);
         piece(g, hat, S([[-r + 6, -r + 7], [-r + 11, -r - 4], [r - 11, -r - 4], [r - 6, -r + 7]]), 0.7);
+        // (her sunglasses, pushed up on it)
+        piece(g, dark, U(E(19, -r + 1, 8.5, 6), E(1, -r + 1, 8, 5.6), C(6, -r, 14, -r, 1.4)), 0.5);
+        ink(g, 'rgba(255,255,255,.5)', U(E(22, -r - 1, 2.6, 1.6), E(4, -r - 1, 2.4, 1.5)));
       }
     });
     g.restore();
@@ -1049,6 +1052,8 @@ function drawZonnebader(g, f) {
       piece(g, dark, S([[r - 6, -r + 9], [2, -r + 3], [-r, -8], [-r + 1, 10], [-14, 4], [-8, -10]]), 0.5);
       piece(g, hat2, S([[-r + 2, -r + 8], [-r + 8, -r - 8], [r - 8, -r - 8], [r - 4, -r + 8]]), 0.7);
       piece(g, hat, E(0, -r + 8, r + 15, 5.5), 0.7);
+      piece(g, dark, E(r - 13, -r + 1, 8, 5.6), 0.5);
+      ink(g, 'rgba(255,255,255,.5)', E(r - 10, -r - 1, 2.6, 1.6));
     }
   });
   toesUp(g, 62, 121, burnt2, p.fan);

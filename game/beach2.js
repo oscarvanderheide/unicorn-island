@@ -1670,6 +1670,7 @@ export function sunbather(S, x, z, sand) {
     crumbs = (px, py, n, up, wide) => spray(f.point([px, py]), n, up, wide);
   const out = () => {
     wakes++;
+    more = false;
     play.play(
       [
         [
@@ -1722,7 +1723,7 @@ export function sunbather(S, x, z, sand) {
   };
   f.onTap = () => {
     if (S.playing() || S.flying()) return;
-    if (does || fly) {
+    if (does || fly || play.now()?.startsWith('plof')) {
       more = true;
       return;
     }
@@ -1741,11 +1742,15 @@ export function sunbather(S, x, z, sand) {
   const lookOn = dt => {
     const u = S.uni;
     if (!pony) return;
-    if (!u?.g.visible || u.away || S.riding() || S.flying() || S.playing()) return void (pony = null);
+    if (!u?.g.visible || u.away || S.riding() || S.flying() || S.playing()) {
+      if (u && !S.riding() && !S.flying() && !S.playing()) u.busy = false;
+      pony = null;
+      return;
+    }
     pony.since = does || fly || play.busy() ? 0 : pony.since + dt;
     const here = Math.hypot(girl.x - SPOT[0], girl.z - SPOT[1]) < 0.7;
     pony.came ||= here;
-    if (pony.since > 6 || (pony.came && !here)) {
+    if (pony.came ? !here : pony.since > 6) {
       pony = null;
       u.busy = u.walking = false;
       return;
@@ -1809,7 +1814,6 @@ export function sunbather(S, x, z, sand) {
     }
     if (t >= DONE) {
       stop();
-      if (more) begin();
     }
   };
   // where each load comes down, on her drawing
@@ -1835,6 +1839,11 @@ export function sunbather(S, x, z, sand) {
       if (shaking && Math.floor(clock / 0.16) !== Math.floor((clock - dt) / 0.16)) crumbs(150 + Math.random() * 130, 40 + Math.random() * 60, 10, 1.8, 1.4);
       if (does) girlStep(dt);
       lookOn(dt);
+      // (tapped again while the last load was coming down)
+      if (more && !does && !fly && !play.busy()) {
+        more = false;
+        if (!girl.walking && Math.hypot(girl.x - SPOT[0], girl.z - SPOT[1]) < 0.3) begin();
+      }
       if (fly) {
         fly.t += dt;
         const k = Math.min(1, fly.t / (LAND - THROW)),
