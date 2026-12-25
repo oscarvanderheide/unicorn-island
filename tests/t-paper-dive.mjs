@@ -17,7 +17,7 @@ export default async function (t) {
     const b = await t.ev(`__p.places('strand')`);
     ok((await toy('kloof')).crossings === 0, 'the gap is there'); await t.shot('tmp-shots/dv-0-gap-land.png');
     await clickOn('paalnoord'); await t.sleep(900); await t.shot('tmp-shots/dv-1-leap-land.png');
-    ok(await until(`__p.toy('kloof').crossings === 1`, 8), 'a tap on the tape: the baby leaps over with her on its back');
+    ok(await until(`__p.toy('kloof').crossings === 1`, 40), 'a tap on the hole, the first time: the baby has its idea, and leaps over with her on its back');
     await t.sleep(600); ok((await t.ev('__p.info()')).girl[1] > b.lip[1] - 2.5, 'she is on the beach side: ' + JSON.stringify((await t.ev('__p.info()')).girl)); await t.shot('tmp-shots/dv-2-landed-land.png');
     await clickOn('paal'); ok(await until(`__p.toy('kloof').crossings === 2`, 8), 'and back the same way');
     console.log('errors', JSON.stringify(errs()));

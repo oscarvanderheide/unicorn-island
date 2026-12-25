@@ -8,6 +8,7 @@ import { THREE, paper } from './kit.js';
 import { P, C, E, S, piece, ink, line } from './cut.js';
 import { FIGS } from './figures.js';
 import { bubbleOver } from './bubble.js';
+import { leapIdea } from './leapidea.js';
 
 export const SNORKEL = {
   w: 120,
@@ -412,9 +413,36 @@ export function leapGap(S, x, z0, z1, deck, planks, wreck) {
       }
     }
   };
+  // (the first time, coming from the meadow, it is the baby's idea: leapidea.js)
+  const idea =
+    wreck &&
+    leapIdea(S, {
+      wx,
+      wa,
+      wb,
+      deck,
+      wreck,
+      put: (z, up, k) => {
+        dir = 1;
+        put(z, up, k);
+      },
+      over() {
+        to = wb + 0.75;
+        dir = 1;
+        t = 0.15;
+        mode = 'land';
+        S.play(toy);
+      }
+    });
   const go = side => {
     if (S.playing() || mode) return;
     rode = S.riding();
+    if (!side && idea?.due()) {
+      idea.start();
+      return;
+    }
+    // (over it before the baby ever had its idea, from the beach: then there is nothing left to suggest)
+    if (!S.gear.sawLeap) S.gear.sawLeap = true;
     from = side ? wb + 0.7 : wa - 0.7;
     to = side ? wa - 0.75 : wb + 0.75;
     dir = side ? -1 : 1;
@@ -454,10 +482,15 @@ export function leapGap(S, x, z0, z1, deck, planks, wreck) {
       wall[2] = 0;
       if (planks) planks.visible = true;
     },
-    state: () => ({ crossings, wishes, wishing: think.on(), mended, busy: !!mode }),
+    state: () => ({ crossings, wishes, wishing: think.on(), mended, busy: !!mode, idea: idea?.busy() || null }),
     step({ dt, time }) {
       think.step(dt);
-      if (wreck) wreck.step(dt, time);
+      if (wreck) {
+        idea.step(dt);
+        // (the loose board fell the first time; for the next round's baby it lies there again)
+        if (!idea.busy()) S.gear.sawLeap ? wreck.done() : wreck.back();
+        wreck.step(dt, time);
+      }
       // walking or riding into a lip, pushing on over the gap: over she goes (before the baby, she thinks of it)
       if (mended || mode || S.playing() || Math.abs(girl.x - wx) > 0.9) {
         nudge = 0;
@@ -465,8 +498,10 @@ export function leapGap(S, x, z0, z1, deck, planks, wreck) {
       }
       const p = S.pushing(),
         side = girl.z > mid ? 1 : 0,
-        edge = side ? wb : wa,
-        near = side ? girl.z - edge < 1.15 && girl.z > edge : edge - girl.z < 1.15 && girl.z < edge;
+        edge = side ? wb : wa;
+      // (the first time she need not push on: near the hole is enough)
+      if (!side && edge - girl.z < 1.9 && !S.flying() && idea?.due()) return go(0);
+      const near = side ? girl.z - edge < 1.15 && girl.z > edge : edge - girl.z < 1.15 && girl.z < edge;
       nudge = near && (side ? p[1] < -0.6 : p[1] > 0.6) ? nudge + dt : 0;
       if (nudge > 0.25) {
         nudge = 0;

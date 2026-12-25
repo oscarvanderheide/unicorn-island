@@ -4782,6 +4782,7 @@ function goHome() {
     delete gear.storm;
     delete gear.penFriends;
     delete gear.foalFriend;
+    delete gear.sawLeap;
     delete gear.cakes;
     delete gear.melk;
     delete gear.aardbei;
@@ -7599,6 +7600,7 @@ function restoreSave(sv) {
   delete gear.storm;
   delete gear.penFriends;
   delete gear.foalFriend;
+  delete gear.sawLeap;
   delete gear.cakes;
   delete gear.paper;
   delete gear.wrapped;

@@ -4,6 +4,7 @@
 // drifts beside the bridge. Everything lies inside the hole, below her knees, or in the water: nothing to walk into.
 //   breakBridge(S, { x0, x1, z0, z1, deck })   z0, z1: the two lips (the set's measure), the deck's height
 //     group       all of it (hidden when the bridge is mended for a test)
+//     back()      it lies there again
 //     drop()      the board that lies loose over the north lip tips over and falls in; done(): it lies in the water already
 import { THREE, slab, paper, edgeMat, WATER_Y } from './kit.js';
 
@@ -162,6 +163,18 @@ export function breakBridge(S, { x0, x1, z0, z1, deck }) {
   return {
     group,
     fallen: () => lies,
+    /** over the lip again: another baby, who has yet to come here */
+    back() {
+      if (!lies) return;
+      lies = false;
+      afloat.splice(
+        afloat.findIndex(q => q.g === hinge),
+        1
+      );
+      hinge.position.copy(from);
+      hinge.rotation.set(0.12, turn0, 0);
+      loose.position.x = 0.12;
+    },
     /** it lies in the water from the start: she has been here before */
     done() {
       if (!lies) settle();

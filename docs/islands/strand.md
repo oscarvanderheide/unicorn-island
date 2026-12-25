@@ -19,8 +19,11 @@ The beach ball and the toddler pouring water are audible only nearby on the beac
 
 Bubble = what is in the thought bubble.
 
-1. **The gap in the bridge.** Before the hatching she cannot cross. *Bubble, she: the baby unicorn.* With the baby: she climbs on
-   and it leaps.
+1. **The broken bridge.** Before the hatching she cannot cross. *Bubble, she: the baby unicorn.* The first time she comes there
+   from the meadow with the baby, it is the baby's idea (`leapidea.js`): it looks over the edge, a loose board falls in, it hops for joy.
+   *Bubble, the baby: she on its back, over the hole.* It bounces before her until she taps or pushes (or by itself after some seconds),
+   and with a run-up they make one big leap with stars. Once for every baby (`S.gear.sawLeap`). After that she only walks or rides up to the
+   hole, both ways, and it is a short hop over.
 2. **The fishing jetty, the climb, the ocean.** Up the stair behind the dune, a bit tired at the top. If she stays standing
    a gull shows the way on.
 3. **The lighthouse** calls with its turning light. Up there it is evening and she turns the lamp with her finger, until its light
