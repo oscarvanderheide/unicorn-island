@@ -102,6 +102,71 @@ pics.map = () => {
   word('1', 'landing, alone', 196, 640); word('2', 'follow the parrot', 566, 640); word('3', 'big doors, bell, tiny door', 488, 520); word('4', 'square with merry-go-round', 440, 398, 'mid'); word('5', 'making the paper', 160, 444); word('6', 'garden: flamingos, alpacas, maypole', 536, 446); word('7', 'ball bath', 612, 314); word('8', 'big wheel', 164, 284); word('9', 'roller coaster, star on top', 408, 216); word('10', 'jetty', 800, 372);
   word('a', 'castle', 860, 258); word('b', 'treasure', 846, 596); word('c', 'balloon', 742, 690); finish(0.14);
 };
+/* ---- the roller coaster round the whole fair: hills at the back, low along the sides, on top of the wall in front ---- */
+const smooth = (p, n = 14) => { const o = []; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)]; for (let k = 0; k < n; k++) { const t = k / n; o.push([0, 1].map(j => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3))); } } o.push(p[p.length - 1]); return o; };
+const rail = (g, pts, col = '#ef6f8e') => { g.save(); g.shadowColor = 'rgba(50,30,60,.35)'; g.shadowBlur = 4; g.shadowOffsetY = 4; g.lineJoin = g.lineCap = 'round'; for (const [c, w] of [['#f7f1e5', 11], [col, 7.5]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pts.forEach(p => g.lineTo(...p)); g.stroke(); g.shadowColor = 'transparent'; } g.restore(); };
+const posts = (pts, step, to) => pts.forEach(([x, y], i) => { if (i % step === step >> 1) { const h = to(x, y) - y; if (h > 5) flat('#c9a9e0', R(x - 2, y, 4, h), { lift: 0.4 }); } });
+const arrow = (x, y, a) => { const g = G(); g.save(); g.translate(x, y); g.rotate(a); flat('#fffaf0', P([[11, 0], [-7, -8], [-3, 0], [-7, 8]]), { lift: 0.6 }); g.restore(); };
+const BACK = smooth([[136, 372], [128, 300], [138, 236], [176, 168], [236, 118], [300, 104], [360, 134], [410, 160], [460, 128], [505, 118], [548, 146], [584, 140], [620, 92], [662, 64], [704, 92], [738, 160]]);
+const SEA = smooth([[738, 160], [776, 268], [812, 360], [848, 402], [872, 408]]), HOME = smooth([[738, 160], [756, 232], [762, 320], [764, 400], [752, 442], [700, 448]]);
+const FRONT = smooth([[700, 448], [600, 456], [520, 446], [478, 416], [440, 408], [402, 416], [360, 446], [290, 456], [190, 452], [148, 428], [136, 372]]);
+function loopBack(g) {
+  posts(BACK, 7, (x, y) => (x < 170 ? y + 14 : x < 600 ? 196 : 204)); posts(SEA, 9, (x, y) => (x < 800 ? y + 60 : y)); posts(HOME, 9, (x, y) => y + 16);
+  rail(g, SEA, '#6fa8d6'); rail(g, HOME); rail(g, BACK); flat('#f2ca62', E(738, 160, 8, 8), { edge: 1.4 });
+  glow(662, 32, 42, '255,226,130', 0.8); put(star(), 662, 32, 32, { floor: false, ay: 0.5 });
+}
+function loopFront(g) {
+  posts(FRONT, 8, (x, y) => (x > 396 && x < 484 ? y : 464)); rail(g, FRONT);
+  for (const [x, y, a] of [[134, 262, -1.45], [268, 106, -0.35], [483, 119, -0.25], [600, 110, -1.1], [765, 384, 1.5], [640, 453, 3.0], [250, 457, 3.15]]) arrow(x, y, a); arrow(812, 360, 1.0);
+  station();
+}
+/** where the ride begins, just past the switch: the last parcel stands on the rails here, later the ordinary cart */
+function station() {
+  const g = G(), x = 762, y = 316; for (const d of [-44, 40]) flat('#fff6ea', R(x + d, y - 46, 4, 50), { lift: 0.4 }); flat('#f2ca62', R(x - 50, y + 2, 100, 10, 2), { edge: 1 });
+  const hull = S([[x - 44, y - 34], [x - 26, y - 18], [x, y - 14], [x + 26, y - 18], [x + 44, y - 34], [x + 34, y - 4], [x, y + 4], [x - 34, y - 4]]); flat('#fffaf0', hull, { edge: 1.6 }); const q = rng(6), cc = ['#4fa3d8', '#ef6f8e', '#5dbb8a', '#f0b429']; for (let i = 0; i < 7; i++) { g.save(); g.translate(x - 27 + i * 9, y - 9 + (i % 2) * 6); g.rotate(q() * 6); foot(0, 0, 4, 0, cc[i % 4]); g.restore(); }
+  flat('#ef8fae', P([[x - 58, y - 44], [x, y - 70], [x + 58, y - 44]]), { edge: 1.2 }); K.bow(x, y - 16, 11, '#8a5fd0');
+}
+/** the ribbon she winds in, past everything there is, to the bow of the last parcel */
+function ribbon(g) {
+  const p = smooth([[398, 432], [366, 400], [352, 350], [312, 310], [316, 262], [380, 244], [470, 256], [540, 300], [580, 344], [640, 362], [694, 350], [712, 320], [660, 306], [604, 290], [622, 262], [680, 272], [724, 296], [758, 300]]); g.save(); g.lineCap = g.lineJoin = 'round'; g.shadowColor = 'rgba(50,30,60,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 2; g.strokeStyle = '#8a5fd0'; g.lineWidth = 5; g.beginPath(); p.forEach(q => g.lineTo(...q)); g.stroke(); g.restore();
+  put(kid('fenna', { view: 'side' }), 386, 446, 42, { sh: 0.5 });
+}
+pics.loop = () => {
+  K.scene(960, 720); const g = G(); g.fillStyle = '#7fb4d0'; g.fillRect(0, 0, 960, 720); g.fillStyle = 'rgba(255,255,255,.28)'; const r = rng(4); for (let i = 0; i < 70; i++) g.fillRect(r() * 960, r() * 720, 16 + r() * 18, 2);
+  const shore = S([[110, 250], [150, 130], [330, 84], [560, 84], [720, 130], [790, 250], [780, 400], [720, 500], [610, 610], [450, 668], [280, 640], [180, 540], [110, 410]]);
+  flat('#a9d3e2', q => { q.save?.(); shore(q); }, { lift: 0, edge: 16, ecol: '#a9d3e2' }); ground('#f0dcb4', '#c9a878', shore, 9);
+  // the park's floor and the jungle's
+  flat('#f4d9d3', S([[136, 254], [172, 152], [336, 110], [556, 110], [700, 152], [764, 256], [754, 392], [704, 470], [200, 470], [136, 400]]), { lift: 0.3 });
+  flat('#a9c98a', S([[176, 498], [708, 498], [640, 570], [600, 596], [446, 646], [290, 620], [206, 550]]), { lift: 0.3 });
+  // paths
+  g.save(); g.strokeStyle = '#fbeee0'; g.lineCap = 'round'; g.lineWidth = 20; for (const p of [[[440, 470], [440, 410]], [[440, 380], [280, 420], [240, 380]], [[440, 370], [600, 420], [640, 380]]]) { g.beginPath(); g.moveTo(...p[0]); p.length > 2 ? g.quadraticCurveTo(...p[1], ...p[2]) : g.lineTo(...p[1]); g.stroke(); } g.strokeStyle = '#e8d9ad'; g.lineWidth = 15; g.beginPath(); g.moveTo(300, 590); g.bezierCurveTo(360, 540, 420, 640, 470, 580); g.bezierCurveTo(500, 548, 440, 530, 440, 486); g.stroke(); g.restore();
+  const hull = (x, y, k, a = 0) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); flat('#8fc3e0', S([[-46, -24], [0, -18], [50, -28], [34, -4], [0, 0], [-34, -3]]), { edge: 1.6 }); g.restore(); };
+  loopBack(g);
+  // 8: the big wheel
+  const wx = 206, wy = 196; flat('#7fa8d8', P([[wx - 4, wy], [wx + 4, wy], [wx + 34, wy + 78], [wx + 24, wy + 78], [wx, wy + 18], [wx - 24, wy + 78], [wx - 34, wy + 78]]), { edge: 0.8 }); g.save(); g.strokeStyle = '#f2ca62'; g.lineWidth = 5; g.beginPath(); g.arc(wx, wy, 56, 0, TAU); g.stroke(); g.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = (i * TAU) / 8 + 0.2; g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + Math.cos(a) * 56, wy + Math.sin(a) * 56); g.stroke(); } g.restore(); for (let i = 0; i < 8; i++) { const a = (i * TAU) / 8 + 0.2; flat(COL[i % 6], q => { q.arc(wx + Math.cos(a) * 56, wy + Math.sin(a) * 56, 10, 0, Math.PI); q.closePath(); }, { edge: 1 }); }
+  // 7: the ball bath under the gumball machine
+  flat('#e98a8a', R(646, 236, 44, 24, 4), { edge: 1.2 }); flat('#e4f1f4', E(668, 212, 30, 30), { edge: 1.4 }); const b = rng(8); for (let i = 0; i < 26; i++) { const a = b() * TAU, q = Math.sqrt(b()) * 24; flat(COL[i % 6], E(668 + Math.cos(a) * q, 216 + Math.sin(a) * q * 0.85, 4.6, 4.6), { lift: 0.2 }); } flat('#c96a72', E(660, 282, 66, 22), { edge: 1.4 }); for (let i = 0; i < 80; i++) { const a = b() * TAU, q = Math.sqrt(b()); flat(COL[i % 6], E(660 + Math.cos(a) * q * 58, 280 + Math.sin(a) * q * 16, 5.4, 5.4), { lift: 0.2 }); }
+  // 4: the square with the merry-go-round
+  const mx = 440, my = 372; flat('#fbeee0', E(mx, my + 6, 92, 34), { lift: 0.2 }); for (const x of [-36, -13, 13, 36]) flat('#fff6ea', R(mx + x - 2, my - 50, 4, 50), { lift: 0.3 }); for (const x of [-24, 24]) put(beast('molenpaard', 0), mx + x, my - 4, 32, { floor: false, sh: 0.4 }); flat('#8fd0c2', E(mx, my + 1, 54, 9), { edge: 1 }); flat('#ef8fae', P([[mx - 58, my - 48], [mx, my - 88], [mx + 58, my - 48]]), { edge: 1.2 }); for (let i = 0; i < 7; i++) flat(i % 2 ? '#fff6ea' : '#f2ca62', q => { q.arc(mx - 50 + i * 16.6, my - 49, 8.3, 0, Math.PI); q.closePath(); }, { lift: 0.4 });
+  // 5: the big sheet of paper with paint and prints
+  flat('#fffaf0', P([[176, 356], [304, 356], [322, 430], [158, 430]]), { edge: 1.4 }); const q = rng(11), cc = ['#4fa3d8', '#ef6f8e', '#5dbb8a', '#f0b429']; for (let i = 0; i < 12; i++) { g.save(); g.translate(184 + (i % 6) * 20, 372 + Math.floor(i / 6) * 28 + (i % 2) * 9); g.scale(1, 0.7); g.rotate(1.2 + q()); if (i % 3) foot(0, 0, 7, 0, cc[i % 4]); else { g.fillStyle = cc[i % 4]; g.beginPath(); st5(0, 0, 8)(g); g.fill(); } g.restore(); } for (let i = 0; i < 4; i++) { flat('#c9d2d6', R(190 + i * 28, 334, 14, 14, 2), { edge: 0.8 }); flat(cc[i], E(197 + i * 28, 335, 7, 3), { lift: 0 }); }
+  // 6: the garden: flamingos, alpacas, maypole
+  flat('#c3d9a0', S([[566, 350], [650, 330], [736, 352], [730, 430], [640, 450], [570, 424]]), { lift: 0.3 }); flat('#9fd0de', E(610, 410, 34, 14), { edge: 1 }); put(beast('flamingo', 0), 598, 412, 44); put(beast('flamingo', 2), 622, 416, 42, { flip: true }); put(c3('alpaca', 0), 706, 426, 46); flat('#fff6ea', R(660, 330, 4, 86), { edge: 0.8 }); for (const [x, c] of [[-28, 0], [-15, 1], [15, 2], [28, 3]]) { g.strokeStyle = COL[c]; g.lineWidth = 2.6; g.beginPath(); g.moveTo(662, 332); g.quadraticCurveTo(662 + x * 0.7, 366, 662 + x, 404); g.stroke(); } flat('#ef8fae', E(662, 330, 9, 7), { edge: 1 });
+  // 3: wall and doors
+  flat('#c4b59e', S([[104, 470], [134, 452], [300, 462], [400, 462], [480, 462], [600, 462], [742, 450], [768, 470], [742, 502], [440, 512], [134, 502]]), { edge: 1.2 }); for (let i = 0; i < 26; i++) if (i < 11 || i > 14) flat('#b3a48e', R(132 + i * 23.5, 470 + (i % 2) * 14, 17, 9, 3), { lift: 0.2 }); for (const s of [-1, 1]) flat(s < 0 ? '#7f97a0' : '#8ba4ac', P([[440, 420], [440 + s * 42, 426], [440 + s * 42, 510], [440, 510]]), { edge: 1.6 }); flat('#241c2c', R(450, 446, 22, 10, 3), { lift: 0 }); for (const x of [457, 465]) flat('#fff8e8', E(x, 451, 3, 3.4), { lift: 0 }); flat('#fff6df', q => { q.moveTo(446, 510); q.arc(453, 498, 7, Math.PI, 0); q.lineTo(460, 510); }, { lift: 0 }); flat('#7d5f48', R(378, 440, 5, 66), { edge: 0.8 }); flat('#7d5f48', R(362, 438, 22, 5), { edge: 0.8 }); flat('#e6b748', S([[356, 462], [362, 444], [370, 444], [376, 462]]), { edge: 1 });
+  loopFront(g);
+  // 1 and 2: the jungle
+  const j = rng(3); [[200, 540], [232, 574], [250, 520], [330, 536], [370, 520], [352, 618], [400, 640], [404, 568], [510, 536], [540, 590], [520, 632], [580, 560], [610, 530], [650, 528], [590, 604], [300, 626], [470, 636]].forEach(([x, y], i) => tree(x, y + 8, 28 + j() * 14, i)); put(kid('anna', { pose: 'sit' }), 286, 604, 44); put(beast('papegaai', 1), 372, 572, 30, { flip: true, floor: false });
+  g.save(); g.lineCap = 'round'; for (const [c, w, d] of [[CREAM, 8, []], ['#ec8a5e', 6, []], ['#f6d28a', 6, [4, 8]]]) { g.strokeStyle = c; g.lineWidth = w; g.setLineDash(d); g.lineCap = d.length ? 'butt' : 'round'; g.beginPath(); g.moveTo(512, 612); g.bezierCurveTo(520, 598, 530, 620, 540, 608); g.bezierCurveTo(548, 598, 556, 612, 562, 602); g.stroke(); } g.restore(); flat('#ec8a5e', E(565, 600, 6, 5), { edge: 1 });
+  // 10: the jetty and what lies out at sea
+  flat('#b98f68', P([[792, 350], [846, 398], [836, 408], [782, 360]]), { edge: 1.2 }); hull(884, 420, 0.85); g.save(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.setLineDash([3, 8]); g.lineCap = 'round'; g.lineWidth = 3; for (const p of [[[892, 396], [930, 320], [900, 262]], [[896, 434], [930, 500], [890, 540]], [[880, 436], [860, 560], [800, 620]]]) { g.beginPath(); g.moveTo(...p[0]); g.quadraticCurveTo(...p[1], ...p[2]); g.stroke(); } g.restore();
+  flat('#c8c2cf', S([[854, 236], [868, 180], [890, 160], [914, 180], [934, 236], [894, 246]]), { edge: 1 }); flat('#efe6ee', R(882, 112, 24, 58), { edge: 1 }); flat('#a88fd8', P([[876, 114], [894, 82], [912, 114]]), { edge: 1 });
+  flat('#f3d9a1', E(890, 572, 38, 13), { edge: 1.2 }); flat('#8d6a4c', C(896, 570, 902, 536, 3), { lift: 0.4 }); tree(902, 538, 24, 1); flat('#9a6e50', R(864, 558, 18, 13, 2), { edge: 1 }); flat('#f2ca62', R(864, 562, 18, 3), { lift: 0 });
+  flat('#b9c98a', E(780, 664, 40, 13), { edge: 1.2 }); flat('#b98f68', R(772, 642, 16, 13, 2), { edge: 1 }); g.strokeStyle = '#7a5a5e'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(773, 643); g.lineTo(764, 616); g.moveTo(787, 643); g.lineTo(796, 616); g.stroke(); flat('#ef8fae', S([[780, 634], [756, 612], [752, 588], [780, 572], [808, 588], [804, 612]]), { edge: 1.4 }); flat('#fff6ea', S([[780, 634], [772, 606], [772, 586], [780, 572], [788, 586], [788, 606]]), { lift: 0 });
+  ribbon(g);
+  word('1', 'landing, alone', 196, 640); word('2', 'follow the parrot', 566, 640); word('3', 'big doors, bell, tiny door', 488, 520); word('4', 'square with merry-go-round', 440, 398, 'mid'); word('5', 'making the paper', 166, 434); word('6', 'garden: flamingos, alpacas, maypole', 536, 430); word('7', 'ball bath', 612, 314); word('8', 'big wheel', 164, 286); word('9', 'wrapped boat', 818, 296); word('10', 'the last hill, with the star', 400, 66); word('11', 'jetty', 806, 446);
+  word('a', 'castle', 860, 258); word('b', 'treasure', 846, 596); word('c', 'balloon', 742, 690); finish(0.14);
+};
 const n = new URLSearchParams(location.search).get('pic') || 'who';
 pics[n]();
 window.ready = true;
