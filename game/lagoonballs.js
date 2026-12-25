@@ -38,9 +38,9 @@ export function beachBalls(S, o) {
   const { sfx, girl } = S,
     [ox, oz] = S.at([0, 0]),
     rand = rng(311);
-  const balls = [...Array(9)].map((_, i) => {
+  const balls = [...Array(5)].map((_, i) => {
     const a = i * 2.4,
-      r = 0.35 + 0.3 * Math.sqrt(i),
+      r = 0.45 + 0.45 * Math.sqrt(i),
       home = [o.home[0] + Math.cos(a) * r * 1.35, o.home[1] + Math.sin(a) * r * 0.8],
       f = S.figure('strandbal' + i, {
         w: 64,
