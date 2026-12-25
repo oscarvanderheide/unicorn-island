@@ -8,9 +8,12 @@ export default async function (t) {
     D = `__p.toy('ezeltje')`;
   let bad = 0;
   const ok = (v, what) => (console.log(v ? 'ok  ' : 'FAIL', what), v || bad++),
+    clock = async () => +(await t.ev('__p.clock()')) || 0,
     st = async () => JSON.stringify(await t.ev(F)) + ' ' + JSON.stringify(await t.ev(D)),
     until = async (js, s = 20) => {
-      for (const end = Date.now() + s * 1000; Date.now() < end; await t.sleep(60)) if ((await t.ev(js)) === true) return true;
+      // (by the game's own clock: a busy Mac plays slower than a second a second)
+      const end = (await clock()) + s;
+      for (const stop = Date.now() + s * 5000; Date.now() < stop && (await clock()) < end; await t.sleep(60)) if ((await t.ev(js)) === true) return true;
       return false;
     },
     ready = async () => {

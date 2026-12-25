@@ -741,6 +741,24 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 1.15, sh - A * 0.5];
       r.bent = true;
     }
+    // over the vault's box (vault.js): 'bok' her legs out before her, one each side of it, her hands down on its top;
+    // 'spar0', 'spar1' arms ahead and her legs kicking, on her tummy on the box or head first in the straw
+    if (pose === 'bok') {
+      r.over = true;
+      r.hipN = [cx + 6, o.hem - 8];
+      r.hipF = [cx - 2, o.hem - 12];
+      r.footN = [cx + 22 + L, o.hem + 14];
+      r.footF = [cx + 28 + L, o.hem - 6];
+      r.handN = [cx + 20, sh + A * 1.05];
+      r.handF = [cx + 12, sh + A * 1.05];
+    }
+    if (pose === 'spar0' || pose === 'spar1') {
+      const k = pose === 'spar1' ? 1 : -1;
+      r.handN = [cx + 13 + A * 0.75, sh - A * 0.8];
+      r.handF = [cx + 4 + A * 0.75, sh - A * 0.75];
+      r.footN = [cx + 8 + k * 17, o.foot - 4];
+      r.footF = [cx - 8 - k * 17, o.foot - 4];
+    }
     if (pose === 'up') {
       r.handN = [cx + 13 + A * 0.9, sh - A * 0.7];
       r.handF = [cx + 4 + A * 0.9, sh - A * 0.6];

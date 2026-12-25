@@ -27,8 +27,8 @@ const HOMES = [
   [0.98, 0.72],
   [-1.02, 0.16]
 ];
-/** how far round the hill's middle they run: short of the way to the beach and the flute player */
-const ROAM = { x: 4.1, z: 3.1 };
+/** how far round the hill's middle they run: short of the way to the beach and the flute player, and in the west of the donkey's bale */
+const ROAM = { x: 4.1, west: 3.2, z: 3.1 };
 const SHY = 1.5,
   SPEED = 3.2,
   HOP = 0.6;
@@ -104,7 +104,10 @@ export function bunnyHill(S, root, G) {
     return true;
   };
   /** how far out of their run (x, z) is: 1 at its edge */
-  const out = (x, z) => Math.hypot((x - ox - HILL.x) / ROAM.x, (z - oz - HILL.z) / ROAM.z);
+  const out = (x, z) => {
+    const dx = x - ox - HILL.x;
+    return Math.hypot(dx / (dx < 0 ? ROAM.west : ROAM.x), (z - oz - HILL.z) / ROAM.z);
+  };
 
   const hop = (b, x, z, mode = 'hop') => {
     const f = b.f,

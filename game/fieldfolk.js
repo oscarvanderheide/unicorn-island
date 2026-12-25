@@ -505,7 +505,7 @@ function football(S, ground, place) {
   };
   const players = ['spits', 'keeper'].map((name, i) => {
     const b = place(name, ...SPOT[i], i ? -1 : 1);
-    const p = { f: b, i, mode: 'go', t: 0, tricks: 0, wheel: 0, spot: SPOT[i].slice(), run: 0 };
+    const p = { f: b, i, mode: 'go', t: 0, tricks: 0, wheel: 0, spot: SPOT[i].slice(), side: i, wait: 0, run: 0 };
     const go = (x, z, v, dt, stop = 0.1) => {
       const dx = x + ox - b.x,
         dz = z + oz - b.z,
@@ -568,8 +568,21 @@ function football(S, ground, place) {
           p.mode = 'go';
           return;
         }
+        // (his friend is right beside him, after a ball that went astray: whoever is not on his own side lets the other cross
+        // over, and he waits until there is room for a pass again)
+        const apart = Math.hypot(other.f.x - b.x, other.f.z - b.z);
+        if (apart < 4.5 && !hers && p.wait < 5) {
+          if (!p.wait) {
+            p.side = Math.abs(bx - SPOT[0][0]) < Math.abs(bx - SPOT[1][0]) ? 0 : 1;
+            other.side = 1 - p.side;
+            other.spot = SPOT[other.side].slice();
+          }
+          p.wait += dt;
+          return;
+        }
         p.t -= dt;
         if (p.t <= 0) {
+          p.wait = 0;
           p.mode = 'kick';
           p.t = 0;
         }
@@ -583,7 +596,7 @@ function football(S, ground, place) {
           passes++;
           who = 1 - i;
           // and on he walks, to somewhere else on his side
-          p.spot = [SPOT[i][0] + R(-0.9, 0.9), SPOT[i][1] + R(-1.3, 1.3)];
+          p.spot = [SPOT[p.side][0] + R(-0.9, 0.9), SPOT[p.side][1] + R(-1.3, 1.3)];
         }
         if (p.t > 0.6) p.mode = 'go';
         return;
@@ -610,7 +623,7 @@ function football(S, ground, place) {
           b.walking = false;
           boot(0.5);
         } else if (chase > 7) shoot(...MID, true, 0.2); // (somewhere he cannot get to: it bounces back to the field)
-      } else if (go(...p.spot, 1.5, dt)) b.face = ball.x < bx ? -1 : 1;
+      } else if (go(...p.spot, other.wait ? RUN : 1.5, dt)) b.face = ball.x < bx ? -1 : 1;
     };
     b.act = () => {
       // a cartwheel turns about his middle, not about his feet
@@ -687,7 +700,8 @@ function football(S, ground, place) {
       hers,
       passes,
       taken,
-      modes: players.map(p => p.mode)
+      modes: players.map(p => p.mode),
+      apart: Math.hypot(players[0].f.x - players[1].f.x, players[0].f.z - players[1].f.z)
     }),
     step(dt, still) {
       cool -= dt;

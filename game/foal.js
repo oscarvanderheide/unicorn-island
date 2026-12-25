@@ -565,7 +565,8 @@ export function foal(S, o) {
       const dt = Math.min(d, 0.05),
         q = S.uni,
         there = S.where() === 'wei',
-        [cx, cz] = W(23, 6.4),
+        // (the middle of their bit of lawn)
+        [cx, cz] = W(13.4, 6.4),
         away = there ? Math.hypot(girl.x - cx, girl.z - cz) : 99;
       was = t;
       t += dt;

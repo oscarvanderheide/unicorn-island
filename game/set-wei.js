@@ -31,6 +31,7 @@ import { ploughed } from './turnipfield.js';
 import { cornProp } from './cornprop.js';
 import { trampoline } from './trampoline.js';
 import { tumbleBar } from './tumblebar.js';
+import { vault } from './vault.js';
 import {
   THREE,
   rng,
@@ -1145,6 +1146,8 @@ export default {
     const TRAMP = [26.2, 3.6];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
     const bars = tumbleBar(S, BARS[0], G(...BARS), BARS[1]);
+    const VAULT = [29.1, 10.4],
+      bok = vault(S, VAULT[0], G(...VAULT), VAULT[1]); // in front of the football (vault.js)
     const // the balloon beside the trampoline, on the farm's south lawn, by the shore so it hides nobody behind it (Oscar,
       // 2026-12-22: "the hot air balloon should go to the area where the trampoline is"; it stood by the tarn)
       BALLOON = [17.0, 9.6],
@@ -2332,6 +2335,7 @@ export default {
         if (!calfBottle.still(ezelkind.f) && !feast.has(ezelkind.f)) ezelkind.step(e);
         tramp.step(e);
         bars.step(e);
+        bok.step(e);
         for (const q of Object.values(field))
           if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q) && !pen.has(q) && !feast.has(q.f)) q.step(e);
         corncobs.step(e);
@@ -2402,6 +2406,7 @@ export default {
         ezelveulen: ezelkind,
         trampoline: tramp,
         duikelrek: bars,
+        springbok: bok,
         ballon: theBalloon,
         bos: bunch,
         gras: grass,
@@ -2533,6 +2538,7 @@ export default {
         gap: [GATE[0] - 2.9, GATE[1] + 0.2], // (before the ewe at the gate, on the patch's side)
         ridge: [GATE[0] + 2.0, GATE[1] - 0.1], // (inside the gate: the farm's first view)
         sheep: [31.8, -1.6],
+        vault: [VAULT[0] - 2.2, VAULT[1] + 1.3],
         hill: [BARS[0] - 1.1, BARS[1] + 1.2], // (before the tumble bar)
         bakery: [HOUSE[0], HOUSE[1] + 2.0],
         hay: [HAY[0] + 1.3, HAY[1] + 0.5],
