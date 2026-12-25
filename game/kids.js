@@ -431,6 +431,7 @@ export const LIG = 20,
   QUILTS = 20;
 // swimming seen from the side, how far her head is turned back up from her body, which lies along the water
 const HEAD_UP = 0.8;
+const clamp01 = v => Math.max(0, Math.min(1, v));
 function rig(o, view, pose, f) {
   // ('duik': lying along under water, both arms ahead as in 'up')
   const diving = pose === 'duik';
@@ -602,6 +603,85 @@ function rig(o, view, pose, f) {
       r.footF = [cx - 4, o.foot - 2];
       r.handN = [cx + 23, sh + A * 0.72];
       r.handF = [cx + 12, sh + A * 0.86];
+    }
+    // at the tumble bar (tumblebar.js, which turns her card about `R.bar`, where the bar is on her card):
+    //   rekT0..3  hanging before it with bent arms, pulled up in steps until it is at her hips
+    //   rekS0..2  leaning on it with straight arms, her legs a little back, down, a little forward
+    //   rekF0..6  the same with her legs folded up towards her, further each time: rolling round it
+    //   rekV0..1  on her tummy on it, arms ahead like a bird, legs straight behind her
+    //   rekZ      sitting on it
+    //   rekK0..2  hanging by her knees: her shins folded over it, her arms and hair falling past her head
+    const rek = /^rek([TSFVZK])(\d?)$/.exec(pose);
+    if (rek) {
+      const kind = rek[1],
+        n = +rek[2] || 0,
+        /** her two legs straight, turned forward from hanging down by `a` */
+        legs = (a, apart = 0) => {
+          const l = L + 22 * clamp01(Math.abs(a) / 1.2),
+            hip = clamp01(a / 1.2),
+            to = ([x, y], b) => [x + l * Math.sin(b), y + l * Math.cos(b)];
+          r.turn = Math.PI / 2 - a;
+          r.hipN = [cx + 6, thigh + 2 * hip];
+          r.hipF = [cx - 3 + 2 * hip, thigh - 2 * hip];
+          r.footN = to(r.hipN, a - apart);
+          r.footF = to(r.hipF, a + apart);
+          r.over = a > 1;
+        };
+      let bar = [cx + 17, o.hem - 20];
+      if (kind === 'T') {
+        const u = n / 3;
+        bar = [cx + 34 - 17 * u, sh + 6 + (o.hem - 26 - sh) * u];
+        legs([-0.35, 0.3, -0.2, 0.1][n], 0.12);
+        r.elbowN = [cx + 14 + 6 * (1 - u) - 14 * u, sh + A * 0.75 * (1 - u * 0.4)];
+        r.handN = bar;
+        r.handF = [bar[0] + 4, bar[1] - 1];
+      }
+      if (kind === 'S' || kind === 'F') {
+        legs(kind === 'F' ? n * 0.3 : [-0.3, 0, 0.3][n], kind === 'S' ? 0.1 : 0.04);
+        r.handN = [bar[0] + 1, bar[1]];
+        r.handF = [bar[0] + 4, bar[1] - 2];
+        r.hairUp = kind === 'F' ? Math.min(1, n * 0.2) : 0;
+      }
+      if (kind === 'V') {
+        legs(n ? -0.06 : 0.04, n ? 0.16 : -0.16);
+        r.handN = [cx + 27, sh - 26 - A];
+        r.handF = [cx + 20, sh - 32 - A];
+        const px = cx + 2,
+          py = o.neck - 6,
+          c = Math.cos(1.15),
+          m = Math.sin(1.15);
+        r.head = { a: 1.15, px, py, to: ([x, y]) => [px + (x - px) * c + (y - py) * m, py - (x - px) * m + (y - py) * c] };
+      }
+      if (kind === 'Z') {
+        bar = [cx + 14, o.hem + 3];
+        r.over = true;
+        r.hipN = [cx + 6, o.hem - 7];
+        r.hipF = [cx - 1, o.hem - 11];
+        r.kneeN = [cx + 38, o.hem - 7];
+        r.kneeF = [cx + 32, o.hem - 11];
+        r.footN = [cx + 40, o.hem + L * 0.7];
+        r.footF = [cx + 33, o.hem + L * 0.62];
+        r.handN = [cx + 17, o.hem - 8];
+        r.handF = [cx - 4, o.hem - 8];
+      }
+      if (kind === 'K') {
+        const knee = Math.min(o.foot - 4, o.hem + 22),
+          w = (n - 1) * 7;
+        bar = [cx - 7, knee - 9];
+        r.over = true;
+        r.hipN = [cx + 5, thigh];
+        r.hipF = [cx - 1, thigh];
+        r.kneeN = [cx + 5, knee];
+        r.kneeF = [cx + 1, knee - 2];
+        r.footN = [cx - 31, knee - 16];
+        r.footF = [cx - 36, knee - 11];
+        r.turn = 2.6;
+        r.handN = [cx + 34 + A * 0.85 + w, sh - 26 - A * 0.9 + Math.abs(w) * 0.5];
+        r.handF = [cx - 34 - A * 0.85 + w, sh - 24 - A * 0.8];
+        r.hairUp = 1;
+      }
+      r.bar = bar;
+      r.bent = true; // (what she carries in her hand is put away)
     }
     // tucked up for a somersault off the diving board (divingboard.js): knees to her chest, her arms round her shins
     if (pose === 'bal') {
@@ -804,7 +884,7 @@ function onHead(g, R, draw) {
   if (!R.head) return draw();
   g.save();
   g.translate(R.head.px, R.head.py);
-  g.rotate(-HEAD_UP);
+  g.rotate(-(R.head.a ?? HEAD_UP));
   g.translate(-R.head.px, -R.head.py);
   draw();
   g.restore();
@@ -816,6 +896,7 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
     r = rig(o, view, pose, f),
     top = [r.cx + (view === 'side' ? 4 : 0), o.headY - o.head - 8],
     seat = [r.cx, o.hem + 6];
+  if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar };
   if (pose === 'spade') {
     const hand = view === 'side' ? r.handN : view === 'front' ? r.handR : r.handL;
     return { hand, hold: hand, top, seat };
@@ -1808,6 +1889,17 @@ function glasses(g, pts, rx, ry, arms) {
   g.restore();
 }
 /* seen from the side (facing right): what hangs behind her body; the hair at the back of her head; the hair on top */
+/** her loose hair when she is upside down (`R.hairUp`, 0 to 1): turned about where it is tied, so that it falls past the
+ *  top of her head */
+function falling(g, R, o, draw, at = [R.cx - o.head * 0.55, o.headY - o.head * 0.62]) {
+  if (!R.hairUp) return draw();
+  g.save();
+  g.translate(...at);
+  g.rotate(R.hairUp * 1.5);
+  g.translate(-at[0], -at[1]);
+  draw();
+  g.restore();
+}
 function hairSideBehind(g, o, R) {
   const { cx } = R,
     hy = o.headY,
@@ -1942,7 +2034,7 @@ function hairSideTop(g, o, R) {
   if (o.style === 'twee') {
     const bx = cx - r + 4,
       by = hy + 4;
-    bunch(g, o, bx, by, -1, o.pony * 0.7 + 10, k);
+    falling(g, R, o, () => bunch(g, o, bx, by, -1, o.pony * 0.7 + 10, k), [bx, by]);
     tie(g, o, bx - 2, by - 3, 0.5);
     return;
   }
@@ -2324,7 +2416,7 @@ function kidSide(g, o, R, wear, eyes) {
     piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8));
     if (boy) sleeve(g, dress2(o, wear), R.shF, R.handF);
   }
-  onHead(g, R, () => hairSideBehind(g, ho, R));
+  onHead(g, R, () => falling(g, R, o, () => hairSideBehind(g, ho, R)));
   if (!R.toe && !R.over) nearLeg();
   dress(g, o, cx, wear);
   if (!o.boy || on) collar(g, o, cx);

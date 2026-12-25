@@ -9,7 +9,7 @@
 //                    lamb's mother calls at the gate; bring her the lamb and she butts it open (corn.js ewePath)
 //   the farm         on rolling ground (one smooth height map, no terraces): the farmhouse on its shelf at the back (a tap
 //                    and she makes a cake at its door, bakeui.js), the sheep's pasture, the
-//                    cows' paddock, a hay heap with rabbits round it, the trampoline and the balloon. The beach's bridge leaves its south
+//                    cows' paddock, a hay heap with rabbits round it, the trampoline and the tumble bar. The beach's bridge leaves its south
 //                    shore, the jetty a little cove in the south-east
 //   the gorge        east of the farm the mountains rise from shore to shore, and one narrow gorge runs through them, a
 //                    stream on its floor: she crosses it on fourteen stepping stones that each sing a note (in order they
@@ -30,6 +30,7 @@ import { fieldFolk, TURNIP_AT, ACRE, FURROW } from './fieldfolk.js';
 import { ploughed } from './turnipfield.js';
 import { cornProp } from './cornprop.js';
 import { trampoline } from './trampoline.js';
+import { tumbleBar } from './tumblebar.js';
 import {
   THREE,
   rng,
@@ -315,12 +316,12 @@ export default {
     const PADS = [
       [27.4, -13.8, 9.6, 11.6], // the farmyard: house, barn, cowshed and the long table, level
       [12.1, 3.5, 1.4, 2.6], // the trampoline
+      [13.6, 9.3, 1.9, 2.9], // the tumble bar
       [35.5, -5.7, 2.2, 3.0] // level mud wallow
     ];
-    // the kite lies on the open south lawn, where the wind comes in off the sea (Oscar, 2026-12-22: it "doesnt feel right
-    // near the farm house"; the knoll it had there is gone)
-    // (just across the lane from the trampoline: balloon, trampoline and kite share one mown field along the shore)
-    const KNOLL = [13.2, 10.0];
+    // the play lawn's south end: the tumble bar on its worn patch, across from the trampoline (tumblebar.js)
+    const BARS = [13.6, 9.3],
+      BARSOIL = blob(BARS[0], BARS[1], 2.0, 1.2, 477, 40, 0.09);
     const PLAYFIELD = blob(14.4, 6.6, 4.2, 4.6, 471, 48, 0.05);
     const swell = (x, z) =>
       0.72 +
@@ -776,6 +777,7 @@ export default {
           c.copy(BASE).lerp(HIGH, ss(h / 1.8));
           if (inPoly(PLAYFIELD, x, z))
             c.lerp(MOWN[Math.floor((x + z * 0.25 + 100) / 1.2) % 2], ss(edgeDist(PLAYFIELD, x, z) / 0.25));
+          if (inPoly(BARSOIL, x, z)) c.lerp(WORN, 0.95 * ss(edgeDist(BARSOIL, x, z) / 0.35));
           c.lerp(WORN, t * 0.9);
           // (the rabbits' hill: lighter the higher, a darker ring round its foot, so it reads from above)
           const up = hillRise(x, z) / HILL.h;
@@ -1133,6 +1135,7 @@ export default {
     const stepFieldFolk = fieldFolk(S, G);
     const TRAMP = [12.1, 3.5];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
+    const bars = tumbleBar(S, BARS[0], G(...BARS), BARS[1]);
     const // the balloon beside the trampoline, on the farm's south lawn, by the shore so it hides nobody behind it (Oscar,
       // 2026-12-22: "the hot air balloon should go to the area where the trampoline is"; it stood by the tarn)
       BALLOON = [17.0, 8.5],
@@ -2301,6 +2304,7 @@ export default {
         if (!calfBottle.still(ezel.f) && !feast.has(ezel.f)) ezel.step(e);
         if (!calfBottle.still(ezelkind.f) && !feast.has(ezelkind.f)) ezelkind.step(e);
         tramp.step(e);
+        bars.step(e);
         for (const q of Object.values(field))
           if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q) && !pen.has(q) && !feast.has(q.f)) q.step(e);
         corncobs.step(e);
@@ -2369,6 +2373,7 @@ export default {
         ezeltje: ezel,
         ezelveulen: ezelkind,
         trampoline: tramp,
+        duikelrek: bars,
         ballon: theBalloon,
         bos: bunch,
         gras: grass,
@@ -2495,12 +2500,12 @@ export default {
         landing: [-13.7, 2.55],
         corn: CLEAR,
         farmer: [15.7, -2.6], // (before the field, where the way up from the lane ends)
-        football: [15.6, 7.6],
+        football: [17.6, 6.5],
         cross: [6.0, 0.4], // (the ewe's patch)
         gap: [GATE[0] - 2.9, GATE[1] + 0.2], // (before the ewe at the gate, on the patch's side)
         ridge: [GATE[0] + 2.0, GATE[1] - 0.1], // (inside the gate: the farm's first view)
         sheep: [31.8, -1.6],
-        hill: [KNOLL[0] - 0.4, KNOLL[1] + 0.6],
+        hill: [BARS[0] - 1.1, BARS[1] + 1.2], // (before the tumble bar)
         bakery: [HOUSE[0], HOUSE[1] + 2.0],
         hay: [HAY[0] + 1.3, HAY[1] + 0.5],
         trampoline: [TRAMP[0], TRAMP[1] + 1.7],

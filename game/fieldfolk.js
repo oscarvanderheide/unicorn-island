@@ -467,10 +467,11 @@ export function fieldFolk(S, ground) {
      she      standing in its way she stops it, walking into it she takes it along. With the ball at her feet both boys come
               and wait for a pass; a tap on one of them sends it to him, a tap on the ball to the one further off
      a boy    a tap: a cartwheel, and the next ball he gets he keeps up a few times before he passes it */
-const MID = [15.7, 6.5],
+// (east of the trampoline and north of the tumble bar: nobody plays behind the girls on the bars)
+const MID = [17.7, 5.4],
   SPOT = [
-    [13.3, 6.4],
-    [18.1, 6.6]
+    [16.0, 5.3],
+    [19.3, 5.5]
   ],
   RUN = 2.7;
 function football(S, ground, place) {
@@ -478,7 +479,7 @@ function football(S, ground, place) {
     [ox, oz] = S.at([0, 0]),
     R = (a, b) => a + Math.random() * (b - a),
     f = place('voetbal', ...MID, 1),
-    ball = { x: 14.1, z: 6.5, h: 0, vx: 0, vz: 0, vh: 0, turn: 0 };
+    ball = { x: 16.7, z: 5.4, h: 0, vx: 0, vz: 0, vh: 0, turn: 0 };
   let who = 0, // the boy whose ball it is now
     hers = false, // she has it at her feet
     cool = 0,
