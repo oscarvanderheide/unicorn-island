@@ -11,7 +11,8 @@
 // A card only turns in its own plane, so the bars run away into the picture, on a slant: seen from the side the girls really go
 // round them. Every pose knows where the bar is on it (`rek...` in kids.js), and `hang` puts that point on the bar.
 import { THREE, paper, clamp, LATER } from './kit.js';
-import { kidPoints } from './kids.js';
+import { kidPoints, rolMid } from './kids.js';
+import { phase, middleOf } from './somersault.js';
 import { come, mine, run, home } from './sister.js';
 
 const TAU = Math.PI * 2,
@@ -128,6 +129,8 @@ export function tumbleBar(S, x, y, z) {
       hang = name => put(name, grip(name), bar.x, y + bar.h, bar.z, me.lean, true),
       /** in the air or on the ground, by the middle of her body */
       loose = (name, px, py, lean = 0) => put(name, middle(me.f), px, py, bar.z, lean);
+    /** turning in the air, about the middle of the ball she curls into */
+    const fly = (name, px, py, lean) => put(name, rolMid(me.f.kid), px, py, bar.z, lean);
     const stand = () => 72 * size(me.f) - 0.02; // (that middle above the grass, when she stands)
     me.free = () => {
       const f = me.f;
@@ -275,7 +278,10 @@ export function tumbleBar(S, x, y, z) {
           // she lets go
           const big = e > 1.3;
           leap = { big, T: big ? 0.95 : 0.7, h: big ? 0.85 : 0.35, lean: me.lean, to: big ? TAU : 0 };
-          from = body.slice();
+          // (the middle she turns about in the air, a little nearer her head)
+          const up = middleOf(me.f) - 72 * size(me.f),
+            a = -me.lean * me.f.face;
+          from = [body[0] - up * Math.sin(a), body[1] + up * Math.cos(a)];
           to = [bar.x - bar.face * (big ? 1.45 : 1.25), 0];
           to[1] = ground(to[0], bar.z) + stand();
           me.go = false;
@@ -284,12 +290,13 @@ export function tumbleBar(S, x, y, z) {
         }
       } else if (mode === 'vlieg') {
         const k = Math.min(1, t / leap.T),
-          turned = smooth(Math.min(1, k / 0.88));
-        me.lean = mix(leap.lean, leap.to, turned);
-        loose(
-          k < 0.12 ? 'rekK1' : k < (leap.big ? 0.7 : 0.5) ? 'bal' : 'up',
+          { pose: curl, turn } = phase(0.1 + 0.9 * k),
+          land = to[1] - stand() + middleOf(me.f);
+        me.lean = mix(leap.lean, leap.to, (turn - phase(0.1).turn) / (1 - phase(0.1).turn));
+        fly(
+          k < 0.08 ? 'rekK1' : curl,
           mix(from[0], to[0], k),
-          mix(from[1], to[1], k * k * 0.5 + k * 0.5) + 4 * leap.h * k * (1 - k),
+          mix(from[1], land, k * k * 0.5 + k * 0.5) + 4 * leap.h * k * (1 - k),
           me.lean
         );
         if (k >= 1) {
@@ -348,7 +355,9 @@ export function tumbleBar(S, x, y, z) {
     'rekZ',
     ...[0, 1, 2].map(n => 'rekK' + n),
     'up',
-    'bal'
+    'rol1',
+    'rol2',
+    'rol3'
   ];
 
   /* ---------------- she, and her sister half a beat behind ---------------- */

@@ -9140,7 +9140,7 @@ function frame(now) {
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
     f.g.position.set(
       f.x,
-      f.y + (f.lift || 0) + (f.stroking ? f.strokeUp || 0 : 0) + dustY(f, dt) + (f.airUp || 0),
+      f.y + (f.lift || 0) + (f.stroking ? f.strokeUp || 0 : 0) + dustY(f, dt) + (f.airUp || 0) + (f.pivot || 0), // (`pivot`: turning a somersault, she turns about her middle: somersault.js)
       f.z
     );
     f.drawnAt = [f.g.position.x, f.g.position.z];

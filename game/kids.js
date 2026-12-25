@@ -672,18 +672,6 @@ function rig(o, view, pose, f) {
       r.bar = bar;
       r.bent = true; // (what she carries in her hand is put away)
     }
-    // tucked up for a somersault off the diving board (divingboard.js): knees to her chest, her arms round her shins
-    if (pose === 'bal') {
-      r.over = true;
-      r.hipN = [cx + 6, o.hem - 12];
-      r.hipF = [cx - 2, o.hem - 14];
-      r.kneeN = [cx + 43, o.hem - 46];
-      r.kneeF = [cx + 34, o.hem - 51];
-      r.footN = [cx + 24, o.hem - 8];
-      r.footF = [cx + 14, o.hem - 12];
-      r.handN = [cx + 37, o.hem - 28];
-      r.handF = [cx + 28, o.hem - 33];
-    }
     if (pose === 'stijf') {
       r.handN = [cx + 82, sh + 13];
       r.handF = [cx + 76, sh + 5];
@@ -890,9 +878,10 @@ function rig(o, view, pose, f) {
 function onHead(g, R, draw) {
   if (!R.head) return draw();
   g.save();
-  g.translate(R.head.px, R.head.py);
-  g.rotate(-HEAD_UP);
-  g.translate(-R.head.px, -R.head.py);
+  const { px, py, at = [px, py], a = -HEAD_UP } = R.head;
+  g.translate(...at);
+  g.rotate(a);
+  g.translate(-px, -py);
   draw();
   g.restore();
 }
@@ -2269,26 +2258,59 @@ function hairBack(g, o, R) {
 
 /* ---------- the three views ---------- */
 // The hospital roll follows the same joints as her clothes, even on horseback.
+/** a shape wound in bandage */
+function wrapped(g, shape, pitch, shade = false) {
+  piece(g, shade ? '#d2dbe3' : '#fffaf0', shape);
+  if (!g.colour) return;
+  g.save();
+  g.beginPath();
+  shape(g);
+  g.clip();
+  for (let h = 12; h < 300; h += pitch) {
+    const skew = ((h / pitch) % 2 < 1 ? 1 : -1) * 0.13;
+    line(g, shade ? '#98a9ba' : '#bdcbd6', 2, [
+      [0, h - 100 * skew],
+      [200, h + 100 * skew]
+    ]);
+  }
+  g.restore();
+}
+/** her head in bandage, its middle at (x, y) */
+function wrappedHead(g, o, x, y, wear, eyes, side, back) {
+  wrapped(g, E(x, y, o.head + 6, o.head + 4), 13);
+  if (!back) {
+    const mid = x + (side ? 13 : 0),
+      gap = side ? 10 : 14;
+    piece(g, o.skin, E(mid, y + 11, side ? 29 : 34, 17), 0);
+    for (const s of [-1, 1]) eyeAt(g, mid + gap * s, y + 7, 4.7, eyes);
+    smile(g, mid, y + 16, 0.4, Math.PI - 0.4, o.mouth);
+    if (o.bril)
+      glasses(
+        g,
+        [
+          [mid - gap, y + 7],
+          [mid + gap, y + 7]
+        ],
+        9,
+        9,
+        [
+          [
+            [mid - gap + 9, y + 7],
+            [mid + gap - 9, y + 7]
+          ]
+        ]
+      );
+    // A sticking plaster pins the loose end to her forehead.
+    piece(g, '#f592ae', C(x - 26, y - 11, x - 7, y - 20, 6));
+    ink(g, '#fff0d9', E(x - 16, y - 16, 4, 4));
+  }
+  if (wear.head) headwear(g, wear.head, x, y, o.head + 4, side);
+}
 function bandages(g, o, R, wear, eyes, side, back) {
   const { cx, sh } = R,
     x = cx + (side ? 4 : 0),
     y = o.headY;
-  const wrap = (shape, pitch, shade = false) => {
-    piece(g, shade ? '#d2dbe3' : '#fffaf0', shape);
-    if (!g.colour) return;
-    g.save();
-    g.beginPath();
-    shape(g);
-    g.clip();
-    for (let h = 12; h < 300; h += pitch) {
-      const skew = ((h / pitch) % 2 < 1 ? 1 : -1) * 0.13;
-      line(g, shade ? '#98a9ba' : '#bdcbd6', 2, [
-        [0, h - 100 * skew],
-        [200, h + 100 * skew]
-      ]);
-    }
-    g.restore();
-  };
+  const wrap = (shape, pitch, shade) => wrapped(g, shape, pitch, shade);
   const wg = WINGS[wear.back];
   if (wg && !back) {
     wing(g, cx - 10, sh, -1, 1, false, wg);
@@ -2320,34 +2342,7 @@ function bandages(g, o, R, wear, eyes, side, back) {
   held(g, wear.hand, ...(side ? R.handN : back ? R.handL : R.handR));
   arm(side ? 'N' : 'R', false);
   if (back && wg) for (const s of [-1, 1]) wing(g, cx + s * 6, sh, s, 1, false, wg);
-  wrap(E(x, y, o.head + 6, o.head + 4), 13);
-  if (!back) {
-    const mid = x + (side ? 13 : 0),
-      gap = side ? 10 : 14;
-    piece(g, o.skin, E(mid, y + 11, side ? 29 : 34, 17), 0);
-    for (const s of [-1, 1]) eyeAt(g, mid + gap * s, y + 7, 4.7, eyes);
-    smile(g, mid, y + 16, 0.4, Math.PI - 0.4, o.mouth);
-    if (o.bril)
-      glasses(
-        g,
-        [
-          [mid - gap, y + 7],
-          [mid + gap, y + 7]
-        ],
-        9,
-        9,
-        [
-          [
-            [mid - gap + 9, y + 7],
-            [mid + gap - 9, y + 7]
-          ]
-        ]
-      );
-    // A sticking plaster pins the loose end to her forehead.
-    piece(g, '#f592ae', C(x - 26, y - 11, x - 7, y - 20, 6));
-    ink(g, '#fff0d9', E(x - 16, y - 16, 4, 4));
-  }
-  if (wear.head) headwear(g, wear.head, x, y, o.head + 4, side);
+  wrappedHead(g, o, x, y, wear, eyes, side, back);
 }
 
 function kidSide(g, o, R, wear, eyes) {
@@ -3068,6 +3063,180 @@ function scanPatient(g, o, wear, eyes, fitted) {
   g.restore();
 }
 
+/* ---------- the somersault (somersault.js turns the card) ----------
+   Drawings of their own, not the standing doll with her knees up: 'rol1' she starts to curl, 'rol2' nearly round, 'rol3' a ball: her
+   back round, her chin down on her knees, her arms about her shins, her dress folded along. Every joint and every edge slides from
+   standing with her arms up to the ball, so the three are steps of one movement (backwards she opens up again). The ball's middle is
+   at `rolMid`, the point her card turns about, and lies there in every step */
+const ROL = { rol1: 0.45, rol2: 0.78, rol3: 1 },
+  ROL_Y = { anna: 139, fenna: 160 };
+export const rolMid = who => [100, ROL_Y[who]];
+function rolled(g, o, who, wear, eyes, k) {
+  const [mx, my] = rolMid(who),
+    R0 = rig(o, 'side', 'up', 0),
+    { cx } = R0,
+    // (her longer body makes Fenna's ball a little bigger)
+    big = who === 'fenna' ? 1.05 : 1,
+    mix = (a, b) => a + (b - a) * k,
+    /** from a place on the standing card to a place in the ball, seen from its middle */
+    to = (a, [x, y]) => [mix(a[0], mx + x * big), mix(a[1], my + y * big)],
+    half = ([a, b], [c, d]) => [(a + c) / 2, (b + d) / 2],
+    on = ones(wear),
+    wrap = wear.dress === 'verband',
+    boy = o.boy && !on && !wrap,
+    d = DRESS[wear.dress],
+    sk = on ? on.c : o.skin,
+    sk2 = on ? on.c2 : o.skin2,
+    limb = (col, a, b, r, r2 = r) => {
+      if (wrap) wrapped(g, C(...a, ...b, r + 1, r2 + 1), 8, col === sk2);
+      else piece(g, col, C(...a, ...b, r, r2));
+    };
+  const head = to([cx + 4, o.headY], [14, -15]),
+    tilt = 1.08 * k,
+    H = { head: { px: cx + 4, py: o.headY, at: head, a: tilt } },
+    R = { ...R0, pony: -6 * k, ...H },
+    ho = on ? tucked(o) : o;
+  const hipN = to(R0.hipN, [-8, 42]),
+    hipF = to(R0.hipF, [-6, 36]),
+    kneeN = to(half(R0.hipN, R0.footN), [52, 31]),
+    kneeF = to(half(R0.hipF, R0.footF), [58, 22]),
+    footN = to(R0.footN, [25, 60]),
+    footF = to(R0.footF, [37, 57]),
+    shN = to(R0.shN, [-24, 14]),
+    shF = to(R0.shF, [-6, 4]),
+    handN = to(R0.handN, [42, 48]),
+    handF = to(R0.handF, [52, 45]),
+    elbowN = to(half(R0.shN, R0.handN), [2, 56]),
+    // (one soft curve, no elbow)
+    armN = [0, 1, 2, 3, 4, 5, 6].map(i => {
+      const q = i / 6;
+      return [0, 1].map(j => (1 - q) ** 2 * shN[j] + 2 * q * (1 - q) * elbowN[j] + q * q * handN[j]);
+    });
+  // her body: its outline, and across it the lines from her neck (t = 0) to her hem (t = 1), which fan out over her round back
+  const w0 = on || boy || wrap ? 15 : 16,
+    w1 = on || boy || wrap ? 24 : 29 + (o.hem - o.neck) * 0.07,
+    body = S(
+      [
+        [[cx - w0, o.neck - 4], [-32, -36]],
+        [[cx + w0, o.neck - 4], [14, -4]],
+        [[cx + w0 + 3, o.neck + 10], [30, 8]],
+        [[cx + w1, o.hem - 2], [42, 20]],
+        [[cx + w1 - 2, o.hem + 4], [31, 46]],
+        [[cx, o.hem + 8], [10, 68]],
+        [[cx - w1 + 2, o.hem + 4], [-32, 71]],
+        [[cx - w1, o.hem - 2], [-68, 42]],
+        [[cx - w0 - 3, o.neck + 10], [-68, -16]]
+      ].map(([a, b]) => to(a, b))
+    ),
+    y = t => o.neck - 6 + t * (o.hem + 16 - o.neck),
+    front = t => to([cx + 45, y(t)], [52, -14]),
+    behind = t => {
+      const a = 3.46 - 1.4 * t;
+      return to([cx - 45, y(t)], [52 + Math.cos(a) * 150, -14 + Math.sin(a) * 150]);
+    },
+    band = (col, t0, t1) => {
+      if (!g.colour) return;
+      g.save();
+      g.beginPath();
+      body(g);
+      g.clip();
+      piece(g, col, P([front(t0), behind(t0), behind(t1), front(t1)]), 0.4);
+      g.restore();
+    };
+  if (wear.back === 'cape')
+    piece(
+      g,
+      RED,
+      S(
+        [
+          [[cx - 2, o.neck - 5], [-14, -38]],
+          [[cx + 8, o.neck - 3], [0, -30]],
+          [[cx - 10, o.hem - 30], [-26, 20]],
+          [[cx - 30, o.hem + 6], [-22, 80]],
+          [[cx - 50, o.hem + 2], [-62, 76]],
+          [[cx - 34, o.hem - 44], [-92, 24]],
+          [[cx - 16, o.neck + 8], [-56, -38]]
+        ].map(([a, b]) => to(a, b))
+      ),
+      0.8
+    );
+  const wg = WINGS[wear.back],
+    wings = (at, far) => {
+      g.save();
+      g.translate(...at);
+      g.rotate(0.5 * k);
+      g.scale(1 - 0.3 * k, 1 - 0.3 * k);
+      wing(g, 0, 0, -1, far ? 1.05 : 0.85, far, wg);
+      g.restore();
+    };
+  if (wg) wings(to([cx - 2, o.neck - 2], [-34, -18]), true);
+  limb(sk2, shF, handF, 6.5, 8);
+  if (boy) sleeve(g, dress2(o, wear), shF, handF);
+  if (!wrap) onHead(g, R, () => hairSideBehind(g, ho, R));
+  if (on) tail(g, ...to([cx - 18, o.hem - 14], [-50, 46]), 1, on);
+  // her legs, folded: thigh and shin (the pirate's near shin is wood)
+  const turn = Math.PI / 2 + 0.55 * k,
+    leg = (col, hip, knee, foot, far) => {
+      limb(col, hip, knee, 8);
+      if (!far && wear.dress === 'piraat') pegLeg(g, o, knee, foot, sk);
+      else {
+        limb(col, knee, foot, 8);
+        if (wrap) wrapped(g, E(foot[0] + 4, foot[1] + 4, 12, 8, turn - Math.PI / 2), 8, far);
+        else shoe(g, far ? o.shoe2 : o.shoe, foot, far ? 12 : 13, 0, turn);
+      }
+      if (boy) piece(g, SHORTS[far ? 1 : 0], C(...hip, ...along(hip, knee, 14 + 22 * k), 11, 10.5), 0.5);
+    };
+  leg(sk2, hipF, kneeF, footF, true);
+  leg(sk, hipN, kneeN, footN, false);
+  if (wrap) wrapped(g, body, 12);
+  else {
+    piece(g, on ? on.c : boy ? shirtCol(o, wear) : d ? d[0] : o.dress, body);
+    if (!on) {
+      const end = boy ? 0.56 : 1;
+      if (wear.dress === 'jurkregenboog') RAINBOW.forEach((c, i) => band(c, (i / 6) * end, ((i + 1) / 6) * end + 0.01));
+      else {
+        print(g, body, wear.dress, mix(cx, mx - 14), o.neck - 40, o.hem + 40);
+        band(d ? d[1] : o.dress2, end - (boy ? 0.06 : 0.13), end + 0.2);
+      }
+      if (boy) band(SHORTS[0], end, 1.3);
+      if (wear.dress === 'kerstpak') band('#483039', 0.66, 0.75);
+      if (wear.dress === 'piraat') band('#6E4126', 0.5, 0.6);
+    }
+  }
+  if (wg) wings(to([cx - 14, o.neck + 18], [-44, 2]), false);
+  if (!o.boy && !wrap && !on && k < 0.7) {
+    g.save();
+    g.translate(...to([cx, o.neck], [-2, -14]));
+    g.rotate(tilt * 0.6);
+    g.translate(-cx, -o.neck);
+    collar(g, o, cx);
+    g.restore();
+  }
+  if (wear.neck) {
+    const [nx, ny] = to([cx + 3, o.neck], [-12, 4]);
+    g.save();
+    g.translate(nx, ny);
+    g.rotate(tilt);
+    if (wear.neck === 'sjaal') scarf(g, 0, 0, 11 + 8 * k, 9 - 26 * k);
+    else beads(g, [0, 1, 2, 3, 4].map(i => [13 - i * 6.5, 3 + Math.sin((i / 4) * Math.PI * 0.85) * 13]));
+    g.restore();
+  }
+  onHead(g, R, () => {
+    if (wrap) {
+      wrappedHead(g, o, cx + 4, o.headY, wear, eyes, true, false);
+      if (wear.duik != null) goggles(g, o, cx, 'side', eyes, wear);
+    } else headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc: shirtCol(o, wear) });
+  });
+  // her near arm, bent about her shins
+  if (wrap) {
+    wrapped(g, U(...armN.slice(1).map((p, i) => C(...armN[i], ...p, 8))), 8);
+  } else {
+    piece(g, sk, U(...armN.slice(1).map((p, i) => C(...armN[i], ...p, 6.6 + i * 0.2))));
+    piece(g, on ? o.skin : sk, E(...handN, on ? 6 : 8, on ? 6 : 8), on ? 0.4 : 0);
+    if (boy) sleeve(g, shirtCol(o, wear), shN, armN[3]);
+  }
+}
+
 /** draw a sister: who 'anna' | 'fenna'; f is the walk drawing (1..WALK) when pose is 'walk' */
 export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = NONE, eyes = 'open', look } = {}) {
   if (wear?.dress === 'kerstpak') wear = { ...wear, head: 'kerstmuts' };
@@ -3075,6 +3244,7 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
   if (wear?.dress === 'piraat') wear = { ...wear, head: 'piraathoed' };
   if (pose === 'mri' || pose === 'mriCoil')
     return scanPatient(g, dollOf(who, look), wear || NONE, eyes, pose === 'mriCoil');
+  if (ROL[pose]) return rolled(g, dollOf(who, look), who, wear || NONE, eyes, ROL[pose]);
   const bm = /^bed([LR])(\d+)?$/.exec(pose || ''),
     bed = bm ? (bm[1] === 'L' ? 1 : -1) : 0,
     nap = pose === 'napL' ? 1 : pose === 'napR' ? -1 : 0;

@@ -8,7 +8,8 @@
 //                        up, head over heels (twice from high up), slowly at the top. Her unicorn jumps in after her
 //   a tap on the ladder  she climbs up and stands on the platform, to look or walk about
 // The board rests on its stand: it only bends while she is on it.
-import { THREE, paper, clamp, aboutMiddle } from './kit.js';
+import { THREE, paper } from './kit.js';
+import { somersault, readySomersault } from './somersault.js';
 
 const WOOD = '#c9a878',
   POST = '#8d6a48',
@@ -253,6 +254,9 @@ export function divingBoard(S, o) {
       if (inp?.act) tap();
       t += dt;
       toy.look = film() ? MID : [girl.x, girl.z];
+      // (the higher she bounces, the more sky: the somersault stays in the picture)
+      SHOT.ly = 0.1 + power * 0.25;
+      SHOT.tall = 5.4 + power * 0.45;
       girl.view = 'side';
       girl.face = 1;
       if (mode === 'climb') {
@@ -330,7 +334,6 @@ export function divingBoard(S, o) {
             girl.lift = 0.001;
             girl.poseName = 'up';
             from = [girl.x, girl.z];
-            aboutMiddle(girl, true);
           }
         }
       } else if (mode === 'fly') {
@@ -338,19 +341,16 @@ export function divingBoard(S, o) {
         const u0 = t / air;
         if (u0 > 0.34 && u0 < 0.6) t -= dt * 0.55;
         const k = Math.min(1, t / air),
-          turns = power >= 2 ? 2 : 1,
-          // (she turns while she is rolled up, and comes out of it for the water)
-          r = clamp((k - 0.1) / 0.7, 0, 1);
+          turns = power >= 2 ? 2 : 1;
         girl.x = from[0] + (LAND[0] + ox - from[0]) * k;
         girl.z = from[1] + (LAND[1] + oz - from[1]) * k;
         // Carry the baseline with her across the drop from the raised tip to the water.
         girl.floatY = girl.y = BOARD_Y + (top - BOARD_Y) * k;
         girl.lift = Math.sin(k * Math.PI) * (0.9 + power * 0.3);
-        girl.poseName = k > 0.12 && k < 0.78 ? 'bal' : 'up';
-        girl.lean = -r * r * (3 - 2 * r) * turns * Math.PI * 2 * girl.face;
+        somersault(girl, k, turns);
         dip = Math.max(0, 0.14 * (1 - t / 0.25) * Math.cos(t * 30)); // (the board springs back and shivers)
         if (k >= 1) {
-          aboutMiddle(girl, false);
+          somersault(girl, null);
           girl.floatY = undefined;
           girl.poseName = null;
           jumps++;
@@ -402,6 +402,7 @@ export function divingBoard(S, o) {
       toy.look = [girl.x, girl.z];
       girl.poseName = null;
       S.uni.splashed = false;
+      if (what === 'jump') readySomersault(girl);
       if (!S.uni.away) S.uni.busy = true; // (it waits for her to jump)
       S.play(toy);
     };
@@ -437,7 +438,7 @@ export function divingBoard(S, o) {
       // (stopped from outside, she is no longer on the board)
       if (mode && S.playing() !== toy) {
         if (mode === 'fly' || mode === 'climb') girl.floatY = undefined;
-        aboutMiddle(girl, false);
+        somersault(girl, null);
         if (mode === 'in') S.uni.floatY = undefined;
         mode = null;
         girl.lean = 0;

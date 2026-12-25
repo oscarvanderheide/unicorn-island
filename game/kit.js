@@ -44,19 +44,6 @@ export function lazyTex(make) {
   return t;
 }
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-/** a sister's card turns about her middle, not her feet, while she somersaults (the diving board, the trampoline); `false`
- *  gives it back */
-export function aboutMiddle(f, on) {
-  if (on && !f.feet) {
-    f.feet = [f.sink, f.mesh.position.y];
-    const c = f.H * 0.42;
-    f.sink = -c;
-    f.mesh.position.y = -c;
-  } else if (!on && f.feet) {
-    [f.sink, f.mesh.position.y] = f.feet;
-    f.feet = null;
-  }
-}
 
 /* ---------------- paper ---------------- */
 /** a tileable sheet of paper: soft clouds of value noise plus little fibres, near white (materials tint it) */
