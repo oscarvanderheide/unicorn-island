@@ -53,12 +53,16 @@ Later, when the witch has asked for it:
 
 ## Just to play
 
-- **Swimming:** the crawl (her body lies along the water, half under, her head up; both sisters in to their shoulders), the raft that tips, the big duck, the child in the ring to tow along.
+- **Swimming:** the crawl (her body lies along the water, half under, her head up; both sisters in to their shoulders), the big duck, the child in the ring to tow along.
 - **The diving tower** at the quiet west end: a ladder up from the water (and down again from the top), the jetty from the sand, a springboard into the
   open middle. She bounces on its tip, a little film: a tap as her feet meet the board sends her higher, the third good one
   (or seven bounces) launches her head over heels, rolled up in a ball, slowly at the top.
 - **Beach balls** spread over the whole bay (five): they part as she swims in, hop from a tap and stay where they end up: bringing them together is up to the girls. One
   herded through the upright hoop gets a fanfare. Nothing is counted.
+- **The paddle board** by the diving jetty (`supboard.js`): a tap and she climbs on, the baby unicorn hops onto its nose, and she paddles
+  wherever the water is tapped. On the sand or a jetty she steps off, on the water right beside the board she hops in. A tap on her: it
+  wobbles; one more while it wobbles, and over she goes, and the baby jumps in after her. The seals swim along and leap past behind it.
+  It goes round everything and never past the floats. Her sister is not on it: the baby has the nose.
 - **The seals** on their flat rock in the east, each lying about in its own way: a tap and that one slides in, comes to her under
   water as a dark shape and pops up beside her. Then it swims with her: leaping along when she is quick, rolling and floating on its
   back when she stays. A tap on it in the water: it dives and leaps right over her, each in its own way, or through the hoop close by;
@@ -87,15 +91,15 @@ been written down yet.
 | Family camp, below the dune | A family's corner of the beach, out of the wind. The father keeps it, dozing on his towel with one foot bare until she brings him his sock | **Red parasol**, dry sand at the dune's foot: the bench, the striped towel with small sandals and the cool box (a tap: its lid lifts), the bucket game and its gull. | the sandpipers' stretch of shore |
 | Digging place | Where a small child digs, just above the slope. The toddler keeps it: pats, pours, claps when the castle is finished or jumped flat (`beachkit.js`) | **Sandcastle**, one small tower standing: bucket and spade, the turtle with its small captain crab, the crab. The treasure (red cross) lies between it and the camp | digging |
 | Swimmers' towels | Where the child in the ring and the snorkel boy left their things | **Lifeguard** on her chair, and behind her the **green parasol** with two towels, beside it the birdwatcher as a second parasol with a towel in his shade, the ring child's sandals and the snorkel boy's flippers beside them. The bay gull sits on this parasol while it has the whistle | the frisbee, between the towels and the way to the water; behind it the **sunbather**, asleep alone on the open sand, room at her feet for the girl who heaps sand on her (keep that spot, east of her towel, free) |
-| The lagoon | A guarded bathing water along the whole south coast, floats all round. The lifeguard keeps it | **Shore**: one smooth slope, wet only there, shells along its top, a few stones at both ends. **West**: the diving tower (its ladder faces the sea side), the raft further out. **Middle**: the duck and the hoop, upright and turned aslant so that the seals can go through it; and in the shallows before the lifeguard, from west to east, the snorkel boy, the child in her ring and grandpa. **East**: the dive, and past it the seals' rock in open water. Those three swim no further out than z 10: there they show in the lifeguard's ordinary picture when she whistles, and the camera does not move. Keep them so | swimming |
+| The lagoon | A guarded bathing water along the whole south coast, floats all round. The lifeguard keeps it | **Shore**: one smooth slope, wet only there, shells along its top, a few stones at both ends. **West**: the diving tower (its ladder faces the sea side), the paddle board ready beside its jetty, just past the slope, its nose to open water. **Middle**: the duck and the hoop, upright and turned aslant so that the seals can go through it; and in the shallows before the lifeguard, from west to east, the snorkel boy, the child in her ring and grandpa. **East**: the dive, and past it the seals' rock in open water. Those three swim no further out than z 10: there they show in the lifeguard's ordinary picture when she whistles, and the camera does not move. Keep them so | swimming |
 | Ko's landing | A branch of the boat's jetty with a platform. Captain Ko keeps it, for the boat and the seal | **Seal's rock**: seal, ball, the gull's posts, a coin; the fish bucket and a coil of rope at the posts | playing ball with the seal |
 
 **Loose there now** (2026-12-22; take a line out when it is solved):
 
 - **The grass mound** is the only lawn on the island; nothing holds it there but the kite.
 
-**2026-12-22, built:** the wide lagoon, its smooth slope (`shore.js`), the crawl (`stroke` in `paper.js`, pose `swim` in `kids.js`), the
-raft (`raft.js`), Ko's landing in place of the pier, the bent boardwalk without its square, one music at the bar. Test:
+**2026-12-22, built:** the wide lagoon, its smooth slope (`shore.js`), the crawl (`stroke` in `paper.js`, pose `swim` in `kids.js`),
+Ko's landing in place of the pier, the bent boardwalk without its square, one music at the bar. Test:
 `t-paper-lagoon`. The plan, and what of it is still to come: [strand-sand-plan.md](strand-sand-plan.md). Where the inventory below
 still speaks of the pier, the stepped shore or the square, it describes the earlier beach.
 
