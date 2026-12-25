@@ -1,8 +1,8 @@
 // The lagoon's seals (game/sealplay.js), as film strips from the game's own camera: tmp-shots/seal-<part>-<n>.png.
-//   ONLY=rest,come,leap,hoop,follow,home node cdp.mjs tests/t-strand-seals.mjs      each part opens the game by itself
+//   ONLY=rest,come,leap,hoop,follow,alone,home node cdp.mjs tests/t-strand-seals.mjs      each part opens the game by itself
 export default async function (t) {
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m),
-    only = (process.env.ONLY || 'rest,come,leap,hoop,follow,home').split(','),
+    only = (process.env.ONLY || 'rest,come,leap,hoop,follow,alone,home').split(','),
     st = () => t.ev(`__p.toy('zeehondje')`),
     until = async (expr, secs) => { for (let i = 0; i < secs * 10; i++) { if ((await t.ev(expr)) === true) return true; await t.sleep(100); } return false; },
     mode = i => `__p.toy('zeehondje').modes[${i}]`;
@@ -23,7 +23,8 @@ export default async function (t) {
   if (only.includes('rest')) { await open(8.4, 13.2); await film('rest', 3, 1500); }
   if (only.includes('come')) {
     await open(7.4, 14.2); await t.ev(`__p.tap('zeehondje')`);
-    ok(await until(`${mode(0)} !== 'rest'`, 3), 'a tap on the big one: off it goes'); await film('off', 14, 180);
+    ok(await until(`${mode(0)} !== 'rest'`, 3), 'a tap on the big one: off it goes');
+    ok(await until(`${mode(0)} === 'slide'`, 5), 'and slides in'); await film('off', 9, 80);
     ok(await until(`${mode(0)} === 'peek'`, 8), 'and up beside her'); await film('peek', 3, 250); console.log(JSON.stringify(await st()));
   }
   if (only.includes('leap')) {
@@ -48,10 +49,17 @@ export default async function (t) {
     await open(8.0, 13.8); ok(await come([0, 1, 2]), 'all three with her');
     await t.ev(`__p.keys(['a'])`); await film('follow', 14, 330); await t.ev(`__p.keys([])`); await film('stay', 10, 700); console.log(JSON.stringify(await st()));
   }
+  if (only.includes('alone')) {
+    // one goes for a swim by itself, and back onto the rock; then all three beside her
+    await open(8.4, 13.2);
+    await t.ev(`(() => { const k = setInterval(() => { if (__p.toy('zeehondje').modes.includes('haul')) { __p.speed(0.25); window.__haul = 1; clearInterval(k); } }, 5); })()`);
+    ok(await until(`window.__haul === 1`, 25), 'by itself: a swim, and out onto the rock'); await film('haul', 12, 120);
+    await t.ev(`__p.placeAt(${3 + 63.65}, ${14 + 33.53})`); await come([0, 1, 2]); await t.sleep(600); await film('beside', 3, 900);
+  }
   if (only.includes('home')) {
     await open(8.6, 13.6); ok(await come([2]), 'the little one with her');
     await t.ev(`__p.placeAt(${8.0 + 63.65}, ${5 + 33.53})`);
-    for (let i = 0; i < 80 && (await st()).modes[2] !== 'haul' && !(await st()).homes[2]; i++) { if (i % 8 === 0) console.log(JSON.stringify(await st())); await t.sleep(60); }
+    for (let i = 0; i < 150 && (await st()).modes[2] !== 'haul' && !(await st()).homes[2]; i++) { if (i % 8 === 0) console.log(JSON.stringify(await st())); await t.sleep(60); }
     console.log(JSON.stringify(await st())); ok((await st()).modes[2] === 'haul', 'she is out of the water: it goes home'); await t.ev(`__p.placeAt(${8.6 + 63.65}, ${13.4 + 33.53})`);
     await film('haul', 12, 90); ok(await until(`__p.toy('zeehondje').homes[2] > 0 && ${mode(2)} === 'rest'`, 6), 'and lies on its rock again');
   }

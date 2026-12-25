@@ -27,9 +27,9 @@ const WHO = ['a', 'b', 'c'],
   HALF = [1.95, 1.2], // (the rock)
   // where each likes to swim: ahead of her or behind, and on which side of her
   SLOT = [
-    [-0.5, -1.25],
-    [1.75, -0.35],
-    [-0.9, 1.05]
+    [-1.3, -0.95],
+    [1.8, -0.45],
+    [-1.05, 1.2]
   ],
   FAST = 3.1,
   STAY = 75, // (seconds without a tap, and they go home)
@@ -362,7 +362,7 @@ export function sealPlay(S, o) {
   };
   const look = s => facing(s, girl.x - s.x);
   /** come up here */
-  const surface = (s, side = false) => go(s, 'peek', { secs: 1.8 + ((s.i * 7 + Math.floor(clock)) % 3) * 0.5, side, vx: 0, vz: 0, faced: false });
+  const surface = s => go(s, 'peek', { secs: 1.8 + ((s.i * 7 + Math.floor(clock)) % 3) * 0.5, vx: 0, vz: 0, faced: false });
 
   const stepSwim = (s, dt, goal) => {
     // at the top of the water, towards its place. Under it goes when that lies behind it, or far off
@@ -456,8 +456,8 @@ export function sealPlay(S, o) {
           s.thump = w.n;
           sfx.thud();
         }
-        // (over the edge as it comes down on its chest)
-        if (w.f === F.flop && (s.x - e) * s.side > -0.25) go(s, 'slide', { from: [s.x, s.z], thump: null, wet0: false });
+        // (over the edge as it comes down on its chest: two goes and it is there)
+        if (w.f === F.flop && (w.n > 0 || (s.x - e) * s.side > -0.25)) go(s, 'slide', { from: [s.x, s.z], thump: null, wet0: false });
       }
     } else if (s.mode === 'slide') {
       const m = M.slide(s.t, s.lies);
@@ -476,10 +476,10 @@ export function sealPlay(S, o) {
         there = dart(s, goal, s.leaving ? FAST * 0.8 : FAST * 1.25 + 0.6 * Math.max(0, far([s.x, s.z], goal) - 2), dt);
       if (s.leaving && there) go(s, 'haul', { from: [s.x, s.z] });
       else if (s.wander > 0 && there) surface(s);
-      else if (!s.leaving && (there || (far([s.x, s.z], goal) < 0.7 && s.t > 0.4))) {
+      else if (!s.leaving && (there || (far([s.x, s.z], goal) < 0.4 && s.t > 0.4))) {
         look(s);
         if (speed > 0.7) go(s, 'swim', { vx: s.vx * 0.5, vz: 0 });
-        else surface(s, false);
+        else surface(s);
       }
     } else if (s.mode === 'peek') {
       if (!s.faced) {
@@ -492,7 +492,7 @@ export function sealPlay(S, o) {
           bark(s);
         }
       }
-      wet(s, M.peek(s.t, s.secs, s.side, true));
+      wet(s, M.peek(s.t, s.secs, false, true));
       foam = s.t > 0.2 && s.t < s.secs - 0.25 ? 0.3 : 0;
       if (s.t >= s.secs) go(s, 'under', { goal: null });
       // (she is off again: after her)

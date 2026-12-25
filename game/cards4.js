@@ -1,5 +1,5 @@
 // A fourth batch of paper cards (see STYLE.md): who swims in the beach's bathing lagoon (lagoon.js). A child in a rubber
-// ring, a grandpa floating on his back, a boy with a snorkel, a white seal pup, and the big yellow rubber duck she can
+// ring, a grandpa floating on his back, a boy with a snorkel, and the big yellow rubber duck she can
 // ride. They are in the water: each card shows only what is above it, and the waterline is the bottom of the drawing,
 // with a little ring of water round it. All face right (the world flips them). The sheet is cards4.html.
 import { E, S, C, U, P, piece, ink, line, eye } from './cut.js';
@@ -625,144 +625,6 @@ function drawSnorkelaar(g, f) {
     );
 }
 
-/* ---------------- a white seal pup ---------------- */
-// fluffy and round, big dark eyes, a black nose. 0 floats, its head up; 1 rolls over and claps its flippers; 2 dives: only
-// its back flippers up out of the water
-function drawZeehondje(g, f) {
-  // (slate grey: pale ones were lost against the water. Frames 3 and 4: the first two on dry rock, no ripple round them)
-  const c = '#8F98A6',
-    c2 = '#747D8D',
-    WL = 116,
-    cx = 90,
-    dry = f >= 3;
-  if (dry) f -= 3;
-  if (f === 2) {
-    // diving: the back flippers, a splash
-    ripple(g, cx, WL + 2, 44);
-    g.save();
-    g.translate(cx, WL - 4);
-    g.rotate(-0.2);
-    piece(g, c2, C(0, 0, 0, -26, 13, 10));
-    piece(
-      g,
-      c,
-      U(
-        S([
-          [0, -24],
-          [-26, -50],
-          [-32, -42],
-          [-8, -18]
-        ]),
-        S([
-          [0, -24],
-          [26, -50],
-          [32, -42],
-          [8, -18]
-        ])
-      )
-    );
-    g.restore();
-    drops(g, [
-      [cx - 38, WL - 26],
-      [cx + 36, WL - 30],
-      [cx - 26, WL - 46],
-      [cx + 28, WL - 52]
-    ]);
-    return;
-  }
-  if (!dry) ripple(g, cx, WL + 2, 64);
-  if (f === 1) {
-    // on its back: the round belly up, the flippers up together, its head back to the right
-    piece(
-      g,
-      c,
-      S([
-        [cx - 56, WL],
-        [cx - 44, WL - 26],
-        [cx, WL - 36],
-        [cx + 42, WL - 28],
-        [cx + 58, WL]
-      ])
-    );
-    for (const [x, a, k] of [
-      [cx - 8, -0.35, c2],
-      [cx + 12, 0.35, c]
-    ]) {
-      g.save();
-      g.translate(x, WL - 30);
-      g.rotate(a);
-      piece(
-        g,
-        k,
-        S([
-          [-7, 0],
-          [-10, -26],
-          [0, -36],
-          [10, -26],
-          [7, 0]
-        ]),
-        0.7
-      );
-      g.restore();
-    }
-    piece(g, c, E(cx + 58, WL - 20, 26, 22));
-    line(g, DARK, 2.4, arc(cx + 60, WL - 24, 5, 1.2 * PI, 1.8 * PI));
-    line(g, DARK, 2.4, arc(cx + 72, WL - 26, 4, 1.2 * PI, 1.8 * PI));
-    piece(g, DARK, E(cx + 80, WL - 14, 4.4, 3.4), 0.3);
-    cheek(g, cx + 54, WL - 14, 6, 4);
-    drops(g, [
-      [cx - 4, WL - 70],
-      [cx + 20, WL - 74],
-      [cx - 18, WL - 60]
-    ]);
-    return;
-  }
-  // floating: its back just out of the water, the round head up, a front flipper paddling
-  piece(
-    g,
-    c2,
-    S([
-      [cx - 60, WL],
-      [cx - 52, WL - 14],
-      [cx - 20, WL - 24],
-      [cx + 20, WL - 22],
-      [cx + 40, WL]
-    ])
-  );
-  piece(g, c, U(E(cx + 30, WL - 34, 36, 34)));
-  for (const [x, y, r] of [
-    [cx + 2, WL - 60, 8],
-    [cx + 14, WL - 66, 7],
-    [cx - 2, WL - 46, 7]
-  ])
-    piece(g, c, E(x, y, r, r - 1), 0.3); // fluff
-  piece(
-    g,
-    c2,
-    S([
-      [cx + 6, WL - 6],
-      [cx + 24, WL - 18],
-      [cx + 30, WL - 8],
-      [cx + 18, WL]
-    ]),
-    0.6
-  ); // the flipper
-  ink(g, c2, E(cx + 50, WL - 22, 16, 11)); // its muzzle
-  eye(g, cx + 42, WL - 44, 6.4);
-  eye(g, cx + 22, WL - 44, 5.2);
-  piece(g, DARK, E(cx + 58, WL - 30, 5.4, 4.2), 0.3);
-  for (const [x1, y1, x2, y2] of [
-    [cx + 52, WL - 22, cx + 66, WL - 24],
-    [cx + 52, WL - 18, cx + 66, WL - 16]
-  ])
-    line(g, '#B9B3A8', 1.2, [
-      [x1, y1],
-      [x2, y2]
-    ]);
-  line(g, MOUTH, 2.2, arc(cx + 54, WL - 26, 5, 0.25 * PI, 0.75 * PI));
-  cheek(g, cx + 36, WL - 26, 7, 5);
-}
-
 /* ---------------- the big yellow rubber duck ---------------- */
 // to sit on and float: a fat yellow body with a dip to sit in, a curled tail, a big head with an orange beak.
 // 0 floats, 1 squeaks (its beak open)
@@ -1205,6 +1067,5 @@ export const CARDS4 = {
     size: 0.92,
     does: ['look', 'face in', 'blow', 'under', 'hand up']
   },
-  zeehondje: { w: 196, h: 132, draw: drawZeehondje, frames: 5, size: 0.66, does: ['float', 'clap', 'dive', 'on a rock', 'claps on a rock'] },
   badeend: { w: 290, h: 206, draw: drawBadeend, frames: 2, size: 1.0, thing: true, does: ['float', 'squeak'] }
 };

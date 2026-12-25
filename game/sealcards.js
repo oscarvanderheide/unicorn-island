@@ -413,5 +413,14 @@ export const sealCard = who => ({
   still: true,
   size: COATS[who].size,
   does: NAMES,
+  // (where a flower or a sock on its head sits, by drawing: wear.js. On its back there is no top to it)
+  heads: NAMES.map(n => {
+    const p = P[n],
+      k = COATS[who].head;
+    if (p.face) return [MID[0], (p.face === 'rock' ? 104 : 62) - 17 * k];
+    if (Math.cos((p.roll || 0) * RAD) < 0) return null;
+    const [x, y] = pointOf(n, 1, COATS[who]);
+    return [x, y - 15 * k];
+  }),
   draw: (g, f) => (P[NAMES[f]].face ? drawFace : drawBody)(g, P[NAMES[f]], COATS[who])
 });

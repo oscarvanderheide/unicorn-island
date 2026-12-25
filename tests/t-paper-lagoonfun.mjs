@@ -1,5 +1,5 @@
 // The lagoon's toys: the diving tower at the west end (up the ladder, the jump with its film), the beach balls and their
-// ring, following the seals.   ONLY=board|balls|seals node cdp.mjs tests/t-paper-lagoonfun.mjs
+// ring (the seals: t-strand-seals.mjs).   ONLY=board|balls node cdp.mjs tests/t-paper-lagoonfun.mjs
 export default async function (t) {
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m),
     only = process.env.ONLY,
@@ -42,20 +42,6 @@ export default async function (t) {
     await t.ev(`__p.keys(['d'])`); await t.sleep(2200); await t.shot('tmp-shots/fun-balls1.png'); await t.sleep(1200); await t.ev(`__p.keys([])`); await t.sleep(600); await t.shot('tmp-shots/fun-balls2.png');
     await put(3.0, 16.0, 2500); await t.ev(`__p.toyDo('strandballen', 'drop')`);
     ok(await until(`__p.toy('strandballen').scored === 1`, 4), 'a ball in the ring: the fanfare'); await t.sleep(250); await t.shot('tmp-shots/fun-ring.png');
-  }
-  if (!only || only === 'seals') {
-    await open();
-    await put(9.3, 13.0, 3000); await t.shot('tmp-shots/fun-rock.png');
-    await t.ev(`__p.tap('zeehondje')`);
-    ok(await until(`__p.toy('zeehondje').mode === 'toss'`, 14), 'a tap: she swims over, a seal tosses the ball');
-    await t.sleep(200); await t.shot('tmp-shots/fun-toss.png');
-    await t.ev(`window.__b = setInterval(() => { const s = __p.toy('zeehondje'); if (s.mode === 'toss' && s.t > 0.7) __p.toyDo('zeehondje', 'tap'); }, 15)`);
-    ok(await until(`__p.toy('zeehondje').mode === 'back'`, 6), 'she heads it back'); await t.sleep(200); await t.shot('tmp-shots/fun-head.png');
-    ok(await until(`__p.toy('zeehondje').mode === 'leap'`, 30), 'six passes, then the hoop'); await t.ev('clearInterval(window.__b)'); await t.sleep(600); await t.shot('tmp-shots/fun-leap.png');
-    ok(await until(`__p.toy('zeehondje').mode === 'follow'`, 8), 'they follow her');
-    await t.ev(`__p.keys(['a'])`); await t.sleep(1800); await t.ev(`__p.keys([])`); await t.sleep(500); await t.shot('tmp-shots/fun-follow.png');
-    console.log(JSON.stringify(await t.ev(`__p.toy('zeehondje')`)));
-    ok(await until(`__p.toy('zeehondje').mode === 'rest'`, 30), 'and home onto their rock'); await t.shot('tmp-shots/fun-home.png');
   }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }

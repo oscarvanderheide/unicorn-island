@@ -214,7 +214,7 @@ export const MOUTHS = {
   vader: [0.75, 0.5],
   duivenman: [0.55, 0.37],
   peuter: [0.5, 0.42],
-  zeehondje: [0.8, 0.5],
+  zeehondje: [0.81, 0.62],
   zonnebader: [0.88, 0.55],
   papegaai: [0.85, 0.35],
   alpaca: [0.85, 0.15],

@@ -57,8 +57,10 @@ Later, when the witch has asked for it:
   (or seven bounces) launches her head over heels, rolled up in a ball, slowly at the top.
 - **Beach balls** spread over the whole bay (five): they part as she swims in, hop from a tap and stay where they end up: bringing them together is up to the girls. One
   herded through the upright hoop gets a fanfare. Nothing is counted.
-- **The seals** on their flat rock in the east: a tap and she swims over, they slide in and play ball with her (she heads it
-  back, higher for a tap in time), leap through the hoop, then swim after her and go home to the rock.
+- **The seals** on their flat rock in the east, each lying about in its own way: a tap and that one slides in, comes to her under
+  water as a dark shape and pops up beside her. Then it swims with her: leaping along when she is quick, rolling and floating on its
+  back when she stays. A tap on it in the water: it dives and leaps right over her, each in its own way, or through the hoop close by;
+  a tap in the air: head over heels. They go home when she leaves the water. The camera never moves for them.
 - Digging anywhere (a crab, a sock, a coin), building the sandcastle, jumping it flat.
 - The seal's ball, the frisbee, the kite, dancing and a drink at the bar, five scoops of ice cream, the lifeguard and her whistle.
 - On the jetty: fishing, the crab boy, the three mermaids. Captain Ko's ship with the wheel and the cannon.
