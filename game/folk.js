@@ -1146,6 +1146,7 @@ export function musician(S, name, spec, note, x, z, o) {
     cheered = false,
     guests = [],
     seat = null,
+    gigging = false,
     uniSeat = null;
   const ok = (px, pz) => {
     const h = S.heightAt(px, pz);
@@ -1289,6 +1290,15 @@ export function musician(S, name, spec, note, x, z, o) {
     f.setFrame(mode === 'play' ? o.play[Math.floor(tick / 3) % o.play.length] : mode === 'end' ? o.end : o.rest);
   return {
     f,
+    /** play `song` in a film, without her sitting down to listen (cakefeast.js); 'rest': he stops a moment, null: it is over */
+    gig(song) {
+      if (tune && tune.stop) tune.stop();
+      gigging = !!song && song !== 'rest';
+      tune = gigging ? S.sfx.song(song, 'flute') : null;
+      mode = gigging ? 'play' : null;
+      t = 0;
+      next = 0.2;
+    },
     state: () => ({
       frame: f.frame,
       plays,
@@ -1339,7 +1349,7 @@ export function musician(S, name, spec, note, x, z, o) {
             tune = o.sound();
             again = Math.max(loop, ((tune && tune.dur) || 0) + 1.2);
           }
-        } else if (sit === null) {
+        } else if (sit === null && !gigging) {
           mode = 'end';
           t = 0;
         }

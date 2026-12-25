@@ -201,18 +201,52 @@ function drawFarmer(g, f) {
     bootLeg(g, DENIM, BOOT, [cx - 12, HIP], [cx + 2, 282], [cx + 6, 303]);
   } else {
     const wide = f > 0 && f < 4 ? 9 : 0;
-    bootLeg(g, DENIM2, BOOT2, [cx + 13, HIP], [cx + 15 - step * far0 * 0.45 + wide, 280], [cx + 15 - step * far0 + wide, 302]);
-    bootLeg(g, DENIM, BOOT, [cx - 13, HIP], [cx - 13 + step * far0 * 0.5 - wide, 280], [cx - 14 + step * far0 - wide, 303]);
+    bootLeg(
+      g,
+      DENIM2,
+      BOOT2,
+      [cx + 13, HIP],
+      [cx + 15 - step * far0 * 0.45 + wide, 280],
+      [cx + 15 - step * far0 + wide, 302]
+    );
+    bootLeg(
+      g,
+      DENIM,
+      BOOT,
+      [cx - 13, HIP],
+      [cx - 13 + step * far0 * 0.5 - wide, 280],
+      [cx - 14 + step * far0 - wide, 303]
+    );
   }
   // the hoe in his hands: [the shaft's top, its foot, the far hand, the near hand]
   const H = leans
-    ? [[cx + 58, 146], [cx + 62, 305], [cx + 59, 178], [cx + 60, 206]]
+    ? [
+        [cx + 58, 146],
+        [cx + 62, 305],
+        [cx + 59, 178],
+        [cx + 60, 206]
+      ]
     : f === 1
-      ? [[cx - 20, 196], [cx + 96, 232], [cx + 50, 218], [cx + 14, 206]]
+      ? [
+          [cx - 20, 196],
+          [cx + 96, 232],
+          [cx + 50, 218],
+          [cx + 14, 206]
+        ]
       : f === 2
-        ? [[cx - 6, 176], [cx + 98, 302], [cx + 62, 258], [cx + 28, 217]]
+        ? [
+            [cx - 6, 176],
+            [cx + 98, 302],
+            [cx + 62, 258],
+            [cx + 28, 217]
+          ]
         : f === 3
-          ? [[cx - 12, 172], [cx + 66, 304], [cx + 42, 263], [cx + 16, 219]]
+          ? [
+              [cx - 12, 172],
+              [cx + 66, 304],
+              [cx + 42, 263],
+              [cx + 16, 219]
+            ]
           : null;
   const mid = (a, b, dx, dy) => [(a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy],
     farHand = H ? H[2] : f === 6 ? [cx + 74, 214] : carries ? [cx + 26, 198] : [cx + 25 + step * 18, 236];
@@ -220,7 +254,15 @@ function drawFarmer(g, f) {
   if (!H) hand(g, FACE2, farHand, 9);
   turn(g, cx, HIP, rot, () => {
     farmerBody(g, cx);
-    farmerHead(g, cx + 5, 102, f === 6 ? 0.1 : 0, brow || f === 6 ? 'shut' : 'open', f === 6 ? 'small' : 'smile', brow ? -0.2 : 0);
+    farmerHead(
+      g,
+      cx + 5,
+      102,
+      f === 6 ? 0.1 : 0,
+      brow || f === 6 ? 'shut' : 'open',
+      f === 6 ? 'small' : 'smile',
+      brow ? -0.2 : 0
+    );
   });
   if (H) {
     hoeAt(g, ...H[0], ...H[1], f === 1 ? 0.3 : 0);
@@ -410,6 +452,9 @@ export function fieldFolk(S, ground) {
     play.step(Math.min(dt, 0.05), still);
   };
   step.play = play;
+  // (the farmer and the two boys, for the feast: cakefeast.js)
+  step.farmer = farmer;
+  step.players = play.players;
   step.turnip = turnip;
   return step;
 }

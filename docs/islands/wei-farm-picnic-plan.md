@@ -1,4 +1,4 @@
-# The farm: a picnic as its thread (plan 2026-12-22; step 1 built)
+# The farm: a picnic as its thread (plan 2026-12-22; replaced: how it is now stands in `wei.md`, "The farm")
 
 Everything on the farm was nice, but disconnected: nothing there
 leads to anything else, and it is all seen at once on one lawn. The cake is the thread. **Everything

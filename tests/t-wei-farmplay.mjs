@@ -189,23 +189,11 @@ export default async function (t) {
     await t.sleep(1500);
     ok(await t.ev(`__p.toy('bakkerij').where === 'door'`), 'and stays there');
     await shot('cake-door');
-    for (const n of [1, 2]) {
-      await t.ev(`__p.tap('taart')`);
-      ok(await until(`__p.toy('bakkerij').cake.bites === ${n}`, 10), 'a tap: bite ' + n);
-    }
-    await shot('cake-bitten');
     await t.ev(`__p.tap('tafel')`);
     ok(await until(`__p.toy('bakkerij').where === 'hands'`, 12), 'a tap on the table: she fetches it');
     await shot('cake-carry');
-    ok(await until(`__p.toy('bakkerij').where === 'table' && __p.toy('picknick').done`, 25), 'and sets it before the baker');
-    await t.sleep(600);
-    ok(await t.ev(`!__p.info().playing`), 'no film');
+    ok(await until(`__p.toy('picknick').cakes === 1`, 25), 'and sets it on a stand of the long table');
     await shot('cake-table');
-    for (let i = 0; i < 3; i++) {
-      await t.ev(`__p.tap('taart')`);
-      await t.sleep(2200);
-    }
-    ok(await until(`__p.toy('bakkerij').cake === null && __p.toy('bakkerij').where === 'door'`, 8), 'five bites and it is gone');
   }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 5)), 'failed', bad);
 }

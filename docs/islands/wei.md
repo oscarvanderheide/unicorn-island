@@ -18,9 +18,14 @@ Bubble = what is in the thought bubble.
 
 1. **The corn.** A patch of grass by the bridge, then stalks taller than she is. A lamb bleats somewhere in it. At the shut gate
    its mother calls. *Bubble, the ewe, when tapped: her lamb among the corn.* Bring her the lamb and the two bump the gate open.
-2. **The farm.** Nothing has to be done. For who likes a thread: the baker stands at a long empty table. *Bubble, the baker: a cake.*
-   She bakes one at the farmhouse door, and there it stays: every tap on it is a bite, five and it is gone. A tap on the baker or his
-   table and she brings it to him; he is glad with it, and it is eaten there the same way.
+2. **The farm.** Nothing has to be done. For who likes a thread: the baker stands at a long table with three empty cake stands. *Bubble, the
+   baker, the first time she is near and at a tap on the table with nothing baked: three cakes.* She bakes at the farmhouse door, and there the cakes stay, up to
+   three, never picked up by themselves: every tap on one is a bite, five and it is gone. A tap on the long table and she brings a whole one there and sets
+   it on a stand. What stands there waits for the feast (a tap: it wobbles) and is kept with the game (`S.gear.cakes`).
+   **With the third, the feast** (`cakefeast.js`), and again with every three new ones: the baker calls, the farm walks in and stands
+   round the table to the flute; a slice flies to each of them and the cakes shrink by it; the music stops, all bite at once, three
+   times, the farmer burps; the piglet that had none jumps onto the table for the last bite; then the flute plays fast and all dance. The
+   ewe and her lamb are there once they are home. In the evening and in the storm the third cake waits for the next day. Test: `tests/t-wei-cakefeast.mjs`.
 3. **The gorge.** Stepping stones that sing, rock on both sides, out through the waterfall, and there is the mountain, right up.
 4. **The storm, and a night in the shed** (`shednight.js`). The first time she comes out of the waterfall with the egg, the camera climbs
    slowly up to the nest, and on the way it gets dark and starts to rain. Below, the two girls stand hugging themselves, shivering.

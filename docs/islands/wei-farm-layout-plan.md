@@ -17,7 +17,7 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 | Where | What it is, who keeps it | What stands there |
 | --- | --- | --- |
 | North-west, first inside the gate | The one field; the farmer hoes it | One ploughed piece over a small hill, six rows that bend with the slope, holes from end to end, all the girls' to water and pull; the farmer hoes between them. The enormous turnip and room to pull at the front, the scarecrow just north of the field, in the middle of its width; at the end of the rows the well and the catapult, before them the pan on its stove, for what they pull |
-| North, at the head of the way | The farmhouse; the cook | House, barn, the trodden yard: the baker, the long table, the harvest wagon coming in from the field, the gardener asleep in his barrow under the big tree; hens loose by their house, the peacock |
+| North, at the head of the way | The farmhouse; the cook | House, barn, the trodden yard: the baker, the long table, the gardener asleep in his barrow under the big tree; hens loose by their house, the peacock |
 | North-east, below the barn | One pasture for all; the flute player on the south lawn is its shepherd | Cows, sheep and pigs together, one fence, one gate on the lane, the shed closing the north side. A little table with the calf's bottle, the cow's hay lying loose by her, on the right the pigs' mud, big enough for all three |
 | South-east, by the stream | The quiet corner; the rabbits, the painter | The rabbits' hill with two holes; the painter at her easel by the water; the flute player on the open lawn south of them |
 | South-west | The play lawn | Football and kite on one mown field, the trampoline in its north corner by the hedge, away from the water |
@@ -40,10 +40,11 @@ The lane from the gate to the gorge and the way from the farmhouse to the beach 
 - **The balloon** leaves for its own island. Until that is built it can stand on the play lawn.
 - **The ewe and her lamb** walk the lane to the pasture, ahead of her: that also shows the way to the gorge.
 
-## The baker: one cake
+## The baker: three cakes and a feast
 
-He thinks of one thing, a cake with cherries. She bakes it at the farmhouse door, where it stays to be eaten bite by bite. Only a tap on him or his table
-brings it to him. Nobody gathers round it: a film in which nothing happens is worse than none. No milk, no strawberries, no errands.
+His long table has three stands, so it shows without a number how many it wants. She bakes at the farmhouse door, where a cake stays to be eaten bite by
+bite, or a tap on the table brings it over. With three the whole farm comes and really eats them: everybody gets a slice, and the cakes go. A film in
+which people only gather is worse than none. No milk, no strawberries, no errands.
 
 ## The catapult
 
@@ -68,7 +69,7 @@ Now: sow, water, pull, give away, soup, the catapult. Each idea is one action, a
 2. **The carrot thief.** Now and then a carrot in her front rows sinks into the ground by itself. Pull quickly and there is a rabbit hanging on it.
 3. **The vegetable band.** Give the flute player a vegetable and he plays on it: a carrot flute, a pumpkin drum, a squeaking cabbage. The animals dance along.
 
-4. **Popcorn.** A cob from the wagon in the field's pan: the lid rattles, silence, one popcorn, and then it rains popcorn over the field and the
+4. **Popcorn.** A cob from the corn in the field's pan: the lid rattles, silence, one popcorn, and then it rains popcorn over the field and the
    animals come running.
 
 Not an egg as an ingredient: she is carrying the unicorn's egg just then.

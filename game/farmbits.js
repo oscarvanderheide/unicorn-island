@@ -190,7 +190,8 @@ export function milkTable(S, root, [x, z], y) {
           wood
         )
       );
-  for (const dx of [-0.46, 0.46]) for (const dz of [-0.13, 0.13]) box(x + dx, z + dz, 0.09, 0.09, top - 0.05, 0.5, wood);
+  for (const dx of [-0.46, 0.46])
+    for (const dz of [-0.13, 0.13]) box(x + dx, z + dz, 0.09, 0.09, top - 0.05, 0.5, wood);
   box(x, z, 1.2, 0.44, top, 0.07, plank);
   S.wall(x, z, 0.6, 0.22);
   return top;
@@ -228,7 +229,7 @@ const LIPS = {
   vogelverschrikker: [0.5, 0.335],
   vogel: [0.8, 0.45]
 };
-const lipsOf = w => (w.kid ? [0.62, 0.36] : LIPS[nameAt(w)] || mouthAt(w));
+export const lipsOf = w => (w.kid ? [0.62, 0.36] : LIPS[nameAt(w)] || mouthAt(w));
 const VOICE = {
   koe: 'moo',
   kalf: 'moo',

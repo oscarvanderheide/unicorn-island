@@ -313,7 +313,7 @@ export default {
     const PADS = [
       [27.4, -13.8, 9.6, 11.6], // the farmyard: house, barn, cowshed and the long table, level
       [12.1, 3.5, 1.4, 2.6], // the trampoline
-      [35.5, -5.7, 2.2, 3.0], // level mud wallow
+      [35.5, -5.7, 2.2, 3.0] // level mud wallow
     ];
     // the kite lies on the open south lawn, where the wind comes in off the sea (Oscar, 2026-12-22: it "doesnt feel right
     // near the farm house"; the knoll it had there is gone)
@@ -551,7 +551,15 @@ export default {
         return [x, gcz(x) + (i % 2 ? 0.1 : -0.08), 0.37];
       }),
       H_GRASS + 0.09,
-      { notes: TWINKLE, seed: 4800, reach: 1.1, mats: [P('stone'), P('rock')], depth: 0.4, width: 1.1, wet: (x, z) => inPoly(STREAM, x, z) }
+      {
+        notes: TWINKLE,
+        seed: 4800,
+        reach: 1.1,
+        mats: [P('stone'), P('rock')],
+        depth: 0.4,
+        width: 1.1,
+        wet: (x, z) => inPoly(STREAM, x, z)
+      }
     );
     S.guide((ix, iz, own) => (own ? (gorgeWay.guide(ix, iz) ?? pillarWay.guide(ix, iz)) : null));
     // (the jetty's planks out over the water, before the stream and the farm's ground: off the land those have no floor, and
@@ -582,7 +590,15 @@ export default {
         [59.05, -11.6, 0.35]
       ],
       H_T2,
-      { reach: 0.3, band: 0.6, hop: 0.42, draw: false, still: true, up: [0, 0.22, -0.2, 0], drops: ['#b7bf72', '#d8c9a8'] }
+      {
+        reach: 0.3,
+        band: 0.6,
+        hop: 0.42,
+        draw: false,
+        still: true,
+        up: [0, 0.22, -0.2, 0],
+        drops: ['#b7bf72', '#d8c9a8']
+      }
     );
     // the bell's cave, behind hanging flowers in the rock on the monkeys' ledge (flowercave.js; its room is set-grot.js)
     let toLedge = null;
@@ -679,7 +695,7 @@ export default {
           ],
           0.54
         ],
-        [[[22.2, -1.5], [21.5, 0.6], [20.3, 3.6], [19.6, 6.6], onBeach, toBeach], 0.8],
+        [[[22.2, -1.5], [21.5, 0.6], [20.3, 3.6], [19.6, 6.6], onBeach, toBeach], 0.8]
       ],
       GORGE_TRACK = [
         [35.6, -0.8],
@@ -825,8 +841,7 @@ export default {
         ],
         SIDE = paper('#5f8645', { map: grassMap, bump: grassBump }),
         RB = rng(478);
-      for (const [i, run] of [
-      ].entries())
+      for (const [i, run] of [].entries())
         for (let j = 0; j < run.length - 1; j++) {
           const [ax, az] = run[j],
             [bx, bz] = run[j + 1],
@@ -874,18 +889,37 @@ export default {
           ];
         // (a post every 0.85 step along it, however short the pieces of the bend)
         const far = [0];
-        for (let i = 1; i < p.length; i++) far.push(far[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+        for (let i = 1; i < p.length; i++)
+          far.push(far[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
         const L = far[far.length - 1],
           n = Math.round(L / 0.85);
         return Array.from({ length: n + 1 }, (_, q) => {
           const d = (L * q) / n,
-            i = Math.max(1, far.findIndex(f => f >= d - 1e-6)),
+            i = Math.max(
+              1,
+              far.findIndex(f => f >= d - 1e-6)
+            ),
             u = (d - far[i - 1]) / (far[i] - far[i - 1]);
           return [0, 1].map(c => p[i - 1][c] + (p[i][c] - p[i - 1][c]) * u);
         });
       },
-      EASTRUN = soft([[GAP + 0.95, -2.3], [35.6, -2.2], [37.7, -3.2], [38.0, -6.2], [37.6, -8.4], [SHED[0] + SHED_HALF, FRONT]]),
-      WESTRUN = soft([[SHED[0] - SHED_HALF, FRONT], [32.0, -9.6], [29.0, -9.5], [27.0, -7.7], [26.6, -4.5], [28.2, -2.2], [GAP - 0.95, -2.3]]),
+      EASTRUN = soft([
+        [GAP + 0.95, -2.3],
+        [35.6, -2.2],
+        [37.7, -3.2],
+        [38.0, -6.2],
+        [37.6, -8.4],
+        [SHED[0] + SHED_HALF, FRONT]
+      ]),
+      WESTRUN = soft([
+        [SHED[0] - SHED_HALF, FRONT],
+        [32.0, -9.6],
+        [29.0, -9.5],
+        [27.0, -7.7],
+        [26.6, -4.5],
+        [28.2, -2.2],
+        [GAP - 0.95, -2.3]
+      ]),
       PASTURE = [...EASTRUN, ...WESTRUN];
     yardFence(S, G, EASTRUN, 437, true);
     yardFence(S, G, WESTRUN, 438, true);
@@ -915,7 +949,14 @@ export default {
     // between house and table
     const theBarn = barn(S, 27.8, G(27.8, -18.8), -18.8);
     const stable = shed(S, SHED[0], G(SHED[0], -9.2), SHED[1]);
-    laid.push([[-2, -2.6], [2, -2.6], [2, 0.4], [-2, 0.4]].map(([a, b]) => [SHED[0] + a, SHED[1] + b]));
+    laid.push(
+      [
+        [-2, -2.6],
+        [2, -2.6],
+        [2, 0.4],
+        [-2, 0.4]
+      ].map(([a, b]) => [SHED[0] + a, SHED[1] + b])
+    );
     henHouse(S, 31.6, G(31.6, -13.6), -13.6);
     const theWell = well(S, 22.0, G(22.0, -7.9), -7.9);
     S.solid({ x: 22.0, z: -7.9, r: 0.75 });
@@ -953,9 +994,10 @@ export default {
         [66.75, H_T1 + 1.45],
         [65.85, H_T1 + 2.2]
       ],
-      SHELVES = [[65.2, wallAt(65.2) + 0.9, H_T1], ...SHELF.map(([x, y]) => [x, clearOf(x), y])].map(
-        ([x, z, y]) => [...S.at([x, z]), y]
-      );
+      SHELVES = [[65.2, wallAt(65.2) + 0.9, H_T1], ...SHELF.map(([x, y]) => [x, clearOf(x), y])].map(([x, z, y]) => [
+        ...S.at([x, z]),
+        y
+      ]);
     for (const [i, [x, y]] of SHELF.entries()) {
       const z = wallAt(x),
         lip = (w, d) => [
@@ -1129,7 +1171,8 @@ export default {
         from: [0.45, 0.98],
         loop: 5.0,
         // (at night they sleep on, and he plays for her alone)
-        guests: () => [herd.schaap, herd.schaap2, herd.lam, field.piglet, field.piglet2].filter(q => !abed.has(q) && !pen.has(q))
+        guests: () =>
+          [herd.schaap, herd.schaap2, herd.lam, field.piglet, field.piglet2].filter(q => !abed.has(q) && !pen.has(q))
       })
     }; // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     let toTop = null; // (up the climbing walls to the top, wall by wall: set once the walls are built)
@@ -1184,7 +1227,12 @@ export default {
         [-6.0, -3.4]
       ],
       // (the hen's is longer towards the camera, which looks from the south-west here: stalks before her hid the chicks)
-      HOLLOWS = [[...NEST, 1.0], [NEST[0] - 0.6, NEST[1] + 0.4, 1.0], [NEST[0] - 1.2, NEST[1] + 0.8, 0.9], ...BUNNY.map(([x, z]) => [x, z, 0.42])];
+      HOLLOWS = [
+        [...NEST, 1.0],
+        [NEST[0] - 0.6, NEST[1] + 0.4, 1.0],
+        [NEST[0] - 1.2, NEST[1] + 0.8, 0.9],
+        ...BUNNY.map(([x, z]) => [x, z, 0.42])
+      ];
     for (const [cx, cz] of [[10.2, 3.4], [32.4, -8.6], [66.9, 3.6], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, in the basin's far corner, in the corn's round clearing
     // a little hoard on the second ledge's west half, for who hopped the pillars to it
     for (const [x, z] of [
@@ -1505,7 +1553,11 @@ export default {
     S.tap(theBarn.g, fieldSprinkler.shedTap, 'boerenschuur');
     // (right at the end of her rows, so it is filled in two steps from the soil)
     const KATAPULT = [22.0, -3.7];
-    laid.push(blob(15.7, -6.5, 1.9, 1.8, 612, 24, 0.05), blob(...STOVE, 0.9, 0.5, 613, 16, 0), blob(...KATAPULT, 1.3, 0.65, 614, 16, 0));
+    laid.push(
+      blob(15.7, -6.5, 1.9, 1.8, 612, 24, 0.05),
+      blob(...STOVE, 0.9, 0.5, 613, 16, 0),
+      blob(...KATAPULT, 1.3, 0.65, 614, 16, 0)
+    );
     // the gardener dozes in his wheelbarrow at the end of his rows (from the village: Oscar, 2026-12-22, "probably
     // better off in the farm area in meadow"). A tap or a full can wakes him
     folk.tuinman = gardener(S, BARROW[0], BARROW[1], moestuin);
@@ -1551,7 +1603,16 @@ export default {
         // (at night they sleep)
         if (S.eve() > 0.5) return [];
         const [ox, oz] = S.at([0, 0]);
-        return [field.piglet, field.piglet2, field.kalf, field.koe, herd.schaap, herd.schaap2, herd.lam, herd.varken].filter(
+        return [
+          field.piglet,
+          field.piglet2,
+          field.kalf,
+          field.koe,
+          herd.schaap,
+          herd.schaap2,
+          herd.lam,
+          herd.varken
+        ].filter(
           q =>
             !abed.has(q) &&
             !pen.has(q) &&
@@ -1571,7 +1632,27 @@ export default {
       at: TABLE,
       y: G(...TABLE),
       bake,
-      baker: folk.bakker
+      baker: folk.bakker,
+      flute: folk.fluitist,
+      farmer: stepFieldFolk.farmer,
+      boys: stepFieldFolk.players.map(p => p.f),
+      herd: () => [
+        ...(home()
+          ? [
+              ['ewe', herd.schaap.f, () => S.sfx.bleat()],
+              ['lamb', herd.lam.f, () => S.sfx.lamb()]
+            ]
+          : []),
+        ['ewe2', herd.schaap2.f, () => S.sfx.bleat()],
+        ['cow', field.koe.f, () => S.sfx.moo()],
+        ['calf', field.kalf.f, () => S.sfx.calf()],
+        ['pig', field.piglet.f, () => S.sfx.oink()],
+        ['peacock', pauw.f, () => S.sfx.peep()],
+        ['hen', field.erfkip.f, () => S.sfx.cluck()],
+        ['hen2', field.erfkip2.f, () => S.sfx.cluck()]
+      ],
+      pig2: field.piglet2.f,
+      may: () => S.eve() < 0.4 && !stormNight?.dark() && !abed.state().modes.some(m => m !== 'out')
     });
     // at night they all sleep in the shed, close together (bedtime.js): [who, its bed (from the middle of the shed's front),
     // which way it looks, its first lying drawing, its sound], the ones at the back first
@@ -1699,7 +1780,10 @@ export default {
           [58.2, -13.6]
         ];
       turf(S, rocks, (x, z) => WALLS.some(([wx, wz]) => Math.abs(x - wx) < 0.62 && Math.abs(z - wz) < 0.8));
-      turf(S, NEEDLES.map(({ pts, h }) => ({ pts, h, k: 0.55 })));
+      turf(
+        S,
+        NEEDLES.map(({ pts, h }) => ({ pts, h, k: 0.55 }))
+      );
       strata(S, rocks, H_GRASS);
       const trail = (pts, at, y, n, v, k = 1) => ({ kind: 'trail', pts, at, y, n, v, k }),
         cushion = (pts, at, y, v, k = 1, hang = false) => ({ kind: 'cushion', pts, at, y, v, k, hang }),
@@ -1824,7 +1908,13 @@ export default {
       },
       KLOOF = { name: 'kloof', zone: [32.0, -3.6, CURTAIN_X, 3.2], ...FARMPIC, pad: 0, hold: true },
       VIEW = { name: 'uitzicht', zone: [CURTAIN_X, -4.9, 58.5, 3.4], ...BASIN, pad: 0, hold: true };
-    const eastView = eastCam(S, { mid: gcz, arch: [52.2, -0.5], farm: FARMPIC, basin: BASIN, back: () => stormNight.dark() });
+    const eastView = eastCam(S, {
+      mid: gcz,
+      arch: [52.2, -0.5],
+      farm: FARMPIC,
+      basin: BASIN,
+      back: () => stormNight.dark()
+    });
     // a tap in the gorge: she goes to the stone nearest to where the finger points, wherever on the picture that is, on the
     // water, a rock wall or a flower; on the waterfall or past it she goes on through it (Oscar, 2026-12-24: with a trackpad
     // "it's hard to get onto the stone in the waterfall"). A tap at her own feet or nearer the camera: a stone back
@@ -2182,7 +2272,7 @@ export default {
       pets: [...meadowFolk(), herd.schaap, herd.schaap2, herd.lam, herd.otter].map(c => c.f),
       step(e) {
         const { dt, tick, stepped } = e;
-        stepFieldFolk(dt, calfBottle.still);
+        stepFieldFolk(dt, f => calfBottle.still(f) || feast.has(f));
         bakery.step(e);
         stable.step(e);
         katapult.step(e);
@@ -2194,11 +2284,12 @@ export default {
         fieldSprinkler.step(e);
         crow.step(e);
         thePot.step(e);
-        if (!calfBottle.still(pauw.f)) pauw.step(e);
+        if (!calfBottle.still(pauw.f) && !feast.has(pauw.f)) pauw.step(e);
         bake.step(e);
         feast.step(e);
         tramp.step(e);
-        for (const q of Object.values(field)) if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q) && !pen.has(q)) q.step(e);
+        for (const q of Object.values(field))
+          if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q) && !pen.has(q) && !feast.has(q.f)) q.step(e);
         corncobs.step(e);
         rollBale.step(e);
         for (const b of yardBales) b.step(e);
@@ -2226,7 +2317,15 @@ export default {
           ...Object.values(folk),
           ...Object.values(herd)
         ])
-          if (!q.f?.perched && !calfBottle.still(q.f) && !abed.has(q) && !stormNight.has(q) && !pen.has(q)) q.step(e);
+          if (
+            !q.f?.perched &&
+            !calfBottle.still(q.f) &&
+            !abed.has(q) &&
+            !stormNight.has(q) &&
+            !pen.has(q) &&
+            !feast.has(q.f)
+          )
+            q.step(e);
         gorgeWay.step(e);
         eastView.step(e);
         theCurtain.step(e);
