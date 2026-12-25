@@ -127,7 +127,7 @@ export function divingBoard(S, o) {
   for (const x of [-(PW + GAP) / 2, (PW + GAP) / 2])
     g.add(box(PW - GAP, 0.04, 0.04, x, landing + 0.34, PL1 - 0.04, POST, false));
   // a life ring hung on the side rail, and a pennant on the back corner post
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.06, 6, 16), paper(RED));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.13, 0.25, 12), paper(RED, { extra: { side: THREE.DoubleSide } }));
   ring.position.set(-PW - 0.02, landing + 0.2, bz + 0.2);
   ring.rotation.y = Math.PI / 2;
   g.add(ring);

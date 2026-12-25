@@ -3,44 +3,58 @@
 // splash and a little fanfare, and the ball pops up and goes back to the others. Nothing is counted.
 // `o`: { top (the water's top), home [x, z] (the drift's middle), ring [x, z], room(x, z) (how far inside the bay, the set's
 // measure; below 0 outside), shoves() (figures that push, the world's measure), splash, ripple (the world's measure) }
-import { THREE, paper, rng } from './kit.js';
+import { paper, rng, slab } from './kit.js';
+import { E, piece } from './cut.js';
 
 const R = 0.23,
+  // (the card is a little bigger than the ball drawn on it, for its white edge)
+  SIZE = (R * 2 * 64) / 56,
   COLOURS = ['#e8584f', '#f5c542', '#5aa9b8', '#ef8fb0', '#8bc06a', '#f08a3c'];
+
+// a beach ball cut flat: a cream disc, three curved gores of one colour, a button in the middle
+const drawBall = col => g => {
+  piece(g, '#fbf5ea', E(32, 32, 28, 28));
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    piece(
+      g,
+      col,
+      p => {
+        // (curved seams, so that it reads as a ball and not as a sign)
+        const at = (t, r) => [32 + Math.cos(t) * r, 32 + Math.sin(t) * r];
+        p.moveTo(32, 32);
+        p.quadraticCurveTo(...at(a - 0.55, 19), ...at(a, 28));
+        p.arc(32, 32, 28, a, a + 1.2);
+        p.quadraticCurveTo(...at(a + 0.65, 19), 32, 32);
+        p.closePath();
+      },
+      0
+    );
+  }
+  piece(g, '#fcf8f1', E(32, 32, 6, 6), 0.4);
+};
 
 export function beachBalls(S, o) {
   const { sfx, girl } = S,
     [ox, oz] = S.at([0, 0]),
-    rand = rng(311),
-    all = new THREE.Group();
-  all.userData.live = true;
-  all.userData.walkIn = true;
-  S.root.add(all);
-  // a ball folded from card: six gores, every other one cream
-  const ballGeo = new THREE.SphereGeometry(R, 12, 8);
+    rand = rng(311);
   const balls = [...Array(9)].map((_, i) => {
     const a = i * 2.4,
       r = 0.35 + 0.3 * Math.sqrt(i),
       home = [o.home[0] + Math.cos(a) * r * 1.35, o.home[1] + Math.sin(a) * r * 0.8],
-      col = new THREE.Color(COLOURS[i % COLOURS.length]),
-      cream = new THREE.Color('#fbf5ea'),
-      geo = ballGeo.toNonIndexed(),
-      p = geo.attributes.position,
-      c = new Float32Array(p.count * 3);
-    for (let v = 0; v < p.count; v += 3) {
-      const ang = Math.atan2(p.getZ(v) + p.getZ(v + 1) + p.getZ(v + 2), p.getX(v) + p.getX(v + 1) + p.getX(v + 2)),
-        k = Math.floor((ang + Math.PI) / (Math.PI / 3)) % 2 ? cream : col;
-      for (let j = 0; j < 3; j++) k.toArray(c, (v + j) * 3);
-    }
-    geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
-    const m = new THREE.Mesh(geo, paper('#ffffff', { extra: { vertexColors: true, flatShading: true } }));
-    m.castShadow = true;
-    const g = new THREE.Group();
-    g.add(m);
-    all.add(g);
-    m.rotation.set(rand() * 3, rand() * 3, rand() * 3);
-    const b = { g, m, home, x: home[0], z: home[1], vx: 0, vz: 0, y: 0, vy: 0, calm: 0, ph: rand() * 6 };
-    S.tap(g, () => {
+      f = S.figure('strandbal' + i, {
+        w: 64,
+        h: 64,
+        draw: drawBall(COLOURS[i % COLOURS.length]),
+        frames: 1,
+        size: SIZE
+      });
+    // it turns about its own middle as it rolls, and she does not step round it
+    f.noAside = true;
+    f.sink = -f.H / 2;
+    f.mesh.position.y = -f.H / 2;
+    const b = { f, home, x: home[0], z: home[1], vx: 0, vz: 0, y: 0, vy: 0, calm: 0, ph: rand() * 6, roll: rand() * 6 };
+    f.onTap = () => {
       const dx = b.x + ox - girl.x,
         dz = b.z + oz - girl.z,
         d = Math.hypot(dx, dz) || 1;
@@ -49,22 +63,20 @@ export function beachBalls(S, o) {
       b.vy = 2.4;
       b.calm = 0;
       sfx.boing();
-    });
+    };
     return b;
   });
-  // the ring to herd them into: eight floats in two colours, round a patch of water
-  const ring = new THREE.Group();
-  ring.userData.walkIn = true;
-  ring.position.set(o.ring[0], o.top + 0.04, o.ring[1]);
-  S.root.add(ring);
+  // the ring to herd them into: eight flat strips of card in two colours, lying round a patch of water
   for (let i = 0; i < 8; i++) {
-    const seg = new THREE.Mesh(
-      new THREE.TorusGeometry(0.6, 0.09, 5, 4, Math.PI / 4),
-      paper(i % 2 ? '#fcf8f1' : '#e2803e', { extra: { flatShading: true } })
-    );
-    seg.rotation.set(-Math.PI / 2, 0, (i * Math.PI) / 4);
-    seg.castShadow = true;
-    ring.add(seg);
+    const arc = (r, k) => {
+        const t = ((i + k / 4) / 8) * Math.PI * 2;
+        return [o.ring[0] + Math.cos(t) * r, o.ring[1] + Math.sin(t) * r];
+      },
+      pts = [0, 1, 2, 3, 4].map(k => arc(0.69, k)).concat([4, 3, 2, 1, 0].map(k => arc(0.52, k))),
+      mat = paper(i % 2 ? '#fcf8f1' : '#e2803e'),
+      seg = slab(pts, o.top + 0.05, 0.03, mat, mat);
+    seg.userData.walkIn = true;
+    S.root.add(seg);
   }
   let scored = 0,
     knockAt = 0,
@@ -179,9 +191,13 @@ export function beachBalls(S, o) {
           knock();
         }
       for (const b of balls) {
-        b.g.position.set(b.x, o.top + R * 0.62 + b.y + Math.sin(clock * 1.8 + b.ph) * 0.015, b.z);
-        b.m.rotation.x += (b.vz * dt) / R;
-        b.m.rotation.z -= (b.vx * dt) / R;
+        // (its foot a little under the water, so it sits in it)
+        b.roll -= (b.vx * dt) / R;
+        b.f.x = b.x + ox;
+        b.f.z = b.z + oz;
+        b.f.floatY = b.f.y = o.top - SIZE * 0.2 + b.y + Math.sin(clock * 1.8 + b.ph) * 0.015;
+        b.f.tilt = b.roll;
+        b.f.face = 1;
       }
     }
   };
