@@ -8,7 +8,7 @@
 //                        up, head over heels (twice from high up), slowly at the top. Her unicorn jumps in after her
 //   a tap on the ladder  she climbs up and stands on the platform, to look or walk about
 // The board rests on its stand: it only bends while she is on it.
-import { THREE, paper } from './kit.js';
+import { THREE, paper, clamp } from './kit.js';
 import { somersault, readySomersault } from './somersault.js';
 
 const WOOD = '#c9a878',
