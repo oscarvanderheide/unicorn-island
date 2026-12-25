@@ -297,13 +297,14 @@ export function sealPlay(S, o) {
         dir = Math.sign(hoop[0] - s.x) || 1;
       return { a: [hoop[0] - (dir * d) / 2, hoop[1]], dir, d, h: 0.6, g: 7.5, hoop: true };
     }
-    const near = far(p, her) < 6 && (o.inWater() || (S.playing() && deep(...her))),
+    const near = far(p, her) < 6 && (o.inWater() || o.boards() || (S.playing() && deep(...her))),
       lift = girl.lift > 0.1 ? 0.55 : 0,
       d = s.i === 2 ? 2.3 : 3.1,
       h = (big ? 1.45 : s.i === 1 ? 1.25 : 1.02) + lift,
       g = big ? 8.6 : 8.2;
     if (near) {
-      const back = -0.32 - 0.22 * s.i;
+      // (she stands on the paddle board: right behind it, clear of its nose and tail)
+      const back = (o.boards() ? -1.3 : -0.32) - 0.22 * s.i;
       for (const dir of [Math.sign(her[0] - s.x) || 1, -(Math.sign(her[0] - s.x) || 1)]) {
         const a = [her[0] - (dir * d) / 2, her[1] + back];
         if (deep(...a) && deep(a[0] + dir * d, a[1])) return { a, dir, d, h, g, over: true, how: s.i === 1 ? 'spin' : s.i === 2 ? 'flop' : null };
@@ -596,9 +597,10 @@ export function sealPlay(S, o) {
         const flat = p.how === 'flop' && !s.flip;
         wash(s, flat ? 2.6 : 1.4, p.dir * 0.3);
         if (flat) sfx.thud();
-        if (p.over && o.inWater()) {
+        if (p.over && (o.inWater() || o.boards())) {
           // over her head it went: she laughs, and rocks on the wave
-          girl.hopV = flat ? 2.2 : 1.4;
+          if (o.boards()) o.wave(flat ? 0.9 : 0.5);
+          else girl.hopV = flat ? 2.2 : 1.4;
           if (clock - (s.laughed ?? -9) > 1.5) {
             sfx.giggle();
             for (const q of seals) q.laughed = clock;
@@ -698,7 +700,7 @@ export function sealPlay(S, o) {
       if (Math.abs(vx) > 0.5) ahead = Math.sign(vx);
       still = speed < 0.25 ? still + dt : 0;
       const [lx, lz] = set(girl.x, girl.z),
-        here = o.inWater() || (S.playing() && o.room(lx, lz) > 0);
+        here = o.inWater() || o.boards() || (S.playing() && o.room(lx, lz) > 0);
       met ||= here;
       outFor = here ? 0 : outFor + dt;
       // time to go home, one after the other

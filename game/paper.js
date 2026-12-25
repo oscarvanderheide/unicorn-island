@@ -9298,7 +9298,7 @@ function frame(now) {
                 ? Math.floor(f.flossClock / STEP) % FLOSS
                 : f.poseName === 'scratch'
                   ? f.scratch || 0
-                  : f.poseName === 'graaf' || f.poseName === 'roei'
+                  : f.poseName === 'graaf' || f.poseName === 'roei' || f.poseName === 'sup'
                     ? f.stroke || 0 // (digging: which drawing, and for how long, is the spade's to say: beach2.js)
                     : 0,
           f.view

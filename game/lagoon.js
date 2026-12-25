@@ -16,7 +16,7 @@
 //   the seals               on their own flat rock in the east: tapped, they swim with her and leap over her (sealplay.js)
 //   the rubber duck         a big yellow one to ride. A tap: she climbs on (it squeaks) and sits; the stick, the arrows or a
 //                           finger on the water paddle it about; a tap on her and she slides off into the water
-//   the raft                planks on floats that tip and rock under her (raft.js), in the deep west
+//   the paddle board        lies ready by the diving jetty: she stands on it and paddles it wherever she likes (supboard.js)
 // The swimmers wait while she is close by and look at her (the world waits for the child). They make a sound only when tapped.
 import { THREE, rng, paper, slab, inPoly, edgeDist, whiteEdge, circlePts } from './kit.js';
 import { CARDS4 } from './cards4.js';
@@ -24,7 +24,7 @@ import { divingBoard } from './divingboard.js';
 import { beachBalls } from './lagoonballs.js';
 import { sealPlay } from './sealplay.js';
 import { slopeShore } from './shore.js';
-import { raft } from './raft.js';
+import { supBoard } from './supboard.js';
 
 const DEEP = '#8fcdcb',
   MID = '#a6dad5',
@@ -275,7 +275,7 @@ export function lagoon(S, { y, sand, x0 }) {
   const loop = (x, z, ax, az) => u => [x + Math.cos(u) * ax, z + Math.sin(u) * az];
 
   // spread out over the bay, with water between them: the ring girl in the shallows before the lifeguard, the seals on their
-  // rock in the east, the raft in the west, the duck in the middle; the snorkel boy west of the ring girl and the grandpa east of her
+  // rock in the east, the paddle board in the west, the duck in the middle; the snorkel boy west of the ring girl and the grandpa east of her
   // the girl in the ring: round and round in the shallows. A tap: she wants to dive, but the ring does not: down goes her head
   // and up go her legs, kicking, and plop, there she is again. Beside a girl who swims a tap makes her take hold, and she is
   // towed along (it only pulls when the line is tight) until a tap, or until the girl is out of the water, on a toy or gone
@@ -531,6 +531,10 @@ export function lagoon(S, { y, sand, x0 }) {
   };
 
   /* ---------------- the big rubber duck: she climbs on and paddles it about ---------------- */
+  const HOOP = [6.0, 16.2],
+    ROCK = [11.0, 15.6]; // (the seals')
+  /** how far (x, z) of the set is from the dry sand, 0 on it */
+  const dryBy = (x, z) => (inPoly(sand, x, z) ? 0 : edgeDist(sand, x, z));
   const duck = floater('badeend', CARDS4.badeend, 184),
     SEAT = 0.25,
     SPEED = 1.5;
@@ -599,7 +603,9 @@ export function lagoon(S, { y, sand, x0 }) {
           },
           r0 = room(duck.x, duck.z),
           fits = (x, z) => {
-            if (!float.clear(x, z, 0.55) || !seals.clear(x, z, 0.55)) return false;
+            // (the board may have come up against it: away from it is always open)
+            if ((!float.clear(x, z, 0.55) && float.clear(duck.x, duck.z, 0.55)) || !seals.clear(x, z, 0.55))
+              return false;
             const r = room(x, z);
             return r > 0.5 || r > r0 + 1e-4;
           };
@@ -678,21 +684,44 @@ export function lagoon(S, { y, sand, x0 }) {
   duck.onTap = board;
   duck.act = () => duck.setFrame(squeak > 0 ? 1 : 0);
 
-  const float = raft(S, { x: -7.4, z: 15.0, top: TOP, splash, ripple });
+  // (its nose out to open water, just past where the sand's slope ends)
+  const float = supBoard(S, {
+    x: -4.4,
+    z: 9.3,
+    a: -0.25,
+    top: TOP,
+    room: (x, z) =>
+      inPoly(pts, x, z)
+        ? Math.min(
+            edgeDist(pts, x, z) - 0.15,
+            dryBy(x, z) - 1.55,
+            plank.away(x, z),
+            Math.hypot(x - HOOP[0], z - HOOP[1]) - 0.95,
+            (Math.hypot((x - ROCK[0]) / 1.65, (z - ROCK[1]) / 1.1) - 1) * 1.1
+          )
+        : -edgeDist(pts, x, z),
+    shore: (x, z) => dryBy(x, z) - 1.55,
+    land: (x, z) => dryBy(x, z) < 1.7 || plank.away(x, z) < 0,
+    others: () => [duck, ...swimmers.map(q => q.f)].filter(f => f.g.visible),
+    lets: m => swimmers.some(q => q.f.mesh === m) || seals.cards.some(f => f.mesh === m),
+    splash,
+    ripple
+  });
   // the seals' rock out in the east, past the upright hoop: they swim with her and leap over her (sealplay.js)
-  const HOOP = [6.0, 16.2],
-    seals = sealPlay(S, {
-      rock: [11.0, 15.6],
-      hoop: HOOP,
-      top: TOP,
-      splash,
-      ripple,
-      inWater,
-      W,
-      room: (x, z) => (inPoly(pts, x, z) && float.clear(x + ox, z + oz, 0.8) ? edgeDist(pts, x, z) : -1),
-      shore: x => southOf(sand, Math.min(EAST, Math.max(x, x0))) ?? 0,
-      busy: () => [S.uni, duck, ...swimmers.map(q => q.f)].filter(f => f.g.visible)
-    });
+  const seals = sealPlay(S, {
+    rock: ROCK,
+    hoop: HOOP,
+    top: TOP,
+    splash,
+    ripple,
+    inWater,
+    W,
+    room: (x, z) => (inPoly(pts, x, z) && float.clear(x + ox, z + oz, 0.8) ? edgeDist(pts, x, z) : -1),
+    shore: x => southOf(sand, Math.min(EAST, Math.max(x, x0))) ?? 0,
+    busy: () => [S.uni, duck, ...swimmers.map(q => q.f)].filter(f => f.g.visible),
+    boards: () => float.state().mode === 'ride',
+    wave: float.wave
+  });
   const balls = beachBalls(S, {
     top: TOP,
     // (spread over the whole bay: west, mid west, south, by the hoop's near side and far east)
@@ -704,9 +733,11 @@ export function lagoon(S, { y, sand, x0 }) {
       [16.4, 15.5]
     ],
     hoop: HOOP,
-    room: (x, z) =>
-      inPoly(pts, x, z) && float.clear(x + ox, z + oz, 0.3) && seals.clear(x + ox, z + oz) ? edgeDist(pts, x, z) : -1,
-    shoves: () => [girl, S.uni, duck, ...swimmers.map(q => q.f), ...seals.figures].filter(f => f.g.visible && !f.lift),
+    room: (x, z) => (inPoly(pts, x, z) && seals.clear(x + ox, z + oz) ? edgeDist(pts, x, z) : -1),
+    shoves: () =>
+      [girl, S.uni, duck, ...swimmers.map(q => q.f), ...seals.figures, ...float.shoves()].filter(
+        f => f.g.visible && !f.lift
+      ),
     splash,
     ripple
   });
@@ -740,7 +771,7 @@ export function lagoon(S, { y, sand, x0 }) {
         state: () => ({ mode: boy.mode, taps: boy.taps, frame: boy.f.frame, sink: boy.f.sink, at: [boy.f.x, boy.f.z] })
       },
       zeehondje: { state: seals.state, tap: seals.tap },
-      vlot: { toy: float.toy, state: float.state },
+      sup: { toy: float.toy, state: float.state },
       springplank: { toy: plank.toy, state: plank.state, tap: plank.tap },
       trapje: { state: plank.state },
       strandballen: { state: balls.state, drop: balls.drop },
@@ -753,7 +784,7 @@ export function lagoon(S, { y, sand, x0 }) {
       lagoon: [5.0, southOf(sand, 5.0) + 0.7],
       swim: [4.2, 10.6],
       duck: [-2.6, 12.6],
-      raft: [-5.4, 15.0]
+      sup: [-4.6, 7.4]
     },
     /** the camera by the bay: a little lower and closer */
     shot: { name: 'lagune', zone: [x0 - 1.4, 7.4, 21, 24.5], span: 11.5, tall: 6.6, rise: 0.33 },

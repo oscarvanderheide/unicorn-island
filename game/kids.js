@@ -83,7 +83,8 @@ export const POSES = [
   'scratch',
   'hink',
   'roei',
-  'koud'
+  'koud',
+  'sup'
 ];
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
  *  Both arms straight and side by side swing to one side, the hips to the other; the arm that crosses her belly is in
@@ -409,6 +410,28 @@ export const GRAAF = [
   [0.08, 0, 118, 158, 1.5, 0.6],
   [0.02, 0, 110, 150, 1.12, 0.3]
 ];
+/** Standing up on the paddle board (supboard.js), Anna's measures. Every drawing: [bend, dip, how far the hand at the top of the
+ *  paddle is before her middle, and under her shoulders, the paddle's angle from straight down, how far down it the other hand
+ *  is, how it goes: 'in' the water, 'over' it on its way forward, or 'flat' before her].
+ *  0..5 the pull, 6..9 forward again, 10 standing still, 11 and 12 out of balance, the paddle as a tightrope walker's pole */
+export const SUPS = [
+  [0.2, 3, 43, -4, 0.62, 31, 'in'],
+  [0.25, 6, 43, 0, 0.5, 31, 'in'],
+  [0.23, 7, 40, 2, 0.26, 31, 'in'],
+  [0.17, 5, 36, 1, 0.02, 31, 'in'],
+  [0.1, 3, 31, -1, -0.24, 31, 'in'],
+  [0.04, 1, 27, -3, -0.46, 31, 'in'],
+  [0, 0, 25, -5, -0.52, 30, 'over'],
+  [0.02, 0, 28, -6, -0.26, 30, 'over'],
+  [0.08, 0, 34, -6, 0.1, 30, 'over'],
+  [0.15, 1, 40, -6, 0.42, 30, 'over'],
+  [0.02, 0, 27, -3, 0.1, 31, 'in'],
+  [-0.1, 0, -24, 4, 1.3, 58, 'flat'],
+  [0.17, 5, -14, 14, 1.86, 58, 'flat']
+];
+export const SUP_STROKE = 10,
+  SUP_REST = 10,
+  SUP_TIP = [11, 12];
 /** Picking something up (Oscar, 2026-12-23: "the animation for picking up a flower could be refined, feels a bit
  *  jumpy/jittery"): her arms went from her sides to out before her in one drawing. PLUK drawings lie in between: she bows a
  *  little and reaches down in front of her (at PLUKLOW of the way her hands are at their lowest), then comes up with it into
@@ -550,6 +573,29 @@ function rig(o, view, pose, f) {
       r.at = { near, far };
       r.hipN = to(r.hipN);
       r.hipF = to(r.hipF);
+    }
+    // paddling the board: both hands on one straight line, the paddle's (supboard.js lays it through them)
+    if (pose === 'sup') {
+      const [bend, dip, u, v, a, grip] = SUPS[f],
+        k = A / KID.anna.arm,
+        far = [cx + u * (1 + (k - 1) * 0.6), sh + v * k],
+        near = [far[0] + grip * k * Math.sin(a), far[1] + grip * k * Math.cos(a)],
+        px = cx,
+        py = o.hem - 14,
+        c = Math.cos(bend),
+        n = Math.sin(bend),
+        to = ([x, y]) => [px + (x - px) * c - (y - py) * n, py + dip + (x - px) * n + (y - py) * c],
+        back = ([x, y]) => [px + (x - px) * c + (y - dip - py) * n, py - (x - px) * n + (y - dip - py) * c];
+      r.hinge = { px, py, bend, dip, to };
+      r.handN = back(near);
+      r.handF = back(far);
+      r.at = { near, far };
+      // (her feet a little apart, one before the other)
+      r.footN = [cx + 13, o.foot - 2];
+      r.footF = [cx - 14, o.foot - 2];
+      r.hipN = to(r.hipN);
+      r.hipF = to(r.hipF);
+      r.bent = true;
     }
     // riding (Oscar: "thats not how you sit on a horse/unicorn ... her legs need to go down a bit"): astride, the near leg hanging
     // down the unicorn's side over her dress, the far one hidden on the other side, her hands forward on the mane
@@ -3152,15 +3198,42 @@ function rolled(g, o, who, wear, eyes, k) {
     w1 = on || boy || wrap ? 24 : 29 + (o.hem - o.neck) * 0.07,
     body = S(
       [
-        [[cx - w0, o.neck - 4], [-32, -36]],
-        [[cx + w0, o.neck - 4], [14, -4]],
-        [[cx + w0 + 3, o.neck + 10], [30, 8]],
-        [[cx + w1, o.hem - 2], [42, 20]],
-        [[cx + w1 - 2, o.hem + 4], [31, 46]],
-        [[cx, o.hem + 8], [10, 68]],
-        [[cx - w1 + 2, o.hem + 4], [-32, 71]],
-        [[cx - w1, o.hem - 2], [-68, 42]],
-        [[cx - w0 - 3, o.neck + 10], [-68, -16]]
+        [
+          [cx - w0, o.neck - 4],
+          [-32, -36]
+        ],
+        [
+          [cx + w0, o.neck - 4],
+          [14, -4]
+        ],
+        [
+          [cx + w0 + 3, o.neck + 10],
+          [30, 8]
+        ],
+        [
+          [cx + w1, o.hem - 2],
+          [42, 20]
+        ],
+        [
+          [cx + w1 - 2, o.hem + 4],
+          [31, 46]
+        ],
+        [
+          [cx, o.hem + 8],
+          [10, 68]
+        ],
+        [
+          [cx - w1 + 2, o.hem + 4],
+          [-32, 71]
+        ],
+        [
+          [cx - w1, o.hem - 2],
+          [-68, 42]
+        ],
+        [
+          [cx - w0 - 3, o.neck + 10],
+          [-68, -16]
+        ]
       ].map(([a, b]) => to(a, b))
     ),
     y = t => o.neck - 6 + t * (o.hem + 16 - o.neck),
@@ -3184,13 +3257,34 @@ function rolled(g, o, who, wear, eyes, k) {
       RED,
       S(
         [
-          [[cx - 2, o.neck - 5], [-14, -38]],
-          [[cx + 8, o.neck - 3], [0, -30]],
-          [[cx - 10, o.hem - 30], [-26, 20]],
-          [[cx - 30, o.hem + 6], [-22, 80]],
-          [[cx - 50, o.hem + 2], [-62, 76]],
-          [[cx - 34, o.hem - 44], [-92, 24]],
-          [[cx - 16, o.neck + 8], [-56, -38]]
+          [
+            [cx - 2, o.neck - 5],
+            [-14, -38]
+          ],
+          [
+            [cx + 8, o.neck - 3],
+            [0, -30]
+          ],
+          [
+            [cx - 10, o.hem - 30],
+            [-26, 20]
+          ],
+          [
+            [cx - 30, o.hem + 6],
+            [-22, 80]
+          ],
+          [
+            [cx - 50, o.hem + 2],
+            [-62, 76]
+          ],
+          [
+            [cx - 34, o.hem - 44],
+            [-92, 24]
+          ],
+          [
+            [cx - 16, o.neck + 8],
+            [-56, -38]
+          ]
         ].map(([a, b]) => to(a, b))
       ),
       0.8
@@ -3253,7 +3347,11 @@ function rolled(g, o, who, wear, eyes, k) {
     g.translate(nx, ny);
     g.rotate(tilt);
     if (wear.neck === 'sjaal') scarf(g, 0, 0, 11 + 8 * k, 9 - 26 * k);
-    else beads(g, [0, 1, 2, 3, 4].map(i => [13 - i * 6.5, 3 + Math.sin((i / 4) * Math.PI * 0.85) * 13]));
+    else
+      beads(
+        g,
+        [0, 1, 2, 3, 4].map(i => [13 - i * 6.5, 3 + Math.sin((i / 4) * Math.PI * 0.85) * 13])
+      );
     g.restore();
   }
   onHead(g, R, () => {

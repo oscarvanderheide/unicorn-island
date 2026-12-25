@@ -133,7 +133,10 @@ export function divingBoard(S, o) {
   for (const x of [-(PW + GAP) / 2, (PW + GAP) / 2])
     g.add(box(PW - GAP, 0.04, 0.04, x, landing + 0.34, PL1 - 0.04, POST, false));
   // a life ring hung on the side rail, and a pennant on the back corner post
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.13, 0.25, 12), paper(RED, { extra: { side: THREE.DoubleSide } }));
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.13, 0.25, 12),
+    paper(RED, { extra: { side: THREE.DoubleSide } })
+  );
   ring.position.set(-PW - 0.02, landing + 0.2, bz + 0.2);
   ring.rotation.y = Math.PI / 2;
   g.add(ring);
@@ -275,7 +278,7 @@ export function divingBoard(S, o) {
         girl.z = foot[1] + (UP[1] + oz - foot[1]) * q;
         girl.floatY = girl.y = top;
         girl.lift = Math.max(0.001, (landing - top) * Math.min(1, c));
-        if (rung !== Math.floor((Math.min(1, (t - dt) / CLIMB / 0.82)) * RUNGS)) sfx.click();
+        if (rung !== Math.floor(Math.min(1, (t - dt) / CLIMB / 0.82) * RUNGS)) sfx.click();
         if (k >= 1) {
           girl.floatY = undefined;
           girl.y = landing;
@@ -455,10 +458,31 @@ export function divingBoard(S, o) {
     tip: TIP,
     /** where she stands on the platform, by the board's foot */
     platform: P(0, bz),
-    state: () => ({ mode, walking: !!girl.walking, frame: girl.frame, jumps, dip, power, boings, beat: mode === 'bounce' ? t / beat() : null, at: [girl.x, girl.z], tip: TIP }),
+    state: () => ({
+      mode,
+      walking: !!girl.walking,
+      frame: girl.frame,
+      jumps,
+      dip,
+      power,
+      boings,
+      beat: mode === 'bounce' ? t / beat() : null,
+      at: [girl.x, girl.z],
+      tip: TIP
+    }),
     tap,
     go,
     ladder: LADDER,
+    /** how far (x, z) (the set's measure) is from the jetty, the platform, the ladder and the water under the springboard, below 0 in it */
+    away: (x, z) => {
+      const [lx, lz] = Q(x, z),
+        off = (x0, z0, x1, z1) => {
+          const dx = Math.max(x0 - lx, lx - x1),
+            dz = Math.max(z0 - lz, lz - z1);
+          return dx < 0 && dz < 0 ? Math.max(dx, dz) : Math.hypot(Math.max(0, dx), Math.max(0, dz));
+        };
+      return Math.min(off(-PW - 0.1, -1, PW + 0.1, PL1 + 0.3), off(0, bz - 0.3, BASE + LEN + 0.15, bz + 0.3));
+    },
     step(dt) {
       // (stopped from outside, she is no longer on the board)
       if (mode && S.playing() !== toy) {
