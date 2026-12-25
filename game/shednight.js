@@ -2,9 +2,9 @@
 // the mountain is not for today.
 //   the look     on the last stones before the waterfall the film bars slide in, bit by bit, while she still walks on. Out in the
 //                open it is a film: the whole mountain, from its foot to the nest, in the sun
-//   the storm    at the first climbing wall: she wants to go up, and it starts to rain. The camera climbs slowly up to the nest
-//                and it gets dark. Down below the two girls stand hugging themselves, shivering. The lamb she brought home comes through the waterfall and thinks of
-//                the shed
+//   the storm    she has climbed the first wall and is on her way over its ledge: the first drops fall, and it gets dark. She goes
+//                to the edge, her sister comes running below, and both stand hugging themselves, shivering. The lamb she brought
+//                home comes through the waterfall and thinks of the shed. One picture, from the grass to the ledge
 //   the way back she walks it herself: the lamb trots ahead and waits, her sister in front. She may climb
 //                the mountain in the rain first: the two wait below, and up at the nest the egg does not go in (hatch.js notNow)
 //   the night    at the shed's doors: the girls lie down in the straw inside, their heads on the cow, the egg and the lamb with
@@ -268,7 +268,7 @@ export const TOP_THOUGHT = {
 };
 
 /** o: { set, lamb (its toy), bleat, shed (shed.js), abed (bedtime.js), first (is it the egg's story), ready (is the lamb home),
- *  way (gorge.js hopWay), fall (the waterfall's x), mid (x => the gorge's middle line), nest ([x, y, z]) }, all in the set's measure */
+ *  way (gorge.js hopWay), fall (the waterfall's x), up ([x, z]: where the first wall comes up on its ledge), mid (x => the gorge's middle line), nest ([x, y, z]) }, all in the set's measure */
 export function shedNight(S, o) {
   const { girl, sfx } = S,
     lam = o.lamb.f,
@@ -330,7 +330,7 @@ export function shedNight(S, o) {
     };
   let lamS = 0,
     waits = false;
-  const FOOT = [W([57.7, -3.1]), W([58.8, -3.0])];
+  const FOOT = [W([56.8, -3.7]), W([58.2, -3.8])];
   const lead = dt => {
     const her = along(girl),
       near = Math.hypot(girl.x - lam.x, girl.z - lam.z),
@@ -565,70 +565,67 @@ export function shedNight(S, o) {
     film.byWay = true;
   };
 
-  // where they stand before the first wall, and the lamb before them
-  const A = W([56.9, -2.5]),
-    B = W([58.05, -2.6]),
-    EGG = W([57.48, -2.25]),
-    L = W([55.5, -2.35]);
+  // she on the ledge's edge with the egg, her sister and the lamb below it (where they wait for her afterwards too)
+  const A = W([57.35, -6.05]),
+    EGG = W([58.0, -6.0]),
+    [L, B] = FOOT;
   const storm = () => {
     const k0 = S.eve(),
-      z = come(S, owner, W([o.way.stones[o.way.stones.length - 3].x, o.way.stones[o.way.stones.length - 3].z]));
+      z = come(S, owner, W([o.way.stones[o.way.stones.length - 3].x, o.way.stones[o.way.stones.length - 3].z])),
+      // (from the grass to over her head on the ledge)
+      all = { yaw: 0.04, dist: 10.5, fov: 40, rise: 0.2, ly: 1.2 };
     let cold = false;
     play('onweer', [
-      // (she was on her way to the first stones: she gets there, and then the first drops fall)
+      // (the film's own picture at once: the ledge's one was still gliding after her, and turned back half a second later)
       [
         0.05,
         () => {
-          send(girl, W([56.25, -4.55]), 1.5, () => (girl.view = 'back'));
-          shot(A[0] + 0.2, A[1] - 0.8, { yaw: 0.1, dist: 7.2, fov: 42, rise: 0.1, ly: 1.4 }, 1.1);
+          sfx.rumble(0.35);
+          shot(A[0] - 0.4, A[1] + 3.3, all, 0.8);
         }
       ],
-      [1.4, () => sfx.rumble(0.35)],
+      // the first drops: she stops and looks up
       [
-        2.6,
+        0.5,
         () => {
           girl.view = 'front';
-          girl.hopV = 1.6;
+          girl.hopV = 1.4;
         }
       ],
-      [3.4, () => send(girl, A, 1.4, () => (girl.view = 'back'))],
-      [2.4, () => z && send(z, B, 2.7, () => (z.view = 'back'))],
-      // slowly up the mountain, as far as the nest
-      [4.2, () => shot(W([58.0, 0])[0], W([0, -7])[1], { yaw: 0.12, dist: 14.5, fov: 46, rise: -0.05, ly: 9.6 }, 0.5)],
-      [6.6, () => sfx.rumble(0.3)],
+      [2.4, () => send(girl, A, 1.3, () => (girl.view = 'front'))],
+      [3.0, () => S.eggInNest([EGG[0], S.heightAt(...EGG) ?? 0, EGG[1]])],
+      [2.6, () => z && send(z, B, 2.7, () => (z.view = 'front'))],
+      [5.6, () => sfx.rumble(0.3)],
       [
-        10.0,
+        6.8,
         () => {
           cold = true;
-          girl.view = 'front';
-          girl.poseName = 'koud';
-          if (z) {
-            z.view = 'front';
-            z.poseName = 'koud';
-          }
-          S.eggInNest([EGG[0], S.heightAt(...EGG) ?? 0, EGG[1]]);
-          shot(A[0] + 0.45, A[1], { yaw: 0.1, dist: 4.5, fov: 38, rise: 0.16, ly: 0.72 }, 1.7);
+          for (const f of [girl, z])
+            if (f) {
+              f.view = 'front';
+              f.poseName = 'koud';
+            }
         }
       ],
-      [13.2, () => S.eggHop(1.1)],
-      // the lamb
+      [9.0, () => S.eggHop(1.1)],
+      // the lamb: the picture goes down to the grass before the waterfall, to see it come running
+      [10.2, () => shot(L[0] - 1.7, L[1], { ...all, dist: 7, rise: 0.16, ly: 0.75 }, 0.9)],
       [
-        15.6,
+        11.4,
         () => {
           out = true;
           [lam.x, lam.z] = W([50.4, o.mid(50.4)]);
           lam.face = 1;
           o.bleat();
-          send(lam, L, 2.5, () => {
+          send(lam, L, 1.9, () => {
             lam.hopV = 2.2;
             lam.face = 1;
             o.bleat();
           });
-          shot(A[0] - 0.25, A[1], { yaw: 0.1, dist: 5.4, fov: 38, rise: 0.16, ly: 0.95 }, 0.9);
         }
       ],
       [
-        16.6,
+        12.8,
         () => {
           cold = false;
           for (const f of [girl, z])
@@ -639,27 +636,18 @@ export function shedNight(S, o) {
             }
         }
       ],
-      [19.6, () => think.show(4.6, lam, lam.H * 0.95, -1)],
-      [22.6, () => (girl.hopV = 2)],
-      [23.0, () => z && (z.hopV = 2)],
-      [24.4, () => o.bleat()],
-      // her sister first, round behind the lamb, and the lamb after her
+      // and up again, to both of them
+      [15.4, () => shot(A[0] - 0.6, A[1] + 2.8, { ...all, dist: 8.8, rise: 0.16, ly: 1.35 }, 0.8)],
+      [16.0, () => think.show(4.8, lam, lam.H * 0.95, -1)],
+      [19.2, () => (girl.hopV = 2)],
+      [19.6, () => z && (z.hopV = 2)],
+      [20.8, () => o.bleat()],
+      [21.4, () => (film.aim = null)],
       [
-        24.6,
-        () =>
-          z &&
-          send(z, W([54.8, -1.15]), 2.8, () =>
-            send(z, W([52.0, o.mid(52.0)]), 2.8, () => ((z.view = 'side'), (z.face = 1)))
-          )
-      ],
-      [25.8, () => send(lam, W([53.9, -0.8]), 2.4, () => (lam.face = 1))],
-      [26.0, () => (film.aim = null)],
-      [
-        27.2,
+        22.4,
         () => {
           S.gear.storm = 'dark';
-          lamS = along(lam).s;
-          if (z) zusS = along(z).s;
+          lamS = zusS = 0;
           stop();
           S.save();
         }
@@ -667,8 +655,8 @@ export function shedNight(S, o) {
     ]);
     film.each = () => {
       // (the first drops while it is still light)
-      const k = Math.max(k0, part(t, 2.0, 8.6));
-      S.storm(k, t > 1.6);
+      const k = Math.max(k0, part(t, 1.6, 8.6));
+      S.storm(k, t > 0.4);
       shiver(cold);
     };
   };
@@ -683,7 +671,7 @@ export function shedNight(S, o) {
     EGGBED = F(0.02, -0.42),
     LAMBED = F(-0.82, -0.4),
     // how far she lies back: her head stays up on the cow's side
-    FLAT = 0.8;
+    FLAT = 0.93;
   /** u: 0 she sits, 1 she lies on her back; `side`: she has turned over */
   const recline = (f, u, face, side, [sx, sz]) => {
     const n = Math.round(ease(u) * FLAT * LIG),
@@ -696,14 +684,14 @@ export function shedNight(S, o) {
       f.view = 'front';
       f.poseName = face > 0 ? 'slaapL' : 'slaapR';
       f.x = sx + face * seat;
-      f.lift = 0.17;
+      f.lift = 0.25;
       f.pose.scale.x = 1 + 0.018 * Math.sin(t * 1.9 + face);
     } else {
       f.view = 'side';
       f.face = face;
       f.poseName = 'lig' + n;
       f.x = sx;
-      f.lift = 0.03 + 0.14 * k;
+      f.lift = 0.03 + 0.2 * k;
       f.pose.scale.x = 1;
     }
     f.drawNow();
@@ -849,18 +837,19 @@ export function shedNight(S, o) {
   let cold = 0;
   const last = [0, 0],
     due = () => (!S.gear.storm || S.gear.storm === 'seen') && o.first() && o.ready();
-  /** at the first wall of the mountain: the storm comes up, if it still has to */
-  const now = () => {
-    if (!due() || S.where() !== o.set) return false;
-    o.abed.guests(true);
-    storm();
-    return true;
+  // up on the first ledge: some steps on from where she came up, or when she stands about there a while
+  let ledge = 0;
+  const onLedge = dt => {
+    if ((girl.y || 0) < 2.5) return ((ledge = 0), false);
+    ledge += dt;
+    const x = girl.x - OX,
+      z = girl.z - OZ;
+    return ledge > 7 || Math.hypot(x - o.up[0], z - o.up[1]) > 1.5;
   };
   return {
     /** the lamb is with her: its own step rests */
     has: q => out && q === o.lamb,
     dark,
-    now,
     /** up at the nest in the storm: it is wet and cold there, the egg shivers and stays with her, she thinks of the shed */
     atNest() {
       if (cold > 0) return;
@@ -921,7 +910,13 @@ export function shedNight(S, o) {
       if (!due() || S.playing()) return;
       const x = girl.x - OX,
         z = girl.z - OZ;
-      if (S.gear.storm) return;
+      if (S.gear.storm) {
+        if (x > 53 && onLedge(dt)) {
+          o.abed.guests(true);
+          storm();
+        }
+        return;
+      }
       // the first time to the mountain: the film is near, so the bars slide in while she is still walking there
       const by = z > -4.6 && z < 3.4 && Math.abs(girl.y || 0) < 1 && x > o.fall - 4 && x < 66,
         want = by ? Math.min(1, (x - o.fall + 4) / 5.6) : 0,

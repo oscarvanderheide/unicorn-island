@@ -30,13 +30,15 @@ Bubble = what is in the thought bubble.
 3. **The gorge.** Stepping stones that sing, rock on both sides, out through the waterfall, and there is the mountain, right up.
    On the last stones before the waterfall the film bars slide in bit by bit, with every step she takes, while she still walks by herself. Out in
    the open it becomes a film, once in a story round: the whole mountain from its foot to the nest, in the sun, no rain yet.
-4. **The storm, and a night in the shed** (`shednight.js`). It starts at the first climbing wall: a tap on it and she goes there, but instead of climbing
-   the first drops fall. The camera climbs slowly up to the nest while it gets dark. Below, the two girls stand hugging themselves, shivering.
-   Then the lamb she brought home comes through the waterfall: this time it saves them. *Bubble, the lamb: the shed with its warm light.*
+4. **The storm, and a night in the shed** (`shednight.js`). She climbs the first wall in dry weather, and the rain starts when she is some
+   steps on, about the middle of the first ledge: not at the wall, and not the moment she is up, because the look at the mountain has only just been. The first drops fall, she
+   goes to the ledge's edge with the egg, her sister comes running below, and it gets dark while they stand hugging themselves, shivering. One picture shows the ledge and the
+   grass together; the camera does not go up the mountain again. Then it goes down to the waterfall, where the lamb she brought home comes
+   running out: this time it saves them. *Bubble, the lamb: the shed with its warm light.*
    She walks back herself, her sister and the lamb ahead; the lamb waits for her and never fetches her. It is no errand: nothing has to be found or
    brought. After that first time she may climb to the top in the rain, while
    the two wait below. The nest does not glow then: with the egg there she shivers and thinks of the shed, and the egg stays with her. At the shed's doors they go
-   well inside, out of the rain, and lie down: each on her side in the straw, her head on the cow in the middle, her feet to the outside (`slaapL`, `slaapR` in
+   well inside, out of the rain, and lie down: each on her side, half sunk in the hay, her head on the cow in the middle, her feet to the outside (`slaapL`, `slaapR` in
    `kids.js`); the lamb against the one, the piglets at the other's feet, the egg between them. It rains on until the picture is dark. It stays dark
    a moment, and then it is morning: the sun comes up out of the sea, between the shed and the mountain, and everybody walks out. *Bubble,
    both girls: the mountain's top with the nest.* From then on the nest glows again and takes the egg.
@@ -73,13 +75,13 @@ Bubble = what is in the thought bubble.
   slides off into the straw. Faster: a leapfrog over it. Fastest: high over it, head over heels and head first into the straw, only her skirt and feet
   sticking out. A tap in the straw makes it fly; tapping on, she runs back and goes again. Her sister goes after her, just as fast. The straw may be waded through as well.
   Test, picture by picture: `tests/t-wei-vault.mjs`.
-- **The pasture's shed** (`shed.js`): a tap and she walks up, and its two wide doors swing open; a tap and they shut. Inside: straw to walk on, a
-  lantern, and on two bales a heap of hay with three pairs of ears: each tap one more kitten looks out, and then all dive back in.
+- **The pasture's shed** (`shed.js`): a tap and she walks up, and its two wide doors swing open; a tap and they shut. Inside: a thick bed of loose hay, cut like the heap in the
+  pasture but lying still when she walks through it, a lantern, and on two bales a heap of hay with three pairs of ears: each tap one more kitten looks out, and then all dive back in.
   **At night** (`bedtime.js`) the doors stand open, the lantern burns, and the cow, her calf, the sheep, the lamb and the three pigs walk in one
-  after the other and sleep in one heap in the straw; in the morning they walk back to where they were. A tap: it lifts its head and says
+  after the other and sleep in one heap in the hay; in the morning they walk back to where they were. A tap: it lifts its head and says
   something. The bottle or something to eat: it gets up, meets her on the doorstep, and goes back to bed; she does not walk in among them. The flute player plays for her alone then. The ewe and the lamb
   only go in once the lamb is home. On the night of the storm the cow lies in the middle and the others round her, so there is room for the girls.
-  Test of the whole night: `tests/t-wei-storm.mjs` (`ONLY=look|storm|back|night`).
+  Test of the whole night: `tests/t-wei-storm.mjs` (`ONLY=look|storm|top|nest|back|night`).
 - **The little ones play with the baby unicorn** (`pengames.js`), by themselves, by day, when she comes near the pasture on foot with her:
   the baby leaps over the fence to the lamb, the calf and the two piglets. The first time they meet, nose to nose with the lamb. Then a game,
   another one each time she comes back: tag round the ewe (the baby in front, then she turns round and chases them), one after the other over the

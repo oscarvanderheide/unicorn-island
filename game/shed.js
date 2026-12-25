@@ -1,8 +1,8 @@
 // The shed at the back of the meadow's pasture, where its animals sleep (docs/islands/wei.md).
 //   the doors    two wide leaves. A tap on the shed: she walks up to it and they swing open towards us, a tap and they shut
-//   inside       straw to walk about on, a lantern on its beam, and on two bales a heap of hay with three pairs of ears
+//   inside       a thick bed of loose hay, cut like the heap in the pasture but lying still, a lantern on its beam, and on two bales a heap of hay with three pairs of ears
 //                sticking out: three kittens. Each tap one more looks out; when all three do they mew, and dive back in
-import { THREE, paper, slab, card, edgeMat } from './kit.js';
+import { THREE, rng, paper, slab, card, edgeMat } from './kit.js';
 import { gabled } from './farmstead.js';
 import { KITTENS } from './shedcards.js';
 
@@ -101,6 +101,93 @@ export function shed(S, x, y, z) {
     paper('#c9ae64')
   );
   g.add(straw);
+  // the hay: loose straws in heaps, and between them low ridges cut from card, one behind the other, so who lies there lies
+  // in it and not on the floor. [x, z] from the middle of the front, half its width, its height
+  const HAYCOLS = ['#e8cf7a', '#d9b95e', '#f0dc94', '#c9a44e'],
+    R = rng(2612),
+    bed = new THREE.Group();
+  // (she walks through it)
+  bed.userData.walkIn = true;
+  bed.position.set(x, y, z);
+  S.root.add(bed);
+  const RIDGES = [
+      [0.0, -1.62, 1.75, 0.42, 0],
+      [-0.95, -0.98, 0.85, 0.34, 3],
+      [0.95, -0.98, 0.85, 0.34, 0],
+      [-1.2, -0.62, 0.6, 0.3, 1],
+      [1.2, -0.57, 0.6, 0.3, 1],
+      [-0.75, -0.2, 0.95, 0.17, 0],
+      [0.8, -0.16, 0.95, 0.17, 0],
+      [0.0, 0.02, 0.8, 0.11, 2]
+    ],
+    HEAPS = [
+      [0, -1.5, 1.6, 0.4, 0.42, 90],
+      [-1.15, -0.8, 0.65, 0.35, 0.26, 70],
+      [1.15, -0.75, 0.65, 0.35, 0.26, 70],
+      [0, -0.75, 0.6, 0.4, 0.1, 40],
+      [-0.85, -0.12, 0.85, 0.24, 0.12, 60],
+      [0.85, -0.1, 0.85, 0.24, 0.12, 60],
+      [0, 0.0, 1.2, 0.18, 0.04, 40]
+    ];
+  for (const [rx, rz, half, h, c] of RIDGES) {
+    const pts = [[-half, 0]],
+      n = Math.round(half * 30);
+    for (let i = 0; i <= n; i++) {
+      const u = (i / n) * 2 - 1,
+        top = h * Math.sqrt(Math.max(0, 1 - u * u)) * (0.86 + 0.14 * Math.sin(i * 0.9));
+      pts.push([u * half + (R() - 0.5) * 0.05, Math.max(0.02, top + (i % 2 ? 0.035 : -0.02) * (0.5 + R()))]);
+    }
+    pts.push([half, 0]);
+    const m = card(pts, 0.02, paper(HAYCOLS[c]), paper(HAYCOLS[c]));
+    m.position.set(rx, 0.03, rz);
+    m.receiveShadow = true;
+    bed.add(m);
+  }
+  {
+    const geo = card(
+        [
+          [-0.1, -0.011],
+          [0.09, -0.012],
+          [0.105, 0],
+          [0.09, 0.012],
+          [-0.1, 0.011]
+        ],
+        0.006,
+        paper(HAYCOLS[0])
+      ).geometry,
+      all = HEAPS.flatMap(([hx, hz, rx, rz, h, n]) =>
+        Array.from({ length: n }, () => {
+          const a = R() * 6.283,
+            q = Math.sqrt(R());
+          return [
+            hx + Math.cos(a) * q * rx,
+            0.04 + h * (1 - q * q) * (0.5 + 0.5 * R()),
+            hz + Math.sin(a) * q * rz,
+            -Math.PI / 2 + (R() - 0.35) * 1.3,
+            (R() - 0.5) * 0.4,
+            R() * 6.283,
+            1.5 + R() * 0.8
+          ];
+        })
+      ),
+      o = new THREE.Object3D();
+    HAYCOLS.forEach((c, k) => {
+      const mine = all.filter((_, i) => i % 4 === k),
+        m = paper(c),
+        im = new THREE.InstancedMesh(geo, [m, m], mine.length);
+      mine.forEach(([a, b, d, rx, ry, rz, sc], i) => {
+        o.position.set(a, b, d);
+        o.rotation.set(rx, ry, rz);
+        o.scale.setScalar(sc);
+        o.updateMatrix();
+        im.setMatrixAt(i, o.matrix);
+      });
+      im.userData.live = true; // (not glued with the set's still paper)
+      im.receiveShadow = true;
+      im.frustumCulled = false;
+      bed.add(im);
+    });
+  }
   // two bales in the back corner, with the kittens' hay on them
   const BALES = [-1.02, -DEEP / 2 + 0.42];
   box(1.24, 0.42, 0.6, BALES[0], 0.23, BALES[1], '#d9b95e');
@@ -216,6 +303,11 @@ export function shed(S, x, y, z) {
     front: [wx, wz],
     deep: DEEP,
     open: () => k > 0.95,
+    /** a tap in it while she cannot go in, asleep or in a storm: the doorstep to walk to ([x, z]), else null */
+    doorstep: (px, pz) =>
+      (full[2] || kept()) && Math.abs(px - wx) < HALF + 0.3 && pz < wz + 0.4 && pz > wz - DEEP - 0.5
+        ? [wx, wz + 1.2]
+        : null,
     keep: fn => (busy = fn),
     stays: fn => (kept = fn),
     inside,

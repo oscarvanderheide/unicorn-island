@@ -2036,7 +2036,8 @@ export default {
       ready: home,
       way: gorgeWay,
       mid: gcz,
-      fall: CURTAIN_X
+      fall: CURTAIN_X,
+      up: [56.2, -6.0]
     });
     stable.stays(stormNight.keeps);
     // the waterfall over the gorge's end (gorge.js)
@@ -2088,9 +2089,7 @@ export default {
         y0,
         y1,
         seed,
-        shot: { dist: 9.5, fov: 42 },
-        // (straight to the wall out of the waterfall: the storm comes first)
-        instead: () => y0 === H_GRASS && !!stormNight?.now()
+        shot: { dist: 9.5, fov: 42 }
       })
     );
     const LEVELS = [H_GRASS, H_T1, H_T2, H_T3, H_TOPM];
@@ -2234,6 +2233,12 @@ export default {
       });
       S.groundTap((wx, wz) => {
         if (S.playing()) return false;
+        // (into the shed when she cannot go in: to its doorstep, not round by the ways outside the pen)
+        const step = stable.doorstep(wx, wz);
+        if (step) {
+          S.walkThen(...step, () => {}, 0.5);
+          return true;
+        }
         const h = S.heightAt(wx, wz),
           l = here();
         if (h === null) {

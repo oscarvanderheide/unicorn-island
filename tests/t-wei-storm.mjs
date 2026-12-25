@@ -1,5 +1,5 @@
 // The night in the shed (shednight.js), from its story points in the book. ONLY=look (the film bars on the last stones, the first
-// look at the mountain), storm (the first wall: no climbing, the storm), top (up to the nest in the rain: the egg does not go in, and down again), nest (the same
+// look at the mountain), storm (up the first wall, and the storm on its ledge), top (up to the nest in the rain: the egg does not go in, and down again), nest (the same
 // after the storm: it goes in), back (the way back to the shed on foot, a reload on the way), night (the shed and the morning). Pictures: tmp-shots/storm-*.png
 export default async function (t) {
   const only = process.env.ONLY || 'storm',
@@ -30,7 +30,7 @@ export default async function (t) {
   await ready();
   const point = {
     look: 'The mountain: the first look at it',
-    storm: 'The mountain: the storm comes up at the first wall',
+    storm: 'The mountain: the storm comes up on the first ledge',
     top: 'The storm: the lamb leads them to the shed',
     nest: 'The mountain: the egg up to the nest on the top',
     back: 'The storm: the lamb leads them to the shed',
@@ -63,9 +63,14 @@ export default async function (t) {
   if (only === 'storm') {
     await t.sleep(1500);
     await t.ev(`__p.tap('klimwand1')`);
-    ok(await until(`__p.toy('onweer').film === 'onweer'`, 15), 'at the wall the storm begins, no climbing');
-    ok((await t.ev('__p.info().girl'))[1] > -5 + 1.53, 'she is still on the ground');
-    ok(await film('a', [1.6, 3, 4.2, 6, 8.5, 12, 17.5, 21, 25.4, 26.8]), 'the film ends');
+    ok(await until(`__p.info().girl[2] > 3 && !__p.info().playing`, 25), 'up the first wall, dry');
+    await t.sleep(600);
+    ok(!(await st()).film, 'and nothing yet');
+    await at(57.6, -7.6);
+    ok(await until(`__p.toy('onweer').film === 'onweer'`, 15), 'on her way over the ledge the storm begins');
+    ok(await film('a', [0.6, 2.2, 4, 6, 8.5, 12.4, 13.8, 15.5, 17.5, 21.8]), 'the film ends');
+    await t.sleep(1500);
+    await shot('a-after');
     ok((await st()).storm === 'dark', 'and it stays dark');
   }
   if (only === 'top') {

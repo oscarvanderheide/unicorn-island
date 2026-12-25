@@ -7918,7 +7918,7 @@ const STORY_POINTS = [
         { stage: 'ei', gear: { ...T0, ...LAMB }, at: ['wei', 'fall'], seen: ['ei'] }
       ],
       [
-        'The mountain: the storm comes up at the first wall',
+        'The mountain: the storm comes up on the first ledge',
         { stage: 'ei', gear: { ...T0, ...LAMB, storm: 'seen' }, at: ['wei', 'climb'], seen: ['ei'] }
       ],
       [
