@@ -6745,8 +6745,11 @@ function pickAt(cx, cy) {
     for (; o; o = o.parent) if (!o.visible && !o.userData.baked) return false;
     return true;
   }; // (glued pieces are hidden, but stand for what they were glued into)   // (a hidden thing is not there to tap: a plant not grown yet)
+  // (an invisible box for one part of a big figure, the giant's nose: only where his card is drawn behind the finger)
+  const onCard = f => !f || ray.intersectObject(f.g, true).some(h => h.object.userData.fig === f && solidAt(f, h.uv));
   const fair = h =>
       shown(h.object) &&
+      onCard(h.object.userData.partOf) &&
       !(h.object.userData.fig === zus && !zus.out) &&
       (!h.object.userData.fig || (h.object.userData.fig.g.visible && solidAt(h.object.userData.fig, h.uv))),
     first = hits.find(fair);
@@ -6927,7 +6930,8 @@ function solidAt(fig, uv) {
   }
   const px = Math.round(uv.x * (cv.width - 1)),
     py = Math.round((1 - uv.y) * (cv.height - 1)),
-    r = Math.round(cv.width * 0.08);
+    // (`reach`: the finger's width round the drawing as a part of the card's width; a huge card wants far less)
+    r = Math.max(1, Math.round(cv.width * (fig.reach ?? 0.08)));
   for (let dy = -r; dy <= r; dy += r)
     for (let dx = -r; dx <= r; dx += r) {
       const x = clamp(px + dx, 0, cv.width - 1),
@@ -10081,6 +10085,7 @@ window.__p = {
     return {
       path,
       figure: o.userData.fig?.name,
+      partOf: o.userData.partOf?.name,
       card: h.card?.kind,
       at: h.point.toArray().map(v => +v.toFixed(2)),
       tap: !!o.userData.tap

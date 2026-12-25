@@ -56,6 +56,7 @@ is better than a stupid one.**
 - Two of the same animal each get their own. A flock may stay a flock: never single out one of them.
 - **Without the unicorn too:** what needs her baby has a version for when there is none yet.
 - **It is seen from the area's ordinary picture.** No zoom, no change in the blur, not even after a tap. Make the movement bigger or leave it out.
+- **A tap on the ground beside it walks her there.** Only the drawing answers. A figure's margin is a part of its width, so a huge one sets `reach` small, and a box for one of its parts sets `userData.partOf` to the figure (the giant), or it is a wall of invisible taps.
 - **Nobody moves because she comes near.** She walks round them. They do not come after her either because she picked something up.
 - Everybody can be given something; those answers are shared (`docs/plan/play.md`, "Every gift its own answer") and do not count as their own.
 
