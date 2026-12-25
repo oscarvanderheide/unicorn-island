@@ -562,7 +562,9 @@ export function supBoard(S, o) {
     if (poked) ph = -1;
     else if (ph < 0 && m) ph = 8;
     const n0 = Math.floor(ph);
-    if (ph >= 0) {
+    // (while its nose swings past "away from us" she reaches out wide with it, a sweep: straight down, the blade was on the deck)
+    if (ph >= 0 && m && Math.abs(fx()) < 0.6) ph = 0;
+    else if (ph >= 0) {
       ph += dt / HOLD;
       if (ph >= SUP_STROKE) ph = m ? ph - SUP_STROKE : -1;
     }
