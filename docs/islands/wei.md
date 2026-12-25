@@ -26,9 +26,10 @@ Bubble = what is in the thought bubble.
    slowly up to the nest, and on the way it gets dark and starts to rain. Below, the two girls stand hugging themselves, shivering.
    Then the lamb she brought home comes through the waterfall: this time it saves them. *Bubble, the lamb: the shed with its warm light.*
    She walks back herself, her sister and the lamb ahead; the lamb waits for her and never fetches her. It is no errand: nothing has to be found or
-   brought. However quick she is at the first climbing wall, the storm comes first; after that the rock is wet: she slides down again and thinks of the shed too. At the shed's doors they go in, lie
+   brought. However quick she is at the first climbing wall, the storm comes first; after that she may climb to the top in the rain, while
+   the two wait below. The nest does not glow then: with the egg there she shivers and thinks of the shed, and the egg stays with her. At the shed's doors they go in, lie
    back against the sheep with the egg and the lamb between them, and sleep. In the morning the sun comes up behind the farm, and everybody walks out. *Bubble,
-   both girls: the mountain's top with the nest.* From then on the mountain is dry and open.
+   both girls: the mountain's top with the nest.* From then on the nest glows again and takes the egg.
    State: `S.gear.storm` (`dark`, `done`), once in a story round. The dark and the rain hold only on this island and come back when the game is opened again.
 5. **The climb.** Walls to climb, a rope bridge, rock pillars, four ledges. The nest glows at the top.
 6. **The hatching.** The egg hops into the nest. The sun hangs on its thread: three taps and it is in bed. In the dark the egg

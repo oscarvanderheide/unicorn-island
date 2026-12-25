@@ -3,8 +3,8 @@
 //   the storm    the camera climbs slowly up to the nest; it gets dark on the way and starts to rain. Down below the two girls
 //                stand hugging themselves, shivering. The lamb she brought home comes through the waterfall and thinks of
 //                the shed
-//   the way back she walks it herself: the lamb trots ahead and waits, her sister in front. The rock is wet: on the
-//                mountain's first wall she slides down again, and thinks of the shed too
+//   the way back she walks it herself: the lamb trots ahead and waits, her sister in front. She may climb
+//                the mountain in the rain first: the two wait below, and up at the nest the egg does not go in (hatch.js notNow)
 //   the night    at the shed's doors: the girls lean back against the sheep, the egg and the lamb between them, and sleep
 //   the morning  a paper sun comes up behind the shed, everybody walks out, and the girls think of the mountain's top
 // S.gear.storm: nothing yet, 'dark' (from the first film to the morning), 'done'. Everything here follows from it, frame by
@@ -122,14 +122,21 @@ export function shedNight(S, o) {
       }
       return best;
     };
-  let lamS = 0;
+  let lamS = 0,
+    waits = false;
+  const FOOT = [W([57.7, -3.1]), W([58.8, -3.0])];
   const lead = dt => {
     const her = along(girl),
       near = Math.hypot(girl.x - lam.x, girl.z - lam.z),
-      want = her.d < 6 ? Math.min(END - 1.35, her.s + 2.0) : lamS;
+      up = (girl.y || 0) > 1,
+      // (up on the mountain: the lamb and her sister come back to its foot and wait there)
+      want = up ? 0 : her.d < 6 ? Math.min(END - 1.35, her.s + 2.0) : lamS;
     // (it does not run off: too far ahead it stands and looks round at her)
     if (lamS < want - 0.05 && near < 6) lamS = Math.min(want, lamS + 3 * dt);
-    const [x, z] = at(lamS);
+    // (back along the way first, then beside the first wall's foot, where she sees them from above)
+    if (up) lamS = Math.max(0, lamS - 2.4 * dt);
+    waits = up && lamS === 0;
+    const [x, z] = waits ? FOOT[0] : at(lamS);
     if (Math.hypot(x - lam.x, z - lam.z) > 0.12) {
       go(S, lam, x, z, 2.7, dt);
       if (!o.way.lift(lam) && !(lam.hop > 0)) lam.hopV = 1.3;
@@ -157,7 +164,7 @@ export function shedNight(S, o) {
       if (film || !out || !mine(S, owner)) return;
       const want = Math.min(END, lamS + 1.35);
       if (Math.abs(want - zusS) > 0.02) zusS += Math.sign(want - zusS) * Math.min(Math.abs(want - zusS), 3.1 * dt);
-      const [x, y] = at(zusS),
+      const [x, y] = waits ? FOOT[1] : at(zusS),
         dx = x - z.x,
         dz = y - z.z,
         d = Math.hypot(dx, dz),
@@ -184,7 +191,8 @@ export function shedNight(S, o) {
     if (!out) {
       out = true;
       const { s, d } = along(girl);
-      lamS = d < 6 ? Math.min(END - 1.35, s + 1.9) : END - 1.35;
+      // (higher up on the mountain: at its foot)
+      lamS = d < 6 ? Math.min(END - 1.35, s + 1.9) : girl.x - OX > 53 ? 1.9 : END - 1.35;
       [lam.x, lam.z] = at(lamS);
       lam.floatY = undefined;
     }
@@ -519,6 +527,8 @@ export function shedNight(S, o) {
     o.bleat();
     think.show(3.4, lam, lam.H * 0.95, girl.x < lam.x ? 1 : -1);
   };
+  // (seconds she still stands shivering at the nest)
+  let cold = 0;
   const last = [0, 0],
     due = () => !S.gear.storm && o.first() && o.ready();
   /** the storm comes up, if it still has to (at the first wall of the mountain too, however quick she is there) */
@@ -534,8 +544,14 @@ export function shedNight(S, o) {
     has: q => out && q === o.lamb,
     dark,
     now,
-    /** she slid off the wet wall */
-    slid: () => herself.show(3.4, girl),
+    /** up at the nest in the storm: it is wet and cold there, the egg shivers and stays with her, she thinks of the shed */
+    atNest() {
+      if (cold > 0) return;
+      cold = 3.6;
+      S.eggHop(1.4);
+      sfx.rustle();
+      herself.show(3.6, girl);
+    },
     /** what the shed's own tap may not do now: shut its doors */
     keeps: () => dark(),
     state: () => ({ storm: S.gear.storm || null, film: film?.name || null, t: +t.toFixed(2), out, lamS: +lamS.toFixed(2), END }),
@@ -565,6 +581,12 @@ export function shedNight(S, o) {
         if (jump) out = false;
         if (S.playing()) return;
         join();
+        if (cold > 0) {
+          cold = girl.walking ? 0 : cold - dt;
+          girl.view = 'front';
+          girl.poseName = cold > 0 ? 'koud' : null;
+          girl.lean = cold > 0 && Math.sin(cold * 2.3) > -0.25 ? Math.sin(cold * 40) * 0.022 : 0;
+        }
         lead(Math.min(dt, 0.05));
         if (Math.hypot(girl.x - FX, girl.z - FZ - 1.95) < 1.5) night();
         return;

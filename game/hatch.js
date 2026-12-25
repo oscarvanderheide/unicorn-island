@@ -581,6 +581,7 @@ export function nest(S, x, y, z, o = {}) {
       () => {
         if (!egg() || inNest) return;
         girl.face = 1;
+        if (o.notNow?.()) return o.cold();
         inNest = true;
         S.eggInNest([wx, NEST_Y, wz]);
         sfx.hop();
@@ -691,7 +692,7 @@ export function nest(S, x, y, z, o = {}) {
         }
       }
       const eve = S.eve(),
-        waiting = egg() && !inNest,
+        waiting = egg() && !inNest && !o.notNow?.(),
         u = S.uni;
       // the nest glows and sparkles while the egg is still to be brought
       halo.material.opacity = waiting ? 0.22 + Math.sin(time * 2.4) * 0.1 : inNest && hatching < 0 ? 0.12 : 0;

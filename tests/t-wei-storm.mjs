@@ -1,6 +1,6 @@
 // The night in the shed (shednight.js), from its story points in the book. ONLY=storm (the first film), wall (straight to
-// the first wall: the storm comes first), back (the wet wall,
-// then the way back to the shed on foot, a reload on the way), night (the shed and the morning). Pictures: tmp-shots/storm-*.png
+// the first wall: the storm comes first), top (up to the nest in the rain: the egg does not go in, and down again), nest (the same
+// after the storm: it goes in), back (the way back to the shed on foot, a reload on the way), night (the shed and the morning). Pictures: tmp-shots/storm-*.png
 export default async function (t) {
   const only = process.env.ONLY || 'storm',
     base = process.env.SERVE ? `http://127.0.0.1:${process.env.SERVE}/game/` : t.base;
@@ -30,6 +30,8 @@ export default async function (t) {
   const point = {
     storm: 'The mountain: the storm comes up',
     wall: 'The mountain: the storm comes up',
+    top: 'The storm: the lamb leads them to the shed',
+    nest: 'The mountain: the egg up to the nest on the top',
     back: 'The storm: the lamb leads them to the shed',
     night: 'The storm: the lamb leads them to the shed'
   }[only];
@@ -52,15 +54,37 @@ export default async function (t) {
     await shot('w');
     return;
   }
+  if (only === 'top') {
+    await t.ev(`__p.watch('excuse', 3); __p.placeAt(${56.2 + 44.15}, ${-2.6 + 1.53})`);
+    await t.sleep(2000);
+    await t.ev(`__p.tap('klimwand4')`);
+    ok(await until(`__p.info().girl[2] > __p.toy("nest").nestAt[1] - 0.4 && !__p.info().playing`, 60), 'up on the top in the rain ' + (await t.ev('__p.info().girl')));
+    await t.sleep(2500);
+    await shot('t1top');
+    await t.ev(`__p.tap('nest')`);
+    ok(await until(`__p.info().pose === 'koud'`, 12), 'at the nest she shivers');
+    await t.sleep(400);
+    await shot('t2nest');
+    await t.sleep(1500);
+    ok(!(await t.ev(`__p.toy('nest').inNest`)), 'the egg stays with her');
+    ok((await st()).storm === 'dark', 'it is still the storm');
+    await t.ev(`__p.tap('klimwand1')`);
+    ok(await until(`__p.info().girl[2] < 0.5 && !__p.info().playing`, 60), 'down again');
+    await t.sleep(700);
+    await shot('t2foot');
+    await at(50, -0.4);
+    ok(await until(`__p.toy('onweer').lamS > 6`, 20), 'and the lamb goes on ahead ' + JSON.stringify(await st()));
+    await shot('t3down');
+    return;
+  }
+  if (only === 'nest') {
+    await t.ev(`__p.tap('nest')`);
+    ok(await until(`__p.toy('nest').inNest`, 15), 'after the storm the egg goes into the nest');
+    return;
+  }
   if (only === 'back') {
     await t.ev(`__p.watch('excuse', 3); __p.placeAt(${56.2 + 44.15}, ${-2.6 + 1.53})`);
     await t.sleep(2500);
-    await shot('b0');
-    await t.ev(`__p.tap('klimwand1')`);
-    ok(await until(`__p.info().girl[1] < ${-4.0 + 1.53}`, 8), 'at the wall');
-    await t.sleep(5000);
-    ok((await t.ev('__p.info().girl'))[1] > -5.6 + 1.53, 'the wet wall: she is down again');
-    await shot('b1slid');
     let n = 0;
     for (const [x, z] of [[52, -0.5], [47, 0], [41, 0], [36.4, 0.1], [32, -1.4]]) {
       await at(x, z);

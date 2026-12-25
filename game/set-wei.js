@@ -1207,6 +1207,9 @@ export default {
         toTop: then => (toTop ? toTop(then) : then()), // (a tap on the sun from lower down: up the walls first)
         sisterWall: () => walls[3], // (her sister climbs up the last wall for the hatching, and down it after the stars)
         beacon: true,
+        // (in the storm the nest is wet and cold: the egg goes in only after the night in the shed, shednight.js)
+        notNow: () => !!stormNight?.dark(),
+        cold: () => stormNight.atNest(),
         slideAt: [58.15, -14.35], // (beside the slide's mouth, where her sister waits to go down with her)
         after: done => herd.summit.start(done)
       });
@@ -1937,9 +1940,6 @@ export default {
         y1,
         seed,
         shot: { dist: 9.5, fov: 42 },
-        // (only the first, from the ground: nobody is higher up in the storm)
-        wet: () => y0 === H_GRASS && !!stormNight?.dark(),
-        slid: () => stormNight.slid(),
         // (straight to the wall out of the waterfall: the storm comes first)
         instead: () => y0 === H_GRASS && !!stormNight?.now()
       })
