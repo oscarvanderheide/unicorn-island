@@ -549,7 +549,7 @@ export default {
         return [x, gcz(x) + (i % 2 ? 0.1 : -0.08), 0.37];
       }),
       H_GRASS + 0.09,
-      { notes: TWINKLE, seed: 4800, reach: 1.1, mats: [P('stone'), P('rock')], depth: 0.4, width: 1.1 }
+      { notes: TWINKLE, seed: 4800, reach: 1.1, mats: [P('stone'), P('rock')], depth: 0.4, width: 1.1, wet: (x, z) => inPoly(STREAM, x, z) }
     );
     S.guide((ix, iz, own) => (own ? (gorgeWay.guide(ix, iz) ?? pillarWay.guide(ix, iz)) : null));
     // (the jetty's planks out over the water, before the stream and the farm's ground: off the land those have no floor, and

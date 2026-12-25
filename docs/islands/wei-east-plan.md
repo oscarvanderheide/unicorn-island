@@ -60,6 +60,10 @@ is left standing: broad feet that run into one another, a thin waist, a wider he
 is 0.2 lower than the ledges and the east one 0.22 higher, a step apart in depth too, so she hops down and up (`up` of `hopWay`). A rock does
 not dip under her. They stand behind the swinger's vine: nothing of them comes further south than z -10.6 above the first ledge.
 
+**The unicorn on both rows.** It hops from stone to stone as she does, beside her and with her on its back (`S.hops`, set by
+`hopWay`), and she keeps her seat. When she stops, it waits on the nearest free stone or on the bank, never over the drop or on
+the water. Test: `tests/t-wei-unistones.mjs`.
+
 ## The bell's cave moved (2026-12-23)
 
 It was in a niche in the gorge, just before the waterfall. That looked strange with the camera behind her, and was too easy to

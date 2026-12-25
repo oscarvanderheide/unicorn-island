@@ -11,7 +11,7 @@ import { THREE, paper, slab, card, circlePts, whiteEdge, rng, facet, clamp } fro
 /** a hop along `stones` ([x, z, r] each, in order), at height y. o: { floor: true (lay the way as a floor), band (the
  *  floor only near its own height: over a drop), notes ([freq] per stone: it sings when she lands), mats: [top, side],
  *  up ([metres] per stone: how much higher or lower than y its top is), still (true: it does not dip under her, a rock),
- *  seed, depth, draw (false: the set draws them), skip (which not to draw: the ends of a row that start on a ledge) }. Gives back { step(), state(), stones } */
+ *  seed, depth, draw (false: the set draws them), wet ((x, z) => over water there), skip (which not to draw: the ends of a row that start on a ledge) }. Gives back { step(), state(), stones } */
 export function hopWay(S, stones, y, o = {}) {
   const { girl, sfx } = S,
     root = S.root,
@@ -77,8 +77,8 @@ export function hopWay(S, stones, y, o = {}) {
   let sung = 0,
     tune = 0,
     hopping = false;
-  // where along the row she is: [the stone she stands on or null, the hop's height 0..1]
-  const where = () => {
+  // where along the row she is, or `q`, her unicorn: [the stone it stands on or null, the hop's height 0..1]
+  const where = (q = girl) => {
     let best = null;
     for (let i = 0; i < W.length - 1; i++) {
       const [ax, az] = W[i],
@@ -86,8 +86,8 @@ export function hopWay(S, stones, y, o = {}) {
         dx = bx - ax,
         dz = bz - az,
         l2 = dx * dx + dz * dz,
-        t = Math.max(0, Math.min(1, ((girl.x - ax) * dx + (girl.z - az) * dz) / l2)),
-        d = Math.hypot(girl.x - ax - dx * t, girl.z - az - dz * t);
+        t = Math.max(0, Math.min(1, ((q.x - ax) * dx + (q.z - az) * dz) / l2)),
+        d = Math.hypot(q.x - ax - dx * t, q.z - az - dz * t);
       if (!best || d < best.d) best = { i, t, d, l: Math.sqrt(l2) };
     }
     if (!best || best.d > R) return null;
@@ -96,6 +96,30 @@ export function hopWay(S, stones, y, o = {}) {
     // as the gap between them: up and down again in a tenth of a second, fourteen times. Oscar: "too jumpy and buggy")
     return [t <= st[i].r / l ? i : t >= 1 - st[i + 1].r / l ? i + 1 : null, Math.sin(t * Math.PI) ** 2];
   };
+  // her unicorn hops from stone to stone as she does, beside her or with her on its back: it went through the air between
+  // them as if there were a floor. Standing still it stands on a stone, not over the drop (paper.js: uniHop)
+  S.hops(q => {
+    const w = Math.abs((q.y || 0) - y) < 0.45 ? where(q) : null;
+    if (!w) return null;
+    // the stone to come to rest on: the nearest that is not hers, and near enough to her to stay there
+    let rest = null;
+    // (its middle: at its edge it hung in the end of its hop)
+    // (or past the last stone and still over the water, `wet`: back onto that stone, not standing on the stream)
+    const off = w[1] <= 0.01 && !!o.wet?.(q.x - ox, q.z - oz) && !W.some(([x, z], i) => Math.hypot(x - q.x, z - q.z) < st[i].r);
+    if (w[1] > 0.01 || off) {
+      const mine = W.findIndex(([x, z], i) => Math.hypot(x - girl.x, z - girl.z) < st[i].r + 0.15),
+        far = i => Math.hypot(W[i][0] - q.x, W[i][1] - q.z);
+      for (let i = 0; i < W.length; i++)
+        if (
+          i !== mine &&
+          (!off || far(i) < 1) &&
+          Math.hypot(W[i][0] - girl.x, W[i][1] - girl.z) < 1.55 &&
+          (rest === null || far(i) < far(rest))
+        )
+          rest = i;
+    }
+    return { lift: w[1] * (o.hop ?? 0.15), rest: rest === null ? null : W[rest] };
+  });
   return {
     stones: st,
     path,
@@ -125,7 +149,7 @@ export function hopWay(S, stones, y, o = {}) {
         m = Math.hypot(ix, iz);
       return [(px / n) * m, (pz / n) * m];
     },
-    state: () => ({ sung, tune, stone: st.findIndex(s => s.on) }),
+    state: () => ({ sung, tune, stone: st.findIndex(s => s.on), at: st.map(s => [s.x, s.z]), wet: [girl, S.uni].map(q => !!o.wet?.(q.x - ox, q.z - oz)) }),
     step({ dt }) {
       const w = !S.playing() && Math.abs((girl.y || 0) - y) < 0.4 ? where() : null;
       if (w) {

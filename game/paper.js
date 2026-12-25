@@ -1160,6 +1160,10 @@ function buildSet(def) {
       obj.userData.tap = fn;
       s.taps.push(obj);
     },
+    // (a row of stones: how high whoever crosses it hops at a spot, gorge.js hopWay)
+    hops: fn => {
+      (s.hops = s.hops || []).push(fn);
+    },
     // a rail she is led along (the candy island's cake stair): fn(ix, iz, keys, goal) turns her push into a way along it,
     // [x, z], or null where it has nothing to say. keys: the push is her own (keys, stick); goal: where a walk is taking her
     guide: fn => {
@@ -8840,6 +8844,16 @@ function frame(now) {
     }
   }
   // the unicorn walks after her (or carries her)
+  const uniHop = (() => {
+    if (flight.on || uniLeap || uni.away || (uni.busy && !ride.on)) return null;
+    for (const q of sets)
+      if (q.hops)
+        for (const h of q.hops) {
+          const r = h(ride.on ? girl : uni);
+          if (r) return r;
+        }
+    return null;
+  })();
   stepFlight(dt);
   stepRide(dt);
   showRide();
@@ -8875,7 +8889,15 @@ function frame(now) {
       // Give her room to double back along the planks or past the spade.
       const aside = Math.sign(-dz || -1) * Math.min(dt * 2.6, 0.5 - Math.abs(dz));
       uni.walking = move(uni, 0, aside);
-    } else if (d > 1.35) {
+    } else if (uniHop?.rest && d <= 1.6 && !girl.walking) {
+      // (she has stopped, and it is between two stones: on to the middle of the nearest)
+      const ex = uniHop.rest[0] - uni.x,
+        ez = uniHop.rest[1] - uni.z,
+        e = Math.hypot(ex, ez) || 1,
+        s = Math.min(e, 2.3 * dt);
+      if (move(uni, (ex / e) * s, (ez / e) * s)) uni.walking = true;
+      if (Math.abs(ex) > 0.3) uni.face = Math.sign(ex);
+    } else if (d > (uniHop ? 1.6 : 1.35)) {
       // (going to and fro on one spot, in the corner of a stream beside its bridge: one step her way, one step back along her
       // trail, for ever. After a second of that it looks for a way round: the castle's valley, 2026-12-22)
       if (Math.hypot(uni.x - uniSpot[0], uni.z - uniSpot[1]) > 0.4 || d < 2) uniSpot = [uni.x, uni.z, 0];
@@ -8987,6 +9009,17 @@ function frame(now) {
       if (uniTrail.length > 60) uniTrail.shift();
     }
     if (d < 0.6 || (lt && Math.hypot(girl.x - lt[0], girl.z - lt[1]) > 3)) uniTrail.length = 0;
+  }
+  // (over a row of stones it hops, and she with it when she rides)
+  if (uniHop) {
+    uni.lift = uniHop.lift;
+    // (and she stays as high on its back where the floor under the two of them differs: from a low stone to a high one)
+    if (ride.on)
+      girl.lift += uniHop.lift + (heightAt(uni.x, uni.z, uni) ?? 0) - (heightAt(girl.x, girl.z, girl) ?? heightAt(uni.x, uni.z, uni) ?? 0);
+    uni.hopping = true;
+  } else if (uni.hopping) {
+    uni.hopping = false;
+    if (!uniLeap && !flight.on) uni.lift = 0;
   }
 
   stepMask(dt);
