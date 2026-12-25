@@ -1227,7 +1227,21 @@ function buildSet(def) {
       camCut = true;
       if (why) watch.meantCut = why;
     },
-    dip: (then, secs = 0.7) => dip(then, secs), // the picture dips to dark over `secs`, `then` runs in the dark (and the camera jumps there), and it comes back over `secs`
+    /** the film bars come in by themselves, this far (0 .. 1), while she still walks on: a film is near. Asked for every frame */
+    barsIn: k => {
+      barsWant = k;
+    },
+    /** a roof: no rain under it (rain.js) */
+    under: r => rains.under(r),
+    /** how hard it rains (0 .. 1) */
+    rainNow: () => rains.rain,
+    /** it has stopped raining, at once (in the dark of a dip) */
+    rainOver: () => {
+      rainTarget = 0;
+      rains.dry();
+    },
+    // (`hold`: how many seconds it stays dark)
+    dip: (then, secs = 0.7, hold = 0.28) => dip(then, secs, false, hold), // the picture dips to dark over `secs`, `then` runs in the dark (and the camera jumps there), and it comes back over `secs`
     fadeIn: (secs = 0.8) => dip(null, secs, true), // (from dark at once: a door's swap that should come up slowly)
     lens: o => {
       lens = o;
@@ -6004,8 +6018,21 @@ let steerTo = null; // where she steers a toy to (the boat): a tap on the water
   b.innerHTML = '<i></i><i></i>';
   document.body.appendChild(b);
 }
-let barsOn = false;
+let barsOn = false,
+  barsWant = 0,
+  barsAt = 0;
+const barEls = document.querySelectorAll('#bars i');
 function filmBars(on) {
+  // (on their way in before the film: S.barsIn; the film itself takes them on from where they are)
+  const k = on ? 0 : barsWant;
+  barsWant = 0;
+  if (k !== barsAt) {
+    barsAt = k;
+    barEls.forEach((b, i) => {
+      b.style.transition = k ? 'none' : '';
+      b.style.transform = k ? `translateY(${(i ? 1 : -1) * (1 - k) * 100}%)` : '';
+    });
+  }
   if (on === barsOn) return;
   barsOn = on;
   document.body.classList.toggle('cinema', on);
@@ -6014,7 +6041,7 @@ const fadeEl = document.body.appendChild(document.createElement('div'));
 const FADE0 = 'opacity .13s linear';
 let dipT = 0;
 /** a slow dip to dark and back (a door's own fade is quick): `then` in the dark, the camera jumping there; from dark at once with `now` */
-function dip(then, secs, now = false) {
+function dip(then, secs, now = false, hold = 0.28) {
   const id = ++dipT,
     up = () => {
       if (id !== dipT) return;
@@ -6042,7 +6069,7 @@ function dip(then, secs, now = false) {
       if (id !== dipT) return;
       if (then) then();
       camCut = true;
-      setTimeout(up, 280);
+      setTimeout(up, hold * 1000);
     },
     secs * 1000 + 40
   );
@@ -7876,8 +7903,12 @@ const STORY_POINTS = [
       ['The potion: to the pumpkin on the bridge', { stage: 'ei', gear: T0, at: ['dorp', 'thorns'], seen: ['ei'] }],
       ['The meadow: the egg to the nest on the hill', { stage: 'ei', gear: T0, at: ['wei', 'start'], seen: ['ei'] }],
       [
-        'The mountain: the storm comes up',
+        'The mountain: the first look at it',
         { stage: 'ei', gear: { ...T0, ...LAMB }, at: ['wei', 'fall'], seen: ['ei'] }
+      ],
+      [
+        'The mountain: the storm comes up at the first wall',
+        { stage: 'ei', gear: { ...T0, ...LAMB, storm: 'seen' }, at: ['wei', 'climb'], seen: ['ei'] }
       ],
       [
         'The storm: the lamb leads them to the shed',

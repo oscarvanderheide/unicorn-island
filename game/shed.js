@@ -58,7 +58,12 @@ export function shed(S, x, y, z) {
   box(WAY + 0.28, 0.12, 0.05, 0, HIGH + 0.05, front + 0.05, '#f4ecdc');
   for (const s of [-1, 1]) box(0.12, HIGH, 0.05, s * (WAY / 2 + 0.06), HIGH / 2, front + 0.05, '#f4ecdc');
   // the little window up in the gable: at night there is light behind it
-  const glow = new THREE.MeshStandardMaterial({ color: '#f6e3b4', emissive: '#ffb95e', emissiveIntensity: 0, roughness: 0.9 });
+  const glow = new THREE.MeshStandardMaterial({
+    color: '#f6e3b4',
+    emissive: '#ffb95e',
+    emissiveIntensity: 0,
+    roughness: 0.9
+  });
   box(0.52, 0.42, 0.04, 0, 2.42, front + 0.045, '#f4ecdc');
   box(0.4, 0.3, 0.03, 0, 2.42, front + 0.065, glow);
   box(0.04, 0.3, 0.03, 0, 2.42, front + 0.075, '#f4ecdc');
@@ -68,7 +73,15 @@ export function shed(S, x, y, z) {
   // planks on the walls, straw on the floor
   const PLANKS = ['#b98d5e', '#ad8153', '#c39868'];
   for (let i = 0; i < 9; i++)
-    box((HALF * 2 - 0.1) / 9 - 0.015, 2.0, 0.03, (i - 4) * ((HALF * 2 - 0.1) / 9), 1.0, -DEEP / 2 + 0.06, PLANKS[(i * 2) % 3]);
+    box(
+      (HALF * 2 - 0.1) / 9 - 0.015,
+      2.0,
+      0.03,
+      (i - 4) * ((HALF * 2 - 0.1) / 9),
+      1.0,
+      -DEEP / 2 + 0.06,
+      PLANKS[(i * 2) % 3]
+    );
   for (const s of [-1, 1]) box(0.03, 1.95, DEEP - 0.1, s * (HALF - 0.06), 0.98, 0, PLANKS[1]);
   const straw = slab(
     [
@@ -119,7 +132,8 @@ export function shed(S, x, y, z) {
       for (const px of [0.05, w - 0.05]) box(0.09, H, 0.02, -s * px, HIGH / 2, pz, '#f4ecdc', pivot);
       for (const py of [0.07, HIGH - 0.07]) box(w, 0.09, 0.02, (-s * w) / 2, py, pz, '#f4ecdc', pivot);
       for (const d of [-1, 1])
-        box(Math.hypot(w, H) - 0.14, 0.08, 0.02, (-s * w) / 2, HIGH / 2, pz, '#f4ecdc', pivot).rotation.z = d * Math.atan2(H, w);
+        box(Math.hypot(w, H) - 0.14, 0.08, 0.02, (-s * w) / 2, HIGH / 2, pz, '#f4ecdc', pivot).rotation.z =
+          d * Math.atan2(H, w);
     }
     S.glue(pivot);
     pivot.userData.live = true;
@@ -131,6 +145,7 @@ export function shed(S, x, y, z) {
     // (nor may she shut it while there is a storm to shelter from: shednight.js)
     kept = () => false,
     crowd = false,
+    warm = 0,
     open = false,
     visits = 0;
   const wallAt = [shutWall[2], shutWall[3]];
@@ -177,7 +192,8 @@ export function shed(S, x, y, z) {
   let out = 0,
     rest = 0,
     asleep = false;
-  const hay = n => S.confetti(cats.x, cats.y + 0.35, cats.z + 0.1, ['#e8cf7a', '#d3b457', '#f0dc94'], n, undefined, 1.6);
+  const hay = n =>
+    S.confetti(cats.x, cats.y + 0.35, cats.z + 0.1, ['#e8cf7a', '#d3b457', '#f0dc94'], n, undefined, 1.6);
   cats.onTap = () => {
     if (k < 0.9) return;
     cats.hopV = 1.2;
@@ -205,6 +221,8 @@ export function shed(S, x, y, z) {
     inside,
     /** full of sleepers, or not */
     fill: on => (crowd = on),
+    /** its lantern brighter, for a film that looks in (0 .. 1) */
+    warm: v => (warm = v),
     cats,
     set,
     state: () => ({ open, k, out, asleep, visits }),
@@ -217,7 +235,12 @@ export function shed(S, x, y, z) {
       }
       // (a film may bring her in among them: shednight.js)
       if (!crowd || S.playing()?.letIn) full[2] = full[3] = 0;
-      else if (!full[2] && ![girl, S.uni].some(f => f && Math.abs(f.x - wx) < HALF + 0.2 && Math.abs(f.z - wz + DEEP / 2) < DEEP / 2 + 0.35))
+      else if (
+        !full[2] &&
+        ![girl, S.uni].some(
+          f => f && Math.abs(f.x - wx) < HALF + 0.2 && Math.abs(f.z - wz + DEEP / 2) < DEEP / 2 + 0.35
+        )
+      )
         [full[2], full[3]] = [WAY / 2, 0.12];
       cats.g.visible = k > 0;
       asleep = eve > 0.5;
@@ -227,7 +250,7 @@ export function shed(S, x, y, z) {
         if (S.audible(wx, wz, 7)) sfx.rustle();
       }
       glow.emissiveIntensity += (eve * 1.5 - glow.emissiveIntensity) * Math.min(1, dt * 4);
-      light.intensity = k * (0.8 + eve * 1.6);
+      light.intensity = k * (0.8 + eve * 1.6 + warm * 5);
       lamp.rotation.z = Math.sin(performance.now() / 1400) * 0.02;
     }
   };

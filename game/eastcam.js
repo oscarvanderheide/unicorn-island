@@ -71,7 +71,10 @@ export function eastCam(S, o) {
     }
     // (a wide window is no taller for it: its sides would stretch)
     const fov = Math.min(key[5], S.fovFor(84)),
-      up = key[4] === 'tall' ? high + dist * Math.tan((fov * 0.4 * Math.PI) / 180 - Math.atan(high / dist)) : key[4];
+      up =
+        key[4] === 'tall'
+          ? high + dist * Math.tan((fov * (S.playing()?.byWay ? 0.3 : 0.4) * Math.PI) / 180 - Math.atan(high / dist))
+          : key[4];
     return {
       yaw,
       dist,
@@ -158,7 +161,8 @@ export function eastCam(S, o) {
       dipping = Math.max(0, dipping - dt);
       if (!dipping) turn = clamp(turn + Math.sign(goal - turn) * dt * 0.9, 0, 1);
       if (Math.abs(goal - turn) < 0.01) turn = goal;
-      if (S.playing()) return;
+      // (a film may leave the camera to it for a while: shednight.js, coming out of the waterfall)
+      if (S.playing() && !S.playing().byWay) return;
       look();
       // (the camera is there at once, too: gliding there it came through the rock)
       if (put) S.cut('put down');

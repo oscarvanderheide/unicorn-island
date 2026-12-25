@@ -1691,14 +1691,15 @@ export default {
         S,
         stable,
         [
-          [field.koe, [0.72, -1.75], 1, 7, 'moo'],
-          [herd.schaap, [-0.92, -1.2], 1, 5, 'bleat', home],
-          [field.kalf, [0.08, -1.15], -1, 8, 'calf'],
-          [herd.schaap2, [1.02, -0.68], 1, 5, 'bleat'],
+          // (for a night with guests: the cow in the middle, for them to lie against)
+          [field.koe, [0.72, -1.75], 1, 7, 'moo', null, [0.02, -1.2]],
+          [herd.schaap, [-0.92, -1.2], 1, 5, 'bleat', home, [-1.12, -1.45]],
+          [field.kalf, [0.08, -1.15], -1, 8, 'calf', null, [0.95, -1.7]],
+          [herd.schaap2, [1.02, -0.68], 1, 5, 'bleat', null, [1.3, -1.25]],
           [herd.lam, [-0.72, -0.62], 1, 4, 'lamb', () => home() && !stormNight?.has(herd.lam)],
-          [herd.varken, [-0.02, -0.24], 1, 4, 'oink', () => !herd.varken.busy(), [-0.3, -0.72]],
-          [field.piglet, [0.62, -0.22], 1, 8, 'oink', null, [0.24, -0.5]],
-          [field.piglet2, [1.12, -0.2], -1, 8, 'oink', null, [0.6, -0.42]]
+          [herd.varken, [-0.02, -0.24], 1, 4, 'oink', () => !herd.varken.busy(), [-1.2, -1.05]],
+          [field.piglet, [0.62, -0.22], 1, 8, 'oink', null, [1.02, -0.42]],
+          [field.piglet2, [1.12, -0.2], -1, 8, 'oink', null, [1.42, -0.62]]
         ],
         calfBottle
       );
@@ -2001,7 +2002,8 @@ export default {
       first: firstTime,
       ready: home,
       way: gorgeWay,
-      mid: gcz
+      mid: gcz,
+      fall: CURTAIN_X
     });
     stable.stays(stormNight.keeps);
     // the waterfall over the gorge's end (gorge.js)

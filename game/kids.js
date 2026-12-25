@@ -70,7 +70,21 @@ export const WEAR = {
 };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
  *  'hold' and 'up' walk too when f is a walk drawing, so she can carry something along */
-export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide', 'swim', 'scratch', 'hink', 'roei', 'koud'];
+export const POSES = [
+  'stand',
+  'walk',
+  'sit',
+  'hold',
+  'up',
+  'ride',
+  'floss',
+  'hide',
+  'swim',
+  'scratch',
+  'hink',
+  'roei',
+  'koud'
+];
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
  *  Both arms straight and side by side swing to one side, the hips to the other; the arm that crosses her belly is in
  *  front of her, the one out on its own side behind her, and on the next swing they change over */
@@ -1390,9 +1404,24 @@ function headwear(g, kind, hx, hy, r, side) {
         [hx, b - 3],
         [hx - w * 0.55, b + 3]
       ];
-    piece(g, '#D63343', S([[hx - w * 0.45, b - 20], [hx - w * 0.78, b - top * 0.72], [hx - w * 0.62, b - top * 1.02], [hx - w * 0.3, b - top * 0.8]]), 0.7);
+    piece(
+      g,
+      '#D63343',
+      S([
+        [hx - w * 0.45, b - 20],
+        [hx - w * 0.78, b - top * 0.72],
+        [hx - w * 0.62, b - top * 1.02],
+        [hx - w * 0.3, b - top * 0.8]
+      ]),
+      0.7
+    );
     piece(g, GOLD, S(rim), 0.9);
-    piece(g, '#35456B', S(rim.map(([x, y]) => [hx + (x - hx) * 0.89, b - top * 0.4 + (y - b + top * 0.4) * 0.84])), 0.4);
+    piece(
+      g,
+      '#35456B',
+      S(rim.map(([x, y]) => [hx + (x - hx) * 0.89, b - top * 0.4 + (y - b + top * 0.4) * 0.84])),
+      0.4
+    );
     const sx = hx + (side ? 6 : 0),
       sy = b - top * 0.46;
     piece(g, '#FFFDF7', U(E(sx, sy, 10, 9), E(sx, sy + 8.5, 6, 4.5)), 0.4);
@@ -2965,6 +2994,30 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
     kidFB(g, o, R, wear || NONE, eyes, false);
     const part = bm[2] === undefined ? 1 : +bm[2] / QUILTS;
     if (part) quilt(g, o, who, R.cx, bed, part);
+    return;
+  }
+  // asleep on her side in the straw, against somebody warm (shednight.js): from the front, the card laid down almost flat. Her
+  // hands together under her chin, her hips down on the floor, her feet drawn up. 'slaapL': her head to the left as she lies there
+  // ('slaapR' is the same drawing the other way round, so her hair falls down to the floor too)
+  if (pose === 'slaapL' || pose === 'slaapR') {
+    const o = dollOf(who, look),
+      R = rig(o, 'front', 'stand', 0);
+    R.hip = -13;
+    R.legs = [
+      [-5, 5],
+      [9, 0]
+    ];
+    R.handL = [R.cx + 5, R.sh + 9];
+    R.handR = [R.cx - 5, R.sh + 5];
+    R.armsFront = true;
+    g.save();
+    if (pose === 'slaapR') {
+      g.translate(R.cx * 2, 0);
+      g.scale(-1, 1);
+    }
+    // (no wings and nothing in her hand to lie on)
+    kidFB(g, o, R, { ...(wear || NONE), back: null, hand: null }, eyes, false);
+    g.restore();
     return;
   }
   const o = dollOf(who, look),
