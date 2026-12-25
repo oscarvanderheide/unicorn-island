@@ -37,7 +37,7 @@ export function divingBoard(S, o) {
     Q = (x, z) => [(x - F[0]) * C - (z - F[1]) * Sn, (x - F[0]) * Sn + (z - F[1]) * C];
   g.position.set(F[0], 0, F[1]);
   g.rotation.y = ANG;
-  const JW = 0.4, // (half the jetty's width)
+  const JW = 0.56, // (half the jetty's width: between its posts she passes, riding too)
     PL0 = 3.7, // (where the platform begins, along the jetty)
     PL1 = PL0 + 1.5,
     PW = 0.7,
@@ -78,6 +78,10 @@ export function divingBoard(S, o) {
     }
   };
   // the step up from the sand, the walk, the platform
+  // (and a first board level with the dry sand, reaching back to it: the foot stands out over the sand's edge, where the
+  // ground has already dropped too far for one step)
+  g.add(box(2 * JW + 0.1, 0.1, 0.44, 0, deck - 0.25, -0.72, WOOD));
+  rectFloor(deck - 0.2, -JW, -0.95, JW, -0.5);
   g.add(box(2 * JW + 0.1, 0.1, 0.42, 0, TREAD - 0.05, -0.3, WOOD));
   planks(-JW, 0, JW, foot);
   planks(-PW, PL0, PW, PL1, plat, landing);
