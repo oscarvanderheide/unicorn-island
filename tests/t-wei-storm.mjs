@@ -1,4 +1,5 @@
-// The night in the shed (shednight.js), from its story points in the book. ONLY=storm (the first film), back (the wet wall,
+// The night in the shed (shednight.js), from its story points in the book. ONLY=storm (the first film), wall (straight to
+// the first wall: the storm comes first), back (the wet wall,
 // then the way back to the shed on foot, a reload on the way), night (the shed and the morning). Pictures: tmp-shots/storm-*.png
 export default async function (t) {
   const only = process.env.ONLY || 'storm',
@@ -28,6 +29,7 @@ export default async function (t) {
   await ready();
   const point = {
     storm: 'The mountain: the storm comes up',
+    wall: 'The mountain: the storm comes up',
     back: 'The storm: the lamb leads them to the shed',
     night: 'The storm: the lamb leads them to the shed'
   }[only];
@@ -39,6 +41,16 @@ export default async function (t) {
     ok(await until(`__p.toy('onweer').film === 'onweer'`, 20), 'past the waterfall the storm begins');
     ok(await film('a', [2.4, 7, 14.5, 22, 26.8]), 'the film ends');
     ok((await st()).storm === 'dark', 'and it stays dark');
+  }
+  if (only === 'wall') {
+    await at(54.2, -0.8);
+    await until(`__p.info().girl[0] > ${53.6 + 44.15}`, 20);
+    await t.ev(`__p.tap('klimwand1')`);
+    ok(await until(`__p.toy('onweer').film === 'onweer'`, 15), 'at the wall the storm begins, no climbing');
+    ok((await t.ev('__p.info().girl'))[1] > -5 + 1.53, 'she is still on the ground');
+    await t.sleep(2500);
+    await shot('w');
+    return;
   }
   if (only === 'back') {
     await t.ev(`__p.watch('excuse', 3); __p.placeAt(${56.2 + 44.15}, ${-2.6 + 1.53})`);
@@ -68,7 +80,7 @@ export default async function (t) {
     await at(34, -6.9);
     ok(await until(`__p.toy('onweer').film === 'schuurnacht'`, 25), 'at the doors the night begins ' + JSON.stringify(await st()));
     if (only === 'night') {
-      ok(await film('c', [4, 15, 26.5, 33]), 'the film ends');
+      ok(await film('c', [15, 26.6, 33]), 'the film ends');
       ok((await st()).storm === 'done', 'the storm is over');
       await t.sleep(6000);
       await shot('d-after');

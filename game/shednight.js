@@ -76,6 +76,7 @@ export function shedNight(S, o) {
     think = bubbleOver(S, 'lam-denkt-schuur', SHED_THOUGHT, 0, 1.15),
     herself = bubbleOver(S, 'zij-denkt-schuur', SHED_THOUGHT, 0, 1.0),
     both = bubbleOverTwo(S, 'samen-denken-top', TOP_THOUGHT, 0, 1.55);
+  const lamWith = lam.with;
   let film = null,
     t = 0,
     beats = [],
@@ -395,6 +396,7 @@ export function shedNight(S, o) {
     f.lift = 0.03 + 0.12 * k;
     f.drawNow();
   };
+  const eggTo = ([x, z]) => S.eggInNest([x, S.heightAt(x, z) ?? 0, z]);
   const night = () => {
     const z = S.zus(),
       two = [girl, z].filter(Boolean);
@@ -415,7 +417,7 @@ export function shedNight(S, o) {
           think.hide();
           o.bleat();
           shot(FX, FZ, { yaw: 0, dist: 8, fov: 36, rise: 0.3, ly: 0.85 }, 1.1);
-          send(lam, F(-0.1, 1.2), 2, () => send(lam, LAMBED, 1.4, () => (lam.face = 1), true));
+          send(lam, F(-0.1, 1.2), 2, () => send(lam, LAMBED, 1.4, () => ((lam.face = 1), (lam.with = two[0])), true));
         }
       ],
       [1.2, () => send(two[0], F(-0.6, 1.3), 1.5, () => send(two[0], SEATS[0][0], 1.1, sit(0), true))],
@@ -450,7 +452,10 @@ export function shedNight(S, o) {
       [23.6, () => send(lam, F(-0.1, 1.3), 1.8, () => send(lam, F(-2.0, 3.2), 2.2), true)],
       [24.4, () => walkOut(0)],
       [25.0, () => two[1] && walkOut(1)],
-      [26.2, () => S.eggInNest(null)],
+      // (it does not follow by itself while a film plays: in three leaps it goes and stands between them)
+      [25.2, () => eggTo(F(0.1, 1.4))],
+      [26.0, () => eggTo(F(-0.5, 2.5))],
+      [27.0, () => eggTo(F(-0.6, 4.1))],
       [26.4, () => (film.letOut = true)],
       [28.4, () => shot(FX - 1.0, FZ + 3, { yaw: 0, dist: 8, fov: 38, rise: 0.13, ly: 1.55, dof: 0.2 }, 0.7)],
       [30.2, () => z && both.show(5.4, two[0], two[1])],
@@ -463,6 +468,7 @@ export function shedNight(S, o) {
           sun.visible = false;
           o.abed.guests(false);
           out = false;
+          lam.with = lamWith;
           stop();
           home(S, owner, -1);
           S.save();
@@ -513,11 +519,21 @@ export function shedNight(S, o) {
     o.bleat();
     think.show(3.4, lam, lam.H * 0.95, girl.x < lam.x ? 1 : -1);
   };
-  const last = [0, 0];
+  const last = [0, 0],
+    due = () => !S.gear.storm && o.first() && o.ready();
+  /** the storm comes up, if it still has to (at the first wall of the mountain too, however quick she is there) */
+  const now = () => {
+    if (!due() || S.where() !== o.set) return false;
+    inBasin = 0;
+    o.abed.guests(true);
+    storm();
+    return true;
+  };
   return {
     /** the lamb is with her: its own step rests */
     has: q => out && q === o.lamb,
     dark,
+    now,
     /** she slid off the wet wall */
     slid: () => herself.show(3.4, girl),
     /** what the shed's own tap may not do now: shut its doors */
@@ -554,16 +570,14 @@ export function shedNight(S, o) {
         return;
       }
       if (out) out = false;
-      if (S.gear.storm || !o.first() || !o.ready() || S.playing()) return;
+      if (!due() || S.playing()) return;
       const x = girl.x - OX,
         z = girl.z - OZ;
       if (x > 56.4 && x < 66 && z > -4.6 && z < 3.4 && Math.abs(girl.y || 0) < 1) {
         // (once the camera has come out of the gorge behind her too: until then it went through the rock)
         inBasin += dt;
         if (inBasin < 1.2 || (S.camAt()[0] - OX < 53.3 && inBasin < 4)) return;
-        inBasin = 0;
-        o.abed.guests(true);
-        storm();
+        now();
       } else inBasin = 0;
     }
   };

@@ -1939,7 +1939,9 @@ export default {
         shot: { dist: 9.5, fov: 42 },
         // (only the first, from the ground: nobody is higher up in the storm)
         wet: () => y0 === H_GRASS && !!stormNight?.dark(),
-        slid: () => stormNight.slid()
+        slid: () => stormNight.slid(),
+        // (straight to the wall out of the waterfall: the storm comes first)
+        instead: () => y0 === H_GRASS && !!stormNight?.now()
       })
     );
     const LEVELS = [H_GRASS, H_T1, H_T2, H_T3, H_TOPM];
