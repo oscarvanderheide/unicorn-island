@@ -50,6 +50,7 @@ import {
   babyPose,
   POSE_NAMES
 } from './figures.js';
+import { turnSea } from './turnsea.js';
 import * as LOST from './loststar.js';
 import { CAVE } from './fortune.js';
 import { CHEST } from './beach2.js';
@@ -654,10 +655,7 @@ function pine(x, z, y, h, col) {
 const seaRoot = new THREE.Group();
 seaRoot.name = 'sea';
 scene.add(seaRoot);
-let seaRows = [],
-  seaTurned = [], // (the same sea cut the other way, for when the camera looks east or west: see seaFacing)
-  seaBaked = null,
-  seaChunks = []; // (the glued sea lies in pieces: one the camera cannot see is not drawn)
+let sea = null; // (its rows turn with the camera: turnsea.js)
 const view = new THREE.Frustum(),
   viewM = new THREE.Matrix4();
 function buildSea() {
@@ -665,10 +663,8 @@ function buildSea() {
     if (o.geometry) o.geometry.dispose();
   });
   seaRoot.clear();
-  seaRows = [];
-  seaTurned = [];
-  seaBaked = null;
-  seaChunks = [];
+  sea?.dispose();
+  sea = null;
   const asks = sets.map(s => s.seaAsk).filter(Boolean);
   if (!asks.length) return;
   const land = asks.flatMap(a => a.land),
@@ -678,120 +674,15 @@ function buildSea() {
     z0 = Math.min(...asks.map(a => a.z0)),
     z1 = Math.max(...asks.map(a => a.z1));
   const deep = asks.length === 1 ? asks[0].deep : [x1 - x0 + 500, z1 - z0 + 400, (x0 + x1) / 2, (z0 + z1) / 2]; // (deep water far beyond the waves: from the balloon the sea has no end)
-  const blues = ['#5f9fae', '#6fb0b8', '#4f8ea2', '#7fbcc0', '#5a97a8'],
-    fine = Math.min(...asks.map(a => a.fine)); // how many cuts per step along a wave
+  const fine = Math.min(...asks.map(a => a.fine)); // how many cuts per step along a wave
   const bed = new THREE.Mesh(new THREE.PlaneGeometry(deep[0], deep[1]), paper('#3f6f80'));
   bed.rotation.x = -Math.PI / 2;
   bed.position.set(deep[2], -1.05, deep[3]);
   bed.receiveShadow = true;
   seaRoot.add(bed);
-  let k = 0;
-  for (let z = z0; z <= z1; z += 0.75, k++) {
-    // each row has a rhythm of its own: seen from low down, crests that shift evenly from row to row join up into long slanting lines
-    const own = (Math.abs(Math.sin((k + 7) * 12.9898) * 43758.5453) % 1) * Math.PI * 2;
-    // where land is, the row is cut around it: one stretch of water between every two stretches of land
-    const dry = [];
-    for (const p of waveMasks) {
-      let a = 1e9,
-        b = -1e9;
-      for (const [x, zz] of p)
-        if (Math.abs(zz - z) < 0.5) {
-          a = Math.min(a, x);
-          b = Math.max(b, x);
-        }
-      if (a < b) dry.push([a + 0.4, b - 0.4]);
-    }
-    dry.sort((p, q) => p[0] - q[0]);
-    const parts = [];
-    let from = x0;
-    for (const [a, b] of dry) {
-      if (a > from) parts.push([from, a]);
-      from = Math.max(from, b);
-    }
-    parts.push([from, x1]);
-    for (const [a, b] of parts) {
-      const w = b - a;
-      if (w < 0.5) continue;
-      const pts = [[0, 0]];
-      for (let i = 0; i <= Math.ceil(w * fine); i++) {
-        const x = (i / Math.ceil(w * fine)) * w;
-        pts.push([x, 0.5 + Math.sin((a + x) * 2.1 + own) * 0.085 + Math.sin((a + x) * 0.7 + own * 1.7) * 0.05]);
-      }
-      pts.push([w, 0]);
-      const m = card(pts, 0.05, paper(blues[k % blues.length]), whiteEdge);
-      m.position.set(a, -1.08, z);
-      m.castShadow = false;
-      m.userData.live = true;
-      seaRoot.add(m);
-      seaRows.push({ m, z, base: a, k });
-    }
-  }
-  if (BAKE) {
-    seaBaked = bakeSea(seaRows, seaRoot);
-    turnedSea(waveMasks, { x0, x1, z0, z1, fine, blues });
-    bakeSea(seaTurned, seaRoot, true);
-  }
+  sea = turnSea({ masks: waveMasks, x0, x1, z0, z1, fine });
+  seaRoot.add(sea.m);
   buildSeaLife(land, x0, x1, z0, z1);
-}
-/** the rows of the sea stand like the waves of a toy theatre: right from the front, bare card from the side. So there is a
- *  second sea whose rows run north to south, for when the camera looks east or west; seaFacing lets one sink as the other rises */
-function turnedSea(masks, { x0, x1, z0, z1, fine, blues }) {
-  let k = 0;
-  for (let x = x0; x <= x1; x += 0.75, k++) {
-    // (a rhythm of its own here too)
-    const own = (Math.abs(Math.sin(k * 12.9898) * 43758.5453) % 1) * Math.PI * 2;
-    // the row is cut wherever it crosses a shore
-    const dry = [];
-    for (const p of masks) {
-      const at = [];
-      for (let i = 0; i < p.length; i++) {
-        const [ax, az] = p[i],
-          [bx, bz] = p[(i + 1) % p.length];
-        if (ax > x !== bx > x) at.push(az + ((x - ax) / (bx - ax)) * (bz - az));
-      }
-      at.sort((a, b) => a - b);
-      for (let i = 0; i + 1 < at.length; i += 2) if (at[i + 1] - at[i] > 0.8) dry.push([at[i] + 0.4, at[i + 1] - 0.4]);
-    }
-    dry.sort((p, q) => p[0] - q[0]);
-    const parts = [];
-    let from = z0;
-    for (const [a, b] of dry) {
-      if (a > from) parts.push([from, a]);
-      from = Math.max(from, b);
-    }
-    parts.push([from, z1]);
-    for (const [a, b] of parts) {
-      const w = b - a;
-      if (w < 0.5) continue;
-      const n = Math.ceil(w * fine),
-        pts = [[0, 0]];
-      for (let i = 0; i <= n; i++) {
-        const u = (i / n) * w,
-          z = b - u;
-        pts.push([u, 0.5 + Math.sin(z * 2.1 + own) * 0.08 + Math.sin(z * 0.7 + own * 1.7) * 0.05]);
-      }
-      pts.push([w, 0]);
-      const m = card(pts, 0.05, paper(blues[k % blues.length]), whiteEdge);
-      m.position.set(x, -1.08, b);
-      m.rotation.y = Math.PI / 2;
-      m.castShadow = false;
-      m.userData.live = true;
-      seaRoot.add(m);
-      seaTurned.push({ m, z: b, base: x, k });
-    }
-  }
-}
-/** which of the two seas stands up: the one whose rows face the camera */
-const seaLow = [{ value: 0 }, { value: 1 }];
-function seaFacing(yaw) {
-  // (one is nearly down before the other comes up: for a moment the water is calm, never a lattice of both)
-  const a = Math.abs(Math.sin(yaw)),
-    ease = t => {
-      t = Math.min(1, Math.max(0, t));
-      return t * t * (3 - 2 * t);
-    };
-  seaLow[0].value = ease((a - 0.5) / 0.22);
-  seaLow[1].value = 1 - ease((a - 0.6) / 0.21);
 }
 /* ---------------- life on the sea (Oscar: "the sea also feels kinda boring") ----------------
    Out on the water, away from the islands: little sailboats drifting slowly round, rocking; now and then a fish leaps
@@ -6737,7 +6628,7 @@ function pickAt(cx, cy) {
   ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const hits = ray.intersectObjects(
-    [...baseTaps, ...sets.flatMap(s => s.taps), ...sets.flatMap(s => s.ground), ...seaRows.map(r => r.m)],
+    [...baseTaps, ...sets.flatMap(s => s.taps), ...sets.flatMap(s => s.ground)],
     false
   );
   // a figure is a rectangle of card with a cutout on it: only the cutout (and a finger's width round it) takes the tap
@@ -7365,83 +7256,6 @@ function bake(root) {
   }
   root.add(out);
   baked.ms = performance.now() - t0;
-  return out;
-}
-/** the sea rows rock, each its own way, so they cannot be glued like the rest. Instead all rows become one mesh in which
- *  every corner remembers its colour and which row it belongs to (aK), and the graphics chip does the rocking from the clock (uTick) */
-const seaTick = { value: 0 },
-  seaMats = new Map();
-function bakeSea(rows, root, turned = false) {
-  const lots = new Map(),
-    v = new THREE.Vector3();
-  root.updateMatrixWorld(true);
-  for (const r of rows) {
-    const o = r.m,
-      P = o.geometry.attributes.position,
-      N = o.geometry.attributes.normal,
-      U = o.geometry.attributes.uv;
-    for (const gr of o.geometry.groups) {
-      const m0 = o.material[gr.materialIndex],
-        m = sheetOf(m0);
-      let lot = null;
-      for (let i = gr.start, e = Math.min(P.count, gr.start + gr.count); i < e; i++) {
-        v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
-        if ((i - gr.start) % 3 === 0) {
-          const key =
-            m.uuid +
-            '|' +
-            Math.floor(v.x / (turned ? 22 : 44)) +
-            '|' +
-            Math.floor((turned ? v.z : r.z) / (turned ? 44 : 22));
-          lot = lots.get(key);
-          if (!lot) lots.set(key, (lot = { m, p: [], n: [], u: [], k: [], c: [] }));
-        } // every triangle goes to the piece of sea its first corner lies in
-        lot.p.push(v.x - (o.position.x - r.base), v.y, v.z); // glued at rest; the rocking is added again on the chip
-        if (turned) lot.n.push(N.getZ(i), N.getY(i), -N.getX(i));
-        else lot.n.push(N.getX(i), N.getY(i), N.getZ(i));
-        lot.u.push(U.getX(i), U.getY(i));
-        lot.k.push(r.k);
-        lot.c.push(m0.color.r, m0.color.g, m0.color.b);
-      }
-    }
-    o.visible = false;
-  }
-  const out = new THREE.Group();
-  out.userData.live = true;
-  out.name = 'sea';
-  for (const lot of lots.values()) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(lot.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(lot.n, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(lot.u, 2));
-    g.setAttribute('aK', new THREE.Float32BufferAttribute(lot.k, 1));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(lot.c, 3));
-    const way = turned ? 1 : 0;
-    let mat = seaMats.get(lot.m.uuid + way); // made once and kept: every set has a sea
-    if (!mat) {
-      seaMats.set(lot.m.uuid + way, (mat = lot.m.clone()));
-      mat.onBeforeCompile = sh => {
-        sh.uniforms.uTick = seaTick;
-        sh.uniforms.uLow = seaLow[way];
-        sh.vertexShader =
-          'attribute float aK; uniform float uTick; uniform float uLow;\n' +
-          sh.vertexShader.replace(
-            '#include <begin_vertex>',
-            '#include <begin_vertex>\n transformed.' +
-              (turned ? 'z' : 'x') +
-              ' += sin(uTick * .05 + aK * 1.7) * .12; transformed.y -= uLow * .66;'
-          );
-      };
-      mat.customProgramCacheKey = () => 'sea' + way;
-    }
-    const m = new THREE.Mesh(g, mat);
-    m.receiveShadow = true;
-    m.frustumCulled = false;
-    out.add(m);
-    g.computeBoundingBox();
-    seaChunks.push({ m, way, box: g.boundingBox.clone().expandByScalar(0.6) });
-  }
-  root.add(out);
   return out;
 }
 bake(theatre);
@@ -9399,8 +9213,7 @@ function frame(now) {
   }
   // the sea rows rock gently, each its own way
   if (stepped) {
-    if (seaBaked) seaTick.value = tick;
-    else for (const r of seaRows) r.m.position.x = r.base + Math.sin(tick * 0.05 + r.k * 1.7) * 0.12;
+    sea?.tick(tick);
   }
 
   // day and evening: the sun is pulled up out of view and the moon let down on its thread
@@ -9743,7 +9556,7 @@ function frame(now) {
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     camYaw = Math.atan2(camPos.x - camLook.x, camPos.z - camLook.z);
-    seaFacing(camYaw);
+    sea?.face(camYaw, camLook.x, camLook.z);
     if (shadowFollow) {
       // the shadow sheet goes where the camera looks, in whole stitches of its own weave, so shadows never crawl
       const d = sunDir.copy(sun3).normalize(),
@@ -9839,7 +9652,7 @@ function drawStage() {
         s.wasSunk = !!s.sunk;
       }
     }
-    for (const c of seaChunks) c.m.visible = seaLow[c.way].value < 0.99 && view.intersectsBox(c.box);
+    sea?.see(eye);
   }
   if (POST) {
     renderer.setRenderTarget(rt);
@@ -10505,6 +10318,9 @@ window.__p = {
   dbg: {
     get set() {
       return set;
+    },
+    get sea() {
+      return sea;
     },
     girl: () => girl,
     sets: () => sets,
