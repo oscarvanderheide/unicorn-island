@@ -1,9 +1,9 @@
-// A drift of beach balls on the bathing bay, and a floating ring. Swimming into them sends them apart; they bump into each
-// other, roll, bob, and after a while drift back together. A tap: the ball hops away. A ball that ends up in the ring: a
-// splash and a little fanfare, and the ball pops up and goes back to the others. Nothing is counted.
-// `o`: { top (the water's top), home [x, z] (the drift's middle), ring [x, z], room(x, z) (how far inside the bay, the set's
+// A drift of beach balls on the bathing bay, and an upright hoop. Swimming into them sends them apart; they bump into each
+// other, roll, bob, and after a while drift back together. A tap: the ball hops away. A ball that goes through the hoop: a
+// splash and a little fanfare, and the ball pops up. Nothing is counted.
+// `o`: { top (the water's top), home [x, z] (the drift's middle), hoop [x, z], room(x, z) (how far inside the bay, the set's
 // measure; below 0 outside), shoves() (figures that push, the world's measure), splash, ripple (the world's measure) }
-import { paper, rng, slab } from './kit.js';
+import { THREE, paper, rng, slab } from './kit.js';
 import { E, piece } from './cut.js';
 
 const R = 0.23,
@@ -12,7 +12,7 @@ const R = 0.23,
   COLOURS = ['#e8584f', '#f5c542', '#5aa9b8', '#ef8fb0', '#8bc06a', '#f08a3c'];
 
 // a beach ball cut flat: a cream disc, three curved gores of one colour, a button in the middle
-const drawBall = col => g => {
+export const drawBall = col => g => {
   piece(g, '#fbf5ea', E(32, 32, 28, 28));
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2;
@@ -53,7 +53,7 @@ export function beachBalls(S, o) {
     f.noAside = true;
     f.sink = -f.H / 2;
     f.mesh.position.y = -f.H / 2;
-    const b = { f, home, x: home[0], z: home[1], vx: 0, vz: 0, y: 0, vy: 0, calm: 0, ph: rand() * 6, roll: rand() * 6 };
+    const b = { f, home, x: home[0], z: home[1], was: home[1], vx: 0, vz: 0, y: 0, vy: 0, calm: 0, ph: rand() * 6, roll: rand() * 6 };
     f.onTap = () => {
       const dx = b.x + ox - girl.x,
         dz = b.z + oz - girl.z,
@@ -66,18 +66,36 @@ export function beachBalls(S, o) {
     };
     return b;
   });
-  // the ring to herd them into: eight flat strips of card in two colours, lying round a patch of water
-  for (let i = 0; i < 8; i++) {
-    const arc = (r, k) => {
-        const t = ((i + k / 4) / 8) * Math.PI * 2;
-        return [o.ring[0] + Math.cos(t) * r, o.ring[1] + Math.sin(t) * r];
-      },
-      pts = [0, 1, 2, 3, 4].map(k => arc(0.69, k)).concat([4, 3, 2, 1, 0].map(k => arc(0.52, k))),
-      mat = paper(i % 2 ? '#fcf8f1' : '#e2803e'),
-      seg = slab(pts, o.top + 0.05, 0.03, mat, mat);
-    seg.userData.walkIn = true;
-    S.root.add(seg);
+  // an upright hoop standing in the water, two colours, on a float at either side: a ball through it gets the fanfare (and
+  // the seals leap through it). She can swim through
+  const [hx, hz] = o.hoop,
+    hoop = new THREE.Group();
+  hoop.userData.walkIn = true;
+  hoop.position.set(hx, o.top + 0.62, hz);
+  for (let i = 0; i < 10; i++) {
+    const m = new THREE.Mesh(
+      new THREE.RingGeometry(0.66, 0.84, 3, 1, (i / 10) * Math.PI * 2, Math.PI / 5),
+      paper(i % 2 ? '#fcf8f1' : '#e2803e', { extra: { side: THREE.DoubleSide } })
+    );
+    m.castShadow = true;
+    hoop.add(m);
   }
+  for (const s of [-1, 1]) {
+    const float = slab(
+      [
+        [s * 0.55 - 0.16, -0.14],
+        [s * 0.55 + 0.16, -0.14],
+        [s * 0.55 + 0.16, 0.14],
+        [s * 0.55 - 0.16, 0.14]
+      ],
+      -0.54,
+      0.12,
+      paper('#5aa9b8'),
+      paper('#468b99')
+    );
+    hoop.add(float);
+  }
+  S.root.add(hoop);
   let scored = 0,
     knockAt = 0,
     clock = 0;
@@ -89,7 +107,7 @@ export function beachBalls(S, o) {
   return {
     /** (for tests: one ball tossed over the ring) */
     drop() {
-      Object.assign(balls[0], { x: o.ring[0], z: o.ring[1], vx: 0, vz: 0, y: 0.6, vy: 0 });
+      Object.assign(balls[0], { x: hx, z: hz + 0.5, was: hz + 0.5, vx: 0, vz: -2, y: 0, vy: 0 });
     },
     state: () => ({ scored, at: balls.map(b => [+(b.x + ox).toFixed(2), +(b.z + oz).toFixed(2)]) }),
     step(dt) {
@@ -151,17 +169,14 @@ export function beachBalls(S, o) {
             o.ripple(b.x + ox, b.z + oz);
           }
         }
-        // into the ring
-        if (b.y === 0 && Math.hypot(b.x - o.ring[0], b.z - o.ring[1]) < 0.48 && sp < 2.6) {
+        // through the hoop, either way
+        const through = (b.was - hz) * (b.z - hz) < 0 && Math.abs(b.x - hx) < 0.6 && b.y < 0.9;
+        b.was = b.z;
+        if (through) {
           scored++;
           sfx.giggle();
           o.splash(b.x + ox, b.z + oz, 18, 2.8, 0.3);
           S.confetti(b.x + ox, o.top + 0.6, b.z + oz, COLOURS, 20, undefined, 2.4);
-          const dx = b.home[0] - b.x,
-            dz = b.home[1] - b.z,
-            d = Math.hypot(dx, dz) || 1;
-          b.vx = (dx / d) * 2.8;
-          b.vz = (dz / d) * 2.8;
           b.vy = 4.2;
           b.calm = 6;
         }

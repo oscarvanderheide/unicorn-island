@@ -629,10 +629,13 @@ function drawSnorkelaar(g, f) {
 // fluffy and round, big dark eyes, a black nose. 0 floats, its head up; 1 rolls over and claps its flippers; 2 dives: only
 // its back flippers up out of the water
 function drawZeehondje(g, f) {
-  const c = '#F4F1EA',
-    c2 = '#DCD8CF',
+  // (slate grey: pale ones were lost against the water. Frames 3 and 4: the first two on dry rock, no ripple round them)
+  const c = '#8F98A6',
+    c2 = '#747D8D',
     WL = 116,
-    cx = 90;
+    cx = 90,
+    dry = f >= 3;
+  if (dry) f -= 3;
   if (f === 2) {
     // diving: the back flippers, a splash
     ripple(g, cx, WL + 2, 44);
@@ -667,7 +670,7 @@ function drawZeehondje(g, f) {
     ]);
     return;
   }
-  ripple(g, cx, WL + 2, 64);
+  if (!dry) ripple(g, cx, WL + 2, 64);
   if (f === 1) {
     // on its back: the round belly up, the flippers up together, its head back to the right
     piece(
@@ -1202,6 +1205,6 @@ export const CARDS4 = {
     size: 0.92,
     does: ['look', 'face in', 'blow', 'under', 'hand up']
   },
-  zeehondje: { w: 196, h: 132, draw: drawZeehondje, frames: 3, size: 0.66, does: ['float', 'clap', 'dive'] },
+  zeehondje: { w: 196, h: 132, draw: drawZeehondje, frames: 5, size: 0.66, does: ['float', 'clap', 'dive', 'on a rock', 'claps on a rock'] },
   badeend: { w: 290, h: 206, draw: drawBadeend, frames: 2, size: 1.0, thing: true, does: ['float', 'squeak'] }
 };

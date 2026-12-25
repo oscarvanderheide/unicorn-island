@@ -45,18 +45,17 @@ export default async function (t) {
   }
   if (!only || only === 'seals') {
     await open();
-    await put(-4.4, 12.4, 3000); await t.ev(`__p.tap('zeehondje')`);
-    ok(await until(`__p.toy('zeehondentocht').going === true`, 4), 'a tap from the water: the pup sets off');
-    // she follows it
-    let seen = 0;
-    for (let i = 0; i < 200; i++) {
-      const s = await t.ev(`__p.toy('zeehondentocht')`);
-      if (!s.going) break;
-      if (s.with > seen) { seen = s.with; await t.sleep(900); await t.shot(`tmp-shots/fun-seals${seen}.png`); }
-      await t.ev(`__p.walkTo(${s.pup[0] - 0.7}, ${s.pup[1] + 0.5})`); await t.sleep(600);
-    }
-    const s = await t.ev(`__p.toy('zeehondentocht')`);
-    ok(!s.going && seen === 2, 'round the bay with three seals, and home again ' + JSON.stringify(s));
+    await put(9.3, 13.0, 3000); await t.shot('tmp-shots/fun-rock.png');
+    await t.ev(`__p.tap('zeehondje')`);
+    ok(await until(`__p.toy('zeehondje').mode === 'toss'`, 14), 'a tap: she swims over, a seal tosses the ball');
+    await t.sleep(200); await t.shot('tmp-shots/fun-toss.png');
+    await t.ev(`window.__b = setInterval(() => { const s = __p.toy('zeehondje'); if (s.mode === 'toss' && s.t > 0.7) __p.toyDo('zeehondje', 'tap'); }, 15)`);
+    ok(await until(`__p.toy('zeehondje').mode === 'back'`, 6), 'she heads it back'); await t.sleep(200); await t.shot('tmp-shots/fun-head.png');
+    ok(await until(`__p.toy('zeehondje').mode === 'leap'`, 30), 'six passes, then the hoop'); await t.ev('clearInterval(window.__b)'); await t.sleep(600); await t.shot('tmp-shots/fun-leap.png');
+    ok(await until(`__p.toy('zeehondje').mode === 'follow'`, 8), 'they follow her');
+    await t.ev(`__p.keys(['a'])`); await t.sleep(1800); await t.ev(`__p.keys([])`); await t.sleep(500); await t.shot('tmp-shots/fun-follow.png');
+    console.log(JSON.stringify(await t.ev(`__p.toy('zeehondje')`)));
+    ok(await until(`__p.toy('zeehondje').mode === 'rest'`, 30), 'and home onto their rock'); await t.shot('tmp-shots/fun-home.png');
   }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }
