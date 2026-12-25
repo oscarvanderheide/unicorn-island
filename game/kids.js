@@ -589,6 +589,18 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 23, sh + A * 0.72];
       r.handF = [cx + 12, sh + A * 0.86];
     }
+    // tucked up for a somersault off the diving board (divingboard.js): knees to her chest, her arms round her shins
+    if (pose === 'bal') {
+      r.over = true;
+      r.hipN = [cx + 6, o.hem - 12];
+      r.hipF = [cx - 2, o.hem - 14];
+      r.kneeN = [cx + 43, o.hem - 46];
+      r.kneeF = [cx + 34, o.hem - 51];
+      r.footN = [cx + 24, o.hem - 8];
+      r.footF = [cx + 14, o.hem - 12];
+      r.handN = [cx + 37, o.hem - 28];
+      r.handF = [cx + 28, o.hem - 33];
+    }
     if (pose === 'stijf') {
       r.handN = [cx + 82, sh + 13];
       r.handF = [cx + 76, sh + 5];
@@ -2260,15 +2272,22 @@ function kidSide(g, o, R, wear, eyes) {
       g.restore();
     };
   const farLeg = straight(() => {
-    piece(g, sk2, C(...R.hipF, ...R.footF, legR));
+    // (knees drawn up: thigh and shin)
+    if (R.kneeF) {
+      piece(g, sk2, C(...R.hipF, ...R.kneeF, legR));
+      piece(g, sk2, C(...R.kneeF, ...R.footF, legR));
+    } else piece(g, sk2, C(...R.hipF, ...R.footF, legR));
     shoe(g, o.shoe2, R.footF, 12, R.toe || R.kneel, R.turn);
-    if (boy && !R.kneel) shortLeg(g, R.hipF, R.footF, true);
+    if (boy && !R.kneel) shortLeg(g, R.hipF, R.kneeF || R.footF, true);
   });
   const nearLeg = straight(() => {
     if (wear.dress === 'piraat') pegLeg(g, o, R.hipN, R.footN, sk);
-    else piece(g, sk, C(...R.hipN, ...R.footN, legR));
+    else if (R.kneeN) {
+      piece(g, sk, C(...R.hipN, ...R.kneeN, legR));
+      piece(g, sk, C(...R.kneeN, ...R.footN, legR));
+    } else piece(g, sk, C(...R.hipN, ...R.footN, legR));
     if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel, R.turn);
-    if (boy && !R.kneel) shortLeg(g, R.hipN, R.footN, false);
+    if (boy && !R.kneel) shortLeg(g, R.hipN, R.kneeN || R.footN, false);
   });
   if (on) tail(g, cx - 18, o.hem - 14, 1, on);
   if (!R.toe && !R.over) farLeg();

@@ -19,8 +19,13 @@ export default async function (t) {
     ok(await until(`__p.toy('trapje').mode === 'climb'`, 8), 'a tap on the ladder: she climbs'); await t.sleep(700); await t.shot('tmp-shots/fun-climb.png');
     ok(await until(`!__p.info().playing`, 6), 'and stands on the platform'); await t.sleep(1500); await t.shot('tmp-shots/fun-top.png');
     await t.ev(`__p.tap('springplank')`);
-    ok(await until(`__p.toy('springplank').mode === 'bounce'`, 12), 'a tap on the board: she walks out'); await t.sleep(700); await t.shot('tmp-shots/fun-bounce.png');
-    ok(await until(`__p.toy('springplank').mode === 'fly'`, 6), 'she jumps'); await t.sleep(700); await t.shot('tmp-shots/fun-fly.png');
+    ok(await until(`__p.toy('springplank').mode === 'walk'`, 8), 'a tap on the board: she walks out'); await t.sleep(250); const seenFrames = new Set();
+    for (let i = 0; i < 6; i++) { seenFrames.add(JSON.stringify(await t.ev(`[__p.toy('springplank').walking, __p.toy('springplank').frame]`))); await t.sleep(60); }
+    ok(seenFrames.size > 2, 'and walks, step by step ' + [...seenFrames].join(' ')); await t.shot('tmp-shots/fun-walk1.png'); await t.sleep(120); await t.shot('tmp-shots/fun-walk2.png');
+    // tap as her feet meet the board: higher every time
+    await t.ev(`window.__b = setInterval(() => { const s = __p.toy('springplank'); if (s.mode === 'bounce' && s.beat > 0.7) __p.toyDo('springplank', 'tap'); }, 15)`);
+    ok(await until(`__p.toy('springplank').power === 2`, 8), 'two taps in time: she bounces higher'); await t.shot('tmp-shots/fun-bounce.png');
+    ok(await until(`__p.toy('springplank').mode === 'fly'`, 6), 'the third: she jumps'); await t.ev('clearInterval(window.__b)'); await t.sleep(250); await t.shot('tmp-shots/fun-fly.png'); await t.sleep(250); await t.shot('tmp-shots/fun-fly2.png');
     ok(await until(`__p.toy('springplank').mode === 'in'`, 6), 'splash'); await t.sleep(500); await t.shot('tmp-shots/fun-splash.png');
     ok(await until(`!__p.info().playing`, 8), 'the toy lets go of her');
     // from the dry sand, from the shallows beside the jetty, and from the water east of the board

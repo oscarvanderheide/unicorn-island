@@ -8829,7 +8829,8 @@ function frame(now) {
   stepWater(dt);
   stepWind(dt, stepped);
   stepTune(dt);
-  girl.walking = false;
+  // (a toy that walks her itself, out along the diving board, says so: else she glides)
+  girl.walking = !!(playing && playing.walks);
   if (il > 0) {
     // (at double pace, or on slow frames in a test at three times the speed, one step can be longer than what is left to the
     // spot she walks to: no further than that, or she goes to and fro over it)

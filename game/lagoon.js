@@ -812,7 +812,7 @@ export function lagoon(S, { y, sand, x0 }) {
         })
       },
       vlot: { toy: float.toy, state: float.state },
-      springplank: { toy: plank.toy, state: plank.state },
+      springplank: { toy: plank.toy, state: plank.state, tap: plank.tap },
       trapje: { state: plank.state },
       strandballen: { state: balls.state, drop: balls.drop },
       zeehondentocht: { state: tour.state },

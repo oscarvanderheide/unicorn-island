@@ -2,12 +2,13 @@
 // to a high platform on red and white posts with a pennant and a life ring, and a springboard sticks out from its side over
 // the open water. A ladder hangs from the platform's end down into the water, on the side the camera sees. The whole thing is
 // turned on the diagonal, so from the camera each part shows its top and one side.
-//   a tap on the board   she goes there (up the ladder when she is swimming, else along the jetty), walks out, bounces twice
-//                        and jumps in a high arc, head over heels, slowly at the top; for that the camera comes down low and
-//                        close and the film bars slide in. Her unicorn jumps in after her
+//   a tap on the board   she goes there (up the ladder when she is swimming, else along the jetty) and walks out to its tip,
+//                        where she bounces; the camera comes down low and close and the film bars slide in. A tap as her
+//                        feet meet the board sends her higher; the third good one (or seven bounces) launches her, tucked
+//                        up, head over heels (twice from high up), slowly at the top. Her unicorn jumps in after her
 //   a tap on the ladder  she climbs up and stands on the platform, to look or walk about
 // The board rests on its stand: it only bends while she is on it.
-import { THREE, paper } from './kit.js';
+import { THREE, paper, clamp } from './kit.js';
 
 const WOOD = '#c9a878',
   POST = '#8d6a48',
@@ -175,16 +176,21 @@ export function divingBoard(S, o) {
 
   /* ---------------- the jump ---------------- */
   const STAND = along(LEN - 0.4), // (where she stands to bounce)
-    FLY = 1.25,
+    UPS = [0.25, 0.55, 0.95, 1.4], // (how high a bounce goes: one step up for each tap in time)
+    BOUNCES = 7, // (after so many she jumps however high she is: nothing is asked of her)
     LAND = along(LEN + 1.4),
     LADDER = P(0, PL1 + 0.4), // (in the water at the ladder's foot)
     UP = P(0, PL1 - 0.3), // (on the platform, at its top)
-    CLIMB = 1.3;
+    CLIMB = 3;
   let mode = null,
     t = 0,
     dip = 0, // (how far the board is bent down, radians)
     jumps = 0,
     boings = 0,
+    power = 0, // (how high she bounces, an index of UPS)
+    armed = false, // (tapped in time: the next bounce is higher)
+    air = 1.25, // (how long the big jump takes)
+    saved = null, // (her card's middle and foot, while she turns about her middle)
     then = null, // (after the ladder: 'jump', or she just stands)
     from = [0, 0],
     ufrom = [0, 0, 0];
@@ -205,8 +211,39 @@ export function divingBoard(S, o) {
     range: 2.6
   };
   const MID = W([along(LEN + 0.6)[0], along(LEN + 0.6)[1] + 0.5]);
+  /** how long one bounce takes: the higher, the longer */
+  const beat = () => 0.68 + power * 0.12;
+  const tap = () => {
+    if (mode !== 'bounce' || armed) return;
+    const k = t / beat();
+    // (in time: from a little before her feet meet the board to a little after)
+    if (k > 0.2 && k < 0.62) return;
+    armed = true;
+    sfx.note([659, 784, 988, 1175][power]);
+    S.confetti(girl.x, BOARD_Y + 0.1, girl.z + 0.1, ['#fff6d0', '#f2c65c', '#fcf8f1'], 8, undefined, 1.4);
+  };
+  /** turn about her middle, not her feet, while she somersaults; `false` gives her card back */
+  const middle = on => {
+    if (on && !saved) {
+      saved = [girl.sink, girl.mesh.position.y];
+      const c = girl.H * 0.42;
+      girl.sink = -c;
+      girl.mesh.position.y = -c;
+    } else if (!on && saved) {
+      [girl.sink, girl.mesh.position.y] = saved;
+      saved = null;
+    }
+  };
   const toy = {
+    // (a tap anywhere is for the bounce)
+    touch() {
+      tap();
+      return true;
+    },
     rate: 2.2,
+    get walks() {
+      return mode === 'walk';
+    },
     get cinema() {
       return film();
     },
@@ -215,8 +252,9 @@ export function divingBoard(S, o) {
     },
     look: [0, 0],
     at: () => [girl.x, girl.z],
-    step(dt) {
+    step(dt, inp) {
       dt = Math.min(dt, 0.05); // (a long frame does not throw her across the water)
+      if (inp?.act) tap();
       t += dt;
       toy.look = film() ? MID : [girl.x, girl.z];
       girl.view = 'side';
@@ -224,16 +262,18 @@ export function divingBoard(S, o) {
       if (mode === 'climb') {
         // up the ladder hand over hand, her back to us, and at the top a step onto the planks
         const k = Math.min(1, t / CLIMB),
-          c = Math.min(1, k / 0.82),
+          c0 = Math.min(1, k / 0.82) * RUNGS,
+          // (rung by rung: a reach, a pull, a moment's rest)
+          c = (Math.floor(c0) + Math.min(1, (c0 % 1) / 0.65)) / RUNGS,
           q = Math.max(0, (k - 0.82) / 0.18),
           foot = [LADDER[0] + ox, LADDER[1] + oz],
-          rung = Math.floor(c * RUNGS);
+          rung = Math.floor(c0);
         girl.view = 'back';
         girl.poseName = q ? null : rung % 2 ? 'up' : 'hold';
         girl.x = foot[0] + (UP[0] + ox - foot[0]) * q;
         girl.z = foot[1] + (UP[1] + oz - foot[1]) * q;
         girl.floatY = girl.y = top;
-        girl.lift = Math.max(0.001, (landing - top) * c);
+        girl.lift = Math.max(0.001, (landing - top) * Math.min(1, c));
         if (rung !== Math.floor((Math.min(1, (t - dt) / CLIMB / 0.82)) * RUNGS)) sfx.click();
         if (k >= 1) {
           girl.floatY = undefined;
@@ -248,7 +288,7 @@ export function divingBoard(S, o) {
         }
       } else if (mode === 'walk') {
         // along the board to its tip: it bends a little under her
-        const k = Math.min(1, t / 1.5);
+        const k = Math.min(1, t / 2.2);
         // (first onto the board's own line, then along it: cutting the corner she stepped off the planks into the water)
         const root = W(P(0, bz)),
           a = k < 0.25 ? from : root,
@@ -256,53 +296,68 @@ export function divingBoard(S, o) {
           u = k < 0.25 ? k / 0.25 : (k - 0.25) / 0.75;
         girl.x = a[0] + (b[0] - a[0]) * u;
         girl.z = a[1] + (b[1] - a[1]) * u;
-        girl.walking = k < 1;
+        girl.dirX = b[0] - a[0];
+        girl.dirZ = b[1] - a[1];
         dip = 0.05 * Math.max(0, (k - 0.3) / 0.7);
         if (k >= 1) {
           mode = 'bounce';
           t = 0;
-          girl.walking = false;
           boings = 0;
+          power = 0;
+          armed = false;
         }
       } else if (mode === 'bounce') {
-        // two bounces, the second higher: down on the board, up in the air, down again
-        const T = 0.55,
-          n = Math.floor(t / T),
-          k = (t % T) / T,
+        // up and down on the tip. Tapped in time, the next one is higher; high enough, it throws her off
+        const T = beat(),
+          k = Math.min(1, t / T),
           up = Math.sin(k * Math.PI);
-        if (n > boings && n <= 2) {
-          boings = n;
+        girl.lift = Math.max(0.001, up * UPS[power]);
+        girl.poseName = up > 0.55 && power ? 'up' : null;
+        // (her feet on it, the board gives: the harder she comes down the more)
+        dip = 0.04 + (1 - Math.min(1, up * 2.5)) * (0.05 + power * 0.025 + (armed ? 0.02 : 0));
+        if (t >= T) {
+          t -= T;
+          boings++;
           sfx.boing();
-        }
-        girl.lift = up * (n ? 0.5 : 0.25);
-        dip = 0.05 + (1 - up) * 0.04;
-        if (n >= 2) {
-          mode = 'fly';
-          t = 0;
-          sfx.boing();
-          sfx.whoosh();
-          dip = 0.14; // (the board gives its last push)
-          girl.lift = 0.001;
-          from = [girl.x, girl.z];
+          if (armed) {
+            armed = false;
+            power++;
+          }
+          if (power >= UPS.length - 1 || boings >= BOUNCES) {
+            mode = 'fly';
+            t = 0;
+            air = 1.15 + power * 0.15;
+            sfx.whoosh();
+            dip = 0.14 + power * 0.02; // (the board gives its last push)
+            girl.lift = 0.001;
+            girl.poseName = 'up';
+            from = [girl.x, girl.z];
+            middle(true);
+          }
         }
       } else if (mode === 'fly') {
         // (at the top of the arc time goes slowly: a moment to see her hang there, upside down)
-        const u0 = t / FLY;
-        if (u0 > 0.3 && u0 < 0.62) t -= dt * 0.6;
-        const k = Math.min(1, t / FLY);
+        const u0 = t / air;
+        if (u0 > 0.34 && u0 < 0.6) t -= dt * 0.55;
+        const k = Math.min(1, t / air),
+          turns = power >= 2 ? 2 : 1,
+          // (she turns while she is rolled up, and comes out of it for the water)
+          r = clamp((k - 0.1) / 0.7, 0, 1);
         girl.x = from[0] + (LAND[0] + ox - from[0]) * k;
         girl.z = from[1] + (LAND[1] + oz - from[1]) * k;
-        // up in a high arc and down into the water, turning once over
         // Carry the baseline with her across the drop from the raised tip to the water.
         girl.floatY = girl.y = BOARD_Y + (top - BOARD_Y) * k;
-        girl.lift = Math.sin(k * Math.PI) * 1.35;
-        girl.lean = k < 0.85 ? (-k / 0.85) * Math.PI * 2 * girl.face : 0;
+        girl.lift = Math.sin(k * Math.PI) * (0.9 + power * 0.3);
+        girl.poseName = k > 0.12 && k < 0.78 ? 'bal' : 'up';
+        girl.lean = -r * r * (3 - 2 * r) * turns * Math.PI * 2 * girl.face;
         dip = Math.max(0, 0.14 * (1 - t / 0.25) * Math.cos(t * 30)); // (the board springs back and shivers)
         if (k >= 1) {
+          middle(false);
           girl.floatY = undefined;
+          girl.poseName = null;
           jumps++;
           sfx.splash();
-          o.splash(girl.x, girl.z, 34, 4, 0.3);
+          o.splash(girl.x, girl.z, 20 + power * 8, 3 + power * 0.5, 0.3);
           setTimeout(() => sfx.splash(), 140);
           o.ripple(girl.x, girl.z);
           mode = 'in';
@@ -319,9 +374,12 @@ export function divingBoard(S, o) {
           k = Math.min(1, t / 0.9);
         u.x = ufrom[0] + (girl.x + 0.8 - ufrom[0]) * k;
         u.z = ufrom[1] + (girl.z + 0.15 - ufrom[1]) * k;
-        u.lift = Math.max(0.001, ufrom[2] + 0.1 + (top - ufrom[2]) * k + Math.sin(k * Math.PI) * 0.8 - (u.y ?? deck));
+        // (its own baseline all the way, so that the planks it passes over do not snatch it up)
+        u.floatY = u.y = ufrom[2] + (top - ufrom[2]) * k;
+        u.lift = Math.max(0.001, Math.sin(k * Math.PI) * 0.9);
         if (k >= 1) {
           u.lift = 0;
+          u.floatY = undefined;
           if (!u.splashed) {
             u.splashed = true;
             sfx.splash();
@@ -373,13 +431,16 @@ export function divingBoard(S, o) {
     tip: TIP,
     /** where she stands on the platform, by the board's foot */
     platform: P(0, bz),
-    state: () => ({ mode, jumps, dip, at: [girl.x, girl.z], tip: TIP }),
+    state: () => ({ mode, walking: !!girl.walking, frame: girl.frame, jumps, dip, power, boings, beat: mode === 'bounce' ? t / beat() : null, at: [girl.x, girl.z], tip: TIP }),
+    tap,
     go,
     ladder: LADDER,
     step(dt) {
       // (stopped from outside, she is no longer on the board)
       if (mode && S.playing() !== toy) {
         if (mode === 'fly' || mode === 'climb') girl.floatY = undefined;
+        middle(false);
+        if (mode === 'in') S.uni.floatY = undefined;
         mode = null;
         girl.lean = 0;
       }

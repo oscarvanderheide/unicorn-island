@@ -49,7 +49,8 @@ Later, when the witch has asked for it:
 
 - **Swimming:** the crawl (her body lies along the water, half under, her head up; both sisters in to their shoulders), the raft that tips, the big duck, the child in the ring to tow along.
 - **The diving tower** at the quiet west end: a ladder up from the water, the jetty from the sand, a springboard into the
-  open middle. The jump is a little film, slow at the top.
+  open middle. She bounces on its tip, a little film: a tap as her feet meet the board sends her higher, the third good one
+  (or seven bounces) launches her tucked up and head over heels, slowly at the top.
 - **Beach balls** drifting in the middle: they part as she swims in, hop from a tap and drift back together. One herded
   into the floating ring gets a fanfare. Nothing is counted.
 - **Following the seals:** a tap on the pup from the water and it leads her round the bay; two more fall in behind.
