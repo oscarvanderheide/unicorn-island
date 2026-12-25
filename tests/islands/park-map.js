@@ -169,7 +169,10 @@ pics.loop = () => {
 };
 /* ---- the fair as three places: the square, the workshop behind its fronts, the water garden over the bridge ---- */
 pics.areas = () => {
-  K.scene(960, 640); const g = G(); g.fillStyle = '#7fb4d0'; g.fillRect(0, 0, 960, 640); g.fillStyle = 'rgba(255,255,255,.28)'; const r = rng(4); for (let i = 0; i < 60; i++) g.fillRect(r() * 960, r() * 640, 16 + r() * 18, 2);
+  K.scene(960, 640); const g = G();
+  // ?mirror: as it is built, the garden and the jetty in the west, where the boat comes from
+  const mirror = new URLSearchParams(location.search).has('mirror'); if (mirror) { g.save(); g.translate(960, 0); g.scale(-1, 1); }
+  g.fillStyle = '#7fb4d0'; g.fillRect(0, 0, 960, 640); g.fillStyle = 'rgba(255,255,255,.28)'; const r = rng(4); for (let i = 0; i < 60; i++) g.fillRect(r() * 960, r() * 640, 16 + r() * 18, 2);
   const shore = S([[36, 260], [90, 140], [300, 104], [640, 104], [840, 140], [914, 270], [912, 440], [880, 560], [860, 700], [100, 700], [70, 560], [36, 420]]); flat('#a9d3e2', shore, { lift: 0, edge: 16, ecol: '#a9d3e2' }); ground('#f0dcb4', '#c9a878', shore, 9);
   // three grounds: boards, paving, grass with water
   flat('#d9b98f', S([[84, 252], [180, 226], [318, 232], [322, 380], [318, 528], [180, 532], [90, 526], [72, 400]]), { edge: 1.2, lift: 0.5 }); g.save(); g.strokeStyle = 'rgba(120,80,50,.22)'; g.lineWidth = 1.6; for (let y = 258; y < 526; y += 17) { g.beginPath(); g.moveTo(92, y); g.lineTo(310, y); g.stroke(); } g.restore();
@@ -201,7 +204,8 @@ pics.areas = () => {
   // wall and doors
   flat('#c4b59e', S([[36, 566], [70, 540], [300, 548], [470, 548], [640, 548], [870, 540], [914, 566], [890, 606], [470, 616], [60, 606]]), { edge: 1.2 }); for (let i = 0; i < 32; i++) if (Math.abs(76 + i * 25 - 470) > 60) flat('#b3a48e', R(68 + i * 25, 562 + (i % 2) * 16, 18, 10, 3), { lift: 0.2 }); for (const k of [-1, 1]) flat(k < 0 ? '#7f97a0' : '#8ba4ac', P([[470, 528], [470 + k * 40, 533], [470 + k * 40, 612], [470, 612]]), { edge: 1.6 }); flat('#fff6df', z => { z.moveTo(476, 612); z.arc(483, 600, 7, Math.PI, 0); z.lineTo(490, 612); }, { lift: 0 }); rail(g, frontR);
   for (let i = 0; i < 15; i++) tree(60 + i * 62, 644, 32, i); put(kid('anna'), 470, 520, 34, { sh: 0.4 });
-  const big = (t, name, x, y) => { g.font = '700 16px Georgia,serif'; const w = g.measureText(name).width + 46; flat('#fffaf0', R(x - w / 2, y - 15, w, 30, 15), { lift: 1 }); flat('#ef6f8e', E(x - w / 2 + 16, y, 12, 12), { lift: 0 }); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(t, x - w / 2 + 16, y + 1); g.fillStyle = '#4b3d4d'; g.textAlign = 'left'; g.fillText(name, x - w / 2 + 34, y + 1); };
+  if (mirror) g.restore();
+  const big = (t, name, x0, y) => { const x = mirror ? 960 - x0 : x0; g.font = '700 16px Georgia,serif'; const w = g.measureText(name).width + 46; flat('#fffaf0', R(x - w / 2, y - 15, w, 30, 15), { lift: 1 }); flat('#ef6f8e', E(x - w / 2 + 16, y, 12, 12), { lift: 0 }); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(t, x - w / 2 + 16, y + 1); g.fillStyle = '#4b3d4d'; g.textAlign = 'left'; g.fillText(name, x - w / 2 + 34, y + 1); };
   big('1', 'the square', 470, 356); big('2', 'the workshop', 186, 324); big('3', 'the water garden', 770, 516); finish(0.14);
 };
 const n = new URLSearchParams(location.search).get('pic') || 'who';
