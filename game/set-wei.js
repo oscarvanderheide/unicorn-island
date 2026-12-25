@@ -31,7 +31,6 @@ import { ploughed } from './turnipfield.js';
 import { cornProp } from './cornprop.js';
 import { trampoline } from './trampoline.js';
 import { tumbleBar } from './tumblebar.js';
-import { vault } from './vault.js';
 import {
   THREE,
   rng,
@@ -1147,7 +1146,8 @@ export default {
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
     const bars = tumbleBar(S, BARS[0], G(...BARS), BARS[1]);
     const VAULT = [29.1, 10.4],
-      bok = vault(S, VAULT[0], G(...VAULT), VAULT[1]); // in front of the football (vault.js)
+      // (off the lawn while it is made anew)
+      bok = { step() {}, state: () => ({}) };
     const // the balloon beside the trampoline, on the farm's south lawn, by the shore so it hides nobody behind it (Oscar,
       // 2026-12-22: "the hot air balloon should go to the area where the trampoline is"; it stood by the tarn)
       BALLOON = [17.0, 9.6],
