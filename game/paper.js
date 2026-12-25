@@ -463,7 +463,13 @@ let shot = SHOT0,
   nudge = false; // (nudge: for this frame, the sky button wiggles to be noticed)   // (lens: a set's wish for this frame only, S.lens: say a deeper sharp part while something far off matters)
 const cam = { ...SHOT0, far: 0 }; // (far: how much of its distance is `dist`, 0 to 1)   // what the camera is doing right now: on its way to `shot`
 const inZone = (s, x, z, pad = 0) =>
-  !s.zone || (x > s.zone[0] - pad && x < s.zone[2] + pad && z > s.zone[1] - pad && z < s.zone[3] + pad);
+  !s.zone ||
+  // (`when`: a shot that is there only part of the story)
+  ((!s.when || s.when()) &&
+    x > s.zone[0] - pad &&
+    x < s.zone[2] + pad &&
+    z > s.zone[1] - pad &&
+    z < s.zone[3] + pad);
 function shotFor(x, z) {
   // (off the paths, in among the trees of a wood (a floor marked `wild`: the forest once it is awake), a room's camera
   // keeps her a good way past its zone, so a step in among the trees does not swing the picture away and back)
@@ -786,6 +792,8 @@ function seaFacing(yaw) {
    out in an arc with a splash; gulls glide in wide circles; and once in a while, far out, a whale's back rises and it
    blows a spout. Seen from the boat, the zipline, the telescope, and above all from her flying unicorn */
 const seaLife = { boats: [], fish: [], gulls: [], whale: null, figs: null };
+// the water by the beach's rowing boat, from behind it to the camera before it: a sailing boat there hides the sisters
+const inBoatPicture = (x, z) => Math.abs(x - 87.5) < 16 && z > 26 && z < 60;
 function buildSeaLife(land, x0, x1, z0, z1) {
   // (close enough to the islands to be seen from them: between `far` and far + 9 steps from the nearest shore)
   const R = rng(915),
@@ -883,6 +891,12 @@ function buildSeaLife(land, x0, x1, z0, z1) {
     seaLife.figs.whale.g.visible = false;
     seaLife.whale = c ? { f: seaLife.figs.whale, x: c[0], z: c[1], t: -6 } : null;
   }
+  // (last, so nothing else changes place)
+  for (const b of seaLife.boats)
+    for (let i = 0; i < 60 && inBoatPicture(b.cx, b.cz); i++) {
+      const c = spot(4);
+      if (c) [b.cx, b.cz] = c;
+    }
 }
 function stepSeaLife(dt) {
   for (const b of seaLife.boats) {
@@ -2198,7 +2212,7 @@ function makeFigure(name, spec0) {
 const fig = (name, k) => makeFigure(name, FIGS[k]);
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {
-  return f.kid && /^(sit|ride|lig\d+)$/.test(f.poseName || '')
+  return f.kid && /^(sit|roei|ride|lig\d+)$/.test(f.poseName || '')
     ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
     : 0;
 }
@@ -4695,6 +4709,7 @@ function goHome() {
     delete gear.biscuitOpen;
     delete gear.wingTry;
     delete gear.treasureMap;
+    delete gear.boatTry;
     delete gear.sawMama;
     delete gear.babyFell;
     delete gear.star;
@@ -5005,6 +5020,8 @@ function nextHints() {
   }
   if (!hatched()) return null;
   if (!LOST.starPast(gear, 'seen')) return ['vuurtoren', 'lamp'];
+  // (the boat first: only sitting in it do they find that it has no oar, and then Captain Ko calls)
+  if (!gear.oars && !gear.boatTry && !gear.snorkel && !gear.treasureMap) return ['boot', 'golfster'];
   if (!gear.oars) return gear.snorkel ? ['bellen', 'roeispanen'] : ['ko', 'schat'];
   if (!gear.island) return ['boot', 'golfster'];
   if (!LOST.starPast(gear, 'worn')) return ['ster'];
@@ -7813,8 +7830,12 @@ const STORY_POINTS = [
         { stage: 'baby', gear: { ...T0, star: 'sent' }, at: ['strand', 'light'], seen: ['ei', 'uitgekomen'] }
       ],
       [
+        'The beach: the star seen, the boat without an oar',
+        { stage: 'baby', gear: { ...T0, star: 'seen' }, at: ['strand', 'jetty'], seen: ['ei', 'uitgekomen'] }
+      ],
+      [
         'The beach: the star seen, Captain Ko waves',
-        { stage: 'baby', gear: { ...T0, star: 'seen' }, at: ['strand', 'captain'], seen: ['ei', 'uitgekomen'] }
+        { stage: 'baby', gear: { ...T0, star: 'seen', boatTry: true }, at: ['strand', 'captain'], seen: ['ei', 'uitgekomen'] }
       ],
       [
         'The dive under the pier: the oars',
@@ -9119,7 +9140,7 @@ function frame(now) {
                 ? Math.floor(f.flossClock / STEP) % FLOSS
                 : f.poseName === 'scratch'
                   ? f.scratch || 0
-                  : f.poseName === 'graaf'
+                  : f.poseName === 'graaf' || f.poseName === 'roei'
                     ? f.stroke || 0 // (digging: which drawing, and for how long, is the spade's to say: beach2.js)
                     : 0,
           f.view

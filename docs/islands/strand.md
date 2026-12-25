@@ -24,14 +24,20 @@ Bubble = what is in the thought bubble.
 2. **The fishing jetty, the climb, the ocean.** Up the stair behind the dune, a bit tired at the top. If she stays standing
    a gull shows the way on.
 3. **The lighthouse** calls with its turning light. Up there it is evening and she turns the lamp with her finger, until its light
-   finds the star that fell in the sea. *One bubble over both sisters: "...", the star on the waves, a boat beside the star.*
-4. **The boat has no oar.** *Bubble, she: the oar under the waves.* If she finds the boat before the lighthouse: *the blinking lighthouse.*
-5. **Captain Ko** only jokes at first. After the lighthouse he waves and blows his horn. *Bubbles, Ko: the oar under the waves, then
-   the chest.* He shows his map: a red cross between the parasol and the sandcastle.
+   finds the star that fell in the sea, far out in the south-east where the candy island sleeps. The view from the top looks that
+   way; the rowing boat and the rings are not in it. *One bubble over both sisters: "...", the star on the waves, a boat beside
+   the star.*
+4. **The boat has no oar.** Down again, they walk to the boat themselves. She hops in, sits down and rows with empty hands, harder
+   and harder, before she looks left, right and at her hands. *Bubble, she: an oar.* She climbs out. No sailing boat drifts
+   through this picture. If she finds the boat before the lighthouse: *the blinking lighthouse.*
+5. **Captain Ko** only jokes at first. Once she has tried the boat he blows his horn, waves a sheet with a red cross and lets his
+   cannon bang. No film: she walks back herself, and the picture on the jetty is wide enough to show him all the way.
+   *Bubbles, Ko: the oar under the waves, then the chest.* He shows his map: a red cross between the parasol and the sandcastle.
 6. **Dig for the treasure.** One tap, one hole. The chest holds the snorkel.
 7. **The dive** in the ring of bubbles. A large oyster sleeps on the bottom, a crab napping on its lid. A tap: it
    opens like a mouth, the crab slides off, and there lies the oar. A tap on that and it is hers. With the oar back to the boat. *Bubble, she: the star on the waves.*
-8. **The seven rings.** Once she sits in the boat they come up out of the water. The star floats ahead and is off again each time she comes
+8. **The seven rings.** Once she sits in the boat with the oar they come up out of the water, never before. The last ones lie
+   in a row to the east, so she sails due east into the film. The star floats ahead and is off again each time she comes
    near. After the seventh the sea boils and throws them up: [the candy island](regenboog.md).
 
 Later, when the witch has asked for it:

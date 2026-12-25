@@ -158,7 +158,8 @@ export default async function (t) {
     await t.sleep(1500);
     for (const [g, ...want] of [
       [{ star: 'sent' }, 'vuurtoren', 'lamp'],
-      [{ star: 'seen' }, 'ko', 'schat'],
+      [{ star: 'seen' }, 'boot', 'golfster'],
+      [{ boatTry: true }, 'ko', 'schat'],
       [{ snorkel: true }, 'bellen', 'roeispanen'],
       [{ oars: true }, 'boot', 'golfster'],
       [{ island: true, star: 'worn', feathers: ['papegaai'] }, 'heks', 'vleugeltjes'],

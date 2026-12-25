@@ -34,8 +34,13 @@ const H = 5,
   PORCH = 0.72,
   PW = 0.52,
   PH = 1.62,
-  // which way they look out up there: east over the open sea (0 is east, minus to the north)
-  BASE = -0.19,
+  // which way they look out up there: south-east over the open sea, to where the candy island sleeps (0 is east, plus to
+  // the south). The star lies a little left of the middle of that picture (set-strand.js)
+  BASE = 0.7,
+  // the furthest the lamp's light reaches over the water
+  REACH = 80,
+  // how much longer the look at the star takes than it did when it lay close by: the camera flies out all the way to it
+  LATE = 2,
   // the little house on the gallery, over the stair: half its width, its height, how deep; and where it stands: to the
   // right of the lamp and a little to our side of it
   TW = 0.42,
@@ -500,11 +505,11 @@ export function lighthouse(S, x, y, z) {
     gt = 0,
     gT = 1,
     since = 0;
-  const FOOT = { x: wx, z: wz + front, h: y + 2.4, span: 17, rise: 0.21, yaw: 0, dof: 0.35 },
-    EAST = Math.atan2(-out[0], -out[1]),
+  const FOOT = { x: wx, z: wz + front, h: y + 2.4, span: 17, rise: 0.21, yaw: 0, dof: 0.35, haze: 0 },
+    OUT = Math.atan2(-out[0], -out[1]),
     pic = (right, ahead, h, span, rise, dof = 0) => {
       const [a, b] = P(right, ahead);
-      return { x: a, z: b, h, span, rise, yaw: EAST, dof };
+      return { x: a, z: b, h, span, rise, yaw: OUT, dof, haze: 1 };
     },
     // out over the sea past the lamp: the tower to the right, the open water to the left
     VIEW = pic(-1.9, 4, Y + 0.5, 13, 0.17),
@@ -540,6 +545,8 @@ export function lighthouse(S, x, y, z) {
         ly: cam.h - 0.5,
         yaw: cam.yaw,
         dof: cam.dof,
+        // (clear air: the star lies far out)
+        haze: cam.haze,
         range: 5 + (1 - cam.dof / 0.35) * 25,
         fx: 1,
         fz: 1,
@@ -650,6 +657,7 @@ export function lighthouse(S, x, y, z) {
   const below = () => {
     sfx.hop();
     S.dip(() => {
+      S.shared.boat?.hide(false);
       set('out');
       open = wantOpen = open2 = wantOpen2 = 0;
       lit = 0;
@@ -708,7 +716,7 @@ export function lighthouse(S, x, y, z) {
       // the camera outside, up round the tower in one slow turn, till it looks out over the sea past the lamp; behind the
       // windows they climb, each lights up as they pass, and evening falls
       if (hit(0.02)) {
-        glide(VIEW, 7.6);
+        glide(VIEW, 8.8);
         S.night();
       }
       if (Math.floor(t / 0.3) !== Math.floor(was / 0.3) && t < 5)
@@ -719,6 +727,7 @@ export function lighthouse(S, x, y, z) {
           sfx.note(392 * 2 ** ([0, 4, 7, 12, 16][i] / 12));
         }
       });
+      if (hit(1.5)) S.shared.boat?.hide(true);
       // at the top, behind the doors: her baby first
       if (hit(4.6)) {
         both(f => {
@@ -779,7 +788,7 @@ export function lighthouse(S, x, y, z) {
           d = Math.max(sis() ? -0.35 : -0.65, Math.min(0.45, wrap(a - base)));
         const turn = (base + d - phi) * Math.min(1, dt * 3.2);
         phi += Math.max(-1.5 * dt, Math.min(1.5 * dt, turn));
-        far += (Math.max(9, Math.min(40, Math.hypot(aim[0] - wx, aim[1] - wz))) - far) * Math.min(1, dt * 3.2);
+        far += (Math.max(9, Math.min(REACH, Math.hypot(aim[0] - wx, aim[1] - wz))) - far) * Math.min(1, dt * 3.2);
       }
       const v = Math.abs(phi - p0) / Math.max(dt, 0.001);
       turned += Math.abs(phi - p0);
@@ -802,8 +811,9 @@ export function lighthouse(S, x, y, z) {
           pz = wz + Math.sin(phi) * far,
           on =
             Math.hypot(px - s.x, pz - s.z) < 3.4 ||
-            (Math.abs(wrap(Math.atan2(s.z - wz, s.x - wx) - phi)) < 0.045 &&
-              Math.abs(far - Math.hypot(s.x - wx, s.z - wz)) < 9);
+            // (so far out a finger's breadth is many steps nearer or further: the right way will do)
+            (Math.abs(wrap(Math.atan2(s.z - wz, s.x - wx) - phi)) < 0.06 &&
+              Math.abs(far - Math.hypot(s.x - wx, s.z - wz)) < 30);
         held = on ? held + dt : Math.max(0, held - dt * 2);
         // (not found yet: nothing of it shows but where the light falls. A long while without finding it, and a faint gleam
         // comes and goes on the water)
@@ -847,14 +857,14 @@ export function lighthouse(S, x, y, z) {
       if (withUni()) uni.floatY = uni.y = Y;
       // out over the water to it, and there it bobs and twinkles; and back to them in the same line
       if (hit(0.7)) {
-        const k = 0.86;
-        glide({ ...VIEW, x: wx + (s.x - wx) * k, z: wz + (s.z - wz) * k, h: WATER_Y + 1.5, span: 11.5, rise: 0.2 }, 4);
+        const k = 0.96;
+        glide({ ...VIEW, x: wx + (s.x - wx) * k, z: wz + (s.z - wz) * k, h: WATER_Y + 1.5, span: 11.5, rise: 0.2 }, 5.4);
         wantOpen2 = 0;
       }
-      for (const m of [3.6, 4.7, 5.8]) if (hit(m)) s.twinkle();
-      if (hit(6.9)) glide(THINK, 3.8);
+      for (const m of [5.2, 6.3, 7.4]) if (hit(m)) s.twinkle();
+      if (hit(8.4)) glide(THINK, 5);
       // up comes her sister, to see what it is
-      if (hit(9.4)) {
+      if (hit(9.4 + LATE)) {
         const [a, b] = WITHIN,
           z = sisterCome(S, ME, [a, b]);
         if (z) {
@@ -869,29 +879,29 @@ export function lighthouse(S, x, y, z) {
       const z = sis();
       if (z) {
         z.floatY = z.y = Y;
-        if (walkOut(z, BESIDE, 1.5, dt, t > 9.9) && t < 12.6) z.view = 'back';
+        if (walkOut(z, BESIDE, 1.5, dt, t > 9.9 + LATE) && t < 12.6 + LATE) z.view = 'back';
       }
       // how do they get there? They think, and think ... a boat!
-      if (hit(12.6)) {
+      if (hit(12.6 + LATE)) {
         for (const f of [girl, z]) if (f) f.view = 'front';
         cloud.show(9.6, girl, z || girl);
       }
-      if (t > 12.6) {
-        const idea = t > 12.6 + 10 * TO_THE_STAR.beat;
+      if (t > 12.6 + LATE) {
+        const idea = t > 12.6 + LATE + 10 * TO_THE_STAR.beat;
         for (const f of [girl, z])
           if (f) {
             f.view = 'front';
             f.poseName = idea ? null : 'think';
-            if (hit(12.6 + 14 * TO_THE_STAR.beat)) f.hopV = 2.2;
+            if (hit(12.6 + LATE + 14 * TO_THE_STAR.beat)) f.hopV = 2.2;
           }
-        if (hit(12.6 + 14 * TO_THE_STAR.beat)) sfx.chime();
+        if (hit(12.6 + LATE + 14 * TO_THE_STAR.beat)) sfx.chime();
       }
-      if (withUni() && hit(19.4)) {
+      if (withUni() && hit(19.4 + LATE)) {
         uni.hopV = 2.2;
         sfx.neigh();
       }
-      if (hit(22.2)) glide(VIEW, 3.6);
-      if (t > 22.6) {
+      if (hit(22.2 + LATE)) glide(VIEW, 3.6);
+      if (t > 22.6 + LATE) {
         for (const f of [girl, z]) if (f) f.poseName = null;
         set('lamp');
         idle = 0;

@@ -142,7 +142,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | lifeguard (badmeester) | two enormous eyes in the binoculars; whistles, and hands go up all over the bay | own |
 | sunbather (zonnebader) | a pale book on a pink tummy; shuffles out of her shade, towel and all | own |
 | guitarist, dancers (`beachclub.js`; on the sheet people2.html) | concert, salsa and rumba: they sway to her, laugh, sip | own |
-| captain Ko | horn, hat, telescope, wheel, cannon | own |
+| captain Ko | horn, hat, telescope, wheel, cannon, waving his map | own |
 | father, toddler | dozes until she brings his sock; pours sand and claps for the castle (`beachkit.js`) | own |
 
 ## Candy island (regenboog)

@@ -27,7 +27,7 @@ export default async function (t) {
       ok((await G()).held === 'her', 'off the island and back: the whistle is hers ' + JSON.stringify(await G()));
     }
     if (p === 'hats') {
-      await put(10.4, 1.9);
+      await put(4.7, 2.55);
       for (const n of ['zonnebader', 'schildpad', 'zwemkind', 'drijver', 'snorkelaar']) console.log(n, await t.ev(`__p.likesTry('${n}', 'laars')`));
       await t.sleep(4000); await t.shot('tmp-shots/hat-1.png');
       await t.ev(`__p.tap('zonnebader')`); await t.sleep(1700); await t.shot('tmp-shots/hat-2.png'); await t.sleep(1500); await t.shot('tmp-shots/hat-3.png');
@@ -37,7 +37,7 @@ export default async function (t) {
       await until(`!__p.toy('badmeester').mode`); await put(-8.6, 5.2); await t.ev(`__p.likesTry('zonnebader', 'laars')`); await t.ev(`__p.tap('schildpad')`); await t.sleep(2600); await t.shot('tmp-shots/hat-6.png');
     }
     if (p === 'hats') {
-      await put(10.4, 1.9); await t.sleep(2500); await t.ev(`__p.tap('zonnebader')`); await t.sleep(1700); await t.shot('tmp-shots/hat-7.png'); await t.sleep(1500); await t.shot('tmp-shots/hat-8.png');
+      await put(4.7, 2.55); await t.sleep(2500); await t.ev(`__p.tap('zonnebader')`); await t.sleep(1700); await t.shot('tmp-shots/hat-7.png'); await t.sleep(1500); await t.shot('tmp-shots/hat-8.png');
     }
     if (p === 'music') {
       await put(-8.6, 5.2); await t.ev(`__p.tap('schildpad')`); await until(`__p.toy('schildkrab').mode === 'ride' && !__p.toy('schildpad').mode`);
@@ -50,7 +50,7 @@ export default async function (t) {
       await t.ev(`__p.story('Morning: looking for the egg')`); await t.sleep(2500);
       await put(-8.6, 5.2); await t.sleep(4000); await t.click(...(await t.ev(`__p.point(${W(-7.5, 4.7)}, 0)`.replace(/point\((.*), (.*), 0\)/, 'point($1, -0.15, $2)')))); ok(await until(`__p.toy('schildkrab').mode === 'ride' && !__p.toy('schildpad').mode`), 'the turtle and its captain');
       await put(6.95, 5.67); await t.ev(`__p.tap('badmeester')`); await until(`!__p.toy('badmeester').mode`); await t.ev(`__p.tap('badmeester')`); ok(await until(`__p.toy('snorkelaar').frame === 4`), 'hands up');
-      await put(10.4, 1.9); await t.ev(`__p.tap('zonnebader')`); ok(await until(`__p.toy('zonnebader').frame === 5`), 'the pale book');
+      await put(4.7, 2.55); await t.ev(`__p.tap('zonnebader')`); ok(await until(`__p.toy('zonnebader').frame === 5`), 'the pale book');
     }
   }
 }

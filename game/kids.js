@@ -70,7 +70,7 @@ export const WEAR = {
 };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
  *  'hold' and 'up' walk too when f is a walk drawing, so she can carry something along */
-export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide', 'swim', 'scratch', 'hink'];
+export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide', 'swim', 'scratch', 'hink', 'roei'];
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
  *  Both arms straight and side by side swing to one side, the hips to the other; the arm that crosses her belly is in
  *  front of her, the one out on its own side behind her, and on the next swing they change over */
@@ -399,6 +399,8 @@ export const GRAAF = [
  *  jumpy/jittery"): her arms went from her sides to out before her in one drawing. PLUK drawings lie in between: she bows a
  *  little and reaches down in front of her (at PLUKLOW of the way her hands are at their lowest), then comes up with it into
  *  the pose 'hold'. Which drawing when: paper.js stepArms */
+/** one stroke of rowing with empty hands, the pose 'roei' */
+export const ROEI = 8;
 export const PLUK = 11;
 export const PLUKLOW = 0.35;
 const plukAt = f => {
@@ -442,7 +444,7 @@ function rig(o, view, pose, f) {
       handN: [cx + 20 + s * 9, sh + A],
       handF: [cx - 19 - s * 9, sh + A]
     };
-    if (pose === 'sit') {
+    if (pose === 'sit' || pose === 'roei') {
       r.toe = 1;
       r.hipN = [cx + 6, o.hem - 8];
       r.hipF = [cx - 2, o.hem - 12];
@@ -469,6 +471,15 @@ function rig(o, view, pose, f) {
       r.footF = leg(r.hipF, 2);
       r.handN = [cx + to(27, 20), sh + A * to(0.86, 1)];
       r.handF = [cx - to(8, 19), sh + A * to(0.9, 1)];
+    }
+    // rowing with nothing in her hands (boat.js): sitting, her two fists out before her, going round as if they held an
+    // oar. ROEI drawings make one stroke
+    if (pose === 'roei') {
+      const a = (f / ROEI) * TAU,
+        c = Math.cos(a) * 0.4,
+        up = Math.sin(a) * 0.24;
+      r.handN = [cx + 13 + A * (0.6 + c), sh + A * (0.42 - up)];
+      r.handF = [cx + 8 + A * (0.68 + c), sh + A * (0.5 - up)];
     }
     // down a slide: sitting, both arms in the air
     if (pose === 'whee') {
@@ -693,7 +704,7 @@ function rig(o, view, pose, f) {
     handL: [cx - w0 - 9, sh + A - s * 5],
     handR: [cx + w0 + 9, sh + A + s * 5]
   };
-  if (pose === 'sit') {
+  if (pose === 'sit' || pose === 'roei') {
     r.legs = [
       [-9, L * 0.45],
       [9, L * 0.45]
@@ -701,6 +712,11 @@ function rig(o, view, pose, f) {
     r.big = view === 'front';
     r.handL = [cx - w0 - 5, sh + A * 0.9];
     r.handR = [cx + w0 + 5, sh + A * 0.9];
+  }
+  // (no oar! her two empty hands held out to us)
+  if (pose === 'roei') {
+    r.handL = [cx - w0 - A * 0.92, sh + A * 0.22];
+    r.handR = [cx + w0 + A * 0.92, sh + A * 0.22];
   }
   if (pose === 'spade') {
     const sign = view === 'front' ? 1 : -1;

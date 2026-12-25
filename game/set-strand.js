@@ -969,7 +969,7 @@ export default {
         open: () => !S.shared.island || S.shared.island.risen()
       }
     ]);
-    const lostStar = seaStar(S, S.at([35.7, -14.4])); // the lost star on the waves, out on the open sea east of the lighthouse (seastar.js)
+    const lostStar = seaStar(S, S.at([64, 30])); // the lost star on the waves, far out where the candy island sleeps: its west lawn comes up there (seastar.js)
     S.shared.boat = theBoat; // (the candy island's parrot takes one of its oars: parrotoar.js)
     const homeOar = oarCarry(S, theBoat); // up from the dive with the oar: held up high, carried on her shoulder to the boat, laid in (oarcarry.js)
     const theVoyage = voyage(S, theBoat, { x: ORIGIN.regenboog[0] - 27, z: ORIGIN.regenboog[1] + 39 }); // (over the sunk island, west of its rainbow: where it rises under the boat, at the end of the band after the last ring)   // what she meets on the way (voyage.js)
@@ -1405,7 +1405,28 @@ export default {
           hold: true,
           pad: 0.2
         },
-        { name: 'pier', zone: [15.6, -7, 23.4, 0.7], span: 13.5, tall: 8, rise: 0.4 }, // out on Ko's landing: looking down on the water, the gull and the seal
+        // on the boat's jetty while Captain Ko calls them: wide enough that they see him wave on the way back
+        {
+          name: 'kowenkt',
+          zone: [13.6, -1.1, 23.6, 1.1],
+          when: () => ko.calling(),
+          ax: 14.2,
+          fx: 0.3,
+          span: 22,
+          tall: 13,
+          rise: 0.26,
+          ly: 1.6,
+          dof: 0.12
+        },
+        {
+          name: 'pier',
+          zone: [15.6, -7, 23.4, 0.7],
+          when: () => !ko.calling() || S.girl.z < S.at([0, -1.1])[1],
+          // out on Ko's landing: looking down on the water, the gull and the seal
+          span: 13.5,
+          tall: 8,
+          rise: 0.4
+        },
         // before Captain Ko: low and close, so his ship towers over her
         {
           name: 'schip',

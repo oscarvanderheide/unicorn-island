@@ -1,5 +1,4 @@
-// The lost star on the waves (loststar.js, the story). It lies in the sea between the beach and where the candy island
-// sleeps, from the moment her mama lost it till the eruption throws it up. Nobody sees it (not even a glimmer) until the
+// The lost star on the waves (loststar.js, the story). It lies in the sea where the candy island sleeps, from the moment her mama lost it till the eruption throws it up. Nobody sees it (not even a glimmer) until the
 // lighthouse's lamp falls on it (Oscar, 2026-12-23: "weird that we need the lighthouse at all if it's already shining"); when the
 // oar is back in the boat it twinkles far out; and when she rows after it, it floats ahead through the seven rings,
 // always a little further than she is.
@@ -72,7 +71,8 @@ export function seaStar(S, home) {
       flare = 1;
       twinkles++;
       S.sfx.note(1046.5 * 2 ** ([0, 4, 7][twinkles % 3] / 12));
-      S.confetti(o.x, WATER_Y + 1.1, o.z, ['#fff6d0', '#ffe9a8', '#fbf5ea'], 7, S.starGeo, 1.6);
+      // (by night its bits of paper are dark specks: then its own light swelling is enough)
+      if (S.eve() < 0.5) S.confetti(o.x, WATER_Y + 1.1, o.z, ['#fff6d0', '#ffe9a8', '#fbf5ea'], 7, S.starGeo, 1.6);
     },
     /** the girl thinks of it: the star on the waves */
     think(fig, secs = 3.2) {
@@ -174,7 +174,10 @@ export function seaStar(S, home) {
       glow += (want - glow) * Math.min(1, dt * 5);
       const k = Math.sin(time * 1.5) * 0.07,
         up = f.H * (f.g.scale.x || 1);
-      f.g.scale.setScalar((held && held.size) || Math.max(0.02, vis) * (1 + flare * 0.25));
+      // (from far off, up the lighthouse, it is drawn bigger, or it was a speck: back to its own size as the camera comes near)
+      const [ex, ez, ey] = S.camAt(),
+        away = Math.max(1, Math.min(2.4, Math.hypot(ex - o.x, ez - o.z, ey - WATER_Y) / 28));
+      f.g.scale.setScalar((held && held.size) || Math.max(0.02, vis) * (1 + flare * 0.25) * away);
       f.x = held ? held.x : o.x;
       f.z = held ? held.z : o.z;
       f.floatY = f.y = held ? held.y : WATER_Y - 0.28 + k - (1 - vis) * 0.4;
@@ -183,7 +186,7 @@ export function seaStar(S, home) {
       lit(f.mat).emissiveIntensity = Math.min(1, glow * 0.8 + flare * 0.4) * (0.15 + 0.85 * eve);
       const faint = Math.sin(gleam * Math.PI) * 0.22;
       halo.position.set(f.x, Math.max(WATER_Y + 0.2, f.y + up * 0.5), f.z + 0.05);
-      halo.scale.setScalar(Math.max(up * (2.2 + flare * 1.6), faint ? 1.6 : 0.01));
+      halo.scale.setScalar(Math.max(up * (2.2 + flare * 1.6), faint ? 1.6 * away : 0.01));
       halo.material.opacity = Math.max(faint, vis * Math.min(1, glow * 0.5 + flare * 0.6) * (0.35 + 0.65 * eve));
     }
   };

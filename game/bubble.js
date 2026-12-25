@@ -321,6 +321,16 @@ function drawRoeispanen(g) {
       [178, y]
     ]);
 }
+/** just an oar: what she misses when she sits in the boat. Where it is she does not know yet */
+function drawRoeispaan(g) {
+  g.save();
+  g.translate(100, 85);
+  g.rotate(-0.55);
+  piece(g, '#c79a66', C(-88, 0, 40, 0, 6));
+  piece(g, '#8d6a48', C(-90, 0, -70, 0, 7.5), 0.4);
+  piece(g, '#e98f8f', U(E(64, 0, 32, 15), C(40, 0, 60, 0, 7)), 0.5);
+  g.restore();
+}
 /** the moon with a sleepy face and two stars: what the owl wants (she is awake only at night) */
 function drawMaan(g) {
   piece(g, '#f6e7a6', E(96, 92, 60, 60));
@@ -534,6 +544,7 @@ export const THOUGHTS = {
   put: { w: 200, h: 200, draw: drawPut },
   boot: { w: 200, h: 170, draw: drawBoot, frames: 1, size: 0.5 },
   maan: { w: 200, h: 180, draw: drawMaan, frames: 1, size: 0.5 },
+  roeispaan: { w: 200, h: 170, draw: drawRoeispaan, frames: 1, size: 0.5 },
   roeispanen: { w: 200, h: 170, draw: drawRoeispanen, frames: 1, size: 0.5 },
   nacht: { w: 220, h: 180, draw: drawNacht, frames: 1, size: 0.55 },
   pompoen: { w: 200, h: 170, draw: drawPompoen, frames: 1, size: 0.5 },

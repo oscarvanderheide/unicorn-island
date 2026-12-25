@@ -30,11 +30,11 @@ const arcPts = (cx, cy, r, a0, a1, n = 10) =>
   });
 
 /** frames: 0 standing, 1 blowing his horn, 2 waving his hat, laughing, 3 looking through his telescope, 4 his arms up in
- *  fright, his hat gone, 5 and 6 waving both arms over his head: come here! */
+ *  fright, his hat gone, 5 and 6 waving both arms over his head: come here! 7 and 8 the same, his map in his hand */
 export const KAPITEIN = {
   w: 260,
   h: 330,
-  frames: 7,
+  frames: 9,
   size: 1.45,
   draw(g, f) {
     const GY = 322;
@@ -60,7 +60,7 @@ export const KAPITEIN = {
         0.7
       );
     } else if (f > 3) {
-      const [x, y] = f === 6 ? [58, 58] : [28, 78];
+      const [x, y] = f === 6 || f === 8 ? [58, 58] : [28, 78];
       piece(g, NAVY2, C(82, 158, x, y + 10, 15, 13));
       piece(g, SK, E(x, y, 13, 13), 0.6);
     } else {
@@ -218,7 +218,16 @@ export const KAPITEIN = {
       piece(g, GOLD, C(222, 68, 240, 62, 12));
       piece(g, SK, E(188, 98, 13, 13), 0.6);
     } else if (f > 3) {
-      const [x, y] = f === 6 ? [232, 78] : [198, 56];
+      const map = f > 6,
+        [x, y] = map ? (f === 8 ? [218, 84] : [192, 66]) : f === 6 ? [232, 78] : [198, 56];
+      if (map) {
+        // (an old sheet with a red cross on it, held up by its lower edge)
+        const a = f === 8 ? 0.22 : -0.14,
+          at = (u, v) => [x + u * Math.cos(a) - v * Math.sin(a), y - 30 + u * Math.sin(a) + v * Math.cos(a)];
+        piece(g, '#EBD3A0', P([at(-34, -22), at(-10, -25), at(12, -21), at(34, -24), at(32, 0), at(35, 23), at(6, 20), at(-34, 24), at(-31, 2)]), 0.7);
+        line(g, RED, 6, [at(-9, -9), at(9, 9)]);
+        line(g, RED, 6, [at(9, -9), at(-9, 9)]);
+      }
       piece(g, NAVY, C(168, 160, x, y + 10, 16, 14));
       piece(g, SK, E(x, y, 13, 13), 0.6);
     } else if (f === 2) {
@@ -655,7 +664,8 @@ export function captain(S, x, y, z, chart) {
   // the lost star (Oscar, 2026-12-22): "Before the lighthouse scene he does something funny but not show the treasure map",
   // and "have the pirate waving at them after the lighthouse scene". While the lighthouse still blinks he looks at it
   // through his telescope, gets the light in his eye and loses his hat. Once they have seen the star from up there he
-  // waves both arms and blows his horn, now and then, until she comes for his map
+  // and have found that the boat has no oar (boat.js), he blows his horn and waves his map at them, now and then, until she
+  // comes for it. The first two times his cannon goes off too, so that they look round on the jetty
   const hat = S.figure('kapitein-hoed', KOHOED);
   hat.thing = true;
   hat.with = f;
@@ -663,10 +673,11 @@ export function captain(S, x, y, z, chart) {
   let hatT = -1,
     back = 0,
     calls = 0,
-    callT = 4.5,
-    rest = 5;
+    callT = 9.4,
+    rest = 5,
+    fire = () => {};
   const puzzled = () => S.gear.star === 'sent' && S.quest.stage === 'baby',
-    calling = () => S.gear.star === 'seen' && !S.gear.snorkel && !S.gear.treasureMap && S.where() === 'strand';
+    calling = () => S.gear.star === 'seen' && !!S.gear.boatTry && !S.gear.snorkel && !S.gear.treasureMap && S.where() === 'strand';
   f.onTap = () => {
     if (puzzled()) {
       if (act) return;
@@ -713,9 +724,7 @@ export function captain(S, x, y, z, chart) {
     const hb = hitBox(1.0, 0.6, 0.6);
     hb.position.set(0.3, 0.25, 0);
     cannon.add(hb);
-    S.tap(
-      cannon,
-      () => {
+    fire = () => {
         if (bursts.length) return;
         booms++;
         sfx.boom ? sfx.boom() : sfx.thud();
@@ -734,15 +743,15 @@ export function captain(S, x, y, z, chart) {
         bursts.push({ t: 0 });
         rockT = Math.max(rockT, 0.8);
         for (const q of [girl, S.uni]) if (!q.away && Math.hypot(q.x - v.x, q.z - v.z) < 6) q.hopV = 3;
-      },
-      'kanon'
-    );
+      };
+    S.tap(cannon, () => fire(), 'kanon');
   }
   const spots = { kapitein: null, stuurwiel: [x - 1.9, y + 1.75, z - 0.1], kanon: [x + 1.75, y + 1.0, z] };
   return {
     f,
     spots,
-    state: () => ({ act, horns, spins, booms, calls, map: map.open() }),
+    calling,
+    state: () => ({ act, horns, spins, booms, calls, calling: calling(), map: map.open() }),
     step({ dt, time }) {
       map.step();
       const d = deckAt();
@@ -800,23 +809,28 @@ export function captain(S, x, y, z, chart) {
           f.setFrame(0);
         }
       } else if (calling() && !(S.playing() && (S.playing().cinema || S.playing().name === 'lighthouse'))) {
-        // both arms, then the horn; then a while nothing, a little longer each time
+        // the horn, then his map waved over his head; then a while nothing, a little longer each time
         const was = callT;
         callT += dt;
-        if (callT > rest + 4) {
+        if (callT > rest + 5) {
           callT = 0;
           rest = Math.min(12, rest + 1.5);
           calls++;
         }
-        if (callT < 2.4) {
-          f.setFrame(5 + (Math.floor(callT * 4.5) % 2));
-          if (Math.floor(callT * 2.2) !== Math.floor(was * 2.2)) f.hopV = 1.3;
-        } else if (callT < 4) {
+        if (callT < 1.5) {
           f.setFrame(1);
-          if (was < 2.4) sfx.foghorn ? sfx.foghorn() : sfx.horn();
+          if (callT < was) sfx.foghorn ? sfx.foghorn() : sfx.horn();
+        } else if (callT < 5) {
+          f.setFrame(7 + (Math.floor(callT * 4.5) % 2));
+          if (Math.floor(callT * 2.2) !== Math.floor(was * 2.2)) f.hopV = 1.3;
+          if (was < 1.5 && calls < 3) fire();
         } else f.setFrame(0);
       } else f.setFrame(0);
-      if (!calling()) callT = rest = 5;
+      // (the first call comes at once)
+      if (!calling()) {
+        rest = 5;
+        callT = 9.4;
+      }
       if (spin > 0) {
         spin -= dt;
         wheel.rotation.z += dt * 9 * Math.min(1, spin);
