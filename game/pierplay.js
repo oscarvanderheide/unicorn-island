@@ -35,6 +35,9 @@ export function pierRod(S, x, y, z, edge) {
   root.add(pail);
   S.solid({ x, z, r: 0.2 });
   const L = 1.75,
+    GRIP = 0.18, // (how far up the rod her hands hold it: the middle of the cork)
+    TAKE = 0.35, // (how long she takes to lift it out of the pail)
+    grip = new THREE.Vector3(),
     rod = new THREE.Group(),
     stick = paperThing(ROD.w, ROD.h, ROD.draw, (L * ROD.h) / ROD.tip, ROD.pivot);
   rod.userData.live = true;
@@ -79,6 +82,8 @@ export function pierRod(S, x, y, z, edge) {
     line.visible = float.visible = false;
   };
   home();
+  const REST = rod.position.clone();
+  let held = 0; // (since she took it)
   const STAND = [wx - 0.62, wz - 0.02],
     [ox, oz] = S.at([0, 0]),
     FLOAT = [x + 2.4, WATER_Y + 0.02, edge - 2.6],
@@ -137,13 +142,24 @@ export function pierRod(S, x, y, z, edge) {
       girl.face = 1;
       girl.view = 'side';
       girl.poseName = 'hold';
+      // (her card turned that way at once, not at its next drawing: the hands are read from it)
+      girl.mesh.scale.x = 1;
       if (q.act) tug();
       if (Math.abs(q.x || 0) + Math.abs(q.y || 0) > 0.4 && mode !== 'haul' && mode !== 'show') return leave();
       const h = S.hand();
       swing += ((mode === 'throw' ? (t < 0.45 ? -0.35 : 1) : mode === 'haul' ? 0.1 : mode === 'show' ? 0.15 : 1) - swing) * Math.min(1, dt * 9);
-      rod.position.set(h.x - ox + 0.03, h.y - 0.22, h.z - oz + 0.05);
       const dip = mode === 'bite' ? 0.12 + 0.07 * Math.sin(t * 24) : mode === 'seal' ? 0.16 : 0;
       rod.rotation.set(-0.3 * Math.max(0, swing), 0, -0.25 - swing * 0.5 - dip);
+      // it turns about the grip, so that it stays in her hands however it swings; taking it, it comes up out of the pail
+      held += dt;
+      grip.set(0, GRIP, 0).applyEuler(rod.rotation);
+      // (just behind her card: her hand lies over the cork)
+      rod.position.set(h.x - ox - grip.x, h.y - grip.y, h.z - oz - grip.z - 0.04);
+      if (held < TAKE) {
+        const k = ease(held / TAKE);
+        rod.position.lerpVectors(REST, rod.position, k);
+        rod.rotation.z = lerp(-0.16, rod.rotation.z, k);
+      }
       const p = tipAt();
       girl.lean = mode === 'haul' ? -0.14 : 0;
       float.visible = mode !== 'show' && !(mode === 'throw' && t < 0.5);
@@ -262,6 +278,7 @@ export function pierRod(S, x, y, z, edge) {
           casts++;
           swing = 0;
           sfx.rustle();
+          held = 0;
           S.play(toy);
           go('throw');
         },
@@ -270,7 +287,12 @@ export function pierRod(S, x, y, z, edge) {
     },
     'hengel'
   );
-  return { toy, state: () => ({ mode, casts, caught: n, got }), step() {}, next: k => (n = k) };
+  return {
+    toy,
+    state: () => ({ mode, casts, caught: n, got, rod: rod.position.toArray(), tilt: rod.rotation.z, hand: S.hand().toArray(), o: [ox, oz], her: [girl.x, girl.z, girl.face, girl.view, girl.mesh.scale.x] }),
+    step() {},
+    next: k => (n = k)
+  };
 }
 
 /** a fish that leaps right over the planks a little before her, now and then while she walks there. `x0`..`x1`: along the
