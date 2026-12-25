@@ -11,6 +11,7 @@
 //                    her unicorn and it gets it
 //   the lifeguard    on her tall chair: a tap and she looks out through her binoculars, then waves and blows her whistle
 //   the sunbather    on her towel with a book: a tap and she peeks over it; another while she peeks and she sits up and waves
+import { bubbleOver } from './bubble.js';
 import { starPast } from './loststar.js';
 import { THREE, paper, slab, blob, circlePts, whiteEdge } from './kit.js';
 import { C, S, P, E, piece, ink } from './cut.js';
@@ -351,7 +352,7 @@ export const CHEST = {
  *                  The stick and the arrows walk without digging. A finished hole now and then has something in it: a
  *                  crab that scuttles off, a lost sock, a coin. After a good minute the wind levels hole and
  *                  heap again
- *    the shells    a tap on it (with the spade or without: then she fetches it first) and she digs there, a little film:
+ *    the shells    a tap on it without the spade: she thinks of it. With it she digs there, a little film:
  *                  on the second scoop the chest's lid shows, on the third it pops up out of the sand. She sticks the
  *                  spade in the sand, the lid lifts, opens: gold, and the snorkel flies to her
  *    putting down  a tap on her (or on the spade in her hands): she sticks it upright in the sand where she stands. Off the
@@ -380,7 +381,8 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   const { girl, uni, sfx } = S,
     me = {},
     spade = S.figure('schep', SPADE),
-    chest = S.figure('schatkist', CHEST);
+    chest = S.figure('schatkist', CHEST),
+    think = bubbleOver(S, 'gedachte-schep', SPADE, 0, 1.0);
   spade.thing = chest.thing = true;
   chest.g.visible = false;
   const gH = (1 - GRIP / SPADE.h) * spade.H,
@@ -649,16 +651,18 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       lz = wz - oz;
     const [cx, cz] = site;
     if (!held) {
-      // the mapped spot without the spade: she fetches it first, then digs there
-      if (!S.gear.treasureMap || treasure || !shells.visible || Math.hypot(wx - cx, wz - cz) > 0.9) return false;
+      // the shells without the spade: she goes there and thinks of it. Fetching it is her own doing
+      if (treasure || !shells.visible || Math.hypot(wx - cx, wz - cz) > 0.9) return false;
       S.walkThen(
-        at[0] - 0.35,
-        at[1] + 0.1,
+        cx + 0.95,
+        cz + 0.25,
         () => {
-          take();
-          startDig(cx, cz);
+          girl.face = -1;
+          think.show(3, girl);
+          sfx.rustle();
+          S.confetti(at[0], y + spade.H * 0.85, at[1] + 0.05, ['#fff3c4', '#f2c65c', '#fbf5ea'], 14, S.starGeo, 1.6);
         },
-        0.9
+        0.2
       );
       return true;
     }
@@ -945,6 +949,8 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       chest: chest.g.visible ? { frame: chest.frame, y: +(chest.y - y).toFixed(2), at: [chest.x, chest.z] } : null
     }),
     step({ dt, time }) {
+      think.step(dt);
+      if (held) think.hide();
       if (!treasure && !box && !dig) shells.visible = there();
       if (!treasure && S.gear.snorkel) {
         treasure = true;

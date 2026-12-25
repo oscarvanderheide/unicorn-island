@@ -640,6 +640,13 @@ export function captain(S, x, y, z, chart) {
   bank.rotation.y = -0.12;
   S.root.add(bank); // (on the sand itself, not tilted with the ship: its foot stays under the sand)
   for (let k = 0; k < 5; k++) S.solid({ x: x - 1.8 + k * 0.95, z, r: 0.78 });
+  // a tap on the ship takes her before it, on our side: walking to the spot under the finger led her round behind it
+  const before = hit => {
+    if (S.playing()) return;
+    const [wx, wz] = S.at([x, z]);
+    S.walkThen(Math.max(wx - 1.8, Math.min(wx + 2.0, hit?.point?.x ?? wx)), wz + 1.7, () => {}, 0.2);
+  };
+  for (const m of [far, near, sail, bank]) S.tap(m, before);
   // the sand round the hull where it got stuck: a low paper patch
   S.root.add(slab(blob(x + 0.1, z + 0.15, 2.9, 1.05, 913, 36, 0.06), y + 0.015, 0.02, paper('#E8CF98'), whiteEdge));
 

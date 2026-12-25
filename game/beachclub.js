@@ -61,7 +61,8 @@ const canopy = {
     for (let x = 45; x < 530; x += 24) piece(g, '#e1a863', C(x, 197, x, 259, 10));
     piece(g, '#733f38', C(25, 190, 535, 190, 9));
     // (clear of the dancers' raised hands, which are in front of the counter from where she stands)
-    for (const x of [66, 240, 288, 336]) drink(g, x, 176);
+    // (the glass she drinks from stands at 288, a card of its own)
+    for (const x of [66, 240, 336]) drink(g, x, 176);
     for (let i = 0; i < 11; i++) {
       const x = 16 + i * 48,
         c = i % 2 ? ivory : melon;
@@ -86,6 +87,9 @@ const canopy = {
     }
   }
 };
+/** one glass off the counter, at the canopy's own scale */
+const GLASS_CARD = { w: 44, h: 56, size: (56 * 2.55) / 270, frames: 1, draw: g => drink(g, 20, 48) };
+
 /* ---------- the two dancers ---------- */
 // The same doll as the villagers and the guitarist (people2.js, STYLE.md), at 200 units a step like Anna. Until 2026-12-23 they
 // were drawn at 155, so their lines and paper edge came out thicker than everyone's, with black glasses where the eyes belong
@@ -270,7 +274,8 @@ export const DANCERS = {
   rumba: dancer({ skin: SKIN.sun, shirt: '#E88A76', shirt2: '#D17463', hair: '#7A4B32', woman: false })
 };
 /** the bar and the two who dance before it. One music: `guitar` (the guitarist beside it, folk.js) plays, and they dance to
- *  her; a tap on a dancer or on the bar asks her for her song */
+ *  her; a tap on a dancer asks her for her song. A tap on the bar or the glass: she walks up, takes the glass, drinks it
+ *  up in two gulps and puts it back */
 export function beachClub(S, guitar) {
   const music = () => guitar.state().playing;
   const play = () => guitar.f.onTap();
@@ -282,12 +287,77 @@ export function beachClub(S, guitar) {
     f.onTap = play;
     return f;
   }
-  place('strandbar', canopy, 0, -6.8);
+  const bar = place('strandbar', canopy, 0, -6.8);
+  const { girl, sfx } = S,
+    COUNTER_Y = 0.75,
+    glass = place('strandglas', GLASS_CARD, 0.1, -6.68),
+    rest = [glass.x, COUNTER_Y, glass.z];
+  const put = ([x, y, z]) => {
+    glass.x = x;
+    glass.z = z;
+    glass.floatY = glass.y = y;
+  };
+  put(rest);
+  const ease = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
+  let sip = -1,
+    drinks = 0;
+  const drinking = {
+    cinema: false,
+    look: S.at([0, -5.6]),
+    step(dt) {
+      const was = sip,
+        hit = t => was < t && sip >= t;
+      sip += dt;
+      girl.walking = false;
+      girl.view = 'side';
+      girl.face = 1;
+      girl.poseName = sip < 2.3 ? 'hold' : null;
+      const h = S.hand(),
+        hand = [h.x + 0.05, h.y - 0.22, h.z + 0.05],
+        // (over to her, and back onto the counter)
+        k = sip < 1.5 ? ease((sip - 0.15) / 0.55) : 1 - ease((sip - 2.3) / 0.5),
+        // (up to her mouth, twice)
+        up = sip > 0.95 && sip < 2.15 ? Math.max(0, Math.sin(((sip - 0.95) / 0.6) * Math.PI)) : 0;
+      put(rest.map((v, i) => v + (hand[i] - v) * k));
+      // (a little arc on the way over, and up to her mouth)
+      glass.floatY = glass.y += Math.sin(k * Math.PI) * 0.25 + up * 0.14;
+      if (hit(0.15)) sfx.hop();
+      if (hit(1.2)) sfx.gulp();
+      if (hit(1.75)) sfx.gulp();
+      if (hit(2.3)) {
+        sfx.chime();
+        S.confetti(girl.x, 1.1, girl.z, ['#ffe36e', '#fff7c4', '#f19339'], 14, undefined, 1.8);
+        girl.hopV = 2.2;
+      }
+      if (sip > 2.9) {
+        sip = -1;
+        put(rest);
+        girl.poseName = null;
+        S.stopPlay();
+      }
+    }
+  };
+  const order = () => {
+    if (S.playing()) return;
+    const [wx, wz] = S.at([-0.3, -6.05]);
+    S.walkThen(
+      wx,
+      wz,
+      () => {
+        if (S.playing()) return;
+        drinks++;
+        sip = 0;
+        S.play(drinking);
+      },
+      0.25
+    );
+  };
+  bar.onTap = glass.onTap = order;
   for (let i = -2; i <= 2; i++) S.solid({ x: i, z: -6.8, r: 0.55, of: ['strandbar'] });
   const pair = [place('salsa', DANCERS.salsa, -1.24, -5.27), place('rumba', DANCERS.rumba, 1.24, -5.27)];
   pair.forEach((f, i) => {
     S.solid({ x: i ? 1.24 : -1.24, z: -5.27, r: 0.31, of: [f.name] });
     f.act = tick => f.setFrame((Math.floor(tick / (music() ? 3 : 6)) + i) % 4);
   });
-  return { step() {}, state: () => ({ music: music() }) };
+  return { step() {}, state: () => ({ music: music(), drinks, sip }) };
 }

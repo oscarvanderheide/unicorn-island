@@ -33,7 +33,8 @@ Bubble = what is in the thought bubble.
 5. **Captain Ko** only jokes at first. Once she has tried the boat he blows his horn, waves a sheet with a red cross and lets his
    cannon bang. No film: she walks back herself, and the picture on the jetty is wide enough to show him all the way.
    *Bubbles, Ko: the oar under the waves, then the chest.* He shows his map: a red cross between the parasol and the sandcastle.
-6. **Dig for the treasure.** One tap, one hole. The chest holds the snorkel.
+6. **Dig for the treasure.** The shells lie between the red parasol's camp and the sandcastle. Without the spade a tap on
+   them only makes her think of it: fetching it is her own doing. With it, one tap, one hole. The chest holds the snorkel.
 7. **The dive** in the ring of bubbles. A large oyster sleeps on the bottom, a crab napping on its lid. A tap: it
    opens like a mouth, the crab slides off, and there lies the oar. A tap on that and it is hers. With the oar back to the boat. *Bubble, she: the star on the waves.*
 8. **The seven rings.** Once she sits in the boat with the oar they come up out of the water, never before. The last ones lie
@@ -56,7 +57,7 @@ Later, when the witch has asked for it:
 - **The seals** on their flat rock in the east: a tap and she swims over, they slide in and play ball with her (she heads it
   back, higher for a tap in time), leap through the hoop, then swim after her and go home to the rock.
 - Digging anywhere (a crab, a sock, a coin), building the sandcastle, jumping it flat.
-- The seal's ball, the frisbee, the kite, dancing at the bar, five scoops of ice cream, the lifeguard and her whistle.
+- The seal's ball, the frisbee, the kite, dancing and a drink at the bar, five scoops of ice cream, the lifeguard and her whistle.
 - On the jetty: fishing, the crab boy, the three mermaids. Captain Ko's ship with the wheel and the cannon.
 
 Who does what when touched: [characters.md](../characters.md). The newest plans, both built: [the dune and the jetty](strand-dune-plan.md),
@@ -75,7 +76,7 @@ been written down yet.
 | The big dune | The dune crossing that hides the beach. No keeper needed | **Climb**, on the far side: from the jetty's west end one stair south in a hollow between two shoulders of sand, to the first top. **Crossing**: boards east to the lookout, the stair down onto the beach; rope rails, marram grass | the first top: nothing but open sea and gulls. The beach comes after |
 | The grass mound | **No clear shape**: a low green lawn with an edge, on dry sand. No keeper | **Kite**, grass, on the upper step: the fish kite, two palms, two treads and a plank side path | flying the kite |
 | The bar and the crossing | A beach bar on the boardwalk. Two dancers in flowered shirts, the ice cream seller | **Bar**, sand: the dancers in front, lamps, two palms to its west, the guitarist under the nearer one, a plank floor to dance on. **Ice cream cart**, on the boardwalk's south side between the dune and the way to the water | dancing |
-| The ship and the lighthouse | A rocky point with a lighthouse, and an old ship run aground, with open sand between them. Captain Ko lives in the ship | **Ship**, against a low ridge of sand: Ko at the wheel, the cannon, three palms behind. **Lighthouse**, its own flat rock, on the north-east point. **East jetty**, the boardwalk's end: the boat, and a branch to Ko's landing | the sand before the ship, so that it towers over her; climbing aboard, the boat |
+| The ship and the lighthouse | A rocky point with a lighthouse, and an old ship run aground, with open sand between them. Captain Ko lives in the ship | **Ship**, against a low ridge of sand: Ko at the wheel, the cannon, three palms behind. A tap on the hull or sail takes her before it, never round behind. **Lighthouse**, its own flat rock, on the north-east point. **East jetty**, the boardwalk's end: the boat, and a branch to Ko's landing | the sand before the ship, so that it towers over her; climbing aboard, the boat |
 | Family camp, below the dune | A family's corner of the beach, out of the wind. The father keeps it, dozing on his towel with one foot bare until she brings him his sock | **Red parasol**, dry sand at the dune's foot: the bench, the striped towel with small sandals and the cool box (a tap: its lid lifts), the bucket game and its gull. | the sandpipers' stretch of shore |
 | Digging place | Where a small child digs, just above the slope. The toddler keeps it: pats, pours, claps when the castle is finished or jumped flat (`beachkit.js`) | **Sandcastle**, one small tower standing: bucket and spade, the turtle with its small captain crab, the crab. The treasure (red cross) lies between it and the camp | digging |
 | Swimmers' towels | Where the child in the ring and the snorkel boy left their things | **Lifeguard** on her chair, and behind her the **green parasol** with two towels, beside it the birdwatcher as a second parasol with a towel in his shade, the ring child's sandals and the snorkel boy's flippers beside them. The bay gull sits on this parasol while it has the whistle | the frisbee, between the towels and the way to the water; behind it the **sunbather**, alone on the open sand with room round her, who shuffles 2 m along her own strip (keep it free) |
@@ -93,14 +94,15 @@ still speaks of the pier, the stepped shore or the square, it describes the earl
 
 **2026-12-21** Captain Ko thinks of the chest and shows a chart. Tap him again to see it until the snorkel is found.
 The chart has only a red cross, between the parasol and the castle: no trail and no shells. On the sand five
-shells at (-8.8, 5.6) mark the spot. Digging there works independently, and once she knows
-the map she can tap the spot empty-handed to fetch the spade. Other holes still give ordinary finds.
+shells at (-8.45, 3.0) mark the spot. Digging there works independently, and a tap on the spot
+empty-handed makes her think of the spade. Other holes still give ordinary finds.
 The chart (`beachchart.js`) is an old treasure map: worn, folded parchment, brown pen lines, washes that have faded, a compass with
 a lily to the north and no letters. The red cross is its only strong colour. Never bright flat colours or toys on it: that makes it
 a cartoon. It is framed on the island, to scale: only the last planks of the way in, landmarks in their own order of size.
 Look at it: `tests/t-strand-chart.mjs`.
 The bucket gull arrives when the witch asks for the other feathers after Candy Island. The lagoon reaches farther
-east and south. At the striped bar north of the square, tap either dancer for music.
+east and south. At the striped bar north of the square, tap either dancer for music. A tap on the bar or its glass: she
+walks up, drinks a glass and puts it back.
 
 **2026-12-22** The jetty is a third shorter, and the north-east shore runs out further so ship and lighthouse have air (`strandLand()`, "wider to the east").
 

@@ -894,7 +894,8 @@ export default {
       edgeDist(RIDGE, x, z) > 0.3 &&
       !laid.some(o => inPoly(o, x, z)) &&
       !pool.has(x, z);
-    const treasureSpot = [-8.8, 5.6];
+    // (between the red parasol's camp and the sandcastle, well clear of the diving jetty's foot)
+    const treasureSpot = [-8.45, 3.0];
     // the sand she digs in: a hole, a heap, and she walks down into the one and over the other
     const sand = sandField(S, {
       y: H_SAND,
