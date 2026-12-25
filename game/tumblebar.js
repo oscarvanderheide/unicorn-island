@@ -1,12 +1,12 @@
 // The tumble bar on the farm's play lawn: three wooden posts and two iron bars between them, a low one for the smaller
 // sister and a high one for the taller. Whoever she is, she takes her own, and her sister comes running to the other.
 //   on           a tap on it: she jumps up, pulls herself onto the bar and rolls round it once
-//   a tap        her next trick, three in turn: a roll round the bar; the bird, flat on her tummy with her arms out; the bat:
-//                she sits up on the bar, lets herself fall back and hangs by her knees, swinging
-//   left, right  (the stick, the arrows, a finger held beside her) round and round that way, faster and faster. Hanging by her
-//                knees a push along with the swing makes it higher
-//   off          a tap while she hangs: at the end of the swing she lets go and lands on her feet, arms in the air. From high up
-//                with a somersault on the way. Or a push down: she hops off
+//   a tap        (anywhere on the picture) her next trick, two in turn: a roll round the bar; the bat: she sits up on the bar, lets herself fall back and hangs by her knees, swinging
+//   tap, tap     while she rolls: round again, and faster with every tap; at full speed the next trick follows by itself.
+//                Hanging by her knees every tap swings her higher. A finger (or a key) kept down does the same, left or right of
+//                her is which way she rolls
+//   off          once the tapping stops, or she is as high as she goes, she lets go at the end of the swing and lands on her feet,
+//                arms in the air. From high up with a somersault on the way. (The down key: she hops off)
 //   her sister   does what she does, half a beat later, on her own bar. They face each other
 // A card only turns in its own plane, so the bars run away into the picture, on a slant: seen from the side the girls really go
 // round them. Every pose knows where the bar is on it (`rek...` in kids.js), and `hang` puts that point on the bar.
@@ -18,7 +18,7 @@ const TAU = Math.PI * 2,
   LONG = 1.85, // (a bar, from post to post)
   SLANT = 0.62,
   HIGH = { anna: 1.0, fenna: 1.35 }, // (how high each one's bar is: hanging by her knees her head stays off the grass)
-  TRICKS = ['rol', 'vogel', 'zit'],
+  TRICKS = ['rol', 'zit'],
   smooth = k => ((k = clamp(k, 0, 1)), k * k * (3 - 2 * k)),
   mix = (a, b, k) => a + (b - a) * k;
 
@@ -86,6 +86,7 @@ export function tumbleBar(S, x, y, z) {
       slip = [0, 0], // (and slides to its place on the bar)
       dir = 1,
       spin = 0,
+      more = false, // (tapped as she rolls: once more round)
       from,
       to,
       leap;
@@ -155,13 +156,28 @@ export function tumbleBar(S, x, y, z) {
     me.trick = (what, d = 1) => {
       if (me.mode !== 'rust') return false;
       dir = d;
-      me.lean = 0;
+      spin = me.lean = 0;
+      more = me.full = false;
       start(what);
       me.done[what] = (me.done[what] || 0) + 1;
       if (what === 'rol') sfx.whoosh();
       if (what === 'zit') sfx.hop();
       return true;
     };
+    /** a tap in the middle of a trick: faster round, or higher. False when it is no use to this one */
+    me.boost = () => {
+      if (me.mode === 'rol') {
+        spin = Math.min(7, spin + 1.4);
+        more = true;
+        me.full = spin > 5.5;
+      } else if (me.mode === 'vleermuis') {
+        if (me.amp < 1.45) me.v += Math.sign(me.v || 1) * 1.3;
+        me.tapped = me.t;
+        me.go = true;
+      } else return false;
+      return true;
+    };
+    me.fast = () => me.mode === 'rol' && spin > 1;
     me.down = () => {
       if (me.mode === 'rust') start('af');
       else if (me.mode === 'vleermuis') me.go = true;
@@ -206,35 +222,24 @@ export function tumbleBar(S, x, y, z) {
       } else if (mode === 'rol') {
         // round the bar: slowly over the top, fast underneath
         if (push === dir) spin = Math.min(7, spin + dt * 3.2);
-        else spin *= Math.exp(-dt * 1.2);
+        else spin *= Math.exp(-dt * 0.45);
         const a = Math.abs(me.lean),
           under = (1 - Math.cos(a)) / 2;
         me.lean += dir * dt * (1.9 + spin + 4.2 * under);
         // (folded up as her head goes down, stretched again as it comes up. Fast, she stays folded)
         const open = dir > 0 ? Math.min(a / 1.7, (TAU - a) / 1.5) : Math.min(a / 0.9, (TAU - a) / 1.9),
-          fold = Math.round(6 * smooth(Math.max(open, spin > 3 && push ? 0.6 : 0)));
+          fold = Math.round(6 * smooth(Math.max(open, spin > 3 && (push || more) ? 0.6 : 0)));
         hang(fold ? 'rekF' + fold : 'rekS1');
         if (a >= TAU) {
           me.turns++;
           me.lean -= dir * TAU;
-          if (push === dir) {
+          if (push === dir || (more && !me.full)) {
+            more = false;
             sfx.whoosh();
           } else {
             me.lean = spin = 0;
             start('rust');
-          }
-        }
-      } else if (mode === 'vogel') {
-        // the bird: over onto her tummy, and there she lies, rocking, her legs going like a tail
-        const T = 2.5,
-          k = Math.min(smooth(t / 0.45), smooth((T - t) / 0.45));
-        me.lean = 1.42 * k + (k === 1 ? 0.13 * Math.sin((t - 0.45) * 4.5) : 0);
-        hang(k > 0.55 ? 'rekV' + (Math.floor(t * 5) % 2) : k > 0.25 ? 'rekF1' : 'rekS1');
-        if (t >= T || (t > 1.1 && push)) {
-          if (t < T - 0.45) me.t = T - 0.45;
-          if (t >= T) {
-            me.lean = 0;
-            start('rust');
+            if (me.full) lead?.ready(me);
           }
         }
       } else if (mode === 'zit') {
@@ -247,7 +252,7 @@ export function tumbleBar(S, x, y, z) {
           hang('rekZ');
           if (me.lean < -1.3) {
             me.v = -3.4;
-            me.pushes = 0;
+            me.tapped = -9;
             start('vleermuis');
             sfx.whoosh();
             lead?.ready(me);
@@ -261,12 +266,12 @@ export function tumbleBar(S, x, y, z) {
         me.amp = e;
         me.v += -12.2 * Math.sin(a) * dt;
         me.v *= Math.exp(-dt * (e > 1.5 || (!push && !help && e > 0.6) ? 0.9 : 0.12));
-        if (push && e < 1.6) me.v += push * -3.6 * dt;
+        if (push && e < 1.6) me.v += Math.sign(me.v || 1) * 3.6 * dt; // (kept down: along with the swing)
         if (help && e < 1.15) me.v += Math.sign(me.v || 1) * 4 * dt;
         a += me.v * dt;
         me.lean = a - Math.PI;
         hang('rekK' + (me.v > 1.2 ? 0 : me.v < -1.2 ? 2 : 1));
-        if (me.go && e > 1 && a > 0.75 && me.v < 1.6 && me.v > -0.4) {
+        if (me.go && !push && (t - me.tapped > 0.75 || e > 1.4) && e > 1 && a > 0.75 && me.v < 1.6 && me.v > -0.4) {
           // she lets go
           const big = e > 1.3;
           leap = { big, T: big ? 0.95 : 0.7, h: big ? 0.85 : 0.35, lean: me.lean, to: big ? TAU : 0 };
@@ -340,8 +345,6 @@ export function tumbleBar(S, x, y, z) {
     ...[0, 1, 2, 3].map(n => 'rekT' + n),
     ...[0, 1, 2].map(n => 'rekS' + n),
     ...[1, 2, 3, 4, 5, 6].map(n => 'rekF' + n),
-    'rekV0',
-    'rekV1',
     'rekZ',
     ...[0, 1, 2].map(n => 'rekK' + n),
     'up',
@@ -354,12 +357,16 @@ export function tumbleBar(S, x, y, z) {
     held = 0,
     asked = false, // (a tap that waits until this trick is over)
     laughed = false,
-    watching = 0;
+    watching = 0,
+    tapped = false, // (a finger came down)
+    finger = false; // (and is what pushes now)
   const orders = [], // (what she did, for her sister to do after her)
-    sis = { mode: null, leave: false };
+    // (the stage calls `stepSister` just before it draws her. From the bars' own step it came too late: once the girl was off the
+    //  bar the stage had put her sister upright on the grass again, and she was drawn so, halfway through her jump)
+    sis = { mode: null, leave: false, stepSister: dt => stepSis(Math.min(dt, 0.05)) };
   const she = gymnast({
     ready: me => {
-      if (me.mode === 'rust') perform(TRICKS[next++ % 3]);
+      if (me.mode === 'rust') perform(TRICKS[next++ % 2]);
     }
   });
   const her = gymnast({
@@ -375,7 +382,11 @@ export function tumbleBar(S, x, y, z) {
   const toy = {
     look: [wx, wz],
     rate: 1.4,
-    herself: 62,
+    herself: 0,
+    // (a finger, wherever it comes down, is a tap for the trick; kept down it pushes too)
+    touch() {
+      tapped = finger = true;
+    },
     shot: { span: 8.4, tall: 6.2, rise: 0.24, riseTall: 0.36, ly: 0.75, dof: 0.6, range: 2.6, fx: 1, fz: 1, lag: 1 },
     at: () => [wx, wz],
     step(dt, inp) {
@@ -396,20 +407,19 @@ export function tumbleBar(S, x, y, z) {
         push = (inp.x || 0) * face,
         fresh = !!(inp.x || inp.y) && !held;
       held = inp.x || inp.y ? held + dt : 0;
-      if (fresh && inp.y > 0 && !inp.x) she.down();
-      else if (inp.act || fresh) {
-        if (she.mode === 'vleermuis') {
-          // (a tap on her: off she goes; pushes beside her swing her, and the fifth is a jump too)
-          if (inp.act || ++she.pushes >= 5) she.go = true;
-        } else asked = true;
+      if (!held && !tapped) finger = false;
+      if (fresh && !finger && inp.y > 0 && !inp.x) she.down();
+      else if (tapped || inp.act || (fresh && !finger)) {
+        if (!she.boost()) asked = true;
       }
+      tapped = false;
       if (she.mode === 'rust') {
         if (asked) {
           asked = false;
-          perform(TRICKS[next++ % 3], push < 0 ? -1 : 1);
+          perform(TRICKS[next++ % 2], push < 0 ? -1 : 1);
         } else if (held > 0.25 && inp.x) perform('rol', push);
       }
-      she.step(dt, push);
+      she.step(dt, held > 0.25 ? push : 0);
       if (she.mode === 'vleermuis' && her.mode === 'vleermuis' && !laughed && her.t > 0.8) {
         laughed = true;
         sfx.giggle();
@@ -436,7 +446,7 @@ export function tumbleBar(S, x, y, z) {
         if (S.playing() || she.mode) return;
         next = 0;
         held = 0;
-        asked = laughed = false;
+        asked = laughed = tapped = finger = false;
         orders.length = watching = 0;
         she.on(girl);
         S.play(toy);
@@ -484,7 +494,7 @@ export function tumbleBar(S, x, y, z) {
     if (her.mode === 'vleermuis' && (sis.leave || she.mode === 'hoera' || (she.mode && !['vleermuis', 'vlieg', 'zit'].includes(she.mode))))
       her.go = true;
     // (rolling on and on she does so too)
-    her.step(dt, her.mode === 'rol' && she.mode === 'rol' && held > 0.4 ? Math.sign(her.lean) : 0, she.mode === 'vleermuis' ? Math.min(1.3, she.amp) : 0);
+    her.step(dt, her.mode === 'rol' && she.fast() ? Math.sign(her.lean) : 0, she.mode === 'vleermuis' ? Math.min(1.3, she.amp) : 0);
     if (her.mode === 'klaar') {
       const at = [zs.x, zs.z];
       her.free();
@@ -504,6 +514,7 @@ export function tumbleBar(S, x, y, z) {
       lean: +she.lean.toFixed(2),
       pose: girl.poseName,
       turns: she.turns,
+      fast: she.fast(),
       amp: +she.amp.toFixed(2),
       done: she.done,
       at: [wx, wz],
@@ -517,7 +528,7 @@ export function tumbleBar(S, x, y, z) {
         she.free();
         sis.leave = true;
       }
-      stepSis(dt);
+      if (sis.mode && !mine(S, sis)) stepSis(0);
     }
   };
 }

@@ -9,7 +9,7 @@ export default async function (t) {
     document.body.innerHTML = ''; document.body.style.cssText = 'margin:0;background:#b9c46a';
     const cv = document.createElement('canvas'); cv.width = 1500; cv.height = 860; document.body.append(cv);
     const G = cv.getContext('2d'); G.font = '12px sans-serif';
-    const LIST = [['up',0],['rekT0',0],['rekT1',0],['rekT2',0],['rekT3',0],['rekS0',0],['rekS2',.1],['rekF2',.6],['rekF4',1.2],['rekF6',2.2],['rekF6',3.14],['rekF6',4.4],['rekF3',5.5],['rekV0',1.35],['rekV1',1.35],['rekZ',0],['rekZ',-.7],['rekK1',-2],['rekK0',-3.5],['rekK1',-3.14],['rekK2',-2.7]];
+    const LIST = [['up',0],['rekT0',0],['rekT1',0],['rekT2',0],['rekT3',0],['rekS0',0],['rekS2',.1],['rekF2',.6],['rekF4',1.2],['rekF6',2.2],['rekF6',3.14],['rekF6',4.4],['rekF3',5.5],['rekZ',0],['rekZ',-.7],['rekK1',-2],['rekK0',-3.5],['rekK1',-3.14],['rekK2',-2.7]];
     ['anna','fenna'].forEach((who, row) => LIST.forEach(([pose, lean], i) => {
       const h = who === 'anna' ? 240 : 276, k = cutout(200, h, g => drawKid(g, who, { view: 'side', pose }), null, 1.25), p = kidPoints(who, 'side', pose).bar || [102, 190];
       const X = 75 + (i % 11) * 135, Y = 100 + (row * 2 + Math.floor(i / 11)) * 215, s = .62;

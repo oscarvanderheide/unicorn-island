@@ -61,9 +61,9 @@ Bubble = what is in the thought bubble.
 - The calf's bottle (on its table in the pasture, always full; people and animals drink from it with the teat at their mouth, which every drawing that can be fed needs in `LIPS`, farmbits.js), the enormous turnip, football, bales to roll, the cow's loose hay in the pasture (straw flies up when walked through), the
   trampoline. The flute player: sit down by him and the sheep and piglets come out of the pasture to listen.
 - **The tumble bar** (`tumblebar.js`) at the south end of the play lawn: a low bar for the smaller sister, a high one for the taller, each always on
-  her own, facing each other. A tap: she jumps up and rolls round it; every next tap a trick, in turn: the roll, the bird (flat on her tummy, arms
-  ahead), the bat (she sits up, falls back and hangs by her knees). Left or right held: round and round, faster and faster; hanging, a push along with the
-  swing makes it higher. A tap while she hangs and she lets go and lands with her arms up, from high up with a somersault on the way. Her sister does it all
+  her own, facing each other. A tap: she jumps up and rolls round it; every next tap a trick, in turn: the roll, the bat (she sits up, falls back and hangs by her knees). All of it by tapping, anywhere on the picture: while
+  she rolls each tap is once more round and faster, and at full speed the next trick follows by itself; while she hangs each tap swings her higher. When the
+  tapping stops, or she is at her highest, she lets go and lands with her arms up, from high up with a somersault. A finger kept down does the same. Her sister does it all
   after her, half a beat later. The bars run into the picture on a slant, because a card can only turn in its own plane. Poses: `rek...` in `kids.js`.
   Test, picture by picture: `tests/t-wei-bars.mjs`.
 - **The pasture's shed** (`shed.js`): a tap and she walks up, and its two wide doors swing open; a tap and they shut. Inside: straw to walk on, a

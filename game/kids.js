@@ -608,10 +608,9 @@ function rig(o, view, pose, f) {
     //   rekT0..3  hanging before it with bent arms, pulled up in steps until it is at her hips
     //   rekS0..2  leaning on it with straight arms, her legs a little back, down, a little forward
     //   rekF0..6  the same with her legs folded up towards her, further each time: rolling round it
-    //   rekV0..1  on her tummy on it, arms ahead like a bird, legs straight behind her
     //   rekZ      sitting on it
     //   rekK0..2  hanging by her knees: her shins folded over it, her arms and hair falling past her head
-    const rek = /^rek([TSFVZK])(\d?)$/.exec(pose);
+    const rek = /^rek([TSFZK])(\d?)$/.exec(pose);
     if (rek) {
       const kind = rek[1],
         n = +rek[2] || 0,
@@ -641,16 +640,6 @@ function rig(o, view, pose, f) {
         r.handN = [bar[0] + 1, bar[1]];
         r.handF = [bar[0] + 4, bar[1] - 2];
         r.hairUp = kind === 'F' ? Math.min(1, n * 0.2) : 0;
-      }
-      if (kind === 'V') {
-        legs(n ? -0.06 : 0.04, n ? 0.16 : -0.16);
-        r.handN = [cx + 27, sh - 26 - A];
-        r.handF = [cx + 20, sh - 32 - A];
-        const px = cx + 2,
-          py = o.neck - 6,
-          c = Math.cos(1.15),
-          m = Math.sin(1.15);
-        r.head = { a: 1.15, px, py, to: ([x, y]) => [px + (x - px) * c + (y - py) * m, py - (x - px) * m + (y - py) * c] };
       }
       if (kind === 'Z') {
         bar = [cx + 14, o.hem + 3];
@@ -884,7 +873,7 @@ function onHead(g, R, draw) {
   if (!R.head) return draw();
   g.save();
   g.translate(R.head.px, R.head.py);
-  g.rotate(-(R.head.a ?? HEAD_UP));
+  g.rotate(-HEAD_UP);
   g.translate(-R.head.px, -R.head.py);
   draw();
   g.restore();
