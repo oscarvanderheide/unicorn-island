@@ -1,6 +1,7 @@
 // How the girls look in the water and with the snorkel on, close up: each sister in every direction, moving and still, on
 // one sheet, tmp-shots/swimsheet-<part>.png. For the eye; the only check is how much of her stands out of the water.
-//   ONLY=swim|mask (of mask: BANK=1 the pond's bank, DIVE=1 the dive) PICS=1200 node cdp.mjs tests/t-paper-swimsheet.mjs
+//   (WEARS=pet,jurkstip: with those on)
+//   ONLY=swim|mask|outfits (of mask: BANK=1 the pond's bank, DIVE=1 the dive) PICS=1200 node cdp.mjs tests/t-paper-swimsheet.mjs
 import fs from 'node:fs';
 export default async function (t) {
   const port = process.env.SERVE || 8765,
@@ -9,7 +10,7 @@ export default async function (t) {
   fs.mkdirSync('tmp-shots', { recursive: true });
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   const open = async q => {
-    await t.go(`http://127.0.0.1:${port}/game/?test&${q}`);
+    await t.go(`http://127.0.0.1:${port}/game/?test&${q}${process.env.WEARS ? `&wear=${process.env.WEARS}` : ''}`);
     for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
     await t.sleep(1500);
   };
@@ -35,6 +36,17 @@ export default async function (t) {
     cells = [];
   };
   const keys = k => t.ev(`__p.keys(${JSON.stringify(k)})`);
+  // the mask with every hairstyle, hat and outfit (the drawings alone, no world: a few seconds); LOOK=44 is the mask half on
+  if (!only || only === 'outfits') {
+    for (const who of ['anna', 'fenna']) {
+      await t.send('Emulation.setDeviceMetricsOverride', { width: 1500, height: 2000, deviceScaleFactor: 1.5, mobile: false });
+      await t.go(`http://127.0.0.1:${port}/game/looks.html?duik=${process.env.LOOK || 0}&who=${who}`);
+      for (let i = 0; i < 80 && !(await t.ev('!!window.__ready')); i++) await t.sleep(250);
+      console.log(who, 'off her card:', JSON.stringify(await t.ev('window.__bad')));
+      await t.shot(`tmp-shots/mask-${who}.png`);
+    }
+    await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  }
   if (!only || only === 'swim') {
     for (const who of ['anna', 'fenna']) {
       await open(`set=strand&who=${who}`);
@@ -56,6 +68,8 @@ export default async function (t) {
     head = true;
     const dive = async who => {
       // under the bay
+      await open(`set=vijverduik&who=${who}`);
+      await t.sleep(1500); await keys(['d']); await t.sleep(700); await snap(`${who}: under the pond, right`, 110); await keys([]);
       await open(`set=duik&who=${who}`);
       await t.sleep(2000);
       for (const [k, name] of [[['s'], 'down'], [['d'], 'right'], [['a'], 'left'], [['w'], 'up']]) {
@@ -85,7 +99,7 @@ export default async function (t) {
       for (const v of ['side', 'front', 'back']) { await t.ev(`__p.face('${v}')`); await t.sleep(400); await snap(`${who}: in the tarn, ${v}`, 90); }
       await dive(who);
     }
-    await sheet('mask', 5);
+    await sheet('mask', process.env.DIVE ? 5 : 7);
   }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }

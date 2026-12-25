@@ -271,10 +271,12 @@ export function pondSecret(S, at, ground, shore, ducks = []) {
         girl.view = 'side';
         girl.poseName = k < 1 ? 'up' : null;
         film.look = [(wx + bx) / 2, wz];
-        // (her baby steps round behind her, so it never stands in front of her)
+        // (her baby steps round behind her, so it never stands in front of her: first back, then past her. It follows her
+        // no further meanwhile, `stay`: it fluttered over to her right across the mask)
         if (!S.uni.away) {
-          const dx = bx - 1.1 - S.uni.x,
-            dz = bz - 0.35 - S.uni.z,
+          S.uni.stay = 3;
+          const dz = bz - 0.6 - S.uni.z,
+            dx = dz < -0.1 && Math.abs(S.uni.x - bx) < 1.3 ? 0 : bx - 1.1 - S.uni.x,
             l = Math.hypot(dx, dz);
           if (l > 0.05) {
             S.uni.x += (dx / l) * Math.min(l, 2.4 * dt);
