@@ -643,12 +643,14 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
    there from the moment the sun hangs on its thread, and goes down the water slide with the girl and the unicorn.
 2. **Lighthouse** (`lighthouse.js`; new order 2026-12-23). The star is not seen before the climb, or the lighthouse has no purpose.
    Up there the girls think what to do, and then of a boat; no bubble with mama; the way down is clear; the camera does not show the boat yet; the rings come only when she enters the boat. (Entering at the foot and coming out at the top without showing the inside stays.)
-   - **Before the climb** nothing on the sea gives the star away (`seastar.js`: `vis` is 0 while `gear.star` is `sent`), and there
+   - **Before the climb** nothing on the sea gives the star away (`seastar.js`: `vis` is 0 until they stand up there), and there
      are no rings.
    - **Up:** one slow turn of the camera round the tower, past windows that light up one by one, while evening falls. It ends
-     looking east over the open sea and does not turn again up there: the star lies out there, away from the boat's jetty.
-   - **The star:** she turns the big lamp with her finger. Where the light falls on the star it comes up out of the waves and
-     shines. After 14 s without finding it a faint gleam comes and goes there. The camera goes out to it and back.
+     looking south-east over the open sea, the tower at the right edge so there is much water to search, and does not turn again up there: the star lies out there, away from the boat's jetty.
+   - **The star:** she turns the big lamp with her finger. Only one small tip of the star sticks out of the far waves, with a
+     faint light of its own. The light passing by makes it glint; resting on it (3.4 s) makes it slowly come up, and it sinks back when
+     the light leaves. It never grows, jumps or flashes. After 15 s without finding it its own light breathes, slowly a little stronger. Then
+     the camera leans a little nearer, one calm moment, and back: the star stays small and far away.
    - **The idea:** her sister comes up after them. One cloud over both: dots, the star on the
      waves, a boat beside the star (`TO_THE_STAR`).
    - **Down:** a little house with two doors stands on the gallery, light inside: the way they came out. Once the star is seen, one

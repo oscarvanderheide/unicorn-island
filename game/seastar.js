@@ -1,5 +1,6 @@
-// The lost star on the waves (loststar.js, the story). It lies in the sea where the candy island sleeps, from the moment her mama lost it till the eruption throws it up. Nobody sees it (not even a glimmer) until the
-// lighthouse's lamp falls on it (Oscar, 2026-12-23: "weird that we need the lighthouse at all if it's already shining"); when the
+// The lost star on the waves (loststar.js, the story). It lies in the sea where the candy island sleeps, from the moment her mama lost it till the eruption throws it up. From the shore nobody sees it. From
+// the top of the lighthouse only one tip sticks out of the waves, small, with a faint light of its own; where the lamp's light
+// rests on it, it slowly comes up (`peek`). When the
 // oar is back in the boat it twinkles far out; and when she rows after it, it floats ahead through the seven rings,
 // always a little further than she is.
 import { THREE, WATER_Y } from './kit.js';
@@ -7,6 +8,8 @@ import { glowTex } from './beach.js';
 import { LOSTSTAR, STAR_SEA } from './loststar.js';
 import { bubbleOver } from './bubble.js';
 
+// how much of it sticks out of the waves before it is found
+const TIP = 0.3;
 /** home: where it lies ([x, z], the world's measure) while nobody rows */
 export function seaStar(S, home) {
   const f = S.figure('verloren-ster', { ...LOSTSTAR, size: 1.5, thing: true });
@@ -44,6 +47,9 @@ export function seaStar(S, home) {
     // how much of it is there to see (0: under the waves, not found yet), and a faint gleam where it lies
     vis = 0,
     gleam = 0,
+    // the lamp's work: how far it has come up (0 to 1), and for how long that still counts
+    risen = 0,
+    peekT = 0,
     time = 0,
     held = null,
     twinkles = 0,
@@ -63,9 +69,12 @@ export function seaStar(S, home) {
     wink(secs) {
       every = secs;
     },
-    /** a faint gleam on the water where it lies, for who looks from the lighthouse and does not find it */
-    glimmer() {
-      gleam = 1;
+    /** seen from the lighthouse, not found yet; said again every frame. up: how far it has come up in the light (0 to 1), hint:
+     *  how much its own faint light swells (0 to 1) for who does not find it */
+    peek(up, hint = 0) {
+      risen = up;
+      gleam = hint;
+      peekT = 0.3;
     },
     twinkle() {
       flare = 1;
@@ -146,15 +155,13 @@ export function seaStar(S, home) {
       }
       // (not found yet: only while the lamp's light lies on it, and then it comes up out of the waves)
       const secret = !held && S.gear.star === 'sent',
-        see = secret ? (hold > 0 ? want : 0) : 1;
-      vis =
-        held || !secret
-          ? Math.min(1, vis + dt * 3)
-          : vis + Math.sign(see - vis) * Math.min(Math.abs(see - vis), dt * 3);
+        see = !secret ? 1 : peekT > 0 ? TIP + (1 - TIP) * risen * risen * (3 - 2 * risen) : 0;
+      peekT -= dt;
+      vis += Math.sign(see - vis) * Math.min(Math.abs(see - vis), dt * 0.7);
       if (held) vis = 1;
-      gleam = Math.max(0, gleam - dt * 0.7);
+      if (!secret || peekT < 0) gleam = Math.max(0, gleam - dt);
       f.g.visible = vis > 0.02;
-      halo.visible = f.g.visible || gleam > 0;
+      halo.visible = f.g.visible;
       if (!way && !held) {
         o.x += (home[0] - o.x) * Math.min(1, dt);
         o.z += (home[1] - o.z) * Math.min(1, dt);
@@ -176,18 +183,19 @@ export function seaStar(S, home) {
         up = f.H * (f.g.scale.x || 1);
       // (from far off, up the lighthouse, it is drawn bigger, or it was a speck: back to its own size as the camera comes near)
       const [ex, ez, ey] = S.camAt(),
-        away = Math.max(1, Math.min(2.4, Math.hypot(ex - o.x, ez - o.z, ey - WATER_Y) / 28));
-      f.g.scale.setScalar((held && held.size) || Math.max(0.02, vis) * (1 + flare * 0.25) * away);
+        away = Math.max(1, Math.min(1.7, Math.hypot(ex - o.x, ez - o.z, ey - WATER_Y) / 28));
+      // (always its own size: it comes up out of the waves, it never grows)
+      f.g.scale.setScalar((held && held.size) || (1 + flare * 0.25) * away);
       f.x = held ? held.x : o.x;
       f.z = held ? held.z : o.z;
-      f.floatY = f.y = held ? held.y : WATER_Y - 0.28 + k - (1 - vis) * 0.4;
+      f.floatY = f.y = held ? held.y : WATER_Y - 0.28 + k - (1 - vis) * f.H * away;
       f.lean = held ? held.spin || 0 : Math.sin(time * 1.1) * 0.16;
       f.face = 1;
       lit(f.mat).emissiveIntensity = Math.min(1, glow * 0.8 + flare * 0.4) * (0.15 + 0.85 * eve);
-      const faint = Math.sin(gleam * Math.PI) * 0.22;
+      const faint = gleam * 0.22;
       halo.position.set(f.x, Math.max(WATER_Y + 0.2, f.y + up * 0.5), f.z + 0.05);
-      halo.scale.setScalar(Math.max(up * (2.2 + flare * 1.6), faint ? 1.6 * away : 0.01));
-      halo.material.opacity = Math.max(faint, vis * Math.min(1, glow * 0.5 + flare * 0.6) * (0.35 + 0.65 * eve));
+      halo.scale.setScalar(up * (2.2 + flare * 1.6));
+      halo.material.opacity = Math.min(1, faint + vis * Math.min(1, glow * 0.5 + flare * 0.6) * (0.35 + 0.65 * eve));
     }
   };
   S.shared.seaStar = o;

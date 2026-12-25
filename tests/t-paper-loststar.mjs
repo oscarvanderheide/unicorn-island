@@ -49,7 +49,10 @@ export default async function (t) {
     await t.sleep(2500);
     await t.ev(`__p.tap('vuurtoren')`);
     ok(await until(async () => (await toy('vuurtoren')).mode === 'lamp'), 'up there, her hand on the lamp');
-    ok((await toy('zeester')).vis === 0, 'and still no star to see');
+    {
+      const v = (await toy('zeester')).vis;
+      ok(v > 0.2 && v < 0.35, 'only a tip of the star above the waves ' + v);
+    }
     // (down without finding it, by the lit doors, and up again)
     {
       const d = await t.ev(`__p.point(...__p.toy('vuurtoren').doorsAt)`);
