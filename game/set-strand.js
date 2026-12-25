@@ -937,7 +937,7 @@ export default {
       ijsverkoper: iceCream(S, -3.6, 0.75), // (beside the boardwalk on its way from the dune, where everybody passes, west of the way to the water)
       badmeester: lifeguard(S, 9.2, 4.5, { hands: pool.handsUp, gull: live.meeuw, post: [10.13, 1.6, H_SAND + 1.86] }),
       // (on the open sand between the way to the water and the swimmers' towels; before the lighthouse she lay in the way)
-      zonnebader: sunbather(S, 4.8, 1.75, [3.6, 5.5]),
+      zonnebader: sunbather(S, 4.8, 1.75, sand),
       peuter: kid,
       vader: father(S, -10.4, 2.5, kid) // (at the top of the slope, facing the castle, out of the crab's and the turtle's way)
     };

@@ -119,7 +119,7 @@ function head(g, x, y, rot, o) {
 /** the head of somebody lying on their back, feet to the left: seen from the side, crown to the right, nose to the sky.
  *  (head() tipped back is wrong for this: its crown points back over the body. Oscar, 2026-12-22.) `up` lifts it off the
  *  ground, chin to the chest, 0 flat. Inside, x runs to the face and y to the chin, as in a head standing up. o: as head() */
-function headUp(g, x, y, up, o) {
+export function headUp(g, x, y, up, o) {
   const r = o.r || 30,
     [sk, sk2] = o.skin,
     eyes = o.eyes || 'shut',

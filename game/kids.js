@@ -423,6 +423,16 @@ const plukAt = f => {
     ease = q => q * q * (3 - 2 * q);
   return [ease(Math.min(1, k / PLUKLOW)), ease(Math.max(0, (k - PLUKLOW) / (1 - PLUKLOW)))];
 };
+/** heaping sand on somebody (beach2.js, sunbather), on her knees: 'zand0' both hands down in the sand, 'zand1' up with a load,
+ *  'zand2' thrown; 'kietel0', 'kietel1' tickling ten toes. How far she bends, and where her near and her far hand are: ahead
+ *  of her middle, and up from the ground */
+const SANDY = {
+  zand0: [0.4, [54, 10], [42, 8]],
+  zand1: [0.22, [50, 62], [44, 58]],
+  zand2: [-0.04, [66, 122], [56, 130]],
+  kietel0: [0.42, [66, 44], [58, 30]],
+  kietel1: [0.42, [60, 28], [66, 46]]
+};
 /** the hug's drawings: how far she bends, how far she goes down on her knees, how far round her arm goes */
 const HUGS = { hugA: [0.1, 8, 0], hug1: [0.3, 8, 1.12], hug2: [0.36, 9, 1.2] };
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
@@ -707,6 +717,31 @@ function rig(o, view, pose, f) {
         r.handF = [cx + 4 + A * 0.98, sh - A * 0.42];
       }
       r.at = { near: to(r.handN), far: to(r.handN) };
+    }
+    if (SANDY[pose]) {
+      const [bend, near, far] = SANDY[pose],
+        px = cx - 4,
+        py = o.hem - 14,
+        down = 8 + (L - 28) * 0.95,
+        c = Math.cos(bend),
+        n = Math.sin(bend),
+        to = ([u, v]) => [px + (u - px) * c - (v - py) * n, py + down + (u - px) * n + (v - py) * c],
+        // (where her hand is to be, brought back to before she bent over)
+        from = ([ahead, up]) => {
+          const a = cx + ahead - px,
+            b = o.foot - up - py - down;
+          return [px + a * c + b * n, py - a * n + b * c];
+        },
+        floor = o.foot - 1;
+      r.kneel = true;
+      r.hinge = { px, py, bend, dip: down, to };
+      r.hipN = [cx + 12, floor];
+      r.footN = [cx - 24, floor + 1];
+      r.hipF = [cx + 20, floor - 2];
+      r.footF = [cx - 14, floor - 2];
+      r.handN = from(near);
+      r.handF = from(far);
+      r.at = { near: to(r.handN), far: to(r.handF) };
     }
     // waiting for her turn: her two hands together before her tummy
     if (pose === 'wacht') {

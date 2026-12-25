@@ -50,7 +50,7 @@ export default async function (t) {
       await t.ev(`__p.story('Morning: looking for the egg')`); await t.sleep(2500);
       await put(-8.6, 5.2); await t.sleep(4000); await t.click(...(await t.ev(`__p.point(${W(-7.5, 4.7)}, 0)`.replace(/point\((.*), (.*), 0\)/, 'point($1, -0.15, $2)')))); ok(await until(`__p.toy('schildkrab').mode === 'ride' && !__p.toy('schildpad').mode`), 'the turtle and its captain');
       await put(6.95, 5.67); await t.ev(`__p.tap('badmeester')`); await until(`!__p.toy('badmeester').mode`); await t.ev(`__p.tap('badmeester')`); ok(await until(`__p.toy('snorkelaar').frame === 4`), 'hands up');
-      await put(4.7, 2.55); await t.ev(`__p.tap('zonnebader')`); ok(await until(`__p.toy('zonnebader').frame === 5`), 'the pale book');
+      await put(4.7, 2.55); await t.ev(`__p.tap('zonnebader')`); ok(await until(`__p.toy('zonnebader').stage === 1`), 'the sand on her');
     }
   }
 }
