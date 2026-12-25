@@ -26,20 +26,28 @@ export function phase(u) {
 /** how high the middle she turns about is above the foot of her card, in steps */
 export const middleOf = f => (1 - rolMid(f.kid)[1] / f.h) * f.H;
 
+// (her place in the picture follows at once: the stage may have set it already in this frame, and then she hung a body's length too low)
+const turnAbout = (f, pivot) => {
+  f.g.position.y += pivot - (f.pivot || 0);
+  f.pivot = pivot;
+  f.mesh.position.y = -pivot;
+  f.g.rotation.z = f.lean;
+};
+
 /** she is `u` of the way through a somersault of `turns` turns, forwards. Her place (x, z, lift) stays that of her feet as if she
  *  stood; `somersault(f, null)` puts her card back on its feet, and does nothing when it is already */
 export function somersault(f, u, turns = 1) {
   if (u === null) {
     if (!f.pivot) return;
-    f.pivot = f.mesh.position.y = f.lean = 0;
+    f.lean = 0;
+    turnAbout(f, 0);
     f.poseName = null;
     f.drawNow();
     return;
   }
   const { pose, turn } = phase(u);
-  f.pivot = middleOf(f);
-  f.mesh.position.y = -f.pivot;
   f.lean = -turn * turns * Math.PI * 2 * (f.face || 1);
+  turnAbout(f, middleOf(f));
   f.view = 'side';
   const fresh = f.poseName !== pose || f.drawnPose !== pose;
   f.poseName = pose;

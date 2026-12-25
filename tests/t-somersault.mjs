@@ -12,7 +12,7 @@ export default async function (t) {
     },
     set = part === 'board' ? 'strand' : 'wei',
     reel = async (n, every) =>
-      (await film(t, { every, n, crop: [110, 0, 500, 313], cols: 5, scale: 0.8, info: `(g => g.pose + '')(__p.info().girl)` })).save(`tmp-shots/som-${part}.jpg`);
+      (await film(t, { every, n, crop: [110, 0, 500, 313], cols: 5, scale: 0.8, info: `__p.info().pose + ''` })).save(`tmp-shots/som-${part}.jpg`);
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&set=${set}`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);

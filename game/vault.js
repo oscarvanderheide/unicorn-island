@@ -11,6 +11,7 @@
 import { THREE, paper, clamp, LATER } from './kit.js';
 import { C, S as Sh, piece, line } from './cut.js';
 import { come, mine, run, home } from './sister.js';
+import { phase as somer, middleOf } from './somersault.js';
 
 const TAU = Math.PI * 2,
   // along the lane, from the box's middle
@@ -147,15 +148,14 @@ export function vault(S, x, y, z) {
     const size = () => me.f.H / me.f.h,
       stand = () => 72 * size() - 0.02,
       land = () => wx + HEAP + off;
-    /** her card with the middle of her body at (px, py), turned forwards by `lean` about it */
-    const put = (name, px, py, lean = 0) => {
+    /** her card with the middle of her body at (px, py), turned forwards by `lean` about it (`mid`: how high on her card that is) */
+    const put = (name, px, py, lean = 0, mid = 72 * size()) => {
       const f = me.f,
-        u = size(),
         fresh = f.poseName !== name || f.view !== 'side';
       f.view = 'side';
       f.face = 1;
       f.poseName = name;
-      f.sink = 72 * u;
+      f.sink = mid;
       f.pose.position.x = -(100 / f.w - 0.5) * f.W;
       f.pose.position.y = -f.sink;
       f.x = px;
@@ -241,8 +241,11 @@ export function vault(S, x, y, z) {
         if (me.what === 'zit') put('spar0', px, py, 1.5 * smooth(k * 1.1));
         else if (me.what === 'bok') put(k < 0.14 || k > 0.74 ? 'up' : 'bok', px, py, 0.55 * Math.sin(Math.min(1, k * 1.15) * Math.PI));
         else {
-          // straight up first, round once rolled up, and out of it into a dive
-          put(k < 0.16 || k > 0.72 ? 'spar0' : 'bal', px, py, (TAU + 2.75) * smooth((k - 0.08) / 0.86));
+          // straight up first, round once rolled up, and out of it into a dive. She turns about the middle of the ball she is,
+          // a little above her hips on the board and below them when she comes down head first
+          const { pose, turn } = somer(Math.min(1, k * 1.1)),
+            up = middleOf(f) - 72 * size();
+          put(pose === 'up' ? 'spar0' : pose, px + up * Math.sin(2.75) * k, py + up * mix(1, Math.cos(2.75), k), (TAU + 2.75) * turn, middleOf(f));
         }
         if (k >= 1) {
           me.done[me.what]++;
@@ -419,7 +422,7 @@ export function vault(S, x, y, z) {
   };
   const begin = () => {
     if (S.playing() || she.mode || phase) return;
-    for (const p of ['spar0', 'spar1', 'bok', 'bal', 'up', 'sit']) LATER.push(() => girl.prime(0, p), () => S.zus().prime(0, p));
+    for (const p of ['spar0', 'spar1', 'bok', 'rol1', 'rol2', 'rol3', 'up', 'sit']) LATER.push(() => girl.prime(0, p), () => S.zus().prime(0, p));
     S.walkThen(
       ...S0,
       () => {

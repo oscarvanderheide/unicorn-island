@@ -39,6 +39,9 @@ The rules behind the approved figures (the sisters in `kids.js`, the unicorns in
 - Extra frames after the walk are things it does: curled up, asleep, mouth open. Say in a comment which frame is what.
 - Figures move like stop motion: a pose is held, never tweened. Keep the difference between frames big enough to read at 50 points tall.
 
+- **A sister's somersault** is a set of drawings of its own (`rol1` to `rol3`, `kids.js`): she really gets small and round, and turns fast only while she is. Every toy where she
+  goes head over heels uses the same one, `game/somersault.js`; never turn the standing doll round.
+
 ## On the sheet
 
 Every figure goes on a sheet (`figures.html`, `animals.html`) at the size it has next to Anna, and is approved there before it gets a part in the game.

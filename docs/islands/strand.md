@@ -54,7 +54,7 @@ Later, when the witch has asked for it:
 - **Swimming:** the crawl (her body lies along the water, half under, her head up; both sisters in to their shoulders), the raft that tips, the big duck, the child in the ring to tow along.
 - **The diving tower** at the quiet west end: a ladder up from the water, the jetty from the sand, a springboard into the
   open middle. She bounces on its tip, a little film: a tap as her feet meet the board sends her higher, the third good one
-  (or seven bounces) launches her tucked up and head over heels, slowly at the top.
+  (or seven bounces) launches her head over heels, rolled up in a ball, slowly at the top.
 - **Beach balls** drifting in the middle (five): they part as she swims in, hop from a tap and drift back together. One
   herded through the upright hoop gets a fanfare. Nothing is counted.
 - **The seals** on their flat rock in the east: a tap and she swims over, they slide in and play ball with her (she heads it

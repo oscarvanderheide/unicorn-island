@@ -295,8 +295,7 @@ export function trampoline(S, x, y, z) {
       if (flip > 0) {
         spun = true;
         somersault(girl, flip);
-      }
-      else {
+      } else {
         somersault(girl, null);
         girl.view = mode === 'air' && Math.abs(vx) > 0.4 ? 'side' : 'front';
         if (Math.abs(vx) > 0.2) girl.face = Math.sign(vx);
