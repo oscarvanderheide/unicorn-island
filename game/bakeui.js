@@ -615,8 +615,18 @@ export function bakeryGame(S, house, door, at) {
     sfx.hop();
     S.confetti(f.x, (f.y || 0) + 1.0, f.z, ['#f4a6c4', '#fbf5ea', '#f2c65c'], 14, S.starGeo, 2);
   };
+  // on her way there, as long as she comes nearer (a tap somewhere else and she walks off)
+  let least = null;
+  const going = () => {
+    if (least === null) return false;
+    const d = Math.hypot(girl.x - dx, girl.z - dz);
+    if (d > least + 0.4) least = null;
+    else least = Math.min(least, d);
+    return least !== null;
+  };
   const tap = () => {
     if (S.playing() || open) return;
+    least = Math.hypot(girl.x - dx, girl.z - dz) + 0.6;
     S.walkThen(
       dx,
       dz,
@@ -629,6 +639,7 @@ export function bakeryGame(S, house, door, at) {
           sfx,
           done: c => {
             open = false;
+            least = null;
             if (house.open) house.toggle();
             girl.view = 'side';
             if (c) finish(c);
@@ -695,6 +706,8 @@ export function bakeryGame(S, house, door, at) {
     /** (for tests) a cake baked at once */
     bakeOne: (layers = [0, 2], icing = 0) =>
       finish({ layers, icing, tops: [{ kind: 'kers', x: 100, y: layers.length > 1 ? 108 : 142 }], seed: 5 }),
+    /** she is on her way to the door to bake, or the sheet is open */
+    baking: () => open || going(),
     state: () => ({
       made,
       eaten,

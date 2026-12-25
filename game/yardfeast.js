@@ -143,19 +143,30 @@ export function yardFeast(S, o) {
       hush();
       trip = { p, from, t: 0, hop: -1 };
       p.f.g.visible = false;
-      S.play({ cinema: true, name: 'taartreis', rate: 1.7, look: [wx, wz], shot: ALONG, step() {} });
+      // (she stood at the door already: what is left of the way there, as the sheet shuts)
+      still = [girl.x, girl.z];
+      S.cut('the baking sheet shuts');
+      S.play({ cinema: true, name: 'taartreis', step() {} });
       return true;
     }
   });
-  // (door and table in one picture)
+  // door and table in one picture. The camera goes there while she walks to the door to bake (the world stands still behind
+  // the sheet), so nothing moves when the sheet shuts and the cake hops; and it stays until she walks off. It used to go to
+  // the table and back for every cake
+  let still = null;
+  const hold = () => {
+    if (o.bake.baking()) still = [girl.x, girl.z];
+    if (still && !trip && Math.hypot(girl.x - still[0], girl.z - still[1]) > 0.5) still = null;
+    if (still) S.lens(ALONG);
+  };
   const ALONG = {
-    ax: wx - 1.5,
+    ax: wx - 1.6,
     az: wz - 1.3,
     fx: 0,
     fz: 0,
     fy: 1,
     lag: 1,
-    span: 8.4,
+    span: 9.2,
     tall: 7,
     rise: 0.36,
     riseTall: 0.46,
@@ -283,6 +294,7 @@ export function yardFeast(S, o) {
       look();
       feast.step(dt);
       if (trip) travel(dt);
+      hold();
       const idle = !S.playing();
       const db = Math.hypot(girl.x - bk.x, girl.z - bk.z);
       // the first time he thinks of what is to stand there; and of eating, when three have waited for the day

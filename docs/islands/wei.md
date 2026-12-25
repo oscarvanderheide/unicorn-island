@@ -20,7 +20,7 @@ Bubble = what is in the thought bubble.
    its mother calls. *Bubble, the ewe, when tapped: her lamb among the corn.* Bring her the lamb and the two bump the gate open.
 2. **The farm.** Nothing has to be done. For who likes a thread: the baker stands at a long table with three empty cake stands. *Bubble, the
    baker, the first time she is near and at a tap on the table with nothing baked: three cakes.* She bakes at the farmhouse door, and the
-   finished cake goes to the long table by itself: it hops out of the door and over the yard onto the next empty stand, and the picture looks along. What
+   finished cake goes to the long table by itself: it hops out of the door and over the yard onto the next empty stand. The picture stands still meanwhile, with the door and the table both in it: it went there while she walked to the door, and it stays until she walks off. What
    stands there waits for the feast (a tap: it wobbles) and is kept with the game (`S.gear.cakes`). Only when all three stands are taken a cake stays
    on a little table by the door, never picked up by itself: every tap on it is a bite, five and it is gone.
    **With the third, the feast** (`cakefeast.js`), and again with every three new ones: the baker calls, the farm walks in and stands
