@@ -335,8 +335,18 @@ theatre.add(stars);
 const GLOOM = new THREE.Color('#141a3c');
 const GALA = { key: new THREE.Color('#ffd49a'), hemi: new THREE.Color('#ffcfa0') };
 const TWILIGHT = {
-  violet: { sky: new THREE.Color('#7f74ae'), key: new THREE.Color('#d9b8e6'), hemi: new THREE.Color('#8f88d6'), dim: 0.24 },
-  wood: { sky: new THREE.Color('#5f8583'), key: new THREE.Color('#dfe3b4'), hemi: new THREE.Color('#6aa39c'), dim: 0.38 }
+  violet: {
+    sky: new THREE.Color('#7f74ae'),
+    key: new THREE.Color('#d9b8e6'),
+    hemi: new THREE.Color('#8f88d6'),
+    dim: 0.24
+  },
+  wood: {
+    sky: new THREE.Color('#5f8583'),
+    key: new THREE.Color('#dfe3b4'),
+    hemi: new THREE.Color('#6aa39c'),
+    dim: 0.38
+  }
 };
 const DUSK = { sky: new THREE.Color('#f2a27c'), key: new THREE.Color('#ff9d63'), hemi: new THREE.Color('#d79ab0') };
 const GREY = {
@@ -465,11 +475,7 @@ const cam = { ...SHOT0, far: 0 }; // (far: how much of its distance is `dist`, 0
 const inZone = (s, x, z, pad = 0) =>
   !s.zone ||
   // (`when`: a shot that is there only part of the story)
-  ((!s.when || s.when()) &&
-    x > s.zone[0] - pad &&
-    x < s.zone[2] + pad &&
-    z > s.zone[1] - pad &&
-    z < s.zone[3] + pad);
+  ((!s.when || s.when()) && x > s.zone[0] - pad && x < s.zone[2] + pad && z > s.zone[1] - pad && z < s.zone[3] + pad);
 function shotFor(x, z) {
   // (off the paths, in among the trees of a wood (a floor marked `wild`: the forest once it is awake), a room's camera
   // keeps her a good way past its zone, so a step in among the trees does not swing the picture away and back)
@@ -2122,7 +2128,13 @@ function makeFigure(name, spec0) {
     let t = cache.get(key);
     if (!t) {
       // (drawn when first shown: what it is made of is taken now, as she may change clothes or become her sister later)
-      const [w1, h1, kid1, wear1, dv] = [w, h, kid, fig.masked != null ? { ...fig.wear, duik: fig.masked } : fig.wear, (bare && bare[view]) || views[view] || views.side];
+      const [w1, h1, kid1, wear1, dv] = [
+        w,
+        h,
+        kid,
+        fig.masked != null ? { ...fig.wear, duik: fig.masked } : fig.wear,
+        (bare && bare[view]) || views[view] || views.side
+      ];
       t = lazyTex(() =>
         cutout(
           w1,
@@ -2916,6 +2928,13 @@ const sfx = {
     tone(150, 0.9, 'sawtooth', 0.045, 0.85, 5);
     tone(300, 0.7, 'sine', 0.02, 0.85);
   },
+  /** the donkey: up and in, then down and out, twice (donkey.js) */
+  heehaw() {
+    [0, 520].forEach(d => {
+      setTimeout(() => tone(400, 0.2, 'sawtooth', 0.035, 1.5, 6), d);
+      setTimeout(() => tone(300, 0.27, 'sawtooth', 0.05, 0.62, 9), d + 220);
+    });
+  },
   bleat() {
     tone(560, 0.45, 'triangle', 0.05, 0.92, 14);
   },
@@ -3263,7 +3282,11 @@ const sfx = {
   }
 };
 
-recordedEffects(sfx, () => ac, () => set?.name);
+recordedEffects(
+  sfx,
+  () => ac,
+  () => set?.name
+);
 
 /* ---------------- gusts of wind ----------------
    Now and then a gust crosses the picture from the left: a few small, thin grey curls you can half see through, turning as they go. Where it passes,
@@ -6236,7 +6259,15 @@ function stroke(f, deep, dt) {
   f.wake = go ? (f.wake || 0) + dt : 0;
   if (f.wake > 0.32) {
     f.wake = 0;
-    confetti(f.x - f.dirX * f.H * 0.45, f.y + 0.06, f.z - f.dirZ * 0.4 + 0.06, ['#f6efe2', '#eaf7f4'], 3, undefined, 1.3);
+    confetti(
+      f.x - f.dirX * f.H * 0.45,
+      f.y + 0.06,
+      f.z - f.dirZ * 0.4 + 0.06,
+      ['#f6efe2', '#eaf7f4'],
+      3,
+      undefined,
+      1.3
+    );
   }
 }
 /** how far out into a water with a sandy shelf (x, z) lies: 0 at the land's edge, 1 from `d` out */
@@ -7819,7 +7850,10 @@ const STORY_POINTS = [
       ['The drawbridge: the keeper lets her', { stage: 'zoek', gear: { sawCave: true }, at: ['dorp', 'gate'] }],
       ['The forest asleep: the harpist', { stage: 'zoek', at: ['bos', 'start'] }],
       ['The lane of sleeping trees', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'lane'] }],
-      ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true, forestLane: [...Array(13).keys()] }, at: ['bos', 'crossing'] }],
+      [
+        'The forest awake: to the cave',
+        { stage: 'zoek', gear: { forestAwake: true, forestLane: [...Array(13).keys()] }, at: ['bos', 'crossing'] }
+      ],
       [
         'The cave, its three puzzles solved: to the egg',
         { stage: 'zoek', gear: { forestAwake: true }, open: 'hol', at: ['hol', 'three'] }
@@ -7841,9 +7875,18 @@ const STORY_POINTS = [
       ],
       ['The potion: to the pumpkin on the bridge', { stage: 'ei', gear: T0, at: ['dorp', 'thorns'], seen: ['ei'] }],
       ['The meadow: the egg to the nest on the hill', { stage: 'ei', gear: T0, at: ['wei', 'start'], seen: ['ei'] }],
-      ['The mountain: the storm comes up', { stage: 'ei', gear: { ...T0, ...LAMB }, at: ['wei', 'fall'], seen: ['ei'] }],
-      ['The storm: the lamb leads them to the shed', { stage: 'ei', gear: { ...T0, ...LAMB, storm: 'dark' }, at: ['wei', 'sheep'], seen: ['ei'] }],
-      ['The mountain: the egg up to the nest on the top', { stage: 'ei', gear: { ...T0, ...LAMB, storm: 'done' }, at: ['wei', 'top'], seen: ['ei'] }]
+      [
+        'The mountain: the storm comes up',
+        { stage: 'ei', gear: { ...T0, ...LAMB }, at: ['wei', 'fall'], seen: ['ei'] }
+      ],
+      [
+        'The storm: the lamb leads them to the shed',
+        { stage: 'ei', gear: { ...T0, ...LAMB, storm: 'dark' }, at: ['wei', 'sheep'], seen: ['ei'] }
+      ],
+      [
+        'The mountain: the egg up to the nest on the top',
+        { stage: 'ei', gear: { ...T0, ...LAMB, storm: 'done' }, at: ['wei', 'top'], seen: ['ei'] }
+      ]
     ]
   ],
   [
@@ -7867,7 +7910,12 @@ const STORY_POINTS = [
       ],
       [
         'The beach: the star seen, Captain Ko waves',
-        { stage: 'baby', gear: { ...T0, star: 'seen', boatTry: true }, at: ['strand', 'captain'], seen: ['ei', 'uitgekomen'] }
+        {
+          stage: 'baby',
+          gear: { ...T0, star: 'seen', boatTry: true },
+          at: ['strand', 'captain'],
+          seen: ['ei', 'uitgekomen']
+        }
       ],
       [
         'The dive under the pier: the oars',
@@ -9044,7 +9092,10 @@ function frame(now) {
     uni.lift = uniHop.lift;
     // (and she stays as high on its back where the floor under the two of them differs: from a low stone to a high one)
     if (ride.on)
-      girl.lift += uniHop.lift + (heightAt(uni.x, uni.z, uni) ?? 0) - (heightAt(girl.x, girl.z, girl) ?? heightAt(uni.x, uni.z, uni) ?? 0);
+      girl.lift +=
+        uniHop.lift +
+        (heightAt(uni.x, uni.z, uni) ?? 0) -
+        (heightAt(girl.x, girl.z, girl) ?? heightAt(uni.x, uni.z, uni) ?? 0);
     uni.hopping = true;
   } else if (uni.hopping) {
     uni.hopping = false;
@@ -9113,7 +9164,8 @@ function frame(now) {
       // (how far in she is, 0 at the shore to 1, where a water has a sandy shelf)
       const deep = wet && fl.shelf ? shelfDeep(fl.shelf, f.x, f.z) : 1;
       // (riding, she is as far down as her unicorn: else she sat in the air above it while it swam)
-      const down = f === girl && ride.on ? uni.swimY || 0 : wet ? (fl.wade || (f === uni ? 0.34 : afloat(f))) * deep : 0;
+      const down =
+        f === girl && ride.on ? uni.swimY || 0 : wet ? (fl.wade || (f === uni ? 0.34 : afloat(f))) * deep : 0;
       f.swimY = (f.swimY || 0) + (down - (f.swimY || 0)) * Math.min(1, dt * 9);
       // (off a sandy shore she walks in and out, deeper with each step: no jump, no splash. Oscar, 2026-12-04: "som sort of
       // jumping animation and sound and splatter. its weird. we should like gradually enter the water")

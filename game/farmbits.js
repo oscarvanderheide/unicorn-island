@@ -206,6 +206,7 @@ const LIPS = {
   schaap: [0.732, 0.704],
   lam: [0.72, 0.632],
   geit: [0.897, 0.43],
+  ezeltje: [0.87, 0.42],
   varken: [0.8, 0.71],
   kip: [0.86, 0.4],
   'mais-kuiken': [0.84, 0.47],
@@ -600,6 +601,16 @@ export function rollable(S, f, home, { set = 'wei', wobble = null, radius = null
     shove(ax, az) {
       vx = ax;
       vz = az;
+    },
+    speed: () => [vx, vz],
+    /** pushed along by somebody's nose, to (nx, nz) (the set's measure); false when there is no room (donkey.js) */
+    to(nx, nz) {
+      if (Math.hypot(nx - x, nz - z) > 1e-4 && !fits(nx, nz)) return false;
+      turn -= (Math.hypot(nx - x, nz - z) / R) * (nx < x ? -1 : 1);
+      x = nx;
+      z = nz;
+      put();
+      return true;
     },
     moving: () => Math.hypot(vx, vz) > 0.001,
     state: () => ({ at: [x, z], v: Math.hypot(vx, vz), rolls, why, home: atHome() }),

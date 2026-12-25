@@ -65,6 +65,7 @@ import { catapult } from './catapult.js';
 import { shed, SHED_HALF } from './shed.js';
 import { sprinkler } from './sprinkler.js';
 import { bedtime } from './bedtime.js';
+import { donkey } from './donkey.js';
 import { penGames } from './pengames.js';
 import { shedNight } from './shednight.js';
 import { barn, henHouse, yardFence } from './farmstead.js';
@@ -1157,6 +1158,11 @@ export default {
       bunch
     );
     const TABLE = [28.0, -12.6];
+    // the farm's donkey, by the big round bale between the way to the beach and the rabbits' hill (donkey.js; the bale is
+    // hide and seek's, which comes when the set is built)
+    const ezel = donkey(S, {
+      bale: () => S.myFigures().find(f => f.roll && f.seeking && Math.hypot(f.x - 67.0, f.z - 6.9) < 1)
+    });
     const found = 0; // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
     const folk = {
       bakker: baker(S, 23.95, -13.2, -1), // (at the long table's end)
@@ -1647,6 +1653,7 @@ export default {
         ['cow', field.koe.f, () => S.sfx.moo()],
         ['calf', field.kalf.f, () => S.sfx.calf()],
         ['pig', field.piglet.f, () => S.sfx.oink()],
+        ['donkey', ezel.f, () => S.sfx.heehaw()],
         ['peacock', pauw.f, () => S.sfx.peep()],
         ['hen', field.erfkip.f, () => S.sfx.cluck()],
         ['hen2', field.erfkip2.f, () => S.sfx.cluck()]
@@ -2287,6 +2294,7 @@ export default {
         if (!calfBottle.still(pauw.f) && !feast.has(pauw.f)) pauw.step(e);
         bake.step(e);
         feast.step(e);
+        if (!calfBottle.still(ezel.f) && !feast.has(ezel.f)) ezel.step(e);
         tramp.step(e);
         for (const q of Object.values(field))
           if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q) && !pen.has(q) && !feast.has(q.f)) q.step(e);
@@ -2354,6 +2362,7 @@ export default {
         ...field,
         bakkerij: bake,
         picknick: feast,
+        ezeltje: ezel,
         trampoline: tramp,
         vlieger: theKite,
         ballon: theBalloon,

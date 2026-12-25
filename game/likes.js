@@ -48,6 +48,7 @@ export const TASTE = {
   harpist: { loves: ['bloem'], act: 'play', no: ['sok'] },
   // the meadow
   kalf: { loves: ['wortel', 'appel', 'mais'] },
+  ezeltje: { loves: ['wortel', 'appel'], act: 'gobble' },
   geit: { loves: ['sok', 'laars'], act: 'gobble' },
   naaap: { loves: ['appel'], act: 'hearts' },
   slingeraap: { loves: ['appel'], act: 'hearts' },

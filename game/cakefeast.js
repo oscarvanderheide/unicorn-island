@@ -33,6 +33,7 @@ const SEAT = {
   pig: [2.4, 1.1, 1.6, 0.8],
   pig2: [0.75, 1.2, 1.6, 1.6],
   peacock: [2.75, -0.55, 1.2, 1.0],
+  donkey: [-4.15, -0.1, -1.6, 0.2],
   // (the hens have the crumbs)
   hen: [3.7, 0.95, 0.8, 0.4],
   hen2: [-0.4, 1.4, -2.4, 0.8]
@@ -182,8 +183,9 @@ export function cakeFeast(S, o) {
         s.t0 = t;
         s.f.face = c.in;
         s.f.with = c.f;
-        // (one bite of the third stays, for the piglet)
-        if (i < 2 || o.cakes()[2].bites < 4) o.bite(i);
+        // (one bite of the third stays, for the piglet,
+        // and the others last until the last who has some of them)
+        if (o.cakes()[i].bites < 4 || (i < 2 && beat + 3 >= who.length)) o.bite(i);
         sfx.click();
         beat++;
       }

@@ -273,7 +273,16 @@ const COVER = {
     top: 0.72,
     draw(g) {
       // what sticks out of it, behind the chest's front
-      piece(g, '#A07C55', P([[55, 112], [61, 112], [51, 20], [45, 20]]));
+      piece(
+        g,
+        '#A07C55',
+        P([
+          [55, 112],
+          [61, 112],
+          [51, 20],
+          [45, 20]
+        ])
+      );
       piece(
         g,
         '#E6B748',
@@ -546,6 +555,8 @@ export function seeker(S, kind, spots) {
     // (the village's kennel: while the dog follows her, a tap sends it in, and a tap while it lies there brings it out, dog.js.
     // Her sister hiding behind it is found first)
     if (D.kennel) S.kennel = f;
+    // (the donkey asks before it kicks one, donkey.js)
+    f.seeking = () => me.mode;
     if (D.roll)
       f.roll = rollable(S, f, [x - ox, z - oz], {
         set: kind,
