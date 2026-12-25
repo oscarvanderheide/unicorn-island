@@ -1,0 +1,50 @@
+// The lagoon's toys: the diving tower at the west end (up the ladder, the jump with its film), the beach balls and their
+// ring, following the seals.   ONLY=board|balls|seals node cdp.mjs tests/t-paper-lagoonfun.mjs
+export default async function (t) {
+  const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m),
+    only = process.env.ONLY,
+    until = async (expr, secs) => { for (let i = 0; i < secs * 5; i++) { if ((await t.ev(expr)) === true) return true; await t.sleep(200); } return false; };
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  const open = async () => {
+    await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&set=strand`);
+    for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
+    await t.sleep(1500);
+  };
+  const put = async (x, z, s = 3000) => { await t.ev(`__p.placeAt(${x + 63.65}, ${z + 33.53})`); await t.sleep(s); };
+  if (!only || only === 'board') {
+    await open();
+    // swimming below the tower: a tap on the ladder, up she goes
+    await put(-8.5, 13.6); await t.shot('tmp-shots/fun-tower.png');
+    await t.ev(`__p.tap('trapje')`);
+    ok(await until(`__p.toy('trapje').mode === 'climb'`, 8), 'a tap on the ladder: she climbs'); await t.sleep(700); await t.shot('tmp-shots/fun-climb.png');
+    ok(await until(`!__p.info().playing`, 6), 'and stands on the platform'); await t.sleep(1500); await t.shot('tmp-shots/fun-top.png');
+    await t.ev(`__p.tap('springplank')`);
+    ok(await until(`__p.toy('springplank').mode === 'bounce'`, 12), 'a tap on the board: she walks out'); await t.sleep(700); await t.shot('tmp-shots/fun-bounce.png');
+    ok(await until(`__p.toy('springplank').mode === 'fly'`, 6), 'she jumps'); await t.sleep(700); await t.shot('tmp-shots/fun-fly.png');
+    ok(await until(`__p.toy('springplank').mode === 'in'`, 6), 'splash'); await t.sleep(500); await t.shot('tmp-shots/fun-splash.png');
+    ok(await until(`!__p.info().playing`, 8), 'the toy lets go of her');
+  }
+  if (!only || only === 'balls') {
+    await open();
+    await put(-1.8, 15, 3000); await t.shot('tmp-shots/fun-balls0.png');
+    await t.ev(`__p.keys(['d'])`); await t.sleep(2200); await t.shot('tmp-shots/fun-balls1.png'); await t.sleep(1200); await t.ev(`__p.keys([])`); await t.sleep(600); await t.shot('tmp-shots/fun-balls2.png');
+    await put(3.0, 16.0, 2500); await t.ev(`__p.toyDo('strandballen', 'drop')`);
+    ok(await until(`__p.toy('strandballen').scored === 1`, 4), 'a ball in the ring: the fanfare'); await t.sleep(250); await t.shot('tmp-shots/fun-ring.png');
+  }
+  if (!only || only === 'seals') {
+    await open();
+    await put(-4.4, 12.4, 3000); await t.ev(`__p.tap('zeehondje')`);
+    ok(await until(`__p.toy('zeehondentocht').going === true`, 4), 'a tap from the water: the pup sets off');
+    // she follows it
+    let seen = 0;
+    for (let i = 0; i < 200; i++) {
+      const s = await t.ev(`__p.toy('zeehondentocht')`);
+      if (!s.going) break;
+      if (s.with > seen) { seen = s.with; await t.sleep(900); await t.shot(`tmp-shots/fun-seals${seen}.png`); }
+      await t.ev(`__p.walkTo(${s.pup[0] - 0.7}, ${s.pup[1] + 0.5})`); await t.sleep(600);
+    }
+    const s = await t.ev(`__p.toy('zeehondentocht')`);
+    ok(!s.going && seen === 2, 'round the bay with three seals, and home again ' + JSON.stringify(s));
+  }
+  console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
+}

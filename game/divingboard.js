@@ -1,19 +1,20 @@
-// The diving board in the bathing bay (Oscar, 2026-12-17: "the lagoon could be made larger ... and there could be like a
-// diving board"). A little jetty of planks runs out from the sand over the water to a square platform on posts, and from the
-// platform's side a white springboard with a blue stripe sticks out over the water. The whole thing is turned on the
-// diagonal (Oscar: "the board should be more diagonal, otherwise you only see its sides", and then "the wooden structure needs
-// to be adjusted too"): jetty, platform, rails, posts and board are one piece in a frame of their own, turned together, so from
-// the camera each shows its top and one side.
-// A tap on the board (or the platform) and she walks there, out along the board to its tip, bounces on it twice (the board
-// bends under her and springs back, a soft boing each time), and jumps off in a high arc, turning head over heels once on the
-// way, and lands in the water with a splash and rings. Then she swims. She can also simply walk out on the board and off its
-// end. The board rests on its stand: it only bends while she is on it.
+// The diving tower at the quiet west end of the bathing bay. A jetty of planks runs out from the sand over the water, steps up
+// to a high platform on red and white posts with a pennant and a life ring, and a springboard sticks out from its side over
+// the open water. A ladder hangs from the platform's end down into the water, on the side the camera sees. The whole thing is
+// turned on the diagonal, so from the camera each part shows its top and one side.
+//   a tap on the board   she goes there (up the ladder when she is swimming, else along the jetty), walks out, bounces twice
+//                        and jumps in a high arc, head over heels, slowly at the top; for that the camera comes down low and
+//                        close and the film bars slide in. Her unicorn jumps in after her
+//   a tap on the ladder  she climbs up and stands on the platform, to look or walk about
+// The board rests on its stand: it only bends while she is on it.
 import { THREE, paper } from './kit.js';
 
 const WOOD = '#c9a878',
   POST = '#8d6a48',
   BOARD = '#f4f0e4',
-  STRIPE = '#5aa9b8';
+  STRIPE = '#5aa9b8',
+  RED = '#d9574a',
+  WHITE = '#fbf5ea';
 
 /** `o`: { top (the water's top), shore(x) (the sand's south edge at x), x (the jetty's middle), deck (its height), splash(x, z, n, v, up),
  *  ripple(x, z), W([x, z]) (a place of the set into the world's measure) } */
@@ -24,8 +25,8 @@ export function divingBoard(S, o) {
   g.userData.live = false;
   S.root.add(g);
   // the frame: its origin is the jetty's foot on the shore's edge (`F`, the set's measure), its z runs out along the jetty,
-  // its x across it; the board points along -x. All of it turned by ANG about the foot
-  const ANG = 0.62,
+  // its x across it; the board points along +x. All of it turned by ANG about the foot
+  const ANG = -0.62,
     C = Math.cos(ANG),
     Sn = Math.sin(ANG),
     F = [o.x, o.shore(o.x)],
@@ -40,16 +41,16 @@ export function divingBoard(S, o) {
     PL1 = PL0 + 1.5,
     PW = 0.7,
     bz = (PL0 + PL1) / 2, // (the board's line)
-    BASE = -PW + 0.4, // (where it rests on its stand)
+    BASE = PW - 0.4, // (where it rests on its stand)
     LEN = 2.15,
-    steps = 3,
-    run = 0.34,
+    steps = 5,
+    run = 0.3,
     rise = 0.16,
     landing = deck + steps * rise,
     foot = PL0 - steps * run,
     BOARD_Y = landing + 0.15, // (the board's top, at rest)
     TREAD = deck - 0.1;
-  const along = s => P(BASE - s, bz), // (a place s along the board from its base)
+  const along = s => P(BASE + s, bz), // (a place s along the board from its base)
     TIP = along(LEN);
 
   const box = (w, h, d, x, y, z, col, cast = true) => {
@@ -66,6 +67,13 @@ export function divingBoard(S, o) {
     for (let z = z0; z < z1 - 0.01; z += 0.32) {
       const d = Math.min(0.28, z1 - z);
       into.add(box(x1 - x0 + 0.08, 0.06, d, (x0 + x1) / 2, height - 0.03, z + d / 2, WOOD));
+    }
+  };
+  /** a post in bands of red and white, down into the water (the bands meet, none lies over another) */
+  const striped = (x, z, bottom, topY) => {
+    for (let y = topY, i = 0; y > bottom + 0.01; y -= 0.2, i++) {
+      const h = Math.min(0.2, y - bottom);
+      g.add(box(0.13, h, 0.13, x, y - h / 2, z, i % 2 ? WHITE : RED));
     }
   };
   // the step up from the sand, the walk, the platform
@@ -93,10 +101,9 @@ export function divingBoard(S, o) {
     [-PW + 0.04, PL1 - 0.04],
     [PW - 0.04, PL1 - 0.04]
   ])
-    post(x, z, landing + 0.5 - (top - 0.3), landing + 0.5);
+    striped(x, z, top - 0.3, landing + 0.5);
   for (const x of [-JW, JW]) {
     post(x, foot, deck + 0.5 - (top - 0.3), deck + 0.5);
-    post(x, PL0, landing + 0.5 - (top - 0.3), landing + 0.5);
     const rail = box(
       0.06,
       0.06,
@@ -109,50 +116,132 @@ export function divingBoard(S, o) {
     rail.rotation.x = -Math.atan2(rise, run);
     g.add(rail);
   }
-  // a low rail round the platform's east side and far end (the board side and the jetty side stay open)
-  g.add(box(0.04, 0.04, PL1 - PL0, PW - 0.04, landing + 0.34, bz, POST, false));
-  g.add(box(2 * PW, 0.04, 0.04, 0, landing + 0.34, PL1 - 0.04, POST, false));
+  // a low rail on the side away from the board, and on either hand of the ladder at the far end
+  g.add(box(0.04, 0.04, PL1 - PL0, -PW + 0.04, landing + 0.34, bz, POST, false));
+  const GAP = 0.3; // (half the ladder's opening)
+  for (const x of [-(PW + GAP) / 2, (PW + GAP) / 2])
+    g.add(box(PW - GAP, 0.04, 0.04, x, landing + 0.34, PL1 - 0.04, POST, false));
+  // a life ring hung on the side rail, and a pennant on the back corner post
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.06, 6, 16), paper(RED));
+  ring.position.set(-PW - 0.02, landing + 0.2, bz + 0.2);
+  ring.rotation.y = Math.PI / 2;
+  g.add(ring);
+  g.add(box(0.05, 0.8, 0.05, -PW + 0.04, landing + 0.9, PL0 + 0.04, POST));
+  const flag = new THREE.Mesh(
+    new THREE.ShapeGeometry(
+      new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0.5, -0.14), new THREE.Vector2(0, -0.3)])
+    ),
+    new THREE.MeshLambertMaterial({ color: '#f2c65c', side: THREE.DoubleSide })
+  );
+  flag.position.set(-PW + 0.07, landing + 1.28, PL0 + 0.04);
+  g.add(flag);
+  // the ladder: two rails from under the water up over the platform's end, and its rungs
+  const ladder = new THREE.Group(),
+    LZ = PL1 + 0.12,
+    RUNGS = Math.ceil((landing - top) / 0.22);
+  g.add(ladder);
+  for (const x of [-0.24, 0.24])
+    ladder.add(box(0.07, landing + 0.45 - (top - 0.35), 0.07, x, (landing + 0.45 + top - 0.35) / 2, LZ, WHITE));
+  for (let i = 0; i < RUNGS; i++) ladder.add(box(0.41, 0.05, 0.05, 0, top + 0.08 + i * 0.22, LZ, STRIPE, false));
+  const ladderHit = new THREE.Mesh(
+    new THREE.BoxGeometry(0.8, landing - top + 0.6, 0.4),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  ladderHit.position.set(0, (landing + top) / 2 + 0.2, LZ);
+  ladder.add(ladderHit);
   // the stand the board rests on, and the board: a pivot at its base, so it can bend
   g.add(box(0.7, 0.14, 0.4, BASE - 0.05, landing + 0.07, bz, POST));
   const pivot = new THREE.Group();
   pivot.position.set(BASE, BOARD_Y - 0.035, bz);
   g.add(pivot);
-  pivot.add(box(LEN, 0.07, 0.4, -LEN / 2, 0, 0, BOARD));
+  pivot.add(box(LEN, 0.07, 0.4, LEN / 2, 0, 0, BOARD));
   // the blue stripe down its middle and one across its tip
-  pivot.add(box(LEN - 0.3, 0.075, 0.07, -LEN / 2 - 0.05, 0.002, 0, STRIPE, false));
-  pivot.add(box(0.1, 0.075, 0.4, -LEN + 0.06, 0.002, 0, STRIPE, false));
+  pivot.add(box(LEN - 0.4, 0.012, 0.07, (LEN - 0.4) / 2 + 0.1, 0.043, 0, STRIPE, false));
+  pivot.add(box(0.1, 0.012, 0.36, LEN - 0.11, 0.043, 0, STRIPE, false));
   // (a hit pad: a finger finds the thin board by something bigger)
   const hit = new THREE.Mesh(
     new THREE.BoxGeometry(LEN + 0.4, 0.5, 0.9),
     new THREE.MeshBasicMaterial({ visible: false })
   );
-  hit.position.set(BASE - LEN / 2, BOARD_Y, bz);
+  hit.position.set(BASE + LEN / 2, BOARD_Y, bz);
   g.add(hit);
   // she can walk out on it (and off its end), as on the pier
-  rectFloor(BOARD_Y - 0.03, BASE - LEN, bz - 0.2, BASE, bz + 0.2);
+  rectFloor(BOARD_Y - 0.03, BASE, bz - 0.2, BASE + LEN, bz + 0.2);
 
   /* ---------------- the jump ---------------- */
   const STAND = along(LEN - 0.4), // (where she stands to bounce)
-    FLY = 1.15,
-    LAND = along(LEN + 1.9);
+    FLY = 1.25,
+    LAND = along(LEN + 1.4),
+    LADDER = P(0, PL1 + 0.4), // (in the water at the ladder's foot)
+    UP = P(0, PL1 - 0.3), // (on the platform, at its top)
+    CLIMB = 1.3;
   let mode = null,
     t = 0,
     dip = 0, // (how far the board is bent down, radians)
     jumps = 0,
     boings = 0,
+    then = null, // (after the ladder: 'jump', or she just stands)
     from = [0, 0],
     ufrom = [0, 0, 0];
   const [ox, oz] = W([0, 0]); // (the set's origin in the world: the set's measure plus this is hers)
+  const film = () => mode === 'bounce' || mode === 'fly' || mode === 'in';
+  // (low and close, from where the arc shows against the sea)
+  const SHOT = {
+    span: 8.4,
+    tall: 5.4,
+    rise: 0.24,
+    riseTall: 0.34,
+    ly: 0.1,
+    fy: 1,
+    fx: 1,
+    fz: 1,
+    lag: 1,
+    dof: 0.6,
+    range: 2.6
+  };
+  const MID = W([along(LEN + 0.6)[0], along(LEN + 0.6)[1] + 0.5]);
   const toy = {
+    rate: 2.2,
+    get cinema() {
+      return film();
+    },
+    get shot() {
+      return film() ? SHOT : null;
+    },
     look: [0, 0],
     at: () => [girl.x, girl.z],
     step(dt) {
       dt = Math.min(dt, 0.05); // (a long frame does not throw her across the water)
       t += dt;
-      toy.look = [girl.x, girl.z];
+      toy.look = film() ? MID : [girl.x, girl.z];
       girl.view = 'side';
-      girl.face = -1;
-      if (mode === 'walk') {
+      girl.face = 1;
+      if (mode === 'climb') {
+        // up the ladder hand over hand, her back to us, and at the top a step onto the planks
+        const k = Math.min(1, t / CLIMB),
+          c = Math.min(1, k / 0.82),
+          q = Math.max(0, (k - 0.82) / 0.18),
+          foot = [LADDER[0] + ox, LADDER[1] + oz],
+          rung = Math.floor(c * RUNGS);
+        girl.view = 'back';
+        girl.poseName = q ? null : rung % 2 ? 'up' : 'hold';
+        girl.x = foot[0] + (UP[0] + ox - foot[0]) * q;
+        girl.z = foot[1] + (UP[1] + oz - foot[1]) * q;
+        girl.floatY = girl.y = top;
+        girl.lift = Math.max(0.001, (landing - top) * c);
+        if (rung !== Math.floor((Math.min(1, (t - dt) / CLIMB / 0.82)) * RUNGS)) sfx.click();
+        if (k >= 1) {
+          girl.floatY = undefined;
+          girl.y = landing;
+          girl.lift = 0;
+          girl.poseName = null;
+          if (then === 'jump') {
+            mode = 'walk';
+            t = 0;
+            from = [girl.x, girl.z];
+          } else S.stopPlay();
+        }
+      } else if (mode === 'walk') {
         // along the board to its tip: it bends a little under her
         const k = Math.min(1, t / 1.5);
         girl.x = from[0] + (STAND[0] + ox - from[0]) * k;
@@ -187,20 +276,23 @@ export function divingBoard(S, o) {
           from = [girl.x, girl.z];
         }
       } else if (mode === 'fly') {
+        // (at the top of the arc time goes slowly: a moment to see her hang there, upside down)
+        const u0 = t / FLY;
+        if (u0 > 0.3 && u0 < 0.62) t -= dt * 0.6;
         const k = Math.min(1, t / FLY);
         girl.x = from[0] + (LAND[0] + ox - from[0]) * k;
         girl.z = from[1] + (LAND[1] + oz - from[1]) * k;
         // up in a high arc and down into the water, turning once over
         // Carry the baseline with her across the drop from the raised tip to the water.
         girl.floatY = girl.y = BOARD_Y + (top - BOARD_Y) * k;
-        girl.lift = Math.sin(k * Math.PI) * 1.25;
+        girl.lift = Math.sin(k * Math.PI) * 1.35;
         girl.lean = k < 0.85 ? (-k / 0.85) * Math.PI * 2 * girl.face : 0;
         dip = Math.max(0, 0.14 * (1 - t / 0.25) * Math.cos(t * 30)); // (the board springs back and shivers)
         if (k >= 1) {
           girl.floatY = undefined;
           jumps++;
           sfx.splash();
-          o.splash(girl.x, girl.z, 22, 3.2, 0.3);
+          o.splash(girl.x, girl.z, 34, 4, 0.3);
           setTimeout(() => sfx.splash(), 140);
           o.ripple(girl.x, girl.z);
           mode = 'in';
@@ -219,38 +311,48 @@ export function divingBoard(S, o) {
         u.z = ufrom[1] + (girl.z + 0.15 - ufrom[1]) * k;
         u.lift = Math.max(0.001, ufrom[2] + 0.1 + (top - ufrom[2]) * k + Math.sin(k * Math.PI) * 0.8 - (u.y ?? deck));
         if (k >= 1) {
-          sfx.splash();
-          o.splash(u.x, u.z, 10, 2.2, 0.2);
-          S.stopPlay();
+          if (!u.splashed) {
+            u.splashed = true;
+            sfx.splash();
+            o.splash(u.x, u.z, 14, 2.4, 0.2);
+          }
+          if (t > 1.5) S.stopPlay(); // (the picture stays a moment on the two of them in the water)
         }
       }
       // (the board bends about its base, its tip down)
-      pivot.rotation.z = dip;
+      pivot.rotation.z = -dip;
     }
   };
-  const go = () => {
+  /** `what`: 'jump', or 'up' (only climb up) */
+  const go = (what = 'jump') => {
     if (S.playing() || mode) return;
-    const start = () => {
+    const begin = first => {
       if (S.playing() || mode) return;
-      mode = 'walk';
+      mode = first;
+      then = what;
       t = 0;
       from = [girl.x, girl.z];
       toy.look = [girl.x, girl.z];
       girl.poseName = null;
-      if (!S.uni.away) S.uni.busy = true; // (it waits on the platform)
+      S.uni.splashed = false;
+      if (!S.uni.away) S.uni.busy = true; // (it waits for her to jump)
       S.play(toy);
     };
-    const toBoard = () => S.walkThen(...W(P(0, bz)), start, 0.35);
-    // on the jetty already (not swimming, between its rails): straight out. From the sand or the water: first to its foot
+    // on the jetty already (not swimming, between its rails): straight out. From the water: to the ladder. From the sand:
+    // first to the jetty's foot
     const [lx, lz] = Q(girl.x - ox, girl.z - oz),
-      onJetty = !girl.swimming && Math.abs(lx) < 1.0 && lz > -0.3 && lz < PL1 + 0.3;
-    if (onJetty) toBoard();
-    else S.walkThen(...W(P(0, -0.5)), toBoard, 0.6);
+      onJetty = !girl.swimming && Math.abs(lx) < 1.0 && lz > -0.3 && lz < PL1 + 0.3,
+      toBoard = () => S.walkThen(...W(P(0, bz)), () => begin('walk'), 0.35);
+    if (girl.swimming) S.walkThen(...W(LADDER), () => begin('climb'), 0.5);
+    else if (onJetty) {
+      if (what === 'jump') toBoard();
+    } else S.walkThen(...W(P(0, -0.5)), toBoard, 0.6);
   };
   // a tap on the board or the platform (not the jetty: that one is for walking on)
-  S.tap(pivot, go, 'springplank');
-  S.tap(hit, go);
-  S.tap(plat, go);
+  S.tap(pivot, () => go(), 'springplank');
+  S.tap(hit, () => go());
+  S.tap(plat, () => go());
+  S.tap(ladderHit, () => go('up'), 'trapje');
 
   return {
     toy,
@@ -260,10 +362,11 @@ export function divingBoard(S, o) {
     platform: P(0, bz),
     state: () => ({ mode, jumps, dip, at: [girl.x, girl.z], tip: TIP }),
     go,
+    ladder: LADDER,
     step(dt) {
       // (stopped from outside, she is no longer on the board)
       if (mode && S.playing() !== toy) {
-        if (mode === 'fly') girl.floatY = undefined;
+        if (mode === 'fly' || mode === 'climb') girl.floatY = undefined;
         mode = null;
         girl.lean = 0;
       }

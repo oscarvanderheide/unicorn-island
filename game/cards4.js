@@ -1202,6 +1202,6 @@ export const CARDS4 = {
     size: 0.92,
     does: ['look', 'face in', 'blow', 'under', 'hand up']
   },
-  zeehondje: { w: 196, h: 132, draw: drawZeehondje, frames: 3, size: 0.5, does: ['float', 'clap', 'dive'] },
+  zeehondje: { w: 196, h: 132, draw: drawZeehondje, frames: 3, size: 0.66, does: ['float', 'clap', 'dive'] },
   badeend: { w: 290, h: 206, draw: drawBadeend, frames: 2, size: 1.0, thing: true, does: ['float', 'squeak'] }
 };

@@ -22,6 +22,8 @@
 import { THREE, rng, paper, slab, inPoly, edgeDist, whiteEdge, circlePts } from './kit.js';
 import { CARDS4 } from './cards4.js';
 import { divingBoard } from './divingboard.js';
+import { beachBalls } from './lagoonballs.js';
+import { sealTour } from './sealtour.js';
 import { slopeShore } from './shore.js';
 import { raft } from './raft.js';
 
@@ -174,10 +176,10 @@ export function lagoon(S, { y, sand, x0 }) {
       S.root.add(m);
     }); // (lying along the rope)
   }
-  // the diving board: a jetty out over the water on the east side, a springboard off its platform, pointing down to the left.
+  // the diving tower: a jetty out over the water at the quiet west end, a springboard off its platform into the open middle.
   // (Its floors come before the water's: the first floor that holds a spot wins, floorAt in paper.js)
   const plank = divingBoard(S, {
-    x: 11.4,
+    x: -8.45,
     top: TOP,
     deck: y + 0.5, // (the pier's deck, -0.12, with the water at -0.62)
     shore: x => southOf(sand, x),
@@ -443,8 +445,13 @@ export function lagoon(S, { y, sand, x0 }) {
     boy.f.setFrame(boy.hand > 0 ? 4 : boy.mode === 'in' ? 1 : boy.mode === 'under' ? 3 : boy.mode === 'up' ? 2 : 0);
 
   // the seal pup: round the near side
-  const pup = swimmer('zeehondje', CARDS4.zeehondje, 116, loop(-7.6, 11.4, 1.6, 0.5), 0.5, { u: 1 });
+  const pup = swimmer('zeehondje', CARDS4.zeehondje, 116, loop(-5.2, 11.2, 1.1, 0.5), 0.5, { u: 1 });
   pup.f.onTap = () => {
+    if (tour.on()) return tour.bark();
+    if (!pup.mode && inWater() && !S.playing()) {
+      pup.taps++;
+      return tour.start();
+    }
     if (pup.mode === 'clap' && pup.t > 0.3) {
       pup.mode = 'dive';
       pup.t = 0;
@@ -462,7 +469,13 @@ export function lagoon(S, { y, sand, x0 }) {
     sfx.sealPup();
   };
   pup.f.act = tick =>
-    pup.f.setFrame(pup.mode === 'clap' ? (Math.floor(tick / 2) % 2 ? 1 : 0) : pup.mode === 'dive' ? 2 : 0);
+    pup.f.setFrame(
+      pup.mode === 'clap' || (pup.mode === 'tour' && tour.clapping())
+        ? Math.floor(tick / 2) % 2
+        : pup.mode === 'dive'
+          ? 2
+          : 0
+    );
 
   const swimmers = [kid, pa, boy, pup];
   // hands up! (the lifeguard's whistle, beach2.js) One after the other: the girl in the ring, the grandpa, and last the snorkel
@@ -549,7 +562,8 @@ export function lagoon(S, { y, sand, x0 }) {
         if (q.hand > 0) f.sink = 0;
       }
       if (q === pup) {
-        if (q.mode === 'clap') {
+        if (q.mode === 'tour') tour.step(dt, time);
+        else if (q.mode === 'clap') {
           if (q.t > 1.8) q.mode = null;
         } else if (q.mode === 'dive') {
           if (q.t > 0.45 && q.t < 1.6) f.g.visible = false;
@@ -747,6 +761,16 @@ export function lagoon(S, { y, sand, x0 }) {
   duck.act = () => duck.setFrame(squeak > 0 ? 1 : 0);
 
   const float = raft(S, { x: -7.4, z: 15.0, top: TOP, splash, ripple });
+  const tour = sealTour(S, { pup, floater, bob, splash, ripple, inWater, W });
+  const balls = beachBalls(S, {
+    top: TOP,
+    home: [0.4, 14.9],
+    ring: [4.6, 16.4],
+    room: (x, z) => (inPoly(pts, x, z) && float.clear(x + ox, z + oz, 0.3) ? edgeDist(pts, x, z) : -1),
+    shoves: () => [girl, S.uni, duck, ...swimmers.map(q => q.f), ...tour.friends].filter(f => f.g.visible && !f.lift),
+    splash,
+    ripple
+  });
 
   const waders = [],
     wet = new Map();
@@ -789,6 +813,9 @@ export function lagoon(S, { y, sand, x0 }) {
       },
       vlot: { toy: float.toy, state: float.state },
       springplank: { toy: plank.toy, state: plank.state },
+      trapje: { state: plank.state },
+      strandballen: { state: balls.state, drop: balls.drop },
+      zeehondentocht: { state: tour.state },
       badeend: { toy, state: () => ({ mode, rides, bumps, at: [duck.x, duck.z], face: duck.face, frame: duck.frame }) }
     },
     /** the bay's outline grown out to sea a little: the sea's rows are cut round it (set-strand.js, S.sea) */
@@ -807,6 +834,8 @@ export function lagoon(S, { y, sand, x0 }) {
       stepSwimmers(dt, time);
       plank.step(dt);
       float.step(dt, time);
+      tour.idle(dt);
+      balls.step(dt);
       // rings on the water round whoever swims in the bay, now and then
       stepRings(dt);
       for (const f of [girl, ...swimmers.map(q => q.f), duck]) {
