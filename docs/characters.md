@@ -106,6 +106,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | little monkey (aapkind) | wants up the rock: slips from the second knob onto its bottom, then from the fourth; the third time, and ever after, all the way up, waves, climbs down | own |
 | peacock (erfpauw) | opens its fan; the next tap it rattles and turns right round, fluffy behind first | own |
 | sheep schaap, schaap2 | wool flies off, shorn | own ⧉ |
+| the little ones of the pasture (lam, kalf, big, big2) | play with the baby unicorn when she comes by: tag round the ewe, leaping over the big pig, hopping in turns (`pengames.js`). Piglet big2 gets no slice at the feast and has the last bite, up on the table | own |
 | lamb (lam) | leaps, goes along; in the storm it comes for the girls and leads them to the shed (a tap then: it thinks of the shed) | own |
 | its mother at the gate (schaap, while the lamb is lost) | calls; thinks of the lamb among the corn only when tapped, never by herself | job |
 | pig (varken) | oinks, shakes off mud | thin |
@@ -113,7 +114,8 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | farmer (boer) | tall and thin, a moustache, a stalk of straw in his mouth, his trousers in his boots; hoes his way along the turnip rows of the farm's field. A tap: the enormous turnip: he pulls, then she, her sister and the unicorn (or a field mouse) behind him, one more a tap; out it comes and all sit down | own |
 | corn propper (steuner) | on the grass by the village's bridge, before the corn: holds up a stalk that does not need it. A tap: waves with one hand and it sinks down on him; the next: tiptoes off, it leans after him and he runs back; the next: the tassel makes him sneeze, he sits on his bottom, it stands by itself, and he goes and holds it up again (`cornprop.js`) | own |
 | football boys (spits, keeper) | real football: they pass, wait for her, she keeps the ball (2026-12-22) | own |
-| baker, painter, flute player, gardener | a bun; the painter: her portrait, first a duck in her own hair and dress (then a nose, then all askew), the next tap a lovely one in what she wears, then a picture of the painter's own in three taps, all on one canvas that never changes size (2026-12-23); a concert; wakes up | own |
+| baker (bakker) | by turns: a bun for her; juggles his three buns; throws them too high: one comes down on his hat, which goes over his eyes, one for the unicorn, one for her. At the feast he calls everybody to his table (`cakefeast.js`) | own |
+| painter, flute player, gardener | the painter: her portrait, first a duck in her own hair and dress (then a nose, then all askew), the next tap a lovely one in what she wears, then a picture of the painter's own in three taps, all on one canvas that never changes size (2026-12-23); a concert; wakes up | own |
 | scarecrow and its three birds | their own game | own |
 | corn hen and her chicks (mais-kip, mais-kuiken1-3) | a tap on any of them: the chicks run in under her, she plumps down, heads pop out left, right and on her back; the next tap they tumble out | own |
 | corn rabbit (mais-konijn) | flees twice, the third time it stays; a tap: leaps for joy over the corn, one more each time, up to three | own |

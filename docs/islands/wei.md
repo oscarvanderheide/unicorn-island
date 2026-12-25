@@ -68,6 +68,9 @@ Bubble = what is in the thought bubble.
   another one each time she comes back: tag round the ewe (the baby in front, then she turns round and chases them), one after the other over the
   big pig in the mud (the last piglet lands in it), hopping and calling in turns, faster and faster. She walks about freely meanwhile; a tap on one of them and it hops. It is over
   after one game, or when she goes far away or gets on the unicorn. Test: `tests/t-wei-pengames.mjs`.
+- **The baker** (`folk.js`), a tap, by turns: a bun for her, which she may eat or give away (he likes one himself); he juggles all
+  three from his tray; he throws them far too high, nothing comes down, he looks up, and then one lands on his hat, which goes over
+  his eyes, one goes to her unicorn, one into her hands. He never brings a cake: that is his table's. Test: `tests/t-wei-baker.mjs`.
 - **The rabbit hill** (`bunnyhill.js`): a smooth hump with two holes, to walk all over. The four rabbits run off when she comes near (or taps
   one), in little hops round whatever is in the way, and sit again when left alone. Now and then one runs into a hole and comes out of the other.
   No tricks of their own: they are too small for those to be seen.

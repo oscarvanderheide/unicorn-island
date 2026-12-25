@@ -132,6 +132,12 @@ export function yardFeast(S, o) {
   let near = false,
     since = 0;
   const ponder = () => wish.show(5, bk, bk.H * 0.7, -1);
+  // (his own jokes, folk.js: the cloud goes, his buns fly there)
+  const his = bk.onTap;
+  bk.onTap = (...a) => {
+    wish.hide();
+    return his(...a);
+  };
   // a tap on the table, or on what stands there: the next cake comes to it. With none baked he thinks of them
   const tapTable = f => {
     if (S.playing() || o.bake.bring()) return;

@@ -354,7 +354,8 @@ export function father(S, x, z) {
   };
 }
 
-/** the baker, with his tray */
+/** the baker, with his tray. A tap, by turns: a bun for her; he juggles all three; he throws them far too high. Nothing comes down, he
+ *  looks up, and then: one on his hat, which goes over his eyes, one for her unicorn (or on the tray), one in her hands */
 export function baker(S, x, z, side = 1) {
   // (side -1: she comes to him from his left, when something stands at his right)
   const { girl, sfx } = S,
@@ -365,7 +366,143 @@ export function baker(S, x, z, side = 1) {
   let mode = null,
     t = 0,
     held = false,
-    given = 0;
+    given = 0,
+    turn = 0,
+    n = 0;
+  const FROM = 0.69, // the tray's height, and where his three buns lie on it
+    LIE = [0.21, 0.34, 0.47],
+    buns = LIE.map((_, i) => {
+      const b = S.figure('bakkerbroodje' + i, PROPS.broodje);
+      b.g.visible = false;
+      return b;
+    });
+  /** bun i at `d` in front of him and `h` high; without d it is gone */
+  const at = (i, d, h, z = 0.06) => {
+    const b = buns[i];
+    b.g.visible = d != null;
+    if (d == null) return;
+    b.x = f.x + f.face * d;
+    b.z = f.z + z;
+    b.floatY = b.y = (f.y || 0) + h;
+  };
+  const clear = () => buns.forEach((_, i) => at(i));
+  const hers = () => {
+    S.hands.take(me, down);
+    held = true;
+  };
+  const laugh = () => {
+    clear();
+    mode = 'laugh';
+    t = 0;
+    f.hopV = 1.6;
+  };
+  /** t between a and b, as 0..1 */
+  const part = (a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const JUGGLE = 1.2, // seconds one bun is in the air
+    ROUNDS = 3;
+  const juggle = () => {
+    LIE.forEach((d, i) => {
+      const s = (t - 0.3 - (i * JUGGLE) / 3) / JUGGLE;
+      if (s < 0 || s >= ROUNDS) return at(i, d, FROM);
+      const k = s % 1;
+      at(i, 0.2 + 0.34 * (0.5 - 0.5 * Math.cos(s * Math.PI)), FROM + 4 * k * (1 - k) * 0.95);
+    });
+    const c = Math.floor((t - 0.3) / (JUGGLE / 3));
+    if (c > n && c <= ROUNDS * 3 + 2) {
+      n = c;
+      sfx.hop();
+    }
+    if (t > 0.3 + JUGGLE * (ROUNDS + 2 / 3) + 0.25) {
+      sfx.giggle();
+      laugh();
+    }
+  };
+  const UPTOP = 6;
+  let forUni = false;
+  const tooHigh = () => {
+    const once = (k, when, fn) => {
+      if (n === k && t > when) {
+        n++;
+        fn();
+      }
+    };
+    once(0, 0.35, () => {
+      f.hopV = 2.2;
+      sfx.boing();
+    });
+    // up, out of the picture, one just behind the other
+    if (t < 1.7) {
+      LIE.forEach((d, i) => at(i, d, FROM + UPTOP * part(0.35 + i * 0.08, 1.3 + i * 0.08)));
+      return;
+    }
+    const u = S.uni,
+      hat = 1.66;
+    once(1, 1.7, () => {
+      forUni = !!u && !u.away && Math.hypot(u.x - f.x, u.z - f.z) < 3.5;
+    });
+    // the first: on his hat
+    if (t < 3.0) at(0, 0.03, hat + UPTOP * (1 - part(2.7, 3.0)));
+    once(2, 3.0, () => {
+      sfx.thud(1);
+      f.hopV = 1.2;
+    });
+    if (t >= 3.0 && t < 5.6) at(0, 0.05 + Math.sin(t * 5) * 0.015, 1.34 + (f.hop || 0));
+    // the second: her unicorn has it, or it is back on the tray
+    const k = part(3.6, 3.95);
+    if (forUni && n < 4) {
+      const b = buns[1];
+      b.g.visible = k > 0;
+      b.x = u.x + u.face * u.W * 0.36;
+      b.z = u.z + 0.07;
+      b.floatY = b.y = (u.y || 0) + u.H * 0.42 + UPTOP * (1 - k);
+    } else if (!forUni) at(1, 0.34, FROM + UPTOP * (1 - k));
+    once(3, 3.95, () => {
+      if (forUni) {
+        at(1);
+        u.hopV = 2.2;
+        S.confetti(
+          u.x + u.face * 0.4,
+          (u.y || 0) + u.H * 0.45,
+          u.z + 0.1,
+          ['#e8c58f', '#d9a066', '#f6efe2'],
+          8,
+          undefined,
+          1.4
+        );
+        sfx.munch();
+      } else sfx.hop();
+    });
+    // the third: into her hands, if she is still there
+    const by = Math.hypot(girl.x - f.x, girl.z - f.z) < 2 && !girl.walking;
+    if (n < 5) {
+      const q = part(4.4, 4.75),
+        b = buns[2];
+      if (by) {
+        const hand = S.hand();
+        b.g.visible = q > 0;
+        b.x = hand.x + girl.face * 0.06;
+        b.z = hand.z + 0.05;
+        b.floatY = b.y = hand.y - 0.08 + UPTOP * (1 - q);
+      } else at(2, 0.47, FROM + UPTOP * (1 - q));
+    }
+    once(4, 4.75, () => {
+      sfx.hop();
+      if (!by) return;
+      at(2);
+      hers();
+      girl.hopV = 1.4;
+    });
+    // and the hat comes up again: the bun flies off it, onto the tray
+    if (t >= 5.6) {
+      const w = part(5.6, 6.1);
+      at(0, 0.05 + 0.16 * w, 1.34 + (FROM - 1.34) * w + Math.sin(w * Math.PI) * 0.5);
+    }
+    once(5, 5.6, () => sfx.boing());
+    once(6, 6.15, () => {
+      sfx.giggle();
+      laugh();
+    });
+  };
   const down = () => {
     held = false;
     bun.g.visible = false;
@@ -398,23 +535,39 @@ export function baker(S, x, z, side = 1) {
         girl.view = 'side';
         girl.face = -side;
         f.face = side;
-        mode = 'give';
-        t = 0;
+        mode = ['give', 'juggle', 'high'][turn++ % 3];
+        t = n = 0;
         sfx.hop();
       },
       1.2
     );
   };
-  f.act = () => f.setFrame(mode === 'give' ? 1 : mode === 'laugh' ? 2 : 0);
+  f.act = () =>
+    f.setFrame(
+      mode === 'give'
+        ? 1
+        : mode === 'laugh'
+          ? 2
+          : mode === 'juggle' || mode === 'high'
+            ? mode === 'high' && t >= 3.0 && t < 5.6
+              ? 4
+              : 3
+            : 0
+    );
   return {
     f,
-    state: () => ({ frame: f.frame, held, given }),
+    state: () => ({ frame: f.frame, held, given, mode, t: +t.toFixed(1) }),
     step({ dt }) {
+      if (mode && S.playing()) {
+        clear();
+        mode = null;
+      }
       if (mode) {
-        t += dt;
+        t += Math.min(dt, 0.05);
+        if (mode === 'juggle') juggle();
+        else if (mode === 'high') tooHigh();
         if (mode === 'give' && t > 0.7) {
-          S.hands.take(me, down);
-          held = true;
+          hers();
           mode = 'laugh';
           t = 0;
           f.hopV = 1.6;
