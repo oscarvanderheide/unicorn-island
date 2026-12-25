@@ -186,6 +186,7 @@ export function sealPlay(S, o) {
   let clock = 0,
     lastTap = -99,
     outFor = 0,
+    met = false, // (has she been in the water since she last tapped one? Till then they wait for her)
     still = 0,
     speed = 0,
     was = [girl.x, girl.z],
@@ -245,6 +246,8 @@ export function sealPlay(S, o) {
   const withHer = s => !['rest', 'turn', 'home', 'haul', 'up'].includes(s.mode) && !s.leaving;
   const ask = s => {
     lastTap = clock;
+    met = false;
+    outFor = 0;
     if (['rest', 'turn', 'up'].includes(s.mode)) {
       // off the rock with it, and she goes to meet it (when she is in the water by the rock already, it comes to her)
       bark(s);
@@ -696,11 +699,12 @@ export function sealPlay(S, o) {
       still = speed < 0.25 ? still + dt : 0;
       const [lx, lz] = set(girl.x, girl.z),
         here = o.inWater() || (S.playing() && o.room(lx, lz) > 0);
+      met ||= here;
       outFor = here ? 0 : outFor + dt;
       // time to go home, one after the other
       const late = clock - lastTap > STAY;
       seals.forEach((s, i) => {
-        if (withHer(s) && !s.wander && ['swim', 'under', 'peek', 'float'].includes(s.mode) && (outFor > WAIT + i * 1.2 || (late && clock - lastTap > STAY + i * 3)))
+        if (withHer(s) && !s.wander && ['swim', 'under', 'peek', 'float'].includes(s.mode) && ((met && outFor > WAIT + i * 1.2) || (late && clock - lastTap > STAY + i * 3)))
           s.wander = -1;
         if (s.wander > 0 && (s.wander -= dt) <= 0) s.wander = -1;
         if (s.wander === -1 && ['swim', 'float'].includes(s.mode)) go(s, 'dip');

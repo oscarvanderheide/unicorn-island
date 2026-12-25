@@ -1,8 +1,8 @@
 // The lagoon's seals (game/sealplay.js), as film strips from the game's own camera: tmp-shots/seal-<part>-<n>.png.
-//   ONLY=rest,come,leap,hoop,follow,alone,home node cdp.mjs tests/t-strand-seals.mjs      each part opens the game by itself
+//   ONLY=rest,come,leap,hoop,follow,alone,sand,home node cdp.mjs tests/t-strand-seals.mjs      each part opens the game by itself
 export default async function (t) {
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m),
-    only = (process.env.ONLY || 'rest,come,leap,hoop,follow,alone,home').split(','),
+    only = (process.env.ONLY || 'rest,come,leap,hoop,follow,alone,sand,home').split(','),
     st = () => t.ev(`__p.toy('zeehondje')`),
     until = async (expr, secs) => { for (let i = 0; i < secs * 10; i++) { if ((await t.ev(expr)) === true) return true; await t.sleep(100); } return false; },
     mode = i => `__p.toy('zeehondje').modes[${i}]`;
@@ -55,6 +55,16 @@ export default async function (t) {
     await t.ev(`(() => { const k = setInterval(() => { if (__p.toy('zeehondje').modes.includes('haul')) { __p.speed(0.25); window.__haul = 1; clearInterval(k); } }, 5); })()`);
     ok(await until(`window.__haul === 1`, 25), 'by itself: a swim, and out onto the rock'); await film('haul', 12, 120);
     await t.ev(`__p.placeAt(${3 + 63.65}, ${14 + 33.53})`); await come([0, 1, 2]); await t.sleep(600); await film('beside', 3, 900);
+  }
+  if (only.includes('sand')) {
+    // tapped from the dry sand: it waits for her. Then real taps on it in the water
+    await open(8.0, 5); await t.sleep(5000); await t.ev(`__p.toyDo('zeehondje', 'tap', 0)`);
+    let back = false; const inW = async () => (await t.ev('__p.girl ? [__p.girl.x, __p.girl.z] : null'));
+    for (let i = 0; i < 60; i++) { const q = await st(); if (q.modes[0] === 'haul' || q.homes[0]) back = true; if (i % 12 === 0) console.log(q.modes[0], q.t[0], JSON.stringify(q.at[0]), JSON.stringify(await inW())); await t.sleep(150); }
+    ok(!back, 'it does not go home before she is there');
+    await t.ev(`__p.placeAt(${2 + 63.65}, ${14 + 33.53})`); ok(await until(`${mode(0)} === 'peek'`, 10), 'up beside her'); await t.sleep(250);
+    const n = (await st()).leaps[0]; await t.ev(`__p.tap('zeehondje')`);
+    ok(await until(`['trick','leap'].includes(${mode(0)})`, 2), 'a real tap on it in the water: it dives'); ok(await until(`__p.toy('zeehondje').leaps[0] > ${n}`, 5), 'and leaps'); console.log(JSON.stringify(await inW()));
   }
   if (only.includes('home')) {
     await open(8.6, 13.6); ok(await come([2]), 'the little one with her');
