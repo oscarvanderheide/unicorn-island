@@ -1702,7 +1702,7 @@ export function fairy(S, fair) {
       heartStep(dt);
       // (close by: this is what it was all for)
       const close = t < ASK.glad;
-      frame(close ? 4.9 : t < ASK.apart ? 5.4 : 7.4, close ? 0.36 : t < ASK.apart ? 0.4 : 0.88);
+      frame(close ? 4.9 : t < ASK.apart ? 5.4 : 7.4, close ? 0.28 : t < ASK.apart ? 0.4 : 0.88);
       S.playing().shot.rise = t < ASK.apart ? 0.24 : 0.32;
       lookAt(t < ASK.apart ? sx + (k < SISTERS ? -0.05 : 0.15) : t < ASK.innocent ? sx + 1.15 : sx + 1.5, sz + 0.45);
       once(0, () => {
