@@ -178,7 +178,7 @@ export function doors(S, fair) {
       down += (sink - down) * Math.min(1, dt * 4);
       wall.position.y = -(D.high + 0.4) * down;
     },
-    toys: { deuren: { state: () => ({ film: +film.toFixed(1), tiny: fair.gate('tiny'), down: +down.toFixed(2) }), ring } },
+    toys: { kermisdeuren: { state: () => ({ film: +film.toFixed(1), tiny: fair.gate('tiny'), down: +down.toFixed(2) }), ring } },
     spots: { kermisbel: [bx, 1.2, bz] }
   };
 }
