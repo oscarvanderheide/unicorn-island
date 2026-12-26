@@ -1232,6 +1232,7 @@ export function fairy(S, fair) {
     S.confetti(b.x, b.H * 0.8, b.z + 0.1, ['#fbf8f0', '#fbf8f0', ...PARTY], torn[i] > 2 ? 34 : 14, undefined, torn[i] > 2 ? 3 : 2);
     sfx.rustle(1);
     if (torn[i] < 3) {
+      fair.parts.square?.breath(1.4);
       b.setFrame(torn[i]);
       if (i) sfx.neigh(1.2, 0.5);
       else sfx.giggle();
@@ -1239,7 +1240,8 @@ export function fairy(S, fair) {
     }
     b.g.visible = false;
     sfx.pop();
-    fair.parts.square?.cheer(2);
+    sfx.cheer();
+    fair.parts.square?.hurray(b.x, b.z);
     if (!i) {
       const z0 = come(S, me, [b.x, b.z]);
       if (z0) {
@@ -1320,7 +1322,8 @@ export function fairy(S, fair) {
       lookAt(sx, sz + 0.45);
       once(0, () => {
         sfx.cheer();
-        fair.parts.square?.cheer(5);
+        fair.parts.square?.cheer(7);
+        fair.parts.square?.whirl();
         meet = [[sx - 1.6, sz + 0.95], [sx - 0.02, sz + 0.6]];
       });
       // the girl runs in between them; her sister puts her arms round her from the left, her unicorn its head against her from the right

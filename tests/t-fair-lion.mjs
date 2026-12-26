@@ -35,15 +35,14 @@ export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.go(`${base}/game/?test&set=regenboog`);
   await ready();
-  const g = (await js('__p.info()')).girl,
-    O = [g[0] - 8, g[1] - 37],
+  const O = [155.05, 53.53], // (ORIGIN.regenboog, islands.js)
     tap = async () => {
       const s = await js(`__p.screenOf(${(await lion()).at.join()})`);
       await t.click(s[0], s[1]);
     };
   await until(async () => !(await js('__p.info()')).film, 8);
   await t.sleep(3500);
-  await t.ev(`__p.placeAt(${O[0] - 4.6}, ${O[1] + 35.7})`);
+  await t.ev(`__p.placeAt(${O[0] - 4.3}, ${O[1] + 34.4})`);
   await t.sleep(3500);
   await shot('0-asleep');
   for (const [act, moments] of [
@@ -61,7 +60,7 @@ export default async function (t) {
   }
   ok(await until(async () => (await lion()).mood === 'asleep', 20), 'asleep again by himself');
   // on the path right behind him: is she still to be seen
-  await t.ev(`__p.placeAt(${O[0] - 7.8}, ${O[1] + 33.5})`);
+  await t.ev(`__p.placeAt(${O[0] - 8}, ${O[1] + 32.7})`);
   await t.sleep(3500);
   await shot('path');
   await t.go(`${base}/game/?test`);
