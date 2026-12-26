@@ -130,7 +130,7 @@ export default async function (t) {
       await shot('landed');
       const i = await js('__p.info()'),
         [x, z] = await me();
-      ok(Math.hypot(x - 8, z - 37) < 1.5, `in the clearing (${x.toFixed(1)}, ${z.toFixed(1)}; height ${i.h})`);
+      ok(Math.hypot(x + 24.6, z - 36.2) < 1.5, `in the clearing (${x.toFixed(1)}, ${z.toFixed(1)}; height ${i.h})`);
       ok((await js(`__p.toy('kermis')`)).alone, 'alone');
       await free();
       await shot('up');
@@ -138,9 +138,20 @@ export default async function (t) {
     async jungle() {
       const doors = () => js(`__p.toy('kermisdeuren')`);
       await free();
-      await walk([[4.6, 38.4], [0.6, 37.2]]);
+      const leaves = () => js(`__p.toy('bladeren')`);
+      await walk([[-22.4, 37.6], [-19.6, 38.3], [-16.6, 37.2]]);
       await reopen();
-      await walk([[-5.4, 34.4], [-6.8, 32.2], [-4.6, 30]]);
+      // (the parrot has his say on the way)
+      const met = async () => (await js(`__p.toy('kermispapegaai')`)).met;
+      await walk([[-14.2, 35.5]], met);
+      ok(await until(met, 6), 'the parrot is there');
+      await free();
+      // to the leaves by the path: they go apart by themselves when she walks into them
+      await walk([[-9.4, 35.2], [-5, 35.2], [-3, 33.4]], async () => (await leaves()).film >= 0);
+      ok(await until(async () => (await leaves()).open, 12), 'the leaves are apart');
+      await free();
+      await reopen();
+      await walk([[-3.2, 30]]);
       await t.sleep(1500);
       await shot('doors');
       await touch(-5.88, 1.9, 28.9);

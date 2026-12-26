@@ -14,8 +14,8 @@ export const STEPS = ['jungle', 'square', 'asked', 'paper', 'small', 'party', 'r
 export const ALONE = ['jungle', 'square', 'asked', 'paper', 'small', 'party'];
 /** where everything stands, in the set's measure [x, z] (x east, z south). Nobody types these a second time */
 export const SPOTS = {
-  landing: [8, 37],
-  snake: [1, 35],
+  landing: [-24.6, 36.2],
+  snake: [-11.7, 33.7],
   bell: [-6.2, 28.8],
   doors: [-3, 27],
   tiny: [-1.9, 27],

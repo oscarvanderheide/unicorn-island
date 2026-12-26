@@ -47,9 +47,9 @@ The map as it is to be built (the garden in the west, because the boat, the beac
 | # | She sees | She does | What happens | What makes the next step clear | If she is stuck |
 | --- | --- | --- | --- | --- | --- |
 | 1. Eruption | The star close by, the sea growls | nothing (film, exists: `starchase.js`, `boat.js` blast) | Thrown up into the sky. From up there: an island coming out of the sea, smoke and steam, not clear what it is. The three of them and the boat fly apart | She falls towards green | |
-| 2. Alone | A small clearing in thick jungle, broken leaves round her. Nobody else | walks | She looks left and right. Quiet | A parrot on a branch, the only thing in bright colour | The parrot whistles, louder each time |
-| 3. The parrot (agreed that he matters) | The parrot, near the path | taps him | Bubble: her sister and her unicorn. He tilts his head and giggles exactly like her sister: she looks round, hopeful, but it was him (fill-in) | He flies to the next branch and looks back | He comes back to the nearest branch and calls |
-| 4. The path | One winding path, the parrot always one bend ahead, twice. The small snake on a stone beside it | follows; may tap the snake | Snake: one tap, it ties itself in a knot, looks at it, and slides loose again (fill-in). No part in the story | The path ends at the doors | |
+| 2. Alone | She comes down in a clearing in the far west: broken leaves, trees, nothing else. No wall, no doors, no bell, no sea, from here or anywhere on the path. It is dim under the trees | sits, gets up, walks the one path | She looks both ways: nobody. Bubble: her sister and her unicorn | The path goes on to the right; something red flies by behind the trunks | A call from far, and the red thing flies by again, on ahead |
+| 3. The parrot (agreed that he matters) | Halfway, at a bend: nobody yet | walks on | A giggle, exactly her sister's: she jumps up and looks round, hopeful, both ways. Then the parrot comes down out of the trees and does it again: it was him | He flies to the next branch and looks back. It gets a little lighter | He comes back to the nearest branch and calls |
+| 4. The leaves | The path goes in under a curtain of leaves far higher than she is, a thin line of light between them, the parrot beside it. The small snake lies on a stone on the way | pushes the leaves (a tap on them or on the parrot, or she walks into them); may tap the snake | They shake, bend and go apart: there stand the doors, whole, for the only time, seen from far behind her and low down. A few notes on a harp; she takes some steps and stands still. The leaves stay apart. Snake: one tap, it ties itself in a knot, looks at it, and slides loose again. No part in the story | The path goes on to the doors, the parrot flies to the bell | The leaves shake, the parrot calls |
 | 5. The doors | Enormous blue-grey doors, low camera, she is tiny. A bell on a post, with a rope at her height | pulls the rope | A big bell sound. A hatch slides open high up: two eyes. They look left, right, down, see her, and blink. Hatch shut. Then at the very bottom a tiny door opens, light behind it | The little lit door is the only light in the picture | The rope swings by itself; the parrot sits on the bell post and pecks it |
 | 6. The fair, white | The square: merry-go-round, shop fronts, animals and people, all of it blank white card seen from the back, held up with struts. Silent | squeezes through (head, stuck, plop), walks about | What she pushes answers once and stops: the merry-go-round makes half a turn with three slow notes. Now and then a whisper or a giggle; nobody moves when she looks | In the middle of the square the only one in colour: the fairy, busy | The fairy hiccups, a puff of confetti goes up |
 | 7. The fairy | She pulls a scrap of white paper over something big under a white sheet. It pops off on the other side. Hiccup. When the girl comes near, the sheet wriggles and giggles; the fairy jumps in front of it and looks innocent | taps her, or simply comes close | Bubble, the fairy: a big parcel in colourful paper. She looks at her scrap, looks at the girl, and opens the small stage door in the row of fronts | The stage door stands open, warm light, colour inside: paint | She holds up the scrap and points at the stage door |
@@ -137,13 +137,13 @@ One set, `regenboog`, same name, so that saves, the boat, the voyage and the sto
  z 14   | wheel, pond,| round,      | fronts     |
         | maypole     | carousel    |            |
  z 26   +-------------+----DOORS----+------------+   the wall, shore to shore, rails on top of it
-        |          JUNGLE (x -20 .. 14)          |
+        |          JUNGLE (x -28 .. 1)           |
  z 41   +----------------------------------------+
 ```
 
 | Place | Ground | Its real place, and who keeps it | What stands there | Not visible from it |
 | --- | --- | --- | --- | --- |
-| **Jungle**, x -20..14, z 28..41 | dark green, a sandy path | Wild. The parrot's | Landing at (8, 37). Path west and north in two bends to the doors at (-3, 28). Big leaves, trunks, vines at the edges, snake's stone at (1, 35). West of x -20 rock and thicket down to the sea: no way round | the fair (doors shut), the jetty |
+| **Jungle**, x -28..1, z 28..43 | dark green, a sandy path | Wild. The parrot's | Landing at (-24.6, 36.2). One path east in slow bends, and at (-3, 33) north under the curtain of leaves (z 32) to the doors. Before the wall a wood as high as the picture (z 31): nothing shows of what is behind it. Snake's stone at (-11.7, 33.7). North of the last bend, x -9.3..-6.7 and z 32.9..33.9, a place kept free for a lying animal. East of x 1 and west of x -28 only wood, down to the sea: no way round | the fair (doors shut), the jetty |
 | **Doors and wall**, z 26..28 | | The fairy's front gate | Wall 3 high from shore to shore. Doors at x -3, 4.4 wide, 5.2 high. Tiny door in the right one, 0.95 high. Bell post at (-6.2, 28.8) | |
 | **Square**, x -12..6, z 5..25 | pale paving, rings of stone | A fair's main square. The fairy's | Merry-go-round in the middle (-3, 14.5). Fronts in a ring: five along z 6, two on each side. The gumball machine is the biggest front, middle back, the ball bath at its feet (-3, 9). Fairy and her sheet at (-6.5, 19). Stage door in the east side (6.5, 17). Bridge in the west side (-12.8, 17) | workshop, garden |
 | **Workshop**, x 8..23, z 4..25 | wooden boards | Where the fair is made. The fairy's | Shed at the back (15, 6). Paint tins in a row at z 11. The sheet, 6 × 4, middle (15, 15). The horse at (20, 18). The backs of the square's fronts along x 7.5, struts and all. Two blank card animals waiting | the rides |
@@ -163,7 +163,7 @@ One still shot per place that glides into the next; no zoom for a toy. Copy the 
 
 | Shot | Zone | How |
 | --- | --- | --- |
-| `jungle` | x -20..14, z 29.5..41 | like `westbocht`: span 10, low (rise 0.32), follows her a little |
+| `jungle` | x -19..1, z 31..45; `verdwaald` west of it, where she stands left in the picture and no sea shows | span 11, low (rise 0.24), follows her a little |
 | `deuren` | x -8..2, z 27.5..31 | **very low and looking up** (rise 0.08, ly 2.4, span 9): the doors run out of the top of the picture. Only here |
 | `plein` | the square | span 13, rise 0.32: merry-go-round in the middle, all the fronts behind it |
 | `werkplaats` | the workshop | like `palet`: from higher up (rise 0.6, span 11), the whole sheet in the picture |
