@@ -470,7 +470,8 @@ export function doors(S, fair) {
     down = 0,
     low = 0,
     air = 0,
-    from = [0, 0];
+    from = [0, 0],
+    was = [1e6, 0];
 
   /* she pulls the rope. The bell; a hatch opens in the door: two eyes, left, right, down, and there she is. Shut. A moment nothing at all.
      Clonk, light in the seam, and the great doors slide apart; and in she walks, the camera ahead of her */
@@ -487,12 +488,12 @@ export function doors(S, fair) {
     clonk: 10.4,
     part: 11.4,
     walk: 14.8,
-    end: 18.4
+    end: 19.4
   };
   // one still picture for her at the rope and the hatch; from there back as the doors open, and in through them. (In the world's measure)
   const at2 = (x, z) => ({ ax: S.at([x, 0])[0], az: S.at([0, z])[1], fx: 0, fz: 0, fy: 0, dof: 0.35, range: 5 }),
     ASK = { ...at2(-3.5, 29.4), span: 9.6, tall: 7.4, rise: 0.17, riseTall: 0.22, ly: 1.2 },
-    INTO = { ...at2(D.x, 24.6), span: 14.4, tall: 9.6, rise: 0.21, riseTall: 0.3, ly: 1.9 },
+    INTO = { ...at2(D.x, 23.4), span: 14.4, tall: 9.6, rise: 0.21, riseTall: 0.3, ly: 1.9 },
     // what the doors sing as they open
     SONG = [
       [-1.0, 392],
@@ -529,7 +530,7 @@ export function doors(S, fair) {
       const back = ease((film - T0.part - 0.3) / 4.4);
       for (const k of ['ax', 'span', 'tall', 'rise', 'riseTall', 'ly']) toy.shot[k] = ASK[k] + (INTO[k] - ASK[k]) * back;
       // (in through the gate only as she goes herself, or she would stand under the picture)
-      toy.shot.az = ASK.az + (INTO.az - ASK.az) * ease((film - T0.walk + 0.6) / 4.2);
+      toy.shot.az = ASK.az + (INTO.az - ASK.az) * ease((film - T0.walk + 0.6) / 5);
       if (at(T0.up + 0.3)) {
         girl.view = 'back';
         girl.setFrame(0, 'back');
@@ -553,7 +554,7 @@ export function doors(S, fair) {
       }
       if (film > T0.walk) {
         const k = ease((film - T0.walk) / (T0.end - T0.walk - 0.2)),
-          [mx, mz] = S.at([D.x + 0.3, 25.1]);
+          [mx, mz] = S.at([D.x + 0.3, 23.9]);
         girl.walking = k < 1;
         girl.view = 'back';
         girl.x = from[0] + (mx - from[0]) * Math.min(1, k * 1.5);
@@ -679,14 +680,17 @@ export function doors(S, fair) {
       seam.material.opacity = 0.75 * ease((f - T0.clonk) / 0.5) * ease((T0.part + 3.6 - f) / 1.2);
 
       // As she walks away from them to the north they sink, step by step with her: the doors, the wall, the bushes and the jungle's plants.
+      // Gone before she stands in the street: there everything is white, and no green or orange may be in the picture any more.
       // Beside the doors, where nobody comes through, at once: close under the wall it would hide her
       const cx = Math.abs(girl.x - ox - D.x),
         back = DZ + oz - girl.z,
         aside = ease((cx - 3) / 2),
         riding = fair.parts.ride?.on(),
-        sink = !here || S.flying() ? 0 : riding ? (back > 4.4 ? 1 : 0) : ease((back - 1.8 + 1.2 * aside) / (4.5 - 3.3 * aside));
+        sink = !here || S.flying() ? 0 : riding ? (back > 4.4 ? 1 : 0) : ease((back - 1.2 + 0.6 * aside) / (2.2 - aside));
       down += (sink - down) * Math.min(1, dt * (riding ? 5 : 7));
-      if (Math.abs(sink - down) < 0.002) down = sink;
+      // (put down somewhere, by the story book or a save: at once as it is there)
+      if (Math.abs(sink - down) < 0.002 || Math.hypot(girl.x - was[0], girl.z - was[1]) > 2) down = sink;
+      was = [girl.x, girl.z];
       wings.position.y = -8 * down;
       wings.visible = down < 1;
       wall.position.y = -(D.high + 0.6) * down;
