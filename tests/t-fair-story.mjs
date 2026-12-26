@@ -91,8 +91,8 @@ export default async function (t) {
   if (from !== 'blast') console.log('origin', O, 'step', await step(), at ? Object.keys(at).length + ' places' : '');
   // REOPEN=1: the game closed and opened again at every step, and halfway the jungle
   // (at the parcels: only the film. The unwrapping goes on until she does it, and left alone they open by themselves)
-  const filmed = () => until(async () => !(await js(`__p.toy('fee')`)).film, 14);
-  const free = () => until(async () => !(await js('__p.info()')).playing, 14);
+  const filmed = () => until(async () => !(await js(`__p.toy('fee')`)).film, 60);
+  const free = () => until(async () => !(await js('__p.info()')).playing, 18);
   const reopen = async () => {
     if (!process.env.REOPEN) return;
     await free();
@@ -173,7 +173,7 @@ export default async function (t) {
     },
     async square() {
       await walk([[-4.8, 20.4]]);
-      await reach('asked', 12);
+      await reach('asked', 18);
       await free();
       await shot('asked');
     },
@@ -243,7 +243,7 @@ export default async function (t) {
         await t.sleep(700);
         await shot('surprise-' + k);
       }
-      await reach('party', 20);
+      await reach('party', 30);
       await filmed();
       await t.sleep(1200);
       await shot('party');
@@ -258,7 +258,7 @@ export default async function (t) {
         await t.sleep(1500);
         await shot(x === order[0] ? 'torn' : 'torn-both');
       }
-      await reach('ribbon', 45);
+      await reach('ribbon', 65);
       await free();
       ok(!(await t.ev(`document.getElementById('who').hidden`)), 'the button for the other sister is there');
       await shot('together');

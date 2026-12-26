@@ -453,7 +453,7 @@ export function square(S, fair) {
       // the guests: blank, or turning round, or in colour
       if (held && wave >= 0) {
         wave += dt;
-        if (wave > 2.6) held = false;
+        if (wave > 3.6) held = false;
       }
       if (lent && (white || !here || lent.at !== fair.at())) lend(false);
       acts.step(dt);
@@ -467,7 +467,7 @@ export function square(S, fair) {
           q.f.g.visible = false;
           continue;
         }
-        q.k = white || (held && wave < 0) ? 0 : held ? Math.max(0, Math.min(1, (wave - q.far * 0.13) / 0.5)) : 1;
+        q.k = white || (held && wave < 0) ? 0 : held ? Math.max(0, Math.min(1, (wave - q.far * 0.18) / 0.5)) : 1;
         const e = q.k;
         q.f.pose.rotation.y = e < 0.5 ? e * Math.PI : (e - 1) * Math.PI;
         // blank, and behind her back: it has turned a little her way. The moment she looks it stands as still as card

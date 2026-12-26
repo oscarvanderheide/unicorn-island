@@ -139,12 +139,13 @@ export function station(S, fair) {
   const ride = fair.parts.ride,
     [sx, sy, sz] = ride.star,
     trio = () => [girl, S.uni && !S.uni.away ? S.uni : null, S.zus()];
-  /** the picture of a film between its fixed points: [when, [x, height, z] in the set's measure, how wide, how high it looks from] */
+  /** the picture of a film between its fixed points: [when, [x, height, z] in the set's measure, how wide, how high it looks
+      from, how far from the side (0 is straight before it, less than 0 from the sea's side)] */
   const between = (film, keys, t) => {
     let i = 0;
     while (i < keys.length - 2 && keys[i + 1][0] <= t) i++;
-    const [t0, a, w0, r0] = keys[i],
-      [t1, b, w1, r1] = keys[i + 1],
+    const [t0, a, w0, r0, y0 = 0] = keys[i],
+      [t1, b, w1, r1, y1 = 0] = keys[i + 1],
       k = ease((t - t0) / (t1 - t0)),
       m = (u, v) => u + (v - u) * k,
       span = m(w0, w1);
@@ -154,7 +155,8 @@ export function station(S, fair) {
       tall: span * 0.75,
       rise: m(r0, r1),
       riseTall: m(r0, r1) + 0.06,
-      ly: m(a[1], b[1])
+      ly: m(a[1], b[1]),
+      yaw: m(y0, y1)
     });
   };
   // (looked at from below, so that behind the star there is only sky, no other island; and no rocket either, for as long as the film lasts)
@@ -173,8 +175,8 @@ export function station(S, fair) {
   // their own boat, and they are glad; then its little wheels; then up along the rails, to the star; and back
   const WHEELS = 2.6,
     UP = 6,
-    HOME = 11,
-    END = 12.8;
+    HOME = 11.6,
+    END = 13.8;
   const joy = {
     rate: 3,
     look: S.at([x + 1.3, z + 0.5]),
@@ -218,7 +220,14 @@ export function station(S, fair) {
       if (burst > 2.3) {
         const a = wide,
           b = [[x + 0.1, 0.55, z], 5.6, 0.3],
-          rails = [0.25, 0.5, 0.75].map((k, i) => [UP + 0.9 + i * 0.6, ride.back(k), 9 + i * 1.5, 0.2 - i * 0.14]);
+          // (past the awning first, then round to the sea's side: seen from the lawn the tent stands before the rails)
+          rails = [0.3, 0.55, 0.78].map((k, i) => [
+            UP + 1.1 + i * 0.7,
+            ride.back(k),
+            10 + i,
+            0.2 - i * 0.14,
+            [0, -0.65, -0.95][i]
+          ]);
         between(
           joy,
           [
@@ -226,8 +235,8 @@ export function station(S, fair) {
             [WHEELS + 0.9, ...b],
             [UP, ...b],
             ...rails,
-            [UP + 2.9, [sx, sy - 0.8, sz], 14, -0.36],
-            [HOME, [sx, sy - 0.8, sz], 14, -0.36],
+            [UP + 3.4, [sx, sy - 0.8, sz], 14, -0.36, -0.6],
+            [HOME, [sx, sy - 0.8, sz], 14, -0.36, -0.6],
             [END, ...a]
           ],
           burst
@@ -241,10 +250,10 @@ export function station(S, fair) {
           lookUp(true);
           sfx.neigh();
         }
-        if (hit(UP + 3)) twinkle();
+        if (hit(UP + 3.5)) twinkle();
         if (hit(HOME)) lookUp(false);
       }
-      if (burst > (eager ? 1.3 : END)) {
+      if (burst > (eager ? 2 : END)) {
         calm();
         S.stopPlay();
       }
@@ -409,6 +418,9 @@ export function station(S, fair) {
         if (fair.ribbon() < 0.6 && !S.flying()) {
           look = 0;
           only(glimpse);
+          // (the first picture is where she is)
+          glimpse.look = [girl.x, girl.z];
+          Object.assign(glimpse.shot, { span: 11, tall: 8.25, rise: 0.3, riseTall: 0.36, ly: 1.1, yaw: 0 });
           S.play(glimpse);
         }
       }
