@@ -258,7 +258,10 @@ export default {
         flora.add('topiary', x, y, z, { v: { ball: 0, two: 1, cone: 2 }[kind], flip: false });
         S.solid({ x, z, r: 0.2 });
       },
+      // (for the clouds over the island: castleMist)
+      tall = [],
       cypress = (x, z, y, h) => {
+        tall.push([x, z, 0.4, y + h]);
         flora.add('cypress', x, y, z, { v: Math.round(h * 10) % 2, scale: (h + 0.35) / 2.7 });
         S.solid({ x, z, r: 0.2 });
       },
@@ -515,7 +518,7 @@ export default {
       S.coinAt(x, z);
 
     /* ---------------- the order of things: gates, mist, landing ---------------- */
-    const mist = castleMist(S, stage),
+    const mist = castleMist(S, stage, land.RIM, tall),
       rampW = S.wall(-9, 1.4, 1.25, 0.46),
       rampE = S.wall(15, 1.4, 1.25, 0.46),
       wickets = [wicket(S, box, -9, L, 1.95), wicket(S, box, 15, L, 1.95)],

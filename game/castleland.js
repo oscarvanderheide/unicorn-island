@@ -6,7 +6,7 @@
 //   castleMist    the banks of paper cloud over what is still closed, seen from the air and from the meadow. On foot they
 //                 hang high overhead and the picture is clear
 import { THREE, rng, paper, slab, card, circlePts, inPoly, edgeDist, grassMap, grassBump, whiteEdge } from './kit.js';
-import { KK, kasteelLand } from './lands.js';
+import { KK, ORIGIN, kasteelLand } from './lands.js';
 
 export const rect = (x0, z0, x1, z1) => [
   [x0, z0],
@@ -140,6 +140,7 @@ export function mountainMaker(root) {
     g.rotation.y = R() * 6.28;
     const sq = 0.88 + R() * 0.2;
     g.scale.set(sq, 1, 2 - sq);
+    g.traverse(o => (o.userData.mountain = true));
     root.add(g);
   };
 }
@@ -397,7 +398,70 @@ const BANKS = [
   { zone: 'oost', level: 2, box: [15, -19, 26, -5], y: 3.8 },
   { zone: 'burcht', level: 3, box: [-22, -33, 24, -21.5], y: 3.8 }
 ];
-export function castleMist(S, stage) {
+/* The same cloud, seen from the top of the meadow's mountain, where mama's stars stand over the castle: that is a look from
+   the west to the east, and the banks above, cut to be seen from the south, showed only their thin sides and the gardens
+   between them. So while she is on the meadow other banks hang here, their faces to that mountain, over the whole island
+   within its mountains: only the castle and the mountains stand out of them */
+// (the mountain's top and the castle, in this set's measure)
+const TOP = [ORIGIN.wei[0] + 58.1 - ORIGIN.kasteel[0], ORIGIN.wei[1] - 14.7 - ORIGIN.kasteel[1]],
+  KEEP = [2, -30];
+const PUFF = 1.75; // (how high a puff covers what is behind it, over its foot)
+/** what stands on the island, each with its top: [x, z, half its width, top], in the set's measure */
+const standing = (root, rim) => {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert(),
+    m4 = new THREE.Matrix4(),
+    box = new THREE.Box3(),
+    out = [];
+  root.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes.position) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    box.copy(o.geometry.boundingBox).applyMatrix4(m4.multiplyMatrices(inv, o.matrixWorld));
+    const x = (box.min.x + box.max.x) / 2,
+      z = (box.min.z + box.max.z) / 2,
+      r = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2;
+    // (not the ground itself; not the castle or the mountains: those may show. And only the west: what stands behind the
+    // first rows is hidden by them already, and a cloud as high as that further on hid the castle and the mountains too)
+    if (r > 6 || x > -6 || box.max.y < 1.5 || box.max.y > 11 || Math.hypot(x - KEEP[0], z - KEEP[1]) < 7) return;
+    if (inPoly(rim, x, z) && edgeDist(rim, x, z) > 0.6 && !o.userData.mountain) out.push([x, z, r, Math.min(box.max.y + 0.5, z < -20 ? 6.3 : 8)]);
+  });
+  return out;
+};
+const viewSpots = (rim, things, trees) => {
+  const l = Math.hypot(KEEP[0] - TOP[0], KEEP[1] - TOP[1]),
+    d = [(KEEP[0] - TOP[0]) / l, (KEEP[1] - TOP[1]) / l],
+    out = [];
+  let row = 0;
+  for (let a = -34; a <= 36; a += 2.8, row++)
+    for (let s = -36 + (row % 2) * 2.1; s <= 36; s += 4.2) {
+      const x = d[0] * a - d[1] * s,
+        z = -10 + d[1] * a + d[0] * s,
+        far = Math.hypot(x - KEEP[0], z - KEEP[1]);
+      if (!inPoly(rim, x, z) || edgeDist(rim, x, z) < 1.4 || far < 7) continue;
+      const need = needAt(x, z),
+        ground = z < -10.6 || (z < -4.2 && (x < -8 || x > 14)) ? KK.C : KK.M;
+      // (lower right before the castle, and at the back, so that the mountains there still look over them)
+      const low = (far < 13 && x < KEEP[0] ? 1 : 0) + (x > 15 ? 0.7 : 0);
+      const y = ground + 0.5 - low;
+      // (as high as what stands close behind it, puff over puff, so that nothing looks out)
+      let top = y;
+      for (const [tx, tz, r, h] of things) {
+        const u = (tx - x) * d[0] + (tz - z) * d[1],
+          w = Math.abs((tz - z) * d[0] - (tx - x) * d[1]);
+        if (u > -r - 0.3 && u < 3.6 && w < 2.3 + r) top = Math.max(top, h - PUFF - Math.max(0, u) * 0.12);
+      }
+      const n = Math.ceil((top - y) / 1.3);
+      for (let i = 0; i <= n; i++) out.push({ x, z, y: n ? y + ((top - y) * i) / n : y, level: Math.max(1, need) });
+    }
+  // (a tree close to the edge has no row before it: a few puffs of its own)
+  for (const [x, z, r, h] of trees)
+    if (x < -6 && z > -20)
+      for (let y = h - PUFF + 0.4; y > -0.6; y -= 1.3)
+        out.push({ x: x - d[0] * (r + 0.5), z: z - d[1] * (r + 0.5), y, level: Math.max(1, needAt(x, z)) });
+  return { spots: out, yaw: Math.atan2(-d[0], -d[1]), side: [-d[1], d[0]] };
+};
+/** rim: the island's edge; trees: what stands there and is no mesh yet, [[x, z, half its width, top], ...] */
+export function castleMist(S, stage, rim, trees = []) {
   const puff = seed => {
       const R = rng(seed),
         n = 5,
@@ -430,6 +494,23 @@ export function castleMist(S, stage) {
     },
     SHAPES = [11, 12, 13, 14].map(puff),
     TINTS = ['#fbf6f2', '#f3edf6', '#eae3f2'];
+  const puffCard = (tint, R) => {
+      const m = card(
+        SHAPES[Math.floor(R() * 4)],
+        0.05,
+        paper(tint, { extra: { emissive: tint, emissiveIntensity: 0.42 } }),
+        whiteEdge
+      );
+      m.castShadow = false;
+      return m;
+    },
+    glowing = g => {
+      const glows = new Set();
+      g.traverse(o => {
+        for (const m of [o.material].flat()) if (m?.emissiveIntensity > 0.1 && m.emissive?.getHex()) glows.add(m);
+      });
+      return [...glows].map(m => [m, m.emissiveIntensity]);
+    };
   const banks = BANKS.map((b, i) => {
     const g = new THREE.Group(),
       R = rng(500 + i),
@@ -441,25 +522,34 @@ export function castleMist(S, stage) {
     for (let z = z0; z <= z1 + 0.1; z += 2.6, row++)
       for (let x = x0 + 2 + (row % 2) * 1.9; x <= x1 - 1; x += 4.6) {
         const tint = TINTS[(row + Math.floor(R() * 2)) % 3];
-        const m = card(
-          SHAPES[Math.floor(R() * 4)],
-          0.05,
-          paper(tint, { extra: { emissive: tint, emissiveIntensity: 0.42 } }),
-          whiteEdge
-        );
-        m.castShadow = false;
+        const m = puffCard(tint, R);
         m.scale.setScalar(0.9 + R() * 0.3);
         m.position.set(x + (R() - 0.5) * 1.2, b.y + (R() - 0.5) * 0.7, z + (R() - 0.5) * 0.6);
         g.add(m);
       }
     S.root.add(g);
     S.glue(g);
-    const glows = new Set();
-    g.traverse(o => {
-      for (const m of [o.material].flat()) if (m?.emissiveIntensity > 0.1 && m.emissive?.getHex()) glows.add(m);
-    });
-    return { ...b, g, k: -1, ph: i * 1.7, glows: [...glows].map(m => [m, m.emissiveIntensity]) };
+    return { ...b, g, k: -1, ph: i * 1.7, glows: glowing(g) };
   });
+  // (measured now, with the whole island built and nothing glued together yet)
+  const V = viewSpots(rim, standing(S.root, rim), trees),
+    VR = rng(640);
+  for (const level of [1, 2, 3]) {
+    const g = new THREE.Group();
+    g.userData.live = true;
+    g.userData.walkIn = true;
+    for (const q of V.spots) {
+      if (q.level !== level) continue;
+      const m = puffCard(TINTS[Math.floor(VR() * 3)], VR);
+      m.scale.set(1.1 + VR() * 0.3, 1.2 + VR() * 0.35, 1);
+      m.rotation.y = V.yaw + (VR() - 0.5) * 0.16;
+      m.position.set(q.x + (VR() - 0.5) * 0.8, q.y + (VR() - 0.5) * 0.5, q.z + (VR() - 0.5) * 0.8);
+      g.add(m);
+    }
+    S.root.add(g);
+    S.glue(g);
+    banks.push({ zone: 'zicht' + level, level, y: 0, view: true, g, k: -1, ph: level * 1.7, glows: glowing(g) });
+  }
   let time = 0;
   return {
     state: () => Object.fromEntries(banks.map(b => [b.zone, +b.k.toFixed(2)])),
@@ -468,6 +558,7 @@ export function castleMist(S, stage) {
       const lv = stage.level(),
         here = S.where() === 'kasteel',
         up = here && !S.flying(),
+        meadow = S.where() === 'wei' && !S.flying(),
         // (on foot the picture is clear, but until she has climbed the maze's stairs the castle stays in its cloud: from the
         // valley and the gardens there is only a flag, the tops of the towers. Her own last steps lift it)
         below = up && lv < 2 && S.girl.z - S.at([0, 0])[1] > -7.4;
@@ -475,13 +566,15 @@ export function castleMist(S, stage) {
       const dim = here ? 1 : 1 - 0.85 * S.eve();
       for (const b of banks) for (const [m, k] of b.glows) m.emissiveIntensity = k * dim;
       for (const b of banks) {
-        const want = b.level > lv && (!up || (below && b.y > 3)) ? 1 : 0;
+        const want = b.level > lv && !!b.view === meadow && (!up || (below && b.y > 3)) ? 1 : 0;
         // (there or not there at once when it starts; afterwards it rises and thins away, or settles)
         if (b.k < 0) b.k = want;
         b.k += Math.sign(want - b.k) * Math.min(Math.abs(want - b.k), dt / 1.6);
         const e = b.k * b.k * (3 - 2 * b.k);
         b.g.visible = b.k > 0.01;
-        b.g.position.set(Math.sin(time * 0.16 + b.ph) * 0.7, (1 - e) * 11, 0);
+        const drift = Math.sin(time * 0.16 + b.ph) * 0.7,
+          [dx, dz] = b.view ? V.side : [1, 0];
+        b.g.position.set(dx * drift, (1 - e) * 11, dz * drift);
         // (up and away as a bank, thinning only at the very end)
         b.g.scale.set(1, Math.max(0.02, Math.min(1, e * 4)), 1);
       }
@@ -497,8 +590,7 @@ export const mayLand = stage => (x, z) => {
 
 /** may she be found standing at (x, z) at this stage: a place kept in a save (paper.js, mayStand). Coarser than the above:
  *  every spot of the island belongs to a part */
-export const mayStand = stage => (x, z) => {
-  const need =
-    z < -21 ? 3 : z < -10.6 || (z < 1.4 && (x < -8 || x > 14)) ? 2 : x > -6.6 || (z < 6.4 && x > -11.3) ? 1 : 0;
-  return need <= stage.level();
-};
+export const mayStand = stage => (x, z) => needAt(x, z) <= stage.level();
+function needAt(x, z) {
+  return z < -21 ? 3 : z < -10.6 || (z < 1.4 && (x < -8 || x > 14)) ? 2 : x > -6.6 || (z < 6.4 && x > -11.3) ? 1 : 0;
+}

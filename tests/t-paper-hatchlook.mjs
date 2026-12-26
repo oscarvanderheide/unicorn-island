@@ -1,5 +1,5 @@
 // The hatching up close, as contact sheets taken inside the page (film.mjs): the sun, the egg, the hug, mama's light, the
-// dream and the way down. ONLY=sun|rays|egg|hug|stills|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
+// dream and the way down. ONLY=sun|rays|clouds|egg|hug|stills|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
 //   ONLY=egg,hug node cdp.mjs tests/t-paper-hatchlook.mjs      sheets: tmp-shots/hl-<part>[-fenna].png
 import { film } from './film.mjs';
 export default async function (t) {
@@ -42,6 +42,22 @@ export default async function (t) {
     await t.ev(`__p.watch('excuse', 3); __p.toyDo('summit', 'seek', 19)`);
     const r = await film(t, { every: 0.7, n: 30, crop: [0, 0, 750, 313], cols: 5, scale: 0.5, info: `__p.toy('summit').t` });
     await r.save(name('light'));
+  }
+  if (has('clouds')) {
+    // (the castle's clouds from the mountain, by day and under the stars)
+    await open();
+    ok(await t.ev(`__p.storyPoint('The unicorn is out (she can ride her)')`), 'the unicorn is out');
+    await t.sleep(3000);
+    await t.ev(`{ const p = __p.places('wei').top; __p.placeAt(p[0], p[1]); }`);
+    await t.sleep(1500);
+    await t.ev(`__p.toyDo('summit', 'start')`);
+    await t.sleep(3500);
+    await t.shot(name('clouds-day'));
+    await t.ev(`__p.evening()`);
+    await t.ev(`__p.toyDo('summit', 'seek', 13)`);
+    await t.sleep(1500);
+    await t.shot(name('clouds'));
+    return;
   }
   if (['sun', 'egg', 'hug', 'slide', 'stills', 'rays', ...(has('dream') ? [] : ['leap'])].some(has)) {
     await open();

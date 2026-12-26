@@ -15,7 +15,7 @@ Built in the night of 2026-12-21 to 22 from [kasteel-plan.md](kasteel-plan.md). 
 - Terraces: valley 0, gardens 0.5, maze 1.1, court and wings and inner court 3.1. World = set + (159.75, -0.57) (22 further east since 2026-12-22, `CASTLE_SEA` in `lands.js`: its west range had grown into the meadow's mountains).
 - Marks in the save: `kk-bal`, `kk-boog`, `kk-hof`, `kk-oost`, `kk-west`, `kk-brug`; `castleStage` reads them. Whoever had been inside the old castle counts as over the bridge. A new dream forgets them.
 - Landing: `mayLand` per stage; a save that stands on closed ground opens at the landing.
-- Mist: from the air over every closed part. On foot only the castle's own banks stay, until her last steps up the maze's stairs lift them (my choice: the castle was in every picture of the valley and gave itself away).
+- Mist: from the air over every closed part. While she is on the meadow other banks hang there, their faces to the meadow's mountain (`viewSpots` in `castleland.js`): under mama's stars only the castle and the mountains stand out of the cloud. On foot only the castle's own banks stay, until her last steps up the maze's stairs lift them (my choice: the castle was in every picture of the valley and gave itself away).
 
 ![the island as it is now, from above](kasteel-map-sleeping.jpg)
 
