@@ -223,8 +223,7 @@ const PINK = 0,
   // (at the edge of two rides' pictures: they part one ride from the next on the way, and stand before neither)
   POPLARS = [
     [-25.1, 13.0, 3.9, 1],
-    [-35.7, 12.9, 3.9, 4],
-    [-35.0, 11.4, 4.6, 5]
+    [-36.0, 12.9, 4.2, 4]
   ],
   LAMP = [-22.6, 15.3];
 
@@ -293,7 +292,14 @@ export function planting(S, fair) {
     const spot = [-23.9, 10.4, 0.92];
     return { shakes: [[willow(at(g, ...spot), at(airy, ...spot), 1), WILLOW]] };
   }, BACK);
-  bed(g => tent(at(g, TX, TZ), CLOTH), (x, z) => BACK(x, z) || (!S.flying() && z < TZ + 3 && Math.abs(x - TX) < CLOTH + 3 && Math.hypot(x - TX, z - TZ) > CLOTH));
+  const behind = (x, z) => z < TZ + 3 && x > TX - CLOTH - 2 && x < TX + CLOTH + 1 && Math.hypot(x - TX, z - TZ) > CLOTH;
+  bed(g => tent(at(g, TX, TZ), CLOTH), (x, z) => (fair.parts.ride?.on() ? BACK(x, z) : !S.flying() && behind(x, z)));
+
+  // (its cloth stops her also while it is out of the picture, as the wall does)
+  for (let i = 0; i <= 36; i++) {
+    const a = Math.PI * (1 + i / 36);
+    S.solid({ x: TX + Math.cos(a) * (CLOTH + 0.06), z: TZ + Math.sin(a) * (CLOTH + 0.06), r: 0.14 });
+  }
 
   /* ---------------- on the water and at its back; the two in their tubs ---------------- */
   bed((g, airy) => {
