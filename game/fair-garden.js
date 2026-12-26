@@ -191,7 +191,7 @@ export function garden(S, fair) {
     is: null
   }));
 
-  /* ---------------- the ribbon: from the fairy over the bridge, round the teacups, past the pond, to the bow of the last parcel ---------------- */
+  /* ---------------- the ribbon: from the grass past the bridge, round the teacups, past the pond, to the bow of the last parcel ---------------- */
   const line = new THREE.CatmullRomCurve3(
       [
         [-5.2, 20.1],
@@ -216,7 +216,10 @@ export function garden(S, fair) {
       'centripetal'
     ),
     N = 64,
-    pts = line.getSpacedPoints(N);
+    pts = line.getSpacedPoints(N),
+    // it begins on the grass past the bridge: nothing of it lies on the square or in the alley, she finds it when she looks round here
+    // (the way before that still counts in fair.ribbon(), without a sound: fair-station.js walks by it)
+    START = pts.findIndex(p => p.x < C.x - C.half - 1.4);
   const strips = [];
   for (let i = 0; i < N; i++) {
     const a = pts[i],
@@ -297,31 +300,31 @@ export function garden(S, fair) {
         for (let i = i0; i <= Math.min(N, i0 + 30); i++) if (Math.hypot(pts[i].x - x, pts[i].z - z) < 1.6) far = i;
         if (far > i0) {
           fair.ribbon(far / N);
-          sfx.tick();
+          if (far > START) sfx.tick();
           still = 0;
           if (far === N) {
             sfx.chime();
             S.confetti(girl.x, 1.2, girl.z, [PURPLE, '#ad78ee', '#fff6ea'], 16, undefined, 2.2);
           }
         }
-        // (she stands about: it gives a tug, a wave that runs ahead along it)
-        still += dt;
+        // (she stands about, here in the garden: it gives a tug, a wave that runs ahead along it)
+        still = x < C.x - C.half ? still + dt : 0;
         if (still > 7) {
           still = 3;
           tug = 0.001;
           sfx.swish();
         }
         ball.position.set(x + 0.32 * (girl.face || 1), (girl.y || 0) + (girl.lift || 0) + 0.55, z + 0.18);
-        ball.scale.setScalar(0.09 + 0.17 * fair.ribbon());
+        ball.scale.setScalar(0.09 + 0.17 * Math.max(0, (fair.ribbon() * N - START) / (N - START)));
         ball.rotation.z = -fair.ribbon() * 30;
       }
       if (tug > 0) tug = tug > 1.6 ? 0 : tug + dt;
       strips.forEach((g, i) => {
-        g.visible = out && i >= i0;
-        const w = tug > 0 ? Math.max(0, 1 - Math.abs(i - i0 - tug * 34) / 4) : 0;
+        g.visible = out && i >= Math.max(i0, START);
+        const w = tug > 0 ? Math.max(0, 1 - Math.abs(i - Math.max(i0, START) - tug * 34) / 4) : 0;
         g.position.y = g.userData.y + w * 0.32;
       });
-      ball.visible = out && here && fair.ribbon() > 0.02 && !S.playing();
+      ball.visible = out && here && fair.ribbon() * N > START && !S.playing();
     },
     toys: {
       lintje: { state: () => ({ ribbon: +fair.ribbon().toFixed(2), bridge: +(down ?? 0).toFixed(2) }) },
