@@ -113,8 +113,14 @@ const SEA = [
     [9.8, 6.5],
     [10.2, -10],
     [10.2, -24],
-    [4.2, -28.5],
-    [-24.5, -38.5]
+    // (between the trees as the paths go: the landing glade, the signpost, along to her clearing)
+    [8.6, -28.6],
+    [5, -34.6],
+    [0.8, -38.7],
+    [-4.6, -41.8],
+    [-13, -42.9],
+    [-20.9, -41.4],
+    [-24.6, -39.6]
   ];
 
 export function castleCliff(S, ferry) {
