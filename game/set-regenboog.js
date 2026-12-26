@@ -5,6 +5,7 @@
 //   square, fairy       fair-square.js, fair-fairy.js      the merry-go-round and the fronts; who asks for paper, and the surprise
 //   workshop            fair-workshop.js                   behind the fronts: paint, prints, the roll
 //   garden              fair-garden.js                     over the bridge: the ribbon's way, the wheel, the maypole
+//   planting            fair-planting.js                   what grows round the rides
 //   ride, station       fair-ride.js, fair-station.js      the rails, the last parcel, up to the star and into the sea
 //   (by boat to the castle: fair-cliff.js, which belongs to the sea and is called by voyage.js)
 // How far the story is, what is open and what is white: fair.js. A piece draws a wall; the stop in it is here (`bars`).
@@ -26,6 +27,7 @@ import { along } from './fair-along.js';
 import { wrapping } from './fair-wrap.js';
 import { station } from './fair-station.js';
 import { swings } from './fair-swings.js';
+import { planting } from './fair-planting.js';
 import { boardwalk } from './fair-boardwalk.js';
 
 const NEAR = -0.5,
@@ -175,6 +177,7 @@ export default {
       ride: ride(S, fair),
       station: station(S, fair),
       swings: swings(S, fair, SPOTS.swings),
+      planting: planting(S, fair),
       along: along(S, fair),
       wrap
     };

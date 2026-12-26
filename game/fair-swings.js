@@ -298,7 +298,10 @@ export function swings(S, fair, [cx, cz]) {
       t += dt;
       calm += dt;
       const white = fair.white();
-      ride.crew.visible = !white;
+      // (out of the picture, all of it, while she rides over the rails close behind it)
+      const behind = girl.z < wz - 4.6 && fair.parts.ride?.on();
+      ride.crew.visible = !white && !behind;
+      if (behind) ride.root.visible = blank.visible = false;
       if (mode === 'go') {
         push = Math.max(0, push - dt * (white ? 0.3 : 0.1));
         w += (SLOW + push - w) * (1 - Math.exp(-dt * 1.3));
