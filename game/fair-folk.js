@@ -104,7 +104,7 @@ const drawOlifant = (g, f) => {
 
 /* ---------------- the giraffe: whatever it swallows is seen going down ---------------- */
 // 0 stands, 1 mouth open to the sky, 2 chews, 3..9 one lump going down, 10..16 a huge one, 17 round belly, 18 glad
-const GULP = 7;
+export const GULP = 7;
 const NECK = [[140, 104], [134, 134], [126, 166], [116, 198], [106, 232]];
 const onNeck = k => {
   const t = Math.max(0, Math.min(0.999, k)) * (NECK.length - 1),
@@ -466,4 +466,54 @@ export const FOLK = {
   kangoeroe: { w: 196, h: 280, size: 1.7, frames: 7, still: true, draw: drawKangoeroe },
   zebra: { w: 216, h: 206, size: 1.3, frames: 12, still: true, draw: drawZebra },
   stelten: { w: 200, h: 432, size: 2.75, frames: 9, still: true, draw: drawStelten }
+};
+
+/* ---------------- what they throw about: an apple, a melon, a piece of popcorn, a bubble ---------------- */
+export const BITS = {
+  appel: {
+    w: 60,
+    h: 66,
+    size: 0.26,
+    draw(g) {
+      piece(g, '#8D6A48', C(31, 18, 35, 8, 2.6), 0.5);
+      piece(g, '#7FAE58', E(42, 12, 9, 5, -0.4), 0.5);
+      piece(g, '#E0525C', U(E(23, 36, 14, 18), E(37, 36, 14, 18)));
+      ink(g, 'rgba(255,255,255,.55)', E(19, 29, 3.4, 5.5, 0.4));
+    }
+  },
+  meloen: {
+    w: 130,
+    h: 104,
+    size: 0.6,
+    draw(g) {
+      const m = E(65, 54, 54, 40);
+      piece(g, '#8D6A48', C(65, 16, 70, 7, 3), 0.5);
+      piece(g, '#6FAE62', m);
+      within(g, m, () => {
+        for (const x of [20, 42, 65, 88, 110]) ink(g, '#4C8A4D', S([[x - 5, 8], [x + 4, 8], [x + (x - 65) * 0.24 + 7, 54], [x + 4, 100], [x - 5, 100], [x + (x - 65) * 0.24 - 6, 54]]));
+      });
+      ink(g, 'rgba(255,255,255,.4)', E(38, 34, 8, 4.5, -0.6));
+    }
+  },
+  popcorn: {
+    w: 44,
+    h: 42,
+    size: 0.2,
+    draw(g) {
+      piece(g, WHITE, corn(22, 23, 17));
+      ink(g, '#F1CF6B', E(22, 25, 5.5, 4.5));
+    }
+  },
+  bel: {
+    w: 120,
+    h: 120,
+    size: 1,
+    draw(g) {
+      piece(g, '#CFE8F3', E(60, 60, 49, 49));
+      ink(g, '#E6F5FB', E(57, 56, 39, 39));
+      ink(g, '#F6DDEB', S([[84, 34], [98, 58], [88, 86], [80, 88], [90, 60], [80, 40]]));
+      ink(g, '#FFFFFF', E(40, 38, 8, 12, 0.7));
+      ink(g, '#FFFFFF', E(76, 82, 4, 5, 0.7));
+    }
+  }
 };

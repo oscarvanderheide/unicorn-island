@@ -819,6 +819,61 @@ export function fairy(S, fair) {
     } else way = [[sx + side * 1.75, sz - 0.75], [sx - side * 1.75, sz - 0.75], side < 0 ? AT.right.slice() : AT.left.slice()];
   };
 
+  /* ---- she who comes in sees nobody. Then a hiccup from behind the sheet; two eyes over it, and gone again; and only then the
+     fairy, who has far too much to do to notice anybody, until she does ---- */
+  const HIDE = 0.62;
+  let shy = 0,
+    stare = 0,
+    stared = 0;
+  const hides = dt => {
+    const was = shy;
+    if (!S.playing() && girl.z < W(0, LINES.wall.z - 0.6)[1]) shy += dt;
+    const at = s => was < s && shy >= s;
+    lap.g.visible = false;
+    // (between the two lumps, where the sheet is lowest)
+    [f.x, f.z] = W(sx, sz - 0.45);
+    f.lean = 0;
+    f.face = Math.sign(girl.x - f.x) || 1;
+    if (at(3.2)) {
+      sfx.squeak();
+      S.confetti(f.x, 1.5, f.z + 0.1, PARTY, 9, undefined, 1.8);
+    }
+    const up = shy < 4.6 ? 0 : shy < 5.4 ? (shy - 4.6) / 0.8 : shy < 7.4 ? 1 : shy < 7.55 ? 1 - (shy - 7.4) / 0.15 : 0;
+    if (at(7.4)) sfx.squeak();
+    if (at(8.3)) {
+      wriggle = 0.6;
+      sfx.giggle();
+    }
+    pose(shy < 6.6 ? 'stand' : 'oops');
+    if (shy > 5.6 && shy < 6.6) f.face = shy < 6.1 ? -1 : 1;
+    f.floatY = f.y = -HIDE + up * 0.42;
+    if (shy < 9.4) return true;
+    f.floatY = undefined;
+    f.y = 0;
+    side = girl.x < f.x ? 1 : -1;
+    pt = 0;
+    way = null;
+    place(side < 0 ? AT.left : AT.right, -side);
+    lap.x = W(sx + side, 0)[0];
+    lap.z = W(0, sz + 0.12)[1];
+    lap.y = 0.62;
+    return true;
+  };
+  /** somebody is looking: she stops in the middle of it, stares, and goes on as if nothing had happened */
+  const caught = dt => {
+    stared -= dt;
+    if (stare <= 0) {
+      if (stared > 0 || way || pt > 2 || !near(...W(sx, sz), 5.4) || !girl.walking) return false;
+      stare = 1.7;
+      sfx.whistle(0.7);
+    }
+    stare -= dt;
+    f.face = Math.sign(girl.x - f.x) || 1;
+    pose(stare > 0.9 ? 'oops' : 'innocent');
+    if (stare <= 0) stared = 5;
+    return true;
+  };
+
   /* ---- films ---- */
   const cam = { x: 0, z: 0 };
   const play = (name, step, o = {}) => {
@@ -893,11 +948,20 @@ export function fairy(S, fair) {
     let run1 = null,
       beside = [];
     play('vraagt', (t, dt) => {
-      if (t < 6) {
+      if (t < 7.8) {
         frame(8.6, 0.75);
         lookAt(sx + 0.2, sz + 0.5);
       }
       once(0, () => {
+        // (caught behind the sheet: out she comes, round it)
+        if (shy < 9.4) {
+          shy = 9.4;
+          f.floatY = undefined;
+          f.y = 0;
+          side = girl.x < f.x ? 1 : -1;
+          place([sx + side * 1.2, sz - 0.5], -side);
+        }
+        stare = 0;
         faceTo(girl, doek.x);
         // (the door is open from `asked` on; to see it open, it waits for her wand)
         fair.parts.doorWaits = true;
@@ -915,25 +979,30 @@ export function fairy(S, fair) {
         girl.walking = false;
         faceTo(girl, f.x);
       }
-      if (t > 0.75 && t < 3.0 && run1.length) {
+      if (t > 0.75 && t < 4.8 && run1.length) {
         if (walk(f, run1, 4.6, dt)) f.hopV = 1.6;
-      } else if (t > 0.75 && t < 3.0) {
+      } else if (t > 0.75 && t < 4.8) {
         faceTo(f, girl.x);
         pose('innocent');
       }
       once(1.7, () => sfx.whistle(0.7));
+      // (and then nobody knows what to say. A smile that is a little too wide; a stiff little wave; and a hiccup)
+      if (t > 3 && t < 3.6) pose('innocent');
+      if (t > 3.6 && t < 4.2) pose(Math.floor(t / 0.2) % 2 ? 'up' : 'stand');
+      if (t > 4.2 && t < 4.8) pose('oops');
+      once(4.2, () => hiccup(1.3));
       once(2.3, () => {
         // (and there it goes again, behind her back)
         wriggle = 0.6;
         sfx.giggle();
       });
-      once(3.0, () => {
+      once(4.8, () => {
         faceTo(f, girl.x);
         pose('scrap');
         think(3.1, 1);
       });
-      once(5.6, () => fair.go('asked'));
-      once(6.2, () => {
+      once(7.4, () => fair.go('asked'));
+      once(8, () => {
         // (an idea: she knows where there is paper)
         f.face = 1;
         pose('cheer');
@@ -943,7 +1012,7 @@ export function fairy(S, fair) {
         frame(8.4, 0.9);
         run1 = [[sx + 1.9, sz + 0.8], AT.door.slice()];
       });
-      if (t > 6.8 && t < 9.6) {
+      if (t > 8.6 && t < 11.4) {
         if (run1.length) {
           walk(f, run1, 4.6, dt);
           lookAt((f.x - W(0, 0)[0]) * 0.8 + dx * 0.2, dz + 1);
@@ -952,7 +1021,7 @@ export function fairy(S, fair) {
           pose('up');
         }
       }
-      once(9.6, () => {
+      once(11.4, () => {
         f.face = 1;
         pose('swish');
         hiccup(1.2);
@@ -961,9 +1030,9 @@ export function fairy(S, fair) {
         const [x, z] = W(dx, dz);
         S.confetti(x - 0.2, 1.0, z + 0.2, PARTY, 34, undefined, 3);
       });
-      if (t > 10.4) pose(Math.floor(t / 0.5) % 2 ? 'point' : 'scrap');
-      once(10.5, () => sfx.chime());
-      if (t > 12.2) {
+      if (t > 12.2) pose(Math.floor(t / 0.5) % 2 ? 'point' : 'scrap');
+      once(12.3, () => sfx.chime());
+      if (t > 14) {
         stop();
         idle = 0;
       }
@@ -1456,7 +1525,8 @@ export function fairy(S, fair) {
       if (doek.frame !== n) doek.setFrame(n);
       if (film) return;
       if (at === 'square') {
-        work(dt);
+        if (shy < 9.4) hides(dt);
+        else if (!caught(dt)) work(dt);
         const [x, z] = W(sx, sz);
         if (near(x, z, 2.9) && !S.playing()) ask();
       } else if (at !== null && at !== 'jungle') byHerself(at, dt);
@@ -1495,7 +1565,7 @@ export function fairy(S, fair) {
     },
     toys: {
       fee: {
-        state: () => ({ film: film?.name ?? null, t: +(film?.t ?? 0).toFixed(1), beat: +(film?.b ? film.t - film.b : 0).toFixed(1), torn: [...torn], at: [f.x, f.z].map(n => +n.toFixed(1)) }),
+        state: () => ({ shy: +shy.toFixed(1), film: film?.name ?? null, t: +(film?.t ?? 0).toFixed(1), beat: +(film?.b ? film.t - film.b : 0).toFixed(1), torn: [...torn], at: [f.x, f.z].map(n => +n.toFixed(1)) }),
         ask,
         give,
         tear

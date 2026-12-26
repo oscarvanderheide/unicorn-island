@@ -6,17 +6,17 @@
 //   stage door   in the east row, set aslant so that she sees right into it from the square
 //   merry-go-round   white: half a turn, three slow notes. In colour a ride, her sister on the next horse; a tap makes it go faster
 //   ball bath    and the small gumball machine beside it: fair-play.js
-//   guests       a wobble while they are blank. At the surprise they turn round on their foot, the middle ones first
+//   guests       a wobble while they are blank. At the surprise they turn round on their foot, the middle ones first.
+//                Who they are and what each does in colour: fair-guests.js
 // The fairy's film asks for the wave: fair.parts.square.hold() in the dark, .turn() as the light comes on (fair-fairy.js). Not
 // asked for (a save opened after it), they simply stand there in colour.
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge } from './kit.js';
 import { C as LIMB, P, piece } from './cut.js';
 import { ANIMALS2 } from './animals2.js';
-import { CARDS3 } from './cards3.js';
-import { PEOPLE2 } from './people2.js';
 import { standCard } from './cardfield.js';
 import { LINES, SPOTS } from './fair.js';
 import { fairPlay } from './fair-play.js';
+import { GUESTS, guestActs } from './fair-guests.js';
 import { run } from './sister.js';
 
 const TAU = Math.PI * 2,
@@ -41,16 +41,6 @@ const box = (x0, y0, x1, y1) => [
   [x0, y1]
 ];
 const rect = (x0, z0, x1, z1) => box(x0, z0, x1, z1);
-/** who waits here: [name, drawing, where, how it stands in colour, what it does when it is glad (two drawings), looks to] */
-const GUESTS = [
-  ['ijsco', CARDS3.ijsverkoper, [-9.0, 14.0], 0, [3, 0], 1],
-  ['pauw', ANIMALS2.pauw, [-6.4, 10.2], 0, [2, 1], 1],
-  ['alpaca', CARDS3.alpaca, [-9.8, 22.4], 0, [3, 0], 1],
-  ['flamingo', ANIMALS2.flamingo, [0.9, 11.2], 0, [2, 0], -1],
-  ['trompet', PEOPLE2.trompetter, [3.5, 13.8], 2, [0, 1], -1],
-  ['kind', CARDS3.kind, [0.1, 22.9], 0, [3, 0], -1]
-];
-
 export function square(S, fair) {
   const { sfx, root, girl } = S,
     F = LINES.fronts;
@@ -556,11 +546,11 @@ export function square(S, fair) {
       }
     };
   };
-  const guests = GUESTS.map(([name, spec, [x, z], rest, glad, face]) => {
-    const f = S.figure('gast-' + name, bothSides(spec, rest));
+  const guests = GUESTS.map(([name, spec, [x, z], glad, face]) => {
+    const f = S.figure('gast-' + name, bothSides(spec, 0));
     [f.x, f.z] = S.at([x, z]);
     f.face = face;
-    const q = { f, rest: rest + 1, glad: glad.map(n => n + 1), far: Math.hypot(x - cx, z - cz - 3), k: 0, wob: 0, joy: 0, shown: -1 };
+    const q = { f, glad: glad.map(n => n + 1), far: Math.hypot(x - cx, z - cz - 3), k: 0, wob: 0, joy: 0, shown: -1, peek: 0 };
     f.onTap = () => {
       if (q.k < 1) {
         // (stiff card on a strut: it rocks once, and holds its laugh)
@@ -569,16 +559,16 @@ export function square(S, fair) {
         sfx.knock();
         setTimeout(() => sfx.giggle(), 350);
       } else {
-        q.joy = 2.4;
-        f.hopV = 2.2;
-        sfx.giggle();
+        q.joy = 0;
+        q.act.tap();
       }
     };
     return q;
   });
+  const acts = guestActs(S, fair, guests);
   let held = false,
     wave = -1,
-    hush = 6;
+    hush = 16;
   const show = (q, n) => {
     if (q.shown === n) return;
     q.shown = n;
@@ -642,13 +632,34 @@ export function square(S, fair) {
         wave += dt;
         if (wave > 2.6) held = false;
       }
+      acts.step(dt);
+      // (as long as it is white it is still here: no music on the square, hardly any behind the fronts. It comes back with the colour)
+      const soft = here && white && fair.past('square') ? (girl.x > S.at([F.x, 0])[0] ? 0.4 : 0) : 1;
+      if (window.musicSoft !== soft) window.musicSoft = soft;
       for (const q of guests) {
         q.k = white || (held && wave < 0) ? 0 : held ? Math.max(0, Math.min(1, (wave - q.far * 0.13) / 0.5)) : 1;
         const e = q.k;
         q.f.pose.rotation.y = e < 0.5 ? e * Math.PI : (e - 1) * Math.PI;
+        // blank, and behind her back: it has turned a little her way. The moment she looks it stands as still as card
+        if (white && here && !S.playing() && fair.at() === 'square') {
+          const dx = q.f.x - girl.x,
+            dz = q.f.z - girl.z,
+            d = Math.hypot(dx, dz) || 1,
+            looks = ((girl.dirX || 0) * dx + (girl.dirZ || 0) * dz) / d > 0.1 || !girl.walking;
+          if (!looks && d < 11) {
+            const to = Math.max(-0.75, Math.min(0.75, -dx * 0.3));
+            if (Math.abs(q.peek) < 0.05 && Math.abs(to) > 0.3 && (q.said = (q.said || 0) + 1) < 4) sfx.rustle(0.25);
+            q.peek += (to - q.peek) * Math.min(1, dt * 1.6);
+          }
+          if (q.wob > 0) q.peek *= Math.exp(-dt * 6);
+        } else q.peek *= Math.exp(-dt * 3);
+        q.f.pose.rotation.y += q.peek;
         q.joy = Math.max(0, q.joy - dt);
         if (held && wave >= 0 && e >= 1 && !q.joy) q.joy = 2.5;
-        show(q, e < 0.5 ? 0 : q.joy > 0 ? q.glad[Math.floor(q.joy / 0.34) % 2] : q.rest);
+        const does = e >= 1 ? q.act.step(dt) : null;
+        if (does !== null) q.f.pose.rotation.y += q.act.me.turn;
+        show(q, e < 0.5 ? 0 : does !== null ? does + 1 : q.joy > 0 && !q.act.me.rest ? q.glad[Math.floor(q.joy / 0.34) % 2] : q.act.me.rest + 1);
+        if (does !== null) continue;
         q.wob = Math.max(0, q.wob - dt * 0.8);
         q.f.lean = Math.sin(q.wob * 20) * 0.26 * q.wob;
       }
@@ -656,7 +667,7 @@ export function square(S, fair) {
       if (here && white && !S.playing() && girl.z < S.at([0, LINES.wall.z - 1])[1] && girl.x < S.at([F.x, 0])[0]) {
         hush -= dt;
         if (hush < 0) {
-          hush = 8 + Math.random() * 7;
+          hush = 9 + Math.random() * 8;
           sfx.giggle();
         }
       }
@@ -665,7 +676,7 @@ export function square(S, fair) {
       ...play.toys,
       molen: { state: () => ({ rides, push: +push.toFixed(2), on: S.playing()?.name === 'kermismolen' }), ride },
       plein: {
-        state: () => ({ turn: +turn.toFixed(2), white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), door: +swing.toFixed(2) })
+        state: () => ({ turn: +turn.toFixed(2), white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), acts: guests.map(q => q.act.state()), door: +swing.toFixed(2) })
       }
     },
     spots: { ...play.spots, kermismolen: [cx, 1.4, cz + 1.7], toneeldeur: [dx, 1, dz] }
