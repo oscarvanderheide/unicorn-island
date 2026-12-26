@@ -45,10 +45,12 @@ export default async function (t) {
     },
     screen = (x, y, z) => js(`__p.screenOf(${O[0] + x}, ${y}, ${O[1] + z})`),
     // along these points by taps on the ground, each as far ahead as is in the picture
-    walk = async way => {
+    walk = async (way, stop = async () => false) => {
       let taps = 0;
       for (const [x, z] of way) {
         for (let n = 0; n < 14; n++) {
+          // (what she came for has begun by itself)
+          if (await stop()) return true;
           const [px, pz] = await me();
           if (Math.hypot(px - x, pz - z) < 0.9) break;
           let k = 1,
@@ -201,7 +203,7 @@ export default async function (t) {
     async small() {
       const fee = () => js(`__p.toy('fee')`);
       // (the fairy waits just inside the stage door, and takes it by herself)
-      if (!(await fee()).film) await walk([[9.6, 16.9]]);
+      if (!(await fee()).film) await walk([[9.6, 16.9]], async () => !!(await fee()).film);
       ok(await until(async () => (await fee()).film === 'krijgt', 10), 'the fairy takes it');
       for (let k = 1; k < 20 && (await fee()).film; k++) {
         await t.sleep(700);
@@ -236,6 +238,11 @@ export default async function (t) {
       console.log('     ', JSON.stringify(await js(`__p.toy('lintje')`)));
       await shot('station');
       await touch(-28, 1.2, 14.6);
+      // (from far off the first tap winds up the rest of the ribbon on the way there)
+      if (!(await until(async () => (await step()) === 'boat', 7))) {
+        await free();
+        await touch(-28, 1.2, 14.6);
+      }
       await reach('boat', 8);
     },
     async boat() {
