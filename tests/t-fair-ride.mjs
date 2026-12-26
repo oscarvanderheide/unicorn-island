@@ -1,0 +1,79 @@
+// The ride round the fair (docs/islands/regenboog-fair-plan.md, "The ride") as strips of pictures, in tmp-shots/ride-*.
+//   ONLY=round node cdp.mjs tests/t-fair-ride.mjs      from the station to the dip
+//   ONLY=hill                                          from just before the last hill to the jetty. TAPS=0 nobody taps, TAPS=4 four a second
+//   ONLY=parcel                                        the last parcel falls open
+//   ONLY=cart                                          the ordinary cart, once round and home
+import { film } from './film.mjs';
+export default async function (t) {
+  const only = process.env.ONLY || 'hill',
+    taps = +(process.env.TAPS ?? 1),
+    n = +(process.env.N ?? 0),
+    STORY = {
+      parcel: 'The fair: together again, along the ribbon',
+      cart: 'The fair: the star is hers, the sea is open'
+    }[only] || 'The fair: the boat on its rails',
+    js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
+    toy = () => js(`__p.toy('achtbaan')`),
+    ready = async () => {
+      for (let i = 0; i < 50 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
+      await t.sleep(2500);
+    },
+    until = async (f, secs) => {
+      for (let i = 0; i < secs * 5; i++) {
+        if (await f()) return true;
+        await t.sleep(200);
+      }
+      return false;
+    },
+    info = `(o => o.ph + ' v' + o.v + ' y' + o.y + ' g' + o.goal)(__p.toy('achtbaan'))`,
+    strip = (n, every, cols = 5) => film(t, { every, n, cols, crop: [75, 0, 600, 313], scale: 0.62, info });
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+  await ready();
+  await t.ev(`__p.story(${JSON.stringify(STORY)})`);
+  await t.sleep(2500);
+  await ready();
+  // (the origin of the island, from where the story book puts her at this step)
+  const [px, pz] = { parcel: [-6, 21], cart: [-31, 20] }[only] || [-26.4, 15.2],
+    g = (await js('__p.info()')).girl,
+    O = [g[0] - px, g[1] - pz];
+  if (only === 'parcel' || only === 'cart') {
+    await t.ev(`__p.placeAt(${O[0] - 26.4}, ${O[1] + 15.2})`);
+    await t.sleep(4000);
+  }
+  const at = await js(`__p.screenOf(${O[0] - 28}, 1.0, ${O[1] + 14})`);
+  await t.shot(`tmp-shots/ride-${only}-0.png`);
+  console.log('tap on', await t.ev(`JSON.stringify(__p.tapPoint(${at[0]}, ${at[1]}))`));
+  const reel = only === 'hill' ? null : await strip(n || 20, { parcel: 0.3, cart: 1.9 }[only] || 1.3);
+  await t.click(at[0], at[1]);
+  if (only === 'parcel') {
+    await reel.save('tmp-shots/ride-parcel.jpg');
+    console.log((await js(`__p.toy('kermis')`)).step === 'boat' ? 'ok   the boat is out' : 'FAIL not opened');
+  } else if (!(await until(async () => (await toy()).ph === 'round', 12)))
+    console.log('FAIL the ride does not begin', JSON.stringify(await js('__p.info()')).slice(0, 400));
+  else if (only === 'hill') {
+    await t.ev(`__p.watch('excuse', 3)`);
+    await t.ev(`__p.toyDo('achtbaan', 'skip')`);
+    console.log((await until(async () => (await toy()).ph === 'swing', 40)) ? 'ok   the dip' : 'FAIL no dip');
+    const rest = await strip(n || 45, taps ? 0.75 : 1);
+    let k = 0;
+    while ((await toy()).ph === 'swing' && k < 200) {
+      // (on the girl herself, as a child does)
+      const { girl } = await js('__p.info()'),
+        her = await js(`__p.screenOf(${girl[0]}, ${girl[2] + 0.5}, ${girl[1]})`);
+      if (taps) await t.click(her?.[0] ?? 375, her?.[1] ?? 170);
+      k++;
+      await t.sleep(1000 / (taps || 2));
+    }
+    console.log('     up after', taps ? k + ' taps' : 'no tap', JSON.stringify(await toy()));
+    await t.sleep(2600);
+    await t.shot('tmp-shots/ride-hill-top.png');
+    await rest.save('tmp-shots/ride-hill.jpg');
+    console.log((await js(`__p.toy('kermis')`)).step === 'done' ? 'ok   at the jetty' : 'FAIL not at the jetty', JSON.stringify(await toy()));
+    await t.shot('tmp-shots/ride-hill-1.png');
+  } else {
+    await reel.save(`tmp-shots/ride-${only}.jpg`);
+    if (only === 'cart') console.log((await until(async () => !(await toy()).ph, 15)) ? 'ok   home' : 'FAIL not home', JSON.stringify((await js('__p.info()')).girl));
+  }
+  for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
+}

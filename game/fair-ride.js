@@ -1,187 +1,468 @@
-// The ride round the whole fair (docs/islands/regenboog-fair-plan.md, "The ride"): one closed loop of rails, a side track into the sea,
-// the boat on wheels, the last hill as a swing. STAND-INS: a tube for the rails, a plain hull. The swing is a small sum with real
-// weight in it, so its feel can already be judged.
-//   fair.parts.ride = { go(then, again), on(), boat }     `then` runs when they are off it; `again`: later, the ordinary cart, no star
-import { THREE, card, paper, whiteEdge } from './kit.js';
-import { come } from './sister.js';
-import { SPOTS } from './fair.js';
+// The ride round the whole fair (docs/islands/regenboog-fair-plan.md, "The ride"): rails round the fair and a side track into the sea, their
+// own boat on wheels, the last hill as a swing, the star at the top, the drop, and afloat to the jetty. Later the ordinary cart.
+// How it moves is in fair-track.js (sums only); here is what is seen: rails, boat, cart, who sits where, and the camera.
+//   fair.parts.ride = { go(then, again), on(), boat, cart }    `then` runs when it is over; `again`: the cart, no star, home by itself.
+//   Whichever stands at the station is shown by fair-station.js (`visible`); in between the ride has it
+// ROUGH: bare rails on plain posts; no lamps, no cloud before the star, the wheels are simply gone after the splash, the hull is copied
+import { THREE, card, slab, paper, whiteEdge, circlePts, WATER_Y } from './kit.js';
+import { regenboogLand } from './lands.js';
+import { come, home, mine, run } from './sister.js';
+import { mamaSky } from './mamasky.js';
+import { SPOTS, LINES } from './fair.js';
+import { track } from './fair-track.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   mix = (a, b, k) => a + (b - a) * k,
-  ease = k => ((k = clamp(k, 0, 1)), k * k * (3 - 2 * k));
-// [x, height, z] in the set's measure: from the station south, up onto the wall, over the doors, round the east, back over the hills
-const LOOP = [
-    [-28.0, 0.7, 14.0],
-    [-28.6, 1.5, 17.0],
-    [-28.9, 2.7, 20.4],
-    [-27.4, 3.5, 24.6],
-    [-22.0, 3.7, 27.0],
-    [-12.0, 4.4, 27.0],
-    [-3.0, 5.9, 27.0],
-    [6.0, 4.6, 27.0],
-    [15.0, 3.6, 27.0],
-    [22.4, 3.2, 23.4],
-    [24.0, 2.6, 15.0],
-    [22.8, 3.4, 5.6],
-    [17.0, 5.6, 1.0],
-    [10.0, 3.8, 0.6],
-    [2.0, 5.4, 0.6],
-    [-6.0, 5.2, 0.8],
-    // (the dip, and the last hill)
-    [-14.0, 1.6, 1.4],
-    [-20.4, 4.6, 1.4],
-    [-26.0, 9.0, 1.5],
-    [-30.0, 6.0, 4.6],
-    [-29.2, 1.6, 9.8]
-  ],
-  SEA = [
-    [-26.0, 9.0, 1.5],
-    [-31.0, 7.0, 4.4],
-    [-35.0, 2.6, 10.6],
-    [-37.0, -0.5, 17.6]
+  ease = k => ((k = clamp(k, 0, 1)), k * k * (3 - 2 * k)),
+  PINK = '#ef6f8e',
+  LILAC = '#c9a9e0',
+  // the boat's middle above the rail it rolls on
+  UP = 0.3,
+  // who sits where, in steps from the boat's middle towards its bow: on the rails, and as the real boat has them (boat.js)
+  SEAT = { girl: -0.56, uni: 0.1, zus: 0.7 },
+  AFLOAT = { girl: 0.19, uni: -0.73, zus: 0.85 },
+  // the camera along the way: [x, z of the loop, turned, how wide, how high]. It stands outside the loop, so that the fair is behind them
+  VIEW = [
+    [-28.0, 14.0, 0, 10.5, 0.32],
+    [-30.7, 19.2, -0.35, 12, 0.36],
+    [-26.0, 25.9, -0.15, 12.5, 0.4],
+    [-3.0, 27.0, 0, 12.5, 0.4],
+    [15.0, 27.0, 0.15, 12.5, 0.42],
+    [24.2, 20.6, 0.8, 12.5, 0.42],
+    [24.5, 14.0, 1.1, 12.5, 0.42],
+    [23.6, 7.6, 1.0, 12.5, 0.4],
+    // (along the north the fair lies on our side of the rails: low, so that they ride against the night sky over its roofs)
+    [15.0, -0.4, 0.3, 13, 0.22],
+    [4.0, -0.6, 0, 13.5, 0.18],
+    [-14.4, -0.6, 0, 15.5, 0.24],
+    [-26.0, -0.6, 0, 13, 0.3],
+    [-30.2, 5.4, 0, 12.5, 0.34],
+    [-27.0, 12.2, 0, 11, 0.32]
   ];
-const DIP = 16,
-  TOP = 18;
 
 export function ride(S, fair) {
-  const { girl, sfx, root } = S;
-  const vec = l => l.map(p => new THREE.Vector3(...p));
-  const loop = new THREE.CatmullRomCurve3(vec(LOOP), true, 'centripetal'),
-    side = new THREE.CatmullRomCurve3(vec(SEA), false, 'centripetal');
-  /* the rails */
-  const rails = new THREE.Group();
-  for (const [c, n] of [
-    [loop, 320],
-    [side, 60]
-  ]) {
-    const m = new THREE.Mesh(new THREE.TubeGeometry(c, n, 0.09, 5, c === loop), paper('#ef6f8e'));
-    m.castShadow = true;
-    rails.add(m);
-  }
-  for (let i = 0; i < 60; i++) {
-    const p = loop.getPointAt(i / 60);
-    // (none on the wall, none in the way from garden to jetty)
-    if (p.z > 25.5 || (p.x < -27 && p.z > 16) || p.y < 0.5) continue;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, p.y, 0.1), paper('#c9a9e0'));
-    m.position.set(p.x, p.y / 2, p.z);
-    m.castShadow = true;
-    rails.add(m);
-  }
-  const white = fair.twin(rails);
-  rails.userData.walkIn = white.userData.walkIn = true;
-  root.add(rails, white);
-  /* the boat on its wheels */
-  const boat = new THREE.Group(),
-    hull = [
-      [-1.15, 0.62],
-      [-0.85, 0.1],
-      [0.85, 0.1],
-      [1.25, 0.68],
-      [0.8, 0.5],
-      [-0.8, 0.46]
-    ];
-  for (const z of [-0.42, 0.42]) {
-    const h = card(hull, 0.06, paper('#8fc3e0'), whiteEdge);
-    h.position.z = z;
-    boat.add(h);
-    for (const x of [-0.6, 0.6]) {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.06, 14), paper('#f2ca62'));
-      w.rotation.x = Math.PI / 2;
-      w.position.set(x, 0.1, z * 1.15);
-      boat.add(w);
+  const { girl, sfx, root } = S,
+    BR = regenboogLand().bridge,
+    // (where boat.js lets it lie at this jetty: set-strand.js)
+    T = track(THREE, [BR.x0 - 1.24, (BR.z0 + BR.z1) / 2]),
+    [ox, oz] = S.at([0, 0]);
+
+  /* ---------------- the rails ---------------- */
+  const live = g => ((g.userData.live = g.userData.walkIn = true), g),
+    // a broad band of card along `curve` from a to b (in steps): pink sides, a white rim, a white top
+    band = (curve, len, a, b, into) => {
+      const n = Math.max(2, Math.round((b - a) / 0.42)),
+        P = [],
+        CUT = [
+          [-0.27, -0.2],
+          [-0.27, -0.045],
+          [-0.27, 0],
+          [-0.13, 0],
+          [0.13, 0],
+          [0.27, 0],
+          [0.27, -0.045],
+          [0.27, -0.2]
+        ],
+        HUE = [PINK, '#fbf5ea', '#fbf5ea', '#f7b9c8', '#fbf5ea', '#fbf5ea', PINK];
+      for (let i = 0; i <= n; i++) {
+        const u = clamp(mix(a, b, i / n) / len, 0, 1),
+          p = curve.getPointAt(u),
+          d = curve.getTangentAt(u),
+          l = Math.hypot(d.x, d.z) || 1;
+        P.push(CUT.map(([c, y]) => [p.x - (d.z / l) * c, p.y + y, p.z + (d.x / l) * c]));
+      }
+      for (const hue of new Set(HUE)) {
+        const v = [],
+          uv = [];
+        for (let i = 0; i < n; i++)
+          HUE.forEach((h, j) => {
+            if (h !== hue) return;
+            v.push(...P[i][j], ...P[i][j + 1], ...P[i + 1][j + 1], ...P[i][j], ...P[i + 1][j + 1], ...P[i + 1][j]);
+            const w = i * 0.42;
+            uv.push(0, w, 0.3, w, 0.3, w + 0.42, 0, w, 0.3, w + 0.42, 0, w + 0.42);
+          });
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        g.computeVertexNormals();
+        const m = new THREE.Mesh(g, paper(hue, { side: THREE.DoubleSide }));
+        m.castShadow = m.receiveShadow = true;
+        into.add(m);
+      }
+    },
+    beam = (ax, ay, az, bx, by, bz, w, into) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, Math.hypot(bx - ax, by - ay, bz - az), w), paper(LILAC));
+      m.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
+      m.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3(bx - ax, by - ay, bz - az).normalize()
+      );
+      m.castShadow = true;
+      into.add(m);
+    },
+    posts = (curve, len, a, b, into) => {
+      let was = null;
+      for (let s = a; s <= b; s += 2.3) {
+        const p = curve.getPointAt(clamp(s / len, 0, 1)),
+          foot = S.heightAt(ox + p.x, oz + p.z) === null ? -1.2 : 0;
+        // (none on the wall, none before the jetty, none where it lies on the ground)
+        if (p.y - foot < 0.5 || p.z > 25.2 || (p.x < -26 && Math.abs(p.z - 20) < 1.4)) {
+          was = null;
+          continue;
+        }
+        beam(p.x, foot, p.z, p.x, p.y - 0.12, p.z, 0.13, into);
+        // (a slanting one between two high ones)
+        if (was && Math.min(was.y, p.y) > 2.2)
+          beam(was.x, was.y - 0.2, was.z, p.x, Math.max(foot + 0.1, Math.min(was.y, p.y) - 2.2), p.z, 0.08, into);
+        was = p;
+      }
+    },
+    sWest = near([-30.6, 18.2]),
+    sEast = near([24.0, 21.6]);
+  /** how far along the loop the place nearest to [x, z] is */
+  function near([x, z]) {
+    let best = 0,
+      bd = 1e9;
+    for (let s = 0; s < T.LEN; s += 0.2) {
+      const q = T.loop.getPointAt(s / T.LEN),
+        e = Math.hypot(q.x - x, q.z - z);
+      if (e < bd) ((bd = e), (best = s));
     }
+    return best;
   }
-  boat.userData.live = boat.userData.walkIn = true;
-  boat.rotation.order = 'YZX';
-  boat.visible = false;
-  root.add(boat);
-  const star = card(
-    Array.from({ length: 10 }, (_, i) => {
-      const a = Math.PI / 2 + (i * Math.PI) / 5,
-        r = i % 2 ? 0.28 : 0.6;
-      return [Math.cos(a) * r, Math.sin(a) * r];
-    }),
-    0.12,
-    new THREE.MeshBasicMaterial({ color: '#ffe27a' }),
-    whiteEdge
+  // round the west, north and east; and the piece on the wall, which goes down with it while she is north of it (fair-doors.js)
+  const round = live(new THREE.Group()),
+    south = live(new THREE.Group());
+  band(T.loop, T.LEN, sEast, T.LEN, round);
+  band(T.loop, T.LEN, 0, sWest, round);
+  posts(T.loop, T.LEN, sEast, T.LEN - 1, round);
+  band(T.side, T.SLEN, 0.3, 14.6, round);
+  posts(T.side, T.SLEN, 2.5, 13, round);
+  band(T.loop, T.LEN, sWest, sEast, south);
+  posts(T.loop, T.LEN, sWest, sEast, south);
+  const roundW = fair.twin(round),
+    southW = fair.twin(south);
+  for (const g of [round, roundW, south, southW]) {
+    live(g);
+    root.add(g);
+    S.glue(g);
+  }
+
+  /* ---------------- the boat on its wheels, and the ordinary cart ---------------- */
+  const vehicle = () => {
+    const g = live(new THREE.Group()),
+      wheels = new THREE.Group();
+    g.userData.tapWhenVisible = true;
+    g.rotation.order = 'YZX';
+    g.visible = false;
+    for (const x of [-0.55, 0.42])
+      for (const z of [-0.4, 0.4]) {
+        const w = new THREE.Group();
+        w.add(
+          card(circlePts(0.2, 31), 0.06, paper('#f2ca62'), whiteEdge),
+          card(circlePts(0.07, 32), 0.09, paper('#a8743f'), whiteEdge)
+        );
+        w.position.set(x, -UP + 0.2, z);
+        wheels.add(w);
+      }
+    g.add(wheels);
+    g.userData.wheels = wheels;
+    root.add(g);
+    return g;
+  };
+  const boat = vehicle(),
+    cart = vehicle();
+  {
+    // (an open carriage: a floor, two low sides, a back and a front)
+    const at = (m, x, y, z, ry = 0) => {
+        m.position.set(x, y, z);
+        m.rotation.y = ry;
+        cart.add(m);
+      },
+      edge = [
+        [-0.95, -0.06],
+        [0.9, -0.06],
+        [1.05, 0.2],
+        [1.0, 0.44],
+        [0.6, 0.34],
+        [-0.55, 0.34],
+        [-0.8, 0.5],
+        [-1.0, 0.52]
+      ],
+      end = [
+        [-0.36, 0],
+        [0.36, 0],
+        [0.36, 0.4],
+        [-0.36, 0.4]
+      ];
+    for (const z of [-0.36, 0.36]) at(card(edge, 0.05, paper('#e98f8f'), whiteEdge), 0, 0, z);
+    at(card(end, 0.05, paper('#c96a7c'), whiteEdge), -0.96, 0.05, 0, Math.PI / 2);
+    at(card(end, 0.05, paper('#c96a7c'), whiteEdge), 0.98, -0.02, 0, Math.PI / 2);
+    cart.add(
+      slab(
+        [
+          [-0.95, -0.34],
+          [0.95, -0.34],
+          [0.95, 0.34],
+          [-0.95, 0.34]
+        ],
+        0.1,
+        0.04,
+        paper('#f2d6a8'),
+        whiteEdge
+      )
+    );
+  }
+  /* the hull is the real boat's own, copied once it is there: boat.js makes it for the beach, and it is the same boat */
+  let hulled = false;
+  const hull = () => {
+    if (hulled || !S.shared.boat) return;
+    let top = root,
+      real = null;
+    while (top.parent) top = top.parent;
+    for (const o of top.children) if (o.userData.flag && o.userData.flag.parent === o) real = o;
+    if (!real) return;
+    hulled = true;
+    for (const c of real.children) boat.add(c.clone(true));
+  };
+
+  /* ---------------- the star over the last top, and mama far behind it ---------------- */
+  const star = live(new THREE.Group()),
+    HANG = [T.loop.getPointAt(T.sTop / T.LEN).x - 0.5, T.high(T.sTop) + 2.4, T.loop.getPointAt(T.sTop / T.LEN).z];
+  star.add(
+    card(
+      Array.from({ length: 10 }, (_, i) => {
+        const a = Math.PI / 2 + (i * Math.PI) / 5,
+          r = i % 2 ? 0.29 : 0.6;
+        return [Math.cos(a) * r, Math.sin(a) * r];
+      }),
+      0.1,
+      new THREE.MeshBasicMaterial({ color: '#ffd95a' }),
+      new THREE.MeshBasicMaterial({ color: '#fff6d8' })
+    )
   );
-  star.userData.live = true;
+  {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d'),
+      r = g.createRadialGradient(64, 64, 6, 64, 64, 64);
+    r.addColorStop(0, 'rgba(255,236,170,.55)');
+    r.addColorStop(0.4, 'rgba(255,232,170,.14)');
+    r.addColorStop(1, 'rgba(255,236,180,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, 128, 128);
+    const halo = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.8, 4.8),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })
+    );
+    halo.position.z = -0.12;
+    star.add(halo);
+  }
   star.visible = false;
-  star.position.set(SEA[0][0] - 0.6, SEA[0][1] + 2.0, SEA[0][2]);
   root.add(star);
 
-  /* how far along the loop the dip and the last top are: the lowest and the highest place there */
-  const LEN = loop.getLength(),
-    SLEN = side.getLength(),
-    p = new THREE.Vector3(),
-    d = new THREE.Vector3(),
-    near = i => {
-      let best = 0,
-        bd = 1e9;
-      for (let k = 0; k <= 900; k++) {
-        const q = loop.getPointAt(k / 900),
-          e = q.distanceTo(new THREE.Vector3(...LOOP[i]));
-        if (e < bd) {
-          bd = e;
-          best = (k / 900) * LEN;
-        }
-      }
-      return best;
-    },
-    sHill = near(DIP - 1),
-    sDip = near(DIP),
-    sTop = near(TOP);
-  const seat = s => {
-    loop.getPointAt((((s / LEN) % 1) + 1) % 1, p);
-    loop.getTangentAt((((s / LEN) % 1) + 1) % 1, d);
+  /* the splash: tongues of water cut from paper, up all round the boat and down again */
+  const splash = live(new THREE.Group()),
+    tongue = [
+      [-0.3, -0.3],
+      [0.3, -0.3],
+      [0.26, 0.5],
+      [0.34, 1.0],
+      [0.3, 1.3],
+      [0.14, 1.42],
+      [-0.02, 1.3],
+      [-0.12, 0.9],
+      [-0.26, 0.4]
+    ];
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2,
+      h = card(tongue, 0.04, paper(['#cfeaf0', '#b4dce8', '#8fc7d6'][i % 3]), whiteEdge);
+    h.position.set(Math.cos(a) * 1.5, 0, Math.sin(a) * 0.8);
+    h.userData.tall = 1 + 0.55 * Math.abs(Math.sin(i * 2.4));
+    h.userData.out = -Math.cos(a) * 0.5;
+    if (Math.cos(a) < 0) h.rotation.y = Math.PI;
+    splash.add(h);
+  }
+  splash.visible = false;
+  root.add(splash);
+  const splashAt = since => {
+    splash.visible = since >= 0 && since < 1.15;
+    if (!splash.visible) return;
+    const k = Math.sin(Math.min(1, Math.pow(since / 1.15, 0.6)) * Math.PI);
+    for (const h of splash.children) {
+      h.scale.set(0.7 + 0.5 * k, Math.max(0.01, k * h.userData.tall * 1.7), 1);
+      h.rotation.z = -Math.abs(h.userData.out) * (0.4 + 0.5 * k);
+      h.position.y = -0.25 * (1 - k);
+    }
   };
+  let mama = null,
+    mamaK = 0;
+  const showMama = (dt, want, beat) => {
+    if (!mama) {
+      if (!want) return;
+      mama = mamaSky(S);
+    }
+    mamaK = clamp(mamaK + (want ? dt / 2 : -dt / 0.6), 0, 1);
+    if (mamaK > 0 && want) {
+      // (whole between the film's bars, the empty tip of her horn too. Over the castle's tower; as far to the right as the picture holds, from where the boat stands)
+      const at = S.shared.towerTop || [ox + 6, oz - 70],
+        [ex, ez] = [ox + HANG[0], oz + HANG[2] + 11],
+        far = Math.hypot(at[0] - ex, at[1] - ez),
+        a = clamp(Math.atan2(at[0] - ex, ez - at[1]), 0.2, 0.28);
+      mama.place([ex + Math.sin(a) * far, HANG[1] + far * 0.009, ez - Math.cos(a) * far], (far * 0.18) / 3.6, [ex, ez]);
+    }
+    mama.set(ease(mamaK) * 0.62, 0, beat);
+  };
+
+  /* ---------------- the ride itself ---------------- */
+  const p = new THREE.Vector3(),
+    d = new THREE.Vector3(),
+    me = {},
+    views = VIEW.map(([x, z, ...v]) => [near([x, z]), ...v]);
+  views[0][0] = 0;
   let ph = null,
     t = 0,
     s = 0,
     v = 0,
-    idle = 0,
-    pushes = 0,
+    m = null, // (the swing: fair-track.js)
     hands = false,
+    up = 0, // how long their arms stay up by themselves
+    kick = 0,
+    hop = 0,
+    cheered = 0,
     again = false,
+    it = boat,
     over = null,
-    riders = [];
-  const [ox, oz] = S.at([0, 0]),
-    me = {};
+    riders = [],
+    wet = -1,
+    turned = 0,
+    given = 0,
+    held = 0,
+    all = 0; // (seconds since it began)
+  const phase = name => {
+    ph = name;
+    t = 0;
+  };
+  const cheer = () => {
+    if (all < cheered) return;
+    cheered = all + 1.6;
+    sfx.cheer();
+  };
   const push = () => {
     if (ph !== 'swing') return;
-    idle = 0;
-    pushes++;
-    // (a push just as it goes forwards helps twice as much)
-    // (and each a little more than the last: any tapping gets her over)
-    v += (v >= 0 && v < 3 ? 2.6 : v > 0 ? 1.7 : -1.3) * (1 + pushes * 0.07);
-    sfx.whoosh();
+    const got = m.push();
+    kick = 1;
+    up = 0.5;
+    // (every tap is heard and seen; one that counts sounds higher the higher they come)
+    if (got > 0) {
+      sfx.whoosh();
+      sfx.note(330 * Math.pow(2, clamp(m.goal, 0, 1)));
+      S.confetti(ox + p.x - d.x, p.y + 0.2, oz + p.z - d.z, ['#ffe27a', '#fff6d8', '#f7b9c8'], 8, undefined, 1.6);
+    } else sfx.hop();
   };
-  const sit = () => {
-    riders.forEach(({ f, at, who }) => {
-      const a = Math.atan2(-d.z, d.x),
-        up = Math.atan2(d.y, Math.hypot(d.x, d.z));
-      f.x = ox + p.x + Math.cos(a) * at * Math.cos(up);
-      f.z = oz + p.z - Math.sin(a) * at * Math.cos(up);
-      f.floatY = f.y = p.y + 0.22 + at * Math.sin(up);
-      f.walking = false;
-      if (Math.abs(d.x) > 0.2) f.face = Math.sign(d.x);
-      f.view = hands && who !== 'uni' ? 'front' : 'side';
-      if (who !== 'uni') f.poseName = hands ? 'up' : 'sit';
-      f.lean = 0;
+
+  /* the camera: where to look, how far turned, how wide, how high. From one part of the ride to the next it glides (`off`) */
+  const cam = { yaw: 0, span: 10.5, rise: 0.32, off: [0, 0, 0], was: null, ph: null };
+  const aim = (dt, at, yaw, span, rise, quick = 1.6) => {
+    if (cam.was && cam.ph !== ph) cam.off = cam.was.map((q, i) => q - at[i]);
+    cam.ph = ph;
+    const fade = Math.exp(-dt * 1.7),
+      now = at.map((q, i) => q + (cam.off[i] *= fade)),
+      k = 1 - Math.exp(-dt * quick),
+      // (the stage's camera comes after by a quarter of a second: it is told where they will be by then)
+      lead = now.map((q, i) => (cam.was && dt > 0 ? clamp((q - cam.was[i]) / dt, -16, 16) / 4 : 0));
+    cam.was = now;
+    cam.yaw += (yaw - cam.yaw) * k;
+    cam.span += (span - cam.span) * k;
+    cam.rise += (rise - cam.rise) * k;
+    toy.look = [ox + now[0] + lead[0], oz + now[2] + lead[2]];
+    Object.assign(toy.shot, {
+      yaw: cam.yaw,
+      span: cam.span,
+      tall: cam.span * 0.75,
+      rise: cam.rise,
+      riseTall: cam.rise + 0.06,
+      ly: now[1] + lead[1] - 0.5
     });
-    boat.position.copy(p);
-    boat.rotation.set(0, Math.atan2(-d.z, d.x), Math.atan2(d.y, Math.hypot(d.x, d.z)));
+    toy.rate = mix(1.3, 14, ease((all - 0.4) / 2.4));
   };
+  const viewAt = q => {
+    let i = 0;
+    while (i < views.length - 2 && views[i + 1][0] <= q) i++;
+    const a = views[i],
+      b = views[i + 1],
+      k = ease((q - a[0]) / (b[0] - a[0]));
+    return [1, 2, 3].map(j => mix(a[j], b[j], k));
+  };
+
+  const onLoop = () => {
+      const u = (((s / T.LEN) % 1) + 1) % 1;
+      T.loop.getPointAt(u, p);
+      T.loop.getTangentAt(u, d);
+    },
+    onSide = () => {
+      const u = clamp(s / T.SLEN, 0, 1);
+      T.side.getPointAt(u, p);
+      T.side.getTangentAt(u, d);
+    };
+  /** the boat to its place on the rails or the water, and everybody into it */
+  const sit = (dt, water = 0) => {
+    const flat = Math.hypot(d.x, d.z) || 1;
+    let yaw = Math.atan2(-d.z, d.x),
+      pitch = Math.atan2(d.y, flat);
+    const bob = water * Math.sin(all * 3) * 0.05 * (1 - turned);
+    if (water) {
+      // (afloat it turns by itself till its bow points out to sea, as it lies at the jetty)
+      let a = Math.PI - yaw;
+      a = Math.atan2(Math.sin(a), Math.cos(a));
+      yaw += a * turned;
+      pitch = mix(pitch, Math.sin(all * 2.3) * 0.07 * (1 - turned), water);
+    }
+    const hx = Math.cos(yaw),
+      hz = -Math.sin(yaw),
+      cp = Math.cos(pitch),
+      sp = Math.sin(pitch),
+      y = mix(p.y + UP, WATER_Y, water) + bob;
+    it.position.set(p.x, y, p.z);
+    it.rotation.set(0, yaw, pitch);
+    // (which way it goes in the picture)
+    const across = hx * Math.cos(cam.yaw) - hz * Math.sin(cam.yaw),
+      raised = (hands || up > 0) && ph !== 'take';
+    for (const r of riders) {
+      if (r.in !== undefined && r.in < 1) continue;
+      const { f, who } = r,
+        k = wet < 0 ? 0 : ease((all - wet - 0.1) / 0.8),
+        along = mix(SEAT[who], AFLOAT[who], k),
+        isUni = who === 'uni',
+        stands = raised && !isUni,
+        lift =
+          (isUni ? 0.36 : stands ? 0.16 : 0.4) +
+          Math.sin(k * Math.PI) * 0.85 +
+          kick * Math.sin(kick * Math.PI) * 0.16 +
+          (isUni ? Math.sin(hop * Math.PI) * 0.75 : 0);
+      f.x = ox + p.x + hx * (along * cp - lift * sp);
+      f.z = oz + p.z + hz * (along * cp - lift * sp) + (who === 'girl' ? 0.05 * k : 0);
+      f.floatY = f.y = y + along * sp + lift * cp;
+      f.walking = false;
+      if (Math.abs(across) > 0.18) f.face = Math.sign(across);
+      // (arms high and laughing at us, down the drop and while a finger holds; in the swing she looks where she wants to go)
+      f.view = stands && wet < 0 && (ph === 'drop' || (hands && ph === 'round')) ? 'front' : 'side';
+      f.lean = pitch * across * 0.9;
+      if (!isUni) f.poseName = stands ? 'up' : 'sit';
+    }
+  };
+
   const toy = {
     cinema: true,
-    rate: 2,
+    rate: 1.3,
     look: [0, 0],
-    shot: { span: 12, tall: 10, rise: 0.3, riseTall: 0.4, ly: 1, fy: 0, fx: 1, fz: 1, lag: 1, min: 3, yaw: 0, dof: 0.15, range: 12 },
+    shot: { fy: 0, fx: 1, fz: 1, lag: 1, min: 3, glide: 1, dof: 0.12, range: 14 },
     touch() {
       hands = true;
       if (ph === 'swing') push();
-      else if (ph === 'top') t = Math.max(t, 4);
-      else sfx.cheer();
+      // (the tap that brought them up is not yet a tap on the star)
+      else if (ph === 'top') t = t > 1.4 ? Math.max(t, 4) : t;
+      else if (ph === 'round' || ph === 'drop') cheer();
       const off = () => {
         hands = false;
       };
@@ -189,145 +470,363 @@ export function ride(S, fair) {
     },
     step(dt, inp) {
       t += dt;
-      if (inp?.act && !toy.key) {
-        if (ph === 'swing') push();
-        else if (ph === 'top') t = Math.max(t, 4);
-      }
-      if (inp?.act) hands = true;
-      else if (toy.key) hands = false;
+      all += dt;
+      up = Math.max(0, up - dt);
+      kick = Math.max(0, kick - dt * 3);
+      hop = Math.max(0, hop - dt * 1.7);
+      // (a key does what a finger does)
+      if (inp?.act && !toy.key) toy.keyed = toy.touch();
+      else if (!inp?.act && toy.key) toy.keyed?.end();
       toy.key = !!inp?.act;
-      if (ph === 'round') {
-        // up to speed, evenly round, a little slower uphill
-        seat(s);
-        v += (clamp(7.4 - d.y * 5, 3.5, 10) * ease(t / 2.5) - v) * Math.min(1, dt * 1.5);
-        s += v * dt;
-        if (s >= sHill) {
-          ph = again ? 'home' : 'swing';
-          v = 1.2;
-          idle = 0;
-          pushes = 0;
-        }
-        seat(s);
-      } else if (ph === 'swing') {
-        // its own weight, a little friction, and her pushes
-        seat(s);
-        v += (-6.5 * d.y - 0.05 * v) * dt;
-        s += v * dt;
-        if (s < sHill) {
-          s = sHill;
-          v = Math.abs(v) * 0.9;
-        }
-        idle += dt;
-        if (idle > 5) {
-          push();
-          push();
-          sfx.neigh();
-        }
-        seat(s);
-        if (s >= sTop - 0.4) {
-          ph = 'top';
-          t = 0;
-          sfx.chime();
-        }
-      } else if (ph === 'top') {
-        s += (sTop - s) * Math.min(1, dt * 2);
-        seat(s);
-        if (t > 4) {
-          S.starTo('worn');
-          star.visible = false;
-          S.confetti(ox + star.position.x, star.position.y, oz + star.position.z, ['#ffe27a', '#ffffff'], 30, undefined, 2.4);
-          ph = 'drop';
-          t = 0;
-          s = 0;
-          v = 1;
-          hands = true;
-          sfx.cheer();
-        }
-      } else if (ph === 'drop') {
-        side.getTangentAt(clamp(s / SLEN, 0, 1), d);
-        v += (-9 * d.y + 0.6) * dt;
-        s += v * dt;
-        side.getPointAt(clamp(s / SLEN, 0, 1), p);
-        side.getTangentAt(clamp(s / SLEN, 0, 1), d);
-        if (s >= SLEN) {
-          S.confetti(ox + p.x, 0, oz + p.z, ['#cfeaf0', '#ffffff', '#9fd3e0'], 50, undefined, 4);
-          sfx.splash();
-          return off();
-        }
-      } else if (ph === 'home') {
-        v += (6 - v) * Math.min(1, dt);
-        if (LEN - s < 7) v = Math.max(0.8, Math.min(v, (LEN - s) * 0.9));
-        s += v * dt;
-        seat(s);
-        if (s >= LEN - 0.1) return off();
-      }
-      sit();
-      toy.look = [ox + p.x + clamp(d.x, -1, 1), oz + p.z];
-      toy.shot.ly = p.y + (ph === 'top' ? 0.9 : 0.3);
-      toy.shot.span = ph === 'swing' ? 15 : ph === 'top' ? 11 : 12.5;
+      STEP[ph](dt);
     }
   };
-  const off = () => {
+  /* one function for each part of the ride */
+  const turnWheels = dt => {
+      for (const w of it.userData.wheels.children) w.rotation.z -= (v * dt) / 0.2;
+    },
+    rattle = was => {
+      if (Math.floor(s / 1.3) !== Math.floor(was / 1.3)) sfx.tick();
+    },
+    follow = (dt, y = 0.55) => {
+      const [yaw, span, rise] = viewAt(s);
+      // (a little ahead of them)
+      aim(dt, [p.x + d.x * 1.2, p.y + y, p.z + d.z * 0.6], yaw, span, rise);
+    };
+  const STEP = {
+    // they hop in, one after the other
+    in(dt) {
+      onLoop();
+      sit(dt);
+      let last = true;
+      riders.forEach((r, i) => {
+        const was = r.in;
+        if (r.runs) {
+          // (her sister comes running first)
+          last = false;
+          const [x, z] = S.at(SPOTS.platform);
+          if (run(r.f, x + 0.9, z + 0.2, dt, 4.2) || Math.hypot(r.f.x - x, r.f.z - z) < 1.3 || t > 6) {
+            r.runs = false;
+            r.late = t - 0.1 - i * 0.35;
+            r.f.walking = false;
+          }
+          return;
+        }
+        r.in = clamp((t - (r.late || 0) - 0.1 - i * 0.35) / 0.65, 0, 1);
+        if (r.in < 1) last = false;
+        if (!was && r.in > 0) {
+          r.from = [r.f.x, r.f.y || 0, r.f.z];
+          sfx.hop();
+        }
+        if (!r.in || r.in >= 1) return;
+        const e = ease(r.in),
+          l = Math.hypot(d.x, d.z);
+        r.f.x = mix(r.from[0], ox + p.x + (d.x / l) * SEAT[r.who], e);
+        r.f.z = mix(r.from[2], oz + p.z + (d.z / l) * SEAT[r.who], e);
+        r.f.floatY = r.f.y = mix(r.from[1], p.y + UP + 0.4, r.in) + Math.sin(r.in * Math.PI) * 0.7;
+        r.f.face = -1;
+        r.f.view = 'side';
+      });
+      follow(dt);
+      if (last) {
+        sfx.bell?.();
+        cheer();
+        phase('round');
+        v = 0;
+      }
+    },
+    round(dt) {
+      const was = s;
+      v = T.speed(s, !again) * mix(0.12, 1, ease(t / 2.6));
+      if (again) v = Math.min(v, 0.5 + Math.max(0, T.LEN - s) * 0.85);
+      s += v * dt;
+      if (!again && s >= T.sDip) {
+        m = T.swing();
+        s = m.s;
+        phase('swing');
+        star.visible = true;
+        star.scale.setScalar(0.01);
+        sfx.chime();
+      } else if (again && s >= T.LEN - 0.04) {
+        s = 0;
+        phase('out');
+      }
+      onLoop();
+      turnWheels(dt);
+      rattle(was);
+      sit(dt);
+      if (again && s > T.sTop + 1 && s < T.sTop + 9) up = 0.2;
+      follow(dt);
+    },
+    swing(dt) {
+      const was = s,
+        say = m.step(dt);
+      s = m.s;
+      v = m.v;
+      // (a finger that stays down goes on pushing: a second finger is not felt while the first one rests there)
+      held = hands ? held + dt : 0;
+      if (held > 0.8) {
+        held = 0;
+        push();
+      }
+      if (say === 'help') {
+        // (nobody tapped: the unicorn hops, and it helps)
+        hop = 1;
+        kick = 1;
+        sfx.neigh();
+      }
+      onLoop();
+      turnWheels(dt);
+      rattle(was);
+      sit(dt);
+      star.scale.setScalar(Math.max(0.01, ease(t / 1.2)));
+      if (say === 'top') {
+        phase('top');
+        sfx.chime();
+      }
+      // (nearly still and wide, over the dip and up to the last top: the first climb shows the star's glow, the next the star)
+      aim(dt, [mix(-19.5, p.x, 0.6), mix(6.4, p.y + 0.9, 0.6), p.z], 0, 20, mix(0.21, 0.12, ease((m.goal - 0.4) / 0.6)));
+    },
+    // slow and quiet: she taps the star, or reaches for it by herself
+    top(dt) {
+      s += (T.sTop - s) * Math.min(1, dt * 1.8);
+      v = 0;
+      onLoop();
+      sit(dt);
+      if (t > 4) {
+        phase('take');
+        given = 0;
+        sfx.chime();
+      }
+      topView(dt);
+    },
+    // into her hands, and small on a ribbon round the unicorn's neck; and then they look at mama
+    take(dt) {
+      onLoop();
+      sit(dt);
+      const u = riders.find(r => r.who === 'uni'),
+        her = [girl.x - ox, girl.y + 1.35, girl.z - oz + 0.12],
+        neck = u ? [u.f.x - ox + u.f.face * 0.16, u.f.y + 0.42, u.f.z - oz + 0.14] : her,
+        a = ease(t / 1.1),
+        b = ease((t - 1.8) / 0.9);
+      girl.poseName = t < 2.3 ? 'up' : 'sit';
+      if (t < 2.3) girl.floatY = girl.y -= 0.24;
+      star.position.set(
+        mix(mix(HANG[0], her[0], a), neck[0], b),
+        mix(mix(HANG[1], her[1], a), neck[1], b) + Math.sin(b * Math.PI) * 0.35,
+        mix(mix(HANG[2], her[2], a), neck[2], b)
+      );
+      star.scale.setScalar(mix(mix(1, 0.62, a), 0.2, b));
+      if (t > 2.7 && !given) {
+        given = 1;
+        star.visible = false;
+        S.starTo('worn');
+        hop = 1;
+        sfx.chime();
+        S.confetti(ox + neck[0], neck[1], oz + neck[2], ['#ffe27a', '#ffffff'], 24, undefined, 2);
+      }
+      if (t > 5.6) {
+        phase('drop');
+        s = 0;
+        v = 0.5;
+        wet = -1;
+        turned = 0;
+      }
+      topView(dt);
+    },
+    drop(dt) {
+      const [s1, v1] = T.drop(s, v, dt);
+      s = s1;
+      v = v1;
+      onSide();
+      if (wet < 0 && t > 0.9) up = 0.3;
+      if (wet < 0 && t > 1.0 && !dropped) {
+        dropped = true;
+        sfx.whoosh();
+        cheered = 0;
+        cheer();
+      }
+      if (wet < 0 && p.y < -0.2) {
+        wet = all;
+        it.userData.wheels.visible = false;
+        sfx.splash(1.6);
+        for (const [dx, n, h] of [
+          [0, 46, 5],
+          [-1.2, 30, 4],
+          [0.8, 24, 3.4]
+        ])
+          S.confetti(ox + p.x + dx, WATER_Y + 0.1, oz + p.z + 0.4, ['#cfeaf0', '#ffffff', '#9fd3e0'], n, undefined, h);
+      }
+      const since = wet < 0 ? 0 : all - wet,
+        water = wet < 0 ? 0 : ease(since / 0.35),
+        left = T.SLEN - s;
+      turned = wet < 0 ? 0 : Math.max(turned, ease((7.5 - left) / 6.6));
+      turnWheels(dt);
+      if (wet > 0 && Math.floor(since * 2.5) !== Math.floor((since - dt) * 2.5) && since < 3)
+        S.confetti(ox + p.x - d.x, WATER_Y + 0.1, oz + p.z - d.z, ['#cfeaf0', '#ffffff'], 6, undefined, 1.6);
+      sit(dt, water);
+      if (since < 0.6) splash.position.set(p.x, WATER_Y, p.z + 0.1);
+      splashAt(wet < 0 ? -1 : since);
+      if (wet < 0) aim(dt, [p.x + d.x * 1.3, p.y + 0.3 + d.y * 0.9, p.z], 0, 14.5, 0.24, 2.2);
+      else {
+        // (afloat: the fair with all its lamps behind them)
+        const k = ease((since - 0.5) / 2);
+        aim(dt, [p.x + 1.6 * k, 0.4, p.z], -0.5 * k * (1 - ease((3.5 - left) / 3)), mix(13.5, 16, k), mix(0.24, 0.38, k));
+      }
+      if (left < 0.12 && since > 1) leave();
+    },
+    // (home again in the cart: they hop out)
+    out(dt) {
+      onLoop();
+      let last = t > 0.6;
+      riders.forEach((r, i) => {
+        const k = clamp((t - 0.2 - i * 0.3) / 0.65, 0, 1),
+          [x, z] = S.at(SPOTS.platform),
+          to = [x + { girl: 0, uni: -0.9, zus: 1.0 }[r.who], z + { girl: 0, uni: 0.6, zus: 0.3 }[r.who]];
+        if (k < 1) last = false;
+        if (!k) return;
+        if (r.in !== 0) {
+          r.in = 0;
+          r.from = [r.f.x, r.f.y, r.f.z];
+          r.f.poseName = null;
+          r.f.lean = 0;
+          sfx.hop();
+        }
+        const e = ease(k),
+          g = S.heightAt(...to) ?? 0;
+        r.f.x = mix(r.from[0], to[0], e);
+        r.f.z = mix(r.from[2], to[1], e);
+        r.f.floatY = r.f.y = mix(r.from[1], g, k) + Math.sin(k * Math.PI) * 0.7;
+        r.f.view = 'front';
+      });
+      sit(dt);
+      follow(dt);
+      if (last) leave();
+    }
+  };
+  let dropped = false;
+  const topView = dt => {
+    showMama(dt, true, ph === 'take' && given ? 0.5 + 0.5 * Math.sin(all * 4) : 0.2);
+    // (low, against the sky)
+    aim(dt, [p.x + 0.7, p.y + 1.95, p.z], 0, 11, 0.05, 1.5);
+  };
+  /** everybody and everything as it was before the ride */
+  const release = () => {
+    const afloat = ph === 'drop';
     ph = null;
+    splash.visible = false;
     hands = false;
-    boat.visible = false;
-    for (const q of riders) {
-      q.f.floatY = undefined;
-      q.f.poseName = null;
-      q.f.finger = q.was;
-      q.f.busy = false;
+    it.visible = false;
+    it.userData.wheels.visible = true;
+    star.visible = false;
+    for (const r of riders) {
+      r.f.floatY = undefined;
+      r.f.lean = 0;
+      r.f.poseName = null;
+      r.f.finger = r.was;
+      r.f.busy = false;
+      if (afloat) r.f.y = 0;
     }
     riders = [];
-    const [px, pz] = S.at(SPOTS.platform);
-    girl.x = px;
-    girl.z = pz;
-    girl.y = 0;
-    S.cut('off the ride');
+  };
+  const leave = () => {
+    const afloat = ph === 'drop',
+      f = over;
+    release();
     S.stopPlay();
-    const f = over;
     over = null;
     f?.();
+    if (!afloat && mine(S, me)) home(S, me, 1);
   };
+
   fair.parts.ride = {
     boat,
+    cart,
     on: () => ph !== null,
     go(then, more = false) {
       if (ph) return false;
+      hull();
       over = then;
       again = more;
+      it = again ? cart : boat;
       S.play(toy);
       const z = S.zus();
-      if (z) come(S, me, [girl.x + 0.5, girl.z]);
+      if (z) come(S, me, [girl.x + 0.9, girl.z + 0.2]);
       riders = [
-        { who: 'girl', f: girl, at: -0.55 },
-        ...(z ? [{ who: 'zus', f: z, at: 0.62 }] : []),
-        ...(S.uni && !S.uni.away ? [{ who: 'uni', f: S.uni, at: 0.02 }] : [])
+        { who: 'girl', f: girl },
+        ...(S.uni && !S.uni.away ? [{ who: 'uni', f: S.uni }] : []),
+        ...(z ? [{ who: 'zus', f: z, runs: Math.hypot(z.x - girl.x, z.z - girl.z) > 2.6 }] : [])
       ];
-      for (const q of riders) {
-        q.was = q.f.finger;
-        q.f.finger = true;
-        q.f.busy = true;
+      for (const r of riders) {
+        // (carried, so faster than she walks: watch.js)
+        r.was = r.f.finger;
+        r.f.finger = true;
+        r.f.busy = true;
+        r.f.walking = false;
+        r.f.floatY = r.f.y;
+        r.in = 0;
       }
-      ph = 'round';
-      t = s = v = 0;
-      hands = false;
-      boat.visible = true;
-      star.visible = !again;
-      seat(0);
-      sit();
-      sfx.cheer();
+      s = v = kick = hop = up = all = cheered = given = 0;
+      wet = -1;
+      turned = 0;
+      hands = dropped = false;
+      it.visible = true;
+      it.userData.wheels.visible = true;
+      star.visible = false;
+      star.position.set(...HANG);
+      Object.assign(cam, { yaw: 0, span: 10.5, rise: 0.32, off: [0, 0, 0], was: null, ph: 'in' });
+      phase('in');
+      onLoop();
+      follow(0);
       return true;
     }
   };
+  let down = null;
   return {
     step({ dt }) {
-      if (star.visible) star.rotation.y += dt;
-      if (!ph) star.visible = false;
+      hull();
+      // (broken off from outside, by a jump in the story book or a new round)
+      if (ph && S.playing() !== toy) {
+        release();
+        over = null;
+      }
+      if (star.visible) star.rotation.z = Math.sin(performance.now() / 700) * 0.12;
+      if (ph !== 'top' && ph !== 'take') showMama(dt, false, 0);
+      if (!ph) {
+        // (waiting at the station)
+        s = 0;
+        onLoop();
+        for (const g of [boat, cart]) {
+          g.position.set(p.x, p.y + UP, p.z);
+          g.rotation.set(0, Math.atan2(-d.z, d.x), Math.atan2(d.y, Math.hypot(d.x, d.z)));
+        }
+      }
+      // the rails on the wall go down with it, out of the picture, while she is north of it and not on them
+      const [, lz] = S.at([0, LINES.wall.z + 0.1]),
+        sink = !ph && S.where() === 'regenboog' && girl.z < lz && !S.flying() ? 1 : 0;
+      down = down === null ? sink : down + (sink - down) * Math.min(1, dt * 4);
+      for (const g of [south, southW]) {
+        g.position.y = -8 * down;
+        if (down > 0.98) g.visible = false;
+      }
     },
     toys: {
       achtbaan: {
-        state: () => ({ ph, t: +t.toFixed(1), s: +s.toFixed(1), v: +v.toFixed(1), pushes, len: +LEN.toFixed(0), dip: +sDip.toFixed(0), top: +sTop.toFixed(0) }),
-        push
+        toy,
+        state: () => ({
+          ph,
+          t: +t.toFixed(1),
+          s: +s.toFixed(1),
+          v: +v.toFixed(1),
+          goal: m ? +m.goal.toFixed(2) : 0,
+          y: +p.y.toFixed(1),
+          len: +T.LEN.toFixed(0),
+          dip: +T.sDip.toFixed(0),
+          top: +T.sTop.toFixed(0)
+        }),
+        push,
+        // (for a test: at once to just before the last hill but one)
+        skip: () => ph === 'round' && ((s = T.sHill - 9), true)
       }
     }
   };
