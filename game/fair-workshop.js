@@ -588,6 +588,8 @@ export function workshop(S, fair) {
         was = null;
       }
     });
+    // (still up on it, till the hop begins: a stopped toy puts her on the ground)
+    girl.lift = SADDLE;
   };
   // (what she does once she is off it: begun from `step`, for the stage forgets where she was sent from inside a toy)
   let then = null;
