@@ -168,6 +168,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | the fair's kangaroo | a tap: popcorn flies out of her pouch; the pouch is empty and the little one looks out of it; it throws everything up in the air | own |
 | the fair's hippo | a tap: a turn on her toes; she is giddy; a great leap, and when she lands everybody round her hops | own |
 | the fair's man on stilts | a tap: he sways and just stays up; sinks down to the girls' height and waves; and goes up again | own |
+| the fair's lion (kermisleeuw) | sleeps in the sun at the last bend of the jungle path. A tap: opens his eyes and yawns; the next: sits up, takes a big breath and says a tiny "mew", and looks as if it was not him; the next: a very deep breath and a real roar, the plants shake, leaves fly and his mane blows over his face; he shakes it back, is proud, and lies down again | own |
 | birds baaivogel1–2, suikervogel1–3 | fly to another perch | flock |
 | snails baaislak, lollyslak | baaislak draws with sugar, lollyslak shuts its door and puts a light on | own |
 | honey bear and cubs | their story; a hug; after the party the big one pours lemonade | own |
