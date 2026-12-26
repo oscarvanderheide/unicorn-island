@@ -1,43 +1,946 @@
-// By boat to the castle (docs/islands/regenboog-fair-plan.md, "By boat to the castle"): the cliff before the castle's south shore, two tries, the
-// whale, the parrot's feather, and the idea that it takes wings. Belongs to the sea: voyage.js makes it and calls its step.
-// All in the world's measure. STAND-IN: they bump into the shore, think of the witch on her broom, and the feather comes down.
-//   ferry.blockers.push((x, z) => bool)   what else the boat's bow runs up against
-//   ferry.auto(fn)                        a film with the boat: fn(dt) gives { x, z, a, up }, null when it is over
-//   ferry.crew()                          (set-regenboog.js) her sister in the bow
-import { bubbleOver } from './bubble.js';
-import { WITCH_FLYING } from './mamafly.js';
+// By boat to the castle (docs/islands/regenboog-fair-plan.md, "By boat to the castle"): they row to mama, and a cliff stands in the
+// way. On each other's shoulders: nearly nothing. On the whale's fountain: nearly, and over the edge there is mama. The parrot
+// simply flies up. So that is it: they want to fly, and who flies? The witch.
+// Belongs to the sea: voyage.js makes it and calls its step. All in the world's measure.
+//   the cliff    only for the boat: folded cards along the castle's shore, up while she rows there, gone otherwise
+//   the view     near the castle the camera comes down to the water, so the castle stands before them (`ferry.cine`)
+//   the film     `ferry.auto`: { step(dt) => { x, z, a, up, pull, free, after() } }, null when it is over. Where everybody is, is set
+//                in `after`, since the boat seats them again every frame. Any tap brings the next step, and each comes by itself too
+// Saved: gear.cliff = 'stacked' after the first try; gear.sawMama at the end.
+import { THREE, card, paper, whiteEdge, inPoly, WATER_Y } from './kit.js';
+import { ORIGIN, kasteelLand } from './lands.js';
+import { ANIMALS2 } from './animals2.js';
+import { CARDS3 } from './cards3.js';
+import { THINGS } from './things.js';
+import { bubbleOver, bubbleOverTwo, THOUGHTS } from './bubble.js';
+import { HELI, WITCH_FLYING } from './mamafly.js';
+import { MAMA_KEY } from './loststar.js';
+import { mamaSky } from './mamasky.js';
+import { come, home, mine } from './sister.js';
 
-const SPOT = [150, 22];
+const EDGE = 6.5, // how high the cliff is
+  TOP = 7.7, // how high the fountain lifts the boat: over the edge, but two steps away from it
+  LOW = 0.55, // where the picture looks with the boat low in it, above the film's lower bar
+  FOOT = 2, // the cliff stands this far outside the castle's shore
+  STOP = 2.9, // the boat's bow comes no further
+  LIE = 4.3, // and here it lies along the cliff
+  DROPS = ['#cfeaf0', '#ffffff', '#9fd3e0'],
+  GOLD = ['#fff6d0', '#ffe9a8', '#f2c65c'];
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
+  ease = k => ((k = clamp(k)), k * k * (3 - 2 * k)),
+  mix = (a, b, k) => a + (b - a) * k;
+/** how far along between a and b is t, eased */
+const part = (t, a, b) => ease((t - a) / (b - a));
 
 export function castleCliff(S, ferry) {
-  const { gear, girl } = S;
-  const idea = bubbleOver(S, 'gedachte-kliffheks', WITCH_FLYING, 0, 1.25);
-  let t = -1;
-  const wanted = () => gear.fair?.step === 'done' && !gear.sawMama && !gear.wings;
+  const { gear, girl, sfx } = S,
+    me = {},
+    [OX, OZ] = ORIGIN.kasteel,
+    RIM = kasteelLand().RIM,
+    N = RIM.length;
+  // the shore, `off` steps further out (the world's measure)
+  const ring = off =>
+    RIM.map(([x, z], i) => {
+      const [ax, az] = RIM[(i + N - 2) % N],
+        [bx, bz] = RIM[(i + 2) % N],
+        l = Math.hypot(bx - ax, bz - az) || 1;
+      let nx = (bz - az) / l,
+        nz = (ax - bx) / l;
+      if (inPoly(RIM, x + nx * 0.4, z + nz * 0.4)) ((nx = -nx), (nz = -nz));
+      return [OX + x + nx * off, OZ + z + nz * off];
+    });
+  const WALL = ring(STOP),
+    WAY = ring(LIE);
+  const nearest = (list, x, z) => {
+    let d = 1e9,
+      at = 0;
+    list.forEach((p, i) => {
+      const q = Math.hypot(p[0] - x, p[1] - z);
+      if (q < d) ((d = q), (at = i));
+    });
+    return { d, at };
+  };
+
+  /* ---------------- the cliff: tall sheets of card, folded like a screen, leaning over a little at the top ---------------- */
+  const cliff = new THREE.Group();
+  {
+    const LILAC = ['#c5b8de', '#b7a9d3', '#cfc3e4', '#bdb1da'],
+      MID = ['#b3a5cf', '#ab9dc9', '#b9abd4'],
+      DEEP = ['#a497c4', '#9b8fbd'];
+    // from the west round the south to the east, up to the island's own mountains
+    const line = ring(FOOT)
+      .map((p, i) => ({ p, z: RIM[i][1] }))
+      .reverse();
+    const first = line.findIndex((q, i) => q.z > -4.2 && line[(i + N - 1) % N].z <= -4.2),
+      run = [];
+    for (let i = 0; i < N; i++) {
+      const q = line[(first + i) % N];
+      if (q.z <= -4.2) break;
+      run.push(q.p);
+    }
+    const corners = (gap, fold, shift) => {
+      const out = [run[0]];
+      let s = shift;
+      for (let i = 1; i < run.length; i++) {
+        const [ax, az] = run[i - 1],
+          [bx, bz] = run[i],
+          l = Math.hypot(bx - ax, bz - az);
+        s += l;
+        if (s < gap) continue;
+        s -= gap;
+        const k = out.length % 2 ? fold : 0;
+        out.push([bx - ((bz - az) / l) * k, bz + ((bx - ax) / l) * k]);
+      }
+      out.push(run.at(-1));
+      return out;
+    };
+    const row = (pts, high, colours, seed, lean, rough = 0.7) => {
+      let was = high + 0.2;
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const [ax, az] = pts[i],
+          [bx, bz] = pts[i + 1],
+          l = Math.hypot(bx - ax, bz - az);
+        if (l < 0.6) continue;
+        const h = n => high + (((i * 37 + n * 53 + seed) % 10) / 10 - 0.5) * rough,
+          next = h(9),
+          sheet = card(
+            [
+              [-0.25, 0],
+              [l + 0.25, 0],
+              [l + 0.25, next],
+              [l * 0.78, h(1) + 0.1],
+              [l * 0.55, h(2) - 0.12],
+              [l * 0.3, h(3) + 0.15],
+              [-0.25, was]
+            ],
+            0.12,
+            paper(colours[i % colours.length]),
+            whiteEdge
+          ),
+          stand = new THREE.Group();
+        was = next;
+        sheet.rotation.x = lean;
+        stand.add(sheet);
+        stand.position.set(ax, 0, az);
+        stand.rotation.y = Math.atan2(az - bz, bx - ax);
+        cliff.add(stand);
+      }
+    };
+    row(corners(3.1, 0.55, 0), EDGE + 1, LILAC, 3, 0.05);
+    // (and two lower ones before it, each darker: the foot, where the waves have been)
+    row(
+      corners(5.2, 0.5, 1.5).map(([x, z]) => [x, z + 0.35]),
+      4.2,
+      MID,
+      11,
+      0.03,
+      2.6
+    );
+    row(
+      corners(4.3, 0.35, 2).map(([x, z]) => [x, z + 0.8]),
+      1.7,
+      DEEP,
+      7,
+      -0.02
+    );
+    cliff.position.y = -1;
+    cliff.visible = false;
+    cliff.userData.live = cliff.userData.walkIn = true;
+    S.world(cliff);
+  }
+  const rowed = () => ['in', 'sail', 'dock', 'out'].includes(ferry.state().mode);
+  const known = () => gear.fair?.step === 'done';
+  ferry.blockers.push((x, z) => cliff.visible && inPoly(WALL, x, z));
+
+  /* ---------------- who comes along ---------------- */
+  const whale = S.figure('kliffwalvis', CARDS3.walvis),
+    bird = S.figure('kliffpapegaai', ANIMALS2.papegaai),
+    plume = S.figure('kliffveer', THINGS['veer-papegaai']);
+  for (const f of [whale, bird, plume]) {
+    f.thing = true;
+    f.g.visible = false;
+  }
+  plume.g.scale.setScalar(2.4);
+  const sky = mamaSky(S),
+    // (the puffs of her thought end at her head, which is at the front of her drawing)
+    headOf = {
+      get x() {
+        return S.uni.x + (S.uni.face || 1) * S.uni.W * 0.3;
+      },
+      get z() {
+        return S.uni.z;
+      },
+      get y() {
+        return S.uni.y || 0;
+      },
+      get lift() {
+        return S.uni.lift || 0;
+      }
+    },
+    mama = bubbleOver(S, 'gedachte-kliffmama', MAMA_KEY, 0, 1.35),
+    heli = bubbleOver(S, 'gedachte-kliffheli', HELI, 0, 1.15),
+    dotsA = bubbleOver(S, 'gedachte-kliffpuntjes', THOUGHTS.dots, 0, 0.9, true),
+    dotsB = bubbleOver(S, 'gedachte-kliffpuntjes-zus', THOUGHTS.dots, 0, 0.9, true),
+    witch = bubbleOver(S, 'gedachte-kliffheks', WITCH_FLYING, 0, 1.25),
+    witchBoth = bubbleOverTwo(S, 'gedachte-kliffheks-samen', WITCH_FLYING, 0, 1.25);
+
+  /* ---------------- the fountain: strips of paper under the boat, and a cloud of foam it rests on ---------------- */
+  const jet = new THREE.Group(),
+    strips = [],
+    foam = [];
+  {
+    const wave = (w, s) => {
+      const L = [],
+        R = [];
+      for (let i = 0; i <= 10; i++) {
+        const y = i / 10,
+          q = Math.sin(y * 9 + s) * 0.09;
+        L.push([-w * (1.25 - 0.35 * y) + q, y]);
+        R.unshift([w * (1.25 - 0.35 * y) + q, y]);
+      }
+      return new THREE.ShapeGeometry(new THREE.Shape([...L, ...R].map(p => new THREE.Vector2(...p))));
+    };
+    [
+      [-0.42, 0.34, '#a9d8e4', -0.12],
+      [0.45, 0.32, '#bfe4ec', -0.1],
+      [0.02, 0.42, '#d8f0f4', 0],
+      [-0.24, 0.17, '#f6fbfa', 0.1],
+      [0.3, 0.15, '#f6fbfa', 0.12]
+    ].forEach(([x, w, c, z], i) => {
+      const m = new THREE.Mesh(wave(w, i * 2.1), paper(c, { side: THREE.DoubleSide }));
+      m.position.set(x, 0, z);
+      jet.add(m);
+      strips.push({ m, x });
+    });
+    [-1.15, -0.75, -0.3, 0.15, 0.6, 1.05].forEach((x, i) => {
+      const m = new THREE.Mesh(
+        new THREE.CircleGeometry(0.34 + (i % 3) * 0.07, 14),
+        paper(i % 2 ? '#ffffff' : '#e3f3f6', { side: THREE.DoubleSide })
+      );
+      m.position.set(x, 0, 0.42 + (i % 2) * 0.05);
+      jet.add(m);
+      foam.push({ m, x, i });
+    });
+    jet.visible = false;
+    jet.userData.live = jet.userData.walkIn = true;
+    S.world(jet);
+  }
+  const fountain = (x, z, up, time) => {
+    jet.visible = up > 0.05;
+    if (!jet.visible) return;
+    const q = Math.floor(time * 9);
+    jet.position.set(x, WATER_Y - 0.1, z);
+    strips.forEach(({ m, x: sx }, i) => {
+      m.scale.y = up + 0.1;
+      m.position.x = sx + Math.sin(q * 1.7 + i * 2) * 0.05;
+      m.scale.x = (q + i) % 2 ? 1 : -1;
+    });
+    for (const { m, x: fx, i } of foam)
+      m.position.set(fx + Math.sin(q + i) * 0.05, up - 0.12 + Math.sin(q * 1.3 + i * 1.9) * 0.08, m.position.z);
+  };
+
+  /* ---------------- the film ---------------- */
+  let ph = null, // which beat, and how long it has been going on
+    p = 0,
+    was = 0,
+    clock = 0,
+    tapped = false,
+    n = 0, // how high the pile of them is: 1 the unicorn stands up, 2 the girl on her, 3 her sister on top
+    since = [0, 0, 0, 0],
+    way = null,
+    from = null,
+    spot = [0, 0],
+    up = 0,
+    k0 = 0, // how near the view is
+    seen = 0, // (how long they lie still)
+    looks = 0,
+    aboard = false, // her sister stays in the boat after the idea, till they land
+    puffs = 0,
+    flap = 0;
+  const wanted = () => known() && !gear.sawMama && !gear.wings && !!S.uni && !S.uni.away;
+  const at = x => was < x && p >= x,
+    on = (a, b) => p >= a && p < b;
+  const go = name => {
+    ph = name;
+    p = was = 0;
+    tapped = false;
+  };
+  const splash = (x, z, many = 14, high = 2.6) => {
+    sfx.splash();
+    S.confetti(x, WATER_Y + 0.25, z, DROPS, many, undefined, high);
+  };
+  /** puts a figure with its feet at this height, whatever ground it thinks it is on */
+  const put = (f, x, y, z, o = {}) => {
+    if (!f) return;
+    f.x = x;
+    f.z = z;
+    f.lift = y - (f.y || 0);
+    f.lean = 0;
+    f.view = 'side';
+    Object.assign(f, o);
+  };
+  const cam = (x, z, o, rate = 1.6) =>
+    ferry.cine({
+      look: [x, z],
+      shot: {
+        span: 12,
+        tall: 9,
+        rise: 0.04,
+        riseTall: 0.08,
+        ly: 1,
+        fy: 0,
+        fx: 1,
+        fz: 1,
+        lag: 1,
+        min: 3,
+        yaw: 0,
+        dof: 0.12,
+        range: 9,
+        ...o
+      },
+      rate
+    });
+
+  const begin = () => {
+    const b = ferry.boat,
+      a = nearest(WAY, b.x, b.z).at,
+      // along the south shore, wherever they came to it
+      sx = clamp(b.x, OX - 15, OX + 11);
+    let e = 0,
+      d = 1e9;
+    RIM.forEach(([, z], i) => {
+      const q = Math.abs(WAY[i][0] - sx);
+      if (z > 11 && q < d) ((d = q), (e = i));
+    });
+    spot = WAY[e];
+    // round the corner, if they came to another side of it
+    const fwd = (e - a + N) % N,
+      dir = fwd <= N / 2 ? 1 : -1,
+      steps = Math.min(fwd, N - fwd);
+    way = [[b.x, b.z]];
+    for (let i = 1; i < steps; i++) way.push(WAY[(a + dir * i + N * 2) % N]);
+    way.push(spot);
+    let len = 0;
+    way = way.map((q, i) => {
+      if (i) len += Math.hypot(q[0] - way[i - 1][0], q[1] - way[i - 1][1]);
+      return [...q, len];
+    });
+    from = { x: b.x, z: b.z, a: b.a };
+    n = puffs = 0;
+    up = 0;
+    clock = 0;
+    aboard = false;
+    ferry.toy.cinema = true;
+    sfx.thud();
+    S.confetti(b.x + Math.cos(b.a), WATER_Y + 0.2, b.z - Math.sin(b.a), DROPS, 8, undefined, 1.6);
+    go(len > 6 ? 'round' : 'foot');
+    ferry.auto(film);
+  };
+  const end = () => {
+    ph = null;
+    ferry.toy.cinema = false;
+    for (const f of [girl, S.uni, S.zus()]) {
+      if (!f) continue;
+      f.lean = 0;
+      f.with = null;
+      f.view = 'side';
+    }
+    if (S.uni) S.uni.strolling = false;
+    jet.visible = whale.g.visible = bird.g.visible = plume.g.visible = false;
+    sky.set(0, 0, 0);
+    return null;
+  };
+
+  // what each of them looks like from the seats: only leaning, turning and hopping (the boat has just seated them)
+  const FLOOR = WATER_Y + 0.13;
+  const pile = (b, time) => {
+    const u = S.uni,
+      z = S.zus(),
+      [e1, e2, e3] = [1, 2, 3].map(i => (n >= i ? ease((clock - since[i]) / 0.65) : 0)),
+      y0 = FLOOR + up,
+      sway = n ? Math.sin(time * 2.1) * 0.03 * n : 0,
+      wob = ph === 'wobble' ? Math.sin(p * 9) * 0.05 * (1 + p * 2.6) : 0;
+    // the unicorn on her hind legs, her front hooves up against the cliff; before that she tries it, and looks round at them
+    const paw = !n && ph === 'try' ? Math.max(0, Math.sin(clamp((p % 1.9) / 0.9) * Math.PI)) * 0.45 : 0,
+      turn = mix(paw, 1.12, e1) + (sway + wob) * 0.6,
+      hx = 0.33 * u.W,
+      ux = mix(b.x - 0.73, b.x + 0.42, e1);
+    put(u, ux - hx + hx * Math.cos(turn), mix(WATER_Y + 0.36 + up, y0, e1) + hx * Math.sin(turn), b.z + 0.02, {
+      lean: turn,
+      face: 1
+    });
+    // (the top of her, as she stands)
+    const tx = ux - 0.42,
+      ty = y0 + 0.92;
+    const arc = (e, h) => Math.sin(e * Math.PI) * h;
+    if (e1 > 0 || e2 > 0) {
+      const sx = b.x - 0.62; // (the girl makes room for her first)
+      put(
+        girl,
+        mix(mix(b.x + 0.19, sx, e1), tx, e2) + (sway + wob) * 1.2,
+        mix(WATER_Y + 0.4, ty, e2) + arc(e2, 0.5) + up,
+        b.z + 0.07,
+        {
+          poseName: e2 > 0.35 ? (e3 > 0.5 ? 'hold' : 'up') : 'sit',
+          face: 1,
+          lean: -(sway + wob) * 1.2
+        }
+      );
+    }
+    if (z && e3 > 0) {
+      const g0 = b.x + 0.85;
+      put(
+        z,
+        mix(g0, tx + 0.02, e3) + (sway + wob) * 3.2,
+        mix(WATER_Y + 0.4, ty + girl.H * 0.66, e3) + arc(e3, 0.9) + up,
+        b.z + 0.12,
+        {
+          poseName: e3 > 0.3 ? 'up' : 'sit',
+          face: 1,
+          lean: -(sway + wob) * 2
+        }
+      );
+    }
+    u.with = girl;
+    if (z) z.with = girl;
+  };
+  /** all of them down in a heap: each in an arc back to their own seat, and head over heels */
+  const tumble = b => {
+    const u = S.uni,
+      z = S.zus(),
+      k = clamp(p / 0.95),
+      drop = (f, x0, y0, x1, y1, spin) =>
+        put(f, mix(x0, x1, k), mix(y0, y1, k * k) + Math.sin(k * Math.PI) * 0.35, b.z + 0.06, {
+          lean: spin * k,
+          poseName: f === u ? null : 'up',
+          face: 1
+        });
+    drop(u, b.x + 0.1, FLOOR + 0.3, b.x - 0.73, WATER_Y + 0.36, 0.2);
+    drop(girl, b.x, FLOOR + 0.9, b.x + 0.19, WATER_Y + 0.4, -0.9);
+    drop(z, b.x + 0.1, FLOOR + 1.7, b.x + 0.85, WATER_Y + 0.4, -1.5);
+  };
+  /** heads back, all three: look at that */
+  const lookUp = (k = 1) => {
+    for (const f of [girl, S.zus(), S.uni]) if (f) f.lean = (f.face || 1) * 0.16 * k;
+  };
+  const back = () => {
+    for (const f of [girl, S.zus(), S.uni]) if (f) f.view = 'back';
+  };
+
+  const film = {
+    step(dt) {
+      was = p;
+      p += dt;
+      clock += dt;
+      const b = ferry.boat,
+        u = S.uni,
+        z = S.zus(),
+        [x, zz] = spot,
+        time = clock;
+      // (she was called away, or the story jumped on: nothing is lost)
+      if (!u || u.away || !ph) return end();
+      let after = null,
+        shake = 0,
+        q = { x, z: zz, a: 0, pull: 0, free: true };
+      const tap = tapped;
+      tapped = false;
+      u.strolling = false;
+
+      if (ph === 'round') {
+        // they came to another side: along the foot of the cliff to where the castle is seen best
+        const len = way.at(-1)[2],
+          T = Math.min(9, len / 4.2),
+          s = part(p, 0, T) * len,
+          i = Math.max(
+            1,
+            way.findIndex(w => w[2] >= s)
+          ),
+          [ax, az, a0] = way[i - 1],
+          [bx, bz, b0] = way[i],
+          k = clamp((s - a0) / (b0 - a0 || 1));
+        let d = Math.atan2(-(bz - az), bx - ax) - b.a;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        q = { x: mix(ax, bx, k), z: mix(az, bz, k), a: b.a + d * Math.min(1, dt * 3), pull: 0.8, free: false };
+        cam(q.x, q.z, { span: 16, ly: 1.6, rise: 0.12 });
+        if (p >= T) {
+          from = { x: q.x, z: q.z, a: q.a };
+          go('foot');
+        }
+      } else if (ph === 'foot') {
+        // softly against it, along it, and they look up: it goes on and on
+        const k = part(p, 0, 1.5);
+        let d = -from.a;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        q = { x: mix(from.x, x, k), z: mix(from.z, zz, k), a: from.a + d * k, pull: 0, free: true };
+        const high = part(p, 1.8, 3.4) * (1 - part(p, 4.0, 5.0));
+        cam(x, zz, { span: 13, ly: LOW + high * 2.4 }, 2);
+        if (at(2)) sfx.hum?.(1.6);
+        after = () => {
+          if (on(1.6, 4.4)) back();
+        };
+        // (up there is where they want to go: the star is for mama)
+        if (at(5.2)) mama.show(3.4, headOf, u.H * 0.82, 1);
+        if (at(5.4)) sfx.neigh();
+        if (p > 9) {
+          if (gear.cliff === 'stacked') go('whale');
+          else {
+            n = 0;
+            go('try');
+          }
+        }
+      } else if (ph === 'try') {
+        // three times: she stands up, the girl climbs on her, her sister on top
+        cam(x, zz, { span: 13, ly: LOW + n * 0.2 }, 2);
+        if (!n && Math.floor(p / 1.9) !== Math.floor(was / 1.9)) sfx.peep();
+        if ((tap && p > 0.55) || p > 5) {
+          n++;
+          since[n] = clock;
+          go('try');
+          [sfx.neigh, sfx.hop, sfx.hop][n - 1]();
+          if (n === 3) go('reach');
+        }
+        after = () => pile(b, time);
+      } else if (ph === 'reach') {
+        // she stretches as far as she can. How much further is it? The picture goes up to see, and comes back down
+        const h = part(p, 1.3, 4.2) * (1 - part(p, 5.6, 7));
+        cam(x, zz, { span: 13, ly: LOW + 0.6 + h * 1.9 }, 3);
+        if (at(0.8) || at(7)) sfx.squeeze?.();
+        after = () => pile(b, time);
+        if (p > 7.4) go('wobble');
+      } else if (ph === 'wobble') {
+        cam(x, zz, { span: 13, ly: LOW + 0.6 }, 3);
+        if (at(0.2)) sfx.whoosh();
+        after = () => pile(b, time);
+        if (p > 1.5) {
+          go('fall');
+          sfx.boing();
+        }
+      } else if (ph === 'fall') {
+        cam(x, zz, { span: 13, ly: LOW + 0.3 }, 3);
+        after = () => tumble(b);
+        if (p > 0.95) {
+          n = 0;
+          splash(x - 1.2, zz + 0.4, 16, 3);
+          splash(x + 1.2, zz + 0.4, 16, 3);
+          ferry.bump();
+          gear.cliff = 'stacked';
+          S.save();
+          go('heap');
+        }
+      } else if (ph === 'heap') {
+        cam(x, zz, { span: 13, ly: LOW }, 2);
+        shake = 1 - clamp(p / 1.2);
+        if (at(0.4) || at(1.3)) sfx.giggle();
+        if (at(0.9)) sfx.neigh();
+        after = () => {
+          const s = Math.sin(p * 13) * 0.12 * (1 - clamp(p / 2.6));
+          girl.lean = s;
+          u.lean = -s * 0.7;
+          if (z) z.lean = -s;
+        };
+        if (p > 2.8) go('whale');
+      } else if (ph === 'whale') {
+        // up he comes beside them, looks at them, looks up along it, and takes a very deep breath
+        const w = p < 1.2 ? ease(p / 1.2) : 1,
+          wait = p - 3.6,
+          full = part(p, 2.8, 3.6);
+        whale.g.visible = true;
+        whale.x = x - 5.1;
+        whale.z = zz + 0.25;
+        whale.face = 1;
+        whale.setFrame(on(3.6, 99) && wait - puffs * 2.3 < 0.7 && puffs ? 1 : 0);
+        whale.lean = 0.12 * part(p, 1.9, 2.6);
+        whale.floatY = whale.y = WATER_Y - whale.H * (0.9 - 0.86 * w) + Math.sin(time * 1.2) * 0.04;
+        whale.g.scale.setScalar(1 + full * (0.05 + 0.025 * Math.sin(time * 4)));
+        cam(x - 2.5, zz, { span: 15, ly: 1.7 }, 1.8);
+        if (at(0.05)) splash(whale.x + 1, whale.z + 0.4, 26, 3.6);
+        if (at(1)) (sfx.whale || sfx.foghorn)();
+        if (at(2.8)) sfx.sniff?.();
+        // a little spray over them, more each time: come on, tap me
+        if (wait > 0.6 + puffs * 2.3) {
+          puffs++;
+          sfx.puff();
+          S.confetti(
+            whale.x + whale.W * 0.26,
+            whale.y + whale.H * 0.9,
+            whale.z + 0.1,
+            DROPS,
+            6 + puffs * 8,
+            undefined,
+            1.8 + puffs * 0.7
+          );
+        }
+        after = () => {
+          if (on(1.2, 2)) for (const f of [girl, z, u]) if (f) f.face = -1;
+          if (p >= 2) for (const f of [girl, z, u]) if (f) f.face = p < 2.8 ? 1 : -1;
+          if (on(2, 2.8)) lookUp();
+        };
+        if ((tap && p > 1.6) || wait > 8) {
+          puffs = 0;
+          go('dive');
+        }
+      } else if (ph === 'dive') {
+        // under the boat he goes. Bubbles
+        whale.setFrame(p > 0.55 ? 2 : 0);
+        const w = p < 0.5 ? 1 - ease(p / 0.5) : p < 1 ? 0.75 * ease((p - 0.5) / 0.4) : 0.75 * (1 - ease((p - 1) / 0.5));
+        whale.lean = 0;
+        whale.g.scale.setScalar(1);
+        whale.floatY = whale.y = WATER_Y - whale.H * (0.9 - 0.86 * w);
+        whale.g.visible = p < 1.5;
+        cam(x - 1, zz, { span: 13, ly: 1.2 }, 1.8);
+        if (at(0.05) || at(1.4)) splash(whale.x, whale.z + 0.4, 22, 3);
+        shake = part(p, 1.5, 2.4);
+        if (p > 1.4 && Math.floor(p * 7) !== Math.floor(was * 7)) {
+          S.confetti(x + Math.sin(p * 40) * 1.3, WATER_Y + 0.1, zz + 0.5, DROPS, 5, undefined, 1.8);
+          sfx.blub?.();
+        }
+        if (p > 2.6) {
+          go('lift');
+          sfx.fwoop();
+          splash(x, zz + 0.4, 30, 4);
+        }
+      } else if (ph === 'lift') {
+        // slowly, then fast, along the cliff and over the edge
+        const k = clamp(p / 4.2);
+        up = TOP * k * k * (3 - 2 * k);
+        shake = 0.35;
+        const wide = part(up, EDGE * 0.55, TOP);
+        cam(x + wide * 1.5, zz, { span: mix(11.5, 19, wide), ly: mix(1, 2.1, wide) + up, rise: 0.05 }, 4);
+        if (Math.floor(p * 3) !== Math.floor(was * 3)) sfx.whoosh();
+        if (Math.floor(p * 8) !== Math.floor(was * 8))
+          S.confetti(x + Math.sin(p * 30) * 0.9, up + WATER_Y, zz + 0.6, DROPS, 3, undefined, 1.4);
+        after = () => {
+          girl.poseName = p > 1.6 ? 'up' : 'sit';
+          if (z) z.poseName = girl.poseName;
+          lookUp(1 - part(p, 3, 4.2));
+        };
+        if (at(1.8)) sfx.cheer();
+        if (p > 4.2) go('top');
+      } else if (ph === 'top') {
+        // there is the castle, and mama in the stars above it, the tip of her horn empty
+        const [tx, tz, ty] = S.shared.towerTop || [OX + 3, OZ - 20, 12],
+          show = part(p, 0.4, 2) * (1 - part(p, 9, 10)),
+          jerk = p > 8 ? Math.sin(p * 23) * 0.16 * part(p, 8, 9) : 0;
+        up = TOP + Math.sin(p * 1.9) * 0.1 + jerk;
+        cam(x + 1.5, zz, { span: 19, ly: TOP + 2.1, rise: 0.05 }, 2);
+        S.gloom(0.42 * show);
+        sky.place([tx - 1, ty + 5.2, tz - 3], 1.9, [x, zz + 14]);
+        sky.set(0.95 * show, 0, 0.5 + 0.5 * Math.sin(p * 3.6));
+        if (at(1.2)) [0, 4, 7].forEach((m, i) => setTimeout(() => sfx.note(523 * 2 ** (m / 12)), i * 220));
+        if (at(2.4)) sfx.neigh();
+        // the star at her neck answers
+        if (p > 2 && p < 8 && Math.floor(p * 1.6) !== Math.floor(was * 1.6))
+          S.confetti(u.x + 0.15, up + WATER_Y + 0.75, u.z + 0.15, GOLD, 3, S.starGeo, 0.9);
+        const fly = Math.sin(clamp((p - 4.4) / 2.6) * Math.PI);
+        after = () => {
+          if (on(0.6, 4)) back();
+          // she stretches towards mama, and for one breath she hangs in the air by herself
+          if (on(4.4, 7)) {
+            u.lift += fly * 0.62;
+            u.x += fly * 0.18;
+            u.lean = 0.24 * fly;
+            u.strolling = true;
+          }
+          for (const f of [girl, z]) if (f && on(4.4, 7.4)) f.face = -1;
+          if (p > 8) for (const f of [girl, z]) if (f) f.poseName = 'up';
+        };
+        if (at(4.4)) sfx.flutter();
+        if (at(5.6)) sfx.flutter();
+        if (at(7)) {
+          sfx.thud(0.4);
+          ferry.bump();
+        }
+        if (at(8.2) || at(8.9)) (sfx.burp || sfx.blub)();
+        if (p > 9.6) go('down');
+      } else if (ph === 'down') {
+        const k = clamp(p / 1.5);
+        up = TOP * (1 - k * k);
+        cam(x + 1.5 * (1 - k), zz, { span: mix(19, 12, ease(k)), ly: mix(2.1, 1, k) + up, rise: 0.05 }, 5);
+        S.gloom(0.42 * (1 - k) * 0.4);
+        after = () => {
+          girl.poseName = 'up';
+          if (z) z.poseName = 'up';
+        };
+        if (k >= 1) {
+          up = 0;
+          for (const d of [-1.4, 0, 1.4]) splash(x + d, zz + 0.5, 18, 4);
+          sfx.giggle();
+          ferry.bump();
+          sky.set(0, 0, 0);
+          go('wet');
+        }
+      } else if (ph === 'wet') {
+        // the whale coughs, and off he goes
+        cam(x - 1.6, zz, { span: 14, ly: 1.4 }, 2);
+        shake = 1 - clamp(p);
+        const w = part(p, 0.5, 1.2) * (1 - part(p, 3, 3.7));
+        whale.g.visible = w > 0.01;
+        whale.x = x - 5.1;
+        whale.z = zz + 0.25;
+        whale.setFrame(on(1.4, 1.8) || on(2.1, 2.5) ? 1 : 0);
+        whale.floatY = whale.y = WATER_Y - whale.H * (0.9 - 0.86 * w);
+        whale.lean = on(1.4, 1.8) || on(2.1, 2.5) ? 0.08 : 0;
+        if (at(1.4) || at(2.1)) {
+          (sfx.sneeze || sfx.puff)();
+          S.confetti(whale.x + whale.W * 0.26, whale.y + whale.H * 0.9, whale.z + 0.1, DROPS, 7, undefined, 1.6);
+        }
+        if (at(3)) splash(whale.x, whale.z + 0.4, 14, 2);
+        if (p > 3.8) go('bird');
+      } else if (ph === 'bird') {
+        // the parrot, from the fair: past them, up, and up, no trouble at all, and there he sits on the edge
+        const A = [x - 7, 1.6, zz + 5],
+          B = [x - 0.6, 1.9, zz + 0.9],
+          E = [x + 1.7, EDGE + 0.15, OZ + 15.4 + FOOT + 0.35],
+          k1 = part(p, 0, 1.8),
+          k2 = part(p, 1.6, 4.6),
+          f = bird;
+        f.g.visible = true;
+        f.g.scale.setScalar(1.35);
+        f.x = mix(mix(A[0], B[0], k1), E[0], k2);
+        f.z = mix(mix(A[2], B[2], k1), E[2], k2);
+        f.floatY = f.y = mix(mix(A[1], B[1], k1), E[1], k2) + Math.sin(k2 * Math.PI) * 0.5;
+        f.face = p < 4.6 ? 1 : -1;
+        flap += dt;
+        f.setFrame(p < 4.6 ? (Math.floor(flap * 7) % 2 ? 1 : 0) : on(5.2, 6.6) ? (Math.floor(p * 6) % 2 ? 2 : 0) : 0);
+        if (p < 4.6 && Math.floor(p * 3) !== Math.floor(was * 3)) sfx.flutter();
+        if (at(0.5)) sfx.parrot();
+        if (at(5.2)) sfx.giggle();
+        if (at(5.2) || at(5.9)) f.hopV = 1.4;
+        // his feather: it comes loose, and rocks down to her
+        const t0 = 7,
+          gone = gear.feathers.includes('papegaai') && !S.feathers.floating(),
+          q1 = p - t0,
+          fy = E[1] - 0.1 - q1 * 1.15,
+          drop = q1 >= 0 && !gone && puffs === 0;
+        if (at(t0)) {
+          f.hopV = 1.6;
+          sfx.pop();
+        }
+        plume.g.visible = false;
+        if (drop && fy > 2.3) {
+          const s = Math.sin(q1 * 2.3);
+          plume.g.visible = true;
+          plume.x = mix(E[0] - 0.3, girl.x, ease(q1 / 3.6)) + s * 0.55;
+          plume.z = E[2] + 0.4 + (girl.z + 0.1 - E[2] - 0.4) * ease(q1 / 2);
+          plume.floatY = plume.y = fy;
+          plume.act = () => plume.setFrame(0);
+          plume.lean = -Math.cos(q1 * 2.3) * 0.5;
+        } else if (drop) {
+          puffs = 1;
+          S.feathers.float('papegaai', girl.x, fy, girl.z + 0.1);
+        }
+        const watch = clamp(k2) * (1 - part(p, t0 + 0.4, t0 + 3.6));
+        cam(mix(x, x + 0.5, watch), zz, { span: 11.5, ly: 1 + watch * 5 }, 3);
+        after = () => {
+          if (on(2.4, 6.8)) back();
+          else if (p > 6.8) lookUp(1 - part(p, 9.6, 11));
+        };
+        if (p > t0 + 1 && (gone || p > t0 + 12)) {
+          if (!gear.feathers.includes('papegaai')) gear.feathers.push('papegaai');
+          puffs = 0;
+          go('idea');
+        }
+      } else if (ph === 'idea') {
+        q.after = null;
+        after = idea(x, zz, u, z);
+        if (p > 24) {
+          gear.sawMama = true;
+          S.save();
+          aboard = !!(z && z.out);
+          return end();
+        }
+      }
+      if (!ph) return null;
+      fountain(x, zz, up, time);
+      return { ...q, up, shake, after: () => after?.() };
+    }
+  };
+  /** the unicorn has seen how he does it: she kicks with her legs. A helicopter! No, she has none. The girls think, and think, and: the witch */
+  const idea = (x, zz, u, z) => {
+    cam(x, zz, { span: 9.6, ly: 1.05, rise: 0.06 }, 1.6);
+    if (at(0.8)) sfx.flutter();
+    if (at(1.6)) sfx.neigh();
+    if (at(3)) {
+      heli.show(5.2, headOf, u.H * 0.82, -1);
+      sfx.whirr();
+    }
+    if (at(4.4) || at(6)) u.hopV = 1.6;
+    if (at(8.6)) sfx.note(294);
+    if (at(9.2)) sfx.note(247);
+    if (at(9.8)) dotsA.show(4.6, girl, null, -1);
+    if (at(10.6) && z?.out) dotsB.show(3.8, z, null, 1);
+    if (at(14.6)) {
+      dotsA.hide();
+      dotsB.hide();
+      girl.hopV = 2.6;
+      if (z) z.hopV = 2.2;
+      sfx.chime();
+      S.confetti(girl.x, 1.2, girl.z + 0.2, GOLD, 22, S.starGeo, 2.4);
+    }
+    if (at(15.6)) z?.out ? witchBoth.show(7.6, girl, z) : witch.show(7.6, girl, null, 1);
+    if (at(17.4)) {
+      u.hopV = 2;
+      sfx.neigh();
+    }
+    if (at(21)) sfx.cheer();
+    return () => {
+      if (on(0.6, 2.6)) {
+        u.strolling = true;
+        u.lift += Math.abs(Math.sin(p * 9)) * 0.08;
+        u.lean = 0.14;
+      }
+      if (on(8.6, 17)) u.lean = -0.2 * part(p, 8.6, 9.4);
+      if (p > 17) u.lean = 0.12 * (1 - part(p, 20, 21));
+    };
+  };
+
+  /* ---------------- taps: while they wait for one, any tap is it (the cliff, the boat, the whale, anybody) ---------------- */
+  ferry.toy.touch = () => {
+    if (!ph) return false;
+    tapped = true;
+    return true;
+  };
+  // (rowing: a finger on the castle or the sky over it means there, though there is no water behind it)
+  const ownAim = ferry.toy.aim,
+    dir = new THREE.Vector3();
+  ferry.toy.aim = (cx, cy) => {
+    const own = ownAim?.(cx, cy);
+    if (own || k0 < 0.02) return own;
+    const r = document.querySelector('canvas').getBoundingClientRect(),
+      eye = S.camera.position;
+    dir
+      .set(((cx - r.left) / r.width) * 2 - 1, 1 - ((cy - r.top) / r.height) * 2, 0.5)
+      .unproject(S.camera)
+      .sub(eye);
+    if (dir.y < -0.02 * Math.hypot(dir.x, dir.z)) return own;
+    const l = Math.hypot(dir.x, dir.z) || 1;
+    return { x: eye.x + (dir.x / l) * 60, z: eye.z + (dir.z / l) * 60 };
+  };
+
+  /* ---------------- rowing up to it: the camera comes down to the water, the castle stands before them ---------------- */
+  const FAIR = ORIGIN.regenboog;
+  let viewed = false;
+  const view = dt => {
+    const b = ferry.boat,
+      dx = b.x - OX,
+      dz = b.z - (OZ - 4),
+      d = nearest(WALL, b.x, b.z).d,
+      far = wanted() ? 46 : 14,
+      // from behind the boat towards the castle; straight from the south at the cliff
+      near = 1 - part(d, 4, 15),
+      yaw = clamp(Math.atan2(dx, Math.max(4, dz)), -0.62, 0.62) * (1 - near),
+      span = mix(23, 12, near),
+      back_ = (span / 2 / Math.tan((S.lensFov() * Math.PI) / 360)) * 0.42,
+      ex = b.x + Math.sin(yaw) * back_,
+      ez = b.z + Math.cos(yaw) * back_,
+      // (never with the fair's own hills before the lens)
+      clear = [0.5, 1].every(k => {
+        const px = mix(b.x, ex, k) - FAIR[0],
+          pz = mix(b.z, ez, k) - FAIR[1];
+        return !(px > -36 && px < 27 && pz > -1.5 && pz < 44);
+      }),
+      wants = d < far && clear && b.z > OZ - 6;
+    k0 += ((wants ? 1 : 0) - k0) * Math.min(1, dt * 2);
+    if (wants) {
+      viewed = true;
+      const ahead = near < 1 ? (1 - near) * 2 : 0;
+      ferry.cine({
+        look: [b.x - Math.sin(yaw) * ahead, b.z - Math.cos(yaw) * ahead],
+        shot: {
+          span,
+          tall: span * 0.75,
+          rise: mix(0.15, 0.04, near),
+          riseTall: mix(0.2, 0.08, near),
+          ly: mix(2.5, 0.8, near),
+          fy: 0,
+          fx: 1,
+          fz: 1,
+          lag: 1,
+          min: 3,
+          yaw,
+          dof: 0.15,
+          range: 12,
+          haze: 0.7 * (1 - near)
+        },
+        rate: 1
+      });
+      // they lie still: the unicorn looks at the castle, and calls
+      seen = Math.abs(b.v) < 0.4 && wanted() ? seen + dt : 0;
+      if (seen > 3) {
+        seen = -3;
+        looks++;
+        S.uni.hopV = 2;
+        sfx.neigh();
+        S.confetti(S.uni.x + 0.1, WATER_Y + 1.1, S.uni.z + 0.1, GOLD, 8, S.starGeo, 1.4);
+      }
+    } else if (viewed) {
+      viewed = false;
+      ferry.cine(null);
+    }
+  };
+  /** after the idea her sister stays in the bow till they land (the boat's own third seat is only for the way there) */
+  const passenger = () => {
+    const z = S.zus(),
+      mode = ferry.state().mode,
+      b = ferry.boat;
+    if (!z || !mode) {
+      aboard = false;
+      if (z && mine(S, me)) home(S, me, -1);
+      return;
+    }
+    const fx = Math.cos(b.a),
+      fz = -Math.sin(b.a);
+    if (!mine(S, me)) come(S, me, [b.x + fx * 0.85, b.z + fz * 0.85]);
+    z.ownerSet = S.where();
+    if (mode === 'out')
+      return put(z, girl.x + 0.5, (girl.y || 0) + (girl.lift || 0), girl.z + 0.3, { poseName: null, face: girl.face });
+    put(z, b.x + fx * 0.85, WATER_Y + 0.4, b.z + fz * 0.85, {
+      poseName: 'sit',
+      face: Math.sign(fx) || 1,
+      walking: false
+    });
+  };
+
   return {
     /** is its whale above the water (the voyage's own stays under meanwhile) */
-    whaleUp: () => false,
-    state: () => ({ t: +t.toFixed(1), wanted: wanted() }),
+    whaleUp: () => whale.g.visible,
+    state: () => ({
+      ph,
+      p: +p.toFixed(1),
+      n,
+      up: +up.toFixed(2),
+      wanted: wanted(),
+      cliff: +(cliff.visible ? cliff.scale.y : 0).toFixed(2),
+      view: +k0.toFixed(2),
+      looks,
+      aboard,
+      spot
+    }),
     step({ dt }) {
-      idea.step(dt);
-      const b = ferry.boat;
-      if (t < 0) {
-        if (wanted() && ferry.state().mode === 'sail' && Math.hypot(b.x - SPOT[0], b.z - SPOT[1]) < 9) {
-          t = 0;
-          S.sfx.thud();
-          S.feathers.float('papegaai', girl.x + 0.4, 5, girl.z);
-          S.sfx.parrot?.();
+      for (const q of [mama, heli, dotsA, dotsB, witch, witchBoth]) q.step(dt);
+      const s = ferry.state(),
+        b = ferry.boat;
+      // the cliff comes up out of the sea as they come near, and is there for nobody else
+      const d = known() && rowed() ? nearest(WALL, b.x, b.z).d : 99,
+        k = 1 - part(d, 40, 54);
+      cliff.visible = k > 0.01;
+      cliff.scale.y = Math.max(0.01, k);
+      if (aboard) passenger();
+      if (ph) {
+        // (the boat was taken out of the film: the story book, a new round)
+        if (s.mode !== 'sail') end();
+        return;
+      }
+      if (s.mode !== 'sail' || !known() || s.film) {
+        if (viewed) {
+          viewed = false;
+          k0 = 0;
+          ferry.cine(null);
         }
         return;
       }
-      const was = t;
-      t += dt;
-      if (was < 3 && t >= 3) idea.show(4, girl);
-      if (t > 7.5) {
-        t = -1;
-        gear.sawMama = true;
-        S.save();
-      }
+      view(dt);
+      if (wanted() && d < 1.75) begin();
     }
   };
 }
