@@ -1145,6 +1145,8 @@ export function castleCliff(S, ferry) {
         // (close to her: over her head, not before her)
         if (Math.hypot(tx - girl.x, tz - girl.z) < 1.4) ty += 0.9;
       }
+      // (far off, however that came: not all that way behind her, but in from the side again)
+      if (Math.hypot(G.x - girl.x, G.z - girl.z) > 16) G.on = false;
       if (!G.on) {
         // (down from the cliff's edge, or in from the side)
         G.on = true;
