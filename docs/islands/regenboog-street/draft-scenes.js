@@ -132,6 +132,31 @@ export function Wk(g){ const R=rng(21), X0=7.6,X1=22.4,ZB=8.6, WALL=['#3f6f74','
   { const x=15,y=5.05,z=14.4; put(g,box(-0.03,0,0.03,2),PLUM,z,y+0.5,x); const m=new THREE.Mesh(new THREE.ConeGeometry(1.05,0.75,28,1,true),paper(GOLD,{side:THREE.DoubleSide})); m.position.set(x,y+0.3,z); m.castShadow=false; g.add(m); const b=new THREE.Mesh(new THREE.SphereGeometry(0.3,18,12),new THREE.MeshBasicMaterial({color:'#fff3c8'})); b.position.set(x,y-0.02,z); g.add(b); pool(g,x,0.14,16,4.6,'#ffb74a',0.16); }
 }
 
+export function Wb(g){ const R=rng(21), X0=7.6,X1=22.4,ZB=8.6, WALL=['#3f6f74','#457a7e'], BEAM='#8a5a3c';
+  flat(g,box(X0-0.9,4,25.6,26.4),0.014,'#5b3f38',0.008); for(let i=0;i<17;i++){ const a=X0+i*0.88; flat(g,box(a,ZB,a+0.84,26.3),0.0165,['#a9774c','#9c6b43','#b28153'][i%3],0.01); }
+  // old paint, everywhere it was ever dropped
+  for(let i=0;i<34;i++){ const x=X0+0.6+R()*13.6,z=ZB+0.7+R()*15; if(Math.abs(x-15)<3.3&&Math.abs(z-15.2)<2.4)continue; const r=0.1+R()*0.32; flat(g,blob(x,z,r,r*0.8,i+4,16,0.16),0.0175+i*0.0001,[ROSE,SKY,GOLD,MINT,LILAC,ORANGE][i%6],0.01); }
+  // back wall and the two sides
+  const wall=(x0,x1,z,h,rot,px)=>{ const q=new THREE.Group(); q.position.set(px,0,z); q.rotation.y=rot; g.add(q); const n=Math.round((x1-x0)/0.75),s=(x1-x0)/n; for(let i=0;i<n;i++) put(q,box(x0+i*s,0,x0+(i+1)*s-0.03,h),WALL[i%2],0,0,0,0.1); return q; };
+  const B=wall(0,X1-X0,ZB,5.6,0,X0); wall(0,9,ZB,5.6,-Math.PI/2+0.12,X1+0.1); wall(0,6.2,ZB,5.6,-Math.PI/2-0.1,X0-0.1);
+  for(const x of [X0,12.4,17.6,X1]) put(g,box(-0.2,0,0.2,5.7),BEAM,ZB+0.2,0,x,0.3); put(g,box(X0-0.3,0,X1+0.3,0.36),BEAM,ZB+0.35,5.35,0,0.4);
+  // left: pots of paint in the order of the rainbow, on shelves
+  const RB=['#e0566b','#ee8a4e','#f0c04e','#8cc572','#5cb8ac','#6aa9dd','#8d78d0','#d983b8'];
+  for(let k=0;k<3;k++){ put(g,box(8.0,0,12.0,0.12),BEAM,ZB+0.5,1.75+k*1.1,0,0.7); for(let i=0;i<7;i++){ const x=8.35+i*0.55,y=1.87+k*1.1; const c=RB[(i+k*3)%8]; const m=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.18,0.5,14),paper('#efe6d4')); m.position.set(x,y+0.25,ZB+0.55); m.castShadow=true; g.add(m); put(g,[[-0.2,0.18],[-0.1,0.06],[0,0.2],[0.1,0.02],[0.2,0.16],[0.21,0.5],[-0.21,0.5]],c,ZB+0.78,y,x,0.03); } }
+  // the middle: the giant roll on the wall; the sheet runs off it, down and over the floor
+  { const m=new THREE.Mesh(new THREE.CylinderGeometry(0.85,0.85,6,32),paper('#fbf8f0')); m.rotation.z=Math.PI/2; m.position.set(15,3.55,ZB+1.25); m.castShadow=m.receiveShadow=true; g.add(m); for(const x of [11.92,18.08]){ const d=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,0.16,28),paper(ROSE)); d.rotation.z=Math.PI/2; d.position.set(x,3.55,ZB+1.25); d.castShadow=true; g.add(d); put(g,box(-0.12,0,0.12,3.6),BEAM,ZB+1.25,0,x+(x<15?-0.2:0.2),0.3);} 
+    const n=18, pts=[]; for(let i=0;i<=n;i++){const u=i/n; pts.push([ZB+2.1+u*1.9+Math.sin(u*Math.PI)*-0.25,3.5*(1-u)+0.42*u+0.0]);} const geo=new THREE.BufferGeometry(),v=[],ix=[],uv=[]; pts.forEach(([z,y],i)=>{v.push(12,y,z,18,y,z);uv.push(0,i/n,1,i/n);}); for(let i=0;i<n;i++){const a=i*2; ix.push(a,a+2,a+1,a+1,a+2,a+3);} geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); geo.setIndex(ix); geo.computeVertexNormals(); const s=new THREE.Mesh(geo,paper('#fbf8f0',{side:THREE.DoubleSide})); s.castShadow=s.receiveShadow=true; g.add(s);  }
+  // right: rolls in pigeon holes, a ladder, big scissors on the wall
+  for(let k=0;k<3;k++) for(let i=0;i<4;i++){ const x=18.75+i*0.86,y=0.65+k*0.92; put(g,circlePts(0.38,i+k*4+3,22),['#fbf3e2',ROSE,SKY,GOLD,MINT,LILAC][(i*2+k)%6],ZB+0.75+((i+k)%3)*0.12,y,x,0.3); put(g,circlePts(0.13,5,14),'#5b3f38',ZB+0.93+((i+k)%3)*0.12,y,x,0.04); } put(g,box(18.2,0,22.0,0.14),BEAM,ZB+0.6,3.1,0,0.8);
+  { const q=new THREE.Group(); q.position.set(20.1,3.95,ZB+0.4); q.rotation.z=0.5; q.scale.setScalar(1.15); g.add(q); put(q,[[-0.1,0],[0.12,0],[0.36,1.0]].map(([a,b])=>[a,b]),'#dfe6ea',0); put(q,[[-0.12,0],[0.1,0],[-0.34,1.0]],'#c9d3d9',0.05); put(q,circlePts(0.26,3,18),ROSE,0.06,-0.2,-0.24); put(q,circlePts(0.26,4,18),ROSE,0.08,-0.2,0.24); put(q,circlePts(0.13,4,14),'#457a7e',0.1,-0.2,-0.24); put(q,circlePts(0.13,4,14),'#457a7e',0.12,-0.2,0.24); }
+  { const q=new THREE.Group(); q.position.set(21.4,0,11.2); q.rotation.set(-0.22,-0.7,0,'YXZ'); g.add(q); for(const x of [-0.35,0.35]) put(q,box(x-0.06,0,x+0.06,4.3),'#d9a86c',0); for(let i=0;i<8;i++) put(q,box(-0.35,0.35+i*0.5,0.35,0.44+i*0.5),'#e4b87e',0.05); }
+  // washing line with paper that dries
+  { const a=[X0+0.2,5.6,11.4],b=[X1-0.4,5.6,11.4]; const at=u=>[a[0]+(b[0]-a[0])*u,5.6-Math.sin(u*Math.PI)*0.45]; for(let i=0;i<20;i++){const [x,y]=at(i/20),[x1,y1]=at((i+1)/20); const m=put(g,box(0,-0.02,Math.hypot(x1-x,y1-y),0.02),PLUM,11.4,y,x,0.03); m.rotation.z=Math.atan2(y1-y,x1-x);} for(const [i,u] of [0.05,0.88].entries()){ const [x,y]=at(u); const q=new THREE.Group(); q.position.set(x,y,11.42); q.rotation.set(0,(i-2)*0.06,(i%2?-1:1)*0.05); g.add(q); put(q,box(-0.62,-1.25,0.62,0),'#fbf8f0',0,0,0,0.03); for(let k=0;k<7;k++){ const c=[ROSE,SKY,GOLD,MINT,LILAC,ORANGE][(k+i)%6]; put(q,i%2?blob(0,0,0.13,0.1,k+3,12,0.1):Array.from({length:10},(_,j)=>[Math.sin(j/10*TAU)*(j%2?0.08:0.18),Math.cos(j/10*TAU)*(j%2?0.08:0.18)]).reverse(),c,0.03,-0.25-Math.floor(k/3)*0.38,-0.38+(k%3)*0.38,0.02);} for(const e of [-0.45,0.45]) put(q,box(e-0.05,-0.12,e+0.05,0.12),GOLD,0.04,0,0,0.05);} }
+  // the one big lamp over the sheet
+  { const x=15,y=5.05,z=14.4; put(g,box(-0.03,0,0.03,2),PLUM,z,y+0.5,x); const m=new THREE.Mesh(new THREE.ConeGeometry(1.05,0.75,28,1,true),paper(GOLD,{side:THREE.DoubleSide})); m.position.set(x,y+0.3,z); m.castShadow=false; g.add(m); const b=new THREE.Mesh(new THREE.SphereGeometry(0.3,18,12),new THREE.MeshBasicMaterial({color:'#fff3c8'})); b.position.set(x,y-0.02,z); g.add(b); pool(g,x,0.036,16,4.2,'#ffb74a',0.10); }
+}
+
+
 /* the garden, a light touch: only paper lanterns on the water, reeds, and fireflies */
 export function Gd(g){ const R=rng(31); const on=[[-24.5,9.5],[-20.8,8.2],[-18.2,9.8],[-26.0,7.2],[-13.5,13.2],[-13.5,20.4],[-16.4,8.6],[-22.6,10.6]]; for(const [i,[x,z]] of on.entries()){ const c=['#ffd98a','#ffb9c8','#bfe8ff'][i%3]; put(g,[[-0.2,0],[0.2,0],[0.26,0.42],[-0.26,0.42]],c,z,0.08,x,0.3,paper(c,{extra:{emissive:c,emissiveIntensity:0.7}})); flat(g,blob(x,z,0.42,0.3,i+3,12,0.06),0.075,'#fff4e2',0.02); pool(g,x,0.06,z+0.15,1.25,c,0.45); }
  for(let i=0;i<16;i++){ const m=new THREE.Mesh(new THREE.CircleGeometry(0.045,10),new THREE.MeshBasicMaterial({color:'#fff2a8'})); m.position.set(-27+R()*12,0.6+R()*2.2,10+R()*11); g.add(m);} 
@@ -185,3 +210,6 @@ export const lanterns=(g)=>{ for(const [x,z] of [[-7.3,19.9],[1.3,19.9],[-7.5,14
 
 /* the ball bath in the garden: large, on the open lawn south of the maypole */
 export const bigBath=(g)=>{ const x=-24.3,z=21.4,C=[ROSE,GOLD,MINT,SKY,LILAC,ORANGE],R=rng(12); const q=(r,y,c,d)=>flat(g,blob(x,z,r,r*0.82,71,56,0.01),y,c,d); q(2.75,0.4,'#d9546a',0.36); q(2.5,0.42,CREAM,0.03); for(let i=0;i<150;i++){const a=R()*TAU,r=Math.sqrt(R())*2.25; const m=new THREE.Mesh(new THREE.SphereGeometry(0.19,14,10),paper(C[i%6])); m.position.set(x+Math.cos(a)*r,0.5+R()*0.22,z+Math.sin(a)*r*0.8); m.castShadow=true; g.add(m);} for(const [a,b] of [[-21.0,20.8],[-20.6,22.7],[-27.6,22.2]]){const m=new THREE.Mesh(new THREE.SphereGeometry(0.19,14,10),paper(C[Math.floor(R()*6)])); m.position.set(a,0.22,b); m.castShadow=true; g.add(m);} };
+
+export function WsqW(g){ K.setWhite?.(true); S2(g); K.setWhite?.(false); }
+export function WsqC(g){ S2(g); }

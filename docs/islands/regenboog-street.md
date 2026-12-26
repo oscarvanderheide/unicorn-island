@@ -94,3 +94,34 @@ From the fairy to the boat's parcel is four taps along the ribbon.
 - (Made.) The backs of the west houses are the garden's view east: a row of coloured backs with a few lit windows. From the workshop the backs of the east houses stay bare card with
   struts.
 - What she can touch: every shop and guest answers in its own way; a tap on a shop makes the keeper do something with their wares.
+
+## The workshop as a paper barn
+
+Today it is a wooden floor in the open air. It becomes a barn, a place of its own: inside, dark walls, warm lamplight, everything about paper and paint. Draft: `Wb` in
+`draft-scenes.js`, made around the workshop of commit 247d85a. **Nothing she plays with moves:** tins, streams, sheet, snapper, pogo stick and glitter stay where they are.
+
+- **Walls**, dark green boards 5.6 high with brown posts, no roof: back at z 8.6 from x 7.6 to 22.4; west side from the back to z 14.8, so that the stage door (z 17) and the
+  way of the big roll stay free; east side from the back to z 17.6, a step inside the rails.
+- **The giant roll** hangs on the back wall, (15, 3.55, 9.85), 6 wide. The paper runs down from it into the snapper's mouth and comes out as her sheet: she sees where paper
+  comes from.
+- **Left of it** three shelves with pots of paint in the order of the rainbow (x 8..12). Under them the fairy's bench with the three badly wrapped parcels: the shed at (15, 6) goes,
+  its bench and play move here.
+- **Right of it** rolls of coloured paper in pigeon holes (x 18.5..21.5) and a ladder against the wall. Each roll can answer a tap with a length of its paper.
+- **Floor:** long dark boards that run away from us, with old splashes of paint. No higher than 0.0175, or it covers the streams.
+- **Light:** one big yellow lamp over the sheet, darker towards the walls.
+- **Camera** `werkplaats`: `rise 0.42, ly 0.5, span 14` in place of rise 0.6 and span 11: the back wall comes into the picture, sheet and streams stay in it whole.
+- Not checked: the film of the big roll in the stage door, rolling the sheet up, a finger on everything.
+
+## From one place to the next
+
+Each place has its own floor, light and edge, and she goes from one to the next through something she can see from afar.
+
+| From, to | What she goes through | What changes |
+| --- | --- | --- |
+| jungle, street | the big doors | earth to paving, green dusk to lamplight; the tower at the end of the street is the first thing she sees |
+| street, workshop | gate with the curtain of paint colours, short alley, stage door | paving to boards, open air to a lamplit barn |
+| street, garden | gate with flowers, short alley, bridge over the canal | paving to grass, noise and lamps to water, reeds and quiet |
+
+- The gates are the brightest spots in their rows of houses, so that they can be told from shop doors at a glance.
+- From each place at most one thing of another is seen on purpose: the tower's ball over the roofs, the big wheel over the roofs from the street.
+- **The garden** gets only a light touch: paper lanterns floating on pond and canal, reeds along the canal, a few fireflies (`Gd`).
