@@ -2,11 +2,14 @@
 //   square   she pulls a scrap of wrapping paper over a big lump under a white sheet; it pops off on the other side, she runs
 //            round and pulls again. Somebody comes: the sheet giggles, she jumps in front of it and looks innocent. A bubble:
 //            a big parcel. Then she runs to the stage door in the row of fronts and opens it with a hiccup of her wand
-//   small    she waits outside that door, both arms out. She has the roll: a push to the middle, two waves of the wand, black,
-//            eyes, a giggle, and the surprise (who turns round, and when: fair-square.js)
-//   party    two parcels in the girl's own paper, her unicorn and her sister in them. A tap tears some of it off, and whoever is
-//            in it goes on by itself. Then all three together, and one thought: the star
+//   small    she waits on the workshop's side of that door, both arms out. She takes the roll and hugs it (fair.parts.rollTaken),
+//            pushes the girl to the middle, two waves of the wand, black, eyes, a giggle, and the surprise (who turns round, and
+//            when: fair-square.js)
+//   party    two fat parcels in the girl's own paper, her unicorn and her sister in them, seen from close by. Any tap tears at
+//            the nearest one, and whoever is in it goes on by itself. Then the three of them in each other's arms, and one
+//            thought: the star
 //   ribbon   her finger to her lips
+// Now and then she has the hiccups. After the surprise a tap on her gives her one, and it is catching.
 // Everything is read from the step (fair.at()), so any of it looks right in a save opened there.
 import { E, S as SM, C, U, P, piece, ink, line, eye } from './cut.js';
 import { FIGS } from './figures.js';
@@ -698,7 +701,7 @@ export function fairy(S, fair) {
       return [h.x - ox, h.y + 0.06, h.z - oz + 0.14, 0.12];
     }
     if (at === 'fee') return [f.x - ox + f.face * 0.1, f.g.position.y + 0.44, f.z - oz + 0.2, 0.1 * f.face];
-    if (at === 'floor') return [sx + 3.75, 0.2, sz + 0.2, 0];
+    if (at === 'floor') return [sx + 3.3, 0.2, sz + 0.9, 0];
     return [sx, 2.9, sz + 0.2, 0.5];
   };
   /** the roll on its way from one place to another, `k` 0 .. 1, in a bow `high` up */
@@ -1246,7 +1249,7 @@ export function fairy(S, fair) {
       const u = S.uni,
         [ox] = W(0, 0);
       // (close by: this is what it was all for)
-      frame(t < 4.8 ? 5.2 : 7, t < 4.8 ? 0.3 : 0.95);
+      frame(t < 4.8 ? 5.2 : 7.8, t < 4.8 ? 0.3 : 0.85);
       lookAt(sx, sz + 0.45);
       once(0, () => {
         sfx.cheer();

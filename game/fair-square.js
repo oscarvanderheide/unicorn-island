@@ -4,6 +4,8 @@
 //   fronts       five along the north, the biggest one the gumball machine; three down each side, zigzag, so that they look at the
 //                square and at the camera; low boards further south, where the camera looks over them
 //   stage door   in the east row, set aslant so that she sees right into it from the square
+//   merry-go-round   white: half a turn, three slow notes. In colour a ride, her sister on the next horse; a tap makes it go faster
+//   ball bath    and the small gumball machine beside it: fair-play.js
 //   guests       a wobble while they are blank. At the surprise they turn round on their foot, the middle ones first
 // The fairy's film asks for the wave: fair.parts.square.hold() in the dark, .turn() as the light comes on (fair-fairy.js). Not
 // asked for (a save opened after it), they simply stand there in colour.
