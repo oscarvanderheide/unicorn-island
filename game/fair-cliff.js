@@ -43,8 +43,8 @@ const part = (t, a, b) => ease((t - a) / (b - a));
 const SEA = [
     [151, 19],
     [120, 30],
-    [100, 47],
-    [72, 62],
+    [95, 46],
+    [74, 62],
     [44, 59],
     [24, 30],
     [13.5, 15]
@@ -1270,7 +1270,8 @@ export function castleCliff(S, ferry) {
       d = nearest(WALL, b.x, b.z).d,
       // from behind the boat towards the castle; straight from the south at the cliff
       near = 1 - part(d, 4, 15),
-      yaw = clamp(Math.atan2(dx, Math.max(4, dz)), -0.62, 0.62) * (1 - near),
+      // (from the fair's corner it lies far to the east: straight north from there is the meadow)
+      yaw = clamp(Math.atan2(dx, Math.max(4, dz)), -0.9, 0.62) * (1 - near),
       // (never with the fair's own hills before the lens: closer behind the boat then)
       clear = span => {
         const far = (span / 2 / Math.tan((S.lensFov() * Math.PI) / 360)) * 0.42;
@@ -1282,7 +1283,8 @@ export function castleCliff(S, ferry) {
       };
     let span = mix(23, 12, near);
     while (span > 11.5 && !clear(span)) span -= 0.5;
-    const wants = wanted() && d < 46 && clear(span) && b.z > OZ - 6;
+    // (far off only once they are past the fair, and the coaster's end in the water)
+    const wants = wanted() && d < (b.z < FAIR[1] - 1 ? 62 : 46) && clear(span) && b.z > OZ - 6;
     k0 += ((wants ? 1 : 0) - k0) * Math.min(1, dt * 2);
     if (wants) {
       viewed = true;
@@ -1317,7 +1319,8 @@ export function castleCliff(S, ferry) {
   /* ---------------- where to? Nobody says it, but the picture goes there: from the fair's jetty along the water to the north, till the
      castle stands in it with mama in the stars above it, and back to the boat. And whenever they lie still the unicorn looks that way,
      the star at her neck glows, and she thinks of mama ---------------- */
-  const NORTH = [112, 46], // (past the fair's corner: from here the castle is to be seen, and here they row first)
+  const NORTH = [93, 46], // (past the fair's corner, clear of the coaster's end in the water: here they row first)
+    CASTLE = [106, 34], // (what the picture goes to: from here the castle stands free, the coaster's hill beside it)
     BACK = 10.4;
   const glow = (many = 8) => {
     const u = S.uni;
@@ -1355,7 +1358,7 @@ export function castleCliff(S, ferry) {
     if (ahead > 1.3 && ahead < BACK) {
       ferry.toy.clearAir = 1;
       ferry.cine({
-        look: NORTH,
+        look: CASTLE,
         shot: {
           span: 25,
           tall: 19,
@@ -1367,7 +1370,7 @@ export function castleCliff(S, ferry) {
           fz: 1,
           lag: 1,
           min: 3,
-          yaw: -0.72,
+          yaw: -0.84,
           dof: 0.1,
           range: 14,
           haze: 0.5
