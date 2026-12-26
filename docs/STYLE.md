@@ -13,7 +13,7 @@ The rules behind the approved figures (the sisters in `kids.js`, the unicorns in
 ## Proportions and face
 
 - **Round and chubby, big head, short legs, no neck.** A head about as big as the body is right for a baby animal. Aim for 8 to 16 pieces; the sheep has 20 because wool is lumps.
-- **Dot eyes** with `eye()` (dark oval, white glint), radius 4 to 6 on a 200-wide canvas. One eye in side view. No eyebrows, no eyelashes, no pupils. Shut eyes are a short dark `line()` curving down.
+- **Dot eyes** with `eye()` (dark oval, white glint), radius 4 to 6 on a 200-wide canvas. One eye in side view. No eyebrows, no eyelashes, no pupils. (One exception for the brows: a girl who is sad or confused, `mood` in `kids.js`. At the size she has in the game only they tell it.) Shut eyes are a short dark `line()` curving down.
 - **A side face is one calm shape** with the nose glued on its end, one small eye, one nostril, and mostly no mouth, as on the baby unicorn. No pale ring
   round the eye, no second glint, no two nostrils with a smile on the nose: that makes goggles and a second little face. Cuter comes from a big round head and
   the ears, never from a bigger eye.

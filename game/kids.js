@@ -131,7 +131,8 @@ function dollOf(who, look = LOOKS[who] || {}) {
     ...KID[who],
     style: STYLES.includes(look.style) ? look.style : 'staart',
     boy: look.body === 'jongen',
-    bril: !!look.bril
+    bril: !!look.bril,
+    mood: look.mood
   };
   // (`verf`: the colour of the sweet she ate, for as long as it lasts: sweetmood.js)
   const h = look.verf || HAIRS[look.hair];
@@ -1286,7 +1287,8 @@ const collar = (g, o, cx) =>
 /** an eye: open, a dot with a glint; shut, a little arc */
 function eyeAt(g, x, y, r, eyes) {
   // ('up': looking up, thinking: the dot a little higher)
-  if (eyes === 'up') y -= r * 0.45;
+  if (eyes === 'up' || eyes === 'confused') y -= r * 0.45;
+  if (eyes === 'sad') y += r * 0.3;
   if (eyes !== 'shut') {
     ink(g, '#33262e', E(x, y, r * 0.86, r * 1.08));
     ink(g, '#fff', E(x + r * 0.3, y - r * 0.4, r * 0.32, r * 0.32));
@@ -1303,6 +1305,50 @@ function eyeAt(g, x, y, r, eyes) {
     g.restore();
   }
 }
+/** how she feels when it is not simply glad (`mood`: 'sad' or 'confused', drawKid): two brows over her eyes and another mouth.
+ *  Dark and thick, or nothing of it shows at the size she has in the game. `l` and `r` her eyes, `m` her mouth, `brows`: over which
+ *  eyes there is one (not over a patch) */
+function moody(g, mood, l, r, m, col, brows = [true, true]) {
+  if (!g.colour) return;
+  const stroke = (c, w, draw) => {
+    g.strokeStyle = c;
+    g.lineWidth = w;
+    g.beginPath();
+    draw();
+    g.stroke();
+  };
+  g.save();
+  g.lineCap = g.lineJoin = 'round';
+  const sad = mood === 'sad',
+    // (sad: the inner ends up, the outer ones down. Confused: one low, its inner end never down (that is cross), the other high up in an arch)
+    brow = ([x, y], s) =>
+      stroke('#33262e', 3.4, () => {
+        if (sad) {
+          g.moveTo(x + s * 8, y - 8);
+          g.quadraticCurveTo(x + s * 1, y - 11, x - s * 6, y - 16);
+        } else if (s < 0) {
+          g.moveTo(x - 7, y - 8.5);
+          g.quadraticCurveTo(x, y - 13, x + 7, y - 11.5);
+        } else {
+          g.moveTo(x - 7, y - 14);
+          g.quadraticCurveTo(x + 1, y - 21, x + 8, y - 14);
+        }
+      });
+  if (brows[0]) brow(l, -1);
+  if (brows[1]) brow(r, 1);
+  const [x, y] = m;
+  stroke(col || '#8a3d4c', 3.4, () => {
+    if (sad) g.arc(x, y + 7, 7.5, Math.PI * 1.17, Math.PI * 1.83);
+    else {
+      g.moveTo(x - 7, y + 2.5);
+      g.quadraticCurveTo(x - 3.5, y - 2, x, y + 1);
+      g.quadraticCurveTo(x + 3.5, y + 4, x + 7, y - 0.5);
+    }
+  });
+  g.restore();
+}
+/** her head goes along with it: sad it hangs a little, confused it is on one side */
+const MOOD_TIP = { sad: 0.13, confused: -0.12 };
 /** "hmm": a small shut mouth pushed to one side, thinking (her pose 'think') */
 function hmm(g, x, y, col = '#8a3d4c') {
   if (!g.colour) return;
@@ -2429,8 +2475,9 @@ function wrappedHead(g, o, x, y, wear, eyes, side, back) {
     const mid = x + (side ? 13 : 0),
       gap = side ? 10 : 14;
     piece(g, o.skin, E(mid, y + 11, side ? 29 : 34, 17), 0);
-    for (const s of [-1, 1]) eyeAt(g, mid + gap * s, y + 7, 4.7, eyes);
-    smile(g, mid, y + 16, 0.4, Math.PI - 0.4, o.mouth);
+    for (const s of [-1, 1]) eyeAt(g, mid + gap * s, y + 7, 4.7, eyes === 'open' && o.mood ? o.mood : eyes);
+    if (o.mood) moody(g, o.mood, [mid - gap, y + 9], [mid + gap, y + 9], [mid, y + 19], o.mouth);
+    else smile(g, mid, y + 16, 0.4, Math.PI - 0.4, o.mouth);
     if (o.bril)
       glasses(
         g,
@@ -2498,6 +2545,7 @@ function bandages(g, o, R, wear, eyes, side, back) {
 }
 
 function kidSide(g, o, R, wear, eyes) {
+  if (o.mood && !R.head) R.head = { px: R.cx, py: o.neck, a: MOOD_TIP[o.mood] };
   if (wear.dress === 'verband') {
     bandages(g, o, R, wear, eyes, true, false);
     if (wear.lik) licked(g, o, R.cx + 4, o.headY, o.head, true);
@@ -2629,7 +2677,7 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
   hatOn(g, wear, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
   // face: two dot eyes (the far one a little smaller), rosy cheeks, a small smile
   // (her eyes shut in the hug)
-  const look = R.around ? 'shut' : R.think && eyes === 'open' ? 'up' : eyes;
+  const look = R.around ? 'shut' : eyes === 'open' ? (R.think ? 'up' : o.mood || eyes) : eyes;
   eyeAt(g, cx + 28, hy + 6, 5, look);
   if (wear.dress === 'piraat') patch(g, cx + 8, hy + 6, [cx - 22, hy - 14], [cx + 34, hy - 12]);
   else eyeAt(g, cx + 8, hy + 6, 4.3, look);
@@ -2640,7 +2688,12 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
     hmm(g, cx + 21, hy + 21, o.mouth);
     chinArm(g, sk, sk2, R.shN, R.elbowN, R.handN);
     if (boy) sleeve(g, sc, R.shN, R.elbowN);
-  } else smile(g, cx + 20, hy + 18, 0.35, Math.PI - 0.5, wear.baard ? '#4a2320' : o.mouth);
+  } else if (o.mood)
+    moody(g, o.mood, [cx + 8, hy + 6], [cx + 28, hy + 6], [cx + 20, hy + 21], wear.baard ? '#4a2320' : o.mouth, [
+      wear.dress !== 'piraat',
+      true
+    ]);
+  else smile(g, cx + 20, hy + 18, 0.35, Math.PI - 0.5, wear.baard ? '#4a2320' : o.mouth);
   if (wear.duik != null) goggles(g, o, cx, 'side', eyes, wear);
   else if (o.bril)
     glasses(g, [[cx + 28, hy + 6]], 7.5, 10, [
@@ -2818,8 +2871,17 @@ function kidFB(g, o, R, wear, eyes, back) {
   }
   // (dancing, her head goes along about her neck: `tip` before what belongs to it, `untip` after)
   const D = R.dance,
-    tip = () => D && danceTip(g, o, R),
-    untip = () => D && g.restore();
+    tilt = !D && !back && (o.mood === 'confused' ? -0.1 : o.mood === 'sad' ? 0.05 : 0),
+    tip = () => {
+      if (D) danceTip(g, o, R);
+      else if (tilt) {
+        g.save();
+        g.translate(cx, o.neck + (o.mood === 'sad' ? 3 : 0));
+        g.rotate(tilt);
+        g.translate(-cx, -o.neck);
+      }
+    },
+    untip = () => (D || tilt) && g.restore();
   if (D) legsApart(g, o, R, wear, back);
   // legs: the one that steps lifts its foot a little
   else
@@ -2941,7 +3003,7 @@ function kidFB(g, o, R, wear, eyes, back) {
   }
   if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
   hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
-  const look = R.think && eyes === 'open' ? 'up' : eyes;
+  const look = eyes === 'open' ? (R.think ? 'up' : o.mood || eyes) : eyes;
   if (wear.dress === 'piraat') patch(g, cx - 14, hy + 8, [cx - 34, hy - 10], [cx + 26, hy - 16]);
   else eyeAt(g, cx - 14, hy + 8, 5, look);
   eyeAt(g, cx + 14, hy + 8, 5, look);
@@ -2952,6 +3014,11 @@ function kidFB(g, o, R, wear, eyes, back) {
     hmm(g, cx + 2, hy + 20, o.mouth);
     chinArm(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, R.shR, R.elbowR, R.handR);
   } else if (R.cold) hmm(g, cx - 1, hy + 21, wear.baard ? '#4a2320' : o.mouth);
+  else if (o.mood)
+    moody(g, o.mood, [cx - 14, hy + 8], [cx + 14, hy + 8], [cx, hy + 21], wear.baard ? '#4a2320' : o.mouth, [
+      wear.dress !== 'piraat',
+      true
+    ]);
   else smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, wear.baard ? '#4a2320' : o.mouth);
   if (wear.duik != null) goggles(g, o, cx, 'front', eyes, wear);
   else if (o.bril)
@@ -3496,9 +3563,11 @@ function rolled(g, o, who, wear, eyes, k) {
 }
 
 /** draw a sister: who 'anna' | 'fenna'; f is the walk drawing (1..WALK) when pose is 'walk' */
-export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = NONE, eyes = 'open', look } = {}) {
+export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = NONE, eyes = 'open', look, mood } = {}) {
   if (wear?.dress === 'kerstpak') wear = { ...wear, head: 'kerstmuts' };
   if (wear?.verf) look = { ...(look || LOOKS[who]), verf: wear.verf };
+  // (`mood`: 'sad' or 'confused', from the front and the side; without it she is glad)
+  if (mood) look = { ...(look || LOOKS[who]), mood };
   if (wear?.dress === 'piraat') wear = { ...wear, head: 'piraathoed' };
   if (pose === 'mri' || pose === 'mriCoil')
     return scanPatient(g, dollOf(who, look), wear || NONE, eyes, pose === 'mriCoil');

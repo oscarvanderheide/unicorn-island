@@ -2159,22 +2159,25 @@ function makeFigure(name, spec0) {
   const tex = (view, i, ps = poseOf(i), eyes = fig.eyes, spread = fig.spread) => {
     // (a unicorn whose paper wings beat is drawn without her folded wing: `bare`, figures.js)
     const bare = !kid && spread && fig.spec && fig.spec.bare;
-    const key = kid ? `${view}|${ps}|${i}|${eyes}|${fig.masked ?? ''}` : `${view}|${i}${bare ? '|bare' : ''}`;
+    const key = kid
+      ? `${view}|${ps}|${i}|${eyes}|${fig.masked ?? ''}|${fig.mood ?? ''}`
+      : `${view}|${i}${bare ? '|bare' : ''}`;
     let t = cache.get(key);
     if (!t) {
       // (drawn when first shown: what it is made of is taken now, as she may change clothes or become her sister later)
-      const [w1, h1, kid1, wear1, dv] = [
+      const [w1, h1, kid1, wear1, dv, mood] = [
         w,
         h,
         kid,
         fig.masked != null ? { ...fig.wear, duik: fig.masked } : fig.wear,
-        (bare && bare[view]) || views[view] || views.side
+        (bare && bare[view]) || views[view] || views.side,
+        fig.mood
       ];
       t = lazyTex(() =>
         cutout(
           w1,
           h1,
-          kid1 ? c => drawKid(c, kid1, { view, pose: ps, f: i, wear: wear1, eyes }) : c => dv(c, i),
+          kid1 ? c => drawKid(c, kid1, { view, pose: ps, f: i, wear: wear1, eyes, mood }) : c => dv(c, i),
           PAPER,
           spec0.res || 1.25 // (`res`: sharper, for a drawing the camera comes close to: the hatching egg)
         )
@@ -2233,6 +2236,12 @@ function makeFigure(name, spec0) {
     mat.map = null;
     fig.setFrame(fig.frame);
     fig.warmUp(false);
+  };
+  /** how she feels: 'sad', 'confused', or null for glad (kids.js draws it). Her drawings with the other face are thrown away */
+  fig.feel = mood => {
+    if ((fig.mood ?? null) === (mood ?? null)) return;
+    fig.mood = mood ?? null;
+    fig.redress(fig.wear);
   };
   /** she becomes her sister (the two cards are not the same size): a new sheet of card and new drawings */
   fig.become = spec => {
@@ -2438,7 +2447,8 @@ tapTarget(
     if (playing || (hit && hit.point.y - (zus.y || 0) > zus.H * 0.5)) return;
     const { origin, direction } = ray.ray,
       k = ((girl.y || 0) - origin.y) / direction.y;
-    if (Math.hypot(origin.x + direction.x * k - girl.x, origin.z + direction.z * k - girl.z) > (hit ? 1.4 : 0.8)) return 'on';
+    if (Math.hypot(origin.x + direction.x * k - girl.x, origin.z + direction.z * k - girl.z) > (hit ? 1.4 : 0.8))
+      return 'on';
   },
   baseTaps,
   baseSpots
@@ -5794,6 +5804,8 @@ const aloneStep = () => !!gear.fair && ALONE.includes(gear.fair.step),
 function stepAlone() {
   if (!aloneStep()) aloneSays = null;
   const is = isAlone();
+  // (how she looks while she has lost them: read every frame, so it is right after a reload and a jump in the story book too)
+  girl.feel(aloneStep() ? set.mood?.() : null);
   // (out of the first parcel comes only one of them: the button for the other sister waits for the step after it)
   if (whoBtn && whoBtn.hidden !== (is || aloneStep())) whoBtn.hidden = is || aloneStep();
   if (is) {
@@ -9914,7 +9926,8 @@ function drawStage() {
       // fair six islands are in view, and what moves over there is small. Not in a film or a toy, nor right after a cut)
       const far = s !== set && drawn > allAwake && s.box3.distanceToPoint(HERE.set(girl.x, 0, girl.z)) > 20;
       s.root.matrixWorldAutoUpdate =
-        (s.root.visible || view.intersectsBox(wakeBox.copy(s.box3).expandByScalar(10))) && (!far || (drawn + i) % 3 === 0);
+        (s.root.visible || view.intersectsBox(wakeBox.copy(s.box3).expandByScalar(10))) &&
+        (!far || (drawn + i) % 3 === 0);
       // (a sunk island's figures are hidden by their inner group, so each keeps its own `visible`: risen, a thought
       // bubble that was not showing stays hidden, instead of standing at the world's middle, the village fountain)
       if (s.sunk || s.wasSunk) {
@@ -10521,6 +10534,7 @@ window.__p = {
       wear: girl.wear,
       pose: girl.poseOf(girl.frame),
       eyes: girl.eyes,
+      mood: girl.mood ?? null,
       warm: waiting(true),
       later: waiting(false),
       balloon: balloon.g.visible ? balloon.pos.toArray() : null,
