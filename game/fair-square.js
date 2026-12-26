@@ -28,7 +28,9 @@ const ROSE = '#e8798f',
   // blank card, a little on the blue side: the light here is yellow
   BLANK = '#f4f5fb',
   WOOD = '#cbb38f',
-  TAPE = '#8fc4d8',
+  // (the struts behind the blank guests: bare card too. The one coloured thing in the white street is the workshop's gate)
+  STRUT = '#dcdce4',
+  TAPE = '#c9ccd8',
   BALLS = [ROSE, SKY, GOLD, MINT, LILAC, ORANGE];
 const box = (x0, y0, x1, y1) => [
   [x0, y0],
@@ -177,7 +179,7 @@ export function square(S, fair) {
         bare.draw(g, rest);
         const { w: W, h: H } = spec,
           k = Math.max(W, H) / 250;
-        piece(g, WOOD, P([[W / 2 - 9 * k, H * 0.42], [W / 2 + 9 * k, H * 0.42], [W / 2 + 14 * k, H - 8], [W / 2 - 14 * k, H - 8]]), 0.8);
+        piece(g, STRUT, P([[W / 2 - 9 * k, H * 0.42], [W / 2 + 9 * k, H * 0.42], [W / 2 + 14 * k, H - 8], [W / 2 - 14 * k, H - 8]]), 0.8);
         piece(g, TAPE, LIMB(W / 2 - 24 * k, H * 0.45, W / 2 + 24 * k, H * 0.43, 8 * k), 0.4);
       }
     };
@@ -446,7 +448,7 @@ export function square(S, fair) {
       if (white && !fair.parts.staged) held = false;
       houses.step(dt);
       // the stage door
-      const open = fair.gate('stage') && !fair.parts.doorWaits;
+      const open = fair.gate('stage');
       swing += ((open ? 1 : 0) - swing) * Math.min(1, dt * 3);
       leaf.rotation.y = SKEW + 2.3 * swing;
       light.visible = swing > 0.25;

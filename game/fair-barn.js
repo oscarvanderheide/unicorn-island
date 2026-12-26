@@ -315,7 +315,8 @@ export function barn(S, fair, choose) {
   }
 
   /* ---- right: the rolls of coloured paper in their rack, close by the snapper's head: far enough forward that nothing hides them, the picture's buttons neither.
-     A tap: a length comes off, and that is what her sheet is of (fair-workshop.js). The one it is of now has its end hanging out. The scissors on the wall behind */
+     A tap: it flies up onto the wall, and that is what her sheet is of (fair-workshop.js); its own place is empty then. As long as she has none, they peep out one
+     after the other, each with the end of its paper out: nobody has to point at them. The scissors on the wall behind */
   const CELL = 0.76,
     RX = x1 - 0.12 - CELL * 2,
     RZ = 13.5,
@@ -323,7 +324,9 @@ export function barn(S, fair, choose) {
   for (let k = 0; k <= 3; k++) put(walls, box(-0.06, -0.035, CELL * 2 + 0.06, 0.035), BEAM, RX, LOW - 0.04 + k * CELL, RZ - 0.45, 0.55);
   for (const i of [0, 1, 2]) put(walls, box(-0.045, 0, 0.045, LOW + 3 * CELL), BEAM, RX + i * CELL, 0, RZ - 0.42, 0.5);
   put(walls, box(0, 0, CELL * 2, 3 * CELL), '#4a3550', RX, LOW, RZ - 0.44, 0.03);
-  let last = -1; // (the one she tapped)
+  let last = -1, // (the one she tapped)
+    eager = 0;
+  const WAVE = 3.4;
   const rolls = PAPERS.map((col, n) => {
     const g = new THREE.Group(),
       turn = new THREE.Group(),
@@ -339,7 +342,7 @@ export function barn(S, fair, choose) {
     g.position.set(RX + CELL * (i + 0.5), LOW + (k + 0.5) * CELL - 0.02, RZ - 0.1);
     g.userData.live = g.userData.tapWhenVisible = true;
     root.add(g);
-    const q = { col, turn, tongue, g, z: g.position.z, t: 9, out: 0 };
+    const q = { col, turn, tongue, g, z: g.position.z, t: 9, out: 0, here: 1 };
     S.tap(
       g,
       () => {
@@ -347,7 +350,8 @@ export function barn(S, fair, choose) {
         last = n;
         sfx.rustle(0.6);
         sfx.note([392, 440, 523, 587, 659, 784][n]);
-        choose(col);
+        // (taken: it flies off, and its place stays empty as long as her sheet is of it)
+        if (choose(col, [g.position.x, g.position.y, g.position.z + 0.2])) q.here = 0;
       },
       'papierrol' + n
     );
@@ -457,7 +461,8 @@ export function barn(S, fair, choose) {
   return {
     /** seen from the white street: blank */
     blank,
-    step(dt, time) {
+    /** wanted: she is here and has no paper yet */
+    step(dt, time, wanted) {
       const b = blank();
       for (const [g, w] of shown) {
         g.visible = !b;
@@ -470,15 +475,21 @@ export function barn(S, fair, choose) {
         q.g.position.y = q.y + Math.sin(q.hop * Math.PI) * 0.24;
         q.g.rotation.z = Math.sin(q.hop * 14) * 0.13 * q.hop;
       }
-      const now = fair.paper();
-      for (const q of rolls) {
+      const now = fair.chosen() ? fair.paper() : null;
+      eager = wanted ? eager + dt : 0;
+      if (wanted && Math.floor(eager / WAVE) !== Math.floor((eager - dt) / WAVE)) sfx.rustle(0.3);
+      for (const [n, q] of rolls.entries()) {
         // out with a flop, a wave, and wound up again: all but the end, on the one her sheet is of
         q.t = Math.min(9, q.t + dt);
         const pull = Math.max(0, Math.min(1, q.t / 0.45) - Math.max(0, Math.min(1, (q.t - 1.5) / 0.7))),
-          rest = q.col === now ? 0.32 : 0,
-          k = Math.max(pull, rest);
+          // (a wave through the rack: each a good way out, and back)
+          peep = wanted ? Math.sin(Math.max(0, Math.min(1, ((eager % WAVE) - 0.2 - n * 0.22) / 0.8)) * Math.PI) : 0,
+          k = Math.max(pull, peep * 0.75);
         q.out += (k - q.out) * Math.min(1, dt * 14);
-        q.g.position.z = q.z + 0.14 * q.out;
+        q.here += ((q.col === now ? 0 : 1) - q.here) * Math.min(1, dt * 9);
+        q.g.visible = !b && q.here > 0.06;
+        q.g.scale.setScalar(Math.max(0.05, q.here) * (1 + peep * 0.1));
+        q.g.position.z = q.z + 0.14 * q.out + 0.22 * peep;
         q.turn.rotation.z = -q.out * 5;
         q.tongue.visible = q.out > 0.02;
         q.tongue.scale.y = Math.max(0.02, q.out * (1 + 0.1 * Math.sin(q.t * 13) * Math.exp(-q.t * 1.6)));

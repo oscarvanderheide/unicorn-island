@@ -621,9 +621,7 @@ folding cake, the parrot's drums, the party train, the merry-go-round.
 | `gate-bell` | a big old bell on a post, warm bronze, rings out over the trees | 3 | 2 | N | she pulls the rope |
 | `hatch` | a wooden hatch slides open high up; shut | 0.4 | 2 | N | the eyes |
 | `eyes-blink` | two paper eyelids: "tk tk" | 0.2 | 3 | S | here, at the reveal, at the town hall's letter flap |
-| `tiny-door` | a tiny door at the foot of enormous ones creaks open | 0.9 | 1 | N | the way in |
-| `squeeze` | cloth in a hole that is too small, stuck, kicking, a peck, "plop" | 2.4 | 1 | N | she gets through |
-| `big-doors` | both enormous doors swing open, slow and grand, on wooden hinges | 3.5 | 1 | B | at the reveal |
+| `big-doors` | both enormous doors slide apart, slow and grand | 3.5 | 1 | B | after the bell |
 
 ### The white street
 

@@ -472,6 +472,8 @@ const SANDY = {
   kietel0: [0.42, [66, 44], [58, 30]],
   kietel1: [0.42, [60, 28], [66, 46]]
 };
+/** two sisters in each other's arms, standing (fair-fairy.js): how far she leans to her, and how far round her arm goes. 'omA': arms open */
+const ARMS = { omA: [0.05, 0], om1: [0.11, 1.52], om2: [0.16, 1.62] };
 /** the hug's drawings: how far she bends, how far she goes down on her knees, how far round her arm goes */
 const HUGS = { hugA: [0.1, 8, 0], hug1: [0.3, 8, 1.12], hug2: [0.36, 9, 1.2] };
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
@@ -784,6 +786,25 @@ function rig(o, view, pose, f) {
       } else {
         r.handN = [cx + 13 + A * 0.96, sh + A * 0.12];
         r.handF = [cx + 4 + A * 0.98, sh - A * 0.42];
+      }
+      r.at = { near: to(r.handN), far: to(r.handN) };
+    }
+    if (ARMS[pose]) {
+      const [bend, reach] = ARMS[pose],
+        px = cx - 2,
+        py = o.hem - 14,
+        c = Math.cos(bend),
+        n = Math.sin(bend),
+        to = ([u, v]) => [px + (u - px) * c - (v - py) * n, py + (u - px) * n + (v - py) * c];
+      r.hinge = { px, py, bend, dip: 0, to };
+      r.bent = true;
+      if (reach) {
+        r.elbowN = [cx + 13 + A * 0.68, sh + 5];
+        r.handN = [cx + 13 + A * reach, sh + 2];
+        r.around = true;
+      } else {
+        r.handN = [cx + 13 + A * 0.96, sh + A * 0.1];
+        r.handF = [cx + 4 + A * 0.98, sh - A * 0.3];
       }
       r.at = { near: to(r.handN), far: to(r.handN) };
     }

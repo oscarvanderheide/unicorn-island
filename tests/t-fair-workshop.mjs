@@ -126,6 +126,9 @@ export default async function (t) {
     await until(async () => (await me())[0] > 8, 4, 60);
     await t.sleep(500);
     await shot('0-in');
+    ok(!(await toy()).sheet, 'no paper lies ready');
+    await t.ev(`(__p.toyDo('werkplaats', 'choose', 4), true)`);
+    ok(await until(async () => (await toy()).sheet === 1, 8), 'a sheet');
     await touch(9.9, 0, 12.6);
     ok(await until(async () => (await toy()).wet, 8), 'through the yellow puddle: her shoes are wet');
     await t.sleep(700);
@@ -182,7 +185,7 @@ export default async function (t) {
       const had = (await toy()).prints;
       await walk([[18.5, 16.5]]);
       await t.sleep(900);
-      await touch(...ROLL(3));
+      await touch(...ROLL(2));
       ok(await until(async () => (await toy()).paper === '#434b82', 4), 'a tap on the dark blue roll: her paper is blue');
       ok((await toy()).prints >= had, 'and her prints are still on it');
       await t.sleep(1000);
@@ -190,7 +193,7 @@ export default async function (t) {
     }
     ok((await toy()).snap.calling, 'the snapper calls');
     ok(!(await toy()).ready, 'nothing curls up before it is cut');
-    await touch(13.7, 1.2, 12.9);
+    await touch(13.45, 2.02, 12.7);
     ok(await until(async () => (await toy()).snap.cut, 9), 'she jumps, and it is cut');
     await shot('5-snap');
     await until(async () => !(await js('__p.info()')).playing, 5);

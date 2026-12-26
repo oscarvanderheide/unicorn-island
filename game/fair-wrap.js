@@ -150,13 +150,13 @@ export function wrapping(S, fair) {
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
   const ends = []; // (the paper seen from its end)
   const roll = new THREE.Group(),
-    body = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.9, 24, 1, true), new THREE.MeshStandardMaterial({ map, roughness: 0.93 }));
+    body = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.7, 24, 1, true), new THREE.MeshStandardMaterial({ map, roughness: 0.93 }));
   body.castShadow = true;
   roll.add(body);
   for (const e of [-1, 1])
     for (const [q, c] of [[1, '#efe9dc'], [0.62, '#cbb892'], [0.5, '#efe9dc'], [0.2, '#8a7450']]) {
       const d = new THREE.Mesh(new THREE.CircleGeometry(q, 22), paper(c));
-      d.position.y = e * (0.45 + (1 - q) * 0.004);
+      d.position.y = e * (0.35 + (1 - q) * 0.004);
       d.rotation.x = (-e * Math.PI) / 2;
       if (c === '#efe9dc') ends.push(d);
       roll.add(d);

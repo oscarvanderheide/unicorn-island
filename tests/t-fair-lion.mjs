@@ -69,7 +69,7 @@ export default async function (t) {
   await shot('path');
   await t.go(`${base}/game/?test`);
   await ready();
-  await t.ev(`__p.story('The fair: through the tiny door, all white')`);
+  await t.ev(`__p.story('The fair: through the great doors, all white')`);
   await t.sleep(2500);
   await ready();
   ok(!(await lion()).seen, 'gone while the jungle has sunk away');

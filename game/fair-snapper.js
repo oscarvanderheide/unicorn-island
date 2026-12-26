@@ -1,6 +1,9 @@
 // The paper cutter in the fair's workshop: a wooden snapper. The paper comes down from a giant roll on the barn's back wall, runs through its open mouth and lies
 // on the floor as her sheet.
-//   a jump     a tap on it: she jumps onto the red cushion on its nose, down goes the jaw, SNAP, and the paper is through. It throws her off again
+//   a jump     a tap on the red cushion on its nose, and only there: she jumps onto it, down goes the jaw, SNAP, and the paper is through. It throws her off again
+//   a tickle   a tap anywhere else on him, or on the paper in his mouth: he shuts his eye, giggles, shakes, and out come some snippets. Nothing is cut
+//   the paper  nothing hangs there at first, only a bare tube on the wall. The roll she takes from the rack flies up onto it (`load`), grows as wide as the
+//              sheet, and the paper comes down from it into his mouth (`through()`), and from there out over the floor
 //   the cut    the first snap cuts the sheet loose (`cut()`). Whenever she likes: with one print on it, or full of stars
 //   and then   every next snap cuts a chain out of the end that hangs in its mouth: hearts, stars, fishes, each time another. It sways down and lies there
 //              a moment
@@ -114,9 +117,17 @@ export function snapper(S, { x0, x1, z0, free }) {
   const cushion = new THREE.Group();
   cushion.position.set(-LONG, 0.47, 0);
   const flat = r => disc(r, 16).map(([x, z]) => [x * 1.15, z]);
-  cushion.add(slab(flat(0.56), 0.1, 0.1, paper(RED), whiteEdge), slab(flat(0.46), 0.19, 0.09, paper('#e8786e'), whiteEdge));
+  // (good and thick: it is all a finger has to hit)
+  cushion.add(slab(flat(0.56), 0.17, 0.17, paper(RED), whiteEdge), slab(flat(0.46), 0.32, 0.15, paper('#e8786e'), whiteEdge));
   jaw.add(cushion);
-  const TOP = 0.47 + 0.19;
+  // (a finger's room round it, not to be seen: up and to the left, over the bare floor. Not over the paper, nor over the rest of him)
+  const room = new THREE.Mesh(
+    new THREE.ShapeGeometry(new THREE.Shape([[-0.95, -0.04], [0.62, -0.04], [0.62, 0.24], [-0.1, 0.3], [-0.1, 0.72], [-0.95, 0.72]].map(p => new THREE.Vector2(...p)))),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
+  );
+  room.position.z = THICK / 2 + 0.03;
+  cushion.add(room);
+  const TOP = 0.47 + 0.32;
 
   /* ---------------- the giant roll on the back wall, and the paper that comes down from it ---------------- */
   const R = 0.85,
@@ -128,9 +139,16 @@ export function snapper(S, { x0, x1, z0, free }) {
   store.rotation.z = Math.PI / 2;
   store.position.set((x0 + x1) / 2, YR, ZR);
   store.castShadow = store.receiveShadow = true;
-  const spin = new THREE.Group();
+  const spin = new THREE.Group(),
+    // (one like it: the next roll, on its way up there)
+    fly = store.clone(),
+    tube = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, WIDE, 18), paper('#b98f62'));
+  tube.rotation.z = Math.PI / 2;
+  tube.position.copy(store.position);
+  tube.castShadow = true;
+  fly.visible = false;
   spin.userData.live = spin.userData.walkIn = spin.userData.tapWhenVisible = true;
-  spin.add(store);
+  spin.add(store, tube, fly);
   for (const [x, s] of [[x0, -1], [x1, 1]]) {
     // (a red disc at each end, and the arm on the wall it hangs in)
     const end = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.2, R + 0.2, 0.14, 28), paper('#e8798f'));
@@ -176,6 +194,40 @@ export function snapper(S, { x0, x1, z0, free }) {
     ],
     whole = hang([...off, [z0 - 0.02, LIP * 0.5], [z0 + 0.1, 0.045]]),
     end = hang([...off, [Z + THICK / 2 + 0.1, LIP - 0.05]]);
+
+  let bare = true, // no paper on the wall
+    down = 0, // how far it has come down (0 .. 1: through his mouth)
+    flight = null; // { t, from, col, then }
+  const strips = [whole, end].map(m => [m, m.geometry.index.count / 6]),
+    dressed = col => {
+      store.material = [paper(col), store.material[1], store.material[2]];
+      whole.material = end.material = strip(col);
+    };
+  const stepPaper = dt => {
+    if (flight) {
+      // up from the rack in a bow, turning lengthwise, and out to its full width as it comes to its hooks
+      const q = flight,
+        k = Math.min(1, (q.t += dt / 0.95)),
+        e = ease(k),
+        wide = ease((k - 0.45) / 0.55);
+      fly.visible = true;
+      fly.position.set(lerp(q.from[0], store.position.x, e), lerp(q.from[1], YR, e) + Math.sin(k * Math.PI) * 0.9, lerp(q.from[2], ZR, e) + Math.sin(k * Math.PI) * 1.3);
+      fly.rotation.set(0, (1 - ease(k * 1.5)) * (Math.PI / 2), Math.PI / 2);
+      fly.scale.set(lerp(0.4, 1.01, wide), lerp(0.07, 1, wide), lerp(0.4, 1.01, wide));
+      if (k < 1) return;
+      flight = null;
+      fly.visible = false;
+      dressed(q.col);
+      sfx.thud(0.6);
+      bounce = 1;
+      if (bare) down = 0;
+      bare = false;
+      q.then();
+    } else if (!bare && down < 1) {
+      if (!down) sfx.page();
+      down = Math.min(1, down + dt / 0.45);
+    }
+  };
 
   /* ---------------- the chains it cuts ---------------- */
   const COLS = ['#ee8fb0', '#8fc3e0', '#f2c65c', '#a98bd8', '#8fcf7a'];
@@ -237,6 +289,8 @@ export function snapper(S, { x0, x1, z0, free }) {
   const snap = () => {
     sfx.thud(0.8);
     sfx.bonk(1, 0.6);
+    // (nothing in his mouth yet: he bites the air)
+    if (bare || down < 1) return void jumps++;
     sfx.page();
     const bits = [WHITE, '#efe6d4', WHITE];
     for (let i = 0; i < 4; i++) S.confetti(ox + lerp(x0, x1, (i + 0.5) / 4), LIP + 0.25, oz + z0, bits, 7, undefined, 2);
@@ -313,20 +367,48 @@ export function snapper(S, { x0, x1, z0, free }) {
     });
   };
   const jump = () => {
-    if (!free(jump)) return;
+    if (!it.visible || !free(jump)) return;
     S.walkThen(ox + NOSE + 0.1, oz + z0 + 0.55, () => free(null) && start(), 0.6);
   };
-  for (const g of [it, spin, whole, end]) S.tap(g, jump, 'happer');
+  let tickled = 0; // (runs from 1 to 0)
+  const tickle = () => {
+    if (!it.visible || tickled > 0.4) return;
+    tickled = 1;
+    sfx.giggle();
+  };
+  for (const g of [it, spin, whole, end]) S.tap(g, tickle, 'happer');
+  // (after him: what is tapped last counts for the cushion)
+  S.tap(cushion, jump, 'rodeknop');
+  // (only the finger itself, no near miss: a tap on the sheet or the floor close by is for the sheet or the floor)
+  for (const g of [it, spin, whole, end, cushion]) g.userData.exact = true;
+  cushion.userData.mobileTarget = true;
 
   return {
     jump,
     cut: () => cut,
-    parts: [it, spin, whole, end],
+    /** what cuts: the only part of it that answers from the pogo stick too */
+    parts: [cushion],
     /** the giant roll, and what hangs from it, is of this paper */
     paper(col) {
-      store.material = [paper(col), store.material[1], store.material[2]];
-      whole.material = end.material = strip(col);
+      dressed(col);
+      flight = null;
+      fly.visible = bare = false;
+      down = 1;
     },
+    /** nothing on the wall but the tube */
+    empty() {
+      flight = null;
+      fly.visible = false;
+      bare = true;
+      down = 0;
+    },
+    /** a roll flies up from `from` (the set's measure); `then`: it hangs there */
+    load(col, from, then) {
+      fly.material = [paper(col), store.material[1], store.material[2]];
+      flight = { t: 0, from, col, then };
+    },
+    /** the paper has come down and through his mouth */
+    through: () => !bare && down >= 1,
     /** a new sheet hangs in its mouth (or not: done) */
     reset(done) {
       cut = !!done;
@@ -335,12 +417,15 @@ export function snapper(S, { x0, x1, z0, free }) {
       if (chain) chain.g.visible = false;
       chain = null;
     },
-    state: () => ({ cut, jumps, open: +open.toFixed(3), calling: called, nose: nose().map(v => +v.toFixed(2)).concat(Z) }),
+    state: () => ({ cut, jumps, tickled: tickled > 0, open: +open.toFixed(3), calling: called, nose: nose().map(v => +v.toFixed(2)).concat(Z) }),
     /** calling: the sheet is ready for it. lying: the sheet is there. unseen: not from the white street */
     step(dt, time, calling, lying, unseen) {
       it.visible = spin.visible = !unseen;
-      whole.visible = !unseen && lying && !cut;
-      end.visible = !unseen && !(lying && !cut);
+      stepPaper(dt);
+      store.visible = !bare;
+      whole.visible = !unseen && !bare && lying && !cut;
+      end.visible = !unseen && !bare && !(lying && !cut);
+      for (const [m, n] of strips) m.geometry.setDrawRange(0, Math.ceil(down * n) * 6);
       const riding = S.playing() && girl.lift > 0.3 && Math.abs(girl.z - oz - Z) < 0.2;
       called = calling;
       if (!S.playing()) {
@@ -364,8 +449,18 @@ export function snapper(S, { x0, x1, z0, free }) {
       bounce *= Math.exp(-dt * 5);
       const q = Math.sin(time * 22) * bounce * 0.25;
       cushion.scale.set(1 - q * 0.3, 1 + q - (riding ? 0.25 : 0), 1 - q * 0.3);
-      jaw.rotation.z = -open;
-      lid.visible = open < 0.05 || (time * 0.23) % 1 < 0.03;
+      if (tickled > 0) {
+        const was = tickled;
+        tickled = Math.max(0, tickled - dt / 1.1);
+        if (was > 0.45 && tickled <= 0.45) {
+          sfx.pop();
+          S.confetti(ox + HX - 1.3, LIP + 0.35, oz + Z + 0.4, ['#ee8fb0', '#8fc3e0', '#f2c65c'], 6, undefined, 1.6);
+        }
+      }
+      // (tickled he opens wider, never further shut: it must not look like a bite)
+      const shake = Math.sin(Math.min(1, tickled * 1.6) * Math.PI * 0.5) * (tickled > 0 ? 1 : 0);
+      jaw.rotation.z = -open - shake * (0.05 + 0.025 * Math.sin(time * 34));
+      lid.visible = tickled > 0.3 || open < 0.05 || (time * 0.23) % 1 < 0.03;
       pupil.position.x = calling ? -0.22 : -0.2 + Math.sin(time * 0.5) * 0.03;
       if (chain) {
         const g = chain.g,

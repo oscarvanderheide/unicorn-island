@@ -1,12 +1,12 @@
-// Her face at the fair (fair.js `mood`): sad in the jungle, confused in the white fair, glad once both parcels are open.
+// Her face at the fair (fair.js `mood`): sad in the jungle, confused in the white fair, glad as soon as the parcels are there.
 // Every chapter opened from the story book, a still picture at a phone's size: node cdp.mjs tests/t-fair-mood.mjs
 // The drawings themselves on one sheet: tests/t-faces.mjs
 const O = [155.05, 53.53],
   WANT = [
     ['jungle', 'The fair: alone in the jungle', 'sad', [-11, 35.0]],
-    ['square', 'The fair: through the tiny door, all white', 'confused', [-3, 21.6]],
+    ['square', 'The fair: through the great doors, all white', 'confused', [-3, 21.6]],
     ['small', 'The fair: the roll is small, to the fairy', 'confused', null],
-    ['party', 'The fair: surprise, two parcels', 'confused', null],
+    ['party', 'The fair: surprise, two parcels', null, null],
     ['ribbon', 'The fair: together again, along the ribbon', null, null]
   ];
 export default async function (t) {
@@ -43,7 +43,7 @@ export default async function (t) {
     for (const i of [0, 1]) {
       for (let k = 0; k < 3; k++) await t.ev(`__p.toyDo('fee', 'tear', ${i})`);
       await t.sleep(250);
-      await is(i ? null : 'confused', i ? 'both out' : 'her sister out');
+      await is(null, i ? 'both out' : 'her sister out');
     }
     await t.sleep(700);
     await t.shot('tmp-shots/mood-both.png');

@@ -4,7 +4,7 @@
 //                                                       UP=1 a phone upright; FINGER=1 real touches instead of the mouse, each slipping a little
 const NAMES = {
     jungle: 'The fair: alone in the jungle',
-    square: 'The fair: through the tiny door, all white',
+    square: 'The fair: through the great doors, all white',
     asked: 'The fair: the fairy has asked, the stage door is open',
     paper: 'The fair: the paper is a roll, too big',
     small: 'The fair: the roll is small, to the fairy',
@@ -164,30 +164,68 @@ export default async function (t) {
       await t.sleep(1500);
       await shot('doors');
       await touch(-5.88, 1.9, 28.9);
-      ok(await until(async () => (await doors()).tiny, 20), 'the bell, the eyes, the tiny door');
-      await free();
-      await t.sleep(1500);
-      await shot('tiny');
-      await touch(-1.9, 0.45, 27);
-      for (let k = 1; process.env.EVERY && k < 40; k++) {
-        await t.sleep(+process.env.EVERY);
-        await shot('squeeze-' + k);
-      }
+      ok(await until(async () => (await doors()).open, 25), 'the bell, the eyes, the great doors');
       await reach('square', 25);
       await t.sleep(1500);
       await shot('white');
     },
     async square() {
-      await walk([[-4.8, 20.4]]);
-      await reach('asked', 18);
+      const fee = () => js(`__p.toy('fee')`),
+        quiet = async () => (await step()) === 'square' && !(await fee()).film && !(await fee()).here;
+      await shot('square-in');
+      // (nothing begins by itself: not where the sheet used to be, and not right before the covers)
+      // (COVER=0|1: straight to that one, without the wandering and the waiting)
+      const at = [[-4.4, 0.7, 10.4], [-1.6, 0.55, 10.4]],
+        only = process.env.COVER;
+      if (!only) {
+      await walk([[-3.1, 20.1], [-3, 14.6]]);
+      ok(await quiet(), 'halfway up the street: nobody, and nothing begins');
+      await shot('square-half');
+      await walk([[-3, 12]]);
+      ok(await quiet(), 'before the covers: nobody, and nothing begins');
+      await shot('square-covers');
+      ok(await until(async () => (await fee()).stirs.some(Boolean), 45), `one of them stirs (after ${(await fee()).alone})`);
+      await shot('square-stirs');
+      } else await walk([[-3, 13.4]]);
+      await touch(...at[+(only ?? 1)]);
+      ok(await until(async () => (await fee()).film === 'vraagt', 6), 'a tap on the cover: the film');
+      for (const s of [1.6, 3.5, 4.8]) {
+        await until(async () => (await fee()).t >= s, 8);
+        await shot('ask-t' + s);
+      }
+      for (const s of [0.5, 2.6, 4, 5.4, 9, 11.4, 12.7, 14.2, 17]) {
+        await until(async () => (await fee()).beat >= s, 12);
+        await shot('ask-' + String(s).padStart(4, '0'));
+      }
+      await reach('asked', 12);
       await free();
+      await t.sleep(3000);
       await shot('asked');
+      await walk([[-1.6, 17.6]]);
+      await t.sleep(1200);
+      await shot('asked-gate');
     },
     async asked() {
       const work = () => js(`__p.toy('werkplaats')`);
       // (by the workshop's gate, through its alley)
       await touch(3.4, 0.9, 17.2);
       ok(await until(async () => (await me())[0] > 8, 15), 'one tap in the gate, and she is in the workshop');
+      // no paper yet: she takes a roll from the rack (PAPER=0..5: which one)
+      await t.sleep(1300);
+      ok(!(await work()).sheet && !(await work()).paper, 'no paper lies ready');
+      await shot('no-paper');
+      await t.sleep(400);
+      await shot('no-paper-2');
+      const i = +(process.env.PAPER || 2);
+      await touch(20.76 + 0.76 * ((i % 2) + 0.5), 0.12 + 0.76 * (2.5 - (i >> 1)), 13.6);
+      ok(await until(async () => (await work()).paper, 4, 30), 'a tap on a roll');
+      await t.sleep(170);
+      await shot('roll-flies');
+      await until(async () => (await work()).sheet > 0.3, 8, 30);
+      await shot('roll-out');
+      ok(await until(async () => (await work()).sheet === 1, 8), 'and it comes out as her sheet');
+      await t.sleep(900);
+      await shot('sheet');
       // through the yellow puddle, over the sheet on her painted feet, a shake of the glitter, and the snapper cuts it off
       await touch(9.9, 0, 12.6);
       ok(await until(async () => (await work()).wet, 9), 'wet shoes');
@@ -204,17 +242,9 @@ export default async function (t) {
         await touch(18.4, 0, 15.9);
         ok(await until(async () => (await work()).glitter > 0, 9), 'glitter');
       }
-      // PAPER=0..5: her sheet of one of the coloured rolls in the rack (fair-barn.js)
-      if (process.env.PAPER) {
-        const i = +process.env.PAPER,
-          was = (await work()).paper;
-        await touch(20.76 + 0.76 * ((i % 2) + 0.5), 0.12 + 0.76 * (2.5 - (i >> 1)), 13.6);
-        ok(await until(async () => (await work()).paper !== was, 4), 'a tap on a roll: another paper');
-        await t.sleep(700);
-      }
       await shot('prints');
       ok(await until(async () => (await work()).snap.calling || (await work()).snap.cut, 60), 'the snapper asks for it');
-      if (!(await work()).snap.cut) await touch(13.7, 1.2, 12.9);
+      if (!(await work()).snap.cut) await touch(13.45, 2.02, 12.7);
       ok(await until(async () => (await work()).snap.cut, 9), 'cut');
       await free();
       console.log('     ', JSON.stringify(await work()));
@@ -242,9 +272,26 @@ export default async function (t) {
     },
     async small() {
       const fee = () => js(`__p.toy('fee')`);
-      // (the fairy waits just inside the stage door, and takes it by herself)
-      if (!(await fee()).film) await walk([[9.6, 16.9]], async () => !!(await fee()).film);
+      // (out through the stage door and the gate with it, to the fairy on the street)
+      ok(!(await fee()).film, 'nothing begins in the workshop');
+      await shot('carry');
+      // (as a child does it: a tap at the picture's left edge, where the door is, and again, till she is out)
+      for (let i = 1; i < 9 && (await me())[0] > 3; i++) {
+        const y = [70, 110, 90][i % 3];
+        console.log('     tap', i, 'on', await t.ev(`JSON.stringify(__p.tapPoint(28, ${y}))`), 'she is at', await me());
+        await t.click(28, y);
+        await t.sleep(1800);
+        await shot('carry-' + i);
+      }
+      await t.sleep(900);
+      await shot('carry-street');
+      ok(!(await fee()).film, `nor in the gate (she is at ${await me()})`);
+      await touch(-1.9, 0.5, 18.4);
       ok(await until(async () => (await fee()).film === 'krijgt', 10), 'the fairy takes it');
+      if (process.env.HAND) {
+        await t.sleep(700);
+        return shot('hand');
+      }
       for (let k = 1; k < 20 && (await fee()).film; k++) {
         await t.sleep(700);
         await shot('surprise-' + k);

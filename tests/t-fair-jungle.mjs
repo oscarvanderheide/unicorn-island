@@ -1,7 +1,7 @@
 // The fair's jungle and doors (docs/islands/regenboog-fair-plan.md, steps 2 to 6) by taps: along the path all alone, the parrot, the curtain of leaves, then the bell and
-// the little door: a picture at each moment she has to know what to do.   node cdp.mjs tests/t-fair-jungle.mjs     AT=doors starts at the doors, AT=open: the great doors open,
+// the great doors: a picture at each moment she has to know what to do.   node cdp.mjs tests/t-fair-jungle.mjs     AT=doors starts at the doors, AT=open: the great doors open,
 // AT=green taps in among the plants, AT=snake the snake, AT=lost only until the parrot is there, AT=leaves only the curtain of leaves,
-// AT=gate from the leaves on: they go apart, the bell, the eyes, she gets stuck and the great doors open,
+// AT=gate from the leaves on: they go apart, the bell, the eyes, the great doors open,
 // AT=grass past the parrot over the grass south of the path: he has to be seen all the same, up to the bell
 export default async function (t) {
   const fs = await import('node:fs');
@@ -216,25 +216,19 @@ export default async function (t) {
   ok(await until(async () => (await js(`__p.toy('kermisdeuren')`)).film > 0.5, 6), 'the bell rings');
   await shot('6-ring');
   for (const [s, n] of [
-    [4.6, '7-eyes'],
-    [7.2, '8-down'],
-    [13.6, '9-tiny']
+    [4.4, '7-eyes'],
+    [6.7, '8-down'],
+    [10.9, '9-clonk'],
+    [12.4, '10-part'],
+    [13.6, '10-part2'],
+    [15.4, '11-walk'],
+    [16.8, '11-walk2']
   ]) {
     await until(async () => {
       const f = (await js(`__p.toy('kermisdeuren')`)).film;
       return f > s || f < 0;
     });
     await shot(n);
-  }
-  await until(async () => (await js(`__p.toy('kermisdeuren')`)).film < 0);
-  await t.sleep(2500);
-  await shot('10-lit');
-  await tap(O[0] - 1.9, 0.45, O[1] + 27);
-  ok(await until(async () => (await js(`__p.toy('kermisdeuren')`)).through > 0, 6), 'she squeezes through');
-  await t.ev('__p.speed(0.7)');
-  for (const s of [1.8, 5.7, 7.4, 8.6, 9.4, 10.6, 13.4, 15, 15.9]) {
-    await until(async () => (await js(`__p.toy('kermisdeuren')`)).through >= s, 20);
-    await shot(`11-stuck${s}`);
   }
   await t.ev('__p.speed(3)');
   ok(await until(async () => (await js(`__p.toy('kermis')`)).step === 'square', 6), 'she is in');

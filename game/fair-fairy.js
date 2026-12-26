@@ -1,14 +1,17 @@
 // The fairy of the fair (docs/islands/regenboog-fair-plan.md, steps 7, 13 and 14).
-//   square   at first nobody: a hiccup behind the white sheet, two eyes over it, gone. Then she comes out and is very busy:
-//            she pulls a scrap of wrapping paper over a big lump under a white sheet; it pops off on the other side, she runs
-//            round and pulls again. Somebody comes: the sheet giggles, she jumps in front of it and looks innocent. A bubble:
-//            a big parcel. Then she runs to the stage door in the row of fronts and opens it with a hiccup of her wand
-//   small    she waits on the workshop's side of that door, both arms out. She takes the roll and hugs it (fair.parts.rollTaken),
-//            pushes the girl to the middle, two waves of the wand, black, eyes, and the surprise: a spark lights lamp after
-//            lamp and wakes the clock, colour, and all of them come with the parcels (docs/islands/regenboog-surprise.md)
+//   square   nobody. Two things stand under white covers left and right of the town hall's steps, like statues still to be
+//            unveiled: one has her sister's shape, the other the unicorn's. She wanders about; after half a minute one of them stirs,
+//            and now and then again. A tap on either: she takes hold of the cover, and only then the fairy comes, running, to stop
+//            her. She pulls the cover down, looks innocent, tries her own scrap of wrapping paper on it (much too small), and
+//            thinks of a big parcel. The workshop's gate stands open from then on: nobody points at it (fair-street.js)
+//   asked    she stays by the covers with her scrap. It pops off on the other side, she runs round and pulls again
+//   small    she stands out on the street with both arms out, where one sees her from the workshop's gate. The girl brings her the small
+//            roll; only then it goes on: she hugs it (fair.parts.rollTaken), both go to their places, two waves of the wand, black, eyes, and
+//            the surprise: a spark lights lamp after lamp and wakes the clock, colour, and all of them come with the parcels
+//            (docs/islands/regenboog-surprise.md)
 //   party    her sister and her unicorn, each wrapped up tight in the girl's own paper: you see who it is, and nothing of them
 //            sticks out (tests/t-fair-wrap.mjs measures that). Seen from close by. Any tap tears at
-//            the nearest one, and whoever is in it goes on by itself. Then the three of them in each other's arms, and one
+//            the nearest one, and whoever is in it goes on by itself. Then the hug, in turns, and one
 //            thought: the star. They ask her: she holds out her empty hands, no idea. Then the boat, and she has never known
 //            less about anything: hands behind her back, whistling, off on tiptoe, till a hiccup gives her away
 //   ribbon   she stays there, whistling, and says nothing. Nothing points the way: they look round by themselves
@@ -16,14 +19,14 @@
 // she then goes on knowing nothing; from the third tap on she leans towards the garden's gate for a moment, the only hint there is.
 // Everything is read from the step (fair.at()), so any of it looks right in a save opened there.
 import { E, S as SM, C, U, P, piece, ink, line, eye } from './cut.js';
-import { FIGS } from './figures.js';
+import { FIGS, babyPose } from './figures.js';
 import { THREE } from './kit.js';
 import { drawKid } from './kids.js';
 import { drawPrints, SAMPLE } from './paperworks.js';
 import { STAR } from './loststar.js';
 import { bubbleOver, bubbleOverTwo, thought, THOUGHTS } from './bubble.js';
 import { come, mine, run } from './sister.js';
-import { ARCH, SPOTS, LINES, PAPERS } from './fair.js';
+import { ARCH, COVERS, SPOTS, LINES } from './fair.js';
 import { darkness } from './fair-dark.js';
 
 const SCRAP = '#F6C445',
@@ -72,8 +75,9 @@ const POSES = {
   // hands behind her back, looking the other way: who, me?
   innocent: { l: [78, 186], r: [146, 186], back: true, look: [-5, -7], mouth: 'whistle' },
   scrap: { l: [44, 116], r: [150, 180], wand: 2.5, scrap: true, look: [-6, 0], mouth: 'sad' },
-  point: { l: [58, 158], r: [184, 146], wand: 1.5, scrap: true, look: [7, 0], mouth: 'smile' },
   arms: { l: [34, 112], r: [190, 112], look: [0, 0], mouth: 'laugh' },
+  // no further: both arms wide before what nobody may see
+  stop: { l: [30, 134], r: [194, 134], look: 'wide', mouth: 'o', open: true, legs: [-10, 10] },
   hug: { l: [150, 162], r: [172, 156], look: 'shut', mouth: 'smile', lean: 0.12, front: true },
   up: { l: [58, 172], r: [160, 88], wand: 0.15, look: [2, -5], mouth: 'smile' },
   swish: { l: [54, 160], r: [186, 158], wand: 1.8, look: [6, 3], mouth: 'o', lean: 0.08 },
@@ -285,71 +289,97 @@ export const FAIRY = { w: 300, h: 268, size: 1.05, frames: 2 * N, still: true, p
 /** the scrap by itself, while it lies over the lump or flies */
 export const LAP = { w: 90, h: 66, size: 0.5, frames: 1, thing: true, draw: g => drawScrap(g, 10, 10, 68, 46) };
 
-/** the big white sheet over something. Frames: still, and the two ways it wriggles */
-export const DOEK = {
-  w: 330,
-  h: 214,
-  size: 1.62,
-  frames: 3,
+/* ---------------- the two white covers ---------------- */
+const PAD = 26; // the room round a drawing for what lies over it
+/** a white cover over somebody who stands still: thin cloth, so you see at once who it is. In the measure of their own drawing `F`; `who(g)` draws them.
+ *    skirt   what hangs to the ground, from its lower left corner round to the lower right one; behind: what is behind it (a tail)
+ *    head    lies over it (and over a ponytail, `tail`), all of it one piece of cloth; `s`: how far that is pushed aside
+ *    folds   [from x, y, to x at the hem, how wide]; creases: lines on the head; foot: how low it hangs
+ *  Frames: still, the two ways it stirs, and the hem lifted on the right, so far that feet are to be seen */
+const cover = (F, who, { skirt, behind, head, tail, folds, creases, foot }) => ({
+  w: F.w + 2 * PAD,
+  h: F.h + PAD + 6,
+  size: (F.size * (F.h + PAD + 6)) / F.h,
+  frames: 4,
   still: true,
   thing: true,
   draw(g, f) {
-    const s = [0, -9, 9][f],
-      up = [0, 7, -6][f];
-    // two of them under it: a tall one, and a lower one with something sharp on its head
-    const shape = SM([
-      [14, 202],
-      [30, 120],
-      [44 + s, 40 - up],
-      [84 + s, 10 - up],
-      [128 + s, 34 - up],
-      [152, 92],
-      [178 - s, 78 + up],
-      [206 - s, 62 + up],
-      [226 - s, 34 + up],
-      [231 - s, 32 + up],
-      [246 - s, 68 + up],
-      [286 - s, 84 + up],
-      [306, 130],
-      [318, 202],
-      [290, 194],
-      [262, 206],
-      [230, 194],
-      [198, 206],
-      [166, 194],
-      [134, 206],
-      [102, 194],
-      [70, 206],
-      [42, 194]
-    ]);
-    piece(g, '#FBFAF7', shape);
-    if (!g.colour) return;
+    const s = [0, -5, 5, 0][f],
+      [x0, x1] = [skirt[0][0], skirt.at(-1)[0]],
+      // (the hem: soft waves, and as high as it is lifted)
+      hem = up =>
+        Array.from({ length: 13 }, (_, i) => {
+          const x = x1 + ((x0 - x1) * i) / 12,
+            k = Math.max(0, Math.min(1, ((x - x0) / (x1 - x0) - 0.36) / 0.24));
+          return [x + up * k * 8, foot + (i % 2 ? -7 : 3) - up * 42 * k * k * (3 - 2 * k)];
+        }),
+      shape = up => U(...behind, SM([...skirt, ...hem(up)])),
+      cloth = '#FFFFFF',
+      crease = (a, b) => {
+        line(g, 'rgba(104,112,168,.55)', 3.4, [a, b]);
+      };
     g.save();
-    g.beginPath();
-    shape(g);
-    g.clip();
-    // folds, falling from the two heads
-    for (const [x0, y0, x1, x2, w] of [
-      [70 + s, 60 - up, 48, 40, 12],
-      [100 + s, 56 - up, 96, 100, 9],
-      [122 + s, 70 - up, 136, 150, 13],
-      [200 - s, 98 + up, 188, 180, 11],
-      [232 - s, 84 + up, 232, 236, 9],
-      [262 - s, 104 + up, 276, 286, 12]
-    ])
-      ink(
-        g,
-        'rgba(128,132,168,.26)',
-        SM([
-          [x0, y0],
-          [x1 + w, 150],
-          [x2 + w, 212],
-          [x2 - w, 212],
-          [x1 - w * 0.2, 150]
-        ])
-      );
+    g.translate(PAD, PAD);
+    if (f === 3) {
+      piece(g, '#5d5674', shape(0), 0.4);
+      if (g.colour) {
+        g.save();
+        g.beginPath();
+        P([[x0, foot - 60], [x1 + 30, foot - 60], [x1 + 30, foot + 12], [x0, foot + 12]])(g);
+        g.clip();
+        who(g);
+        g.restore();
+      }
+    }
+    const low = shape(f === 3 ? 1 : 0);
+    piece(g, cloth, low);
+    if (g.colour) {
+      g.save();
+      g.beginPath();
+      low(g);
+      g.clip();
+      for (const [x, y, to, w] of folds)
+        ink(g, 'rgba(104,112,168,.42)', SM([[x, y], [(x + to) / 2 + w * 0.7, (y + foot) / 2], [to + w, foot + 10], [to - w, foot + 10], [(x + to) / 2 - w * 0.2, (y + foot) / 2]]));
+      g.restore();
+    }
+    g.translate(s, 0);
+    if (tail) piece(g, cloth, tail, 1.2);
+    piece(g, cloth, U(...head), 1.4);
+    if (g.colour) for (const [a, b] of creases) crease(a, b);
     g.restore();
   }
+});
+export const unicornCover = () =>
+  cover(FIGS.baby, g => FIGS.baby.draw(g, 0), {
+    skirt: [[26, 194], [30, 150], [36, 112], [56, 92], [98, 86], [140, 90], [172, 112], [184, 150], [190, 194]],
+    // (its tail)
+    behind: [SM([[64, 152], [34, 176], [10, 176], [0, 150], [4, 122], [22, 98], [46, 90], [66, 104]])],
+    // the head, the ear, and the horn: a cone of its own
+    head: [
+      SM([[150, 44], [178, 42], [201, 58], [210, 81], [225, 99], [225, 122], [208, 137], [178, 142], [144, 140], [116, 128], [102, 106], [103, 75], [122, 52]]),
+      SM([[122, 66], [128, 32], [141, 12], [156, 32], [164, 62]]),
+      P([[152, 60], [176, -12], [187, -12], [196, 62]])
+    ],
+    folds: [[50, 112, 42, 8], [78, 104, 74, 9], [104, 118, 106, 9], [136, 138, 138, 8], [164, 138, 170, 8]],
+    creases: [[[181, 0], [178, 40]], [[141, 28], [142, 52]], [[118, 84], [134, 100]], [[200, 122], [184, 128]]],
+    foot: 194
+  });
+export const sisterCover = who => {
+  const F = FIGS[who],
+    d = who === 'anna' ? 3 : 0,
+    tail = who === 'anna' ? 122 : 142,
+    foot = F.h - 5;
+  return cover(F, g => drawKid(g, who, { view: 'front', pose: 'stand', f: 0, wear: {} }), {
+    // her shoulders and her arms, and wide to the ground
+    skirt: [[40, foot], [44, foot - 46], [54, 170], [70, 134 + d], [100, 126 + d], [130, 134 + d], [146, 170], [156, foot - 46], [160, foot]],
+    behind: [],
+    // her round head, and behind it her ponytail
+    head: [SM([[100, 28 + d], [131, 33 + d], [152, 58 + d], [156, 92 + d], [146, 122 + d], [122, 140 + d], [78, 140 + d], [54, 122 + d], [45, 92 + d], [49, 58 + d], [69, 33 + d]])],
+    tail: SM([[84, 44], [60, 30], [34, 38], [16, 66], [14, tail - 26], [0, tail + 6], [22, tail + 14], [42, tail + 2], [46, tail - 34], [62, 76]]),
+    folds: [[70, 150, 58, 8], [92, 146, 88, 9], [114, 148, 116, 9], [136, 156, 144, 8]],
+    creases: [[[42, 50], [28, 70]], [[32, tail - 34], [18, tail - 4]], [[112, 40 + d], [128, 54 + d]], [[126, 126 + d], [140, 112 + d]]],
+    foot
+  });
 };
 
 /** her thought in the white fair, cream on cream: the same cloud with a lilac rim round it */
@@ -420,7 +450,6 @@ export const PARCEL = {
  *    band    the ribbon round the middle, over the part it is on: [part, shape]; bow: where it is tied, and how large
  *    ties    small bows, round a ponytail or a tail
  *    hole    where a face looks out after the first tear; rim: the ragged edge after the second, from the left to the right */
-const PAD = 26;
 const bundle = (F, who, { parts, band, bow, ties, hole, rim }, list, base = '#FBF8F0') => ({
   w: F.w + 2 * PAD,
   h: F.h + PAD + 6,
@@ -574,48 +603,36 @@ export function fairy(S, fair) {
   const { girl, sfx } = S,
     me = {},
     [sx, sz] = SPOTS.parcels,
-    [dx, dz] = SPOTS.stage,
     [ax, az, ar] = ARCH.work,
     W = (x, z) => S.at([x, z]);
-  // where she stands: beside the lump, before the workshop's gate pointing into it, behind the stage door with open arms (where
-  // she who comes with the roll sees her), right of the parcels
+  // where she stands: out on the street where she who comes out of the workshop's gate with the roll sees her; right of the parcels
   const AT = {
-    left: [sx - 1.75, sz + 0.1],
-    right: [sx + 1.75, sz + 0.1],
-    door: [ax - 1.1, az + 0.75],
-    wait: [dx + 2.1, dz - 0.1],
+    wait: [-1.9, 18.4],
     party: [sx + 2.75, sz + 0.1],
     // (where she tiptoes to when they ask her about the boat; and where she stays after that: in sight between the zebra and the
     // man on stilts, not on the way to either gate)
     aside: [sx + 3.35, sz + 0.1],
     after: [0.35, 18.5]
   };
-  // from the street to the workshop: straight through the arch of the gate, along the alley, and through the stage door, which
-  // stands askew. Each a step before it, a step past it
-  const WAY = [
-      [ax + Math.sin(ar) * 0.9, az + Math.cos(ar) * 0.9],
-      [ax - Math.sin(ar) * 0.7, az - Math.cos(ar) * 0.7],
-      [dx - 0.8, dz + 0.74],
-      [dx + 0.66, dz - 0.61]
-    ],
-    /** 0 on the street, 1 in the alley, 2 in the workshop */
-    part = ([x, z]) => (x > dx ? 2 : (x - ax) * Math.sin(ar) + (z - az) * Math.cos(ar) < 0 && x > ax - 0.9 && z > az - 1.6 ? 1 : 0),
-    /** the way from one spot to another, through gate and door if they lie between them */
-    via = (a, b) => {
-      const [p, q] = [part(a), part(b)];
-      return [...(p < q ? WAY.slice(p * 2, q * 2) : WAY.slice(q * 2, p * 2).reverse()).map(w => w.slice()), b.slice()];
-    };
   // where the girl stands by the parcels, and how much of the square is in the picture when only the four of them are
   const spot = [sx - 2.75, sz + 0.5],
     CLOSE = 6.5;
   const f = S.figure('fee', FAIRY),
-    doek = S.figure('laken', DOEK),
+    covers = COVERS.map(([x, z], i) => {
+      const q = S.figure('laken-' + i, i ? unicornCover() : sisterCover(S.sister()));
+      [q.x, q.z] = W(x, z);
+      // (they look at each other)
+      q.face = i ? -1 : 1;
+      q.reach = 0.02;
+      q.stir = 0;
+      q.held = false;
+      return q;
+    }),
     lap = S.figure('lapje', LAP);
   f.turns = 0.6;
-  doek.reach = 0.02;
-  [doek.x, doek.z] = W(sx, sz);
   lap.g.visible = false;
-  // (what stands under the sheet, and then in the parcels, is in her way; gone when they are out)
+  // (what stands under the covers is in her way, and then what is in the parcels; gone when they are out)
+  const hidden = COVERS.map(([x, z], i) => S.solid({ x, z, r: i ? 0.55 : 0.45 }));
   const lumps = [-GAP, GAP].map(d => S.solid({ x: sx + d, z: sz, r: 0.7 }));
   const wants = bubbleOver(S, 'gedachte-pakje', PARCEL, 0, 1.35),
     both = bubbleOverTwo(S, 'gedachte-ster-samen', STAR, 0, 1.3),
@@ -644,13 +661,14 @@ export function fairy(S, fair) {
     const g = rollDrawn.getContext('2d');
     g.fillStyle = fair.paper();
     g.fillRect(0, 0, 512, 512);
-    for (const m of ends) m.color.set(fair.paper() === PAPERS[0] ? '#efe9dc' : fair.paper());
+    for (const m of ends) m.color.set(fair.paper());
     drawPrints(g, ownPrints(), 0, 0, 512, 512, 640);
     rollMap.needsUpdate = true;
   };
   {
-    const R = 0.18,
-      LONG = 1.06,
+    // (as large as in the girl's arms: fair-workshop.js)
+    const R = 0.12,
+      LONG = 0.7,
       geo = new THREE.CylinderGeometry(R, R, LONG, 26, 1, true),
       uv = geo.attributes.uv;
         const body = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: rollMap, roughness: 0.93 }));
@@ -669,7 +687,7 @@ export function fairy(S, fair) {
     arm.visible = false;
     S.root.add(arm);
   }
-  /** `at`: 'her' (still in the girl's arms), 'fee' (in the fairy's), 'floor' (before the fairy's feet), 'up' (over the sheet) */
+  /** `at`: 'her' (still in the girl's arms), 'fee' (in the fairy's), 'floor' (before the fairy's feet), 'up' (away over the street, to the covers) */
   const spotOf = at => {
     const [ox, oz] = W(0, 0);
     if (at === 'her') {
@@ -677,8 +695,8 @@ export function fairy(S, fair) {
       return [h.x - ox, h.y + 0.06, h.z - oz + 0.14, 0.12];
     }
     if (at === 'fee') return [f.x - ox + f.face * 0.1, f.g.position.y + 0.44, f.z - oz + 0.2, 0.1 * f.face];
-    if (at === 'floor') return [sx + 3.3, 0.2, sz + 0.9, 0];
-    return [sx, 2.9, sz + 0.2, 0.5];
+    if (at === 'floor') return [sx + 3.3, 0.13, sz + 0.9, 0];
+    return [sx + 0.2, 3.5, sz - 3.4, 0.5];
   };
   /** the roll on its way from one place to another, `k` 0 .. 1, in a bow `high` up */
   const rollTo = (a, b, k, high = 0.35, turns = 0) => {
@@ -704,6 +722,7 @@ export function fairy(S, fair) {
     film = null,
     busy = null,
     idle = 0,
+    gone = false,
     seen = null,
     puff = 0,
     stride = 0,
@@ -749,15 +768,18 @@ export function fairy(S, fair) {
     S.confetti(f.x + f.face * 0.35, f.y + 1.1, f.z + 0.1, PARTY, Math.round(12 * big), undefined, 1.8);
   };
 
-  /* ---- the lump: she pulls, it pops off on the other side, she runs round it, and pulls there ---- */
+  /* ---- her scrap on the covers: she pulls it over one, it pops off and flies over to the other, she runs round behind them, and pulls there ---- */
+  const POST = 1.3, // how far beside a cover she stands, and where the scrap comes down
+    DOWN_AT = 1.55,
+    outer = (s, d) => [COVERS[s < 0 ? 0 : 1][0] + s * d, COVERS[0][1]],
+    heard = () => S.audible(f.x, f.z, 8);
   let side = -1,
     pt = 0,
     way = null;
   const work = dt => {
-    const c = W(sx, sz);
     pt += dt;
     if (way) {
-      if (walk(f, way, 2.5, dt)) {
+      if (walk(f, way, 2.8, dt)) {
         way = null;
         side = -side;
         // (it turned once round in the air)
@@ -768,89 +790,78 @@ export function fairy(S, fair) {
       return;
     }
     lap.g.visible = true;
-    const x0 = c[0] + side * 1.0;
+    const [x0, z0] = W(...outer(side, 0.5)),
+      [x1] = W(...outer(-side, DOWN_AT));
     if (pt < 2.1) {
       // (pulled over it from her side; it creeps, and it is never enough)
       const k = Math.floor(pt / 0.3) % 2;
-      place(side < 0 ? AT.left : AT.right, -side);
+      place(outer(side, POST), -side);
       pose(k ? 'strain' : 'pull');
-      // (from where it came down she pulls it up against the lump again)
+      // (from where it came down she pulls it up against the cover again)
       const near = pt < 0.45 ? 1 - Math.exp(-dt * 9) : 1;
       lap.x += (x0 + side * (k ? 0.1 : 0) - lap.x) * near;
-      lap.z += (c[1] + 0.12 - lap.z) * near;
+      lap.z += (z0 + 0.12 - lap.z) * near;
       lap.y += (0.62 + (k ? 0.02 : 0) - lap.y) * near;
       lap.floatY = lap.y;
       lap.lean += (side * (0.5 + 0.1 * k) - lap.lean) * near;
-      if (pt - dt < 0.02 || (k && Math.floor((pt - dt) / 0.3) % 2 === 0)) S.audible(f.x, f.z, 7) && sfx.rustle(0.4);
-    } else if (pt < 2.75) {
-      const u = (pt - 2.1) / 0.65;
+      if (pt - dt < 0.02 || (k && Math.floor((pt - dt) / 0.3) % 2 === 0)) heard() && sfx.rustle(0.4);
+    } else if (pt < 3.0) {
+      const u = (pt - 2.1) / 0.9;
       if (pt - dt < 2.1) {
-        sfx.boing();
+        if (heard()) sfx.boing();
         f.hopV = 1.2;
       }
       pose('oops');
-      lap.x = x0 + (c[0] - side * 2.0 - x0) * u;
-      lap.floatY = lap.y = 0.65 * (1 - u) + 1.5 * Math.sin(u * Math.PI) + 0.02;
+      lap.x = x0 + (x1 - x0) * u;
+      lap.floatY = lap.y = 0.65 * (1 - u) + 2.1 * Math.sin(u * Math.PI) + 0.02;
       lap.lean = side * 0.5 - side * u * 6.8;
-    } else if (pt < 4.0) {
-      pose(pt < 3.3 ? 'oops' : 'boots');
-      if (pt - dt < 3.3 && pt >= 3.3) hiccup();
-    } else way = [[sx + side * 1.75, sz - 0.75], [sx - side * 1.75, sz - 0.75], side < 0 ? AT.right.slice() : AT.left.slice()];
+    } else if (pt < 4.3) {
+      pose(pt < 3.6 ? 'oops' : 'boots');
+      if (pt - dt < 3.6 && pt >= 3.6 && heard()) hiccup();
+    } else way = behind(side, -side);
   };
+  /** from beside one cover, `a`, round behind both to beside the other, `b` */
+  const behind = (a, b) => [outer(a, 1.0), outer(b, 1.0)].map(([x, z]) => [x, z - 0.72]).concat([outer(b, POST)]);
 
-  /* ---- she who comes in sees nobody. Then a hiccup from behind the sheet; two eyes over it, and gone again; and only then the
-     fairy, who has far too much to do to notice anybody, until she does ---- */
-  const HIDE = 0.62;
-  let shy = 0,
-    stare = 0,
+  let stare = 0,
     stared = 0;
-  /** one step of it, till she comes out */
-  const hides = dt => {
-    const was = shy;
-    if (!S.playing() && girl.z < W(0, LINES.wall.z - 0.6)[1]) shy += dt;
-    const at = s => was < s && shy >= s;
-    lap.g.visible = false;
-    // (between the two lumps, where the sheet is lowest)
-    [f.x, f.z] = W(sx + 0.1, sz - 0.4);
-    f.lean = 0;
-    f.face = Math.sign(girl.x - f.x) || 1;
-    if (at(3.2)) {
-      sfx.squeak();
-      S.confetti(f.x, 1.5, f.z + 0.1, PARTY, 9, undefined, 1.8);
-    }
-    const up = shy < 4.6 ? 0 : shy < 5.4 ? (shy - 4.6) / 0.8 : shy < 7.4 ? 1 : shy < 7.55 ? 1 - (shy - 7.4) / 0.15 : 0;
-    if (at(7.4)) sfx.squeak();
-    if (at(8.3)) {
-      wriggle = 0.6;
-      sfx.giggle();
-    }
-    pose(shy < 6.6 ? 'stand' : 'oops');
-    if (shy > 5.6 && shy < 6.6) f.face = shy < 6.1 ? -1 : 1;
-    f.floatY = f.y = -HIDE + up * 1.02;
-    if (shy < 9.4) return;
-    f.floatY = undefined;
-    f.y = 0;
-    // (round the side away from the girl she comes, with her scrap: work() turns `side` over when she is there)
-    side = girl.x < f.x ? -1 : 1;
-    way = [[sx - side * 1.75, sz - 0.75], side < 0 ? AT.right.slice() : AT.left.slice()];
-    lap.x = W(sx - side, 0)[0];
-    lap.z = W(0, sz + 0.12)[1];
-    lap.floatY = lap.y = 0.62;
-    lap.lean = -side * (Math.PI * 2 + 0.5);
-  };
   /** somebody is looking: she stops in the middle of it, stares, and goes on as if nothing had happened */
   const caught = dt => {
     stared -= dt;
     if (stare <= 0) {
-      if (stared > 0 || way || pt > 2 || !near(...W(sx, sz), 5.4) || !girl.walking) return false;
+      if (stared > 0 || way || pt > 2 || !near(f.x, f.z, 5) || !girl.walking) return false;
       stare = 1.7;
       sfx.whistle(0.7);
     }
     stare -= dt;
     f.face = Math.sign(girl.x - f.x) || 1;
     pose(stare > 0.9 ? 'oops' : 'innocent');
-    if (stare <= 0) stared = 5;
+    if (stare <= 0) {
+      stared = 5;
+      f.face = -side;
+    }
     return true;
+  };
+
+  /* ---- she who comes in sees nobody. She wanders about; if she has not touched a cover after half a minute one of them stirs, a little,
+     where she sees it, and now and then again ---- */
+  const QUIET = 30;
+  let alone = 0,
+    turn = 1;
+  const stirs = dt => {
+    if (S.playing() || girl.z > W(0, LINES.wall.z - 0.6)[1]) return;
+    alone += dt;
+    if (alone < QUIET) return;
+    const seen = i => {
+      const [x, y] = S.onScreen(covers[i].x, 0.6, covers[i].z) || [-1, -1];
+      return x > 40 && y > 20 && x < innerWidth - 40 && y < innerHeight - 20;
+    };
+    const i = [turn, 1 - turn].find(seen);
+    if (i === undefined) return;
+    covers[i].stir = 0.55;
+    if (S.audible(covers[i].x, covers[i].z, 9)) sfx.rustle(0.3);
+    turn = 1 - i;
+    alone = QUIET - 8 - Math.random() * 5;
   };
 
   /* ---- films ---- */
@@ -895,15 +906,26 @@ export function fairy(S, fair) {
       if (z) {
         z.poseName = null;
         z.lean = 0;
+        z.with = undefined;
       }
       girl.poseName = null;
       girl.lean = 0;
       f.lean = 0;
+      letBaby();
+      girl.with = undefined;
+      heart.visible = false;
+      heartT = -1;
       both.hide();
       boat.hide();
     }
+    if (film?.name === 'vraagt') {
+      girl.poseName = null;
+      girl.lean = 0;
+      f.lean = 0;
+      for (const q of covers) q.held = false;
+      wants.hide();
+    }
     film = null;
-    fair.parts.doorWaits = false;
     if (!fair.past('party')) fair.parts.rollTaken = false;
     arm.visible = false;
     girl.walking = false;
@@ -929,106 +951,163 @@ export function fairy(S, fair) {
     who.view = 'side';
     who.face = Math.sign(x - who.x) || 1;
   };
-  let wriggle = 0;
 
-  /* the asking: the sheet giggles, she jumps in front of it; a big parcel; and off to the stage door */
-  const ask = () => {
+  /* the asking. She takes hold of the cover and lifts it, feet are to be seen, and there the fairy comes running: no! She pulls it down, all
+     innocence; tries her scrap on it; it pops off. A big parcel, that is what it should be. `i`: which cover it was */
+  const ask = (i = 0) => {
     if (fair.at() !== 'square') return;
-    let run1 = null,
-      beside = [];
+    const c = covers[i],
+      [cx, cz] = COVERS[i],
+      // (the girl on the side of the steps, between the two; `d` is where the cover is from her)
+      d = i ? 1 : -1,
+      hers = W(cx - d * 1.12, cz + 0.42),
+      back = W(cx - d * 1.8, cz + 0.5),
+      guard = [cx - d * 0.95, cz + 0.4],
+      over = W(cx - d * 0.45, cz + 0.12),
+      off = W(cx + d * DOWN_AT, cz + 0.12);
+    let run1 = null;
     play('vraagt', (t, dt) => {
-      if (t < 12.4) {
-        frame(8.6, 0.75);
-        lookAt(sx + 0.2, sz + 0.5);
+      frame(t < 2.6 ? 7.2 : 8.2, 0.8);
+      lookAt((COVERS[0][0] + COVERS[1][0]) / 2 + d * 0.5, cz + 0.4);
+      const k = 1 - Math.exp(-dt * 7);
+      if (t < 2.8) {
+        // (right beside it, and she looks at it for a breath)
+        girl.x += (hers[0] - girl.x) * k;
+        girl.z += (hers[1] - girl.z) * k;
+        faceTo(girl, c.x);
       }
-      once(0, () => {
-        // (caught behind the sheet: out she comes, round it)
-        const hid = shy < 9.4;
-        if (hid) {
-          shy = 9.4;
-          f.floatY = undefined;
-          f.y = 0;
-          side = girl.x < f.x ? 1 : -1;
-        }
-        stare = 0;
-        faceTo(girl, doek.x);
-        // (the door is open from `asked` on; to see it open, it waits for her wand)
-        fair.parts.doorWaits = true;
-        lap.g.visible = false;
-        wriggle = 1.3;
-        sfx.giggle();
-        way = null;
-        pose('oops');
-        run1 = [...(hid ? [[sx + side * 1.75, sz - 0.75]] : []), [sx + side * 1.75, sz + 0.75], [sx + 0.45, sz + 0.75]];
-        // (the girl steps beside the sheet: the three of them side by side, all of each in the picture)
-        const x = girl.x - W(0, 0)[0];
-        beside = [...(x > sx - 1.9 ? [[Math.min(x, sx + 1.4), sz + 1.5], [sx - 1.6, sz + 1.5]] : []), [sx - 2.1, sz + 0.95]];
+      once(0.7, () => {
+        c.stir = 0.5;
+        sfx.rustle(0.4);
       });
-      if (beside.length && t > 0.15 && walk(girl, beside, 3, dt)) {
-        girl.walking = false;
-        faceTo(girl, f.x);
+      // both hands on it...
+      once(1.7, () => (girl.poseName = 'hold'));
+      if (t > 1.7 && t < 5) girl.lean += ((film.b ? 0 : -d * 0.13) - girl.lean) * k;
+      // ...and up it goes
+      once(2.7, () => {
+        c.held = true;
+        sfx.rustle(1);
+      });
+      once(3.9, () => {
+        // (somebody, far away; and there she is, from the side of the workshop)
+        sfx.squeak();
+        film.here = true;
+        place([ax - 0.8, az - 0.6], -1);
+        run1 = [...(i ? [[cx + 1.1, cz + 1.0]] : [[-0.5, cz + 1.4], [cx + 1.4, cz + 1.05]]), guard.slice()];
+      });
+      if (!run1) return;
+      if (!film.b) {
+        if (!walk(f, run1, 6.2, dt)) return;
+        film.b = t;
+        // no! Down with it, and the girl a step back
+        c.held = false;
+        c.stir = 0.3;
+        girl.poseName = null;
+        girl.hopV = 1.9;
+        f.hopV = 2;
+        sfx.squeak();
+        sfx.thud(0.4);
+        S.confetti(f.x, 0.15, f.z + 0.2, ['#fbf8f0', '#e6e4ec'], 14, undefined, 1.4);
       }
-      if (t > 1 && t < 7.2 && run1.length) {
-        if (walk(f, run1, 4.6, dt)) f.hopV = 1.6;
-      } else if (t > 1 && t < 7.2) {
+      const u = t - film.b,
+        beat = (at, fn) => {
+          const key = 'u' + at;
+          if (u >= at && !film.done.has(key)) {
+            film.done.add(key);
+            fn();
+          }
+        };
+      if (u < 1.2) {
+        girl.x += (back[0] - girl.x) * k;
+        girl.z += (back[1] - girl.z) * k;
+        girl.lean += (0 - girl.lean) * k;
+        faceTo(girl, c.x);
+      }
+      beat(0, () => {
+        faceTo(f, girl.x);
+        pose('stop');
+      });
+      // (she shakes all of herself: no, no, no)
+      f.lean = u > 0.7 && u < 2 ? Math.sin((u - 0.7) * 14.5) * 0.12 : u < 9.6 ? 0 : f.lean;
+      // whoever is under it giggles, right behind her back
+      beat(2.4, () => {
+        c.stir = 0.8;
+        sfx.giggle();
+      });
+      beat(3.0, () => pose('oops'));
+      beat(3.5, () => {
+        faceTo(f, c.x);
+        pose('hush');
+      });
+      // who, me? There is nothing here
+      beat(4.7, () => {
         faceTo(f, girl.x);
         pose('innocent');
-      }
-      once(2.3, () => sfx.whistle(0.7));
-      // (and then nobody knows what to say. A smile that is a little too wide; a stiff little wave; and a hiccup)
-      if (t > 4.8 && t < 5.7) pose(Math.floor(t / 0.22) % 2 ? 'up' : 'stand');
-      if (t > 6.3 && t < 7.2) pose('oops');
-      once(6.3, () => hiccup(1.3));
-      once(3.3, () => {
-        // (and there it goes again, behind her back)
-        wriggle = 0.6;
-        sfx.giggle();
+        sfx.whistle(0.7);
       });
-      // (look, this is all she has. And only when that has been seen: what she would like)
-      once(7.2, () => {
+      if (u > 6.4 && u < 7.3) pose(Math.floor(u / 0.22) % 2 ? 'up' : 'stand');
+      beat(7.5, () => {
+        pose('oops');
+        hiccup(1.3);
+      });
+      // look, this is all she has
+      beat(8.4, () => pose('scrap'));
+      // (and it goes over it like this...)
+      beat(9.9, () => {
+        faceTo(f, c.x);
+        lap.g.visible = true;
+        [lap.x, lap.z] = [f.x, f.z + 0.1];
+        lap.floatY = lap.y = 0.6;
+        lap.lean = 0;
+      });
+      if (u > 9.9 && u < 12.2) {
+        const n = Math.floor(u / 0.3) % 2;
+        pose(n ? 'strain' : 'pull');
+        lap.x += (over[0] - d * (n ? 0.08 : 0) - lap.x) * k;
+        lap.z += (over[1] - lap.z) * k;
+        lap.floatY = lap.y += (0.64 - lap.y) * k;
+        lap.lean += (-d * (0.5 + 0.1 * n) - lap.lean) * k;
+        if (n && Math.floor((u - dt) / 0.3) % 2 === 0) sfx.rustle(0.4);
+      }
+      beat(12.2, () => {
+        sfx.boing();
+        f.hopV = 1.2;
+        pose('oops');
+      });
+      if (u > 12.2) {
+        const q = Math.min(1, (u - 12.2) / 0.85);
+        lap.x = over[0] + (off[0] - over[0]) * q;
+        lap.floatY = lap.y = 0.65 * (1 - q) + 1.7 * Math.sin(q * Math.PI) + 0.02;
+        lap.lean = -d * 0.5 + d * q * 6.8;
+      }
+      // empty hands. And only when that has been seen: what she would like
+      beat(13.5, () => {
         faceTo(f, girl.x);
-        pose('scrap');
+        pose('dunno');
       });
-      once(8.4, () => think(4, 1));
-      once(12, () => fair.go('asked'));
-      once(13, () => {
-        // (an idea: she knows where there is paper)
-        f.face = 1;
-        pose('cheer');
-        f.hopV = 2.2;
+      beat(15.0, () => {
+        pose('up');
         sfx.ding();
-        // (nearer by: from further back the rails of the ride hang in front of the door)
-        frame(8.4, 0.9);
-        run1 = [[sx + 1.9, sz + 0.8], AT.door.slice()];
+        think(4.2, d);
       });
-      if (t > 14 && t < 16.8) {
-        if (run1.length) {
-          walk(f, run1, 4.6, dt);
-          lookAt((f.x - W(0, 0)[0]) * 0.8 + ax * 0.2, az + 1);
-        } else {
-          f.face = 1;
-          pose('up');
-        }
-      }
-      once(16.8, () => {
-        f.face = 1;
-        pose('swish');
-        hiccup(1.2);
-        fair.parts.doorWaits = false;
-        sfx.door(1);
-        const [x, z] = W(ax, az);
-        S.confetti(x - 0.3, 1.0, z + 0.4, PARTY, 34, undefined, 3);
+      // (somewhere behind them the workshop's gate stands open now. Nobody says so)
+      beat(19.4, () => {
+        fair.go('asked');
+        pose('arms');
+        f.hopV = 1.4;
       });
-      if (t > 18) pose(Math.floor(t / 0.5) % 2 ? 'point' : 'scrap');
-      once(18, () => sfx.chime());
-      if (t > 20.2) {
+      if (u > 20.8) {
         stop();
-        idle = 0;
+        // (and on she goes with her scrap, where it came down)
+        side = -d;
+        way = [[cx - d * 0.6, cz - 0.72], [cx + d * 0.9, cz - 0.72], outer(d, POST)];
+        stare = 0;
+        stared = 4;
       }
     });
   };
 
-  /* the giving: she hugs the roll, pushes the girl to the middle, waves, waves again, black, eyes, and light */
+  /* the giving, out on the street: she hugs the roll, both go to their places, she waves, waves again, black, eyes, and light */
   const give = () => {
     if (fair.at() !== 'small') return;
     let hers = null,
@@ -1072,13 +1151,9 @@ export function fairy(S, fair) {
       });
       once(3.7, () => (f.hopV = 1.6));
       once(4.8, () => {
-        const gx = girl.x - ox,
-          gz = girl.z - oz;
-        // (before the sheet along)
-        hers = gx > sx + 1.5 ? [...via([gx, gz], [sx + 4.4, sz - 1.2]), [sx + 1.9, sz + 1.5]] : [];
-        hers.push([sx - 1.2, sz + 1.5], spot.slice());
-        // (she pushes: a step behind)
-        mine2 = [...via([gx, gz], [sx + 4.4, sz - 1.2]), AT.party.slice()];
+        // (the girl to the left, along the front; the fairy to the right behind her)
+        hers = [[sx - 0.6, sz + 1.4], spot.slice()];
+        mine2 = [AT.party.slice()];
         sfx.hop();
       });
       if (hers) {
@@ -1092,21 +1167,10 @@ export function fairy(S, fair) {
           if (t > 5.15) walk(f, mine2, 3.5, dt);
           if (!mine2.length) faceTo(f, girl.x);
         }
-        // (with them, a little ahead; nearer by at the door, where the rails of the ride hang in front of it)
-        // (and from the alley on seen from the street, where the two come out between the barn doors: the front houses stand in between)
-        const x = girl.x - ox;
-        if (x > ax + 0.6 && !film.out) lookAt(Math.max(x - 1.6, ax + 1.3), Math.min(girl.z - oz, sz - 1) + 0.6);
-        else {
-          lookAt(sx + 0.2 + 3.2 * ease((x - sx - 1.5) / 4), sz + 0.6 + 0.5 * ease((sx + 4 - x) / 3));
-          frame(CLOSE, 0.6);
-          if (!film.out) {
-            film.out = true;
-            [cam.x, cam.z] = [film.lookX, film.lookZ];
-            S.cut('from the alley to the street before it');
-          }
-        }
+        lookAt(sx + 0.1, sz + 0.5);
+        frame(CLOSE, 0.6);
       } else {
-        frame(hers ? 8.4 : 6, 0.45);
+        frame(6, 0.45);
         lookAt(girl.x - ox - 0.3, girl.z - oz + 0.3);
       }
       if (!hers || hers.length || mine2.length) {
@@ -1139,7 +1203,7 @@ export function fairy(S, fair) {
         [cam.x, cam.z] = [film.lookX, film.lookZ];
         S.cut('in the black');
       });
-      // the roll lies ready beside the sheet; at the second wave it leaps up over it
+      // the roll lies ready on the ground; at the second wave it leaps up and away, up the street, to the two under their covers
       if (u < 0.4) rollTo('fee', 'floor', u / 0.4, 0.2);
       else if (u < WAVE2) {
         rollTo('floor', 'floor', 1, 0);
@@ -1411,8 +1475,12 @@ export function fairy(S, fair) {
     // (the last one is out: a moment to see who that is, before they fall into each other's arms)
     seenOut = 0;
   const open = () => torn.map(n => n > 2);
-  // (her sister and her unicorn are both out of the paper: fair.mood)
-  fair.parts.fairy = { both: () => open()[0] && open()[1] };
+  // (how she feels: fair.mood)
+  fair.parts.fairy = {
+    both: () => open()[0] && open()[1],
+    /** she has seen the two parcels coming, or finds them there */
+    gifts: () => fair.at() === 'party' && !(film?.name === 'krijgt' && film.t - film.b < COME + 1.8)
+  };
   const tear = i => {
     if (torn[i] > 2 || fair.at() !== 'party' || film) return;
     torn[i]++;
@@ -1502,66 +1570,168 @@ export function fairy(S, fair) {
     });
   };
 
-  /* all three together; and then they ask her about the star, and about the boat */
-  // (`hug`: how long they hold each other, from when they do; then they are glad, `glad`, and stand there a moment)
-  const HUG = 4.62,
+  /* all three together; and then they ask her about the star, and about the boat.
+     The hug is the one after the hatching (hatch.js): in turns, cheek to cheek, eyes shut, and time for it. First the two sisters; then the
+     unicorn trots to her, and she goes down on her knees for it while her sister waits with her hands together. It has a clock of its own (`k`,
+     from when the sisters hold each other); the film's stands still till it is over */
+  const SISTERS = 4.4,
+    TROT = 1.1, // (they let go, and the unicorn comes)
+    BABY = 4.8,
+    AFTER = SISTERS + TROT + BABY,
+    BESIDE = 0.57, // how close two sisters stand in it, and how close the unicorn does
+    NEAR = 0.68,
     ASK = { glad: 6.4, apart: 8.4, turn: 9.2, star: 10.2, dunno: 14.4, look: 17.6, boat: 19, startle: 22.4, innocent: 23.6, after: 25.8, peek: 27.2, hic: 28.6, laugh: 30, end: 32.2 };
+  // the baby's drawing in the hug, or null: its own
+  let shows = null,
+    babyAct = null;
+  const takeBaby = u => {
+      if (babyAct) return;
+      babyAct = { u, act: u.act };
+      u.act = tick => (shows && !u.walking ? u.setFrame(babyPose(shows), 'side') : babyAct?.act?.(tick));
+    },
+    letBaby = () => {
+      if (!babyAct) return;
+      babyAct.u.act = babyAct.act;
+      babyAct.u.with = girl.with = undefined;
+      babyAct = shows = null;
+    };
+  // one paper heart that goes up slowly, swaying, out of the hug
+  const heart = new THREE.Mesh(S.heartGeo, new THREE.MeshStandardMaterial({ color: '#f29ab4', emissive: '#f29ab4', emissiveIntensity: 0.35, side: THREE.DoubleSide, roughness: 0.95 }));
+  heart.userData.live = heart.userData.walkIn = true;
+  heart.visible = false;
+  S.root.add(heart);
+  let heartT = -1,
+    heartAt = [0, 0, 0];
+  const heartUp = (x, y, z) => {
+      const [ox, oz] = W(0, 0);
+      heartAt = [x - ox, y, z - oz];
+      heartT = 0;
+    },
+    heartStep = dt => {
+      if (heartT < 0) return;
+      heartT += dt;
+      const k = heartT / 2.2;
+      heart.visible = k < 1;
+      if (k >= 1) heartT = -1;
+      heart.position.set(heartAt[0] + Math.sin(heartT * 2.6) * 0.06, heartAt[1] + heartT * 0.13, heartAt[2]);
+      heart.rotation.z = Math.sin(heartT * 2.6 + 0.6) * 0.18;
+      heart.scale.setScalar(Math.max(0.01, 1.3 * Math.min(1, k * 6) * (1 - ease((k - 0.65) / 0.35))));
+    };
+  let k = -1;
   const reunite = () => {
     const z = S.zus();
-    let meet = [],
-      snug = 0;
+    let meet = [];
+    k = -1;
+    const to = (q, x, v, dt) => {
+      const d = x - q.x;
+      q.walking = Math.abs(d) > 0.02;
+      q.x += Math.sign(d) * Math.min(Math.abs(d), v * dt);
+      return !q.walking;
+    };
+    /** the hug, till `k` is at its end; true while it lasts */
+    const hug = (u, dt) => {
+      if (k >= AFTER) return false;
+      const near2 = !meet.length && !girl.walking,
+        was = k,
+        at = q => was < q && k >= q;
+      if (k < 0) {
+        // she runs in before her sister, who turns to her: arms open, and into each other's
+        const there = near2 && (!z || to(z, girl.x - BESIDE, 2.2, dt));
+        if (z) {
+          z.view = 'side';
+          z.face = 1;
+          // (the smaller of the two before the taller one: both faces to be seen)
+          if (near2) z.z += (girl.z + (z.H < girl.H ? 0.05 : -0.05) - z.z) * Math.min(1, dt * 8);
+          z.poseName = z.walking ? null : 'omA';
+        }
+        if (near2) girl.poseName = 'omA';
+        if (there) k = z ? 0 : SISTERS;
+      } else k += dt;
+      const m = k - SISTERS - TROT,
+        squeeze = (q, a) => Math.floor(q / a) % 2 === 1;
+      if (k >= 0 && k < SISTERS) {
+        for (const q of [girl, z]) q.poseName = squeeze(k, 1.1) ? 'om2' : 'om1';
+        z.walking = false;
+        // (rocking a little, together)
+        z.lean = girl.lean = Math.sin(k * 2.2) * 0.035;
+        girl.with = z;
+        z.with = girl;
+      } else if (k >= SISTERS) {
+        // her sister a step back, her hands together; and the girl turns to the unicorn
+        if (z) {
+          z.lean = 0;
+          z.with = undefined;
+          const back = to(z, girl.x - 1.0, 1.5, dt);
+          z.face = 1;
+          z.poseName = back ? 'wacht' : null;
+        }
+        girl.lean = 0;
+        girl.view = 'side';
+        girl.face = 1;
+        const held = u && m > 0 && m < BABY - 0.6;
+        girl.poseName = held ? (squeeze(m, 1.1) ? 'hug2' : 'hug1') : u && m > -0.75 && m < BABY - 0.3 ? 'hugA' : null;
+        shows = held ? (squeeze(m, 1.1) ? 'rub2' : 'lean2') : null;
+      }
+      if (u) {
+        u.busy = true;
+        u.view = 'side';
+        // (it waits a little to the side till it is its turn)
+        const its = k >= SISTERS + 0.25 && m < BABY - 0.5;
+        const there = to(u, girl.x + (its ? NEAR : 1.35), its ? 1.3 : 1.6, dt);
+        if (its && !there && m > -dt) k = SISTERS + TROT - dt;
+        u.face = -1;
+        u.z += (girl.z - 0.14 - u.z) * Math.min(1, dt * 6);
+        if (its) {
+          u.with = girl;
+          girl.with = u;
+        }
+      }
+      if (at(0.25) && z) sfx.giggle();
+      if (at(1.1) && z) heartUp(girl.x - BESIDE / 2, 1.42, girl.z + 0.1);
+      if (at(1.4) && z) sfx.heart();
+      if (at(SISTERS + TROT + 0.3)) sfx.giggle();
+      if (at(SISTERS + TROT + 1.2)) heartUp(girl.x + 0.36, 1.12, girl.z + 0.1);
+      if (at(SISTERS + TROT + 2.2)) sfx.neigh(1.15, 0.5);
+      if (at(SISTERS + TROT + 3.3)) heartUp(girl.x + 0.36, 1.12, girl.z + 0.1);
+      if (k >= AFTER) {
+        letBaby();
+        girl.poseName = null;
+        if (z) z.poseName = null;
+      }
+      return true;
+    };
     play('samen', (t, dt) => {
-      const u = S.uni,
-        [ox] = W(0, 0);
+      const u = S.uni;
+      if (u) takeBaby(u);
+      heartStep(dt);
       // (close by: this is what it was all for)
-      frame(t < ASK.apart ? 5.2 : 7.4, t < ASK.apart ? 0.3 : 0.88);
-      lookAt(t < ASK.apart ? sx : t < ASK.innocent ? sx + 1.15 : sx + 1.5, sz + 0.45);
+      const close = t < ASK.glad;
+      frame(close ? 4.9 : t < ASK.apart ? 5.4 : 7.4, close ? 0.28 : t < ASK.apart ? 0.4 : 0.88);
+      S.playing().shot.rise = t < ASK.apart ? 0.24 : 0.32;
+      lookAt(t < ASK.apart ? sx + (k < SISTERS ? -0.05 : 0.15) : t < ASK.innocent ? sx + 1.15 : sx + 1.5, sz + 0.45);
       once(0, () => {
         sfx.cheer();
-        fair.parts.square?.cheer(7);
+        fair.parts.square?.cheer(2.6);
         meet = [[sx - 1.6, sz + 0.95], [sx - 0.02, sz + 0.6]];
       });
-      // the girl runs in between them; her sister puts her arms round her from the left, her unicorn its head against her from the right
+      // the girl runs in between the two of them
       if (meet.length && t > 0.1 && walk(girl, meet, 3.6, dt)) {
         girl.walking = false;
         faceTo(girl, girl.x - 1);
       }
-      const near2 = !meet.length;
-      if (z && t < ASK.turn) {
-        if (near2 && !snug) {
-          const d = girl.x - 0.5 - z.x;
-          z.walking = Math.abs(d) > 0.02;
-          z.view = 'side';
-          z.face = 1;
-          z.x += Math.sign(d) * Math.min(Math.abs(d), 3 * dt);
-          z.z += (girl.z - 0.03 - z.z) * Math.min(1, dt * 8);
-          if (!z.walking) {
-            snug = t;
-            sfx.heart();
-            S.confetti(girl.x - 0.2, 1.5, girl.z + 0.1, HEARTS, 18, S.heartGeo, 2);
-          }
-        }
-        const on = snug && t < snug + HUG;
-        // (arms round each other, rocking to and fro)
-        z.poseName = girl.poseName = on ? 'hold' : null;
-        z.lean = girl.lean = on ? Math.sin((t - snug) * 3.4) * 0.08 : 0;
-      }
-      if (u) {
-        u.busy = true;
-        const tx = girl.x + 0.66,
-          d = tx - u.x;
-        u.walking = near2 && Math.abs(d) > 0.02;
+      // (as long as they hold each other the film's own clock stands still, just before they are glad)
+      if (hug(u, dt)) film.t = Math.min(film.t, ASK.glad - 0.05);
+      if (u && !close) {
+        // (beside her, and glad)
+        const there = to(u, girl.x + 0.86, 1.6, dt);
         u.view = 'side';
-        u.face = t < ASK.turn ? -1 : 1;
-        if (near2) {
-          u.x += Math.sign(d) * Math.min(Math.abs(d), 2.6 * dt);
-          u.z += (girl.z + 0.06 - u.z) * Math.min(1, dt * 6);
-        }
-        u.lean = snug && t < snug + HUG ? 0.07 + Math.sin((t - snug) * 3.4) * 0.05 : 0;
+        u.face = t < ASK.turn && there ? -1 : 1;
+        u.lean = 0;
       }
       once(ASK.glad, () => {
         if (u) u.hopV = 2.2;
         sfx.neigh(1.1, 0.7);
+        fair.parts.square?.cheer(2.4);
       });
       once(ASK.glad + 0.8, () => {
         girl.view = 'side';
@@ -1653,17 +1823,14 @@ export function fairy(S, fair) {
   f.onTap = () => {
     const at = fair.at();
     if (film) return;
-    if (at === 'square') return S.walkThen(...W(sx - 1.6, sz + 1.2), ask, 1.6);
     if (at === 'asked' || at === 'paper') {
-      // (in you go! Through the door, to the paint)
+      // (that is what she wants. Where to find it she does not say)
       think(3, -1);
       f.hopV = 1.6;
       sfx.squeak();
-      const [x, z] = W(dx + 2.6, dz - 0.3);
-      if (girl.x < W(dx, dz)[0]) S.walkThen(x, z, () => {}, 0.6);
       return;
     }
-    if (at === 'small') return S.walkThen(f.x + 0.7, f.z + 0.1, give, 1.4);
+    if (at === 'small') return S.walkThen(f.x + 0.7 * (Math.sign(girl.x - f.x) || 1), f.z + 0.1, give, 0.9);
     hic = 0.5;
     hiccup(1.3);
     if (!fair.past('party')) return;
@@ -1676,11 +1843,25 @@ export function fairy(S, fair) {
     fair.parts.square?.cheer(0.7);
     for (const q of [girl, S.uni, S.zus()?.out && S.zus()]) if (q && Math.hypot(q.x - f.x, q.z - f.z) < 7) q.hopV = 1.8;
   };
-  doek.onTap = () => {
-    wriggle = 0.8;
-    sfx.giggle();
-    if (fair.at() === 'square') S.walkThen(...W(sx - 1.6, sz + 1.2), ask, 1.6);
-  };
+  covers.forEach((c, i) => {
+    c.onTap = () => {
+      if (film) return;
+      c.stir = 0.5;
+      const at = fair.at();
+      if (at === 'square') {
+        sfx.rustle(0.4);
+        alone = 0;
+        return S.walkThen(...W(COVERS[i][0] - (i ? 1 : -1) * 1.12, COVERS[i][1] + 0.5), () => ask(i), 0.5);
+      }
+      // (hands off! And she thinks of it again)
+      sfx.giggle();
+      if ((at === 'asked' || at === 'paper') && near(f.x, f.z, 8)) {
+        f.hopV = 1.8;
+        sfx.squeak();
+        think(3, i ? 1 : -1);
+      }
+    };
+  });
 
   // where she is, when a save opens at this step
   const settle = at => {
@@ -1694,15 +1875,18 @@ export function fairy(S, fair) {
     if (at !== 'party' && S.uni) S.uni.busy = false;
     if (film && !(at === 'party' && film.name === 'krijgt') && !(at === 'asked' && film.name === 'vraagt')) stop();
     if (film) return;
-    if (at === 'jungle' || at === 'square') place(AT.left);
-    else if (at === 'asked' || at === 'paper') place(AT.door);
+    alone = 0;
+    if (at === 'asked' || at === 'paper') {
+      place(outer(side, POST), -side);
+      [lap.x, lap.z] = W(...outer(side, DOWN_AT));
+      lap.floatY = lap.y = 0.02;
+      lap.lean = 0;
+      stare = stared = 0;
+    }
     else if (at === 'small') {
-      // (she has heard it: through the door, and there she is)
-      place(AT.door);
-      busy = via(AT.door, AT.wait);
+      place(AT.wait);
     }
     else if (at === 'party') place(AT.party, -1);
-    if (at === 'asked' || at === 'small') idle = 9;
   };
   const byHerself = (at, dt) => {
     idle += dt;
@@ -1711,13 +1895,10 @@ export function fairy(S, fair) {
     if (!busy && (toHic -= dt) < 0) {
       toHic = 6 + Math.random() * 6;
       hic = 0.45;
-      if (S.audible(f.x, f.z, 8)) hiccup();
+      // (with the roll in her arms the girl hears her from the workshop: that is where she is)
+      if (S.audible(f.x, f.z, at === 'small' ? 18 : 8)) hiccup();
       else hic = 0;
     }
-    const [ox, oz] = W(0, 0),
-      gx = girl.x - ox,
-      gz = girl.z - oz,
-      inside = gx < dx - 0.5 && gz < LINES.wall.z;
     if (busy) {
       if (walk(f, busy, 3.8, dt)) {
         busy = null;
@@ -1750,28 +1931,22 @@ export function fairy(S, fair) {
       pose('stand');
       return;
     }
-    // at the door. She who does not come is fetched: into the picture, a squeak, and back to the door
-    const home = at === 'small' ? AT.wait : AT.door,
-      far = Math.hypot(f.x - W(...home)[0], f.z - W(...home)[1]) > 0.2;
-    if (far) {
-      if (idle < 1.9) {
-        f.face = at === 'small' ? Math.sign(girl.x - f.x) || 1 : 1;
-        pose(at === 'small' ? 'arms' : Math.floor(idle / 0.45) % 2 ? 'point' : 'scrap');
-      } else if (at === 'small') {
-        if (!inside) busy = via([f.x - ox, f.z - oz], home);
-      } else busy = [home.slice()];
-      return;
-    }
-    f.face = at === 'small' ? Math.sign(girl.x - f.x) || 1 : 1;
-    if (at === 'small') {
-      pose('arms');
-      if (Math.floor(idle / 0.7) !== Math.floor((idle - dt) / 0.7)) f.hopV = 1.3;
-    } else if (at === 'paper') pose(Math.floor(idle / 0.4) % 2 ? 'arms' : 'cheer');
-    else pose(Math.floor(idle / 0.8) % 2 ? 'point' : 'scrap');
-    if (inside && idle > 11 && gx < AT.door[0] - 2 && !S.playing()) {
-      busy = via([f.x - ox, f.z - oz], [Math.min(gx + 1.7, AT.door[0]), Math.max(LINES.fronts.north + 1.4, gz + 0.35)]);
-      sfx.squeak();
-    }
+    // out on the street she waits with open arms, and hops now and then: for the roll. As the girl comes near she cannot keep still
+    if (at !== 'small') return;
+    f.face = Math.sign(girl.x - f.x) || 1;
+    const comes = near(f.x, f.z, 5),
+      every = comes ? 0.7 : 2.2;
+    pose(comes && Math.floor(idle / 0.35) % 4 === 3 ? 'cheer' : 'arms');
+    if (Math.floor(idle / every) !== Math.floor((idle - dt) / every)) f.hopV = comes ? 1.6 : 1.2;
+  };
+
+  // (the drawings of the hug, made one by one while she unwraps them)
+  let soon = [],
+    pause = 0;
+  const ahead = dt => {
+    if (!soon.length || (pause -= dt) > 0) return;
+    pause = 0.2;
+    soon.shift()();
   };
 
   return {
@@ -1790,29 +1965,40 @@ export function fairy(S, fair) {
           boxes[0].become(sisterParcel(who, S.zus()?.wear || {}, prints, fair.paper()));
           boxes[1].become(unicornParcel(prints, fair.paper()));
           for (const b of boxes) b.setFrame(0);
+          soon = [
+            ...['omA', 'om1', 'om2', 'hugA', 'hug1', 'hug2'].map(n => () => girl.prime(0, n)),
+            ...['omA', 'om1', 'om2', 'wacht'].map(n => () => S.zus()?.prime(0, n)),
+            ...['lean2', 'rub2'].map(n => () => S.uni?.prime(babyPose(n)))
+          ];
         }
-        const lying = !fair.past('ribbon');
-        lumps.forEach((q, i) => q.move(sx + (i ? GAP : -GAP), lying ? sz : sz - 400));
+        const under = !fair.past('party');
+        if (under) covers[0].become(sisterCover(S.sister()));
+        hidden.forEach((q, i) => q.move(COVERS[i][0], under ? COVERS[i][1] : -400));
+        lumps.forEach((q, i) => q.move(sx + (i ? GAP : -GAP), at === 'party' ? sz : sz - 400));
       }
-      doek.g.visible = at !== null && !fair.past('party');
+      // (nobody has seen her yet, till she comes running)
+      const unseen = (at === null || at === 'jungle' || at === 'square') && !film?.here;
+      if (unseen) f.g.visible = false;
+      else if (gone) f.g.visible = true;
+      gone = unseen;
+      for (const c of covers) {
+        c.g.visible = at !== null && !fair.past('party');
+        c.stir = Math.max(0, c.stir - dt);
+        const n = c.held ? 3 : c.stir > 0 ? 1 + (Math.floor(c.stir / 0.13) % 2) : 0;
+        if (c.frame !== n) c.setFrame(n);
+      }
       // (not before the light has come to them)
       boxes.forEach((b, i) => (b.g.visible = at === 'party' && torn[i] < 3 && !film?.dim));
       if (S.where() !== 'regenboog') return;
-      if (at !== 'square' || film) lap.g.visible = false;
-      // the sheet
-      wriggle = Math.max(0, wriggle - dt);
-      const n = wriggle > 0 ? 1 + (Math.floor(wriggle / 0.13) % 2) : 0;
-      if (doek.frame !== n) doek.setFrame(n);
+      if (!film && at !== 'asked' && at !== 'paper') lap.g.visible = false;
       if (film) return;
-      if (at === 'square') {
-        if (shy < 9.4) hides(dt);
-        else if (!caught(dt)) work(dt);
-        const [x, z] = W(sx, sz);
-        if (near(x, z, 2.9) && !S.playing()) ask();
-      } else if (at !== null && at !== 'jungle') byHerself(at, dt);
-      // (well within sight of each other is near enough: she comes running the last bit)
-      if (at === 'small' && near(f.x, f.z, 2.7) && !S.playing()) give();
+      if (at === 'square') stirs(dt);
+      else if (at === 'asked' || at === 'paper') caught(dt) || work(dt);
+      else if (at !== null && at !== 'jungle') byHerself(at, dt);
+      // (she has brought it all the way: near enough to give it to her)
+      if (at === 'small' && near(f.x, f.z, 1.5) && !S.playing()) give();
       if (at === 'party') {
+        ahead(dt);
         boxes.forEach((b, i) => {
           if (torn[i] > 2) return;
           if (torn[i]) {
@@ -1837,6 +2023,8 @@ export function fairy(S, fair) {
           z.view = 'front';
           if (!z.hop && Math.random() < dt * 1.4) z.hopV = 1.8;
         }
+        // (what is out of the paper is not in the way any more)
+        lumps.forEach((q, i) => q.move(sx + (i ? GAP : -GAP), torn[i] > 2 ? sz - 400 : sz));
         if (open()[0] && open()[1] && hold <= 0 && (seenOut -= dt) <= 0) {
           if (S.playing()?.name === 'fee-uitpakken') S.stopPlay();
           reunite();
@@ -1845,15 +2033,15 @@ export function fairy(S, fair) {
     },
     toys: {
       fee: {
-        state: () => ({ shy: +shy.toFixed(1), film: film?.name ?? null, t: +(film?.t ?? 0).toFixed(1), beat: +(film?.b ? film.t - film.b : 0).toFixed(1), torn: [...torn], at: [f.x, f.z].map(n => +n.toFixed(1)) }),
+        state: () => ({ alone: +alone.toFixed(1), stirs: covers.map(c => c.stir > 0), here: f.g.visible, film: film?.name ?? null, t: +(film?.t ?? 0).toFixed(1), beat: +(film?.b ? film.t - film.b : 0).toFixed(1), hug: +k.toFixed(2), torn: [...torn], at: [f.x, f.z].map(n => +n.toFixed(1)) }),
         ask,
         give,
         tear
       }
     },
     spots: {
-      fee: [AT.left[0], 0.6, AT.left[1]],
-      laken: [sx, 0.8, sz],
+      laken0: [COVERS[0][0], 0.7, COVERS[0][1]],
+      laken1: [COVERS[1][0], 0.6, COVERS[1][1]],
       pakje0: [sx - 0.95, 0.6, sz],
       pakje1: [sx + 0.95, 0.6, sz]
     }

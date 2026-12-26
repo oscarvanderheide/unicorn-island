@@ -96,10 +96,18 @@ in the cups before anybody rides. A tap on it is its own joke and no ride; in a 
 
 ![the boardwalk](regenboog-garden/boardwalk.jpg)
 
-`Edge2` in the draft, 12 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; a round look-out with a telescope at the north end,
+`Edge2` in the draft, 12 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; an empty round look-out at the north end,
 one bench, two lamps. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
 
-A tap on the telescope: she looks through it at the beach, the meadow and the village, a few seconds each, as in the treehouse (`spyglass.js`). A tap goes on to the next.
+No telescope on it: that belongs to the treehouse. What comes in its place is something the game has nowhere yet.
+
+**Ideas for the look-out, none chosen, none built** ([rough pictures](regenboog-garden/boardwalk-ideas.jpg), drawn by `tests/islands/boardwalk-ideas.js`):
+
+1. *Water balls.* She steps into a big see-through ball and runs over the sea in it, wherever the water is tapped. Too fast, or a bump: she goes round in it head over heels. Her sister and the unicorn each have a ball
+   too. Comes closest to: the beach's paddle board, which only glides. Shut while the boat comes down from the rails: that way runs through the same water.
+2. *Crooked mirrors.* Three tall glasses at the back: long and thin, short and wide, an enormous head. They only walk or hop before them. In one the reflection stays behind when she walks off, and waves. Comes closest to: the mirror in her
+   bedroom, which is for changing her looks.
+3. *The hammer.* She hits a cushion, a weight flies up a post, and a gull sits asleep on top of it. The next hit goes higher; with the two of them it goes all the way up, and off flies the gull. Comes closest to: nothing with a hammer yet, but it is tapping and watching.
 
 ## The sea round it
 

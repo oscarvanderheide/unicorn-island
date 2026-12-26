@@ -35,6 +35,7 @@ export default async function (t) {
   await ready();
   await t.ev(`(() => { const e = document.getElementById('devfast'); if (e) (e.parentElement === document.body ? e : e.parentElement).style.display = 'none'; })()`);
   await t.ev(`__p.placeAt(${O[0] + 8.4}, ${O[1] + 17})`);
+  await t.ev(`(__p.toyDo('werkplaats', 'choose', 2), true)`);
   await t.sleep(700);
   await shot('0');
   ok(await until(async () => (await toy()).hearts >= 2, 14), 'the pogo stick by itself: through the blue one, onto the heart, and hearts on the paper');

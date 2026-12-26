@@ -162,7 +162,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | hopscotch child (hinkelkind) | hops along on her spot when somebody goes; tries it herself now and then and never gets past the pair; a tap: falls on her bottom, the marshmallow sticks to it, she turns round and round after it (a tap: round again) and sits it back into the hole | own |
 | flamingos flamingo, flamingo2 | 1 changes legs and lifts both, 2 loops its neck; each joins in the other's | own |
 | parrot (papegaai) | squawks; the oar and drum story | own |
-| the fair's parrot (kermispapegaai) | flies by, red behind the trunks, while she is alone; giggles just like her sister, so that she looks round, and only then shows himself; flies ahead to the leaves and the doors; pecks her through the little door when she is stuck | own |
+| the fair's parrot (kermispapegaai) | flies by, red behind the trunks, while she is alone; giggles just like her sister, so that she looks round, and only then shows himself; flies ahead to the leaves and the doors, and pecks at the bell | own |
 | the fair's small snake (kermisslang) | a tap: ties himself in a bow, looks at it, is proud of it, and pulls himself loose | own |
 | the fair's zebra (after the surprise) | a tap: his stripes come out in colours; then they are dots; then they slide down and lie round his feet like socks, till they are black and in place again | own |
 | the fair's two alpacas, in the garden | the hairdos and the gum bubble of the two above | |

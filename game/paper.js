@@ -6980,6 +6980,8 @@ function nearTap(cx, cy, reach = 24) {
     bd = reach;
   for (const s of [...baseSpots, ...sets.flatMap(q => q.tapSpots)]) {
     if (s.obj.userData.tapWhenVisible && !s.obj.visible) continue;
+    // (`exact`: only a finger on the thing itself, not one that just missed it: the fair's paper cutter)
+    if (s.obj.userData.exact) continue;
     const f = s.obj.children[0]?.children[0]?.userData.fig;
     if (f && (!f.g.visible || (f === zus && !zus.out))) continue;
     if (f) v.set(f.x, f.y + f.H * 0.45, f.z);
@@ -8072,7 +8074,7 @@ const STORY_POINTS = [
       // (the fair, one for each step in the save: fair.js. Where she stands follows from the step)
       ...[
         ['jungle', 'The fair: alone in the jungle'],
-        ['square', 'The fair: through the tiny door, all white'],
+        ['square', 'The fair: through the great doors, all white'],
         ['asked', 'The fair: the fairy has asked, the stage door is open'],
         ['paper', 'The fair: the paper is a roll, too big'],
         ['small', 'The fair: the roll is small, to the fairy'],

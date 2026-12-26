@@ -165,17 +165,19 @@ export default async function (t) {
     },
     async ask() {
       await story('The fair: through the tiny door, all white');
-      await until(async () => (await toy('fee')).shy >= 7, 20);
+      await tap(-3, 0, 13.4);
+      await rest(3500);
       await start();
-      await until(async () => (await toy('fee')).shy >= 9.4, 20);
-      await rest(5000);
-      await tap(-4.8, 0, 20.6);
+      await rest(1500);
+      await tap(-1.6, 0.55, 10.4);
       await whole('ask', async () => (await toy('fee')).film === 'vraagt');
     },
     async give() {
       await story('The fair: the roll is small, to the fairy');
       await start();
-      await tap(9.1, 0.5, 16.9);
+      await t.ev(`__p.placeAt(155.05 + 1.4, 53.53 + 18.9)`);
+      await rest(900);
+      await tap(-1.9, 0.5, 18.4);
       await until(async () => (await toy('fee')).film === 'krijgt', 12);
       await until(async () => !(await toy('fee')).film, 90);
       await rest(1500);
