@@ -508,13 +508,16 @@ export function doors(S, fair) {
   };
   const [inX, inZ] = S.at([T.x - 0.2, 28.8]),
     // (low before the little door, until she is through)
-    CLOSE = { ax: inX, az: inZ, fx: 0, fz: 0, dist: 4.7, rise: -0.03, riseTall: 0, ly: 0.62, fy: 0, fov: 30 };
+    CLOSE = { ax: inX, az: inZ, fx: 0, fz: 0, dist: 4.7, rise: -0.03, riseTall: 0, ly: 0.62, fy: 0, fov: 30 },
+    // (and then on her where she sits on the other side: from the door straight to the whole square she fell out of the picture)
+    [outX, outZ] = S.at([T.x, 24.6]),
+    THERE = { ax: outX, az: outZ, fx: 0, fz: 0, span: 10.5, tall: 8, rise: 0.3, riseTall: 0.36, ly: 0.9, fy: 0, dof: 0.5, range: 4 };
   const squeeze = {
     cinema: true,
     shot: undefined,
     rate: 2.4,
     step(dt) {
-      squeeze.shot = through < T1.out ? CLOSE : undefined;
+      squeeze.shot = through < T1.out ? CLOSE : THERE;
       const was = through,
         at = s => was < s && through >= s,
         [x, z] = S.at([T.x, 0]),
@@ -698,7 +701,9 @@ export function doors(S, fair) {
       if (here && gloom > 0.01) S.gloom(gloom);
 
       // down out of the picture while she is north of it, and the jungle's plants with it
-      const [, lz] = S.at([0, 26.3]),
+      // (beside the doors nobody comes through: there any place on this side of it counts, close under the wall too)
+      const beside = girl.x < S.at([d0, 0])[0] || girl.x > S.at([d1, 0])[0],
+        [, lz] = S.at([0, beside && !fair.parts.ride?.on() ? W.z : 26.3]),
         sink = here && girl.z < lz - (fair.parts.ride?.on() ? 3 : 0) && !S.flying() ? 1 : 0;
       down += (sink - down) * Math.min(1, dt * 5);
       if (Math.abs(sink - down) < 0.002) down = sink;

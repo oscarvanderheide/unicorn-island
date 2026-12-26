@@ -149,6 +149,10 @@ export default async function (t) {
       await t.sleep(1500);
       await shot('tiny');
       await touch(-1.9, 0.45, 27);
+      for (let k = 1; process.env.EVERY && k < 40; k++) {
+        await t.sleep(+process.env.EVERY);
+        await shot('squeeze-' + k);
+      }
       await reach('square', 10);
       await t.sleep(1500);
       await shot('white');
