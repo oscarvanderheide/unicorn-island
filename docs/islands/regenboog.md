@@ -42,7 +42,7 @@ helicopter, "...", then the witch on her broom.* He leads them to her in [the fo
 - **Jungle:** the lion in the sun, the small snake, and after the surprise [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
 - **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, and [the town hall](regenboog-townhall.md) with its clock.
 - **Workshop:** it goes on for ever. A fresh sheet, other paper from the rack, and with a small roll in her arms she wraps up whoever she taps.
-- **Garden:** big wheel, [swing ride](regenboog-swings.md), teacups, ball bath with the elephant in its hedge, maypole, the cart on the rails, the telescope on the boardwalk.
+- **Garden:** big wheel, [swing ride](regenboog-swings.md), teacups, ball bath with the elephant in its hedge, maypole, the cart on the rails.
 
 Who does what when touched: [characters.md](../characters.md).
 
@@ -59,7 +59,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
 | Workshop, x 7.6..22.4, z 8.6..21.7 | A paper barn, the fairy's | paint, stamps, glitter, snapper, paper rack; the open south side is for the camera | [street](regenboog-street.md), "The workshop as a paper barn" |
 | Garden, x -50..-14, z -2..26 | A small theme park by the sea | one wide way from the bridge to the boardwalk, a short path to each ride. Open on purpose: the lawns south and west of the ball bath | [garden](regenboog-garden.md) |
-| Boardwalk and jetty, x -55..-49 | A pier | planks, look-out with telescope, the boat | [garden](regenboog-garden.md) |
+| Boardwalk and jetty, x -55..-49 | A pier | planks, a round look-out with nothing on it yet (no telescope: the treehouse has that), the boat | [garden](regenboog-garden.md) |
 
 **Where pages differ,** the one of the place itself holds (garden, street, town hall, surprise) over the plan.
 

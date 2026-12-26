@@ -94,10 +94,10 @@ in the cups before anybody rides. A tap on it is its own joke and no ride; in a 
 
 ![the boardwalk](regenboog-garden/boardwalk.jpg)
 
-`Edge2` in the draft, 12 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; a round look-out with a telescope at the north end,
+`Edge2` in the draft, 12 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; an empty round look-out at the north end,
 one bench, two lamps. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
 
-A tap on the telescope: she looks through it at the beach, the meadow and the village, a few seconds each, as in the treehouse (`spyglass.js`). A tap goes on to the next.
+No telescope on it: that belongs to the treehouse. What comes in its place is something the game has nowhere yet.
 
 ## The sea round it
 
