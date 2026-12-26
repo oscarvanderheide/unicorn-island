@@ -17,7 +17,7 @@ export function bigWheel(S, fair, splash) {
   const { girl, sfx, root } = S,
     [wx, wz] = SPOTS.wheel,
     END = wz + 0.35, // (the planks' end, just clear of the gondolas)
-    SHORE = 10.5,
+    SHORE = 10.15,
     live = (x, y, z) => {
       const g = new THREE.Group();
       g.userData.live = true;

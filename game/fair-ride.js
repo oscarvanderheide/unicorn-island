@@ -24,9 +24,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   AFLOAT = { girl: 0.19, uni: -0.73, zus: 0.85 },
   // the camera along the way: [x, z of the loop, turned, how wide, how high]. It stands outside the loop, so that the fair is behind them
   VIEW = [
-    [-28.0, 14.0, 0, 10.5, 0.32],
-    [-30.7, 19.2, -0.35, 12, 0.36],
-    [-26.0, 25.9, -0.15, 12.5, 0.4],
+    [-46, 14.0, 0, 10.5, 0.32],
+    [-48.7, 19.2, -0.35, 12, 0.36],
+    [-44, 25.9, -0.15, 12.5, 0.4],
     [-3.0, 27.0, 0, 12.5, 0.4],
     [15.0, 27.0, 0.15, 12.5, 0.42],
     [24.2, 20.6, 0.8, 12.5, 0.42],
@@ -36,13 +36,13 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
     // the corner, and back over the rails while they are on the second hill, high enough to clear them)
     [19.7, 1.5, 1.8, 14, 0.34],
     [14.4, -0.5, 2.25, 15, 0.34],
-    [3.2, -0.6, 2.4, 16, 0.33],
-    [-2.2, -0.6, 1.6, 16, 0.5],
-    [-7.7, -0.6, 0.7, 16, 0.42],
-    [-14.4, -0.6, 0.1, 16, 0.28],
-    [-26.0, -0.6, 0, 13, 0.3],
-    [-30.2, 5.4, 0, 12.5, 0.34],
-    [-27.0, 12.2, 0, 11, 0.32]
+    [1.2, -0.6, 2.4, 16, 0.33],
+    [-7.6, -0.6, 1.6, 16, 0.5],
+    [-13.7, -0.6, 0.7, 16, 0.42],
+    [-32.4, -0.6, 0.1, 16, 0.28],
+    [-44, -0.6, 0, 13, 0.3],
+    [-48.2, 5.4, 0, 12.5, 0.34],
+    [-45, 12.2, 0, 11, 0.32]
   ];
 
 export function ride(S, fair) {
@@ -123,7 +123,7 @@ export function ride(S, fair) {
         if (
           h < 0.45 ||
           (onWall && Math.abs(p.x - LINES.doors.x) < LINES.doors.wide / 2 + 0.3) ||
-          (p.x < -26 && Math.abs(p.z - 20) < 1.4)
+          (p.x < -44 && Math.abs(p.z - 20) < 1.4)
         ) {
           was = null;
           continue;
@@ -149,7 +149,7 @@ export function ride(S, fair) {
         was = { p, h, foot };
       }
     },
-    sWest = near([-30.6, 18.2]),
+    sWest = near([-48.6, 18.2]),
     sEast = near([24.0, 21.6]);
   /** how far along the loop the place nearest to [x, z] is */
   function near([x, z]) {
@@ -1175,7 +1175,7 @@ export function ride(S, fair) {
       // (nearly still and wide, over the dip and up to the last top: the first climb shows the star's glow, the next the star)
       aim(
         dt,
-        [mix(-19.5, p.x, 0.6), mix(6.4, p.y + 0.9, 0.6), p.z],
+        [mix(-37.5, p.x, 0.6), mix(6.4, p.y + 0.9, 0.6), p.z],
         0,
         20,
         mix(0.21, 0.12, ease((m.goal - 0.4) / 0.6))

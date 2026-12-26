@@ -25,9 +25,13 @@ import { ride } from './fair-ride.js';
 import { along } from './fair-along.js';
 import { wrapping } from './fair-wrap.js';
 import { station } from './fair-station.js';
+import { swings } from './fair-swings.js';
+import { boardwalk } from './fair-boardwalk.js';
 
 const NEAR = -0.5,
-  SIDE = 1.8;
+  SIDE = 1.8,
+  // what the pictures of the garden have in common
+  GARDEN = { lag: 0.7, tall: 9, riseTall: 0.45, fy: 1, near: NEAR, dof: 0.5, range: 4.5, pad: 0.2 };
 const rect = (x0, z0, x1, z1) => [
   [x0, z0],
   [x1, z0],
@@ -51,15 +55,17 @@ export default {
       root.add(
         slab(rect(x, BR.z0 - 0.05, Math.min(x + 0.28, JE), BR.z1 + 0.05), 0.02, 0.06, paper('#c9a878'), edgeMat)
       );
-    for (const x of [J0 + 0.15, BR.x1 - 0.4])
+    // (at its other end it lies against the boardwalk, which has posts of its own)
+    for (const x of [J0 + 0.15])
       for (const z of [BR.z0, BR.z1]) {
         const m = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 6)), paper('#8d6a48'));
         m.castShadow = true;
         m.position.set(x, -0.5, z);
         root.add(m);
       }
-    S.sea({ land: [SAND], x0: -60, x1: 50, z0: -38, z1: 54, deep: [230, 180, 0, 0], fine: 1.8 });
+    S.sea({ land: [SAND], x0: -78, x1: 50, z0: -38, z1: 54, deep: [230, 180, 0, 0], fine: 1.8 });
     S.floorBox(0.02, J0, BR.z0, JE, BR.z1);
+    boardwalk(S, SAND);
     // (before the ground: the first floor that holds a spot counts)
     hallSteps(S);
     S.floor(0, SAND, 0.22);
@@ -168,6 +174,7 @@ export default {
       garden: garden(S, fair),
       ride: ride(S, fair),
       station: station(S, fair),
+      swings: swings(S, fair, SPOTS.swings),
       along: along(S, fair),
       wrap
     };
@@ -184,9 +191,6 @@ export default {
       const [x, z] = fair.stand(step);
       places['stand-' + step] = [x - ox, z - oz];
     }
-
-    // (north of the teacups: there the garden is seen from higher up)
-    const byWater = () => girl.z - oz < 12.8 && girl.x - ox > -24.7 && girl.x - ox < -14.3;
 
     return {
       start: SPOTS.landing,
@@ -235,7 +239,9 @@ export default {
         }
         // (from the splash until they have been to the witch, her sister goes along in the boat; from the idea until they land the
         // film at the cliff keeps her in it)
-        S.shared.boat?.crew(fair.past('done') && !S.gear.wings && (!S.gear.sawMama || (!S.gear.wingTry && !S.shared.boat.taken?.())));
+        S.shared.boat?.crew(
+          fair.past('done') && !S.gear.wings && (!S.gear.sawMama || (!S.gear.wingTry && !S.shared.boat.taken?.()))
+        );
         if (!risen && rising < 0) return;
         fair.step(e);
         for (const b of bars) {
@@ -361,86 +367,139 @@ export default {
           dof: 0.4,
           range: 5
         },
+        // the boardwalk: its look-out, its length, and the jetty with the boat at its end
         {
-          // on the jetty: the boat at its end in the picture, and the sea it goes to
-          name: 'steiger',
-          zone: [-36.4, 18.9, -32.2, 21.1],
-          pad: 0.3,
-          ax: -35.4,
-          az: 19.6,
-          fx: 0.2,
-          fz: 0.2,
-          lag: 0.7,
+          ...GARDEN,
+          name: 'uitkijk',
+          zone: [-52.6, 1.6, -48.9, 7.2],
+          ax: -51.6,
+          az: 4.6,
           span: 10,
-          tall: 8,
-          rise: 0.34,
-          riseTall: 0.42,
-          ly: 0.6,
-          fy: 1,
-          near: NEAR,
-          dof: 0.5,
-          range: 4
+          rise: 0.27,
+          ly: 1.2,
+          fx: 0.55,
+          fz: 0.6,
+          side: SIDE
         },
         {
-          name: 'station',
-          zone: [-32.4, 10, -25, 22],
-          ax: -28.2,
-          az: 16.4,
-          fx: 0.3,
-          fz: 0.3,
-          lag: 0.7,
-          span: 10,
-          tall: 8,
-          rise: 0.34,
-          riseTall: 0.42,
-          ly: 0.6,
-          fy: 1,
-          near: NEAR,
-          side: SIDE,
-          dof: 0.5,
-          range: 4
-        },
-        {
-          // north of the teacups, by the water: from higher up, or the pot hides her
-          name: 'vijver',
-          zone: [-25, -2, -14, 13.4],
-          pad: 0.3,
-          ax: -20,
-          az: 15.4,
-          fx: 0.4,
-          fz: 0.5,
-          lag: 0.7,
-          span: 14,
-          tall: 9,
-          rise: 0.4,
-          riseTall: 0.5,
-          ly: 1.9,
-          fy: 1,
-          near: NEAR,
-          side: SIDE,
-          dof: 0.5,
-          range: 4.5
-        },
-        {
-          name: 'tuin',
-          when: () => !byWater(),
-          zone: [-32.4, -2, -9.75, 27.5],
-          pad: 0.1,
-          ax: -20,
-          az: 15.4,
-          fx: 0.4,
-          fz: 0.5,
-          lag: 0.7,
-          span: 13,
-          tall: 9,
-          rise: 0.26,
-          riseTall: 0.34,
+          ...GARDEN,
+          name: 'boulevard',
+          zone: [-52.2, 7.2, -48.9, 25.4],
+          ax: -51.2,
+          az: 14,
+          span: 12,
+          rise: 0.27,
           ly: 1.4,
-          fy: 1,
-          near: NEAR,
-          side: SIDE,
-          dof: 0.5,
-          range: 4.5
+          fx: 0.3,
+          fz: 1,
+          side: SIDE
+        },
+        {
+          ...GARDEN,
+          name: 'steiger',
+          zone: [-56.4, 18.9, -52.2, 21.1],
+          ax: -55.4,
+          az: 19.6,
+          span: 10,
+          rise: 0.34,
+          ly: 0.6,
+          fx: 0.55,
+          fz: 0.6,
+          side: SIDE
+        },
+        // every ride its own picture, with nothing but its own planting and the sea behind it
+        {
+          ...GARDEN,
+          name: 'kopjes',
+          zone: [-48, -2, -37.2, 10.8],
+          ax: -40.2,
+          az: 6.6,
+          span: 11,
+          rise: 0.31,
+          ly: 1.5,
+          fx: 0.15,
+          fz: 0.3,
+          side: 6,
+          yaw: 0
+        },
+        {
+          ...GARDEN,
+          name: 'zweefmolen',
+          zone: [-37.2, -2, -24.4, 13.6],
+          ax: -30.6,
+          az: 8.4,
+          span: 12.5,
+          rise: 0.2,
+          ly: 2.2,
+          fx: 0.3,
+          fz: 0.4,
+          side: SIDE
+        },
+        {
+          ...GARDEN,
+          name: 'rad',
+          zone: [-24.4, -2, -14.3, 14],
+          ax: -19.2,
+          az: 11.4,
+          span: 12,
+          rise: 0.24,
+          ly: 2,
+          fx: 0.4,
+          fz: 0.4,
+          side: SIDE
+        },
+        {
+          ...GARDEN,
+          name: 'ballenbak',
+          zone: [-37, 19, -25.4, 26.4],
+          ax: -31.4,
+          az: 22.6,
+          span: 11,
+          rise: 0.46,
+          ly: 0.5,
+          fx: 0.55,
+          fz: 0.6,
+          side: SIDE
+        },
+        {
+          ...GARDEN,
+          name: 'meipaal',
+          zone: [-25.4, 19, -14.3, 26.4],
+          ax: -19,
+          az: 23.4,
+          span: 12,
+          rise: 0.32,
+          ly: 1,
+          fx: 0.55,
+          fz: 0.6,
+          side: SIDE
+        },
+        {
+          ...GARDEN,
+          name: 'station',
+          zone: [-48.9, 10.8, -40.6, 22],
+          ax: -45.6,
+          az: 16.4,
+          span: 10,
+          rise: 0.34,
+          ly: 0.7,
+          fx: 0.55,
+          fz: 0.6,
+          side: SIDE
+        },
+        // the wide way
+        {
+          ...GARDEN,
+          name: 'tuin',
+          zone: [-50, -2, -9.75, 27.5],
+          ax: -26,
+          az: 16.4,
+          span: 12,
+          rise: 0.28,
+          ly: 1.5,
+          fx: 0.7,
+          fz: 0.6,
+          side: SIDE
         },
         { name: 'regenboog', span: 11.6, tall: 8, fy: 1, ly: 0.48, rise: 0.4, riseTall: 0.36 }
       ]

@@ -1270,7 +1270,7 @@ export function castleCliff(S, ferry) {
         return [0.5, 1].every(k => {
           const px = b.x + Math.sin(yaw) * far * k - FAIR[0],
             pz = b.z + Math.cos(yaw) * far * k - FAIR[1];
-          return !(px > -36 && px < 27 && pz > -1.5 && pz < 44);
+          return !(px > -54 && px < 27 && pz > -1.5 && pz < 44);
         });
       };
     let span = mix(23, 12, near);

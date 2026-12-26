@@ -50,6 +50,13 @@ export function station(S, fair) {
   for (const g of [gate, gateW]) {
     root.add(g);
     S.glue(g);
+    // (out of the picture while she is at the teacups, north of it: it would hang before her)
+    let shown = g.visible;
+    Object.defineProperty(g, 'visible', {
+      get: () =>
+        shown && !(girl.z < S.at([0, 11.6])[1] && girl.x < S.at([-37.2, 0])[0] && girl.x > S.at([-48.5, 0])[0]),
+      set: v => (shown = v)
+    });
   }
   for (let i = 0; i < 5; i++)
     root.add(
@@ -163,13 +170,14 @@ export function station(S, fair) {
   // the way she winds up the ribbon, with how much of it is in the ball by then (the line itself: fair-garden.js)
   const WAY = [
     // (through the arch of the garden's gate)
-    [0.12, -8.2, 18.6],
-    [0.2, -10.6, 16.9],
-    [0.29, -13.8, 17.0],
-    [0.42, -18.0, 18.8],
-    [0.58, -22.3, 17.2],
-    [0.73, -21.4, 12.7],
-    [0.88, -24.7, 11.9]
+    [0.09, -8.2, 18.6],
+    [0.15, -10.6, 16.9],
+    [0.24, -13.8, 17.0],
+    [0.36, -19.2, 16.7],
+    [0.5, -25.0, 16.9],
+    [0.62, -30.0, 16.3],
+    [0.75, -35.5, 16.5],
+    [0.86, -40.0, 17.1]
   ];
   const wind = () => {
     const next = WAY.find(([k]) => k > fair.ribbon() + 0.02);

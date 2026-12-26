@@ -16,9 +16,8 @@ otherwise about the garden, this page holds.
 
 ## Who does what, in this order
 
-1. **First, alone, in one commit** (*Build the new island's ground*): merge the swing ride (`dbe2644d`), then `git apply --3way docs/islands/regenboog-garden/1-land-rails-camera.patch`; made on `93bd0573`.
-   It holds the shore, the jetty, the rails, every ride's place, the pond, the ribbon, all camera pictures, the smaller teacups, and the floor of the boardwalk. Land and rails cannot go apart.
-   In the same commit the boardwalk's planks, or she walks on water there. The ribbon's beginning is being moved as well: keep that change, this patch only needs its part west of the bridge.
+1. **Done:** the swing ride, the shore, the jetty, the rails, every ride's place, the pond, the ribbon, all camera pictures, the smaller teacups, and the boardwalk's floor and planks
+   (`fair-boardwalk.js`; each plank runs on over the shore, so no water shows between it and the garden).
 2. **Then side by side:**
    - *Build the new island's ground*: the ways, and the rest of the boardwalk and shore.
    - *Build the jungle and big doors*: the planting, the tent, the hedge at the ball bath.
@@ -59,13 +58,13 @@ Shapes and exact places: `R2` in `regenboog-garden/draft-planting.js`. It is a d
 | Along the way | Two slim poplars at (-27.6, 13.3), three at (-37.2, 13.0), with flowers; they stand where one ride would show behind another. One lamp at (-22.6, 15.3) | `poplar` |
 
 **Goes out of the picture** (all of it, nothing half): the tent, the blossom trees, their flowers, the willow and the swing ride while she is north of z 0.4, so on the rails at the back;
-the poplars while she is north of z 12.6 beside them; the hedge at the bath while she is north of z 19; the station's awning while she is at the teacups (is in the patch).
+the poplars while she is north of z 12.6 beside them; the hedge at the bath while she is north of z 19; the station's awning while she is at the teacups (done, `fair-station.js`).
 
 White before the surprise, like everything else (`fair.twin`).
 
 ## The teacups
 
-Cups and pot are about a quarter to a third smaller than they were, so that they fit the girls and the unicorn, and stand further from the pot on a slightly larger saucer. All in the patch.
+Cups and pot are about a quarter to a third smaller than they were, so that they fit the girls and the unicorn, and stand further from the pot on a slightly larger saucer.
 
 ## The boardwalk
 
@@ -74,7 +73,7 @@ Cups and pot are about a quarter to a third smaller than they were, so that they
 `Edge2` in the draft, 12 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; a round look-out with a telescope at the north end,
 one bench, two lamps. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
 
-## What was tried with the patch
+## What was tried
 
 - **The ribbon**, by taps on the ground from the bridge to the parcel: every tap lands where it should, and the ball is full at the platform.
 - **The first ride, whole:** station, round, last hill by tapping, star, sea, jetty; and an ordinary round past the planting up to the last hill. Nothing stands in the way, and at the star no other island is in the picture.

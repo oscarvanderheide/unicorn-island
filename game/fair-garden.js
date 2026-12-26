@@ -36,19 +36,19 @@ export function garden(S, fair) {
   const POND = [
     [C.x - C.half, 3.6],
     [-16.6, 3.2],
-    [-19.4, 3.4],
-    [-23.0, 3.6],
-    [-26.0, 5.0],
-    [-27.0, 7.2],
-    [-25.6, 9.2],
-    [-22.4, 10.0],
-    [-19.2, 9.6],
-    [-16.6, 8.8],
-    [C.x - C.half, 9.4]
+    [-19.4, 3.2],
+    [-21.8, 3.7],
+    [-23.2, 5.0],
+    [-23.5, 7.2],
+    [-22.8, 9.2],
+    [-20.4, 10.2],
+    [-17.6, 9.8],
+    [-16.0, 9.0],
+    [C.x - C.half, 9.2]
   ];
   // (a pale bank under it, a step wider)
   const wide = POND.map(([x, z]) => {
-    const dx = x + 20.4,
+    const dx = x + 19,
       dz = z - 6.6,
       l = Math.hypot(dx, dz) || 1;
     return [x > -15 ? x : x + (dx / l) * 0.35, z + (dz / l) * 0.3];
@@ -65,7 +65,13 @@ export function garden(S, fair) {
   for (let i = 0; i < 7; i++) {
     const a = (i * LONG) / 7;
     bridge.add(
-      slab(rect(a + 0.02, -B.wide / 2, a + LONG / 7 - 0.02, B.wide / 2), 0.03, 0.06, paper(i % 2 ? '#e8a25a' : '#dd9048'), whiteEdge)
+      slab(
+        rect(a + 0.02, -B.wide / 2, a + LONG / 7 - 0.02, B.wide / 2),
+        0.03,
+        0.06,
+        paper(i % 2 ? '#e8a25a' : '#dd9048'),
+        whiteEdge
+      )
     );
   }
   for (const z of [-B.wide / 2, B.wide / 2]) {
@@ -109,7 +115,7 @@ export function garden(S, fair) {
         });
         return zs.length ? [Math.min(...zs), Math.max(...zs)] : null;
       };
-    for (let x = -26.8; x < C.x - C.half; x += STEP) {
+    for (let x = -23.4; x < C.x - C.half; x += STEP) {
       const e = edge(x);
       if (!e) continue;
       const z0 = e[0] + 0.1,
@@ -120,10 +126,7 @@ export function garden(S, fair) {
   }
 
   /* ---------------- the flamingos: one with her legs, one with her neck ---------------- */
-  const birds = [
-      flamingo(S, -25.0, 8.0, FLAMINGOS[0], 'legs'),
-      flamingo(S, -18.6, 8.2, FLAMINGOS[1], 'neck')
-    ],
+  const birds = [flamingo(S, -22.4, 8.2, FLAMINGOS[0], 'legs'), flamingo(S, -16.4, 7.6, FLAMINGOS[1], 'neck')],
     ring = live(0, 0.03, 0);
   birds[0].pair(birds[1]);
   birds[1].pair(birds[0]);
@@ -146,13 +149,7 @@ export function garden(S, fair) {
   /* ---------------- the maypole with the children round it: they come with the colours, before that there is a white pole ---------------- */
   const may = live();
   root.add(may);
-  const dance = children(
-    Object.create(S, { root: { value: may } }),
-    mx,
-    mz - 0.9,
-    1.35,
-    0.012
-  );
+  const dance = children(Object.create(S, { root: { value: may } }), mx, mz - 0.9, 1.35, 0.012);
   root.add(fair.twin(dance.pole));
 
   /* ---------------- two alpacas: one tries on hairdos, one blows bubble gum ---------------- */
@@ -160,9 +157,8 @@ export function garden(S, fair) {
     alpaca(
       S,
       [
-        // (off the way from the bridge)
-        [-15.2, 22.8],
-        [-15.5, 23.9]
+        [-22.0, 22.8],
+        [-21.4, 23.8]
       ],
       'kermisalpaca0',
       hairdos(S)
@@ -170,8 +166,8 @@ export function garden(S, fair) {
     alpaca(
       S,
       [
-        [-15.6, 12.4],
-        [-15.4, 11.2]
+        [-17.0, 13.0],
+        [-17.6, 13.8]
       ],
       'kermisalpaca1',
       bubbleGum(S)
@@ -184,14 +180,16 @@ export function garden(S, fair) {
     fair,
     wool.map(a => ({ f: a.f, free: () => !fair.white() }))
   );
-  const PETS = [...birds.map(b => [b.f, ANIMALS2.flamingo]), ...wool.map(a => [a.f, CARDS3.alpaca])].map(([f, spec]) => ({
-    f,
-    spec,
-    white: fair.blank(spec),
-    is: null
-  }));
+  const PETS = [...birds.map(b => [b.f, ANIMALS2.flamingo]), ...wool.map(a => [a.f, CARDS3.alpaca])].map(
+    ([f, spec]) => ({
+      f,
+      spec,
+      white: fair.blank(spec),
+      is: null
+    })
+  );
 
-  /* ---------------- the ribbon: from the grass past the bridge, round the teacups, past the pond, to the bow of the last parcel ---------------- */
+  /* ---------------- the ribbon: from the grass past the bridge along the wide way through the garden, to the bow of the last parcel ---------------- */
   const line = new THREE.CatmullRomCurve3(
       [
         [-5.2, 20.1],
@@ -201,21 +199,19 @@ export function garden(S, fair) {
         [-9.9, 16.8],
         [-11.6, 16.8],
         [-13.5, 17.0],
-        [-15.4, 17.3],
-        [-17.4, 18.3],
-        [-20.0, 18.7],
-        [-22.4, 17.5],
-        [-23.4, 15.2],
-        [-23.0, 12.8],
-        [-23.4, 11.5],
-        [-25.0, 11.6],
-        [-26.4, 13.4],
-        [-26.9, 14.8]
+        [-16.0, 16.9],
+        [-20.0, 16.7],
+        [-25.0, 16.9],
+        [-30.0, 16.3],
+        [-35.5, 16.5],
+        [-40.0, 17.1],
+        [-43.0, 17.0],
+        [-44.9, 14.8]
       ].map(([x, z]) => new THREE.Vector3(x, 0, z)),
       false,
       'centripetal'
     ),
-    N = 64,
+    N = 84,
     pts = line.getSpacedPoints(N),
     // it begins on the grass past the bridge: nothing of it lies on the square or in the alley, she finds it when she looks round here
     // (the way before that still counts in fair.ribbon(), without a sound: fair-station.js walks by it)
@@ -267,7 +263,8 @@ export function garden(S, fair) {
         here = S.where() === 'regenboog';
       // the bridge
       const want = fair.gate('bridge') ? 0 : 1.42;
-      if (down !== null && down > 0.05 && want === 0 && down - (down - want) * Math.min(1, dt * 2.2) <= 0.05 && here) sfx.thud();
+      if (down !== null && down > 0.05 && want === 0 && down - (down - want) * Math.min(1, dt * 2.2) <= 0.05 && here)
+        sfx.thud();
       down = down === null ? want : down + (want - down) * Math.min(1, dt * 2.2);
       bridge.rotation.z = down;
       wheel.step(e);
@@ -334,6 +331,9 @@ export function garden(S, fair) {
       kermisflamingos: { state: () => birds.map(b => b.state()) },
       kermisalpacas: { state: () => wool.map(a => a.state()) }
     },
-    spots: { theekopjes: [SPOTS.carousel[0], 0.9, SPOTS.carousel[1] + 1.7], reuzenrad: [SPOTS.wheel[0], 3.5, SPOTS.wheel[1]] }
+    spots: {
+      theekopjes: [SPOTS.carousel[0], 0.9, SPOTS.carousel[1] + 1.7],
+      reuzenrad: [SPOTS.wheel[0], 3.5, SPOTS.wheel[1]]
+    }
   };
 }

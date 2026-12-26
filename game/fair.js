@@ -23,9 +23,9 @@ export const SPOTS = {
   tiny: [-1.9, 27],
   inside: [-1.9, 24.2],
   // (the teacups, on the garden's lawn; the town hall's front, at the end of the street)
-  carousel: [-19.8, 15.0],
+  carousel: [-41.6, 5.0],
   hall: [-3, 6.6],
-  bath: [-24.3, 21.4],
+  bath: [-31.6, 23.0],
   parcels: [-3.1, 20.1],
   stage: [7, 17],
   // (well clear of the paint on the left: the snapper's red cushion is at its near end)
@@ -34,15 +34,16 @@ export const SPOTS = {
   // (the fairy's, under the paint shelves)
   bench: [9.75, 9.2],
   bridge: [-13.5, 17],
-  maypole: [-17.6, 21.4],
-  wheel: [-22, 7],
-  station: [-28, 14],
-  platform: [-26.4, 15.2],
-  jetty: [-31.0, 20]
+  maypole: [-18.6, 24.6],
+  wheel: [-19.4, 7.0],
+  swings: [-31, 5.0],
+  station: [-46, 14],
+  platform: [-44.4, 15.2],
+  jetty: [-49.0, 20]
 };
 /** the wall, the canal and the row of fronts between square and workshop: their middle line, half their depth, and the way through */
 export const LINES = {
-  wall: { z: 27, half: 0.55, x0: -31.9, x1: 24.9, high: 3 },
+  wall: { z: 27, half: 0.55, x0: -45.6, x1: 24.9, high: 3 },
   doors: { x: -3, wide: 4.4, high: 5.2 },
   tiny: { x: -1.9, wide: 1.2, high: 0.95 },
   canal: { x: -13.5, half: 0.8, z0: -1.6, z1: 26.4 },
@@ -68,7 +69,7 @@ const STANDS = {
   ribbon: [-4.4, 21.0],
   boat: 'platform',
   // (on the planks, the boat before her)
-  done: [-33.8, 20]
+  done: [-53.8, 20]
 };
 const idx = step => STEPS.indexOf(step);
 /** a save that has the island, but from before the fair: with the star it is all behind her, without it she begins in the jungle */

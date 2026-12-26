@@ -269,24 +269,24 @@ export default async function (t) {
       await touch(-9.4, 0.9, 17.2);
       ok(await until(async () => (await me())[0] < -11.5, 15), 'one tap in the gate, and she is by the bridge');
       await shot('bridge');
-      // (not to a spot behind the maypole: a tap on the pole is a dance)
-      await walk([[-15.6, 17.2], [-19.4, 18.8]]);
+      // (along the wide way, on the ribbon)
+      await walk([[-16.2, 17], [-20, 16.8], [-25, 17]]);
       await shot('garden');
-      await walk([[-23.4, 17.2], [-26.2, 14.6]]);
+      await walk([[-30, 16.4], [-35.5, 16.6], [-40, 17.2], [-44.2, 15.2]]);
       console.log('     ', JSON.stringify(await js(`__p.toy('lintje')`)));
       await shot('station');
-      await touch(-28, 1.2, 14.6);
+      await touch(-46, 1.2, 14.6);
       // (from far off the first tap winds up the rest of the ribbon on the way there)
       if (!(await until(async () => (await step()) === 'boat', 7))) {
         await free();
-        await touch(-28, 1.2, 14.6);
+        await touch(-46, 1.2, 14.6);
       }
       await reach('boat', 8);
     },
     async boat() {
       // (the paper falls open first: a tap in that second is for nothing)
       await t.sleep(4000);
-      await touch(-28, 0.9, 14.3);
+      await touch(-46, 0.9, 14.3);
       const ride = () => js(`__p.toy('achtbaan')`);
       ok(await until(async () => (await ride()).ph === 'round', 8), 'the ride begins');
       for (const s of [30, 60, 90, 120]) {
@@ -326,7 +326,7 @@ export default async function (t) {
         await ready();
         await t.sleep(2500);
         const p = await three('dock-again');
-        ok(p[0] < -31.5 && Math.abs(p[1] - 20) < 1, 'opened again after the splash: on the jetty');
+        ok(p[0] < -51.5 && Math.abs(p[1] - 20) < 1, 'opened again after the splash: on the jetty');
         const [bx, bz] = (await js(`__p.toy('boot')`)).boat,
           c = await js(`__p.screenOf(${bx}, 0, ${bz})`);
         await t.click(...c);
@@ -358,12 +358,12 @@ export default async function (t) {
   // sea, towards us, up) and from another place on the planks. SPOTS=on,beyond: only these
   if (process.env.BOARD) {
     const tries = {
-      on: [0, 0, 0.3, -33.8],
-      behind: [0, -1.3, -0.5, -33.8],
-      before: [0, 1.2, -0.5, -33.8],
-      beyond: [2.2, 0, -0.5, -33.8],
-      end: [0, -1.3, -0.5, -35.6],
-      planks: [-1.3, 0, 0, -33.0]
+      on: [0, 0, 0.3, -53.8],
+      behind: [0, -1.3, -0.5, -53.8],
+      before: [0, 1.2, -0.5, -53.8],
+      beyond: [2.2, 0, -0.5, -53.8],
+      end: [0, -1.3, -0.5, -55.6],
+      planks: [-1.3, 0, 0, -53.0]
     };
     for (const n of (process.env.SPOTS || Object.keys(tries).join(',')).split(',')) {
       const [out, near, y, x0] = tries[n];

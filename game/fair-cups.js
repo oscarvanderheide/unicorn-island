@@ -21,12 +21,12 @@ const TAU = Math.PI * 2,
   ROSE = '#e8798f',
   MINT = '#7fcabb',
   // the saucer: how far round, how high; the cups: how far from its middle, their rim, and the tea in them
-  EDGE = 2.7,
+  EDGE = 2.85,
   FLOOR = 0.24,
-  R = 1.76,
+  R = 1.95,
   // the drawings' measure to the world's
-  CUP = 128,
-  POT = 126,
+  CUP = 178,
+  POT = 164,
   RIM = FLOOR + 105 / CUP,
   FRONT = Math.PI / 2,
   WEST = Math.PI,
@@ -62,8 +62,8 @@ export function teacups(S, fair, comers) {
   /* ---------------- the saucer, with a scalloped edge and little lamps ---------------- */
   const dish = new THREE.Group();
   dish.add(slab(circlePts(EDGE, 841, 40), FLOOR, 0.05, paper(CREAM), whiteEdge));
-  dish.add(slab(circlePts(2.42, 843, 40), FLOOR + 0.012, 0.012, paper(MINT), whiteEdge));
-  dish.add(slab(circlePts(1.12, 844, 32), FLOOR + 0.024, 0.012, paper(CREAM), whiteEdge));
+  dish.add(slab(circlePts(2.56, 843, 40), FLOOR + 0.012, 0.012, paper(MINT), whiteEdge));
+  dish.add(slab(circlePts(1.1, 844, 32), FLOOR + 0.024, 0.012, paper(CREAM), whiteEdge));
   for (let i = 0, n = 20; i < n; i++) {
     const s = new THREE.Group(),
       h = EDGE * Math.tan(Math.PI / n),
@@ -274,7 +274,7 @@ export function teacups(S, fair, comers) {
     const g = comers[(rides - 1) % comers.length];
     // (or it is busy with its hair)
     if (!g?.free()) return;
-    guest = { kind: 'guest', guest: { f: g.f, joy: 0 }, f: g.f, home: [g.f.x, g.f.z], face: g.f.face, th: WEST + 0.8, deep: 0.5, t: 0, does: 'come' };
+    guest = { kind: 'guest', guest: { f: g.f, joy: 0 }, f: g.f, home: [g.f.x, g.f.z], face: g.f.face, th: WEST + 0.8, deep: 0.28, t: 0, does: 'come' };
   };
   /** it leaps to [x, z] in the world, round the saucer if that is in between; true once there */
   const hopTo = (q, x, z, dt) => {
@@ -326,11 +326,11 @@ export function teacups(S, fair, comers) {
     rides++;
     const z = S.zus(),
       u = S.uni,
-      her = { kind: 'kid', f: girl, th: FRONT, deep: 0.72, t: 0 },
+      her = { kind: 'kid', f: girl, th: FRONT, deep: 0.43, t: 0 },
       them = [her];
-    if (z && z.out && Math.hypot(z.x - girl.x, z.z - girl.z) < 9) them.push({ kind: 'kid', f: z, th: WEST, deep: 0.64, t: 0 });
+    if (z && z.out && Math.hypot(z.x - girl.x, z.z - girl.z) < 9) them.push({ kind: 'kid', f: z, th: WEST, deep: 0.36, t: 0 });
     if (u && !u.away && u.g.visible && Math.hypot(u.x - girl.x, u.z - girl.z) < 9)
-      them.push({ kind: 'uni', f: u, th: EAST, deep: clamp(RIM + 0.84 - (u.H || 1.1), 0.5, 0.86), t: 0 });
+      them.push({ kind: 'uni', f: u, th: EAST, deep: clamp(RIM + 0.84 - (u.H || 1.1), 0.3, 0.6), t: 0 });
     let t = 0;
     want = c && !c.who ? c : cups.filter(c => !c.who).sort((a, b) => togo(a, FRONT) - togo(b, FRONT))[0];
     on = { go: false, leave: false };
@@ -505,7 +505,7 @@ export function teacups(S, fair, comers) {
           parts.back[0].position.z = -LAYER;
           only(parts.front, step5(c.ang));
           for (const m of parts.front) m.position.z = LAYER;
-          slide(parts.ear[0], c.ang, 0.62, 0.3, 0.42, LAYER + 0.04);
+          slide(parts.ear[0], c.ang, 0.45, 0.22, 0.3, LAYER + 0.04);
         });
       }
       stepGuest(dt);
@@ -541,8 +541,8 @@ export function teacups(S, fair, comers) {
         g.position.set(cx, FLOOR, cz);
         toCamera(g);
         only(parts.body, step5(turn));
-        slide(parts.ear[0], spout + Math.PI, 0.55, 0.46, 0.5, 0.05);
-        slide(parts.spout[0], spout, 0.5, 0.56, 0.62, 0.06);
+        slide(parts.ear[0], spout + Math.PI, 0.42, 0.35, 0.38, 0.05);
+        slide(parts.spout[0], spout, 0.38, 0.43, 0.48, 0.06);
         const lid = parts.lid[0];
         lid.visible = true;
         lid.position.set(0, TOP + lidY + (rattle ? Math.abs(Math.sin(rattle * 38)) * 0.05 : 0), 0.03);

@@ -7,9 +7,9 @@
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   G = 13; // (a little heavier than the world: the swing stays lively)
 export const WATER = -0.5;
-const DIP_X = -14.4,
-  TOP_X = -26,
-  HILL_X = -3.4,
+const DIP_X = -32.4,
+  TOP_X = -44,
+  HILL_X = -9.4,
   NORTH = -0.6,
   LOW = 1.5,
   HIGH = 9,
@@ -22,12 +22,13 @@ const wave = (x0, y0, x1, y1, n) =>
   });
 // [x, height, z] in the set's measure
 const LOOP = [
-    [-28.0, 0.7, 14.0],
-    [-30.0, 0.9, 16.0],
-    [-30.7, 1.7, 19.2],
-    [-29.4, 2.7, 22.8],
-    [-26.0, 3.5, 25.9],
-    [-20.6, 3.7, 27.0],
+    [-46, 0.7, 14.0],
+    [-48, 0.9, 16.0],
+    [-48.7, 1.7, 19.2],
+    [-47.4, 2.6, 22.8],
+    [-44, 3.2, 25.9],
+    [-38.6, 3.5, 27.0],
+    [-32.6, 3.7, 27.0],
     [-12.0, 4.3, 27.0],
     [-3.0, 6.0, 27.0],
     [6.0, 4.3, 27.0],
@@ -40,27 +41,33 @@ const LOOP = [
     [15.0, 6.4, -0.4],
     [9.2, 3.6, NORTH],
     [4.0, 4.2, NORTH],
+    [-2.6, 4.9, NORTH],
     [HILL_X, HILL, NORTH],
-    ...wave(HILL_X, HILL, DIP_X, LOW, 4),
+    // (down early and then low for a long way: nothing of it shows behind the big wheel and the swing ride)
+    [-11.6, 6.0, NORTH],
+    [-13.8, 3.6, NORTH],
+    [-16.4, 2.6, NORTH],
+    [-21.0, 2.2, NORTH],
+    [-27.0, 1.7, NORTH],
     [DIP_X, LOW, NORTH],
     ...wave(DIP_X, LOW, TOP_X, HIGH, 4),
     [TOP_X, HIGH, NORTH],
-    [-29.4, 7.4, 1.4],
-    [-30.2, 4.4, 5.4],
-    [-28.8, 1.9, 9.2],
-    [-27.0, 0.85, 12.2]
+    [-47.4, 7.4, 1.4],
+    [-48.2, 4.4, 5.4],
+    [-46.8, 1.9, 9.2],
+    [-45, 0.85, 12.2]
   ],
   SEA = [
     [TOP_X, HIGH, NORTH],
-    [-28.2, 8.55, -0.55],
-    [-30.6, 6.6, -0.4],
-    [-32.8, 3.9, -0.1],
-    [-34.8, 1.4, 0.4],
-    [-36.8, WATER + 0.1, 1.2],
-    [-39.2, WATER, 2.8],
-    [-40.6, WATER, 6.2],
-    [-40.0, WATER, 11.0],
-    [-38.0, WATER, 16.4]
+    [-46.2, 8.55, -0.55],
+    [-48.6, 6.6, -0.4],
+    [-50.8, 3.9, -0.1],
+    [-52.8, 1.4, 0.4],
+    [-54.8, WATER + 0.1, 1.2],
+    [-57.2, WATER, 2.8],
+    [-58.6, WATER, 6.2],
+    [-58, WATER, 11.0],
+    [-56, WATER, 16.4]
   ];
 
 /** `moor`: where the boat lies at the jetty, [x, z] in the set's measure */
@@ -85,7 +92,7 @@ export function track(THREE, moor) {
       return best;
     };
   const high = s => {
-      const q = (((s / LEN) % 1) + 1) % 1 * N,
+      const q = ((((s / LEN) % 1) + 1) % 1) * N,
         i = Math.floor(q),
         k = q - i;
       return H[i % N] * (1 - k) + H[(i + 1) % N] * k;
@@ -96,8 +103,12 @@ export function track(THREE, moor) {
     sDip = lowest(along(at(DIP_X)) - 2, along(at(DIP_X)) + 2, 1),
     sTop = lowest(along(at(TOP_X)) - 1.5, along(at(TOP_X)) + 1.5, -1),
     RISE = high(sTop) - high(sDip),
-    // back up the hill it came from the boat weighs more, so that it never rolls over that lower top
-    BACK = (RISE / (high(sHill) - high(sDip))) * 1.12,
+    // behind the dip the rails run low for a long way, and it would roll back to the big wheel: there it swings as if a hill stood
+    // behind it too, BEHIND long and a little higher than the last one, so that it is soon back for the next push
+    BEHIND = 9,
+    back = s => (RISE * 1.12 * (1 - Math.cos(Math.PI * clamp((sDip - s) / BEHIND, 0, 1)))) / 2,
+    lift = s => (s < sDip ? back(s) : high(s) - high(sDip)),
+    steep = s => (s < sDip ? (back(s + 0.12) - back(s - 0.12)) / 0.24 : slope(s)),
     FORE = 0.2, // her tap as it goes forwards, and any other tap
     AFT = 0.12,
     FIRST = 0.36; // how much of the last hill it climbs by itself
@@ -122,7 +133,7 @@ export function track(THREE, moor) {
     swing() {
       const TICK = 1 / 120,
         E1 = G * RISE,
-        pot = s => (G * (high(s) - high(sDip)) * (s < sDip ? BACK : 1)) / E1,
+        pot = s => (G * lift(s)) / E1,
         m = {
           s: sDip,
           v: vDip,
@@ -161,7 +172,7 @@ export function track(THREE, moor) {
                 // what it has too little of comes as a push the way it goes, what it has too much of wears off
                 a = way * clamp(((m.goal - e) * E1 * 3) / Math.max(1, Math.abs(m.v)), -3, 7),
                 was = m.v;
-              m.v += (-G * slope(m.s) * (m.s < sDip ? BACK : 1) + a) * TICK;
+              m.v += (-G * steep(m.s) + a) * TICK;
               // (nearly up: it creeps over, it does not fall back)
               if (m.goal > 1 && m.s > sTop - 3 && m.v < 1.3 && was > 0) m.v = 1.3;
               m.s += m.v * TICK;

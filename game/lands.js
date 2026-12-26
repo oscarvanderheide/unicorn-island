@@ -477,12 +477,13 @@ export function regenboogLand() {
   // middle, the workshop in the east; the wall runs across at z 26 to 28, and south of it lies the jungle
   const SAND = shoreThrough(
     [
-      [-31.0, 20.6],
-      [-31.0, 15.0],
-      [-30.8, 9.4],
-      [-30.0, 3.8],
-      [-27.4, -0.6],
-      [-21.6, -1.6],
+      [-49.0, 20.6],
+      [-49.0, 15.0],
+      [-48.8, 9.4],
+      [-48.0, 3.8],
+      [-45.4, -0.6],
+      [-39.6, -1.6],
+      [-33.0, -1.5],
       [-14.0, -1.4],
       [-6.0, -1.8],
       [1.2, -1.5],
@@ -504,8 +505,11 @@ export function regenboogLand() {
       [-23.6, 43.8],
       [-29.0, 41.4],
       [-31.4, 36.0],
-      [-31.8, 30.6],
-      [-31.6, 25.6]
+      [-32.0, 31.0],
+      [-35.0, 29.4],
+      [-41.0, 28.9],
+      [-46.2, 28.2],
+      [-48.6, 25.2]
     ],
     601,
     8,
@@ -515,7 +519,7 @@ export function regenboogLand() {
     SAND,
     GRASS: inset(SAND, 0.8),
     // (beside the station in the garden, out of sight of the jungle)
-    bridge: { x0: -35.3, x1: -31.9, z0: 19.4, z1: 20.6 },
+    bridge: { x0: -55.3, x1: -49.9, z0: 19.4, z1: 20.6 },
     // (what the sandbanks out at sea are measured from, islets.js: they lie south-west of the island, clear of the rings)
     isles: [-36.54, 38]
   };
