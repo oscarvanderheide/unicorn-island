@@ -44,7 +44,7 @@ export const SPOTS = {
 /** the wall, the canal and the row of fronts between square and workshop: their middle line, half their depth, and the way through */
 export const LINES = {
   wall: { z: 27, half: 0.55, x0: -45.6, x1: 24.9, high: 3 },
-  doors: { x: -3, wide: 4.4, high: 5.2 },
+  doors: { x: -3, wide: 7, high: 5.7 },
   tiny: { x: -1.9, wide: 1.2, high: 0.95 },
   canal: { x: -13.5, half: 0.8, z0: -1.6, z1: 26.4 },
   bridge: { z: 17, wide: 1.9 },
@@ -55,8 +55,8 @@ export const LINES = {
 };
 /** the two gates in the street, each with an alley behind it (to the bridge, and to the stage door): their middle, and their turn */
 export const ARCH = { garden: [-9.4, 17.2, 0.62], work: [3.4, 17.2, -0.62] };
-/** which step opens what for good. (The tiny door opens a little sooner, as she stands before it: fair.unlock) */
-export const GATES = { tiny: 'square', stage: 'asked', doors: 'party', bridge: 'ribbon' };
+/** which step opens what for good. (The tiny door and the great ones open a little sooner, as she stands before them: fair.unlock) */
+export const GATES = { tiny: 'square', stage: 'asked', doors: 'square', bridge: 'ribbon' };
 /** where she is put when a save is opened whose own spot is shut (or has changed) */
 const STANDS = {
   jungle: 'landing',
