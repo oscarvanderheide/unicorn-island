@@ -393,7 +393,9 @@ const wrapped = ({ w, h, size }, who, wraps, bow, bowCol, list) => ({
       g.beginPath();
       shape(g);
       g.clip();
-      drawPrints(g, list, 0, 0, w, h, w * 0.8);
+      // (large: seen from the other side of the square they must still be her prints)
+      drawPrints(g, list, 0, 0, w, h, w * 1.35);
+      if (!f) ink(g, bowCol, P([[bow[0] - 6, 0], [bow[0] + 7, 0], [bow[0] + 7, h], [bow[0] - 6, h]]));
       g.restore();
     }
     const [bx, by, x0, x1] = bow;
@@ -408,8 +410,8 @@ const wrapped = ({ w, h, size }, who, wraps, bow, bowCol, list) => ({
       ]),
       0.3
     );
-    piece(g, bowCol, U(E(bx - 17, by - 4, 18, 11, 0.3), E(bx + 17, by - 4, 18, 11, -0.3)), 0.8);
-    piece(g, bowCol, E(bx, by, 8, 8), 0.7);
+    piece(g, bowCol, U(E(bx - 25, by - 8, 27, 16, 0.35), E(bx + 25, by - 8, 27, 16, -0.35)), 0.8);
+    piece(g, bowCol, E(bx, by - 2, 11, 11), 0.7);
   }
 });
 /** a ragged edge from (x0, y0) to (x1, y1) */
@@ -537,7 +539,8 @@ export function fairy(S, fair) {
     door: [dx - 2.3, dz - 0.7],
     wait: [dx + 2.1, dz - 0.1],
     party: [sx + 2.7, sz - 0.1],
-    ribbon: SPOTS.fairy
+    // (a step aside of where the three of them have just hugged, behind the end of the ribbon)
+    ribbon: [SPOTS.fairy[0] - 1.2, SPOTS.fairy[1] - 0.1]
   };
   // straight through the stage door, which stands askew: a step before it, a step past it
   const DOOR = [
@@ -1031,7 +1034,6 @@ export function fairy(S, fair) {
         if (u) u.busy = false;
         stop();
         fair.go('ribbon');
-        busy = [[sx - 0.6, sz - 0.9], [sx - 2.6, sz - 0.9], AT.ribbon.slice()];
       }
     });
   };
@@ -1074,7 +1076,9 @@ export function fairy(S, fair) {
       busy = via(AT.door, AT.wait);
     }
     else if (at === 'party') place(AT.party, -1);
-    // (from the parcels she runs there, where somebody can see it)
+    else if (at === 'ribbon' && Math.hypot(f.x - W(...AT.party)[0], f.z - W(...AT.party)[1]) < 1)
+      // (from the parcels she runs there, where somebody can see it)
+      busy = [[sx - 0.6, sz - 0.9], [sx - 2.6, sz - 0.9], AT.ribbon.slice()];
     if (at === 'asked' || at === 'small') idle = 9;
   };
   const byHerself = (at, dt) => {

@@ -41,7 +41,7 @@ const rect = (x0, z0, x1, z1) => box(x0, z0, x1, z1);
 const GUESTS = [
   ['ijsco', CARDS3.ijsverkoper, [-9.0, 14.0], 0, [3, 0], 1],
   ['pauw', ANIMALS2.pauw, [-6.4, 10.2], 0, [2, 1], 1],
-  ['alpaca', CARDS3.alpaca, [-9.6, 19.6], 0, [3, 0], 1],
+  ['alpaca', CARDS3.alpaca, [-9.8, 22.4], 0, [3, 0], 1],
   ['flamingo', ANIMALS2.flamingo, [0.9, 11.2], 0, [2, 0], -1],
   ['trompet', PEOPLE2.trompetter, [3.5, 13.8], 2, [0, 1], -1],
   ['kind', CARDS3.kind, [2.5, 21.4], 0, [3, 0], -1]
