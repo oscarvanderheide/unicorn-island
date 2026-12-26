@@ -111,12 +111,13 @@ export function voyage(S, ferry, over = null) {
     white = paper('#fbf5ea');
   // in steps from the beach's mooring: out east, round the lagoon to the south, and the last ones in a row going east, on
   // the line to where the island comes up (`over`). So the film after the seventh goes straight on, nothing turns round
+  // (well west of the fair's boardwalk, its jetty and the water its coaster drops into: lands.js, fair-track.js)
   const WAY = [
       [6.2, 5],
-      [9.6, 15.5],
-      [9.7, 27],
-      [7.4, 38.5],
-      [7.8, 49.5]
+      [7.4, 15.5],
+      [5.2, 27],
+      [3.2, 38.5],
+      [4.6, 49.5]
     ],
     LAST = [
       [-27, -0.8],
@@ -189,8 +190,8 @@ export function voyage(S, ferry, over = null) {
   };
 
   /* ---------------- the whale: a big paper card (whale.js), rising out of the water ---------------- */
-  // (east of the fourth ring)
-  const wp = { x: A.x + 18, z: A.z + 36 },
+  // (west of the fourth ring, in the open water south of the lagoon)
+  const wp = { x: A.x - 4, z: A.z + 35 },
     whale = S.figure('walvis', WHALE);
   whale.thing = true;
   whale.x = wp.x;
@@ -237,7 +238,8 @@ export function voyage(S, ferry, over = null) {
   turtle.thing = true;
   let stroke = 0;
   turtle.act = () => turtle.setFrame(stroke);
-  const tc = { x: A.x + 18, z: A.z + 49 };
+  // (south of the fair's jetty: she can be seen from the boardwalk)
+  const tc = { x: A.x + 12, z: A.z + 47.5 };
   let ta = 0;
   // A tap: she dives, and only bubbles show where she goes; up she comes beside the boat with a breath of air, and swims along
   // with it a while, longer with every tap. Then down again, and back to her round. (No boat out: up again further on.)

@@ -254,7 +254,7 @@ export default async function (t) {
     for (let i = 0; i < 200 && (await cliff()).ph; i++) await t.sleep(600);
     for (let i = 0; i < 30 && (await js(`__p.toy('boot')`)).mode === 'sail'; i++) {
       const [x, z] = await boat(),
-        to = z < 45 && x > 120 ? [112, 40] : x < 118 && z < 70 ? [112, 74] : [118.5, 73.5],
+        to = z < 45 && x > 100 ? [92, 42] : z < 70 ? [92, 74] : [98.5, 73.5],
         l = Math.hypot(to[0] - x, to[1] - z) || 1,
         cx = 375 + (150 * (to[0] - x)) / l,
         cy = 170 + (95 * (to[1] - z)) / l;
