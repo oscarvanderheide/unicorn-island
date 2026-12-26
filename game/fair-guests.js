@@ -15,7 +15,7 @@ import { FOLK, BITS, GULP } from './fair-folk.js';
 export const GUESTS = [
   ['kangoeroe', FOLK.kangoeroe, [-7.2, 22.3], [5, 0], 1],
   ['giraf', FOLK.giraf, [1.7, 14.3], [18, 0], -1],
-  ['nijlpaard', FOLK.nijlpaard, [-2.0, 10.5], [6, 0], -1],
+  ['nijlpaard', FOLK.nijlpaard, [-6.3, 12.2], [6, 0], -1],
   ['olifant', FOLK.olifant, [-3.9, 16.7], [5, 0], -1],
   ['stelten', FOLK.stelten, [-0.6, 17.2], [8, 0], -1],
   ['zebra', FOLK.zebra, [0.1, 21.9], [11, 0], -1]

@@ -994,7 +994,7 @@ export function street(S, fair) {
       hz = S.girl.z - oz;
     if (hz > LINES.wall.z - 1 || z > LINES.wall.z - 1 || z < 5) return false;
     for (const [k, [gate, far, name]] of Object.entries(GATE)) {
-      if (!fair.gate(name) || (name === 'stage' && fair.parts.doorWaits)) continue;
+      if (!fair.gate(name)) continue;
       const s = k === 'garden' ? -1 : 1,
         out = s * (x - gate[0]),
         her = s * (hx - gate[0]);
@@ -1008,8 +1008,8 @@ export function street(S, fair) {
     }
     return false;
   });
-  /* ---------------- the workshop's: two barn doors that slide apart along a rail, a big footprint in paint on each. Behind them, in lamplight, a sheet
-     of paper hangs to dry with prints walking up it. That is the one spot of colour while the street is white: here is paper, and paint ---------------- */
+  /* ---------------- the workshop's: two barn doors that slide apart along a rail, a big footprint in paint on each. They keep their colour in the
+     white street, shut and open: the only coloured door there is, and nothing else points at it. Behind them the alley in lamplight ---------------- */
   const [wx, wz, wr] = ARCH.work,
     barn = new THREE.Group(),
     // a shoe's print, toes up, `s` -1 the left foot, 1 the right: the sole, and the heel
@@ -1033,10 +1033,8 @@ export function street(S, fair) {
   barn.userData.live = barn.userData.tapWhenVisible = true;
   const rail = { g: new THREE.Group() };
   put(rail.g, box(-1.78, 2.4, 1.78, 2.5), PLUM, 0.4, 0, 0, 0.05);
-  rail.w = fair.twin(rail.g);
-  barn.add(rail.g, rail.w);
+  barn.add(rail.g);
   S.glue(rail.g);
-  S.glue(rail.w);
   const doors = [-1, 1].map(s => {
     const slide = new THREE.Group(),
       g = new THREE.Group();
@@ -1045,13 +1043,11 @@ export function street(S, fair) {
     for (const x of [-0.28, 0.28]) put(g, box(-0.035, 2.2, 0.035, 2.52), PLUM, 0.06, 0, x, 0.03);
     put(g, circlePts(0.4, 13, 28).map(([a, b]) => [a, b * 1.15 + 1.17]), CREAM, 0.05, 0, 0, 0.03);
     sole(g, s, 0.62, s < 0 ? ROSE : SKY, 0, 1.18, 0.09, -0.12 * s);
-    const w = fair.twin(g);
-    slide.add(g, w);
+    slide.add(g);
     slide.position.z = 0.36;
     barn.add(slide);
     S.glue(g);
-    S.glue(w);
-    return { slide, s, g, w };
+    return { slide, s };
   });
   root.add(barn);
   const spill = light(
@@ -1071,15 +1067,9 @@ export function street(S, fair) {
   );
   // on the alley's wall, where one sees it through the arch: over there it was never white
   {
-    const g = new THREE.Group(),
-      SHEET = lit('#fffaf0', '#ffdca6', 0.42),
-      N = 6;
+    const g = new THREE.Group();
     for (let i = 0; i < 6; i++) put(g, box(-0.95 + i * 0.4, 0.05, -0.55 + i * 0.4, 2.4), '', 0, 0, 0, 0.02, i % 2 ? lit('#dcb27c', '#b58348', 0.4) : lit('#d4a870', '#ad7b42', 0.4));
     put(g, box(-0.85, 2.02, 0.95, 2.08), '#7a4f35', 0.08, 0, 0, 0.03);
-    // (its lower edge curls a little)
-    put(g, [...Array.from({ length: N + 1 }, (_, i) => [-0.62 + (1.24 * i) / N, 0.34 + 0.035 * Math.sin(i * 1.9)]), [0.62, 2.0], [-0.62, 2.0]], '', 0.1, 0, 0, 0.02, SHEET);
-    for (const x of [-0.42, 0.42]) put(g, box(-0.035, 1.9, 0.035, 2.12), PLUM, 0.13, 0, x, 0.03);
-    [ROSE, SKY, GOLD, MINT].forEach((c, i) => sole(g, i % 2 ? 1 : -1, 0.44, c, i % 2 ? 0.27 : -0.27, 0.66 + i * 0.33, 0.135, i % 2 ? -0.16 : 0.1, 0.015));
     // the lamp
     put(g, box(1.03, 2.0, 1.06, 2.4), PLUM, 0.1, 0, 0, 0.03);
     put(g, circlePts(0.09, 5, 16).map(([a, b]) => [a + 1.045, b + 1.76]), '', 0.1, 0, 0, 0.03, WINDOW);
@@ -1139,7 +1129,7 @@ export function street(S, fair) {
         halves[1].hide(now.colour);
         halves[2].show(now.colour, now.colour);
         halves[3].hide(now.colour);
-        fair.both = new Set([town, ...[rail, ...doors, ...leaves].map(q => q.g)]);
+        fair.both = new Set([town, ...leaves.map(q => q.g)]);
       } else if (show) {
         for (const h of halves) h.whole();
         fair.both = null;
@@ -1164,15 +1154,15 @@ export function street(S, fair) {
       lights.children.forEach((m, i) => (m.visible = !show || i % LANTERNS.length <= show.lamps));
       swing += ((fair.gate('bridge') ? 1 : 0) - swing) * Math.min(1, dt * 2.4);
       bolt(shut[0], !fair.gate('bridge'));
-      bolt(shut[1], !fair.gate('stage') || !!fair.parts.doorWaits);
+      bolt(shut[1], !fair.gate('stage'));
       // (the left one right back against the alley's wall: half open it stood in the middle of the alley, and she stuck to its edge)
       for (const { hinge, s } of leaves) hinge.rotation.y = gr - s * (s < 0 ? 2.5 : 1.85) * swing;
-      part += ((fair.gate('stage') && !fair.parts.doorWaits ? 1 : 0) - part) * Math.min(1, dt * 3.2);
+      part += ((fair.gate('stage') ? 1 : 0) - part) * Math.min(1, dt * 3.2);
       shake = Math.max(0, shake - dt);
       for (const { slide, s } of doors) slide.position.x = s * (0.45 + 0.88 * part) + Math.sin(shake * 40) * 0.02 * shake;
       // (at the surprise the gates change with the row they stand in)
       const past = !show || show.colour >= ARCH.work[1];
-      for (const { g, w } of [rail, ...doors, ...leaves]) {
+      for (const { g, w } of leaves) {
         for (const o of g.children) o.visible = past;
         for (const o of w.children) o.visible = !show || !past;
       }

@@ -24,8 +24,9 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
    fairground doors with a sleeping sun on them, between round bushes. She rings the bell, two eyes look out, a tiny door opens right under them. She gets her head through and is stuck. The
    parrot gives her a peck, something goes clonk, and the great doors slide apart with her still in one of them, until she drops out. She walks in, the camera goes ahead of her, and
    doors, bushes and wood sink into the ground behind her.
-2. **The white fair** (`square`). A street of blank card, and one in colour: the fairy with her hiccuping wand, busy with something under a sheet. *Bubble, the fairy: a big parcel in
-   colourful paper.* She opens the way to the workshop.
+2. **The white fair** (`square`). A street of blank card, quiet, and she may wander as long as she likes. Before the town hall stand two white covers, one with her sister's shape and
+   one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! *Bubble, the fairy: a big parcel in colourful paper.* The workshop's door, the
+   only coloured one in the street, stands open from then on. Nobody points at it.
 3. **The paper** (`asked`, `paper`, `small`). She makes it with her own feet: paint, stamps with the pogo stick, glitter, and the snapper cuts it off. The roll is too big for the door; the
    witch's potion makes it small.
 4. **The surprise** (`party`). Everything goes black, only eyes. Lamp after lamp goes on, the colour runs down the street, and everybody comes to her with two parcels in her own paper: her sister and
@@ -66,7 +67,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 ## Rules for building here
 
 - **How a thing stands is read every frame** (`fair.past('party')`, `fair.gate('stage')`, `fair.white()`), never remembered by the piece itself. That keeps it whole after a reload or a jump in the story book.
-- **Everything has a blank white twin** (`fair.twin`) until the surprise, also what is added to the garden. Never change a shared `paper()` material. Not white: she, the parrot, the jungle, the fairy, the workshop's paint.
+- **Everything has a blank white twin** (`fair.twin`) until the surprise, also what is added to the garden. Never change a shared `paper()` material. Not white: she, the parrot, the jungle, the fairy, the workshop's two doors and what is behind them.
 - **She is alone from `jungle` to `party`** (`ALONE` in `fair.js`): no sister, no unicorn, no way off the island.
 - **Her face follows the story, also while she walks and stands** (`mood` in `fair.js`): sad from the landing until she is through the doors, confused from her first sight of the white fair,
   glad again only when her sister and her unicorn are both unwrapped. No smile in between. Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a picture at each step.
