@@ -1032,6 +1032,21 @@ export function street(S, fair) {
     S.walkThen(a, b, () => {}, 0.5);
     return true;
   };
+  /** the finger's line, from the camera to where it lands, goes through the opening of this arch */
+  const threaded = ([x, z, r], p) => {
+    const [gx, gz] = S.at([x, z]),
+      c = S.camera.position,
+      nx = Math.sin(r),
+      nz = Math.cos(r),
+      a = (c.x - gx) * nx + (c.z - gz) * nz,
+      b = (p.x - gx) * nx + (p.z - gz) * nz;
+    if (a <= 0 || b >= 0) return false;
+    const k = a / (a - b),
+      qx = c.x + (p.x - c.x) * k - gx,
+      qz = c.z + (p.z - c.z) * k - gz,
+      y = c.y + (p.y - c.y) * k;
+    return Math.abs(qx * nz - qz * nx) < 1 && y < 2.5;
+  };
   const GATE = { garden: [ARCH.garden, [-12.1, 17], 'bridge'], work: [ARCH.work, [SPOTS.stage[0] + 2.2, SPOTS.stage[1]], 'stage'] };
   for (const { hinge } of leaves) {
     hinge.userData.tapWhenVisible = true;
@@ -1053,7 +1068,7 @@ export function street(S, fair) {
         out = s * (x - gate[0]),
         her = s * (hx - gate[0]);
       if (her > 14) continue;
-      const near = Math.hypot(x - gate[0], z - gate[1]) < 1.55 && !(her > 0 && her < 4 && out > 0.9),
+      const near = (Math.hypot(x - gate[0], z - gate[1]) < 1.55 || threaded(gate, hit.point)) && !(her > 0 && her < 4 && out > 0.9),
         // (from the alley or from over there: whatever lies towards the street, or stands before it)
         behind = side(gate) < 0 && her > 0 && z > 15.2 && (out < 1.2 || (out < 2.6 && z > gate[1] + 1.6 && hit.point.y > 0.3)),
         // (the alley's high wall, from over the bridge: the gate itself may be out of the picture there)

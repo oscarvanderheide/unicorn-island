@@ -177,7 +177,11 @@ export default async function (t) {
     async asked() {
       const work = () => js(`__p.toy('werkplaats')`);
       // (by the workshop's gate, through its alley)
-      await walk([[-1, 20.8], [2.4, 18.6], [5.2, 17], [9.4, 17]]);
+      await walk([[-1, 20.8]]);
+      // (the curtain in the gate, as she sees it from the street: right through the alley to the stage door)
+      await touch(3.4, 0.9, 17.2);
+      ok(await until(async () => (await me())[0] > 7, 12), 'through the curtain');
+      await walk([[9.4, 17]]);
       // over the sheet on her painted feet, a shake of the glitter, and the snapper cuts it off
       for (const [x, z] of [[11, 15], [16.6, 15.8], [13.4, 14], [16.6, 14.2]]) {
         await touch(x, 0, z);
