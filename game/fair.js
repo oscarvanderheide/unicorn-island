@@ -314,8 +314,10 @@ export function theFair(S) {
       played = busy;
       const w = fair.white();
       for (const [a, b] of pairs) {
-        a.visible = !w;
-        b.visible = w;
+        // (`both`: at the surprise the colour walks down the street, and each of the two shows a part: fair-street.js reveal)
+        const part = fair.both?.has(a);
+        a.visible = part || !w;
+        b.visible = part || w;
       }
     },
     state: () => ({ step: at(), white: fair.white(), prints: fair.prints().length, ribbon: fair.ribbon(), alone: S.alone() })

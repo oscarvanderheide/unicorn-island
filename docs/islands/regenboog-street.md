@@ -53,6 +53,8 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 | kangaroo and joey | (-7.2, 22.3) | look at the elephant |
 | zebra | (0.1, 21.9) | |
 
+**The surprise**, from the dark to the parcels: `regenboog-surprise.md`.
+
 **At the unwrapping** everybody stands close together in a half circle behind the parcels, open to the camera, all of them happy, the tall ones at the back with
 a string of flags between them (`PARTY` in `fair-guests.js`). The girl on the left, the fairy on the right. The panda with the cart stands in the
 middle at the back, and from the jungle come the lion and the parrot, who sits on his head (`fair-keepers.js` borrows both; when the ribbon begins the

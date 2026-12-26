@@ -90,13 +90,28 @@ export default async function (t) {
     }
     // (from here counted from when both stand in their places)
     await until(async () => (await fee()).beat > 0, 12);
-    for (const s of [2.0, 7.2, 8.4, 10.0, 11.8]) {
-      await until(async () => (await fee()).beat >= s, 12);
-      await shot('krijgt-beat-' + s);
+    // (the surprise, fair-fairy.js: eyes, the little light from lamp to lamp, the clock, the colour, and they all come)
+    const at = process.env.AT ? process.env.AT.split(',').map(Number) : [2.0, 6.9, 8.7, 10.1, 11.2, 12.2, 13.5, 15.2, 17.3, 19.4, 20.9, 21.8, 22.3, 23.5, 24.9, 26.5, 27.6, 29.5];
+    for (const s of at) {
+      await until(async () => (await fee()).beat >= s, 40);
+      await shot('krijgt-beat-' + String(s).padStart(4, '0'));
     }
     await until(async () => !(await fee()).film, 12);
     await t.sleep(1500);
     await shot('5-party');
+  }
+  // the story book in the middle of the surprise: the street is whole again, in white and in colour
+  if (only === 'break') {
+    for (const [s, name] of [[17, 'The fair: through the tiny door, all white'], [23, 'The fair: together again, along the ribbon']]) {
+      await story('The fair: the roll is small, to the fairy');
+      await tap(9.1, 0.5, 16.9);
+      await until(async () => (await fee()).beat >= s, 25);
+      await story(name);
+      await t.sleep(1200);
+      const p = await js(`__p.toy('plein')`);
+      console.log(!p.held && !(await fee()).film && p.guests.every(k => k === (p.white ? 0 : 1)) ? 'ok   ' : 'FAIL ', 'broken off, and whole again', JSON.stringify(p.guests), p.white);
+      await shot('broken-' + s);
+    }
   }
   if (!only || only === 'party') {
     if (only) await story('The fair: surprise, two parcels');

@@ -4,10 +4,10 @@
 //   houses       leaning, down both sides, two gates between them, and the town hall at the end: fair-street.js, fair-townhall.js
 //   stage door   at the end of the alley behind the east gate, set aslant
 //   to play with the gumball machine's crank, and the ball bath over in the garden: fair-play.js
-//   guests       a wobble while they are blank. At the surprise they turn round on their foot, the middle ones first.
+//   guests       a wobble while they are blank. At the surprise they turn round on their foot as the colour reaches them.
 //                Who they are and what each does in colour: fair-guests.js
-// The fairy's film asks for the wave: fair.parts.square.hold() in the dark, .turn() as the light comes on (fair-fairy.js). Not
-// asked for (a save opened after it), they simply stand there in colour.
+// The fairy's film asks for the wave: fair.parts.square.stage() in the dark, .turn() as the clock strikes, .come() and
+// .push() as they all go to the girl with the parcels (fair-fairy.js, docs/islands/regenboog-surprise.md). Not asked for (a save opened after it), they simply stand there in colour.
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge } from './kit.js';
 import { C as LIMB, P, piece } from './cut.js';
 import { LINES, SPOTS } from './fair.js';
@@ -254,8 +254,44 @@ export function square(S, fair) {
   let gathered = null,
     beat = 0,
     tense = 0;
+  /* the surprise (fair-fairy.js give): in the dark two of them have gone to the town hall, to the parcels. After the light has been
+     down the street they all come to her, those two behind the parcels */
+  const PUSH = ['olifant', 'zebra'],
+    // (where they stand in the dark; the others at home)
+    STAGE = { olifant: [-4.9, 9.4], zebra: [-1.1, 9.4], nijlpaard: [-6.3, 12.4], kangoeroe: [-3.2, 12.6] },
+    // (when each sets out: the kangaroo goes down the middle before the parcels, the giraffe crosses behind her)
+    SETS = { kangoeroe: 0, giraf: 0.5, nijlpaard: 0.7, stelten: 2.2 };
+  const byName = name => guests[GUESTS.findIndex(([n]) => n === name)];
+  const staging = dt => {
+    let all = fair.parts.staged === 'come';
+    for (const q of guests) {
+      if (q.way !== null && (q.way -= dt) <= 0) {
+        q.way = 0;
+        if (leap(S, q, ...q.party, dt)) {
+          q.way = null;
+          q.there = true;
+          q.f.face = Math.sign(S.at([px, 0])[0] - q.f.x) || 1;
+          q.f.hopV = 1.6;
+          q.joy = 3;
+        }
+      }
+      all &&= q.there;
+    }
+    // (held up once the parcels are past)
+    flags.visible = ['giraf', 'stelten', 'olifant'].every(n => byName(n).there);
+    if (!all) return;
+    // (from here on it is as if they had always stood there)
+    fair.parts.staged = null;
+    gathered = true;
+    const [x, z] = S.at([px, pz]);
+    for (const q of guests) q.far = Math.hypot(q.f.x - x, q.f.z - z);
+  };
   const gather = dt => {
     const is = fair.at() === 'party';
+    if (fair.parts.staged) {
+      if (is) return staging(dt);
+      fair.parts.staged = gathered = null;
+    }
     if (is !== gathered) {
       for (const [i, q] of guests.entries()) {
         const near = !is && gathered && S.where() === 'regenboog' && Math.hypot(q.f.x - q.party[0], q.f.z - q.party[1]) < 1;
@@ -320,11 +356,47 @@ export function square(S, fair) {
     /** `true`: the six guests and the panda with the cart are not here (not drawn, nothing to tap), whatever they did is over, and no parade or
      *  popcorn round begins. `false`: all of them stand at home, at rest. White paper, or another step of the story, ends it by itself */
     lend,
-    /** in the dark: they stay blank although the fair is in colour already */
-    hold() {
+    /** in the dark: they stay blank although the step says party already, and each goes to where the light will find it */
+    stage() {
+      fair.parts.staged = 'wait';
       held = true;
       wave = -1;
+      for (const [i, q] of guests.entries()) {
+        const at = STAGE[GUESTS[i][0]];
+        [q.f.x, q.f.z] = at ? S.at(at) : q.home;
+        q.f.face = q.face;
+        // (the colour comes from the town hall, as fast as over the houses)
+        q.far = (q.f.z - S.at([0, SPOTS.hall[1]])[1]) * 0.77;
+        Object.assign(q, { way: null, there: false, joy: 0 });
+      }
     },
+    /** they all come to her. The two at the parcels are moved by the film (push) */
+    come() {
+      fair.parts.staged = 'come';
+      for (const [i, q] of guests.entries()) q.way = PUSH.includes(GUESTS[i][0]) ? null : SETS[GUESTS[i][0]];
+    },
+    /** the one that goes with parcel `i`, `k` (0 .. 1) of the way from the town hall to its place behind it, `lift` in its hop */
+    push(i, k, lift) {
+      const q = byName(PUSH[i]),
+        a = S.at(STAGE[PUSH[i]]);
+      q.f.x = a[0] + (q.party[0] - a[0]) * k;
+      q.f.z = a[1] + (q.party[1] - a[1]) * k;
+      q.f.face = i ? -1 : 1;
+      q.f.lift = lift;
+      q.joy = Math.max(q.joy, 0.4);
+      if (k >= 1) q.there = true;
+    },
+    /** the film was broken off: they simply stand where they belong */
+    unstage() {
+      if (fair.parts.staged !== 'wait') return;
+      fair.parts.staged = gathered = null;
+      held = false;
+    },
+    /** the lights and the colour of the street (fair-street.js reveal), and its clock: where its face is, and one or two eyes open */
+    reveal: houses.reveal,
+    rope: houses.rope,
+    clock: () => houses.hall.eyes()[0],
+    peek: n => houses.hall.peek(n),
     /** the light is on: round they turn */
     turn() {
       wave = 0;
@@ -351,7 +423,6 @@ export function square(S, fair) {
     /** where eyes open in the dark: theirs, and of some more behind the counters */
     eyes: () => [
       ...guests.map(({ f }) => [f.x, f.y + f.H * 0.78, f.z]),
-      ...houses.hall.eyes(),
       ...houses.eyes.map(([x, y, z]) => {
         const [a, b] = S.at([x, z]);
         return [a, y, b];
@@ -367,7 +438,7 @@ export function square(S, fair) {
       play.step(o);
       const white = fair.white(),
         here = S.where() === 'regenboog';
-      if (white) held = false;
+      if (white && !fair.parts.staged) held = false;
       houses.step(dt);
       // the stage door
       const open = fair.gate('stage') && !fair.parts.doorWaits;
