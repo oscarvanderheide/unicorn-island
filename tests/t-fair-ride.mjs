@@ -2,6 +2,7 @@
 //   ONLY=round node cdp.mjs tests/t-fair-ride.mjs      from the station to the dip
 //   ONLY=hill                                          from just before the last hill to the jetty. TAPS=0 nobody taps, TAPS=4 four a second
 //   ONLY=parcel                                        the last parcel falls open
+//   ONLY=tap                                           what a tap on and round the boat goes to, and from behind it the ride begins
 //   ONLY=cart                                          the ordinary cart, once round and home
 import { film } from './film.mjs';
 export default async function (t) {
@@ -44,6 +45,23 @@ export default async function (t) {
   const at = await js(`__p.screenOf(${O[0] - 28}, 1.0, ${O[1] + 14})`);
   await t.shot(`tmp-shots/ride-${only}-0.png`);
   console.log('tap on', await t.ev(`JSON.stringify(__p.tapPoint(${at[0]}, ${at[1]}))`));
+  if (only === 'tap') {
+    // (from the place nearest to behind the boat that she can stand on)
+    await t.ev(`__p.placeAt(${O[0] - 28}, ${O[1] + 11.4})`);
+    await t.sleep(2500);
+    console.log('she is at', JSON.stringify((await js('__p.info()')).girl.map((v, i) => +(v - (O[i] ?? 0)).toFixed(1))));
+    await t.shot('tmp-shots/ride-tap-behind.png');
+    for (const [x, y, z] of [[-29, 0.6, 14], [-28.5, 1, 14], [-28, 0.4, 14], [-27.5, 1, 14], [-27, 0.6, 14], [-28, 1.7, 14], [-28, 0.6, 12]]) {
+      const q = await js(`__p.screenOf(${O[0] + x}, ${y}, ${O[1] + z})`);
+      console.log(x, y, z, await t.ev(`JSON.stringify(__p.tapPoint(${q[0]}, ${q[1]}))`));
+    }
+    const q = await js(`__p.screenOf(${O[0] - 28.6}, 0.9, ${O[1] + 14})`);
+    await t.click(q[0], q[1]);
+    console.log((await until(async () => (await toy()).ph, 12)) ? 'ok   the ride begins from behind the boat' : 'FAIL it does not begin');
+    await t.shot('tmp-shots/ride-tap-in.png');
+    for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
+    return;
+  }
   const reel = only === 'hill' ? null : await strip(n || 20, { parcel: 0.3, cart: 1.9 }[only] || 1.3);
   await t.click(at[0], at[1]);
   if (only === 'parcel') {
