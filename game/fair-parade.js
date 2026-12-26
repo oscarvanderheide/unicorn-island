@@ -52,6 +52,8 @@ export function parade(S, fair, { guests, cart }) {
     wait = 35,
     held = false,
     along = 0,
+    clock = 0,
+    trail = [], // where she was in the last two seconds, and whether that was beside one of them
     songs = [];
   const mid = S.at([-3, 18.8]);
   const at = s => {
@@ -136,6 +138,7 @@ export function parade(S, fair, { guests, cart }) {
     if (cheer) sfx.cheer();
     on = null;
     along = 0;
+    trail = [];
     wait = 110 + Math.random() * 40;
   };
   const play = () => {
@@ -240,7 +243,15 @@ export function parade(S, fair, { guests, cart }) {
         if (there || on.t > 7) Object.assign(on, { does: 'march', t: 0, beat: -1 });
         return;
       }
-      along = close && girl.walking ? along + dt : Math.max(0, along - dt * 0.7);
+      // (she is much faster than they are, so she walks a bit, stands, walks on: beside them for two seconds, and a step further)
+      clock += dt;
+      trail.push([clock, girl.x, girl.z, close]);
+      while (clock - trail[0][0] > 2) trail.shift();
+      const withThem =
+        clock - trail[0][0] > 1.8 &&
+        trail.filter(q => q[3]).length > trail.length * 0.75 &&
+        trail.some(q => Math.hypot(q[1] - girl.x, q[2] - girl.z) > 0.9);
+      along = withThem ? 2 : Math.max(0, along - dt * 0.7);
     },
     toy: {
       state: () => ({ does: on?.does ?? null, t: on ? +on.t.toFixed(1) : 0, s: on ? +on.s.toFixed(1) : 0, along: +along.toFixed(1), wait: +wait.toFixed(0), may: may() }),

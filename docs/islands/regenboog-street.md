@@ -43,7 +43,7 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 
 | Before the party | Where | Busy with |
 | --- | --- | --- |
-| panda with the popcorn cart | (-5.9, 16.5), by the elephant | rolls to the giraffe and to the kangaroo now and then, and home again; waits when somebody stands in the way, and then goes round |
+| panda with the popcorn cart | (-5.9, 16.5), by the elephant | rolls to the giraffe and to the kangaroo (behind the elephant, not before her) now and then, and home again; waits when somebody stands in the way, and then goes round |
 | sloth | on the nearest string of lights, z 23.4 | lights the lamps one by one, very slowly |
 | mole | in the first-floor window of the balloon house, over the gate | lets a basket down to the cart, eats what comes up |
 | elephant | (-3.9, 16.7), looks west | eats from the bucket |
@@ -61,7 +61,7 @@ the lion cheers, first with a mew, then with a roar. Confetti, streamers. A welc
 
 **The little parade** (`fair-parade.js`), by itself, every two minutes or so while she is on the street: a drum roll, everybody gets in line, the woman on stilts
 in front and the popcorn cart at the end, and they march one and a half times round the open middle to a tune of their own, while the island's music is
-soft. They bend round whoever stands in the way. If she walks along, her sister and the unicorn hop on the beat and confetti falls on them. A tap on one of
+soft. They bend round whoever stands in the way. If she walks along (beside one of them for two seconds, and a step further meanwhile: she is much faster than they are, so she walks and stands in turn), her sister and the unicorn hop on the beat and confetti falls on them. A tap on one of
 them is a leap with confetti. Whoever is wrapped marches as a parcel. Not before the ribbon, not in a film.
 
 **Lent out:** `fair.parts.square.lend(true)` takes the six guests and the panda with the cart off the street (not drawn, nothing to tap, whatever they did is over, no parade or

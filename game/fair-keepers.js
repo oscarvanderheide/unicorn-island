@@ -19,9 +19,10 @@ import { leap } from './fair-guests.js';
 
 const HOME = [-5.9, 16.5],
   // where the cart goes: the way there, which way it looks then, for whom, and where that mouth is ([ahead, high])
+  // (round behind the elephant: before her the cart would hide her)
   TOURS = [
     { way: [[-5.6, 14.6], [-3.4, 13.95], [-0.9, 14.0]], face: 1, who: 'giraf', mouth: [0.5, 2.15] }, // prettier-ignore
-    { way: [[-4.6, 17.3], [-3.7, 19.0], [-3.9, 21.2], [-4.6, 22.1]], face: -1, who: 'kangoeroe', mouth: [0.25, 0.75] } // prettier-ignore
+    { way: [[-5.6, 15.0], [-2.5, 15.2], [-2.0, 19.6], [-3.2, 21.5], [-4.6, 22.1]], face: -1, who: 'kangoeroe', mouth: [0.25, 0.75] } // prettier-ignore
   ],
   // the corn comes out here, seen from the middle of the card: ahead, high
   PAN = [0.46, 1.25],
@@ -259,7 +260,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
   m.onTap = () => {
     if (P.white) return;
     if (M.on) return void (m.hopV = 1);
-    if (!tour && !act) return start();
+    if (!tour && !act && !lent) return start();
     // (the cart is out: he calls down for it, and the basket comes as soon as it is home)
     calls = 1.4;
     wish = 0;
@@ -278,7 +279,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
     if (!M.on) {
       calls = Math.max(0, calls - dt);
       show(m, calls > 0 ? 2 : wish < 2.5 ? 1 : 0);
-      if (!tour && !act && (wish -= dt) < 0) start();
+      if (!tour && !act && !lent && (wish -= dt) < 0) start();
       return;
     }
     const was = bt;
@@ -557,6 +558,9 @@ export function keepers(S, fair, { rope, pop, guest }) {
         march = false;
         tour = act = null;
         M.on = false;
+        // (the basket was down: up again with it)
+        for (const q of [...basket, string]) q.visible = false;
+        m.lean = 0;
         next = 30;
         [p.x, p.z] = S.at(HOME);
         p.lean = p.lift = 0;
@@ -616,7 +620,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
       else if (party) show(p, 0);
       else if (!film) work(dt);
       if (party) show(m, act ? 4 : 0);
-      else if (!film && !march && !lent) mole(dt);
+      else if (!film && !march) mole(dt);
       hang(dt);
       place();
     },

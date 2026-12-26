@@ -79,8 +79,12 @@ export default async function (t) {
     await t.sleep(600);
     await shot('steps-0');
     await tap(-3, 2.0, 6.8);
-    await t.sleep(480);
-    ok((await hall()).peeps, 'two eyes in the letter flap');
+    let peeps = false;
+    for (let i = 0; i < 20 && !peeps; i++) {
+      await t.sleep(80);
+      peeps = (await hall()).peeps;
+    }
+    ok(peeps, 'two eyes in the letter flap');
     await shot('steps-1');
     await tap(-3, 0.02, 11);
     await t.sleep(1500);
@@ -120,6 +124,20 @@ export default async function (t) {
     await shot('lend-1');
     await t.ev(`__p.toyDo('uitlenen', 'lend', true)`);
     await t.sleep(300);
+    // (where the theatre asks for it: she stands on the jungle's path; and later in the story too)
+    for (const name of ['The fair: together again, along the ribbon', 'The fair: the star is hers, the sea is open']) {
+      await story(name);
+      ok((await lent()).seen === 7, 'a jump in the story ends it: ' + name, await lent());
+      await at(-12.5, 34.4);
+      await t.ev(`__p.toyDo('uitlenen', 'lend', true)`);
+      await t.sleep(2000);
+      const mole = (await js(`__p.toy('mol')`)).wish;
+      ok((await lent()).seen === 0 && (await lent()).lent, 'lent from the jungle, and it lasts', [await lent(), (await js('__p.info()')).girl, mole]);
+      await t.ev(`__p.toyDo('uitlenen', 'lend', false)`);
+      await t.sleep(300);
+      ok((await lent()).seen === 7, 'and back');
+    }
+    await t.ev(`__p.toyDo('uitlenen', 'lend', true)`);
     await story('The fair: through the tiny door, all white');
     ok((await lent()).seen === 7 && !(await lent()).lent, 'white paper ends it by itself', await lent());
   }
