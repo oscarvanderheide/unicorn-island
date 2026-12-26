@@ -1,19 +1,19 @@
-// The teacups in the middle of the fair's square (docs/islands/regenboog-fair-plan.md). A big round saucer that turns, four cups
+// The teacups on the garden's lawn (docs/islands/regenboog-townhall.md, "What moves"). A big round saucer that turns, four cups
 // on it that each spin by themselves, and a teapot in the middle that blows bubbles: the harder the cups go, the more.
 //   white      a tap: half a turn, three slow notes, and the cup she touched goes round once. Somebody in there giggles
 //   a tap      the saucer brings her the cup she tapped, and stops for her. Her sister and her unicorn get into the ones beside it,
-//              and one of the guests comes along for the last one, another each time
+//              and one of the garden's alpacas comes along for the last one, the other one the next time
 //   riding     a tap on any cup spins that one harder; a finger drawn over it turns it that way; left and right turn her own.
 //              Past the middle they have their arms up. When she is giddy, or for a tap beside the saucer, she gets out at the front,
 //              and whoever has gone round too often walks in curls for a moment
 //   the pot    a tap rattles its lid. All the cups flat out at once: off goes the lid, on a fountain of bubbles
-// Nothing is saved. `teacups(S, fair, guests)`: guests as fair-square.js made them, [{ f, joy }], in the order of GUESTS.
+// Nothing is saved. `teacups(S, fair, comers)`: who may come along, [{ f, free() }]; `has(f)`: it is in a cup or on its way.
 import { THREE, card, slab, circlePts, paper, whiteEdge } from './kit.js';
 import { standCard } from './cardfield.js';
 import { BITS } from './fair-folk.js';
 import { ROUND, GAY, PALE, CUPS, PALE_CUP, cupBack, cupFront, cupEar, potBody, potLid, potEar, potSpout } from './fair-teaset.js';
 import { SPOTS } from './fair.js';
-import { GUESTS, leap } from './fair-guests.js';
+import { leap } from './fair-guests.js';
 import { run } from './sister.js';
 
 const TAU = Math.PI * 2,
@@ -45,7 +45,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   // looks right or left, somewhere on its way round
   facing = a => (Math.sin(a) >= 0 ? 1 : -1);
 
-export function teacups(S, fair, guests) {
+export function teacups(S, fair, comers) {
   const { girl, sfx, root } = S,
     [cx, cz] = SPOTS.carousel,
     [wx, wz] = S.at([cx, cz]);
@@ -267,16 +267,33 @@ export function teacups(S, fair, guests) {
     sfx.hop();
   };
 
-  /* ---------------- one of the guests comes along: it leaves its place by itself, and goes back to it ---------------- */
-  const COME = ['kangoeroe', 'zebra'];
+  /* ---------------- one of the alpacas comes along: it leaves its place by itself, and goes back to it ---------------- */
   let guest = null;
   const invite = () => {
     if (guest) return;
-    const i = GUESTS.findIndex(([n]) => n === COME[(rides - 1) % COME.length]),
-      g = guests[i];
-    // (or he is just marching along in the parade)
-    if (!g || g.way !== null) return;
-    guest = { kind: 'guest', guest: g, f: g.f, home: S.at(GUESTS[i][2]), face: g.f.face, th: WEST + 0.8, deep: 0.5, t: 0, does: 'come' };
+    const g = comers[(rides - 1) % comers.length];
+    // (or it is busy with its hair)
+    if (!g?.free()) return;
+    guest = { kind: 'guest', guest: { f: g.f, joy: 0 }, f: g.f, home: [g.f.x, g.f.z], face: g.f.face, th: WEST + 0.8, deep: 0.5, t: 0, does: 'come' };
+  };
+  /** it leaps to [x, z] in the world, round the saucer if that is in between; true once there */
+  const hopTo = (q, x, z, dt) => {
+    const R0 = EDGE + 0.4,
+      dx = q.f.x - wx,
+      dz = q.f.z - wz,
+      lx = x - q.f.x,
+      lz = z - q.f.z,
+      // (how near the middle the straight way comes)
+      k = Math.max(0, Math.min(1, -(dx * lx + dz * lz) / (lx * lx + lz * lz || 1)));
+    if (k === 0 || Math.hypot(dx + lx * k, dz + lz * k) >= R0) return leap(S, q, x, z, dt);
+    // round the rim, the shorter way
+    const a = Math.atan2(dz, dx),
+      b = Math.atan2(z - wz, x - wx) - a,
+      side = Math.sin(b) < 0 ? -1 : 1,
+      r = Math.max(R0, Math.hypot(dx, dz)) + 0.1,
+      c = a + side * 0.35;
+    leap(S, q, wx + Math.cos(c) * r, wz + Math.sin(c) * r, dt);
+    return false;
   };
   const stepGuest = dt => {
     const q = guest;
@@ -284,7 +301,7 @@ export function teacups(S, fair, guests) {
     q.t += dt;
     if (q.does === 'come') {
       if (!on) q.does = 'home';
-      else if (leap(S, q.guest, ...spot(q.th, EDGE + 0.6), dt)) {
+      else if (hopTo(q.guest, ...spot(q.th, EDGE + 0.6), dt)) {
         const c = cups.find(c => !c.who && c !== want && there(c, q.th, 0.2));
         if (c && on.go) {
           into(c, q);
@@ -297,7 +314,7 @@ export function teacups(S, fair, guests) {
     } else if (q.does === 'out') {
       if (q.off > 0) q.cup.who = null;
       if (out(q, dt)) q.does = 'home';
-    } else if (leap(S, q.guest, ...q.home, dt)) {
+    } else if (hopTo(q.guest, ...q.home, dt)) {
       q.f.face = q.face;
       guest = null;
     }
@@ -449,10 +466,6 @@ export function teacups(S, fair, guests) {
   let waited = 0;
   return {
     ride,
-    /** a party: all of them go round by themselves, and off goes the lid */
-    party() {
-      for (const c of cups) whirl(c, 5.5);
-    },
     step(dt) {
       const white = fair.white();
       // the saucer: slowly by itself; to the front for her, and still while they get in; and round
@@ -547,8 +560,8 @@ export function teacups(S, fair, guests) {
         if (b.t > b.life) burst(b);
       }
     },
-    /** nobody of the street is in a cup or on the way to one */
-    free: () => !guest && !on,
+    /** `f` is in a cup, or on its way to or from one */
+    has: f => guest?.f === f,
     toy: {
       state: () => ({
         rides,

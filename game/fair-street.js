@@ -1,5 +1,5 @@
 // The street of the fair (docs/islands/regenboog-street.md): ten tall, leaning houses, five down each side and turned a little
-// towards her, two gates between them, the paving, lanterns and strings of lights, and the gumball tower at the far end.
+// towards her, two gates between them, the paving, lanterns and strings of lights, and the town hall at the far end (fair-townhall.js).
 //   houses   a shop below, floors above that grow a little wider, no two roofs alike. What a shop sells is on the round sign over
 //            its awning; its mat and its wares lie out on the street
 //   gates    west to the bridge: blue bars under a wreath; east to the workshop: a curtain that is blank on this side and painted on
@@ -8,6 +8,8 @@
 // One half is the mirror of the other, about the middle of the street (x = -3).
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
 import { ARCH, LINES, SPOTS } from './fair.js';
+import { sweep } from './fair-dark.js';
+import { townhall } from './fair-townhall.js';
 
 const TAU = Math.PI * 2,
   ROSE = '#e8798f',
@@ -140,8 +142,8 @@ export const HOUSES = [
   [4.0, 24.1, -1.05, 3, '#a9dccb', '#3f9c8b', ORANGE, 'step', 'ice', -0.025],
   [3.75, 21.2, -1.05, 2, '#cdb7ee', '#7b62c4', ROSE, 'gable', 'flower', 0.03],
   [3.0, 13.6, -0.98, 3, '#f8d68a', '#dd7d3e', MINT, 'mansard', 'heart', -0.03],
-  [2.75, 10.7, -0.9, 2, '#b5d2ee', '#4a7cb8', GOLD, 'step', 'moon', 0.03],
-  [1.5, 7.9, -0.55, 3, '#f7b99a', '#cc4f55', SKY, 'gable', 'lolly', -0.025]
+  [2.75, 10.7, -0.9, 2, '#b5d2ee', '#4a7cb8', GOLD, 'step', 'lolly', 0.03],
+  [1.5, 7.9, -0.55, 3, '#f7b99a', '#cc4f55', SKY, 'gable', 'moon', -0.025]
 ];
 export const LANTERNS = [
   [-7.3, 19.9],
@@ -210,7 +212,7 @@ export function street(S, fair) {
         const z = 26 - r * 0.86,
           x = -11.9 + i * 0.94 + (r % 2) * 0.47,
           c = stones[Math.floor(R() * stones.length)];
-        if (x > 6.5 || Math.hypot(x - SPOTS.carousel[0], z - SPOTS.carousel[1]) < 2.4) continue;
+        if (x > 6.5 || z < 6.2) continue;
         g.add(slab(blob(x, z, 0.42, 0.35, r * 9 + i, 9, 0.05), 0.036, 0.009, paper(c), paper(c)));
       }
     root.add(g);
@@ -498,7 +500,8 @@ export function street(S, fair) {
       () => crate(p, o * 1.15, 0.7, null, 3),
       () => (tub(p, -o * 1.05, 0.66, ROSE), tub(p, o * 1.1, 0.66, GOLD)),
       () => (crate(p, o * 1.05, 0.66, ORANGE, 5), board(p, -o * 1.1, 0.8, trim, sells)),
-      () => tub(p, o * 1.05, 0.66, LILAC),
+      // (at the sweet shop the gumball machine stands there)
+      () => sells !== 'lolly' && tub(p, o * 1.05, 0.66, LILAC),
       () => board(p, o * 1.0, 0.85, trim, sells)
     ][i % 5]();
   };
@@ -638,10 +641,10 @@ export function street(S, fair) {
     wall(2.3, col, [m(-8.35), 16.2], [m(-9.7), 14.8]);
     wall(1.5, col, [m(-10.6), 18.2], [m(-10.4), 19.2]);
     wall(1.5, col, [m(-10.7), 25.3], [m(-10.95), 26.4]);
-    // a fence along the sea either side of the tower
-    const x0 = Math.min(m(-7), m(-4.35)),
+    // a fence along the sea either side of the town hall
+    const x0 = Math.min(m(-7.1), m(-5.8)),
       g = place(solid, x0, 5.6);
-    for (let i = 0; i < 4; i++)
+    for (let i = 0; i < 2; i++)
       put(
         g,
         [
@@ -659,121 +662,49 @@ export function street(S, fair) {
   }
   wall(2.5, '#eec07c', [6.6, 15.7], [7.5, 16.15]);
 
-  /* ---------------- the gumball tower ---------------- */
-  const TOWER = SPOTS.tower,
-    K = 0.8,
-    tower = new THREE.Group();
+  /* ---------------- the gumball machine, by the sweet shop's wall: as tall as the girls ---------------- */
+  const GUMS = [1.62, 10.3],
+    gums = new THREE.Group(),
+    crank = new THREE.Group();
   {
     const a = new THREE.Group(),
       b = new THREE.Group();
     b.userData.walkIn = true;
-    tower.add(a, b);
-    tower.position.set(TOWER[0], 0, TOWER[1]);
-    tower.scale.setScalar(K);
-    put(
-      a,
-      [
-        [-1.7, 0],
-        [1.7, 0],
-        [1.15, 3.4],
-        [-1.15, 3.4]
-      ],
-      RED,
-      0,
-      0,
-      0,
-      0.6,
-      null,
-      paper('#b8425a')
-    );
-    put(
-      b,
-      [
-        [-1.7, 0],
-        [1.7, 0],
-        [1.15, 3.4],
-        [-1.15, 3.4]
-      ],
-      RED,
-      0.32,
-      0,
-      0,
-      0.04
-    );
+    gums.add(a, b);
+    for (const g of [gums, crank]) {
+      g.position.set(GUMS[0], 0, GUMS[1]);
+      g.rotation.y = -0.4;
+    }
+    put(a, box(-0.3, 0, 0.3, 0.1), GOLD, 0, 0, 0, 0.4, null, paper(GOLD));
+    put(a, [[-0.28, 0], [0.28, 0], [0.2, 0.62], [-0.2, 0.62]], RED, 0, 0.1, 0, 0.3, null, paper('#b8425a'));
+    put(b, [[-0.28, 0], [0.28, 0], [0.2, 0.62], [-0.2, 0.62]], RED, 0.16, 0.1, 0, 0.03);
     // the hatch they roll out of
-    put(
-      b,
-      [
-        [-0.62, 0],
-        [0.62, 0],
-        [0.62, 0.9],
-        [0, 1.35],
-        [-0.62, 0.9]
-      ],
-      GOLD,
-      0.38
-    );
-    as(
-      'win',
-      put(
-        b,
-        [
-          [-0.5, 0],
-          [0.5, 0],
-          [0.5, 0.85],
-          [0, 1.2],
-          [-0.5, 0.85]
-        ],
-        PLUM,
-        0.42,
-        0,
-        0,
-        0.04
-      )
-    );
-    put(b, box(-1.55, 0, 1.55, 0.36), GOLD, 0.32, 3.3, 0, 0.4);
-    // the ball, and everything in it
-    put(b, circlePts(2.15, 9, 48), '', 0.05, 5.5, 0, 0.3, lit('#fff0c4', '#ffd778', 0.5));
-    for (let i = 0; i < 70; i++) {
-      const r = Math.sqrt((i + 0.5) / 70) * 1.86,
+    put(b, box(-0.13, 0, 0.13, 0.15), GOLD, 0.19, 0.14, 0, 0.03);
+    as('win', put(b, box(-0.09, 0, 0.09, 0.11), PLUM, 0.21, 0.14, 0, 0.02));
+    put(b, box(-0.27, 0, 0.27, 0.09), GOLD, 0.04, 0.7, 0, 0.36);
+    // the glass, and everything in it
+    put(b, circlePts(0.37, 9, 30), '', 0.03, 1.12, 0, 0.1, lit('#fff0c4', '#ffd778', 0.5));
+    for (let i = 0; i < 26; i++) {
+      const r = Math.sqrt((i + 0.5) / 26) * 0.31,
         t = i * 2.4,
         y = Math.sin(t) * r;
-      if (y < 1.0)
-        as(
-          'ware',
-          put(b, circlePts(0.25, 20 + (i % 5), 14), BALLS[i % 6], 0.24 + (i % 3) * 0.03, 5.5 + y, Math.cos(t) * r, 0.04)
-        );
+      if (y < 0.16) as('ware', put(b, circlePts(0.065, 20 + (i % 5), 12), BALLS[i % 6], 0.09 + (i % 3) * 0.012, 1.12 + y, Math.cos(t) * r, 0.02));
     }
-    put(
-      b,
-      [
-        [-1.1, 0],
-        [1.1, 0],
-        [0.7, 0.6],
-        [-0.7, 0.6]
-      ],
-      GOLD,
-      0.26,
-      7.45
-    );
-    put(b, circlePts(0.35, 4, 20), ROSE, 0.28, 8.3);
-    strut(b, -0.6, 4.4, -0.4);
-    strut(b, 0.6, 4.4, -0.4);
+    put(b, [[-0.2, 0], [0.2, 0], [0.12, 0.12], [-0.12, 0.12]], GOLD, 0.05, 1.44, 0, 0.1);
+    put(b, circlePts(0.06, 4, 14), ROSE, 0.06, 1.6, 0, 0.05);
   }
   // its crank, which goes round (gumball.js)
-  const crank = new THREE.Group();
   crank.userData.live = crank.userData.walkIn = true;
-  crank.position.set(TOWER[0], 2.2 * K, TOWER[1] + 0.36 * K);
-  crank.scale.setScalar(K);
   {
     const g = new THREE.Group();
-    put(g, circlePts(0.56, 31, 24), GOLD, 0);
-    put(g, box(-0.5, -0.1, 0.5, 0.1), CREAM, 0.07);
-    put(g, circlePts(0.15, 5, 14), ROSE, 0.12, 0, 0.42);
+    g.position.set(0, 0.5, 0.2);
+    put(g, circlePts(0.12, 31, 18), GOLD, 0, 0, 0, 0.03);
+    put(g, box(-0.11, -0.025, 0.11, 0.025), CREAM, 0.03, 0, 0, 0.03);
+    put(g, circlePts(0.035, 5, 10), ROSE, 0.06, 0, 0.1, 0.03);
     crank.add(g, fair.twin(g));
   }
 
-  /* ---------------- lanterns, and four strings from roof to roof ---------------- */
+  /* ---------------- lanterns, and two strings from roof to roof ---------------- */
   for (const [x, z] of LANTERNS) {
     put(place(solid, x, z), box(-0.05, 0, 0.05, 2.3), PLUM, 0, 0, 0, 0.1);
     const b = place(airy, x, z);
@@ -845,12 +776,9 @@ export function street(S, fair) {
       else put(g, circlePts(0.15, 3 + i, 14), '', 0.02, b - 0.16, a, 0.06, GLOW[i % 4]);
     }
   };
-  for (const [z, y, flags] of [
-    [19.4, 5.9, true],
-    [15.4, 5.7, false],
-    [12.6, 6.0, true]
-  ])
-    swag([-8.4, y, z], [2.4, y + (flags ? 0.3 : -0.2), z - 0.6], 13, 0.95, flags);
+  // (none further on: they would hang across the town hall's clock)
+  // (not nearer to it either: seen from the steps its flags would hang before whoever stands or sits there)
+  swag([-8.6, 6.0, 21.4], [2.6, 6.2, 20.9], 13, 0.95, true);
 
   /* the nearest string is a loose one: the sloth lives on it (fair-keepers.js), it sags where he hangs, and its lamps go on and off */
   const rope = (() => {
@@ -908,7 +836,7 @@ export function street(S, fair) {
         for (const q of lamps) {
           q.jig = Math.max(0, q.jig - dt * 0.7);
           moves ||= q.jig > 0;
-          const mat = white ? pale : q.on ? GLOW[lamps.indexOf(q) % 4] : out;
+          const mat = white && !q.early ? pale : q.on || q.early ? GLOW[lamps.indexOf(q) % 4] : out;
           if (q.m.material[0] !== mat) q.m.material = [mat, whiteEdge];
         }
         if (was !== white) for (const m of line) m.material = [white ? pale : cord, white ? pale : cord];
@@ -933,16 +861,17 @@ export function street(S, fair) {
     return w;
   };
   const blank = bareTwin(town),
-    towerBare = bareTwin(tower);
+    gumsBare = bareTwin(gums),
+    hall = townhall(S, fair, { put, as, tub, strut, lit, bareTwin });
   bareOnly.userData.walkIn = true;
   blank.add(bareOnly);
   // (in a group that always shows: footing.js passes by whatever is hidden when it looks round for the first time, and one of
   //  each two always is)
   const stands = new THREE.Group();
   stands.userData.live = true;
-  stands.add(town, blank, tower, towerBare);
+  stands.add(town, blank, gums, gumsBare, ...hall.groups);
   root.add(stands, crank);
-  for (const g of [town, blank, tower, towerBare]) S.glue(g);
+  for (const g of [town, blank, gums, gumsBare, ...hall.groups.slice(0, 2)]) S.glue(g);
 
   /* ---------------- light on the ground: under the lanterns, before the shops ---------------- */
   const light = (list, y = 0.052) => {
@@ -969,6 +898,8 @@ export function street(S, fair) {
     const [a, b] = S.at([x, z]);
     return (S.girl.x - a) * Math.sin(r) + (S.girl.z - b) * Math.cos(r);
   };
+  // (along the town hall's front: her card stays clear of door and windows)
+  post(SPOTS.hall[0], SPOTS.hall[1], 0, -2.6, 2.6, -0.02);
   S.feet(posts, 0.13);
   // and a shut gate
   const shut = [ARCH.garden, ARCH.work].map(([x, z, r]) =>
@@ -1146,16 +1077,68 @@ export function street(S, fair) {
     'gordijn'
   );
 
+  /* ---------------- the surprise: lights come on in the white street, and then the colour walks down it from the town hall ---------------- */
+  // the houses and the two gates, by how far down the street they stand: 0 is nearest to us
+  const FRONTS = [...HOUSES.map(([x, z]) => [x, z]), [ARCH.garden[0], ARCH.garden[1]], [ARCH.work[0], ARCH.work[1]]],
+    ROWS = [24.1, 21.2, 17.2, 13.6, 10.7, 7.9],
+    whose = (x, z) => {
+      let best = null,
+        d = 3.2;
+      for (const q of FRONTS) {
+        const e = Math.hypot(q[0] - x, q[1] - z);
+        if (e < d) [best, d] = [q, e];
+      }
+      return best;
+    },
+    // (a lantern by its number, a window by the row its house stands in, from 10; colour by how far from the town hall, a house all at once)
+    key = (x, z, lit) => {
+      const post = LANTERNS.findIndex(([a, b]) => Math.hypot(a - x, b - z) < 0.5),
+        front = post < 0 ? whose(x, z) : null;
+      if (lit) return post >= 0 ? post : front ? 10 + ROWS.indexOf(front[1]) : 10;
+      return front ? front[1] : post >= 0 ? LANTERNS[post][1] : z;
+    },
+    halves = [sweep(town, key), sweep(blank, (x, z) => key(x, z, false)), sweep(floorGay, (x, z) => z), sweep(floorWhite, (x, z) => z)];
+  WINDOW.polygonOffset = true;
+  WINDOW.polygonOffsetFactor = WINDOW.polygonOffsetUnits = -2;
+  for (const o of town.children)
+    if (o.name === 'baked')
+      for (const m of o.children)
+        if (m.material.emissive?.getHex()) Object.assign(m.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  let show = null; // { lamps, string, colour }: how far it is
+  const reveal = {
+    LANTERNS,
+    ROWS,
+    /** `lamps`: up to which lantern (0 .. 3) or row of windows (10 .. 15) there is light; `string`: how many lamps of the string;
+     *  `colour`: how far down the street there is colour, as a z. Null: all as it always is */
+    set(now) {
+      if (now) {
+        halves[0].show(now.lamps, now.colour);
+        halves[1].hide(now.colour);
+        halves[2].show(now.colour, now.colour);
+        halves[3].hide(now.colour);
+        fair.both = new Set([town]);
+      } else if (show) {
+        for (const h of halves) h.whole();
+        fair.both = null;
+      }
+      for (const [i, q] of rope.lamps.entries()) q.early = !!now && i < now.string;
+      show = now;
+    }
+  };
+
   let part = 0,
     swing = 0,
     shake = 0;
   return {
+    reveal,
     step(dt) {
       const white = fair.white();
       rope.step(dt, white);
-      floorWhite.visible = white;
-      floorGay.visible = !white;
-      lights.visible = !white;
+      hall.step(dt);
+      floorWhite.visible = white || !!show;
+      floorGay.visible = !white || !!show;
+      lights.visible = !white || !!show;
+      lights.children.forEach((m, i) => (m.visible = !show || i % LANTERNS.length <= show.lamps));
       swing += ((fair.gate('bridge') ? 1 : 0) - swing) * Math.min(1, dt * 2.4);
       bolt(shut[0], !fair.gate('bridge'));
       bolt(shut[1], !fair.gate('stage') || !!fair.parts.doorWaits);
@@ -1178,8 +1161,10 @@ export function street(S, fair) {
       i % 2 ? 1.25 : 3.0,
       z + 0.3
     ]),
-    /** the gumball tower, for fair-play.js */
-    tower: { at: TOWER, hatch: 0.75, faces: [tower, towerBare, crank], turn: k => (crank.rotation.z = -k * TAU) },
+    /** the town hall at the end */
+    hall,
+    /** the gumball machine, for fair-play.js */
+    gums: { at: GUMS, hatch: 0.3, faces: [gums, gumsBare, crank], turn: k => (crank.children[0].rotation.z = crank.children[1].rotation.z = -k * TAU) },
     state: () => ({ curtain: +part.toFixed(2), bars: +swing.toFixed(2) })
   };
 }

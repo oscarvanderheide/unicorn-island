@@ -20,20 +20,21 @@ export const SPOTS = {
   doors: [-3, 27],
   tiny: [-1.9, 27],
   inside: [-1.9, 24.2],
-  carousel: [-3, 10.6],
-  tower: [-3, 5.6],
+  // (the teacups, on the garden's lawn; the town hall's front, at the end of the street)
+  carousel: [-19.8, 15.0],
+  hall: [-3, 6.6],
   bath: [-24.3, 21.4],
   // (where she is from the ribbon on: beside its beginning, on the way to the garden's gate)
   fairy: [-5.3, 18.9],
   parcels: [-3.1, 20.1],
   stage: [7, 17],
-  tins: [15, 11],
-  sheet: [15, 15],
+  // (well clear of the paint on the left: the snapper's red cushion is at its near end)
+  sheet: [16.3, 15],
   horse: [20, 18],
   // (the fairy's, under the paint shelves)
   bench: [9.75, 9.2],
   bridge: [-13.5, 17],
-  maypole: [-20, 17],
+  maypole: [-17.6, 21.4],
   wheel: [-22, 7],
   station: [-28, 14],
   platform: [-26.4, 15.2],
@@ -313,8 +314,10 @@ export function theFair(S) {
       played = busy;
       const w = fair.white();
       for (const [a, b] of pairs) {
-        a.visible = !w;
-        b.visible = w;
+        // (`both`: at the surprise the colour walks down the street, and each of the two shows a part: fair-street.js reveal)
+        const part = fair.both?.has(a);
+        a.visible = part || !w;
+        b.visible = part || w;
       }
     },
     state: () => ({ step: at(), white: fair.white(), prints: fair.prints().length, ribbon: fair.ribbon(), alone: S.alone() })

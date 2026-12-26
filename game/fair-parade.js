@@ -14,7 +14,7 @@ const ORDER = ['stelten', 'olifant', 'zebra', 'nijlpaard', 'kangoeroe', 'giraf']
   CART = 2.1,
   BEAT = 0.44,
   SPEED = 1.15,
-  // the round, in the set's measure: between the cups and the lower end of the street, the fairy and the lanterns outside it or beside it
+  // the round, in the set's measure: between the open middle and the lower end of the street, the fairy and the lanterns outside it or beside it
   ROUND = [
     [-0.6, 15.6],
     [0.3, 18.2],
@@ -33,8 +33,8 @@ const ORDER = ['stelten', 'olifant', 'zebra', 'nijlpaard', 'kangoeroe', 'giraf']
   BASS = 'C3 G3 C3 G3 C3 G3 C3 G3 G3 D3 G3 D3 C3 G3 C3 G3 C3 G3 C3 G3 F3 C3 C3 G3 G3 D3 G3 D3 C3 G3 C3:2',
   LONG = 32;
 
-/** guests: as fair-square.js made them; `cart`: { f, free(), march(is) }, the panda (fair-keepers.js); `free()`: nobody is in a cup */
-export function parade(S, fair, { guests, cart, free }) {
+/** guests: as fair-square.js made them; `cart`: { f, free(), march(is) }, the panda (fair-keepers.js) */
+export function parade(S, fair, { guests, cart }) {
   const { girl, sfx } = S,
     line = new THREE.CatmullRomCurve3(
       ROUND.map(([x, z]) => {
@@ -50,7 +50,10 @@ export function parade(S, fair, { guests, cart, free }) {
     row = [...ORDER.map(n => ({ q: by(n) })), { q: { f: cart.f, joy: 0, way: null }, cart: true }].map((r, i) => ({ ...r, back: i * GAP + (i === ORDER.length ? CART - GAP : 0), off: 0, sign: 0 }));
   let on = null, // { does: 'line' | 'march', t, s, beat }
     wait = 35,
+    held = false,
     along = 0,
+    clock = 0,
+    trail = [], // where she was in the last two seconds, and whether that was beside one of them
     songs = [];
   const mid = S.at([-3, 18.8]);
   const at = s => {
@@ -108,7 +111,7 @@ export function parade(S, fair, { guests, cart, free }) {
   const near = () => S.where() === 'regenboog' && Math.hypot(girl.x - mid[0], girl.z - mid[1]);
   const may = () => {
     const d = near();
-    return !fair.white() && fair.past('ribbon') && d !== false && d < 6.5 && !S.playing() && free() && cart.free() && guests.every(q => q.way === null && !q.act.state().on);
+    return !fair.white() && fair.past('ribbon') && d !== false && d < 6.5 && !S.playing() && cart.free() && guests.every(q => q.way === null && !q.act.state().on);
   };
   const start = () => {
     on = { does: 'line', t: 0, s: 0, beat: -1 };
@@ -135,6 +138,7 @@ export function parade(S, fair, { guests, cart, free }) {
     if (cheer) sfx.cheer();
     on = null;
     along = 0;
+    trail = [];
     wait = 110 + Math.random() * 40;
   };
   const play = () => {
@@ -146,6 +150,12 @@ export function parade(S, fair, { guests, cart, free }) {
   return {
     /** the music of the island is soft while they play */
     loud: () => !!on && on.does === 'march',
+    /** no parade (they are lent out); whoever marched stands at home. `false`: the wait begins anew */
+    hold(is) {
+      if (on) stop(false);
+      held = is;
+      wait = 35;
+    },
     /** a tap on one of them while they march: true if it was for the parade */
     tap(q) {
       if (!on || q.way !== Infinity) return false;
@@ -157,7 +167,7 @@ export function parade(S, fair, { guests, cart, free }) {
     },
     step(dt) {
       if (!on) {
-        if (!may()) return;
+        if (held || !may()) return;
         if ((wait -= dt) <= 0) start();
         return;
       }
@@ -233,7 +243,15 @@ export function parade(S, fair, { guests, cart, free }) {
         if (there || on.t > 7) Object.assign(on, { does: 'march', t: 0, beat: -1 });
         return;
       }
-      along = close && girl.walking ? along + dt : Math.max(0, along - dt * 0.7);
+      // (she is much faster than they are, so she walks a bit, stands, walks on: beside them for two seconds, and a step further)
+      clock += dt;
+      trail.push([clock, girl.x, girl.z, close]);
+      while (clock - trail[0][0] > 2) trail.shift();
+      const withThem =
+        clock - trail[0][0] > 1.8 &&
+        trail.filter(q => q[3]).length > trail.length * 0.75 &&
+        trail.some(q => Math.hypot(q[1] - girl.x, q[2] - girl.z) > 0.9);
+      along = withThem ? 2 : Math.max(0, along - dt * 0.7);
     },
     toy: {
       state: () => ({ does: on?.does ?? null, t: on ? +on.t.toFixed(1) : 0, s: on ? +on.s.toFixed(1) : 0, along: +along.toFixed(1), wait: +wait.toFixed(0), may: may() }),

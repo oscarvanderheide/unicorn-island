@@ -19,9 +19,10 @@ import { leap } from './fair-guests.js';
 
 const HOME = [-5.9, 16.5],
   // where the cart goes: the way there, which way it looks then, for whom, and where that mouth is ([ahead, high])
+  // (round behind the elephant: before her the cart would hide her)
   TOURS = [
     { way: [[-5.6, 14.6], [-3.4, 13.95], [-0.9, 14.0]], face: 1, who: 'giraf', mouth: [0.5, 2.15] }, // prettier-ignore
-    { way: [[-4.6, 17.3], [-3.7, 19.0], [-3.9, 21.2], [-4.6, 22.1]], face: -1, who: 'kangoeroe', mouth: [0.25, 0.75] } // prettier-ignore
+    { way: [[-5.6, 15.0], [-2.5, 15.2], [-2.0, 19.6], [-3.2, 21.5], [-4.6, 22.1]], face: -1, who: 'kangoeroe', mouth: [0.25, 0.75] } // prettier-ignore
   ],
   // the corn comes out here, seen from the middle of the card: ahead, high
   PAN = [0.46, 1.25],
@@ -259,7 +260,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
   m.onTap = () => {
     if (P.white) return;
     if (M.on) return void (m.hopV = 1);
-    if (!tour && !act) return start();
+    if (!tour && !act && !lent) return start();
     // (the cart is out: he calls down for it, and the basket comes as soon as it is home)
     calls = 1.4;
     wish = 0;
@@ -278,7 +279,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
     if (!M.on) {
       calls = Math.max(0, calls - dt);
       show(m, calls > 0 ? 2 : wish < 2.5 ? 1 : 0);
-      if (!tour && !act && (wish -= dt) < 0) start();
+      if (!tour && !act && !lent && (wish -= dt) < 0) start();
       return;
     }
     const was = bt;
@@ -420,12 +421,14 @@ export function keepers(S, fair, { rope, pop, guest }) {
     LION_AT = [px + 3.15, pz - 0.95],
     // (out by the doors, behind the camera)
     LION_OUT = [-2.4, 26.8],
+    LION_IN = [2.4, 26.8],
     // how he cheers: [from when, which drawing]
     CHEERS = [
       [[0, 5], [0.5, 6], [1.1, 7], [2.2, 4]], // prettier-ignore
       [[0, 8], [0.7, 9], [1.9, 10], [2.7, 11], [2.85, 12], [3.0, 11], [3.15, 12], [3.3, 13], [5, 4]] // prettier-ignore
     ];
-  let party = null, // null: not looked yet
+  let coming = null, // on their way to the parcels: { cart, lion }
+    party = null, // null: not looked yet
     cheer = null, // [which time, how long]
     times = 0,
     bye = null, // the lion on his way out
@@ -452,7 +455,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
       b = lion.bird;
     f.g.visible = true;
     b.g.visible = flown < 1.6;
-    let n = bye ? 13 : 4;
+    let n = bye || coming?.lion ? 13 : 4;
     if (cheer) {
       const was = cheer[1],
         t = (cheer[1] += dt),
@@ -470,6 +473,11 @@ export function keepers(S, fair, { rope, pop, guest }) {
         if (at(3.3)) f.hopV = 1.4;
       }
       if (t > list.at(-1)[0]) cheer = null;
+    }
+    if (coming?.lion && coming.wait < 1.6 && leap(S, lion, ...S.at(LION_AT), dt)) {
+      coming.lion = false;
+      f.face = -1;
+      f.hopV = 1.6;
     }
     if (bye) {
       const [x, z] = S.at(LION_OUT);
@@ -509,14 +517,20 @@ export function keepers(S, fair, { rope, pop, guest }) {
   const gather = dt => {
     const is = fair.at() === 'party';
     if (is !== party) {
+      // (the surprise: the cart is where it always is until they all come, and then it rolls; the lion trots in from the doors)
+      if (is && fair.parts.staged === 'wait') return;
       if (is) {
         if (!fetch(true)) return;
-        [p.x, p.z] = S.at(PANDA_AT);
+        // (the cart only when the parcels are past: its place is between their two ways)
+        coming = fair.parts.staged === 'come' ? { cart: true, lion: true, wait: 3.5 } : null;
+        if (coming) [lion.f.x, lion.f.z] = S.at(LION_IN);
+        else [p.x, p.z] = S.at(PANDA_AT);
         p.face = 1;
         tour = null;
         M.on = false;
         for (const q of lamps) q.on = true;
       } else if (party) {
+        coming = null;
         // (home again: the cart rolls back, the lion goes out by the doors. She is gone already, or the game was opened here: they just are)
         const here = S.where() === 'regenboog' && Math.hypot(p.x - S.at(PANDA_AT)[0], p.z - S.at(PANDA_AT)[1]) < 1;
         tour = here ? { s: { way: [[-3.6, 18.3]] }, i: 0, back: true, t: 0 } : null;
@@ -543,13 +557,28 @@ export function keepers(S, fair, { rope, pop, guest }) {
   };
 
   let first = true,
-    march = false;
-  return {
-    hurray,
-    /** the cart in the parade (fair-parade.js): lent for as long as it marches, and then it rolls home by itself */
-    cart: {
+    march = false,
+    lent = false;
+  /** the cart in the parade (fair-parade.js): lent for as long as it marches, and then it rolls home by itself */
+  const cart = {
       f: p,
       free: () => !tour && !act && !M.on && !party && !lion.f,
+      /** out of the picture for as long as it is lent (fair-square.js lend): no round, no joke; home again afterwards */
+      lend(is) {
+        lent = is;
+        march = false;
+        tour = act = null;
+        M.on = false;
+        // (the basket was down: up again with it)
+        for (const q of [...basket, string]) q.visible = false;
+        m.lean = 0;
+        next = 30;
+        [p.x, p.z] = S.at(HOME);
+        p.lean = p.lift = 0;
+        p.face = 1;
+        show(p, 0);
+        p.g.visible = !is;
+      },
       march(is) {
         march = is;
         if (!is) {
@@ -572,7 +601,10 @@ export function keepers(S, fair, { rope, pop, guest }) {
       },
       pose: n => !act && show(p, 1 + n),
       pop: () => !act && burst(4, 3.2)
-    },
+    };
+  return {
+    hurray,
+    cart,
     step(dt) {
       const white = fair.white();
       for (const q of [P, L, M])
@@ -592,13 +624,20 @@ export function keepers(S, fair, { rope, pop, guest }) {
       }
       gather(dt);
       const film = S.playing();
-      if (act) {
+      if (lent) p.g.visible = false;
+      else if (act) {
         if (!joke(dt)) {
           act = null;
           p.lean = 0;
         }
       } else if (march) next = 30;
-      else if (party) show(p, 0);
+      else if (party && coming?.cart) {
+        if ((coming.wait -= dt) > 0) show(p, 6);
+        else if (cart.to(...S.at(PANDA_AT), dt)) {
+          coming.cart = false;
+          p.face = 1;
+        }
+      } else if (party) show(p, 0);
       else if (!film) work(dt);
       if (party) show(m, act ? 4 : 0);
       else if (!film && !march) mole(dt);

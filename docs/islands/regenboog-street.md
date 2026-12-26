@@ -1,19 +1,19 @@
 # The fair's square: a street
 
 How the square of the fair (`regenboog-fair-plan.md`) is laid out. Where the two differ, this page holds. Set's measure: x east, z south. Built in
-`game/fair-street.js` (houses, gates, paving, tower, lights), `game/fair-play.js` and `game/gumball.js` (crank, ball bath). The pictures and code in
+`game/fair-street.js` (houses, gates, paving, lights), `game/fair-townhall.js` (`regenboog-townhall.md`), `game/fair-play.js` and `game/gumball.js` (crank, ball bath). The pictures and code in
 `regenboog-street/` are the drafts it was built after, not a module to load. Tests: `ONLY=white|gay|play node cdp.mjs tests/t-fair-square.mjs`,
 `ONLY=white|gay` `tests/t-fair-walk.mjs` for the gates and walls, `ONLY=foot|ride|parcel` `tests/t-fair-ribbon.mjs` for the ribbon and the taps in the gate.
 
 ## The idea
 
 A lively street of tall, leaning houses that ends at one big thing. She comes in by the doors at the south end and sees it all at once: shops left and right, lights
-overhead, the teacups, and the gumball tower above them. Everybody is busy with somebody else, not lined up facing the camera.
+overhead, an open square, and the town hall with its clock above it. Everybody is busy with somebody else, not lined up facing the camera.
 
 - **Wide:** ten steps from shop to shop. The middle, x -7..1 and z 16..24, stays open: that is where she walks and where the party is.
 - **One floor:** the same paving from wall to wall and under the houses. No strip, edge or ring between the street and the shops.
 - **The shops spill out:** from every shop a striped mat in its awning's colours, and a crate, a tub of flowers or a sign beside it.
-- **Flat paper:** houses are boxes with a drawn front and leaning gables; cups and pot are flat cards (`fair-cups.js`).
+- **Flat paper:** houses are boxes with a drawn front and leaning gables.
 
 ## Where everything stands
 
@@ -31,27 +31,29 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 - **Gates.** Each is a house with an arch she walks through, and an alley behind it: west to the bridge (x -13.5, z 17), east to the stage door (7, 17). Garden gate: blue bars
   under a wreath of flowers. Workshop gate: a curtain, blank on the street's side and in paint colours behind; as it parts, light and splashes of paint show on the alley's wall. They open when bridge and stage door open. Alley walls: north (z 15.7) 2.6 high, **south (z 18.5)
   at most 0.55**, or it hides her.
-- **Teacups** (-3, 10.6): `SPOTS.carousel` moves there. Free all round to 3.3; the nearest house front is 4.7 away.
-- **Gumball tower** (-3, 5.6), about 6.8 high, red foot, glass ball. Not higher: the ball must be in the picture. It takes over the play of the small machine by the east gate,
-  which goes. Its crank is tapped from the open middle; the gumball comes rolling round the cups to her, so she need not go behind the pot, where it hides her.
+- **Town hall** (-3, 6.6), `SPOTS.hall`: `regenboog-townhall.md`. Nothing stands on the middle before it for good: this is the town square, without rides. The teacups
+  are in the garden.
+- **Gumball machine** (1.62, 10.3): a small one with a crank, against the wall beside the sweet shop on the east side. The gumball rolls to her over the open middle.
 - **Parcels** (-3.1, 20.1), `SPOTS.parcels`; the fairy's sheet with the giggling lump at the same spot. The fairy walks round it; from the ribbon on she
   stands at (-5.3, 18.9), `SPOTS.fairy`, beside its beginning: the ribbon runs from there through the garden gate's arch.
 - **Lanterns** (-7.3, 19.9), (1.3, 19.9), (-7.5, 14.9), (1.5, 14.9): one thin post each, a warm patch on the paving under it.
-- **Overhead:** four strings of lights and flags from house to house at z 23.4, 19.4, 15.4 and 12.6, 5.6 to 6.3 high. The one at z 23.4 is loose
+- **Overhead:** two strings from house to house, 6 to 6.3 high: lights at z 23.4, flags at z 21.4 (further north they hang across the clock, or before her as she stands on the steps). The one at z 23.4 is loose
   (`rope` in `fair-street.js`): the sloth hangs on it, it sags where he hangs, and its lamps go on and off.
 - **The ball bath leaves the square:** see below.
 
 | Before the party | Where | Busy with |
 | --- | --- | --- |
-| panda with the popcorn cart | (-5.9, 16.5), by the elephant | rolls to the giraffe and to the kangaroo now and then, and home again; waits when somebody stands in the way, and then goes round |
+| panda with the popcorn cart | (-5.9, 16.5), by the elephant | rolls to the giraffe and to the kangaroo (behind the elephant, not before her) now and then, and home again; waits when somebody stands in the way, and then goes round |
 | sloth | on the nearest string of lights, z 23.4 | lights the lamps one by one, very slowly |
 | mole | in the first-floor window of the balloon house, over the gate | lets a basket down to the cart, eats what comes up |
 | elephant | (-3.9, 16.7), looks west | eats from the bucket |
 | giraffe | (1.7, 14.3), against its shop | eats the popcorn the cart brings |
-| hippo | (-1.9, 15.4) | dances before the cups |
+| hippo | (-2.0, 10.5) | dances before the town hall's steps |
 | woman on stilts | (-0.6, 17.2) | |
 | kangaroo and joey | (-7.2, 22.3) | look at the elephant |
 | zebra | (0.1, 21.9) | |
+
+**The surprise**, from the dark to the parcels: `regenboog-surprise.md`.
 
 **At the unwrapping** everybody stands close together in a half circle behind the parcels, open to the camera, all of them happy, the tall ones at the back with
 a string of flags between them (`PARTY` in `fair-guests.js`). The girl on the left, the fairy on the right. The panda with the cart stands in the
@@ -61,8 +63,12 @@ the lion cheers, first with a mew, then with a roar. Confetti, streamers. A welc
 
 **The little parade** (`fair-parade.js`), by itself, every two minutes or so while she is on the street: a drum roll, everybody gets in line, the woman on stilts
 in front and the popcorn cart at the end, and they march one and a half times round the open middle to a tune of their own, while the island's music is
-soft. They bend round whoever stands in the way. If she walks along, her sister and the unicorn hop on the beat and confetti falls on them. A tap on one of
-them is a leap with confetti. Whoever is wrapped marches as a parcel. Not before the ribbon, not in a film, not while somebody is in a cup.
+soft. They bend round whoever stands in the way. If she walks along (beside one of them for two seconds, and a step further meanwhile: she is much faster than they are, so she walks and stands in turn), her sister and the unicorn hop on the beat and confetti falls on them. A tap on one of
+them is a leap with confetti. Whoever is wrapped marches as a parcel. Not before the ribbon, not in a film.
+
+**Lent out:** `fair.parts.square.lend(true)` takes the six guests and the panda with the cart off the street (not drawn, nothing to tap, whatever they did is over, no parade or
+popcorn round begins), `lend(false)` puts them back at their own places. For the little theatre in the jungle. Not saved; white paper or another step of the story ends it by
+itself. Sloth, mole and lamps go on.
 
 **White:** the same street as blank card: windows dark blue-grey, no lights, no wares, everybody frozen in the middle of what they do. Odd and
 empty, not frightening.
@@ -75,7 +81,7 @@ the ribbon, west of the maypole, between station and jetty. White until the part
 ## Camera
 
 `plein` (set's measure): `ax -3, az 16.5, fx 0.45, fz 0.55, lag 0.7, span 17, rise 0.25, ly 2.9, near -1, side 2.5, dof 0.4, range 5`. Lower and looking up a little more than
-before, so that roofs and the tower are in the picture.
+before, so that roofs and the clock are in the picture.
 
 Zones: `plein` x -9.75..3.75, `tuin` west of it, `werkplaats` east of it, and an alley each its own: `steeg-tuin` and `steeg-werk`, turned 0.42 (from the garden's side and from
 the workshop's), because from straight before them the front houses stand between. The border lies just behind the gates: before a shut one the picture stays the street's.
@@ -85,9 +91,8 @@ From the fairy to the boat's parcel is four taps along the ribbon.
 
 ## Checked in the draft, at 750 × 313
 
-- She is seen everywhere she needs to be: at the doors, in the middle, at all shops, in both gates and alleys, beside the cups. Hidden only behind the teapot (z 7), her feet
-  behind one cup, and for about a step in each gate's doorway.
-- From the middle (-3, 20.6) both gates, the cups, the crank, every guest and the shops are in the picture and clear of the buttons, except the front shop on the east
+- She is seen everywhere she needs to be: at the doors, in the middle, at all shops, in both gates and alleys, on the town hall's steps. Hidden only for about a step in each gate's doorway.
+- From the middle (-3, 20.6) both gates, the town hall, the crank, every guest and the shops are in the picture and clear of the buttons, except the front shop on the east
   side: the unicorn button covers its keeper. It is free again from the doors, and when she walks to it.
 - The rails run along z 27 (over the wall) and z -0.6: all houses stand between z 7 and 25.5, so nothing touches them.
 - In the game: both gates walked there and back, no way through houses and walls, the ribbon followed to its end on foot and riding. Passing through a gate she is out of
@@ -106,22 +111,27 @@ From the fairy to the boat's parcel is four taps along the ribbon.
 ## The workshop as a paper barn
 
 `fair-barn.js` (floor, walls, what stands along them, lamp) and `fair-snapper.js` (the giant roll). A place of its own: dark walls, warm lamplight, everything about paper and
-paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays with stands in the middle: tins, streams, sheet, snapper, pogo stick, glitter (`fair-workshop.js`).
+paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays with: puddles of paint, sheet, snapper, pogo stick, glitter (`fair-workshop.js`).
 
 - **Walls**, dark green boards 5.6 high with brown posts, no roof (`LINES.barn`): back at z 8.6 from x 7.6 to 22.4; west side from the back to z 14.8, so that the stage door
   (z 17) and the way of the big roll stay free; east side from the back to z 17.6, a step inside the rails. Nobody can walk behind them or under the hanging paper. She stops 0.45
   inside the side walls: nearer she stands in the card, half hidden.
-- **The giant roll** hangs on the back wall, (15, 3.55, 9.85), 6 wide. The paper comes down from it into the snapper's mouth and out as her sheet: she sees where paper comes from.
+- **The giant roll** hangs on the back wall, (16.3, 3.55, 9.85), 6 wide, over the sheet (`SPOTS.sheet`). The paper comes down from it into the snapper's mouth and out as her sheet: she sees where paper comes from.
 - **Left of it** three shelves with pots of paint in the order of the rainbow. The lowest row answers: a note for each, and a hop. Under them the fairy's bench (`SPOTS.bench`)
   with the three badly wrapped parcels.
-- **Right of it** a rack with twelve rolls of coloured paper, a ladder, the big scissors. A tap on a roll: a length of its paper flops out like a tongue and winds itself up again.
+- **The paint** is three big puddles on the floor (`fair-puddles.js`): yellow before the bench, blue at the front, red right of the sheet. Nothing to operate: she walks, runs or
+  hops through. **They lie far apart, with free floor between:** she chooses a colour without walking through another. Her shoes have the puddle's colour, mixed with what was on
+  them (blue, then yellow: green; once more through the yellow, and it is yellower), and in the puddle she draws a streak of the mixture that sinks away. The pogo stick splashes
+  blots round about, and stamps hearts in the colour after it. A little after she has come in it goes through the blue one and over the paper by itself, once: so it is seen.
+- **Between the yellow puddle and the snapper's red cushion** two steps of bare floor: a finger for the one must not hit the other.
+- **Right of it** a rack with nine rolls of coloured paper, a ladder, the big scissors. A tap on a roll: a length of its paper flops out like a tongue and winds itself up again.
 - **Floor:** long boards that run away from us, to z 21.7, with old splashes of paint. Long paper tubes lie along the open front and the east side: there it stops. Further to us
-  the island's outer wall would hide her. No higher than 0.0175, or it covers the streams.
+  the island's outer wall would hide her. No higher than 0.0175, or it covers her prints.
 - **Light:** one big yellow lamp over the sheet. Its light on the floor gets stronger as evening falls. It and its beam throw no shadow: that would lie right across the paper.
 - **From the white street** the barn is blank card too (walls, floor, no roll, no snapper): in its own colours it would stand over the roofs. The colours are there once she is
   through the arch.
-- **Camera** `werkplaats` (`fair-workshop.js`): `ax 14.3, az 14.5, fx 0.35, fz 0.3, span 14, rise 0.42, ly 0.6, near 3, side 4.6` (the last two: at the front and the sides it goes along with her): the back wall in the picture as she comes in, sheet and streams
-  whole, the snapper's head and most of the rack clear of the buttons.
+- **Camera** `werkplaats` (`fair-workshop.js`): `ax 15.1, az 14.5, fx 0.35, fz 0.3, span 14, rise 0.42, ly 0.6, near 3, side 4.6` (the last two: at the front and the sides it goes along with her): the back wall in the picture as she comes in, both puddles on
+  the left and the near end of the sheet; the rest of the sheet and the red puddle as she walks on.
 
 ## From one place to the next
 

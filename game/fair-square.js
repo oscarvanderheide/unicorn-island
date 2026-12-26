@@ -1,20 +1,18 @@
-// The square of the fair (docs/islands/regenboog-fair-plan.md, steps 6 and 14; docs/islands/regenboog-street.md): a street, the teacups, and
+// The square of the fair (docs/islands/regenboog-fair-plan.md, steps 6 and 14; docs/islands/regenboog-street.md): a street, and
 // everybody who came to surprise her. Until the surprise all of it is blank white card, seen from the back and held up with a
 // strut and a piece of tape: what she pushes answers once and stands still again, and now and then somebody giggles.
-//   houses       leaning, down both sides, two gates between them, and the gumball tower at the end: fair-street.js
+//   houses       leaning, down both sides, two gates between them, and the town hall at the end: fair-street.js, fair-townhall.js
 //   stage door   at the end of the alley behind the east gate, set aslant
-//   teacups      before the tower: fair-cups.js
-//   to play with the tower's crank, and the ball bath over in the garden: fair-play.js
-//   guests       a wobble while they are blank. At the surprise they turn round on their foot, the middle ones first.
+//   to play with the gumball machine's crank, and the ball bath over in the garden: fair-play.js
+//   guests       a wobble while they are blank. At the surprise they turn round on their foot as the colour reaches them.
 //                Who they are and what each does in colour: fair-guests.js
-// The fairy's film asks for the wave: fair.parts.square.hold() in the dark, .turn() as the light comes on (fair-fairy.js). Not
-// asked for (a save opened after it), they simply stand there in colour.
+// The fairy's film asks for the wave: fair.parts.square.stage() in the dark, .turn() as the clock strikes, .come() and
+// .push() as they all go to the girl with the parcels (fair-fairy.js, docs/islands/regenboog-surprise.md). Not asked for (a save opened after it), they simply stand there in colour.
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge } from './kit.js';
 import { C as LIMB, P, piece } from './cut.js';
 import { LINES, SPOTS } from './fair.js';
 import { street } from './fair-street.js';
 import { fairPlay } from './fair-play.js';
-import { teacups } from './fair-cups.js';
 import { GUESTS, PARTY, guestActs, leap } from './fair-guests.js';
 import { keepers } from './fair-keepers.js';
 import { parade } from './fair-parade.js';
@@ -184,13 +182,14 @@ export function square(S, fair) {
       }
     };
   };
-  const [cx, cz] = SPOTS.carousel,
+  // (the middle of the open street)
+  const [cx, cz] = [-3, 13.6],
     [px, pz] = SPOTS.parcels;
   const guests = GUESTS.map(([name, spec, [x, z], glad, face]) => {
     const f = S.figure('gast-' + name, bothSides(spec, 0));
     [f.x, f.z] = S.at([x, z]);
     f.face = face;
-    const q = { f, glad: glad.map(n => n + 1), far: Math.hypot(x - cx, z - cz - 3), k: 0, wob: 0, joy: 0, shown: -1, peek: 0, face, home: S.at([x, z]), party: S.at([px + PARTY[name][0], pz + PARTY[name][1]]), way: null, wait: 0, lean: 0 };
+    const q = { f, glad: glad.map(n => n + 1), far: Math.hypot(x - cx, z - cz), k: 0, wob: 0, joy: 0, shown: -1, peek: 0, face, home: S.at([x, z]), party: S.at([px + PARTY[name][0], pz + PARTY[name][1]]), way: null, wait: 0, lean: 0 };
     f.onTap = () => {
       if (q.k < 1) {
         // (stiff card on a strut: it rocks once, and holds its laugh)
@@ -206,11 +205,10 @@ export function square(S, fair) {
     return q;
   });
   const acts = guestActs(S, fair, guests);
-  const cups = teacups(S, fair, guests);
   // (who works on the street: the panda's popcorn cart, the sloth on the lights, the mole upstairs)
   const staff = keepers(S, fair, { rope: houses.rope, pop: acts.pop, guest: name => guests[GUESTS.findIndex(([n]) => n === name)] });
   // (and now and then all of them march round the street)
-  const march = parade(S, fair, { guests, cart: staff.cart, free: cups.free });
+  const march = parade(S, fair, { guests, cart: staff.cart });
   /* the unwrapping: they all stand round the parcels. They are there when the light comes on (they went in the dark: the eyes come
      nearer), hold their breath while she opens one, and leap for joy, the nearest first. After the hug each goes home again */
   const flags = new THREE.Group();
@@ -256,8 +254,44 @@ export function square(S, fair) {
   let gathered = null,
     beat = 0,
     tense = 0;
+  /* the surprise (fair-fairy.js give): in the dark two of them have gone to the town hall, to the parcels. After the light has been
+     down the street they all come to her, those two behind the parcels */
+  const PUSH = ['olifant', 'zebra'],
+    // (where they stand in the dark; the others at home)
+    STAGE = { olifant: [-4.9, 9.4], zebra: [-1.1, 9.4], nijlpaard: [-6.3, 12.4], kangoeroe: [-3.2, 12.6] },
+    // (when each sets out: the kangaroo goes down the middle before the parcels, the giraffe crosses behind her)
+    SETS = { kangoeroe: 0, giraf: 0.5, nijlpaard: 0.7, stelten: 2.2 };
+  const byName = name => guests[GUESTS.findIndex(([n]) => n === name)];
+  const staging = dt => {
+    let all = fair.parts.staged === 'come';
+    for (const q of guests) {
+      if (q.way !== null && (q.way -= dt) <= 0) {
+        q.way = 0;
+        if (leap(S, q, ...q.party, dt)) {
+          q.way = null;
+          q.there = true;
+          q.f.face = Math.sign(S.at([px, 0])[0] - q.f.x) || 1;
+          q.f.hopV = 1.6;
+          q.joy = 3;
+        }
+      }
+      all &&= q.there;
+    }
+    // (held up once the parcels are past)
+    flags.visible = ['giraf', 'stelten', 'olifant'].every(n => byName(n).there);
+    if (!all) return;
+    // (from here on it is as if they had always stood there)
+    fair.parts.staged = null;
+    gathered = true;
+    const [x, z] = S.at([px, pz]);
+    for (const q of guests) q.far = Math.hypot(q.f.x - x, q.f.z - z);
+  };
   const gather = dt => {
     const is = fair.at() === 'party';
+    if (fair.parts.staged) {
+      if (is) return staging(dt);
+      fair.parts.staged = gathered = null;
+    }
     if (is !== gathered) {
       for (const [i, q] of guests.entries()) {
         const near = !is && gathered && S.where() === 'regenboog' && Math.hypot(q.f.x - q.party[0], q.f.z - q.party[1]) < 1;
@@ -265,7 +299,7 @@ export function square(S, fair) {
         q.way = near ? 0.5 + i * 0.45 : null;
         if (!near) [q.f.x, q.f.z] = is ? q.party : q.home;
         q.f.face = is ? Math.sign(S.at([px, 0])[0] - q.f.x) || 1 : near ? q.f.face : q.face;
-        const [x, z] = S.at(is ? [px, pz] : [cx, cz + 3]);
+        const [x, z] = S.at(is ? [px, pz] : [cx, cz]);
         q.far = Math.hypot(q.f.x - x, q.f.z - z);
       }
       gathered = is;
@@ -303,15 +337,70 @@ export function square(S, fair) {
     q.f.setFrame(n);
   };
 
+  /* lent to the little theatre in the jungle: for as long as she is there, nobody of them stands on the street */
+  let lent = null; // { at: the step of the story it was in }
+  const lend = is => {
+    if (!is === !lent) return;
+    lent = is ? { at: fair.at() } : null;
+    march.hold(is);
+    staff.cart.lend(is);
+    for (const q of guests) {
+      q.act.stop();
+      Object.assign(q, { way: null, joy: 0, wait: 0, wob: 0, peek: 0 });
+      Object.assign(q.f, { x: q.home[0], z: q.home[1], face: q.face, lift: 0, lean: 0 });
+      q.f.g.visible = !is;
+    }
+  };
+
   fair.parts.square = {
-    /** in the dark: they stay blank although the fair is in colour already */
-    hold() {
+    /** `true`: the six guests and the panda with the cart are not here (not drawn, nothing to tap), whatever they did is over, and no parade or
+     *  popcorn round begins. `false`: all of them stand at home, at rest. White paper, or another step of the story, ends it by itself */
+    lend,
+    /** in the dark: they stay blank although the step says party already, and each goes to where the light will find it */
+    stage() {
+      fair.parts.staged = 'wait';
       held = true;
       wave = -1;
+      for (const [i, q] of guests.entries()) {
+        const at = STAGE[GUESTS[i][0]];
+        [q.f.x, q.f.z] = at ? S.at(at) : q.home;
+        q.f.face = q.face;
+        // (the colour comes from the town hall, as fast as over the houses)
+        q.far = (q.f.z - S.at([0, SPOTS.hall[1]])[1]) * 0.77;
+        Object.assign(q, { way: null, there: false, joy: 0 });
+      }
     },
+    /** they all come to her. The two at the parcels are moved by the film (push) */
+    come() {
+      fair.parts.staged = 'come';
+      for (const [i, q] of guests.entries()) q.way = PUSH.includes(GUESTS[i][0]) ? null : SETS[GUESTS[i][0]];
+    },
+    /** the one that goes with parcel `i`, `k` (0 .. 1) of the way from the town hall to its place behind it, `lift` in its hop */
+    push(i, k, lift) {
+      const q = byName(PUSH[i]),
+        a = S.at(STAGE[PUSH[i]]);
+      q.f.x = a[0] + (q.party[0] - a[0]) * k;
+      q.f.z = a[1] + (q.party[1] - a[1]) * k;
+      q.f.face = i ? -1 : 1;
+      q.f.lift = lift;
+      q.joy = Math.max(q.joy, 0.4);
+      if (k >= 1) q.there = true;
+    },
+    /** the film was broken off: they simply stand where they belong */
+    unstage() {
+      if (fair.parts.staged !== 'wait') return;
+      fair.parts.staged = gathered = null;
+      held = false;
+    },
+    /** the lights and the colour of the street (fair-street.js reveal), and its clock: where its face is, and one or two eyes open */
+    reveal: houses.reveal,
+    rope: houses.rope,
+    clock: () => houses.hall.eyes()[0],
+    peek: n => houses.hall.peek(n),
     /** the light is on: round they turn */
     turn() {
       wave = 0;
+      houses.hall.wake();
     },
     /** all of them glad, for so long */
     cheer(secs = 3) {
@@ -331,8 +420,6 @@ export function square(S, fair) {
       streamers(x, z - 0.5);
       staff.hurray();
     },
-    /** and the teacups go round with them */
-    whirl: () => cups.party(),
     /** where eyes open in the dark: theirs, and of some more behind the counters */
     eyes: () => [
       ...guests.map(({ f }) => [f.x, f.y + f.H * 0.78, f.z]),
@@ -343,7 +430,7 @@ export function square(S, fair) {
     ]
   };
 
-  const play = fairPlay(S, fair, houses.tower);
+  const play = fairPlay(S, fair, houses.gums);
 
   return {
     step(o) {
@@ -351,7 +438,7 @@ export function square(S, fair) {
       play.step(o);
       const white = fair.white(),
         here = S.where() === 'regenboog';
-      if (white) held = false;
+      if (white && !fair.parts.staged) held = false;
       houses.step(dt);
       // the stage door
       const open = fair.gate('stage') && !fair.parts.doorWaits;
@@ -363,13 +450,18 @@ export function square(S, fair) {
         wave += dt;
         if (wave > 2.6) held = false;
       }
+      if (lent && (white || !here || lent.at !== fair.at())) lend(false);
       acts.step(dt);
-      gather(dt);
+      if (!lent) gather(dt);
       march.step(dt);
       // (as long as it is white it is still here: no music on the square, hardly any behind the fronts. It comes back with the colour)
       const soft = here && white && fair.past('square') ? (girl.x > S.at([F.x, 0])[0] ? 0.4 : 0) : march.loud() ? 0.12 : 1;
       if (window.musicSoft !== soft) window.musicSoft = soft;
       for (const q of guests) {
+        if (lent) {
+          q.f.g.visible = false;
+          continue;
+        }
         q.k = white || (held && wave < 0) ? 0 : held ? Math.max(0, Math.min(1, (wave - q.far * 0.13) / 0.5)) : 1;
         const e = q.k;
         q.f.pose.rotation.y = e < 0.5 ? e * Math.PI : (e - 1) * Math.PI;
@@ -397,7 +489,6 @@ export function square(S, fair) {
         // (leaning in to see, everybody towards the parcels)
         q.f.lean = Math.sin(q.wob * 20) * 0.26 * q.wob + (gathered ? (q.f.face > 0 ? -1 : 1) * 0.11 * tense : 0);
       }
-      cups.step(dt);
       staff.step(dt);
       // now and then one of them cannot hold it
       if (here && white && !S.playing() && girl.z < S.at([0, LINES.wall.z - 1])[1] && girl.x < S.at([F.x, 0])[0]) {
@@ -410,13 +501,14 @@ export function square(S, fair) {
     },
     toys: {
       ...play.toys,
-      kopjes: cups.toy,
+      stadhuis: houses.hall.toy,
+      uitlenen: { state: () => ({ lent: !!lent, seen: [...guests.map(q => q.f), staff.cart.f].filter(f => f.g.visible).length }), lend },
       ...staff.toys,
       optocht: march.toy,
       plein: {
         state: () => ({ ...houses.state(), white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), acts: guests.map(q => q.act.state()), door: +swing.toFixed(2) })
       }
     },
-    spots: { ...play.spots, ...staff.spots, theekopjes: [cx, 0.9, cz + 1.7], toneeldeur: [dx, 1, dz] }
+    spots: { ...play.spots, ...staff.spots, ...houses.hall.spots, toneeldeur: [dx, 1, dz] }
   };
 }

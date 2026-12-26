@@ -27,6 +27,7 @@ This is half the game, not decoration. Nothing here is needed for the story, not
 3. **"And what if...?"** The same action gives something else with another thing, in another place, or harder, or twice. Stones sink,
    flowers colour the water, the duck squeaks. This is what brings her back; more buttons do not.
 4. **Any order, any amount, stop at any moment.** Every part works by itself. No first step, no right result, no "finished".
+   Things to choose between (colours, tools) never lie across her way to each other: she takes the one without going through the rest.
 5. **It holds for both.** The four-year-old gets something lovely from any tap. The seven-year-old finds a way it works, a combination, a
    thing hidden behind it. Say in your plan what each of them gets.
 6. **A reward for looking.** Now and then something for who tries the odd thing: behind, underneath, a third tap, holding on. A funny surprise is

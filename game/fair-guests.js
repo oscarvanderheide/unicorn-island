@@ -10,13 +10,12 @@
 import { THREE } from './kit.js';
 import { standCard } from './cardfield.js';
 import { FOLK, BITS, GULP } from './fair-folk.js';
-import { SPOTS } from './fair.js';
 
 /** who stands where: [name, drawing, [x, z], what it does when it is glad (two drawings), looks to] */
 export const GUESTS = [
   ['kangoeroe', FOLK.kangoeroe, [-7.2, 22.3], [5, 0], 1],
   ['giraf', FOLK.giraf, [1.7, 14.3], [18, 0], -1],
-  ['nijlpaard', FOLK.nijlpaard, [-1.9, 15.4], [6, 0], -1],
+  ['nijlpaard', FOLK.nijlpaard, [-2.0, 10.5], [6, 0], -1],
   ['olifant', FOLK.olifant, [-3.9, 16.7], [5, 0], -1],
   ['stelten', FOLK.stelten, [-0.6, 17.2], [8, 0], -1],
   ['zebra', FOLK.zebra, [0.1, 21.9], [11, 0], -1]
@@ -33,7 +32,7 @@ export const PARTY = {
   stelten: [2.0, -1.8]
 };
 
-/** a guest `q` leaps to [x, z] in the world, round the teacups if they are in between; true once there */
+/** a guest `q` leaps to [x, z] in the world; true once there */
 export function leap(S, q, x, z, dt) {
   const f = q.f,
     dx = x - f.x,
@@ -45,14 +44,9 @@ export function leap(S, q, x, z, dt) {
     [f.x, f.z] = [x, z];
     return true;
   }
-  const v = Math.min(d, 3.2 * dt),
-    [mx, mz] = S.at(SPOTS.carousel);
+  const v = Math.min(d, 3.2 * dt);
   f.x += (dx / d) * v;
   f.z += (dz / d) * v;
-  const ax = f.x - mx,
-    az = f.z - mz,
-    r = Math.hypot(ax, az) || 1;
-  if (r < 3.05) [f.x, f.z] = [mx + (ax / r) * 3.05, mz + (az / r) * 3.05];
   f.face = Math.sign(dx) || 1;
   // (the tall ones only step)
   f.lift = Math.sin(q.hop * Math.PI) * Math.min(0.34, 0.5 / f.H) * Math.min(1, d * 2);
@@ -152,6 +146,13 @@ export function guestActs(S, fair, guests) {
     return {
       me,
       state: () => ({ beat: n, on: !!now, rest: me.rest }),
+      /** over, whatever it was, and from the first beat again */
+      stop() {
+        now = null;
+        n = me.rest = me.turn = 0;
+        q.f.floatY = undefined;
+        q.f.lean = 0;
+      },
       tap() {
         if (now) {
           q.f.hopV = Math.max(q.f.hopV || 0, 0.8);
