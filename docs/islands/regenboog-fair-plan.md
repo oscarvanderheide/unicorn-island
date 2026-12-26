@@ -201,6 +201,10 @@ The riskiest part and the one that has to be the most fun. If time runs out, the
   taps are enough. Without any tap for 5 seconds the unicorn hops and it goes a bit higher by itself: nobody ever stays stuck. The star comes into sight only here (before that a small cloud hides it).
 - **Over the top:** steps 18 and 19. Fast down, hands up, hair up, splash.
 - **Again:** a tap on the cart at the station. The same ride without the star; the cart swings up the last hill by itself in one go and rolls home.
+- **Fireworks** (`fireworks.js`), cut from paper: they climb, unfold and come down in bits, soft, with no flash. They build up: stardust behind
+  the wheels, one burst over the first hill, more over each next one, one for every push that counts on the last hill. At the star it is quiet.
+  When the unicorn wears it the sky fills, round the castle and mama and never in front of them. In the cart only a little dust and one small
+  burst per hill. They have no places on the island: they follow the rails and the picture, so the rails may move.
 - `partytrain.js` is a working example: rail from a curve, carriages, three passengers, camera, arms up. Take it as the base.
 
 ## Who and what: reused and new

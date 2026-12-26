@@ -10,6 +10,7 @@ import { come, home, mine, run } from './sister.js';
 import { mamaSky } from './mamasky.js';
 import { SPOTS, LINES } from './fair.js';
 import { track } from './fair-track.js';
+import { fireworks } from './fireworks.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   mix = (a, b, k) => a + (b - a) * k,
@@ -746,6 +747,73 @@ export function ride(S, fair) {
     mama.set(ease(mamaK) * 0.8, 0, beat);
   };
 
+  /* ---------------- fireworks that go with the ride ----------------
+     Nothing here has a place of its own on the island: the hills are looked up in the rails, and each burst opens at a place in the
+     picture, a good way behind the boat. So it keeps working when the rails move.
+     It builds up: stardust behind the wheels, one burst over the first hill, more over each next one, one for every push that counts on the
+     last hill; quiet at the star; and when the unicorn wears it the sky is full, behind the castle and mama, who stay free. In the cart,
+     later, it is gentle: a little dust and one small burst over each hill */
+  const fire = fireworks(S),
+    TOPS = [];
+  for (let q = 1; q < T.sDip - 1; q += 0.5)
+    if (T.high(q) > 4 && T.high(q) >= T.high(q - 0.5) && T.high(q) > T.high(q + 0.5)) TOPS.push(q);
+  // (each: how far along, which hill, up or down)
+  const SHOW = TOPS.flatMap((q, i) => [
+    [q - 4.5, i, 1],
+    [q + 5, i, 0]
+  ]);
+  let dusted = 0,
+    dusts = 0;
+  /** one burst at a place in the picture (from left to right, from below to above), `deep` times as far off as the boat */
+  const burst = (nx, ny, size, o = {}, deep = 1.35) => {
+      const c = S.camera.position,
+        far = Math.hypot(c.x - ox - p.x, c.y - p.y, c.z - oz - p.z);
+      let [at, unit] = fire.at(nx, ny, far * deep);
+      // (never into the ground: then nearer)
+      for (let k = deep; at[1] < 1.6 && k > 1.02;) [at, unit] = fire.at(nx, ny, far * (k -= 0.06));
+      fire.shoot(at, unit * size, o);
+    },
+    // (which way they go in the picture: a burst opens ahead of them, and they ride past it)
+    ahead = () => Math.sign(d.x * Math.cos(cam.yaw) - d.z * Math.sin(cam.yaw)) || 1,
+    /** in the sky behind the castle, that far off: it can cover nothing */
+    skyBurst = (nx, ny, size, o) => {
+      const [at, unit] = fire.at(nx, ny, FAR + 8);
+      fire.shoot(at, unit * size, o);
+    },
+    show = was => {
+      SHOW.forEach(([q, i, rising]) => {
+        if (was >= q || s < q) return;
+        const h = ahead();
+        if (again) {
+          if (rising) burst(h * 0.5, 0.5, 0.26, { hue: i });
+          return;
+        }
+        const big = 0.3 + 0.05 * i;
+        if (rising) {
+          burst(h * 0.62, 0.5, big, { hue: i * 2, kind: ['flower', 'star', 'heart', 'flower'][i % 4] });
+          if (i) burst(h * 0.12, 0.62, big * 0.75, { hue: i * 2 + 1, kind: 'ring', wait: 0.35 });
+          if (i > 1) burst(h * 0.92, 0.3, big * 0.85, { hue: i * 2 + 2, kind: 'star', wait: 0.6 });
+        } else burst(h * 0.75, 0.45, big, { kind: 'willow', rise: 1.2 });
+      });
+    },
+    // stardust that stays hanging where the wheels have been
+    dust = () => {
+      dusted += Math.abs(v) * 0.016;
+      const every = again ? 1.5 : 0.5;
+      if (dusted < every) return;
+      dusted = 0;
+      dusts++;
+      const side = (dusts % 3) - 1;
+      fire.dust(
+        [
+          ox + p.x - d.x * 1.3 - d.z * side * 0.35,
+          p.y + 0.15 + (dusts % 4) * 0.13,
+          oz + p.z - d.z * 1.3 + d.x * side * 0.35
+        ],
+        dusts
+      );
+    };
+
   /* ---------------- the ride itself ---------------- */
   const p = new THREE.Vector3(),
     d = new THREE.Vector3(),
@@ -770,6 +838,7 @@ export function ride(S, fair) {
     wet = -1,
     turned = 0,
     given = 0,
+    pushes = 0, // (the ones that counted)
     held = 0,
     all = 0; // (seconds since it began)
   const phase = name => {
@@ -791,6 +860,19 @@ export function ride(S, fair) {
       sfx.whoosh();
       sfx.note(330 * Math.pow(2, clamp(m.goal, 0, 1)));
       S.confetti(ox + p.x - d.x, p.y + 0.2, oz + p.z - d.z, ['#ffe27a', '#fff6d8', '#f7b9c8'], 8, undefined, 1.6);
+      // (her own firework, each higher and larger. Between the star and the castle, or low on the left: never over either)
+      pushes++;
+      const g = clamp(m.goal, 0, 1);
+      burst(
+        [-0.1, -0.75, 0.1, -0.5][pushes % 4] - (S.camera.aspect < 1 ? 0.5 : 0),
+        [0.35, 0.1, 0.5, 0.25][pushes % 4] * (0.5 + 0.5 * g),
+        0.22 + 0.2 * g,
+        {
+          hue: pushes,
+          kind: ['flower', 'star', 'ring', 'heart'][pushes % 4]
+        },
+        2.2
+      );
     } else sfx.hop();
   };
 
@@ -939,6 +1021,25 @@ export function ride(S, fair) {
       // (a little ahead of them)
       aim(dt, [p.x + d.x * 1.2, p.y + y, p.z + d.z * 0.6], yaw, span, rise);
     };
+  // when, where in the picture, how large: round the castle and mama, who stand at the right (upright: at the right, halfway up)
+  const CROWN = [
+      [2.8, -0.82, 0.42, 0.3, 'flower'],
+      [3.05, 0.0, 0.52, 0.27, 'heart'],
+      [3.35, -0.45, 0.56, 0.32, 'star'],
+      [3.6, 0.93, 0.5, 0.24, 'ring'],
+      [3.85, -0.72, 0.2, 0.22, 'ring'],
+      [4.1, 0.12, 0.2, 0.2, 'star'],
+      [4.3, -0.18, 0.62, 0.3, 'willow']
+    ],
+    CROWN_UP = [
+      [2.8, -0.6, 0.55, 0.34, 'flower'],
+      [3.05, 0.5, 0.62, 0.34, 'heart'],
+      [3.35, -0.1, 0.68, 0.36, 'star'],
+      [3.6, 0.8, 0.45, 0.24, 'ring'],
+      [3.85, -0.75, 0.3, 0.26, 'ring'],
+      [4.1, 0.1, 0.42, 0.26, 'flower'],
+      [4.3, -0.3, 0.5, 0.32, 'willow']
+    ];
   const STEP = {
     // they hop in, one after the other
     in(dt) {
@@ -1011,6 +1112,8 @@ export function ride(S, fair) {
       sit(dt);
       if (again && s > T.sTop + 1 && s < T.sTop + 9) up = 0.2;
       follow(dt);
+      show(was);
+      dust();
     },
     swing(dt) {
       const was = s,
@@ -1034,6 +1137,7 @@ export function ride(S, fair) {
       rattle(was);
       sit(dt);
       showCloud(dt, clamp((m.goal - 0.78) / 0.2, 0, 1));
+      dust();
       if (say === 'top') {
         phase('top');
         sfx.chime();
@@ -1087,6 +1191,11 @@ export function ride(S, fair) {
         sfx.chime();
         S.confetti(ox + neck[0], neck[1], oz + neck[2], ['#ffe27a', '#ffffff'], 24, undefined, 2);
       }
+      // (the sky full of them, round the castle and mama)
+      const wasT = t - dt;
+      (S.camera.aspect < 1 ? CROWN_UP : CROWN).forEach(([from, nx, ny, size, kind], i) => {
+        if (wasT < from && t >= from) skyBurst(nx, ny, size, { kind, hue: i, sound: i % 2 === 0 });
+      });
       if (t > 5.6) {
         phase('drop');
         s = 0;
@@ -1097,6 +1206,8 @@ export function ride(S, fair) {
       topView(dt);
     },
     drop(dt) {
+      const wasT = t - dt,
+        hit = x => wasT < x && t >= x;
       const [s1, v1] = T.drop(s, v, dt);
       s = s1;
       v = v1;
@@ -1108,6 +1219,13 @@ export function ride(S, fair) {
         cheered = 0;
         cheer();
       }
+      if (wet < 0) dust();
+      // (they ride down under two of them, that open behind the rails: so far on from the top, that high)
+      if (t - dt <= 0) topX = p.x;
+      const overDrop = (on, y, back, size, o) =>
+        fire.shoot([ox + topX + Math.sign(d.x) * on, y, oz + p.z - back], size, o);
+      if (hit(1.15)) overDrop(8, 3.6, 7, 1.15, { kind: 'star', hue: 3, rise: 1.6 });
+      if (hit(1.9)) overDrop(14, 1.75, 3, 1.1, { kind: 'flower', hue: 0, rise: 1.6 });
       if (wet < 0 && p.y < -0.2) {
         wet = all;
         it.userData.wheels.visible = false;
@@ -1120,6 +1238,15 @@ export function ride(S, fair) {
         ])
           S.confetti(ox + p.x + dx, WATER_Y + 0.1, oz + p.z + 0.4, ['#cfeaf0', '#ffffff', '#9fd3e0'], n, undefined, h);
       }
+      // (afloat, and the camera at rest: a last few over the water and the fair)
+      if (wet >= 0)
+        [
+          [1.0, -0.5, 0.2, 0.28, 'flower'],
+          [1.6, 0.05, 0.42, 0.26, 'heart'],
+          [2.2, -0.45, 0.4, 0.28, 'star']
+        ].forEach(([from, nx, ny, size, kind], i) => {
+          if (all - dt - wet < from && all - wet >= from) burst(nx, ny, size, { kind, hue: i, rise: 1.2 }, 1.25);
+        });
       const since = wet < 0 ? 0 : all - wet,
         water = wet < 0 ? 0 : ease(since / 0.35),
         left = T.SLEN - s;
@@ -1182,7 +1309,8 @@ export function ride(S, fair) {
       if (last) leave();
     }
   };
-  let dropped = false;
+  let dropped = false,
+    topX = 0; // (where the drop began)
   const topView = dt => {
     showMama(dt, true, ph === 'take' && given ? 0.5 + 0.5 * Math.sin(all * 4) : 0.2);
     // (low, against the sky)
@@ -1247,7 +1375,7 @@ export function ride(S, fair) {
         // (the two drawings with her hair flying, made while they still get in)
         if (r.who !== 'uni') for (const q of ['zoef0', 'zoef1', 'up']) r.f.prime?.(0, q);
       }
-      s = v = kick = hop = up = all = cheered = given = 0;
+      s = v = kick = hop = up = all = cheered = given = pushes = 0;
       wet = -1;
       turned = 0;
       hands = dropped = false;
@@ -1278,6 +1406,7 @@ export function ride(S, fair) {
         over = null;
       }
       stepAdrift(dt);
+      fire.step(dt);
       stepFar();
       const eve = S.eve();
       bulbMat.color.lerpColors(DAY, LIT, eve);
@@ -1317,7 +1446,8 @@ export function ride(S, fair) {
           y: +p.y.toFixed(1),
           len: +T.LEN.toFixed(0),
           dip: +T.sDip.toFixed(0),
-          top: +T.sTop.toFixed(0)
+          top: +T.sTop.toFixed(0),
+          tops: TOPS
         }),
         push,
         // (for a test: at once to just before the last hill but one)

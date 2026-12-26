@@ -1,6 +1,7 @@
 // The ride round the fair (docs/islands/regenboog-fair-plan.md, "The ride") as strips of pictures, in tmp-shots/ride-*.
 //   ONLY=round node cdp.mjs tests/t-fair-ride.mjs      from the station to the dip
 //   ONLY=hill                                          from just before the last hill to the jetty. TAPS=0 nobody taps, TAPS=4 four a second
+//   ONLY=show                                          the fireworks: a sharp picture of each main moment. UP=1 the phone upright
 //   ONLY=parcel                                        the last parcel falls open
 //   ONLY=tap                                           what a tap on and round the boat goes to, and from behind it the ride begins
 //   ONLY=wind                                          a tap on the parcel from across the garden: she winds up the ribbon to it; the next opens it
@@ -76,6 +77,33 @@ export default async function (t) {
     console.log((await until(async () => (await toy()).ph, 12)) ? 'ok   the ride begins from behind the boat' : 'FAIL it does not begin');
     await t.shot('tmp-shots/ride-tap-in.png');
     for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
+    return;
+  }
+  if (only === 'show') {
+    // (the fireworks: a sharp picture of each main moment, the world nearly standing still meanwhile)
+    const at2 = async (name, f, secs = 60) => {
+      for (let i = 0; i < secs * 14; i++) {
+        const o = await toy();
+        if (f(o)) {
+          await t.ev('__p.speed(0.1)');
+          await t.shot(`tmp-shots/show-${process.env.UP ? 'up-' : ''}${name}.png`);
+          console.log(name, JSON.stringify(o));
+          return void (await t.ev('__p.speed(3)'));
+        }
+        if (o.ph === 'swing' && i % 5 === 0) await t.click(200, 170);
+        await t.sleep(70);
+      }
+      console.log('FAIL no', name, JSON.stringify(await toy()));
+    };
+    await t.click(at[0], at[1]);
+    for (const [k, q] of (await js(`__p.toy('achtbaan').tops`)).entries()) await at2('hill' + (k + 1), o => o.ph === 'round' && o.s > q + 0.5);
+    await at2('push', o => o.ph === 'swing' && o.goal > 0.85);
+    await at2('star', o => o.ph === 'top' && o.t > 2.5);
+    await at2('mama', o => o.ph === 'take' && o.t > 4.6);
+    await at2('drop', o => o.ph === 'drop' && o.v > 8);
+    await at2('splash', o => o.ph === 'drop' && o.y < 0 && o.t > 3.6);
+    await at2('water', o => o.ph === 'drop' && o.y < 0 && o.t > 5.2, 12);
+    for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 900));
     return;
   }
   const reel = only === 'hill' ? null : await strip(n || 20, { parcel: 0.3, cart: 1.9 }[only] || 1.3);
