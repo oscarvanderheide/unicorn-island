@@ -1787,6 +1787,9 @@ export function witch(S, x, z, house = null) {
     show = 0;
     tries++;
     tryToy.look = [wpx + 0.35, wpz + 0.7];
+    // (every shot so wide and so low that the unicorn, who stands in front, is whole in it above the lower bar)
+    tryToy.shot.span = 8.4;
+    tryToy.shot.ly = 0.5;
     S.play(tryToy);
     f.hopV = 2;
     sfx.hello();
@@ -2706,8 +2709,8 @@ export function witch(S, x, z, house = null) {
         // over her hat, up she springs)
         if (t >= 7.8 && t - dt < 7.8) {
           tryToy.look = [f.x + 0.5, f.z + 0.4];
-          tryToy.shot.span = 8;
-          tryToy.shot.ly = 1.2;
+          tryToy.shot.span = 9.6;
+          tryToy.shot.ly = 1;
           f.face = 1;
           ponder.show(3, f, 1.72, -1);
         }
@@ -2721,8 +2724,8 @@ export function witch(S, x, z, house = null) {
         // and what she thought of: the feather in the girl's hair. She holds out her hand for it, and it twinkles there
         if (t >= T.ask && t - dt < T.ask) {
           tryToy.look = [(f.x + girl.x) / 2, (f.z + girl.z) / 2 + 0.2];
-          tryToy.shot.span = 7.2;
-          tryToy.shot.ly = 0.95;
+          tryToy.shot.span = 8.3;
+          tryToy.shot.ly = 0.8;
           f.face = Math.sign(girl.x - f.x) || 1;
           askThought.show(T.give - T.ask - 0.2, f, 1.72, 1);
           sfx.hello();
@@ -2743,8 +2746,8 @@ export function witch(S, x, z, house = null) {
             S.feathers.inHair('papegaai', false);
             sfx.whoosh();
             tryToy.look = [wpx + 0.35, wpz + 0.7];
-            tryToy.shot.span = 6.6;
-            tryToy.shot.ly = 0.8;
+            tryToy.shot.span = 7.2;
+            tryToy.shot.ly = 0.65;
           }
           tryFeather.g.visible = true;
           tryFeather.face = 1;
@@ -2834,8 +2837,8 @@ export function witch(S, x, z, house = null) {
           sfx.hello();
           f.face = 1;
           tryToy.look = [f.x + 0.9, f.z + 0.4];
-          tryToy.shot.ly = 1.55;
-          tryToy.shot.span = 8.4;
+          tryToy.shot.ly = 0.68;
+          tryToy.shot.span = 8.9;
           birdThoughts(T.birds, true);
         }
         birdThoughts(T.birds);
