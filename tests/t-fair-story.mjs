@@ -214,7 +214,8 @@ export default async function (t) {
       await reach('boat', 8);
     },
     async boat() {
-      await t.sleep(500);
+      // (the paper falls open first: a tap in that second is for nothing)
+      await t.sleep(4000);
       await touch(-28, 0.9, 14.3);
       const ride = () => js(`__p.toy('achtbaan')`);
       ok(await until(async () => (await ride()).ph === 'round', 8), 'the ride begins');
@@ -232,9 +233,15 @@ export default async function (t) {
       console.log('     ', JSON.stringify(await ride()));
       ok((await ride()).ph !== 'swing', 'up the last hill');
       await shot('top');
+      for (let k = 1; k < 22 && (await ride()).ph; k++) {
+        const q = await ride();
+        console.log('     ', k, q.ph, 't', q.t, 's', q.s, 'y', q.y);
+        await shot('drop-' + k);
+        await t.sleep(500);
+      }
       await reach('done', 16);
-      await t.sleep(1500);
-      await shot('splash');
+      await free();
+      await shot('jetty');
       const b = await js(`__p.toy('boot') ?? null`);
       console.log('     boat', JSON.stringify(b).slice(0, 300));
     }
