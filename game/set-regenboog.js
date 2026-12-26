@@ -20,6 +20,7 @@ import { workshop } from './fair-workshop.js';
 import { garden } from './fair-garden.js';
 import { ride } from './fair-ride.js';
 import { along } from './fair-along.js';
+import { wrapping } from './fair-wrap.js';
 import { station } from './fair-station.js';
 
 const NEAR = -0.5,
@@ -153,6 +154,8 @@ export default {
     }
 
     /* ---------------- the pieces ---------------- */
+    // (first: it listens who is made after it. Its step comes last, for it goes after where everybody is)
+    const wrap = wrapping(S, fair);
     const pieces = {
       jungle: jungle(S, fair),
       doors: doors(S, fair),
@@ -162,7 +165,8 @@ export default {
       garden: garden(S, fair),
       ride: ride(S, fair),
       station: station(S, fair),
-      along: along(S, fair)
+      along: along(S, fair),
+      wrap
     };
     const all = Object.values(pieces),
       gather = k => Object.assign({}, ...all.map(p => p[k] || {}));

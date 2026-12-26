@@ -172,6 +172,14 @@ const HAND = 0.3, // how far before her the stick is
 export function workshop(S, fair) {
   const { girl, sfx, root } = S,
     [ox, oz] = S.at([0, 0]);
+  // the same three stages again, as often as she likes, once the story of the fair is over: paper to wrap everybody in (fair-wrap.js). Not in the save: closed
+  // halfway it begins again with the sheet, her prints still on it
+  let again = 'asked';
+  const LOOP = ['asked', 'paper', 'small'],
+    after = () => fair.at() === 'done',
+    stage = () => (after() ? again : fair.at()),
+    beyond = step => (after() ? LOOP.indexOf(again) >= LOOP.indexOf(step) : fair.past(step)),
+    onTo = step => (after() ? (again = step) : fair.go(step));
   const hut = shed(S);
 
   /* ---------------- the paint ---------------- */
@@ -374,7 +382,7 @@ export function workshop(S, fair) {
     giftMap.needsUpdate = true;
     // (nothing made, a jump in the story book: fair.js shows its sample)
     if (!kept.length) return;
-    if (fair.past('small')) {
+    if (beyond('small')) {
       const c = fair.sheet.map.image,
         g = c.getContext('2d');
       g.fillStyle = WHITE;
@@ -414,7 +422,7 @@ export function workshop(S, fair) {
   };
   /** a print at (x, z), the set's measure: on the sheet it is kept, beside it it only lies there */
   const print = (x, z, a, kind, col) => {
-    const on = fair.at() === 'asked' && x > X0 + 0.1 && x < edge() - 0.05 && z > Z0 + 0.1 && z < Z1 - 0.1;
+    const on = stage() === 'asked' && x > X0 + 0.1 && x < edge() - 0.05 && z > Z0 + 0.1 && z < Z1 - 0.1;
     (on ? onSheet : loose)[kind].add(x, z, a, col);
     if (!on) return;
     keep([+((x - X0) / WIDE).toFixed(3), +((z - Z0) / DEEP).toFixed(3), +a.toFixed(2), kind, col]);
@@ -670,7 +678,7 @@ export function workshop(S, fair) {
   let then = null;
   pogo.onTap = () => {
     ridden++;
-    if (S.playing() || fair.at() === 'small') {
+    if (S.playing() || stage() === 'small') {
       pogo.hopV = 2.4;
       sfx.boing();
       return;
@@ -831,7 +839,7 @@ export function workshop(S, fair) {
         put(lerp(f.from[0], f.to[0], k), lerp(f.from[1], 0.06, k * k) + Math.sin(k * Math.PI) * 0.35, lerp(f.from[2], f.to[1], k), k * 9 + i, k * 7, 1, f.col);
     }
     // (what lies on the sheet twinkles: one here, one there)
-    const lies = fair.at() === 'asked' ? kept.filter(p => p[3] === 4) : [];
+    const lies = stage() === 'asked' ? kept.filter(p => p[3] === 4) : [];
     for (let i = 0; i < Math.min(lies.length * 2, 16); i++) {
       const p = lies[i % lies.length],
         beat = now * 0.8 + i * 0.37,
@@ -848,7 +856,7 @@ export function workshop(S, fair) {
   let film = null, // { ph, t }: what she does with the roll
     curled = 0; // how long the edge has been up
   const enough = () => starred >= STARRY || (made >= 4 && played > 60),
-    ready = () => fair.at() === 'asked' && curled > 0.8 && !film;
+    ready = () => stage() === 'asked' && curled > 0.8 && !film;
   const phase = ph => {
     film.ph = ph;
     film.t = 0;
@@ -891,14 +899,25 @@ export function workshop(S, fair) {
     );
   };
   const startDoor = () => {
-    if (fair.at() !== 'paper' || film || S.playing()) return;
+    if (stage() !== 'paper' || film || S.playing()) return;
+    if (after()) {
+      // (she knows by now: straight to the potion)
+      film = { ph: 'bottle', t: 0, v: 0, n: 0, s: 0 };
+      delete pushing.shot;
+      delete pushing.look;
+      bottle.visible = true;
+      bottle.scale.setScalar(1);
+      S.play(pushing);
+      sfx.chime();
+      return;
+    }
     film = { ph: 'roll', t: 0, v: 0, n: 0, s: 0, up: { x: girl.x, z: girl.z, k: 0 } };
     pushing.shot = TO_DOOR;
     pushing.look = [girl.x, girl.z];
     S.play(pushing);
   };
   const toDoor = () => {
-    if (fair.at() !== 'paper' || film || S.playing()) return;
+    if (stage() !== 'paper' || film || S.playing()) return;
     S.walkThen(ox + X0 + BIG + 0.45, oz + SZ + 0.8, startDoor, 1.6);
   };
   const pour = () => {
@@ -939,12 +958,12 @@ export function workshop(S, fair) {
         girl.hopV = 2.4;
         S.confetti(ox + X0, 1.5, oz + SZ, [WHITE, RED, BLUE, YELLOW], 22, undefined, 2.6);
         sfx.chime();
-        fair.go('paper');
-        seen = fair.at();
+        onTo('paper');
+        seen = stage();
         return;
       }
       // (the picture glides from her to the door)
-      {
+      if (pushing.look) {
         const k = 1 - Math.exp(-dt * 2.2);
         pushing.look = [lerp(pushing.look[0], ox + 8.6, k), lerp(pushing.look[1], oz + 15.4, k)];
       }
@@ -1087,8 +1106,9 @@ export function workshop(S, fair) {
         S.stopPlay();
         girl.hopV = 2;
         sfx.giggle();
-        fair.go('small');
-        seen = fair.at();
+        if (after()) return renew();
+        onTo('small');
+        seen = stage();
       }
     }
   };
@@ -1111,7 +1131,7 @@ export function workshop(S, fair) {
     spin.scale.set(BIG * SLIM[3], BIG * SLIM[3], 1);
     if (k === 1) spin.rotation.z = 0.6;
   };
-  const tapRoll = () => (fair.at() === 'asked' ? rollUp() : fair.at() === 'paper' ? toDoor() : 'on');
+  const tapRoll = () => (stage() === 'asked' ? rollUp() : stage() === 'paper' ? toDoor() : 'on');
   S.tap(roll, tapRoll, 'rol');
 
   // the row of fronts stands before the lens on both sides of the stage door: a tap on it is for what lies behind, so through the door
@@ -1124,6 +1144,17 @@ export function workshop(S, fair) {
     return true;
   });
 
+  /** after the story: the roll is hers to wrap with, and a fresh sheet runs out of the snapper's mouth */
+  let fresh = 1;
+  const renew = () => {
+    fair.parts.gotRoll([...wrapping()]);
+    again = 'asked';
+    fair.prints([]);
+    sync();
+    fresh = 0;
+    sfx.page();
+  };
+
   /* ---------------- as the story says ---------------- */
   let seen = '',
     carried = false,
@@ -1134,7 +1165,7 @@ export function workshop(S, fair) {
     near = 0;
   const sync = () => {
     if (ride || film) S.stopPlay();
-    seen = fair.at();
+    seen = stage();
     film = ride = home = then = null;
     pogo.x = ox + HOME[0];
     pogo.z = oz + HOME[1];
@@ -1151,11 +1182,11 @@ export function workshop(S, fair) {
     for (const l of loose) l?.clear();
     flying.length = 0;
     potHome();
-    snap.reset(fair.past('paper'));
+    snap.reset(beyond('paper'));
     relay();
     made = kept.filter(p => p[3] !== 4).length;
     starred = kept.filter(p => STAMPED(p[3])).length;
-    spilt(fair.past('paper') || made > 0 || girl.x - ox > LINES.fronts.x + 0.3);
+    spilt(after() || beyond('paper') || made > 0 || girl.x - ox > LINES.fronts.x + 0.3);
   };
 
   fair.parts.wrapping = wrapping;
@@ -1163,8 +1194,13 @@ export function workshop(S, fair) {
   return {
     step({ dt, time: now }) {
       time = now;
-      const at = fair.at(),
+      const at = stage(),
         here = S.where() === 'regenboog';
+      // (the story's own sheet is gone: a clean one)
+      if (after() && S.gear.fair && !S.gear.fair.again) {
+        S.gear.fair.again = true;
+        fair.prints([]);
+      }
       if (at !== seen) {
         // (simply one step on, by somebody else: her prints stay where they lie)
         if (!film && !ride && seen && fair.STEPS.indexOf(at) === fair.STEPS.indexOf(seen) + 1) seen = at;
@@ -1236,7 +1272,7 @@ export function workshop(S, fair) {
       });
 
       /* the edge of the sheet */
-      sheet.visible = !fair.past('paper');
+      sheet.visible = !beyond('paper');
       if (at === 'asked') {
         if (inShop && (made || ride) && !film) played += dt;
         if (film?.ph !== 'rollup') {
@@ -1255,7 +1291,10 @@ export function workshop(S, fair) {
         }
       }
       sheet.scale.x = Math.max(0.001, (WIDE - curl) / WIDE);
-      for (const l of onSheet) l?.upTo(fair.past('paper') ? -99 : edge());
+      fresh = Math.min(1, fresh + dt / 1.1);
+      sheet.scale.z = Math.max(0.001, ease(fresh));
+      sheet.position.z = Z0 * (1 - sheet.scale.z);
+      for (const l of onSheet) l?.upTo(beyond('paper') ? -99 : edge());
 
       /* the big roll */
       const loosely = at === 'paper' && !film;
@@ -1303,7 +1342,7 @@ export function workshop(S, fair) {
       roll.visible = held || at === 'paper' || (at === 'asked' && curl > 0.02);
 
       hut.step(dt, time);
-      snap.step(dt, time, at === 'asked' && inShop && enough() && !snap.cut() && !film, !fair.past('paper'));
+      snap.step(dt, time, at === 'asked' && inShop && enough() && !snap.cut() && !film, !beyond('paper'));
       stepSparks(dt, time);
 
       /* the horse */
