@@ -42,7 +42,7 @@ The map as it is to be built (the garden in the west, because the boat, the beac
 
 ## The story, step by step
 
-`girl` is whichever sister is being played; the other is `sister`. Bubble = a thought bubble. There are three in all: steps 3, 7 and 14.
+`girl` is whichever sister is being played; the other is `sister`. Bubble = a thought bubble. There are three on the island: steps 3, 7 and 14.
 
 | # | She sees | She does | What happens | What makes the next step clear | If she is stuck |
 | --- | --- | --- | --- | --- | --- |
@@ -69,16 +69,60 @@ The map as it is to be built (the garden in the west, because the boat, the beac
 
 ### After the island
 
-- **Agreed:** first explore by boat. The treasure on the palm island and the sandbanks are there and open now. Only later comes the hint that the unicorn wants to
-  fly: helicopter bubble, then the witch on her broom.
-- **Fill-in, the wish:** the second film of `mamafly.js` (the helicopter, "...", the witch) plays once, on the shore where she then steps out of the boat, the
-  first time she lands somewhere *after* the palm island's chest has been opened, or at her second landing on any other island, whichever is first.
-  It sets `gear.sawMama`, as now, and the story goes on to the witch as it does today.
-- **Fill-in, the parrot's feather:** the witch needs one from the parrot first. When they row away from the fair's jetty for the first time, he flies over and lets
-  one fall into the boat. The oar theft and the drums (`parrotoar.js`, `feathers.js` drums) are out: `gear.parrotOar = 'back'` from step 20 on.
-  Take out the line in `boat.js` (blast) that sets it to `'water'`.
-- **Not tonight:** the high cliff round the castle with failed tries by boat; the hot air balloon on an island of its own. The balloon is not in the game at
-  the moment (`theBalloon` in `set-wei.js` is an empty stand-in). Make nothing that rules them out.
+**Agreed:** first explore by boat; that the unicorn wants to fly comes only once they have found out that the boat will not do. Then the helicopter, then the witch on her broom.
+
+- Nothing sends them to the castle first. The sandbanks lead west from the jetty to the palm island and its chest. Whoever rows straight to the castle, because mama is there, may: both orders work, no gate.
+- The rest is [By boat to the castle](#by-boat-to-the-castle), a piece of its own.
+- The oar theft and the drums (`parrotoar.js`, `feathers.js` drums) are out: `gear.parrotOar = 'back'` from step 20 on. Take out the line in `boat.js` (blast) that sets it to `'water'`.
+- The hot air balloon is not in the game (`theBalloon` in `set-wei.js` is an empty stand-in) and not in this plan. Make nothing that rules it out.
+
+## By boat to the castle
+
+Agreed: they try to reach the castle by boat, it does not work, and that gives them the idea to fly. Two funny failed tries were liked, not settled. **How** they fail, the whale and the parrot are fill-ins.
+
+**Where.** The castle's island lies right across the water north of the fair: its south shore is at z 15 in the world, the fair's north shore at z 54, the jetty at about (121, 73). Out of the jetty, round the fair's west
+side, then north-east: some 65 steps, 20 seconds of rowing. Our camera looks north, so the castle stands before them all the way. What happens, happens at **(150, 22)**, off the south shore.
+
+| # | They see | They do | What happens | If they are stuck |
+| --- | --- | --- | --- | --- |
+| 21. Across | The castle's towers over the water. Closer by, a cliff grows in front of them, until only the cliff is left | row | Within 16 steps the camera comes down to the water and looks up: the cliff runs out of the top of the picture. The boat bumps into its foot, softly. They look up | The unicorn, star round her neck, looks at the castle whenever they lie still within 40 steps of it |
+| 22. First try: on top of each other | The smooth cliff right beside the boat. The unicorn puts her front hooves against it | tap (cliff, boat or anybody), three times | Tap: the unicorn stands up straight. Tap: the girl climbs on her back. Tap: the sister on her shoulders, arm stretched out. The camera goes up past them, and up, and up: the cliff goes on. It comes back down. Wobble, left, right, and all in a heap in the boat. Giggling | After 5 seconds each next step goes by itself |
+| 23. Second try: the whale | The splash of their tumble brings up the whale, right beside the boat. He looks at them, looks up the cliff, and takes a very deep breath | tap the whale | He dives under the boat and blows. The boat goes up on the fountain, slow, then fast, along the cliff, high over its edge | He puffs a little spray at them, bigger each time. After 8 seconds he does it by himself |
+| 24. Up there | Over the edge: the whole castle in the evening light, the tall tower, and above it mama in the stars, the empty spot at the tip of her horn blinking | nothing (6 seconds) | The fountain rocks them softly. The star round the unicorn's neck glows. She stretches towards mama, and her hooves come off the boat: for one breath she hangs in the air by herself, legs running. The fountain splutters. She plops back in, the whale coughs, down they go. Splash | |
+| 25. The parrot | The parrot comes flying from the fair, past them, without any trouble all the way up, and sits on the edge | nothing (film) | He giggles like the sister. One red feather comes loose and rocks down, left, right, into the girl's hands | |
+| 26. The idea | The unicorn looks at him, and kicks with her legs as she did up there | nothing (film) | The film that exists: *bubble, the unicorn: a helicopter.* No. *Bubbles, the girls: "...", "...".* Aha! *One bubble over both: the witch on her broom.* `gear.sawMama = true` | |
+| 27. On to the witch | They sit in the boat, the feather in her hair | row to the forest | From here the game goes on as it does today: the witch tries it with the parrot's feather, asks for the gull's and the owl's, makes the wings; first flight; the castle by air (`folk.js`, [bos.md](bos.md), [strand.md](strand.md)) | The fortune teller: the witch |
+
+**Rules for it**
+
+- They fail because the cliff is high, not because they did something wrong. Nobody gets hurt, nobody says no.
+- The order is the point: *nearly nothing*, then *nearly*, then somebody for whom it is easy. So the fountain comes higher than the edge, but stays two steps away from it: no child should think "just jump off".
+- The unicorn's one breath in the air is the seed of the wish. It is small, and nobody remarks on it.
+- Afterwards the whale stays there as a toy: a tap, and he lifts them again, with the view. Without the film.
+
+**How it is made**
+
+- **The cliff is there only for the boat.** On the island the camera looks from the south, so a real cliff there would hide the valley and the swan lake. One group of flat folded cards, 6.5 high, slightly leaning over at the top, pale lilac like the
+  castle's own rocks, along the south shore and round both corners up to the island's own mountains (which start at about z -4 in the set's measure; the rocks on the south shore are only 1 high). About 1.5 outside
+  `kasteelLand().RIM`, in world measure (`S.world`), `userData.live = true`. Visible while the boat is being rowed, gone otherwise: in the air, on the island, and while she swims. **It must never be visible to somebody who stands on the castle's island.**
+- The tower's top is about 12 high and 40 behind the shore: from a distance it stands over the cliff, close by it goes out of sight behind it. Check both in the first picture.
+- The boat stops at the cliff's foot (`S.dry` knows only the land behind it).
+- **Mama in the sky:** `mamaSky(S)`, a picture of its own, over `S.shared.towerTop`; `S.gloom` for the evening. Low and large, so she and the tower fit in one picture with the boat.
+- **Seats.** The sister normally does not go along in the boat; she sleeps at home (`sister.js`). From step 20 until `sawMama` she does: she sits in the bow, hops out with them at a jetty and in again. The ride needs the third seat anyway.
+- **The whale** is `CARDS3.walvis`, a figure of its own, in `ferry.friends` so that a tap reaches it. The one of the voyage stays under water while this one is up. The fountain: a column of paper strips under the boat.
+- **The bubbles:** `HELI` and `WITCH_FLYING` in `mamafly.js` get an `export`; the beats are those of its `step2`, but everybody stays seated.
+- **The feather:** `S.feathers.float('papegaai', x, y, z)`.
+- **Saved:** `gear.cliff = 'stacked'` after step 22, so that the first try is not done twice; then `sawMama` and the feather, together, at the end of step 26. A game closed in between begins again with the boat at its last jetty; at the cliff the next try
+  starts. Delete `gear.cliff` where `gear.fair` is deleted. All of it only plays with `gear.fair.step === 'done'`, no `sawMama`, no `wings`.
+- **The next thing** (`nextHints`): after `done` and before `sawMama`: `['boot', 'kasteel']`. After it `heks`, as now, because the parrot's feather is already hers.
+- **Story book:** three points: in the boat before the castle; at the cliff with the first try done; in the boat with the feather.
+
+**What it needs from `boat.js` and `voyage.js`** (piece 0's files; small, and they change nothing for the rest of the sea). If piece 0 is already finished, piece 6 puts these in itself and is then the only one in those files:
+
+1. `ferry.blockers`, a list of `(x, z) => boolean`, asked beside `discoveries.blocked`.
+2. What an `auto` returns may have `up`: how high the boat is above the water, for the boat and everybody in it. When an `auto` ends, the boat goes on sailing where it is.
+3. The third seat, for the sister: `ferry.crew(true | false)`.
+4. `voyage.js` calls `castleCliff(S, ferry)` from `fair-cliff.js` and its `step(e)`.
 
 ## The places
 
@@ -177,7 +221,7 @@ The riskiest part and the one that has to be the most fun. If time runs out, the
 | **New: doors, hatch, tiny door, bell; rails, station, cart, big wheel, bridge** | the sketches | Folded card where she walks on or through it, else flat |
 
 **Out of the island,** their files left where they are, only no longer built: `biscuit-gate`, `cub-hunt`, `foldcake`, `lanterncake`, `partytable`, `partytrain`, `party`, `sweetroad`, `sweetmood`, `cloudwood`, `sugar`,
-`lemonade`, `hopscotch`, `parrotoar`, the drums, `scooter`. The film code in `mamafly.js` is needed for the wish. Any of them may come back when asked for. The hiding man (`WATCH.regenboog` in `paper.js`) and the
+`lemonade`, `hopscotch`, `parrotoar`, the drums, `scooter`. Two drawings in `mamafly.js` are needed for the idea at the cliff. Any of them may come back when asked for. The hiding man (`WATCH.regenboog` in `paper.js`) and the
 sister's hiding places (`seek.js`) need new spots in the garden; until they have one, none on this island.
 
 ## Being alone
@@ -207,12 +251,12 @@ One field, `gear.fair`, an object. Missing means: not there yet. Everything on t
 | `boat` | unwrapped | the station | 16, the boat waiting |
 | `done` | splash. Also `star: 'worn'`, `parrotOar: 'back'`, `boat: 'regenboog'` | the jetty | 20 |
 
-`gear.island` stays what says that the island is up. Delete `gear.fair` where the other story fields are deleted at the start of a new round (`goHome` in `paper.js`). Old saves of the candy island: whoever had
+`gear.island` stays what says that the island is up. Delete `gear.fair` and `gear.cliff` where the other story fields are deleted at the start of a new round (`goHome` in `paper.js`). Old saves of the candy island: whoever had
 `star: 'worn'` is `done`, anybody else there starts at `jungle`.
 
 **Story book** (`STORY_POINTS`): replace the candy points by one for each step of the table. They are how everybody tests, so they come first.
 
-**The next thing** (`nextHints`): between `island` and the star it says `ster`. After `done` and before `sawMama`: the boat.
+**The next thing** (`nextHints`): between `island` and the star it says `ster`. After `done` and before `sawMama`: the boat, then the castle.
 
 ## The build, in pieces
 
@@ -223,31 +267,60 @@ into `fair` as soon as it runs. Commit your own files by path. Other sessions ar
 
 | Piece | Files | What | Needs |
 | --- | --- | --- | --- |
-| **0. Ground** (first, alone) | `set-regenboog.js` (new), `lands.js`, `boat.js`, `voyage.js`, `starchase.js`, `paper.js`, new `fair.js` | Land (also the walled bay in the south, till now `cove` in `biscuit-gate.js`), wall as a plain block, what stands in for `S.shared.rainbow` (`top`, `foot`, `land()`: where the blast sets her down), places, shots, jetty. `fair.js`: the step in the save, `go(step)`, `S.shared.fair`, white twins, `S.alone`. Story book points. **And the whole story with stand-ins**: a plain card for the fairy, a box for the roll, a tap for every step, and the ride as a boat gliding along the curve, so that it can be walked from the boat to the star | |
+| **0. Ground** (first, alone) | `set-regenboog.js` (new), `lands.js`, `boat.js`, `voyage.js`, `starchase.js`, `islets.js`, `feathers.js`, `paper.js`, new `fair.js` | Land (also the walled bay in the south, till now `cove` in `biscuit-gate.js`), wall as a plain block, what stands in for `S.shared.rainbow` (`top`, `foot`, `land()`: where the blast sets her down), places, shots, jetty. `fair.js`: the step in the save, `go(step)`, `S.shared.fair`, white twins, `S.alone`. Story book points. **And the whole story with stand-ins**: a plain card for the fairy, a box for the roll, a tap for every step, and the ride as a boat gliding along the curve, so that it can be walked from the boat to the star | |
 | **1. Jungle** | `fair-jungle.js`, `fair-doors.js` | Steps 2 to 6: plants, parrot, snake, bell, eyes, tiny door, the wall that sinks | 0 |
 | **2. Square** | `fair-square.js`, `fair-fairy.js` | Steps 6, 7, 13, 14: fronts, merry-go-round, gumballs, white people and animals, the fairy, black, eyes, surprise, parcels | 0 |
 | **3. Workshop** | `fair-workshop.js` | Steps 8 to 12: paint, prints, horse, roll, stuck, potion | 0 |
 | **4. Ride** | `fair-ride.js`, `fair-station.js` | Steps 16 to 19 and the cart | 0 |
 | **5. Garden** | `fair-garden.js` | Step 15: bridge, ribbon, wheel, flamingos, maypole, alpacas | 0 |
-| **6. After** | `mamafly.js`, `feathers.js`, `islets.js` | The feather over the boat, the wish on a shore, the sea open | 0 |
+| **6. To the castle** | new `fair-cliff.js`, `mamafly.js` (only two `export`s) | Steps 21 to 27: cliff, two tries, whale, mama over the edge, feather, the idea. Does not wait for any other piece than 0, and no other piece waits for it | 0, with the four things for `boat.js` |
 | **7. Whole** (last) | anything, once the others have merged | Played in one go; what does not fit together mended; the pages | all |
 
 **The seam.** Each piece exports one function that piece 0 already calls, with a stand-in in it: `export function jungle(S, fair) { return { step(e) {}, toys: {}, spots: {} }; }`. `fair` gives `at()` (the step now), `go(step)` (on to
 the next: saves, and tells the others), `on(step, fn)` (also called when a save is loaded, with `true` for "already so, no film"), `prints()`, `wrap(shape)` (a card in her own paper), `twin(group)` (the white one), `white(is)`. Keep to it, so that a piece can be left out and the story still runs on its stand-in.
 
-**Order, if not everything gets done.** The story is playable end to end after piece 0, ugly. After that every merge makes it nicer without breaking it. If hands or the machine are short: 2 and 4 first, then 1 and 3, then 6, then 5. The wheel, the maypole and the
-alpacas may be scenery in the first version; say so.
+### Two rounds
+
+**Round one, rough, all pieces. Then one play-through of the whole. Then round two, finished.** Nobody starts on "finished" before the play-through has been answered: polishing something that turns out to be unclear is work thrown away.
+
+Rough means: it can be played, by tapping, in the right place, at the right size, with the right camera, and every step makes the next one clear. Flat colours, drawings out of the sketches as they are, no jokes on the side, sounds that exist already.
+Rough does **not** mean: a cut story, a step that needs explaining, a wrong size.
+
+| Piece | Rough | Finished |
+| --- | --- | --- |
+| **0. Ground** | The whole: land, wall, shots, save, being alone, white twins, black, the story with stand-ins | Speed of building and drawing; the transitions between shots |
+| **1. Jungle** | Path between flat green shapes, the parrot who flies ahead and calls, doors at full size, rope, bell, eyes, tiny door, the wall that sinks | Layers of leaves, vines, light; the parrot's giggle and look; the snake; the squeeze through the door (head, stuck, plop) |
+| **2. Square** | Ring of fronts, a merry-go-round that turns, five or six white figures, the fairy with four drawings (stand, pull, arms out, wave), sheet that wriggles, bubble, black, eyes, turning round, two parcels that open | The rest of the fairy's drawings and her hiccups; gumball machine and ball bath in place; everybody at the welcome; merry-go-round ride; each front its own trade |
+| **3. Workshop** | Prints with her feet, the horse that hops and stamps, roll, too big, potion, carrying | Tins that tip, how the sheet curls, the roll with exactly her prints, the backs of the fronts |
+| **4. Ride** | Curve, boat, camera, the last hill as a swing, star, drop, splash, the cart. **The feel of the swing and the drop counts as rough:** get that right first, on bare rails | Trestles, lamps, cloud for the star, arms and hair, the wheels that drift off, view over what is below |
+| **5. Garden** | Ribbon that can be wound up, bridge, flat lawn, pond and wheel as scenery | Flamingos, maypole, alpacas as they play now; the wheel turned by the water |
+| **6. To the castle** | Cliff, bump, three taps to stack, whale, up and down, mama over the edge, feather, bubbles | The fall in a heap, the breath in the air, the look of the fountain and the cliff, the whale's faces, the whale as a toy |
+
+**Order.** After piece 0: 2 and 4 together, then 1 and 3, then 6 and 5. Piece 6 shares no files with the others and may start as soon as there is a hand free. After every merge the story still runs from beginning to end.
+If the night is too short: a rough whole beats a finished half. Then round two starts with whatever the play-through found to be the worst.
+
+### The play-through between the rounds
+
+By somebody who built none of it, in one go, from the beach jetty to the witch's bubble at the cliff, by taps on what is in the picture and nothing else. No jumps, no `?dev`, no reading of this page meanwhile. At every step a picture at the moment the player has to know what to do, and three answers:
+
+1. **Is it clear?** Looking only at that picture: who is there, and what would a child of four tap first? If that is not the thing that brings her on, what is it that draws the eye instead?
+2. **Can she get stuck?** Do nothing for 20 seconds: does the help come, and is it enough? Tap the wrong thing five times, walk the other way, tap very fast, close the game and open it again: is the way on still there?
+3. **Is it fun?** What moves, answers or surprises here, and would she do it a second time? How long is there nothing to do? More than 10 seconds outside a film is too long.
+
+And for the whole: does it make sense in one sentence why she does each thing? Is there one step you would leave out? How many minutes does it take (25 at the most, up to step 20)? After the splash, does one want to go back in?
+
+What comes out is **one list**, the worst first: *stops the story*, *unclear*, *dull*, *ugly*. Round two takes it from the top. Anything in the first two groups is mended before anything is made prettier; if a step stays unclear, make it simpler, do not add a hint.
 
 **The machine.** Two short tests at a time at most over all sessions. If memory runs short, fewer builders. A piece is looked at with one run of a few pictures at 750 × 313, then merged; the testing skill's "Look".
 
 ## How piece 7 checks the whole
 
-In one go, no jumps: from the boat at the beach, through the rings, to the jetty at the end. By taps only, as a child of four would: no knowledge of the plan, nothing but what is in the picture. In each new picture ask: who is there, and what should I do? If the answer takes more
-than a glance, take something away. Then:
+After round two, once more in one go, with the same questions as [between the rounds](#the-play-through-between-the-rounds), only at the steps that changed. Then:
 
 - close and reopen the game at every step of the table;
 - wait at every step and do nothing: does the hint come, and is it enough;
-- at the end walk back into the fair, ride the cart, row to the palm island;
+- at the end walk back into the fair, ride the cart, row to the palm island, to the castle, and on to the witch;
+- on the castle's island, by air: no cliff to be seen, and the valley as it was;
 - the other islands: one look that they load. None of their files should have changed except those named above.
 
 **Where it can be played:** an address of its own, not the test address. `deploy-site.sh` knows only `kids` and the test address; give it a third choice, `fair`, that uploads this branch's `game/` with `--branch fair`
