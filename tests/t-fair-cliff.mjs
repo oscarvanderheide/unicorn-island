@@ -1,5 +1,5 @@
 // By boat to the castle (docs/islands/regenboog-fair-plan.md): rowed, tapped and watched, a picture at every beat.
-//   SPEED=3 ONLY=row,try,whale,land node cdp.mjs tests/t-fair-cliff.mjs      (BEATS=top,heli: only these pictures; ONLY=castle CASTLE='The castle island')
+//   SPEED=3 ONLY=where,row,try,whale,again,on,land node cdp.mjs tests/t-fair-cliff.mjs      (on: to the witch by taps on the parrot; BEATS=top,heli: only these pictures; ONLY=castle CASTLE='The castle island')
 const W = 750,
   H = 313;
 export default async function (t) {
@@ -196,7 +196,12 @@ export default async function (t) {
         await shot('on' + n++);
       }
       said = now;
-      if (at.set === 'bos' && at.playing) break;
+      if (at.set === 'bos' && at.playing) {
+        await t.sleep(1200);
+        await shot('on-witch');
+        console.log('in the forest something plays, her', JSON.stringify(at.girl), 'the witch', JSON.stringify(await js(`__p.posOf('heks')`)), JSON.stringify((await cliff()).guide));
+        break;
+      }
       if (c.guide && !(at.mode && at.mode !== 'sail')) {
         const [x, y] = await js(`__p.screenOf('kliffpapegaai')`);
         await tap(Math.max(60, Math.min(690, x)), Math.max(75, Math.min(250, y)));
