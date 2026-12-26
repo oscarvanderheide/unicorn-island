@@ -718,7 +718,7 @@ export function jungle(S, fair) {
       [0, 0],
       [0.35, 0.8],
       [0.7, 1],
-      [1, 0.4]
+      [1, 0]
     ];
     g.setAttribute(
       'position',
