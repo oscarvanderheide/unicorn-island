@@ -8,6 +8,7 @@
 // One half is the mirror of the other, about the middle of the street (x = -3).
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
 import { ARCH, LINES, SPOTS } from './fair.js';
+import { sweep } from './fair-dark.js';
 import { townhall } from './fair-townhall.js';
 
 const TAU = Math.PI * 2,
@@ -835,7 +836,7 @@ export function street(S, fair) {
         for (const q of lamps) {
           q.jig = Math.max(0, q.jig - dt * 0.7);
           moves ||= q.jig > 0;
-          const mat = white ? pale : q.on ? GLOW[lamps.indexOf(q) % 4] : out;
+          const mat = white && !q.early ? pale : q.on || q.early ? GLOW[lamps.indexOf(q) % 4] : out;
           if (q.m.material[0] !== mat) q.m.material = [mat, whiteEdge];
         }
         if (was !== white) for (const m of line) m.material = [white ? pale : cord, white ? pale : cord];
@@ -1076,17 +1077,68 @@ export function street(S, fair) {
     'gordijn'
   );
 
+  /* ---------------- the surprise: lights come on in the white street, and then the colour walks down it from the town hall ---------------- */
+  // the houses and the two gates, by how far down the street they stand: 0 is nearest to us
+  const FRONTS = [...HOUSES.map(([x, z]) => [x, z]), [ARCH.garden[0], ARCH.garden[1]], [ARCH.work[0], ARCH.work[1]]],
+    ROWS = [24.1, 21.2, 17.2, 13.6, 10.7, 7.9],
+    whose = (x, z) => {
+      let best = null,
+        d = 3.2;
+      for (const q of FRONTS) {
+        const e = Math.hypot(q[0] - x, q[1] - z);
+        if (e < d) [best, d] = [q, e];
+      }
+      return best;
+    },
+    // (a lantern by its number, a window by the row its house stands in, from 10; colour by how far from the town hall, a house all at once)
+    key = (x, z, lit) => {
+      const post = LANTERNS.findIndex(([a, b]) => Math.hypot(a - x, b - z) < 0.5),
+        front = post < 0 ? whose(x, z) : null;
+      if (lit) return post >= 0 ? post : front ? 10 + ROWS.indexOf(front[1]) : 10;
+      return front ? front[1] : post >= 0 ? LANTERNS[post][1] : z;
+    },
+    halves = [sweep(town, key), sweep(blank, (x, z) => key(x, z, false)), sweep(floorGay, (x, z) => z), sweep(floorWhite, (x, z) => z)];
+  WINDOW.polygonOffset = true;
+  WINDOW.polygonOffsetFactor = WINDOW.polygonOffsetUnits = -2;
+  for (const o of town.children)
+    if (o.name === 'baked')
+      for (const m of o.children)
+        if (m.material.emissive?.getHex()) Object.assign(m.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  let show = null; // { lamps, string, colour }: how far it is
+  const reveal = {
+    LANTERNS,
+    ROWS,
+    /** `lamps`: up to which lantern (0 .. 3) or row of windows (10 .. 15) there is light; `string`: how many lamps of the string;
+     *  `colour`: how far down the street there is colour, as a z. Null: all as it always is */
+    set(now) {
+      if (now) {
+        halves[0].show(now.lamps, now.colour);
+        halves[1].hide(now.colour);
+        halves[2].show(now.colour, now.colour);
+        halves[3].hide(now.colour);
+        fair.both = new Set([town]);
+      } else if (show) {
+        for (const h of halves) h.whole();
+        fair.both = null;
+      }
+      for (const [i, q] of rope.lamps.entries()) q.early = !!now && i < now.string;
+      show = now;
+    }
+  };
+
   let part = 0,
     swing = 0,
     shake = 0;
   return {
+    reveal,
     step(dt) {
       const white = fair.white();
       rope.step(dt, white);
       hall.step(dt);
-      floorWhite.visible = white;
-      floorGay.visible = !white;
-      lights.visible = !white;
+      floorWhite.visible = white || !!show;
+      floorGay.visible = !white || !!show;
+      lights.visible = !white || !!show;
+      lights.children.forEach((m, i) => (m.visible = !show || i % LANTERNS.length <= show.lamps));
       swing += ((fair.gate('bridge') ? 1 : 0) - swing) * Math.min(1, dt * 2.4);
       bolt(shut[0], !fair.gate('bridge'));
       bolt(shut[1], !fair.gate('stage') || !!fair.parts.doorWaits);

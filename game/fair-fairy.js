@@ -22,6 +22,7 @@ import { STAR } from './loststar.js';
 import { bubbleOver, bubbleOverTwo, thought } from './bubble.js';
 import { come, mine, run } from './sister.js';
 import { ARCH, SPOTS, LINES } from './fair.js';
+import { darkness } from './fair-dark.js';
 
 const SCRAP = '#F6C445',
   SCRAP2 = '#E0567F',
@@ -555,51 +556,6 @@ export const sisterParcel = (who, wear, list) => {
   );
 };
 
-/* ---------------- the black: a dark sheet over the picture, with pairs of eyes on it ---------------- */
-function darkness(S) {
-  const el = document.body.appendChild(document.createElement('div')),
-    pairs = [];
-  el.style.cssText = 'position:fixed;inset:0;background:#17131c;opacity:0;visibility:hidden;pointer-events:none;z-index:4;';
-  const make = () => {
-    const d = document.createElement('div');
-    d.style.cssText = 'position:absolute;transform:translate(-50%,-50%);transition:none;';
-    d.innerHTML =
-      '<svg width="44" height="30" viewBox="-22 -15 44 30" style="display:block"><g fill="#fbf8f0"><ellipse cx="-9.5" rx="7.4" ry="10"/><ellipse cx="9.5" rx="7.4" ry="10"/></g><g fill="#2c2433"><circle r="3.9"/><circle r="3.9"/></g></svg>';
-    el.append(d);
-    const [white, dots] = d.querySelectorAll('g');
-    return { d, white, dots };
-  };
-  return {
-    /** `k` how dark (0 .. 1); list: where eyes are open, [x, y, z] in the world, null for a pair that is still shut */
-    show(k, list = [], look = [0, 0], t = 0) {
-      el.style.visibility = k > 0 ? 'visible' : 'hidden';
-      el.style.opacity = k;
-      if (k <= 0) return;
-      while (pairs.length < list.length) pairs.push(make());
-      const big = Math.min(innerWidth, innerHeight * 2) / 640;
-      pairs.forEach((p, i) => {
-        const at = list[i],
-          on = !!at;
-        p.d.style.display = on ? 'block' : 'none';
-        if (!on) return;
-        const [x, y] = S.onScreen(...at),
-          // (each blinks in its own time)
-          b = (t * 0.55 + i * 0.37) % 1.3,
-          shut = b < 0.07 ? 0.12 : 1;
-        p.d.style.left = Math.max(26, Math.min(innerWidth - 26, x)) + 'px';
-        p.d.style.top = Math.max(24, Math.min(innerHeight - 24, y)) + 'px';
-        p.d.style.transform = `translate(-50%,-50%) scale(${big * (at[3] || 1) * (i < 2 ? 1.1 : 0.85 + (i % 3) * 0.13)})`;
-        p.white.setAttribute('transform', `scale(1 ${shut})`);
-        [...p.dots.children].forEach((c, j) => {
-          c.setAttribute('cx', (j ? 9.5 : -9.5) + look[0] * 2.8);
-          c.setAttribute('cy', look[1] * 4);
-          c.setAttribute('r', shut < 1 ? 0 : 3.9);
-        });
-      });
-    }
-  };
-}
-
 const GAP = 1.02, // the two of them, left and right of the middle
   HEARTS = ['#ef6f8e', '#f7a8bd'],
   PARTY = ['#e98f8f', '#8fc3e0', '#f2d86b', '#8fcf7a', '#b79be3'];
@@ -931,6 +887,13 @@ export function fairy(S, fair) {
     arm.visible = false;
     girl.walking = false;
     dark.show(0);
+    // (the surprise is over, or was broken off: the street is as the step of the story says)
+    fair.white(null);
+    const sq = fair.parts.square;
+    sq?.reveal.set(null);
+    sq?.peek(0);
+    sq?.unstage();
+    home();
     if (S.playing()?.name?.startsWith('fee-')) S.stopPlay();
   };
   const lookAt = (x, z) => ([film.lookX, film.lookZ] = W(x, z));
@@ -1129,14 +1092,13 @@ export function fairy(S, fair) {
             fn();
           }
         };
-      // (near by for her waves, the whole square in the dark and as it turns round, and near again for the two parcels)
-      // (and widest as the light comes on: up to the clock, that strikes)
-      const wide = u > 4.55 && u < 11.4,
-        all = wide && u < 10.6;
-      frame(all ? 18.6 : wide ? 13.5 : CLOSE, all ? 3.3 : wide ? 1.7 : 0.6);
-      S.playing().shot.rise = all ? 0.24 : 0.32;
+      // (near by for her waves; the whole street from the dark until they have all come; and near again for the two parcels)
+      const sq = fair.parts.square,
+        wide = u > DARK && u < NEAR;
+      frame(wide ? 18.6 : CLOSE, wide ? 3.3 : 0.6);
+      S.playing().shot.rise = wide ? 0.24 : 0.32;
       lookAt(sx + 0.1, sz + (wide ? 1.1 : 0.5));
-      beat(4.55, () => {
+      beat(DARK, () => {
         [cam.x, cam.z] = [film.lookX, film.lookZ];
         S.cut('in the black');
       });
@@ -1145,7 +1107,7 @@ export function fairy(S, fair) {
       else if (u < 4.0) {
         rollTo('floor', 'floor', 1, 0);
         arm.position.y += Math.max(0, Math.sin((u - 0.9) * 8)) * 0.14 * Math.max(0, 1 - Math.abs(u - 1.1) * 2) + (u > 3 ? Math.abs(Math.sin(u * 13)) * 0.08 : 0);
-      } else if (u < 4.55) rollTo('floor', 'up', (u - 4) / 0.5, 0.3, 2);
+      } else if (u < DARK) rollTo('floor', 'up', (u - 4) / 0.5, 0.3, 2);
       else arm.visible = false;
       if (u < 0.9) {
         f.face = -1;
@@ -1169,53 +1131,206 @@ export function fairy(S, fair) {
         pose('swish');
         sfx.whoosh();
       });
-      // black, within a third of a second
-      const k = ease((u - 4.2) / 0.3) * (1 - ease((u - 7.9) / 0.22));
+      // the lights go out, within a third of a second
+      beat(4.2, () => sfx.tune('G4 D4 G3:2', 'harp', 0.09, 0.8));
       beat(4.6, () => {
-        fair.parts.square?.hold();
+        film.dim = true;
+        sq?.stage();
         fair.go('party');
         place(AT.party, -1);
-        pose('cheer');
+        pose('stand');
         girl.view = 'front';
       });
-      if (u > 4.2) {
-        const v = u - 4.6,
-          n = v < 0.5 ? 0 : v < 1.05 ? 1 : v < 1.6 ? 2 : v < 2.1 ? 4 : 99,
-          eyes = [
-            [girl.x, girl.H * 0.72, girl.z],
-            [f.x, f.H * 0.68, f.z],
-            ...(fair.parts.square?.eyes() || [])
-          ];
-        const list = eyes.map((e, i) => (i < n ? e : null));
-        // (they look left, right, and then straight at us)
-        dark.show(k, list, [v < 2.2 ? Math.sin(v * 3.4) : 0, 0], v);
-      }
-      beat(5.3, () => sfx.pop());
-      beat(6.2, () => sfx.pop());
-      beat(7.0, () => sfx.giggle());
-      beat(8.0, () => {
-        fair.parts.square?.turn();
-        S.cut('the light comes on');
-        sfx.cheer();
-        sfx.tune('C5 E5 G5 C6:2 G5 C6:3', 'flute', 0.16);
-        const [x, z] = W(sx, sz);
-        for (const d of [-4, 0, 4]) S.confetti(x + d, 3.0, z - 0.6, PARTY, 34, undefined, 3);
-        girl.hopV = 2.6;
-      });
-      beat(8.9, () => {
-        sfx.clap();
-        fair.parts.square?.cheer(4);
-        const [x, z] = W(sx, sz);
-        S.confetti(x, 3.2, z, PARTY, 40, undefined, 3.4);
-      });
-      if (u > 8 && u < 10.6) pose(Math.floor(u / 0.3) % 2 ? 'cheer' : 'arms');
-      beat(11.4, () => {
-        faceTo(girl, W(sx, sz)[0]);
-        for (const b of boxes) b.hopV = 1.6;
-        sfx.giggle();
-      });
-      if (u > 13) stop();
+      if (u < 4.6) return dark.show(ease((u - 4.2) / 0.3));
+      // (white until the clock strikes)
+      if (u < STRIKE) fair.white(true);
+      surprise(u, beat, sq);
+      if (u > END) stop();
     });
+  };
+
+  /* ---- the surprise itself, `u` seconds after both have come to their places ----
+     nothing; her own eyes, looking about; the fairy's; paper rustles and somebody giggles; everybody's eyes, and all of them look at her.
+     They shut. A spark on the wand: it hops to the lantern beside her, to the next ones, along the string of lights, up the street past
+     the windows, and up to the clock. That opens one eye, and the other, and strikes: the colour runs down the street, everybody
+     turns round. And then they come to her, with the two parcels before them */
+  const DARK = 4.55,
+    SHUT = 10.4,
+    SPARK = 10.8,
+    LAMPS = 11.9, // the first lantern; and one more every
+    STEP = 0.62,
+    STRING = LAMPS + 4 * STEP,
+    ROWS = STRING + 1.7, // the first row of windows; and one more every
+    ROW = 0.42,
+    CLOCK = ROWS + 6 * ROW + 0.5, // before its face
+    STRIKE = CLOCK + 2.3,
+    COME = STRIKE + 2.3,
+    ARRIVE = COME + 4.2,
+    NEAR = ARRIVE - 0.5,
+    END = ARRIVE + 2.2;
+  const LANDING = [sx, 7.75];
+  /** where the little light is at `u` (the set's measure) */
+  const sparkAt = u => {
+    const sq = fair.parts.square,
+      [ox, oz] = W(0, 0),
+      wand = [f.x - ox - 0.42, 1.55, f.z - oz + 0.2],
+      lamp = i => [sq.reveal.LANTERNS[i][0], 2.95, sq.reveal.LANTERNS[i][1] + 0.3],
+      hop = (a, b, k, high) => {
+        const e = ease(k);
+        return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + Math.sin(e * Math.PI) * high, a[2] + (b[2] - a[2]) * e];
+      },
+      along = k => {
+        const [x, y, z] = sq.rope.at(1 - k);
+        return [x, y + 0.12, z + 0.2];
+      },
+      street = k => [sx + Math.sin(k * 9) * 1.5, 3.4 + Math.sin(k * 14) * 0.35, 23.5 - k * 14.5],
+      c = sq.clock(),
+      face = [c[0] - ox, c[1] - 0.1, c[2] - oz + 0.9];
+    if (u < LAMPS - 0.6) return wand;
+    if (u < LAMPS) return hop(wand, lamp(0), (u - LAMPS + 0.6) / 0.6, 0.9);
+    if (u < LAMPS + 3 * STEP) {
+      const i = Math.floor((u - LAMPS) / STEP),
+        k = (u - LAMPS) / STEP - i;
+      return hop(lamp(i), lamp(i + 1), (k - 0.15) / 0.85, 0.9);
+    }
+    if (u < STRING) return hop(lamp(3), along(0), (u - LAMPS - 3 * STEP - 0.1) / (STEP - 0.1), 0.4);
+    if (u < STRING + 1.3) return along((u - STRING) / 1.3);
+    if (u < ROWS) return hop(along(1), street(0), (u - STRING - 1.3) / (ROWS - STRING - 1.3), 0.3);
+    if (u < ROWS + 6 * ROW) return street((u - ROWS) / (6 * ROW));
+    const k = (u - ROWS - 6 * ROW) / 0.7;
+    if (k < 1) return hop(street(1), face, k, 0.3);
+    return [face[0] + Math.sin(u * 3.2) * 0.35, face[1] + Math.sin(u * 6.4) * 0.12, face[2]];
+  };
+  const surprise = (u, beat, sq) => {
+    if (!sq) return;
+    const [ox, oz] = W(0, 0);
+    /* the eyes */
+    let list = [],
+      look = [0, 0];
+    if (u > 5.4 && u < SHUT) {
+      const more = sq.eyes(),
+        n = u < 7.9 ? 0 : Math.floor((u - 7.9) / 0.11),
+        hers = [girl.x, girl.H * 0.72, girl.z];
+      list = [hers, u > 6.5 ? [f.x, f.H * 0.68, f.z] : null, ...more.map((e, i) => (i < n ? e : null))];
+      // (about her, left and right; at the rustling; and then everybody at her)
+      look = u < 6.9 ? [Math.sin((u - 5.4) * 4.2), 0] : u < 7.9 ? [0.6, -0.6] : hers;
+    }
+    beat(5.4, () => sfx.pop());
+    beat(6.5, () => (sfx.pop(), hiccup(1.1)));
+    for (const s of [6.95, 7.3, 7.7]) beat(s, () => sfx.rustle(0.9));
+    beat(7.45, () => sfx.giggle());
+    beat(7.75, () => sfx.neigh(1.25, 0.4));
+    for (let i = 0; i < 14; i++) beat(7.9 + i * 0.11, () => i % 2 || sfx.note([392, 440, 494, 587, 659, 740, 784][i >> 1]));
+    beat(SHUT - 0.05, () => sfx.giggle());
+    /* the little light, and what it lights */
+    const lamps = u < LAMPS ? -1 : u < STRING ? Math.floor((u - LAMPS) / STEP) : u < ROWS ? 3 : 10 + Math.floor((u - ROWS) / ROW),
+      strung = u < STRING ? 0 : Math.ceil(((u - STRING) / 1.3) * 13),
+      since = at => Math.max(0, Math.min(1, (u - at) / 0.35)),
+      holes = [];
+    if (u < STRIKE + 1.6) sq.reveal.set({ lamps: Math.min(15, lamps), string: strung, colour: u < STRIKE ? -99 : 6 + (u - STRIKE) * 15 });
+    else if (u < STRIKE + 1.8) sq.reveal.set(null);
+    const spark = u > SPARK && u < STRIKE + 0.1 ? sparkAt(u) : null,
+      size = u < LAMPS ? 0.75 * since(SPARK) : 1;
+    if (spark) holes.push([W(spark[0], 0)[0], spark[1] - (u < LAMPS - 0.6 ? 0.5 : 0), W(0, spark[2])[1], (u < LAMPS ? 2.6 : 2.1) * since(SPARK), 0.95]);
+    sq.reveal.LANTERNS.forEach(([x, z], i) => holes.push([W(x, z)[0], 1.7, W(x, z)[1], 3.5, since(LAMPS + i * STEP)]));
+    for (let i = 0; i < 13; i += 2) {
+      const [x, y, z] = sq.rope.at(1 - (i + 0.5) / 13);
+      holes.push([W(x, z)[0], y, W(x, z)[1], 1.5, 0.75 * since(STRING + (i / 13) * 1.3)]);
+    }
+    sq.reveal.ROWS.forEach((z, i) => {
+      for (const s of [-1, 1]) holes.push([W(sx + s * (4.4 + z * 0.1), z)[0], 2.6, W(0, z)[1], 3.8, 0.9 * since(ROWS + i * ROW)]);
+    });
+    beat(SPARK, () => {
+      f.face = -1;
+      pose('up');
+      sfx.chime();
+      faceTo(girl, f.x);
+    });
+    beat(LAMPS - 0.6, () => {
+      pose('swish');
+      sfx.hop();
+    });
+    beat(LAMPS + 0.3, () => pose('arms'));
+    ['C5', 'E5', 'G5', 'C6'].forEach((n, i) =>
+      beat(LAMPS + i * STEP, () => {
+        sfx.tune(n + ':2', 'musicbox', 0.16);
+        // (she follows it)
+        if (i === 0) girl.hopV = 1.2;
+        faceTo(girl, W(sq.reveal.LANTERNS[i][0], 0)[0]);
+      })
+    );
+    beat(STRING, () => sfx.tune('C5 D5 E5 G5 A5 C6 D6 E6 G6', 'musicbox', 0.14));
+    beat(STRING + 0.8, () => (girl.view = 'back'));
+    ['F4 A4 C5', 'G4 B4 D5', 'A4 C5 E5', 'B4 D5 F5', 'C5 E5 G5', 'D5 F5 A5'].forEach((n, i) => beat(ROWS + i * ROW, () => sfx.tune(n, 'harp', 0.1)));
+    beat(CLOCK + 0.7, () => {
+      sq.peek(1);
+      sfx.tick();
+    });
+    beat(CLOCK + 1.4, () => {
+      sq.peek(2);
+      sfx.tick();
+    });
+    /* it strikes */
+    beat(STRIKE, () => {
+      fair.white(null);
+      sq.turn();
+      sfx.cheer();
+      sfx.tune('C5 E5 G5 C6:2 G5 C6:3', 'flute', 0.16);
+      girl.hopV = 2.6;
+      const c = sq.clock();
+      S.confetti(c[0], c[1], c[2] + 0.4, PARTY, 40, undefined, 3);
+    });
+    for (let i = 0; i < 5; i++)
+      beat(STRIKE + 0.2 + i * 0.25, () => {
+        const [x, z] = W(sx, 8.5 + i * 3.4);
+        for (const d of [-3.4, 0, 3.4]) S.confetti(x + d, 3.4, z, PARTY, 14, undefined, 2);
+      });
+    beat(STRIKE + 1.4, () => {
+      sfx.clap();
+      sq.cheer(3);
+    });
+    if (u > STRIKE + 0.4 && u < END) pose(Math.floor(u / 0.3) % 2 ? 'cheer' : 'arms');
+    /* they come, the two parcels before them */
+    film.dim = u < STRIKE;
+    beat(COME, () => {
+      sq.come();
+      sfx.tune('G4 C5 E5 G5 E5 G5 C6:2', 'accordion', 0.17);
+    });
+    boxes.forEach((b, i) => {
+      const k = Math.max(0, Math.min(1, (u - COME - 0.2) / (ARRIVE - COME - 0.2))),
+        a = W(LANDING[0] + (i ? 0.72 : -0.72), LANDING[1]),
+        z = W(sx + (i ? GAP : -GAP), sz),
+        // (it hops: whoever is in it helps)
+        p = u * 6.2 + i * 1.3,
+        up = k > 0 && k < 1 ? Math.abs(Math.sin(p)) : 0;
+      b.x = a[0] + (z[0] - a[0]) * Math.min(1, k * 1.6);
+      b.z = a[1] + (z[1] - a[1]) * k;
+      b.lift = up * 0.3;
+      b.lean = k > 0 && k < 1 ? Math.cos(p) * 0.09 : u < COME ? Math.sin(u * 22 + i) * 0.04 : 0;
+      if (up < 0.12 && k > 0 && k < 1 && !b.down) sfx.thud(0.18);
+      b.down = up < 0.12;
+      if (u > COME + 0.2 && !b.home) {
+        b.home = k >= 1;
+        sq.push(i, b.x, b.z, Math.abs(Math.cos(p)) * 0.12 * (k < 1 ? 1 : 0), b.home);
+      }
+    });
+    beat(COME + 1.6, () => (girl.hopV = 1.8));
+    beat(ARRIVE, () => {
+      faceTo(girl, W(sx, sz)[0]);
+      for (const b of boxes) b.hopV = 1.6;
+      sfx.giggle();
+      sq.cheer(2);
+    });
+    // how dark it is: a little less with every light, and nothing left of it once it strikes
+    const base =
+      u < LAMPS
+        ? 1
+        : u < STRING
+          ? 1 - 0.045 * (u - LAMPS) / STEP
+          : u < ROWS
+            ? 0.82 - 0.1 * ((u - STRING) / (ROWS - STRING))
+            : 0.72 - 0.34 * Math.min(1, (u - ROWS) / (6 * ROW));
+    dark.show(u < STRIKE ? base : 0.38 * (1 - ease((u - STRIKE) / 0.5)), list, look, u, holes, spark && [W(spark[0], 0)[0], spark[1], W(0, spark[2])[1], size]);
   };
 
   /* ---- the two parcels: her sister left, her unicorn right ---- */
@@ -1229,6 +1344,13 @@ export function fairy(S, fair) {
     b.onTap = () => tear(i);
     return b;
   });
+  /** the parcels where they are unwrapped */
+  const home = () =>
+    boxes.forEach((b, i) => {
+      [b.x, b.z] = W(sx + (i ? GAP : -GAP), sz);
+      b.lift = b.lean = 0;
+      b.home = false;
+    });
   let torn = [0, 0],
     next = [0, 0],
     wrap = null,
@@ -1529,7 +1651,8 @@ export function fairy(S, fair) {
         lumps.forEach((q, i) => q.move(sx + (i ? GAP : -GAP), lying ? sz : sz - 400));
       }
       doek.g.visible = at !== null && !fair.past('party');
-      boxes.forEach((b, i) => (b.g.visible = at === 'party' && torn[i] < 3));
+      // (not before the light has come to them)
+      boxes.forEach((b, i) => (b.g.visible = at === 'party' && torn[i] < 3 && !film?.dim));
       if (S.where() !== 'regenboog') return;
       if (at !== 'square' || film) lap.g.visible = false;
       // the sheet

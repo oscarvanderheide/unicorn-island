@@ -455,9 +455,15 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
   };
 
   const [ox] = S.at([0, 0]);
+  let peek = 0;
   return {
+    /** still white, and something shines in its face: 1 one eye, 2 both, 0 asleep */
+    peek(n) {
+      peek = n;
+    },
     /** the light is on: it wakes, and it strikes */
     wake() {
+      peek = 0;
       hang = HANG;
       hangV = -9;
       start('well');
@@ -490,6 +496,10 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
           if (doze > 0.15 && doze < 2.9) want = [0, 1];
           lift = doze > 0.3 && doze < 2.6 ? 0.55 : 0;
           if (doze > 3.5) doze = -1;
+        }
+        if (peek) {
+          want = peek > 1 ? [1, 1] : [0, 1];
+          lift = peek > 1 ? 0.7 : 0.3;
         }
       } else {
         blink -= dt;
