@@ -164,7 +164,7 @@ export default async function (t) {
       await whole('squeeze', async () => (await toy('kermisdeuren')).through >= 0, 3);
     },
     async ask() {
-      await story('The fair: through the tiny door, all white');
+      await story('The fair: through the great doors, all white');
       await tap(-3, 0, 13.4);
       await rest(3500);
       await start();
