@@ -706,8 +706,9 @@ export function ferry(S, ends0) {
         toy.shot = {
           // Look back out to sea as the island lifts her. The cake stays
           // beyond the right edge until she explores the upper garden.
-          span: 18,
-          tall: 13,
+          // (close by till she is high up: further back the camera stands behind the jungle's hills)
+          span: B.yaw0 === undefined ? 18 : 11 + 7 * e3((k - 0.22) / 0.3),
+          tall: B.yaw0 === undefined ? 13 : 8.5 + 4.5 * e3((k - 0.22) / 0.3),
           yaw: 0.57 * (1 - k) + (B.yaw0 === undefined ? 0 : (B.yaw0 - 0.57) * (1 - e3(k / 0.4))),
           clearAir: true,
           // (steam over what comes up: from up here the fair behind its doors is only a guess)
@@ -899,10 +900,12 @@ export function ferry(S, ends0) {
           girl.face = 1;
           girl.lean = -0.2;
         } else if (t >= G.hands) {
-          girl.poseName = 'roei';
-          girl.stroke = 0;
+          // (up on the bench, on her two feet: sitting towards us her legs went down through it)
+          girl.poseName = 'leeg';
           girl.view = 'front';
           girl.lean = 0;
+          const k = Math.min(1, (t - G.hands) / 0.35);
+          girl.lift = WATER_Y + BENCH + 0.03 + sway + up - girl.y + Math.sin(k * Math.PI) * 0.16;
         } else girl.lean = 0;
         if (hit(G.left) || hit(G.right)) sfx.rustle();
         if (hit(G.hands)) sfx.boing ? sfx.boing() : sfx.thud();

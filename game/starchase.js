@@ -210,7 +210,7 @@ export function starChase(S, ferry, over) {
   const nearer = dt => {
     const b = ferry.boat,
       star = S.shared.seaStar,
-      by = b.z < star.z + 2 && Math.abs(b.x - star.x) < 12,
+      by = b.z < star.z + 2 && b.x > star.x - 6 && b.x < star.x + 12,
       gx = by ? star.x + (b.x < star.x ? -6 : 6) : over.x,
       gz = by ? star.z + 3 : over.z,
       d = Math.hypot(over.x - b.x, over.z - b.z),
@@ -219,7 +219,8 @@ export function starChase(S, ferry, over) {
       a = b.a + Math.sign(turn) * Math.min(Math.abs(turn), 1.6 * dt);
     far += (3.1 * Math.max(0.25, Math.cos(turn)) - far) * Math.min(1, dt * 1.6);
     const q = { x: b.x + Math.cos(a) * far * dt, z: b.z - Math.sin(a) * far * dt, a, pull: far / 3.4 };
-    if (d <= NEAR) begin();
+    // (never straight through the star)
+    if (d <= NEAR && !by) begin();
     return q;
   };
   return {
@@ -230,7 +231,9 @@ export function starChase(S, ferry, over) {
       if (t >= 0 || far !== null || !star || S.gear.star !== 'seen') return false;
       lastGrowl = 0;
       runs++;
-      if (Math.hypot(over.x - ferry.boat.x, over.z - ferry.boat.z) > NEAR) {
+      const b = ferry.boat,
+        beyond = b.x > star.x - 2 && b.z < star.z + 2;
+      if (beyond || Math.hypot(over.x - b.x, over.z - b.z) > NEAR) {
         far = ferry.boat.v || 0;
         ferry.auto({ step: nearer });
       } else begin();

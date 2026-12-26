@@ -3,6 +3,7 @@
 //               Captain Ko calls, back to him, his map
 //   PART=sail   the oar in the boat: off, through the rings by taps on the water, on east, the film, the landing  HOW=all|round|slow|past
 //   PART=ko     from the boat without an oar to Captain Ko's open map, by real taps (WHO=anna|fenna, TAP=ko|schip: him or his hull)
+import { film } from './film.mjs';
 export default async function (t) {
   const part = process.env.PART || 'star';
   const until = async (fn, secs = 60) => {
@@ -125,6 +126,23 @@ export default async function (t) {
     console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 3)));
   }
 
+  if (part === 'try') {
+    // in the boat without an oar, each girl: where her feet are
+    for (const who of ['anna', 'fenna']) {
+      await point('The beach: the star seen, the boat without an oar');
+      if ((await t.ev('__p.who().girl')) !== who) await t.ev('__p.swap()');
+      await t.sleep(2500);
+      const [x, z] = (await toy('boot')).stands[0];
+      await t.ev(`__p.walkTo(${x}, ${z})`);
+      ok(await until(async () => (await toy('boot')).mode === 'try'), who + ' hops in the boat');
+      for (const a of [3, 9.3, 11.5]) {
+        await until(async () => (await toy('boot')).t >= a || (await toy('boot')).mode !== 'try');
+        await shot(who + '-' + a);
+      }
+      ok(await until(async () => !(await toy('boot')).mode, 40), 'and out again');
+    }
+  }
+
   if (part === 'sail') {
     await point('The beach: the boat, the seven rings and the star');
     await t.ev(`__p.placeAt(...__p.toy('boot').stands[0])`);
@@ -137,6 +155,14 @@ export default async function (t) {
       at = (await toy('voyage')).ringsAt,
       home = (({ x, z }) => [x, z])(await toy('zeester')),
       stops = at.map(([x, z], i) => (how === 'round' && i === 2 ? [x + 5, z] : how === 'round' && i === 6 ? [x, z - 4.5] : [x, z]));
+    if (how === 'blast') {
+      // (short: put down before the last ring; a strip from the end of the film, up and down again)
+      await t.ev(`__p.toyDo('boot', 'goTo', ${at[6][0] + 1.5}, ${at[6][1]})`);
+      ok(await until(async () => (await toy('voyage')).chase.t > 13.6, 40), 'just before the blast');
+      const reel = await film(t, { every: 0.2, n: 40, crop: [0, 0, 750, 313], cols: 5, scale: 0.6 });
+      await reel.save('tmp-shots/tosea-blast.jpg');
+      return;
+    }
     if (how === 'past') {
       // (short: put down well round the last ring, 16 to the north of it: the film must come by itself)
       await t.ev(`__p.toyDo('boot', 'goTo', ${at[6][0] + 2}, ${at[6][1] - 16})`);

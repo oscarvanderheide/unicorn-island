@@ -12,7 +12,7 @@
 //              Since 2026-12-22 (Oscar, the lost star): one star is missing, the tip of her horn. The horn's two lines stop
 //              short of it, and the empty spot blinks. Mama shows faintly in her stars, bows her head to her baby, and a
 //              little light leaves her, flies over the girls and all the way south into the beach's lighthouse, which
-//              begins to shine and turn: that is where to go. (No thought bubble after it: Oscar, 2026-12-24, "we already
+//              begins to glow: that is where to go. (No thought bubble after it: Oscar, 2026-12-24, "we already
 //              know or get an idea of where we should go to")
 import { THREE, card, sunPts, PAPER } from './kit.js';
 import { cutout, FIGS } from './figures.js';
@@ -531,7 +531,7 @@ export function summit(S, on, at, avoid) {
         look.rate = 1.4;
         look.shot = { ...look.shot, fy: 0, ly: q[1] - 1.6 * k - 0.4, span: 15 + 3 * k, rise: 0.2, dof: 0 };
       }
-      // it is in: the lamp warms up and its light begins to turn, slowly, once round ... and back to them
+      // it is in: the lamp room begins to glow, slowly, warm and still ... and back to them
       if (wasT < 29.4 && T >= 29.4)
         S.dip(() => {
           look.shot = { ...look.shot, yaw: yawS, fy: 1, ly: 0.75, span: 9.5, rise: 0.1, dof: 0.15 };

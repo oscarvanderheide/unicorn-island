@@ -53,7 +53,7 @@ Bubble = what is in the thought bubble.
    played, the unicorn, and then her sister, who waits a little way off until it is her turn.
 7. **Mama in the stars.** Over the castle's tower stands a unicorn of stars; the tip of her horn is missing. The castle and
    its mountains stand out of a sea of cloud, everything else there is covered. She sends a light to the
-   lighthouse, and its lamp begins to turn. *No bubble: the light already says where to go.*
+   lighthouse, and its lamp room begins to glow. *No bubble: the light already says where to go.*
 8. **Down the water slide**, all three, and south from the farm to [the beach](strand.md).
 
 ## Just to play

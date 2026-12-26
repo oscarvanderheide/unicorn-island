@@ -83,6 +83,7 @@ export const POSES = [
   'scratch',
   'hink',
   'roei',
+  'leeg',
   'koud',
   'sup'
 ];
@@ -956,8 +957,8 @@ function rig(o, view, pose, f) {
     r.handL = [cx - w0 - 5, sh + A * 0.9];
     r.handR = [cx + w0 + 5, sh + A * 0.9];
   }
-  // (no oar! her two empty hands held out to us)
-  if (pose === 'roei') {
+  // (no oar! her two empty hands held out to us; 'leeg': on her feet)
+  if (pose === 'roei' || pose === 'leeg') {
     r.handL = [cx - w0 - A * 0.92, sh + A * 0.22];
     r.handR = [cx + w0 + A * 0.92, sh + A * 0.22];
   }
