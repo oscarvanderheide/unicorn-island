@@ -1,12 +1,12 @@
 // By boat to the castle (docs/islands/regenboog-fair-plan.md): rowed, tapped and watched, a picture at every beat.
 //   SPEED=3 ONLY=where,row,try,whale,again,on,west,land node cdp.mjs tests/t-fair-cliff.mjs      (on: to the witch by taps on the parrot; BEATS=top,heli: only these pictures; ONLY=castle CASTLE='The castle island')
-const W = 750,
-  H = 313;
+//   UP=1: the phone upright
+const [W, H] = process.env.UP ? [390, 700] : [750, 313];
 export default async function (t) {
   const fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
   const js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
-    shot = n => t.shot(`tmp-shots/cliff-${n}.png`),
+    shot = n => t.shot(`tmp-shots/cliff-${process.env.UP ? 'up-' : ''}${n}.png`),
     ready = async () => {
       for (let i = 0; i < 50 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
       await t.sleep(2500);
@@ -43,7 +43,7 @@ export default async function (t) {
       console.log('FAIL never came to', ph, p, JSON.stringify(await cliff()));
       throw new Error('the film did not get there');
     },
-    tap = (x = 375, y = 160) => t.click(x, y);
+    tap = (x = W / 2, y = H / 2) => t.click(x, y);
   const PART = (process.env.ONLY || 'row,try,whale,after').split(',');
   // the whale afterwards: a tap, and up they go again
   const again = async () => {

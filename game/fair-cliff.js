@@ -773,13 +773,12 @@ export function castleCliff(S, ferry) {
         if (p > 4.2) go('top');
       } else if (ph === 'top') {
         // there is the castle, and mama in the stars above it, the tip of her horn empty
-        const [tx, tz, ty] = S.shared.towerTop || [OX + 3, OZ - 20, 12],
-          show = part(p, 0.4, 2) * (1 - part(p, again ? 6.8 : 9, again ? 7.6 : 10)),
+        const show = part(p, 0.4, 2) * (1 - part(p, again ? 6.8 : 9, again ? 7.6 : 10)),
           jerk = p > 8 ? Math.sin(p * 23) * 0.16 * part(p, 8, 9) : 0;
         up = TOP + Math.sin(p * 1.9) * 0.1 + jerk;
         cam(x + 1.1, zz, { span: 16, ly: TOP + 1.75, rise: -0.03, dof: 0.05 }, 2);
         evening(mix(0.35, 0.8, part(p, 0, 1.5)));
-        sky.place([tx - 1, ty + 6, tz - 3], 3.9, [x, zz + 14]);
+        sky.above(S.camera, S.shared.towerTop || [OX + 3, OZ - 20, 12], 2.2);
         sky.set(0.95 * show, 0, 0.5 + 0.5 * Math.sin(p * 3.6));
         if (at(1.2)) [0, 4, 7].forEach((m, i) => setTimeout(() => sfx.note(523 * 2 ** (m / 12)), i * 220));
         if (at(2.4)) sfx.neigh();
@@ -1335,8 +1334,7 @@ export function castleCliff(S, ferry) {
   const stepAhead = dt => {
     const t0 = ahead,
       hit = x => t0 < x && ahead >= x,
-      u = S.uni,
-      [tx, tz, ty] = S.shared.towerTop || [OX + 3, OZ - 20, 12];
+      u = S.uni;
     ahead += dt;
     // (she rows: then back to her, she need not wait)
     if (ahead > 2.6 && ahead < BACK - 1 && ferry.boat.v > 0.9) ahead = BACK - 1;
@@ -1374,7 +1372,7 @@ export function castleCliff(S, ferry) {
       ferry.cine(null);
     }
     if (ahead0 < 0.5) S.sunset(0.86 * part(ahead, 0.8, 3.4) * (1 - part(ahead, BACK - 0.6, BACK + 1.8)));
-    sky.place([tx + 3, ty + 9.5, tz - 6], 5.4, NORTH);
+    sky.above(S.camera, S.shared.towerTop || [OX + 3, OZ - 20, 12], 2.6);
     sky.set(0.95 * show, 0, 0.5 + 0.5 * Math.sin(ahead * 3.6));
     if (hit(3.2)) [0, 4, 7].forEach((m, i) => setTimeout(() => sfx.note(523 * 2 ** (m / 12)), i * 220));
     if (hit(BACK + 1.2)) glow(12);
