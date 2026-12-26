@@ -2,7 +2,7 @@
 // (one a second). Judge the pacing of a film with this, never in a test at three times the speed.
 //   ONLY=meet SPEED=1 node cdp.mjs tests/tools/film-clip.mjs      -> tests/tmp/film-meet.webm; then, on the Mac:
 //   sh tests/tools/film-sheet.sh meet                              -> tmp-shots/film-meet.mp4 and tmp-shots/film-meet.png
-// ONLY: land, meet, leaves, bell, squeeze, ask, give, hug (several with commas; each begins at a point of the story book)
+// ONLY: land, meet, leaves, bell, squeeze, ask, give, hug, cliff, whale (several with commas; each begins at a point of the story book)
 const [OX, OZ] = [155.05, 53.53];
 export default async function (t) {
   const fs = await import('node:fs');
@@ -63,6 +63,18 @@ export default async function (t) {
       await rest(after * 1000);
       await save(name);
     };
+  // (up to the great doors: the leaves have to be open before the bell can be reached)
+  const doors = async () => {
+    await story('The fair: alone in the jungle');
+    await free();
+    await put(-7.4, 35.4);
+    await rest(1500);
+    await tap(...(await toy('reuzenbladeren')).at.map((v, i) => v - [OX, 0, OZ][i]));
+    await until(async () => (await toy('reuzenbladeren')).film >= 0, 15);
+    await free();
+    await put(-4.2, 29.8);
+    await rest(2500);
+  };
   const FILMS = {
     async land() {
       await story('The beach: the boat, the seven rings and the star');
@@ -100,19 +112,13 @@ export default async function (t) {
       await whole('leaves', async () => (await toy('reuzenbladeren')).film >= 0, 3);
     },
     async bell() {
-      await story('The fair: alone in the jungle');
-      await free();
-      await put(-4.2, 29.8);
-      await rest(3000);
+      await doors();
       await start();
       await tap(-5.88, 1.9, 28.9);
       await whole('bell', async () => (await toy('kermisdeuren')).film >= 0, 1);
     },
     async squeeze() {
-      await story('The fair: alone in the jungle');
-      await free();
-      await put(-4.2, 29.8);
-      await rest(2500);
+      await doors();
       await tap(-5.88, 1.9, 28.9);
       await until(async () => (await toy('kermisdeuren')).tiny, 30);
       await free();
@@ -149,6 +155,33 @@ export default async function (t) {
       await rest(1500);
       await tap(-2.1, 0.6, 20.1);
       await whole('hug', async () => (await toy('fee')).film === 'samen', 3);
+    },
+    // (the foot of the cliff and the pile that falls; then the whale, mama and the feather)
+    async cliff() {
+      await story('By boat to the castle: on the way');
+      const c = async () => (await toy('voyage')).cliff;
+      for (let i = 0; i < 9 && !(await c()).ph; i++) (await t.click(375, 70), await rest(1400));
+      await start();
+      await until(async () => (await c()).ph === 'try', 25);
+      for (let i = 0; i < 9 && (await c()).ph === 'try'; i++) (await rest(1500), await t.click(375, 156));
+      await until(async () => (await c()).ph === 'whale' && (await c()).p > 3, 60);
+      await save('cliff');
+    },
+    async whale() {
+      await story('By boat to the castle: the first try is done');
+      const c = async () => (await toy('voyage')).cliff;
+      for (let i = 0; i < 12 && !(await c()).ph; i++) (await t.click(375, 70), await rest(1400));
+      await start();
+      await until(async () => (await c()).ph === 'whale' && (await c()).p > 11.5, 40);
+      await t.click(150, 170);
+      let said = '';
+      for (let i = 0; i < 900 && (await c()).ph; i++) {
+        const { ph } = await c();
+        if (ph !== said) console.log('    ', ((i * 0.12) | 0) + ' s or later:', (said = ph));
+        await rest(100);
+      }
+      await rest(1500);
+      await save('whale');
     }
   };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });

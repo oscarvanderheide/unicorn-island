@@ -1046,10 +1046,10 @@ export function jungle(S, fair) {
       apart = Math.max(0, Math.min(1, (film - 2.2) / 4.2));
       if (at(4.6)) sfx.tune('C4 G4 C5 E5 G5:3', 'harp', 0.3, 0.8);
       // (they are apart. She only stands there and looks; then slowly nearer; and only then the parrot flies on)
-      girl.walking = film > 8.6 && film < 10.4;
+      girl.walking = film > 7.8 && film < 9.6;
       if (girl.walking) girl.z += (S.at([0, 31.0])[1] - z) * (dt / 1.8);
-      if (at(11.2)) fly(3);
-      if (at(13.2)) {
+      if (at(10.2)) fly(3);
+      if (at(12.2)) {
         film = -1;
         S.stopPlay();
       }

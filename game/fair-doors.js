@@ -377,17 +377,19 @@ export function doors(S, fair) {
   /* she pulls the rope. The bell; high up a hatch opens: two eyes, left, right, down, and there she is. Shut. And right at the
      bottom a door she had not seen, with light behind it */
   const T0 = {
-    up: 1.3,
-    open: 2.3,
-    left: 2.9,
-    right: 3.8,
-    down: 4.7,
-    wide: 5.5,
-    blink: 6.1,
-    shut: 7.0,
-    low: 7.5,
-    tiny: 8.6,
-    end: 10.2
+    // (the bell rings out; the picture is up there before the hatch moves; shut again, a moment nothing at all)
+    up: 1.8,
+    open: 3.2,
+    left: 4.2,
+    right: 5.4,
+    down: 6.6,
+    wide: 7.5,
+    blink: 8.4,
+    shut: 10.0,
+    low: 11.0,
+    tiny: 12.6,
+    fly: 14.0,
+    end: 15.2
   };
   // (a toy's own shot is in the world's measure)
   const [upX, upZ] = S.at([-2.9, 29.4]),
@@ -426,8 +428,9 @@ export function doors(S, fair) {
         fair.unlock('tiny');
         sfx.door(true);
         sfx.chime();
-        fair.parts.parrot?.to(4);
       }
+      // (first the light, then him)
+      if (at(T0.fly)) fair.parts.parrot?.to(4);
       if (film >= T0.end) {
         film = -1;
         S.stopPlay();
@@ -464,14 +467,14 @@ export function doors(S, fair) {
     bend: 0.6,
     head: 1.0,
     shove: 1.6,
-    kick: 2.2,
-    rest: 3.0,
-    again: 3.6,
-    peck: 4.7,
-    plop: 4.92,
-    out: 5.4,
-    up: 7.2,
-    end: 7.7
+    kick: 2.4,
+    rest: 3.3,
+    again: 4.5,
+    peck: 5.9,
+    plop: 6.12,
+    out: 6.6,
+    up: 10.4,
+    end: 11.4
   };
   const behind = new THREE.Mesh(
       new THREE.PlaneGeometry(1.62, 0.97),
@@ -595,7 +598,7 @@ export function doors(S, fair) {
       if (t >= T1.out) {
         girl.z = z + 26.1 - 0.95 * ease((t - T1.out) / 0.45);
         // (sitting, she looks one way and the other: where is she?)
-        girl.face = t < T1.out + 0.75 ? 1 : -1;
+        girl.face = t < T1.out + 2.2 ? 1 : -1;
         if (at(T1.up)) {
           girl.poseName = null;
           girl.hopV = 1.8;
