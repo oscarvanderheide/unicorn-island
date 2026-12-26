@@ -2,13 +2,13 @@
 // (game/fair-workshop.js). A picture of every step.
 //   node cdp.mjs tests/t-fair-workshop.mjs            FROM=paper begins with the big roll, FROM=small with it in her arms
 //   LAZY=1: she stays on the pogo stick, taps the curled edge from the saddle, walks up against the big roll, and does nothing when the potion comes
-//   SHED=1: only the shed at the back
+//   BENCH=1: only what stands along the walls: the fairy's parcels, the pots, the coloured rolls
 const NAMES = {
     asked: 'The fair: the fairy has asked, the stage door is open',
     paper: 'The fair: the paper is a roll, too big',
     small: 'The fair: the roll is small, to the fairy'
   },
-  STAND = { asked: [-4.6, 20.6], paper: [12, 18.6], small: [12, 18.6] },
+  STAND = { asked: [-4.6, 21.5], paper: [12, 18.6], small: [12, 18.6] },
   W = 750,
   H = 313;
 export default async function (t) {
@@ -70,28 +70,54 @@ export default async function (t) {
   await ready();
   const g = (await js('__p.info()')).girl;
   O = [g[0] - STAND[from][0], g[1] - STAND[from][1]];
-  if (process.env.SHED) {
-    // the shed at the back, and the three parcels on its bench
-    await walk([[-1, 20.8], [5.4, 17.2], [8.2, 17], [13.2, 12], [14.6, 8.6]]);
-    await t.sleep(1800);
-    await shot('shed');
-    for (const x of [13.75, 14.85, 15.95]) {
-      await touch(x, 1, 5.7);
+  if (process.env.BENCH) {
+    const go = (x, z) => t.ev(`__p.walkTo(${O[0] + x}, ${O[1] + z})`);
+    await go(5.4, 17);
+    await until(async () => (await me())[0] > 5, 12);
+    await t.sleep(900);
+    await shot('steeg');
+    await go(8.4, 17);
+    await until(async () => (await me())[0] > 8, 6);
+    await t.sleep(2600);
+    await shot('barn-west');
+    await walk([[13, 18.4]]);
+    await t.sleep(1500);
+    await shot('barn');
+    for (const x of [8.5, 9.6, 10.7]) {
+      await touch(x, 1, 9.3);
       await t.sleep(250);
     }
     ok((await js(`__p.toy('prutspakjes')`)).open === 3, 'the three parcels pop open');
-    await shot('shed-open');
-    ok(await until(async () => (await js(`__p.toy('prutspakjes')`)).open === 0, 8), 'and are wrapped again');
+    // (the lowest row of pots, one by one)
+    for (let i = 0; i < 7; i++) {
+      const s = await screen(7.95 + (3.55 / 7) * (i + 0.5), 2.05, 9.02);
+      await t.click(s[0], s[1]);
+      ok((await js(`__p.toy('prutspakjes')`)).pot === i, 'pot ' + i + ' hops');
+    }
+    // (each of the rolls: under a button of the game or not. The lowest on the left is behind the snapper's head: a tap there is a jump)
+    for (let k = 0; k < 3; k++)
+      for (let i = k ? 0 : 1; i < 4; i++) {
+        const s = await screen(18.75 + 0.8 * (i + 0.5), 0.52 + k * 0.86, 9.4);
+        const over = await js(`(e => e && e.tagName !== 'CANVAS' ? e.id || e.className || e.tagName : '')(document.elementFromPoint(${s[0]}, ${s[1]}))`);
+        if (!over && s[1] > 0 && s[0] < W) await t.click(s[0], s[1]);
+        console.log('     roll', k, i, s.map(Math.round).join(','), over || ((await js(`__p.toy('prutspakjes')`)).last === k * 4 + i ? 'answers' : 'NO ANSWER ' + (await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`))));
+      }
+    await t.sleep(250);
+    await shot('barn-open');
+    await walk([[17, 19.5], [21, 18.4], [21, 14]]);
+    await t.sleep(1500);
+    await shot('barn-east');
+    console.log('     she is at', (await me()).map(v => v.toFixed(1)).join(' '));
     return console.log(bad ? `${bad} FAILED` : 'all well');
   }
   if (from === 'asked') {
-    await walk([
-      [-1, 20.8],
-      [5.4, 17.2],
-      [6.2, 17]
-    ]);
+    // (through the arch as a tap on the gate does it: the street has tests of its own)
+    const go = (x, z) => t.ev(`__p.walkTo(${O[0] + x}, ${O[1] + z})`);
+    await go(5.4, 17);
+    await until(async () => (await me())[0] > 5, 12);
+    await t.sleep(900);
     await shot('0-door');
-    await touch(8.4, 0, 17);
+    await go(8.4, 17);
     await until(async () => (await me())[0] > 8, 4, 60);
     await t.sleep(500);
     await shot('0-topple');
@@ -113,6 +139,7 @@ export default async function (t) {
       });
       await touch(h[0], 0.25, h[1]);
       await until(async () => (await toy()).riding, 2, 50);
+      if (!(await toy()).riding) console.log('     not yet:', h, await me(), (await js('__p.info()')).playing, await screen(h[0], 0.25, h[1]));
     }
     ok((await toy()).riding, 'on the pogo stick');
     await t.sleep(700);

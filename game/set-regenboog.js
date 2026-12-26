@@ -69,9 +69,7 @@ export default {
     ground(blob(-3, 34.9, 16.6, 6.4, 811, 72, 0.03), 0.01, '#5f8f5a');
     // under the street (its paving: fair-street.js)
     ground(rect(LINES.fronts.west + 0.1, LINES.fronts.north, LINES.fronts.x, LINES.wall.z - 0.5), 0.01, '#e6e1d6');
-    // the workshop's boards
-    for (let i = 0; i < 17; i++)
-      ground(rect(LINES.fronts.x + 0.4, 4.2 + i * 1.28, 23.6, 5.42 + i * 1.28), 0.012, i % 2 ? '#cfa878' : '#c79e6c');
+    // (the workshop's boards: fair-barn.js)
 
     /* ---------------- under the sea, until she has rowed through all seven rings (voyage.js); then it rises ---------------- */
     const SUNK = -5.2;
@@ -360,22 +358,6 @@ export default {
           side: 2.5,
           dof: 0.4,
           range: 5
-        },
-        {
-          name: 'werkplaats',
-          zone: [3.75, -2, 26, 27.5],
-          pad: 0,
-          ax: SPOTS.sheet[0],
-          az: SPOTS.sheet[1],
-          fx: 0.4,
-          fz: 0.3,
-          lag: 0.8,
-          span: 11,
-          tall: 9,
-          rise: 0.6,
-          riseTall: 0.7,
-          dof: 0.3,
-          range: 4
         },
         {
           // on the jetty: the boat at its end in the picture, and the sea it goes to

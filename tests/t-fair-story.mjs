@@ -256,7 +256,7 @@ export default async function (t) {
       await shot('bridge');
       await walk([[-15.6, 17.2], [-17.6, 18]]);
       await shot('garden');
-      await walk([[-22.4, 17], [-26.2, 14.6]]);
+      await walk([[-20.4, 18.8], [-23.4, 17.2], [-26.2, 14.6]]);
       console.log('     ', JSON.stringify(await js(`__p.toy('lintje')`)));
       await shot('station');
       await touch(-28, 1.2, 14.6);

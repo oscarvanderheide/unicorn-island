@@ -27,7 +27,7 @@ export default async function (t) {
   await t.sleep(2500);
   await ready();
   const g = (await js('__p.info()')).girl,
-    O = [g[0] + 4.6, g[1] - 20.6],
+    O = [g[0] + 4.6, g[1] - 21.5],
     playing = async () => (await js('__p.info()')).playing,
     touch = async (x, y, z) => {
       const s = await js(`__p.screenOf(${O[0] + x}, ${y}, ${O[1] + z})`);

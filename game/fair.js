@@ -31,7 +31,8 @@ export const SPOTS = {
   tins: [15, 11],
   sheet: [15, 15],
   horse: [20, 18],
-  shed: [15, 6],
+  // (the fairy's, under the paint shelves)
+  bench: [9.75, 9.2],
   bridge: [-13.5, 17],
   maypole: [-17.6, 21.4],
   wheel: [-22, 7],
@@ -47,7 +48,9 @@ export const LINES = {
   canal: { x: -13.5, half: 0.8, z0: -1.6, z1: 26.4 },
   bridge: { z: 17, wide: 1.9 },
   fronts: { x: 7, half: 0.3, z0: -1.4, z1: 26.4, north: 5.4, west: -12.7 },
-  stage: { z: 17, wide: 1.5 }
+  stage: { z: 17, wide: 1.5 },
+  // the workshop's barn: its back wall (z), how far to us the two side walls come, and where its floor ends. The stage door and the big roll's way stay free
+  barn: { x0: 7.6, x1: 22.4, z: 8.6, west: 14.8, east: 17.6, front: 21.7 }
 };
 /** the two gates in the street, each with an alley behind it (to the bridge, and to the stage door): their middle, and their turn */
 export const ARCH = { garden: [-9.4, 17.2, 0.62], work: [3.4, 17.2, -0.62] };
@@ -287,6 +290,8 @@ export function theFair(S) {
       // (once they are wrapped up beside the merry-go-round she is not left behind in the workshop: the game may have been closed
       //  in the middle of the surprise)
       if (x > L.fronts.x - 0.4 && at() === 'party') return false;
+      // (not in or behind the barn's walls, nor before its floor)
+      if (x > L.fronts.x && (z < L.barn.z + 0.5 || z > L.barn.front - 0.3 || x > L.barn.x1 - 0.4 || (x < L.barn.x0 + 0.4 && (z < L.barn.west + 0.2 || z > 18.4)))) return false;
       if (x > L.fronts.x - 0.4) return past('asked') && x > L.fronts.x + 0.4;
       if (x < L.canal.x + 0.9) return past('ribbon') && x < L.canal.x - 0.9;
       return z > L.fronts.north + 0.4;
