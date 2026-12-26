@@ -120,7 +120,8 @@ const SEA = [
     [-4.6, -41.8],
     [-13, -42.9],
     [-20.9, -41.4],
-    [-24.6, -39.6]
+    // (so near that she sees them: there her film begins)
+    [-25.7, -39.2]
   ];
 
 export function castleCliff(S, ferry) {
@@ -1076,7 +1077,7 @@ export function castleCliff(S, ferry) {
         return;
       }
     } else {
-      if (LONG - w.s < 6 && !sea) {
+      if (!sea && (LONG - w.s < 1.5 || (S.where() === 'bos' && S.playing()))) {
         G.gone = true;
         sfx.parrot();
         return;
