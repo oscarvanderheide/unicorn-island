@@ -28,7 +28,7 @@ export default async function (q) {
   lawn.receiveShadow = true;
   scene.add(lawn);
   const ride = theSwings();
-  scene.add(ride.root);
+  scene.add(ride.root, ride.crew);
   const kid = who =>
     Object.fromEntries(
       ['side', 'front', 'back'].map(view => [view, { ...FIGS[who], seat: kidPoints(who, 'side', 'sit').seat, draw: g => drawKid(g, who, { view, pose: 'sit' }) }])

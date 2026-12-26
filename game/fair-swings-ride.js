@@ -1,7 +1,7 @@
 // How the fair's swing ride is made (fair-swings.js lets it turn and lets her ride). One thing by itself that can stand anywhere: a round floor, a
 // striped tower, and a roof with eight chairs on strings. It moves the way a real one does: as it goes faster the roof climbs up the tower and tips
 // over a little, so that a wave runs round, and the chairs fly out by themselves, as far as the speed asks. Under the roof is a night sky with stars.
-//   theSwings()  -> { root, still, roof, floor, chairs, pose(s), seat(i), riders }
+//   theSwings()  -> { root, still, crew, chairs, riders, pose(s), moving(), onChair(...) }   (`crew`: who sits in it, apart from the rest)
 // Everything folded has flat sides; its riders are cards.
 import { THREE, slab, card, circlePts, paper, whiteEdge, rng } from './kit.js';
 import { standCard } from './cardfield.js';
@@ -15,7 +15,7 @@ const TAU = Math.PI * 2,
   SKY = '#7db4de',
   LILAC = '#a98be0',
   ORANGE = '#ee9a5c',
-  NIGHT = '#3d4a80',
+  NIGHT = '#4a5aa0',
   GLOW = o => paper('#ffeeb0', { extra: { emissive: '#ffd36a', emissiveIntensity: o } });
 /** the measures: the floor (how far, how high), the strings (where they hang, how long), the roof when it is down, how far it climbs */
 export const M = { floor: 2.3, high: 0.2, hang: 1.62, long: 1.9, down: 2.66, climb: 1.45, rim: 2.02, chairs: 8 };
@@ -73,6 +73,7 @@ export function theSwings() {
   const root = new THREE.Group(),
     still = new THREE.Group(),
     roof = new THREE.Group(),
+    crew = new THREE.Group(),
     N = M.chairs;
   root.add(still, roof);
 
@@ -153,20 +154,20 @@ export function theSwings() {
         dot = card(circlePts(0.075, 3 + i, 10), 0.02, paper(c === CREAM ? ROSE : CREAM), whiteEdge),
         lamp = card(circlePts(0.085, 5 + i, 10), 0.04, GLOW(0.9), whiteEdge);
       hem.position.z = z;
-      dot.position.set(0, -0.14, z + 0.035);
+      dot.position.set(0, -0.09, z + 0.035);
       lamp.position.set(h, 0.03, R + 0.02);
       s.add(hem, dot, lamp);
       s.rotation.y = (i / n) * TAU;
       tent.add(s);
     }
     sets.forEach((s, i) => tent.add(fold(s, paper(cols[i]))));
-    tent.add(fold(night, paper(NIGHT, { extra: { emissive: '#2a3568', emissiveIntensity: 0.55 } })));
+    tent.add(fold(night, paper(NIGHT, { extra: { emissive: '#34438c', emissiveIntensity: 0.75 } })));
     // its stars, and a ring of lamps round the tower
     const G = rng(5);
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * TAU * 3 + G() * 0.4,
         r = 0.62 + ((i * 7) % 26) / 26 * 1.2,
-        m = card(star(0.06 + G() * 0.075), 0.012, GLOW(0.8), whiteEdge),
+        m = card(star(0.1 + G() * 0.09), 0.012, GLOW(0.8), whiteEdge),
         slope = Math.atan2(0.39, R - 0.27);
       m.position.set(...on(r, a, 0.03 + ((R - r) / (R - 0.27)) * 0.39 - 0.02));
       m.rotation.set(Math.PI / 2 + 0, 0, 0);
@@ -232,7 +233,7 @@ export function theSwings() {
         g.add(m);
         return m;
       });
-    root.add(g);
+    crew.add(g);
     return { g, cards, D, chair: [3, 5, 6][i], f: 0 };
   });
 
@@ -245,7 +246,7 @@ export function theSwings() {
     turnQ = new THREE.Quaternion();
   /** where it is: `turn`; `out` how far the chairs fly out (an angle), `rise` how far the roof is up (0 .. 1), `tilt` how far it tips over and
    *  `round` to which side; `twirl` [an angle for every chair]; `t` seconds; `cam` (x, z) -> the way to the camera there */
-  const pose = ({ turn = 0, out = 0, rise = 0, tilt = 0, round = 0, twirl = [], t = 0, cam = () => 0, white = false }) => {
+  const pose = ({ turn = 0, out = 0, rise = 0, tilt = 0, round = 0, twirl = [], t = 0, cam = () => 0 }) => {
     spin.setFromAxisAngle(UP, turn);
     tip.setFromAxisAngle(A.set(Math.cos(round), 0, -Math.sin(round)), tilt);
     roof.position.y = M.down + rise * M.climb;
@@ -286,8 +287,6 @@ export function theSwings() {
     strings.instanceMatrix.needsUpdate = true;
     for (const r of riders) {
       const c = chairs[r.chair];
-      r.g.visible = !white;
-      if (white) continue;
       place(r.g, c, cam, r.D.under ? -0.05 : 0.02, twirl[r.chair]);
       const f = out < 0.2 ? 0 : out < 0.5 ? 1 : 2 + (Math.floor(t * (r.D.under ? 3 : 4.5) + r.chair) % 2);
       if (f !== r.f) {
@@ -305,5 +304,16 @@ export function theSwings() {
     g.rotation.set(0, yaw, lean, 'YXZ');
     g.scale.x = (k < 0 ? -1 : 1) * Math.max(0.3, Math.min(1, Math.abs(k) * 2.2));
   };
-  return { root, still, roof, tent, floor, chairs, strings, riders, pose };
+  return {
+    root,
+    still,
+    tent,
+    crew,
+    chairs,
+    strings,
+    riders,
+    pose,
+    /** what `pose` puts somewhere, for a twin of the ride that has to follow */
+    moving: () => [roof, ...roof.children, ...chairs.map(c => c.g)]
+  };
 }
