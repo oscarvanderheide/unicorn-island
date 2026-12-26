@@ -1009,13 +1009,15 @@ export function ferry(S, ends0) {
   };
   const water = new THREE.Group();
   water.add(unseen(9, 0.3, 6.5, 3.2, -0.05));
-  water.userData.mobileTarget = water.userData.walkIn = true;
+  water.userData.mobileTarget = water.userData.walkIn = water.userData.tapWhenVisible = true;
   S.world(water);
   S.tap(water, () => {
     if (mode || empty || away || !onPlanks(ends[at])) return 'on';
     board();
   });
   const waterAlong = () => {
+    // (only while she stands on the planks: from anywhere else a tap there is for the water, or whatever swims in it)
+    water.visible = !mode && !empty && !away && onPlanks(ends[at]);
     water.position.set(boat.x, WATER_Y, boat.z);
     water.rotation.y = boat.a;
   };
@@ -1149,6 +1151,7 @@ export function ferry(S, ends0) {
     },
     friends,
     step({ dt, time }) {
+      water.visible = false;
       discoveries.step(dt, time, boat, mode === 'sail');
       allEnds();
       think.step(dt);

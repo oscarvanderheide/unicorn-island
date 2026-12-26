@@ -55,8 +55,8 @@ const STANDS = {
   asked: [-4.6, 20.6],
   paper: [12.0, 18.6],
   small: [12.0, 18.6],
-  // (beside the parcels, not before them)
-  party: [-0.7, 20.4],
+  // (where the surprise leaves her: left of the parcels, the fairy on their other side)
+  party: [-6.0, 19.9],
   ribbon: [-6.0, 21.0],
   boat: 'platform',
   // (on the planks, the boat before her)
@@ -104,7 +104,9 @@ export function theFair(S) {
     }
     last = step;
     if (past('party')) whiteSays = null;
-    S.save();
+    // (after the splash she sits in the boat: opened again she is on the jetty, not back at the station)
+    if (step === 'done') S.saveAt(...fair.stand('done'));
+    else S.save();
     tell(true);
     return true;
   };

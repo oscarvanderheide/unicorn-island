@@ -1631,6 +1631,12 @@ function buildSet(def) {
       bellHook = fn;
     },
     save: () => writeSave(), // (a moment saves what it changed before it plays)
+    /** the same, and opened again she stands at (x, z) (the world's measure): a film has taken her on, but she is not there yet */
+    saveAt(x, z) {
+      lastSpot = [+x.toFixed(2), +z.toFixed(2)];
+      lastOn = [s.name, ...(ORIGIN[s.name] || [0, 0])];
+      writeSave();
+    },
     /** a bird that gives a feather for the wings: its tap does what it always does, and drops the feather if it is still wanted */
     featherFrom(f, bird, up = 0) {
       const own = f.onTap;

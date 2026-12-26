@@ -269,6 +269,35 @@ export default async function (t) {
       await reach('done', 16);
       await free();
       await shot('jetty');
+      // DOCK=1: closed while they still sit in the boat: opened again on the jetty, the three of them; then into the boat, out to
+      // sea and back in at the same jetty
+      if (process.env.DOCK) {
+        const three = async n => {
+          const p = await me(),
+            f = await js(`['zus', 'unicorn'].map(n => __p.posOf(n)?.map(v => +v.toFixed(1)))`).catch(() => null);
+          await shot(n);
+          console.log('     ', n, 'she', p.map(v => v.toFixed(1)).join(' '), 'the others', JSON.stringify(f), 'from', O.join(' '));
+          return p;
+        };
+        await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+        await ready();
+        await t.sleep(2500);
+        const p = await three('dock-again');
+        ok(p[0] < -31.5 && Math.abs(p[1] - 20) < 1, 'opened again after the splash: on the jetty');
+        const [bx, bz] = (await js(`__p.toy('boot')`)).boat,
+          c = await js(`__p.screenOf(${bx}, 0, ${bz})`);
+        await t.click(...c);
+        ok(await until(async () => (await js(`__p.toy('boot')`)).mode === 'sail', 12), 'into the boat');
+        const q = await js(`__p.toy('boot')`),
+          i = q.names.indexOf('regenboog');
+        await t.ev(`__p.toyDo('boot', 'goTo', ${q.moors[i][0] - 8}, ${q.moors[i][1]})`);
+        await t.sleep(600);
+        await t.ev(`__p.toyDo('boot', 'goTo', ${q.moors[i][0] - 2.4}, ${q.moors[i][1]})`);
+        ok(await until(async () => !(await js(`__p.toy('boot')`)).mode, 14), 'out on the jetty again');
+        await three('dock-out');
+        await t.sleep(3000);
+        await three('dock-out-2');
+      }
       const b = await js(`__p.toy('boot') ?? null`);
       console.log('     boat', JSON.stringify(b).slice(0, 300));
     }
