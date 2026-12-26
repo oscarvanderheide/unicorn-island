@@ -2196,6 +2196,7 @@ function makeFigure(name, spec0) {
     // (the pose this drawing shows: a pose set between two stop-motion ticks shows only at the next one, and what goes with
     // her drawing, like her bed's blanket turned back in step with hers, follows this)
     fig.drawnPose = fig.poseName;
+    fig.drawnView = view;
     const m = tex(view, i);
     if (mat.map !== m) {
       mat.map = m;
@@ -2204,6 +2205,8 @@ function makeFigure(name, spec0) {
   };
   /** one drawing of a pose made ahead */
   fig.prime = (i, ps, v = 'side') => tex(v, i, ps, 'open').image;
+  /** the drawing itself, for a second card that goes with hers (her arm over the paddle board's edge) */
+  fig.drawing = (i, ps, v = 'side') => tex(v, i, ps, 'open');
   /** her pose drawn this very frame, all of it, not at the next stop-motion tick: for a movement that has to run smoothly */
   fig.drawNow = () => {
     fig.eyes = fig.asleep ? 'shut' : fig.eyes;
@@ -2564,11 +2567,14 @@ function stepFin(dt) {
 }
 /* the mask and snorkel she wears while she swims and dives: drawn on her head itself (kids.js, goggles), so they go with it
    however she lies or turns */
-let bubble = 0;
+let bubble = 0,
+  maskT = 0;
 function stepMask(dt) {
   const diving = !!(playing && playing.mask); // (the dive under the pier: a toy that wants her mask on, set-duik.js)
   const fl = girl.swimming ? floorAt(girl.x, girl.z, girl) || {} : {};
-  const on = diving || (!!girl.swimming && gear.snorkel && !playing && !fl.open && !fl.sea); // (no mask out at sea either: her mermaid tail is how she swims there)
+  // (not before she has swum there for a moment: on the edge of a bathing place it flashed on for one picture)
+  maskT = girl.swimming && gear.snorkel && !playing && !fl.open && !fl.sea ? maskT + dt : 0;
+  const on = diving || maskT > 0.15; // (no mask out at sea either: her mermaid tail is how she swims there)
   // (`maskUp`, 0.5 to 0: she is pulling it down over her head, in a few held steps)
   girl.masked = on ? Math.ceil(((diving && playing.maskUp) || 0) * 8) * 11 : null;
   if (!on || diving) return; // (no mask in a bathing place, nor before she has found it)

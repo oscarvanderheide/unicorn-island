@@ -412,23 +412,24 @@ export const GRAAF = [
   [0.02, 0, 110, 150, 1.12, 0.3]
 ];
 /** Flat on her belly on the paddle board (supboard.js), which lays her card along it: 'up' is ahead and +x is down. She paddles with
- *  her two hands in turn. Every drawing: [her far hand: how far ahead of her shoulder and how far under it, in arms' lengths; her near and
- *  her far foot: how far up behind her]. Her near arm goes over the board's edge into the water: a card of its own (supboard.js).
+ *  her two hands in turn. Every drawing: [her near arm: how far it is turned ahead from straight down, and how long it shows, in arms' lengths; her
+ *  near and her far foot: how far up behind her]. Her far arm does what the near one does four drawings on. Her near arm hangs over the board's
+ *  edge, before the board, so it is a drawing of its own on a card before hers: the pose 'suparm'.
  *  0..3 the near hand pulls and the far one goes forward, 4..7 the other way about; 8 and 9 lying still, her feet waving;
  *  10 and 11 holding on tight as it wobbles */
 export const SUPS = [
-  [-0.5, 0.5, 10, 24],
-  [0.2, 0.1, 14, 20],
-  [0.8, 0.1, 19, 15],
-  [1.15, 0.4, 23, 11],
-  [1.05, 0.8, 24, 10],
-  [0.6, 1.0, 20, 14],
-  [0.1, 1.0, 15, 19],
-  [-0.4, 0.8, 11, 23],
-  [0.85, 0.7, 26, 8],
-  [0.85, 0.7, 9, 25],
-  [1.1, 0.6, 32, 2],
-  [1.1, 0.6, 2, 32]
+  [0.85, 1.25, 10, 24],
+  [0.35, 1.28, 14, 20],
+  [-0.2, 1.28, 19, 15],
+  [-0.7, 1.2, 23, 11],
+  [-0.95, 0.95, 24, 10],
+  [-0.2, 0.8, 20, 14],
+  [0.6, 0.85, 15, 19],
+  [1.05, 1.1, 11, 23],
+  [0.5, 0.92, 26, 8],
+  [0.5, 0.92, 9, 25],
+  [0.95, 1.05, 32, 2],
+  [0.95, 1.05, 2, 32]
 ];
 export const SUP_STROKE = 8,
   SUP_REST = [8, 9],
@@ -440,13 +441,6 @@ const fromBehind = o => {
     d = o.foot - foot;
   // (her head lower too: half of her back is behind it)
   return { ...o, headY: o.headY + d + 9, neck: o.neck + d, hem: hem + d, foot: foot + d };
-};
-/** the colours of her arm on its own: the arm, the hand, and a boy's short sleeve (or null) */
-export const armColours = (who, wear) => {
-  const o = dollOf(who),
-    on = ones(wear);
-  if (on) return [on.c, o.skin, null];
-  return wear.dress === 'verband' ? ['#fffaf0', '#fffaf0', null] : [o.skin, o.skin, o.boy ? shirtCol(o, wear) : null];
 };
 /** Picking something up (Oscar, 2026-12-23: "the animation for picking up a flower could be refined, feels a bit
  *  jumpy/jittery"): her arms went from her sides to out before her in one drawing. PLUK drawings lie in between: she bows a
@@ -597,16 +591,20 @@ function rig(o, view, pose, f) {
     }
     // flat on her belly on the paddle board: her head up, her shins up behind her
     if (pose === 'sup') {
-      const [ahead, down, upN, upF] = SUPS[f] || SUPS[8],
+      const [, , upN, upF] = SUPS[f] || SUPS[8],
+        hand = ([x, y], i) => {
+          const [a, l] = SUPS[i] || SUPS[8];
+          return [x + A * l * Math.cos(a), y - A * l * Math.sin(a)];
+        },
         knee = o.hem + 4,
         shin = (up, x) => {
           const a = 0.75 + (up / 32) * 1.2;
           return [x - 24 * Math.sin(a), knee + 24 * Math.cos(a)];
         };
-      r.shN = [cx + 7, sh + 2];
+      r.shN = [cx + 9, sh + 3];
       r.shF = [cx + 2, sh];
-      r.handN = r.shN;
-      r.handF = [cx + 2 + A * down, sh - A * ahead];
+      r.handN = hand(r.shN, f);
+      r.handF = hand(r.shF, f < SUP_STROKE ? (f + 4) % SUP_STROKE : f);
       r.hipN = [cx + 7, thigh];
       r.hipF = [cx - 5, thigh];
       r.kneeN = [cx + 8, knee];
@@ -996,7 +994,8 @@ function rig(o, view, pose, f) {
   }
   // on the paddle board, from behind: her two hands in the water, one on each side
   if (pose === 'sup') {
-    const [ahead, , upN, upF] = SUPS[f] || SUPS[8];
+    const [turn, , upN, upF] = SUPS[f] || SUPS[8],
+      ahead = turn * 0.9;
     r.legs = [];
     // (her shins are up, her soles to us)
     r.soles = [
@@ -2672,6 +2671,14 @@ function kidSide(g, o, R, wear, eyes) {
   }
   onHead(g, R, () => headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }));
 }
+/** nothing but her near arm, as kidSide draws it */
+function armAlone(g, o, R, wear) {
+  if (wear.dress === 'verband') return wrapped(g, C(...R.shN, ...R.handN, 8, 9), 8);
+  const on = ones(wear);
+  piece(g, on ? on.c : o.skin, C(...R.shN, ...R.handN, 6.5, 8));
+  if (on) piece(g, o.skin, E(...R.handN, 6, 6), 0.4);
+  else if (o.boy) sleeve(g, shirtCol(o, wear), R.shN, R.handN);
+}
 /** her head seen from the side: the hair behind, the face, then the hair on top with a fringe (and the clip) */
 function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
   const { cx } = R,
@@ -3635,6 +3642,12 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
     // (no wings and nothing in her hand to lie on)
     kidFB(g, o, R, { ...(wear || NONE), back: null, hand: null }, eyes, false);
     g.restore();
+    return;
+  }
+  // (on the paddle board: her near arm alone, on the card before hers)
+  if (pose === 'suparm') {
+    const o = dollOf(who, look);
+    if (view === 'side') armAlone(g, o, rig(o, 'side', 'sup', f), wear || NONE);
     return;
   }
   const doll = dollOf(who, look),
