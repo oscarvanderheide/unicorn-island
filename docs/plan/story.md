@@ -666,9 +666,10 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
    rowed with empty hands, he blows his horn, waves his map and fires his cannon till she comes. A tap on him or his ship: she walks till she stands below him, he takes the map out of his coat and unrolls it, and then it fills the picture, no bubbles. With the oar in the boat the camera comes back to her for the bubble; it does not go out to the star.
    *Girl: the star on the waves.*
 4. **Rings and eruption** (`voyage.js`, `seastar.js`, `starchase.js`): once she sits in the boat with the oar the rings come up out of the
-   water, the nearest first (nobody in the boat, or no oar: no rings); the last ones lie in a row east. The star floats ahead through the seven rings, off
-   again each time she comes near. After the seventh a film of 14 s, no clouds: calm, a first growl, she stops and looks
-   round, the sea boils, she stretches out her hand, a second of silence, and up they go. Once she has slid off the rainbow
+   water, the nearest first (nobody in the boat, or no oar: no rings); the last ones lie in a row east. The rings lead the way by themselves; the star
+   stays at its one spot in the sea and nobody rows after it. Past the last ring (through it, or round it however wide, also when she left one out) she
+   sails on a little to the east in the ordinary picture. Then the black bars slide in and the film begins: calm, a first growl, she
+   stops and looks round, the sea boils, she holds on to her baby, a second of silence, and up they go, the star far off as well. Once she has slid off the rainbow
    the star comes down behind the biscuit doors (`biscuit-gate.js`); sparkles rise there till they are open. A tap on the
    shut doors: *Girl: the star*, then the bear.
 5. **The cake's top** (`mamafly.js`, `mamasky.js`; now the folding cake on the square, `foldcake.js`: the gummy

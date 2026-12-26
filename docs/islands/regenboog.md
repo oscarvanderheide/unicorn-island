@@ -68,6 +68,8 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 - **How a thing stands is read every frame** (`fair.past('party')`, `fair.gate('stage')`, `fair.white()`), never remembered by the piece itself. That keeps it whole after a reload or a jump in the story book.
 - **Everything has a blank white twin** (`fair.twin`) until the surprise, also what is added to the garden. Never change a shared `paper()` material. Not white: she, the parrot, the jungle, the fairy, the workshop's paint.
 - **She is alone from `jungle` to `party`** (`ALONE` in `fair.js`): no sister, no unicorn, no way off the island.
+- **Her face follows the story, also while she walks and stands** (`mood` in `fair.js`): sad from the landing until she is through the doors, confused from her first sight of the white fair,
+  glad again only when her sister and her unicorn are both unwrapped. No smile in between. Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a picture at each step.
 - **Camera:** one still picture per place that glides into the next, no zoom for a toy. A place that gets a picture of its own needs it upright too: `tall` and `riseTall`, and `up` for a film's shot
   with a fixed `dist` and `fov`. Upright such a shot is only a quarter as wide.
 - **What stands south of her must not hide her.** The doors, the wall and the wood sink step by step as she walks away from them, never all at once. The ball bath's hedge sinks away while she is behind it.

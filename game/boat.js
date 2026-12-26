@@ -17,7 +17,7 @@ import { come, home, mine, run } from './sister.js';
 //   no oar       at first the boat has none: it lies on the sea's bottom (set-duik.js). Once they have seen the star, she
 //                hops in all the same, sits down and rows with her empty hands, till she sees there is nothing in them
 //                (`gag`). From then on Captain Ko calls her (captain.js). With the oar found, it lies in the boat and it goes
-//   the film     after the last ring the lost star's film has the boat (starchase.js), till the sunk island throws it up
+//   the film     after the last ring the film of the island coming up has the boat (starchase.js), till the sunk island throws it up
 // The boat belongs to no island (S.world): it is on the water between them, and never put away with one.
 import { THREE, paper, slab, card, whiteEdge, edgeMat, uvGen, paperBump, WATER_Y } from './kit.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
@@ -443,7 +443,7 @@ export function ferry(S, ends0) {
       lag: 1
     }; // (yaw: from the south-west, so the island stands before her)
   // (the voyage may take the camera for a while: { look, shot, rate }, or the boat itself: { step(dt) => { x, z, a, pull,
-  //  shake, free, after() } }, the film of the lost star, starchase.js)
+  //  shake, free, after() } }, the film after the last ring, starchase.js)
   let cine = null,
     auto = null;
   // the island rising under the boat (voyage.js): a rumble, then the boat is thrown up into the sky; she and her unicorn fly
@@ -525,6 +525,10 @@ export function ferry(S, ends0) {
           toy.look = cine.look;
           toy.shot = cine.shot;
           toy.rate = cine.rate || 0.5;
+        } else {
+          toy.look = [boat.x + Math.cos(boat.a) * 2.5, boat.z - Math.sin(boat.a) * 1.5];
+          toy.shot = SAIL;
+          toy.rate = 1.2;
         }
         return;
       }

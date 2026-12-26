@@ -285,6 +285,12 @@ export function theFair(S) {
     /* ---- alone ---- */
     /** her sister and her unicorn are back, a moment before the save says so (as they jump out of the parcels) */
     together: () => S.alone(false),
+    /** how she feels, all of it: sad in the jungle, for she has lost them; confused from her first sight of the white fair; glad
+     *  (null) once her sister and her unicorn are both out of the paper */
+    mood() {
+      if (!at() || past('ribbon') || fair.parts.fairy?.both()) return null;
+      return at() === 'jungle' && S.girl.z > S.at([0, LINES.wall.z])[1] ? 'sad' : 'confused';
+    },
 
     /* ---- where, in the world's measure ---- */
     spot: name => S.at(SPOTS[name]),
@@ -302,7 +308,14 @@ export function theFair(S) {
       //  in the middle of the surprise)
       if (x > L.fronts.x - 0.4 && at() === 'party') return false;
       // (not in or behind the barn's walls, nor before its floor)
-      if (x > L.fronts.x && (z < L.barn.z + 0.5 || z > L.barn.front - 0.3 || x > L.barn.x1 - 0.4 || (x < L.barn.x0 + 0.4 && (z < L.barn.west + 0.2 || z > 18.4)))) return false;
+      if (
+        x > L.fronts.x &&
+        (z < L.barn.z + 0.5 ||
+          z > L.barn.front - 0.3 ||
+          x > L.barn.x1 - 0.4 ||
+          (x < L.barn.x0 + 0.4 && (z < L.barn.west + 0.2 || z > 18.4)))
+      )
+        return false;
       if (x > L.fronts.x - 0.4) return past('asked') && x > L.fronts.x + 0.4;
       if (x < L.canal.x + 0.9) return past('ribbon') && x < L.canal.x - 0.9;
       return z > L.fronts.north + 0.4;
@@ -331,7 +344,13 @@ export function theFair(S) {
         b.visible = part || w;
       }
     },
-    state: () => ({ step: at(), white: fair.white(), prints: fair.prints().length, ribbon: fair.ribbon(), alone: S.alone() })
+    state: () => ({
+      step: at(),
+      white: fair.white(),
+      prints: fair.prints().length,
+      ribbon: fair.ribbon(),
+      alone: S.alone()
+    })
   };
   return fair;
 }

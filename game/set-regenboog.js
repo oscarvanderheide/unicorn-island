@@ -207,6 +207,7 @@ export default {
       start: SPOTS.landing,
       uni: [SPOTS.landing[0] - 1, SPOTS.landing[1] + 0.4],
       standNow: () => fair.stand(),
+      mood: () => fair.mood(),
       mayStand: (x, z) => fair.mayStand(x, z),
       pets: all.flatMap(p => p.pets || []),
       shadow: { follow: 20 },

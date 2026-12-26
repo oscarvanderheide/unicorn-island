@@ -1411,6 +1411,8 @@ export function fairy(S, fair) {
     // (the last one is out: a moment to see who that is, before they fall into each other's arms)
     seenOut = 0;
   const open = () => torn.map(n => n > 2);
+  // (her sister and her unicorn are both out of the paper: fair.mood)
+  fair.parts.fairy = { both: () => open()[0] && open()[1] };
   const tear = i => {
     if (torn[i] > 2 || fair.at() !== 'party' || film) return;
     torn[i]++;

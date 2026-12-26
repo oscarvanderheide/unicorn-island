@@ -1,7 +1,7 @@
 // The beach's main line, by itself: two halves that can run side by side. Pictures tmp-shots/tosea-<part>-*.png
 //   PART=star   from the lighthouse's door: up, the star found, a boat thought of, down, to the boat, no oar (boat.js `gag`),
 //               Captain Ko calls, back to him, his map
-//   PART=sail   the oar in the boat: off, through the seven rings by taps on the water, the last ones going east, the film
+//   PART=sail   the oar in the boat: off, through the rings by taps on the water, on east, the film, the landing  HOW=all|round|slow|past
 //   PART=ko     from the boat without an oar to Captain Ko's open map, by real taps (WHO=anna|fenna, TAP=ko|schip: him or his hull)
 export default async function (t) {
   const part = process.env.PART || 'star';
@@ -132,33 +132,59 @@ export default async function (t) {
     await t.ev(`__p.tap('boot')`);
     ok(await until(async () => (await toy('boot')).mode === 'sail'), 'she sails');
     ok(await until(async () => (await toy('voyage')).ringsUp.every(u => u === 1)), 'the rings are up');
-    const at = (await toy('voyage')).ringsAt;
-    let last = 0,
-      way = null;
+    // HOW=all through every ring; round: past the third and round the last one; slow: one short tap, and wait till the boat lies still
+    const how = process.env.HOW || 'all',
+      at = (await toy('voyage')).ringsAt,
+      home = (({ x, z }) => [x, z])(await toy('zeester')),
+      stops = at.map(([x, z], i) => (how === 'round' && i === 2 ? [x + 5, z] : how === 'round' && i === 6 ? [x, z - 4.5] : [x, z]));
+    if (how === 'past') {
+      // (short: put down well round the last ring, 16 to the north of it: the film must come by itself)
+      await t.ev(`__p.toyDo('boot', 'goTo', ${at[6][0] + 2}, ${at[6][1] - 16})`);
+      ok(await until(async () => (await toy('boot')).film, 15), 'round the last ring: she is taken along');
+      ok(!(await t.ev('__p.info().film')), 'no bars yet');
+      ok(await until(async () => (await toy('voyage')).chase.t > 3.5, 30), 'and the film begins');
+      console.log('boat', JSON.stringify((await toy('boot')).boat), 'island', JSON.stringify((await toy('voyage')).over));
+      await shot('past');
+      return;
+    }
+    if (how === 'round') stops.push([at[6][0] + 6, at[6][1] - 4.5]);
+    let n = 0,
+      moved = 0;
+    const still = async () => {
+      const s = await toy('zeester');
+      moved = Math.max(moved, Math.hypot(s.x - home[0], s.z - home[1]));
+    };
     await until(async () => {
-      const v = await toy('voyage'),
-        b = await toy('boot');
+      const b = await toy('boot');
+      await still();
       if (b.film) return true;
-      const n = v.rings.indexOf(false);
-      if (n !== last) {
-        if (n > 0) await shot('ring-' + n);
-        last = n;
+      let [dx, dz] = [stops[n][0] - b.boat[0], stops[n][1] - b.boat[1]];
+      if ((Math.hypot(dx, dz) < 1.3 || (n < 6 && (await toy('voyage')).rings[n])) && n < stops.length - 1) {
+        n++;
+        await shot(how + '-ring-' + n);
+        [dx, dz] = [stops[n][0] - b.boat[0], stops[n][1] - b.boat[1]];
       }
-      const [gx, gz] = at[n < 0 ? 6 : n],
-        dx = gx - b.boat[0],
-        dz = gz - b.boat[1],
-        d = Math.hypot(dx, dz) || 1,
+      const d = Math.hypot(dx, dz) || 1,
         k = Math.min(1, 4.5 / d);
-      if (n === 6) way = [dx, dz];
+      if (how === 'slow' && b.v > 0.4) return false;
       await t.click(...(await t.ev(`__p.point(${b.boat[0] + dx * k}, -0.6, ${b.boat[1] + dz * k})`)));
       return false;
-    }, 150);
-    ok((await toy('voyage')).passed === 7 && (await toy('boot')).film, 'through all seven, and the film begins');
-    console.log('to the last ring:', way && way.map(v => +v.toFixed(1)), '(east, and hardly north or south)');
-    for (const a of [0.5, 4, 9, 12.6]) {
+    }, 200);
+    const v = await toy('voyage');
+    ok((await toy('boot')).film && v.passed === (how === 'round' ? 5 : 7), 'past the last ring she rows on: ' + v.passed + ' rings');
+    ok(!(await t.ev('__p.info().film')), 'and no black bars yet');
+    for (const a of [1.5, 3.4, 4.6, 6.2, 9.5, 12.8, 14.5]) {
       await until(async () => (await toy('voyage')).chase.t >= a || !(await toy('boot')).film);
-      await shot('film-' + a);
+      await still();
+      console.log(a, JSON.stringify([(await toy('voyage')).chase.t, (await toy('boot')).boat, await t.ev('__p.info().film')]));
+      await shot(how + '-film-' + a);
     }
+    ok(moved < 0.01, 'the star never moved: ' + moved);
     ok(await until(async () => (await t.ev('__p.gear().star')) === 'cake'), 'the island throws them up');
+    await t.sleep(1200);
+    await shot(how + '-up');
+    ok(await until(async () => !(await toy('boot')).mode, 30), 'she has landed ' + JSON.stringify((await t.ev('__p.info()')).girl));
+    ok(await until(async () => !(await t.ev('__p.info().playing')), 60), 'and she can walk');
+    await shot(how + '-landed');
   }
 }
