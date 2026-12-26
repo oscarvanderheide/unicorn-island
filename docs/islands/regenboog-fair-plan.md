@@ -330,7 +330,9 @@ It may also return `shots` (they come before piece 0's own, for a camera of its 
 
 **To look at a step:** `?set=regenboog&step=<step>`, or the story book, "The fair: ...". Pictures of all of them: `STEPS=square,party node cdp.mjs tests/t-fair-look.mjs`. The old island's tests (`t-paper-candy*`, `t-paper-party*`, `t-paper-loststar` and the like) no longer apply.
 
-**Stand-ins now:** everything drawn on the island except the fairy, the parrot and the paper; the black without eyes; the parcels open at one tap; the horse cannot be ridden; no snake or gumballs; the wheel, the flamingos, the maypole and the alpacas in the garden give one small answer to a tap, no more; the ride has no scenery; at the castle only the shore, the feather and the bubble.
+**All six pieces are in, in their rough version.** The whole story in one go, by taps: `FROM=blast CASTLE=1 node cdp.mjs tests/t-fair-story.mjs`; one stretch: `FROM=small TO=boat`; the game closed and opened again at every step: `REOPEN=1`. What each piece still leaves rough is said in the first lines of its file.
+
+**A thing that sinks out of the picture keeps its tap spot**, under the ground before the lens: its answer gives `'on'` while it is down, or a tap on the ground there goes to it. (The tiny door kept pulling her back in.)
 
 ### Two rounds
 
