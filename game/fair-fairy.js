@@ -529,15 +529,23 @@ export function fairy(S, fair) {
     [sx, sz] = SPOTS.parcels,
     [dx, dz] = SPOTS.stage,
     W = (x, z) => S.at([x, z]);
-  // where she stands: beside the lump, at the stage door pointing into it, before it with open arms, right of the parcels
+  // where she stands: beside the lump, at the stage door pointing into it, on its workshop side with open arms (where she who
+  // comes with the roll sees her), right of the parcels
   const AT = {
     left: [sx - 1.75, sz + 0.1],
     right: [sx + 1.75, sz + 0.1],
     door: [dx - 2.3, dz - 0.7],
-    wait: [dx - 2.5, dz + 0.9],
+    wait: [dx + 2.1, dz - 0.1],
     party: [sx + 2.7, sz - 0.1],
     ribbon: SPOTS.fairy
   };
+  // straight through the stage door, which stands askew: a step before it, a step past it
+  const DOOR = [
+      [dx - 0.8, dz + 0.74],
+      [dx + 0.66, dz - 0.61]
+    ],
+    /** the way from one spot to another, through the door if it lies between them */
+    via = (a, b) => [...(a[0] > dx === b[0] > dx ? [] : a[0] > dx ? [DOOR[1], DOOR[0]] : DOOR).map(p => p.slice()), b.slice()];
   const f = S.figure('fee', FAIRY),
     doek = S.figure('laken', DOEK),
     lap = S.figure('lapje', LAP);
@@ -616,6 +624,8 @@ export function fairy(S, fair) {
       if (walk(f, way, 2.5, dt)) {
         way = null;
         side = -side;
+        // (it turned once round in the air)
+        lap.lean -= side * Math.PI * 2;
         pt = 0;
         f.face = -side;
       }
@@ -628,10 +638,13 @@ export function fairy(S, fair) {
       const k = Math.floor(pt / 0.3) % 2;
       place(side < 0 ? AT.left : AT.right, -side);
       pose(k ? 'strain' : 'pull');
-      lap.x = x0 + side * (k ? 0.1 : 0);
-      lap.z = c[1] + 0.12;
-      lap.floatY = lap.y = 0.62 + (k ? 0.02 : 0);
-      lap.lean = side * (0.5 + 0.1 * k);
+      // (from where it came down she pulls it up against the lump again)
+      const near = pt < 0.45 ? 1 - Math.exp(-dt * 9) : 1;
+      lap.x += (x0 + side * (k ? 0.1 : 0) - lap.x) * near;
+      lap.z += (c[1] + 0.12 - lap.z) * near;
+      lap.y += (0.62 + (k ? 0.02 : 0) - lap.y) * near;
+      lap.floatY = lap.y;
+      lap.lean += (side * (0.5 + 0.1 * k) - lap.lean) * near;
       if (pt - dt < 0.02 || (k && Math.floor((pt - dt) / 0.3) % 2 === 0)) S.audible(f.x, f.z, 7) && sfx.rustle(0.4);
     } else if (pt < 2.75) {
       const u = (pt - 2.1) / 0.65;
@@ -680,6 +693,7 @@ export function fairy(S, fair) {
     S.play(toy);
   };
   const stop = () => {
+    if (film?.name === 'samen' && S.uni) S.uni.busy = false;
     film = null;
     fair.parts.doorWaits = false;
     girl.walking = false;
@@ -705,7 +719,7 @@ export function fairy(S, fair) {
     if (fair.at() !== 'square') return;
     let run1 = null;
     play('vraagt', (t, dt) => {
-      if (t < 6) lookAt(sx + 0.2, sz + 0.6);
+      if (t < 6) lookAt(sx + 0.2, sz + 1.1);
       once(0, () => {
         faceTo(girl, doek.x);
         // (the door is open from `asked` on; to see it open, it waits for her wand)
@@ -741,6 +755,8 @@ export function fairy(S, fair) {
         pose('cheer');
         f.hopV = 2.2;
         sfx.ding();
+        // (nearer by: from further back the rails of the ride hang in front of the door)
+        S.playing().shot.span = 8.4;
         run1 = [[sx + 1.9, sz + 0.8], AT.door.slice()];
       });
       if (t > 6.8 && t < 9.6) {
@@ -785,11 +801,14 @@ export function fairy(S, fair) {
         f.hopV = 2.4;
         sfx.cheer();
       });
-      once(0.8, () => {
+      if (t > 0.25 && t < 0.95) {
+        const to = girl.x + (f.x < girl.x ? -0.62 : 0.62);
+        if (Math.hypot(to - f.x, girl.z + 0.05 - f.z) > 0.03) walk(f, [[to - ox, girl.z + 0.05 - oz]], 5, dt);
+      }
+      once(0.95, () => {
         // (right up against it, both arms round the roll)
         pose('hug');
-        f.x = girl.x + (f.x < girl.x ? -0.62 : 0.62);
-        f.z = girl.z + 0.05;
+        faceTo(f, girl.x);
         f.hopV = 1.4;
         sfx.heart();
         S.confetti(f.x, 1.1, f.z, HEARTS, 8, S.heartGeo, 1.6);
@@ -798,8 +817,11 @@ export function fairy(S, fair) {
       once(2.3, () => {
         const gx = girl.x - ox,
           gz = girl.z - oz;
-        hers = [...(gx > sx + 1.5 ? [[sx + 1.9, sz + 1.5]] : []), [sx - 1.2, sz + 1.5], spot.slice()];
-        mine2 = [[gx + 0.7, gz + 0.1], [sx + 3.2, sz + 1.2], AT.party.slice()];
+        hers = via([gx, gz], [sx + 1.9, sz + 1.5]).slice(gx > sx + 1.5 ? 0 : -1);
+        if (gx <= sx + 1.5) hers = [];
+        hers.push([sx - 1.2, sz + 1.5], spot.slice());
+        // (she pushes: a step behind)
+        mine2 = [...via([gx, gz], [sx + 3.2, sz + 1.2]), AT.party.slice()];
         sfx.hop();
       });
       if (hers) {
@@ -810,11 +832,17 @@ export function fairy(S, fair) {
           }
         }
         if (mine2.length) {
-          walk(f, mine2, 3.6, dt);
+          if (t > 2.65) walk(f, mine2, 3.5, dt);
           if (!mine2.length) faceTo(f, girl.x);
         }
-        lookAt(Math.min(girl.x - ox + 1.6, sx + 3.4) * 0.5 + (sx + 0.2) * 0.5, sz + 0.6);
-      } else lookAt(girl.x - ox - 0.5, girl.z - oz);
+        // (with them, a little ahead; nearer by at the door, where the rails of the ride hang in front of it)
+        const x = girl.x - ox;
+        lookAt(Math.max(x - 1.6, sx + 0.2), x > sx + 4 ? girl.z - oz + 0.6 : sz + 1.1);
+        if (x < sx + 6) delete S.playing().shot.span;
+      } else {
+        S.playing().shot.span = 8.4;
+        lookAt(girl.x - ox - 0.3, girl.z - oz + 0.3);
+      }
       if (!hers || hers.length || mine2.length) {
         film.b = t;
         return;
@@ -828,7 +856,7 @@ export function fairy(S, fair) {
             fn();
           }
         };
-      lookAt(sx + 0.2, sz + 0.4);
+      lookAt(sx + 0.2, sz + 1.1);
       if (u < 0.9) {
         f.face = -1;
         pose('up');
@@ -1040,7 +1068,11 @@ export function fairy(S, fair) {
     if (film) return;
     if (at === 'jungle' || at === 'square') place(AT.left);
     else if (at === 'asked' || at === 'paper') place(AT.door);
-    else if (at === 'small') place(AT.wait);
+    else if (at === 'small') {
+      // (she has heard it: through the door, and there she is)
+      place(AT.door);
+      busy = via(AT.door, AT.wait);
+    }
     else if (at === 'party') place(AT.party, -1);
     // (from the parcels she runs there, where somebody can see it)
     if (at === 'asked' || at === 'small') idle = 9;
@@ -1083,7 +1115,7 @@ export function fairy(S, fair) {
         f.face = at === 'small' ? Math.sign(girl.x - f.x) || 1 : 1;
         pose(at === 'small' ? 'arms' : Math.floor(idle / 0.45) % 2 ? 'point' : 'scrap');
       } else if (at === 'small') {
-        if (!inside) busy = [home.slice()];
+        if (!inside) busy = via([f.x - ox, f.z - oz], home);
       } else busy = [home.slice()];
       return;
     }
@@ -1094,7 +1126,7 @@ export function fairy(S, fair) {
     } else if (at === 'paper') pose(Math.floor(idle / 0.4) % 2 ? 'arms' : 'cheer');
     else pose(Math.floor(idle / 0.8) % 2 ? 'point' : 'scrap');
     if (inside && idle > 11 && gx < dx - 4.2 && !S.playing()) {
-      busy = [[Math.min(gx + 1.7, dx - 3), Math.max(LINES.fronts.north + 1.4, gz + 0.35)]];
+      busy = via([f.x - ox, f.z - oz], [Math.min(gx + 1.7, dx - 3), Math.max(LINES.fronts.north + 1.4, gz + 0.35)]);
       sfx.squeak();
     }
   };
@@ -1131,7 +1163,8 @@ export function fairy(S, fair) {
         const [x, z] = W(sx, sz);
         if (near(x, z, 2.9) && !S.playing()) ask();
       } else if (at !== null && at !== 'jungle') byHerself(at, dt);
-      if (at === 'small' && near(f.x, f.z, 1.55) && !S.playing()) give();
+      // (well within sight of each other is near enough: she comes running the last bit)
+      if (at === 'small' && near(f.x, f.z, 2.7) && !S.playing()) give();
       if (at === 'party') {
         boxes.forEach((b, i) => {
           if (torn[i] > 2) return;
@@ -1174,7 +1207,7 @@ export function fairy(S, fair) {
     },
     toys: {
       fee: {
-        state: () => ({ film: film?.name ?? null, t: +(film?.t ?? 0).toFixed(1), torn: [...torn], at: [f.x, f.z].map(n => +n.toFixed(1)) }),
+        state: () => ({ film: film?.name ?? null, t: +(film?.t ?? 0).toFixed(1), beat: +(film?.b ? film.t - film.b : 0).toFixed(1), torn: [...torn], at: [f.x, f.z].map(n => +n.toFixed(1)) }),
         ask,
         give,
         tear

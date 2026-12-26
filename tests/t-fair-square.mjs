@@ -74,13 +74,22 @@ export default async function (t) {
   }
   if (!only || only === 'give') {
     await story('The fair: the roll is small, to the fairy');
-    await t.ev(`__p.placeAt(${o[0] + 9.2}, ${o[1] + 17})`);
-    await t.sleep(600);
-    await tap(6.6, 0, 17);
-    await t.sleep(1500);
     await shot('4-waits');
-    if (!(await fee()).film) await tap(5.4, 0, 17.4);
-    await film('krijgt', [1.2, 3.6, 7.4, 8.6]);
+    await tap(9.1, 0.5, 16.9);
+    await until(async () => (await fee()).film === 'krijgt', 8);
+    for (const [s, n] of [[1.2, 'hug'], [3.4, 'door']]) {
+      await until(async () => (await fee()).t >= s, 8);
+      await shot('krijgt-' + n);
+    }
+    // (from here counted from when both stand in their places)
+    await until(async () => (await fee()).beat > 0, 12);
+    for (const s of [2.2, 5.0, 6.0, 7.2, 8.9, 10.3]) {
+      await until(async () => (await fee()).beat >= s, 12);
+      await shot('krijgt-beat-' + s);
+    }
+    await until(async () => !(await fee()).film, 12);
+    await t.sleep(1500);
+    await shot('5-party');
   }
   if (!only || only === 'party') {
     if (only) await story('The fair: surprise, two parcels');
