@@ -1,11 +1,10 @@
-// The square of the fair (docs/islands/regenboog-fair-plan.md, steps 6 and 14): paving, a ring of fronts, the teacups, and
+// The square of the fair (docs/islands/regenboog-fair-plan.md, steps 6 and 14; docs/islands/regenboog-street.md): a street, the teacups, and
 // everybody who came to surprise her. Until the surprise all of it is blank white card, seen from the back and held up with a
 // strut and a piece of tape: what she pushes answers once and stands still again, and now and then somebody giggles.
-//   fronts       five along the north, the biggest one the gumball machine; three down each side, zigzag, so that they look at the
-//                square and at the camera; low boards further south, where the camera looks over them
-//   stage door   in the east row, set aslant so that she sees right into it from the square
-//   teacups      in the middle: fair-cups.js
-//   ball bath    and the small gumball machine beside it: fair-play.js
+//   houses       leaning, down both sides, two gates between them, and the gumball tower at the end: fair-street.js
+//   stage door   at the end of the alley behind the east gate, set aslant
+//   teacups      before the tower: fair-cups.js
+//   to play with the tower's crank, and the ball bath over in the garden: fair-play.js
 //   guests       a wobble while they are blank. At the surprise they turn round on their foot, the middle ones first.
 //                Who they are and what each does in colour: fair-guests.js
 // The fairy's film asks for the wave: fair.parts.square.hold() in the dark, .turn() as the light comes on (fair-fairy.js). Not
@@ -13,19 +12,18 @@
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge } from './kit.js';
 import { C as LIMB, P, piece } from './cut.js';
 import { LINES, SPOTS } from './fair.js';
+import { street } from './fair-street.js';
 import { fairPlay } from './fair-play.js';
 import { teacups } from './fair-cups.js';
 import { GUESTS, PARTY, guestActs, leap } from './fair-guests.js';
 
-const TAU = Math.PI * 2,
-  ROSE = '#e8798f',
+const ROSE = '#e8798f',
   CREAM = '#fff4e2',
   GOLD = '#f0c04e',
   MINT = '#7fcabb',
   SKY = '#86bfe2',
   LILAC = '#b79be3',
   ORANGE = '#ee9a5c',
-  LEAF = '#9ccb7c',
   PLUM = '#5b4358',
   // blank card, a little on the blue side: the light here is yellow
   BLANK = '#f4f5fb',
@@ -63,152 +61,14 @@ export function square(S, fair) {
     S.glue(w);
     return w;
   };
-  const strut = (g, x, h, z = 0.3) => {
-    put(g, [[-0.16, 0], [0.16, 0], [0.1, h], [-0.1, h]], WOOD, z, 0, x);
-    put(g, box(-0.36, 0, 0.36, 0.24), TAPE, z + 0.05, h - 0.2, x);
-  };
-
-  /* ---------------- the ground: cool and empty while it is white, rose rings after ---------------- */
-  const [cx, cz] = SPOTS.carousel;
-  const ground = (base, ring) => {
-    const g = new THREE.Group();
-    g.userData.live = true;
-    g.add(slab(rect(F.west + 0.1, F.north, F.x + 0.6, LINES.wall.z - 0.5), 0.026, 0.006, paper(base), whiteEdge));
-    for (const [i, r] of [7.6, 7.35, 5.7, 5.45, 3.9, 3.65].entries())
-      g.add(slab(blob(cx, cz + 0.6, r, r * 0.88, 812, 64, 0.01), 0.03 + i * 0.003, 0.003, paper(i % 2 ? base : ring), whiteEdge));
-    root.add(g);
-    S.glue(g);
-    return g;
-  };
-  const floorWhite = ground('#c9cddb', '#dde0ea'),
-    floorGay = ground('#f1d9d6', '#e7a9b4');
-
-  /* ---------------- the fronts ---------------- */
-  // what each of them sells, on a round sign on its roof: [colour, outline, how far in front]
-  const heart = Array.from({ length: 28 }, (_, i) => {
-      const a = (i / 28) * TAU;
-      return [0.02 * 16 * Math.sin(a) ** 3, 0.02 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))];
-    }),
-    spike = (n, a, b) => Array.from({ length: n * 2 }, (_, i) => [Math.sin((i / n) * Math.PI) * (i % 2 ? b : a), Math.cos((i / n) * Math.PI) * (i % 2 ? b : a)]),
-    disc = (r, x = 0, y = 0) => circlePts(r, 11, 20).map(([a, b]) => [a + x, b + y]);
-  const SELLS = {
-    ice: [['#d9a05c', [[-0.17, -0.02], [0.17, -0.02], [0, -0.38]], 0], ['#f7a8bd', disc(0.19, 0, 0.1), 0.02], ['#fff4e2', disc(0.13, 0.03, 0.25), 0.04], ['#d9546a', disc(0.05, 0.04, 0.37), 0.06]],
-    balloon: [[SKY, disc(0.17, -0.15, 0.1), 0], [GOLD, disc(0.17, 0.15, 0.12), 0.02], [ROSE, disc(0.18, 0, 0.2), 0.04], [PLUM, [[-0.015, 0.03], [0.015, 0.03], [0.02, -0.36], [-0.02, -0.36]], 0.01]],
-    star: [[GOLD, spike(5, 0.37, 0.17), 0]],
-    cake: [['#c98a5a', box(-0.28, -0.3, 0.28, -0.02), 0], ['#f7a8bd', [[-0.31, -0.06], [0.31, -0.06], [0.26, 0.12], [-0.26, 0.12]], 0.02], ['#fff4e2', box(-0.03, 0.1, 0.03, 0.28), 0.03], [ORANGE, disc(0.055, 0, 0.32), 0.04]],
-    flower: [[LILAC, spike(8, 0.36, 0.2), 0], [GOLD, disc(0.12), 0.03]],
-    fish: [[ORANGE, [[-0.34, 0.02], [-0.12, 0.2], [0.12, 0.14], [0.32, 0.24], [0.25, 0], [0.32, -0.22], [0.12, -0.12], [-0.12, -0.18]], 0], [PLUM, disc(0.035, -0.18, 0.05), 0.03]],
-    lolly: [['#fff4e2', box(-0.03, -0.4, 0.03, 0), 0], [ROSE, disc(0.24, 0, 0.12), 0.02], ['#fff4e2', disc(0.16, 0.01, 0.12), 0.04], [ROSE, disc(0.08, 0, 0.12), 0.06]],
-    heart: [['#d9546a', heart, 0]],
-    ball: [[MINT, disc(0.32), 0], ['#fff4e2', [[-0.31, 0.07], [0.31, 0.07], [0.31, -0.07], [-0.31, -0.07]], 0.02], [ROSE, disc(0.11), 0.04]],
-    moon: [[GOLD, disc(0.32), 0], ['#7d8cc4', disc(0.27, 0.14, 0.06), 0.02]]
-  };
-  /** a shop front `w` wide and `h` high */
-  const shop = (w, h, wall, roof, trim, door, sells) => {
-    const g = new THREE.Group(),
-      a = w / 2 - 0.12,
-      eave = h * 0.66,
-      n = 7;
-    put(g, box(-a, 0, a, eave + 0.1), wall, 0, 0, 0, 0.12);
-    // a counter under a striped awning, and a door beside it
-    const dx = door * a * 0.56,
-      cw = a * 0.98,
-      sx = -door * (a - cw / 2 - 0.16);
-    put(g, [[-0.42, 0], [0.42, 0], [0.42, 1.25], [0, 1.62], [-0.42, 1.25]], PLUM, 0.08, 0, dx);
-    put(g, box(-0.34, 0, 0.34, 1.2), trim, 0.12, 0, dx);
-    put(g, circlePts(0.06, 5, 10), CREAM, 0.17, 0.6, dx + 0.2);
-    put(g, box(-cw / 2, 0.72, cw / 2, 1.5), PLUM, 0.08, 0, sx);
-    put(g, box(-cw / 2 - 0.08, 0.6, cw / 2 + 0.08, 0.76), CREAM, 0.16, 0, sx);
-    for (let i = 0; i < n; i++) {
-      const s = (cw + 0.3) / n,
-        x = sx - (cw + 0.3) / 2 + s * (i + 0.5);
-      put(
-        g,
-        [[-s / 2, 0.06], [-s * 0.3, -0.04], [s * 0.3, -0.04], [s / 2, 0.06], [s / 2, 0.5], [-s / 2, 0.5]],
-        i % 2 ? CREAM : roof,
-        0.2,
-        1.42,
-        x
-      );
-    }
-    // the roof, its row of scallops
-    put(g, [[-a - 0.14, eave], [a + 0.14, eave], [a * 0.72, h], [-a * 0.72, h]], roof, 0.1);
-    const m = Math.round((2 * a + 0.2) / 0.34);
-    for (let i = 0; i < m; i++) put(g, circlePts(0.19, 7, 14), CREAM, 0.16, eave, -a - 0.1 + ((2 * a + 0.2) * (i + 0.5)) / m);
-    put(g, circlePts(0.52, 17, 26), trim, 0.2, eave + 0.6);
-    put(g, circlePts(0.45, 18, 26), sells === 'moon' ? '#7d8cc4' : CREAM, 0.24, eave + 0.6);
-    for (const [col, pts, z] of SELLS[sells]) put(g, pts, col, 0.29 + z, eave + 0.6, 0, 0.03);
-    return g;
-  };
-  const shopBack = (w, h) => g => {
-    const a = w / 2 - 0.12,
-      e = h * 0.66;
-    put(g, [[-a, 0], [a, 0], [a, e], [a + 0.14, e], [a * 0.72, h], [-a * 0.72, h], [-a - 0.14, e], [-a, e]], BLANK, 0, 0, 0, 0.12);
-    strut(g, -a * 0.45, 1.7);
-    strut(g, a * 0.45, 1.7);
-  };
   const stand = (g, back, x, z, turn = 0) => {
     at(g, x, z, turn);
     twoSided(g, back);
   };
-  const w = (F.x - F.west) / 5;
-  for (const [i, h, wall, roof, trim, door, sells] of [
-    [0, 3.4, '#d9c8f3', '#8f77cf', ROSE, -1, 'balloon'],
-    [1, 3.8, '#f8dfa0', ORANGE, MINT, -1, 'ice'],
-    [3, 3.8, '#bfe6da', '#4fae9d', ORANGE, 1, 'cake'],
-    [4, 3.4, '#f7c6ae', '#d9605e', SKY, 1, 'fish']
-  ])
-    stand(shop(w, h, wall, roof, trim, door, sells), shopBack(w, h), F.west + w * (i + 0.5), F.north);
-  // the gumball machine: a red foot, a globe full of balls, a gold knob and the hatch they roll out of
-  {
-    const g = new THREE.Group(),
-      R = 1.62,
-      gy = 2.95,
-      foot = [[-1.45, 0], [1.45, 0], [1.05, 1.75], [-1.05, 1.75]];
-    put(g, foot, '#d9546a', 0, 0, 0, 0.14);
-    put(g, circlePts(R, 9, 40), '#cfe6ee', 0.06, gy);
-    for (let i = 0; i < 46; i++) {
-      const r = Math.sqrt((i + 0.5) / 46) * (R - 0.22),
-        a = i * 2.4,
-        y = Math.sin(a) * r;
-      if (y > R * 0.42) continue;
-      put(g, circlePts(0.21, 20 + (i % 5), 14), BALLS[i % 6], 0.11 + (i % 3) * 0.02, gy + y, Math.cos(a) * r, 0.03);
-    }
-    put(g, box(-1.2, 1.55, 1.2, 1.82), GOLD, 0.16);
-    put(g, [[-0.85, 0], [0.85, 0], [0.55, 0.42], [-0.55, 0.42]], GOLD, 0.12, gy + R - 0.14);
-    put(g, circlePts(0.34, 31, 20), GOLD, 0.16, 1.02, 0);
-    put(g, box(-0.3, -0.07, 0.3, 0.07), CREAM, 0.22, 1.02, 0);
-    put(g, [[-0.42, 0.06], [0.42, 0.06], [0.42, 0.42], [0.2, 0.58], [-0.2, 0.58], [-0.42, 0.42]], PLUM, 0.12);
-    stand(
-      g,
-      b => {
-        put(b, foot, BLANK, 0, 0, 0, 0.12);
-        put(b, circlePts(R, 9, 40), BLANK, 0.02, gy);
-        strut(b, 0, 2.5);
-      },
-      F.west + w * 2.5,
-      F.north + 0.1
-    );
-  }
-  // down both sides, zigzag: each looks at the square and at us
-  const SLANT = Math.PI / 3,
-    doorTop = SPOTS.stage[1] - LINES.stage.wide / 2,
-    deep = (doorTop - F.north) / 3,
-    sw = deep / Math.sin(SLANT);
-  for (const [s, i, h, wall, roof, trim, sells] of [
-    [1, 0, 3.4, '#cfe3f4', '#5e8fc4', GOLD, 'moon'],
-    [1, 1, 3.6, '#f6cfd8', '#cf5f86', MINT, 'heart'],
-    [1, 2, 3.3, '#dcebc0', '#7fae58', ROSE, 'lolly'],
-    [-1, 0, 3.4, '#f7c6ae', '#d9605e', GOLD, 'star'],
-    [-1, 1, 3.6, '#bfe6da', '#4fae9d', LILAC, 'flower'],
-    [-1, 2, 3.3, '#f6cfd8', '#cf5f86', SKY, 'ball']
-  ]) {
-    const z = F.north + deep * (i + 0.5),
-      // (all of them on her side of the line: behind it is the canal, and the workshop)
-      x = s > 0 ? F.x - 0.25 : F.west + (sw / 2) * Math.cos(SLANT) + 0.05;
-    stand(shop(sw, h, wall, roof, trim, s, sells), shopBack(sw, h), x, z, -s * SLANT);
-  }
-  // further south low boards: the camera looks over them
+  // (the houses, the gates, the paving, the lights)
+  const houses = street(S, fair);
+
+  // along the workshop's side low boards
   const boards = (x0, z0, x1, z1, h) => {
     const long = Math.hypot(x1 - x0, z1 - z0),
       n = Math.round(long / 0.62),
@@ -226,8 +86,7 @@ export function square(S, fair) {
       turn
     );
   };
-  boards(F.x + 0.7, doorTop + LINES.stage.wide, F.x + 0.1, LINES.wall.z - 0.6, 2.0);
-  boards(F.west + 0.12, SPOTS.bridge[1] + LINES.bridge.wide / 2 + 0.1, F.west + 0.12, LINES.wall.z - 0.6, 1.1);
+  boards(F.x + 0.7, SPOTS.stage[1] + LINES.stage.wide / 2, F.x + 0.1, LINES.wall.z - 0.6, 2.0);
 
   /* the stage door: aslant in the row, an arch and one leaf that swings right round and lies flat along the boards */
   const [dx, dz] = SPOTS.stage,
@@ -303,41 +162,6 @@ export function square(S, fair) {
   };
   S.tap(leaf, throughDoor, 'toneeldeur');
 
-  /* ---------------- lamps on strings, from roof to roof ---------------- */
-  {
-    const g = new THREE.Group(),
-      glow = ['#ffe49a', '#ffc2cf', '#c9ecff', '#d9f5c0'].map((c, i) =>
-        paper(c, { extra: { emissive: ['#ffcf5c', '#ff8fa8', '#7fc8f0', '#a5dc7c'][i], emissiveIntensity: 0.75 } })
-      );
-    const X0 = F.west + 0.6,
-      X1 = F.x - 0.6,
-      swags = 5;
-    for (let k = 0; k < swags; k++)
-      for (let i = 0; i <= 8; i++) {
-        const u = i / 8,
-          x = X0 + ((X1 - X0) * (k + u)) / swags,
-          y = 2.62 - Math.sin(u * Math.PI) * 0.42;
-        if (i < 8) {
-          const v = (i + 1) / 8,
-            x1 = X0 + ((X1 - X0) * (k + v)) / swags,
-            y1 = 2.62 - Math.sin(v * Math.PI) * 0.42,
-            s = card(box(0, -0.014, Math.hypot(x1 - x, y1 - y), 0.014), 0.02, paper(PLUM), paper(PLUM));
-          s.position.set(x, y, F.north + 0.75);
-          s.rotation.z = Math.atan2(y1 - y, x1 - x);
-          g.add(s);
-        }
-        if (i < 8) {
-          const b = card(circlePts(0.1, 3 + i, 12), 0.04, glow[(i + k) % 4], whiteEdge);
-          b.position.set(x, y - 0.12, F.north + 0.78);
-          g.add(b);
-        }
-      }
-    const t = fair.twin(g);
-    root.add(g, t);
-    S.glue(g);
-    S.glue(t);
-  }
-
   /* ---------------- everybody who waits for the surprise ---------------- */
   /** drawing 0: blank, from behind, a strut taped to it; after that its own drawings, one further on */
   const bothSides = (spec, rest) => {
@@ -358,7 +182,8 @@ export function square(S, fair) {
       }
     };
   };
-  const [px, pz] = SPOTS.parcels;
+  const [cx, cz] = SPOTS.carousel,
+    [px, pz] = SPOTS.parcels;
   const guests = GUESTS.map(([name, spec, [x, z], glad, face]) => {
     const f = S.figure('gast-' + name, bothSides(spec, 0));
     [f.x, f.z] = S.at([x, z]);
@@ -504,19 +329,14 @@ export function square(S, fair) {
     /** where eyes open in the dark: theirs, and of some more behind the counters */
     eyes: () => [
       ...guests.map(({ f }) => [f.x, f.y + f.H * 0.78, f.z]),
-      ...[
-        [-11.2, 1.2, 6],
-        [-6.6, 1.25, 6],
-        [0.4, 1.2, 6],
-        [4.6, 1.25, 6]
-      ].map(([x, y, z]) => {
+      ...houses.eyes.map(([x, y, z]) => {
         const [a, b] = S.at([x, z]);
         return [a, y, b];
       })
     ]
   };
 
-  const play = fairPlay(S, fair);
+  const play = fairPlay(S, fair, houses.tower);
 
   return {
     step(o) {
@@ -525,8 +345,7 @@ export function square(S, fair) {
       const white = fair.white(),
         here = S.where() === 'regenboog';
       if (white) held = false;
-      floorWhite.visible = white;
-      floorGay.visible = !white;
+      houses.step(dt);
       // the stage door
       const open = fair.gate('stage') && !fair.parts.doorWaits;
       swing += ((open ? 1 : 0) - swing) * Math.min(1, dt * 3);
@@ -584,7 +403,7 @@ export function square(S, fair) {
       ...play.toys,
       kopjes: cups.toy,
       plein: {
-        state: () => ({ white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), acts: guests.map(q => q.act.state()), door: +swing.toFixed(2) })
+        state: () => ({ ...houses.state(), white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), acts: guests.map(q => q.act.state()), door: +swing.toFixed(2) })
       }
     },
     spots: { ...play.spots, theekopjes: [cx, 0.9, cz + 1.7], toneeldeur: [dx, 1, dz] }

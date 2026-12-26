@@ -21,7 +21,7 @@ import { drawPrints, SAMPLE } from './paperworks.js';
 import { STAR } from './loststar.js';
 import { bubbleOver, bubbleOverTwo, thought } from './bubble.js';
 import { come, mine, run } from './sister.js';
-import { SPOTS, LINES } from './fair.js';
+import { ARCH, SPOTS, LINES } from './fair.js';
 
 const SCRAP = '#F6C445',
   SCRAP2 = '#E0567F',
@@ -610,25 +610,34 @@ export function fairy(S, fair) {
     me = {},
     [sx, sz] = SPOTS.parcels,
     [dx, dz] = SPOTS.stage,
+    [ax, az, ar] = ARCH.work,
     W = (x, z) => S.at([x, z]);
-  // where she stands: beside the lump, at the stage door pointing into it, on its workshop side with open arms (where she who
-  // comes with the roll sees her), right of the parcels
+  // where she stands: beside the lump, before the workshop's gate pointing into it, behind the stage door with open arms (where
+  // she who comes with the roll sees her), right of the parcels
   const AT = {
     left: [sx - 1.75, sz + 0.1],
     right: [sx + 1.75, sz + 0.1],
-    door: [dx - 2.3, dz - 0.7],
+    door: [ax - 1.1, az + 0.75],
     wait: [dx + 2.1, dz - 0.1],
     party: [sx + 2.75, sz + 0.1],
     // (a step aside of where the three of them have just hugged, behind the end of the ribbon)
-    ribbon: [SPOTS.fairy[0] - 1.2, SPOTS.fairy[1] - 0.1]
+    ribbon: SPOTS.fairy
   };
-  // straight through the stage door, which stands askew: a step before it, a step past it
-  const DOOR = [
+  // from the street to the workshop: straight through the arch of the gate, along the alley, and through the stage door, which
+  // stands askew. Each a step before it, a step past it
+  const WAY = [
+      [ax + Math.sin(ar) * 0.9, az + Math.cos(ar) * 0.9],
+      [ax - Math.sin(ar) * 0.7, az - Math.cos(ar) * 0.7],
       [dx - 0.8, dz + 0.74],
       [dx + 0.66, dz - 0.61]
     ],
-    /** the way from one spot to another, through the door if it lies between them */
-    via = (a, b) => [...(a[0] > dx === b[0] > dx ? [] : a[0] > dx ? [DOOR[1], DOOR[0]] : DOOR).map(p => p.slice()), b.slice()];
+    /** 0 on the street, 1 in the alley, 2 in the workshop */
+    part = ([x, z]) => (x > dx ? 2 : (x - ax) * Math.sin(ar) + (z - az) * Math.cos(ar) < 0 && x > ax - 0.9 && z > az - 1.6 ? 1 : 0),
+    /** the way from one spot to another, through gate and door if they lie between them */
+    via = (a, b) => {
+      const [p, q] = [part(a), part(b)];
+      return [...(p < q ? WAY.slice(p * 2, q * 2) : WAY.slice(q * 2, p * 2).reverse()).map(w => w.slice()), b.slice()];
+    };
   // where the girl stands by the parcels, and how much of the square is in the picture when only the four of them are
   const spot = [sx - 2.75, sz + 0.5],
     CLOSE = 6.5;
@@ -1011,7 +1020,7 @@ export function fairy(S, fair) {
       if (t > 8.6 && t < 11.4) {
         if (run1.length) {
           walk(f, run1, 4.6, dt);
-          lookAt((f.x - W(0, 0)[0]) * 0.8 + dx * 0.2, dz + 1);
+          lookAt((f.x - W(0, 0)[0]) * 0.8 + ax * 0.2, az + 1);
         } else {
           f.face = 1;
           pose('up');
@@ -1023,8 +1032,8 @@ export function fairy(S, fair) {
         hiccup(1.2);
         fair.parts.doorWaits = false;
         sfx.door(1);
-        const [x, z] = W(dx, dz);
-        S.confetti(x - 0.2, 1.0, z + 0.2, PARTY, 34, undefined, 3);
+        const [x, z] = W(ax, az);
+        S.confetti(x - 0.3, 1.0, z + 0.4, PARTY, 34, undefined, 3);
       });
       if (t > 12.2) pose(Math.floor(t / 0.5) % 2 ? 'point' : 'scrap');
       once(12.3, () => sfx.chime());
@@ -1081,7 +1090,7 @@ export function fairy(S, fair) {
       once(3.2, () => {
         const gx = girl.x - ox,
           gz = girl.z - oz;
-        // (round behind the gumball machine, and before the sheet along)
+        // (before the sheet along)
         hers = gx > sx + 1.5 ? [...via([gx, gz], [sx + 4.4, sz - 1.2]), [sx + 1.9, sz + 1.5]] : [];
         hers.push([sx - 1.2, sz + 1.5], spot.slice());
         // (she pushes: a step behind)
@@ -1101,7 +1110,7 @@ export function fairy(S, fair) {
         }
         // (with them, a little ahead; nearer by at the door, where the rails of the ride hang in front of it)
         const x = girl.x - ox;
-        lookAt(Math.max(x - 1.6, sx + 0.2), x > sx + 4 ? girl.z - oz + 0.6 : sz + 1.1);
+        lookAt(Math.max(x - 1.6, sx + 0.2), x > sx + 4 ? Math.min(girl.z - oz, sz - 1) + 0.6 : sz + 1.1);
         if (x < sx + 6) frame(CLOSE, 0.6);
       } else {
         frame(hers ? 8.4 : 6, 0.45);
@@ -1491,8 +1500,8 @@ export function fairy(S, fair) {
       if (Math.floor(idle / 0.7) !== Math.floor((idle - dt) / 0.7)) f.hopV = 1.3;
     } else if (at === 'paper') pose(Math.floor(idle / 0.4) % 2 ? 'arms' : 'cheer');
     else pose(Math.floor(idle / 0.8) % 2 ? 'point' : 'scrap');
-    if (inside && idle > 11 && gx < dx - 4.2 && !S.playing()) {
-      busy = via([f.x - ox, f.z - oz], [Math.min(gx + 1.7, dx - 3), Math.max(LINES.fronts.north + 1.4, gz + 0.35)]);
+    if (inside && idle > 11 && gx < AT.door[0] - 2 && !S.playing()) {
+      busy = via([f.x - ox, f.z - oz], [Math.min(gx + 1.7, AT.door[0]), Math.max(LINES.fronts.north + 1.4, gz + 0.35)]);
       sfx.squeak();
     }
   };

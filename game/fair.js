@@ -20,10 +20,12 @@ export const SPOTS = {
   doors: [-3, 27],
   tiny: [-1.9, 27],
   inside: [-1.9, 24.2],
-  carousel: [-3, 14.5],
-  bath: [-3, 9],
-  fairy: [-6.5, 19],
-  parcels: [-3.2, 19.4],
+  carousel: [-3, 10.6],
+  tower: [-3, 5.6],
+  bath: [-24.3, 21.4],
+  // (where she is from the ribbon on: beside its beginning, on the way to the garden's gate)
+  fairy: [-5.3, 18.9],
+  parcels: [-3.1, 20.1],
   stage: [7, 17],
   tins: [15, 11],
   sheet: [15, 15],
@@ -46,18 +48,20 @@ export const LINES = {
   fronts: { x: 7, half: 0.3, z0: -1.4, z1: 26.4, north: 5.4, west: -12.7 },
   stage: { z: 17, wide: 1.5 }
 };
+/** the two gates in the street, each with an alley behind it (to the bridge, and to the stage door): their middle, and their turn */
+export const ARCH = { garden: [-9.4, 17.2, 0.62], work: [3.4, 17.2, -0.62] };
 /** which step opens what for good. (The tiny door opens a little sooner, as she stands before it: fair.unlock) */
 export const GATES = { tiny: 'square', stage: 'asked', doors: 'party', bridge: 'ribbon' };
 /** where she is put when a save is opened whose own spot is shut (or has changed) */
 const STANDS = {
   jungle: 'landing',
   square: 'inside',
-  asked: [-4.6, 20.6],
+  asked: [-4.6, 21.5],
   paper: [12.0, 18.6],
   small: [12.0, 18.6],
   // (where the surprise leaves her: left of the parcels, the fairy on their other side)
-  party: [-6.0, 19.9],
-  ribbon: [-6.0, 21.0],
+  party: [-6.0, 20.6],
+  ribbon: [-4.4, 21.0],
   boat: 'platform',
   // (on the planks, the boat before her)
   done: [-33.8, 20]

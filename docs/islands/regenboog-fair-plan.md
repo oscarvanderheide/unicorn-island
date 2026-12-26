@@ -126,6 +126,8 @@ side, then north-east: some 65 steps, 20 seconds of rowing. Our camera looks nor
 
 ## The places
 
+**The square is a street now:** `regenboog-street.md` says where everything on it stands, its camera, and where the ball bath went. It holds over the numbers below.
+
 One set, `regenboog`, same name, so that saves, the boat, the voyage and the story book keep working. All numbers are in the set's measure (x east, z south, a girl is
 1.2 to 1.38 tall). World = set + `ORIGIN.regenboog`. They are a start: shift them by a step or two where it looks better, but not the seams between pieces.
 
@@ -145,8 +147,8 @@ One set, `regenboog`, same name, so that saves, the boat, the voyage and the sto
 | --- | --- | --- | --- | --- |
 | **Jungle**, x -28..1, z 28..43 | dark green, a sandy path | Wild. The parrot's | Landing at (-24.6, 36.2). One path east in slow bends, and at (-3, 33) north under the curtain of leaves (z 32) to the doors. Before the wall a wood as high as the picture (z 31): nothing shows of what is behind it. Snake's stone at (-12.5, 33.7). The lion beside it at (-10.5, 33.4), far enough west that the first sight of the doors is theirs alone. East of x 1 and west of x -28 only wood, down to the sea: no way round | the fair (doors shut), the jetty |
 | **Doors and wall**, z 26..28 | | The fairy's front gate | Wall 3 high from shore to shore. Doors at x -3, 4.4 wide, 5.2 high. Tiny door in the right one, 0.95 high. Bell post at (-6.2, 28.8) | |
-| **Square**, x -12..6, z 5..25 | pale paving, rings of stone | A fair's main square. The fairy's | Teacups in the middle (-3, 14.5). Fronts in a ring: five along z 6, two on each side. The gumball machine is the biggest front, middle back, the ball bath at its feet (-3, 9). Fairy and her sheet at (-6.5, 19). Stage door in the east side (6.5, 17). Bridge in the west side (-12.8, 17) | workshop, garden |
-| **Workshop**, x 8..23, z 4..25 | wooden boards | Where the fair is made. The fairy's | Shed at the back (15, 6). Paint tins in a row at z 11. The sheet, 6 × 4, middle (15, 15). The snapper along its back edge (12..19, 12.7), the store roll behind it. The pogo stick at (13.5, 18.5), the glitter at (17.3, 18.3). The backs of the square's fronts along x 7.5, struts and all. Two blank card animals waiting | the rides |
+| **Square**, x -12..6, z 5..26 | one paving from wall to wall | A fair's street. The fairy's | `regenboog-street.md`: leaning houses down both sides, two gates, the teacups and the gumball tower at the end |
+| **Workshop**, x 8..23, z 4..25 | wooden boards | Where the fair is made. The fairy's | Shed at the back (15, 6). Paint tins in a row at z 11. The sheet, 6 × 4, middle (15, 15). The snapper along its back edge (12..19, 12.7), the store roll behind it. The pogo stick at (13.5, 18.5), the glitter at (17.3, 18.3). The backs of the street's houses along x 7.5, struts and all. Two blank card animals waiting | the rides |
 | **Garden**, x -30..-14, z 3..25 | grass, water | The fair's quiet side. The flamingos' | A canal along x -13.5, bridge at z 17. Pond north with the big wheel standing in it (-22, 7), turned by the water, flamingos round it. Maypole on the lawn (-20, 17), two alpacas. Station at (-28, 14), jetty just south of it, out to the west at z 20 | the workshop |
 
 - **The jetty moves** from z 38 to z 20 (`regenboogLand().bridge`): it must lie beside the station, out of sight of the jungle. The sandbanks hang on the jetty's
@@ -165,7 +167,7 @@ One still shot per place that glides into the next; no zoom for a toy. Copy the 
 | --- | --- | --- |
 | `jungle` | x -19..1, z 31..45; `verdwaald` west of it, where she stands left in the picture and no sea shows | span 11, low (rise 0.24), follows her a little |
 | `deuren` | x -8..2, z 27.5..31 | **very low and looking up** (rise 0.08, ly 2.4, span 9): the doors run out of the top of the picture. Only here |
-| `plein` | the square | span 13, rise 0.32: teacups in the middle, all the fronts behind it |
+| `plein` | the street | span 17, rise 0.25, low and looking up a little: roofs and tower in the picture (`regenboog-street.md`, "Camera") |
 | `werkplaats` | the workshop | like `palet`: from higher up (rise 0.6, span 11), the whole sheet in the picture |
 | `tuin` | the garden | span 13, low, the wheel against the sky |
 | `station` | x -31..-25, z 10..22 | span 10, station and jetty together |
@@ -210,10 +212,10 @@ The riskiest part and the one that has to be the most fun. If time runs out, the
 | Paint, prints, sheet, folding round somebody | `paperworks.js` | The heart of it exists. It loses the palette, the wash lollipop and the party table. The prints (`[u, v, a, hoof, colour]`) are the pattern for every parcel |
 | **New: the teacups** | `fair-cups.js`, drawings `fair-teaset.js` | Flat paper cards, as everything is: a cup is its inside, whoever sits in it, and its front; dots and ear go round. A saucer that turns, four cups that each spin by themselves, a pot that blows bubbles. The merry-go-round belongs to the castle and is not copied here. It stands wherever `SPOTS.carousel` says |
 | **New: the party at the unwrapping** | `fair-square.js` `gather`, places in `fair-guests.js` `PARTY` | Placed from the parcels' spot. While she opens one they lean in and hold their breath; it is out, and the nearest leaps first, streamers from above; in the hug they hop on the beat and the teacups go round. Then each hops home. A welcome party: no candles, no number |
-| Gumball machine, ball bath | `gumball.js`, `candysteps.js` | Keep both as they play now; new place. The bath's place is a constant at the top of `candysteps.js` |
+| Gumball machine, ball bath | `gumball.js`, `fair-play.js` | The machine is the tower at the end of the street: a tap turns its crank, and a gumball rolls round the cups to her. The bath lies on the garden's lawn, large enough to run about in |
 | Flamingos, alpacas, maypole | `critters2.js`, `candy.js` `alpaca`, `children` | As they are |
 | **New: the guests on the square** | `fair-folk.js` (drawings), `fair-guests.js` (what they do) | Elephant, giraffe, hippo, kangaroo, zebra, a man on stilts. They live nowhere else: no animal or person of another island is copied here |
-| Shop fronts | `biscuit-cards.js` `cottage` as a start | Without icing: fair fronts, each another colour |
+| Shop fronts | `fair-street.js` | Houses of card, each another colour and roof, a round sign for what it sells |
 | Mama in the stars | `mamasky.js`, `loststar.js` | As is |
 | Potion | bottle from `potion.js` | A few drops are left from the pumpkin |
 | **New: the fairy** | drawing `FAIRY` in `tests/islands/park-map.js` | Frames: stand, pull at the paper, hiccup, innocent, point, arms out, wave, finger to lips, clap. A little smaller than the younger girl |
@@ -271,7 +273,7 @@ back as soon as it runs. Commit your own files by path. Other sessions are worki
 | --- | --- | --- | --- |
 | **0. Ground** (first, alone) | `set-regenboog.js` (new), `lands.js`, `boat.js`, `voyage.js`, `starchase.js`, `islets.js`, `feathers.js`, `paper.js`, new `fair.js` | Land (also the walled bay in the south, till now `cove` in `biscuit-gate.js`), wall as a plain block, what stands in for `S.shared.rainbow` (`top`, `foot`, `land()`: where the blast sets her down), places, shots, jetty. `fair.js`: the step in the save, `go(step)`, `S.shared.fair`, white twins, `S.alone`. Story book points. **And the whole story with stand-ins**: a plain card for the fairy, a box for the roll, a tap for every step, and the ride as a boat gliding along the curve, so that it can be walked from the boat to the star | |
 | **1. Jungle** | `fair-jungle.js`, `fair-doors.js`, `fair-lion.js` | Steps 2 to 6: plants, parrot, snake, bell, eyes, tiny door, the wall that sinks | 0 |
-| **2. Square** | `fair-square.js`, `fair-fairy.js` | Steps 6, 7, 13, 14: fronts, merry-go-round, gumballs, white people and animals, the fairy, black, eyes, surprise, parcels | 0 |
+| **2. Square** | `fair-square.js`, `fair-street.js`, `fair-fairy.js`, `fair-guests.js`, `fair-cups.js`, `fair-play.js` | Steps 6, 7, 13, 14: street, teacups, gumballs, white people and animals, the fairy, black, eyes, surprise, parcels | 0 |
 | **3. Workshop** | `fair-workshop.js`, `fair-snapper.js`, `fair-wrap.js` | Steps 8 to 12: paint, prints, pogo stick, glitter, snapper, roll, stuck, potion; afterwards wrapping | 0 |
 | **4. Ride** | `fair-ride.js`, `fair-station.js` | Steps 16 to 19 and the cart | 0 |
 | **5. Garden** | `fair-garden.js`, `fair-wheel.js`, `fair-along.js` | Step 15: bridge, ribbon, wheel, flamingos, maypole, alpacas | 0 |
@@ -362,7 +364,7 @@ Rough does **not** mean: a cut story, a step that needs explaining, a wrong size
 | --- | --- | --- |
 | **0. Ground** | The whole: land, wall, shots, save, being alone, white twins, black, the story with stand-ins | Speed of building and drawing; the transitions between shots |
 | **1. Jungle** | Path between flat green shapes, the parrot who flies ahead and calls, doors at full size, rope, bell, eyes, tiny door, the wall that sinks | Layers of leaves, vines, light; the parrot's giggle and look; the snake; the squeeze through the door (head, stuck, plop) |
-| **2. Square** | Ring of fronts, a merry-go-round that turns, five or six white figures, the fairy with four drawings (stand, pull, arms out, wave), sheet that wriggles, bubble, black, eyes, turning round, two parcels that open | The rest of the fairy's drawings and her hiccups; gumball machine and ball bath in place; everybody at the welcome; merry-go-round ride; each front its own trade |
+| **2. Square** | The street, teacups that turn, five or six white figures, the fairy with four drawings (stand, pull, arms out, wave), sheet that wriggles, bubble, black, eyes, turning round, two parcels that open | The rest of the fairy's drawings and her hiccups; gumball machine and ball bath in place; everybody at the welcome; merry-go-round ride; each front its own trade |
 | **3. Workshop** | Prints with her feet, the horse that hops and stamps, roll, too big, potion, carrying | Tins that tip, how the sheet curls, the roll with exactly her prints, the backs of the fronts |
 | **4. Ride** | Curve, boat, camera, the last hill as a swing, star, drop, splash, the cart. **The feel of the swing and the drop counts as rough:** get that right first, on bare rails | Trestles, lamps, cloud for the star, arms and hair, the wheels that drift off, view over what is below |
 | **5. Garden** | Ribbon that can be wound up, bridge, flat lawn, pond and wheel as scenery | Flamingos, maypole, alpacas as they play now; the wheel turned by the water |

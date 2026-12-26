@@ -176,7 +176,8 @@ export default async function (t) {
     },
     async asked() {
       const work = () => js(`__p.toy('werkplaats')`);
-      await walk([[-1, 20.8], [5.4, 17.2], [9.4, 17]]);
+      // (by the workshop's gate, through its alley)
+      await walk([[-1, 20.8], [2.4, 18.6], [5.2, 17], [9.4, 17]]);
       // over the sheet on her painted feet, a shake of the glitter, and the snapper cuts it off
       for (const [x, z] of [[11, 15], [16.6, 15.8], [13.4, 14], [16.6, 14.2]]) {
         await touch(x, 0, z);
@@ -232,10 +233,10 @@ export default async function (t) {
     async party() {
       await free();
       // UNI=1: the unicorn's parcel first
-      const order = process.env.UNI ? [-2.25, -4.15] : [-4.15, -2.25];
+      const order = process.env.UNI ? [-2.15, -4.05] : [-4.05, -2.15];
       for (const x of order) {
         ok(await t.ev(`document.getElementById('who').hidden`), 'no button for the other sister yet');
-        await touch(x, 0.6, 19.6);
+        await touch(x, 0.6, 20.3);
         await t.sleep(1500);
         await shot(x === order[0] ? 'torn' : 'torn-both');
       }
@@ -245,7 +246,7 @@ export default async function (t) {
       await shot('together');
     },
     async ribbon() {
-      await walk([[-9.4, 18.6]]);
+      await walk([[-8.6, 18.4], [-11.6, 17]]);
       await shot('bridge');
       await walk([[-15.6, 17.2], [-17.6, 18]]);
       await shot('garden');

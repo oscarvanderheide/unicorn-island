@@ -1,28 +1,35 @@
-// What there is to play with on the fair's square (docs/islands/regenboog-fair-plan.md, "Square"): the gumball machine (gumball.js)
-// with the ball bath at its feet, in the corner by the entrance. Both stand there in blank paper from the beginning.
+// What there is to play with at the fair besides the teacups: the crank of the gumball tower at the end of the street (gumball.js,
+// fair-street.js), and the ball bath on the garden's lawn. Both stand there in blank paper from the beginning.
 //   the bath     balls that roll out of her way as she walks through, and back into a heap behind her. A tap on it: she takes a run
 //                and jumps in, balls fly up, and her sister jumps in after her
-//   the machine  a turn of the crank and a gumball rolls out; chewed, it is a bubble that lifts her off her feet
+//   the tower    a turn of its crank and a gumball rolls to her, round the teacups; chewed, it is a bubble that lifts her off her feet
 import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
-import { gumballs, MACHINE } from './gumball.js';
+import { gumballs } from './gumball.js';
+import { SPOTS } from './fair.js';
 import { run } from './sister.js';
 
-const BATH = [3.1, 22.0],
-  R = 1.55,
-  N = 84,
+const BATH = SPOTS.bath,
+  R = 2.3,
+  N = 140,
   COLS = ['#fa596e', '#ffbd32', '#6acbc0', '#9168cb', '#fc91bd', '#82b849'];
 
-export function fairPlay(S, fair) {
+export function fairPlay(S, fair, tower) {
   const { girl, sfx, root } = S,
     [bx, bz] = BATH,
     [wx, wz] = S.at(BATH);
   /* ---------------- the bath: a round floor with a rim, and loose balls ---------------- */
   const floor = new THREE.Group();
   for (const [r, h, col] of [
-    [R + 0.34, 0.05, '#e2525c'],
+    [R + 0.42, 0.05, '#e2525c'],
     [R + 0.12, 0.058, '#fff0cc']
   ])
     floor.add(slab(circlePts(r, 41, 48).map(([a, b]) => [bx + a, bz + b]), h, h, paper(col), whiteEdge));
+  // the rim, in blocks of two colours as round a circus ring; so low that she steps over it
+  for (let i = 0; i < 28; i++) {
+    const [a, b] = [(i / 28) * Math.PI * 2, ((i + 0.94) / 28) * Math.PI * 2],
+      at = (r, t) => [bx + Math.cos(t) * r, bz + Math.sin(t) * r];
+    floor.add(slab([at(R + 0.08, a), at(R + 0.36, a), at(R + 0.36, b), at(R + 0.08, b)], 0.24, 0.2, paper(i % 2 ? '#fff0cc' : '#e2525c'), whiteEdge));
+  }
   const blank = fair.twin(floor);
   root.add(floor, blank);
   const dip = new THREE.Group();
@@ -35,8 +42,8 @@ export function fairPlay(S, fair) {
   dip.add(balls);
   root.add(dip);
   const pile = Array.from({ length: N }, (_, i) => {
-    const r = 0.15 * Math.sqrt(i);
-    return { x: r * Math.cos(i * 2.4), z: r * Math.sin(i * 2.4), h: 0, u: 0, v: 0, w: 0, r: 0.1 + ((i * 7) % 11) * 0.0065 };
+    const r = 0.185 * Math.sqrt(i);
+    return { x: r * Math.cos(i * 2.4), z: r * Math.sin(i * 2.4), h: 0, u: 0, v: 0, w: 0, r: 0.125 + ((i * 7) % 11) * 0.0075 };
   });
   let gay = null,
     settle = 3;
@@ -134,7 +141,7 @@ export function fairPlay(S, fair) {
 
   /* a tap: a run and a jump, and her sister after her */
   let jumps = 0;
-  const RUNUP = 2.35;
+  const RUNUP = R + 0.85;
   const leap = (who, to) => ({ who, to, from: [who.x, who.z], t: 0, down: false });
   /** one step of a jump; true once she has sat in it for a while and is up again */
   const fly = (j, dt) => {
@@ -181,7 +188,7 @@ export function fairPlay(S, fair) {
       name: 'ballenbak',
       rate: 2,
       look: [wx, wz],
-      shot: { fx: 1, fz: 1, lag: 0.9, min: 4, rise: 0.36, ly: 0.5, span: 7.6 },
+      shot: { fx: 1, fz: 1, lag: 0.9, min: 4, rise: 0.36, ly: 0.6, span: 9.5 },
       touch: () => true,
       step(dt) {
         t += dt;
@@ -210,37 +217,30 @@ export function fairPlay(S, fair) {
     }
     const a = Math.atan2(girl.z - wz, girl.x - wx),
       far = Math.hypot(girl.x - wx, girl.z - wz);
-    if (far > R - 0.1 && far < RUNUP + 0.5) return jump();
+    if (far > R && far < RUNUP + 0.5) return jump();
     S.walkThen(wx + Math.cos(a) * RUNUP, wz + Math.sin(a) * RUNUP, jump, 0.8);
   };
   S.tap(dip, tapBath, 'ballenbak');
 
-  /* ---------------- the machine at its shoulder ---------------- */
-  // (left of it: on the right it stood before the stage door, and before the fairy who points there)
-  const gums = gumballs(S, 1.6, 0, 19.9),
-    bare = fair.blank(MACHINE),
-    crank = gums.m.onTap;
-  let dull = null,
-    wob = 0;
-  gums.m.onTap = () => {
-    if (!fair.white()) return crank();
-    wob = 1;
-    sfx.knock();
-    setTimeout(() => sfx.giggle(), 300);
-  };
+  /* ---------------- the tower's crank ---------------- */
+  const gums = gumballs(S, tower, [SPOTS.carousel[0], SPOTS.carousel[1], 3.45]);
+  for (const g of tower.faces)
+    S.tap(
+      g,
+      () => {
+        if (!fair.white()) return gums.crank();
+        // (stiff card: it knocks, and somebody laughs)
+        sfx.knock();
+        setTimeout(() => sfx.giggle(), 300);
+      },
+      'kauwgomtoren'
+    );
 
   return {
     step(o) {
       const white = fair.white(),
         dt = o.dt;
       colour(!white);
-      if (dull !== white) {
-        dull = white;
-        gums.m.become(white ? bare : MACHINE);
-      }
-      wob = Math.max(0, wob - dt * 0.8);
-      gums.m.lean = Math.sin(wob * 22) * 0.12 * wob;
-      gums.asleep = white;
       gums.step(o);
       if (S.where() !== 'regenboog') return;
       const feet = [];
