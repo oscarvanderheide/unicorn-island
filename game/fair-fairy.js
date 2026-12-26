@@ -1018,11 +1018,11 @@ export function fairy(S, fair) {
       once(3.2, () => {
         const gx = girl.x - ox,
           gz = girl.z - oz;
-        hers = via([gx, gz], [sx + 1.9, sz + 1.5]).slice(gx > sx + 1.5 ? 0 : -1);
-        if (gx <= sx + 1.5) hers = [];
+        // (round behind the gumball machine, and before the sheet along)
+        hers = gx > sx + 1.5 ? [...via([gx, gz], [sx + 4.4, sz - 1.2]), [sx + 1.9, sz + 1.5]] : [];
         hers.push([sx - 1.2, sz + 1.5], spot.slice());
         // (she pushes: a step behind)
-        mine2 = [...via([gx, gz], [sx + 3.2, sz + 1.2]), AT.party.slice()];
+        mine2 = [...via([gx, gz], [sx + 4.4, sz - 1.2]), AT.party.slice()];
         sfx.hop();
       });
       if (hers) {

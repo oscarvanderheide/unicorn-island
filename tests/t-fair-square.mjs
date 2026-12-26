@@ -114,14 +114,14 @@ export default async function (t) {
     await t.ev(`__p.placeAt(${o[0] + 0.2}, ${o[1] + 21.2})`);
     await t.sleep(1800);
     await shot('p0-corner');
-    await tap(2.5, 0.15, 21.7);
+    await tap(3.1, 0.15, 22);
     for (let i = 1; i < 5; i++) {
       await t.sleep(i === 1 ? 700 : 900);
       await shot('p' + i + '-bath');
     }
     await until(async () => !(await js('__p.info()')).playing, 12);
     console.log(JSON.stringify(await js(`__p.toy('ballenbak')`)));
-    await tap(4.6, 1, 20.1);
+    await tap(1.6, 1, 19.9);
     await t.sleep(4000);
     await shot('p5-machine');
     console.log(JSON.stringify(await js(`__p.toy('ballenbak')`)));

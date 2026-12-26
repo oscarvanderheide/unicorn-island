@@ -7,7 +7,7 @@ import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
 import { gumballs, MACHINE } from './gumball.js';
 import { run } from './sister.js';
 
-const BATH = [2.5, 21.7],
+const BATH = [3.1, 22.0],
   R = 1.55,
   N = 84,
   COLS = ['#fa596e', '#ffbd32', '#6acbc0', '#9168cb', '#fc91bd', '#82b849'];
@@ -216,7 +216,8 @@ export function fairPlay(S, fair) {
   S.tap(dip, tapBath, 'ballenbak');
 
   /* ---------------- the machine at its shoulder ---------------- */
-  const gums = gumballs(S, 4.6, 0, 20.1),
+  // (left of it: on the right it stood before the stage door, and before the fairy who points there)
+  const gums = gumballs(S, 1.6, 0, 19.9),
     bare = fair.blank(MACHINE),
     crank = gums.m.onTap;
   let dull = null,
