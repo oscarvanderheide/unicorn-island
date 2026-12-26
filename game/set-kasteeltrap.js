@@ -5,15 +5,16 @@
 //   in          through the door at the back of the treasure room. The camera looks up the whole tower to its top, and
 //               comes down to her again. Her unicorn waits at the bottom (it is too big for the stair: nothing in the way)
 //   the steps   round and up. Only the steps near her are floor (paper.js floorAt, `band`): the turns stand over each other
-//   gates       a portcullis at the start of each turn above the first, a keyhole in its own colour. Beside it on the
-//               landing a door into a little puzzle room of its own (set-kasteelpuzzel.js): the paintings, the story blocks,
-//               the footstool and the shelf. The puzzle gives the key; she carries it out, and with a finger it is dragged to the lock
+//   the gate    one portcullis, at the start of the last turn, with a golden keyhole and a dot in each key's colour: any of the
+//               three keys fits (the mark poort-top). On each landing a door into a little puzzle room of its own
+//               (set-kasteelpuzzel.js): the paintings, the story blocks, the footstool and the shelf. She picks one, the
+//               others are there to play in. The puzzle gives the key; she carries it out, and with a finger it is dragged to the lock
 //               (or a tap on the gate): the key flies in, turns, the gate rattles up, and the camera looks up the next turn
 //   the camera  high, following her up: the steps in front pass under its line to her and the next turn over it, so no
 //               step has to fold away; a step of the turn above that hangs right over her goes see-through meanwhile
 //   the top     a door in the wall: out onto the tower's top, under the night sky
-import { THREE, paper, slab, card, PAPER } from './kit.js';
-import { keyCard, keyHeld, KEYCOL } from './castlekey.js';
+import { THREE, paper, slab, card, circlePts, PAPER } from './kit.js';
+import { keyCard, keyHeld, topOpen, KEYCOL } from './castlekey.js';
 
 const RW = 2.75,
   RI = 0.8,
@@ -433,8 +434,8 @@ export default {
       flames.push(f);
     }
 
-    /* ---------------- the gates: a portcullis at the start of turns 1, 2, 3 ---------------- */
-    const gates = [1, 2, 3].map(k => {
+    /* ---------------- the gate: a portcullis at the start of the last turn ---------------- */
+    const gates = [3].map(k => {
       const g = new THREE.Group();
       g.userData.live = true;
       g.rotation.y = -A1;
@@ -469,10 +470,19 @@ export default {
             [-0.24, 0.2]
           ],
           0.07,
-          P(KEYCOL[k]),
+          P(GOLD),
           P(GOLD2)
         )
       );
+      // (a dot in each key's colour: any of the three will do)
+      for (const n of [1, 2, 3])
+        plate.add(
+          card(
+            circlePts(0.035, 990 + n, 14).map(([x, y]) => [x + (n - 2) * 0.12, y - 0.24]),
+            0.09,
+            P(KEYCOL[n])
+          )
+        );
       const hole = card(
         [
           [-0.04, -0.18],
@@ -492,7 +502,7 @@ export default {
       first.f.off = true;
       return { k, g, plate, first, open: 0, lift: 0, keyIn: false };
     });
-    const gateOpen = k => had('poort-' + k);
+    const gateOpen = () => topOpen(S);
     const lockAt = gate => {
       const mid = (RI + RO) / 2,
         [x, z] = pol(mid, A1);
@@ -500,17 +510,17 @@ export default {
     };
 
     /* ---------------- a key: from where it is found, through the air into its gate's lock; it turns, the gate goes up ---------------- */
-    const makeKey = k => {
-      const g = keyCard(KEYCOL[k]);
+    const makeKey = n => {
+      const g = keyCard(KEYCOL[n]);
       g.scale.setScalar(1.3);
       root.add(g);
       return g;
     };
     const keys = [];
-    const sendKey = (gate, from) => {
+    const sendKey = (gate, n, from) => {
       if (gate.keyIn || gateOpen(gate.k)) return;
       gate.keyIn = true;
-      keys.push({ gate, g: makeKey(gate.k), from, to: lockAt(gate), t: 0 });
+      keys.push({ gate, g: makeKey(n), from, to: lockAt(gate), t: 0 });
       sfx.chime();
     };
     let lookingUp = null;
@@ -613,13 +623,13 @@ export default {
       g.add(grab);
     } // (a bigger, unseen place to take hold of it)
     const drag = { on: false, k: 0, at: null, back: 0 };
-    const gateOf = k => gates.find(g => g.k === k);
-    const keyNear = k => Math.abs(girl.y - k * TURN) < 0.6; // (on that gate's landing)
+    const gateOf = () => gates[0];
+    const keyNear = () => Math.abs(girl.y - gates[0].k * TURN) < 0.6; // (on the gate's landing)
     const putIn = k => {
       const gate = gateOf(k),
         g = held[k],
         [ox, oz] = S.at([0, 0]);
-      sendKey(gate, [g.position.x, g.position.y, g.position.z]);
+      sendKey(gate, k, [g.position.x, g.position.y, g.position.z]);
     };
     for (const k of [1, 2, 3])
       S.drag(held[k], {
@@ -656,7 +666,7 @@ export default {
         gate.g,
         () => {
           if (S.playing() || gate.keyIn || gateOpen(gate.k)) return;
-          if (keyHeld(S) !== gate.k) {
+          if (!keyHeld(S)) {
             gate.g.userData.wob = 1;
             sfx.peep();
             return;
@@ -665,11 +675,11 @@ export default {
             S.walkThen(
               ...S.at(pol(1.75, A1 - 0.3)),
               () => {
-                if (keyHeld(S) === gate.k && !gate.keyIn) putIn(gate.k);
+                if (keyHeld(S) && !gate.keyIn) putIn(keyHeld(S));
               },
               0.5
             );
-          if (!keyNear(gate.k))
+          if (!keyNear())
             walkTo(
               pieces.find(p => p.idx === gate.k * 12),
               null,
@@ -683,7 +693,7 @@ export default {
     /* ---------------- opening a gate ---------------- */
     const openGate = gate => {
       if (gateOpen(gate.k)) return;
-      mark('poort-' + gate.k);
+      mark('poort-top');
       gate.open = 0.001;
       sfx.rattle();
     };
@@ -981,7 +991,7 @@ export default {
               return S.onScreen(g.position.x + ox, g.position.y, g.position.z + oz);
             })(),
             lockScreen: [1, 2, 3].map(k => {
-              const [x, y, z] = lockAt(gates[k - 1]),
+              const [x, y, z] = lockAt(gates[0]),
                 [ox, oz] = S.at([0, 0]);
               return S.onScreen(x + ox, y, z + oz);
             }),
@@ -1009,7 +1019,7 @@ export default {
           range: 5
         }
       ],
-      spots: Object.fromEntries([1, 2, 3].map(k => ['lock' + k, lockAt(gates[k - 1])])),
+      spots: Object.fromEntries([1, 2, 3].map(k => ['lock' + k, lockAt(gates[0])])),
       places: {
         start: [0, 2.75],
         landing1: pol(1.7, deg(-90)),

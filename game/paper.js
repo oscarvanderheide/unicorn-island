@@ -4644,6 +4644,7 @@ const RESET_KEYS = [
   'poort-1',
   'poort-2',
   'poort-3',
+  'poort-top',
   'sleutel-1',
   'sleutel-2',
   'sleutel-3',
@@ -7741,7 +7742,8 @@ function restoreSave(sv) {
   // (a place on an island's ground that is still closed, a save from before it was rebuilt: its landing instead)
   {
     const f = where && floorAt(where[0], where[1], girl);
-    if (f && f.set.mayStand && !f.set.mayStand(where[0] - f.set.ox, where[1] - f.set.oz)) where = [...(f.set.standNow ? f.set.standNow() : f.set.start)];
+    if (f && f.set.mayStand && !f.set.mayStand(where[0] - f.set.ox, where[1] - f.set.oz))
+      where = [...(f.set.standNow ? f.set.standNow() : f.set.start)];
   }
   const at = where && floorAt(where[0], where[1], girl);
   if (at) {
@@ -7936,7 +7938,7 @@ if (savesBtn) {
    times that are behind her). It plays in a save of its own, so the girls' saves are never touched. A point may do one
    thing more once it is there (`after`: the feast unfolding, the flight home). Text, not pictures: it is for Oscar */
 const FEATHERS3 = ['uil', 'meeuw', 'papegaai'],
-  GATES = ['poort-1', 'poort-2', 'poort-3', 'trap-gezien'];
+  GATES = ['poort-top', 'trap-gezien'];
 const T0 = { potion: true, metWitch: true },
   LAMB = { lambFound: true, lambHome: true },
   T1 = { ...T0, snorkel: true },

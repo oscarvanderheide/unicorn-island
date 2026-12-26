@@ -37,6 +37,7 @@ const INSIDE = [
   'poort-1',
   'poort-2',
   'poort-3',
+  'poort-top',
   'sleutel-1',
   'sleutel-2',
   'sleutel-3',
@@ -423,7 +424,8 @@ const standing = (root, rim) => {
     // (not the ground itself; not the castle or the mountains: those may show. And only the west: what stands behind the
     // first rows is hidden by them already, and a cloud as high as that further on hid the castle and the mountains too)
     if (r > 6 || x > -6 || box.max.y < 1.5 || box.max.y > 11 || Math.hypot(x - KEEP[0], z - KEEP[1]) < 7) return;
-    if (inPoly(rim, x, z) && edgeDist(rim, x, z) > 0.6 && !o.userData.mountain) out.push([x, z, r, Math.min(box.max.y + 0.5, z < -20 ? 6.3 : 8)]);
+    if (inPoly(rim, x, z) && edgeDist(rim, x, z) > 0.6 && !o.userData.mountain)
+      out.push([x, z, r, Math.min(box.max.y + 0.5, z < -20 ? 6.3 : 8)]);
   });
   return out;
 };

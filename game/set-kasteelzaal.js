@@ -129,6 +129,7 @@ const OPEN = [
   'poort-1',
   'poort-2',
   'poort-3',
+  'poort-top',
   'sleutel-1',
   'sleutel-2',
   'sleutel-3',

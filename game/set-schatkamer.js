@@ -1,9 +1,9 @@
 // The castle's treasure room (Oscar: "then a room that leads into the treasure room with some coins. should really feel like
 // a separate room. and then a door to a stairway"). In from the great hall through its golden door; a high vaulted room,
-// warm with gold: stepped heaps in the corners, chests along the walls, gems on the walls, a crown on a cushion. At the back
-// the king's huge balance stands in front of the door to the tower's stair (set-kasteeltrap.js).
-//   the scales     weegschaal.js: seven treasures that lie on the two heaps, a stone unicorn to weigh them against. Level, the
-//                  whole balance sinks into the floor and the stair is free
+// warm with gold: stepped heaps in the corners, chests along the walls, gems on the walls, a crown on a cushion, and
+// the king's huge balance. At the back the door to the tower's stair (set-kasteeltrap.js), always open.
+//   the scales     weegschaal.js: seven treasures that lie on the two heaps, a stone unicorn to weigh them against. Level,
+//                  the stone unicorn wakes and dances. Only to play with: the stair beside it is free
 //   the chests     a tap: she walks over, the lid flies open, coins spill out and are hers (each chest once a story round)
 //   the gold heaps a tap: it jingles, coins roll off it and one is hers; five a heap each story round, the heap a little lower
 //                  each time (Oscar: "when we interact we get coin"). Cut paper: stepped layers of gold card, paper coins in it
@@ -26,9 +26,9 @@ const W = 8.6,
   D = 4.8,
   H = 4.1,
   // the scales: their foot, and where she stands before them
-  SX = 0,
-  SZ = -1.4,
-  STAND = [0, -0.42];
+  SX = 2.1,
+  SZ = -0.75,
+  STAND = [1.45, 0.3];
 /** how far down a cut-out canvas its card reaches (0 top, 1 bottom), and how far out from its middle (0 to 1 of half its width) */
 const reach = cv => {
   const { width: w, height: h } = cv,
@@ -149,7 +149,7 @@ export default {
       put(box(W / 2 - 0.98, 0.16, 0.04, GOLD2), s * (W / 4 + 0.49), 0.08, -D / 2 + 0.06);
       put(box(0.04, 0.16, D - 0.08, GOLD2), s * (W / 2 - 0.02), 0.08, 0.04);
     }
-    // (a gold paper lantern hangs in the stairwell: it is lit when the way is free)
+    // (a gold paper lantern hangs in the stairwell: the way up is always lit)
     const stairLamp = S.lamp(1, '#ffd59a', 5, 1.2);
     stairLamp.position.set(0, 1.7, -D / 2 + 0.25);
     let scales = null;
@@ -163,8 +163,7 @@ export default {
         girl.lift = 0;
         girl.poseName = null;
       },
-      null,
-      () => scales.open()
+      null
     );
 
     /* ---------------- paper coins: the coin card she collects everywhere, as a flat texture ---------------- */
@@ -591,7 +590,7 @@ export default {
       [1.9, 1.95]
     ])
       S.coinAt(cx, cz);
-    // a long runner from the door to the stair: the scales stand across it
+    // a long runner from the door to the stair
     const strip = (hx, z0, z1) => [
       [-hx, z0],
       [hx, z0],
@@ -616,8 +615,8 @@ export default {
         q = heaps[hi];
       return [q.x + dx, ((k * q.h) / STEPS) * q.body.scale.y, q.z + dz];
     };
-    scales = weegschaal(S, { room: 'schatkamer', x: SX, z: SZ, stand: STAND, home: lie, lamp: stairLamp });
-    // a tap anywhere in the stair's doorway: up she goes, or as far as the scales while they stand in front of it
+    scales = weegschaal(S, { room: 'schatkamer', x: SX, z: SZ, stand: STAND, home: lie });
+    // a tap anywhere in the stair's doorway: up she goes
     const doorway = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.1), new THREE.MeshBasicMaterial({ visible: false }));
     doorway.userData.live = true;
     put(doorway, 0, 1.05, -D / 2 + 0.05);
@@ -625,8 +624,7 @@ export default {
       doorway,
       () => {
         if (S.playing()) return;
-        if (scales.open()) S.walkThen(...S.at([0, -D / 2 + 0.45]), () => S.through('trap'), 0.5);
-        else S.walkThen(...S.at(STAND), () => {}, 0.6);
+        S.walkThen(...S.at([0, -D / 2 + 0.45]), () => S.through('trap'), 0.5);
       },
       'trapdeur'
     );
@@ -806,7 +804,6 @@ export default {
       toys: {
         weegschaal: {
           state: scales.state,
-          mend: scales.mend,
           solutions: scales.solutions
         },
         schat: {
@@ -823,15 +820,15 @@ export default {
         // before the scales: close, low and still, so that they are huge
         {
           name: 'schaal',
-          zone: [-W / 2, -D / 2, W / 2, 0.1],
+          zone: [1.1, -D / 2, W / 2, 0.75],
           pad: 0.35,
-          ax: SX,
-          az: SZ + 0.1,
+          ax: 0.2,
+          az: -0.75,
           fx: 0,
           fy: 0,
           fz: 0,
           lag: 1,
-          span: 8.3,
+          span: 8.9,
           tall: 7.4,
           rise: 0.17,
           riseTall: 0.3,

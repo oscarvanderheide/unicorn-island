@@ -1,16 +1,15 @@
-// The royal scales (docs/islands/kasteel-plan.md, 9 · The treasure chamber and royal scales): a huge balance that stands in
-// front of the tower's door in the treasure room (set-schatkamer.js). A stone unicorn sits on one pan; she puts treasures
-// on the other with her finger. It is a real balance: a damped beam, deeper for heavier, nearly level for nearly right, a
-// needle under the beam that moves four times as far as the beam does, so that "nearly" can be seen on a phone.
+// The royal scales: a huge balance beside the stair in the treasure room (set-schatkamer.js), there to play with. A stone
+// unicorn sits on one pan; she puts treasures on the other with her finger. It is a real balance: a damped beam, deeper for
+// heavier, nearly level for nearly right, a needle under the beam that moves four times as far as the beam does, so that
+// "nearly" can be seen on a phone.
 //   the treasures  seven, each with its own weight (WEIGHTS, whole numbers that are never shown). What is big is not what is
 //                  heavy: the enormous crown is all feathers, the little gold bar is the heaviest. They may lie on either pan
 //   a drag         takes a treasure along; let go over a pan it drops in, anywhere else it goes back to its own place, so
 //                  none can be lost. A heavy one lags behind the finger
 //   a tap          she tries its heft: the crown floats up, the bar hardly leaves the ground
-//   level          exactly as heavy on both sides, at rest for a moment, no finger on it: the whole thing sinks into the
-//                  floor and the stair behind it is free (the mark `kk-schaal`). The pans stay, on two round plates in the
-//                  floor, and go on weighing
-//   stuck          after a long while the beam creaks and a little dust trickles from the seam round its foot
+//   level          exactly as heavy on both sides, at rest for a moment, no finger on it: it rings, the stone unicorn wakes,
+//                  sneezes the dust of years off and hops on her pan, and every treasure on the scales jumps along. Then she
+//                  is stone again. As often as she likes, with any heap that is as heavy
 import { THREE, paper, slab, card, facet, circlePts, lazyTex, PAPER } from './kit.js';
 import { cutout, piece, ink, line, E, S as SM, P as PT, C as LIMB, U } from './cut.js';
 import { drawBaby } from './figures.js';
@@ -365,38 +364,21 @@ const STEEN_UNI = {
   }
 };
 
-const INSIDE = [
-  'kk-schaal',
-  'trap-gezien',
-  'poort-1',
-  'poort-2',
-  'poort-3',
-  'sleutel-1',
-  'sleutel-2',
-  'sleutel-3',
-  'magie',
-  'feest'
-];
-
 /** o: { room: the set's name, x, z: its foot, home(name) => [x, y, z] where a treasure lies when it is on no pan (the set's
- *  measure, asked every frame), stand: [x, z] where she stands to weigh, door: [x, y, z] the middle of the stair's door,
- *  steps: a group with the stair's first steps, lamp: the light behind the door, awake() } */
+ *  measure, asked every frame), stand: [x, z] where she stands to weigh } */
 export function weegschaal(S, o) {
   const { girl, uni, sfx, root } = S,
     P = c => paper(c),
-    had = k => S.coins.had(k),
-    open = () => INSIDE.some(had),
     here = () => S.where() === o.room,
     ready = () => here() && !S.playing() && !S.riding(),
     [OX, OZ] = S.at([0, 0]),
     X = o.x,
     Z = o.z;
-  // the beam's height, half its length, how far a pan hangs under it, how deep it all sinks, a pan's half width
+  // the beam's height, half its length, how far a pan hangs under it, a pan's half width, how low it can go
   const BY = 2.24,
-    B = 1.62,
+    B = 1.3,
     L = 1.22,
-    DEEP = 2.95,
-    PR = 0.76,
+    PR = 0.66,
     REST = 0.2;
 
   /* ---------------- what it is made of ---------------- */
@@ -422,7 +404,7 @@ export function weegschaal(S, o) {
     [hx, z1],
     [-hx, z1]
   ];
-  // the star in the floor, over which it stands (all that is left to see of it afterwards)
+  // a star in the floor, over which it stands
   const star = (r, k) =>
     [...Array(16)].map((_, i) => {
       const a = (i * Math.PI) / 8;
@@ -432,10 +414,10 @@ export function weegschaal(S, o) {
   // two round plates in the floor under the pans
   for (const s of [-1, 1]) {
     const ring = r => circlePts(r, 71, 24).map(([a, b]) => [X + s * B + a, Z + b]);
-    root.add(slab(ring(0.84), 0.016, 0.016, P(GOLD2), P(GOLD2)));
-    root.add(slab(ring(0.72), 0.02, 0.016, P('#7d6b80'), P('#7d6b80')));
+    root.add(slab(ring(0.74), 0.016, 0.016, P(GOLD2), P(GOLD2)));
+    root.add(slab(ring(0.62), 0.02, 0.016, P('#7d6b80'), P('#7d6b80')));
   }
-  // the foot and the pillar: they go down as one
+  // the foot and the pillar
   const foot = live();
   foot.position.set(X, 0, Z);
   add(foot, slab(rect(1.0, -0.56, 0.5), 0.2, 0.24, P(LILAC), P(LILAC2)));
@@ -589,10 +571,7 @@ export function weegschaal(S, o) {
     }
     add(cords, card(circlePts(0.07, 85, 10), 0.03, P(GOLD), P(GOLD2)), 0, L - 0.02, 0.01);
     S.glue(cords);
-    // what it stands on once the beam is under the floor
-    const stem = live(g);
-    add(stem, tube(0.2, 0.2, 0.5, 8, STONE2), 0, -0.4, 0);
-    return { side, g, bowl, cords, stem, items: [], x: 0, y: 0, sway: 0, sv: 0 };
+    return { side, g, bowl, cords, items: [], x: 0, y: 0, sway: 0, sv: 0 };
   });
   const [LEFT, RIGHT] = pans;
   const stone = cutCard(STEEN_UNI);
@@ -670,13 +649,11 @@ export function weegschaal(S, o) {
   /* ---------------- the balance ---------------- */
   let theta = 0,
     omega = 0,
-    sunk = open() ? 1 : 0,
     time = 0,
     level = 0,
-    film = null,
-    asked = false,
-    idle = 0,
-    creaked = 0,
+    // (the stone unicorn awake: how long already, or -1; and whether this heap has had its dance)
+    dance = -1,
+    danced = false,
     wins = 0,
     held = null;
   const loadOf = p => p.items.reduce((a, q) => a + (q.laid ? q.weight : 0), p === LEFT ? STONE_WEIGHT : 0),
@@ -685,23 +662,19 @@ export function weegschaal(S, o) {
     lean = d => 0.29 * Math.tanh(d / 4.6);
   theta = lean(diff());
   const place = () => {
-    foot.position.y = -DEEP * sunk;
-    foot.visible = beam.visible = sunk < 0.999;
     beam.rotation.z = -theta;
     needle.rotation.z = -clamp(theta * 4, -1.1, 1.1);
     for (const p of pans) {
-      const end = BY - DEEP * sunk - p.side * Math.sin(theta) * B,
+      const end = BY - p.side * Math.sin(theta) * B,
         rest = REST - p.side * Math.sin(theta) * B * 0.34,
         hang = end - L;
       p.x = X + p.side * Math.cos(theta) * B;
       p.y = Math.max(hang, rest);
-      p.down = hang < rest;
       p.g.position.set(p.x, p.y, Z0);
       p.g.rotation.z = p.sway;
       const k = (end - p.y) / L;
       p.cords.visible = k > 0.03;
       p.cords.scale.y = clamp(k, 0.03, 1);
-      p.stem.visible = p.down;
     }
   };
   const dust = (x, y, z, n = 5) => S.confetti(x + OX, y, z + OZ, ['#e2d6c6', '#cbbcae', '#f0e4cd'], n, undefined, 0.5);
@@ -812,10 +785,9 @@ export function weegschaal(S, o) {
       t0 = 0;
     S.drag(q.g, {
       start(cx, cy) {
-        if (!ready() || held || q.at === 'fly' || film || !mine(q, cx, cy)) return false;
+        if (!ready() || held || q.at === 'fly' || !mine(q, cx, cy)) return false;
         from = [cx, cy];
         t0 = time;
-        idle = 0;
         held = { q, cx, cy, up: false };
         return true;
       },
@@ -823,7 +795,6 @@ export function weegschaal(S, o) {
         if (!held || held.q !== q) return;
         held.cx = cx;
         held.cy = cy;
-        idle = 0;
         if (!held.up && Math.hypot(cx - from[0], cy - from[1]) > 7) {
           held.up = true;
           outOfPan(q);
@@ -838,7 +809,6 @@ export function weegschaal(S, o) {
         const up = held.up;
         held = null;
         letDown();
-        idle = 0;
         if (!up) {
           // (a finger that rests on it is no tap)
           // from the other end of the room she comes over first, where everything is big enough for a finger
@@ -865,7 +835,6 @@ export function weegschaal(S, o) {
     omega += side * 0.55;
     pans[side < 0 ? 0 : 1].sv += side * 0.5;
     sfx.squeak();
-    idle = 0;
   };
   S.tap(LEFT.g, push(-1), 'steen');
   S.tap(RIGHT.g, push(1), 'schaal');
@@ -878,87 +847,46 @@ export function weegschaal(S, o) {
     'balk'
   );
 
-  /* ---------------- in the way until it is level ---------------- */
-  const wall = S.wall(X, Z - 0.2, 1.02, 0.8),
-    // (the pans hang low enough to walk into, and later they stand on the floor)
-    bodies = pans.map(p => S.solid({ x: X + p.side * B, z: Z0, r: PR - 0.1 }));
-  const wayIn = () => {
-    const shut = sunk < 0.9;
-    wall[2] = shut ? 1.02 : -9;
-    wall[3] = shut ? 0.8 : -9;
-  };
+  // what she walks round: the foot, and the pans, which hang low
+  S.wall(X, Z - 0.03, 1.02, 0.55);
+  const bodies = pans.map(p => S.solid({ x: X + p.side * B, z: Z0, r: PR - 0.1 }));
 
-  /* ---------------- level: down it goes ---------------- */
-  const sink = () => {
-    S.coins.had('kk-schaal', true);
-    S.save();
-    wins++;
-    asked = false;
-    level = 0;
-    film = { t: 0 };
-    let next = 1.9;
-    const scene = {
-      rate: 1.1,
-      look: [X + OX, Z + OZ],
-      shot: {
-        span: 6.2,
-        tall: 6.4,
-        rise: -0.1,
-        riseTall: -0.05,
-        ly: 1.1,
-        fx: 1,
-        fz: 1,
-        lag: 1,
-        min: 5,
-        dof: 0.35,
-        range: 4
-      },
-      step(dt) {
-        const t0 = film.t,
-          t = (film.t += dt),
-          at = s => t0 < s && t >= s;
-        girl.view = t < 11 ? 'back' : 'front';
-        if (at(0.5)) sfx.note(659.3);
-        if (at(0.95)) sfx.note(880);
-        // slowly, with all its weight
-        const k = clamp((t - 1.9) / 6.2, 0, 1);
-        sunk = k * k * (2.2 - 1.2 * k);
-        if (k > 0 && k < 1 && t > next) {
-          next = t + 0.62;
-          sfx.rumble(0.55);
-          for (const s of [-1, 1]) dust(X + s * (0.5 + Math.random() * 0.5), 0.1, Z + 0.5, 3);
-        }
-        for (const p of pans)
-          if (p.down && !p.wasDown && k > 0) {
-            sfx.thud();
-            dust(p.x, 0.08, Z0 + 0.6, 6);
-            p.sv += 0.25 * p.side;
-          }
-        // the picture comes up again as the pillar goes under, to the light on the stair
-        if (t > 4.6) {
-          scene.shot.ly = 0.75;
-          scene.shot.rise = 0.05;
-          scene.shot.riseTall = 0.12;
-          scene.shot.span = 5.8;
-        }
-        if (at(8.1)) {
-          sfx.boom();
-          dust(X, 0.1, Z, 12);
-        }
-        if (at(8.6)) {
-          sfx.song('fanfare', 'harp');
-          S.confetti(X + OX, 1.4, Z - 0.6 + OZ, ['#f2c65c', '#fbf5ea', '#f4a6c4'], 16, S.starGeo, 1.8);
-          girl.hopV = 2.4;
-          if (uni && !uni.away) uni.hopV = 3;
-        }
-        if (t > 11.4) {
-          sunk = 1;
-          film = null;
-          S.stopPlay();
-        }
-      }
-    };
-    S.play(scene);
+  /* ---------------- level: the stone unicorn wakes ---------------- */
+  const STONE_Y = stone.position.y;
+  const danceStep = dt => {
+    const t0 = dance,
+      t = (dance += dt),
+      at = s => t0 < s && t >= s;
+    if (at(0.1)) sfx.note(659.3);
+    if (at(0.45)) sfx.note(880);
+    // she shivers, and sneezes the dust off
+    const shiver = t > 0.9 && t < 1.7 ? Math.sin(t * 46) * 0.06 : 0;
+    if (at(1.7)) {
+      sfx.sneeze();
+      dust(LEFT.x, LEFT.y + 0.7, Z0 + 0.2, 14);
+    }
+    // four hops, and everything on the scales hops along, one after the other
+    const k = (t - 2.3) / 0.52,
+      up = k > 0 && k < 4 ? Math.abs(Math.sin(k * Math.PI)) * 0.34 : 0;
+    stone.position.y = STONE_Y + up;
+    stone.rotation.z = shiver + (k > 0 && k < 4 ? Math.sin(k * Math.PI) * 0.14 * (Math.floor(k) % 2 ? -1 : 1) : 0);
+    if (at(2.3)) {
+      sfx.song('fanfare', 'harp');
+      S.confetti(LEFT.x + OX, LEFT.y + 1.1, Z0 + OZ, ['#f2c65c', '#fbf5ea', '#f4a6c4'], 16, S.starGeo, 1.8);
+      if (here() && !girl.walking) girl.hopV = 2.4;
+      if (uni && !uni.away) uni.hopV = 3;
+    }
+    items
+      .filter(q => q.at === 'pan')
+      .forEach((q, i) => {
+        if (at(2.4 + i * 0.22) || at(3.5 + i * 0.22)) q.hop = { t: 0, h: 0.34, secs: 0.45 };
+      });
+    if (t > 4.6) {
+      dance = -1;
+      stone.position.y = STONE_Y;
+      stone.rotation.z = 0;
+      sfx.click();
+    }
   };
 
   /* ---------------- every frame ---------------- */
@@ -979,21 +907,9 @@ export function weegschaal(S, o) {
       }
     }
   };
-  const again = () => {
-    for (const q of items) {
-      q.at = 'home';
-      q.pan = q.hop = null;
-      q.laid = false;
-    }
-    for (const p of pans) p.items = [];
-    theta = lean(diff());
-    omega = level = 0;
-  };
   let was = false;
   const me = {
     items,
-    /** is the way to the stair free */
-    open: () => open() && !film,
     step({ dt }) {
       const at = here();
       if (!at && !was) return;
@@ -1005,21 +921,11 @@ export function weegschaal(S, o) {
           held = null;
           goHome(q);
         }
-        idle = 0;
         if (!at) return;
       }
       time += dt;
-      // (a new dream stands it up again, an older game or a story point finds it sunk)
-      if (!film && sunk !== (open() ? 1 : 0)) {
-        sunk = open() ? 1 : 0;
-        // (in the new dream every treasure lies in its own place again, or the old answer would still be on the pan)
-        if (!sunk) again();
-      }
-      for (const p of pans) p.wasDown = p.down;
       beamStep(dt);
       place();
-      wayIn();
-      if (o.lamp) o.lamp.intensity += (smooth(sunk) * 2.4 - o.lamp.intensity) * Math.min(1, dt * 2);
       // the finger's treasure: heavy ones come along slowly
       if (held && held.up) {
         const q = held.q,
@@ -1059,36 +965,25 @@ export function weegschaal(S, o) {
         q.g.position.set(q.pos[0], q.pos[1] + up, q.pos[2]);
         q.g.rotation.z = q.at === 'pan' ? q.pan.sway : 0;
       }
-      if (film) return;
+      if (dance >= 0) return danceStep(dt);
       // level, at rest, nobody touching it
       const still = !held && RIGHT.items.length > 0 && items.every(q => q.at !== 'fly') && diff() === 0;
-      if (sunk < 0.5 && still && Math.abs(theta) < 0.006 && Math.abs(omega) < 0.012 && !S.playing()) {
-        level += dt;
-        if (level > 0.9 && far() && !asked) {
-          asked = true;
-          come();
-        }
-        if (level > 0.9 && (!far() || level > 4) && !girl.walking) sink();
-      } else {
+      if (!still) {
         level = 0;
-        asked = false;
-      }
-      // a long while of nothing: it creaks, and dust trickles out of the seam round its foot
-      if (sunk < 0.5 && !S.playing()) {
-        idle += dt;
-        if (idle > 45 && time - creaked > 24) {
-          creaked = time;
-          sfx.squeak();
-          omega += 0.05;
-          for (const s of [-1, 1]) dust(X + s * 0.95, 0.08, Z + 0.45, 3);
+        danced = false;
+      } else if (!danced && Math.abs(theta) < 0.006 && Math.abs(omega) < 0.012 && !S.playing()) {
+        level += dt;
+        if (level > 0.7) {
+          danced = true;
+          wins++;
+          level = 0;
+          dance = 0;
         }
       }
     },
     /** for the tests: where everything is, in the world's measure */
     state: () => ({
-      open: open(),
-      sunk: +sunk.toFixed(3),
-      film: film ? +film.t.toFixed(2) : null,
+      dance: +dance.toFixed(2),
       theta: +theta.toFixed(4),
       omega: +omega.toFixed(4),
       diff: diff(),
@@ -1101,17 +996,10 @@ export function weegschaal(S, o) {
       spots: Object.fromEntries(items.map(q => [q.name, [q.pos[0] + OX, q.pos[1] + q.h / 2, q.pos[2] + OZ + 0.02]])),
       pans: pans.map(p => [p.x + OX, p.y, Z0 + OZ])
     }),
-    solutions,
-    /** for the tests (__p.open): the way free without playing */
-    mend() {
-      S.coins.had('kk-schaal', true);
-      sunk = 1;
-      wayIn();
-    }
+    solutions
   };
   me.bodies = bodies;
   lay(LEFT);
   place();
-  wayIn();
   return me;
 }

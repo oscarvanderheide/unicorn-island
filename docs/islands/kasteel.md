@@ -23,7 +23,8 @@ Bubble = what is in the thought bubble.
    the water wheel: stop the wheel, turn the water away. He lights the lantern, it rises, and lifts the gate.
 2. **The swan lake.** Sail the swan boat. Not needed for the way on: the three lost cygnets. *Bubble, the big swans, when tapped: their
    three little ones.*
-3. **The rose maze.** Handles turn whole hedges; one way opens and another shuts. Up the stairs, and there is the castle.
+3. **The rose maze.** Handles turn whole hedges; one way opens and another shuts. Two turns are enough: the red rose at the fork, the
+   white one on the peacock's lawn. The yellow one and the white garden are there to find. Up the stairs, and there is the castle.
 4. **The court.** The trumpeter tries the drawbridge: it hardly stirs. Two slack chains lead off, one east, one west.
 5. **East, the toymaker's fair:** wheels and belts that wind the first chain tight. **West, the waterworks:** lead the water until the
    bucket pulls the second. In either order.
@@ -32,9 +33,11 @@ Bubble = what is in the thought bubble.
 **Inside**
 
 7. **The great hall.** Everyone is there but the king is asleep. Wake him by playing his fanfare with the orchestra.
-8. **The treasure room.** Huge scales stand before the tower's door. Find what weighs as much as the stone unicorn.
-9. **The tower.** Three gates, three rooms, three keys: the living paintings, the theatre of their own adventure, the impossible
-   staircase (the hardest puzzle in the game).
+8. **The treasure room.** On the way through, nothing to solve. The huge scales beside the stair are a toy: weigh something as heavy as
+   the stone unicorn and she wakes, sneezes and dances on her pan, and the treasures hop along.
+9. **The tower.** Three rooms, each with a key: the living paintings, the theatre of their own adventure, the impossible
+   staircase (the hardest puzzle in the game). One gate, before the last turn, and any of the three keys opens it. So she picks
+   the room she likes; the others are there to play in.
 10. **The top.** All the islands below, sunset, stars. She draws her mama in the sky, star by star; the tip of the horn stays empty. *Bubble, the
     baby, after a while without a tap: the star dropping into its place.* She holds the star over her head, it flies up,
     and mama comes.

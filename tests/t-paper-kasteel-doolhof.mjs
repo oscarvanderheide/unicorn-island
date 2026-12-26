@@ -1,7 +1,7 @@
 // The rose maze (game/rozendoolhof.js, docs/islands/kasteel-plan.md 3).
 //   ONLY=rules  no browser play: every arrangement she can come to has a way out, and the shortest way
 //   ONLY=look   a picture at each landmark
-//   ONLY=walk   the whole way with real taps: five quarters, from the fork to the stairs, the unicorn with her
+//   ONLY=walk   the whole way with real taps: two quarters, from the fork to the stairs, the unicorn with her
 //   ONLY=hand   an arm turned by a finger, half a push that falls back, the unicorn over a closed hedge
 //   SERVE=8830 PORT=9430 ONLY=walk node cdp.mjs tests/t-paper-kasteel-doolhof.mjs
 export default async function (t) {
@@ -22,7 +22,7 @@ export default async function (t) {
   const tapAt = async (x, z, y = 1.1) => { const p = await t.ev(`__p.point(${x + OX}, ${y}, ${z + OZ})`); if (p[0] < 5 || p[0] > 745 || p[1] < 5 || p[1] > 308) return false; await t.click(...p); return true; };
   // by taps, a few steps at a time, along the way the game itself would find
   const walk = async (x, z) => { for (let i = 0; i < 9; i++) { const g = (await t.ev('__p.info()')).girl, d = Math.hypot(g[0] - x - OX, g[1] - z - OZ); if (d < 0.75) return true; if (!(await tapAt(x, z))) { const k = 2.4 / d; await tapAt(g[0] - OX + (x + OX - g[0]) * k, g[1] - OZ + (z + OZ - g[1]) * k); } for (let k = 0, was = null; k < 14; k++) { await t.sleep(350); const q = (await t.ev('__p.info()')).girl; if (was && Math.hypot(q[0] - was[0], q[1] - was[1]) < 0.05) break; was = q; } } return false; };
-  const POSTS = [[7.85, -0.42], [-6.1, -4.7], [-1.15, -5.8]];
+  const POSTS = [[7.85, -0.42], [4.35, -4.75], [-1.15, -5.8]];
   const push = async i => { const [x, z] = POSTS[i], n = (await D()).pushes[i]; for (let k = 0; k < 4; k++) { if (await tapAt(x, z, 1.6)) break; await t.sleep(400); } return (await until(`__p.toy('doolhof').pushes[${i}] > ${n}`, 12)) && until(`__p.toy('doolhof').mode === null`, 6); };
   if (!only || only === 'look') for (const n of ['maze', 'barrow', 'peacock', 'rabbit', 'white', 'stoneuni', 'foot']) { await put(n); await shot('dool-' + n); }
   // what she can walk to in each arrangement, over the real ground: from the arch, with both ramps shut
@@ -34,13 +34,10 @@ export default async function (t) {
     await put('maze');
     const p0 = push(0); await t.sleep(2600); await shot('dool-draai'); ok(await p0, 'the red handle: a quarter');
     const steps = [
-      ['the fork to the long way, and into the white garden', [[5.4, -3.0], [2.3, -0.4], [-2.6, -0.4], [-6.0, -2.6]], 1],
-      ['back round to the stone unicorn', [[-3, -0.6], [1.7, -0.6], [-0.6, -3.1], [-3, -4.4], [-2.0, -6.1]], 2],
-      ['through to the white garden', [[-3.2, -4.5], [-5.4, -3.1]], 1],
-      ['back to the stone unicorn', [[-3.4, -4.2], [-2.0, -6.1]], 2]
+      ['through the red planter to the peacock and the white handle', [[5.6, -2.6]], 1]
     ];
     for (const [m, way, h] of steps) { let good = true; for (const [x, z] of way) { const w = await walk(x, z); if (!w) console.log('      not at', x, z, JSON.stringify((await t.ev('__p.info()')).girl.map((v, i) => +(v - [OX, OZ, 0][i]).toFixed(2)))); good = w && good; } ok(good, m); const q = push(h); if (h === 1) { await t.sleep(3200); await shot('dool-ver'); } ok(await q, `handle ${h}: ${JSON.stringify((await D()).bits)}`); }
-    ok(await walk(-3, -4.4) && await walk(-0.5, -3.0) && await walk(1.8, -4.4) && await walk(2, -6.4), 'to the foot of the stairs'); await t.sleep(1500); await shot('dool-uit'); const d = await D(); ok(d.room === 'X', `she is there (${d.room}, the unicorn in ${d.uniRoom})`);
+    ok(await walk(2, -6.4), 'to the foot of the stairs'); await t.sleep(1500); await shot('dool-uit'); const d = await D(); ok(d.room === 'X', `she is there (${d.room}, the unicorn in ${d.uniRoom})`);
   }
   if (!only || only === 'hand') {
     await put('maze'); await t.ev(`__p.watch('excuse', 2); __p.placeAt(${OX + 8.6}, ${OZ - 0.2})`); await t.sleep(1200); const at = a => t.ev(`__p.point(${OX + 7.85 + Math.cos(0) * 0}, 1.62, ${OZ - 0.42})`).then(async () => t.ev(`__p.point(${OX + 7.85 + Math.cos(a) * 0.45}, 1.1, ${OZ - 0.42 + Math.sin(a) * 0.45})`));
