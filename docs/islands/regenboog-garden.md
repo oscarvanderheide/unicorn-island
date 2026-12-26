@@ -5,7 +5,8 @@ no other ride has. For that the island is 18 steps longer to the west than it wa
 otherwise about the garden, this page holds.
 
 ![the map](regenboog-garden/map.jpg)
-![how it looks](regenboog-garden/looks.jpg)
+![how it was drawn up, with the ball bath](regenboog-garden/looks.jpg)
+![the planting as it stands](regenboog-garden/planting.jpg)
 
 **What makes it calm, and always holds:**
 
