@@ -1,5 +1,5 @@
 // The fair's jungle and doors (docs/islands/regenboog-fair-plan.md, steps 2 to 6) by tapping nothing but the parrot, then the bell and the little
-// door: a picture at each moment she has to know what to do.   node cdp.mjs tests/t-fair-jungle.mjs     AT=doors starts at the doors
+// door: a picture at each moment she has to know what to do.   node cdp.mjs tests/t-fair-jungle.mjs     AT=doors starts at the doors, AT=open: the great doors open
 export default async function (t) {
   const fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
@@ -31,8 +31,19 @@ export default async function (t) {
       return false;
     };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1.5, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&set=regenboog`);
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test${process.env.AT === 'open' ? '' : '&set=regenboog'}`);
   await ready();
+  if (process.env.AT === 'open') {
+    // long after: the great doors stand wide, seen from the jungle
+    await t.ev(`__p.story('The fair: together again, along the ribbon')`);
+    await t.sleep(2000);
+    await ready();
+    const [x, z] = await js(`__p.places('regenboog')['stand-jungle'] || null`);
+    await t.ev(`__p.placeAt(${x - 11}, ${z - 7})`);
+    await t.sleep(3500);
+    await shot('open');
+    return;
+  }
   const g = (await js('__p.info()')).girl,
     O = [g[0] - 8, g[1] - 37];
   if (process.env.AT !== 'doors') {
@@ -42,12 +53,15 @@ export default async function (t) {
     await tap(...(await bird()).at);
     await t.sleep(2600);
     await shot('2-missed');
-    await until(async () => (await bird()).on === 1 && !(await bird()).flying);
+    await until(async () => (await bird()).perch === 1 && !(await bird()).flying);
     await t.sleep(500);
     await shot('3-next');
     for (const i of [1, 2]) {
       await tap(...(await bird()).at);
-      ok(await until(async () => (await bird()).on === i + 1 && !(await bird()).flying, 40), `he flies on to ${i + 1}`);
+      ok(
+        await until(async () => (await bird()).perch === i + 1 && !(await bird()).flying, 16),
+        `he flies on to ${i + 1}`
+      );
       await t.sleep(700);
       await shot(`4-next${i}`);
     }

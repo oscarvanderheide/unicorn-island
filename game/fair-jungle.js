@@ -661,7 +661,9 @@ export function jungle(S, fair) {
         }
       }
     },
-    toys: { kermispapegaai: { state: () => ({ on, met, flying: !!from, at: [parrot.x, parrot.y + 0.35, parrot.z] }) } },
+    toys: {
+      kermispapegaai: { state: () => ({ perch: on, met, flying: !!from, at: [parrot.x, parrot.y + 0.35, parrot.z] }) }
+    },
     spots: { kermispapegaai: [PERCH[0][0], PERCH[0][2], PERCH[0][1]] }
   };
 }

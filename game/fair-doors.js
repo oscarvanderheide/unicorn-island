@@ -460,7 +460,7 @@ export function doors(S, fair) {
           ? 28.15 - 1.0 * ease(through / 0.8)
           : through < 1.7
             ? 27.15
-            : 27.15 - 2.0 * ease((through - 1.7) / 0.5);
+            : 27.15 - 2.0 * ease((through - 1.7) / 0.7);
       girl.x += (x - girl.x) * Math.min(1, dt * 8);
       girl.z = z + k;
       girl.view = 'back';
@@ -572,7 +572,8 @@ export function doors(S, fair) {
       }
 
       tinyOpen += ((open ? 1 : 0) - tinyOpen) * Math.min(1, dt * 3);
-      tiny.rotation.y = 1.95 * tinyOpen;
+      // (shut again in its leaf once the great ones stand open)
+      tiny.rotation.y = 1.95 * tinyOpen * (1 - wide);
       glow.visible = tinyOpen > 0.03;
       wide += ((fair.gate('doors') ? 1 : 0) - wide) * Math.min(1, dt * 1.6);
       left.rotation.y = 1.75 * wide;
