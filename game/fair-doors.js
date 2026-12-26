@@ -792,10 +792,28 @@ export function doors(S, fair) {
           range: 5
         },
         {
+          // upright: from the bell to the bush on the right, whoever is in it
+          name: 'deuren-op',
+          zone: [-8.4, 26.6, 2.4, 31.3],
+          pad: 0,
+          when: () => before() && upright(),
+          ax: -1.7,
+          az: 30.4,
+          fx: 0.08,
+          fz: 0.5,
+          lag: 0.8,
+          tall: 8.4,
+          riseTall: 0.32,
+          ly: 0.9,
+          fy: 1,
+          dof: 0.45,
+          range: 4
+        },
+        {
           name: 'jungle',
           zone: [-32, 27, 26, 45],
           // (not where the doors have their own: that one lies inside this one, and a shot holds on to her. The same for the theatre's)
-          when: () => (!before() || upright()) && !fair.parts.jungle.stage(),
+          when: () => !before() && !fair.parts.jungle.stage(),
           ax: -2,
           az: 34.8,
           fx: 0.75,

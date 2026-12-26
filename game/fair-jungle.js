@@ -574,6 +574,7 @@ export function jungle(S, fair) {
   for (const p of [
     // (as wide as it is high and more: none of it past the west shore, x -31.5)
     ['curtain', -29.1, 33.1, 4.0, 1],
+    ['curtain', -31.7, 32.2, 6.6],
     ['curtain', -26.4, 30.9, 8.4],
     ['curtain', -23.4, 30.5, 8.8, 1],
     ['curtain', -17.8, 30.9, 8.4],
@@ -756,6 +757,7 @@ export function jungle(S, fair) {
     [-21.4, 27.5, -15.7, 36.1],
     [-15.7, 27.5, -8.4, 32.9],
     [-15.7, 32.9, -14.7, 35.1],
+    [-14.7, 32.9, -14.0, 34.0],
     // (behind the leaves that stand aside: who flies comes down there, and nobody sees her)
     [-8.4, 27.5, -7.0, 31.3],
     // (the end of the leaves in the west, and all of the east)
