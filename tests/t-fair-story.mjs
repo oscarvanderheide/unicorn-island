@@ -119,9 +119,13 @@ export default async function (t) {
       await t.ev(`__p.toyDo('voyage', 'pass', 6)`);
       await t.ev(`__p.toyDo('boot', 'goTo', ${rings[6].join(',')})`);
       ok(await until(async () => (await boat()).film, 20), 'the film begins');
+      for (let k = 1; process.env.EVERY && k < 60 && !(await js(`__p.toy('voyage')`)).blasts; k++) {
+        await t.sleep(+process.env.EVERY);
+        if (k % 4 === 0) await shot('film-' + k);
+      }
       ok(await until(async () => (await js(`__p.toy('voyage')`)).blasts, 60), 'thrown up');
-      for (let k = 1; k < 16 && (await js('__p.info()')).playing; k++) {
-        await t.sleep(700);
+      for (let k = 1; k < 40 && (await js('__p.info()')).playing; k++) {
+        await t.sleep(+(process.env.EVERY || 700));
         await shot('blast-' + k);
       }
       ok(await until(async () => !(await js('__p.info()')).playing, 40), 'she is down');
@@ -161,8 +165,15 @@ export default async function (t) {
     async asked() {
       const work = () => js(`__p.toy('werkplaats')`);
       await walk([[-1, 20.8], [5.4, 17.2], [9.4, 17]]);
-      // (no tap on the sheet once its edge is up: that rolls it up already)
-      for (let n = 0; n < 16 && !(await work()).ready; n++) await walk([[[12.6, 16.4], [17.2, 16.4], [17.2, 14.2], [12.8, 14.2]][n % 4]]);
+      // on the horse, and to and fro over the sheet with it (the edge curls after five of its stars)
+      const h = (await work()).horse;
+      await touch(h[0], 0.7, h[h.length - 1]);
+      ok(await until(async () => (await work()).riding, 12), 'on the horse');
+      for (let n = 0; n < 30 && !(await work()).ready; n++) {
+        const p = await js(`__p.screenOf(${O[0] + (n % 2 ? 16.4 : 13)}, 0, ${O[1] + 14 + (n % 3)})`);
+        await t.click(...p);
+        await t.sleep(1300);
+      }
       await shot('prints');
       console.log('     ', JSON.stringify(await work()));
       ok(await until(async () => (await work()).ready, 12), 'the edge curls up');

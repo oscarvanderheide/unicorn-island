@@ -144,6 +144,8 @@ export function starChase(S, ferry, over) {
         riseTall: 0.3,
         ly: 0.1,
         yaw: ang + 0.12,
+        // (the haze lifts while they come nearer: a gap between the clouds stood in it as a hard blue block)
+        clearAir: t > 3,
         dof: 0.25,
         range: 6,
         fx: 1,
@@ -241,7 +243,8 @@ export function starChase(S, ferry, over) {
       const star = S.shared.seaStar;
       fly += dt;
       const r = S.shared.rainbow.top,
-        k = fly / 2.6;
+        // (off as they are, boat.js)
+        k = (fly < 0.35 ? (fly * fly) / 0.7 : fly - 0.175) / 2.6;
       if (k >= 1) {
         fly = -1;
         star.take(null);
