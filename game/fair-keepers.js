@@ -543,13 +543,27 @@ export function keepers(S, fair, { rope, pop, guest }) {
   };
 
   let first = true,
-    march = false;
+    march = false,
+    lent = false;
   return {
     hurray,
     /** the cart in the parade (fair-parade.js): lent for as long as it marches, and then it rolls home by itself */
     cart: {
       f: p,
       free: () => !tour && !act && !M.on && !party && !lion.f,
+      /** out of the picture for as long as it is lent (fair-square.js lend): no round, no joke; home again afterwards */
+      lend(is) {
+        lent = is;
+        march = false;
+        tour = act = null;
+        M.on = false;
+        next = 30;
+        [p.x, p.z] = S.at(HOME);
+        p.lean = p.lift = 0;
+        p.face = 1;
+        show(p, 0);
+        p.g.visible = !is;
+      },
       march(is) {
         march = is;
         if (!is) {
@@ -592,7 +606,8 @@ export function keepers(S, fair, { rope, pop, guest }) {
       }
       gather(dt);
       const film = S.playing();
-      if (act) {
+      if (lent) p.g.visible = false;
+      else if (act) {
         if (!joke(dt)) {
           act = null;
           p.lean = 0;
@@ -601,7 +616,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
       else if (party) show(p, 0);
       else if (!film) work(dt);
       if (party) show(m, act ? 4 : 0);
-      else if (!film && !march) mole(dt);
+      else if (!film && !march && !lent) mole(dt);
       hang(dt);
       place();
     },

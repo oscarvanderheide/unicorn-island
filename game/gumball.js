@@ -1,6 +1,6 @@
-// The gumballs of the tower at the end of the fair's street (fair-street.js draws it, fair-play.js puts the two together).
-//   the crank     a tap on the tower: its big crank goes round, click click click, and a gumball drops out of the hatch and rolls
-//                 round the teacups to where she is. They are real little balls (dog.js ball): they roll, bounce off things,
+// The gumballs of the machine on the fair's street (fair-street.js draws it, fair-play.js puts the two together).
+//   the crank     a tap on the machine: its crank goes round, click click click, and a gumball drops out of the hatch and rolls
+//                 over the street to where she is. They are real little balls (dog.js ball): they roll, bounce off things,
 //                 and walking into one nudges it along. At most six lie about; a seventh puffs the oldest away
 //   a gumball     a tap on one: she picks it up, chews (munch munch), and blows a bubble of its colour, bigger and bigger,
 //                 until it lifts her off her feet; she floats a moment, POP, and down she comes with a giggle
@@ -39,14 +39,11 @@ const BUBBLE = {
   }
 };
 
-/** `tower`: { at: [x, z], hatch: how far before it they come out, turn(k): its crank, 0 .. 1 round }; `round`: [x, z, r], what they roll
- *  round on their way to her. In the set's measure, the ground at height y */
-export function gumballs(S, tower, round, y = 0) {
+/** `tower`: { at: [x, z], hatch: how far before it they come out, turn(k): its crank, 0 .. 1 round }, in the set's measure, the ground at height y */
+export function gumballs(S, tower, y = 0) {
   const { girl, sfx } = S,
     [x, z] = tower.at,
-    [mx, mz] = S.at([x, z + tower.hatch]),
-    [cx, cz] = S.at(round),
-    R = round[2];
+    [mx, mz] = S.at([x, z + tower.hatch]);
   // six gumballs, waiting inside the machine until one is turned out
   const pool = GUMS.map((c, i) => {
     const b = ball(S, x, y, z, c, 'kauwgom' + i, GUM);
@@ -84,45 +81,46 @@ export function gumballs(S, tower, round, y = 0) {
     b.out = true;
     b.at = performance.now();
     b.held = null;
-    // out of the hatch, and round the cups on the side where she is
+    // out of the hatch, and over the street to her
     b.x = mx;
     b.z = mz;
-    b.lift = 0.5;
+    b.lift = 0.2;
     b.drop = 0;
-    b.way = { side: girl.x < cx ? -1 : 1, a: 0, v: 3.4 };
+    b.way = { t: 0, far: 0 };
     b.f.g.visible = true;
     sfx.pop();
   };
-  /** one step along its way: down out of the hatch, round the cups, and off towards her */
+  /** one step along its way: down out of the hatch, and straight to her, slower as it gets there; it comes to lie a step before her */
   const travel = (b, dt) => {
     const w = b.way,
-      a0 = Math.atan2(mx - cx, cz - mz),
-      // (the angle from the north, to the side she is on; past the front it lets go)
-      her = Math.abs(Math.atan2(girl.x - cx, cz - girl.z)),
-      end = Math.min(2.75, Math.max(0.9, her - 0.12)),
-      r0 = cz - mz;
+      dx = girl.x - b.x,
+      dz = girl.z - b.z,
+      d = Math.hypot(dx, dz) || 1;
     b.drop -= 9.8 * dt;
     b.lift = Math.max(0, b.lift + b.drop * dt);
-    if (b.lift === 0 && b.drop < -1.5) {
+    if (b.lift === 0 && b.drop < -1) {
       b.drop *= -0.45;
       sfx.thud(0.3);
     }
-    w.a += (w.v / R) * dt;
-    const r = r0 + (R - r0) * Math.min(1, w.a / 0.5),
-      a = a0 + w.side * w.a,
-      nx = cx + Math.sin(a) * r,
-      nz = cz - Math.cos(a) * r;
+    w.t += dt;
+    if (d < 1.7 || w.t > 6) {
+      b.way = null;
+      b.kick(dx, dz, Math.min(2.4, Math.max(0.6, (d - 0.8) * 1.9)), 0.4);
+      return;
+    }
+    // (once under way it does not swerve after her like a dog: it only bends a little)
+    const a = Math.atan2(dz, dx);
+    w.a = w.a === undefined ? a : w.a + Math.max(-0.5 * dt, Math.min(0.5 * dt, Math.atan2(Math.sin(a - w.a), Math.cos(a - w.a))));
+    const v = Math.min(3.4, 1.4 + d * 0.5) * dt,
+      nx = b.x + Math.cos(w.a) * v,
+      nz = b.z + Math.sin(w.a) * v;
     b.roll -= (nx - b.x) / 0.2;
-    if (Math.floor(w.a / 0.45) !== Math.floor((w.a - (w.v / R) * dt) / 0.45)) sfx.tick();
+    if (Math.floor(w.far / 1.5) !== Math.floor((w.far + v) / 1.5)) sfx.tick();
+    w.far += v;
     [b.x, b.z] = [nx, nz];
     Object.assign(b.f, { x: b.x, z: b.z, lift: b.lift, tilt: b.roll, face: 1 });
-    if (w.a < end) return;
-    b.way = null;
-    const dx = girl.x - b.x,
-      dz = girl.z - b.z,
-      d = Math.hypot(dx, dz) || 1;
-    // (it comes to lie a step before her)
-    b.kick(dx, dz, Math.min(5.5, Math.max(0.8, (d - 0.8) * 1.9)), 0.8);
+    // (she walked away behind it)
+    if (Math.abs(Math.atan2(Math.sin(a - w.a), Math.cos(a - w.a))) > 1.4) b.way = null;
   };
   const crank = () => {
     if (turn >= 0) return;
@@ -211,7 +209,7 @@ export function gumballs(S, tower, round, y = 0) {
       0.5
     );
   };
-  const spots = { kauwgomautomaat: [x, y + 1.76, z + 0.4] };
+  const spots = { kauwgomautomaat: [x, y + 0.6, z + 0.2] };
   const api = {
     crank,
     spots,

@@ -176,9 +176,9 @@ export default async function (t) {
     if (!process.env.LAZY) {
       // over the curled edge and back: still hers to play on
       await walk([
-        [16.4, 15.4],
-        [19.3, 15.4],
-        [16.4, 15.4]
+        [17.4, 15.6],
+        [20.6, 15.6],
+        [17.4, 15.6]
       ]);
       const now = await toy();
       ok(!now.film && (await step()) === 'asked', 'walking over the edge does not roll it up');

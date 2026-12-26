@@ -213,3 +213,105 @@ export const bigBath=(g)=>{ const x=-24.3,z=21.4,C=[ROSE,GOLD,MINT,SKY,LILAC,ORA
 
 export function WsqW(g){ K.setWhite?.(true); S2(g); K.setWhite?.(false); }
 export function WsqC(g){ S2(g); }
+
+/* ---------- four ways to end the town square ---------- */
+const Q=(g,x,y,z,ry=0,rz=0,s=1)=>{ const q=new THREE.Group(); q.position.set(x,y,z); q.rotation.set(0,ry,rz,'YXZ'); q.scale.setScalar(s); g.add(q); return q; };
+const LITW=()=>paper('#ffd98a',{extra:{emissive:'#ffb552',emissiveIntensity:0.6}});
+const block=(q,w,h,d,c,y=0)=>{ const b=new THREE.Mesh(new THREE.BoxGeometry(w-0.04,h,d),paper(K.W?'#e6e9f1':c)); b.position.set(0,y+h/2,-d/2-0.05); b.castShadow=b.receiveShadow=true; q.add(b); put(q,box(-w/2,0,w/2,h),c,0,y,0,0.1); };
+const wnd=(q,x,y,z,w,h,round,lit)=>{ const f=round?circlePts(w/2+0.09,9,26):[[-w/2-0.08,-0.08],[w/2+0.08,-0.08],[w/2+0.08,h*0.75],[0,h+0.2],[-w/2-0.08,h*0.75]], n=round?circlePts(w/2,9,26):[[-w/2,0],[w/2,0],[w/2,h*0.72],[0,h+0.06],[-w/2,h*0.72]]; put(q,f,CREAM,z,y,x,0.06); const on=!K.W||lit; const m=put(q,n,K.W&&!lit?'#8f97b0':'#ffd98a',z+0.04,y,x,0.04,on?LITW():null); if(K.W) m.material=lit?[LITW(),paper('#fff4e2')]:[paper('#8f97b0'),paper('#cfd4de')]; put(q,box(-0.025,round?-w/2:0,0.025,round?w/2:h),CREAM,z+0.08,y,x,0.02); };
+const arc=(cx,cy,r,a0,a1,n=20)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n; return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];});
+const steps=(g,x,z,w,n,h=0.17,d=0.42,c='#f7dcc4')=>{ for(let i=0;i<n;i++){ const m=new THREE.Mesh(new THREE.BoxGeometry(w-i*0.32,h,(n-i)*d),paper(K.W?'#eef0f6':i%2?CREAM:c)); m.position.set(x,h*(i+0.5)+0.02,z+(n-i)*d/2); m.castShadow=m.receiveShadow=true; g.add(m);} };
+const hedge=(g,x0,x1,z,h=1.1)=>{ for(let i=0,n=Math.round((x1-x0)/0.34);i<=n;i++) put(g,blob(0,0,0.42,h*0.56,i+31,14,0.1),i%2?'#5f9e6b':'#74b079',z+(i%2)*0.1,h*0.5,x0+(x1-x0)*i/n,0.08); };
+const pots=(g,list)=>{ for(const [x,z,c] of list) tub(g,x,z,c); };
+
+/** 1: the town hall. Its clock has a face; the hands are its moustache. A little parade goes round on the balcony */
+export function E1(g0){ const g=Q(g0,-3,0,6.6,0,0,0.9); g.position.x+=2.7; g.position.z-=5.94; const q=Q(g,-3,0,6.6);
+  steps(g,-3,6.6,4.6,4);
+  const b=Q(q,0,0.66,0); block(b,6.0,2.5,1.6,'#f3dcb4'); 
+  for(const x of [-2.75,-1.25,1.25,2.75]) { put(b,box(-0.16,0,0.16,2.4),CREAM,0.22,0,x,0.2); put(b,box(-0.24,0,0.24,0.18),CREAM,0.28,0,x,0.24); put(b,box(-0.24,2.24,0.24,2.42),CREAM,0.28,0,x,0.24);} 
+  put(b,[[-0.8,0],[0.8,0],[0.8,1.25],...arc(0,1.25,0.8,0,Math.PI)],PLUM,0.12); put(b,[[-0.68,0],[-0.03,0],[-0.03,1.9],...arc(0,1.25,0.68,Math.PI*0.52,Math.PI)],'#4f8fb8',0.2); put(b,[[0.03,0],[0.68,0],...arc(0,1.25,0.68,0,Math.PI*0.48)],'#4f8fb8',0.2); for(const x of [-0.16,0.16]) put(b,circlePts(0.07,3,10),GOLD,0.28,0.95,x);
+  for(const x of [-2,2]) wnd(b,x,0.75,0.1,0.7,1.05);
+  put(b,box(-3.15,0,3.15,0.2),CREAM,0.3,2.5,0,0.5); for(let i=0;i<19;i++) put(b,box(-0.05,0,0.05,0.42),CREAM,0.62,2.7,-2.97+i*0.33,0.06); put(b,box(-3.1,0,3.1,0.1),ROSE,0.62,3.1,0,0.12);
+  // the parade that comes out of the two little doors
+  for(const x of [-2.1,2.1]){ const d=Q(b,x,2.68,-0.1); block(d,1.35,1.25,1.0,'#efb7a4'); put(d,[[-0.85,0],[0.85,0],[0,0.75]],'#cc4f55',0.12,1.25); put(d,[[-0.34,0],[0.34,0],[0.34,0.6],...arc(0,0.6,0.34,0,Math.PI)],PLUM,0.1); }
+  guest(b,'g02',0.72,-1.25,2.72,0.42,1); guest(b,'g01',0.85,-0.45,2.72,0.42,1); guest(b,'g12',0.75,0.4,2.72,0.42,1); guest(b,'g04',0.75,1.25,2.72,0.42,1);
+  const t=Q(b,0,2.6,-0.3); block(t,2.3,3.1,1.5,'#f3dcb4'); 
+  put(t,[[-1.5,0],[1.5,0],[0.16,1.6],[-0.16,1.6]],'#3f9c8b',0.14,3.1,0,0.12); for(let i=0;i<9;i++) put(t,circlePts(0.18,i+3,12),CREAM,0.22,3.1,-1.4+i*0.35,0.05); put(t,box(-0.03,0,0.03,0.6),PLUM,0.1,4.65); put(t,circlePts(0.16,5,16),GOLD,0.14,5.25);
+  const c=Q(t,0,1.95,0.14); put(c,circlePts(1.02,41,44),GOLD); put(c,circlePts(0.88,42,44),'#fff6e2',0.07); for(let i=0;i<12;i++){const a=i/12*TAU; put(c,circlePts(i%3?0.04:0.07,i+2,9),i%3?PLUM:ROSE,0.13,Math.cos(a)*0.74,Math.sin(a)*0.74,0.03);} 
+  for(const x of [-0.27,0.27]){ put(c,circlePts(0.19,7,18),K.W?'#f1f3f8':'#ffffff',0.13,0.29,x,0.03); if(K.W) put(c,box(-0.17,-0.03,0.17,0.03),'#8f97b0',0.17,0.27,x,0.03).material=[paper('#8f97b0'),paper('#8f97b0')]; else put(c,circlePts(0.1,8,12),PLUM,0.17,0.25,x+0.03,0.03);} 
+  for(const [s,r] of [[-1,0.22],[1,-0.3]]){ const h=Q(c,0,-0.12,0.2,0,K.W?-s*0.75:r,1.3); put(h,[[0,-0.07],[s*0.28,-0.15],[s*0.52,-0.02],[s*0.68,0.17],[s*0.42,0.1],[s*0.18,0.1],[0,0.07]].sort(()=>0),'#7a4a32',0,0,0,0.04);} put(c,circlePts(0.11,6,14),ROSE,0.26,-0.03); put(c,arc(0,-0.3,0.2,Math.PI*1.1,Math.PI*1.9).concat(arc(0,-0.26,0.2,Math.PI*1.9,Math.PI*1.1)),PLUM,0.13);
+  for(const x of [-1.5,1.5]) for(const y of [1.1]) void 0; pots(g,[[-5.7,8.0,ROSE],[-0.3,8.0,GOLD]]); }
+
+/** 2: the little theatre. The curtain is half open: there is a paper sea behind it */
+export function E2(g0){ const g=Q(g0,-0.3,0,0.64,0,0,0.9); const q=Q(g,-3,0,6.4); const D=1.9;
+  block(q,6.4,0.62,0.3,'#b9795f'); const fl=new THREE.Mesh(new THREE.BoxGeometry(5.6,0.1,D+1.2),paper(K.W?'#eef0f6':'#c98f5f')); fl.position.set(0,0.66,0.35); fl.receiveShadow=fl.castShadow=true; q.add(fl); put(q,box(-2.8,0,2.8,0.62),'#a8734a',0.93,0,0,0.08); for(let i=0;i<7;i++){ const x=-2.3+i*0.77; put(q,arc(0,0,0.2,0,Math.PI,10),GOLD,1.02,0.66,x,0.08,LITW()); }
+  steps(g,-3,7.4,1.7,3,0.19);
+  // the backdrop: night sea with a moon and a paper boat
+  put(q,box(-2.5,0,2.5,4.3),'#3b4c92',-1.0,0.7); put(q,circlePts(0.52,9,30),'#ffe9a8',-0.93,3.2,0.95,0.04,LITW()); for(const [x,y] of [[-1.5,3.3],[-0.6,3.65],[0.1,3.1],[1.7,2.5],[-1.9,2.6]]) put(q,Array.from({length:10},(_,i)=>[Math.sin(i/10*TAU)*(i%2?0.05:0.12),Math.cos(i/10*TAU)*(i%2?0.05:0.12)]).reverse(),'#fff4c8',-0.93,y,x,0.03);
+  const wave=(z,y,c,o)=>{ const p=[[-2.6,-1]]; p.push([2.6,-1]); for(let i=26;i>=0;i--){ const x=-2.6+i*0.2; p.push([x,Math.abs(Math.sin(x*2.2+o))*0.26]); } put(q,p,c,z,y); }; wave(-0.72,1.75,'#4f8fb8',0); { const s=Q(q,-0.45,1.7,-0.55,0,0.08); put(s,[[-0.62,0.3],[0.62,0.3],[0.38,-0.1],[-0.38,-0.1]],ROSE); put(s,box(-0.03,0.3,0.03,1.3),PLUM); put(s,[[0.06,0.42],[0.62,0.5],[0.06,1.25]],CREAM); } wave(-0.42,1.5,'#6aa9dd',0.7); wave(-0.15,1.25,'#86bfe2',1.4);
+  // the front: two towers, a bow with a sun on it
+  for(const s of [-1,1]){ const c=Q(q,s*2.85,0,0.35); put(c,box(-0.42,0,0.42,4.4),'#7b62c4',0,0,0,0.5); put(c,box(-0.28,0.8,0.28,4.1),'#a98be0',0.3); for(let i=0;i<4;i++) put(c,circlePts(0.15,i+3,14),GOLD,0.36,1.25+i*0.8,0,0.04,LITW()); put(c,[[-0.6,0],[0.6,0],[0,1.2]],ROSE,0.1,4.4,0,0.4); put(c,circlePts(0.14,3,12),GOLD,0.2,5.65); }
+  put(q,[[-2.6,0],...arc(0,-0.25,1.75,Math.PI,0).map(([x,y])=>[x*1.35,y*0.36]).reverse().reverse(),[2.6,0],[2.6,0.7],...arc(0,0.7,2.6,0,Math.PI,26).map(([x,y])=>[x,0.7+(y-0.7)*0.52]),[-2.6,0.7]],'#cc4f55',0.45,3.95,0,0.3); { const s=Q(q,0,5.15,0.85); for(let i=0;i<12;i++){ const r=Q(s,0,0,0,0,i/12*TAU); put(r,[[-0.12,0.4],[0.12,0.4],[0,0.82]],i%2?ORANGE:GOLD);} put(s,circlePts(0.46,8,28),GOLD,0.05,0,0,0.06,LITW()); for(const x of [-0.15,0.15]) put(s,circlePts(0.05,3,9),PLUM,0.13,0.08,x); put(s,arc(0,-0.02,0.2,Math.PI*1.12,Math.PI*1.88).concat(arc(0,0.05,0.2,Math.PI*1.88,Math.PI*1.12)),PLUM,0.13); }
+  // curtains, pulled aside
+  for(const s of [-1,1]) for(let i=0;i<6;i++){ const u=i/6, top=s*(2.4-u*1.5), bot=s*(2.45-u*0.75); put(q,[[top-0.17,3.3],[top+0.17,3.3],[bot+0.13+s*0.02,1.35],[bot+0.2,0],[bot-0.2,0],[bot-0.13+s*0.02,1.35]].map(a=>a),i%2?'#d9546a':'#c2435a',0.2+(i%2)*0.07,0.72); }
+  for(let i=0;i<9;i++) put(q,arc(0,0,0.3,Math.PI,TAU,10),i%2?'#d9546a':'#c2435a',0.42,4.0,-2.28+i*0.57,0.06);
+  for(const s of [-1,1]) put(q,circlePts(0.13,5,14),GOLD,0.42,2.05,s*2.0); }
+
+/** 3: the fairy's own house: four boxes that never quite agreed, and a chimney with the hiccups */
+export function E3(g,lit){ const q=Q(g,-3,0,6.9);
+  hedge(g,-6.3,-4.9,6.9,1.3); hedge(g,-1.1,0.4,6.9,1.3);
+  steps(g,-3,6.95,1.9,3,0.17,0.4);
+  const a=Q(q,0,0.4,0,0,0.02); block(a,3.5,2.1,2.0,'#f2b8cf'); 
+  put(a,[[-0.55,0],[0.55,0],[0.6,1.0],...arc(0,1.0,0.58,0,Math.PI)],CREAM,0.1); const door=put(a,[[-0.44,0],[0.44,0],[0.48,1.0],...arc(0,1.0,0.47,0,Math.PI)],'#7b62c4',0.16); if(lit) door.material=[paper('#7b62c4'),paper('#fff4e2')]; put(a,circlePts(0.07,3,10),GOLD,0.23,0.75,0.28); put(a,Array.from({length:10},(_,i)=>[Math.sin(i/10*TAU)*(i%2?0.08:0.18),Math.cos(i/10*TAU)*(i%2?0.08:0.18)]).reverse(),GOLD,0.23,1.15,0,0.03);
+  wnd(a,-1.15,1.2,0.1,0.66,0,true,lit); wnd(a,1.15,1.2,0.1,0.66,0,true,lit);
+  const b=Q(a,-0.22,2.1,0.12,0,-0.07); put(b,box(-2.0,-0.08,2.0,0.1),CREAM,0.12,0,0,0.3); block(b,3.7,1.7,2.0,'#b7dcc9'); wnd(b,-1.05,0.6,0.1,0.55,0.75,false,lit);
+  // the balcony she waves from
+  put(b,[[-0.42,0.1],[0.62,0.1],[0.62,1.05],...arc(0.1,1.05,0.52,0,Math.PI)],PLUM,0.1); put(b,[[-0.34,0.1],[0.54,0.1],[0.54,1.05],...arc(0.1,1.05,0.44,0,Math.PI)],'#ffd98a',0.15,0,0,0.03,LITW()); const bal=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.12,0.8),paper(K.W?'#eef0f6':CREAM)); bal.position.set(0.1,0.08,0.5); bal.castShadow=true; b.add(bal); for(let i=0;i<7;i++) put(b,box(-0.04,0,0.04,0.45),ROSE,0.86,0.12,-0.74+i*0.28,0.05); put(b,box(-0.88,0,1.08,0.1),ROSE,0.88,0.55,0,0.08);
+  wnd(b,1.35,0.75,0.1,0.5,0,true,lit);
+  const c=Q(b,0.3,1.7,0.1,0,0.11); put(c,box(-1.75,-0.08,1.75,0.1),CREAM,0.12,0,0,0.3); block(c,2.9,1.1,1.8,'#f8d68a'); wnd(c,-0.62,0.3,0.1,0.5,0.55,false,lit); wnd(c,0.62,0.3,0.1,0.5,0.55,false,lit);
+  // the roof: a tall hat that has fallen over a bit
+  put(c,[[-1.95,0],[1.95,0],[1.25,0.75],[0.75,1.7],[0.95,2.25],[1.55,2.35],[0.7,2.75],[0.1,2.2],[-0.5,1.2],[-1.2,0.55]],'#7b62c4',0.18,1.1,0,0.4); for(let i=0;i<10;i++) put(c,circlePts(0.21,i+3,14),i%2?'#a98be0':CREAM,0.42,1.1,-1.8+i*0.4,0.05); put(c,Array.from({length:10},(_,i)=>[Math.sin(i/10*TAU)*(i%2?0.13:0.3),Math.cos(i/10*TAU)*(i%2?0.13:0.3)]).reverse(),GOLD,0.4,3.3,1.55,0.06); for(const [x,y] of [[-0.75,1.5],[0.2,1.75],[0.35,2.75],[0.75,1.55]]) put(c,circlePts(0.11,3,12),GOLD,0.42,y,x,0.03);
+  // the chimney hiccups: a puff of paper scraps
+  { const h=Q(b,-1.45,1.6,-0.3,0,0.2); put(h,box(-0.22,0,0.22,1.5),'#ee9a5c',0,0,0,0.4); put(h,box(-0.3,1.4,0.3,1.6),CREAM,0.05,0,0,0.5); if(!K.W||lit){ const R=rng(9); for(let i=0;i<26;i++){ const u=i/26; const m=put(h,i%3?circlePts(0.07+R()*0.06,i+2,9):box(-0.07,-0.05,0.07,0.05),K.W?'#eef0f6':[ROSE,SKY,GOLD,MINT,LILAC,ORANGE][i%6],0.1+R()*0.3,1.8+u*1.5,(R()-0.5)*(0.3+u*1.5)-u*0.5,0.03); m.rotation.z=R()*3; } } }
+  if(!K.W) { pool(g,-3,0.1,8.4,2.2,'#ffb84e',0.5); pots(g,[[-4.6,7.9,ROSE],[-1.35,7.9,GOLD]]); } else pool(g,-3,0.1,8.4,2.2,'#ffb84e',0.5); }
+
+/** 4: the fountain, and steps up both sides to a look-out over the sea */
+export function E4(g){ const q=Q(g,-3,0,6.0); const S='#f3dcc6',S2c='#e7c6ae';
+  const t=new THREE.Mesh(new THREE.BoxGeometry(6.6,1.5,1.5),paper(K.W?'#e6e9f1':S2c)); t.position.set(0,0.75,-0.4); t.castShadow=t.receiveShadow=true; q.add(t); 
+  put(q,box(-3.3,0,3.3,0.16),CREAM,0.38,1.46,0,0.2); for(let i=0;i<17;i++) if(Math.abs(-3.1+i*0.39)<1.9) put(q,[[-0.08,0],[0.08,0],[0.05,0.25],[0.1,0.45],[-0.1,0.45],[-0.05,0.25]],CREAM,0.4,1.62,-3.1+i*0.39,0.08); put(q,box(-1.95,0,1.95,0.12),CREAM,0.4,2.07,0,0.16);
+  for(const s of [-1,1]) for(let i=0;i<7;i++){ const m=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.5-i*0.21,0.42),paper(K.W?'#eef0f6':i%2?CREAM:S)); m.position.set(s*(2.62-0.0*i),(1.5-i*0.21)/2,0.5+i*0.4); m.castShadow=m.receiveShadow=true; q.add(m); }
+  for(const s of [-1,1]){ put(q,box(-0.05,0,0.05,2.4),PLUM,0.3,1.5,s*1.9,0.1); put(q,[[-0.2,0],[0.2,0],[0.26,0.5],[-0.26,0.5]],'#ffe3a0',0.3,3.9,s*1.9,0.3,LITW()); put(q,[[-0.36,0],[0.36,0],[0,0.3]],PLUM,0.32,4.4,s*1.9,0.32); }
+  // an arch of flowers at the top: the sea and the castle in it
+  for(let i=0;i<=26;i++){ const a=Math.PI*i/26; put(q,blob(0,0,0.3,0.27,i+3,12,0.12),i%2?'#5f9e6b':'#74b079',-0.7+(i%2)*0.1,3.1+Math.sin(a)*2.3,Math.cos(a)*1.75,0.08); if(i%2) put(q,circlePts(0.14,i+2,10),[ROSE,GOLD,CREAM,LILAC][(i>>1)%4],-0.5,3.1+Math.sin(a)*2.3,Math.cos(a)*1.75,0.05);} for(const s of [-1,1]) for(let i=0;i<5;i++) put(q,blob(0,0,0.28,0.27,i+50,12,0.12),i%2?'#5f9e6b':'#74b079',-0.7,1.75+i*0.32,s*1.75,0.08);
+  // the fountain: a fish on a dish, water of paper strips
+  const f=Q(q,0,0,2.0); flat(g,blob(-3,8.0,1.75,1.35,61,44,0.01),0.5,S,0.48); flat(g,blob(-3,8.0,1.5,1.12,62,44,0.01),0.52,'#6fb6dc',0.02); put(f,[[-0.35,0],[0.35,0],[0.2,0.9],[0.24,1.3],[-0.24,1.3],[-0.2,0.9]],S,0,0.45); put(f,[[-0.95,0.3],[0.95,0.3],[0.6,0],[-0.6,0]],CREAM,0.02,1.7,0,0.5); { const h=Q(f,0,2.0,0,0,0.5); put(h,[[-0.55,0.05],[-0.3,0.34],[0.12,0.36],[0.45,0.14],[0.85,0.42],[0.75,0.05],[0.85,-0.3],[0.45,-0.04],[0.05,-0.24],[-0.35,-0.2]].reverse(),ORANGE,0,0.4,0,0.14); put(h,circlePts(0.06,3,10),PLUM,0.12,0.5,-0.3); }
+  if(1){ const w=(x0,x1,y0,h,k)=>{ const p=[],r=[]; for(let i=0;i<=16;i++){ const u=i/16,x=x0+(x1-x0)*u,y=y0+h*4*u*(1-u)-u*(y0-0.55); p.push([x-0.06,y]); r.unshift([x+0.06,y+0.05]); } put(f,[...p,...r],k%2?'#bfe4f5':'#8fcbe8',0.1+k*0.12,0,0,0.03); }; w(-0.2,-1.1,2.9,0.5,0); w(0.2,1.1,2.9,0.5,1); w(-0.1,-0.65,2.9,0.75,2); w(0.1,0.65,2.9,0.75,3); } }
+
+/** the maypole on the square, in the place where the cups stood */
+export function pole(g0,x0=-3,z0=13.6,k=1){ const x=0,z=0,g=Q(g0,x0,0,z0,0,0,k); put(g,box(-0.09,0,0.09,4.2),CREAM,z,0,x,0.16); for(let i=0;i<9;i++) put(g,[[-0.1,0],[0.1,0.16],[0.1,0.32],[-0.1,0.16]],ROSE,z+0.09,0.2+i*0.44,x,0.03); put(g,circlePts(0.26,5,20),GOLD,z+0.05,4.35,x,0.1); flat(g,blob(x,z,0.7,0.55,8,26,0.02),0.2,'#9ccb7c',0.1);
+  for(let i=0;i<6;i++){ const a=i/6*TAU+0.3, X=x+Math.cos(a)*1.9, Z=z+Math.sin(a)*1.35, c=[ROSE,SKY,GOLD,MINT,LILAC,ORANGE][i]; const A=new THREE.Vector3(x,4.1,z),B=new THREE.Vector3(X,1.0,Z); const cu=new THREE.QuadraticBezierCurve3(A,new THREE.Vector3((x+X)/2,2.0,(z+Z)/2),B); const P=cu.getPoints(14),v=[],ix=[]; P.forEach(p=>v.push(p.x-0.05,p.y,p.z,p.x+0.05,p.y,p.z)); for(let k=0;k<14;k++){const b=k*2; ix.push(b,b+1,b+2,b+1,b+3,b+2);} const ge=new THREE.BufferGeometry(); ge.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); ge.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(v.length/3*2),2)); ge.setIndex(ix); ge.computeVertexNormals(); g.add(new THREE.Mesh(ge,paper(K.W?'#f1f3f8':c,{side:THREE.DoubleSide}))); } }
+
+/** 3: the street goes round a corner */
+export function N3(g){ const c=c=>c;
+  for(let i=0;i<60;i++){ const u=i/60, x=-5.4+((i*37)%60)/60*8.4, z=2.6+u*5.2; flat(g,blob(x,z,0.33,0.27,i+4,9,0.05),0.05+(i%3)*0.002,['#f7d3bf','#e9ab9b','#f3c4ae'][i%3],0.02); } flat(g,box(-6.3,2.0,4.2,8.2),0.035,'#efb9a4',0.03);
+  H2(g,-5.75,7.0,0.62,2.7,3,'#f7b99a','#7b62c4',GOLD,'step'); H2(g,-4.0,4.9,0.36,2.6,2,'#b5d2ee','#cc4f55',MINT,'gable'); H2(g,-1.6,3.5,0.16,2.6,3,'#cdb7ee','#3f9c8b',ROSE,'mans'); H2(g,1.0,2.6,0.0,2.6,2,'#f8d68a','#dd7d3e',SKY,'gable');
+  const L=(x,z)=>{ lantern(g,x,z); pool(g,x,0.1,z+0.3,2.0,'#ffb84e',0.75); }; L(-0.55,6.2); lamps(g,[-4.6,4.6,6.4],[0.9,4.9,5.6],9,0.6); }
+const H2=(g,x,z,rot,w,floors,wall,roof,trim,shape)=>K.house(g,{x,z,rot,w,floors,wall,roof,trim,shape,shop:true});
+
+/** 4: a clock tower one walks under: the sea in the arch, the ride goes by behind */
+export function N4(g0){ const g=Q(g0,-0.3,0,0.64,0,0,0.9); const q=Q(g,-3,0,6.4); const W='#f3dcb4';
+  // two legs and what they carry
+  for(const s of [-1,1]){ const l=Q(q,s*1.62,0,0); block(l,1.05,3.2,1.7,W); put(l,box(-0.62,0,0.62,0.35),CREAM,0.1,0,0,0.3); wnd(l,0,1.55,0.1,0.42,0.7); }
+  const face=[[-2.15,3.0],[-1.1,3.0]]; for(let i=0;i<=20;i++){const a=Math.PI-Math.PI*i/20; face.push([Math.cos(a)*1.1,2.15+Math.sin(a)*1.1]);} put(q,[[-2.15,2.1],[-1.1,2.1],...arc(0,2.1,1.1,Math.PI,0,20),[2.15,2.1],[2.15,4.0],[-2.15,4.0]],W,0.03,0,0,0.16);
+  for(let i=0;i<9;i++){ const a=Math.PI*(i+0.5)/9; const r=Q(q,Math.cos(a)*1.25,2.1+Math.sin(a)*1.25,0.14,0,a-Math.PI/2); put(r,[[-0.18,-0.16],[0.18,-0.16],[0.22,0.18],[-0.22,0.18]],i%2?CREAM:'#efb7a4'); }
+  put(q,box(-2.35,0,2.35,0.2),CREAM,0.2,3.95,0,0.4); 
+  const t=Q(q,0,4.1,-0.15,0,0.025); block(t,2.5,2.2,1.5,'#efb7a4'); put(t,[[-1.65,0],[1.65,0],[0.12,1.5],[-0.12,1.5]],'#4a7cb8',0.14,2.2,0,0.12); for(let i=0;i<10;i++) put(t,circlePts(0.18,i+3,12),CREAM,0.22,2.2,-1.55+i*0.345,0.05); put(t,circlePts(0.15,5,16),GOLD,0.14,3.8);
+  const c=Q(t,0,1.1,0.14); put(c,circlePts(0.92,41,44),GOLD); put(c,circlePts(0.79,42,44),'#fff6e2',0.07); for(let i=0;i<12;i++){const a=i/12*TAU; put(c,circlePts(i%3?0.04:0.07,i+2,9),i%3?PLUM:ROSE,0.13,Math.cos(a)*0.65,Math.sin(a)*0.65,0.03);} { const h=Q(c,0,0,0.17,0,-0.9); put(h,[[-0.05,-0.1],[0.05,-0.1],[0.02,0.55],[-0.02,0.55]],PLUM); const m=Q(c,0,0,0.2,0,0.75); put(m,[[-0.06,-0.1],[0.06,-0.1],[0.03,0.4],[-0.03,0.4]],PLUM); put(c,circlePts(0.09,3,12),ROSE,0.25);} 
+  // low walls to the houses, plants on them
+  for(const s of [-1,1]){ const w=Q(g,-3+s*2.9,0,6.6); block(w,1.6,1.15,0.4,'#e7c6ae'); put(w,box(-0.85,0,0.85,0.14),CREAM,0.1,1.15,0,0.4); for(let i=0;i<5;i++) put(w,blob(0,0,0.24,0.22,i+5,12,0.12),i%2?'#5f9e6b':'#74b079',0.1,1.42,-0.6+i*0.3,0.08); }
+  // through the arch: a little look-out over the water
+  flat(g,box(-5.2,3.6,-0.8,8.4),0.05,'#efb9a4',0.03); put(g,box(-1.6,0,1.6,0.1),CREAM,4.0,0.85,-3,0.08); for(let i=0;i<9;i++) put(g,box(-0.05,0,0.05,0.86),CREAM,4.0,0,-4.5+i*0.375,0.06);
+  if(1){ pool(g,-3,0.12,8.2,2.4,'#ffb84e',0.6); lantern(g,-5.0,8.0); lantern(g,-1.0,8.0); } }
+
+/** the garden with the cups where the maypole was, and the maypole on the free lawn before it */
+export function Cg(g){ const q=Q(g,-19.8+3*0.8,0,15.0-10.6*0.8,0,0,0.8); flatTeacups(q,true); pole(g,-17.6,21.4,0.52); }
