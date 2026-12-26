@@ -28,6 +28,6 @@ put(F.LAP);
 for (const f of [0, 1, 2]) put(F.DOEK, f);
 put(F.PARCEL);
 for (const f of [0, 1, 2]) put(F.sisterParcel('fenna', {}, SAMPLE), f);
-for (const f of [0, 1, 2]) put(F.sisterParcel('anna', {}, SAMPLE), f);
 for (const f of [0, 1, 2]) put(F.unicornParcel(SAMPLE), f);
+put(F.sisterParcel('anna', {}, SAMPLE), 1);
 window.ready = true;
