@@ -41,6 +41,37 @@ if (location.search.includes('keepers')) {
   window.ready = true;
   throw 'shown';
 }
+// (?bather: who lives in the fourth teacup, beside Anna and the two it must not be taken for; and in its cup)
+if (location.search.includes('bather')) {
+  const { BATHER, ORANGE, JET } = await import('../../game/fair-bather.js'),
+    { FLIERS } = await import('../../game/fair-swings-cast.js'),
+    { ANIMALS2 } = await import('../../game/animals2.js'),
+    { GAY, CUPS, cupBack, cupFront, cupEar } = await import('../../game/fair-teaset.js'),
+    K = 200,
+    at = (spec, f, h, px, py) => g.drawImage(cutout(spec.w, spec.h, q => spec.draw(q, f), grain, 2), px, py - h, (h * spec.w) / spec.h, h),
+    pig = FLIERS.find(q => q.name === 'cavia');
+  at(FIGS.anna, 0, 1.2 * K, 10, 270);
+  at(pig, 0, pig.size * K, 200, 270);
+  at(pig, 2, pig.size * K, 450, 270);
+  at(ANIMALS2.otter, 0, 0.5 * K, 700, 270);
+  for (let f = 0; f < 5; f++) at(BATHER, f, K, 10 + f * 235, 500);
+  // in the cup, as fair-cups.js puts them: its foot at 0, the animal `deep` up, the orange on its head
+  const cup = (f, px, py, k, jet) => {
+    const w = (240 / 178) * k,
+      h = (176 / 178) * k,
+      W = (k * BATHER.w) / BATHER.h;
+    at(cupBack(GAY, CUPS[0]), 0, h, px - w / 2, py);
+    at(BATHER, f, k * BATHER.size, px - W / 2, py - 0.36 * k);
+    at(cupFront(GAY, CUPS[0], GAY.rim, 1), 0, h, px - w / 2, py);
+    if (jet) at(JET(0), 0, 0.75 * k, px + 0.44 * k - 0.225 * k, py - 0.86 * k);
+    at(ORANGE, 0, 0.27 * k, px + (jet ? 0.44 : f > 2 ? 0 : 0.02) * k - 0.14 * k, py - (jet ? 1.46 : 1.19) * k);
+  };
+  [0, 1, 2, 3, 4].forEach((f, i) => cup(f, 150 + i * 290, 860, K, f === 2));
+  // (as large as it is when she walks up)
+  [0, 2, 3].forEach((f, i) => cup(f, 1250 + i * 80, 300, 40, f === 2));
+  window.ready = true;
+  throw 'shown';
+}
 if (location.search.includes('folk')) {
   if (location.search.includes('show')) {
     // (a clean sheet to show: each one, and one thing it does)

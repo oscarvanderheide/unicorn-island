@@ -66,6 +66,9 @@ White before the surprise, like everything else (`fair.twin`).
 
 Cups and pot are about a quarter to a third smaller than they were, so that they fit the girls and the unicorn, and stand further from the pot on a slightly larger saucer.
 
+Three cups are for the two sisters and the unicorn. In the fourth, the blue one, lives a **capybara** that takes the tea for a hot bath, an orange on its head. It is always there, so there is somebody
+in the cups before anybody rides. A tap on it is its own joke and no ride; in a ride a tap on its cup does both. What it does: `docs/characters.md`. Drawings: `FOLK=bather node cdp.mjs tests/t-fair-cast.mjs`.
+
 ## The boardwalk
 
 ![the boardwalk](regenboog-garden/boardwalk.jpg)
