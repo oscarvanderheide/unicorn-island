@@ -70,7 +70,7 @@ export default async function (t) {
   if (how === 'foot') {
     await t.ev(`__p.placeAt(${o[0] - 15}, ${o[1] + 17})`);
     await t.sleep(1500);
-    for (const [n, x, y, z, from] of [['the posters from the bridge', -11, 1.4, 15.8, [-15, 17]], ['the gate from the alley', -9.6, 1.2, 17.4, [-12.1, 17]], ['a house from the alley', -10.9, 2.6, 20.6, [-12.1, 17]], ['a window from the alley', -10.9, 1.2, 20.9, [-12.1, 17]], ['the front house from the alley', -10.6, 2, 23.4, [-11.5, 17]], ['the gate from the street', -9.4, 0.05, 17.2, [-6, 20]], ['the house over the gate', -9.4, 3, 17.4, [-6, 20]]]) {
+    for (const [n, x, y, z, from] of [['the posters from the bridge', -11, 1.4, 15.8, [-15, 17]], ['the gate from the alley', -9.6, 1.2, 17.4, [-12.1, 17]], ['a house from the alley', -10.9, 2.6, 20.6, [-12.1, 17]], ['a window from the alley', -10.9, 1.2, 20.9, [-12.1, 17]], ['the front house from the alley', -10.9, 1.6, 22.4, [-12.1, 17]], ['the gate from the street', -9.4, 0.05, 17.2, [-6, 20]], ['the house over the gate', -9.4, 3, 17.4, [-6, 20]]]) {
       await t.ev(`__p.placeAt(${o[0] + from[0]}, ${o[1] + from[1]})`);
       await t.sleep(1500);
       const s = await js(`__p.screenOf(${o[0] + x}, ${y}, ${o[1] + z})`);
