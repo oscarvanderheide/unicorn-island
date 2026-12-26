@@ -2,7 +2,7 @@
 // (game/fair-workshop.js). A picture of every step.
 //   node cdp.mjs tests/t-fair-workshop.mjs            FROM=paper begins with the big roll, FROM=small with it in her arms
 //   LAZY=1: she stays on the pogo stick, taps the curled edge from the saddle, walks up against the big roll, and does nothing when the potion comes
-//   SHED=1: only the shed at the back
+//   BENCH=1: only what stands along the walls: the fairy's parcels, the pots, the coloured rolls
 const NAMES = {
     asked: 'The fair: the fairy has asked, the stage door is open',
     paper: 'The fair: the paper is a roll, too big',
@@ -70,18 +70,35 @@ export default async function (t) {
   await ready();
   const g = (await js('__p.info()')).girl;
   O = [g[0] - STAND[from][0], g[1] - STAND[from][1]];
-  if (process.env.SHED) {
-    // the shed at the back, and the three parcels on its bench
-    await walk([[-1, 20.8], [5.4, 17.2], [8.2, 17], [13.2, 12], [14.6, 8.6]]);
-    await t.sleep(1800);
-    await shot('shed');
-    for (const x of [13.75, 14.85, 15.95]) {
-      await touch(x, 1, 5.7);
+  if (process.env.BENCH) {
+    await walk([[-1, 20.8], [5.4, 17.2]]);
+    await shot('steeg');
+    await walk([[8.4, 17]]);
+    await t.sleep(2600);
+    await shot('barn-west');
+    await walk([[13, 18.4]]);
+    await t.sleep(1500);
+    await shot('barn');
+    for (const x of [8.5, 9.6, 10.7]) {
+      await touch(x, 1, 9.3);
       await t.sleep(250);
     }
     ok((await js(`__p.toy('prutspakjes')`)).open === 3, 'the three parcels pop open');
-    await shot('shed-open');
-    ok(await until(async () => (await js(`__p.toy('prutspakjes')`)).open === 0, 8), 'and are wrapped again');
+    // (each of the rolls: under a button of the game or not)
+    for (let k = 0; k < 3; k++)
+      for (let i = 0; i < 4; i++) {
+        const s = await screen(18.75 + 0.8 * (i + 0.5), 0.52 + k * 0.86, 9.4);
+        const over = await js(`(e => e && e.tagName !== 'CANVAS' ? e.id || e.className : '')(document.elementFromPoint(${s[0]}, ${s[1]}))`);
+        const was = (await js(`__p.toy('prutspakjes')`)).tongues;
+        if (!over && s[1] > 0 && s[0] < W) await t.click(s[0], s[1]);
+        console.log('     roll', k, i, s.map(Math.round).join(','), over || ((await js(`__p.toy('prutspakjes')`)).tongues > was ? 'answers' : 'NO ANSWER'));
+      }
+    await t.sleep(250);
+    await shot('barn-open');
+    await walk([[17, 19.5], [21, 18.4], [21, 14]]);
+    await t.sleep(1500);
+    await shot('barn-east');
+    console.log('     she is at', (await me()).map(v => v.toFixed(1)).join(' '));
     return console.log(bad ? `${bad} FAILED` : 'all well');
   }
   if (from === 'asked') {

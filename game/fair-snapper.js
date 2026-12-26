@@ -1,4 +1,4 @@
-// The paper cutter in the fair's workshop: a wooden snapper. The paper comes off its store roll at the back, runs through the snapper's open mouth and lies
+// The paper cutter in the fair's workshop: a wooden snapper. The paper comes down from a giant roll on the barn's back wall, runs through its open mouth and lies
 // on the floor as her sheet.
 //   a jump     a tap on it: she jumps onto the red cushion on its nose, down goes the jaw, SNAP, and the paper is through. It throws her off again
 //   the cut    the first snap cuts the sheet loose (`cut()`). Whenever she likes: with one print on it, or full of stars
@@ -6,10 +6,10 @@
 //              a moment
 // It never moves from its place, and nothing depends on who jumps first. `call`: it snaps at the air by itself, when the sheet is ready for it.
 import { THREE, slab, card, paper, whiteEdge } from './kit.js';
+import { LINES } from './fair.js';
 
 const GREEN = '#7fb58a',
   DARK = '#5f9670',
-  WOOD = '#b98d5f',
   WHITE = '#fbf8f0',
   RED = '#d9584f';
 const OPEN = 0.17, // how far its mouth stands open
@@ -118,12 +118,12 @@ export function snapper(S, { x0, x1, z0, free }) {
   jaw.add(cushion);
   const TOP = 0.47 + 0.19;
 
-  /* ---------------- the store roll on its trestles, and the paper that hangs from it ---------------- */
-  const R = 0.46,
-    ZR = z0 - 1.15,
-    YR = 0.86,
+  /* ---------------- the giant roll on the back wall, and the paper that comes down from it ---------------- */
+  const R = 0.85,
+    ZR = LINES.barn.z + 1.25,
+    YR = 3.55,
     WIDE = x1 - x0;
-  const store = new THREE.Mesh(new THREE.CylinderGeometry(R, R, WIDE, 12), [paper(WHITE), paper('#e6dcc6'), paper('#e6dcc6')]);
+  const store = new THREE.Mesh(new THREE.CylinderGeometry(R, R, WIDE, 32), [paper(WHITE), paper('#e6dcc6'), paper('#e6dcc6')]);
   store.rotation.z = Math.PI / 2;
   store.position.set((x0 + x1) / 2, YR, ZR);
   store.castShadow = store.receiveShadow = true;
@@ -131,24 +131,15 @@ export function snapper(S, { x0, x1, z0, free }) {
   spin.userData.live = spin.userData.walkIn = spin.userData.tapWhenVisible = true;
   spin.add(store);
   for (const [x, s] of [[x0, -1], [x1, 1]]) {
-    // (an A of two legs across, the roll's stick lying in it)
-    const leg = card(
-      [
-        [-0.42, 0],
-        [-0.28, 0],
-        [0, 0.72],
-        [0.28, 0],
-        [0.42, 0],
-        [0.09, 1],
-        [-0.09, 1]
-      ],
-      0.09,
-      paper(WOOD),
-      whiteEdge
-    );
-    leg.rotation.y = Math.PI / 2;
-    leg.position.set(x + s * 0.16, 0, ZR);
-    spin.add(leg);
+    // (a red disc at each end, and the arm on the wall it hangs in)
+    const end = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.2, R + 0.2, 0.14, 28), paper('#e8798f'));
+    end.rotation.z = Math.PI / 2;
+    end.position.set(x + s * 0.08, YR, ZR);
+    end.castShadow = true;
+    const arm = card([[-0.14, -0.14], [ZR - LINES.barn.z, -0.14], [ZR - LINES.barn.z, 0.5], [0.14, 0.14], [-0.14, 0.14]], 0.12, paper('#8a5a3c'), whiteEdge);
+    arm.rotation.y = Math.PI / 2;
+    arm.position.set(x + s * 0.24, YR, ZR);
+    spin.add(end, arm);
   }
   root.add(spin);
   /** paper from the roll through its mouth: a strip that follows `line` ([z, y]) */
@@ -172,9 +163,14 @@ export function snapper(S, { x0, x1, z0, free }) {
     root.add(m);
     return m;
   };
-  const off = [
-      [ZR + R * 0.75, YR - R * 0.6],
-      [Z - THICK / 2, LIP + 0.03],
+  const [zTop, zLow] = [ZR + R, Z - THICK / 2],
+    off = [
+      // (it hangs through a little)
+      ...Array.from({ length: 14 }, (_, i) => {
+        const u = i / 14;
+        return [lerp(zTop, zLow, u) - Math.sin(u * Math.PI) * 0.25, lerp(YR, LIP + 0.03, u)];
+      }),
+      [zLow, LIP + 0.03],
       [Z + THICK / 2, LIP + 0.03]
     ],
     whole = hang([...off, [z0 - 0.02, LIP * 0.5], [z0 + 0.1, 0.045]]),
@@ -228,7 +224,8 @@ export function snapper(S, { x0, x1, z0, free }) {
 
   /* ---------------- the jump ---------------- */
   S.wall((NOSE - 0.4 + HX + 1) / 2, Z, (HX + 1.4 - NOSE) / 2, THICK / 2 - 0.02);
-  S.wall((x0 + x1) / 2, ZR, WIDE / 2 + 0.3, 0.36);
+  // (nor under the paper that hangs there)
+  S.wall((x0 + x1) / 2, (LINES.barn.z + zLow) / 2, WIDE / 2 + 0.3, (zLow - LINES.barn.z) / 2);
   let open = OPEN,
     cut = false,
     call = 0, // how long it has been calling

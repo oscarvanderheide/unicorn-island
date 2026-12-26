@@ -14,7 +14,7 @@
 //   the big roll   taller than she is. A tap, or walking up against it: she rolls it to the stage door, trots round to its far end and shoves it in head
 //                  first. It sticks, twice: far too fat. The picture turns to the door for it. The potion comes out of her pocket by itself
 //   the potion     a tap, a drop, a pop, and the roll is a size smaller; after three it hops into her arms, her prints large on it
-// The shed at the back: fair-shed.js.
+// The barn round it, and what stands along its walls: fair-barn.js.
 // How things stand follows from fair.at() (the plan, "The seam"): `sync` puts everything right after a reload or a jump.
 import { THREE, slab, card, ribbon, paper, whiteEdge } from './kit.js';
 import { E, C, S as SM, U, P, piece, ink } from './cut.js';
@@ -23,7 +23,7 @@ import { STORY } from './story.js';
 import { SPOTS, LINES } from './fair.js';
 import { drawPrints, printPath, SPARKS, SAMPLE } from './paperworks.js';
 import { snapper } from './fair-snapper.js';
-import { shed } from './fair-shed.js';
+import { barn } from './fair-barn.js';
 
 const WIDE = 6, // the sheet, in steps
   DEEP = 4,
@@ -180,7 +180,7 @@ export function workshop(S, fair) {
     stage = () => (after() ? again : fair.at()),
     beyond = step => (after() ? LOOP.indexOf(again) >= LOOP.indexOf(step) : fair.past(step)),
     onTo = step => (after() ? (again = step) : fair.go(step));
-  const hut = shed(S);
+  const hut = barn(S);
 
   /* ---------------- the paint ---------------- */
   const FROM = 11.7,
@@ -1393,37 +1393,22 @@ export function workshop(S, fair) {
     spots: { vel: [SX, 0, SZ], rol: [X0, BIG, SZ] },
     // the whole workshop in one calm picture, from the stage door to the horse
     shots: [
-      // at the back, before the shed
-      {
-        name: 'schuurtje',
-        zone: [LINES.fronts.x, -2, 26, 9.6],
-        pad: 0.6,
-        ax: SPOTS.shed[0] + 0.3,
-        az: SPOTS.shed[1] + 1.4,
-        fx: 0.35,
-        fz: 0.3,
-        lag: 0.8,
-        span: 10.5,
-        tall: 8,
-        rise: 0.4,
-        riseTall: 0.5,
-        ly: 0.5,
-        dof: 0.3,
-        range: 4
-      },
       {
         name: 'werkplaats',
-        zone: [LINES.fronts.x, 9.6, 26, 27.5],
+        zone: [LINES.fronts.x, 4, 26, 27.5],
         pad: 0,
         ax: SX - 0.7,
         az: SZ - 0.5,
         fx: 0.35,
-        fz: 0.25,
+        fz: 0.3,
         lag: 0.8,
-        span: 13.6,
+        span: 14,
         tall: 9.5,
-        rise: 0.6,
-        riseTall: 0.7,
+        rise: 0.42,
+        riseTall: 0.55,
+        ly: 0.6,
+        // (soon there: the back wall is what she should see as she comes in)
+        glide: 1.7,
         dof: 0.3,
         range: 4
       }
