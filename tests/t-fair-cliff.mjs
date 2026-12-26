@@ -45,6 +45,37 @@ export default async function (t) {
     },
     tap = (x = 375, y = 160) => t.click(x, y);
   const PART = (process.env.ONLY || 'row,try,whale,after').split(',');
+  // where to? The look ahead to the castle as soon as they sit in the boat; then they lie still; and she stands about on the jetty
+  if (PART.includes('where')) {
+    await open('The fair: the star is hers, the sea is open');
+    for (let i = 0; i < 40 && (await cliff()).dry < 9; i++) await t.sleep(200);
+    await shot('dry');
+    await t.ev(`__p.tap('boot')`);
+    const when = async (key, p, name) => {
+      if (process.env.BEATS && !process.env.BEATS.split(',').includes(name)) return;
+      for (let i = 0; i < 300; i++) {
+        const c = await cliff();
+        if (c[key] >= p) {
+          await t.ev('__p.speed(0.1)');
+          await shot(name);
+          await t.ev('__p.speed(3)');
+          return;
+        }
+        await t.sleep(60);
+      }
+      throw new Error('never came to ' + key + ' ' + p + ' ' + JSON.stringify(await cliff()));
+    };
+    for (const [p, name] of [
+      [0.7, 'ahead0'],
+      [2.2, 'ahead1'],
+      [3.4, 'ahead2'],
+      [5.4, 'ahead3'],
+      [9.2, 'ahead4']
+    ])
+      await when('ahead', p, name);
+    await when('still', 5, 'still5');
+    await when('still', 9.5, 'still9');
+  }
   // rowed from the fair's jetty by taps towards the castle
   if (PART.includes('row')) {
     await open('The fair: the star is hers, the sea is open');
