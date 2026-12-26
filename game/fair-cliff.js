@@ -10,7 +10,7 @@
 import { THREE, card, paper, whiteEdge, inPoly, WATER_Y } from './kit.js';
 import { ORIGIN, kasteelLand } from './lands.js';
 import { ANIMALS2 } from './animals2.js';
-import { CARDS3 } from './cards3.js';
+import { WHALE, whaleFoot, SPOUT } from './whale.js';
 import { THINGS } from './things.js';
 import { bubbleOver, bubbleOverTwo, THOUGHTS } from './bubble.js';
 import { HELI, WITCH_FLYING } from './mamafly.js';
@@ -32,70 +32,12 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   BRIGHT = { extra: { emissive: '#8d8996', emissiveIntensity: 0.6 } },
   ease = k => ((k = clamp(k)), k * k * (3 - 2 * k)),
   mix = (a, b, k) => a + (b - a) * k;
+const BESIDE = 5.4; // the whale's middle lies this far behind the boat's
+/** he goes under for a moment at t0 and comes up another way (upright, or lying again): how far up he is; halfway he changes */
+const DIP = 0.9,
+  dip = (t, t0) => 1 - 0.95 * Math.sin(clamp((t - t0) / DIP) * Math.PI);
 /** how far along between a and b is t, eased */
 const part = (t, a, b) => ease((t - a) / (b - a));
-
-/** the voyage's whale with a face for everything he does here: 3 looks up along the cliff, 4 cheeks full of air, 5 coughs, 6 glad */
-const WHALE = {
-  ...CARDS3.walvis,
-  frames: 7,
-  does: ['back up', 'blow', 'tail', 'looks up', 'cheeks full', 'coughs', 'glad'],
-  draw(g, f) {
-    CARDS3.walvis.draw(g, f < 3 ? f : 0);
-    if (f < 3) return;
-    const skin = '#7392B8',
-      dark = '#33262e',
-      lid = '#3F5A7A';
-    // (his own eye and mouth go under a patch of the same paper)
-    ink(g, skin, E(453, 158, 12, 13));
-    ink(g, skin, E(464, 174, 19, 15));
-    if (f === 3) {
-      ink(g, '#ffffff', E(450, 150, 11, 13));
-      ink(g, dark, E(452, 142.5, 6, 6));
-      ink(g, '#ffffff', E(454, 140, 2, 2));
-      ink(g, 'rgba(240,120,150,.4)', E(462, 172, 10, 6));
-      ink(g, lid, E(482, 178, 5, 6));
-    } else if (f === 4) {
-      piece(g, '#86A3C6', E(462, 176, 37, 27), 0.8);
-      ink(g, 'rgba(240,120,150,.55)', E(462, 178, 17, 12));
-      line(g, dark, 3.4, [
-        [438, 139],
-        [450, 146],
-        [438, 152]
-      ]);
-      ink(g, lid, E(497, 176, 3, 4));
-    } else if (f === 5) {
-      line(g, dark, 3.4, [
-        [444, 149],
-        [457, 156],
-        [444, 163]
-      ]);
-      ink(g, '#5b3a4c', E(480, 178, 11, 9, -0.3));
-      ink(g, '#e88a9a', E(479, 182, 6, 4));
-      for (const [x, y, q] of [
-        [506, 160, 5],
-        [512, 176, 4],
-        [502, 144, 3.6]
-      ])
-        piece(g, '#D8ECF1', E(x, y, q, q * 1.2), 0.3);
-    } else {
-      line(g, dark, 3.4, [
-        [443, 160],
-        [447, 154],
-        [453, 152],
-        [459, 154],
-        [463, 160]
-      ]);
-      ink(g, 'rgba(240,120,150,.5)', E(466, 174, 12, 7));
-      line(g, lid, 3, [
-        [486, 174],
-        [480, 184],
-        [468, 189],
-        [454, 188]
-      ]);
-    }
-  }
-};
 
 /* the way on, once they know they want to fly: over the sea to the village's jetty, over the bridge, through the wood to the witch */
 const SEA = [
@@ -408,7 +350,9 @@ export function castleCliff(S, ferry) {
     puffs = 0,
     flap = 0,
     again = false, // (up on his fountain once more, just for the view)
-    rest = 0; // (he lies there after the film, waiting for a tap: how far up he is)
+    rest = 0, // (he lies there after the film, waiting for a tap: how far up he is)
+    lie = 0, // (how long he lies there already)
+    stood = false; // (he stands upright just now)
   const wanted = () => known() && !gear.sawMama && !gear.wings && !!S.uni && !S.uni.away;
   const at = x => was < x && p >= x,
     on = (a, b) => p >= a && p < b;
@@ -499,7 +443,7 @@ export function castleCliff(S, ferry) {
     // (nor row on to where she tapped before the film)
     S.unsteer();
     ph = null;
-    again = false;
+    again = stood = false;
     ferry.toy.cinema = false;
     if (night0 < 0.5 && S.eve() > 0.01) S.morning();
     for (const f of [girl, S.uni, S.zus()]) {
@@ -576,7 +520,8 @@ export function castleCliff(S, ferry) {
         put(
           f,
           mix(mix(b.x + a[0], b.x + h[0], k), b.x + seat[0], e),
-          mix(mix(FLOOR + a[1], FLOOR + h[1], k * k) + Math.sin(k * Math.PI) * 0.45 * (1 - e), WATER_Y + seat[1], e) + hop,
+          mix(mix(FLOOR + a[1], FLOOR + h[1], k * k) + Math.sin(k * Math.PI) * 0.45 * (1 - e), WATER_Y + seat[1], e) +
+            hop,
           b.z + mix(h[3], 0.06, e),
           { lean: mix(h[2] * k, 0, e), poseName: f === S.uni ? null : e > 0.6 ? 'sit' : pose, face: 1 }
         ),
@@ -622,8 +567,14 @@ export function castleCliff(S, ferry) {
         d = Math.atan2(Math.sin(d), Math.cos(d));
         q = { x: mix(from.x, x, k), z: mix(from.z, zz, k), a: from.a + d * k, pull: 0.5 * (1 - k), free: k >= 1 };
         cam(x - 1, zz, { span: 13.5, ly: 0.8 }, 2);
-        whale.setFrame(p > 0.6 ? 4 : 6);
-        if (p > 1.7) go('dive');
+        // (is he standing up? Then first down, and up again as he lies)
+        const lies = !stood || p > DIP / 2;
+        whale.setFrame(!lies ? 3 : p > 1 ? 4 : 6);
+        whale.floatY = whale.y = WATER_Y + whaleFoot(stood ? dip(p, 0) : 1);
+        if (p > 1.7) {
+          stood = false;
+          go('dive');
+        }
       } else if (ph === 'round') {
         // they came to another side: along the foot of the cliff to where the castle is seen best
         const len = way.at(-1)[2],
@@ -714,29 +665,53 @@ export function castleCliff(S, ferry) {
         after = () => tumble(b, 1, (p - 2.3) / 0.8);
         if (p > 3.5) go('whale');
       } else if (ph === 'whale') {
-        // up he comes beside them, looks at them, looks up along it, and takes a very deep breath
-        const w = p < 1.2 ? ease(p / 1.2) : 1,
-          wait = p - 3.6,
-          full = part(p, 2.8, 3.6);
+        // up he comes beside them and looks at them. Then he stands up out of the water to see how high it is, as whales do, waves:
+        // I know! And lies down again and takes a very deep breath
+        const STAND = 2,
+          DOWN = 5,
+          w = (p < 1.2 ? ease(p / 1.2) : 1) * dip(p, STAND) * dip(p, DOWN),
+          wait = p - 7,
+          full = part(p, 6.1, 7);
+        stood = p > STAND + DIP / 2 && p < DOWN + DIP / 2;
         whale.g.visible = true;
-        whale.x = x - 5.1;
+        // (his throat needs room: he backs off a little)
+        whale.x = x - BESIDE - 0.55 * full;
         whale.z = zz + 0.25;
         whale.face = 1;
-        whale.setFrame(p >= 3.6 && puffs && wait - puffs * 2.3 < 0.7 ? 1 : p < 1.9 ? 0 : p < 2.8 ? 3 : 4);
-        whale.lean = 0.12 * part(p, 1.9, 2.6);
-        whale.floatY = whale.y = WATER_Y - whale.H * (0.9 - 0.86 * w) + Math.sin(time * 1.2) * 0.04;
+        whale.setFrame(
+          stood
+            ? p < 4
+              ? 3
+              : 9
+            : wait >= 0 && puffs && wait - puffs * 2.3 < 0.7
+              ? 1
+              : p > 6.1
+                ? 4
+                : p % 1.2 < 0.6
+                  ? 0
+                  : 7
+        );
+        whale.lean = 0;
+        whale.floatY = whale.y = WATER_Y + whaleFoot(w) + Math.sin(time * 1.2) * 0.04;
         whale.g.scale.setScalar(1 + full * (0.05 + 0.025 * Math.sin(time * 4)));
-        cam(x - 2.5, zz, { span: 15, ly: 1.15 }, 1.8);
+        cam(
+          x - 2.5,
+          zz,
+          { span: 15.5, ly: 1.15 + 0.45 * part(p, STAND, STAND + 1) * (1 - part(p, DOWN, DOWN + 1)) },
+          1.8
+        );
         if (at(0.05)) splash(whale.x + 1, whale.z + 0.4, 26, 3.6);
         if (at(1)) (sfx.whale || sfx.foghorn)();
-        if (at(2.8)) sfx.sniff?.();
+        if (at(STAND + 0.1) || at(STAND + DIP / 2) || at(DOWN + DIP / 2)) splash(whale.x + 1, whale.z + 0.4, 18, 2.6);
+        if (at(4)) sfx.giggle();
+        if (at(6.1)) sfx.sniff?.();
         // a little spray over them, more each time: come on, tap me
         if (wait > 0.6 + puffs * 2.3) {
           puffs++;
           sfx.puff();
           S.confetti(
-            whale.x + whale.W * 0.26,
-            whale.y + whale.H * 0.9,
+            whale.x + SPOUT.x,
+            WATER_Y + SPOUT.y,
             whale.z + 0.1,
             DROPS,
             6 + puffs * 8,
@@ -745,21 +720,20 @@ export function castleCliff(S, ferry) {
           );
         }
         after = () => {
-          if (on(1.2, 2)) for (const f of [girl, z, u]) if (f) f.face = -1;
-          if (p >= 2) for (const f of [girl, z, u]) if (f) f.face = p < 2.8 ? 1 : -1;
-          if (on(2, 2.8)) lookUp();
+          if (p >= 1.2) for (const f of [girl, z, u]) if (f) f.face = on(2.9, 4) ? 1 : -1;
+          if (on(2.9, 4)) lookUp();
         };
-        if ((tap && p > 1.6) || wait > 8) {
+        if ((tap && p > 1.6) || wait > 7) {
           puffs = 0;
           go('dive');
         }
       } else if (ph === 'dive') {
         // under the boat he goes. Bubbles
-        whale.setFrame(p > 0.55 ? 2 : 4);
+        whale.setFrame(p > 0.55 ? 2 : stood ? 3 : 4);
         const w = p < 0.5 ? 1 - ease(p / 0.5) : p < 1 ? 0.75 * ease((p - 0.5) / 0.4) : 0.75 * (1 - ease((p - 1) / 0.5));
         whale.lean = 0;
         whale.g.scale.setScalar(1);
-        whale.floatY = whale.y = WATER_Y - whale.H * (0.9 - 0.86 * w);
+        whale.floatY = whale.y = WATER_Y + whaleFoot(w);
         whale.g.visible = p < 1.5;
         cam(x - 1, zz, { span: 13.5, ly: 0.8 }, 1.8);
         if (at(0.05) || at(1.4)) splash(whale.x, whale.z + 0.4, 22, 3);
@@ -769,6 +743,7 @@ export function castleCliff(S, ferry) {
           sfx.blub?.();
         }
         if (p > 2.6) {
+          stood = false;
           go('lift');
           sfx.fwoop();
           splash(x, zz + 0.4, 30, 4);
@@ -780,7 +755,12 @@ export function castleCliff(S, ferry) {
         shake = 0.35;
         const wide = part(up, EDGE * 0.55, TOP);
         evening(0.35 * wide);
-        cam(x + wide * 1.1, zz, { span: mix(12.5, 16, wide), ly: mix(LOW + 0.2, 1.75, wide) + up, rise: mix(0.04, -0.03, wide) }, 4);
+        cam(
+          x + wide * 1.1,
+          zz,
+          { span: mix(12.5, 16, wide), ly: mix(LOW + 0.2, 1.75, wide) + up, rise: mix(0.04, -0.03, wide) },
+          4
+        );
         if (Math.floor(p * 3) !== Math.floor(was * 3)) sfx.whoosh();
         if (Math.floor(p * 8) !== Math.floor(was * 8))
           S.confetti(x + Math.sin(p * 30) * 0.9, up + WATER_Y, zz + 0.6, DROPS, 3, undefined, 1.4);
@@ -830,7 +810,12 @@ export function castleCliff(S, ferry) {
       } else if (ph === 'down') {
         const k = clamp(p / 1.5);
         up = TOP * (1 - k * k);
-        cam(x + 1.1 * (1 - k), zz, { span: mix(16, 13, ease(k)), ly: mix(1.75, LOW + 0.2, k) + up, rise: mix(-0.03, 0.04, k) }, 5);
+        cam(
+          x + 1.1 * (1 - k),
+          zz,
+          { span: mix(16, 13, ease(k)), ly: mix(1.75, LOW + 0.2, k) + up, rise: mix(-0.03, 0.04, k) },
+          5
+        );
         evening(0.8 - 0.3 * k);
         after = () => {
           girl.poseName = 'up';
@@ -851,14 +836,14 @@ export function castleCliff(S, ferry) {
         evening(0.5 * (1 - part(p, 0, 3.4)));
         const w = part(p, 0.5, 1.2) * (again ? 1 : 1 - part(p, 3, 3.7));
         whale.g.visible = w > 0.01;
-        whale.x = x - 5.1;
+        whale.x = x - BESIDE;
         whale.z = zz + 0.25;
-        whale.setFrame(on(1.4, 1.8) || on(2.1, 2.5) ? 5 : p < 1.4 ? 0 : 6);
-        whale.floatY = whale.y = WATER_Y - whale.H * (0.9 - 0.86 * w);
-        whale.lean = on(1.4, 1.8) || on(2.1, 2.5) ? 0.08 : 0;
+        whale.setFrame(on(1.4, 1.8) || on(2.1, 2.5) ? 5 : p < 1.4 ? 0 : p < 3.2 ? 6 : 8);
+        whale.floatY = whale.y = WATER_Y + whaleFoot(w);
+        whale.lean = on(1.4, 1.8) || on(2.1, 2.5) ? 0.05 : 0;
         if (at(1.4) || at(2.1)) {
           (sfx.sneeze || sfx.puff)();
-          S.confetti(whale.x + whale.W * 0.26, whale.y + whale.H * 0.9, whale.z + 0.1, DROPS, 7, undefined, 1.6);
+          S.confetti(whale.x + SPOUT.x, WATER_Y + SPOUT.y, whale.z + 0.1, DROPS, 7, undefined, 1.6);
         }
         if (at(3) && !again) splash(whale.x, whale.z + 0.4, 14, 2);
         if (p > 3.8) {
@@ -866,6 +851,7 @@ export function castleCliff(S, ferry) {
           if (again) {
             // (he stays up, and so does her sister's place in the bow)
             rest = 1;
+            lie = 0;
             aboard = !!(z && z.out);
             return end();
           }
@@ -991,9 +977,15 @@ export function castleCliff(S, ferry) {
   };
 
   /* ---------------- afterwards: he lies there still, glad to see them. A tap, and up they go again, for the view and for fun ---------------- */
-  const REST = () => [spot[0] - 5.1, spot[1] + 0.25];
+  const REST = () => [spot[0] - BESIDE, spot[1] + 0.25];
   const ride = () => {
-    if (ph || rest < 0.9 || ferry.state().mode !== 'sail' || Math.hypot(ferry.boat.x - spot[0], ferry.boat.z - spot[1]) > 12) return;
+    if (
+      ph ||
+      rest < 0.9 ||
+      ferry.state().mode !== 'sail' ||
+      Math.hypot(ferry.boat.x - spot[0], ferry.boat.z - spot[1]) > 12
+    )
+      return;
     const b = ferry.boat;
     from = { x: b.x, z: b.z, a: b.a };
     n = puffs = 0;
@@ -1008,16 +1000,17 @@ export function castleCliff(S, ferry) {
   };
   whale.onTap = () => (ph ? (tapped = true) : ride());
   ferry.friends.push({ f: whale, now: () => rest > 0.9 });
-  ferry.blockers.push((x, z) => rest > 0.5 && !ph && Math.abs(x - whale.x) < 2.2 && Math.abs(z - whale.z) < 0.9);
+  ferry.blockers.push((x, z) => rest > 0.5 && !ph && Math.abs(x - whale.x) < 3.6 && Math.abs(z - whale.z) < 0.9);
   const resting = (dt, s) => {
     if (ph) return;
     // (the story jumped in here: then where he would have been)
     if (!spot[0]) spot = [151.1, 18.5];
-    const wants = known() && !!gear.sawMama && s.mode === 'sail' && Math.hypot(ferry.boat.x - spot[0], ferry.boat.z - spot[1]) < 17;
+    const wants =
+      known() && !!gear.sawMama && s.mode === 'sail' && Math.hypot(ferry.boat.x - spot[0], ferry.boat.z - spot[1]) < 17;
     if (wants && rest < 0.05) {
       // (never up through the boat)
       const [x, z] = REST();
-      if (Math.hypot(ferry.boat.x - x, ferry.boat.z - z) < 4) return;
+      if (Math.hypot(ferry.boat.x - x, ferry.boat.z - z) < 5) return;
     }
     const was0 = rest;
     rest = clamp(rest + (wants ? dt / 1.2 : -dt / 0.9));
@@ -1028,10 +1021,13 @@ export function castleCliff(S, ferry) {
     whale.lean = 0;
     whale.g.scale.setScalar(1);
     clock += dt;
-    whale.floatY = whale.y = WATER_Y - whale.H * (0.9 - 0.86 * ease(rest)) + Math.sin(clock * 1.2) * 0.04;
-    // (glad; now and then he looks up along the cliff, and at them)
-    const q = clock % 7;
-    whale.setFrame(q > 5 && q < 6.2 ? 3 : 6);
+    // (glad, his tail over and back; now and then he stands up, looks how high it is, and waves at them)
+    lie = was0 ? lie + dt : 0;
+    const q = lie % 15;
+    stood = q > 9 + DIP / 2 && q < 13 + DIP / 2;
+    whale.floatY = whale.y = WATER_Y + whaleFoot(ease(rest) * dip(q, 9) * dip(q, 13)) + Math.sin(clock * 1.2) * 0.04;
+    whale.setFrame(stood ? (q < 11.4 ? 3 : 9) : q % 1.8 < 0.9 ? 6 : 8);
+    if (q >= 9.4 && q - dt < 9.4) splash(whale.x + 1, whale.z + 0.4, 12, 2.2);
     if (wants && was0 < 0.5 && rest >= 0.5) splash(whale.x + 1, whale.z + 0.4, 16, 2.4);
   };
 
@@ -1070,7 +1066,9 @@ export function castleCliff(S, ferry) {
     along = (x, z) => {
       const a = onWay.along(x, z),
         b = westWay.along(x, z);
-      return (ferry.state().mode ? Math.hypot(x - WEST[0][0], z - WEST[0][1]) < 9 : S.where() === 'bos' && b.d < a.d) ? b : a;
+      return (ferry.state().mode ? Math.hypot(x - WEST[0][0], z - WEST[0][1]) < 9 : S.where() === 'bos' && b.d < a.d)
+        ? b
+        : a;
     },
     eye = new THREE.Vector3();
   /** a spot so high over the ground, brought into the picture if it lies outside it (some rooms' cameras stand still while she
@@ -1107,7 +1105,13 @@ export function castleCliff(S, ferry) {
     S.walkThen(x, z, () => {}, 0.6);
   };
   const guide = (dt, s) => {
-    const free = !!gear.fair && !!gear.sawMama && !gear.wings && !gear.wingTry && gear.feathers.includes('papegaai') && gear.feathers.length === 1;
+    const free =
+      !!gear.fair &&
+      !!gear.sawMama &&
+      !gear.wings &&
+      !gear.wingTry &&
+      gear.feathers.includes('papegaai') &&
+      gear.feathers.length === 1;
     if (!free) G.gone = false;
     const sea = s.mode === 'sail' || s.mode === 'dock' || s.mode === 'out',
       out = sea || ['dorp', 'bos'].includes(S.where()),
@@ -1139,7 +1143,11 @@ export function castleCliff(S, ferry) {
         tz = girl.z + ((tz - girl.z) / m) * far;
       }
       // (over the whale's back, never before his face)
-      let ty = sea ? (rest > 0 && Math.hypot(G.x - whale.x, G.z - whale.z) < 4.5 ? 3.6 : 1.7) : (S.heightAt(tx, tz) ?? 0) + 1.15;
+      let ty = sea
+        ? rest > 0 && Math.hypot(G.x - whale.x, G.z - whale.z) < 4.5
+          ? 4.4
+          : 1.7
+        : (S.heightAt(tx, tz) ?? 0) + 1.15;
       if (!sea) {
         [tx, tz] = inView(tx, ty, tz);
         // (close to her: over her head, not before her)
@@ -1150,7 +1158,10 @@ export function castleCliff(S, ferry) {
       if (!G.on) {
         // (down from the cliff's edge, or in from the side)
         G.on = true;
-        [G.x, G.z] = Math.hypot(girl.x - spot[0], girl.z - spot[1]) < 6 ? [spot[0] + 1.7, spot[1] + 0.6] : [girl.x + 6, girl.z - 3];
+        [G.x, G.z] =
+          Math.hypot(girl.x - spot[0], girl.z - spot[1]) < 6
+            ? [spot[0] + 1.7, spot[1] + 0.6]
+            : [girl.x + 6, girl.z - 3];
         G.y = 6;
         G.wait = 2;
         G.call = 0;
@@ -1190,7 +1201,15 @@ export function castleCliff(S, ferry) {
           G.blow = (G.blow || 0) + dt;
           if (G.blow > 0.5) {
             G.blow = 0;
-            S.confetti(b.x - Math.cos(b.a) * 1.2, WATER_Y + 0.9, b.z + Math.sin(b.a) * 1.2, ['#ffffff', '#e8505b'], 1, undefined, 0.5);
+            S.confetti(
+              b.x - Math.cos(b.a) * 1.2,
+              WATER_Y + 0.9,
+              b.z + Math.sin(b.a) * 1.2,
+              ['#ffffff', '#e8505b'],
+              1,
+              undefined,
+              0.5
+            );
           }
         }
       }
@@ -1332,7 +1351,22 @@ export function castleCliff(S, ferry) {
       ferry.toy.clearAir = 1;
       ferry.cine({
         look: NORTH,
-        shot: { span: 25, tall: 19, rise: 0.05, riseTall: 0.12, ly: 8.6, fy: 0, fx: 1, fz: 1, lag: 1, min: 3, yaw: -0.72, dof: 0.1, range: 14, haze: 0.5 },
+        shot: {
+          span: 25,
+          tall: 19,
+          rise: 0.05,
+          riseTall: 0.12,
+          ly: 8.6,
+          fy: 0,
+          fx: 1,
+          fz: 1,
+          lag: 1,
+          min: 3,
+          yaw: -0.72,
+          dof: 0.1,
+          range: 14,
+          haze: 0.5
+        },
         rate: 1.5
       });
     } else if (ahead >= BACK && t0 < BACK) {
@@ -1393,7 +1427,10 @@ export function castleCliff(S, ferry) {
     sailed = false;
     const [sx, sz] = s.stands[s.at],
       t0 = dry;
-    dry = s.lies === 'regenboog' && !S.playing() && !girl.walking && Math.hypot(girl.x - sx, girl.z - sz) < 3 ? dry + dt : 0;
+    dry =
+      s.lies === 'regenboog' && !S.playing() && !girl.walking && Math.hypot(girl.x - sx, girl.z - sz) < 3
+        ? dry + dt
+        : 0;
     if (t0 < 4 && dry >= 4) ferry.bump();
     waiting(t0, dry);
     if (dry > 18) dry = 0;
@@ -1455,6 +1492,7 @@ export function castleCliff(S, ferry) {
       dry: +dry.toFixed(1),
       aboard,
       rest: +rest.toFixed(2),
+      stood,
       guide: G.on ? [+G.x.toFixed(1), +G.y.toFixed(1), +G.z.toFixed(1)] : null,
       spot
     }),

@@ -151,8 +151,11 @@ export default async function (t) {
       await shot('still');
       for (let i = 0; i < 9 && !(await cliff()).ph; i++) (await tap(375, 70), await t.sleep(1400));
     }
-    await beat('whale', 2.4, 'whale');
-    await beat('whale', 5, 'whale-puff');
+    await beat('whale', 1.6, 'whale');
+    await beat('whale', 3.6, 'whale-stands');
+    await beat('whale', 4.6, 'whale-waves');
+    await beat('whale', 6.8, 'whale-breath');
+    await beat('whale', 8.2, 'whale-puff');
     await tap(150, 170);
     await beat('dive', 0.9, 'dive');
     await beat('lift', 2, 'lift');
