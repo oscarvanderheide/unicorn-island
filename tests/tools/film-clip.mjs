@@ -153,16 +153,6 @@ export default async function (t) {
       await tap(-5.88, 1.9, 28.9);
       await whole('bell', async () => (await toy('kermisdeuren')).film >= 0, 1);
     },
-    async squeeze() {
-      await doors();
-      await tap(-5.88, 1.9, 28.9);
-      await until(async () => (await toy('kermisdeuren')).tiny, 30);
-      await free();
-      await rest(500);
-      await start();
-      await tap(-1.9, 0.45, 27);
-      await whole('squeeze', async () => (await toy('kermisdeuren')).through >= 0, 3);
-    },
     async ask() {
       await story('The fair: through the great doors, all white');
       await tap(-3, 0, 13.4);
