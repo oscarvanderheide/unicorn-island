@@ -1,7 +1,14 @@
 # Music and sound: the plan
 
-**Status: a plan. Nothing in it is made yet.** Codex makes the sounds from this page and from the list in
-[sound-list.md](sound-list.md). Read this page whole first; then make round 1 (below) and stop there until it has been listened to.
+## What is in play
+
+- The seven existing island recordings stay. Village and beach alternatives are listening tests only. Both flight auditions, Soar and Glide, were rejected. Keep the existing music unchanged.
+- The test build uses 108 recordings across the village, shared actions and island interactions. Load new island effects on entry and suppress calls after travel. See `game/sfx/CREDITS.md` on main for the complete inventory. The rest of the [sound list](sound-list.md) is a production checklist, not a list of installed assets.
+- Use the shared warm click, pop and squeeze recordings for simple feedback. Match the material when it is visible or held. Wood, glass, brass, paper, stone, cloth, sand and leaves each have a distinct sound. Keep the pitches of musical toys and limit repeated mechanical sounds.
+- Continue integrating warm effects on the test site with a separate listening board. Audition music before integration. Keep the kids’ release unchanged until explicitly approved.
+- Piglets, farm chicks and goslings still lack dedicated calls. Keep the existing shared cues or silence. The penguin chick has its own sound.
+- Leave the two baby unicorn auditions out. The whinny sounds startling and the snorts feel uncanny. Try a tiny warm nuzzle or a sleepy breath in a future audition. Silence is fine.
+- For the village cat use a short low greeting. The night owl gives two unmistakable hollow hoots. The gull gives a short, raspy laughing call. Avoid a long mewing cry.
 
 First read [GAME.md](../GAME.md), and the page of an island ([islands/](../islands/)) before making that island's sounds.
 
@@ -9,17 +16,17 @@ First read [GAME.md](../GAME.md), and the page of an island ([islands/](../islan
 
 A calm world made by hand. The players are 4 and 7. A child can play for an hour, and a parent in the same room does not mind.
 
-- **Calm, not sleepy.** Music has a pulse you could walk to, a little tune, and air between the notes. Only the lullaby may make
+- **Calm, not sleepy.** Music has a pulse you could walk to, a memorable tune and flowing accompaniment. Only the lullaby may make
   somebody sleepy.
 - **Real and close by.** Things sound like what they are: wood, paper, cloth, water, straw, breath, small acoustic instruments in a
-  small room. Never a synthesiser, a game beep, a cartoon library, a slot machine or a film trailer.
+  small room. Keep the effects natural and rounded. Avoid game beeps, cartoon stings, slot machines and trailer hits.
 - **Small.** Paper people make small sounds. A giant's stomp is a big soft thump on a rug, not an explosion.
 - **Funny by timing, not by volume.** A dry little "plop" at the right moment is funnier than a loud boing.
-- **One thing at a time.** As in the pictures: one thing to listen to. Everything else steps back for it.
+- **One focus in the mix.** The instruments play together as one ensemble. The whole score softens when a toy, musician or story sound needs attention.
 
 | Yes | No |
 | --- | --- |
-| nylon guitar, harp, felt piano, clarinet, flute, viola, marimba, kalimba, accordion, soft hand drum | synth pads, drones, electronic drums, big orchestra hits, bright plucks |
+| nylon guitar, harp, felt piano, clarinet, flute, viola, marimba, kalimba, accordion, soft hand drum, warm evolving synth harmony | static drones, electronic drums, big orchestra hits, bright plucks |
 | a cow at the other side of a field | a cow in your ear |
 | a wooden "tok", a paper rustle, a breath out | beeps, zaps, sparkles on everything, coin jingles |
 | a warm "hm?" or a short laugh | spoken words, baby talk, screaming, evil laughs |
@@ -29,7 +36,7 @@ Rules that already hold in this game:
 
 - **No single bright chimes as a signal.** They make you think you must pay attention to something. A reward is a soft, low, wooden or harp
   figure, and it comes seldom.
-- **No drone.** One was tried under everything and taken out.
+- **Moving harmony.** A warm ambient synthesiser follows the chords in each island score. It fades with the music and leaves the quiet moments clear.
 - **Musicians in the game play tunes that everybody knows**, not improvised chords.
 - **Waves are heard only down by the water**, not up on the grass.
 - **The game must work with the sound off.** No sound carries something that cannot also be seen.
@@ -47,23 +54,19 @@ Rules that already hold in this game:
 - **A listening page with animals** done by people, toys and paper (`game/animal-sounds.html`), not used in the game.
 - The submarine, traffic, rocket and hospital islands have no music of their own: the last island's plays on, softer.
 
-## What Codex's sound tool can do
+## Producing an audition
 
-Its [help page](https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex) (sound came to Codex on 2026-12-24)
-says: effects, ambience and instrumental music from a written description; no audio can be given as an example; usage limits apply. News
-reports add that it makes no songs with singing. What was not found: how long one piece can be, whether it can loop, how well it keeps to a key or a tempo, and
-in what format it comes. Round 1 finds that out. What follows from it:
-
-- "Like that other file" does not work. Every description must stand on its own: use the fixed style lines below, word for word.
-- Loops, equal loudness, trimming and tuning are done afterwards with ffmpeg or a small script, not hoped for.
-- A melody that must be exact is built from single recorded notes (see "Notes"), not asked for.
-- Before anything goes online, check in OpenAI's terms that the sounds may be used in a public game.
+Use Sound for new recordings. Give every prompt a self-contained description of the source, timing, distance, musical role and mix.
+For a short effect request one clear event at normal recording level near the start, followed by quiet. Shape miniature scale during editing.
+Listen to the complete recording. Discard noise-only and clipped takes. A blocked request leaves a gap in the list.
+Keep the source WAV, prompt and continuation file together outside the deployed game. Log the chosen prompt in the credits.
+Compare at matched loudness with the current game. Check attacks and tails through the actual game decoder and audition loops across three joins.
 
 ## The style lines
 
-Put these at the start of every description, then the text from the tables.
+Use these as direction. Put the defining sound first, especially in very short clips.
 
-**Effects:** `Close, dry, natural foley recording in a small quiet room. Handmade paper-and-wood toy theatre. Soft attack, warm,
+**Effects:** `Close, dry, natural foley recording in a small quiet room. Handmade paper-and-wood toy theatre. Rounded attack, warm body, subdued treble,
 no reverb tail, no music, no voice, no synthetic or electronic sound, no background noise. One single event, then silence.`
 
 **Animals:** `Natural recording of one real, relaxed animal a few steps away, outdoors on a quiet day. Gentle, short, friendly, never
@@ -74,13 +77,28 @@ alarmed. No other animals, no music, no background.`
 **Background sound:** `Very quiet, even, natural outdoor recording. Nothing stands out, nothing repeats noticeably, no music, no people,
 no traffic.`
 
-**Music:** `Quiet instrumental for a handmade paper world. Few acoustic instruments, played softly by real players in a small room. Warm, unhurried,
-a little playful. A simple hummable tune with rests in it. No drum kit, no synthesiser, no pads, no vocals, no build-up, no big ending.`
+**Music:** `Quiet instrumental for a handmade paper world. Acoustic instruments playing together in the foreground. A quiet, warm synthesiser layer sits
+well behind them at a steady level. Sustain shared notes across chord changes and overlap the moving voices smoothly. No swells,
+pulsing or fresh attacks at chord changes. Rounded attacks, rich low mids,
+soft treble and the gentle warmth of tape.
+An instantly singable opening melody over flowing accompaniment, moving bass and gentle harmonic changes. Repeat the hook with a
+small variation, explore a contrasting phrase, then return clearly to the opening melody. Warm, unhurried, a little playful. No drum kit, no lo-fi beat, no crackle, no hiss, no static drone, no vocals, no build-up, no big ending.`
 
 A take that breaks a "no" is thrown away, not repaired. Laughter or a voice that sounds even slightly unreal is thrown away too: then
 a breath, a hum or nothing is better.
 
 ## The music
+
+### Listening test for island music
+
+Start with a short audition. After one listen, can you hum the refrain? Does the accompaniment hold together under the melody
+when the music is turned down and someone taps a toy? Compare with the current track at equal loudness before extending it.
+Keep the music calm through touch, dynamics and blend. Keep the ensemble playing together when the melody breathes.
+Avoid arranging a sequence of solo demonstrations. A child should recognize the refrain when it returns.
+Borrow only the softness of lo-fi production. Avoid beat loops, crackle, hiss, wobble and dark muffled mixes.
+Give the village and beach a relaxed walking pace. In flight, lift immediately with the melody and a supple pulse.
+At every chord change listen for a surge in the pad. Hold shared notes and keep its level even and well below the melody.
+Listen at phone volume with effects on, then listen through a quiet stretch for fatigue.
 
 ### One tune that belongs to the baby unicorn
 
@@ -91,8 +109,7 @@ of 7 will recognise it; nobody needs to. Proposed, in the game's own notation (`
 G4 C5 D5 E5:2 G5 E5 D5:2 C5 A4 C5 G4:3
 ```
 
-Ask for it by these notes. If the tool does not keep to them after a few tries, play the tune itself with single notes (see "Notes") over a
-generated accompaniment.
+Supply the motif to Sound and verify the result by ear. A requested motif, key or tempo is a target until checked.
 
 ### One family of keys
 
@@ -117,12 +134,12 @@ the music that is playing. Check it with a tuner after making it, and shift the 
 
 | File | Where | When | Description (after the style line) |
 | --- | --- | --- | --- |
-| `dorp` | the village, her house, the shop | first | Morning in a small village where everybody knows you. Fingerpicked nylon guitar, soft plucked double bass, a few notes of melodica, a light shaker. C major, 92 bpm. Cheerful, nothing has to be done today. |
-| `bos` | the forest by day, witch, cabin, treehouse | first | Wondering what is behind the next tree. Low clarinet and nylon guitar take turns, kalimba, an occasional wooden knock. D minor on white notes, 72 bpm. Curious and cosy, slightly mysterious, never threatening. Long rests. |
-| `bos-nacht` | the forest by night with the lantern | then | The same wood by night, and it is magical. Soft celesta, one held low viola note now and then, kalimba very sparse. A minor, 60 bpm. Tiptoeing, eyes wide open, safe. |
+| `dorp` | the village, her house, the shop | first | Morning in a small village where everybody knows you. A lilting nylon guitar refrain over rolling fingerpicking and soft plucked double bass, with melodica doubling the tune and shaker keeping a light pulse. C major, around 64 bpm. Cheerful, nothing has to be done today. |
+| `bos` | the forest by day, witch, cabin, treehouse | first | Wondering what is behind the next tree. A winding low clarinet tune over flowing nylon guitar, with kalimba woven into the pulse and an occasional wooden knock. D minor on white notes, 72 bpm. Curious and cosy, slightly mysterious, never threatening. |
+| `bos-nacht` | the forest by night with the lantern | then | The same wood by night, and it is magical. Soft celesta melody over a flowing low viola line with kalimba woven into the accompaniment. A minor, 60 bpm. Tiptoeing, eyes wide open, safe. |
 | `wei` | the meadow: corn and farm | first | Pottering about on a friendly farm in the sun. Two acoustic guitars, a soft fiddle, a little harmonium, foot tapping on a wooden floor. G on white notes, 88 bpm. Loose and good-humoured. |
 | `berg` | the gorge and the mountain | then | Climbing, and the world gets bigger. Low flute, warm horn far away, guitar in slow steps, a few strings. C major, 66 bpm. Wide, brave and quiet. Holds the first five notes of the unicorn's tune. |
-| `strand` | the beach | first | A long day by the sea. Ukulele and nylon guitar, soft marimba, brushes on a hand drum. F on white notes, 76 bpm. Lazy and sunny, a little swing. No steel drums, no party. |
+| `strand` | the beach | first | A long day by the sea. A long singing woodwind melody over gently rolling nylon guitar and ukulele, supported by soft marimba and brushed hand drum. F on white notes, around 56 bpm. Lazy and sunny, a little swing. No steel drums, no party. |
 | `regenboog` | candy island before the party (provisional) | last | Somebody is secretly preparing something. Tiptoeing pizzicato, bassoon, toy piano, a soft triangle now and then. C major, slow waltz, 104 bpm. Mischievous, holding back a giggle. |
 | `regenboog-feest` | candy island from the surprise on (provisional) | last | The same waltz, now everybody plays. Accordion, clarinet, toy piano, hand claps, small brass. C major, 120 bpm. A handmade fairground: joyful, warm, not loud. |
 | `kasteel` | the castle's gardens and rooms | first | Gardens asleep in the mist. Harp, viola, wooden recorder, a hint of an old court dance. A minor moving to C major, 66 bpm. Old, beautiful, a bit solemn, patient. It must leave room to think. |
@@ -147,6 +164,10 @@ the music that is playing. Check it with a tuner after making it, and shift the 
 
 ## The sounds
 
+Keep the texture of the real object or animal. Soften sharp attacks and piercing upper frequencies by ear for each sound.
+Compare at matched loudness with the original, alone and over the island music. Use the Warm versions of the foal, grass step, hop and harp reward as references for treble and attack. The difference should be clear on repeated taps
+while the material, movement or animal remains easy to recognise.
+
 All effects, animals, people, background sounds and notes are in **[sound-list.md](sound-list.md)**, by island, with a file name, a length and how many
 takes. What holds for all:
 
@@ -157,17 +178,24 @@ takes. What holds for all:
 - **Short.** Most effects are under a second. An animal: one call, not a concert.
 - **Own voices.** Two of the same animal differ (the lamb and the ewe, the five pigeons, the five foals), and an animal keeps its voice
   on every island.
-- **Not everybody sounds.** A butterfly, a snail or a caterpillar makes hardly any noise: a paper tick at most. Silence is funny too.
-- **Nothing calls out by itself all the time.** By itself an animal sounds at most now and then (once in 20 to 60 seconds, irregular, softer when far off).
-  Exceptions are where the story needs it: the lost lamb in the corn, the owl by night.
+- **Passing calls.** Choose only animals that naturally call out. The village uses dog, cat, pigeon, hen, sheep and duck.
+  Trigger on walking into range, once per group. Use a four-unit entry radius and five-unit exit radius, 12 seconds between
+  greetings across the area and 45 to 90 seconds per species. Soften with distance. Refreshing a frame never triggers a call by itself.
+- **Interaction sounds.** Keep movements such as shell taps, rabbit thumps, wings and splashes for the visible action.
+  Keep butterflies, snails and caterpillars silent. The tap belongs to the existing joke. A deliberate action interrupts a passing call.
+  No greetings during a film, flight, doorway transition or toy. Preserve local story hints such as the lost lamb.
+- **Where sound carries.** A simulation can run much farther away than its sounds should travel. Check the active island and distance
+  to the actual source for automatic sounds. At the castle the waterfall pans, duck and spring flowers are heard only within seven world units of their own attraction. A still ball makes no impact. A bubble that expires on its own disappears quietly.
+  Check a minute standing still, including slow frames. Trace unexpected calls, then test the source up close and again after walking away.
 - **Loud things are made small:** cannon, foghorn, thunder of the eruption, giant, rocket. Round and low, no crack, no shock. Nothing may
   frighten a child of 4 with the volume up.
 
-### Real animals or people doing animals?
+### Warm treatment
 
-To be chosen by ear in round 1. The plan is written for **real animals, softly recorded**. The other way is a person who plays the animal, as you do
-when reading aloud: funnier and more handmade, but quickly tiring. A mix is possible: real animals, with a person's voice only for
-the joke (the calf that learns to moo).
+Use natural animal performances. Keep a little texture and soften the attack. For the Warm animal board the starting point was
+a high shelf around 1.45 kHz at −8 dB, a gentle low-pass around 3.25 kHz and an 18 ms fade into the lead-in.
+Adjust by ear for each source. Compare against the original at matched loudness. A small reduction at the very top alone was barely audible.
+Preserve clarity and keep the tap responsive. These are effect settings, not a filter for the full soundtrack.
 
 ## Notes
 
@@ -205,22 +233,22 @@ Codex makes single notes, and the game plays the tunes with them, as it does now
 
 Listen after every round. Do not make the next one before that.
 
-1. **The first listen, about 30 files.** This decides the feel of everything else.
+1. **Listening references.** Revisit only the sounds that still need a decision.
    - Music: `dorp` and `strand`, two versions each. Also try how long a piece can be and whether a loop works.
-   - The baby unicorn: `baby-hello` and `baby-happy`, all takes.
+   - Baby unicorn voice on hold pending a gentler direction.
    - The four most heard: `step-grass`, `hop`, `tap`, `reward`.
    - The sea: `air/waves`.
-   - Animals both ways, real and by a person: cow, duck, sheep.
+   - Natural animal calls with Warm processing, beginning with cow, duck and sheep.
    - The accordion's notes, with Happy Birthday played from them.
-   - Flying: the music `vlucht`, two versions, with `wing-beat` and `air/flight-wind`.
+   - Flying: leave both music auditions out. Evaluate wing and wind effects independently.
 2. **Everywhere:** the groups `core`, `unicorn`, `people`, `air` and `notes`, and the music marked "first". After this the game already sounds different on every
-   island, because all old effects are replaced.
+   island. Keep the existing fallback wherever a replacement is still under review.
 3. **The village and the forest**, then **the meadow and the beach**: their own animals, people and toys.
 4. **The castle, the sea, the snow** and the story moments.
 5. **The small islands**, and the music marked "last".
 6. **Candy island**, only when it has been built. It is still being changed (`docs/islands/regenboog-party-plan.md`, on branch `claude/project-thread-4wt5q2` until it is on main).
 
-**How to hand in a round:** one page, `game/sound-board.html`, in the manner of `game/animal-sounds.html`: a block per group, a big button per take, its name, a heart to
+**How to hand in a round:** one standalone local page outside the game, in the manner of `game/animal-sounds.html`: a block per group, a big button per take, its name, a heart to
 choose, the old sound beside the new one, and a switch that plays the island's music and background sound under it. A sound that is fine by itself can be far too
 much over music. The hearts make a list that can be copied.
 
