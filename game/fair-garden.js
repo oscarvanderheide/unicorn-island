@@ -1,11 +1,12 @@
 // The garden over the bridge (docs/islands/regenboog-fair-plan.md, step 15): the canal and its bridge, the purple ribbon she winds up on
-// her way to the station, the pond with the big wheel standing in it, the maypole on the lawn.
+// her way to the station, the pond with the big wheel standing in it, the teacups on the lawn, the maypole.
 // To play with afterwards: the wheel to ride in (fair-wheel.js), the flamingos in the pond, the children and their maypole, two
 // alpacas with a joke each.
 import { THREE, slab, card, circlePts, paper, whiteEdge } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 import { CARDS3 } from './cards3.js';
 import { LINES, SPOTS } from './fair.js';
+import { teacups } from './fair-cups.js';
 import { bigWheel } from './fair-wheel.js';
 import { flamingo } from './critters2.js';
 import { alpaca, children } from './candy.js';
@@ -159,8 +160,9 @@ export function garden(S, fair) {
     alpaca(
       S,
       [
-        [-17.6, 22.6],
-        [-19.4, 23.2]
+        // (off the way from the bridge)
+        [-15.2, 22.8],
+        [-15.5, 23.9]
       ],
       'kermisalpaca0',
       hairdos(S)
@@ -168,14 +170,20 @@ export function garden(S, fair) {
     alpaca(
       S,
       [
-        [-16.6, 12.6],
-        [-17.8, 12.0]
+        [-15.6, 12.4],
+        [-15.4, 11.2]
       ],
       'kermisalpaca1',
       bubbleGum(S)
     )
   ];
   wool[1].f.face = -1;
+  /* ---------------- the teacups in the middle of the lawn; an alpaca comes along for a ride ---------------- */
+  const cups = teacups(
+    S,
+    fair,
+    wool.map(a => ({ f: a.f, free: () => !fair.white() }))
+  );
   const PETS = [...birds.map(b => [b.f, ANIMALS2.flamingo]), ...wool.map(a => [a.f, CARDS3.alpaca])].map(([f, spec]) => ({
     f,
     spec,
@@ -183,7 +191,7 @@ export function garden(S, fair) {
     is: null
   }));
 
-  /* ---------------- the ribbon: from the fairy over the bridge, round the maypole, past the pond, to the bow of the last parcel ---------------- */
+  /* ---------------- the ribbon: from the fairy over the bridge, round the teacups, past the pond, to the bow of the last parcel ---------------- */
   const line = new THREE.CatmullRomCurve3(
       [
         [-5.2, 20.1],
@@ -193,14 +201,14 @@ export function garden(S, fair) {
         [-9.9, 16.8],
         [-11.6, 16.8],
         [-13.5, 17.0],
-        [-15.6, 17.2],
-        [-18.0, 18.6],
-        [-20.6, 18.9],
-        [-22.6, 17.4],
-        [-22.2, 14.8],
-        [-21.0, 12.8],
-        [-22.2, 11.2],
-        [-24.6, 11.6],
+        [-15.4, 17.3],
+        [-17.4, 18.3],
+        [-20.0, 18.7],
+        [-22.4, 17.5],
+        [-23.4, 15.2],
+        [-23.0, 12.8],
+        [-23.4, 11.5],
+        [-25.0, 11.6],
         [-26.4, 13.4],
         [-26.9, 14.8]
       ].map(([x, z]) => new THREE.Vector3(x, 0, z)),
@@ -260,11 +268,12 @@ export function garden(S, fair) {
       down = down === null ? want : down + (want - down) * Math.min(1, dt * 2.2);
       bridge.rotation.z = down;
       wheel.step(e);
+      cups.step(dt);
       may.visible = !white;
       for (const f of dance.kids) f.g.visible = !white;
       if (!white && here) {
         dance.step(e);
-        for (const q of [...birds, ...wool]) q.step(e);
+        for (const q of [...birds, ...wool]) if (!cups.has(q.f)) q.step(e);
       }
       if (wave >= 0) {
         wave += dt;
@@ -316,11 +325,12 @@ export function garden(S, fair) {
     },
     toys: {
       lintje: { state: () => ({ ribbon: +fair.ribbon().toFixed(2), bridge: +(down ?? 0).toFixed(2) }) },
+      kopjes: cups.toy,
       kermisrad: { state: wheel.state, ride: wheel.ride, shove: wheel.shove },
       kermismeiboom: { state: dance.state },
       kermisflamingos: { state: () => birds.map(b => b.state()) },
       kermisalpacas: { state: () => wool.map(a => a.state()) }
     },
-    spots: { reuzenrad: [SPOTS.wheel[0], 3.5, SPOTS.wheel[1]] }
+    spots: { theekopjes: [SPOTS.carousel[0], 0.9, SPOTS.carousel[1] + 1.7], reuzenrad: [SPOTS.wheel[0], 3.5, SPOTS.wheel[1]] }
   };
 }

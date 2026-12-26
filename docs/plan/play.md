@@ -23,10 +23,10 @@ story:
   (The lemonade is a
   shallow bathing place, she wades in ankle-deep (`S.water(h, pts, true, wade)`); a tap on him or walking into him is a hug:
   he shuts his eyes, lifts her into his arms with his paws round her back, squishes, hearts. His old tap-jiggle is in the hug.)
-- **The gumball tower** (`gumball.js`, `fair-play.js`): the tower at the end of the fair's street. A tap turns its crank, and a gumball
-  drops from the hatch and rolls round the teacups to her, a real little ball (`dog.js` ball: rolls, bounces, walking into it nudges
+- **The gumball machine** (`gumball.js`, `fair-play.js`): a small one beside the sweet shop on the fair's street. A tap turns its crank, and a gumball
+  drops from the hatch and rolls over the square to her, a real little ball (`dog.js` ball: rolls, bounces, walking into it nudges
   it; six at most, a seventh puffs the oldest). A tap on a gumball: she chews it and blows a bubble of its colour that swells until it
-  lifts her off her feet, POP, down she comes giggling. Test: `ONLY=play node cdp.mjs tests/t-fair-square.mjs`.
+  lifts her off her feet, POP, down she comes giggling. Test: `ONLY=gum node cdp.mjs tests/t-fair-townhall.mjs`.
 - **The painting corner** on the candy island (2026-11-30, `wonders.js` paint): a sheet of paper taped to the ground, red,
   yellow and blue paint at one side, water at the other. Long trails; red, yellow and blue mix (blue over yellow: green);
   the water washes her feet clean.

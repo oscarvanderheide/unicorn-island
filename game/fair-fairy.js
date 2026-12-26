@@ -588,7 +588,7 @@ function darkness(S) {
           shut = b < 0.07 ? 0.12 : 1;
         p.d.style.left = Math.max(26, Math.min(innerWidth - 26, x)) + 'px';
         p.d.style.top = Math.max(24, Math.min(innerHeight - 24, y)) + 'px';
-        p.d.style.transform = `translate(-50%,-50%) scale(${big * (i < 2 ? 1.1 : 0.85 + (i % 3) * 0.13)})`;
+        p.d.style.transform = `translate(-50%,-50%) scale(${big * (at[3] || 1) * (i < 2 ? 1.1 : 0.85 + (i % 3) * 0.13)})`;
         p.white.setAttribute('transform', `scale(1 ${shut})`);
         [...p.dots.children].forEach((c, j) => {
           c.setAttribute('cx', (j ? 9.5 : -9.5) + look[0] * 2.8);
@@ -1130,8 +1130,11 @@ export function fairy(S, fair) {
           }
         };
       // (near by for her waves, the whole square in the dark and as it turns round, and near again for the two parcels)
-      const wide = u > 4.55 && u < 10.3;
-      frame(wide ? 13.5 : CLOSE, wide ? 1.7 : 0.6);
+      // (and widest as the light comes on: up to the clock, that strikes)
+      const wide = u > 4.55 && u < 11.4,
+        all = wide && u < 10.6;
+      frame(all ? 18.6 : wide ? 13.5 : CLOSE, all ? 3.3 : wide ? 1.7 : 0.6);
+      S.playing().shot.rise = all ? 0.24 : 0.32;
       lookAt(sx + 0.1, sz + (wide ? 1.1 : 0.5));
       beat(4.55, () => {
         [cam.x, cam.z] = [film.lookX, film.lookZ];
@@ -1206,12 +1209,12 @@ export function fairy(S, fair) {
         S.confetti(x, 3.2, z, PARTY, 40, undefined, 3.4);
       });
       if (u > 8 && u < 10.6) pose(Math.floor(u / 0.3) % 2 ? 'cheer' : 'arms');
-      beat(10.4, () => {
+      beat(11.4, () => {
         faceTo(girl, W(sx, sz)[0]);
         for (const b of boxes) b.hopV = 1.6;
         sfx.giggle();
       });
-      if (u > 12) stop();
+      if (u > 13) stop();
     });
   };
 
@@ -1332,7 +1335,6 @@ export function fairy(S, fair) {
       once(0, () => {
         sfx.cheer();
         fair.parts.square?.cheer(7);
-        fair.parts.square?.whirl();
         meet = [[sx - 1.6, sz + 0.95], [sx - 0.02, sz + 0.6]];
       });
       // the girl runs in between them; her sister puts her arms round her from the left, her unicorn its head against her from the right

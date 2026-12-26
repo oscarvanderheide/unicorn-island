@@ -41,7 +41,8 @@ export default async function (t) {
     ['between the west houses', [-7.6, 21.6], x => x > -9.6, [[L], 900]],
     ['into a west shop', [-7.6, 20.6], x => x > -9.6, [[L], 1100]],
     ['into an east shop', [1.6, 20.6], x => x < 3.6, [[R], 1100]],
-    ['behind the tower', [-5.2, 7.6], (x, z) => z > 5.6, [[U], 900], [[L], 700]],
+    ['beside the town hall', [-6.4, 7.6], (x, z) => z > 5.6 && x < -4, [[U], 900], [[R], 700]],
+    ['up the steps', [-3, 9.4], (x, z) => z > 6.75 && z < 7.4, [[U], 1500], [[L], 300]],
     ['the corner by the doors', [2.4, 24.6], (x, z) => x < 4.2 && z < 26.5, [[R], 700], [[D], 700]]
   ]) {
     await t.ev(`__p.placeAt(${o[0] + from[0]}, ${o[1] + from[1]})`);

@@ -1,8 +1,8 @@
-// What there is to play with at the fair besides the teacups: the crank of the gumball tower at the end of the street (gumball.js,
+// What there is to play with at the fair besides the teacups: the crank of the gumball machine by the sweet shop (gumball.js,
 // fair-street.js), and the ball bath on the garden's lawn. Both stand there in blank paper from the beginning.
 //   the bath     balls that roll out of her way as she walks through, and back into a heap behind her. A tap on it: she takes a run
 //                and jumps in, balls fly up, and her sister jumps in after her
-//   the tower    a turn of its crank and a gumball rolls to her, round the teacups; chewed, it is a bubble that lifts her off her feet
+//   the machine  a turn of its crank and a gumball rolls to her over the open street; chewed, it is a bubble that lifts her off her feet
 import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
 import { gumballs } from './gumball.js';
 import { SPOTS } from './fair.js';
@@ -13,7 +13,7 @@ const BATH = SPOTS.bath,
   N = 140,
   COLS = ['#fa596e', '#ffbd32', '#6acbc0', '#9168cb', '#fc91bd', '#82b849'];
 
-export function fairPlay(S, fair, tower) {
+export function fairPlay(S, fair, machine) {
   const { girl, sfx, root } = S,
     [bx, bz] = BATH,
     [wx, wz] = S.at(BATH);
@@ -222,9 +222,9 @@ export function fairPlay(S, fair, tower) {
   };
   S.tap(dip, tapBath, 'ballenbak');
 
-  /* ---------------- the tower's crank ---------------- */
-  const gums = gumballs(S, tower, [SPOTS.carousel[0], SPOTS.carousel[1], 3.45]);
-  for (const g of tower.faces)
+  /* ---------------- the machine's crank ---------------- */
+  const gums = gumballs(S, machine);
+  for (const g of machine.faces)
     S.tap(
       g,
       () => {
@@ -233,7 +233,7 @@ export function fairPlay(S, fair, tower) {
         sfx.knock();
         setTimeout(() => sfx.giggle(), 300);
       },
-      'kauwgomtoren'
+      'kauwgomautomaat'
     );
 
   return {
