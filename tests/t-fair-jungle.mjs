@@ -1,12 +1,22 @@
 // The fair's jungle and doors (docs/islands/regenboog-fair-plan.md, steps 2 to 6) by taps: along the path all alone, the parrot, the curtain of leaves, then the bell and
 // the little door: a picture at each moment she has to know what to do.   node cdp.mjs tests/t-fair-jungle.mjs     AT=doors starts at the doors, AT=open: the great doors open,
 // AT=green taps in among the plants, AT=snake the snake, AT=lost only until the parrot is there, AT=leaves only the curtain of leaves,
+// AT=gate from the leaves on: they go apart, the bell, the eyes, she gets stuck and the great doors open,
 // AT=grass past the parrot over the grass south of the path: he has to be seen all the same, up to the bell
 export default async function (t) {
   const fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
   const js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
-    shot = n => t.shot(`tmp-shots/jungle-${n}.png`),
+    lying = { width: 750, height: 313, deviceScaleFactor: 1.5, mobile: true },
+    // UP=1: each picture upright too
+    shot = async n => {
+      await t.shot(`tmp-shots/jungle-${n}.png`);
+      if (!process.env.UP) return;
+      await t.send('Emulation.setDeviceMetricsOverride', { ...lying, width: 390, height: 844 });
+      await t.sleep(250);
+      await t.shot(`tmp-shots/jungle-up-${n}.png`);
+      await t.send('Emulation.setDeviceMetricsOverride', lying);
+    },
     ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m),
     ready = async () => {
       for (let i = 0; i < 50 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
@@ -32,7 +42,7 @@ export default async function (t) {
       }
       return false;
     };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1.5, mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', lying);
   await t.go(
     `http://127.0.0.1:${process.env.SERVE || 8765}/game/?test${process.env.AT === 'open' ? '' : '&set=regenboog'}`
   );
@@ -56,6 +66,13 @@ export default async function (t) {
       await t.sleep(wait);
     },
     leaf = () => js(`__p.toy('reuzenbladeren')`);
+  if (process.env.AT === 'gate') {
+    await until(async () => !(await js('__p.info()')).playing, 25);
+    await t.ev(`__p.placeAt(${O[0] - 3}, ${O[1] + 33.4})`);
+    await until(async () => (await leaf()).film > 7.4, 20);
+    await shot('gate-0-wonder');
+    await until(async () => (await leaf()).film < 0, 12);
+  } else {
   if (process.env.AT === 'green') {
     // taps on the green, in among the plants: she stays in sight
     const [sx, sz] = [O[0], O[1]];
@@ -186,6 +203,7 @@ export default async function (t) {
     await shot('10-stand');
     if (process.env.AT === 'leaves') return;
   }
+  }
   // to the doors by a tap on the ground before them
   await tap(O[0] - 4, 0, O[1] + 30);
   await t.sleep(3500);
@@ -214,7 +232,7 @@ export default async function (t) {
   await tap(O[0] - 1.9, 0.45, O[1] + 27);
   ok(await until(async () => (await js(`__p.toy('kermisdeuren')`)).through > 0, 6), 'she squeezes through');
   await t.ev('__p.speed(0.7)');
-  for (const s of [0.8, 1.8, 2.7, 4.7, 5.7, 6, 6.2, 7]) {
+  for (const s of [1.8, 5.7, 7.4, 8.6, 9.4, 10.6, 13.4, 15, 15.9]) {
     await until(async () => (await js(`__p.toy('kermisdeuren')`)).through >= s, 20);
     await shot(`11-stuck${s}`);
   }

@@ -494,7 +494,6 @@ export function jungle(S, fair) {
     ['curtain', 13.4, 28.5, 4.3],
     ['curtain', 8.9, 28.4, 4.5, 1],
     ['curtain', 6.2, 28.5, 4.2],
-    ['curtain', 2.7, 29.5, 4.5, 1],
     ['curtain', -11.4, 28.4, 4.3, 1],
     // trunks, out of the top of the picture; thickest and closest where she is most alone
     ['trunk', -29.4, 34.0, 7.4],
@@ -537,7 +536,7 @@ export function jungle(S, fair) {
     ['curtain', -23.4, 30.5, 8.8, 1],
     ['curtain', -17.8, 30.9, 8.4],
     ['curtain', -12.1, 30.6, 8.8, 1],
-    ['curtain', 5.7, 30.7, 8.6],
+    ['curtain', 8.6, 30.7, 8.6],
     ['curtain', 12.0, 30.9, 8.6, 1]
   ])
     plant(p, tall);
@@ -1002,19 +1001,19 @@ export function jungle(S, fair) {
   };
 
   /* the end of the path: both hands into the leaves, they shake, light comes through, and they go apart. There stand the doors, whole, for
-     the only time: from far behind her and from low down. She takes a few steps towards them and stands still */
-  const [wx, wz] = S.at([-2.9, 29.5]),
+     the only time: from far behind her. She takes a few steps towards them and stands still */
+  const [wx, wz] = S.at([-3, 29.6]),
     WONDER = {
       ax: wx,
       az: wz,
       fx: 0,
       fz: 0,
-      dist: 12,
-      rise: -0.07,
-      riseTall: -0.02,
-      ly: 2.25,
+      span: 16,
+      tall: 10,
+      rise: 0.13,
+      riseTall: 0.16,
+      ly: 2.75,
       fy: 0,
-      fov: 36,
       dof: 0.35,
       range: 5
     },

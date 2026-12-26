@@ -20,7 +20,10 @@ to go straight back in after the ride for what they have not tried yet.
 Bubble = what is in the thought bubble. The step in brackets is what the save keeps (`gear.fair.step`). Every beat in full: [the plan](regenboog-fair-plan.md).
 
 1. **Thrown ashore** (`jungle`). After the seven rings the sea bursts open under the boat. She lands alone in a small jungle. *Bubble, she: her sister and her unicorn.* The parrot
-   giggles like her sister and leads her to a curtain of huge leaves. Behind it stand enormous doors. She rings the bell, two eyes look out, a tiny door opens and she squeezes through.
+   giggles like her sister and leads her to a curtain of huge leaves. Behind it stand enormous old
+   fairground doors with a sleeping sun on them, between round bushes. She rings the bell, two eyes look out, a tiny door opens right under them. She gets her head through and is stuck. The
+   parrot gives her a peck, something goes clonk, and the great doors slide apart with her still in one of them, until she drops out. She walks in, the camera goes ahead of her, and
+   doors, bushes and wood sink into the ground behind her.
 2. **The white fair** (`square`). A street of blank card, and one in colour: the fairy with her hiccuping wand, busy with something under a sheet. *Bubble, the fairy: a big parcel in
    colourful paper.* She opens the way to the workshop.
 3. **The paper** (`asked`, `paper`, `small`). She makes it with her own feet: paint, stamps with the pogo stick, glitter, and the snapper cuts it off. The roll is too big for the door; the
@@ -52,7 +55,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 | Area | The real place, and who keeps it | What is there | Page |
 | --- | --- | --- | --- |
 | Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, one winding path, the lion at its last bend, the leaves; the theatre in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
-| The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, tiny door. The great doors open for good at `party` | [plan](regenboog-fair-plan.md) |
+| The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, tiny door, round bushes and trees on both sides. The great doors slide open for good as she comes in (`square`) | [plan](regenboog-fair-plan.md) |
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
 | Workshop, x 7.6..22.4, z 8.6..21.7 | A paper barn, the fairy's | paint, stamps, glitter, snapper, paper rack; the open south side is for the camera | [street](regenboog-street.md), "The workshop as a paper barn" |
 | Garden, x -50..-14, z -2..26 | A small theme park by the sea | one wide way from the bridge to the boardwalk, a short path to each ride. Open on purpose: the lawns south and west of the ball bath | [garden](regenboog-garden.md) |
@@ -67,7 +70,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 - **She is alone from `jungle` to `party`** (`ALONE` in `fair.js`): no sister, no unicorn, no way off the island.
 - **Camera:** one still picture per place that glides into the next, no zoom for a toy. A place that gets a picture of its own needs it upright too: `tall` and `riseTall`, and `up` for a film's shot
   with a fixed `dist` and `fov`. Upright such a shot is only a quarter as wide.
-- **What stands south of her must not hide her.** The ball bath's hedge sinks away while she is behind it.
+- **What stands south of her must not hide her.** The doors, the wall and the wood sink step by step as she walks away from them, never all at once. The ball bath's hedge sinks away while she is behind it.
 - **A tap on the way on must reach the way:** what stands beside a gate or a path takes taps only where it is drawn.
 - **Things carried off or going home leave the picture first,** also in the tall picture of a phone held upright.
 
