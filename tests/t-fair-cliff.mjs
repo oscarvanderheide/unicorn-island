@@ -37,7 +37,7 @@ export default async function (t) {
           await t.ev('__p.speed(3)');
           return c;
         }
-        if (c.aboard || !c.wanted) break;
+        if ((c.aboard || !c.wanted) && !c.ph) break;
         await t.sleep(80);
       }
       console.log('FAIL never came to', ph, p, JSON.stringify(await cliff()));
@@ -45,6 +45,19 @@ export default async function (t) {
     },
     tap = (x = 375, y = 160) => t.click(x, y);
   const PART = (process.env.ONLY || 'row,try,whale,after').split(',');
+  // the whale afterwards: a tap, and up they go again
+  const again = async () => {
+    for (let i = 0; i < 200 && (await cliff()).ph; i++) await t.sleep(400);
+    for (let i = 0; i < 60 && (await cliff()).rest < 1; i++) await t.sleep(200);
+    await shot('rest');
+    await t.click(...(await js(`__p.screenOf('kliffwalvis')`)).slice(0, 2));
+    await beat('dive', 0.3, 'again-dive');
+    await beat('top', 3, 'again-top');
+    for (let i = 0; i < 200 && (await cliff()).ph; i++) await t.sleep(200);
+    await t.sleep(1200);
+    await shot('again-after');
+    console.log('again', JSON.stringify(await cliff()));
+  };
   // where to? The look ahead to the castle as soon as they sit in the boat; then they lie still; and she stands about on the jetty
   if (PART.includes('where')) {
     await open('The fair: the star is hers, the sea is open');
@@ -121,7 +134,14 @@ export default async function (t) {
     await beat('reach', 4.6, 'edge');
     await beat('wobble', 1, 'wobble');
     await beat('fall', 0.4, 'fall');
+    await beat('fall', 0.5, 'fall1');
     await beat('heap', 0.8, 'heap');
+    await beat('heap', 2.7, 'heap2');
+  }
+  if (PART.includes('again') && !PART.includes('whale')) {
+    await open('By boat to the castle: the feather, on to the witch');
+    for (let i = 0; i < 40 && Math.hypot((await boat())[0] - 154, (await boat())[1] - 21) > 2.5; i++) (await t.ev('__p.sail(154, 21)'), await t.sleep(500));
+    await again();
   }
   if (PART.includes('whale')) {
     if (!PART.includes('try')) {
@@ -152,6 +172,7 @@ export default async function (t) {
     await beat('idea', 17, 'witch');
     for (let i = 0; i < 200 && (await cliff()).ph; i++) await t.sleep(300);
     console.log('after', JSON.stringify(await js('__p.gear ? { s: __p.gear().sawMama, f: __p.gear().feathers, c: __p.gear().cliff } : null')), JSON.stringify(await cliff()));
+    if (PART.includes('again')) return again();
     await t.sleep(600);
     await tap(150, 270);
     await t.sleep(2500);
@@ -160,6 +181,28 @@ export default async function (t) {
     await t.sleep(4000);
     await shot('away2');
     console.log(JSON.stringify(await boat()), JSON.stringify(await cliff()));
+  }
+  // and on to the witch, with taps on the parrot and nothing else
+  if (PART.includes('on')) {
+    if (!PART.includes('whale')) await open('By boat to the castle: the feather, on to the witch');
+    const t0 = Date.now();
+    let said = '';
+    for (let i = 0, n = 0; i < 120; i++) {
+      const c = await cliff(),
+        at = await js(`({ set: __p.info().set, girl: __p.posOf('girl').map(v => +v.toFixed(1)), mode: __p.toy('boot').mode, playing: !!__p.playing() })`),
+        now = at.set + ' ' + at.mode;
+      if (now !== said || i % 12 === 0) {
+        console.log(((Date.now() - t0) / 1000).toFixed(0), JSON.stringify(at), JSON.stringify(c.guide));
+        await shot('on' + n++);
+      }
+      said = now;
+      if (at.set === 'bos' && at.playing) break;
+      if (c.guide && !(at.mode && at.mode !== 'sail')) {
+        const [x, y] = await js(`__p.screenOf('kliffpapegaai')`);
+        await tap(Math.max(60, Math.min(690, x)), Math.max(75, Math.min(250, y)));
+      }
+      await t.sleep(700);
+    }
   }
   // back to the fair's jetty, and out of the boat, all three
   if (PART.includes('land')) {
