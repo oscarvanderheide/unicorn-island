@@ -135,10 +135,16 @@ paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays wit
 - **Only the red cushion on the snapper's nose cuts** (`fair-snapper.js`): cutting ends her painting, so it must be meant. A finger has some room round it, up and to the left over
   the floor, never over the paper. A tap on the rest of him or on the paper in his mouth tickles him: eye shut, a giggle, some snippets, nothing cut.
 - **Between the yellow puddle and the snapper's red cushion** two steps of bare floor: a finger for the one must not hit the other.
-- **Right of it** close by the snapper's head and well before the back wall, a rack with six big rolls of paper (`PAPERS` in `fair.js`: white, pink, mint, night blue,
-  lilac, brown). **A tap chooses what her sheet is of:** a length flops out like a tongue, the giant roll takes that colour, and it runs down over the sheet from the snapper on.
-  Her prints stay. The end of the chosen one keeps hanging out. The colour goes along with the paper: rolled up, small after the potion, round her sister, the unicorn and
-  everybody she wraps. Once it is rolled up it can no longer change. The big scissors hang on the wall behind.
+- **No paper lies ready.** The floor is bare, only a tube hangs on the back wall, the snapper's mouth is empty: she chooses first (`fair.chosen()`). **Right of him**, close by his
+  head and well before the back wall, a rack with six big rolls (`PAPERS` in `fair.js`: pink, mint, night blue, lilac, brown, sea green; no white, for with little on it nobody
+  sees that it is hers). As long as she has none they peep out one after the other, each with the end of its paper out. Nobody points at them. Till then the picture stands a step
+  back, so that the rack is in it from the stage door on.
+- **A tap on a roll:** it flies up onto the tube and grows as wide as the sheet, the paper comes down into the snapper's mouth and out over the floor, over whatever was dropped
+  there. Its place in the rack is empty as long as her sheet is of it. **Another one later:** the new colour runs down over the sheet, her prints stay. The colour goes along with
+  the paper: rolled up, small after the potion, round her sister, the unicorn and everybody she wraps. Once it is rolled up it can no longer change. After the story she takes a
+  roll again for every sheet. The big scissors hang on the wall behind.
+- **The small roll** is really small: 0.7 long, 0.12 thick, the same in the fairy's arms. She carries it out through the stage door herself; no film takes her there. `fair.parts.holdsRoll()`
+  says whether she has it.
   - Every roll must be free to tap from anywhere at that end of the sheet: not behind the snapper's head, not under the picture's buttons. That is why the rack stands forward.
   - Every paint and every mixture must show on every paper: no paper as yellow, blue or red as a puddle.
 - **Floor:** long boards that run away from us, to z 21.7, with old splashes of paint. Long paper tubes lie along the open front and the east side: there it stops. Further to us
