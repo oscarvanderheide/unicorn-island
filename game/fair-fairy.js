@@ -14,7 +14,7 @@
 //            the nearest one, and whoever is in it goes on by itself. Then the hug, in turns, and one
 //            thought: the star. They ask her: she holds out her empty hands, no idea. Then the boat, and she has never known
 //            less about anything: hands behind her back, whistling, off on tiptoe, till a hiccup gives her away
-//   ribbon   she stays there, whistling, and says nothing. Nothing points the way: they look round by themselves
+//   ribbon   (together again) she stays there, whistling, and says nothing. Nothing points the way: they look round by themselves
 // Now and then she has the hiccups. After the surprise a tap on her gives her one, and it is catching. While they look for the boat
 // she then goes on knowing nothing; from the third tap on she leans towards the garden's gate for a moment, the only hint there is.
 // Everything is read from the step (fair.at()), so any of it looks right in a save opened there.

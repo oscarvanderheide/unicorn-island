@@ -4,7 +4,7 @@
 //   jungle, doors       fair-jungle.js, fair-doors.js      the landing, the parrot, the wall with its bell
 //   square, fairy       fair-square.js, fair-fairy.js      the merry-go-round and the fronts; who asks for paper, and the surprise
 //   workshop            fair-workshop.js                   behind the fronts: paint, prints, the roll
-//   garden              fair-garden.js                     over the bridge: the ribbon's way, the wheel, the maypole
+//   garden              fair-garden.js                     over the bridge: the wide way, the wheel, the maypole
 //   planting            fair-planting.js                   what grows round the rides
 //   ride, station       fair-ride.js, fair-station.js      the rails, the last parcel, up to the star and into the sea
 //   (by boat to the castle: fair-cliff.js, which belongs to the sea and is called by voyage.js)

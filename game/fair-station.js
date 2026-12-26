@@ -74,7 +74,7 @@ export function station(S, fair) {
       )
     );
 
-  /* the last parcel: her own paper round the boat, five pieces that fall open, tied with the ribbon's end */
+  /* the last parcel: her own paper round the boat, five pieces that fall open, with a bow on top */
   const W = 2.5,
     H = 1.75,
     D = 1.15,
@@ -266,11 +266,11 @@ export function station(S, fair) {
     burst = 0;
     ride.nudge(0);
   };
-  /* She has the ribbon's end, and the unicorn sees it first: high over the garden, at the top of the rails, hangs the star. Once, a few
+  /* They are in the garden, and the unicorn sees it first: high over the garden, at the top of the rails, hangs the star. Once, a few
      seconds; a tap brings her back. Not to the boat: that she finds herself */
   let seen = false,
     look = -1,
-    winding = false;
+    going = false;
   const glimpse = {
     rate: 3,
     look: [0, 0],
@@ -326,50 +326,53 @@ export function station(S, fair) {
       if (look > 10.6) S.stopPlay();
     }
   };
-  // the way she winds up the ribbon, with how much of it is in the ball by then (the line itself: fair-garden.js)
+  const unwrap = there(() => {
+    if (fair.at() !== 'ribbon') return;
+    open = burst = 0;
+    eager = false;
+    sfx.pop();
+    sfx.rustle();
+    const [cx, cz] = S.at([x, z]);
+    S.confetti(cx, 2.2, cz, ['#8a5fd0', '#e98f8f', '#8fc3e0', '#f2d86b'], 44, undefined, 3.4);
+    fair.go('boat');
+    // (wide enough for her sister too, wherever she has got to)
+    const far = Math.max(3.2, Math.min(6.5, (S.zus()?.x ?? 0) - cx + 0.6));
+    joy.look = [cx + far / 2, cz + 0.5];
+    joy.shot.span = Math.max(9, far * 1.6 + 3);
+    joy.shot.tall = joy.shot.span * 0.75;
+    boatAt = 0.5 - far / 2 / joy.shot.span;
+    wide = [[x + far / 2, 0.75, z + 0.5], joy.shot.span, 0.3];
+    joy.shot.rise = 0.3;
+    joy.shot.ly = 0.75;
+    only(joy);
+    S.play(joy);
+  });
+  // the wide way through the garden, for a tap on the parcel from far off
   const WAY = [
     // (through the arch of the garden's gate)
-    [0.09, -8.2, 18.6],
-    [0.15, -10.6, 16.9],
-    [0.24, -13.8, 17.0],
-    [0.36, -19.2, 16.7],
-    [0.5, -25.0, 16.9],
-    [0.62, -30.0, 16.3],
-    [0.75, -35.5, 16.5],
-    [0.86, -40.0, 17.1]
+    [-8.2, 18.6],
+    [-10.6, 16.9],
+    [-13.8, 17.0],
+    [-19.2, 16.7],
+    [-25.0, 16.9],
+    [-30.0, 16.3],
+    [-35.5, 16.5],
+    [-40.0, 17.1]
   ];
-  const wind = () => {
-    const next = WAY.find(([k]) => k > fair.ribbon() + 0.02);
-    winding = !!next;
-    if (next) S.walkThen(...S.at([next[1], next[2]]), wind, 1.2);
-    else S.walkThen(px + 0.75, pz, () => {}, 1.6);
+  /** along what is left of the way, and then the parcel */
+  const along = () => {
+    const x0 = girl.x - S.at([0, 0])[0],
+      next = WAY.find(([wx]) => wx < x0 - 1.5);
+    going = !!next;
+    if (next) S.walkThen(...S.at(next), along, 1.2);
+    else unwrap();
   };
   S.tap(
     parcel,
     () => {
-      // (from across the garden: she goes there along the ribbon, winding it up. The next tap opens it)
-      if (fair.at() === 'ribbon' && fair.ribbon() < 0.86 && Math.hypot(girl.x - px, girl.z - pz) > 6) return wind();
-      there(() => {
-        if (fair.at() !== 'ribbon') return;
-        open = burst = 0;
-        eager = false;
-        sfx.pop();
-        sfx.rustle();
-        const [cx, cz] = S.at([x, z]);
-        S.confetti(cx, 2.2, cz, ['#8a5fd0', '#e98f8f', '#8fc3e0', '#f2d86b'], 44, undefined, 3.4);
-        fair.go('boat');
-        // (wide enough for her sister too, wherever she has got to)
-        const far = Math.max(3.2, Math.min(6.5, (S.zus()?.x ?? 0) - cx + 0.6));
-        joy.look = [cx + far / 2, cz + 0.5];
-        joy.shot.span = Math.max(9, far * 1.6 + 3);
-        joy.shot.tall = joy.shot.span * 0.75;
-        boatAt = 0.5 - far / 2 / joy.shot.span;
-        wide = [[x + far / 2, 0.75, z + 0.5], joy.shot.span, 0.3];
-        joy.shot.rise = 0.3;
-        joy.shot.ly = 0.75;
-        only(joy);
-        S.play(joy);
-      })();
+      // (from across the garden: she goes there along the way, and opens it)
+      if (fair.at() === 'ribbon' && Math.hypot(girl.x - px, girl.z - pz) > 6) return along();
+      unwrap();
     },
     'grootpak'
   );
@@ -412,12 +415,13 @@ export function station(S, fair) {
         look = -1;
         lookUp(false);
         // (she was on her way to the parcel: on she goes)
-        if (winding && here) wind();
+        if (going && here) along();
       }
       if (!fair.past('ribbon')) seen = false;
       if (at === 'ribbon' && here && !seen && girl.x < S.at([-18.6, 0])[0]) {
         seen = true;
-        if (fair.ribbon() < 0.6 && !S.flying()) {
+        // (not when the game opens with her far into the garden)
+        if (girl.x > S.at([-30, 0])[0] && !S.flying()) {
           look = 0;
           only(glimpse);
           // (the first picture is where she is)

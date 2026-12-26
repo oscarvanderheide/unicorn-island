@@ -7,7 +7,7 @@ const O = [155.05, 53.53],
     ['square', 'The fair: through the great doors, all white', 'confused', [-3, 21.6]],
     ['small', 'The fair: the roll is small, to the fairy', 'confused', null],
     ['party', 'The fair: surprise, two parcels', null, null],
-    ['ribbon', 'The fair: together again, along the ribbon', null, null]
+    ['ribbon', 'The fair: together again', null, null]
   ];
 export default async function (t) {
   const fs = await import('node:fs');

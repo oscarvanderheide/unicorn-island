@@ -60,8 +60,8 @@ The map as it is to be built (the garden in the west, because the boat, the beac
 | 12. The potion | Bottle over the roll | taps the roll (or the bottle) | Three drops, three sizes smaller, each with a pop. Now it fits in her arms, and it is no bigger than she can carry | She holds it, and the way out stands open. The fairy is not in the workshop: she waits out on the street | |
 | 13. Giving it | Out through the gate: there stands the fairy, on the street, both arms out, and hops harder the nearer she comes | walks up to her with the roll, or taps her | Only now it goes on. The fairy hugs the roll, and both go to their places, left and right of the middle. First wave: hiccup, only her own boots turn from white to pink. Second wave: **everything black.** Quiet. The rest is on `regenboog-surprise.md` | (film) | |
 | 14. Surprise | In the dark scissors go through paper and paper is folded. Then lamp after lamp comes on by itself, and the clock wakes; it strikes, the colour runs down the street, everybody turns round, and they all come to her with the two parcels (`regenboog-surprise.md`). They stand round them, a string of flags held up between the giraffe and the one on stilts | taps the two parcels in her own paper | Each is wrapped tight in its own shape, horn, tail, ponytail and all: you see who it is, and nothing of them sticks out of the paper. Each tap tears some paper; at the third out comes her unicorn, her sister. **The hug is the one after the hatching:** in turns, cheek to cheek, eyes shut, over four seconds each. First the two sisters, standing; then the unicorn trots to her and she goes down on her knees for it, while her sister waits with her hands together. Nobody stands before a face. Everybody is glad. Then the girls look at each other. Bubble over both: the star! | They turn to the fairy | A parcel wriggles |
-| 15. The ribbon | After the hug the sisters turn to the fairy and think of the star: she holds out her empty hands, no idea. They think of their boat: hands behind her back, whistling, off on tiptoe, one look to see whether they are still looking, a hiccup, both hands before her mouth. She knows something; what, she does not say | looks round by herself | The garden's gate opens and the bridge behind it folds down. **Nothing points the way:** no arrow, nobody walks ahead, no ribbon on the square. On the grass past the bridge a purple ribbon begins; it runs round the teacups and past the pond to the station. She winds it up as she goes, a ball that grows in her hand. **Once, just past the bridge, the unicorn neighs and they look up: high over the top of the rails hangs the star.** The picture goes up to it, stays a moment and comes back; a tap shortens it. It shows the goal, not the boat: that she finds herself. She may stop and play anywhere | In the garden the ribbon, the brightest line on the ground | On the square only when she asks: from the third tap on the fairy leans towards the garden's gate for a second. In the garden the ribbon gives a tug |
-| 16. The last parcel | At the station, on the rails: something enormous in her own paper, its bow the end of the ribbon | taps the bow | The paper falls open: **our boat**! They hop for joy; then close by, it rolls a little to and fro on four little wheels; then they look up and the picture follows the rails to the star at the top. A tap on the boat in the meantime counts: straight in | All three hop in | The boat rings its bell |
+| 15. Into the garden | After the hug the sisters turn to the fairy and think of the star: she holds out her empty hands, no idea. They think of their boat: hands behind her back, whistling, off on tiptoe, one look to see whether they are still looking, a hiccup, both hands before her mouth. She knows something; what, she does not say | looks round by herself | The garden's gate opens and the bridge behind it folds down. **Nothing points the way:** no arrow, nobody walks ahead, no ribbon on the ground. The gate itself is what one sees: the garden has grown out through it, with a hedge in lamplight behind. They find the boat by exploring. **Once, just past the bridge, the unicorn neighs and they look up: high over the top of the rails hangs the star.** The picture goes up to it, stays a moment and comes back; a tap shortens it. It shows the goal, not the boat: that she finds herself. She may stop and play anywhere | The gate in flower and in light; in the garden nothing but the wide way | On the square only when she asks: from the third tap on the fairy leans towards the garden's gate for a second |
+| 16. The last parcel | At the station, on the rails: something enormous in her own paper, with a big bow | taps it, from near by or from as far as it shows: she walks there and opens it | The paper falls open: **our boat**! They hop for joy; then close by, it rolls a little to and fro on four little wheels; then they look up and the picture follows the rails to the star at the top. A tap on the boat in the meantime counts: straight in | All three hop in | The boat rings its bell |
 | 17. The ride | See "The ride" | | | | |
 | 18. The star | The top, slow and quiet | taps the star, or waits 4 seconds: she reaches for it by herself | The star comes into her hands, shrinks and hangs on a ribbon round the unicorn's neck (`S.starTo('worn')`). Mama, faint, in the stars above the castle's tower; the tip of her horn is empty. They look | The boat tips forward | |
 | 19. The drop | The sea | arms up on a finger | The rails run down into the sea. Splash, close to the jetty: one after the other the four wheels pop off in a high bow and float away, and it is an ordinary boat again | The jetty right beside them, the fair glittering behind it, music | |
@@ -200,7 +200,7 @@ The riskiest part and the one that has to be the most fun. If time runs out, the
 - **The camera** rides along beside and a little above it, looking at the boat with the fair behind it, never at bare sea for long. About 25 seconds round, up to the dip.
 - **A finger on the picture:** arms up. That is all there is to do until the dip.
 - **The last hill is a swing.** In the dip the boat rolls up one side, back, up the other side. Every tap gives it a push. Any tap helps; a tap when it is just going forwards helps twice as much. Six ordinary
-  taps are enough. Without any tap for 5 seconds the unicorn hops and it goes a bit higher by itself: nobody ever stays stuck. The star hangs over the top all the time, from the ribbon on, between two small clouds.
+  taps are enough. Without any tap for 5 seconds the unicorn hops and it goes a bit higher by itself: nobody ever stays stuck. The star hangs over the top all the time, from step 15 on, between two small clouds.
 - **Over the top:** steps 18 and 19. Fast down, hands up, hair up, splash.
 - **Again:** a tap on the cart at the station. The same ride without the star; the cart swings up the last hill by itself in one go and rolls home.
 - **Fireworks** (`fireworks.js`), cut from paper: they climb, unfold and come down in bits, soft, with no flash. They build up: stardust behind
@@ -247,7 +247,7 @@ From the landing until step 14 there is no sister and no unicorn. It touches the
 
 One field, `gear.fair`, an object. Missing means: not there yet. Everything on the island follows from it at loading; no film is ever played half.
 
-`{ step, prints, ribbon }`, with `step` one of `'jungle' 'square' 'asked' 'paper' 'small' 'party' 'ribbon' 'boat' 'done'`.
+`{ step, prints }`, with `step` one of `'jungle' 'square' 'asked' 'paper' 'small' 'party' 'ribbon' 'boat' 'done'`.
 
 | step | set when | She stands, when loaded | Where the story picks up |
 | --- | --- | --- | --- |
@@ -282,7 +282,7 @@ back as soon as it runs. Commit your own files by path. Other sessions are worki
 | **2. Square** | `fair-square.js`, `fair-street.js`, `fair-fairy.js`, `fair-guests.js`, `fair-cups.js`, `fair-play.js` | Steps 6, 7, 13, 14: street, teacups, gumballs, white people and animals, the fairy, black, eyes, surprise, parcels | 0 |
 | **3. Workshop** | `fair-workshop.js`, `fair-barn.js`, `fair-puddles.js`, `fair-stamps.js`, `fair-glitter.js`, `fair-snapper.js`, `fair-wrap.js` | Steps 8 to 12: paint, prints, pogo stick, glitter, snapper, roll, stuck, potion; afterwards wrapping | 0 |
 | **4. Ride** | `fair-ride.js`, `fair-station.js` | Steps 16 to 19 and the cart | 0 |
-| **5. Garden** | `fair-garden.js`, `fair-wheel.js`, `fair-along.js` | Step 15: bridge, ribbon, wheel, flamingos, maypole, alpacas | 0 |
+| **5. Garden** | `fair-garden.js`, `fair-wheel.js`, `fair-along.js` | Step 15: bridge, wheel, flamingos, maypole, alpacas | 0 |
 | **6. To the castle** | `fair-cliff.js` | Steps 21 to 27: cliff, two tries, whale, mama over the edge, feather, the idea. Does not wait for any other piece than 0, and no other piece waits for it | 0 |
 | **7. Whole** (last) | anything, once the others have merged | Played in one go; what does not fit together mended; the pages | all |
 
@@ -306,7 +306,6 @@ It may also return `shots` (they come before piece 0's own, for a camera of its 
 | `blank(spec)` | the white drawing of a figure: `f.become(fair.white() ? white : spec)` |
 | `prints()`, `prints(list)` | her prints `[u, v, a, kind, colour]` (kind: 0 a shoe, 1 a hoof, 2 a star); set them |
 | `sheet`, `wrap(pts, thick)`, `parcel(w, h, d)` | her own paper as a material; a card cut out of it; a box wrapped in it. Changes by itself as she paints |
-| `ribbon()`, `ribbon(k)` | how much of the ribbon is wound up, 0 to 1; only ever more |
 | `together()` | the unicorn and the sister are back, a moment before the step says so |
 | `SPOTS`, `LINES`, `spot(name)` | where everything stands, in the set's measure; `spot` in the world's. **Nobody types these numbers a second time** |
 | `parts` | what pieces lend each other. Now only `parts.ride = { go(then, again), on(), boat }`, made by piece 4 |
@@ -323,8 +322,8 @@ It may also return `shots` (they come before piece 0's own, for a camera of its 
 | `asked` | 2, `fair-fairy.js` | the fairy has shown her bubble |
 | `paper`, `small` | 3 | the sheet has rolled itself up; the potion has made it small |
 | `party` | 2, `fair-fairy.js` | in the black. Up to there piece 3 draws the roll in her arms, from there on it is gone |
-| `ribbon` | 2, `fair-fairy.js` | both parcels are open. Piece 5 lays the ribbon and calls `fair.ribbon(k)` |
-| `boat` | 4, `fair-station.js` | the bow is pulled. Not held up by how much of the ribbon she has wound |
+| `ribbon` | 2, `fair-fairy.js` | both parcels are open. (The step is named after a ribbon that led to the boat and is gone; the name stays, it is in the saves) |
+| `boat` | 4, `fair-station.js` | the bow is pulled |
 | `done` | 4, `fair-station.js` | the splash; then `S.shared.boat.launch('regenboog')` puts all three in the real boat at the jetty |
 
 **Who owns the stops.** What she cannot walk through at the wall, the canal and the row of fronts is piece 0's (`bars` in `set-regenboog.js`), with the four openings. The drawing of a wall, a door or a bridge is the piece's own, and it must lie on `LINES`. A drawn thing is solid by itself: what she walks through (bridge, ribbon, rails, roll) needs `userData.walkIn = true`.
@@ -343,7 +342,7 @@ Everybody made with `S.figure` on this island can be wrapped without doing anyth
 
 **A tap on the bare ground** (`S.groundTap`) can be asked for only once in the whole set. `fair-workshop.js` has it, for the row of fronts: whoever needs one too shares it.
 
-**The save.** `gear.fair = { step, prints, ribbon }`. A step skipped by the story book must look right too: prints may be empty (`fair.sheet` then shows a sample).
+**The save.** `gear.fair = { step, prints }`. A step skipped by the story book must look right too: prints may be empty (`fair.sheet` then shows a sample).
 
 **To look at a step:** `?set=regenboog&step=<step>`, or the story book, "The fair: ...". Pictures of all of them: `STEPS=square,party node cdp.mjs tests/t-fair-look.mjs`. The old island's tests (`t-paper-candy*`, `t-paper-party*`, `t-paper-loststar` and the like) no longer apply.
 
@@ -373,7 +372,7 @@ Rough does **not** mean: a cut story, a step that needs explaining, a wrong size
 | **2. Square** | The street, teacups that turn, five or six white figures, the fairy with four drawings (stand, pull, arms out, wave), sheet that wriggles, bubble, black, eyes, turning round, two parcels that open | The rest of the fairy's drawings and her hiccups; gumball machine and ball bath in place; everybody at the welcome; merry-go-round ride; each front its own trade |
 | **3. Workshop** | Prints with her feet, the horse that hops and stamps, roll, too big, potion, carrying | Puddles whose colours mix, how the sheet curls, the roll with exactly her prints, the backs of the fronts |
 | **4. Ride** | Curve, boat, camera, the last hill as a swing, star, drop, splash, the cart. **The feel of the swing and the drop counts as rough:** get that right first, on bare rails | Trestles, lamps, cloud for the star, arms and hair, the wheels that drift off, view over what is below |
-| **5. Garden** | Ribbon that can be wound up, bridge, flat lawn, pond and wheel as scenery | Flamingos, maypole, alpacas as they play now; the wheel turned by the water |
+| **5. Garden** | Bridge, flat lawn, pond and wheel as scenery | Flamingos, maypole, alpacas as they play now; the wheel turned by the water |
 | **6. To the castle** | Cliff, bump, three taps to stack, whale, up and down, mama over the edge, feather, bubbles | The fall in a heap, the breath in the air, the look of the fountain and the cliff, the whale's faces, the whale as a toy |
 
 **Order.** After piece 0: 2 and 4 together, then 1 and 3, then 6 and 5. Piece 6 shares no files with the others and may start as soon as there is a hand free. After every merge the story still runs from beginning to end.

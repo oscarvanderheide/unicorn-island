@@ -17,7 +17,7 @@ otherwise about the garden, this page holds.
 
 ## Who does what, in this order
 
-1. **Done:** the swing ride, the shore, the jetty, the rails, every ride's place, the pond, the ribbon, all camera pictures, the smaller teacups, and the boardwalk's floor and planks
+1. **Done:** the swing ride, the shore, the jetty, the rails, every ride's place, the pond, all camera pictures, the smaller teacups, and the boardwalk's floor and planks
    (`fair-boardwalk.js`; each plank runs on over the shore, so no water shows between it and the garden).
 2. **Then side by side:**
    - **Done:** the ways (`fair-ways.js`), the rest of the boardwalk (`fair-boardwalk.js`), the shore (`fair-shore.js`), the planting and the tent (`fair-planting.js`).
@@ -32,13 +32,13 @@ otherwise about the garden, this page holds.
 | Swing ride | -31, 5.0 | measures in `regenboog-swings.md` |
 | Teacups | -41.6, 5.0 | saucer 2.85 from middle to edge, tent 4.4 |
 | Ball bath | -31.6, 23.0 | an oval pit in the land (`pitOutline`): 3.3 to each side and 2.5 to the front and back, and 0.5 more with its cushion (north edge at z 20.0); open lawn south and west of it |
-| Maypole | -18.6, 24.6 | south of the way, away from the ribbon |
+| Maypole | -18.6, 24.6 | south of the way |
 | Station, platform | -46, 14 and -44.4, 15.2 | |
 | Jetty | -49, 20, planks x -55.3..-49.9 | she stands at (-53.8, 20) after the ride |
 | Boardwalk | x -51.8..-48.9, z 4.2..25.2 | look-out round (-50.6, 4.0), radius 2 |
 | Alpacas | (-22, 22.8) and (-17, 13) | |
 
-**The ways** (`ways` in the draft; colours `PATH`, `PEDGE`), all joined up as one surface, the ribbon on top:
+**The ways** (`ways` in the draft; colours `PATH`, `PEDGE`), all joined up as one surface:
 
 - the wide one, 2 wide: (-14.4, 17), (-18.5, 16.6), (-24, 16.9), (-30, 16.3), (-36, 16.6), (-43, 17.6), (-49.2, 20);
 - 1.6 wide, to the wheel: (-17.2, 16.9), (-18.3, 14.4), (-19.4, 11.2); to the swing ride: (-29.8, 16.4), (-30.8, 12.8), (-31, 9.6); to the teacups: (-40.2, 17), (-40.8, 14), (-41.2, 11.6), (-41.6, 9.6);
@@ -117,7 +117,6 @@ No telescope on it: that belongs to the treehouse. What comes in its place is so
 
 ## What was tried
 
-- **The ribbon**, by taps on the ground from the bridge to the parcel: every tap lands where it should, and the ball is full at the platform.
 - **The first ride, whole:** station, round, last hill by tapping, star, sea, jetty; and an ordinary round past the planting up to the last hill. Nothing stands in the way, and at the star no other island is in the picture.
 - **The last hill swings in its own way** (`BEHIND` in `fair-track.js`). The rails run low behind the rides for a long way, and the boat rolled back as far as the big wheel. Now it swings as if a hill stood
   behind it too, and with steady tapping it is at the top after some 12 seconds.
@@ -135,13 +134,13 @@ unwrapping. Both look up from low, so that behind the star there is only sky.
 
 **Not tried:** a real phone, the sound. A pretend one: the end of `regenboog-fair-playtest.md`.
 
-## The coaster thought through again: proposed, none of it chosen or built
+## The coaster thought through again: proposed; star A turned down, the rest not chosen, nothing built
 
 Pictures drawn by `tests/islands/ride-ideas.js` (`ONLY=boat,ride,fire,star node cdp.mjs tests/t-ride-ideas.mjs`): [boat](regenboog-garden/ride-ideas-boat.jpg), [ride](regenboog-garden/ride-ideas-ride.jpg),
 [fireworks](regenboog-garden/ride-ideas-fire.jpg), [star](regenboog-garden/ride-ideas-star.jpg). What is wrong with the first version: a box is no boat and it stands on dry land; the rails are nearly flat along the
 south and the camera holds the boat still in the picture, so speed never shows; the bursts are all of one kind; nobody sees the star arrive.
 
-- **The boat** lies wrapped in its own shape, oar and all, on a slip beside the jetty, and the ribbon ends there. Who put it there: the fairy, where a boat belongs. The paper flies off, it slides into the sea, they hop in, and
+- **The boat** lies wrapped in its own shape, oar and all, on a slip beside the jetty. Who put it there: the fairy, where a boat belongs. The paper flies off, it slides into the sea, they hop in, and
   the rails come up out of the water with a little wagon that takes it. So nobody has to understand wheels on a boat, and the splash at the end brings it back to the same jetty. The ordinary cart keeps the station.
 - **The ride, about 50 seconds, four moments.** (1) The climb, clack by clack, to right over the big doors, and two seconds of quiet with the whole fair below. (2) The dive, behind the workshop, through three sheets of
   her painted paper that hang there to dry; each keeps a hole. (3) Once round over the sea behind the town hall, on its side, the low side through the water. (4) Over the last hill, and the
@@ -150,7 +149,7 @@ south and the camera holds the boat still in the picture, so speed never shows; 
 - **The fireworks** show how they are folded: fans at each clack of the climb, accordion streamers along the dive, flowers that open ring after ring as they float with the star, and last, in the calm water, a curtain of
   gold that parts before mama.
 - **The star**, last seen flying off over their heads at the eruption. How it gets there and how they get it are one small story; swinging up to a star that hangs at the top is gone in A and C.
-  - (A, the one advised) After the hug it comes floating down at last, slow as a leaf, over the street and out over the sea. They leap off the end of the rails, all goes slow, and a finger on the boat steers it to
+  - (A, turned down) After the hug it comes floating down at last, slow as a leaf, over the street and out over the sea. They leap off the end of the rails, all goes slow, and a finger on the boat steers it to
     the star. Missed: it floats down after them into the boat.
   - (B) It has been there all along, white like the rest of the frozen fair, and stays white when the colour comes back. At the top the boat stops by itself; each touch gives one point its gold, and the fifth sets it free.
   - (C) It fell into the little cart, which rolls off with it. The ride is a chase: taps make the boat go faster, and it always gets there; at the bump the star tumbles over into the boat.

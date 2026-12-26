@@ -33,7 +33,7 @@ export default async function (t) {
     await t.sleep(2000);
     await ready();
   };
-  await story(only === 'white' ? 'The fair: through the great doors, all white' : 'The fair: together again, along the ribbon');
+  await story(only === 'white' ? 'The fair: through the great doors, all white' : 'The fair: together again');
   const CLOCK = [-3, 4.7, 6.75];
   if (only === 'white') {
     // (from just inside the doors: nearer by the fairy's film begins)
@@ -125,7 +125,7 @@ export default async function (t) {
     await t.ev(`__p.toyDo('uitlenen', 'lend', true)`);
     await t.sleep(300);
     // (where the theatre asks for it: she stands on the jungle's path; and later in the story too)
-    for (const name of ['The fair: together again, along the ribbon', 'The fair: the star is hers, the sea is open']) {
+    for (const name of ['The fair: together again', 'The fair: the star is hers, the sea is open']) {
       await story(name);
       ok((await lent()).seen === 7, 'a jump in the story ends it: ' + name, await lent());
       await at(-12.5, 34.4);

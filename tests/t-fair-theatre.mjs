@@ -24,7 +24,7 @@ export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1.5, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
-  await t.ev(`__p.story(${JSON.stringify(process.env.STORY || (AT === 'shut' ? 'The fair: alone in the jungle' : 'The fair: together again, along the ribbon'))})`);
+  await t.ev(`__p.story(${JSON.stringify(process.env.STORY || (AT === 'shut' ? 'The fair: alone in the jungle' : 'The fair: together again'))})`);
   await t.sleep(2000);
   await ready();
   const at0 = await js(`__p.places('regenboog')`),
