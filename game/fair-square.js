@@ -261,7 +261,7 @@ export function square(S, fair) {
     STAGE = { olifant: [-4.9, 9.4], zebra: [-1.1, 9.4], nijlpaard: [-6.3, 12.4], kangoeroe: [-3.2, 12.6] },
     // (when each sets out: the kangaroo goes down the middle before the parcels, the giraffe crosses behind her)
     SETS = { kangoeroe: 0, giraf: 0.5, nijlpaard: 0.7, stelten: 2.2 };
-  // home after the party: the elephant first, out of the fairy's way to the ribbon, and he and the giraffe round the popcorn cart
+  // home after the party: the elephant first, and he and the giraffe round the popcorn cart
   const HOMEWARD = { olifant: { after: 0.1, via: [-4.9, 16.9] }, giraf: { after: 0.95, via: [-4.9, 15.5] } };
   const byName = name => guests[GUESTS.findIndex(([n]) => n === name)];
   const staging = dt => {
