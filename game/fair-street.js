@@ -1028,9 +1028,11 @@ export function street(S, fair) {
   const through = (gate, far) => {
     const [x, z, r] = gate,
       at = d => [x + Math.sin(r) * d, z + Math.cos(r) * d],
-      a = side(gate);
+      a = side(gate),
+      // (the gates stand aslant: right beside the arch, along the houses, she is past its line and still on the street)
+      street = a > 0 || (S.girl.x - S.at([x, z])[0]) * (x < -3 ? -1 : 1) < -0.5;
     // down the middle of the arch, from before it to behind it: a straight line past the post kept her shuffling against it
-    const way = a > 0 ? [...(a > 1.1 ? [at(0.95)] : []), at(-0.9), far] : [...(a < -1.1 ? [at(-0.95)] : []), at(0.95), at(2.1)];
+    const way = street ? [...(a > 1.1 || a < 0.5 ? [at(0.95)] : []), at(-0.9), far] : [...(a < -1.1 ? [at(-0.95)] : []), at(0.95), at(2.1)];
     const next = () => {
       const p = way.shift();
       if (p) S.walkThen(...S.at(p), next, way.length ? 0.3 : 0.5);
@@ -1075,8 +1077,8 @@ export function street(S, fair) {
         her = s * (hx - gate[0]);
       if (her > 14) continue;
       const near = (Math.hypot(x - gate[0], z - gate[1]) < 1.55 || threaded(gate, hit.point)) && !(her > 0 && her < 4 && out > 0.9),
-        // (from the alley or from over there: whatever lies towards the street, or stands before it)
-        behind = side(gate) < 0 && her > 0 && z > 15.2 && (out < 1.2 || (out < 2.6 && z > gate[1] + 1.6 && hit.point.y > 0.3)),
+        // (from the alley or from over there: whatever lies towards the street, or stands before it, and the ground behind the houses)
+        behind = side(gate) < 0 && her > 0 && z > 15.2 && (out < 1.2 || (out < 3 && z > gate[1] + 1.6)),
         // (the alley's high wall, from over the bridge: the gate itself may be out of the picture there)
         wall = her > 3.4 && out > 0 && out < 3.4 && hit.point.y > 0.3 && Math.abs(z - gate[1] + 0.7) < 1.6;
       if (near || behind || wall) return through(gate, far);
@@ -1157,7 +1159,8 @@ export function street(S, fair) {
       swing += ((fair.gate('bridge') ? 1 : 0) - swing) * Math.min(1, dt * 2.4);
       bolt(shut[0], !fair.gate('bridge'));
       bolt(shut[1], !fair.gate('stage') || !!fair.parts.doorWaits);
-      for (const { hinge, s } of leaves) hinge.rotation.y = gr - s * 1.85 * swing;
+      // (the left one right back against the alley's wall: half open it stood in the middle of the alley, and she stuck to its edge)
+      for (const { hinge, s } of leaves) hinge.rotation.y = gr - s * (s < 0 ? 2.5 : 1.85) * swing;
       part += ((fair.gate('stage') && !fair.parts.doorWaits ? 1 : 0) - part) * Math.min(1, dt * 3.2);
       shake = Math.max(0, shake - dt);
       for (const q of strips) {
