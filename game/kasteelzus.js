@@ -52,7 +52,9 @@ export function sisters(S, { stage, bridge, machines, wing, lion, foot, hall }) 
     const u = S.uni && !S.uni.away ? S.uni : null,
       fromUni = (x, y) => (u ? Math.hypot(u.x - x, u.z - y) : 9),
       spots = SLOTS.map(([x, y]) => [girl.x + x, girl.z + y]),
-      fits = i => S.room(...spots[i]) && fromUni(...spots[i]) > 0.95,
+      // (nor right before the lion: the ball goes in there, and everybody wants to see it)
+      before = ([x, y]) => Math.abs(x - lion[0]) < 1.3 && Math.abs(y - lion[1]) < 4,
+      fits = i => S.room(...spots[i]) && fromUni(...spots[i]) > 0.95 && !before(spots[i]),
       end = trail[trail.length - 1];
     if (!end || Math.hypot(end[0] - girl.x, end[1] - girl.z) > 0.35) trail.push([girl.x, girl.z]);
     if (trail.length > 16) trail.shift();
