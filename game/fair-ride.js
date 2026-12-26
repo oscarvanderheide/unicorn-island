@@ -773,6 +773,33 @@ export function ride(S, fair) {
       for (let k = deep; at[1] < 1.6 && k > 1.02;) [at, unit] = fire.at(nx, ny, far * (k -= 0.06));
       fire.shoot(at, unit * size, o);
     },
+    /** the same, for a place in the picture as it will be when they are at `q` on the rails: the camera climbs and turns with them, and a
+     *  burst placed in the picture of now would sink out of it before it is open */
+    burstAt = (q, nx, ny, size, o, deep = 1.35) => {
+      const c = S.camera.position,
+        far = Math.hypot(c.x - ox - p.x, c.y - p.y, c.z - oz - p.z),
+        [yaw, span, rise] = viewAt(q),
+        there = (far * span) / cam.span,
+        hh = Math.tan((S.camera.fov * Math.PI) / 360) * there,
+        hw = hh * S.camera.aspect,
+        e = Math.atan(rise + (S.camera.aspect < 1 ? 0.06 : 0)),
+        b = T.loop.getPointAt((q / T.LEN) % 1);
+      const place = deep => {
+        const x = nx * hw * deep,
+          y = ny * hh * deep,
+          back = (deep - 1) * there,
+          // (level, away from the camera)
+          away = y * Math.sin(e) + back * Math.cos(e);
+        return [
+          ox + b.x + Math.cos(yaw) * x - Math.sin(yaw) * away,
+          b.y + 0.5 + y * Math.cos(e) - back * Math.sin(e),
+          oz + b.z - Math.sin(yaw) * x - Math.cos(yaw) * away
+        ];
+      };
+      let at = place(deep);
+      while (at[1] < 1.6 && deep > 1.02) at = place((deep -= 0.06));
+      fire.shoot(at, Math.min(hh, hw * 0.6) * deep * size, o);
+    },
     // (which way they go in the picture: a burst opens ahead of them, and they ride past it)
     ahead = () => Math.sign(d.x * Math.cos(cam.yaw) - d.z * Math.sin(cam.yaw)) || 1,
     /** in the sky behind the castle, that far off: it can cover nothing */
@@ -790,7 +817,10 @@ export function ride(S, fair) {
         }
         const big = 0.3 + 0.05 * i;
         if (rising) {
-          burst(h * 0.62, 0.5, big, { hue: i * 2, kind: ['flower', 'star', 'heart', 'flower'][i % 4] });
+          const first = { hue: i * 2, kind: ['flower', 'star', 'heart', 'flower'][i % 4] };
+          // (on the second hill the camera climbs and turns most)
+          if (i === 1) burstAt(q + 6.5, h * 0.5, 0.12, big, first);
+          else burst(h * 0.62, 0.5, big, first);
           if (i) burst(h * 0.12, 0.62, big * 0.75, { hue: i * 2 + 1, kind: 'ring', wait: 0.35 });
           if (i > 1) burst(h * 0.92, 0.3, big * 0.85, { hue: i * 2 + 2, kind: 'star', wait: 0.6 });
         } else burst(h * 0.75, 0.45, big, { kind: 'willow', rise: 1.2 });

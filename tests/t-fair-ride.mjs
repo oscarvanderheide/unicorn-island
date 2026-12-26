@@ -1,7 +1,7 @@
 // The ride round the fair (docs/islands/regenboog-fair-plan.md, "The ride") as strips of pictures, in tmp-shots/ride-*.
 //   ONLY=round node cdp.mjs tests/t-fair-ride.mjs      from the station to the dip
 //   ONLY=hill                                          from just before the last hill to the jetty. TAPS=0 nobody taps, TAPS=4 four a second
-//   ONLY=show                                          the fireworks: a sharp picture of each main moment. UP=1 the phone upright
+//   ONLY=show                                          the fireworks: a sharp picture of each main moment. UP=1 the phone upright, HILLS=1 only the hills
 //   ONLY=parcel                                        the last parcel falls open
 //   ONLY=tap                                           what a tap on and round the boat goes to, and from behind it the ride begins
 //   ONLY=wind                                          a tap on the parcel from across the garden: she winds up the ribbon to it; the next opens it
@@ -96,7 +96,10 @@ export default async function (t) {
       console.log('FAIL no', name, JSON.stringify(await toy()));
     };
     await t.click(at[0], at[1]);
-    for (const [k, q] of (await js(`__p.toy('achtbaan').tops`)).entries()) await at2('hill' + (k + 1), o => o.ph === 'round' && o.s > q + 0.5);
+    // (three of each hill: just open, over the top, and past it. HILLS=1: only these)
+    for (const [k, q] of (await js(`__p.toy('achtbaan').tops`)).entries())
+      for (const [j, on] of [-0.5, 1.8, 4].entries()) await at2('hill' + (k + 1) + 'abc'[j], o => o.ph === 'round' && o.s > q + on);
+    if (process.env.HILLS) return;
     await at2('push', o => o.ph === 'swing' && o.goal > 0.85);
     await at2('star', o => o.ph === 'top' && o.t > 2.5);
     await at2('mama', o => o.ph === 'take' && o.t > 4.6);
