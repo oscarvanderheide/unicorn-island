@@ -7,7 +7,7 @@
 import { THREE, slab, blob, paper } from './kit.js';
 import { LION } from './fair-lion-card.js';
 
-const PLACE = [-8.0, 33.4],
+const PLACE = [-10.5, 33.4],
   // (where she stands to look at him: he is well in the picture from there)
   STAND = [PLACE[0] + 2.3, PLACE[1] - 0.1],
   LEAVES = ['#7bb277', '#5f9c68', '#93c07c', '#4b8159'],

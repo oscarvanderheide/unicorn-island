@@ -42,7 +42,7 @@ export default async function (t) {
     };
   await until(async () => !(await js('__p.info()')).film, 8);
   await t.sleep(3500);
-  await t.ev(`__p.placeAt(${O[0] - 4.3}, ${O[1] + 34.4})`);
+  await t.ev(`__p.placeAt(${O[0] - 6.8}, ${O[1] + 34.4})`);
   await t.sleep(3500);
   // (the first time by the doors the picture shows them for a moment: a tap meanwhile is not for him)
   await until(async () => !(await js('__p.info()')).film, 15);
@@ -63,7 +63,7 @@ export default async function (t) {
   }
   ok(await until(async () => (await lion()).mood === 'asleep', 20), 'asleep again by himself');
   // on the path right behind him: is she still to be seen
-  await t.ev(`__p.placeAt(${O[0] - 8}, ${O[1] + 32.7})`);
+  await t.ev(`__p.placeAt(${O[0] - 10.5}, ${O[1] + 32.7})`);
   await t.sleep(3500);
   await shot('path');
   await t.go(`${base}/game/?test`);
