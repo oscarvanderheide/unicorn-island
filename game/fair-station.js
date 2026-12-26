@@ -248,8 +248,10 @@ export function station(S, fair) {
       const k = open < 0 ? 0 : ease((open - 0.1) / 0.7),
         gone = open < 0 ? 0 : ease((open - 1.5) / 0.8);
       flaps.forEach((f, i) => {
-        f.rotation.x = 1.9 * k;
-        f.scale.setScalar(Math.max(0.01, 1 - gone));
+        // (the one before the boat blows away at once: it does not come down on whoever stands there)
+        const off = i || open < 0 ? gone : ease((open - 0.3) / 0.45);
+        f.rotation.x = (i ? 1.9 : 0.9) * k;
+        f.scale.setScalar(Math.max(0.01, 1 - off));
         f.position.y = -0.02 * i;
       });
       lid.position.y = H + 2.6 * Math.sin(Math.min(1, Math.max(0, open) / 1.1) * Math.PI * 0.6);
