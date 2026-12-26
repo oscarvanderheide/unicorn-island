@@ -114,7 +114,7 @@ put(FIGS.anna);
 for (let i = 0; i < F.FAIRY.frames / 2; i++) put(F.FAIRY, i);
 put(F.FAIRY, F.fairyPose('up', true));
 put(F.LAP);
-for (const f of [0, 1, 2]) put(F.DOEK, f);
+for (const f of [0, 1, 3]) for (const c of [F.sisterCover('anna'), F.sisterCover('fenna'), F.unicornCover()]) put(c, f);
 put(F.PARCEL);
 for (const f of [0, 1, 2]) put(F.sisterParcel('fenna', {}, SAMPLE), f);
 for (const f of [0, 1, 2]) put(F.unicornParcel(SAMPLE), f);

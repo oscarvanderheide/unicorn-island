@@ -11,7 +11,7 @@ for pictures at those seconds after both have come to their places.
 
 | Seconds | What there is to see | What there is to hear |
 | --- | --- | --- |
-| 0 | near by: at 1.5 the wand's first wave only turns her own boots pink. She looks at them, and the girl laughs. At 5.7 the second one, and the roll leaps up over the sheet | hiccup, a giggle, whirr |
+| 0 | near by: at 1.5 the wand's first wave only turns her own boots pink. She looks at them, and the girl laughs. At 5.7 the second one, and the roll leaps up and away, up the street, to the two under their covers | hiccup, a giggle, whirr |
 | 6.6 | the lights go out. Black, and for a second nothing | three notes down |
 | 8.2 | the girl's eyes: left, right. At 10.2 the fairy's | |
 | 11.3 | they look up the street | paper rustles, a giggle, a small neigh: the parcels are being wrapped |

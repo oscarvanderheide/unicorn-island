@@ -178,10 +178,40 @@ export default async function (t) {
       await shot('white');
     },
     async square() {
-      await walk([[-4.8, 20.4]]);
-      await reach('asked', 18);
+      const fee = () => js(`__p.toy('fee')`),
+        quiet = async () => (await step()) === 'square' && !(await fee()).film && !(await fee()).here;
+      await shot('square-in');
+      // (nothing begins by itself: not where the sheet used to be, and not right before the covers)
+      // (COVER=0|1: straight to that one, without the wandering and the waiting)
+      const at = [[-4.4, 0.7, 10.4], [-1.6, 0.55, 10.4]],
+        only = process.env.COVER;
+      if (!only) {
+      await walk([[-3.1, 20.1], [-3, 14.6]]);
+      ok(await quiet(), 'halfway up the street: nobody, and nothing begins');
+      await shot('square-half');
+      await walk([[-3, 12]]);
+      ok(await quiet(), 'before the covers: nobody, and nothing begins');
+      await shot('square-covers');
+      ok(await until(async () => (await fee()).stirs.some(Boolean), 45), `one of them stirs (after ${(await fee()).alone})`);
+      await shot('square-stirs');
+      } else await walk([[-3, 13.4]]);
+      await touch(...at[+(only ?? 1)]);
+      ok(await until(async () => (await fee()).film === 'vraagt', 6), 'a tap on the cover: the film');
+      for (const s of [1.6, 3.5, 4.8]) {
+        await until(async () => (await fee()).t >= s, 8);
+        await shot('ask-t' + s);
+      }
+      for (const s of [0.5, 2.6, 4, 5.4, 9, 11.4, 12.7, 14.2, 17]) {
+        await until(async () => (await fee()).beat >= s, 12);
+        await shot('ask-' + String(s).padStart(4, '0'));
+      }
+      await reach('asked', 12);
       await free();
+      await t.sleep(3000);
       await shot('asked');
+      await walk([[-1.6, 17.6]]);
+      await t.sleep(1200);
+      await shot('asked-gate');
     },
     async asked() {
       const work = () => js(`__p.toy('werkplaats')`);

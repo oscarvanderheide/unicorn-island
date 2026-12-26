@@ -1,5 +1,5 @@
 // The fair's square, step by step, in pictures: the fairy at work, her asking, the giving, black, the surprise, the parcels.
-//   ONLY=ask|give|party|white|gay|play|lawn|cups|shy|guests node cdp.mjs tests/t-fair-square.mjs
+//   ONLY=ask|give|party|white|gay|play|lawn|cups|guests node cdp.mjs tests/t-fair-square.mjs
 export default async function (t) {
   const fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
@@ -63,21 +63,13 @@ export default async function (t) {
     await shot('0-enter');
     await t.sleep(1800);
     await shot('1-pop');
-    await tap(-4.8, 0, 20.6);
-    await film('fee-vraagt'.slice(4), [0.8, 3.4, 5.4, 6.7, 9.6, 14.6, 17.4, 19.6]);
-    await t.sleep(2500);
+    // (the whole of it, from the wandering to the open gate: tests/t-fair-story.mjs FROM=square TO=asked)
+    await tap(-3, 0, 13.4);
+    await t.sleep(3500);
+    await tap(-1.6, 0.55, 10.4);
+    await film('vraagt', [1.6, 3.5, 5.4, 9, 13, 17, 21]);
     await shot('2-asked');
     console.log('step', await step(), JSON.stringify(await js(`__p.toy('plein')`)));
-    // a tap on the fairy, who stands at the open door: in she goes
-    await t.sleep(2500);
-    const [fx, fz] = (await fee()).at;
-    await tap(fx - o[0], 0.5, fz - o[1]);
-    await t.sleep(2000);
-    await shot('3-to-the-door');
-    await until(async () => (await js('__p.info()')).girl[0] - o[0] > 7.6, 10);
-    await shot('3b-inside');
-    const her = (await js('__p.info()')).girl;
-    console.log(her[0] - o[0] > 7.6 ? 'ok   ' : 'NOT  ', 'a tap on the fairy sends her in: she is at', her[0] - o[0], her[1] - o[1]);
   }
   if (!only || only === 'give') {
     await story('The fair: the roll is small, to the fairy');
@@ -242,31 +234,6 @@ export default async function (t) {
     await shot('c9-done');
     await say('done');
     console.log((await cups()).cups[3].who === 'bath' ? 'ok   ' : 'FAIL ', 'the bather stays in its cup');
-  }
-  // the first moments: nobody; a hiccup; two eyes over the sheet; the guests turn behind her back; she is stared at
-  if (only === 'shy') {
-    await story('The fair: through the tiny door, all white');
-    const g = (await js('__p.info()')).girl;
-    o = [g[0] + 1.9, g[1] - 24.2];
-    await shot('y0-enter');
-    for (const s of [3.3, 5.3, 5.9, 6.9, 8.5]) {
-      await until(async () => (await fee()).shy >= s, 14);
-      await shot('y1-' + s);
-    }
-    await until(async () => (await fee()).shy >= 9.4, 8);
-    await tap(-8, 0, 20);
-    await t.sleep(1900);
-    await shot('y2-west');
-    await tap(0, 0, 24);
-    await t.sleep(1300);
-    await shot('y3-back');
-    await t.sleep(1200);
-    await tap(-0.4, 0, 20.2);
-    for (let i = 0; i < 4; i++) {
-      await t.sleep(500);
-      await shot('y4-near' + i);
-    }
-    console.log(JSON.stringify(await fee()));
   }
   // the six guests: three taps each, with pictures while it does it (WHO=zebra: only that one)
   if (only === 'guests') {

@@ -41,6 +41,12 @@ export const SPOTS = {
   platform: [-44.4, 15.2],
   jetty: [-49.0, 20]
 };
+/** till the surprise: her sister and her unicorn, each under a white cover, left and right of the foot of the town hall's steps, like two statues
+ *  still to be unveiled (fair-fairy.js) */
+export const COVERS = [
+  [-4.4, 10.4],
+  [-1.6, 10.4]
+];
 /** the wall, the canal and the row of fronts between square and workshop: their middle line, half their depth, and the way through */
 export const LINES = {
   wall: { z: 27, half: 0.55, x0: -45.6, x1: 24.9, high: 3 },
