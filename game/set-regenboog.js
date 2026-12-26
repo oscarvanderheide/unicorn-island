@@ -27,6 +27,8 @@ import { wrapping } from './fair-wrap.js';
 import { station } from './fair-station.js';
 import { swings } from './fair-swings.js';
 import { boardwalk } from './fair-boardwalk.js';
+import { ways } from './fair-ways.js';
+import { shoreline } from './fair-shore.js';
 
 const NEAR = -0.5,
   SIDE = 1.8,
@@ -65,10 +67,12 @@ export default {
       }
     S.sea({ land: [SAND], x0: -78, x1: 50, z0: -38, z1: 54, deep: [230, 180, 0, 0], fine: 1.8 });
     S.floorBox(0.02, J0, BR.z0, JE, BR.z1);
-    boardwalk(S, SAND);
+    const planks = boardwalk(S, fair, SAND);
     // (before the ground: the first floor that holds a spot counts)
     hallSteps(S);
     S.floor(0, SAND, 0.22);
+    ways(S, fair);
+    shoreline(S, fair, SAND);
 
     /* ---------------- the ground of each place ---------------- */
     const ground = (pts, h, col) => root.add(slab(pts, h, h, paper(col), whiteEdge));
@@ -164,6 +168,7 @@ export default {
     // (first: it listens who is made after it. Its step comes last, for it goes after where everybody is)
     const wrap = wrapping(S, fair);
     const pieces = {
+      planks,
       jungle: jungle(S, fair),
       theatre: theatre(S, fair),
       lion: lion(S, fair),

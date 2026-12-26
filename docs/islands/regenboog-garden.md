@@ -19,7 +19,7 @@ otherwise about the garden, this page holds.
 1. **Done:** the swing ride, the shore, the jetty, the rails, every ride's place, the pond, the ribbon, all camera pictures, the smaller teacups, and the boardwalk's floor and planks
    (`fair-boardwalk.js`; each plank runs on over the shore, so no water shows between it and the garden).
 2. **Then side by side:**
-   - *Build the new island's ground*: the ways, and the rest of the boardwalk and shore.
+   - **Done:** the ways (`fair-ways.js`), the rest of the boardwalk (`fair-boardwalk.js`) and the shore (`fair-shore.js`).
    - *Build the jungle and big doors*: the planting, the tent, the hedge at the ball bath.
    - *Build the roller coaster ride*: a look at the ride, the fireworks and the splash from the new places (last chapter).
 3. **The ball bath's play is still open.** Its place is fixed, what there is to do in it comes later. Leave `fair-play.js` as it is.
@@ -72,6 +72,14 @@ Cups and pot are about a quarter to a third smaller than they were, so that they
 
 `Edge2` in the draft, 12 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; a round look-out with a telescope at the north end,
 one bench, two lamps. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
+
+A tap on the telescope: she looks through it at the beach, the meadow and the village, a few seconds each, as in the treehouse (`spyglass.js`). A tap goes on to the next.
+
+## The sea round it
+
+- The voyage's rings, whale and turtle lie west and south of the boardwalk (`voyage.js`). Its places are measured from the beach, so they have to be looked at when the island grows.
+- **To the castle:** the boat's first look ahead shows the castle with the last hill out of the picture. She rows north past the coaster's end in the water; there the picture turns to the east, or she would row
+  into the meadow (`fair-cliff.js`: `NORTH`, `CASTLE`, `view`).
 
 ## What was tried
 
