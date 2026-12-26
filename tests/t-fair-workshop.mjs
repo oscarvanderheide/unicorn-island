@@ -2,7 +2,7 @@
 // (game/fair-workshop.js). A picture of every step.
 //   node cdp.mjs tests/t-fair-workshop.mjs            FROM=paper begins with the big roll, FROM=small with it in her arms
 //   LAZY=1: she stays on the pogo stick, taps the curled edge from the saddle, walks up against the big roll, and does nothing when the potion comes
-//   BENCH=1: only what stands along the walls: the fairy's parcels, the pots, the coloured rolls
+//   BENCH=1: only what stands along the walls: the fairy's parcels, the buckets and the tub, the coloured rolls
 const NAMES = {
     asked: 'The fair: the fairy has asked, the stage door is open',
     paper: 'The fair: the paper is a roll, too big',
@@ -84,16 +84,33 @@ export default async function (t) {
     await t.sleep(1500);
     await shot('barn');
     for (const x of [8.5, 9.6, 10.7]) {
-      await touch(x, 1, 9.3);
+      await touch(x, 2.05, 9.1);
       await t.sleep(250);
     }
     ok((await js(`__p.toy('prutspakjes')`)).open === 3, 'the three parcels pop open');
-    // (the lowest row of pots, one by one)
-    for (let i = 0; i < 7; i++) {
-      const s = await screen(7.95 + (3.55 / 7) * (i + 0.5), 2.05, 9.02);
-      await t.click(s[0], s[1]);
-      ok((await js(`__p.toy('prutspakjes')`)).pot === i, 'pot ' + i + ' hops');
+    // the buckets one by one, each into an empty tub, and two together
+    const kuip = () => js(`__p.toy('verfkuip')`),
+      EMMER = [8.22, 9.15, 10.08, 11.01],
+      still = async () => until(async () => !(await kuip()).busy, 6),
+      drain = async () => {
+        await touch(11.05, 0.22, 12.7);
+        return until(async () => !(await kuip()).col, 5);
+      };
+    await until(async () => (await kuip()).col, 6);
+    await still();
+    ok((await kuip()).has[2] === 1, 'one bucket has gone by itself');
+    ok(await drain(), 'the plug empties the tub');
+    for (let i = 0; i < 4; i++) {
+      await touch(EMMER[i], 1.15, 9.4);
+      ok(await until(async () => (await kuip()).has[i] === 1, 4, 60), 'bucket ' + i + ' pours');
+      await still();
+      if (!(await drain())) ok(false, 'emptied after bucket ' + i);
     }
+    await touch(EMMER[1], 1.15, 9.4);
+    await touch(EMMER[2], 1.15, 9.4);
+    ok(await until(async () => (await kuip()).col === '#74be6e', 5), 'yellow and blue, tapped one right after the other: green');
+    await still();
+    await shot('barn-tub');
     // (each of the rolls: under a button of the game or not. The lowest on the left is behind the snapper's head: a tap there is a jump)
     for (let k = 0; k < 3; k++)
       for (let i = k ? 0 : 1; i < 4; i++) {
@@ -120,8 +137,12 @@ export default async function (t) {
     await go(8.4, 17);
     await until(async () => (await me())[0] > 8, 4, 60);
     await t.sleep(500);
-    await shot('0-topple');
-    await t.sleep(1500);
+    ok(await until(async () => (await js(`__p.toy('verfkuip')`)).col, 6), 'a bucket pours itself into the tub');
+    await shot('0-pours');
+    await until(async () => !(await js(`__p.toy('verfkuip')`)).busy, 5);
+    await touch(9.7, 0.15, 11.7);
+    ok(await until(async () => (await toy()).wet, 8), 'a tap on the tub: her shoes are wet');
+    await t.sleep(700);
     await shot('1-in');
     await walk([[13, 16]]);
     await t.sleep(900);

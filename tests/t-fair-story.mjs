@@ -181,8 +181,11 @@ export default async function (t) {
       // (by the workshop's gate, through its alley)
       await touch(3.4, 0.9, 17.2);
       ok(await until(async () => (await me())[0] > 8, 15), 'one tap in the gate, and she is in the workshop');
-      // over the sheet on her painted feet, a shake of the glitter, and the snapper cuts it off
-      for (const [x, z] of [[11, 15], [16.6, 15.8], [13.4, 14], [16.6, 14.2]]) {
+      // a bucket has poured itself out: into the tub, over the sheet on her painted feet, a shake of the glitter, and the snapper cuts it off
+      ok(await until(async () => (await js(`__p.toy('verfkuip')`)).col, 9), 'paint in the tub');
+      await touch(9.7, 0.15, 11.7);
+      ok(await until(async () => (await work()).wet, 9), 'wet shoes');
+      for (const [x, z] of [[13, 15], [16.6, 15.8], [13.4, 14], [16.6, 14.2]]) {
         await touch(x, 0, z);
         await t.sleep(1700);
       }

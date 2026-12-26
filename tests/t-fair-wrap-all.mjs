@@ -51,7 +51,10 @@ export default async function (t) {
     await t.sleep(2500);
     await shot('0-fresh');
     ok((await shop()).prints === 0, 'after the story a clean sheet');
-    for (const [x, z] of [[11, 15], [16.6, 15.8], [13.4, 14], [16.6, 14.2]]) {
+    // (there is blue in the tub: into it, and over the sheet)
+    await touch(O[0] + 9.7, 0.15, O[1] + 11.7);
+    ok(await until(async () => (await shop()).wet, 9), 'wet shoes');
+    for (const [x, z] of [[13, 15], [16.6, 15.8], [13.4, 14], [16.6, 14.2]]) {
       await touch(O[0] + x, 0, O[1] + z);
       await t.sleep(1700);
     }
