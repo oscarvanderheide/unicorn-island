@@ -23,6 +23,7 @@ const line=(pts,n=40)=>new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vec
 const round=(g,x,z,r,y,c)=>flat(g,blob(x,z,r,r*0.92,7,44,0.01),y,c,0.02);
 const ways=(g,list,rounds=[],y=0.02)=>{ for(const [p,w] of list) strip(g,line(p),w+0.26,y+0.004,PEDGE); for(const [x,z,r] of rounds) round(g,x,z,r+0.13,y+0.005,PEDGE); list.forEach(([p,w],i)=>strip(g,line(p),w,y+0.012+i*0.0015,PATH)); rounds.forEach(([x,z,r],i)=>round(g,x,z,r,y+0.022+i*0.0015,PATH)); };
 const lampAt=(g,x,z,y=0)=>{ const q=Q(g,0,y,0); lantern(q,x,z); pool(q,x,0.05,z+0.2,1.9,'#ffb84e',0.45); };
+function arcXZ(cx,cz,r,a0,a1,n){ return Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180; return [cx+Math.cos(a)*r,cz+Math.sin(a)*r];}); }
 const PATH='#f3cdb4', PEDGE='#fbe6cf', G1='#7fb583', G2='#8fc28d', G3='#a2cf98';
 const LITW=()=>paper('#ffd98a',{extra:{emissive:'#ffb552',emissiveIntensity:0.6}});
 /* the boardwalk, calm: planks, a low rope on the sea's side, a round look-out; the rest of the shore is stones and green */
