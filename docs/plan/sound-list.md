@@ -359,7 +359,7 @@ Also here, not tuned: `accordion-wheeze` (out of breath, long and sagging, 1.6 s
 | `vine` | a vine creaks as it swings | 1.2 | 3 | S | `monkeys.js` |
 | `otter` | knocks a pebble on a shell; a squeak | 0.6 | 3 | N | `monkeys.js`, `peak.js` ✓ `otter` |
 | `otter-dive` | a small animal into the water and a few drops | 0.7 | 2 | N | the tarn ✓ `dive` |
-| `otter-slide` | wet paws up a wooden edge, a pause, and down on its belly | 2.2 | 1 | N | `peak.js` |
+| `otter-slide` | a squeak high up, and down a wet wooden slide on its belly | 2.2 | 1 | N | `critters2.js` |
 | `rabbit` | quick soft paws; a thump with a hind foot. Also the castle's | 0.4 | 3 | S | `corn.js` ✓ `rabbit` |
 | `birds-scarecrow` | three crows, mild and grumbling | 0.7 | 3 | N | the scarecrow ✓ `birds-scarecrow` |
 | `corn-push` | walking through tall stalks | 0.6 | 6 | S | `corn.js` |
