@@ -235,7 +235,7 @@ export default {
           // evening with lamps from the surprise until she rows away
           if (fair.past('party') && !fair.past('done')) S.night();
           // (the lamps burn whenever it is dark there)
-          if (fair.past('party')) S.gala(S.eve());
+          if (fair.past('party')) S.gala(0.5 * S.eve());
           // the boat is a secret until its parcel is open
           if (S.gear.fair && !fair.past('done')) S.shared.boat?.hide(true);
         }

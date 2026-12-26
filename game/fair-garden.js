@@ -129,6 +129,6 @@ export function garden(S, fair) {
       }
       ball.visible = out && fair.ribbon() > 0.02;
     },
-    toys: { tuin: { state: () => ({ ribbon: fair.ribbon(), bridge: +(down ?? 0).toFixed(2) }) } }
+    toys: { lintje: { state: () => ({ ribbon: fair.ribbon(), bridge: +(down ?? 0).toFixed(2) }) } }
   };
 }
