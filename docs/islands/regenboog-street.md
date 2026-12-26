@@ -111,7 +111,7 @@ From the fairy to the boat's parcel is four taps along the ribbon.
 ## The workshop as a paper barn
 
 `fair-barn.js` (floor, walls, what stands along them, lamp) and `fair-snapper.js` (the giant roll). A place of its own: dark walls, warm lamplight, everything about paper and
-paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays with: puddles of paint, sheet, snapper, pogo stick, glitter (`fair-workshop.js`).
+paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays with: puddles of paint, sheet, snapper, pogo stick with five shapes, glitter (`fair-workshop.js`).
 
 - **Walls**, dark green boards 5.6 high with brown posts, no roof (`LINES.barn`): back at z 8.6 from x 7.6 to 22.4; west side from the back to z 14.8, so that the stage door
   (z 17) and the way of the big roll stay free; east side from the back to z 17.6, a step inside the rails. Nobody can walk behind them or under the hanging paper. She stops 0.45
@@ -122,7 +122,14 @@ paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays wit
 - **The paint** is three big puddles on the floor (`fair-puddles.js`): yellow before the bench, blue at the front, red right of the sheet. Nothing to operate: she walks, runs or
   hops through. **They lie far apart, with free floor between:** she chooses a colour without walking through another. Her shoes have the puddle's colour, mixed with what was on
   them (blue, then yellow: green; once more through the yellow, and it is yellower), and in the puddle she draws a streak of the mixture that sinks away. The pogo stick splashes
-  blots round about, and stamps hearts in the colour after it. A little after she has come in it goes through the blue one and over the paper by itself, once: so it is seen.
+  blots round about, and stamps in that colour for a while after it.
+- **The shapes** (`fair-stamps.js`): five blocks in a bow along the front of the sheet: heart, fish, flower, star, moon. The one the pogo stick lands on is what it stamps from then
+  on. A tap on one while nobody rides: it goes there by itself, and home again. **Puddles give the colour, blocks the shape: both are chosen by going there, never from a menu.**
+  They must be in the picture wherever she is on the sheet, and on no way from a puddle to the sheet.
+- **The pogo stick shows it all once by itself**, a little after she has come in: through the blue puddle, over the paper, onto the heart, and hearts on the paper.
+- **The glitter** (`fair-glitter.js`): a finger takes the jar along, and where it is let go it pours out a heap; a tap on it, and she shakes a heap onto the sheet. Walking,
+  running or hopping through a heap makes it fly up and spread, as the leaves in the forest and the hay in the meadow (`leafpile.js`, the same thing). On the boards it can be
+  kicked again; on the paper it sticks, and is rolled up with it. Five heaps at most, then the oldest goes; it is drawn into the paper only when nothing falls any more (phones).
 - **Between the yellow puddle and the snapper's red cushion** two steps of bare floor: a finger for the one must not hit the other.
 - **Right of it** close by the snapper's head and well before the back wall, a rack with six big rolls of paper (`PAPERS` in `fair.js`: white, pink, mint, night blue,
   lilac, brown). **A tap chooses what her sheet is of:** a length flops out like a tongue, the giant roll takes that colour, and it runs down over the sheet from the snapper on.

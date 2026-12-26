@@ -166,9 +166,15 @@ export default async function (t) {
     ok((await toy()).starred >= 5, 'five stars and more on the sheet');
     // glitter over it, and the jump that cuts it loose (LAZY: straight from the saddle, and no glitter)
     if (!process.env.LAZY) {
-      await touch(18.6, 0.6, 18.3);
-      ok(await until(async () => (await toy()).glitter >= 4, 9), 'glitter on the sheet');
+      await touch(14.7, 0.6, 18.25);
+      ok(await until(async () => (await toy()).grains.lie > 50, 9), 'she shakes a heap of glitter onto the sheet');
       await until(async () => !(await js('__p.info()')).playing, 5);
+      await shot('5-heap');
+      await walk([
+        [15.3, 16],
+        [18.4, 15.9]
+      ]);
+      ok(await until(async () => (await toy()).glitter >= 3, 5), 'and through it: glitter on the sheet');
       await shot('5-glitter');
     }
     {

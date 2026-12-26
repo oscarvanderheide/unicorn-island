@@ -3,10 +3,11 @@
 //   her prints     wet shoes leave prints on the boards, on the big white sheet, and later out on the square, in the
 //                  colour of the puddle, or of both
 //   the pogo stick its foot is a stamp. It stands at the sheet's near corner, in the picture from the first step on, and hops to the next spot and back, a
-//                  star under it each time: that is what it does. Once, soon after she has come in, it goes through a puddle and over the paper. A tap: she rides it, and every hop stamps a star where it lands, each in another colour;
-//                  straight out of the paint they are hearts, in that paint's colour. A finger steers; a tap on it and she is off
-//   the glitter    a great shaker at the other corner. A tap: she shakes it out over the sheet, and it sticks to what she has stamped. Only for pretty: it is on
-//                  the roll and on the parcels too
+//                  stamp under it each time: that is what it does. Once, soon after she has come in, it goes through a puddle, over the paper, onto
+//                  the heart and over the paper again. A tap: she rides it, and every hop stamps where it lands, each in another colour; straight out of the paint in that colour. A
+//                  finger steers; a tap on it and she is off
+//   the shapes     five blocks on the floor (fair-stamps.js): the one it lands on is what it stamps from then on
+//   the glitter    fair-glitter.js: heaps of it, to walk and hop through. It sticks to the paper. Only for pretty: it is on the roll and on the parcels too
 //   the snapper    fair-snapper.js. A jump on its nose cuts the sheet off the store roll, whenever she likes
 //   the sheet      with five stamps on it (or after a minute of printing without them) the snapper calls; cut loose, its far edge curls up and rocks. A tap on that: she pushes, and it
 //                  rolls up. Walking or hopping over it does nothing: whoever is still playing is left to play
@@ -20,10 +21,12 @@ import { E, C, S as SM, U, P, piece, ink } from './cut.js';
 import { standCard } from './cardfield.js';
 import { STORY } from './story.js';
 import { SPOTS, LINES } from './fair.js';
-import { drawPrints, printPath, SPARKS, SAMPLE } from './paperworks.js';
+import { drawPrints, printPath, stampPts, SPARKS, SAMPLE } from './paperworks.js';
 import { snapper } from './fair-snapper.js';
 import { barn } from './fair-barn.js';
 import { puddles, mixed, stir } from './fair-puddles.js';
+import { stamps as blocks } from './fair-stamps.js';
+import { glitterJar, GLITS } from './fair-glitter.js';
 
 const WIDE = 6, // the sheet, in steps
   DEEP = 4,
@@ -63,8 +66,8 @@ const starPts = (r, n = 5) =>
     return [Math.cos(a) * q, Math.sin(a) * q];
   });
 
-/** the pogo stick: two grips, two pegs for her feet, a fat spring, and for a foot a big stamp with a star on it. Frame 1: the spring pushed in */
-const POGO = {
+/** the pogo stick: two grips, two pegs for her feet, a fat spring, and for a foot a big stamp, with what it stamps on it (`foot`: stampPts). Frame 1: the spring pushed in */
+const pogoOn = foot => ({
   w: 150,
   h: 276,
   size: 1.66,
@@ -88,33 +91,15 @@ const POGO = {
     // the stamp
     piece(g, '#c9975f', SM([[cx - 27, 212], [cx + 27, 212], [cx + 37, 228], [cx + 38, 254], [cx - 38, 254], [cx - 37, 228]]));
     piece(g, '#e8786e', C(cx - 34, 258, cx + 34, 258, 7));
-    piece(g, ORANGE, P(starPts(18).map(([x, y]) => [x + cx, y + 235])), 0.4);
+    piece(g, ORANGE, P(stampPts(foot, 17).map(([x, y]) => [x + cx, y + 234])), 0.4);
   }
-};
-/** a great shaker full of glitter */
-const SHAKER = {
-  w: 130,
-  h: 170,
-  draw(g) {
-    piece(g, '#dff0f2', SM([[24, 62], [106, 62], [112, 110], [104, 158], [26, 158], [18, 110]]));
-    // (what is in it)
-    piece(g, '#f2c65c', SM([[21, 96], [50, 88], [82, 98], [110, 90], [111, 118], [103, 153], [27, 153], [19, 118]]), 0.3);
-    GLITS.forEach((c, k) => {
-      for (let i = 0; i < 6; i++) ink(g, c, P(starPts(5 + (i % 2) * 2, 4).map(([x, y]) => [x + 30 + ((i * 37 + k * 19) % 74), y + 106 + ((i * 23 + k * 11) % 42)])));
-    });
-    ink(g, 'rgba(255,255,255,.65)', C(32, 78, 30, 122, 4));
-    piece(g, '#ee8fb0', SM([[16, 64], [22, 34], [46, 16], [84, 16], [108, 34], [114, 64]]));
-    piece(g, '#d9688f', C(20, 64, 110, 64, 7));
-    for (const [x, y] of [[44, 34], [65, 28], [86, 34], [54, 48], [76, 48]]) ink(g, '#8c3f5d', E(x, y, 5, 4));
-  }
-};
-const GLITS = ['#dd9f1f', '#ee5f97', '#3fa7b3', '#8d6ad6'];
+});
 const HAND = 0.3, // how far before her the stick is
   PEGS = 0.74, // how high she stands on it, and what the spring gives
   GIVE = 0.16,
-  HOME = [SX - 1.5, 18.5], // where it stands: at the near corner of the sheet, on her way in
-  BESIDE = [SX - 0.4, 18.35], // and where it hops to and back
-  POT = [SX + 2.3, 18.3], // the glitter, at the other corner
+  HOME = [SX - 3.35, 18.3], // where it stands: at the near corner of the sheet, on her way in
+  BESIDE = [SX - 3.5, 17.2], // and where it hops to and back
+  POT = [SX - 1.6, 18.25], // the glitter, beside it; right of that the shapes (fair-stamps.js)
   STARRY = 5; // so many stamps on the sheet, and it is ready to be rolled up
 
 export function workshop(S, fair) {
@@ -189,6 +174,7 @@ export function workshop(S, fair) {
       h.bezierCurveTo(q * 1.05, q * 1.35, q * 1.9, q * 0.1, 0, -q * 1.1);
       return [h];
     },
+    ...Object.fromEntries([5, 6, 7].map(k => ['stamp' + k, () => [new THREE.Shape(stampPts(k, STAR * 0.98).map(([x, y]) => new THREE.Vector2(x, -y)))]])),
     blot: () => [new THREE.Shape(Array.from({ length: 14 }, (_, i) => new THREE.Vector2(Math.cos(i / 2.228) * (i % 3 ? 0.17 : 0.21), Math.sin(i / 2.228) * (i % 4 ? 0.14 : 0.18))))],
     glitter: () =>
       SPARKS.map(
@@ -241,8 +227,10 @@ export function workshop(S, fair) {
       }
     };
   };
-  const onSheet = [layer('shoe', 160), null, layer('star', 60), layer('heart', 40), layer('glitter', 24, 0.012)],
-    loose = [layer('shoe', 160), null, layer('star', 60), layer('heart', 40), layer('glitter', 24, 0.012)];
+  // (by kind: a shoe, nothing, a star, a heart, a pinch of glitter, a flower, a moon, a fish)
+  const prints3 = () => [layer('shoe', 160), null, layer('star', 60), layer('heart', 60), layer('glitter', 24, 0.012), ...[5, 6, 7].map(k => layer('stamp' + k, 60))];
+  const onSheet = prints3(),
+    loose = prints3();
   const blots = layer('blot', 60, -0.012); // what the pogo stick has splashed about
   let kept = null; // the list of prints that lies on the sheet now
   const NOTHING = [];
@@ -258,7 +246,7 @@ export function workshop(S, fair) {
   };
   /** her own prints as wrapping paper: all over the sheet, none of it left white, her stars and shoes by turns in the colours and the slant she made them
    *  in. What the parcels are wrapped in, and the roll in her arms (`fair.parts.wrapping()`; a list like fair.prints()) */
-  const STAMPED = kind => kind === 2 || kind === 3;
+  const STAMPED = kind => kind > 1 && kind !== 4;
   let laid = null,
     laidFor = null;
   const wrapping = () => {
@@ -351,23 +339,24 @@ export function workshop(S, fair) {
     }
     fair.sheet.map.needsUpdate = true;
   };
-  /** (the save keeps 60 of them. Her steps are the first to make room, not her stamps; and a dozen pinches of glitter is all it needs) */
-  const keep = p => {
-    const l = [...saved(), p],
+  /** (the save keeps 60 of them. Her steps are the first to make room, not her stamps; and so many pinches of glitter are all it needs) */
+  const keep = (...ps) => {
+    const l = [...saved(), ...ps],
       out = test => l.splice(l.findIndex(test), 1);
-    if (l.filter(q => q[3] === 4).length > 12) out(q => q[3] === 4);
-    if (l.length > 60) out(l.filter(q => q[3] === 0).length > 24 ? q => q[3] === 0 : () => true);
+    while (l.filter(q => q[3] === 4).length > 16) out(q => q[3] === 4);
+    while (l.length > 60) out(l.filter(q => q[3] === 0).length > 24 ? q => q[3] === 0 : () => true);
     fair.prints(l);
-  };
-  /** a print at (x, z), the set's measure: on the sheet it is kept, beside it it only lies there */
-  const print = (x, z, a, kind, col) => {
-    const on = stage() === 'asked' && x > X0 + 0.1 && x < edge() - 0.05 && z > Z0 + 0.1 && z < Z1 - 0.1;
-    (on ? onSheet : loose)[kind].add(x, z, a, col);
-    if (!on) return;
-    keep([+((x - X0) / WIDE).toFixed(3), +((z - Z0) / DEEP).toFixed(3), +a.toFixed(2), kind, col]);
     kept = saved();
     paint();
-    if (kind === 4) return;
+  };
+  const spot = (x, z, a, kind, col) => [+((x - X0) / WIDE).toFixed(3), +((z - Z0) / DEEP).toFixed(3), +a.toFixed(2), kind, col],
+    onPaper = (x, z) => stage() === 'asked' && x > X0 + 0.1 && x < edge() - 0.05 && z > Z0 + 0.1 && z < Z1 - 0.1;
+  /** a print at (x, z), the set's measure: on the sheet it is kept, beside it it only lies there */
+  const print = (x, z, a, kind, col) => {
+    const on = onPaper(x, z);
+    (on ? onSheet : loose)[kind].add(x, z, a, col);
+    if (!on) return;
+    keep(spot(x, z, a, kind, col));
     made++;
     if (STAMPED(kind)) starred++;
   };
@@ -501,7 +490,7 @@ export function workshop(S, fair) {
   };
 
   /* ---------------- the horse ---------------- */
-  const pogo = S.figure('pogo', POGO);
+  const pogo = S.figure('pogo', pogoOn(2));
   let ride = null, // { ph, t, from, air, go }
     ridden = 0,
     stamps = 0,
@@ -510,18 +499,34 @@ export function workshop(S, fair) {
     home = null, // { t, from, to, n: so many hops, star }: it goes somewhere by itself
     way = [], // and where to after that, hop by hop: [x, z, what it stamps there]
     shown = false;
-  // through the blue puddle and back over the paper, once, by itself: so it is seen that one can step into the paint, and what comes of it. Every hop stamps, as it
-  // does with her on it: stars, and out of the paint hearts
+  // through the blue puddle, over the paper, onto the heart and over the paper again, once, by itself: so it is seen that one can step into the paint, that the
+  // shapes on the floor are what it stamps, and what comes of it
   const ROUND = [
-    [13.4, 18.9, 2],
-    [12.1, 19, 2],
-    [10.6, 18.95, 'dip'],
-    [11.8, 17.9, 3],
-    [13, 16.9, 3],
-    [14.3, 16, 3],
-    [15.6, 15.5, 3],
-    [15.8, 17.2, 2]
+    [10.9, 18.95, 'dip'],
+    [12.4, 17.6, 'stamp'],
+    [13.9, 16.4, 'stamp'],
+    [15.1, 16.6, 'stamp'],
+    [16, 18.15, 'foot'],
+    [16.6, 16.4, 'stamp'],
+    [15.5, 15.3, 'stamp'],
+    [14.2, 15.6, 'stamp']
   ];
+  /* what is under its foot: the shape it stamps. It lands on another one of the blocks on the floor, and has that */
+  const shapes5 = blocks(S);
+  let foot = 2,
+    errand = false; // (sent to a shape by a tap: there, and home again)
+  const takeShape = p => {
+    shapes5.press(p);
+    if (p.kind !== foot) {
+      foot = p.kind;
+      pogo.become(pogoOn(foot));
+    }
+    sfx.thud(0.35);
+    sfx.chime();
+    S.confetti(ox + p.x, 0.2, oz + p.z, [p.col, '#fff6ee'], 12, undefined, 2.4);
+  };
+  // (a star may lie any way up; the others stand nearly upright)
+  const slant = n => (foot === 2 ? (n * 0.7) % 1.2 : ((n * 0.7) % 0.7) - 0.35);
   const HOP = 0.52,
     HIGH = 0.55;
   /** the pogo stick lands in a puddle: blots of it fly round about, and lie there */
@@ -534,7 +539,7 @@ export function workshop(S, fair) {
         d = 1.1 + Math.random() * 1.1,
         [bx, bz] = [x + Math.cos(a) * d, z + Math.sin(a) * d * 0.8];
       // (on the boards only: not on her paper, nor in a puddle or a wall)
-      if (paintAt(bx, bz) || bx < 8 || bx > 22 || bz > 21.3 || bz < 10 || (bx > X0 - 0.2 && bx < X1 + 0.2 && bz > Z0 - 0.5 && bz < Z1 + 0.2)) continue;
+      if (paintAt(bx, bz) || bx < 8 || bx > 22 || bz > 21.3 || bz < 10 || (bx > X0 - 0.2 && bx < X1 + 0.2 && bz > Z0 - 0.5 && bz < Z1 + 0.2) || shapes5.at(bx, bz)) continue;
       blots.add(bx, bz, a, p.col);
     }
   };
@@ -549,11 +554,14 @@ export function workshop(S, fair) {
       splat(p, x, z, ride.col);
       return;
     }
+    const other = shapes5.at(x, z);
+    if (other) return takeShape(other);
+    jar.puff(x, z);
     stamps++;
-    // (straight out of the paint: hearts, in that colour. Else stars)
+    // (out of the paint it stamps in that colour for a while. Else every time another)
     const wetFoot = ride.n-- > 0,
       col = wetFoot ? ride.col : STARS[stamps % STARS.length];
-    print(x, z, wetFoot ? ((stamps * 0.7) % 0.7) - 0.35 : (stamps * 0.7) % 1.2, wetFoot ? 3 : 2, col);
+    print(x, z, slant(stamps), foot, col);
     sfx.note([523, 587, 659, 784, 880][stamps % 5]);
     S.confetti(pogo.x, 0.15, pogo.z, [col], 5, S.starGeo, 1.5);
   };
@@ -574,7 +582,7 @@ export function workshop(S, fair) {
     steer: true,
     at: () => [girl.x, girl.z],
     // (the curled edge answers from the saddle as well)
-    lets: o => (ready() && inside(o, roll)) || snap.parts.some(q => inside(o, q)) || inside(o, pot),
+    lets: o => (ready() && inside(o, roll)) || snap.parts.some(q => inside(o, q)) || inside(o, jar.pot),
     step(dt, inp) {
       ride.t += dt;
       if (ride.ph === 'up') {
@@ -686,7 +694,7 @@ export function workshop(S, fair) {
     const to = way.shift();
     goTo(to || HOME);
     if (home && to) {
-      home.n = 1;
+      home.n = errand ? home.n : 1;
       home.mark = to[2];
     }
     sfx.boing();
@@ -702,23 +710,36 @@ export function workshop(S, fair) {
       const p = paintAt(x, z);
       paw = mixed(p.is);
       splat(p, x, z, paw);
-    } else if (m) {
-      const heart = m === 3 && paw,
-        col = heart ? paw : STARS[way.length % STARS.length];
-      print(x, z, heart ? 0.2 - way.length * 0.2 : way.length * 0.5, heart ? 3 : 2, col);
+    } else if (m === 'foot') takeShape(shapes5.at(x, z));
+    else if (m) {
+      const col = paw || STARS[way.length % STARS.length];
+      jar.puff(x, z);
+      print(x, z, slant(way.length), foot, col);
       sfx.note([523, 587, 659, 784, 880][way.length % 5]);
       S.confetti(pogo.x, 0.15, pogo.z, [col], 5, S.starGeo, 1.5);
     }
     if (m) {
       // (and on; or, the last one done or somebody wants to ride it, it stays or goes home)
       home = null;
-      if (!ridden) leg();
+      if (!ridden || errand) leg();
       return;
     }
     // (one star at each end: more on top of them is a smudge)
-    if (home.star && calls < 3) loose[2].add(pogo.x - ox, pogo.z - oz, calls * 0.4, STARS[calls % STARS.length]);
+    if (home.star && calls < 3) loose[foot].add(pogo.x - ox, pogo.z - oz, slant(calls), STARS[calls % STARS.length]);
+    errand = false;
     home = null;
   };
+  for (const p of shapes5.list)
+    S.tap(
+      p.g,
+      () => {
+        if (ride || home || S.playing() || film || stage() !== 'asked') return shapes5.press(p), sfx.thud(0.3);
+        errand = true;
+        way = [[p.x, p.z, 'foot']];
+        leg();
+      },
+      'stempel' + p.kind
+    );
   // (wherever she left it, it hops back to its corner by itself before the roll comes)
   const clearPogo = () => {
     way = [];
@@ -741,119 +762,61 @@ export function workshop(S, fair) {
   /* ---------------- the snapper: what cuts the sheet off its roll ---------------- */
   const snap = snapper(S, { x0: X0, x1: X1, z0: Z0, free });
 
-  /* ---------------- the glitter: a great shaker. A tap: she shakes it out over the sheet. It sticks to what she has stamped, and beside it ---------------- */
-  const pot = new THREE.Group(),
-    potCard = standCard(SHAKER, 1.15, 2.4);
-  // (it turns about its middle)
-  potCard.position.y = -0.55;
-  pot.userData.live = pot.userData.tapWhenVisible = pot.userData.walkIn = true;
-  pot.add(potCard);
-  root.add(pot);
-  S.solid({ x: POT[0], z: POT[1], r: 0.36 });
-  const potHome = () => {
-    pot.position.set(POT[0], 0.55, POT[1]);
-    pot.rotation.z = 0;
+  /* ---------------- the glitter: heaps to go through (fair-glitter.js). What comes down on the sheet sticks: a pinch for every few grains of it ---------------- */
+  let grains = 0,
+    strewn = [], // (kept all at once when nothing comes down any more: drawing the paper anew takes a phone a while)
+    quiet = 0;
+  const jar = glitterJar(S, {
+    home: POT,
+    spots: [
+      [SX + 0.7, 15.9],
+      [SX - 1.3, 14.9],
+      [SX + 1.7, 14.3],
+      [SX - 0.3, 16.2],
+      [SX - 2.1, 16]
+    ],
+    ok: (x, z) => x > 8.1 && x < X1 + 2.8 && z > Z0 + 0.2 && z < 21.3 && S.free(ox + x, oz + z),
+    onPaper,
+    stick(x, z, col) {
+      quiet = 0.3;
+      if (grains++ % 4) return;
+      onSheet[4].add(x, z, x * 9, col);
+      strewn.push(spot(x, z, x * 9, 4, col));
+    },
+    free: next => free(next)
+  });
+  const settle = () => {
+    if (strewn.length) keep(...strewn);
+    strewn = [];
   };
-  potHome();
-  // what falls out of it: sparks on their way, [from, to, t]
   const sparkGeo = new THREE.ShapeGeometry(new THREE.Shape(starPts(0.11, 4).map(([x, y]) => new THREE.Vector2(x, y)))),
-    sparks = new THREE.InstancedMesh(sparkGeo, new THREE.MeshStandardMaterial({ roughness: 0.6, side: THREE.DoubleSide }), 90),
-    flying = [],
+    sparks = new THREE.InstancedMesh(sparkGeo, new THREE.MeshStandardMaterial({ roughness: 0.6, side: THREE.DoubleSide }), 40),
     E3 = new THREE.Euler();
   sparks.userData.live = sparks.userData.walkIn = true;
   sparks.frustumCulled = false;
   sparks.count = 0;
   root.add(sparks);
-  let shakes = 0,
-    spread = 0;
-  const glitterAt = () => {
-    // first what she stamped and has no glitter yet, the newest first; then here and there
-    const l = saved(),
-      bare = l.filter(p => STAMPED(p[3]) && !l.some(q => q[3] === 4 && Math.hypot((q[0] - p[0]) * WIDE, (q[1] - p[1]) * DEEP) < 0.45));
-    const p = shakes % 2 ? null : bare.pop();
-    if (p) return [X0 + p[0] * WIDE, Z0 + p[1] * DEEP];
-    spread++;
-    return [X0 + (0.08 + 0.84 * ((spread * 0.618) % 1)) * WIDE, Z0 + (0.1 + 0.8 * ((spread * 0.755) % 1)) * DEEP];
-  };
-  const shakeOut = () => {
-    const [x, z] = glitterAt(),
-      col = GLITS[shakes++ % GLITS.length],
-      from = [pot.position.x - 0.5, pot.position.y - 0.1, pot.position.z];
-    for (let i = 0; i < 12; i++) {
-      const a = i * 2.4,
-        d = 0.12 * Math.sqrt(i) + 0.05;
-      flying.push({ from, to: [x + Math.cos(a) * d, z + Math.sin(a) * d], t: -i * 0.018, col: GLITS[(shakes + i) % GLITS.length], last: i === 11 ? [x, z, col] : null });
-    }
-    sfx.rustle(0.5);
-    sfx.note([880, 988, 1175, 1319][shakes % 4]);
-  };
-  const glitter = () => {
-    if (!free(glitter)) return;
-    S.walkThen(
-      ox + POT[0] - 0.75,
-      oz + POT[1] - 0.1,
-      () => {
-        if (!free(null)) return;
-        const at = [girl.x, girl.z];
-        let t = 0,
-          n = 0;
-        S.play({
-          touch: () => true,
-          step(dt) {
-            t += dt;
-            girl.x = at[0];
-            girl.z = at[1];
-            girl.view = 'side';
-            girl.face = -1;
-            girl.poseName = 'up';
-            // up over her head, upside down, four good shakes, and back
-            const k = ease(t / 0.45) - ease((t - 1.75) / 0.45),
-              shake = t > 0.45 && t < 1.75 ? Math.sin((t - 0.45) * 19.3) : 0;
-            pot.position.set(
-              lerp(POT[0], girl.x - ox - 0.12, k),
-              lerp(0.55, girl.H + 0.62, k) + shake * 0.13,
-              lerp(POT[1], girl.z - oz + 0.05, k)
-            );
-            pot.rotation.z = 2.15 * k + shake * 0.12;
-            if (n < 4 && t > 0.55 + n * 0.326) {
-              n++;
-              shakeOut();
-            }
-            if (t < 2.2) return;
-            potHome();
-            girl.poseName = null;
-            S.stopPlay();
-          }
-        });
-      },
-      0.6
-    );
-  };
-  S.tap(pot, glitter, 'glitter');
   const stepSparks = (dt, now) => {
     let n = 0;
-    const put = (x, y, z, rx, rz, size, col) => {
-      Q.setFromEuler(E3.set(rx, 0, rz));
+    const put = (x, y, z, turn, size, col) => {
+      Q.setFromEuler(E3.set(-Math.PI / 2, 0, turn));
       sparks.setMatrixAt(n, M.compose(new THREE.Vector3(x, y, z), Q, new THREE.Vector3(size, size, size)));
       sparks.setColorAt(n++, COL.set(col));
     };
-    for (let i = flying.length - 1; i >= 0; i--) {
-      const f = flying[i],
-        k = (f.t += dt) / 0.62;
-      if (k >= 1) {
-        if (f.last) print(f.last[0], f.last[1], f.last[0] * 9, 4, f.last[2]);
-        flying.splice(i, 1);
-      } else if (k > 0 && n < 70)
-        put(lerp(f.from[0], f.to[0], k), lerp(f.from[1], 0.06, k * k) + Math.sin(k * Math.PI) * 0.35, lerp(f.from[2], f.to[1], k), k * 9 + i, k * 7, 1, f.col);
-    }
-    // (what lies on the sheet twinkles: one here, one there)
+    if (strewn.length && (quiet -= dt) < 0) settle();
+    // (what lies there twinkles: one here, one there)
     const lies = stage() === 'asked' ? kept.filter(p => p[3] === 4) : [];
     for (let i = 0; i < Math.min(lies.length * 2, 16); i++) {
       const p = lies[i % lies.length],
         beat = now * 0.8 + i * 0.37,
         q = SPARKS[(i * 5 + Math.floor(beat) * 3) % SPARKS.length],
         x = X0 + p[0] * WIDE + q[0] * STAR * 0.8;
-      if (x < edge() - 0.1) put(x, 0.075, Z0 + p[1] * DEEP + q[1] * STAR * 0.8, -Math.PI / 2, beat, 1.5 * Math.sin((beat % 1) * Math.PI), i % 2 ? '#fff6d8' : '#ffe08a');
+      if (x < edge() - 0.1) put(x, 0.075, Z0 + p[1] * DEEP + q[1] * STAR * 0.8, beat, 1.5 * Math.sin((beat % 1) * Math.PI), i % 2 ? '#fff6d8' : '#ffe08a');
+    }
+    for (let i = 0; i < 20; i++) {
+      const beat = now * 0.9 + i * 0.31,
+        at = jar.some(i * 41 + Math.floor(beat) * 17);
+      if (at) put(at[0], at[1] + 0.03, at[2], beat, 1.3 * Math.sin((beat % 1) * Math.PI), i % 2 ? '#fff6d8' : '#ffe08a');
     }
     sparks.count = n;
     sparks.instanceMatrix.needsUpdate = true;
@@ -952,6 +915,8 @@ export function workshop(S, fair) {
         f.v = Math.min(2.6, f.v + dt * 5);
         const d = Math.min(f.v * dt, WIDE - curl);
         curl += d;
+        settle();
+        jar.rolled((x, z) => x > edge() && x < X1 && z > Z0 && z < Z1);
         turnBy(d, thick(curl));
         layRoll(edge(), SZ, 0, thick(curl));
         lies.x = edge();
@@ -1213,8 +1178,8 @@ export function workshop(S, fair) {
     bottle.visible = drop.visible = false;
     bottle.scale.setScalar(1);
     for (const l of loose) l?.clear();
-    flying.length = 0;
-    potHome();
+    strewn = [];
+    jar.clear();
     snap.reset(beyond('paper'));
     dress();
     relay();
@@ -1347,6 +1312,8 @@ export function workshop(S, fair) {
       wetFloor.step(dt, hut.blank());
       inHere = inShop ? inHere + dt : 0;
       snap.step(dt, time, at === 'asked' && inShop && enough() && !snap.cut() && !film, !beyond('paper'), hut.blank());
+      jar.step(dt);
+      shapes5.step(dt);
       stepSparks(dt, time);
 
       /* the horse */
@@ -1380,6 +1347,8 @@ export function workshop(S, fair) {
           dips,
           stamps,
           glitter: kept.filter(p => p[3] === 4).length,
+          foot,
+          grains: jar.state(),
           hearts: kept.filter(p => p[3] === 3).length,
           snap: snap.state(),
           wet: wet?.cols || null,
@@ -1394,7 +1363,7 @@ export function workshop(S, fair) {
         }),
         rollUp,
         jump: snap.jump,
-        shake: glitter,
+        shake: jar.shake,
         toDoor,
         pour
       }

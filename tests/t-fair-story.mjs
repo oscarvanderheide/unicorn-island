@@ -190,9 +190,13 @@ export default async function (t) {
         await t.sleep(1700);
       }
       if (!process.env.PLAIN) {
-        await touch(18.6, 0.6, 18.3);
-        ok(await until(async () => (await work()).glitter > 0, 9), 'glitter');
+        await touch(14.7, 0.6, 18.25);
+        await until(async () => (await work()).grains.lie > 50, 9);
         await free();
+        await touch(15.2, 0, 16);
+        await t.sleep(1300);
+        await touch(18.4, 0, 15.9);
+        ok(await until(async () => (await work()).glitter > 0, 9), 'glitter');
       }
       // PAPER=0..5: her sheet of one of the coloured rolls in the rack (fair-barn.js)
       if (process.env.PAPER) {
