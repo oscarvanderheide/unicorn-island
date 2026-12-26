@@ -213,7 +213,7 @@ export function barn(S, fair) {
 
   /* ---------------- the floor ---------------- */
   const floor = new THREE.Group();
-  floor.add(slab(box(x0 - 0.2, 4.2, x1 + 0.4, 26.4), 0.013, 0.012, paper('#5b3f38'), whiteEdge));
+  floor.add(slab(box(x0 - 0.2, ZB - 0.15, x1 + 0.4, 26.4), 0.013, 0.012, paper('#5b3f38'), whiteEdge));
   for (let x = x0 - 0.2, i = 0; x < x1 + 0.3; x += 0.9, i++)
     floor.add(slab(box(x, ZB - 0.1, Math.min(x + 0.86, x1 + 0.4), 26.3), FLOOR, 0.01, paper(BOARDS[(i * 2 + (i >> 2)) % 3]), paper('#5b3f38')));
   {

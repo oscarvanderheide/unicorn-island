@@ -88,13 +88,13 @@ export default async function (t) {
       await t.sleep(250);
     }
     ok((await js(`__p.toy('prutspakjes')`)).open === 3, 'the three parcels pop open');
-    // (each of the rolls: under a button of the game or not)
+    // (each of the rolls: under a button of the game or not. The lowest on the left is behind the snapper's head: a tap there is a jump)
     for (let k = 0; k < 3; k++)
-      for (let i = 0; i < 4; i++) {
+      for (let i = k ? 0 : 1; i < 4; i++) {
         const s = await screen(18.75 + 0.8 * (i + 0.5), 0.52 + k * 0.86, 9.4);
-        const over = await js(`(e => e && e.tagName !== 'CANVAS' ? e.id || e.className : '')(document.elementFromPoint(${s[0]}, ${s[1]}))`);
+        const over = await js(`(e => e && e.tagName !== 'CANVAS' ? e.id || e.className || e.tagName : '')(document.elementFromPoint(${s[0]}, ${s[1]}))`);
         if (!over && s[1] > 0 && s[0] < W) await t.click(s[0], s[1]);
-        console.log('     roll', k, i, s.map(Math.round).join(','), over || ((await js(`__p.toy('prutspakjes')`)).last === k * 4 + i ? 'answers' : 'NO ANSWER'));
+        console.log('     roll', k, i, s.map(Math.round).join(','), over || ((await js(`__p.toy('prutspakjes')`)).last === k * 4 + i ? 'answers' : 'NO ANSWER ' + (await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`))));
       }
     await t.sleep(250);
     await shot('barn-open');
