@@ -609,6 +609,10 @@ folding cake, the parrot's drums, the party train, the merry-go-round.
 | `parrot-giggle` | a parrot doing a child's giggle: nearly right, a little croaky at the end | 0.9 | 2 | N | the joke in the jungle |
 | `parrot-peck` | a beak on brass; on wood. A file each | 0.2 | 2 | S | he sits on the bell |
 | `snake-knot` | a small snake ties itself in a bow and slides loose: a dry soft slither, a tiny "pt" | 1.2 | 2 | S | the snake |
+| `vine-slip` | a thick flowering vine slips out of a knot: a creak, a tug, then a long soft rustle as it falls | 2.2 | 2 | S | three times, before the great doors |
+| `vine-strain` | heavy doors pull at vines that hold: wood and fibres creak, and fall back | 1.1 | 1 | S | the first ring of the bell |
+| `leaf-bounce` | a small person bounces on a huge thick leaf: a soft rubbery flop | 0.4 | 3 | N | the round leaves |
+| `coat-change` | a chameleon changes colour: a tiny soft pop with a shimmer | 0.6 | 2 | N | the chameleon |
 | `lion-yawn` | a small lion yawns, enormous and lazy | 1.4 | 1 | N | the lion, first tap |
 | `lion-mew` | a big breath in, and then only "mew" | 1.3 | 1 | N | the lion, second tap |
 | `lion-roar` | at last a real roar, warm and round, leaves shake, and he is surprised himself | 1.8 | 1 | B | the lion, third tap |

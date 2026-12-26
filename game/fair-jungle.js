@@ -84,6 +84,17 @@ const bitten = (g, x, y, a, k, col, rib) => {
     for (const u of [22, 46])
       line(g, rib, 1.6, [far([x, y], a, u * k), far(far([x, y], a, (u + 14) * k), a + (s * Math.PI) / 2, 24 * k)]);
 };
+// the same drawing with `by` more card left and right: whatever reaches past the edge of its card is sliced off there, straight down
+export const wider = (D, by) => ({
+  ...D,
+  w: D.w + 2 * by,
+  draw(g, f) {
+    g.save();
+    g.translate(by, 0);
+    D.draw(g, f);
+    g.restore();
+  }
+});
 const bush = (c1, c2, rib, bloom) => ({
   w: 260,
   h: 170,
@@ -138,11 +149,14 @@ const curtain = {
     piece(
       g,
       '#7da98a',
-      P([
-        [30, 436],
-        [30, 200],
-        [490, 200],
-        [490, 436]
+      SM([
+        [70, 446],
+        [34, 330],
+        [80, 214],
+        [260, 190],
+        [440, 214],
+        [486, 330],
+        [450, 446]
       ]),
       0
     );
@@ -192,6 +206,22 @@ const trunkPic = {
       ]);
   }
 };
+// the crown of a high tree: leaves all the way round, so it is whole from below and from the air too
+const treetop = (c1, c2, rib) => ({
+  w: 420,
+  h: 330,
+  draw(g) {
+    piece(g, c2, E(210, 170, 120, 88), 0);
+    for (let i = 0; i < 13; i++) {
+      const a = (i / 13) * Math.PI * 2 + 0.2;
+      bitten(g, 210 + Math.sin(a) * 74, 170 - Math.cos(a) * 44, a, 1 + 0.08 * (i % 2), i % 3 ? c2 : c1, rib);
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 - 0.25;
+      bitten(g, 210 + Math.sin(a) * 18, 168 - Math.cos(a) * 10, a, 0.98 + 0.06 * (i % 2), i % 2 ? c1 : c2, rib);
+    }
+  }
+});
 // what hangs down out of the tree tops, over the top of the picture
 const canopy = (c1, c2, rib) => ({
   w: 520,
@@ -353,7 +383,8 @@ const PERCH = [
   ];
 
 export function jungle(S, fair) {
-  const { girl, sfx, root } = S;
+  const { girl, sfx, root } = S,
+    PERCHES = [...PERCH];
   // the path, from the landing in slow bends to the leaves, and on under them to the doors
   const WAY = [
     [-24.6, 36.2],
@@ -407,44 +438,55 @@ export function jungle(S, fair) {
   wood.userData.live = true;
   root.add(wood);
   const KINDS = {
-    curtain: [curtain, 1.5],
+    curtain: [wider(curtain, 48), 1.5],
     trunk: [trunkPic, 3],
     bush: [bush('#5a9764', '#4b8456', '#3f7049'), 4],
     bloom: [bush('#649f69', '#548d5c', '#46774f', '#e8a7b4'), 4],
-    fan: [fan('#5f9c68', '#4e8759', '#417350'), 4],
-    dark: [fan('#4b8159', '#40714e', '#356143'), 3],
+    fan: [wider(fan('#5f9c68', '#4e8759', '#417350'), 24), 4],
+    dark: [wider(fan('#4b8159', '#40714e', '#356143'), 24), 3],
+    treetop: [treetop('#5a9764', '#4b8456', '#3f7049'), 4],
     stump: [stumpPic, 4],
     tuft: [tuft('#75ab70', '#639a63', '#528653'), 3],
-    canopy: [canopy('#4b8159', '#3d6d4a', '#335c3f'), 3]
+    canopy: [wider(canopy('#4b8159', '#3d6d4a', '#335c3f'), 46), 3]
   };
   /* `tall`: the trunks and the tree tops, and before the wall and the doors a wood as high as the picture: nothing shows of them from the
      path. While somebody rides over the wall all this is down, or it stands before that camera (fair-doors.js) */
   const tall = new THREE.Group();
   tall.userData.live = true;
+  // `hang`: what hangs down out of the tree tops. When the wood sinks this goes up and out of the picture instead, or its cut-off upper end came by
+  const hang = new THREE.Group();
+  hang.userData.live = true;
+  tall.add(hang);
   // `hedge`: what grows against the wall
   const hedge = new THREE.Group();
   hedge.userData.live = true;
-  const plant = ([kind, x, z, h, flip, y = 0], into = { trunk: tall, canopy: tall, curtain: hedge }[kind] || wood) => {
+  // Two cards at the same depth that overlap in the picture flicker: which of them is in front changes from frame to frame. So whatever is
+  // planted over another at (almost) its own depth comes a little forward, until it is clear of all of them
+  const GAP = 0.03,
+    stood = [],
+    clear = (m, x, y, z) => {
+      const { width: w, height: h } = m.geometry.parameters,
+        over = q => Math.abs(q.x - x) < (q.w + w) / 2 && q.y < y + h && y < q.y + q.h && Math.abs(q.z - z) < GAP - 1e-6;
+      while (stood.some(over)) z += GAP;
+      stood.push({ x, y, z, w, h });
+      return z;
+    };
+  const plant = ([kind, x, z, h, flip, y = 0], into = { trunk: tall, canopy: hang, curtain: hedge }[kind] || wood) => {
     const [D, border] = KINDS[kind],
       m = picture('fair-' + kind, D, h, border);
-    m.position.set(x, y, z);
+    m.position.set(x, y, clear(m, x, y, z));
     if (flip) m.rotation.y = Math.PI;
     into.add(m);
-    // (a trunk ends in a crown of leaves, far above the picture; only from the air is it seen)
-    if (kind === 'trunk')
-      for (const [dx, dy, size, turn] of [
-        [-0.7, -1.3, 2.3, 0],
-        [0.75, -1.2, 2.2, 1],
-        [0, -0.6, 2.4, 0]
-      ]) {
-        const [L, edge] = KINDS.bush,
-          c = picture('fair-bush', L, size, edge);
-        c.position.set(x + dx, h + dy, z + 0.05 + (dx ? 0 : 0.05));
-        if (turn) c.rotation.y = Math.PI;
-        c.castShadow = false;
-        c.userData.walkIn = true;
-        into.add(c);
-      }
+    // (a trunk ends in a crown of leaves, far above the picture; it is seen from the air, and as the wood sinks)
+    if (kind === 'trunk') {
+      const [L, edge] = KINDS.treetop,
+        c = picture('fair-boomkroon', L, 3.3, edge);
+      c.position.set(x, h - 1.5, clear(c, x, h - 1.5, z + 0.05));
+      if (flip) c.rotation.y = Math.PI;
+      c.castShadow = false;
+      c.userData.walkIn = true;
+      into.add(c);
+    }
   };
   // a thicket's edge, shoulder to shoulder from x0 to x1 (nobody can go in behind it: THICK, below)
   const R = rng(8231),
@@ -521,8 +563,9 @@ export function jungle(S, fair) {
     ['tuft', -8.4, 40.6, 0.55],
     // leaves out of the tree tops
     ['canopy', -29.2, 35.0, 1.6, 0, 2.7],
-    ['canopy', -25.2, 35.6, 1.5, 1, 2.85],
-    ['canopy', -21.2, 36.4, 1.7, 0, 2.6],
+    // (behind the three round leaves: she bounces up before it)
+    ['canopy', -25.2, 34.5, 1.5, 1, 2.85],
+    ['canopy', -20.3, 36.4, 1.7, 0, 2.6],
     ['canopy', -17.2, 36.4, 1.6, 1, 2.6],
     ['canopy', -13.0, 34.4, 1.5, 0, 2.85],
     ['canopy', -9.2, 34.0, 1.4, 1, 3.0]
@@ -549,7 +592,10 @@ export function jungle(S, fair) {
         parent.add(g);
         return g;
       });
-      return { is, t, w };
+      const h = new THREE.Group();
+      h.userData.live = true;
+      hang.add(h);
+      return { is, t, w, h };
     });
   const EAST = [
     [
@@ -602,7 +648,8 @@ export function jungle(S, fair) {
     ]
   ];
   EAST.forEach((list, i) => {
-    for (const p of list) plant(p, ['trunk', 'canopy', 'curtain'].includes(p[0]) ? ways[i].t : ways[i].w);
+    for (const p of list)
+      plant(p, p[0] === 'canopy' ? ways[i].h : ['trunk', 'curtain'].includes(p[0]) ? ways[i].t : ways[i].w);
   });
   for (const [i, side] of [
     [0, 1],
@@ -611,25 +658,27 @@ export function jungle(S, fair) {
   ]) {
     const [x, z, y] = PERCH[i],
       m = picture('fair-tak', branchPic, 0.44, 3, 2);
-    m.position.set(x - side * 0.3, y - 0.27, z - 0.06);
+    m.position.set(x - side * 0.3, y - 0.27, clear(m, x - side * 0.3, y - 0.27, z - 0.06));
     if (side < 0) m.rotation.y = Math.PI;
     (i === 2 ? ways[0].t : tall).add(m);
   }
   for (const q of ways) {
     S.glue(q.t);
     S.glue(q.w);
+    S.glue(q.h);
   }
+  S.glue(hang);
   S.glue(tall);
   S.glue(hedge);
   wood.add(tall, hedge);
   S.glue(wood);
   // `stage()`: is the theatre there
-  fair.parts.jungle = { wood, tall, hedge, stage };
+  fair.parts.jungle = { wood, tall, hang, hedge, stage };
   // lianas, which sway a little: their foot in the air, nothing to bump into
   const lianas = [
     [-26.9, 34.6, 2.6, 4.6],
     [-23.2, 34.8, 3.0, 4.6],
-    [-20.4, 36.0, 2.9, 4.6],
+    [-19.2, 36.0, 2.9, 4.6],
     [-16.9, 35.8, 3.1, 4.6],
     [-8.0, 32.4, 2.4, 4.6],
     [3.2, 34.0, 2.7, 4.6]
@@ -637,11 +686,11 @@ export function jungle(S, fair) {
     const g = new THREE.Group(),
       m = picture('fair-liaan', lianaPic, h, 3, 1.4);
     m.position.y = -h;
-    g.position.set(x, y, z);
+    g.position.set(x, y, clear(m, x, y - h, z));
     g.userData.live = g.userData.walkIn = m.userData.walkIn = true;
     if (i % 2) m.rotation.y = Math.PI;
     g.add(m);
-    (x > 1 ? ways[0].t : tall).add(g);
+    (x > 1 ? ways[0].h : hang).add(g);
     return g;
   });
   // where the light comes through the leaves: a pale beam, and a pool of it on the ground
@@ -735,6 +784,7 @@ export function jungle(S, fair) {
   curtainOf.userData.live = true;
   tall.add(curtainOf);
   // each [x, z, height, which green, how it leans]: from the middle outwards, those in front last
+  // (each a little before the one it was listed after: two at one depth would flicker where they overlap)
   const leaves = [
     [-3.9, 31.45, 6.0, 2, 0.05],
     [-2.0, 31.45, 6.0, 2, -0.04],
@@ -750,7 +800,7 @@ export function jungle(S, fair) {
     [-5.9, 32.0, 5.5, 0, 0.16],
     [-0.2, 32.0, 4.7, 0, -0.17]
   ]
-    .map(([x, z, h, c, lean]) => ({ x, z, lean, m: picture('fair-reuzenblad' + c, bigLeaf(...GREENS[c]), h, 2) }))
+    .map(([x, z, h, c, lean], i) => ({ x, z: z + i * 0.012, lean, m: picture('fair-reuzenblad' + c, bigLeaf(...GREENS[c]), h, 2) }))
     .concat(
       [
         [-4.9, 32.2, 1.25],
@@ -761,7 +811,7 @@ export function jungle(S, fair) {
         [0.4, 32.3, 1.1]
       ].map(([x, z, h], i) => ({
         x,
-        z,
+        z: z + i * 0.012,
         lean: 0,
         m: picture(i % 2 ? 'fair-bush' : 'fair-bloom', KINDS[i % 2 ? 'bush' : 'bloom'][0], h, 4)
       }))
@@ -853,12 +903,12 @@ export function jungle(S, fair) {
   };
   let lent = false;
   const look = () => (parrot.face = girl.x < parrot.x ? -1 : 1);
-  place(PERCH[0]);
+  place(PERCHES[0]);
   const fly = to => {
     if (from || to === on) return;
-    const [ax, az, ay] = PERCH[on],
-      [cx, cz, cy] = PERCH[to];
-    from = PERCH[on];
+    const [ax, az, ay] = PERCHES[on],
+      [cx, cz, cy] = PERCHES[to];
+    from = PERCHES[on];
     on = to;
     t = 0;
     talk = -1;
@@ -883,7 +933,7 @@ export function jungle(S, fair) {
     if (Math.hypot(girl.x - parrot.x, girl.z - parrot.z) > 4.5) {
       hid = false;
       by = -1;
-      place(PERCH[on]);
+      place(PERCHES[on]);
       return;
     }
     meet = 0;
@@ -912,11 +962,14 @@ export function jungle(S, fair) {
                     : 2;
     if (parrot.frame !== f) parrot.setFrame(f);
   };
+  // (more places to sit: by each of the three vines, fair-vines.js)
+  const EXTRA = {};
   // a tap on him is always the way on: to him, and he flies ahead; at the bell it rings
   parrot.onTap = () => {
     if (S.playing() || from || hid) return;
     call();
     if (fair.at() !== 'jungle') return;
+    if (on > 3) return void fair.parts.vines?.go();
     if (on === 3) return void fair.parts.bell?.ring();
     if (on === 2) return void openUp();
     const [x, z] = S.at(STAND[on]);
@@ -927,9 +980,19 @@ export function jungle(S, fair) {
     /** he is somewhere else for a while, at the party (fair-keepers.js); false: back where he sat */
     lend: is => {
       lent = is;
-      if (!is) place(PERCH[on]);
+      if (!is) place(PERCHES[on]);
     },
     to: fly,
+    /** one more place for him, `side` 1: on a branch of the tree to the left of it, -1: to the right, 0: he sits on what is there */
+    spot: (name, [x, z, y], side = 0) => {
+      EXTRA[name] = PERCHES.push([x, z, y]) - 1;
+      if (!side) return;
+      const m = picture('fair-tak', branchPic, 0.44, 3, 2);
+      m.position.set(x - side * 0.3, y - 0.27, z - 0.06);
+      if (side < 0) m.rotation.y = Math.PI;
+      tall.add(m);
+    },
+    index: name => EXTRA[name],
     at: () => (from ? -1 : on),
     call,
     // (he bends down and pecks at the bell he sits on)
@@ -1188,7 +1251,7 @@ export function jungle(S, fair) {
       // the leaves: apart for good once she has pushed them, and for whoever is behind them already
       const open = leavesOpen(),
         there = stage();
-      for (const q of ways) q.t.visible = q.w.visible = q.is === there;
+      for (const q of ways) q.t.visible = q.w.visible = q.h.visible = q.is === there;
       for (const { is, w, hx, hz } of EDGES) {
         w[2] = is === there ? hx : -9;
         w[3] = is === there ? hz : -9;
@@ -1229,7 +1292,7 @@ export function jungle(S, fair) {
           hid = !met;
           meet = talk = pecks = -1;
           mood = 0;
-          place(PERCH[on]);
+          place(PERCHES[on]);
         }
         step0 = now;
       }
@@ -1248,7 +1311,7 @@ export function jungle(S, fair) {
         hid = k >= 1;
         if (k >= 1) {
           by = -1;
-          place(PERCH[on]);
+          place(PERCHES[on]);
         }
       }
       if (landed && here && !S.playing()) {
@@ -1259,14 +1322,14 @@ export function jungle(S, fair) {
         t += dt / long;
         const k = Math.min(1, t),
           e = k * k * (3 - 2 * k),
-          to = PERCH[on];
+          to = PERCHES[on];
         place([0, 1, 2].map(i => from[i] + (to[i] - from[i]) * e + (i === 2 ? Math.sin(k * Math.PI) * 0.7 : 0)));
         parrot.face = to[0] < from[0] ? -1 : 1;
         if (k >= 1) {
           from = null;
           look();
           // (there he is: he looks back and calls)
-          if (here && now === 'jungle' && on < 3) call();
+          if (here && now === 'jungle' && on !== 3) call();
         }
       }
       if (talk >= 0 && (talk += dt) > 1.3) talk = -1;
@@ -1277,7 +1340,7 @@ export function jungle(S, fair) {
         parrot.lean = Math.max(0, Math.sin(pecks * 14)) * -0.5 * parrot.face;
         if (pecks > 0.9) {
           pecks = -1;
-          place(PERCH[on]);
+          place(PERCHES[on]);
           parrot.lean = 0;
         }
       }
@@ -1318,7 +1381,7 @@ export function jungle(S, fair) {
           // (only a call from far, and there he goes: that way)
           sfx.parrot ? sfx.parrot() : sfx.peep();
           passBy();
-        } else if (on < 3) {
+        } else if (on !== 3) {
           look();
           call();
           if (on === 2) {
