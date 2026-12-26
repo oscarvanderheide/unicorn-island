@@ -542,9 +542,37 @@ export function keepers(S, fair, { rope, pop, guest }) {
     }
   };
 
-  let first = true;
+  let first = true,
+    march = false;
   return {
     hurray,
+    /** the cart in the parade (fair-parade.js): lent for as long as it marches, and then it rolls home by itself */
+    cart: {
+      f: p,
+      free: () => !tour && !act && !M.on && !party && !lion.f,
+      march(is) {
+        march = is;
+        if (!is) {
+          // (home round the west side or the east side of the middle, whichever it stands at)
+          const [x, z] = [p.x - ox, p.z - oz];
+          tour = { s: { way: z > 18 ? [[x < -3 ? -6.7 : 0.2, 17.2]] : [] }, i: z > 18 ? 0 : -1, back: true, t: 0 };
+          next = 30;
+        }
+      },
+      to(x, z, dt) {
+        const d = Math.hypot(x - p.x, z - p.z);
+        if (d < 0.05) return (show(p, 0), true);
+        const v = Math.min(d, 1.9 * dt);
+        if (Math.abs(x - p.x) > 0.2) p.face = Math.sign(x - p.x);
+        p.x += ((x - p.x) / d) * v;
+        p.z += ((z - p.z) / d) * v;
+        roll += v;
+        show(p, 1 + (Math.floor(roll / 0.32) % 2));
+        return false;
+      },
+      pose: n => !act && show(p, 1 + n),
+      pop: () => !act && burst(4, 3.2)
+    },
     step(dt) {
       const white = fair.white();
       for (const q of [P, L, M])
@@ -569,10 +597,11 @@ export function keepers(S, fair, { rope, pop, guest }) {
           act = null;
           p.lean = 0;
         }
-      } else if (party) show(p, 0);
+      } else if (march) next = 30;
+      else if (party) show(p, 0);
       else if (!film) work(dt);
       if (party) show(m, act ? 4 : 0);
-      else if (!film) mole(dt);
+      else if (!film && !march) mole(dt);
       hang(dt);
       place();
     },
