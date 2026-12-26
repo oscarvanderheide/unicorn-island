@@ -1038,6 +1038,20 @@ export function castleCliff(S, ferry) {
       return best;
     };
   const G = { on: false, x: 0, y: 0, z: 0, wait: 0, call: 0, gone: false };
+  // (a tap on him ashore: after him! At sea it steers that way by itself)
+  bird.onTap = () => {
+    if (ph) {
+      tapped = true;
+      return;
+    }
+    if (!G.on || S.playing()) return;
+    const [x, z] = onWay(along(girl.x, girl.z).s + 6);
+    G.wait = 0;
+    G.call = 0;
+    bird.hopV = 1.2;
+    sfx.flutter();
+    S.walkThen(x, z, () => {}, 0.6);
+  };
   const guide = (dt, s) => {
     const free = !!gear.fair && !!gear.sawMama && !gear.wings && !gear.wingTry && gear.feathers.includes('papegaai') && gear.feathers.length === 1;
     if (!free) G.gone = false;
