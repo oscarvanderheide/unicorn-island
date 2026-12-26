@@ -9,7 +9,7 @@ export default async function (t) {
   for (const p of (process.env.PART || 'pet,horn,toy').split(',')) {
     await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&set=strand`); await t.sleep(1500);
     if (p === 'pet') {
-      await put(-8.6, 5.2); await t.click(...(await t.ev(`__p.point(${63.65 - 7.5}, -0.15, ${33.53 + 4.7})`)));
+      await put(1.2, 4.3); await t.click(...(await t.ev(`__p.point(${63.65 + 2.3}, -0.15, ${33.53 + 3.9})`)));
       ok(await until(`__p.toy('schildkrab').mode === 'ride' && !__p.toy('schildpad').mode`), 'the captain rides');
       await t.ev(`__p.onHead('schildpad')`); await t.sleep(400); await t.shot('tmp-shots/pet-1.png'); await t.sleep(1500); await t.shot('tmp-shots/pet-2.png'); console.log('on her head', JSON.stringify(await T()));
       await t.ev(`__p.walkTo(${W(-10.5, 5.0)})`); await t.sleep(2500);
