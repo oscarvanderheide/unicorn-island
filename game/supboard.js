@@ -1,24 +1,25 @@
-// The paddle board in the lagoon. It lies ready off the sand by the diving jetty, its paddle on the deck. A tap: she swims there,
-// climbs on (it rocks) and stands up with the paddle; her baby unicorn hops onto the nose. Then she paddles as she walks: a tap
-// on the water and she goes there, a finger held down or the stick steers. A tap on the sand or a jetty: she paddles to the shore,
-// steps off and walks on to it. A tap on the water right beside the board: she hops in there.
-//   a tap on her or the board   it wobbles, and she holds the paddle out like a tightrope walker. Again before it lies still: over she
-//                               goes, splash, and the baby looks where she went and jumps in after her
+// The paddle board in the lagoon. It lies ready off the sand by the diving jetty, with nothing on it: no oar (she is looking for one, a
+// whole story long). A tap: she swims there, flops onto it on her belly (it rocks), and her baby unicorn hops onto the nose. Then she
+// paddles with her two hands, one after the other, her feet waving behind her: a tap on the water and she goes there, a finger held
+// down or the stick steers. A tap on the sand or a jetty: she paddles to the shore, hops off and walks on to it. A tap on the water
+// right beside the board: she hops in there.
+//   a tap on her or the board   it wobbles, and she holds on tight. Again before it lies still: over she goes, splash, and the baby
+//                               looks where she went and jumps in after her
 // It is a small real thing: every pull shoots it on and it glides until the next, it rocks as it starts and stops, and it
 // goes round whatever stands or swims in the bay. Left alone it stays where it is, and drifts back once she is far off.
-import { THREE, paper, slab, card, circlePts, whiteEdge, lerp, clamp, LATER } from './kit.js';
-import { KID, SKINS, lookOf, SUPS, SUP_STROKE, SUP_REST, SUP_TIP, kidPoints } from './kids.js';
+import { THREE, paper, slab, circlePts, whiteEdge, lerp, clamp, LATER } from './kit.js';
+import { KID, SUPS, SUP_STROKE, SUP_REST, SUP_TIP, armColours } from './kids.js';
 import { babyPose } from './figures.js';
 
-const HALF = 1.45, // half its length
-  WIDE = 0.37, // half its width
-  DECK = 0.1, // its top above the water
-  HER = -0.42, // where she stands on it, and where the baby does
-  BABY = 0.72,
+const HALF = 1.2, // half its length
+  WIDE = 0.27, // half its width
+  DECK = 0.08, // its top above the water
+  HER = -0.24, // where her shoulders are on it, and where the baby stands
+  BABY = 0.68,
   SLANT = 0.75, // (how far its nose turns towards us or away: further, and the baby stood before her)
   TURN = 2.1,
   HOLD = 0.115, // how long each drawing of a pull is held
-  PULL = 3.4, // how hard a pull shoots it on
+  PULL = 2.9, // how hard a pull shoots it on
   ROCK = 4.2, // how fast it rocks by itself (radians a second)
   CALM = 0.13,
   TAP = 1.1, // what a tap on her does to it
@@ -63,83 +64,30 @@ export function supBoard(S, o) {
   lay(shape(HALF - 0.42, HALF - 0.02, 0.94), DECK + 0.008, 0.008, '#e8836b');
   lay(shape(HALF - 0.56, HALF - 0.49, 0.94, 2), DECK + 0.008, 0.008, '#fbf5ea');
   lay(shape(-HALF + 0.02, -HALF + 0.22, 0.92), DECK + 0.008, 0.008, '#e8836b');
-  lay(shape(HER - 0.5, HER + 0.62, 0.74, 8), DECK + 0.01, 0.01, '#5aa9b8');
+  lay(shape(-0.88, 0.2, 0.74, 8), DECK + 0.01, 0.01, '#5aa9b8');
   S.glue(g);
-  /* ---------------- the paddle: its handle's top at 0, the blade down. `len`: how far down the blade's end is ---------------- */
-  const pad = new THREE.Group(),
-    BLADE = 0.34;
-  pad.userData.live = true;
-  pad.userData.walkIn = true;
-  S.root.add(pad);
-  const shaft = card(
-      [
-        [-0.019, 0.03],
-        [0.019, 0.03],
-        [0.017, -1],
-        [-0.017, -1]
-      ],
-      0.03,
-      paper('#c79a66'),
-      paper('#a97f52')
+  /* ---------------- her near arm, over the edge and down into the water: a card of its own, as long as it has to be ---------------- */
+  const pill = (r0, r1, len) => {
+      const n = 9,
+        pts = [];
+      for (let i = 0; i <= n; i++) pts.push([Math.cos((i / n) * Math.PI) * r0, Math.sin((i / n) * Math.PI) * r0]);
+      for (let i = 0; i <= n; i++)
+        pts.push([-Math.cos((i / n) * Math.PI) * r1, -len - Math.sin((i / n) * Math.PI) * r1]);
+      return new THREE.ShapeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(...q))));
+    },
+    LONG = 0.3, // (as it is cut)
+    arm = new THREE.Group(),
+    rim = new THREE.Mesh(pill(0.046, 0.053, LONG), paper('#ddd3bf')),
+    skin = new THREE.Mesh(pill(0.033, 0.04, LONG)),
+    hand = new THREE.Mesh(
+      new THREE.ShapeGeometry(new THREE.Shape(circlePts(0.04, 5, 14).map(q => new THREE.Vector2(...q))))
     ),
-    knob = card(
-      [
-        [-0.07, 0],
-        [0.07, 0],
-        [0.06, 0.05],
-        [-0.06, 0.05]
-      ],
-      0.04,
-      paper('#e8836b'),
-      whiteEdge
-    ),
-    blade = new THREE.Group();
-  blade.add(
-    card(
-      [
-        [-0.022, 0.06],
-        [0.022, 0.06],
-        [0.075, -0.05],
-        [0.1, -0.17],
-        [0.085, -0.28],
-        [0.04, -BLADE],
-        [-0.04, -BLADE],
-        [-0.085, -0.28],
-        [-0.1, -0.17],
-        [-0.075, -0.05]
-      ],
-      0.026,
-      paper('#e8836b'),
-      whiteEdge
-    )
-  );
-  const band = card(
-    [
-      [-0.096, -0.13],
-      [0.096, -0.13],
-      [0.1, -0.18],
-      [-0.1, -0.18]
-    ],
-    0.034,
-    paper('#fbf5ea'),
-    whiteEdge
-  );
-  blade.add(band);
-  pad.add(shaft, knob, blade);
-  const long = len => {
-    shaft.scale.y = len - BLADE;
-    blade.position.y = -(len - BLADE);
-  };
-  // her two hands lie over the shaft: a round of card each, in her own skin
-  const hands = [0, 1].map(() => {
-    const m = new THREE.Mesh(
-      new THREE.ShapeGeometry(new THREE.Shape(circlePts(0.043, 5, 14).map(p => new THREE.Vector2(...p))))
-    );
-    m.userData.live = true;
-    m.visible = false;
-    S.root.add(m);
-    return m;
-  });
+    cuff = new THREE.Mesh(pill(0.044, 0.042, 0.075));
+  [rim, skin, cuff, hand].forEach((m, i) => (m.position.z = i * 0.008));
+  arm.add(rim, skin, cuff, hand);
+  arm.userData.live = arm.userData.walkIn = true;
+  arm.visible = false;
+  S.root.add(arm);
 
   let x = o.x,
     z = o.z,
@@ -162,7 +110,6 @@ export function supBoard(S, o) {
     alone = 0,
     rides = 0,
     falls = 0,
-    len = 1,
     from = null,
     to = null,
     ufrom = null,
@@ -171,8 +118,6 @@ export function supBoard(S, o) {
     then = null, // (what she does once she is off: after this frame, for the stage forgets where she was going)
     pose = null, // (the baby's drawing)
     primed = null,
-    held = 0, // (how far the paddle is from the deck into her hands)
-    drop = null,
     near = [];
   const fx = () => Math.cos(a),
     fz = () => -Math.sin(a),
@@ -199,8 +144,8 @@ export function supBoard(S, o) {
     return d;
   };
   const baby = () => !uni.away && uni.g.visible && uni.H < 1.3;
-  const solids = [-1.1, -0.55, 0, 0.55, 1.1].map(s => {
-    const q = S.solid({ x: x + fx() * s, z: z + fz() * s, r: 0.27, of: ['girl', 'unicorn'] });
+  const solids = [-0.95, -0.48, 0, 0.48, 0.95].map(s => {
+    const q = S.solid({ x: x + fx() * s, z: z + fz() * s, r: 0.24, of: ['girl', 'unicorn'] });
     q.s = s;
     return q;
   });
@@ -212,14 +157,45 @@ export function supBoard(S, o) {
     else act?.(...b);
   };
 
+  /** her card laid down: her shoulders at (px, py, pz) of the world, leaning `lean` (a quarter turn: flat), along the board */
+  const lay2 = ([px, py, pz], lean, along = true) => {
+    const k = KID[girl.kid],
+      up = ((girl.h - k.neck - 12) / girl.h) * girl.H,
+      // (turned along with the board only a little: further, and she was dark, with her face away from the light)
+      yaw = along && !behind() ? clamp((fx() >= 0 ? a : a - Math.PI) * 0.35, -0.25, 0.25) : null,
+      out = Math.sin(lean) * up;
+    girl.yaw = yaw;
+    girl.lean = lean;
+    girl.x = px + out * Math.cos(yaw || 0);
+    girl.z = pz - out * Math.sin(yaw || 0);
+    girl.lift = Math.max(0.001, py - Math.cos(lean) * up - girl.y);
+  };
+  /** its nose points away from us: then we see her from behind */
+  const behind = () => Math.abs(fx()) < 0.7;
+  /** where her shoulders are as she lies on it (a hand's breadth to our side, so that her near hand reaches the water) */
+  const bed = () => {
+    const [wx, wz] = at(HER, 0.05);
+    return [wx, deckAt(HER) + (girl.H / girl.h) * 21, wz];
+  };
   const stand = () => {
-    const [wx, wz] = at(HER);
-    girl.x = wx;
-    girl.z = wz;
-    girl.lift = Math.max(0.001, deckAt(HER) - girl.y);
-    girl.lean = tilt;
-    girl.view = 'side';
     girl.face = fx() >= 0 ? 1 : -1;
+    const view = behind() ? 'back' : 'side';
+    if (girl.view !== view) {
+      // (drawn at once, not at the next stop-motion tick: her card lies down or stands up with it)
+      girl.view = view;
+      girl.poseName = 'sup';
+      girl.setFrame(girl.stroke || 0, view);
+      girl.mesh.scale.x = view === 'side' ? girl.face : 1;
+    }
+    if (behind()) {
+      // (upright, her drawing is a short one: she lies away from us)
+      const [wx, wz] = at(HER - 0.2);
+      girl.yaw = null;
+      girl.x = wx;
+      girl.z = wz;
+      girl.lift = Math.max(0.001, deckAt(HER) - 0.1 - girl.y);
+      girl.lean = tilt * 0.5;
+    } else lay2(bed(), -girl.face * (Math.PI / 2 - pitch() + fz() * 0.28));
   };
   const sitBaby = () => {
     if (!aboard) return;
@@ -252,13 +228,8 @@ export function supBoard(S, o) {
     ufrom = aboard ? [uni.x, uni.z, uni.y + uni.lift] : null;
     uto = beside(BABY + 0.5, n);
     spin += girl.face * 0.7;
-    lay2();
+    girl.yaw = null;
     sfx.hop();
-  };
-  /** the paddle out of her hands, onto the deck in a bow */
-  const lay2 = () => {
-    if (held > 0) drop = { p: pad.position.clone(), q: pad.quaternion.clone(), t: 0 };
-    held = 0;
   };
   const poke = () => {
     poked = 1.5;
@@ -275,13 +246,12 @@ export function supBoard(S, o) {
     ph = -1;
     falls++;
     poked = shaky = 0;
-    from = [girl.x, girl.z, girl.y + girl.lift, tilt];
+    from = [...bed(), girl.lean || 0];
     const s = -Math.sign(tilt) || 1,
       p = beside(HER, 1);
     to = [p[0] + s * 0.3, p[1]];
     ufrom = aboard ? [uni.x, uni.z, uni.y + uni.lift] : null;
     uto = beside(BABY + 0.5, 1);
-    lay2();
     sfx.whoosh();
   };
 
@@ -302,10 +272,11 @@ export function supBoard(S, o) {
         dz = (ax * (cy - c[1]) - (cx - c[0]) * ay) / det,
         s = dx * fx() + dz * fz(),
         d = gap(x + ox + dx, z + oz + dz);
-      // (on her: her drawing stands well above the deck)
-      const h = S.onScreen(girl.x, girl.y + girl.lift + girl.H * 0.5, girl.z),
+      // (on her: her drawing is higher than the deck)
+      const w = at(HER),
+        h = S.onScreen(w[0], deckAt(HER) + 0.2, w[1]),
         u = Math.abs(ax);
-      if (Math.abs(cx - h[0]) < u * 0.32 && Math.abs(cy - h[1]) < u * girl.H * 0.55) return (poke(), true);
+      if (Math.abs(cx - h[0]) < u * 0.42 && Math.abs(cy - h[1]) < u * 0.34) return (poke(), true);
       if (aboard) {
         const b = S.onScreen(uni.x, uni.y + uni.lift + uni.H * 0.5, uni.z);
         if (Math.abs(cx - b[0]) < u * 0.42 && Math.abs(cy - b[1]) < u * 0.45) {
@@ -330,14 +301,18 @@ export function supBoard(S, o) {
       toy.look = [x + ox, z + oz];
       rock(dt);
       if (mode === 'on') {
-        // up out of the water onto the deck; it rocks under her, and the baby comes after
-        const k = Math.min(1, t / 0.55),
-          [wx, wz] = at(HER);
+        // up out of the water and flop, on her belly; it rocks under her, and the baby comes after
+        const k = Math.min(1, t / 0.6),
+          b = bed(),
+          over = ease(clamp((k - 0.3) / 0.7, 0, 1));
         girl.view = 'side';
         girl.face = fx() >= 0 ? 1 : -1;
-        girl.x = lerp(from[0], wx, k);
-        girl.z = lerp(from[1], wz, k);
-        girl.lift = Math.max(0.001, lerp(0, deckAt(HER) - girl.y, k) + Math.sin(k * Math.PI) * 0.4);
+        girl.poseName = k < 0.35 ? 'up' : 'sup';
+        girl.stroke = SUP_TIP[0];
+        lay2(
+          [lerp(from[0], b[0], k), lerp(from[2], b[1], k) + Math.sin(k * Math.PI) * 0.42, lerp(from[1], b[2], k)],
+          -girl.face * over * (Math.PI / 2)
+        );
         if (k >= 1 && was < 1) {
           spin -= girl.face * 0.95;
           poked = 0.8;
@@ -414,19 +389,34 @@ export function supBoard(S, o) {
         k = Math.min(1, t / T);
       glideOn(dt);
       if (k < 1) {
-        girl.poseName = mode === 'fall' ? 'whee' : 'up';
         girl.view = 'side';
-        girl.x = lerp(from[0], to[0], k);
-        girl.z = lerp(from[1], to[1], k);
-        girl.lift = Math.max(
-          0.001,
-          lerp(from[2] - girl.y, 0, k * k) + Math.sin(k * Math.PI) * (mode === 'fall' ? 0.42 : 0.35)
-        );
-        girl.lean = mode === 'fall' ? lerp(from[3], Math.sign(from[3] || 1) * 1.75, ease(k)) : from[3] * (1 - k);
+        if (mode === 'fall') {
+          // (head over heels, and in she goes with her feet up)
+          girl.poseName = k < 0.25 ? 'sup' : 'whee';
+          girl.stroke = SUP_TIP[1];
+          const e = Math.sign(from[3]) || -girl.face;
+          lay2(
+            [
+              lerp(from[0], to[0], k),
+              lerp(from[1], girl.y + girl.H * 0.3, k * k) + Math.sin(k * Math.PI) * 0.45,
+              lerp(from[2], to[1], k)
+            ],
+            lerp(from[3], from[3] + e * 1.9, ease(k)),
+            false
+          );
+        } else {
+          girl.poseName = 'up';
+          girl.x = lerp(from[0], to[0], k);
+          girl.z = lerp(from[1], to[1], k);
+          girl.lift = Math.max(0.001, lerp(from[2] - girl.y, 0, k * k) + Math.sin(k * Math.PI) * 0.35);
+          girl.lean = from[3] * (1 - ease(Math.min(1, k * 1.6)));
+        }
         was = 0;
       } else {
         if (!was) {
           was = 1;
+          girl.x = to[0];
+          girl.z = to[1];
           girl.lift = 0;
           girl.lean = 0;
           girl.poseName = null;
@@ -484,7 +474,8 @@ export function supBoard(S, o) {
     then = goal = null;
     ph = -1;
     girl.sink = 0;
-    lay2();
+    girl.yaw = null;
+    arm.visible = false;
   };
 
   /* ---------------- how it rocks, glides and goes round things ---------------- */
@@ -504,10 +495,10 @@ export function supBoard(S, o) {
     z += dz;
     let hit = false;
     for (let r = 0; r < 3; r++)
-      for (const s of [HALF - 0.3, -HALF + 0.3, 0.6, -0.6, 0]) {
+      for (const s of [HALF - 0.25, -HALF + 0.25, 0.5, -0.5, 0]) {
         const px = x + fx() * s,
           pz = z + fz() * s,
-          d = free(px, pz) - 0.32;
+          d = free(px, pz) - 0.25;
         if (d >= 0) continue;
         const e = 0.05,
           gx = free(px + e, pz) - free(px - e, pz),
@@ -549,7 +540,7 @@ export function supBoard(S, o) {
         up = clamp(Math.atan2(-m[1], Math.abs(m[0])), -SLANT, SLANT),
         want = s > 0 ? up : Math.PI - up;
       off = want - a;
-      a += Math.sign(off) * Math.min(Math.abs(off), TURN * dt * (poked ? 0.3 : 1));
+      a += Math.sign(off) * Math.min(Math.abs(off), TURN * dt * (poked ? 0.3 : behind() ? 1.6 : 1));
       if (!going) {
         going = true;
         if (Math.abs(off) < 1) spin += girl.face * 0.45;
@@ -560,22 +551,20 @@ export function supBoard(S, o) {
     }
     // the pull: through all its drawings, held a moment each
     if (poked) ph = -1;
-    else if (ph < 0 && m) ph = 8;
+    else if (ph < 0 && m) ph = 6.5;
     const n0 = Math.floor(ph);
-    // (while its nose swings past "away from us" she reaches out wide with it, a sweep: straight down, the blade was on the deck)
-    if (ph >= 0 && m && Math.abs(fx()) < 0.6) ph = 0;
-    else if (ph >= 0) {
+    if (ph >= 0) {
       ph += dt / HOLD;
       if (ph >= SUP_STROKE) ph = m ? ph - SUP_STROKE : -1;
     }
     const n = Math.floor(ph);
-    if (n !== n0 && n === 0) {
+    // (a hand goes in: the near one, then the far one)
+    if (n !== n0 && (n === 0 || n === 4)) {
       sfx.swish(1);
-      wet(4);
+      wet(n ? -1 : 1);
     }
-    if (n !== n0 && n === 6) wet(3);
     const f = [fx(), fz()];
-    if (n >= 1 && n <= 4 && m) v += PULL * Math.max(0.12, Math.cos(off)) * dt;
+    if (n >= 0 && n % 4 < 2 && m) v += PULL * Math.max(0.12, Math.cos(off)) * dt;
     v *= Math.exp(-dt * (m ? 0.85 : 1.5));
     // (straight up or down the picture it slips along a little sideways, so that it keeps showing its side)
     const across = m && Math.abs(off) < 0.4 ? m[0] * f[1] - m[1] * f[0] : 0;
@@ -586,15 +575,11 @@ export function supBoard(S, o) {
     if (went < v * 0.4) v *= Math.exp(-dt * 5);
     stuck = m && went < 0.3 && Math.abs(off) < 0.3 && !poked ? stuck + dt : Math.max(0, stuck - dt * 2);
   };
-  const tipAt = new THREE.Vector3();
-  const wet = n => {
-    tipAt
-      .set(0, -len + 0.1, 0)
-      .applyQuaternion(pad.quaternion)
-      .add(pad.position);
-    S.confetti(tipAt.x + ox, top + 0.06, tipAt.z + oz + 0.05, ['#eaf7f4', '#f6efe2', '#bfe6e2'], n, undefined, 1.2);
+  const wet = side => {
+    const [wx, wz] = at(HER + 0.2, side * (WIDE + 0.08));
+    S.confetti(wx, top + 0.05, wz + 0.04, ['#eaf7f4', '#f6efe2', '#bfe6e2'], 3, undefined, 1.1);
   };
-  /** her drawing: the pull, standing still, or keeping her balance */
+  /** her drawing: paddling, lying still with her feet waving, or holding on tight */
   const balance = () => {
     girl.poseName = 'sup';
     if (poked || Math.hypot(tilt, spin / ROCK) > 0.19) {
@@ -605,112 +590,64 @@ export function supBoard(S, o) {
       return;
     }
     pose = null;
-    girl.stroke = ph < 0 ? SUP_REST : Math.floor(ph);
+    girl.stroke = ph < 0 ? SUP_REST[Math.floor(t / 0.55) % 2] : Math.floor(ph);
   };
 
-  /* ---------------- where the paddle is ---------------- */
+  /* ---------------- where her near arm goes ---------------- */
   const T = new THREE.Vector3(),
     N = new THREE.Vector3(),
     C = new THREE.Vector3(),
     U = new THREE.Vector3(),
     X = new THREE.Vector3(),
-    Z = new THREE.Vector3(),
-    M = new THREE.Matrix4(),
-    lieP = new THREE.Vector3(),
-    lieQ = new THREE.Quaternion(),
-    q2 = new THREE.Quaternion();
-  /** turned so that its handle is at `T`, it points along `U` and shows its face to `C` */
-  const turned = (q, u, c) => {
-    X.crossVectors(Z.copy(u).negate(), c).normalize();
-    Z.crossVectors(X, Y.clone().copy(u).negate());
-    return q.setFromRotationMatrix(M.makeBasis(X, u.clone().negate(), Z));
-  };
-  const lying = () => {
-    g.updateMatrixWorld(true);
-    // (along the deck, its blade to the nose, a little aslant)
-    const p = g.localToWorld(new THREE.Vector3(-1.0, DECK + 0.035, -0.12)),
-      e = g.localToWorld(new THREE.Vector3(0.2, DECK + 0.035, 0.1));
-    lieP.set(p.x - ox, p.y, p.z - oz);
-    turned(lieQ, U.subVectors(e, p).normalize(), new THREE.Vector3(0, 1, 0.001));
-  };
-  /** the shaft on one straight line through her two hands as they are drawn; it comes towards us just far enough for the blade to
-   *  go down beside the board, and seen from the camera it still lies in both hands */
-  const inHands = () => {
-    const n = girl.frame,
-      p = kidPoints(girl.kid, 'side', 'sup', n),
-      way = SUPS[n][6];
+    M = new THREE.Matrix4();
+  let worn = null;
+  /** [how far ahead of her shoulder (in arms' lengths), how far out from the board's edge, how high above the water] */
+  const REACH = [
+    [1.25, 0.07, -0.03],
+    [0.7, 0.07, -0.08],
+    [0.1, 0.07, -0.08],
+    [-0.5, 0.08, -0.03],
+    [-0.45, 0.1, 0.12],
+    [0.1, 0.1, 0.17],
+    [0.7, 0.09, 0.17],
+    [1.15, 0.08, 0.1]
+  ];
+  const layArm = () => {
+    arm.visible =
+      girl.g.visible && (mode === 'on' || mode === 'ride') && girl.drawnPose === 'sup' && girl.view === 'side';
+    if (!arm.visible) return;
+    const f = girl.frame,
+      k = KID[girl.kid],
+      unit = girl.H / girl.h,
+      long = k.arm * unit;
     girl.g.updateMatrixWorld(true);
-    T.copy(girl.point(p.hold));
-    N.copy(girl.point(p.hand));
+    T.copy(girl.point([109, k.neck + 14]));
     C.subVectors(S.camera.position, T).normalize();
-    len = (girl.kid === 'fenna' ? 1.2 : 1.0) + (way === 'flat' ? 0.12 : 0);
-    let lo = 0.02,
-      hi = 0.02;
-    const at2 = d => {
-        U.copy(N).addScaledVector(C, d).sub(T).normalize();
-        return U;
-      },
-      good = d => {
-        at2(d);
-        if (U.y > -0.05) return true;
-        // (where it goes past the deck's height)
-        const h = (top + DECK - T.y) / U.y,
-          e = Math.min(h, len);
-        if (gap(T.x + U.x * e, T.z + U.z * e) < 0.05) return false;
-        return way === 'in' || T.y + U.y * len > top + 0.05;
-      };
-    if (way !== 'flat' && !good(0.02)) {
-      hi = 0.8;
-      for (let i = 0; i < 12; i++) {
-        const mid = (lo + hi) / 2;
-        if (good(mid)) hi = mid;
-        else lo = mid;
-      }
+    // (brought towards us along our line of sight: it looks the same, and goes over the board's edge, not through it)
+    T.addScaledVector(C, 0.34);
+    // (lying still her hand is on the edge; as it wobbles she grips it further ahead)
+    const [ahead, out, up] = f < SUP_STROKE ? REACH[f] : [f < SUP_TIP[0] ? 0.75 : 1.1, -0.03, DECK + 0.03],
+      s = HER + ahead * long,
+      [hx, hz] = at(s, WIDE + out);
+    N.set(hx, (up > DECK ? deckAt(s) - DECK : top) + up, hz).addScaledVector(C, 0.02);
+    const len = U.subVectors(N, T).length();
+    U.normalize();
+    X.crossVectors(U, C).negate().normalize();
+    M.makeBasis(X, U.negate(), X.clone().cross(U));
+    arm.quaternion.setFromRotationMatrix(M);
+    arm.position.set(T.x - ox, T.y, T.z - oz);
+    for (const m of [rim, skin]) m.scale.y = len / LONG;
+    hand.position.y = -len;
+    const col = armColours(girl.kid, girl.wear || {});
+    if (worn !== col.join()) {
+      worn = col.join();
+      // (it lies tilted up to the light and her card stands upright: a little darker, and they look the same)
+      const [c0, c1, c2] = col.map(c => c && paper('#' + new THREE.Color(c).multiplyScalar(0.9).getHexString()));
+      skin.material = c0;
+      hand.material = c1;
+      cuff.visible = !!c2;
+      if (c2) cuff.material = c2;
     }
-    at2(hi);
-    // (in the water the blade is under by two thirds, however slanting it goes)
-    if (way === 'in' && U.y < -0.2) len = clamp((top - 0.2 - T.y) / U.y, len * 0.85, len * 1.3);
-    turned(pad.quaternion, U, C);
-    pad.position.set(T.x - ox, T.y, T.z - oz).addScaledVector(U, way === 'flat' ? -0.3 : 0);
-    pad.position.addScaledVector(C, 0.02);
-    const col = (SKINS[lookOf(girl.kid).skin] || [KID[girl.kid].skin])[0];
-    hands.forEach((m, i) => {
-      m.material = paper(col);
-      m.position.copy(i ? N : T).addScaledVector(C, i ? hi + 0.05 : 0.06);
-      m.position.x -= ox;
-      m.position.z -= oz;
-      m.quaternion.copy(S.camera.quaternion);
-    });
-  };
-  const layPaddle = dt => {
-    const holds = (mode === 'on' || mode === 'ride') && girl.drawnPose === 'sup';
-    for (const m of hands) m.visible = false;
-    lying();
-    if (holds) {
-      held = Math.min(1, held + dt / 0.4);
-      drop = null;
-      inHands();
-      if (held < 1) {
-        const k = ease(held);
-        pad.position.lerpVectors(lieP, T.copy(pad.position), k);
-        pad.quaternion.slerpQuaternions(lieQ, q2.copy(pad.quaternion), k);
-      } else for (const m of hands) m.visible = true;
-    } else if (drop) {
-      drop.t += dt;
-      const k = Math.min(1, drop.t / 0.7);
-      pad.position.lerpVectors(drop.p, lieP, k);
-      pad.position.y += Math.sin(k * Math.PI) * 0.5;
-      pad.quaternion.slerpQuaternions(drop.q, lieQ, ease(k));
-      if (k >= 1) {
-        drop = null;
-        sfx.click();
-      }
-    } else {
-      len = 1.15;
-      pad.position.copy(lieP);
-      pad.quaternion.copy(lieQ);
-    }
-    long(len);
   };
 
   /* ---------------- a tap on it ---------------- */
@@ -719,6 +656,7 @@ export function supBoard(S, o) {
     if (primed === girl.kid) return;
     primed = girl.kid;
     SUPS.forEach((_, i) => LATER.push(() => girl.kid === primed && girl.prime(i, 'sup')));
+    for (let i = 0; i < SUP_STROKE; i++) LATER.push(() => girl.kid === primed && girl.prime(i, 'sup', 'back'));
   };
   const ask = () => {
     if (S.playing() || mode) return;
@@ -736,7 +674,7 @@ export function supBoard(S, o) {
         going = false;
         goal = quit = then = null;
         stuck = 0;
-        from = [girl.x, girl.z];
+        from = [girl.x, girl.z, girl.y + ((girl.h - KID[girl.kid].neck - 12) / girl.h) * girl.H];
         ufrom = baby() ? [uni.x, uni.z, uni.y + (uni.lift || 0)] : null;
         aboard = false;
         toy.look = [x + ox, z + oz]; // (from the first frame, or the picture jumps)
@@ -748,7 +686,6 @@ export function supBoard(S, o) {
     );
   };
   S.tap(g, ask, 'sup');
-  S.tap(pad, ask);
 
   return {
     toy,
@@ -761,8 +698,9 @@ export function supBoard(S, o) {
       a,
       drawing: girl.stroke,
       aboard,
+      her: [at(HER)[0], deckAt(HER) + 0.2, at(HER)[1]],
       at: [x + ox, z + oz],
-      room: Math.min(...[-1.2, -0.6, 0, 0.6, 1.2].map(s => free(x + fx() * s, z + fz() * s)))
+      room: Math.min(...[-1, -0.5, 0, 0.5, 1].map(s => free(x + fx() * s, z + fz() * s)))
     }),
     /** a wave comes by (a seal came down beside it): it rocks, never so far that she falls */
     wave: n => (spin = clamp(spin + (Math.sign(spin) || 1) * n, -1.35, 1.35)),
@@ -770,7 +708,7 @@ export function supBoard(S, o) {
     clear: (wx, wz, m) => gap(wx, wz) > m,
     /** what of it pushes the beach balls aside */
     shoves: () =>
-      [-1.05, -0.35, 0.35, 1.05].map(s => ({
+      [-0.9, -0.3, 0.3, 0.9].map(s => ({
         x: at(s)[0],
         z: at(s)[1],
         walking: v > 0.3,
@@ -808,7 +746,7 @@ export function supBoard(S, o) {
       }
       g.position.set(x, top + Math.sin(time * 1.5 + 1) * 0.01 - (mode === 'ride' ? 0.015 : 0), z);
       g.rotation.set((spin / ROCK) * 0.45, a, pitch());
-      layPaddle(dt);
+      layArm();
     }
   };
 }

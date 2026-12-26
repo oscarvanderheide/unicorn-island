@@ -410,28 +410,43 @@ export const GRAAF = [
   [0.08, 0, 118, 158, 1.5, 0.6],
   [0.02, 0, 110, 150, 1.12, 0.3]
 ];
-/** Standing up on the paddle board (supboard.js), Anna's measures. Every drawing: [bend, dip, how far the hand at the top of the
- *  paddle is before her middle, and under her shoulders, the paddle's angle from straight down, how far down it the other hand
- *  is, how it goes: 'in' the water, 'over' it on its way forward, or 'flat' before her].
- *  0..5 the pull, 6..9 forward again, 10 standing still, 11 and 12 out of balance, the paddle as a tightrope walker's pole */
+/** Flat on her belly on the paddle board (supboard.js), which lays her card along it: 'up' is ahead and +x is down. She paddles with
+ *  her two hands in turn. Every drawing: [her far hand: how far ahead of her shoulder and how far under it, in arms' lengths; her near and
+ *  her far foot: how far up behind her]. Her near arm goes over the board's edge into the water: a card of its own (supboard.js).
+ *  0..3 the near hand pulls and the far one goes forward, 4..7 the other way about; 8 and 9 lying still, her feet waving;
+ *  10 and 11 holding on tight as it wobbles */
 export const SUPS = [
-  [0.2, 3, 43, -4, 0.62, 31, 'in'],
-  [0.25, 6, 43, 0, 0.5, 31, 'in'],
-  [0.23, 7, 40, 2, 0.26, 31, 'in'],
-  [0.17, 5, 36, 1, 0.02, 31, 'in'],
-  [0.1, 3, 31, -1, -0.24, 31, 'in'],
-  [0.04, 1, 27, -3, -0.46, 31, 'in'],
-  [0, 0, 25, -5, -0.52, 30, 'over'],
-  [0.02, 0, 28, -6, -0.26, 30, 'over'],
-  [0.08, 0, 34, -6, 0.1, 30, 'over'],
-  [0.15, 1, 40, -6, 0.42, 30, 'over'],
-  [0.02, 0, 27, -3, 0.1, 31, 'in'],
-  [-0.1, 0, -24, 4, 1.3, 58, 'flat'],
-  [0.17, 5, -14, 14, 1.86, 58, 'flat']
+  [-0.5, 0.5, 10, 24],
+  [0.2, 0.1, 14, 20],
+  [0.8, 0.1, 19, 15],
+  [1.15, 0.4, 23, 11],
+  [1.05, 0.8, 24, 10],
+  [0.6, 1.0, 20, 14],
+  [0.1, 1.0, 15, 19],
+  [-0.4, 0.8, 11, 23],
+  [0.85, 0.7, 26, 8],
+  [0.85, 0.7, 9, 25],
+  [1.1, 0.6, 32, 2],
+  [1.1, 0.6, 2, 32]
 ];
-export const SUP_STROKE = 10,
-  SUP_REST = 10,
-  SUP_TIP = [11, 12];
+export const SUP_STROKE = 8,
+  SUP_REST = [8, 9],
+  SUP_TIP = [10, 11];
+/** lying there and seen from behind, as the board turns away from us: her dress and her legs are short, they lie away from us */
+const fromBehind = o => {
+  const hem = Math.round(o.neck + (o.hem - o.neck) * 0.5),
+    foot = hem + 13,
+    d = o.foot - foot;
+  // (her head lower too: half of her back is behind it)
+  return { ...o, headY: o.headY + d + 9, neck: o.neck + d, hem: hem + d, foot: foot + d };
+};
+/** the colours of her arm on its own: the arm, the hand, and a boy's short sleeve (or null) */
+export const armColours = (who, wear) => {
+  const o = dollOf(who),
+    on = ones(wear);
+  if (on) return [on.c, o.skin, null];
+  return wear.dress === 'verband' ? ['#fffaf0', '#fffaf0', null] : [o.skin, o.skin, o.boy ? shirtCol(o, wear) : null];
+};
 /** Picking something up (Oscar, 2026-12-23: "the animation for picking up a flower could be refined, feels a bit
  *  jumpy/jittery"): her arms went from her sides to out before her in one drawing. PLUK drawings lie in between: she bows a
  *  little and reaches down in front of her (at PLUKLOW of the way her hands are at their lowest), then comes up with it into
@@ -577,28 +592,32 @@ function rig(o, view, pose, f) {
       r.hipN = to(r.hipN);
       r.hipF = to(r.hipF);
     }
-    // paddling the board: both hands on one straight line, the paddle's (supboard.js lays it through them)
+    // flat on her belly on the paddle board: her head up, her shins up behind her
     if (pose === 'sup') {
-      const [bend, dip, u, v, a, grip] = SUPS[f],
-        k = A / KID.anna.arm,
-        far = [cx + u * (1 + (k - 1) * 0.6), sh + v * k],
-        near = [far[0] + grip * k * Math.sin(a), far[1] + grip * k * Math.cos(a)],
-        px = cx,
-        py = o.hem - 14,
-        c = Math.cos(bend),
-        n = Math.sin(bend),
-        to = ([x, y]) => [px + (x - px) * c - (y - py) * n, py + dip + (x - px) * n + (y - py) * c],
-        back = ([x, y]) => [px + (x - px) * c + (y - dip - py) * n, py - (x - px) * n + (y - dip - py) * c];
-      r.hinge = { px, py, bend, dip, to };
-      r.handN = back(near);
-      r.handF = back(far);
-      r.at = { near, far };
-      // (her feet a little apart, one before the other)
-      r.footN = [cx + 13, o.foot - 2];
-      r.footF = [cx - 14, o.foot - 2];
-      r.hipN = to(r.hipN);
-      r.hipF = to(r.hipF);
-      r.bent = true;
+      const [ahead, down, upN, upF] = SUPS[f] || SUPS[8],
+        knee = o.hem + 4,
+        shin = (up, x) => {
+          const a = 0.75 + (up / 32) * 1.2;
+          return [x - 24 * Math.sin(a), knee + 24 * Math.cos(a)];
+        };
+      r.shN = [cx + 7, sh + 2];
+      r.shF = [cx + 2, sh];
+      r.handN = r.shN;
+      r.handF = [cx + 2 + A * down, sh - A * ahead];
+      r.hipN = [cx + 7, thigh];
+      r.hipF = [cx - 5, thigh];
+      r.kneeN = [cx + 8, knee];
+      r.kneeF = [cx - 3, knee];
+      r.footN = shin(upN, r.kneeN[0]);
+      r.footF = shin(upF, r.kneeF[0]);
+      r.turn = 2.9;
+      r.bent = r.armless = true;
+      const px = cx + 2,
+        py = o.neck - 6,
+        a = 1.25,
+        c = Math.cos(a),
+        n = Math.sin(a);
+      r.head = { px, py, a: -a, to: ([x, y]) => [px + (x - px) * c + (y - py) * n, py - (x - px) * n + (y - py) * c] };
     }
     // riding (Oscar: "thats not how you sit on a horse/unicorn ... her legs need to go down a bit"): astride, the near leg hanging
     // down the unicorn's side over her dress, the far one hidden on the other side, her hands forward on the mane
@@ -952,6 +971,18 @@ function rig(o, view, pose, f) {
     const u = Math.cos(a);
     r.handL = [cx - w0 - 14 - Math.max(0, u) * 16, sh - u * A * 1.1];
     r.handR = [cx + w0 + 14 + Math.max(0, -u) * 16, sh + u * A * 1.1];
+  }
+  // on the paddle board, from behind: her two hands in the water, one on each side
+  if (pose === 'sup') {
+    const [ahead, , upN, upF] = SUPS[f] || SUPS[8];
+    r.legs = [];
+    // (her shins are up, her soles to us)
+    r.soles = [
+      [-11, upN * 0.45],
+      [11, upF * 0.45]
+    ];
+    r.handL = [cx - w0 - A * 0.95, sh + A * (0.35 + 0.3 * ahead)];
+    r.handR = [cx + w0 + A * 0.95, sh + A * (0.65 - 0.3 * ahead)];
   }
   if (pose === 'up') {
     r.handL = [cx - w0 - 2 - A, sh - A * 0.75];
@@ -2459,7 +2490,7 @@ function bandages(g, o, R, wear, eyes, side, back) {
       [-12, -6, 0, 6, 12].map(d => [cx + d, sh + 4 - Math.abs(d) * 0.4])
     );
   held(g, wear.hand, ...(side ? R.handN : back ? R.handL : R.handR));
-  arm(front, false);
+  if (!R.armless) arm(front, false);
   if (back && wg) for (const s of [-1, 1]) wing(g, cx + s * 6, sh, s, 1, false, wg);
   if (R.dance) danceTip(g, o, R);
   wrappedHead(g, o, x, y, wear, eyes, side, back);
@@ -2564,7 +2595,7 @@ function kidSide(g, o, R, wear, eyes) {
   // (hugging or with her hands together, what she carries in her hand is put away)
   if (!R.kneel && !R.bent) held(g, wear.hand, R.handN[0] + 2, R.handN[1] + 3);
   // near arm with a round hand (thinking, it is bent up to her chin: drawn after her face)
-  if (!R.think) {
+  if (!R.think && !R.armless) {
     if (R.elbowN) piece(g, sk, U(C(...R.shN, ...R.elbowN, 6.5, 7), C(...R.elbowN, ...R.handN, 7, 8)));
     else piece(g, sk, C(...R.shN, ...R.handN, 6.5, 8));
     if (on) piece(g, o.skin, E(...R.handN, 6, 6), 0.4);
@@ -2826,6 +2857,12 @@ function kidFB(g, o, R, wear, eyes, back) {
   }
   dress(g, o, cx, wear, back);
   if (hip) g.restore();
+  for (const [dx, up] of R.soles || []) {
+    const y = o.hem - 2 - up;
+    piece(g, on ? on.c : o.skin, C(cx + dx, o.foot, cx + dx, y + 6, legR));
+    piece(g, o.shoe, E(cx + dx, y, 9, 12));
+    ink(g, o.shoe2, E(cx + dx, y, 5.4, 8.2));
+  }
   if (!back) {
     if (!boy) collar(g, o, cx);
     if (wear.back === 'cape') {
@@ -3510,7 +3547,8 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
     g.restore();
     return;
   }
-  const o = dollOf(who, look),
+  const doll = dollOf(who, look),
+    o = pose === 'sup' && view !== 'side' ? fromBehind(doll) : doll,
     R = rig(o, view, pose, f);
   // (lying on her back: what hangs down behind her, her hair or her wings, is squashed under her)
   if (pose === 'lig' && view === 'side') {

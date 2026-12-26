@@ -1,5 +1,5 @@
 // The paddle board in the lagoon (supboard.js), by real taps. ONLY=ride (climbing on and paddling there and back, as strips),
-// fall (two taps on her), land (a tap on the sand), near (her hands on the paddle, close up), seals (they leap past her), round (steered at the tower, the rock and the floats: how near its hull comes)
+// fall (two taps on her), land (a tap on the sand), near (her hands and feet, close up), seals (they leap past her), round (steered at the tower, the rock and the floats: how near its hull comes)
 //   WHO=fenna  the other sister;  NOUNI=1  before the egg has hatched
 import { film } from './film.mjs';
 export default async function (t) {
@@ -92,12 +92,12 @@ export default async function (t) {
       least = Math.min(least, low);
       console.log(name, 'least room', low.toFixed(2), 'ends at', s.at.map((v, i) => +(v - O[i]).toFixed(1)).join(', '));
     }
-    ok(least > 0.15, `its hull comes no nearer than ${least.toFixed(2)} to anything (from its middle line; 0.37 is its half width)`);
+    ok(least > 0.15, `its hull comes no nearer than ${least.toFixed(2)} to anything (from its middle line; 0.27 is its half width)`);
   }
   if (only.includes('fall')) {
     const f = await film(t, { every: 0.2, n: 24, cols: 4, crop, scale: 0.75, info });
     for (let i = 0; i < 2; i++) {
-      const [x, y] = await t.ev(`(f => __p.point(f.x, f.y + f.lift + 0.6, f.z))(__p.dbg.girl())`);
+      const [x, y] = await t.ev(`__p.point(...__p.toy('sup').her)`);
       await t.click(x, y);
       await t.sleep(900);
     }

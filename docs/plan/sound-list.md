@@ -423,7 +423,7 @@ Also here, not tuned: `accordion-wheeze` (out of breath, long and sagging, 1.6 s
 | `swim-stroke` | one calm crawl stroke | 0.8 | 5 | S | `lagoon.js` |
 | `dive-in` | the board bends, silence, a clean splash | 1.8 | 3 | N | `divingboard.js` |
 | `board-bounce` | two feet meet the springboard, it bends and throws her up, higher each time | 0.6 | 4 | N | `divingboard.js` |
-| `sup-paddle` | one calm stroke of a paddle beside a wooden board | 0.9 | 4 | S | `supboard.js` |
+| `sup-paddle` | one calm stroke of a hand through the water beside a board | 0.9 | 4 | S | `supboard.js` |
 | `sup-wobble` | the board wobbles, water slaps under it, and over she goes. A file each | 1 | 2 | N | `supboard.js` |
 | `beach-ball` | a light blown-up ball tapped on water | 0.35 | 4 | S | `lagoonballs.js` |
 | `spout` | grandpa blows a fountain from his mouth | 0.9 | 2 | N | `lagoon.js` |

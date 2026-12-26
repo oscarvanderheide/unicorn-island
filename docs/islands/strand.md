@@ -60,10 +60,11 @@ Later, when the witch has asked for it:
   (or seven bounces) launches her head over heels, rolled up in a ball, slowly at the top.
 - **Beach balls** spread over the whole bay (five): they part as she swims in, hop from a tap and stay where they end up: bringing them together is up to the girls. One
   herded through the upright hoop gets a fanfare. Nothing is counted.
-- **The paddle board** by the diving jetty (`supboard.js`): a tap and she climbs on, the baby unicorn hops onto its nose, and she paddles
-  wherever the water is tapped. On the sand or a jetty she steps off, on the water right beside the board she hops in. A tap on her: it
-  wobbles; one more while it wobbles, and over she goes, and the baby jumps in after her. The seals swim along and leap past behind it.
-  It goes round everything and never past the floats. Her sister is not on it: the baby has the nose.
+- **The paddle board** by the diving jetty (`supboard.js`), small and without an oar, for an oar is what she is looking for all the
+  while: a tap and she flops onto it on her belly, the baby unicorn hops onto its nose, and she paddles with her two hands, her feet
+  waving, wherever the water is tapped. On the sand or a jetty she hops off, on the water right beside the board she hops in. A tap on
+  her: it wobbles and she holds tight; one more while it wobbles, and over she goes head first, and the baby jumps in after her. The seals
+  swim along and leap past behind it. It goes round everything and never past the floats. Her sister is not on it: the baby has the nose.
 - **The seals** on their flat rock in the east, each lying about in its own way: a tap and that one slides in, comes to her under
   water as a dark shape and pops up beside her. Then it swims with her: leaping along when she is quick, rolling and floating on its
   back when she stays. A tap on it in the water: it dives and leaps right over her, each in its own way, or through the hoop close by;
