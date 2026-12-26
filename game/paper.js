@@ -106,9 +106,11 @@ import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
 import { watcher } from './watcher.js';
 import { seeker, seekAuto } from './seek.js';
+import { ALONE, STEPS, fromOld } from './fair.js';
 import { BITS, WISH } from './potion.js';
 import { wingOutline, drawWing } from './wing.js';
 import { CARDS3 } from './cards3.js';
+import { WHALE, whaleFoot, SPOUT } from './whale.js';
 import { openShop } from './shopui.js';
 import { openMirror } from './mirrorui.js';
 import { tick as sisterTick, attach as sisterAttach } from './sister.js';
@@ -247,6 +249,9 @@ const skyMat = new THREE.ShaderMaterial({
   fog: false
 });
 let skyOff = false;
+// (how far the haze over the sea has lifted, 0 .. 1)
+let clearing = 0,
+  misty = 0;
 const sky = new THREE.Mesh(new THREE.CylinderGeometry(46, 46, 40, 48, 1, true, Math.PI * 0.35, Math.PI * 1.3), skyMat);
 sky.position.set(0, 16, 4);
 scene.add(sky);
@@ -854,7 +859,7 @@ function buildSeaLife(land, x0, x1, z0, z1) {
         return f;
       }),
       whale: (() => {
-        const f = makeFigure('zeewalvis', CARDS3.walvis);
+        const f = makeFigure('zeewalvis', WHALE);
         f.thing = true;
         f.g.scale.setScalar(0.8);
         f.g.visible = false;
@@ -965,12 +970,21 @@ function stepSeaLife(dt) {
       f.x = w.x;
       f.z = w.z;
       f.face = 1;
-      f.floatY = f.y = WATER_Y - f.H * 0.8 * (0.9 - 0.86 * up);
+      f.floatY = f.y = WATER_Y + whaleFoot(up, 0.8);
       w.frame = w.t > 3.8 ? 2 : w.t > 1.0 && w.t < 2.4 ? 1 : 0;
       if (w.t > 1.0 && w.t - dt <= 1.0) {
         const distance = Math.hypot(girl.x - w.x, girl.z - w.z);
         if (set.seaAsk && distance < 10) sfx.splash(0.7 * (1 - distance / 10));
-        confetti(w.x + 0.3, WATER_Y + 1.6, w.z, ['#fbf7ee', '#cfeaf0', '#e8f4f6'], 22, undefined, 3.4, true);
+        confetti(
+          w.x + SPOUT.x * 0.8,
+          WATER_Y + SPOUT.y * 0.8,
+          w.z,
+          ['#fbf7ee', '#cfeaf0', '#e8f4f6'],
+          22,
+          undefined,
+          3.4,
+          true
+        );
       } // the spout
       if (w.t > 5.2) w.t = -10 - Math.random() * 10;
     }
@@ -985,7 +999,6 @@ const WATCH = {
   bos: [5.4, -43.35], // (in the front row of pines along the way east to the fawn: `WATCHER` in set-bos.js, keep the two the same)
   wei: [41.15, 2.63], // (in the thick of the corn beside the way through: the stalks bow down as she passes, and he does not)
   strand: [71.6, 35.05], // (beside the swimmers' green parasol, a parasol too; his towel is with theirs in set-strand.js)
-  regenboog: [169.15, 69.73], // (the gap in the row of candy canes behind the flamingos' pond: set-regenboog.js)
   kasteel: atCastle(10.7, -12.5), // (a clipped bush in a pot beside the one the rose keeper clips)
   sneeuw: [16.4, -100.6] // (among the penguins: from here he waddles along with them)
 };
@@ -1005,12 +1018,6 @@ const HIDES = {
     // lawn was the third, and Oscar had it taken away, 2026-12-24)
     [73.6, 2.2],
     [57.4, 6.74]
-  ],
-  regenboog: [
-    // (by the way to the paper works, between the square and the balloon wood, on the lawn between the biscuit doors and the square)
-    [165.65, 63.33],
-    [139.45, 67.33],
-    [156.05, 77.53]
   ],
   kasteel: [
     // (the valley, the lake's north path, the fair's toy chest: seek.js asks only those she can get to)
@@ -1357,6 +1364,12 @@ function buildSet(def) {
       eggShow = n;
     }, // the egg's card as it cracks (0 whole, 1 cracked, 2 open)
     sister: () => zus.kid, // which of the two is at home asleep
+    /** she is all alone (the fair, until the surprise): no unicorn, no sister, no button for her. It follows from the save
+     *  (gear.fair.step, fair.js). `false`: they are back, a moment before the save says so. Without a word: is she? */
+    alone: is => {
+      if (is !== undefined) aloneSays = is;
+      return isAlone();
+    },
     swap: quiet => swapSisters(quiet), // the sisters change places, as the button does (quiet: with no hop or confetti, for a moment that shows the change itself) (a tap on her sister asleep in bed wakes her: set-huis.js)
     zus: () => zus, // her sister herself: a toy may ask her out to play (zus.out), and she goes back to bed when it lets her go
     photos: () => photos, // the camera's prints (camera.js): the photo book at home shows them
@@ -1629,6 +1642,12 @@ function buildSet(def) {
       bellHook = fn;
     },
     save: () => writeSave(), // (a moment saves what it changed before it plays)
+    /** the same, and opened again she stands at (x, z) (the world's measure): a film has taken her on, but she is not there yet */
+    saveAt(x, z) {
+      lastSpot = [+x.toFixed(2), +z.toFixed(2)];
+      lastOn = [s.name, ...(ORIGIN[s.name] || [0, 0])];
+      writeSave();
+    },
     /** a bird that gives a feather for the wings: its tap does what it always does, and drops the feather if it is still wanted */
     featherFrom(f, bird, up = 0) {
       const own = f.onTap;
@@ -4773,6 +4792,8 @@ function goHome() {
     delete gear.sawMama;
     delete gear.babyFell;
     delete gear.star;
+    delete gear.fair;
+    delete gear.cliff;
     delete gear.sweets;
     delete gear.lambDown;
     delete gear.paper;
@@ -5090,6 +5111,8 @@ function nextHints() {
   if (!gear.oars) return gear.snorkel ? ['bellen', 'roeispanen'] : ['ko', 'schat'];
   if (!gear.island) return ['boot', 'golfster'];
   if (!LOST.starPast(gear, 'worn')) return ['ster'];
+  // (the star is hers: the sea lies open; the castle by boat, until they know it takes wings: fair-cliff.js)
+  if (gear.fair && !gear.sawMama && !gear.wings) return ['boot', 'kasteel'];
   if (!gear.wings) {
     if (!gear.feathers.includes('papegaai')) return ['papegaai'];
     if (!gear.wingTry && !feathers.all()) return ['heks', 'vleugeltjes'];
@@ -5753,6 +5776,34 @@ function stopPlay() {
   uni.busy = false;
   uni.lift = 0;
   uni.lean = 0;
+}
+/* ---- all alone (the fair on the island that comes up out of the sea, until the surprise: fair.js) ---- */
+let aloneSays = null,
+  aloneNow = false;
+const aloneStep = () => !!gear.fair && ALONE.includes(gear.fair.step),
+  isAlone = () => aloneSays ?? aloneStep();
+function stepAlone() {
+  if (!aloneStep()) aloneSays = null;
+  const is = isAlone();
+  // (out of the first parcel comes only one of them: the button for the other sister waits for the step after it)
+  if (whoBtn && whoBtn.hidden !== (is || aloneStep())) whoBtn.hidden = is || aloneStep();
+  if (is) {
+    if (ride.on) dismount(true);
+    uni.away = true;
+  }
+  if (is === aloneNow) return;
+  aloneNow = is;
+  if (is) {
+    zus.out = false;
+    uni.busy = false;
+    uni.lift = uni.lean = 0;
+  } else if (hatched()) {
+    // (back with her: beside her, wherever it was left; a film may put it elsewhere at once)
+    uni.away = false;
+    uni.x = girl.x - 1;
+    uni.z = girl.z + 0.3;
+    uni.y = heightAt(uni.x, uni.z) ?? girl.y;
+  }
 }
 /** send her to a spot and do something when she is there (or as near as she can get, if that is within `near`) */
 function walkThen(x, z, then, near = 0.3) {
@@ -6754,6 +6805,9 @@ function pickAt(cx, cy) {
       !(h.object.userData.fig === zus && !zus.out) &&
       (!h.object.userData.fig || (h.object.userData.fig.g.visible && solidAt(h.object.userData.fig, h.uv))),
     first = hits.find(fair);
+  // (somebody who shows the way, fair-cliff.js's parrot: a tap where he is drawn is for him, not for the bench he flies over)
+  const lead = hits.find(h => h.object.userData.fig?.leads && fair(h));
+  if (lead && lead.distance < first.distance + 4) return lead;
   const hers = h => h.object.userData.fig === girl || h.object.userData.inHand;
   if (first && hers(first)) {
     const behind = hits.find(h => h !== first && fair(h) && h.object.userData.tap && !hers(h));
@@ -7592,6 +7646,8 @@ function restoreSave(sv) {
   }
   quest.stage = sv.stage;
   delete gear.arranged;
+  delete gear.fair;
+  delete gear.cliff;
   delete gear.petSeats;
   delete gear.schilderij;
   delete gear.orkest;
@@ -7612,6 +7668,11 @@ function restoreSave(sv) {
   if (quest.stage === 'baby') gear.star = LOST.starFor(sv.gear || {});
   else delete gear.star;
   if (gear.island || (gear.boat && gear.boat !== 'strand')) gear.oars = true;
+  // (the fair: a save from before it)
+  if (quest.stage === 'baby') {
+    gear.fair = fromOld(gear);
+    if (!gear.fair) delete gear.fair;
+  }
   gear.feathers = [...(gear.feathers || [])];
   gear.bits = [...(gear.bits || [])];
   if (gear.bits.length || gear.potion) gear.metWitch = true;
@@ -7630,7 +7691,7 @@ function restoreSave(sv) {
   }
   redressBoth();
   showCoins(); // (the sister button's face is drawn after this, with her look)
-  uni.away = ['dream', 'zoek', 'ei'].includes(quest.stage);
+  uni.away = ['dream', 'zoek', 'ei'].includes(quest.stage) || isAlone();
   uni.g.visible = !uni.away;
   if (purse.seen.has('pompoen') || quest.stage === 'baby')
     for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate(); // the pumpkin shrank when she poured the potion over it (not just because she has the potion: then she still pours it)
@@ -7672,10 +7733,15 @@ function restoreSave(sv) {
           break search;
         }
       }
+  // (all alone, and not on that island: a save from before the fair)
+  if (isAlone()) {
+    const q = sets.find(s => s.name === 'regenboog');
+    if (!where || floorAt(where[0], where[1], girl)?.set !== q) where = q.standNow();
+  }
   // (a place on an island's ground that is still closed, a save from before it was rebuilt: its landing instead)
   {
     const f = where && floorAt(where[0], where[1], girl);
-    if (f && f.set.mayStand && !f.set.mayStand(where[0] - f.set.ox, where[1] - f.set.oz)) where = [...f.set.start];
+    if (f && f.set.mayStand && !f.set.mayStand(where[0] - f.set.ox, where[1] - f.set.oz)) where = [...(f.set.standNow ? f.set.standNow() : f.set.start)];
   }
   const at = where && floorAt(where[0], where[1], girl);
   if (at) {
@@ -7876,8 +7942,7 @@ const T0 = { potion: true, metWitch: true },
   T1 = { ...T0, snorkel: true },
   T1b = { ...T1, oars: true },
   T2 = { ...T1b, island: true, boat: 'regenboog', sawMama: true },
-  // (the candy island's doors open, the cubs home)
-  T3 = { ...T2, biscuitOpen: true, metCub: true, cubsHome: 3, cubMask: 7 },
+  T3 = { ...T2, fair: { step: 'done', prints: [], ribbon: 1 } },
   T4 = { ...T3, wings: true };
 const BITS3 = ['paddenstoel', 'eikel', 'knoop'];
 const STORY_POINTS = [
@@ -7982,82 +8047,48 @@ const STORY_POINTS = [
         'The beach: the boat, the seven rings and the star',
         { stage: 'baby', gear: T1b, at: ['boat'], seen: ['ei', 'uitgekomen'] }
       ],
-      [
-        'Candy island, after the blast',
-        {
-          stage: 'baby',
-          gear: { ...T2, sawMama: false, parrotOar: 'water' },
-          at: ['regenboog', 'start'],
-          seen: ['ei', 'uitgekomen', 'eiland']
-        }
-      ],
-      [
-        'Candy island: the town, the doors open',
+      // (the fair, one for each step in the save: fair.js. Where she stands follows from the step)
+      ...[
+        ['jungle', 'The fair: alone in the jungle'],
+        ['square', 'The fair: through the tiny door, all white'],
+        ['asked', 'The fair: the fairy has asked, the stage door is open'],
+        ['paper', 'The fair: the paper is a roll, too big'],
+        ['small', 'The fair: the roll is small, to the fairy'],
+        ['party', 'The fair: surprise, two parcels'],
+        ['ribbon', 'The fair: together again, along the ribbon'],
+        ['boat', 'The fair: the boat on its rails'],
+        ['done', 'The fair: the star is hers, the sea is open']
+      ].map(([step, name]) => [
+        name,
         {
           stage: 'baby',
           gear: {
-            ...T2,
-            sawMama: false,
-            parrotOar: 'water',
+            ...T1b,
             island: true,
-            metCub: true,
-            cubsHome: 3,
-            cubMask: 7,
-            biscuitOpen: true
+            boat: 'regenboog',
+            star: step === 'done' ? 'worn' : 'cake',
+            fair: { step, prints: STEPS.indexOf(step) >= 3 ? PRINTS : [], ribbon: STEPS.indexOf(step) >= 7 ? 1 : 0 },
+            ...(step === 'done' ? { parrotOar: 'back' } : {})
           },
-          at: ['regenboog', 'square'],
+          at: ['regenboog', 'stand-' + step],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
-      ],
-      [
-        'Candy island: all three things on the party table',
+      ]),
+      // (by boat to the castle: fair-cliff.js. `row`: where the boat is, in the world's measure)
+      ...[
+        ['By boat to the castle: on the way', {}, [150, 44]],
+        ['By boat to the castle: the first try is done', { cliff: 'stacked' }, [150, 34]],
+        ['By boat to the castle: the feather, on to the witch', { sawMama: true, feathers: ['papegaai'] }, [142, 40]]
+      ].map(([name, more, row]) => [
+        name,
         {
           stage: 'baby',
-          gear: {
-            ...T2,
-            sawMama: false,
-            parrotOar: 'water',
-            island: true,
-            metCub: true,
-            cubsHome: 3,
-            cubMask: 7,
-            biscuitOpen: true,
-            lambDown: true,
-            paper: PRINTS,
-            sweets: [{ paint: [0.6, 0, 0], len: 0, air: 0.3, choc: 0, baked: 0, wet: 0, spr: [], spot: 0 }]
-          },
-          at: ['regenboog', 'square'],
-          seen: ['ei', 'uitgekomen', 'eiland']
+          gear: { ...T3, sawMama: false, star: 'worn', parrotOar: 'back', ...more },
+          at: ['regenboog', 'stand-done'],
+          seen: ['ei', 'uitgekomen', 'eiland'],
+          after: { row }
         }
-      ],
-      [
-        'Candy island: the baby has the star, and cannot fly',
-        {
-          stage: 'baby',
-          gear: {
-            ...T2,
-            sawMama: false,
-            babyFell: true,
-            biscuitOpen: true,
-            metCub: true,
-            cubsHome: 3,
-            cubMask: 7,
-            parrotOar: 'water',
-            star: 'worn'
-          },
-          at: ['regenboog', 'square'],
-          seen: ['ei', 'uitgekomen', 'eiland']
-        }
-      ],
-      [
-        'Candy island: the parrot and the drums',
-        {
-          stage: 'baby',
-          gear: { ...T3, parrotOar: 'water' },
-          at: ['regenboog', 'drums'],
-          seen: ['ei', 'uitgekomen', 'eiland']
-        }
-      ],
+      ]),
       [
         "The parrot's feather: to the witch",
         {
@@ -8399,17 +8430,17 @@ if (!STORY && ASK.has('bay')) {
       island: true,
       wings: false,
       sawMama: leaving,
-      parrotOar: leaving ? 'back' : 'water',
       feathers: leaving ? ['papegaai'] : [],
       star: leaving ? 'worn' : 'cake'
     });
+    gear.fair = fromOld({ ...gear, fair: null });
+    if (leaving) gear.parrotOar = 'back';
     wearCoat();
     shared.island.now();
     uni.become(uniSpec());
     if (!leaving) {
       const bow = shared.rainbow;
       [girl.x, girl.lift, girl.z] = bow.top;
-      [uni.x, uni.z] = bow.foot;
       bow.land();
       camCut = true;
     }
@@ -8458,6 +8489,12 @@ if (TESTING && SAVED && SAVED.after) {
         shared.unfoldNext = true;
         goThrough(d);
       }
+    }
+    // (out at sea, in the boat, all three of them)
+    if (after.row) {
+      shared.boat.launch('regenboog');
+      shared.boat.goTo(...after.row);
+      camCut = true;
     }
     if (after === 'ending') goHome();
     if (after === 'sleepy') {
@@ -8647,7 +8684,7 @@ function showWho() {
   whoBtn.style.backgroundPosition = 'center';
 } // (a face inside the button with room round it: at full size it filled the button to its rim, too big. Oscar)
 function swapSisters(quiet) {
-  if (playing || through) return false;
+  if (playing || through || isAlone() || aloneStep()) return false;
   const a = girl.kid,
     b = zus.kid;
   girl.become(FIGS[b]);
@@ -8964,6 +9001,7 @@ function frame(now) {
       if (Math.abs(sx) > 0.2 * il) girl.face = Math.sign(sx);
     }
   }
+  stepAlone();
   // the unicorn walks after her (or carries her)
   const uniHop = (() => {
     if (flight.on || uniLeap || uni.away || (uni.busy && !ride.on)) return null;
@@ -9465,7 +9503,8 @@ function frame(now) {
   sun.position.y = lerp(4.6, 24, eve);
   moon.position.y = lerp(22, 4.8, eve);
   // (from the candy island the village's painted sky is a small piece with a hard edge, its foot the sunset's orange)
-  sky.visible = !skyOff && !(set.name === 'regenboog' && eve > 0.4);
+  // (nor in thick steam: it does not fade with the rest)
+  sky.visible = !skyOff && misty < 0.6 && !(set.name === 'regenboog' && eve > 0.4);
   for (const s of stars.children) s.position.y = lerp(28, 3.5 + (s.id % 5) * 0.7, eve);
   // rain: grey and soft, the sun pulled up, grey clouds let down; after it, the rainbow a while (rain.js)
   {
@@ -9676,9 +9715,15 @@ function frame(now) {
       scene.fog.near = 30 + far * 1.6;
       scene.fog.far = 95 + far * 3;
       // Clear air across the whole candy island, including the airborne arrival.
-      if (want.clearAir || set.name === 'regenboog' || playing?.clearAir === true) {
-        scene.fog.near = 260;
-        scene.fog.far = 700;
+      // (it clears little by little, and comes back so)
+      clearing = clamp(
+        clearing + (want.clearAir || set.name === 'regenboog' || playing?.clearAir === true ? dt / 2.2 : -dt / 2.2),
+        0,
+        1
+      );
+      if (clearing > 0) {
+        scene.fog.near = lerp(scene.fog.near, 260, clearing * clearing);
+        scene.fog.far = lerp(scene.fog.far, 700, clearing * clearing);
       }
       // (a number, 0 to 1: the haze draws back little by little, and at the end it still lies over the far sea: the view from
       //  the castle's tower)
@@ -9694,9 +9739,14 @@ function frame(now) {
       }
       // (the first flight's look towards the castle: the haze draws back for it, and comes again)
       // (rough: a sea mist that lets the other islands fade, on top of the beach's dune)
-      if (want.mist) {
-        scene.fog.near = lerp(scene.fog.near, 9, want.mist);
-        scene.fog.far = lerp(scene.fog.far, 52, want.mist);
+      // (it thins out little by little, also when the shot that brought it is over)
+      misty = Math.max(want.mist || 0, misty - dt / 2.6);
+      if (misty > 0) {
+        const m = misty * misty * (3 - 2 * misty);
+        scene.fog.near = lerp(scene.fog.near, 9, m);
+        scene.fog.far = lerp(scene.fog.far, 52, m);
+        // (the sky too, or all that is far off stands against it as a white shape)
+        scene.background.lerp(scene.fog.color, m);
       }
       if (want.haze) {
         scene.fog.near = lerp(scene.fog.near, 170, want.haze);
@@ -9828,7 +9878,19 @@ function drawStage() {
     viewM.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
     view.setFromProjectionMatrix(viewM);
     for (const s of sets) {
-      s.root.visible = s.sunk !== 'down' && (s === set || view.intersectsBox(s.box3));
+      const inView = view.intersectsBox(s.box3);
+      // (a toy with `alone: true`, the ride up to the star: no other island in the picture. Each goes and comes back while the camera
+      // looks another way, so nobody sees it happen; when the toy is over they are all there again at once)
+      const alone = playing?.alone;
+      if (alone === undefined || !inView) s.away = !!alone && s !== set;
+      s.root.visible = s.sunk !== 'down' && !s.away && (s === set || inView);
+      if (s.away) {
+        s.awayFigs = s.awayFigs || s.figs.filter(f => f.pose.visible);
+        for (const f of s.awayFigs) f.pose.visible = !!f.perched;
+      } else if (s.awayFigs) {
+        for (const f of s.awayFigs) f.pose.visible = true;
+        s.awayFigs = null;
+      }
       // a set far from the picture keeps the places its pieces had (its glued sheets and the hidden pieces under them
       // were a fifth of every frame); it wakes a stretch before it comes into view, so nothing on it is ever seen out of place
       s.root.matrixWorldAutoUpdate = s.root.visible || view.intersectsBox(wakeBox.copy(s.box3).expandByScalar(10));
@@ -10058,10 +10120,6 @@ window.__p = {
       shots: q.shots.filter(s => s.zone).map(s => ({ name: s.name, zone: s.zone })),
       taps: Object.keys(q.names)
     };
-  },
-  /** the folding cake's top when it stands tall (foldcake.js) */
-  hillTop() {
-    return sets.find(s => s.name === 'regenboog')?.toys?.vouwtaart.top ?? null;
   },
   walkTo(x, z) {
     target = goTo(x, z);

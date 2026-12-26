@@ -21,7 +21,8 @@ function mixPaint(a, b) {
   return MIXED[k] || null;
 }
 
-/* ---- a sheet's prints: [u, v, a, hoof, colour], u and v 0 .. 1 over the sheet, a: which way it goes (0: to the right) ---- */
+/* ---- a sheet's prints: [u, v, a, kind, colour], u and v 0 .. 1 over the sheet, a: which way it goes (0: to the right), kind: 0 a
+   shoe, 1 a hoof, 2 a star, 3 a heart, 4 a pinch of glitter ---- */
 const LONG = 3.3, // the sheet
   DEEP = 2.2,
   WHITE = '#fbf8f0';
@@ -36,6 +37,58 @@ const hoof = (g, r) => {
   g.bezierCurveTo(-r, -r * 0.6, -r, r * 0.6, -r * 0.1, r * 0.8);
   g.bezierCurveTo(r * 0.8, r, r, r * 0.2, r * 0.2, 0);
 };
+/** a star: what the horse on its pole stamps in the fair's workshop (kind 2, fair-workshop.js) */
+const stamp = (g, r) => {
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5,
+      q = r * (i % 2 ? 0.6 : 1.3);
+    g.lineTo(Math.cos(a) * q, Math.sin(a) * q);
+  }
+  g.closePath();
+};
+/** and what it stamps fresh out of the paint: a heart (kind 3), its point down */
+export const heart = (g, r) => {
+  g.moveTo(0, r * 1.1);
+  g.bezierCurveTo(-r * 1.9, -r * 0.1, -r * 1.05, -r * 1.35, 0, -r * 0.45);
+  g.bezierCurveTo(r * 1.05, -r * 1.35, r * 1.9, -r * 0.1, 0, r * 1.1);
+};
+/** a pinch of glitter (kind 4): little sparks [x, y, how large], about a star's width round */
+export const SPARKS = Array.from({ length: 15 }, (_, i) => {
+  const a = i * 2.4,
+    d = 1.75 * Math.sqrt((i + 0.4) / 15);
+  return [Math.cos(a) * d, Math.sin(a) * d, i % 3 ? 0.27 : 0.5];
+});
+const glitter = (g, r) => {
+  for (const [x, y, q] of SPARKS)
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4,
+        l = q * r * (i % 2 ? 0.4 : 1),
+        px = x * r + Math.cos(a) * l,
+        py = y * r + Math.sin(a) * l;
+      if (i) g.lineTo(px, py);
+      else g.moveTo(px, py);
+    }
+};
+/** the shapes the pogo stick can have under its foot, as points, `r` from the middle (y down): 2 a star, 3 a heart, 5 a flower, 6 a moon, 7 a fish */
+export const stampPts = (kind, r) => {
+  const round = (n, f) => Array.from({ length: n }, (_, i) => f((i / n) * Math.PI * 2));
+  if (kind === 2) return Array.from({ length: 10 }, (_, i) => [Math.sin((i * Math.PI) / 5) * r * (i % 2 ? 0.52 : 1.05), -Math.cos((i * Math.PI) / 5) * r * (i % 2 ? 0.52 : 1.05)]);
+  if (kind === 3) return round(28, a => [(r * 16 * Math.sin(a) ** 3) / 16, (-r * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))) / 16]);
+  if (kind === 5) return round(50, a => [Math.cos(a - 0.314) * r * (0.78 + 0.3 * Math.abs(Math.cos(a * 2.5)) - 0.06), Math.sin(a - 0.314) * r * (0.72 + 0.3 * Math.abs(Math.cos(a * 2.5)))]);
+  if (kind === 6) {
+    // (its back, and home again along the bite out of it)
+    const back = Array.from({ length: 19 }, (_, i) => 0.95 + (i / 18) * (Math.PI * 2 - 1.9)).map(a => [Math.cos(a) * r, Math.sin(a) * r]),
+      bite = Array.from({ length: 13 }, (_, i) => Math.PI * 2 - 1.36 - (i / 12) * (Math.PI * 2 - 2.72)).map(a => [Math.cos(a) * r * 0.83 + r * 0.41, Math.sin(a) * r * 0.83]);
+    return [...back, ...bite.slice(1, -1)].map(([x, y]) => [x + r * 0.2, y]);
+  }
+  return [[-1.1, 0], [-0.85, 0.34], [-0.45, 0.56], [0, 0.6], [0.4, 0.4], [0.68, 0.14], [1.1, 0.56], [1, 0], [1.1, -0.56], [0.68, -0.14], [0.4, -0.4], [0, -0.6], [-0.45, -0.56], [-0.85, -0.34]].map(([x, y]) => [x * r, y * r]);
+};
+const shape = kind => (g, r) => {
+  stampPts(kind, r * 1.25).forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.closePath();
+};
+/** one print's outline, `r`: how large; at (0, 0), the way it goes to the right */
+export const printPath = (g, kind, r) => [shoe, hoof, stamp, heart, glitter, shape(5), shape(6), shape(7)][kind](g, kind ? r * 0.75 : r);
 /** a sheet that nobody has made: what the bear thinks of */
 export const SAMPLE = [
   [0.16, 0.24, 0.5, 0, '#8fc3e0'],
@@ -62,7 +115,7 @@ export function drawPrints(g, list, x, y, w, h, s) {
         g.rotate(a);
         g.fillStyle = col;
         g.beginPath();
-        (kind ? hoof : shoe)(g, kind ? r * 0.75 : r);
+        printPath(g, kind, r);
         g.fill();
         g.restore();
       }

@@ -1,13 +1,14 @@
 # The theatre in the jungle
 
 The square's guests act out what the two sisters have been through, with great care and very badly. The girls sit on a log and watch themselves. Set's measure. Picture:
-`regenboog-theatre/the-boat.jpg` (scene 3). Shapes to copy: `TH` (the theatre) and `PA` (scene 3) in `regenboog-street/draft-scenes.js`.
+`regenboog-theatre/the-boat.jpg` (scene 3, the draft). Code: `game/fair-theatre.js` (where it stands, what a tap brings, who is borrowed), `game/fair-theatre-front.js` (the stage),
+`game/fair-theatre-play.js` (the costumes and the scenes). Any scene on a sheet, without the game: `N=2 AT=0,2,4 node cdp.mjs tests/t-fair-theatre-sheet.mjs`; in the game: `tests/t-fair-theatre.mjs`.
 
 ## When it is there
 
 - **Until the surprise** nothing shows of it: the wood in the east of the jungle stands as it does now, also seen from the south lawn. She must feel lost there.
-- **After it** the leaves are open. A sandy path with two lanterns, (1.2, 31.0) and (5.2, 32.2), leads there from the big doors, and the sun over the stage is in sight from the path.
-  The change happens while she is inside the fair.
+- **After it** the leaves are open. A sandy path with two lanterns, (1.3, 31.55) and (5.0, 32.55), leads there from the big doors.
+  It is there from the moment the two sisters are together again (step `ribbon`), and changes while she is inside the fair. The two woods are the lists `EAST` in `fair-jungle.js`.
 - It is a toy, never in the way of the story: no bubble sends her there.
 
 ## Size and place
@@ -18,9 +19,9 @@ The square's guests act out what the two sisters have been through, with great c
 | front | two purple towers at x 8.15 and 13.85, 4.4 high with red points to 5.6; red bow between them with a gold sun, its middle at 5.15; big leaves around |
 | opening | 5 wide, 3.3 high; red curtain; seven footlights; backdrop 5 wide, one per scene |
 | clearing | sand, middle (11, 36.5), 10.4 × 6.8 |
-| logs | (8.1, 36.6), (13.9, 36.6), (7.6, 38), (14.4, 38), about 2.5 long, 0.48 high; the middle stays free, so nobody hides the stage |
-| gone after the surprise | trees and bushes in x 5.2..17.5, z 31.2..38; the tall leaves behind (z 31) stay |
-| camera, to try first | a shot of its own from x 4.5: `ax 11, az 34.6, fx 0.3, fz 0.3, span 16, rise 0.2, ly 2.4`. The whole front and the first logs in the picture. Not tried in the game yet |
+| logs | (8.1, 36.6), (13.9, 36.6), (7.6, 38), (14.4, 38), about 2.5 long, 0.48 high; the middle stays free, so nobody hides the stage. South of them, z 40.4, a low hedge from the path's bushes to the shore: beyond it she would leave the picture |
+| gone after the surprise | trees and bushes in x 1..17.5, z 31.2..38; the tall leaves behind (z 31) stay. In their place low bushes along the path and a wood's edge right of the stage |
+| camera | a shot of its own from x 4.6, `toneel`: span 17, rise 0.2, looking at (11, 35.2). The whole front and the first logs in the picture; the jungle's own shot ends there |
 
 ## Who plays whom
 
@@ -33,16 +34,16 @@ Always the same, so that one glance is enough. The costumes are clumsy on purpos
 | the older sister | zebra | brown paper wig with a tail |
 | mama | giraffe | paper mane, a carrot of her own; only her head, above the backdrop |
 | sea, wind and whatever has to be pulled | elephant | half behind a cardboard wave; his feet show |
-| scenery and bangs | panda | pushes things on, runs back |
-| the big roar | lion | behind the scenery; otherwise asleep on the right by the logs |
-| moon, star, strings from above | woman on stilts | her striped legs show at the side |
+| whoever has to push | panda | arms up when it is done |
+| the big roar | lion | behind the scenery, where he sleeps until it is his turn |
+| nobody, she only joins in | woman on stilts | at the surprise and in the bow. As a pair of legs beside the scenery she read as a striped curtain |
 | prompter | parrot | on top of the bow; giggles before the joke |
 
-They are the guests of the street, borrowed as for the surprise. They come over while she is on the path and out of sight, and are back in the street when she is.
+They are the guests of the street, borrowed as for the surprise. They are here as soon as the camera has the stage and no longer the street (x 5.2), and back home when she leaves it (x 4.7).
 
 ## How it goes
 
-- She comes near: the curtain is shut, feet run to and fro under it, somebody peeps through. Her sister sits down on a log, the unicorn before it.
+- She comes near: the curtain is shut, feet run to and fro under it, somebody peeps through. Her sister sits down on a log; the unicorn stays with the girl.
 - **A tap on the stage: the scene plays, 4 to 6 seconds.** Then the curtain falls, a bump and a rattle behind it, and it opens on the next one, which stands still and waits. So one
   tap is one scene. She may sit (a tap on a log) or stand; she can walk off at any time, and the play waits where it was.
 - One thing happens in each scene, and one thing goes wrong. No bubbles, no text: the pictures are ones she knows.
@@ -65,4 +66,5 @@ After the bow the curtain shuts, and the next tap begins again at 1. The second 
 - The hippo in a skirt with a carrot must read as the unicorn from the last log: the horn long and bright orange, the wigs large.
 - Dark in scene 5 is only on the stage, and short.
 - Heads of those who watch stay below the footlights in the picture.
-- Not checked: walking there, the path past the big doors, a finger on the stage at 750 × 313.
+- She never sits inside a log's solid: the seat is just south of it, lifted.
+- The two in wrapping paper are drawn when scene 5 is first wanted, in the prints she has then.

@@ -345,7 +345,7 @@ export function weiLand() {
       [37.9, 5.4],
       [37.0, 6.7],
       [35.8, 10.0],
-      // (the play lawn's south side two steps further out: room for the vault before the football)
+      // (the play lawn's south side two steps further out: room for the bales to jump over before the football)
       [32.4, 13.0],
       [27.4, 13.8],
       [22.8, 12.3],
@@ -473,29 +473,43 @@ export const VOYAGE = 50; // how far the island's shore lies from the beach's, o
 // (+26.4: the island a quarter bigger since 2026-12-17, its west shore where it was: Oscar found it cramped)
 ORIGIN.regenboog = [ORIGIN.strand[0] + 15.0 + VOYAGE + 26.4, ORIGIN.strand[1] + 20];
 export function regenboogLand() {
-  // the town: from the balloon wood in the west along the sea behind the houses to the painting corner in the east. Its south
-  // lies inside the walled bay's own land (biscuit-gate.js cove)
+  // the fair (docs/islands/regenboog-fair-plan.md), one land from shore to shore: the garden in the west, the square in the
+  // middle, the workshop in the east; the wall runs across at z 26 to 28, and south of it lies the jungle
   const SAND = shoreThrough(
     [
-      [-30.4, 15.0],
-      [-30.0, 9.4],
-      [-27.2, 5.0],
-      [-21.6, 2.6],
-      [-14.0, 1.4],
-      [-6.0, 0.9],
-      [1.2, 1.5],
-      [7.0, 3.1],
-      [12.2, 4.6],
-      [17.4, 5.3],
-      [21.8, 6.6],
-      [23.6, 9.8],
-      [22.2, 13.0],
-      [18.4, 15.6],
-      [16.0, 20.0],
-      [8.0, 22.4],
-      [-6.0, 22.8],
-      [-20.0, 22.4],
-      [-28.4, 20.0]
+      [-49.0, 20.6],
+      [-49.0, 15.0],
+      [-48.8, 9.4],
+      [-48.0, 3.8],
+      [-45.4, -0.6],
+      [-39.6, -1.6],
+      [-33.0, -1.5],
+      [-14.0, -1.4],
+      [-6.0, -1.8],
+      [1.2, -1.5],
+      [7.0, -1.2],
+      [13.0, -0.8],
+      [19.0, 0.2],
+      [23.6, 2.6],
+      [25.6, 7.4],
+      [25.8, 14.0],
+      [25.2, 20.6],
+      [24.6, 26.6],
+      [21.4, 31.4],
+      [18.4, 36.0],
+      [14.6, 40.4],
+      [8.0, 42.8],
+      [0.0, 43.4],
+      [-8.0, 43.0],
+      [-16.0, 43.8],
+      [-23.6, 43.8],
+      [-29.0, 41.4],
+      [-31.4, 36.0],
+      [-32.0, 31.0],
+      [-35.0, 29.4],
+      [-41.0, 28.9],
+      [-46.2, 28.2],
+      [-48.6, 25.2]
     ],
     601,
     8,
@@ -504,8 +518,10 @@ export function regenboogLand() {
   return {
     SAND,
     GRASS: inset(SAND, 0.8),
-    // (in the walled bay in the south, past the rainbow on its west shore: biscuit-gate.js)
-    bridge: { x0: -35.3, x1: -31.9, z0: 37.4, z1: 38.6 }
+    // (beside the station in the garden, out of sight of the jungle)
+    bridge: { x0: -55.3, x1: -49.9, z0: 19.4, z1: 20.6 },
+    // (what the sandbanks out at sea are measured from, islets.js: they lie south-west of the island, clear of the rings)
+    isles: [-36.54, 38]
   };
 }
 

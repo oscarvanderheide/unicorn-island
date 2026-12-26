@@ -469,6 +469,9 @@ function rig(o, view, pose, f) {
   // ('duik': lying along under water, both arms ahead as in 'up')
   const diving = pose === 'duik';
   if (diving) pose = 'up';
+  // ('zoef0' and 'zoef1': racing down with both arms up, her hair flying behind her; two drawings, for the flutter)
+  const racing = pose === 'zoef0' ? 0.55 : pose === 'zoef1' ? 0.8 : 0;
+  if (racing) pose = 'up';
   const s =
       f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
     sh = o.neck + 12,
@@ -810,8 +813,9 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 1.15, sh - A * 0.5];
       r.bent = true;
     }
-    // over the vault's box (vault.js): 'bok' her legs out before her, one each side of it, her hands down on its top;
-    // 'spar0', 'spar1' arms ahead and her legs kicking, on her tummy on the box or head first in the straw
+    // jumping bales of straw (strawjump.js). 'bok' the leapfrog: her legs out before her, one each side, her hands down on the top bale;
+    // 'sprong' the hop: one leg far ahead, the other behind, her arms up; 'duw' both hands flat against the pile;
+    // 'trap0' to 'trap3' her legs kicking, on her tummy up on the pile or head first in the hay
     if (pose === 'bok') {
       r.over = true;
       r.hipN = [cx + 6, o.hem - 8];
@@ -821,8 +825,20 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 20, sh + A * 1.05];
       r.handF = [cx + 12, sh + A * 1.05];
     }
-    if (pose === 'spar0' || pose === 'spar1') {
-      const k = pose === 'spar1' ? 1 : -1;
+    if (pose === 'sprong') {
+      r.footN = [cx + 14 + L * 0.9, o.hem + 6];
+      r.footF = [cx - 16 - L * 0.9, o.hem + 4];
+      r.handN = [cx + 13 + A * 0.85, sh - A * 0.55];
+      r.handF = [cx - 12 - A * 0.7, sh - A * 0.35];
+    }
+    if (pose === 'duw') {
+      r.footN = [cx + 12, o.foot - 2];
+      r.footF = [cx - 24, o.foot - 3];
+      r.handN = [cx + 13 + A * 1.05, sh + A * 0.05];
+      r.handF = [cx + 8 + A * 1.05, sh - A * 0.1];
+    }
+    if (/^trap\d$/.test(pose)) {
+      const k = [-1, -0.36, 0.36, 1][+pose[4]];
       r.handN = [cx + 13 + A * 0.75, sh - A * 0.8];
       r.handF = [cx + 4 + A * 0.75, sh - A * 0.75];
       r.footN = [cx + 8 + k * 17, o.foot - 4];
@@ -831,6 +847,12 @@ function rig(o, view, pose, f) {
     if (pose === 'up') {
       r.handN = [cx + 13 + A * 0.9, sh - A * 0.7];
       r.handF = [cx + 4 + A * 0.9, sh - A * 0.6];
+    }
+    if (racing) {
+      // (stretched, one each way: they have to show beside a big head of hair)
+      r.hairUp = racing;
+      r.handN = [cx + 13 + A * 1.3, sh - A * 0.95];
+      r.handF = [cx - 12 - A * 1.45, sh - A * 0.8];
     }
     if (pose === 'swim') {
       // the crawl: her card lies along the water (paper.js leans it), so 'up' is ahead and +x is down in the water

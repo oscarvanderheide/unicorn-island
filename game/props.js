@@ -1053,7 +1053,8 @@ const paneMat = new THREE.MeshStandardMaterial({
  *  into it is a cut to the door of that name on another set, and a tap on the house sends her in. The lamp is then on in
  *  the evening and while the door stands open. */
 export function cottage(S, x, y, z, doorName = null, tint = {}) {
-  // (tint.scale: a bigger house, the meadow's farmhouse)
+  // (tint.scale: a bigger house, the meadow's farmhouse; tint.strips: the lines along the roof; tint.boxes false: no
+  // flower boxes. What is hung on it afterwards goes in `g`: housedress.js)
   const k = tint.scale || 1,
     HOUSE = { x, z, w: 2.4 * k, d: 1.8 * k, h: 1.8 * k };
   const house = new THREE.Group();
@@ -1182,7 +1183,7 @@ export function cottage(S, x, y, z, doorName = null, tint = {}) {
       house.add(r);
       // scalloped tiles: strips of slightly darker card along the roof
       for (let i = 0; i < 3; i++) {
-        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, d + 0.38), paper('#437e7b'));
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, d + 0.38), paper(tint.strips || '#437e7b'));
         strip.position.set(
           s * (w / 4 + 0.04) + s * (-0.35 + i * 0.35) * Math.cos(Math.atan2(0.85, w / 2 + 0.18)),
           h + 0.75 / 2 + 0.06 - (i - 1) * 0.35 * Math.sin(Math.atan2(0.85, w / 2 + 0.18)),
@@ -1204,7 +1205,7 @@ export function cottage(S, x, y, z, doorName = null, tint = {}) {
     chim.castShadow = true;
     house.add(chim);
     // flower boxes under the front windows, with paper flowers
-    for (const cx of [-0.78, 0.78]) {
+    for (const cx of tint.boxes === false ? [] : [-0.78, 0.78]) {
       const box = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.14, 0.14), [
         edgeMat,
         edgeMat,
@@ -1276,6 +1277,7 @@ export function cottage(S, x, y, z, doorName = null, tint = {}) {
   S.wall(x, z, HOUSE.w / 2 + 0.15, HOUSE.d / 2 + 0.12);
   return {
     ...HOUSE,
+    g: house,
     door,
     toggle,
     get open() {

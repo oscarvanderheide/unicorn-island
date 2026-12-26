@@ -838,6 +838,8 @@ export function flamingo(S, x, z, name = 'flamingo', kind = 'legs') {
   const me = {
     f,
     splash: null,
+    // (what flies up: raspberry jelly, or water)
+    drops: ['#f55485', '#ff94ad', '#c33767'],
     /** the other one does something: in `s` seconds, 'along' or 'flap' */
     later(s, what) {
       due = s;
@@ -867,7 +869,7 @@ export function flamingo(S, x, z, name = 'flamingo', kind = 'legs') {
           if (Math.hypot(f.x - home[0], f.z - home[1]) > 1.2) return;
           sfx.splash(0.6);
           me.splash?.(f.x, f.z);
-          S.confetti(f.x, (f.y || 0) + 0.2, f.z + 0.1, ['#f55485', '#ff94ad', '#c33767'], 14, undefined, 2);
+          S.confetti(f.x, (f.y || 0) + 0.2, f.z + 0.1, me.drops, 14, undefined, 2);
         }
         if (cross(4.0)) f.hopV = 1.6;
       } else if (act === NECK) {

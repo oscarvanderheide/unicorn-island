@@ -21,11 +21,13 @@ const LEAVES = ['#d9a066', '#c98a5e', '#e2b56b', '#b9785a'];
 /**
  * piles: [[x, z, leaves, size = 1], ...] where they lie (size: how wide and high the heap); ground(x, z): the floor's height there; free(x, z): may a leaf land there
  * (on the island's grass, not in the sea). kind: { shape, cols } for heaps of something else than leaves (the candy
- * island's sprinkles: set-regenboog.js, biscuit-gate.js)
+ * island's sprinkles: set-regenboog.js, biscuit-gate.js); { fall }: how fast it comes down, a leaf 0.55; { tall }: so many times as high a heap; { away }: no heap lies there until `put`; { sound }: a kick's,
+ * for the leaves' rustle; { land(x, z, colour) }: true when a leaf that comes down there sticks (glitter on paper: fair-glitter.js)
  */
 export function leafPiles(S, piles, ground, free, kind = {}) {
   const SHAPE = kind.shape || LEAF,
-    COLS = kind.cols || LEAVES;
+    COLS = kind.cols || LEAVES,
+    FALL = kind.fall || 0.55;
   const R = rng(4711),
     geo = card(SHAPE, 0.006, paper(COLS[0])).geometry,
     leaves = [];
@@ -38,7 +40,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         r = Math.sqrt(R()) * (low ? 0.8 : 0.95),
         x = px + Math.cos(a) * r * 0.62 * size,
         z = pz + Math.sin(a) * r * 0.44 * size,
-        top = 0.2 * Math.min(size, 2.2) * (1 - r * r), // (a wide heap is not a hill)
+        top = 0.2 * (kind.tall || 1) * Math.min(size, 2.2) * (1 - r * r), // (a wide heap is not a hill)
         home = {
           x,
           z,
@@ -60,6 +62,8 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         col: low && !kind.cols && R() < 0.6 ? COLS.length - 1 : Math.floor(R() * COLS.length),
         flying: false,
         back: null, // (on its way back into its heap: the hedgehog's leaves, woodland.js)
+        gone: !!kind.away, // (not there: a heap that has yet to be put down)
+        stuck: false,
         wet: null, // (afloat on a puddle in the rain: rain.js, through S.puddle)
         pile
       });
@@ -84,7 +88,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
     size,
     shiver: 0
   }));
-  const inHeap = (l, p) => !l.flying && !l.back && Math.hypot((l.x - p.px) / (0.7 * p.size), (l.z - p.pz) / (0.5 * p.size)) < 1;
+  const inHeap = (l, p) => !l.flying && !l.back && !l.gone && Math.hypot((l.x - p.px) / (0.7 * p.size), (l.z - p.pz) / (0.5 * p.size)) < 1;
   let clock = 0,
     look = 0;
   const o = new THREE.Object3D();
@@ -95,7 +99,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         sh = shiver && !l.flying && !l.back && (!at || Math.hypot(l.x - at[0], l.z - at[1]) < 0.7) ? shiver : 0;
       o.position.set(l.x, l.y + (sh ? 0.012 * sh * Math.sin(clock * 23 + i) : 0), l.z);
       o.rotation.set(l.rx, l.ry, l.rz + (sh ? 0.12 * sh * Math.sin(clock * 17 + i * 1.7) : 0));
-      o.scale.setScalar(l.s);
+      o.scale.setScalar(l.gone || (l.back?.from && l.back.t <= 0) ? 0 : l.s);
       o.updateMatrix();
       meshes[l.col].setMatrixAt(slot[i], o.matrix);
     });
@@ -119,31 +123,83 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
     l.spin = [(R() - 0.5) * 14, (R() - 0.5) * 8, (R() - 0.5) * 12];
     kicks++;
   };
+  const still = l => !l.flying && !l.back && !l.gone && !l.stuck;
   return {
+    /** heap i is put down at (x, z): it comes pouring out of `from` ([x, y, z]), the bottom first. Whatever was left of it elsewhere is gone */
+    put(i, x, z, from) {
+      const h = heaps[i],
+        mine = leaves.filter(l => l.pile === i);
+      mine.forEach((l, k) => {
+        const q = l.home,
+          up = q.y - ground(q.x, q.z);
+        q.x += x - h.px;
+        q.z += z - h.pz;
+        q.y = ground(q.x, q.z) + up;
+        // (the bottom ones are last in the list)
+        const wait = (mine.length - 1 - k) / mine.length;
+        Object.assign(l, { gone: false, stuck: false, flying: false, wet: null, x: from[0], y: from[1], z: from[2] });
+        l.back = { x: from[0], y: from[1], z: from[2], rz: l.rz, t: -wait * 1.8, d: 0.42, from: true };
+      });
+      h.px = x;
+      h.pz = z;
+      draw();
+    },
+    /** something comes down at (x, z): every leaf within `r` flies up and out from there, of whichever heap */
+    puff(x, z, r) {
+      let n = 0;
+      for (const l of leaves) {
+        if (!still(l)) continue;
+        const dx = l.x - x + (R() - 0.5) * 0.3,
+          dz = l.z - z + (R() - 0.5) * 0.3,
+          d = Math.hypot(dx, dz) || 1;
+        if (Math.hypot(l.x - x, l.z - z) > r) continue;
+        kick(l, dx / d, dz / d, 1.4 + R() * 1.4);
+        n++;
+      }
+      if (n) (kind.sound || S.sfx.rustle)();
+      return n;
+    },
+    /** the leaves for which test(x, z) holds are there no longer */
+    gone(test) {
+      let n = 0;
+      for (const l of leaves) if (!l.gone && test(l.x, l.z)) Object.assign(l, { gone: true, stuck: false, flying: false, back: null, wet: null }), n++;
+      if (n) draw();
+    },
+    /** leaf number k (any number), if it lies still: [x, y, z], or null */
+    some(k) {
+      const l = leaves[k % leaves.length];
+      return !l.gone && !l.flying && !l.back ? [l.x, l.y, l.z] : null;
+    },
+    count: () => ({ lie: leaves.filter(still).length, stuck: leaves.filter(l => l.stuck).length, fly: leaves.filter(l => l.flying).length }),
     /** how full heap i is (0..1) */
     heap: i => leaves.filter(l => l.pile === i && inHeap(l, heaps[i])).length / heaps[i].n,
-    /** everything in heap i flies up and out from its middle (the hedgehog jumping out); `at`, `r`: only round that spot */
-    burst(i, at, r = 1) {
+    /** everything in heap i flies up and out from its middle (the hedgehog jumping out); `at`, `r`: only round that spot;
+     *  `share`: only so much of it; `hard`: how much higher and further than a kick (a jump into the farm's hay) */
+    burst(i, at, r = 1, { share = 1, hard = 1 } = {}) {
       const h = heaps[i],
         p = { ...h, ...(at && { px: at[0], pz: at[1] }) };
       for (const l of leaves) {
         if (!inHeap(l, h) || (at && Math.hypot(l.x - at[0], l.z - at[1]) > r)) continue;
+        if (share < 1 && R() > share) continue;
         const dx = l.x - p.px + (R() - 0.5) * 0.2,
           dz = l.z - p.pz + (R() - 0.5) * 0.2,
           d = Math.hypot(dx, dz) || 1;
         kick(l, dx / d, dz / d, 1.2 + R() * 1.6);
+        l.vy = Math.min(l.vy * hard, 4.6);
+        l.vx *= Math.sqrt(hard);
+        l.vz *= Math.sqrt(hard);
       }
       h.shiver = 0;
       draw();
     },
-    /** heap i's own leaves lying within `reach` skitter back into it over the ground, as if pulled in from under it */
-    gather(i, reach = 5) {
+    /** heap i's own leaves lying within `reach` skitter back into it over the ground, as if pulled in from under it (`quick`: so many times as fast) */
+    gather(i, reach = 5, quick = 1) {
       const p = heaps[i];
       let n = 0;
       for (const l of leaves) {
         if (l.pile !== i || l.flying || l.back || Math.hypot(l.x - p.px, l.z - p.pz) > reach) continue;
         if (Math.hypot(l.x - l.home.x, l.z - l.home.z) < 0.05) continue;
-        l.back = { x: l.x, z: l.z, y: l.y, rz: l.rz, t: -R() * 0.5, d: 0.7 + R() * 0.7 };
+        l.back = { x: l.x, z: l.z, y: l.y, rz: l.rz, t: -R() * 0.5, d: (0.7 + R() * 0.7) / quick };
         n++;
       }
       return n;
@@ -218,14 +274,14 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         if (speed < 0.35 || speed > 9 || Math.abs(f.y - ground(x, z)) > 0.35) continue;
         const reach = f === S.uni ? 0.42 : 0.3;
         for (const l of leaves) {
-          if (l.flying || l.back || l.wet || Math.abs(l.x - x) > reach || Math.abs(l.z - z) > reach) continue;
+          if (!still(l) || l.wet || Math.abs(l.x - x) > reach || Math.abs(l.z - z) > reach) continue;
           if (Math.hypot(l.x - x, l.z - z) > reach) continue;
           kick(l, dx / d, dz / d, speed);
           kicked++;
         }
       }
       if (kicked && rustle <= 0) {
-        S.sfx.rustle();
+        (kind.sound || S.sfx.rustle)();
         rustle = 0.35;
       }
       for (const l of leaves) {
@@ -233,11 +289,11 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         moved = true;
         l.ph += dt;
         // paper in the air: it rises on the kick, slows hard, and comes down slowly, rocking side to side as it goes
-        l.vy -= 4.5 * dt;
+        l.vy -= (kind.fall ? 7 : 4.5) * dt;
         const drag = Math.exp(-2.2 * dt);
         l.vx *= drag;
         l.vz *= drag;
-        if (l.vy < -0.55) l.vy = -0.55 - 0.1 * Math.sin(l.ph * 2.3);
+        if (l.vy < -FALL) l.vy = -FALL - 0.1 * Math.sin(l.ph * 2.3);
         const sway = l.vy < 0 ? Math.sin(l.ph * 4.2) * 0.55 : 0;
         const nx = l.x + (l.vx + sway * Math.cos(l.rz)) * dt,
           nz = l.z + (l.vz + sway * Math.sin(l.rz)) * dt;
@@ -260,6 +316,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
           l.flying = false;
           l.rx = -Math.PI / 2 + (R() - 0.5) * 0.3;
           l.ry = (R() - 0.5) * 0.2;
+          l.stuck = !!kind.land?.(l.x, l.z, l.col);
         }
       }
       // a leaf in a puddle floats on it and bobs, and is pushed along by whoever wades past; it lies down on the ground
@@ -267,7 +324,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
       const pud = S.puddle;
       if (pud && (look -= dt) <= 0) {
         look = 0.4;
-        for (const l of leaves) if (!l.flying && !l.back && !l.wet && pud(l.x + ox, l.z + oz)) l.wet = { vx: 0, vz: 0 };
+        for (const l of leaves) if (still(l) && !l.wet && pud(l.x + ox, l.z + oz)) l.wet = { vx: 0, vz: 0 };
       }
       for (const l of leaves) {
         const w = l.wet;
@@ -314,7 +371,7 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         // over the ground in little hops, turning as it goes, onto its place in the heap
         l.x = b.x + (h.x - b.x) * e;
         l.z = b.z + (h.z - b.z) * e;
-        l.y = b.y + (h.y - b.y) * e + Math.abs(Math.sin(k * Math.PI * 3)) * 0.06 * (1 - k);
+        l.y = b.from ? b.y + (h.y - b.y) * k * k + Math.sin(k * Math.PI) * 0.12 : b.y + (h.y - b.y) * e + Math.abs(Math.sin(k * Math.PI * 3)) * 0.06 * (1 - k);
         l.rz = b.rz + (h.rz - b.rz) * e + Math.sin(k * Math.PI) * 1.2;
         l.rx = h.rx;
         l.ry = h.ry;

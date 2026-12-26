@@ -1,120 +1,21 @@
-// The gumball machine on the round place in the candy island's middle (Oscar, 2026-11-30: "a large white patch in front of
-// the rainbow ... we can add something with nice interactions there because it feels kinda empty"). A big glass globe full
-// of gumballs on a red stand, cut from paper.
-//   the crank     a tap on the machine, or walking into its front: she turns the crank, click click click, and a gumball
-//                 drops out of the chute and rolls off across the place. They are real little balls (dog.js ball): they
-//                 roll, bounce off things, and walking into one nudges it along. At most six lie about; a seventh puffs
-//                 the oldest away
+// The gumballs of the machine on the fair's street (fair-street.js draws it, fair-play.js puts the two together).
+//   the crank     a tap on the machine: its crank goes round, click click click, and a gumball drops out of the hatch and rolls
+//                 over the street to where she is. They are real little balls (dog.js ball): they roll, bounce off things,
+//                 and walking into one nudges it along. At most six lie about; a seventh puffs the oldest away
 //   a gumball     a tap on one: she picks it up, chews (munch munch), and blows a bubble of its colour, bigger and bigger,
 //                 until it lifts her off her feet; she floats a moment, POP, and down she comes with a giggle
-import { E, S as SM, U, P, piece, ink } from './cut.js';
+import { E, piece, ink } from './cut.js';
 import { ball } from './dog.js';
 
 const GUMS = ['#E8505B', '#F2C14E', '#5DBB63', '#4FA3D8', '#F4A6C4', '#9B72E8'];
 const LIGHT = ['#F59AA0', '#FBE39A', '#A6E3A0', '#A8D4EE', '#FBD3E2', '#CBB6F2'];
 
-/** the machine: frames 0-3 are the crank turned a quarter further each */
-const MACHINE = {
-  w: 220,
-  h: 360,
-  frames: 4,
-  size: 2.0,
-  thing: true,
-  draw(g, f) {
-    // the stand: a red body with a little foot
-    piece(
-      g,
-      '#D9434F',
-      SM([
-        [58, 236],
-        [162, 236],
-        [172, 330],
-        [48, 330]
-      ])
-    );
-    piece(
-      g,
-      '#B8323F',
-      P([
-        [40, 326],
-        [180, 326],
-        [186, 350],
-        [34, 350]
-      ]),
-      0.5
-    );
-    ink(
-      g,
-      'rgba(255,255,255,.25)',
-      P([
-        [66, 244],
-        [80, 244],
-        [74, 322],
-        [60, 322]
-      ])
-    );
-    // the chute, where the gumball comes out
-    piece(g, '#D8DEE4', U(E(110, 312, 20, 12)), 0.5);
-    ink(g, '#6F7880', E(110, 314, 13, 7));
-    // the crank: a silver disc and a handle turning round it
-    piece(g, '#D8DEE4', E(110, 268, 24, 24), 0.6);
-    ink(g, '#B5BEC6', E(110, 268, 15, 15));
-    const a = (f * Math.PI) / 2 - Math.PI / 2,
-      hx = 110 + Math.cos(a) * 18,
-      hy = 268 + Math.sin(a) * 18;
-    piece(g, '#EFF3F6', U(E(hx, hy, 8, 8)), 0.4);
-    ink(g, '#F4A6C4', E(hx, hy, 4.5, 4.5));
-    // the collar under the globe
-    piece(
-      g,
-      '#D9434F',
-      P([
-        [50, 214],
-        [170, 214],
-        [164, 240],
-        [56, 240]
-      ]),
-      0.5
-    );
-    // the glass globe, heaped with gumballs, and its shine
-    piece(g, '#EAF6F8', E(110, 128, 94, 92));
-    const R = (() => {
-      let s = 7;
-      return () => (s = (s * 16807) % 2147483647) / 2147483647;
-    })();
-    for (let row = 0; row < 7; row++)
-      for (let i = 0; i < 9; i++) {
-        const x = 34 + i * 19 + (row % 2) * 9 + (R() - 0.5) * 4,
-          y = 204 - row * 17 + (R() - 0.5) * 4;
-        if (Math.hypot((x - 110) / 86, (y - 128) / 84) > 0.94 || y < 96) continue;
-        const k = Math.floor(R() * GUMS.length);
-        ink(g, GUMS[k], E(x, y, 9.5, 9.5));
-        ink(g, 'rgba(255,255,255,.55)', E(x - 3, y - 3.5, 3, 2.2));
-      }
-    ink(g, 'rgba(255,255,255,.7)', E(70, 82, 16, 30, 0.5));
-    ink(g, 'rgba(255,255,255,.5)', E(150, 190, 6, 12, 0.5));
-    // the red cap and its knob
-    piece(
-      g,
-      '#D9434F',
-      P([
-        [60, 46],
-        [160, 46],
-        [150, 28],
-        [70, 28]
-      ]),
-      0.5
-    );
-    piece(g, '#E8505B', E(110, 20, 12, 10), 0.4);
-    ink(g, 'rgba(255,255,255,.5)', E(106, 16, 4, 3));
-  }
-};
 /** one gumball, rolling about: a frame per colour */
 const GUM = {
   w: 56,
   h: 56,
   frames: GUMS.length,
-  size: 0.3,
+  size: 0.42,
   thing: true,
   draw(g, f) {
     piece(g, GUMS[f], E(28, 28, 21, 21), 0.5);
@@ -138,17 +39,11 @@ const BUBBLE = {
   }
 };
 
-/** the machine at (x, z) in the set's measure, the ground at height y */
-export function gumballs(S, x, y, z) {
+/** `tower`: { at: [x, z], hatch: how far before it they come out, turn(k): its crank, 0 .. 1 round }, in the set's measure, the ground at height y */
+export function gumballs(S, tower, y = 0) {
   const { girl, sfx } = S,
-    [mx, mz] = S.at([x, z]);
-  const m = S.figure('kauwgomautomaat', MACHINE);
-  m.x = mx;
-  m.z = mz;
-  m.floatY = m.y = y;
-  m.face = 1;
-  S.solid({ x, z, r: 0.45 });
-  const FRONT = [mx + 0.5, mz + 0.62]; // (beside its front, so she never hides the machine from us)
+    [x, z] = tower.at,
+    [mx, mz] = S.at([x, z + tower.hatch]);
   // six gumballs, waiting inside the machine until one is turned out
   const pool = GUMS.map((c, i) => {
     const b = ball(S, x, y, z, c, 'kauwgom' + i, GUM);
@@ -165,52 +60,13 @@ export function gumballs(S, x, y, z) {
   bub.face = 1;
   let mode = null,
     t = 0,
+    turn = -1,
     cranks = 0,
     chews = 0,
     pops = 0,
-    rest = 0,
-    wasIn = false,
-    lastZ = 0,
     next = 0,
     gum = null,
-    from = null,
     popAt = 0;
-  // the crank: she turns it, a gumball comes out and rolls off
-  const crankToy = {
-    look: [mx, mz + 0.5],
-    step(dt) {
-      const was = t;
-      t += dt;
-      if (t < 0.25) {
-        const k = t / 0.25;
-        girl.x = from[0] + (FRONT[0] - from[0]) * k;
-        girl.z = from[1] + (FRONT[1] - from[1]) * k;
-        girl.walking = true;
-        girl.view = 'back';
-        return;
-      }
-      girl.x = FRONT[0];
-      girl.z = FRONT[1];
-      girl.walking = false;
-      girl.view = 'back';
-      girl.poseName = 'hold';
-      const q = Math.min(3, Math.floor((t - 0.25) / 0.25));
-      m.setFrame(q);
-      if (Math.floor((was - 0.25) / 0.25) !== Math.floor((t - 0.25) / 0.25) && t < 1.1) sfx.click();
-      if (was < 1.1 && t >= 1.1) {
-        m.setFrame(0);
-        m.hopV = 1;
-        drop();
-      }
-      if (t > 1.35) {
-        girl.poseName = null;
-        girl.view = 'front';
-        mode = null;
-        rest = 1;
-        S.stopPlay();
-      }
-    }
-  };
   const drop = () => {
     let b = pool.find(q => !q.out);
     if (!b) {
@@ -225,24 +81,51 @@ export function gumballs(S, x, y, z) {
     b.out = true;
     b.at = performance.now();
     b.held = null;
-    const a = -0.2 - Math.random() * 1.1; // out of the chute on the side away from her, off towards us
-    b.x = mx - 0.3;
-    b.z = mz + 0.62;
-    b.lift = 0.3;
-    b.f.g.visible = true; // (just clear of the machine's own solid, or it could not roll)
-    b.kick(Math.sin(a), Math.cos(a), 2.2 + Math.random() * 0.9, 1.6);
+    // out of the hatch, and over the street to her
+    b.x = mx;
+    b.z = mz;
+    b.lift = 0.2;
+    b.drop = 0;
+    b.way = { t: 0, far: 0 };
+    b.f.g.visible = true;
+    sfx.pop();
+  };
+  /** one step along its way: down out of the hatch, and straight to her, slower as it gets there; it comes to lie a step before her */
+  const travel = (b, dt) => {
+    const w = b.way,
+      dx = girl.x - b.x,
+      dz = girl.z - b.z,
+      d = Math.hypot(dx, dz) || 1;
+    b.drop -= 9.8 * dt;
+    b.lift = Math.max(0, b.lift + b.drop * dt);
+    if (b.lift === 0 && b.drop < -1) {
+      b.drop *= -0.45;
+      sfx.thud(0.3);
+    }
+    w.t += dt;
+    if (d < 1.7 || w.t > 6) {
+      b.way = null;
+      b.kick(dx, dz, Math.min(2.4, Math.max(0.6, (d - 0.8) * 1.9)), 0.4);
+      return;
+    }
+    // (once under way it does not swerve after her like a dog: it only bends a little)
+    const a = Math.atan2(dz, dx);
+    w.a = w.a === undefined ? a : w.a + Math.max(-0.5 * dt, Math.min(0.5 * dt, Math.atan2(Math.sin(a - w.a), Math.cos(a - w.a))));
+    const v = Math.min(3.4, 1.4 + d * 0.5) * dt,
+      nx = b.x + Math.cos(w.a) * v,
+      nz = b.z + Math.sin(w.a) * v;
+    b.roll -= (nx - b.x) / 0.2;
+    if (Math.floor(w.far / 1.5) !== Math.floor((w.far + v) / 1.5)) sfx.tick();
+    w.far += v;
+    [b.x, b.z] = [nx, nz];
+    Object.assign(b.f, { x: b.x, z: b.z, lift: b.lift, tilt: b.roll, face: 1 });
+    // (she walked away behind it)
+    if (Math.abs(Math.atan2(Math.sin(a - w.a), Math.cos(a - w.a))) > 1.4) b.way = null;
   };
   const crank = () => {
-    if (mode || S.playing()) return;
-    mode = 'crank';
-    t = 0;
+    if (turn >= 0) return;
+    turn = 0;
     cranks++;
-    from = [girl.x, girl.z];
-    S.play(crankToy);
-  };
-  m.onTap = () => {
-    if (mode || S.playing()) return;
-    S.walkThen(FRONT[0], FRONT[1], crank, 0.5);
   };
   // a gumball: she chews it and blows a bubble that lifts her off her feet, then pops
   const mouth = () => [girl.x, girl.y + girl.lift + girl.H * 0.6 - (girl.swimY || 0), girl.z + 0.1];
@@ -315,7 +198,7 @@ export function gumballs(S, x, y, z) {
     S.play(chewToy);
   };
   const tapGum = (b, tries = 0) => {
-    if (mode || S.playing() || !b.out) return;
+    if (mode || S.playing() || !b.out || b.way) return;
     S.walkThen(
       b.x,
       b.z + 0.3,
@@ -326,9 +209,9 @@ export function gumballs(S, x, y, z) {
       0.5
     );
   };
-  const spots = { kauwgomautomaat: [x, y + 1.0, z] };
+  const spots = { kauwgomautomaat: [x, y + 0.6, z + 0.2] };
   const api = {
-    m,
+    crank,
     spots,
     state: () => ({
       cranks,
@@ -338,27 +221,29 @@ export function gumballs(S, x, y, z) {
       mode,
       bubble: bub.g.visible,
       lift: girl.lift || 0,
-      gums: pool.filter(b => b.out).map(b => [b.x, b.z])
+      gums: pool.filter(b => b.out).map(b => [b.x, b.z, !!b.way])
     }),
     tapGum: i => {
       const b = pool.filter(q => q.out)[i];
       if (b) tapGum(b);
     },
     step({ dt }) {
+      if (turn >= 0) {
+        const was = turn;
+        turn += dt / 1.1;
+        if (Math.floor(was * 5) !== Math.floor(turn * 5)) sfx.click();
+        tower.turn(Math.min(1, turn));
+        if (turn >= 1) {
+          turn = -1;
+          tower.turn(0);
+          drop();
+        }
+      }
       for (const b of pool) {
-        if (b.out) b.step(dt);
+        if (b.out) b.way ? travel(b, dt) : b.step(dt);
         b.f.g.visible = b.out;
       } // (the island rising shows every figure it has: what waits unseen is hidden again here)
       if (mode !== 'chew') bub.g.visible = false;
-      // walking into the machine's front turns the crank, as a tap does (not again straight after, so she can walk on)
-      // (walking in, from outside: after a turn she walked off and turned it again, and again, 2026-12-18)
-      rest = Math.max(0, rest - dt);
-      // (and towards it: off from beside its front she walked across it and turned it again)
-      const inFront = girl.z > mz + 0.2 && Math.abs(girl.x - mx) < 0.45 && girl.z - mz < 0.78,
-        toward = girl.z < lastZ - 1e-4;
-      if (!mode && !rest && girl.walking && !S.playing() && inFront && !wasIn && toward) crank();
-      wasIn = inFront;
-      lastZ = girl.z;
     }
   };
   return api;

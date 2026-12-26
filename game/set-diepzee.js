@@ -1338,7 +1338,7 @@ export default {
           whale.x = W(whaleS.x);
           whale.z = oz - 0.75;
           whale.floatY = whale.y =
-            11.6 + Math.sin(time * 0.35) * 0.3 + (whaleS.happy > 0 ? Math.sin(whaleS.happy * 2) * 0.3 : 0);
+            11.35 + Math.sin(time * 0.35) * 0.3 + (whaleS.happy > 0 ? Math.sin(whaleS.happy * 2) * 0.3 : 0);
           whale.face = whaleS.dir;
           whale.lean =
             whaleS.happy > 0

@@ -442,7 +442,30 @@ const BABY_POSES = {
   },
   // and on her back in the grass, her hooves in the air
   back: onBack(1),
-  back2: onBack(-1)
+  back2: onBack(-1),
+  // in a chair of the swing ride (fair-swings.js): on her bottom like a child, her hind hooves over the edge; and flat out
+  swing: {
+    body: [88, 138, -0.75],
+    legs: [
+      [92, 166, 146, 174],
+      [102, 160, 158, 166],
+      [116, 128, 148, 146],
+      [124, 118, 160, 132]
+    ],
+    tail: [40, 112, 0.5],
+    head: [120, 84, -0.12, 'open']
+  },
+  swing2: {
+    body: [88, 138, -0.7],
+    legs: [
+      [92, 166, 150, 168],
+      [102, 160, 162, 156],
+      [116, 126, 158, 112],
+      [124, 116, 166, 92]
+    ],
+    tail: [36, 100, 0.9],
+    head: [120, 86, -0.2, 'wide']
+  }
 };
 const POSE_LIST = Object.values(BABY_POSES);
 export const POSE_NAMES = Object.keys(BABY_POSES);

@@ -109,7 +109,8 @@ function step() {
   } // (a room, a cave, under water: her island's music, softer)
   if (!want) return;
   const t = ac.currentTime;
-  master.gain.setTargetAtTime(VOL * (indoors ? INDOORS : 1), t, 1);
+  // (window.musicSoft: a place where it is still for a while says how much is left of it, 0 to 1: fair-square.js)
+  master.gain.setTargetAtTime(VOL * (indoors ? INDOORS : 1) * (want === 'regenboog' ? (window.musicSoft ?? 1) : 1), t, 1);
   if (!buffers[want]) {
     load(want);
     return;

@@ -115,23 +115,27 @@ export function run(z, tx, tz, dt, v = 2.6) {
 }
 /** the nearest spot that way from her (or else towards us, or the other way) that is out of the picture and has ground */
 function outOfPicture(z, dir, heightAt) {
-  const s = dir || 1;
-  for (const [ux, uz] of [
-    [s, 0.15],
-    [s * 0.7, 0.7],
-    [0, 1],
-    [s * 0.7, -0.7],
-    [0, -1],
-    [-s * 0.7, 0.7],
-    [-s, 0.15],
-    [-s * 0.7, -0.7]
-  ])
-    for (let k = 2; k <= 24; k++) {
-      const x = z.x + ux * k,
-        zz = z.z + uz * k,
-        h = heightAt(x, zz);
-      if (h !== null && !stage.seen(x, h + 0.5, zz)) return [x, zz];
-    }
+  const s = dir || 1,
+    ways = [
+      [s, 0.15],
+      [s * 0.7, 0.7],
+      [0, 1],
+      [s * 0.7, -0.7],
+      [0, -1],
+      [-s * 0.7, 0.7],
+      [-s, 0.15],
+      [-s * 0.7, -0.7]
+    ];
+  // (over dry ground if there is such a way: from the forest's jetty she ran off over the water)
+  for (const dry of [true, false])
+    for (const [ux, uz] of ways)
+      for (let k = dry ? 1 : 2; k <= 24; k++) {
+        const x = z.x + ux * k,
+          zz = z.z + uz * k,
+          h = heightAt(x, zz);
+        if (h === null && dry) break;
+        if (k > 1 && h !== null && !stage.seen(x, h + 0.5, zz)) return [x, zz];
+      }
   return null;
 }
 export function home(S, owner, dir = 1) {
@@ -153,6 +157,8 @@ export function tick(z, here, dt) {
     z.onTap = null;
     return;
   }
+  // (put ashore on this island only this moment: that is no going away)
+  if (z.leave && z.leave.t < 0.3) z.ownerSet = here;
   if (here !== z.ownerSet) {
     z.out = false;
     z.owner = null;

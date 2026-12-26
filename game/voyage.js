@@ -15,6 +15,8 @@
 import { THREE, paper, card, WATER_Y } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 import { CARDS3 } from './cards3.js';
+import { WHALE, whaleFoot, SPOUT } from './whale.js';
+import { castleCliff } from './fair-cliff.js';
 import { starChase } from './starchase.js';
 import { starPast } from './loststar.js';
 import { E, S as SH, C, piece, ink, line, eye } from './cut.js';
@@ -109,12 +111,13 @@ export function voyage(S, ferry, over = null) {
     white = paper('#fbf5ea');
   // in steps from the beach's mooring: out east, round the lagoon to the south, and the last ones in a row going east, on
   // the line to where the island comes up (`over`). So the film after the seventh goes straight on, nothing turns round
+  // (well west of the fair's boardwalk, its jetty and the water its coaster drops into: lands.js, fair-track.js)
   const WAY = [
       [6.2, 5],
-      [9.6, 15.5],
-      [9.7, 27],
-      [7.4, 38.5],
-      [7.8, 49.5]
+      [7.4, 15.5],
+      [5.2, 27],
+      [3.2, 38.5],
+      [4.6, 49.5]
     ],
     LAST = [
       [-27, -0.8],
@@ -174,6 +177,7 @@ export function voyage(S, ferry, over = null) {
     !!over && !!S.shared.island && !S.shared.island.risen() && !!S.uni && !S.uni.away && !!S.shared.rainbow;
   const sunk = () => !!over && !!S.shared.island && !S.shared.island.risen();
   const chase = over ? starChase(S, ferry, over) : null;
+  const cliff = castleCliff(S, ferry); // (by boat to the castle)
   const riseFar = bt => {
     if (!S.shared.island || !S.shared.island.rise()) return;
     const [ix, iz] = S.shared.island.middle; // the island rises out of the sea, and the camera goes far back to watch
@@ -185,17 +189,17 @@ export function voyage(S, ferry, over = null) {
     cineT = 7.5;
   };
 
-  /* ---------------- the whale: a big paper card (cards3.js), rising out of the water ---------------- */
-  // (east of the fourth ring)
-  const wp = { x: A.x + 17, z: A.z + 36 },
-    whale = S.figure('walvis', CARDS3.walvis);
+  /* ---------------- the whale: a big paper card (whale.js), rising out of the water ---------------- */
+  // (west of the fourth ring, in the open water south of the lagoon)
+  const wp = { x: A.x - 4, z: A.z + 35 },
+    whale = S.figure('walvis', WHALE);
   whale.thing = true;
   whale.x = wp.x;
   whale.z = wp.z;
   whale.face = ux >= 0 ? 1 : -1;
   whale.g.visible = false;
   const W = { t: -1, up: 0, blows: 0, met: false, blowT: 0 };
-  const spout = () => new THREE.Vector3(whale.x + whale.face * whale.W * 0.18, whale.y + whale.H * 0.95, whale.z + 0.1);
+  const spout = () => new THREE.Vector3(whale.x + whale.face * SPOUT.x, WATER_Y + SPOUT.y, whale.z + 0.1);
   const blow = () => {
     W.blows++;
     W.blowT = 1.3;
@@ -206,9 +210,10 @@ export function voyage(S, ferry, over = null) {
   };
   whale.onTap = () => {
     if (W.up > 0.5 && W.t < 5.6) blow();
-    else if (W.t < 0) W.t = 0;
+    else if (W.t < 0 && !inWay(boatAt().x, boatAt().z, 1.4)) W.t = 0;
   };
-  whale.act = () => whale.setFrame(W.t > 5.8 ? 2 : W.blowT > 0 ? 1 : 0);
+  // (his tail goes over and back as he lies there)
+  whale.act = () => whale.setFrame(W.t > 5.8 ? 2 : W.blowT > 0 ? 1 : W.t % 1.6 < 0.8 ? 0 : 7);
 
   /* ---------------- the dolphins ---------------- */
   const dolphins = [0, 1].map(i => {
@@ -233,7 +238,8 @@ export function voyage(S, ferry, over = null) {
   turtle.thing = true;
   let stroke = 0;
   turtle.act = () => turtle.setFrame(stroke);
-  const tc = { x: A.x + 18, z: A.z + 49 };
+  // (south of the fair's jetty: she can be seen from the boardwalk)
+  const tc = { x: A.x + 12, z: A.z + 47.5 };
   let ta = 0;
   // A tap: she dives, and only bubbles show where she goes; up she comes beside the boat with a breath of air, and swims along
   // with it a while, longer with every tap. Then down again, and back to her round. (No boat out: up again further on.)
@@ -274,6 +280,9 @@ export function voyage(S, ferry, over = null) {
     S.confetti(turtle.x, WATER_Y + 0.05, turtle.z, ['#cfeaf0', '#f6efe2'], 5, undefined, 1);
   };
   // (a tap while she sails steers the boat, except on these)
+  // (nobody rows through him while he lies there, and he does not come up under the boat)
+  const inWay = (x, z, room = 0) => Math.abs(x - wp.x) < 4.2 + room && Math.abs(z - wp.z) < 0.9 + room;
+  ferry.blockers.push((x, z) => W.up > 0.5 && W.t < 5.6 && inWay(x, z));
   ferry.friends.push({ f: turtle }, { f: whale, now: () => W.up > 0.5 && W.t < 5.6 });
   const stepTurtle = (dt, time) => {
     tt += dt;
@@ -362,6 +371,7 @@ export function voyage(S, ferry, over = null) {
       allRings,
       blasts,
       chase: chase ? chase.state() : null,
+      cliff: cliff.state(),
       over: over ? [over.x, over.z] : null,
       blastable: canBlast(),
       whale: { up: W.up > 0.5, blows: W.blows, at: [wp.x, wp.z], frame: whale.frame },
@@ -374,6 +384,7 @@ export function voyage(S, ferry, over = null) {
     step({ dt, time }) {
       const fs = ferry.state(),
         bt = boatAt();
+      cliff.step({ dt, time });
       if (cineT > 0) {
         cineT -= dt;
         if (cineT <= 0) ferry.cine(null);
@@ -405,7 +416,8 @@ export function voyage(S, ferry, over = null) {
       rowT = rows ? rowT + dt : 0;
       for (const [i, r] of rings.entries()) {
         // The return trip is free sailing. The hoops come back at the beach.
-        const wants = rows && !!S.gear.oars && rowT > 0.7 + i * 0.45 && !(fs.lies === 'regenboog' && S.gear.parrotOar === 'back'),
+        const wants =
+            rows && !!S.gear.oars && rowT > 0.7 + i * 0.45 && !(fs.lies === 'regenboog' && S.gear.parrotOar === 'back'),
           was = r.up;
         r.up = Math.max(0, Math.min(1, r.up + (wants ? dt / 0.9 : -dt / 0.7)));
         r.g.visible = r.up > 0;
@@ -451,7 +463,8 @@ export function voyage(S, ferry, over = null) {
         }
       }
       // the whale: up when the boat comes near (or when tapped), a blow, a while to look at it, then down with its tail up
-      if (W.t < 0 && sailing() && near(wp, 11)) W.t = 0;
+      // (not while the one at the castle's cliff is up: there is one whale)
+      if (W.t < 0 && sailing() && near(wp, 11) && !inWay(boatAt().x, boatAt().z, 1.4) && !cliff.whaleUp()) W.t = 0;
       W.blowT = Math.max(0, W.blowT - dt);
       if (W.t >= 0) {
         W.t += dt;
@@ -482,7 +495,7 @@ export function voyage(S, ferry, over = null) {
         if (W.t > 9 + (near(wp, 11) ? 6 : 0)) W.t = -1;
       }
       whale.g.visible = W.up > 0.01;
-      whale.floatY = whale.y = WATER_Y - whale.H * (0.9 - 0.86 * W.up) + Math.sin(time) * 0.04 * W.up; // (its belly line, at the card's foot, on the water)
+      whale.floatY = whale.y = WATER_Y + whaleFoot(W.up) + Math.sin(time) * 0.04 * W.up;
       // the dolphins: leaping beside the boat for the middle stretch of the way. Each leap is laid down in the water where it
       // starts, along the way the boat was going then: steering does not swing them about (Oscar: "when i steer the boat, they
       // also change their jumping direction and that feels weird"). One leap at a time each, unhurried, with a rest between
@@ -493,6 +506,7 @@ export function voyage(S, ferry, over = null) {
         const onWay =
           sailing() &&
           !(chase && chase.on()) &&
+          !cliff.near() &&
           bt.v > 1 &&
           ((k > 0.12 && k < 0.26) || (k > 0.74 && k < 0.88)) &&
           W.t < 0 &&
