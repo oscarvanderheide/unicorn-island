@@ -37,24 +37,27 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 - **Parcels** (-3.1, 20.1), `SPOTS.parcels`; the fairy's sheet with the giggling lump at the same spot. The fairy walks round it; from the ribbon on she
   stands at (-5.3, 18.9), `SPOTS.fairy`, beside its beginning: the ribbon runs from there through the garden gate's arch.
 - **Lanterns** (-7.3, 19.9), (1.3, 19.9), (-7.5, 14.9), (1.5, 14.9): one thin post each, a warm patch on the paving under it.
-- **Overhead:** four strings of lights and flags from house to house at z 23.4, 19.4, 15.4 and 12.6, 5.6 to 6 high; a line at z 15.5 with a basket of popcorn that rides from
-  the cart to the giraffe.
+- **Overhead:** four strings of lights and flags from house to house at z 23.4, 19.4, 15.4 and 12.6, 5.6 to 6.3 high. The one at z 23.4 is loose
+  (`rope` in `fair-street.js`): the sloth hangs on it, it sags where he hangs, and its lamps go on and off.
 - **The ball bath leaves the square:** see below.
 
 | Before the party | Where | Busy with |
 | --- | --- | --- |
-| popcorn cart | (-7.75, 13.9), against its shop | pops |
-| elephant | (-5.5, 15.4), looks west | eats from the bucket |
-| giraffe | (1.7, 14.3), against its shop | eats out of the basket on the line |
-| hippo | (-2.6, 16.3) | dances before the cups |
+| panda with the popcorn cart | (-5.9, 16.5), by the elephant | rolls to the giraffe and to the kangaroo now and then, and home again; waits when somebody stands in the way, and then goes round |
+| sloth | on the nearest string of lights, z 23.4 | lights the lamps one by one, very slowly |
+| mole | in the first-floor window of the balloon house, over the gate | lets a basket down to the cart, eats what comes up |
+| elephant | (-3.9, 16.7), looks west | eats from the bucket |
+| giraffe | (1.7, 14.3), against its shop | eats the popcorn the cart brings |
+| hippo | (-1.9, 15.4) | dances before the cups |
 | woman on stilts | (-0.6, 17.2) | |
 | kangaroo and joey | (-7.2, 22.3) | look at the elephant |
 | zebra | (0.1, 21.9) | |
-| shopkeepers | behind the counters | serve |
 
 **At the unwrapping** everybody stands close together in a half circle behind the parcels, open to the camera, all of them happy, the tall ones at the back with
-a string of flags between them (`PARTY` in `fair-guests.js`). The girl on the left, the fairy on the right. Confetti, streamers, shopkeepers
-leaning out. A welcome, not a birthday: no candles, no numbers.
+a string of flags between them (`PARTY` in `fair-guests.js`). The girl on the left, the fairy on the right. The panda with the cart stands in the
+middle at the back, and from the jungle come the lion and the parrot, who sits on his head (`fair-keepers.js` borrows both; when the ribbon begins the
+parrot flies off and the lion trots out by the doors, and they are back at their own spots). Every parcel that opens: popcorn over everybody, and
+the lion cheers, first with a mew, then with a roar. Confetti, streamers. A welcome, not a birthday: no candles, no numbers.
 
 **White:** the same street as blank card: windows dark blue-grey, no lights, no wares, everybody frozen in the middle of what they do. Odd and
 empty, not frightening.
@@ -88,7 +91,7 @@ From the fairy to the boat's parcel is four taps along the ribbon.
 
 ## To make
 
-- The popcorn cart and its basket on the line, the shopkeepers, the zebra in a cup: not there yet.
+- Somebody behind the counters, the zebra in a cup, the little parade: not there yet.
 
 - (Made.) The drafts' house sides are bare. From the doors and from the garden they are seen: give them windows, and let the wall close the gaps between houses.
 - (Made.) The backs of the west houses are the garden's view east: a row of coloured backs with a few lit windows. From the workshop the backs of the east houses stay bare card with

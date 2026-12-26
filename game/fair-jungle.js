@@ -779,6 +779,7 @@ export function jungle(S, fair) {
     [parrot.x, parrot.z] = S.at([x, z]);
     parrot.floatY = parrot.y = y;
   };
+  let lent = false;
   const look = () => (parrot.face = girl.x < parrot.x ? -1 : 1);
   place(PERCH[0]);
   const fly = to => {
@@ -813,6 +814,7 @@ export function jungle(S, fair) {
     S.play(meeting);
   };
   parrot.act = () => {
+    if (lent) return;
     const f =
       from || by >= 0
         ? Math.floor(t / 0.14) % 2
@@ -845,6 +847,12 @@ export function jungle(S, fair) {
     S.walkThen(x, z, () => greet(), 0.6);
   };
   fair.parts.parrot = {
+    f: parrot,
+    /** he is somewhere else for a while, at the party (fair-keepers.js); false: back where he sat */
+    lend: is => {
+      lent = is;
+      if (!is) place(PERCH[on]);
+    },
     to: fly,
     at: () => (from ? -1 : on),
     call,

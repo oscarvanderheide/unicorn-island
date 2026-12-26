@@ -4,6 +4,7 @@ import { FIGS } from '../../game/figures.js';
 import { SAMPLE } from '../../game/paperworks.js';
 import * as F from '../../game/fair-fairy.js';
 import { FOLK } from '../../game/fair-folk.js';
+import { KEEPERS } from '../../game/fair-keepers-card.js';
 const grain = paperCanvas(512, 7),
   c = document.body.appendChild(document.createElement('canvas')),
   g = c.getContext('2d'),
@@ -22,7 +23,24 @@ const put = (spec, f = 0) => {
   g.drawImage(cutout(spec.w, spec.h, q => spec.draw(q, f), grain, 2), x, y - h, w, h);
   x += w + 8;
 };
-// (?folk: the six guests, each beside Anna; without it the fairy, the sheet and the parcels)
+// (?keepers: who works on the street, large. ?folk: the six guests, each beside Anna; without it the fairy, the sheet and the parcels)
+if (location.search.includes('keepers')) {
+  const big = (spec, f, k = 150) => {
+    const h = spec.size * k,
+      w = (h * spec.w) / spec.h;
+    if (x + w > 1490) {
+      x = 10;
+      y += 260;
+    }
+    g.drawImage(cutout(spec.w, spec.h, q => spec.draw(q, f), grain, 2), x, y - h, w, h);
+    x += w + 8;
+  };
+  y = 290;
+  big(FIGS.anna, 0);
+  for (const n in KEEPERS) for (let f = 0; f < KEEPERS[n].frames; f++) big(KEEPERS[n], f);
+  window.ready = true;
+  throw 'shown';
+}
 if (location.search.includes('folk')) {
   if (location.search.includes('show')) {
     // (a clean sheet to show: each one, and one thing it does)
