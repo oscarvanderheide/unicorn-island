@@ -596,6 +596,7 @@ export function jungle(S, fair) {
     side: THREE.DoubleSide,
     vertexColors: true
   });
+  let beam = null;
   for (const [x, z, w] of [
     [-25.4, 36.0, 1.6],
     [-13.6, 35.4, 1.2],
@@ -637,6 +638,7 @@ export function jungle(S, fair) {
     const m = new THREE.Mesh(g, light);
     m.userData.live = m.userData.walkIn = true;
     wood.add(m);
+    if (x > -7) beam = m;
     lie(blob(x - 0.1, z + 0.1, w * 0.62, w * 0.3, Math.round(x * 7) + 830, 26, 0.06), 0.034, '#cfe0a0');
   }
   // the thickets as [x0, z0, x1, z1]: behind plants as tall as she is nobody could see her, so nobody gets in
@@ -1141,6 +1143,8 @@ export function jungle(S, fair) {
       // (no beams before the lens when it goes down low for the doors)
       light.opacity +=
         ((girl.z - oz < 31.4 || film >= 0 || S.flying() ? 0 : 0.2) - light.opacity) * Math.min(1, dt * 3);
+      // (the last one falls before the bell and whoever sits on it, once the leaves are apart: gone while there are no beams anyway)
+      if (light.opacity < 0.02) beam.visible = !open;
       const now = fair.at(),
         here = S.where() === 'regenboog';
       if (now !== step0) {
