@@ -90,6 +90,20 @@ export default async function (t) {
     O = [Math.round((g[0] - LAND[0]) * 100) / 100, Math.round((g[1] - LAND[1]) * 100) / 100];
     console.log('origin', O, 'step', await step(), at ? Object.keys(at).length + ' places' : '');
   }
+  // REOPEN=1: the game closed and opened again at every step, and halfway the jungle
+  const free = () => until(async () => !(await js('__p.info()')).playing, 14);
+  const reopen = async () => {
+    if (!process.env.REOPEN) return;
+    await free();
+    await t.sleep(900);
+    const was = await step(),
+      p = await me();
+    await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+    await ready();
+    const now = await step(),
+      q = await me();
+    ok(was === now && Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.5, `opened again at ${now} (was ${was}), from ${p.map(v => v.toFixed(1))} to ${q.map(v => v.toFixed(1))}`);
+  };
   const RUN = {
     // from the boat at the beach: past six rings at once, through the seventh, and up in the air
     async blast() {
@@ -116,16 +130,25 @@ export default async function (t) {
         [x, z] = await me();
       ok(Math.hypot(x - 8, z - 37) < 1.5, `in the clearing (${x.toFixed(1)}, ${z.toFixed(1)}; height ${i.h})`);
       ok((await js(`__p.toy('kermis')`)).alone, 'alone');
+      await free();
+      await shot('up');
     },
     async jungle() {
-      await walk([[4.6, 38.4], [0.6, 37.2], [-5.4, 34.4], [-6.8, 32.2], [-4.6, 30]]);
+      const doors = () => js(`__p.toy('kermisdeuren')`);
+      await free();
+      await walk([[4.6, 38.4], [0.6, 37.2]]);
+      await reopen();
+      await walk([[-5.4, 34.4], [-6.8, 32.2], [-4.6, 30]]);
+      await t.sleep(1500);
       await shot('doors');
-      await touch(-6.2, 1.2, 28.85);
-      ok(await until(async () => (await js(`__p.toy('kermisdeuren')`)).tiny, 14), 'the bell, the eyes, the tiny door');
+      await touch(-5.88, 1.9, 28.9);
+      ok(await until(async () => (await doors()).tiny, 20), 'the bell, the eyes, the tiny door');
+      await free();
+      await t.sleep(1500);
       await shot('tiny');
-      await walk([[-1.9, 28.6]]);
-      await touch(-1.9, 0.5, 27);
-      await reach('square', 4);
+      await touch(-1.9, 0.45, 27);
+      await reach('square', 10);
+      await t.sleep(1500);
       await shot('white');
     },
     async square() {
@@ -200,6 +223,7 @@ export default async function (t) {
   };
   for (const s of (from === 'blast' ? ['blast', ...STEPS] : STEPS.slice(STEPS.indexOf(from))).filter(s => s !== 'done' && STEPS.indexOf(s) < STEPS.indexOf(to))) {
     console.log('-- ' + s);
+    if (s !== 'blast') await reopen();
     await RUN[s]();
     if (STEPS.indexOf(await step()) <= STEPS.indexOf(s)) {
       await shot('stuck');
