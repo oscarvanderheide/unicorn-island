@@ -246,7 +246,10 @@ export default async function (t) {
       await shot('together');
     },
     async ribbon() {
-      await walk([[-8.6, 18.4], [-11.6, 17]]);
+      // (a tap in the garden's gate, and on through its alley)
+      await touch(-9.4, 0.9, 17.2);
+      await t.sleep(3000);
+      await walk([[-11.6, 17]]);
       await shot('bridge');
       await walk([[-15.6, 17.2], [-17.6, 18]]);
       await shot('garden');
