@@ -246,8 +246,11 @@ export default async function (t) {
     ok(await until(`!__p.toy('muzikant').playing`, 14), 'and stops again, after the whole song');
     // the gardener (on the meadow's farm since 2026-12-22)
     await open('?set=wei', LAND); await t.sleep(1500);
-    await by('tuinman', 1.8, 1.0); await t.shot('tmp-shots/y-tuinman-land.png'); await t.ev(`__p.tap('tuinman')`); await t.sleep(350); ok((await toy('tuinman')).frame === 2, 'a tap on the sleeping gardener: up he shoots'); await t.shot('tmp-shots/y-tuinman-up-land.png');
-    await t.sleep(1100); ok((await toy('tuinman')).frame === 3, 'then he waves, sleepily'); ok(await until(`__p.toy('tuinman').frame < 2`, 5), 'and sleeps on');
+    await by('tuinman', 1.8, 1.0); await t.shot('tmp-shots/y-tuinman-land.png');
+    // (every tap a step further in his sleep; the strips are in t-wei-grap.mjs, ONLY=tuinman)
+    for (const m of ['over', 'deep', 'under']) { await t.ev(`__p.tap('tuinman')`); ok(await until(`__p.toy('tuinman').mode === '${m}'`, 4), 'a tap on the sleeping gardener: ' + m); await t.sleep(500); }
+    await t.ev(`__p.tap('tuinman')`); ok(await until(`__p.toy('tuinman').mode === 'doze' && __p.toy('tuinman').far > 0.3`, 6), 'the barrow walks off on his boots');
+    ok(await until(`__p.toy('tuinman').mode === 'asleep' && Math.abs(__p.toy('tuinman').far) < 0.01`, 9), 'and home, and he sleeps on');
     // the fisherman
     await open('?set=dorp', LAND); await t.sleep(1200); await t.ev('__p.open()');
     await by('visser', 1.6, 1.3); await t.ev(`__p.tap('visser')`); await t.sleep(1300); ok((await toy('visser')).mode === 'fish', 'a tap on the fisherman: a bite, and a fish'); await t.shot('tmp-shots/y-visser-land.png');

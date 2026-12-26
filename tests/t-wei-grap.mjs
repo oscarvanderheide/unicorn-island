@@ -1,5 +1,5 @@
 // What the meadow's animals and its farmer do when tapped (farm-jokes.js), as strips of pictures.
-//   ONLY=koe,kalf,big,big2,erfkip,erfkip2,geit,erfpauw,mais-konijn,boer  TAPS=2  SERVE=<port> PORT=<cdp> node cdp.mjs tests/t-wei-grap.mjs
+//   ONLY=koe,kalf,big,big2,erfkip,erfkip2,geit,erfpauw,mais-konijn,boer,tuinman  TAPS=2  SERVE=<port> PORT=<cdp> node cdp.mjs tests/t-wei-grap.mjs
 //   KID=fenna  NOUNI=1 (before the egg has hatched)  EVE=1
 import { film } from './film.mjs';
 const O = [44.15, 1.53];
@@ -14,7 +14,8 @@ const WHO = {
   geit: [3.2, [1.3, 0.0], 4],
   erfpauw: [4, [1.4, 0.8], 2],
   'mais-konijn': [4.4, [0.9, 0.7], 2],
-  boer: [5.5, [1.4, 1.4], 4]
+  boer: [5.5, [1.4, 1.4], 4],
+  tuinman: [2.4, [1.5, 1.2], 4]
 };
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
@@ -56,9 +57,10 @@ export default async function (t) {
     };
     if (process.env.NOUNI)
       console.log('without a unicorn', await t.ev('JSON.stringify(__p.info())').then(q => q.slice(0, 300)));
+    if (w === 'tuinman') await t.shot('tmp-shots/g-tuinman-0.png');
     for (let k = 1; k <= +(process.env.TAPS || taps); k++) {
       const n = 16,
-        every = (w === 'boer' && k === 4 ? 9.6 : secs) / n;
+        every = (w === 'boer' && k === 4 ? 9.6 : w === 'tuinman' && k === 4 ? 8 : secs) / n;
       const reel = await film(t, { every, n, cols: 4, crop: await near(), scale: 1.6 });
       await t.ev(`__p.tap('${w}')`);
       await reel.save(`tmp-shots/g-${w}-${k}.jpg`);

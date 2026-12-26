@@ -96,6 +96,9 @@ Bubble = what is in the thought bubble.
 - **The baker** (`folk.js`), a tap, by turns: a bun for her, which she may eat or give away (he likes one himself); he juggles all
   three from his tray; he throws them far too high, nothing comes down, he looks up, and then one lands on his hat, which goes over
   his eyes, one goes to her unicorn, one into her hands. He never brings a cake: that is his table's. Test: `tests/t-wei-baker.mjs`.
+- **The gardener** (`folk.js`) sleeps in his wheelbarrow under the yard's big tree, and a tap never wakes him; each one goes a step further: over he turns, down he slides
+  under his hat, the barrow falls over him, and then it walks a little way on his two boots and drops him in again. He never leaves his place for good: left alone he is back as he was within
+  some twenty seconds. Water wakes him. Strips of it: `ONLY=tuinman` with `tests/t-wei-grap.mjs`.
 - **The donkey** (`donkey.js`) stands by the big round bale between the hedge and the rabbits' hill, and eats from it. A tap, a step
   further every time: it looks round, turns its back and kicks, and the bale rolls nearly up the hill, comes back and bumps into its bottom; harder,
   over the top and down the far side, and it noses the bale back up until it rolls home; it misses, sits on its bottom, and the bale
