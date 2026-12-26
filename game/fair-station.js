@@ -118,7 +118,8 @@ export function station(S, fair) {
     parcel.add(lid);
   }
 
-  const there = then => () => S.walkThen(px, pz, then, 1.6);
+  // (a step aside, where the paper does not fall on her)
+  const there = then => () => S.walkThen(px + 0.75, pz, then, 1.6);
   let open = -1, // (seconds since the bow was pulled)
     idle = 0,
     shake = 0;

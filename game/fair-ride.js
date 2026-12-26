@@ -25,15 +25,16 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   VIEW = [
     [-28.0, 14.0, 0, 10.5, 0.32],
     [-30.7, 19.2, -0.35, 12, 0.36],
-    [-26.0, 25.9, -0.15, 13, 0.4],
-    [-3.0, 27.0, 0, 13, 0.4],
-    [15.0, 27.0, 0.15, 13, 0.42],
+    [-26.0, 25.9, -0.15, 12.5, 0.4],
+    [-3.0, 27.0, 0, 12.5, 0.4],
+    [15.0, 27.0, 0.15, 12.5, 0.42],
     [24.2, 20.6, 0.8, 12.5, 0.42],
     [24.5, 14.0, 1.1, 12.5, 0.42],
-    [23.6, 7.6, 1.0, 12.5, 0.45],
-    [15.0, -0.4, 0.35, 13, 0.5],
-    [4.0, -0.6, 0, 13, 0.5],
-    [-14.4, -0.6, 0, 15, 0.38],
+    [23.6, 7.6, 1.0, 12.5, 0.4],
+    // (along the north the fair lies on our side of the rails: low, so that they ride against the night sky over its roofs)
+    [15.0, -0.4, 0.3, 13, 0.22],
+    [4.0, -0.6, 0, 13.5, 0.18],
+    [-14.4, -0.6, 0, 15.5, 0.24],
     [-26.0, -0.6, 0, 13, 0.3],
     [-30.2, 5.4, 0, 12.5, 0.34],
     [-27.0, 12.2, 0, 11, 0.32]
@@ -245,8 +246,8 @@ export function ride(S, fair) {
     c.width = c.height = 128;
     const g = c.getContext('2d'),
       r = g.createRadialGradient(64, 64, 6, 64, 64, 64);
-    r.addColorStop(0, 'rgba(255,240,190,.75)');
-    r.addColorStop(0.4, 'rgba(255,236,180,.25)');
+    r.addColorStop(0, 'rgba(255,236,170,.55)');
+    r.addColorStop(0.4, 'rgba(255,232,170,.14)');
     r.addColorStop(1, 'rgba(255,236,180,0)');
     g.fillStyle = r;
     g.fillRect(0, 0, 128, 128);
@@ -259,6 +260,41 @@ export function ride(S, fair) {
   }
   star.visible = false;
   root.add(star);
+
+  /* the splash: tongues of water cut from paper, up all round the boat and down again */
+  const splash = live(new THREE.Group()),
+    tongue = [
+      [-0.3, -0.3],
+      [0.3, -0.3],
+      [0.26, 0.5],
+      [0.34, 1.0],
+      [0.3, 1.3],
+      [0.14, 1.42],
+      [-0.02, 1.3],
+      [-0.12, 0.9],
+      [-0.26, 0.4]
+    ];
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2,
+      h = card(tongue, 0.04, paper(['#cfeaf0', '#fbfdfd', '#9fd3e0'][i % 3]), whiteEdge);
+    h.position.set(Math.cos(a) * 1.5, 0, Math.sin(a) * 0.8);
+    h.userData.tall = 1 + 0.55 * Math.abs(Math.sin(i * 2.4));
+    h.userData.out = -Math.cos(a) * 0.5;
+    if (Math.cos(a) < 0) h.rotation.y = Math.PI;
+    splash.add(h);
+  }
+  splash.visible = false;
+  root.add(splash);
+  const splashAt = since => {
+    splash.visible = since >= 0 && since < 1.15;
+    if (!splash.visible) return;
+    const k = Math.sin(Math.min(1, Math.pow(since / 1.15, 0.6)) * Math.PI);
+    for (const h of splash.children) {
+      h.scale.set(0.7 + 0.5 * k, Math.max(0.01, k * h.userData.tall * 1.7), 1);
+      h.rotation.z = -Math.abs(h.userData.out) * (0.4 + 0.5 * k);
+      h.position.y = -0.25 * (1 - k);
+    }
+  };
   let mama = null,
     mamaK = 0;
   const showMama = (dt, want, beat) => {
@@ -273,9 +309,9 @@ export function ride(S, fair) {
         [ex, ez] = [ox + HANG[0], oz + HANG[2] + 11],
         far = Math.hypot(at[0] - ex, at[1] - ez),
         a = clamp(Math.atan2(at[0] - ex, ez - at[1]), 0.2, 0.28);
-      mama.place([ex + Math.sin(a) * far, HANG[1] + far * 0.02, ez - Math.cos(a) * far], (far * 0.24) / 3.6, [ex, ez]);
+      mama.place([ex + Math.sin(a) * far, HANG[1] + far * 0.035, ez - Math.cos(a) * far], (far * 0.24) / 3.6, [ex, ez]);
     }
-    mama.set(ease(mamaK), 0, beat);
+    mama.set(ease(mamaK) * 0.62, 0, beat);
   };
 
   /* ---------------- the ride itself ---------------- */
@@ -408,7 +444,8 @@ export function ride(S, fair) {
       f.floatY = f.y = y + along * sp + lift * cp;
       f.walking = false;
       if (Math.abs(across) > 0.18) f.face = Math.sign(across);
-      f.view = 'side';
+      // (arms high and laughing at us, down the drop and while a finger holds; in the swing she looks where she wants to go)
+      f.view = stands && wet < 0 && (ph === 'drop' || (hands && ph === 'round')) ? 'front' : 'side';
       f.lean = pitch * across * 0.9;
       if (!isUni) f.poseName = stands ? 'up' : 'sit';
     }
@@ -530,7 +567,7 @@ export function ride(S, fair) {
         sfx.chime();
       }
       // (nearly still, over the whole dip, and up with them as they come higher: so the star comes into the picture by itself)
-      aim(dt, [mix(-17.6, p.x, 0.6), mix(4.2, p.y + 0.9, 0.78), p.z], 0, 16.5, 0.32);
+      aim(dt, [mix(-17.6, p.x, 0.6), mix(4.2, p.y + 0.9, 0.78), p.z], 0, 16.5, mix(0.21, 0.12, ease((m.goal - 0.4) / 0.6)));
     },
     // slow and quiet: she taps the star, or reaches for it by herself
     top(dt) {
@@ -610,6 +647,8 @@ export function ride(S, fair) {
       if (wet > 0 && Math.floor(since * 2.5) !== Math.floor((since - dt) * 2.5) && since < 3)
         S.confetti(ox + p.x - d.x, WATER_Y + 0.1, oz + p.z - d.z, ['#cfeaf0', '#ffffff'], 6, undefined, 1.6);
       sit(dt, water);
+      if (since < 0.6) splash.position.set(p.x, WATER_Y, p.z + 0.1);
+      splashAt(wet < 0 ? -1 : since);
       if (wet < 0) aim(dt, [p.x + d.x * 1.3, p.y + 0.3 + d.y * 0.9, p.z], 0, 14.5, 0.24, 2.2);
       else {
         // (afloat: the fair with all its lamps behind them)
@@ -744,6 +783,7 @@ export function ride(S, fair) {
     },
     toys: {
       achtbaan: {
+        toy,
         state: () => ({
           ph,
           t: +t.toFixed(1),
@@ -755,7 +795,9 @@ export function ride(S, fair) {
           dip: +T.sDip.toFixed(0),
           top: +T.sTop.toFixed(0)
         }),
-        push
+        push,
+        // (for a test: at once to just before the last hill but one)
+        skip: () => ph === 'round' && ((s = T.sHill - 9), true)
       }
     }
   };

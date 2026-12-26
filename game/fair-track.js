@@ -98,9 +98,9 @@ export function track(THREE, moor) {
     RISE = high(sTop) - high(sDip),
     // back up the hill it came from the boat weighs more, so that it never rolls over that lower top
     BACK = (RISE / (high(sHill) - high(sDip))) * 1.12,
-    FORE = 0.24, // her tap as it goes forwards, and any other tap
-    AFT = 0.16,
-    FIRST = 0.42; // how much of the last hill it climbs by itself
+    FORE = 0.2, // her tap as it goes forwards, and any other tap
+    AFT = 0.12,
+    FIRST = 0.36; // how much of the last hill it climbs by itself
   const vDip = Math.sqrt(2 * G * RISE * FIRST);
   const free = s => Math.sqrt(3 + 2 * 4 * Math.max(0, HIGH - high(s)));
   return {
@@ -189,7 +189,7 @@ export function track(THREE, moor) {
         // (hard at first, then it floats on, and comes to rest at its mooring)
         const left = SLEN - s,
           want = Math.min(5.2, 0.35 + left * 0.75);
-        v += (want - v) * Math.min(1, dt * 3.2);
+        v += (want - v) * Math.min(1, dt * 5);
       }
       return [Math.min(SLEN, s + v * dt), v];
     }
