@@ -124,7 +124,12 @@ paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays wit
   them (blue, then yellow: green; once more through the yellow, and it is yellower), and in the puddle she draws a streak of the mixture that sinks away. The pogo stick splashes
   blots round about, and stamps hearts in the colour after it. A little after she has come in it goes through the blue one and over the paper by itself, once: so it is seen.
 - **Between the yellow puddle and the snapper's red cushion** two steps of bare floor: a finger for the one must not hit the other.
-- **Right of it** a rack with nine rolls of coloured paper, a ladder, the big scissors. A tap on a roll: a length of its paper flops out like a tongue and winds itself up again.
+- **Right of it** close by the snapper's head and well before the back wall, a rack with six big rolls of paper (`PAPERS` in `fair.js`: white, pink, mint, night blue,
+  lilac, brown). **A tap chooses what her sheet is of:** a length flops out like a tongue, the giant roll takes that colour, and it runs down over the sheet from the snapper on.
+  Her prints stay. The end of the chosen one keeps hanging out. The colour goes along with the paper: rolled up, small after the potion, round her sister, the unicorn and
+  everybody she wraps. Once it is rolled up it can no longer change. The big scissors hang on the wall behind.
+  - Every roll must be free to tap from anywhere at that end of the sheet: not behind the snapper's head, not under the picture's buttons. That is why the rack stands forward.
+  - Every paint and every mixture must show on every paper: no paper as yellow, blue or red as a puddle.
 - **Floor:** long boards that run away from us, to z 21.7, with old splashes of paint. Long paper tubes lie along the open front and the east side: there it stops. Further to us
   the island's outer wall would hide her. No higher than 0.0175, or it covers her prints.
 - **Light:** one big yellow lamp over the sheet. Its light on the floor gets stronger as evening falls. It and its beam throw no shadow: that would lie right across the paper.

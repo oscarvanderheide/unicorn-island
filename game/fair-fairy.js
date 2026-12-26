@@ -21,7 +21,7 @@ import { drawPrints, SAMPLE } from './paperworks.js';
 import { STAR } from './loststar.js';
 import { bubbleOver, bubbleOverTwo, thought } from './bubble.js';
 import { come, mine, run } from './sister.js';
-import { ARCH, SPOTS, LINES } from './fair.js';
+import { ARCH, SPOTS, LINES, PAPERS } from './fair.js';
 import { darkness } from './fair-dark.js';
 
 const SCRAP = '#F6C445',
@@ -414,7 +414,7 @@ export const PARCEL = {
  *    ties    small bows, round a ponytail or a tail
  *    hole    where a face looks out after the first tear; rim: the ragged edge after the second, from the left to the right */
 const PAD = 26;
-const bundle = (F, who, { parts, band, bow, ties, hole, rim }, list) => ({
+const bundle = (F, who, { parts, band, bow, ties, hole, rim }, list, base = '#FBF8F0') => ({
   w: F.w + 2 * PAD,
   h: F.h + PAD + 6,
   size: (F.size * (F.h + PAD + 6)) / F.h,
@@ -424,7 +424,7 @@ const bundle = (F, who, { parts, band, bow, ties, hole, rim }, list) => ({
   draw(g, f) {
     const paper = () =>
       parts.forEach(([shape, creases], i) => {
-        piece(g, '#FBF8F0', shape, 0.8);
+        piece(g, base, shape, 0.8);
         if (!g.colour) return;
         g.save();
         g.beginPath();
@@ -497,7 +497,7 @@ const bundle = (F, who, { parts, band, bow, ties, hole, rim }, list) => ({
   }
 });
 const PRINTS = 1.4; // how many steps wide her sheet is laid out over them
-export const unicornParcel = list =>
+export const unicornParcel = (list, base) =>
   bundle(
     FIGS.baby,
     g => FIGS.baby.draw(g, 0),
@@ -520,9 +520,10 @@ export const unicornParcel = list =>
       hole: [176, 92, 33],
       rim: [[0, 118], [170, 158]]
     },
-    list
+    list,
+    base
   );
-export const sisterParcel = (who, wear, list) => {
+export const sisterParcel = (who, wear, list, base) => {
   const F = FIGS[who],
     // (Anna is a head shorter than Fenna: her head is as large, the rest is less long)
     d = who === 'anna' ? 3 : 0,
@@ -552,7 +553,8 @@ export const sisterParcel = (who, wear, list) => {
       hole: [100, 96 + d, 37],
       rim: [[34, hem - 52], [166, hem - 44]]
     },
-    list
+    list,
+    base
   );
 };
 
@@ -620,7 +622,8 @@ export function fairy(S, fair) {
      at fair.parts.rollTaken) */
   const arm = new THREE.Group(),
     rollDrawn = Object.assign(document.createElement('canvas'), { width: 512, height: 512 }),
-    rollMap = new THREE.CanvasTexture(rollDrawn);
+    rollMap = new THREE.CanvasTexture(rollDrawn),
+    ends = []; // (the paper seen from its end)
   rollMap.colorSpace = THREE.SRGBColorSpace;
   /** her prints laid out large, the same on the roll and on the two parcels */
   const ownPrints = () => {
@@ -629,8 +632,9 @@ export function fairy(S, fair) {
   };
   const printRoll = () => {
     const g = rollDrawn.getContext('2d');
-    g.fillStyle = '#fbf8f0';
+    g.fillStyle = fair.paper();
     g.fillRect(0, 0, 512, 512);
+    for (const m of ends) m.color.set(fair.paper() === PAPERS[0] ? '#efe9dc' : fair.paper());
     drawPrints(g, ownPrints(), 0, 0, 512, 512, 640);
     rollMap.needsUpdate = true;
   };
@@ -647,6 +651,7 @@ export function fairy(S, fair) {
         const d = new THREE.Mesh(new THREE.CircleGeometry(R * q, 22), new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }));
         d.position.y = e * (LONG / 2 + (1 - q) * 0.004);
         d.rotation.x = (-e * Math.PI) / 2;
+        if (c === '#efe9dc') ends.push(d.material);
         arm.add(d);
       }
     arm.rotation.z = Math.PI / 2;
@@ -1651,8 +1656,8 @@ export function fairy(S, fair) {
         if (at === 'party') {
           const who = S.sister(),
             prints = ownPrints();
-          boxes[0].become(sisterParcel(who, S.zus()?.wear || {}, prints));
-          boxes[1].become(unicornParcel(prints));
+          boxes[0].become(sisterParcel(who, S.zus()?.wear || {}, prints, fair.paper()));
+          boxes[1].become(unicornParcel(prints, fair.paper()));
           for (const b of boxes) b.setFrame(0);
         }
         const lying = !fair.past('ribbon');

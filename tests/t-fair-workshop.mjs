@@ -11,6 +11,8 @@ const NAMES = {
   STAND = { asked: [-4.6, 21.5], paper: [12, 18.6], small: [12, 18.6] },
   W = 750,
   H = 313;
+/** the middle of a coloured roll in the rack (fair-barn.js), two in a row, from the top */
+const ROLL = i => [20.76 + 0.76 * ((i % 2) + 0.5), 0.12 + 0.76 * (2.5 - (i >> 1)), 13.6];
 export default async function (t) {
   const fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
@@ -94,14 +96,17 @@ export default async function (t) {
       await t.click(q[0], q[1]);
       ok((await js(`__p.toy('prutspakjes')`)).pot === i, 'pot ' + i + ' hops');
     }
-    // (each of the rolls: under a button of the game or not. The lowest two on the left are behind the snapper's head: a tap there is a jump)
-    for (let k = 0; k < 3; k++)
-      for (let i = k ? 0 : 2; i < 3; i++) {
-        const s = await screen(19.72 + 0.78 * (i + 0.5), 0.52 + k * 0.86, 9.4);
-        const over = await js(`(e => e && e.tagName !== 'CANVAS' ? e.id || e.className || e.tagName : '')(document.elementFromPoint(${s[0]}, ${s[1]}))`);
-        if (!over && s[1] > 0 && s[0] < W) await t.click(s[0], s[1]);
-        console.log('     roll', k, i, s.map(Math.round).join(','), over || ((await js(`__p.toy('prutspakjes')`)).last === k * 3 + i ? 'answers' : 'NO ANSWER ' + (await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`))));
-      }
+    // (each of the coloured rolls, from the far end of the sheet: none under a button or behind the snapper, and the sheet is of that paper)
+    await walk([[18.5, 16.5]]);
+    await t.sleep(1500);
+    for (let i = 0; i < 6; i++) {
+      const s = await screen(...ROLL(i));
+      const over = await js(`(e => e && e.tagName !== 'CANVAS' ? e.id || e.className || e.tagName : '')(document.elementFromPoint(${s[0]}, ${s[1]}))`);
+      if (!over) await t.click(s[0], s[1]);
+      await t.sleep(120);
+      const got = [(await js(`__p.toy('prutspakjes')`)).last, (await toy()).paper];
+      ok(!over && got[0] === i, `roll ${i} at ${s.map(Math.round).join(',')}: ${over || got.join(' ')}`);
+    }
     await t.sleep(250);
     await shot('barn-open');
     await walk([[17, 19.5], [21, 18.4], [21, 14]]);
@@ -165,6 +170,17 @@ export default async function (t) {
       ok(await until(async () => (await toy()).glitter >= 4, 9), 'glitter on the sheet');
       await until(async () => !(await js('__p.info()')).playing, 5);
       await shot('5-glitter');
+    }
+    {
+      // another paper, halfway: what she has painted stays on it
+      const had = (await toy()).prints;
+      await walk([[18.5, 16.5]]);
+      await t.sleep(900);
+      await touch(...ROLL(3));
+      ok(await until(async () => (await toy()).paper === '#434b82', 4), 'a tap on the dark blue roll: her paper is blue');
+      ok((await toy()).prints >= had, 'and her prints are still on it');
+      await t.sleep(1000);
+      await shot('5-blue');
     }
     ok((await toy()).snap.calling, 'the snapper calls');
     ok(!(await toy()).ready, 'nothing curls up before it is cut');

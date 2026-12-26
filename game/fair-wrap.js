@@ -44,8 +44,8 @@ const bow = (g, x, y, k) => {
 const BOW = { w: 124, h: 74, draw: g => bow(g, 62, 30, 1.05) };
 
 /** `spec` ({ w, h, size, draw, front, back, ... }) with all its drawings wrapped up tight in the prints of `list`: the same shape a little larger, the pieces it
- *  is made of still to be felt under the paper */
-export function wrapped(spec, list) {
+ *  is made of still to be felt under the paper. `base`: the colour of the paper itself */
+export function wrapped(spec, list, base = WHITE) {
   const { w, h } = spec,
     RES = 2,
     r = h * 0.035,
@@ -88,6 +88,8 @@ export function wrapped(spec, list) {
     // her prints over it
     const over = canvas(W * RES, H * RES),
       o = at(over);
+    o.fillStyle = base;
+    o.fillRect(0, 0, W, H);
     drawPrints(o, list, 0, 0, W, H, (1.7 * h) / spec.size);
     o.globalCompositeOperation = 'destination-in';
     o.drawImage(c, 0, 0, W, H);
@@ -146,6 +148,7 @@ export function wrapping(S, fair) {
     map = new THREE.CanvasTexture(sheet);
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  const ends = []; // (the paper seen from its end)
   const roll = new THREE.Group(),
     body = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.9, 24, 1, true), new THREE.MeshStandardMaterial({ map, roughness: 0.93 }));
   body.castShadow = true;
@@ -155,12 +158,14 @@ export function wrapping(S, fair) {
       const d = new THREE.Mesh(new THREE.CircleGeometry(q, 22), paper(c));
       d.position.y = e * (0.45 + (1 - q) * 0.004);
       d.rotation.x = (-e * Math.PI) / 2;
+      if (c === '#efe9dc') ends.push(d);
       roll.add(d);
     }
   roll.userData.live = roll.userData.walkIn = true;
   roll.visible = false;
   S.root.add(roll);
   let list = null, // the prints on the roll in her arms
+    base = WHITE, // and its paper
     left = 0,
     cols = [],
     flight = null, // it is on its way round somebody
@@ -169,12 +174,15 @@ export function wrapping(S, fair) {
     next = null, // whom she is on her way to
     rounds = 0;
   const V = new THREE.Vector3();
-  const got = prints => {
+  /** a roll for her: its prints, and the colour of its paper as it is now (the next sheet may have another) */
+  const got = (prints, col = WHITE) => {
+    base = col;
+    for (const d of ends) d.material = paper(col === WHITE ? '#efe9dc' : col);
     list = prints.length ? prints : SAMPLE;
     left = ROUNDS;
-    cols = [...new Set(list.map(p => p[4]))];
+    cols = [...new Set([...list.map(p => p[4]), base])];
     const g = sheet.getContext('2d');
-    g.fillStyle = WHITE;
+    g.fillStyle = base;
     g.fillRect(0, 0, 512, 512);
     drawPrints(g, list, 0, 0, 512, 512, 860);
     map.needsUpdate = true;
@@ -229,7 +237,7 @@ export function wrapping(S, fair) {
     if (!src) return;
     const spec = q.stand && src.kid ? kidSpec(src) : src.spec;
     parcels.push({ who: q, f: q.f, src, spec, t: 0, n: 0, list, cols, out: q.out || ['sneeze', 'spin'][rounds % 2] });
-    q.f.become(wrapped(spec, list));
+    q.f.become(wrapped(spec, list, base));
     if (q.stand) {
       src.mesh.visible = false;
       q.f.g.visible = true;
@@ -478,7 +486,7 @@ export function wrapping(S, fair) {
           bows: bows.filter(b => b.t > 0).length
         }),
         // (for tests: the roll in her arms, with these prints or the sample)
-        give: prints => got(prints || SAMPLE)
+        give: (prints, col) => got(prints || SAMPLE, col)
       }
     }
   };

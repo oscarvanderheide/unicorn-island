@@ -128,7 +128,7 @@ export function workshop(S, fair) {
     stage = () => (after() ? again : fair.at()),
     beyond = step => (after() ? LOOP.indexOf(again) >= LOOP.indexOf(step) : fair.past(step)),
     onTo = step => (after() ? (again = step) : fair.go(step));
-  const hut = barn(S, fair);
+  const hut = barn(S, fair, col => choose(col));
 
   /* ---------------- the paint ---------------- */
   const wetFloor = puddles(S),
@@ -139,20 +139,35 @@ export function workshop(S, fair) {
   const sheet = new THREE.Group();
   sheet.userData.live = sheet.userData.walkIn = true;
   sheet.position.x = X0;
-  sheet.add(
-    slab(
+  // (two of them: while another colour runs down over it, the new paper lies behind and the old one before it)
+  const lying = [0, 1].map(() => {
+    const m = slab(
       [
-        [0, Z0],
-        [WIDE, Z0],
-        [WIDE, Z1],
-        [0, Z1]
+        [0, 0],
+        [WIDE, 0],
+        [WIDE, DEEP],
+        [0, DEEP]
       ],
       0.034,
       0.014,
       paper(WHITE),
       whiteEdge
-    )
-  );
+    );
+    m.position.z = Z0;
+    sheet.add(m);
+    return m;
+  });
+  const [oldPaper, newPaper] = lying,
+    leaf = (m, col) => (m.material = [paper(col), whiteEdge]);
+  /** the first `k` (0 .. 1) of it, from the snapper on, is the new paper */
+  const across = k => {
+    newPaper.visible = k > 0;
+    newPaper.scale.z = Math.max(0.001, k);
+    oldPaper.visible = k < 1;
+    oldPaper.scale.z = Math.max(0.001, 1 - k);
+    oldPaper.position.z = Z0 + k * DEEP;
+  };
+  across(0);
   root.add(sheet);
 
   /* ---------------- prints: shoes and stars, on the sheet and off it ---------------- */
@@ -286,7 +301,7 @@ export function workshop(S, fair) {
   const paint = () => {
     const all = wrapping(),
       w = gift.getContext('2d');
-    w.fillStyle = WHITE;
+    w.fillStyle = fair.paper();
     w.fillRect(0, 0, 512, 512);
     // (nine of them, each as large as fits: from across the square they must still be hers. Over the seam they go on at the other side)
     for (let k = 0; k < 9; k++) {
@@ -309,7 +324,7 @@ export function workshop(S, fair) {
     if (beyond('small')) {
       const c = fair.sheet.map.image,
         g = c.getContext('2d');
-      g.fillStyle = WHITE;
+      g.fillStyle = fair.paper();
       g.fillRect(0, 0, c.width, c.height);
       drawPrints(g, all, 0, 0, c.width, c.height, c.width);
       fair.sheet.map.needsUpdate = true;
@@ -321,7 +336,7 @@ export function workshop(S, fair) {
     const c = fair.sheet.map.image,
       g = c.getContext('2d'),
       k = c.width / WIDE;
-    g.fillStyle = WHITE;
+    g.fillStyle = fair.paper();
     g.fillRect(0, 0, c.width, c.height);
     for (const [u, v, a, kind, col] of kept) {
       g.save();
@@ -364,7 +379,7 @@ export function workshop(S, fair) {
   roll.rotation.order = 'ZYX';
   roll.visible = false;
   roll.add(spin);
-  let body;
+  let body, endPaper;
   {
     // (its thickness is 1 here and set by `spin`. The paper goes round it as large as it lay on the floor)
     const geo = new THREE.CylinderGeometry(1, 1, DEEP, 36, 1, true),
@@ -389,7 +404,7 @@ export function workshop(S, fair) {
     g.stroke();
     const map = new THREE.CanvasTexture(c);
     map.colorSpace = THREE.SRGBColorSpace;
-    const end = new THREE.MeshStandardMaterial({ map, roughness: 0.9 });
+    const end = (endPaper = new THREE.MeshStandardMaterial({ map, roughness: 0.9 }));
     for (const s of [-1, 1]) {
       const d = new THREE.Mesh(new THREE.CircleGeometry(1, 36), end);
       d.position.z = (s * DEEP) / 2;
@@ -1137,10 +1152,34 @@ export function workshop(S, fair) {
     return true;
   });
 
+  /* ---------------- another paper: a tap on one of the rolls in the rack ---------------- */
+  let turning = null; // { col, t }: the new colour on its way down over the sheet
+  const dress = () => {
+    const col = fair.paper();
+    turning = null;
+    snap.paper(col);
+    leaf(oldPaper, col);
+    across(0);
+    endPaper.color.set(col === WHITE ? '#ffffff' : col);
+  };
+  /** only while a sheet lies there to paint on: what is rolled up stays as it is. Whatever is painted already stays on it */
+  const choose = col => {
+    if (stage() !== 'asked' || film || col === fair.paper()) return;
+    if (turning) leaf(oldPaper, turning.col);
+    fair.paper(col);
+    paint();
+    snap.paper(col);
+    endPaper.color.set(col === WHITE ? '#ffffff' : col);
+    leaf(newPaper, col);
+    across(0);
+    turning = { col, t: 0 };
+    sfx.page();
+  };
+
   /** after the story: the roll is hers to wrap with, and a fresh sheet runs out of the snapper's mouth */
   let fresh = 1;
   const renew = () => {
-    fair.parts.gotRoll([...wrapping()]);
+    fair.parts.gotRoll([...wrapping()], fair.paper());
     again = 'asked';
     fair.prints([]);
     sync();
@@ -1177,6 +1216,7 @@ export function workshop(S, fair) {
     flying.length = 0;
     potHome();
     snap.reset(beyond('paper'));
+    dress();
     relay();
     made = kept.filter(p => p[3] !== 4).length;
     starred = kept.filter(p => STAMPED(p[3])).length;
@@ -1248,6 +1288,11 @@ export function workshop(S, fair) {
         }
       }
       sheet.scale.x = Math.max(0.001, (WIDE - curl) / WIDE);
+      if (turning) {
+        turning.t += dt;
+        across(ease(Math.min(1, turning.t / 0.9)));
+        if (turning.t >= 0.9) dress();
+      }
       fresh = Math.min(1, fresh + dt / 1.1);
       sheet.scale.z = Math.max(0.001, ease(fresh));
       sheet.position.z = Z0 * (1 - sheet.scale.z);
@@ -1328,6 +1373,7 @@ export function workshop(S, fair) {
       werkplaats: {
         state: () => ({
           prints: fair.prints().length,
+          paper: fair.paper(),
           made,
           starred,
           played: Math.round(played),

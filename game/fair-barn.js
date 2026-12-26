@@ -5,11 +5,11 @@
 //   the parcels    on the fairy's bench under them: here she tried to wrap things up herself, long before anybody came to help. Three of them, each in a
 //                  scrap that is far too small. A tap: the paper pops off and what was in it makes its own sound; a tap on that plays it again. After a
 //                  while the scrap jumps back on, as badly as before
-//   coloured rolls in their rack on the right. A tap: a length of its paper rolls out like a tongue, and winds itself up again
+//   coloured rolls in their rack on the right. A tap: a length of its paper rolls out like a tongue, and her sheet is of that paper
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
 import { E, C, S as SM, U, P, piece, ink } from './cut.js';
 import { standCard } from './cardfield.js';
-import { ARCH, LINES, SPOTS } from './fair.js';
+import { ARCH, LINES, SPOTS, PAPERS } from './fair.js';
 import { PUDDLES } from './fair-puddles.js';
 
 const WALLS = ['#3f6f74', '#457a7e'],
@@ -200,7 +200,7 @@ const reel = {
   }
 };
 
-export function barn(S, fair) {
+export function barn(S, fair, choose) {
   const { sfx, root } = S,
     { x0, x1, z: ZB, west, east, front } = LINES.barn,
     [X, Z] = SPOTS.bench,
@@ -314,53 +314,48 @@ export function barn(S, fair) {
     walls.add(m);
   }
 
-  /* ---- right: rolls of coloured paper in their rack, a ladder to reach them, the big scissors over it ---- */
-  const RX = MID + 3.42,
-    CELL = 0.78,
-    ROW = 0.86,
-    LOW = 0.16;
-  for (let k = 0; k <= 3; k++) walls.add(slab(box(RX - 0.06, ZB + 0.08, RX + CELL * 3 + 0.06, ZB + 0.76), LOW + k * ROW, 0.07, paper(BEAM), whiteEdge));
-  for (const i of [0, 3]) put(walls, box(-0.05, 0, 0.05, LOW + 3 * ROW), BEAM, RX + i * CELL, 0, ZB + 0.72, 0.07);
+  /* ---- right: the rolls of coloured paper in their rack, close by the snapper's head: far enough forward that nothing hides them, the picture's buttons neither.
+     A tap: a length comes off, and that is what her sheet is of (fair-workshop.js). The one it is of now has its end hanging out. The scissors on the wall behind */
+  const CELL = 0.76,
+    RX = x1 - 0.12 - CELL * 2,
+    RZ = 13.5,
+    LOW = 0.14;
+  for (let k = 0; k <= 3; k++) put(walls, box(-0.06, -0.035, CELL * 2 + 0.06, 0.035), BEAM, RX, LOW - 0.04 + k * CELL, RZ - 0.45, 0.55);
+  for (const i of [0, 1, 2]) put(walls, box(-0.045, 0, 0.045, LOW + 3 * CELL), BEAM, RX + i * CELL, 0, RZ - 0.42, 0.5);
+  put(walls, box(0, 0, CELL * 2, 3 * CELL), '#4a3550', RX, LOW, RZ - 0.44, 0.03);
   let last = -1; // (the one she tapped)
-  const rolls = [],
-    COLS = [CREAM, '#e8798f', '#86bfe2', '#f0c04e', '#7fcabb', '#b79be3'];
-  for (let k = 0; k < 3; k++)
-    for (let i = 0; i < 3; i++) {
-      const col = COLS[(i * 2 + k) % 6],
-        g = new THREE.Group(),
-        turn = new THREE.Group();
-      // (a drum of paper, its end to us: the turns of the paper, a hole in the middle)
-      put(turn, circlePts(0.35, i + k * 3 + 3, 22), col, 0, 0, 0, 0.4);
-      for (const [q, c] of [[0.25, '#fff6ee'], [0.215, col], [0.12, '#5b3f38']]) put(turn, circlePts(q, 5, 18), c, 0, 0, 0.205 + (0.25 - q) * 0.1, 0.02);
-      const tongue = new THREE.Group();
-      put(tongue, [[-0.22, 0], [0.22, 0], [0.22, -1.2], [0.11, -1.34], [0, -1.22], [-0.11, -1.34], [-0.22, -1.2]], col, 0, 0, 0.27, 0.02);
-      tongue.visible = false;
-      g.add(turn, tongue);
-      g.position.set(RX + CELL * (i + 0.5), LOW + k * ROW + 0.36, ZB + 0.6);
-      g.userData.live = g.userData.tapWhenVisible = true;
-      root.add(g);
-      const q = { turn, tongue, g, z: g.position.z, t: 9 };
-      S.tap(
-        g,
-        () => {
-          q.t = 0;
-          last = k * 3 + i;
-          sfx.rustle(0.6);
-          sfx.note([392, 440, 523, 587][i] * [1, 1.5, 2][k]);
-        },
-        'papierrol' + (k * 3 + i)
-      );
-      rolls.push(q);
-    }
+  const rolls = PAPERS.map((col, n) => {
+    const g = new THREE.Group(),
+      turn = new THREE.Group(),
+      tongue = new THREE.Group(),
+      [i, k] = [n % 2, 2 - (n >> 1)];
+    // (a drum of paper, its end to us: the turns of the paper, a hole in the middle)
+    put(turn, circlePts(0.345, n + 3, 22), col, 0, 0, 0, 0.42);
+    for (const [q, c] of [[0.225, '#96849a'], [0.205, col], [0.1, '#5b3f38']]) put(turn, circlePts(q, 5, 18), c, 0, 0, 0.215 + (0.25 - q) * 0.1, 0.02);
+    put(tongue, [[-0.2, 0], [0.2, 0], [0.2, -1], [0.1, -1.12], [0, -1.02], [-0.1, -1.12], [-0.2, -1]], col, 0, 0, 0.29, 0.02);
+    // (it hangs over the roll below: a finger there means that one)
+    tongue.traverse(o => (o.raycast = () => {}));
+    g.add(turn, tongue);
+    g.position.set(RX + CELL * (i + 0.5), LOW + (k + 0.5) * CELL - 0.02, RZ - 0.1);
+    g.userData.live = g.userData.tapWhenVisible = true;
+    root.add(g);
+    const q = { col, turn, tongue, g, z: g.position.z, t: 9, out: 0 };
+    S.tap(
+      g,
+      () => {
+        q.t = 0;
+        last = n;
+        sfx.rustle(0.6);
+        sfx.note([392, 440, 523, 587, 659, 784][n]);
+        choose(col);
+      },
+      'papierrol' + n
+    );
+    return q;
+  });
   {
-    const g = new THREE.Group();
-    g.position.set(x1 - 0.55, 0, ZB + 1.5);
-    g.rotation.x = -0.26;
-    for (const x of [-0.3, 0.3]) put(g, box(-0.06, 0, 0.06, 4.6), '#d9a86c', x, 0, 0);
-    for (let i = 0; i < 9; i++) put(g, box(-0.3, 0, 0.3, 0.09), '#e4b87e', 0, 0.35 + i * 0.47, 0.05);
-    walls.add(g);
     const q = new THREE.Group();
-    q.position.set(RX + CELL * 1.6, 3.65, ZB + 0.16);
+    q.position.set(x1 - 0.95, 3.2, ZB + 0.16);
     q.rotation.z = 0.5;
     put(q, [[-0.1, 0], [0.12, 0], [0.36, 1.1]], '#dfe6ea', 0, 0, 0);
     put(q, [[-0.12, 0], [0.1, 0], [-0.34, 1.1]], '#c9d3d9', 0, 0, 0.05);
@@ -412,7 +407,8 @@ export function barn(S, fair) {
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glow), color: '#ffb74a', transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending })
   );
   pool.rotation.x = -Math.PI / 2;
-  pool.position.set(MID, 0.066, 16);
+  // (under the sheet, on the boards round it: over it, it would take the colour out of her paper)
+  pool.position.set(MID, 0.03, 16);
   pool.renderOrder = 3;
   lamp.add(pool);
   root.add(lamp);
@@ -474,16 +470,19 @@ export function barn(S, fair) {
         q.g.position.y = q.y + Math.sin(q.hop * Math.PI) * 0.24;
         q.g.rotation.z = Math.sin(q.hop * 14) * 0.13 * q.hop;
       }
+      const now = fair.paper();
       for (const q of rolls) {
-        if (q.t > 3) continue;
-        // out with a flop, a wave, and wound up again
-        q.t += dt;
-        const k = Math.min(1, q.t / 0.45) - Math.max(0, Math.min(1, (q.t - 1.9) / 0.7));
-        q.g.position.z = q.z + 0.16 * k;
-        q.turn.rotation.z = -k * 5;
-        q.tongue.visible = k > 0.02;
-        q.tongue.scale.set(1, Math.max(0.02, k * (1 + 0.1 * Math.sin(q.t * 13) * Math.exp(-q.t * 1.6))), 1);
-        q.tongue.rotation.z = Math.sin(q.t * 7) * 0.1 * k;
+        // out with a flop, a wave, and wound up again: all but the end, on the one her sheet is of
+        q.t = Math.min(9, q.t + dt);
+        const pull = Math.max(0, Math.min(1, q.t / 0.45) - Math.max(0, Math.min(1, (q.t - 1.5) / 0.7))),
+          rest = q.col === now ? 0.32 : 0,
+          k = Math.max(pull, rest);
+        q.out += (k - q.out) * Math.min(1, dt * 14);
+        q.g.position.z = q.z + 0.14 * q.out;
+        q.turn.rotation.z = -q.out * 5;
+        q.tongue.visible = q.out > 0.02;
+        q.tongue.scale.y = Math.max(0.02, q.out * (1 + 0.1 * Math.sin(q.t * 13) * Math.exp(-q.t * 1.6)));
+        q.tongue.rotation.z = Math.sin(q.t * 7) * 0.1 * pull;
       }
       for (const [i, q] of list.entries()) {
         if (q.left && (q.left = Math.max(0, q.left - dt)) === 0) {
