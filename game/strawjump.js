@@ -468,12 +468,14 @@ export function strawJump(S, x, z, ground, straw, free) {
     away = null, // (where she was sent to in the middle of it)
     clock = 0,
     last = 0; // (how long the last go took, until she stood at the start again)
+  // (where she is sent when she lets go. Not in the toy's own step: the stage forgets every walk that is begun in there)
+  let bound = null;
   const release = to => {
     she.free();
     S.stopPlay();
     away = null;
     again = false;
-    if (to) S.walkThen(...to, () => {});
+    bound = to || null;
   };
   const ray = new THREE.Raycaster(),
     lawn = new THREE.Plane(new THREE.Vector3(0, 1, 0), -y);
@@ -641,6 +643,11 @@ export function strawJump(S, x, z, ground, straw, free) {
       clock += dt;
       stepBales(dt);
       hay.step(e);
+      if (bound) {
+        const to = bound;
+        bound = null;
+        if (!S.playing()) S.walkThen(...to, () => {});
+      }
       // (stopped from outside: she is on her feet)
       if (she.mode && S.playing() !== toy) she.free();
       if (sis.mode && !mine(S, sis)) stepSis(0);

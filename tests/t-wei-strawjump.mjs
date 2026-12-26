@@ -39,17 +39,20 @@ export default async function (t) {
       bad = {};
     for (const n of ['she', 'her']) {
       const q = all.filter(c => c[0] === n);
-      for (let i = 2; i < q.length; i++) {
-        const [a, b, c] = [q[i - 2], q[i - 1], q[i]];
-        for (const k of [3, 4]) {
-          const u = b[k] - a[k],
+      // (one turn is the top of a jump, or where she sets off the other way: to and fro is two of them close together)
+      for (const k of [3, 4])
+        for (let i = 2, last = -99; i < q.length; i++) {
+          const [a, b, c] = [q[i - 2], q[i - 1], q[i]],
+            u = b[k] - a[k],
             v = c[k] - b[k];
-          // (once is the top or the end of a jump)
-          if (u * v < 0 && Math.min(Math.abs(u), Math.abs(v)) > 0.03) bad[n + ' ' + b[1] + ' ' + b[2]] = (bad[n + ' ' + b[1] + ' ' + b[2]] || 0) + 1;
+          if (u * v >= 0 || Math.min(Math.abs(u), Math.abs(v)) < 0.02) continue;
+          const name = [n, b[1], b[2]].join(' ');
+          if (i - last < 9) bad[name] = (bad[name] || 0) + 1;
+          last = i;
         }
-      }
     }
-    for (const k in bad) if (bad[k] < 3) delete bad[k];
+    // (a dip in the knees goes down and up as well, once)
+    for (const k in bad) if (bad[k] < 2) delete bad[k];
     return [all.length, bad];
   };
   const strip = async n =>
@@ -89,12 +92,13 @@ export default async function (t) {
     await tap(375, 175);
     // and off, in the middle of it
     await until(`['hup', 'bok', 'buik', 'op1'].includes(${V}.mode)`, 6);
+    const mid = await st();
     await tap(150, 270);
     ok(await until(`!${V}.mode`, 7), 'a tap on the lawn in the middle of a go: she lands and goes there');
     await t.sleep(2500);
     const { cards, at: a } = await st(),
       g = [cards[0][3], cards[0][4], cards[0][0]];
-    ok(Math.hypot(g[0] - a[0], g[1] - a[1]) > 2.3 && !g[2], 'she is there ' + JSON.stringify(g));
+    ok(Math.hypot(g[0] - a[0], g[1] - a[1]) > 2.3 && !g[2], 'she is there ' + JSON.stringify([mid.mode, mid.at, g]));
     // from the far side, behind the hay: round it she goes, and over
     await t.ev(`__p.placeAt(${x} + 5.2, ${z} - 1.4)`);
     await t.sleep(900);
