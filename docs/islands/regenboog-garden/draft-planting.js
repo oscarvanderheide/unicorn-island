@@ -5,7 +5,6 @@
 export const put=(g,pts,c,z=0,y=0,x=0,t=0.06,mat=null)=>{const m=card(pts,t,mat&&!W?mat:P(c),W?paper('#cfd4de'):whiteEdge); m.position.set(x,y,z); g.add(m); return m;};
 export const flat=(g,pts,y,c,d=0.02,mat=null)=>{const m=slab(pts,y,d,mat||P(c),W?paper('#cfd4de'):whiteEdge); g.add(m); return m;};
 export const ring=(cx,cz,r0,r1,a0,a1,n=40)=>{const o=[]; for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push([cx+Math.cos(a)*r1,cz+Math.sin(a)*r1]);} for(let i=n;i>=0;i--){const a=a0+(a1-a0)*i/n;o.push([cx+Math.cos(a)*r0,cz+Math.sin(a)*r0]);} return o;};
-const {put,flat,guest,cup,pot,bubbles,teacups,house,tower,lamps,pool,ring,cobble,popcorn}=K;
 const TAU=Math.PI*2, ROSE='#e8798f',CREAM='#fff4e2',GOLD='#f0c04e',MINT='#7fcabb',SKY='#86bfe2',LILAC='#b79be3',ORANGE='#ee9a5c',LEAF='#9ccb7c',PLUM='#4a3550',WOOD='#b98a5c';
 const box=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
 const el=(cx,cy,rx,ry,n=20)=>Array.from({length:n},(_,i)=>[cx+Math.cos(i/n*TAU)*rx,cy+Math.sin(i/n*TAU)*ry]);
@@ -24,6 +23,8 @@ const round=(g,x,z,r,y,c)=>flat(g,blob(x,z,r,r*0.92,7,44,0.01),y,c,0.02);
 const ways=(g,list,rounds=[],y=0.02)=>{ for(const [p,w] of list) strip(g,line(p),w+0.26,y+0.004,PEDGE); for(const [x,z,r] of rounds) round(g,x,z,r+0.13,y+0.005,PEDGE); list.forEach(([p,w],i)=>strip(g,line(p),w,y+0.012+i*0.0015,PATH)); rounds.forEach(([x,z,r],i)=>round(g,x,z,r,y+0.022+i*0.0015,PATH)); };
 const lampAt=(g,x,z,y=0)=>{ const q=Q(g,0,y,0); lantern(q,x,z); pool(q,x,0.05,z+0.2,1.9,'#ffb84e',0.45); };
 function arcXZ(cx,cz,r,a0,a1,n){ return Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180; return [cx+Math.cos(a)*r,cz+Math.sin(a)*r];}); }
+let poolT=null; export function pool(g,x,y,z,r,c='#ffc35a',k=0.5){ if(W)return; if(!poolT){const cv=document.createElement('canvas');cv.width=cv.height=128;const q=cv.getContext('2d'),gr=q.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.5,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,128,128);poolT=new THREE.CanvasTexture(cv);} const m=new THREE.Mesh(new THREE.PlaneGeometry(2*r,2*r),new THREE.MeshBasicMaterial({map:poolT,color:c,transparent:true,opacity:k,depthWrite:false,blending:THREE.AdditiveBlending})); m.rotation.x=-Math.PI/2; m.position.set(x,y+0.03,z); m.renderOrder=3; g.add(m); return m; }
+export const bush=(g,x,z,s=1,k=0,y=0)=>{ const q=Q(g,x,y,z,0,0,s); put(q,blob(0,0.2,0.62,0.42,k+7,24,0.06),'#6aa56f',0,0,0,0.12); put(q,blob(0,0.16,0.42,0.3,k+17,20,0.07),'#86bd82',0.14,0,k%2?0.2:-0.2,0.08); if(k%3===0) for(const [a,b] of [[-0.25,0.35],[0.1,0.45],[0.32,0.22]]) put(q,circlePts(0.075,k+3,9),k%2?'#fff4e2':'#f3a9b8',0.24,b,a,0.03); };
 const PATH='#f3cdb4', PEDGE='#fbe6cf', G1='#7fb583', G2='#8fc28d', G3='#a2cf98';
 const LITW=()=>paper('#ffd98a',{extra:{emissive:'#ffb552',emissiveIntensity:0.6}});
 /* the boardwalk, calm: planks, a low rope on the sea's side, a round look-out; the rest of the shore is stones and green */
