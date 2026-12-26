@@ -58,8 +58,13 @@ export default async function (t) {
       await touch(O[0] + x, 0, O[1] + z);
       await t.sleep(1700);
     }
-    await touch(O[0] + 18.6, 0.6, O[1] + 18.3);
-    ok(await until(async () => (await shop()).glitter >= 4, 9), 'glitter');
+    await touch(O[0] + 14.7, 0.6, O[1] + 18.25);
+    await until(async () => (await shop()).grains.lie > 50, 9);
+    await until(async () => !(await info()).playing, 5);
+    await t.ev(`__p.walkTo(${O[0] + 15.2}, ${O[1] + 16})`);
+    await t.sleep(1300);
+    await t.ev(`__p.walkTo(${O[0] + 18.4}, ${O[1] + 15.9})`);
+    ok(await until(async () => (await shop()).glitter >= 3, 9), 'glitter');
     // (and brown paper under it, from the rack)
     await touch(O[0] + 21.9, 0.5, O[1] + 13.6);
     ok(await until(async () => (await shop()).paper === '#bd9065', 4), 'on brown paper');

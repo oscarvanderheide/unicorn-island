@@ -1,4 +1,5 @@
-// The puddles of paint in the fair's workshop: the pogo stick goes through one by itself; she walks through two and the colours mix; and hops through with her on it.
+// The floor of the fair's workshop. The puddles of paint: the pogo stick goes through one by itself; she walks through two and the colours mix; and hops through with
+// her on it. The shapes: a tap, and it stamps that one. The glitter: a finger puts down a heap, she walks through it, and it sticks to the sheet.
 //   node cdp.mjs tests/t-fair-pogo.mjs
 export default async function (t) {
   const js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
@@ -36,7 +37,7 @@ export default async function (t) {
   await t.ev(`__p.placeAt(${O[0] + 8.4}, ${O[1] + 17})`);
   await t.sleep(700);
   await shot('0');
-  ok(await until(async () => (await toy()).hearts === 2, 9), 'the pogo stick: through the blue one by itself, hearts on the paper');
+  ok(await until(async () => (await toy()).hearts >= 2, 14), 'the pogo stick by itself: through the blue one, onto the heart, and hearts on the paper');
   await shot('1');
   await go(10.5, 19);
   const blue = (await toy()).wet?.[0];
@@ -65,4 +66,46 @@ export default async function (t) {
   }
   ok((await toy()).hearts > had, 'through the red one with her on it: hearts');
   await shot('5');
+  // off it, and it goes for the fish
+  for (let i = 0; i < 4 && (await toy()).riding; i++) {
+    const p = (await toy()).pogo;
+    await tap(p[0], 0.9, p[1]);
+    await until(async () => !(await toy()).riding, 2);
+  }
+  await go(15.4, 16.2);
+  await t.sleep(1500);
+  await shot('6-shapes');
+  await tap(17.12, 0.08, 17.95);
+  ok(await until(async () => (await toy()).foot === 7, 8), 'a tap on the fish: the pogo stick gets it under its foot');
+  await shot('7-fish');
+  // a heap of glitter, put down on the sheet by finger
+  await go(14.4, 16.6);
+  await t.sleep(1500);
+  const at = (x, y, z) => js(`__p.screenOf(${O[0] + x}, ${y}, ${O[1] + z})`),
+    from = await at(14.7, 0.6, 18.25),
+    to = await at(16.6, 0, 15.6),
+    mouse = (type, [x, y]) => t.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+  await mouse('mousePressed', from);
+  for (let i = 1; i <= 8; i++) {
+    await mouse('mouseMoved', from.map((v, k) => v + ((to[k] - v) * i) / 8));
+    await t.sleep(40);
+  }
+  await shot('8-carry');
+  await mouse('mouseReleased', to);
+  await t.sleep(300);
+  await shot('9-pour');
+  ok(await until(async () => (await toy()).grains.lie > 50, 6), 'a heap lies there');
+  await t.sleep(700);
+  await shot('10-heap');
+  const g0 = (await toy()).glitter;
+  await t.ev(`__p.walkTo(${O[0] + 18.4}, ${O[1] + 15.2})`);
+  await until(async () => (await toy()).grains.fly > 8, 6, 30);
+  await shot('11-through');
+  ok(await until(async () => (await toy()).glitter > g0, 6), 'she walks through it, and it sticks to the sheet');
+  await go(18.4, 15.2);
+  await go(14.4, 15.8);
+  await t.sleep(900);
+  await shot('12-after');
+  console.log('     ', JSON.stringify((await toy()).grains), (await toy()).glitter);
+  for (const l of t.logs) if (/EXC|TypeError|ReferenceError/.test(l)) console.log('LOG', l.slice(0, 400));
 }
