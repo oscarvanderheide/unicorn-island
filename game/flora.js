@@ -4,11 +4,11 @@
 // the toy windmills. Nothing in this file is used on two islands.
 //   forest    ferns, toadstools, fallen leaves
 //   meadow    its flowers, wheat, dandelions and umbrella trees are cut-paper cards now (flowercards.js, cardfield.js)
-//   beach     beach grass on the dune, starfish, driftwood, a rowing boat pulled up on the sand
+//   beach     beach grass on the dune, starfish, driftwood, a net hung up to dry
 //   rainbow   sprinkles on the ground (its pompom flowers and candy-floss trees: paper cards, flowercards.js)
 //   castle    rose hedges, pennants, a golden ball on a pedestal (its roses, cypresses and clipped bushes: paper cards)
 // scatter(S, n, pick, seed, make) plants n of something: `pick(R)` gives a spot [x, y, z] or null, `make(R, k)` the thing.
-import { THREE, rng, paper, card, sunPts } from './kit.js';
+import { THREE, rng, paper, card, sunPts, edgeMat } from './kit.js';
 import { groundTops, levelUnder } from './props.js';
 import { E, P, piece, ink } from './cut.js';
 
@@ -271,52 +271,71 @@ export function driftwood(S, x, y, z, a = 0.3, l = 1.4) {
   S.root.add(b);
   S.solid({ x, z, r: 0.3 });
 }
-/** a rowing boat pulled up on the sand, lying a little on its side */
-export function rowboat(S, x, y, z, a = 0.4) {
-  const g = new THREE.Group();
-  g.position.set(x, y + 0.02, z);
+/** the fisherwoman's net, hung up to dry between two poles that stand in the water: knotted cream mesh, red and white floats along
+ *  its rope, a starfish still in it. (x, z) its middle, y the water. (Never a boat with oars here: the oar is what she is looking for) */
+export function dryingNet(S, x, y, z, a = 0) {
+  const g = new THREE.Group(),
+    W = 0.92,
+    add = (pts, t, col, px, py, pz, holes) => {
+      const m = card(pts, t, paper(col), edgeMat, holes);
+      m.position.set(px, py, pz);
+      g.add(m);
+      return m;
+    },
+    box = (w, h) => [
+      [-w, 0],
+      [w, 0],
+      [w, h],
+      [-w, h]
+    ];
+  g.position.set(x, y, z);
   g.rotation.y = a;
-  g.rotation.z = 0.1;
   S.root.add(g);
-  const hull = [
-      [-1.0, 0],
-      [-0.7, 0.34],
-      [0.55, 0.36],
-      [1.05, 0],
-      [0.55, -0.36],
-      [-0.7, -0.34]
-    ].map(([px, pz]) => new THREE.Vector2(px, pz)),
-    sh = new THREE.Shape(hull),
-    inner = new THREE.Shape(hull.map(v => v.clone().multiplyScalar(0.82)));
-  const body = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: false }), '#8fc3e0');
-  body.rotation.x = -Math.PI / 2;
-  g.add(body);
-  const deck = mesh(new THREE.ShapeGeometry(inner), '#e8d5b0');
-  deck.rotation.x = -Math.PI / 2;
-  deck.position.y = 0.305;
-  g.add(deck);
-  const rim = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }), '#fbf5ea');
-  rim.rotation.x = -Math.PI / 2;
-  rim.position.y = 0.3;
-  rim.scale.set(1.03, 1.03, 1);
-  g.add(rim);
-  deck.position.y = 0.345;
-  for (const px of [-0.25, 0.35]) {
-    const seat = mesh(new THREE.BoxGeometry(0.16, 0.04, 0.6), '#c79a66');
-    seat.position.set(px, 0.37, 0);
-    g.add(seat);
-  }
   for (const s of [-1, 1]) {
-    const oar = mesh(new THREE.BoxGeometry(1.3, 0.035, 0.05), '#c79a66');
-    oar.position.set(0.1, 0.42, s * 0.3);
-    oar.rotation.y = s * 0.25;
-    g.add(oar);
-    const bl = mesh(new THREE.BoxGeometry(0.3, 0.03, 0.14), '#e98f8f');
-    bl.position.set(0.82, 0.42, s * (0.3 - 0.16));
-    bl.rotation.y = s * 0.25;
-    g.add(bl);
+    add(box(0.05, 2.0), 0.09, '#8d6a48', s * W, -0.4, 0);
+    add(box(0.07, 0.07), 0.12, '#fbf5ea', s * W, 1.36, 0); // (the rope's knot)
   }
-  S.wall(x, z, 1.0, 0.55);
+  // the net hangs from the rope in a lazy bow, lower in the middle, its bottom loose just over the waves
+  const sag = u => 4 * u * (1 - u),
+    at = (u, v) => [
+      -W + 0.05 + u * (2 * W - 0.1),
+      (1 - v) * (0.42 - 0.2 * sag(u) + 0.03 * Math.sin(u * 19)) + v * (1.4 - 0.2 * sag(u))
+    ],
+    N = 14,
+    M = 8,
+    edge = (v, back) => Array.from({ length: 29 }, (_, i) => at(back ? 1 - i / 28 : i / 28, v)),
+    holes = [];
+  for (let i = 1; i < N; i++)
+    for (let j = 1; j < M; j++)
+      if ((i + j) % 2) {
+        const k = 0.8;
+        holes.push([at((i - k) / N, j / M), at(i / N, (j - k) / M), at((i + k) / N, j / M), at(i / N, (j + k) / M)]);
+      }
+  add([...edge(0), ...edge(1, true)], 0.02, '#f3e6c4', 0, 0, 0, holes);
+  for (let i = 0; i < 7; i++) {
+    const [px, py] = at((i + 0.5) / 7, 1);
+    add(
+      Array.from({ length: 12 }, (_, k) => [Math.cos((k / 12) * 6.283) * 0.095, Math.sin((k / 12) * 6.283) * 0.075]),
+      0.05,
+      i % 2 ? '#fbf5ea' : '#d9604f',
+      px,
+      py,
+      0.03
+    );
+  }
+  const [sx, sy] = at(0.66, 0.42);
+  add(
+    Array.from({ length: 10 }, (_, k) => {
+      const r = k % 2 ? 0.075 : 0.17;
+      return [Math.sin((k / 10) * 6.283 + 0.25) * r, Math.cos((k / 10) * 6.283 + 0.25) * r];
+    }),
+    0.04,
+    '#f2a35b',
+    sx,
+    sy,
+    0.035
+  );
+  S.wall(x, z, 1.0, 0.2);
 }
 
 /* ---------------- the rainbow island ---------------- */

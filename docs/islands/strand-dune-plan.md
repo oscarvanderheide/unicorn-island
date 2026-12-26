@@ -38,7 +38,7 @@ One smooth sand hill runs from the north shore to the south shore, with marram o
 fisherwoman and gull ─┬──────── crabbing boy ──────┘
                       |       ╭───╮
                       |       │   │  kite and palms
-             rowboat  └───────┤ • ├───────────── square ─── boat
+                 net  └───────┤ • ├───────────── square ─── boat
                               │   │  bench        |     bay
                               │   │  sandpipers   |     steps and board
                               ╰───╯              pier
@@ -46,7 +46,7 @@ fisherwoman and gull ─┬──────── crabbing boy ─────
 
 - Keep north up from the farm to the eastern turn, with the bridge framed around the gap. A child can tap
   the far lip from the start of the bridge. The fishers are optional stops along the westward walk.
-- After the rowboat the view comes close behind her. The grassy shoulders hide the beach until the lookout. A tap on either slope from the top takes her down that flight. One bearing looks across the climb, lookout and descent.
+- After the drying net the view comes close behind her. The grassy shoulders hide the beach until the lookout. A tap on either slope from the top takes her down that flight. One bearing looks across the climb, lookout and descent.
   Open the view at the top. Ease back to the beach view once her feet reach the sand.
 - The dune outside the rails has no walking floor. The raised walkway, lookout and treads carry her across it.
   The kite path branches north. The sandpipers have the south sand to themselves.
@@ -108,7 +108,7 @@ All turning shots have `hold: true`, so on the arrow keys "up" keeps meaning wha
     the jetty's far end, her float on the water; a gull stands on the corner post beside her. A tap: a bite, she wakes
     with a start, holds up a fish, proud, and the gull swoops down and flies off with it out over the water. Her face.
     She dozes off again; a while later the gull comes back to its post. (Uses the beach's own gull drawing.)
-  - A rowboat tied up at the jetty's west end (nothing to do with it yet).
+  - The fisherwoman's net, hung up to dry at the jetty's west end.
 - **Thread:** the stair. It is the only way on, and it is not locked: the dune hides, it does not block. Coming off the
   bridge she sees the stair at the jetty's west end and a mast and a palm peeking over the dune's east end.
 

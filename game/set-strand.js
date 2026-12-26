@@ -35,7 +35,7 @@ import { befriend } from './companion.js';
 import { strandLand, regenboogLand, ORIGIN, BACK } from './lands.js';
 import { voyage } from './voyage.js';
 import { ferry } from './boat.js';
-import { findSpots, inOval, plantAt, beachGrass, starfish, driftwood, rowboat } from './flora.js';
+import { findSpots, inOval, plantAt, beachGrass, starfish, driftwood, dryingNet } from './flora.js';
 import { leapGap, SNORKEL } from './gear.js';
 import { breakBridge } from './brokenbridge.js';
 import { bubbleOver } from './bubble.js';
@@ -367,7 +367,7 @@ export default {
       post(x, JT.z1);
       post(x, UP0 - 0.1);
     }
-    rowboat(S, -19.9, WATER_Y - 0.02, JT.z0 - 0.75, 0.12);
+    dryingNet(S, -19.9, WATER_Y, JT.z0 - 0.75, 0.12);
     // the stair: a row of wooden steps following the dune's face, each step a slab down into the sand, with a rope rail on
     // posts both sides. Its floor steps with the treads (each well under the 0.34 she steps up by herself)
     const [OX, pathZ] = S.at([0, ZC]),
