@@ -21,9 +21,8 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
 
 1. **Thrown ashore** (`jungle`). After the seven rings the sea bursts open under the boat. She lands alone in a small jungle. *Bubble, she: her sister and her unicorn.* The parrot
    giggles like her sister and leads her to a curtain of huge leaves. Behind it stand enormous old
-   fairground doors with a sleeping sun on them, between round bushes. She rings the bell, two eyes look out, a tiny door opens right under them. She gets her head through and is stuck. The
-   parrot gives her a peck, something goes clonk, and the great doors slide apart with her still in one of them, until she drops out. She walks in, the camera goes ahead of her, and
-   doors, bushes and wood sink into the ground behind her.
+   fairground doors with a sleeping sun on them, between round bushes. She rings the bell, two eyes look out at her, something goes clonk, and
+   the great doors slide apart: no small door in them. She walks in, the camera goes ahead of her, and doors, bushes and wood sink into the ground behind her.
 2. **The white fair** (`square`). A street of blank card, quiet, and she may wander as long as she likes. Before the town hall stand two white covers, one with her sister's shape and
    one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! *Bubble, the fairy: a big parcel in colourful paper.* The workshop's door, the
    only coloured one in the street, stands open from then on. Nobody points at it.
@@ -56,7 +55,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 | Area | The real place, and who keeps it | What is there | Page |
 | --- | --- | --- | --- |
 | Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, one winding path, the lion at its last bend, the leaves; the theatre in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
-| The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, tiny door, round bushes and trees on both sides. The great doors slide open for good as she comes in (`square`) | [plan](regenboog-fair-plan.md) |
+| The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, round bushes and trees on both sides. The great doors slide open for good when she has rung (`square`) | [plan](regenboog-fair-plan.md) |
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
 | Workshop, x 7.6..22.4, z 8.6..21.7 | A paper barn, the fairy's | paint, stamps, glitter, snapper, paper rack; the open south side is for the camera | [street](regenboog-street.md), "The workshop as a paper barn" |
 | Garden, x -50..-14, z -2..26 | A small theme park by the sea | one wide way from the bridge to the boardwalk, a short path to each ride. Open on purpose: the lawns south and west of the ball bath | [garden](regenboog-garden.md) |

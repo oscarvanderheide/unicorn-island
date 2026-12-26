@@ -50,8 +50,8 @@ The map as it is to be built (the garden in the west, because the boat, the beac
 | 2. Alone | She comes down in a clearing in the far west: broken leaves, trees, nothing else. No wall, no doors, no bell, no sea, from here or anywhere on the path. It is dim under the trees | sits, gets up, walks the one path | She looks both ways: nobody. Bubble: her sister and her unicorn | The path goes on to the right; something red flies by behind the trunks | A call from far, and the red thing flies by again, on ahead |
 | 3. The parrot (agreed that he matters) | Halfway, at a bend: nobody yet | walks on | A giggle, exactly her sister's: she jumps up and looks round, hopeful, both ways. Then the parrot comes down out of the trees and does it again: it was him | He flies to the next branch and looks back. It gets a little lighter | He comes back to the nearest branch and calls |
 | 4. The leaves | The path goes in under a curtain of leaves far higher than she is, a thin line of light between them, the parrot beside it. The small snake lies on a stone on the way | pushes the leaves (a tap on them or on the parrot, or she walks into them); may tap the snake | They shake, bend and go apart: there stand the doors, whole, for the only time, seen from far behind her and low down. A few notes on a harp; she takes some steps and stands still. The leaves stay apart. Snake: one tap, it ties itself in a knot, looks at it, and slides loose again. No part in the story | The path goes on to the doors, the parrot flies to the bell | The leaves shake, the parrot calls |
-| 5. The doors | Enormous old fairground doors, a sleeping sun on them, seen wide from a little above. A bell on a post, with a rope at her height | pulls the rope | A big bell sound. A hatch slides open above the tiny door: two eyes. They look left, right, down, see her, and blink. Hatch shut. Then under it the tiny door opens, light behind it | The little lit door is the only light in the picture | The rope swings by itself; the parrot sits on the bell post and pecks it |
-| 6. The fair, white | The square: a town hall with a sleeping clock, shop fronts, animals and people, all of it blank white card seen from the back, held up with struts. Silent: no music at all, and that lasts a while before the first giggle. Strange, never scary | gets stuck in the tiny door; the great ones slide apart with her in it (`fair-doors.js`), and she walks in | What she pushes answers once and stops: the teacups make half a turn with three slow notes. Now and then a whisper or a giggle; nobody moves when she looks; when she looks away, one of them has turned a little towards her | She wanders about freely, a little lost: nothing begins, nobody comes. One door in the street has colour, green with two painted footprints; it is shut. At the far end, left and right of the town hall's steps, two things stand under white covers | None: this moment is hers |
+| 5. The doors | Enormous old fairground doors, a sleeping sun on them, seen wide from a little above. A bell on a post, with a rope at her height | pulls the rope | A big bell sound. A hatch slides open in the right door: two eyes. They look left, right, down, see her, and blink. Hatch shut. A clonk, light in the seam, and the great doors slide apart | The doors stand wide open and she walks in | The rope swings by itself; the parrot sits on the bell post and pecks it |
+| 6. The fair, white | The square: a town hall with a sleeping clock, shop fronts, animals and people, all of it blank white card seen from the back, held up with struts. Silent: no music at all, and that lasts a while before the first giggle. Strange, never scary | walks in with the camera ahead of her (`fair-doors.js`) | What she pushes answers once and stops: the teacups make half a turn with three slow notes. Now and then a whisper or a giggle; nobody moves when she looks; when she looks away, one of them has turned a little towards her | She wanders about freely, a little lost: nothing begins, nobody comes. One door in the street has colour, green with two painted footprints; it is shut. At the far end, left and right of the town hall's steps, two things stand under white covers | None: this moment is hers |
 | 7. The fairy | Two white covers, like statues still to be unveiled. One has her sister's shape, ponytail and all, the other her unicorn's, horn and all. No fairy anywhere | taps either one | She looks, takes hold of the cover and lifts it: feet! A squeak from far, and the fairy comes running and pulls it down: no! Arms wide, she shakes her head. The cover giggles behind her back; hush; all innocence, a stiff little wave, a hiccup. She tries her own scrap of paper on it: far too small, it pops off. Empty hands. Bubble, the fairy: a big parcel in colourful paper | The coloured door now stands open, light behind it. **Nobody points at it and the picture does not go there:** it is the only coloured door in the street, and she came past it | After half a minute without a tap one of the covers stirs a little, when it is in the picture, and again every ten seconds or so. Later a tap on the fairy or on a cover: her bubble again |
 | 8. The workshop | Behind the fronts: they are only cardboard with sticks. Wooden floor. A big white sheet lies unrolled, three puddles of paint on the floor round it | walks through one | Coloured footprints, over the sheet; through a second puddle the colours mix | The first print on the white is bright | The pogo stick hops through a puddle and over the paper by itself |
 | 9. The tools | A **pogo stick** with a stamp for a foot, and five shapes on the floor for it; a great jar of **glitter**; at the back the **snapper**, a green wooden paper cutter with teeth, a red cushion on its nose and the paper running through its open mouth | taps one | The pogo stick: every hop stamps the shape it last landed on, straight out of the paint in that colour; finger or stick steers, a tap on it gets off. The glitter: a heap on the floor; through it, and it flies up and sticks to the paper. The snapper: a tap on the red cushion, and only there: she jumps on its nose, SNAP, the sheet is cut off the store roll; every next jump cuts a chain of hearts, stars or fishes | Glitter is only for pretty, and shows on the roll and the parcels | The pogo stick hops by itself. With five stamps on the sheet the snapper snaps at the air until she jumps |
@@ -147,7 +147,7 @@ One set, `regenboog`, same name, so that saves, the boat, the voyage and the sto
 | Place | Ground | Its real place, and who keeps it | What stands there | Not visible from it |
 | --- | --- | --- | --- | --- |
 | **Jungle**, x -28..1, z 28..43 | dark green, a sandy path | Wild. The parrot's | Landing at (-24.6, 36.2). One path east in slow bends, and at (-3, 33) north under the curtain of leaves (z 32) to the doors. Before the wall a wood as high as the picture (z 31): nothing shows of what is behind it. Snake's stone at (-12.5, 33.7). The lion beside it at (-10.5, 33.4), far enough west that the first sight of the doors is theirs alone. East of x 1 and west of x -28 only wood, down to the sea: no way round. After the surprise the east opens: a path with two lanterns to the theatre at (11, 32.6), [regenboog-theatre.md](regenboog-theatre.md) | the fair (doors shut), the jetty |
-| **Doors and wall**, z 26..28 | | The fairy's front gate | Wall 3 high from shore to shore. Doors at x -3, 7 wide, 5.7 high. Tiny door in the right one, 0.95 high. Bell post at (-6.2, 28.8) | |
+| **Doors and wall**, z 26..28 | | The fairy's front gate | Wall 3 high from shore to shore. Doors at x -3, 7 wide, 5.7 high. A hatch in the right one. Bell post at (-6.2, 28.8) | |
 | **Square**, x -12..6, z 5..26 | one paving from wall to wall | A fair's street. The fairy's | `regenboog-street.md`: leaning houses down both sides, two gates, an open middle and the town hall with its clock at the end (`regenboog-townhall.md`) |
 | **Workshop**, x 8..22, z 9..26 | wooden boards, in a barn | Where the fair is made. The fairy's | Dark walls on three sides ([the barn](regenboog-street.md)): paint shelves over the fairy's bench on the left, a rack with six coloured rolls on the right, by the snapper: a tap chooses the paper. Puddles of paint: yellow (10, 12.5), blue (10.5, 19), red (20.7, 15.3). The sheet, 6 × 4, middle (16.3, 15). The snapper along its back edge (13.3..20.3, 12.7), the giant roll on the wall behind it. The pogo stick at (12.95, 18.3), the glitter at (14.7, 18.25), the five shapes right of it (16..20.5, 18). The backs of the street's houses along x 7.5, struts and all. Two blank card animals waiting | the rides |
 | **Garden**, x -30..-14, z 3..25 | grass, water | The fair's quiet side. The flamingos' | A canal along x -13.5, bridge at z 17. Pond north with the big wheel standing in it (-22, 7), turned by the water, flamingos round it. The teacups on the lawn (-19.8, 15), the maypole south of them (-17.6, 21.4), two alpacas. Station at (-28, 14), jetty just south of it, out to the west at z 20 | the workshop |
@@ -156,8 +156,8 @@ One set, `regenboog`, same name, so that saves, the boat, the voyage and the sto
   mooring (`islets(S, ends0[1].moor)`): give them the old numbers, so they and the course of the rings stay where they are. The place where the blast happens stays too.
 - **The wall between camera and square.** Our camera always looks north. From inside the fair the wall, its doors, the rails on it and the tall jungle would stand before the lens, so they
   sink out of the picture while she is north of the wall, as `biscuit-gate.js` does with its doors (`cutaway`). Same for a side front she walks close behind.
-- **Order of opening:** jungle, then the tiny door (stays open), the stage door (step 7, stays open), the bridge (step 15, stays open). At step 14 the big doors open too, wide,
-  so the jungle can be walked back into.
+- **Order of opening:** jungle, then the great doors (stay open), the stage door (step 7, stays open), the bridge (step 15, stays open). Through the great
+  doors she can always walk back into the jungle.
 - **What separates them** is real: the wall, a closed ring of fronts, water. No invisible walls.
 
 ### Cameras
@@ -252,7 +252,7 @@ One field, `gear.fair`, an object. Missing means: not there yet. Everything on t
 | step | set when | She stands, when loaded | Where the story picks up |
 | --- | --- | --- | --- |
 | `jungle` | landed | the clearing | 2 |
-| `square` | through the tiny door | inside the doors | 6 |
+| `square` | through the great doors | inside the doors | 6 |
 | `asked` | the fairy's bubble seen | the square | stage door open, 8 |
 | `paper` | the roll rolled up (`prints` kept) | the workshop | 11 |
 | `small` | shrunk | the workshop, roll in her arms | 13 |
@@ -278,7 +278,7 @@ back as soon as it runs. Commit your own files by path. Other sessions are worki
 | Piece | Files | What | Needs |
 | --- | --- | --- | --- |
 | **0. Ground** (first, alone) | `set-regenboog.js` (new), `lands.js`, `boat.js`, `voyage.js`, `starchase.js`, `islets.js`, `feathers.js`, `paper.js`, new `fair.js` | Land (also the walled bay in the south, till now `cove` in `biscuit-gate.js`), wall as a plain block, what stands in for `S.shared.rainbow` (`top`, `foot`, `land()`: where the blast sets her down), places, shots, jetty. `fair.js`: the step in the save, `go(step)`, `S.shared.fair`, white twins, `S.alone`. Story book points. **And the whole story with stand-ins**: a plain card for the fairy, a box for the roll, a tap for every step, and the ride as a boat gliding along the curve, so that it can be walked from the boat to the star | |
-| **1. Jungle** | `fair-jungle.js`, `fair-doors.js`, `fair-lion.js` | Steps 2 to 6: plants, parrot, snake, bell, eyes, tiny door, the wall that sinks | 0 |
+| **1. Jungle** | `fair-jungle.js`, `fair-doors.js`, `fair-lion.js` | Steps 2 to 6: plants, parrot, snake, bell, eyes, the great doors, the wall that sinks | 0 |
 | **2. Square** | `fair-square.js`, `fair-street.js`, `fair-fairy.js`, `fair-guests.js`, `fair-cups.js`, `fair-play.js` | Steps 6, 7, 13, 14: street, teacups, gumballs, white people and animals, the fairy, black, eyes, surprise, parcels | 0 |
 | **3. Workshop** | `fair-workshop.js`, `fair-barn.js`, `fair-puddles.js`, `fair-stamps.js`, `fair-glitter.js`, `fair-snapper.js`, `fair-wrap.js` | Steps 8 to 12: paint, prints, pogo stick, glitter, snapper, roll, stuck, potion; afterwards wrapping | 0 |
 | **4. Ride** | `fair-ride.js`, `fair-station.js` | Steps 16 to 19 and the cart | 0 |
@@ -300,7 +300,7 @@ It may also return `shots` (they come before piece 0's own, for a camera of its 
 | `at()`, `past(step)` | the step now; is she at that step or beyond it |
 | `go(step)` | on to that step: saves and tells the others. Never back; `false` if she was there |
 | `on(step, fn)` | `fn(false)` as it happens, `fn(true)` when a save opens past it |
-| `gate(name)`, `unlock(name)` | is `tiny`, `stage`, `doors` or `bridge` open; open it a moment before its step |
+| `gate(name)`, `unlock(name)` | is `stage`, `doors` or `bridge` open; open it a moment before its step |
 | `white()`, `white(false)` | is the fair white now; a film says so a moment before the save does |
 | `twin(group)` | the white one of a coloured group. Ask when the group is whole and **before** `S.tap`, put both in `S.root`, give both the same tap and the same movement. Which one shows is kept by itself |
 | `blank(spec)` | the white drawing of a figure: `f.become(fair.white() ? white : spec)` |
@@ -319,7 +319,7 @@ It may also return `shots` (they come before piece 0's own, for a camera of its 
 | Step | By | When |
 | --- | --- | --- |
 | `jungle` | 0 | the blast has put her down |
-| `square` | 0 | she is north of the wall. Piece 1 opens the way with `fair.unlock('tiny')` |
+| `square` | 0 | she is north of the wall. Piece 1 opens the way with `fair.unlock('doors')` |
 | `asked` | 2, `fair-fairy.js` | the fairy has shown her bubble |
 | `paper`, `small` | 3 | the sheet has rolled itself up; the potion has made it small |
 | `party` | 2, `fair-fairy.js` | in the black. Up to there piece 3 draws the roll in her arms, from there on it is gone |
@@ -357,7 +357,7 @@ Everybody made with `S.figure` on this island can be wrapped without doing anyth
 
 **The steam at the eruption** (`mist` in a shot, `paper.js`) hides the white fair until she has come down in the clearing, and thins out by itself in the seconds after.
 
-**A thing that sinks out of the picture keeps its tap spot**, under the ground before the lens: its answer gives `'on'` while it is down, or a tap on the ground there goes to it. (The tiny door kept pulling her back in.)
+**A thing that sinks out of the picture keeps its tap spot**, under the ground before the lens: its answer gives `'on'` while it is down, or a tap on the ground there goes to it.
 
 ### Two rounds
 
@@ -369,7 +369,7 @@ Rough does **not** mean: a cut story, a step that needs explaining, a wrong size
 | Piece | Rough | Finished |
 | --- | --- | --- |
 | **0. Ground** | The whole: land, wall, shots, save, being alone, white twins, black, the story with stand-ins | Speed of building and drawing; the transitions between shots |
-| **1. Jungle** | Path between flat green shapes, the parrot who flies ahead and calls, doors at full size, rope, bell, eyes, tiny door, the wall that sinks | Layers of leaves, vines, light; the parrot's giggle and look; the snake; the squeeze through the door (head, stuck, plop) |
+| **1. Jungle** | Path between flat green shapes, the parrot who flies ahead and calls, doors at full size, rope, bell, eyes, the wall that sinks | Layers of leaves, vines, light; the parrot's giggle and look; the snake; the great doors sliding apart |
 | **2. Square** | The street, teacups that turn, five or six white figures, the fairy with four drawings (stand, pull, arms out, wave), sheet that wriggles, bubble, black, eyes, turning round, two parcels that open | The rest of the fairy's drawings and her hiccups; gumball machine and ball bath in place; everybody at the welcome; merry-go-round ride; each front its own trade |
 | **3. Workshop** | Prints with her feet, the horse that hops and stamps, roll, too big, potion, carrying | Puddles whose colours mix, how the sheet curls, the roll with exactly her prints, the backs of the fronts |
 | **4. Ride** | Curve, boat, camera, the last hill as a swing, star, drop, splash, the cart. **The feel of the swing and the drop counts as rough:** get that right first, on bare rails | Trestles, lamps, cloud for the star, arms and hair, the wheels that drift off, view over what is below |

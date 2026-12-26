@@ -9,7 +9,7 @@ export default async function (t) {
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   for (let i = 0; i < 80 && !(await t.ev('!!(window.__p && __p.info)').catch(() => false)); i++) await t.sleep(250);
   await t.sleep(1500);
-  const STEPS = { shut: 'The fair: through the tiny door, all white', open: 'The fair: the fairy has asked, the stage door is open', gay: 'The fair: the star is hers, the sea is open' };
+  const STEPS = { shut: 'The fair: through the great doors, all white', open: 'The fair: the fairy has asked, the stage door is open', gay: 'The fair: the star is hers, the sea is open' };
   for (const [k, name] of Object.entries(STEPS)) {
     if (process.env.ONLY && !process.env.ONLY.split(',').includes(k)) continue;
     await t.ev(`__p.story('${name}')`);

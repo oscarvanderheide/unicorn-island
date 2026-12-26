@@ -8074,7 +8074,7 @@ const STORY_POINTS = [
       // (the fair, one for each step in the save: fair.js. Where she stands follows from the step)
       ...[
         ['jungle', 'The fair: alone in the jungle'],
-        ['square', 'The fair: through the tiny door, all white'],
+        ['square', 'The fair: through the great doors, all white'],
         ['asked', 'The fair: the fairy has asked, the stage door is open'],
         ['paper', 'The fair: the paper is a roll, too big'],
         ['small', 'The fair: the roll is small, to the fairy'],

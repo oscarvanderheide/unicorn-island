@@ -4,7 +4,7 @@
 const O = [155.05, 53.53],
   WANT = [
     ['jungle', 'The fair: alone in the jungle', 'sad', [-11, 35.0]],
-    ['square', 'The fair: through the tiny door, all white', 'confused', [-3, 21.6]],
+    ['square', 'The fair: through the great doors, all white', 'confused', [-3, 21.6]],
     ['small', 'The fair: the roll is small, to the fairy', 'confused', null],
     ['party', 'The fair: surprise, two parcels', 'confused', null],
     ['ribbon', 'The fair: together again, along the ribbon', null, null]

@@ -4,7 +4,7 @@
 //                                                       UP=1 a phone upright; FINGER=1 real touches instead of the mouse, each slipping a little
 const NAMES = {
     jungle: 'The fair: alone in the jungle',
-    square: 'The fair: through the tiny door, all white',
+    square: 'The fair: through the great doors, all white',
     asked: 'The fair: the fairy has asked, the stage door is open',
     paper: 'The fair: the paper is a roll, too big',
     small: 'The fair: the roll is small, to the fairy',
@@ -164,15 +164,7 @@ export default async function (t) {
       await t.sleep(1500);
       await shot('doors');
       await touch(-5.88, 1.9, 28.9);
-      ok(await until(async () => (await doors()).tiny, 20), 'the bell, the eyes, the tiny door');
-      await free();
-      await t.sleep(1500);
-      await shot('tiny');
-      await touch(-1.9, 0.45, 27);
-      for (let k = 1; process.env.EVERY && k < 40; k++) {
-        await t.sleep(+process.env.EVERY);
-        await shot('squeeze-' + k);
-      }
+      ok(await until(async () => (await doors()).open, 25), 'the bell, the eyes, the great doors');
       await reach('square', 25);
       await t.sleep(1500);
       await shot('white');
