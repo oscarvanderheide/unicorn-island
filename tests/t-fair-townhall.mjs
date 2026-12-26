@@ -36,9 +36,8 @@ export default async function (t) {
   await story(only === 'white' ? 'The fair: through the tiny door, all white' : 'The fair: together again, along the ribbon');
   const CLOCK = [-3, 4.7, 6.75];
   if (only === 'white') {
+    // (from just inside the doors: nearer by the fairy's film begins)
     await shot('white-0');
-    await at(-3.4, 19);
-    await shot('white-1');
     await tap(...CLOCK);
     await t.sleep(450);
     ok((await hall()).eyes[1] > 0.5, 'one eye opens', await hall());
