@@ -404,7 +404,7 @@ export default {
       g.userData.hit = hit;
       return g;
     }; // (a finger's worth round the thin oar: an invisible box to tap)
-    const oars = [{ g: oar(), x: 1.72, y: 0.66, a: 0.05, held: false }];
+    const oars = [{ g: oar(), x: 1.59, y: 1.11, a: Math.PI - 0.36, held: false }];
     oars.forEach(o => {
       o.g.position.set(o.x, o.y, 0.12);
       o.g.rotation.z = o.a;
@@ -444,15 +444,21 @@ export default {
         into.add(m);
       });
     };
+    // (behind the stack one plain sheet, so no water shows between the plates)
+    const back = card(plate(0.97, 0.97, 0), 0.02, P3('#8d5f88'), edgeMat);
+    back.position.z = -0.45;
+    lid.add(back);
     stack(lid, -0.42, false);
     stack(oyster, 0.24, true);
     const strip = (into, c, y0, y1, z, waves) => {
       const pts = [];
-      for (let i = 0; i <= 40; i++) pts.push([-0.12 - (i / 40) * (LONG - 0.2), y0]);
+      // (to a point at the lips, or its end sticks out beside the shell)
+      const tip = i => Math.min(1, (40 - i) / 9);
+      for (let i = 0; i <= 40; i++) pts.push([-0.12 - (i / 40) * (LONG - 0.24), y0 * tip(i)]);
       for (let i = 40; i >= 0; i--)
         pts.push([
-          -0.12 - (i / 40) * (LONG - 0.2),
-          y1 * Math.min(1, i / 8 + 0.2) * (0.8 + 0.2 * Math.sin((i / 40) * waves * Math.PI * 2))
+          -0.12 - (i / 40) * (LONG - 0.24),
+          tip(i) * y1 * Math.min(1, i / 8 + 0.2) * (0.8 + 0.2 * Math.sin((i / 40) * waves * Math.PI * 2))
         ]);
       const m = card(pts, 0.03, P3(c), edgeMat);
       m.position.z = z;
@@ -463,6 +469,22 @@ export default {
     // (its soft inside, only to be seen once the lid is up)
     const inside = new THREE.Group();
     oyster.add(inside);
+    // (deep plum behind the oar: against the pink and the sand its handle and its blade were lost)
+    const throat = card(
+      [
+        [-0.05, -0.05],
+        ...Array.from({ length: 13 }, (_, i) => {
+          const a = 0.78 * (1 - i / 12),
+            far = LONG * (0.9 - 0.1 * Math.sin((i / 12) * Math.PI));
+          return [-Math.cos(a) * far, Math.sin(a) * far];
+        })
+      ],
+      0.02,
+      P3('#4b3345'),
+      edgeMat
+    );
+    throat.position.z = -0.52;
+    inside.add(throat);
     strip(inside, '#fbe9ee', -0.2, 0.26, -0.3, 5);
     strip(inside, '#f4a6c4', -0.2, 0.15, 0.02, 8);
     strip(lid, '#fbe9ee', 0.05, -0.1, -0.46, 7);
@@ -1051,6 +1073,14 @@ export default {
         gape += ((open ? 0.8 : 0.02 + snore * 0.07) - gape) * Math.min(1, dt * (open ? 5 : 8));
         lid.rotation.z = -gape - (open ? Math.sin(breath * 2) * 0.015 : 0);
         inside.visible = gape > 0.12;
+        throat.scale.y = Math.max(0.05, Math.min(1, Math.sin(gape) / Math.sin(0.8)));
+        // the oar comes up with the lid, half way between the lips, its blade out of the mouth
+        for (const o of oars) {
+          if (o.held) continue;
+          const up = gape * 0.45;
+          o.g.position.set(HX - Math.cos(up) * 1.45, HY + 0.1 + Math.sin(up) * 1.45, 0.12);
+          o.g.rotation.z = Math.PI - up;
+        }
         pearl.visible = gape > 0.2 && pearly;
         awake.visible = open;
         asleep.visible = !open;

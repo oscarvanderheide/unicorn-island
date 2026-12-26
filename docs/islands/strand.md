@@ -175,7 +175,7 @@ Sandpipers patter together and crabs click when they scatter. The lagoon pup, da
 
 ## Under water
 
-The oyster is the one big thing there, right of the middle; keep the water in front of it and round it free. To laugh at, each in its
+The oyster is the one big thing there, right of the middle; keep the water in front of it and round it free. Its mouth is deep plum inside and the oar leans out of it, blade first: against pink or sand the oar is lost. To laugh at, each in its
 own corner: five garden eels in the sand on the left, the legs of the child in the ring at the surface on the right, the ray in
 the sand below her. No more than that. Tests: `t-paper-dive` (`ONLY=dive`, the oar), `t-paper-divefun`.
 
