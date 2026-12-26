@@ -217,7 +217,7 @@ export function fairy(S, fair) {
       if (fair.at() !== 'party') open[0] = open[1] = false;
       boxes.forEach((b, i) => (b.visible = fair.at() === 'party' && !open[i]));
       const at = fair.at();
-      if (at === 'square' && near(2.2) && !S.playing()) ask();
+      if (at === 'square' && near(2.8) && !S.playing()) ask();
       if (at === 'asked') {
         again += dt;
         if (again > 14 && near(6)) ask();
