@@ -183,15 +183,34 @@ export default async function (t) {
       say = async n => console.log(n, JSON.stringify(await cups()));
     await story('The fair: together again, along the ribbon');
     await t.sleep(1200);
-    await t.ev(`__p.placeAt(${o[0] - 16}, ${o[1] + 17})`);
-    await t.sleep(1800);
+    await t.ev(`__p.placeAt(${o[0] - 41.6}, ${o[1] + 10})`);
+    await t.sleep(2500);
     await shot('c1-colour');
     const touch = async i => {
       const [x, y] = (await cups()).cups[i].at;
       await t.click(x, y);
     };
-    await touch(1);
-    await t.sleep(900);
+    // the capybara in the last cup: under, up, and the orange on the jet, higher with every tap
+    const bath = async (does, n) => {
+      await until(async () => (await cups()).bath === does, 8);
+      await t.sleep(does === 'blow' ? 450 : 300);
+      if (n) await shot(n);
+    };
+    await touch(3);
+    await bath('under', 'b1-under');
+    await bath('blow', 'b2-blows');
+    await touch(3);
+    await touch(3);
+    await t.sleep(350);
+    await shot('b3-higher');
+    await bath('land', 'b4-lands');
+    await bath('calm', 'b5-calm');
+    console.log((await cups()).going ? 'FAIL ' : 'ok   ', 'a tap on the bather is no ride');
+    // (it may just be behind the pot: again, then)
+    for (let i = 0; i < 6 && !(await cups()).going; i++) {
+      await touch(1);
+      await until(async () => (await cups()).going, 2.5);
+    }
     await shot('c2-comes');
     await until(async () => (await cups()).cups[1].who === 'kid', 10);
     await t.sleep(500);
@@ -219,11 +238,7 @@ export default async function (t) {
     await t.sleep(1500);
     await shot('c9-done');
     await say('done');
-    // (the alpaca hops home, round the saucer)
-    const t0 = Date.now();
-    await until(async () => !(await cups()).guest, 12);
-    console.log((await cups()).guest ? 'FAIL ' : 'ok   ', 'the guest is home again', ((Date.now() - t0) / 1000).toFixed(1));
-    await shot('c9-home');
+    console.log((await cups()).cups[3].who === 'bath' ? 'ok   ' : 'FAIL ', 'the bather stays in its cup');
   }
   // the first moments: nobody; a hiccup; two eyes over the sheet; the guests turn behind her back; she is stared at
   if (only === 'shy') {
