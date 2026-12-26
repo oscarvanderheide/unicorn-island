@@ -121,7 +121,7 @@ export function theatre(S, fair) {
   carrot.m.userData.live = carrot.m.userData.walkIn = true;
   carrot.m.rotation.z = Math.PI / 2;
   ground.add(carrot.m);
-  const CX = X + 0.25,
+  const CX = X + 0.7,
     CZ = Z + 2.25;
   const eat = dt => {
     const u = S.uni;
@@ -150,6 +150,8 @@ export function theatre(S, fair) {
     }
     const was = carrot.eats;
     carrot.eats += dt;
+    u.view = 'side';
+    u.face = -1;
     u.lean = 0.1 + 0.05 * Math.sin(carrot.eats * 14);
     if (Math.floor(was / 0.45) !== Math.floor(carrot.eats / 0.45)) sfx.munch();
     if (carrot.eats > 1.5) {
@@ -347,7 +349,8 @@ export function theatre(S, fair) {
     }
     if (does === 'plays' && at(JOKES[n] - 0.45) && near()) sfx.giggle();
     const long = play.scenes[n].long;
-    play.pose(n, does === 'plays' ? Math.min(t, long) : does === 'rests' || does === 'closes' ? long : 0);
+    // (shut: nothing of the scene shows through the gap)
+    play.pose(does === 'shut' ? -1 : n, does === 'plays' ? Math.min(t, long) : does === 'rests' || does === 'closes' ? long : 0);
     const peep = busyBehind(does === 'shut');
     front.curtain(k, { peep, sway: clock, push: does === 'between' ? [Math.sin(t * 3.1) * 1.5, 0.14 * Math.max(0, Math.sin(t * 7))] : null });
   };
@@ -404,11 +407,11 @@ export function theatre(S, fair) {
         fx: 0.3,
         fz: 0.3,
         lag: 0.7,
-        span: 16.4,
+        span: 17,
         tall: 9.5,
         rise: 0.2,
         riseTall: 0.26,
-        ly: 2.2,
+        ly: 2.45,
         fy: 1,
         dof: 0.4,
         range: 5

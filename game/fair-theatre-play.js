@@ -247,6 +247,7 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
     elephant: actor(root, FOLK.olifant, 1.12),
     mama: actor(root, FOLK.giraf, 3.0, { dress: asMama, room: [0, 60, 40] }),
     lion: actor(root, LION, 1.35),
+    stilts: actor(root, FOLK.stelten, 2.75),
     // (without his cart)
     panda: actor(root, KEEPERS.panda, 1.62, { cut: [0, 0, 166, 300] })
   };
@@ -265,6 +266,7 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
   };
   /** the backdrop: a sheet as wide as the opening, let down behind everything */
   const back = (g, c) => put(g, box(-2.75, -0.1, 2.75, 3.75), c, 0, 0, -1.0, 0.04);
+  let round = 0;
   const boat = live(root);
   {
     // (a side in front and one behind, they stand between them: it turns round before everybody's eyes)
@@ -458,6 +460,9 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
         back2 = 0.12 * ramp(t, 2.3, 3.55) - 0.3 * arc(t, 3.6, 4.2);
       cast.elephant.at(1.42, 0, 0.7, f, { face: -1, lean: -back2 });
       last.position.set(1.16 - 0.08 * going, 0.02 + Math.abs(Math.sin(t * 2.4)) * 0.05 + 0.5 * arc(t, 3.62, 4.4), 0.8);
+      // (the second time round he has it upside down)
+      last.scale.y = round % 2 ? -1 : 1;
+      if (round % 2) last.position.y += 0.55;
       last.rotation.z = 0.1 - 1.2 * arc(t, 3.62, 4.4);
       if (hit(0.3) || hit(1.6) || hit(2.9)) say('splash', 0.35);
       if (hit(2.4)) say('sniff');
@@ -618,7 +623,8 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
         joy = u < 2.4,
         hop = i => (joy ? 0.16 * Math.abs(Math.sin(u * 6.5 + i)) : 0);
       cast.mama.at(1.25, -0.3 + hop(3) * 0.4, -0.7, joy ? 18 : 0, { face: -1 });
-      cast.panda.at(-1.42, hop(1), -0.45, joy ? 6 : 0);
+      cast.stilts.at(-1.05, hop(5) * 0.4, -0.75, joy ? 8 : 0);
+      cast.panda.at(-1.5, hop(1), -0.45, joy ? 6 : 0);
       cast.zebra.at(-0.85, hop(2), -0.1, joy ? 11 : 0, { face: 1 });
       cast.elephant.at(1.45, hop(4), -0.1, joy ? 5 : 0, { face: -1 });
       // the kangaroo is out of her paper in one go; the hippo hops about in hers, blind
@@ -716,6 +722,10 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
         there = ex + 0.5,
         ey = on(Math.max(0, Math.min(2, there < TOP[0] ? (there - L[0]) / (TOP[0] - L[0]) : 1 + (there - TOP[0]) / (E2[0] - TOP[0]))))[1];
       if (t < 4.6) cast.elephant.at(ex + 0.5, ey - 0.9 * ramp(t, 3.7, 4.3), -0.22, 0, { face: -1, lean: pull && t > 0.4 ? -0.1 + tug * 3 : 0, on: root });
+      // the panda gives a push from behind; there he stays, and is very proud of himself
+      const px = Math.max(-2.3, x - 1.15),
+        pushed = px > -1.3;
+      cast.panda.at(Math.min(px, -1.3), 0, 0.3, t < 0.4 ? 0 : pushed ? 6 : 1 + (Math.floor(t * 5) % 2), { lean: pushed ? 0 : -0.12 });
       rope.visible = pull;
       const [ax, ay] = [x + 0.78, y + 0.55],
         [bx, by] = [ex + 0.02, ey + 0.45];
@@ -727,7 +737,7 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
         cx = x + 0.02,
         cy = y + 0.78;
       gem.visible = !gone;
-      gem.position.set(0.3 + (cx - 0.3) * got, 2.35 + Math.sin(t * 2) * 0.05 + (cy - 2.35) * got, 0.3 * got - 0.1);
+      gem.position.set(0.3 + (cx - 0.3) * got, 2.52 + Math.sin(t * 2) * 0.05 + (cy - 2.52) * got, 0.3 * got - 0.1);
       gem.scale.setScalar(1 - 0.42 * got);
       gem.rotation.z = Math.sin(t * 1.7) * 0.1;
       // one wheel comes back, turns a round, and lies down
@@ -764,6 +774,7 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
         low = { flat: 1 - 0.2 * dip },
         glad = dip < 0.1 && t > 0.3;
       cast.mama.at(1.55, -0.55 - 0.5 * dip, -0.7, glad ? 18 : 0, { face: -1, lean: 0.12 * dip });
+      cast.stilts.at(-0.62, -0.2 * dip, -0.75, glad ? 8 : 0, { lean: -0.05 * dip });
       cast.panda.at(-1.5, 0, -0.4, glad ? 6 : 0, low);
       cast.kangaroo.at(-1.0, 0, 0.1, glad ? 5 : 0, { ...low, lean: -0.1 * dip });
       cast.zebra.at(0.66, 0, 0.05, glad ? 11 : 0, { ...low, face: -1, lean: 0.12 * dip });
@@ -776,7 +787,7 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
       if (off) {
         // down it falls, over the edge, and from step to step
         const p = Math.min(1, k / 2.1);
-        horn.position.set(0.2 + 0.05 * p, k < 0.45 ? 1.15 * (1 - (k / 0.45) ** 2) + 0.05 : p < 0.55 ? 0.05 : 0.05 - 0.68 * ramp(p, 0.55, 1) + 0.06 * Math.abs(Math.sin(p * 21)), 0.5 + 1.75 * ramp(p, 0.12, 1));
+        horn.position.set(0.2 + 0.5 * p, k < 0.45 ? 1.15 * (1 - (k / 0.45) ** 2) + 0.05 : p < 0.55 ? 0.05 : 0.05 - 0.68 * ramp(p, 0.55, 1) + 0.06 * Math.abs(Math.sin(p * 21)), 0.5 + 1.75 * ramp(p, 0.12, 1));
         // (it ends lying on its side: fair-theatre.js has it from there)
         horn.rotation.z = 1.4 + (Math.PI * 4.5 - 1.4) * p;
       }
@@ -797,7 +808,8 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
   });
 
   let shown = -1,
-    before = 0;
+    before = 0,
+    was0 = 0;
   return {
     root,
     scenes,
@@ -805,6 +817,9 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
     /** scene `n` as it is at `t` seconds (t 0: how it waits) */
     pose(n, t) {
       if (shown !== n) {
+        // (from the bow back to the egg: once more, and small things differ)
+        if (n < was0 && !n) round++;
+        if (n >= 0) was0 = n;
         shown = n;
         before = t;
         scenes.forEach((s, i) => (s.g.visible = i === n));
@@ -819,7 +834,7 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
     },
     /** somebody looks out between the two halves of the curtain (`k` 0 to 1) */
     peep(who, k) {
-      cast[who].at(0.05, 0, 0.35, 0, { lean: 0.1 * k });
+      cast[who].at(0.05, 0, 0.5, who === 'lion' ? 4 : 0, { lean: 0.1 * k });
     }
   };
 }

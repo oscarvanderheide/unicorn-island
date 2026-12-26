@@ -1,6 +1,7 @@
 // The theatre in the fair's jungle (docs/islands/regenboog-theatre.md) in the game: from the great doors along the path by taps, and every scene by a tap.
 //   node cdp.mjs tests/t-fair-theatre.mjs     AT=look: only how it stands there, from the path and before the stage; AT=shut: the wood before the surprise;
-//   AT=scene N=2 T=0,1.5,3: one scene at those moments
+//   AT=scene N=2 T=0,1.5,3: one scene at those moments;
+//   AT=all: the whole play by taps; AT=walk: from the doors along the path, onto a log, off in the middle, and back
 export default async function (t) {
   const fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
@@ -67,6 +68,96 @@ export default async function (t) {
       await until(async () => ((q => q.does !== 'plays' || q.t >= +s)(await toy())), 14);
       await shot(`s${N}-${s}`);
     }
+    return;
+  }
+  if (AT === 'all') {
+    // the whole play by taps on the stage, two pictures of each scene
+    await place(11, 37.2, 4500);
+    await shot('all-0');
+    const n = (await toy()).of;
+    const half = [3.0, 4.6, 3.6, 6.8, 6.4, 5.0, 5.0];
+    for (let i = 0; i < n; i++) {
+      ok(await until(async () => ['shut', 'waits'].includes((await toy()).does), 12), 'waits for a tap');
+      await tap(11, 2.2, 33.8);
+      ok(await until(async () => (await toy()).does === 'plays', 6), 'a tap and it plays: ' + (await toy()).n);
+      const at = (await toy()).n;
+      for (const s of [half[at] * 0.45, half[at]]) {
+        await until(async () => ((q => q.does !== 'plays' || q.t >= s)(await toy())), 10);
+        await shot(`all-${at + 1}-${s.toFixed(1)}`);
+      }
+      if (at === 6) break;
+    }
+    const lies = await until(async () => (await toy()).carrot, 5);
+    ok(lies, 'the carrot rolls off');
+    await shot('all-carrot');
+    await t.sleep(500);
+    await shot('all-carrot2');
+    ok(await until(async () => !(await toy()).carrot, 8), 'the unicorn eats it');
+    await shot('all-eaten');
+    ok(await until(async () => (await toy()).does === 'shut', 12), 'the curtain is shut');
+    await t.sleep(1000);
+    await shot('all-shut');
+    return;
+  }
+  if (AT === 'walk') {
+    // from the doors by taps to the clearing, onto a log, the stage from there, in the middle off again, and back to the street
+    await place(-2.2, 33.0, 3000);
+    const go = async (x, z, name) => {
+      await tap(x, 0, z);
+      const there = await until(async () => {
+        const [a, b] = await where();
+        return Math.hypot(a - x, b - z) < 0.8;
+      }, 9);
+      ok(there, `${name}: she is at ${await where()}`);
+      await t.sleep(700);
+    };
+    await go(1.6, 32.9, 'on the path');
+    await shot('walk-0');
+    await go(4.6, 33.8, 'by the lantern');
+    await shot('walk-1');
+    await go(6.6, 35.0, 'on the way');
+    await go(9.4, 35.4, 'in the clearing');
+    ok(await until(async () => (await toy()).lent, 4), 'the guests are lent');
+    console.log('     street', JSON.stringify(await js(`__p.toy('uitlenen')`)));
+    await tap(8.1, 0.3, 36.6, 2500);
+    await shot('walk-sits');
+    console.log('     ', JSON.stringify(await toy()));
+    await tap(11, 2.2, 33.8);
+    ok(await until(async () => (await toy()).does === 'plays', 5), 'a tap on the stage from the log');
+    ok((await toy()).mine === 0, 'and she stays on it');
+    await t.sleep(600);
+    await go(12, 35.6, 'off again in the middle of a scene');
+    await go(7.2, 35.0, 'back to the path');
+    await go(4.2, 33.6, 'by the lantern');
+    await go(1.8, 33.0, 'and on');
+    await shot('walk-back');
+    await go(-2.4, 32.2, 'before the doors');
+    console.log('     street', JSON.stringify(await js(`__p.toy('uitlenen')`)), JSON.stringify(await toy()));
+    await shot('walk-doors');
+    return;
+  }
+  if (AT === 'fly') {
+    // from above, and down again on the clearing (STORY='Wings: flying')
+    await place(-3, 34, 2500);
+    await t.ev('(__p.ride().on || __p.mount(), true)');
+    await t.sleep(900);
+    await t.ev('__p.fly()');
+    await t.sleep(2000);
+    for (const [i, [x, z]] of [[2, 37], [10, 40], [11, 37]].entries()) {
+      await t.ev(`__p.flyTo(${O[0] + x}, ${O[1] + z})`);
+      await t.sleep(3500);
+      await shot(`fly-${i}`);
+    }
+    await t.ev('__p.fly()');
+    await t.sleep(4000);
+    console.log('     landed at', await where(), JSON.stringify(await toy()));
+    await shot('fly-3');
+    // riding, by a tap, round the clearing and to the path
+    for (const [x, z] of [[12, 35.4], [8.4, 35.2], [4, 33.5]]) {
+      await tap(x, 0, z, 3000);
+      console.log('     riding, at', await where());
+    }
+    await shot('fly-4');
     return;
   }
   ok(false, 'no such part');

@@ -175,6 +175,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | the fair's sloth (luiaard) | hangs on a string of lights and lights the lamps, very slowly. A tap: a slow wave; a yawn that makes the whole string sag, and up it jumps; falls asleep and the lamps go out behind him one by one, wakes with a start and for once is quick | own |
 | the fair's mole (mol) | upstairs at a window. A tap: lets a basket down on a string, the panda fills it, up it goes, cheeks full; when the cart is out he calls down for it | own |
 | the fair's lion (kermisleeuw) | sleeps in the sun at the last bend of the jungle path. A tap: opens his eyes and yawns; the next: sits up, takes a big breath and says a tiny "mew", and looks as if it was not him; the next: a very deep breath and a real roar, the plants shake, leaves fly and his mane blows over his face; he shakes it back, is proud, and lies down again | own |
+| the theatre in the fair's jungle (toneel) | the fair's guests play what the two sisters did: the hippo with a carrot is the unicorn, the kangaroo and the zebra in wigs are the sisters. Each tap the next scene, one thing goes wrong in each; at the bow the carrot rolls off and the real unicorn eats it ([the scenes](islands/regenboog-theatre.md)) | own |
 | birds baaivogel1–2, suikervogel1–3 | fly to another perch | flock |
 | snails baaislak, lollyslak | baaislak draws with sugar, lollyslak shuts its door and puts a light on | own |
 | honey bear and cubs | their story; a hug; after the party the big one pours lemonade | own |

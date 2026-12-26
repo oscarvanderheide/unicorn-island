@@ -578,7 +578,9 @@ export function jungle(S, fair) {
       ['bloom', 4.0, 36.4, 0.8],
       ['tuft', 4.3, 38.0, 0.6],
       ['bush', 3.6, 39.0, 0.7],
-      // the wood's edge on the other side of the stage
+      // the wood's edge on the other side of the stage, high behind and low before
+      ['curtain', 17.2, 31.0, 7.4],
+      ['trunk', 16.6, 32.4, 6.8, 1],
       ['dark', 15.6, 31.8, 2.9],
       ['dark', 17.3, 32.3, 2.6, 1],
       ['dark', 19.0, 31.9, 2.3],
@@ -590,7 +592,7 @@ export function jungle(S, fair) {
     ]
   ];
   EAST.forEach((list, i) => {
-    for (const p of list) plant(p, p[0] === 'trunk' || p[0] === 'canopy' ? ways[i].t : ways[i].w);
+    for (const p of list) plant(p, ['trunk', 'canopy', 'curtain'].includes(p[0]) ? ways[i].t : ways[i].w);
   });
   for (const [i, side] of [
     [0, 1],
