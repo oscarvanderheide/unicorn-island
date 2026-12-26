@@ -203,13 +203,17 @@ export default async function (t) {
     },
     async party() {
       await free();
-      for (const x of [-4.15, -2.25]) {
+      // UNI=1: the unicorn's parcel first
+      const order = process.env.UNI ? [-2.25, -4.15] : [-4.15, -2.25];
+      for (const x of order) {
+        ok(await t.ev(`document.getElementById('who').hidden`), 'no button for the other sister yet');
         await touch(x, 0.6, 19.6);
         await t.sleep(1500);
-        await shot(x < -3 ? 'torn' : 'torn-both');
+        await shot(x === order[0] ? 'torn' : 'torn-both');
       }
       await reach('ribbon', 20);
       await free();
+      ok(!(await t.ev(`document.getElementById('who').hidden`)), 'the button for the other sister is there');
       await shot('together');
     },
     async ribbon() {
@@ -296,6 +300,26 @@ export default async function (t) {
       }
       ok(mode === 'sail', `into the boat by a tap ${n} (at ${s.map(Math.round)}, on ${on}); sister ${JSON.stringify(z)}; she is at ${(await me()).map(v => v.toFixed(1))}`);
     }
+  }
+  // LAND=bos,wei FROM=done: put down in the boat just off these jetties: it glides in, and all of them step out on the planks
+  for (const n of (process.env.LAND || '').split(',').filter(Boolean)) {
+    await t.ev(`__p.story('By boat to the castle: on the way')`);
+    await t.sleep(2500);
+    await ready();
+    await t.sleep(1500);
+    const b = await js(`__p.toy('boot')`),
+      i = b.names.indexOf(n),
+      [mx, mz] = b.moors[i],
+      [sx, sz] = b.stands[i],
+      l = Math.hypot(mx - sx, mz - sz);
+    await t.ev(`__p.toyDo('boot', 'goTo', ${mx + ((mx - sx) / l) * 2.4}, ${mz + ((mz - sz) / l) * 2.4})`);
+    const out = await until(async () => !(await js(`__p.toy('boot')`)).mode, 12);
+    await shot('land-' + n);
+    const f = await js(`__p.info().uni`),
+      in0 = f && ((f[0] - sx) * (mx - sx) + (f[1] - sz) * (mz - sz)) / l;
+    ok(out && in0 < 0, `out at ${n}: she is at ${(await me()).map(v => v.toFixed(1))}, the unicorn ${in0?.toFixed(1)} from where she stepped out (below 0: towards the land)`);
+    await t.sleep(2500);
+    await shot('land-' + n + '-2');
   }
   // CASTLE=1: on from the splash in the same go, rowed by taps north along the island to the castle's cliff (fair-cliff.js), and
   // there tap after tap until they have thought of flying. (FROM=done: begun in the boat at the story point)

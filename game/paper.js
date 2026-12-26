@@ -5766,13 +5766,14 @@ const aloneStep = () => !!gear.fair && ALONE.includes(gear.fair.step),
 function stepAlone() {
   if (!aloneStep()) aloneSays = null;
   const is = isAlone();
+  // (out of the first parcel comes only one of them: the button for the other sister waits for the step after it)
+  if (whoBtn && whoBtn.hidden !== (is || aloneStep())) whoBtn.hidden = is || aloneStep();
   if (is) {
     if (ride.on) dismount(true);
     uni.away = true;
   }
   if (is === aloneNow) return;
   aloneNow = is;
-  if (whoBtn) whoBtn.hidden = is;
   if (is) {
     zus.out = false;
     uni.busy = false;
@@ -8661,7 +8662,7 @@ function showWho() {
   whoBtn.style.backgroundPosition = 'center';
 } // (a face inside the button with room round it: at full size it filled the button to its rim, too big. Oscar)
 function swapSisters(quiet) {
-  if (playing || through || isAlone()) return false;
+  if (playing || through || isAlone() || aloneStep()) return false;
   const a = girl.kid,
     b = zus.kid;
   girl.become(FIGS[b]);
