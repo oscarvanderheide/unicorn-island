@@ -65,7 +65,7 @@ The map as it is to be built (the garden in the west, because the boat, the beac
 | 17. The ride | See "The ride" | | | | |
 | 18. The star | The top, slow and quiet | taps the star, or waits 4 seconds: she reaches for it by herself | The star comes into her hands, shrinks and hangs on a ribbon round the unicorn's neck (`S.starTo('worn')`). Mama, faint, in the stars above the castle's tower; the tip of her horn is empty. They look | The boat tips forward | |
 | 19. The drop | The sea | arms up on a finger | Splash, close to the jetty. The boat floats, the wheels drift off | The jetty right beside them, the fair glittering behind it, music | |
-| 20. Free | They sit in the boat at the jetty | steps out and goes back into the fair, or rows off | **End of the island:** they have the star, they know mama is at the castle, and the whole sea is open. The ordinary cart stands at the station: the ride again, as often as they like | | |
+| 20. Free | They sit in the boat at the jetty | steps out and goes back into the fair, or rows off | **End of the island:** they have the star, they know mama is at the castle, and the whole sea is open. The ordinary cart stands at the station: the ride again, as often as they like | As soon as they sit in the boat the picture goes north along the water, evening falls, and there is the castle with mama in the stars above it; then back to the boat. Lying still, or on the jetty: after 4 seconds the unicorn looks that way and calls, after 8 she thinks of mama | |
 
 ### After the island
 
@@ -91,14 +91,14 @@ side, then north-east: some 65 steps, 20 seconds of rowing. Our camera looks nor
 | 24. Up there | Over the edge: the whole castle in the evening light, the tall tower, and above it mama in the stars, the empty spot at the tip of her horn blinking | nothing (6 seconds) | The fountain rocks them softly. The star round the unicorn's neck glows. She stretches towards mama, and her hooves come off the boat: for one breath she hangs in the air by herself, legs running. The fountain splutters. She plops back in, the whale coughs, down they go. Splash | |
 | 25. The parrot | The parrot comes flying from the fair, past them, without any trouble all the way up, and sits on the edge | nothing (film) | He giggles like the sister. One red feather comes loose and rocks down, left, right, into the girl's hands | |
 | 26. The idea | The unicorn looks at him, and kicks with her legs as she did up there | nothing (film) | The film that exists: *bubble, the unicorn: a helicopter.* No. *Bubbles, the girls: "...", "...".* Aha! *One bubble over both: the witch on her broom.* `gear.sawMama = true` | |
-| 27. On to the witch | They sit in the boat, the feather in her hair | row to the forest | From here the game goes on as it does today: the witch tries it with the parrot's feather, asks for the gull's and the owl's, makes the wings; first flight; the castle by air (`folk.js`, [bos.md](bos.md), [strand.md](strand.md)) | The fortune teller: the witch |
+| 27. On to the witch | They sit in the boat, the feather in her hair. The parrot flies ahead, waits, and comes back calling when they lie still: south round the beach's lagoon to the village's jetty, over the bridge, along the paths to the witch's clearing (about 40 seconds at sea, with the wind behind them as long as they follow) | row after him; ashore a tap on him goes after him | From here the game goes on as it does today: the witch tries it with the parrot's feather, asks for the gull's and the owl's, makes the wings; first flight; the castle by air (`folk.js`, [bos.md](bos.md), [strand.md](strand.md)) | The fortune teller: the witch |
 
 **Rules for it**
 
 - They fail because the cliff is high, not because they did something wrong. Nobody gets hurt, nobody says no.
 - The order is the point: *nearly nothing*, then *nearly*, then somebody for whom it is easy. So the fountain comes higher than the edge, but stays two steps away from it: no child should think "just jump off".
 - The unicorn's one breath in the air is the seed of the wish. It is small, and nobody remarks on it.
-- Afterwards the whale stays there as a toy: a tap, and he lifts them again, with the view. Without the film.
+- Afterwards the whale stays there as a toy, whenever they are near the cliff: a tap, and he lifts them again, with the view. Without the film.
 
 **How it is made**
 
