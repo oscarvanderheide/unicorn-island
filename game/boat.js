@@ -668,7 +668,9 @@ export function ferry(S, ends0) {
           S.confetti(boat.x, WATER_Y + 0.8, boat.z, ['#cfeaf0', '#ffffff', '#9fd3e0', '#8fc3e0'], 30, undefined, 4.2);
         }
         const e3 = q => (q >= 1 ? 1 : q * q * (3 - 2 * q)),
-          k = Math.min(1, (T - B.wait) / 3.45),
+          // (off in a third of a second, not in one frame)
+          since = T - B.wait,
+          k = Math.min(1, (since < 0.35 ? (since * since) / 0.7 : since - 0.175) / 3.45),
           e = k,
           top = 8.5,
           [tx, ty, tz] = B.to; // (up high, then down onto the arch's top)
@@ -699,6 +701,8 @@ export function ferry(S, ends0) {
           tall: 13,
           yaw: 0.57 * (1 - k) + (B.yaw0 === undefined ? 0 : (B.yaw0 - 0.57) * (1 - e3(k / 0.4))),
           clearAir: true,
+          // (steam over what comes up: from up here the fair behind its doors is only a guess)
+          mist: 0.97 * e3(since / 0.7) * (1 - e3((k - 0.74) / 0.26)),
           rise: 0.17,
           riseTall: 0.3,
           ly: gy + 3.25 * Math.cos(Math.PI * k) + 0.65,
@@ -708,6 +712,15 @@ export function ferry(S, ends0) {
           fz: 1,
           lag: 1
         };
+        {
+          // (out of the film's last picture into this one, not from one frame to the next)
+          const w = e3(since / 0.8);
+          if (B.last && w < 1) {
+            toy.look = toy.look.map((v, i) => B.last.look[i] + (v - B.last.look[i]) * w);
+            for (const q of ['span', 'tall', 'rise', 'riseTall', 'ly', 'dof', 'range'])
+              if (typeof B.last.shot[q] === 'number') toy.shot[q] = B.last.shot[q] + (toy.shot[q] - B.last.shot[q]) * w;
+          }
+        }
         toy.rate = 6; // (a little ahead of her on the way up: she goes up fast)
         if (Math.floor(T * 6) !== Math.floor((T - dt) * 6))
           S.confetti(girl.x, gy + 0.3, girl.z, ['#fbf7ee', '#e98f8f', '#f2d86b', '#8fc3e0'], 2, S.starGeo, 0.8);
@@ -1094,6 +1107,7 @@ export function ferry(S, ends0) {
       blastQ = {
         t: 0,
         up: false,
+        last: { look: [...toy.look], shot: { ...toy.shot } },
         wait: 1.5,
         at: Math.max(
           0,

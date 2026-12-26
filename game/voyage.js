@@ -498,6 +498,7 @@ export function voyage(S, ferry, over = null) {
         const onWay =
           sailing() &&
           !(chase && chase.on()) &&
+          !cliff.near() &&
           bt.v > 1 &&
           ((k > 0.12 && k < 0.26) || (k > 0.74 && k < 0.88)) &&
           W.t < 0 &&

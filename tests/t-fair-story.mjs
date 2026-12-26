@@ -45,10 +45,12 @@ export default async function (t) {
     },
     screen = (x, y, z) => js(`__p.screenOf(${O[0] + x}, ${y}, ${O[1] + z})`),
     // along these points by taps on the ground, each as far ahead as is in the picture
-    walk = async way => {
+    walk = async (way, stop = async () => false) => {
       let taps = 0;
       for (const [x, z] of way) {
         for (let n = 0; n < 14; n++) {
+          // (what she came for has begun by itself)
+          if (await stop()) return true;
           const [px, pz] = await me();
           if (Math.hypot(px - x, pz - z) < 0.9) break;
           let k = 1,
@@ -84,13 +86,8 @@ export default async function (t) {
   await t.sleep(2500);
   await ready();
   const at = await js(`__p.places ? __p.places('regenboog') : null`);
-  if (from === 'blast') O = [155.05, 53.53];
-  else {
-    const g = (await js('__p.info()')).girl,
-      LAND = { jungle: [8, 37], square: [-1.9, 24.2], asked: [-4.6, 20.6], paper: [12, 18.6], small: [12, 18.6], party: [-0.7, 20.4], ribbon: [-6, 21], boat: [-26.4, 15.2], done: [-33.8, 20] }[from];
-    O = [Math.round((g[0] - LAND[0]) * 100) / 100, Math.round((g[1] - LAND[1]) * 100) / 100];
-    console.log('origin', O, 'step', await step(), at ? Object.keys(at).length + ' places' : '');
-  }
+  O = [155.05, 53.53];
+  if (from !== 'blast') console.log('origin', O, 'step', await step(), at ? Object.keys(at).length + ' places' : '');
   // REOPEN=1: the game closed and opened again at every step, and halfway the jungle
   const free = () => until(async () => !(await js('__p.info()')).playing, 14);
   const reopen = async () => {
@@ -119,9 +116,13 @@ export default async function (t) {
       await t.ev(`__p.toyDo('voyage', 'pass', 6)`);
       await t.ev(`__p.toyDo('boot', 'goTo', ${rings[6].join(',')})`);
       ok(await until(async () => (await boat()).film, 20), 'the film begins');
+      for (let k = 1; process.env.EVERY && k < 60 && !(await js(`__p.toy('voyage')`)).blasts; k++) {
+        await t.sleep(+process.env.EVERY);
+        if (k % 4 === 0) await shot('film-' + k);
+      }
       ok(await until(async () => (await js(`__p.toy('voyage')`)).blasts, 60), 'thrown up');
-      for (let k = 1; k < 16 && (await js('__p.info()')).playing; k++) {
-        await t.sleep(700);
+      for (let k = 1; k < 40 && (await js('__p.info()')).playing; k++) {
+        await t.sleep(+(process.env.EVERY || 700));
         await shot('blast-' + k);
       }
       ok(await until(async () => !(await js('__p.info()')).playing, 40), 'she is down');
@@ -161,8 +162,15 @@ export default async function (t) {
     async asked() {
       const work = () => js(`__p.toy('werkplaats')`);
       await walk([[-1, 20.8], [5.4, 17.2], [9.4, 17]]);
-      // (no tap on the sheet once its edge is up: that rolls it up already)
-      for (let n = 0; n < 16 && !(await work()).ready; n++) await walk([[[12.6, 16.4], [17.2, 16.4], [17.2, 14.2], [12.8, 14.2]][n % 4]]);
+      // on the horse, and to and fro over the sheet with it (the edge curls after five of its stars)
+      const h = (await work()).horse;
+      await touch(h[0], 0.7, h[h.length - 1]);
+      ok(await until(async () => (await work()).riding, 12), 'on the horse');
+      for (let n = 0; n < 30 && !(await work()).ready; n++) {
+        const p = await js(`__p.screenOf(${O[0] + (n % 2 ? 16.4 : 13)}, 0, ${O[1] + 14 + (n % 3)})`);
+        await t.click(...p);
+        await t.sleep(1300);
+      }
       await shot('prints');
       console.log('     ', JSON.stringify(await work()));
       ok(await until(async () => (await work()).ready, 12), 'the edge curls up');
@@ -190,7 +198,7 @@ export default async function (t) {
     async small() {
       const fee = () => js(`__p.toy('fee')`);
       // (the fairy waits just inside the stage door, and takes it by herself)
-      if (!(await fee()).film) await walk([[9.6, 16.9]]);
+      if (!(await fee()).film) await walk([[9.6, 16.9]], async () => !!(await fee()).film);
       ok(await until(async () => (await fee()).film === 'krijgt', 10), 'the fairy takes it');
       for (let k = 1; k < 20 && (await fee()).film; k++) {
         await t.sleep(700);
@@ -225,6 +233,11 @@ export default async function (t) {
       console.log('     ', JSON.stringify(await js(`__p.toy('lintje')`)));
       await shot('station');
       await touch(-28, 1.2, 14.6);
+      // (from far off the first tap winds up the rest of the ribbon on the way there)
+      if (!(await until(async () => (await step()) === 'boat', 7))) {
+        await free();
+        await touch(-28, 1.2, 14.6);
+      }
       await reach('boat', 8);
     },
     async boat() {
@@ -371,6 +384,50 @@ export default async function (t) {
     await t.sleep(3000);
     const [c, d] = (await boat()).boat;
     ok(Math.hypot(a - c, b - d) > 1, 'and they can row on');
+  }
+  // WITCH=1 (after CASTLE=1): on to the witch, by taps on the parrot and nothing else; with REOPEN=1 the game is closed and opened
+  // once in each island they come through
+  if (process.env.WITCH && (await t.ev('!!__p.gear().sawMama'))) {
+    const at = () => js(`({ set: __p.info().set, mode: __p.toy('boot')?.mode, playing: !!__p.playing(), heks: __p.gear().wingTry ?? null, guide: __p.toy('voyage')?.cliff?.guide ?? null })`),
+      been = new Set();
+    let there = false,
+      said = '';
+    for (let i = 0; i < 170 && !there; i++) {
+      const a = await at(),
+        now = a.set + ' ' + a.mode;
+      if (now !== said) {
+        console.log('     ', JSON.stringify(a), 'she', (await js('__p.info()')).girl.map(v => +v.toFixed(1)).join(' '));
+        await shot('on-' + i);
+      }
+      said = now;
+      if (a.set === 'bos' && a.playing && !a.mode) {
+        there = true;
+        break;
+      }
+      if (process.env.REOPEN && !a.mode && ['dorp', 'bos'].includes(a.set) && !been.has(a.set)) {
+        been.add(a.set);
+        await t.sleep(900);
+        const p = (await js('__p.info()')).girl;
+        await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+        await ready();
+        await t.sleep(3000);
+        const q = (await js('__p.info()')).girl,
+          b = await at();
+        await shot('on-again-' + a.set);
+        ok(Math.hypot(p[0] - q[0], p[1] - q[1]) < 2 && !!b.guide, `opened again on ${a.set}: in her place, and the parrot is there (${JSON.stringify(b.guide)})`);
+        continue;
+      }
+      if (a.guide && !(a.mode && a.mode !== 'sail')) {
+        const [x, y] = await js(`__p.screenOf('kliffpapegaai')`);
+        await t.click(Math.max(60, Math.min(690, x)), Math.max(75, Math.min(250, y)));
+      }
+      await t.sleep(700);
+    }
+    ok(there, 'at the witch, and her film begins');
+    for (let k = 1; k < 14 && (await js('__p.info()')).playing; k++) {
+      await t.sleep(900);
+      await shot('witch-' + k);
+    }
   }
   for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
   console.log(bad ? `${bad} FAILED` : 'all well');
