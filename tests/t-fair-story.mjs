@@ -90,7 +90,7 @@ export default async function (t) {
   if (from !== 'blast') console.log('origin', O, 'step', await step(), at ? Object.keys(at).length + ' places' : '');
   // REOPEN=1: the game closed and opened again at every step, and halfway the jungle
   // (at the parcels: only the film. The unwrapping goes on until she does it, and left alone they open by themselves)
-  const filmed = () => until(async () => !(await fee()).film, 14);
+  const filmed = () => until(async () => !(await js(`__p.toy('fee')`)).film, 14);
   const free = () => until(async () => !(await js('__p.info()')).playing, 14);
   const reopen = async () => {
     if (!process.env.REOPEN) return;
@@ -249,7 +249,8 @@ export default async function (t) {
       await shot('together');
     },
     async ribbon() {
-      // (a tap in the garden's gate, and on through its alley)
+      // (once the picture stands still after the film: a tap in the garden's gate, and on through its alley)
+      await t.sleep(2500);
       await touch(-9.4, 0.9, 17.2);
       ok(await until(async () => (await me())[0] < -11.5, 15), 'one tap in the gate, and she is by the bridge');
       await shot('bridge');
