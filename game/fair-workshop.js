@@ -1,8 +1,7 @@
 // The workshop behind the fronts (docs/islands/regenboog-fair-plan.md, steps 8 to 12). Here she makes the paper, with her own feet:
-//   the paint      three tins stand in a row. As she comes in by the stage door they topple one by one, and the paint runs right across her way: she cannot
-//                  miss it
-//   her prints     wet shoes leave prints on the boards, on the big white sheet, and later out on the square. Each foot has its own colour: the last two
-//                  she stepped in
+//   the paint      four big buckets on the bench and a low tub before them (fair-tub.js): what she pours together is what she walks in
+//   her prints     wet shoes leave prints on the boards, on the big white sheet, and later out on the square, in the
+//                  colour that was in the tub
 //   the pogo stick its foot is a stamp. It stands at the sheet's near corner, in the picture from the first step on, and hops to the next spot and back, a
 //                  star under it each time: that is what it does. A tap: she rides it, and every hop stamps a star where it lands, each in another colour;
 //                  straight out of the paint they are hearts, in that paint's colour. A finger steers; a tap on it and she is off
@@ -24,6 +23,7 @@ import { SPOTS, LINES } from './fair.js';
 import { drawPrints, printPath, SPARKS, SAMPLE } from './paperworks.js';
 import { snapper } from './fair-snapper.js';
 import { barn } from './fair-barn.js';
+import { tub } from './fair-tub.js';
 
 const WIDE = 6, // the sheet, in steps
   DEEP = 4,
@@ -40,12 +40,6 @@ const YELLOW = '#f2d86b',
   ORANGE = '#f2a35e';
 // what the horse stamps, one after the other
 const STARS = [ORANGE, '#8fcf7a', '#a98bd8', YELLOW, RED, BLUE];
-// the paint, from the stage door to the sheet: one stream after the other across her way
-const STREAMS = [
-  { x: 9.1, col: YELLOW },
-  { x: 10.25, col: BLUE },
-  { x: 11.35, col: RED }
-];
 const SHOE = 0.2, // how large a print is
   STAR = 0.34,
   GAP = 0.42,
@@ -69,52 +63,6 @@ const starPts = (r, n = 5) =>
     return [Math.cos(a) * q, Math.sin(a) * q];
   });
 
-/** a tin on its side, its open end to us, the paint running out over the rim */
-const tin = col => ({
-  w: 120,
-  h: 104,
-  draw(g) {
-    piece(g, '#a9b3bd', U(E(60, 40, 40, 32), C(60, 40, 60, 58, 40, 40)));
-    piece(g, '#d3dade', E(60, 58, 42, 36));
-    piece(g, col, E(60, 62, 34, 28), 0.4);
-    piece(
-      g,
-      col,
-      SM([
-        [34, 66],
-        [86, 66],
-        [92, 96],
-        [60, 100],
-        [28, 96]
-      ]),
-      0.3
-    );
-    ink(g, 'rgba(255,255,255,.4)', E(48, 50, 9, 4, -0.4));
-  }
-});
-/** the same one, still standing */
-const tinUp = col => ({
-  w: 104,
-  h: 116,
-  draw(g) {
-    piece(g, '#a9b3bd', C(20, 26, 84, 26, 3));
-    piece(
-      g,
-      '#d3dade',
-      SM([
-        [14, 26],
-        [90, 26],
-        [87, 70],
-        [84, 108],
-        [20, 108],
-        [17, 70]
-      ])
-    );
-    piece(g, col, E(52, 26, 38, 13), 0.5);
-    piece(g, col, U(C(30, 30, 30, 56, 6), C(44, 32, 44, 46, 5)), 0.3);
-    ink(g, 'rgba(255,255,255,.4)', C(74, 48, 73, 88, 3));
-  }
-});
 /** the pogo stick: two grips, two pegs for her feet, a fat spring, and for a foot a big stamp with a star on it. Frame 1: the spring pushed in */
 const POGO = {
   w: 150,
@@ -183,35 +131,8 @@ export function workshop(S, fair) {
   const hut = barn(S, fair);
 
   /* ---------------- the paint ---------------- */
-  const FROM = 11.7,
-    RUN = 8;
-  const tins = STREAMS.map((p, i) => {
-    const line = [
-      [p.x, 0],
-      [p.x + 0.12, 1.9],
-      [p.x - 0.1, 3.9],
-      [p.x + 0.1, 5.9],
-      [p.x, RUN]
-    ];
-    const run = slab(ribbon(line, 0.86, 861 + i, 0.12), 0.026 + i * 0.001, 0.012, paper(p.col), whiteEdge);
-    run.userData.walkIn = run.userData.live = true;
-    run.position.z = FROM;
-    root.add(run);
-    const g = new THREE.Group(),
-      up = standCard(tinUp(p.col), 0.95, 2),
-      over = standCard(tin(p.col), 0.85, 2);
-    g.userData.live = true;
-    g.position.set(p.x, 0, 11.5);
-    g.add(up, over);
-    root.add(g);
-    // (t: seconds since it began to topple; under 0 it has not)
-    return { p, run, g, up, over, t: -1 };
-  });
-  const TOPPLE = 0.55,
-    FLOW = 0.9;
-  const far = q => ease((q.t - TOPPLE) / FLOW); // how far its paint has run
-  const spilt = done => tins.forEach(q => (q.t = done ? 99 : -1));
-  const paintAt = (x, z) => tins.find(q => z > FROM + 0.1 && z < FROM + (RUN + 0.2) * far(q) && Math.abs(x - q.p.x) < 0.5)?.p || null;
+  const bath = tub(S),
+    paintAt = bath.paintAt;
 
   /* ---------------- the sheet on the floor ---------------- */
   const sheet = new THREE.Group();
@@ -529,7 +450,7 @@ export function workshop(S, fair) {
     played = 0,
     dips = 0;
   const dip = (p, x, z, v = 1) => {
-    wet = { cols: [p.col, wet && wet.cols[0] !== p.col ? wet.cols[0] : p.col], n: 120 };
+    wet = { cols: [p.col, p.col], n: 120 };
     dips++;
     sfx.splash(0.6 * v);
     S.confetti(ox + x, 0.12, oz + z, [p.col, '#fff6ee'], 9, undefined, 1.9);
@@ -1186,7 +1107,7 @@ export function workshop(S, fair) {
     relay();
     made = kept.filter(p => p[3] !== 4).length;
     starred = kept.filter(p => STAMPED(p[3])).length;
-    spilt(after() || beyond('paper') || made > 0 || girl.x - ox > LINES.fronts.x + 0.3);
+    bath.reset(after() || beyond('paper') || made > 0 || girl.x - ox > LINES.fronts.x + 0.3);
   };
 
   fair.parts.wrapping = wrapping;
@@ -1232,45 +1153,6 @@ export function workshop(S, fair) {
       }
 
       if (here && !ride && (!S.playing() || S.playing() === pushing) && fair.gate('stage')) walk();
-      /* the tins: they stand there until she has come through the door. She stops short: over they go, one after the other, and the paint runs up to her toes */
-      if (tins[0].t === -1 && at === 'asked' && inShop && x > LINES.fronts.x + 1.15 && !S.playing()) {
-        tins.forEach((q, i) => (q.t = -0.5 - i * 0.35));
-        S.play({
-          t: 0,
-          touch: () => true,
-          step(dt2) {
-            this.t += dt2;
-            girl.view = 'side';
-            girl.face = 1;
-            if (this.t - dt2 < 0.5 + TOPPLE && this.t >= 0.5 + TOPPLE) girl.hopV = 2.2;
-            if (this.t > 1.2 + TOPPLE + FLOW * 0.8) S.stopPlay();
-          }
-        });
-      }
-      tins.forEach((q, i) => {
-        const was0 = q.t;
-        if (tins[0].t !== -1 && q.t < 90) q.t += dt;
-        const lying = q.t >= TOPPLE;
-        q.up.visible = !lying;
-        q.over.visible = lying;
-        if (lying && was0 < TOPPLE && q.t < 90) {
-          sfx.splash(0.8);
-          sfx.clang?.(0.5);
-          S.confetti(ox + q.p.x, 0.4, oz + 12, [q.p.col, '#fff6ee'], 16, undefined, 2.6);
-        }
-        // (a wobble, a harder one, and down; lying, it glugs as long as she has clean shoes)
-        const w = clamp01(q.t / TOPPLE);
-        q.g.rotation.z = !lying
-          ? Math.sin(w * 11) * 0.3 * w
-          : !wet && at === 'asked'
-            ? Math.max(0, Math.sin(time * 2.4 - i * 0.7)) * 0.09
-            : 0;
-        q.over.userData.turn(S, q.g);
-        const f = far(q);
-        q.run.visible = f > 0.01;
-        q.run.scale.z = Math.max(0.01, f);
-      });
-
       /* the edge of the sheet */
       sheet.visible = !beyond('paper');
       if (at === 'asked') {
@@ -1342,6 +1224,7 @@ export function workshop(S, fair) {
       roll.visible = held || at === 'paper' || (at === 'asked' && curl > 0.02);
 
       hut.step(dt, time);
+      bath.step(dt, time, at === 'asked' && inShop && !wet && !film && x > LINES.fronts.x + 0.8, hut.blank());
       snap.step(dt, time, at === 'asked' && inShop && enough() && !snap.cut() && !film, !beyond('paper'), hut.blank());
       stepSparks(dt, time);
 
@@ -1362,6 +1245,7 @@ export function workshop(S, fair) {
     },
     toys: {
       prutspakjes: { state: hut.state },
+      verfkuip: { state: bath.state },
       werkplaats: {
         state: () => ({
           prints: fair.prints().length,
