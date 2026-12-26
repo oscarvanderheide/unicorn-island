@@ -108,7 +108,7 @@ side, then north-east: some 65 steps, 20 seconds of rowing. Our camera looks nor
 - The tower's top is about 12 high and 40 behind the shore: from a distance it stands over the cliff, close by it goes out of sight behind it. Check both in the first picture.
 - The boat stops at the cliff's foot (`S.dry` knows only the land behind it).
 - **Mama in the sky:** `mamaSky(S)`, a picture of its own, over `S.shared.towerTop`; `S.gloom` for the evening. Low and large, so she and the tower fit in one picture with the boat.
-- **Seats.** The sister normally does not go along in the boat; she sleeps at home (`sister.js`). From step 20 until `sawMama` she does: she sits in the bow, hops out with them at a jetty and in again. The ride needs the third seat anyway.
+- **Seats.** The sister normally does not go along in the boat; she sleeps at home (`sister.js`), except on the first trip, to the star, until the eruption throws them apart. From step 20 until `sawMama` she does: she sits in the bow, hops out with them at a jetty and in again. The ride needs the third seat anyway.
 - **The whale** is `WHALE` in `whale.js`, one animal in every sea; here a figure of its own, in `ferry.friends` so that a tap reaches it. The one of the voyage stays under water while this one is up. The fountain: a column of paper strips under the boat.
 - **The bubbles:** `HELI` and `WITCH_FLYING` in `mamafly.js` get an `export`; the beats are those of its `step2`, but everybody stays seated.
 - **The feather:** `S.feathers.float('papegaai', x, y, z)`.

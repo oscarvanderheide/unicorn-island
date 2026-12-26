@@ -243,7 +243,8 @@ export function ferry(S, ends0) {
   // a little pennant on a stick at the bow, so she can see which way it points
   {
     const st = m3(new THREE.CylinderGeometry(0.012, 0.012, 0.7, 5), '#8d6a48');
-    st.position.set(0.9, 0.75, 0);
+    // (a hair to the far side: her sister in the bow sits before it, or it stood across her face)
+    st.position.set(0.93, 0.75, -0.05);
     g.add(st);
     const fl = new THREE.Mesh(
       new THREE.ShapeGeometry(
@@ -251,7 +252,7 @@ export function ferry(S, ends0) {
       ),
       paper('#f4a6c4', { side: THREE.DoubleSide })
     );
-    fl.position.set(0.9, 1.08, 0);
+    fl.position.set(0.93, 1.08, -0.05);
     fl.userData.live = true;
     g.add(fl);
     g.userData.flag = fl;
@@ -670,6 +671,9 @@ export function ferry(S, ends0) {
         }
         if (!B.up) {
           B.up = true;
+          // (her sister flies off too, over the back of the island into the haze: from here she is away)
+          B.mate = mine(S, crewSeat) ? S.zus() : null;
+          if (B.mate) B.from2 = [B.mate.x, B.mate.z];
           B.from = { x: boat.x, z: boat.z, a: boat.a, ux: uni.x, uz: uni.z, gx: girl.x, gz: girl.z };
           B.onUp();
           sfx.whoosh();
@@ -701,6 +705,24 @@ export function ferry(S, ends0) {
           uni.lift = uy - uni.y;
           uni.face = girl.face;
           uni.lean = Math.sin(k * Math.PI) * 0.4 * -uni.face;
+        }
+        if (B.mate) {
+          const z = B.mate,
+            [ux, uz] = B.uniTo;
+          z.ownerSet = S.where();
+          z.x = B.from2[0] + (ux + 14 - B.from2[0]) * k;
+          z.z = B.from2[1] + (uz - 12 - B.from2[1]) * k;
+          z.lift = WATER_Y + BENCH + (0 - WATER_Y - BENCH) * k + Math.sin(k * Math.PI) * (top + 1) - (z.y || 0);
+          z.view = 'side';
+          z.poseName = 'up';
+          z.face = 1;
+          z.walking = false;
+          z.lean = k * Math.PI * 2;
+          if (k >= 1) {
+            z.out = false;
+            z.owner = z.poseName = null;
+            z.lift = z.lean = 0;
+          }
         }
         toy.look = [girl.x, girl.z];
         toy.shot = {
@@ -1144,6 +1166,8 @@ export function ferry(S, ends0) {
       lies: ends[at].name,
       mode,
       film: !!auto,
+      // (where her sister is, while she is out)
+      sister: S.zus()?.out ? [S.zus().x, S.zus().z] : null,
       crossings,
       empty,
       bumps,
@@ -1157,6 +1181,7 @@ export function ferry(S, ends0) {
     boat,
     blockers,
     /** does her sister come along in the boat? (asked for every frame, set-regenboog.js) */
+    mate: () => (crewOn && mine(S, crewSeat) ? S.zus() : null),
     crew: on => {
       if (crewOn && !on && mine(S, crewSeat) && !mode) home(S, crewSeat, -1);
       crewOn = !!on;

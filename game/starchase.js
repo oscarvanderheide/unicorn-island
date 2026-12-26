@@ -171,6 +171,26 @@ export function starChase(S, ferry, over) {
           // (she stops, and looks at us: did you hear that?)
           girl.view = 'front';
         }
+        const mate = ferry.mate();
+        if (mate) {
+          // (with her sister in the bow her baby stays behind her. Both of them hear it too, and the girl turns to her baby)
+          const look = t > T.first + 0.4 && t < T.first + 1.6;
+          mate.view = look || t > T.still ? 'front' : 'side';
+          if (t > T.first + 1.6) mate.face = -(Math.sign(fx) || 1);
+          mate.lean = Math.sin(t * 15 + 1) * 0.04 * g;
+          if (kn > 0) {
+            girl.poseName = 'hold';
+            girl.face = -(Math.sign(fx) || 1);
+          }
+          if (uni.away) return;
+          uni.x += fx * 0.15 * kn;
+          uni.z += fz * 0.15 * kn;
+          uni.view = look || t > T.still ? 'front' : 'side';
+          uni.lean = Math.sin(t * 17) * 0.05 * g;
+          if (hit(T.landed + 0.4) || hit(9.8)) sfx.neigh();
+          if (hit(T.first + 0.9) || hit(T.hold + 0.3)) sfx.peep();
+          return;
+        }
         if (kn > 0) {
           // (close to her baby, a little behind it as the camera sees them)
           girl.x += (fx * 0.2 - Math.sin(yaw) * 0.2) * kn;
