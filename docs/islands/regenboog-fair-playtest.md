@@ -50,4 +50,4 @@ the star, the cliff with the whale and the parrot. The weak spots are the moment
 
 ## Not checked
 
-A real phone. The sounds. The ride without a single tap. Reopening at the cliff, and the castle's island by air (being tried). The first rings were rowed at three times the speed. The last stretch to the forest was not rowed.
+A real phone. The sounds. Reopening at the cliff, and the castle's island by air (being tried). The first rings were rowed at three times the speed. The last stretch to the forest was not rowed.
