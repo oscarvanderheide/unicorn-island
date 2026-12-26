@@ -3,7 +3,7 @@
 // How it moves is in fair-track.js (sums only); here is what is seen: rails, boat, cart, who sits where, and the camera.
 //   fair.parts.ride = { go(then, again), on(), boat, cart }    `then` runs when it is over; `again`: the cart, no star, home by itself.
 //   Whichever stands at the station is shown by fair-station.js (`visible`); in between the ride has it
-// ROUGH: bare rails on plain posts; no lamps, no cloud before the star, the wheels are simply gone after the splash.
+// ROUGH: bare rails on plain posts; no lamps, no cloud before the star, the wheels are simply gone after the splash, the hull is copied
 import { THREE, card, slab, paper, whiteEdge, circlePts, WATER_Y } from './kit.js';
 import { regenboogLand } from './lands.js';
 import { come, home, mine } from './sister.js';
@@ -276,7 +276,7 @@ export function ride(S, fair) {
     ];
   for (let i = 0; i < 11; i++) {
     const a = (i / 11) * Math.PI * 2,
-      h = card(tongue, 0.04, paper(['#cfeaf0', '#fbfdfd', '#9fd3e0'][i % 3]), whiteEdge);
+      h = card(tongue, 0.04, paper(['#cfeaf0', '#b4dce8', '#8fc7d6'][i % 3]), whiteEdge);
     h.position.set(Math.cos(a) * 1.5, 0, Math.sin(a) * 0.8);
     h.userData.tall = 1 + 0.55 * Math.abs(Math.sin(i * 2.4));
     h.userData.out = -Math.cos(a) * 0.5;
@@ -304,12 +304,12 @@ export function ride(S, fair) {
     }
     mamaK = clamp(mamaK + (want ? dt / 2 : -dt / 0.6), 0, 1);
     if (mamaK > 0 && want) {
-      // (over the castle's tower; as far to the right as the picture holds, from where the boat stands)
+      // (whole between the film's bars, the empty tip of her horn too. Over the castle's tower; as far to the right as the picture holds, from where the boat stands)
       const at = S.shared.towerTop || [ox + 6, oz - 70],
         [ex, ez] = [ox + HANG[0], oz + HANG[2] + 11],
         far = Math.hypot(at[0] - ex, at[1] - ez),
         a = clamp(Math.atan2(at[0] - ex, ez - at[1]), 0.2, 0.28);
-      mama.place([ex + Math.sin(a) * far, HANG[1] + far * 0.035, ez - Math.cos(a) * far], (far * 0.24) / 3.6, [ex, ez]);
+      mama.place([ex + Math.sin(a) * far, HANG[1] + far * 0.009, ez - Math.cos(a) * far], (far * 0.18) / 3.6, [ex, ez]);
     }
     mama.set(ease(mamaK) * 0.62, 0, beat);
   };
@@ -690,7 +690,7 @@ export function ride(S, fair) {
   const topView = dt => {
     showMama(dt, true, ph === 'take' && given ? 0.5 + 0.5 * Math.sin(all * 4) : 0.2);
     // (low, against the sky)
-    aim(dt, [p.x + 0.7, p.y + 1.75, p.z], 0, 11, 0.05, 1.5);
+    aim(dt, [p.x + 0.7, p.y + 1.95, p.z], 0, 11, 0.05, 1.5);
   };
   const leave = () => {
     const afloat = ph === 'drop';

@@ -62,6 +62,8 @@ export default async function (t) {
       await t.sleep(1000 / (taps || 2));
     }
     console.log('     up after', taps ? k + ' taps' : 'no tap', JSON.stringify(await toy()));
+    await t.sleep(2600);
+    await t.shot('tmp-shots/ride-hill-top.png');
     await rest.save('tmp-shots/ride-hill.jpg');
     console.log((await js(`__p.toy('kermis')`)).step === 'done' ? 'ok   at the jetty' : 'FAIL not at the jetty', JSON.stringify(await toy()));
     await t.shot('tmp-shots/ride-hill-1.png');
