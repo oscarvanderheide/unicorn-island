@@ -96,8 +96,8 @@ export default async t => {
     ok([0, 1].every((q => i => q[i].shows > 0)(await toy('kermisflamingos'))), 'both flamingos do their act');
   }
   if (only.includes('pole')) {
-    await stand(-20, 19.5);
-    await tap(-20, 1.2, 16.1);
+    await stand(-17.6, 24.4);
+    await tap(-17.6, 1.2, 21.4);
     ok(await until(async () => (await toy('kermismeiboom')).dancing, 10), 'the dance begins');
     await t.sleep(2500);
     await shot('pole-1');

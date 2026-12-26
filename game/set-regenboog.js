@@ -10,6 +10,7 @@
 // How far the story is, what is open and what is white: fair.js. A piece draws a wall; the stop in it is here (`bars`).
 import { THREE, paper, slab, blob, edgeMat, whiteEdge, grassMap, grassBump, facet } from './kit.js';
 import { shore } from './props.js';
+import { hallSteps } from './fair-townhall.js';
 import { regenboogLand, BACK } from './lands.js';
 import { theFair, STEPS, SPOTS, LINES } from './fair.js';
 import { jungle } from './fair-jungle.js';
@@ -59,6 +60,8 @@ export default {
       }
     S.sea({ land: [SAND], x0: -60, x1: 50, z0: -38, z1: 54, deep: [230, 180, 0, 0], fine: 1.8 });
     S.floorBox(0.02, J0, BR.z0, JE, BR.z1);
+    // (before the ground: the first floor that holds a spot counts)
+    hallSteps(S);
     S.floor(0, SAND, 0.22);
 
     /* ---------------- the ground of each place ---------------- */
@@ -181,6 +184,9 @@ export default {
       const [x, z] = fair.stand(step);
       places['stand-' + step] = [x - ox, z - oz];
     }
+
+    // (north of the teacups: there the garden is seen from higher up)
+    const byWater = () => girl.z - oz < 12.8 && girl.x - ox > -24.7 && girl.x - ox < -14.3;
 
     return {
       start: SPOTS.landing,
@@ -335,11 +341,11 @@ export default {
           range: 4.5
         })),
         {
-          // low, and looking up a little: the roofs and the tower at the end in the picture
+          // low, and looking up a little: the roofs and the town hall's clock in the picture
           name: 'plein',
           zone: [-9.75, 3, 3.75, 27.5],
           pad: 0.1,
-          ax: SPOTS.carousel[0],
+          ax: -3,
           az: 16.5,
           fx: 0.45,
           fz: 0.55,
@@ -395,10 +401,32 @@ export default {
           range: 4
         },
         {
+          // north of the teacups, by the water: from higher up, or the pot hides her
+          name: 'vijver',
+          zone: [-25, -2, -14, 13.4],
+          pad: 0.3,
+          ax: -20,
+          az: 15.4,
+          fx: 0.4,
+          fz: 0.5,
+          lag: 0.7,
+          span: 14,
+          tall: 9,
+          rise: 0.4,
+          riseTall: 0.5,
+          ly: 1.9,
+          fy: 1,
+          near: NEAR,
+          side: SIDE,
+          dof: 0.5,
+          range: 4.5
+        },
+        {
           name: 'tuin',
+          when: () => !byWater(),
           zone: [-32.4, -2, -9.75, 27.5],
           pad: 0.1,
-          ax: SPOTS.maypole[0],
+          ax: -20,
           az: 15.4,
           fx: 0.4,
           fz: 0.5,

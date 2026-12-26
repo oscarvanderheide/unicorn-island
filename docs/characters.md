@@ -163,10 +163,12 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | parrot (papegaai) | squawks; the oar and drum story | own |
 | the fair's parrot (kermispapegaai) | flies by, red behind the trunks, while she is alone; giggles just like her sister, so that she looks round, and only then shows himself; flies ahead to the leaves and the doors; pecks her through the little door when she is stuck | own |
 | the fair's small snake (kermisslang) | a tap: ties himself in a bow, looks at it, is proud of it, and pulls himself loose | own |
-| the fair's zebra (after the surprise) | a tap: his stripes come out in colours; then they are dots; then they slide down and lie round his feet like socks, till they are black and in place again; comes along in a teacup, every other ride | own |
+| the fair's zebra (after the surprise) | a tap: his stripes come out in colours; then they are dots; then they slide down and lie round his feet like socks, till they are black and in place again | own |
+| the fair's two alpacas, in the garden | come along in the fourth teacup, in turn | |
+| the town hall's clock (stadhuis) | white: a tap, and one eye opens, three slow notes, asleep again. In colour: his moustache is the two hands; a tap spins it, and the square's animals march over the balcony in small, each time with another mishap: the elephant is too fat for the door, one comes late, one goes the wrong way, the last one waves. A knock at the door: two eyes in the letter flap | own |
 | the fair's giraffe | a tap: an apple goes down her long neck as a bump; then three at once; then a whole melon, and a burp | own |
 | the fair's elephant | blows soap bubbles: small ones; one big one; one as big as herself, which bursts over her head | own |
-| the fair's kangaroo | a tap: popcorn flies out of her pouch; the pouch is empty and the little one looks out of it; it throws everything up in the air; comes along in a teacup, every other ride | own |
+| the fair's kangaroo | a tap: popcorn flies out of her pouch; the pouch is empty and the little one looks out of it; it throws everything up in the air | own |
 | the fair's hippo | a tap: a turn on her toes; she is giddy; a great leap, and when she lands everybody round her hops | own |
 | the fair's man on stilts | a tap: he sways and just stays up; sinks down to the girls' height and waves; and goes up again | own |
 | the fair's panda (popcornpanda) | pushes the popcorn cart from guest to guest. A tap: pop, up it flies; pop, pop, far too much; all of it lands on the panda, who shakes it off | own |

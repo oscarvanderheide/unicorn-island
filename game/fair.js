@@ -20,8 +20,9 @@ export const SPOTS = {
   doors: [-3, 27],
   tiny: [-1.9, 27],
   inside: [-1.9, 24.2],
-  carousel: [-3, 10.6],
-  tower: [-3, 5.6],
+  // (the teacups, on the garden's lawn; the town hall's front, at the end of the street)
+  carousel: [-19.8, 15.0],
+  hall: [-3, 6.6],
   bath: [-24.3, 21.4],
   // (where she is from the ribbon on: beside its beginning, on the way to the garden's gate)
   fairy: [-5.3, 18.9],
@@ -33,7 +34,7 @@ export const SPOTS = {
   // (the fairy's, under the paint shelves)
   bench: [9.75, 9.2],
   bridge: [-13.5, 17],
-  maypole: [-20, 17],
+  maypole: [-17.6, 21.4],
   wheel: [-22, 7],
   station: [-28, 14],
   platform: [-26.4, 15.2],

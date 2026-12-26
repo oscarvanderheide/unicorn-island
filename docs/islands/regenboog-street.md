@@ -1,19 +1,19 @@
 # The fair's square: a street
 
 How the square of the fair (`regenboog-fair-plan.md`) is laid out. Where the two differ, this page holds. Set's measure: x east, z south. Built in
-`game/fair-street.js` (houses, gates, paving, tower, lights), `game/fair-play.js` and `game/gumball.js` (crank, ball bath). The pictures and code in
+`game/fair-street.js` (houses, gates, paving, lights), `game/fair-townhall.js` (`regenboog-townhall.md`), `game/fair-play.js` and `game/gumball.js` (crank, ball bath). The pictures and code in
 `regenboog-street/` are the drafts it was built after, not a module to load. Tests: `ONLY=white|gay|play node cdp.mjs tests/t-fair-square.mjs`,
 `ONLY=white|gay` `tests/t-fair-walk.mjs` for the gates and walls, `ONLY=foot|ride|parcel` `tests/t-fair-ribbon.mjs` for the ribbon and the taps in the gate.
 
 ## The idea
 
 A lively street of tall, leaning houses that ends at one big thing. She comes in by the doors at the south end and sees it all at once: shops left and right, lights
-overhead, the teacups, and the gumball tower above them. Everybody is busy with somebody else, not lined up facing the camera.
+overhead, an open square, and the town hall with its clock above it. Everybody is busy with somebody else, not lined up facing the camera.
 
 - **Wide:** ten steps from shop to shop. The middle, x -7..1 and z 16..24, stays open: that is where she walks and where the party is.
 - **One floor:** the same paving from wall to wall and under the houses. No strip, edge or ring between the street and the shops.
 - **The shops spill out:** from every shop a striped mat in its awning's colours, and a crate, a tub of flowers or a sign beside it.
-- **Flat paper:** houses are boxes with a drawn front and leaning gables; cups and pot are flat cards (`fair-cups.js`).
+- **Flat paper:** houses are boxes with a drawn front and leaning gables.
 
 ## Where everything stands
 
@@ -31,13 +31,13 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 - **Gates.** Each is a house with an arch she walks through, and an alley behind it: west to the bridge (x -13.5, z 17), east to the stage door (7, 17). Garden gate: blue bars
   under a wreath of flowers. Workshop gate: a curtain, blank on the street's side and in paint colours behind; as it parts, light and splashes of paint show on the alley's wall. They open when bridge and stage door open. Alley walls: north (z 15.7) 2.6 high, **south (z 18.5)
   at most 0.55**, or it hides her.
-- **Teacups** (-3, 10.6): `SPOTS.carousel` moves there. Free all round to 3.3; the nearest house front is 4.7 away.
-- **Gumball tower** (-3, 5.6), about 6.8 high, red foot, glass ball. Not higher: the ball must be in the picture. It takes over the play of the small machine by the east gate,
-  which goes. Its crank is tapped from the open middle; the gumball comes rolling round the cups to her, so she need not go behind the pot, where it hides her.
+- **Town hall** (-3, 6.6), `SPOTS.hall`: `regenboog-townhall.md`. Nothing stands on the middle before it for good: this is the town square, without rides. The teacups
+  are in the garden.
+- **Gumball machine** (1.62, 10.3): a small one with a crank, against the wall beside the sweet shop on the east side. The gumball rolls to her over the open middle.
 - **Parcels** (-3.1, 20.1), `SPOTS.parcels`; the fairy's sheet with the giggling lump at the same spot. The fairy walks round it; from the ribbon on she
   stands at (-5.3, 18.9), `SPOTS.fairy`, beside its beginning: the ribbon runs from there through the garden gate's arch.
 - **Lanterns** (-7.3, 19.9), (1.3, 19.9), (-7.5, 14.9), (1.5, 14.9): one thin post each, a warm patch on the paving under it.
-- **Overhead:** four strings of lights and flags from house to house at z 23.4, 19.4, 15.4 and 12.6, 5.6 to 6.3 high. The one at z 23.4 is loose
+- **Overhead:** two strings from house to house, 6 to 6.3 high: lights at z 23.4, flags at z 21.4 (further north they hang across the clock, or before her as she stands on the steps). The one at z 23.4 is loose
   (`rope` in `fair-street.js`): the sloth hangs on it, it sags where he hangs, and its lamps go on and off.
 - **The ball bath leaves the square:** see below.
 
@@ -48,7 +48,7 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 | mole | in the first-floor window of the balloon house, over the gate | lets a basket down to the cart, eats what comes up |
 | elephant | (-3.9, 16.7), looks west | eats from the bucket |
 | giraffe | (1.7, 14.3), against its shop | eats the popcorn the cart brings |
-| hippo | (-1.9, 15.4) | dances before the cups |
+| hippo | (-2.0, 10.5) | dances before the town hall's steps |
 | woman on stilts | (-0.6, 17.2) | |
 | kangaroo and joey | (-7.2, 22.3) | look at the elephant |
 | zebra | (0.1, 21.9) | |
@@ -62,7 +62,11 @@ the lion cheers, first with a mew, then with a roar. Confetti, streamers. A welc
 **The little parade** (`fair-parade.js`), by itself, every two minutes or so while she is on the street: a drum roll, everybody gets in line, the woman on stilts
 in front and the popcorn cart at the end, and they march one and a half times round the open middle to a tune of their own, while the island's music is
 soft. They bend round whoever stands in the way. If she walks along, her sister and the unicorn hop on the beat and confetti falls on them. A tap on one of
-them is a leap with confetti. Whoever is wrapped marches as a parcel. Not before the ribbon, not in a film, not while somebody is in a cup.
+them is a leap with confetti. Whoever is wrapped marches as a parcel. Not before the ribbon, not in a film.
+
+**Lent out:** `fair.parts.square.lend(true)` takes the six guests and the panda with the cart off the street (not drawn, nothing to tap, whatever they did is over, no parade or
+popcorn round begins), `lend(false)` puts them back at their own places. For the little theatre in the jungle. Not saved; white paper or another step of the story ends it by
+itself. Sloth, mole and lamps go on.
 
 **White:** the same street as blank card: windows dark blue-grey, no lights, no wares, everybody frozen in the middle of what they do. Odd and
 empty, not frightening.
@@ -75,7 +79,7 @@ the ribbon, west of the maypole, between station and jetty. White until the part
 ## Camera
 
 `plein` (set's measure): `ax -3, az 16.5, fx 0.45, fz 0.55, lag 0.7, span 17, rise 0.25, ly 2.9, near -1, side 2.5, dof 0.4, range 5`. Lower and looking up a little more than
-before, so that roofs and the tower are in the picture.
+before, so that roofs and the clock are in the picture.
 
 Zones: `plein` x -9.75..3.75, `tuin` west of it, `werkplaats` east of it, and an alley each its own: `steeg-tuin` and `steeg-werk`, turned 0.42 (from the garden's side and from
 the workshop's), because from straight before them the front houses stand between. The border lies just behind the gates: before a shut one the picture stays the street's.
@@ -85,9 +89,8 @@ From the fairy to the boat's parcel is four taps along the ribbon.
 
 ## Checked in the draft, at 750 × 313
 
-- She is seen everywhere she needs to be: at the doors, in the middle, at all shops, in both gates and alleys, beside the cups. Hidden only behind the teapot (z 7), her feet
-  behind one cup, and for about a step in each gate's doorway.
-- From the middle (-3, 20.6) both gates, the cups, the crank, every guest and the shops are in the picture and clear of the buttons, except the front shop on the east
+- She is seen everywhere she needs to be: at the doors, in the middle, at all shops, in both gates and alleys, on the town hall's steps. Hidden only for about a step in each gate's doorway.
+- From the middle (-3, 20.6) both gates, the town hall, the crank, every guest and the shops are in the picture and clear of the buttons, except the front shop on the east
   side: the unicorn button covers its keeper. It is free again from the doors, and when she walks to it.
 - The rails run along z 27 (over the wall) and z -0.6: all houses stand between z 7 and 25.5, so nothing touches them.
 - In the game: both gates walked there and back, no way through houses and walls, the ribbon followed to its end on foot and riding. Passing through a gate she is out of
