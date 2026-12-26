@@ -134,3 +134,24 @@ and mama, the fireworks, a breath, the drop. After the splash the fireworks wait
 unwrapping. Both look up from low, so that behind the star there is only sky.
 
 **Not tried:** a real phone, the sound. A pretend one: the end of `regenboog-fair-playtest.md`.
+
+## The coaster thought through again: proposed, none of it chosen or built
+
+Pictures drawn by `tests/islands/ride-ideas.js` (`ONLY=boat,ride,fire,star node cdp.mjs tests/t-ride-ideas.mjs`): [boat](regenboog-garden/ride-ideas-boat.jpg), [ride](regenboog-garden/ride-ideas-ride.jpg),
+[fireworks](regenboog-garden/ride-ideas-fire.jpg), [star](regenboog-garden/ride-ideas-star.jpg). What is wrong with the first version: a box is no boat and it stands on dry land; the rails are nearly flat along the
+south and the camera holds the boat still in the picture, so speed never shows; the bursts are all of one kind; nobody sees the star arrive.
+
+- **The boat** lies wrapped in its own shape, oar and all, on a slip beside the jetty, and the ribbon ends there. Who put it there: the fairy, where a boat belongs. The paper flies off, it slides into the sea, they hop in, and
+  the rails come up out of the water with a little wagon that takes it. So nobody has to understand wheels on a boat, and the splash at the end brings it back to the same jetty. The ordinary cart keeps the station.
+- **The ride, about 50 seconds, four moments.** (1) The climb, clack by clack, to right over the big doors, and two seconds of quiet with the whole fair below. (2) The dive, behind the workshop, through three sheets of
+  her painted paper that hang there to dry; each keeps a hole. (3) Once round over the sea behind the town hall, on its side, the low side through the water. (4) Over the last hill, and the
+  rails end in the air: the boat leaves its wagon, floats for some seconds, and splashes down off the jetty. With star B or C the rails run on over the last hill instead. The camera
+  hangs back on the climb, falls behind them in the dive and catches up, and leans along in the turn.
+- **The fireworks** show how they are folded: fans at each clack of the climb, accordion streamers along the dive, flowers that open ring after ring as they float with the star, and last, in the calm water, a curtain of
+  gold that parts before mama.
+- **The star**, last seen flying off over their heads at the eruption. How it gets there and how they get it are one small story; swinging up to a star that hangs at the top is gone in A and C.
+  - (A, the one advised) After the hug it comes floating down at last, slow as a leaf, over the street and out over the sea. They leap off the end of the rails, all goes slow, and a finger on the boat steers it to
+    the star. Missed: it floats down after them into the boat.
+  - (B) It has been there all along, white like the rest of the frozen fair, and stays white when the colour comes back. At the top the boat stops by itself; each touch gives one point its gold, and the fifth sets it free.
+  - (C) It fell into the little cart, which rolls off with it. The ride is a chase: taps make the boat go faster, and it always gets there; at the bump the star tumbles over into the boat.
+- **Hard:** the climb and the turn must not stand in the pictures of the garden and the square; the hill over the big doors is close to the camera there and has to be tried first.
