@@ -49,6 +49,8 @@ Bubble = what is in the thought bubble.
 6. **The hatching.** The egg hops into the nest. The sun hangs on its thread: three taps and it is in bed. With each tap a few soft bits
    of light drift from the sun into the egg, which glows a little warmer: subtle, never a flash. In the dark the egg
    knocks, cracks, an eye looks out, a horn comes through, and there she is. The girls hug her in turns.
+   Both look at the egg from the start, whichever way they walked last. Down the slide afterwards they go one by one: she who is
+   played, the unicorn, and then her sister, who waits a little way off until it is her turn.
 7. **Mama in the stars.** Over the castle's tower stands a unicorn of stars; the tip of her horn is missing. The castle and
    its mountains stand out of a sea of cloud, everything else there is covered. She sends a light to the
    lighthouse, and its lamp begins to turn. *No bubble: the light already says where to go.*

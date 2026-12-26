@@ -5,6 +5,7 @@
 //   waterSlide   a wooden flume from the spring on the top down into the tarn: the way down as a treat. (First a zipline;
 //                Oscar, 2026-12-22: "we already have a zipline ... if you have another fun alternative thats also fine")
 // All think in the set's measure.
+import { run } from './sister.js';
 import { THREE, paper, facet, rng, clamp, inPoly } from './kit.js';
 import { waterPaper } from './gorge.js';
 
@@ -471,15 +472,23 @@ export function waterSlide(S, path, o) {
       for (const r of along) {
         const f = r.f;
         if (r.done || (f === uni && uni.away)) continue;
+        if (r.t < 0) {
+          // (one after the other: she stays where she waits until the one before her is well away, walks to the mouth, and
+          // only then goes in. Started by the clock, her sister slid through the unicorn, who stood at the mouth)
+          const before = r.after && !uni.away ? (r.after.done ? T : r.after.t) : t;
+          if (f === uni) uni.busy = true;
+          else f.sliding = true;
+          if (before < 0.7) continue;
+          const there = run(f, stand[0], stand[1], dt, 1.7);
+          if (f === uni) uni.strolling = !there;
+          if (!there || before < 1.3) continue;
+          f.way = null;
+          r.t = 0;
+        }
         r.t += dt;
-        if (r.t < 0) continue;
         if (r.t < T) {
           r.from = r.from || [f.x, f.z];
-          if (f === uni) uni.busy = true;
-          else {
-            f.sliding = true;
-            f.poseName = 'sit';
-          }
+          if (f !== uni) f.poseName = 'sit';
           f.with = girl;
           place(f, far(r.t));
           if (r.t < 0.35) {
@@ -520,16 +529,17 @@ export function waterSlide(S, path, o) {
     splashed = false;
     from = [girl.x, girl.z];
     along = [];
-    const z = o.sister && o.sister();
+    const z = o.sister && o.sister(),
+      hers = uni && !uni.away && !uni.waits ? { f: uni, t: -1, to: [into[0] - 0.8, into[1] - 0.55] } : null;
+    if (hers) along.push(hers);
     if (z)
       along.push({
         f: z,
-        t: -0.85,
+        t: -1,
+        after: hers, // (first the unicorn, then her sister)
         to: [into[0] + 0.8, into[1] + 0.4] /* (clear of the otter, which floats further back) */,
         home: () => o.sisterDown(z)
       });
-    if (uni && !uni.away && !uni.waits)
-      along.push({ f: uni, t: z ? -1.7 : -0.75, to: [into[0] - 0.8, into[1] - 0.55] });
     toy.look = from;
     S.play(toy);
     sfx.whoosh();

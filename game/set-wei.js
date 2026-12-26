@@ -1305,7 +1305,7 @@ export default {
         // (in the storm the nest is wet and cold: the egg goes in only after the night in the shed, shednight.js)
         notNow: () => !!stormNight?.early(),
         cold: () => stormNight.atNest(),
-        slideAt: [58.15, -14.35], // (beside the slide's mouth, where her sister waits to go down with her)
+        slideAt: [58.0, -15.25], // (a little way off the slide's mouth, clear of the unicorn who stands behind her: her sister's turn is the last)
         after: done => herd.summit.start(done)
       });
     }

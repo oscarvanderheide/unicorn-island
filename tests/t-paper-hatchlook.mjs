@@ -1,5 +1,5 @@
 // The hatching up close, as contact sheets taken inside the page (film.mjs): the sun, the egg, the hug, mama's light, the
-// dream and the way down. ONLY=look|sun|rays|clouds|flyoff|egg|hug|stills|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
+// dream and the way down. ONLY=look|turns|sun|rays|clouds|flyoff|egg|hug|stills|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
 //   ONLY=egg,hug node cdp.mjs tests/t-paper-hatchlook.mjs      sheets: tmp-shots/hl-<part>[-fenna].png
 import { film } from './film.mjs';
 export default async function (t) {
@@ -78,6 +78,29 @@ export default async function (t) {
       await until(`__p.toy('nest').t >= 25`, 30);
       await t.shot(`tmp-shots/hl-look-${g}-hug.png`);
     }
+    return;
+  }
+  if (has('turns')) {
+    // (down the slide one after the other, each girl played once: she, the unicorn, her sister. At the game's normal speed)
+    await t.go(`http://127.0.0.1:${port}/game/?test`);
+    ok(await until('!!window.__p', 30), 'the game');
+    await t.ev(`__p.storyPoint('The mountain: the egg up to the nest on the top')`);
+    await t.sleep(4000);
+    if ((await t.ev('__p.who().girl')) !== who) await t.ev('__p.swap()');
+    await t.sleep(800);
+    ok((await t.ev('__p.who().girl')) === who, 'played by ' + who);
+    await t.ev(`__p.toyDo('nest', 'seek', 0)`);
+    await until(`__p.toy('nest').t >= 9.5`, 40);
+    await t.shot(name('look-egg'));
+    console.log('how they stand', JSON.stringify((await nest()).stand));
+    ok(await until(`__p.toy('summit').going`, 60), 'the stars');
+    ok(await until(`__p.toy('nest').looked && !__p.toy('summit').going && !__p.info().playing`, 90), 'morning');
+    await t.sleep(1500);
+    ok(await t.ev(`__p.toy('nest').waits`), 'her sister waits by the slide');
+    await t.ev(`__p.speed(1)`);
+    await t.ev(`__p.tap('waterglijbaan')`);
+    const r = await film(t, { every: 0.12, n: 120, crop: [165, 20, 420, 273], cols: 10, scale: 0.8, info: '``' });
+    await r.save(name('turns'));
     return;
   }
   if (has('flyoff')) {
