@@ -48,6 +48,9 @@ export default async function (t) {
   if (only === 'parcel' || only === 'cart') {
     await t.ev(`__p.placeAt(${O[0] - 44.4}, ${O[1] + 15.2})`);
     await t.sleep(4000);
+    // (they look up at the star first, as this is the first she sees of the garden)
+    await until(async () => !(await js('__p.info()')).playing, 14);
+    await t.sleep(1500);
   }
   const at = await js(`__p.screenOf(${O[0] - 46}, 1.0, ${O[1] + 14})`);
   await t.shot(`tmp-shots/ride-${only}-0.png`);
@@ -110,7 +113,7 @@ export default async function (t) {
     await t.ev(`__p.placeAt(${O[0] - 15.2}, ${O[1] + 16.9})`);
     await t.sleep(3000);
     const a = await js(`__p.screenOf(${O[0] - 17.6}, 0.1, ${O[1] + 16.8})`),
-      one = await strip(24, 0.5, 6);
+      one = await strip(26, 0.5, 6);
     await t.click(a[0], a[1]);
     await one.save('tmp-shots/tell-star.jpg');
     await t.ev(`__p.placeAt(${O[0] - 43}, ${O[1] + 15.4})`);

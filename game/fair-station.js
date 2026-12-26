@@ -290,7 +290,7 @@ export function station(S, fair) {
       range: 9
     },
     touch() {
-      if (look > 1.4) look = Math.max(look, 7);
+      if (look > 1.4) look = Math.max(look, 8);
       return { move() {}, end() {}, cancel() {} };
     },
     step(dt) {
@@ -312,16 +312,16 @@ export function station(S, fair) {
         [
           [0, her, 11, 0.3],
           [1.5, her, 11, 0.3],
-          [2.8, [(her[0] + sx) / 2 - 2, 5, 9], 19, 0.2],
-          [4.2, [sx, sy - 0.8, sz], 15, -0.36],
-          [7, [sx, sy - 0.8, sz], 15, -0.36],
-          [9, her, 11, 0.3]
+          [3.4, [(her[0] + sx) / 2 - 2, 5, 9], 19, 0.2],
+          [5.2, [sx, sy - 0.8, sz], 15, -0.36],
+          [8, [sx, sy - 0.8, sz], 15, -0.36],
+          [10.6, her, 11, 0.3]
         ],
         look
       );
-      if (hit(4.3)) twinkle();
-      if (hit(7.8)) lookUp(false);
-      if (look > 9) S.stopPlay();
+      if (hit(5.3)) twinkle();
+      if (hit(9)) lookUp(false);
+      if (look > 10.6) S.stopPlay();
     }
   };
   // the way she winds up the ribbon, with how much of it is in the ball by then (the line itself: fair-garden.js)
