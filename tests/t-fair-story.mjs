@@ -69,7 +69,7 @@ export default async function (t) {
     },
     touch = async (x, y, z) => {
       const s = await screen(x, y, z);
-      if (!s) return console.log('     not in the picture:', x, y, z);
+      if (!s || s[0] < 0 || s[1] < 0 || s[0] > W || s[1] > H) return ok(false, `a tap outside the picture: ${x}, ${y}, ${z}`);
       console.log('     tap on', await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`));
       await t.click(s[0], s[1]);
     },
@@ -159,7 +159,8 @@ export default async function (t) {
     async asked() {
       const work = () => js(`__p.toy('werkplaats')`);
       await walk([[-1, 20.8], [5.4, 17.2], [9.4, 17]]);
-      for (let n = 0; n < 4 && !(await work()).ready; n++) await walk([[12.6, 16.4], [17.2, 16.4], [17.2, 14.2], [12.8, 14.2]]);
+      // (no tap on the sheet once its edge is up: that rolls it up already)
+      for (let n = 0; n < 16 && !(await work()).ready; n++) await walk([[[12.6, 16.4], [17.2, 16.4], [17.2, 14.2], [12.8, 14.2]][n % 4]]);
       await shot('prints');
       console.log('     ', JSON.stringify(await work()));
       ok(await until(async () => (await work()).ready, 12), 'the edge curls up');
@@ -185,8 +186,8 @@ export default async function (t) {
       await shot('small');
     },
     async small() {
-      if ((await me())[0] > 7) await touch(7.1, 1.6, 19.4);
-      await t.sleep(5000);
+      await walk([[8.6, 17], [5.7, 17], [2, 19], [-1, 20.6]]);
+      ok((await me())[0] < 6.6, 'out by the stage door');
       await shot('out');
       await touch(-6.5, 0.8, 19);
       await reach('party', 16);
