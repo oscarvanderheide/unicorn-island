@@ -94,6 +94,9 @@ sea's side, and the last one is placed for where the camera will be (`burstAt` i
 At the star nothing falls on top of anything else: the picture first (a tap counts after 2 seconds), then she holds the star and looks at it, then it goes round the unicorn's neck, a quiet while with only them
 and mama, the fireworks, a breath, the drop. After the splash the fireworks wait till the water is calm.
 
-**Still to look at:** the big wheel's and swing ride's tops low in the picture during the swinging; now and then they stand before the boat (the swing ride goes away with the planting).
+**Along the big wheel** the camera looks down from high over it, so that no gondola comes before the boat.
+
+**Where the star shows:** the garden's own pictures look down, so the star is in none of them. It has a picture of its own, once, past the bridge (`glimpse` in `fair-station.js`), and one at the end of the
+unwrapping. Both look up from low, so that behind the star there is only sky.
 
 **Not tried:** a phone, the sound, how smoothly it runs with all planting, getting on the rides by walking up to them, the other tests with old places in them (`t-fair-garden`, `t-fair-story`, `t-fair-square`).

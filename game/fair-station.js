@@ -194,7 +194,7 @@ export function station(S, fair) {
       range: 6
     },
     touch(far, cx) {
-      if (burst > UP - 0.4 && burst < HOME) burst = HOME;
+      if (burst > UP - 0.4 && burst < HOME) burst = HOME - 0.01;
       else if (burst > 0.15 && Math.abs(cx / innerWidth - (burst > WHEELS && burst < HOME ? 0.45 : boatAt)) < 0.26)
         eager = true;
       return { move() {}, end() {}, cancel() {} };
