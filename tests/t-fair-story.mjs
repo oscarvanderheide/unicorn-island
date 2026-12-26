@@ -105,7 +105,10 @@ export default async function (t) {
       await t.ev(`__p.toyDo('boot', 'goTo', ${rings[6].join(',')})`);
       ok(await until(async () => (await boat()).film, 20), 'the film begins');
       ok(await until(async () => (await js(`__p.toy('voyage')`)).blasts, 60), 'thrown up');
-      await shot('blast');
+      for (let k = 1; k < 16 && (await js('__p.info()')).playing; k++) {
+        await t.sleep(700);
+        await shot('blast-' + k);
+      }
       ok(await until(async () => !(await js('__p.info()')).playing, 40), 'she is down');
       await t.sleep(800);
       await shot('landed');
@@ -159,7 +162,11 @@ export default async function (t) {
       await shot('together');
     },
     async ribbon() {
-      await walk([[-9.4, 18.6], [-13.5, 17], [-17, 18], [-20, 18.6], [-22.4, 17], [-21.8, 14.2], [-22.4, 11.4], [-25, 12.4], [-26.2, 14.6]]);
+      await walk([[-9.4, 18.6]]);
+      await shot('bridge');
+      await walk([[-13.5, 17], [-17, 18]]);
+      await shot('garden');
+      await walk([ [-20, 18.6], [-22.4, 17], [-21.8, 14.2], [-22.4, 11.4], [-25, 12.4], [-26.2, 14.6]]);
       console.log('     ', JSON.stringify(await js(`__p.toy('lintje')`)));
       await shot('station');
       await touch(-28, 1.2, 14.6);
@@ -198,6 +205,23 @@ export default async function (t) {
       await shot('stuck');
       break;
     }
+  }
+  // CASTLE=1: on from the splash, by boat to the castle's cliff (fair-cliff.js)
+  if (process.env.CASTLE) {
+    await t.ev(`__p.story('By boat to the castle: on the way')`);
+    await t.sleep(2500);
+    await ready();
+    await t.sleep(1500);
+    const boat = () => js(`(b => ({ mode: b.mode, at: [b.x, b.z], film: b.film }))(__p.toy('boot'))`);
+    console.log('     ', JSON.stringify(await boat()));
+    await shot('castle-way');
+    for (let i = 0; i < 12 && !(await t.ev('!!__p.gear().sawMama')); i++) {
+      await t.click(W / 2, 70);
+      await t.sleep(1500);
+    }
+    await shot('castle');
+    ok(await until(async () => await t.ev('!!__p.gear().sawMama'), 15), 'the idea at the cliff');
+    console.log('     ', JSON.stringify(await boat()), await t.ev('JSON.stringify(__p.gear().feathers)'));
   }
   for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
   console.log(bad ? `${bad} FAILED` : 'all well');
