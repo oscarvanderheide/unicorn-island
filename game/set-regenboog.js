@@ -192,7 +192,10 @@ export default {
     // where she stands at each step of the story (the story book in paper.js)
     const places = {
       start: SPOTS.landing,
-      ...Object.fromEntries(Object.entries(SPOTS).map(([k, p]) => [k, k === 'station' ? SPOTS.platform : p]))
+      ...SPOTS,
+      station: SPOTS.platform,
+      // (before the bench, not in it)
+      bench: [SPOTS.bench[0], SPOTS.bench[1] + 1.1]
     };
     const [ox, oz] = S.at([0, 0]);
     for (const step of STEPS) {
