@@ -78,7 +78,7 @@ export default async function (t) {
     await t.ev(`__p.watch('excuse', 2); __p.placeAt(${o[0] + 1.4}, ${o[1] + 18.9})`);
     await t.sleep(900);
     await shot('4b-street');
-    await tap(-1.6, 0.5, 19.4);
+    await tap(-1.9, 0.5, 18.4);
     await until(async () => (await fee()).film === 'krijgt', 8);
     for (const [s, n] of [[1.2, 'hug'], [2.5, 'taken'], [4.6, 'door']]) {
       await until(async () => (await fee()).t >= s, 8);
@@ -104,7 +104,7 @@ export default async function (t) {
     await t.ev(`__p.watch('excuse', 2); __p.placeAt(${o[0] + 1.4}, ${o[1] + 18.9})`);
     await t.sleep(900);
     await shot('4b-street');
-    await tap(-1.6, 0.5, 19.4);
+    await tap(-1.9, 0.5, 18.4);
       await until(async () => (await fee()).beat >= s, 45);
       await story(name);
       await t.sleep(1200);

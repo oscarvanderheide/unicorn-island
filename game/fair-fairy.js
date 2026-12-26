@@ -607,7 +607,7 @@ export function fairy(S, fair) {
     W = (x, z) => S.at([x, z]);
   // where she stands: out on the street where she who comes out of the workshop's gate with the roll sees her; right of the parcels
   const AT = {
-    wait: [-1.6, 19.4],
+    wait: [-1.9, 18.4],
     party: [sx + 2.75, sz + 0.1],
     // (where she tiptoes to when they ask her about the boat; and where she stays after that: in sight between the zebra and the
     // man on stilts, not on the way to either gate)
@@ -1891,7 +1891,8 @@ export function fairy(S, fair) {
     if (!busy && (toHic -= dt) < 0) {
       toHic = 6 + Math.random() * 6;
       hic = 0.45;
-      if (S.audible(f.x, f.z, 8)) hiccup();
+      // (with the roll in her arms the girl hears her from the workshop: that is where she is)
+      if (S.audible(f.x, f.z, at === 'small' ? 18 : 8)) hiccup();
       else hic = 0;
     }
     if (busy) {

@@ -275,12 +275,18 @@ export default async function (t) {
       // (out through the stage door and the gate with it, to the fairy on the street)
       ok(!(await fee()).film, 'nothing begins in the workshop');
       await shot('carry');
-      await touch(6, 0.5, 17);
-      await until(async () => (await me())[0] < 3, 7);
+      // (as a child does it: a tap at the picture's left edge, where the door is, and again, till she is out)
+      for (let i = 1; i < 9 && (await me())[0] > 3; i++) {
+        const y = [70, 110, 90][i % 3];
+        console.log('     tap', i, 'on', await t.ev(`JSON.stringify(__p.tapPoint(28, ${y}))`), 'she is at', await me());
+        await t.click(28, y);
+        await t.sleep(1800);
+        await shot('carry-' + i);
+      }
       await t.sleep(900);
       await shot('carry-street');
       ok(!(await fee()).film, `nor in the gate (she is at ${await me()})`);
-      await touch(-1.6, 0.5, 19.4);
+      await touch(-1.9, 0.5, 18.4);
       ok(await until(async () => (await fee()).film === 'krijgt', 10), 'the fairy takes it');
       if (process.env.HAND) {
         await t.sleep(700);
