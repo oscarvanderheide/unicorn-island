@@ -9,7 +9,7 @@ import { THREE, slab, blob, paper, whiteEdge } from './kit.js';
 export const PUDDLES = [
   { name: 'geel', x: 9.95, z: 12.5, rx: 1.3, rz: 0.88, col: '#f2d050', is: [0, 1, 0] },
   { name: 'blauw', x: 10.5, z: 18.95, rx: 1.3, rz: 0.82, col: '#7fbce6', is: [0, 0, 1] },
-  { name: 'rood', x: 20.1, z: 14.9, rx: 1.15, rz: 0.95, col: '#ea7f86', is: [1, 0, 0] }
+  { name: 'rood', x: 20.75, z: 15.3, rx: 0.95, rz: 1, col: '#ea7f86', is: [1, 0, 0] }
 ];
 const lerp = (a, b, k) => a + (b - a) * k,
   rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)),

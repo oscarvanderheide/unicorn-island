@@ -38,15 +38,15 @@ export default async function (t) {
   await shot('0');
   ok(await until(async () => (await toy()).hearts === 2, 9), 'the pogo stick: through the blue one by itself, hearts on the paper');
   await shot('1');
-  await go(10.2, 19.3);
+  await go(10.5, 19);
   const blue = (await toy()).wet?.[0];
-  await go(12.8, 16);
+  await go(13, 15.6);
   await go(10, 12.6);
   await shot('2');
-  await go(12.6, 14.6);
+  await go(14, 14.6);
   const green = (await toy()).wet?.[0];
   ok(blue === '#64ace0' && green && green !== blue, `blue, and then through the yellow one: ${blue} ${green}`);
-  await go(16.6, 14.4);
+  await go(17.6, 14.4);
   await shot('3');
   for (let i = 0; i < 6 && !(await toy()).riding; i++) {
     const p = (await toy()).pogo;
@@ -54,13 +54,13 @@ export default async function (t) {
     await until(async () => (await toy()).riding, 2);
   }
   const had = (await toy()).hearts;
-  for (let i = 0; i < 14 && (await toy()).pogo[0] < 19.4; i++) {
-    await tap(20, 0, 14.9);
+  for (let i = 0; i < 14 && (await toy()).pogo[0] < 20; i++) {
+    await tap(20.7, 0, 15.2);
     await t.sleep(500);
   }
   await shot('4');
   for (let i = 0; i < 10 && (await toy()).hearts < had + 3; i++) {
-    await tap(i % 2 ? 14 : 16.4, 0, i % 2 ? 16 : 14.4);
+    await tap(i % 2 ? 15.3 : 17.7, 0, i % 2 ? 16 : 14.4);
     await t.sleep(700);
   }
   ok((await toy()).hearts > had, 'through the red one with her on it: hearts');

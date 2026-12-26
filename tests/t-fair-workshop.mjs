@@ -2,7 +2,7 @@
 // (game/fair-workshop.js). A picture of every step.
 //   node cdp.mjs tests/t-fair-workshop.mjs            FROM=paper begins with the big roll, FROM=small with it in her arms
 //   LAZY=1: she stays on the pogo stick, taps the curled edge from the saddle, walks up against the big roll, and does nothing when the potion comes
-//   BENCH=1: only what stands along the walls: the fairy's parcels, the buckets and the tub, the coloured rolls
+//   BENCH=1: only what stands along the walls: the fairy's parcels, the pots, the coloured rolls
 const NAMES = {
     asked: 'The fair: the fairy has asked, the stage door is open',
     paper: 'The fair: the paper is a roll, too big',
@@ -84,40 +84,23 @@ export default async function (t) {
     await t.sleep(1500);
     await shot('barn');
     for (const x of [8.5, 9.6, 10.7]) {
-      await touch(x, 2.05, 9.1);
+      await touch(x, 1, 9.3);
       await t.sleep(250);
     }
     ok((await js(`__p.toy('prutspakjes')`)).open === 3, 'the three parcels pop open');
-    // the buckets one by one, each into an empty tub, and two together
-    const kuip = () => js(`__p.toy('verfkuip')`),
-      EMMER = [8.22, 9.15, 10.08, 11.01],
-      still = async () => until(async () => !(await kuip()).busy, 6),
-      drain = async () => {
-        await touch(11.05, 0.22, 12.7);
-        return until(async () => !(await kuip()).col, 5);
-      };
-    await until(async () => (await kuip()).col, 6);
-    await still();
-    ok((await kuip()).has[2] === 1, 'one bucket has gone by itself');
-    ok(await drain(), 'the plug empties the tub');
-    for (let i = 0; i < 4; i++) {
-      await touch(EMMER[i], 1.15, 9.4);
-      ok(await until(async () => (await kuip()).has[i] === 1, 4, 60), 'bucket ' + i + ' pours');
-      await still();
-      if (!(await drain())) ok(false, 'emptied after bucket ' + i);
+    // (the lowest row of pots, one by one)
+    for (let i = 0; i < 7; i++) {
+      const q = await screen(7.95 + (3.55 / 7) * (i + 0.5), 2.05, 9.02);
+      await t.click(q[0], q[1]);
+      ok((await js(`__p.toy('prutspakjes')`)).pot === i, 'pot ' + i + ' hops');
     }
-    await touch(EMMER[1], 1.15, 9.4);
-    await touch(EMMER[2], 1.15, 9.4);
-    ok(await until(async () => (await kuip()).col === '#74be6e', 5), 'yellow and blue, tapped one right after the other: green');
-    await still();
-    await shot('barn-tub');
-    // (each of the rolls: under a button of the game or not. The lowest on the left is behind the snapper's head: a tap there is a jump)
+    // (each of the rolls: under a button of the game or not. The lowest two on the left are behind the snapper's head: a tap there is a jump)
     for (let k = 0; k < 3; k++)
-      for (let i = k ? 0 : 1; i < 4; i++) {
-        const s = await screen(18.75 + 0.8 * (i + 0.5), 0.52 + k * 0.86, 9.4);
+      for (let i = k ? 0 : 2; i < 3; i++) {
+        const s = await screen(19.72 + 0.78 * (i + 0.5), 0.52 + k * 0.86, 9.4);
         const over = await js(`(e => e && e.tagName !== 'CANVAS' ? e.id || e.className || e.tagName : '')(document.elementFromPoint(${s[0]}, ${s[1]}))`);
         if (!over && s[1] > 0 && s[0] < W) await t.click(s[0], s[1]);
-        console.log('     roll', k, i, s.map(Math.round).join(','), over || ((await js(`__p.toy('prutspakjes')`)).last === k * 4 + i ? 'answers' : 'NO ANSWER ' + (await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`))));
+        console.log('     roll', k, i, s.map(Math.round).join(','), over || ((await js(`__p.toy('prutspakjes')`)).last === k * 3 + i ? 'answers' : 'NO ANSWER ' + (await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`))));
       }
     await t.sleep(250);
     await shot('barn-open');
@@ -137,14 +120,12 @@ export default async function (t) {
     await go(8.4, 17);
     await until(async () => (await me())[0] > 8, 4, 60);
     await t.sleep(500);
-    ok(await until(async () => (await js(`__p.toy('verfkuip')`)).col, 6), 'a bucket pours itself into the tub');
-    await shot('0-pours');
-    await until(async () => !(await js(`__p.toy('verfkuip')`)).busy, 5);
-    await touch(9.7, 0.15, 11.7);
-    ok(await until(async () => (await toy()).wet, 8), 'a tap on the tub: her shoes are wet');
+    await shot('0-in');
+    await touch(9.9, 0, 12.6);
+    ok(await until(async () => (await toy()).wet, 8), 'through the yellow puddle: her shoes are wet');
     await t.sleep(700);
     await shot('1-in');
-    await walk([[13, 16]]);
+    await walk([[14.5, 16]]);
     await t.sleep(900);
     console.log('     ', JSON.stringify(await toy()));
     ok((await toy()).prints > 0, 'one tap on the sheet: her prints are on it');
@@ -165,11 +146,11 @@ export default async function (t) {
     ok((await toy()).riding, 'on the pogo stick');
     await t.sleep(700);
     await shot('3-horse');
-    await touch(13.2, 0, 14);
+    await touch(14.5, 0, 14);
     await t.sleep(1100);
     await shot('4-hop');
     await t.sleep(1800);
-    await touch(15, 0, 16);
+    await touch(16.3, 0, 16);
     await t.sleep(1500);
     await shot('5-stars');
     console.log('     ', JSON.stringify(await toy()));
@@ -180,14 +161,14 @@ export default async function (t) {
     ok((await toy()).starred >= 5, 'five stars and more on the sheet');
     // glitter over it, and the jump that cuts it loose (LAZY: straight from the saddle, and no glitter)
     if (!process.env.LAZY) {
-      await touch(17.3, 0.6, 18.3);
+      await touch(18.6, 0.6, 18.3);
       ok(await until(async () => (await toy()).glitter >= 4, 9), 'glitter on the sheet');
       await until(async () => !(await js('__p.info()')).playing, 5);
       await shot('5-glitter');
     }
     ok((await toy()).snap.calling, 'the snapper calls');
     ok(!(await toy()).ready, 'nothing curls up before it is cut');
-    await touch(12.4, 1.2, 12.9);
+    await touch(13.7, 1.2, 12.9);
     ok(await until(async () => (await toy()).snap.cut, 9), 'she jumps, and it is cut');
     await shot('5-snap');
     await until(async () => !(await js('__p.info()')).playing, 5);
@@ -220,9 +201,9 @@ export default async function (t) {
       // nobody taps: it rocks, she lends a hand. Then she walks up against it
       await t.sleep(2600);
       await shot('8-hint');
-      await walk([[14.6, 15.2]]);
-      await touch(12.9, 0, 15.3);
-    } else await touch(12, 0.8, 15);
+      await walk([[15.9, 15.2]]);
+      await touch(14.2, 0, 15.3);
+    } else await touch(13.3, 0.8, 15);
     ok(await until(async () => (await toy()).film === 'roll', 8), 'to the door');
     await t.sleep(350);
     await shot('9-a-roll');

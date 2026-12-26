@@ -204,6 +204,7 @@ export function barn(S, fair) {
   const { sfx, root } = S,
     { x0, x1, z: ZB, west, east, front } = LINES.barn,
     [X, Z] = SPOTS.bench,
+    MID = SPOTS.sheet[0], // the giant roll, the sheet and the lamp over it
     [ox, oz] = S.at([0, 0]);
   const put = (g, pts, col, x, y, z, t = 0.07) => {
     const m = card(pts, t, paper(col), whiteEdge);
@@ -225,7 +226,7 @@ export function barn(S, fair) {
       const x = x0 + 0.6 + R() * (x1 - x0 - 1),
         z = ZB + 1.6 + R() * (front - ZB - 2.3),
         q = 0.12 + R() * 0.28;
-      if (PUDDLES.some(p => Math.hypot(x - p.x, z - p.z) < 2.1) || (Math.abs(x - 15) < 3.5 && Math.abs(z - 15) < 3.9 - q)) continue;
+      if (PUDDLES.some(p => Math.hypot(x - p.x, z - p.z) < 2.1) || (Math.abs(x - MID) < 3.5 && Math.abs(z - 15) < 3.9 - q)) continue;
       if (lies.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.1)) continue;
       lies.push([x, z]);
       const col = paper(SPLASH[lies.length % 6]);
@@ -263,7 +264,7 @@ export function barn(S, fair) {
   wall(x0, ZB, 0, x1 - x0);
   wall(x0 - 0.05, ZB, -Math.PI / 2, west - ZB);
   wall(x1 + 0.05, ZB, -Math.PI / 2, east - ZB);
-  for (const x of [x0, 11.75, 18.25, x1]) put(walls, box(-0.17, 0, 0.17, HIGH + 0.1), BEAM, x, 0, ZB + 0.2, 0.26);
+  for (const x of [x0, 11.75, MID + 3.15, x1]) put(walls, box(-0.17, 0, 0.17, HIGH + 0.1), BEAM, x, 0, ZB + 0.2, 0.26);
   for (const [x, z] of [[x0 - 0.05, west], [x1 + 0.05, east]]) put(walls, box(-0.15, 0, 0.15, HIGH + 0.1), BEAM, x, 0, z, 0.3);
   put(walls, box(x0, 0, x1, 0.34), BEAM, 0, HIGH - 0.3, ZB + 0.3, 0.3);
 
@@ -314,22 +315,22 @@ export function barn(S, fair) {
   }
 
   /* ---- right: rolls of coloured paper in their rack, a ladder to reach them, the big scissors over it ---- */
-  const RX = 18.75,
-    CELL = 0.8,
+  const RX = MID + 3.42,
+    CELL = 0.78,
     ROW = 0.86,
     LOW = 0.16;
-  for (let k = 0; k <= 3; k++) walls.add(slab(box(RX - 0.06, ZB + 0.08, RX + CELL * 4 + 0.06, ZB + 0.76), LOW + k * ROW, 0.07, paper(BEAM), whiteEdge));
-  for (const i of [0, 2, 4]) put(walls, box(-0.05, 0, 0.05, LOW + 3 * ROW), BEAM, RX + i * CELL, 0, ZB + 0.72, 0.07);
+  for (let k = 0; k <= 3; k++) walls.add(slab(box(RX - 0.06, ZB + 0.08, RX + CELL * 3 + 0.06, ZB + 0.76), LOW + k * ROW, 0.07, paper(BEAM), whiteEdge));
+  for (const i of [0, 3]) put(walls, box(-0.05, 0, 0.05, LOW + 3 * ROW), BEAM, RX + i * CELL, 0, ZB + 0.72, 0.07);
   let last = -1; // (the one she tapped)
   const rolls = [],
     COLS = [CREAM, '#e8798f', '#86bfe2', '#f0c04e', '#7fcabb', '#b79be3'];
   for (let k = 0; k < 3; k++)
-    for (let i = 0; i < 4; i++) {
-      const col = COLS[(i * 2 + k + (i > 2 ? 1 : 0)) % 6],
+    for (let i = 0; i < 3; i++) {
+      const col = COLS[(i * 2 + k) % 6],
         g = new THREE.Group(),
         turn = new THREE.Group();
       // (a drum of paper, its end to us: the turns of the paper, a hole in the middle)
-      put(turn, circlePts(0.35, i + k * 4 + 3, 22), col, 0, 0, 0, 0.4);
+      put(turn, circlePts(0.35, i + k * 3 + 3, 22), col, 0, 0, 0, 0.4);
       for (const [q, c] of [[0.25, '#fff6ee'], [0.215, col], [0.12, '#5b3f38']]) put(turn, circlePts(q, 5, 18), c, 0, 0, 0.205 + (0.25 - q) * 0.1, 0.02);
       const tongue = new THREE.Group();
       put(tongue, [[-0.22, 0], [0.22, 0], [0.22, -1.2], [0.11, -1.34], [0, -1.22], [-0.11, -1.34], [-0.22, -1.2]], col, 0, 0, 0.27, 0.02);
@@ -343,11 +344,11 @@ export function barn(S, fair) {
         g,
         () => {
           q.t = 0;
-          last = k * 4 + i;
+          last = k * 3 + i;
           sfx.rustle(0.6);
           sfx.note([392, 440, 523, 587][i] * [1, 1.5, 2][k]);
         },
-        'papierrol' + (k * 4 + i)
+        'papierrol' + (k * 3 + i)
       );
       rolls.push(q);
     }
@@ -387,12 +388,12 @@ export function barn(S, fair) {
   lamp.userData.live = lamp.userData.walkIn = true;
   // (on a beam across, from wall to wall. Neither throws a shadow: it would lie right across the paper)
   put(lamp, box(x0, 0, x1, 0.26), BEAM, 0, HIGH - 0.05, 14.4, 0.26).castShadow = false;
-  put(lamp, box(-0.03, 0, 0.03, 0.8), '#4a3550', 15, HIGH - 0.75, 14.4, 0.05).castShadow = false;
+  put(lamp, box(-0.03, 0, 0.03, 0.8), '#4a3550', MID, HIGH - 0.75, 14.4, 0.05).castShadow = false;
   {
     const shade = new THREE.Mesh(new THREE.ConeGeometry(1.05, 0.75, 28, 1, true), paper(GOLD, { side: THREE.DoubleSide, extra: { emissive: '#e8a030', emissiveIntensity: 0.35 } }));
-    shade.position.set(15, HIGH - 0.8, 14.4);
+    shade.position.set(MID, HIGH - 0.8, 14.4);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.3, 18, 12), new THREE.MeshBasicMaterial({ color: '#fff3c8' }));
-    bulb.position.set(15, HIGH - 1.12, 14.4);
+    bulb.position.set(MID, HIGH - 1.12, 14.4);
     lamp.add(shade, bulb);
   }
   const glow = document.createElement('canvas');
@@ -411,7 +412,7 @@ export function barn(S, fair) {
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glow), color: '#ffb74a', transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending })
   );
   pool.rotation.x = -Math.PI / 2;
-  pool.position.set(15, 0.066, 16);
+  pool.position.set(MID, 0.066, 16);
   pool.renderOrder = 3;
   lamp.add(pool);
   root.add(lamp);

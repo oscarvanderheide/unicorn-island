@@ -112,9 +112,9 @@ const GLITS = ['#dd9f1f', '#ee5f97', '#3fa7b3', '#8d6ad6'];
 const HAND = 0.3, // how far before her the stick is
   PEGS = 0.74, // how high she stands on it, and what the spring gives
   GIVE = 0.16,
-  HOME = [13.5, 18.5], // where it stands: at the near corner of the sheet, on her way in
-  BESIDE = [14.6, 18.35], // and where it hops to and back
-  POT = [17.3, 18.3], // the glitter, at the other corner
+  HOME = [SX - 1.5, 18.5], // where it stands: at the near corner of the sheet, on her way in
+  BESIDE = [SX - 0.4, 18.35], // and where it hops to and back
+  POT = [SX + 2.3, 18.3], // the glitter, at the other corner
   STARRY = 5; // so many stamps on the sheet, and it is ready to be rolled up
 
 export function workshop(S, fair) {
@@ -498,12 +498,14 @@ export function workshop(S, fair) {
   // through the blue puddle and back over the paper, once, by itself: so it is seen that one can step into the paint, and what comes of it. Every hop stamps, as it
   // does with her on it: stars, and out of the paint hearts
   const ROUND = [
-    [12, 19, 2],
+    [13.4, 18.9, 2],
+    [12.1, 19, 2],
     [10.6, 18.95, 'dip'],
-    [11.7, 17.9, 3],
-    [12.7, 16.3, 3],
-    [14, 15.6, 3],
-    [14.6, 17, 2]
+    [11.8, 17.9, 3],
+    [13, 16.9, 3],
+    [14.3, 16, 3],
+    [15.6, 15.5, 3],
+    [15.8, 17.2, 2]
   ];
   const HOP = 0.52,
     HIGH = 0.55;
@@ -1358,7 +1360,7 @@ export function workshop(S, fair) {
         name: 'werkplaats',
         zone: [LINES.fronts.x, 4, 26, 27.5],
         pad: 0,
-        ax: SX - 0.7,
+        ax: SX - 1.2,
         az: SZ - 0.5,
         fx: 0.35,
         fz: 0.3,

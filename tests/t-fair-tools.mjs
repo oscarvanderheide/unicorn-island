@@ -66,7 +66,7 @@ export default async function (t) {
     console.log(JSON.stringify(await toy()));
   }
   if (!only || only === 'glitter') {
-    await touch(17.3, 0.6, 18.3);
+    await touch(18.6, 0.6, 18.3);
     ok(await until(async () => (await playing()) && !(await toy()).riding && (await js('__p.info()')).girl[0] > O[0] + 16), 'she shakes the glitter');
     await until(async () => (await toy()).glitter > 0);
     await shot('4-shake');
