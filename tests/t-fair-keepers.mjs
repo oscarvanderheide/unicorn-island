@@ -1,4 +1,4 @@
-// Who works on the fair's street: ONLY=white|tour|panda|sloth|mole node cdp.mjs tests/t-fair-keepers.mjs   (pictures tmp-shots/kp-<part>-*.png)
+// Who works on the fair's street: ONLY=white|tour|panda|sloth|mole|parade|along node cdp.mjs tests/t-fair-keepers.mjs   (pictures tmp-shots/kp-<part>-*.png)
 export default async function (t) {
   const js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
     only = process.env.ONLY || 'panda',
@@ -66,6 +66,39 @@ export default async function (t) {
       }
       await until(async () => !(await toy('luiaard')).act && !(await toy('luiaard')).rush, 20, 'the end of his joke');
     }
+  // the parade: she stands in the middle; or right on its way, and then walks along
+  if (only === 'parade' || only === 'along') {
+    if (only === 'along') await t.ev(`__p.placeAt(${o[0] - 0.2}, ${o[1] + 21})`);
+    await until(async () => !(await toy('popcornkar')).tour, 30, 'the cart home');
+    await t.ev(`(__p.toyDo('optocht', 'go'), true)`);
+    await until(async () => (await toy('optocht')).does === 'line', 12, 'the drum roll');
+    await t.sleep(400);
+    await shot('line');
+    await until(async () => (await toy('optocht')).does === 'march', 8, 'the march');
+    const seen = [];
+    for (let i = 0; i < 9; i++) {
+      await t.sleep(i ? 750 : 300);
+      // (at first she stands in the way; then she walks along, between the zebra and the hippo)
+      if (only === 'along' && i === 5)
+        await t.ev(`(() => { const [a, b] = ['zebra', 'nijlpaard'].map(n => __p.dbg.figures.find(f => f.name === 'gast-' + n)); window.mee = setInterval(() => __p.walkTo((a.x + b.x) / 2, (a.z + b.z) / 2), 150); })()`);
+      if (only === 'parade' && i === 4) await tap('gast-zebra', 0.5);
+      if (i % 2 === 0) await shot('march');
+      const q = await toy('optocht');
+      if (!q.does) break;
+      seen.push(q.s, q.along);
+      // (nobody walks through anybody)
+      const d = await js(`(() => { const z = __p.dbg.figures.filter(f => /^(girl|zus|unicorn)$/.test(f.name) && f.g.visible), a = __p.dbg.figures.filter(f => /^gast-|popcornpanda/.test(f.name)); let m = [9]; for (const p of z) for (const q of a) { const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < m[0]) m = [+d.toFixed(2), p.name, q.name]; } return m; })()`);
+      console.log(d[0] < 0.6 && !(only === 'along' && i > 4) ? 'FAIL ' : 'ok   ', 'nearest to each other', JSON.stringify(d));
+    }
+    await t.ev(`(clearInterval(window.mee), true)`);
+    console.log('     how far, how long along', JSON.stringify(seen));
+    await until(async () => !(await toy('optocht')).does, 25, 'the end of the march');
+    await t.sleep(300);
+    await shot('cheer');
+    await until(async () => !(await toy('popcornkar')).tour, 20, 'the cart home again');
+    await t.sleep(1500);
+    await shot('home');
+  }
   if (only === 'mole') {
     await until(async () => !(await toy('popcornkar')).tour, 30, 'the cart home');
     await until(async () => !(await toy('mol')).on, 10, 'the basket up');

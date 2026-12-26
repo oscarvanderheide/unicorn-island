@@ -274,7 +274,8 @@ export function teacups(S, fair, guests) {
     if (guest) return;
     const i = GUESTS.findIndex(([n]) => n === COME[(rides - 1) % COME.length]),
       g = guests[i];
-    if (!g) return;
+    // (or he is just marching along in the parade)
+    if (!g || g.way !== null) return;
     guest = { kind: 'guest', guest: g, f: g.f, home: S.at(GUESTS[i][2]), face: g.f.face, th: WEST + 0.8, deep: 0.5, t: 0, does: 'come' };
   };
   const stepGuest = dt => {
@@ -546,6 +547,8 @@ export function teacups(S, fair, guests) {
         if (b.t > b.life) burst(b);
       }
     },
+    /** nobody of the street is in a cup or on the way to one */
+    free: () => !guest && !on,
     toy: {
       state: () => ({
         rides,
