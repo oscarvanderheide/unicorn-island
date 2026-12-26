@@ -20,13 +20,13 @@ Middle x -3, front at z 6.6, turned straight to the camera. Everything below is 
 - A bit crooked, like the houses: tower tilted about 0.03, one little house a touch lower than the other. The front itself stays straight.
 - The fence on both sides stays. The paving runs on over the place of the cups. The middle, z 8.5..15, stays **open**: nothing stands there for good.
 - **Strings:** lights at z 23.4 and flags at z 21.4. Any further north they hang across clock and balcony, or before her on the steps.
-- **Camera:** `plein`, unchanged. At the surprise the picture opens up as the light comes on, so that the clock is in it as it strikes, and then comes near again for the two parcels.
+- **Camera:** `plein`, unchanged. At the surprise the picture goes up to the clock.
 
 ## What it does
 
 - **White:** the clock sleeps: eyes shut, moustache hanging straight down. This is the white street's one toy, as the cups were. A tap: one eye opens, looks at her, three slow
   notes, the moustache lifts a little and sinks back, asleep. Always the same; nothing else in the building answers.
-- **The surprise:** in the dark, its two eyes open too, the biggest and highest pair of all. As the light comes, the moustache springs up and it strikes. The first parade goes round.
+- **The surprise** (`regenboog-surprise.md`): the last thing still asleep when all the lamps are on. A spark wakes it: one eye, both, and it strikes, and the colour begins here. The first parade goes round.
 - **A tap on the clock or balcony, in colour:** the moustache spins once round, a bell, the little doors fly open and paper figures of the square's own guests march from one door
   to the other behind the rail. Each tap something else goes a little wrong, in turn: one is late and runs after them; one walks the wrong way and they all bump; the
   elephant is too fat for the door and is pushed in from behind; the last one stops to wave at her. A tap during a parade: they hurry.

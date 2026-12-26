@@ -4,8 +4,8 @@
 //            round and pulls again. Somebody comes: the sheet giggles, she jumps in front of it and looks innocent. A bubble:
 //            a big parcel. Then she runs to the stage door in the row of fronts and opens it with a hiccup of her wand
 //   small    she waits on the workshop's side of that door, both arms out. She takes the roll and hugs it (fair.parts.rollTaken),
-//            pushes the girl to the middle, two waves of the wand, black, eyes, a giggle, and the surprise (who turns round, and
-//            when: fair-square.js)
+//            pushes the girl to the middle, two waves of the wand, black, eyes, and the surprise: a spark lights lamp after
+//            lamp and wakes the clock, colour, and all of them come with the parcels (docs/islands/regenboog-surprise.md)
 //   party    her sister and her unicorn, each wrapped up tight in the girl's own paper: you see who it is, and nothing of them
 //            sticks out (tests/t-fair-wrap.mjs measures that). Seen from close by. Any tap tears at
 //            the nearest one, and whoever is in it goes on by itself. Then the three of them in each other's arms, and one
@@ -1092,12 +1092,18 @@ export function fairy(S, fair) {
             fn();
           }
         };
-      // (near by for her waves; the whole street from the dark until they have all come; and near again for the two parcels)
+      // (near by for her waves; the whole street from the dark on; up to the clock as it wakes, and wide again as the colour comes down;
+      // and with the parcels nearer and nearer, till it is only them)
       const sq = fair.parts.square,
-        wide = u > DARK && u < NEAR;
-      frame(wide ? 18.6 : CLOSE, wide ? 3.3 : 0.6);
-      S.playing().shot.rise = wide ? 0.24 : 0.32;
-      lookAt(sx + 0.1, sz + (wide ? 1.1 : 0.5));
+        wide = u > DARK && u < ARRIVE,
+        face = u > CLOCK - 0.5 && u < STRIKE + 0.25,
+        k = ease((u - COME - 1.4) / (ARRIVE - COME - 1.4));
+      if (face) frame(9.5, 4.1);
+      else if (wide) frame(20.6 + (CLOSE - 20.6) * k, 3.0 + (0.6 - 3.0) * k);
+      else frame(CLOSE, 0.6);
+      S.playing().shot.rise = face ? 0.16 : wide ? 0.26 + 0.06 * k : 0.32;
+      if (face) lookAt(sx, 9.5);
+      else lookAt(sx + 0.1, sz + (wide ? 1.1 - 0.6 * k : 0.5));
       beat(DARK, () => {
         [cam.x, cam.z] = [film.lookX, film.lookZ];
         S.cut('in the black');
@@ -1135,6 +1141,7 @@ export function fairy(S, fair) {
       beat(4.2, () => sfx.tune('G4 D4 G3:2', 'harp', 0.09, 0.8));
       beat(4.6, () => {
         film.dim = true;
+        S.cut('they go to their places in the black');
         sq?.stage();
         fair.go('party');
         place(AT.party, -1);
@@ -1163,10 +1170,9 @@ export function fairy(S, fair) {
     ROWS = STRING + 1.7, // the first row of windows; and one more every
     ROW = 0.42,
     CLOCK = ROWS + 6 * ROW + 0.5, // before its face
-    STRIKE = CLOCK + 2.3,
-    COME = STRIKE + 2.3,
+    STRIKE = CLOCK + 2.6,
+    COME = STRIKE + 2.8,
     ARRIVE = COME + 4.2,
-    NEAR = ARRIVE - 0.5,
     END = ARRIVE + 2.2;
   const LANDING = [sx, 7.75];
   /** where the little light is at `u` (the set's measure) */
@@ -1199,7 +1205,9 @@ export function fairy(S, fair) {
     if (u < ROWS + 6 * ROW) return street((u - ROWS) / (6 * ROW));
     const k = (u - ROWS - 6 * ROW) / 0.7;
     if (k < 1) return hop(street(1), face, k, 0.3);
-    return [face[0] + Math.sin(u * 3.2) * 0.35, face[1] + Math.sin(u * 6.4) * 0.12, face[2]];
+    // (before its nose, and then beside it: the face is what there is to see)
+    const b = ease((k - 1.3) / 0.9);
+    return [face[0] - 1.5 * b + Math.sin(u * 3.2) * 0.12, face[1] + 0.35 * b + Math.sin(u * 6.4) * 0.08, face[2]];
   };
   const surprise = (u, beat, sq) => {
     if (!sq) return;
@@ -1227,18 +1235,18 @@ export function fairy(S, fair) {
       strung = u < STRING ? 0 : Math.ceil(((u - STRING) / 1.3) * 13),
       since = at => Math.max(0, Math.min(1, (u - at) / 0.35)),
       holes = [];
-    if (u < STRIKE + 1.6) sq.reveal.set({ lamps: Math.min(15, lamps), string: strung, colour: u < STRIKE ? -99 : 6 + (u - STRIKE) * 15 });
-    else if (u < STRIKE + 1.8) sq.reveal.set(null);
+    if (u < STRIKE + 2.2) sq.reveal.set({ lamps: Math.min(15, lamps), string: strung, colour: u < STRIKE ? -99 : 6 + (u - STRIKE) * 10 });
+    else if (u < STRIKE + 2.4) sq.reveal.set(null);
     const spark = u > SPARK && u < STRIKE + 0.1 ? sparkAt(u) : null,
       size = u < LAMPS ? 0.75 * since(SPARK) : 1;
     if (spark) holes.push([W(spark[0], 0)[0], spark[1] - (u < LAMPS - 0.6 ? 0.5 : 0), W(0, spark[2])[1], (u < LAMPS ? 2.6 : 2.1) * since(SPARK), 0.95]);
-    sq.reveal.LANTERNS.forEach(([x, z], i) => holes.push([W(x, z)[0], 1.7, W(x, z)[1], 3.5, since(LAMPS + i * STEP)]));
+    sq.reveal.LANTERNS.forEach(([x, z], i) => holes.push([W(x, z)[0], 1.7, W(x, z)[1], 3.1, 0.95 * since(LAMPS + i * STEP)]));
     for (let i = 0; i < 13; i += 2) {
       const [x, y, z] = sq.rope.at(1 - (i + 0.5) / 13);
       holes.push([W(x, z)[0], y, W(x, z)[1], 1.5, 0.75 * since(STRING + (i / 13) * 1.3)]);
     }
     sq.reveal.ROWS.forEach((z, i) => {
-      for (const s of [-1, 1]) holes.push([W(sx + s * (4.4 + z * 0.1), z)[0], 2.6, W(0, z)[1], 3.8, 0.9 * since(ROWS + i * ROW)]);
+      for (const s of [-1, 1]) holes.push([W(sx + s * (4.4 + z * 0.1), z)[0], 2.6, W(0, z)[1], 3.0, 0.8 * since(ROWS + i * ROW)]);
     });
     beat(SPARK, () => {
       f.face = -1;
@@ -1262,11 +1270,11 @@ export function fairy(S, fair) {
     beat(STRING, () => sfx.tune('C5 D5 E5 G5 A5 C6 D6 E6 G6', 'musicbox', 0.14));
     beat(STRING + 0.8, () => (girl.view = 'back'));
     ['F4 A4 C5', 'G4 B4 D5', 'A4 C5 E5', 'B4 D5 F5', 'C5 E5 G5', 'D5 F5 A5'].forEach((n, i) => beat(ROWS + i * ROW, () => sfx.tune(n, 'harp', 0.1)));
-    beat(CLOCK + 0.7, () => {
+    beat(CLOCK + 1.1, () => {
       sq.peek(1);
       sfx.tick();
     });
-    beat(CLOCK + 1.4, () => {
+    beat(CLOCK + 1.8, () => {
       sq.peek(2);
       sfx.tick();
     });
@@ -1281,11 +1289,11 @@ export function fairy(S, fair) {
       S.confetti(c[0], c[1], c[2] + 0.4, PARTY, 40, undefined, 3);
     });
     for (let i = 0; i < 5; i++)
-      beat(STRIKE + 0.2 + i * 0.25, () => {
+      beat(STRIKE + 0.25 + i * 0.35, () => {
         const [x, z] = W(sx, 8.5 + i * 3.4);
         for (const d of [-3.4, 0, 3.4]) S.confetti(x + d, 3.4, z, PARTY, 14, undefined, 2);
       });
-    beat(STRIKE + 1.4, () => {
+    beat(STRIKE + 2.0, () => {
       sfx.clap();
       sq.cheer(3);
     });
@@ -1311,7 +1319,7 @@ export function fairy(S, fair) {
       b.down = up < 0.12;
       if (u > COME + 0.2 && !b.home) {
         b.home = k >= 1;
-        sq.push(i, b.x, b.z, Math.abs(Math.cos(p)) * 0.12 * (k < 1 ? 1 : 0), b.home);
+        sq.push(i, k, Math.abs(Math.cos(p)) * 0.12 * (k < 1 ? 1 : 0));
       }
     });
     beat(COME + 1.6, () => (girl.hopV = 1.8));
@@ -1328,9 +1336,9 @@ export function fairy(S, fair) {
         : u < STRING
           ? 1 - 0.045 * (u - LAMPS) / STEP
           : u < ROWS
-            ? 0.82 - 0.1 * ((u - STRING) / (ROWS - STRING))
-            : 0.72 - 0.34 * Math.min(1, (u - ROWS) / (6 * ROW));
-    dark.show(u < STRIKE ? base : 0.38 * (1 - ease((u - STRIKE) / 0.5)), list, look, u, holes, spark && [W(spark[0], 0)[0], spark[1], W(0, spark[2])[1], size]);
+            ? 0.82 - 0.04 * ((u - STRING) / (ROWS - STRING))
+            : 0.78 - 0.2 * Math.min(1, (u - ROWS) / (6 * ROW));
+    dark.show(u < STRIKE ? base : 0.58 * (1 - ease((u - STRIKE) / 0.6)), list, look, u, holes, spark && [W(spark[0], 0)[0], spark[1], W(0, spark[2])[1], size]);
   };
 
   /* ---- the two parcels: her sister left, her unicorn right ---- */
