@@ -441,14 +441,15 @@ export function voyage(S, ferry, over = null) {
           }
         }
       }
-      // past the last ring, through it or round it: on to the island. (Without her unicorn there is no film.)
+      // past the last ring, through it or round it, however wide: on to the island, or she could row east for ever. There is
+      // nothing else out there while the island is sunk. (Without her unicorn there is no film.)
       const end = rings[6];
       if (
         chase &&
         !onward &&
         sailing() &&
         end.up > 0.7 &&
-        (end.done || (bt.x > end.p.x + 1 && bt.x < over.x + 6 && Math.abs(bt.z - end.p.z) < 9))
+        (end.done || (bt.x > end.p.x + 1 && (bt.z > end.p.z - 24 || bt.x > over.x)))
       ) {
         onward = true;
         if (canBlast()) {

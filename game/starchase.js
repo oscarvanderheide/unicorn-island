@@ -59,6 +59,10 @@ export function starChase(S, ferry, over) {
     a0 = null,
     dir = [1, 0],
     ang = 0,
+    // the film's picture: beside the boat, never from the far side, whichever way she came
+    yaw = 0,
+    // still far from the island (she rowed round the last ring in a wide curve): how fast she goes there, or null
+    far = null,
     lastGrowl = 0,
     runs = 0,
     fly = -1,
@@ -115,7 +119,7 @@ export function starChase(S, ferry, over) {
         rise: 0.2 - 0.06 * near,
         riseTall: 0.3,
         ly: 0.1,
-        yaw: ang + 0.12,
+        yaw,
         // (the haze lifts while they come nearer: a gap between the clouds stood in it as a hard blue block)
         clearAir: t > T.first,
         dof: 0.25,
@@ -137,7 +141,7 @@ export function starChase(S, ferry, over) {
       if (
         ferry.blast({
           wait: 0,
-          yaw0: ang + 0.12,
+          yaw0: yaw,
           to: S.shared.rainbow.top,
           uniTo: S.shared.rainbow.foot,
           uniY: 0,
@@ -169,8 +173,8 @@ export function starChase(S, ferry, over) {
         }
         if (kn > 0) {
           // (close to her baby, a little behind it as the camera sees them)
-          girl.x += (fx * 0.2 - Math.sin(ang + 0.12) * 0.2) * kn;
-          girl.z += (fz * 0.2 - Math.cos(ang + 0.12) * 0.2) * kn;
+          girl.x += (fx * 0.2 - Math.sin(yaw) * 0.2) * kn;
+          girl.z += (fz * 0.2 - Math.cos(yaw) * 0.2) * kn;
           girl.poseName = 'hold';
         }
         if (uni.away) return;
@@ -189,22 +193,47 @@ export function starChase(S, ferry, over) {
       }
     };
   };
+  const NEAR = 20;
+  const begin = () => {
+    a0 = { x: ferry.boat.x, z: ferry.boat.z, a: ferry.boat.a };
+    const dx = over.x - a0.x,
+      dz = over.z - a0.z,
+      len = Math.hypot(dx, dz) || 1;
+    dir = [dx / len, dz / len];
+    ang = Math.atan2(-dir[1], dir[0]);
+    yaw = Math.max(-0.6, Math.min(0.6, Math.atan(Math.tan(ang)))) + 0.12;
+    t = 0;
+    far = null;
+    ferry.auto({ step: film });
+  };
+  // she rows there first, no faster than ever, in the ordinary picture (round the star, if that lies on the way)
+  const nearer = dt => {
+    const b = ferry.boat,
+      star = S.shared.seaStar,
+      by = b.z < star.z + 2 && Math.abs(b.x - star.x) < 12,
+      gx = by ? star.x + (b.x < star.x ? -6 : 6) : over.x,
+      gz = by ? star.z + 3 : over.z,
+      d = Math.hypot(over.x - b.x, over.z - b.z),
+      want = Math.atan2(-(gz - b.z), gx - b.x),
+      turn = Math.atan2(Math.sin(want - b.a), Math.cos(want - b.a)),
+      a = b.a + Math.sign(turn) * Math.min(Math.abs(turn), 1.6 * dt);
+    far += (3.1 * Math.max(0.25, Math.cos(turn)) - far) * Math.min(1, dt * 1.6);
+    const q = { x: b.x + Math.cos(a) * far * dt, z: b.z - Math.sin(a) * far * dt, a, pull: far / 3.4 };
+    if (d <= NEAR) begin();
+    return q;
+  };
   return {
-    on: () => t >= 0,
+    on: () => t >= 0 || far !== null,
     /** the last ring is behind her: from where the boat is now. False when the star is not seen yet */
     start() {
       const star = S.shared.seaStar;
-      if (t >= 0 || !star || S.gear.star !== 'seen') return false;
-      a0 = { x: ferry.boat.x, z: ferry.boat.z, a: ferry.boat.a };
-      const dx = over.x - a0.x,
-        dz = over.z - a0.z,
-        len = Math.hypot(dx, dz) || 1;
-      dir = [dx / len, dz / len];
-      ang = Math.atan2(-dir[1], dir[0]);
+      if (t >= 0 || far !== null || !star || S.gear.star !== 'seen') return false;
       lastGrowl = 0;
-      t = 0;
       runs++;
-      ferry.auto({ step: film });
+      if (Math.hypot(over.x - ferry.boat.x, over.z - ferry.boat.z) > NEAR) {
+        far = ferry.boat.v || 0;
+        ferry.auto({ step: nearer });
+      } else begin();
       return true;
     },
     /** the star in the air: up as they go up, spinning, and away over their heads, out of the picture */

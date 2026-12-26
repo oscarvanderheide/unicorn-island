@@ -1,7 +1,7 @@
 // The beach's main line, by itself: two halves that can run side by side. Pictures tmp-shots/tosea-<part>-*.png
 //   PART=star   from the lighthouse's door: up, the star found, a boat thought of, down, to the boat, no oar (boat.js `gag`),
 //               Captain Ko calls, back to him, his map
-//   PART=sail   the oar in the boat: off, through the rings by taps on the water, on east, the film, the landing  HOW=all|round|slow
+//   PART=sail   the oar in the boat: off, through the rings by taps on the water, on east, the film, the landing  HOW=all|round|slow|past
 //   PART=ko     from the boat without an oar to Captain Ko's open map, by real taps (WHO=anna|fenna, TAP=ko|schip: him or his hull)
 export default async function (t) {
   const part = process.env.PART || 'star';
@@ -137,6 +137,16 @@ export default async function (t) {
       at = (await toy('voyage')).ringsAt,
       home = (({ x, z }) => [x, z])(await toy('zeester')),
       stops = at.map(([x, z], i) => (how === 'round' && i === 2 ? [x + 5, z] : how === 'round' && i === 6 ? [x, z - 4.5] : [x, z]));
+    if (how === 'past') {
+      // (short: put down well round the last ring, 16 to the north of it: the film must come by itself)
+      await t.ev(`__p.toyDo('boot', 'goTo', ${at[6][0] + 2}, ${at[6][1] - 16})`);
+      ok(await until(async () => (await toy('boot')).film, 15), 'round the last ring: she is taken along');
+      ok(!(await t.ev('__p.info().film')), 'no bars yet');
+      ok(await until(async () => (await toy('voyage')).chase.t > 3.5, 30), 'and the film begins');
+      console.log('boat', JSON.stringify((await toy('boot')).boat), 'island', JSON.stringify((await toy('voyage')).over));
+      await shot('past');
+      return;
+    }
     if (how === 'round') stops.push([at[6][0] + 6, at[6][1] - 4.5]);
     let n = 0,
       moved = 0;

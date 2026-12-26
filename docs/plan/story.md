@@ -667,7 +667,7 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
    *Girl: the star on the waves.*
 4. **Rings and eruption** (`voyage.js`, `seastar.js`, `starchase.js`): once she sits in the boat with the oar the rings come up out of the
    water, the nearest first (nobody in the boat, or no oar: no rings); the last ones lie in a row east. The rings lead the way by themselves; the star
-   stays at its one spot in the sea and nobody rows after it. Past the last ring (through it, or round it, also when she left one out) she
+   stays at its one spot in the sea and nobody rows after it. Past the last ring (through it, or round it however wide, also when she left one out) she
    sails on a little to the east in the ordinary picture. Then the black bars slide in and the film begins: calm, a first growl, she
    stops and looks round, the sea boils, she holds on to her baby, a second of silence, and up they go, the star far off as well. Once she has slid off the rainbow
    the star comes down behind the biscuit doors (`biscuit-gate.js`); sparkles rise there till they are open. A tap on the
