@@ -315,3 +315,62 @@ export function N4(g0){ const g=Q(g0,-0.3,0,0.64,0,0,0.9); const q=Q(g,-3,0,6.4)
 
 /** the garden with the cups where the maypole was, and the maypole on the free lawn before it */
 export function Cg(g){ const q=Q(g,-19.8+3*0.8,0,15.0-10.6*0.8,0,0,0.8); flatTeacups(q,true); pole(g,-17.6,21.4,0.52); }
+export function Nil(g){}
+
+/* ---------- the theatre in the jungle ---------- */
+const WOODC='#a8734a';
+const TX=11, TZ=32.6, star5=(r)=>Array.from({length:10},(_,i)=>[Math.sin(i/10*TAU)*(i%2?r*0.45:r),Math.cos(i/10*TAU)*(i%2?r*0.45:r)]).reverse();
+const swell=(q,z,y,c,o,w=2.6)=>{ const p=[[-w,-1],[w,-1]]; for(let i=26;i>=0;i--){ const x=-w+i*w/13; p.push([x,Math.abs(Math.sin(x*2.2+o))*0.26]); } put(q,p,c,z,y); };
+function TH(g,play){ const q=Q(g,TX,0,TZ);
+  block(q,6.4,0.62,0.3,'#b9795f'); const fl=new THREE.Mesh(new THREE.BoxGeometry(5.6,0.1,3.1),paper(K.W?'#eef0f6':'#c98f5f')); fl.position.set(0,0.66,0.35); fl.receiveShadow=fl.castShadow=true; q.add(fl); put(q,box(-2.8,0,2.8,0.62),'#a8734a',0.93,0,0,0.08); for(let i=0;i<7;i++){ const x=-2.3+i*0.77; put(q,arc(0,0,0.2,0,Math.PI,10),GOLD,1.02,0.66,x,0.08,LITW()); }
+  // the front: two towers, a bow with a sun on it
+  for(const s of [-1,1]){ const c=Q(q,s*2.85,0,0.35); put(c,box(-0.42,0,0.42,4.4),'#7b62c4',0,0,0,0.5); put(c,box(-0.28,0.8,0.28,4.1),'#a98be0',0.3); for(let i=0;i<4;i++) put(c,circlePts(0.15,i+3,14),GOLD,0.36,1.25+i*0.8,0,0.04,LITW()); put(c,[[-0.6,0],[0.6,0],[0,1.2]],ROSE,0.1,4.4,0,0.4); put(c,circlePts(0.14,3,12),GOLD,0.2,5.65); }
+  put(q,[[-2.6,0],...arc(0,-0.25,1.75,Math.PI,0).map(([x,y])=>[x*1.35,y*0.36]).reverse().reverse(),[2.6,0],[2.6,0.7],...arc(0,0.7,2.6,0,Math.PI,26).map(([x,y])=>[x,0.7+(y-0.7)*0.52]),[-2.6,0.7]],'#cc4f55',0.45,3.95,0,0.3); { const s=Q(q,0,5.15,0.85); for(let i=0;i<12;i++){ const r=Q(s,0,0,0,0,i/12*TAU); put(r,[[-0.12,0.4],[0.12,0.4],[0,0.82]],i%2?ORANGE:GOLD);} put(s,circlePts(0.46,8,28),GOLD,0.05,0,0,0.06,LITW()); for(const x of [-0.15,0.15]) put(s,circlePts(0.05,3,9),PLUM,0.13,0.08,x); put(s,arc(0,-0.02,0.2,Math.PI*1.12,Math.PI*1.88).concat(arc(0,0.05,0.2,Math.PI*1.88,Math.PI*1.12)),PLUM,0.13); }
+  // curtains, pulled aside
+  for(const s of [-1,1]) for(let i=0;i<6;i++){ const u=i/6, top=s*(2.4-u*1.5), bot=s*(2.45-u*0.75); put(q,[[top-0.17,3.3],[top+0.17,3.3],[bot+0.13+s*0.02,1.35],[bot+0.2,0],[bot-0.2,0],[bot-0.13+s*0.02,1.35]].map(a=>a),i%2?'#d9546a':'#c2435a',0.2+(i%2)*0.07,0.72); }
+  for(let i=0;i<9;i++) put(q,arc(0,0,0.3,Math.PI,TAU,10),i%2?'#d9546a':'#c2435a',0.42,4.0,-2.28+i*0.57,0.06);
+  for(const s of [-1,1]) put(q,circlePts(0.13,5,14),GOLD,0.42,2.05,s*2.0); 
+  steps(g,TX,TZ+1.0,1.7,3,0.19); const Y=0.72;
+  // leaves over the front, the wood behind
+  const R=rng(17); for(const s of [-1,1]) for(let i=0;i<7;i++){ const l=Q(q,s*(3.0+R()*0.5),0.2+i*0.75,0.72,0,-s*(0.7+R()*0.7),0.8+R()*0.4); put(l,[[0,0],[0.22,0.35],[0.2,0.8],[0,1.2],[-0.2,0.8],[-0.22,0.35]],['#4c8a56','#5f9e6b','#3f7a4c'][i%3]); }
+  for(let i=0;i<9;i++){ const a=Math.PI*(i+0.5)/9, l=Q(q,Math.cos(a)*2.9,4.45+Math.sin(a)*1.3,0.3,0,a-Math.PI/2,0.9); put(l,[[0,0],[0.22,0.35],[0.2,0.8],[0,1.2],[-0.2,0.8],[-0.22,0.35]],['#4c8a56','#5f9e6b','#3f7a4c'][i%3]); }
+  // the clearing, the way to it from the doors with lanterns, log benches
+  flat(g,blob(TX,TZ+3.9,5.2,3.4,33,52,0.03),0.03,'#e5c48e',0.02); flat(g,[[-1.4,30.6],[2.5,31.6],[6.5,33.6],[6.3,35.2],[2,33.4],[-1.8,32.0]].reverse(),0.028,'#e5c48e',0.02);
+  for(const [x,z] of [[1.2,31.0],[5.2,32.2]]){ lantern(g,x,z); pool(g,x,0.06,z+0.3,1.6,'#ffb84e',0.6); }
+  const log=(x,z,w)=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.24,w,14),[paper('#a8734a'),paper('#e8c795'),paper('#e8c795')]); m.rotation.z=Math.PI/2; m.position.set(x,0.24,z); m.castShadow=m.receiveShadow=true; g.add(m); };
+  log(TX-2.9,TZ+4.0,2.6); log(TX+2.9,TZ+4.0,2.6); log(TX-3.4,TZ+5.4,2.4); log(TX+3.4,TZ+5.4,2.4);
+  pool(q,0,0.78,0.7,2.4,'#ffdf9a',0.7);
+  play(q,Y,g); }
+const back=(q,c)=>put(q,box(-2.5,0,2.5,4.3),c,-1.0,0.7);
+const who=(q,n,h,x,Y,z,f=1,r=0)=>{ const m=guest(q,n,h,x,Y,z,f,r); return m; };
+/** A: their own adventure, played by the others: the hippo is the unicorn with a carrot for a horn */
+export function PA(g){ TH(g,(q,Y,G)=>{ back(q,'#3b4c92'); for(const [x,y] of [[-1.5,3.5],[0.3,3.8],[-0.6,3.2],[1.7,2.6],[-1.9,2.7]]) put(q,star5(0.13),'#fff4c8',-0.93,y,x,0.03);
+  { const s=Q(q,1.05,3.35,-0.6); put(s,star5(0.55),GOLD,0,0,0,0.06,LITW()); put(q,box(-0.012,3.7,0.012,5),CREAM,-0.6,0,1.05,0.02); }
+  swell(q,-0.75,1.7,'#4f8fb8',0); 
+  // the boat, with a rope and a patch
+  { const b=Q(q,-0.1,Y+0.42,0.05,0,0.04); who(b,'g13',1.45,0.05,0.12,-0.1,1); put(b,[[-0.07,0],[0.07,0],[0,0.5]],'#ee8a3a',0.02,1.24,0.3,0.05).rotation.z=-0.3; put(b,box(-0.05,0.42,0.05,0.56),'#6fae72',0.03,1.26,0.45).visible=false;
+    who(b,'g01',1.35,-0.95,0.1,-0.12,1); { const w=Q(b,-0.78,1.12,-0.02); for(const [x,y,r] of [[-0.16,0.0,0.15],[-0.05,0.12,0.16],[0.1,0.1,0.13],[-0.3,-0.12,0.13],[-0.36,-0.3,0.11]]) put(w,circlePts(r,5,14),'#f0c24a',0,y,x,0.05); put(w,[[0,0],[-0.14,0.1],[-0.14,-0.1]],ROSE,0.06,0.1,-0.28); put(w,[[0,0],[0.14,0.1],[0.14,-0.1]],ROSE,0.06,0.1,-0.28); }
+    who(b,'g04',1.2,1.0,0.1,-0.12,-1); { const w=Q(b,0.86,1.12,0.0); for(const [x,y,r] of [[0.12,0.05,0.15],[0.0,0.12,0.14],[0.24,-0.12,0.13],[0.28,-0.3,0.12]]) put(w,circlePts(r,5,14),'#6b3f2c',0,y,x,0.05); }
+    put(b,[[-1.75,0.62],[1.75,0.62],[1.2,-0.3],[-1.2,-0.3]],'#c98f5f',0.3); put(b,box(-1.7,0.5,1.7,0.62),'#a8734a',0.36); put(b,box(0.4,0.02,0.85,0.34),CREAM,0.36); }
+  swell(q,0.5,1.0,'#6aa9dd',0.7,2.3); swell(q,0.72,0.86,'#86bfe2',1.6,2.4); who(q,'g02',1.0,2.55,Y,0.95,-1); }); }
+/** B: dress up, pull a rope, and they play it themselves */
+export function PB(g){ TH(g,(q,Y,G)=>{ back(q,'#86bfe2'); put(q,circlePts(0.5,9,30),GOLD,-0.93,3.5,-1.3,0.04,LITW()); 
+  { const c=Q(q,0.7,1.2,-0.75); for(const [x,w,h] of [[-1.0,0.7,1.7],[0,1.1,1.2],[1.0,0.7,2.0]]){ put(c,box(-w/2,0,w/2,h),'#cdb7ee',0,0,x); for(let i=0;i<3;i++) put(c,box(-w*0.12,0,w*0.12,0.18),'#cdb7ee',0,h,x+(i-1)*w*0.36); if(w<1) put(c,[[-0.45,0],[0.45,0],[0,0.7]],'#7b62c4',0.05,h+0.15,x); } put(c,[[-0.25,0],[0.25,0],[0.25,0.4],...arc(0,0.4,0.25,0,Math.PI)],PLUM,0.06); }
+  swell(q,-0.55,0.95,'#7fc07a',0.4);
+  // a dragon made of two of them under a cloth
+  { const d=Q(q,1.15,Y,0.25); put(d,[[-0.9,0.25],[-1.0,0.95],[-0.5,1.35],[0.3,1.3],[0.95,0.9],[1.5,1.15],[1.2,0.45],[0.9,0.2]].reverse(),'#7fcabb'); for(let i=0;i<5;i++) put(d,[[-0.17,0],[0.17,0],[0,0.3]],ROSE,-0.02,1.28-Math.abs(i-1)*0.1,-0.5+i*0.33); put(d,circlePts(0.42,7,20),'#7fcabb',0.06,1.35,-0.95); put(d,circlePts(0.24,8,16),'#b7e3d6',0.12,1.22,-1.22); for(const x of [-1.05,-0.8]){ put(d,circlePts(0.12,3,14),'#ffffff',0.13,1.6,x); put(d,circlePts(0.055,3,10),PLUM,0.17,1.6,x-0.02);} for(const x of [-0.6,-0.3,0.4,0.7]) put(d,box(-0.09,0,0.09,0.35),'#8a8fa8',-0.05,0,x); }
+  put(q,[[-0.2,0],[0.2,0],[0.25,0.24],[0.11,0.12],[0,0.29],[-0.11,0.12],[-0.25,0.24]],GOLD,0.76,Y+1.1,-1.02).rotation.z=-0.1; put(q,[[-0.1,0.85],[-0.32,0.8],[-0.5,0.02],[-0.12,0.05]],ROSE,0.62,Y,-1.0);
+  // ropes with a picture each: sun, moon, wave, castle
+  for(const [i,x] of [2.95,3.3,3.65,4.0].entries()){ const r=Q(q,x+0.5,0,1.0); put(r,box(-0.02,1.15,0.02,4.6),CREAM,0,0,0,0.03); put(r,circlePts(0.21,4,20),[GOLD,LILAC,SKY,ROSE][i],0.03,1.1,0,0.05); put(r,i===0?circlePts(0.09,3,12):i===1?[[0.05,0.13],[-0.08,0.09],[-0.12,0],[-0.08,-0.09],[0.05,-0.13],[-0.02,0]].reverse():i===2?[[-0.13,-0.05],[0.13,-0.05],[0.08,0.05],[0.02,-0.01],[-0.04,0.06]]:[[-0.1,-0.1],[0.1,-0.1],[0.1,0.1],[0.04,0.04],[0,0.1],[-0.04,0.04],[-0.1,0.1]],'#fffaf0',0.07,1.1,0,0.02);} put(q,box(3.2,0,4.75,0.14),WOODC,1.0,4.5,0,0.14); for(const x of [3.2,4.75]) put(q,box(x-0.07,0,x+0.07,4.6),WOODC,0.95);
+  // the chest with clothes to dress up
+  { const c=Q(q,-4.0,0,1.5); put(c,box(-0.75,0,0.75,0.7),'#c98f5f',0,0,0,0.6); put(c,box(-0.75,0.3,0.75,0.4),GOLD,0.32); put(c,[[-0.75,0],[0.75,0],[0.7,0.75],[-0.7,0.75]],'#a8734a',-0.4,0.7); for(const [x,k,h] of [[-0.45,ROSE,0.45],[-0.1,SKY,0.55],[0.3,LILAC,0.4]]) put(c,blob(0,0,0.26,h*0.6,6,14,0.14),k,-0.05,0.85,x); put(c,[[-0.3,0],[0.3,0],[0.34,0.3],[0.17,0.16],[0,0.36],[-0.17,0.16],[-0.34,0.3]],GOLD,0.05,1.05,0.42).rotation.z=-0.3; put(c,[[-0.16,0],[0.16,0],[0,0.62]],MINT,0.05,0.95,-0.5).rotation.z=0.3; } }); }
+/** C: a play that keeps going wrong: the lion is the monster, and somebody (she) has the rain and the wind in hand */
+export function PC(g){ TH(g,(q,Y,G)=>{ back(q,'#5b4f8f'); 
+  { const c=Q(q,-1.25,Y,-0.55,0,0.13); put(c,box(-0.7,0,0.7,2.0),'#cfc6da'); for(let i=0;i<4;i++) put(c,box(-0.14,0,0.14,0.24),'#cfc6da',0,2.0,-0.56+i*0.37); put(c,[[-0.28,0],[0.28,0],[0.28,0.65],...arc(0,0.65,0.28,0,Math.PI)],PLUM,0.06); wnd(c,0,1.25,0.06,0.3,0.4); } 
+  // the cloud on two strings and its rain of paper drops, straight on the lion
+  { const c=Q(q,0.95,3.25,0.15); for(const [x,y,r] of [[-0.55,0,0.36],[0,0.16,0.46],[0.55,0,0.36],[0,-0.1,0.4]]) put(c,circlePts(r,7,22),'#e4e9f4',0,y,x); for(const x of [-0.4,0.4]) put(q,box(-0.012,3.4,0.012,5),CREAM,0.1,0,0.95+x,0.02); const R=rng(5); for(let i=0;i<22;i++) put(c,[[-0.05,0],[0,-0.09],[0.05,0],[0,0.14]].reverse(),['#7fb8e6','#a9d4f2'][i%2],0.1+R()*0.3,-0.45-R()*1.5,(R()-0.5)*1.25,0.02); }
+  // the knight: the zebra with a pan on its head, behind a cardboard shield
+  who(q,'g03',1.3,-0.75,Y,0.35,1); put(q,[[-0.3,0],[0.3,0],[0.24,0.28],[-0.24,0.28]],'#8a93a6',0.42,Y+1.18,-0.42); put(q,box(0,0,0.42,0.07),'#6c7486',0.44,Y+1.2,-0.95); put(q,[[-0.3,0.3],[0,0.4],[0.3,0.3],[0.26,-0.1],[0,-0.4],[-0.26,-0.1]].reverse(),'#d9546a',0.6,Y+0.6,-0.2); put(q,star5(0.15),GOLD,0.66,Y+0.62,-0.2);
+  // the trap door, open, with two eyes; the wave that walked on by mistake
+  put(q,box(-0.45,0,0.45,0.05),PLUM,1.0,Y+0.0,-1.9); { const w=Q(q,2.15,Y,0.75,0,-0.08); who(w,'g02',1.0,0.15,0,-0.1,-1); put(w,[[-0.7,0],[0.7,0],[0.75,0.45],[0.5,0.62],[0.3,0.45],[0.05,0.66],[-0.15,0.46],[-0.42,0.64],[-0.72,0.42]],'#6aa9dd',0.1); }
+  for(const [i,x] of [3.45,3.95,4.45].entries()){ const r=Q(q,x,0,1.0); put(r,box(-0.02,1.15,0.02,4.6),CREAM,0,0,0,0.03); put(r,circlePts(0.23,4,20),[SKY,LILAC,GOLD][i],0.03,1.1,0,0.05); put(r,i===0?[[-0.07,0],[0,-0.1],[0.07,0],[0,0.16]].reverse():i===1?[[-0.13,-0.02],[0.05,-0.02],[0.05,-0.08],[0.15,0.02],[0.05,0.12],[0.05,0.06],[-0.13,0.06]]:[[0.03,0.14],[-0.09,-0.02],[-0.01,-0.02],[-0.04,-0.15],[0.09,0.02],[0.01,0.02]].reverse(),'#fffaf0',0.07,1.1,0,0.02);} put(q,box(3.2,0,4.75,0.14),WOODC,1.0,4.5,0,0.14); for(const x of [3.2,4.75]) put(q,box(x-0.07,0,x+0.07,4.6),WOODC,0.95); }); }

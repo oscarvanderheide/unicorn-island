@@ -81,3 +81,27 @@ From the beach to the witch in one go, no story-stopper. A1 to A7 and B1 to B6 a
 ## Not checked
 
 A real phone, the sounds, boarding after a ride in the cart. The rings, the rowing and part of the cliff were played at two or three times the speed, the forest jetty from a jump in the story book.
+
+# The street and the barn, played through (511c3026)
+
+From the jungle to the idea of the witch, at normal speed, with jumps between the parts. Left out: the end of the street and the streams of paint, both being replaced. No story-stopper. Every part is clear at a glance.
+
+## Mend
+
+- **Jungle: the parrot can stay invisible.** Over the grass south of the path, `greet()` in `fair-jungle.js` sets `met = true` and returns early (she is more than 4.5 away) while `hid` stays `true`. His notes are heard and seen, he himself never. Likely: `hid = false` there too. (1)
+- **Barn: she disappears into the side walls.** West she stops at x 7.3, the wall stands at 7.6: she is gone behind it. East she stops at 22.4, in the wall, half visible. Stop her about 0.4 inside. Back wall, hanging paper and cutter hold. (3)
+- **Barn: she walks out of the picture at the front.** The shot `werkplaats` hardly follows her (`fx` 0.35, `fz` 0.3): at (14, 22.4) she is under the lower edge, at (23.4, 21) past the right one, and she can go on to z 26.4. Follow her more there, or end the floor at about z 21. (3)
+- **Parade: walking along is not noticed.** She walks more than twice as fast as they march, so to stay with them she has to stop again and again, and `along` runs back each time she stands: kept close to them for ten seconds it never got above 0.2, and 1.2 is needed for the hopping and the confetti. Count it as walking along when she has stayed near one of them for some two seconds and has moved about a step in that time. (2)
+
+## Can wait
+
+- When nobody taps, the first parcel opens by itself after 22 seconds and the second only 10 seconds later. Give the second as long as the first, or a child who is still looking misses unwrapping it. (2)
+- When the elephant fetches popcorn he stands behind the cart, almost hidden. (2)
+
+## Leave as it is
+
+The lonely jungle and the leaves opening onto the doors; everybody round the parcels; the hug; the ribbon through the garden to the boat; the ride with castle and star; the whale, mama over the edge, the feather. The way from the garden back to the street takes two taps and the bridge shows where it is.
+
+## Not checked
+
+A real phone, the sounds, the rowing to the forest and the walk to the witch's hut.
