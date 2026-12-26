@@ -96,21 +96,26 @@ export default async function (t) {
     await t.sleep(1500);
     await shot('5-stars');
     console.log('     ', JSON.stringify(await toy()));
-    if (process.env.LAZY)
-      for (let i = 0; i < 12 && !(await toy()).ready; i++) {
-        await touch(i % 2 ? 16 : 13, 0, 14 + (i % 3));
-        await t.sleep(1600);
-      }
-    else {
+    for (let i = 0; i < 14 && !(await toy()).ready; i++) {
+      await touch(i % 2 ? 16.4 : 13, 0, 14 + (i % 3));
+      await t.sleep(1300);
+    }
+    ok((await toy()).starred >= 5, 'five stars and more on the sheet');
+    ok(await until(async () => (await toy()).ready, 6), 'the edge curls up');
+    if (!process.env.LAZY) {
       const q = await toy();
       await touch(q.horse[0], 1, q.horse[1]);
       ok(await until(async () => !(await toy()).riding, 3), 'off the horse');
+      await t.sleep(500);
+      // over the curled edge and back: still hers to play on
       await walk([
-        [13, 14.2],
-        [16.6, 16.4]
+        [16.4, 15.4],
+        [19.3, 15.4],
+        [16.4, 15.4]
       ]);
+      const now = await toy();
+      ok(!now.film && (await step()) === 'asked', 'walking over the edge does not roll it up');
     }
-    ok(await until(async () => (await toy()).ready, 20), 'the edge curls up');
     await t.sleep(1000);
     await shot('6-curl');
     const r = await toy();

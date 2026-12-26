@@ -2,8 +2,10 @@
 //   the paint      three tins have fallen over, and their paint runs right across the way in: she cannot miss it
 //   her prints     wet shoes leave prints on the boards, on the big white sheet, and later out on the square. Each foot has its own colour: the last two
 //                  she stepped in
-//   the horse      a tap: she rides it, and every hop stamps a star where it lands, each in another colour (straight out of the paint: a few in that one). A finger steers; a tap on it and she is off
-//   the sheet      with enough on it its far edge curls up and rocks. A tap on it, or walking into it: she pushes, and it rolls up
+//   the horse      a pogo stick. It stands at the sheet's near corner, in the picture from the first step on, and hops from one foot of ground to the next
+//                  and back, a star under it each time: that is what it does. A tap: she rides it, and every hop stamps a star where it lands, each in another colour (straight out of the paint: a few in that one). A finger steers; a tap on it and she is off
+//   the sheet      with five of its stars on it (or after a minute of printing without them) its far edge curls up and rocks. A tap on that: she pushes, and it
+//                  rolls up. Walking or hopping over it does nothing: whoever is still playing is left to play
 //   the big roll   a tap: she pushes it to the stage door, where it gets stuck, twice. The potion comes out of her pocket by itself
 //   the potion     a tap, a drop, a pop, and the roll is a size smaller; after three it hops into her arms
 // How things stand follows from fair.at() (the plan, "The seam"): `sync` puts everything right after a reload or a jump.
@@ -94,7 +96,10 @@ const HORSE = {
     g.restore();
   }
 };
-const SADDLE = 0.82; // how high she sits on it
+const SADDLE = 0.82, // how high she sits on it
+  HOME = [13.5, 18.5], // where it stands: at the near corner of the sheet, on her way in
+  BESIDE = [14.6, 18.35], // and where it hops to and back
+  STARRY = 5; // so many stars on the sheet, and it is ready to be rolled up
 
 export function workshop(S, fair) {
   const { girl, sfx, root } = S,
@@ -124,7 +129,7 @@ export function workshop(S, fair) {
 
   /* ---------------- the sheet on the floor ---------------- */
   const sheet = new THREE.Group();
-  sheet.userData.live = sheet.userData.walkIn = sheet.userData.tapWhenVisible = true;
+  sheet.userData.live = sheet.userData.walkIn = true;
   sheet.position.x = X0;
   sheet.add(
     slab(
@@ -247,7 +252,8 @@ export function workshop(S, fair) {
     fair.prints([...saved(), [+((x - X0) / WIDE).toFixed(3), +((z - Z0) / DEEP).toFixed(3), +a.toFixed(2), kind, col]]);
     kept = saved();
     paint();
-    made += kind === 2 ? 2 : 1;
+    made++;
+    if (kind === 2) starred++;
   };
 
   /* ---------------- the roll: the sheet's far edge, curled up a little, a lot, or altogether ---------------- */
@@ -339,6 +345,7 @@ export function workshop(S, fair) {
     side = 1,
     was = null,
     made = 0,
+    starred = 0,
     played = 0,
     dips = 0;
   const dip = (p, x, z, v = 1) => {
@@ -371,8 +378,9 @@ export function workshop(S, fair) {
   let ride = null, // { ph, t, from, air, go }
     ridden = 0,
     stamps = 0,
-    call = 3,
-    home = null;
+    call = 1.5,
+    calls = 0,
+    home = null; // { t, from, to, n: so many hops, star }: it goes somewhere by itself
   const HOP = 0.52,
     HIGH = 0.55;
   const stamp = () => {
@@ -445,7 +453,6 @@ export function workshop(S, fair) {
       ride.air = -1;
       ride.rest = 0;
       stamp();
-      if (ready() && horse.x - ox > edge() - 0.35 && inZ(horse.z - oz)) rollUp();
     }
   };
   const getOff = () => {
@@ -480,17 +487,19 @@ export function workshop(S, fair) {
   let then = null;
   horse.onTap = () => {
     ridden++;
-    if (S.playing() || fair.at() === 'small' || home) {
+    if (S.playing() || fair.at() === 'small') {
       horse.hopV = 2.4;
       sfx.neigh();
       return;
     }
-    const s = girl.x < horse.x ? -1 : 1;
+    const [hx, hz] = home ? home.to : [horse.x, horse.z],
+      s = girl.x < hx ? -1 : 1;
     S.walkThen(
-      horse.x + s * 0.6,
-      horse.z + 0.15,
+      hx + s * 0.6,
+      hz + 0.15,
       () => {
         if (S.playing()) return;
+        if (home) landed();
         ride = { ph: 'up', t: 0, from: [girl.x, girl.z], air: -1, col: null, n: 0 };
         girl.view = 'side';
         S.play(riding);
@@ -499,23 +508,32 @@ export function workshop(S, fair) {
       1
     );
   };
-  // (left standing on the sheet, it hops off by itself before the roll comes)
-  const clearHorse = () => {
-    const x = horse.x - ox,
-      z = horse.z - oz;
-    if (x > X1 + 1.6 || z < Z0 - 0.6 || z > Z1 + 1) return;
-    home = { t: 0, from: [horse.x, horse.z], to: [horse.x, oz + (z > SZ ? Z1 + 1.8 : Z0 - 1.2)] };
+  const goTo = ([x, z], star) => {
+    const from = [horse.x, horse.z],
+      to = [ox + x, oz + z],
+      d = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    if (d < 0.05) return;
+    if (Math.abs(to[0] - from[0]) > 0.3) horse.face = to[0] < from[0] ? -1 : 1;
+    home = { t: 0, from, to, n: Math.max(1, Math.round(d / 1.3)), star };
   };
+  const landed = () => {
+    [horse.x, horse.z] = home.to;
+    horse.lift = 0;
+    // (one star at each end: more on top of them is a smudge)
+    if (home.star && calls < 3) loose[2].add(horse.x - ox, horse.z - oz, calls * 0.4, STARS[calls % STARS.length]);
+    home = null;
+  };
+  // (wherever she left it, it hops back to its corner by itself before the roll comes)
+  const clearHorse = () => goTo(HOME);
 
   /* ---------------- rolling it up ---------------- */
   const inside = (o, g) => {
     for (; o; o = o.parent) if (o === g) return true;
     return false;
   };
-  const inZ = z => z > Z0 - 0.2 && z < Z1 + 0.2;
   let film = null, // { ph, t }: what she does with the roll
     curled = 0; // how long the edge has been up
-  const enough = () => made >= 26 || (made >= 14 && played > 10),
+  const enough = () => starred >= STARRY || (made >= 4 && played > 60),
     ready = () => fair.at() === 'asked' && curled > 0.8 && !film;
   const phase = ph => {
     film.ph = ph;
@@ -745,8 +763,6 @@ export function workshop(S, fair) {
   };
   const tapRoll = () => (fair.at() === 'asked' ? rollUp() : fair.at() === 'paper' ? toDoor() : 'on');
   S.tap(roll, tapRoll, 'rol');
-  // (the sheet is floor to walk on. Only when its edge has been up a while does a tap anywhere on it roll it up)
-  S.tap(sheet, () => (ready() && curled > 14 ? rollUp() : 'on'), 'vel');
 
   // the row of fronts stands before the lens on both sides of the stage door: a tap on it is for what lies behind, so through the door
   S.groundTap(x => {
@@ -768,10 +784,12 @@ export function workshop(S, fair) {
     if (ride || film) S.stopPlay();
     seen = fair.at();
     film = ride = home = then = null;
-    horse.x = ox + SPOTS.horse[0];
-    horse.z = oz + SPOTS.horse[1];
+    horse.x = ox + HOME[0];
+    horse.z = oz + HOME[1];
     horse.lift = 0;
-    horse.face = -1;
+    horse.face = 1;
+    call = 1.5;
+    calls = 0;
     curl = curled = played = squash = near = 0;
     size = 1;
     rx = X0;
@@ -781,6 +799,7 @@ export function workshop(S, fair) {
     for (const l of loose) l?.clear();
     relay();
     made = kept.length;
+    starred = kept.filter(p => p[3] === 2).length;
   };
 
   return {
@@ -821,19 +840,18 @@ export function workshop(S, fair) {
       /* the edge of the sheet */
       sheet.visible = !fair.past('paper');
       if (at === 'asked') {
-        if (inShop && (made || ride)) played += dt;
+        if (inShop && (made || ride) && !film) played += dt;
         if (film?.ph !== 'rollup') {
           if (enough() && (curled || !S.playing() || ride)) {
             const was0 = curled;
             curled += dt;
             if (!was0) sfx.page();
             // (it rolls in a little, flops back, and further every time)
-            const top = Math.min(1.1, 0.5 + curled * 0.03);
+            const top = Math.min(1.9, 0.55 + curled * 0.03);
             flop = 0.55 + 0.45 * Math.sin(curled * 2.2);
             const k = top * flop * Math.min(1, curled / 0.8);
             turnBy(k - curl, thick(k));
             curl = k;
-            if (inShop && !S.playing() && curled > 2 && girl.walking && Math.abs(x - edge()) < 0.4 && inZ(z)) rollUp();
           } else curl = 0;
           layRoll(edge(), SZ, 0, thick(curl));
         }
@@ -854,7 +872,7 @@ export function workshop(S, fair) {
           if (rock) spin.rotation.z = rock / BIG;
         }
       }
-      const held = at === 'small' && here;
+      const held = at === 'small' && here && !fair.parts.rollTaken;
       if (held) {
         if (!S.playing()) girl.poseName = 'hold';
         carry(1);
@@ -864,18 +882,16 @@ export function workshop(S, fair) {
 
       /* the horse */
       if (home) {
-        home.t += dt / 0.9;
+        home.t += dt / (0.5 * home.n);
         const k = Math.min(1, home.t);
         horse.x = lerp(home.from[0], home.to[0], k);
         horse.z = lerp(home.from[1], home.to[1], k);
-        horse.lift = Math.abs(Math.sin(k * Math.PI * 2)) * 0.5;
-        if (k >= 1) {
-          home = null;
-          horse.lift = 0;
-        }
+        horse.lift = Math.abs(Math.sin(k * Math.PI * home.n)) * 0.55;
+        if (k >= 1) landed();
       } else if (inShop && at === 'asked' && !ridden && !S.playing() && (call -= dt) < 0) {
-        call = 5;
-        horse.hopV = 2.8;
+        // (it shows what it does: a hop aside, a star; and back, a star. Then a rest)
+        call = ++calls % 2 ? 0.35 : 2.6;
+        goTo(calls % 2 ? BESIDE : HOME, true);
         sfx.boing();
       }
     },
@@ -884,6 +900,8 @@ export function workshop(S, fair) {
         state: () => ({
           prints: fair.prints().length,
           made,
+          starred,
+          played: Math.round(played),
           dips,
           stamps,
           wet: wet?.cols || null,
