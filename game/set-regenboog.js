@@ -368,7 +368,8 @@ export default {
           fz: 0.55,
           lag: 0.7,
           span: 17,
-          tall: 9,
+          // (upright wide enough for both gates to show at its sides)
+          tall: 11,
           rise: 0.25,
           riseTall: 0.32,
           ly: 2.9,

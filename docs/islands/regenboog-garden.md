@@ -81,7 +81,7 @@ Something to come back to: she runs in, and every time something else happens. N
 The hedge runs (-36.2, 22.8), (-35.7, 20.7), (-34.3, 19.4), (-28.2, 19.4), 0.72 high; the elephant stands at x -33, the giraffe at -30.55, the snail at -28.9. While she is behind it it sinks away, unless the elephant is busy.
 All balls are one drawing; a ball that lies still costs nothing until something touches it.
 
-**Not tried:** a phone, the sound.
+**Not tried:** a real phone, the sound.
 
 ## The teacups
 
@@ -123,4 +123,4 @@ and mama, the fireworks, a breath, the drop. After the splash the fireworks wait
 **Where the star shows:** the garden's own pictures look down, so the star is in none of them. It has a picture of its own, once, past the bridge (`glimpse` in `fair-station.js`), and one at the end of the
 unwrapping. Both look up from low, so that behind the star there is only sky.
 
-**Not tried:** a phone, the sound, how smoothly it runs with all planting.
+**Not tried:** a real phone, the sound. A pretend one: the end of `regenboog-fair-playtest.md`.

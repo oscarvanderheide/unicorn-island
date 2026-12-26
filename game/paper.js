@@ -424,6 +424,8 @@ const world = { ms: 0 };
                      rock or sea is behind it (the meadow's gorge, eastcam.js)
      fov             how wide its lens is, up and down, in degrees (0: the usual one): wide and close by, what stands behind
                      her towers over her
+     up              (a toy's or film's shot) what is different on a phone held upright: with dist and fov the picture there is
+                     only a quarter as wide as lying down
      glide           how fast it goes there (1.7 as usual) */
 const SHOT_KEYS = [
   'ax',
@@ -2427,10 +2429,15 @@ const zus = fig('zus', girl.kid === 'anna' ? 'fenna' : 'anna');
 zus.g.visible = false;
 tapTarget(
   zus.g,
-  () => {
+  hit => {
     if (!zus.out || offerGift(zus)) return;
-    if (zus.onTap) zus.onTap();
-    else floss(zus);
+    if (zus.onTap) return void zus.onTap();
+    floss(zus);
+    // (low on her, and the ground under the finger is a way off: the tap was for that ground as well, or it could not be walked to)
+    if (!hit || playing || hit.point.y - (zus.y || 0) > zus.H * 0.5) return;
+    const { origin, direction } = ray.ray,
+      k = ((girl.y || 0) - origin.y) / direction.y;
+    if (Math.hypot(origin.x + direction.x * k - girl.x, origin.z + direction.z * k - girl.z) > 1.6) return 'on';
   },
   baseTaps,
   baseSpots
@@ -8784,7 +8791,11 @@ let last = performance.now(),
   time = 0,
   wacc = 0,
   still = false; // still: the clock of the stop motion stands (for comparing screenshots)
-const wakeBox = new THREE.Box3();
+const wakeBox = new THREE.Box3(),
+  HERE = new THREE.Vector3();
+// how many pictures have been drawn, and up to which one every island is worked out in each (drawStage)
+let drawn = 0,
+  allAwake = 0;
 // (the island seen from above, for __p.map; null in the game)
 let mapCam = null,
   testSpeed = 1,
@@ -9656,7 +9667,7 @@ function frame(now) {
     if (reveal && (reveal.t += dt) > REVEAL.hold + REVEAL.glide) reveal = null;
     const want =
         playing && playing.shot
-          ? { ...base, ...playing.shot }
+          ? { ...base, ...playing.shot, ...(portrait && playing.shot.up) }
           : FLY
             ? { ...base, ...FLY }
             : reveal
@@ -9784,6 +9795,7 @@ function frame(now) {
       new THREE.Vector3(lookX, (girl.y + (playing ? 0 : girl.highUp || 0)) * cam.fy + 0.5 + cam.ly, lookZ),
       camCut ? 1 : Math.min(1, dt * (want.glide ? 4 : 2))
     );
+    if (camCut) allAwake = drawn + 3;
     camCut = false;
     camPos.set(
       cam.ax + (camLook.x - cam.ax) * cam.lag + Math.sin(cam.yaw) * camDist,
@@ -9877,7 +9889,9 @@ function drawStage() {
     eye.updateMatrixWorld();
     viewM.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
     view.setFromProjectionMatrix(viewM);
-    for (const s of sets) {
+    if (playing || mapCam) allAwake = drawn + 3;
+    drawn++;
+    for (const [i, s] of sets.entries()) {
       const inView = view.intersectsBox(s.box3);
       // (a toy with `alone: true`, the ride up to the star: no other island in the picture. Each goes and comes back while the camera
       // looks another way, so nobody sees it happen; when the toy is over they are all there again at once)
@@ -9893,7 +9907,11 @@ function drawStage() {
       }
       // a set far from the picture keeps the places its pieces had (its glued sheets and the hidden pieces under them
       // were a fifth of every frame); it wakes a stretch before it comes into view, so nothing on it is ever seen out of place
-      s.root.matrixWorldAutoUpdate = s.root.visible || view.intersectsBox(wakeBox.copy(s.box3).expandByScalar(10));
+      // (and one in the picture that she is far from is worked out every third time, each in its turn: standing among the balls of the
+      // fair six islands are in view, and what moves over there is small. Not in a film or a toy, nor right after a cut)
+      const far = s !== set && drawn > allAwake && s.box3.distanceToPoint(HERE.set(girl.x, 0, girl.z)) > 20;
+      s.root.matrixWorldAutoUpdate =
+        (s.root.visible || view.intersectsBox(wakeBox.copy(s.box3).expandByScalar(10))) && (!far || (drawn + i) % 3 === 0);
       // (a sunk island's figures are hidden by their inner group, so each keeps its own `visible`: risen, a thought
       // bubble that was not showing stays hidden, instead of standing at the world's middle, the village fountain)
       if (s.sunk || s.wasSunk) {

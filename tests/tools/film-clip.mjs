@@ -2,7 +2,9 @@
 // (one a second). Judge the pacing of a film with this, never in a test at three times the speed.
 //   ONLY=meet SPEED=1 node cdp.mjs tests/tools/film-clip.mjs      -> tests/tmp/film-meet.webm; then, on the Mac:
 //   sh tests/tools/film-sheet.sh meet                              -> tmp-shots/film-meet.mp4 and tmp-shots/film-meet.png
-// ONLY: land, meet, leaves, bell, squeeze, ask, give, hug, cliff, whale (several with commas; each begins at a point of the story book)
+// Every sound that starts meanwhile is written down with its moment (film-<name>.json): node tests/tools/film-sounds.mjs meet lays them out, each
+// with the picture as it was just then. That shows whether a sound comes at the right moment, not how it sounds.
+// ONLY: land, meet, leaves, bell, squeeze, ask, give, hug, ride, cliff, whale (several with commas; each begins at a point of the story book)
 const [OX, OZ] = [155.05, 53.53];
 export default async function (t) {
   const fs = await import('node:fs');
@@ -67,6 +69,15 @@ export default async function (t) {
         window.__bits = [];
         r.ondataavailable = e => __bits.push(e.data);
         r.start(500);
+        window.__snd = [];
+        window.__snd0 = performance.now();
+        const x = __p.dbg.sfx;
+        for (const n of Object.keys(x)) {
+          const was = x[n];
+          if (typeof was !== 'function' || was.__logs) continue;
+          x[n] = (...a) => (__snd.push([+((performance.now() - __snd0) / 1000).toFixed(2), n, ...a.filter(v => typeof v !== 'object').map(v => (typeof v === 'number' ? +v.toFixed(2) : v))]), was.apply(x, a));
+          x[n].__logs = true;
+        }
         return c.width + ' x ' + c.height;
       })()`),
     save = async name => {
@@ -75,6 +86,7 @@ export default async function (t) {
         __rec.stop();
       })`);
       fs.writeFileSync(`tests/tmp/film-${name}.webm`, Buffer.from(b64, 'base64'));
+      fs.writeFileSync(`tests/tmp/film-${name}.json`, JSON.stringify(await js('__snd')));
       console.log(`ok   film-${name}.webm`, Math.round((b64.length * 0.75) / 1024), 'KB');
     },
     // (from here to when the film is over, and what comes right after it)
@@ -179,6 +191,25 @@ export default async function (t) {
       await rest(1500);
       await tap(-2.1, 0.6, 20.1);
       await whole('hug', async () => (await toy('fee')).film === 'samen', 3);
+    },
+    // (the whole ride on the rails, pushed as a child would, to the splash)
+    async ride() {
+      await story('The fair: the boat on its rails');
+      await rest(6000);
+      await free();
+      await rest(2000);
+      await start();
+      await tap(-46, 0.9, 14.3);
+      const ph = async () => (await toy('achtbaan')).ph;
+      await until(async () => (await ph()) === 'swing', 90);
+      for (let i = 0; i < 60 && (await ph()) === 'swing'; i++) {
+        if ((await toy('achtbaan')).v > 0) await t.click(375, 156);
+        await rest(700);
+      }
+      await until(async () => (await toy('kermis')).step === 'done', 40);
+      await free();
+      await rest(1500);
+      await save('ride');
     },
     // (the foot of the cliff and the pile that falls; then the whale, mama and the feather)
     async cliff() {

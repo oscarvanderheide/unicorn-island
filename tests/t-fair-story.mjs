@@ -1,6 +1,7 @@
 // The fair's whole story by a finger on the ground and on the things, from the jungle to the boat at the jetty (docs/islands/regenboog-fair-plan.md).
 //   node cdp.mjs tests/t-fair-story.mjs                 FROM=ribbon begins at that step (story book), FROM=blast in the boat at the beach; TO=party stops there;
 //                                                       PAPER=3 takes another paper on the way; EYES=1 watches the looks up at the star
+//                                                       UP=1 a phone upright; FINGER=1 real touches instead of the mouse, each slipping a little
 const NAMES = {
     jungle: 'The fair: alone in the jungle',
     square: 'The fair: through the tiny door, all white',
@@ -13,16 +14,20 @@ const NAMES = {
     done: 'The fair: the star is hers, the sea is open'
   },
   STEPS = Object.keys(NAMES),
-  W = 750,
-  H = 313;
+  UP = !!process.env.UP,
+  [W, H] = UP ? [390, 664] : [750, 313];
 export default async function (t) {
+  if (process.env.FINGER) {
+    const f = await (await import('./tools/finger.mjs')).finger(t, { slip: 5 });
+    t.click = f.tap;
+  }
   const fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
   let bad = 0,
     O;
   const ok = (c, m) => (c || bad++, console.log((c ? 'ok   ' : 'FAIL ') + m), !!c),
     js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
-    shot = n => t.shot(`tmp-shots/story-${n}.png`),
+    shot = n => t.shot(`tmp-shots/story-${UP ? 'up-' : ''}${n}.png`),
     ready = async () => {
       for (let i = 0; i < 50 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
       await t.sleep(2500);
@@ -58,7 +63,7 @@ export default async function (t) {
             s;
           for (; k > 0.15; k -= 0.15) {
             s = await screen(px + (x - px) * k, 0, pz + (z - pz) * k);
-            if (s && s[0] > 30 && s[0] < W - 90 && s[1] > 30 && s[1] < H - 25) break;
+            if (s && s[0] > 30 && s[0] < W - (UP ? 60 : 90) && s[1] > 30 && s[1] < H - 25) break;
           }
           if (!s) break;
           if (n > 2) console.log('       again, at', px.toFixed(1), pz.toFixed(1), 'to', x, z, 'on', await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`), 'busy', (await js('__p.info()')).playing);
@@ -154,7 +159,8 @@ export default async function (t) {
       ok(await until(async () => (await leaves()).open, 12), 'the leaves are apart');
       await free();
       await reopen();
-      await walk([[-4.2, 29.6]]);
+      // (upright what lies right behind her is under her on the picture: a tap there is for her)
+      await walk([[-4.2, UP ? 31 : 29.6]]);
       await t.sleep(1500);
       await shot('doors');
       await touch(-5.88, 1.9, 28.9);
@@ -167,7 +173,7 @@ export default async function (t) {
         await t.sleep(+process.env.EVERY);
         await shot('squeeze-' + k);
       }
-      await reach('square', 10);
+      await reach('square', 25);
       await t.sleep(1500);
       await shot('white');
     },
@@ -276,7 +282,10 @@ export default async function (t) {
       })();
       // (once the picture stands still after the film: a tap in the garden's gate, and on through its alley)
       await t.sleep(2500);
-      await touch(-9.4, 0.9, 17.2);
+      // (upright the gate stands just outside the picture: first some steps to the left)
+      if (UP) await walk([[-6.4, 20]]);
+      // (and there the mole's window stands before the left half of the gate)
+      await touch(UP ? -8.9 : -9.4, 0.9, 17.2);
       ok(await until(async () => (await me())[0] < -11.5, 15), 'one tap in the gate, and she is by the bridge');
       await shot('bridge');
       // (along the wide way, on the ribbon)

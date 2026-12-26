@@ -135,7 +135,8 @@ const vinePic = {
 };
 
 /** the jungle's own shot once more, as far as the theatre's (fair-theatre.js), for when that is there */
-const withoutStage = (when, shots) => shots.flatMap(s => (s.name === 'jungle' ? [s, { ...s, name: 'jungle-open', zone: [-32, 27, 4.6, 45], when }] : [s]));
+const withoutStage = (when, shots) =>
+  shots.flatMap(s => (s.name === 'jungle' ? [s, { ...s, name: 'jungle-open', zone: [-32, 27, 4.6, 45], when }] : [s]));
 
 export function doors(S, fair) {
   const { girl, sfx, root } = S,
@@ -391,11 +392,35 @@ export function doors(S, fair) {
     fly: 14.0,
     end: 15.2
   };
-  // (a toy's own shot is in the world's measure)
+  // (a toy's own shot is in the world's measure. `up`: on a phone held upright, or the hatch and the little door are cut off at its side)
   const [upX, upZ] = S.at([-2.9, 29.4]),
     [lowX, lowZ] = S.at([-2.5, 28.8]);
-  const HIGH = { ax: upX, az: upZ, fx: 0, fz: 0, dist: 6.6, rise: -0.2, riseTall: -0.12, ly: 2.35, fy: 0, fov: 30 },
-    LOW = { ax: lowX, az: lowZ, fx: 0, fz: 0, dist: 6.0, rise: -0.06, riseTall: 0, ly: 0.75, fy: 0, fov: 30 };
+  const HIGH = {
+      ax: upX,
+      az: upZ,
+      fx: 0,
+      fz: 0,
+      dist: 6.6,
+      rise: -0.2,
+      riseTall: -0.12,
+      ly: 2.35,
+      fy: 0,
+      fov: 30,
+      up: { ax: S.at([T.x, 0])[0], dist: 7, fov: 45, ly: 2.6 }
+    },
+    LOW = {
+      ax: lowX,
+      az: lowZ,
+      fx: 0,
+      fz: 0,
+      dist: 6.0,
+      rise: -0.06,
+      riseTall: 0,
+      ly: 0.75,
+      fy: 0,
+      fov: 30,
+      up: { ax: S.at([T.x - 0.2, 0])[0], dist: 7, fov: 45, ly: 1.1 }
+    };
   const toy = {
     cinema: true,
     shot: undefined,
@@ -516,7 +541,19 @@ export function doors(S, fair) {
   };
   const [inX, inZ] = S.at([T.x - 0.2, 28.8]),
     // (low before the little door, until she is through)
-    CLOSE = { ax: inX, az: inZ, fx: 0, fz: 0, dist: 4.7, rise: -0.03, riseTall: 0, ly: 0.62, fy: 0, fov: 30 },
+    CLOSE = {
+      ax: inX,
+      az: inZ,
+      fx: 0,
+      fz: 0,
+      dist: 4.7,
+      rise: -0.03,
+      riseTall: 0,
+      ly: 0.62,
+      fy: 0,
+      fov: 30,
+      up: { dist: 6, fov: 43, ly: 0.8 }
+    },
     // (and then on her where she sits on the other side: from the door straight to the whole square she fell out of the picture)
     [outX, outZ] = S.at([T.x, 24.6]),
     THERE = {
@@ -645,6 +682,7 @@ export function doors(S, fair) {
 
   // before the doors: a step in, half a step more to get out again
   let near = false;
+  const upright = () => S.camera.aspect < 1;
   const before = () => {
     const x = girl.x - ox,
       z = girl.z - oz,
@@ -749,52 +787,56 @@ export function doors(S, fair) {
       bird?.show(down < 0.5);
     },
     // the two cameras south of the wall
-    shots: withoutStage(() => !before() && fair.parts.jungle.stage(), [
-      {
-        // from the height of her knees, looking up: the doors run out of the top of the picture
-        name: 'deuren',
-        zone: [-8, 27.0, 2, 30.9],
-        pad: 0,
-        when: before,
-        ax: -3.5,
-        az: 29.5,
-        fx: 0.2,
-        fz: 0.2,
-        lag: 0.7,
-        dist: 6.3,
-        fov: 33,
-        span: 9,
-        tall: 9,
-        rise: -0.17,
-        riseTall: -0.1,
-        ly: 1.15,
-        fy: 1,
-        side: 2.6,
-        dof: 0.4,
-        range: 5
-      },
-      {
-        name: 'jungle',
-        zone: [-32, 27, 26, 45],
-        // (not where the doors have their own: that one lies inside this one, and a shot holds on to her. The same for the theatre's)
-        when: () => !before() && !fair.parts.jungle.stage(),
-        ax: -2,
-        az: 34.8,
-        fx: 0.75,
-        fz: 0.5,
-        lag: 0.7,
-        span: 11,
-        tall: 7.5,
-        rise: 0.24,
-        riseTall: 0.36,
-        ly: 0.55,
-        fy: 1,
-        near: -0.5,
-        side: 1.8,
-        dof: 0.5,
-        range: 3.4
-      }
-    ]),
+    shots: withoutStage(
+      () => (!before() || upright()) && fair.parts.jungle.stage(),
+      [
+        {
+          // from the height of her knees, looking up: the doors run out of the top of the picture
+          name: 'deuren',
+          zone: [-8, 27.0, 2, 30.9],
+          pad: 0,
+          // (upright it would show a strip of the doors, without her: there the jungle's own picture has them whole)
+          when: () => before() && !upright(),
+          ax: -3.5,
+          az: 29.5,
+          fx: 0.2,
+          fz: 0.2,
+          lag: 0.7,
+          dist: 6.3,
+          fov: 33,
+          span: 9,
+          tall: 9,
+          rise: -0.17,
+          riseTall: -0.1,
+          ly: 1.15,
+          fy: 1,
+          side: 2.6,
+          dof: 0.4,
+          range: 5
+        },
+        {
+          name: 'jungle',
+          zone: [-32, 27, 26, 45],
+          // (not where the doors have their own: that one lies inside this one, and a shot holds on to her. The same for the theatre's)
+          when: () => (!before() || upright()) && !fair.parts.jungle.stage(),
+          ax: -2,
+          az: 34.8,
+          fx: 0.75,
+          fz: 0.5,
+          lag: 0.7,
+          span: 11,
+          tall: 7.5,
+          rise: 0.24,
+          riseTall: 0.36,
+          ly: 0.55,
+          fy: 1,
+          near: -0.5,
+          side: 1.8,
+          dof: 0.5,
+          range: 3.4
+        }
+      ]
+    ),
     toys: {
       kermisdeuren: {
         state: () => ({

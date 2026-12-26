@@ -185,6 +185,9 @@ export default async function (t) {
     await t.sleep(1200);
     await t.ev(`__p.placeAt(${o[0] - 41.6}, ${o[1] + 10})`);
     await t.sleep(2500);
+    // (past the bridge for the first time: they look up at the star)
+    await until(async () => !(await js('__p.info()')).playing, 40);
+    await t.sleep(2000);
     await shot('c1-colour');
     const touch = async i => {
       const [x, y] = (await cups()).cups[i].at;

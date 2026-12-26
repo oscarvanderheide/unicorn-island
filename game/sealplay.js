@@ -36,11 +36,13 @@ const WHO = ['a', 'b', 'c'],
   WAIT = 9; // (seconds they look out for her once she is out of the water)
 
 export function sealPlay(S, o) {
-  const { girl, sfx } = S,
+  const { girl } = S,
     [rx, rz] = o.rock,
     TOP = o.top,
     ROCK = TOP + 0.3,
     [ox, oz] = o.W([0, 0]),
+    // (they go on playing while she is away: on another island, or far down the beach, she does not hear them)
+    sfx = new Proxy(S.sfx, { get: (all, name) => (S.audible(ox + rx, oz + rz, 24) ? all[name] : () => {}) }),
     hoop = o.W(o.hoop);
   /* ---------------- the rock: two flat layers of grey card ---------------- */
   const oval = (cx, cz, a, b, turn = 0) =>
@@ -276,7 +278,8 @@ export function sealPlay(S, o) {
     // the big one leads: whoever swims with her does it after him
     if (!s.i)
       seals.slice(1).forEach((q, n) => {
-        if (['swim', 'under', 'peek', 'roll', 'float', 'porp', 'dip'].includes(q.mode) && withHer(q)) q.after = 0.45 * (n + 1);
+        if (['swim', 'under', 'peek', 'roll', 'float', 'porp', 'dip'].includes(q.mode) && withHer(q))
+          q.after = 0.45 * (n + 1);
       });
   };
   const trick = s => {
@@ -307,13 +310,15 @@ export function sealPlay(S, o) {
       const back = (o.boards() ? -1.3 : -0.32) - 0.22 * s.i;
       for (const dir of [Math.sign(her[0] - s.x) || 1, -(Math.sign(her[0] - s.x) || 1)]) {
         const a = [her[0] - (dir * d) / 2, her[1] + back];
-        if (deep(...a) && deep(a[0] + dir * d, a[1])) return { a, dir, d, h, g, over: true, how: s.i === 1 ? 'spin' : s.i === 2 ? 'flop' : null };
+        if (deep(...a) && deep(a[0] + dir * d, a[1]))
+          return { a, dir, d, h, g, over: true, how: s.i === 1 ? 'spin' : s.i === 2 ? 'flop' : null };
       }
     }
     for (const dir of [s.f.face, -s.f.face])
       for (const dz of [0, 0.8, -0.8]) {
         const a = [s.x + dir * 0.6, s.z + dz];
-        if (deep(...a) && deep(a[0] + dir * 2.2, a[1])) return { a, dir, d: 2.2, h: h - 0.3, g, how: s.i === 1 ? 'spin' : s.i === 2 ? 'flop' : null };
+        if (deep(...a) && deep(a[0] + dir * 2.2, a[1]))
+          return { a, dir, d: 2.2, h: h - 0.3, g, how: s.i === 1 ? 'spin' : s.i === 2 ? 'flop' : null };
       }
     return null;
   };
@@ -368,7 +373,8 @@ export function sealPlay(S, o) {
   const roam = () => into(...o.W([rx - 3 - 1.8 * Math.random(), rz - 2 + 2.6 * Math.random()]));
   const look = s => facing(s, girl.x - s.x);
   /** come up here */
-  const surface = s => go(s, 'peek', { secs: 1.8 + ((s.i * 7 + Math.floor(clock)) % 3) * 0.5, vx: 0, vz: 0, faced: false });
+  const surface = s =>
+    go(s, 'peek', { secs: 1.8 + ((s.i * 7 + Math.floor(clock)) % 3) * 0.5, vx: 0, vz: 0, faced: false });
 
   const stepSwim = (s, dt, goal) => {
     // at the top of the water, towards its place. Under it goes when that lies behind it, or far off
@@ -382,7 +388,13 @@ export function sealPlay(S, o) {
       const l = M.leap({ d: 1.75, h: s.i === 2 ? 0.26 : 0.32, down: 0.36, g: 7 }),
         dir = Math.sign(dx);
       if (deep(s.x + dir * 1.75, s.z + (dz / Math.abs(dx)) * 1.75))
-        return go(s, 'porp', { path: l, from: [s.x, s.z], dir, slant: Math.max(-0.5, Math.min(0.5, dz / Math.abs(dx))), wet0: false });
+        return go(s, 'porp', {
+          path: l,
+          from: [s.x, s.z],
+          dir,
+          slant: Math.max(-0.5, Math.min(0.5, dz / Math.abs(dx))),
+          wet0: false
+        });
     }
     const k = Math.min(1, dt * 3);
     s.vx += ((d > 0.02 ? (dx / d) * v : 0) - s.vx) * k;
@@ -398,7 +410,12 @@ export function sealPlay(S, o) {
     [
       ['sleep', 5.5],
       ['lie', 0.5],
-      ...Array(4).fill([['itch0', 0.17], ['itch1', 0.17]]).flat(),
+      ...Array(4)
+        .fill([
+          ['itch0', 0.17],
+          ['itch1', 0.17]
+        ])
+        .flat(),
       ['itch0', 0.6],
       ['lie', 1.2],
       ['bark', 0.8],
@@ -463,7 +480,8 @@ export function sealPlay(S, o) {
           sfx.thud();
         }
         // (over the edge as it comes down on its chest: two goes and it is there)
-        if (w.f === F.flop && (w.n > 0 || (s.x - e) * s.side > -0.25)) go(s, 'slide', { from: [s.x, s.z], thump: null, wet0: false });
+        if (w.f === F.flop && (w.n > 0 || (s.x - e) * s.side > -0.25))
+          go(s, 'slide', { from: [s.x, s.z], thump: null, wet0: false });
       }
     } else if (s.mode === 'slide') {
       const m = M.slide(s.t, s.lies);
@@ -571,7 +589,15 @@ export function sealPlay(S, o) {
         else if (dart(s, p.a, 5.4, dt) || s.t > 2.2) {
           const path = M.leap({ d: p.d, h: p.h, g: p.g });
           f.face = p.dir;
-          go(s, 'leap', { path, plan: p, from: [s.x, s.z], flip: null, up: false, down: false, slip: [p.a[0] - s.x, p.a[1] - s.z] });
+          go(s, 'leap', {
+            path,
+            plan: p,
+            from: [s.x, s.z],
+            flip: null,
+            up: false,
+            down: false,
+            slip: [p.a[0] - s.x, p.a[1] - s.z]
+          });
           s.leaps++;
         }
       }
@@ -706,7 +732,12 @@ export function sealPlay(S, o) {
       // time to go home, one after the other
       const late = clock - lastTap > STAY;
       seals.forEach((s, i) => {
-        if (withHer(s) && !s.wander && ['swim', 'under', 'peek', 'float'].includes(s.mode) && ((met && outFor > WAIT + i * 1.2) || (late && clock - lastTap > STAY + i * 3)))
+        if (
+          withHer(s) &&
+          !s.wander &&
+          ['swim', 'under', 'peek', 'float'].includes(s.mode) &&
+          ((met && outFor > WAIT + i * 1.2) || (late && clock - lastTap > STAY + i * 3))
+        )
           s.wander = -1;
         if (s.wander > 0 && (s.wander -= dt) <= 0) s.wander = -1;
         if (s.wander === -1 && ['swim', 'float'].includes(s.mode)) go(s, 'dip');

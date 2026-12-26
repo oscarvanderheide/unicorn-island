@@ -68,7 +68,11 @@ export function keepers(S, fair, { rope, pop, guest }) {
       const k = Math.min(1, b.t),
         q = b.to();
       b.m.visible = k < 1;
-      b.m.position.set(b.from[0] + (q[0] - b.from[0]) * k - ox, b.from[1] + (q[1] - b.from[1]) * k + b.arc * k * (1 - k), b.from[2] + (q[2] - b.from[2]) * k - oz + 0.06);
+      b.m.position.set(
+        b.from[0] + (q[0] - b.from[0]) * k - ox,
+        b.from[1] + (q[1] - b.from[1]) * k + b.arc * k * (1 - k),
+        b.from[2] + (q[2] - b.from[2]) * k - oz + 0.06
+      );
       b.m.rotation.z = -k * 6;
       if (k < 1) continue;
       b.t = -1;
@@ -257,6 +261,8 @@ export function keepers(S, fair, { rope, pop, guest }) {
   root.add(string);
   [m.x, m.z] = S.at(out(0.86, 0.22));
   m.floatY = m.y = SILL;
+  // (its window is right beside the garden's gate: a finger just past it means the gate)
+  m.reach = 0.02;
   m.face = 1;
   let calls = 0,
     wish = 14,
@@ -291,7 +297,8 @@ export function keepers(S, fair, { rope, pop, guest }) {
     bt += dt;
     const at = s => was < s && bt >= s,
       low = 0.95,
-      k = bt < 0.8 ? 0 : bt < DOWN + 0.8 ? (bt - 0.8) / DOWN : bt < FILL ? 1 : 1 - Math.min(1, (bt - FILL) / (UP - FILL)),
+      k =
+        bt < 0.8 ? 0 : bt < DOWN + 0.8 ? (bt - 0.8) / DOWN : bt < FILL ? 1 : 1 - Math.min(1, (bt - FILL) / (UP - FILL)),
       y = SILL + 0.1 + (low - SILL - 0.1) * k,
       full = bt > FILL - 0.5;
     if (at(0.3) && near(m)) sfx.squeak();
@@ -299,7 +306,14 @@ export function keepers(S, fair, { rope, pop, guest }) {
       // (the panda has seen it)
       show(p, 3);
       if (near(p)) sfx.pop();
-      for (let i = 0; i < 4; i++) toss(pan, () => [drop[0], y + 0.25, drop[1]], i * 0.12, () => near(p) && sfx.tick(), 6);
+      for (let i = 0; i < 4; i++)
+        toss(
+          pan,
+          () => [drop[0], y + 0.25, drop[1]],
+          i * 0.12,
+          () => near(p) && sfx.tick(),
+          6
+        );
     }
     basket[0].visible = k > 0 && !full;
     basket[1].visible = k > 0 && full;
@@ -425,7 +439,11 @@ export function keepers(S, fair, { rope, pop, guest }) {
     PANDA_AT = [px - 0.45, pz - 2.55],
     LION_AT = [px + 3.15, pz - 0.95],
     // (out by the doors, behind the camera)
-    LION_OUT = [-2.4, 26.8],
+    // (through the doors, and then home through the jungle: on a phone held upright a good stretch before the doors is in the picture)
+    LION_OUT = [
+      [-2.8, 31],
+      [-10.5, 36.4]
+    ],
     LION_IN = [2.4, 26.8],
     // how he cheers: [from when, which drawing]
     CHEERS = [
@@ -485,8 +503,8 @@ export function keepers(S, fair, { rope, pop, guest }) {
       f.hopV = 1.6;
     }
     if (bye) {
-      const [x, z] = S.at(LION_OUT);
-      if ((bye.wait -= dt) <= 0 && leap(S, lion, x, z, dt)) bye = null;
+      const [x, z] = S.at(LION_OUT[bye.leg]);
+      if ((bye.wait -= dt) <= 0 && leap(S, lion, x, z, dt) && ++bye.leg === LION_OUT.length) bye = null;
     }
     if (f.frame !== n) f.setFrame(n);
     // the parrot on his head; and when the lion goes he flies ahead, up and away
@@ -496,7 +514,8 @@ export function keepers(S, fair, { rope, pop, guest }) {
       b.floatY = b.y = (f.y || 0) + (f.lift || 0) + (n === 8 || n === 9 ? 1.2 : 1.3);
       b.face = f.face;
       b.lean = f.lean;
-      if (b.frame !== (cheer ? 4 + (Math.floor(cheer[1] / 0.13) % 2) : 0)) b.setFrame(cheer ? 4 + (Math.floor(cheer[1] / 0.13) % 2) : 0);
+      if (b.frame !== (cheer ? 4 + (Math.floor(cheer[1] / 0.13) % 2) : 0))
+        b.setFrame(cheer ? 4 + (Math.floor(cheer[1] / 0.13) % 2) : 0);
       if (bye && bye.wait < 0.4) {
         flown = 0;
         if (near(b)) sfx.flutter();
@@ -540,7 +559,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
         const here = S.where() === 'regenboog' && Math.hypot(p.x - S.at(PANDA_AT)[0], p.z - S.at(PANDA_AT)[1]) < 1;
         tour = here ? { s: { way: [[-3.6, 18.3]] }, i: 0, back: true, t: 0, wait: 3.2 } : null;
         if (!here) [p.x, p.z] = S.at(HOME);
-        if (here) bye = { wait: 1.4 };
+        if (here) bye = { wait: 1.4, leg: 0 };
         else if (lion.f) letGo();
         next = 14;
       }
@@ -566,47 +585,47 @@ export function keepers(S, fair, { rope, pop, guest }) {
     lent = false;
   /** the cart in the parade (fair-parade.js): lent for as long as it marches, and then it rolls home by itself */
   const cart = {
-      f: p,
-      free: () => !tour && !act && !M.on && !party && !lion.f,
-      /** out of the picture for as long as it is lent (fair-square.js lend): no round, no joke; home again afterwards */
-      lend(is) {
-        lent = is;
-        march = false;
-        tour = act = null;
-        M.on = false;
-        // (the basket was down: up again with it)
-        for (const q of [...basket, string]) q.visible = false;
-        m.lean = 0;
+    f: p,
+    free: () => !tour && !act && !M.on && !party && !lion.f,
+    /** out of the picture for as long as it is lent (fair-square.js lend): no round, no joke; home again afterwards */
+    lend(is) {
+      lent = is;
+      march = false;
+      tour = act = null;
+      M.on = false;
+      // (the basket was down: up again with it)
+      for (const q of [...basket, string]) q.visible = false;
+      m.lean = 0;
+      next = 30;
+      [p.x, p.z] = S.at(HOME);
+      p.lean = p.lift = 0;
+      p.face = 1;
+      show(p, 0);
+      p.g.visible = !is;
+    },
+    march(is) {
+      march = is;
+      if (!is) {
+        // (home round the west side or the east side of the middle, whichever it stands at)
+        const [x, z] = [p.x - ox, p.z - oz];
+        tour = { s: { way: z > 18 ? [[x < -3 ? -6.7 : 0.2, 17.2]] : [] }, i: z > 18 ? 0 : -1, back: true, t: 0 };
         next = 30;
-        [p.x, p.z] = S.at(HOME);
-        p.lean = p.lift = 0;
-        p.face = 1;
-        show(p, 0);
-        p.g.visible = !is;
-      },
-      march(is) {
-        march = is;
-        if (!is) {
-          // (home round the west side or the east side of the middle, whichever it stands at)
-          const [x, z] = [p.x - ox, p.z - oz];
-          tour = { s: { way: z > 18 ? [[x < -3 ? -6.7 : 0.2, 17.2]] : [] }, i: z > 18 ? 0 : -1, back: true, t: 0 };
-          next = 30;
-        }
-      },
-      to(x, z, dt) {
-        const d = Math.hypot(x - p.x, z - p.z);
-        if (d < 0.05) return (show(p, 0), true);
-        const v = Math.min(d, 1.9 * dt);
-        if (Math.abs(x - p.x) > 0.2) p.face = Math.sign(x - p.x);
-        p.x += ((x - p.x) / d) * v;
-        p.z += ((z - p.z) / d) * v;
-        roll += v;
-        show(p, 1 + (Math.floor(roll / 0.32) % 2));
-        return false;
-      },
-      pose: n => !act && show(p, 1 + n),
-      pop: () => !act && burst(4, 3.2)
-    };
+      }
+    },
+    to(x, z, dt) {
+      const d = Math.hypot(x - p.x, z - p.z);
+      if (d < 0.05) return (show(p, 0), true);
+      const v = Math.min(d, 1.9 * dt);
+      if (Math.abs(x - p.x) > 0.2) p.face = Math.sign(x - p.x);
+      p.x += ((x - p.x) / d) * v;
+      p.z += ((z - p.z) / d) * v;
+      roll += v;
+      show(p, 1 + (Math.floor(roll / 0.32) % 2));
+      return false;
+    },
+    pose: n => !act && show(p, 1 + n),
+    pop: () => !act && burst(4, 3.2)
+  };
   return {
     hurray,
     cart,
@@ -651,7 +670,18 @@ export function keepers(S, fair, { rope, pop, guest }) {
     },
     figs: { panda: p, luiaard: l, mol: m },
     toys: {
-      popcornkar: { state: () => ({ party, lion: lion.f && [+(lion.f.x - ox).toFixed(1), +(lion.f.z - oz).toFixed(1)], bye: !!bye, at: [+(p.x - ox).toFixed(2), +(p.z - oz).toFixed(2)], tour: tour && { who: tour.s.who, i: tour.i, back: tour.back }, act, next: +next.toFixed(1) }), go: () => (next = 0) },
+      popcornkar: {
+        state: () => ({
+          party,
+          lion: lion.f && [+(lion.f.x - ox).toFixed(1), +(lion.f.z - oz).toFixed(1)],
+          bye: !!bye,
+          at: [+(p.x - ox).toFixed(2), +(p.z - oz).toFixed(2)],
+          tour: tour && { who: tour.s.who, i: tour.i, back: tour.back },
+          act,
+          next: +next.toFixed(1)
+        }),
+        go: () => (next = 0)
+      },
       luiaard: { state: () => ({ u: +u.toFixed(3), act: la, rush, lit: lamps.filter(q => q.on).length }) },
       mol: { state: () => ({ on: !!M.on, t: +bt.toFixed(1), wish: +wish.toFixed(1) }), go: () => (wish = 0) }
     },

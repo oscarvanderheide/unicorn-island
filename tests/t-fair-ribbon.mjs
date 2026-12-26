@@ -46,7 +46,13 @@ export default async function (t) {
     }
     return null;
   };
+  // (on the way they stop and look up at the star: the picture turns back by itself)
+  const free = async () => {
+    for (let k = 0; k < 100 && (await js('__p.info()')).playing; k++) await t.sleep(300);
+    await t.sleep(1500);
+  };
   for (let i = 0; i < 12 && (await wound()) < 0.99; i++) {
+    if ((await js('__p.info()')).playing) await free();
     const before = await wound();
     let what = await seen();
     if (how === 'parcel') {
@@ -71,6 +77,7 @@ export default async function (t) {
   }
   // back again: a tap on the houses' backs or in the gate, and she stands on the street
   if (how === 'foot') {
+    await free();
     await t.ev(`__p.placeAt(${o[0] - 15}, ${o[1] + 17})`);
     await t.sleep(1500);
     for (const [n, x, y, z, from] of [['the posters from the bridge', -11, 1.4, 15.8, [-15, 17]], ['the gate from the alley', -9.6, 1.2, 17.4, [-12.1, 17]], ['a house from the alley', -10.9, 2.6, 20.6, [-12.1, 17]], ['a window from the alley', -10.9, 1.2, 20.9, [-12.1, 17]], ['the front house from the alley', -10.9, 1.6, 22.4, [-12.1, 17]], ['the gate from the street', -9.4, 0.05, 17.2, [-6, 20]], ['the house over the gate', -9.4, 3, 17.4, [-6, 20]]]) {

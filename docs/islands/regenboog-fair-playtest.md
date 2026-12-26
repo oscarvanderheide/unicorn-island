@@ -105,3 +105,25 @@ The lonely jungle and the leaves opening onto the doors; everybody round the par
 ## Not checked
 
 A real phone, the sounds, the rowing to the forest and the walk to the witch's hut.
+
+# On a pretend phone, and what was still open
+
+The whole story, sideways (750 x 313) by mouse and upright (390 x 664) with touches that slip a little: `tests/t-fair-story.mjs` (`UP=1 FINGER=1`). Every place, the glitter jar, several fingers at once, her sister and the pace: `tests/t-fair-phone.mjs`.
+
+| What was wrong | Now |
+| --- | --- |
+| Upright, after the bell, neither she nor the tiny door was in the picture: the story stopped there | the shots at the doors have an `up` of their own (`game/fair-doors.js`), and upright she keeps the jungle's picture before the doors |
+| Upright the gate to the garden stood outside the picture of the street | the picture is wider there |
+| Upright the lion vanished on the lawn before the doors as he went home | he trots on through the doors and through the jungle to his own place |
+| The mole's window took taps meant for the garden's gate right beside it | it answers only where it is drawn |
+| A tap on the ground where her sister stands did nothing but make her sister dance | low on her sister, with that ground a way off, she walks there as well |
+| The seals of the beach were heard on every island: splashes and thuds out of nowhere, also in the films | only near their rock |
+| Among the balls six islands are in view, and all were worked out in every picture | far islands every third picture, not in films or toys (`drawStage` in `game/paper.js`) |
+
+Pictures a second with a processor four times as slow, before and after: village 24, 27; garden 22, 29; standing in the ball pit 16, 20; wading through it 13, 16; street 22, 24. Now and then one picture takes half a second, in the garden and in the pit.
+
+Sounds: `tests/tools/film-clip.mjs` writes down when each one starts, `tests/tools/film-sounds.mjs` puts the picture of that moment beside it. In all eleven films each sound belongs to what is seen.
+
+## Not checked
+
+A real phone, and how fast its graphics chip is: only the processor was slowed down. How anything sounds.
