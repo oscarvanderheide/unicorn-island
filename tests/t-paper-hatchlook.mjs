@@ -1,5 +1,5 @@
 // The hatching up close, as contact sheets taken inside the page (film.mjs): the sun, the egg, the hug, mama's light, the
-// dream and the way down. ONLY=sun|rays|clouds|flyoff|egg|hug|stills|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
+// dream and the way down. ONLY=look|sun|rays|clouds|flyoff|egg|hug|stills|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
 //   ONLY=egg,hug node cdp.mjs tests/t-paper-hatchlook.mjs      sheets: tmp-shots/hl-<part>[-fenna].png
 import { film } from './film.mjs';
 export default async function (t) {
@@ -42,6 +42,43 @@ export default async function (t) {
     await t.ev(`__p.watch('excuse', 3); __p.toyDo('summit', 'seek', 19)`);
     const r = await film(t, { every: 0.7, n: 30, crop: [0, 0, 750, 313], cols: 5, scale: 0.5, info: `__p.toy('summit').t` });
     await r.save(name('light'));
+  }
+  if (has('look')) {
+    // (both turned to the egg, whichever way the one who is played walked last; both girls played)
+    for (const g of ['anna', 'fenna']) {
+      await t.go(`http://127.0.0.1:${port}/game/?test&who=${g}`);
+      ok(await until('!!window.__p', 30), g);
+      await t.ev(`__p.storyPoint('The mountain: the egg up to the nest on the top')`);
+      await t.sleep(4000);
+      const n = (await nest()).nestAt, seen = [];
+      // (really walking: north up to the nest, her back to us)
+      await t.ev(`__p.placeAt(${n[0] - 0.95}, ${n[2] + 0.25})`);
+      await t.sleep(300);
+      await t.ev(`__p.keys(['w'])`); await t.sleep(90); await t.ev(`__p.keys([])`);
+      seen.push('walked north: ' + (await nest()).stand[0]);
+      await t.ev(`__p.tap('nest')`);
+      ok(await until(`__p.toy('nest').inNest`, 8), 'the egg hops in');
+      const turned = async when => {
+        for (const v of ['back', 'front', 'side']) {
+          await t.ev(`__p.face('${v}')`);
+          await t.sleep(150);
+          const [a, z] = (await nest()).stand;
+          ok(a[0] === 'side' && a[1] === 1, `${when}, last look ${v}: she looks at the egg ${a}, her sister ${z}`);
+        }
+      };
+      await turned('the sun');
+      await t.sleep(3000);
+      await t.shot(`tmp-shots/hl-look-${g}-sun.png`);
+      for (let i = 0; i < 12 && (await nest()).taps < 3; i++) { await clickAt(...(await nest()).sunAt); await t.sleep(1000); }
+      ok(await until(`__p.toy('nest').hatching`, 20), 'it hatches');
+      await turned('the hatching');
+      await until(`__p.toy('nest').t >= 9.5`, 30);
+      await t.shot(`tmp-shots/hl-look-${g}-egg.png`);
+      console.log(seen.join(' '), JSON.stringify((await nest()).stand));
+      await until(`__p.toy('nest').t >= 25`, 30);
+      await t.shot(`tmp-shots/hl-look-${g}-hug.png`);
+    }
+    return;
   }
   if (has('flyoff')) {
     // (off the mountain on the unicorn: the castle's clouds turn to the other side)
