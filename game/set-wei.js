@@ -336,7 +336,7 @@ export default {
     // the play lawn (east of the way to the beach): the trampoline and the tumble bar at the back, the bar on its worn patch
     // (tumblebar.js); the football before them; the bales to jump over in front (strawjump.js)
     const BARS = [32.8, 3.3],
-      BARSOIL = blob(BARS[0], BARS[1], 2.0, 1.2, 477, 40, 0.09),
+      BARSOIL = blob(BARS[0], BARS[1], 1.55, 1.05, 477, 40, 0.09),
       // (and the donkey's: it stands at its bale all day)
       DONKEYSOIL = blob(12.5, 5.6, 1.9, 1.0, 479, 40, 0.1);
     const PLAYFIELD = blob(29.4, 6.9, 6.3, 5.4, 471, 48, 0.05);
@@ -1303,7 +1303,7 @@ export default {
         sisterWall: () => walls[3], // (her sister climbs up the last wall for the hatching, and down it after the stars)
         beacon: true,
         // (in the storm the nest is wet and cold: the egg goes in only after the night in the shed, shednight.js)
-        notNow: () => !!stormNight?.dark(),
+        notNow: () => !!stormNight?.early(),
         cold: () => stormNight.atNest(),
         slideAt: [58.15, -14.35], // (beside the slide's mouth, where her sister waits to go down with her)
         after: done => herd.summit.start(done)
@@ -2043,7 +2043,8 @@ export default {
       way: gorgeWay,
       mid: gcz,
       fall: CURTAIN_X,
-      up: [56.2, -6.0]
+      nest: [NEST_AT[0], H_TOPM, NEST_AT[1]],
+      eastPicture: () => eastView.now()
     });
     stable.stays(stormNight.keeps);
     // the waterfall over the gorge's end (gorge.js)
@@ -2550,7 +2551,7 @@ export default {
         ridge: [GATE[0] + 2.0, GATE[1] - 0.1], // (inside the gate: the farm's first view)
         sheep: [31.8, -1.6],
         straw: [JUMP[0] - 1.6, JUMP[1] + 0.9],
-        hill: [BARS[0] - 1.1, BARS[1] + 1.2], // (before the tumble bar)
+        hill: [BARS[0] - 0.4, BARS[1] + 1.4], // (before the tumble bar)
         bakery: [HOUSE[0], HOUSE[1] + 2.0],
         hay: [HAY[0] + 1.3, HAY[1] + 0.5],
         trampoline: [TRAMP[0], TRAMP[1] + 1.7],
@@ -2566,7 +2567,6 @@ export default {
         basin: [60.6, 0.2],
         pool: [62.9, -1.2], // (the tarn's west bank)
         goat: [65.0, -6.9],
-        climb: [56.2, -4.6], // (the foot of the first wall)
         bridge: [58.9, -7.6],
         pillars: [63.4, -11.4],
         top: [58.6, -14.3],

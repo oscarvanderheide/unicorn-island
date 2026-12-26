@@ -8,6 +8,7 @@
 //   (and then one again)
 //   a tap        (on the pile, the hay, the run-up, or her) in the middle of a go: once more after it. On her tummy it hurries the push, head first in the hay it makes her kick
 //   off          a tap anywhere else, or the stick: she goes there, at once when she is on her feet. Nothing to do for a while: she is free
+// Unhurried: she runs a little faster than she walks (2.3), a leap lasts as long as a real one that high, and there is time for the laugh in the hay.
 // The bales that are not in the pile stand beside it, and hop over by themselves; her unicorn hops along.
 // Where a girl's card hangs is `hold` below, and nothing else: the stage works out the same place when it changes her drawing. (Once
 // the two did it each their own way, and sitting on top she was seen at two heights in turn, twelve times a second.)
@@ -25,7 +26,9 @@ const TAU = Math.PI * 2,
   START = -2.3,
   HAY = 1.75,
   STEP = -0.92, // (the stair's lower bale)
-  RUN = 4.5,
+  // (how fast she runs at it, and trots back: at twice her walk it looked like a film played too fast)
+  RUN = 3.2,
+  TROT = 2.7,
   STRAW = ['#e8cf7a', '#d9b95e', '#f0dc94', '#c9a44e'],
   SPARE = [
     [-0.52, 0, -1.6, 0.1],
@@ -104,7 +107,7 @@ export function strawJump(S, x, z, ground, straw, free) {
     used = false; // (she has had her go at this pile: the next one)
   bales.forEach((b, i) => set(b, PILES[0][i]));
   /** a bale goes to a place in one bow */
-  const send = (b, [bx, by, bz, ry], { t = 0, d = 0.42, h = 0.6, r = 0 } = {}) => {
+  const send = (b, [bx, by, bz, ry], { t = 0, d = 0.6, h = 0.6, r = 0 } = {}) => {
     b.hop = { from: [b.x, b.y, b.z, b.ry, b.r], to: [bx, by, bz, ry, r], t: -t, d, h };
   };
   const arrange = n => {
@@ -117,7 +120,7 @@ export function strawJump(S, x, z, ground, straw, free) {
       b.r -= Math.PI * Math.round(b.r / Math.PI);
       if (Math.hypot(b.x - to[0], b.y - to[1], b.z - to[2]) < 0.02) continue;
       send(b, to, { t: late, h: 0.55 + 0.25 * Math.abs(to[1] - b.y) });
-      late += 0.13;
+      late += 0.18;
     }
     if (late && watching > 0) S.uni.hopV = 2.4;
   };
@@ -141,7 +144,7 @@ export function strawJump(S, x, z, ground, straw, free) {
 
   /* ---------------- the hay ---------------- */
   // (straw comes down sooner than a leaf: hanging in the air it hid what came next)
-  const hay = leafPiles(S, [[x + HAY, z, 290, 1.95]], ground, free, { ...straw, fall: 2.4 });
+  const hay = leafPiles(S, [[x + HAY, z, 290, 1.95]], ground, free, { ...straw, fall: 1.9 });
   let tidy = 0;
   const puff = (px, pz, r, share, hard) => {
     hay.burst(0, [x + px, z + pz], r, { share, hard });
@@ -238,6 +241,9 @@ export function strawJump(S, x, z, ground, straw, free) {
       from = [me.f.x - wx, me.f.floatY === undefined ? me.f.y - y : me.f.floatY - y, px, py];
       to(mode);
       me.f.walking = false;
+      // (the bob of her running step goes at once: the stage takes it off only with her next drawing, and she dipped as she went up)
+      me.f.pose.position.y -= me.f.bob || 0;
+      me.f.bob = 0;
     };
     const at = k => [mix(from[0], from[2], k), mix(from[1], from[3], k)];
     /** a point of the leaning pile */
@@ -265,7 +271,7 @@ export function strawJump(S, x, z, ground, straw, free) {
         pz = lane;
       if (mode === 'heen') {
         // at a trot, faster when there is a tap waiting
-        let left = (me.quick ? 6.4 : 5) * dt;
+        let left = (me.quick ? RUN : TROT) * dt;
         while (left > 1e-6 && way.length) {
           const dx = wx + way[0][0] - f.x,
             dz = wz + way[0][1] - f.z,
@@ -293,8 +299,8 @@ export function strawJump(S, x, z, ground, straw, free) {
         f.walking = true;
         f.dirX = f.face = 1;
         f.dirZ = 0;
-        f.x += RUN * dt;
-        f.z += (wz + lane - f.z) * Math.min(1, dt * 9);
+        f.x += mix(1.8, RUN, smooth(t / 0.35)) * dt;
+        f.z += (wz + lane - f.z) * Math.min(1, dt * 6);
         if (f.x < wx + off) return;
         f.x = wx + off;
         f.z = wz + lane;
@@ -307,7 +313,7 @@ export function strawJump(S, x, z, ground, straw, free) {
         me.step(0);
       } else if (mode === 'hup' || mode === 'bok') {
         const hup = mode === 'hup',
-          k = Math.min(1, t / (hup ? 0.56 : 0.68)),
+          k = Math.min(1, t / (hup ? 0.78 : 0.96)),
           [px, py] = at(k);
         hold(
           f,
@@ -324,12 +330,12 @@ export function strawJump(S, x, z, ground, straw, free) {
         }
       } else if (mode === 'hooi') {
         // knees in the hay, and up
-        const k = Math.min(1, t / 0.24);
-        once(0, 0.08, () => sfx.giggle());
+        const k = Math.min(1, t / 0.45);
+        once(0, 0.15, () => sfx.giggle());
         hold(f, 'up', land, -0.16 * Math.sin(k * Math.PI), pz, 0, belly(f));
-        if (t > 0.36) me.out();
+        if (t > 0.85) me.out();
       } else if (mode === 'buik') {
-        const k = Math.min(1, t / 0.5),
+        const k = Math.min(1, t / 0.75),
           [px, py] = at(k);
         hold(f, k < 0.5 ? 'up' : 'trap1', px, py + 0.4 * arc(k), pz, 1.5 * smooth((k - 0.25) / 0.75), belly(f));
         if (k >= 1) {
@@ -339,29 +345,29 @@ export function strawJump(S, x, z, ground, straw, free) {
       } else if (mode === 'ligt') {
         // up on the pile on her tummy: she kicks, and it rocks from one edge to the other
         const p = belly(f),
-          a = 0.055 * Math.min(1, t * 3) * (1 + kick) * Math.sin(t * 9),
+          a = 0.055 * Math.min(1, t * 3) * (1 + kick) * Math.sin(t * 6),
           [cx, cy] = leant(-0.12, 3 * H + 0.17, a);
         tilt(a);
-        hold(f, kicking(t * (kick ? 20 : 14)), cx, cy - p, pz, 1.5 + a, p);
+        hold(f, kicking(t * (kick ? 14 : 9)), cx, cy - p, pz, 1.5 + a, p);
         once(0, 0.15, () => sfx.giggle());
         // (nobody there to push: over it goes by itself)
-        if (t > 1.5) me.topple();
+        if (t > 2.4) me.topple();
       } else if (mode === 'valt') {
         const p = belly(f),
-          a = 0.06 + 5.4 * t * t,
+          a = 0.06 + 2.6 * t * t,
           [cx, cy] = leant(-0.12, 3 * H + 0.17, a);
         tilt(a);
-        hold(f, kicking(t * 20), cx, cy - p, pz, 1.5 + a, p);
+        hold(f, kicking(t * 13), cx, cy - p, pz, 1.5 + a, p);
         if (a >= 0.78) {
           // over: each its own way into the hay, the bales to the back of it
-          send(bales[1], [1.0, 0, -0.5, 0.2], { d: 0.36, h: 0.12, r: -Math.PI });
-          send(bales[2], [1.95, 0, -0.62, -0.25], { d: 0.44, h: 0.2, r: -Math.PI });
+          send(bales[1], [1.0, 0, -0.5, 0.2], { d: 0.52, h: 0.12, r: -Math.PI });
+          send(bales[2], [1.95, 0, -0.62, -0.25], { d: 0.62, h: 0.2, r: -Math.PI });
           jump('rolt', land, 0.1);
           me.lean = 1.5 + a;
           sfx.whoosh();
         }
       } else if (mode === 'rolt') {
-        const k = Math.min(1, t / 0.46),
+        const k = Math.min(1, t / 0.66),
           [px, py] = at(k);
         hold(f, k < 0.12 || k > 0.9 ? 'rol2' : 'rol3', px, py + 0.35 * arc(k), pz, mix(me.lean, TAU, k), belly(f));
         if (k >= 1) {
@@ -371,18 +377,18 @@ export function strawJump(S, x, z, ground, straw, free) {
       } else if (mode === 'zit') {
         // on her bottom in the hay
         once(0, 0.1, () => sfx.giggle());
-        hold(f, 'sit', land, 0.12 + 0.12 * Math.sin(Math.min(1, t / 0.3) * Math.PI), pz);
-        if (t > 0.5) me.out();
+        hold(f, 'sit', land, 0.12 + 0.12 * Math.sin(Math.min(1, t / 0.45) * Math.PI), pz);
+        if (t > 1.1) me.out();
       } else if (mode === 'duwt') {
         // her sister, both hands against the pile, and a good push
         const on = she.mode === 'ligt',
-          q = on && (she.t > 0.6 || (she.hurried() && she.t > 0.3));
+          q = on && (she.t > 1.1 || (she.hurried() && she.t > 0.5));
         if (!q && !n) me.t = 0;
         else once(0, 0, () => sfx.hop());
-        const k = Math.min(1, me.t / 0.2);
+        const k = Math.min(1, me.t / 0.32);
         hold(f, 'duw', mix(-L / 2 - 0.46, -L / 2 - 0.32, smooth(k)), 0, pz, 0.1 + 0.2 * smooth(k));
         if (n && k >= 1 && on) she.topple();
-        if (n && me.t > 0.5) {
+        if (n && me.t > 0.9) {
           jump('hup', land, 0);
           sfx.hop();
         }
@@ -393,7 +399,7 @@ export function strawJump(S, x, z, ground, straw, free) {
         }
       } else if (mode === 'op1' || mode === 'op2') {
         // up the stair
-        const k = Math.min(1, t / 0.27),
+        const k = Math.min(1, t / 0.44),
           [px, py] = at(k);
         hold(f, k < 0.85 ? 'sprong' : 'up', px, py + 0.26 * arc(k), pz, 0.08, belly(f));
         if (k >= 1) {
@@ -403,7 +409,7 @@ export function strawJump(S, x, z, ground, straw, free) {
         }
       } else if (mode === 'zet') {
         // a dip, and off
-        const k = Math.min(1, t / 0.13);
+        const k = Math.min(1, t / 0.24);
         hold(f, 'up', 0, 2 * H - 0.07 * Math.sin(k * Math.PI), pz, 0, belly(f));
         if (k >= 1) {
           jump('salto', land, 0.15 - middleOf(f));
@@ -411,7 +417,7 @@ export function strawJump(S, x, z, ground, straw, free) {
           sfx.whoosh();
         }
       } else if (mode === 'salto') {
-        const k = Math.min(1, t / 0.92),
+        const k = Math.min(1, t / 1.3),
           [px, py] = at(k);
         hold(f, f.poseName, px, py + 1.25 * arc(k), pz, -f.lean, middleOf(f));
         somersault(f, k, DIVE / TAU);
@@ -422,26 +428,26 @@ export function strawJump(S, x, z, ground, straw, free) {
       } else if (mode === 'voeten') {
         // head first in it: only her feet are to be seen
         const m = middleOf(f);
-        once(0, 0.35, () => sfx.giggle());
-        hold(f, kicking(t * (kick ? 20 : 13)), land, 0.15 - m, pz, DIVE + 0.1 * Math.sin(t * 5), m);
+        once(0, 0.4, () => sfx.giggle());
+        hold(f, kicking(t * (kick ? 14 : 9)), land, 0.15 - m, pz, DIVE + 0.1 * Math.sin(t * 4), m);
         // (she waits for her sister, and up they come together)
-        if (other().mode === 'plop' ? t > 0.4 : t > 0.9 && (t > 1.7 || !other().diving())) to('plop');
+        if (other().mode === 'plop' ? t > 0.6 : t > 1.2 && (t > 2.4 || !other().diving())) to('plop');
       } else if (mode === 'plop') {
         const m = middleOf(f);
-        if (t < 0.14) hold(f, 'trap1', land, 0.15 - m - 0.5 * (t / 0.14), pz, DIVE, m);
+        if (t < 0.2) hold(f, 'trap1', land, 0.15 - m - 0.5 * (t / 0.2), pz, DIVE, m);
         else {
-          once(0, 0.14, () => {
+          once(0, 0.2, () => {
             splash(0.8, 0.3, 1.4);
             sfx.giggle();
           });
-          const k = Math.min(1, (t - 0.14) / 0.42);
+          const k = Math.min(1, (t - 0.2) / 0.62);
           hold(f, 'up', land, k < 0.6 ? mix(-1.0, 0.3, Math.sin((k / 0.6) * (Math.PI / 2))) : 0.3 * (1 - ((k - 0.6) / 0.4) ** 2), pz, 0, belly(f));
-          if (t > (side > 0 ? 0.68 : 0.5)) me.out();
+          if (t > (side > 0 ? 1.25 : 1.05)) me.out();
         }
       }
     };
     const other = () => (side > 0 ? her : she);
-    me.diving = () => ['aan', 'op1', 'op2', 'zet', 'salto'].includes(me.mode) || (me.mode === 'voeten' && me.t < 0.5);
+    me.diving = () => ['aan', 'op1', 'op2', 'zet', 'salto'].includes(me.mode) || (me.mode === 'voeten' && me.t < 0.7);
     me.hurried = () => hurry > 0;
     me.topple = () => {
       if (me.mode === 'ligt') to('valt');
@@ -589,7 +595,7 @@ export function strawJump(S, x, z, ground, straw, free) {
         sis.mode = null;
         return;
       }
-      if (run(zs, wx + START - 0.85, wz - 0.2, dt, 5.6)) {
+      if (run(zs, wx + START - 0.85, wz - 0.2, dt, 4)) {
         sis.mode = 'speelt';
         her.mode = 'klaar';
         her.t = 0;
@@ -601,7 +607,7 @@ export function strawJump(S, x, z, ground, straw, free) {
     her.quick = again;
     her.step(dt);
     if (her.mode === 'klaar') {
-      if (due && since > 0.3) {
+      if (due && since > 0.5) {
         due = false;
         her.go(stage);
       } else if (sis.leave) {
@@ -664,7 +670,7 @@ export function strawJump(S, x, z, ground, straw, free) {
       }
       // the hay comes back into its heap while nobody is in it
       if (S.playing() === toy || quiet < 4) {
-        if (she.past() && her.past() && (tidy += dt) > 0.3) {
+        if (she.past() && her.past() && (tidy += dt) > 0.5) {
           tidy = 0;
           if (hay.gather(0, 6, 1.7) > 25) sfx.rustle(0.4);
         }

@@ -128,6 +128,8 @@ export function eastCam(S, o) {
     last = null;
   return {
     state: () => ({ turn, goal, u: at() }),
+    // (its picture of her where she stands now: a film ends in it, so nothing moves when it is over: shednight.js)
+    now: pictureNow,
     step({ dt }) {
       const x = girl.x - OX,
         z = girl.z - OZ,
@@ -168,7 +170,7 @@ export function eastCam(S, o) {
       if (put) S.cut('put down');
     }
   };
-  function look() {
+  function pictureNow() {
     const x = girl.x - OX,
       u = at(),
       e = read(EAST, u, x, -1),
@@ -183,7 +185,7 @@ export function eastCam(S, o) {
       ez = girl.z - OZ + Math.cos(out.yaw) * out.dist;
     const by = clamp((ez - o.mid(ex) - 0.1) / 0.8, 0, 1);
     if (x > AX + 1.5 && ex < AX + 0.8) out.dist *= mix(1, (x - AX - 0.8) / (x - ex), by);
-    S.lens({
+    return {
       ...out,
       riseTall: out.rise,
       fx: 1,
@@ -191,6 +193,9 @@ export function eastCam(S, o) {
       az: OZ + o.mid(x),
       lag: 1,
       glide: off ? 6 : 3
-    });
+    };
+  }
+  function look() {
+    S.lens(pictureNow());
   }
 }

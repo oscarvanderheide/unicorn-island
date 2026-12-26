@@ -583,6 +583,14 @@ export function nest(S, x, y, z, o = {}) {
   const SPOT = [wx - 0.95, wz - 0.3],
     onTop = () => Math.abs((girl.y || 0) - y) < 0.45;
   const egg = () => S.quest.stage === 'ei';
+  // turned to the egg, her face to be seen, whichever way she walked last (her side alone was not enough: who came walking
+  // up to the nest from the south kept showing her back)
+  const toEgg = f => {
+    f.view = 'side';
+    f.face = f.x > wx ? -1 : 1;
+    f.dirX = f.face;
+    f.dirZ = 0;
+  };
   // the camera: close and low by the nest while it hatches
   const watch = {
     cinema: true,
@@ -612,7 +620,7 @@ export function nest(S, x, y, z, o = {}) {
       // should start s.t. we are no longer able to move but the player should manually press the sun a few times")
       if (hatching < 0) {
         girl.walking = false;
-        girl.face = 1;
+        toEgg(girl);
       }
     }
   };
@@ -653,7 +661,7 @@ export function nest(S, x, y, z, o = {}) {
       SPOT[1],
       () => {
         if (!egg() || inNest) return;
-        girl.face = 1;
+        toEgg(girl);
         if (o.notNow?.()) return o.cold();
         inNest = true;
         S.eggInNest([wx, NEST_Y, wz]);
@@ -681,7 +689,7 @@ export function nest(S, x, y, z, o = {}) {
     sunG.userData.wob = 1;
     face(taps);
     giveLight(taps);
-    girl.face = 1;
+    toEgg(girl);
     {
       const zs = S.zus();
       if (zs && zs.out && zs.owner === hugOwner && !climb && !zs.walking) zs.hopV = 1.6;
@@ -737,6 +745,8 @@ export function nest(S, x, y, z, o = {}) {
       sunAt: (v => (sunG.getWorldPosition(v), [v.x, v.y, v.z]))(new THREE.Vector3()),
       nestAt: [wx, NEST_Y, wz],
       taps,
+      // (how the two of them stand: [the view, which way])
+      stand: [girl, S.zus()].map(f => f && [f.view, f.face]),
       hatching: hatching >= 0,
       t: +hatching.toFixed(1),
       looked,
@@ -761,8 +771,7 @@ export function nest(S, x, y, z, o = {}) {
       if (inNest && egg() && !climb) {
         const zs = S.zus();
         if (zs && zs.out && zs.owner === hugOwner && !zs.leave && sisterRun(zs, wx + 1.1, wz + 0.4, dt, 2.6)) {
-          zs.face = -1;
-          zs.view = 'side';
+          toEgg(zs);
         }
       }
       const eve = S.eve(),
@@ -884,7 +893,7 @@ export function nest(S, x, y, z, o = {}) {
         watch.look = [wx, wz + 0.3];
         watch.shot = CLOSE;
         if (S.playing() !== watch) S.play(watch);
-        girl.face = 1;
+        toEgg(girl);
         song = sfx.song ? sfx.song('twinkle', 'musicbox') : null;
         for (const f of flies) {
           f.a = Math.random() * 6.28;
@@ -933,7 +942,7 @@ export function nest(S, x, y, z, o = {}) {
           eggLit = lerp(beat, 0.3, clamp01(t - KNOCK + 0.6));
           warm = 0.16 * clamp01(t / 5);
           eggCard.g.scale.setScalar(lerp(1, BIG, ease(clamp01((t - 0.6) / 3))));
-          girl.face = Math.sign(wx - girl.x) || 1;
+          if (!girl.walking) toEgg(girl);
         } else eggLit = Math.max(0.12, 0.3 - (t - OUT) * 0.1);
         for (const at of [1.7, 2.9])
           if (was < at && t >= at) {

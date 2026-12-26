@@ -1,5 +1,5 @@
-// The night in the shed (shednight.js), from its story points in the book. ONLY=look (the film bars on the last stones, the first
-// look at the mountain), storm (up the first wall, and the storm on its ledge), top (up to the nest in the rain: the egg does not go in, and down again), nest (the same
+// The night in the shed (shednight.js), from its story points in the book. ONLY=storm (the film of the mountain and the storm),
+// top (up to the nest in the rain: the egg does not go in, and down again), nest (the same
 // after the storm: it goes in), back (the way back to the shed on foot, a reload on the way), night (the shed and the morning). Pictures: tmp-shots/storm-*.png
 export default async function (t) {
   const only = process.env.ONLY || 'storm',
@@ -29,8 +29,7 @@ export default async function (t) {
   await t.go(`${base}?test`);
   await ready();
   const point = {
-    look: 'The mountain: the first look at it',
-    storm: 'The mountain: the storm comes up on the first ledge',
+    storm: 'The mountain: the first look at it, and the storm',
     top: 'The storm: the lamb leads them to the shed',
     nest: 'The mountain: the egg up to the nest on the top',
     back: 'The storm: the lamb leads them to the shed',
@@ -39,39 +38,16 @@ export default async function (t) {
   await t.ev(`__p.storyPoint(${JSON.stringify(point)})`);
   await t.sleep(1500);
   await ready();
-  if (only === 'look') {
-    await t.ev(`__p.placeAt(${46 + 44.15}, ${0 + 1.53})`);
-    await t.sleep(2500);
-    await at(57.4, -1.2);
-    // (the bars, bit by bit, while she walks)
-    for (const x of [48.6, 50.2, 51.6, 53.2]) {
-      await until(`__p.info().girl[0] > ${x + 44.15}`, 15);
-      console.log(
-        x,
-        await t.ev(
-          `JSON.stringify([+(__p.info().girl[0] - 44.15).toFixed(1), !!__p.info().playing, document.querySelector('#bars i').style.transform])`
-        )
-      );
-      await shot('l' + x);
-    }
-    ok(await until(`__p.toy('onweer').film === 'berg'`, 20), 'past the waterfall the look at the mountain');
-    ok(await film('m', [1, 2.4, 3.4, 4.6, 6, 8.4, 11, 13]), 'the film ends');
-    await t.sleep(2500);
-    await shot('m-after');
-    ok((await st()).storm === 'seen' && (await t.ev('__p.info().eve')) < 0.1, 'and it is still day, and dry');
-  }
   if (only === 'storm') {
-    await t.sleep(1500);
-    await t.ev(`__p.tap('klimwand1')`);
-    ok(await until(`__p.info().girl[2] > 3 && !__p.info().playing`, 25), 'up the first wall, dry');
-    await t.sleep(600);
-    ok(!(await st()).film, 'and nothing yet');
-    await at(57.6, -7.6);
-    ok(await until(`__p.toy('onweer').film === 'onweer'`, 15), 'on her way over the ledge the storm begins');
-    ok(await film('a', [0.6, 2.2, 4, 6, 8.5, 12.4, 13.8, 15.5, 17.5, 21.8]), 'the film ends');
-    await t.sleep(1500);
-    await shot('a-after');
-    ok((await st()).storm === 'dark', 'and it stays dark');
+    await t.ev(`__p.placeAt(${48 + 44.15}, ${0 + 1.53})`);
+    await t.sleep(2500);
+    ok((await t.ev(`__p.info().girl[0]`)) < 100, 'on the last stones');
+    await at(57.4, -1.2);
+    ok(await until(`__p.toy('onweer').film === 'berg'`, 20), 'past the waterfall the film begins');
+    ok(await film('m', [6.8, 13.5, 20.4, 23.4, 26.5, 32, 34, 40, 41.6, 47, 52.8]), 'the film ends');
+    await t.sleep(1200);
+    await shot('m-after');
+    ok((await st()).storm === 'dark' && (await st()).out, 'it stays dark, and the lamb is with her');
   }
   if (only === 'top') {
     await t.ev(`__p.watch('excuse', 3); __p.placeAt(${56.2 + 44.15}, ${-2.6 + 1.53})`);

@@ -29,12 +29,11 @@ Bubble = what is in the thought bubble.
    ewe and her lamb are there once they are home. The third cake begins it by itself. In the evening and in the storm the three wait. *Bubble, the baker: a cake with the sun behind it*; by day, *three cakes with bites out of them*, and a tap on the table begins it. Test: `tests/t-wei-cakefeast.mjs`.
 3. **The gorge.** Stepping stones that sing, rock on both sides, out through the waterfall, and there is the mountain, right up.
    On the last stones before the waterfall the film bars slide in bit by bit, with every step she takes, while she still walks by herself. Out in
-   the open it becomes a film, once in a story round: the whole mountain from its foot to the nest, in the sun, no rain yet.
-4. **The storm, and a night in the shed** (`shednight.js`). She climbs the first wall in dry weather, and the rain starts when she is some
-   steps on, about the middle of the first ledge: not at the wall, and not the moment she is up, because the look at the mountain has only just been. The first drops fall, she
-   goes to the ledge's edge with the egg, her sister comes running below, and it gets dark while they stand hugging themselves, shivering. One picture shows the ledge and the
-   grass together; the camera does not go up the mountain again. Then it goes down to the waterfall, where the lamb she brought home comes
-   running out: this time it saves them. *Bubble, the lamb: the shed with its warm light.*
+   the open it becomes a film, once in a story round: the whole mountain from its foot, then slowly up to the nest on top, a moment there, and in one
+   move back to her, in the sun.
+4. **The storm, and a night in the shed** (`shednight.js`). The same film goes on, there on the grass, with no climbing in between: single drops, then more and
+   more, till it pours and is dark. Her sister comes running, and both stand with their arms round themselves, shivering, close enough to see it well. The lamb she
+   brought home comes running to them out of the waterfall: this time it saves them. *Bubble, the lamb: the shed with its warm light.*
    She walks back herself, her sister and the lamb ahead; the lamb waits for her and never fetches her. It is no errand: nothing has to be found or
    brought. After that first time she may climb to the top in the rain, while
    the two wait below. The nest does not glow then: with the egg there she shivers and thinks of the shed, and the egg stays with her. At the shed's doors they go
@@ -76,7 +75,7 @@ Bubble = what is in the thought bubble.
   after her, half a beat later. The bars run into the picture on a slant, because a card can only turn in its own plane. Poses: `rek...` in `kids.js`.
   Test, picture by picture: `tests/t-wei-bars.mjs`.
 - **The bales to jump over** (`strawjump.js`) at the front of the play lawn: bales of straw, and behind them a heap of the farm's loose hay, the same as the cow's.
-  One tap is one go, over in a few seconds: she runs and jumps, her sister right behind her, and both trot back. Then the pile has changed by itself, so it shows
+  One tap is one go, four seconds for a hop and seven for the stair, at a calm pace (she runs a little faster than she walks, and a leap lasts as long as a real one): she runs and jumps, her sister right behind her, and both trot back. Then the pile has changed by itself, so it shows
   what comes next: one bale, a hop; two, a leapfrog; three, too high: she lands on her tummy on top, legs kicking, and her sister gives a push, so that the pile topples into the hay with
   her; a stair of bales, and off its top with a somersault, head first into the hay, only their feet sticking out. Then one bale again. A tap during a go: once more after it. A tap
   anywhere else, or the stick: she goes there. The bales not in the pile stand beside it. Never tapping for speed, never waiting for a turn. The heap comes back

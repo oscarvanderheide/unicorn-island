@@ -524,7 +524,9 @@ export function rainWorld(S) {
         const p = drops[kind] || (drops[kind] = mkDrops(kind === 'snow'));
         p.visible = want;
         if (!want) continue;
-        p.material.opacity = Math.min(1, rain * 1.3);
+        // (it begins with single drops, and thins out to them again)
+        p.material.opacity = Math.min(1, 0.55 + rain * 0.75);
+        p.geometry.setDrawRange(0, Math.ceil(N * Math.min(1, rain * 1.2) ** 1.5));
         p.position.set(S.girl.x, (S.girl.y || 0) - 0.5, S.girl.z);
         const a = p.geometry.attributes.position,
           v = a.array,
