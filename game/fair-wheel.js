@@ -171,7 +171,7 @@ export function bigWheel(S, fair, splash) {
         q += dt;
         calm += dt;
         if (inp?.y > 0.5 && riders[0].k >= 1) leave = true;
-        if (calm > 15) leave = true;
+        if (calm > 8) leave = true;
         const settled = riders.every(r => r.k >= 1 || r.done);
         // (gently while somebody gets in or out)
         cap = settled && !leave ? 9 : 0.62;

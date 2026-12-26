@@ -1,5 +1,5 @@
 // The fair's garden after the surprise: the big wheel to ride in, the flamingos, the maypole, the alpacas; nobody on the pond.
-// ONLY=wheel,birds,pole,wool,pond   (node cdp.mjs tests/t-fair-garden.mjs)
+// ONLY=wheel,birds,pole,wool,pond; time: one go on the wheel with nothing touched, SPEED=1   (node cdp.mjs tests/t-fair-garden.mjs)
 const W = 750,
   H = 313;
 export default async t => {
@@ -72,6 +72,15 @@ export default async t => {
     ok(await until(async () => !(await toy('kermisrad')).riding, 60), 'and out again by herself');
     await shot('out');
     console.log('      she is at', (await me()).map(v => v.toFixed(1)).join(', '));
+  }
+  if (only.includes('time')) {
+    await stand(-22, 13);
+    const t0 = Date.now();
+    await tap(-22, 3.2, 7);
+    ok(await until(async () => (await toy('kermisrad')).riding, 10), 'to the wheel');
+    const t1 = Date.now();
+    ok(await until(async () => !(await toy('kermisrad')).riding, 90), 'and out again by herself');
+    console.log(`      from the tap ${((Date.now() - t0) / 1000).toFixed(1)} s, on the wheel ${((Date.now() - t1) / 1000).toFixed(1)} s`);
   }
   if (only.includes('birds')) {
     await stand(-22, 11.6);

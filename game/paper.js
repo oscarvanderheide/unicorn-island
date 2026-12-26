@@ -249,7 +249,8 @@ const skyMat = new THREE.ShaderMaterial({
 });
 let skyOff = false;
 // (how far the haze over the sea has lifted, 0 .. 1)
-let clearing = 0;
+let clearing = 0,
+  misty = 0;
 const sky = new THREE.Mesh(new THREE.CylinderGeometry(46, 46, 40, 48, 1, true, Math.PI * 0.35, Math.PI * 1.3), skyMat);
 sky.position.set(0, 16, 4);
 scene.add(sky);
@@ -9724,9 +9725,12 @@ function frame(now) {
       }
       // (the first flight's look towards the castle: the haze draws back for it, and comes again)
       // (rough: a sea mist that lets the other islands fade, on top of the beach's dune)
-      if (want.mist) {
-        scene.fog.near = lerp(scene.fog.near, 9, want.mist);
-        scene.fog.far = lerp(scene.fog.far, 52, want.mist);
+      // (it thins out little by little, also when the shot that brought it is over)
+      misty = Math.max(want.mist || 0, misty - dt / 2.6);
+      if (misty > 0) {
+        const m = misty * misty * (3 - 2 * misty);
+        scene.fog.near = lerp(scene.fog.near, 9, m);
+        scene.fog.far = lerp(scene.fog.far, 52, m);
       }
       if (want.haze) {
         scene.fog.near = lerp(scene.fog.near, 170, want.haze);

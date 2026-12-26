@@ -667,7 +667,7 @@ export function ferry(S, ends0) {
           sfx.whoosh();
           S.confetti(boat.x, WATER_Y + 0.8, boat.z, ['#cfeaf0', '#ffffff', '#9fd3e0', '#8fc3e0'], 30, undefined, 4.2);
         }
-        const e3 = q => (q >= 1 ? 1 : q * q * (3 - 2 * q)),
+        const e3 = q => (q >= 1 ? 1 : q <= 0 ? 0 : q * q * (3 - 2 * q)),
           // (off in a third of a second, not in one frame)
           since = T - B.wait,
           k = Math.min(1, (since < 0.35 ? (since * since) / 0.7 : since - 0.175) / 3.45),
@@ -702,7 +702,7 @@ export function ferry(S, ends0) {
           yaw: 0.57 * (1 - k) + (B.yaw0 === undefined ? 0 : (B.yaw0 - 0.57) * (1 - e3(k / 0.4))),
           clearAir: true,
           // (steam over what comes up: from up here the fair behind its doors is only a guess)
-          mist: 0.97 * e3(since / 0.7) * (1 - e3((k - 0.74) / 0.26)),
+          mist: 0.97 * e3(since / 0.7),
           rise: 0.17,
           riseTall: 0.3,
           ly: gy + 3.25 * Math.cos(Math.PI * k) + 0.65,
