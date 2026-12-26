@@ -54,7 +54,7 @@ export default async function (t) {
       await t.click(s[0], s[1]);
       await t.sleep(wait);
     },
-    leaf = () => js(`__p.toy('bladeren')`);
+    leaf = () => js(`__p.toy('reuzenbladeren')`);
   if (process.env.AT === 'green') {
     // taps on the green, in among the plants: she stays in sight
     const [sx, sz] = [O[0], O[1]];

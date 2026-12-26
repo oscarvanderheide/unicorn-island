@@ -138,7 +138,7 @@ export default async function (t) {
     async jungle() {
       const doors = () => js(`__p.toy('kermisdeuren')`);
       await free();
-      const leaves = () => js(`__p.toy('bladeren')`);
+      const leaves = () => js(`__p.toy('reuzenbladeren')`);
       await walk([[-22.4, 37.6], [-19.6, 38.3], [-16.6, 37.2]]);
       await reopen();
       // (the parrot has his say on the way)
@@ -151,7 +151,7 @@ export default async function (t) {
       ok(await until(async () => (await leaves()).open, 12), 'the leaves are apart');
       await free();
       await reopen();
-      await walk([[-3.2, 30]]);
+      await walk([[-4.2, 29.6]]);
       await t.sleep(1500);
       await shot('doors');
       await touch(-5.88, 1.9, 28.9);

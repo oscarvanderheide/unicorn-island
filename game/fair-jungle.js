@@ -418,7 +418,11 @@ export function jungle(S, fair) {
     tuft: [tuft('#75ab70', '#639a63', '#528653'), 3],
     canopy: [canopy('#4b8159', '#3d6d4a', '#335c3f'), 3]
   };
-  const plant = ([kind, x, z, h, flip, y = 0], into = wood) => {
+  /* `tall`: the trunks and the tree tops, and before the wall and the doors a wood as high as the picture: nothing shows of them from the
+     path. While somebody rides over the wall all this is down, or it stands before that camera (fair-doors.js) */
+  const tall = new THREE.Group();
+  tall.userData.live = true;
+  const plant = ([kind, x, z, h, flip, y = 0], into = kind === 'trunk' || kind === 'canopy' ? tall : wood) => {
     const [D, border] = KINDS[kind],
       m = picture('fair-' + kind, D, h, border);
     m.position.set(x, y, z);
@@ -518,10 +522,6 @@ export function jungle(S, fair) {
     ['canopy', 4.4, 34.6, 1.5, 0, 2.9]
   ])
     plant(p);
-  /* before the wall and the doors a wood of its own, as high as the picture: nothing shows of them from the path. While somebody rides
-     over the wall it is down, or it stands before that camera (fair-doors.js) */
-  const tall = new THREE.Group();
-  tall.userData.live = true;
   for (const p of [
     ['curtain', -33.2, 33.0, 8.4, 1],
     ['curtain', -28.4, 30.9, 8.4],
@@ -532,8 +532,6 @@ export function jungle(S, fair) {
     ['curtain', 12.0, 30.9, 8.6, 1]
   ])
     plant(p, tall);
-  S.glue(tall);
-  wood.add(tall);
   for (const [i, side] of [
     [0, 1],
     [1, -1],
@@ -543,8 +541,10 @@ export function jungle(S, fair) {
       m = picture('fair-tak', branchPic, 0.44, 3, 2);
     m.position.set(x - side * 0.3, y - 0.27, z - 0.06);
     if (side < 0) m.rotation.y = Math.PI;
-    wood.add(m);
+    tall.add(m);
   }
+  S.glue(tall);
+  wood.add(tall);
   S.glue(wood);
   fair.parts.jungle = { wood, tall };
   // lianas, which sway a little: their foot in the air, nothing to bump into
@@ -563,7 +563,7 @@ export function jungle(S, fair) {
     g.userData.live = g.userData.walkIn = m.userData.walkIn = true;
     if (i % 2) m.rotation.y = Math.PI;
     g.add(m);
-    wood.add(g);
+    tall.add(g);
     return g;
   });
   // where the light comes through the leaves: a pale beam, and a pool of it on the ground
@@ -645,7 +645,7 @@ export function jungle(S, fair) {
     [-2.0, 31.45, 6.0, 2, -0.04],
     [-5.6, 31.5, 5.9, 2, 0.08],
     [-0.3, 31.5, 5.9, 2, -0.07],
-    [-3.05, 31.7, 5.6, 1, 0.02],
+    [-3.05, 31.7, 6.4, 1, 0.02],
     [-4.8, 31.75, 5.7, 1, 0.07],
     [-1.3, 31.75, 5.7, 1, -0.06],
     [-6.5, 31.75, 5.6, 1, 0.1],
@@ -960,7 +960,7 @@ export function jungle(S, fair) {
       0.4
     );
   };
-  S.tap(curtainOf, openUp, 'bladeren');
+  S.tap(curtainOf, openUp, 'reuzenbladeren');
 
   /* ---------------- the snake: a tap, and he ties himself in a bow, has a look at it, and pulls himself loose ---------------- */
   const snake = S.figure('kermisslang', SNAKE),
@@ -1235,7 +1235,7 @@ export function jungle(S, fair) {
           at: [parrot.x, parrot.y + 0.35, parrot.z]
         })
       },
-      bladeren: {
+      reuzenbladeren: {
         state: () => ({
           open: leavesOpen(),
           apart: +apart.toFixed(2),
