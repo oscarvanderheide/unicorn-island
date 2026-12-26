@@ -86,13 +86,8 @@ export default async function (t) {
   await t.sleep(2500);
   await ready();
   const at = await js(`__p.places ? __p.places('regenboog') : null`);
-  if (from === 'blast') O = [155.05, 53.53];
-  else {
-    const g = (await js('__p.info()')).girl,
-      LAND = { jungle: [8, 37], square: [-1.9, 24.2], asked: [-4.6, 20.6], paper: [12, 18.6], small: [12, 18.6], party: [-0.7, 20.4], ribbon: [-6, 21], boat: [-26.4, 15.2], done: [-33.8, 20] }[from];
-    O = [Math.round((g[0] - LAND[0]) * 100) / 100, Math.round((g[1] - LAND[1]) * 100) / 100];
-    console.log('origin', O, 'step', await step(), at ? Object.keys(at).length + ' places' : '');
-  }
+  O = [155.05, 53.53];
+  if (from !== 'blast') console.log('origin', O, 'step', await step(), at ? Object.keys(at).length + ' places' : '');
   // REOPEN=1: the game closed and opened again at every step, and halfway the jungle
   const free = () => until(async () => !(await js('__p.info()')).playing, 14);
   const reopen = async () => {

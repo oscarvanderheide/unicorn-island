@@ -201,7 +201,7 @@ export function bigWheel(S, fair, splash) {
             top = c.y > HUB + R * 0.8,
             up = f !== u && (top || w > 1.5),
             // (she sits on its bench, or stands in it with her arms up)
-            sit = c.y - (f === u || up ? 0.36 : 0.24);
+            sit = c.y - (f === u || up ? 0.3 : 0.24);
           if (r.off) {
             r.off = Math.min(1, r.off + dt / 0.55);
             const e = r.off;
