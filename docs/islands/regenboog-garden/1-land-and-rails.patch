@@ -1,0 +1,444 @@
+diff --git a/game/fair-cliff.js b/game/fair-cliff.js
+index f20f26f..acb7f3d 100644
+--- a/game/fair-cliff.js
++++ b/game/fair-cliff.js
+@@ -1270,7 +1270,7 @@ export function castleCliff(S, ferry) {
+         return [0.5, 1].every(k => {
+           const px = b.x + Math.sin(yaw) * far * k - FAIR[0],
+             pz = b.z + Math.cos(yaw) * far * k - FAIR[1];
+-          return !(px > -36 && px < 27 && pz > -1.5 && pz < 44);
++          return !(px > -42 && px < 27 && pz > -1.5 && pz < 44);
+         });
+       };
+     let span = mix(23, 12, near);
+diff --git a/game/fair-garden.js b/game/fair-garden.js
+index 025b334..617a6bf 100644
+--- a/game/fair-garden.js
++++ b/game/fair-garden.js
+@@ -34,21 +34,24 @@ export function garden(S, fair) {
+ 
+   /* ---------------- lawn and water: the canal bends west into the pond, one water ---------------- */
+   const POND = [
+-    [C.x - C.half, 3.6],
+-    [-16.6, 3.2],
+-    [-19.4, 3.4],
+-    [-23.0, 3.6],
+-    [-26.0, 5.0],
+-    [-27.0, 7.2],
+-    [-25.6, 9.2],
+-    [-22.4, 10.0],
+-    [-19.2, 9.6],
+-    [-16.6, 8.8],
+-    [C.x - C.half, 9.4]
++    [C.x - C.half, 3.4],
++    [-19.0, 3.0],
++    [-22.6, 3.2],
++    [-25.4, 3.4],
++    [-29.0, 3.6],
++    [-32.0, 5.0],
++    [-33.0, 7.2],
++    [-31.6, 9.2],
++    [-28.4, 10.0],
++    [-25.2, 9.6],
++    [-23.0, 8.0],
++    [-20.6, 5.6],
++    [-17.6, 4.9],
++    [C.x - C.half, 5.1]
+   ];
+   // (a pale bank under it, a step wider)
+   const wide = POND.map(([x, z]) => {
+-    const dx = x + 20.4,
++    const dx = x + 26.4,
+       dz = z - 6.6,
+       l = Math.hypot(dx, dz) || 1;
+     return [x > -15 ? x : x + (dx / l) * 0.35, z + (dz / l) * 0.3];
+@@ -109,7 +112,7 @@ export function garden(S, fair) {
+         });
+         return zs.length ? [Math.min(...zs), Math.max(...zs)] : null;
+       };
+-    for (let x = -26.8; x < C.x - C.half; x += STEP) {
++    for (let x = -32.8; x < C.x - C.half; x += STEP) {
+       const e = edge(x);
+       if (!e) continue;
+       const z0 = e[0] + 0.1,
+@@ -121,8 +124,8 @@ export function garden(S, fair) {
+ 
+   /* ---------------- the flamingos: one with her legs, one with her neck ---------------- */
+   const birds = [
+-      flamingo(S, -25.0, 8.0, FLAMINGOS[0], 'legs'),
+-      flamingo(S, -18.6, 8.2, FLAMINGOS[1], 'neck')
++      flamingo(S, -31.0, 8.0, FLAMINGOS[0], 'legs'),
++      flamingo(S, -24.6, 8.2, FLAMINGOS[1], 'neck')
+     ],
+     ring = live(0, 0.03, 0);
+   birds[0].pair(birds[1]);
+@@ -161,8 +164,8 @@ export function garden(S, fair) {
+       S,
+       [
+         // (off the way from the bridge)
+-        [-15.2, 22.8],
+-        [-15.5, 23.9]
++        [-17.4, 22.6],
++        [-17.9, 23.9]
+       ],
+       'kermisalpaca0',
+       hairdos(S)
+@@ -170,8 +173,8 @@ export function garden(S, fair) {
+     alpaca(
+       S,
+       [
+-        [-15.6, 12.4],
+-        [-15.4, 11.2]
++        [-20.6, 23.4],
++        [-20.9, 24.6]
+       ],
+       'kermisalpaca1',
+       bubbleGum(S)
+@@ -201,16 +204,15 @@ export function garden(S, fair) {
+         [-9.9, 16.8],
+         [-11.6, 16.8],
+         [-13.5, 17.0],
+-        [-15.4, 17.3],
+-        [-17.4, 18.3],
+-        [-20.0, 18.7],
+-        [-22.4, 17.5],
+-        [-23.4, 15.2],
+-        [-23.0, 12.8],
+-        [-23.4, 11.5],
+-        [-25.0, 11.6],
+-        [-26.4, 13.4],
+-        [-26.9, 14.8]
++        [-15.4, 17.0],
++        [-18.4, 17.4],
++        [-20.6, 18.9],
++        [-23.8, 19.6],
++        [-26.8, 18.4],
++        [-28.6, 16.4],
++        [-30.4, 14.6],
++        [-31.6, 13.9],
++        [-32.9, 14.8]
+       ].map(([x, z]) => new THREE.Vector3(x, 0, z)),
+       false,
+       'centripetal'
+diff --git a/game/fair-ride.js b/game/fair-ride.js
+index d9e33dd..1d07053 100644
+--- a/game/fair-ride.js
++++ b/game/fair-ride.js
+@@ -23,9 +23,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+   AFLOAT = { girl: 0.19, uni: -0.73, zus: 0.85 },
+   // the camera along the way: [x, z of the loop, turned, how wide, how high]. It stands outside the loop, so that the fair is behind them
+   VIEW = [
+-    [-28.0, 14.0, 0, 10.5, 0.32],
+-    [-30.7, 19.2, -0.35, 12, 0.36],
+-    [-26.0, 25.9, -0.15, 12.5, 0.4],
++    [-34.0, 14.0, 0, 10.5, 0.32],
++    [-36.7, 19.2, -0.35, 12, 0.36],
++    [-32.0, 25.9, -0.15, 12.5, 0.4],
+     [-3.0, 27.0, 0, 12.5, 0.4],
+     [15.0, 27.0, 0.15, 12.5, 0.42],
+     [24.2, 20.6, 0.8, 12.5, 0.42],
+@@ -35,13 +35,13 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+     // the corner, and back over the rails while they are on the second hill, high enough to clear them)
+     [19.7, 1.5, 1.8, 14, 0.34],
+     [14.4, -0.5, 2.25, 15, 0.34],
+-    [3.2, -0.6, 2.4, 16, 0.33],
+-    [-2.2, -0.6, 1.6, 16, 0.5],
+-    [-7.7, -0.6, 0.7, 16, 0.42],
+-    [-14.4, -0.6, 0.1, 16, 0.28],
+-    [-26.0, -0.6, 0, 13, 0.3],
+-    [-30.2, 5.4, 0, 12.5, 0.34],
+-    [-27.0, 12.2, 0, 11, 0.32]
++    [1.2, -0.6, 2.4, 16, 0.33],
++    [-7.6, -0.6, 1.6, 16, 0.5],
++    [-13.7, -0.6, 0.7, 16, 0.42],
++    [-20.4, -0.6, 0.1, 16, 0.28],
++    [-32.0, -0.6, 0, 13, 0.3],
++    [-36.2, 5.4, 0, 12.5, 0.34],
++    [-33.0, 12.2, 0, 11, 0.32]
+   ];
+ 
+ export function ride(S, fair) {
+@@ -122,7 +122,7 @@ export function ride(S, fair) {
+         if (
+           h < 0.45 ||
+           (onWall && Math.abs(p.x - LINES.doors.x) < LINES.doors.wide / 2 + 0.3) ||
+-          (p.x < -26 && Math.abs(p.z - 20) < 1.4)
++          (p.x < -32 && Math.abs(p.z - 20) < 1.4)
+         ) {
+           was = null;
+           continue;
+@@ -148,7 +148,7 @@ export function ride(S, fair) {
+         was = { p, h, foot };
+       }
+     },
+-    sWest = near([-30.6, 18.2]),
++    sWest = near([-36.6, 18.2]),
+     sEast = near([24.0, 21.6]);
+   /** how far along the loop the place nearest to [x, z] is */
+   function near([x, z]) {
+@@ -1041,7 +1041,7 @@ export function ride(S, fair) {
+       // (nearly still and wide, over the dip and up to the last top: the first climb shows the star's glow, the next the star)
+       aim(
+         dt,
+-        [mix(-19.5, p.x, 0.6), mix(6.4, p.y + 0.9, 0.6), p.z],
++        [mix(-25.5, p.x, 0.6), mix(6.4, p.y + 0.9, 0.6), p.z],
+         0,
+         20,
+         mix(0.21, 0.12, ease((m.goal - 0.4) / 0.6))
+diff --git a/game/fair-station.js b/game/fair-station.js
+index b0cc2e7..8c0a7e0 100644
+--- a/game/fair-station.js
++++ b/game/fair-station.js
+@@ -166,10 +166,10 @@ export function station(S, fair) {
+     [0.12, -8.2, 18.6],
+     [0.2, -10.6, 16.9],
+     [0.29, -13.8, 17.0],
+-    [0.42, -18.0, 18.8],
+-    [0.58, -22.3, 17.2],
+-    [0.73, -21.4, 12.7],
+-    [0.88, -24.7, 11.9]
++    [0.36, -18.8, 17.6],
++    [0.48, -21.6, 19.2],
++    [0.66, -27.6, 18.0],
++    [0.86, -30.4, 14.6]
+   ];
+   const wind = () => {
+     const next = WAY.find(([k]) => k > fair.ribbon() + 0.02);
+diff --git a/game/fair-track.js b/game/fair-track.js
+index 333a2f1..efa1822 100644
+--- a/game/fair-track.js
++++ b/game/fair-track.js
+@@ -7,9 +7,9 @@
+ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+   G = 13; // (a little heavier than the world: the swing stays lively)
+ export const WATER = -0.5;
+-const DIP_X = -14.4,
+-  TOP_X = -26,
+-  HILL_X = -3.4,
++const DIP_X = -20.4,
++  TOP_X = -32,
++  HILL_X = -9.4,
+   NORTH = -0.6,
+   LOW = 1.5,
+   HIGH = 9,
+@@ -22,11 +22,12 @@ const wave = (x0, y0, x1, y1, n) =>
+   });
+ // [x, height, z] in the set's measure
+ const LOOP = [
+-    [-28.0, 0.7, 14.0],
+-    [-30.0, 0.9, 16.0],
+-    [-30.7, 1.7, 19.2],
+-    [-29.4, 2.7, 22.8],
+-    [-26.0, 3.5, 25.9],
++    [-34.0, 0.7, 14.0],
++    [-36.0, 0.9, 16.0],
++    [-36.7, 1.7, 19.2],
++    [-35.4, 2.6, 22.8],
++    [-32.0, 3.2, 25.9],
++    [-26.6, 3.5, 27.0],
+     [-20.6, 3.7, 27.0],
+     [-12.0, 4.3, 27.0],
+     [-3.0, 6.0, 27.0],
+@@ -40,27 +41,28 @@ const LOOP = [
+     [15.0, 6.4, -0.4],
+     [9.2, 3.6, NORTH],
+     [4.0, 4.2, NORTH],
++    [-2.6, 4.9, NORTH],
+     [HILL_X, HILL, NORTH],
+     ...wave(HILL_X, HILL, DIP_X, LOW, 4),
+     [DIP_X, LOW, NORTH],
+     ...wave(DIP_X, LOW, TOP_X, HIGH, 4),
+     [TOP_X, HIGH, NORTH],
+-    [-29.4, 7.4, 1.4],
+-    [-30.2, 4.4, 5.4],
+-    [-28.8, 1.9, 9.2],
+-    [-27.0, 0.85, 12.2]
++    [-35.4, 7.4, 1.4],
++    [-36.2, 4.4, 5.4],
++    [-34.8, 1.9, 9.2],
++    [-33.0, 0.85, 12.2]
+   ],
+   SEA = [
+     [TOP_X, HIGH, NORTH],
+-    [-28.2, 8.55, -0.55],
+-    [-30.6, 6.6, -0.4],
+-    [-32.8, 3.9, -0.1],
+-    [-34.8, 1.4, 0.4],
+-    [-36.8, WATER + 0.1, 1.2],
+-    [-39.2, WATER, 2.8],
+-    [-40.6, WATER, 6.2],
+-    [-40.0, WATER, 11.0],
+-    [-38.0, WATER, 16.4]
++    [-34.2, 8.55, -0.55],
++    [-36.6, 6.6, -0.4],
++    [-38.8, 3.9, -0.1],
++    [-40.8, 1.4, 0.4],
++    [-42.8, WATER + 0.1, 1.2],
++    [-45.2, WATER, 2.8],
++    [-46.6, WATER, 6.2],
++    [-46.0, WATER, 11.0],
++    [-44.0, WATER, 16.4]
+   ];
+ 
+ /** `moor`: where the boat lies at the jetty, [x, z] in the set's measure */
+diff --git a/game/fair.js b/game/fair.js
+index 4ec5ae6..6536ab1 100644
+--- a/game/fair.js
++++ b/game/fair.js
+@@ -21,9 +21,9 @@ export const SPOTS = {
+   tiny: [-1.9, 27],
+   inside: [-1.9, 24.2],
+   // (the teacups, on the garden's lawn; the town hall's front, at the end of the street)
+-  carousel: [-19.8, 15.0],
++  carousel: [-23.8, 15.2],
+   hall: [-3, 6.6],
+-  bath: [-24.3, 21.4],
++  bath: [-29.0, 22.2],
+   // (where she is from the ribbon on: beside its beginning, on the way to the garden's gate)
+   fairy: [-5.3, 18.9],
+   parcels: [-3.1, 20.1],
+@@ -34,15 +34,15 @@ export const SPOTS = {
+   // (the fairy's, under the paint shelves)
+   bench: [9.75, 9.2],
+   bridge: [-13.5, 17],
+-  maypole: [-17.6, 21.4],
+-  wheel: [-22, 7],
+-  station: [-28, 14],
+-  platform: [-26.4, 15.2],
+-  jetty: [-31.0, 20]
++  maypole: [-15.9, 13.0],
++  wheel: [-28, 7],
++  station: [-34, 14],
++  platform: [-32.4, 15.2],
++  jetty: [-37.0, 20]
+ };
+ /** the wall, the canal and the row of fronts between square and workshop: their middle line, half their depth, and the way through */
+ export const LINES = {
+-  wall: { z: 27, half: 0.55, x0: -31.9, x1: 24.9, high: 3 },
++  wall: { z: 27, half: 0.55, x0: -33.6, x1: 24.9, high: 3 },
+   doors: { x: -3, wide: 4.4, high: 5.2 },
+   tiny: { x: -1.9, wide: 1.2, high: 0.95 },
+   canal: { x: -13.5, half: 0.8, z0: -1.6, z1: 26.4 },
+@@ -68,7 +68,7 @@ const STANDS = {
+   ribbon: [-4.4, 21.0],
+   boat: 'platform',
+   // (on the planks, the boat before her)
+-  done: [-33.8, 20]
++  done: [-41.8, 20]
+ };
+ const idx = step => STEPS.indexOf(step);
+ /** a save that has the island, but from before the fair: with the star it is all behind her, without it she begins in the jungle */
+diff --git a/game/lands.js b/game/lands.js
+index 4457695..a535b58 100644
+--- a/game/lands.js
++++ b/game/lands.js
+@@ -477,12 +477,13 @@ export function regenboogLand() {
+   // middle, the workshop in the east; the wall runs across at z 26 to 28, and south of it lies the jungle
+   const SAND = shoreThrough(
+     [
+-      [-31.0, 20.6],
+-      [-31.0, 15.0],
+-      [-30.8, 9.4],
+-      [-30.0, 3.8],
+-      [-27.4, -0.6],
+-      [-21.6, -1.6],
++      [-37.0, 20.6],
++      [-37.0, 15.0],
++      [-36.8, 9.4],
++      [-36.0, 3.8],
++      [-33.4, -0.6],
++      [-27.6, -1.6],
++      [-21.0, -1.5],
+       [-14.0, -1.4],
+       [-6.0, -1.8],
+       [1.2, -1.5],
+@@ -504,8 +505,9 @@ export function regenboogLand() {
+       [-23.6, 43.8],
+       [-29.0, 41.4],
+       [-31.4, 36.0],
+-      [-31.8, 30.6],
+-      [-31.6, 25.6]
++      [-32.0, 31.0],
++      [-33.2, 28.2],
++      [-36.0, 25.2]
+     ],
+     601,
+     8,
+@@ -515,7 +517,7 @@ export function regenboogLand() {
+     SAND,
+     GRASS: inset(SAND, 0.8),
+     // (beside the station in the garden, out of sight of the jungle)
+-    bridge: { x0: -35.3, x1: -31.9, z0: 19.4, z1: 20.6 },
++    bridge: { x0: -43.3, x1: -37.9, z0: 19.4, z1: 20.6 },
+     // (what the sandbanks out at sea are measured from, islets.js: they lie south-west of the island, clear of the rings)
+     isles: [-36.54, 38]
+   };
+diff --git a/game/set-regenboog.js b/game/set-regenboog.js
+index bd0f8d1..8391fa7 100644
+--- a/game/set-regenboog.js
++++ b/game/set-regenboog.js
+@@ -58,7 +58,7 @@ export default {
+         m.position.set(x, -0.5, z);
+         root.add(m);
+       }
+-    S.sea({ land: [SAND], x0: -60, x1: 50, z0: -38, z1: 54, deep: [230, 180, 0, 0], fine: 1.8 });
++    S.sea({ land: [SAND], x0: -66, x1: 50, z0: -38, z1: 54, deep: [230, 180, 0, 0], fine: 1.8 });
+     S.floorBox(0.02, J0, BR.z0, JE, BR.z1);
+     // (before the ground: the first floor that holds a spot counts)
+     hallSteps(S);
+@@ -186,7 +186,7 @@ export default {
+     }
+ 
+     // (north of the teacups: there the garden is seen from higher up)
+-    const byWater = () => girl.z - oz < 12.8 && girl.x - ox > -24.7 && girl.x - ox < -14.3;
++    const byWater = () => girl.z - oz < 12.8 && girl.x - ox > -30.7 && girl.x - ox < -14.3;
+ 
+     return {
+       start: SPOTS.landing,
+@@ -364,9 +364,9 @@ export default {
+         {
+           // on the jetty: the boat at its end in the picture, and the sea it goes to
+           name: 'steiger',
+-          zone: [-36.4, 18.9, -32.2, 21.1],
++          zone: [-44.4, 18.9, -40.2, 21.1],
+           pad: 0.3,
+-          ax: -35.4,
++          ax: -43.4,
+           az: 19.6,
+           fx: 0.2,
+           fz: 0.2,
+@@ -383,8 +383,8 @@ export default {
+         },
+         {
+           name: 'station',
+-          zone: [-32.4, 10, -25, 22],
+-          ax: -28.2,
++          zone: [-38.4, 10, -31, 22],
++          ax: -34.2,
+           az: 16.4,
+           fx: 0.3,
+           fz: 0.3,
+@@ -403,9 +403,9 @@ export default {
+         {
+           // north of the teacups, by the water: from higher up, or the pot hides her
+           name: 'vijver',
+-          zone: [-25, -2, -14, 13.4],
++          zone: [-31, -2, -14, 13.4],
+           pad: 0.3,
+-          ax: -20,
++          ax: -23.5,
+           az: 15.4,
+           fx: 0.4,
+           fz: 0.5,
+@@ -424,9 +424,9 @@ export default {
+         {
+           name: 'tuin',
+           when: () => !byWater(),
+-          zone: [-32.4, -2, -9.75, 27.5],
++          zone: [-38.4, -2, -9.75, 27.5],
+           pad: 0.1,
+-          ax: -20,
++          ax: -23.5,
+           az: 15.4,
+           fx: 0.4,
+           fz: 0.5,
