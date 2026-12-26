@@ -36,9 +36,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
     [19.7, 1.5, 1.8, 14, 0.34],
     [14.4, -0.5, 2.25, 15, 0.34],
     [3.2, -0.6, 2.4, 16, 0.33],
-    [-2.2, -0.6, 2.15, 16, 0.36],
-    [-7.7, -0.6, 1.3, 16, 0.6],
-    [-14.4, -0.6, 0.25, 16, 0.28],
+    [-2.2, -0.6, 1.6, 16, 0.5],
+    [-7.7, -0.6, 0.7, 16, 0.42],
+    [-14.4, -0.6, 0.1, 16, 0.28],
     [-26.0, -0.6, 0, 13, 0.3],
     [-30.2, 5.4, 0, 12.5, 0.34],
     [-27.0, 12.2, 0, 11, 0.32]
@@ -745,6 +745,7 @@ export function ride(S, fair) {
         m = T.swing();
         s = m.s;
         phase('swing');
+        star.visible = cloud.visible = true;
         sfx.chime();
       } else if (again && s >= T.LEN - 0.04) {
         s = 0;
@@ -983,7 +984,7 @@ export function ride(S, fair) {
       hands = dropped = false;
       it.visible = true;
       it.userData.wheels.visible = true;
-      star.visible = cloud.visible = !again;
+      star.visible = cloud.visible = false;
       star.position.set(...HANG);
       star.scale.setScalar(1);
       halo.scale.setScalar(1);

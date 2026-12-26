@@ -62,7 +62,8 @@ export default async function (t) {
   }
   if (only === 'tap') {
     // (from the place nearest to behind the boat that she can stand on)
-    await t.ev(`__p.placeAt(${O[0] - 28}, ${O[1] + 11.4})`);
+    const [bx, bz] = (process.env.FROM || '-28,10.3').split(',').map(Number);
+    await t.ev(`__p.placeAt(${O[0] + bx}, ${O[1] + bz})`);
     await t.sleep(2500);
     console.log('she is at', JSON.stringify((await js('__p.info()')).girl.map((v, i) => +(v - (O[i] ?? 0)).toFixed(1))));
     await t.shot('tmp-shots/ride-tap-behind.png');
