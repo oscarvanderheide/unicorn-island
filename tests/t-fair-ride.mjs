@@ -34,7 +34,7 @@ export default async function (t) {
   await t.sleep(2500);
   await ready();
   // (the origin of the island, from where the story book puts her at this step)
-  const [px, pz] = { parcel: [-6, 21], cart: [-31, 20] }[only] || [-26.4, 15.2],
+  const [px, pz] = { parcel: [-6, 21], cart: [-33.8, 20] }[only] || [-26.4, 15.2],
     g = (await js('__p.info()')).girl,
     O = [g[0] - px, g[1] - pz];
   if (only === 'parcel' || only === 'cart') {

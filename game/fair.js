@@ -59,7 +59,8 @@ const STANDS = {
   party: [-0.7, 20.4],
   ribbon: [-6.0, 21.0],
   boat: 'platform',
-  done: 'jetty'
+  // (on the planks, the boat before her)
+  done: [-33.8, 20]
 };
 const idx = step => STEPS.indexOf(step);
 /** a save that has the island, but from before the fair: with the star it is all behind her, without it she begins in the jungle */

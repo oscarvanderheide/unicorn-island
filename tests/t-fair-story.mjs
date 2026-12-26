@@ -58,6 +58,7 @@ export default async function (t) {
             if (s && s[0] > 30 && s[0] < W - 90 && s[1] > 30 && s[1] < H - 25) break;
           }
           if (!s) break;
+          if (n > 2) console.log('       again, at', px.toFixed(1), pz.toFixed(1), 'to', x, z, 'on', await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`), 'busy', (await js('__p.info()')).playing);
           await t.click(s[0], s[1]);
           taps++;
           await t.sleep(1300);
@@ -86,7 +87,7 @@ export default async function (t) {
   if (from === 'blast') O = [155.05, 53.53];
   else {
     const g = (await js('__p.info()')).girl,
-      LAND = { jungle: [8, 37], square: [-1.9, 24.2], asked: [-4.6, 20.6], paper: [12, 18.6], small: [12, 18.6], party: [-0.7, 20.4], ribbon: [-6, 21], boat: [-26.4, 15.2] }[from];
+      LAND = { jungle: [8, 37], square: [-1.9, 24.2], asked: [-4.6, 20.6], paper: [12, 18.6], small: [12, 18.6], party: [-0.7, 20.4], ribbon: [-6, 21], boat: [-26.4, 15.2], done: [-33.8, 20] }[from];
     O = [Math.round((g[0] - LAND[0]) * 100) / 100, Math.round((g[1] - LAND[1]) * 100) / 100];
     console.log('origin', O, 'step', await step(), at ? Object.keys(at).length + ' places' : '');
   }
@@ -214,9 +215,9 @@ export default async function (t) {
     async ribbon() {
       await walk([[-9.4, 18.6]]);
       await shot('bridge');
-      await walk([[-13.5, 17], [-17, 18]]);
+      await walk([[-15.6, 17.2], [-17.6, 18]]);
       await shot('garden');
-      await walk([ [-20, 18.6], [-22.4, 17], [-21.8, 14.2], [-22.4, 11.4], [-25, 12.4], [-26.2, 14.6]]);
+      await walk([[-22.4, 17], [-26.2, 14.6]]);
       console.log('     ', JSON.stringify(await js(`__p.toy('lintje')`)));
       await shot('station');
       await touch(-28, 1.2, 14.6);
@@ -264,22 +265,76 @@ export default async function (t) {
       break;
     }
   }
-  // CASTLE=1: on from the splash, by boat to the castle's cliff (fair-cliff.js)
-  if (process.env.CASTLE) {
-    await t.ev(`__p.story('By boat to the castle: on the way')`);
-    await t.sleep(2500);
+  // BOARD=4 FROM=done: that many times into the boat at the fair's jetty by a tap on it, with how many frames the game got
+  for (let r = 1; r <= +(process.env.BOARD || 0); r++) {
+    await t.ev(`__p.story(${JSON.stringify('The fair: the star is hers, the sea is open')})`);
+    await t.sleep(2000);
     await ready();
-    await t.sleep(1500);
-    const boat = () => js(`(b => ({ mode: b.mode, at: [b.x, b.z], film: b.film }))(__p.toy('boot'))`);
-    console.log('     ', JSON.stringify(await boat()));
-    await shot('castle-way');
-    for (let i = 0; i < 12 && !(await t.ev('!!__p.gear().sawMama')); i++) {
-      await t.click(W / 2, 70);
+    await t.ev('window.__fr = 0; (function f() { __fr++; requestAnimationFrame(f); })(); 1');
+    const b = (await js(`__p.toy('boot')`)).boat,
+      s = await js(`__p.screenOf(${b[0]}, 0.3, ${b[1]})`),
+      way = [];
+    const on = await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`);
+    await t.click(s[0], s[1]);
+    let mode = null;
+    for (let i = 0; i < 24 && mode !== 'sail'; i++) {
+      await t.sleep(500);
+      mode = (await js(`__p.toy('boot')`)).mode;
+      if (i % 3 === 0) way.push((await me()).map(v => v.toFixed(1)).join(',') + ' ' + (mode || '-') + ' ' + (await t.ev('__fr')));
+    }
+    ok(mode === 'sail', `into the boat, time ${r}: tap ${on}; ${way.join(' | ')}`);
+    if (mode !== 'sail') await shot('notin-' + r);
+  }
+  // CASTLE=1: on from the splash in the same go, rowed by taps north along the island to the castle's cliff (fair-cliff.js), and
+  // there tap after tap until they have thought of flying. (FROM=done: begun in the boat at the story point)
+  if (process.env.CASTLE && (await step()) === 'done') {
+    const boat = () => js(`__p.toy('boot')`),
+      cliff = async () => (await js(`__p.toy('voyage')`)).cliff,
+      seen = async () => await t.ev('!!__p.gear().sawMama');
+    if (from === 'done') {
+      await t.ev(`__p.story('By boat to the castle: on the way')`);
+      await t.sleep(2500);
+      await ready();
       await t.sleep(1500);
     }
-    await shot('castle');
-    ok(await until(async () => await t.ev('!!__p.gear().sawMama'), 15), 'the idea at the cliff');
-    console.log('     ', JSON.stringify(await boat()), await t.ev('JSON.stringify(__p.gear().feathers)'));
+    ok((await boat()).mode === 'sail', 'they lie in the boat');
+    for (let i = 0; i < 40 && !(await cliff()).ph; i++) {
+      const [x, z] = (await boat()).boat,
+        c = await cliff();
+      if (i % 5 === 0) {
+        console.log('      rowing', x.toFixed(0), z.toFixed(0), JSON.stringify(c).slice(0, 160));
+        await shot('row-' + i);
+      }
+      if (c.view > 0.5) await t.click(...(z > 30 ? [430, 100] : [375, 110]));
+      else await t.click(...(z > 66 ? [300, 60] : [375, 30]));
+      await t.sleep(1500);
+    }
+    ok(!!(await cliff()).ph, 'at the cliff');
+    let was = '';
+    for (let i = 0; i < 260 && ((await cliff()).ph || !(await seen())); i++) {
+      const c = await cliff();
+      if (c.ph !== was) {
+        was = c.ph;
+        console.log('      cliff:', was);
+        await t.sleep(500);
+        await shot('cliff-' + (was || 'free'));
+      }
+      if (!c.ph) await t.click(375, 70);
+      else if (i % 4 === 0) await t.click(W / 2, 160);
+      await t.sleep(400);
+    }
+    ok(await seen(), 'the idea of flying');
+    await t.sleep(1500);
+    await shot('after');
+    const g = await js('({ feathers: __p.gear().feathers, wings: __p.gear().wings, boat: __p.gear().boat })');
+    console.log('      after', JSON.stringify(g), (await boat()).mode);
+    await t.click(150, 270);
+    await t.sleep(3000);
+    const [a, b] = (await boat()).boat;
+    await t.click(150, 270);
+    await t.sleep(3000);
+    const [c, d] = (await boat()).boat;
+    ok(Math.hypot(a - c, b - d) > 1, 'and they can row on');
   }
   for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
   console.log(bad ? `${bad} FAILED` : 'all well');

@@ -1214,7 +1214,12 @@ export function fairy(S, fair) {
             C = LINES.canal,
             [wx] = W(C.x, 0),
             narrow = Math.abs(girl.x - wx) < C.half + 1.7 || !S.room(tx, tz);
-          if (narrow) {
+          // (at the station not before the boat: a tap on it would be for her)
+          const [bx, bz] = W(SPOTS.platform[0] + 2.4, SPOTS.platform[1] + 0.3);
+          if (Math.hypot(girl.x - bx, girl.z - bz) < 3.4 && Math.hypot(z.x - bx, z.z - bz) < 5) {
+            if (trots || Math.hypot(z.x - bx, z.z - bz) > 0.5) trots = !run(z, bx, bz, dt, 3.4);
+            else z.walking = false;
+          } else if (narrow) {
             const back = trail.findLast(([x, z1]) => Math.hypot(x - girl.x, z1 - girl.z) > 1.1);
             if (back && gap > 1.3) trots = !run(z, back[0], back[1], dt, 3.4);
             else z.walking = trots = false;

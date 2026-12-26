@@ -220,7 +220,7 @@ export function garden(S, fair) {
   const PETS = [
     ['kermisflamingo0', ANIMALS2.flamingo, -24.6, 8.4, 'flamingo', 1],
     ['kermisflamingo1', ANIMALS2.flamingo, -18.4, 8.2, 'flamingo', -1],
-    ['kermisalpaca0', CARDS3.alpaca, -24.8, 18.4, 'hum', 1],
+    ['kermisalpaca0', CARDS3.alpaca, -17.6, 22.2, 'hum', 1],
     ['kermisalpaca1', CARDS3.alpaca, -16.6, 13.2, 'hum', -1]
   ].map(([name, spec, x, z, sound, face]) => {
     const f = S.figure(name, spec);

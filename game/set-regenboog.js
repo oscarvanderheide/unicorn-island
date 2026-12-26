@@ -334,6 +334,26 @@ export default {
           range: 4
         },
         {
+          // on the jetty: the boat at its end in the picture, and the sea it goes to
+          name: 'steiger',
+          zone: [-36.4, 18.9, -32.2, 21.1],
+          pad: 0.3,
+          ax: -35.4,
+          az: 19.6,
+          fx: 0.2,
+          fz: 0.2,
+          lag: 0.7,
+          span: 10,
+          tall: 8,
+          rise: 0.34,
+          riseTall: 0.42,
+          ly: 0.6,
+          fy: 1,
+          near: NEAR,
+          dof: 0.5,
+          range: 4
+        },
+        {
           name: 'station',
           zone: [-32.4, 10, -25, 22],
           ax: -28.2,
