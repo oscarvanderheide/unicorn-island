@@ -142,7 +142,11 @@ export function station(S, fair) {
       if (fair.at() !== 'boat' || (open >= 0 && open < 1)) return;
       fair.parts.ride.go(() => {
         fair.go('done');
-        S.shared.boat?.launch('regenboog');
+        // (no boat to put them in: then on the jetty)
+        if (!S.shared.boat?.launch('regenboog')) {
+          [girl.x, girl.z] = fair.stand('done');
+          S.cut('off the ride, no boat');
+        }
       });
     }),
     'bootopwielen'

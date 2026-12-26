@@ -52,12 +52,16 @@ export default async function (t) {
   } else if (!(await until(async () => (await toy()).ph === 'round', 12)))
     console.log('FAIL the ride does not begin', JSON.stringify(await js('__p.info()')).slice(0, 400));
   else if (only === 'hill') {
+    await t.ev(`__p.watch('excuse', 3)`);
     await t.ev(`__p.toyDo('achtbaan', 'skip')`);
     console.log((await until(async () => (await toy()).ph === 'swing', 40)) ? 'ok   the dip' : 'FAIL no dip');
     const rest = await strip(n || 45, taps ? 0.75 : 1);
     let k = 0;
     while ((await toy()).ph === 'swing' && k < 200) {
-      if (taps) await t.click(375, 170);
+      // (on the girl herself, as a child does)
+      const { girl } = await js('__p.info()'),
+        her = await js(`__p.screenOf(${girl[0]}, ${girl[2] + 0.5}, ${girl[1]})`);
+      if (taps) await t.click(her?.[0] ?? 375, her?.[1] ?? 170);
       k++;
       await t.sleep(1000 / (taps || 2));
     }

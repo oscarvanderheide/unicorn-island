@@ -6,7 +6,7 @@
 // ROUGH: bare rails on plain posts; no lamps, no cloud before the star, the wheels are simply gone after the splash, the hull is copied
 import { THREE, card, slab, paper, whiteEdge, circlePts, WATER_Y } from './kit.js';
 import { regenboogLand } from './lands.js';
-import { come, home, mine } from './sister.js';
+import { come, home, mine, run } from './sister.js';
 import { mamaSky } from './mamasky.js';
 import { SPOTS, LINES } from './fair.js';
 import { track } from './fair-track.js';
@@ -228,7 +228,7 @@ export function ride(S, fair) {
 
   /* ---------------- the star over the last top, and mama far behind it ---------------- */
   const star = live(new THREE.Group()),
-    HANG = [T.loop.getPointAt(T.sTop / T.LEN).x - 0.5, T.high(T.sTop) + 2.75, T.loop.getPointAt(T.sTop / T.LEN).z];
+    HANG = [T.loop.getPointAt(T.sTop / T.LEN).x - 0.5, T.high(T.sTop) + 2.4, T.loop.getPointAt(T.sTop / T.LEN).z];
   star.add(
     card(
       Array.from({ length: 10 }, (_, i) => {
@@ -252,7 +252,7 @@ export function ride(S, fair) {
     g.fillStyle = r;
     g.fillRect(0, 0, 128, 128);
     const halo = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.2, 4.2),
+      new THREE.PlaneGeometry(4.8, 4.8),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })
     );
     halo.position.z = -0.12;
@@ -337,6 +337,7 @@ export function ride(S, fair) {
     wet = -1,
     turned = 0,
     given = 0,
+    held = 0,
     all = 0; // (seconds since it began)
   const phase = name => {
     ph = name;
@@ -500,7 +501,18 @@ export function ride(S, fair) {
       let last = true;
       riders.forEach((r, i) => {
         const was = r.in;
-        r.in = clamp((t - 0.1 - i * 0.35) / 0.65, 0, 1);
+        if (r.runs) {
+          // (her sister comes running first)
+          last = false;
+          const [x, z] = S.at(SPOTS.platform);
+          if (run(r.f, x + 0.9, z + 0.2, dt, 4.2) || Math.hypot(r.f.x - x, r.f.z - z) < 1.3 || t > 6) {
+            r.runs = false;
+            r.late = t - 0.1 - i * 0.35;
+            r.f.walking = false;
+          }
+          return;
+        }
+        r.in = clamp((t - (r.late || 0) - 0.1 - i * 0.35) / 0.65, 0, 1);
         if (r.in < 1) last = false;
         if (!was && r.in > 0) {
           r.from = [r.f.x, r.f.y || 0, r.f.z];
@@ -551,6 +563,12 @@ export function ride(S, fair) {
         say = m.step(dt);
       s = m.s;
       v = m.v;
+      // (a finger that stays down goes on pushing: a second finger is not felt while the first one rests there)
+      held = hands ? held + dt : 0;
+      if (held > 0.8) {
+        held = 0;
+        push();
+      }
       if (say === 'help') {
         // (nobody tapped: the unicorn hops, and it helps)
         hop = 1;
@@ -566,8 +584,8 @@ export function ride(S, fair) {
         phase('top');
         sfx.chime();
       }
-      // (nearly still, over the whole dip, and up with them as they come higher: so the star comes into the picture by itself)
-      aim(dt, [mix(-17.6, p.x, 0.6), mix(4.2, p.y + 0.9, 0.78), p.z], 0, 16.5, mix(0.21, 0.12, ease((m.goal - 0.4) / 0.6)));
+      // (nearly still and wide, over the dip and up to the last top: the first climb shows the star's glow, the next the star)
+      aim(dt, [mix(-19.5, p.x, 0.6), mix(6.4, p.y + 0.9, 0.6), p.z], 0, 20, mix(0.21, 0.12, ease((m.goal - 0.4) / 0.6)));
     },
     // slow and quiet: she taps the star, or reaches for it by herself
     top(dt) {
@@ -692,9 +710,11 @@ export function ride(S, fair) {
     // (low, against the sky)
     aim(dt, [p.x + 0.7, p.y + 1.95, p.z], 0, 11, 0.05, 1.5);
   };
-  const leave = () => {
+  /** everybody and everything as it was before the ride */
+  const release = () => {
     const afloat = ph === 'drop';
     ph = null;
+    splash.visible = false;
     hands = false;
     it.visible = false;
     it.userData.wheels.visible = true;
@@ -708,8 +728,12 @@ export function ride(S, fair) {
       if (afloat) r.f.y = 0;
     }
     riders = [];
+  };
+  const leave = () => {
+    const afloat = ph === 'drop',
+      f = over;
+    release();
     S.stopPlay();
-    const f = over;
     over = null;
     f?.();
     if (!afloat && mine(S, me)) home(S, me, 1);
@@ -731,7 +755,7 @@ export function ride(S, fair) {
       riders = [
         { who: 'girl', f: girl },
         ...(S.uni && !S.uni.away ? [{ who: 'uni', f: S.uni }] : []),
-        ...(z ? [{ who: 'zus', f: z }] : [])
+        ...(z ? [{ who: 'zus', f: z, runs: Math.hypot(z.x - girl.x, z.z - girl.z) > 2.6 }] : [])
       ];
       for (const r of riders) {
         // (carried, so faster than she walks: watch.js)
@@ -761,6 +785,11 @@ export function ride(S, fair) {
   return {
     step({ dt }) {
       hull();
+      // (broken off from outside, by a jump in the story book or a new round)
+      if (ph && S.playing() !== toy) {
+        release();
+        over = null;
+      }
       if (star.visible) star.rotation.z = Math.sin(performance.now() / 700) * 0.12;
       if (ph !== 'top' && ph !== 'take') showMama(dt, false, 0);
       if (!ph) {
