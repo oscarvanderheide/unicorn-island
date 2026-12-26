@@ -733,6 +733,8 @@ export function turtle(S, x, z, spots, loads = () => false) {
 export function seal(S, x, z, y) {
   const { sfx } = S,
     f = make(S, 'zeehond', x, z);
+  // (its belly on the stone, not the edge of its card)
+  y -= ANIMALS2.zeehond.rest * f.H;
   let mode = null,
     t = 0,
     claps = 0,

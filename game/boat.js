@@ -306,10 +306,14 @@ export function ferry(S, ends0) {
       [sx, sz] = ends[i].stand;
     return { x: mx, z: mz, a: Math.atan2(-(mz - sz), mx - sx) };
   }; // moored: its bow out to sea, ready to go (Oscar, 2026-11-30: at the beach it lay with its bow to the jetty, and had to be turned right round before she could row east)
+  // how high a sister's seat is in it (the bench's top is at .36: her hem just on it), and how far the waves lift it now
+  const BENCH = 0.35;
+  let sway = 0;
   const place = (x, z, a, bob) => {
     boat.x = x;
     boat.z = z;
     boat.a = a;
+    sway = bob;
     g.position.set(x, WATER_Y + bob, z);
     g.rotation.set(0, a, Math.sin(bob * 9) * 0.05);
   };
@@ -399,7 +403,7 @@ export function ferry(S, ends0) {
       bz = boat.z + fz * 0.85;
     z.x = k < 1 ? sx + (bx - sx) * k : bx;
     z.z = k < 1 ? sz + (bz - sz) * k : bz;
-    z.lift = (WATER_Y + 0.4 + up - (z.y || 0)) * k + (k < 1 ? Math.sin(k * Math.PI) * 0.4 : 0);
+    z.lift = (WATER_Y + BENCH + sway + up - (z.y || 0)) * k + (k < 1 ? Math.sin(k * Math.PI) * 0.4 : 0);
     z.poseName = k > 0.5 ? 'sit' : null;
     z.view = 'side';
     z.walking = false;
@@ -411,7 +415,7 @@ export function ferry(S, ends0) {
       fz = -Math.sin(boat.a);
     girl.x = boat.x + fx * 0.19;
     girl.z = boat.z + fz * 0.19 + 0.05;
-    girl.lift = WATER_Y + 0.4 + up - girl.y;
+    girl.lift = WATER_Y + BENCH + sway + up - girl.y;
     girl.poseName = 'sit';
     girl.view = 'side';
     if (Math.abs(fx) > 0.2) girl.face = Math.sign(fx);
@@ -419,7 +423,7 @@ export function ferry(S, ends0) {
       uni.busy = true;
       uni.x = boat.x - fx * 0.73;
       uni.z = boat.z - fz * 0.73;
-      uni.lift = WATER_Y + 0.36 + up - uni.y;
+      uni.lift = WATER_Y + 0.36 + sway + up - uni.y;
       uni.face = girl.face;
     }
     seatSister();
@@ -481,7 +485,7 @@ export function ferry(S, ends0) {
           [sx, sz] = ends[at].stand;
         girl.x = sx + (boat.x - sx) * k;
         girl.z = sz + (boat.z + 0.05 - sz) * k;
-        girl.lift = Math.sin(k * Math.PI) * 0.4 + (WATER_Y + 0.4 - girl.y) * k;
+        girl.lift = Math.sin(k * Math.PI) * 0.4 + (WATER_Y + BENCH - girl.y) * k;
         girl.poseName = k > 0.5 ? 'sit' : null;
         girl.view = 'side';
         if (!uni.away) {
@@ -675,7 +679,7 @@ export function ferry(S, ends0) {
           e = k,
           top = 8.5,
           [tx, ty, tz] = B.to; // (up high, then down onto the arch's top)
-        const gy = WATER_Y + 0.4 + (ty - WATER_Y - 0.4) * e + Math.sin(k * Math.PI) * top;
+        const gy = WATER_Y + BENCH + (ty - WATER_Y - BENCH) * e + Math.sin(k * Math.PI) * top;
         girl.x = B.from.gx + (tx - B.from.gx) * e;
         girl.z = B.from.gz + (tz - B.from.gz) * e;
         girl.lift = gy - girl.y;
@@ -795,7 +799,7 @@ export function ferry(S, ends0) {
           [sx, sz] = ends[at].stand;
         girl.x = boat.x + (sx - boat.x) * k;
         girl.z = boat.z + (sz - boat.z) * k;
-        girl.lift = (WATER_Y + 0.4 - girl.y) * (1 - k) + Math.sin(k * Math.PI) * 0.4;
+        girl.lift = (WATER_Y + BENCH - girl.y) * (1 - k) + Math.sin(k * Math.PI) * 0.4;
         girl.poseName = null;
         if (!uni.away) {
           // (behind her on the planks, whichever way the jetty points: never over the water)
@@ -864,7 +868,7 @@ export function ferry(S, ends0) {
         const k = t / G.in;
         girl.x = gagFrom[0] + (boat.x + 0.19 - gagFrom[0]) * k;
         girl.z = gagFrom[1] + (boat.z + 0.05 - gagFrom[1]) * k;
-        girl.lift = hop(k) + (WATER_Y + 0.4 - girl.y) * k;
+        girl.lift = hop(k) + (WATER_Y + BENCH - girl.y) * k;
         girl.view = 'side';
         girl.face = 1;
         girl.poseName = k > 0.6 ? 'sit' : 'up';
@@ -918,7 +922,7 @@ export function ferry(S, ends0) {
       girl.lean = 0;
       girl.x = gagFrom[0] + (sx - gagFrom[0]) * k;
       girl.z = gagFrom[1] + (sz - gagFrom[1]) * k;
-      girl.lift = (WATER_Y + 0.4 - girl.y) * (1 - k) + hop(k);
+      girl.lift = (WATER_Y + BENCH - girl.y) * (1 - k) + hop(k);
       if (k >= 1) {
         mode = null;
         g.rotation.z = 0;

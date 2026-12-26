@@ -3147,7 +3147,8 @@ export const ANIMALS2 = {
     ]
   },
   dolfijn: { w: 240, h: 240, draw: drawDolfijn, frames: 3, size: 1.3, does: ['rise', 'top', 'dive'] },
-  zeehond: { w: 198, h: 160, draw: drawZeehond, frames: 3, size: 0.8, does: ['lie', 'clap', 'ball'] },
+  // (`rest`: the part of its card below its belly, that goes into the stone it lies on)
+  zeehond: { w: 198, h: 160, rest: 10 / 160, draw: drawZeehond, frames: 3, size: 0.8, does: ['lie', 'clap', 'ball'] },
   konijn: { w: 176, h: 176, draw: drawKonijn, frames: 4, size: 0.6, does: ['sit', 'hop', 'land', 'peek'] },
   papegaai: { w: 170, h: 190, draw: drawPapegaai, frames: 3, size: 0.6, does: ['perched', 'wings', 'talk'] },
   flamingo: {

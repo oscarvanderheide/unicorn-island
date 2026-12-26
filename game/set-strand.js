@@ -257,7 +257,7 @@ export default {
       root.add(dune);
     }
     root.add(slab(ROCK, H_ROCK, 0.32, P('rock2'), P('rock')));
-    root.add(slab(SEALROCK, -0.3, 0.5, P('rock2'), P('rock')));
+    root.add(slab(SEALROCK, -0.3, 1.3, P('rock2'), P('rock')));
     // in each notch two treads of the planks' own wood, down from the deck to the sand
     const treads = [];
     for (const N of NOTCHES) {
