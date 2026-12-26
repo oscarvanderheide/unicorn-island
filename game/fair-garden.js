@@ -221,6 +221,7 @@ export function garden(S, fair) {
     m.receiveShadow = m.castShadow = true;
     g.userData.walkIn = true;
     g.userData.y = y;
+    g.name = 'lint';
     g.add(m);
     g.visible = false;
     root.add(g);
@@ -282,9 +283,9 @@ export function garden(S, fair) {
         const [ox, oz] = S.at([0, 0]),
           x = girl.x - ox,
           z = girl.z - oz;
-        // (she may cut a corner: a stretch ahead counts too, and nothing is ever left lying behind her)
+        // (she may cut a corner, or ride straight over the lawn: a long stretch ahead counts too, and nothing is ever left lying behind her)
         let far = i0;
-        for (let i = i0; i <= Math.min(N, i0 + 16); i++) if (Math.hypot(pts[i].x - x, pts[i].z - z) < 1.6) far = i;
+        for (let i = i0; i <= Math.min(N, i0 + 30); i++) if (Math.hypot(pts[i].x - x, pts[i].z - z) < 1.6) far = i;
         if (far > i0) {
           fair.ribbon(far / N);
           sfx.tick();

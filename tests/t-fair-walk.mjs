@@ -1,5 +1,6 @@
 // The fair's street, walked with the stick: out by both gates and back, and against its walls and houses.
-//   node cdp.mjs tests/t-fair-walk.mjs
+// Every line says ok or FAIL: she is where she may be, and in nothing that is drawn.
+//   ONLY=white (gates still shut) | gay (default) node cdp.mjs tests/t-fair-walk.mjs
 export default async function (t) {
   const js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
     o = [155.05, 53.53],
@@ -14,7 +15,8 @@ export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
-  await t.ev(`__p.story('The fair: together again, along the ribbon')`);
+  const white = process.env.ONLY === 'white';
+  await t.ev(`__p.story('${white ? 'The fair: through the tiny door, all white' : 'The fair: together again, along the ribbon'}')`);
   await t.sleep(2500);
   await ready();
   // (pushed, as with the stick: into each gate, on through the alley, out at the other end, and back; and against the walls)
@@ -25,19 +27,28 @@ export default async function (t) {
     await t.sleep(150);
   };
   const L = 'ArrowLeft', R = 'ArrowRight', U = 'ArrowUp', D = 'ArrowDown';
-  for (const [n, from, ...way] of [
-    ['out to the garden', [-8.6, 18.4], [[L, U], 700], [[L], 1500]],
-    ['and back', [-11.6, 17], [[R], 500], [[R, D], 1200]],
-    ['into the workshop', [2.6, 18.4], [[R, U], 700], [[R], 1600]],
-    ['and back', [5.2, 17], [[L], 500], [[L, D], 1200]],
-    ['south wall of the alley', [-11.6, 17], [[D], 900]],
-    ['between the west houses', [-7.6, 21.6], [[L], 900]],
-    ['behind the tower', [-5.2, 7.6], [[U], 900], [[L], 700]],
-    ['the corner by the doors', [2.4, 24.6], [[R], 700], [[D], 700]]
+  // [what, from, where she must end: (x, z) => true, pushes...]
+  const street = (x, z) => x > -9.8 && x < 3.8 && z < 27,
+    garden = x => x < -11.8,
+    boards = x => x > 5,
+    // (white: her nose against the curtain, not through it)
+    curtain = x => x < 4.2;
+  for (const [n, from, fine, ...way] of [
+    ['out to the garden', [-8.6, 18.4], white ? street : garden, [[L, U], 700], [[L], 1500]],
+    ...(white ? [] : [['and back', [-11.6, 17], street, [[R], 500], [[R, D], 1200]]]),
+    ['into the workshop', [2.6, 18.4], white ? curtain : boards, [[R, U], 700], [[R], 1600]],
+    ...(white ? [] : [['and back', [5.2, 17], street, [[L], 500], [[L, D], 1200]], ['south wall of the alley', [-11.6, 17], (x, z) => z < 18.5, [[D], 900]]]),
+    ['between the west houses', [-7.6, 21.6], x => x > -9.6, [[L], 900]],
+    ['into a west shop', [-7.6, 20.6], x => x > -9.6, [[L], 1100]],
+    ['into an east shop', [1.6, 20.6], x => x < 3.6, [[R], 1100]],
+    ['behind the tower', [-5.2, 7.6], (x, z) => z > 5.6, [[U], 900], [[L], 700]],
+    ['the corner by the doors', [2.4, 24.6], (x, z) => x < 4.2 && z < 26.5, [[R], 700], [[D], 700]]
   ]) {
     await t.ev(`__p.placeAt(${o[0] + from[0]}, ${o[1] + from[1]})`);
     await t.sleep(700);
     for (const [k, ms] of way) await push(k, ms);
-    console.log(n.padEnd(26), JSON.stringify(from), '->', JSON.stringify(await her()));
+    const p = await her(),
+      inside = await js('__p.dbg.herIn()');
+    console.log(fine(...p) && inside < 2 ? 'ok   ' : 'FAIL ', n.padEnd(26), JSON.stringify(from), '->', JSON.stringify(p), inside ? 'inside something: ' + inside : '');
   }
 }

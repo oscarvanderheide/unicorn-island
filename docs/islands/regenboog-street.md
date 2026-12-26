@@ -2,8 +2,8 @@
 
 How the square of the fair (`regenboog-fair-plan.md`) is laid out. Where the two differ, this page holds. Set's measure: x east, z south. Built in
 `game/fair-street.js` (houses, gates, paving, tower, lights), `game/fair-play.js` and `game/gumball.js` (crank, ball bath). The pictures and code in
-`regenboog-street/` are the drafts it was built after, not a module to load. Tests: `ONLY=white|gay|play node cdp.mjs tests/t-fair-square.mjs`, and
-`tests/t-fair-walk.mjs` for the gates and walls.
+`regenboog-street/` are the drafts it was built after, not a module to load. Tests: `ONLY=white|gay|play node cdp.mjs tests/t-fair-square.mjs`,
+`ONLY=white|gay` `tests/t-fair-walk.mjs` for the gates and walls, `ONLY=foot|ride|parcel` `tests/t-fair-ribbon.mjs` for the ribbon and the taps in the gate.
 
 ## The idea
 
@@ -69,7 +69,11 @@ the ribbon, west of the maypole, between station and jetty. White until the part
 `plein` (set's measure): `ax -3, az 16.5, fx 0.45, fz 0.55, lag 0.7, span 17, rise 0.25, ly 2.9, near -1, side 2.5, dof 0.4, range 5`. Lower and looking up a little more than
 before, so that roofs and the tower are in the picture.
 
-Zones: `plein` x -9.2..3.2, `tuin` starts west of it, `werkplaats` east of it. So the picture changes in the gate, and in the alleys the front houses are not before her.
+Zones: `plein` x -9.75..3.75, `tuin` west of it, `werkplaats` east of it, and an alley each its own: `steeg-tuin` and `steeg-werk`, turned 0.42 (from the garden's side and from
+the workshop's), because from straight before them the front houses stand between. The border lies just behind the gates: before a shut one the picture stays the street's.
+
+**Taps:** one in a gate, or on the house it stands in, takes her right through, either way; from the garden also one on the alley's high wall or on the backs of the houses.
+From the fairy to the boat's parcel is four taps along the ribbon.
 
 ## Checked in the draft, at 750 × 313
 
@@ -78,8 +82,8 @@ Zones: `plein` x -9.2..3.2, `tuin` starts west of it, `werkplaats` east of it. S
 - From the middle (-3, 20.6) both gates, the cups, the crank, every guest and the shops are in the picture and clear of the buttons, except the front shop on the east
   side: the unicorn button covers its keeper. It is free again from the doors, and when she walks to it.
 - The rails run along z 27 (over the wall) and z -0.6: all houses stand between z 7 and 25.5, so nothing touches them.
-- In the game: both gates walked there and back, no way through houses and walls. Coming back from the garden she is out of sight behind the front house for
-  about a second.
+- In the game: both gates walked there and back, no way through houses and walls, the ribbon followed to its end on foot and riding. Passing through a gate she is out of
+  sight for about a second.
 - Not checked: the ride's view of the roofs, a real phone.
 
 ## To make
