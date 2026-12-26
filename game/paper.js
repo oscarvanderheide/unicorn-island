@@ -2896,7 +2896,46 @@ function noise(dur, vol = 0.08, hp = 1200, type = 'highpass') {
   g.connect(a.destination);
   s.start(t);
 }
+/** paper worked by hand, `dur` seconds of it: a hiss through a narrow band round `hz`, as loud at every moment as `shape(k)` says (0 .. 1 of the way);
+ *  `grain`: how much of it is loose crackles, 0 all hiss, 1 all crackles */
+function handwork(dur, vol, hz, shape, grain = 0) {
+  const a = audio();
+  if (!a) return;
+  const b = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate),
+    d = b.getChannelData(0);
+  let left = 0;
+  for (let i = 0; i < d.length; i++) {
+    if (Math.random() < 90 / a.sampleRate) left = 1;
+    left *= 1 - 700 / a.sampleRate;
+    d[i] = (Math.random() * 2 - 1) * shape(i / d.length) * (1 - grain + grain * left * 1.6);
+  }
+  const s = a.createBufferSource(),
+    f = a.createBiquadFilter(),
+    g = a.createGain();
+  s.buffer = b;
+  f.type = 'bandpass';
+  f.frequency.value = hz;
+  f.Q.value = 0.8;
+  g.gain.value = vol;
+  s.connect(f);
+  f.connect(g);
+  g.connect(a.destination);
+  s.start();
+}
 const sfx = {
+  /** scissors through wrapping paper (fair-fairy.js): the blades slide along it for `dur` seconds, and close with a snick */
+  snip(dur = 0.38, v = 1) {
+    handwork(dur, 0.2 * v, 3600, k => 0.25 + 0.75 * k, 0.45);
+    setTimeout(() => {
+      handwork(0.05, 0.22 * v, 5200, k => 1 - k);
+      tone(2900, 0.05, 'triangle', 0.02 * v, 0.8);
+    }, dur * 1000);
+  },
+  /** paper folded over: it crackles as it bends, and then a thumb runs along the crease */
+  fold(v = 1) {
+    handwork(0.42, 0.34 * v, 2300, k => Math.sin(k * Math.PI), 0.95);
+    setTimeout(() => handwork(0.26, 0.15 * v, 1700, k => Math.sin(k * Math.PI) ** 0.7, 0.15), 430);
+  },
   bleat() {
     tone(330, 0.55, 'sawtooth', 0.05, 0.92, 7);
     tone(495, 0.5, 'triangle', 0.04, 0.9, 7);

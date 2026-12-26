@@ -30,7 +30,7 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 
 - **Gates.** Each is a house with an arch she walks through, and an alley behind it: west to the bridge (x -13.5, z 17), east to the stage door (7, 17). Garden gate: blue bars,
   and **the garden has grown out through it**: green and roses thick round the arch, lawn and the garden's path out onto the paving, and behind it a hedge instead of a wall. As it opens the hedge lights up, with
-  lamps on a string and among the roses: green and light between pink and brown houses, that is how one notices it. No sign, no arrow. White like the rest till the colours come. Workshop gate: two green barn doors on a rail, a big footprint in paint on each; they slide apart, and behind them is the alley in warm lamplight. **These doors keep their colour in the white street, shut and open: the only coloured thing there** (also the struts behind the guests are pale), so she finds the workshop by herself. Nobody and nothing points at it, and no paper hangs in it. They open when bridge and stage door open. Alley walls: north (z 15.7) 2.6 high, **south (z 18.5)
+  lamps on a string and among the roses: green and light between pink and brown houses, that is how one notices it. No sign, no arrow. White like the rest till the colours come. Workshop gate: two green barn doors on a rail, a big footprint in paint on each; they slide apart, and behind them is the alley in warm lamplight. **In the white street they are blank too, shut and open, with the alley and the light behind them. Only the round pink handle of the left door keeps its colour: the one coloured thing there is, small, so that it has to be found.** Nobody and nothing points at it, and no paper hangs in it. They open when bridge and stage door open. Alley walls: north (z 15.7) 2.6 high, **south (z 18.5)
   at most 0.55**, or it hides her.
 - **Town hall** (-3, 6.6), `SPOTS.hall`: `regenboog-townhall.md`. Nothing stands on the middle before it for good: this is the town square, without rides. The teacups
   are in the garden.
@@ -74,7 +74,8 @@ popcorn round begins), `lend(false)` puts them back at their own places. For the
 itself. Sloth, mole and lamps go on.
 
 **White:** the same street as blank card: windows dark blue-grey, no lights, no wares, everybody frozen in the middle of what they do. Odd and
-empty, not frightening.
+empty, not frightening. Behind the houses stand sheets of white card, cut like clouds and hills (`behind`), so that no green, sea or blossom of the garden shows over the roofs or
+between them. They sink into the ground as the colour comes down the street.
 
 ## The ball bath, in the garden
 

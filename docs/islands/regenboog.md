@@ -24,8 +24,8 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
    fairground doors with a sleeping sun on them, between round bushes. She rings the bell, two eyes look out at her, something goes clonk, and
    the great doors slide apart: no small door in them. She walks in, the camera goes ahead of her, and doors, bushes and wood sink into the ground behind her.
 2. **The white fair** (`square`). A street of blank card, quiet, and she may wander as long as she likes. Before the town hall stand two white covers, one with her sister's shape and
-   one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! *Bubble, the fairy: a big parcel in colourful paper.* The workshop's door, the
-   only coloured one in the street, stands open from then on. Nobody points at it.
+   one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! *Bubble, the fairy: a big parcel in colourful paper.* The workshop's gate
+   stands open from then on. Its round pink handle is the only thing with colour in the whole white street. Nobody points at it.
 3. **The paper** (`asked`, `paper`, `small`). She makes it with her own feet: paint, stamps with the pogo stick, glitter, and the snapper cuts it off. The roll is too big for the door; the
    witch's potion makes it small.
 4. **The surprise** (`party`). Everything goes black, only eyes. Lamp after lamp goes on, the colour runs down the street, and everybody comes to her with two parcels in her own paper: her sister and
