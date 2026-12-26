@@ -27,7 +27,7 @@ export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
-  await t.ev(`__p.story('${only === 'white' ? 'The fair: through the tiny door, all white' : 'The fair: together again, along the ribbon'}')`);
+  await t.ev(`__p.story('${only === 'white' ? 'The fair: through the great doors, all white' : 'The fair: together again, along the ribbon'}')`);
   await t.sleep(2500);
   await ready();
   if (only !== 'white') await t.ev(`__p.placeAt(${o[0] - 3}, ${o[1] + 20.2})`);

@@ -9,7 +9,7 @@ const O = [155.05, 53.53],
   [W, H] = UP ? [390, 664] : [750, 313],
   LOOKS = {
     jungle: ['The fair: alone in the jungle', { landing: 0, snake: [-13.4, 35.4], path: [-9.4, 35.2], doors: [-4.2, 29.6] }],
-    square: ['The fair: through the tiny door, all white', { inside: 0, street: [-3, 12.4], hall: [-3, 9], gate: [0.6, 19.4] }],
+    square: ['The fair: through the great doors, all white', { inside: 0, street: [-3, 12.4], hall: [-3, 9], gate: [0.6, 19.4] }],
     asked: ['The fair: the fairy has asked, the stage door is open', { asked: 0, paint: [10, 16.4], sheet: [15, 18.6], bench: [10.6, 11.4], rack: [20, 15.4] }],
     party: ['The fair: surprise, two parcels', { parcels: 0 }],
     ribbon: ['The fair: together again, along the ribbon', { bridge: [-11.6, 17], garden: [-18, 17], swings: [-31, 9.4], cups: [-40, 9.6], station: [-43, 15.6] }],

@@ -31,7 +31,7 @@ otherwise about the garden, this page holds.
 | Big wheel | -19.4, 7.0 | in the pond; planks to z 10.15 |
 | Swing ride | -31, 5.0 | measures in `regenboog-swings.md` |
 | Teacups | -41.6, 5.0 | saucer 2.85 from middle to edge, tent 4.4 |
-| Ball bath | -31.6, 23.0 | an oval: 3.3 to each side and 2.5 to the front and back, and 0.46 more with its rim (north edge at z 20.0); open lawn south and west of it |
+| Ball bath | -31.6, 23.0 | an oval pit in the land (`pitOutline`): 3.3 to each side and 2.5 to the front and back, and 0.5 more with its cushion (north edge at z 20.0); open lawn south and west of it |
 | Maypole | -18.6, 24.6 | south of the way, away from the ribbon |
 | Station, platform | -46, 14 and -44.4, 15.2 | |
 | Jetty | -49, 20, planks x -55.3..-49.9 | she stands at (-53.8, 20) after the ride |
@@ -42,7 +42,7 @@ otherwise about the garden, this page holds.
 
 - the wide one, 2 wide: (-14.4, 17), (-18.5, 16.6), (-24, 16.9), (-30, 16.3), (-36, 16.6), (-43, 17.6), (-49.2, 20);
 - 1.6 wide, to the wheel: (-17.2, 16.9), (-18.3, 14.4), (-19.4, 11.2); to the swing ride: (-29.8, 16.4), (-30.8, 12.8), (-31, 9.6); to the teacups: (-40.2, 17), (-40.8, 14), (-41.2, 11.6), (-41.6, 9.6);
-  to the station: (-43.4, 17.6), (-44.3, 16.8); 1.5 wide, to the bath: (-25, 16.9), (-25.4, 19.2), (-27, 21.6), (-28.4, 22.6);
+  to the station: (-43.4, 17.6), (-44.3, 16.8); 1.5 wide, to the bath: (-25, 16.9), (-25.2, 19.2), (-26, 21.4), (-27.1, 22.6);
 - they widen before the ride: radius 1.4 at (-19.4, 11.6), 1.7 at (-31, 9.2), 1.7 at (-41.6, 9.7).
 
 ## Planting
@@ -69,12 +69,14 @@ White before the surprise, like everything else (`fair.twin`).
 
 Something to come back to: she runs in, and every time something else happens. Nothing has to be done there and nothing can go wrong.
 
-- **Wading** (`fair-bath.js`). The balls come up to her waist. They pile up before her, close behind her, and show the sun on the floor for a moment. She hops over the rim; a tap is a run and a jump, and her sister
-  jumps after her. What she pushes stays in, only what is thrown lands on the lawn, and hops back by itself after a while.
-- **The rainbow.** Left alone the balls lie in rings of colour. Playing stirs them; when everybody has been out for some seconds, each hops back to its own ring.
+- **It is dug into the lawn**, full to the brim with balls of six colours, mixed, with a soft cushion lying round it. She is in it, not on it: a pile on top of the grass felt like stacked balls. Under the
+  loose balls lies a layer that never moves, so no floor ever shows.
+- **Wading** (`fair-bath.js`). She hops over the cushion, sinks in up to her middle and goes slowly. The balls press against her and flow back behind her, as water does.
+- **The jump.** A tap is a run and a jump: she goes right under, balls fly mostly straight up and come down round her, and up she comes. Her sister jumps after her.
+- **Balls outside.** What lands on the cushion rolls in again; what lands on the lawn stays there, to be kicked about, and the elephant sucks it up first. Nothing goes back by itself while she can see it: that
+  is done when she is far away. No net round it: the hedge and the cushion stop most balls, and a net would stand before her.
 - **The elephant in the hedge** (`fair-elephant.js`) is a hedge until she taps it. Then it opens an eye, sucks up balls and sprays them over the bath. Tapped on while it is busy it takes more and blows
   harder; the third time is too much and it sneezes.
-- **The armadillo** (`fair-armadillo.js`) lies rolled up among the balls, a little larger, with bands. Now and then it peeps. Touched, it pops up, looks at her, and bounces off to hide in another corner.
 - **The horn.** While they wade, balls stick on the unicorn's horn. At three it shakes them off.
 - **Sounds:** soft pops, a rustle, a sneeze, a giggle. No notes for what she pushes.
 

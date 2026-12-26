@@ -10,7 +10,7 @@ export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
-  await t.ev(`__p.story(${JSON.stringify(process.env.NAME || 'The fair: through the tiny door, all white')})`);
+  await t.ev(`__p.story(${JSON.stringify(process.env.NAME || 'The fair: through the great doors, all white')})`);
   await t.sleep(2500);
   await ready();
   for (const [i, p] of (process.env.AT || '-1.9,25.2;-1.9,26;3.5,26.4;2.7,26;-7,26.4;-1.9,24.2').split(';').entries()) {

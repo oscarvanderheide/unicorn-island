@@ -56,7 +56,7 @@ export default async function (t) {
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
   if (!only || only === 'ask') {
-    await story('The fair: through the tiny door, all white');
+    await story('The fair: through the great doors, all white');
     const g = (await js('__p.info()')).girl;
     o = [g[0] + 1.9, g[1] - 24.2];
     console.log('origin', o);
@@ -74,7 +74,11 @@ export default async function (t) {
   if (!only || only === 'give') {
     await story('The fair: the roll is small, to the fairy');
     await shot('4-waits');
-    await tap(9.1, 0.5, 16.9);
+    // (out on the street with it, to the fairy)
+    await t.ev(`__p.watch('excuse', 2); __p.placeAt(${o[0] + 1.4}, ${o[1] + 18.9})`);
+    await t.sleep(900);
+    await shot('4b-street');
+    await tap(-1.9, 0.5, 18.4);
     await until(async () => (await fee()).film === 'krijgt', 8);
     for (const [s, n] of [[1.2, 'hug'], [2.5, 'taken'], [4.6, 'door']]) {
       await until(async () => (await fee()).t >= s, 8);
@@ -94,9 +98,13 @@ export default async function (t) {
   }
   // the story book in the middle of the surprise: the street is whole again, in white and in colour
   if (only === 'break') {
-    for (const [s, name] of [[27, 'The fair: through the tiny door, all white'], [34.5, 'The fair: together again, along the ribbon']]) {
+    for (const [s, name] of [[27, 'The fair: through the great doors, all white'], [34.5, 'The fair: together again, along the ribbon']]) {
       await story('The fair: the roll is small, to the fairy');
-      await tap(9.1, 0.5, 16.9);
+      // (out on the street with it, to the fairy)
+    await t.ev(`__p.watch('excuse', 2); __p.placeAt(${o[0] + 1.4}, ${o[1] + 18.9})`);
+    await t.sleep(900);
+    await shot('4b-street');
+    await tap(-1.9, 0.5, 18.4);
       await until(async () => (await fee()).beat >= s, 45);
       await story(name);
       await t.sleep(1200);
@@ -119,7 +127,12 @@ export default async function (t) {
     await tap(-2.1, 0.6, 20.1);
     await t.sleep(1500);
     await shot('7-torn-more');
-    await film('samen', [3.4, 7.4, 12, 15.4, 20.6, 24.4, 27.8, 29, 30.6]);
+    // (the hug has a clock of its own, `hug`)
+    for (const s of [0.05, 0.9, 1.8, 3.6, 4.9, 6, 7.4, 8.4, 9.6]) {
+      await until(async () => (await fee()).hug >= s, 12);
+      await shot('hug-' + String(s).padStart(4, '0'));
+    }
+    await film('samen', [7.4, 12, 15.4, 20.6, 24.4, 27.8, 29, 30.6]);
     await shot('8-ribbon-0');
     await t.sleep(2600);
     await shot('8-ribbon');
@@ -148,7 +161,7 @@ export default async function (t) {
   }
   // the street: seen from everywhere she comes, white and in colour, and walked through both gates by finger
   if (only === 'white' || only === 'gay') {
-    await story(only === 'white' ? 'The fair: through the tiny door, all white' : 'The fair: together again, along the ribbon');
+    await story(only === 'white' ? 'The fair: through the great doors, all white' : 'The fair: together again, along the ribbon');
     await t.sleep(1200);
     const W = only === 'white' ? 'v-' : 'w-';
     await shot(W + '0');

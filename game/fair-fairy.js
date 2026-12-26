@@ -5,12 +5,13 @@
 //            her. She pulls the cover down, looks innocent, tries her own scrap of wrapping paper on it (much too small), and
 //            thinks of a big parcel. The workshop's gate stands open from then on: nobody points at it (fair-street.js)
 //   asked    she stays by the covers with her scrap. It pops off on the other side, she runs round and pulls again
-//   small    she waits on the workshop's side of that door, both arms out. She takes the roll and hugs it (fair.parts.rollTaken),
-//            pushes the girl to the middle, two waves of the wand, black, eyes, and the surprise: a spark lights lamp after
-//            lamp and wakes the clock, colour, and all of them come with the parcels (docs/islands/regenboog-surprise.md)
+//   small    she stands out on the street with both arms out, where one sees her from the workshop's gate. The girl brings her the small
+//            roll; only then it goes on: she hugs it (fair.parts.rollTaken), both go to their places, two waves of the wand, black, eyes, and
+//            the surprise: a spark lights lamp after lamp and wakes the clock, colour, and all of them come with the parcels
+//            (docs/islands/regenboog-surprise.md)
 //   party    her sister and her unicorn, each wrapped up tight in the girl's own paper: you see who it is, and nothing of them
 //            sticks out (tests/t-fair-wrap.mjs measures that). Seen from close by. Any tap tears at
-//            the nearest one, and whoever is in it goes on by itself. Then the three of them in each other's arms, and one
+//            the nearest one, and whoever is in it goes on by itself. Then the hug, in turns, and one
 //            thought: the star. They ask her: she holds out her empty hands, no idea. Then the boat, and she has never known
 //            less about anything: hands behind her back, whistling, off on tiptoe, till a hiccup gives her away
 //   ribbon   she stays there, whistling, and says nothing. Nothing points the way: they look round by themselves
@@ -18,14 +19,14 @@
 // she then goes on knowing nothing; from the third tap on she leans towards the garden's gate for a moment, the only hint there is.
 // Everything is read from the step (fair.at()), so any of it looks right in a save opened there.
 import { E, S as SM, C, U, P, piece, ink, line, eye } from './cut.js';
-import { FIGS } from './figures.js';
+import { FIGS, babyPose } from './figures.js';
 import { THREE } from './kit.js';
 import { drawKid } from './kids.js';
 import { drawPrints, SAMPLE } from './paperworks.js';
 import { STAR } from './loststar.js';
 import { bubbleOver, bubbleOverTwo, thought, THOUGHTS } from './bubble.js';
 import { come, mine, run } from './sister.js';
-import { ARCH, COVERS, SPOTS, LINES, PAPERS } from './fair.js';
+import { ARCH, COVERS, SPOTS, LINES } from './fair.js';
 import { darkness } from './fair-dark.js';
 
 const SCRAP = '#F6C445',
@@ -602,35 +603,17 @@ export function fairy(S, fair) {
   const { girl, sfx } = S,
     me = {},
     [sx, sz] = SPOTS.parcels,
-    [dx, dz] = SPOTS.stage,
     [ax, az, ar] = ARCH.work,
     W = (x, z) => S.at([x, z]);
-  // where she stands: at the workshop's gate, behind the stage door with open arms (where she who comes with the roll sees her), right of
-  // the parcels
+  // where she stands: out on the street where she who comes out of the workshop's gate with the roll sees her; right of the parcels
   const AT = {
-    door: [ax - 1.1, az + 0.75],
-    wait: [dx + 2.1, dz - 0.1],
+    wait: [-1.9, 18.4],
     party: [sx + 2.75, sz + 0.1],
     // (where she tiptoes to when they ask her about the boat; and where she stays after that: in sight between the zebra and the
     // man on stilts, not on the way to either gate)
     aside: [sx + 3.35, sz + 0.1],
     after: [0.35, 18.5]
   };
-  // from the street to the workshop: straight through the arch of the gate, along the alley, and through the stage door, which
-  // stands askew. Each a step before it, a step past it
-  const WAY = [
-      [ax + Math.sin(ar) * 0.9, az + Math.cos(ar) * 0.9],
-      [ax - Math.sin(ar) * 0.7, az - Math.cos(ar) * 0.7],
-      [dx - 0.8, dz + 0.74],
-      [dx + 0.66, dz - 0.61]
-    ],
-    /** 0 on the street, 1 in the alley, 2 in the workshop */
-    part = ([x, z]) => (x > dx ? 2 : (x - ax) * Math.sin(ar) + (z - az) * Math.cos(ar) < 0 && x > ax - 0.9 && z > az - 1.6 ? 1 : 0),
-    /** the way from one spot to another, through gate and door if they lie between them */
-    via = (a, b) => {
-      const [p, q] = [part(a), part(b)];
-      return [...(p < q ? WAY.slice(p * 2, q * 2) : WAY.slice(q * 2, p * 2).reverse()).map(w => w.slice()), b.slice()];
-    };
   // where the girl stands by the parcels, and how much of the square is in the picture when only the four of them are
   const spot = [sx - 2.75, sz + 0.5],
     CLOSE = 6.5;
@@ -678,13 +661,14 @@ export function fairy(S, fair) {
     const g = rollDrawn.getContext('2d');
     g.fillStyle = fair.paper();
     g.fillRect(0, 0, 512, 512);
-    for (const m of ends) m.color.set(fair.paper() === PAPERS[0] ? '#efe9dc' : fair.paper());
+    for (const m of ends) m.color.set(fair.paper());
     drawPrints(g, ownPrints(), 0, 0, 512, 512, 640);
     rollMap.needsUpdate = true;
   };
   {
-    const R = 0.18,
-      LONG = 1.06,
+    // (as large as in the girl's arms: fair-workshop.js)
+    const R = 0.12,
+      LONG = 0.7,
       geo = new THREE.CylinderGeometry(R, R, LONG, 26, 1, true),
       uv = geo.attributes.uv;
         const body = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: rollMap, roughness: 0.93 }));
@@ -711,7 +695,7 @@ export function fairy(S, fair) {
       return [h.x - ox, h.y + 0.06, h.z - oz + 0.14, 0.12];
     }
     if (at === 'fee') return [f.x - ox + f.face * 0.1, f.g.position.y + 0.44, f.z - oz + 0.2, 0.1 * f.face];
-    if (at === 'floor') return [sx + 3.3, 0.2, sz + 0.9, 0];
+    if (at === 'floor') return [sx + 3.3, 0.13, sz + 0.9, 0];
     return [sx + 0.2, 3.5, sz - 3.4, 0.5];
   };
   /** the roll on its way from one place to another, `k` 0 .. 1, in a bow `high` up */
@@ -922,10 +906,15 @@ export function fairy(S, fair) {
       if (z) {
         z.poseName = null;
         z.lean = 0;
+        z.with = undefined;
       }
       girl.poseName = null;
       girl.lean = 0;
       f.lean = 0;
+      letBaby();
+      girl.with = undefined;
+      heart.visible = false;
+      heartT = -1;
       both.hide();
       boat.hide();
     }
@@ -1118,7 +1107,7 @@ export function fairy(S, fair) {
     });
   };
 
-  /* the giving: she hugs the roll, pushes the girl to the middle, waves, waves again, black, eyes, and light */
+  /* the giving, out on the street: she hugs the roll, both go to their places, she waves, waves again, black, eyes, and light */
   const give = () => {
     if (fair.at() !== 'small') return;
     let hers = null,
@@ -1162,13 +1151,9 @@ export function fairy(S, fair) {
       });
       once(3.7, () => (f.hopV = 1.6));
       once(4.8, () => {
-        const gx = girl.x - ox,
-          gz = girl.z - oz;
-        // (along the front of where the parcels will stand)
-        hers = gx > sx + 1.5 ? [...via([gx, gz], [sx + 4.4, sz - 1.2]), [sx + 1.9, sz + 1.5]] : [];
-        hers.push([sx - 1.2, sz + 1.5], spot.slice());
-        // (she pushes: a step behind)
-        mine2 = [...via([gx, gz], [sx + 4.4, sz - 1.2]), AT.party.slice()];
+        // (the girl to the left, along the front; the fairy to the right behind her)
+        hers = [[sx - 0.6, sz + 1.4], spot.slice()];
+        mine2 = [AT.party.slice()];
         sfx.hop();
       });
       if (hers) {
@@ -1182,21 +1167,10 @@ export function fairy(S, fair) {
           if (t > 5.15) walk(f, mine2, 3.5, dt);
           if (!mine2.length) faceTo(f, girl.x);
         }
-        // (with them, a little ahead; nearer by at the door, where the rails of the ride hang in front of it)
-        // (and from the alley on seen from the street, where the two come out between the barn doors: the front houses stand in between)
-        const x = girl.x - ox;
-        if (x > ax + 0.6 && !film.out) lookAt(Math.max(x - 1.6, ax + 1.3), Math.min(girl.z - oz, sz - 1) + 0.6);
-        else {
-          lookAt(sx + 0.2 + 3.2 * ease((x - sx - 1.5) / 4), sz + 0.6 + 0.5 * ease((sx + 4 - x) / 3));
-          frame(CLOSE, 0.6);
-          if (!film.out) {
-            film.out = true;
-            [cam.x, cam.z] = [film.lookX, film.lookZ];
-            S.cut('from the alley to the street before it');
-          }
-        }
+        lookAt(sx + 0.1, sz + 0.5);
+        frame(CLOSE, 0.6);
       } else {
-        frame(hers ? 8.4 : 6, 0.45);
+        frame(6, 0.45);
         lookAt(girl.x - ox - 0.3, girl.z - oz + 0.3);
       }
       if (!hers || hers.length || mine2.length) {
@@ -1501,8 +1475,12 @@ export function fairy(S, fair) {
     // (the last one is out: a moment to see who that is, before they fall into each other's arms)
     seenOut = 0;
   const open = () => torn.map(n => n > 2);
-  // (her sister and her unicorn are both out of the paper: fair.mood)
-  fair.parts.fairy = { both: () => open()[0] && open()[1] };
+  // (how she feels: fair.mood)
+  fair.parts.fairy = {
+    both: () => open()[0] && open()[1],
+    /** she has seen the two parcels coming, or finds them there */
+    gifts: () => fair.at() === 'party' && !(film?.name === 'krijgt' && film.t - film.b < COME + 1.8)
+  };
   const tear = i => {
     if (torn[i] > 2 || fair.at() !== 'party' || film) return;
     torn[i]++;
@@ -1592,66 +1570,168 @@ export function fairy(S, fair) {
     });
   };
 
-  /* all three together; and then they ask her about the star, and about the boat */
-  // (`hug`: how long they hold each other, from when they do; then they are glad, `glad`, and stand there a moment)
-  const HUG = 4.62,
+  /* all three together; and then they ask her about the star, and about the boat.
+     The hug is the one after the hatching (hatch.js): in turns, cheek to cheek, eyes shut, and time for it. First the two sisters; then the
+     unicorn trots to her, and she goes down on her knees for it while her sister waits with her hands together. It has a clock of its own (`k`,
+     from when the sisters hold each other); the film's stands still till it is over */
+  const SISTERS = 4.4,
+    TROT = 1.1, // (they let go, and the unicorn comes)
+    BABY = 4.8,
+    AFTER = SISTERS + TROT + BABY,
+    BESIDE = 0.57, // how close two sisters stand in it, and how close the unicorn does
+    NEAR = 0.68,
     ASK = { glad: 6.4, apart: 8.4, turn: 9.2, star: 10.2, dunno: 14.4, look: 17.6, boat: 19, startle: 22.4, innocent: 23.6, after: 25.8, peek: 27.2, hic: 28.6, laugh: 30, end: 32.2 };
+  // the baby's drawing in the hug, or null: its own
+  let shows = null,
+    babyAct = null;
+  const takeBaby = u => {
+      if (babyAct) return;
+      babyAct = { u, act: u.act };
+      u.act = tick => (shows && !u.walking ? u.setFrame(babyPose(shows), 'side') : babyAct?.act?.(tick));
+    },
+    letBaby = () => {
+      if (!babyAct) return;
+      babyAct.u.act = babyAct.act;
+      babyAct.u.with = girl.with = undefined;
+      babyAct = shows = null;
+    };
+  // one paper heart that goes up slowly, swaying, out of the hug
+  const heart = new THREE.Mesh(S.heartGeo, new THREE.MeshStandardMaterial({ color: '#f29ab4', emissive: '#f29ab4', emissiveIntensity: 0.35, side: THREE.DoubleSide, roughness: 0.95 }));
+  heart.userData.live = heart.userData.walkIn = true;
+  heart.visible = false;
+  S.root.add(heart);
+  let heartT = -1,
+    heartAt = [0, 0, 0];
+  const heartUp = (x, y, z) => {
+      const [ox, oz] = W(0, 0);
+      heartAt = [x - ox, y, z - oz];
+      heartT = 0;
+    },
+    heartStep = dt => {
+      if (heartT < 0) return;
+      heartT += dt;
+      const k = heartT / 2.2;
+      heart.visible = k < 1;
+      if (k >= 1) heartT = -1;
+      heart.position.set(heartAt[0] + Math.sin(heartT * 2.6) * 0.06, heartAt[1] + heartT * 0.13, heartAt[2]);
+      heart.rotation.z = Math.sin(heartT * 2.6 + 0.6) * 0.18;
+      heart.scale.setScalar(Math.max(0.01, 1.3 * Math.min(1, k * 6) * (1 - ease((k - 0.65) / 0.35))));
+    };
+  let k = -1;
   const reunite = () => {
     const z = S.zus();
-    let meet = [],
-      snug = 0;
+    let meet = [];
+    k = -1;
+    const to = (q, x, v, dt) => {
+      const d = x - q.x;
+      q.walking = Math.abs(d) > 0.02;
+      q.x += Math.sign(d) * Math.min(Math.abs(d), v * dt);
+      return !q.walking;
+    };
+    /** the hug, till `k` is at its end; true while it lasts */
+    const hug = (u, dt) => {
+      if (k >= AFTER) return false;
+      const near2 = !meet.length && !girl.walking,
+        was = k,
+        at = q => was < q && k >= q;
+      if (k < 0) {
+        // she runs in before her sister, who turns to her: arms open, and into each other's
+        const there = near2 && (!z || to(z, girl.x - BESIDE, 2.2, dt));
+        if (z) {
+          z.view = 'side';
+          z.face = 1;
+          // (the smaller of the two before the taller one: both faces to be seen)
+          if (near2) z.z += (girl.z + (z.H < girl.H ? 0.05 : -0.05) - z.z) * Math.min(1, dt * 8);
+          z.poseName = z.walking ? null : 'omA';
+        }
+        if (near2) girl.poseName = 'omA';
+        if (there) k = z ? 0 : SISTERS;
+      } else k += dt;
+      const m = k - SISTERS - TROT,
+        squeeze = (q, a) => Math.floor(q / a) % 2 === 1;
+      if (k >= 0 && k < SISTERS) {
+        for (const q of [girl, z]) q.poseName = squeeze(k, 1.1) ? 'om2' : 'om1';
+        z.walking = false;
+        // (rocking a little, together)
+        z.lean = girl.lean = Math.sin(k * 2.2) * 0.035;
+        girl.with = z;
+        z.with = girl;
+      } else if (k >= SISTERS) {
+        // her sister a step back, her hands together; and the girl turns to the unicorn
+        if (z) {
+          z.lean = 0;
+          z.with = undefined;
+          const back = to(z, girl.x - 1.0, 1.5, dt);
+          z.face = 1;
+          z.poseName = back ? 'wacht' : null;
+        }
+        girl.lean = 0;
+        girl.view = 'side';
+        girl.face = 1;
+        const held = u && m > 0 && m < BABY - 0.6;
+        girl.poseName = held ? (squeeze(m, 1.1) ? 'hug2' : 'hug1') : u && m > -0.75 && m < BABY - 0.3 ? 'hugA' : null;
+        shows = held ? (squeeze(m, 1.1) ? 'rub2' : 'lean2') : null;
+      }
+      if (u) {
+        u.busy = true;
+        u.view = 'side';
+        // (it waits a little to the side till it is its turn)
+        const its = k >= SISTERS + 0.25 && m < BABY - 0.5;
+        const there = to(u, girl.x + (its ? NEAR : 1.35), its ? 1.3 : 1.6, dt);
+        if (its && !there && m > -dt) k = SISTERS + TROT - dt;
+        u.face = -1;
+        u.z += (girl.z - 0.14 - u.z) * Math.min(1, dt * 6);
+        if (its) {
+          u.with = girl;
+          girl.with = u;
+        }
+      }
+      if (at(0.25) && z) sfx.giggle();
+      if (at(1.1) && z) heartUp(girl.x - BESIDE / 2, 1.42, girl.z + 0.1);
+      if (at(1.4) && z) sfx.heart();
+      if (at(SISTERS + TROT + 0.3)) sfx.giggle();
+      if (at(SISTERS + TROT + 1.2)) heartUp(girl.x + 0.36, 1.12, girl.z + 0.1);
+      if (at(SISTERS + TROT + 2.2)) sfx.neigh(1.15, 0.5);
+      if (at(SISTERS + TROT + 3.3)) heartUp(girl.x + 0.36, 1.12, girl.z + 0.1);
+      if (k >= AFTER) {
+        letBaby();
+        girl.poseName = null;
+        if (z) z.poseName = null;
+      }
+      return true;
+    };
     play('samen', (t, dt) => {
-      const u = S.uni,
-        [ox] = W(0, 0);
+      const u = S.uni;
+      if (u) takeBaby(u);
+      heartStep(dt);
       // (close by: this is what it was all for)
-      frame(t < ASK.apart ? 5.2 : 7.4, t < ASK.apart ? 0.3 : 0.88);
-      lookAt(t < ASK.apart ? sx : t < ASK.innocent ? sx + 1.15 : sx + 1.5, sz + 0.45);
+      const close = t < ASK.glad;
+      frame(close ? 4.9 : t < ASK.apart ? 5.4 : 7.4, close ? 0.28 : t < ASK.apart ? 0.4 : 0.88);
+      S.playing().shot.rise = t < ASK.apart ? 0.24 : 0.32;
+      lookAt(t < ASK.apart ? sx + (k < SISTERS ? -0.05 : 0.15) : t < ASK.innocent ? sx + 1.15 : sx + 1.5, sz + 0.45);
       once(0, () => {
         sfx.cheer();
-        fair.parts.square?.cheer(7);
+        fair.parts.square?.cheer(2.6);
         meet = [[sx - 1.6, sz + 0.95], [sx - 0.02, sz + 0.6]];
       });
-      // the girl runs in between them; her sister puts her arms round her from the left, her unicorn its head against her from the right
+      // the girl runs in between the two of them
       if (meet.length && t > 0.1 && walk(girl, meet, 3.6, dt)) {
         girl.walking = false;
         faceTo(girl, girl.x - 1);
       }
-      const near2 = !meet.length;
-      if (z && t < ASK.turn) {
-        if (near2 && !snug) {
-          const d = girl.x - 0.5 - z.x;
-          z.walking = Math.abs(d) > 0.02;
-          z.view = 'side';
-          z.face = 1;
-          z.x += Math.sign(d) * Math.min(Math.abs(d), 3 * dt);
-          z.z += (girl.z - 0.03 - z.z) * Math.min(1, dt * 8);
-          if (!z.walking) {
-            snug = t;
-            sfx.heart();
-            S.confetti(girl.x - 0.2, 1.5, girl.z + 0.1, HEARTS, 18, S.heartGeo, 2);
-          }
-        }
-        const on = snug && t < snug + HUG;
-        // (arms round each other, rocking to and fro)
-        z.poseName = girl.poseName = on ? 'hold' : null;
-        z.lean = girl.lean = on ? Math.sin((t - snug) * 3.4) * 0.08 : 0;
-      }
-      if (u) {
-        u.busy = true;
-        const tx = girl.x + 0.66,
-          d = tx - u.x;
-        u.walking = near2 && Math.abs(d) > 0.02;
+      // (as long as they hold each other the film's own clock stands still, just before they are glad)
+      if (hug(u, dt)) film.t = Math.min(film.t, ASK.glad - 0.05);
+      if (u && !close) {
+        // (beside her, and glad)
+        const there = to(u, girl.x + 0.86, 1.6, dt);
         u.view = 'side';
-        u.face = t < ASK.turn ? -1 : 1;
-        if (near2) {
-          u.x += Math.sign(d) * Math.min(Math.abs(d), 2.6 * dt);
-          u.z += (girl.z + 0.06 - u.z) * Math.min(1, dt * 6);
-        }
-        u.lean = snug && t < snug + HUG ? 0.07 + Math.sin((t - snug) * 3.4) * 0.05 : 0;
+        u.face = t < ASK.turn && there ? -1 : 1;
+        u.lean = 0;
       }
       once(ASK.glad, () => {
         if (u) u.hopV = 2.2;
         sfx.neigh(1.1, 0.7);
+        fair.parts.square?.cheer(2.4);
       });
       once(ASK.glad + 0.8, () => {
         girl.view = 'side';
@@ -1750,7 +1830,7 @@ export function fairy(S, fair) {
       sfx.squeak();
       return;
     }
-    if (at === 'small') return S.walkThen(f.x + 0.7, f.z + 0.1, give, 1.4);
+    if (at === 'small') return S.walkThen(f.x + 0.7 * (Math.sign(girl.x - f.x) || 1), f.z + 0.1, give, 0.9);
     hic = 0.5;
     hiccup(1.3);
     if (!fair.past('party')) return;
@@ -1804,12 +1884,9 @@ export function fairy(S, fair) {
       stare = stared = 0;
     }
     else if (at === 'small') {
-      // (she has heard it: through the door, and there she is)
-      place(AT.door);
-      busy = via(AT.door, AT.wait);
+      place(AT.wait);
     }
     else if (at === 'party') place(AT.party, -1);
-    if (at === 'small') idle = 9;
   };
   const byHerself = (at, dt) => {
     idle += dt;
@@ -1818,13 +1895,10 @@ export function fairy(S, fair) {
     if (!busy && (toHic -= dt) < 0) {
       toHic = 6 + Math.random() * 6;
       hic = 0.45;
-      if (S.audible(f.x, f.z, 8)) hiccup();
+      // (with the roll in her arms the girl hears her from the workshop: that is where she is)
+      if (S.audible(f.x, f.z, at === 'small' ? 18 : 8)) hiccup();
       else hic = 0;
     }
-    const [ox, oz] = W(0, 0),
-      gx = girl.x - ox,
-      gz = girl.z - oz,
-      inside = gx < dx - 0.5 && gz < LINES.wall.z;
     if (busy) {
       if (walk(f, busy, 3.8, dt)) {
         busy = null;
@@ -1857,19 +1931,22 @@ export function fairy(S, fair) {
       pose('stand');
       return;
     }
-    // she waits with open arms. She who does not come is fetched: into the picture, a squeak, and back behind the stage door
+    // out on the street she waits with open arms, and hops now and then: for the roll. As the girl comes near she cannot keep still
     if (at !== 'small') return;
     f.face = Math.sign(girl.x - f.x) || 1;
-    pose('arms');
-    if (Math.hypot(f.x - W(...AT.wait)[0], f.z - W(...AT.wait)[1]) > 0.2) {
-      if (idle > 1.9 && !inside) busy = via([f.x - ox, f.z - oz], AT.wait);
-      return;
-    }
-    if (Math.floor(idle / 0.7) !== Math.floor((idle - dt) / 0.7)) f.hopV = 1.3;
-    if (inside && idle > 11 && gx < AT.door[0] - 2 && !S.playing()) {
-      busy = via([f.x - ox, f.z - oz], [Math.min(gx + 1.7, AT.door[0]), Math.max(LINES.fronts.north + 1.4, gz + 0.35)]);
-      sfx.squeak();
-    }
+    const comes = near(f.x, f.z, 5),
+      every = comes ? 0.7 : 2.2;
+    pose(comes && Math.floor(idle / 0.35) % 4 === 3 ? 'cheer' : 'arms');
+    if (Math.floor(idle / every) !== Math.floor((idle - dt) / every)) f.hopV = comes ? 1.6 : 1.2;
+  };
+
+  // (the drawings of the hug, made one by one while she unwraps them)
+  let soon = [],
+    pause = 0;
+  const ahead = dt => {
+    if (!soon.length || (pause -= dt) > 0) return;
+    pause = 0.2;
+    soon.shift()();
   };
 
   return {
@@ -1888,6 +1965,11 @@ export function fairy(S, fair) {
           boxes[0].become(sisterParcel(who, S.zus()?.wear || {}, prints, fair.paper()));
           boxes[1].become(unicornParcel(prints, fair.paper()));
           for (const b of boxes) b.setFrame(0);
+          soon = [
+            ...['omA', 'om1', 'om2', 'hugA', 'hug1', 'hug2'].map(n => () => girl.prime(0, n)),
+            ...['omA', 'om1', 'om2', 'wacht'].map(n => () => S.zus()?.prime(0, n)),
+            ...['lean2', 'rub2'].map(n => () => S.uni?.prime(babyPose(n)))
+          ];
         }
         const under = !fair.past('party');
         if (under) covers[0].become(sisterCover(S.sister()));
@@ -1913,9 +1995,10 @@ export function fairy(S, fair) {
       if (at === 'square') stirs(dt);
       else if (at === 'asked' || at === 'paper') caught(dt) || work(dt);
       else if (at !== null && at !== 'jungle') byHerself(at, dt);
-      // (well within sight of each other is near enough: she comes running the last bit)
-      if (at === 'small' && near(f.x, f.z, 2.7) && !S.playing()) give();
+      // (she has brought it all the way: near enough to give it to her)
+      if (at === 'small' && near(f.x, f.z, 1.5) && !S.playing()) give();
       if (at === 'party') {
+        ahead(dt);
         boxes.forEach((b, i) => {
           if (torn[i] > 2) return;
           if (torn[i]) {
@@ -1940,6 +2023,8 @@ export function fairy(S, fair) {
           z.view = 'front';
           if (!z.hop && Math.random() < dt * 1.4) z.hopV = 1.8;
         }
+        // (what is out of the paper is not in the way any more)
+        lumps.forEach((q, i) => q.move(sx + (i ? GAP : -GAP), torn[i] > 2 ? sz - 400 : sz));
         if (open()[0] && open()[1] && hold <= 0 && (seenOut -= dt) <= 0) {
           if (S.playing()?.name === 'fee-uitpakken') S.stopPlay();
           reunite();
@@ -1948,7 +2033,7 @@ export function fairy(S, fair) {
     },
     toys: {
       fee: {
-        state: () => ({ alone: +alone.toFixed(1), stirs: covers.map(c => c.stir > 0), here: f.g.visible, film: film?.name ?? null, t: +(film?.t ?? 0).toFixed(1), beat: +(film?.b ? film.t - film.b : 0).toFixed(1), torn: [...torn], at: [f.x, f.z].map(n => +n.toFixed(1)) }),
+        state: () => ({ alone: +alone.toFixed(1), stirs: covers.map(c => c.stir > 0), here: f.g.visible, film: film?.name ?? null, t: +(film?.t ?? 0).toFixed(1), beat: +(film?.b ? film.t - film.b : 0).toFixed(1), hug: +k.toFixed(2), torn: [...torn], at: [f.x, f.z].map(n => +n.toFixed(1)) }),
         ask,
         give,
         tear

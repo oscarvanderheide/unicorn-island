@@ -36,7 +36,7 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 - **Gumball machine** (1.62, 10.3): a small one with a crank, against the wall beside the sweet shop on the east side. The gumball rolls to her over the open middle.
 - **The two covers** (-4.4, 10.4) and (-1.6, 10.4), `COVERS`: left and right of the foot of the town hall's steps, as statues stand that are still to be unveiled; the way up between them stays free. Until the surprise.
   The fairy is not there at first; after her film she stays by them with her scrap.
-- **Parcels** (-3.1, 20.1), `SPOTS.parcels`: open paving until the surprise brings them down the street. The fairy: from the ribbon on she
+- **Parcels** (-3.1, 20.1), `SPOTS.parcels`: open paving until the surprise brings them down the street. The fairy waits for the roll at (-1.9, 18.4), in sight from the workshop's gate; from the ribbon on she
   stands at (0.35, 18.5), in sight between the zebra and the man on stilts, on the way to neither gate, whistling. The ribbon does not begin here but on the grass past the bridge.
 - **Lanterns** (-7.3, 19.9), (1.3, 19.9), (-7.5, 14.9), (1.5, 14.9): one thin post each, a warm patch on the paving under it.
 - **Overhead:** two strings from house to house, 6 to 6.3 high: lights at z 23.4, flags at z 21.4 (further north they hang across the clock, or before her as she stands on the steps). The one at z 23.4 is loose
@@ -86,7 +86,7 @@ the ribbon, west of the maypole, between station and jetty. White until the part
 before, so that roofs and the clock are in the picture.
 
 Zones: `plein` x -9.75..3.75, `tuin` west of it, `werkplaats` east of it, and an alley each its own: `steeg-tuin` and `steeg-werk`, turned 0.42 (from the garden's side and from
-the workshop's), because from straight before them the front houses stand between. (The film in which the fairy brings the girl out cuts there for the same reason: from the alley to the street before the gate.) The border lies just behind the gates: before a shut one the picture stays the street's.
+the workshop's), because from straight before them the front houses stand between. The border lies just behind the gates: before a shut one the picture stays the street's.
 
 **Taps:** one in a gate, or on the house it stands in, takes her right through, either way; from the garden also one on the alley's high wall or on the backs of the houses.
 From the garden's gate to the boat's parcel is four taps, the last three along the ribbon.
@@ -135,10 +135,16 @@ paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays wit
 - **Only the red cushion on the snapper's nose cuts** (`fair-snapper.js`): cutting ends her painting, so it must be meant. A finger has some room round it, up and to the left over
   the floor, never over the paper. A tap on the rest of him or on the paper in his mouth tickles him: eye shut, a giggle, some snippets, nothing cut.
 - **Between the yellow puddle and the snapper's red cushion** two steps of bare floor: a finger for the one must not hit the other.
-- **Right of it** close by the snapper's head and well before the back wall, a rack with six big rolls of paper (`PAPERS` in `fair.js`: white, pink, mint, night blue,
-  lilac, brown). **A tap chooses what her sheet is of:** a length flops out like a tongue, the giant roll takes that colour, and it runs down over the sheet from the snapper on.
-  Her prints stay. The end of the chosen one keeps hanging out. The colour goes along with the paper: rolled up, small after the potion, round her sister, the unicorn and
-  everybody she wraps. Once it is rolled up it can no longer change. The big scissors hang on the wall behind.
+- **No paper lies ready.** The floor is bare, only a tube hangs on the back wall, the snapper's mouth is empty: she chooses first (`fair.chosen()`). **Right of him**, close by his
+  head and well before the back wall, a rack with six big rolls (`PAPERS` in `fair.js`: pink, mint, night blue, lilac, brown, sea green; no white, for with little on it nobody
+  sees that it is hers). As long as she has none they peep out one after the other, each with the end of its paper out. Nobody points at them. Till then the picture stands a step
+  back, so that the rack is in it from the stage door on.
+- **A tap on a roll:** it flies up onto the tube and grows as wide as the sheet, the paper comes down into the snapper's mouth and out over the floor, over whatever was dropped
+  there. Its place in the rack is empty as long as her sheet is of it. **Another one later:** the new colour runs down over the sheet, her prints stay. The colour goes along with
+  the paper: rolled up, small after the potion, round her sister, the unicorn and everybody she wraps. Once it is rolled up it can no longer change. After the story she takes a
+  roll again for every sheet. The big scissors hang on the wall behind.
+- **The small roll** is really small: 0.7 long, 0.12 thick, the same in the fairy's arms. She carries it out through the stage door herself; no film takes her there. `fair.parts.holdsRoll()`
+  says whether she has it.
   - Every roll must be free to tap from anywhere at that end of the sheet: not behind the snapper's head, not under the picture's buttons. That is why the rack stands forward.
   - Every paint and every mixture must show on every paper: no paper as yellow, blue or red as a puddle.
 - **Floor:** long boards that run away from us, to z 21.7, with old splashes of paint. Long paper tubes lie along the open front and the east side: there it stops. Further to us

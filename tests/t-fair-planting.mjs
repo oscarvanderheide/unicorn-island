@@ -29,7 +29,7 @@ export default async t => {
   for (let i = 0; i < 80 && !(await t.ev('!!(window.__p && __p.info)').catch(() => false)); i++) await t.sleep(250);
   await t.sleep(1500);
   const white = only.includes('white');
-  await t.ev(`__p.story('${white ? 'The fair: through the tiny door, all white' : 'The fair: the star is hers, the sea is open'}')`);
+  await t.ev(`__p.story('${white ? 'The fair: through the great doors, all white' : 'The fair: the star is hers, the sea is open'}')`);
   await t.sleep(3000);
   if (only.includes('looks') || white)
     for (const [n, x, z] of [

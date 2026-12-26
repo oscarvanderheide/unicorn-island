@@ -1,7 +1,7 @@
 // The island that comes up out of the sea under the boat: a fair, frozen and white until the surprise (docs/islands/regenboog-fair-plan.md).
 // This file is the ground everything stands on: the land and the jetty, the island's rising, the way out of each place, the
 // cameras, and which pieces there are. What stands there is made by the pieces, each in a file of its own:
-//   jungle, doors       fair-jungle.js, fair-doors.js      the landing, the parrot, the wall with its bell and the tiny door
+//   jungle, doors       fair-jungle.js, fair-doors.js      the landing, the parrot, the wall with its bell
 //   square, fairy       fair-square.js, fair-fairy.js      the merry-go-round and the fronts; who asks for paper, and the surprise
 //   workshop            fair-workshop.js                   behind the fronts: paint, prints, the roll
 //   garden              fair-garden.js                     over the bridge: the ribbon's way, the wheel, the maypole
@@ -11,6 +11,7 @@
 // How far the story is, what is open and what is white: fair.js. A piece draws a wall; the stop in it is here (`bars`).
 import { THREE, paper, slab, blob, edgeMat, whiteEdge, grassMap, grassBump, facet } from './kit.js';
 import { shore } from './props.js';
+import { pitOutline } from './fair-bath.js';
 import { hallSteps } from './fair-townhall.js';
 import { regenboogLand, BACK } from './lands.js';
 import { theFair, STEPS, SPOTS, LINES } from './fair.js';
@@ -54,7 +55,7 @@ export default {
     const fair = (S.shared.fair = theFair(S));
 
     /* ---------------- the land and the jetty ---------------- */
-    shore(S, [[SAND, 0, 0.87, paper('#8fb98a', { map: grassMap, bump: grassBump })]]);
+    shore(S, [[SAND, 0, 0.87, paper('#8fb98a', { map: grassMap, bump: grassBump }), [pitOutline(0.05)]]]);
     for (let x = J0; x < JE - 0.02; x += 0.32)
       root.add(
         slab(rect(x, BR.z0 - 0.05, Math.min(x + 0.28, JE), BR.z1 + 0.05), 0.02, 0.06, paper('#c9a878'), edgeMat)
@@ -145,16 +146,12 @@ export default {
       if (gate) bars.push({ w, gate, hx: w[2], hz: w[3] });
     };
     {
-      const { wall: W, doors: D, tiny: T, canal: C, bridge: B, fronts: F, stage: G } = LINES,
+      const { wall: W, doors: D, canal: C, bridge: B, fronts: F, stage: G } = LINES,
         [wz0, wz1] = [W.z - W.half, W.z + W.half],
-        [d0, d1] = [D.x - D.wide / 2, D.x + D.wide / 2],
-        [t0, t1] = [T.x - T.wide / 2, T.x + T.wide / 2];
+        [d0, d1] = [D.x - D.wide / 2, D.x + D.wide / 2];
       bar(W.x0, wz0, d0, wz1);
       bar(d1, wz0, W.x1, wz1);
-      // (the big doors either side of the tiny one)
-      bar(d0, wz0, t0, wz1, 'doors');
-      bar(t1, wz0, d1, wz1, 'doors');
-      bar(t0, wz0, t1, wz1, 'tiny');
+      bar(d0, wz0, d1, wz1, 'doors');
       // the canal, and the bridge over it
       bar(C.x - C.half, C.z0, C.x + C.half, B.z - B.wide / 2);
       bar(C.x - C.half, B.z + B.wide / 2, C.x + C.half, C.z1);
@@ -262,7 +259,7 @@ export default {
           b.w[3] = open ? -9 : b.hz;
         }
         if (risen && S.where() === 'regenboog') {
-          // through the tiny door, or the big ones: she is in
+          // through the doors: she is in
           if (fair.at() === 'jungle' && girl.z < S.at([0, LINES.wall.z - 1.4])[1] && !S.playing()) fair.go('square');
           // evening with lamps from the surprise until she rows away
           if (fair.past('party') && !fair.past('done')) S.night();
