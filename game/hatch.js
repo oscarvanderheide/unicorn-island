@@ -224,6 +224,79 @@ export function nest(S, x, y, z, o = {}) {
     S.world(m);
     return { m, a: (i / 16) * Math.PI * 2, r0: 2.2 + (i % 4) * 0.5, h: 0.2 + (i % 3) * 0.3, sp: 0.6 + (i % 5) * 0.12 };
   });
+  // the sun's warmth for the egg: with every tap a few soft bits of light come loose from the sun and drift down into the
+  // nest, one after the other, and the egg glows a little warmer as each one reaches it. A few more with every tap, and
+  // a little of it stays, so that by the dark it is the sun that wakes her. Soft: nothing flashes
+  const soft = (color, size) => {
+    const m = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: glowTex(), color, transparent: true, opacity: 0, depthWrite: false, fog: false })
+    );
+    m.scale.setScalar(size);
+    m.visible = false;
+    m.userData.live = true;
+    S.world(m);
+    return m;
+  };
+  const RAYS = [4, 6, 8],
+    starMat = new THREE.MeshBasicMaterial({ color: '#ffb733', side: THREE.DoubleSide, fog: false }),
+    // (a little paper star with a soft light round it: light alone was lost on the pale sky and before the yellow sun)
+    rays = Array.from({ length: 8 }, () => {
+      const star = new THREE.Mesh(S.starGeo, starMat);
+      star.visible = false;
+      star.userData.live = true;
+      S.world(star);
+      return { m: soft('#ffa63d', 0.2), star, t: -1, from: new THREE.Vector3(), side: 0 };
+    }),
+    eggGlow = soft('#ffb347', 1.7);
+  let given = 0, // (how much of the sun's light is in the egg, 0 to 1)
+    glowK = 0,
+    wasLit = false;
+  const giveLight = n => {
+    const v = sunG.getWorldPosition(new THREE.Vector3());
+    rays.slice(0, RAYS[n - 1]).forEach((r, i) => {
+      r.t = -0.2 - i * 0.17;
+      // (less far out on the left: there they passed over the face of the girl who stands there)
+      r.side = (i % 2 ? 1 : -0.55) * (0.25 + (i % 3) * 0.2);
+      r.from.set(v.x + r.side * 1.1, v.y - 0.1 + (i % 3) * 0.25, v.z + 0.2);
+    });
+  };
+  const stepLight = dt => {
+    for (const r of rays) {
+      if (!r.m.visible && r.t === -1) continue;
+      r.t += dt;
+      const k = clamp01(r.t / 1.5),
+        q = ease(k);
+      r.m.visible = r.t > 0 && k < 1;
+      r.m.position.set(
+        lerp(r.from.x, wx, q) + Math.sin(k * Math.PI) * r.side * 0.8,
+        lerp(r.from.y, NEST_Y + 0.35, q) + Math.sin(k * Math.PI) * 0.35,
+        lerp(r.from.z, wz + 0.12, q)
+      );
+      // (far off by the sun it is as big in the picture as near by)
+      const show = Math.min(1, k * 5, (1 - k) * 6);
+      r.m.scale.setScalar(lerp(1.3, 0.5, q));
+      r.m.material.opacity = 0.6 * show;
+      r.star.visible = r.m.visible;
+      r.star.position.copy(r.m.position);
+      r.star.rotation.z = r.side * 2 + r.t * 1.5;
+      r.star.scale.setScalar(Math.max(0.01, lerp(2.2, 0.9, q) * show));
+      if (k >= 1) {
+        r.t = -1;
+        glowK = Math.min(1, glowK + 0.22);
+        given = Math.min(1, given + 1 / 18);
+      }
+    }
+    glowK = Math.max(0, glowK - dt * 0.45);
+    // (once it hatches it has its own light)
+    const own = hatching >= 0 ? 1 - clamp01(hatching / 2) : 1,
+      want = inNest ? own * (given * 0.4 + glowK * 0.45) : 0;
+    eggGlow.material.opacity += (want - eggGlow.material.opacity) * Math.min(1, dt * 4);
+    eggGlow.visible = eggGlow.material.opacity > 0.01;
+    eggGlow.position.set(wx, NEST_Y + 0.33, wz - 0.05);
+    const lit = inNest && hatching < 0 ? given * 0.2 + glowK * 0.4 : 0;
+    if (lit || wasLit) S.eggGlow(lit);
+    wasLit = lit > 0;
+  };
   // the egg as it hatches (hatchegg.js): a card of its own that takes the place of the egg's in the nest. The shell and
   // its bits fold away once she is out: the nest is empty (Oscar, 2026-12-24, on the shell that stayed: "it makes it feel
   // crowded up there. dont do that")
@@ -607,6 +680,7 @@ export function nest(S, x, y, z, o = {}) {
     sunTo = Math.min(1, sunTo + 1 / 3);
     sunG.userData.wob = 1;
     face(taps);
+    giveLight(taps);
     girl.face = 1;
     {
       const zs = S.zus();
@@ -718,7 +792,7 @@ export function nest(S, x, y, z, o = {}) {
       if (!egg() && S.quest.stage !== 'baby' && (inNest || sunTo > 0)) {
         inNest = false;
         sunTo = sunK = 0;
-        taps = 0;
+        taps = given = 0;
         hatching = -1;
         sisterIn = -1;
         waits = null;
@@ -735,7 +809,7 @@ export function nest(S, x, y, z, o = {}) {
         if (downAt > 4 && eve < 0.3 && hatching < 0) {
           if (S.playing() === watch) sunFilm();
           sunTo = 0;
-          taps = 0;
+          taps = given = 0;
           downAt = -1;
           face(0);
           blanket.visible = false;
@@ -794,6 +868,7 @@ export function nest(S, x, y, z, o = {}) {
             0.5
           );
       }
+      stepLight(dt);
       // night (the sun put to bed, or the sky button), and she is near: the egg in the nest hatches
       if (
         inNest &&
