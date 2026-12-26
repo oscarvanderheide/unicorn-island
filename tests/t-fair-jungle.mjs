@@ -1,5 +1,6 @@
 // The fair's jungle and doors (docs/islands/regenboog-fair-plan.md, steps 2 to 6) by tapping nothing but the parrot, then the bell and the little
-// door: a picture at each moment she has to know what to do.   node cdp.mjs tests/t-fair-jungle.mjs     AT=doors starts at the doors, AT=open: the great doors open
+// door: a picture at each moment she has to know what to do.   node cdp.mjs tests/t-fair-jungle.mjs     AT=doors starts at the doors, AT=open: the great doors open,
+// AT=green taps in among the plants, AT=snake the snake, AT=meet only as far as the first bend
 export default async function (t) {
   const fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
@@ -91,16 +92,36 @@ export default async function (t) {
     }
     return;
   }
+  if (process.env.AT === 'snake') {
+    const snake = () => js(`__p.toy('kermisslang')`);
+    await until(async () => !(await js('__p.info()')).film, 8);
+    await t.sleep(3500);
+    await t.ev(`__p.placeAt(${O[0] + 2.4}, ${O[1] + 36.9})`);
+    await t.sleep(1500);
+    // (first the parrot has his say)
+    await until(async () => (await bird()).perch > 0 && !(await bird()).flying, 14);
+    await t.sleep(1200);
+    await shot('snake-0');
+    await tap(...(await snake()).at);
+    for (const s of [0.4, 0.9, 2.4, 3.8, 4.8, 6.4]) {
+      await until(async () => (await snake()).tie >= s, 9);
+      await shot(`snake-${s}`);
+    }
+    return;
+  }
   if (process.env.AT !== 'doors') {
     await shot('0-down');
     await t.sleep(5000);
     await shot('1-alone');
     await tap(...(await bird()).at);
-    await t.sleep(2600);
-    await shot('2-missed');
+    for (const s of [2.2, 4.3, 5.1, 6.6, 7.3]) {
+      await until(async () => (await bird()).meet > s, 14);
+      await shot(`2-meet${s}`);
+    }
     await until(async () => (await bird()).perch === 1 && !(await bird()).flying);
     await t.sleep(500);
     await shot('3-next');
+    if (process.env.AT === 'meet') return;
     for (const i of [1, 2]) {
       await tap(...(await bird()).at);
       ok(
@@ -110,7 +131,11 @@ export default async function (t) {
       await t.sleep(700);
       await shot(`4-next${i}`);
     }
-  } else await t.ev(`__p.placeAt(${O[0] - 6.4}, ${O[1] + 31.6})`);
+  } else {
+    await until(async () => !(await js('__p.info()')).film, 8);
+    await t.sleep(3500);
+    await t.ev(`__p.placeAt(${O[0] - 6.4}, ${O[1] + 31.6})`);
+  }
   // to the doors by a tap on the ground before them
   await tap(O[0] - 4, 0, O[1] + 30);
   await t.sleep(3500);
@@ -138,9 +163,11 @@ export default async function (t) {
   await shot('10-lit');
   await tap(O[0] - 1.9, 0.45, O[1] + 27);
   ok(await until(async () => (await js(`__p.toy('kermisdeuren')`)).through > 0, 6), 'she squeezes through');
-  await t.ev('__p.speed(0.4)');
-  await until(async () => (await js(`__p.toy('kermisdeuren')`)).through > 0.9, 60);
-  await shot('11-stuck');
+  await t.ev('__p.speed(0.7)');
+  for (const s of [0.8, 1.8, 2.5, 3.8, 4.5, 4.8, 5, 5.7]) {
+    await until(async () => (await js(`__p.toy('kermisdeuren')`)).through >= s, 20);
+    await shot(`11-stuck${s}`);
+  }
   await t.ev('__p.speed(3)');
   ok(await until(async () => (await js(`__p.toy('kermis')`)).step === 'square', 6), 'she is in');
   await t.sleep(1800);
