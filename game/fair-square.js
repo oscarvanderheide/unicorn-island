@@ -14,6 +14,8 @@ import { CARDS3 } from './cards3.js';
 import { PEOPLE2 } from './people2.js';
 import { standCard } from './cardfield.js';
 import { LINES, SPOTS } from './fair.js';
+import { fairPlay } from './fair-play.js';
+import { run } from './sister.js';
 
 const TAU = Math.PI * 2,
   ROSE = '#e8798f',
@@ -44,7 +46,7 @@ const GUESTS = [
   ['alpaca', CARDS3.alpaca, [-9.8, 22.4], 0, [3, 0], 1],
   ['flamingo', ANIMALS2.flamingo, [0.9, 11.2], 0, [2, 0], -1],
   ['trompet', PEOPLE2.trompetter, [3.5, 13.8], 2, [0, 1], -1],
-  ['kind', CARDS3.kind, [2.5, 21.4], 0, [3, 0], -1]
+  ['kind', CARDS3.kind, [0.1, 22.9], 0, [3, 0], -1]
 ];
 
 export function square(S, fair) {
@@ -92,8 +94,27 @@ export function square(S, fair) {
     floorGay = ground('#f1d9d6', '#e7a9b4');
 
   /* ---------------- the fronts ---------------- */
+  // what each of them sells, on a round sign on its roof: [colour, outline, how far in front]
+  const heart = Array.from({ length: 28 }, (_, i) => {
+      const a = (i / 28) * TAU;
+      return [0.02 * 16 * Math.sin(a) ** 3, 0.02 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))];
+    }),
+    spike = (n, a, b) => Array.from({ length: n * 2 }, (_, i) => [Math.sin((i / n) * Math.PI) * (i % 2 ? b : a), Math.cos((i / n) * Math.PI) * (i % 2 ? b : a)]),
+    disc = (r, x = 0, y = 0) => circlePts(r, 11, 20).map(([a, b]) => [a + x, b + y]);
+  const SELLS = {
+    ice: [['#d9a05c', [[-0.17, -0.02], [0.17, -0.02], [0, -0.38]], 0], ['#f7a8bd', disc(0.19, 0, 0.1), 0.02], ['#fff4e2', disc(0.13, 0.03, 0.25), 0.04], ['#d9546a', disc(0.05, 0.04, 0.37), 0.06]],
+    balloon: [[SKY, disc(0.17, -0.15, 0.1), 0], [GOLD, disc(0.17, 0.15, 0.12), 0.02], [ROSE, disc(0.18, 0, 0.2), 0.04], [PLUM, [[-0.015, 0.03], [0.015, 0.03], [0.02, -0.36], [-0.02, -0.36]], 0.01]],
+    star: [[GOLD, spike(5, 0.37, 0.17), 0]],
+    cake: [['#c98a5a', box(-0.28, -0.3, 0.28, -0.02), 0], ['#f7a8bd', [[-0.31, -0.06], [0.31, -0.06], [0.26, 0.12], [-0.26, 0.12]], 0.02], ['#fff4e2', box(-0.03, 0.1, 0.03, 0.28), 0.03], [ORANGE, disc(0.055, 0, 0.32), 0.04]],
+    flower: [[LILAC, spike(8, 0.36, 0.2), 0], [GOLD, disc(0.12), 0.03]],
+    fish: [[ORANGE, [[-0.34, 0.02], [-0.12, 0.2], [0.12, 0.14], [0.32, 0.24], [0.25, 0], [0.32, -0.22], [0.12, -0.12], [-0.12, -0.18]], 0], [PLUM, disc(0.035, -0.18, 0.05), 0.03]],
+    lolly: [['#fff4e2', box(-0.03, -0.4, 0.03, 0), 0], [ROSE, disc(0.24, 0, 0.12), 0.02], ['#fff4e2', disc(0.16, 0.01, 0.12), 0.04], [ROSE, disc(0.08, 0, 0.12), 0.06]],
+    heart: [['#d9546a', heart, 0]],
+    ball: [[MINT, disc(0.32), 0], ['#fff4e2', [[-0.31, 0.07], [0.31, 0.07], [0.31, -0.07], [-0.31, -0.07]], 0.02], [ROSE, disc(0.11), 0.04]],
+    moon: [[GOLD, disc(0.32), 0], ['#7d8cc4', disc(0.27, 0.14, 0.06), 0.02]]
+  };
   /** a shop front `w` wide and `h` high */
-  const shop = (w, h, wall, roof, trim, door) => {
+  const shop = (w, h, wall, roof, trim, door, sells) => {
     const g = new THREE.Group(),
       a = w / 2 - 0.12,
       eave = h * 0.66,
@@ -124,6 +145,9 @@ export function square(S, fair) {
     put(g, [[-a - 0.14, eave], [a + 0.14, eave], [a * 0.72, h], [-a * 0.72, h]], roof, 0.1);
     const m = Math.round((2 * a + 0.2) / 0.34);
     for (let i = 0; i < m; i++) put(g, circlePts(0.19, 7, 14), CREAM, 0.16, eave, -a - 0.1 + ((2 * a + 0.2) * (i + 0.5)) / m);
+    put(g, circlePts(0.52, 17, 26), trim, 0.2, eave + 0.6);
+    put(g, circlePts(0.45, 18, 26), sells === 'moon' ? '#7d8cc4' : CREAM, 0.24, eave + 0.6);
+    for (const [col, pts, z] of SELLS[sells]) put(g, pts, col, 0.29 + z, eave + 0.6, 0, 0.03);
     return g;
   };
   const shopBack = (w, h) => g => {
@@ -138,13 +162,13 @@ export function square(S, fair) {
     twoSided(g, back);
   };
   const w = (F.x - F.west) / 5;
-  for (const [i, h, wall, roof, trim, door] of [
-    [0, 3.4, '#d9c8f3', '#8f77cf', ROSE, -1],
-    [1, 3.8, '#f8dfa0', ORANGE, MINT, -1],
-    [3, 3.8, '#bfe6da', '#4fae9d', ORANGE, 1],
-    [4, 3.4, '#f7c6ae', '#d9605e', SKY, 1]
+  for (const [i, h, wall, roof, trim, door, sells] of [
+    [0, 3.4, '#d9c8f3', '#8f77cf', ROSE, -1, 'balloon'],
+    [1, 3.8, '#f8dfa0', ORANGE, MINT, -1, 'ice'],
+    [3, 3.8, '#bfe6da', '#4fae9d', ORANGE, 1, 'cake'],
+    [4, 3.4, '#f7c6ae', '#d9605e', SKY, 1, 'fish']
   ])
-    stand(shop(w, h, wall, roof, trim, door), shopBack(w, h), F.west + w * (i + 0.5), F.north);
+    stand(shop(w, h, wall, roof, trim, door, sells), shopBack(w, h), F.west + w * (i + 0.5), F.north);
   // the gumball machine: a red foot, a globe full of balls, a gold knob and the hatch they roll out of
   {
     const g = new THREE.Group(),
@@ -181,18 +205,18 @@ export function square(S, fair) {
     doorTop = SPOTS.stage[1] - LINES.stage.wide / 2,
     deep = (doorTop - F.north) / 3,
     sw = deep / Math.sin(SLANT);
-  for (const [s, i, h, wall, roof, trim] of [
-    [1, 0, 3.4, '#cfe3f4', '#5e8fc4', GOLD],
-    [1, 1, 3.6, '#f6cfd8', '#cf5f86', MINT],
-    [1, 2, 3.3, '#dcebc0', '#7fae58', ROSE],
-    [-1, 0, 3.4, '#f7c6ae', '#d9605e', GOLD],
-    [-1, 1, 3.6, '#bfe6da', '#4fae9d', LILAC],
-    [-1, 2, 3.3, '#f6cfd8', '#cf5f86', SKY]
+  for (const [s, i, h, wall, roof, trim, sells] of [
+    [1, 0, 3.4, '#cfe3f4', '#5e8fc4', GOLD, 'moon'],
+    [1, 1, 3.6, '#f6cfd8', '#cf5f86', MINT, 'heart'],
+    [1, 2, 3.3, '#dcebc0', '#7fae58', ROSE, 'lolly'],
+    [-1, 0, 3.4, '#f7c6ae', '#d9605e', GOLD, 'star'],
+    [-1, 1, 3.6, '#bfe6da', '#4fae9d', LILAC, 'flower'],
+    [-1, 2, 3.3, '#f6cfd8', '#cf5f86', SKY, 'ball']
   ]) {
     const z = F.north + deep * (i + 0.5),
       // (all of them on her side of the line: behind it is the canal, and the workshop)
       x = s > 0 ? F.x - 0.25 : F.west + (sw / 2) * Math.cos(SLANT) + 0.05;
-    stand(shop(sw, h, wall, roof, trim, s), shopBack(sw, h), x, z, -s * SLANT);
+    stand(shop(sw, h, wall, roof, trim, s, sells), shopBack(sw, h), x, z, -s * SLANT);
   }
   // further south low boards: the camera looks over them
   const boards = (x0, z0, x1, z1, h) => {
@@ -293,8 +317,8 @@ export function square(S, fair) {
   const wheel = new THREE.Group(),
     N = 12,
     RIM = 2.75,
-    EAVE = 2.55,
-    PEAK = 3.95;
+    EAVE = 2.85,
+    PEAK = 4.2;
   wheel.add(slab(circlePts(2.4, 841, 36), 0.24, 0.24, paper(MINT), whiteEdge));
   wheel.add(slab(circlePts(1.95, 843, 36), 0.26, 0.02, paper('#a9ded2'), whiteEdge));
   const post = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, EAVE + 0.3, 8), paper(CREAM));
@@ -327,6 +351,7 @@ export function square(S, fair) {
   put(wheel, [[0, 0], [0.05, 0], [0.05, 0.9], [0, 0.9]], WOOD, 0, PEAK - 0.1, -0.02);
   put(wheel, [[0, 0.5], [0.75, 0.68], [0, 0.88]], GOLD, 0, PEAK - 0.1, 0.02);
   // five horses for six places: one has got loose, and hops about in the workshop
+  const horses = [];
   for (let i = 0; i < 5; i++) {
     const a = (i / 6) * TAU + 0.3,
       pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, EAVE, 6), paper(GOLD)),
@@ -334,6 +359,7 @@ export function square(S, fair) {
       horse = standCard({ ...D, draw: g => D.draw(g, i) }, 0.98);
     pole.position.set(Math.cos(a) * 1.75, EAVE / 2 + 0.2, Math.sin(a) * 1.75);
     pole.castShadow = true;
+    horses.push({ a, card: horse, foot: 0.5 + (i % 2) * 0.22 });
     horse.position.set(Math.cos(a) * 1.75, 0.5 + (i % 2) * 0.22, Math.sin(a) * 1.75);
     horse.rotation.y = Math.PI / 2 - a;
     wheel.add(pole, horse);
@@ -353,10 +379,122 @@ export function square(S, fair) {
       if (push > 0.05) return;
       push = 1;
       notes = 3;
+      sfx.boing();
+      setTimeout(() => sfx.giggle(), 1100);
     } else {
-      push = Math.min(2.4, push + 0.9);
-      sfx.chime();
+      const [x, z] = S.at([cx, cz + 3.05]);
+      S.walkThen(x, z, ride, 0.7);
     }
+  };
+  /* a ride on it: up on the horse that comes by, her sister on the next one. A tap makes it go faster; on herself, she gets off as
+     soon as she is round at the front */
+  const SADDLE = (0.98 * 81) / 182; // how high they sit over the horse's foot
+  /** where horse `h` is now: its place in the world, how high its saddle is, and which way it faces */
+  const saddle = h => {
+    const th = h.a - turn,
+      [x, z] = S.at([cx + Math.cos(th) * 1.8, cz + Math.sin(th) * 1.8]);
+    return { x, z, y: h.card.position.y + SADDLE, yaw: Math.PI / 2 - th, th };
+  };
+  /** how far a horse is from the front, going round: 0 .. TAU still to go */
+  const togo = h => (((h.a - turn - Math.PI / 2) % TAU) + TAU) % TAU;
+  let rides = 0;
+  const ride = () => {
+    if (S.playing()) return;
+    rides++;
+    const z = S.zus(),
+      riders = [{ who: girl, h: null, k: 0, from: null, off: 0 }];
+    if (z && z.out && Math.hypot(z.x - girl.x, z.z - girl.z) < 9) riders.push({ who: z, h: null, k: 0, from: null, off: 0 });
+    const [gx, gz] = S.at([cx, cz + 3.05]);
+    let t = 0,
+      leave = false;
+    push = Math.max(push, 0.5);
+    S.play({
+      name: 'kermismolen',
+      rate: 1.6,
+      look: S.at([cx, cz + 1]),
+      // (from low down: in under the edge of the tent)
+      shot: { fx: 1, fz: 1, lag: 0.9, min: 4, rise: 0.1, ly: 0.85, span: 8 },
+      touch(d) {
+        if (t < 1.2) return true;
+        if (d < 30) leave = true;
+        else {
+          push = Math.min(2.4, push + 0.9);
+          sfx.chime();
+          girl.hopV = 1;
+          if (Math.random() < 0.5) sfx.giggle();
+        }
+        return true;
+      },
+      step(dt, inp) {
+        t += dt;
+        // (her unicorn waits beside it)
+        if (S.uni) S.uni.busy = true;
+        if (inp?.y > 0.5 && t > 1.5) leave = true;
+        if (t > 20) leave = true;
+        for (const [i, q] of riders.entries()) {
+          const f = q.who;
+          if (q.done) continue;
+          if (!q.h) {
+            // (waiting at the front for a horse nobody sits on)
+            if (i && !run(f, gx - 0.75, gz + 0.1, dt, 3.6)) {
+              if (leave) q.done = true;
+              continue;
+            }
+            f.walking = false;
+            f.view = 'back';
+            const h = horses.find(h => togo(h) < 0.45 && !riders.some(r => r.h === h));
+            if (leave && i) q.done = true;
+            else if (h) {
+              q.h = h;
+              q.from = [f.x, f.z];
+              sfx.hop();
+            }
+            continue;
+          }
+          const s = saddle(q.h);
+          if (q.off) {
+            // down again, where she got on
+            q.off = Math.min(1, q.off + dt / 0.5);
+            const e = q.off;
+            f.yaw = null;
+            f.poseName = null;
+            f.x = s.x + (gx + (i ? -0.8 : 0) - s.x) * e;
+            f.z = s.z + (gz - s.z) * e;
+            f.lift = s.y * (1 - e) * 0.6 + Math.sin(e * Math.PI) * 0.4;
+            f.view = 'front';
+            if (e >= 1) {
+              f.lift = 0;
+              f.hopV = 1.6;
+              q.done = true;
+              sfx.giggle();
+            }
+            continue;
+          }
+          q.k = Math.min(1, q.k + dt / 0.5);
+          const e = q.k * q.k * (3 - 2 * q.k);
+          f.x = q.from[0] + (s.x - q.from[0]) * e;
+          f.z = q.from[1] + (s.z - q.from[1]) * e;
+          f.view = 'side';
+          f.face = 1;
+          f.walking = false;
+          f.poseName = q.k < 0.6 ? null : 'ride';
+          f.yaw = q.k > 0.6 ? s.yaw : null;
+          f.lift = s.y * e + Math.sin(q.k * Math.PI) * 0.4;
+          if (q.k >= 1 && !q.up) {
+            q.up = true;
+            sfx.giggle();
+          }
+          if (leave && q.k >= 1 && togo(q.h) < 0.5) {
+            q.off = 0.01;
+            sfx.hop();
+          }
+        }
+        if (!riders.every(q => q.done)) return;
+        S.stopPlay();
+        if (S.uni) S.uni.busy = false;
+        for (const { who: f } of riders) [f.yaw, f.poseName, f.lift, f.walking] = [null, null, 0, false];
+      }
+    });
   };
   S.tap(wheel, tapWheel, 'kermismolen');
   S.tap(wheelWhite, tapWheel);
@@ -425,6 +563,7 @@ export function square(S, fair) {
       if (q.k < 1) {
         // (stiff card on a strut: it rocks once, and holds its laugh)
         q.wob = 1;
+        f.hopV = 1.3;
         sfx.knock();
         setTimeout(() => sfx.giggle(), 350);
       } else {
@@ -473,8 +612,12 @@ export function square(S, fair) {
     ]
   };
 
+  const play = fairPlay(S, fair);
+
   return {
-    step({ dt }) {
+    step(o) {
+      const { dt } = o;
+      play.step(o);
       const white = fair.white(),
         here = S.where() === 'regenboog';
       if (white) held = false;
@@ -486,6 +629,7 @@ export function square(S, fair) {
       if (white && notes && Math.floor(was * 3) !== Math.floor(push * 3)) sfx.note([523, 440, 349][3 - notes--]);
       turn += (white ? push * 2.6 : 0.55 + push) * dt;
       wheel.rotation.y = wheelWhite.rotation.y = turn;
+      if (!white) horses.forEach((h, i) => (h.card.position.y = h.foot + 0.1 + Math.sin(turn * 2 + i * 2.5) * 0.1));
       // the stage door
       const open = fair.gate('stage') && !fair.parts.doorWaits;
       swing += ((open ? 1 : 0) - swing) * Math.min(1, dt * 3);
@@ -504,7 +648,7 @@ export function square(S, fair) {
         if (held && wave >= 0 && e >= 1 && !q.joy) q.joy = 2.5;
         show(q, e < 0.5 ? 0 : q.joy > 0 ? q.glad[Math.floor(q.joy / 0.34) % 2] : q.rest);
         q.wob = Math.max(0, q.wob - dt * 0.8);
-        q.f.lean = Math.sin(q.wob * 22) * 0.13 * q.wob;
+        q.f.lean = Math.sin(q.wob * 20) * 0.26 * q.wob;
       }
       // now and then one of them cannot hold it
       if (here && white && !S.playing() && girl.z < S.at([0, LINES.wall.z - 1])[1] && girl.x < S.at([F.x, 0])[0]) {
@@ -516,10 +660,12 @@ export function square(S, fair) {
       }
     },
     toys: {
+      ...play.toys,
+      molen: { state: () => ({ rides, push: +push.toFixed(2), on: S.playing()?.name === 'kermismolen' }), ride },
       plein: {
         state: () => ({ turn: +turn.toFixed(2), white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), door: +swing.toFixed(2) })
       }
     },
-    spots: { kermismolen: [cx, 1.4, cz + 1.7], toneeldeur: [dx, 1, dz] }
+    spots: { ...play.spots, kermismolen: [cx, 1.4, cz + 1.7], toneeldeur: [dx, 1, dz] }
   };
 }
