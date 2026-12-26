@@ -334,9 +334,11 @@ It may also return `shots` (they come before piece 0's own, for a camera of its 
 
 **To look at a step:** `?set=regenboog&step=<step>`, or the story book, "The fair: ...". Pictures of all of them: `STEPS=square,party node cdp.mjs tests/t-fair-look.mjs`. The old island's tests (`t-paper-candy*`, `t-paper-party*`, `t-paper-loststar` and the like) no longer apply.
 
-**All six pieces are in, in their rough version.** The whole story in one go, by taps: `FROM=blast CASTLE=1 node cdp.mjs tests/t-fair-story.mjs`; one stretch: `FROM=small TO=boat`; the game closed and opened again at every step: `REOPEN=1`. What each piece still leaves rough is said in the first lines of its file.
+**All six pieces are in, finished.** The whole story in one go, by taps, on to the witch: `FROM=blast CASTLE=1 WITCH=1 node cdp.mjs tests/t-fair-story.mjs`; one stretch: `FROM=small TO=boat`; the game closed and opened again at every step: `REOPEN=1`. 
 
 **The garden to play in** (`fair-garden.js`, `fair-wheel.js`; the test is `t-fair-garden.mjs`). The big wheel: a tap and they walk out on its planks, and each hops into a gondola of her own; the picture goes up with her. Every tap is a shove, and fast enough the gondolas slap the water and a flamingo flaps. It lets them out by itself. The flamingos (one with her legs, one with her neck), the children at the maypole with their dance, and the alpacas with hairdos and bubble gum are the toys the candy town had. The sugar the alpacas carried to the candy floss cart is not on this island: there is no cart. Nobody walks on the pond.
+
+**Saving:** the game is kept at every step and at the end of every film or toy, with the place where it brought her. At `party` a place in the workshop does not count: she is put beside the parcels.
 
 **A thing that sinks out of the picture keeps its tap spot**, under the ground before the lens: its answer gives `'on'` while it is down, or a tap on the ground there goes to it. (The tiny door kept pulling her back in.)
 

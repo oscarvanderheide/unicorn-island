@@ -79,7 +79,8 @@ export function theFair(S) {
     heard = [],
     pairs = [];
   let whiteSays = null,
-    last = null;
+    last = null,
+    played = false;
 
   /* ---- how far the story is ---- */
   const at = () => (gear.fair && gear.fair.step) || null,
@@ -276,6 +277,9 @@ export function theFair(S) {
       const L = LINES;
       if (at() === null || at() === 'jungle') return z > L.wall.z + 0.6;
       if (z > L.wall.z - 0.6) return z > L.wall.z + 0.6;
+      // (once they are wrapped up beside the merry-go-round she is not left behind in the workshop: the game may have been closed
+      //  in the middle of the surprise)
+      if (x > L.fronts.x - 0.4 && at() === 'party') return false;
       if (x > L.fronts.x - 0.4) return past('asked') && x > L.fronts.x + 0.4;
       if (x < L.canal.x + 0.9) return past('ribbon') && x < L.canal.x - 0.9;
       return z > L.fronts.north + 0.4;
@@ -292,6 +296,10 @@ export function theFair(S) {
         redraw();
       }
       tell(false);
+      // (a film or a toy is over: kept, with the place where it has brought her)
+      const busy = !!S.playing();
+      if (played && !busy && at() !== null && S.where() === 'regenboog') S.save();
+      played = busy;
       const w = fair.white();
       for (const [a, b] of pairs) {
         a.visible = !w;
