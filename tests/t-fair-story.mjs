@@ -1,0 +1,180 @@
+// The fair's whole story by a finger on the ground and on the things, from the jungle to the boat at the jetty (docs/islands/regenboog-fair-plan.md).
+//   node cdp.mjs tests/t-fair-story.mjs                 FROM=ribbon begins at that step (story book); TO=party stops there
+const NAMES = {
+    jungle: 'The fair: alone in the jungle',
+    square: 'The fair: through the tiny door, all white',
+    asked: 'The fair: the fairy has asked, the stage door is open',
+    paper: 'The fair: the paper is a roll, too big',
+    small: 'The fair: the roll is small, to the fairy',
+    party: 'The fair: surprise, two parcels',
+    ribbon: 'The fair: together again, along the ribbon',
+    boat: 'The fair: the boat on its rails',
+    done: 'The fair: the star is hers, the sea is open'
+  },
+  STEPS = Object.keys(NAMES),
+  W = 750,
+  H = 313;
+export default async function (t) {
+  const fs = await import('node:fs');
+  fs.mkdirSync('tmp-shots', { recursive: true });
+  let bad = 0,
+    O;
+  const ok = (c, m) => (c || bad++, console.log((c ? 'ok   ' : 'FAIL ') + m), !!c),
+    js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
+    shot = n => t.shot(`tmp-shots/story-${n}.png`),
+    ready = async () => {
+      for (let i = 0; i < 50 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
+      await t.sleep(2500);
+      // (the test page's own readout lies over the ground at the foot of the picture)
+      await t.ev(
+        `(() => { const e = document.getElementById('devfast'); if (e) (e.parentElement === document.body ? e : e.parentElement).style.display = 'none'; })()`
+      );
+    },
+    step = async () => (await js(`__p.toy('kermis')`)).step,
+    until = async (f, secs = 12) => {
+      for (let i = 0; i < secs * 5; i++) {
+        const v = await f();
+        if (v) return v;
+        await t.sleep(200);
+      }
+      return null;
+    },
+    me = async () => {
+      const g = (await js('__p.info()')).girl;
+      return [g[0] - O[0], g[1] - O[1]];
+    },
+    screen = (x, y, z) => js(`__p.screenOf(${O[0] + x}, ${y}, ${O[1] + z})`),
+    // along these points by taps on the ground, each as far ahead as is in the picture
+    walk = async way => {
+      let taps = 0;
+      for (const [x, z] of way) {
+        for (let n = 0; n < 14; n++) {
+          const [px, pz] = await me();
+          if (Math.hypot(px - x, pz - z) < 0.9) break;
+          let k = 1,
+            s;
+          for (; k > 0.15; k -= 0.15) {
+            s = await screen(px + (x - px) * k, 0, pz + (z - pz) * k);
+            if (s && s[0] > 30 && s[0] < W - 90 && s[1] > 30 && s[1] < H - 25) break;
+          }
+          if (!s) break;
+          await t.click(s[0], s[1]);
+          taps++;
+          await t.sleep(1300);
+        }
+      }
+      const [px, pz] = await me(),
+        [x, z] = way.at(-1);
+      return ok(Math.hypot(px - x, pz - z) < 1.6, `walked to ${x}, ${z} with ${taps} taps (she is at ${px.toFixed(1)}, ${pz.toFixed(1)})`);
+    },
+    touch = async (x, y, z) => {
+      const s = await screen(x, y, z);
+      if (!s) return console.log('     not in the picture:', x, y, z);
+      console.log('     tap on', await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`));
+      await t.click(s[0], s[1]);
+    },
+    reach = async (want, secs) => ok(await until(async () => STEPS.indexOf(await step()) >= STEPS.indexOf(want), secs), `step ${want}`);
+  await t.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: true });
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+  await ready();
+  const from = process.env.FROM || 'jungle',
+    to = process.env.TO || 'done';
+  await t.ev(`__p.story(${JSON.stringify(NAMES[from])})`);
+  await t.sleep(2500);
+  await ready();
+  const at = await js(`__p.places ? __p.places('regenboog') : null`);
+  {
+    const g = (await js('__p.info()')).girl,
+      LAND = { jungle: [8, 37], square: [-1.9, 24.2], asked: [-4.6, 20.6], paper: [12, 18.6], small: [12, 18.6], party: [-3.6, 21.6], ribbon: [-6, 21], boat: [-26.4, 15.2] }[from];
+    O = [Math.round((g[0] - LAND[0]) * 100) / 100, Math.round((g[1] - LAND[1]) * 100) / 100];
+    console.log('origin', O, 'step', await step(), at ? Object.keys(at).length + ' places' : '');
+  }
+  const RUN = {
+    async jungle() {
+      await walk([[4.6, 38.4], [0.6, 37.2], [-5.4, 34.4], [-6.8, 32.2], [-4.6, 30]]);
+      await shot('doors');
+      await touch(-6.2, 1.2, 28.85);
+      ok(await until(async () => (await js(`__p.toy('deuren')`)).tiny, 14), 'the bell, the eyes, the tiny door');
+      await shot('tiny');
+      await walk([[-1.9, 28.6]]);
+      await touch(-1.9, 0.5, 27);
+      await reach('square', 4);
+      await shot('white');
+    },
+    async square() {
+      await walk([[-4.8, 20.4]]);
+      await reach('asked', 6);
+      await shot('asked');
+    },
+    async asked() {
+      await walk([[-1, 20.8], [5.4, 17.2], [9.4, 17], [12.4, 16.2], [17.4, 16.2], [17.4, 14.2], [12.6, 14.2], [13, 15.2], [17, 15.2]]);
+      await shot('prints');
+      console.log('     ', JSON.stringify(await js(`__p.toy('werkplaats')`)));
+      if ((await step()) === 'asked') await touch(15, 0.03, 16.2);
+      await reach('paper', 6);
+    },
+    async paper() {
+      await t.sleep(600);
+      await shot('roll');
+      await touch(13, 0.5, 15.4);
+      await reach('small', 10);
+      await shot('small');
+    },
+    async small() {
+      await walk([[9.4, 17], [5.4, 17], [-1, 20.6], [-5.6, 19.8]]);
+      await reach('party', 12);
+      await t.sleep(3500);
+      await shot('party');
+    },
+    async party() {
+      await until(async () => !(await js('__p.info()')).playing, 6);
+      await touch(-4.15, 0.6, 19.8);
+      await t.sleep(900);
+      await touch(-2.25, 0.6, 19.8);
+      await reach('ribbon', 6);
+      await shot('together');
+    },
+    async ribbon() {
+      await walk([[-9.4, 18.6], [-13.5, 17], [-17, 18], [-20, 18.6], [-22.4, 17], [-21.8, 14.2], [-22.4, 11.4], [-25, 12.4], [-26.2, 14.6]]);
+      console.log('     ', JSON.stringify(await js(`__p.toy('tuin')`)));
+      await shot('station');
+      await touch(-28, 1.2, 14.6);
+      await reach('boat', 8);
+    },
+    async boat() {
+      await t.sleep(500);
+      await touch(-28, 0.9, 14.3);
+      const ride = () => js(`__p.toy('achtbaan')`);
+      ok(await until(async () => (await ride()).ph === 'round', 8), 'the ride begins');
+      for (const s of [30, 60, 90, 120]) {
+        await until(async () => (await ride()).s > s, 20);
+        await shot('ride-' + s);
+      }
+      ok(await until(async () => (await ride()).ph === 'swing', 30), 'the dip');
+      let n = 0;
+      for (; n < 25 && (await ride()).ph === 'swing'; n++) {
+        if ((await ride()).v > 0) await t.click(W / 2, H / 2);
+        if (n === 3) await shot('swing');
+        await t.sleep(700);
+      }
+      console.log('     ', JSON.stringify(await ride()));
+      ok((await ride()).ph !== 'swing', 'up the last hill');
+      await shot('top');
+      await reach('done', 16);
+      await t.sleep(1500);
+      await shot('splash');
+      const b = await js(`__p.toy('boot') ?? null`);
+      console.log('     boat', JSON.stringify(b).slice(0, 300));
+    }
+  };
+  for (const s of STEPS.slice(STEPS.indexOf(from), STEPS.indexOf(to))) {
+    console.log('-- ' + s);
+    await RUN[s]();
+    if (STEPS.indexOf(await step()) <= STEPS.indexOf(s)) {
+      await shot('stuck');
+      break;
+    }
+  }
+  for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
+  console.log(bad ? `${bad} FAILED` : 'all well');
+}

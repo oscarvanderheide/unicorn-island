@@ -117,7 +117,7 @@ side, then north-east: some 65 steps, 20 seconds of rowing. Our camera looks nor
 - **The next thing** (`nextHints`): after `done` and before `sawMama`: `['boot', 'kasteel']`. After it `heks`, as now, because the parrot's feather is already hers.
 - **Story book:** three points: in the boat before the castle; at the cliff with the first try done; in the boat with the feather.
 
-**What it needs from `boat.js` and `voyage.js`** (piece 0's files; small, and they change nothing for the rest of the sea). If piece 0 is already finished, piece 6 puts these in itself and is then the only one in those files:
+**What it needs from `boat.js` and `voyage.js`** is there (small, and it changes nothing for the rest of the sea; how to call it: [The seam](#the-seam)):
 
 1. `ferry.blockers`, a list of `(x, z) => boolean`, asked beside `discoveries.blocked`.
 2. What an `auto` returns may have `up`: how high the boat is above the water, for the boat and everybody in it. When an `auto` ends, the boat goes on sailing where it is.
@@ -260,8 +260,8 @@ One field, `gear.fair`, an object. Missing means: not there yet. Everything on t
 
 ## The build, in pieces
 
-**Branch:** `fair`, made from the branch this page is on. Nothing goes to `main`, and never use `task.sh ship`: the island goes there only when it is whole and approved. Each piece in its own worktree on a branch `fair-<piece>` from `fair`, merged
-into `fair` as soon as it runs. Commit your own files by path. Other sessions are working on `main`: whoever holds `fair` merges `main` in at the start and at the end, not in between.
+**Branch:** the work of piece 0 lies on `claude/project-thread-er0ib3`; it takes the place of `fair` below. Nothing goes to `main`, and never use `task.sh ship`: the island goes there only when it is whole and approved. Each piece in its own worktree on a branch of its own cut from there, merged
+back as soon as it runs. Commit your own files by path. Other sessions are working on `main`: whoever holds `fair` merges `main` in at the start and at the end, not in between.
 
 **Files.** Every piece owns its files and touches nobody else's. `set-regenboog.js`, `paper.js`, `lands.js` and `boat.js` belong to piece 0 alone. Need something there? Ask piece 0, or do it in your own file.
 
@@ -273,11 +273,62 @@ into `fair` as soon as it runs. Commit your own files by path. Other sessions ar
 | **3. Workshop** | `fair-workshop.js` | Steps 8 to 12: paint, prints, horse, roll, stuck, potion | 0 |
 | **4. Ride** | `fair-ride.js`, `fair-station.js` | Steps 16 to 19 and the cart | 0 |
 | **5. Garden** | `fair-garden.js` | Step 15: bridge, ribbon, wheel, flamingos, maypole, alpacas | 0 |
-| **6. To the castle** | new `fair-cliff.js`, `mamafly.js` (only two `export`s) | Steps 21 to 27: cliff, two tries, whale, mama over the edge, feather, the idea. Does not wait for any other piece than 0, and no other piece waits for it | 0, with the four things for `boat.js` |
+| **6. To the castle** | `fair-cliff.js` | Steps 21 to 27: cliff, two tries, whale, mama over the edge, feather, the idea. Does not wait for any other piece than 0, and no other piece waits for it | 0 |
 | **7. Whole** (last) | anything, once the others have merged | Played in one go; what does not fit together mended; the pages | all |
 
-**The seam.** Each piece exports one function that piece 0 already calls, with a stand-in in it: `export function jungle(S, fair) { return { step(e) {}, toys: {}, spots: {} }; }`. `fair` gives `at()` (the step now), `go(step)` (on to
-the next: saves, and tells the others), `on(step, fn)` (also called when a save is loaded, with `true` for "already so, no film"), `prints()`, `wrap(shape)` (a card in her own paper), `twin(group)` (the white one), `white(is)`. Keep to it, so that a piece can be left out and the story still runs on its stand-in.
+### The seam
+
+As it is in the code. The comments in `fair.js` and at the top of `set-regenboog.js` say the same, closer by. Whoever builds a piece replaces the stand-in inside its own files and keeps what is in this section.
+
+**A piece** is one function, called once when the island is built: `export function jungle(S, fair) { return { step(e) {}, toys: {}, spots: {} }; }`. All fields may be left out. `step({ dt, time })` runs every frame while the island is up, also when she is elsewhere: check `S.where() === 'regenboog'`.
+It may also return `shots` (they come before piece 0's own, for a camera of its own in one spot) and `pets`. The names: `jungle`, `doors`, `square`, `fairy`, `workshop`, `garden`, `ride`, `station`. `fair-cliff.js` is different: `castleCliff(S, ferry)`, called by `voyage.js`, in the world's measure.
+
+**One rule keeps it whole** after a reload, a jump in the story book or a new round: how a thing stands is **read every frame** (`fair.past('party')`, `fair.gate('stage')`, `fair.white()`), never remembered by the piece. `fair.on` is only for what happens once, a film or a burst of confetti.
+
+| `fair.` | What |
+| --- | --- |
+| `at()`, `past(step)` | the step now; is she at that step or beyond it |
+| `go(step)` | on to that step: saves and tells the others. Never back; `false` if she was there |
+| `on(step, fn)` | `fn(false)` as it happens, `fn(true)` when a save opens past it |
+| `gate(name)`, `unlock(name)` | is `tiny`, `stage`, `doors` or `bridge` open; open it a moment before its step |
+| `white()`, `white(false)` | is the fair white now; a film says so a moment before the save does |
+| `twin(group)` | the white one of a coloured group. Ask when the group is whole and **before** `S.tap`, put both in `S.root`, give both the same tap and the same movement. Which one shows is kept by itself |
+| `blank(spec)` | the white drawing of a figure: `f.become(fair.white() ? white : spec)` |
+| `prints()`, `prints(list)` | her prints `[u, v, a, hoof, colour]`; set them |
+| `sheet`, `wrap(pts, thick)`, `parcel(w, h, d)` | her own paper as a material; a card cut out of it; a box wrapped in it. Changes by itself as she paints |
+| `ribbon()`, `ribbon(k)` | how much of the ribbon is wound up, 0 to 1; only ever more |
+| `together()` | the unicorn and the sister are back, a moment before the step says so |
+| `SPOTS`, `LINES`, `spot(name)` | where everything stands, in the set's measure; `spot` in the world's. **Nobody types these numbers a second time** |
+| `parts` | what pieces lend each other. Now only `parts.ride = { go(then, again), on(), boat }`, made by piece 4 |
+| `standIn(S, x, z, w, h, colour, o)` (an export) | a plain card for what is still to be made |
+
+`S.alone()` says whether she is alone. It follows from the step (`ALONE` in `fair.js`): no unicorn, no sister, no button for her, and no swapping.
+
+**Who sets which step.** Nobody else may.
+
+| Step | By | When |
+| --- | --- | --- |
+| `jungle` | 0 | the blast has put her down |
+| `square` | 0 | she is north of the wall. Piece 1 opens the way with `fair.unlock('tiny')` |
+| `asked` | 2, `fair-fairy.js` | the fairy has shown her bubble |
+| `paper`, `small` | 3 | the sheet has rolled itself up; the potion has made it small |
+| `party` | 2, `fair-fairy.js` | in the black. Up to there piece 3 draws the roll in her arms, from there on it is gone |
+| `ribbon` | 2, `fair-fairy.js` | both parcels are open. Piece 5 lays the ribbon and calls `fair.ribbon(k)` |
+| `boat` | 4, `fair-station.js` | the bow is pulled. Not held up by how much of the ribbon she has wound |
+| `done` | 4, `fair-station.js` | the splash; then `S.shared.boat.launch('regenboog')` puts all three in the real boat at the jetty |
+
+**Who owns the stops.** What she cannot walk through at the wall, the canal and the row of fronts is piece 0's (`bars` in `set-regenboog.js`), with the four openings. The drawing of a wall, a door or a bridge is the piece's own, and it must lie on `LINES`. A drawn thing is solid by itself: what she walks through (bridge, ribbon, rails, roll) needs `userData.walkIn = true`.
+
+**The sister** runs along from the parcels to the station (`fair-fairy.js`, through `sister.js`). The ride takes her over with `come(...)`, and from the splash the boat has her (`ferry.crew`).
+
+**For piece 6** the four things are in `boat.js` and `voyage.js`: `ferry.blockers.push((x, z) => boolean)`; `up` in what an `auto`'s `step(dt)` returns, and with `null` the boat sails on from where it is; `ferry.crew(on)`, called by `set-regenboog.js` from `done` until `sawMama`; and `castleCliff(S, ferry)` with `step(e)`, `state()` and `whaleUp()`
+(while that is true the voyage's own whale stays down). `gear.cliff` is deleted where `gear.fair` is, and the story book has the three points. So piece 6 does not touch those two files.
+
+**The save.** `gear.fair = { step, prints, ribbon }`. A step skipped by the story book must look right too: prints may be empty (`fair.sheet` then shows a sample).
+
+**To look at a step:** `?set=regenboog&step=<step>`, or the story book, "The fair: ...". Pictures of all of them: `STEPS=square,party node cdp.mjs tests/t-fair-look.mjs`. The old island's tests (`t-paper-candy*`, `t-paper-party*`, `t-paper-loststar` and the like) no longer apply.
+
+**Stand-ins now:** everything drawn on the island except the fairy, the parrot and the paper; the black without eyes; the parcels open at one tap; the horse cannot be ridden; no snake, gumballs, flamingos or alpacas at the pond; the ride has no scenery; at the castle only the shore, the feather and the bubble.
 
 ### Two rounds
 

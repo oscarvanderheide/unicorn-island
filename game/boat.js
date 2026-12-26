@@ -1,5 +1,7 @@
 import { LIGHTHOUSE, starPast } from './loststar.js';
 import { islets } from './islets.js';
+import { ORIGIN, regenboogLand } from './lands.js';
+import { come, home, mine } from './sister.js';
 // The boat to the rainbow island (Oscar: "in pixel art we had the boat to get to the island where we eat the fruit ...
 // bring that back"). A short jetty stands on the beach and one on the rainbow island far out at sea; a little blue rowing
 // boat lies at one of them. She sails it herself (Oscar: "we should also be able to control the boat we need to get to
@@ -296,7 +298,8 @@ export function ferry(S, ends0) {
     if (ends.length !== ends0.length + more.length) ends = [...ends0, ...more];
     return ends;
   };
-  const discoveries = islets(S, ends0[1].moor);
+  const isles = regenboogLand().isles,
+    discoveries = islets(S, [ORIGIN.regenboog[0] + isles[0], ORIGIN.regenboog[1] + isles[1]]);
   const boat = { x: 0, z: 0, a: 0, v: 0 }; // where the boat is and which way it points (a: as atan2(-dz, dx), so rotation.y = a)
   const dock = i => {
     const [mx, mz] = ends[i].moor,
@@ -354,13 +357,38 @@ export function ferry(S, ends0) {
     o.quaternion.setFromUnitVectors(X1, U0);
     o.position.copy(H0).addScaledVector(U0, -0.6); // (the grip's end, at +.6 along the oar, in her hands; the shaft through the rowlock)
   };
+  // (how high the boat is lifted above the water: what an `auto` returns may say `up`, the whale's fountain)
+  let up = 0;
+  /* the third seat: her sister in the bow, while she goes along (`crew`; from the fair's splash until they know they want to
+     fly). She hops in with them and out again, and on land she runs home as after any other moment (sister.js) */
+  const crewSeat = {};
+  let crewOn = false;
+  const seatSister = (k = 1) => {
+    const z = S.zus();
+    if (!crewOn || !z) return;
+    if (!mine(S, crewSeat)) come(S, crewSeat, [boat.x + Math.cos(boat.a) * 0.85, boat.z - Math.sin(boat.a) * 0.85]);
+    // (the boat takes her past one island after another: that is no going away)
+    z.ownerSet = S.where();
+    const fx = Math.cos(boat.a),
+      fz = -Math.sin(boat.a),
+      [sx, sz] = ends[at].stand,
+      bx = boat.x + fx * 0.85,
+      bz = boat.z + fz * 0.85;
+    z.x = k < 1 ? sx + (bx - sx) * k : bx;
+    z.z = k < 1 ? sz + 0.35 + (bz - sz - 0.35) * k : bz;
+    z.lift = (WATER_Y + 0.4 + up - (z.y || 0)) * k + (k < 1 ? Math.sin(k * Math.PI) * 0.4 : 0);
+    z.poseName = k > 0.5 ? 'sit' : null;
+    z.view = 'side';
+    z.walking = false;
+    z.face = Math.sign(fx) || 1;
+  };
   const seat = (both = true) => {
     // she sits in the middle, her unicorn behind her
     const fx = Math.cos(boat.a),
       fz = -Math.sin(boat.a);
     girl.x = boat.x + fx * 0.19;
     girl.z = boat.z + fz * 0.19 + 0.05;
-    girl.lift = WATER_Y + 0.4 - girl.y;
+    girl.lift = WATER_Y + 0.4 + up - girl.y;
     girl.poseName = 'sit';
     girl.view = 'side';
     if (Math.abs(fx) > 0.2) girl.face = Math.sign(fx);
@@ -368,9 +396,10 @@ export function ferry(S, ends0) {
       uni.busy = true;
       uni.x = boat.x - fx * 0.73;
       uni.z = boat.z - fz * 0.73;
-      uni.lift = WATER_Y + 0.36 - uni.y;
+      uni.lift = WATER_Y + 0.36 + up - uni.y;
       uni.face = girl.face;
     }
+    seatSister();
   };
   const SAIL = { span: 19, tall: 12, rise: 0.46, riseTall: 0.62, dof: 0.35, range: 4, fx: 1, fz: 1, lag: 1 },
     LOW = {
@@ -391,13 +420,23 @@ export function ferry(S, ends0) {
   let cine = null,
     auto = null;
   // the island rising under the boat (voyage.js): a rumble, then the boat is thrown up into the sky; she and her unicorn fly
-  // in a high arc, she onto the top of the rainbow (set-regenboog.js), it down beside it, and the boat tumbles over and comes
-  // down with a splash by the island's jetty, where it lies for her (Oscar: "its ok to just have the boat at the jetty")
+  // in a high arc, she down to the landing in the jungle (set-regenboog.js, S.shared.rainbow), it and the boat out of the
+  // picture: she is alone there, and the boat is kept out of sight until the last parcel is open (`boatTo`, `hide`)
   let blastQ = null,
     boarding;
   const remember = () => {
     S.gear.boat = ends[at].name;
   }; // (where the boat lies is kept in the save: she is never left on an island without it)
+  /** (up the lighthouse the boat is not to be seen, and on the fair it is a secret until its parcel is opened: hidden, it
+   *  comes to nobody and takes nobody along) */
+  // (more that the bow runs up against than land and sandbanks: [(x, z) => boolean], fair-cliff.js)
+  const blockers = [];
+  let away = false,
+    fresh = false;
+  const hidden = b => {
+    away = !!b;
+    g.visible = !b;
+  };
   const friends = []; // who may be tapped from the boat: [{ f: a figure, now(): just now }] (voyage.js: the turtle, the whale)
   const toy = {
     // (any other tap out there steers)
@@ -428,6 +467,7 @@ export function ferry(S, ends0) {
           uni.z = boarding[1] + (boat.z + 0.73 * Math.sin(boat.a) - boarding[1]) * k;
           uni.lift = Math.sin(k * Math.PI) * 0.5 + (WATER_Y + 0.36 - uni.y) * k;
         }
+        seatSister(k);
         if (k >= 1) {
           mode = 'sail';
           t = 0;
@@ -440,14 +480,20 @@ export function ferry(S, ends0) {
       } // (from here her hands are on the oar: rowing)
       if (mode === 'sail' && auto) {
         const q = auto.step(dt);
-        // (the film is over: the island has thrown them up)
-        if (!q) return;
+        // (the film is over: the island has thrown them up, or they sail on from where they are)
+        if (!q) {
+          up = 0;
+          if (mode === 'sail') auto = cine = null;
+          return;
+        }
+        up = q.up || 0;
         boat.v = q.pull * SPEED;
-        place(q.x, q.z, q.a, Math.sin(t * 3) * 0.03 + (Math.sin(t * 29) * 0.05 + Math.sin(t * 17) * 0.03) * q.shake);
+        place(q.x, q.z, q.a, Math.sin(t * 3) * 0.03 + (Math.sin(t * 29) * 0.05 + Math.sin(t * 17) * 0.03) * (q.shake || 0));
+        g.position.y += up;
         seat();
         if (q.free) oarsGo(0, 0);
         else rowing(q.pull, dt);
-        q.after();
+        q.after?.();
         if (cine) {
           toy.look = cine.look;
           toy.shot = cine.shot;
@@ -458,6 +504,19 @@ export function ferry(S, ends0) {
       if (mode === 'sail') {
         // steering: turn towards where she wants to go, row faster the straighter the boat points there; let go and it drifts to a stop
         const m = discoveries.steer(boat, inp.move, inp.destination);
+        // (put down in it beside the jetty, `launch`: a push or a tap towards the planks and they climb out)
+        if (fresh && m) {
+          const [ox, oz] = outOf(at);
+          if (m[0] * ox + m[1] * oz < -0.5) {
+            fresh = false;
+            mode = 'dock';
+            t = 0;
+            from = { ...boat };
+            to = dock(at);
+            return;
+          }
+        }
+        if (left) fresh = false;
         if (m) {
           const want = Math.atan2(-m[1], m[0]);
           let d = want - boat.a;
@@ -469,7 +528,10 @@ export function ferry(S, ends0) {
           fz = -Math.sin(boat.a);
         let nx = boat.x + fx * boat.v * dt,
           nz = boat.z + fz * boat.v * dt;
-        if (discoveries.blocked(nx + fx * 1.15, nz + fz * 1.15)) {
+        if (
+          discoveries.blocked(nx + fx * 1.15, nz + fz * 1.15) ||
+          blockers.some(b => b(nx + fx * 1.15, nz + fz * 1.15))
+        ) {
           boat.v = 0;
           nx = boat.x;
           nz = boat.z;
@@ -628,7 +690,8 @@ export function ferry(S, ends0) {
           S.confetti(girl.x, gy + 0.3, girl.z, ['#fbf7ee', '#e98f8f', '#f2d86b', '#8fc3e0'], 2, S.starGeo, 0.8);
         {
           const kb = Math.min(1, k / 0.85),
-            d = dock(B.at),
+            // (`boatTo`: away out of the picture; the boat is the last parcel of the fair, set-regenboog.js)
+            d = B.boatTo ? { x: B.boatTo[0], z: B.boatTo[1], a: 0 } : dock(B.at),
             by = Math.sin(kb * Math.PI) * (top + 1.5); // the boat: tumbling over in the air, down by the island's jetty
           boat.x = B.from.x + (d.x - B.from.x) * kb;
           boat.z = B.from.z + (d.z - B.from.z) * kb;
@@ -643,13 +706,10 @@ export function ferry(S, ends0) {
             B.splashed = true;
             at = B.at;
             remember();
-            place(d.x, d.z, d.a, 0);
+            if (B.boatTo) hidden(true);
+            else place(d.x, d.z, d.a, 0);
             sfx.splash();
-            if (!S.gear.sawMama && !S.gear.parrotOar && S.feathers.wants('papegaai')) {
-              S.gear.parrotOar = 'water';
-              S.save();
-            }
-            /* (its oar flew out as it tumbled: it floats off the jetty, and she cannot leave till the parrot fetches it, Oscar 2026-12-01) */ S.confetti(
+            S.confetti(
               d.x,
               WATER_Y + 0.3,
               d.z,
@@ -705,12 +765,14 @@ export function ferry(S, ends0) {
           uni.z = girl.z + 0.2;
           uni.lift = (WATER_Y + 0.36 - uni.y) * (1 - k) + Math.sin(k * Math.PI) * 0.5;
         }
+        seatSister(1 - k);
         if (k >= 1) {
           mode = null;
           girl.lift = 0;
           girl.lean = 0;
           uni.lift = 0;
           oarsGo(0, 0);
+          if (mine(S, crewSeat)) home(S, crewSeat, -1);
           S.stopPlay();
           sfx.hop();
         }
@@ -834,7 +896,7 @@ export function ferry(S, ends0) {
     sfx.hop();
   };
   const board = () => {
-    if (S.playing() || mode || empty) return;
+    if (S.playing() || mode || empty || away) return;
     const [sx, sz] = ends[at].stand;
     if (bare()) {
       S.walkThen(sx, sz, tryIt, 0.9);
@@ -878,7 +940,7 @@ export function ferry(S, ends0) {
   );
   // where the boat comes by itself: to the beach as soon as it can go, to the others once she has been thrown up onto the
   // candy island in this dream (before that the story brings her there over land)
-  const comes = e => (!e.open || e.open()) && (e.name === 'strand' || !!S.gear.island);
+  const comes = e => !away && (!e.open || e.open()) && (e.name === 'strand' || !!S.gear.island);
   // does she stand on this jetty, anywhere on its planks?
   const onPlanks = e => {
     const [sx, sz] = e.stand,
@@ -908,9 +970,7 @@ export function ferry(S, ends0) {
     toy,
     oarAt,
     /** (up the lighthouse the boat is not to be seen: they think of it by themselves) */
-    hide: b => {
-      g.visible = !b;
-    },
+    hide: b => hidden(b),
     bump: () => {
       bob = 1;
     },
@@ -943,9 +1003,33 @@ export function ferry(S, ends0) {
         to: S.shared.rainbow.top,
         uniTo: S.shared.rainbow.foot,
         uniY: 0,
+        boatTo: S.shared.rainbow.boatTo,
         onUp: () => S.shared.island.rise(true),
         onLand: () => S.shared.rainbow.land()
       });
+    },
+    /** she sits in it at jetty `name`, ready to row off (the end of the fair's ride: a splash, and there they are) */
+    launch(name) {
+      allEnds();
+      const i = ends.findIndex(e => e.name === name);
+      if (i < 0) return false;
+      hidden(false);
+      at = i;
+      remember();
+      empty = false;
+      cine = auto = null;
+      const d = dock(i);
+      place(d.x, d.z, d.a, 0);
+      mode = 'sail';
+      t = 0;
+      left = wide = false;
+      fresh = true;
+      boat.v = 0;
+      toy.cinema = false;
+      toy.look = [d.x, d.z];
+      S.play(toy);
+      seat();
+      return true;
     },
     blast: o => {
       if (mode !== 'sail') return false;
@@ -989,6 +1073,12 @@ export function ferry(S, ends0) {
       v: boat.v
     }),
     boat,
+    blockers,
+    /** does her sister come along in the boat? (asked for every frame, set-regenboog.js) */
+    crew: on => {
+      if (crewOn && !on && mine(S, crewSeat) && !mode) home(S, crewSeat, -1);
+      crewOn = !!on;
+    },
     friends,
     step({ dt, time }) {
       discoveries.step(dt, time, boat, mode === 'sail');

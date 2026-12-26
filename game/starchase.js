@@ -165,6 +165,7 @@ export function starChase(S, ferry, over) {
           to: S.shared.rainbow.top,
           uniTo: S.shared.rainbow.foot,
           uniY: 0,
+          boatTo: S.shared.rainbow.boatTo,
           onUp: () => S.shared.island.rise(true),
           onLand: () => {
             ferry.toy.cinema = false;

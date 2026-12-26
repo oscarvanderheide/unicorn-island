@@ -21,7 +21,7 @@ import { partyNight } from './party.js';
 import { partyTrain } from './partytrain.js';
 
 /** the witch on her broom, for a thought bubble */
-const WITCH_FLYING = {
+export const WITCH_FLYING = {
   w: 300,
   h: 340,
   frames: 1,
@@ -40,7 +40,7 @@ const WITCH_FLYING = {
 /** what the baby thinks of on the lawn (Oscar, 2026-12-02: "she should have a thinking balloon about a helicopter"): a candy
  *  pink helicopter, its rotor whirring, a round window, skids. All of it inside the bubble's cloud: the rotor's tips stay in
  *  the middle four fifths, where the cloud's top lobes are */
-const HELI = {
+export const HELI = {
   w: 220,
   h: 170,
   frames: 1,

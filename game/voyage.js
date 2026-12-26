@@ -15,6 +15,7 @@
 import { THREE, paper, card, WATER_Y } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 import { CARDS3 } from './cards3.js';
+import { castleCliff } from './fair-cliff.js';
 import { starChase } from './starchase.js';
 import { starPast } from './loststar.js';
 import { E, S as SH, C, piece, ink, line, eye } from './cut.js';
@@ -174,6 +175,7 @@ export function voyage(S, ferry, over = null) {
     !!over && !!S.shared.island && !S.shared.island.risen() && !!S.uni && !S.uni.away && !!S.shared.rainbow;
   const sunk = () => !!over && !!S.shared.island && !S.shared.island.risen();
   const chase = over ? starChase(S, ferry, over) : null;
+  const cliff = castleCliff(S, ferry); // (by boat to the castle)
   const riseFar = bt => {
     if (!S.shared.island || !S.shared.island.rise()) return;
     const [ix, iz] = S.shared.island.middle; // the island rises out of the sea, and the camera goes far back to watch
@@ -362,6 +364,7 @@ export function voyage(S, ferry, over = null) {
       allRings,
       blasts,
       chase: chase ? chase.state() : null,
+      cliff: cliff.state(),
       over: over ? [over.x, over.z] : null,
       blastable: canBlast(),
       whale: { up: W.up > 0.5, blows: W.blows, at: [wp.x, wp.z], frame: whale.frame },
@@ -374,6 +377,7 @@ export function voyage(S, ferry, over = null) {
     step({ dt, time }) {
       const fs = ferry.state(),
         bt = boatAt();
+      cliff.step({ dt, time });
       if (cineT > 0) {
         cineT -= dt;
         if (cineT <= 0) ferry.cine(null);
@@ -451,7 +455,8 @@ export function voyage(S, ferry, over = null) {
         }
       }
       // the whale: up when the boat comes near (or when tapped), a blow, a while to look at it, then down with its tail up
-      if (W.t < 0 && sailing() && near(wp, 11)) W.t = 0;
+      // (not while the one at the castle's cliff is up: there is one whale)
+      if (W.t < 0 && sailing() && near(wp, 11) && !cliff.whaleUp()) W.t = 0;
       W.blowT = Math.max(0, W.blowT - dt);
       if (W.t >= 0) {
         W.t += dt;
