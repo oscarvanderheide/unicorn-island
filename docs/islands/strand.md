@@ -41,7 +41,8 @@ Bubble = what is in the thought bubble.
 6. **Dig for the treasure.** The shells lie between the red parasol's camp and the sandcastle. Without the spade a tap on
    them only makes her think of it: fetching it is her own doing. With it, one tap, one hole. The chest holds the snorkel.
 7. **The dive** in the ring of bubbles, out in the quiet east of the bay. A large oyster sleeps on the bottom, a crab napping on its lid. A tap: it
-   opens like a mouth, the crab slides off, and there lies the oar. A tap on that and it is hers. With the oar back to the boat. *Bubble, she: the star on the waves.*
+   opens like a mouth, the crab slides off, and there lies the oar. A tap on that and it is hers. The oar flies to the boat by itself. *Bubble, she: the star on the waves.* The camera
+   stays with her for it and does not go out to the star.
 8. **The seven rings.** Once she sits in the boat with the oar they come up out of the water, never before. The last ones lie
    in a row to the east, so she sails due east into the film. The star floats ahead and is off again each time she comes
    near. After the seventh the sea boils and throws them up: [the fair](regenboog.md).

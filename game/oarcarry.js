@@ -4,7 +4,7 @@
 // the oar, she stays in the water where she came up, and a little film:
 //   up         the oar bobs up out of the water beside her, turning, a chime and a burst of stars
 //   fly        it sails off by itself in a high arc to the boat, the camera going with it
-//   in         it drops into the boat: clunk, the boat bobs, a sparkle, a chime
+//   in         it drops into the boat: clunk, the boat bobs, a sparkle, a chime; back to her, who thinks of the star
 // Until it is in, the boat's own oar is not shown. Leaving the beach meanwhile, it is simply in the boat.
 import { THREE } from './kit.js';
 import { paperOar } from './boat.js';
@@ -106,23 +106,19 @@ export function oarCarry(S, theBoat) {
           calls = star && star.here(),
           hit = m => t >= m && t - dt < m;
         if (hit(0.4)) sfx.chime();
-        // the oar is in. Far out over the water the star twinkles: that is what the boat is for (Oscar, 2026-12-22, the lost
-        // star). The camera goes to look, comes back to her, and she thinks of it on the waves
-        if (calls && t > 1.4 && t < 5) {
-          lift.look = [star.x, star.z];
-          lift.shot.span = 11;
-          star.shine(1);
-        } else if (calls && t >= 5) {
+        // the oar is in. The camera comes back to her, and she thinks of the star on the waves: that is what the boat is for.
+        // The bubble says it all: the camera does not go out to the star itself
+        if (calls && t > 1.3) {
           lift.look = [girl.x, girl.z];
           lift.shot.span = 7;
-          if (hit(5)) girl.face = Math.sign(star.x - girl.x) || 1;
+          if (hit(2.4)) girl.face = Math.sign(star.x - girl.x) || 1;
         } else {
           lift.look = [to[0], to[2]];
           lift.shot.span = 6.4;
         }
-        if (calls && (hit(2.6) || hit(3.5) || hit(4.3))) star.twinkle();
-        if (calls && hit(6)) star.think(girl, 3.2);
-        if (t > (calls ? 9.4 : 1.8)) {
+        if (calls && hit(2.6)) star.think(girl, 3.4);
+        // (the bubble is gone: she can walk again)
+        if (t > (calls ? 6.1 : 1.8)) {
           if (S.playing() === lift) S.stopPlay();
           lift.shot.span = 6.2;
           mode = null;
