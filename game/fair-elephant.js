@@ -178,6 +178,8 @@ export function elephant(S, fair, pit) {
   };
   const tap = () => {
     if (S.playing()) return;
+    // (sunk away, as she walks along behind it: a tap there is for the path)
+    if (sunk > 0.4) return 'on';
     if (fair.white()) return sfx.rustle();
     if (ph === 'sneeze' || ph === 'hold' || level >= 3) return sfx.rustle();
     if (ph === 'suck' && t < 0.5) return;

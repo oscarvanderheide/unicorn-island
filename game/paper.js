@@ -2434,10 +2434,11 @@ tapTarget(
     if (zus.onTap) return void zus.onTap();
     floss(zus);
     // (low on her, and the ground under the finger is a way off: the tap was for that ground as well, or it could not be walked to)
-    if (!hit || playing || hit.point.y - (zus.y || 0) > zus.H * 0.5) return;
+    // (just beside her there is no `hit`: that is always for the ground too)
+    if (playing || (hit && hit.point.y - (zus.y || 0) > zus.H * 0.5)) return;
     const { origin, direction } = ray.ray,
       k = ((girl.y || 0) - origin.y) / direction.y;
-    if (Math.hypot(origin.x + direction.x * k - girl.x, origin.z + direction.z * k - girl.z) > 1.6) return 'on';
+    if (Math.hypot(origin.x + direction.x * k - girl.x, origin.z + direction.z * k - girl.z) > (hit ? 1.4 : 0.8)) return 'on';
   },
   baseTaps,
   baseSpots

@@ -291,7 +291,8 @@ export default async function (t) {
       // (along the wide way, on the ribbon)
       await walk([[-16.2, 17], [-20, 16.8], [-25, 17]]);
       await shot('garden');
-      await walk([[-30, 16.4], [-35.5, 16.6], [-40, 17.2], [-44.2, 15.2]]);
+      // (upright the elephant of the hedge is drawn over the near side of the path)
+      await walk([[-30, 16.4], [-35.5, UP ? 15.8 : 16.6], [-40, 17.2], [-44.2, 15.2]]);
       console.log('     ', JSON.stringify(await js(`__p.toy('lintje')`)));
       await shot('station');
       await touch(-46, 1.2, 14.6);

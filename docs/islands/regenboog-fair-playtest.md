@@ -116,7 +116,8 @@ The whole story, sideways (750 x 313) by mouse and upright (390 x 664) with touc
 | Upright the gate to the garden stood outside the picture of the street | the picture is wider there |
 | Upright the lion vanished on the lawn before the doors as he went home | he trots on through the doors and through the jungle to his own place |
 | The mole's window took taps meant for the garden's gate right beside it | it answers only where it is drawn |
-| A tap on the ground where her sister stands did nothing but make her sister dance | low on her sister, with that ground a way off, she walks there as well |
+| A tap on the ground where her sister stands did nothing but make her sister dance | low on her sister or just beside her, with that ground a way off, she walks there as well |
+| On the path behind the hedge, which sinks away for her, taps on the path went to the elephant under the ground | she walks on |
 | The seals of the beach were heard on every island: splashes and thuds out of nowhere, also in the films | only near their rock |
 | Among the balls six islands are in view, and all were worked out in every picture | far islands every third picture, not in films or toys (`drawStage` in `game/paper.js`) |
 
