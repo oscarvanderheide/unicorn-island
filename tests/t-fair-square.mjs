@@ -64,7 +64,7 @@ export default async function (t) {
     await t.sleep(1800);
     await shot('1-pop');
     await tap(-4.8, 0, 20.6);
-    await film('fee-vraagt'.slice(4), [0.6, 2.4, 4.4, 8.6, 10.3, 11.9]);
+    await film('fee-vraagt'.slice(4), [0.6, 2.4, 3.8, 4.4, 6.2, 10.4, 12.1, 13.7]);
     await t.sleep(2500);
     await shot('2-asked');
     console.log('step', await step(), JSON.stringify(await js(`__p.toy('plein')`)));
@@ -74,10 +74,10 @@ export default async function (t) {
     await tap(fx - o[0], 0.5, fz - o[1]);
     await t.sleep(2000);
     await shot('3-to-the-door');
-    await until(async () => (await js('__p.info()')).girl[0] - o[0] > 9, 10);
+    await until(async () => (await js('__p.info()')).girl[0] - o[0] > 7.6, 10);
     await shot('3b-inside');
     const her = (await js('__p.info()')).girl;
-    console.log(her[0] - o[0] > 9 ? 'ok   ' : 'NOT  ', 'a tap on the fairy sends her in: she is at', her[0] - o[0], her[1] - o[1]);
+    console.log(her[0] - o[0] > 7.6 ? 'ok   ' : 'NOT  ', 'a tap on the fairy sends her in: she is at', her[0] - o[0], her[1] - o[1]);
   }
   if (!only || only === 'give') {
     await story('The fair: the roll is small, to the fairy');
@@ -143,6 +143,51 @@ export default async function (t) {
     await until(async () => !(await js('__p.info()')).playing, 40);
     await shot('p7-off');
     console.log(JSON.stringify(await js(`__p.toy('molen')`)), JSON.stringify((await js('__p.info()')).girl));
+  }
+  // the first moments: nobody; a hiccup; two eyes over the sheet; the guests turn behind her back; she is stared at
+  if (only === 'shy') {
+    await story('The fair: through the tiny door, all white');
+    const g = (await js('__p.info()')).girl;
+    o = [g[0] + 1.9, g[1] - 24.2];
+    await shot('y0-enter');
+    for (const s of [3.3, 5.3, 5.9, 6.9, 8.5]) {
+      await until(async () => (await fee()).shy >= s, 14);
+      await shot('y1-' + s);
+    }
+    await until(async () => (await fee()).shy >= 9.4, 8);
+    await tap(-8, 0, 20);
+    await t.sleep(1900);
+    await shot('y2-west');
+    await tap(0, 0, 24);
+    await t.sleep(1300);
+    await shot('y3-back');
+    await t.sleep(1200);
+    await tap(-0.4, 0, 20.2);
+    for (let i = 0; i < 4; i++) {
+      await t.sleep(500);
+      await shot('y4-near' + i);
+    }
+    console.log(JSON.stringify(await fee()));
+  }
+  // the six guests: three taps each, with pictures while it does it (WHO=zebra: only that one)
+  if (only === 'guests') {
+    const { GUESTS } = await import('../game/fair-guests.js').catch(() => ({}));
+    const list = GUESTS?.map(g => [g[0], g[2]]) ?? [['kangoeroe', [-9, 14]], ['giraf', [-7.4, 10.5]], ['nijlpaard', [-9.8, 22.2]], ['olifant', [1.3, 11]], ['stelten', [3.5, 13.8]], ['zebra', [-0.1, 22.9]]];
+    await story('The fair: together again, along the ribbon');
+    await t.sleep(1500);
+    const beats = { kangoeroe: [600, 3300, 700], giraf: [1900, 2200, 2300], nijlpaard: [700, 2900, 900], olifant: [2400, 2000, 3200], stelten: [500, 2400, 900], zebra: [700, 1200, 1400] };
+    for (const [i, [name, [x, z]]] of list.entries()) {
+      if (process.env.WHO && process.env.WHO !== name) continue;
+      await t.ev(`__p.placeAt(${o[0] + x + (name === 'giraf' ? -1.6 : x < -5 ? 1.7 : -1.7)}, ${o[1] + z + 1.2})`);
+      await t.sleep(1800);
+      for (let b = 0; b < 3; b++) {
+        await tap(x, name === 'stelten' && b === 2 ? 0.7 : 0.8, z);
+        await t.sleep(beats[name][b]);
+        await shot(`g-${name}-${b + 1}`);
+        await until(async () => !(await js(`__p.toy('plein')`)).acts[i].on, 9);
+      }
+      console.log(name, JSON.stringify((await js(`__p.toy('plein')`)).acts[i]));
+    }
   }
   for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
 }

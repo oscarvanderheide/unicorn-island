@@ -3,12 +3,13 @@ import { cutout, paperCanvas } from '../../game/cut.js';
 import { FIGS } from '../../game/figures.js';
 import { SAMPLE } from '../../game/paperworks.js';
 import * as F from '../../game/fair-fairy.js';
+import { FOLK } from '../../game/fair-folk.js';
 const grain = paperCanvas(512, 7),
   c = document.body.appendChild(document.createElement('canvas')),
   g = c.getContext('2d'),
   U = 118;
 c.width = 1500;
-c.height = 1000;
+c.height = location.search.includes('folk') ? 1800 : 1000;
 let x = 10,
   y = 170;
 const put = (spec, f = 0) => {
@@ -21,6 +22,45 @@ const put = (spec, f = 0) => {
   g.drawImage(cutout(spec.w, spec.h, q => spec.draw(q, f), grain, 2), x, y - h, w, h);
   x += w + 8;
 };
+// (?folk: the six guests, each beside Anna; without it the fairy, the sheet and the parcels)
+if (location.search.includes('folk')) {
+  if (location.search.includes('show')) {
+    // (a clean sheet to show: each one, and one thing it does)
+    for (const [n, f, px, py] of [['olifant', 0, 30, 470], ['olifant', 3, 280, 470], ['zebra', 0, 560, 470], ['zebra', 5, 750, 470], ['zebra', 9, 940, 470], ['kangoeroe', 0, 1160, 470], ['kangoeroe', 4, 1330, 470], ['giraf', 0, 180, 920], ['giraf', 12, 390, 920], ['nijlpaard', 0, 630, 920], ['nijlpaard', 4, 830, 920], ['stelten', 0, 1060, 920], ['stelten', 6, 1260, 920]]) {
+      const q = FOLK[n],
+        h = q.size * 150;
+      g.drawImage(cutout(q.w, q.h, k => q.draw(k, f), grain, 2), px, py - h, (h * q.w) / q.h, h);
+    }
+    const a = FIGS.anna;
+    g.drawImage(cutout(a.w, a.h, k => a.draw(k, 0), grain, 2), 30, 920 - 180, (180 * a.w) / a.h, 180);
+    window.ready = true;
+    throw 'shown';
+  }
+  y = 320;
+  const row = 330;
+  const show = (name, frames) => frames.forEach(f => put(FOLK[name], f));
+  put(FIGS.anna);
+  for (const n in FOLK) put(FOLK[n], 0);
+  x = 10;
+  y += 185;
+  put(FIGS.anna);
+  show('olifant', [1, 2, 3, 4, 5]);
+  x = 10;
+  y += 200;
+  show('nijlpaard', [1, 2, 3, 4, 5, 6]);
+  x = 10;
+  y += 210;
+  show('kangoeroe', [1, 2, 3, 4, 5, 6]);
+  x = 10;
+  y += 180;
+  show('zebra', [1, 3, 5, 6, 7, 8, 9, 10]);
+  x = 10;
+  y += row;
+  show('giraf', [1, 2, 4, 6, 8, 12, 14, 17, 18]);
+  x = 10;
+  y += row + 10;
+  show('stelten', [1, 2, 3, 4, 5, 6, 7, 8]);
+} else {
 put(FIGS.anna);
 for (let i = 0; i < F.FAIRY.frames / 2; i++) put(F.FAIRY, i);
 put(F.FAIRY, F.fairyPose('up', true));
@@ -30,4 +70,5 @@ put(F.PARCEL);
 for (const f of [0, 1, 2]) put(F.sisterParcel('fenna', {}, SAMPLE), f);
 for (const f of [0, 1, 2]) put(F.unicornParcel(SAMPLE), f);
 put(F.sisterParcel('anna', {}, SAMPLE), 1);
+}
 window.ready = true;
