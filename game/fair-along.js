@@ -45,7 +45,8 @@ export function along(S, fair) {
       const u = S.uni && !S.uni.away ? S.uni : null,
         fromUni = (x, y) => (u ? Math.hypot(u.x - x, u.z - y) : 9),
         spots = SLOTS.map(([x, y]) => [girl.x + x, girl.z + y]),
-        fits = i => S.room(...spots[i]) && fromUni(...spots[i]) > 0.95;
+        // (nor before somebody who is being wrapped up: fair-wrap.js)
+        fits = i => S.room(...spots[i]) && fromUni(...spots[i]) > 0.95 && !fair.parts.wrapsAt?.(...spots[i]);
       if (!mine(S, me)) {
         const fresh = !z.out && opened > 0,
           i = Math.max(0, spots.findIndex((_, k) => fits(k))),

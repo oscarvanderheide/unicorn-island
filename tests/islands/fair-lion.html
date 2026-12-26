@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The lion of the fair's jungle, all his drawings beside the girl</title>
+<!-- shot by tests/t-fair-lion.mjs -->
+<style>html,body{margin:0;background:#8fb08a}canvas{display:block}</style>
+<script type="module">
+import { cutout, paperCanvas } from '../../game/cut.js';
+import { FIGS } from '../../game/figures.js';
+import { LION } from '../../game/fair-lion-card.js';
+const grain = paperCanvas(512, 7),
+  c = document.body.appendChild(document.createElement('canvas')),
+  g = c.getContext('2d'),
+  K = 210;
+c.width = 1500;
+c.height = 1000;
+const put = (spec, f, x, y) => {
+  const h = spec.size * K;
+  g.drawImage(cutout(spec.w, spec.h, q => spec.draw(q, f), grain, 2, 4), x, y - h * 0.75, (h * spec.w) / spec.h * 0.75, h * 0.75);
+};
+for (let i = 0; i < LION.frames; i++) put(LION, i, 5 + (i % 5) * 298, 270 + Math.floor(i / 5) * 290);
+put(FIGS.anna, 0, 1240, 850);
+window.ready = true;
+</script>

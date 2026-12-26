@@ -130,7 +130,7 @@ export default async function (t) {
       await shot('landed');
       const i = await js('__p.info()'),
         [x, z] = await me();
-      ok(Math.hypot(x - 8, z - 37) < 1.5, `in the clearing (${x.toFixed(1)}, ${z.toFixed(1)}; height ${i.h})`);
+      ok(Math.hypot(x + 24.6, z - 36.2) < 1.5, `in the clearing (${x.toFixed(1)}, ${z.toFixed(1)}; height ${i.h})`);
       ok((await js(`__p.toy('kermis')`)).alone, 'alone');
       await free();
       await shot('up');
@@ -138,9 +138,20 @@ export default async function (t) {
     async jungle() {
       const doors = () => js(`__p.toy('kermisdeuren')`);
       await free();
-      await walk([[4.6, 38.4], [0.6, 37.2]]);
+      const leaves = () => js(`__p.toy('reuzenbladeren')`);
+      await walk([[-22.4, 37.6], [-19.6, 38.3], [-16.6, 37.2]]);
       await reopen();
-      await walk([[-5.4, 34.4], [-6.8, 32.2], [-4.6, 30]]);
+      // (the parrot has his say on the way)
+      const met = async () => (await js(`__p.toy('kermispapegaai')`)).met;
+      await walk([[-14.2, 35.5]], met);
+      ok(await until(met, 6), 'the parrot is there');
+      await free();
+      // to the leaves by the path: they go apart by themselves when she walks into them
+      await walk([[-9.4, 35.2], [-5, 35.2], [-3, 33.4]], async () => (await leaves()).film >= 0);
+      ok(await until(async () => (await leaves()).open, 12), 'the leaves are apart');
+      await free();
+      await reopen();
+      await walk([[-4.2, 29.6]]);
       await t.sleep(1500);
       await shot('doors');
       await touch(-5.88, 1.9, 28.9);
@@ -166,16 +177,21 @@ export default async function (t) {
     async asked() {
       const work = () => js(`__p.toy('werkplaats')`);
       await walk([[-1, 20.8], [5.4, 17.2], [9.4, 17]]);
-      // on the horse, and to and fro over the sheet with it (the edge curls after five of its stars)
-      const h = (await work()).horse;
-      await touch(h[0], 0.7, h[h.length - 1]);
-      ok(await until(async () => (await work()).riding, 12), 'on the horse');
-      for (let n = 0; n < 30 && !(await work()).ready; n++) {
-        const p = await js(`__p.screenOf(${O[0] + (n % 2 ? 16.4 : 13)}, 0, ${O[1] + 14 + (n % 3)})`);
-        await t.click(...p);
-        await t.sleep(1300);
+      // over the sheet on her painted feet, a shake of the glitter, and the snapper cuts it off
+      for (const [x, z] of [[11, 15], [16.6, 15.8], [13.4, 14], [16.6, 14.2]]) {
+        await touch(x, 0, z);
+        await t.sleep(1700);
+      }
+      if (!process.env.PLAIN) {
+        await touch(17.3, 0.6, 18.3);
+        ok(await until(async () => (await work()).glitter > 0, 9), 'glitter');
+        await free();
       }
       await shot('prints');
+      ok(await until(async () => (await work()).snap.calling || (await work()).snap.cut, 60), 'the snapper asks for it');
+      if (!(await work()).snap.cut) await touch(12.4, 1.2, 12.9);
+      ok(await until(async () => (await work()).snap.cut, 9), 'cut');
+      await free();
       console.log('     ', JSON.stringify(await work()));
       ok(await until(async () => (await work()).ready, 12), 'the edge curls up');
       const r = (await work()).roll;

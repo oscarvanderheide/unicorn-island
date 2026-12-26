@@ -137,7 +137,7 @@ const islandCues = {
   kasteel: ['lion', 'stableFoal', 'cygnet', 'horse', 'swan', 'dragon', 'peacock'],
   sneeuw: ['snowfall', 'skittles', 'reindeer', 'penguin', 'penguinChick', 'slide', 'pack', 'snowhit', 'skid'],
   dorp: ['wool', 'frog'],
-  regenboog: ['gummy', 'cub', 'bear', 'candyLamb'],
+  regenboog: ['gummy', 'cub', 'bear', 'candyLamb', 'lion'],
   diepzee: ['whaleReply', 'octopus', 'angler', 'jellyfish', 'school'],
   duikboot: ['walrus'],
   verkeer: ['goose']

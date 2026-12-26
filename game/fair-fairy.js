@@ -271,7 +271,8 @@ function drawFairy(g, f) {
 }
 /** the fairy: two buns, wings too small for her, boots too big, a star with a face of its own on her wand. She draws a little
  *  smaller than the younger girl */
-export const FAIRY = { w: 300, h: 268, size: 1.05, frames: 2 * N, still: true, person: true, draw: drawFairy };
+// (`wrap`: in somebody's paper she hiccups herself free, fair-wrap.js)
+export const FAIRY = { w: 300, h: 268, size: 1.05, frames: 2 * N, still: true, person: true, draw: drawFairy, wrap: { out: 'hiccup' } };
 
 /** the scrap by itself, while it lies over the lump or flies */
 export const LAP = { w: 90, h: 66, size: 0.5, frames: 1, thing: true, draw: g => drawScrap(g, 10, 10, 68, 46) };

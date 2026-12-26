@@ -367,6 +367,8 @@ export function doors(S, fair) {
     tinyOpen = 0,
     wide = 0,
     down = 0,
+    low = 0,
+    air = 0,
     gloom = 0;
 
   /* she pulls the rope. The bell; high up a hatch opens: two eyes, left, right, down, and there she is. Shut. And right at the
@@ -511,7 +513,20 @@ export function doors(S, fair) {
     CLOSE = { ax: inX, az: inZ, fx: 0, fz: 0, dist: 4.7, rise: -0.03, riseTall: 0, ly: 0.62, fy: 0, fov: 30 },
     // (and then on her where she sits on the other side: from the door straight to the whole square she fell out of the picture)
     [outX, outZ] = S.at([T.x, 24.6]),
-    THERE = { ax: outX, az: outZ, fx: 0, fz: 0, span: 10.5, tall: 8, rise: 0.3, riseTall: 0.36, ly: 0.9, fy: 0, dof: 0.5, range: 4 };
+    THERE = {
+      ax: outX,
+      az: outZ,
+      fx: 0,
+      fz: 0,
+      span: 10.5,
+      tall: 8,
+      rise: 0.3,
+      riseTall: 0.36,
+      ly: 0.9,
+      fy: 0,
+      dof: 0.5,
+      range: 4
+    };
   const squeeze = {
     cinema: true,
     shot: undefined,
@@ -711,7 +726,15 @@ export function doors(S, fair) {
       wall.visible = down < 1;
       const away = fair.parts.jungle?.wood;
       if (away) {
-        away.position.y = -6.9 * down;
+        away.position.y = -9.2 * down;
+        // (the high wood before the wall also while somebody rides over it, or it stands before that camera; and lower than she
+        //  flies as long as she is in the air, wherever that is: she would go behind its tops)
+        const { tall, hedge } = fair.parts.jungle;
+        low += ((fair.parts.ride?.on() ? 1 : S.flying() ? 0.68 : 0) - low) * Math.min(1, dt * (S.flying() ? 2 : 5));
+        tall.position.y = -9 * low;
+        tall.visible = low < 0.99;
+        air += ((S.flying() ? 1 : 0) - air) * Math.min(1, dt * 2);
+        hedge.position.y = -1.5 * air;
         away.visible = down < 1;
       }
       post.position.y = -(HANG + 1) * down;

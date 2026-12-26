@@ -13,6 +13,7 @@ import { shore } from './props.js';
 import { regenboogLand, BACK } from './lands.js';
 import { theFair, STEPS, SPOTS, LINES } from './fair.js';
 import { jungle } from './fair-jungle.js';
+import { lion } from './fair-lion.js';
 import { doors } from './fair-doors.js';
 import { square } from './fair-square.js';
 import { fairy } from './fair-fairy.js';
@@ -20,6 +21,7 @@ import { workshop } from './fair-workshop.js';
 import { garden } from './fair-garden.js';
 import { ride } from './fair-ride.js';
 import { along } from './fair-along.js';
+import { wrapping } from './fair-wrap.js';
 import { station } from './fair-station.js';
 
 const NEAR = -0.5,
@@ -151,8 +153,11 @@ export default {
     }
 
     /* ---------------- the pieces ---------------- */
+    // (first: it listens who is made after it. Its step comes last, for it goes after where everybody is)
+    const wrap = wrapping(S, fair);
     const pieces = {
       jungle: jungle(S, fair),
+      lion: lion(S, fair),
       doors: doors(S, fair),
       square: square(S, fair),
       fairy: fairy(S, fair),
@@ -160,7 +165,8 @@ export default {
       garden: garden(S, fair),
       ride: ride(S, fair),
       station: station(S, fair),
-      along: along(S, fair)
+      along: along(S, fair),
+      wrap
     };
     const all = Object.values(pieces),
       gather = k => Object.assign({}, ...all.map(p => p[k] || {}));
