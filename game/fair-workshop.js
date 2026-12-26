@@ -1402,6 +1402,9 @@ export function workshop(S, fair) {
         fx: 0.35,
         fz: 0.3,
         lag: 0.8,
+        // (at the front and at the sides it goes along with her: she never leaves the picture)
+        near: 3,
+        side: 4.6,
         span: 14,
         tall: 9.5,
         rise: 0.42,

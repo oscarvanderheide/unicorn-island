@@ -201,7 +201,7 @@ const reel = {
 
 export function barn(S, fair) {
   const { sfx, root } = S,
-    { x0, x1, z: ZB, west, east } = LINES.barn,
+    { x0, x1, z: ZB, west, east, front } = LINES.barn,
     [X, Z] = SPOTS.bench,
     [ox, oz] = S.at([0, 0]);
   const put = (g, pts, col, x, y, z, t = 0.07) => {
@@ -213,16 +213,16 @@ export function barn(S, fair) {
 
   /* ---------------- the floor ---------------- */
   const floor = new THREE.Group();
-  floor.add(slab(box(x0 - 0.2, ZB - 0.15, x1 + 0.4, 26.4), 0.013, 0.012, paper('#5b3f38'), whiteEdge));
+  floor.add(slab(box(x0 - 0.2, ZB - 0.15, x1 + 0.4, front + 0.1), 0.013, 0.012, paper('#5b3f38'), whiteEdge));
   for (let x = x0 - 0.2, i = 0; x < x1 + 0.3; x += 0.9, i++)
-    floor.add(slab(box(x, ZB - 0.1, Math.min(x + 0.86, x1 + 0.4), 26.3), FLOOR, 0.01, paper(BOARDS[(i * 2 + (i >> 2)) % 3]), paper('#5b3f38')));
+    floor.add(slab(box(x, ZB - 0.1, Math.min(x + 0.86, x1 + 0.4), front), FLOOR, 0.01, paper(BOARDS[(i * 2 + (i >> 2)) % 3]), paper('#5b3f38')));
   {
     // old paint, wherever it was dropped: beside the streams and the sheet, none over another
     const R = rng(21),
       lies = [];
     for (let i = 0; i < 90 && lies.length < 17; i++) {
       const x = x0 + 0.6 + R() * (x1 - x0 - 1),
-        z = ZB + 1.6 + R() * 15,
+        z = ZB + 1.6 + R() * (front - ZB - 2.3),
         q = 0.12 + R() * 0.28;
       if ((x > 8.3 && x < 12.1 && z < 20.2) || (Math.abs(x - 15) < 3.5 && Math.abs(z - 15) < 3.9 - q)) continue;
       if (lies.some(p => Math.hypot(p[0] - x, p[1] - z) < 1.1)) continue;
@@ -231,6 +231,22 @@ export function barn(S, fair) {
       floor.add(slab(blob(x, z, q, q * 0.8, i + 4, 18, 0.16), SPOT, 0.008, col, col));
     }
   }
+
+  // long tubes of paper lie along the open sides, end to end: here the workshop stops
+  const tube = (x, z, long, turn, col, i) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, long, 14), paper(col));
+    m.rotation.set(0, turn + [0.012, -0.015, 0.008, -0.01][i % 4], Math.PI / 2);
+    m.position.set(x, 0.165, z);
+    m.castShadow = m.receiveShadow = true;
+    floor.add(m);
+    // (hollow: a dark end)
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, long + 0.02, 12), paper('#5b3f38'));
+    hole.rotation.copy(m.rotation);
+    hole.position.copy(m.position);
+    floor.add(hole);
+  };
+  [CREAM, '#e8798f', CREAM, '#86bfe2', '#f0c04e'].forEach((c, i) => tube(x0 + 1.55 + i * 2.95, front - 0.12, 2.8, 0, c, i));
+  tube(x1 + 0.1, (east + front) / 2 + 0.1, front - east - 0.6, Math.PI / 2, '#7fcabb', 1);
 
   /* ---------------- the walls: upright boards between brown posts, no roof ---------------- */
   const walls = new THREE.Group();
@@ -400,9 +416,15 @@ export function barn(S, fair) {
   root.add(lamp);
   gay.push(lamp, ...pots.map(q => q.g), ...rolls.map(q => q.g));
 
-  // nobody goes round behind the walls: the strip between them and the rails
+  // nobody goes round behind the walls, or stands in them: she stops a good step inside, where all of her is seen
   S.wall((x0 + 27) / 2, ZB - 3, (27 - x0) / 2 + 0.3, 3);
-  S.wall((x1 + 27) / 2, (ZB + east) / 2, (27 - x1) / 2, (east - ZB) / 2 + 0.1);
+  const E0 = x1 - 0.45,
+    W1 = x0 + 0.45;
+  S.wall((E0 + 27) / 2, (ZB + 26.5) / 2, (27 - E0) / 2, (26.5 - ZB) / 2);
+  S.wall((LINES.fronts.x + W1) / 2, (ZB + west) / 2, (W1 - LINES.fronts.x) / 2, (west - ZB) / 2 + 0.15);
+  // (nor close behind the alley's high wall, south of the stage door)
+  S.wall((LINES.fronts.x + W1) / 2, (18.4 + front) / 2, (W1 - LINES.fronts.x) / 2, (front - 18.4) / 2);
+  S.wall((LINES.fronts.x + 27) / 2, (front - 0.4 + 26.5) / 2, (27 - LINES.fronts.x) / 2, (26.5 - front + 0.4) / 2);
 
   /* ---- the parcels ---- */
   const list = PARCELS.map((p, i) => {
