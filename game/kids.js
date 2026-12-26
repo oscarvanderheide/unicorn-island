@@ -848,7 +848,12 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 0.9, sh - A * 0.7];
       r.handF = [cx + 4 + A * 0.9, sh - A * 0.6];
     }
-    if (racing) r.hairUp = racing;
+    if (racing) {
+      // (stretched, one each way: they have to show beside a big head of hair)
+      r.hairUp = racing;
+      r.handN = [cx + 13 + A * 1.3, sh - A * 0.95];
+      r.handF = [cx - 12 - A * 1.45, sh - A * 0.8];
+    }
     if (pose === 'swim') {
       // the crawl: her card lies along the water (paper.js leans it), so 'up' is ahead and +x is down in the water
       const a = (f / WALK) * TAU,
