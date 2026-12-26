@@ -307,10 +307,35 @@ export default {
           dof: 0.6,
           range: 3
         },
+        // the two alleys behind the street's gates, seen from the garden and from the workshop: from straight before them the front
+        // houses would stand between
+        ...[
+          ['steeg-tuin', [-12.7, 14.6, -9.75, 19.4], -13.3, -0.42],
+          ['steeg-werk', [3.75, 14.6, 6.7, 19.4], 7.3, 0.42]
+        ].map(([name, zone, ax, yaw]) => ({
+          name,
+          zone,
+          pad: 0.1,
+          hold: true,
+          ax,
+          az: 17.9,
+          yaw,
+          fx: 0.5,
+          fz: 0.4,
+          lag: 1,
+          span: 12,
+          tall: 8.5,
+          rise: 0.42,
+          riseTall: 0.5,
+          ly: 0.7,
+          fy: 1,
+          dof: 0.4,
+          range: 4.5
+        })),
         {
           // low, and looking up a little: the roofs and the tower at the end in the picture
           name: 'plein',
-          zone: [-9.2, 3, 3.2, 27.5],
+          zone: [-9.75, 3, 3.75, 27.5],
           pad: 0.1,
           ax: SPOTS.carousel[0],
           az: 16.5,
@@ -330,7 +355,7 @@ export default {
         },
         {
           name: 'werkplaats',
-          zone: [3.2, -2, 26, 27.5],
+          zone: [3.75, -2, 26, 27.5],
           pad: 0,
           ax: SPOTS.sheet[0],
           az: SPOTS.sheet[1],
@@ -385,7 +410,7 @@ export default {
         },
         {
           name: 'tuin',
-          zone: [-32.4, -2, -9.2, 27.5],
+          zone: [-32.4, -2, -9.75, 27.5],
           pad: 0.1,
           ax: SPOTS.maypole[0],
           az: 15.4,

@@ -162,8 +162,10 @@ export function station(S, fair) {
   };
   // the way she winds up the ribbon, with how much of it is in the ball by then (the line itself: fair-garden.js)
   const WAY = [
-    [0.12, -9.4, 18.4],
-    [0.27, -13.6, 17.0],
+    // (through the arch of the garden's gate)
+    [0.12, -8.2, 18.6],
+    [0.2, -10.6, 16.9],
+    [0.29, -13.8, 17.0],
     [0.42, -18.0, 18.8],
     [0.58, -22.3, 17.2],
     [0.73, -21.4, 12.7],

@@ -320,6 +320,17 @@ export function street(S, fair) {
         )
       );
   };
+  // what stands fast whatever is drawn or not: posts in a row, for houses, gates and walls (what is drawn counts too, but only
+  // once it has been seen to stand still near her)
+  const posts = [],
+    /** from (u0, v) to (u1, v), beside and before a place turned by `r` */
+    post = (x, z, r, u0, u1, v = 0) => {
+      const n = Math.max(1, Math.ceil(Math.abs(u1 - u0) / 0.4));
+      for (let i = 0; i <= n; i++) {
+        const u = u0 + ((u1 - u0) * i) / n;
+        posts.push([x + u * Math.cos(r) + v * Math.sin(r), z - u * Math.sin(r) + v * Math.cos(r)]);
+      }
+    };
   const house = ([x, z, r, floors, wall, roof, trim, shape, sells, lean], i) => {
     const west = r > 0,
       a = place(solid, x, z, r),
@@ -328,6 +339,8 @@ export function street(S, fair) {
       WALL = paper(wall),
       // (its side that we see, and what is behind it: coloured towards the garden, bare towards the workshop)
       s = west ? -1 : 1;
+    post(x, z, r, -1.2, 1.2, 0);
+    for (const v of [-0.4, -0.8, -1.2]) for (const u of [-1.2, 1.2]) post(x, z, r, u, u, v);
     put(a, box(-WIDE / 2, 0, WIDE / 2, SHOP), wall, -DEEP / 2, 0, 0, DEEP, null, WALL);
     // the shop: a counter under a striped awning, shelves behind it
     as('win', put(b, box(-cw / 2, 0.72, cw / 2, 1.62), '', 0.03, 0, 0, 0.05, lit('#e6a55c', '#d9883e', 0.5)));
@@ -505,6 +518,7 @@ export function street(S, fair) {
   const gateHouse = ([x, z, r], wall, roof, garden) => {
     const a = place(solid, x, z, r),
       b = place(airy, x, z, r);
+    for (const u of [-1, 1]) post(x, z, r, u * 1.2, u * 1.45);
     put(
       a,
       [[-1.5, 0], ...HOLE.slice().reverse(), [1.5, 0], [1.5, 3.9], [-1.5, 3.9]],
@@ -599,6 +613,7 @@ export function street(S, fair) {
         long = Math.hypot(x1 - x0, z1 - z0),
         turn = -Math.atan2(z1 - z0, x1 - x0),
         a = place(solid, x0, z0, turn);
+      post(x0, z0, turn, 0, long);
       put(a, box(0, 0, long, h), col, 0, 0, 0, 0.12);
       put(place(airy, x0, z0, turn), box(-0.05, h - 0.02, long + 0.05, h + 0.09), CREAM, 0, 0, 0, 0.22);
     }
@@ -886,6 +901,40 @@ export function street(S, fair) {
     const [a, b] = S.at([x, z]);
     return (S.girl.x - a) * Math.sin(r) + (S.girl.z - b) * Math.cos(r);
   };
+  S.feet(posts, 0.13);
+  // and a shut gate
+  const shut = [ARCH.garden, ARCH.work].map(([x, z, r]) =>
+    [-0.55, 0, 0.55].map(u => {
+      const o = { x: x + u * Math.cos(r), z: z - u * Math.sin(r), r: 0.16 };
+      S.solid(o);
+      return o;
+    })
+  );
+  const bolt = (list, on) => {
+    if (list.on === on) return;
+    list.on = on;
+    for (const o of list) o.move(o.x, o.z, on ? 0.16 : -1);
+  };
+  // the stick: the gates stand aslant, so a push that way leads her to the middle of the arch and through
+  S.guide((ix, iz, own) => {
+    if (!own || !(ix || iz) || S.where() !== 'regenboog') return null;
+    for (const [i, gate] of [ARCH.garden, ARCH.work].entries()) {
+      if (shut[i].on) continue;
+      const [gx, gz] = S.at(gate),
+        nx = Math.sin(gate[2]),
+        nz = Math.cos(gate[2]),
+        a = (S.girl.x - gx) * nx + (S.girl.z - gz) * nz,
+        b = (S.girl.x - gx) * nz - (S.girl.z - gz) * nx,
+        l = Math.hypot(ix, iz),
+        p = (ix * nx + iz * nz) / l;
+      if (Math.abs(p) < 0.35 || (p > 0 ? a < -1.9 || a > 0.5 || Math.abs(b) > 1.7 : a > 1.3 || a < -0.5 || Math.abs(b) > 0.95)) continue;
+      const on = Math.sign(p) * (Math.abs(b) > 0.4 && Math.abs(a) < 0.9 ? 0.15 : 0.8),
+        to = Math.max(-1, Math.min(1, -b * 2)),
+        k = l / Math.hypot(on, to);
+      return [(nx * on + nz * to) * k, (nz * on - nx * to) * k];
+    }
+    return null;
+  });
   /* ---------------- the garden's gate: two leaves of blue bars that swing in ---------------- */
   const [gx, gz, gr] = ARCH.garden,
     leaves = [-1, 1].map(s => {
@@ -907,18 +956,44 @@ export function street(S, fair) {
       S.glue(w);
       return { hinge, s };
     });
+  /** right through a gate, whichever side she is on: to the alley's far end, or out onto the street */
+  const through = (gate, far) => {
+    const [x, , r] = gate,
+      z = gate[1],
+      [a, b] = S.at(side(gate) > 0 ? far : [x + Math.sin(r) * 2.1, z + Math.cos(r) * 2.1]);
+    S.walkThen(a, b, () => {}, 0.5);
+    return true;
+  };
+  const GATE = { garden: [ARCH.garden, [-12.1, 17], 'bridge'], work: [ARCH.work, [SPOTS.stage[0] + 2.2, SPOTS.stage[1]], 'stage'] };
   for (const { hinge } of leaves) {
     hinge.userData.tapWhenVisible = true;
-    S.tap(
-      hinge,
-      () => {
-        if (!fair.gate('bridge')) return sfx.knock();
-        const [x, z] = S.at(side(ARCH.garden) < 0 ? [gx + 1.4, gz + 1.4] : [SPOTS.bridge[0] - 2, SPOTS.bridge[1]]);
-        S.walkThen(x, z, () => {}, 0.5);
-      },
-      'tuinhek'
-    );
+    S.tap(hinge, () => (fair.gate('bridge') ? through(...GATE.garden) && undefined : sfx.knock()), 'tuinhek');
   }
+  // a tap in a gate, or on the house it stands in, is for what lies behind it. And so is one on the backs of the houses, from the
+  // garden or the workshop: back to the street
+  S.screenTap((cx, cy, hit, onHer) => {
+    if (onHer || !hit || S.where() !== 'regenboog' || S.playing()) return false;
+    const [ox, oz] = S.at([0, 0]),
+      x = hit.point.x - ox,
+      z = hit.point.z - oz,
+      hx = S.girl.x - ox,
+      hz = S.girl.z - oz;
+    if (hz > LINES.wall.z - 1 || z > LINES.wall.z - 1 || z < 5) return false;
+    for (const [k, [gate, far, name]] of Object.entries(GATE)) {
+      if (!fair.gate(name) || (name === 'stage' && fair.parts.doorWaits)) continue;
+      const s = k === 'garden' ? -1 : 1,
+        out = s * (x - gate[0]),
+        her = s * (hx - gate[0]);
+      if (her > 14) continue;
+      const near = Math.hypot(x - gate[0], z - gate[1]) < 1.55 && !(her > 0 && her < 4 && out > 0.9),
+        // (from the alley or from over there: whatever lies towards the street, or stands before it)
+        behind = side(gate) < 0 && her > 0 && z > 15.2 && (out < 1.2 || (out < 2.6 && z > gate[1] + 1.6 && hit.point.y > 0.3)),
+        // (the alley's high wall, from over the bridge: the gate itself may be out of the picture there)
+        wall = her > 3.4 && out > 0 && out < 3.4 && hit.point.y > 0.3 && Math.abs(z - gate[1] + 0.7) < 1.6;
+      if (near || behind || wall) return through(gate, far);
+    }
+    return false;
+  });
   /* ---------------- the workshop's: a curtain, blank on this side, painted on the other, so that its edges show a little of it ---------------- */
   const [wx, wz, wr] = ARCH.work,
     curtain = new THREE.Group();
@@ -993,6 +1068,8 @@ export function street(S, fair) {
       floorGay.visible = !white;
       lights.visible = !white;
       swing += ((fair.gate('bridge') ? 1 : 0) - swing) * Math.min(1, dt * 2.4);
+      bolt(shut[0], !fair.gate('bridge'));
+      bolt(shut[1], !fair.gate('stage') || !!fair.parts.doorWaits);
       for (const { hinge, s } of leaves) hinge.rotation.y = gr - s * 1.85 * swing;
       part += ((fair.gate('stage') && !fair.parts.doorWaits ? 1 : 0) - part) * Math.min(1, dt * 3.2);
       shake = Math.max(0, shake - dt);
