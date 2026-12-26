@@ -1025,7 +1025,7 @@ export function ride(S, fair) {
       hands = true;
       if (ph === 'swing') push();
       // (the tap that brought them up is not yet a tap on the star)
-      else if (ph === 'top') t = t > 1.4 ? Math.max(t, 4) : t;
+      else if (ph === 'top') t = t > 2.2 ? Math.max(t, 4) : t;
       else if (ph === 'round' || ph === 'drop') cheer();
       const off = () => {
         hands = false;
@@ -1059,22 +1059,22 @@ export function ride(S, fair) {
     };
   // when, where in the picture, how large: round the castle and mama, who stand at the right (upright: at the right, halfway up)
   const CROWN = [
-      [2.8, -0.82, 0.42, 0.3, 'flower'],
-      [3.05, 0.0, 0.52, 0.27, 'heart'],
-      [3.35, -0.45, 0.56, 0.32, 'star'],
-      [3.6, 0.93, 0.5, 0.24, 'ring'],
-      [3.85, -0.72, 0.2, 0.22, 'ring'],
-      [4.1, 0.12, 0.2, 0.2, 'star'],
-      [4.3, -0.18, 0.62, 0.3, 'willow']
+      [5.5, -0.82, 0.42, 0.3, 'flower'],
+      [5.85, 0.0, 0.52, 0.27, 'heart'],
+      [6.25, -0.45, 0.56, 0.32, 'star'],
+      [6.55, 0.93, 0.5, 0.24, 'ring'],
+      [6.9, -0.72, 0.2, 0.22, 'ring'],
+      [7.2, 0.12, 0.2, 0.2, 'star'],
+      [7.5, -0.18, 0.62, 0.3, 'willow']
     ],
     CROWN_UP = [
-      [2.8, -0.6, 0.55, 0.34, 'flower'],
-      [3.05, 0.5, 0.62, 0.34, 'heart'],
-      [3.35, -0.1, 0.68, 0.36, 'star'],
-      [3.6, 0.8, 0.45, 0.24, 'ring'],
-      [3.85, -0.75, 0.3, 0.26, 'ring'],
-      [4.1, 0.1, 0.42, 0.26, 'flower'],
-      [4.3, -0.3, 0.5, 0.32, 'willow']
+      [5.5, -0.6, 0.55, 0.34, 'flower'],
+      [5.85, 0.5, 0.62, 0.34, 'heart'],
+      [6.25, -0.1, 0.68, 0.36, 'star'],
+      [6.55, 0.8, 0.45, 0.24, 'ring'],
+      [6.9, -0.75, 0.3, 0.26, 'ring'],
+      [7.2, 0.1, 0.42, 0.26, 'flower'],
+      [7.5, -0.3, 0.5, 0.32, 'willow']
     ];
   const STEP = {
     // they hop in, one after the other
@@ -1201,7 +1201,8 @@ export function ride(S, fair) {
       }
       topView(dt);
     },
-    // into her hands, and small on a ribbon round the unicorn's neck; and then they look at mama
+    // The biggest moment, one thing at a time: into her hands, and she looks at it (till 2.8); round the unicorn's neck (3.9); a quiet while
+    // with only them, the star and mama; the sky fills (5.5 to 7.5); a breath; and down (9.8)
     take(dt) {
       showCloud(dt, 1);
       onLoop();
@@ -1210,9 +1211,9 @@ export function ride(S, fair) {
         her = [girl.x - ox, girl.y + 1.35, girl.z - oz + 0.12],
         neck = u ? neckOf(u.f) : her,
         a = ease(t / 1.1),
-        b = ease((t - 1.8) / 0.9);
-      girl.poseName = t < 2.3 ? 'up' : 'sit';
-      if (t < 2.3) girl.floatY = girl.y -= 0.24;
+        b = ease((t - 2.8) / 1.1);
+      girl.poseName = t < 3.3 ? 'up' : 'sit';
+      if (t < 3.3) girl.floatY = girl.y -= 0.24;
       star.position.set(
         mix(mix(HANG[0], her[0], a), neck[0], b),
         mix(mix(HANG[1], her[1], a), neck[1], b) + Math.sin(b * Math.PI) * 0.35,
@@ -1220,7 +1221,7 @@ export function ride(S, fair) {
       );
       star.scale.setScalar(mix(mix(1, 0.62, a), 0.26, b) * (given ? 1 + 0.12 * Math.sin(all * 5) : 1));
       halo.scale.setScalar(mix(1, 0.55, b));
-      if (t > 2.7 && !given) {
+      if (t > 3.9 && !given) {
         given = 1;
         S.starTo('worn');
         hop = 1;
@@ -1232,7 +1233,7 @@ export function ride(S, fair) {
       (S.camera.aspect < 1 ? CROWN_UP : CROWN).forEach(([from, nx, ny, size, kind], i) => {
         if (wasT < from && t >= from) skyBurst(nx, ny, size, { kind, hue: i, sound: i % 2 === 0 });
       });
-      if (t > 5.6) {
+      if (t > 9.8) {
         phase('drop');
         s = 0;
         v = 0.5;
@@ -1274,12 +1275,12 @@ export function ride(S, fair) {
         ])
           S.confetti(ox + p.x + dx, WATER_Y + 0.1, oz + p.z + 0.4, ['#cfeaf0', '#ffffff', '#9fd3e0'], n, undefined, h);
       }
-      // (afloat, and the camera at rest: a last few over the water and the fair)
+      // (first the splash itself; then, afloat and the camera at rest, a last few over the water and the fair)
       if (wet >= 0)
         [
-          [1.0, -0.5, 0.2, 0.28, 'flower'],
-          [1.6, 0.05, 0.42, 0.26, 'heart'],
-          [2.2, -0.45, 0.4, 0.28, 'star']
+          [1.8, -0.5, 0.2, 0.28, 'flower'],
+          [2.5, 0.05, 0.42, 0.26, 'heart'],
+          [3.2, -0.45, 0.4, 0.28, 'star']
         ].forEach(([from, nx, ny, size, kind], i) => {
           if (all - dt - wet < from && all - wet >= from) burst(nx, ny, size, { kind, hue: i, rise: 1.2 }, 1.25);
         });
@@ -1314,7 +1315,7 @@ export function ride(S, fair) {
           mix(0.24, 0.38, k)
         );
       }
-      if (left < 0.12 && since > 1) leave();
+      if (left < 0.12 && since > 3) leave();
     },
     // (home again in the cart: they hop out)
     out(dt) {
