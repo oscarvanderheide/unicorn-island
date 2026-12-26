@@ -244,7 +244,7 @@ export default async function (t) {
       }
       await shot('prints');
       ok(await until(async () => (await work()).snap.calling || (await work()).snap.cut, 60), 'the snapper asks for it');
-      if (!(await work()).snap.cut) await touch(13.7, 1.2, 12.9);
+      if (!(await work()).snap.cut) await touch(13.45, 2.02, 12.7);
       ok(await until(async () => (await work()).snap.cut, 9), 'cut');
       await free();
       console.log('     ', JSON.stringify(await work()));

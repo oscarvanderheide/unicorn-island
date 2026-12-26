@@ -132,6 +132,8 @@ paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays wit
 - **The glitter** (`fair-glitter.js`): a finger takes the jar along, and where it is let go it pours out a heap; a tap on it, and she shakes a heap onto the sheet. Walking,
   running or hopping through a heap makes it fly up and spread, as the leaves in the forest and the hay in the meadow (`leafpile.js`, the same thing). On the boards it can be
   kicked again; on the paper it sticks, and is rolled up with it. Five heaps at most, then the oldest goes; it is drawn into the paper only when nothing falls any more (phones).
+- **Only the red cushion on the snapper's nose cuts** (`fair-snapper.js`): cutting ends her painting, so it must be meant. A finger has some room round it, up and to the left over
+  the floor, never over the paper. A tap on the rest of him or on the paper in his mouth tickles him: eye shut, a giggle, some snippets, nothing cut.
 - **Between the yellow puddle and the snapper's red cushion** two steps of bare floor: a finger for the one must not hit the other.
 - **Right of it** close by the snapper's head and well before the back wall, a rack with six big rolls of paper (`PAPERS` in `fair.js`: white, pink, mint, night blue,
   lilac, brown). **A tap chooses what her sheet is of:** a length flops out like a tongue, the giant roll takes that colour, and it runs down over the sheet from the snapper on.
