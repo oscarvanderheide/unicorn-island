@@ -41,8 +41,9 @@ Bubble = what is in the thought bubble.
    well inside, out of the rain, and lie down: each on her side, half sunk in the hay, her head on the cow in the middle, her feet to the outside (`slaapL`, `slaapR` in
    `kids.js`); the lamb against the one, the piglets at the other's feet, the egg between them. It rains on until the picture is dark. It stays dark
    a moment, and then it is morning: the sun comes up out of the sea, between the shed and the mountain, and the girls and the lamb walk out. A large
-   rainbow draws itself over the sea to behind the mountain, and they turn round to look at it. Then the girls go down on their knees and hug the lamb, because it
-   came for them in the rain (`lamA`, `lam1`, `lam2` in `kids.js`; its own size and look, its eyes shut). The other animals come out after the hug. *Bubble,
+   rainbow draws itself over the sea to behind the mountain, and they turn round to look at it. Then they hug the lamb, because it
+   came for them in the rain: in turns, as after the hatching. It leaps up into her arms and lays its cheek against hers (frames 6 and 7 in `drawLam`), while her sister waits
+   with her hands together. They stand on the level grass: on the slope to the mud the ground hides their legs. The other animals come out after the hug. *Bubble,
    both girls: the mountain's top with the nest.* The rainbow stays some three minutes; it is only to look at. From then on the nest glows again and takes the egg.
    State: `S.gear.storm` (`seen` after the look at the mountain, `dark`, `done`), once in a story round. The dark and the rain hold only on this island and come back when the game is opened again.
 5. **The climb.** Walls to climb, a rope bridge, rock pillars, four ledges. The nest glows at the top.

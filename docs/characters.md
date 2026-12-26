@@ -109,7 +109,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | peacock (erfpauw) | opens its fan; the next tap it rattles and turns right round, fluffy behind first | own |
 | sheep schaap, schaap2 | wool flies off, shorn | own ⧉ |
 | the little ones of the pasture (lam, kalf, big, big2) | play with the baby unicorn when she comes by: tag round the ewe, leaping over the big pig, hopping in turns (`pengames.js`). Piglet big2 gets no slice at the feast and has the last bite, up on the table | own |
-| lamb (lam) | leaps, goes along; in the storm it comes for the girls and leads them to the shed (a tap then: it thinks of the shed); the morning after, both girls kneel down and hug it | own |
+| lamb (lam) | leaps, goes along; in the storm it comes for the girls and leads them to the shed (a tap then: it thinks of the shed); the morning after, it leaps into their arms in turns for a hug | own |
 | its mother at the gate (schaap, while the lamb is lost) | calls; thinks of the lamb among the corn only when tapped, never by herself | job |
 | pig (varken) | oinks, shakes off mud | thin |
 | otter (sometimes called the beaver) | knocks with its pebble by itself; a tap: it dives, bubbles to the water slide's end, runs all the way up on the flume's edge (it slips back a bit halfway), turns round at the spring and comes down the whole slide into its tarn, a little hop off the end, then a high jump, then a somersault with a splash that wets her (2026-12-23) | own |

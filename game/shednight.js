@@ -10,7 +10,7 @@
 //   the night    at the shed's doors: the girls lie down in the straw inside, their heads on the cow, the egg and the lamb with
 //                them, and sleep. It rains on until the picture is dark
 //   the morning  a paper sun comes up out of the sea behind the shed and everybody walks out. A large rainbow draws itself over
-//                the sea to behind the mountain. The girls go down on their knees and hug the lamb, that came for them in the
+//                the sea to behind the mountain. The girls hug the lamb in turns, that came for them in the
 //                rain; and then they think of the mountain's top. The rainbow stands there some minutes longer
 // S.gear.storm: nothing yet, 'seen' (the mountain, from its first look on), 'dark' (from the first film to the morning), 'done'. Everything here follows from it, frame by
 // frame, so a game opened again in the middle goes on where it was. A film that is broken off is played again.
@@ -289,7 +289,7 @@ export function shedNight(S, o) {
     waited = 0,
     called = false,
     bars = 0,
-    hugging = false,
+    hugging = 0, // (which drawing the lamb has while it is hugged)
     slept = 0;
 
   /* ---------------- the way back ---------------- */
@@ -467,6 +467,30 @@ export function shedNight(S, o) {
     const a = Math.round(BOW.parts * bow.off),
       b = Math.round(BOW.parts * bow.k);
     for (const m of bow.children) m.geometry.setDrawRange(a * 6, Math.max(0, b - a) * 6);
+  };
+
+  /* ---------------- a heart out of the hug ---------------- */
+  const heart = new THREE.Mesh(
+    S.heartGeo || S.starGeo,
+    paper('#f29ab4', { side: THREE.DoubleSide, extra: { emissive: '#f29ab4', emissiveIntensity: 0.45 } })
+  );
+  heart.userData.live = true;
+  heart.visible = false;
+  S.world(heart);
+  let heartT = -1,
+    heartAt = [0, 0, 0];
+  const heartUp = (...p) => {
+    heartAt = p;
+    heartT = 0;
+  };
+  const heartStep = dt => {
+    if (heartT < 0) return;
+    heartT += dt;
+    heart.visible = heartT < 2;
+    if (!heart.visible) heartT = -1;
+    heart.position.set(heartAt[0] + Math.sin(heartT * 2.6) * 0.06, heartAt[1] + heartT * 0.12, heartAt[2]);
+    heart.rotation.z = Math.sin(heartT * 2.6 + 0.6) * 0.18;
+    heart.scale.setScalar(Math.max(0.01, Math.min(1, heartT * 3) * (1 - part(heartT, 1.3, 2))));
   };
 
   /* ---------------- the films ---------------- */
@@ -749,6 +773,13 @@ export function shedNight(S, o) {
       glow = 0;
     const sit = i => () => (down[i] = t);
     down = [null, null];
+    // the lamb's place on the level grass before the shed, one of them on either side of it (on the slope to the mud her legs
+    // were hidden by the ground); how long the lamb is on its way and in her arms; when they have both had it
+    const MID = F(-3.9, 2.95),
+      stand = [F(-4.85, 3.05), F(-2.95, 3.05)],
+      TROT = 0.9,
+      TURN = 4.4,
+      HUGGED = 40 + two.length * (TROT + TURN);
     play('schuurnacht', [
       [
         0.05,
@@ -803,10 +834,10 @@ export function shedNight(S, o) {
       [28.0, () => two[1] && walkOut(1)],
       // (it does not follow by itself while a film plays: in three leaps it goes and stands beside them)
       [28.2, () => eggTo(F(0.1, 1.4))],
-      [29.0, () => eggTo(F(0.0, 2.6))],
-      [30.0, () => eggTo(F(-0.1, 2.9))],
+      [29.0, () => eggTo(F(-1.2, 2.0))],
+      [30.0, () => eggTo(F(-2.3, 2.5))],
       // the rainbow: the whole sky in the picture, and they turn round to it
-      [29.6, () => shot(FX + 0.8, FZ + 2, { yaw: 0, dist: 14, fov: 40, rise: 0.0, ly: 3.0, dof: 0.1 }, 0.7)],
+      [29.6, () => shot(FX + 0.2, FZ + 2, { yaw: 0, dist: 14, fov: 40, rise: 0.0, ly: 3.0, dof: 0.1 }, 0.7)],
       [
         32.0,
         () => {
@@ -823,31 +854,25 @@ export function shedNight(S, o) {
       [35.0, () => o.abed.look(2)],
       [42.8, () => o.abed.look(1)],
       [43.4, () => o.abed.look(3)],
-      // the lamb between them: they look down at it, kneel on either side of it and put their arms round it
+      // the lamb between them, and then the hug (hugStep): it goes to the one, up into her arms, and then to her sister
       [38.0, () => (lam.hopV = 1.6)],
       [38.1, () => o.bleat()],
-      [38.2, () => shot(MID[0], MID[1], { yaw: 0, dist: 3.3, fov: 34, rise: 0.12, ly: 0.45, dof: 0.35 }, 0.8)],
-      [38.8, () => two.forEach((f, i) => ((f.view = 'side'), (f.face = i ? -1 : 1)))],
-      [40.0, () => two.forEach((f, i) => send(f, hugAt(f, i), 0.7, null, true))],
-      [41.0, () => pose('lamA')],
-      [42.0, () => ((hugging = true), pose('lam1'))],
-      [43.1, () => pose('lam2')],
-      [44.2, () => pose('lam1')],
-      [45.3, () => pose('lam2')],
-      [45.5, () => o.bleat()],
-      [46.4, () => pose('lam1')],
-      [47.3, () => ((hugging = false), pose('lamA'))],
-      [48.0, () => pose(null)],
-      [48.1, () => two.forEach((f, i) => send(f, stand[i], 0.8, () => (f.view = 'front'), true))],
-      [48.5, () => (lam.hopV = 2.6)],
-      [48.8, () => (film.letOut = true)],
+      [38.2, () => shot(MID[0] + 0.45, MID[1], { yaw: 0, dist: 3.4, fov: 34, rise: 0.12, ly: 0.62, dof: 0.35 }, 0.8)],
+      [38.8, () => two.forEach((f, i) => ((f.view = 'side'), (f.face = i ? -1 : 1), (f.poseName = 'wacht')))],
+      [40.0, () => (hugT = t)],
+      [HUGGED + 0.3, () => (lam.hopV = 2.6)],
+      [HUGGED + 0.8, () => two.forEach(f => (f.view = 'front'))],
+      [HUGGED + 0.9, () => (film.letOut = true)],
       // and now: the mountain
-      [49.0, () => shot(FX - 0.6, FZ + 3, { yaw: 0, dist: 9.8, fov: 38, rise: 0.04, ly: 2.05, dof: 0.15 }, 0.7)],
-      [50.4, () => z && both.show(5.4, two[0], two[1])],
-      [50.5, () => !z && herself.show(5, girl)],
-      [55.4, () => (film.aim = null)],
       [
-        56.6,
+        HUGGED + 1.1,
+        () => shot(FX - 1.2, FZ + 3, { yaw: 0, dist: 9.8, fov: 38, rise: 0.04, ly: 2.05, dof: 0.15 }, 0.7)
+      ],
+      [HUGGED + 2.5, () => z && both.show(5.4, two[0], two[1])],
+      [HUGGED + 2.6, () => !z && herself.show(5, girl)],
+      [HUGGED + 7.5, () => (film.aim = null)],
+      [
+        HUGGED + 8.7,
         () => {
           S.gear.storm = 'done';
           sun.visible = false;
@@ -860,14 +885,51 @@ export function shedNight(S, o) {
         }
       ]
     ]);
-    // the lamb's place before the shed, where the two stand beside it, and where they kneel (the taller one, before its face,
-    // a little further off)
-    const MID = F(-1.75, 2.95),
-      stand = [F(-2.4, 3.0), F(-1.05, 3.0)],
-      hugAt = (f, i) => [MID[0] + (i ? (f.kid === 'fenna' ? 0.52 : 0.44) : -0.33), MID[1] + 0.05],
-      pose = p => two.forEach(f => (f.poseName = p));
     // (their drawings for it, one by one while the picture is still)
-    const soon = two.flatMap(f => ['lamA', 'lam1', 'lam2'].map(p => () => f.prime(0, p)));
+    const soon = two.flatMap(f => ['wacht', 'hugA', 'hug1', 'hug2'].map(p => () => f.prime(0, p)));
+    // the hug, as after the hatching (hatch.js): in turns. The lamb goes to her while she kneels down, leaps up into her arms and
+    // lays its cheek against hers; then down again, and to her sister. Who is not hugging waits with her hands together
+    let hugT = -1;
+    const hugStep = dt => {
+      if (hugT < 0) return;
+      const k = t - hugT,
+        n = Math.floor(k / (TROT + TURN)),
+        m = k - n * (TROT + TURN) - TROT,
+        was = m - dt,
+        at = q => m >= q && was < q;
+      if (n >= two.length) {
+        hugT = -1;
+        hugging = 0;
+        lam.lift = 0;
+        two.forEach(f => (f.poseName = null));
+        send(lam, MID, 1.2, () => (lam.face = 1), true);
+        return;
+      }
+      const who = two[n],
+        s = n ? 1 : -1,
+        tall = who.kid === 'fenna',
+        dx = who.x - s * (tall ? 0.47 : 0.46) - lam.x,
+        // (up into her arms, and down again)
+        up = Math.min(part(m, 0, 0.4), 1 - part(m, TURN - 0.7, TURN - 0.35)),
+        held = up >= 1;
+      if (m < 0 && Math.abs(dx) > 0.02) {
+        lam.x += Math.sign(dx) * Math.min(Math.abs(dx), 1.7 * dt);
+        lam.walking = true;
+      } else lam.walking = false;
+      lam.view = 'side';
+      lam.face = s;
+      lam.lift = (tall ? 0.21 : 0.13) * up + 0.12 * Math.sin(Math.PI * up);
+      const close = held && Math.floor((m - 0.4) / 1.1) % 2 === 1;
+      hugging = held ? (close ? 7 : 6) : up > 0 ? 3 : 0;
+      two.forEach(
+        (f, i) =>
+          (f.poseName =
+            i !== n ? 'wacht' : held ? (close ? 'hug2' : 'hug1') : m > -0.6 && m < TURN - 0.1 ? 'hugA' : 'wacht')
+      );
+      if (at(0.5)) sfx.giggle();
+      if (at(1.3)) heartUp(lam.x - s * 0.05, (lam.y || 0) + 0.8, lam.z + 0.05);
+      if (at(2.2)) o.bleat();
+    };
     const walkOut = i => {
       const f = two[i],
         to = stand[i];
@@ -878,6 +940,7 @@ export function shedNight(S, o) {
       send(f, F(i ? 0.4 : -0.5, 1.2), 1.4, () => send(f, to, 1.6, () => (f.view = 'front')), true);
     };
     film.each = dt => {
+      hugStep(dt);
       two.forEach((f, i) => {
         if (down[i] == null) return;
         const u = up
@@ -912,7 +975,7 @@ export function shedNight(S, o) {
     if (!out) return act?.(tick);
     lam.tilt = 0;
     const lies = film?.name === 'schuurnacht' && !lam.walking && t > 7 && t < 24.4;
-    lam.setFrame(hugging ? 6 : lies ? 4 : lam.walking ? 1 + (Math.floor(tick / 3) % 2) : 0);
+    lam.setFrame(hugging ? hugging : lies ? 4 : lam.walking ? 1 + (Math.floor(tick / 3) % 2) : 0);
   };
   lam.onTap = (...a) => {
     if (!out || film) return tap?.(...a);
@@ -976,6 +1039,7 @@ export function shedNight(S, o) {
       herself.step(dt);
       both.step(dt);
       bowStep(dt);
+      heartStep(dt);
       if (S.where() !== o.set) {
         bow.t = -1;
         bow.visible = false;
@@ -991,7 +1055,8 @@ export function shedNight(S, o) {
           walks.clear();
           sun.visible = false;
           if (hugging) girl.poseName = null;
-          hugging = false;
+          hugging = 0;
+          lam.lift = 0;
           out = dark();
         }
         return;
