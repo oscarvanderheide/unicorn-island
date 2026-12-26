@@ -16,6 +16,7 @@ import { theFair, STEPS, SPOTS, LINES } from './fair.js';
 import { jungle } from './fair-jungle.js';
 import { lion } from './fair-lion.js';
 import { doors } from './fair-doors.js';
+import { theatre } from './fair-theatre.js';
 import { square } from './fair-square.js';
 import { fairy } from './fair-fairy.js';
 import { workshop } from './fair-workshop.js';
@@ -158,6 +159,7 @@ export default {
     const wrap = wrapping(S, fair);
     const pieces = {
       jungle: jungle(S, fair),
+      theatre: theatre(S, fair),
       lion: lion(S, fair),
       doors: doors(S, fair),
       square: square(S, fair),
