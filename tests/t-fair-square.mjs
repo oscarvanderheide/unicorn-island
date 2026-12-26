@@ -68,9 +68,15 @@ export default async function (t) {
     await t.sleep(2500);
     await shot('2-asked');
     console.log('step', await step(), JSON.stringify(await js(`__p.toy('plein')`)));
-    await tap(1.5, 0, 18.5);
-    await t.sleep(3500);
+    // a tap on the fairy, who stands at the open door: in she goes
+    await t.sleep(2500);
+    const f = await js(`(() => { const q = __p.fig('fee'); return q && [q.x - ${o[0]}, q.z - ${o[1]}]; })()`).catch(() => null);
+    console.log('the fairy at', JSON.stringify(f));
+    await tap(...(f ? [f[0], 0.5, f[1]] : [6.6, 0.5, 18.2]));
+    await t.sleep(4500);
     await shot('3-to-the-door');
+    const g = (await js('__p.info()')).girl;
+    console.log(g[0] - o[0] > 9 ? 'ok   ' : 'NOT  ', 'a tap on the fairy sends her in: she is at', g[0] - o[0], g[1] - o[1]);
   }
   if (!only || only === 'give') {
     await story('The fair: the roll is small, to the fairy');
