@@ -22,7 +22,7 @@ function mixPaint(a, b) {
 }
 
 /* ---- a sheet's prints: [u, v, a, kind, colour], u and v 0 .. 1 over the sheet, a: which way it goes (0: to the right), kind: 0 a
-   shoe, 1 a hoof, 2 a star ---- */
+   shoe, 1 a hoof, 2 a star, 3 a heart, 4 a pinch of glitter ---- */
 const LONG = 3.3, // the sheet
   DEEP = 2.2,
   WHITE = '#fbf8f0';
@@ -46,6 +46,31 @@ const stamp = (g, r) => {
   }
   g.closePath();
 };
+/** and what it stamps fresh out of the paint: a heart (kind 3), its point down */
+export const heart = (g, r) => {
+  g.moveTo(0, r * 1.1);
+  g.bezierCurveTo(-r * 1.9, -r * 0.1, -r * 1.05, -r * 1.35, 0, -r * 0.45);
+  g.bezierCurveTo(r * 1.05, -r * 1.35, r * 1.9, -r * 0.1, 0, r * 1.1);
+};
+/** a pinch of glitter (kind 4): little sparks [x, y, how large], about a star's width round */
+export const SPARKS = Array.from({ length: 15 }, (_, i) => {
+  const a = i * 2.4,
+    d = 1.75 * Math.sqrt((i + 0.4) / 15);
+  return [Math.cos(a) * d, Math.sin(a) * d, i % 3 ? 0.27 : 0.5];
+});
+const glitter = (g, r) => {
+  for (const [x, y, q] of SPARKS)
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4,
+        l = q * r * (i % 2 ? 0.4 : 1),
+        px = x * r + Math.cos(a) * l,
+        py = y * r + Math.sin(a) * l;
+      if (i) g.lineTo(px, py);
+      else g.moveTo(px, py);
+    }
+};
+/** one print's outline, `r`: how large; at (0, 0), the way it goes to the right */
+export const printPath = (g, kind, r) => [shoe, hoof, stamp, heart, glitter][kind](g, kind ? r * 0.75 : r);
 /** a sheet that nobody has made: what the bear thinks of */
 export const SAMPLE = [
   [0.16, 0.24, 0.5, 0, '#8fc3e0'],
@@ -72,7 +97,7 @@ export function drawPrints(g, list, x, y, w, h, s) {
         g.rotate(a);
         g.fillStyle = col;
         g.beginPath();
-        (kind === 2 ? stamp : kind ? hoof : shoe)(g, kind ? r * 0.75 : r);
+        printPath(g, kind, r);
         g.fill();
         g.restore();
       }
