@@ -35,7 +35,7 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
   are in the garden.
 - **Gumball machine** (1.62, 10.3): a small one with a crank, against the wall beside the sweet shop on the east side. The gumball rolls to her over the open middle.
 - **Parcels** (-3.1, 20.1), `SPOTS.parcels`; the fairy's sheet with the giggling lump at the same spot. The fairy walks round it; from the ribbon on she
-  stands at (-5.3, 18.9), `SPOTS.fairy`, beside its beginning: the ribbon runs from there through the garden gate's arch.
+  stands at (0.35, 18.5), in sight between the zebra and the man on stilts, on the way to neither gate, whistling. The ribbon does not begin here but on the grass past the bridge.
 - **Lanterns** (-7.3, 19.9), (1.3, 19.9), (-7.5, 14.9), (1.5, 14.9): one thin post each, a warm patch on the paving under it.
 - **Overhead:** two strings from house to house, 6 to 6.3 high: lights at z 23.4, flags at z 21.4 (further north they hang across the clock, or before her as she stands on the steps). The one at z 23.4 is loose
   (`rope` in `fair-street.js`): the sloth hangs on it, it sags where he hangs, and its lamps go on and off.
@@ -87,7 +87,7 @@ Zones: `plein` x -9.75..3.75, `tuin` west of it, `werkplaats` east of it, and an
 the workshop's), because from straight before them the front houses stand between. (The film in which the fairy brings the girl out cuts there for the same reason: from the alley to the street before the gate.) The border lies just behind the gates: before a shut one the picture stays the street's.
 
 **Taps:** one in a gate, or on the house it stands in, takes her right through, either way; from the garden also one on the alley's high wall or on the backs of the houses.
-From the fairy to the boat's parcel is four taps along the ribbon.
+From the garden's gate to the boat's parcel is four taps, the last three along the ribbon.
 
 ## Checked in the draft, at 750 × 313
 

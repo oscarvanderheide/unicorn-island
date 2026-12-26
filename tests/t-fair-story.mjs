@@ -258,7 +258,7 @@ export default async function (t) {
         await t.sleep(1500);
         await shot(x === order[0] ? 'torn' : 'torn-both');
       }
-      await reach('ribbon', 20);
+      await reach('ribbon', 45);
       await free();
       ok(!(await t.ev(`document.getElementById('who').hidden`)), 'the button for the other sister is there');
       await shot('together');

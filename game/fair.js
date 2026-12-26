@@ -26,8 +26,6 @@ export const SPOTS = {
   carousel: [-19.8, 15.0],
   hall: [-3, 6.6],
   bath: [-24.3, 21.4],
-  // (where she is from the ribbon on: beside its beginning, on the way to the garden's gate)
-  fairy: [-5.3, 18.9],
   parcels: [-3.1, 20.1],
   stage: [7, 17],
   // (well clear of the paint on the left: the snapper's red cushion is at its near end)

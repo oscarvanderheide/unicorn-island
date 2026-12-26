@@ -1,4 +1,4 @@
-// The purple ribbon, followed from the fairy to the boat's parcel: each time a tap on the furthest bit that shows; on foot, riding, and
+// The purple ribbon, followed from the bridge to the boat's parcel: each time a tap on the furthest bit that shows; on foot, riding, and
 // a tap on the parcel itself as soon as that is in the picture.
 //   ONLY=foot|ride|parcel node cdp.mjs tests/t-fair-ribbon.mjs     (each a part of its own: run them side by side)
 export default async function (t) {
@@ -20,6 +20,9 @@ export default async function (t) {
   await t.ev(`__p.story('The fair: together again, along the ribbon')`);
   await t.sleep(2500);
   await ready();
+  // (it begins on the grass past the bridge: from the square there is nothing of it to be seen)
+  await t.ev(`__p.placeAt(${o[0] - 11.6}, ${o[1] + 17})`);
+  await t.sleep(2000);
   if (how === 'ride') {
     await t.ev('(__p.ride().on || __p.mount(), true)');
     await t.sleep(900);

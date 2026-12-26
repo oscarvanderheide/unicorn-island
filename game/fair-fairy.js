@@ -9,9 +9,11 @@
 //   party    her sister and her unicorn, each wrapped up tight in the girl's own paper: you see who it is, and nothing of them
 //            sticks out (tests/t-fair-wrap.mjs measures that). Seen from close by. Any tap tears at
 //            the nearest one, and whoever is in it goes on by itself. Then the three of them in each other's arms, and one
-//            thought: the star
-//   ribbon   her finger to her lips
-// Now and then she has the hiccups. After the surprise a tap on her gives her one, and it is catching.
+//            thought: the star. They ask her: she holds out her empty hands, no idea. Then the boat, and she has never known
+//            less about anything: hands behind her back, whistling, off on tiptoe, till a hiccup gives her away
+//   ribbon   she stays there, whistling, and says nothing. Nothing points the way: they look round by themselves
+// Now and then she has the hiccups. After the surprise a tap on her gives her one, and it is catching. While they look for the boat
+// she then goes on knowing nothing; from the third tap on she leans towards the garden's gate for a moment, the only hint there is.
 // Everything is read from the step (fair.at()), so any of it looks right in a save opened there.
 import { E, S as SM, C, U, P, piece, ink, line, eye } from './cut.js';
 import { FIGS } from './figures.js';
@@ -19,7 +21,7 @@ import { THREE } from './kit.js';
 import { drawKid } from './kids.js';
 import { drawPrints, SAMPLE } from './paperworks.js';
 import { STAR } from './loststar.js';
-import { bubbleOver, bubbleOverTwo, thought } from './bubble.js';
+import { bubbleOver, bubbleOverTwo, thought, THOUGHTS } from './bubble.js';
 import { come, mine, run } from './sister.js';
 import { ARCH, SPOTS, LINES, PAPERS } from './fair.js';
 import { darkness } from './fair-dark.js';
@@ -75,7 +77,12 @@ const POSES = {
   hug: { l: [150, 162], r: [172, 156], look: 'shut', mouth: 'smile', lean: 0.12, front: true },
   up: { l: [58, 172], r: [160, 88], wand: 0.15, look: [2, -5], mouth: 'smile' },
   swish: { l: [54, 160], r: [186, 158], wand: 1.8, look: [6, 3], mouth: 'o', lean: 0.08 },
-  shush: { l: [76, 182], r: [118, 124], look: [4, 0], mouth: 'smile', front: true, ribbon: true },
+  // empty hands held out: no idea
+  dunno: { l: [32, 146], r: [192, 146], look: [0, -7], mouth: 'sad', open: true },
+  // innocent, but with one look at whoever asked
+  peek: { l: [78, 186], r: [146, 186], back: true, look: [8, 1], mouth: 'whistle' },
+  // it nearly slipped out: both hands before her mouth
+  hush: { l: [102, 117], r: [127, 117], look: 'wide', mouth: 'o', front: true },
   cheer: { l: [44, 92], r: [180, 92], wand: 0.4, look: 'shut', mouth: 'laugh' },
   run1: { l: [66, 160], r: [168, 138], wand: 0.9, look: [6, 0], mouth: 'smile', lean: 0.12, legs: [-20, 18], kick: 1 },
   run2: { l: [56, 172], r: [172, 122], wand: 0.6, look: [6, 0], mouth: 'smile', lean: 0.12, legs: [6, -6], kick: 0 },
@@ -265,9 +272,9 @@ function drawFairy(g, f) {
   }
   if (o.wand !== undefined) wandAt(o.r[0], o.r[1], o.wand);
   if (o.scrap) drawScrap(g, o.l[0] - 40, o.l[1] - 22, 54, 40);
-  if (o.ribbon) {
-    piece(g, VIOLET, U(C(76, 182, 52, 206, 5), C(52, 206, 40, 240, 5), E(66, 178, 13, 9), E(88, 178, 13, 9)));
-  }
+  // (open hands: flat, the thumb up)
+  if (o.open)
+    for (const [[x, y], s] of [[o.l, -1], [o.r, 1]]) piece(g, skin, U(E(x + s * 7, y - 2, 14, 7, s * -0.2), C(x + s * 2, y - 4, x - s * 1, y - 16, 4)), 0.4);
   g.restore();
 }
 /** the fairy: two buns, wings too small for her, boots too big, a star with a face of its own on her wand. She draws a little
@@ -578,8 +585,10 @@ export function fairy(S, fair) {
     door: [ax - 1.1, az + 0.75],
     wait: [dx + 2.1, dz - 0.1],
     party: [sx + 2.75, sz + 0.1],
-    // (a step aside of where the three of them have just hugged, behind the end of the ribbon)
-    ribbon: SPOTS.fairy
+    // (where she tiptoes to when they ask her about the boat; and where she stays after that: in sight between the zebra and the
+    // man on stilts, not on the way to either gate)
+    aside: [sx + 3.35, sz + 0.1],
+    after: [0.35, 18.5]
   };
   // from the street to the workshop: straight through the arch of the gate, along the alley, and through the stage door, which
   // stands askew. Each a step before it, a step past it
@@ -610,6 +619,7 @@ export function fairy(S, fair) {
   const lumps = [-GAP, GAP].map(d => S.solid({ x: sx + d, z: sz, r: 0.7 }));
   const wants = bubbleOver(S, 'gedachte-pakje', PARCEL, 0, 1.35),
     both = bubbleOverTwo(S, 'gedachte-ster-samen', STAR, 0, 1.3),
+    boat = bubbleOverTwo(S, 'gedachte-boot-samen', THOUGHTS.boot, 0, 1.3),
     dark = darkness(S);
 
   const think = (secs, side) => {
@@ -696,7 +706,10 @@ export function fairy(S, fair) {
     idle = 0,
     seen = null,
     puff = 0,
-    stride = 0;
+    stride = 0,
+    // (how often she was tapped while they look for the boat, and how much longer she whistles about it)
+    asked = 0,
+    coy = 0;
   const near = (x, z, d) => Math.hypot(girl.x - x, girl.z - z) < d;
   const place = ([x, z], face = 1) => {
     [f.x, f.z] = W(x, z);
@@ -885,6 +898,9 @@ export function fairy(S, fair) {
       }
       girl.poseName = null;
       girl.lean = 0;
+      f.lean = 0;
+      both.hide();
+      boat.hide();
     }
     film = null;
     fair.parts.doorWaits = false;
@@ -1466,7 +1482,8 @@ export function fairy(S, fair) {
     });
   };
 
-  /* all three together, and one thought */
+  /* all three together; and then they ask her about the star, and about the boat */
+  const ASK = { star: 6, dunno: 9.6, look: 13, boat: 14.2, innocent: 17.6, after: 20, peek: 21.6, hic: 23, laugh: 24.6, end: 26.8 };
   const reunite = () => {
     const z = S.zus();
     let meet = [],
@@ -1475,8 +1492,8 @@ export function fairy(S, fair) {
       const u = S.uni,
         [ox] = W(0, 0);
       // (close by: this is what it was all for)
-      frame(t < 4.8 ? 5.2 : 7.8, t < 4.8 ? 0.3 : 0.85);
-      lookAt(sx, sz + 0.45);
+      frame(t < 4.8 ? 5.2 : 7.4, t < 4.8 ? 0.3 : 0.88);
+      lookAt(t < 4.8 ? sx : t < ASK.innocent ? sx + 1.15 : sx + 1.5, sz + 0.45);
       once(0, () => {
         sfx.cheer();
         fair.parts.square?.cheer(7);
@@ -1513,7 +1530,7 @@ export function fairy(S, fair) {
           d = tx - u.x;
         u.walking = near2 && Math.abs(d) > 0.02;
         u.view = 'side';
-        u.face = -1;
+        u.face = t < 5.4 ? -1 : 1;
         if (near2) {
           u.x += Math.sign(d) * Math.min(Math.abs(d), 2.6 * dt);
           u.z += (girl.z + 0.06 - u.z) * Math.min(1, dt * 6);
@@ -1529,9 +1546,80 @@ export function fairy(S, fair) {
         if (z) z.hopV = 1.8;
         girl.hopV = 2;
       });
-      // but... the star!
-      once(5.4, () => z && both.show(3.4, girl.x < z.x ? girl : z, girl.x < z.x ? z : girl));
-      if (t > 9) {
+      // but... the star! She will know: they turn to the fairy, all three
+      const [l, r2] = z && girl.x < z.x ? [girl, z] : [z, girl];
+      once(5.4, () => {
+        for (const q of [girl, z]) if (q) [q.view, q.face] = ['side', 1];
+      });
+      if (t < ASK.star) pose(Math.floor(t / 0.45) % 6 < 2 && t < 5 ? 'cheer' : 'arms');
+      once(ASK.star, () => {
+        if (z) both.show(3.2, l, r2);
+        pose('stand');
+      });
+      // the star? She looks at her one empty hand and at the other. No idea
+      once(ASK.dunno, () => {
+        pose('dunno');
+        f.hopV = 1.1;
+        sfx.squeak();
+      });
+      if (t > ASK.dunno && t < ASK.look) f.lean = Math.sin(Math.min(1, (t - ASK.dunno) / 2.8) * Math.PI * 2) * 0.11;
+      // the two look at each other
+      once(ASK.look, () => {
+        f.lean = 0;
+        pose('stand');
+        if (z) [l.face, r2.face] = [1, -1];
+      });
+      once(ASK.boat - 0.5, () => {
+        for (const q of [girl, z]) if (q) q.face = 1;
+      });
+      // and our boat, then?
+      once(ASK.boat, () => z && boat.show(3.2, l, r2));
+      once(ASK.boat + 1.1, () => {
+        pose('oops');
+        f.hopV = 1.8;
+        sfx.squeak();
+      });
+      // a boat? She has never heard of boats. Hands behind her back, a little tune, and off she goes on tiptoe
+      once(ASK.innocent, () => {
+        pose('innocent');
+        sfx.tune('G5 E5 A5 G5:2 E5 C5 D5 G5:2', 'flute', 0.24, 0.6);
+      });
+      if (t > ASK.innocent && t < ASK.hic) {
+        const k = Math.min(1, Math.max(0, (t - ASK.innocent - 0.5) / 1.9)),
+          [x0] = W(...AT.party),
+          [x1] = W(...AT.aside);
+        f.x = x0 + (x1 - x0) * k;
+        f.lift = k > 0 && k < 1 ? Math.abs(Math.sin(k * Math.PI * 4)) * 0.07 : 0;
+        f.lean = t < ASK.peek ? Math.sin((t - ASK.innocent) * 4) * 0.13 : 0;
+      }
+      // the sisters come a step closer, and look at her very hard
+      if (t > ASK.after && t < ASK.after + 1) {
+        const on = t < ASK.after + 0.6;
+        for (const q of [girl, z])
+          if (q) {
+            q.walking = on;
+            if (on) q.x += dt * 1.1;
+          }
+      }
+      if (t > ASK.after + 1 && t < ASK.hic) for (const q of [girl, z]) if (q) q.lean += (-0.1 - q.lean) * Math.min(1, dt * 5);
+      // are they still looking? They are
+      once(ASK.peek, () => pose('peek'));
+      once(ASK.peek + 0.8, () => {
+        pose('innocent');
+        sfx.tune('G5 E5 C6', 'flute', 0.14, 0.6);
+      });
+      // and there it nearly slips out
+      once(ASK.hic, () => {
+        hiccup(1.7);
+        pose('hush');
+        for (const q of [girl, z]) if (q) q.lean = 0;
+      });
+      once(ASK.laugh, () => {
+        for (const q of [girl, z]) if (q) q.hopV = 1.8;
+        sfx.giggle();
+        fair.parts.square?.cheer(1.6);
+      });
+      if (t > ASK.end) {
         if (u) u.busy = false;
         stop();
         fair.go('ribbon');
@@ -1556,6 +1644,11 @@ export function fairy(S, fair) {
     hic = 0.5;
     hiccup(1.3);
     if (!fair.past('party')) return;
+    if (at === 'ribbon') {
+      coy = 3.2;
+      asked++;
+      sfx.tune('G5 E5 A5 G5:2', 'flute', 0.2, 0.5);
+    }
     // (and it is catching: whoever stands near hops along)
     fair.parts.square?.cheer(0.7);
     for (const q of [girl, S.uni, S.zus()?.out && S.zus()]) if (q && Math.hypot(q.x - f.x, q.z - f.z) < 7) q.hopV = 1.8;
@@ -1586,9 +1679,6 @@ export function fairy(S, fair) {
       busy = via(AT.door, AT.wait);
     }
     else if (at === 'party') place(AT.party, -1);
-    else if (at === 'ribbon' && Math.hypot(f.x - W(...AT.party)[0], f.z - W(...AT.party)[1]) < 1)
-      // (from the parcels she runs there, where somebody can see it)
-      busy = [[sx - 0.6, sz - 0.9], [sx - 2.6, sz - 0.9], AT.ribbon.slice()];
     if (at === 'asked' || at === 'small') idle = 9;
   };
   const byHerself = (at, dt) => {
@@ -1612,11 +1702,20 @@ export function fairy(S, fair) {
       }
       return;
     }
+    if (fair.past('ribbon') && Math.hypot(f.x - W(...AT.after)[0], f.z - W(...AT.after)[1]) > 0.1) {
+      // (straight from the film: she whistles on till the lion has gone, and then makes off)
+      if (Math.hypot(f.x - W(...AT.aside)[0], f.z - W(...AT.aside)[1]) > 0.3) place(AT.after, -1);
+      else if (idle > 4) busy = [[1.0, sz - 0.8], AT.after.slice()];
+    }
     if (at === 'ribbon') {
-      if (Math.hypot(f.x - W(...AT.ribbon)[0], f.z - W(...AT.ribbon)[1]) > 0.3) place(AT.ribbon);
-      faceTo(f, girl.x);
+      // (she knows nothing. Who taps her again and again sees her lean and look towards the garden's gate)
       f.face = -1;
-      pose('shush');
+      coy = Math.max(0, coy - dt);
+      const tells = asked > 2 && coy < 2.4 && coy > 1,
+        looks = tells || (!coy && idle % 7 > 6);
+      // (with all of her: from the square her eyes are too small to be seen going there)
+      f.lean += ((tells ? 0.34 : coy > 0 ? Math.sin(coy * 5) * 0.1 : 0) - f.lean) * Math.min(1, dt * 9);
+      pose(looks ? 'peek' : 'innocent');
       return;
     }
     if (at === 'party') {
@@ -1625,7 +1724,6 @@ export function fairy(S, fair) {
       return;
     }
     if (at === 'boat' || at === 'done') {
-      if (Math.hypot(f.x - W(...AT.ribbon)[0], f.z - W(...AT.ribbon)[1]) > 0.3) place(AT.ribbon);
       pose('stand');
       return;
     }
@@ -1657,6 +1755,7 @@ export function fairy(S, fair) {
     step({ dt }) {
       wants.step(dt);
       both.step(dt);
+      boat.step(dt);
       const at = fair.at();
       if (at !== seen) {
         seen = at;
