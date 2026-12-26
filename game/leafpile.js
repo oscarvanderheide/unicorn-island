@@ -135,9 +135,11 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
           dz = l.z - p.pz + (R() - 0.5) * 0.2,
           d = Math.hypot(dx, dz) || 1;
         kick(l, dx / d, dz / d, 1.2 + R() * 1.6);
-        l.vy = Math.min(l.vy * hard, 4.6);
-        l.vx *= Math.sqrt(hard);
-        l.vz *= Math.sqrt(hard);
+        if (hard !== 1) {
+          l.vy = Math.min(l.vy * hard, 4.6);
+          l.vx *= Math.sqrt(hard);
+          l.vz *= Math.sqrt(hard);
+        }
       }
       h.shiver = 0;
       draw();
