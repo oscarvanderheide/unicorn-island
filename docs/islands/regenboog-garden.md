@@ -99,6 +99,14 @@ one bench, two lamps. Along the rest of the shore stones and low green, and reed
 
 No telescope on it: that belongs to the treehouse. What comes in its place is something the game has nowhere yet.
 
+**Ideas for the look-out, none chosen, none built** ([rough pictures](regenboog-garden/boardwalk-ideas.jpg), drawn by `tests/islands/boardwalk-ideas.js`):
+
+1. *Water balls.* She steps into a big see-through ball and runs over the sea in it, wherever the water is tapped. Too fast, or a bump: she goes round in it head over heels. Her sister and the unicorn each have a ball
+   too. Comes closest to: the beach's paddle board, which only glides. Shut while the boat comes down from the rails: that way runs through the same water.
+2. *Crooked mirrors.* Three tall glasses at the back: long and thin, short and wide, an enormous head. They only walk or hop before them. In one the reflection stays behind when she walks off, and waves. Comes closest to: the mirror in her
+   bedroom, which is for changing her looks.
+3. *The hammer.* She hits a cushion, a weight flies up a post, and a gull sits asleep on top of it. The next hit goes higher; with the two of them it goes all the way up, and off flies the gull. Comes closest to: nothing with a hammer yet, but it is tapping and watching.
+
 ## The sea round it
 
 - The voyage's rings, whale and turtle lie west and south of the boardwalk (`voyage.js`). Its places are measured from the beach, so they have to be looked at when the island grows.
