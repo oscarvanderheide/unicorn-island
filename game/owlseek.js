@@ -148,7 +148,8 @@ function cover(S, kind, x, z, name, onTap, tree) {
       () => {
         tree.wob = 1;
         S.sfx.rustle();
-        onTap();
+        // (nobody is hiding: she walks on, past it)
+        return onTap() ? null : 'on';
       },
       name
     );
@@ -388,7 +389,8 @@ export function owlSeek(S, owlToy, o = {}) {
       found();
       return true;
     }
-    if (!playing()) return false;
+    // (by day her sister may be in it: hide and seek, crossing.js)
+    if (!playing()) return !!o.tapped?.(i);
     covers[i].shake(0.6);
     return true;
   };
@@ -778,7 +780,7 @@ export function owlSeek(S, owlToy, o = {}) {
         frame = t < 0.6 || (t > 2.0 && t < 2.6) ? 2 : 0;
         owlets.forEach((q, i) => {
           const at2 = 0.75 + i * 0.6;
-          if (t - dt < at2 && t >= at2) sfx.peep();
+          if (t - dt < at2 && t >= at2) sfx.owlet();
         });
         if (t - dt < 2.0 && t >= 2.0) {
           sfx.chime();

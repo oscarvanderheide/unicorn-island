@@ -10,7 +10,7 @@ import { TURNIP, HOE, MOUSE, NEST, NESTRIM } from './farmcards.js';
 
 const ease = k => k * k * (3 - 2 * k);
 /** one step of f to (x, z) at v; true once it is there */
-function go(S, f, x, z, v, dt) {
+export function go(S, f, x, z, v, dt) {
   const dx = x - f.x,
     dz = z - f.z,
     d = Math.hypot(dx, dz);
@@ -152,12 +152,12 @@ export const learnToMoo = (S, mother) => f => {
       if (n === 1 && at(0.3)) sfx.squeak();
       if (n === 2 && at(0.3)) {
         sfx.squeak();
-        setTimeout(() => sfx.moo(), 160);
+        setTimeout(() => sfx.calf(), 160);
       }
       if (n === 3) {
         if (at(0.5)) {
           sfx.foghorn();
-          sfx.moo();
+          sfx.calf();
         }
         // (it shakes with it)
         f.tilt = t > 0.5 && t < 1.9 ? Math.sin(t * 60) * 0.025 : 0;
@@ -542,6 +542,11 @@ export const climb = (S, steps) => f => {
     down = false,
     still = 0,
     n = 0;
+  // (how a card turns after the camera, paper.js)
+  const turned = () => {
+    const [cx, cz] = S.camAt();
+    return Math.atan2(cx - f.x, cz - f.z) * 0.85;
+  };
   const leap = () => {
     phase = 'leap';
     t = 0;
@@ -560,7 +565,7 @@ export const climb = (S, steps) => f => {
         t = 0;
         down = false;
         behind = 0;
-        sfx.bleat();
+        sfx.goat();
       } else {
         down = at === steps.length - 1;
         leap();
@@ -584,6 +589,7 @@ export const climb = (S, steps) => f => {
       phase = null;
       at = 0;
       f.floatY = undefined;
+      f.yaw = null;
     },
     step(dt) {
       if (!phase && !at) return false;
@@ -598,6 +604,9 @@ export const climb = (S, steps) => f => {
             !u.away &&
             u.g.visible &&
             Math.abs(u.z - f.z) < 0.6 &&
+            // (once it is past, it is: a hair short of its spot it went round and round for ever)
+            Math.abs(gx - f.x) > 0.3 &&
+            t < 6 &&
             (u.x - f.x) * (gx - f.x) > 0 &&
             Math.abs(u.x - f.x) < 1.5;
         if (past || behind > 0) {
@@ -617,13 +626,21 @@ export const climb = (S, steps) => f => {
           e = ease(k);
         f.x = from[0] + (x - from[0]) * e;
         f.z = from[1] + (z - from[1]) * e;
-        f.floatY = f.y = from[2] + (y - from[2]) * e + Math.sin(k * Math.PI) * (down ? 0.25 : 0.4);
+        // (between two shelves it leaps out and round, clear of the rock's corner and of the shelf over it; its card square to
+        // the rock up there, and turned to the camera again as it comes down)
+        const rock = at > 0 && from[2] > steps[0][2] + 0.1;
+        if (rock) f.z += 0.55 * Math.sin(k * Math.PI);
+        f.floatY = f.y = from[2] + (y - from[2]) * e + Math.sin(k * Math.PI) * (down ? 0.3 : 0.5);
+        if (at === 1 && !down) f.yaw = turned() * (1 - e);
+        else if (at === 0) f.yaw = turned() * e;
+        else f.yaw = 0;
         if (Math.abs(x - from[0]) > 0.05) f.face = Math.sign(x - from[0]);
         if (k >= 1) {
           sfx.click();
           still = 0;
           if (at === 0) {
             f.floatY = undefined;
+            f.yaw = null;
             phase = null;
             down = false;
           } else if (down) {
@@ -636,7 +653,7 @@ export const climb = (S, steps) => f => {
         return true;
       }
       if (phase === 'call') {
-        if (was < 0.3 && t >= 0.3) sfx.bleat();
+        if (was < 0.3 && t >= 0.3) sfx.goat();
         if (t > 1.8) phase = null;
         return true;
       }
@@ -663,7 +680,7 @@ export function proud(S, p) {
     turns = 0,
     mine_ = false;
   f.onTap = () => {
-    if (f.perched) return sfx.peep();
+    if (f.perched) return sfx.peacock();
     if (turn >= 0) return;
     if (fan > 0.3 && mine_) {
       turn = 0;
@@ -672,7 +689,7 @@ export function proud(S, p) {
     }
     fan = 6;
     mine_ = true;
-    sfx.peep();
+    sfx.peacock();
     sfx.flutter();
   };
   f.act = tick => {
@@ -881,12 +898,12 @@ export function enormousTurnip(S, o) {
   f.onTap = turnip.onTap = mouse.onTap = tap;
   f.act = tick => {
     const away = !!phase;
-    if (phase === 'walk' || phase === 'home') f.setFrame(f.walking ? 4 + (Math.floor(tick / 3) % 2) : 0);
+    if (phase === 'walk' || phase === 'home') f.setFrame(f.walking ? 4 + (Math.floor(tick / 3) % 2) : 11);
     else if (phase === 'pop' || phase === 'sat') f.setFrame(7);
-    else if (phase === 'cheer') f.setFrame(0);
+    else if (phase === 'cheer') f.setFrame(11);
     else if (phase === 'wait') f.setFrame(t > 0.5 && t < 2 ? 8 : 6);
     else if (away) f.setFrame(6);
-    else if (wave > 0 || knock > 0) f.setFrame(wave > 0 ? 8 : 0);
+    else if (wave > 0 || knock > 0) f.setFrame(wave > 0 ? 12 : 0);
     else f.setFrame(o.act(tick));
     hoe.g.visible = away;
     mouse.setFrame(

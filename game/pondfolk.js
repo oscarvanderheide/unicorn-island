@@ -601,7 +601,7 @@ export function brood(S, name, { spots, reeds, lap, centre, others = () => [], a
   function race(i) {
     const k = kids[i];
     k.peep = 0.8;
-    sfx.peep();
+    sfx.duckling();
     if (k.mode === 'home') return outing();
     if (k.mode === 'ride') rock = 0.8;
     if (!out || k.mode !== 'row' || k.d < 0.3 || k.fast || order[0] === i || front > L - IN - 0.8) {
@@ -674,8 +674,8 @@ export function brood(S, name, { spots, reeds, lap, centre, others = () => [], a
         if (past && q.d > goal - 0.12) {
           q.fast = false;
           q.proud = 2;
-          sfx.peep();
-          setTimeout(() => sfx.peep(), 260);
+          sfx.duckling();
+          setTimeout(() => sfx.duckling(), 260);
           wiggle = Math.min(wiggle, q.d + 0.15);
         }
         q.lat += ((past ? 0 : 0.52) - q.lat) * Math.min(1, dt * 5);
@@ -846,7 +846,7 @@ export function brood(S, name, { spots, reeds, lap, centre, others = () => [], a
         if (Math.floor(t / 1.3) !== Math.floor((t - dt) / 1.3)) {
           const k = kids[Math.floor(t / 1.3) % 4];
           k.peep = 0.5;
-          sfx.peep();
+          sfx.duckling();
         }
         if (t > 6.5) shed();
       } else if (mode === 'shed') {

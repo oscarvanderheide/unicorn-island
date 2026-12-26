@@ -25,10 +25,7 @@ export const alpaca = (S, spots, name = 'alpaca', joke) =>
     CARDS3.alpaca,
     spots,
     name,
-    () => {
-      S.sfx.peep();
-      setTimeout(() => S.sfx.peep(), 200);
-    },
+    () => S.sfx.alpaca(),
     joke
   );
 /** the candy floss seller. Asked again while she still holds her floss: a tuft of it sticks to the seller's lip, a splendid
@@ -143,10 +140,12 @@ export function wanderer(S, spec, spots, name, say, joke) {
     /** the plain happy hop, for who asks it from elsewhere (bubble-bay.js) */
     hum,
     joke: act,
+    /** on an errand (`send`) */
+    errand: () => !!job,
     state: () => ({ hums, following: follow > 0, at: [f.x, f.z], frame: f.frame, ...act?.state?.() }),
-    /** send it to x, z (the world's measure); `there` when it has come. Nothing (null): the errand is off */
-    send(x, z, there) {
-      job = x === null ? null : { x, z, there };
+    /** send it to x, z (the world's measure); `there` when it has come, `v`: how fast. Nothing (null): the errand is off */
+    send(x, z, there, v = 0.7) {
+      job = x === null ? null : { x, z, there, v };
       stuck = round = 0;
     },
     step({ dt }) {
@@ -177,7 +176,7 @@ export function wanderer(S, spec, spots, name, say, joke) {
         }
         return;
       }
-      const v = (follow > 0 ? 2.2 : 0.7) * dt;
+      const v = (follow > 0 ? 2.2 : job ? job.v : 0.7) * dt;
       let sx = (dx / d) * Math.min(d, v),
         sz = (dz / d) * Math.min(d, v);
       // (another wanderer in the way, and getting closer: off to the next spot instead, after a little wait; the candy ones
@@ -263,7 +262,7 @@ export function monkey(S, x, z, y, ground = 0, open = () => true) {
       }
     if (go < 0.6) {
       mode = 'wave';
-      sfx.squawk();
+      sfx.monkey();
       return;
     }
     mode = 'down';
@@ -296,7 +295,7 @@ export function monkey(S, x, z, y, ground = 0, open = () => true) {
           if (Math.hypot(girl.x - wx, girl.z - wz) < 7) {
             mode = 'wave';
             t = 0;
-            sfx.squawk();
+            sfx.monkey();
           }
         }
         return;
@@ -316,7 +315,7 @@ export function monkey(S, x, z, y, ground = 0, open = () => true) {
             sfx.hop();
           } else {
             mode = 'wave';
-            sfx.squawk();
+            sfx.monkey();
           }
           t = 0;
         }

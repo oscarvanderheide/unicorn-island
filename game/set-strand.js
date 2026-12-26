@@ -4,7 +4,7 @@
 //   the lagoon       all along the south coast, down a smooth slope of sand (lagoon.js, shore.js)
 //   Ko's landing     a branch of the boat's jetty in the east: the gull on its posts, the seal on a rock beside it
 //   who lives here   the crab (dances, digs in), the turtle (tucks in, walks on), the gull, the seal
-//   palms to shake (a coconut drops), a parasol and a bench to sit and look at the sea, a green dune with the fish kite
+//   palms to shake (a coconut drops), a parasol and a bench to sit and look at the sea, a green dune with the kite
 // Laid out on its map (docs/islands/strand.md): one boardwalk from the stair over the dune to the boat's jetty, in lazy bends
 // (Oscar, 2026-12-22: "the paths on the island itself also feel too straight, not natural"), and side ways that leave it at
 // a slant, to the green dune, the bar and the water. The dunes and the palms stand at the back.
@@ -37,6 +37,7 @@ import { voyage } from './voyage.js';
 import { ferry } from './boat.js';
 import { findSpots, inOval, plantAt, beachGrass, starfish, driftwood, rowboat } from './flora.js';
 import { leapGap, SNORKEL } from './gear.js';
+import { breakBridge } from './brokenbridge.js';
 import { bubbleOver } from './bubble.js';
 import { frisbee, kite } from './toys.js';
 import { sandField } from './sandfield.js';
@@ -56,7 +57,7 @@ import { ANIMALS2 } from './animals2.js';
 import { crabber, fisherwoman } from './steiger.js';
 import { mermaids } from './mermaids.js';
 import { toddler, father, beachKit } from './beachkit.js';
-import { pierRod, loosePlanks, leapingFish } from './pierplay.js';
+import { pierRod, leapingFish } from './pierplay.js';
 
 const H_SAND = -0.32,
   H_DUNE = 0,
@@ -149,7 +150,7 @@ export default {
 
     /* ---------------- the land: sand, the green dune and its top, a low sand dune behind the ship ---------------- */
     // the dunes are the beach's heights, at the back (the camera looks north): the green dune in the north-west with a
-    // higher top where the fish kite flies, and a low dune of sand along the north-east shore behind Captain Ko's ship.
+    // higher top where the kite flies, and a low dune of sand along the north-east shore behind Captain Ko's ship.
     // Each is low enough to walk onto anywhere (she steps up 0.34)
     const H_TOP = H_DUNE + 0.22,
       H_RIDGE = H_SAND + 0.2;
@@ -279,8 +280,8 @@ export default {
       ARM = { x0: 18.85, x1: 20.15, z0: -5.2, z1: -0.6 },
       LAND = { x0: 18, x1: 21, z0: -6.7, z1: -5.2 };
     // the bridge from the meadow (this set's, all the way)
-    // (the bridge has a gap in the middle: the planks are gone. Her baby unicorn leaps it with her on its back, gear.js)
-    const GAP = [-15.8, -14.2],
+    // (the bridge is broken in the middle, brokenbridge.js. Her baby unicorn leaps it with her on its back, gear.js)
+    const GAP = [-16.2, -14.2],
       // West along the shore's north side, one corner, and the stair begins: up along the dune's own back to the lookout
       // (2026-12-22, Oscar: "can we make the jetty shorter?"; it went on round the dune's west side, half as long again)
       turn = XT,
@@ -301,7 +302,8 @@ export default {
     }
     for (let z = BZ1 - 1.2; z > BR.z0 + 0.6; z -= 1.7)
       if (z < GAP[0] - 0.4 || z > GAP[1] + 0.4) for (const x of [BR.x0, BR.x1]) post(x, z);
-    const gap = leapGap(S, 0, GAP[0], GAP[1], DECK, spare);
+    const wreck = breakBridge(S, { x0: BR.x0, x1: BR.x1, z0: GAP[0], z1: GAP[1], deck: DECK }),
+      gap = leapGap(S, 0, GAP[0], GAP[1], DECK, spare, wreck);
     {
       // (six folded sides)
       const st = new THREE.Mesh(
@@ -312,6 +314,8 @@ export default {
       st.castShadow = true;
       root.add(st);
     }
+    // (where she sits to listen: on the towel beside the music. A tap on the guitarist is the party, beachclub.js)
+    const LISTEN = [-4.35, -3.95];
     const guitar = musician(S, 'gitarist', PEOPLE2.gitarist, PROPS2.noot2, -3.05, -4.75, {
       sound: () => S.sfx.song('oldmac', 'guitar'),
       play: [0, 1],
@@ -319,6 +323,7 @@ export default {
       end: 3,
       from: [-0.05, 0.6],
       loop: 4.6,
+      seat: LISTEN,
       guests: () => [live.krab, live.schildpad]
     }); // she plays the guitar under the palm beside the bar, for the two who dance there (folk.js, beachclub.js)
     const disc = frisbee(S, 3.2, H_SAND, 3.2); // a frisbee on the open sand east of the boardwalk: she throws, the unicorn fetches (toys.js)
@@ -422,18 +427,24 @@ export default {
     const perchX = JT.x1 - 0.06 - 17 * 1.55;
     // four gulls circling out over the open sea in the south, seen from the top of the dune. Lit from within a little: from there we look
     // at their shaded side
+    const SEAGULL = 1.7;
     const farGulls = [0, 1, 2, 3].map(i => {
       const f = S.figure('duinmeeuw' + i, ANIMALS2.meeuw);
       f.thing = true;
-      f.g.traverse(m => {
-        if (m.isMesh && m.material?.emissive) {
-          m.material = m.material.clone();
-          m.material.emissive.set('#ffffff');
-          m.material.emissiveMap = m.material.map;
-          m.material.emissiveIntensity = 0.55;
-        }
-      });
-      f.act = tick => f.setFrame(1 + (Math.floor(tick / 4 + i) % 2));
+      // (on the figure's own material: a copy of it would keep the one drawing, and the wings would never move)
+      const glow = () => {
+        f.mat.emissiveMap = f.mat.map;
+      };
+      f.setFrame(1);
+      f.mat.emissive.set('#ffffff');
+      f.mat.emissiveIntensity = 0.55;
+      glow();
+      f.mat.needsUpdate = true;
+      // (some flaps, then a short glide with the wings held up)
+      f.act = tick => {
+        f.setFrame((tick + i * 17) % 44 < 12 ? 1 : 1 + (Math.floor((tick + i * 2) / 3) % 2));
+        glow();
+      };
       const [cx, cz] = S.at(
         [
           [-23, 17],
@@ -448,9 +459,12 @@ export default {
         f.x = cx + Math.cos(a) * 3.2;
         f.z = cz + Math.sin(a) * 3;
         f.floatY = f.y = 4.3 + i * 0.5 + Math.sin(a * 3) * 0.3;
-        f.face = 1;
+        // (beak first all the way round: we look south at them, so east is on the left)
+        f.face = Math.sin(a) > 0 ? 1 : -1;
       };
       f.fly(0);
+      // (drawn bigger out there, or its beating wings are too small to see)
+      f.g.scale.setScalar(SEAGULL);
       return f;
     });
     const jettyFolk = {
@@ -465,13 +479,8 @@ export default {
       )
     };
     const maids = mermaids(S); // on three rocks in the sea north of the jetty, half way
-    // between them, the rod she can fish with herself, three loose planks, and the fish that leap over (pierplay.js)
+    // between them, the rod she can fish with herself, and the fish that leap over (pierplay.js)
     const rod = pierRod(S, ROD, DECK, JT.z0 + 0.3, JT.z0),
-      loose = loosePlanks(S, DECK, [
-        [-4.6, (JT.z0 + JT.z1) / 2, 1.62, 0.34],
-        [-6.2, (JT.z0 + JT.z1) / 2, 1.62, 0.34],
-        [-7.6, (JT.z0 + JT.z1) / 2, 1.62, 0.34]
-      ]),
       leaper = leapingFish(S, JT.x0 + 3.6, -1.5, JT.z0, JT.z1, DECK);
 
     // up along the dune's back from the north, and at the top a few boards east to the lookout; down the far side
@@ -489,6 +498,17 @@ export default {
       [XT + 0.9, ZC + 0.84]
     ])
       post(x, z, 0.9, H_VIEW + 0.5);
+    // (the rope goes on round the platforms, from post to post, as it does beside the steps)
+    const level = (x0, z0, x1, z1, h) => {
+      const rope = new THREE.Mesh(
+        new THREE.BoxGeometry(Math.max(x1 - x0, 0.035), 0.035, Math.max(z1 - z0, 0.035)),
+        P('#e9dcc0')
+      );
+      rope.position.set((x0 + x1) / 2, h + 0.47, (z0 + z1) / 2);
+      root.add(rope);
+    };
+    level(XT - 0.9, ZC, XT - 0.9, ZC + 0.84, H_VIEW);
+    level(XT - 0.9, ZC + 0.84, XT + 0.9, ZC + 0.84, H_VIEW);
     // on along the crossing, nearly level, to the lookout; and from there down onto the beach
     const crossing = stair(XT + 0.9, crest - 0.8, H_VIEW, H_LOOK, 'x', ZC, 0.6);
     // The way on goes left out of the ocean view, and the girls may not see that (Oscar, 2026-12-24). When she has looked at the sea
@@ -502,7 +522,7 @@ export default {
         wait = 0,
         go = null;
       const off = (n, secs, high) => {
-        go = { from: [f.x, f.z, f.floatY], t: 0, secs, high };
+        go = { from: [f.x, f.z, f.floatY], size: f.g.scale.x, t: 0, secs, high };
         seat = n;
         wait = 0;
       };
@@ -513,7 +533,10 @@ export default {
         onward();
         S.walkThen(...S.at(stations[2]), () => {});
       };
-      f.act = tick => f.setFrame(seat >= 0 && !go ? 0 : 1 + (Math.floor(tick / 4) % 2));
+      f.act = tick => {
+        f.setFrame(seat >= 0 && !go ? 0 : 1 + (Math.floor(tick / 3) % 2));
+        f.mat.emissiveMap = f.mat.map;
+      };
       return {
         f,
         state: () => ({ seat, flying: !!go, wait, at: [f.x, f.floatY + 0.3, f.z] }),
@@ -535,11 +558,12 @@ export default {
             const k = smooth(go.t);
             at = to.map((v, i) => go.from[i] + (v - go.from[i]) * k);
             at[2] += Math.sin(go.t * Math.PI) * go.high;
+            f.g.scale.setScalar(go.size + ((seat < 0 ? SEAGULL : 1) - go.size) * k);
           }
           [f.x, f.z] = at;
           f.floatY = f.y = at[2];
-          // (to the left on the screen, as the way goes; only its flight back out turns the other way)
-          f.face = seat < 0 ? 1 : -1;
+          // (to the left on the screen, as the way goes; out over the sea it faces where it circles)
+          if (seat >= 0 || go) f.face = seat < 0 ? 1 : -1;
           if (go && go.t >= 1) {
             go = null;
             // (back out there, it leaves them be for a good while)
@@ -555,6 +579,7 @@ export default {
     for (const z of [ZC - 0.84, ZC + 0.84]) {
       S.wall(crest, z, 0.8, 0.05);
       for (const x of [crest - 0.75, crest, crest + 0.75]) post(x, z, 0.9, H_LOOK + 0.5);
+      level(crest - 0.75, z, crest + 0.75, z, H_LOOK);
     }
 
     // the long way round by the jetty: further than she looks for a way by herself
@@ -727,19 +752,25 @@ export default {
         S.floor(h, pts);
         laid.push(pts);
       });
-      run([E(0.02), [-8.75, -4.0], [-8.75, -4.75], [-9.75, -5.3]], 0.7, 534);
+      run([E(0.2), [-9.15, -4.55], [-9.5, -4.95]], 0.7, 534);
     }
     // towels, striped: [middle, turned by, long, wide, its colour]. The family's at the dune's foot, the swimmers' by the lagoon
-    for (const [x, z, a, w, d, c] of [
+    for (const [x, z, a, w, d, c, tap] of [
       [-10.4, 2.45, 0.08, 1.8, 0.95, '#e98f8f'],
       [9.4, 2.15, 0.12, 1.4, 0.6, '#f2c65c'],
-      [11.1, 2.25, -0.14, 1.4, 0.6, '#9ed9cf']
+      [11.1, 2.25, -0.14, 1.4, 0.6, '#9ed9cf'],
+      // (for whoever wants to sit and listen to the guitar)
+      [...LISTEN, 0.1, 1.3, 0.6, '#9ed9cf', guitar.hear],
+      // (in the shade of the birdwatcher, who is a parasol: paper.js `WATCH`)
+      [7.35, 2.35, 0.16, 1.4, 0.6, '#e98f8f']
     ])
       for (let i = 0; i < 6; i++) {
         const u0 = -w / 2 + (i * w) / 6,
           at = (u, v) => [x + u * Math.cos(a) - v * Math.sin(a), z + u * Math.sin(a) + v * Math.cos(a)],
           pts = [at(u0, -d / 2), at(u0 + w / 6, -d / 2), at(u0 + w / 6, d / 2), at(u0, d / 2)];
-        root.add(slab(pts, H_SAND + 0.03, 0.02, paper(i % 2 ? c : '#fbf5ea'), whiteEdge));
+        const strip = slab(pts, H_SAND + 0.03, 0.02, paper(i % 2 ? c : '#fbf5ea'), whiteEdge);
+        root.add(strip);
+        if (tap) S.tap(strip, tap, i ? undefined : 'luisterdoek');
       }
     // stones where the lagoon's shore ends, against the big dune in the west and by the jetty in the east: [x, z, rx, rz, high]
     for (const [i, [x, z, rx, rz, h]] of [
@@ -841,7 +872,7 @@ export default {
         [13.0, 3.4],
         [14.2, 1.95]
       ],
-      // (not on the strip where the sunbather shuffles to and fro)
+      // (clear of the swimmers' towels)
       (x, z) => shoreAt(x, z, 2.2) && x > 12.2 && z > 1.65 && Math.hypot(x - 10.4, z - 4.5) > 2.6,
       {
         name: 'krabbetje',
@@ -871,7 +902,7 @@ export default {
       { shy: 1.5, speed: 3.0 }
     );
     pool.wade(live.krab.f); // (the gull's feather comes when it steals her ice cream: feathers.js, below)   // (the crab, following her into the lagoon, is in it up to its middle)
-    // more to do, and more people (beach2.js): the spade and the treasure, the seal's ball, the fish kite, the ice cream man, the lifeguard, the sunbather
+    // more to do, and more people (beach2.js): the spade and the treasure, the seal's ball, the kite, the ice cream man, the lifeguard, the sunbather
     const digOk = (x, z) =>
       inPoly(SAND, x, z) &&
       edgeDist(SAND, x, z) > 0.4 &&
@@ -884,7 +915,8 @@ export default {
       edgeDist(RIDGE, x, z) > 0.3 &&
       !laid.some(o => inPoly(o, x, z)) &&
       !pool.has(x, z);
-    const treasureSpot = [-8.8, 5.6];
+    // (between the red parasol's camp and the sandcastle, well clear of the diving jetty's foot)
+    const treasureSpot = [-8.45, 3.0];
     // the sand she digs in: a hole, a heap, and she walks down into the one and over the other
     const sand = sandField(S, {
       y: H_SAND,
@@ -906,12 +938,13 @@ export default {
     steps.gone = (x, z) => Math.abs(sand.at(x - S.at([0, 0])[0], z - S.at([0, 0])[1])) > 0.012;
     const spade = digging(S, -2.0, 3.75, H_SAND, treasureSpot, digOk, sand),
       sealToy = sealBall(S, live.zeehond, [19.9, -5.8], DECK);
-    const fishKite = kite(S, -10.75, H_TOP, -5.95, () => true, CARDS3.viskite, 'viskite'); // (the whole beach is windy)
+    const theKite = kite(S, -10.31, H_TOP, -5.85, () => true); // (the whole beach is windy)
     const kid = toddler(S, -5.95, 5.65, castle);
     const people = {
       ijsverkoper: iceCream(S, -3.6, 0.75), // (beside the boardwalk on its way from the dune, where everybody passes, west of the way to the water)
       badmeester: lifeguard(S, 9.2, 4.5, { hands: pool.handsUp, gull: live.meeuw, post: [10.13, 1.6, H_SAND + 1.86] }),
-      zonnebader: sunbather(S, 12.3, 1.1, [11.5, 13.6]),
+      // (on the open sand between the way to the water and the swimmers' towels; before the lighthouse she lay in the way)
+      zonnebader: sunbather(S, 4.8, 1.75, sand),
       peuter: kid,
       vader: father(S, -10.4, 2.5, kid) // (at the top of the slope, facing the castle, out of the crab's and the turtle's way)
     };
@@ -947,17 +980,18 @@ export default {
         root.add(m);
       }
     const theBoat = ferry(S, [
-      { name: 'strand', stand: S.at([JE - 0.3, 0]), moor: S.at([JE + 1.2, 0]) },
+      { name: 'strand', stand: S.at([JE - 0.3, 0]), moor: S.at([JE + 1.2, 0]), long: JE - 0.3 - JX },
       {
         name: 'regenboog',
         // (out past the jetty's end, not under it: Oscar 2026-12-18 "the boat is sort of under the jetty. move it more left")
         stand: S.at([rb[0] + RBJ.x0 + 0.4, rb[1] + (RBJ.z0 + RBJ.z1) / 2]),
         moor: S.at([rb[0] + RBJ.x0 - 1.24, rb[1] + (RBJ.z0 + RBJ.z1) / 2]),
+        long: RBJ.x1 - RBJ.x0 - 0.4,
         low: true,
         open: () => !S.shared.island || S.shared.island.risen()
       }
     ]);
-    const lostStar = seaStar(S, S.at([35.7, -14.4])); // the lost star on the waves, out on the open sea east of the lighthouse (seastar.js)
+    const lostStar = seaStar(S, S.at([64, 30])); // the lost star on the waves, far out where the candy island sleeps: its west lawn comes up there (seastar.js)
     S.shared.boat = theBoat; // (the candy island's parrot takes one of its oars: parrotoar.js)
     const homeOar = oarCarry(S, theBoat); // up from the dive with the oar: held up high, carried on her shoulder to the boat, laid in (oarcarry.js)
     const theVoyage = voyage(S, theBoat, { x: ORIGIN.regenboog[0] - 27, z: ORIGIN.regenboog[1] + 39 }); // (over the sunk island, west of its rainbow: where it rises under the boat, at the end of the band after the last ring)   // what she meets on the way (voyage.js)
@@ -980,7 +1014,7 @@ export default {
     }); // Captain Ko on his ship, stuck in the sand north of the lighthouse path (captain.js)
     // the ring of bubbles out in the bathing bay: down there lie the boat's oars. With the snorkel she swims
     // onto it and dives (set-duik.js, seen from the side); without it she thinks of the snorkel
-    const DIVE = [7.6, 12.0]; // (clear of the rubber duck and east of the seal's rock, so nothing stands in front of her)
+    const DIVE = [14.6, 12.6]; // (out in the quiet east of the bay, with water all round it)
     const diveSpot = (() => {
       const g = new THREE.Group();
       g.position.set(DIVE[0], WATER_Y + 0.03, DIVE[1]);
@@ -1236,7 +1270,9 @@ export default {
                 S.girl.tired = Math.max(S.girl.tired || 0, high);
               }
               climbZ = z;
-            } else if (z < JT.z1 + 0.1 && z > JT.z0 - 0.1 && x < -15.5)
+            } else if (z < JT.z1 + 0.1 && z > JT.z0 - 0.1 && x < -15.5 && x > JT.x0 - 1)
+              // (only on the jetty itself: without its west end this strip ran on over the sea and right across the
+              //  village's gardens, and turned the camera there by the flower lady)
               // (past the stair, by the fisherwoman, it comes half back: her card faces the jetty's side)
               lay(PIER, CORNER, x > XT ? smooth((-15.5 - x) / (-15.5 - XT)) : 1 - 0.5 * smooth((XT - x) / 2.5));
           }
@@ -1253,7 +1289,6 @@ export default {
         maids.step(e);
         jettyFolk.krabber.step(e);
         jettyFolk.visvrouw.step(e);
-        loose.step(e);
         leaper.step(e);
         diveSpot.step(e);
         homeOar.step(e);
@@ -1266,7 +1301,7 @@ export default {
         crabs.step(e);
         pipers.step(e);
         sealToy.step(e);
-        fishKite.step(e);
+        theKite.step(e);
         for (const q of Object.values(people)) q.step(e);
         kit.step(e);
         lostStar.step(e);
@@ -1297,14 +1332,13 @@ export default {
         wijzer: guide,
         ...maids.toys,
         hengel: rod,
-        losseplanken: loose,
         springvis: leaper,
         duikplek: diveSpot,
         dief: theft,
         ...pool.toys,
         schep: spade,
         zeehondbal: sealToy,
-        viskite: fishKite,
+        vlieger: theKite,
         boot: theBoat,
         voyage: theVoyage,
         gitarist: guitar,
@@ -1393,7 +1427,28 @@ export default {
           hold: true,
           pad: 0.2
         },
-        { name: 'pier', zone: [15.6, -7, 23.4, 0.7], span: 13.5, tall: 8, rise: 0.4 }, // out on Ko's landing: looking down on the water, the gull and the seal
+        // on the boat's jetty while Captain Ko calls them: wide enough that they see him wave on the way back
+        {
+          name: 'kowenkt',
+          zone: [13.6, -1.1, 23.6, 1.1],
+          when: () => ko.calling(),
+          ax: 14.2,
+          fx: 0.3,
+          span: 22,
+          tall: 13,
+          rise: 0.26,
+          ly: 1.6,
+          dof: 0.12
+        },
+        {
+          name: 'pier',
+          zone: [15.6, -7, 23.4, 0.7],
+          when: () => !ko.calling() || S.girl.z < S.at([0, -1.1])[1],
+          // out on Ko's landing: looking down on the water, the gull and the seal
+          span: 13.5,
+          tall: 8,
+          rise: 0.4
+        },
         // before Captain Ko: low and close, so his ship towers over her
         {
           name: 'schip',
@@ -1416,6 +1471,7 @@ export default {
       spots: {
         stuurwiel: ko.spots.stuurwiel,
         kanon: ko.spots.kanon,
+        koschip: ko.spots.koschip,
         duikplek: [7.6, WATER_Y + 0.05, 12.0],
         paal: [0, DECK + 0.7, GAP[1] + 0.12],
         paalnoord: [0, DECK + 0.7, GAP[0] - 0.12],
@@ -1425,7 +1481,7 @@ export default {
         bank: [-12.95, 0.1, 2.23]
       },
       places: {
-        dive: [7.6, 12.0],
+        dive: [14.6, 12.6],
         start: [-0.4, -12.25],
         steiger: [-8.35, -12.25],
         fishing: [turn, -12.25],
@@ -1450,7 +1506,7 @@ export default {
         cross: [treasureSpot[0], treasureSpot[1] + 0.7],
         icecream: [-3.2, 2.05],
         lifeguard: [8.3, 4.9],
-        sunbather: [12.2, 1.85],
+        sunbather: [4.7, 2.55],
         ...pool.places,
         kite: [-10.2, -5.2],
         square: [0.6, -1.3], // (where the ways meet)

@@ -13,17 +13,22 @@ const WATER = ['#cfeaf0', '#e8f4f6', '#bfe3ec'],
 /** o: { door: [x, z] where she stands at the shed's door to take it, look: [x, z] beside the doorway, where she hides
  *  nothing of what is in there, inside: [x, y, z] where it stands in the shed, y: the ground,
  *  open(secs): the shed's door swings open, ok(x, z): a flower may grow here, wet: [{ at: () => [x, z], hit() }] who the
- *  spray can wake } (all in the set's own measure) */
+ *  spray can wake } (all in the set's own measure). On ground that is not flat, or for a second sprinkler:
+ *  y may be (x, z) => the ground there; name: its figure's own name; slow: the slowest a drop flies off (2.1: a ring round
+ *  it stays dry); land(x, z): a drop came down there, true when it was for something else than the grass;
+ *  settle([x, z]): where it stands when she puts it down there */
 export function sprinkler(S, o) {
   const { girl, sfx } = S,
     [ox, oz] = S.at([0, 0]),
     R = rng(733),
+    yAt = typeof o.y === 'function' ? o.y : () => o.y,
+    SLOW = o.slow ?? 2.1,
     g = new THREE.Group();
   g.userData.live = true;
   S.root.add(g);
   // The sprinkler is a card cut from paper (things.js `sproeier`), its arm drawn at four points of its turn. (Oscar,
   // 2026-12-21: "the sprinkler should be paper style too": it was a foot, a stem and an arm of solid blocks.)
-  const card = S.figure('sproeier', THINGS.sproeier);
+  const card = S.figure(o.name || 'sproeier', THINGS.sproeier);
   card.thing = true;
   // (a finger is wider than this: an unseen ball round it takes the tap)
   const touch = new THREE.Mesh(
@@ -64,7 +69,7 @@ export function sprinkler(S, o) {
     hd.position.set(0, 0.19, 0.012);
     ey.position.set(0, 0.19, 0.018);
     f.add(st, hd, ey);
-    f.position.set(x, o.y, z);
+    f.position.set(x, yAt(x, z), z);
     f.scale.setScalar(0.001);
     f.userData.live = true;
     S.root.add(f);
@@ -92,6 +97,7 @@ export function sprinkler(S, o) {
     since = 0;
     girl.poseName = null;
     at = [girl.x - ox + girl.face * 0.55, girl.z - oz + 0.2];
+    if (o.settle) at = o.settle(at);
     sfx.thud();
   };
   const take = () => {
@@ -140,12 +146,12 @@ export function sprinkler(S, o) {
   const throwDrop = a => {
     const d = drops.find(q => !q.on);
     if (!d) return;
-    const sp = 2.1 + R() * 1.3,
+    const sp = SLOW + R() * (3.4 - SLOW),
       aa = a + (R() - 0.5) * 0.22;
     d.on = true;
     d.x = at[0] + Math.cos(a) * 0.23;
     d.z = at[1] + Math.sin(a) * 0.23;
-    d.y = o.y + 0.36;
+    d.y = yAt(at[0], at[1]) + 0.36;
     d.vx = Math.cos(aa) * sp;
     d.vz = Math.sin(aa) * sp;
     d.vy = 2.7 + R() * 0.9;
@@ -154,6 +160,7 @@ export function sprinkler(S, o) {
   const land = d => {
     d.on = false;
     d.m.visible = false;
+    if (o.land && o.land(d.x, d.z)) return;
     if (R() < 0.05 && o.ok(d.x, d.z)) {
       bloom(d.x, d.z);
       grown++;
@@ -180,9 +187,9 @@ export function sprinkler(S, o) {
         girl.poseName = 'hold';
         const h = S.hand();
         g.position.set(h.x - ox + girl.face * 0.05, h.y - 0.12, h.z - oz + 0.04);
-      } else if (mode === 'held') g.position.set(girl.x - ox + 0.5, o.y, girl.z - oz + 0.3);
+      } else if (mode === 'held') g.position.set(girl.x - ox + 0.5, yAt(girl.x - ox + 0.5, girl.z - oz + 0.3), girl.z - oz + 0.3);
       else if (mode === 'shed') g.position.set(o.inside[0], o.inside[1], o.inside[2]);
-      else g.position.set(at[0], o.y, at[1]);
+      else g.position.set(at[0], yAt(at[0], at[1]), at[1]);
       // (the card stands where the unseen ball is; in her hands it belongs against her own card)
       // (and when she bends over it to pick it up)
       card.with = mode === 'held' || Math.hypot(card.x - girl.x, card.z - girl.z) < 0.7 ? girl : null;
@@ -227,7 +234,8 @@ export function sprinkler(S, o) {
         d.m.position.set(d.x, d.y, d.z);
         // (its tail behind it: the point leads, down the way it falls)
         d.m.rotation.z = Math.atan2(d.vy, d.vx) + Math.PI;
-        if (d.y < o.y + 0.9 && d.vy < 0) {
+        const floor = d.vy < 0 ? yAt(d.x, d.z) : -Infinity;
+        if (d.y < floor + 0.9) {
           // on her: she hops, and the water flies off her
           if (wetT <= 0 && !S.playing() && Math.hypot(d.x + ox - girl.x, d.z + oz - girl.z) < 0.4 && mode === 'down') {
             wetT = 1.1;
@@ -243,7 +251,7 @@ export function sprinkler(S, o) {
             if (Math.hypot(d.x - wx, d.z - wz) < 0.5) w.hit();
           }
         }
-        if (d.y <= o.y + 0.03) land(d);
+        if (d.y <= floor + 0.03) land(d);
       }
       // the daisies come up with a little bounce, and the oldest go down again
       for (let i = flowers.length - 1; i >= 0; i--) {

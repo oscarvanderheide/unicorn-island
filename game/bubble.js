@@ -64,29 +64,111 @@ function drawPompoen(g) {
   ]);
   ink(g, 'rgba(255,255,255,.3)', E(70, 86, 10, 18, 0.4));
 }
-/** the big pumpkin sitting on the bridge, from rail to rail: nobody gets past (set-hol.js) */
+// the big pumpkin where it is stuck: the piece of the meadow's bridge under it seen from the side, as in the game (pumpkin.js,
+// the east bridge): grey planks on posts in the water, the pumpkin in slices of card, wider than its bridge leaves room for
 function drawPompoenBrug(g) {
-  const wood = '#C99B62',
-    wood2 = '#A97A4E';
-  for (const x of [16, 204]) piece(g, wood2, C(x, 96, x, 168, 6, 6), 0.5);
-  piece(g, wood2, C(16, 108, 204, 108, 4, 4), 0.4);
-  g.save();
-  g.translate(27, 0);
-  g.scale(0.83, 0.83);
-  drawPompoen(g);
-  g.restore();
-  for (let i = 0; i < 8; i++)
+  // the water, in two cut waves
+  piece(
+    g,
+    '#4FA39A',
+    SM([
+      [22, 146],
+      [50, 140],
+      [82, 146],
+      [112, 140],
+      [142, 146],
+      [172, 140],
+      [198, 146],
+      [184, 162],
+      [150, 170],
+      [70, 170],
+      [36, 162]
+    ]),
+    0.5
+  );
+  piece(
+    g,
+    '#2F7F7C',
+    SM([
+      [44, 160],
+      [70, 155],
+      [98, 160],
+      [126, 155],
+      [152, 160],
+      [176, 156],
+      [160, 172],
+      [110, 178],
+      [60, 172]
+    ]),
+    0.4
+  );
+  // posts, and the planks seen on their edge
+  for (const x of [24, 78, 142, 196])
     piece(
       g,
-      i % 2 ? wood : '#D6AC76',
+      '#8A7A68',
       P([
-        [6 + i * 26, 142],
-        [30 + i * 26, 142],
-        [30 + i * 26, 164],
-        [6 + i * 26, 164]
+        [x - 5, 120],
+        [x + 5, 120],
+        [x + 5, 152],
+        [x - 5, 152]
       ]),
-      0.4
+      0.5
     );
+  piece(
+    g,
+    '#CFC5B4',
+    P([
+      [3, 117],
+      [217, 117],
+      [217, 129],
+      [3, 129]
+    ]),
+    0.8
+  );
+  ink(
+    g,
+    '#B98A52',
+    P([
+      [3, 125],
+      [217, 125],
+      [217, 129],
+      [3, 129]
+    ])
+  );
+  for (let x = 21; x < 215; x += 18)
+    ink(
+      g,
+      '#8F8473',
+      P([
+        [x, 117],
+        [x + 1.8, 117],
+        [x + 1.8, 125],
+        [x, 125]
+      ])
+    );
+  // the pumpkin: its slices one in front of the other, each with its white cut edge
+  piece(
+    g,
+    '#5F8A46',
+    P([
+      [104, 26],
+      [102, 8],
+      [114, 4],
+      [113, 11],
+      [116, 26]
+    ]),
+    0.7
+  );
+  piece(g, '#E57A2C', E(110, 70, 68, 48));
+  for (const [rx, col] of [
+    [50, '#F6A552'],
+    [31, '#EF8F3A'],
+    [12, '#C9602A']
+  ]) {
+    ink(g, '#F6E6CC', E(110, 70, rx + 1.8, 47.5));
+    ink(g, col, E(110, 70, rx, 47.5));
+  }
 }
 /** the castle's tower far off, a warm light at its top: the place she wants to go */
 function drawKasteel(g) {
@@ -238,6 +320,16 @@ function drawRoeispanen(g) {
       [152, y - 8],
       [178, y]
     ]);
+}
+/** just an oar: what she misses when she sits in the boat. Where it is she does not know yet */
+function drawRoeispaan(g) {
+  g.save();
+  g.translate(100, 85);
+  g.rotate(-0.55);
+  piece(g, '#c79a66', C(-88, 0, 40, 0, 6));
+  piece(g, '#8d6a48', C(-90, 0, -70, 0, 7.5), 0.4);
+  piece(g, '#e98f8f', U(E(64, 0, 32, 15), C(40, 0, 60, 0, 7)), 0.5);
+  g.restore();
 }
 /** the moon with a sleepy face and two stars: what the owl wants (she is awake only at night) */
 function drawMaan(g) {
@@ -452,6 +544,7 @@ export const THOUGHTS = {
   put: { w: 200, h: 200, draw: drawPut },
   boot: { w: 200, h: 170, draw: drawBoot, frames: 1, size: 0.5 },
   maan: { w: 200, h: 180, draw: drawMaan, frames: 1, size: 0.5 },
+  roeispaan: { w: 200, h: 170, draw: drawRoeispaan, frames: 1, size: 0.5 },
   roeispanen: { w: 200, h: 170, draw: drawRoeispanen, frames: 1, size: 0.5 },
   nacht: { w: 220, h: 180, draw: drawNacht, frames: 1, size: 0.55 },
   pompoen: { w: 200, h: 170, draw: drawPompoen, frames: 1, size: 0.5 },
@@ -462,6 +555,103 @@ export const THOUGHTS = {
   dots: { w: 200, h: 70, draw: drawDots, frames: 4, size: 0.4 }
 };
 
+/* what is in a cloud stays in it: a picture's drawn pixels are measured (w and h say little: planks, waves and pines
+ * reach beyond them, or leave half of it empty) and it is made as big as the white of the cloud holds */
+// the white of the cloud, as ellipses [across, down, half width, half height] from the cloud's middle
+const WHITE = [
+  [0, -2, 102, 73],
+  [-68, 8, 46, 41],
+  [72, 6, 44, 41],
+  [-32, -50, 48, 39],
+  [34, -52, 50, 39],
+  [0, 48, 58, 35]
+];
+// (EDGE: the room left for a piece's shadow and the paper's rim)
+const EDGE = 5;
+const inCloud = (x, y) => WHITE.some(([u, v, a, b]) => ((x - u) / (a - EDGE)) ** 2 + ((y - v) / (b - EDGE)) ** 2 <= 1);
+/** the outline of all that `spec` draws in these frames, as points in spec's own measure */
+function outline(spec, frames) {
+  const pad = Math.max(spec.w, spec.h) / 2,
+    W = spec.w + 2 * pad,
+    H = spec.h + 2 * pad,
+    s = 320 / Math.max(W, H),
+    c = document.createElement('canvas');
+  c.width = Math.ceil(W * s);
+  c.height = Math.ceil(H * s);
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.colour = true;
+  for (const f of frames) {
+    g.save();
+    g.scale(s, s);
+    g.translate(pad, pad);
+    spec.draw(g, f);
+    g.restore();
+  }
+  const d = g.getImageData(0, 0, c.width, c.height).data,
+    ends = new Map(),
+    pts = [];
+  // the first and last drawn pixel of every row and every column (a soft shadow does not count)
+  const see = (key, at, p) => {
+    const e = ends.get(key);
+    if (!e) ends.set(key, [at, p, at, p]);
+    else if (at < e[0]) ((e[0] = at), (e[1] = p));
+    else if (at > e[2]) ((e[2] = at), (e[3] = p));
+  };
+  for (let y = 0; y < c.height; y++)
+    for (let x = 0; x < c.width; x++)
+      if (d[(y * c.width + x) * 4 + 3] > 140) {
+        const p = [x / s - pad, y / s - pad];
+        see('r' + y, x, p);
+        see('c' + x, y, p);
+      }
+  for (const e of ends.values()) pts.push(e[1], e[3]);
+  return pts;
+}
+const FITS = new WeakMap();
+/** where `spec`'s picture goes in the cloud: its scale k, and the place (x, y from the cloud's middle) of spec's own 0,0.
+ *  A moving picture is measured over all its frames at once, so that it does not jump about.
+ *  `stuck`: it would stick out if it were simply set in the middle by its w and h */
+export function fitInCloud(spec, frames) {
+  let byKey = FITS.get(spec.draw);
+  if (!byKey) FITS.set(spec.draw, (byKey = new Map()));
+  const key = [frames, spec.w, spec.h, spec.fill].join();
+  if (byKey.has(key)) return byKey.get(key);
+  // (k0: by w and h alone; a picture with little in it grows from there, but not without end)
+  const k0 = Math.min(175 / spec.w, 150 / spec.h) * (spec.fill || 1),
+    pts = outline(spec, frames);
+  let best = { k: k0, x: (-spec.w * k0) / 2, y: (-spec.h * k0) / 2, stuck: false };
+  if (pts.length) {
+    const xs = pts.map(p => p[0]),
+      ys = pts.map(p => p[1]),
+      mx = (Math.min(...xs) + Math.max(...xs)) / 2,
+      my = (Math.min(...ys) + Math.max(...ys)) / 2,
+      stuck = pts.some(([px, py]) => !inCloud((px - spec.w / 2) * k0, (py - spec.h / 2) * k0));
+    let score = 0;
+    for (let oy = -24; oy <= 20; oy += 4)
+      for (let ox = -12; ox <= 12; ox += 4) {
+        let lo = 0,
+          hi = k0 * 1.25;
+        const holds = k => pts.every(([px, py]) => inCloud(ox + (px - mx) * k, oy + (py - my) * k));
+        // (a place that cannot even hold the best size so far is not looked into: most cannot, and it saves the time)
+        if (score && !holds(score)) continue;
+        if (holds(hi)) lo = hi;
+        else
+          for (let i = 0; i < 9; i++) {
+            const k = (lo + hi) / 2;
+            if (holds(k)) lo = k;
+            else hi = k;
+          }
+        // (of two that are about as big, the one nearer the middle)
+        const sc = lo * (1 - 0.001 * (Math.abs(ox) + Math.abs(oy + 4)));
+        if (sc > score) ((score = sc), (best = { k: lo, x: ox - mx * lo, y: oy - my * lo, stuck }));
+      }
+  }
+  byKey.set(key, best);
+  return best;
+}
+/** every bubble made so far, by name (for a sheet of them all) */
+export const BUBBLES = new Map();
+
 /** the card of a thought bubble with `spec`'s drawing in it (frame `frame`). The puffs go down to the left, towards the head
  *  (`flip`: down to the right, for a bubble that floats on the left of whoever thinks it). `live`: a drawing for each of
  *  spec's frames (the card's frame is the picture's), for a picture that moves: the dots of bubbleOver's `ponder` */
@@ -470,8 +660,7 @@ export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true
     H = 260,
     cx = !puffs ? 150 : flip ? 140 : 160,
     cy = 108,
-    R = 96,
-    k = Math.min(175 / spec.w, 150 / spec.h) * (spec.fill || 1); // (fill: a picture that is its own ground may fill the cloud)
+    R = 96;
   return {
     w: W,
     h: H,
@@ -490,18 +679,7 @@ export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true
       );
       piece(g, CLOUD2, cloud, 0.6);
       // (night: the cloud itself is a piece of the night sky, for her mama in the stars: loststar.js)
-      ink(
-        g,
-        spec.night ? '#46538A' : CLOUD,
-        U(
-          E(cx, cy - 2, R * 1.06, R * 0.76),
-          E(cx - 68, cy + 8, 46, 41),
-          E(cx + 72, cy + 6, 44, 41),
-          E(cx - 32, cy - 50, 48, 39),
-          E(cx + 34, cy - 52, 50, 39),
-          E(cx, cy + 48, 58, 35)
-        )
-      );
+      ink(g, spec.night ? '#46538A' : CLOUD, U(...WHITE.map(([u, v, a, b]) => E(cx + u, cy + v, a, b))));
       for (const [x0, y, r] of puffs
         ? [
             [58, 204, 15],
@@ -513,9 +691,10 @@ export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true
         piece(g, CLOUD2, E(x, y, r, r * 0.9), 0.4);
         ink(g, CLOUD, E(x, y - 1, r * 0.82, r * 0.72));
       }
+      const at = fitInCloud(spec, live ? [...Array(spec.frames).keys()] : [frame]);
       g.save();
-      g.translate(cx - (spec.w * k) / 2, cy - (spec.h * k) / 2);
-      g.scale(k, k);
+      g.translate(cx + at.x, cy + at.y);
+      g.scale(at.k, at.k);
       spec.draw(g, live ? fr : frame);
       g.restore();
     }
@@ -552,6 +731,7 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
   // (spec.film: a picture that moves by itself, its frames in that order, spec.beat seconds each: she knows what she
   // thinks of, so she stands still under it. The mama cloud, loststar.js)
   const film = !ponder && spec.film;
+  BUBBLES.set(name, { spec, frame, live: !!(ponder || film) });
   // one card per side, so the puffs always point back at the head (both cut now: a figure is only made while its island is built)
   const cards = {
       1: S.figure(name, thought(spec, frame, size, false, true, ponder || !!film)),
@@ -700,6 +880,7 @@ const CLOUD_FOOT = 1 - 202 / 260;
 export function bubbleOverTwo(S, name, spec, frame = 0, size = 1.25) {
   const film = spec.film,
     cloud = S.figure(name, thought(spec, frame, size, false, false, !!film));
+  BUBBLES.set(name, { spec, frame, live: !!film });
   // (the puffs as thought() draws its own, 15, 10 and 6 of the card's 260 high, and a little bigger: the trails are longer)
   const R = [15, 10, 6].map(r => (r * size * 1.4) / 260),
     trails = [0, 1].map(s =>

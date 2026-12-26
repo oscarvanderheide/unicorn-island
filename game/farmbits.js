@@ -5,21 +5,21 @@
 // { step, state } for the set to step and the tests to ask.
 //   cobs      ripe cobs on stalks at the corn's edges: a tap and she picks one, and whoever she taps next gets it (the
 //             hens, the cow and her calf, the sheep and the rabbits love them: likes.js). On its stalk a cob grows again
-//   bottle    the calf's milk bottle stands beside the path: she takes it, taps the calf, and it drinks it empty,
-//             then gives a jump. A tap on her puts the bottle back by the path
-//   bale      a round bale on the windy knoll: a push and it rolls down the slope, faster and faster, and stops where the
-//             farm levels out (through the hay heap: a puff of hay). Pushed again on the level it rolls on a little; next
-//             time she comes to the meadow it is back up on the knoll
-//   hens      a hen on her nest in a hollow in the corn, her chicks about her. Walk close and the chicks scatter peeping and
-//             the hen stands up clucking; then they gather back. Before she is close, a cluck and a shiver of the stalks
+//   bottle    the calf's milk bottle stands on a little table in the pasture: she takes it, taps the calf or anybody else,
+//             and they drink from it. It is always full. A tap on her puts it back on the table
+//   bale      a round bale: a push and it rolls, faster and faster down a slope, and stops where the ground levels out.
+//             Pushed again on the level it rolls on a little; next time she comes to the meadow it is back in its place
+//   hens      a hen on her nest in a hollow in the corn, her chicks about her. Close by, the stalks before them bow down. A tap
+//             on any of the four and the chicks run in under her, and look out left, right and on her back; the next tap they
+//             come out. Before she is close, a cluck and a shiver of the stalks
 //   bunny     a rabbit hides in the corn with only its ears up. Walk close and it hops off to its next hiding place, and
 //             the next; the third time it stays, and lets her pat it
-import { THREE, paper } from './kit.js';
+import { THREE, paper, slab } from './kit.js';
 import { ANIMALS } from './animals.js';
 import { ANIMALS2 } from './animals2.js';
 import { THINGS } from './things.js';
 import { mouthAt, kindAt, nameAt } from './likes.js';
-import { E, C, piece, ink, line } from './cut.js';
+import { E, C, P, piece, ink, line } from './cut.js';
 
 const near = (f, girl, r) => Math.hypot(f.x - girl.x, f.z - girl.z) < r;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -170,26 +170,68 @@ export function cobs(S, spots) {
 }
 
 /* ---------------- the milk bottle ---------------- */
-// the churn it is filled from: a grey milk can with a lid, two handles and a tap over the bottle's place
-const CHURN = {
-  w: 150,
-  h: 200,
-  frames: 1,
-  size: 0.92,
-  thing: true,
-  draw(g) {
-    piece(g, '#8d95a3', C(100, 82, 126, 82, 5), 0.5);
-    piece(g, '#6f7785', C(124, 78, 124, 92, 5), 0.4);
-    piece(g, '#a9b1bd', C(64, 158, 64, 92, 38, 36));
-    piece(g, '#bcc3cd', C(64, 74, 64, 48, 27, 21));
-    piece(g, '#8d95a3', E(64, 30, 27, 9), 0.6);
-    piece(g, '#8d95a3', E(64, 20, 8, 6), 0.4);
-    for (const y of [104, 160]) ink(g, '#8d95a3', C(26, y, 102, y, 3));
-    ink(g, '#dfe4ea', C(42, 150, 42, 100, 4));
-    ink(g, '#fffdf6', E(68, 132, 15, 19));
-    ink(g, '#fffdf6', E(68, 116, 6, 12));
-  }
+/** the little wooden table it stands on; gives back how high its top is */
+export function milkTable(S, root, [x, z], y) {
+  const top = y + 0.46,
+    wood = paper('#b98d5e'),
+    plank = paper('#d9ab73'),
+    box = (cx, cz, w, d, y1, h, m) =>
+      root.add(
+        slab(
+          [
+            [cx - w / 2, cz - d / 2],
+            [cx + w / 2, cz - d / 2],
+            [cx + w / 2, cz + d / 2],
+            [cx - w / 2, cz + d / 2]
+          ],
+          y1,
+          h,
+          m,
+          wood
+        )
+      );
+  for (const dx of [-0.46, 0.46])
+    for (const dz of [-0.13, 0.13]) box(x + dx, z + dz, 0.09, 0.09, top - 0.05, 0.5, wood);
+  box(x, z, 1.2, 0.44, top, 0.07, plank);
+  S.wall(x, z, 0.6, 0.22);
+  return top;
+}
+/* where the teat goes, on each drawing that can get the bottle (side view, first frame): [across, down] as parts of the
+   card from its top left, then, for one who lies down, which side of the drawing the bottle comes from and how far it
+   tips (1.64 level, more: from above) */
+const LIPS = {
+  unicorn: [0.9, 0.59],
+  kalf: [0.82, 0.585],
+  koe: [0.857, 0.494],
+  schaap: [0.732, 0.704],
+  lam: [0.72, 0.632],
+  geit: [0.897, 0.43],
+  ezeltje: [0.82, 0.54],
+  ezelveulen: [0.7, 0.57],
+  varken: [0.8, 0.71],
+  kip: [0.86, 0.4],
+  'mais-kuiken': [0.84, 0.47],
+  pauw: [0.75, 0.55],
+  konijn: [0.757, 0.579],
+  'mais-konijn': [0.757, 0.579],
+  otter: [0.875, 0.758],
+  slingeraap: [0.5, 0.56],
+  moederaap: [0.5, 0.56],
+  naaap: [0.5, 0.56],
+  aapkind: [0.5, 0.565],
+  boer: [0.59, 0.39],
+  spits: [0.555, 0.41],
+  keeper: [0.61, 0.41],
+  bakker: [0.48, 0.36],
+  schilder: [0.545, 0.31],
+  fluitist: [0.4, 0.39],
+  steuner: [0.67, 0.46],
+  tuinman: [0.33, 0.57, -1, 2.2],
+  reus: [0.32, 0.68, 1, 2.6],
+  vogelverschrikker: [0.5, 0.335],
+  vogel: [0.8, 0.45]
 };
+export const lipsOf = w => (w.kid ? [0.62, 0.36] : LIPS[nameAt(w)] || mouthAt(w));
 const VOICE = {
   koe: 'moo',
   kalf: 'moo',
@@ -201,51 +243,36 @@ const VOICE = {
   pauw: 'peep',
   konijn: 'squeak'
 };
-const DRINKS = 4;
-/** The bottle by the paddock, first the calf's; Oscar, 2026-12-22: "it would be funny if we could actually feed not only the
- *  baby cow, but all the animals and also all the people". Whoever she taps with it in her hands drinks from it in three
- *  gulps, the milk in the bottle goes down a quarter, and they are left with a milk moustache (and most with a burp). Empty,
- *  it goes back under the churn's tap, where it fills up again.
- *  post: [x, z, y] where it stands; calf: the calf's wanderer (candy.js), which stands still while she has the bottle;
- *  churnAt: [x, z] */
-export function bottle(S, [px, pz, py], calf, churnAt) {
+/** The bottle on its table in the pasture. Whoever she taps with it in her hands drinks from it in three gulps (and most
+ *  burp after); she still has it then, for the next one. It is always full. A tap on
+ *  herself puts it back on the table.
+ *  post: [x, z, y] where it stands; calf: the calf's wanderer (candy.js), which stands still while she has the bottle */
+export function bottle(S, [px, pz, py], calf) {
   const { girl, sfx } = S,
     me = {},
     f = S.figure('melkfles', THINGS.melkfles),
-    churn = S.figure('melkbus', CHURN),
     [hx, hz] = S.at([px, pz]);
-  f.thing = churn.thing = true;
-  [churn.x, churn.z] = S.at(churnAt);
-  S.solid({ x: churnAt[0], z: churnAt[1], r: 0.16 });
+  f.thing = true;
   const c = calf.f;
   const way = S.glide();
   let inHand = false;
   let held = false,
-    left = DRINKS,
     drink = null,
     back = null,
-    fill = 0,
     drunk = 0,
     wanted = null,
+    pin = null,
     wait = 0;
-  const wet = []; // milk moustaches: { m, f, t }
-  // the milk out of the tap
-  const jet = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1, 0.02), paper('#fffdf6'));
-  jet.userData.live = true;
-  jet.visible = false;
-  S.root.add(jet);
-  f.act = () => f.setFrame(DRINKS - left);
   const rest = () => {
     f.x = hx;
     f.z = hz;
     f.floatY = f.y = py;
     f.lean = 0;
     f.face = 1;
-    f.with = churn;
-    if (left < DRINKS) fill = 0.01;
+    f.with = null;
   };
   rest();
-  // put down (a tap on her, or something else taken up): it goes back under the tap
+  // put down (a tap on her, or something else taken up): it goes back on the table
   const putBack = () => {
     // (something else taken up while somebody drinks: it goes home when they are done)
     if (drink) return;
@@ -269,29 +296,29 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
       hz,
       () => {
         if (held || drink || back) return;
-        fill = 0;
-        jet.visible = false;
-        if (left < 1) left = DRINKS;
         S.hands.take(me, putBack);
         held = true;
         f.with = girl;
         sfx.hop();
         // the calf has seen the milk: a moo, and it waits where it is for her (Oscar, 2026-12-24: it walked to her)
         c.hopV = 2.2;
-        sfx.moo();
+        sfx.calf();
       },
       0.6,
       0.3
     );
   };
-  f.onTap = churn.onTap = take;
+  f.onTap = take;
   const had = c.onGift;
   // (she stands a step from them, room for the bottle between)
-  c.feedAt = () => held && left > 0 && [c.x, c.z];
+  c.feedAt = () => held && [c.x, c.z];
   c.onGift = kind => kind === 'melkfles' || (had ? had(kind) : false);
   S.offer(
     who => {
-      if (!held || left < 1 || !who.mesh) return false;
+      // (a tap on whoever is drinking: they go on drinking)
+      if (drink && who === drink.f) return 'melkfles';
+      // (not the egg: it has no mouth)
+      if (!held || !who.mesh || who.name === 'ei') return false;
       drink = { f: who, t: 0, gulps: 0, from: [f.x, f.y, f.z] };
       held = false;
       wanted = null;
@@ -299,57 +326,57 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
       drink.with = who.with;
       who.with = f;
       who.walking = false;
-      who.face = girl.x < who.x ? -1 : 1;
+      // (one who lies down, or leans on something, is not turned round: the whole card would jump over)
+      const lips = LIPS[nameAt(who)];
+      if (!(lips && lips[2]) && nameAt(who) !== 'steuner') who.face = girl.x < who.x ? -1 : 1;
+      drink.pin = { x: who.x, z: who.z, y: who.y, floatY: who.floatY, face: who.face };
       return 'melkfles';
     },
     who => {
-      if (!held || S.playing()) return null;
-      if (left < 1) {
-        // (empty: the churn gives a hop)
-        if (who) {
-          churn.hopV = 2.4;
-          sfx.peep();
-        }
-        return null;
-      }
+      if (drink && who === drink.f) return 'melkfles';
+      if (!held || S.playing() || who?.name === 'ei') return null;
       if (who) {
         wanted = who;
         wait = 8;
-        if (!who.feedAt) who.feedAt = () => held && left > 0 && [who.x, who.z];
+        pin = { x: who.x, z: who.z, y: who.y, floatY: who.floatY, face: who.face };
+        if (!who.feedAt) who.feedAt = () => held && [who.x, who.z];
       }
       return 'melkfles';
     }
   );
+  // the mouth point of w's drawing, where it is in the world this moment (the card's own flip, lean, hop and turn), a
+  // little towards the camera so that the teat is drawn before the face
+  const at = new THREE.Vector3();
   const mouth = w => {
-    const [fx, fy] = w.kid ? [0.62, 0.36] : w === S.uni ? [0.9, 0.4] : mouthAt(w),
-      dx = (fx - 0.5) * w.W * (w.view === 'side' ? w.face : 1);
-    return [
-      w.x + dx * Math.cos(w.g.rotation.y),
-      w.y + (w.lift || 0) + w.pose.position.y + (1 - fy) * w.H,
-      w.z - dx * Math.sin(w.g.rotation.y) + 0.025
-    ];
+    const [fx, fy] = lipsOf(w);
+    w.mesh.updateWorldMatrix(true, false);
+    w.mesh.localToWorld(at.set((fx - 0.5) * w.W, (1 - fy) * w.H, 0));
+    const d = at.distanceTo(S.camera.position);
+    at.lerp(S.camera.position, Math.min(1, 0.12 / d));
+    return [at.x, at.y, at.z];
   };
-  const moustache = w => {
-    for (const q of wet) if (q.f === w) q.t = 0;
-    const [fx, fy] = w.kid ? [0.6, 0.35] : w === S.uni ? [0.88, 0.41] : mouthAt(w),
-      m = new THREE.Group(),
-      r = 0.05 * Math.sqrt(w.H);
-    for (const s of [-1, 1]) {
-      const d = new THREE.Mesh(new THREE.CircleGeometry(r, 12), paper('#fffdf6', { side: THREE.DoubleSide }));
-      d.scale.set(1.15, 0.6, 1);
-      d.rotation.z = s * -0.35;
-      d.position.set(s * r * 0.85, 0, 0);
-      m.add(d);
+  // who drinks keeps still, side on in the first drawing, where it was when she got there
+  const hold = drink => {
+    const w = drink.f,
+      p = drink.pin;
+    if (w.view !== 'side' || w.frame !== 0 || w.poseName) {
+      w.poseName = null;
+      w.setFrame(0, 'side');
     }
-    m.position.set((fx - 0.5) * w.W - r, (1 - fy) * w.H + r * 0.4, 0.013);
-    w.mesh.add(m);
-    wet.push({ m, f: w, t: 14 });
+    w.x = p.x;
+    w.z = p.z;
+    w.y = p.y;
+    w.floatY = p.floatY;
+    w.face = p.face;
+    w.mesh.scale.x = w.face;
+    w.walking = false;
+    w.hop = w.hopV = 0;
+    w.lean = 0;
   };
   const thanks = w => {
     const kind = kindAt(w),
       v = VOICE[nameAt(w)];
     w.hopV = 3;
-    moustache(w);
     S.confetti(w.x, (w.y || 0) + w.H, w.z, ['#f4a6c4', '#f8dde4', '#fcf8f1'], 10, S.heartGeo, 2);
     if (w === S.uni) sfx.neigh();
     else if (v) sfx[v]?.();
@@ -371,38 +398,14 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
       held,
       drinking: drink ? drink.f.name : null,
       drunk,
-      left,
-      home: !held && !drink && !back,
-      wet: wet.map(q => q.f.name)
+      home: !held && !drink && !back
     }),
     step({ dt }) {
-      for (let i = wet.length - 1; i >= 0; i--) {
-        const q = wet[i];
-        if ((q.t -= dt) > 0) continue;
-        q.f.mesh.remove(q.m);
-        q.m.children.forEach(d => d.geometry.dispose());
-        wet.splice(i, 1);
-      }
-      if (fill > 0) {
-        // under the tap: a white stream, and the milk rises
-        const k = Math.floor((fill += dt) / 0.45);
-        if (left < Math.min(DRINKS, k)) {
-          left++;
-          sfx.gulp();
-        }
-        jet.visible = left < DRINKS;
-        jet.position.set(px, py + 0.5, pz + 0.03);
-        jet.scale.y = 0.14;
-        if (left >= DRINKS) {
-          fill = 0;
-          f.hopV = 1.6;
-          sfx.chime();
-        }
-      }
       if (!held) inHand = false;
       if (held) {
         if (wanted && (wait -= dt) < 0) wanted = null;
-        if (wanted) wanted.walking = false;
+        // (nor hops off while she is on her way to them)
+        if (wanted?.mesh && wanted !== c) hold({ f: wanted, pin });
         // the calf stands and looks her way until she brings the bottle
         c.walking = false;
         if (!S.playing()) c.face = girl.x < c.x ? -1 : 1;
@@ -421,13 +424,16 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
         // at their mouth, tipped up: three big gulps
         const w = drink.f;
         drink.t += dt;
+        hold(drink);
+        const [, , side = 1, tip = 1.64] = lipsOf(w),
+          from = w.face * side;
         const [mx, my, mz] = mouth(w),
           k = Math.min(1, drink.t / 0.4),
           [fx, fy, fz] = drink.from;
         // Both cards pivot at their feet. Keep the teat (y=14 of 160) on the
         // lower lip while the base lifts with each swallow.
-        f.face = -w.face;
-        f.lean = k * w.face * (1.64 + 0.055 * Math.sin(drink.t * 7));
+        f.face = -from;
+        f.lean = k * from * (tip + 0.055 * Math.sin(drink.t * 7));
         const length = (f.H * 146) / 160,
           reach = length * Math.sin(f.lean);
         f.x = fx + (mx + reach * Math.cos(f.g.rotation.y) - fx) * k;
@@ -439,7 +445,6 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
         if (drink.t > 0.6 + drink.gulps * 0.8 && drink.gulps < 3) {
           drink.gulps++;
           sfx.gulp();
-          if (drink.gulps === 2) left--;
         }
         if (drink.t > 3) {
           const was = drink.with;
@@ -458,7 +463,7 @@ export function bottle(S, [px, pz, py], calf, churnAt) {
           }
         }
       } else if (back) {
-        // back under the tap in a little arc
+        // back on the table in a little arc
         back.t += dt;
         const k = Math.min(1, back.t / 0.7);
         f.x = back.x + (hx - back.x) * k;
@@ -509,10 +514,9 @@ export const BALE_END = {
   }
 };
 /** a rolled bale (any figure drawn as BALE_END) that can be pushed: a tap and she walks round and shoves it; downhill it
- *  gathers speed, on the level it rolls a little way. home: [x, z] (the set's measure); hay: [x, z, r] a heap it may roll
- *  through, onHay() when it does; set: this set's name; wobble(): a shiver on top of the roll (hide and seek). Back home
+ *  gathers speed, on the level it rolls a little way. home: [x, z] (the set's measure); set: this set's name; wobble(): a shiver on top of the roll (hide and seek). Back home
  *  the next time she comes to the island. Gives back { push(), atHome(), moving(), state(), step({ dt }) } */
-export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wobble = null, radius = null } = {}) {
+export function rollable(S, f, home, { set = 'wei', wobble = null, radius = null } = {}) {
   const { girl, sfx } = S,
     R = f.H * 0.49,
     // (how near she may stand: hide and seek gives its own, so her sister's crouching spot stays outside it)
@@ -527,9 +531,7 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
     vz = 0,
     turn = 0,
     rolls = 0,
-    puffed = 0,
     away = false,
-    inHay = false,
     why = '',
     rumble = 0;
   const atHome = () => Math.hypot(x - home[0], z - home[1]) < 0.1;
@@ -589,7 +591,6 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
         rolls++;
         rumble = 0;
         girl.face = dx < 0 ? -1 : 1;
-        sfx.squeeze?.();
       },
       0.4
     );
@@ -602,8 +603,18 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
       vx = ax;
       vz = az;
     },
+    speed: () => [vx, vz],
+    /** pushed along by somebody's nose, to (nx, nz) (the set's measure); false when there is no room (donkey.js) */
+    to(nx, nz) {
+      if (Math.hypot(nx - x, nz - z) > 1e-4 && !fits(nx, nz)) return false;
+      turn -= (Math.hypot(nx - x, nz - z) / R) * (nx < x ? -1 : 1);
+      x = nx;
+      z = nz;
+      put();
+      return true;
+    },
     moving: () => Math.hypot(vx, vz) > 0.001,
-    state: () => ({ at: [x, z], v: Math.hypot(vx, vz), rolls, puffed, why, home: atHome() }),
+    state: () => ({ at: [x, z], v: Math.hypot(vx, vz), rolls, why, home: atHome() }),
     step({ dt }) {
       // (its height, once the island's floor is there to ask)
       if (f.floatY === undefined || atHome()) put();
@@ -646,22 +657,11 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
       z = nz;
       put();
       rumble -= dt;
-      if (nv > 1.2 && rumble <= 0) {
-        rumble = 0.9;
-        sfx.rustle();
+      if (nv > 0.5 && rumble <= 0) {
+        // (dry straw going over and over: noise only, no notes; quicker the faster it rolls)
+        rumble = clamp(0.55 / nv, 0.3, 0.6);
+        sfx.baleRoll(Math.min(1, 0.4 + nv * 0.4));
       }
-      if (hay && Math.hypot(x - hay[0], z - hay[1]) < hay[2] && nv > 0.6) {
-        // through the hay heap: a puff of hay, and it slows right down
-        if (!inHay) {
-          puffed++;
-          S.confetti(f.x, f.y + 0.4, f.z, ['#f0d77a', '#e3c461', '#cfae4c'], 18, undefined, 2.2);
-          onHay?.();
-          sfx.swish?.(2);
-        }
-        inHay = true;
-        vx *= 0.9;
-        vz *= 0.9;
-      } else inHay = false;
     }
   };
 }
@@ -675,120 +675,135 @@ export function bale(S, home, opts) {
 }
 
 /* ---------------- the hen on her nest in the corn ---------------- */
-/** at: [x, z] her nest, in a hollow among the stalks; field: the corn (cardfield.js), to shiver it */
-export function cornHens(S, at, field) {
+/** at: [x, z] her nest, in a hollow among the stalks; field: the corn (cardfield.js), to shiver it and to bow it down before
+ *  her; yaw: how far the camera is turned there, so the chicks stand beside her in the picture and not behind her */
+export function cornHens(S, at, field, yaw = 0) {
   const { girl, sfx } = S,
     [wx, wz] = S.at(at),
     hen = S.figure('mais-kip', ANIMALS.kip),
+    // [to the right in the picture, towards the camera]
     AROUND = [
-      [0.5, 0.18],
-      [-0.48, 0.26],
-      [0.12, 0.42]
+      [-0.52, 0.16],
+      [0.54, 0.12],
+      [-0.12, 0.5]
     ],
-    chicks = AROUND.map(([dx, dz], i) => {
-      const f = S.figure('mais-kuiken' + (i + 1), ANIMALS.kuiken);
-      const c = { f, home: [wx + dx, wz + dz], to: null };
-      [f.x, f.z] = c.home;
-      f.face = dx < 0 ? -1 : 1;
-      f.onTap = () => brood();
-      f.act = tick => f.setFrame(f.walking ? 1 + (Math.floor(tick / 2) % 2) : 0);
-      return c;
-    });
+    // under her: where each goes in, and where its head comes out ([right, up]): left, right and on her back
+    TUCK = [-0.12, 0.12, 0],
+    PEEP = [
+      [-0.34, 0],
+      [0.36, 0],
+      [-0.06, 0.27]
+    ],
+    FULL = 4; // (seconds under her until all three have looked out for a while)
+  // a spot `r` to the right and `n` nearer in the picture, with the camera turned by `a`
+  const spot = (r, n, a) => [wx + r * Math.cos(a) + n * Math.sin(a), wz - r * Math.sin(a) + n * Math.cos(a)];
+  let turned = yaw;
+  const right = (dx, dz) => dx * Math.cos(turned) - dz * Math.sin(turned);
+  const chicks = AROUND.map(([r, n], i) => {
+    const f = S.figure('mais-kuiken' + (i + 1), ANIMALS.kuiken);
+    const c = { f, home: spot(r, n, yaw), in: false };
+    [f.x, f.z] = c.home;
+    f.with = hen;
+    f.face = r < 0 ? 1 : -1;
+    f.onTap = () => brood();
+    f.act = tick => f.setFrame(f.walking ? 1 + (Math.floor(tick / 2) % 2) : 0);
+    return c;
+  });
   hen.x = wx;
   hen.z = wz;
   let up = 0,
-    calm = 0,
     call = 6,
+    chirp = 2,
     found = false,
-    under = -1, // how long they are in under the hen
-    out = false; // (tapped again: they come out when they have looked round)
-  // A tap on a chick, any of them, and all three do what chicks do when something is up: in under the hen. She settles and
-  // shakes her feathers out; then a head left of her, a head right of her, and the third has climbed on her back. The next tap
-  // they come out again (Oscar, 2026-12-23: never one singled out of a flock).
-  const TUCK = [
-      [-0.12, 0],
-      [0.12, 0],
-      [0, 0]
-    ],
-    PEEP = [
-      [-0.32, 0],
-      [0.33, 0],
-      [-0.04, 0.33]
-    ];
+    under = -1, // -1: about her; 0: running in; more: how long all three have been in under her
+    out = false; // (tapped again: they come out when all three have looked round)
+  // One thing to do, on her or on any chick (never one singled out of a flock): she gets up, all three run in under her, she
+  // plumps down on them and shakes her feathers out; then a head left of her, a head right of her, and the third up on her
+  // back. The next tap they tumble out again. Nobody does anything because the girl comes near.
   const brood = () => {
     if (S.playing()) return;
     if (under >= 0) {
-      if (under > 3.4) out = true;
+      out = true;
       return;
     }
     under = 0;
-    up = 0;
-    chicks.forEach(c => {
-      c.in = false;
-      c.back = 0;
-      c.f.with = hen;
-    });
+    out = false;
+    const [cx, cz] = S.camAt();
+    turned = Math.atan2(cx - wx, cz - wz);
+    chicks.forEach(c => (c.in = false));
+    hen.hopV = 2;
     sfx.cluck();
     [0, 1, 2].forEach(i => setTimeout(() => sfx.peep(), 120 * i));
+  };
+  /** f one step on its way to (x, z); true when it is there */
+  const go = (f, x, z, speed, dt) => {
+    const dx = x - f.x,
+      dz = z - f.z,
+      l = Math.hypot(dx, dz),
+      v = Math.min(l, speed * dt);
+    f.walking = l > 0.03;
+    if (!f.walking) return true;
+    f.x += (dx / l) * v;
+    f.z += (dz / l) * v;
+    const s = right(dx, dz);
+    if (Math.abs(s) > 0.03) f.face = Math.sign(s);
+    return false;
   };
   /** the chicks under her, every frame */
   const stepBrood = dt => {
     const was = under;
     if (chicks.every(c => c.in)) under += dt;
     const on = s => was < s && under >= s;
-    hen.lean = under > 0.2 && under < 1.1 ? Math.sin(under * 26) * 0.07 : 0;
-    if (on(0.2)) sfx.rustle();
+    if (was === 0 && under > 0) {
+      hen.hopV = 1.6;
+      sfx.cluck();
+    }
+    hen.lean = under > 0.35 && under < 1.2 ? Math.sin(under * 26) * 0.09 : 0;
+    if (on(0.35)) sfx.rustle();
     chicks.forEach((c, i) => {
       const f = c.f;
       if (!c.in) {
-        // (home to her, as fast as those legs go: behind her card, a hair)
-        const dx = hen.x + TUCK[i][0] - f.x,
-          dz = hen.z - 0.07 - f.z,
-          l = Math.hypot(dx, dz),
-          v = Math.min(l, 1.9 * dt);
-        f.walking = l > 0.03;
-        if (f.walking) {
-          f.x += (dx / l) * v;
-          f.z += (dz / l) * v;
-          if (Math.abs(dx) > 0.03) f.face = Math.sign(dx);
-        } else c.in = true;
+        // (behind her card, a hair)
+        const [x, z] = spot(TUCK[i], -0.08, turned);
+        c.in = go(f, x, z, 1.7, dt);
         return;
       }
-      const from = 1.5 + i * 0.7,
-        k = clamp((under - from) / 0.35, 0, 1);
-      f.x = hen.x + TUCK[i][0] + (PEEP[i][0] - TUCK[i][0]) * k;
+      const from = 1.4 + i * 0.75,
+        q = clamp((under - from) / 0.4, 0, 1),
+        // (out a little too far, and back)
+        k = q + Math.sin(q * Math.PI) * 0.25;
+      [f.x, f.z] = spot(TUCK[i] + (PEEP[i][0] - TUCK[i]) * k, -0.08, turned);
       f.lift = PEEP[i][1] * k;
-      if (k > 0) f.face = i === 0 ? -1 : 1;
+      if (q > 0) f.face = i === 0 ? -1 : 1;
       if (on(from)) sfx.peep();
     });
     // out again: tapped, or left alone for a while
-    if (under > 3.4 && (out || under > 14 || !near(hen, girl, 4))) {
+    if (under > FULL && (out || under > 14 || !near(hen, girl, 4))) {
       under = -1;
       out = false;
-      calm = 4;
+      up = 1.6;
+      chirp = 6;
       hen.lean = 0;
+      hen.hopV = 2;
+      sfx.cluck();
       chicks.forEach((c, i) => {
-        c.to = null;
         c.f.lift = 0;
         c.f.hopV = 2 + i * 0.3;
-        c.f.with = null;
       });
       sfx.peep();
     }
   };
-  hen.onTap = () => {
-    if (under >= 0) return brood();
-    hen.hopV = 2.4;
-    sfx.cluck();
-    up = Math.max(up, 1.5);
-  };
-  hen.act = () => hen.setFrame(up > 0 ? (hen.walking ? 1 : 0) : 3);
+  hen.onTap = brood;
+  hen.act = () => hen.setFrame(up > 0 || under === 0 ? 0 : 3);
   return {
     state: () => ({ found, up: up > 0, under: +under.toFixed(1), chicks: chicks.map(c => [c.f.x, c.f.z]) }),
     step({ dt }) {
       up = Math.max(0, up - dt);
-      calm = Math.max(0, calm - dt);
-      const d = Math.hypot(girl.x - wx, girl.z - wz);
+      const d = Math.hypot(girl.x - wx, girl.z - wz),
+        close = d < 3.2;
+      if (close) found = true;
+      // (with her close by, the stalks before the nest bow down too, so all four are seen)
+      field.showing = close ? hen : null;
       // not yet found: now and then a cluck from the corn, and the stalks over the nest shiver
       if (!found && !S.playing() && (call -= dt) <= 0) {
         call = 7 + Math.random() * 4;
@@ -798,36 +813,13 @@ export function cornHens(S, at, field) {
         }
       }
       if (under >= 0) return stepBrood(dt);
-      // she comes close: the chicks scatter peeping, the hen gets up and clucks at her
-      if (d < 1.7 && calm <= 0 && !S.playing()) {
-        found = true;
-        calm = 7;
-        up = 4;
-        hen.hopV = 2.2;
-        hen.face = girl.x < hen.x ? -1 : 1;
-        sfx.cluck();
-        chicks.forEach((c, i) => {
-          const ax = c.home[0] - girl.x,
-            az = c.home[1] - girl.z,
-            l = Math.hypot(ax, az) || 1;
-          c.to = [c.home[0] + (ax / l) * 1.0 + (i - 1) * 0.3, c.home[1] + (az / l) * 0.6];
-          c.back = 2.4 + i * 0.3;
-          setTimeout(() => sfx.peep(), 120 * i);
-        });
-      }
-      for (const c of chicks) {
-        if (c.back > 0) c.back -= dt;
-        const [tx, tz] = c.to && c.back > 0 ? c.to : c.home,
-          dx = tx - c.f.x,
-          dz = tz - c.f.z,
-          l = Math.hypot(dx, dz);
-        if (l < 0.05) {
-          c.f.walking = false;
-          if (near(c.f, girl, 2)) c.f.face = girl.x < c.f.x ? -1 : 1;
-          continue;
-        }
-        const v = Math.min(l, (c.back > 0 ? 2.4 : 0.8) * dt);
-        c.f.walking = S.move(c.f, (dx / l) * v, (dz / l) * v);
+      let home = true;
+      for (const c of chicks) if (!go(c.f, ...c.home, 1.1, dt)) home = false;
+      // at rest all three bob up one after the other now and then, peeping: here we are
+      if (home && close && !S.playing() && (chirp -= dt) <= 0) {
+        chirp = 5 + Math.random() * 3;
+        chicks.forEach((c, i) => (c.f.hopV = 1.3 + i * 0.35));
+        sfx.peep();
       }
     }
   };

@@ -42,7 +42,20 @@ export const bosGrow = ([x, z]) => [
   BOS_LANDING[0] + (x - BOS_LANDING[0]) * BOS_GROW,
   BOS_LANDING[1] + (z - BOS_LANDING[1]) * BOS_GROW
 ];
-export const BACK = ORIGIN.bos[1] + bosGrow([0, -8.2 * K])[1] - 5 + 16;
+/** the west and north-west pushed further out, so that the clearing in the middle has room to be large (a place in the
+ *  forest's measure, grown already, to where it is now): up to 5 steps west, 3 north. The south shore, the bridge, the
+ *  jetty and everything east of the cave stay */
+const eased = t => ((t = Math.max(0, Math.min(1, t))), t * t * (3 - 2 * t));
+const BOS_NORTH = 3.2;
+export const bosPush = ([x, z]) => {
+  const X = x + ORIGIN.bos[0],
+    Z = z + ORIGIN.bos[1];
+  return [
+    x - 5 * eased((-13 - X) / 12) * eased((-27 - Z) / 8),
+    z - BOS_NORTH * eased((9 - X) / 20) * eased((X + 40) / 12) * eased((-44 - Z) / 6)
+  ];
+};
+export const BACK = ORIGIN.bos[1] + bosGrow([0, -8.2 * K])[1] - BOS_NORTH - 5 + 16;
 /** The worlds: every set of a world exists at once, built at the start (a far set costs nothing while it is out of view).
  *  The first test island is a world of its own; everything else is one world, joined by bridges and doors */
 export const WORLDS = [
@@ -73,13 +86,13 @@ export const WORLDS = [
     'kersthuis',
     'kat',
     'raket',
+    'palm',
     'maan',
     'duikboot',
     'diepzee',
     'verkeer',
     'ziekenhuis',
-    'mri',
-    'taart'
+    'mri'
   ]
 ];
 
@@ -197,7 +210,7 @@ export const BOS_BAYS = [
 export function bosLand() {
   const L = bosLand0();
   for (const k of ['SAND', 'GRASS', 'SAND_E', 'GRASS_E']) L[k] = L[k].map(bosGrow);
-  L.under = L.under.map(P => P.map(bosGrow));
+  L.under = L.under.map(P => P.map(bosGrow).map(bosPush));
   for (const k of ['SAND', 'GRASS', 'SAND_E', 'GRASS_E']) {
     // (the floor's inner outline keeps a little further from the water than the shore's edge)
     const m = k.startsWith('GRASS') ? 0.7 : 0;
@@ -212,7 +225,7 @@ export function bosLand() {
           )
         ) || L[k];
     // (the headlands either side of a cove rounded, as the sea wears them)
-    L[k] = soften(L[k]);
+    L[k] = soften(L[k]).map(bosPush);
   }
   return L;
 }
@@ -274,7 +287,8 @@ export function inset(pts, d) {
 }
 /** how far east the meadow's mountain end lies from where it was before 2026-12-20 (the valley and the farm came in
  *  between): everything at the waterfall and on the mountain, and the castle's island beyond, moved this much east */
-export const WEI_EAST = 30;
+// (six more for a wider farm: field, yard and pasture each on level ground of their own)
+export const WEI_EAST = 36;
 /** the meadow, in its own measure (made at its real size: not spread again). Since 2026-12-20 (Oscar: "wouldnt it make
  *  for a nicer experience when the meadow starts of with the corn field and then we get to a small open patch with a
  *  fence and the mama [ewe] ... then we get to the farmland ... further east the island narrows and we have to go through
@@ -295,51 +309,53 @@ export function weiLand() {
       [9.8, -6.9],
       // (the farm's lobe reaches far north, west and east: room between the buildings, and nothing near the water,
       // Oscar 2026-12-22: "way too close to the island edge")
-      [6.2, -9.2],
-      [4.4, -15.0],
-      [5.8, -21.4],
-      [11.4, -26.0],
-      [19.0, -27.0],
-      [26.0, -26.0],
-      [31.6, -21.0],
-      [34.6, -15.0],
-      [34.4, -8.6],
+      [8.4, -9.4],
+      [8.2, -13.4],
+      [11.2, -17.4],
+      [15.4, -21.4],
+      [21.6, -24.4],
+      [30.6, -24.8],
+      [37.2, -21.2],
+      [40.4, -15.0],
+      [40.4, -8.6],
       // (east of the farm the mountains, shore to shore, with one narrow gorge through them, and beyond it the basin under
       // the tall mountain: docs/islands/wei-east-plan.md)
-      [35.4, -9.6],
-      [39.0, -10.4],
-      [43.0, -11.6],
-      [46.4, -15.6],
-      [50.4, -18.6],
-      [55.0, -19.4],
-      [59.6, -17.6],
-      [62.2, -12.4],
-      [62.8, -5.0],
-      [62.2, 1.6],
-      [60.2, 7.0],
-      [56.0, 9.6],
-      [51.4, 10.2],
-      [48.8, 7.8],
+      [41.4, -9.6],
+      [45.0, -10.4],
+      [49.0, -11.6],
+      [52.4, -15.6],
+      [56.4, -18.6],
+      [61.0, -19.4],
+      [65.6, -17.6],
+      [68.2, -12.4],
+      [68.8, -5.0],
+      [68.2, 1.6],
+      [66.2, 7.0],
+      [62.0, 9.6],
+      [57.4, 10.2],
+      [54.8, 7.8],
       // (a bay under the gorge's south wall: the camera looks up at the mountain from over it)
-      [47.3, 4.0],
-      [43.4, 3.7],
-      [39.4, 5.0],
-      [35.8, 6.0],
+      [53.3, 4.0],
+      [49.4, 3.7],
+      [45.4, 5.0],
+      [41.8, 6.0],
       // (a little cove against the rock's foot, where the gorge's stream runs out into the sea)
-      [34.0, 6.2],
-      [32.9, 5.5],
-      [31.9, 5.4],
-      [31.0, 6.7],
-      [30.6, 9.6],
-      [26.4, 11.6],
-      [22.0, 11.6],
+      [40.0, 6.2],
+      [38.9, 5.5],
+      [37.9, 5.4],
+      [37.0, 6.7],
+      [35.8, 10.0],
+      // (the play lawn's south side two steps further out: room for the bales to jump over before the football)
+      [32.4, 13.0],
+      [27.4, 13.8],
+      [22.8, 12.3],
       [19.5, 11.45], // (where the beach's bridge leaves)
-      [17.0, 11.6],
+      [17.0, 12.2],
       // (the south-west corner a step further out: the balloon stands here beside the trampoline, Oscar 2026-12-22: "make
       // sure you dont overcrowd")
-      [13.6, 12.2],
-      [10.7, 10.5],
-      [9.2, 6.2],
+      [13.4, 13.0],
+      [10.4, 11.2],
+      [9.2, 6.6],
       [6.4, 5.5],
       [3.6, 7.4],
       [0.0, 9.8],
@@ -457,12 +473,38 @@ export const VOYAGE = 50; // how far the island's shore lies from the beach's, o
 // (+26.4: the island a quarter bigger since 2026-12-17, its west shore where it was: Oscar found it cramped)
 ORIGIN.regenboog = [ORIGIN.strand[0] + 15.0 + VOYAGE + 26.4, ORIGIN.strand[1] + 20];
 export function regenboogLand() {
+  // the town: from the balloon wood in the west along the sea behind the houses to the painting corner in the east. Its south
+  // lies inside the walled bay's own land (biscuit-gate.js cove)
+  const SAND = shoreThrough(
+    [
+      [-30.4, 15.0],
+      [-30.0, 9.4],
+      [-27.2, 5.0],
+      [-21.6, 2.6],
+      [-14.0, 1.4],
+      [-6.0, 0.9],
+      [1.2, 1.5],
+      [7.0, 3.1],
+      [12.2, 4.6],
+      [17.4, 5.3],
+      [21.8, 6.6],
+      [23.6, 9.8],
+      [22.2, 13.0],
+      [18.4, 15.6],
+      [16.0, 20.0],
+      [8.0, 22.4],
+      [-6.0, 22.8],
+      [-20.0, 22.4],
+      [-28.4, 20.0]
+    ],
+    601,
+    8,
+    0.08
+  );
   return {
-    SAND: blob(0, 0, 27.0, 19.0, 601, 120, 0.04),
-    GRASS: blob(0, -0.1, 26.2, 18.2, 602, 120, 0.04),
-    POND: blob(9.24, 3.64, 2.5, 1.7, 603, 32, 0.06), // (bigger again, and everything on it further apart: Oscar, "candy island still feels cramped")
-    // (since 2026-12-18 in the walled bay in the south, past the rainbow on its west shore: biscuit-gate.js. Oscar: "thats
-    // also where the jetty should be with the boat but we cant use it cuz of the missing oar")
+    SAND,
+    GRASS: inset(SAND, 0.8),
+    // (in the walled bay in the south, past the rainbow on its west shore: biscuit-gate.js)
     bridge: { x0: -35.3, x1: -31.9, z0: 37.4, z1: 38.6 }
   };
 }
@@ -636,6 +678,8 @@ export function sneeuwLand() {
  *  flying unicorn gets here; set-raket.js). Made at its real size, and inside the sea's reach that the other islands
  *  already ask for, so the waves need no more room */
 ORIGIN.raket = [70, -55];
+/** the palm island: far south, at the west end of the row of sandbanks by the candy island; only by boat (set-palm.js) */
+ORIGIN.palm = [60, 82];
 /** the moon: a room far beside the world, seen from the side (set-maan.js); the rocket goes there and back */
 ORIGIN.maan = [-460, 640];
 
@@ -654,5 +698,4 @@ ORIGIN.verkeer = [-34, 64];
  *  traffic island already ask for */
 ORIGIN.ziekenhuis = [-56, -44];
 /** inside the hospital: the scanner's room far beside the world (set-mri.js), in through the hospital's doors */
-ORIGIN.taart = [-380, 490]; // (inside the candy town's cake: set-taart.js)
 ORIGIN.mri = [-200, 300];

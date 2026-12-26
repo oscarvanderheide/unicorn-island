@@ -109,14 +109,13 @@ export function rolling(r) {
 }
 
 /** the village's fruit: r, how big it is as a ball; its two crates, their middle across and how wide and high, how far
- *  south they stand (the set's measure), and how much goes in one */
+ *  south they stand (the set's measure), how far each is turned (a), and how much goes in one */
 export const RUN = {
   r: 0.115,
   crates: [
-    { x: -5.35, w: 1.2, h: 0.4 },
-    { x: -4.02, w: 1.2, h: 0.4 }
+    { x: -5.35, z: 10.15, a: 0.1, w: 1.2, h: 0.4 },
+    { x: -4.0, z: 10.85, a: -0.24, w: 1.2, h: 0.4 }
   ],
-  crateZ: 10.4,
   full: 8
 };
 /** the three sides of a crate (felt a little higher than drawn, or the fifth would roll out over the low side) */

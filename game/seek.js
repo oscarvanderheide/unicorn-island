@@ -7,7 +7,7 @@
 //              by her house in the village; two bales on the meadow;
 //              giant cupcakes on the candy island; a flower urn, a striped tent and an archery target at the castle).
 //              She was put there out of the picture, so nobody sees her come
-//   clues      now and then the thing rustles and she giggles; when the girl comes near she peeks over the top, more often;
+//   clues      silent while she waits: the cover wobbles, and up close she peeks over the top;
 //              after half a minute unfound a few little hearts drift from the girl the way she is
 //   found      a tap on her or on what she hides behind, or walking right up to it: she jumps up laughing, they hop. Then she
 //              runs off (round things, as she always runs) to the next one, out of the picture if she can, and ducks
@@ -273,7 +273,16 @@ const COVER = {
     top: 0.72,
     draw(g) {
       // what sticks out of it, behind the chest's front
-      piece(g, '#A07C55', P([[55, 112], [61, 112], [51, 20], [45, 20]]));
+      piece(
+        g,
+        '#A07C55',
+        P([
+          [55, 112],
+          [61, 112],
+          [51, 20],
+          [45, 20]
+        ])
+      );
       piece(
         g,
         '#E6B748',
@@ -546,6 +555,8 @@ export function seeker(S, kind, spots) {
     // (the village's kennel: while the dog follows her, a tap sends it in, and a tap while it lies there brings it out, dog.js.
     // Her sister hiding behind it is found first)
     if (D.kennel) S.kennel = f;
+    // (the donkey asks before it kicks one, donkey.js)
+    f.seeking = () => me.mode;
     if (D.roll)
       f.roll = rollable(S, f, [x - ox, z - oz], {
         set: kind,
@@ -792,7 +803,6 @@ export function seeker(S, kind, spots) {
         if (me.clue <= 0) {
           me.clue = 6 + Math.random() * 4;
           c.wob = near ? 0.8 : 0.5;
-          sfx.giggle();
           if (near) me.peek = 1;
         }
         if (me.peek > 0) me.peek = Math.max(0, me.peek - dt * 0.8);

@@ -107,9 +107,10 @@ export default async function (t) {
     };
     await watch('coming', 9);
     await call('kratten', 'tapCrate', 0);
-    await watch('a crate burst', 6);
+    // (it may go after an apple of the burst at once: that counts too)
+    const burst = await watch('a crate burst', 6);
     await t.shot('tmp-shots/garden-dog.png');
-    let got = 0;
+    let got = burst.m.fetch || 0;
     for (let i = 0; i < 6 && !got; i++) {
       const c = await watch('later', 8);
       got = c.m.fetch || 0;
@@ -168,14 +169,14 @@ export default async function (t) {
     }
     ok(
       'in the window boxes',
-      await until("__p.toy('bloemenvrouw').boxes.post === 3 && !__p.toy('bloemenvrouw').flying", 12)
+      await until("__p.toy('bloemenvrouw').boxes.post === 1 && !__p.toy('bloemenvrouw').flying", 12)
     );
     ok(
       'and in no other',
-      JSON.stringify((await lady()).boxes).match(/3/g).length === 1,
+      Object.values((await lady()).boxes).filter(n => n).length === 1,
       JSON.stringify((await lady()).boxes)
     );
-    ok('kept', (await t.ev('__p.gear().tuin.boxes.post.length')) === 3);
+    ok('kept', (await t.ev('Object.values(__p.gear().tuin.boxes.post)[0].length')) === 3);
     await t.sleep(1000);
     await t.shot('tmp-shots/garden-boxes.png');
     // the next one

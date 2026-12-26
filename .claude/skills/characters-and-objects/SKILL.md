@@ -25,6 +25,9 @@ Read `docs/STYLE.md` before you draw: few clean pieces, round and chubby, dot ey
 - **Everything has to be cut out.** What sticks out (arms, a rod, ears) is a `piece()`, not a printed line, or it is missing from the card.
 - Arms are one soft curve, no elbows, and hands do not cover the eyes.
 - Someone lying down lies: crown away from the feet, nose to the sky.
+- **One object is one thing.** Every part visibly joins the next: a wheel on its board, a ribbon that runs on under the lid, a bow with its knot and
+  tails, a pipe that goes into something. No part floats beside or merely touches another. Draw a thing as one card where it does not have to
+  move; where a part moves, show what holds it. Parts of one material get no white edge between them.
 - What she holds goes at her hand, at every step and from every side, not floating beside her.
 - **The size it would really have beside the girls** (1.2 and 1.38 tall). A mud tub as big as a finger needs, and not as big as a tub in a garden is, looks out of place. Find the finger's room elsewhere: let it work anywhere round the thing.
 - **A new trick does not change who somebody was.** Same size, same place, same drawing, unless that was asked for.
@@ -53,6 +56,7 @@ is better than a stupid one.**
 - Two of the same animal each get their own. A flock may stay a flock: never single out one of them.
 - **Without the unicorn too:** what needs her baby has a version for when there is none yet.
 - **It is seen from the area's ordinary picture.** No zoom, no change in the blur, not even after a tap. Make the movement bigger or leave it out.
+- **A tap on the ground beside it walks her there.** Only the drawing answers. A figure's margin is a part of its width, so a huge one sets `reach` small, and a box for one of its parts sets `userData.partOf` to the figure (the giant), or it is a wall of invisible taps.
 - **Nobody moves because she comes near.** She walks round them. They do not come after her either because she picked something up.
 - Everybody can be given something; those answers are shared (`docs/plan/play.md`, "Every gift its own answer") and do not count as their own.
 
@@ -67,4 +71,4 @@ For new characters or a whole island's worth: show the ideas first, let the owne
 
 ## When it is done
 
-Look at it in the place's ordinary shot at 750 × 313, next to her, in front of what is really behind it. Tap it five times. Then update its row in `docs/characters.md`.
+Look at it in the place's ordinary shot at 750 × 313, next to her, in front of what is really behind it. Two or three taps in the same run show its beats. Then update its row in `docs/characters.md`.

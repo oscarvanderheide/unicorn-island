@@ -13,7 +13,7 @@ export default async function (t) {
   for (const name of ['witch','grot','oak','start']) {
     assert(await t.ev(`__p.canReach(${p[name]})`), name);
   }
-  // a few rounds of hide and seek: her sister runs to a bush and hides behind it, she finds her, a tap on the beech again
+  // a few rounds of hide and seek: her sister runs to a pine and hides behind it, she finds her, a tap on the beech again
   await t.ev(`__p.placeAt(${x},${z})`);
   await t.sleep(1500);
   const seen = new Set();
@@ -29,7 +29,7 @@ export default async function (t) {
     seen.add(at);
     await t.sleep(1200);
     await t.shot(`tmp-shots/beech-hid-${round}.png`);
-    await t.ev(`__p.tap('struik${700 + at}')`);
+    await t.ev(`__p.toyDo('verstoppertje','look',${at})`);
     for (let i = 0; i < 40; i++) {
       if (await t.ev("__p.toy('verstoppertje').mode === 'again'")) break;
       await t.sleep(300);
@@ -43,10 +43,10 @@ export default async function (t) {
       for (let i = 0; i < 60 && (await t.ev("__p.toy('verstoppertje').mode")) !== 'seek'; i++) await t.sleep(300);
       const at2 = await t.ev("__p.toy('verstoppertje').at");
       seen.add(at2);
-      await t.ev(`__p.tap('struik${700 + at2}')`);
+      await t.ev(`__p.toyDo('verstoppertje','look',${at2})`);
       for (let i = 0; i < 40 && (await t.ev("__p.toy('verstoppertje').mode")) !== 'again'; i++) await t.sleep(300);
       await t.sleep(2500);
     }
   }
-  console.log('bushes hidden behind:', [...seen].join(','));
+  console.log('pines hidden behind:', [...seen].join(','));
 }

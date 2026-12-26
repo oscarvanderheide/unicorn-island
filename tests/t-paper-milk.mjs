@@ -34,7 +34,9 @@ export default async function (t) {
   await t.sleep(850);
   await t.shot('tmp-shots/drink.png');
   await t.sleep(2600);
-  assert.ok(await wait("__p.toy('fles').drunk === 1 && __p.toy('fles').home"), 'fed calf and returned milk');
+  assert.ok(await wait("__p.toy('fles').drunk === 1 && __p.toy('fles').held"), 'fed calf, and she has the milk still');
+  await t.ev("__p.tap('melkfles')");
+  assert.ok(await wait("__p.toy('fles').home"), 'returned milk');
   for (const [name, x, z] of [
     ['mud', 23, 5],
     ['pen', 14, 5],

@@ -1,4 +1,6 @@
 import { piece, ink, line, E, P, C, S, U } from './cut.js';
+import { come, mine, run, home } from './sister.js';
+import { FLOSS } from './kids.js';
 import { head, leg, hand, hairTop, put, SKIN } from './people2.js';
 const ivory = '#fff0cc',
   melon = '#e76d57',
@@ -61,7 +63,8 @@ const canopy = {
     for (let x = 45; x < 530; x += 24) piece(g, '#e1a863', C(x, 197, x, 259, 10));
     piece(g, '#733f38', C(25, 190, 535, 190, 9));
     // (clear of the dancers' raised hands, which are in front of the counter from where she stands)
-    for (const x of [66, 240, 288, 336]) drink(g, x, 176);
+    // (the glass she drinks from stands at 288, a card of its own)
+    for (const x of [66, 240, 336]) drink(g, x, 176);
     for (let i = 0; i < 11; i++) {
       const x = 16 + i * 48,
         c = i % 2 ? ivory : melon;
@@ -86,12 +89,20 @@ const canopy = {
     }
   }
 };
+/** one glass off the counter, at the canopy's own scale */
+const GLASS_CARD = { w: 44, h: 56, size: (56 * 2.55) / 270, frames: 1, draw: g => drink(g, 20, 48) };
+
 /* ---------- the two dancers ---------- */
 // The same doll as the villagers and the guitarist (people2.js, STYLE.md), at 200 units a step like Anna. Until 2026-12-23 they
 // were drawn at 155, so their lines and paper edge came out thicker than everyone's, with black glasses where the eyes belong
 // (Oscar: "The beach club characters dont fit with the style of our game"). Their sunglasses are now pushed up in her hair
 // and hung in the collar of his shirt.
 // 0 sways back, one foot up, 1 between, 2 sways forward and laughs, 3 sips
+// 6 to 13: they dance for real, one sway to and fro in eight drawings (`DANCE`), when the girls join in: she with both arms up,
+// waving over to the side her hips are not, he pumping his fists; feet stepping, knees giving, their drinks put down
+// Tapped: 4 is her twirl (both arms up, the skirt wide) or his throw (an arm up, the hat gone); 5 is her dizzy (her
+// sunglasses slid down) or him blind under the hat (arms groping)
+const DANCE = 6;
 const PLUM = '#6E5A80',
   GLASS = '#4B3D3D';
 function flowers(g, at, col) {
@@ -140,34 +151,68 @@ function dancer({ skin: [sk, sk2], shirt, shirt2, hair, woman }) {
     w: 230,
     h: 330,
     size: 1.65,
-    frames: 4,
-    does: ['sways back', 'between', 'sways on, laughs', 'sips'],
+    frames: DANCE + 8,
+    // (more drawings than a walk has, and still no walk: paper.js `cyc`)
+    still: true,
+    does: [
+      'sways back',
+      'between',
+      'sways on, laughs',
+      'sips',
+      woman ? 'twirls' : 'throws his hat',
+      woman ? 'dizzy' : 'blind under his hat',
+      ...Array.from({ length: 8 }, (_, i) => 'dances ' + (i + 1))
+    ],
     draw(g, f) {
-      const s = [-1, 0, 1, 0][f],
+      const dance = f >= DANCE,
+        ph = ((f - DANCE + 0.5) / 8) * Math.PI * 2,
+        s = dance ? Math.sin(ph) : [-1, 0, 1, 0, 0, 0][f],
+        // (her arms and head come a little after her hips)
+        late = dance ? Math.sin(ph - 0.7) : s,
+        low = dance ? 5 * Math.abs(s) : 0,
         sip = f === 3,
-        cx = 108,
-        hx = cx + s * 7,
+        twirl = woman && f === 4,
+        dizzy = woman && f === 5,
+        toss = !woman && f === 4,
+        blind = !woman && f === 5,
+        flare = twirl ? 24 : dance ? 7 : 0,
+        at = 108,
+        cx = at - (dance ? s * 5 : 0),
+        hx = cx + s * (dance ? 18 : 7),
         shoe = woman ? '#E6B748' : '#8D6A48',
         shoe2 = woman ? '#CF9C35' : '#7A5A3E',
-        up = d => (d === s ? 13 : 0);
+        up = d => (dance ? Math.max(0, -d * s) * 12 : d === s ? 13 : 0);
       // the legs: the foot on the side she sways to comes off the sand
       const legAt = (d, col, sc) =>
         leg(
           g,
           col,
           sc,
-          [hx + d * 15, 234],
-          [cx + d * 19 + s * 6, 266 - up(d) / 2],
-          [cx + d * 20 + s * 3, 302 - up(d)],
+          [hx + d * 15, 234 + low],
+          [dance ? (hx + at) / 2 + d * (21 + low) : cx + d * 19 + s * 6, 266 + low / 2 - up(d) / 2],
+          [dance ? at + d * 23 : cx + d * 20 + s * 3, 302 - up(d)],
           9
         );
       legAt(-1, sk2, shoe2);
       legAt(1, sk, shoe);
       if (!woman)
-        for (const d of [-1, 1]) piece(g, PLUM, C(hx + d * 14, 226, cx + d * 18 + s * 6, 258 - up(d) / 2, 17, 15), 0.6);
+        for (const d of [-1, 1])
+          piece(
+            g,
+            PLUM,
+            dance
+              ? C(hx + d * 14, 226 + low, (hx + at) / 2 + d * (20 + low), 257 + low / 2 - up(d) / 2, 17, 15)
+              : C(hx + d * 14, 226, cx + d * 18 + s * 6, 258 - up(d) / 2, 17, 15),
+            0.6
+          );
+      // (everything above her legs sinks with her knees)
+      g.save();
+      g.translate(0, low);
       // the far arm, up in the air to the music
-      const wave = [cx - 72, 112 + s * 14];
-      piece(g, sk2, U(C(cx - 24, 158, cx - 60, 156, 9), C(cx - 60, 156, ...wave, 9, 8), E(...wave, 11, 11)));
+      const far = dance ? (woman ? [cx - 64 - late * 6, 134] : [cx - 58, 176 + late * 10]) : [cx - 60, 156];
+      const armTo = woman ? [cx - 74 - late * 14, 70 + late * 20] : [cx - 70, 150 + late * 44],
+        wave = dance ? armTo : twirl ? [cx - 62, 78] : dizzy || blind ? [cx - 82, 180] : [cx - 72, 112 + s * 14];
+      piece(g, sk2, U(C(cx - 24, 158, ...far, 9), C(...far, ...wave, 9, 8), E(...wave, 11, 11)));
       piece(g, shirt2, C(cx - 20, 156, cx - 38, 157, 13, 12.5), 0.6);
       if (woman)
         piece(
@@ -176,11 +221,11 @@ function dancer({ skin: [sk, sk2], shirt, shirt2, hair, woman }) {
           S([
             [hx - 26, 196],
             [hx + 26, 196],
-            [hx + 40, 228],
-            [hx + 52 + s * 5, 258],
-            [hx + s * 3, 268],
-            [hx - 52 + s * 5, 258],
-            [hx - 40, 228]
+            [hx + 40 + flare * 0.7, 228],
+            [hx + 52 + flare + s * 5, 258 - flare],
+            [hx + s * 3, 268 - flare / 3],
+            [hx - 52 - flare + s * 5, 258 - flare],
+            [hx - 40 - flare * 0.7, 228]
           ])
         );
       const body = S(
@@ -238,11 +283,11 @@ function dancer({ skin: [sk, sk2], shirt, shirt2, hair, woman }) {
         );
         shades(g, '#6FA9B8', cx - 6, 163, 0.72, 0.12);
       }
-      head(g, cx + 5 + s * 4, 94 + Math.abs(s) * 2, s * 0.09, {
+      head(g, cx + 5 + (dance ? -late * 5 : s * 4), 94 + Math.abs(s) * 2, dance ? -late * 0.13 : s * 0.09, {
         skin: [sk, sk2],
         ear: true,
-        eyes: sip ? 'shut' : f === 2 ? 'glad' : 'open',
-        mouth: sip ? 'oh' : f === 2 ? 'laugh' : 'smile',
+        eyes: sip || dizzy ? 'shut' : f === 2 || twirl || dance ? 'glad' : 'open',
+        mouth: sip || dizzy || toss || blind ? 'oh' : f === 2 || twirl || dance ? 'laugh' : 'smile',
         back: (_, r) => {
           if (woman) piece(g, hair, U(E(-30, -r + 4, 21, 19), E(-7, -3, r + 1, r - 1)));
           else piece(g, hair, E(-7, -2, r, r - 3));
@@ -251,43 +296,332 @@ function dancer({ skin: [sk, sk2], shirt, shirt2, hair, woman }) {
           hairTop(g, hair, r);
           if (woman) {
             piece(g, '#E6B748', E(-28, 22, 4.5, 4.5), 0.4);
-            shades(g, '#E88A76', 11, -r + 11, 1, 0.12);
-          } else strawHat(g);
+            if (dizzy) shades(g, '#E88A76', 8, 9, 1.1, 0.3);
+            else shades(g, '#E88A76', 11, -r + 11, 1, 0.12);
+          } else if (f < 4 || dance) strawHat(g);
         }
       });
-      // the near arm, with the drink
-      const h = sip ? [cx + 50, 172] : [cx + 72, 186 - s * 4],
-        elbow = sip ? [cx + 50, 204] : [cx + 44, 206];
-      put(g, h[0] + 3, h[1] - 2, 1.15, 0, () => drink(g, 0, 0));
+      // the near arm, with the drink (put down while the other thing goes on)
+      const free = f > 3,
+        h = dance ? (woman ? [cx + 82 - late * 14, 70 - late * 20] : [cx + 72, 150 - late * 44]) : sip ? [cx + 50, 172] : twirl || toss ? [cx + 66, 80] : free ? [cx + 82, 176] : [cx + 72, 186 - s * 4],
+        elbow = dance ? (woman ? [cx + 70 - late * 6, 134] : [cx + 60, 178 - late * 10]) : sip ? [cx + 50, 204] : twirl || toss ? [cx + 56, 140] : free ? [cx + 50, 184] : [cx + 44, 206];
+      if (!free) put(g, h[0] + 3, h[1] - 2, 1.15, 0, () => drink(g, 0, 0));
       piece(g, sk, U(C(cx + 25, 162, ...elbow, 9), C(...elbow, ...h, 9, 8)), 0.8);
       hand(g, sk, h, 10);
-      piece(g, shirt, C(cx + 22, 158, cx + 33, 177, 13.5, 13), 0.6);
+      piece(g, shirt, C(cx + 22, 158, ...(dance ? [cx + 38, 157 + (woman ? -4 : 8)] : [cx + 33, 177]), 13.5, 13), 0.6);
+      g.restore();
     }
   };
 }
+/** his hat by itself, for when it leaves his head */
+const HAT = { w: 112, h: 48, size: (48 * 1.65) / 330, frames: 1, draw: g => put(g, 53, 65, 1, 0, () => strawHat(g)) };
 export const DANCERS = {
   salsa: dancer({ skin: ['#AE7653', '#94603F'], shirt: '#8CCFC2', shirt2: '#74B9AC', hair: '#4B3D3D', woman: true }),
   rumba: dancer({ skin: SKIN.sun, shirt: '#E88A76', shirt2: '#D17463', hair: '#7A4B32', woman: false })
 };
-/** the bar and the two who dance before it. One music: `guitar` (the guitarist beside it, folk.js) plays, and they dance to
- *  her; a tap on a dancer or on the bar asks her for her song */
+/** the bar and the two who dance before it. A tap on the guitarist: the girls join in (`joinIn`). One music: `guitar` (the guitarist beside it, folk.js) plays, and they dance to
+ *  her. A tap on her: she twirls faster and faster and stands dizzy, stars round her head. A tap on him: he throws his
+ *  hat up, it comes down over his eyes and he gropes about till it is back. A tap on the bar or the glass: she walks up, takes the glass, drinks it
+ *  up in two gulps and puts it back */
 export function beachClub(S, guitar) {
   const music = () => guitar.state().playing;
-  const play = () => guitar.f.onTap();
+  // Joining the party. A tap on the guitarist: the girl walks onto the plank floor and flosses, her sister comes running and flosses
+  // beside her, the two of the bar put their drinks down and really dance, her unicorn hops along on the beat. It is no toy that
+  // holds her: whatever takes her away (a tap on the sand, the stick, a drink) ends it, and every tap means what it always does.
+  // The guitarist again: faster, faster still, then one big cheer and back to the first speed. Everybody keeps to the song's beat.
+  // (To sit and listen: the towel beside her, set-strand.js)
+  const SONG = 'oldmac',
+    BEATS = 32,
+    BEAT = 0.36,
+    PACE = [1.08, 1.34, 1.62],
+    HERS = [-0.52, -4.3],
+    SISTER = [0.42, -4.3],
+    UNI = [2.35, -4.35];
+  const partyOwner = { party: true };
+  let party = null,
+    parties = 0;
+  const strum = from => guitar.gig(SONG, 'guitar', PACE[party.pace], from);
+  const joinIn = () => {
+    const { girl, sfx } = S;
+    if (S.playing()) return;
+    if (party) {
+      party.pace = (party.pace + 1) % PACE.length;
+      guitar.f.hopV = 2;
+      if (!party.pace) {
+        sfx.chime();
+        for (const x of [-1.6, 0, 1.6]) {
+          const [wx, wz] = S.at([x, -4.4]);
+          S.confetti(wx, (girl.y || 0) + 1.7, wz, ['#f8c64e', '#e76d57', '#4ba79c', '#fff0cc'], 14, undefined, 2.4);
+        }
+      }
+      strum(party.beat * BEAT);
+      return;
+    }
+    if (music()) return;
+    guitar.f.hopV = 2;
+    S.walkThen(
+      ...S.at(HERS),
+      () => {
+        if (S.playing() || party) return;
+        if (S.riding()) {
+          // (off her unicorn: starting a toy sets her down beside it)
+          S.play({ step() {} });
+          S.stopPlay();
+        }
+        // (dancing takes two free hands: an ice is eaten up, anything else put down)
+        S.hands.take(partyOwner, () => {});
+        S.hands.free(partyOwner);
+        girl.poseName = null;
+        parties++;
+        party = { beat: 0, pace: 0, at: [girl.x, girl.z], uni: false };
+        party.sister = come(S, partyOwner, S.at([4.6, -3.4]), { far: 7 });
+        strum(0);
+      },
+      0.35
+    );
+  };
+  const partyOver = () => {
+    const { girl, uni } = S,
+      z = party.sister;
+    if (girl.poseName === 'floss') girl.flossT = Math.min(girl.flossT, 0.01);
+    girl.toMusic = false;
+    if (z) {
+      z.toMusic = false;
+      if (mine(S, partyOwner)) {
+        z.flossT = 0;
+        home(S, partyOwner, 1);
+      }
+    }
+    if (party.uni && uni) {
+      uni.busy = false;
+      uni.lean = 0;
+      uni.walking = false;
+    }
+    party = null;
+    guitar.gig('bow');
+  };
+  /** flossing on the beat: one swing to and fro is two beats (kids.js draws it, paper.js shows it) */
+  const flossOn = f => {
+    f.toMusic = true;
+    f.flossT = 0.4;
+    if (f.poseName === 'floss') f.flossClock = ((party.beat / 2) % 1) * (FLOSS / 12) + 1e-4;
+  };
+  const partyStep = dt => {
+    const { girl, uni } = S;
+    // (she is off, or something else has her now)
+    if (
+      S.playing() ||
+      girl.walking ||
+      S.riding() ||
+      girl.swimming ||
+      (girl.poseName && girl.poseName !== 'floss') ||
+      Math.hypot(girl.x - party.at[0], girl.z - party.at[1]) > 0.12
+    )
+      return partyOver();
+    const was = Math.floor(party.beat);
+    party.beat += (dt * PACE[party.pace]) / BEAT;
+    const n = Math.floor(party.beat);
+    if (party.beat >= BEATS) {
+      party.beat -= BEATS;
+      strum(0);
+    }
+    flossOn(girl);
+    const z = party.sister;
+    if (z && mine(S, partyOwner)) {
+      if (z.poseName === 'floss' || run(z, ...S.at(SISTER), dt, 3)) flossOn(z);
+    }
+    // her unicorn, if it is with her: out from between the dancers to the edge of the floor, and there it hops on the beat
+    if (uni && !uni.away && !uni.swimming && uni.g.visible && (party.uni || !uni.busy)) {
+      party.uni = uni.busy = true;
+      const [ux, uz] = S.at(UNI),
+        dx = ux - uni.x,
+        dz = uz - uni.z,
+        d = Math.hypot(dx, dz);
+      if (d > 0.1) {
+        const st = Math.min(d, 2.6 * dt);
+        if (!S.move(uni, (dx / d) * st, (dz / d) * st)) {
+          uni.x += (dx / d) * st;
+          uni.z += (dz / d) * st;
+        }
+        uni.walking = true;
+        uni.face = Math.sign(dx) || uni.face;
+      } else {
+        uni.walking = false;
+        uni.lean = Math.sin(party.beat * Math.PI) * 0.1;
+        if (n !== was) {
+          if (n % 2 === 0) uni.hopV = 2.1;
+          if (n % 8 === 0) uni.face = -uni.face;
+        }
+      }
+    }
+    if (n !== was) for (const [i, f] of pair.entries()) if (acts[i] === null && n % 4 === i * 2) f.hopV = 1.7;
+  };
+  guitar.f.onTap = joinIn;
   function place(name, spec, x, z) {
     const f = S.figure(name, spec);
     [f.x, f.z] = S.at([x, z]);
     f.face = x > 0 ? -1 : 1;
     f.thing = true;
-    f.onTap = play;
     return f;
   }
-  place('strandbar', canopy, 0, -6.8);
+  const bar = place('strandbar', canopy, 0, -6.8);
+  const { girl, sfx } = S,
+    glass = place('strandglas', GLASS_CARD, 0.1, -6.68),
+    // its place between the other glasses, on the counter as that is drawn: the sand the bar stands on lies lower than 0, and the bar
+    // turns a little after the camera, so never a height or a place typed by hand
+    rest = () => {
+      bar.g.updateMatrixWorld(true);
+      return bar.point([290, 180], 0.06).toArray();
+    };
+  const put = ([x, y, z]) => {
+    glass.x = x;
+    glass.z = z;
+    glass.floatY = glass.y = y;
+  };
+  put(rest());
+  // (the way round the others on the counter are drawn)
+  glass.face = 1;
+  glass.with = bar;
+  let held = rest(); // (where her hands had it last: from there it goes back)
+  const ease = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
+  let sip = -1,
+    drinks = 0;
+  const drinking = {
+    cinema: false,
+    look: S.at([0, -5.6]),
+    step(dt) {
+      const was = sip,
+        hit = t => was < t && sip >= t;
+      sip += dt;
+      girl.walking = false;
+      girl.view = 'side';
+      girl.face = 1;
+      girl.poseName = sip < 2.3 ? 'hold' : null;
+      const h = S.hand(),
+        hand = sip < 2.3 ? (held = [h.x + 0.05, h.y - 0.22, h.z + 0.05]) : held,
+        there = rest(),
+        // (over to her, and back onto the counter)
+        k = sip < 1.5 ? ease((sip - 0.15) / 0.55) : 1 - ease((sip - 2.3) / 0.5),
+        // (up to her mouth, twice)
+        up = sip > 0.95 && sip < 2.15 ? Math.max(0, Math.sin(((sip - 0.95) / 0.6) * Math.PI)) : 0;
+      put(there.map((v, i) => v + (hand[i] - v) * k));
+      // (a little arc on the way over, and up to her mouth)
+      glass.floatY = glass.y += Math.sin(k * Math.PI) * 0.25 + up * 0.14;
+      if (hit(0.15)) sfx.hop();
+      if (hit(1.2)) sfx.gulp();
+      if (hit(1.75)) sfx.gulp();
+      if (hit(2.3)) {
+        sfx.chime();
+        S.confetti(girl.x, 1.1, girl.z, ['#ffe36e', '#fff7c4', '#f19339'], 14, undefined, 1.8);
+        girl.hopV = 2.2;
+      }
+      if (sip > 2.9) {
+        sip = -1;
+        put(there);
+        girl.poseName = null;
+        S.stopPlay();
+      }
+    }
+  };
+  const order = () => {
+    if (S.playing()) return;
+    const [wx, wz] = S.at([-0.3, -6.05]);
+    S.walkThen(
+      wx,
+      wz,
+      () => {
+        if (S.playing()) return;
+        drinks++;
+        sip = 0;
+        S.play(drinking);
+      },
+      0.25
+    );
+  };
+  bar.onTap = glass.onTap = order;
   for (let i = -2; i <= 2; i++) S.solid({ x: i, z: -6.8, r: 0.55, of: ['strandbar'] });
   const pair = [place('salsa', DANCERS.salsa, -1.24, -5.27), place('rumba', DANCERS.rumba, 1.24, -5.27)];
+  const hat = S.figure('rumba-hoed', HAT);
+  hat.thing = true;
+  hat.g.visible = false;
+  const acts = [null, null]; // (per dancer: seconds into their own thing, or null)
   pair.forEach((f, i) => {
     S.solid({ x: i ? 1.24 : -1.24, z: -5.27, r: 0.31, of: [f.name] });
-    f.act = tick => f.setFrame((Math.floor(tick / (music() ? 3 : 6)) + i) % 4);
+    let frame = 0;
+    f.act = tick => {
+      const t = acts[i];
+      if (t === null && party) frame = DANCE + (Math.floor((party.beat / 2) * 8) % 8);
+      else if (t === null) frame = (Math.floor(tick / (music() ? 3 : 6)) + i) % 4;
+      else if (i === 0) frame = t < 1.9 ? 4 : t < 3.6 ? 5 : 2;
+      else frame = t < 1.35 ? 4 : t < 3.3 ? 5 : 2;
+      f.setFrame(frame);
+    };
+    const facing = f.face;
+    f.onTap = () => {
+      if (acts[i] !== null) return;
+      acts[i] = 0;
+      f.hopV = 2.4;
+      if (i === 0) sfx.whirr();
+      else sfx.boing();
+    };
+    f.turn = k => (f.face = facing * k);
   });
-  return { step() {}, state: () => ({ music: music() }) };
+  // (where his hat sits, lies over his eyes, and how high it flies: places on his card)
+  const ON = [113, 78],
+    OVER = [115, 108];
+  const step = ({ dt }) => {
+    const [her, him] = pair;
+    if (sip < 0) put(rest());
+    if (party) partyStep(dt);
+    if (acts[0] !== null) {
+      const was = acts[0],
+        hit = m => was < m && acts[0] >= m;
+      const t = (acts[0] += dt);
+      // the twirl: the card turns round and round, faster and faster
+      her.turn(t < 1.9 ? Math.cos(t * t * 5) : 1);
+      her.lean = t > 1.9 && t < 3.6 ? Math.sin((t - 1.9) * 6) * 0.22 * (1 - (t - 1.9) / 2) : 0;
+      if (t > 1.9 && t < 3.6 && Math.floor(t / 0.16) !== Math.floor(was / 0.16)) {
+        const p = her.point([113, 46]);
+        S.confetti(p.x + Math.cos(t * 7) * 0.32, p.y + Math.sin(t * 7) * 0.08, her.z + 0.06, ['#ffe36e', '#fff7c4'], 1, S.starGeo, 0.25);
+      }
+      if (hit(1.9)) sfx.boing();
+      if (hit(3.6)) sfx.giggle();
+      if (t > 4.3) {
+        acts[0] = null;
+        her.turn(1);
+        her.lean = 0;
+      }
+    }
+    if (acts[1] !== null) {
+      const was = acts[1],
+        hit = m => was < m && acts[1] >= m;
+      const t = (acts[1] += dt);
+      const a = him.point(ON),
+        b = him.point(OVER),
+        k = Math.min(1, t / 1.35),
+        back = Math.max(0, Math.min(1, (t - 3.0) / 0.3));
+      // (up, spinning, and down over his eyes; at the end he pushes it back up)
+      hat.g.visible = t < 3.3;
+      hat.x = a.x + (b.x - a.x) * k * (1 - back);
+      hat.z = him.z + 0.04;
+      hat.floatY = hat.y = a.y + (b.y - a.y) * k * (1 - back) + Math.sin(k * Math.PI) * 1.1 - 0.06;
+      hat.face = him.face;
+      hat.lean = t < 1.35 ? k * Math.PI * 4 : Math.sin(t * 7) * 0.08 * (1 - back);
+      him.lean = t > 1.35 && t < 3.0 ? Math.sin((t - 1.35) * 5) * 0.16 : 0;
+      if (hit(1.35)) sfx.pop();
+      if (hit(3.3)) {
+        sfx.hoho();
+        him.hopV = 2;
+      }
+      if (t > 3.9) {
+        acts[1] = null;
+        hat.g.visible = false;
+        him.lean = 0;
+      }
+    }
+  };
+  return {
+    step,
+    state: () => ({ party: party && { beat: party.beat, pace: party.pace, sister: party.sister?.poseName }, parties, music: music(), drinks, sip, acts: [...acts] })
+  };
 }

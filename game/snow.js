@@ -110,11 +110,7 @@ export function jingle(S, n = 6) {
   const F = [1568, 1760, 2093, 2349, 1976];
   for (let i = 0; i < n; i++) setTimeout(() => S.sfx.note(F[(i * 3 + n) % F.length]), i * 70);
 }
-/** Santa's ho ho ho: three low hoots */
-const hoho = S => {
-  S.sfx.hoot();
-  setTimeout(() => S.sfx.hoot(), 420);
-};
+const hoho = S => S.sfx.hoho();
 
 /* ---------------- textures of the island's own ---------------- */
 const canvasTex = (w, h, draw, rx = 1, ry = 1) => {
@@ -239,6 +235,7 @@ export function fir(S, x, y, z, s = 1, seed = 1) {
   });
   const [wx, wz] = S.at([x, z]),
     puff = () => {
+      if (S.audible(wx, wz)) S.sfx.snowfall();
       S.confetti(wx, y + top * 0.8, wz, PUFF, 14, undefined, 1.2, true);
       S.confetti(wx, y + top * 0.5, wz + 0.3, PUFF, 8, undefined, 1.4);
     },
@@ -247,7 +244,6 @@ export function fir(S, x, y, z, s = 1, seed = 1) {
     own = t.sway.children[0].userData.tap,
     hit = () => {
       t.wob = 1;
-      S.sfx.rustle();
     };
   tapOr(S, t.g, h => own(h), null, { at: () => [wx, y + top * 0.55, wz], r: 0.75 * s, hit });
   // every new wobble, however it was started (not the wind's), shakes the snow off it
@@ -1014,7 +1010,7 @@ export function snowballs(S, x, y, z, targets, extent) {
         girl.face = -1;
         girl.view = 'side';
         S.confetti(wx + 0.5, y + 0.2, wz + 0.5, PUFF, 6, undefined, 1.2);
-        sfx.rustle();
+        sfx.pack();
       },
       1.2
     );
@@ -1188,7 +1184,7 @@ export function snowballs(S, x, y, z, targets, extent) {
         sis.hitHer++;
         girl.hopV = 2.8;
         S.confetti(q.x, q.y, q.z, PUFF, 14, undefined, 2.4);
-        sfx.rustle();
+        sfx.snowhit();
         sfx.giggle();
       } else if ((ground !== null && q.y <= ground + 0.08) || q.y < -1.2 || q.t > 4) {
         sis.fly = null;
@@ -1299,7 +1295,7 @@ export function snowballs(S, x, y, z, targets, extent) {
   const splats = [];
   const splat = (px, py, pz) => {
     S.confetti(px, py + 0.1, pz, PUFF, 12, undefined, 2.2);
-    sfx.rustle();
+    sfx.snowhit();
     const h = S.heightAt(px, pz);
     if (h === null || Math.abs(h - py) > 0.3) return;
     const m = new THREE.Mesh(new THREE.CircleGeometry(0.22, 10), paper('#ffffff'));
@@ -1409,7 +1405,7 @@ export function snowballs(S, x, y, z, targets, extent) {
           hits++;
           hit.hit(q.y);
           S.confetti(q.x, q.y, q.z, PUFF, 14, undefined, 2.4);
-          sfx.rustle();
+          sfx.snowhit();
           continue;
         }
         if ((ground !== null && q.y <= ground + 0.08) || q.y < -1.2 || q.t > 4) {
@@ -1743,8 +1739,7 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
       p.flaps++;
       onSearch(f, kind === 'chick');
       f.hopV = 2.4;
-      sfx.peep();
-      setTimeout(() => sfx.peep(), 140);
+      kind === 'chick' ? sfx.penguinChick() : sfx.penguin();
       S.confetti(f.x, (f.y || 0) + 0.5, f.z, PUFF, 6, undefined, 1.4);
     };
     return p;
@@ -1756,6 +1751,11 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     make('pinguin4', CARDS5.pinguin, 'mother'),
     make('pinguinkuiken', CARDS5.pinguinkuiken, 'chick')
   ];
+  // (for the man who hides among them, watcher.js: who is outdoors and on the snow, and the ground they wander on)
+  S.shared.penguins = {
+    flock: () => flock.filter(p => !p.inside && !p.joke && p.f.g.visible && ['wait', 'walk'].includes(p.mode)).map(p => p.f),
+    area: [...at([area[0], area[1]]), ...at([area[2], area[3]])]
+  };
   const mother = flock[3],
     chick = flock[4],
     // (a hand's breadth further out than the doorway: right in it they stood inside the wall, and never got away)
@@ -1804,12 +1804,12 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     p.slides++;
     p.f.walking = false;
     p.f.face = vx >= 0 ? 1 : -1;
-    S.sfx.swish(2);
+    if (S.audible(p.f.x, p.f.z)) S.sfx.slide();
   };
   /** how much somebody at x, z would stand in front of or behind the others (0: not at all) */
   const crowd = (f, x, z) => {
     let n = 0;
-    for (const o of [...flock.map(q => q.f), S.girl, S.uni]) {
+    for (const o of [...flock.map(q => q.f), S.girl, S.uni, S.shared.mingler]) {
       if (!o || o === f || !o.g.visible || o.away || (o === chick.f && f === mother.f)) continue;
       const dx = Math.abs(o.x - x) / 0.62,
         dz = Math.abs(o.z - z) / 0.42;
@@ -1915,7 +1915,7 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     // (straight out of the doorway first: at a slant it stood against the igloo's wall)
     mother.goal = [dx0 + (Math.random() - 0.5) * 0.3, dz0 + 1.1 + Math.random() * 0.4];
     mother.f.hopV = 1.6;
-    sfx.peep();
+    if (S.audible(dx0, dz0)) sfx.penguin();
   };
   const stepFamily = dt => {
     // (one of them busy with something of its own: the other minds itself, and nobody goes indoors)
@@ -1984,7 +1984,7 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
             p.mode = 'duck';
             p.t = 0;
             p.ducks++;
-            S.sfx.peep();
+            p === chick ? sfx.penguinChick() : sfx.penguin();
             return true;
           },
           hit: () => {

@@ -732,17 +732,17 @@ export default {
       } else if (how === 'om') {
         king.hopV = 2;
         king.face = -king.face;
-        sfx.snore();
+        sfx.kingSnore();
         sfx.thud();
       } else if (how === 'fluit') {
-        sfx.snore();
+        sfx.kingSnore();
         sfx.whistle(0.9);
       } else if (how === 'hap') {
         king.hopV = 0.9;
         sfx.munch();
       } else {
         king.hopV = 0.9;
-        sfx.snore();
+        sfx.kingSnore();
       }
     };
     let nap2 = 0;
@@ -927,7 +927,7 @@ export default {
         g,
         () => {
           q.sw = 1;
-          sfx.click();
+          sfx.woodTap();
         },
         'schilderij' + i
       );
@@ -1482,7 +1482,7 @@ export default {
         if (breath > 4.6 && S.where() === 'kasteelzaal') {
           breath = 0;
           king.hopV = 0.6;
-          sfx.snore();
+          if (S.audible(king.x, king.z)) sfx.snore();
           S.confetti(king.x - 0.1 * king.face, 2.1, king.z, ['#bfd6ee'], 1, S.starGeo, 0.4);
         }
         return;
@@ -1496,7 +1496,7 @@ export default {
         // (awake! he blinks about him; and down goes his head again)
         if (napT < 1.9 && !(napT > 0.8 && napT < 1.0)) kingFrame = 0;
         if (napT > 1.9 && napT - dt <= 1.9) {
-          sfx.snore();
+          sfx.kingSnore();
           king.hopV = 0.7;
         }
       } else if (nap === 'hoogte') king.lean += Math.sin(napT * 16) * 0.06 * fade;
@@ -2167,7 +2167,7 @@ export default {
         wheel,
         () => {
           if (awake() || unfolding >= 0) {
-            sfx.click();
+            sfx.ratchet();
             return;
           }
           chLow = !chLow;

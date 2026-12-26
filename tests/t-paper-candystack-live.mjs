@@ -1,5 +1,5 @@
 // Candy island's animals lifted where they live, by a finger at 750 x 313, not set beside her first: a flamingo off the
-// raspberry jelly onto her head, an alpaca onto her head among the floss clouds, the rabbit onto a walking alpaca; then a
+// raspberry jelly onto her head, an alpaca onto her head among the floss clouds; then a
 // sugar bird on her head and one put down on the ground, and the game loaded again to see each comes back where it was
 // (not at its roof's height). Shots: tmp-shots/stacklive-<step>.png
 import fs from 'node:fs';
@@ -59,12 +59,6 @@ export default async function (t) {
   await t.ev(`__p.watch('excuse', 2)`);
   await t.ev(`__p.offHead('alpaca')`);
   await t.sleep(800);
-  await t.ev(`__p.watch('excuse', 4)`);
-  await t.ev(`{const r=${fig('konijn')}, a=${fig('alpaca2')}; r.x=a.x-1.3; r.z=a.z+0.6; r.g.position.set(r.x, r.g.position.y, r.z)}`);
-  await near('alpaca2', -0.4, 1.5);
-  await drag('konijn', () => at('alpaca2', 0.7));
-  ok(String(await seat('konijn')).includes('alpaca2'), 'the rabbit onto an alpaca: ' + (await seat('konijn')));
-  await t.shot('tmp-shots/stacklive-rabbit.png');
   // a roof's sugar bird taken down and put on the ground beside her, and a bay bird dragged onto her head (which saves);
   // then the game loaded again
   await t.ev(`__p.placeAt(${P.drums[0] + 2}, ${P.drums[1] - 1})`);

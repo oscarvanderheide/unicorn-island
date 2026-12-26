@@ -107,14 +107,32 @@ export function voyage(S, ferry, over = null) {
   const gold = paper('#f2c65c'),
     red = paper('#e8505b'),
     white = paper('#fbf5ea');
+  // in steps from the beach's mooring: out east, round the lagoon to the south, and the last ones in a row going east, on
+  // the line to where the island comes up (`over`). So the film after the seventh goes straight on, nothing turns round
+  const WAY = [
+      [6.2, 5],
+      [9.6, 15.5],
+      [9.7, 27],
+      [7.4, 38.5],
+      [7.8, 49.5]
+    ],
+    LAST = [
+      [-27, -0.8],
+      [-18, 0]
+    ],
+    ringAt = i =>
+      i < WAY.length || !over
+        ? { x: A.x + (WAY[i] || WAY[4])[0], z: A.z + (WAY[i] || WAY[4])[1] }
+        : { x: over.x + LAST[i - WAY.length][0], z: over.z + LAST[i - WAY.length][1] };
   const rings = [0, 1, 2, 3, 4, 5, 6].map(i => {
-    const k = 0.12 + i * 0.115,
-      p = along(k, Math.sin(i * 1.25) * 4.5),
+    const p = ringAt(i),
       g = new THREE.Group();
     g.position.set(p.x, WATER_Y + 0.15, p.z);
     S.world(g);
-    const q = along(Math.min(1, k + 0.02), Math.sin(i * 1.25 + 0.3) * 4.5);
-    g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); // it faces the way, so the boat goes through
+    // it faces the way, so the boat goes through; but never quite edge-on to the camera, which looks north
+    const a = i ? ringAt(i - 1) : A,
+      b = i < 6 ? ringAt(i + 1) : { x: p.x + 1, z: p.z };
+    g.rotation.y = Math.min(0.9, Math.atan2(b.x - a.x, b.z - a.z));
     const parts = [];
     // folded card (Oscar, 2026-12-01: "just do it all": nothing smooth and round): eight thick pieces of card, red and
     // white, standing as an eight-sided ring with a flat side down on the water
@@ -168,7 +186,8 @@ export function voyage(S, ferry, over = null) {
   };
 
   /* ---------------- the whale: a big paper card (cards3.js), rising out of the water ---------------- */
-  const wp = along(0.5, -8.5),
+  // (east of the fourth ring)
+  const wp = { x: A.x + 17, z: A.z + 36 },
     whale = S.figure('walvis', CARDS3.walvis);
   whale.thing = true;
   whale.x = wp.x;
@@ -214,7 +233,7 @@ export function voyage(S, ferry, over = null) {
   turtle.thing = true;
   let stroke = 0;
   turtle.act = () => turtle.setFrame(stroke);
-  const tc = along(0.88, 7.5);
+  const tc = { x: A.x + 18, z: A.z + 49 };
   let ta = 0;
   // A tap: she dives, and only bubbles show where she goes; up she comes beside the boat with a breath of air, and swims along
   // with it a while, longer with every tap. Then down again, and back to her round. (No boat out: up again further on.)
@@ -386,7 +405,7 @@ export function voyage(S, ferry, over = null) {
       rowT = rows ? rowT + dt : 0;
       for (const [i, r] of rings.entries()) {
         // The return trip is free sailing. The hoops come back at the beach.
-        const wants = rows && rowT > 0.7 + i * 0.45 && !(fs.lies === 'regenboog' && S.gear.parrotOar === 'back'),
+        const wants = rows && !!S.gear.oars && rowT > 0.7 + i * 0.45 && !(fs.lies === 'regenboog' && S.gear.parrotOar === 'back'),
           was = r.up;
         r.up = Math.max(0, Math.min(1, r.up + (wants ? dt / 0.9 : -dt / 0.7)));
         r.g.visible = r.up > 0;

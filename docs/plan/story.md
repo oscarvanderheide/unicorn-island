@@ -124,8 +124,8 @@ a second agent's ideas were turned down. What was decided, and what was built th
   it to bed (the sky button works too); in the dark the egg glows, knocks and cracks, and the baby is there (`hatch.js`).
   **How it hatches** (2026-12-24): one set of drawings,
   `hatchegg.js` (sheet: `hatching.html`), for the nest and, shorter, for the dream. A crack runs on through the shell with each
-  knock, a bit falls out, an eye looks out, a horn comes through the top, she stands up with the top of the shell for a hat,
-  shakes it off and jumps out; no flash, no burst of confetti. The shell stays in the nest. Then the hug, **in turns**: the
+  knock, two bits fall out, her face looks out (her own two eyes), a horn comes through the top, she stands up with the top of the shell for a hat,
+  shakes it off, crouches in the shell and leaps out of it (`leap` in `hatchegg.js`: up between the shell's back and front, over the edge, a soft landing, then her card turns side on); no flash, no burst of confetti. The shell folds away: the nest is empty. Then the hug, **in turns**: the
   baby trots to the girl, who goes down on her knees with her arm round its neck while it leans into her, and then to her
   sister; who is not hugging waits with her hands together.
 - **The look up**: then the camera looks out east with them, low, at the stars and the castle far off with a warm
@@ -240,8 +240,8 @@ stones east began in the trees. Now (`crossing.js`, `set-bos.js`):
   treehouse, a little house (the village).
 - **Hide and seek** (in place of grey bushes): a tap on the beech
   and she turns her back, leans on the trunk and counts ten notes, the camera close on her, while her sister runs in and
-  crouches behind one of the four bushes round the clearing. Near the right bush it rustles and the top of her head peeks
-  over. A tap on a bush: she walks over and looks; the wrong one, a little bird flutters out and her sister giggles and
+  crouches behind one of four pines round the clearing. Near the right pine it rustles and she leans out beside it.
+  A tap on a pine: she walks over and looks; the wrong one, a little bird flutters out and her sister giggles and
   peeks; the right one, her sister jumps up laughing (a coin the first time). She waits by the beech for another round, and
   runs home when the girl walks off. Test: `t-paper-story.mjs` `ONLY=crossing`.
 
@@ -643,12 +643,14 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
    there from the moment the sun hangs on its thread, and goes down the water slide with the girl and the unicorn.
 2. **Lighthouse** (`lighthouse.js`; new order 2026-12-23). The star is not seen before the climb, or the lighthouse has no purpose.
    Up there the girls think what to do, and then of a boat; no bubble with mama; the way down is clear; the camera does not show the boat yet; the rings come only when she enters the boat. (Entering at the foot and coming out at the top without showing the inside stays.)
-   - **Before the climb** nothing on the sea gives the star away (`seastar.js`: `vis` is 0 while `gear.star` is `sent`), and there
+   - **Before the climb** nothing on the sea gives the star away (`seastar.js`: `vis` is 0 until they stand up there), and there
      are no rings.
    - **Up:** one slow turn of the camera round the tower, past windows that light up one by one, while evening falls. It ends
-     looking east over the open sea and does not turn again up there: the star lies out there, away from the boat's jetty.
-   - **The star:** she turns the big lamp with her finger. Where the light falls on the star it comes up out of the waves and
-     shines. After 14 s without finding it a faint gleam comes and goes there. The camera goes out to it and back.
+     looking south-east over the open sea, the tower at the right edge so there is much water to search, and does not turn again up there: the star lies out there, away from the boat's jetty.
+   - **The star:** she turns the big lamp with her finger. Only one small tip of the star sticks out of the far waves, with a
+     faint light of its own. The light passing by makes it glint; resting on it (3.4 s) makes it slowly come up, and it sinks back when
+     the light leaves. It never grows, jumps or flashes. After 15 s without finding it its own light breathes, slowly a little stronger. Then
+     the camera leans a little nearer, one calm moment, and back: the star stays small and far away.
    - **The idea:** her sister comes up after them. One cloud over both: dots, the star on the
      waves, a boat beside the star (`TO_THE_STAR`).
    - **Down:** a little house with two doors stands on the gallery, light inside: the way they came out. Once the star is seen, one
@@ -658,16 +660,17 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
    - Later it is free play. Boat found first: *she thinks of the blinking lighthouse*, and the treasure is not there yet (the shovel
      always is).
 3. **Beach** (`captain.js`, `treasuremap.js`): before the lighthouse a tap on Captain Ko is a joke (he peers at the lamp
-   through his telescope, it blinks, he staggers, his hat flies up). After it he waves both arms and blows his horn till she
-   comes. *Ko: the oar under the waves, then the chest*, then the map. With the oar in the boat the star twinkles far out.
+   through his telescope, it blinks, he staggers, his hat flies up). After it, once she has sat in the boat and
+   rowed with empty hands, he blows his horn, waves his map and fires his cannon till she comes. A tap on him or his ship: she walks there and he shows the map at once, no bubbles. With the oar in the boat the star twinkles far out.
    *Girl: the star on the waves.*
-4. **Rings and eruption** (`voyage.js`, `seastar.js`, `starchase.js`): once she sits in the boat the rings come up out of the water,
-   the nearest first (nobody in the boat: no rings). The star floats ahead through the seven rings, off
+4. **Rings and eruption** (`voyage.js`, `seastar.js`, `starchase.js`): once she sits in the boat with the oar the rings come up out of the
+   water, the nearest first (nobody in the boat, or no oar: no rings); the last ones lie in a row east. The star floats ahead through the seven rings, off
    again each time she comes near. After the seventh a film of 14 s, no clouds: calm, a first growl, she stops and looks
    round, the sea boils, she stretches out her hand, a second of silence, and up they go. Once she has slid off the rainbow
    the star comes down behind the biscuit doors (`biscuit-gate.js`); sparkles rise there till they are open. A tap on the
    shut doors: *Girl: the star*, then the bear.
-5. **The cake's top** (`mamafly.js`, `mamasky.js`): the star among the candles; she lifts it over her head; evening; over the
+5. **The cake's top** (`mamafly.js`, `mamasky.js`; now the folding cake on the square, `foldcake.js`: the gummy
+   bear lifts them on, it opens under them and folds up again after the film; no slide): the star in the icing; she lifts it over her head; evening; over the
    castle her mama's picture, blinking together with the star, opens two big wings of starlight. *Baby: the star dropping
    in.* The girl hangs it round her baby's neck. The baby stretches as her mama did, looks round at her own back, no wings,
    and leaps anyway: the cartoon fall and the lawn as before. Her mama's flight past the cake is gone.
@@ -713,23 +716,24 @@ answer. In the cave, after the egg, the sister goes to a wall with a very rough 
 
 - **The pumpkin** (`pumpkin.js`): before the witch is met a tap gives "..." and her hand under her chin (`wonder`). Once she is
   met, but without the potion, she thinks of the potion as before.
-- **The cave** (`set-hol.js`, part 5; the drawing `mural.js`): once the egg is hers her sister runs in through the gate, is glad
-  of the egg, finds the drawing, points at it and beckons (poses `wenk0`, `wenk1`, `wijs` in `kids.js`). The girl is free
-  meanwhile; walking up to her sister, or a tap on her or the drawing, starts the film (24 s): the two before it, then through
-  their eyes along the red way to the mountain's top, both glad; then one bubble with the pumpkin on the bridge, then "..." over each. Her sister runs off.
-  `S.gear.sawMural` and `sawPumpkin` are kept, both forgotten at a new dream. A girl who walks out past it misses nothing she
-  needs: coming back, her sister comes again, until the witch is met. A tap on the drawing later is a shorter look of her own.
-- **The fortune teller** showed the witch at this point already (`nextHints`); a test now checks it.
-- **The drawing itself**: carved lines, no hands: the real shores in one measure, the cave and bridges where they are, the unicorn (red horn)
-  beside them. The film goes close, the girls
-  out of the picture, along the red way from the cave to the nest, a glow running with it; in the room a soft glow passes
-  along the way every six seconds.
-  Carved, not pasted on: every line is a groove in the
-  rock, shaded at its upper left, lit on its lower right lip, with the colour left in it (`carve` in `mural.js`).
-  The unicorn is not on an island and is a baby, not a grown one:
-  on the bare rock between the forest and the mountain, big head, short body; and the last
-  room's back wall is real rock (`rockFace`): broken faces, cracks, damp, moss at its foot, an overhang, fallen stones, calmer
-  where the drawing is.
-  The carving is earth brown, not charcoal black, and not so rusty that the red
-  way is lost in it.
-- Story point "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|ball|pumpkin`).
+- **The cave** (`set-hol.js`, part 5; the drawing `mural.js`): while the egg is being picked up her sister strolls in through
+  the opening, to the spot from where they will look. She watches, is glad of the egg, takes a breath, and only then sees the
+  wall, points and beckons (poses `wenk0`, `wenk1`, `wijs` in `kids.js`). Nothing in it is rushed. The girl is free meanwhile;
+  walking up to her sister, or a tap on her or the drawing, starts the film (26 s): the two before it, then through their eyes
+  along the way to the mountain's top, both glad; then one bubble with the pumpkin on the bridge, then "..." over each. Her
+  sister walks out through the opening, never through the rock beside it.
+- **Nobody leaves with the egg before the drawing is seen**, or she would stand at the pumpkin without knowing where to go: once
+  her sister is in, the flower's petals fold shut over the opening (`shut`, `held`), and they open again after the film. When the
+  girl goes there meanwhile, her sister hops and beckons again.
+  `S.gear.sawMural` and `sawPumpkin` are kept, both forgotten at a new dream. A tap on the drawing later is a shorter look of her own.
+- **The fortune teller** shows the witch from then on (`nextHints`).
+- **The drawing itself**: carved lines in earth brown, without hands: the real shores in one measure, the cave and bridges where
+  they are, the mountain only on the meadow's east end. Every line is a groove, shaded at its upper left, lit on its lower
+  right lip (`carve`). The baby unicorn is right of the mountains: the girls' own baby (`figures.js`) as a carved outline with a
+  dot eye and a smile. Never a dark silhouette with a pale eye: that is creepy.
+- **Faint until they look** (`FAINT`, `CLEAR`, `light`): in this room the egg is what matters, so the drawing is hardly seen. Only in the
+  film it becomes clearer, still soft and never bright, and the way turns red piece by piece as their eyes go along it, then the egg in the
+  nest. The baby stays brown. After it all fades again. Nothing on it is red or glows at any other time.
+- **The wall** is cut paper: pieces in slightly different sands over its whole width, the drawing on top, thicker plates and a
+  brow of rock round it, moss, fallen stones. Not a painted or bumpy rock: that is too realistic for this game.
+- Story points "The cave, its three puzzles solved: to the egg" and "The drawing on the cave wall: the way to the mountain", test `tests/t-paper-mural.mjs` (`ONLY=film|egg|walk|ball|pumpkin`).

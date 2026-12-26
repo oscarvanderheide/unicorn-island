@@ -101,6 +101,6 @@ when the thread is done. Then ask:
 - Seen from above (`SETS=<set> node cdp.mjs tests/t-paper-map.mjs`), is it one island that makes sense?
 - Are you only moving the same things round?
 
-For a new area or a rebuilt island, show the owner the beats and a map sketch before building. Afterwards, play it through as
-a child at 750 × 313 in a test, shoot each beat, and look for what shows too early and what never shows. Then write the island's page: feeling, story
+For a new area or a rebuilt island, show the owner the beats and a map sketch before building. Afterwards one run through the new part at 750 × 313 with a picture of each beat (skill `testing`): look for what shows
+too early and what never shows. Then write the island's page: feeling, story
 beats with their bubbles, what there is to play.

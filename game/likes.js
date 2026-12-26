@@ -48,6 +48,8 @@ export const TASTE = {
   harpist: { loves: ['bloem'], act: 'play', no: ['sok'] },
   // the meadow
   kalf: { loves: ['wortel', 'appel', 'mais'] },
+  ezeltje: { loves: ['wortel', 'appel'], act: 'gobble' },
+  ezelveulen: { loves: ['wortel', 'appel'], act: 'twirl' },
   geit: { loves: ['sok', 'laars'], act: 'gobble' },
   naaap: { loves: ['appel'], act: 'hearts' },
   slingeraap: { loves: ['appel'], act: 'hearts' },
@@ -142,7 +144,7 @@ const KIND = {
     'pinguin',
     'pinguinkuiken'
   ],
-  graze: ['koe', 'kalf', 'geit', 'schaap', 'lam', 'alpaca', 'hert', 'rendier', 'veulen', 'varken', 'zwijn'],
+  graze: ['koe', 'kalf', 'geit', 'schaap', 'lam', 'alpaca', 'hert', 'rendier', 'veulen', 'varken', 'zwijn', 'ezeltje', 'ezelveulen'],
   nibble: [
     'konijn',
     'eekhoorn',
@@ -197,7 +199,7 @@ const MOUTH = {
 export const MOUTHS = {
   hond: [0.9, 0.42],
   kip: [0.95, 0.82],
-  boer: [0.68, 0.42],
+  boer: [0.6, 0.38],
   spits: [0.68, 0.4],
   keeper: [0.68, 0.4],
   tuinman: [0.3, 0.5],
@@ -212,7 +214,7 @@ export const MOUTHS = {
   vader: [0.75, 0.5],
   duivenman: [0.55, 0.37],
   peuter: [0.5, 0.42],
-  zeehondje: [0.8, 0.5],
+  zeehondje: [0.81, 0.62],
   zonnebader: [0.88, 0.55],
   papegaai: [0.85, 0.35],
   alpaca: [0.85, 0.15],

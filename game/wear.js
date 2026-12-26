@@ -32,8 +32,7 @@ export const HEADS = {
   krab: [0.5, 0.15],
   konijn: [0.62, 0.1],
   pinguin: [0.5, 0.15],
-  pinguinkuiken: [0.45, 0.15],
-  zeehondje: [0.8, 0.1]
+  pinguinkuiken: [0.45, 0.15]
 };
 /** how each thing is worn: its size (and at most k of the wearer's height), the point of its card on the head, how it
  *  is turned, how far into the head it goes (part of the drawing's height) */

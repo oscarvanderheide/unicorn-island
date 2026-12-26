@@ -5,8 +5,12 @@
 // every path, square and patch is cut by hand, never a row of tiles. The numbers are copied, never imported
 // (the site takes only game/ from this branch). Trees, sea and shadows are the real thing, at the real count: they are
 // what the phone pays for.
+import { dressHome } from './housedress.js';
 import { CARDS5 } from './cards5.js';
-import { THREE, rng, paper, slab, card, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge } from './kit.js';
+import { THREE, rng, paper, slab, card, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge,
+  grassMap,
+  grassBump
+} from './kit.js';
 import { cobbledRound, ground, spline } from './paths.js';
 import { mockTrail } from './trailmock.js';
 import { jetty } from './jetty.js';
@@ -48,6 +52,7 @@ import { inOval } from './flora.js';
 import { hammock } from './hammock.js';
 import { STORY } from './story.js';
 import { hut } from './fortune.js';
+import { fortuneIsle, mossPatch } from './fortuneisle.js';
 import { drawbridge } from './drawbridge.js';
 import { cardField } from './cardfield.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
@@ -60,7 +65,7 @@ import { nestBirds } from './nestbirds.js';
 import { PEOPLE3, RAAM_SILL, HOUSE_WALLS } from './people3.js';
 import { pen } from './pen.js';
 import { pigeonMan } from './pigeonman.js';
-import { flock, bubbles } from './walkfx.js';
+import { flock, bubbles, prints } from './walkfx.js';
 import { keeps } from './gifts.js';
 import { PROPS } from './people.js';
 import { BLOOMS, POT } from './bloomcards.js';
@@ -126,7 +131,8 @@ export default {
     // the ground is the island's real printed paper (it costs what it will cost); what stands on it is still grey
     const sandP = GROUND.sand,
       grassP = GROUND.grass,
-      highP = GROUND.high;
+      highP = GROUND.high,
+      isleP = paper('#87a69a', { map: grassMap, bump: grassBump });
 
     // the bridges: planks on posts. East to the meadow; north to the forest, which is a set of its own standing in the same
     // world (lands.js): the bridge is this set's, all the way to the forest's shore
@@ -344,7 +350,8 @@ export default {
       [SAND, H_SAND, 0.55, sandP],
       [GRASS, H_GRASS, 0.32, grassP],
       // (the islet is green alone, its cut edge straight down into the sea: no sand rim. Oscar, 2026-12-21)
-      [ISLE.GRASS, H_GRASS, 0.95, grassP],
+      // (and of a cooler green than the village's: it is always evening there, fortuneisle.js)
+      [ISLE.GRASS, H_GRASS, 0.95, isleP],
       ...WOODS.map((pts, i) => [pts, woodH(i), woodH(i), grassP]),
       [HIGH, H_HIGH, H_HIGH, highP]
     ]); // (no darker card under the land here: out in the water it showed as brown ledges between the waves)
@@ -678,6 +685,15 @@ export default {
     });
     S.floor(DECK, between(EAST.x0, EAST.x1, eastPoles[0], eastPoles.at(-1), 2.4 * K, 'x'));
     S.floor(H_SAND, SAND, 0.22);
+    // the step between the beach and the green: whoever walks is up on the green already a little before its edge (and
+    // comes down only a little past it), or half their card stood inside the land. In between it jumps (paper.js)
+    const [ox, oz] = S.at([0, 0]);
+    S.lip((x, z, y) => {
+      const u = x - ox,
+        w = z - oz,
+        r = y > H_SAND / 2 ? 0.24 : 0.2;
+      return [GRASS, ISLE.GRASS].some(o => edgeDist(o, u, w) < r) ? H_GRASS : null;
+    });
     const riseAt = (x, z) => {
       for (const r of RISES) if (inPoly(r.pts, x, z)) return r.h;
       return null;
@@ -856,16 +872,15 @@ export default {
       0.75,
       72
     ); // down to the left: along the pond's north and west bank, round the pine spur, to the purple hut's shelf
-    stones(
-      [
-        [-35.8, 4.75],
-        [-36.5, 5.15],
-        [-37.3, 5.45],
-        [-38.0, 5.4],
-        [-38.5, 5.05]
-      ],
-      166
-    ); // off the bridge in one bow over the islet's lawn, to the hut's door
+    // off the bridge in one bow over the islet's lawn, to the hut's door: five moons, each lit by her feet (fortuneisle.js)
+    const MOONS = [
+      [-35.6, 4.75],
+      [-36.3, 5.3],
+      [-37.08, 5.72],
+      [-37.9, 5.9],
+      [-38.5, 5.36]
+    ];
+    for (const [x, z] of MOONS) laid.push(blob(x, z, 0.4, 0.4, 1, 8, 0));
     W(
       'north',
       [fromNorth.end, fromNorth.into, fromNorth.on, [10.3, -6.6], [10.6, -4.4], [10.5, -1.8], [10.6, 0.6], [10.9, 3.0]],
@@ -1020,12 +1035,26 @@ export default {
     lay(blob(PLAY[0], PLAY[1], 6.7, 3.8, 68, 48, 0.05), sandP);
     // (and a lobe of it out to the west, under the whole seesaw: Oscar, 2026-12-21, "seesaw not fully in the sand")
     lay(blob(PLAY[0] - 5.4, PLAY[1] + 0.5, 2.9, 2.3, 69, 36, 0.05), sandP);
+    // footprints in the playground's sand, as on the beach (walkfx.js): just over the sand's own card
+    const PLAYSAND = [
+      blob(PLAY[0], PLAY[1], 6.7, 3.8, 68, 48, 0.05),
+      blob(PLAY[0] - 5.4, PLAY[1] + 0.5, 2.9, 2.3, 69, 36, 0.05)
+    ];
+    const playSteps = prints(S, {
+      on: (x, z) => PLAYSAND.some(o => inPoly(o, x, z)),
+      col: '#c39f62',
+      ground: '#ecd3a0',
+      lift: 0.015 + layer * 0.003 + 0.002,
+      life: 40
+    });
 
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, HX, H_HIGH, HZ, 'voordeur', {
       wall: HOUSE_WALLS[4],
+      boxes: false,
       onTap: () => (post && post.tapHouse('home')) || HOUSE.toggle()
     }); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
+    dressHome(HOUSE); // the scalloped edge of the roof and each sister's own window (housedress.js)
     const parcel = S.figure('kerstpak-cadeau', { ...CARDS5.cadeau, size: 0.95 });
     const target = S.at([HOUSE.x + 1.15, HOUSE.z + HOUSE.d / 2 + 1.9]);
     parcel.g.visible = false;
@@ -1312,13 +1341,15 @@ export default {
         away: () => secret.state().diving
       })
     };
-    // the pond's secret: with the snorkel, a jump from the south bank into the ring, and up she comes with something
+    // the pond's secret: with the snorkel, a jump from the west bank into the ring, and up she comes with something
     // funny (pondsecret.js)
     const ringX = pcx + 0.1;
-    let bankZ = pcz;
+    // (where she jumps from: the west bank, level with the ring)
+    const ringZ = pcz + 0.05;
+    let bankX = pcx;
     POND.forEach(([x, z], i) => {
       const [u, v] = POND[(i + 1) % POND.length];
-      if (x > ringX !== u > ringX) bankZ = Math.max(bankZ, z + ((v - z) * (ringX - x)) / (u - x));
+      if (z > ringZ !== v > ringZ) bankX = Math.min(bankX, x + ((u - x) * (ringZ - z)) / (v - z));
     });
     // (a tortoise on the islet's lawn: a tap and it tucks in, comes out the wrong way round, tortoise.js, then plods to its next spot; Oscar, 2026-12-22: another
     // animal here. The spots stay south of the door's front)
@@ -1328,7 +1359,7 @@ export default {
       [HUT[0] + 2.0, HUT[1] + 2.8]
     ];
     live.schildpad = tortoise(S, ...SPOTS[0], SPOTS);
-    const secret = pondSecret(S, [ringX, pcz + 0.05], H_GRASS, [ringX, bankZ + 0.4], [live.eend1.f, live.eend2.f]);
+    const secret = pondSecret(S, [ringX, ringZ], H_GRASS, [bankX - 0.4, ringZ], [live.eend1.f, live.eend2.f]);
 
     const flies = {
       vlinder1: butterfly(S, HX - 3.5, HZ + 0.3, 'v1'),
@@ -1366,11 +1397,11 @@ export default {
     const garden = cardField(S, BLOOMS, bunch);
     {
       const R = rng(913);
-      lay(blob(PICK[0], PICK[1], 1.95, 1.2, 880, 44, 0.03), paper('#9c7553'));
+      lay(blob(PICK[0], PICK[1], 2.05, 1.32, 880, 44, 0.03), paper('#9c7553'));
       for (const [dz, wide, n, kind] of [
         [-0.72, 1.3, 6, 'sun'],
         [0.02, 1.6, 8, 'spike'],
-        [0.7, 1.3, 7, 'rose']
+        [0.6, 1.2, 7, 'rose']
       ])
         for (let i = 0; i < n; i++)
           garden.add(
@@ -1400,6 +1431,7 @@ export default {
       {
         y: H_GRASS,
         bunch,
+        taken: 1, // (the birdwatcher, who pretends to be a flower: paper.js `WATCH`)
         first: {
           0: 'eigen|7.6.0.100|1.3.0.100|3',
           2: 'eigen|0.1.0.110|5.7.10.110|1.3.0.90|0',
@@ -1487,21 +1519,30 @@ export default {
     // village only its star shows over the trees. Stepping stones lead there from the pond
     // (on the islet's lawn itself: its raised shelf went, Oscar, 2026-12-21: "only need one green layer")
     const theHut = hut(S, HUT[0], H_GRASS, HUT[1]);
-    // pines behind it and at its sides; its south side stays clear, so the purple roof, the little door and she share the picture
-    for (const [x, z, h] of [
-      [HUT[0] - 2.0, HUT[1] - 1.5, 1.9],
-      [HUT[0] - 0.5, HUT[1] - 2.0, 2.1],
-      [HUT[0] + 1.4, HUT[1] - 1.5, 1.6],
-      [HUT[0] - 3.1, HUT[1] + 0.2, 1.8],
-      [HUT[0] - 2.6, HUT[1] + 2.3, 1.6]
+    // its own pines, blue as evening, in one grove round its back: tall behind the hut, low on the left.
+    // The south side stays clear, so the roof, the little door and she share the picture
+    mossPatch(S, HUT[0] - 0.7, HUT[1] - 0.75, 3.15, 1.75, H_GRASS, paper('#5f7f86', { map: grassMap, bump: grassBump }));
+    for (const [x, z, h, c] of [
+      [HUT[0] - 1.5, HUT[1] - 1.9, 2.2, '#50688c'],
+      [HUT[0] + 0.5, HUT[1] - 2.1, 2.7, '#5d6a9a'],
+      [HUT[0] + 1.75, HUT[1] - 1.3, 2.0, '#50688c'],
+      [HUT[0] - 3.2, HUT[1] - 0.5, 1.2, '#5d6a9a'],
+      [HUT[0] - 2.35, HUT[1] - 0.2, 0.9, '#6c7fa6']
     ])
-      S.pine(
-        x,
-        z,
-        riseAt(x, z) ?? H_GRASS,
-        h,
-        ['#6f9670', '#7fa676', '#5f8665'][Math.round(x * z) % 3 < 0 ? 0 : Math.round(x * z) % 3]
-      );
+      S.pine(x, z, H_GRASS, h, c);
+    const theIsle = fortuneIsle(S, {
+      y: H_GRASS,
+      stones: MOONS,
+      bridge: [-28.5, -34.8],
+      mist: [
+        [-41.6, 8.3, 3.0],
+        [-37.4, 8.9, 3.4],
+        [-33.6, 7.3, 2.6],
+        [-43.9, 5.0, 2.4],
+        [-41.6, 0.4, 3.0],
+        [-34.6, 1.0, 2.6]
+      ]
+    });
     for (const [cx, cz] of [
       [-16.2, -3.4], // (in the park, inside the hedge by the arch)
       [-11.9, 20.5], // (past the greenhouse, at the garden's far end)
@@ -1776,12 +1817,27 @@ export default {
       under: decks
     });
     // the pool at the orchard: crates along its bank, and all of it can go in, the animals too (brookplay.js)
-    root.add(slab(blob(-7.45, 10.15, 4.6, 1.05, 731, 40, 0.06), H_GRASS + 0.014, 0.012, paper('#d2ba8e'), whiteEdge));
+    // (set down by hand along the bend of the bank, each a little turned, on ground trodden the way feet go past them:
+    // in one straight row they looked sterile)
+    const TROD = [
+        [-12.0, 10.9],
+        [-10.6, 11.0],
+        [-8.9, 10.35],
+        [-7.3, 10.55],
+        [-5.6, 10.2],
+        [-4.0, 10.85],
+        [-2.7, 11.3]
+      ],
+      trodWide = x => {
+        const k = Math.min(1, Math.max(0, (x + 12.0) / 9.3));
+        return 0.3 + 1.75 * Math.sqrt(Math.sin(Math.PI * k)) + 0.18 * Math.sin(x * 2.3);
+      };
+    root.add(slab(ribbon(TROD, trodWide, 731, 0.12), H_GRASS + 0.014, 0.012, paper('#d2ba8e'), whiteEdge));
     const CRATES = [
-      { x: -8.85, z: 10.4, w: 1.25, has: ['roze', 'geel', 'blauw', 'roze', 'geel', 'blauw'] },
-      { x: -7.45, z: 10.4, w: 1.25, has: ['steen', 'badeend', 'steen', 'strandbal'] }
+      { x: -8.8, z: 10.1, a: 0.15, w: 1.25, has: ['roze', 'geel', 'blauw', 'roze', 'geel', 'blauw'] },
+      { x: -7.4, z: 10.55, a: -0.13, w: 1.25, has: ['steen', 'badeend', 'steen', 'strandbal'] }
     ];
-    for (const q of CRATES) woodCrate(S, q.x, H_GRASS, q.z, q.w);
+    for (const q of CRATES) woodCrate(S, q.x, H_GRASS, q.z, q.w, q.a);
     const theBrook = brookPlay(S, {
         path: BROOK_WAY,
         wide: brookWide(),
@@ -1799,12 +1855,10 @@ export default {
       }),
       theCrates = fruitCrates(S, {
         y: H_GRASS,
-        fruit: theFruit,
-        feed: () => theBrook.feed(),
-        toss: theBrook.tossFruit
+        fruit: theFruit
       }),
-      theKitchen = mudKitchen(S, { x: -10.5, z: 10.3, y: H_GRASS, brook: theBrook }),
-      theHerd = brookAnimals(S, theBrook, { sheep: [-8.6, 12.1], hen: [-4.6, 11.7], dog: theDog });
+      theKitchen = mudKitchen(S, { x: -10.65, z: 10.7, a: 0.17, y: H_GRASS, brook: theBrook }),
+      theHerd = brookAnimals(S, theBrook, { sheep: [-8.4, 12.3], hen: [-5.7, 11.9], dog: theDog, crates: theCrates });
     // reeds at the duck pond's far edge, and the ducklings behind them
     const theReeds = reeds(S, pcx - 0.9, H_GRASS, pcz - 1.95, live.eend2);
     // a nest of card on the sill of the window lady's other window, clear of her roof (on the gutter it was half inside
@@ -2061,11 +2115,13 @@ export default {
         HOUSE.step(e);
         delivery(e.dt);
         theHut.step(e);
+        theIsle.step(e);
         theSwing.step(e);
         theSeesaw.step(e);
         theBall.step(e.dt);
         theDog.step(e);
         theKids.step(e);
+        playSteps.step(e);
         theShed.step(e.dt);
         theSprinkler.step(e);
         thePen.step(e);
@@ -2117,6 +2173,7 @@ export default {
         vijver: secret,
         winkel: theShop,
         kathuis: theHut,
+        maaneiland: theIsle,
         ...live,
         ...flies,
         ...folk,
@@ -2226,11 +2283,12 @@ export default {
           zone: [-43.8, 0.4, -32.4, 8.8],
           ax: HUT[0] + 0.6,
           az: HUT[1] + 1.4,
-          fx: 0.65,
+          fx: 0.55,
           fz: 0.4,
-          span: 9.5,
-          rise: 0.3
-        }, // the purple hut on its shelf: the roof, the little door and her in one picture
+          span: 11.4,
+          rise: 0.27,
+          ly: 0.95
+        }, // the purple hut with its whole roof, and her
         {
           name: 'vijver',
           zone: [pcx - 4.6, pcz - 3.3, pcx + 5.2, pcz + 5.4],
@@ -2300,27 +2358,15 @@ export default {
         }, // the lane behind her house: closer already, so the house slides out at the left as she walks up to the bridge
         // (and beside the house the ordinary picture, halfway in: from the village's the way in one go was a swoop on a big window)
         { name: 'noordlaan-in', zone: [9.6, -3.8, 12.0, 0.2], ax: 10.4, az: -10.6, span: 14, far: 15 },
-        {
-          name: 'appelbaan',
-          zone: [-14.6, 8.0, -2.5, 12.6],
-          ax: -7.8,
-          az: 8.7,
-          fx: 0.3,
-          fz: 0.35,
-          span: 12,
-          tall: 6,
-          rise: 0.5
-        }, // the brook's pool, whole, and the crates along it
-        {
-          name: 'boerderij',
-          zone: [-13.8, 12.4, 7.2, 23.4],
-          ax: -1.9,
-          az: 15.0 + GS,
-          fx: 0.55,
-          fz: 0.4,
-          span: 12.5,
-          rise: 0.44
-        }, // the flower garden: the greenhouse, the big flowers, the bed and the lady, a strip of the brook behind
+        // everything south of the brook has one view that simply walks along with her: a little closer and higher than the
+        // village's, so the crates on the bank show over the hedge and the tall flowers. It changes only where she crosses
+        // the brook. (Two settled views, the pool's and the garden's, with the village's own between, east and south of
+        // them made the picture swing on open lawn.) Three zones, as the brook bends off to the south-east
+        ...[
+          ['tuinen', [-14.6, 8.0, 3.4, 26]],
+          ['tuinen-oost', [3.4, 9.6, 5.9, 26]],
+          ['tuinen-strand', [5.9, 11.6, 8.2, 26]]
+        ].map(([name, zone]) => ({ name, zone, span: 13, tall: 7.5, rise: 0.46 })),
         { name: 'dorp', span: 14 } // everywhere else
       ],
       spots: {

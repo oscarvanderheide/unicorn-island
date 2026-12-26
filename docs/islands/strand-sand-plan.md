@@ -62,7 +62,7 @@ east side, the dancers and the guitarist at the bar, Ko at his landing.
 crab shoots out of it.
 
 **Left open, for:** the frisbee (between the way to the water and the towels); the sandpipers (west shore). The **birdwatcher**
-moves from the bench to the dune's foot beside them. The shell heap by the bench goes.
+stands beside the swimmers' green parasol. The shell heap by the bench goes.
 
 ## Claude's own, easy to strike
 
@@ -72,7 +72,6 @@ song, the sunbather's move. The first version's tide pool and gully are gone: th
 ## For whoever builds it
 
 - Set's measure: world = set + (63.65, 33.53). The slope is one height grid, drawn and walked on (`fn` on a floor).
-- The raft tips to where she stands and rocks back by itself (one swing in two seconds). Walking always up to the high side makes it rock
-  further, until she slides off. At its edge she stops; pushing on for half a second is a jump.
+- The raft that was built here has made way for the paddle board (`supboard.js`): on the raft there was nothing to steer.
 - Tests that know these spots: `t-paper-play` (`beach`, `frisbee`, `boat`, `hook`), `-dig`, `-gullgame`, `-dive`, `-board`, `-dune`, `-oarhome`,
   `-oarwater`, `-characters`, `-wear`, `-kinds`.

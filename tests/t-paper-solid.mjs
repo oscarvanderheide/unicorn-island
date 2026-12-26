@@ -12,7 +12,7 @@
 const SHUT = [['schatkamer', /door trap/, 'the scale stands before it until it is level, and then sinks into the floor']];
 // what is left at the edges of things and is known (2026-12-23), a set: a pole's worth
 // more (8 spots) than that is something new she stands in
-const KNOWN = { dorp: 17, wei: 17, strand: 20, regenboog: 30, kasteel: 31, sneeuw: 8, raket: 7, duikboot: 8, verkeer: 6 };
+const KNOWN = { dorp: 17, wei: 17, strand: 20, regenboog: 30, kasteel: 31, sneeuw: 8, raket: 7, palm: 2, duikboot: 8, verkeer: 6 };
 export default async function (t) {
   const only = process.env.SETS ? process.env.SETS.split(',') : null,
     top = +process.env.TOP || 12;

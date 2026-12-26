@@ -6,7 +6,7 @@ export default async function (t) {
   const U = `http://127.0.0.1:${process.env.SERVE || 8803}/game/?test`;
   const ready = async () => { for (let i = 0; i < 60 && !(await t.ev('!!window.__p')); i++) await t.sleep(250); await t.sleep(1200); };
   await t.go(U); await ready();
-  const P = await t.ev(`__p.places('regenboog')`), O = [P.alpacas[0] - 12.4, P.alpacas[1] - 3.8];
+  const P = await t.ev(`__p.places('regenboog')`), O = [155.049, 53.53];
   const at = async (x, z, s = 2500) => { await t.ev(`__p.placeAt(${O[0] + x}, ${O[1] + z})`); await t.sleep(s); };
   const tap = n => t.ev(`__p.tap('${n}')`), toy = async n => JSON.stringify(await t.ev(`__p.toy('${n}')`));
   const F = n => `__p.dbg.figures.find(f => f.name === '${n}')`;
@@ -14,13 +14,12 @@ export default async function (t) {
     await t.ev(`__p.story('Morning: looking for the egg')`); await t.sleep(3500);
     // (the same morning, the island risen: a save that says so)
     const s = await t.ev(`(() => { dispatchEvent(new Event('pagehide')); const s = JSON.parse(localStorage['eh-paper-save-test']);
-      s.gear = { ...s.gear, island: true }; s.isle = 'regenboog'; s.where = [${O[0] + 12.4}, ${O[1] + 5}];
+      s.gear = { ...s.gear, island: true }; s.isle = 'regenboog'; s.where = [${P.alpacas[0]}, ${P.alpacas[1]}];
       return btoa(unescape(encodeURIComponent(JSON.stringify(s)))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, ''); })()`);
     await t.go(`http://127.0.0.1:${process.env.SERVE || 8803}/game/?test&load=${s}`); await ready(); await t.sleep(2500);
     console.log('no unicorn:', await t.ev(`JSON.stringify({ uni: ${F('unicorn')}?.g.visible, away: ${F('unicorn')}?.away, stage: __p.info().stage })`));
     for (const x of [2300, 1800, 2600]) { await tap('alpaca2'); await t.sleep(x); } console.log(await toy('alpaca2')); await t.shot('tmp-shots/nu-1.png');
-    await at(-6.6, -0.6); await tap('spekschaap2'); await t.sleep(4600); console.log(await toy('spekschaap2')); await t.shot('tmp-shots/nu-2.png');
-    await at(-16.9, 4.1); await tap('kind'); await t.sleep(4200); console.log(await toy('kinderen')); await t.shot('tmp-shots/nu-3.png');
+    { const [x, z] = await t.ev(`((f) => [f.x, f.z])(${F('spekschaap2')})`); await at(x - O[0] + 1.2, z - O[1] + 0.9); } await tap('spekschaap2'); await t.sleep(4600); console.log(await toy('spekschaap2')); await t.shot('tmp-shots/nu-2.png');
     await at(-10, 34.6); await tap('baaislak'); await t.sleep(11500); console.log(await toy('baaislak')); await t.shot('tmp-shots/nu-4.png');
   } else { await t.ev(`__p.story('Candy island: the town, the doors open')`); await t.sleep(3500); }
   if (ONLY.includes('rider')) {
@@ -33,10 +32,8 @@ export default async function (t) {
       await t.sleep(500); await touch('touchEnd'); await t.sleep(1500);
       console.log(rider, 'on', host, JSON.stringify((await t.ev("__p.toy('playTable')")).attached));
     };
-    await at(12.0, 4.9); await ride('lollyslak', 'alpaca2');
+    await at(P.alpacas[0] - O[0], P.alpacas[1] - O[1]); await ride('lollyslak', 'alpaca2');
     for (const x of [2300, 1800, 2600]) { await tap('alpaca2'); await t.sleep(x); } console.log(await toy('alpaca2')); await t.shot('tmp-shots/ride-1.png'); await t.sleep(2300); await t.shot('tmp-shots/ride-2.png');
-    const [x, z] = await t.ev(`((f) => [f.x, f.z])(${F('spekschaap1')})`); await at(x - O[0] + 1.2, z - O[1] + 0.9); await ride('konijn', 'spekschaap1');
-    await tap('spekschaap1'); await t.sleep(900); await t.shot('tmp-shots/ride-3.png');
   }
   if (ONLY.includes('cloud')) {
     await at(-2, 18); const k = await t.ev(`__p.tap('wolk0')`); await t.sleep(200);

@@ -444,10 +444,9 @@ const KITE = {
 /** The kite: it lies in the grass until she takes it (a tap). Then it is on a string in her hand: when she runs it climbs
  *  behind her, when she stands it sinks, and up on a hill the wind holds it high even when she stands still. A tap on the
  *  kite and she winds it in and lays it down. Nothing else to it: running makes it fly */
-export function kite(S, x, y, z, windy = (wx, wz) => (S.heightAt(wx, wz) ?? 0) > 0.4, spec = KITE, name = 'vlieger') {
-  // (the beach's own kite is a fish: cards3.js)
+export function kite(S, x, y, z, windy = () => true) {
   const { girl, sfx } = S,
-    f = S.figure(name, spec),
+    f = S.figure('vlieger', KITE),
     [hx, hz] = S.at([x, z]);
   let at = [hx, hz],
     held = false,
@@ -1334,8 +1333,9 @@ const FRISBEE = {
 };
 /** A frisbee (Oscar likes playing with the ball: "maybe we can have a frisbee on the beach"). It lies on the sand. A tap:
  *  she picks it up. A tap on it in her hands: she throws it the way she faces. It sails level while it is fast, bends
- *  towards the camera, sinks as it slows, and lands. Then the unicorn runs after it and brings it back to her. From the sea
- *  it comes back to the shore first. */
+ *  towards the camera, sinks as it slows, and lands. The unicorn is off as soon as it leaves her hand, runs under it, leaps
+ *  and catches it if it is there in time (else picks it up), and brings it back to her. From the sea it comes back to the
+ *  shore first. */
 export function frisbee(S, x, y, z) {
   const { girl, uni, sfx } = S,
     f = S.figure('frisbee', FRISBEE),
@@ -1363,6 +1363,26 @@ export function frisbee(S, x, y, z) {
     }
     return [sx, sz];
   };
+  /** the disc in the air, one moment on. True when it is down */
+  const sail = (q, dt) => {
+    q.t += dt;
+    q.v *= Math.exp(-0.42 * dt);
+    q.th += q.turn * dt;
+    q.vy += 5 * (Math.min(1.12, (q.v / 5) ** 2) - 1) * dt;
+    q.vy *= Math.exp(-0.8 * dt);
+    q.x += Math.cos(q.th) * q.v * dt;
+    q.z += Math.sin(q.th) * q.v * dt;
+    q.y += q.vy * dt;
+    return q.y <= (S.heightAt(q.x, q.z) ?? -0.55) + 0.1 || q.t > 8;
+  };
+  /** where and when this throw will come down, or for one into the sea where it will wash ashore */
+  const foresee = from => {
+    const q = { ...from };
+    while (!sail(q, 1 / 60));
+    const h = S.heightAt(q.x, q.z),
+      dry = h !== null && S.free(q.x, q.z, h);
+    return { at: dry ? [q.x, q.z] : ashore(q.x, q.z, q.x0, q.z0), t: q.t, dry };
+  };
   f.onTap = () => {
     if (fly || fetch || wash > 0 || S.playing()) return;
     if (held) {
@@ -1383,6 +1403,7 @@ export function frisbee(S, x, y, z) {
         x0: girl.x,
         z0: girl.z
       };
+      fly.land = foresee(fly);
       sfx.swish(3);
       return;
     }
@@ -1414,22 +1435,37 @@ export function frisbee(S, x, y, z) {
         return;
       }
       if (fly) {
-        const q = fly;
-        q.t += dt;
-        q.v *= Math.exp(-0.42 * dt);
-        q.th += q.turn * dt;
-        q.vy += 5 * (Math.min(1.12, (q.v / 5) ** 2) - 1) * dt;
-        q.vy *= Math.exp(-0.8 * dt);
-        q.x += Math.cos(q.th) * q.v * dt;
-        q.z += Math.sin(q.th) * q.v * dt;
-        q.y += q.vy * dt;
+        const q = fly,
+          landed = sail(q, dt);
         f.x = q.x;
         f.z = q.z;
         f.floatY = f.y = q.y - f.H / 2;
         f.face = 1;
         const h = S.heightAt(q.x, q.z),
           floor = h === null ? -0.55 : h;
-        if (q.y <= floor + 0.1 || q.t > 8) {
+        if (!uni.away && !S.playing()) {
+          // the unicorn is after it at once, fast enough to be there when it comes down
+          uni.busy = true;
+          const dx = q.land.at[0] - uni.x,
+            dz = q.land.at[1] - uni.z,
+            d = Math.hypot(dx, dz),
+            speed = Math.min(7, d / Math.max(0.15, q.land.t - q.t - 0.15));
+          if (d > 0.25) {
+            S.move(uni, (dx / d) * speed * dt, (dz / d) * speed * dt);
+            uni.walking = true;
+            if (Math.abs(dx) > 0.1) uni.face = Math.sign(dx);
+          }
+          // there in time: up it jumps and has it out of the air
+          if (q.land.dry && q.land.t - q.t < 0.25 && Math.hypot(q.x - uni.x, q.z - uni.z) < 0.9) {
+            far = Math.hypot(q.x - q.x0, q.z - q.z0);
+            fly = null;
+            uni.hopV = 2.8;
+            sfx.hop();
+            fetch = { phase: 'bring', t: 0 };
+            return;
+          }
+        } else if (!uni.away) uni.busy = false;
+        if (landed) {
           far = Math.hypot(q.x - q.x0, q.z - q.z0);
           fly = null;
           if (uni.away && h !== null && S.free(q.x, q.z, h)) {

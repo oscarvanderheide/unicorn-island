@@ -827,7 +827,7 @@ export default {
     on(glass, 0, 1.7, 0.5);
     S.drag(glass, drag);
     // (for a controller, which has no finger: the crank a place on, the cord)
-    S.tap(crank, () => free() && !turning && ((rollTo = Math.round(roll) + 1), sfx.click()), 'zwengel');
+    S.tap(crank, () => free() && !turning && ((rollTo = Math.round(roll) + 1), sfx.ratchet()), 'zwengel');
     S.tap(cord, () => S.where() === name && loaded && pull(), 'gordijn');
 
     /** the roll moved by `d` places. Past half way the place next door is the one she is at: its things and these change over */

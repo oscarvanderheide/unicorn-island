@@ -690,7 +690,7 @@ export function openPhotoBook(photos, sfx, done) {
   let at = spreads - 1,
     turning = false;
   const showBig = p => {
-    sfx.click();
+    sfx.page();
     const big = document.createElement('div');
     big.className = 'pb-big';
     const card = document.createElement('div'),
@@ -730,7 +730,7 @@ export function openPhotoBook(photos, sfx, done) {
     const to = at + d;
     if (turning || to < 0 || to >= spreads) return;
     turning = true;
-    sfx.swish(1.5);
+    sfx.page();
     const [a, b] = d > 0 ? [pages[1], pages[0]] : [pages[0], pages[1]];
     a.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${d > 0 ? -90 : 90}deg)` }], {
       duration: 170,
@@ -762,7 +762,7 @@ export function openPhotoBook(photos, sfx, done) {
   const close = () => {
     veil.remove();
     removeEventListener('keydown', key);
-    sfx.click();
+    sfx.page();
     if (done) done();
   };
   const key = e => {

@@ -24,7 +24,7 @@ climb, and she gets a bit tired; at the top a wide view of the sea that gives ca
 - **Tests:** `t-strand-climb.mjs` films it and measures the turning (`WAY="-17,-12.25 -24.5,-12.25 -24.5,-1.7 -14,-1.7"`),
   `t-strand-walkpics.mjs` and `t-strand-view.mjs` shoot it, `t-paper-dune.mjs` taps the way (`STEP=dune`, `STEP=back`), `t-strand-wayleft.mjs` waits for the gull and taps it.
 - **On the jetty** (`game/pierplay.js`, Claude's ideas): a rod in a bucket (tap: she casts; a tap when the float dips hauls up a
-  fish, a boot, a starfish or the seal; a tap far away puts the rod back), three loose planks, fish that leap over before her.
+  fish, a boot, a starfish or the seal; a tap far away puts the rod back), fish that leap over before her.
 
 The map and the notes below are of 2026-12-20; the jetty's west and south parts in them are no longer there.
 
@@ -49,7 +49,7 @@ fisherwoman and gull ─┬──────── crabbing boy ─────
 - After the rowboat the view comes close behind her. The grassy shoulders hide the beach until the lookout. A tap on either slope from the top takes her down that flight. One bearing looks across the climb, lookout and descent.
   Open the view at the top. Ease back to the beach view once her feet reach the sand.
 - The dune outside the rails has no walking floor. The raised walkway, lookout and treads carry her across it.
-  The kite path branches north. The birdwatcher is on the south sand with the sandpipers.
+  The kite path branches north. The sandpipers have the south sand to themselves.
 - In the bay, three short steps with rails lead up to the board. The spade rests low in one hand for walking.
   She grips the T and shaft separately to dig.
 

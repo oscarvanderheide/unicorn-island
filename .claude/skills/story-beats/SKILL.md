@@ -24,6 +24,8 @@ wish or somebody she likes, it is not a beat but a toy, and may be skipped.
 ## Thought bubbles
 
 - **One picture, one idea.** A thing, or who has the thing with the thing. Big, whole, in the middle of the cloud.
+  `thought()` measures the drawing and fits it inside, so nothing is sized by hand. After a new or changed picture, look at the sheet
+  (`tests/t-paper-bubbles.mjs`).
 - **One bubble at a time**, about three seconds, when everybody stands still. Two things: one after the other.
 - **They think only what they can know.** Before they have met the witch they cannot think of the witch. Who does not know it yet gets the
   cloud with "..." and a hand under the chin; then, if there is an answer, the aha.
@@ -59,5 +61,5 @@ Any order she can come in must make sense: the boat before the lighthouse, the p
 
 ## Check it
 
-Play from the beat before to the beat after, with the sound off, as somebody who does not know the story. After each bubble say out loud: what do we want,
+One run through the film with pictures (skill `testing`). Go through them from the beat before to the beat after, with the sound off, as somebody who does not know the story. After each bubble say out loud: what do we want,
 and where do we go? If you need the notes for it, it is not clear. If you know how to solve it, it is too much. Then update the island's page.

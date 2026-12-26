@@ -377,7 +377,7 @@ export function openColoring(o) {
       const viaPad = b.classList.contains('padsel');
       color = i;
       potEls.forEach(q => q.classList.toggle('on', q === b));
-      o.sfx.click();
+      o.sfx.glass();
       if (viaPad) {
         const n = piecesFor(page).length;
         let j = next;
@@ -479,7 +479,7 @@ export function openColoring(o) {
     next = 0;
     kept.page = page;
     kept.colors[page] = colors;
-    o.sfx.swish(1);
+    o.sfx.page();
     draw();
     showNext();
   };
@@ -499,7 +499,7 @@ export function openColoring(o) {
     kept.colors[page] = colors;
     veil.remove();
     removeEventListener('keydown', esc);
-    o.sfx.click();
+    o.sfx.page();
     if (o.keep && colors.some(Boolean)) o.keep(cv.toDataURL('image/png'), cv);
     if (o.closed) o.closed();
   }

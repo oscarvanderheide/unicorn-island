@@ -54,6 +54,8 @@ import * as LOST from './loststar.js';
 import { CAVE } from './fortune.js';
 import { CHEST } from './beach2.js';
 import eiland from './set-eiland.js';
+import { loadIslandSounds, loadRecordings, recordedEffects } from './recordings.js';
+import { villageAudio } from './village-audio.js';
 import dorp from './set-dorp.js';
 import bos from './set-bos.js';
 import huis from './set-huis.js';
@@ -64,7 +66,7 @@ import { piece, line, S as S2 } from './cut.js';
 import { seatSheet } from './seats.js';
 import { umbrellaTree, pineTree } from './flowercards.js';
 import { uniPet } from './unipet.js';
-import { SNORKEL, TAILFIN } from './gear.js';
+import { TAILFIN } from './gear.js';
 import { PROPS, PEOPLE } from './people.js';
 import { ANIMALS2 } from './animals2.js';
 import { ANIMALS } from './animals.js';
@@ -78,7 +80,6 @@ import { CASTLE_MARKS } from './castleland.js';
 import grot from './set-grot.js';
 import hol from './set-hol.js';
 import winkel from './set-winkel.js';
-import taart from './set-taart.js';
 import kat from './set-kat.js';
 import kasteelzaal from './set-kasteelzaal.js';
 import kasteeltoren from './set-kasteeltoren.js';
@@ -94,6 +95,7 @@ import boomhut from './set-boomhut.js';
 import blokhut from './set-blokhut.js';
 import kersthuis from './set-kersthuis.js';
 import raket from './set-raket.js';
+import palmIsland from './set-palm.js';
 import maan from './set-maan.js';
 import duikboot from './set-duikboot.js';
 import verkeer from './set-verkeer.js';
@@ -116,6 +118,7 @@ import { wearing } from './wear.js';
 import { rainWorld } from './rain.js';
 import { makePhotos, makeEye, openViewfinder, wipePrints } from './camera.js';
 import { weather, weatherAuto } from './weather.js';
+import { SAMPLE as PRINTS } from './paperworks.js';
 import { ORIGIN, CASTLE_SEA, WORLDS, SPREAD } from './lands.js';
 import { makeWatch } from './watch.js';
 import { makeFooting } from './footing.js';
@@ -131,7 +134,6 @@ const SETS = {
   grot,
   hol,
   winkel,
-  taart,
   kat,
   boomhut,
   blokhut,
@@ -147,6 +149,7 @@ const SETS = {
   vijverduik,
   kersthuis,
   raket,
+  palm: palmIsland,
   maan,
   duikboot,
   verkeer,
@@ -225,10 +228,11 @@ const skyMat = new THREE.ShaderMaterial({
     t: { value: tex(paperCanvas(256, 11, 300, 1.4), 3) },
     eve: { value: 0 },
     wet: { value: 0 },
+    dark: { value: 0 },
     grey: { value: new THREE.Color('#b9c2c8') }
   },
   vertexShader: `varying vec2 vUv; varying float vY; void main(){ vUv=uv; vY=(modelMatrix*vec4(position,1.)).y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `uniform sampler2D t; uniform float eve, wet; uniform vec3 grey; varying vec2 vUv; varying float vY;
+  fragmentShader: `uniform sampler2D t; uniform float eve, wet, dark; uniform vec3 grey; varying vec2 vUv; varying float vY;
     void main(){
       float h=clamp((vY+1.)/9.,0.,1.);
       vec3 dayLo=vec3(1.,.84,.68), dayHi=vec3(.42,.74,.78);
@@ -236,7 +240,7 @@ const skyMat = new THREE.ShaderMaterial({
       vec3 dayMid=vec3(.97,.93,.80); vec3 day=mix(mix(dayLo,dayMid,smoothstep(.0,.35,h)),dayHi,smoothstep(.35,.9,h));
       vec3 c=mix(day, mix(eveLo,eveHi,smoothstep(.0,.6,h)), eve);
       float p=texture2D(t,vUv*vec2(6.,2.)).r; c*=.86+.16*p;
-      gl_FragColor=vec4(mix(pow(c,vec3(2.2)),grey,wet*.7),1.);
+      gl_FragColor=vec4(mix(mix(pow(c,vec3(2.2)),grey,wet*.7),vec3(.007,.01,.045),dark*.8),1.);
     }`,
   side: THREE.BackSide,
   depthWrite: false,
@@ -328,6 +332,22 @@ theatre.add(stars);
 }
 
 // rain (rain.js): grey paper clouds on threads, let down while it rains, and a paper rainbow after it
+const GLOOM = new THREE.Color('#141a3c');
+const GALA = { key: new THREE.Color('#ffd49a'), hemi: new THREE.Color('#ffcfa0') };
+const TWILIGHT = {
+  violet: {
+    sky: new THREE.Color('#7f74ae'),
+    key: new THREE.Color('#d9b8e6'),
+    hemi: new THREE.Color('#8f88d6'),
+    dim: 0.24
+  },
+  wood: {
+    sky: new THREE.Color('#5f8583'),
+    key: new THREE.Color('#dfe3b4'),
+    hemi: new THREE.Color('#6aa39c'),
+    dim: 0.38
+  }
+};
 const DUSK = { sky: new THREE.Color('#f2a27c'), key: new THREE.Color('#ff9d63'), hemi: new THREE.Color('#d79ab0') };
 const GREY = {
   sky: new THREE.Color('#b9c2c8'),
@@ -453,7 +473,9 @@ let shot = SHOT0,
   nudge = false; // (nudge: for this frame, the sky button wiggles to be noticed)   // (lens: a set's wish for this frame only, S.lens: say a deeper sharp part while something far off matters)
 const cam = { ...SHOT0, far: 0 }; // (far: how much of its distance is `dist`, 0 to 1)   // what the camera is doing right now: on its way to `shot`
 const inZone = (s, x, z, pad = 0) =>
-  !s.zone || (x > s.zone[0] - pad && x < s.zone[2] + pad && z > s.zone[1] - pad && z < s.zone[3] + pad);
+  !s.zone ||
+  // (`when`: a shot that is there only part of the story)
+  ((!s.when || s.when()) && x > s.zone[0] - pad && x < s.zone[2] + pad && z > s.zone[1] - pad && z < s.zone[3] + pad);
 function shotFor(x, z) {
   // (off the paths, in among the trees of a wood (a floor marked `wild`: the forest once it is awake), a room's camera
   // keeps her a good way past its zone, so a step in among the trees does not swing the picture away and back)
@@ -604,6 +626,8 @@ function paperTree(x, z, y, m, top, kind, r = 0.3, tap = null) {
     if (t.onShake) return t.onShake();
     if (tap) tap(t);
     else shake(t);
+    // (one of a wood's own, beside a way: it rustles, and she walks on to the ground behind it)
+    return t.passes ? 'on' : null;
   });
   return t;
 }
@@ -774,6 +798,8 @@ function seaFacing(yaw) {
    out in an arc with a splash; gulls glide in wide circles; and once in a while, far out, a whale's back rises and it
    blows a spout. Seen from the boat, the zipline, the telescope, and above all from her flying unicorn */
 const seaLife = { boats: [], fish: [], gulls: [], whale: null, figs: null };
+// the water by the beach's rowing boat, from behind it to the camera before it: a sailing boat there hides the sisters
+const inBoatPicture = (x, z) => Math.abs(x - 87.5) < 16 && z > 26 && z < 60;
 function buildSeaLife(land, x0, x1, z0, z1) {
   // (close enough to the islands to be seen from them: between `far` and far + 9 steps from the nearest shore)
   const R = rng(915),
@@ -871,6 +897,12 @@ function buildSeaLife(land, x0, x1, z0, z1) {
     seaLife.figs.whale.g.visible = false;
     seaLife.whale = c ? { f: seaLife.figs.whale, x: c[0], z: c[1], t: -6 } : null;
   }
+  // (last, so nothing else changes place)
+  for (const b of seaLife.boats)
+    for (let i = 0; i < 60 && inBoatPicture(b.cx, b.cz); i++) {
+      const c = spot(4);
+      if (c) [b.cx, b.cz] = c;
+    }
 }
 function stepSeaLife(dt) {
   for (const b of seaLife.boats) {
@@ -936,7 +968,8 @@ function stepSeaLife(dt) {
       f.floatY = f.y = WATER_Y - f.H * 0.8 * (0.9 - 0.86 * up);
       w.frame = w.t > 3.8 ? 2 : w.t > 1.0 && w.t < 2.4 ? 1 : 0;
       if (w.t > 1.0 && w.t - dt <= 1.0) {
-        sfx.splash();
+        const distance = Math.hypot(girl.x - w.x, girl.z - w.z);
+        if (set.seaAsk && distance < 10) sfx.splash(0.7 * (1 - distance / 10));
         confetti(w.x + 0.3, WATER_Y + 1.6, w.z, ['#fbf7ee', '#cfeaf0', '#e8f4f6'], 22, undefined, 3.4, true);
       } // the spout
       if (w.t > 5.2) w.t = -10 - Math.random() * 10;
@@ -946,19 +979,15 @@ function stepSeaLife(dt) {
 /** a spot on the castle's island in the world's measure, from its own: the island has moved more than once */
 const atCastle = (x, z) => [ORIGIN.kasteel[0] + x, ORIGIN.kasteel[1] + z];
 /** build one set at its place in the world */
-/** where the birdwatcher hides on each island (the world's measure), a few steps from the birds he watches (watcher.js) */
+/** where the birdwatcher hides on each island (the world's measure; watcher.js) */
 const WATCH = {
-  dorp: [-22.9, 7.9], // (the park, on the duck pond's near bank at its south-west: 2026-12-20, the walk from home)
-  // (2026-12-23: a fir among the firs, on the beech clearing's east side between two ways. He was in the wood by the east
-  // way, where a bush and the pines hid him)
-  bos: [0.0, -39.2],
-  // (2026-12-23: in the open at the corn's edge, by the ewe's patch; he was in the corn, and nobody saw him)
-  wei: [49.9, 4.6],
-  strand: [50.35, 38.35], // (at the big dune's foot, beside the sandpipers he watches: 2026-12-22)
-  regenboog: [171.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
-  // (on the north path by the lake, watching the swans)
-  kasteel: atCastle(1.85, 2.32),
-  sneeuw: [17.6, -97.0]
+  dorp: [-4.95, 16.75], // (one of the heaps of earth for the big flowers: `taken` in set-dorp.js, keep the two the same)
+  bos: [5.4, -43.35], // (in the front row of pines along the way east to the fawn: `WATCHER` in set-bos.js, keep the two the same)
+  wei: [41.15, 2.63], // (in the thick of the corn beside the way through: the stalks bow down as she passes, and he does not)
+  strand: [71.6, 35.05], // (beside the swimmers' green parasol, a parasol too; his towel is with theirs in set-strand.js)
+  regenboog: [169.15, 69.73], // (the gap in the row of candy canes behind the flamingos' pond: set-regenboog.js)
+  kasteel: atCastle(10.7, -12.5), // (a clipped bush in a pot beside the one the rose keeper clips)
+  sneeuw: [16.4, -100.6] // (among the penguins: from here he waddles along with them)
 };
 /** where her sister hides on each island, in hide and seek (seek.js; the forest has its own round at the beech): three
  *  spots each, the world's measure, picked from the island's map */
@@ -972,18 +1001,16 @@ const HIDES = {
     [-13.1, -11.2]
   ],
   wei: [
-    // (two bales on the farm's lawn, one by the lane and one by the hay heap. Only two: the rowing boat by the giant's
+    // (two bales on the farm's lawns, one on the play lawn by the lane, one between the donkey and the rabbits' hill. Only two: the rowing boat by the giant's
     // lawn was the third, and Oscar had it taken away, 2026-12-24)
-    [56.55, -1.27],
-    [60.95, 4.13]
+    [73.6, 2.2],
+    [57.4, 6.74]
   ],
   regenboog: [
-    // (the candy town, 2026-12-18: behind a tree of the woods on the way north, at the market's east end past the
-    // chocolate fountain (it was behind the lemonade stand, which moved into the market row), behind the bears' home on the
-    // square)
-    [146.05, 62.93],
-    [180.65, 54.13],
-    [144.45, 71.43]
+    // (by the way to the paper works, between the square and the balloon wood, on the lawn between the biscuit doors and the square)
+    [165.65, 63.33],
+    [139.45, 67.33],
+    [156.05, 77.53]
   ],
   kasteel: [
     // (the valley, the lake's north path, the fair's toy chest: seek.js asks only those she can get to)
@@ -1028,7 +1055,7 @@ function buildSet(def) {
     root,
     girl,
     uni,
-    sfx,
+    sfx: s.name === 'dorp' ? villageVoices.effects(sfx) : sfx,
     confetti,
     bitGeo,
     starGeo,
@@ -1101,6 +1128,10 @@ function buildSet(def) {
         return false;
       };
     },
+    // (a low step with a lip: fn(x, z, y), the world's measure, gives the height for who walks there, or null)
+    lip: fn => {
+      s.lip = fn;
+    },
     floorBox: (h, x0, z0, x1, z1) => {
       s.floors.push({ h, box: [x0 + ox, z0 + oz, x1 + ox, z1 + oz] });
     },
@@ -1135,6 +1166,10 @@ function buildSet(def) {
       obj.userData.tap = fn;
       s.taps.push(obj);
     },
+    // (a row of stones: how high whoever crosses it hops at a spot, gorge.js hopWay)
+    hops: fn => {
+      (s.hops = s.hops || []).push(fn);
+    },
     // a rail she is led along (the candy island's cake stair): fn(ix, iz, keys, goal) turns her push into a way along it,
     // [x, z], or null where it has nothing to say. keys: the push is her own (keys, stick); goal: where a walk is taking her
     guide: fn => {
@@ -1146,6 +1181,11 @@ function buildSet(def) {
     /** a tap that hit nothing that answers by itself: fn(cx, cy, hit, onHer) with the finger's place on the screen and the piece of
      *  ground under it (three's hit, or null on the sky and the sea's end). True: taken. 'hold': taken, and a finger that
      *  stays down and moves asks again (the meadow's gorge: she keeps to the stones, wherever the finger is) */
+    /** fn(p, up, fig): where a tap sends her, before what is under the finger gets it, or null (p: the ground there; up: above her;
+     *  fig: the figure under the finger) */
+    steerTap: fn => {
+      s.steerTap = fn;
+    },
     screenTap: fn => {
       s.screenTap = fn;
     },
@@ -1160,7 +1200,7 @@ function buildSet(def) {
       f.thing = !!spec.thing || LIFELESS.has(spec);
       f.homeSet = s;
       s.figs.push(f);
-      tapTarget(f.g, () => tapFigure(f), s.taps, s.tapSpots);
+      tapTarget(f.g, hit => tapFigure(f, hit), s.taps, s.tapSpots);
       return f;
     },
     // a door: walking into `zone` in the direction `dir` is a cut to the door of the same name on another set, where she then
@@ -1187,7 +1227,21 @@ function buildSet(def) {
       camCut = true;
       if (why) watch.meantCut = why;
     },
-    dip: (then, secs = 0.7) => dip(then, secs), // the picture dips to dark over `secs`, `then` runs in the dark (and the camera jumps there), and it comes back over `secs`
+    /** the film bars come in by themselves, this far (0 .. 1), while she still walks on: a film is near. Asked for every frame */
+    barsIn: k => {
+      barsWant = k;
+    },
+    /** a roof: no rain under it (rain.js) */
+    under: r => rains.under(r),
+    /** how hard it rains (0 .. 1) */
+    rainNow: () => rains.rain,
+    /** it has stopped raining, at once (in the dark of a dip) */
+    rainOver: () => {
+      rainTarget = 0;
+      rains.dry();
+    },
+    // (`hold`: how many seconds it stays dark)
+    dip: (then, secs = 0.7, hold = 0.28) => dip(then, secs, false, hold), // the picture dips to dark over `secs`, `then` runs in the dark (and the camera jumps there), and it comes back over `secs`
     fadeIn: (secs = 0.8) => dip(null, secs, true), // (from dark at once: a door's swap that should come up slowly)
     lens: o => {
       lens = o;
@@ -1206,6 +1260,20 @@ function buildSet(def) {
     nudgeSky: () => {
       nudge = true;
     }, // for this frame: the day/night button wiggles now and then (the mountain's top by day: night is what is wanted)   // for this frame: shot keys laid over the shot (the meadow's sun out over the sea, sharp while it hangs there)
+    /** every light out (0 .. 1), for a film: asked for every frame, or it comes back by itself. Never saved */
+    gloom: k => {
+      gloom = k;
+    },
+    /** a square full of lamps (0 .. 1): warm and bright under a night sky. Asked for every frame, as gloom is */
+    gala: k => {
+      gala = k;
+    },
+    /** a light of its own for one place (0 .. 1) while it is day elsewhere, asked for every frame: 'violet', early evening on
+     *  the fortune teller's islet; 'wood', green and dim under the witch's pines */
+    twilight: (k, tone = 'violet') => {
+      twilight = k;
+      twilightTone = TWILIGHT[tone];
+    },
     night: (now = false) => {
       eveTarget = 1;
       if (now) eve = 1;
@@ -1216,6 +1284,20 @@ function buildSet(def) {
       eve = k;
       eveTarget = 1;
       dusk = Math.sin(Math.min(1, Math.max(0, k)) * Math.PI);
+    },
+    /** dark and pouring, asked for every frame (shednight.js): `k` how dark it is (0 .. 1), `rain` whether it rains, `rise` the
+     *  sky glows as at sunrise. The button does nothing meanwhile; not asked for any more, it is an ordinary dry day */
+    storm: (k, rain = true, rise = false) => {
+      const was = !!eveTarget;
+      storming = 2;
+      eve = eveTarget = k;
+      rainTarget = rain ? 1 : 0;
+      if (rise) dusk = Math.sin(k * Math.PI);
+      const night = k > 0.5;
+      if (night !== was || skyNight !== night) {
+        skyIcon(night);
+        rainTarget = rain ? 1 : 0;
+      }
     },
     ending: () => goHome(), // the end of the story: the unicorn flies the sleeping girls home to bed, and they dream of an egg again
     // an island under the sea (the rainbow island, until she has rowed through all seven rings: set-regenboog.js). Sunk, it has
@@ -1237,6 +1319,7 @@ function buildSet(def) {
     stopPlay,
     playing: () => playing,
     walkThen,
+    camera, // (to draw a thing a little before another: the bottle's teat, farmbits.js)
     /** the unicorn flutters in a bow to (x, z), over what is in between (a hedge that closed between her and it) */
     leap: (x, z) => flutter(x, z),
     walkBeside,
@@ -1247,6 +1330,8 @@ function buildSet(def) {
     // (by solids and walls only: a car or a ball asks this for itself, and it is drawn there; what is drawn is for whoever
     //  walks, her and her unicorn)
     free: (x, z, fromH) => free(x, z, fromH, girl, -1),
+    // (by what is drawn too, a hand's width round: for a small animal that runs about by itself)
+    clear: (x, z, fromH) => free(x, z, fromH, girl, 0.1),
     heightAt: (x, z) => heightAt(x, z),
     riding: () => ride.on,
     takeOff: first => takeOff(first), // (on her winged unicorn's back: up they go, as the wing button does; the witch's wings film ends so, `first`: with the first flight's film)
@@ -1403,6 +1488,8 @@ function buildSet(def) {
       return !!f && !f.swim;
     }, // is there ground here (any island's, a jetty, a mountain), not water? (the boat keeps off it)
     land: (x, z) => s.floors.some(f => f.pts && !f.swim && f.h !== null && inPoly(f.pts, x, z)), // is this spot (the world's measure) on this island's own ground (not a bridge, not the water)?
+    // Neighbours keep moving off camera. Only nearby actions on her island are audible.
+    audible: (x, z, radius = 6) => set === s && Math.hypot(girl.x - x, girl.z - z) < radius,
     where: () => set.name, // the set she stands on now
     /** a thing the finger can drag: obj's pieces call d.start(x, y), d.move(x, y), d.end(x, y) with the finger's place on the screen */
     drag: (obj, d) => {
@@ -1803,6 +1890,7 @@ function layFarCards(s) {
 /** she stands on `s` now: its trees are themselves, every other set's are the glued piece */
 let pinned = false; // (a test may hold her on a set she does not stand on, to see that it makes no difference to the picture)
 function standOn(s) {
+  loadIslandSounds(ac, s.name);
   set = s;
   for (const q of sets)
     if (q.farTrees) {
@@ -1964,8 +2052,9 @@ function makeFigure(name, spec0) {
     h = h0,
     size = size0,
     kid = kid0;
+  // (`shared`: many of the same thing, one set of drawings between them: the lane's eighteen pines)
   const views = { side: draw, front, back },
-    cache = new Map();
+    cache = spec0.shared ? (spec0.drawings ??= new Map()) : new Map();
   // (left: the figure went with its set; its drawings still waiting in `warm` are not made)
   let left = false;
   const ahead = job => {
@@ -1986,6 +2075,14 @@ function makeFigure(name, spec0) {
     }),
     new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5 })
   ];
+  // (a used one may still have a sweet's colour: sweetmood.js)
+  mat.color.set('#ffffff');
+  if (mat.emissiveMap) {
+    mat.emissive.set('#000000');
+    mat.emissiveMap = null;
+    mat.emissiveIntensity = 1;
+    mat.needsUpdate = true;
+  }
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
   mesh.receiveShadow = false;
@@ -2041,11 +2138,17 @@ function makeFigure(name, spec0) {
   const tex = (view, i, ps = poseOf(i), eyes = fig.eyes, spread = fig.spread) => {
     // (a unicorn whose paper wings beat is drawn without her folded wing: `bare`, figures.js)
     const bare = !kid && spread && fig.spec && fig.spec.bare;
-    const key = kid ? `${view}|${ps}|${i}|${eyes}` : `${view}|${i}${bare ? '|bare' : ''}`;
+    const key = kid ? `${view}|${ps}|${i}|${eyes}|${fig.masked ?? ''}` : `${view}|${i}${bare ? '|bare' : ''}`;
     let t = cache.get(key);
     if (!t) {
       // (drawn when first shown: what it is made of is taken now, as she may change clothes or become her sister later)
-      const [w1, h1, kid1, wear1, dv] = [w, h, kid, fig.wear, (bare && bare[view]) || views[view] || views.side];
+      const [w1, h1, kid1, wear1, dv] = [
+        w,
+        h,
+        kid,
+        fig.masked != null ? { ...fig.wear, duik: fig.masked } : fig.wear,
+        (bare && bare[view]) || views[view] || views.side
+      ];
       t = lazyTex(() =>
         cutout(
           w1,
@@ -2076,7 +2179,17 @@ function makeFigure(name, spec0) {
     }
   };
   /** one drawing of a pose made ahead */
-  fig.prime = (i, ps) => tex('side', i, ps, 'open').image;
+  fig.prime = (i, ps, v = 'side') => tex(v, i, ps, 'open').image;
+  /** her pose drawn this very frame, all of it, not at the next stop-motion tick: for a movement that has to run smoothly */
+  fig.drawNow = () => {
+    fig.eyes = fig.asleep ? 'shut' : fig.eyes;
+    fig.setFrame(0, fig.view);
+    fig.sitY = seatDrop(fig);
+    fig.bob = fig.tilt = 0;
+    pose.position.y = -(fig.sink || 0) - fig.sitY;
+    pose.rotation.z = 0;
+    mesh.scale.x = fig.view === 'side' ? fig.face : 1;
+  };
   /** make the standing frame and the walk of every view ahead of time: at once (now) or a few per frame */
   fig.warmUp = now => {
     for (const v of Object.keys(views))
@@ -2124,8 +2237,10 @@ function makeFigure(name, spec0) {
   fig.point = ([px, py], d = 0) => mesh.localToWorld(new THREE.Vector3((px / w - 0.5) * W, (1 - py / h) * H, d));
   fig.dispose = () => {
     left = true;
-    for (const t of cache.values()) t.dispose();
-    cache.clear();
+    if (!spec0.shared) {
+      for (const t of cache.values()) t.dispose();
+      cache.clear();
+    }
     mat.map = depth.map = null;
     mat.clippingPlanes = depth.clippingPlanes = null;
     figMats.push([mat, depth]);
@@ -2139,6 +2254,12 @@ function makeFigure(name, spec0) {
   return fig;
 }
 const fig = (name, k) => makeFigure(name, FIGS[k]);
+/** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
+function seatDrop(f) {
+  return f.kid && /^(sit|roei|ride|lig\d+)$/.test(f.poseName || '')
+    ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
+    : 0;
+}
 /** the unicorn flutters in a bow to (x, z), over what is in between */
 function flutter(x, z) {
   if (uniLeap || uni.busy || uni.away || ride.on) return;
@@ -2404,45 +2525,20 @@ function stepFin(dt) {
     confetti(fin.x, SEA_H + 0.05, fin.z + 0.1, ['#8fc3cc', '#f6efe2', '#7fbcc0'], 8, undefined, 1.8);
   }
 }
-/* the mask and snorkel she wears while she swims: a card of its own on her face */
-const mask = makeFigure('snorkel', SNORKEL);
-mask.thing = true;
-// (worn on her face: it belongs on her card, watch.js)
-mask.with = girl;
-mask.g.visible = false;
+/* the mask and snorkel she wears while she swims and dives: drawn on her head itself (kids.js, goggles), so they go with it
+   however she lies or turns */
 let bubble = 0;
 function stepMask(dt) {
   const diving = !!(playing && playing.mask); // (the dive under the pier: a toy that wants her mask on, set-duik.js)
   const fl = girl.swimming ? floorAt(girl.x, girl.z, girl) || {} : {};
-  mask.g.visible =
-    diving || (!!girl.swimming && gear.snorkel && !playing && girl.view !== 'back' && !fl.open && !fl.sea); // (no mask out at sea either: her mermaid tail is how she swims there)
-  if (!mask.g.visible) return; // (no mask in a bathing place, nor before she has found it)
-  girl.g.updateMatrixWorld(true);
-  const top = girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).top);
-  const k = girl.H / 1.2;
-  mask.g.scale.setScalar(k); // (as big as her face: Fenna's is bigger)
-  if (diving) {
-    // she lies along the water: the mask goes with her head, turned as she is (lean turns her about her feet)
-    const a = girl.lean || 0,
-      ux = -Math.sin(a),
-      uy = Math.cos(a),
-      d = (0.21 + 0.51 * 0.72) * k,
-      f = girl.face * 0.07 * k;
-    mask.x = top.x - ux * d + uy * f;
-    mask.z = top.z + 0.04;
-    mask.floatY = mask.y = top.y - uy * d + ux * f;
-    mask.face = girl.face;
-    mask.lean = a;
-    return;
-  }
-  mask.lean = 0;
-  mask.x = top.x + (girl.view === 'side' ? girl.face * 0.07 * k : 0);
-  mask.z = top.z + (girl.view === 'back' ? -0.03 : 0.04);
-  mask.floatY = mask.y = top.y - (0.21 + 0.51 * 0.72) * k;
-  mask.face = girl.view === 'side' ? girl.face : 1;
+  const on = diving || (!!girl.swimming && gear.snorkel && !playing && !fl.open && !fl.sea); // (no mask out at sea either: her mermaid tail is how she swims there)
+  // (`maskUp`, 0.5 to 0: she is pulling it down over her head, in a few held steps)
+  girl.masked = on ? Math.ceil(((diving && playing.maskUp) || 0) * 8) * 11 : null;
+  if (!on || diving) return; // (no mask in a bathing place, nor before she has found it)
   bubble -= dt;
   if (bubble <= 0 && girl.walking) {
     bubble = 0.55;
+    const top = girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).top);
     confetti(top.x, top.y - 0.45, top.z + 0.1, ['#f6efe2', '#cfeaf0'], 2, undefined, 0.9, true);
   }
 }
@@ -2576,12 +2672,18 @@ const heartGeo = (() => {
 
 /* ---------------- sound: a few soft synth notes ---------------- */
 let ac = null;
+const villageVoices = villageAudio(
+  () => ac,
+  () => set?.name === 'dorp'
+);
 // the sound is set up on her first touch (that takes a tenth of a second here: in the middle of play it was a hitch)
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => audio(), { once: true, capture: true });
 function audio() {
   if (!ac) {
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
+      loadRecordings(ac);
+      loadIslandSounds(ac, set?.name);
     } catch {}
   }
   if (ac && ac.state === 'suspended') ac.resume();
@@ -2738,7 +2840,7 @@ function playSong(name, inst, vol = 1, speed = 1, from = 0) {
     }
   };
 }
-function noise(dur, vol = 0.08, hp = 1200) {
+function noise(dur, vol = 0.08, hp = 1200, type = 'highpass') {
   const a = audio();
   if (!a) return;
   const t = a.currentTime,
@@ -2749,7 +2851,7 @@ function noise(dur, vol = 0.08, hp = 1200) {
     f = a.createBiquadFilter(),
     g = a.createGain();
   s.buffer = b;
-  f.type = 'highpass';
+  f.type = type;
   f.frequency.value = hp;
   g.gain.value = vol;
   s.connect(f);
@@ -2771,6 +2873,11 @@ const sfx = {
   },
   rustle(v = 1) {
     noise(0.4, 0.06 * v, 2400);
+  },
+  // a round bale rolling over (farmbits.js): a soft low bump of straw, then its dry rustle. No notes in it
+  baleRoll(v = 1) {
+    noise(0.3, 0.14 * v, 320, 'lowpass');
+    noise(0.45, 0.04 * v, 2400);
   },
   door(open) {
     tone(open ? 220 : 180, 0.12, 'triangle', 0.1, open ? 1.3 : 0.7);
@@ -2803,6 +2910,15 @@ const sfx = {
   boing() {
     tone(260, 0.22, 'sine', 0.09, 2.1);
   },
+  // (foldcake.js: the paper cake shooting up, and sinking back with a sigh)
+  fwoop(k = 1) {
+    noise(0.4, 0.09, 700);
+    tone(170 * k, 0.38, 'sine', 0.09, 3.2);
+  },
+  sigh() {
+    tone(420, 0.9, 'sine', 0.035, 0.45);
+    noise(0.8, 0.03, 900);
+  },
   thud(v = 1) {
     tone(120, 0.12, 'sine', 0.12 * v, 0.6);
     noise(0.08, 0.05 * v, 400);
@@ -2825,6 +2941,18 @@ const sfx = {
   moo() {
     tone(150, 0.9, 'sawtooth', 0.045, 0.85, 5);
     tone(300, 0.7, 'sine', 0.02, 0.85);
+  },
+  /** the donkey: up and in, then down and out, twice (donkey.js) */
+  heehaw() {
+    [0, 520].forEach(d => {
+      setTimeout(() => tone(400, 0.2, 'sawtooth', 0.035, 1.5, 6), d);
+      setTimeout(() => tone(300, 0.27, 'sawtooth', 0.05, 0.62, 9), d + 220);
+    });
+  },
+  /** and its foal, higher, and it cracks */
+  heehee() {
+    tone(720, 0.13, 'triangle', 0.06, 1.5, 6);
+    setTimeout(() => tone(620, 0.2, 'sawtooth', 0.03, 0.66, 12), 150);
   },
   bleat() {
     tone(560, 0.45, 'triangle', 0.05, 0.92, 14);
@@ -2948,6 +3076,11 @@ const sfx = {
       noise(0.07, 0.09, 1800);
       tone(1000, 0.04, 'square', 0.03, 0.7);
     }, 90);
+  },
+  /** a little kettle that boils (mudkitchen.js) */
+  kettle() {
+    tone(880, 1.3, 'sine', 0.03, 1.45, 9);
+    noise(1.2, 0.02, 3200);
   },
   /** a slide whistle, high to low: something falling, as in an old cartoon (mamafly.js) */
   whistle(d = 1.0) {
@@ -3168,8 +3301,14 @@ const sfx = {
   }
 };
 
+recordedEffects(
+  sfx,
+  () => ac,
+  () => set?.name
+);
+
 /* ---------------- gusts of wind ----------------
-   Now and then a gust crosses the picture from the left: a few dark curls of paper, turning as they go. Where it passes,
+   Now and then a gust crosses the picture from the left: a few small, thin grey curls you can half see through, turning as they go. Where it passes,
    the crowns of trees sway, and whatever a set says the wind does (set.wind(x, z): its toy windmills spin). Only out of
    doors, on sets with a sea round them. (Oscar's idea, 2026-11-26.) */
 const gust = { g: new THREE.Group(), curls: [], t: -1, next: 9, x: 0, z: 0, n: 0 };
@@ -3177,7 +3316,14 @@ gust.g.userData.live = true;
 gust.g.visible = false;
 scene.add(gust.g);
 {
-  const mat = new THREE.MeshStandardMaterial({ color: '#3f3a48', roughness: 1, side: THREE.DoubleSide });
+  const mat = new THREE.MeshStandardMaterial({
+    color: '#c9ced2',
+    roughness: 1,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.7,
+    depthWrite: false
+  });
   for (let c = 0; c < 4; c++) {
     // a curl: a ribbon wound into a spiral, with a long tail behind it
     const pos = [],
@@ -3233,8 +3379,8 @@ scene.add(gust.g);
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, mat);
-    m.position.set(-c * 2.3 - (c % 2) * 0.7, 1.4 + ((c * 7) % 4) * 0.34, (((c * 5) % 3) - 1) * 1.1 - 0.6);
-    m.scale.setScalar(0.9 + (c % 3) * 0.2);
+    m.position.set(-c * 1.7 - (c % 2) * 0.5, 1.4 + ((c * 7) % 4) * 0.34, (((c * 5) % 3) - 1) * 1.1 - 0.6);
+    m.scale.setScalar(0.5 + (c % 3) * 0.1);
     gust.g.add(m);
     gust.curls.push(m);
   }
@@ -3566,7 +3712,7 @@ const skies = weather({
   camera,
   set: () => set,
   eve: () => eveTarget,
-  busy: () => !!(playing && playing.cinema) || flight.on,
+  busy: () => !!(playing && playing.cinema) || flight.on || !!storming,
   raining: () => rains.rain,
   flies: () => gear.wings,
   start: () => (rainTarget = 1),
@@ -3626,8 +3772,13 @@ function approachGift(gift) {
   if (feed) {
     const [x, z] = feed;
     const [px, pz] = besideSpot(x, z, 0.89, 0.08);
-    if (Math.hypot(px - girl.x, pz - girl.z) > 0.13) {
-      if (!target) target = goTo(px, pz, { gift });
+    // (a fence or a wall may keep her from the very spot: where her walk ends, near enough, will do)
+    if (Math.hypot(px - girl.x, pz - girl.z) > 0.13 && !(gift.there && Math.hypot(x - girl.x, z - girl.z) < 1.15)) {
+      const then = () => {
+        gift.there = true;
+        approachGift(gift);
+      };
+      if (!target && !gift.there) target = goTo(px, pz, { gift, then, near: 1.5 });
       return;
     }
     if (Math.hypot(f.x - x, f.z - z) > 0.12) {
@@ -3642,7 +3793,9 @@ function approachGift(gift) {
   faceTo(f.x, f.z);
   give(f);
 }
-function tapFigure(f) {
+/** `hit`: where on its card the finger came down (a signpost has a board for every way) */
+function tapFigure(f, hit) {
+  villageVoices.interrupt();
   if (f !== girl && !f.thing && offerGift(f)) return; // (what she holds is given to the living only: not to the kite, the can or a basket)
   if (f === uni) {
     // (a moment may want the tap on her for itself: on the candy island, fallen off the cake, she waits for her girl)
@@ -3665,7 +3818,7 @@ function tapFigure(f) {
     }
     floss(girl);
   } // (holding something: a tap on her puts it down)
-  else if (f.onTap) f.onTap();
+  else if (f.onTap) return f.onTap(hit);
 }
 
 /* a tap on one of the sisters: a bit of the floss dance (Oscar, 2026-12-16: "the girls should not jump when clicked but do
@@ -3833,7 +3986,7 @@ function flossing(f, dt) {
     f.flossT -= dt;
     // a soft swish at each swing
     const i = Math.floor(f.flossClock / STEP) % FLOSS;
-    if (i !== f.flossF && i % (FLOSS / 2) === 0 && f.g.visible) sfx.swish(1);
+    if (i !== f.flossF && i % (FLOSS / 2) === 0 && f.g.visible && !f.toMusic) sfx.swish(1); // (`toMusic`: at a party the music is enough)
     f.flossF = i;
   }
   if (!on || f.flossT <= 0) {
@@ -4382,11 +4535,17 @@ function takeCoin(o) {
 }
 /* what she wears: bought once, then hers (both sisters may wear it), each sister her own things on */
 const wardrobe = { own: new Set(), on: { anna: {}, fenna: {} } };
+// (what a sweet from the sweet works did to each sister's drawing, sweetmood.js: never saved)
+const sweetOn = {};
 const redressBoth = () => {
-  girl.redress({ ...wardrobe.on[girl.kid] });
-  zus.redress({ ...wardrobe.on[zus.kid] });
+  girl.redress({ ...wardrobe.on[girl.kid], ...(sweetOn[girl.kid] || {}) });
+  zus.redress({ ...wardrobe.on[zus.kid], ...(sweetOn[zus.kid] || {}) });
 };
 const closet = {
+  sweet(extra) {
+    sweetOn[girl.kid] = extra;
+    redressBoth();
+  },
   owns: id => wardrobe.own.has(id),
   wearing: id => Object.values(wardrobe.on[girl.kid]).includes(id),
   worn: () => ({ ...wardrobe.on[girl.kid] }),
@@ -4608,16 +4767,23 @@ function goHome() {
     delete gear.cubMask;
     delete gear.metCub;
     delete gear.biscuitOpen;
-    delete gear.bearFound;
-    delete gear.bearSweets;
-    delete gear.bearRainbow;
     delete gear.wingTry;
     delete gear.treasureMap;
+    delete gear.boatTry;
     delete gear.sawMama;
     delete gear.babyFell;
     delete gear.star;
+    delete gear.sweets;
+    delete gear.lambDown;
+    delete gear.paper;
+    delete gear.wrapped;
     delete gear.scarf; // (hers alone: the next baby gets its own)
     delete gear.picnic;
+    delete gear.storm;
+    delete gear.penFriends;
+    delete gear.foalFriend;
+    delete gear.sawLeap;
+    delete gear.cakes;
     delete gear.melk;
     delete gear.aardbei;
     gear.cycle = (gear.cycle || 0) + 1;
@@ -4919,6 +5085,8 @@ function nextHints() {
   }
   if (!hatched()) return null;
   if (!LOST.starPast(gear, 'seen')) return ['vuurtoren', 'lamp'];
+  // (the boat first: only sitting in it do they find that it has no oar, and then Captain Ko calls)
+  if (!gear.oars && !gear.boatTry && !gear.snorkel && !gear.treasureMap) return ['boot', 'golfster'];
   if (!gear.oars) return gear.snorkel ? ['bellen', 'roeispanen'] : ['ko', 'schat'];
   if (!gear.island) return ['boot', 'golfster'];
   if (!LOST.starPast(gear, 'worn')) return ['ster'];
@@ -5164,7 +5332,6 @@ const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 },
     'hol',
     'grot',
     'winkel',
-    'taart',
     'kat',
     'boomhut',
     'blokhut',
@@ -5272,8 +5439,8 @@ function takeOff(first = false) {
   coins.reward('vliegen', uni.x, uni.y + 2, uni.z);
 }
 /* The first flight, a film of about eleven seconds (my idea of a special first time, after Oscar's ask). Still on the ground
-   her wings open out of the folded one and beat big and slow, the camera close and low beside them; three strong beats blow
-   the dust about, and up they go, slowly, the camera staying down so we look up at them against the sky; above the pines
+   her wings open out of the folded one and beat big and slow, the camera close beside them; three strong beats blow
+   the dust about, and up they go, slowly, the camera rising with them over the pines; above the wood
    the beats quicken, they climb high with a trail of sparkles, and the camera swings once all the way round them while it
    pulls back, until the whole world lies below; then they glide down to flying height and the girls fly on their own.
    No tap or stick does anything meanwhile, the wing button hides. */
@@ -5282,9 +5449,11 @@ function takeOff(first = false) {
 const FIRST = { open: 1.6, lift: 4.4, climb: 6.4, swing: 9.8, star: 11.6, end: 18.2, far: 7 };
 // the camera through it: [time, span, rise, how much of the height it looks up to, turn round them, sharp part]
 const FIRST_CAM = [
-  [0, 6.6, 0.12, 1, 0, 1],
-  [FIRST.open, 6, 0.04, 1, 0, 1],
-  [FIRST.lift, 8, -0.06, 1.05, 0, 1.6],
+  // (from the side the witch's film was seen from (folk.js, yaw -0.4), over the tips of the pines before her garden; as
+  // they rise the camera comes level with them, by then above the wood)
+  [0, 6.6, 0.42, 1, -0.4, 1],
+  [FIRST.open, 6.4, 0.4, 1, -0.4, 1],
+  [FIRST.lift, 8, 0.2, 1.05, -0.4, 1.6],
   // (up behind them and over the pines first: the turn round them only once the camera is well above the trees)
   [FIRST.climb, 15, 0.5, 0.85, 0.2, 2.4],
   [FIRST.swing, 26, 0.55, 0.85, Math.PI * 2, 3.4],
@@ -5856,8 +6025,21 @@ let steerTo = null; // where she steers a toy to (the boat): a tap on the water
   b.innerHTML = '<i></i><i></i>';
   document.body.appendChild(b);
 }
-let barsOn = false;
+let barsOn = false,
+  barsWant = 0,
+  barsAt = 0;
+const barEls = document.querySelectorAll('#bars i');
 function filmBars(on) {
+  // (on their way in before the film: S.barsIn; the film itself takes them on from where they are)
+  const k = on ? 0 : barsWant;
+  barsWant = 0;
+  if (k !== barsAt) {
+    barsAt = k;
+    barEls.forEach((b, i) => {
+      b.style.transition = k ? 'none' : '';
+      b.style.transform = k ? `translateY(${(i ? 1 : -1) * (1 - k) * 100}%)` : '';
+    });
+  }
   if (on === barsOn) return;
   barsOn = on;
   document.body.classList.toggle('cinema', on);
@@ -5866,7 +6048,7 @@ const fadeEl = document.body.appendChild(document.createElement('div'));
 const FADE0 = 'opacity .13s linear';
 let dipT = 0;
 /** a slow dip to dark and back (a door's own fade is quick): `then` in the dark, the camera jumping there; from dark at once with `now` */
-function dip(then, secs, now = false) {
+function dip(then, secs, now = false, hold = 0.28) {
   const id = ++dipT,
     up = () => {
       if (id !== dipT) return;
@@ -5894,7 +6076,7 @@ function dip(then, secs, now = false) {
       if (id !== dipT) return;
       if (then) then();
       camCut = true;
-      setTimeout(up, 280);
+      setTimeout(up, hold * 1000);
     },
     secs * 1000 + 40
   );
@@ -6075,9 +6257,12 @@ function seaAt(x, z) {
   }
   return { h: SEA_H, set: near, swim: true, open: false, wade: 0, sea: true };
 }
-// the crawl (Oscar, 2026-12-22: "we also need swimming motion in the water"): how far over she lies on the water, seen from
-// the side, and how much higher she comes than when she treads water (from the side, from the front)
-const SWIM = { lean: 1.12, up: 0.22, upFront: 0.1 };
+// the crawl: how far over she lies on the water, seen from the side, and how much higher she comes than when she treads
+// water (from the side, from the front)
+const SWIM = { lean: 1.32, up: 0.08, upFront: 0.07 };
+/** how far a girl's card goes down in deep water: to just under her neck, each sister by her own height. That is where her
+ *  shoulders are, so she also leans over about them and they stay at the surface */
+const afloat = f => ((f.h - KID[f.kid].neck - 10) / f.h) * f.H;
 /** she swims: moving through a bathing water's deep part she does the crawl (kids.js, the pose 'swim'): from the side her card
  *  lies along the water, from the front and the back it stays up and her arms go round. Still again, she treads water */
 function stroke(f, deep, dt) {
@@ -6092,20 +6277,31 @@ function stroke(f, deep, dt) {
   if (playing) {
     // (a toy has her now: it leans her itself)
     f.stroking = false;
-    f.lean = f.strokeUp = 0;
+    f.lean = f.over = f.strokeUp = 0;
     return;
   }
-  f.lean = (f.lean || 0) + ((go && side ? -f.face * SWIM.lean : 0) - (f.lean || 0)) * ease;
+  // (she turns round with her drawing, at once: eased through, she lay on her back for a moment)
+  f.over = (f.over || 0) + ((go && side ? SWIM.lean : 0) - (f.over || 0)) * ease;
+  if (side) f.overTo = f.mesh.scale.x < 0 ? -1 : 1;
+  f.lean = -(f.overTo || 1) * f.over;
   f.strokeUp = (f.strokeUp || 0) + ((go ? (side ? SWIM.up : SWIM.upFront) : 0) - (f.strokeUp || 0)) * ease;
   if (!go && Math.abs(f.lean) < 0.02 && f.strokeUp < 0.01) {
-    f.lean = f.strokeUp = 0;
+    f.lean = f.over = f.strokeUp = 0;
     f.stroking = false;
   }
   // her feet kick up a little water
   f.wake = go ? (f.wake || 0) + dt : 0;
   if (f.wake > 0.32) {
     f.wake = 0;
-    confetti(f.x - f.dirX * 0.62, f.y + 0.06, f.z - f.dirZ * 0.4 + 0.06, ['#f6efe2', '#eaf7f4'], 3, undefined, 1.3);
+    confetti(
+      f.x - f.dirX * f.H * 0.45,
+      f.y + 0.06,
+      f.z - f.dirZ * 0.4 + 0.06,
+      ['#f6efe2', '#eaf7f4'],
+      3,
+      undefined,
+      1.3
+    );
   }
 }
 /** how far out into a water with a sandy shelf (x, z) lies: 0 at the land's edge, 1 from `d` out */
@@ -6550,8 +6746,11 @@ function pickAt(cx, cy) {
     for (; o; o = o.parent) if (!o.visible && !o.userData.baked) return false;
     return true;
   }; // (glued pieces are hidden, but stand for what they were glued into)   // (a hidden thing is not there to tap: a plant not grown yet)
+  // (an invisible box for one part of a big figure, the giant's nose: only where his card is drawn behind the finger)
+  const onCard = f => !f || ray.intersectObject(f.g, true).some(h => h.object.userData.fig === f && solidAt(f, h.uv));
   const fair = h =>
       shown(h.object) &&
+      onCard(h.object.userData.partOf) &&
       !(h.object.userData.fig === zus && !zus.out) &&
       (!h.object.userData.fig || (h.object.userData.fig.g.visible && solidAt(h.object.userData.fig, h.uv))),
     first = hits.find(fair);
@@ -6732,7 +6931,8 @@ function solidAt(fig, uv) {
   }
   const px = Math.round(uv.x * (cv.width - 1)),
     py = Math.round((1 - uv.y) * (cv.height - 1)),
-    r = Math.round(cv.width * 0.08);
+    // (`reach`: the finger's width round the drawing as a part of the card's width; a huge card wants far less)
+    r = Math.max(1, Math.round(cv.width * (fig.reach ?? 0.08)));
   for (let dy = -r; dy <= r; dy += r)
     for (let dx = -r; dx <= r; dx += r) {
       const x = clamp(px + dx, 0, cv.width - 1),
@@ -6796,7 +6996,26 @@ canvas.addEventListener('pointerdown', e => {
       return;
     }
   } // something to drag with the finger comes first (the castle's keys, to their gate)
+  // (a set may say where a tap goes before the thing under the finger does: the forest's lane of pines, where the camera
+  // looks along the way. Not a tap on her, her unicorn or her sister)
+  if (!through) {
+    const fig = pickAt(e.clientX, e.clientY)?.object.userData.fig,
+      to =
+        !fig || ![girl, uni, zus].includes(fig)
+          ? set?.steerTap?.(groundPoint(e.clientX, e.clientY), e.clientY < herOnScreen()[1] + 12, fig)
+          : null;
+    if (to) {
+      target = goTo(...to);
+      hold = null;
+      return;
+    }
+  }
   const hit = pickAt(e.clientX, e.clientY); // something to drag with the finger (the castle's keys, to their gate)
+  // (a thing that answers 'on' only rustled: the tap was for the ground behind it as well)
+  const walkOn = () => {
+    const p = groundPoint(e.clientX, e.clientY);
+    if (p) target = goTo(p.x, p.z);
+  };
   function lift(piece) {
     if (through || ride.on) return false;
     const d = sets.find(q => q.table)?.table.grab(piece, e.clientX, e.clientY);
@@ -6813,7 +7032,7 @@ canvas.addEventListener('pointerdown', e => {
       sets.some(q => q.screenTap && q.screenTap(e.clientX, e.clientY, null, true))
     )
       return;
-    hit.object.userData.tap(hit);
+    if (hit.object.userData.tap(hit) === 'on') walkOn();
     return;
   } // (the hit goes along: a field of flowers is one piece and has to know which flower)
   for (const q of sets) {
@@ -6833,7 +7052,7 @@ canvas.addEventListener('pointerdown', e => {
   if (near) {
     const mesh = near.obj.children[0]?.children[0];
     if (mesh?.userData.fig && lift({ object: mesh })) return;
-    near.fn();
+    if (near.fn() === 'on') walkOn();
     return;
   }
   {
@@ -6915,18 +7134,27 @@ canvas.addEventListener('lostpointercapture', e => {
 /* ---------------- day, evening and rain ---------------- */
 let eve = 0,
   eveTarget = 0,
+  gloom = 0,
+  gala = 0,
   dusk = 0,
+  storming = 0, // (frames a story's storm still holds the sky: S.storm)
+  skyNight = false,
+  twilight = 0,
+  twilightTone = null,
   rainTarget = 0; // (rain.js: 1 while it rains; never in the evening. It is not chosen: weather.js lets it rain)
 const skyBtn = document.getElementById('sky');
 /** the button shows the sun by day and the moon at night (an svg has no `hidden` of its own: the attribute is set).
  *  Night always stops the rain */
 function skyIcon(night) {
   if (night) rainTarget = 0;
+  skyNight = night;
   document.getElementById('sun').toggleAttribute('hidden', night);
   document.getElementById('moon').toggleAttribute('hidden', !night);
 }
 // (Oscar, 2026-12-04: rain is no longer a third sky on this button, "it serves no story purpose"; it comes by itself, weather.js)
 skyBtn.addEventListener('click', () => {
+  // (a storm is not to be clicked away)
+  if (storming) return void sfx.click();
   eveTarget = eveTarget ? 0 : 1;
   skyIcon(!!eveTarget);
   sfx.chime();
@@ -7349,7 +7577,7 @@ function writeSave() {
       look: { anna: lookOf('anna'), fenna: lookOf('fenna') },
       where: lastSpot,
       isle: lastOn,
-      eve: eveTarget,
+      eve: storming ? 0 : eveTarget,
       t: Date.now(),
       point: testPoint
     })
@@ -7367,6 +7595,15 @@ function restoreSave(sv) {
   delete gear.petSeats;
   delete gear.schilderij;
   delete gear.orkest;
+  delete gear.sweets;
+  delete gear.lambDown;
+  delete gear.storm;
+  delete gear.penFriends;
+  delete gear.foalFriend;
+  delete gear.sawLeap;
+  delete gear.cakes;
+  delete gear.paper;
+  delete gear.wrapped;
   gear.crown = gear.scarf = false; // (a save from before the crown, or grandma's scarf, has none)
   Object.assign(gear, sv.gear || {});
   delete gear.grown;
@@ -7387,13 +7624,18 @@ function restoreSave(sv) {
   for (const k of sv.seen || []) purse.seen.add(k);
   for (const id of sv.own || []) wardrobe.own.add(id);
   Object.assign(wardrobe.on, sv.on || {});
-  for (const w of ['anna', 'fenna']) setLook(w, sv.look && sv.look[w]);
+  for (const w of ['anna', 'fenna']) {
+    setLook(w, sv.look && sv.look[w]);
+    delete sweetOn[w];
+  }
   redressBoth();
   showCoins(); // (the sister button's face is drawn after this, with her look)
   uni.away = ['dream', 'zoek', 'ei'].includes(quest.stage);
   uni.g.visible = !uni.away;
   if (purse.seen.has('pompoen') || quest.stage === 'baby')
     for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate(); // the pumpkin shrank when she poured the potion over it (not just because she has the potion: then she still pours it)
+  if (sv.open)
+    for (const s of sets) if (s.toys && s.toys[sv.open] && s.toys[sv.open].openGate) s.toys[sv.open].openGate();
   eve = eveTarget = sv.eve ? 1 : 0;
   rainTarget = 0; // (a save from when rain was a sky of its own opens by day: the weather lets it rain, weather.js)
   skyIcon(!!eveTarget);
@@ -7630,10 +7872,12 @@ if (savesBtn) {
 const FEATHERS3 = ['uil', 'meeuw', 'papegaai'],
   GATES = ['poort-1', 'poort-2', 'poort-3', 'trap-gezien'];
 const T0 = { potion: true, metWitch: true },
+  LAMB = { lambFound: true, lambHome: true },
   T1 = { ...T0, snorkel: true },
   T1b = { ...T1, oars: true },
   T2 = { ...T1b, island: true, boat: 'regenboog', sawMama: true },
-  T3 = { ...T2 },
+  // (the candy island's doors open, the cubs home)
+  T3 = { ...T2, biscuitOpen: true, metCub: true, cubsHome: 3, cubMask: 7 },
   T4 = { ...T3, wings: true };
 const BITS3 = ['paddenstoel', 'eikel', 'knoop'];
 const STORY_POINTS = [
@@ -7645,9 +7889,20 @@ const STORY_POINTS = [
       ['The fortune teller: where is the egg?', { stage: 'zoek', at: ['kat', 'start'] }],
       ['The drawbridge: the keeper lets her', { stage: 'zoek', gear: { sawCave: true }, at: ['dorp', 'gate'] }],
       ['The forest asleep: the harpist', { stage: 'zoek', at: ['bos', 'start'] }],
-      ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'crossing'] }],
-      ['The egg found, in its cave', { stage: 'ei', at: ['hol', 'start'], seen: ['ei'] }],
+      ['The lane of sleeping trees', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'lane'] }],
+      [
+        'The forest awake: to the cave',
+        { stage: 'zoek', gear: { forestAwake: true, forestLane: [...Array(13).keys()] }, at: ['bos', 'crossing'] }
+      ],
+      [
+        'The cave, its three puzzles solved: to the egg',
+        { stage: 'zoek', gear: { forestAwake: true }, open: 'hol', at: ['hol', 'three'] }
+      ],
       ['The drawing on the cave wall: the way to the mountain', { stage: 'ei', at: ['hol', 'nest'], seen: ['ei'] }],
+      [
+        'The egg found, on her way out of its cave',
+        { stage: 'ei', gear: { sawMural: true, sawPumpkin: true }, at: ['hol', 'start'], seen: ['ei'] }
+      ],
       ['The witch, with the egg (meeting her)', { stage: 'ei', at: ['bos', 'witch'], seen: ['ei'] }],
       [
         'The witch met: nothing found yet',
@@ -7660,7 +7915,22 @@ const STORY_POINTS = [
       ],
       ['The potion: to the pumpkin on the bridge', { stage: 'ei', gear: T0, at: ['dorp', 'thorns'], seen: ['ei'] }],
       ['The meadow: the egg to the nest on the hill', { stage: 'ei', gear: T0, at: ['wei', 'start'], seen: ['ei'] }],
-      ['The mountain: the egg up to the nest on the top', { stage: 'ei', gear: T0, at: ['wei', 'top'], seen: ['ei'] }]
+      [
+        'The mountain: the first look at it',
+        { stage: 'ei', gear: { ...T0, ...LAMB }, at: ['wei', 'fall'], seen: ['ei'] }
+      ],
+      [
+        'The mountain: the storm comes up on the first ledge',
+        { stage: 'ei', gear: { ...T0, ...LAMB, storm: 'seen' }, at: ['wei', 'climb'], seen: ['ei'] }
+      ],
+      [
+        'The storm: the lamb leads them to the shed',
+        { stage: 'ei', gear: { ...T0, ...LAMB, storm: 'dark' }, at: ['wei', 'sheep'], seen: ['ei'] }
+      ],
+      [
+        'The mountain: the egg up to the nest on the top',
+        { stage: 'ei', gear: { ...T0, ...LAMB, storm: 'done' }, at: ['wei', 'top'], seen: ['ei'] }
+      ]
     ]
   ],
   [
@@ -7679,8 +7949,17 @@ const STORY_POINTS = [
         { stage: 'baby', gear: { ...T0, star: 'sent' }, at: ['strand', 'light'], seen: ['ei', 'uitgekomen'] }
       ],
       [
+        'The beach: the star seen, the boat without an oar',
+        { stage: 'baby', gear: { ...T0, star: 'seen' }, at: ['strand', 'jetty'], seen: ['ei', 'uitgekomen'] }
+      ],
+      [
         'The beach: the star seen, Captain Ko waves',
-        { stage: 'baby', gear: { ...T0, star: 'seen' }, at: ['strand', 'captain'], seen: ['ei', 'uitgekomen'] }
+        {
+          stage: 'baby',
+          gear: { ...T0, star: 'seen', boatTry: true },
+          at: ['strand', 'captain'],
+          seen: ['ei', 'uitgekomen']
+        }
       ],
       [
         'The dive under the pier: the oars',
@@ -7731,7 +8010,7 @@ const STORY_POINTS = [
         }
       ],
       [
-        'Candy island: the cake is open, the star on its top',
+        'Candy island: all three things on the party table',
         {
           stage: 'baby',
           gear: {
@@ -7743,16 +8022,16 @@ const STORY_POINTS = [
             cubsHome: 3,
             cubMask: 7,
             biscuitOpen: true,
-            bearFound: 3,
-            bearSweets: 3,
-            bearRainbow: true
+            lambDown: true,
+            paper: PRINTS,
+            sweets: [{ paint: [0.6, 0, 0], len: 0, air: 0.3, choc: 0, baked: 0, wet: 0, spr: [], spot: 0 }]
           },
-          at: ['regenboog', 'door'],
+          at: ['regenboog', 'square'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
       ],
       [
-        'Candy island: the baby fell off the cake',
+        'Candy island: the baby has the star, and cannot fly',
         {
           stage: 'baby',
           gear: {
@@ -7763,13 +8042,10 @@ const STORY_POINTS = [
             metCub: true,
             cubsHome: 3,
             cubMask: 7,
-            bearFound: 3,
-            bearSweets: 3,
-            bearRainbow: true,
             parrotOar: 'water',
             star: 'worn'
           },
-          at: ['regenboog', 'slide'],
+          at: ['regenboog', 'square'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
       ],
@@ -7777,7 +8053,7 @@ const STORY_POINTS = [
         'Candy island: the parrot and the drums',
         {
           stage: 'baby',
-          gear: { ...T2, parrotOar: 'water' },
+          gear: { ...T3, parrotOar: 'water' },
           at: ['regenboog', 'drums'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
@@ -7786,7 +8062,7 @@ const STORY_POINTS = [
         "The parrot's feather: to the witch",
         {
           stage: 'baby',
-          gear: { ...T2, parrotOar: 'back', feathers: ['papegaai'] },
+          gear: { ...T3, parrotOar: 'back', feathers: ['papegaai'] },
           at: ['bos', 'witch'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
@@ -7796,7 +8072,7 @@ const STORY_POINTS = [
         'The gull: on the beach',
         {
           stage: 'baby',
-          gear: { ...T2, parrotOar: 'back', wingTry: true, feathers: ['papegaai'] },
+          gear: { ...T3, parrotOar: 'back', wingTry: true, feathers: ['papegaai'] },
           at: ['strand', 'gull'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
@@ -7805,7 +8081,7 @@ const STORY_POINTS = [
         'The owl: in the forest',
         {
           stage: 'baby',
-          gear: { ...T2, parrotOar: 'back', wingTry: true, feathers: ['papegaai', 'meeuw'] },
+          gear: { ...T3, parrotOar: 'back', wingTry: true, feathers: ['papegaai', 'meeuw'] },
           at: ['bos', 'owl'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
@@ -8038,14 +8314,16 @@ function goToPoint(name, o) {
         eve: o.eve || 0,
         t: Date.now(),
         point: name,
-        after: o.after || null
+        after: o.after || null,
+        // (a place whose puzzles are solved already: the toy whose gates stand open)
+        open: o.open || null
       })
     );
   location.replace(location.href);
 }
 function openPoints() {
   if (document.getElementById('pointbook')) return;
-  sfx.click();
+  sfx.page();
   const veil = document.createElement('div');
   veil.id = 'pointbook';
   veil.style.cssText =
@@ -8647,7 +8925,8 @@ function frame(now) {
   stepWater(dt);
   stepWind(dt, stepped);
   stepTune(dt);
-  girl.walking = false;
+  // (a toy that walks her itself, out along the diving board, says so: else she glides)
+  girl.walking = !!(playing && playing.walks);
   if (il > 0) {
     // (at double pace, or on slow frames in a test at three times the speed, one step can be longer than what is left to the
     // spot she walks to: no further than that, or she goes to and fro over it)
@@ -8686,6 +8965,16 @@ function frame(now) {
     }
   }
   // the unicorn walks after her (or carries her)
+  const uniHop = (() => {
+    if (flight.on || uniLeap || uni.away || (uni.busy && !ride.on)) return null;
+    for (const q of sets)
+      if (q.hops)
+        for (const h of q.hops) {
+          const r = h(ride.on ? girl : uni);
+          if (r) return r;
+        }
+    return null;
+  })();
   stepFlight(dt);
   stepRide(dt);
   showRide();
@@ -8721,7 +9010,15 @@ function frame(now) {
       // Give her room to double back along the planks or past the spade.
       const aside = Math.sign(-dz || -1) * Math.min(dt * 2.6, 0.5 - Math.abs(dz));
       uni.walking = move(uni, 0, aside);
-    } else if (d > 1.35) {
+    } else if (uniHop?.rest && d <= 1.6 && !girl.walking) {
+      // (she has stopped, and it is between two stones: on to the middle of the nearest)
+      const ex = uniHop.rest[0] - uni.x,
+        ez = uniHop.rest[1] - uni.z,
+        e = Math.hypot(ex, ez) || 1,
+        s = Math.min(e, 2.3 * dt);
+      if (move(uni, (ex / e) * s, (ez / e) * s)) uni.walking = true;
+      if (Math.abs(ex) > 0.3) uni.face = Math.sign(ex);
+    } else if (d > (uniHop ? 1.6 : 1.35)) {
       // (going to and fro on one spot, in the corner of a stream beside its bridge: one step her way, one step back along her
       // trail, for ever. After a second of that it looks for a way round: the castle's valley, 2026-12-22)
       if (Math.hypot(uni.x - uniSpot[0], uni.z - uniSpot[1]) > 0.4 || d < 2) uniSpot = [uni.x, uni.z, 0];
@@ -8834,6 +9131,20 @@ function frame(now) {
     }
     if (d < 0.6 || (lt && Math.hypot(girl.x - lt[0], girl.z - lt[1]) > 3)) uniTrail.length = 0;
   }
+  // (over a row of stones it hops, and she with it when she rides)
+  if (uniHop) {
+    uni.lift = uniHop.lift;
+    // (and she stays as high on its back where the floor under the two of them differs: from a low stone to a high one)
+    if (ride.on)
+      girl.lift +=
+        uniHop.lift +
+        (heightAt(uni.x, uni.z, uni) ?? 0) -
+        (heightAt(girl.x, girl.z, girl) ?? heightAt(uni.x, uni.z, uni) ?? 0);
+    uni.hopping = true;
+  } else if (uni.hopping) {
+    uni.hopping = false;
+    if (!uniLeap && !flight.on) uni.lift = 0;
+  }
 
   stepMask(dt);
   stepFin(dt);
@@ -8897,7 +9208,8 @@ function frame(now) {
       // (how far in she is, 0 at the shore to 1, where a water has a sandy shelf)
       const deep = wet && fl.shelf ? shelfDeep(fl.shelf, f.x, f.z) : 1;
       // (riding, she is as far down as her unicorn: else she sat in the air above it while it swam)
-      const down = f === girl && ride.on ? uni.swimY || 0 : wet ? (fl.wade || (f === uni ? 0.34 : 0.5)) * deep : 0;
+      const down =
+        f === girl && ride.on ? uni.swimY || 0 : wet ? (fl.wade || (f === uni ? 0.34 : afloat(f))) * deep : 0;
       f.swimY = (f.swimY || 0) + (down - (f.swimY || 0)) * Math.min(1, dt * 9);
       // (off a sandy shore she walks in and out, deeper with each step: no jump, no splash. Oscar, 2026-12-04: "som sort of
       // jumping animation and sound and splatter. its weird. we should like gradually enter the water")
@@ -8922,8 +9234,23 @@ function frame(now) {
     // (in the air the ground below only leads her gently up and down: over the castle island's terraces she jumped three
     // steps in one frame)
     const airborne = flight.alt > 0.6 && (f === girl || f === uni);
+    // (a low step with a lip, the village's beach: a real jump, up from just before its edge and down just past it)
+    const walker = (f === girl || f === uni || f === zus) && f.floatY === undefined && !f.swimming && !airborne;
+    if (f.jump && (!walker || !set.lip)) f.jump = null;
+    if (walker && set.lip) {
+      if (f.jump) ground = f.jump.to;
+      else {
+        const low = ground < -0.2 ? set.lip(f.x, f.z, f.y) : null;
+        if (low !== null) ground = low;
+        const step = ground > -0.4 && ground < 0.05 && f.y > -0.4 && f.y < 0.05 && Math.abs(ground - f.y) > 0.2;
+        if (step && f.walking && !f.hop && !f.hopV) {
+          f.jump = { from: f.y, to: ground, t: 0 };
+          if (f === girl) sfx.hop();
+        }
+      }
+    }
     f.y += (ground - f.y) * Math.min(1, dt * (airborne ? 1.7 : ground > f.y ? 40 : 14));
-    if (ground > f.y + 0.05 && !f.floatY && !airborne) f.y = ground - 0.05; // (up a step at once, or her feet are in it while she climbs; down softly)
+    if (ground > f.y + 0.05 && !f.floatY && !airborne && !f.jump) f.y = ground - 0.05; // (up a step at once, or her feet are in it while she climbs; down softly)
     if (f.hopV || f.hop > 0) {
       f.hop += f.hopV * dt;
       f.hopV -= 14 * dt;
@@ -8931,6 +9258,17 @@ function frame(now) {
         f.hop = 0;
         f.hopV = 0;
       }
+    }
+    if (f.jump) {
+      // (her feet's height goes over to the new ground, late going down and early going up, with a high arc on top)
+      const j = f.jump;
+      j.t += dt;
+      const k = Math.min(1, j.t / 0.42),
+        e = j.to > j.from ? 1 - (1 - k) * (1 - k) : k * k;
+      f.y = j.from + (j.to - j.from) * e;
+      f.hop = k < 1 ? Math.sin(k * Math.PI) * 0.36 : 0;
+      f.hopV = 0;
+      if (k === 1) f.jump = null;
     }
     if (f.dive > 0) f.dive = Math.max(0, f.dive - dt);
     if (f.flossT > 0 || f.poseName === 'floss') flossing(f, dt);
@@ -8960,15 +9298,12 @@ function frame(now) {
                 ? Math.floor(f.flossClock / STEP) % FLOSS
                 : f.poseName === 'scratch'
                   ? f.scratch || 0
-                  : f.poseName === 'graaf'
+                  : f.poseName === 'graaf' || f.poseName === 'roei' || f.poseName === 'sup'
                     ? f.stroke || 0 // (digging: which drawing, and for how long, is the spade's to say: beach2.js)
                     : 0,
           f.view
         );
-        f.sitY =
-          f.kid && (f.poseName === 'sit' || f.poseName === 'ride')
-            ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
-            : 0; // sitting, she sits on the ground
+        f.sitY = seatDrop(f); // sitting, she sits on the ground
         // (`f.tired`, 0 to 1: she trudges, and standing still her whole body goes up and down while she gets her breath back)
         const tired = f.tired || 0;
         f.bob = f.walking ? (1 - Math.abs(sw)) * 0.045 * (1 + 0.6 * tired) : 0;
@@ -8989,7 +9324,11 @@ function frame(now) {
       f.mesh.scale.x = f.view === 'side' ? f.face : 1;
     }
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
-    f.g.position.set(f.x, f.y + (f.lift || 0) + (f.stroking ? f.strokeUp || 0 : 0) + dustY(f, dt), f.z);
+    f.g.position.set(
+      f.x,
+      f.y + (f.lift || 0) + (f.stroking ? f.strokeUp || 0 : 0) + dustY(f, dt) + (f.airUp || 0) + (f.pivot || 0), // (`pivot`: turning a somersault, she turns about her middle: somersault.js)
+      f.z
+    );
     f.drawnAt = [f.g.position.x, f.g.position.z];
     f.drawnFloat = f.floatY;
     f.g.rotation.z = f.lean || 0; // a toy lifts her and leans her, smoothly, about the point she sits or stands on
@@ -9065,12 +9404,19 @@ function frame(now) {
   }
 
   // day and evening: the sun is pulled up out of view and the moon let down on its thread
+  if (storming && !--storming) {
+    eveTarget = rainTarget = 0;
+    skyIcon(false);
+  }
   eve += (eveTarget - eve) * Math.min(1, dt * 1.6);
   skies.step(dt);
   rains.step(dt, rainTarget);
   skyMat.uniforms.eve.value = eve;
+  skyMat.uniforms.dark.value = gloom;
   // (the painted sky goes as grey as what is beyond it: from high up at the castle its edge is in the picture)
-  skyMat.uniforms.wet.value = rains.rain;
+  // (rain in the dark, a story's storm: the sky stays a night sky, only a little greyer)
+  const greyed = rains.rain * (1 - 0.62 * eve);
+  skyMat.uniforms.wet.value = greyed;
   post.uniforms.eve.value = eve;
   post.uniforms.wet.value = rains.rain;
   scene.background.copy(skyTop[0]).lerp(skyTop[1], eve);
@@ -9081,6 +9427,33 @@ function frame(now) {
   hemi.intensity = lerp(0.85, 1.05, eve);
   fill.intensity = lerp(0.45, 0.25, eve);
   scene.fog.color.copy(C('#efd2b4', '#5a5478', eve));
+  if (gala > 0.001) {
+    key.color.lerp(GALA.key, gala * 0.85);
+    key.intensity = lerp(key.intensity, 2.45, gala);
+    hemi.color.lerp(GALA.hemi, gala * 0.8);
+    hemi.groundColor.lerp(GALA.hemi, gala * 0.5);
+    hemi.intensity = lerp(hemi.intensity, 1.0, gala);
+    gala *= Math.exp(-dt * 3);
+  }
+  // (a scrap of evening by day: S.twilight. At night there is nothing to add)
+  if (twilight > 0.001) {
+    const k = twilight * (1 - eve);
+    key.color.lerp(twilightTone.key, k * 0.85);
+    key.intensity *= 1 - twilightTone.dim * k;
+    hemi.color.lerp(twilightTone.hemi, k * 0.85);
+    scene.background.lerp(twilightTone.sky, k * 0.75);
+    scene.fog.color.lerp(twilightTone.sky, k * 0.75);
+    twilight *= Math.exp(-dt * 4);
+  }
+  // (every light out, while a film asks for it: S.gloom)
+  if (gloom > 0.001) {
+    key.intensity *= 1 - 0.86 * gloom;
+    hemi.intensity *= 1 - 0.72 * gloom;
+    fill.intensity *= 1 - 0.8 * gloom;
+    scene.background.lerp(GLOOM, gloom * 0.8);
+    scene.fog.color.lerp(GLOOM, gloom * 0.8);
+    gloom *= Math.exp(-dt * 3);
+  }
   // (halfway down the sky glows; only while a scene lets the sun set)
   if (dusk > 0.001) {
     scene.background.lerp(DUSK.sky, dusk * 0.62);
@@ -9091,10 +9464,12 @@ function frame(now) {
   }
   sun.position.y = lerp(4.6, 24, eve);
   moon.position.y = lerp(22, 4.8, eve);
+  // (from the candy island the village's painted sky is a small piece with a hard edge, its foot the sunset's orange)
+  sky.visible = !skyOff && !(set.name === 'regenboog' && eve > 0.4);
   for (const s of stars.children) s.position.y = lerp(28, 3.5 + (s.id % 5) * 0.7, eve);
   // rain: grey and soft, the sun pulled up, grey clouds let down; after it, the rainbow a while (rain.js)
   {
-    const r = rains.rain;
+    const r = greyed;
     if (r > 0.001) {
       scene.background.lerp(GREY.sky, r * 0.7);
       key.color.lerp(GREY.key, r * 0.6);
@@ -9354,8 +9729,9 @@ function frame(now) {
         lookZ -= d * tx;
       }
     }
+    // (`highUp`: she hangs from her balloons, the picture goes up with her: cloudwood.js)
     camLook.lerp(
-      new THREE.Vector3(lookX, girl.y * cam.fy + 0.5 + cam.ly, lookZ),
+      new THREE.Vector3(lookX, (girl.y + (playing ? 0 : girl.highUp || 0)) * cam.fy + 0.5 + cam.ly, lookZ),
       camCut ? 1 : Math.min(1, dt * (want.glide ? 4 : 2))
     );
     camCut = false;
@@ -9385,6 +9761,7 @@ function frame(now) {
   }
   if (skyBtn.classList.contains('nudge') !== nudge) skyBtn.classList.toggle('nudge', nudge);
   nudge = false;
+  villageVoices.update(girl, set.figs, playing || through || flight.on || homeTrip || opening?.isConnected);
   photos.show(!!gear.camera);
   // a film, a door or the camera taken away (a new game) shuts the viewfinder
   if (finder && ((playing && playing.cinema && playing !== eyeToy) || through || homeTrip || !gear.camera)) closeEye();
@@ -9682,15 +10059,9 @@ window.__p = {
       taps: Object.keys(q.names)
     };
   },
-  hillSteps() {
-    const q = sets.find(s => s.name === 'regenboog');
-    const h = q && q.toys && q.toys.macaronberg;
-    return h ? h.steps.map(p => [p[0], p[2]]) : null;
-  },
+  /** the folding cake's top when it stands tall (foldcake.js) */
   hillTop() {
-    const q = sets.find(s => s.name === 'regenboog');
-    const h = q && q.toys && q.toys.macaronberg;
-    return h ? h.top : null;
+    return sets.find(s => s.name === 'regenboog')?.toys?.vouwtaart.top ?? null;
   },
   walkTo(x, z) {
     target = goTo(x, z);
@@ -9716,6 +10087,7 @@ window.__p = {
     return {
       path,
       figure: o.userData.fig?.name,
+      partOf: o.userData.partOf?.name,
       card: h.card?.kind,
       at: h.point.toArray().map(v => +v.toFixed(2)),
       tap: !!o.userData.tap
@@ -9904,7 +10276,7 @@ window.__p = {
   /** where a figure (by name) or a point x, y, z of the world is on the screen, in CSS pixels (for a test's real tap or
    *  held finger). There were two of these, and the second hid the first */
   /** the game's clock k times as fast (1 to 3), so a test plays its walks and films in less time */
-  speed: k => (testSpeed = Math.max(1, Math.min(3, k || 1))),
+  speed: k => (testSpeed = Math.max(0.1, Math.min(3, k || 1))), // (below one: slow motion, to look at a movement picture by picture)
   /** she gets about k times as fast (1 or 2), the rest of the game at its own speed: dev mode's 2× button (devbar.js) */
   pace: k => (pace = Math.max(1, Math.min(2, k || 1))),
   /** (for tests) what a tap at that pixel would do: 'thing' when it lands on something that answers taps, else the place

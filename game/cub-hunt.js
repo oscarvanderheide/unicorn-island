@@ -1,4 +1,4 @@
-import { hedge, tree, cub, flossCart, ladder } from './biscuit-cards.js';
+import { hedge, tree, cub, partyCub, BALLOON, flossCart, ladder } from './biscuit-cards.js';
 
 // The honey bear's three cubs are hiding round the clearing (Oscar, on the first try: "the game to find the three baby
 // bears is way too easy it requires no exploration or thinking or wondering at all"). Nothing points the way. Each hides
@@ -12,6 +12,8 @@ import { hedge, tree, cub, flossCart, ladder } from './biscuit-cards.js';
 // (Oscar, 2026-12-22: "I don't think there should be water in the starting area ... we rode with a boat over the ocean ...
 // So the third cup could hide somewhere else". It slept on a doughnut ring in a pond here, and with it home she could paddle
 // about in the ring; the pond and the ring went, the cart stands there now)
+// Each was at work for the party (docs/islands/regenboog-party-plan.md, beat 1) and is found with it: the pink one tangled in the
+// bunting, the mint one with four hats down over its eyes, the lilac one asleep on a balloon that rises and sinks as it breathes.
 export function cubHunt(S, { prop, wall, ox, oz, burst, coats }) {
   const { girl, gear, sfx } = S;
   const mask = () => gear.cubMask ?? (1 << (gear.cubsHome || 0)) - 1;
@@ -40,13 +42,13 @@ export function cubHunt(S, { prop, wall, ox, oz, burst, coats }) {
       );
     });
   }
-  const babies = coats.map(c => prop(cub(c, false, 0.84), 0, 0));
+  const babies = coats.map((c, i) => prop(i < 2 ? partyCub(c, ['flags', 'hats'][i]) : cub(c, false, 0.84), 0, 0));
   babies.forEach(b => (b.visible = false));
   function found(i, from, land) {
     if (home(i) || run || !gear.metCub) return;
     run = { i, from, land, t: 0 };
     idle = 0;
-    sfx.giggle();
+    sfx.cub();
     burst(from[0], from[1] + 0.5, from[2], 10);
   }
 
@@ -59,7 +61,7 @@ export function cubHunt(S, { prop, wall, ox, oz, burst, coats }) {
   const bushes = bushAt.map(([x, z], i) => prop(hedge(1.6, i === 1), x, z));
   const shake = [0, 0, 0];
   // the cub crouches behind the first bush; only its ears come up over it
-  const ears = prop(cub(coats[0], false, 0.84), -15, 3.05);
+  const ears = prop(partyCub(coats[0], 'flags'), -15, 3.05);
   bushes.forEach((b, j) => {
     const [x, z] = bushAt[j];
     bind(b, x, z + 1.25, () => {
@@ -81,7 +83,7 @@ export function cubHunt(S, { prop, wall, ox, oz, burst, coats }) {
   // (the floss picker's ladder leans on the first tree, its basket at its foot: biscuit-gate.js)
   prop(ladder(), treeAt[0][0] - 0.62, treeAt[0][1] + 0.12).rotation.z = -0.2;
   const perch = [treeAt[1][0], 1.95, treeAt[1][1] - 0.4];
-  const peeker = prop(cub(coats[1], false, 0.84), perch[0], perch[2], perch[1]);
+  const peeker = prop(partyCub(coats[1], 'hats'), perch[0], perch[2], perch[1]);
   const sway = trees.map(() => 0);
   trees.forEach((t, j) => {
     const [x, z] = treeAt[j];
@@ -99,7 +101,7 @@ export function cubHunt(S, { prop, wall, ox, oz, burst, coats }) {
     beside = [cartAt[0] - 1.5, cartAt[1] + 0.15]; // (where she comes to stand)
   const cart = prop(flossCart(), cartAt[0], cartAt[1]);
   wall(cartAt[0], cartAt[1], 0.95, 0.22);
-  const sleeper = prop(cub(coats[2], false, 0.84, true), cartAt[0] - 0.12, cartAt[1] - 0.1);
+  const sleeper = prop(partyCub(coats[2], 'balloon'), cartAt[0] - 0.12, cartAt[1] - 0.1);
   let jig = 0,
     wake = -1, // (she has shaken the heap: it comes up out of it, still half asleep, and then it is found)
     snoring = 0,
@@ -165,14 +167,22 @@ export function cubHunt(S, { prop, wall, ox, oz, burst, coats }) {
     cart.scale.y = 1 + 0.045 * breath + 0.06 * jig * Math.sin(time * 15);
     cart.rotation.z = 0.02 * jig * Math.sin(time * 12);
     sleeper.visible = sleeping;
-    sleeper.position.y = 0.3 + (stuck ? 0.6 : 0.48) * breath * (1 - out) + 0.72 * out * out * (3 - 2 * out);
+    // (the balloon under it lifts it out of the heap)
+    sleeper.position.y = 0.3 - BALLOON + (stuck ? 1.55 : 1.4) * breath * (1 - out) + 1.55 * out * out * (3 - 2 * out);
     sleeper.rotation.z = 0.12 * Math.sin(time * 5) * out;
     if (wake >= 0) {
       wake += dt;
       if (!sleeping) wake = -1;
       else if (wake > 1.7 && !run) {
+        // (the balloon bursts under it, and off it goes)
         wake = -1;
-        found(2, [sleeper.position.x, sleeper.position.y, sleeper.position.z], [cartAt[0] + 1.5, cartAt[1] - 2.6]);
+        sfx.pop?.();
+        burst(sleeper.position.x, sleeper.position.y + 0.3, sleeper.position.z + 0.1, 14);
+        found(
+          2,
+          [sleeper.position.x, sleeper.position.y + BALLOON, sleeper.position.z],
+          [cartAt[0] + 1.5, cartAt[1] - 2.6]
+        );
       }
     }
 
@@ -185,8 +195,11 @@ export function cubHunt(S, { prop, wall, ox, oz, burst, coats }) {
       const t = run.t,
         leap = Math.min(1, t / 0.9),
         legs = Math.hypot(hx - land[0], hz - land[1]),
-        k = Math.min(1, Math.max(0, (t - 1.1) / (legs / 3.2)));
+        // (caught: it stands there a moment with its flags or its hats, and only then runs)
+        stays = i < 2 ? 2.7 : 1.1,
+        k = Math.min(1, Math.max(0, (t - stays) / (legs / 3.2)));
       b.visible = true;
+      b.rotation.z = i < 2 && t > 1.1 && k === 0 ? 0.13 * Math.sin((t - 1.1) * 11) * Math.min(1, (stays - t) * 2) : 0;
       if (t < 0.9 || k === 0) {
         b.position.set(
           from[0] + (land[0] - from[0]) * leap,
@@ -218,7 +231,7 @@ export function cubHunt(S, { prop, wall, ox, oz, burst, coats }) {
       returning: run?.i,
       ready,
       puffs,
-      ears: +(sleeper.visible ? sleeper.position.y - 0.3 : 0).toFixed(2),
+      ears: +(sleeper.visible ? sleeper.position.y - 0.3 + BALLOON : 0).toFixed(2),
       cart: cartAt,
       waking: wake >= 0,
       idle: Math.round(idle),

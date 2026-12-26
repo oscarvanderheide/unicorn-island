@@ -214,7 +214,7 @@ function wishOf(thing, who, frame, k = 1) {
 /** pouring the potion, the same at the witch's hat and at the giant pumpkin (Oscar, 2026-12-22: "the potion is tilted,
  *  but there's no droplets coming out, and it's also in a weird position"; "very fast, and also at the wrong sort of
  *  position"): the open bottle is hung so that its mouth is at `mouth`, leaning over from side `from` (-1 left, 1 right),
- *  and drops fall slowly out of the mouth, down to the height `floor`. The drops are flat cut paper, a pink tear on
+ *  and drops fall slowly out of the mouth, down to the height `floor`. The drops are flat cut paper, a pastel pink tear on
  *  its white rim (Oscar, 2026-12-22: round ones looked 3D) */
 export function pourer(S, bottle) {
   const tear = k => {
@@ -225,10 +225,10 @@ export function pourer(S, bottle) {
       s.quadraticCurveTo(-0.02 * k, 0.07 * k, 0, 0.13 * k);
       return new THREE.ShapeGeometry(s, 10);
     },
-    mat = new THREE.MeshBasicMaterial({ color: '#f2709f' }),
+    mat = new THREE.MeshBasicMaterial({ color: '#f2a0be' }),
     rim = new THREE.MeshBasicMaterial({ color: '#fbf5ea' }),
     geo = tear(0.55),
-    edge = tear(0.74),
+    edge = tear(0.68),
     drops = Array.from({ length: 14 }, () => {
       const d = new THREE.Group(),
         back = new THREE.Mesh(edge, rim);
@@ -284,7 +284,7 @@ export function pourer(S, bottle) {
               q.d.position.x,
               floor + 0.05,
               q.d.position.z,
-              ['#f2709f', '#fbc3d6', '#fff6c9'],
+              ['#f6c3d5', '#fbdbe6', '#fff6c9'],
               3,
               S.starGeo,
               0.9

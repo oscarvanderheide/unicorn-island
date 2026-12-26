@@ -256,7 +256,7 @@ export function castle(S, x, y, z, door = null, K = 1) {
     if (w.t >= 0 || jokes.busy(wins.indexOf(w))) return;
     w.t = 0;
     w.opens++;
-    sfx.click();
+    sfx.hinge();
   };
   // a tap anywhere on the castle opens the window nearest to where the finger was (a tap on the wall low down: the gate knocks)
   const [gx, gz] = [wx, wz + 1.0 * K];

@@ -60,44 +60,133 @@ function print(w, h, size, draw) {
   );
 }
 
+const drawCub = ({ dot, path, heart }, col, sad, asleep) => {
+  const shade = '#b24d54';
+  for (const x of [36, 124]) {
+    dot(x, 35, 25, col);
+    dot(x, 35, 15, shade);
+    dot(x, 33, 12, '#ffb49a');
+  }
+  dot(80, 113, 46, col, 47);
+  dot(80, 122, 30, '#ffe0ae', 33);
+  for (const x of [44, 116]) {
+    dot(x, 146, 23, col, 19);
+    dot(x, 147, 14, shade, 12);
+    dot(x, 148, 12, '#ffbc99', 10);
+  }
+  dot(80, 70, 62, col, 51);
+  dot(80, 87, 28, '#fff0cc', 21);
+  for (const x of [48, 112]) {
+    dot(x - 4, 83, 11, '#ff938a', 6);
+    if (asleep) path('M' + (x - 8) + ' 67 Q' + x + ' 74 ' + (x + 8) + ' 67', chocolate, 3);
+    else {
+      dot(x, 67, 6, chocolate, 8);
+      dot(x - 2, 64, 2, 'white');
+    }
+    if (sad) {
+      const d = x === 48 ? 1 : -1;
+      path('M' + (x - d * 7) + ' 54 l' + d * 14 + ' -6', chocolate, 4);
+      dot(x, 79, 4, '#a4efff', 8);
+    }
+    dot(x < 80 ? 30 : 130, 116, 17, col, 20);
+  }
+  dot(80, 80, 9, chocolate, 6);
+  dot(78, 78, 3, 'white', 1.5);
+  path(sad ? 'M71 97 Q80 87 89 97' : asleep ? 'M74 95 Q80 99 86 95' : 'M66 90 Q80 106 94 90', chocolate, 3);
+  path('M40 43 Q48 34 62 32', '#ffffff99', 6);
+  path('M55 114 L80 122 105 114 105 136 80 128 55 136Z', mint);
+  heart(80, 124, 0.52, jam);
+};
 export function cub(col, sad = false, size = 1.48, asleep = false) {
-  return print(160, 172, size, ({ dot, path, heart }) => {
-    const shade = '#b24d54';
-    for (const x of [36, 124]) {
-      dot(x, 35, 25, col);
-      dot(x, 35, 15, shade);
-      dot(x, 33, 12, '#ffb49a');
-    }
-    dot(80, 113, 46, col, 47);
-    dot(80, 122, 30, '#ffe0ae', 33);
-    for (const x of [44, 116]) {
-      dot(x, 146, 23, col, 19);
-      dot(x, 147, 14, shade, 12);
-      dot(x, 148, 12, '#ffbc99', 10);
-    }
-    dot(80, 70, 62, col, 51);
-    dot(80, 87, 28, '#fff0cc', 21);
-    for (const x of [48, 112]) {
-      dot(x - 4, 83, 11, '#ff938a', 6);
-      if (asleep) path('M' + (x - 8) + ' 67 Q' + x + ' 74 ' + (x + 8) + ' 67', chocolate, 3);
-      else {
-        dot(x, 67, 6, chocolate, 8);
-        dot(x - 2, 64, 2, 'white');
-      }
-      if (sad) {
-        const d = x === 48 ? 1 : -1;
-        path('M' + (x - d * 7) + ' 54 l' + d * 14 + ' -6', chocolate, 4);
-        dot(x, 79, 4, '#a4efff', 8);
-      }
-      dot(x < 80 ? 30 : 130, 116, 17, col, 20);
-    }
-    dot(80, 80, 9, chocolate, 6);
-    dot(78, 78, 3, 'white', 1.5);
-    path(sad ? 'M71 97 Q80 87 89 97' : asleep ? 'M74 95 Q80 99 86 95' : 'M66 90 Q80 106 94 90', chocolate, 3);
-    path('M40 43 Q48 34 62 32', '#ffffff99', 6);
-    path('M55 114 L80 122 105 114 105 136 80 128 55 136Z', mint);
-    heart(80, 124, 0.52, jam);
+  return print(160, 172, size, q => drawCub(q, col, sad, asleep));
+}
+const PARTY = ['#4fa3d8', '#f2ca62', '#e0457b', '#53b7a3'];
+/** little flags along a line of points, each hanging from the string */
+const flags = ({ path }, pts, from = 0) => {
+  path('M' + pts.map(p => p.join(' ')).join(' L'), chocolate, 3);
+  pts.slice(1).forEach(([x, y], i) => {
+    const [a, b] = pts[i],
+      mx = (a + x) / 2,
+      my = (b + y) / 2,
+      ux = (x - a) * 0.46,
+      uy = (y - b) * 0.46;
+    path(`M${mx - ux} ${my - uy} L${mx + ux} ${my + uy} L${mx - uy * 0.4} ${my + 36} Z`, PARTY[(i + from) % 4]);
   });
+};
+/** paper hats, one in the other; (x, y) the middle of the lowest one's rim */
+const hats = ({ dot, path }, x, y, n) => {
+  for (let i = 0; i < n; i++) {
+    const b = y - i * 21,
+      w = 43 - i * 2;
+    path(`M${x - w} ${b} Q${x} ${b + 15} ${x + w} ${b} L${x + 5} ${b - 72} L${x - 5} ${b - 72} Z`, PARTY[i % 4]);
+    path(`M${x - w} ${b} Q${x} ${b + 15} ${x + w} ${b}`, milk, 5);
+  }
+  dot(x, y - (n - 1) * 21 - 74, 10, milk);
+};
+/** a cub caught with a thing for the party, all in one drawing: 'flags' tangled in the bunting, 'hats' four of them over its
+ *  eyes, 'balloon' asleep on one (its own feet are then `BALLOON` above the card's) */
+export const BALLOON = 0.6;
+export function partyCub(col, what, size = 0.84) {
+  const one = size / 172;
+  if (what === 'flags')
+    return print(210, 172, size, q => {
+      q.g.translate(25, 0);
+      drawCub(q, col);
+      flags(q, [
+        // (high on its forehead: its eyes stay free)
+        [14, 20],
+        [48, 12],
+        [82, 10],
+        [116, 16],
+        [148, 40]
+      ]);
+      flags(
+        q,
+        [
+          [148, 40],
+          [166, 84],
+          [134, 106],
+          [98, 116],
+          [60, 116],
+          [24, 104],
+          [-4, 116],
+          [-14, 144]
+        ],
+        1
+      );
+    });
+  if (what === 'hats')
+    return print(160, 272, one * 272, q => {
+      q.g.translate(0, 100);
+      drawCub(q, col);
+      hats(q, 80, 70, 4);
+    });
+  return print(160, 172 + BALLOON / one, size + BALLOON, q => {
+    const y = 172 + BALLOON / one;
+    q.path(`M80 ${y - 18} L68 ${y - 3} L92 ${y - 3} Z`, '#d8a92e');
+    q.dot(80, y - 72, 70, '#ffd45e', 60);
+    q.dot(44, y - 84, 9, '#fff3c4', 17);
+    drawCub(q, col, false, true);
+  });
+}
+/** what they hide behind their backs: the hats in a stack, the bunting bundled up with both its ends out */
+export function hatStack(size = 0.72) {
+  return print(110, 164, size, q => hats(q, 55, 146, 4));
+}
+export function bundle(size = 0.62) {
+  return print(400, 104, size, q =>
+    flags(q, [
+      [8, 52],
+      [52, 28],
+      [100, 14],
+      [150, 10],
+      [200, 8],
+      [250, 10],
+      [300, 14],
+      [348, 28],
+      [392, 52]
+    ])
+  );
 }
 export function biscuit() {
   // Printed once, then mirrored about the seam.

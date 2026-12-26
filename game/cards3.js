@@ -1,8 +1,9 @@
-// A third batch of paper cards (see STYLE.md): the sea (the whale, the little sailboats), the beach (a coconut, the fish
-// kite, a spade, the ice cream seller and his cones, the lifeguard on her chair, a lady sunbathing) and the rainbow island
+// A third batch of paper cards (see STYLE.md): the sea (the whale, the little sailboats), the beach (a coconut,
+// a spade, the ice cream seller and his cones, the lifeguard on her chair, a lady sunbathing) and the rainbow island
 // (the candy floss seller, an alpaca, a little monkey, a child of the island). Cut by the same scissors as people.js and
 // animals2.js. All face right (the world flips them). The sheet is cards3.html.
 import { E, S, C, U, P, piece, ink, line, eye } from './cut.js';
+import { headUp } from './cards4.js';
 
 const DARK = '#33262E',
   PI = Math.PI,
@@ -402,92 +403,6 @@ function drawKokos(g) {
   ])
     ink(g, '#4B3D3D', E(x, y, 3.4, 3));
   ink(g, 'rgba(255,240,220,.35)', E(26, 38, 5, 9, 0.4));
-}
-
-// the fish kite: a koi windsock, head up into the wind, turquoise with coral bands, ribbons below. 0 straight, 1 left, 2 right
-function drawVisKite(g, f) {
-  const sw = f === 1 ? -10 : f === 2 ? 10 : 0,
-    tq = '#9ED9CF',
-    tq2 = '#7CC2B6',
-    co = '#F2A07B',
-    co2 = '#E2803E';
-  // the ribbons, swinging
-  for (const [x, c, l] of [
-    [48, '#F2C65C', 0],
-    [60, co, 6],
-    [72, '#F4A6C4', 0]
-  ])
-    piece(
-      g,
-      c,
-      strip(
-        [
-          [x, 128],
-          [x + sw * 0.4, 150],
-          [x + sw, 170],
-          [x + sw * 0.7, 176 + l]
-        ],
-        3
-      ),
-      0.5
-    );
-  piece(
-    g,
-    tq2,
-    S([
-      [60, 112],
-      [38, 140],
-      [46, 122],
-      [60, 132],
-      [74, 122],
-      [82, 140]
-    ]),
-    0.7
-  ); // the tail fin
-  const body = S([
-    [60, 10],
-    [92, 30],
-    [100, 70],
-    [88, 108],
-    [60, 122],
-    [32, 108],
-    [20, 70],
-    [28, 30]
-  ]);
-  piece(g, tq, body);
-  within(g, body, () => {
-    g.fillStyle = co;
-    for (const y of [56, 86]) g.fillRect(0, y, 140, 13);
-    g.fillStyle = co2;
-    g.fillRect(0, 108, 140, 20);
-  });
-  for (const [x, y] of [
-    [44, 74],
-    [60, 70],
-    [76, 74],
-    [52, 100],
-    [68, 100]
-  ])
-    line(g, 'rgba(255,255,255,.6)', 1.8, arc(x, y, 7, 0.15 * PI, 0.85 * PI));
-  piece(g, co2, E(60, 14, 15, 6), 0.5); // its round mouth, where the wind goes in
-  ink(g, '#FCF8F1', E(60, 14, 9, 3));
-  for (const x of [44, 76]) {
-    ink(g, '#FCF8F1', E(x, 36, 8, 8));
-    eye(g, x, 37, 5);
-  }
-  cheek(g, 36, 50, 6, 4);
-  cheek(g, 84, 50, 6, 4);
-  for (const s of [-1, 1])
-    piece(
-      g,
-      tq2,
-      S([
-        [60 + s * 36, 64],
-        [60 + s * 52, 76],
-        [60 + s * 40, 84]
-      ]),
-      0.6
-    ); // side fins
 }
 
 // a child's spade: a yellow handle with a crossbar at the top, a pink blade
@@ -928,427 +843,225 @@ function drawBadmeester(g, f) {
   });
 }
 
-// a lady sunbathing on a striped towel: a big sun hat, sunglasses, a book. 0 reads (the book up over her face), 1 peeks
-// over it, 2 sits up and waves; 3 lies in the sun, her book open on her tummy; 4 the book lifted off it; 5 sits up and looks: pink all
-// over, but for a pale patch as big as an open book; 6 the same, and she laughs; 7-8 shuffles along on her back, towel and all
-/** an open book seen flat: two pages with a fold between, w wide and h high, about (x, y) */
-const openBook = (x, y, w, h) => [
-  [x - w / 2, y - h / 2 + 3],
-  [x - 2, y - h / 2],
-  [x, y - h / 2 + 2],
-  [x + 2, y - h / 2],
-  [x + w / 2, y - h / 2 + 3],
-  [x + w / 2, y + h / 2],
-  [x + 2, y + h / 2 - 3],
-  [x, y + h / 2 - 1],
-  [x - 2, y + h / 2 - 3],
-  [x - w / 2, y + h / 2]
+// a lady asleep on a striped towel, her book open over her face like a little roof, that goes up and down as she snores. Sand
+// comes over her in three loads (stage 1 her legs, 2 her tummy, 3 one big hill): only her head and ten toes still stick out
+const BED = 148, // (the towel's near edge: the hill stands on it)
+  HEAP = ['#CFAE6B', '#DFC384', '#EFDBA6'];
+/** a heap of sand in three layers of torn card, lumpy like what comes out of two hands: `rows` the outline of each, from the
+ *  largest; grains and a shell or two printed on it */
+function hill(g, { rows, grains, shells = [] }, cracks) {
+  rows.forEach((pts, i) => piece(g, HEAP[i], S(pts), i ? 0.8 : 1.1));
+  for (const [i, [x, y]] of grains.entries()) ink(g, i % 3 ? '#B8935180' : '#FBF3DCB0', E(x, y, i % 2 ? 2.2 : 1.6, 1.5));
+  for (const [x, y, a] of shells) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(a);
+    piece(g, '#F8DDE4', S([[-9, 5], [-9, -4], [-3, -9], [3, -9], [9, -4], [9, 5], [0, 8]]), 0.4);
+    for (const d of [-4, 0, 4]) line(g, '#E3A9B9', 1.5, [[d * 0.4, 5], [d, -5]]);
+    g.restore();
+  }
+  for (const pts of cracks || []) line(g, '#97733C', 3, pts);
+}
+const HILLS = [
+  null,
+  {
+    rows: [
+      [[70, BED], [68, 134], [82, 126], [84, 108], [100, 108], [110, 92], [128, 98], [146, 88], [158, 102], [174, 102], [180, 118], [196, 126], [198, BED]],
+      [[84, BED], [86, 136], [104, 132], [108, 118], [124, 122], [140, 112], [152, 124], [166, 124], [176, 136], [180, BED]],
+      [[106, 110], [116, 98], [130, 104], [146, 94], [156, 106], [140, 106], [132, 114], [122, 108]]
+    ],
+    grains: [[96, 122], [118, 130], [150, 134], [166, 114], [134, 140], [110, 140], [158, 142]]
+  },
+  {
+    rows: [
+      [[70, BED], [68, 128], [84, 122], [86, 100], [106, 98], [118, 80], [140, 84], [156, 66], [180, 72], [200, 60], [220, 74], [240, 76], [248, 96], [266, 106], [274, BED]],
+      [[84, BED], [88, 132], [110, 124], [120, 108], [144, 112], [162, 94], [184, 102], [208, 92], [222, 110], [242, 114], [250, 132], [258, BED]],
+      [[112, 98], [122, 86], [142, 90], [158, 74], [182, 80], [200, 68], [222, 84], [204, 84], [190, 94], [166, 88], [148, 102], [132, 96]]
+    ],
+    grains: [[96, 118], [120, 130], [150, 124], [176, 112], [206, 110], [230, 128], [190, 134], [140, 140], [246, 118], [216, 140], [104, 140]],
+    shells: [[178, 122, 0.3]]
+  },
+  {
+    rows: [
+      [[70, BED], [66, 126], [82, 116], [84, 90], [104, 84], [112, 58], [134, 56], [146, 30], [170, 32], [188, 16], [208, 28], [226, 30], [234, 54], [252, 64], [256, 90], [274, 102], [280, BED]],
+      [[84, BED], [86, 128], [108, 116], [114, 90], [138, 88], [152, 62], [176, 66], [196, 50], [212, 68], [230, 76], [236, 102], [256, 114], [264, BED]],
+      [[108, 78], [120, 64], [138, 62], [150, 38], [172, 40], [190, 24], [212, 38], [226, 50], [204, 48], [190, 60], [168, 52], [156, 70], [138, 76], [126, 86]]
+    ],
+    grains: [[98, 112], [124, 102], [160, 84], [186, 76], [214, 90], [240, 118], [200, 112], [140, 120], [112, 134], [170, 138], [226, 136], [150, 102], [250, 134], [192, 134]],
+    shells: [[178, 100, 0.3], [214, 118, -0.4], [118, 128, -0.2]]
+  }
 ];
-function drawZonnebader2(g, f) {
-  const [sk, sk2] = SKIN.brown,
+/** her foot, toes to the sky, the big one towards us; `fan` how far they are spread (0 at rest, 1 wide, below 0 curled) */
+function toesUp(g, x, y, col, fan) {
+  piece(g, col, C(x + 2, y + 2, x, y - 27, 9.5, 11));
+  for (let i = 0; i < 4; i++) {
+    const big = i === 3,
+      a = (i - 1.5) * (0.42 + 0.22 * fan),
+      l = 12 + (fan > 0 ? 5 : 6) * fan + (big ? 1 : 0),
+      at = d => [x + Math.sin(a) * (l + d) * 1.1, y - 29 - Math.cos(a) * (l + d)];
+    piece(g, col, E(...at(0), big ? 6.4 : 4.6, big ? 7.4 : 5.8, a), 0.6);
+    ink(g, '#F4A6C4', E(...at(3), big ? 3.2 : 2.2, big ? 2.6 : 2, a));
+  }
+}
+/** her book, open, face down like a little roof, the middle of it at (x, y) */
+function bookRoof(g, x, y, a) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(a);
+  piece(g, WHITE, P([[-29, 12], [0, -6], [29, 12], [25, 16], [0, 2], [-25, 16]]), 0.6);
+  piece(g, '#4F86C6', P([[-32, 8], [0, -15], [32, 8], [29, 14], [0, -7], [-29, 14]]), 0.8);
+  ink(g, '#F2C65C', E(-15, -1, 5, 3, -0.6));
+  g.restore();
+}
+/* her drawings, by name: [the hill, what her book does, her toes] lying down, or how she sits */
+const LADY = {
+  // asleep, breathing out and in, under more and more sand
+  in0: { hill: 0, up: 0, fan: 0 },
+  uit0: { hill: 0, up: 1, fan: 0 },
+  in1: { hill: 1, up: 0, fan: 0 },
+  uit1: { hill: 1, up: 1, fan: 0 },
+  in2: { hill: 2, up: 0, fan: 0 },
+  uit2: { hill: 2, up: 1, fan: 0 },
+  in3: { hill: 3, up: 0, fan: 0 },
+  uit3: { hill: 3, up: 1, fan: 0 },
+  // (ten toes that ask for it)
+  teen1: { hill: 3, up: 0, fan: 0.9 },
+  teen2: { hill: 3, up: 0, fan: -0.5 },
+  // a load lands: a snort, the book jumps, all her toes spread
+  plof1: { hill: 1, up: 2, fan: 1 },
+  plof2: { hill: 2, up: 2, fan: 1 },
+  plof3: { hill: 3, up: 2, fan: 1 },
+  // tickled
+  kriebel1: { hill: 3, up: 1.4, fan: -1, laugh: true },
+  kriebel2: { hill: 3, up: 2.2, fan: 1.2, laugh: true, cracks: 1 },
+  // out she comes, shakes it off, laughs at who did it, and takes her book again
+  omhoog: { sits: 'up' },
+  schud1: { sits: 'shake', lean: -1 },
+  schud2: { sits: 'shake', lean: 1 },
+  lacht: { sits: 'laugh' },
+  zwaait: { sits: 'wave' },
+  boek: { hill: 0, up: 5.2, fan: 0, reads: true }
+};
+const LADY_NAMES = Object.keys(LADY);
+/** two hands full of it, on its way through the air */
+function drawSandLoad(g) {
+  piece(g, HEAP[0], S([[12, 40], [14, 24], [26, 22], [34, 11], [46, 17], [58, 15], [64, 28], [74, 34], [66, 48], [46, 50], [26, 50]]));
+  piece(g, HEAP[2], S([[24, 34], [30, 26], [42, 24], [54, 26], [60, 34], [46, 34], [36, 40]]), 0.6);
+  piece(g, HEAP[1], E(10, 14, 4.5, 4), 0.4);
+}
+function drawZonnebader(g, f) {
+  const p = LADY[LADY_NAMES[f]],
     burnt = '#CF7A5E',
     burnt2 = '#B5674F',
-    pale = '#F0D2B0',
+    skin = [burnt, burnt2],
     suit = '#3E9C93',
     suit2 = '#2F7F78',
     hat = '#F7E7B0',
     hat2 = '#E6CF8A',
-    blue = '#4F86C6';
-  const sits = f === 5 || f === 6,
-    shuf = f === 7 ? 1 : f === 8 ? -1 : 0;
-  // the towel (in a shuffle one end of it is still behind: a fold runs through)
-  const lump = shuf ? 9 : 0,
-    towel = S([
-      [18, 124],
-      [18, 124],
-      [shuf > 0 ? 110 : 250, 122 - lump * 0.2],
-      [shuf > 0 ? 134 : 276, 122 - lump],
-      [shuf > 0 ? 158 : 300, 122],
-      [342, 124],
-      [342, 124],
-      [342, 148],
-      [342, 148],
-      [18, 148],
-      [18, 148]
-    ]);
-  piece(g, '#FCF8F1', towel);
+    dark = '#4B3D3D';
+  const towel = round([[18, 124], [342, 124], [342, 148], [18, 148]], 6);
+  piece(g, WHITE, towel);
   stripes(g, towel, '#9ED9CF', 40, 16, true, 18);
   stripes(g, towel, '#F4A6C4', 40, 8, true, 38);
-  const glasses = () => {
-    ink(g, '#4B3D3D', U(E(25, 2, 9, 7), E(5, 2, 8, 6.5)));
-    line(g, '#4B3D3D', 2, [
-      [12, 1],
-      [17, 1]
-    ]);
-    ink(g, 'rgba(255,255,255,.5)', E(28, -1, 3, 2));
+  const legs = () => {
+    piece(g, burnt2, C(180, 126, 54, 128, 11.5, 9));
+    piece(g, burnt, C(186, 120, 56, 122, 13, 10));
   };
-  const hair = (_, r) => piece(g, '#4B3D3D', U(E(-8, 2, r + 4, r), E(-r + 2, 18, 12, 14)));
-  const legs = (c, c2) => {
-    // both flat along the towel; in a shuffle the near knee goes up and pushes
-    piece(g, c2, U(C(180, 126, 112, 125, 11.5, 11), C(112, 125, 54, 127, 11, 9)));
-    const knee = shuf > 0 ? [128, 98] : [118, 120],
-      foot = shuf > 0 ? [96, 122] : [66, 122];
-    piece(g, c, U(C(186, 120, ...knee, 13, 12), C(...knee, ...foot, 12, 10)));
-    piece(g, c2, E(44, 122, 7, 11), 0.6);
-    piece(g, c, E(foot[0] - 11, foot[1] - 5, 7, 11.5), 0.6);
-  };
-  if (sits) {
-    legs(burnt, burnt2);
-    // her tummy, bare between a top and shorts: pink, with a pale book on it
-    const body = S([
-      [178, 134],
-      [180, 96],
-      [188, 60],
-      [206, 50],
-      [240, 50],
-      [256, 60],
-      [264, 96],
-      [266, 134]
-    ]);
-    piece(g, burnt, body);
-    piece(
-      g,
-      suit2,
-      S([
-        [177, 124],
-        [222, 119],
-        [267, 124],
-        [267, 136],
-        [177, 136]
-      ]),
-      0.6
-    );
-    piece(
-      g,
-      suit,
-      S([
-        [188, 60],
-        [206, 52],
-        [222, 58],
-        [240, 52],
-        [256, 60],
-        [258, 72],
-        [222, 76],
-        [186, 72]
-      ]),
-      0.6
-    );
-    ink(g, pale, P(openBook(222, 98, 56, 32)));
-    line(g, '#DDB994', 2, [
-      [222, 84],
-      [222, 112]
-    ]);
-    // the far hand on the towel, the near one with the book that lay there
-    arm(g, burnt2, burnt2, [190, 64], [172, 92], [164, 122], 8.5, 8.5);
-    if (f === 6) arm(g, burnt, burnt, [254, 64], [280, 62], [294, 38], 8.5, 9);
-    else arm(g, burnt, burnt, [254, 64], [284, 84], [300, 104], 8.5, 9);
-    const bx = f === 6 ? 306 : 306,
-      by = f === 6 ? 32 : 116;
+  if (p.sits) {
+    const how = p.sits,
+      lean = p.lean || 0,
+      fan = how === 'shake' ? lean : how === 'up' ? 1.2 : 0.3;
+    legs();
+    toesUp(g, 62, 121, burnt2, fan);
+    toesUp(g, 36, 128, burnt, fan);
+    // her book, slid off, beside her
     g.save();
-    g.translate(bx, by);
-    g.rotate(f === 6 ? 0.3 : 0.1);
-    piece(
-      g,
-      blue,
-      round(
-        [
-          [-15, -20],
-          [17, -20],
-          [17, 20],
-          [-15, 20]
-        ],
-        3
-      )
-    );
-    ink(
-      g,
-      '#FCF8F1',
-      P([
-        [12, -17],
-        [15, -17],
-        [15, 17],
-        [12, 17]
-      ])
-    );
-    ink(g, '#F2C65C', E(-1, -2, 7, 7));
+    g.translate(308, 128);
+    g.rotate(0.12);
+    piece(g, '#4F86C6', round([[-22, -9], [22, -9], [22, 9], [-22, 9]], 3));
+    ink(g, WHITE, P([[-19, 4], [21, 4], [21, 7], [-19, 7]]));
+    ink(g, '#F2C65C', E(-2, -3, 6, 3.4));
     g.restore();
-    head(g, 222, 40, f === 5 ? 0.2 : 0, {
-      skin: [burnt, burnt2],
+    g.save();
+    g.translate(222, 134);
+    g.rotate(lean * 0.13);
+    g.translate(-222, -134);
+    // the far arm
+    const far = { up: [[176, 60], [160, 26]], shake: [[172, 78 - lean * 12], [146, 84 - lean * 22]], laugh: [[178, 88], [206, 100]], wave: [[172, 62], [156, 28]] }[how],
+      near = { up: [[280, 58], [294, 24]], shake: [[280, 78 + lean * 12], [306, 84 + lean * 22]], laugh: [[284, 86], [242, 102]], wave: [[284, 88], [292, 120]] }[how];
+    arm(g, burnt2, burnt2, [192, 66], ...far, 8.5, 9);
+    piece(g, burnt, S([[178, 134], [180, 96], [188, 60], [206, 50], [240, 50], [256, 60], [264, 96], [266, 134]]));
+    piece(g, suit2, S([[177, 122], [222, 116], [267, 122], [267, 136], [177, 136]]), 0.6);
+    piece(g, suit, S([[186, 60], [206, 52], [222, 58], [240, 52], [258, 60], [261, 82], [222, 88], [183, 82]]), 0.6);
+    // her head turned to her feet: whoever is there is in for it
+    g.save();
+    g.translate(222, 42);
+    g.scale(-1, 1);
+    head(g, 0, 0, how === 'shake' ? -lean * 0.24 : how === 'laugh' ? -0.14 : 0.04, {
+      skin,
       r: 25,
-      eyes: 'open',
-      mouth: f === 5 ? 'oh' : 'laugh',
-      back: hair,
+      eyes: how === 'up' ? 'open' : 'glad',
+      mouth: 'laugh',
+      back: (_, r) => piece(g, dark, U(E(-8, 2, r + 4, r), E(-r + 2 - (how === 'shake' ? 8 : 0), 16, 12, 14))),
       top: (_, r) => {
         piece(g, hat, E(0, -r + 7, r + 24, 6), 0.7);
-        piece(
-          g,
-          hat,
-          S([
-            [-r + 6, -r + 7],
-            [-r + 11, -r - 4],
-            [r - 11, -r - 4],
-            [r - 6, -r + 7]
-          ]),
-          0.7
-        );
-      },
-      front: glasses
+        piece(g, hat, S([[-r + 6, -r + 7], [-r + 11, -r - 4], [r - 11, -r - 4], [r - 6, -r + 7]]), 0.7);
+        // (her sunglasses, pushed up on it)
+        piece(g, dark, U(E(19, -r + 1, 8.5, 6), E(1, -r + 1, 8, 5.6), C(6, -r, 14, -r, 1.4)), 0.5);
+        ink(g, 'rgba(255,255,255,.5)', U(E(22, -r - 1, 2.6, 1.6), E(4, -r - 1, 2.4, 1.5)));
+      }
     });
+    g.restore();
+    arm(g, burnt, burnt, [254, 66], ...near, 8.5, 9);
+    g.restore();
+    // what is left of the hill: broken open round her, then a little on her lap, then none
+    if (how === 'up') {
+      piece(g, HEAP[0], S([[52, BED], [54, 122], [78, 96], [104, 104], [130, 88], [160, 104], [186, 98], [206, 118], [240, 116], [262, 100], [282, 118], [288, BED]]));
+      piece(g, HEAP[1], S([[72, BED], [80, 126], [110, 114], [140, 110], [170, 122], [220, 130], [264, 122], [272, BED]]), 0.8);
+    }
+    if (how === 'shake') {
+      piece(g, HEAP[0], S([[70, BED], [76, 132], [104, 114], [140, 110], [176, 118], [210, 126], [252, 128], [278, 138], [282, BED]]));
+      piece(g, HEAP[1], S([[94, BED], [104, 132], [136, 122], [170, 130], [210, 140], [214, BED]]), 0.8);
+    }
+    if (how === 'up' || how === 'shake')
+      for (const [x, y, r, c] of how === 'up'
+        ? [[110, 60, 8, 0], [136, 36, 6, 1], [92, 84, 5, 1], [318, 62, 8, 0], [330, 90, 5, 1]]
+        : lean < 0
+          ? [[120, 72, 6, 0], [104, 96, 5, 1], [322, 52, 6, 1]]
+          : [[126, 48, 5, 1], [326, 78, 7, 0], [312, 40, 4, 1]])
+        piece(g, HEAP[c], P([[x - r, y + r * 0.3], [x - r * 0.4, y - r], [x + r * 0.8, y - r * 0.6], [x + r, y + r * 0.5], [x, y + r]]), 0.5);
     return;
   }
-  legs(burnt, burnt2);
-  // lying on her back, the head at the right, the face up
-  piece(
-    g,
-    burnt,
-    S([
-      [166, 133],
-      [170, 110],
-      [200, 102],
-      [250, 103],
-      [272, 116],
-      [266, 134]
-    ])
-  );
-  piece(
-    g,
-    suit2,
-    S([
-      [164, 134],
-      [168, 110],
-      [186, 105],
-      [188, 134]
-    ]),
-    0.6
-  );
-  piece(
-    g,
-    suit,
-    S([
-      [238, 134],
-      [236, 102],
-      [256, 103],
-      [270, 115],
-      [266, 134]
-    ]),
-    0.6
-  );
-  g.save();
-  g.transform(0, -1, -1, 0, 300, shuf ? 94 : 100);
-  piece(g, hat2, E(-2, -28, 42, 10), 0.7);
-  piece(g, hat, E(-2, -25, 40, 10), 0.7);
-  piece(g, hat, E(-2, -30, 24, 13), 0.7);
-  head(g, 0, 0, 0, {
-    skin: [burnt, burnt2],
-    r: 24,
-    eyes: 'open',
-    mouth: shuf ? 'none' : 'smile',
-    back: hair,
-    front: glasses
+  legs();
+  // lying on her back
+  piece(g, burnt, S([[166, 135], [170, 108], [200, 98], [250, 100], [276, 114], [270, 136]]));
+  piece(g, suit2, S([[164, 136], [167, 106], [188, 100], [192, 136]]), 0.6);
+  piece(g, suit, S([[232, 136], [230, 98], [254, 100], [274, 114], [270, 136]]), 0.6);
+  if (!p.hill && !p.reads) arm(g, burnt, burnt, [254, 114], [234, 126], [206, 112], 8, 8.5);
+  // her head: crown away from her feet, nose to the sky, the hat still on
+  const jolt = p.laugh ? 0.12 : 0;
+  headUp(g, 294, 106, 0.08 + jolt, {
+    skin,
+    r: 25,
+    eyes: p.reads ? 'open' : p.laugh ? 'glad' : 'shut',
+    mouth: p.laugh ? 'laugh' : p.reads ? 'smile' : p.up ? 'oh' : 'smile',
+    back: (_, r) => {
+      piece(g, dark, U(E(-6, 0, r + 1, r), E(-r + 2, 14, 11, 12)));
+    },
+    top: (_, r) => {
+      piece(g, dark, S([[r - 6, -r + 9], [2, -r + 3], [-r, -8], [-r + 1, 10], [-14, 4], [-8, -10]]), 0.5);
+      piece(g, hat2, S([[-r + 2, -r + 8], [-r + 8, -r - 8], [r - 8, -r - 8], [r - 4, -r + 8]]), 0.7);
+      piece(g, hat, E(0, -r + 8, r + 15, 5.5), 0.7);
+      piece(g, dark, E(r - 13, -r + 1, 8, 5.6), 0.5);
+      ink(g, 'rgba(255,255,255,.5)', E(r - 10, -r - 1, 2.6, 1.6));
+    }
   });
-  g.restore();
-  if (f === 4) {
-    // the book up in the air, and there it was
-    ink(
-      g,
-      pale,
-      P([
-        [194, 104],
-        [230, 102.5],
-        [232, 113],
-        [192, 113]
-      ])
-    );
-    arm(g, burnt, burnt, [250, 114], [236, 84], [218, 62], 8, 8);
-  }
-  g.save();
-  g.translate(f === 4 ? 212 : 212, f === 4 ? 50 : 98);
-  // the book, open, face down like a little roof
-  piece(
-    g,
-    '#FCF8F1',
-    P([
-      [-31, 9],
-      [0, -7],
-      [31, 9],
-      [27, 12],
-      [0, -1],
-      [-27, 12]
-    ]),
-    0.6
-  );
-  piece(
-    g,
-    blue,
-    P([
-      [-34, 6],
-      [0, -14],
-      [34, 6],
-      [31, 11],
-      [0, -7],
-      [-31, 11]
-    ]),
-    0.8
-  );
-  ink(g, '#F2C65C', E(-15, -2, 5, 3, -0.5));
-  g.restore();
-  if (f !== 4) arm(g, burnt, burnt, [252, 116], [shuf ? 270 : 244, 130], [shuf ? 288 : 226, 132], 8, 8);
-}
-function drawZonnebader(g, f) {
-  if (f > 2) return drawZonnebader2(g, f);
-  const [sk, sk2] = SKIN.brown,
-    suit = '#F2A07B',
-    suit2 = '#E2803E',
-    hat = '#F7E7B0',
-    hat2 = '#E6CF8A';
-  const towel = round(
-    [
-      [18, 122],
-      [342, 122],
-      [342, 148],
-      [18, 148]
-    ],
-    6
-  );
-  piece(g, '#FCF8F1', towel);
-  stripes(g, towel, '#9ED9CF', 40, 16, true, 18);
-  stripes(g, towel, '#F4A6C4', 40, 8, true, 38);
-  // her legs, along the towel to the left (one knee up)
-  piece(g, sk2, U(C(160, 126, 104, 124, 11), C(104, 124, 54, 126, 10)));
-  piece(g, sk, U(C(170, 122, 128, 96, 12), C(128, 96, 82, 120, 11)));
-  for (const [x, y, c] of [
-    [44, 124, sk2],
-    [74, 120, sk]
-  ])
-    piece(g, c, E(x, y, 11, 7), 0.6);
-  ink(g, '#E8505B', U(E(38, 120, 3, 2.4), E(68, 116, 3, 2.4))); // painted toes
-  const glasses = () => {
-    ink(g, '#4B3D3D', U(E(25, 2, 9, 7), E(5, 2, 8, 6.5)));
-    line(g, '#4B3D3D', 2, [
-      [12, 1],
-      [17, 1]
-    ]);
-    ink(g, 'rgba(255,255,255,.5)', E(28, -1, 3, 2));
-  };
-  const hair = (_, r) => piece(g, '#4B3D3D', U(E(-8, 2, r + 4, r), E(-r + 2, 18, 12, 14)));
-  if (f === 2) {
-    // sitting up, waving
-    piece(
-      g,
-      suit,
-      S([
-        [180, 128],
-        [178, 92],
-        [196, 64],
-        [236, 62],
-        [252, 92],
-        [248, 128]
-      ])
-    );
-    ink(
-      g,
-      suit2,
-      S([
-        [180, 112],
-        [248, 112],
-        [248, 128],
-        [180, 128]
-      ])
-    );
-    arm(g, suit, sk2, [200, 72], [186, 102], [168, 120], 8.5, 8.5);
-    arm(g, suit, sk, [234, 72], [262, 52], [268, 22], 8.5, 9);
-    head(g, 222, 44, 0, {
-      skin: [sk, sk2],
-      r: 26,
-      eyes: 'open',
-      mouth: 'laugh',
-      back: hair,
-      top: (_, r) => {
-        piece(g, hat, E(0, -r + 4, r + 26, 7), 0.7);
-        piece(
-          g,
-          hat,
-          S([
-            [-r + 6, -r + 4],
-            [-r + 10, -r - 12],
-            [r - 10, -r - 12],
-            [r - 6, -r + 4]
-          ]),
-          0.7
-        );
-        ink(
-          g,
-          hat2,
-          P([
-            [-r + 8, -r + 2],
-            [r - 8, -r + 2],
-            [r - 8, -r - 4],
-            [-r + 8, -r - 4]
-          ])
-        );
-      },
-      front: glasses
-    });
-    return;
-  }
-  // lying on her back: her body along the towel, her head at the right, face up (drawn as a face turned to look up)
-  piece(
-    g,
-    suit,
-    S([
-      [166, 132],
-      [168, 108],
-      [204, 102],
-      [258, 104],
-      [270, 120],
-      [262, 134]
-    ])
-  );
-  ink(
-    g,
-    suit2,
-    P([
-      [196, 104],
-      [208, 104],
-      [208, 134],
-      [196, 134]
-    ])
-  );
-  g.save();
-  g.transform(0, -1, -1, 0, 300, 100); // her head: the top of it to the right, the face looking up
-  piece(g, hat2, E(-2, -28, 42, 10), 0.7);
-  piece(g, hat, E(-2, -25, 40, 10), 0.7);
-  piece(g, hat, E(-2, -30, 24, 13), 0.7);
-  head(g, 0, 0, 0, { skin: [sk, sk2], r: 24, eyes: 'open', mouth: 'smile', back: hair, front: glasses });
-  g.restore();
-  // the book, held up in both hands (lower when she peeks over it)
-  const by = f === 1 ? 98 : 70,
-    bx = f === 1 ? 248 : 262;
-  arm(g, sk2, sk2, [226, 108], [236, by + 34], [bx - 10, by + 14], 7, 7);
-  piece(
-    g,
-    '#7CB3D9',
-    P([
-      [bx - 34, by + 18],
-      [bx, by + 2],
-      [bx + 34, by + 18],
-      [bx + 30, by + 26],
-      [bx, by + 10],
-      [bx - 30, by + 26]
-    ])
-  );
-  piece(
-    g,
-    '#FCF8F1',
-    P([
-      [bx - 28, by + 16],
-      [bx, by + 4],
-      [bx + 28, by + 16],
-      [bx, by + 8]
-    ]),
-    0.3
-  );
-  arm(g, sk, sk, [244, 112], [256, by + 36], [bx + 12, by + 16], 7.5, 7.5);
+  toesUp(g, 62, 121, burnt2, p.fan);
+  if (p.hill) hill(g, HILLS[p.hill], p.cracks && [[[150, 30], [160, 50], [150, 66], [164, 88]], [[206, 38], [198, 58], [212, 74]], [[100, 74], [112, 88], [106, 106]]]);
+  toesUp(g, 36, 128, burnt, p.fan);
+  const by = 80 - p.up * 7;
+  bookRoof(g, 284, by, p.reads ? -0.1 : p.up > 1.2 ? 0.16 : p.up * -0.05);
+  if (p.reads) arm(g, burnt, burnt, [254, 114], [236, 84], [262, by + 10], 8, 8.5);
 }
 
 /* ---------------- the rainbow island ---------------- */
@@ -2066,6 +1779,11 @@ function drawFles(g) {
 // no horns, no bell). 0 stands, 1-2 walk, 3 the cow moos (head up, mouth open, eyes shut happily) / the calf jumps for joy
 const COW = { c: WHITE, c2: '#E6DED2', spot: '#5E4A42', pink: '#F4B8C4', horn: '#F2E3B8' };
 function bovine(g, f, calf) {
+  // the last two: lying down, asleep, and lying with her head up and her eyes open
+  const first = calf ? 8 : 7,
+    lie = f >= first,
+    doze = f === first;
+  if (lie) f = 0;
   const k = COW,
     sw = f === 1 ? 1 : f === 2 ? -1 : 0,
     joy = f === 3,
@@ -2083,11 +1801,13 @@ function bovine(g, f, calf) {
   };
   g.save();
   if (jump) g.translate(0, -20);
-  for (const [x, s] of [
-    [80, sw],
-    [150, -sw]
-  ])
-    leg(x, s, k.c2);
+  if (lie) g.translate(0, 44);
+  else
+    for (const [x, s] of [
+      [80, sw],
+      [150, -sw]
+    ])
+      leg(x, s, k.c2);
   piece(
     g,
     k.c2,
@@ -2102,8 +1822,8 @@ function bovine(g, f, calf) {
     0.4
   );
   piece(g, k.spot, E(38, 160, 6, 9), 0.3); // the tail and its tuft
-  if (!calf) {
-    // the udder, between her legs, with two teats (milked in picnicfood.js: TEATS there)
+  if (!calf && !lie) {
+    // the udder, between her legs, with two teats (nobody milks her)
     for (const x of [114, 130]) piece(g, '#EE9FB2', C(x, 166, x, 178, 4.5, 4), 0.3);
     piece(g, '#F6BCC8', E(122, 156, 20, 16), 0.4);
   }
@@ -2126,14 +1846,21 @@ function bovine(g, f, calf) {
       g.fill();
     }
   });
-  for (const [x, s] of [
-    [94, -sw],
-    [164, sw]
-  ])
-    leg(x, s, k.c);
+  if (lie)
+    // (her legs folded under her)
+    for (const x of [72, 142]) {
+      piece(g, k.c, C(x, 152, x + 34, 155, 11, 9));
+      piece(g, k.spot, E(x + 42, 156, 8, 7), 0.3);
+    }
+  else
+    for (const [x, s] of [
+      [94, -sw],
+      [164, sw]
+    ])
+      leg(x, s, k.c);
   // the head, on the right; up when she moos
   const hx = calf ? 198 : 204,
-    hy = moo ? 70 : calf ? [92, 88, 78, 64, 86][try_] : [84, 92, 76, 60][lick];
+    hy = doze ? 112 : moo ? 70 : calf ? [92, 88, 78, 64, 86][try_] : [84, 92, 76, 60][lick];
   // (the neck slim and high, into the body's shoulder: a thick one hung under the head like a white bib)
   piece(g, k.c, C(162, 106, hx - 10, hy + 6, 22, 18));
   if (!calf)
@@ -2167,7 +1894,8 @@ function bovine(g, f, calf) {
       ]),
       0.4
     );
-  if (joy || lick === 3 || try_ === 3) line(g, DARK, 2.4, arc(hx + 4, hy - 4, 5.5, 1.2 * PI, 1.8 * PI));
+  if (doze) line(g, DARK, 2.4, arc(hx + 4, hy - 10, 6.5, 0.2 * PI, 0.8 * PI));
+  else if (joy || lick === 3 || try_ === 3) line(g, DARK, 2.4, arc(hx + 4, hy - 4, 5.5, 1.2 * PI, 1.8 * PI));
   else if (try_ === 4) {
     ink(g, '#ffffff', E(hx + 4, hy - 6, 9.5, 10.5));
     ink(g, DARK, E(hx + 5, hy - 6, 5, 5.6));
@@ -2463,19 +2191,19 @@ export const CARDS3 = {
     w: 260,
     h: 220,
     draw: drawKoe,
-    frames: 7,
+    frames: 9,
     still: true,
     size: 1.35,
-    does: ['stand', 'walk', 'walk', 'moo', 'lick', 'lick', 'lick']
+    does: ['stand', 'walk', 'walk', 'moo', 'lick', 'lick', 'lick', 'asleep', 'lying']
   },
   kalf: {
     w: 200,
     h: 190,
     draw: drawKalf,
-    frames: 8,
+    frames: 10,
     still: true,
     size: 0.95,
-    does: ['stand', 'walk', 'walk', 'jump', 'peep', 'half a moo', 'moo', 'astonished']
+    does: ['stand', 'walk', 'walk', 'jump', 'peep', 'half a moo', 'moo', 'astonished', 'asleep', 'lying']
   },
   geit: { w: 190, h: 210, draw: drawGeit, frames: 5, still: true, size: 1.0, does: ['stand', 'walk', 'walk', 'rear'] },
   fles: { w: 120, h: 140, draw: drawFles, frames: 1, size: 0.55, does: ['bottle'] },
@@ -2485,15 +2213,6 @@ export const CARDS3 = {
   zeilboot3: { w: 200, h: 240, draw: drawBoat(BOATS.zeilboot3), frames: 2, size: 1.9, does: ['full', 'flutter'] },
   zeilboot4: { w: 200, h: 240, draw: drawBoat(BOATS.zeilboot4), frames: 2, size: 1.9, does: ['full', 'flutter'] },
   kokosnoot: { w: 80, h: 80, draw: drawKokos, frames: 1, size: 0.32, does: ['coconut'] },
-  viskite: {
-    w: 120,
-    h: 200,
-    draw: drawVisKite,
-    frames: 3,
-    size: 0.95,
-    thing: true,
-    does: ['straight', 'left', 'right']
-  },
   schep: { w: 60, h: 120, draw: drawSchep, frames: 1, size: 0.5, does: ['spade'] },
   ijsverkoper: {
     w: 300,
@@ -2528,25 +2247,16 @@ export const CARDS3 = {
     size: 2.6,
     does: ['look out', 'binoculars', 'wave', 'big eyes', 'big eyes, blink', 'cord empty', 'looks at the cord']
   },
+  schepzand: { w: 86, h: 62, draw: drawSandLoad, frames: 1, size: 0.31, does: ['a load of sand'] },
   zonnebader: {
     w: 360,
     h: 160,
     draw: drawZonnebader,
-    frames: 9,
+    frames: LADY_NAMES.length,
     size: 0.9,
-    does: ['read', 'peek', 'wave', 'sunbathes', 'lifts the book', 'a pale book', 'laughs', 'shuffles', 'shuffles'],
+    does: LADY_NAMES,
     // (the top of her head in each drawing: lying down it is at the right)
-    heads: [
-      [324, 66],
-      [324, 66],
-      [222, 8],
-      [324, 66],
-      [324, 66],
-      [230, 6],
-      [222, 6],
-      [324, 60],
-      [324, 60]
-    ]
+    heads: LADY_NAMES.map(n => (LADY[n].sits ? [222 + (LADY[n].lean || 0) * 14, 11] : [328, 92]))
   },
   suikerspin: {
     w: 300,

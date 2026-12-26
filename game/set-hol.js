@@ -90,7 +90,7 @@ import { openPuzzle, pictureCanvas, paintStone, PW, PH } from './holpuzzle.js';
 import { nestModel } from './hatch.js';
 import { bubbleOver, bubbleOverTwo, THOUGHTS } from './bubble.js';
 import { come, home, mine, run } from './sister.js';
-import { mural, rockFace } from './mural.js';
+import { mural } from './mural.js';
 
 // A ring of cut paper with open spaces between the spokes. The pale handle
 // travels with the wheel so even a quarter turn is easy to follow.
@@ -168,6 +168,9 @@ const COL = {
   twig: '#a97a4e'
 };
 const NOTES = [392, 523.3, 659.3];
+// at a wheel: how long her hands take to get up to it before it gives, and how long she heaves it round
+const ARMS_UP = 0.6,
+  TURN = 0.75;
 
 export default {
   name: 'hol',
@@ -366,6 +369,16 @@ export default {
         root.add(m);
         S.wall(x, mid, 0.3, len / 2);
       }
+    // every room's far corners above its doors: the tall walls are seen slantwise there, and close to one she looked to be
+    // standing up in the rock, so the floor she walks on ends a step short of each. Short on both sides of a wall: with one
+    // side only, a tap on the rock was nearest to the floor behind it and took her into the next room (beside the ball it
+    // is shorter, so she can still get behind the ball)
+    for (const [i, near] of [
+      [0, -1.8],
+      [1, -1.8],
+      [2, -1.45]
+    ])
+      S.wall(GX[i] + 0.1, (near - 3.5) / 2, 1.0, (near + 3.5) / 2);
     const walls = GX.map(x => S.wall(x, 0, 0.26, G + 0.05)),
       open = [0, 0, 0],
       opened = [false, false, false];
@@ -957,22 +970,30 @@ export default {
     const turn = d => {
       if (d.turning > 0 || d.due || S.playing()) return;
       turningOne = d;
-      S.walkBeside(
-        ...S.at([d.wheel.position.x, -1.7]),
+      // right up beside it, on the side she comes from, so her hands are at its rim and she does not stand before it (a
+      // spot a step in front of the wheel left her reaching at nothing)
+      const [wx, wz] = S.at([d.wheel.position.x, d.wheel.position.z]),
+        side = girl.x < wx ? -1 : 1;
+      S.walkThen(
+        wx + side * 0.46,
+        wz + 0.22,
         () => {
           if (turningOne !== d || d.turning > 0 || d.due) return;
+          S.faceTo(wx, wz);
           girl.poseName = 'hold';
           // (the stone moves once the water has run back off it: it never turns with water on it)
           d.due = true;
+          d.wait = ARMS_UP;
           sfx.whirr();
         },
-        0.85,
         0.5
       );
     };
     // the spring: a lip of stone in the back wall, a thin fall of water, a little pool at its foot
     {
       const [x, z] = SPRING;
+      // (nobody goes behind it, where she is not seen)
+      S.solid({ x, z, r: 0.5 });
       const spring = paperCard(160, 180, springDrawing, 1.22);
       spring.position.set(x, 0.56, z);
       root.add(spring);
@@ -1037,19 +1058,26 @@ export default {
     nestEgg.z = nwz + 0.05;
     nestEgg.floatY = nestEgg.y = 0.12;
     let taking = false,
-      glowT = 0;
+      glowT = 0,
+      // (part 5: her sister strolls in meanwhile)
+      sisterIn = () => {},
+      // (part 5: the last gate's petals folded shut again, until the drawing is seen)
+      shut = false;
     nestEgg.act = tick => {
       nestEgg.setFrame(0);
       nestEgg.tilt = Math.sin(tick * 0.5) * 0.05;
     };
     nestEgg.onTap = () => {
       if (S.playing() || taking || S.quest.stage !== 'zoek') return;
-      taking = true;
+      // (taken only once she is there: a tap elsewhere on the way used to leave the egg untouchable and the way back shut)
       S.walkThen(
         nwx - 1.0,
         nwz + 0.35,
         () => {
+          if (taking) return;
+          taking = true;
           nestEgg.g.visible = false;
+          sisterIn();
           const landing = [nwx - 1.0, nwz + 1.16];
           present(
             [nwx, 0.5, nwz],
@@ -1070,17 +1098,173 @@ export default {
     // issue because they have crossed on the way to the forest the bridge with the large pumpkin. So they think, but they
     // don't know the solution." She is free meanwhile: the film starts when she comes to her sister, or on a tap on her
     // sister or the drawing. Seen once a story round (S.gear.sawMural); a tap on it later is a look of her own
-    // (this room's back wall is real rock, calmer where the drawing is cut into it; stones that fell from it lie at its foot)
-    const MU = [13.1, -D / 2],
+    // This room's back wall, of cut paper as everything here (Oscar, 2026-12-24: a smooth card was "very bland", painted rock
+    // "way too realistic"): one big bare face for the drawing, and laid over it a few plates of rock in three sands, a brow of
+    // rock hanging over it, moss and fallen stones cut from card.
+    const MU = [13.45, -D / 2 + 0.078],
       FOOT = 0.18,
       ease = k => {
         const c = Math.max(0, Math.min(1, k));
         return c * c * (3 - 2 * c);
       },
-      rock = rockFace(8.45, 16.6, 3.05, [MU[0] - 1.6, FOOT, MU[0] + 1.6, FOOT + 1.9]),
-      wall = mural(3.1, (x, y) => rock.out(MU[0] + x, FOOT + y));
-    rock.mesh.position.z = MU[1];
-    root.add(rock.mesh);
+      wall = mural(3.875),
+      rockCard = (pts, z, c, t = 0.07) => {
+        const m = card(pts, t, P(c), edgeMat);
+        m.position.z = -D / 2 + z;
+        root.add(m);
+      };
+    // the bare face
+    rockCard(
+      [
+        [8.5, 0],
+        [16.5, 0],
+        [16.4, 1.6],
+        [16.6, 2.9],
+        [8.4, 2.9],
+        [8.6, 1.4]
+      ],
+      -0.02,
+      'rock2',
+      0.1
+    );
+    // the whole of it in pieces of slightly different sand, hardly thicker than paper under the drawing
+    [
+      ['#dfc3a2', [10.1, 0], [12.1, 0], [12.35, 0.62], [11.6, 0.95], [10.4, 0.7]],
+      ['#e9d0b4', [12.1, 0], [14.0, 0], [13.8, 0.5], [13.2, 0.85], [12.35, 0.62]],
+      ['#d9ba96', [14.0, 0], [15.9, 0], [15.7, 0.9], [14.7, 0.75], [13.8, 0.5]],
+      ['#e6caaa', [10.4, 0.7], [11.6, 0.95], [11.9, 1.7], [10.7, 1.65]],
+      ['#dcbe9b', [11.6, 0.95], [12.35, 0.62], [13.2, 0.85], [13.35, 1.55], [12.6, 1.85], [11.9, 1.7]],
+      ['#e4c8a8', [13.2, 0.85], [13.8, 0.5], [14.7, 0.75], [14.8, 1.45], [13.35, 1.55]],
+      ['#ddc09e', [14.7, 0.75], [15.7, 0.9], [15.9, 1.7], [14.8, 1.45]],
+      ['#d8b893', [10.7, 1.65], [11.9, 1.7], [12.6, 1.85], [12.4, 2.9], [10.6, 2.9]],
+      ['#e8ceb1', [12.6, 1.85], [13.35, 1.55], [14.8, 1.45], [14.5, 2.9], [12.4, 2.9]],
+      ['#dabb97', [14.8, 1.45], [15.9, 1.7], [15.9, 2.9], [14.5, 2.9]]
+    ].forEach(([c, ...pts], i) => {
+      const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length,
+        my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+      // (each a little over its neighbours, no gaps, and each at a depth of its own: two at the same depth flicker where
+      //  they overlap)
+      rockCard(
+        pts.map(([x, y]) => [mx + (x - mx) * 1.03, Math.max(0, my + (y - my) * 1.03)]),
+        0.02 + i * 0.004,
+        c,
+        0.03
+      );
+    });
+    // thicker plates left of it, behind the two of them, and right of it
+    rockCard(
+      [
+        [8.4, 0],
+        [10.2, 0],
+        [10.45, 0.55],
+        [10.05, 1.0],
+        [9.2, 1.15],
+        [8.4, 0.95]
+      ],
+      0.08,
+      'rock3'
+    );
+    rockCard(
+      [
+        [8.4, 1.1],
+        [9.3, 1.25],
+        [10.3, 1.05],
+        [10.95, 1.45],
+        [10.75, 2.1],
+        [10.9, 2.9],
+        [8.4, 2.9]
+      ],
+      0.07,
+      'rock'
+    );
+    rockCard(
+      [
+        [8.4, 1.75],
+        [9.1, 1.65],
+        [9.65, 2.0],
+        [9.5, 2.9],
+        [8.4, 2.9]
+      ],
+      0.13,
+      'rock3'
+    );
+    rockCard(
+      [
+        [16.6, 0],
+        [15.75, 0],
+        [15.5, 0.45],
+        [15.75, 0.95],
+        [16.6, 1.1]
+      ],
+      0.12,
+      'rock3'
+    );
+    rockCard(
+      [
+        [16.6, 0.9],
+        [15.95, 1.05],
+        [15.5, 1.55],
+        [15.7, 2.2],
+        [15.45, 2.9],
+        [16.6, 2.9]
+      ],
+      0.07,
+      'rock'
+    );
+    // the brow over it, with a few drips of stone
+    rockCard(
+      [
+        [8.3, 3.25],
+        [8.3, 2.45],
+        [8.9, 2.3],
+        [9.15, 1.95],
+        [9.4, 2.35],
+        [10.3, 2.5],
+        [10.75, 2.3],
+        [11.0, 2.0],
+        [11.2, 2.4],
+        [12.2, 2.55],
+        [13.3, 2.45],
+        [14.4, 2.58],
+        [15.2, 2.42],
+        [15.5, 2.05],
+        [15.75, 2.35],
+        [16.6, 2.4],
+        [16.6, 3.25]
+      ],
+      0.14,
+      'rock'
+    );
+    // moss along its foot
+    rockCard(
+      [
+        [8.5, 0],
+        [9.6, 0],
+        [9.5, 0.12],
+        [9.25, 0.24],
+        [9.0, 0.2],
+        [8.8, 0.32],
+        [8.5, 0.28]
+      ],
+      0.15,
+      'moss2',
+      0.04
+    );
+    rockCard(
+      [
+        [15.2, 0],
+        [16.4, 0],
+        [16.4, 0.34],
+        [16.1, 0.3],
+        [15.9, 0.18],
+        [15.6, 0.22],
+        [15.35, 0.1]
+      ],
+      0.19,
+      'moss',
+      0.04
+    );
+    // the floor goes on to the wall here, and the stones that fell
     root.add(
       slab(
         [
@@ -1096,25 +1280,38 @@ export default {
         P('floor2')
       )
     );
-    for (const [x, z, r, turn] of [
-      [15.15, -2.35, 0.3, 0.4],
-      [15.6, -2.05, 0.19, 1.9],
-      [14.85, -2.1, 0.12, 3.1]
-    ]) {
-      const m = new THREE.Mesh(facet(new THREE.DodecahedronGeometry(r, 0)), P(r > 0.25 ? 'rock3' : 'rock'));
-      m.scale.y = 0.72;
-      m.rotation.y = turn;
-      m.position.set(x, r * 0.5, z);
-      m.castShadow = m.receiveShadow = true;
-      root.add(m);
-    }
+    rockCard(
+      [
+        [14.95, 0],
+        [15.6, 0],
+        [15.66, 0.2],
+        [15.5, 0.4],
+        [15.2, 0.44],
+        [14.98, 0.26]
+      ],
+      0.5,
+      'rock3'
+    );
+    rockCard(
+      [
+        [15.4, 0],
+        [15.85, 0],
+        [15.86, 0.16],
+        [15.7, 0.28],
+        [15.46, 0.22]
+      ],
+      0.66,
+      'rock'
+    );
     wall.g.position.set(MU[0], FOOT, MU[1]);
     root.add(wall.g);
     const me = {},
       // (where they look at it from: beside it, so nobody stands in front of it)
       SIS = S.at([10.4, -2.1]),
       HER = S.at([9.7, -2.0]),
-      GLAD = S.at([10.35, 0.75]),
+      // (in through the opening and out again, never through the rock beside it)
+      IN = [S.at([8.2, 0.1]), S.at([9.4, -0.6]), SIS],
+      OUT_WAY = [S.at([9.4, -0.6]), S.at([8.2, 0.1]), S.at([6.9, 0.2])],
       onWall = (u, v) => {
         const [x, y] = wall.at(u, v);
         return { x: S.at([MU[0] + x, 0])[0], y: y + FOOT };
@@ -1158,40 +1355,77 @@ export default {
     const through = k => {
       const [x, y] = wall.onWay(k);
       aim(
-        S.at([MU[0] + x * 0.86 + 0.014 * Math.sin(actT * 1.7), 0])[0],
-        FOOT + wall.tall / 2 + (y - wall.tall / 2) * 0.75 + 0.012 * Math.sin(actT * 2.3),
-        1.95
+        S.at([MU[0] + x * 0.5 + 0.014 * Math.sin(actT * 1.7), 0])[0],
+        FOOT +
+          wall.tall / 2 +
+          (y - wall.tall / 2) * 0.5 -
+          0.14 * ease((k - 0.75) / 0.25) +
+          0.012 * Math.sin(actT * 2.3),
+        // (under 3.4 this does nothing: the shot's `min` keeps the camera 3 steps off)
+        4.3
       );
       lookToy.shot.rise = 0.04;
       lookToy.shot.dof = 0;
     };
-    // (the soft light that runs along it by itself, every six seconds)
-    let glowAt = 0,
-      flyK = 1;
+    let flyK = 1,
+      // how clearly the drawing is seen, and how far the red has come (mural.js, light)
+      show = 0,
+      red = 0;
     const lookingClose = () =>
-      (act === 'film' && actT > F.eyes - 0.4 && actT < F.back) || (act === 'own' && actT > 0.4 && actT < 8.2);
+      (act === 'film' && actT > F.eyes - 0.4 && actT < F.back) || (act === 'own' && actT > 0.4 && actT < 10.2);
+    // (the way turns red piece by piece as the eyes go along it, then the egg; then a moment to look)
     const eyes = (from, to2) => {
-      const k = ease((actT - from - 1.3) / (to2 - from - 2.6));
+      const end = to2 - 2.6,
+        k = ease((actT - from - 1.3) / (end - from - 1.3));
       through(k);
-      wall.glow(k, Math.min(1, (actT - from) / 0.8));
+      red = k + 0.15 * Math.max(0, Math.min(1, (actT - end) / 1));
     };
     // the film's beats, in seconds: the two of them before it, then through their eyes along the red way to the top, back to the
     // two of them (glad: there it must go!), the pumpkin on the bridge, and no idea what to do about it
-    const F = { eyes: 1.8, back: 11.6, joy: 12.6, oh: 14.6, wonder: 19.2, end: 24.4 };
-    let act = null, // her sister: null, 'in', 'glad', 'over', 'see', 'call'; the look: 'film', 'own'
+    const F = { eyes: 1.8, back: 13.6, joy: 14.6, oh: 16.6, wonder: 21.2, end: 26.4 };
+    let act = null, // her sister: null, 'in', 'watch', 'see', 'call', 'away'; the look: 'film', 'own'
       actT = 0,
+      leg = 0,
       going = false;
-    const wanted = () =>
-      S.quest.stage === 'ei' && !S.gear.sawMural && !S.gear.metWitch && !S.gear.potion && !S.coins.had('pompoen');
+    const fresh = () => !S.gear.sawMural && !S.gear.metWitch && !S.gear.potion && !S.coins.had('pompoen');
+    const wanted = () => S.quest.stage === 'ei' && fresh();
     const to = q => {
       act = q;
       actT = 0;
+      leg = 0;
+    };
+    // Nobody leaves with the egg before the drawing is seen: else she stands at the pumpkin without knowing where to go. The
+    // flower's petals fold shut behind her sister (`shut`), and open again after the look. The gap itself holds the girl from
+    // the moment she takes the egg (`held`), not her sister, who still has to come in
+    let held = false;
+    const hold = () => {
+      const x = girl.x - wx0;
+      held =
+        opened[2] && !!S.zus() && fresh() && (taking || S.quest.stage === 'ei') && x > (held ? GX[2] : GX[2] + 0.6);
+      shut = held && mine(S, me) && S.zus().x - wx0 > GX[2] + 0.7;
+      if (opened[2]) walls[2][2] = held ? 0.26 : 0;
+    };
+    /** her sister walks along these spots; true once she is at the last */
+    const follow = (q, spots, dt, v) => {
+      const w = walls[2][2];
+      if (opened[2]) walls[2][2] = 0;
+      if (leg < spots.length && run(q, ...spots[leg], dt, v)) leg++;
+      walls[2][2] = w;
+      return leg >= spots.length;
+    };
+    sisterIn = () => {
+      const q = fresh() && come(S, me, S.at([7.0, 0.2]));
+      if (!q) return;
+      to('in');
+      // (inside already: on to her spot, not back to the opening first)
+      if (q.x - wx0 > 9) leg = 2;
     };
     const lookNow = () => {
       if (S.playing() || going || taking) return;
       going = true;
       // (she has not come in yet, or it is seen already: a look of her own)
       const two = (act === 'call' || act === 'see') && mine(S, me);
+      if (act === 'away') home(S, me, -1);
       S.walkThen(
         ...HER,
         () => {
@@ -1213,21 +1447,24 @@ export default {
       if (S.where() !== 'hol') {
         act = null;
         going = false;
+        held = shut = false;
         return;
       }
+      hold();
       wall.draw();
-      rock.draw();
-      glowAt = (glowAt + dt) % 6;
-      wall.glow(glowAt / 3.6 - 0.12, 0.55);
       const was = actT;
       actT += dt;
       const at = b => was < b && actT >= b,
         looking = act === 'film' || act === 'own';
+      // (faint while nobody looks; clear for the look, and slowly faint again after it, the red with it)
+      show += Math.sign((looking ? 1 : 0) - show) * Math.min(Math.abs((looking ? 1 : 0) - show), dt / 1.4);
+      if (!looking && show < 0.01) red = 0;
+      wall.light(ease(show), red);
       if (act && !looking && !mine(S, me)) act = null;
       if (!act) {
         // (her sister comes after her, once the egg is hers and she is in this room)
-        if (wanted() && !S.playing() && !taking && girl.x > S.at([9.7, 0])[0]) {
-          if (come(S, me, S.at([7.6, 0.4]))) to('in');
+        if (wanted() && !S.playing() && !taking && girl.x > S.at([GX[2] + 0.6, 0])[0]) {
+          sisterIn();
         }
         return;
       }
@@ -1235,35 +1472,39 @@ export default {
       if (q && !looking) q.onTap = lookNow;
       const [mx] = S.at(MU);
       if (act === 'in') {
-        // to the egg first: there it is!
-        if (run(q, ...GLAD, dt, 2.7)) to('glad');
-      } else if (act === 'glad') {
+        // a quiet walk in, while the egg is being picked up, to the spot from where they will look
+        if (follow(q, IN, dt, 1.35)) to('watch');
+      } else if (act === 'watch') {
+        // she watches her sister with the egg until that is done
         q.view = 'side';
-        q.face = Math.sign(S.eggAt()[0] - q.x) || 1;
-        if (at(0.15)) {
-          q.hopV = 2.2;
+        q.face = Math.sign(girl.x - q.x) || 1;
+        q.poseName = 'wacht';
+        if (taking || S.playing()) actT = 0;
+        if (actT > 0.5) to('see');
+      } else if (act === 'see') {
+        // glad of the egg; a breath; then she looks round, at the wall, and only then points
+        q.view = 'side';
+        if (actT < 2.2) q.face = Math.sign(S.eggAt()[0] - q.x) || 1;
+        else q.face = 1;
+        if (at(0.2)) {
+          q.hopV = 1.8;
           q.poseName = 'up';
           (sfx.giggle || sfx.peep)();
-          S.eggHop(1.8);
         }
-        if (at(1.0)) q.poseName = 'wacht';
-        // (something on the wall: her head turns to it, a breath, and off she goes)
-        if (actT > 1.9) {
-          q.poseName = null;
-          q.face = 1;
-        }
-        if (actT > 2.6) to('over');
-      } else if (act === 'over') {
-        if (run(q, ...SIS, dt, 2.5)) to('see');
-      } else if (act === 'see') {
-        q.view = 'side';
-        q.face = 1;
-        if (at(0.7)) {
+        if (at(1.2)) q.poseName = null;
+        if (at(3.2)) q.poseName = 'wacht';
+        if (at(6.2)) {
           q.poseName = 'wijs';
           q.hopV = 1.6;
           sfx.peep();
         }
-        if (actT > 2.2) to('call');
+        if (actT > 7.8) to('call');
+      } else if (act === 'away') {
+        // out through the opening, and only behind it out of the picture
+        if (follow(q, OUT_WAY, dt, 2.0)) {
+          home(S, me, -1);
+          act = null;
+        }
       } else if (act === 'call') {
         // come and look! Three curls of her hand, then she looks at the wall again a while, and back
         const u = actT % 5.2,
@@ -1275,6 +1516,8 @@ export default {
           q.hopV = 1.7;
           (sfx.hello || sfx.peep)();
         }
+        // (she wants to go: not yet! Come and look first)
+        if (shut && !S.playing() && !going && actT > 2.7 && girl.x - wx0 < GX[2] + 1.2) to('call');
         if (!S.playing() && !going && Math.hypot(girl.x - q.x, girl.z - q.z) < 1.25) lookNow();
       } else if (act === 'film') {
         if (S.playing() !== lookToy) {
@@ -1315,7 +1558,7 @@ export default {
         }
         // oh: the pumpkin on that bridge
         if (at(F.oh)) {
-          aim(mid + 0.8, 1.42, 7.8);
+          aim(mid + 1.5, 1.42, 7.8);
           S.gear.sawPumpkin = true;
           if (q) {
             both.show(F.wonder - F.oh - 0.3, girl, q);
@@ -1342,7 +1585,10 @@ export default {
           S.gear.sawMural = true;
           S.save();
           S.stopPlay();
-          home(S, me, -1);
+          if (q) {
+            q.poseName = null;
+            to('away');
+          }
         }
       } else if (act === 'own') {
         if (S.playing() !== lookToy) {
@@ -1351,15 +1597,15 @@ export default {
         }
         girl.view = 'side';
         girl.face = 1;
-        if (actT > 0.8 && actT < 8.2) eyes(0.8, 8.2);
+        if (actT > 0.8 && actT < 10.2) eyes(0.8, 10.2);
         // (the pumpkin is still in the way: she thinks of it again; only before the witch does she not know what to do)
         const stuck = S.gear.sawPumpkin && S.quest.stage === 'ei' && !S.coins.had('pompoen');
-        if (at(8.2) && stuck) {
+        if (at(10.2) && stuck) {
           aim(HER[0] + 1.2, 1.42, 7.6);
           mineOnly.show(2.8, girl);
         }
-        if (at(11.2) && stuck && !S.gear.metWitch) dotsHer.show(2.8, girl);
-        if (actT > (!stuck ? 8.4 : S.gear.metWitch ? 11.4 : 14.2)) {
+        if (at(13.2) && stuck && !S.gear.metWitch) dotsHer.show(2.8, girl);
+        if (actT > (!stuck ? 10.4 : S.gear.metWitch ? 13.4 : 16.2)) {
           act = null;
           S.stopPlay();
         }
@@ -1476,7 +1722,7 @@ export default {
             if (Math.abs(vz) > 0.4) hit = true;
             vz *= -0.45;
           }
-          if (hit) sfx.click();
+          if (hit) sfx.stone();
           if (Math.hypot(sx - gx, sz - gz) < CR - 0.02) {
             const e = Math.hypot(sx - gx, sz - gz) || 1;
             girl.x = wx0 + sx - ((sx - gx) / e) * CR;
@@ -1488,7 +1734,7 @@ export default {
           if (hd < 0.3) {
             onPlate = true;
             vx = vz = 0;
-            sfx.click();
+            sfx.stone();
             sfx.note(NOTES[2]);
             unlock(1);
           }
@@ -1506,22 +1752,26 @@ export default {
         plate.position.y += ((onPlate ? -0.03 : 0) - plate.position.y) * Math.min(1, dt * 8);
         // 3: the wheels turn their matching stones; the water runs along the way as far as it is joined up, and drains back where it is not
         for (const d of discs) {
-          if (d.due && CHAIN.slice(2 * d.i + 1).every(q => q.f === 0)) {
+          if (d.wait > 0) d.wait -= dt;
+          if (d.due && d.wait <= 0 && CHAIN.slice(2 * d.i + 1).every(q => q.f === 0)) {
             d.due = false;
             d.r++;
-            d.turning = 0.45;
+            d.turning = TURN;
           }
           if (d.turning > 0) {
             d.turning -= dt;
+            // (she heaves it round: a lean into it and back)
+            if (turningOne === d && !girl.walking) girl.lean = girl.face * 0.16 * Math.sin(Math.PI * Math.max(0, d.turning / TURN));
             if (d.turning <= 0) {
               d.turning = 0;
+              girl.lean = 0;
               sfx.thud();
               girl.poseName = null;
               if (turningOne === d) turningOne = null;
             }
           }
           const goal = -d.r * (Math.PI / 2);
-          d.rot += (goal - d.rot) * Math.min(1, dt * (d.turning > 0 ? 9 : 14));
+          d.rot += (goal - d.rot) * Math.min(1, dt * (d.turning > 0 ? 6 : 14));
           d.g.rotation.y = d.rot;
           d.wheel.rotation.z = d.rot;
         }
@@ -1611,10 +1861,11 @@ export default {
           heart.scale.setScalar(Math.max(0.01, oe));
         }
         // the gates, and the light in each open gap; the daylight at the way out breathes
+        const isOpen = i => opened[i] && !(i === 2 && shut);
         for (let i = 0; i < 3; i++) {
-          open[i] += ((opened[i] ? 1 : 0) - open[i]) * Math.min(1, dt * 3.5);
+          open[i] += ((isOpen(i) ? 1 : 0) - open[i]) * Math.min(1, dt * 3.5);
           gateGlow[i].material.opacity = open[i] * (0.24 + 0.07 * Math.sin(time * 1.6 + i));
-          gateGlow[i].hit.position.y = opened[i] ? 1.2 : -50;
+          gateGlow[i].hit.position.y = isOpen(i) ? 1.2 : -50;
         }
         for (const q of shrooms) {
           if (q.t > 1.6) continue;
@@ -1626,12 +1877,12 @@ export default {
         }
         // (the two petals, open, are walls: she could walk through them up and down the screen. Oscar, 2026-12-22)
         if (
-          opened[2] &&
+          isOpen(2) &&
           petalWalls[0][0] > 100 &&
           !(Math.abs(girl.x - at(7.5, 0, 0)[0]) < 1.1 && Math.abs(Math.abs(girl.z - at(0, 0, 0)[2]) - 1.2) < 0.45)
         )
           for (const w of petalWalls) w[0] = at(7.53, 0, 0)[0];
-        if (!opened[2]) for (const w of petalWalls) w[0] = 999;
+        if (!isOpen(2)) for (const w of petalWalls) w[0] = 999;
         daylight.material[0].opacity = 0.62 + 0.12 * Math.sin(time * 1.2);
         vines.position.y = open[0] * 2.3;
         door.position.y = -open[1] * 2.6;
@@ -1659,8 +1910,11 @@ export default {
             egg: nestEgg.g.visible,
             mural: act,
             muralT: actT,
+            zusAt: S.zus() && S.zus().out ? [S.zus().x - wx0, S.zus().z - wz0] : null,
             wonders: dotsHer.on(),
-            taking
+            taking,
+            shut,
+            held
           })
         }
       },

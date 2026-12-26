@@ -237,6 +237,7 @@ export function deerLeaps(S, c, row) {
   };
   f.onTap = () => {
     if (S.playing() || (phase && phase !== 'stand')) return;
+    sfx.deer();
     if (near()) {
       bounds = 0;
       if (n < L.length) list = [{ ...L[n++], d: -1 }];
@@ -291,7 +292,7 @@ export function deerLeaps(S, c, row) {
           f.lift = 0;
           phase = 'land';
           t = 0;
-          sfx.hop();
+          sfx.leap();
         }
       } else if (phase === 'land') {
         frame = 5;
@@ -347,7 +348,7 @@ export function digger(S, c, spots) {
     if (!n) used = [];
     here = clearSpot(S, at, used);
     phase = 'go';
-    sfx.peep();
+    sfx.squirrel();
   };
   const j = {
     on: () => !!phase,
@@ -455,7 +456,7 @@ export function cheeks(S, c, spots, holeAt) {
     if (!n) used = [];
     here = clearSpot(S, at, used);
     phase = 'go';
-    sfx.peep();
+    sfx.squirrel();
   };
   const j = {
     on: () => !!phase,
@@ -529,7 +530,7 @@ export function cheeks(S, c, spots, holeAt) {
             f.y + 0.15 - 0.13 * u + Math.sin(clamp(u) * Math.PI) * 0.12,
             hole.z - oz + 0.05
           );
-          if (u >= 1 && u - dt / 0.36 < 1) sfx.pop();
+          if (u >= 1 && u - dt / 0.36 < 1) sfx.acorn();
         });
         if (t > 1.5) {
           n = 0;
@@ -602,7 +603,7 @@ export function rubber(S, c, tree, busy) {
     if (phase === 'wait' && t < 0.5) return;
     phase = n === 2 ? 'burst' : 'rub';
     t = 0;
-    sfx.oink();
+    sfx.boar();
   };
   for (const p of c.figs) p.onTap = own;
   const j = {
@@ -639,7 +640,7 @@ export function rubber(S, c, tree, busy) {
         });
         if (Math.floor(t * 2.7) !== Math.floor((t - dt) * 2.7)) {
           tree.wob = 1;
-          sfx.rustle(0.7);
+          if (t - dt < 1 / 2.7) sfx.rub();
         }
         const every = n === 1 ? 9 : 5;
         if (t < long - 0.5 && Math.floor(t * every) !== Math.floor((t - dt) * every)) loose();
@@ -663,7 +664,7 @@ export function rubber(S, c, tree, busy) {
           if (n)
             for (const p of kids) {
               S.confetti(p.x, (p.y || 0) + 0.25, p.z + 0.05, FALL, n === 2 ? 14 : 5, LEAF, 2.3);
-              sfx.oink();
+              sfx.boar();
             }
           n = 0;
         }

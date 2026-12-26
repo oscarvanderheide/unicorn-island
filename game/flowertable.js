@@ -177,7 +177,7 @@ export function openFlowerTable(o) {
     paper = i;
     paperEls.forEach((b, j) => b.classList.toggle('on', j === i));
     cut();
-    sfx.click();
+    sfx.page();
   }
   const wind = el('button', 'ft-do ft-wind padcard', WIND_SVG),
     ready = el('button', 'ft-do ft-done padcard', HAND_SVG);
@@ -385,7 +385,7 @@ export function openFlowerTable(o) {
     if (done !== true) left = { rings, heart, paper };
     veil.remove();
     removeEventListener('keydown', esc);
-    if (done !== true) sfx.click();
+    if (done !== true) sfx.page();
     if (o.closed) o.closed();
   }
   addEventListener('keydown', esc);

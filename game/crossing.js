@@ -1,24 +1,26 @@
 // The forest's crossing (Oscar, 2026-11-29: "a signpost would be nice but it needs more. its just a weird place. you can
 // redesign some paths and whatnot"). The paths from the bridge, to the cave, to the cabin and the witch, and east to the
-// orchard and the oak all start at one round place now: a ring of trodden earth round an old silver beech, a signpost at
-// its foot, and a ring of thick bushes round the clearing. It is where hide and seek is played (PLAN.md had "hide and seek
-// in the bushes" for the forest, and the bushes stood there in grey):
-//   a tap on the beech   she walks up to it, stands against the trunk facing us with her hands over her eyes and counts
-//                        (ten notes, a paper number floating up with each, the camera close on her), while her sister
-//                        runs in and crouches behind one of the bushes
-//   then                 she takes her hands away: find her. Coming near the right bush, it rustles and the top of her sister's head
-//                        peeks over it, now and then. A tap on a bush: she walks over and looks behind it; the wrong one,
-//                        a little bird flutters out of it and somewhere her sister giggles (and peeks); the right one, her
-//                        sister jumps up laughing, and they hop together (a coin, the first time)
-//   again                her sister waits by the beech a while: a tap on the beech and she hides somewhere else. Walk off
-//                        and she runs home
+// orchard and the oak all start at one round place now: an old silver beech at its back, a signpost on a ring of trodden
+// earth where three of the ways meet, six berry plants in small groups at its rim and the wood's pines round it. It is where hide and seek is played:
+//   a tap on the beech   she walks up to it and her sister comes running. She turns her back to the trunk, her hands over
+//                        her eyes, and counts (ten notes, a paper number floating up with each), all of it in the picture.
+//                        Her sister runs off towards the place she has in mind: which side she leaves by is the first clue
+//   then                 the picture opens on the whole clearing. She is under a heap of leaves, up in the beech, behind a
+//                        pine, the hollow stump, the big fern or the thin post of the signpost, or in the fallen log. Right
+//                        away and every few seconds her place gives a sign: the heap trembles and a tuft of hair sticks out,
+//                        two feet dangle out of the crown, she leans out beside the pine, looks over the fern. After a while
+//                        she stays half out, giggling. A tap on a place (or a walk through a heap): she looks. The wrong one
+//                        answers too: leaves fly, a bird flutters out of the pine, a beetle walks out of the log. The right
+//                        one: her sister jumps up laughing (a coin, the first time)
+//   again                her sister waits by the beech a while: a tap on the beech and she hides somewhere else, never twice
+//                        running in the same kind of place. Walk off and she runs home
 // The signpost is one card cut like the rest (STYLE.md): four boards with pictures, no words, pointing the way the paths go:
 // the egg's cave (up and right), the witch (left), the treehouse (right), the village (down and right, the bridge).
 import { THREE, paper, rng, facet } from './kit.js';
 import { prints } from './walkfx.js';
 import { standCard } from './cardfield.js';
 import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
-import { come, run, home, mine } from './sister.js';
+import { come, run, home, mine, seen } from './sister.js';
 
 /* ---------------- the signpost card ---------------- */
 const WOOD = '#B48A5E',
@@ -221,6 +223,87 @@ const SIGN0 = [
 ];
 export const WEGWIJZER = { w: 220, h: 310, draw: drawWegwijzer, frames: 1, size: 1.75, thing: true };
 
+/* ---------------- two places to hide behind ---------------- */
+/** a hollow stump, cut long ago: roots, a pale ring round a dark hole, moss on its side */
+const STUMP = {
+  w: 200,
+  h: 130,
+  draw(g) {
+    piece(
+      g,
+      '#7d5a40',
+      P([
+        [40, 34],
+        [160, 34],
+        [164, 88],
+        [192, 122],
+        [150, 116],
+        [126, 126],
+        [98, 114],
+        [70, 126],
+        [48, 115],
+        [8, 122],
+        [36, 88]
+      ])
+    );
+    for (const [x, y0, y1] of [
+      [62, 58, 100],
+      [92, 62, 92],
+      [122, 60, 104],
+      [146, 56, 88]
+    ])
+      line(g, '#64452f', 4, [
+        [x, y0],
+        [x + 3, y1]
+      ]);
+    piece(g, '#e6c392', E(100, 34, 62, 19), 0.6);
+    ink(g, '#c79c67', E(100, 34, 50, 14));
+    ink(g, '#4a3427', E(100, 35, 37, 10));
+    lumps(g, '#89a653', [
+      [44, 52, 15],
+      [54, 68, 12],
+      [40, 78, 10]
+    ]);
+  }
+};
+/** a big old fern: broad fronds arching out from one foot */
+const BIGFERN = {
+  w: 260,
+  h: 180,
+  draw(g) {
+    const frond = (x, y, w, col) => {
+      const [fx, fy] = [130, 174],
+        mid = [(fx + x) / 2, Math.min(fy, y) + (fy - y) * 0.22],
+        at = t => [
+          (1 - t) ** 2 * fx + 2 * t * (1 - t) * mid[0] + t * t * x,
+          (1 - t) ** 2 * fy + 2 * t * (1 - t) * mid[1] + t * t * y
+        ],
+        rim = [];
+      for (const side of [1, -1])
+        for (let k = 0; k <= 9; k++) {
+          const t = (side > 0 ? k : 9 - k) / 9,
+            [px, py] = at(t),
+            [qx, qy] = at(Math.min(1, t + 0.02)),
+            [bx, by] = at(Math.max(0, t - 0.02)),
+            l = Math.hypot(qx - bx, qy - by),
+            u = side * w * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.88)) * (k % 2 ? 1 : 0.72);
+          rim.push([px - ((qy - by) / l) * u, py + ((qx - bx) / l) * u]);
+        }
+      piece(g, col, P(rim), 0.6);
+      line(g, 'rgba(240,250,210,.35)', 2.5, [at(0.12), at(0.5), at(0.92)]);
+    };
+    frond(66, 26, 20, '#4c7550');
+    frond(196, 24, 20, '#4c7550');
+    frond(130, 12, 22, '#557f55');
+    frond(12, 82, 19, '#5f8a57');
+    frond(248, 80, 19, '#5f8a57');
+    frond(38, 134, 17, '#719a60');
+    frond(222, 134, 17, '#719a60');
+    frond(96, 62, 18, '#719a60');
+    frond(166, 64, 18, '#6a9560');
+  }
+};
+
 /* ---------------- the numbers she counts ---------------- */
 // (Oscar, 2026-12-22: "there's counting in letters from 1 to 10. use the same style that is used for the z's when they are
 // sleeping": paper letters on a cream one a little bigger, as set-huis.js's Z's, not quite straight)
@@ -244,7 +327,7 @@ const NUMBERS = Array.from({ length: 10 }, (_, k) => {
     w,
     h: 100,
     frames: 1,
-    size: 0.34,
+    size: 0.46,
     thing: true,
     draw(g) {
       const strokes = r =>
@@ -390,156 +473,135 @@ function beech(S, x, z, onTap) {
   };
 }
 
-/* ---------------- the bushes she hides behind ---------------- */
-/** a leafy forest shrub (Oscar, 2026-12-22: the young firs looked like the tips of trees): a low, wide thicket of
- *  single pointed leaves, darkest at the back, a couple of twigs showing underneath and two fern fronds at its foot; its
- *  greens are the wood's own. Rainbow berries hang on the front. `v` (0..3) its own cut. 170 x 112: her sister crouched
- *  behind it is hidden and her head shows when she peeks */
-const bushDrawing = v => ({
-  w: 170,
-  h: 112,
+/* ---------------- the berry plants ---------------- */
+// Six small plants, one colour each, in groups of two or three at the clearing's rim (Oscar, 2026-12-24: the bushes with berries of
+// every colour did not look like anything real; he liked the single stalks). A stalk out of a few broad leaves with a
+// spike of berries at its top, make-believe, and nobody eats them. A tap: a berry drops and rolls off; step on it and her
+// footsteps take its colour. What fell grows back.
+const JUICE = ['#c93a4c', '#e2803e', '#e9bd3a', '#7fae45', '#3fa3a0', '#5273c4', '#9a5bb5'];
+// two colours on her shoes make a third (Claude's idea): red and yellow orange, yellow and blue green, red and blue purple
+const MIX = { '0,2': 1, '2,5': 3, '0,5': 6 };
+const STALK = 0.95,
+  UNIT = STALK / 190;
+/** the shape of plant `v` (0..6): how far it leans and how high its stalk goes, in its drawing's points (120 x 190) */
+const stalkOf = v => {
+  const lean = [-8, 6, 0, 10, -5, 8, -10][v],
+    H = 142 * [1, 0.86, 1.04, 0.9, 1, 0.82, 0.94][v];
+  return t => [60 + lean * t * t, 176 - H * t];
+};
+// where its berries sit: how far up the stalk, how far to the side, how big. The later ones hang in front
+const SPIKE = [
+  [0.6, -11, 1],
+  [0.62, 11, 1],
+  [0.73, -11, 0.94],
+  [0.75, 11, 0.94],
+  [0.67, 0, 1],
+  [0.86, -9, 0.86],
+  [0.88, 9, 0.86],
+  [0.8, 0, 0.94],
+  [0.98, 0, 0.8]
+];
+const plantDrawing = v => ({
+  w: 120,
+  h: 190,
   draw(g) {
-    const R = rng(700 + v * 31),
-      j = k => (R() - 0.5) * k;
-    // one leaf from (x, y) pointing the way `a` (0 = right, -PI/2 = up), `n` long, with its midrib
-    const leaf = (col, x, y, a, n, lift) => {
+    const at = stalkOf(v);
+    // one broad leaf from the plant's foot, pointing the way `a` (-PI/2 = up), `n` long, with its midrib
+    const leaf = (col, a, n) => {
       const c = Math.cos(a),
         s = Math.sin(a),
-        at = (u, w) => [x + c * u * n - s * w * n, y + s * u * n + c * w * n];
-      piece(g, col, SM([at(0, 0), at(0.3, 0.3), at(0.68, 0.24), at(1.05, 0), at(0.68, -0.24), at(0.3, -0.3)]), lift);
-      line(g, 'rgba(255,250,215,.28)', 1.2, [at(0.12, 0), at(0.82, 0)]);
+        p = (u, w) => [60 + c * u * n - s * w * n, 176 + s * u * n + c * w * n];
+      piece(g, col, SM([p(0, 0), p(0.25, 0.32), p(0.65, 0.29), p(1.08, 0), p(0.65, -0.29), p(0.25, -0.32)]), 0.7);
+      line(g, 'rgba(255,250,215,.35)', 1.6, [p(0.15, 0), p(0.8, 0)]);
     };
-    for (const [x, y] of [
-      [58, 66],
-      [112, 62],
-      [86, 56]
-    ])
-      line(g, '#6d4f38', 5, [
-        [85, 110],
-        [x + j(8), y]
-      ]);
-    // the dark heart of it, so nothing shows through
-    piece(
-      g,
-      '#496c4a',
-      SM([
-        [18, 100],
-        [22, 66],
-        [48, 40],
-        [86, 28],
-        [124, 40],
-        [150, 68],
-        [152, 100],
-        [120, 106],
-        [52, 106]
-      ]),
-      1
-    );
-    // rings of leaves, outside in: [middle, half width, half height, how many, colour, length]
-    for (const [cx, cy, rx, ry, n, col, len] of [
-      [85, 74, 62, 44, 17, '#557b52', 25],
-      [85, 80, 46, 30, 12, '#69905c', 24],
-      [58, 84, 26, 18, 8, '#7fa567', 21],
-      [116, 82, 26, 18, 8, '#7fa567', 21],
-      [86, 62, 24, 18, 8, '#8cb06c', 20]
-    ])
-      for (let k = 0; k < n; k++) {
-        const a = -Math.PI * 1.12 + (k / (n - 1)) * Math.PI * 1.24 + j(0.2);
-        leaf(col, cx + Math.cos(a) * rx * 0.72 + j(6), cy + Math.sin(a) * ry * 0.72 + j(5), a + j(0.5), len + j(6), 0.55);
-      }
-    for (const [x, side] of [
-      [30, -1],
-      [140, 1]
-    ])
-      for (let k = 0; k < 6; k++) {
-        const u = k / 5,
-          px = x + side * u * 22,
-          py = 108 - Math.sin(u * 2.2) * 26;
-        leaf('#9dbb72', px, py, -Math.PI / 2 + side * (0.5 + u), 13 - k, 0.35);
-        leaf('#8aab66', px, py, Math.PI / 2 - side * (1.5 - u), 11 - k, 0.35);
-      }
+    leaf('#5f8a57', -Math.PI / 2 - 0.95, 52);
+    if (v % 2 === 0) leaf('#5f8a57', -Math.PI / 2 + 1, 48);
+    piece(g, '#5f8a57', U(...Array.from({ length: 8 }, (_, i) => C(...at(i / 8), ...at((i + 1) / 8), 4 - i * 0.2))), 0.3);
+    leaf('#86ad63', -Math.PI / 2 + (v % 2 ? 0.6 : -0.35), 44);
   }
 });
-// All seven are independent cutouts. Each has a place to return to among the leaves.
-const branches = [
-  [0.19, 0.51],
-  [-0.36, 0.35],
-  [0.44, 0.35],
-  [-0.13, 0.6],
-  [0.03, 0.29],
-  [-0.08, 0.43],
-  [0.29, 0.25]
-];
+// the beetle in the log
+const BEETLE = {
+  w: 90,
+  h: 60,
+  frames: 1,
+  size: 0.22,
+  thing: true,
+  draw(g) {
+    for (const x of [30, 44, 58])
+      line(g, '#3f3a35', 4, [
+        [x, 42],
+        [x - 5, 54]
+      ]);
+    piece(g, '#4d4640', E(72, 36, 11, 10));
+    piece(g, '#5f7f8d', E(42, 32, 28, 19));
+    line(g, 'rgba(255,255,255,.35)', 3, [
+      [24, 28],
+      [38, 20],
+      [54, 20]
+    ]);
+    ink(g, '#fbf7ee', E(76, 34, 3, 3));
+  }
+};
 const dropGeo = new THREE.CircleGeometry(0.018, 7);
 const ripe = color => ({
   w: 80,
   h: 80,
   draw(g) {
-    piece(g, color, E(40, 42, 29, 28));
-    ink(g, 'rgba(255,255,255,.13)', E(37, 39, 26, 24));
-    ink(g, '#fff1ce', E(26, 33, 6, 4, -0.65));
-    piece(g, '#739441', E(46, 15, 12, 5, -0.4), 0.4);
+    piece(g, color, E(40, 40, 29, 28));
+    ink(g, 'rgba(255,255,255,.13)', E(37, 37, 26, 24));
+    ink(g, '#fff1ce', E(30, 29, 6, 4, -0.6));
   }
 });
-function bush(S, x, z, seed, onTap, onSquish, templates) {
-  // (x, z: the set's measure; what it gives back, the world's)
+/** plant `v` at x, z (the set's measure; what it gives back, the world's); its berries roll towards `mid`, the open grass */
+function plant(S, x, z, v, mid, onSquish) {
   const [wx, wz] = S.at([x, z]),
+    ground = S.heightAt(wx, wz) ?? 0,
+    color = JUICE[v],
     g = new THREE.Group();
-  g.position.set(x, S.heightAt(wx, wz) ?? 0, z);
+  g.position.set(x, ground, z);
   g.userData.live = true;
   S.root.add(g);
-  // a paper card turned to the camera (it was five green balls and six red ones)
   const turn = new THREE.Group();
   g.add(turn);
-  turn.add(standCard(bushDrawing(seed % 4), seed % 2 ? 0.94 : 1.03));
-  S.solid({ x, z, r: 0.55 });
-  S.tap(g, () => onTap(), 'struik' + seed);
-  const inward = seed % 2 ? -1 : 1,
-    random = rng(seed * 57);
-  // A fan of landing spots facing the open lawn. Leave room between neighbouring fruit.
-  const landings =
-    seed !== 703
-      ? [
-          [0.7, 0.96],
-          [0.08, 1.35],
-          [1.35, 0.22],
-          [0.5, 1.61],
-          [0.96, 0.42],
-          [0.15, 0.94],
-          [1.09, 1.32]
-        ]
-      : [
-          [1.14, 0.35],
-          [1.38, -0.77],
-          [0.9, -0.23],
-          [1.72, 0.04],
-          [0.85, -0.85],
-          [1.64, 0.6],
-          [1.34, -0.33]
-        ];
+  const stalk = standCard(plantDrawing(v), STALK);
+  stalk.position.y = -8 * UNIT;
+  turn.add(stalk);
+  S.solid({ x, z, r: 0.16 });
+  S.tap(g, () => drop(), 'besplant' + v);
+  const random = rng(700 + v * 57),
+    at = stalkOf(v),
+    open = Math.atan2(mid[0] - x, mid[1] - z);
+  // a fan of landing spots on the open side, with room between neighbouring berries
+  const landings = SPIKE.map((_, k) => {
+    const a = open + ((k * 4) % 9) * 0.27 - 1.08,
+      d = [0.62, 0.98, 1.3][k % 3];
+    return [Math.sin(a) * d, Math.cos(a) * d];
+  });
+  const card = standCard(ripe(color), 0.138);
+  card.geometry.translate(0, -0.069, 0);
   let wob = 0,
-    next = 0,
-    lastSpot = -1;
-  const berries = branches.map(([bx, by], i) => {
-    const { template, color } = templates[i];
-    const card = template.clone();
-    card.customDepthMaterial = template.customDepthMaterial;
-    card.raycast = template.raycast;
+    next = 0;
+  const berries = SPIKE.map(([t, side, size], i) => {
+    const mine = i ? card.clone() : card;
+    mine.customDepthMaterial = card.customDepthMaterial;
+    mine.raycast = card.raycast;
     const berry = new THREE.Group();
     berry.userData.live = true;
-    berry.add(card);
+    berry.add(mine);
     const start = new THREE.Vector3(),
       end = new THREE.Vector3();
     let age = 0,
       spot = -1,
       squashed = false;
     function grow() {
+      const [px, py] = at(t);
       turn.add(berry);
-      berry.position.set(inward * bx, by + (random() - 0.5) * 0.055, 0.015);
+      berry.position.set((px + side - 60) * UNIT, (180 - py) * UNIT, 0.012 + i * 0.003);
       berry.rotation.set(0, 0, 0);
-      berry.scale.setScalar(1);
+      berry.scale.setScalar(size);
       berry.visible = true;
-      card.rotation.z = (random() - 0.5) * 1.5;
+      mine.rotation.z = 0;
       squashed = false;
       spot = -1;
     }
@@ -547,10 +609,10 @@ function bush(S, x, z, seed, onTap, onSquish, templates) {
     S.tap(
       berry,
       () => {
-        if (spot === -1) return onTap(i);
+        if (spot === -1) return drop(i);
         if (!squashed) S.walkThen(...S.at([end.x, end.z]), () => {});
       },
-      'bes' + seed + '-' + i
+      'bes' + v + '-' + i
     );
     return {
       get spot() {
@@ -562,8 +624,7 @@ function bush(S, x, z, seed, onTap, onSquish, templates) {
         age = 0;
         S.root.attach(berry);
         start.copy(berry.position);
-        const [dx, dz] = landings[k];
-        end.set(x + (seed === 700 ? dx : -dx), 0.074, z + dz);
+        end.set(x + landings[k][0], ground + 0.074, z + landings[k][1]);
       },
       step(dt) {
         if (spot === -1) return;
@@ -576,7 +637,7 @@ function bush(S, x, z, seed, onTap, onSquish, templates) {
           progress = 0.26 * fall + 0.74 * roll * (2 - roll);
         berry.position.lerpVectors(start, end, progress);
         berry.position.y = start.y + (end.y - start.y) * fall * fall + 0.072 * Math.sin(Math.PI * bounce);
-        card.rotation.z = (start.x - end.x) * roll * (2 - roll) * 13;
+        mine.rotation.z = (start.x - end.x) * roll * (2 - roll) * 13;
         const fx = wx + berry.position.x - x,
           fz = wz + berry.position.z - z;
         if (fall === 1 && S.girl.walking && !S.riding?.() && Math.hypot(S.girl.x - fx, S.girl.z - fz) < 0.25) {
@@ -584,38 +645,31 @@ function bush(S, x, z, seed, onTap, onSquish, templates) {
           squashed = true;
           age = 0;
           S.sfx.pop();
-          S.confetti(fx, 0.08, fz, [color, '#fff1ce'], 7, dropGeo, 0.55);
-          onSquish(color);
+          S.confetti(fx, ground + 0.08, fz, [color, '#fff1ce'], 7, dropGeo, 0.55);
+          onSquish(v);
         }
       }
     };
   });
+  /** one berry lets go: the one that was tapped, else the next one that still hangs */
+  function drop(index) {
+    wob = 1;
+    S.sfx.rustle();
+    let i = index ?? next;
+    for (let n = 0; n < berries.length && berries[i].spot !== -1; n++) i = (i + 1) % berries.length;
+    if (berries[i].spot !== -1) return;
+    const free = landings.map((_, k) => k).filter(k => !berries.some(b => b.spot === k));
+    berries[i].release(free[Math.floor(random() * free.length)]);
+    next = (i + 1) % berries.length;
+  }
   return {
-    g,
-    x: wx,
-    z: wz,
     at: [wx, wz],
     fruit: () => berries.map(b => b.state()),
-    drop(index) {
-      let i = index ?? next;
-      for (let n = 0; n < berries.length && berries[i].spot !== -1; n++) i = (i + 1) % berries.length;
-      if (berries[i].spot !== -1) return;
-      const free = landings.map((_, k) => k).filter(k => !berries.some(b => b.spot === k));
-      if (!free.length) return;
-      const choices = free.length > 1 ? free.filter(k => k !== lastSpot) : free;
-      lastSpot = lastSpot < 0 ? 0 : choices[Math.floor(random() * choices.length)];
-      berries[i].release(lastSpot);
-      next = (i + 1) % berries.length;
-    },
-    shake(k = 1) {
-      wob = Math.max(wob, k);
-    },
     step(dt) {
       for (const b of berries) b.step(dt);
       if (wob > 0) {
         wob = Math.max(0, wob - dt * 2.2);
-        g.rotation.z = Math.sin(wob * 26) * 0.07 * wob;
-        g.scale.setScalar(1 + Math.sin(wob * 13) * 0.03 * wob);
+        g.rotation.z = Math.sin(wob * 26) * 0.09 * wob;
       }
       const [cx, cz] = S.camAt();
       turn.rotation.y = Math.atan2(cx - wx, cz - wz) * 0.85;
@@ -623,21 +677,27 @@ function bush(S, x, z, seed, onTap, onSquish, templates) {
   };
 }
 
-/** the crossing: `c` the beech's foot, `spots` the bushes, both in the set's measure; `ways`: which way each board's path
- *  leaves the crossing, { grot, heks, hut, dorp: [dx, dz] } */
-export function crossing(S, c, spots, ways) {
+/** the crossing: `c` the beech's foot, `SP` the signpost's, `mid` the clearing's middle, `spots` the berry plants (null: none in that colour), all in the set's measure; `ways`: [dx, dz, x, z] which way each board's path
+ *  leaves the crossing, { grot, heks, hut, dorp: [dx, dz] }. hideBehind(trees), once the wood stands: the pines for hide and
+ *  seek */
+export function crossing(S, c, SP, mid, spots, ways) {
   const { girl, sfx } = S,
-    [cx, cz] = S.at(c);
-  // Just off the incoming path, clear of the trunk and the counting spot.
-  const SP = [c[0] + 1.65, c[1] + 0.78];
+    [cx, cz] = S.at(c),
+    [mx, mz] = S.at(mid);
   const sign = S.figure('wegwijzer', WEGWIJZER);
   [sign.x, sign.z] = S.at(SP);
   sign.face = 1;
   S.solid({ x: SP[0], z: SP[1], r: 0.16 });
   let signWob = 0;
-  sign.onTap = () => {
+  // a board is a way: a tap on it and she sets off down that path (it stands before the ways to the cave and the treehouse,
+  // and a tap on those only made it wobble)
+  sign.onTap = hit => {
+    if (me.mode === 'seek') return look(hides.indexOf(signPlace));
     signWob = 1;
     sfx.click();
+    const v = hit?.uv ? ((1 - hit.uv.y) * WEGWIJZER.h - 62) / 55 : 0,
+      to = ways[boards[Math.max(0, Math.min(boards.length - 1, Math.round(v)))][0]];
+    S.walkThen(...S.at(to.slice(2)), () => {}, 0.6);
   };
   // The crossing has a fixed view. Project the exits once in that view.
   const yaw = -0.08;
@@ -657,10 +717,20 @@ export function crossing(S, c, spots, ways) {
     sign.tilt = Math.sin(signWob * 18) * 0.05 * signWob;
   };
 
-  const me = { mode: null, t: 0, at: -1, last: -1, peek: 0, peekT: 0, idle: 0, found: 0, rounds: 0, bird: 0 };
+  const me = { mode: null, t: 0, at: -1, last: -1, peek: 0, peekT: 0, gone: false, next: null, idle: 0, found: 0, rounds: 0, bird: 0 };
+  // (paper.js puts a sister who is out back on her feet every frame, then asks who has her out: so her pose in a place is
+  // set here)
+  me.stepSister = () => {
+    const z = S.zus();
+    if (me.mode === 'seek' || (me.mode === 'count' && me.gone)) {
+      hides[me.at].put(z, me.out || 0);
+      [me.lift, me.lean] = [z.lift, z.lean];
+    } else if (me.mode === 'found') [z.lift, z.lean] = [me.lift, me.lean];
+  };
   const tree = beech(S, c[0], c[1], () => start());
   let stepsLeft = 0,
     juice = 0,
+    juiceOf = -1,
     juiceColor;
   const trail = prints(S, {
     walker: girl,
@@ -677,27 +747,21 @@ export function crossing(S, c, spots, ways) {
       return true;
     }
   });
-  const fruit = ['#b83046', '#dc712e', '#e7b525', '#75a339', '#329c9c', '#4968bd', '#974daf'].map(color => {
-    const card = standCard(ripe(color), 0.116);
-    card.geometry.translate(0, -0.058, 0);
-    return { template: card, color };
-  });
-  const bushes = spots.map(([x, z], i) =>
-    bush(
-      S,
-      x,
-      z,
-      700 + i,
-      index => look(i, index),
-      color => {
-        juiceColor = new THREE.Color(color);
-        stepsLeft = 18;
-        juice = 24;
-      },
-      fruit
-    )
+  // (a colour without a spot has no plant: green comes only from yellow and blue)
+  const plants = spots.map((q, v) =>
+    q && plant(S, q[0], q[1], v, [q[2], q[3]], k => {
+      // (still wet from another berry: the two colours mix)
+      juiceOf = juice > 0 ? (MIX[[juiceOf, k].sort().join()] ?? k) : k;
+      juiceColor = new THREE.Color(JUICE[juiceOf]);
+      stepsLeft = 18;
+      juice = 24;
+    })
   );
+  // where she may hide (hideIn)
+  let hides = [];
   const COUNT = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319]; // ten notes up: one, two, three ... ten
+  // (seconds from one number to the next: slow enough to count along)
+  const BEAT = 0.62;
   // where she counts: just in front of the trunk's roots, which reach about 0.8 out (at 0.62 her feet stood in them)
   const SPOT = [cx, cz + 1.02];
   const numbers = NUMBERS.map((spec, k) => {
@@ -710,7 +774,7 @@ export function crossing(S, c, spots, ways) {
   const count = t => {
     const head = t !== null && S.head(girl);
     numbers.forEach((f, k) => {
-      const age = head ? (t - 0.5 - k * 0.45) / 1.1 : -1;
+      const age = head ? (t - 0.5 - k * BEAT) / 1.25 : -1;
       f.g.visible = age > 0 && age < 1;
       if (!f.g.visible) return;
       const side = k % 2 ? 1 : -1;
@@ -724,28 +788,234 @@ export function crossing(S, c, spots, ways) {
   const countToy = {
     look: [cx, cz + 0.9],
     rate: 1,
-    shot: {
-      span: 4.2,
-      tall: 3.6,
-      rise: 0.14,
-      riseTall: 0.24,
-      ly: 0.25,
-      min: 2.6,
-      fx: 1,
-      fz: 1,
-      lag: 1,
-      dof: 1.1,
-      range: 1.4
-    },
+    shot: null,
     step() {}
-  }; // (close on her at the trunk: where her sister runs is not seen)
-  // the bushes she may hide behind: the clearing's own, not the two out by the bluebells and the oak
-  const HIDES = [0, 1, 4, 5, 6].filter(i => i < bushes.length);
-  const hideAt = i => [bushes[i].x, bushes[i].z - 0.6]; // behind it, away from the camera
+  };
+  // while her sister comes running, and a little nearer while she counts: she is seen whole, with the numbers over her head
+  const MEET = { span: 6.4, tall: 5, rise: 0.2, riseTall: 0.3, ly: 0.5, min: 4, fx: 1, fz: 1, lag: 1, dof: 1, range: 1.6 },
+    COUNTING = { ...MEET, span: 6.8, tall: 4.6, rise: 0.14, riseTall: 0.24, ly: 0.68, dof: 0.6, range: 4 };
+  // beside the beech, where her sister stands before she runs off and after she is found
+  const BESIDE = [cx + 1.0, cz + 0.55];
   const zs = () => (mine(S, me) ? S.zus() : null);
+  const smoothTo = (a, b, d) => a + Math.max(-d, Math.min(d, b - a));
+  const groundAt = (x, z) => S.heightAt(x, z) ?? 0;
+  const FALLING = new THREE.CircleGeometry(0.05, 5);
+  // the beetle that lives in the log: out at its end when she looks in for nothing, a small round, and back in
+  const beetle = S.figure('logkever', BEETLE);
+  beetle.thing = beetle.fx = true;
+  beetle.g.visible = false;
+  let beetleT = 0;
+
+  /* A place: kind; x, z; `spot` where the girl stands to look there; `put(z, out)` her sister in it, `out` 0 (nothing of her
+     shows) to 1 (its sign); `sign()` what else moves then; `to` where she jumps out to; `miss()` she is not here */
+  const pinePlace = t => {
+    const [x, z] = S.at([t.x, t.z]),
+      side = x < mx ? 1 : -1,
+      LOW = -0.5; // (crouching behind its trunk, away from the camera)
+    return {
+      kind: 'pine',
+      t,
+      x,
+      z,
+      spot: [x + side * 1.1, z + 0.35],
+      to: [x + side * 0.55, z - 0.5],
+      put(q, out) {
+        q.x = x + side * out * 0.42;
+        q.z = z - 0.5;
+        q.lift = LOW + out * 0.12;
+        q.lean = 0;
+      },
+      sign() {
+        t.wob = 0.6;
+        sfx.rustle();
+      },
+      touch() {
+        t.wob = 1;
+        sfx.rustle();
+      },
+      miss() {
+        S.confetti(x, groundAt(x, z) + 1.3, z, ['#b58a5e', '#e2c08a', '#7fa676'], 6, undefined, 2.2);
+        sfx.flutter ? sfx.flutter() : sfx.peep();
+      }
+    };
+  };
+  const heapPlace = (leaves, i, [hx, hz]) => {
+    const [x, z] = S.at([hx, hz]),
+      side = x < mx ? 1 : -1;
+    return {
+      kind: 'heap',
+      x,
+      z,
+      spot: [x + side * 0.8, z + 0.3],
+      // (she jumps up in the middle of it, the girl at its edge)
+      to: [x - side * 0.25, z - 0.1],
+      ready: () => leaves.gather(i, 9),
+      inside: g => Math.hypot(g.x - x, g.z - z) < 0.75,
+      put(q, out) {
+        q.x = x - side * 0.25;
+        q.z = z - 0.1;
+        q.lift = -q.H - 0.06 + out * 0.78;
+        q.lean = 0;
+        leaves.shiver(i, out > 0, [hx, hz]);
+      },
+      sign: () => sfx.rustle(),
+      touch() {},
+      found() {
+        leaves.burst(i, [hx, hz], 1.3);
+      },
+      miss: () => sfx.rustle()
+    };
+  };
+  const crownPlace = {
+    kind: 'beech',
+    x: cx,
+    z: cz,
+    // (round behind the trunk and up)
+    run: [cx + 0.1, cz - 0.85],
+    spot: SPOT,
+    to: BESIDE,
+    put(q, out) {
+      q.x = cx + 0.8;
+      q.z = cz - 0.05;
+      q.lift = 2.3 - out * 0.72;
+      q.lean = 0;
+    },
+    sign() {
+      tree.shake();
+      crownPlace.drop(1);
+    },
+    drop: n => S.confetti(cx + 0.8, groundAt(cx, cz) + 2.1, cz + 0.4, ['#7fa676', '#c98a5e'], n, FALLING, 0.3),
+    touch() {
+      tree.shake();
+      sfx.rustle();
+    },
+    miss: () => crownPlace.drop(5)
+  };
+  const logPlace = c => {
+    const x = c.wx,
+      z = c.wz,
+      END = x + 0.72;
+    return {
+      kind: 'log',
+      x,
+      z,
+      // (to its open end)
+      run: [END + 0.2, z + 0.4],
+      spot: [x + 0.75, z + 0.75],
+      to: [x + 0.2, z - 0.3],
+      // (lying in it, her feet to its open end; found, she jumps up behind it)
+      put(q, out) {
+        q.x = END - 0.16 + out * 0.7;
+        q.z = z - 0.05;
+        q.lift = 0.1;
+        q.lean = Math.PI / 2 + out * Math.sin(me.t * 14) * 0.03;
+      },
+      sign() {
+        c.shake(0.4);
+        sfx.rustle();
+      },
+      touch() {
+        c.shake(0.8);
+        sfx.rustle();
+      },
+      miss() {
+        beetleT = 4.2;
+        beetle.home = [END - 0.1, z + 0.14];
+      }
+    };
+  };
+
+  // behind something that stands on the grass by itself: her eyes come up over it
+  const behindPlace = (kind, card, run) => {
+    const { x, z, top } = card,
+      side = x < mx ? 1 : -1;
+    return {
+      kind,
+      x,
+      z,
+      run: [x, z - 0.4],
+      spot: [x + side * 1.05, z + 0.3],
+      to: [x + side * 0.35, z - 0.45],
+      put(q, out) {
+        q.x = x;
+        q.z = z - 0.38;
+        q.lift = top - q.H - 0.1 + out * 0.52;
+        q.lean = 0;
+      },
+      sign() {
+        card.shake(0.6);
+        sfx.rustle();
+      },
+      touch() {
+        card.shake(1);
+        sfx.rustle();
+      },
+      miss: () => card.miss()
+    };
+  };
+  // the thin post of the signpost hides next to nothing of her: the easy one, and the joke
+  const signPlace = {
+    kind: 'sign',
+    x: sign.x,
+    z: sign.z,
+    run: [sign.x, sign.z - 0.45],
+    spot: [sign.x - 1.05, sign.z + 0.3],
+    to: [sign.x + 0.55, sign.z - 0.3],
+    put(q, out) {
+      q.x = sign.x + out * 0.28;
+      q.z = sign.z - 0.4;
+      q.lift = q.lean = 0;
+    },
+    sign() {
+      signWob = 0.6;
+      sfx.giggle();
+    },
+    touch() {
+      signWob = 1;
+      sfx.click();
+    },
+    miss: () => S.confetti(sign.x, groundAt(sign.x, sign.z) + 1.7, sign.z, ['#fbf7ee', '#9fd3dc'], 5, undefined, 1.6)
+  };
+  /* the two that stand there for it: a hollow stump and a big fern */
+  const covers = [];
+  const coverCard = (D, height, [px, pz], r, name, onTap, miss) => {
+    const [x, z] = S.at([px, pz]),
+      g = new THREE.Group();
+    g.position.set(px, groundAt(x, z), pz);
+    g.userData.live = true;
+    S.root.add(g);
+    const turn = new THREE.Group();
+    g.add(turn);
+    turn.add(standCard(D, height));
+    S.solid({ x: px, z: pz, r });
+    let wob = 0;
+    const c = {
+      x,
+      z,
+      top: height,
+      miss: () => miss(x, z),
+      shake: k => (wob = Math.max(wob, k)),
+      step(dt) {
+        wob = Math.max(0, wob - dt * 2.2);
+        g.rotation.z = Math.sin(wob * 26) * 0.05 * wob;
+        const [ax, az] = S.camAt();
+        turn.rotation.y = Math.atan2(ax - x, az - z) * 0.85;
+      }
+    };
+    S.tap(g, onTap, name);
+    covers.push(c);
+    return c;
+  };
+  const tapCover = kind => () => {
+    const i = hides.findIndex(h => h.kind === kind);
+    if (me.mode === 'seek') return look(i);
+    hides[i].touch();
+    hides[i].miss();
+  };
 
   function start() {
-    if (S.playing() || ['count', 'found'].includes(me.mode)) {
+    if (me.mode === 'seek') return look(hides.indexOf(crownPlace));
+    if (S.playing() || ['meet', 'count', 'found'].includes(me.mode)) {
       tree.shake();
       sfx.rustle();
       return;
@@ -756,9 +1026,16 @@ export function crossing(S, c, spots, ways) {
       SPOT[1],
       () => {
         if (S.playing()) return;
-        const free = HIDES.filter(i => i !== me.last),
-          i = free[Math.floor(Math.random() * free.length)];
-        const z = come(S, me, [bushes[i].x, bushes[i].z - 4]);
+        // (never twice running the same kind of place, each kind as likely as the others. By night the log is the owl's)
+        const free = hides.filter(
+            h => h.kind !== hides[me.last]?.kind && !(h.kind === 'log' && S.eve() > 0.5 && S.feathers.wants('uil'))
+          ),
+          kinds = [...new Set(free.map(h => h.kind))],
+          kind = kinds[Math.floor(Math.random() * kinds.length)],
+          those = free.filter(h => h.kind === kind),
+          i = me.next ?? hides.indexOf(those[Math.floor(Math.random() * those.length)]);
+        me.next = null;
+        const z = come(S, me, [cx + 4.5, cz + 2.2]);
         if (!z) {
           tree.shake();
           sfx.rustle();
@@ -771,61 +1048,100 @@ export function crossing(S, c, spots, ways) {
             sfx.giggle();
           }
         };
+        z.hiding = true;
         me.at = i;
-        me.mode = 'count';
-        me.t = 0;
-        me.peek = 0;
-        me.idle = 0;
+        me.mode = 'meet';
+        me.t = me.peek = me.idle = 0;
+        me.gone = false;
+        countToy.shot = MEET;
+        countToy.rate = 1;
         S.play(countToy);
         sfx.hello();
       },
       0.5
     );
   }
-  function look(i, index) {
-    const b = bushes[i];
-    if (me.mode !== 'seek' || !HIDES.includes(i)) {
-      b.drop(index);
-      b.shake();
-      sfx.rustle();
-      return;
-    }
+  function find() {
+    me.mode = 'found';
+    me.t = 0;
+    me.found++;
+    hides[me.at].found?.();
+  }
+  function look(i) {
+    const b = hides[i];
+    b.touch();
     S.walkThen(
-      b.x + (girl.x < b.x ? -0.75 : 0.75),
-      b.z + 0.75,
+      ...b.spot,
       () => {
-        // (in front of it and a little to the side, clear of it: she must be free to walk on)
-
+        // (beside it, on the clearing's side, with room between for her sister to jump out)
         if (me.mode !== 'seek') return;
-        girl.face = girl.x < b.x ? 1 : -1;
-        b.shake();
-        sfx.rustle();
-        if (i === me.at) {
-          me.mode = 'found';
-          me.t = 0;
-          me.found++;
-          return;
-        }
-        // not here: a little bird flutters out, and somewhere her sister giggles and peeks
-        me.bird = i;
-        S.confetti(b.x, (b.g.position.y || 0) + 0.9, b.z, ['#b58a5e', '#e2c08a', '#7fa676'], 6, undefined, 2.2);
-        sfx.flutter ? sfx.flutter() : sfx.peep();
-        setTimeout(() => {
-          if (me.mode === 'seek') {
-            me.peek = 1;
-            sfx.giggle();
-            bushes[me.at].shake(0.5);
-          }
-        }, 700);
+        if (b.kind !== 'beech') girl.face = girl.x < b.x ? 1 : -1;
+        b.touch();
+        if (i === me.at) return find();
+        // not here: something else comes out, and her sister giggles and shows where she is
+        b.miss();
+        me.peekT = 1.5;
+        setTimeout(() => me.mode === 'seek' && sfx.giggle(), 700);
       },
       0.6
     );
   }
+  const goHome = () => {
+    const z = S.zus();
+    if (z) z.hiding = false;
+    home(S, me, 1);
+    me.mode = null;
+  };
 
   return {
     tree,
     sign,
-    bushes,
+    /** where her sister may hide: pines (S.pine's own, so each can be tapped and shaken by itself), the leaf heaps
+     *  (leafpile.js: which ones, and where), the log (owlseek.js cover), and always the beech's crown */
+    hideIn({ pines, leaves, heaps, log, stump, fern }) {
+      hides = [
+        ...pines.map(pinePlace),
+        ...heaps.map(([i, at]) => heapPlace(leaves, i, at)),
+        crownPlace,
+        logPlace(log),
+        behindPlace(
+          'stump',
+          coverCard(STUMP, 0.82, stump, 0.42, 'holle-stronk', tapCover('stump'), (x, z) => {
+            beetleT = 4.2;
+            beetle.home = [x + 0.45, z + 0.2];
+          })
+        ),
+        behindPlace(
+          'fern',
+          coverCard(BIGFERN, 0.95, fern, 0.4, 'grote-varen', tapCover('fern'), (x, z) => {
+            S.confetti(x, groundAt(x, z) + 0.9, z, ['#f2c94c', '#f3a6c0', '#9fd3dc'], 6, undefined, 1.6);
+            sfx.flutter ? sfx.flutter() : sfx.peep();
+          })
+        ),
+        signPlace
+      ];
+    },
+    /** a tap on the log: while she seeks she looks into it (true), else it is a seat */
+    tapLog() {
+      if (me.mode !== 'seek') return false;
+      look(hides.findIndex(h => h.kind === 'log'));
+      return true;
+    },
+    /** (for tests) the next round she hides in place i */
+    next: i => (me.next = i),
+    look,
+    /** her sister, who came along down the lane, runs ahead to the beech and waits there: come and play (boslane.js) */
+    invite() {
+      const z = !me.mode && !S.playing() && come(S, me, [cx + 1, cz + 0.55]);
+      if (!z) return;
+      z.onTap = () => {
+        z.hopV = 1.6;
+        sfx.giggle();
+      };
+      sfx.giggle();
+      me.mode = 'again';
+      me.t = me.idle = 0;
+    },
     state: () => ({
       mode: me.mode,
       at: me.at,
@@ -833,14 +1149,34 @@ export function crossing(S, c, spots, ways) {
       peeking: me.peek > 0,
       sister: !!zs(),
       sign: shown,
-      bushes: bushes.map(b => b.at),
-      berries: bushes.map(b => b.fruit()),
+      hides: hides.map(b => [b.x, b.z]),
+      kinds: hides.map(b => b.kind),
+      gone: me.gone,
+      seen: !!zs() && (seen(S.zus().x, (S.zus().y || 0) + 0.1, S.zus().z) || seen(S.zus().x, (S.zus().y || 0) + 1, S.zus().z)),
+      plants: plants.map(b => b?.at),
+      berries: plants.map(b => b?.fruit() || []),
+      juice: juice > 0 ? juiceOf : -1,
       prints: trail.state(),
       stepsLeft
     }),
     step({ dt }) {
       tree.step(dt);
-      for (const b of bushes) b.step(dt);
+      for (const b of plants) b?.step(dt);
+      for (const c of covers) c.step(dt);
+      // (while she seeks, a tap on one of those pines looks behind it; else it is a tree like the others)
+      hides.forEach((b, i) => b.t && (b.t.onShake = me.mode === 'seek' ? () => look(i) : null));
+      if (beetleT > 0) {
+        beetleT = Math.max(0, beetleT - dt);
+        const k = 1 - beetleT / 4.2,
+          far = Math.sin(k * Math.PI);
+        beetle.x = beetle.home[0] + far * 0.7;
+        beetle.z = beetle.home[1] + far * 0.3;
+        beetle.y = groundAt(beetle.x, beetle.z);
+        beetle.view = 'side';
+        beetle.face = k < 0.5 ? 1 : -1;
+        beetle.tilt = Math.sin(beetleT * 22) * 0.05;
+        beetle.g.visible = beetleT > 0;
+      }
       juice = Math.max(0, juice - dt);
       if (!juice || S.where() !== 'bos') stepsLeft = 0;
       trail.step({ dt });
@@ -855,6 +1191,7 @@ export function crossing(S, c, spots, ways) {
       }
       if (me.mode && !z) {
         if (S.playing() === countToy) S.stopPlay();
+        S.zus().hiding = false;
         me.mode = null;
         return;
       } // (she was taken away: home, or another moment)
@@ -863,7 +1200,7 @@ export function crossing(S, c, spots, ways) {
       // there her sister waits between rounds)
       me.going = Math.max(0, (me.going || 0) - dt);
       const u = S.uni && !S.uni.away && !S.riding?.() ? S.uni : null;
-      if (u && (me.going > 0 || me.mode === 'count')) {
+      if (u && (me.going > 0 || me.mode === 'meet' || me.mode === 'count')) {
         u.busy = true;
         if (me.uni !== u) me.via = u.x > SPOT[0] - 0.4 && u.z < SPOT[1] + 1.3;
         me.uni = u;
@@ -885,28 +1222,48 @@ export function crossing(S, c, spots, ways) {
       }
       if (!me.mode) return;
       me.t += dt;
-      if (me.mode === 'count') {
+      if (me.mode === 'meet' || me.mode === 'count') {
         girl.view = 'front';
-        girl.poseName = 'hide';
-        count(me.t);
         girl.x += (SPOT[0] - girl.x) * Math.min(1, dt * 6);
         girl.z += (SPOT[1] - girl.z) * Math.min(1, dt * 6);
+      }
+      if (me.mode === 'meet') {
+        // her sister comes up beside her, and then the counting begins
+        if (run(z, ...BESIDE, dt, 3.4) || me.t > 5) {
+          z.view = 'side';
+          z.face = -1;
+          z.hopV = 2;
+          sfx.giggle();
+          countToy.shot = COUNTING;
+          countToy.rate = 1.4;
+          me.mode = 'count';
+          me.t = 0;
+        }
+      } else if (me.mode === 'count') {
+        girl.poseName = 'hide';
+        count(me.t);
         COUNT.forEach((hz, k) => {
-          const at = 0.5 + k * 0.45;
+          const at = 0.5 + k * BEAT;
           if (me.t >= at && me.t - dt < at) sfx.note(hz);
         });
-        const [hx, hz] = hideAt(me.at),
-          there = run(z, hx, hz, dt, 3.4);
-        if (there) {
-          z.lift = Math.max(-0.72, (z.lift || 0) - dt * 3);
-          z.view = 'front';
+        me.out = 0;
+        if (!me.gone && me.t > 0.9) {
+          // off she runs towards her place, so a child sees which way; out of the picture or there, she is in it
+          const b = hides[me.at],
+            there = run(z, ...(b.run || b.to), dt, 3.6);
+          if (
+            there ||
+            (me.t > 1.6 && !seen(z.x, z.y || 0, z.z) && !seen(z.x, (z.y || 0) + 0.6, z.z) && !seen(z.x, (z.y || 0) + z.H, z.z))
+          ) {
+            if (there) b.sign();
+            me.gone = true;
+            z.walking = false;
+            z.view = 'front';
+            z.way = null;
+            hides[me.at].ready?.();
+          }
         }
-        if (me.t > 8 && !there) {
-          z.x = hx;
-          z.z = hz;
-          z.lift = -0.72;
-        } // (never stuck)
-        if (me.t >= 5.7 && (there || me.t > 8)) {
+        if (me.t >= 1.2 + 10 * BEAT && me.gone) {
           if (S.playing() === countToy) S.stopPlay();
           girl.view = 'front';
           girl.poseName = null;
@@ -915,31 +1272,35 @@ export function crossing(S, c, spots, ways) {
           sfx.chime();
           me.mode = 'seek';
           me.t = 0;
-          me.peekT = 2;
+          me.peekT = 1.2;
         }
       } else if (me.mode === 'seek') {
-        const [hx, hz] = hideAt(me.at);
-        z.x = hx;
-        z.z = hz;
+        const b = hides[me.at];
         z.walking = false;
         z.view = 'front';
-        const b = bushes[me.at],
-          close = Math.hypot(girl.x - b.x, girl.z - b.z) < 2.4;
         me.peekT -= dt;
-        if (close && me.peekT <= 0 && me.peek <= 0) {
+        if (me.peekT <= 0 && me.peek <= 0) {
           me.peek = 1;
           me.peekT = 3.6;
-          b.shake(0.6);
-          sfx.rustle();
-        } // she cannot keep still when someone is near
-        if (me.peek > 0) me.peek = Math.max(0, me.peek - dt * 1.1);
-        z.lift = -0.72 + Math.sin((1 - me.peek) * Math.PI) * (me.peek > 0 ? 0.4 : 0);
-        if (Math.hypot(girl.x - cx, girl.z - cz) > 11) {
-          home(S, me, 1);
-          me.mode = null;
-        } // she walked off: her sister gives up and runs home
+          b.sign();
+        }
+        if (me.peek > 0) me.peek = Math.max(0, me.peek - dt * 0.45);
+        me.out = me.peek > 0 ? Math.min(1, Math.sin((1 - me.peek) * Math.PI) * 1.6) : 0;
+        // (not found for a while: she stays half out, too curious to keep hidden)
+        me.out = Math.max(me.out, 0.75 * Math.max(0, Math.min(1, (me.t - 16) / 1.5)));
+        // (the whole clearing in the picture, every place in it)
+        if (Math.hypot(girl.x - mx, girl.z - mz) < 7.5) S.lens({ az: mz + 1.3, span: 12.8, tall: 8, rise: 0.42, fx: 0.3, fz: 0.1, dof: 0.1, range: 9 });
+        // (she walks right into the heap her sister is under)
+        if (girl.walking && b.inside?.(girl)) return find();
+        // she walked off: her sister gives up and runs home
+        if (Math.hypot(girl.x - mx, girl.z - mz) > 11) goHome();
       } else if (me.mode === 'found') {
-        z.lift = Math.min(0, (z.lift || 0) + dt * 4);
+        // up or down to her feet, and out beside the girl
+        const b = hides[me.at];
+        me.lift = smoothTo(me.lift, 0, dt * 4.5);
+        me.lean = smoothTo(me.lean, 0, dt * 6);
+        z.x = smoothTo(z.x, b.to[0], dt * 2);
+        z.z = smoothTo(z.z, b.to[1], dt * 2);
         if (me.t < dt * 1.5) {
           z.hopV = 3.4;
           girl.hopV = 2.6;
@@ -965,18 +1326,19 @@ export function crossing(S, c, spots, ways) {
           me.rounds++;
           me.mode = 'again';
           me.t = 0;
+          z.lift = z.lean = 0;
+          z.hiding = false;
         }
       } else if (me.mode === 'again') {
         // she waits by the beech: a tap on it and she hides again
-        run(z, cx + 1.0, cz + 0.55, dt, 2.6);
+        run(z, ...BESIDE, dt, 2.6);
         if (Math.hypot(z.x - cx - 1.0, z.z - cz - 0.55) < 0.1) {
           z.face = -1;
           z.view = 'side';
         }
         me.idle += dt;
-        if (me.idle > 25 || Math.hypot(girl.x - cx, girl.z - cz) > 9) {
-          home(S, me, 1);
-          me.mode = null;
+        if (me.idle > 25 || Math.hypot(girl.x - mx, girl.z - mz) > 9.5) {
+          goHome();
         }
       }
     }

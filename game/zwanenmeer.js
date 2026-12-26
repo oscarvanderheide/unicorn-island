@@ -613,7 +613,7 @@ export function zwanenmeer(S, { box, root, land }) {
     f.z = OZ + k.z;
     f.act = () => f.setFrame(k.frame + (k.mode === 'thuis' ? k.has * 4 : 0));
     f.onTap = () => {
-      sfx.peep();
+      sfx.cygnet();
       if (k.mode === 'thuis') return stray(k);
       f.hopV = 1.6;
       if (k.mode !== 'weg') k.joy = 0.8;
@@ -628,7 +628,7 @@ export function zwanenmeer(S, { box, root, land }) {
       if (homeN() === 3) tap();
       else {
         p.hopV = 1.2;
-        sfx.hoot ? sfx.squeak() : sfx.peep();
+        sfx.swan();
         think.show(4.5, p, null, p.x - OX > 1.5 ? -1 : 1);
       }
     };
@@ -956,7 +956,7 @@ export function zwanenmeer(S, { box, root, land }) {
     k.t = 0;
     k.joy = 1.4;
     k.f.hopV = 2;
-    sfx.peep();
+    sfx.cygnet();
     S.confetti(OX + k.x, Y + 0.6, OZ + k.z, ['#f4a6c4', '#f8dde4', '#e98f8f'], 7, S.heartGeo, 1.6);
   };
   const swim = (k, tx, tz, v, dt) => {
@@ -1057,12 +1057,12 @@ export function zwanenmeer(S, { box, root, land }) {
         parents[k.i % 2].look = face;
         go('show');
         for (const p of parents) p.hopV = 1;
-        sfx.peep();
+        sfx.swan();
       }
     } else {
       k.frame = 2;
       k.face = -parents[k.i % 2].face;
-      if (at(0.5)) sfx.peep();
+      if (at(0.5)) sfx.cygnet();
       if (at(0.9)) parents[k.i % 2].hopV = 1;
       if (q.t > 2.2) {
         k.trip = null;

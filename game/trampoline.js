@@ -3,7 +3,7 @@
 // that really gives where she lands, six legs.
 //   on           a tap: she climbs on and starts bouncing, small
 //   higher       a push (any: the stick, a key, a touch) just as she lands and the mat throws her higher; let it be and
-//                every bounce is a little lower. High enough and she does a somersault
+//                every bounce is a little lower. High enough and she does a somersault, rolled up in a ball
 //   sideways     steer while she is in the air (the stick, the arrows, a finger held beside her): she drifts that way. The
 //                mat is a bowl: landing off the middle it throws her back towards it, and the further out, the harder
 //   off          bounce too far out and she flies off over the edge, onto the grass with a tumble. Or a tap on her: at
@@ -13,6 +13,7 @@
 //                while the other is down in it throws her up, extra high, with a giggle (and a somersault, if she is high
 //                already). When she gets off, her sister has one last bounce and runs home
 import { THREE, paper, slab } from './kit.js';
+import { somersault, readySomersault } from './somersault.js';
 import { come, mine, run, home } from './sister.js';
 
 const m3 = (geo, col, o) => {
@@ -23,14 +24,6 @@ const m3 = (geo, col, o) => {
 const R = 1.25,
   TOP = 0.5,
   G = 14; // (radius of the mat, its height, gravity as everywhere in the game)
-
-/** how far round a somersault is, `u` of the way through her time in the air (Oscar: "they should jump upwards first and then
- *  make a rotation ... but dont make it like vertically up, rotate, down"): she goes up straight, starts to tip as she slows,
- *  turns fastest over the top, and is upright again a little before she lands. A smooth curve, never a stop */
-const turn = u => {
-  const k = Math.max(0, Math.min(1, (u - 0.14) / 0.68));
-  return k * k * k * (k * (k * 6 - 15) + 10);
-};
 
 export function trampoline(S, x, y, z) {
   const { girl, sfx } = S,
@@ -120,6 +113,7 @@ export function trampoline(S, x, y, z) {
     bounces = 0,
     best = 0,
     flips = 0,
+    spun = false,
     offs = 0,
     dip = 0,
     leave = false;
@@ -281,6 +275,7 @@ export function trampoline(S, x, y, z) {
           toy.fall = null;
           mode = null;
           flip = 0;
+          somersault(girl, null);
           girl.lift = 0;
           girl.lean = 0;
           S.stopPlay();
@@ -297,13 +292,24 @@ export function trampoline(S, x, y, z) {
       girl.x = wx + px;
       girl.z = wz + pz;
       girl.lift = h;
-      girl.view = mode === 'air' && Math.abs(vx) > 0.4 ? 'side' : 'front';
-      if (Math.abs(vx) > 0.2) girl.face = Math.sign(vx);
-      girl.poseName = mode === 'air' ? (vy > 0 ? 'up' : null) : null;
-      girl.lean = flip > 0 ? turn(flip) * Math.PI * 2 * (girl.face || 1) : 0;
+      if (flip > 0) {
+        spun = true;
+        somersault(girl, flip);
+      } else {
+        somersault(girl, null);
+        girl.view = mode === 'air' && Math.abs(vx) > 0.4 ? 'side' : 'front';
+        if (Math.abs(vx) > 0.2) girl.face = Math.sign(vx);
+        girl.poseName = mode === 'air' && vy > 0 ? 'up' : null;
+        girl.lean = 0;
+      }
       bend(px, pz, mode === 'mat' ? dip : 0, sis.px, sis.pz, sis.mode === 'mat' ? sis.dip : 0);
       toy.look = [wx + px * 0.5, wz + pz * 0.5];
-      toy.shot.ly = Math.max(0, (h - TOP) * 0.45);
+      // (as high as they bounce, the picture rises and widens with them: the somersault stays in it. By how high the bounce
+      // goes, not by where she is now, or the picture would bob up and down)
+      const up = Math.max(want, sis.mode ? sis.want : 0);
+      toy.shot.ly = up * 0.72;
+      toy.shot.span = 10 + up * 0.5;
+      toy.shot.tall = 7.5 + up * 0.6;
     }
   };
   let rest = false;
@@ -320,6 +326,8 @@ export function trampoline(S, x, y, z) {
         leave = false;
         flip = 0;
         S.play(toy);
+        readySomersault(girl);
+        if (S.zus()) readySomersault(S.zus());
         sfx.hop();
         sisCome();
       },
@@ -480,11 +488,16 @@ export function trampoline(S, x, y, z) {
     zs.x = wx + sis.px;
     zs.z = wz + sis.pz;
     zs.lift = sis.h;
+    if (!S.playing()) bend(0, 0, 0, sis.px, sis.pz, sis.mode === 'mat' ? sis.dip : 0);
+    if (sis.mode === 'air' && sis.flip > 0) {
+      sis.spun = true;
+      return somersault(zs, sis.flip);
+    }
+    somersault(zs, null);
+    zs.lean = 0;
     zs.view = 'front';
     zs.face = Math.sign(girl.x - zs.x) || -1;
     zs.poseName = sis.leave || (sis.mode === 'air' && sis.vy > 0) ? 'up' : null; // (with the girl off the mat, never a pose of none in the air: the stage would put her down on the grass)
-    zs.lean = sis.flip > 0 ? turn(sis.flip) * Math.PI * 2 * -zs.face : 0;
-    if (!S.playing()) bend(0, 0, 0, sis.px, sis.pz, sis.mode === 'mat' ? sis.dip : 0);
   };
   S.tap(g, climb, 'trampoline');
   return {
@@ -517,6 +530,7 @@ export function trampoline(S, x, y, z) {
       best: +best.toFixed(2),
       want: +want.toFixed(2),
       flips,
+      flip,
       offs,
       at: [px, pz],
       sister: {
@@ -531,6 +545,16 @@ export function trampoline(S, x, y, z) {
     }),
     step({ dt }) {
       stepSis(dt);
+      // (stopped from outside in the middle of a somersault: their cards stand on their feet again)
+      // (only what was begun here: a somersault off the beach's diving board is not this one's to stop)
+      if (spun && (!mode || S.playing() !== toy)) {
+        spun = false;
+        somersault(girl, null);
+      }
+      if (sis.spun && !sis.mode) {
+        sis.spun = false;
+        if (S.zus()) somersault(S.zus(), null);
+      }
       if (!mode && !sis.mode && !rest) {
         bend(0, 0, 0);
         rest = true;

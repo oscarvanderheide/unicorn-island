@@ -1,64 +1,13 @@
-// The farm's field on the meadow (fieldfolk.js ACRE): the ploughed ground, straw under the strawberries, and the young
-// turnips that stand in its rows.
+// The farm's field on the meadow (fieldfolk.js ACRE): the ploughed ground its rows of holes lie in (farm.js).
 import { THREE, paper } from './kit.js';
-import { S, piece, line } from './cut.js';
 
-/** a young turnip: a few leaves, and a bit of purple shoulder out of the soil (for cardfield.js) */
-export const TOPS = {
-  w: 120,
-  h: 90,
-  size: 0.36,
-  n: 2,
-  pick: false,
-  draw(g, v) {
-    const leaf = (a, l, w, col) => {
-      g.save();
-      g.translate(60, 74);
-      g.rotate(a);
-      piece(
-        g,
-        col,
-        S([
-          [-3, 0],
-          [-w, -l * 0.62],
-          [0, -l],
-          [w, -l * 0.62],
-          [3, 0]
-        ]),
-        0.6
-      );
-      line(g, '#dfe8b8', 1.8, [
-        [0, -4],
-        [0, -l * 0.8]
-      ]);
-      g.restore();
-    };
-    leaf(-0.95, 48, 11, '#5f8f4c');
-    leaf(0.95, 46, 11, '#5f8f4c');
-    leaf(v ? 0.4 : -0.42, 56, 12, '#6fa35b');
-    leaf(v ? -0.2 : 0.2, 60, 13, '#7db067');
-    piece(
-      g,
-      '#b98ac6',
-      S([
-        [44, 82],
-        [50, 72],
-        [60, 69],
-        [70, 72],
-        [76, 82]
-      ]),
-      0.5
-    );
-  }
-};
-
-/** ploughed ground: `f` { x: [west, east], z: [north, south], head (south of it the ground is trodden flat), turnips and
+/** ploughed ground: `f` { side, bend, z: [north, south], head (south of it the ground is trodden flat), turnips and
  *  berries: [x, ...] the rows }, a ridge under every row, strewn with straw under the berries, and furrows between them,
- *  lying on the ground's own height `G`; a mound at `at`. Its edge wanders a little, as a plough leaves it */
+ *  lying on the ground's own height `G`; a mound at `at`. Its edge wanders a little, as a plough leaves it.
+ *  `userData.soil(x, z)`: how high the drawn soil lies there, ridges and all, or null beside the field */
 export function ploughed(f, at, G) {
   const NU = 110,
     NV = 90,
-    [x0, x1] = f.x,
     [z0, z1] = f.z,
     pos = [],
     col = [],
@@ -66,28 +15,25 @@ export function ploughed(f, at, G) {
     idx = [],
     RIDGE = new THREE.Color('#b08b5e'),
     DEEP = new THREE.Color('#8a6644'),
-    STRAW = [new THREE.Color('#dcc27a'), new THREE.Color('#cdae62')],
     c = new THREE.Color(),
     nearest = (rows, x) => Math.min(...rows.map(r => Math.abs(x - r)));
   for (let i = 0; i <= NU; i++)
     for (let k = 0; k <= NV; k++) {
       const u = i / NU,
         v = k / NV,
-        z = z0 + (z1 - z0) * v + 0.1 * Math.sin(u * 17 + 1) + 0.05 * Math.sin(u * 31),
-        x = x0 + (x1 - x0) * u + 0.07 * Math.sin(v * 9 + 2) + 0.04 * Math.sin(v * 23 + u * 3),
+        // (`r`: which row it is, straight; the field's own bend lays it over the slope)
+        r = z0 + (z1 - z0) * v + 0.07 * Math.sin(u * 17 + 1) + 0.04 * Math.sin(u * 31),
+        x = f.side(r, -1) + (f.side(r, 1) - f.side(r, -1)) * u + 0.05 * Math.sin(v * 9 + 2) + 0.04 * Math.sin(v * 23 + u * 3),
+        z = r + f.bend(x),
         // 1 on a ridge, 0 down in a furrow; the lane's end is trodden flat, for who pulls there
-        furrowed = Math.max(0, Math.min(1, (f.head - z) / 0.35)),
-        wide = nearest(f.berries, x) / 0.46,
-        row = Math.min(1, nearest(f.turnips, x) / 0.38, wide),
+        furrowed = Math.max(0, Math.min(1, (f.head - r) / 0.35)),
+        row = Math.min(1, nearest(f.rows, r) / 0.5),
         ridge = (0.5 + 0.5 * Math.cos(row * Math.PI)) * furrowed + 0.55 * (1 - furrowed),
-        // (its edge ragged, as straw lies)
-        straw = furrowed > 0.6 && wide < 0.72 + 0.12 * Math.sin(z * 11 + x) + 0.08 * Math.sin(z * 27) && v > 0.02,
         mound = Math.max(0, 1 - Math.hypot((x - at[0]) / 0.7, (z - at[1]) / 0.4)),
         rim = i === 0 || k === 0 || i === NU || k === NV;
       pos.push(x, G(x, z) + (rim ? -0.03 : 0.018 + ridge * 0.045 + mound * 0.05), z);
       uv.push(x, -z);
       c.copy(DEEP).lerp(RIDGE, Math.min(1, ridge + mound * 0.5));
-      if (straw) c.copy(STRAW[(i * 7 + k * 5 + ((i * k) % 3)) % 2]);
       col.push(c.r, c.g, c.b);
     }
   for (let i = 0; i < NU; i++)
@@ -109,5 +55,30 @@ export function ploughed(f, at, G) {
   const m = new THREE.Mesh(geo, mat);
   m.userData.live = true;
   m.receiveShadow = true;
+  // (its triangles, sorted by the quarter step they lie over)
+  const CELL = 0.25,
+    bins = new Map(),
+    cell = v => Math.floor(v / CELL);
+  for (let t = 0; t < idx.length; t += 3) {
+    const xs = [0, 1, 2].map(q => pos[idx[t + q] * 3]),
+      zs = [0, 1, 2].map(q => pos[idx[t + q] * 3 + 2]);
+    for (let a = cell(Math.min(...xs)); a <= cell(Math.max(...xs)); a++)
+      for (let b = cell(Math.min(...zs)); b <= cell(Math.max(...zs)); b++) {
+        const k = a * 10007 + b;
+        if (!bins.has(k)) bins.set(k, []);
+        bins.get(k).push(t);
+      }
+  }
+  m.userData.soil = (x, z) => {
+    for (const t of bins.get(cell(x) * 10007 + cell(z)) || []) {
+      const [a, b, q] = [idx[t] * 3, idx[t + 1] * 3, idx[t + 2] * 3],
+        d = (pos[b + 2] - pos[q + 2]) * (pos[a] - pos[q]) + (pos[q] - pos[b]) * (pos[a + 2] - pos[q + 2]);
+      if (!d) continue;
+      const u = ((pos[b + 2] - pos[q + 2]) * (x - pos[q]) + (pos[q] - pos[b]) * (z - pos[q + 2])) / d,
+        v = ((pos[q + 2] - pos[a + 2]) * (x - pos[q]) + (pos[a] - pos[q]) * (z - pos[q + 2])) / d;
+      if (u >= -1e-4 && v >= -1e-4 && u + v <= 1.0001) return u * pos[a + 1] + v * pos[b + 1] + (1 - u - v) * pos[q + 1];
+    }
+    return null;
+  };
   return m;
 }

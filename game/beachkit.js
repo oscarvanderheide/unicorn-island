@@ -44,7 +44,7 @@ export function toddler(S, x, z, castle) {
   const pour = () => {
     pours++;
     go('pour');
-    sfx.splash ? sfx.splash() : sfx.hop();
+    if (S.audible(f.x, f.z)) sfx.splash(0.55);
   };
   f.onTap = () => {
     if (mode === 'pour') return;
@@ -280,7 +280,7 @@ export function beachKit(S, { sand, deck }) {
     answers(
       g,
       1.4,
-      () => sfx.click(),
+      () => sfx.hinge(),
       k => (lid.rotation.x = -Math.min(1, k * 1.5) * 1.0)
     );
   }

@@ -19,7 +19,8 @@ const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
 const HEAD = 1.02,
   TALL = [0.95, 1.3, 1.65];
 
-/** spots: [[x, z], ...] in the set's measure; o: { y, bunch, first: { index: word } } */
+/** spots: [[x, z], ...] in the set's measure; o: { y, bunch, first: { index: word }, taken } (taken: the index of a heap where
+ *  somebody stands: nothing is planted in it) */
 export function flowerGarden(S, spots, o) {
   const { girl, sfx } = S,
     { y, bunch } = o,
@@ -85,7 +86,7 @@ export function flowerGarden(S, spots, o) {
       near: false,
       crumb: 0
     };
-    S.tap(heap, () => use(p));
+    if (i !== o.taken) S.tap(heap, () => use(p));
     S.drag(g, {
       start(cx, cy) {
         if (S.playing() || !p.has || p.grow < 1) return false;
@@ -168,13 +169,13 @@ export function flowerGarden(S, spots, o) {
     seen = S.gear.tuin;
     const list = seen && seen.spots;
     plots.forEach(p => {
-      const q = list ? list[p.i] : o.first[p.i] && [o.first[p.i], 0];
+      const q = p.i === o.taken ? null : list ? list[p.i] : o.first[p.i] && [o.first[p.i], 0];
       if (q) stand(p, q[0], q[1] || 0, true);
       else clear(p);
     });
   };
   const keep = () => {
-    seen = S.gear.tuin = { ...(S.gear.tuin || {}), spots: plots.map(p => (p.has ? [p.has, p.v] : 0)) };
+    seen = S.gear.tuin = { ...(S.gear.tuin || {}), spots: plots.map(p => (p.has ? [p.has, p.v] : (p.i === o.taken && S.gear.tuin?.spots?.[p.i]) || 0)) };
     S.save();
   };
   const toHand = (kind, v) => {
@@ -214,7 +215,7 @@ export function flowerGarden(S, spots, o) {
         const f = toHand(p.has, p.v);
         clear(p);
         crumbs(p);
-        sfx.pop();
+        sfx.pluck();
         bunch.add(p.wx, y, p.wz, f);
         pulled++;
         keep();
@@ -290,7 +291,7 @@ export function flowerGarden(S, spots, o) {
       has: plots.map(p => p.has),
       does: plots.map(p => (p.has ? p.does : null)),
       at: plots.map(p => [p.wx, p.wz]),
-      free: plots.findIndex(p => !p.has),
+      free: plots.findIndex(p => !p.has && p.i !== o.taken),
       grown: plots.every(p => !p.has || p.grow >= 1),
       planted,
       pulled,

@@ -49,7 +49,14 @@ const APART = 0.42;
 export function looseFruit(S, x, z, y) {
   const { girl, sfx } = S,
     me = {},
-    run = { over: () => false, bed: () => 0.02, enter: () => false, falls: () => false, tap() {}, at: null };
+    run = {
+      over: () => false,
+      bed: () => 0.02,
+      enter: () => false,
+      falls: () => false,
+      tap() {},
+      at: null
+    };
   S.rollers = S.rollers || [];
   const all = [];
   let n = 0;
@@ -186,7 +193,7 @@ export function looseFruit(S, x, z, y) {
           b.vx = b.vz = b.vy = 0;
           b.to = null;
           b.up = b.lift;
-          sfx.pop();
+          sfx.pluck();
         }
         // (over the trough it goes along at the trough's depth, anywhere else over the grass it was picked up from)
         const over = run.over(cx, cy),
@@ -231,6 +238,17 @@ export function looseFruit(S, x, z, y) {
       }
     }
   }
+  /** into her hands with it, from where it is */
+  function take(b) {
+    if (held) down();
+    S.hands.take(me, down, eat);
+    held = b;
+    b.state = 'held';
+    b.t = 0;
+    b.from = [b.x, b.z, b.lift];
+    b.vx = b.vz = b.vy = 0;
+    sfx.hop();
+  }
   function tapFruit(b) {
     if (S.playing()) return;
     if (b.state === 'run') return void run.tap(b);
@@ -241,14 +259,7 @@ export function looseFruit(S, x, z, y) {
       b.z + 0.1,
       () => {
         if (b.state !== 'loose' || b.held) return;
-        if (held) down();
-        S.hands.take(me, down, eat);
-        held = b;
-        b.state = 'held';
-        b.t = 0;
-        b.from = [b.x, b.z, b.lift];
-        b.vx = b.vz = b.vy = 0;
-        sfx.hop();
+        take(b);
       },
       0.9
     );
@@ -269,6 +280,7 @@ export function looseFruit(S, x, z, y) {
     drop,
     all,
     finger, // (its handlers for a drag: the crates hand a piece over with them)
+    take,
     takeHeld,
     spare,
     gone,
@@ -295,7 +307,7 @@ export function looseFruit(S, x, z, y) {
           if (b.lift === 0 && b.z < b.front) b.vy = 1.4; // (one more hop, clear of what it came out of)
           if (b.lift === 0 && b.z >= b.front) {
             b.state = 'loose';
-            sfx.thud();
+            if (S.audible(b.x, b.z, 5)) sfx.thud(0.28);
           }
           b.f.fx = true;
           show(b);

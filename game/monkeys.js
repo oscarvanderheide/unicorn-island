@@ -147,7 +147,7 @@ export function monkeys(S, o) {
     const f = make('naaap'),
       F = face(o.low),
       C = climber(f, F),
-      SHELF = [52.02, o.Y0 + 0.95];
+      SHELF = [58.02, o.Y0 + 0.95];
     // its shelf: a tongue of stone with grass on it
     {
       const lip = (w, d, a = 0.25) =>
@@ -167,16 +167,16 @@ export function monkeys(S, o) {
     }
     // the knobs: over from the shelf, then up beside her wall
     const WAY = [
-      [52.1, o.Y0 + 1.95],
-      [51.77, o.Y0 + 2.04],
-      [51.42, o.Y0 + 1.95],
-      [51.68, o.Y0 + 2.28],
-      [51.42, o.Y0 + 2.6],
-      [51.68, o.Y0 + 2.9]
+      [58.1, o.Y0 + 1.95],
+      [57.77, o.Y0 + 2.04],
+      [57.42, o.Y0 + 1.95],
+      [57.68, o.Y0 + 2.28],
+      [57.42, o.Y0 + 2.6],
+      [57.68, o.Y0 + 2.9]
     ];
     const LOW = [
-      [51.68, o.Y0 + 1.62],
-      [51.42, o.Y0 + 1.28]
+      [57.68, o.Y0 + 1.62],
+      [57.42, o.Y0 + 1.28]
     ];
     knobs([...WAY, ...LOW], F);
     // (the way as one line: -1 the shelf, 0 1 2 over to the wall, 3 4 5 up, 6 7 down)
@@ -218,7 +218,7 @@ export function monkeys(S, o) {
       asked = true;
       roam = null;
       // (at once a sign that it heard: it looks round)
-      sfx.squawk();
+      sfx.monkey();
     };
     return {
       f,
@@ -240,7 +240,7 @@ export function monkeys(S, o) {
         if (at === -1 && C.out < 1) C.set(home);
         // she is on the wall beside it: up and down with her
         const climbs =
-          S.playing() && girl.view === 'back' && Math.abs(gx() - 50.2) < 0.5 && Math.abs(gz() - F(50.2).z) < 0.9;
+          S.playing() && girl.view === 'back' && Math.abs(gx() - 56.2) < 0.5 && Math.abs(gz() - F(56.2).z) < 0.9;
         let want = -1;
         if (climbs && !asked) {
           const h = (girl.y || 0) + (girl.lift || 0) - o.Y0;
@@ -286,19 +286,19 @@ export function monkeys(S, o) {
   /* ---------------- the swinger ---------------- */
   const swinger = (() => {
     const f = make('slingeraap'),
-      PV = [54.95, o.Y1 + 2.5, -9.95],
+      PV = [60.65, o.Y1 + 2.5, -9.95],
       L = 1.45,
-      // (before the slide's nearest leg, which stands at 56.63, -9.49: behind it, it was hidden)
-      LAND = [56.9, o.Y1, -8.65],
+      // (clear of the bridge's post and of the slide's nearest leg, at 62.63, -9.49: behind those it was hidden)
+      LAND = [63.3, o.Y1, -8.65],
       [, gy] = GRIP.vine,
       UP = (1 - gy / f.h) * f.H; // (from its feet to its hands)
     // a crooked old branch out of the west rock's side, a tuft of leaves at its bends, and the vine from its tip
     {
       const line = new THREE.CatmullRomCurve3(
           [
-            [52.3, PV[1] - 0.6, -10.75],
-            [53.1, PV[1] - 0.12, -10.35],
-            [54.0, PV[1] - 0.06, -10.05],
+            [58.3, PV[1] - 0.6, -10.75],
+            [59.1, PV[1] - 0.12, -10.35],
+            [59.8, PV[1] - 0.06, -10.05],
             [PV[0] + 0.12, PV[1] + 0.04, PV[2]]
           ].map(q => new THREE.Vector3(...q))
         ),
@@ -318,9 +318,9 @@ export function monkeys(S, o) {
       wood.castShadow = wood.receiveShadow = true;
       root.add(wood);
       for (const [x, y, z, r, col, sd] of [
-        [53.25, 0.12, -10.3, 0.36, '#7f9d5e', 1],
-        [53.5, 0.2, -10.18, 0.25, '#a3bf76', 2],
-        [54.35, 0.12, -10.0, 0.28, '#86a466', 3]
+        [59.25, 0.12, -10.3, 0.36, '#7f9d5e', 1],
+        [59.5, 0.2, -10.18, 0.25, '#a3bf76', 2],
+        [60.1, 0.12, -10.0, 0.28, '#86a466', 3]
       ]) {
         const m = card(blob(0, 0, r * 1.35, r * 0.62, 760 + sd, 20, 0.12), 0.05, P(col), whiteEdge);
         m.position.set(x, PV[1] + y, z);
@@ -367,7 +367,7 @@ export function monkeys(S, o) {
       );
     f.yaw = 0;
     f.onTap = () => {
-      if (mode !== 'on') return sfx.squawk();
+      if (mode !== 'on') return sfx.monkey();
       // (a push the way it is going, the same each time: in the middle of the swing it does most, as on any swing)
       pushes++;
       armed = true;
@@ -408,7 +408,7 @@ export function monkeys(S, o) {
             from = [x + 0.42 * Math.sin(th), y - 0.42 * Math.cos(th), th];
             flights++;
             sfx.whoosh();
-            sfx.squawk();
+            sfx.monkey();
           }
           return;
         }
@@ -468,7 +468,7 @@ export function monkeys(S, o) {
         f.lean = a;
         if (k >= 1) {
           mode = 'on';
-          sfx.squawk();
+          sfx.monkey();
           // (it is as heavy as the swing it lands on: the rest of the swing is gentler)
           om *= 0.7;
         }
@@ -477,7 +477,7 @@ export function monkeys(S, o) {
   })();
 
   /* ---------------- the mother and her little one ---------------- */
-  const HOME = [50.95, o.Y1, -8.95],
+  const HOME = [56.95, o.Y1, -8.95],
     KID = [HOME[0] + 0.52, o.Y1, HOME[2] - 0.05];
   const kid = make('aapkind'),
     mum = make('moederaap');
@@ -507,7 +507,7 @@ export function monkeys(S, o) {
     const f = kid,
       F = face(o.high),
       C = climber(f, F, 0.14),
-      X = 52.2,
+      X = 58.2,
       FOOT = [X, o.Y1],
       KNOBS = [0.72, 1.06, 1.4, 1.74, 2.08, 2.42, 2.72].map((y, i) => [X + (i % 2 ? 0.11 : -0.11), o.Y1 + y]);
     knobs(KNOBS, F, 0.07);
@@ -587,7 +587,7 @@ export function monkeys(S, o) {
           }
           mode = goal === KNOBS.length - 1 ? 'top' : 'slip';
           t = 0;
-          if (mode === 'top') sfx.squawk();
+          if (mode === 'top') sfx.monkey();
           return;
         }
         if (mode === 'slip') {
@@ -671,7 +671,7 @@ export function monkeys(S, o) {
       flower = false,
       side = 1;
     const onLedge = () =>
-      !S.playing() && Math.abs((girl.y || 0) - o.Y1) < 0.3 && gx() > 48.6 && gx() < 53.4 && gz() < -5.2 && gz() > -9.6;
+      !S.playing() && Math.abs((girl.y || 0) - o.Y1) < 0.3 && gx() > 54.6 && gx() < 59.4 && gz() < -5.2 && gz() > -9.6;
     const beside = s => [gx() + s * 0.6, gz() + 0.05];
     const stands = ([x, z]) => {
       const h = S.heightAt(x + OX, z + OZ);
@@ -698,7 +698,7 @@ export function monkeys(S, o) {
         what = n++ % 3;
         side = pickSide();
         mode = 'go';
-        sfx.squawk();
+        sfx.monkey();
       } else {
         // (the girl is not up here: then her little one's fur, or her own, and there is something in it)
         mode = 'self';

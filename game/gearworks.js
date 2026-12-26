@@ -1016,7 +1016,7 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
       autos[h.name].hop = 1;
       if (h.name === 'vogel') sfx.peep();
       else if (h.name === 'kikker') sfx.boing();
-      else sfx.click();
+      else sfx.woodTap();
     }
   };
   const drag = p => {
@@ -1089,7 +1089,7 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
       }
       if (!b.a) {
         b.a = node;
-        sfx.click();
+        sfx.ratchet();
         return;
       }
       if (beltStop(b.a, node, on())) {
@@ -1099,7 +1099,7 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
         return;
       }
       b.b = node;
-      sfx.click();
+      sfx.ratchet();
       redo();
     }
   };
@@ -1263,7 +1263,7 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
       if (Math.abs(wound - creakA) > 1.2) {
         creakA = wound;
         // (heavier and higher the tighter it is)
-        if (Math.abs(wound) > Math.abs(before)) sfx.squeak();
+        if (Math.abs(wound) > Math.abs(before)) sfx.ratchet();
         else sfx.tick();
       }
       if (Math.abs(wound) >= WIND) win();
@@ -1374,7 +1374,7 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
         [q.u, q.v] = NODES[q.peg];
         q.seated = changed = true;
         speed *= 0.8;
-        sfx.click();
+        sfx.ratchet();
       }
     }
     if (changed) redo();

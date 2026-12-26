@@ -61,7 +61,16 @@ export function flock(S, kind, spots, area, o = {}) {
               : FR.stand
       );
     // (a pigeon is up the moment it is tapped)
-    f.onTap = () => go(b, S.girl.x, S.girl.z, fly ? 0 : 1);
+    f.onTap = () => {
+      if (kind === 'duif') S.sfx.pigeon?.();
+      else if (calm <= 0 && S.audible(f.x, f.z)) {
+        // They hop in place if there is no clear path along the shore.
+        if (kind === 'strandloper') sfx.sandpiper();
+        if (kind === 'krab') sfx.crab();
+        calm = 1.5;
+      }
+      go(b, S.girl.x, S.girl.z, fly ? 0 : 1);
+    };
     return b;
   });
   let flights = 0,
@@ -117,8 +126,9 @@ export function flock(S, kind, spots, area, o = {}) {
       Object.assign(b, { mode: 'lift', wait: delay, t: 0, peck: 0 });
       return;
     }
-    // (nowhere to go: a startled hop where it stands)
-    f.hopV = 1.6;
+    // (nowhere to go: a startled hop where it stands, one at a time: asked again every frame she is near, it rose into
+    // the sky)
+    if (!f.hopV && !f.hop) f.hopV = 1.6;
   }
   /** how far a flight swings towards us or away, so that it goes round who stands in its way (the man at o.post: [x, z], the
    *  set's measure; and her) and not through them. Asked once, as it sets off */
@@ -159,7 +169,7 @@ export function flock(S, kind, spots, area, o = {}) {
     },
     /** let it fly, away from (x, z), the world's measure */
     off: (b, x, z, delay = 0) => go(b, x, z, delay),
-    state: () => ({ flights, at: birds.map(b => [+(b.f.x - ox).toFixed(2), +(b.f.z - oz).toFixed(2), b.mode]) }),
+    state: () => ({ flights, at: birds.map(b => [+(b.f.x - ox).toFixed(2), +(b.f.z - oz).toFixed(2), b.mode, +(b.f.hop || 0).toFixed(2)]) }),
     /** (tests) startle them all from (x, z), the world's measure */
     scare(x, z) {
       for (const b of birds) go(b, x, z, R() * 0.2);
@@ -258,7 +268,7 @@ export function flock(S, kind, spots, area, o = {}) {
           b.called = b.order;
           b.bow = bow(b);
           if (Math.abs(b.to.x - f.x) > 0.05) f.face = Math.sign(b.to.x - f.x);
-          if (!b.called?.walk) off++;
+          if (!b.called?.walk && S.audible(f.x, f.z)) off++;
         } else if (b.mode === 'go') {
           b.t += dt;
           const called = b.called;
@@ -296,7 +306,7 @@ export function flock(S, kind, spots, area, o = {}) {
             b.to = null;
             b.t = 2.5 + R() * 3.5;
             S.confetti(f.x, (f.y || 0) + 0.1, f.z + 0.05, o.dig, 6, undefined, 1.2);
-            S.sfx.rustle();
+            if (S.audible(f.x, f.z)) S.sfx.rustle();
           } else if (k >= 1) {
             b.mode = 'idle';
             b.to = null;
@@ -311,9 +321,12 @@ export function flock(S, kind, spots, area, o = {}) {
       }
       if (off) {
         flights++;
-        if ((calm -= dt) <= 0 || off > 1) {
-          fly ? sfx.flutter() : sfx.peep();
-          calm = 0.3;
+        if (calm <= 0) {
+          if (kind === 'strandloper') sfx.sandpiper();
+          else if (kind === 'krab') sfx.crab();
+          else if (fly) sfx.flutter();
+          else sfx.peep();
+          calm = fly ? 0.3 : 1.5;
         }
       }
       calm -= dt;
@@ -370,11 +383,11 @@ export function bubbles(S, x, y, z, o = {}) {
   let next = 1.5,
     pops = 0,
     blown = 0;
-  const pop = b => {
+  const pop = (b, audible = true) => {
     b.s.visible = false;
     b.on = false;
     pops++;
-    S.sfx.pop();
+    if (audible) S.sfx.bubblePop();
     S.confetti(b.x, b.y, b.z, ['#fffdf8', '#dff1f6', '#f6dbe8'], 5, undefined, 0.6);
   };
   // one more bubble, off towards `a` (radians round the fountain) at speed `sp`, after `delay`, from `out` off its middle
@@ -473,7 +486,7 @@ export function bubbles(S, x, y, z, o = {}) {
         const hit = who.some(
           f => Math.hypot(f.x - b.x, f.z - b.z) < 0.28 + b.r && b.y < (f.y || 0) + (f.H || 1.2) + 0.2
         );
-        if (hit || b.age > b.life || floor === null) pop(b);
+        if (hit || b.age > b.life || floor === null) pop(b, hit && S.audible(b.x, b.z));
       }
     }
   };
@@ -838,7 +851,8 @@ export function fireflies(S, homes, n = 5) {
 }
 
 /** footprints. o: { on(x, z): may a print lie here (the set's measure), col: the print's colour, ground: the colour it
- *  fades to, life: seconds before it is gone, deep: bigger, sunk prints (snow), max, walker: only this figure, lift: above grass } */
+ *  fades to, life: seconds before it is gone, deep: bigger, sunk prints (snow), max, walker: only this figure, lift: above grass,
+ *  muddy: { in(x, z), steps }: only who comes out of the mud leaves prints, each fainter than the last, and none in it } */
 export function prints(S, o) {
   const MAX = o.max || 220,
     life = o.life || 30,
@@ -885,16 +899,19 @@ export function prints(S, o) {
     o3 = new THREE.Object3D();
   const lists = [[], []],
     last = new Map();
+  // (how many muddy steps each still has in its feet)
+  const mud = new Map();
   let made = 0;
-  const put = (list, x, y, z, a, side) => {
+  const put = (list, x, y, z, a, side, dry = 0) => {
     if (list.length >= MAX) list.shift();
-    list.push({ x, y, z, a, side, age: 0, color: o.tint?.() ?? col });
+    list.push({ x, y, z, a, side, dry, age: 0, color: o.tint?.() ?? col });
     made++;
   };
   let dirty = false;
   return {
     // (a set may say where a print is no longer: dug up, or under a heap of sand)
     gone: null,
+    list: () => lists.flat().map(p => ({ x: p.x, z: p.z, dry: p.dry })),
     state: () => ({ feet: lists[0].length, hooves: lists[1].length, made }),
     step({ dt }) {
       dt = Math.min(dt, 0.05);
@@ -914,7 +931,8 @@ export function prints(S, o) {
         }
         const d = Math.hypot(x - was.x, z - was.z),
           uni = f === S.uni,
-          stride = uni ? 0.22 : deep ? 0.3 : 0.27;
+          // (muddy prints are larger, so they lie further apart)
+          stride = o.muddy ? (uni ? 0.29 : 0.36) : uni ? 0.22 : deep ? 0.3 : 0.27;
         if (d > 1.5) {
           last.set(f, { x, z, n: 0 });
           continue;
@@ -922,15 +940,27 @@ export function prints(S, o) {
         if (d < stride) continue;
         const a = Math.atan2(x - was.x, z - was.z),
           side = was.n % 2 ? 1 : -1,
-          w = uni ? 0.09 : 0.065;
+          w = uni ? 0.09 : o.muddy ? 0.09 : 0.065;
         was.x = x;
         was.z = z;
         was.n++;
         const px = x + Math.cos(a) * side * w,
           pz = z - Math.sin(a) * side * w,
           h = S.heightAt(px, pz);
+        let dry = 0;
+        if (o.muddy) {
+          if (o.muddy.in(px - ox, pz - oz)) {
+            mud.set(f, o.muddy.steps);
+            continue;
+          }
+          const left = mud.get(f) || 0;
+          if (!left) continue;
+          mud.set(f, left - 1);
+          dry = 1 - left / o.muddy.steps;
+        }
         if (h === null || !o.on(px - ox, pz - oz)) continue;
-        put(lists[uni ? 1 : 0], px, h + (o.lift ?? 0.004), pz, a, side);
+        // (in the saddle it is her unicorn that gets muddy)
+        put(lists[uni || (o.muddy && f === S.girl && S.riding?.()) ? 1 : 0], px, h + (o.lift ?? 0.004), pz, a, side, dry);
         dirty = true;
       }
       // they fade, slowly, into the ground's own colour
@@ -949,10 +979,14 @@ export function prints(S, o) {
         const list = lists[k];
         im.count = list.length;
         list.forEach((p, i) => {
-          const fade = Math.max(0, (p.age - life * 0.6) / (life * 0.4));
+          const old = Math.max(0, (p.age - life * 0.6) / (life * 0.4)),
+            // (the first half stays nearly as dark as the mud, only the last few go pale)
+            worn = p.dry ** 3,
+            fade = old + (1 - old) * worn * 0.75;
           o3.position.set(p.x, p.y, p.z);
           o3.rotation.set(0, p.a, 0);
-          o3.scale.setScalar(deep ? 1.7 : 1.35);
+          // (mud goes by wearing away as well: not all the ground it lies on has one colour)
+          o3.scale.setScalar((deep ? 1.7 : 1.35) * (o.muddy ? Math.max(0.01, 1.75 - worn * 0.6) * (1 - old) : 1));
           o3.updateMatrix();
           im.setMatrixAt(i, o3.matrix);
           c.copy(p.color).lerp(ground, fade);

@@ -180,7 +180,7 @@ export function mermaids(S) {
             'gape',
             2.6,
             () => {
-              sfx.wheeze();
+              sfx.puffer();
               pose = 5;
               go(q => {
                 const e = Math.sin(q * Math.PI);

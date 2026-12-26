@@ -1,500 +1,809 @@
 import { paperCanvas, rng } from './cut.js';
 import { inPoly, edgeDist } from './kit.js';
 
-// One coordinate unit on the chart is one world unit on the beach, on both axes.
-// The paper is framed on the island: of the long way over from the meadow only the last planks show, in the west
-// (Oscar, 2026-12-21: "too much focus on the bridge to get to the island. proportions feel off"), and things keep their
-// order of size from the beach: the lighthouse and the ship big, the castle and the ice-cream cart small.
+// Captain Ko's treasure map: an old sheet of parchment, drawn in brown ink with a few washes that have faded. One unit on it
+// is one unit on the beach, on both axes, and it is framed on the island: of the way over from the meadow only the last
+// planks show. Everything on it really stands there, in its own order of size. The cross lies alone, without a trail: where
+// it is, between the red parasol and the castle, is the clue. It is the only strong colour. No letters, also not on the
+// compass: a lily points north.
 export function beachChart({ sand, lagoon, rock, seal, dune, green, zc, ways, landing, boat, ship, spot, palms }) {
   const c = document.createElement('canvas'),
     g = c.getContext('2d'),
     rand = rng(784);
   c.width = 1620;
   c.height = 1020;
-  g.scale(31, 31);
-  g.translate(24.9, 12.5); // (the whole lagoon, and Ko's landing with the seal and the boat in the east)
-  const ink = '#393332',
-    cream = '#fff9e9',
-    sea = '#96cbe1',
-    jade = '#348467',
-    lime = '#a6bf69',
-    coral = '#e86548',
-    gold = '#ffd029',
-    wood = '#b66b43',
-    navy = '#315677';
-  const shape = (pts, fill, stroke, w = 0.12) => {
+  const K = 31,
+    X0 = -24.9,
+    Y0 = -12.5,
+    X1 = X0 + c.width / K,
+    Y1 = Y0 + c.height / K;
+  g.scale(K, K);
+  g.translate(-X0, -Y0);
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  const INK = '#4a3021',
+    SOFT = '#7d5c3d',
+    PALE = '#efdcb0';
+  const trace = (pts, shut) => {
     g.beginPath();
-    for (const p of pts) g.lineTo(...p);
-    if (fill) {
-      g.closePath();
-      g.fillStyle = fill;
-      g.fill();
-    }
-    if (stroke) {
-      g.lineWidth = w;
-      g.strokeStyle = stroke;
-      g.stroke();
-    }
+    for (const p of pts) g.lineTo(p[0], p[1]);
+    if (shut) g.closePath();
   };
-  const line = (pts, col = ink, w = 0.12) => shape(pts, null, col, w);
-  function oval(x, y, r, h, col, stroke, w = 0.12) {
-    g.beginPath();
-    g.ellipse(x, y, r, h, 0, 0, 7);
+  const wash = (pts, col, a = 1) => {
+    trace(pts, true);
+    g.globalAlpha = a;
     g.fillStyle = col;
     g.fill();
-    if (stroke) {
-      g.lineWidth = w;
-      g.strokeStyle = stroke;
-      g.stroke();
-    }
-  }
-  const rect = (x, y, w, h, col) => {
-    g.fillStyle = col;
-    g.fillRect(x, y, w, h);
+    g.globalAlpha = 1;
   };
-  function at(x, y, draw, scale = 1, angle = 0) {
+  /** a pen line: it wavers a little, and is thick and thin as the pen is pressed */
+  const pen = (pts, w = 0.11, col = INK, shut = false) => {
+    const all = shut ? [...pts, pts[0]] : pts;
+    g.strokeStyle = col;
+    let px = null,
+      py = 0,
+      n = rand() * 9;
+    for (let i = 1; i < all.length; i++) {
+      const [ax, ay] = all[i - 1],
+        [bx, by] = all[i],
+        steps = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 0.45));
+      for (let j = i === 1 ? 0 : 1; j <= steps; j++) {
+        n += 0.55;
+        const x = ax + ((bx - ax) * j) / steps + Math.sin(n * 1.3) * 0.035,
+          y = ay + ((by - ay) * j) / steps + Math.cos(n * 1.7) * 0.035;
+        if (px !== null) {
+          g.lineWidth = w * (0.95 + 0.4 * Math.sin(n * 0.9));
+          g.beginPath();
+          g.moveTo(px, py);
+          g.lineTo(x, y);
+          g.stroke();
+        }
+        px = x;
+        py = y;
+      }
+    }
+  };
+  /** a shape with its own pale ground, so that what is behind it does not show through its lines */
+  const drawn = (pts, col = PALE, w = 0.11) => {
+    wash(pts, col);
+    pen(pts, w, INK, true);
+  };
+  const oval = (x, y, rx, ry = rx, n = 18) =>
+    Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * 6.2832) * rx, y + Math.sin((i / n) * 6.2832) * ry]);
+  const box = (x, y, w, h) => [
+    [x, y],
+    [x + w, y],
+    [x + w, y + h],
+    [x, y + h]
+  ];
+  const at = (x, y, draw, scale = 1, angle = 0) => {
     g.save();
     g.translate(x, y);
     g.rotate(angle);
     g.scale(scale, scale);
     draw();
     g.restore();
-  }
-  g.lineCap = 'round';
-  g.lineJoin = 'round';
-  rect(-26, -13, 49, 32, '#f8ebcd');
-  // A cut-paper sea, leaving a torn cream margin.
-  const rim = [];
-  for (const [a, b, u, v] of [
-    [-25, -11.5, 21.2, -11.5],
-    [21.2, -11.5, 21.2, 17.1],
-    [21.2, 17.1, -25, 17.1],
-    [-25, 17.1, -25, -11.5]
+  };
+  const blot = (x, y, r, col, a) => {
+    const b = g.createRadialGradient(x, y, 0, x, y, r);
+    b.addColorStop(0, `rgba(${col},${a})`);
+    b.addColorStop(0.65, `rgba(${col},${a * 0.7})`);
+    b.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = b;
+    g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  };
+
+  /* ---------- the parchment, and the sea on it ---------- */
+  g.fillStyle = '#dcc08c';
+  g.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
+  for (let i = 0; i < 70; i++)
+    blot(X0 + rand() * 53, Y0 + rand() * 33, 2 + rand() * 6, rand() < 0.5 ? '247,228,184' : '176,132,78', 0.13);
+  // (a thin blue wash that has nearly gone, strongest along the shore)
+  g.save();
+  trace(sand, true);
+  for (const [w, a] of [
+    [7, 0.09],
+    [4.4, 0.13],
+    [2.2, 0.16]
   ]) {
-    for (let j = 0; j < 180; j++)
-      rim.push([a + ((u - a) * j) / 180 + rand() * 0.16, b + ((v - b) * j) / 180 + rand() * 0.16]);
+    g.lineWidth = w;
+    g.strokeStyle = `rgba(92,132,132,${a})`;
+    g.stroke();
   }
-  shape(rim, sea);
-  g.save();
-  g.clip();
-  shape(lagoon, '#67c7c1', cream, 0.16);
-  for (let i = 0; i < 100; i++) {
-    const x = rand() * 46 - 25,
-      y = rand() * 28 - 11;
-    if (i % 3 === 0)
-      line(
-        [
-          [x, y],
-          [x + 0.32, y - 0.25],
-          [x + 0.64, y],
-          [x + 0.96, y - 0.25],
-          [x + 1.28, y]
-        ],
-        '#579ab8',
-        0.09
-      );
-    else
-      line(
-        [
-          [x, y],
-          [x + 0.33 + rand() * 0.75, y]
-        ],
-        '#d2eef1',
-        0.1
-      );
+  g.restore();
+  wash(lagoon, '#7fa39a', 0.3);
+  const rose = [-19.6, 14.6];
+  // the lines a sailor steers by, out from the compass over the whole sheet
+  for (let i = 0; i < 16; i++) {
+    const a = (i * Math.PI) / 8 + 0.0001;
+    g.globalAlpha = i % 2 ? 0.2 : 0.38;
+    pen(
+      [
+        [rose[0] + Math.cos(a) * 3, rose[1] + Math.sin(a) * 3],
+        [rose[0] + Math.cos(a) * 60, rose[1] + Math.sin(a) * 60]
+      ],
+      0.05,
+      SOFT
+    );
   }
-  for (let i = 0; i < lagoon.length; i += 6) {
-    const [x, y] = lagoon[i];
-    if (!inPoly(sand, x, y) && edgeDist(sand, x, y) > 1.2) oval(x, y, 0.19, 0.19, i % 12 ? coral : cream);
-  }
-  shape(sand, '#f9df9e', cream, 0.62);
-  shape(sand, '#fbe6b2', '#ce9e63', 0.09);
-  g.save();
-  g.clip();
-  for (let i = 0; i < 490; i++) oval(-23 + rand() * 39, -11 + rand() * 21, 0.06, 0.045, '#b9854544');
-  // The green dune under the kite, and the long smooth one that fills the west: rounded rises one before the other from
-  // the north shore to the south, lower where the planks cross.
-  shape(green, lime);
-  shape(dune, '#edc983');
-  const rise = (x, y, w, h) => {
-    const top = u => y - h * Math.pow(Math.cos((u * Math.PI) / 2), 0.75),
-      hill = (from, base) => {
-        const pts = [];
-        for (let i = from; i <= 24; i++) pts.push([x + (i / 24) * w, top(i / 24)]);
-        // (the foot is round as well, so no rise stands on a straight line)
-        for (let i = 24; i >= from; i--) pts.push([x + (i / 24) * w, y + base * Math.cos(((i / 24) * Math.PI) / 2)]);
-        return pts;
-      };
-    shape(hill(-24, 0.55), '#f8dc98');
-    shape(hill(7, 0.55), '#ecc47c');
-    line(hill(-24, 0.55).slice(0, 49), '#c9974f', 0.1);
-    for (const u of [-0.62, -0.3, 0.04, 0.36, 0.66]) {
-      const a = x + u * w,
-        b = top(u) + h * (0.3 + rand() * 0.4);
-      for (const d of [-0.34, 0, 0.34])
-        line(
-          [
-            [a, b],
-            [a + d, b - 0.72 + Math.abs(d) * 0.6]
-          ],
-          '#6d9a50',
-          0.14
-        );
+  g.globalAlpha = 1;
+  // the edge of the lagoon: a row of dots, as shallows are drawn
+  for (let i = 0; i < lagoon.length; i++) {
+    const [ax, ay] = lagoon[i],
+      [bx, by] = lagoon[(i + 1) % lagoon.length],
+      n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 0.5));
+    for (let j = 0; j < n; j++) {
+      const x = ax + ((bx - ax) * j) / n,
+        y = ay + ((by - ay) * j) / n;
+      if (!inPoly(sand, x, y)) wash(oval(x, y, 0.075, 0.075, 7), INK, 0.75);
     }
+  }
+  // the shore's shading: short level strokes out into the sea, longer and shorter by turns
+  for (let y = Y0 + 0.4, k = 0; y < Y1; y += 0.27, k++) {
+    const cross = [];
+    for (let i = 0; i < sand.length; i++) {
+      const [ax, ay] = sand[i],
+        [bx, by] = sand[(i + 1) % sand.length];
+      if (ay > y !== by > y) cross.push(ax + ((bx - ax) * (y - ay)) / (by - ay));
+    }
+    for (const x of cross) {
+      const out = inPoly(sand, x + 0.05, y) ? -1 : 1,
+        l = (k % 2 ? 0.55 : 1.05) + rand() * 0.35;
+      pen(
+        [
+          [x + out * 0.12, y],
+          [x + out * l, y]
+        ],
+        0.05,
+        SOFT
+      );
+    }
+  }
+  // little waves, far apart
+  for (let i = 0; i < 90; i++) {
+    const x = X0 + 1.5 + rand() * 48,
+      y = Y0 + 1.5 + rand() * 29;
+    if (inPoly(sand, x, y) || edgeDist(sand, x, y) < 1.8 || Math.hypot(x - rose[0], y - rose[1]) < 4.6) continue;
+    if (Math.hypot(x - 21.9, y - 7.4) < 3.4) continue;
+    pen(
+      [
+        [x - 0.5, y],
+        [x - 0.25, y - 0.17],
+        [x, y],
+        [x + 0.25, y - 0.17],
+        [x + 0.5, y]
+      ],
+      0.055,
+      SOFT
+    );
+  }
+
+  /* ---------- the island ---------- */
+  wash(sand, '#ecd5a0');
+  g.save();
+  trace(sand, true);
+  g.clip();
+  for (let i = 0; i < 26; i++) blot(-23 + rand() * 39, -11 + rand() * 21, 1.5 + rand() * 3, '190,142,80', 0.12);
+  g.lineWidth = 1.3;
+  g.strokeStyle = 'rgba(150,104,56,.22)';
+  trace(sand, true);
+  g.stroke();
+  wash(green, '#8f9a5c', 0.42);
+  wash(dune, '#c79d5c', 0.3);
+  for (let i = 0; i < 260; i++) wash(oval(-23 + rand() * 39, -11 + rand() * 21, 0.04, 0.04, 5), SOFT, 0.55);
+  // the dunes as hills on an old map: a round back, and strokes down its shadow side
+  const hill = (x, y, w, h) => {
+    const back = [];
+    for (let i = -14; i <= 14; i++) back.push([x + (i / 14) * w, y - h * Math.pow(Math.cos((i / 28) * Math.PI), 0.8)]);
+    wash(back, '#e6ca92');
+    for (let i = 13; i <= 27; i++) {
+      const [bx, by] = back[i],
+        l = (y - by) * (0.5 + rand() * 0.3);
+      pen(
+        [
+          [bx, by + 0.08],
+          [bx + 0.12 + (i - 13) * 0.035, by + l]
+        ],
+        0.06,
+        SOFT
+      );
+    }
+    pen(back, 0.12);
   };
   for (const [x, y, w, h] of [
-    [-18.1, -6.2, 3.5, 3.4],
-    [-18.4, -3.1, 4.2, 3.2],
-    [-18.6, 3.2, 4.2, 3.4],
-    [-18.1, 6.9, 3.7, 3.4]
+    [-19.6, -7.2, 2.3, 2.1],
+    [-16.4, -5.6, 2.2, 2.2],
+    [-19.4, -3.2, 2.9, 2.6],
+    [-19.8, 3.6, 2.7, 2.4],
+    [-16.4, 5.2, 2.3, 2.1],
+    [-18.8, 7.3, 2.6, 2.2]
   ])
-    rise(x, y, w, h);
+    hill(x, y, w, h);
   g.restore();
-  shape(rock, '#a59d91');
-  shape(seal, '#858893');
-  function boards(pts, w) {
-    line(pts, '#936143', w + 0.16);
-    line(pts, '#dfac77', w);
+  pen(sand, 0.17, INK, true);
+  for (const r of [rock, seal]) {
+    drawn(r, '#b9a98a', 0.13);
     g.save();
-    g.lineCap = 'butt';
-    g.setLineDash([0.1, 0.51]);
-    line(pts, '#a86940', w * 0.96);
+    trace(r, true);
+    g.clip();
+    const xs = r.map(p => p[0]),
+      ys = r.map(p => p[1]),
+      y1 = Math.max(...ys);
+    for (let x = Math.min(...xs); x < Math.max(...xs); x += 0.36)
+      pen(
+        [
+          [x, y1],
+          [x + 0.35, y1 - 0.5 - rand() * 0.7]
+        ],
+        0.055,
+        SOFT
+      );
     g.restore();
   }
-  boards(
+  // the ways of planks: two lines with rungs between
+  const planks = (pts, w) => {
+    g.lineCap = 'butt';
+    for (const [col, k] of [
+      [INK, w + 0.2],
+      ['#d9b880', w]
+    ]) {
+      trace(pts);
+      g.strokeStyle = col;
+      g.lineWidth = k;
+      g.stroke();
+    }
+    g.setLineDash([0.07, 0.36]);
+    g.strokeStyle = SOFT;
+    g.stroke();
+    g.setLineDash([]);
+    g.lineCap = 'round';
+  };
+  const [toWater, toBar, long] = ways,
+    mid = (landing.x0 + landing.x1) / 2,
+    head = (landing.z0 + landing.z1) / 2;
+  planks(
     [
-      [-26, zc],
+      [X0, zc],
       [-12.55, zc]
     ],
-    1.1
+    0.7
   );
-  // the ways as they lie on the sand, the long one on to the boat, and Ko's landing off the jetty
-  const [toWater, toBar, long] = ways;
-  boards(toWater, 0.67);
-  boards(toBar, 0.67);
-  boards([...long, [14, 0], [boat, 0]], 0.67);
-  const mid = (landing.x0 + landing.x1) / 2,
-    head = (landing.z0 + landing.z1) / 2;
-  boards(
+  planks(toWater, 0.45);
+  planks(toBar, 0.45);
+  planks([...long, [14, 0], [boat, 0]], 0.45);
+  planks(
     [
       [mid, 0],
       [mid, head]
     ],
-    0.8
+    0.5
   );
-  boards(
+  planks(
     [
       [landing.x0, head],
       [landing.x1, head]
     ],
-    1.25
+    0.9
   );
-  function palm() {
-    line(
+
+  /* ---------- what stands on it ---------- */
+  const palm = () => {
+    pen(
       [
-        [-0.22, 0],
-        [0.09, -1.55],
-        [0, -2.36]
+        [-0.18, 0],
+        [0.1, -1.1],
+        [0, -2.1]
       ],
-      wood,
-      0.32
+      0.2
     );
-    for (let i = 0; i < 5; i++)
-      at(
-        0,
-        -2.3,
-        () =>
-          shape(
-            [
-              [0, 0],
-              [-0.64, -0.25],
-              [-1.42, 0.19],
-              [-0.95, -0.62],
-              [-0.33, -0.66]
-            ],
-            i % 2 ? jade : '#539d62'
-          ),
-        1,
-        i * 1.257
-      );
-  }
-  for (const [x, y] of palms) at(x, y, palm, 0.95);
-  function shade(color) {
-    line(
-      [
-        [0, 0.3],
-        [0, -1.55]
-      ],
-      ink,
-      0.17
-    );
-    for (let i = 0; i < 5; i++) {
-      const a = -2 + i * 0.8;
-      shape(
-        [
-          [0, -2.18],
-          [a, -1],
-          [a + 0.4, -0.78],
-          [a + 0.8, -1]
-        ],
-        i % 2 ? cream : color
-      );
+    for (const [dx, dy] of [
+      [-1.25, 0.25],
+      [-1.05, -0.55],
+      [-0.2, -0.95],
+      [0.85, -0.65],
+      [1.25, 0.2]
+    ]) {
+      const tip = [dx, -2.1 + dy + 0.35],
+        top = [dx * 0.5, -2.45 + dy * 0.6];
+      wash([[0, -2.1], top, tip, [dx * 0.45, -2.0 + dy * 0.45]], '#7d8a55', 0.75);
+      pen([[0, -2.1], top, tip], 0.1);
     }
-    oval(0, -2.2, 0.15, 0.15, ink);
-  }
-  at(-12.15, 1.9, () => shade(coral), 0.98, 0.13);
-  at(5.4, 1.9, () => shade(jade), 0.98, -0.16);
-  // Striped beach bar, ice-cream cart and kite.
+  };
+  for (const [x, y] of palms) at(x, y, palm, 0.82);
+  const parasol = col => {
+    pen(
+      [
+        [0, 0.35],
+        [0, -2.35]
+      ],
+      0.14
+    );
+    const rim = [
+      [-1.5, -0.95],
+      [-1.2, -1.65],
+      [-0.6, -2.1],
+      [0, -2.22],
+      [0.6, -2.1],
+      [1.2, -1.65],
+      [1.5, -0.95],
+      [1, -0.78],
+      [0.5, -0.95],
+      [0, -0.78],
+      [-0.5, -0.95],
+      [-1, -0.78]
+    ];
+    drawn(rim, '#ecd9ae');
+    for (const s of [-1, 1])
+      wash(
+        [
+          [0, -2.2],
+          [s * 0.5, -0.95],
+          [s * 1, -0.78],
+          [s * 0.8, -1.75]
+        ],
+        col,
+        0.85
+      );
+    for (const x of [-0.5, 0.5])
+      pen(
+        [
+          [0, -2.2],
+          [x, -0.95]
+        ],
+        0.07
+      );
+    pen(rim, 0.11, INK, true);
+  };
+  at(-12.15, 1.9, () => parasol('#b0604a'), 0.95, 0.13);
+  at(5.4, 1.9, () => parasol('#6f8a66'), 0.95, -0.16);
+  // the bar: a hut with a striped awning
   at(0, -6.8, () => {
-    rect(-2, -0.18, 4, 1.36, wood);
-    rect(-1.78, -0.2, 3.56, 1.15, '#edb573');
-    for (const a of [-1.9, 1.9]) rect(a, -2.1, 0.17, 2, ink);
-    for (let i = 0; i < 9; i++) {
-      const x = i * 0.54 - 2.43,
-        col = i % 2 ? cream : coral;
-      rect(x, -2.46, 0.55, 1.1, col);
-      oval(x + 0.27, -1.36, 0.27, 0.25, col);
-    }
+    drawn(box(-1.9, -1.4, 3.8, 2.2), '#d9b880');
+    drawn(box(-2.05, -0.3, 4.1, 0.4), '#c9a26a');
+    for (let i = 0; i < 6; i++)
+      drawn(
+        [
+          [-1.9 + i * 0.63, -2.45],
+          [-1.27 + i * 0.63, -2.45],
+          [-1.13 + i * 0.69 - 0.14, -1.35],
+          [-1.82 + i * 0.69 - 0.24, -1.35]
+        ],
+        i % 2 ? '#ecd9ae' : '#bd8060',
+        0.08
+      );
   });
+  // Ko's ship, aground: masts, a patched sail, planks along her side
   at(
-    2.45,
-    0.5,
+    ship[0] - 0.7,
+    ship[1],
     () => {
-      for (const a of [-0.65, 0.65]) oval(a, 0.48, 0.32, 0.32, ink);
-      rect(-1, -0.55, 2, 1, '#e68c90');
-      shape(
+      pen(
         [
-          [-0.55, -1.49],
-          [0.55, -1.49],
-          [0, -0.55]
+          [-0.3, -0.9],
+          [-0.25, -5]
         ],
-        wood
+        0.18
       );
-      oval(0, -1.56, 0.56, 0.52, '#f49b9b', cream, 0.18);
+      pen(
+        [
+          [1.5, -0.9],
+          [1.55, -3.5]
+        ],
+        0.14
+      );
+      drawn(
+        [
+          [-0.25, -5],
+          [1.2, -4.72],
+          [0.75, -4.5],
+          [1.2, -4.2],
+          [-0.25, -4.25]
+        ],
+        '#8b93a0'
+      );
+      drawn(
+        [
+          [-1.9, -3.8],
+          [1.1, -3.75],
+          [1.35, -2.7],
+          [1.2, -1.5],
+          [-1.75, -1.6],
+          [-1.5, -2.7]
+        ],
+        '#ecdcb6'
+      );
+      drawn(box(-0.6, -3, 0.75, 0.7), '#c9b283', 0.07);
+      drawn(
+        [
+          [-3, -1.75],
+          [-2.1, -1],
+          [1.9, -1],
+          [2.3, -1.65],
+          [2.95, -1.65],
+          [2.3, 0.1],
+          [1.6, 0.55],
+          [-1.6, 0.55],
+          [-2.4, -0.1]
+        ],
+        '#b98a5a',
+        0.14
+      );
+      for (const y of [-0.5, 0.02])
+        pen(
+          [
+            [-2.35, y],
+            [2.3, y]
+          ],
+          0.06
+        );
+      for (const x of [-1.3, 0, 1.3]) drawn(oval(x, -0.25, 0.2), '#4a3021', 0.06);
     },
-    0.8
+    0.86
   );
-  at(
-    -9.45,
-    -6.5,
-    () => {
-      line(
-        [
-          [0, 0],
-          [-0.3, 1],
-          [0.3, 1.6],
-          [0, 2.38]
-        ],
-        ink,
-        0.1
-      );
-      shape(
-        [
-          [-1, -1],
-          [0, -2],
-          [1, -1],
-          [0, 0.58]
-        ],
-        coral
-      );
-      shape(
-        [
-          [-1, -1],
-          [0, -2],
-          [0, 0.58]
-        ],
-        gold
-      );
-      shape(
-        [
-          [-0.48, 1],
-          [0.48, 1.45],
-          [0.48, 0.78],
-          [-0.48, 1.45]
-        ],
-        navy
-      );
-    },
-    1,
-    -0.35
-  );
-  // The captain's patched sail and fish pennant.
-  at(...ship, () => {
-    rect(-0.42, -4.75, 0.22, 4.5, ink);
-    rect(-0.28, -4.65, 1.9, 0.97, navy);
-    oval(0.55, -4.16, 0.38, 0.22, gold);
-    shape(
-      [
-        [0.8, -4.16],
-        [1.25, -4.46],
-        [1.25, -3.86]
-      ],
-      gold
-    );
-    shape(
-      [
-        [-1.86, -3.53],
-        [1.62, -3.53],
-        [2, -1.13],
-        [-1.58, -1.31]
-      ],
-      cream,
-      ink,
-      0.1
-    );
-    rect(-0.25, -2.8, 0.74, 0.72, '#78b6ac');
-    shape(
-      [
-        [-2.8, -0.98],
-        [2.65, -0.98],
-        [1.78, 0.52],
-        [-1.65, 0.52]
-      ],
-      wood,
-      ink,
-      0.15
-    );
-    for (const a of [-1.3, 0, 1.3]) oval(a, -0.32, 0.22, 0.22, cream);
-  });
+  // the lighthouse, with its light going out over the sea
   at(
     11.5,
     -3.6,
     () => {
-      for (let i = 0; i < 5; i++) {
-        const a = 0.97 - i * 0.09;
-        rect(-a, -0.7 * (i + 1), 2 * a, 0.73, i % 2 ? cream : coral);
-      }
-      rect(-0.77, -4.48, 1.54, 1.05, ink);
-      rect(-0.47, -4.28, 0.94, 0.68, gold);
-      shape(
+      for (const s of [-1, 1])
+        for (const d of [-0.5, 0, 0.5])
+          pen(
+            [
+              [s * 1.3, -4.1 + d * 0.5],
+              [s * 2.7, -4.1 + d * 2.2]
+            ],
+            0.07,
+            SOFT
+          );
+      drawn(
         [
-          [-1.15, -4.47],
-          [0, -5.56],
-          [1.15, -4.47]
+          [-1.05, 0],
+          [-0.62, -3.55],
+          [0.62, -3.55],
+          [1.05, 0]
         ],
-        coral
+        '#ecdcb6',
+        0.13
       );
-      rect(-0.27, -0.88, 0.54, 0.88, ink);
+      for (const k of [0.2, 0.6]) {
+        const w = u => 1.05 - 0.43 * u;
+        wash(
+          [
+            [-w(k), -3.55 * k],
+            [-w(k + 0.2), -3.55 * (k + 0.2)],
+            [w(k + 0.2), -3.55 * (k + 0.2)],
+            [w(k), -3.55 * k]
+          ],
+          '#b56b52',
+          0.8
+        );
+      }
+      for (let i = 0; i < 9; i++)
+        pen(
+          [
+            [0.4, -0.3 - i * 0.36],
+            [0.92 - i * 0.045, -0.3 - i * 0.36]
+          ],
+          0.05,
+          SOFT
+        );
+      drawn(box(-0.85, -3.75, 1.7, 0.22), '#c9a26a');
+      drawn(box(-0.5, -4.5, 1, 0.75), '#e6c36c');
+      drawn(
+        [
+          [-0.75, -4.5],
+          [0, -5.35],
+          [0.75, -4.5]
+        ],
+        '#9c6a52'
+      );
+      drawn(
+        [
+          [-0.25, 0],
+          [-0.25, -0.6],
+          [0, -0.85],
+          [0.25, -0.6],
+          [0.25, 0]
+        ],
+        INK
+      );
     },
     1.12
   );
+  // the boat at the jetty's end
   at(
     boat + 1.7,
     0,
     () => {
-      oval(0, 0, 1.2, 2.25, cream, navy, 0.19);
-      oval(0, 0, 0.8, 1.85, '#82b5d7');
-      rect(-0.85, -0.22, 1.7, 0.45, wood);
+      const hull = [
+        [-1.35, -0.5],
+        [0.9, -0.5],
+        [1.6, 0],
+        [0.9, 0.5],
+        [-1.35, 0.5]
+      ];
+      drawn(hull, '#c9a26a', 0.13);
+      for (const x of [-0.7, 0.2])
+        pen(
+          [
+            [x, -0.45],
+            [x, 0.45]
+          ],
+          0.12
+        );
     },
-    0.6,
-    Math.PI / 2
+    0.85
   );
+  // the sandcastle
   at(
     -3.4,
     3.2,
     () => {
-      line([
-        [0, -1],
-        [0, -2.84]
-      ]);
-      shape(
+      const tower = (x, y, w) => {
+        drawn(
+          [
+            [x - w, 0.9],
+            [x - w, y],
+            [x - w * 0.45, y],
+            [x - w * 0.45, y + 0.28],
+            [x + w * 0.45, y + 0.28],
+            [x + w * 0.45, y],
+            [x + w, y],
+            [x + w, 0.9]
+          ],
+          '#d6ab67',
+          0.15
+        );
+      };
+      tower(0, -1.7, 0.72);
+      tower(-1.25, -0.9, 0.62);
+      tower(1.25, -0.9, 0.62);
+      drawn(
         [
-          [0, -2.84],
-          [1.34, -2.47],
-          [0, -2.12]
+          [-0.35, 0.9],
+          [-0.35, 0.25],
+          [0, -0.1],
+          [0.35, 0.25],
+          [0.35, 0.9]
         ],
-        coral
+        INK
       );
-      for (const a of [-1.2, 1.2, 0]) {
-        const y = a ? -0.91 : -1.55;
-        rect(a - 0.64, y, 1.28, 1 - y, '#cf8744');
-        for (const b of [-0.45, 0, 0.45]) rect(a + b - 0.18, y - 0.38, 0.36, 0.4, '#cf8744');
-        rect(a - 0.56, y + 0.06, 1.12, 0.24, '#edb363');
-      }
-      oval(0, 0.41, 0.42, 0.49, ink);
-      rect(-0.42, 0.45, 0.84, 0.56, ink);
+      pen(
+        [
+          [0, -1.45],
+          [0, -2.9]
+        ],
+        0.13
+      );
+      drawn(
+        [
+          [0, -2.9],
+          [1.1, -2.55],
+          [0, -2.2]
+        ],
+        '#b0604a'
+      );
     },
-    0.62
+    0.72
   );
-  // The red cross stands alone: where it lies between the parasol and the castle is the clue (Oscar, 2026-12-21).
-  const [sx, sy] = spot;
-  at(sx, sy, () => {
-    for (const d of [-1, 1])
-      line(
-        [
-          [-1.08, -d * 0.92],
-          [1.08, d * 0.92]
-        ],
-        '#df3729',
-        0.61
-      );
-  });
-  boards(
-    [
-      [11.6, 4.9],
-      [14.2, 8.7]
-    ],
-    0.75
-  );
-  // Duck in the lagoon and striped ball on the landing.
-  at(-2.6, 12.6, () => {
-    oval(0, 0, 1.18, 0.68, gold);
-    oval(0.52, -0.72, 0.69, 0.69, gold);
-    oval(0.66, -0.83, 0.12, 0.12, ink);
-    oval(1.24, -0.56, 0.39, 0.18, coral);
-  });
-  at(landing.x1 - 0.8, head, () => {
-    oval(0, 0, 0.72, 0.72, cream);
-    shape(
+  // a whale far out, blowing
+  at(21.9, 7.4, () => {
+    drawn(
       [
-        [0, 0],
-        [-0.64, -0.31],
-        [-0.39, -0.6],
-        [0, 0],
-        [0.64, 0.31],
-        [0.39, 0.6]
+        [-2.1, 0.55],
+        [-2.15, -0.25],
+        [-1.5, -0.85],
+        [-0.5, -0.95],
+        [0.5, -0.55],
+        [1.3, -0.1],
+        [1.75, -0.7],
+        [1.45, -1.35],
+        [2.05, -1.15],
+        [2.55, -1.45],
+        [2.3, -0.65],
+        [1.9, 0.55]
       ],
-      coral
+      '#a9a68c',
+      0.13
     );
+    wash(oval(-1.45, -0.15, 0.1), INK);
+    pen(
+      [
+        [-2.1, 0.2],
+        [-1.6, 0.32],
+        [-1.2, 0.15]
+      ],
+      0.08
+    );
+    for (const s of [-1, 1])
+      pen(
+        [
+          [-1, -1],
+          [-1 + s * 0.1, -1.7],
+          [-1 + s * 0.5, -1.95],
+          [-1 + s * 0.75, -1.6]
+        ],
+        0.09
+      );
+    for (const x of [-2.4, -1.2, 0, 1.2])
+      pen(
+        [
+          [x, 0.62],
+          [x + 0.6, 0.45],
+          [x + 1.2, 0.62]
+        ],
+        0.09
+      );
   });
-  // Ink compass in the open sea, south-west of the lagoon.
-  at(
-    -20.6,
-    15.4,
-    () => {
-      oval(0, 0, 3.18, 3.18, '#f7eaca', ink, 0.14);
-      oval(0, 0, 2.74, 2.74, cream, ink, 0.09);
-      for (let i = 0; i < 8; i++) {
-        g.rotate(Math.PI / 4);
-        const r = i % 2 ? 3.92 : 3.06;
-        shape(
-          [
-            [-0.65, 0],
-            [0, -r],
-            [0.65, 0]
-          ],
-          cream,
-          ink,
-          0.12
+  // the compass: eight points, each half dark, and a lily to the north
+  at(...rose, () => {
+    pen(oval(0, 0, 2.5, 2.5, 40), 0.1, INK, true);
+    pen(oval(0, 0, 2.25, 2.25, 40), 0.05, SOFT, true);
+    for (const [turn, long2, wide, dark] of [
+      [Math.PI / 4, 2.2, 0.5, SOFT],
+      [0, 3.1, 0.62, INK]
+    ])
+      for (let i = 0; i < 4; i++)
+        at(
+          0,
+          0,
+          () => {
+            drawn(
+              [
+                [0, 0],
+                [-wide, -wide],
+                [0, -long2]
+              ],
+              PALE,
+              0.07
+            );
+            drawn(
+              [
+                [0, 0],
+                [wide, -wide],
+                [0, -long2]
+              ],
+              dark,
+              0.07
+            );
+          },
+          1,
+          turn + (i * Math.PI) / 2
         );
-        shape(
+    at(0, -3.15, () => {
+      drawn(
+        [
+          [0, 0],
+          [-0.24, -0.5],
+          [0, -1.15],
+          [0.24, -0.5]
+        ],
+        INK,
+        0.06
+      );
+      for (const s of [-1, 1])
+        pen(
           [
-            [0, 0],
-            [0, -r],
-            [0.65, 0]
+            [0, -0.05],
+            [s * 0.35, -0.35],
+            [s * 0.5, -0.75],
+            [s * 0.75, -0.55]
           ],
-          ink
+          0.13
         );
+    });
+  });
+
+  /* ---------- the cross ---------- */
+  at(...spot, () => {
+    // (two strokes of a broad brush, full where they start and dry where they end)
+    const stroke = (ax, ay, bx, by) => {
+      const L = Math.hypot(bx - ax, by - ay),
+        nx = -(by - ay) / L,
+        ny = (bx - ax) / L,
+        up = [],
+        down = [];
+      for (let i = 0; i <= 16; i++) {
+        const k = i / 16,
+          w = 0.33 * (1 - 0.5 * k) * Math.min(1, k * 8 + 0.45) + (rand() - 0.5) * 0.06,
+          x = ax + (bx - ax) * k + Math.sin(k * 3) * 0.07,
+          y = ay + (by - ay) * k;
+        up.push([x + nx * w, y + ny * w]);
+        down.unshift([x - nx * w, y - ny * w]);
       }
-      oval(0, 0, 1.04, 1.04, '#f59358', ink, 0.16);
-    },
-    0.68
-  );
-  g.restore();
-  g.globalCompositeOperation = 'multiply';
-  g.globalAlpha = 0.72;
-  g.fillStyle = g.createPattern(paperCanvas(512, 321, 1350, 2.4), 'repeat');
+      wash([...up, ...down], '#a8241b');
+    };
+    stroke(-1.12, -1, 1.15, 1.02);
+    stroke(1.1, -1.05, -1.1, 1.05);
+  });
+
+  /* ---------- a frame, and what the years did to it ---------- */
+  pen(box(X0 + 1.1, Y0 + 1.1, X1 - X0 - 2.2, Y1 - Y0 - 2.2), 0.12, SOFT, true);
+  pen(box(X0 + 1.45, Y0 + 1.45, X1 - X0 - 2.9, Y1 - Y0 - 2.9), 0.05, SOFT, true);
   g.resetTransform();
-  g.fillRect(0, 0, c.width, c.height);
+  const W = c.width,
+    H = c.height;
+  // folded in eight and carried in a pocket: each crease a worn pale line with its shadow, the fields not quite equally light
+  const folds = [W * 0.252, W * 0.497, W * 0.748];
+  [0, ...folds].forEach((x, i) => {
+    const to = folds[i] ?? W;
+    for (const row of [0, 1]) {
+      g.fillStyle = (i + row) % 2 ? 'rgba(80,48,20,.075)' : 'rgba(255,240,205,.06)';
+      g.fillRect(x, (row * H) / 2, to - x, H / 2);
+    }
+  });
+  const crease = (x, y, w, h) => {
+    const across = w < h,
+      f = g.createLinearGradient(
+        x - (across ? 16 : 0),
+        y - (across ? 0 : 16),
+        x + (across ? 16 : 0),
+        y + (across ? 0 : 16)
+      );
+    f.addColorStop(0, 'rgba(84,50,22,0)');
+    f.addColorStop(0.46, 'rgba(84,50,22,.3)');
+    f.addColorStop(0.5, 'rgba(255,244,214,.6)');
+    f.addColorStop(0.56, 'rgba(255,244,214,.18)');
+    f.addColorStop(1, 'rgba(255,244,214,0)');
+    g.fillStyle = f;
+    if (across) g.fillRect(x - 16, 0, 32, H);
+    else g.fillRect(0, y - 16, W, 32);
+  };
+  for (const x of folds) crease(x, 0, 1, H);
+  crease(0, H * 0.505, W, 1);
+  // water stains, with a darker rim
+  for (const [x, y, r] of [
+    [1330, 850, 120],
+    [250, 130, 90]
+  ]) {
+    const b = g.createRadialGradient(x, y, r * 0.2, x, y, r);
+    b.addColorStop(0, 'rgba(120,76,34,.1)');
+    b.addColorStop(0.88, 'rgba(120,76,34,.13)');
+    b.addColorStop(0.95, 'rgba(100,60,26,.32)');
+    b.addColorStop(1, 'rgba(100,60,26,0)');
+    g.fillStyle = b;
+    g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  g.globalCompositeOperation = 'multiply';
+  g.globalAlpha = 0.85;
+  g.fillStyle = g.createPattern(paperCanvas(512, 321, 1350, 3), 'repeat');
+  g.fillRect(0, 0, W, H);
+  // its edge: ragged, a few bites and one tear, brown and dark towards the outside
+  const edge = [],
+    side = (ax, ay, bx, by, nx, ny) => {
+      const n = Math.round(Math.hypot(bx - ax, by - ay) / 9);
+      for (let i = 0; i < n; i++) {
+        const k = i / n,
+          p = k * 21 + ax * 0.01 + by * 0.02;
+        let d = 13 + Math.sin(p) * 6 + Math.sin(p * 2.7 + 1) * 4 + rand() * 5;
+        for (const [at0, wide, deep] of [
+          [0.31, 0.014, 34],
+          [0.72, 0.03, 20]
+        ])
+          d += Math.max(0, 1 - Math.abs(k - at0) / wide) * deep;
+        edge.push([ax + (bx - ax) * k + nx * d, ay + (by - ay) * k + ny * d]);
+      }
+    };
+  side(16, 0, W - 16, 0, 0, 1);
+  side(W, 16, W, H - 16, -1, 0);
+  side(W - 16, H, 16, H, 0, -1);
+  side(0, H - 16, 0, 16, 1, 0);
+  g.globalAlpha = 1;
+  for (const [w, a] of [
+    [150, 0.07],
+    [96, 0.09],
+    [56, 0.12],
+    [28, 0.2],
+    [11, 0.4]
+  ]) {
+    trace(edge, true);
+    g.lineWidth = w;
+    g.strokeStyle = `rgba(104,62,26,${a})`;
+    g.stroke();
+  }
+  g.globalCompositeOperation = 'destination-in';
+  trace(edge, true);
+  g.fillStyle = '#000';
+  g.fill();
   return c;
 }

@@ -203,7 +203,7 @@ export function moatSwans(S, { mid, y, z = -20.75, answer = () => false }) {
       jokes++;
       if (i) {
         go('lift');
-        sfx.flutter();
+        sfx.swan();
       } else {
         go('up');
         // out from behind her (and her unicorn) first, to the clear water beside her; there it sings towards her

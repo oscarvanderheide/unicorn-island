@@ -235,14 +235,14 @@ export function lostLamb(S, c, field, o) {
         // a bleat, and the stalks round her shiver
         t = (since > 60 ? 4 : 7) + Math.random() * 3;
         // (her mother only while she is lost: o.mother)
-        if (d < 14) sfx.bleat();
+        if (d < 14) sfx.lamb();
         field.shake?.(lx, lz, 0.9);
         // and her mother at the gate calls back: a hop, looking at the corn
         const m = o.mother?.f;
         if (m && !(m.hop > 0)) {
           m.hopV = 1.8;
           m.face = 1;
-          if (d >= 14) sfx.bleat();
+          if (d >= 14 && S.audible(m.x, m.z, 14)) sfx.ewe();
         }
       }
       // close by: she peeps out, a little hop
@@ -367,7 +367,7 @@ export function ewePath(S, o) {
     think.hide();
     lamb.step = () => {};
     lamb.f.hopV = 3.4;
-    sfx.peep();
+    sfx.lamb();
     film = { cinema: true, name: 'ooi', rate: 1.0, step() {} };
     way = S.wayFor(girl, ...WATCH);
     if (!way.length) way = [WATCH];
@@ -384,7 +384,7 @@ export function ewePath(S, o) {
     if (phase === 'home') return wool();
     if (phase !== 'wait' || S.playing()) return;
     ewe.f.hopV = 2.2;
-    sfx.bleat();
+    sfx.ewe();
     // with the lamb at her heels: up to its mother she goes, and the film begins
     if (o.found()) return S.walkThen(GAP[0] - 1.4, GAP[1] + 0.3, () => {}, 0.8);
     ponder();
@@ -419,7 +419,7 @@ export function ewePath(S, o) {
       if (call <= 0 && !S.playing()) {
         call = 6 + Math.random() * 3;
         ewe.f.hopV = 1.6;
-        if (Math.hypot(girl.x - ewe.f.x, girl.z - ewe.f.z) < 30) sfx.bleat();
+        if (S.audible(ewe.f.x, ewe.f.z, 14)) sfx.ewe();
       }
       const dl = Math.hypot(lamb.f.x - ewe.f.x, lamb.f.z - ewe.f.z),
         dg = Math.hypot(girl.x - ewe.f.x, girl.z - ewe.f.z);
@@ -441,12 +441,12 @@ export function ewePath(S, o) {
       ewe.f.face = f.x < ewe.f.x ? -1 : 1;
       if (t > 1.5 && t - dt <= 1.5) {
         ewe.f.hopV = 2.4;
-        sfx.bleat();
+        sfx.ewe();
         S.confetti(ewe.f.x - 0.35, (ewe.f.y || 0) + 0.8, ewe.f.z, ['#f4a6c4', '#f8dde4', '#e98f8f'], 16, undefined, 2.3);
       }
       if (t > 2.6 && t - dt <= 2.6) {
         f.hopV = 2.8;
-        sfx.peep();
+        sfx.lamb();
       }
       if (t > 3.6) {
         ewe.f.act = tick => ewe.f.setFrame(ewe.f.walking ? 1 + (Math.floor(tick / 3) % 2) : 0);
@@ -487,11 +487,11 @@ export function ewePath(S, o) {
       if (at(3.7)) {
         m.hopV = 1.8;
         f.hopV = 2.4;
-        sfx.peep();
+        sfx.lamb();
       }
       if (at(4.5)) {
         bump(true);
-        sfx.door(true);
+        sfx.gate(true);
       }
       if (t >= 4.5) o.gate.set(Math.min(1, (t - 4.5) / 0.6));
       // the camera rises and looks through: the farm, for the first time
@@ -518,7 +518,7 @@ export function ewePath(S, o) {
           ewe.f.walking = false;
           ewe.f.act = act;
           lamb.step = atHome;
-          sfx.bleat();
+          sfx.ewe();
           o.onHome?.();
           return;
         }

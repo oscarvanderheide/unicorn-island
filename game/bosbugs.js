@@ -296,7 +296,7 @@ const leaper = S => ({
       }
     ],
     [1, 0.3, () => ((b.turn = null), (b.lift = 0), S.sfx.thud(0.4))],
-    [[2, 3], 0.6, () => S.sfx.flutter()],
+    [[2, 3], 0.6, () => S.sfx.insect()],
     [0, 0.4]
   ]
 });
@@ -393,7 +393,7 @@ const shirttail = S => ({
       [
         [1, 2],
         1.7,
-        () => S.sfx.flutter(),
+        () => S.sfx.insect(),
         k => {
           // once round, over its own place, and down where it was
           const a = k * TAU;
@@ -500,7 +500,7 @@ function spinner(S, name, i, at) {
           from = [b.f.x, b.f.y, b.f.z];
           moth.g.visible = true;
           S.sfx.chime();
-          S.sfx.flutter();
+          S.sfx.insect();
         }
       ],
       // and there was another one in there

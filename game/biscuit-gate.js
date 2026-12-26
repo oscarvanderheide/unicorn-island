@@ -1,7 +1,21 @@
 import { cubHunt } from './cub-hunt.js';
 import { THREE, slab, blob, paper, whiteEdge, grassMap, grassBump, inPoly } from './kit.js';
 import { leafPiles } from './leafpile.js';
-import { missing, cub, biscuit, hedge, tree, love, bearPaw, pail, honeyPot, flossBasket } from './biscuit-cards.js';
+import {
+  missing,
+  cub,
+  partyCub,
+  hatStack,
+  bundle,
+  biscuit,
+  hedge,
+  tree,
+  love,
+  bearPaw,
+  pail,
+  honeyPot,
+  flossBasket
+} from './biscuit-cards.js';
 import { standCard } from './cardfield.js';
 import { CLOUD } from './sweetcards.js';
 import { rainbow, BANDS } from './wonders.js';
@@ -34,9 +48,9 @@ const smooth = pts => {
   return pts;
 };
 export const cove = smooth([
-  [-16, -33],
-  [-21.5, -27],
-  [-25, -19],
+  [-15, -18],
+  [-21, -19.5],
+  [-25, -15],
   [-26.3, -8],
   [-26.5, 1],
   [-26, 8],
@@ -54,10 +68,9 @@ export const cove = smooth([
   [20.2, -3.4],
   [24.2, -7.6],
   [25.2, -14],
-  [24.5, -21],
-  [21, -28],
-  [0, -20],
-  [-12, -28]
+  [23, -18.5],
+  [18, -17],
+  [0, -14]
 ]).map(([x, z]) => [x + X, z + Z]);
 const ease = t => {
   t = Math.max(0, Math.min(1, t));
@@ -195,8 +208,7 @@ export function biscuitGate(S) {
         [-0.075, 0.016],
         [-0.085, 0]
       ],
-      cols: ['#ff8fb4', '#ffd166', '#7fd1c7', '#b69cf0'],
-      mound: '#fbe3ea'
+      cols: ['#ff8fb4', '#ffd166', '#7fd1c7', '#b69cf0']
     }
   );
   // The biscuit wall itself, sea to sea, either side of the doors: from above a line across the island.
@@ -204,17 +216,19 @@ export function biscuitGate(S) {
     crust = paper('#ffcf80');
   // (from shore to shore, its ends at the water's edge: round its west end she could walk past the doors, Oscar 2026-12-18 "i can walk all the way to the
   // left to go around the sort of yellowish wall and allows me to skip the gate")
-  for (const [x0, x1] of [
+  // (each side sinks into the ground while she walks close along the inside of it: it hid her there, from the camera's side)
+  const walls = [
     [-26.8, -4.75],
     [4.75, 19.9]
-  ])
-    root.add(
+  ].map(([x0, x1]) => {
+    const g = group(0, 0, 0, stage);
+    g.add(
       slab(
         [
-          [X + x0, Z - 1.75],
-          [X + x1, Z - 1.75],
-          [X + x1, Z - 0.95],
-          [X + x0, Z - 0.95]
+          [x0, -1.75],
+          [x1, -1.75],
+          [x1, -0.95],
+          [x0, -0.95]
         ],
         1.55,
         1.55,
@@ -222,6 +236,8 @@ export function biscuitGate(S) {
         brick
       )
     );
+    return g;
+  });
   // The whole accessible shoreline fits inside the clearing. No route round a hinge.
   const wall = (x, z, w, d) => S.wall(X + x, Z + z, w, d);
   wall(-17.5, -0.25, 15.5, 1.98);
@@ -340,7 +356,13 @@ export function biscuitGate(S) {
   const heart = prop(love(), 0, 0, 0, stage);
   const pearl = new THREE.MeshBasicMaterial({ color: '#fff8eb', side: THREE.DoubleSide });
   const sphere = new THREE.SphereGeometry(1, 24, 16);
-  const babies = coats.map(c => prop(cub(c, false, 0.84), 0, 0, 0, stage));
+  // (the pink and the mint one come home with what they were busy with. When all three are there it goes behind their backs, the
+  // hats behind the mint one, the bunting behind the big bear, and they smile as if nothing is going on)
+  const babies = coats.map(() => group(0, 0, 0, stage));
+  const plain = babies.map((b, i) => prop(cub(coats[i], false, 0.84), 0, 0, 0, b)),
+    laden = ['flags', 'hats'].map((what, i) => prop(partyCub(coats[i], what), 0, 0, 0, babies[i])),
+    hatsBack = prop(hatStack(), 0.3, -0.05, 0.34, babies[1]),
+    flagsBack = prop(bundle(), 0, -0.06, 0.5, parent);
   const drops = [-1, 1].map(s =>
     prop(new THREE.Mesh(sphere, new THREE.MeshBasicMaterial({ color: '#74d7fa' })), s * 0.26, 0.71, 0.04, parent)
   );
@@ -370,12 +392,18 @@ export function biscuitGate(S) {
     meeting = 0,
     sniff = 0;
   const count = () => gear.cubsHome || 0;
-  // Idle spots are relative to the gate. Leave both doorsteps and the middle of the square open.
-  const home = [4.1, -9.6],
+  // Where they are once the doors are open, relative to the gate: on the town's square, dressing it for a party. The big
+  // bear under the bunting's west end, the pink one with it, well away from the one who hides behind his lollipop; the other two at the party table, by its left end
+  let walked = null,
+    // 1: behind the houses. The mint cub at the party table only for the surprise and the present (S.shared.hush, foldcake.js and
+    // mamafly.js); the others from the moment they are there until the surprise, so that nobody competes with the one who hides
+    hid = 0,
+    hidMint = 0;
+  const home = [-3.6, -19.9],
     porches = [
-      [5.1, -8.15],
-      [-5.45, -9.3],
-      [-3.4, -8.15]
+      [-2.55, -19.6],
+      [-8.15, -17.75],
+      [-7.0, -18.6]
     ];
   const paws = [-1, 1].map(side => {
     const paw = prop(bearPaw(butter), 0, 0);
@@ -403,7 +431,7 @@ export function biscuitGate(S) {
       const u = S.uni && !S.uni.away ? S.uni : null;
       if (u) {
         const tx = girl.x - 1.65,
-          tz = girl.z + 0.35,
+          tz = girl.z + 0.6,
           dx = tx - u.x,
           dz = tz - u.z,
           d = Math.hypot(dx, dz),
@@ -443,7 +471,7 @@ export function biscuitGate(S) {
       return;
     }
     if (S.playing() || hugT >= 0) return;
-    const hugAt = bear === parent || bear === babies[0] ? [3.65, -6.9] : [-3.6, -6.9];
+    const hugAt = bear === parent || bear === babies[0] ? [1.9, -18.6] : [-4.6, -16.2];
     S.walkThen(
       ox + hugAt[0],
       oz + hugAt[1],
@@ -566,7 +594,7 @@ export function biscuitGate(S) {
     }
     if (gear.metCub) {
       meeting = 2.65;
-      sfx.peep();
+      sfx.bear();
       return;
     }
     S.walkThen(
@@ -576,7 +604,7 @@ export function biscuitGate(S) {
         if (S.playing()) return;
         gear.metCub = true;
         meeting = 3.2;
-        sfx.hello();
+        sfx.bear();
         S.save();
       },
       1
@@ -643,15 +671,23 @@ export function biscuitGate(S) {
     if (!gear.biscuitOpen && !gear.cubsHome && !gear.metCub) opening = 0;
     // After crossing, lower only the foreground scenery as the camera moves over it.
     // The family stays in the square. Reverse the same motion on the walk back.
-    const target = S.flying() ? 0 : ease((oz - girl.z - 1.8) / 4.5);
+    // Away from the doors they stay down till she is at the wall: up, they stood right before the lens and hid her.
+    const aside = ease((Math.abs(girl.x - ox) - 3) / 3),
+      target = S.flying() ? 0 : ease((oz - girl.z - 1.8 + 1.2 * aside) / (4.5 - 3.3 * aside));
     cutaway += (target - cutaway) * (1 - Math.exp(-7 * dt));
     // These high cards sit between the grove and the lens in a tall window.
     clouds.visible = cutaway < 0.5;
     wings.position.y = leaves.position.y = -8.5 * cutaway;
-    // Keep the bay in the scene on both sides of the doorway, including on the way back.
-    if (girl.z < oz - 13 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
+    walls.forEach((w, i) => {
+      const along = i ? girl.x - ox : ox - girl.x,
+        close = !S.flying() && along > 3.2 && girl.z < oz && girl.z > oz - 8;
+      w.position.y += ((close ? -1.65 : 0) - w.position.y) * (1 - Math.exp(-6 * dt));
+      w.visible = w.position.y > -1.6;
+    });
+    // Keep the bay in the scene on both sides of the doorway, including on the way back, and the family on the square.
+    if (girl.z < oz - 23 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
       landed = false;
-      if (gear.biscuitOpen && opening === 1 && hugT < 0) return;
+      if (gear.biscuitOpen && opening === 1 && walked === 1 && hugT < 0) return;
     }
     sprinkles.step(e);
     starStep(dt);
@@ -702,14 +738,30 @@ export function biscuitGate(S) {
     const hug = n === 3 ? Math.sin(Math.PI * ease(age / 1.5)) : 0;
     const cross = ease((door - 0.28) / 0.72);
     // Clear the doorway before turning toward the house.
-    const porch = ease((cross - 0.45) / 0.55);
+    // (a walk of its own, at their pace; a game opened again finds them there already)
+    if (walked === null || door === 0) walked = done ? 1 : 0;
+    if (cross > 0.45) walked = Math.min(1, walked + dt / 6);
+    const porch = ease(walked),
+      trot = walked > 0 && walked < 1 ? 1 : 0;
     parent.position.set(
       0.85 + 0.42 * wait + 0.45 * hug + 2.3 * cross * cross,
-      Math.abs(Math.sin(time * 7)) * 0.16 * (wait * (1 - wait) * 4 + cross * (1 - cross) * 4),
+      Math.abs(Math.sin(time * 7)) * 0.16 * (wait * (1 - wait) * 4 + Math.max(cross * (1 - cross) * 4, trot)),
       2.54 - 1.67 * wait - 4.88 * cross
     );
     parent.position.x += (home[0] - parent.position.x) * porch;
     parent.position.z += (home[1] - parent.position.z) * porch;
+    if (door === 0) S.shared.partied = false;
+    const toHide = (was, on) => {
+      const to = on && porch === 1 ? 1 : 0;
+      return was + Math.sign(to - was) * Math.min(Math.abs(to - was), dt / 1.3);
+    };
+    hidMint = toHide(hidMint, S.shared.hush);
+    hid = toHide(hid, S.shared.hush || !(S.shared.partied || gear.babyFell));
+    const off = ease(hid),
+      skip = Math.abs(Math.sin(hid * Math.PI * 4)) * 0.22;
+    parent.position.z -= 3.6 * off;
+    parent.position.y += skip;
+    parent.visible = !bearAway && hid < 0.98;
     const px = 0.85 + 0.42 * wait + 0.45 * hug + 2.3 * cross * cross,
       pz = 2.54 - 1.67 * wait - 4.88 * cross;
     parent.rotation.z = (n === 3 ? 0.09 : 0.035) * Math.sin(time * (n === 3 ? 5 : 3));
@@ -759,13 +811,27 @@ export function biscuitGate(S) {
       [0.5, 0.06],
       [0.92, -0.06]
     ];
+    // (after the hug: quick, away with it)
+    const away = n === 3 ? ease((age - 1.2) / 0.45) : 0;
+    laden.forEach((m, i) => {
+      m.visible = away < 0.5;
+      plain[i].visible = !m.visible;
+    });
+    hatsBack.visible = flagsBack.visible = away >= 0.5 && walked !== 1;
+    hatsBack.position.set(0.32 * away, 0.6 - 0.28 * away, -0.05);
+    hatsBack.rotation.z = -0.55 * away;
+    flagsBack.scale.x = Math.max(0.01, away);
     babies.forEach((b, i) => {
-      b.visible = hunt.home(i);
+      const gone = i === 1 ? hidMint : hid,
+        jump = Math.abs(Math.sin(gone * Math.PI * 4)) * 0.22;
+      b.visible = hunt.home(i) && gone < 0.98;
       const x = px + 0.86 + i * 0.73 - hug * (0.44 + i * 0.18) - wait * (2.5 + i * 1.28);
       const bx = x + (porches[i][0] - x) * porch,
-        by = 0.035 + 0.035 * Math.sin(time * 3 + i * 1.4),
+        // (at the party they jump for joy: party.js)
+        joy = S.shared.cubsCheer > 0 ? Math.abs(Math.sin(time * 6 + i * 1.1)) * 0.4 : 0,
+        by = 0.035 + 0.035 * Math.sin(time * 3 + i * 1.4) + joy + jump,
         z = pz + 0.31 + i * 0.13 - wait * 0.32,
-        bz = z + (porches[i][1] - z) * porch;
+        bz = z + (porches[i][1] - z) * porch - 3.6 * ease(gone);
       const k = squeeze(b),
         solo = k * (1 - joining()),
         side = i === 0 ? 1 : -1;

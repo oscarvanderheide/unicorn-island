@@ -271,6 +271,8 @@ export function climbWall(S, o) {
   };
   const begin = then => {
     if (S.playing() || mode) return;
+    // (something else happens here first: the storm, shednight.js)
+    if (o.instead?.()) return;
     after = then || null;
     auto = 1;
     upFor = 0;

@@ -4,7 +4,6 @@
 //                  dips, a tap hauls up whatever took it: a fish that wriggles and jumps back, somebody's old boot, a starfish.
 //                  And now and then it is the seal who has hold of it. Too early or too late is only a splash: the float bobs on.
 //                  A tap on her, or the stick, and she puts the rod back
-//   loose planks   three of them, each with its own clack; water squirts up between them
 //   leaping fish   where she walks, one leaps right over the planks before her, from the sea to the shore's side or back
 import { THREE, paper, card, whiteEdge, WATER_Y } from './kit.js';
 import { PROPS } from './people.js';
@@ -36,6 +35,9 @@ export function pierRod(S, x, y, z, edge) {
   root.add(pail);
   S.solid({ x, z, r: 0.2 });
   const L = 1.75,
+    GRIP = 0.18, // (how far up the rod her hands hold it: the middle of the cork)
+    TAKE = 0.35, // (how long she takes to lift it out of the pail)
+    grip = new THREE.Vector3(),
     rod = new THREE.Group(),
     stick = paperThing(ROD.w, ROD.h, ROD.draw, (L * ROD.h) / ROD.tip, ROD.pivot);
   rod.userData.live = true;
@@ -80,6 +82,8 @@ export function pierRod(S, x, y, z, edge) {
     line.visible = float.visible = false;
   };
   home();
+  const REST = rod.position.clone();
+  let held = 0; // (since she took it)
   const STAND = [wx - 0.62, wz - 0.02],
     [ox, oz] = S.at([0, 0]),
     FLOAT = [x + 2.4, WATER_Y + 0.02, edge - 2.6],
@@ -138,13 +142,24 @@ export function pierRod(S, x, y, z, edge) {
       girl.face = 1;
       girl.view = 'side';
       girl.poseName = 'hold';
+      // (her card turned that way at once, not at its next drawing: the hands are read from it)
+      girl.mesh.scale.x = 1;
       if (q.act) tug();
       if (Math.abs(q.x || 0) + Math.abs(q.y || 0) > 0.4 && mode !== 'haul' && mode !== 'show') return leave();
       const h = S.hand();
       swing += ((mode === 'throw' ? (t < 0.45 ? -0.35 : 1) : mode === 'haul' ? 0.1 : mode === 'show' ? 0.15 : 1) - swing) * Math.min(1, dt * 9);
-      rod.position.set(h.x - ox + 0.03, h.y - 0.22, h.z - oz + 0.05);
       const dip = mode === 'bite' ? 0.12 + 0.07 * Math.sin(t * 24) : mode === 'seal' ? 0.16 : 0;
       rod.rotation.set(-0.3 * Math.max(0, swing), 0, -0.25 - swing * 0.5 - dip);
+      // it turns about the grip, so that it stays in her hands however it swings; taking it, it comes up out of the pail
+      held += dt;
+      grip.set(0, GRIP, 0).applyEuler(rod.rotation);
+      // (just behind her card: her hand lies over the cork)
+      rod.position.set(h.x - ox - grip.x, h.y - grip.y, h.z - oz - grip.z - 0.04);
+      if (held < TAKE) {
+        const k = ease(held / TAKE);
+        rod.position.lerpVectors(REST, rod.position, k);
+        rod.rotation.z = lerp(-0.16, rod.rotation.z, k);
+      }
       const p = tipAt();
       girl.lean = mode === 'haul' ? -0.14 : 0;
       float.visible = mode !== 'show' && !(mode === 'throw' && t < 0.5);
@@ -169,7 +184,7 @@ export function pierRod(S, x, y, z, edge) {
         float.position.set(FLOAT[0], FLOAT[1] + down, FLOAT[2]);
         stretch(p.x, p.y, p.z, FLOAT[0], FLOAT[1] + down + 0.2, FLOAT[2]);
         if (mode === 'wait' && t > bite) {
-          sfx.click();
+          sfx.bubblePop();
           splash(4);
           go('bite');
         } else if (mode === 'bite' && t > 3) {
@@ -243,7 +258,7 @@ export function pierRod(S, x, y, z, edge) {
       got = CATCH[n++ % CATCH.length];
       splash(12);
       if (got === 'seal') {
-        sfx.bark();
+        sfx.seal();
         go('seal');
       } else {
         sfx.splash();
@@ -263,6 +278,7 @@ export function pierRod(S, x, y, z, edge) {
           casts++;
           swing = 0;
           sfx.rustle();
+          held = 0;
           S.play(toy);
           go('throw');
         },
@@ -271,45 +287,11 @@ export function pierRod(S, x, y, z, edge) {
     },
     'hengel'
   );
-  return { toy, state: () => ({ mode, casts, caught: n, got }), step() {}, next: k => (n = k) };
-}
-
-/** loose planks across the way: `at` [[x, z, across, along], ...] each a board on the deck (height y) that clacks and dips when
- *  she steps on it, with drops up through the gap */
-export function loosePlanks(S, y, at) {
-  const { girl, sfx, root } = S,
-    [ox, oz] = S.at([0, 0]);
-  const boards = at.map(([x, z, across, along], i) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(along, 0.07, across), paper(['#b88a56', '#d8b684', '#ad7f4e'][i % 3]));
-    m.userData.live = true;
-    m.castShadow = m.receiveShadow = true;
-    m.position.set(x, y + 0.02, z);
-    root.add(m);
-    return { m, x, z, hx: along / 2 + 0.1, hz: across / 2, t: 9, on: false };
-  });
-  let clacks = 0;
   return {
-    state: () => ({ clacks }),
-    step({ dt }) {
-      boards.forEach((b, i) => {
-        const on =
-          !S.flying() && !S.playing() && Math.abs(girl.x - ox - b.x) < b.hx && Math.abs(girl.z - oz - b.z) < b.hz && Math.abs((girl.y || 0) - y) < 0.3;
-        if (on && !b.on) {
-          b.t = 0;
-          clacks++;
-          sfx.note([392, 523.3, 659.3][i % 3]);
-          sfx.click();
-          const side = girl.z - oz > b.z ? -1 : 1;
-          b.side = side;
-          S.confetti(b.x + ox, y + 0.08, b.z + oz + side * b.hz * 0.7, SPLASH, 7, S.circleGeo, 2);
-        }
-        b.on = on;
-        b.t += dt;
-        const k = Math.exp(-b.t * 5) * Math.cos(b.t * 17);
-        b.m.rotation.x = b.t < 1.4 ? (b.side || 1) * 0.12 * k : 0;
-        b.m.position.y = y + 0.02 + (b.t < 1.4 ? 0.03 * k : 0);
-      });
-    }
+    toy,
+    state: () => ({ mode, casts, caught: n, got, rod: rod.position.toArray(), tilt: rod.rotation.z, hand: S.hand().toArray(), o: [ox, oz], her: [girl.x, girl.z, girl.face, girl.view, girl.mesh.scale.x] }),
+    step() {},
+    next: k => (n = k)
   };
 }
 
@@ -343,7 +325,7 @@ export function leapingFish(S, x0, x1, z0, z1, y) {
         x = at;
         dir = leaps++ % 2 ? -1 : 1;
         rest = 5 + (leaps % 3) * 1.5;
-        sfx.splash(0.4);
+        sfx.fishJump(0.4);
         S.confetti(x + ox, WATER_Y, (dir > 0 ? z0 - 0.5 : z1 + 0.5) + oz, SPLASH, 8, S.circleGeo, 1.6);
         f.face = v > 0 ? 1 : -1;
       }

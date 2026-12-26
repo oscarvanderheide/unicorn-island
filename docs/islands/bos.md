@@ -19,7 +19,20 @@ Bubble = what is in the thought bubble.
 
 1. **The forest asleep.** She comes into a closed glade. Two birches bend over the only way out, asleep. The harpist's harp has
    lost its strings. *Bubble, the harpist (when she comes to him or taps him): his harp whole again.* She plays the five
-   coloured toadstools of the ring, each gives a string, and he plays. The birches stretch and stand up straight.
+   coloured toadstools of the ring, each gives a string, and he plays. His
+   music opens the way but wakes no tree: the first two only stir. From there to the beech runs a **lane of thirteen sleeping pines**
+   (`boslane.js`), left and right in turn like the teeth of a zip, each slumped right across the way with its top in the grass, so there is no way through to be seen. Each, the first too, sleeps until the girls are nearly at it, then stands up with
+   the next notes of his tune and its bluebells, and the last one opens on the clearing. Her sister walks along and runs ahead
+   to the beech at the end. While the lane sleeps it lies in the dark. Each pine
+   that stands up is lit from within and little warm lights wind up out of the grass into its crown, so behind the girls it is lit and
+   before them dark. At the last one a shiver runs down all the pines, the lights fly over the girls' heads into the beech, and the day
+   comes back. It happens once; what stands stays up, saved tree by tree. The lane is one even, gentle curve, and the camera looks exactly along it from right behind her: low and
+   close the first time, higher from the same side ever after, both ways, and never with a pine before her.
+   **A tap on the lane is on or back**, whatever is under the finger (`steer`): three or four taps from the glade to the clearing, and from the clearing a tap on the lane's mouth takes her in. The wood beside
+   it opens only once the whole lane stands, or she walks round the sleepers. The lane ends five steps before the
+   clearing, and from outside it a standing pine lets a tap through to the ground behind: nearer, they stood before the ways to the cave and
+   the treehouse. A tap on one of the
+   signpost's boards sends her down that board's way, and a tap on a pine or bluebell beside a way also walks her on. Test: `tests/t-bos-taps.mjs`. Test: `tests/t-paper-lane.mjs`.
 2. **The signpost** in the beech's clearing: pictures of the cave, the witch's house, the treehouse and the cabin, pointing the way as
    she sees it.
 3. **The egg's cave.** Three rooms, one puzzle each: the picture on the stone, the ball that has to roll into its hollow, the
@@ -43,13 +56,16 @@ Later, with the baby unicorn:
 
 ## Just to play
 
-- Leaf piles to jump in, puffballs, ferns that swish, bluebells that ring, berries that stain her footsteps.
+- Leaf piles to jump in, puffballs, ferns that swish, bluebells that ring, six berry plants whose berries colour her footsteps (yellow then blue makes green).
 - The harpist's concert: animals come and sit round her. The picnic, where they come one by one.
+- The tidy gnomes in the landing glade: she runs through their heap, up go their hands, and they rake every leaf back in about six seconds. The next time there is a tiny fence, then the smallest lies on top and flies up with the leaves; after that they rake it once more and jump in themselves, and it starts again. They wait only while somebody stands in the leaves. A tap on one: he pats the heap smooth. Test: `tests/t-bos-tidygnomes.mjs`.
+- The gnomes by the bluebells: a tap at a door, and its gnome climbs on top of the others. The doors are small, the place to tap is the whole foot of the tree. Small on big holds; a much bigger one on a small one brings it down at once. With all four up the top one lifts his hat to her, they tumble, and get up in each other's hats. A flower more by the doors each time, up to three. A tap on the tower makes it wobble, two make it fall. Test: `tests/t-bos-gnomes.mjs`.
 - Hide and seek with her sister round the beech. The treehouse and the zipline to the village.
 - One bug in every clearing, each with its own trick; the fox and the mouse; the boars; the fawn that comes along.
 
 Who does what when touched: [characters.md](../characters.md). How the rooms were made:
 [bos-rooms-plan.md](bos-rooms-plan.md) (built, newest layout), [bos-harp-plan.md](bos-harp-plan.md) (the waking; older).
+Planned, not built: [bos-clearing-plan.md](bos-clearing-plan.md) (a lane of sleeping trees, a larger clearing, hide and seek; its first five steps, up to hide and seek, are built).
 
 Older layouts and inventories: [history/bos.md](../history/bos.md).
 
@@ -57,16 +73,16 @@ Older layouts and inventories: [history/bos.md](../history/bos.md).
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The old beech's clearing | A meeting of ways in a wood | the beech: the signpost and its ring of earth; round the clearing the hide-and-seek bushes; one of the pines on its east edge is the owl's first hiding place; the birdwatcher, dressed as a fir, on the grass at the east side between two ways; the fox's ferns at the back rim, two at the hazel's foot beside the beech and one beyond the signpost: a wood mouse lives in them | hide and seek, and finding the way |
-| The landing glade | A clearing where a gnome plays the harp for the animals | **Harpist**, grass, north-east: his toadstool seat, the ring of coloured toadstools before him. **Leaf piles**: two side by side on the open grass, west of the ring. **Way out**, north: two sleeping birches bowed over it | the concert: the animals come and sit; jumping in the leaves |
+| The old beech's clearing (12 by 9 steps, the largest open place in the wood) | A meeting of ways in a wood | **Beech**, grass, at the back rim, so that nobody walks behind its crown: a hollow stump at the south-west rim and a big fern at the south-east one, both to hide behind; its one wide heap of leaves in the middle of the open grass before it (nothing but leaves: no mound under them, it was seen shrinking as they flew off). **Signpost**, east, on a ring of trodden earth where three of the four ways meet. **The fox's ferns**, three at the back rim between the two: a wood mouse lives in them. Six berry plants, a colour each, in two small groups in the shade at the rim: red, yellow and blue (the colours that mix) by the beech's foot, orange, teal and purple at the wood's edge north of the way west; none east, where the signpost and the pines hid them; the middle stays open. **The fallen log**, by the way to the cave: a seat, and a place to hide in. Hide and seek in the heap, the beech, three pines at the edge and the log | running through the leaves, hide and seek, finding the way. Still to come: a log to jump from (bos-clearing-plan.md) |
+| The landing glade | A clearing where a gnome plays the harp for the animals | **Harpist**, grass, north-east: his toadstool seat, the ring of coloured toadstools before him. **The tidy gnomes' heap** (`tidygnomes.js`), west of the way up from the bridge: one neat heap of leaves, three gnomes round it, two with rakes. **Way out**, north: two sleeping birches bowed over it | the concert: the animals come and sit; jumping in the leaves |
 | The cave's hollow | A rock with a cave in it, where the egg was. The owl keeps watch | **Rock**, grass: the dark mouth, the owl asleep on the ledge, pines close round it. Nothing at the door | the owl's hunt and the walk in |
 | The picnic glade | A picnic by the water. Whoever laid it is not there | **Cloth**, grass: basket and bowl | sitting down to eat |
 | The fawn's glade | The fawn's clearing, until the fawn goes along with her. After that **no keeper** | **Tree**, grass, north-east: the squirrel at its foot, its hole beside it. **What the fawn leaps over**, grass, the glade's back rim: a fern, a hazel, a fallen trunk. One puffball at the south edge. It lies open to the picnic glade and the cabin | meeting the fawn |
 | The cabin | A log cabin. Nobody seen; a woodpecker and a squirrel live round it | **Cabin**, grass: the squirrel at the door, the woodpecker on its tree. No woodpile, bench or trodden way | going in |
-| The oak's glade | A treehouse, and the zipline to the village | **Oak**, grass: ladder, platform, the zipline's start, a squirrel at the foot, a berry bush at the east edge | climbing up and the ride down; the lawn by the tree, where the squirrel digs |
-| The witch's garden | The witch's cottage and yard. The witch keeps it | **Pot**, dark green ground: the fire, the witch, the potion's things. **House**: pumpkins at the door. The broom stands at the yard's west edge | the potion |
+| The oak's glade | A treehouse, and the zipline to the village | **Oak**, grass: ladder, platform, the zipline's start, a squirrel at the foot | climbing up and the ride down; the lawn by the tree, where the squirrel digs |
+| The witch's garden | The witch's hut and yard, a little green and dim under the pines. The witch keeps it, badly (`witchhut.js`) | **Pot**, dark green ground: the fire, the witch, the potion's things. **Hut**, darker moss: crooked lilac boards, plum shingles with moss and pale glowing toadstools, a cloth patch, always lit windows. On its east corner the mishap, to be read at a glance: a bottle of growing potion fell over, a vine shot up out of the puddle, and a pumpkin went through the roof. The broom stands at the yard's west edge | the potion; nothing of the hut stands west or south of the door, where the films are |
 | The hedgehog's nook | A sheltered corner where leaves blow together. The hedgehog's | **Leaf heap**, grass: the hedgehog, a fern, fallen leaves among the trunks | the jump that wakes the hedgehog |
-| The bluebells | A flowery bend in the wood. No keeper | **Bluebells**, grass: the butterfly, a berry bush | picking |
+| The bluebells | The gnomes' doorsteps, in a flowery bend in the wood. Four gnomes live here (`gnometower.js`) | **Their homes**, grass, along the back rim: three fat old trees and a stump, each with a little door in the colour of its gnome's hat. **Bluebells**, grass: the butterfly | the gnomes' tower, east of the middle; picking |
 | The boars' glade | A boar family's clearing. The piglets', no mother seen | **Piglets**, grass: the red toadstool. **Golden tree**: the boar rubs its side on it and its leaves come down on the piglets. No mud | the leaves |
 | The owl's nest | A hollow tree. The owl's, kept as a secret | **Tree**, grass: the hollow with its rim, the branch to sit on | finding it |
 | The south-west jetty | A landing of round logs | **Jetty**, bare shore grass: mossy posts | the boat |
@@ -77,14 +93,22 @@ of its own standing there. No second one in any of them: finding the next is the
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
 - **The fawn's glade**: squirrel, puffball and coin have nothing to do with each other or the fawn. Swap test: its squirrel and the oak's, or its puffball and the boars' toadstool, could trade places.
-- Berry bushes stand in three clearings (beech, bluebells, oak). (The squirrels each do their own thing since 2026-12-23.)
-- **Leaves under pines**: the leaf piles in the glade and the nook, and no leafy tree near either. In the nook they are the hedgehog's bed; in the glade they are nobody's.
+- **Leaves under pines**: the heaps in the glade and the nook, and no leafy tree near either (the wide one in the clearing is the beech's). In the nook they are the hedgehog's bed; in the glade the tidy gnomes raked them together.
 - **The boars** have no mud or mother, **the cabin** nothing that says who lives there: nothing is wrong there, but either could be any clearing.
 
 ## Forest walk, 2026-12-20
 
-The crossing has two hiding bushes. The other berry bushes grow by the bluebells and the oak. Each bush has seven berries in rainbow colours.
 Ferns grow in small groups among dense pines, clear of the paths and lawns.
+
+**The witch at her pot:** every film at her hut looks from the south-west, turned to the east like the garden's own camera
+(yaw -0.4), high enough to see over the pines in front and into the pot. The pot stands beside her, full of green brew, and turns with
+her card, so the spoon always goes into the brew and she never stands in the pot. The bottle hangs above the hat (and above the
+pumpkin in the village) before it tips; its drops are pastel pink.
+
+**The witch's hut** is clumsy, not scary: a tap, and its chimney hiccups and coughs out a cloud in the wrong shape (a fish, a duck, a boot). From far
+off she walks up to it first.
+
+**The birdwatcher plays a tree** beside the way from the beech's clearing east to the fawn, in the front row of the pines on its north side (`WATCHER` in set-bos.js, `WATCH` in paper.js: the same spot). Nothing tall stands before him: his arms, held up as a treetop, are the joke. Not in an open clearing.
 The five coloured toadstools are solid and play by tap. The little bluebells still ring as she passes.
 The fallen log doubles as a seat outside the owl game. The woodpecker drums on the cabin tree.
 The fawn, hedgehog and two squirrels follow the paths to the picnic.
@@ -111,8 +135,9 @@ The cave's puzzles were too easy. The first is a real puzzle on a pedestal, seen
 
 - **Room 1, the picture on the stone** (`holpuzzle.js`): a stone stand at the room's back, a slab on top with an old picture worn faint on it. A tap: she walks up beside it and a paper sheet opens over the game (as the mirror's): the stone's face on the left with the picture faint and each piece's outline pressed in, the four jigsaw pieces of the picture lying about on the right (the egg in its nest on a hill under the moon: what lies at the cave's end). Drag a piece near its own place and it clicks in; anywhere else it stays where let go. A piece in shows on the slab in the room too. All four in: the picture glows, three notes, the sheet closes by itself, the vines lift. Closing: the green tick (what is in stays in), a tap beside the sheet, Escape. A loose piece wiggles now and then as a hint.
 - **Room 2, the ball**: a flat paper disc standing up to the camera, turning as it rolls. Not a wall any more (the stone was one, and she slid round it, so neither walking into it nor a tap ever pushed it; the egg test's known failure): walking into it shoves it the way from her middle to its middle, it rolls on and slows, bounces softly a little short of the walls, and the plate is a hollow that catches it when it rolls near. A tap on it: she walks into it on the line from where she stands, so a finger aims it by where she stands. Real physics (my choice): aiming is the skill.
-- **Room 3, turning stones** (my choice; the three stones to lift aside were three taps in any order, the mushrooms again): the groove from the spring to the bud is cut in three places, and in each gap lies a round stone set in the floor with its own bit of groove, bent or straight. A tap turns one a quarter round. The water runs as far as the bits join up: where they do not it stops at the edge and pools, and that stone jiggles; a stone that takes it in but leads nowhere fills and spills over its edge. All three right: the water reaches the bud, it drinks and opens. Solved by watching the water, in at most six taps from the start.
+- **Room 3, turning stones** (my choice; the three stones to lift aside were three taps in any order, the mushrooms again): the groove from the spring to the bud is cut in three places, and in each gap lies a round stone set in the floor with its own bit of groove, bent or straight. A tap on the wheel of its colour on the back wall turns one a quarter round: she walks right up beside the wheel, gets her hands up to it and heaves it round. The water runs as far as the bits join up: where they do not it stops at the edge and pools, and that stone jiggles; a stone that takes it in but leads nowhere fills and spills over its edge. All three right: the water reaches the bud, it drinks and opens. Solved by watching the water, in at most six taps from the start.
 - **The last room's wall** (2026-12-24): behind the nest the old drawing of the islands, with the red way to the mountain (`mural.js`; `docs/plan/story.md`, "The drawing in the cave").
+- In every room the floor ends a step short of the tall left wall's far end: it is seen slantwise there and close to it she looks to stand in the rock. The egg counts as taken only when she has reached the nest.
 - A save from after the egg finds all three solved, as before (`openAll`). The coins are still `hol0` to `hol2`.
 - Tests: `t-paper-play.mjs` `ONLY=egg` (real drags on the sheet, keys and taps on the ball, taps on the stones), `t-paper-holways.mjs`.
 
@@ -130,14 +155,19 @@ The cave's puzzles were too easy. The first is a real puzzle on a pedestal, seen
 
 ## 2026-12-22, evening: the second play-through
 
-- **Berry footsteps** last three times as long. **The hiding bushes** are young firs in the pines' own paper.
+- **Berry footsteps** last three times as long.
 - **The cave's way out** is in the left wall of the first room, seen through its opening. No arrows anywhere.
 - **The cave's camera** turns softly (`soft: true` on a shot, paper.js).
 - **Caterpillars**; since 2026-12-23 one bug to a clearing, each with its own trick (`bosbugs.js`).
 - **Picnic:** the girls sit further apart, eating is slower, the animals walk round the cloth.
 - **Potion:** flat paper drops, a slower pour at the hat; the bottle goes round the pumpkin in an arc.
 
-**2026-12-23, hide and seek:** the beech's clearing has five hiding bushes (leafy shrubs, `crossing.js`): the two at the back and three more round its edge (`FAR` in `set-bos.js`), south-east, south-west and west.
+**Berry plants** (`crossing.js`; places in `set-bos.js`, `PLANTS`): each plant is a stalk of nine berries of one colour, make-believe and never eaten; a tap drops one, stepping on it colours her steps, and it grows back. Those by the beech roll their berries south, not against its roots. There are no bushes. Test: `tests/t-paper-berries.mjs`.
+
+**Hide and seek** (`crossing.js`): a tap on the beech and her sister comes running; she counts at the trunk, seen whole, with every number from 1 to 10 fully in the picture over her head and slow enough to count along; her sister runs off towards the place she has in mind, so the side she leaves by is the first clue. It is easy on purpose, a four-year-old has to win it. Ten places of seven kinds: in the left or the right half of the beech's wide leaf heap, up in its crown, behind one of three pines, in the fallen log (not by night while the owl uses it), behind the hollow stump, behind the big fern, and behind the signpost's thin post, which hides next to nothing of her (the joke). Never the same kind twice running. While the girl seeks, the camera stands back with the whole clearing and every place in one picture. The first sign comes at once, then one of about two seconds every few seconds: a tuft of hair out of the trembling heap, feet under the crown and a falling leaf, she leans out beside the pine, her shoes out of the log, her eyes over the stump or the fern. After sixteen seconds she stays half out. A wrong place answers with leaves, a bird, a beetle or paper petals, and then she shows herself again. Walking through her heap finds her too; a heap that was kicked flat fills up again while they count. Test: `tests/t-paper-hide.mjs` (`AT=<places>`, `SWAP=1`).
+
+**The large clearing's land** (2026-12-24): the shore is pushed 5 steps west and 3 north (`bosPush` in `lands.js`); the clearing, the witch's garden, the boars and the owl's nest moved out with everything in them (`SHIFT`, `SIZE` in `set-bos.js`). The south shore, bridge, jetty and everything east of the cave stay. The old drawing in the cave shows the new shore (`mural.js`). The fallen trunk in the fawn's glade is close to the way to the clearing: keep that way south of it, or the animals cannot get to the concert. The owl's night places (`OWL_HIDES`): a pine by the way from the glade, a log at the clearing's south edge, a pine where the way west leaves it, a fern before the witch's garden.
+
 ## The owl: hide and seek by night
 
 The owl's feather is won by hide and seek at night. She flies off just out of the picture and hides so that only part of
@@ -147,10 +177,10 @@ her shows; a tap, and she is off again, about four times, each time to a new pla
 - **At night** the girl has her lantern and the owl calls from her ledge. A tap on her: found! She pops up, wings out, and
   hoots; the girl hoots back; she flies off in a long arc, a trail of pale stars behind her, and lands out of the
   picture. The camera does not follow her any more (the glide showed where she went).
-- **Four hiding places**, each with something of the forest's own to hide behind (new props, cut like the rest): a mossy
-  stone behind the picnic (ear tufts and eyes over its top), an old broken stump below the cave (half of her round its
-  side), a fallen log west of the beech's ring (head over it), a fern clump towards the hedgehog's nook (ears and eyes
-  over the fronds). She sits behind it as seen from wherever the camera is, so the right part shows from any side.
+- **Four hiding places**, each with something of the forest's own to hide behind (new props, cut like the rest): up
+  in a pine behind the way east, a fallen log at the clearing's back rim (head over it), up in a pine left of the beech, a
+  fern clump by the way west to the witch (ears and eyes over the fronds). None by the lane of sleeping pines: its camera
+  looks along the way, so the next place would be in the picture. She sits behind it as seen from wherever the camera is, so the right part shows from any side.
 - **Slightly out of the picture**: every hop goes sideways (east, then west three times), since the camera sees far to
   the north and a place north of her stayed in the picture. Each place was picked by measuring, at 750 × 313 from where
   the girl stands when she finds her, which spots land just past the edge: the landings are 50 to 175 px out. A first try
@@ -194,3 +224,11 @@ during the game: only when the owl is at her last place, on the branch of their 
   cleared when a figure's material goes back to the pool; `renderer.localClippingEnabled` in paper.js).
 - Checked: `t-paper-owlfind.mjs` (all ok: no owlets before, a shot of every hiding place hidden and peeking at 750 × 313,
   the nest empty, the owlets after the tap, the feather). Not checked: the sounds by ear, the day nest after the feather.
+
+## Sound effects
+
+The owl gives a low double hoot. The wild boar has its own grunt during the tree joke.
+
+The squirrel chatters and the acorns tap as they land. The fawn calls before leaping and lands on leaves. The woodpecker drums once per sequence and pops free. The fox, mouse, owlets, hedgehog, beetles and rubbing boar have separate cues.
+
+The cave puzzle pieces click against stone. In the log cabin the paint pots clink and the colouring page rustles.

@@ -58,6 +58,7 @@ export const WEAR = {
     'onesie',
     'verband',
     'kerstpak',
+    'piraat',
     'jurkstip',
     'jurkbloem',
     'jurkster',
@@ -69,7 +70,22 @@ export const WEAR = {
 };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
  *  'hold' and 'up' walk too when f is a walk drawing, so she can carry something along */
-export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide', 'swim', 'scratch', 'hink'];
+export const POSES = [
+  'stand',
+  'walk',
+  'sit',
+  'hold',
+  'up',
+  'ride',
+  'floss',
+  'hide',
+  'swim',
+  'scratch',
+  'hink',
+  'roei',
+  'koud',
+  'sup'
+];
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
  *  Both arms straight and side by side swing to one side, the hips to the other; the arm that crosses her belly is in
  *  front of her, the one out on its own side behind her, and on the next swing they change over */
@@ -117,7 +133,8 @@ function dollOf(who, look = LOOKS[who] || {}) {
     boy: look.body === 'jongen',
     bril: !!look.bril
   };
-  const h = HAIRS[look.hair];
+  // (`verf`: the colour of the sweet she ate, for as long as it lasts: sweetmood.js)
+  const h = look.verf || HAIRS[look.hair];
   if (h) [o.hair, o.hair2] = h;
   const s = SKINS[look.skin];
   if (s) [o.skin, o.skin2, o.cheek, o.mouth] = s;
@@ -134,6 +151,7 @@ export const dollLook = (who, wear) => {
 
 const DRESS = {
   kerstpak: ['#D63343', '#FFF9ED'],
+  piraat: ['#35456B', '#EBC35E'],
   jurkgeel: ['#F7D04A', '#DDA92A'],
   jurkblauw: ['#7CC4EE', '#4E9CD4'],
   jurkstip: ['#E8505B', '#C23A48'],
@@ -392,10 +410,34 @@ export const GRAAF = [
   [0.08, 0, 118, 158, 1.5, 0.6],
   [0.02, 0, 110, 150, 1.12, 0.3]
 ];
+/** Standing up on the paddle board (supboard.js), Anna's measures. Every drawing: [bend, dip, how far the hand at the top of the
+ *  paddle is before her middle, and under her shoulders, the paddle's angle from straight down, how far down it the other hand
+ *  is, how it goes: 'in' the water, 'over' it on its way forward, or 'flat' before her].
+ *  0..5 the pull, 6..9 forward again, 10 standing still, 11 and 12 out of balance, the paddle as a tightrope walker's pole */
+export const SUPS = [
+  [0.2, 3, 43, -4, 0.62, 31, 'in'],
+  [0.25, 6, 43, 0, 0.5, 31, 'in'],
+  [0.23, 7, 40, 2, 0.26, 31, 'in'],
+  [0.17, 5, 36, 1, 0.02, 31, 'in'],
+  [0.1, 3, 31, -1, -0.24, 31, 'in'],
+  [0.04, 1, 27, -3, -0.46, 31, 'in'],
+  [0, 0, 25, -5, -0.52, 30, 'over'],
+  [0.02, 0, 28, -6, -0.26, 30, 'over'],
+  [0.08, 0, 34, -6, 0.1, 30, 'over'],
+  [0.15, 1, 40, -6, 0.42, 30, 'over'],
+  [0.02, 0, 27, -3, 0.1, 31, 'in'],
+  [-0.1, 0, -24, 4, 1.3, 58, 'flat'],
+  [0.17, 5, -14, 14, 1.86, 58, 'flat']
+];
+export const SUP_STROKE = 10,
+  SUP_REST = 10,
+  SUP_TIP = [11, 12];
 /** Picking something up (Oscar, 2026-12-23: "the animation for picking up a flower could be refined, feels a bit
  *  jumpy/jittery"): her arms went from her sides to out before her in one drawing. PLUK drawings lie in between: she bows a
  *  little and reaches down in front of her (at PLUKLOW of the way her hands are at their lowest), then comes up with it into
  *  the pose 'hold'. Which drawing when: paper.js stepArms */
+/** one stroke of rowing with empty hands, the pose 'roei' */
+export const ROEI = 8;
 export const PLUK = 11;
 export const PLUKLOW = 0.35;
 const plukAt = f => {
@@ -404,10 +446,29 @@ const plukAt = f => {
     ease = q => q * q * (3 - 2 * q);
   return [ease(Math.min(1, k / PLUKLOW)), ease(Math.max(0, (k - PLUKLOW) / (1 - PLUKLOW)))];
 };
+/** heaping sand on somebody (beach2.js, sunbather), on her knees: 'zand0' both hands down in the sand, 'zand1' up with a load,
+ *  'zand2' thrown; 'kietel0', 'kietel1' tickling ten toes. How far she bends, and where her near and her far hand are: ahead
+ *  of her middle, and up from the ground */
+const SANDY = {
+  zand0: [0.4, [54, 10], [42, 8]],
+  zand1: [0.22, [50, 62], [44, 58]],
+  zand2: [-0.04, [66, 122], [56, 130]],
+  kietel0: [0.42, [66, 44], [58, 30]],
+  kietel1: [0.42, [60, 28], [66, 46]]
+};
 /** the hug's drawings: how far she bends, how far she goes down on her knees, how far round her arm goes */
 const HUGS = { hugA: [0.1, 8, 0], hug1: [0.3, 8, 1.12], hug2: [0.36, 9, 1.2] };
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
+/** how many drawings she lies back in ('lig'), and how many her blanket comes up in ('bedL0' .. 'bedL19', then 'bedL') */
+export const LIG = 20,
+  QUILTS = 20;
+// swimming seen from the side, how far her head is turned back up from her body, which lies along the water
+const HEAD_UP = 0.8;
+const clamp01 = v => Math.max(0, Math.min(1, v));
 function rig(o, view, pose, f) {
+  // ('duik': lying along under water, both arms ahead as in 'up')
+  const diving = pose === 'duik';
+  if (diving) pose = 'up';
   const s =
       f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
     sh = o.neck + 12,
@@ -431,7 +492,7 @@ function rig(o, view, pose, f) {
       handN: [cx + 20 + s * 9, sh + A],
       handF: [cx - 19 - s * 9, sh + A]
     };
-    if (pose === 'sit') {
+    if (pose === 'sit' || pose === 'roei') {
       r.toe = 1;
       r.hipN = [cx + 6, o.hem - 8];
       r.hipF = [cx - 2, o.hem - 12];
@@ -439,6 +500,34 @@ function rig(o, view, pose, f) {
       r.footF = [cx + 20 + L, o.hem - 10];
       r.handN = [cx + 27, sh + A * 0.86];
       r.handF = [cx - 8, sh + A * 0.9];
+    }
+    // sitting up in bed, 'lig0', and lying back, 'lig1' .. 'lig20' (set-huis.js): her card leans back, and on it her legs turn the other way about
+    // her hips, from straight out before her to straight down, so on the bed they stay where they lie.
+    // They come out from under her dress in every one of them (no `toe`: that lays them on top of it, and halfway they
+    // came through to the front)
+    const lig = /^lig(\d+)$/.exec(pose);
+    if (lig) {
+      const u = +lig[1] / LIG,
+        a = (u * Math.PI) / 2,
+        l = L + 22 * (1 - u),
+        leg = ([x, y], n) => [x + l * Math.cos(a) - n * Math.sin(a), y + l * Math.sin(a) + n * Math.cos(a)],
+        to = (p, q) => p + (q - p) * u;
+      r.turn = a;
+      r.hipN = [cx + 6, o.hem - 8];
+      r.hipF = [cx - 2, o.hem - 12];
+      r.footN = leg(r.hipN, 3);
+      r.footF = leg(r.hipF, 2);
+      r.handN = [cx + to(27, 20), sh + A * to(0.86, 1)];
+      r.handF = [cx - to(8, 19), sh + A * to(0.9, 1)];
+    }
+    // rowing with nothing in her hands (boat.js): sitting, her two fists out before her, going round as if they held an
+    // oar. ROEI drawings make one stroke
+    if (pose === 'roei') {
+      const a = (f / ROEI) * TAU,
+        c = Math.cos(a) * 0.4,
+        up = Math.sin(a) * 0.24;
+      r.handN = [cx + 13 + A * (0.6 + c), sh + A * (0.42 - up)];
+      r.handF = [cx + 8 + A * (0.68 + c), sh + A * (0.5 - up)];
     }
     // down a slide: sitting, both arms in the air
     if (pose === 'whee') {
@@ -484,6 +573,29 @@ function rig(o, view, pose, f) {
       r.at = { near, far };
       r.hipN = to(r.hipN);
       r.hipF = to(r.hipF);
+    }
+    // paddling the board: both hands on one straight line, the paddle's (supboard.js lays it through them)
+    if (pose === 'sup') {
+      const [bend, dip, u, v, a, grip] = SUPS[f],
+        k = A / KID.anna.arm,
+        far = [cx + u * (1 + (k - 1) * 0.6), sh + v * k],
+        near = [far[0] + grip * k * Math.sin(a), far[1] + grip * k * Math.cos(a)],
+        px = cx,
+        py = o.hem - 14,
+        c = Math.cos(bend),
+        n = Math.sin(bend),
+        to = ([x, y]) => [px + (x - px) * c - (y - py) * n, py + dip + (x - px) * n + (y - py) * c],
+        back = ([x, y]) => [px + (x - px) * c + (y - dip - py) * n, py - (x - px) * n + (y - dip - py) * c];
+      r.hinge = { px, py, bend, dip, to };
+      r.handN = back(near);
+      r.handF = back(far);
+      r.at = { near, far };
+      // (her feet a little apart, one before the other)
+      r.footN = [cx + 13, o.foot - 2];
+      r.footF = [cx - 14, o.foot - 2];
+      r.hipN = to(r.hipN);
+      r.hipF = to(r.hipF);
+      r.bent = true;
     }
     // riding (Oscar: "thats not how you sit on a horse/unicorn ... her legs need to go down a bit"): astride, the near leg hanging
     // down the unicorn's side over her dress, the far one hidden on the other side, her hands forward on the mane
@@ -539,6 +651,83 @@ function rig(o, view, pose, f) {
       r.hipF = to(r.hipF);
     }
     // a robot with a bucket over his head (sandkids.js): both arms stiff and far out, to show past the bucket's wide rim
+    // on her back in the hammock (hammock.js lays the card down): her legs together, her hands on her belly
+    if (pose === 'lig' && view === 'side') {
+      r.hipN = [cx + 3, thigh];
+      r.hipF = [cx - 5, thigh];
+      r.footN = [cx + 5, o.foot - 2];
+      r.footF = [cx - 4, o.foot - 2];
+      r.handN = [cx + 23, sh + A * 0.72];
+      r.handF = [cx + 12, sh + A * 0.86];
+    }
+    // at the tumble bar (tumblebar.js, which turns her card about `R.bar`, where the bar is on her card):
+    //   rekT0..3  hanging before it with bent arms, pulled up in steps until it is at her hips
+    //   rekS0..2  leaning on it with straight arms, her legs a little back, down, a little forward
+    //   rekF0..6  the same with her legs folded up towards her, further each time: rolling round it
+    //   rekZ      sitting on it
+    //   rekK0..2  hanging by her knees: her shins folded over it, her arms and hair falling past her head
+    const rek = /^rek([TSFZK])(\d?)$/.exec(pose);
+    if (rek) {
+      const kind = rek[1],
+        n = +rek[2] || 0,
+        /** her two legs straight, turned forward from hanging down by `a` */
+        legs = (a, apart = 0) => {
+          const l = L + 22 * clamp01(Math.abs(a) / 1.2),
+            hip = clamp01(a / 1.2),
+            to = ([x, y], b) => [x + l * Math.sin(b), y + l * Math.cos(b)];
+          r.turn = Math.PI / 2 - a;
+          r.hipN = [cx + 6, thigh + 2 * hip];
+          r.hipF = [cx - 3 + 2 * hip, thigh - 2 * hip];
+          r.footN = to(r.hipN, a - apart);
+          r.footF = to(r.hipF, a + apart);
+          r.over = a > 1;
+        };
+      let bar = [cx + 17, o.hem - 20];
+      if (kind === 'T') {
+        const u = n / 3;
+        bar = [cx + 34 - 17 * u, sh + 6 + (o.hem - 26 - sh) * u];
+        legs([-0.35, 0.3, -0.2, 0.1][n], 0.12);
+        r.elbowN = [cx + 14 + 6 * (1 - u) - 14 * u, sh + A * 0.75 * (1 - u * 0.4)];
+        r.handN = bar;
+        r.handF = [bar[0] + 4, bar[1] - 1];
+      }
+      if (kind === 'S' || kind === 'F') {
+        legs(kind === 'F' ? n * 0.3 : [-0.3, 0, 0.3][n], kind === 'S' ? 0.1 : 0.04);
+        r.handN = [bar[0] + 1, bar[1]];
+        r.handF = [bar[0] + 4, bar[1] - 2];
+        r.hairUp = kind === 'F' ? Math.min(1, n * 0.2) : 0;
+      }
+      if (kind === 'Z') {
+        bar = [cx + 14, o.hem + 3];
+        r.over = true;
+        r.hipN = [cx + 6, o.hem - 7];
+        r.hipF = [cx - 1, o.hem - 11];
+        r.kneeN = [cx + 38, o.hem - 7];
+        r.kneeF = [cx + 32, o.hem - 11];
+        r.footN = [cx + 40, o.hem + L * 0.7];
+        r.footF = [cx + 33, o.hem + L * 0.62];
+        r.handN = [cx + 17, o.hem - 8];
+        r.handF = [cx - 4, o.hem - 8];
+      }
+      if (kind === 'K') {
+        const knee = Math.min(o.foot - 4, o.hem + 22),
+          w = (n - 1) * 7;
+        bar = [cx - 7, knee - 9];
+        r.over = true;
+        r.hipN = [cx + 5, thigh];
+        r.hipF = [cx - 1, thigh];
+        r.kneeN = [cx + 5, knee];
+        r.kneeF = [cx + 1, knee - 2];
+        r.footN = [cx - 31, knee - 16];
+        r.footF = [cx - 36, knee - 11];
+        r.turn = 2.6;
+        r.handN = [cx + 34 + A * 0.85 + w, sh - 26 - A * 0.9 + Math.abs(w) * 0.5];
+        r.handF = [cx - 34 - A * 0.85 + w, sh - 24 - A * 0.8];
+        r.hairUp = 1;
+      }
+      r.bar = bar;
+      r.bent = true; // (what she carries in her hand is put away)
+    }
     if (pose === 'stijf') {
       r.handN = [cx + 82, sh + 13];
       r.handF = [cx + 76, sh + 5];
@@ -575,6 +764,31 @@ function rig(o, view, pose, f) {
       }
       r.at = { near: to(r.handN), far: to(r.handN) };
     }
+    if (SANDY[pose]) {
+      const [bend, near, far] = SANDY[pose],
+        px = cx - 4,
+        py = o.hem - 14,
+        down = 8 + (L - 28) * 0.95,
+        c = Math.cos(bend),
+        n = Math.sin(bend),
+        to = ([u, v]) => [px + (u - px) * c - (v - py) * n, py + down + (u - px) * n + (v - py) * c],
+        // (where her hand is to be, brought back to before she bent over)
+        from = ([ahead, up]) => {
+          const a = cx + ahead - px,
+            b = o.foot - up - py - down;
+          return [px + a * c + b * n, py - a * n + b * c];
+        },
+        floor = o.foot - 1;
+      r.kneel = true;
+      r.hinge = { px, py, bend, dip: down, to };
+      r.hipN = [cx + 12, floor];
+      r.footN = [cx - 24, floor + 1];
+      r.hipF = [cx + 20, floor - 2];
+      r.footF = [cx - 14, floor - 2];
+      r.handN = from(near);
+      r.handF = from(far);
+      r.at = { near: to(r.handN), far: to(r.handF) };
+    }
     // waiting for her turn: her two hands together before her tummy
     if (pose === 'wacht') {
       r.handN = [cx + 19, sh + A * 0.74];
@@ -596,6 +810,37 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 1.15, sh - A * 0.5];
       r.bent = true;
     }
+    // jumping bales of straw (strawjump.js). 'bok' the leapfrog: her legs out before her, one each side, her hands down on the top bale;
+    // 'sprong' the hop: one leg far ahead, the other behind, her arms up; 'duw' both hands flat against the pile;
+    // 'trap0' to 'trap3' her legs kicking, on her tummy up on the pile or head first in the hay
+    if (pose === 'bok') {
+      r.over = true;
+      r.hipN = [cx + 6, o.hem - 8];
+      r.hipF = [cx - 2, o.hem - 12];
+      r.footN = [cx + 22 + L, o.hem + 14];
+      r.footF = [cx + 28 + L, o.hem - 6];
+      r.handN = [cx + 20, sh + A * 1.05];
+      r.handF = [cx + 12, sh + A * 1.05];
+    }
+    if (pose === 'sprong') {
+      r.footN = [cx + 14 + L * 0.9, o.hem + 6];
+      r.footF = [cx - 16 - L * 0.9, o.hem + 4];
+      r.handN = [cx + 13 + A * 0.85, sh - A * 0.55];
+      r.handF = [cx - 12 - A * 0.7, sh - A * 0.35];
+    }
+    if (pose === 'duw') {
+      r.footN = [cx + 12, o.foot - 2];
+      r.footF = [cx - 24, o.foot - 3];
+      r.handN = [cx + 13 + A * 1.05, sh + A * 0.05];
+      r.handF = [cx + 8 + A * 1.05, sh - A * 0.1];
+    }
+    if (/^trap\d$/.test(pose)) {
+      const k = [-1, -0.36, 0.36, 1][+pose[4]];
+      r.handN = [cx + 13 + A * 0.75, sh - A * 0.8];
+      r.handF = [cx + 4 + A * 0.75, sh - A * 0.75];
+      r.footN = [cx + 8 + k * 17, o.foot - 4];
+      r.footF = [cx - 8 - k * 17, o.foot - 4];
+    }
     if (pose === 'up') {
       r.handN = [cx + 13 + A * 0.9, sh - A * 0.7];
       r.handF = [cx + 4 + A * 0.9, sh - A * 0.6];
@@ -605,10 +850,20 @@ function rig(o, view, pose, f) {
       const a = (f / WALK) * TAU,
         k = Math.sin(a * 2) * 9,
         L2 = A * 1.08;
-      r.handN = [cx + 8 + Math.sin(a) * L2, sh - Math.cos(a) * L2];
-      r.handF = [cx - 4 - Math.sin(a) * L2, sh + Math.cos(a) * L2];
-      r.footN = [cx + 6 + k, o.foot + 2];
-      r.footF = [cx - 6 - k, o.foot + 2];
+      r.shN = [cx + 3, sh];
+      r.shF = [cx - 5, sh];
+      r.handN = [cx + 3 + Math.sin(a) * L2, sh - Math.cos(a) * L2];
+      r.handF = [cx - 5 - Math.sin(a) * L2, sh + Math.cos(a) * L2];
+      r.footN = [cx + 6 + k, o.foot - 2];
+      r.footF = [cx - 6 - k, o.foot - 2];
+    }
+    // (lying along the water or diving through it, her head is up, looking where she goes: turned back about her neck)
+    if (pose === 'swim' || diving) {
+      const px = cx + 2,
+        py = o.neck - 6,
+        c = Math.cos(HEAD_UP),
+        n = Math.sin(HEAD_UP);
+      r.head = { px, py, to: ([x, y]) => [px + (x - px) * c + (y - py) * n, py - (x - px) * n + (y - py) * c] };
     }
     // the floss seen from the side: the swing goes towards us and away, so what shows is one arm in front of her belly
     // and the other behind her back, changing over
@@ -644,7 +899,7 @@ function rig(o, view, pose, f) {
     handL: [cx - w0 - 9, sh + A - s * 5],
     handR: [cx + w0 + 9, sh + A + s * 5]
   };
-  if (pose === 'sit') {
+  if (pose === 'sit' || pose === 'roei') {
     r.legs = [
       [-9, L * 0.45],
       [9, L * 0.45]
@@ -653,9 +908,21 @@ function rig(o, view, pose, f) {
     r.handL = [cx - w0 - 5, sh + A * 0.9];
     r.handR = [cx + w0 + 5, sh + A * 0.9];
   }
+  // (no oar! her two empty hands held out to us)
+  if (pose === 'roei') {
+    r.handL = [cx - w0 - A * 0.92, sh + A * 0.22];
+    r.handR = [cx + w0 + A * 0.92, sh + A * 0.22];
+  }
   if (pose === 'spade') {
     const sign = view === 'front' ? 1 : -1;
     r[sign > 0 ? 'handR' : 'handL'] = [cx + sign * (w0 + 19), sh + A * 0.86];
+  }
+  // ('koud': cold, her arms crossed tight over her chest, each hand on the other arm)
+  if (pose === 'koud') {
+    r.handL = [cx + w0 - 1, sh + A * 0.42];
+    r.handR = [cx - w0 + 1, sh + A * 0.32];
+    r.armsFront = view === 'front';
+    r.cold = true;
   }
   if (pose === 'hold') {
     r.handL = [cx - 9, sh + A * 0.62];
@@ -681,16 +948,29 @@ function rig(o, view, pose, f) {
     r.handL = [cx - w0 - 2 - A, sh - A * 0.75];
     r.handR = [cx + w0 + 2 + A, sh - A * 0.75];
   }
-  // the floss from the front or the back: both arms straight and side by side, swung out to one side; her hips to the
-  // other (`hip`: her feet stay put). `front` is the arm drawn over her dress: from the front the one crossing her
-  // belly, from the back the one out on its own side (the other is behind her back)
+  // the floss from the front or the back: both arms straight and side by side, swung out past one hip; her hips to the other
+  // side, her feet apart on the ground. `front` is the arm drawn over her dress: from the front the one crossing her belly,
+  // from the back the one out on its own side (the other is behind her back). What keeps it from being stiff: her hips are
+  // ahead of her arms, her shoulders and head go a little against her hips, she sinks into her knees at each side and comes up
+  // in between, and her hair comes after
   if (pose === 'floss') {
     const a = flossSwing(f),
-      t = a * 0.8;
-    r.hip = -a * 9;
-    r.handL = [r.shL[0] + Math.sin(t) * A, sh + Math.cos(t) * A];
-    r.handR = [r.shR[0] + Math.sin(t) * A, sh + Math.cos(t) * A];
+      h = flossSwing(f + 0.6),
+      reach = [A * 1.2, A * 1.06],
+      cross = a > 0 ? 'L' : 'R',
+      t = a * 0.94;
+    for (const q of ['L', 'R']) {
+      const l = reach[q === cross ? 0 : 1];
+      r['hand' + q] = [r['sh' + q][0] + Math.sin(t) * l, sh + Math.cos(t) * l];
+    }
     r.front = a > 0 === (view !== 'back') ? 'L' : 'R';
+    r.k = -flossSwing(f - 1) * 9;
+    r.dance = { hip: -h * 19, shift: h * 5, dip: 1 + 5 * Math.abs(h), tilt: a * 0.1 };
+    r.hip = r.dance.hip;
+    r.legs = [
+      [-15, 0],
+      [15, 0]
+    ];
   }
   // counting at hide and seek, seen from the front: her elbows out, a hand over each eye
   if (pose === 'hide' && view === 'front') r.hide = true;
@@ -701,6 +981,17 @@ function rig(o, view, pose, f) {
   }
   return r;
 }
+/** what is drawn on her head goes with it when it is turned (`head`: swimming, she looks up) */
+function onHead(g, R, draw) {
+  if (!R.head) return draw();
+  g.save();
+  const { px, py, at = [px, py], a = -HEAD_UP } = R.head;
+  g.translate(...at);
+  g.rotate(a);
+  g.translate(-px, -py);
+  draw();
+  g.restore();
+}
 /** points on her card (drawing units, y down): `hand` holds a thread or a toy, `hold` is between her two hands,
  *  `top` is the top of her head, `seat` is where she sits */
 export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
@@ -708,11 +999,13 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
     r = rig(o, view, pose, f),
     top = [r.cx + (view === 'side' ? 4 : 0), o.headY - o.head - 8],
     seat = [r.cx, o.hem + 6];
+  if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar };
   if (pose === 'spade') {
     const hand = view === 'side' ? r.handN : view === 'front' ? r.handR : r.handL;
     return { hand, hold: hand, top, seat };
   }
   if (r.hinge) return { hand: r.at.near, hold: r.at.far, top: r.hinge.to(top), seat };
+  if (r.head) top.splice(0, 2, ...r.head.to(top));
   if (view === 'side' && spadeAngle[pose]) return { hand: r.handN, hold: r.handF, top, seat };
   if (view === 'side')
     return { hand: r.handN, hold: [(r.handN[0] + r.handF[0]) / 2 + 6, (r.handN[1] + r.handF[1]) / 2], top, seat };
@@ -721,9 +1014,59 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
 }
 
 /* ---------- pieces every view shares ---------- */
-const shoe = (g, col, [x, y], rx, toe) => piece(g, col, toe ? E(x + 5, y - 3, 7.5, rx) : E(x + 5, y + 6, rx, 7.5));
+const shoe = (g, col, [x, y], rx, toe, turn = null) => {
+  if (turn === null) return piece(g, col, toe ? E(x + 5, y - 3, 7.5, rx) : E(x + 5, y + 6, rx, 7.5));
+  // (lying back: turned about her ankle with her leg)
+  g.save();
+  g.translate(x, y);
+  g.rotate(turn);
+  g.translate(-x, -y);
+  piece(g, col, E(x + 5, y - 3, 7.5, rx));
+  g.restore();
+};
 /** the dress, a little A, with a band at the hem; a bought dress is another colour, the rainbow one is six strips */
-function dress(g, o, cx, wear) {
+function dress(g, o, cx, wear, back = false) {
+  cloth(g, o, cx, wear);
+  if (wear.dress === 'piraat' && !back) pirateCoat(g, o, cx);
+}
+/** the pirate's coat stands open over a striped shirt, with a belt and a gold buckle (over a dress and over a boy's shirt) */
+function pirateCoat(g, o, cx) {
+  const y = waistOf(o),
+    x0 = o.neck - 1,
+    open = P([
+      [cx - 9, x0],
+      [cx + 9, x0],
+      [cx + 12, y],
+      [cx - 12, y]
+    ]);
+  piece(g, '#FFF9ED', open, 0.3);
+  if (g.colour) {
+    g.save();
+    g.beginPath();
+    open(g);
+    g.clip();
+    for (let q = x0 + 9; q < y; q += 10) ink(g, '#D63343', C(cx - 20, q, cx + 20, q, 2.4));
+    g.restore();
+  }
+  piece(g, '#6E4126', C(cx - 19, y, cx + 19, y, 4.5), 0.5);
+  piece(g, GOLD, C(cx - 3, y, cx + 3, y, 6.5), 0.4);
+}
+/** the pirate's wooden leg, instead of the leg from `a` (the hip) to `b` (the foot): her knee in a cuff, a peg below it */
+function pegLeg(g, o, a, b, skin, far = false) {
+  const n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+    len = Math.min(n * 0.6, 24),
+    at = d => [b[0] + ((a[0] - b[0]) * d) / n, b[1] + ((a[1] - b[1]) * d) / n],
+    end = at(-6);
+  piece(g, skin, C(...a, ...at(len), 8));
+  piece(g, far ? '#8D6A48' : '#B57E50', C(...at(len), ...end, 7, 4));
+  piece(g, far ? '#5A3D2A' : '#6E4126', C(...at(len + 2), ...at(len - 3), 9.5), 0.4);
+}
+/** the pirate's eyepatch over the eye at (x, y), its band up under the hat on both sides */
+function patch(g, x, y, from, to) {
+  line(g, '#2E3350', 2.6, [from, [x, y - 4], to]);
+  piece(g, '#2E3350', E(x, y, 9, 9.5), 0.5);
+}
+function cloth(g, o, cx, wear) {
   if (o.boy && !ones(wear)) {
     shirt(g, o, cx, wear);
     return;
@@ -939,6 +1282,19 @@ function chinArm(g, sk, sk2, sh, el, hand) {
   piece(g, sk, U(C(...sh, ...el, 6.5, 7), C(...el, ...hand, 7, 6.5)));
   piece(g, sk2, E(hand[0], hand[1], 8.5, 7.5));
   piece(g, sk, E(hand[0], hand[1] - 0.5, 7, 6), 0.4);
+}
+/** chocolate all round her mouth, below her eyes (`wear.baard`): she ate a sweet with chocolate on it */
+export function chocBeard(g, x, y, w) {
+  ink(
+    g,
+    '#8f5a43',
+    U(
+      E(x, y, w, 7.5),
+      E(x - w * 0.5, y + 5, w * 0.36, 6),
+      E(x + w * 0.05, y + 7, w * 0.32, 6),
+      E(x + w * 0.55, y + 4, w * 0.34, 6)
+    )
+  );
 }
 function smile(g, x, y, a0, a1, col = '#8a3d4c') {
   if (g.colour) {
@@ -1214,6 +1570,48 @@ function headwear(g, kind, hx, hy, r, side) {
       ])
     );
   }
+  if (kind === 'piraathoed') {
+    // the pirate's hat (part of the outfit out of the chest on the palm island): tall, dark blue, its brim turned up to two
+    // points with a gold edge, a skull with a pink bow, and a red feather
+    const b = hy - r * 0.56,
+      w = r + 13,
+      top = Math.min(56, b - 9),
+      rim = [
+        [hx - w, b - 12],
+        [hx - w * 0.62, b - top * 0.56],
+        [hx - w * 0.26, b - top * 0.92],
+        [hx, b - top],
+        [hx + w * 0.26, b - top * 0.92],
+        [hx + w * 0.62, b - top * 0.56],
+        [hx + w, b - 12],
+        [hx + w * 0.55, b + 3],
+        [hx, b - 3],
+        [hx - w * 0.55, b + 3]
+      ];
+    piece(
+      g,
+      '#D63343',
+      S([
+        [hx - w * 0.45, b - 20],
+        [hx - w * 0.78, b - top * 0.72],
+        [hx - w * 0.62, b - top * 1.02],
+        [hx - w * 0.3, b - top * 0.8]
+      ]),
+      0.7
+    );
+    piece(g, GOLD, S(rim), 0.9);
+    piece(
+      g,
+      '#35456B',
+      S(rim.map(([x, y]) => [hx + (x - hx) * 0.89, b - top * 0.4 + (y - b + top * 0.4) * 0.84])),
+      0.4
+    );
+    const sx = hx + (side ? 6 : 0),
+      sy = b - top * 0.46;
+    piece(g, '#FFFDF7', U(E(sx, sy, 10, 9), E(sx, sy + 8.5, 6, 4.5)), 0.4);
+    ink(g, '#35456B', U(E(sx - 3.8, sy + 1, 2.5, 3), E(sx + 3.8, sy + 1, 2.5, 3)));
+    piece(g, '#F58DB9', U(E(sx - 6, sy - 10, 6, 4, 0.4), E(sx + 6, sy - 10, 6, 4, -0.4)), 0.4);
+  }
   if (kind === 'feesthoed') {
     // a party hat: a blue cone with pink bands and a gold bobble
     const b = hy - r * 0.7,
@@ -1347,7 +1745,7 @@ function headwear(g, kind, hx, hy, r, side) {
 
 /** a thing to wear on its own, for the shop's rack: drawn in the middle of a 120 x 120 canvas */
 export function drawWearIcon(g, id) {
-  if (id === 'verband' || id === 'kerstpak') {
+  if (id === 'verband' || id === 'kerstpak' || id === 'piraat') {
     g.save();
     g.translate(5, -17);
     g.scale(0.55, 0.55);
@@ -1594,6 +1992,17 @@ function glasses(g, pts, rx, ry, arms) {
   g.restore();
 }
 /* seen from the side (facing right): what hangs behind her body; the hair at the back of her head; the hair on top */
+/** her loose hair when she is upside down (`R.hairUp`, 0 to 1): turned about where it is tied, so that it falls past the
+ *  top of her head */
+function falling(g, R, o, draw, at = [R.cx - o.head * 0.55, o.headY - o.head * 0.62]) {
+  if (!R.hairUp) return draw();
+  g.save();
+  g.translate(...at);
+  g.rotate(R.hairUp * 1.5);
+  g.translate(-at[0], -at[1]);
+  draw();
+  g.restore();
+}
 function hairSideBehind(g, o, R) {
   const { cx } = R,
     hy = o.headY,
@@ -1728,7 +2137,7 @@ function hairSideTop(g, o, R) {
   if (o.style === 'twee') {
     const bx = cx - r + 4,
       by = hy + 4;
-    bunch(g, o, bx, by, -1, o.pony * 0.7 + 10, k);
+    falling(g, R, o, () => bunch(g, o, bx, by, -1, o.pony * 0.7 + 10, k), [bx, by]);
     tie(g, o, bx - 2, by - 3, 0.5);
     return;
   }
@@ -1956,58 +2365,26 @@ function hairBack(g, o, R) {
 
 /* ---------- the three views ---------- */
 // The hospital roll follows the same joints as her clothes, even on horseback.
-function bandages(g, o, R, wear, eyes, side, back) {
-  const { cx, sh } = R,
-    x = cx + (side ? 4 : 0),
-    y = o.headY;
-  const wrap = (shape, pitch, shade = false) => {
-    piece(g, shade ? '#d2dbe3' : '#fffaf0', shape);
-    if (!g.colour) return;
-    g.save();
-    g.beginPath();
-    shape(g);
-    g.clip();
-    for (let h = 12; h < 300; h += pitch) {
-      const skew = ((h / pitch) % 2 < 1 ? 1 : -1) * 0.13;
-      line(g, shade ? '#98a9ba' : '#bdcbd6', 2, [
-        [0, h - 100 * skew],
-        [200, h + 100 * skew]
-      ]);
-    }
-    g.restore();
-  };
-  const wg = WINGS[wear.back];
-  if (wg && !back) {
-    wing(g, cx - 10, sh, -1, 1, false, wg);
-    if (!side) wing(g, cx + 10, sh, 1, 1, false, wg);
+/** a shape wound in bandage */
+function wrapped(g, shape, pitch, shade = false) {
+  piece(g, shade ? '#d2dbe3' : '#fffaf0', shape);
+  if (!g.colour) return;
+  g.save();
+  g.beginPath();
+  shape(g);
+  g.clip();
+  for (let h = 12; h < 300; h += pitch) {
+    const skew = ((h / pitch) % 2 < 1 ? 1 : -1) * 0.13;
+    line(g, shade ? '#98a9ba' : '#bdcbd6', 2, [
+      [0, h - 100 * skew],
+      [200, h + 100 * skew]
+    ]);
   }
-  const legs = () => {
-    if (side) {
-      for (const k of ['F', 'N']) {
-        const [fx, fy] = R['foot' + k];
-        wrap(U(C(...R['hip' + k], fx, fy, 9), E(fx + 5, fy + (R.toe ? -2 : 5), 13, 8)), 8, k === 'F');
-      }
-    } else
-      for (const [dx, lift] of R.legs) {
-        const fy = o.foot - lift;
-        wrap(U(C(cx + dx, R.thigh, cx + dx, fy, 9), E(cx + dx, fy + 4, 11, 8)), 8);
-      }
-  };
-  const arm = (k, far) => wrap(C(...R['sh' + k], ...R['hand' + k], 8, 9), 8, far);
-  if (!R.toe && !R.over) legs();
-  arm(side ? 'F' : 'L', side);
-  wrap(C(cx, sh, cx, o.hem - 16, 20, 23), 12);
-  if (R.toe || R.over) legs();
-  if (wear.neck === 'sjaal') scarf(g, cx, sh + 2, 13, back ? 0 : 8);
-  else if (wear.neck && !back)
-    beads(
-      g,
-      [-12, -6, 0, 6, 12].map(d => [cx + d, sh + 4 - Math.abs(d) * 0.4])
-    );
-  held(g, wear.hand, ...(side ? R.handN : back ? R.handL : R.handR));
-  arm(side ? 'N' : 'R', false);
-  if (back && wg) for (const s of [-1, 1]) wing(g, cx + s * 6, sh, s, 1, false, wg);
-  wrap(E(x, y, o.head + 6, o.head + 4), 13);
+  g.restore();
+}
+/** her head in bandage, its middle at (x, y) */
+function wrappedHead(g, o, x, y, wear, eyes, side, back) {
+  wrapped(g, E(x, y, o.head + 6, o.head + 4), 13);
   if (!back) {
     const mid = x + (side ? 13 : 0),
       gap = side ? 10 : 14;
@@ -2036,11 +2413,55 @@ function bandages(g, o, R, wear, eyes, side, back) {
   }
   if (wear.head) headwear(g, wear.head, x, y, o.head + 4, side);
 }
+function bandages(g, o, R, wear, eyes, side, back) {
+  const { cx, sh } = R,
+    x = cx + (side ? 4 : 0),
+    y = o.headY;
+  const wrap = (shape, pitch, shade) => wrapped(g, shape, pitch, shade);
+  const wg = WINGS[wear.back];
+  if (wg && !back) {
+    wing(g, cx - 10, sh, -1, 1, false, wg);
+    if (!side) wing(g, cx + 10, sh, 1, 1, false, wg);
+  }
+  const legs = () => {
+    if (side) {
+      for (const k of ['F', 'N']) {
+        const [fx, fy] = R['foot' + k];
+        wrap(U(C(...R['hip' + k], fx, fy, 9), E(fx + 5, fy + (R.toe ? -2 : 5), 13, 8)), 8, k === 'F');
+      }
+    } else
+      for (const [dx, lift] of R.legs) {
+        const fy = o.foot - lift;
+        wrap(U(C(cx + dx, R.thigh, cx + dx, fy, 9), E(cx + dx, fy + 4, 11, 8)), 8);
+      }
+  };
+  const arm = (k, far) => wrap(C(...R['sh' + k], ...R['hand' + k], 8, 9), 8, far);
+  if (R.dance) legsApart(g, o, R, wear, back);
+  else if (!R.toe && !R.over) legs();
+  // (dancing, the arm behind her is behind her: the other one comes over her belly)
+  const front = R.front || (side ? 'N' : 'R');
+  arm(side ? 'F' : front === 'R' ? 'L' : 'R', side);
+  wrap(C(cx, sh, cx + (R.hip || 0), o.hem - 16, 20, 23), 12);
+  if (R.toe || R.over) legs();
+  if (wear.neck === 'sjaal') scarf(g, cx, sh + 2, 13, back ? 0 : 8);
+  else if (wear.neck && !back)
+    beads(
+      g,
+      [-12, -6, 0, 6, 12].map(d => [cx + d, sh + 4 - Math.abs(d) * 0.4])
+    );
+  held(g, wear.hand, ...(side ? R.handN : back ? R.handL : R.handR));
+  arm(front, false);
+  if (back && wg) for (const s of [-1, 1]) wing(g, cx + s * 6, sh, s, 1, false, wg);
+  if (R.dance) danceTip(g, o, R);
+  wrappedHead(g, o, x, y, wear, eyes, side, back);
+  if (R.dance) g.restore();
+}
 
 function kidSide(g, o, R, wear, eyes) {
   if (wear.dress === 'verband') {
     bandages(g, o, R, wear, eyes, true, false);
     if (wear.lik) licked(g, o, R.cx + 4, o.headY, o.head, true);
+    if (wear.duik != null) goggles(g, o, R.cx, 'side', eyes, wear);
     return;
   }
   const { cx, sh } = R,
@@ -2086,14 +2507,22 @@ function kidSide(g, o, R, wear, eyes) {
       g.restore();
     };
   const farLeg = straight(() => {
-    piece(g, sk2, C(...R.hipF, ...R.footF, legR));
-    shoe(g, o.shoe2, R.footF, 12, R.toe || R.kneel);
-    if (boy && !R.kneel) shortLeg(g, R.hipF, R.footF, true);
+    // (knees drawn up: thigh and shin)
+    if (R.kneeF) {
+      piece(g, sk2, C(...R.hipF, ...R.kneeF, legR));
+      piece(g, sk2, C(...R.kneeF, ...R.footF, legR));
+    } else piece(g, sk2, C(...R.hipF, ...R.footF, legR));
+    shoe(g, o.shoe2, R.footF, 12, R.toe || R.kneel, R.turn);
+    if (boy && !R.kneel) shortLeg(g, R.hipF, R.kneeF || R.footF, true);
   });
   const nearLeg = straight(() => {
-    piece(g, sk, C(...R.hipN, ...R.footN, legR));
-    shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel);
-    if (boy && !R.kneel) shortLeg(g, R.hipN, R.footN, false);
+    if (wear.dress === 'piraat') pegLeg(g, o, R.hipN, R.footN, sk);
+    else if (R.kneeN) {
+      piece(g, sk, C(...R.hipN, ...R.kneeN, legR));
+      piece(g, sk, C(...R.kneeN, ...R.footN, legR));
+    } else piece(g, sk, C(...R.hipN, ...R.footN, legR));
+    if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel, R.turn);
+    if (boy && !R.kneel) shortLeg(g, R.hipN, R.kneeN || R.footN, false);
   });
   if (on) tail(g, cx - 18, o.hem - 14, 1, on);
   if (!R.toe && !R.over) farLeg();
@@ -2101,7 +2530,7 @@ function kidSide(g, o, R, wear, eyes) {
     piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8));
     if (boy) sleeve(g, dress2(o, wear), R.shF, R.handF);
   }
-  hairSideBehind(g, ho, R);
+  onHead(g, R, () => falling(g, R, o, () => hairSideBehind(g, ho, R)));
   if (!R.toe && !R.over) nearLeg();
   dress(g, o, cx, wear);
   if (!o.boy || on) collar(g, o, cx);
@@ -2132,7 +2561,13 @@ function kidSide(g, o, R, wear, eyes) {
     if (on) piece(g, o.skin, E(...R.handN, 6, 6), 0.4);
     if (boy) sleeve(g, sc, R.shN, R.elbowN || R.handN);
   }
-  // head: the hair behind, the face, then the hair on top with a fringe (and the clip)
+  onHead(g, R, () => headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }));
+}
+/** her head seen from the side: the hair behind, the face, then the hair on top with a fringe (and the clip) */
+function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
+  const { cx } = R,
+    hy = o.headY,
+    r = o.head;
   hairSideBack(g, ho, R);
   piece(g, o.skin, E(cx + 4, hy, r, r - 1));
   hairSideTop(g, ho, R);
@@ -2156,15 +2591,18 @@ function kidSide(g, o, R, wear, eyes) {
   // (her eyes shut in the hug)
   const look = R.around ? 'shut' : R.think && eyes === 'open' ? 'up' : eyes;
   eyeAt(g, cx + 28, hy + 6, 5, look);
-  eyeAt(g, cx + 8, hy + 6, 4.3, look);
+  if (wear.dress === 'piraat') patch(g, cx + 8, hy + 6, [cx - 22, hy - 14], [cx + 34, hy - 12]);
+  else eyeAt(g, cx + 8, hy + 6, 4.3, look);
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx + 36, hy + 20, 8, 5.5));
   ink(g, o.cheek || 'rgba(240,120,140,.35)', E(cx + 2, hy + 20, 6, 4.5));
+  if (wear.baard) chocBeard(g, cx + 20, hy + 23, 13);
   if (R.think) {
     hmm(g, cx + 21, hy + 21, o.mouth);
     chinArm(g, sk, sk2, R.shN, R.elbowN, R.handN);
     if (boy) sleeve(g, sc, R.shN, R.elbowN);
-  } else smile(g, cx + 20, hy + 18, 0.35, Math.PI - 0.5, o.mouth);
-  if (o.bril)
+  } else smile(g, cx + 20, hy + 18, 0.35, Math.PI - 0.5, wear.baard ? '#4a2320' : o.mouth);
+  if (wear.duik != null) goggles(g, o, cx, 'side', eyes, wear);
+  else if (o.bril)
     glasses(g, [[cx + 28, hy + 6]], 7.5, 10, [
       [
         [cx + 21, hy + 3],
@@ -2176,11 +2614,129 @@ function kidSide(g, o, R, wear, eyes) {
       ]
     ]);
 }
+/** her diving mask and snorkel, drawn on her head itself, so they sit right in every pose (`wear.duik`: how far the mask
+ *  still is above her eyes, 0 when it is on; paper.js, stepMask). The mask is over her eyes, its strap round the back of her
+ *  hair, the tube goes from her mouth up beside her head */
+function goggles(g, o, cx, view, eyes, wear) {
+  const r = o.head,
+    up = wear.duik,
+    hy = o.headY - up,
+    // (how far out her hair, her hood or her bandage reaches beside her head: the strap goes round it, the tube beside it)
+    m = r + (ones(wear) ? 9 : wear.dress === 'verband' ? 6 : o.style === 'krul' ? 9 : 4),
+    // (the strap ends at the edge of her hair, not past it)
+    e = m - (o.style === 'kort' ? 7 : 4),
+    patched = wear.dress === 'piraat',
+    RIM = '#4f93a5',
+    STRAP = '#3d7889',
+    LENS = '#d3eef2',
+    pane = (x0, x1, y0, y1, q) =>
+      P([
+        [x0 + q, y0],
+        [x1 - q, y0],
+        [x1, y0 + q],
+        [x1, y1 - q],
+        [x1 - q, y1],
+        [x0 + q, y1],
+        [x0, y1 - q],
+        [x0, y0 + q]
+      ]),
+    eye = (x, y, q, hid) => (hid ? piece(g, '#2E3350', E(x, y, 9, 9.5), 0.3) : eyeAt(g, x, y, q, eyes)),
+    tube = pts => {
+      piece(g, '#ef7d57', U(...pts.slice(1).map((p, i) => C(...pts[i], ...p, 4.6))), 0.6);
+      const [x, y] = pts.at(-1),
+        [a, b] = pts.at(-2),
+        n = Math.hypot(x - a, y - b);
+      piece(g, '#fbf3e6', C(x, y, x + ((a - x) / n) * 7, y + ((b - y) / n) * 7, 5.6), 0.4);
+    };
+  if (view === 'back') {
+    piece(g, STRAP, U(C(cx - e, hy + 1, cx, hy + 5, 4.4), C(cx, hy + 5, cx + e, hy + 1, 4.4)), 0.5);
+    tube([
+      [cx + r - 4, hy + 24],
+      [cx + m + 2, hy + 10],
+      [cx + m + 3, hy - r - 6]
+    ]);
+    return;
+  }
+  if (view === 'side') {
+    piece(g, STRAP, C(cx + 2, hy + 4, cx - e + (ones(wear) || wear.dress === 'verband' ? 4 : -2), hy - 3, 4.4), 0.5);
+    tube([
+      [cx + 21, hy + 27],
+      [cx + 6, hy + 34],
+      [cx - 11, hy + 27],
+      [cx - 18, hy + 10],
+      [cx - 22, hy - r - 6]
+    ]);
+    piece(g, RIM, pane(cx - 11, cx + r + 10, hy - 16, hy + 22, 9), 0.7);
+    ink(g, LENS, pane(cx - 5, cx + r + 4, hy - 10, hy + 16, 6));
+    if (!up) {
+      eye(cx + 28, hy + 5, 5);
+      eye(cx + 8, hy + 5, 4.3, patched);
+    }
+    line(g, '#ffffff', 3, [
+      [cx + 15, hy + 6],
+      [cx + 21, hy - 6]
+    ]);
+    return;
+  }
+  for (const d of [-1, 1]) piece(g, STRAP, C(cx + d * 24, hy + 4, cx + d * e, hy + 1, 4.4), 0.5);
+  tube([
+    [cx - 2, hy + 30],
+    [cx - 17, hy + 36],
+    [cx - r + 3, hy + 28],
+    [cx - m - 2, hy + 10],
+    [cx - m - 3, hy - r - 6]
+  ]);
+  piece(g, RIM, pane(cx - 36, cx + 36, hy - 15, hy + 24, 10), 0.7);
+  ink(g, LENS, pane(cx - 30, cx + 30, hy - 9, hy + 18, 7));
+  if (!up) {
+    eye(cx - 14, hy + 6, 5, patched);
+    eye(cx + 14, hy + 6, 5);
+  }
+  line(g, '#ffffff', 3, [
+    [cx - 3, hy + 9],
+    [cx + 4, hy - 4]
+  ]);
+}
 /** the same girl seen walking towards us (back = false) or away from us (back = true) */
+/** dancing (the floss): her head goes along, about her neck */
+function danceTip(g, o, { cx, dance }) {
+  g.save();
+  g.translate(cx, o.neck);
+  g.rotate(dance.tilt);
+  g.translate(-cx, -o.neck);
+}
+/** her legs while her hips swing: her feet stay on their spots, apart, her knees bend out as she sinks. (The rest of her is drawn
+ *  moved by `shift` and `dip`; her feet are not) */
+function legsApart(g, o, R, wear, back) {
+  const { hip, shift, dip } = R.dance,
+    { cx, thigh } = R,
+    on = ones(wear),
+    wrap = wear.dress === 'verband',
+    col = on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin;
+  g.save();
+  g.translate(-shift, -dip);
+  for (const [i, [sx]] of R.legs.entries()) {
+    const top = [cx + shift + hip + Math.sign(sx) * 10, thigh + dip],
+      foot = [cx + sx, o.foot - 2],
+      knee = [(top[0] + foot[0]) / 2 + Math.sign(sx) * dip * 0.7, (top[1] + foot[1]) / 2];
+    if (wrap) {
+      wrapped(g, U(C(...top, ...knee, 9), C(...knee, ...foot, 9), E(foot[0], foot[1] + 6, 11, 8)), 8);
+      continue;
+    }
+    if (wear.dress === 'piraat' && i === (back ? 0 : 1)) pegLeg(g, o, top, foot, back ? o.skin2 : o.skin, back);
+    else {
+      piece(g, col, U(C(...top, ...knee, 8), C(...knee, ...foot, 8)));
+      piece(g, back ? o.shoe2 : o.shoe, back ? E(foot[0], foot[1] + 3, 10, 7) : E(foot[0], foot[1] + 6, 10.5, 8));
+    }
+    if (o.boy && !on) shortLeg(g, [top[0], top[1] - 4], knee, back);
+  }
+  g.restore();
+}
 function kidFB(g, o, R, wear, eyes, back) {
   if (wear.dress === 'verband') {
     bandages(g, o, R, wear, eyes, false, back);
     if (wear.lik) licked(g, o, R.cx, o.headY, o.head, false);
+    if (wear.duik != null) goggles(g, o, R.cx, back ? 'back' : 'front', eyes, wear);
     return;
   }
   const { cx, sh, thigh, k } = R,
@@ -2215,9 +2771,24 @@ function kidFB(g, o, R, wear, eyes, back) {
   // her cape seen from the front: its inside, hanging behind her from her shoulders
   if (!back && wear.back === 'cape') piece(g, RED2, capeShape(o, cx, sh - 2, 50), 0.8);
   // seen from the front her ponytail or her long hair peeks out beside her head; it swings as she walks
-  if (!back) hairFrontBehind(g, ho, R);
+  if (!back) {
+    if (R.dance) danceTip(g, o, R);
+    hairFrontBehind(g, ho, R);
+    if (R.dance) g.restore();
+  }
+  // (dancing, her head goes along about her neck: `tip` before what belongs to it, `untip` after)
+  const D = R.dance,
+    tip = () => D && danceTip(g, o, R),
+    untip = () => D && g.restore();
+  if (D) legsApart(g, o, R, wear, back);
   // legs: the one that steps lifts its foot a little
-  for (const [sx, l] of R.legs) {
+  else for (const [i, [sx, l]] of R.legs.entries()) {
+    // (the wooden one is the same leg seen from the front and from behind)
+    if (wear.dress === 'piraat' && i === (back ? 0 : 1)) {
+      pegLeg(g, o, [cx + sx + hip, thigh], [cx + sx, o.foot - 2 - l], back ? o.skin2 : o.skin, back);
+      if (boy) shortLeg(g, [cx + sx + hip, thigh - 4], [cx + sx, o.foot - 2 - l], back);
+      continue;
+    }
     piece(
       g,
       on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin,
@@ -2243,7 +2814,7 @@ function kidFB(g, o, R, wear, eyes, back) {
     const k = hip / (thigh - o.neck);
     g.transform(1, 0, k, 1, -k * o.neck, 0);
   }
-  dress(g, o, cx, wear);
+  dress(g, o, cx, wear, back);
   if (hip) g.restore();
   if (!back) {
     if (!boy) collar(g, o, cx);
@@ -2276,6 +2847,7 @@ function kidFB(g, o, R, wear, eyes, back) {
       ink(g, '#F7D76A', star5(cx, (o.neck + o.hem) / 2 + 4, 11));
     }
     // the back of her head is all hair (her ponytail hangs down the middle)
+    tip();
     piece(g, o.skin2, U(E(cx - r + 2, hy + 6, 7, 9), E(cx + r - 2, hy + 6, 7, 9))); // ears
     hairBack(g, ho, R);
     if (on) {
@@ -2297,9 +2869,12 @@ function kidFB(g, o, R, wear, eyes, back) {
     }
     if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
     hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
+    if (wear.duik != null) goggles(g, o, cx, 'back', eyes, wear);
+    untip();
     return;
   }
   // the face, straight on: hair behind at the sides, a fringe on top
+  tip();
   if (on) piece(g, on.c2, E(cx, hy - 1, r + 10, r + 7));
   hairFrontBack(g, ho, R);
   piece(g, o.skin, E(cx, hy, r, r - 1));
@@ -2320,15 +2895,19 @@ function kidFB(g, o, R, wear, eyes, back) {
   if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
   hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
   const look = R.think && eyes === 'open' ? 'up' : eyes;
-  eyeAt(g, cx - 14, hy + 8, 5, look);
+  if (wear.dress === 'piraat') patch(g, cx - 14, hy + 8, [cx - 34, hy - 10], [cx + 26, hy - 16]);
+  else eyeAt(g, cx - 14, hy + 8, 5, look);
   eyeAt(g, cx + 14, hy + 8, 5, look);
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx - 25, hy + 20, 7.5, 5));
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx + 25, hy + 20, 7.5, 5));
+  if (wear.baard) chocBeard(g, cx, hy + 23, 15);
   if (R.think) {
     hmm(g, cx + 2, hy + 20, o.mouth);
     chinArm(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, R.shR, R.elbowR, R.handR);
-  } else smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, o.mouth);
-  if (o.bril)
+  } else if (R.cold) hmm(g, cx - 1, hy + 21, wear.baard ? '#4a2320' : o.mouth);
+  else smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, wear.baard ? '#4a2320' : o.mouth);
+  if (wear.duik != null) goggles(g, o, cx, 'front', eyes, wear);
+  else if (o.bril)
     glasses(
       g,
       [
@@ -2352,6 +2931,7 @@ function kidFB(g, o, R, wear, eyes, back) {
         ]
       ]
     );
+  untip();
   if (R.hide)
     for (const s of [-1, 1]) coverEye(g, on ? on.c : o.skin, on ? on.c : o.skin, s < 0 ? R.shL : R.shR, cx, hy, s);
 }
@@ -2420,7 +3000,7 @@ function hatOn(g, wear, x, y, r, side) {
   if (!wear.head) return;
   if (!wear.lik) return headwear(g, wear.head, x, y, r, side);
   // (the tall ones have less room above them on her card)
-  const up = { feesthoed: 6, heksenhoed: 8, kroon: 14, muts: 12, kerstmuts: 16 }[wear.head] ?? 18;
+  const up = { feesthoed: 6, heksenhoed: 8, kroon: 14, muts: 12, kerstmuts: 16, piraathoed: 4 }[wear.head] ?? 18;
   g.save();
   g.translate(x, y - up);
   g.rotate(0.2);
@@ -2447,8 +3027,8 @@ function coverEye(g, col, skin, sh, cx, hy, s) {
    (Oscar: the blanket "should be more like its part of the character", and the 3D pillow swallowed her head.) She is drawn
    from the front and the card is laid on its side; 'bedL': the bed's mattress is to the drawing's left (the pillow lies
    there, under her head), 'bedR' the other way. Her blanket goes from her chin to past her toes. While she pulls it up
-   (getting into bed, set-huis.js) it is drawn part way: 'bedL0' no blanket yet, 'bedL1' over her legs, 'bedL2' to her
-   tummy, then 'bedL' up to her chin; the same for 'bedR'. */
+   (getting into bed, set-huis.js) it is drawn part way: 'bedL0' no blanket yet, 'bedL1' .. 'bedL19' a little further each,
+   then 'bedL' up to her chin; the same for 'bedR'. */
 const QUILT = { anna: ['#EF9FB8', '#F8C6D6'], fenna: ['#EFCB58', '#F7E29A'] };
 function pillow(g, o, cx, d, col = '#FBF5EA') {
   const hy = o.headY,
@@ -2642,12 +3222,241 @@ function scanPatient(g, o, wear, eyes, fitted) {
   g.restore();
 }
 
+/* ---------- the somersault (somersault.js turns the card) ----------
+   Drawings of their own, not the standing doll with her knees up: 'rol1' she starts to curl, 'rol2' nearly round, 'rol3' a ball: her
+   back round, her chin down on her knees, her arms about her shins, her dress folded along. Every joint and every edge slides from
+   standing with her arms up to the ball, so the three are steps of one movement (backwards she opens up again). The ball's middle is
+   at `rolMid`, the point her card turns about, and lies there in every step */
+const ROL = { rol1: 0.45, rol2: 0.78, rol3: 1 },
+  ROL_Y = { anna: 139, fenna: 160 };
+export const rolMid = who => [100, ROL_Y[who]];
+function rolled(g, o, who, wear, eyes, k) {
+  const [mx, my] = rolMid(who),
+    R0 = rig(o, 'side', 'up', 0),
+    { cx } = R0,
+    // (her longer body makes Fenna's ball a little bigger)
+    big = who === 'fenna' ? 1.05 : 1,
+    mix = (a, b) => a + (b - a) * k,
+    /** from a place on the standing card to a place in the ball, seen from its middle */
+    to = (a, [x, y]) => [mix(a[0], mx + x * big), mix(a[1], my + y * big)],
+    half = ([a, b], [c, d]) => [(a + c) / 2, (b + d) / 2],
+    on = ones(wear),
+    wrap = wear.dress === 'verband',
+    boy = o.boy && !on && !wrap,
+    d = DRESS[wear.dress],
+    sk = on ? on.c : o.skin,
+    sk2 = on ? on.c2 : o.skin2,
+    limb = (col, a, b, r, r2 = r) => {
+      if (wrap) wrapped(g, C(...a, ...b, r + 1, r2 + 1), 8, col === sk2);
+      else piece(g, col, C(...a, ...b, r, r2));
+    };
+  const head = to([cx + 4, o.headY], [14, -15]),
+    tilt = 1.08 * k,
+    H = { head: { px: cx + 4, py: o.headY, at: head, a: tilt } },
+    R = { ...R0, pony: -6 * k, ...H },
+    ho = on ? tucked(o) : o;
+  const hipN = to(R0.hipN, [-8, 42]),
+    hipF = to(R0.hipF, [-6, 36]),
+    kneeN = to(half(R0.hipN, R0.footN), [52, 31]),
+    kneeF = to(half(R0.hipF, R0.footF), [58, 22]),
+    footN = to(R0.footN, [25, 60]),
+    footF = to(R0.footF, [37, 57]),
+    shN = to(R0.shN, [-24, 14]),
+    shF = to(R0.shF, [-6, 4]),
+    handN = to(R0.handN, [42, 48]),
+    handF = to(R0.handF, [52, 45]),
+    elbowN = to(half(R0.shN, R0.handN), [2, 56]),
+    // (one soft curve, no elbow)
+    armN = [0, 1, 2, 3, 4, 5, 6].map(i => {
+      const q = i / 6;
+      return [0, 1].map(j => (1 - q) ** 2 * shN[j] + 2 * q * (1 - q) * elbowN[j] + q * q * handN[j]);
+    });
+  // her body: its outline, and across it the lines from her neck (t = 0) to her hem (t = 1), which fan out over her round back
+  const w0 = on || boy || wrap ? 15 : 16,
+    w1 = on || boy || wrap ? 24 : 29 + (o.hem - o.neck) * 0.07,
+    body = S(
+      [
+        [
+          [cx - w0, o.neck - 4],
+          [-32, -36]
+        ],
+        [
+          [cx + w0, o.neck - 4],
+          [14, -4]
+        ],
+        [
+          [cx + w0 + 3, o.neck + 10],
+          [30, 8]
+        ],
+        [
+          [cx + w1, o.hem - 2],
+          [42, 20]
+        ],
+        [
+          [cx + w1 - 2, o.hem + 4],
+          [31, 46]
+        ],
+        [
+          [cx, o.hem + 8],
+          [10, 68]
+        ],
+        [
+          [cx - w1 + 2, o.hem + 4],
+          [-32, 71]
+        ],
+        [
+          [cx - w1, o.hem - 2],
+          [-68, 42]
+        ],
+        [
+          [cx - w0 - 3, o.neck + 10],
+          [-68, -16]
+        ]
+      ].map(([a, b]) => to(a, b))
+    ),
+    y = t => o.neck - 6 + t * (o.hem + 16 - o.neck),
+    front = t => to([cx + 45, y(t)], [52, -14]),
+    behind = t => {
+      const a = 3.46 - 1.4 * t;
+      return to([cx - 45, y(t)], [52 + Math.cos(a) * 150, -14 + Math.sin(a) * 150]);
+    },
+    band = (col, t0, t1) => {
+      if (!g.colour) return;
+      g.save();
+      g.beginPath();
+      body(g);
+      g.clip();
+      piece(g, col, P([front(t0), behind(t0), behind(t1), front(t1)]), 0.4);
+      g.restore();
+    };
+  if (wear.back === 'cape')
+    piece(
+      g,
+      RED,
+      S(
+        [
+          [
+            [cx - 2, o.neck - 5],
+            [-14, -38]
+          ],
+          [
+            [cx + 8, o.neck - 3],
+            [0, -30]
+          ],
+          [
+            [cx - 10, o.hem - 30],
+            [-26, 20]
+          ],
+          [
+            [cx - 30, o.hem + 6],
+            [-22, 80]
+          ],
+          [
+            [cx - 50, o.hem + 2],
+            [-62, 76]
+          ],
+          [
+            [cx - 34, o.hem - 44],
+            [-92, 24]
+          ],
+          [
+            [cx - 16, o.neck + 8],
+            [-56, -38]
+          ]
+        ].map(([a, b]) => to(a, b))
+      ),
+      0.8
+    );
+  const wg = WINGS[wear.back],
+    wings = (at, far) => {
+      g.save();
+      g.translate(...at);
+      g.rotate(0.5 * k);
+      g.scale(1 - 0.3 * k, 1 - 0.3 * k);
+      wing(g, 0, 0, -1, far ? 1.05 : 0.85, far, wg);
+      g.restore();
+    };
+  if (wg) wings(to([cx - 2, o.neck - 2], [-34, -18]), true);
+  limb(sk2, shF, handF, 6.5, 8);
+  if (boy) sleeve(g, dress2(o, wear), shF, handF);
+  if (!wrap) onHead(g, R, () => hairSideBehind(g, ho, R));
+  if (on) tail(g, ...to([cx - 18, o.hem - 14], [-50, 46]), 1, on);
+  // her legs, folded: thigh and shin (the pirate's near shin is wood)
+  const turn = Math.PI / 2 + 0.55 * k,
+    leg = (col, hip, knee, foot, far) => {
+      limb(col, hip, knee, 8);
+      if (!far && wear.dress === 'piraat') pegLeg(g, o, knee, foot, sk);
+      else {
+        limb(col, knee, foot, 8);
+        if (wrap) wrapped(g, E(foot[0] + 4, foot[1] + 4, 12, 8, turn - Math.PI / 2), 8, far);
+        else shoe(g, far ? o.shoe2 : o.shoe, foot, far ? 12 : 13, 0, turn);
+      }
+      if (boy) piece(g, SHORTS[far ? 1 : 0], C(...hip, ...along(hip, knee, 14 + 22 * k), 11, 10.5), 0.5);
+    };
+  leg(sk2, hipF, kneeF, footF, true);
+  leg(sk, hipN, kneeN, footN, false);
+  if (wrap) wrapped(g, body, 12);
+  else {
+    piece(g, on ? on.c : boy ? shirtCol(o, wear) : d ? d[0] : o.dress, body);
+    if (!on) {
+      const end = boy ? 0.56 : 1;
+      if (wear.dress === 'jurkregenboog') RAINBOW.forEach((c, i) => band(c, (i / 6) * end, ((i + 1) / 6) * end + 0.01));
+      else {
+        print(g, body, wear.dress, mix(cx, mx - 14), o.neck - 40, o.hem + 40);
+        band(d ? d[1] : o.dress2, end - (boy ? 0.06 : 0.13), end + 0.2);
+      }
+      if (boy) band(SHORTS[0], end, 1.3);
+      if (wear.dress === 'kerstpak') band('#483039', 0.66, 0.75);
+      if (wear.dress === 'piraat') band('#6E4126', 0.5, 0.6);
+    }
+  }
+  if (wg) wings(to([cx - 14, o.neck + 18], [-44, 2]), false);
+  if (!o.boy && !wrap && !on && k < 0.7) {
+    g.save();
+    g.translate(...to([cx, o.neck], [-2, -14]));
+    g.rotate(tilt * 0.6);
+    g.translate(-cx, -o.neck);
+    collar(g, o, cx);
+    g.restore();
+  }
+  if (wear.neck) {
+    const [nx, ny] = to([cx + 3, o.neck], [-12, 4]);
+    g.save();
+    g.translate(nx, ny);
+    g.rotate(tilt);
+    if (wear.neck === 'sjaal') scarf(g, 0, 0, 11 + 8 * k, 9 - 26 * k);
+    else
+      beads(
+        g,
+        [0, 1, 2, 3, 4].map(i => [13 - i * 6.5, 3 + Math.sin((i / 4) * Math.PI * 0.85) * 13])
+      );
+    g.restore();
+  }
+  onHead(g, R, () => {
+    if (wrap) {
+      wrappedHead(g, o, cx + 4, o.headY, wear, eyes, true, false);
+      if (wear.duik != null) goggles(g, o, cx, 'side', eyes, wear);
+    } else headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc: shirtCol(o, wear) });
+  });
+  // her near arm, bent about her shins
+  if (wrap) {
+    wrapped(g, U(...armN.slice(1).map((p, i) => C(...armN[i], ...p, 8))), 8);
+  } else {
+    piece(g, sk, U(...armN.slice(1).map((p, i) => C(...armN[i], ...p, 6.6 + i * 0.2))));
+    piece(g, on ? o.skin : sk, E(...handN, on ? 6 : 8, on ? 6 : 8), on ? 0.4 : 0);
+    if (boy) sleeve(g, shirtCol(o, wear), shN, armN[3]);
+  }
+}
+
 /** draw a sister: who 'anna' | 'fenna'; f is the walk drawing (1..WALK) when pose is 'walk' */
 export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = NONE, eyes = 'open', look } = {}) {
   if (wear?.dress === 'kerstpak') wear = { ...wear, head: 'kerstmuts' };
+  if (wear?.verf) look = { ...(look || LOOKS[who]), verf: wear.verf };
+  if (wear?.dress === 'piraat') wear = { ...wear, head: 'piraathoed' };
   if (pose === 'mri' || pose === 'mriCoil')
     return scanPatient(g, dollOf(who, look), wear || NONE, eyes, pose === 'mriCoil');
-  const bm = /^bed([LR])([0-2])?$/.exec(pose || ''),
+  if (ROL[pose]) return rolled(g, dollOf(who, look), who, wear || NONE, eyes, ROL[pose]);
+  const bm = /^bed([LR])(\d+)?$/.exec(pose || ''),
     bed = bm ? (bm[1] === 'L' ? 1 : -1) : 0,
     nap = pose === 'napL' ? 1 : pose === 'napR' ? -1 : 0;
   // asleep on the castle's floor after the feast: as in bed, on a red velvet cushion, with no blanket
@@ -2663,12 +3472,46 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
       R = rig(o, 'front', 'stand', 0);
     pillow(g, o, R.cx, bed);
     kidFB(g, o, R, wear || NONE, eyes, false);
-    const part = bm[2] === undefined ? 1 : [0, 0.45, 0.75][+bm[2]];
+    const part = bm[2] === undefined ? 1 : +bm[2] / QUILTS;
     if (part) quilt(g, o, who, R.cx, bed, part);
+    return;
+  }
+  // asleep on her side in the straw, against somebody warm (shednight.js): from the front, the card laid down almost flat. Her
+  // hands together under her chin, her hips down on the floor, her feet drawn up. 'slaapL': her head to the left as she lies there
+  // ('slaapR' is the same drawing the other way round, so her hair falls down to the floor too)
+  if (pose === 'slaapL' || pose === 'slaapR') {
+    const o = dollOf(who, look),
+      R = rig(o, 'front', 'stand', 0);
+    R.hip = -13;
+    R.legs = [
+      [-5, 5],
+      [9, 0]
+    ];
+    R.handL = [R.cx + 5, R.sh + 9];
+    R.handR = [R.cx - 5, R.sh + 5];
+    R.armsFront = true;
+    g.save();
+    if (pose === 'slaapR') {
+      g.translate(R.cx * 2, 0);
+      g.scale(-1, 1);
+    }
+    // (no wings and nothing in her hand to lie on)
+    kidFB(g, o, R, { ...(wear || NONE), back: null, hand: null }, eyes, false);
+    g.restore();
     return;
   }
   const o = dollOf(who, look),
     R = rig(o, view, pose, f);
+  // (lying on her back: what hangs down behind her, her hair or her wings, is squashed under her)
+  if (pose === 'lig' && view === 'side') {
+    g.save();
+    g.beginPath();
+    g.rect(R.cx - 34, -50, 400, 500);
+    g.clip();
+    kidSide(g, o, R, wear || NONE, eyes);
+    g.restore();
+    return;
+  }
   if (R.hinge) {
     const { px, py, bend, dip } = R.hinge;
     g.save();
@@ -2678,7 +3521,13 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
     kidSide(g, o, R, wear || NONE, eyes);
     g.restore();
   } else if (view === 'side') kidSide(g, o, R, wear || NONE, eyes);
-  else kidFB(g, o, R, wear || NONE, eyes, view === 'back');
+  else if (R.dance) {
+    // (all of her but her feet: legsApart puts those back)
+    g.save();
+    g.translate(R.dance.shift, R.dance.dip);
+    kidFB(g, o, R, wear || NONE, eyes, view === 'back');
+    g.restore();
+  } else kidFB(g, o, R, wear || NONE, eyes, view === 'back');
 }
 /** the old way in: frame 0 stands, frames 1..WALK walk */
 export const kidDraw = (who, view) => (g, f) => drawKid(g, who, { view, pose: f ? 'walk' : 'stand', f });

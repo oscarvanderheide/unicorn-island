@@ -96,7 +96,8 @@ export function gullGame(S, x, z) {
     pick = -1,
     feather = false,
     armed = true,
-    call = 2;
+    call = 2,
+    nextCry = 0;
   // The witch sends her back for this feather only after seeing the parrot's.
   const available = () => !!(S.gear.wingTry || S.gear.wings || S.gear.feathers.includes('meeuw'));
   const space = S.solid({ x, z, r: -1 });
@@ -201,7 +202,7 @@ export function gullGame(S, x, z) {
     picks++;
     pick = i;
     buckets[i].want = 1;
-    sfx.click();
+    sfx.woodTap();
     mode = i === fishIn ? 'right' : 'wrong';
     t = 0;
   };
@@ -301,7 +302,10 @@ export function gullGame(S, x, z) {
           if (call <= 0) {
             call = 3.2 + Math.random();
             gull.hopV = 1.4;
-            if (near < 5) sfx.squawk();
+            if (near < 5 && S.audible(gull.x, gull.z) && performance.now() >= nextCry) {
+              nextCry = performance.now() + 45000;
+              sfx.gull();
+            }
           }
         }
         gull.face = girl.x < gull.x ? -1 : 1;
@@ -377,7 +381,7 @@ export function gullGame(S, x, z) {
           mode = 'wait';
           t = 0;
           gull.hopV = 1.2;
-          sfx.squawk();
+          sfx.gull();
           return;
         }
         const [a, c] = swaps[swapK],
@@ -417,7 +421,7 @@ export function gullGame(S, x, z) {
         gf = t > 0.4 && t < 1.6 ? 1 + (Math.floor(t * 8) % 2) : t >= 1.6 ? 3 : 0;
         if (t > 0.4 && t - dt <= 0.4) {
           gull.hopV = 2.2;
-          sfx.squawk();
+          sfx.gull();
           sfx.chime();
           S.confetti(buckets[pick].x, gy + 0.5, wz, ['#fbf7ee', '#cfeaf0', '#f6d7a0'], 9, undefined, 1.3);
         }
@@ -472,7 +476,7 @@ export function gullGame(S, x, z) {
         game.shot.span = 6.4;
         game.shot.ly = 0.75;
         if (t > 1.6 && t - dt <= 1.6) {
-          sfx.squawk();
+          sfx.gull();
           if (wanted() && !feather) {
             feather = true;
             S.feathers.float('meeuw', gull.x, gull.y + 0.2, gull.z);

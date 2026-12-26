@@ -10,7 +10,8 @@
 //   the ice cream    the ice cream man at his cart: a tap and he scoops her a cone. A tap on her and she eats it; a tap on
 //                    her unicorn and it gets it
 //   the lifeguard    on her tall chair: a tap and she looks out through her binoculars, then waves and blows her whistle
-//   the sunbather    on her towel with a book: a tap and she peeks over it; another while she peeks and she sits up and waves
+//   the sunbather    asleep with her book over her face: three taps heap sand on her, the fourth tickles her toes
+import { bubbleOver } from './bubble.js';
 import { starPast } from './loststar.js';
 import { THREE, paper, slab, blob, circlePts, whiteEdge } from './kit.js';
 import { C, S, P, E, piece, ink } from './cut.js';
@@ -21,6 +22,7 @@ import { ball } from './dog.js';
 import { glued } from './gifts.js';
 import { babyHeadPoint } from './figures.js';
 import { gift, SNORKEL } from './gear.js';
+import { scenes } from './steiger.js';
 
 const SAND_H = '#ecd3a0';
 
@@ -351,7 +353,7 @@ export const CHEST = {
  *                  The stick and the arrows walk without digging. A finished hole now and then has something in it: a
  *                  crab that scuttles off, a lost sock, a coin. After a good minute the wind levels hole and
  *                  heap again
- *    the shells    a tap on it (with the spade or without: then she fetches it first) and she digs there, a little film:
+ *    the shells    a tap on it without the spade: she thinks of it. With it she digs there, a little film:
  *                  on the second scoop the chest's lid shows, on the third it pops up out of the sand. She sticks the
  *                  spade in the sand, the lid lifts, opens: gold, and the snorkel flies to her
  *    putting down  a tap on her (or on the spade in her hands): she sticks it upright in the sand where she stands. Off the
@@ -380,7 +382,8 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   const { girl, uni, sfx } = S,
     me = {},
     spade = S.figure('schep', SPADE),
-    chest = S.figure('schatkist', CHEST);
+    chest = S.figure('schatkist', CHEST),
+    think = bubbleOver(S, 'gedachte-schep', SPADE, 0, 1.0);
   spade.thing = chest.thing = true;
   chest.g.visible = false;
   const gH = (1 - GRIP / SPADE.h) * spade.H,
@@ -445,7 +448,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   const another = () => {
     dig.many = Math.min(dig.many + 1, dig.scoop + 4);
     sand.crumbs(dig.o.x - ox, lies(dig.o.x, dig.o.z), dig.o.z - oz, 5, 1);
-    sfx.pop(0.5);
+    sfx.scoop();
   };
   spade.onTap = () => {
     if (S.playing()) return;
@@ -642,23 +645,25 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       if (sandOk(wx - ox, wz - oz)) queued = [wx, wz];
       else return true;
       sand.crumbs(wx - ox, lies(wx, wz), wz - oz, 5, 1);
-      sfx.pop(0.5);
+      sfx.scoop();
       return true;
     }
     const lx = wx - ox,
       lz = wz - oz;
     const [cx, cz] = site;
     if (!held) {
-      // the mapped spot without the spade: she fetches it first, then digs there
-      if (!S.gear.treasureMap || treasure || !shells.visible || Math.hypot(wx - cx, wz - cz) > 0.9) return false;
+      // the shells without the spade: she goes there and thinks of it. Fetching it is her own doing
+      if (treasure || !shells.visible || Math.hypot(wx - cx, wz - cz) > 0.9) return false;
       S.walkThen(
-        at[0] - 0.35,
-        at[1] + 0.1,
+        cx + 0.95,
+        cz + 0.25,
         () => {
-          take();
-          startDig(cx, cz);
+          girl.face = -1;
+          think.show(3, girl);
+          sfx.rustle();
+          S.confetti(at[0], y + spade.H * 0.85, at[1] + 0.05, ['#fff3c4', '#f2c65c', '#fbf5ea'], 14, S.starGeo, 1.6);
         },
-        0.9
+        0.2
       );
       return true;
     }
@@ -682,7 +687,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     chest.floatY = chest.y = y - chest.H * 0.62;
     if (o.deep === 2) {
       shells.visible = false;
-      sfx.click();
+      sfx.brass();
       S.confetti(o.x, y + 0.2, o.z, ['#f2c65c', '#fbf5ea'], 6, S.starGeo, 1.4);
     } // clonk: there is something down there!
   };
@@ -738,7 +743,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     if (t > 0.9 && t - dt <= 0.9) down([girl.x - box.dir * 0.35, girl.z - 0.35]);
     if (t > 1.5 && t - dt <= 1.5) {
       chest.setFrame(1);
-      sfx.click();
+      sfx.hinge();
     }
     if (t > 2.1 && t - dt <= 2.1) {
       chest.setFrame(2);
@@ -828,7 +833,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       bx = o.x - ox + ax * o.dir,
       bz = o.z - oz + az;
     if (n === IN) {
-      sfx.rustle(0.5);
+      sfx.scoop();
       sand.crumbs(bx - o.dir * 0.04, sand.at(bx, bz), bz + 0.03, 4, 0.7);
     } else if (n === DEEP) sfx.thud(0.6);
     else if (n === LOOSE || n === OUT) {
@@ -945,6 +950,8 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       chest: chest.g.visible ? { frame: chest.frame, y: +(chest.y - y).toFixed(2), at: [chest.x, chest.z] } : null
     }),
     step({ dt, time }) {
+      think.step(dt);
+      if (held) think.hide();
       if (!treasure && !box && !dig) shells.visible = there();
       if (!treasure && S.gear.snorkel) {
         treasure = true;
@@ -1118,7 +1125,7 @@ export function sealBall(S, theSeal, ballAt, y) {
             mode = 'hold';
             t = 0;
             catches++;
-            sfx.bark();
+            sfx.seal();
             S.coins.reward('zeehondbal', nx, ny + 0.6, nz);
           } else {
             mode = null;
@@ -1141,7 +1148,7 @@ export function sealBall(S, theSeal, ballAt, y) {
           from = [nx, nz, ny];
           to = [girl.x + Math.sign(nx - girl.x) * 0.6, girl.z + 0.1, H0];
           sfx.boing();
-          sfx.bark();
+          sfx.seal();
         }
       }
     }
@@ -1623,121 +1630,243 @@ export function lifeguard(S, x, z, { hands, gull, post }) {
   };
 }
 
-/** the sunbather on her towel, her book open on her tummy. A tap: she sits up and lifts it off, and where it lay there is a pale
- *  book on a pink tummy; she lays it back exactly there. Stand so that your shadow falls on her (between her and the sea: the
- *  sun, paper.js `sun3`, stands over it) and she shuffles out of it, towel and all; left alone she shuffles home.
- *  `lane` [x0, x1]: how far along her line she can lie, clear of the parasol and the sand's edge */
-export function sunbather(S, x, z, lane) {
+/** the lady asleep on her towel, her book over her face, going up and down as she snores. A tap: she (the girl) goes down on her
+ *  knees at her feet and throws two hands full of sand on her; the next tap more, and after the third only her head and ten
+ *  toes stick out, and the toes wiggle. The fourth tap tickles them: up she comes out of the sand, shakes it off like a dog,
+ *  laughs, waves, and lies down with her book again. Left under the sand she shakes it off by herself in a while.
+ *  Nothing holds the girl there: a step away and she stops (cards3.js LADY, kids.js SANDY) */
+export function sunbather(S, x, z, sand) {
   const { sfx, girl } = S,
     f = S.figure('zonnebader', CARDS3.zonnebader),
+    load = S.figure('schepzand', CARDS3.schepzand),
+    play = scenes(f, CARDS3.zonnebader.does),
     [wx, wz] = S.at([x, z]),
-    ox = wx - x,
-    HALF = 0.85, // of her, for a shadow to fall on
-    HOP = 0.3; // one shove along the sand
+    // (on her knees at the toes, clear of the card)
+    SPOT = [wx + 1.2, wz + 0.05],
+    // when her hands are full, when she throws, when it lands, when she is done
+    FULL = 0.38,
+    THROW = 0.62,
+    LAND = 1.0,
+    DONE = 1.3;
   f.x = wx;
   f.z = wz;
   f.face = -1;
   f.turns = 0;
-  // (she lies the long way, her card two wide: one round solid in her middle let the unicorn trot over her head and feet,
-  // so three along her length)
-  const parts = [-0.6, 0, 0.6],
-    solids = parts.map(dx => S.solid({ x: x + dx, z, r: 0.42 }));
-  let mode = null, // look | shuffle
-    t = 0,
-    looks = 0,
-    shuffles = 0,
-    shade = 0,
-    away = 0,
-    from = 0,
-    to = wx;
-  const place = () => solids.forEach((o, i) => o.move(f.x - ox + parts[i], z, 0.42));
-  f.onTap = () => {
-    if (mode) return;
-    mode = 'look';
-    t = 0;
-    looks++;
-    sfx.rustle();
-  };
-  f.act = () =>
-    f.setFrame(
-      mode === 'look'
-        ? t < 0.5
-          ? 4
-          : t < 2.9
-            ? 5
-            : t < 4.3
-              ? 6
-              : 4
-        : mode === 'shuffle'
-          ? (t / 0.5) % 1 < 0.55
-            ? 7
-            : 8
-          : 3
+  load.thing = load.fx = true;
+  load.g.visible = false;
+  // (she lies the long way, her card two wide: three rounds along her length)
+  for (const dx of [-0.55, 0, 0.5]) S.solid({ x: x + dx, z, r: 0.4 });
+  let stage = 0, // how many loads lie on her
+    does = null, // what the girl is doing: { what: 'throw' | 'tickle', t, slip }
+    fly = null, // the load in the air: { t, from }
+    more = false, // tapped again meanwhile
+    alone = 0,
+    clock = 0,
+    wakes = 0;
+  const close = () => Math.hypot(girl.x - f.x, girl.z - f.z) < 7,
+    say = (name, ...a) => close() && sfx[name](...a),
+    /** crumbs of sand springing up from a point in the world, and from a point of her drawing */
+    spray = (p, n, up, wide) => sand.crumbs(p.x - (wx - x), p.y - f.y, p.z + 0.08 - (wz - z), n, up, 0.5, wide),
+    crumbs = (px, py, n, up, wide) => spray(f.point([px, py]), n, up, wide);
+  const out = () => {
+    wakes++;
+    more = false;
+    play.play(
+      [
+        [
+          'omhoog',
+          0.9,
+          () => {
+            stage = 0;
+            say('boing');
+            say('giggle');
+            for (const px of [90, 130, 180, 230]) crumbs(px, 80, 16, 2.6, 1.3);
+            if (does || Math.hypot(girl.x - SPOT[0], girl.z - SPOT[1]) < 0.5) {
+              stop();
+              if (!girl.walking) girl.hopV = 2.4;
+            }
+          }
+        ],
+        [['schud1', 'schud2'], 1.5, () => say('rustle')],
+        ['lacht', 1.2, () => say('giggle')],
+        ['zwaait', 1.1, () => say('hello')],
+        ['boek', 0.9, () => say('rustle')]
+      ],
+      () => (clock = 0)
     );
-  /** where along her line your shadow lies, if it reaches her at all (or null) */
-  const shadowOn = () => {
-    if (girl.lift || girl.walking || S.playing() || S.flying() || S.eve() > 0.5) return null;
-    for (const h of [0.5, 0.8, 1.1]) {
-      const sx = girl.x + (h * 7) / 11,
-        sz = girl.z - (h * 8) / 11;
-      if (Math.abs(sz - wz) < 0.26 && Math.abs(sx - f.x) < HALF) return sx;
+  };
+  const stop = () => {
+    if (!does) return;
+    does = null;
+    if (!fly) load.g.visible = false;
+    if (Object.values(HANDS).includes(girl.poseName)) girl.poseName = null;
+  };
+  const HANDS = { scoop: 'zand0', full: 'zand1', thrown: 'zand2', left: 'kietel0', right: 'kietel1' };
+  const begin = () => {
+    if (does || fly || play.busy() || S.playing()) return;
+    more = false;
+    // (what she carries goes down first: she needs both hands)
+    S.hands.take(f, () => {});
+    S.hands.free(f);
+    S.faceTo(f.x, f.z);
+    does = { what: stage < 3 ? 'throw' : 'tickle', t: 0, slip: [SPOT[0] - girl.x, SPOT[1] - girl.z] };
+    girl.poseName = stage < 3 ? HANDS.scoop : HANDS.left;
+    if (stage < 3) sfx.scoop();
+    else
+      play.play(
+        [
+          [['kriebel1', 'kriebel2'], 0.8, () => say('giggle')],
+          [['kriebel1', 'kriebel2'], 0.8, () => (say('giggle'), crumbs(190, 40, 12, 1.2, 0.7))]
+        ],
+        out
+      );
+  };
+  f.onTap = () => {
+    if (S.playing() || S.flying()) return;
+    if (does || fly || play.now()?.startsWith('plof')) {
+      more = true;
+      return;
     }
-    return null;
+    if (play.busy()) return;
+    // (from her unicorn's back she gets off first, as for every toy)
+    if (S.riding()) {
+      S.play({ step() {} });
+      S.stopPlay();
+    }
+    S.walkThen(...SPOT, begin, 0.3);
+    pony = { way: null, since: 0 };
   };
-  const inWay = (q, a, b) =>
-    q?.g?.visible && Math.abs(q.z - wz) < 0.62 && q.x > Math.min(a, b) - 1.15 && q.x < Math.max(a, b) + 1.15;
-  const shove = goal => {
-    if (Math.abs(goal - f.x) < 0.25 || inWay(S.uni, f.x, goal) || inWay(girl, f.x, goal)) return false;
-    mode = 'shuffle';
-    t = 0;
-    from = f.x;
-    to = goal;
-    shuffles++;
-    return true;
+  // her unicorn, at her heels, came to stand before the lady, and the next tap was for it: it looks on from behind the girl
+  const PONY = [wx + 2.05, wz - 0.1];
+  let pony = null; // { way: the corners still to walk, since: how long nothing was asked of her }
+  const lookOn = dt => {
+    const u = S.uni;
+    if (!pony) return;
+    if (!u?.g.visible || u.away || S.riding() || S.flying() || S.playing()) {
+      if (u && !S.riding() && !S.flying() && !S.playing()) u.busy = false;
+      pony = null;
+      return;
+    }
+    pony.since = does || fly || play.busy() ? 0 : pony.since + dt;
+    const here = Math.hypot(girl.x - SPOT[0], girl.z - SPOT[1]) < 0.7;
+    pony.came ||= here;
+    if (pony.came ? !here : pony.since > 6) {
+      pony = null;
+      u.busy = u.walking = false;
+      return;
+    }
+    u.busy = true;
+    pony.way ||= [...(S.wayFor(u, ...PONY) || []), PONY];
+    const [gx, gz] = pony.way[0] || PONY,
+      dx = gx - u.x,
+      dz = gz - u.z,
+      d = Math.hypot(dx, dz),
+      v = Math.min(d, 2.8 * dt);
+    u.walking = d > 0.05;
+    if (u.walking) {
+      const [ux, uz] = [u.x, u.z];
+      S.move(u, (dx / d) * v, (dz / d) * v);
+      if (Math.abs(dx) > 0.1) u.face = Math.sign(dx);
+      // (something in its way: it stays where it is)
+      if (Math.hypot(u.x - ux, u.z - uz) < v * 0.1) pony.way = [[u.x, u.z]];
+    } else if (pony.way.length > 1) pony.way.shift();
+    else {
+      u.view = 'side';
+      u.face = -1;
+    }
   };
+  f.act = tick => {
+    const scene = play.frame(tick);
+    if (scene !== null) return f.setFrame(scene);
+    const c = clock % 4.8;
+    if (stage === 3 && c > 3.4) return f.setFrame(play.at[Math.floor(tick / 2) % 2 ? 'teen1' : 'teen2']);
+    f.setFrame(play.at[(c % 2.4 < 1.2 ? 'in' : 'uit') + stage]);
+  };
+  const girlStep = dt => {
+    const was = does.t;
+    does.t += dt;
+    if (girl.walking || girl.lift || S.playing() || S.riding()) return stop();
+    // (the last hand's width to her place, as she goes down on her knees)
+    const k = Math.min(1, dt / 0.1);
+    girl.x += does.slip[0] * k;
+    girl.z += does.slip[1] * k;
+    does.slip = does.slip.map(q => q * (1 - k));
+    const t = does.t;
+    if (does.what === 'tickle') {
+      girl.poseName = Math.floor(t / 0.14) % 2 ? HANDS.right : HANDS.left;
+      return;
+    }
+    girl.poseName = t < FULL ? HANDS.scoop : t < THROW ? HANDS.full : HANDS.thrown;
+    if (t >= FULL && t < THROW) {
+      const h = S.hand();
+      load.x = h.x;
+      load.z = h.z + 0.06;
+      load.floatY = load.y = h.y - 0.06;
+      // (there at once: shown before it was moved, it lay a moment where the last one came down)
+      load.g.position.set(load.x, load.y, load.z);
+      load.g.visible = true;
+      if (was < FULL) spray(h, 10, 0.5, 0.3);
+    }
+    if (was < THROW && t >= THROW) {
+      sfx.swish(1);
+      load.g.visible = true;
+      fly = { t: 0, from: [load.x, load.floatY, load.z] };
+    }
+    if (t >= DONE) {
+      stop();
+    }
+  };
+  // where each load comes down, on her drawing
+  const DOWN = [
+    [128, 100],
+    [205, 84],
+    [186, 40]
+  ];
   return {
     f,
-    state: () => ({ mode, looks, shuffles, frame: f.frame, at: [f.x, f.z], shade }),
+    state: () => ({
+      mode: play.now() || (does ? does.what : fly ? 'fly' : null),
+      stage,
+      wakes,
+      frame: f.frame,
+      at: [f.x, f.z],
+      pose: girl.poseName
+    }),
     step({ dt }) {
-      const was = t;
-      t += dt;
-      if (mode === 'look') {
-        const cross = q => was < q && t >= q;
-        if (cross(0.5)) sfx.swish(1);
-        if (cross(1.1)) sfx.boing();
-        if (cross(2.9)) sfx.giggle();
-        if (cross(4.8)) sfx.rustle();
-        if (t > 4.8) mode = null;
-        return;
+      clock += dt;
+      const shaking = play.now() === 'schud1';
+      play.step(dt);
+      if (shaking && Math.floor(clock / 0.16) !== Math.floor((clock - dt) / 0.16)) crumbs(150 + Math.random() * 130, 40 + Math.random() * 60, 10, 1.8, 1.4);
+      if (does) girlStep(dt);
+      lookOn(dt);
+      // (tapped again while the last load was coming down)
+      if (more && !does && !fly && !play.busy()) {
+        more = false;
+        if (!girl.walking && Math.hypot(girl.x - SPOT[0], girl.z - SPOT[1]) < 0.3) begin();
       }
-      if (mode === 'shuffle') {
-        // shove, rest, shove: the card slides only in the first half of each
-        const n = Math.max(1, Math.round(Math.abs(to - from) / HOP)),
-          i = Math.min(n, Math.floor(t / 0.5)),
-          k = Math.min(1, (t / 0.5 - i) / 0.55),
-          e = i >= n ? 1 : (i + k * k * (3 - 2 * k)) / n;
-        if (Math.floor(was / 0.5) !== i && i < n) sfx.rustle();
-        f.x = from + (to - from) * e;
-        place();
-        if (i >= n) {
-          mode = null;
-          shade = 0;
+      if (fly) {
+        fly.t += dt;
+        const k = Math.min(1, fly.t / (LAND - THROW)),
+          to = f.point(DOWN[stage]);
+        load.x = fly.from[0] + (to.x - fly.from[0]) * k;
+        load.z = fly.from[2] + (f.z + 0.06 - fly.from[2]) * k;
+        load.floatY = load.y = fly.from[1] + (to.y - load.H / 2 - fly.from[1]) * k + Math.sin(k * Math.PI) * 0.4;
+        if (k >= 1) {
+          fly = null;
+          load.g.visible = false;
+          crumbs(...DOWN[stage], 26, 1.4, 0.9);
+          stage++;
+          clock = 0;
+          say('thud', 0.7);
+          say('snore');
+          play.play([[`plof${stage}`, 0.55]]);
         }
-        return;
       }
-      const sx = shadowOn();
-      shade = sx === null ? 0 : shade + dt;
-      if (shade > 1) {
-        // out of it, to the end of her line that lies furthest from it
-        const [a, b] = lane.map(q => q + ox),
-          free = q => Math.abs(q - sx),
-          goals = [sx + 1.25, sx - 1.25].map(q => Math.max(a, Math.min(b, q))).sort((p, q) => free(q) - free(p));
-        if (!goals.some(q => free(q) > HALF + 0.12 && shove(q))) shade = 0;
-      }
-      away = Math.hypot(girl.x - f.x, girl.z - f.z) > 3.6 ? away + dt : 0;
-      if (away > 2.5) {
-        away = 0;
-        shove(wx);
+      // left under the sand, she shakes it off by herself
+      alone = stage && !does && !fly && Math.hypot(girl.x - f.x, girl.z - f.z) > 4.5 ? alone + dt : 0;
+      if (alone > 14 && !play.busy()) {
+        alone = 0;
+        out();
       }
     }
   };

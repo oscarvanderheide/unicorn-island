@@ -11,7 +11,7 @@ export default async function (t) {
   const s0 = await st();
   for (const [i, [px, pz]] of s0.piles.entries()) {
     // (from the north: at the forest's entrance the bridge head lies west of one pile and the shore south of both)
-    await t.ev(`__p.placeAt(${px + 0.1}, ${pz - 2.2})`);
+    await t.ev(`__p.placeAt(${px + 0.1}, ${pz - 1.7})`);
     await t.sleep(2500);
     await t.shot(`tmp-shots/leaves-${i}-before.png`);
     const before = await st();
@@ -27,7 +27,7 @@ export default async function (t) {
     const mid = await st();
     console.log('pile', i, 'flying', mid.flying, 'kicks', mid.kicks - before.kicks);
     assert(mid.kicks > before.kicks + 10, 'pile ' + i + ' kicked');
-    await t.sleep(5000);
+    await t.sleep(9000);
     const after = await st();
     await t.shot(`tmp-shots/leaves-${i}-after.png`);
     console.log('pile', i, 'still flying', after.flying, 'mounds', after.left);

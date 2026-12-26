@@ -230,6 +230,8 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
     R = rng(1301),
     V3 = (x, y, z) => new THREE.Vector3(OX + X + x, Y + y, OZ + Z + z),
     her = () => [girl.x - OX - X, girl.z - OZ - Z],
+    // The falls keep moving in distant shots. Listen only from their bank.
+    heard = () => !S.flying() && S.audible(OX + X, OZ + Z, 7),
     POOL = moat - Y,
     // the plane the water falls in, the lip it falls from, half its width
     WZ = 0.3,
@@ -624,7 +626,7 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
       b.secs = secs;
       b.mode = 'vliegt';
       b.t = 0;
-      sfx.flutter();
+      if (heard()) sfx.flutter();
     };
   bird.onTap = () => {
     if (b.mode === 'bad') flyTo(() => STONE, 'steen');
@@ -632,7 +634,7 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
       // (under it goes, and up again on the same stone)
       b.mode = 'duikt';
       b.t = 0;
-      sfx.peep();
+      if (heard()) sfx.peep();
     }
   };
   function stepBird(dt) {
@@ -661,7 +663,7 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
         b.t = 0;
         if (b.mode === 'bad') {
           b.baths++;
-          sfx.peep();
+          if (heard()) sfx.peep();
         }
       }
     } else if (b.mode === 'bad') {
@@ -669,10 +671,10 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
       const splash = b.t % 1.5 < 0.8;
       b.frame = splash ? (Math.floor(b.t * 9) % 2 ? 4 : 1) : 0;
       if (splash && Math.random() < dt * 14) spit(b.x + (Math.random() - 0.5) * 0.4, b.y + 0.1, 0.7);
-      if (Math.floor(b.t / 1.5) !== Math.floor((b.t - dt) / 1.5)) sfx.splash(0.3);
+      if (heard() && Math.floor(b.t / 1.5) !== Math.floor((b.t - dt) / 1.5)) sfx.splash(0.3);
       big.fill = Math.max(0, big.fill - dt * 0.03);
       if (big.held || big.fill < 0.2 || big.wetFor > 0 || b.t > 14) {
-        sfx.peep();
+        if (heard()) sfx.peep();
         flyTo(() => STONE, 'steen');
       }
     } else if (b.mode === 'duikt') {
@@ -681,7 +683,7 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
       b.y = STONE[1] - Math.sin(clamp(k, 0, 1) * Math.PI) * 0.75 + (k < 0.2 ? 0.25 * Math.sin(k * 5 * Math.PI) : 0);
       b.x = STONE[0] - Math.sin(clamp(k, 0, 1) * Math.PI) * 0.45;
       if ((k > 0.25 && k - dt / 2 <= 0.25) || (k > 0.82 && k - dt / 2 <= 0.82)) {
-        sfx.splash(0.4);
+        if (heard()) sfx.splash(0.4);
         for (let i = 0; i < 7; i++) spit(b.x, POOL + 0.1, 0.9, b.z);
       }
       if (k >= 1) {
@@ -801,14 +803,14 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
         p.soot = Math.max(0, p.soot - dt * 0.2);
         const f = p.D.frames - 1 - Math.round(p.soot * 2);
         if (f !== was && f === 2) {
-          sfx.ding();
+          if (heard()) sfx.ding();
           const q = V3(...mid(p), WZ + 0.3);
           S.confetti(q.x, q.y, q.z, ['#fbe3c8', '#f2c65c'], 6, S.starGeo, 1.2);
         }
         if (p.ring <= 0) {
           p.ring = 0.34 + p.i * 0.16 + Math.random() * 0.3;
           // (loud when it comes in, a soft drumming afterwards; full, it only thuds)
-          sfx.tune(p.D.note, 'musicbox', 0.3, (0.12 + 0.5 * Math.exp(-p.wetFor / 4)) * (1 - p.fill * 0.6));
+          if (heard()) sfx.tune(p.D.note, 'musicbox', 0.3, (0.12 + 0.5 * Math.exp(-p.wetFor / 4)) * (1 - p.fill * 0.6));
           rings++;
         }
       }

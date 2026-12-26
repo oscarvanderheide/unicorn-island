@@ -88,7 +88,8 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
     t = 0,
     turn = 0, // whose turn a tap is: 0 the circle, 1 the fall
     asked = false, // (she is on her way to look)
-    call = 5,
+    call = 0,
+    greeted = false,
     open = 0, // all three with their beaks wide, for so long still
     idle = 0,
     flaps = 0,
@@ -112,12 +113,12 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
     open = 0;
     done.clear();
     if (!S.riding()) S.faceTo(x, z);
-    sfx.peep();
+    sfx.nestling();
   };
   const tap = () => {
     if (beat || asked || S.playing()) return;
     open = 0.9;
-    sfx.peep();
+    sfx.nestling();
     // (she stands right before the flower box: first she steps aside, to a spot beside the window)
     const [al, , out] = from([girl.x, y, girl.z]);
     if (S.riding() || S.flying() || Math.abs(al) > 0.75 || out > 2.4) return begin();
@@ -155,7 +156,7 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       flaps += dt * (dip > 0.05 ? 16 : 9);
       pose[i] = (dip > 0.05 ? 'panic' : 'flap') + (Math.floor(flaps) % 2 ? 'Down' : 'Up');
       f.lean = lim(((was[0] - pos[i][0]) / Math.max(dt, 1e-3)) * 0.16, -0.32, 0.32);
-      once(C.go + 0.55, 'glad', () => sfx.peep());
+      once(C.go + 0.55, 'glad', () => sfx.nestling());
       once(C.go + 1.3, 'more', () => sfx.flutter());
       once(C.go + 2.0, 'more2', () => sfx.flutter());
       for (const n of [0, 1]) pose[n] = watch(n, pos[i]);
@@ -172,8 +173,8 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       pos[i][1] += Math.sin(k * Math.PI) * 0.07;
       pose[i] = t < C.proud ? (Math.floor(t * 9) % 2 ? 'flapUp' : 'flapDown') : t < C.back ? 'proud' : 'sit';
       once(C.proud, 'hurray', () => {
-        sfx.peep();
-        [170, 340, 520].forEach(d => setTimeout(() => sfx.peep(), d));
+        sfx.nestling();
+        [170, 340, 520].forEach(d => setTimeout(() => sfx.nestling(), d));
       });
       const cheer = t > C.proud && t < C.back && Math.floor(t * 5) % 2;
       pose[0] = pose[1] = cheer ? 'wide' : 'right';
@@ -212,7 +213,7 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       }
       pose[1] = pose[2] = 'left';
     } else if (t < F.land) {
-      once(F.jump, 'jump', () => sfx.peep());
+      once(F.jump, 'jump', () => sfx.nestling());
       once(F.hang, 'hang', () => sfx.flutter());
       once(F.hang + 0.35, 'hang2', () => sfx.flutter());
       if (t < F.hang) {
@@ -252,10 +253,10 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       // up it comes with a leaf on its head
       once(F.up, 'pop', () => {
         sfx.rustle(0.6);
-        sfx.peep();
+        sfx.nestling();
       });
       // (it calls for her)
-      for (const d of [0.35, 0.6, 1.0]) once(F.up + d, 'call' + d, () => sfx.peep());
+      for (const d of [0.35, 0.6, 1.0]) once(F.up + d, 'call' + d, () => sfx.nestling());
       once(F.there - 0.9, 'mama', () => sfx.flutter());
       // where she goes: beside it on the edge of the box, up in a bow, and beside the nest. With her beak to the left
       const beak = n => {
@@ -284,7 +285,7 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
         mPose.face = -1;
         // she sits, has a good look at it, bends down
         mPose.f = t < F.there + 0.6 ? 0 : t < F.grip - 0.3 ? 5 : 3;
-        once(F.there + 0.1, 'well', () => sfx.peep());
+        once(F.there + 0.1, 'well', () => sfx.nestling());
         once(F.grip, 'got', () => sfx.click());
       } else if (t < F.nudge) {
         const k = part(t, F.lift, F.over),
@@ -311,12 +312,12 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
           leaf = false;
           const [px, py, pz] = at(home[i][0], home[i][1] + 0.12, 0.08);
           S.confetti(px, py, pz, ['#7f9d5e'], 1, undefined, 0.7);
-          sfx.peep();
+          sfx.nestling();
         });
       } else {
         once(F.home, 'thanks', () => {
           sfx.flutter();
-          [0, 160, 330].forEach(q => setTimeout(() => sfx.peep(), q));
+          [0, 160, 330].forEach(q => setTimeout(() => sfx.nestling(), q));
         });
         const k = part(t, F.home, F.end);
         mum = mix(DOWN, WENT, k * k);
@@ -363,7 +364,8 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       pos[i] = home[i].slice();
       f.lean = 0;
     });
-    call = 6;
+    call = 45;
+    greeted = true;
     idle = 0;
   };
 
@@ -385,12 +387,12 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       } else {
         // a cheep now and then gives them away, when she is close enough to hear
         call -= dt;
-        if (call <= 0) {
-          call = 6 + Math.random() * 6;
-          if (near(7)) {
-            open = 0.8;
-            sfx.peep();
-          }
+        if (!near(5)) greeted = false;
+        if (!greeted && call <= 0 && girl.walking && S.audible(x, z, 3.5) && !S.playing() && !S.flying()) {
+          greeted = true;
+          call = 45 + Math.random() * 45;
+          open = 0.8;
+          sfx.nestling();
         }
         // (each shuts its eyes for a moment in its own time)
         pose.forEach((_, i) => (idle + i * 1.7) % 5 > 4.75 && (pose[i] = 'sleep'));

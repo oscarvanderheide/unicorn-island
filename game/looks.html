@@ -15,6 +15,7 @@ canvas{filter:drop-shadow(1px 3px 3px rgba(60,40,30,.3))}
 </style>
 <div id="out"></div>
 <script type="module">
+import { WEAR } from './kids.js';
 import { FIGS, cutout, paperCanvas, drawKid, STYLES, SKINS, HAIRS } from './figures.js';
 const grain = paperCanvas(256, 7, 400), out = document.getElementById('out'), bad = [];
 const row = title => { const h = document.createElement('h2'); h.textContent = title; const r = document.createElement('div'); r.className = 'row'; out.append(h, r); return r; };
@@ -24,6 +25,17 @@ function check(c, label) { const g = c.getContext('2d'), d = g.getImageData(0, 0
 const one = (who, look, o, px = .42) => { const f = FIGS[who], c = cutout(f.w, f.h, g => drawKid(g, who, { ...o, look }), grain, 1); c.style.width = f.w * px * f.size / 1.2 + 'px'; check(c, who + ' ' + JSON.stringify(look) + ' ' + JSON.stringify(o)); return c; };
 const box = (to, label, ...cs) => { const b = document.createElement('div'); b.className = 'fig'; const s = document.createElement('div'); s.className = 'steps'; s.append(...cs); const n = document.createElement('div'); n.textContent = label; b.append(s, n); to.append(b); };
 const POSES = [['side', 'stand', 0], ['side', 'walk', 4], ['front', 'stand', 0], ['front', 'walk', 4], ['back', 'stand', 0], ['back', 'walk', 7], ['side', 'sit', 0], ['side', 'ride', 0], ['front', 'up', 0], ['side', 'hold', 0]];
+// (?duik: only the diving mask, with every way to wear her hair and everything there is to put on; `who=fenna` for one of them)
+const ask = new URLSearchParams(location.search), DUIK = ask.has('duik');
+if (DUIK) for (const who of ask.get('who') ? [ask.get('who')] : ['anna', 'fenna']) {
+  const r = row(who + ': de duikbril'), up = +ask.get('duik') || 0;
+  const four = (label, look, wear) => box(r, label, ...[['side'], ['front'], ['back'], ['side', 'swim', 3]].map(([view, pose = 'stand', f = 0]) => one(who, look, { view, pose, f, wear: { ...wear, duik: up } }, .4)));
+  for (const body of ['meisje', 'jongen']) for (const style of STYLES) four(style + ' ' + body, { style, body, bril: style === 'kort' }, {});
+  for (const head of [...WEAR.head]) four(head, {}, { head });
+  for (const dress of WEAR.dress) four(dress, {}, { dress });
+  four('kroon, lang', { style: 'lang' }, { head: 'kroon' }); four('hoed, krul', { style: 'krul' }, { head: 'hoed' }); four('sjaal, vleugels', { style: 'twee' }, { neck: 'sjaal', back: 'vleugels' });
+}
+else {
 for (const body of ['meisje', 'jongen']) for (const who of ['anna', 'fenna']) {
   const r = row(`${who}, ${body}: elke haardracht, elke houding`);
   for (const style of STYLES) box(r, style, ...POSES.map(([view, pose, f]) => one(who, { style, body }, { view, pose, f }, .3)));
@@ -33,6 +45,8 @@ for (const body of ['meisje', 'jongen']) for (const who of ['anna', 'fenna']) {
 { const r = row('met bril, en met dingen van het kraampje aan');
   const wears = [{}, { dress: 'onesie' }, { dress: 'jurkregenboog', head: 'kroon' }, { dress: 'jurkblauw', head: 'hoed', back: 'vleugels' }, { dress: 'jurkgeel', neck: 'ketting', hand: 'knuffel', head: 'strik' }];
   for (const style of STYLES) box(r, style, ...wears.flatMap((wear, i) => ['side', 'front', 'back'].map(view => one(i % 2 ? 'fenna' : 'anna', { style, body: i > 2 ? 'jongen' : 'meisje', bril: true, skin: 'bruin', hair: 'zwart' }, { view, wear }, .28)))); }
+{ const r = row('de piraat uit de kist'); for (const [who, body] of [['anna', 'meisje'], ['fenna', 'meisje'], ['fenna', 'jongen'], ['anna', 'jongen']]) box(r, who + ' ' + body, ...[...POSES, ['side', 'up', 0], ['front', 'bedL', 0]].map(([view, pose, f]) => one(who, { body }, { view, pose, f, wear: { dress: 'piraat' } }))); }
 { const r = row('in bed en op het kussen'); for (const style of STYLES) box(r, style, ...['bedL', 'napR'].map(pose => one('anna', { style, skin: 'honing', hair: 'rood' }, { pose }, .3))); }
+}
 window.__bad = bad; window.__ready = true;
 </script>

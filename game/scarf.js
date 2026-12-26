@@ -3,9 +3,10 @@
 //
 //   a tap      she knits like mad for a moment and the scarf grows: off her needles, over the grass. The third time it is long
 //              enough, and it winds itself round and round the unicorn, until only eyes and horn stick out. The unicorn
-//              shakes, off it springs, and it wears a scarf of an ordinary size from then on (S.scarf, in the save).
-//              No unicorn yet: round the girl instead, up to her eyes; she shakes, it springs loose and rolls itself up in
-//              grandma's lap. She keeps nothing on
+//              shakes itself free and all the extra knitting bursts into little squares of paper: the scarf on the needles
+//              is at once as short as it was. The unicorn wears one of an ordinary size from then on (S.scarf, in the save).
+//              No unicorn yet: round the girl instead, up to her eyes; she frees herself in the same way, her arms in the
+//              air, and keeps nothing on
 //   a pull     take the end with a finger and pull: it comes undone, row by row, back to the needles. Grandma looks at two bare
 //              needles, looks at her, and laughs; then she casts on again
 //
@@ -101,27 +102,6 @@ function fringeTexture() {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-/** the scarf rolled up, in her lap */
-export const ROLL = {
-  w: 100,
-  h: 100,
-  frames: 1,
-  size: 0.34,
-  thing: true,
-  does: ['rolled up'],
-  draw(g) {
-    piece(g, '#E8505B', E(50, 50, 38, 38));
-    for (const [r, c] of [
-      [31, '#F4ECDC'],
-      [26, '#E8505B'],
-      [19, '#E6B748'],
-      [14, '#E8505B'],
-      [7, '#F4ECDC']
-    ])
-      ink(g, c, E(50, 50, r, r));
-    piece(g, '#E8505B', C(56, 84, 80, 84, 5), 0.6);
-  }
-};
 /** a tangle of wool: what is left of the scarf when it is pulled undone */
 export const WOOL = {
   w: 120,
@@ -197,23 +177,21 @@ export function longScarf(S, oma) {
   const grip = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
   grip.userData.live = true;
   S.root.add(grip);
-  const roll = S.figure('sjaalrol', ROLL),
-    wool = S.figure('wolkluwen', WOOL);
-  roll.g.visible = wool.g.visible = false;
-  roll.with = wool.with = oma.f;
-  roll.turns = 0;
+  const wool = S.figure('wolkluwen', WOOL);
+  wool.g.visible = false;
+  wool.with = oma.f;
 
   // where it goes over the grass: from under her feet, forward and in a lazy bend to the spot where it winds
   const SPOT = [oma.f.x - 1.2, oma.f.z + 1.0];
   let long = SHORT, // how long it is now
     want = SHORT,
     fast = 1,
-    mode = 'knit', // knit | grow | call | wind | held | shake | fall | back | rolled | pulled | bare | laugh
+    mode = 'knit', // knit | grow | call | wind | held | shake | free | pulled | bare
     t = 0,
     asks = 0,
     who = null, // whoever is being wrapped
     coil = null, // the way round them: { y0, r(y), ... }
-    loose = 0, // 0 tight round them .. 1 lying round their feet
+    loose = 0, // 0 tight round them .. 1 lying round their feet (shaking gets it a little loose)
     wag = 0,
     pull = null,
     wraps = { uni: 0, girl: 0 },
@@ -477,8 +455,28 @@ export function longScarf(S, oma) {
   const film = {
     rest: true,
     step() {
-      girl.poseName = null;
+      girl.poseName = mode === 'free' && who === girl && t < 0.75 ? 'up' : null;
     }
+  };
+  /** all of it that is longer than usual bursts into little squares of paper, there where it was */
+  const burst = () => {
+    way(long);
+    const n = 84,
+      gap = (long - SHORT) / n;
+    let s = 0,
+      next = SHORT + gap / 2;
+    for (let i = 1; i < pts.length && next < long; i++) {
+      const a = pts[i - 1],
+        b = pts[i],
+        d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+      for (; next <= s + d && next < long; next += gap) {
+        const k = (next - s) / (d || 1),
+          col = ['#E8505B', '#F4ECDC', '#E8505B', '#E6B748'][Math.floor(Math.random() * 4)];
+        S.confetti(mix(a[0], b[0], k), mix(a[1], b[1], k) + 0.03, mix(a[2], b[2], k), [col], 1, undefined, 2.3);
+      }
+      s += d;
+    }
+    long = want = SHORT;
   };
   const stepTo = (f, x, z, dt, v) => {
     const dx = x - f.x,
@@ -518,9 +516,9 @@ export function longScarf(S, oma) {
   /** a tap on grandma: the next beat. While one is going on it changes nothing */
   const ask = () => {
     if (S.playing() || (oma.shown() !== null && mode === 'knit' && !mad)) return;
-    if (!['knit', 'rolled'].includes(mode)) return;
+    if (mode !== 'knit') return;
     const next = () => {
-      if (!['knit', 'rolled'].includes(mode) || S.playing()) return;
+      if (mode !== 'knit' || S.playing()) return;
       lay();
       if (long < L1() - 0.1) {
         want = L1();
@@ -557,7 +555,7 @@ export function longScarf(S, oma) {
   const v = new THREE.Vector3();
   S.drag(grip, {
     start(x, y) {
-      if (S.playing() || !['knit', 'rolled'].includes(mode) || long < SHORT + 0.2) return false;
+      if (S.playing() || mode !== 'knit' || long < SHORT + 0.2) return false;
       pull = { x, y, way: 0, from: long, at: S.fingerAt(x, y, v.set(...tip)) };
       return true;
     },
@@ -612,7 +610,7 @@ export function longScarf(S, oma) {
   };
 
   oma.f.onTap = ask;
-  oma.busy = () => !['knit', 'rolled'].includes(mode);
+  oma.busy = () => mode !== 'knit';
 
   return {
     ask,
@@ -699,44 +697,26 @@ export function longScarf(S, oma) {
         if (Math.floor(t * 8) !== Math.floor((t - dt) * 8)) sfx.rustle();
         if (t > 1.05) {
           who.lean = 0;
+          burst();
+          coil = null;
+          loose = 0;
           sfx.boing();
+          sfx.whoosh();
           who.hopV = 2.4;
           if (who === uni) {
             wraps.uni++;
             S.scarf(true);
           } else wraps.girl++;
-          go('fall');
+          oma.show(8);
+          go('free');
         }
-      } else if (mode === 'fall') {
-        const k = Math.min(1, t / 0.4);
-        loose = 0.3 + 0.7 * k * k;
-        if (t > 0.75) {
-          want = SHORT;
-          fast = Math.max(5, (long - SHORT) / 1.5);
-          sfx.whoosh();
-          go('back');
-        }
-      } else if (mode === 'back') {
-        // home it runs; without a unicorn it rolls itself up in her lap
-        const mine = who === girl;
-        oma.show(8);
-        if (mine) {
-          roll.g.visible = true;
-          roll.grow = Math.min(1, t / 1.5);
-        }
-        if (long < ways && coil) {
-          // (off whoever it was round: free again)
-          if (S.playing() === film) S.stopPlay();
-          if (who === uni) uni.busy = false;
-          coil = null;
-          if (mine) roll.stay = true;
-        }
-        if (long <= want + 1e-3) {
+      } else if (mode === 'free') {
+        // out of it, and the bits come down round her: a moment to look at that
+        if (t > 1.1) {
           release();
-          sfx.pop();
-          go(roll.stay ? 'rolled' : 'knit');
+          go('knit');
         }
-      } else if (mode === 'rolled' || (mode === 'knit' && !roll.g.visible)) {
+      } else if (mode === 'knit') {
         if (oma.shown() === 8 && t > 1.2) oma.show(null);
       } else if (mode === 'pulled') {
         oma.show(long < 0.9 ? 7 : null);
@@ -745,7 +725,7 @@ export function longScarf(S, oma) {
           long = want = 0;
           undone++;
           pull = null;
-          sfx.pop();
+          sfx.cloth();
           go('bare');
         } else if (!pull && t > 0.4) {
           // (let go halfway: the rest stays as it is, and she knits on from there)
@@ -763,20 +743,6 @@ export function longScarf(S, oma) {
           want = SHORT;
           fast = 0.5;
           go('grow');
-        }
-      }
-      if (roll.g.visible) {
-        const q = oma.f.point([112, 176]);
-        // (it unrolls again as she knits on with it)
-        if (mode === 'grow') roll.grow = Math.max(0, (roll.grow ?? 1) - dt * 1.6);
-        roll.x = q.x;
-        roll.z = q.z + 0.03;
-        roll.floatY = roll.y = q.y - 0.02;
-        roll.g.scale.setScalar(Math.max(0.05, roll.grow ?? 1));
-        roll.lean = 0;
-        if (mode === 'grow' && roll.grow <= 0) {
-          roll.g.visible = false;
-          roll.stay = false;
         }
       }
       if (wool.g.visible) {

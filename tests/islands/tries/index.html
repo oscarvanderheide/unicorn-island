@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Candy Island: two rough tries</title>
+<meta name="claude:search" content="Two small playable toy sketches in a cut-paper style. One is a cake that folds open like a paper lantern when touched; the other is a wall of chutes where a ball of dough rolls down and becomes a sweet. Pick one of two picture buttons to play.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f3d3d3;color:#5a3a4a;font:600 18px/1.3 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+main{height:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;padding:18px;box-sizing:border-box;align-content:center;max-width:1240px;margin:auto}
+main button{all:unset;cursor:pointer;background:#fffaf0;border-radius:14px;padding:9px 9px 11px;box-shadow:0 6px 14px rgba(90,40,60,.28);text-align:center;min-width:0}
+main button:focus-visible,#back:focus-visible{outline:4px solid #c9605e;outline-offset:3px}
+img{display:block;width:100%;aspect-ratio:2/1;max-height:62vh;object-fit:cover;border-radius:8px;margin-bottom:9px}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#back{all:unset;cursor:pointer;position:fixed;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:#fffaf0;box-shadow:0 3px 8px rgba(90,40,60,.35);display:grid;place-items:center;z-index:2}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="menu">
+<button id="b-cake"><img src="cake.jpg" alt="">The folding cake</button>
+<button id="b-sweets"><img src="sweets.jpg" alt="">The sweet wall</button>
+</main>
+<iframe id="play" hidden title="Try"></iframe>
+<button id="back" hidden aria-label="Back to the two tries"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#5a3a4a" stroke-width="3" stroke-linecap="round"><path d="M5 5 17 17M17 5 5 17"/></svg></button>
+<script>
+{
+  const $ = i => document.getElementById(i), show = n => {
+    const on = n === 'cake' || n === 'sweets';
+    $('menu').hidden = on; $('play').hidden = $('back').hidden = !on;
+    $('play').src = on ? `tests/islands/tries/${n}.html` : 'about:blank';
+  };
+  for (const n of ['cake', 'sweets']) $('b-' + n).onclick = () => { location.hash = n; };
+  $('back').onclick = () => { location.hash = 'menu'; };
+  addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

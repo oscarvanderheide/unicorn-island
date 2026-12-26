@@ -354,7 +354,8 @@ export function father(S, x, z) {
   };
 }
 
-/** the baker, with his tray */
+/** the baker, with his tray. A tap, by turns: a bun for her; he juggles all three; he throws them far too high. Nothing comes down, he
+ *  looks up, and then: one on his hat, which goes over his eyes, one for her unicorn (or on the tray), one in her hands */
 export function baker(S, x, z, side = 1) {
   // (side -1: she comes to him from his left, when something stands at his right)
   const { girl, sfx } = S,
@@ -365,7 +366,143 @@ export function baker(S, x, z, side = 1) {
   let mode = null,
     t = 0,
     held = false,
-    given = 0;
+    given = 0,
+    turn = 0,
+    n = 0;
+  const FROM = 0.69, // the tray's height, and where his three buns lie on it
+    LIE = [0.21, 0.34, 0.47],
+    buns = LIE.map((_, i) => {
+      const b = S.figure('bakkerbroodje' + i, PROPS.broodje);
+      b.g.visible = false;
+      return b;
+    });
+  /** bun i at `d` in front of him and `h` high; without d it is gone */
+  const at = (i, d, h, z = 0.06) => {
+    const b = buns[i];
+    b.g.visible = d != null;
+    if (d == null) return;
+    b.x = f.x + f.face * d;
+    b.z = f.z + z;
+    b.floatY = b.y = (f.y || 0) + h;
+  };
+  const clear = () => buns.forEach((_, i) => at(i));
+  const hers = () => {
+    S.hands.take(me, down);
+    held = true;
+  };
+  const laugh = () => {
+    clear();
+    mode = 'laugh';
+    t = 0;
+    f.hopV = 1.6;
+  };
+  /** t between a and b, as 0..1 */
+  const part = (a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const JUGGLE = 1.2, // seconds one bun is in the air
+    ROUNDS = 3;
+  const juggle = () => {
+    LIE.forEach((d, i) => {
+      const s = (t - 0.3 - (i * JUGGLE) / 3) / JUGGLE;
+      if (s < 0 || s >= ROUNDS) return at(i, d, FROM);
+      const k = s % 1;
+      at(i, 0.2 + 0.34 * (0.5 - 0.5 * Math.cos(s * Math.PI)), FROM + 4 * k * (1 - k) * 0.95);
+    });
+    const c = Math.floor((t - 0.3) / (JUGGLE / 3));
+    if (c > n && c <= ROUNDS * 3 + 2) {
+      n = c;
+      sfx.hop();
+    }
+    if (t > 0.3 + JUGGLE * (ROUNDS + 2 / 3) + 0.25) {
+      sfx.giggle();
+      laugh();
+    }
+  };
+  const UPTOP = 6;
+  let forUni = false;
+  const tooHigh = () => {
+    const once = (k, when, fn) => {
+      if (n === k && t > when) {
+        n++;
+        fn();
+      }
+    };
+    once(0, 0.35, () => {
+      f.hopV = 2.2;
+      sfx.boing();
+    });
+    // up, out of the picture, one just behind the other
+    if (t < 1.7) {
+      LIE.forEach((d, i) => at(i, d, FROM + UPTOP * part(0.35 + i * 0.08, 1.3 + i * 0.08)));
+      return;
+    }
+    const u = S.uni,
+      hat = 1.66;
+    once(1, 1.7, () => {
+      forUni = !!u && !u.away && Math.hypot(u.x - f.x, u.z - f.z) < 3.5;
+    });
+    // the first: on his hat
+    if (t < 3.0) at(0, 0.03, hat + UPTOP * (1 - part(2.7, 3.0)));
+    once(2, 3.0, () => {
+      sfx.thud(1);
+      f.hopV = 1.2;
+    });
+    if (t >= 3.0 && t < 5.6) at(0, 0.05 + Math.sin(t * 5) * 0.015, 1.34 + (f.hop || 0));
+    // the second: her unicorn has it, or it is back on the tray
+    const k = part(3.6, 3.95);
+    if (forUni && n < 4) {
+      const b = buns[1];
+      b.g.visible = k > 0;
+      b.x = u.x + u.face * u.W * 0.36;
+      b.z = u.z + 0.07;
+      b.floatY = b.y = (u.y || 0) + u.H * 0.42 + UPTOP * (1 - k);
+    } else if (!forUni) at(1, 0.34, FROM + UPTOP * (1 - k));
+    once(3, 3.95, () => {
+      if (forUni) {
+        at(1);
+        u.hopV = 2.2;
+        S.confetti(
+          u.x + u.face * 0.4,
+          (u.y || 0) + u.H * 0.45,
+          u.z + 0.1,
+          ['#e8c58f', '#d9a066', '#f6efe2'],
+          8,
+          undefined,
+          1.4
+        );
+        sfx.munch();
+      } else sfx.hop();
+    });
+    // the third: into her hands, if she is still there
+    const by = Math.hypot(girl.x - f.x, girl.z - f.z) < 2 && !girl.walking;
+    if (n < 5) {
+      const q = part(4.4, 4.75),
+        b = buns[2];
+      if (by) {
+        const hand = S.hand();
+        b.g.visible = q > 0;
+        b.x = hand.x + girl.face * 0.06;
+        b.z = hand.z + 0.05;
+        b.floatY = b.y = hand.y - 0.08 + UPTOP * (1 - q);
+      } else at(2, 0.47, FROM + UPTOP * (1 - q));
+    }
+    once(4, 4.75, () => {
+      sfx.hop();
+      if (!by) return;
+      at(2);
+      hers();
+      girl.hopV = 1.4;
+    });
+    // and the hat comes up again: the bun flies off it, onto the tray
+    if (t >= 5.6) {
+      const w = part(5.6, 6.1);
+      at(0, 0.05 + 0.16 * w, 1.34 + (FROM - 1.34) * w + Math.sin(w * Math.PI) * 0.5);
+    }
+    once(5, 5.6, () => sfx.boing());
+    once(6, 6.15, () => {
+      sfx.giggle();
+      laugh();
+    });
+  };
   const down = () => {
     held = false;
     bun.g.visible = false;
@@ -398,23 +535,39 @@ export function baker(S, x, z, side = 1) {
         girl.view = 'side';
         girl.face = -side;
         f.face = side;
-        mode = 'give';
-        t = 0;
+        mode = ['give', 'juggle', 'high'][turn++ % 3];
+        t = n = 0;
         sfx.hop();
       },
       1.2
     );
   };
-  f.act = () => f.setFrame(mode === 'give' ? 1 : mode === 'laugh' ? 2 : 0);
+  f.act = () =>
+    f.setFrame(
+      mode === 'give'
+        ? 1
+        : mode === 'laugh'
+          ? 2
+          : mode === 'juggle' || mode === 'high'
+            ? mode === 'high' && t >= 3.0 && t < 5.6
+              ? 4
+              : 3
+            : 0
+    );
   return {
     f,
-    state: () => ({ frame: f.frame, held, given }),
+    state: () => ({ frame: f.frame, held, given, mode, t: +t.toFixed(1) }),
     step({ dt }) {
+      if (mode && S.playing()) {
+        clear();
+        mode = null;
+      }
       if (mode) {
-        t += dt;
+        t += Math.min(dt, 0.05);
+        if (mode === 'juggle') juggle();
+        else if (mode === 'high') tooHigh();
         if (mode === 'give' && t > 0.7) {
-          S.hands.take(me, down);
-          held = true;
+          hers();
           mode = 'laugh';
           t = 0;
           f.hopV = 1.6;
@@ -607,6 +760,8 @@ export function painter(S, x, z) {
     doek.material.needsUpdate = true;
   };
   put('blank');
+  // (on the same ledge: not when she stands at the rock's foot below)
+  const beside = r => near(f, girl, r) && Math.abs((girl.y || 0) - (f.y || 0)) < 1.5;
   const go = m => {
     mode = m;
     t = 0;
@@ -634,7 +789,7 @@ export function painter(S, x, z) {
         ? brush(tick)
         : mode === 'proud'
           ? 3
-          : mode === 'look' || mode === 'oh' || near(f, girl, 3.5)
+          : mode === 'look' || mode === 'oh' || beside(3.5)
             ? 2
             : 0
     );
@@ -686,7 +841,7 @@ export function painter(S, x, z) {
         f.lean = Math.sin(Math.min(t / 1.6, 1) * Math.PI * 2) * 0.06;
         if (now.begun) {
           sfx.giggle();
-          if (near(f, girl, 4) && !girl.walking && !S.playing()) girl.hopV = 1.4;
+          if (beside(4) && !girl.walking && !S.playing()) girl.hopV = 1.4;
         }
         if (t > 1.7) {
           f.lean = 0;
@@ -702,7 +857,15 @@ export function painter(S, x, z) {
           done++;
           f.hopV = 2.4;
           sfx.chime();
-          S.confetti(ez.x, 1.0, ez.z, ['#e98f8f', '#f2c65c', '#9ed9cf', '#bba6ea'], 18, undefined, 2.4);
+          S.confetti(
+            ez.x,
+            (ez.y || 0) + 1.3,
+            ez.z + 0.1,
+            ['#e98f8f', '#f2c65c', '#9ed9cf', '#bba6ea'],
+            18,
+            undefined,
+            2.4
+          );
         } else {
           mode = null;
           sfx.hop();
@@ -1134,7 +1297,6 @@ export function musician(S, name, spec, note, x, z, o) {
     loop = o.loop || 4.6,
     reward = o.reward || (name === 'harpist' ? 'harp' : 'luister-' + name);
   let tune = null,
-    gigging = false,
     mode = null,
     t = 0,
     plays = 0,
@@ -1147,6 +1309,7 @@ export function musician(S, name, spec, note, x, z, o) {
     cheered = false,
     guests = [],
     seat = null,
+    gigging = false,
     uniSeat = null;
   const ok = (px, pz) => {
     const h = S.heightAt(px, pz);
@@ -1173,7 +1336,7 @@ export function musician(S, name, spec, note, x, z, o) {
       { me, seats } = o.rim
         ? rimArc(...S.at([o.rim[0], o.rim[1]]), o.rim[2], o.rim[3], sizes, ok)
         : arc(f.x, f.z, R, sizes, ok);
-    seat = me;
+    seat = o.seat ? S.at(o.seat) : me;
     for (const a of guests) a.seats = [];
     who.forEach((q, i) => {
       q.a.seats[q.j] = seats[i];
@@ -1270,7 +1433,7 @@ export function musician(S, name, spec, note, x, z, o) {
       }
     }
   };
-  f.onTap = () => {
+  const hear = () => {
     if (S.playing() || sit || mode === 'play') return;
     gather();
     listen.look = [f.x, (f.z + seat[1]) / 2];
@@ -1286,23 +1449,23 @@ export function musician(S, name, spec, note, x, z, o) {
       0.8
     );
   };
+  f.onTap = hear;
   f.act = tick =>
     f.setFrame(mode === 'play' ? o.play[Math.floor(tick / 3) % o.play.length] : mode === 'end' ? o.end : o.rest);
   return {
     f,
-    /** play along in a film, sitting or not (yardfeast.js) */
-    gig(on) {
-      gigging = on;
-      if (on) {
-        mode = 'play';
-        t = 0;
-        next = 0.2;
-        tune = o.sound();
-      } else if (mode === 'play') {
-        if (tune && tune.stop) tune.stop();
-        mode = 'end';
-        t = 0;
-      }
+    /** she comes, sits down (on `o.seat`, or in the ring round the music) and listens: what a tap does, unless the island gives the tap
+     *  another meaning */
+    hear,
+    /** play `song` without her sitting down to listen: in a film (cakefeast.js) or for a dance (beachclub.js); 'rest': he stops a
+     *  moment, null: it is over, 'bow': it is over, and the last drawing is `o.end`. `speed`, `from`: as in S.sfx.song */
+    gig(song, inst = 'flute', speed = 1, from = 0) {
+      if (tune && tune.stop) tune.stop(gigging && song ? 0.08 : undefined);
+      gigging = !!song && song !== 'rest' && song !== 'bow';
+      tune = gigging ? S.sfx.song(song, inst, speed, from) : null;
+      mode = gigging ? 'play' : song === 'bow' ? 'end' : null;
+      t = 0;
+      next = 0.2;
     },
     state: () => ({
       frame: f.frame,
@@ -1367,7 +1530,7 @@ export function musician(S, name, spec, note, x, z, o) {
 /* ---------------- the witch of the forest ---------------- */
 /** A kind little witch, stirring a pot (Oscar: "dont make her look too scary ... a story element to be able to progress to
  *  the meadow"). The pot stands at her right (x, z is where she stands).
- *    before the egg is found   she is not there: only her pot, cold and empty (a tap: it wobbles)
+ *    before the egg is found   she is not there: only her pot, cold (a tap: it wobbles)
  *    the egg behind her        the first time she comes near, a little film (Oscar, 2026-11-29: "encountering her should
  *                              have some special cinematic elements to it to make it feel different from interaction with
  *                              other characters ... then she should have thinking bubbles for the items we need one by
@@ -1389,15 +1552,18 @@ export function musician(S, name, spec, note, x, z, o) {
  *  The potion shrinks the giant pumpkin on the bridge to the meadow (pumpkin.js, set-dorp.js). */
 /** the witch's pot cut from paper: 1 drawing unit is 1/200 of the pot's own measure. It is two cards, so she stirs in it
  *  and not behind it (Oscar, 2026-12-22): POTBACK, behind her, is the far half of the rim and the dark inside; POTCARD, in
- *  front, is the belly and the near half of the rim. Her spoon goes down between them. The brew is dark (Oscar,
- *  2026-12-03: a pale oval over the rim "looks weird"): the steam shows its colour */
+ *  front, is the belly and the near half of the rim. Her spoon goes down between them. The brew is green and stands a
+ *  little under the rim; its near half is on the front card, so the spoon goes into the middle of it */
+const BREW = '#86bd8c',
+  BREW_Y = 35;
 const POTBACK = {
   w: 200,
   h: 190,
   draw(g) {
     cPiece(g, '#6f5a80', cE(100, 30, 84, 24), 0.8);
     cInk(g, '#4a3a5c', cE(100, 32, 72, 18));
-    cInk(g, 'rgba(255,245,255,.14)', cE(78, 36, 22, 4));
+    cInk(g, BREW, cE(100, BREW_Y, 69, 14.5));
+    cInk(g, '#a9d3a4', cE(112, BREW_Y - 7, 30, 3));
   }
 };
 const POTCARD = {
@@ -1436,21 +1602,23 @@ const POTCARD = {
     // the lit side, printed on, and a darker belly underneath
     cInk(g, 'rgba(60,40,70,.22)', cE(100, 150, 70, 16));
     cInk(g, 'rgba(255,245,255,.22)', cE(60, 82, 15, 27, -0.3));
+    // the near half of the brew, before the spoon
+    cInk(g, BREW, cP([...half(69, 14.5, BREW_Y, 1)]));
     // the near half of the rim: a band of darker card
     cPiece(g, '#6f5a80', cP([...half(84, 24, 30, 1), ...half(72, 18, 32, -1)]), 0.8);
   }
 };
 export function witch(S, x, z, house = null) {
-  // the pot stands right under the bowl of her spoon, its rim below her hands, so she stirs in it and not beside it: the
-  // spoon dips in through the brew and the pot's front hides its bowl (Oscar, 2026-11-30: "shes like stirring next to the
-  // pot not in the pot itself"). Her card stands through the pot's middle, a little in front of it
+  // the pot stands beside her, under the bowl of her spoon: its near side hides the bowl, its rim stays clear of her dress.
+  // It keeps to the plane of her card (potStand below), whichever way the camera looks: her card stands between its halves
   const POT = 0.75,
     POT_TOP = 0.7 * POT, // (its size, and the height of its rim and brew)
-    POT_Z = 0.26; // (how far the pot's card stands in front of the pot's middle, towards the camera)
+    POT_OFF = 0.53, // (how far beside her its middle is)
+    POT_Z = 0.07; // (how far the pot's front stands before her card)
   const { girl, sfx } = S,
     f = make(S, 'heks', STORY.heks, x, z, 0),
-    [px, pz] = [x + 0.45, z - 0.04],
-    [wpx, wpz] = S.at([px, pz]);
+    [px, pz] = [x + POT_OFF, z];
+  let [wpx, wpz] = S.at([px, pz]);
   // the pot: round and plum-coloured on three little legs over a paper fire; what is in it shows on top
   const pot = new THREE.Group();
   pot.position.set(px, f.y || 0, pz);
@@ -1464,11 +1632,19 @@ export function witch(S, x, z, house = null) {
   // (sunk a little onto the fire: the rim lies under her hands, so the spoon is seen going in)
   potCard.position.set(0, -0.13, POT_Z);
   pot.add(potCard);
-  // (behind her; lowered by what the camera's downward look would lift it above the front half)
+  // (just behind her; lowered by what the camera's downward look would lift it above the front half)
   const potBack = standCard(POTBACK, 0.95);
-  potBack.position.set(0, -0.24, -0.1);
+  potBack.position.set(0, -0.17, -0.06);
   potBack.castShadow = false;
   pot.add(potBack);
+  // bubbles that swell and pop on the brew while the fire burns
+  const bubbles = [-0.17, 0.02, 0.2].map((bx, i) => {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(0.045, 14), paper(i % 2 ? '#c9e6bd' : '#a9d3a4'));
+    m.position.set(bx, 0.95 - 0.13 - (0.95 * (BREW_Y - 4)) / 190, i % 2 ? -0.045 : POT_Z + 0.01);
+    m.userData.live = true;
+    pot.add(m);
+    return m;
+  });
   const fire = new THREE.Group();
   fire.userData.live = true;
   pot.add(fire); // (the fire burns only while she is there)
@@ -1518,11 +1694,11 @@ export function witch(S, x, z, house = null) {
     look: [0, 0],
     rate: 1.2,
     shot: {
-      yaw: 0.32,
+      yaw: -0.4,
       span: 5.2,
       tall: 4,
-      rise: 0.2,
-      riseTall: 0.3,
+      rise: 0.42,
+      riseTall: 0.5,
       ly: 0.75,
       fx: 1,
       fz: 1,
@@ -1544,7 +1720,8 @@ export function witch(S, x, z, house = null) {
     showBottle.tilt = tip;
   };
   const stream = pourer(S, showBottle);
-  const HAT_AT = S.at([x - 0.55, z + 0.55]);
+  // (left of her as the camera sees it, so the bottle over it is not before her face)
+  const HAT_AT = S.at([x - 0.9, z + 0.21]);
   const present = gift(S, 'drankje', STORY.drankje);
   // her second brew, once the unicorn has hatched: wings, from three feathers (the owl's, the gull's, the peacock's)
   const featherWish = Object.fromEntries(
@@ -1571,11 +1748,11 @@ export function witch(S, x, z, house = null) {
     look: [0, 0],
     rate: 1,
     shot: {
-      yaw: 0.32,
+      yaw: -0.4,
       span: 6.6,
       tall: 4.6,
-      rise: 0.2,
-      riseTall: 0.3,
+      rise: 0.42,
+      riseTall: 0.5,
       ly: 0.8,
       fx: 1,
       fz: 1,
@@ -1619,7 +1796,7 @@ export function witch(S, x, z, house = null) {
   TRY.end = TRY.birds + 2 * 3.4 + 0.4;
   // where the baby stands for both films: on the witch's left, past her broom, in the open, where no pine stands between her
   // and the camera (Oscar, 2026-12-02: on the girls' right she was "partly behind ... a tree")
-  const BABY_AT = S.at([x - 1.55, z + 0.55]);
+  const BABY_AT = S.at([x - 1.23, z + 0.35]);
   // she and her baby step to where it can all be seen (the baby trots round in front of everybody to the witch's left)
   const stand = dt => {
     const dx = STAND[0] - girl.x,
@@ -1782,11 +1959,12 @@ export function witch(S, x, z, house = null) {
     look: [0, 0],
     rate: 0.8,
     shot: {
-      yaw: 0.34,
+      yaw: -0.4,
       span: 5.8,
       tall: 4.4,
-      rise: 0.2,
-      riseTall: 0.3,
+      // (over the tips of the pines in front, and into the pot)
+      rise: 0.4,
+      riseTall: 0.5,
       ly: 0.95,
       fx: 1,
       fz: 1,
@@ -2136,11 +2314,20 @@ export function witch(S, x, z, house = null) {
         jig = Math.max(0, jig - dt * 2.5);
         pot.rotation.z = Math.sin(jig * 18) * 0.08 * jig;
       }
-      // the pot's card turns to the camera, as she does
+      // the pot turns to the camera about her feet, as her card does, so it stays under her spoon and round it
       {
-        const [cx, cz] = S.camAt();
-        pot.rotation.y = Math.atan2(cx - wpx, cz - wpz) * 0.85;
+        const [cx, cz] = S.camAt(),
+          a = Math.atan2(cx - home[0], cz - home[1]) * 0.85;
+        pot.rotation.y = a;
+        wpx = home[0] + Math.cos(a) * POT_OFF;
+        wpz = home[1] - Math.sin(a) * POT_OFF;
+        pot.position.x = px + wpx - home[0] - POT_OFF;
+        pot.position.z = pz + wpz - home[1];
       }
+      bubbles.forEach((m, i) => {
+        const k = (time * 0.7 + i * 0.37) % 1;
+        m.scale.setScalar(fire.visible && fire.scale.x > 0.5 ? Math.max(0.001, k < 0.8 ? k * 1.25 : 0.001) : 0.001);
+      });
       if (show > 0) show -= dt;
       const on = show > 0;
       if (!on) wingWish = false;
@@ -2413,16 +2600,18 @@ export function witch(S, x, z, house = null) {
       else if (mode === 'pourhat') {
         // (slow enough for a small child to follow, Oscar 2026-12-22: the bottle comes up out of her hand, is held over
         // the hat a moment, tips, drips; then the hat shrinks)
-        const mouth = [HAT_AT[0] - 0.06, y0 + 1.1, HAT_AT[1] + 0.22],
-          up = Math.min(1, t / 1.8),
+        // (above the hat from the start: up out of the hand she holds over it, upright its foot is clear of the hat's tip)
+        const up = Math.min(1, t / 1.4),
           e = up * up * (3 - 2 * up),
-          lean = Math.max(0, Math.min(1, (t - 2.4) / 1.4)) * 2.05,
+          tipped = Math.max(0, Math.min(1, (t - 2.4) / 1.4)),
+          lean = tipped * 2.05,
+          mouth = [HAT_AT[0] - 0.06, y0 + 1.72 - 0.42 * tipped, HAT_AT[1] + 0.12],
           // (from the side away from her: from her side the bottle hid her face)
           foot = stream.foot(mouth, lean, -1);
         showBottle.g.visible = true;
-        showBottle.x = f.x - 0.4 + (foot[0] - f.x + 0.4) * e;
+        showBottle.x = f.x - 0.6 + (foot[0] - f.x + 0.6) * e;
         showBottle.z = f.z + 0.2 + (foot[2] - f.z - 0.2) * e;
-        showBottle.floatY = showBottle.y = y0 + 0.6 + (foot[1] - y0 - 0.6) * e + Math.sin(e * Math.PI) * 0.5;
+        showBottle.floatY = showBottle.y = y0 + 1.0 + (foot[1] - y0 - 1.0) * e + Math.sin(e * Math.PI) * 0.15;
         showBottle.face = 1;
         tip = -lean;
         // (its tilt set every frame, with its place: set only on the stop motion's steps it jittered)
@@ -2436,7 +2625,7 @@ export function witch(S, x, z, house = null) {
             HAT_AT[0],
             y0 + 0.3,
             HAT_AT[1] + 0.1,
-            ['#96599f', '#c7b4ee', '#f2c83f', '#f2709f'],
+            ['#96599f', '#c7b4ee', '#f2c83f', '#f6c3d5'],
             14,
             S.starGeo,
             1.8

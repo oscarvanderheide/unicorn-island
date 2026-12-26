@@ -2,10 +2,9 @@ import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
 
 export const raspberry = [13, 19.6];
 /** the gumball bath: its middle, and how far a ball rolls out from it */
-export const BATH = [16.4, 4.3, 1.6];
+export const BATH = [7.2, 24.2, 1.6];
 const jellies = [
   [...raspberry, 2.1, 1.32, '#f55485', '#c33767', '#ff94ad'],
-  [-15.6, 13.1, 1.55, 1.25, '#ffab35', '#db6726', '#ffe588'],
   [5.6, 37.9, 1.65, 1.3, '#a279ed', '#7750c3', '#ddbcff']
 ];
 
@@ -146,7 +145,7 @@ export function candySteps(S, flamingos) {
       surface.computeVertexNormals();
     };
   });
-  // The gumball bath, one of the market's rides, before the machine: a round floor with a red rim like the machine's own
+  // The gumball bath, on its lawn by the doors, the machine at its shoulder: a round floor with a red rim like the machine's own
   // (set-regenboog.js). A gentle inward slope gathers the balls into a new pile each time.
   for (const [r, h, col] of [
     [BATH[2] + 0.32, 0.05, '#e2525c'],

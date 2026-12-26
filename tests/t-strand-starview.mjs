@@ -1,0 +1,50 @@
+// Up the lighthouse: the view, the star found, the idea. Pictures tmp-shots/starview-*.png   PART=view (stop before finding it), PART=hint (a long wait)
+// The strip of the star coming up needs SPEED=1
+export default async function (t) {
+  const until = async (fn, n = 300) => {
+    for (let i = 0; i < n; i++) {
+      const v = await fn();
+      if (v) return v;
+      await t.sleep(250);
+    }
+    return null;
+  };
+  const light = () => t.ev(`__p.toy('vuurtoren')`);
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+  await until(() => t.ev('!!window.__p'));
+  await t.ev(`__p.storyPoint('The beach: the lighthouse blinks')`);
+  await t.sleep(3000);
+  await until(() => t.ev('!!window.__p'));
+  await t.sleep(1500);
+  await t.ev(`__p.tap('vuurtoren')`);
+  await until(async () => (await light()).mode === 'lamp');
+  await t.sleep(2500);
+  await t.shot('tmp-shots/starview-lamp.png');
+  const px = (x, y, z) => t.ev(`__p.point(${x}, ${y}, ${z})`),
+    s = await t.ev(`__p.toy('zeester')`),
+    b = await t.ev(`__p.toy('boot').boat`);
+  console.log('star at', s.x, s.z, 'on screen', await px(s.x, -0.6, s.z), 'boat on screen', await px(b[0], 0, b[1]), JSON.stringify(await light()));
+  if (process.env.PART === 'view') return;
+  if (process.env.PART === 'hint') {
+    // not found for a long while: its own light at its strongest
+    await until(async () => (await light()).t > 46.2);
+    await t.shot('tmp-shots/starview-hint.png');
+    return;
+  }
+  // the light swept past it, then resting on it: a strip of its coming up
+  await t.click(...(await px(s.x + 14, -0.6, s.z - 16)));
+  await t.sleep(1500);
+  await t.shot('tmp-shots/starview-past.png');
+  await t.click(...(await px(s.x, -0.6, s.z)));
+  for (const v of [0.4, 0.55, 0.75, 0.97]) {
+    await until(async () => (await t.ev(`__p.toy('zeester')`)).vis >= v, 40);
+    await t.shot(`tmp-shots/starview-up-${v}.png`);
+  }
+  await until(async () => (await light()).mode === 'found', 20);
+  console.log('found', await t.ev('__p.gear().star'));
+  for (const a of (process.env.PART === 'strip' ? [] : [3, 6, 9, 13, 21])) {
+    await until(async () => (await light()).t >= a || (await light()).mode !== 'found');
+    await t.shot(`tmp-shots/starview-found-${a}.png`);
+  }
+}
