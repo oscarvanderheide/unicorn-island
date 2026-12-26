@@ -204,6 +204,11 @@ export default async function (t) {
     await t.sleep(1500);
     await shot('c9-done');
     await say('done');
+    // (the alpaca hops home, round the saucer)
+    const t0 = Date.now();
+    await until(async () => !(await cups()).guest, 12);
+    console.log((await cups()).guest ? 'FAIL ' : 'ok   ', 'the guest is home again', ((Date.now() - t0) / 1000).toFixed(1));
+    await shot('c9-home');
   }
   // the first moments: nobody; a hiccup; two eyes over the sheet; the guests turn behind her back; she is stared at
   if (only === 'shy') {

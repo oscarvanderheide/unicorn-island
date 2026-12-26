@@ -302,10 +302,10 @@ export function square(S, fair) {
   };
 
   /* lent to the little theatre in the jungle: for as long as she is there, nobody of them stands on the street */
-  let lent = null; // the step of the story it was in
+  let lent = null; // { at: the step of the story it was in }
   const lend = is => {
     if (!is === !lent) return;
-    lent = is ? fair.at() : null;
+    lent = is ? { at: fair.at() } : null;
     march.hold(is);
     staff.cart.lend(is);
     for (const q of guests) {
@@ -379,7 +379,7 @@ export function square(S, fair) {
         wave += dt;
         if (wave > 2.6) held = false;
       }
-      if (lent && (white || !here || lent !== fair.at())) lend(false);
+      if (lent && (white || !here || lent.at !== fair.at())) lend(false);
       acts.step(dt);
       if (!lent) gather(dt);
       march.step(dt);
@@ -431,7 +431,7 @@ export function square(S, fair) {
     toys: {
       ...play.toys,
       stadhuis: houses.hall.toy,
-      uitlenen: { state: () => ({ lent, seen: [...guests.map(q => q.f), staff.cart.f].filter(f => f.g.visible).length }), lend },
+      uitlenen: { state: () => ({ lent: !!lent, seen: [...guests.map(q => q.f), staff.cart.f].filter(f => f.g.visible).length }), lend },
       ...staff.toys,
       optocht: march.toy,
       plein: {

@@ -38,7 +38,12 @@ export default async function (t) {
       await t.ev(`(__p.dbg.sets().find(s => s.name === 'regenboog').toys.popcornkar.go(), true)`);
       await until(async () => (await toy('popcornkar')).tour?.i === 1, 12, 'the cart on its way to ' + who);
       await shot(who + '-way');
-      await until(async () => (await toy('popcornkar')).tour?.back !== false || (await toy('popcornkar')).tour.i > (who === 'giraf' ? 2 : 3), 15, 'the cart at ' + who);
+      if (who === 'kangoeroe')
+        for (const i of [2, 3, 4]) {
+          await until(async () => ((await toy('popcornkar')).tour?.i ?? 9) >= i, 12, 'the cart on to ' + i);
+          await shot(who + '-way' + i);
+        }
+      await until(async () => (await toy('popcornkar')).tour?.back !== false || (await toy('popcornkar')).tour.i > (who === 'giraf' ? 2 : 4), 15, 'the cart at ' + who);
       await t.sleep(700);
       await shot(who + '-serve');
       await t.sleep(500);

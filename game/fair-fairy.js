@@ -1314,7 +1314,8 @@ export function fairy(S, fair) {
           }
         }
         if (slow > 22) {
-          slow = 12;
+          // (the second one waits as long as the first)
+          slow = 0;
           tear(torn[0] ? 1 : 0);
         }
       }

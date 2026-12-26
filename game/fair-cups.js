@@ -278,12 +278,21 @@ export function teacups(S, fair, comers) {
   };
   /** it leaps to [x, z] in the world, round the saucer if that is in between; true once there */
   const hopTo = (q, x, z, dt) => {
-    if (leap(S, q, x, z, dt)) return true;
-    const dx = q.f.x - wx,
+    const R0 = EDGE + 0.4,
+      dx = q.f.x - wx,
       dz = q.f.z - wz,
-      r = Math.hypot(dx, dz) || 1,
-      R0 = EDGE + 0.4;
-    if (r < R0) [q.f.x, q.f.z] = [wx + (dx / r) * R0, wz + (dz / r) * R0];
+      lx = x - q.f.x,
+      lz = z - q.f.z,
+      // (how near the middle the straight way comes)
+      k = Math.max(0, Math.min(1, -(dx * lx + dz * lz) / (lx * lx + lz * lz || 1)));
+    if (k === 0 || Math.hypot(dx + lx * k, dz + lz * k) >= R0) return leap(S, q, x, z, dt);
+    // round the rim, the shorter way
+    const a = Math.atan2(dz, dx),
+      b = Math.atan2(z - wz, x - wx) - a,
+      side = Math.sin(b) < 0 ? -1 : 1,
+      r = Math.max(R0, Math.hypot(dx, dz)) + 0.1,
+      c = a + side * 0.35;
+    leap(S, q, wx + Math.cos(c) * r, wz + Math.sin(c) * r, dt);
     return false;
   };
   const stepGuest = dt => {
