@@ -57,7 +57,7 @@ export default async function (t) {
     }
     if (mode !== 'sail') {
       await shot('notin');
-      throw new Error('not in the boat: ' + JSON.stringify(await js(`__p.toy('boot')`)));
+      throw new Error('not in the boat: ' + JSON.stringify([await js(`__p.toy('boot')`), await js('__p.info()')]));
     }
     // north along the fair's west side, then to what stands on the horizon
     for (let i = 0; i < 18 && !(await cliff()).ph; i++) {
