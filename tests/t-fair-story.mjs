@@ -1,5 +1,6 @@
 // The fair's whole story by a finger on the ground and on the things, from the jungle to the boat at the jetty (docs/islands/regenboog-fair-plan.md).
-//   node cdp.mjs tests/t-fair-story.mjs                 FROM=ribbon begins at that step (story book), FROM=blast in the boat at the beach; TO=party stops there
+//   node cdp.mjs tests/t-fair-story.mjs                 FROM=ribbon begins at that step (story book), FROM=blast in the boat at the beach; TO=party stops there;
+//                                                       PAPER=3 takes another paper on the way
 const NAMES = {
     jungle: 'The fair: alone in the jungle',
     square: 'The fair: through the tiny door, all white',
@@ -192,6 +193,14 @@ export default async function (t) {
         await touch(18.6, 0.6, 18.3);
         ok(await until(async () => (await work()).glitter > 0, 9), 'glitter');
         await free();
+      }
+      // PAPER=0..5: her sheet of one of the coloured rolls in the rack (fair-barn.js)
+      if (process.env.PAPER) {
+        const i = +process.env.PAPER,
+          was = (await work()).paper;
+        await touch(20.76 + 0.76 * ((i % 2) + 0.5), 0.12 + 0.76 * (2.5 - (i >> 1)), 13.6);
+        ok(await until(async () => (await work()).paper !== was, 4), 'a tap on a roll: another paper');
+        await t.sleep(700);
       }
       await shot('prints');
       ok(await until(async () => (await work()).snap.calling || (await work()).snap.cut, 60), 'the snapper asks for it');
