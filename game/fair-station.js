@@ -134,13 +134,69 @@ export function station(S, fair) {
   /* the boat is out: the picture stays on it while all three hop for joy. A tap on it in that time is remembered: then they get in at once */
   let burst = 0,
     eager = false,
-    boatAt = 0.4; // (where the boat is in that picture, from left to right)
+    boatAt = 0.4, // (where the boat is in that picture, from left to right)
+    wide = null; // (that picture)
+  const ride = fair.parts.ride,
+    [sx, sy, sz] = ride.star,
+    trio = () => [girl, S.uni && !S.uni.away ? S.uni : null, S.zus()];
+  /** the picture of a film between its fixed points: [when, [x, height, z] in the set's measure, how wide, how high it looks from] */
+  const between = (film, keys, t) => {
+    let i = 0;
+    while (i < keys.length - 2 && keys[i + 1][0] <= t) i++;
+    const [t0, a, w0, r0] = keys[i],
+      [t1, b, w1, r1] = keys[i + 1],
+      k = ease((t - t0) / (t1 - t0)),
+      m = (u, v) => u + (v - u) * k,
+      span = m(w0, w1);
+    film.look = S.at([m(a[0], b[0]), m(a[2], b[2])]);
+    Object.assign(film.shot, {
+      span,
+      tall: span * 0.75,
+      rise: m(r0, r1),
+      riseTall: m(r0, r1) + 0.06,
+      ly: m(a[1], b[1])
+    });
+  };
+  // (looked at from below, so that behind the star there is only sky, no other island; and no rocket either, for as long as the film lasts)
+  let bare = null;
+  const only = film => {
+    bare = film;
+    if (S.shared.rocketUp) S.shared.rocketUp.visible = !film;
+  };
+  const lookUp = is => {
+    for (const f of trio()) if (f) f.view = is ? 'back' : 'side';
+  };
+  const twinkle = () => {
+    sfx.chime();
+    ride.twinkle();
+  };
+  // their own boat, and they are glad; then its little wheels; then up along the rails, to the star; and back
+  const WHEELS = 2.6,
+    UP = 6,
+    HOME = 11,
+    END = 12.8;
   const joy = {
     rate: 3,
     look: S.at([x + 1.3, z + 0.5]),
-    shot: { fy: 0, fx: 1, fz: 1, lag: 0.5, min: 3, glide: 1, span: 9, tall: 6.8, rise: 0.3, riseTall: 0.38, ly: 0.75, dof: 0.3, range: 6 },
+    shot: {
+      fy: 0,
+      fx: 1,
+      fz: 1,
+      lag: 0.5,
+      min: 3,
+      glide: 1,
+      span: 9,
+      tall: 6.8,
+      rise: 0.3,
+      riseTall: 0.38,
+      ly: 0.75,
+      dof: 0.3,
+      range: 6
+    },
     touch(far, cx) {
-      if (burst > 0.15 && Math.abs(cx / innerWidth - boatAt) < 0.26) eager = true;
+      if (burst > UP - 0.4 && burst < HOME) burst = HOME;
+      else if (burst > 0.15 && Math.abs(cx / innerWidth - (burst > WHEELS && burst < HOME ? 0.45 : boatAt)) < 0.26)
+        eager = true;
       return { move() {}, end() {}, cancel() {} };
     },
     step(dt) {
@@ -157,15 +213,107 @@ export function station(S, fair) {
             if (f === S.uni) sfx.neigh();
           }
       });
-      if (burst > (eager ? 1.3 : 2.3)) {
+      const hit = q => was < q && burst >= q;
+      if (hit(2.3)) calm(true);
+      if (burst > 2.3) {
+        const a = wide,
+          b = [[x + 0.1, 0.55, z], 5.6, 0.3],
+          rails = [0.25, 0.5, 0.75].map((k, i) => [UP + 0.9 + i * 0.6, ride.back(k), 9 + i * 1.5, 0.2 - i * 0.14]);
+        between(
+          joy,
+          [
+            [2.3, ...a],
+            [WHEELS + 0.9, ...b],
+            [UP, ...b],
+            ...rails,
+            [UP + 2.9, [sx, sy - 0.8, sz], 14, -0.36],
+            [HOME, [sx, sy - 0.8, sz], 14, -0.36],
+            [END, ...a]
+          ],
+          burst
+        );
+        // (it rolls a little to and fro on them)
+        const q = burst - WHEELS - 1;
+        ride.nudge(q > 0 && q < 2.1 ? 0.42 * Math.sin((q / 2.1) * Math.PI * 4) * Math.sin((q / 2.1) * Math.PI) : 0);
+        if (hit(WHEELS + 1.1) || hit(WHEELS + 1.7) || hit(WHEELS + 2.3)) sfx.tick();
+        if (hit(WHEELS + 1.5)) sfx.giggle();
+        if (hit(UP - 0.5)) {
+          lookUp(true);
+          sfx.neigh();
+        }
+        if (hit(UP + 3)) twinkle();
+        if (hit(HOME)) lookUp(false);
+      }
+      if (burst > (eager ? 1.3 : END)) {
         calm();
         S.stopPlay();
       }
     }
   };
-  const calm = () => {
-    burst = 0;
+  const calm = (on = false) => {
     for (const f of [girl, S.zus()]) if (f?.poseName === 'up') f.poseName = null;
+    if (on) return;
+    if (burst > UP - 0.5) lookUp(false);
+    burst = 0;
+    ride.nudge(0);
+  };
+  /* She has the ribbon's end, and the unicorn sees it first: high over the garden, at the top of the rails, hangs the star. Once, a few
+     seconds; a tap brings her back. Not to the boat: that she finds herself */
+  let seen = false,
+    look = -1,
+    winding = false;
+  const glimpse = {
+    rate: 3,
+    look: [0, 0],
+    shot: {
+      fy: 0,
+      fx: 1,
+      fz: 1,
+      lag: 0.5,
+      min: 3,
+      glide: 1,
+      span: 11,
+      tall: 8,
+      rise: 0.3,
+      riseTall: 0.38,
+      ly: 1,
+      dof: 0.05,
+      range: 9
+    },
+    touch() {
+      if (look > 1.4) look = Math.max(look, 7);
+      return { move() {}, end() {}, cancel() {} };
+    },
+    step(dt) {
+      const was = look,
+        hit = q => was < q && look >= q,
+        [ox, oz] = S.at([0, 0]),
+        her = [girl.x - ox, 1.1, girl.z - oz];
+      look += dt;
+      girl.walking = false;
+      if (hit(0.3)) {
+        if (S.uni) S.uni.hopV = 3;
+        sfx.neigh();
+      }
+      if (hit(0.8)) {
+        lookUp(true);
+      }
+      between(
+        glimpse,
+        [
+          [0, her, 11, 0.3],
+          [1.5, her, 11, 0.3],
+          [2.8, [(her[0] + sx) / 2 - 2, 5, 9], 19, 0.2],
+          [4.2, [sx, sy - 0.8, sz], 15, -0.36],
+          [7, [sx, sy - 0.8, sz], 15, -0.36],
+          [9, her, 11, 0.3]
+        ],
+        look
+      );
+      if (hit(4.3)) twinkle();
+      if (hit(7.8)) lookUp(false);
+      if (look > 9) S.stopPlay();
+    }
   };
   // the way she winds up the ribbon, with how much of it is in the ball by then (the line itself: fair-garden.js)
   const WAY = [
@@ -181,6 +329,7 @@ export function station(S, fair) {
   ];
   const wind = () => {
     const next = WAY.find(([k]) => k > fair.ribbon() + 0.02);
+    winding = !!next;
     if (next) S.walkThen(...S.at([next[1], next[2]]), wind, 1.2);
     else S.walkThen(px + 0.75, pz, () => {}, 1.6);
   };
@@ -204,6 +353,10 @@ export function station(S, fair) {
         joy.shot.span = Math.max(9, far * 1.6 + 3);
         joy.shot.tall = joy.shot.span * 0.75;
         boatAt = 0.5 - far / 2 / joy.shot.span;
+        wide = [[x + far / 2, 0.75, z + 0.5], joy.shot.span, 0.3];
+        joy.shot.rise = 0.3;
+        joy.shot.ly = 0.75;
+        only(joy);
         S.play(joy);
       })();
     },
@@ -241,6 +394,22 @@ export function station(S, fair) {
         if (eager) {
           eager = false;
           if (here) getIn();
+        }
+      }
+      if (bare && S.playing() !== bare) only(null);
+      if (look >= 0 && S.playing() !== glimpse) {
+        look = -1;
+        lookUp(false);
+        // (she was on her way to the parcel: on she goes)
+        if (winding && here) wind();
+      }
+      if (!fair.past('ribbon')) seen = false;
+      if (at === 'ribbon' && here && !seen && girl.x < S.at([-16.4, 0])[0]) {
+        seen = true;
+        if (fair.ribbon() < 0.6 && !S.flying()) {
+          look = 0;
+          only(glimpse);
+          S.play(glimpse);
         }
       }
       if (open > 2.4 || !fair.past('boat')) open = -1;

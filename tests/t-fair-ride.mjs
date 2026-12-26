@@ -4,6 +4,7 @@
 //   ONLY=show                                          the fireworks: a sharp picture of each main moment. UP=1 the phone upright, HILLS=1 only the hills
 //   ONLY=ends                                          the long low stretch, how long the last hill takes, and the drop into the sea
 //   ONLY=star                                          the pace from the star into the water, watched with SPEED=1
+//   ONLY=tell                                          what tells the story: the star seen from the garden, the boat out of its paper. SPEED=1
 //   ONLY=parcel                                        the last parcel falls open
 //   ONLY=tap                                           what a tap on and round the boat goes to, and from behind it the ride begins
 //   ONLY=wind                                          a tap on the parcel from across the garden: she winds up the ribbon to it; the next opens it
@@ -16,6 +17,7 @@ export default async function (t) {
     STORY = {
       wind: 'The fair: together again, along the ribbon',
       parcel: 'The fair: together again, along the ribbon',
+      tell: 'The fair: together again, along the ribbon',
       cart: 'The fair: the star is hers, the sea is open'
     }[only] || 'The fair: the boat on its rails',
     js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
@@ -40,7 +42,7 @@ export default async function (t) {
   await t.sleep(2500);
   await ready();
   // (the origin of the island, from where the story book puts her at this step)
-  const [px, pz] = { parcel: [-4.4, 21], wind: [-4.4, 21], cart: [-53.8, 20] }[only] || [-44.4, 15.2],
+  const [px, pz] = { tell: [-4.4, 21], parcel: [-4.4, 21], wind: [-4.4, 21], cart: [-53.8, 20] }[only] || [-44.4, 15.2],
     g = (await js('__p.info()')).girl,
     O = [g[0] - px, g[1] - pz];
   if (only === 'parcel' || only === 'cart') {
@@ -101,6 +103,24 @@ export default async function (t) {
     await until(async () => (o => o.ph === 'drop' && o.t > 0.6)(await toy()), 40);
     const sea = await strip(20, 0.35);
     await sea.save('tmp-shots/ride-sea.jpg');
+    return;
+  }
+  if (only === 'tell') {
+    // (what tells the story: the star seen from the garden, and the boat out of its paper. SPEED=1)
+    await t.ev(`__p.placeAt(${O[0] - 15.2}, ${O[1] + 16.9})`);
+    await t.sleep(3000);
+    const a = await js(`__p.screenOf(${O[0] - 17.6}, 0.1, ${O[1] + 16.8})`),
+      one = await strip(24, 0.5, 6);
+    await t.click(a[0], a[1]);
+    await one.save('tmp-shots/tell-star.jpg');
+    await t.ev(`__p.placeAt(${O[0] - 43}, ${O[1] + 15.4})`);
+    await t.sleep(3500);
+    const b = await js(`__p.screenOf(${O[0] - 46}, 1.0, ${O[1] + 14})`);
+    await t.click(b[0], b[1]);
+    console.log((await until(async () => (await js(`__p.toy('kermis')`)).step === 'boat', 12)) ? 'ok   the boat is out' : 'FAIL not opened');
+    const two = await strip(30, 0.5, 6);
+    await two.save('tmp-shots/tell-boat.jpg');
+    for (const l of t.logs) if (/EXC|error/i.test(l)) console.log('LOG', l.slice(0, 600));
     return;
   }
   if (only === 'star') {

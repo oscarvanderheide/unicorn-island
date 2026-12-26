@@ -38,7 +38,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
     [14.4, -0.5, 2.25, 15, 0.34],
     [1.2, -0.6, 2.4, 16, 0.33],
     [-7.6, -0.6, 1.6, 16, 0.5],
-    [-13.7, -0.6, 0.7, 16, 0.42],
+    // (over the big wheel, which stands before these rails: nothing of it comes between)
+    [-13.2, -0.6, 0.7, 16, 0.8],
+    [-19.4, -0.6, 0.3, 16, 0.88],
+    [-25.0, -0.6, 0.15, 16, 0.82],
     [-32.4, -0.6, 0.1, 16, 0.28],
     [-44, -0.6, 0, 13, 0.3],
     [-48.2, 5.4, 0, 12.5, 0.34],
@@ -355,7 +358,7 @@ export function ride(S, fair) {
   }
   star.visible = false;
   root.add(star);
-  // a cloud of card hangs before it: only its glow shows round the rim. On the last hill the two halves drift apart
+  // a cloud of card on either side of it (they can close before it: showCloud)
   const cloud = live(new THREE.Group()),
     PUFFS = [
       [
@@ -469,18 +472,20 @@ export function ride(S, fair) {
       adrift += dt;
       loose.children.forEach((w, i) => {
         const [vx, vz] = [
-            [1.5, 0.75],
-            [1.1, -0.9],
-            [2.3, 0.35],
-            [2.0, -0.5]
+            [-0.8, 1.7],
+            [0, 0.9],
+            [-1.3, 2.9],
+            [-3.8, 2.2]
           ][i],
-          t1 = Math.max(0, adrift - 0.25 - i * 0.12),
-          far = 1.1 * (1 - Math.exp(-t1 * 1.3)) + t1 * 0.12;
+          // (one after the other, in a high bow, down beside the way the boat floats: this is where it stops being a cart)
+          t1 = Math.max(0, adrift - 0.3 - i * 0.2),
+          far = 1.4 * (1 - Math.exp(-t1 * 1.6)) + t1 * 0.05;
+        if (t1 && t1 <= dt) sfx.pop();
         w.position.set(
           vx * far,
           0.02 +
             Math.sin(adrift * 2.4 + i * 1.7) * 0.05 +
-            0.7 * Math.sin(Math.min(1, t1 / 0.8) * Math.PI) -
+            1.7 * Math.sin(Math.min(1, t1 / 1.1) * Math.PI) -
             (t1 ? 0 : 0.6),
           vz * far
         );
@@ -489,7 +494,9 @@ export function ride(S, fair) {
           adrift * 0.4 * (i % 2 ? 1 : -1),
           Math.sin(adrift * 2.2 + i * 2) * 0.12
         );
-        w.scale.setScalar(Math.max(0.01, ease((12 - adrift - i * 0.4) / 1.2)));
+        // (they turn over in the air)
+        w.rotation.x += Math.min(1, t1 / 1.1) * Math.PI * 2;
+        w.scale.setScalar(1.25 * Math.max(0.01, ease((12 - adrift - i * 0.4) / 1.2)));
       });
       if (adrift > 12) {
         adrift = -1;
@@ -828,7 +835,7 @@ export function ride(S, fair) {
           // (only there: after the third they dive at once, through whatever hangs on this side)
           if (i === 1) burst(h * 0.12, 0.62, big * 0.75, { hue: i * 2 + 1, kind: 'ring', wait: 0.35 });
           if (i > 1) burst(h * 0.92, -0.1, big * 0.85, { hue: i * 2 + 2, kind: 'star', wait: 0.6 });
-        } else if (i > 1) burstAt(q + 15, 0.5, 0.26, big, { kind: 'willow', rise: 1.2 }, 1.7);
+        } else if (i > 1) burstAt(q + 15, 0.6, 0.42, big, { kind: 'willow', rise: 1.2 }, 1.7);
         else burst(h * 0.75, 0.45, big, { kind: 'willow', rise: 1.2 });
       });
     },
@@ -1172,7 +1179,7 @@ export function ride(S, fair) {
       turnWheels(dt);
       rattle(was);
       sit(dt);
-      showCloud(dt, clamp((m.goal - 0.78) / 0.2, 0, 1));
+      showCloud(dt, 1);
       dust();
       if (say === 'top') {
         phase('top');
@@ -1418,14 +1425,15 @@ export function ride(S, fair) {
       hands = dropped = false;
       it.visible = true;
       it.userData.wheels.visible = true;
-      star.visible = cloud.visible = false;
+      // (from the garden she has seen it up there: it stays in sight, there they go)
+      star.visible = cloud.visible = !again;
       // (up there only the castle, far away; in the cart, later, the islands are simply there)
       others(again ? undefined : true);
       star.position.set(...HANG);
       star.scale.setScalar(1);
       halo.scale.setScalar(1);
-      apart = 0;
-      showCloud(0, 0);
+      apart = 1;
+      showCloud(0, 1);
       Object.assign(cam, { yaw: 0, span: 10.5, rise: 0.32, off: [0, 0, 0], was: null, ph: 'in' });
       phase('in');
       onLoop();
@@ -1433,7 +1441,16 @@ export function ride(S, fair) {
       return true;
     }
   };
-  let down = null;
+  let down = null,
+    nudge = 0,
+    flare = 0; // (the star flares up softly, twice)
+  Object.assign(fair.parts.ride, {
+    star: HANG,
+    nudge: q => (nudge = q),
+    twinkle: () => (flare = 1),
+    /** from the station back along the rails to the top: 0 to 1, in the set's measure */
+    back: k => T.loop.getPointAt(mix(1, T.sTop / T.LEN, k)).toArray()
+  });
   return {
     step({ dt }) {
       hull();
@@ -1451,8 +1468,27 @@ export function ride(S, fair) {
       if (star.visible) star.rotation.z = Math.sin(performance.now() / 700) * 0.12;
       if (ph !== 'top' && ph !== 'take') showMama(dt, false, 0);
       if (!ph) {
-        // (waiting at the station)
-        s = 0;
+        // (as long as they do not have it the star hangs over the top of the rails)
+        star.visible = cloud.visible = fair.past('ribbon') && !fair.past('done');
+        if (star.visible) {
+          star.position.set(...HANG);
+          flare = Math.max(0, flare - dt / 2.2);
+          const b = Math.sin(flare * Math.PI * 2) ** 2;
+          star.scale.setScalar(1 + 0.22 * b);
+          halo.scale.setScalar(1 + 0.12 * b);
+          if (flare && Math.floor(flare * 14) !== Math.floor((flare + dt / 2.2) * 14)) {
+            const a = flare * 40;
+            fire.dust(
+              [ox + HANG[0] + Math.cos(a) * 1.3, HANG[1] + Math.sin(a) * 1.1, oz + HANG[2] + 0.3],
+              Math.floor(flare * 14)
+            );
+          }
+          apart = 1;
+          showCloud(dt, 1);
+        }
+        // (waiting at the station; it can roll a little to and fro there: `nudge`)
+        for (const w of boat.userData.wheels.children) w.rotation.z -= (nudge - s) / 0.2;
+        s = nudge;
         onLoop();
         for (const g of [boat, cart]) {
           g.position.set(p.x, p.y + UP, p.z);

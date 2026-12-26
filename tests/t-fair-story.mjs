@@ -284,8 +284,11 @@ export default async function (t) {
       await reach('boat', 8);
     },
     async boat() {
-      // (the paper falls open first: a tap in that second is for nothing)
-      await t.sleep(4000);
+      // (the paper falls open first, and they look up at the star: a tap in that time is for nothing)
+      await t.sleep(1500);
+      await free();
+      // (and the picture is back)
+      await t.sleep(1500);
       await touch(-46, 0.9, 14.3);
       const ride = () => js(`__p.toy('achtbaan')`);
       ok(await until(async () => (await ride()).ph === 'round', 8), 'the ride begins');
