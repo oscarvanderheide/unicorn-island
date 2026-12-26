@@ -1,7 +1,7 @@
 // How the fair's swing ride is made (fair-swings.js lets it turn and lets her ride). One thing by itself that can stand anywhere: a round floor, a
 // striped tower, and a roof with eight chairs on strings. It moves the way a real one does: as it goes faster the roof climbs up the tower and tips
 // over a little, so that a wave runs round, and the chairs fly out by themselves, as far as the speed asks. Under the roof is a night sky with stars.
-//   theSwings()  -> { root, still, crew, chairs, riders, pose(s), moving(), onChair(...) }   (`crew`: who sits in it, apart from the rest)
+//   theSwings()  -> { root, still, crew, chairs, riders, pose(s), sitter(chair, yaw), moving() }   (`crew`: who sits in it, apart from the rest)
 // Everything folded has flat sides; its riders are cards.
 import { THREE, slab, card, circlePts, paper, whiteEdge, rng } from './kit.js';
 import { standCard } from './cardfield.js';
@@ -204,15 +204,15 @@ export function theSwings() {
       c = paper(COLS[i]),
       seat = slab([[-0.2, -0.26], [0.17, -0.26], [0.23, -0.18], [0.23, 0.18], [0.17, 0.26], [-0.2, 0.26]], 0, 0.06, c, whiteEdge),
       // (its back: a shell, across the way it goes)
-      back = card([[-0.25, -0.03], [0.25, -0.03], [0.29, 0.2], ...Array.from({ length: 13 }, (_, j) => [Math.cos((j / 12) * Math.PI) * 0.27, 0.26 + Math.sin((j / 12) * Math.PI) * 0.14 + Math.abs(Math.sin((j / 12) * Math.PI * 3)) * 0.05]), [-0.29, 0.2]], 0.05, c, whiteEdge), // prettier-ignore
-      dot = card(star(0.1), 0.02, paper(CREAM), whiteEdge),
+      back = card([[-0.25, -0.03], [0.25, -0.03], [0.28, 0.1], ...Array.from({ length: 13 }, (_, j) => [Math.cos((j / 12) * Math.PI) * 0.27, 0.13 + Math.sin((j / 12) * Math.PI) * 0.1 + Math.abs(Math.sin((j / 12) * Math.PI * 3)) * 0.04]), [-0.28, 0.1]], 0.05, c, whiteEdge), // prettier-ignore
+      dot = card(star(0.075), 0.02, paper(CREAM), whiteEdge),
       dot2 = dot.clone();
     back.position.x = -0.2;
     back.rotation.y = Math.PI / 2;
     back.rotation.order = 'YXZ';
     dot.rotation.y = dot2.rotation.y = Math.PI / 2;
-    dot.position.set(-0.165, 0.2, 0);
-    dot2.position.set(-0.235, 0.2, 0);
+    dot.position.set(-0.165, 0.13, 0);
+    dot2.position.set(-0.235, 0.13, 0);
     g.add(seat, back, dot, dot2);
     root.add(g);
     return { g, sit: new THREE.Vector3(), up: new THREE.Vector3(), a: 0 };
@@ -287,7 +287,7 @@ export function theSwings() {
     strings.instanceMatrix.needsUpdate = true;
     for (const r of riders) {
       const c = chairs[r.chair];
-      place(r.g, c, cam, r.D.under ? -0.05 : 0.02, twirl[r.chair]);
+      place(r.g, c, cam, r.D.under ? -0.07 : 0.01, twirl[r.chair]);
       const f = out < 0.2 ? 0 : out < 0.5 ? 1 : 2 + (Math.floor(t * (r.D.under ? 3 : 4.5) + r.chair) % 2);
       if (f !== r.f) {
         r.cards[r.f].visible = false;
@@ -295,11 +295,26 @@ export function theSwings() {
       }
     }
   };
+  /** how somebody with a front and a back (a girl) sits on chair `c`, seen from `yaw`: where her seat is, how she leans, and which side of her shows.
+   *  Seen from the front or from behind she sits on the edge of it, so that her legs hang down before it and not through it */
+  const sitter = (c, yaw, w = 0) => {
+    const a = c.a + w - yaw,
+      k = Math.cos(a),
+      s = Math.sin(a),
+      edge = 0.27 * Math.abs(s);
+    return {
+      at: c.sit.clone().addScaledVector(A.set(1, 0, 0).applyQuaternion(c.g.quaternion), edge).addScaledVector(c.up, 0.01),
+      lean: leanOf(c, yaw),
+      view: Math.abs(k) > 0.5 ? 'side' : s > 0 ? 'back' : 'front',
+      face: k < 0 ? -1 : 1
+    };
+  };
+  const leanOf = (c, yaw) => Math.asin(Math.max(-1, Math.min(1, -c.up.x * Math.cos(yaw) + c.up.z * Math.sin(yaw))));
   /** a card on chair `c`: turned to the camera, leaning as the chair does, and thin for a moment where it turns round */
   const place = (g, c, cam, up, w = 0) => {
     const yaw = cam(c.sit.x, c.sit.z),
       k = Math.cos(c.a + (w || 0) - yaw),
-      lean = Math.asin(Math.max(-1, Math.min(1, -c.up.x * Math.cos(yaw) + c.up.z * Math.sin(yaw))));
+      lean = leanOf(c, yaw);
     g.position.copy(c.sit).addScaledVector(c.up, up);
     g.rotation.set(0, yaw, lean, 'YXZ');
     g.scale.x = (k < 0 ? -1 : 1) * Math.max(0.3, Math.min(1, Math.abs(k) * 2.2));
@@ -313,6 +328,7 @@ export function theSwings() {
     strings,
     riders,
     pose,
+    sitter,
     /** what `pose` puts somewhere, for a twin of the ride that has to follow */
     moving: () => [roof, ...roof.children, ...chairs.map(c => c.g)]
   };

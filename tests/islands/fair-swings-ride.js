@@ -3,7 +3,7 @@ import { THREE, LATER } from '../../game/kit.js';
 import { theSwings, M } from '../../game/fair-swings-ride.js';
 import { standCard } from '../../game/cardfield.js';
 import { drawKid, kidPoints } from '../../game/kids.js';
-import { FIGS } from '../../game/figures.js';
+import { FIGS, babyPose } from '../../game/figures.js';
 export default async function (q) {
   const ks = (q.get('k') || '0,.3,.6,1').split(',').map(Number),
     near = q.has('near'),
@@ -49,7 +49,52 @@ export default async function (q) {
   };
   add(kid('fenna'), 0);
   add(kid('anna'), 1);
-  add({ side: { ...FIGS.baby, seat: [FIGS.baby.w * 0.46, FIGS.baby.h * 0.74], draw: g => FIGS.baby.draw(g, 0) } }, 7);
+  const baby = pose => ({ ...FIGS.baby, seat: [84, 183], draw: g => FIGS.baby.draw(g, babyPose(pose)) });
+  add({ side: baby('swing'), side2: baby('swing2') }, 7);
+  const sitting = (yaw, out) => {
+    for (const m of mine) {
+      const p = ride.sitter(ride.chairs[m.chair], yaw),
+        uni = m.cards.length < 3,
+        v = uni ? (out > 0.7 ? 'side2' : 'side') : p.view;
+      for (const [n, o] of m.cards) o.visible = n === v;
+      m.g.position.copy(uni ? ride.chairs[m.chair].sit : p.at);
+      m.g.rotation.set(0, yaw, p.lean, 'YXZ');
+      m.g.scale.x = p.view === 'side' || uni ? p.face : 1;
+    }
+  };
+  // everybody close up, all the way round (?seats=<how far the chairs are out>)
+  if (q.has('seats')) {
+    const out = +q.get('seats'),
+      who = [7, 0, 1, 3, 5, 6],
+      [w, h] = [250, 235];
+    r.setSize(1500, h * who.length);
+    cam.aspect = w / h;
+    cam.fov = 5.2;
+    cam.updateProjectionMatrix();
+    ride.still.visible = false;
+    const all = () =>
+      who.forEach((n, row) => {
+        for (let i = 0; i < 6; i++) {
+          r.setViewport(i * w, h * (who.length - 1 - row), w, h);
+          r.setScissor(i * w, h * (who.length - 1 - row), w, h);
+          ride.pose({ turn: (i / 6) * Math.PI * 2 + 0.25 - (n / 8) * Math.PI * 2, out, rise: 0.2, t: 0 });
+          sitting(0, out);
+          ride.chairs.forEach((c, j) => (c.g.visible = j === n));
+          for (const m of mine) m.g.visible = m.chair === n;
+          for (const m of ride.riders) m.g.visible = m.chair === n;
+          ride.tent.visible = false;
+          const { x, y, z } = ride.chairs[n].sit;
+          cam.position.set(x, y + 3, z + 24);
+          cam.lookAt(x, y + 0.25, z);
+          r.render(scene, cam);
+        }
+      });
+    all();
+    while (LATER.length) await new Promise(ok => setTimeout(ok, 50)), LATER.splice(0).forEach(f => typeof f === 'function' && f());
+    all();
+    window.ready = true;
+    return;
+  }
   const draw = () =>
     ks.forEach((k, i) => {
       const x = (i % 2) * W,
@@ -62,16 +107,7 @@ export default async function (q) {
         turn = +(q.get('turn') || 0.2) + i * 0.5,
         out = Math.atan(w * w * 0.5);
       ride.pose({ turn, out, rise: k, tilt: k * 0.13, round: 0.6 + i, t: i * 0.3 });
-      for (const m of mine) {
-        const c = ride.chairs[m.chair],
-          s = Math.sin(c.a),
-          kk = Math.cos(c.a),
-          v = m.cards.length < 2 || Math.abs(kk) > 0.6 ? 'side' : s > 0 ? 'back' : 'front';
-        for (const [n, o] of m.cards) o.visible = n === v;
-        m.g.position.copy(c.sit).addScaledVector(c.up, 0.02);
-        m.g.rotation.z = Math.asin(-c.up.x);
-        m.g.scale.x = kk < 0 ? -1 : 1;
-      }
+      sitting(0, out);
       r.render(scene, cam);
     });
   draw();

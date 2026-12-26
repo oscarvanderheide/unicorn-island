@@ -9,6 +9,7 @@
 // How it is made: fair-swings-ride.js; who sits in it: fair-swings-cast.js.
 import { theSwings, M } from './fair-swings-ride.js';
 import { run } from './sister.js';
+import { FIGS, babyPose } from './figures.js';
 
 const TAU = Math.PI * 2,
   // as fast as it goes (radians a second), as slowly as it sets off, and what a tap adds
@@ -21,7 +22,9 @@ const TAU = Math.PI * 2,
   TUNE = 'G4 C5 E5 G5 E5 C5 A4 D5 F5 A5 F5 D5 B4 D5 G5 F5 E5 C5 G4 E5 D5 B4 G4 D5'.split(' '),
   // their chairs: hers in front, the one on its right, the one on its left
   SEATS = [0, 1, 7],
-  EIGHTH = TAU / M.chairs;
+  EIGHTH = TAU / M.chairs,
+  // the unicorn's bottom in her drawing `swing` (figures.js): how far before the middle of it, how far above its foot
+  UNI = (([x, y], { w, h, size }) => [((x - w / 2) * size) / h, ((h - y) * size) / h])([84, 183], FIGS.baby);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   smooth = k => k * k * (3 - 2 * k);
 
@@ -105,28 +108,44 @@ export function swings(S, fair, [cx, cz]) {
   /** somebody on chair `q.i`: her seat on it, leaning as it does, seen from the side she is turned to */
   const sit = (q, dt) => {
     const f = q.f,
-      c = chairs[q.i],
-      [x, y, z] = seat(q.i),
-      yaw = toCamera(x, z),
-      lean = Math.asin(clamp(-c.up.x * Math.cos(yaw) + c.up.z * Math.sin(yaw), -1, 1)),
-      // (the unicorn lies over it on its belly)
-      low = q.uni ? 0.27 : 0,
-      [px, py] = [x + Math.sin(lean) * low, y - Math.cos(lean) * low];
+      [x0, , z0] = seat(q.i),
+      p = ride.sitter(chairs[q.i], toCamera(x0, z0), twist[q.i]),
+      // (the unicorn is only ever seen from the side; her card stands on its hooves, her bottom is further up)
+      at = q.uni ? chairs[q.i].sit : p.at,
+      [x, y, z] = [wx + at.x + (q.uni ? Math.cos(p.lean) * UNI[0] * -p.face + Math.sin(p.lean) * UNI[1] : 0), at.y, wz + at.z],
+      foot = q.uni ? y - Math.cos(p.lean) * UNI[1] + Math.sin(p.lean) * UNI[0] * -p.face : y;
     q.k = Math.min(1, q.k + dt / 0.55);
     const e = smooth(q.k);
     f.walking = false;
-    f.x = q.from[0] + (px - q.from[0]) * e;
+    f.x = q.from[0] + (x - q.from[0]) * e;
     f.z = q.from[1] + (z - q.from[1]) * e;
-    f.lift = q.from[2] + (py - (f.y || 0) - q.from[2]) * e + Math.sin(q.k * Math.PI) * 0.45;
-    f.lean = lean * e;
-    const a = c.a + twist[q.i] - yaw,
-      k = Math.cos(a);
-    if (q.uni) f.view = 'side';
-    else {
+    f.lift = q.from[2] + (foot - (f.y || 0) - q.from[2]) * e + Math.sin(q.k * Math.PI) * 0.45;
+    f.lean = p.lean * e;
+    if (q.uni) {
+      f.view = 'side';
+      uniPose = q.k < 0.55 ? null : out > 0.7 ? 'swing2' : 'swing';
+    } else {
       f.poseName = q.k < 0.55 ? null : 'sit';
-      f.view = q.k < 0.55 ? 'back' : Math.abs(k) > 0.5 ? 'side' : Math.sin(a) > 0 ? 'back' : 'front';
+      f.view = q.k < 0.55 ? 'back' : p.view;
     }
-    if (f.view === 'side') f.face = k < 0 ? -1 : 1;
+    if (f.view === 'side') f.face = p.face;
+  };
+  /** her own drawings while she sits in it */
+  let uniPose = null,
+    uniAct = null;
+  const dressUp = u => {
+    if (uniAct) return;
+    const act = u.act;
+    uniAct = act || (() => {});
+    u.act = (...a) => {
+      if (S.playing()?.name !== 'zweefmolen') {
+        // (over, or a film came in between: as she was)
+        u.act = act;
+        uniAct = uniPose = null;
+        return act?.(...a);
+      }
+      return uniPose && !u.walking ? u.setFrame(babyPose(uniPose), 'side') : uniAct(...a);
+    };
   };
   const getOn = () => {
     if (S.playing() || fair.white()) return;
@@ -136,7 +155,11 @@ export function swings(S, fair, [cx, cz]) {
       near = f => Math.hypot(f.x - girl.x, f.z - girl.z) < 9,
       them = [{ f: girl, i: SEATS[0] }];
     if (z && z.out && near(z)) them.push({ f: z });
-    if (u && !u.away && u.g.visible && near(u)) them.push({ f: u, uni: true });
+    // (a grown unicorn does not fit in a chair: she watches)
+    if (u && !u.away && u.g.visible && !S.gear.grown && near(u)) {
+      them.push({ f: u, uni: true });
+      dressUp(u);
+    }
     const [her, ...two] = them;
     // (each to the side it comes from, so that they do not run through each other)
     two.sort((a, b) => b.f.x - a.f.x);
@@ -214,6 +237,7 @@ export function swings(S, fair, [cx, cz]) {
             continue;
           }
           q.o = Math.min(1, q.o + dt / 0.55);
+          if (q.uni) uniPose = null;
           f.poseName = null;
           f.view = q.uni ? 'side' : 'front';
           f.x = q.at[0] + (q.to[0] - q.at[0]) * q.o;

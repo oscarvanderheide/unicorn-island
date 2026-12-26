@@ -26,22 +26,22 @@ const drawOstrich = (g, f) => {
     pink2 = '#DD9C96',
     fly = f > 1;
   // the tail: three white plumes
-  for (const [x, y, r] of [[52, 150, 0.5], [44, 168, 0.15], [54, 184, -0.25]]) piece(g, x === 44 ? WHITE : CREAM, E(x, y, 30, 13, r), 0.6);
+  for (const [x, y, r] of [[78, 118, 1.25], [58, 126, 0.85], [48, 142, 0.4]]) piece(g, x === 58 ? WHITE : CREAM, E(x, y, 29, 13, r), 0.6);
   // the far wing
   if (fly) piece(g, c2, f === 2 ? S([[112, 150], [96, 92], [70, 40], [104, 44], [128, 62], [150, 92], [150, 146]]) : S([[104, 150], [70, 128], [30, 118], [52, 100], [92, 100], [142, 120], [146, 150]])); // prettier-ignore
-  // the legs: down over the edge, or stretched out behind
+  // the legs: down over the edge of the chair, or stretched out before it
   const leg = (pts, col, toe) => {
     piece(g, col, strip(pts, 7, 5.5, 5));
     piece(g, col, toe, 0.5);
   };
   if (fly) {
-    leg([[104, 196], [62, 214], [24, 208]], pink2, S([[28, 200], [8, 198], [4, 210], [26, 216]]));
-    leg([[114, 200], [74, 226], [34, 230]], pink, S([[38, 222], [16, 222], [12, 234], [36, 238]]));
+    leg([[126, 188], [178, 186], [216, 174]], pink2, S([[210, 178], [214, 154], [226, 154], [224, 182]]));
+    leg([[118, 193], [172, 194], [208, 190]], pink, S([[202, 194], [208, 170], [220, 170], [217, 198]]));
   } else {
-    leg([[132, 192], [160, 204], [158, 250]], pink2, S([[150, 244], [180, 246], [182, 258], [150, 258]]));
-    leg([[122, 196], [148, 208], [f ? 150 : 143, 254]], pink, S([[135, 248], [166, 250], [168, 262], [135, 262]]));
+    leg([[132, 188], [180, 194], [178, 246]], pink2, S([[170, 240], [200, 242], [202, 254], [170, 254]]));
+    leg([[122, 193], [168, 197], [f ? 170 : 163, 250]], pink, S([[155, 244], [186, 246], [188, 258], [155, 258]]));
   }
-  piece(g, c, S([[58, 168], [70, 132], [112, 120], [152, 136], [164, 170], [146, 200], [104, 210], [70, 198]]));
+  piece(g, c, S([[60, 168], [72, 132], [112, 120], [152, 136], [164, 170], [146, 198], [104, 205], [74, 196]]));
   // neck and head
   const neck = [
       [[146, 154], [172, 140], [168, 108], [184, 78]],
@@ -91,13 +91,13 @@ const drawCavia = (g, f) => {
     // a heap: hair from its crown all the way down over the chair, and a nose
     const b = f ? 1 : 0,
       hang = (x, out, low, r = 12) => lock([[x, 40], [x + out * 0.9, 42], [x + out - 6 * b, low * 0.7], [x + out * 0.92 - 26 * b, low]], r);
-    piece(g, pink, U(E(152, 122, 9, 6), E(130, 125, 9, 6)), 0.5);
-    piece(g, c2, U(hang(96, -52, 122), hang(104, -34, 134), hang(128, 26, 128)));
-    piece(g, c, S([[54, 104], [56, 56], [92, 26], [138, 30], [168, 64], [168, 104], [140, 118], [84, 120]]));
-    piece(g, c, U(hang(100, -40, 128), hang(104, -20, 134)), 0.7);
-    piece(g, c2, U(hang(132, 34, 118, 11)), 0.7);
-    piece(g, c, U(hang(126, 38, f ? 84 : 112, 12), hang(124, 14, 128)), 0.7);
-    piece(g, w, U(hang(112, -8, 134, 13), hang(116, 4, 130, 12)), 0.7);
+    piece(g, pink, U(E(166, 117, 10, 6.5), E(154, 121, 10, 6.5)), 0.5);
+    piece(g, c2, U(hang(100, -30, 110), hang(128, 30, 110)));
+    piece(g, c, S([[66, 104], [62, 56], [94, 26], [138, 30], [168, 64], [168, 100], [140, 116], [84, 116]]));
+    piece(g, c, U(hang(104, -30, 110), hang(108, -14, 112)), 0.7);
+    piece(g, c2, U(hang(132, 34, 108, 11)), 0.7);
+    piece(g, c, U(hang(126, 38, f ? 84 : 104, 12), hang(124, 14, 111)), 0.7);
+    piece(g, w, U(hang(112, -4, 112, 13), hang(116, 6, 110, 12)), 0.7);
     piece(g, c, U(lock([[112, 38], [104, 28], [94 - 8 * b, 24], [84 - 12 * b, 14]], 6), lock([[114, 36], [112, 24], [112 - 10 * b, 18], [108 - 16 * b, 8]], 6), lock([[116, 38], [124, 28], [134 - 10 * b, 24], [140 - 16 * b, 14]], 6)), 0.5); // prettier-ignore
     piece(g, pink, E(174, 84, 8, 6.5), 0.6);
     if (f) eye(g, 160, 72, 5);
@@ -106,11 +106,12 @@ const drawCavia = (g, f) => {
   // flat out: everything streams away behind, and here is its face
   const s = f === 2 ? 1 : -1,
     blow = (x, y, to, end, r, k) => lock([[x, y], [x + (to - x) * 0.35, (y * 2 + end) / 3 - 24 * s * k], [x + (to - x) * 0.7, (y + end * 2) / 3 + 26 * s * k], [to, end - 8 * s * k]], r); // prettier-ignore
-  piece(g, c2, U(blow(132, 60, 22, 36, 13, 1), blow(126, 100, 26, 112, 14, -1)));
-  piece(g, pink, U(E(160, 122, 10, 6, 0.4), E(122, 125, 10, 6)), 0.5);
-  piece(g, c, S([[92, 90], [98, 58], [132, 42], [166, 50], [184, 80], [172, 110], [136, 122], [102, 116]]));
-  piece(g, c, U(blow(130, 58, 14, 52, 13, -0.8), blow(124, 104, 32, 126, 13, 0.7)), 0.8);
-  piece(g, w, U(blow(134, 66, 20, 72, 13, 0.9), blow(122, 86, 12, 92, 12, 0.9)), 0.7);
+  // (over the back of the chair)
+  piece(g, c2, U(blow(132, 56, 20, 26, 13, 0.6), blow(128, 74, 18, 62, 12, -0.6)));
+  piece(g, pink, U(E(168, 112, 11, 6.5, -0.25), E(156, 117, 11, 6.5, -0.15)), 0.5);
+  piece(g, c, S([[92, 90], [98, 58], [132, 42], [166, 50], [184, 80], [172, 106], [136, 117], [98, 116]]));
+  piece(g, c, U(blow(130, 56, 12, 42, 13, -0.6)), 0.8);
+  piece(g, w, U(blow(134, 62, 24, 52, 12, 0.6)), 0.7);
   // the face: round, with a white blaze, the small ear blown flat
   piece(g, c, E(158, 78, 34, 31), 0.6);
   piece(g, w, S([[160, 50], [176, 54], [194, 74], [194, 92], [174, 104], [168, 80]]), 0.4);
@@ -169,7 +170,7 @@ const drawBat = (g, f) => {
 
 /** `size` the height of the whole drawing, `at` where it sits (or hangs) */
 export const FLIERS = [
-  { name: 'ostrich', w: 292, h: 272, size: 1.36, at: [118, 200], draw: drawOstrich },
-  { name: 'cavia', w: 214, h: 146, size: 0.8, at: [122, 116], draw: drawCavia },
+  { name: 'ostrich', w: 292, h: 272, size: 1.36, at: [108, 200], draw: drawOstrich },
+  { name: 'cavia', w: 214, h: 146, size: 0.8, at: [104, 116], draw: drawCavia },
   { name: 'bat', w: 260, h: 172, size: 0.7, at: [130, 8], under: true, draw: drawBat }
 ];
