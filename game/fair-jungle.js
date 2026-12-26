@@ -807,8 +807,13 @@ export function jungle(S, fair) {
   const greet = () => {
     if (met || meet >= 0) return;
     met = true;
-    // (she has run past, far on already: he only comes after her)
-    if (Math.hypot(girl.x - parrot.x, girl.z - parrot.z) > 4.5) return;
+    // (she has run past, far on already or over the grass: no film, he only comes after her, and from here on he is seen)
+    if (Math.hypot(girl.x - parrot.x, girl.z - parrot.z) > 4.5) {
+      hid = false;
+      by = -1;
+      place(PERCH[on]);
+      return;
+    }
     meet = 0;
     by = -1;
     S.play(meeting);

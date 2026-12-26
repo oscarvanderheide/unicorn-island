@@ -1,6 +1,7 @@
 // The fair's jungle and doors (docs/islands/regenboog-fair-plan.md, steps 2 to 6) by taps: along the path all alone, the parrot, the curtain of leaves, then the bell and
 // the little door: a picture at each moment she has to know what to do.   node cdp.mjs tests/t-fair-jungle.mjs     AT=doors starts at the doors, AT=open: the great doors open,
-// AT=green taps in among the plants, AT=snake the snake, AT=lost only until the parrot is there, AT=leaves only the curtain of leaves
+// AT=green taps in among the plants, AT=snake the snake, AT=lost only until the parrot is there, AT=leaves only the curtain of leaves,
+// AT=grass past the parrot over the grass south of the path: he has to be seen all the same, up to the bell
 export default async function (t) {
   const fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
@@ -116,6 +117,27 @@ export default async function (t) {
     return;
   }
   const free = () => until(async () => !(await js('__p.info()')).playing, 14);
+  if (process.env.AT === 'grass') {
+    await free();
+    for (const [x, z] of [[-22, 39.5], [-18, 40.5], [-14, 40.8], [-10.5, 40.6]]) await ground(x, z, 2400); // prettier-ignore
+    await t.sleep(1500);
+    let b = await bird();
+    ok(b.met && !b.hid, `past him over the grass, and he is seen: ${JSON.stringify(b)}`);
+    await shot('grass-1');
+    await ground(-8, 35.2, 3000);
+    await tap(...(await leaf()).at);
+    ok(await until(async () => (await leaf()).open, 14), 'the leaves are apart');
+    await free();
+    await until(async () => (await bird()).perch === 3 && !(await bird()).flying, 10);
+    b = await bird();
+    ok(b.perch === 3 && !b.hid, `on the bell: ${JSON.stringify(b)}`);
+    await shot('grass-2');
+    // (the bell from where the lion lies)
+    await t.ev(`__p.placeAt(${O[0] - 8}, ${O[1] + 33.4})`);
+    await t.sleep(3000);
+    await shot('grass-3');
+    return;
+  }
   if (!['doors', 'leaves'].includes(process.env.AT)) {
     await shot('0-down');
     await t.sleep(2000);
