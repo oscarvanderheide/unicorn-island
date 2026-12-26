@@ -98,7 +98,7 @@ export default async function (t) {
   }
   // the story book in the middle of the surprise: the street is whole again, in white and in colour
   if (only === 'break') {
-    for (const [s, name] of [[27, 'The fair: through the great doors, all white'], [34.5, 'The fair: together again, along the ribbon']]) {
+    for (const [s, name] of [[27, 'The fair: through the great doors, all white'], [37.8, 'The fair: together again, along the ribbon']]) {
       await story('The fair: the roll is small, to the fairy');
       // (out on the street with it, to the fairy)
     await t.ev(`__p.watch('excuse', 2); __p.placeAt(${o[0] + 1.4}, ${o[1] + 18.9})`);

@@ -183,7 +183,7 @@ The look of the whole island hangs on this, so it is made once, in piece 0, and 
   build the coloured group, copy it with every material swapped for a white one (cut-out pictures: the same outline filled white on a canvas), then glue each group by itself.
   Only one of the two is visible at a time, so it costs building time, not frames. Never change a shared `paper()` material.
 - **What is white:** the square, everything and everybody on it; the garden and the rides too, for whoever sees a corner of them. **What is not:** the girl, the parrot, the jungle, the fairy
-  (all but her boots), the workshop's paint, and her own coloured footprints, which she leaves on the square after step 8.
+  (all but her boots), the workshop's paint, the round pink handle of the workshop's gate, and her own coloured footprints, which she leaves on the square after step 8.
 - **Turning round:** cards of figures turn on their foot half round, white back to coloured front, a wave from the middle outwards, slow enough to follow the colour as it goes. Buildings swap at the moment the light comes on.
 - **Black:** the whole picture dark within 0.3 seconds, sounds stop; eyes are plain white ovals with a pupil, always in pairs, unlit. How long, and what comes when: `regenboog-surprise.md`. No red eyes, no growl: a giggle.
 - After the surprise it is evening with lamps on, and stays so until she rows away.
