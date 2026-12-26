@@ -39,7 +39,8 @@ export function along(S, fair) {
       // (the game was opened here, or the story book jumped here: then she is there at once, not still on her way)
       opened = !was || Math.hypot(girl.x - was[0], girl.z - was[1]) > 4 ? 0.6 : opened - dt;
       was = [girl.x, girl.z];
-      if (!wants() || S.playing()) return;
+      // (she sits on a log by the theatre: fair-theatre.js)
+      if (!wants() || S.playing() || fair.parts.theatre?.sits()) return;
       const z = S.zus();
       if (!z) return;
       const u = S.uni && !S.uni.away ? S.uni : null,
