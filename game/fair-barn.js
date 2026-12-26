@@ -256,6 +256,7 @@ export function barn(S, fair) {
     SHELF = [1.78, 2.84, 3.9],
     STEP = (L1 - L0) / 7;
   for (const y of SHELF) walls.add(slab(box(L0, ZB + 0.08, L1, ZB + 0.66), y, 0.1, paper(BEAM), whiteEdge));
+  let lastPot = -1;
   const pots = [];
   SHELF.forEach((y, k) =>
     RAINBOW.forEach((col, i) => {
@@ -270,6 +271,7 @@ export function barn(S, fair) {
         g,
         () => {
           q.hop = 1;
+          lastPot = i;
           sfx.note([523, 587, 659, 698, 784, 880, 988][i]);
           S.confetti(ox + g.position.x, y + 0.6, oz + ZB + 0.6, [col], 6, undefined, 1.6);
         },
@@ -475,6 +477,6 @@ export function barn(S, fair) {
         q.g.position.y = BENCH + Math.sin(q.hop * Math.PI) * 0.22;
       }
     },
-    state: () => ({ open: list.filter(q => q.left > 0).length, tongues: rolls.filter(q => q.t < 2.6).length, last })
+    state: () => ({ open: list.filter(q => q.left > 0).length, tongues: rolls.filter(q => q.t < 2.6).length, last, pot: lastPot })
   };
 }

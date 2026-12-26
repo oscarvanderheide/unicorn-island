@@ -88,6 +88,12 @@ export default async function (t) {
       await t.sleep(250);
     }
     ok((await js(`__p.toy('prutspakjes')`)).open === 3, 'the three parcels pop open');
+    // (the lowest row of pots, one by one)
+    for (let i = 0; i < 7; i++) {
+      const s = await screen(7.95 + (3.55 / 7) * (i + 0.5), 2.05, 9.02);
+      await t.click(s[0], s[1]);
+      ok((await js(`__p.toy('prutspakjes')`)).pot === i, 'pot ' + i + ' hops');
+    }
     // (each of the rolls: under a button of the game or not. The lowest on the left is behind the snapper's head: a tap there is a jump)
     for (let k = 0; k < 3; k++)
       for (let i = k ? 0 : 1; i < 4; i++) {
