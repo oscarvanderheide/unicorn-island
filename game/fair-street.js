@@ -145,6 +145,7 @@ export const HOUSES = [
   [2.75, 10.7, -0.9, 2, '#b5d2ee', '#4a7cb8', GOLD, 'step', 'lolly', 0.03],
   [1.5, 7.9, -0.55, 3, '#f7b99a', '#cc4f55', SKY, 'gable', 'moon', -0.025]
 ];
+const ease = u => ((u = Math.max(0, Math.min(1, u))), u * u * (3 - 2 * u));
 export const LANTERNS = [
   [-7.3, 19.9],
   [1.3, 19.9],
@@ -1008,8 +1009,9 @@ export function street(S, fair) {
     }
     return false;
   });
-  /* ---------------- the workshop's: two barn doors that slide apart along a rail, a big footprint in paint on each. They keep their colour in the
-     white street, shut and open: the only coloured door there is, and nothing else points at it. Behind them the alley in lamplight ---------------- */
+  /* ---------------- the workshop's: two barn doors that slide apart along a rail, a big footprint in paint on each, and behind them the alley in
+     lamplight. In the white street all of that is blank too, shut and open. Only the round handle of the left door keeps its colour: the one
+     coloured thing there is, small, to be found by looking ---------------- */
   const [wx, wz, wr] = ARCH.work,
     barn = new THREE.Group(),
     // a shoe's print, toes up, `s` -1 the left foot, 1 the right: the sole, and the heel
@@ -1033,8 +1035,16 @@ export function street(S, fair) {
   barn.userData.live = barn.userData.tapWhenVisible = true;
   const rail = { g: new THREE.Group() };
   put(rail.g, box(-1.78, 2.4, 1.78, 2.5), PLUM, 0.4, 0, 0, 0.05);
-  barn.add(rail.g);
-  S.glue(rail.g);
+  // what turns white with the row it stands in: [coloured, blank] (the garden's gate too, see step)
+  const twins = leaves.map(({ g, w }) => [g, w]),
+    both = (home, g) => {
+      const w = fair.twin(g);
+      home.add(g, w);
+      S.glue(g);
+      S.glue(w);
+      twins.push([g, w]);
+    };
+  both(barn, rail.g);
   const doors = [-1, 1].map(s => {
     const slide = new THREE.Group(),
       g = new THREE.Group();
@@ -1043,10 +1053,15 @@ export function street(S, fair) {
     for (const x of [-0.28, 0.28]) put(g, box(-0.035, 2.2, 0.035, 2.52), PLUM, 0.06, 0, x, 0.03);
     put(g, circlePts(0.4, 13, 28).map(([a, b]) => [a, b * 1.15 + 1.17]), CREAM, 0.05, 0, 0, 0.03);
     sole(g, s, 0.62, s < 0 ? ROSE : SKY, 0, 1.18, 0.09, -0.12 * s);
-    slide.add(g);
+    both(slide, g);
+    if (s < 0) {
+      const knob = new THREE.Group(),
+        bright = lit(ROSE, ROSE, 0.35);
+      put(knob, circlePts(0.1, 5, 18).map(([a, b]) => [a + 0.28, b + 0.56]), '', 0.09, 0, 0, 0.07, bright, bright);
+      slide.add(knob);
+    }
     slide.position.z = 0.36;
     barn.add(slide);
-    S.glue(g);
     return { slide, s };
   });
   root.add(barn);
@@ -1065,7 +1080,8 @@ export function street(S, fair) {
     ],
     0.06
   );
-  // on the alley's wall, where one sees it through the arch: over there it was never white
+  const glow = spill.children[0];
+  // on the alley's wall, where one sees it through the arch
   {
     const g = new THREE.Group();
     for (let i = 0; i < 6; i++) put(g, box(-0.95 + i * 0.4, 0.05, -0.55 + i * 0.4, 2.4), '', 0, 0, 0, 0.02, i % 2 ? lit('#dcb27c', '#b58348', 0.4) : lit('#d4a870', '#ad7b42', 0.4));
@@ -1074,8 +1090,8 @@ export function street(S, fair) {
     put(g, box(1.03, 2.0, 1.06, 2.4), PLUM, 0.1, 0, 0, 0.03);
     put(g, circlePts(0.09, 5, 16).map(([a, b]) => [a + 1.045, b + 1.76]), '', 0.1, 0, 0, 0.03, WINDOW);
     put(g, [[0.85, 1.78], [1.24, 1.78], [1.1, 2.02], [0.99, 2.02]], ROSE, 0.12, 0, 0, 0.03);
-    g.position.set(3.78, 0, 15.84);
-    spill.add(g);
+    both(spill, g);
+    for (const q of twins.at(-1)) q.position.set(3.78, 0, 15.84);
   }
   S.tap(
     barn,
@@ -1089,6 +1105,43 @@ export function street(S, fair) {
     },
     'schuurdeur'
   );
+
+  /* ---------------- behind the white houses there is nothing yet but white card: sheets cut like clouds and hills, one before the other, so that no
+     green, no sea and no blossom of the garden shows over the roofs or between them ---------------- */
+  const behind = new THREE.Group();
+  behind.userData.live = behind.userData.walkIn = true;
+  {
+    const sheet = (x0, x1, h, bump, seed, col, home, z) => {
+      const r = rng(seed),
+        pts = [
+          [x1, 0],
+          [x0, 0]
+        ];
+      // (scallops of uneven width, each a half round)
+      for (let x = x0; x < x1 - 0.01; ) {
+        const w = Math.min(x1 - x, bump * (1.5 + r() * 1.3)),
+          y = h - bump * 0.5 * r();
+        for (let i = 0; i <= 10; i++) pts.push([x + (w * i) / 10, y + Math.sin((i / 10) * Math.PI) * w * 0.3]);
+        x += w;
+      }
+      const m = card(pts.reverse(), 0.08, paper(col), whiteEdge);
+      m.castShadow = false;
+      m.position.z = z;
+      home.add(m);
+    };
+    const north = new THREE.Group(),
+      west = new THREE.Group();
+    sheet(-24, 24, 13, 2.6, 5, '#dfe2ea', north, 0);
+    sheet(-24, 24, 7.6, 1.9, 9, '#e8e7e6', north, 0.7);
+    sheet(-24, 24, 4.4, 1.3, 14, '#efece4', north, 1.4);
+    north.position.set(-3, 0, 2.2);
+    sheet(-12, 12, 9.5, 2.2, 21, '#dfe2ea', west, 0);
+    sheet(-12, 12, 5.4, 1.5, 27, '#e8e7e6', west, 0.4);
+    west.position.set(-12.6, 0, 14.6);
+    west.rotation.y = Math.PI / 2;
+    behind.add(north, west);
+  }
+  root.add(behind);
 
   /* ---------------- the surprise: lights come on in the white street, and then the colour walks down it from the town hall ---------------- */
   // the houses and the two gates, by how far down the street they stand: 0 is nearest to us
@@ -1129,7 +1182,7 @@ export function street(S, fair) {
         halves[1].hide(now.colour);
         halves[2].show(now.colour, now.colour);
         halves[3].hide(now.colour);
-        fair.both = new Set([town, ...leaves.map(q => q.g)]);
+        fair.both = new Set([town, ...twins.map(q => q[0])]);
       } else if (show) {
         for (const h of halves) h.whole();
         fair.both = null;
@@ -1162,11 +1215,16 @@ export function street(S, fair) {
       for (const { slide, s } of doors) slide.position.x = s * (0.45 + 0.88 * part) + Math.sin(shake * 40) * 0.02 * shake;
       // (at the surprise the gates change with the row they stand in)
       const past = !show || show.colour >= ARCH.work[1];
-      for (const { g, w } of leaves) {
+      for (const [g, w] of twins) {
         for (const o of g.children) o.visible = past;
         for (const o of w.children) o.visible = !show || !past;
       }
       spill.visible = part > 0.3;
+      glow.visible = show ? past : !white;
+      // (not to be seen from the jungle; and it sinks away as the colour comes down from the town hall)
+      const down = show ? ease((show.colour - 6) / 9) : 0;
+      behind.visible = (white || !!show) && fair.gate('doors') && down < 1;
+      behind.position.y = -13 * down;
     },
     /** the loose string of lights */
     rope,

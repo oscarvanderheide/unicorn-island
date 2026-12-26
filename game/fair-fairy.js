@@ -7,7 +7,7 @@
 //   asked    she stays by the covers with her scrap. It pops off on the other side, she runs round and pulls again
 //   small    she stands out on the street with both arms out, where one sees her from the workshop's gate. The girl brings her the small
 //            roll; only then it goes on: she hugs it (fair.parts.rollTaken), both go to their places, two waves of the wand, black, eyes, and
-//            the surprise: a spark lights lamp after lamp and wakes the clock, colour, and all of them come with the parcels
+//            the surprise: scissors and paper in the dark, lamp after lamp comes on, the clock wakes, colour, and all of them come with the parcels
 //            (docs/islands/regenboog-surprise.md)
 //   party    her sister and her unicorn, each wrapped up tight in the girl's own paper: you see who it is, and nothing of them
 //            sticks out (tests/t-fair-wrap.mjs measures that). Seen from close by. Any tap tears at
@@ -1257,9 +1257,9 @@ export function fairy(S, fair) {
   };
 
   /* ---- the surprise itself, `u` seconds after both have come to their places ----
-     nothing; her own eyes, looking about; the fairy's; paper rustles and somebody giggles; everybody's eyes, and all of them look at her.
-     They shut. A spark on the wand: it hops to the lantern beside her, to the next ones, along the string of lights, up the street past
-     the windows, and up to the clock. That opens one eye, and the other, and strikes: the colour runs down the street, everybody
+     nothing; her own eyes, looking about; the fairy's; scissors go through paper, paper is folded, and somebody giggles; everybody's eyes, and all of them look at her.
+     They shut. Then, all by themselves, the lights: the lantern beside her, the next ones, along the string, up the street
+     window by window, and the clock. That opens one eye, and the other, and strikes: the colour runs down the street, everybody
      turns round. And then they come to her, with the two parcels before them */
   const WAVE1 = 1.5, // the one that goes wrong
     RAISE = 4.6, // the wand up again
@@ -1268,11 +1268,12 @@ export function fairy(S, fair) {
     DARK = 7.1, // black; and for a breath nothing at all
     HERS = 8.2, // the girl's eyes
     FAIRYS = 10.2, // the fairy's
-    RUSTLE = 11.3, // up the street somebody is being wrapped
-    ALL = 13.8, // everybody's eyes, one pair after the other
-    SHUT = 17.8,
-    SPARK = 18.7,
-    LAMPS = 20.4, // the first lantern; and one more every
+    CUT = 11.3, // up the street somebody is being wrapped: scissors through paper, and one more every .62
+    FOLD = 13.9, // and the paper folded round, three times
+    GIGGLE = 16.6,
+    ALL = 18.2, // everybody's eyes, one pair after the other
+    SHUT = 22.2,
+    LAMPS = 23.7, // the first lantern; and one more every
     STEP = 0.8,
     STRING = LAMPS + 4 * STEP,
     ROWS = STRING + 1.8, // the first row of windows; and one more every
@@ -1284,40 +1285,6 @@ export function fairy(S, fair) {
     ARRIVE = COME + 4.8,
     END = ARRIVE + 2.8;
   const LANDING = [sx, 7.75];
-  /** where the little light is at `u` (the set's measure) */
-  const sparkAt = u => {
-    const sq = fair.parts.square,
-      [ox, oz] = W(0, 0),
-      wand = [f.x - ox - 0.42, 1.55, f.z - oz + 0.2],
-      lamp = i => [sq.reveal.LANTERNS[i][0], 2.95, sq.reveal.LANTERNS[i][1] + 0.3],
-      hop = (a, b, k, high) => {
-        const e = ease(k);
-        return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + Math.sin(e * Math.PI) * high, a[2] + (b[2] - a[2]) * e];
-      },
-      along = k => {
-        const [x, y, z] = sq.rope.at(1 - k);
-        return [x, y + 0.12, z + 0.2];
-      },
-      street = k => [sx + Math.sin(k * 9) * 1.5, 3.4 + Math.sin(k * 14) * 0.35, 23.5 - k * 14.5],
-      c = sq.clock(),
-      face = [c[0] - ox, c[1] - 0.1, c[2] - oz + 0.9];
-    if (u < LAMPS - 0.6) return wand;
-    if (u < LAMPS) return hop(wand, lamp(0), (u - LAMPS + 0.6) / 0.6, 0.9);
-    if (u < LAMPS + 3 * STEP) {
-      const i = Math.floor((u - LAMPS) / STEP),
-        k = (u - LAMPS) / STEP - i;
-      return hop(lamp(i), lamp(i + 1), (k - 0.15) / 0.85, 0.9);
-    }
-    if (u < STRING) return hop(lamp(3), along(0), (u - LAMPS - 3 * STEP - 0.1) / (STEP - 0.1), 0.4);
-    if (u < STRING + 1.3) return along((u - STRING) / 1.3);
-    if (u < ROWS) return hop(along(1), street(0), (u - STRING - 1.3) / (ROWS - STRING - 1.3), 0.3);
-    if (u < ROWS + 6 * ROW) return street((u - ROWS) / (6 * ROW));
-    const k = (u - ROWS - 6 * ROW) / 0.7;
-    if (k < 1) return hop(street(1), face, k, 0.3);
-    // (before its nose, and then beside it: the face is what there is to see)
-    const b = ease((k - 1.3) / 0.9);
-    return [face[0] - 1.5 * b + Math.sin(u * 3.2) * 0.12, face[1] + 0.35 * b + Math.sin(u * 6.4) * 0.08, face[2]];
-  };
   const surprise = (u, beat, sq) => {
     if (!sq) return;
     const [ox, oz] = W(0, 0);
@@ -1329,26 +1296,25 @@ export function fairy(S, fair) {
         n = u < ALL ? 0 : Math.floor((u - ALL) / 0.14),
         hers = [girl.x, girl.H * 0.72, girl.z];
       list = [hers, u > FAIRYS ? [f.x, f.H * 0.68, f.z] : null, ...more.map((e, i) => (i < n ? e : null))];
-      // (about her, left and right; at the rustling; and then everybody at her)
-      look = u < RUSTLE ? [Math.sin((u - HERS) * 3), 0] : u < ALL ? [0.6, -0.6] : hers;
+      // (about her, left and right; up the street, where the scissors are; and then everybody at her)
+      look = u < CUT ? [Math.sin((u - HERS) * 3), 0] : u < ALL ? [0.6, u < FOLD ? -0.6 + 0.25 * Math.sin((u - CUT) * 10) : -0.6] : hers;
     }
     beat(HERS, () => sfx.pop());
     beat(FAIRYS, () => (sfx.pop(), hiccup(1.1)));
-    for (const s of [0, 0.6, 1.3]) beat(RUSTLE + s, () => sfx.rustle(0.9));
-    beat(RUSTLE + 0.9, () => sfx.giggle());
-    beat(RUSTLE + 1.7, () => sfx.neigh(1.25, 0.4));
+    // (three long cuts and a short one; and then it goes round them, fold by fold)
+    [0, 0.62, 1.24, 1.8].forEach((s, i) => beat(CUT + s, () => sfx.snip(i < 3 ? 0.4 : 0.18)));
+    [0, 0.9, 1.8].forEach((s, i) => beat(FOLD + s, () => sfx.fold(i < 2 ? 1 : 0.8)));
+    beat(GIGGLE, () => sfx.giggle());
+    beat(GIGGLE + 0.6, () => sfx.neigh(1.25, 0.4));
     for (let i = 0; i < 14; i++) beat(ALL + i * 0.14, () => i % 2 || sfx.note([392, 440, 494, 587, 659, 740, 784][i >> 1]));
     beat(SHUT - 0.05, () => sfx.giggle());
-    /* the little light, and what it lights */
+    /* the lights, one after the other */
     const lamps = u < LAMPS ? -1 : u < STRING ? Math.floor((u - LAMPS) / STEP) : u < ROWS ? 3 : 10 + Math.floor((u - ROWS) / ROW),
       strung = u < STRING ? 0 : Math.ceil(((u - STRING) / 1.3) * 13),
       since = at => Math.max(0, Math.min(1, (u - at) / 0.35)),
       holes = [];
     if (u < STRIKE + 22 / DOWN) sq.reveal.set({ lamps: Math.min(15, lamps), string: strung, colour: u < STRIKE ? -99 : 6 + (u - STRIKE) * DOWN });
     else if (u < STRIKE + 22 / DOWN + 0.3) sq.reveal.set(null);
-    const spark = u > SPARK && u < STRIKE + 0.1 ? sparkAt(u) : null,
-      size = u < LAMPS ? 0.75 * since(SPARK) : 1;
-    if (spark) holes.push([W(spark[0], 0)[0], spark[1] - (u < LAMPS - 0.6 ? 0.5 : 0), W(0, spark[2])[1], (u < LAMPS ? 2.6 : 2.1) * since(SPARK), 0.95]);
     sq.reveal.LANTERNS.forEach(([x, z], i) => holes.push([W(x, z)[0], 1.7, W(x, z)[1], 3.1, 0.95 * since(LAMPS + i * STEP)]));
     for (let i = 0; i < 13; i += 2) {
       const [x, y, z] = sq.rope.at(1 - (i + 0.5) / 13);
@@ -1357,17 +1323,14 @@ export function fairy(S, fair) {
     sq.reveal.ROWS.forEach((z, i) => {
       for (const s of [-1, 1]) holes.push([W(sx + s * (4.4 + z * 0.1), z)[0], 2.6, W(0, z)[1], 3.0, 0.8 * since(ROWS + i * ROW)]);
     });
-    beat(SPARK, () => {
+    // (the clock's own face, the last of them)
+    const face = sq.clock();
+    holes.push([face[0], face[1], face[2], 2.6, 0.95 * since(CLOCK)]);
+    beat(CLOCK, () => sfx.tune('G5:2', 'musicbox', 0.16));
+    beat(LAMPS + 0.3, () => {
       f.face = -1;
-      pose('up');
-      sfx.chime();
-      faceTo(girl, f.x);
+      pose('arms');
     });
-    beat(LAMPS - 0.6, () => {
-      pose('swish');
-      sfx.hop();
-    });
-    beat(LAMPS + 0.3, () => pose('arms'));
     ['C5', 'E5', 'G5', 'C6'].forEach((n, i) =>
       beat(LAMPS + i * STEP, () => {
         sfx.tune(n + ':2', 'musicbox', 0.16);
@@ -1447,7 +1410,7 @@ export function fairy(S, fair) {
           : u < ROWS
             ? 0.82 - 0.04 * ((u - STRING) / (ROWS - STRING))
             : 0.78 - 0.2 * Math.min(1, (u - ROWS) / (6 * ROW));
-    dark.show(u < STRIKE ? base : 0.58 * (1 - ease((u - STRIKE) / 0.6)), list, look, u, holes, spark && [W(spark[0], 0)[0], spark[1], W(0, spark[2])[1], size]);
+    dark.show(u < STRIKE ? base : 0.58 * (1 - ease((u - STRIKE) / 0.6)), list, look, u, holes);
   };
 
   /* ---- the two parcels: her sister left, her unicorn right ---- */

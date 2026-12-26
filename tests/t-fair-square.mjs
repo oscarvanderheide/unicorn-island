@@ -86,8 +86,8 @@ export default async function (t) {
     }
     // (from here counted from when both stand in their places)
     await until(async () => (await fee()).beat > 0, 12);
-    // (the surprise, fair-fairy.js: eyes, the little light from lamp to lamp, the clock, the colour, and they all come)
-    const at = process.env.AT ? process.env.AT.split(',').map(Number) : [2.6, 10.6, 14.6, 17, 19.2, 20.8, 22.4, 24.4, 27, 29.6, 31.8, 33, 34, 35.4, 37.4, 39.6, 41, 43];
+    // (the surprise, fair-fairy.js: eyes, lamp after lamp, the clock, the colour, and they all come)
+    const at = process.env.AT ? process.env.AT.split(',').map(Number) : [2.6, 10.6, 14.6, 19.4, 22.9, 24.2, 25.7, 27.8, 30.4, 32.7, 35, 36.4, 37.4, 38.8, 40.8, 43, 44.4, 46];
     for (const s of at) {
       await until(async () => (await fee()).beat >= s, 40);
       await shot('krijgt-beat-' + String(s).padStart(4, '0'));
