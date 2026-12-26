@@ -139,6 +139,14 @@ export function mamaSky(S) {
       g.scale.setScalar(size);
       g.rotation.y = Math.atan2(ex - x, ez - z);
     },
+    /** right above a tower's top ([x, z, y]) as the camera sees it at this moment, from wherever it looks: her middle on the line
+     *  through the tower, a little behind it, her hooves just clear of the battlements */
+    above(cam, [tx, tz, ty], size, clear = 0.9) {
+      const { x, y, z } = cam.position,
+        far = Math.hypot(tx - x, tz - z) || 1,
+        k = (far + 3) / far;
+      this.place([x + (tx - x) * k, y + (ty + clear - y) * k + 1.72 * size, z + (tz - z) * k], size, [x, z]);
+    },
     /** the empty spot, in the world's measure */
     gapAt() {
       return g.localToWorld(new THREE.Vector3(P[0][0], P[0][1], 0.05)).toArray();

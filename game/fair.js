@@ -28,8 +28,8 @@ export const SPOTS = {
   fairy: [-5.3, 18.9],
   parcels: [-3.1, 20.1],
   stage: [7, 17],
-  tins: [15, 11],
-  sheet: [15, 15],
+  // (well clear of the paint on the left: the snapper's red cushion is at its near end)
+  sheet: [16.3, 15],
   horse: [20, 18],
   // (the fairy's, under the paint shelves)
   bench: [9.75, 9.2],

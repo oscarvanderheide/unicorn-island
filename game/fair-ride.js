@@ -498,7 +498,8 @@ export function ride(S, fair) {
      its windows, and mama's stars right over the tallest tower. The real islands are out of the picture meanwhile (`alone`, paper.js).
      Drawn in steps of its own: 0 is the water's edge, the tall tower stands in the middle */
   const FAR = 100, // (how far off it hangs; it goes along with the camera, as what is very far does)
-    AT = 0.25, // (how far to the right of straight ahead)
+    WIDE = [0.25, 1.6],
+    TALL = [0.095, 0.85], // (how far to the right of straight ahead, and its size: on a phone lying down, and upright)
     farAway = live(new THREE.Group()),
     farM = [],
     farPaper = color => {
@@ -696,7 +697,6 @@ export function ride(S, fair) {
   });
   farAway.visible = false;
   S.world(farAway);
-  const FAR_K = 1.3; // (its size)
   let farOn = false;
   /** the other islands gone (true), coming back while the camera looks away (false), or simply there (nothing): paper.js, `alone` */
   const others = gone => {
@@ -706,9 +706,11 @@ export function ride(S, fair) {
     // (the rocket stands in the world, not on its island)
     if (S.shared.rocketUp) S.shared.rocketUp.visible = !gone;
   };
+  const farView = () => (S.camera.aspect < 1 ? TALL : WIDE);
   const stepFar = () => {
     farAway.visible = farOn;
     if (!farOn) return;
+    const [AT, FAR_K] = farView();
     const c = S.camera.position;
     // (its foot just before the line where the drawn sea ends, 138 steps off)
     farAway.position.set(c.x + Math.sin(AT) * FAR, c.y - FAR * ((c.y + 0.62) / 138 + 0.012), c.z - Math.cos(AT) * FAR);
@@ -732,10 +734,12 @@ export function ride(S, fair) {
     if (mamaK > 0 && want) {
       // (whole between the film's bars, the empty tip of her horn too, and her hooves just over the tower)
       const c = S.camera.position,
-        q = FAR + 2;
+        [AT, FAR_K] = farView(),
+        q = FAR + 2,
+        size = q * 0.0148 * FAR_K;
       mama.place(
-        [c.x + Math.sin(AT) * q, farAway.position.y + (TOWER + 0.95) * FAR_K + q * 0.061, c.z - Math.cos(AT) * q],
-        (q * 0.12) / 3.6,
+        [c.x + Math.sin(AT) * q, farAway.position.y + (TOWER + 0.75) * FAR_K + 1.72 * size, c.z - Math.cos(AT) * q],
+        size,
         [c.x, c.z]
       );
     }

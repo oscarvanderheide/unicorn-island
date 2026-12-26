@@ -51,14 +51,17 @@ export default async function (t) {
     await t.sleep(2500);
     await shot('0-fresh');
     ok((await shop()).prints === 0, 'after the story a clean sheet');
-    for (const [x, z] of [[11, 15], [16.6, 15.8], [13.4, 14], [16.6, 14.2]]) {
+    // (through the yellow puddle, and over the sheet)
+    await touch(O[0] + 9.9, 0, O[1] + 12.6);
+    ok(await until(async () => (await shop()).wet, 9), 'wet shoes');
+    for (const [x, z] of [[14.3, 15], [17.6, 15.8], [14.7, 14], [17.6, 14.2]]) {
       await touch(O[0] + x, 0, O[1] + z);
       await t.sleep(1700);
     }
-    await touch(O[0] + 17.3, 0.6, O[1] + 18.3);
+    await touch(O[0] + 18.6, 0.6, O[1] + 18.3);
     ok(await until(async () => (await shop()).glitter >= 4, 9), 'glitter');
     await until(async () => (await shop()).snap.calling, 30);
-    await touch(O[0] + 12.4, 1.2, O[1] + 12.9);
+    await touch(O[0] + 13.7, 1.2, O[1] + 12.9);
     ok(await until(async () => (await shop()).snap.cut, 9), 'cut');
     ok(await until(async () => (await shop()).ready, 9), 'the edge curls up');
     const r = (await shop()).roll;
@@ -66,7 +69,7 @@ export default async function (t) {
     ok(await until(async () => (await shop()).film === 'rollup', 8), 'she rolls it up');
     await until(async () => !(await info()).playing, 12);
     await t.sleep(300);
-    await touch(O[0] + 12, 0.8, O[1] + 15);
+    await touch(O[0] + 13.3, 0.8, O[1] + 15);
     ok(await until(async () => (await shop()).film === 'wait', 9), 'the potion');
     await shot('0-potion');
     for (let i = 0; i < 3; i++) {

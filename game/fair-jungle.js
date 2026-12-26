@@ -509,26 +509,17 @@ export function jungle(S, fair) {
     // the ones he sits by
     ['trunk', -14.85, 33.3, 6.4],
     ['trunk', -10.0, 32.6, 6.4, 1],
-    ['trunk', 2.1, 32.8, 6.6],
     // (at the foot of the high wood beside the doors)
     ['fan', 2.7, 31.0, 1.5],
     ['bush', 1.6, 30.3, 0.9, 1],
     // round the last bend: the west side of the leaves, and the east of the path, which is all wood
     ['bush', -11.7, 32.8, 0.95],
     ['tuft', -7.1, 32.6, 0.5],
-    ['fan', 2.4, 34.2, 1.5, 1],
     ['bloom', 1.6, 35.5, 1.0],
-    ['bush', 3.6, 35.2, 1.25],
-    ['dark', 4.4, 33.4, 2.5],
     ['fan', 1.9, 36.9, 1.05],
     ['bush', 3.2, 37.6, 1.1, 1],
-    ['dark', 5.6, 36.0, 2.3, 1],
     ['bush', 2.2, 39.2, 0.85],
     ['tuft', 1.7, 40.8, 0.6],
-    ['dark', 8.2, 34.4, 2.8],
-    ['fan', 6.6, 38.0, 1.5],
-    ['trunk', 6.4, 33.0, 6.8, 1],
-    ['trunk', 10.4, 34.6, 6.6],
     ['tuft', -8.4, 40.6, 0.55],
     // leaves out of the tree tops
     ['canopy', -29.2, 35.0, 1.6, 0, 2.7],
@@ -536,8 +527,7 @@ export function jungle(S, fair) {
     ['canopy', -21.2, 36.4, 1.7, 0, 2.6],
     ['canopy', -17.2, 36.4, 1.6, 1, 2.6],
     ['canopy', -13.0, 34.4, 1.5, 0, 2.85],
-    ['canopy', -9.2, 34.0, 1.4, 1, 3.0],
-    ['canopy', 4.4, 34.6, 1.5, 0, 2.9]
+    ['canopy', -9.2, 34.0, 1.4, 1, 3.0]
   ])
     plant(p);
   for (const p of [
@@ -551,6 +541,59 @@ export function jungle(S, fair) {
     ['curtain', 12.0, 30.9, 8.6, 1]
   ])
     plant(p, tall);
+  /* the east of it stands two ways: until the surprise it is all wood; after it a path goes through it from the doors to the theatre
+     (fair-theatre.js), and the wood stands round that */
+  const stage = () => fair.past('ribbon') && !fair.white(),
+    ways = [false, true].map(is => {
+      const [t, w] = [tall, wood].map(parent => {
+        const g = new THREE.Group();
+        g.userData.live = true;
+        parent.add(g);
+        return g;
+      });
+      return { is, t, w };
+    });
+  const EAST = [
+    [
+      ['trunk', 2.1, 32.8, 6.6],
+      ['trunk', 6.4, 33.0, 6.8, 1],
+      ['trunk', 10.4, 34.6, 6.6],
+      ['canopy', 4.4, 34.6, 1.5, 0, 2.9],
+      ['fan', 2.4, 34.2, 1.5, 1],
+      ['bush', 3.6, 35.2, 1.25],
+      ['dark', 4.4, 33.4, 2.5],
+      ['dark', 5.6, 36.0, 2.3, 1],
+      ['dark', 8.2, 34.4, 2.8],
+      ['fan', 6.6, 38.0, 1.5]
+    ],
+    [
+      // north of the path, up to the stage
+      ['dark', 4.3, 31.5, 2.5],
+      ['dark', 6.2, 31.9, 2.7, 1],
+      ['fan', 3.2, 32.0, 1.1],
+      ['bush', 6.0, 32.9, 0.95],
+      ['fan', 6.9, 33.0, 1.35, 1],
+      // south of it, low
+      ['bush', 2.9, 35.6, 0.75, 1],
+      ['bloom', 4.0, 36.4, 0.8],
+      ['tuft', 4.3, 38.0, 0.6],
+      ['bush', 3.6, 39.0, 0.7],
+      // the wood's edge on the other side of the stage, high behind and low before
+      ['curtain', 17.2, 31.0, 7.4],
+      ['trunk', 16.6, 32.4, 6.8, 1],
+      ['dark', 15.6, 31.8, 2.9],
+      ['dark', 17.3, 32.3, 2.6, 1],
+      ['dark', 19.0, 31.9, 2.3],
+      ['fan', 15.3, 33.2, 1.5],
+      ['bush', 16.4, 33.6, 1.0, 1],
+      ['fan', 17.7, 33.4, 1.35, 1],
+      ['bloom', 18.9, 33.3, 0.95],
+      ['bush', 20.1, 32.6, 1.05]
+    ]
+  ];
+  EAST.forEach((list, i) => {
+    for (const p of list) plant(p, ['trunk', 'canopy', 'curtain'].includes(p[0]) ? ways[i].t : ways[i].w);
+  });
   for (const [i, side] of [
     [0, 1],
     [1, -1],
@@ -560,13 +603,18 @@ export function jungle(S, fair) {
       m = picture('fair-tak', branchPic, 0.44, 3, 2);
     m.position.set(x - side * 0.3, y - 0.27, z - 0.06);
     if (side < 0) m.rotation.y = Math.PI;
-    tall.add(m);
+    (i === 2 ? ways[0].t : tall).add(m);
+  }
+  for (const q of ways) {
+    S.glue(q.t);
+    S.glue(q.w);
   }
   S.glue(tall);
   S.glue(hedge);
   wood.add(tall, hedge);
   S.glue(wood);
-  fair.parts.jungle = { wood, tall, hedge };
+  // `stage()`: is the theatre there
+  fair.parts.jungle = { wood, tall, hedge, stage };
   // lianas, which sway a little: their foot in the air, nothing to bump into
   const lianas = [
     [-26.9, 34.6, 2.6, 4.6],
@@ -583,7 +631,7 @@ export function jungle(S, fair) {
     g.userData.live = g.userData.walkIn = m.userData.walkIn = true;
     if (i % 2) m.rotation.y = Math.PI;
     g.add(m);
-    tall.add(g);
+    (x > 1 ? ways[0].t : tall).add(g);
     return g;
   });
   // where the light comes through the leaves: a pale beam, and a pool of it on the ground
@@ -652,11 +700,22 @@ export function jungle(S, fair) {
     // (behind the leaves that stand aside: who flies comes down there, and nobody sees her)
     [-8.4, 27.5, -7.0, 31.3],
     // (the end of the leaves in the west, and all of the east)
-    [-8.4, 31.3, -6.9, 32.6],
-    [1.1, 27.5, 25.0, 44.0]
+    [-8.4, 31.3, -6.9, 32.6]
   ];
   const stop = ([x0, z0, x1, z1]) => S.wall((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2);
   THICK.forEach(stop);
+  // [while the theatre is there?, ...]: all of the east; or what stands round the path and the stage
+  const EDGES = [
+    [false, 1.1, 27.5, 25.0, 44.0],
+    [true, 2.0, 27.5, 7.6, 31.4],
+    [true, 2.7, 31.4, 7.6, 32.3],
+    [true, 5.5, 32.3, 7.6, 33.2],
+    [true, 14.4, 27.5, 25.0, 33.7],
+    [true, 1.2, 35.2, 4.6, 39.5]
+  ].map(([is, ...box]) => {
+    const w = stop(box);
+    return { is, w, hx: w[2], hz: w[3] };
+  });
 
   /* ---------------- the curtain of leaves over the end of the path: she pushes it apart, and there stand the doors ---------------- */
   const shut = stop([-6.9, 31.4, 1.1, 32.5]),
@@ -737,7 +796,8 @@ export function jungle(S, fair) {
         // (first they bend, then they go; a little too far, and back)
         e = u * u * (3 - 2 * u),
         over = Math.sin(u * Math.PI) * 0.16;
-      q.g.position.set(q.x + (q.toX - q.x) * e, 0, q.z);
+      // (and off the path to the theatre, once that is there)
+      q.g.position.set(q.x + (q.toX - q.x) * e, 0, q.z - (q.s > 0 && stage() ? 1.35 : 0));
       q.g.rotation.z =
         q.lean * (1 - e) -
         q.s * (0.13 * e + over) +
@@ -1125,7 +1185,13 @@ export function jungle(S, fair) {
       if (meet >= 0 && S.playing() !== meeting) meet = -1;
       if (film >= 0 && S.playing() !== opening) film = -1;
       // the leaves: apart for good once she has pushed them, and for whoever is behind them already
-      const open = leavesOpen();
+      const open = leavesOpen(),
+        there = stage();
+      for (const q of ways) q.t.visible = q.w.visible = q.is === there;
+      for (const { is, w, hx, hz } of EDGES) {
+        w[2] = is === there ? hx : -9;
+        w[3] = is === there ? hz : -9;
+      }
       shut[2] = open || film >= 0 ? -9 : shutX;
       shut[3] = open || film >= 0 ? -9 : shutZ;
       if (film < 0) {
