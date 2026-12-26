@@ -7,8 +7,8 @@
 //     lady       curtsies (and she curtsies back); then she blows her a kiss, a heart floats over; then she giggles behind her fan
 //     paintings  a tap and a portrait swings crooked, and back
 //   the orchestra (2026-12-22, docs/islands/kasteel-plan.md beat 8) the king sleeps, in the hall's west wing beside a stage of
-//                three steps, and the golden doors are bolted. The castle's people and the trumpeter play the royal fanfare on
-//                her notes and he wakes, applauds, and has the doors opened (the mark kk-koning): orkest.js. In a save that has
+//                three steps, and the golden doors are bolted. The castle's people and the trumpeter each play
+//                something, he sleeps wilder with every new sound, and at the fourth he wakes, applauds, and has the doors opened (the mark kk-koning): orkest.js. In a save that has
 //                been further than this hall he is awake and they are open. At the feast the throne and the people stand where
 //                they always stood; the wing is empty then
 //   and besides  a wheel on the wall lets the chandelier down to be lit; the lady's kiss flutters about to be caught; the
@@ -701,7 +701,7 @@ export default {
     king.onTap = () => {
       if (movie || dancing || sleepy >= 0 || winT >= 0) return;
       if (asleep()) {
-        // (nothing but his own fanfare wakes him: a tap and he smacks his lips and snores on)
+        // (nothing but the whole band wakes him: a tap and he smacks his lips and snores on)
         napDo('mompel');
         return;
       }
@@ -713,20 +713,27 @@ export default {
       }
       kingDo(['wave', 'laugh', 'doze'][kingTaps++ % 3]);
     };
-    /* asleep, he does something for every note he hears: `past` it fits (he sleeps lighter, and the nearer the end of the
-       fanfare the more: an eye opens for a moment), `hoogte` the right shape at the wrong height (it bumps off his crown),
-       `om` he turns over with a great snore, `fluit` a whistling one, `hap` he eats the note and burps, `mompel` a tap */
+    /* asleep, he does something for every note he hears: `past` an instrument he had not heard yet, wilder each time (one: he
+       smacks and sways; two: over he turns with a thud; three: a sneeze, up he bounces and an eye opens), `bijna` all four:
+       he blinks, and dozes off again. What he knows: `om` he turns over with a great snore, `fluit` a whistling one, `hap` he eats the note and burps, `mompel` a tap */
     const napDo = (how, n = 0) => {
       nap = how;
       napT = 0;
       breath = 0.8;
       nap2 = n;
       if (how === 'past') {
-        king.hopV = 0.5 + n * 0.2;
-        sfx.hum(0.9 + n * 0.12);
-      } else if (how === 'hoogte') {
-        king.hopV = 0.8;
-        sfx.sniff();
+        king.hopV = [1, 2.6, 4][n - 1];
+        if (n === 1) sfx.hum(1);
+        else if (n === 2) {
+          king.face = -king.face;
+          sfx.kingSnore();
+          sfx.thud();
+        } else {
+          sfx.sneeze();
+          S.confetti(king.x, 2.4, king.z, ['#bfd6ee', '#fbf5ea'], 12, S.starGeo, 2.2);
+        }
+        // (and the hall holds its breath)
+        if (n > 1) for (const q of folk) if (!q.f.hopV) q.f.hopV = 1 + n * 0.3;
       } else if (how === 'bijna') {
         king.hopV = 2.2;
         sfx.sneeze();
@@ -1384,7 +1391,6 @@ export default {
         // (left of his crown: over it the buttons in the corner of a phone would hide the last two)
         row: (i, step) => [TX - 2.42 + i * 0.38, 2.62 + step * 0.22, TZ0 + 0.4],
         fit: n => napDo('past', n),
-        near: () => napDo('hoogte'),
         almost: () => napDo('bijna'),
         snore: i => {
           const how = ['om', 'hap', 'fluit'][i % 3];
@@ -1492,7 +1498,7 @@ export default {
       if (nap === 'past') {
         // (nearly there: he peeps out of one dream into the next)
         if (nap2 >= 3 && napT > 0.12 && napT < 0.5) kingFrame = 0;
-        king.lean -= Math.sin(Math.min(1, napT / 0.8) * Math.PI) * 0.03 * nap2 * king.face;
+        king.lean -= Math.sin(Math.min(1, napT / 0.9) * Math.PI) * 0.06 * nap2 * king.face;
       } else if (nap === 'bijna') {
         // (awake! he blinks about him; and down goes his head again)
         if (napT < 1.9 && !(napT > 0.8 && napT < 1.0)) kingFrame = 0;
@@ -1500,8 +1506,7 @@ export default {
           sfx.kingSnore();
           king.hopV = 0.7;
         }
-      } else if (nap === 'hoogte') king.lean += Math.sin(napT * 16) * 0.06 * fade;
-      else if (nap === 'hap' && napT > 0.7 && napT - dt <= 0.7) {
+      } else if (nap === 'hap' && napT > 0.7 && napT - dt <= 0.7) {
         sfx.burp();
         king.hopV = 1.8;
       } else if (nap === 'fluit') king.lean += Math.sin(napT * 26) * 0.05 * fade;

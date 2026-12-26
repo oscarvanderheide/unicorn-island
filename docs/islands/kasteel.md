@@ -26,13 +26,18 @@ Bubble = what is in the thought bubble.
 3. **The rose maze.** Handles turn whole hedges; one way opens and another shuts. Two turns are enough: the red rose at the fork, the
    white one on the peacock's lawn. The yellow one and the white garden are there to find. Up the stairs, and there is the castle.
 4. **The court.** The trumpeter tries the drawbridge: it hardly stirs. Two slack chains lead off, one east, one west.
+   Her sister comes running up the stairs and stays with her until the king is awake (`kasteelzus.js`).
 5. **East, the toymaker's fair:** wheels and belts that wind the first chain tight. **West, the waterworks:** lead the water until the
-   bucket pulls the second. In either order.
+   bucket pulls the second. **Each sister does one:** the girl walks into a wing, her sister runs off to the other. When the
+   girl's chain is tight the picture runs along it to the other wing, where her sister finishes hers, and halts at the lion on the
+   way back. Both machines stay toys.
 6. **The lion.** With both chains tight the golden ball goes in its mouth, and the bridge comes down. The dragon gets his ball back.
 
 **Inside**
 
-7. **The great hall.** Everyone is there but the king is asleep. Wake him by playing his fanfare with the orchestra.
+7. **The great hall.** Everyone is there but the king is asleep. Wake him with noise: every instrument somebody on
+   the stage plays wakes him a bit more, and he sleeps funnier each time. In any order, at any height. All four heard: he blinks, dozes off,
+   the whole band plays at once, and he is awake.
 8. **The treasure room.** On the way through, nothing to solve. The huge scales beside the stair are a toy: weigh something as heavy as
    the stone unicorn and she wakes, sneezes and dances on her pan, and the treasures hop along.
 9. **The tower.** Three rooms, each with a key: the living paintings, the theatre of their own adventure, the impossible

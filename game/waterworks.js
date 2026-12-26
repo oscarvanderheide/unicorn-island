@@ -1967,7 +1967,28 @@ export function waterworks(S, o) {
   /* ---------------- the bucket full: down it goes, the chain tight, the catch in ---------------- */
   let won = false,
     told = false,
-    wt = 0;
+    wt = 0,
+    // (her sister at it: how long already)
+    helper = -1;
+  /** her sister at work (kasteelzus.js): the pool over the bucket is full, she pulls its dam up, and it all comes at once */
+  const helpStep = dt => {
+    const t0 = helper,
+      t = (helper += dt),
+      at = s => t0 < s && t >= s,
+      P = net.pools;
+    if (t < 1.6) {
+      net.d2 = 0;
+      P.p2.v = Math.max(P.p2.v, P.p2.cap * 0.96);
+    }
+    if (at(1.6)) sfx.squeak();
+    if (t >= 1.6) {
+      net.d2 = Math.min(1, net.d2 + dt * 2.2);
+      // (more comes after it, or the leak would win in the end)
+      P.p2.v = Math.max(P.p2.v, P.p2.cap * 0.5);
+      if (net.d2 > 0.9) P.bucket.v += dt * 0.7;
+    }
+    if (won) helper = -1;
+  };
   const DONE = () => !!(o.done && o.done());
   const setWon = () => {
     won = told = true;
@@ -2133,6 +2154,9 @@ export function waterworks(S, o) {
   return {
     toy,
     start: begin,
+    help: () => {
+      if (!won && helper < 0) helper = 0;
+    },
     spot: spotIn,
     done: () => won,
     /** (tests) everything, and where on the screen each thing is to be taken hold of */
@@ -2187,9 +2211,10 @@ export function waterworks(S, o) {
       }
       if (!won && DONE()) setWon();
       // (far away it stands still: nobody sees it run)
-      if (!first && !active && Math.hypot(girl.x - wx, girl.z - wz) > 17) return;
+      if (!first && !active && helper < 0 && Math.hypot(girl.x - wx, girl.z - wz) > 17) return;
       first = false;
       time += dt;
+      if (helper >= 0) helpStep(dt);
       for (owe += dt; owe >= TICK; owe -= TICK) {
         net.tick();
         if (melting && net.melt < 1) net.melt = Math.min(1, net.melt + TICK / 3.2);

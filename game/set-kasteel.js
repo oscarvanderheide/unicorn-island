@@ -33,6 +33,7 @@ import { cardField } from './cardfield.js';
 import { leafPiles } from './leafpile.js';
 import { BUD } from './sweetcards.js';
 import { ROSE, CYPRESS, TOPIARY } from './flowercards.js';
+import { sisters } from './kasteelzus.js';
 import { castleLand, castleStage, castleMist, mayLand, mayStand, rect, STONE } from './castleland.js';
 
 const { L, M, C } = KK,
@@ -493,6 +494,22 @@ export default {
         done: () => stage.is.west(),
         onDone: () => stage.earn('west'),
         dragon: () => valley.draak
+      }),
+      // (the two of them: each does one chain)
+      samen = sisters(S, {
+        stage,
+        bridge,
+        machines: {
+          oost: Object.assign(werk, { stand: S.at([WERK[0] + 2.35, WERK[1] + 1.35]), face: -1 }),
+          west: Object.assign(water, { stand: S.at([WATER[0] + 1.75, WATER[1] + 1.5]), face: 1 })
+        },
+        wing: () => {
+          const x = S.girl.x - OX;
+          return x > 14.2 ? 'oost' : x < -8.6 ? 'west' : null;
+        },
+        lion: S.at([6.6, -17.2]),
+        foot: S.at([2, -9.6]),
+        hall: () => S.coins.had('kk-koning')
       });
     // the far bank: the royal stables on one side of the door, the waterfall on the other
     const stal = stallen(S, { x: 15.2, y: C, z: -26, lamp: 4 }),
@@ -618,6 +635,7 @@ export default {
         werk.step(e);
         maker.step(e);
         water.step(e);
+        samen.step(e);
         lion.step(e);
         heraut.step(e);
         for (const q of [burg, turn, FOUNT, ball, bunch, flora, grass, petals]) q.step(e);
@@ -637,6 +655,7 @@ export default {
         rozenblaadjes: petals,
         kasteel: burg,
         leeuw: lion,
+        samen,
         heraut,
         werkplaats: werk,
         speelgoedmaker: maker,
