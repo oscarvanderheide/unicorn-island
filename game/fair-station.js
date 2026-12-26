@@ -126,13 +126,14 @@ export function station(S, fair) {
     shake = 0;
   /* the boat is out: the picture stays on it while all three hop for joy. A tap on it in that time is remembered: then they get in at once */
   let burst = 0,
-    eager = false;
+    eager = false,
+    boatAt = 0.4; // (where the boat is in that picture, from left to right)
   const joy = {
     rate: 3,
     look: S.at([x + 1.3, z + 0.5]),
     shot: { fy: 0, fx: 1, fz: 1, lag: 0.5, min: 3, glide: 1, span: 9, tall: 6.8, rise: 0.3, riseTall: 0.38, ly: 0.75, dof: 0.3, range: 6 },
     touch(far, cx) {
-      if (burst > 0.15 && Math.abs(cx / innerWidth - 0.4) < 0.28) eager = true;
+      if (burst > 0.15 && Math.abs(cx / innerWidth - boatAt) < 0.26) eager = true;
       return { move() {}, end() {}, cancel() {} };
     },
     step(dt) {
@@ -187,6 +188,12 @@ export function station(S, fair) {
         const [cx, cz] = S.at([x, z]);
         S.confetti(cx, 2.2, cz, ['#8a5fd0', '#e98f8f', '#8fc3e0', '#f2d86b'], 44, undefined, 3.4);
         fair.go('boat');
+        // (wide enough for her sister too, wherever she has got to)
+        const far = Math.max(3.2, Math.min(6.5, (S.zus()?.x ?? 0) - cx + 0.6));
+        joy.look = [cx + far / 2, cz + 0.5];
+        joy.shot.span = Math.max(9, far * 1.6 + 3);
+        joy.shot.tall = joy.shot.span * 0.75;
+        boatAt = 0.5 - far / 2 / joy.shot.span;
         S.play(joy);
       })();
     },
@@ -248,8 +255,10 @@ export function station(S, fair) {
       const k = open < 0 ? 0 : ease((open - 0.1) / 0.7),
         gone = open < 0 ? 0 : ease((open - 1.5) / 0.8);
       flaps.forEach((f, i) => {
-        f.rotation.x = 1.9 * k;
-        f.scale.setScalar(Math.max(0.01, 1 - gone));
+        // (the one before the boat blows away at once: it does not come down on whoever stands there)
+        const off = i !== 1 || open < 0 ? gone : ease((open - 0.3) / 0.45);
+        f.rotation.x = (i === 1 ? 0.9 : 1.9) * k;
+        f.scale.setScalar(Math.max(0.01, 1 - off));
         f.position.y = -0.02 * i;
       });
       lid.position.y = H + 2.6 * Math.sin(Math.min(1, Math.max(0, open) / 1.1) * Math.PI * 0.6);

@@ -36,9 +36,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
     [19.7, 1.5, 1.8, 14, 0.34],
     [14.4, -0.5, 2.25, 15, 0.34],
     [3.2, -0.6, 2.4, 16, 0.33],
-    [-2.2, -0.6, 2.15, 16, 0.36],
-    [-7.7, -0.6, 1.3, 16, 0.6],
-    [-14.4, -0.6, 0.25, 16, 0.28],
+    [-2.2, -0.6, 1.6, 16, 0.5],
+    [-7.7, -0.6, 0.7, 16, 0.42],
+    [-14.4, -0.6, 0.1, 16, 0.28],
     [-26.0, -0.6, 0, 13, 0.3],
     [-30.2, 5.4, 0, 12.5, 0.34],
     [-27.0, 12.2, 0, 11, 0.32]
@@ -298,7 +298,8 @@ export function ride(S, fair) {
     );
   }
   /* the hull is the real boat's own, copied once it is there: boat.js makes it for the beach, and it is the same boat */
-  let hulled = false;
+  let hulled = false,
+    flag = null;
   const hull = () => {
     if (hulled || !S.shared.boat) return;
     let top = root,
@@ -307,10 +308,15 @@ export function ride(S, fair) {
     for (const o of top.children) if (o.userData.flag && o.userData.flag.parent === o) real = o;
     if (!real) return;
     hulled = true;
-    for (const c of real.children) boat.add(c.clone(true));
+    for (const c of real.children) {
+      const own = c.clone(true);
+      if (c === real.userData.flag) flag = own;
+      boat.add(own);
+    }
   };
 
   /* ---------------- the star over the last top, and mama far behind it ---------------- */
+  let halo = null;
   const star = live(new THREE.Group()),
     HANG = [T.loop.getPointAt(T.sTop / T.LEN).x - 0.5, T.high(T.sTop) + 2.4, T.loop.getPointAt(T.sTop / T.LEN).z];
   star.add(
@@ -335,7 +341,7 @@ export function ride(S, fair) {
     r.addColorStop(1, 'rgba(255,236,180,0)');
     g.fillStyle = r;
     g.fillRect(0, 0, 128, 128);
-    const halo = new THREE.Mesh(
+    halo = new THREE.Mesh(
       new THREE.PlaneGeometry(4.8, 4.8),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })
     );
@@ -580,6 +586,13 @@ export function ride(S, fair) {
       T.side.getPointAt(u, p);
       T.side.getTangentAt(u, d);
     };
+  /** where the star hangs on the unicorn's ribbon, however far she leans (figures.js draws it there) */
+  let slope = 0;
+  const neckOf = f => {
+    const c = Math.cos(slope),
+      n = Math.sin(slope);
+    return [f.x - ox + f.face * (0.15 * c - 0.28 * n), f.y + 0.15 * n + 0.28 * c, f.z - oz + 0.14];
+  };
   /** the boat to its place on the rails or the water, and everybody into it */
   const sit = (dt, water = 0) => {
     const flat = Math.hypot(d.x, d.z) || 1;
@@ -593,6 +606,7 @@ export function ride(S, fair) {
       yaw += a * turned;
       pitch = mix(pitch, Math.sin(all * 2.3) * 0.07 * (1 - turned), water);
     }
+    slope = pitch * 0.9;
     const hx = Math.cos(yaw),
       hz = -Math.sin(yaw),
       cp = Math.cos(pitch),
@@ -600,6 +614,8 @@ export function ride(S, fair) {
       y = mix(p.y + UP, WATER_Y, water) + bob;
     it.position.set(p.x, y, p.z);
     it.rotation.set(0, yaw, pitch);
+    // (its flag stands on the far side of whoever sits there, never before a face)
+    if (flag) flag.position.z += ((Math.cos(yaw - cam.yaw) > 0 ? -0.3 : 0.3) - flag.position.z) * Math.min(1, dt * 6);
     // (which way it goes in the picture)
     const across = hx * Math.cos(cam.yaw) - hz * Math.sin(cam.yaw),
       raised = (hands || up > 0) && ph !== 'take';
@@ -729,6 +745,7 @@ export function ride(S, fair) {
         m = T.swing();
         s = m.s;
         phase('swing');
+        star.visible = cloud.visible = true;
         sfx.chime();
       } else if (again && s >= T.LEN - 0.04) {
         s = 0;
@@ -791,7 +808,7 @@ export function ride(S, fair) {
       sit(dt);
       const u = riders.find(r => r.who === 'uni'),
         her = [girl.x - ox, girl.y + 1.35, girl.z - oz + 0.12],
-        neck = u ? [u.f.x - ox + u.f.face * 0.16, u.f.y + 0.42, u.f.z - oz + 0.14] : her,
+        neck = u ? neckOf(u.f) : her,
         a = ease(t / 1.1),
         b = ease((t - 1.8) / 0.9);
       girl.poseName = t < 2.3 ? 'up' : 'sit';
@@ -802,6 +819,7 @@ export function ride(S, fair) {
         mix(mix(HANG[2], her[2], a), neck[2], b)
       );
       star.scale.setScalar(mix(mix(1, 0.62, a), 0.26, b) * (given ? 1 + 0.12 * Math.sin(all * 5) : 1));
+      halo.scale.setScalar(mix(1, 0.55, b));
       if (t > 2.7 && !given) {
         given = 1;
         S.starTo('worn');
@@ -853,7 +871,7 @@ export function ride(S, fair) {
       // (the star on its ribbon goes along, glowing, till they are in the water)
       const u = riders.find(r => r.who === 'uni');
       if (u && star.visible) {
-        star.position.set(u.f.x - ox + u.f.face * 0.16, u.f.y + 0.42, u.f.z - oz + 0.14);
+        star.position.set(...neckOf(u.f));
         star.scale.setScalar(0.26 * (1 - ease((since - 1.5) / 1.5)) + 0.001);
       }
       cloud.visible = t < 2;
@@ -966,9 +984,10 @@ export function ride(S, fair) {
       hands = dropped = false;
       it.visible = true;
       it.userData.wheels.visible = true;
-      star.visible = cloud.visible = !again;
+      star.visible = cloud.visible = false;
       star.position.set(...HANG);
       star.scale.setScalar(1);
+      halo.scale.setScalar(1);
       apart = 0;
       showCloud(0, 0);
       Object.assign(cam, { yaw: 0, span: 10.5, rise: 0.32, off: [0, 0, 0], was: null, ph: 'in' });
