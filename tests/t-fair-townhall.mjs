@@ -98,9 +98,9 @@ export default async function (t) {
       await t.sleep(420);
       await shot('gum-' + i);
     }
-    const q = await js(`__p.toy('ballenbak')`),
+    const q = await js(`__p.toy('kauwgom')`),
       g = (await js('__p.info()')).girl;
-    ok(q.gums.gums[0] && Math.hypot(q.gums.gums[0][0] - (g.x ?? g[0]), q.gums.gums[0][1] - (g.z ?? g[1])) < 2.2, 'the gumball came to her', [q.gums.gums, g]);
+    ok(q.gums[0] && Math.hypot(q.gums[0][0] - (g.x ?? g[0]), q.gums[0][1] - (g.z ?? g[1])) < 2.2, 'the gumball came to her', [q.gums, g]);
   }
   // the street's animals lent to the theatre, in the middle of a parade, and back
   if (only === 'lend') {

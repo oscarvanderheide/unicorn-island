@@ -144,10 +144,10 @@ export default async function (t) {
     await story('The fair: together again, along the ribbon');
     await t.sleep(1500);
     const toy = () => js(`__p.toy('ballenbak')`);
-    await t.ev(`__p.placeAt(${o[0] - 22}, ${o[1] + 23.3})`);
+    await t.ev(`__p.placeAt(${o[0] - 31.6}, ${o[1] + 25.6})`);
     await t.sleep(2200);
     await shot('p2-bath');
-    await tap(-24.3, 0.2, 21.4);
+    await tap(-31.6, 0.6, 23);
     for (let i = 0; i < 4; i++) {
       await t.sleep(i ? 700 : 1300);
       await shot('p3-jump' + i);
