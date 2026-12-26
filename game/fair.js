@@ -21,7 +21,6 @@ export const SPOTS = {
   snake: [-12.5, 33.7],
   bell: [-6.2, 28.8],
   doors: [-3, 27],
-  tiny: [-1.9, 27],
   inside: [-1.9, 24.2],
   // (the teacups, on the garden's lawn; the town hall's front, at the end of the street)
   carousel: [-41.6, 5.0],
@@ -52,7 +51,6 @@ export const COVERS = [
 export const LINES = {
   wall: { z: 27, half: 0.55, x0: -45.6, x1: 24.9, high: 3 },
   doors: { x: -3, wide: 7, high: 5.7 },
-  tiny: { x: -1.9, wide: 1.2, high: 0.95 },
   canal: { x: -13.5, half: 0.8, z0: -1.6, z1: 26.4 },
   bridge: { z: 17, wide: 1.9 },
   fronts: { x: 7, half: 0.3, z0: -1.4, z1: 26.4, north: 5.4, west: -12.7 },
@@ -62,8 +60,8 @@ export const LINES = {
 };
 /** the two gates in the street, each with an alley behind it (to the bridge, and to the stage door): their middle, and their turn */
 export const ARCH = { garden: [-9.4, 17.2, 0.62], work: [3.4, 17.2, -0.62] };
-/** which step opens what for good. (The tiny door and the great ones open a little sooner, as she stands before them: fair.unlock) */
-export const GATES = { tiny: 'square', stage: 'asked', doors: 'square', bridge: 'ribbon' };
+/** which step opens what for good. (The great doors open a little sooner, as she stands before them: fair.unlock) */
+export const GATES = { stage: 'asked', doors: 'square', bridge: 'ribbon' };
 /** where she is put when a save is opened whose own spot is shut (or has changed) */
 const STANDS = {
   jungle: 'landing',
@@ -200,7 +198,7 @@ export function theFair(S) {
     /** what the pieces lend each other (`fair.parts.ride`, `fair.parts.roll`): see the plan, "The seam" */
     parts: {},
 
-    /* ---- what is open: 'tiny', 'stage', 'doors', 'bridge' ---- */
+    /* ---- what is open: 'stage', 'doors', 'bridge' ---- */
     gate: name => past(GATES[name]) || unlocked.has(name),
     /** open a gate a moment before its step (not kept in the save) */
     unlock: name => unlocked.add(name),

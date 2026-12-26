@@ -344,8 +344,7 @@ const PERCH = [
     [-13.9, 33.5, 1.62],
     [-10.9, 32.8, 1.35],
     [1.15, 33.0, 1.7],
-    [bx, bz + 0.03, 2.5],
-    [SPOTS.tiny[0] + 1.2, 28.5, 0]
+    [bx, bz + 0.03, 2.5]
   ],
   STAND = [
     [-14.4, 35.5],
@@ -840,7 +839,6 @@ export function jungle(S, fair) {
     still = 0,
     calls = 0,
     pecks = -1,
-    push = false,
     mood = 0,
     step0 = null,
     landed = false,
@@ -914,13 +912,12 @@ export function jungle(S, fair) {
                     : 2;
     if (parrot.frame !== f) parrot.setFrame(f);
   };
-  // a tap on him is always the way on: to him, and he flies ahead; at the bell it rings, at the little door she goes in
+  // a tap on him is always the way on: to him, and he flies ahead; at the bell it rings
   parrot.onTap = () => {
     if (S.playing() || from || hid) return;
     call();
     if (fair.at() !== 'jungle') return;
     if (on === 3) return void fair.parts.bell?.ring();
-    if (on === 4) return void fair.parts.bell?.enter();
     if (on === 2) return void openUp();
     const [x, z] = S.at(STAND[on]);
     S.walkThen(x, z, () => greet(), 0.6);
@@ -944,13 +941,6 @@ export function jungle(S, fair) {
       if (from || pecks >= 0) return false;
       pecks = 0;
       return true;
-    },
-    // (beside the little door: he listens, he laughs; a hop to her and one good peck)
-    mood: m => (mood = m),
-    push: () => {
-      if (from) return;
-      pecks = 0;
-      push = true;
     }
   };
   /* all alone, and then a giggle just like her sister's: up she jumps and looks round, hopeful, both ways. There is nobody. Then he comes
@@ -1284,12 +1274,9 @@ export function jungle(S, fair) {
       else if (pecks < 0) parrot.lean = 0;
       if (pecks >= 0) {
         pecks += dt;
-        // (a good push: one hop to her, one peck, and back)
-        parrot.lean = Math.max(0, Math.sin(pecks * (push ? 7 : 14))) * -0.5 * parrot.face;
-        if (push) parrot.x = PERCH[on][0] + ox + parrot.face * 0.5 * Math.sin(Math.min(1, pecks / 0.9) * Math.PI);
+        parrot.lean = Math.max(0, Math.sin(pecks * 14)) * -0.5 * parrot.face;
         if (pecks > 0.9) {
           pecks = -1;
-          push = false;
           place(PERCH[on]);
           parrot.lean = 0;
         }

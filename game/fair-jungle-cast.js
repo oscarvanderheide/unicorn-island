@@ -1,9 +1,8 @@
-// Who lives in the fair's jungle, as drawings (fair-jungle.js, fair-doors.js): the small snake who ties himself in a bow, the
-// parrot's two faces of his own here (his head tilted, listening; laughing like her sister), and what sticks out of the little door.
-// All of them on one sheet, without the game: node cdp.mjs tests/t-fair-jungle-cast.mjs
+// Who lives in the fair's jungle, as drawings (fair-jungle.js): the small snake who ties himself in a bow, and the
+// parrot's two faces of his own here (his head tilted, listening; laughing like her sister).
+// Both of them on one sheet, without the game: node cdp.mjs tests/t-fair-jungle-cast.mjs
 import { piece, ink, line, eye, E, S, C, U } from './cut.js';
 import { ANIMALS2 } from './animals2.js';
-import { drawKid, dollLook } from './kids.js';
 
 /* ---------------- the snake ---------------- */
 const SN = '#e58f62',
@@ -267,43 +266,4 @@ export const PARROT = {
     if (f === 3) birdHead(g, 0.42, false);
     else birdHead(g, f === 4 ? -0.3 : 0.1, true);
   }
-};
-
-/* ---------------- what sticks out of the little door while she is stuck: her skirt from behind, and her legs ---------------- */
-/** a drawing of sister `who` in what she wears, bent over into the door: only her round behind. Frames: her feet on the ground,
- *  then one leg kicking out to the left, to the right, and both */
-export const stuckIn = (who, wear) => {
-  const o = dollLook(who, wear),
-    // (all in one, or in trousers: her own legs, walking)
-    plain = !o.boy && !['onesie', 'kerstpak', 'verband'].includes(wear?.dress);
-  return {
-    w: 200,
-    h: 120,
-    frames: 4,
-    draw(g, f = 0) {
-      const top = o.hem - 50;
-      g.save();
-      g.translate(0, 107 - o.foot);
-      if (plain && f)
-        for (const s of [-1, 1]) {
-          const kick = f === 3 || (f === 1) === s < 0,
-            x = 100 + s * (kick ? 44 : 12),
-            y = kick ? o.hem + 4 : o.foot - 4;
-          piece(g, o.skin, C(100 + s * 13, o.hem - 12, x, y, 8, 7));
-          piece(g, o.shoe, E(x + s * (kick ? 8 : 1), y + 1, 11, 9, kick ? s * 0.9 : 0));
-          if (kick) piece(g, o.shoe2 || o.shoe, E(x + s * 9, y + 2, 7, 5.5, s * 0.9), 0.3);
-        }
-      g.beginPath();
-      // (without her arms, which are in there already)
-      const low = plain && f ? o.hem + 4 : 400;
-      g.ellipse(100, top + 24, 33, 24, 0, Math.PI, 0);
-      g.lineTo(plain ? 143 : 138, o.hem + 4);
-      g.lineTo(plain ? 143 : 138, low);
-      g.lineTo(plain ? 57 : 62, low);
-      g.lineTo(plain ? 57 : 62, o.hem + 4);
-      g.clip();
-      drawKid(g, who, { view: 'back', pose: f && !plain ? 'walk' : 'stand', f: plain ? 0 : [0, 4, 10, 4][f], wear });
-      g.restore();
-    }
-  };
 };

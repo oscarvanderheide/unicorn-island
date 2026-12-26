@@ -29,7 +29,7 @@ export default async t => {
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   for (let i = 0; i < 80 && !(await t.ev('!!(window.__p && __p.info)').catch(() => false)); i++) await t.sleep(250);
   await t.sleep(1500);
-  await t.ev(`__p.story('${only.includes('white') ? 'The fair: through the tiny door, all white' : 'The fair: the star is hers, the sea is open'}')`);
+  await t.ev(`__p.story('${only.includes('white') ? 'The fair: through the great doors, all white' : 'The fair: the star is hers, the sea is open'}')`);
   await t.sleep(3000);
   const [X, Z] = (await state()).at;
   await t.ev(`__p.placeAt(${X + 1.4}, ${Z + 3.6})`);

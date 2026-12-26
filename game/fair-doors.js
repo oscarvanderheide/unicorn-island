@@ -1,15 +1,12 @@
 // The doors of the fair (docs/islands/regenboog.md, "The story here"): the wall from shore to shore, the enormous old fairground doors
-// between round bushes, the bell on its post, the eyes in the hatch, the tiny door right under them. She gets her head through the
-// tiny door, and there she is stuck. The parrot gives her a peck, something in the doors goes clonk, and they slide apart
-// with her still in one of them. The camera rides through with her, and doors, bushes and wood sink into the ground as she walks away from them, so that nothing
+// between round bushes, the bell on its post, and the eyes in the hatch. She rings, two eyes have a look at her, something in the doors
+// goes clonk, and they slide apart. She walks in, the camera goes ahead of her, and doors, bushes and wood sink into the ground as she walks away from them, so that nothing
 // ever stands before the lens. The stops in the wall are in set-regenboog.js; here is only what is drawn.
-//   fair.parts.bell = { ring(), enter() }   for the parrot (fair-jungle.js), who sits on the bell and later beside the little door
-import { THREE, card, slab, paper, whiteEdge, lazyTex, paperBump, PAPER } from './kit.js';
+//   fair.parts.bell = { ring() }   for the parrot (fair-jungle.js), who sits on the bell
+import { THREE, card, slab, paper, whiteEdge, lazyTex, paperBump } from './kit.js';
 import { piece, ink, line, E, S as SM, C, P } from './cut.js';
 import { LINES, SPOTS } from './fair.js';
 import { picture } from './fair-jungle.js';
-import { stuckIn } from './fair-jungle-cast.js';
-import { cutout } from './cut.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   ease = t => ((t = clamp(t, 0, 1)), t * t * (3 - 2 * t));
@@ -293,7 +290,7 @@ const withoutStage = (when, shots) =>
 
 export function doors(S, fair) {
   const { girl, sfx, root } = S,
-    { wall: W, doors: D, tiny: T } = LINES,
+    { wall: W, doors: D } = LINES,
     d0 = D.x - D.wide / 2,
     d1 = D.x + D.wide / 2;
   const group = (x, y, z, into = root) => {
@@ -345,11 +342,9 @@ export function doors(S, fair) {
     wall.add(m);
   }
 
-  /* ---------------- the big doors, that slide apart before the wall; the tiny one in the right leaf ---------------- */
+  /* ---------------- the big doors, that slide apart before the wall ---------------- */
   const DZ = W.z + 0.66,
     SLIDE = 4.6,
-    wood = paper('#d3793f'),
-    rim = paper('#6b3f3a'),
     dark = paper('#6b3f3a');
   const left = group(D.x, 0, DZ, wall),
     right = group(D.x, 0, DZ, wall);
@@ -367,27 +362,12 @@ export function doors(S, fair) {
     v.rotation.z = s * 0.12;
     leaf.add(v);
   }
-  // where the tiny door is, from the seam
-  const tx = T.x - D.x,
-    tr = T.wide / 2 - 0.08,
-    tx1 = tx + tr;
   const flat = (into, pts, z, thick, face, edge2) => {
     const m = card(pts, thick, face, edge2);
     m.position.z = z;
     into.add(m);
     return m;
   };
-  // a round-topped frame, the door in it as brown as the rest until it opens, and the light behind it
-  const arch = (r, h, x = tx) =>
-    [[x + r, 0], ...Array.from({ length: 13 }, (_, i) => [x + Math.cos((i / 12) * Math.PI) * r, h - 0.3 + Math.sin((i / 12) * Math.PI) * 0.3]), [x - r, 0]]; // prettier-ignore
-  flat(right, arch(tr + 0.12, T.high + 0.12), 0.05, 0.05, rim, whiteEdge);
-  const glow = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(arch(tr, T.high).map(q => new THREE.Vector2(...q)))), plain('#fff0b8'));
-  glow.position.set(0, 0, 0.085);
-  right.add(glow);
-  const tiny = group(tx1, 0, 0.13, right);
-  flat(tiny, arch(tr - 0.01, T.high - 0.01, -tr), 0, 0.05, wood, whiteEdge);
-  flat(tiny, arch(tr - 0.12, T.high - 0.13, -tr), 0.03, 0.02, paper('#e08f4a'), wood);
-
   /* round them: bushes shoulder to shoulder that come forward to both sides, and a tree behind them */
   const wings = group(D.x, 0, DZ);
   const G1 = ['#2f5f4a', '#47835a', '#6ea56c', '#a3c98a'],
@@ -408,7 +388,7 @@ export function doors(S, fair) {
     put('fair-poortstruik', GREEN, 8.1, 1.8, 1.7, s > 0);
     put('fair-poortstruik', GREEN, 4.5, 1.05, 0.8, s > 0);
   }
-  // its light on the ground before it, and round it
+  // the light that breaks through the seam as they open
   const soft = lazyTex(() => {
     const c = document.createElement('canvas');
     c.width = c.height = 128;
@@ -423,28 +403,13 @@ export function doors(S, fair) {
   });
   const shine = o =>
     plain('#ffd98a', { transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, ...o });
-  const beam = new THREE.Mesh(new THREE.BufferGeometry(), shine({ side: THREE.DoubleSide, vertexColors: true }));
-  {
-    const z0 = DZ + 0.1,
-      z1 = 29.9,
-      pos = [T.x - tr, 0.05, z0, T.x + tr, 0.05, z0, T.x + 1.5, 0.05, z1, T.x - 1.5, 0.05, z1];
-    beam.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    beam.geometry.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], 3));
-    beam.geometry.setIndex([0, 2, 1, 0, 3, 2]);
-  }
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3), shine({ map: soft }));
-  halo.position.set(tx, 0.5, 0.36);
-  // the light that breaks through the seam as they open
   const seam = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shine({ map: soft }));
   seam.position.set(D.x, 2.1, DZ + 0.2);
   seam.userData.live = seam.userData.walkIn = true;
   wall.add(seam);
-  for (const m of [beam, halo]) m.userData.live = m.userData.walkIn = true;
-  wall.add(beam);
-  right.add(halo);
 
-  /* ---------------- right above it in the same leaf: a hatch, and behind it two eyes ---------------- */
-  const HX = tx + 0.12,
+  /* ---------------- in the right leaf a hatch, and behind it two eyes ---------------- */
+  const HX = 1.95,
     HY = 1.72,
     HW = 0.68,
     HH = 0.72;
@@ -501,37 +466,50 @@ export function doors(S, fair) {
     swing = 0,
     pull = 0,
     still = 3,
-    tinyOpen = 0,
     wide = null,
     down = 0,
     low = 0,
     air = 0,
-    gloom = 0;
+    from = [0, 0];
 
-  /* she pulls the rope. The bell; high up a hatch opens: two eyes, left, right, down, and there she is. Shut. And right at the
-     bottom a door she had not seen, with light behind it */
+  /* she pulls the rope. The bell; a hatch opens in the door: two eyes, left, right, down, and there she is. Shut. A moment nothing at all.
+     Clonk, light in the seam, and the great doors slide apart; and in she walks, the camera ahead of her */
   const T0 = {
-    // (the bell rings out before the hatch moves; shut again, a moment nothing at all)
+    // (the bell rings out before the hatch moves)
     up: 1.2,
-    open: 3.0,
-    left: 4.2,
-    right: 5.4,
-    down: 6.6,
-    wide: 7.5,
-    blink: 8.4,
-    shut: 10.0,
-    low: 11.0,
-    tiny: 12.6,
-    fly: 14.0,
-    end: 15.2
+    open: 2.8,
+    left: 3.9,
+    right: 5.0,
+    down: 6.1,
+    wide: 6.9,
+    blink: 7.7,
+    shut: 9.1,
+    clonk: 10.4,
+    part: 11.4,
+    walk: 14.8,
+    end: 18.4
   };
-  // one still picture for all of it: her at the rope, the hatch and right under it the little door. (In the world's measure)
+  // one still picture for her at the rope and the hatch; from there back as the doors open, and in through them. (In the world's measure)
   const at2 = (x, z) => ({ ax: S.at([x, 0])[0], az: S.at([0, z])[1], fx: 0, fz: 0, fy: 0, dof: 0.35, range: 5 }),
-    ASK = { ...at2(-3.5, 29.4), span: 9.6, tall: 7.4, rise: 0.17, riseTall: 0.22, ly: 1.5 };
+    ASK = { ...at2(-3.5, 29.4), span: 9.6, tall: 7.4, rise: 0.17, riseTall: 0.22, ly: 1.2 },
+    INTO = { ...at2(D.x, 24.6), span: 14.4, tall: 9.6, rise: 0.21, riseTall: 0.3, ly: 1.9 },
+    // what the doors sing as they open
+    SONG = [
+      [-1.0, 392],
+      [-0.6, 523],
+      [0, 659],
+      [0.7, 784],
+      [0.95, 880],
+      [1.2, 1047],
+      [2.1, 1319],
+      [2.75, 1047],
+      [3.45, 1568]
+    ],
+    slid = t => ease((t - T0.part) / 3.2);
   const toy = {
     cinema: true,
-    shot: undefined,
-    rate: 2,
+    shot: { ...ASK },
+    rate: 2.4,
     step(dt) {
       const was = film,
         at = s => was < s && film >= s;
@@ -548,7 +526,10 @@ export function doors(S, fair) {
       }
       if (at(0.95)) sfx.bell();
       pull = ease(film / 0.35) * (1 - ease((film - 0.9) / 0.5));
-      toy.shot = ASK;
+      const back = ease((film - T0.part - 0.3) / 4.4);
+      for (const k of ['ax', 'span', 'tall', 'rise', 'riseTall', 'ly']) toy.shot[k] = ASK[k] + (INTO[k] - ASK[k]) * back;
+      // (in through the gate only as she goes herself, or she would stand under the picture)
+      toy.shot.az = ASK.az + (INTO.az - ASK.az) * ease((film - T0.walk + 0.6) / 4.2);
       if (at(T0.up + 0.3)) {
         girl.view = 'back';
         girl.setFrame(0, 'back');
@@ -556,15 +537,32 @@ export function doors(S, fair) {
       if (at(T0.open)) sfx.door(true);
       if (at(T0.wide)) sfx.peep();
       if (at(T0.shut)) sfx.thud();
-      if (at(T0.tiny)) {
-        fair.unlock('tiny');
-        sfx.door(true);
-        sfx.chime();
+      if (at(T0.clonk)) {
+        sfx.thud();
+        sfx.boom && sfx.boom();
       }
-      // (first the light, then him)
-      if (at(T0.fly)) fair.parts.parrot?.to(4);
+      if (at(T0.part)) {
+        sfx.whoosh();
+        girl.hopV = 1.8;
+        fair.parts.parrot?.call();
+      }
+      for (const [when, n] of SONG) if (at(T0.part + when)) sfx.note(n);
+      if (at(T0.walk)) {
+        fair.unlock('doors');
+        from = [girl.x, girl.z];
+      }
+      if (film > T0.walk) {
+        const k = ease((film - T0.walk) / (T0.end - T0.walk - 0.2)),
+          [mx, mz] = S.at([D.x + 0.3, 25.1]);
+        girl.walking = k < 1;
+        girl.view = 'back';
+        girl.x = from[0] + (mx - from[0]) * Math.min(1, k * 1.5);
+        girl.z = from[1] + (mz - from[1]) * k;
+      }
       if (film >= T0.end) {
         film = -1;
+        wide = 1;
+        girl.walking = false;
         S.stopPlay();
       }
     }
@@ -578,7 +576,7 @@ export function doors(S, fair) {
       wx,
       wz,
       () => {
-        if (fair.gate('tiny')) {
+        if (fair.gate('doors')) {
           swing = 1;
           sfx.bell();
           return;
@@ -592,185 +590,11 @@ export function doors(S, fair) {
   for (const g of [post, bell, rope]) S.tap(g, ring);
   S.tap(rope, ring, 'kermisbel');
 
-  /* into the little door: she bends down, her head goes in, and there she is stuck. She pulls and kicks, has a rest, kicks again; the
-     parrot hops up to her and gives her one good peck. Clonk, says something in the great doors: light in the seam, and they slide apart, and
-     she goes along in hers, until she drops out. She sits there and looks, gets up, and walks in; the camera goes ahead of her through the gate */
-  let through = -1;
-  const T1 = {
-    bend: 0.6,
-    head: 1.0,
-    shove: 1.6,
-    kick: 2.4,
-    rest: 3.3,
-    again: 4.5,
-    peck: 5.9,
-    clonk: 6.8,
-    open: 7.8,
-    plop: 8.95,
-    up: 11.6,
-    walk: 12.6,
-    end: 16.2
-  };
-  const behind = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.62, 0.97),
-      new THREE.MeshStandardMaterial({
-        alphaTest: 0.5,
-        side: THREE.DoubleSide,
-        roughness: 0.92,
-        bumpMap: paperBump,
-        bumpScale: 0.6
-      })
-    ),
-    stuckAt = group(T.x, 0, DZ + 0.4);
-  behind.position.y = 0.485;
-  behind.castShadow = true;
-  stuckAt.add(behind);
-  stuckAt.visible = false;
-  stuckAt.userData.walkIn = behind.userData.walkIn = true;
-  let looks = [],
-    fromX = 0;
-  // (drawn as she sets off, in what she is wearing now)
-  const drawStuck = () => {
-    for (const q of looks) q.dispose();
-    const D2 = stuckIn(girl.kid, girl.wear);
-    looks = [0, 1, 2, 3].map(f => {
-      const q = new THREE.CanvasTexture(cutout(D2.w, D2.h, g => D2.draw(g, f), PAPER, 2, 3));
-      q.colorSpace = THREE.SRGBColorSpace;
-      return q;
-    });
-    behind.material.map = looks[0];
-    behind.material.needsUpdate = true;
-  };
-  const freed = () => {
-    through = -1;
-    girl.sink = girl.lean = 0;
-    girl.walking = false;
-    girl.g.visible = true;
-    girl.poseName = null;
-    stuckAt.visible = false;
-    fair.parts.parrot?.mood(0);
-  };
-  // (close by while she is stuck; from there back and ahead at once, through the gate)
-  const FROM = { ...at2(T.x - 0.5, 28.7), span: 7.4, tall: 5.6, rise: 0.16, riseTall: 0.22, ly: 1.05 },
-    TO = { ...at2(D.x, 24.6), span: 14.4, tall: 9.6, rise: 0.21, riseTall: 0.3, ly: 1.9 },
-    // what the doors sing as they open
-    SONG = [
-      [-1.0, 392],
-      [-0.6, 523],
-      [0, 659],
-      [0.7, 784],
-      [0.95, 880],
-      [1.2, 1047],
-      [2.1, 1319],
-      [2.75, 1047],
-      [3.45, 1568]
-    ],
-    slid = t => ease((t - T1.open) / 3.2);
-  const squeeze = {
-    cinema: true,
-    shot: { ...FROM },
-    rate: 2.4,
-    step(dt) {
-      const was = through,
-        at = s => was < s && through >= s,
-        [x, z] = S.at([T.x, 0]),
-        bird = fair.parts.parrot;
-      through += dt;
-      const t = through,
-        go2 = ease((t - T1.open - 0.5) / 5);
-      for (const k of ['ax', 'span', 'tall', 'rise', 'riseTall', 'ly']) squeeze.shot[k] = FROM[k] + (TO[k] - FROM[k]) * go2;
-      // (and in through the gate only as she gets up, or she would sit under the picture)
-      squeeze.shot.az = FROM.az + (TO.az - FROM.az) * ease((t - T1.up) / 4.4);
-      girl.walking = t < T1.bend;
-      if (t < T1.plop) {
-        girl.x += (x - girl.x) * Math.min(1, dt * 8);
-        girl.z = z + 28.35 - 0.35 * ease(t / T1.bend);
-        girl.view = 'back';
-        girl.sink = 0.38 * ease((t - T1.bend) / 0.3);
-      }
-      if (at(T1.head)) {
-        girl.g.visible = false;
-        stuckAt.visible = true;
-        sfx.thud();
-      }
-      if (at(T1.shove)) sfx.thud();
-      if (at(T1.kick)) sfx.squeeze();
-      if (at(T1.rest)) bird?.mood(1);
-      if (at(T1.again)) sfx.squeeze();
-      if (at(T1.peck - 0.5)) {
-        bird?.mood(2);
-        sfx.giggle();
-      }
-      if (at(T1.peck)) {
-        bird?.mood(0);
-        bird?.push();
-      }
-      if (at(T1.clonk)) {
-        sfx.thud();
-        sfx.boom && sfx.boom();
-      }
-      // (that he had not meant: off he goes, to the bell)
-      if (at(T1.clonk + 0.45)) bird?.to(3);
-      if (at(T1.open)) sfx.whoosh();
-      for (const [when, n] of SONG) if (at(T1.open + when)) sfx.note(n);
-      if (stuckAt.visible) {
-        const kicks = (t > T1.kick && t < T1.rest) || (t > T1.again && t < T1.peck - 0.2) || t > T1.open + 0.25,
-          tick = Math.floor(t / 0.11),
-          f = kicks ? 1 + (tick % 2) : 0;
-        if (behind.material.map !== looks[f]) behind.material.map = looks[f];
-        // (two shoves in, then not an inch further; and then the door takes her along)
-        stuckAt.position.x = T.x + SLIDE * slid(t);
-        stuckAt.position.z = DZ + 0.42 - 0.1 * ease((t - T1.head) / 0.2) - 0.1 * ease((t - T1.shove) / 0.2);
-        stuckAt.rotation.z = kicks ? (tick % 2 ? 0.09 : -0.09) : 0;
-        stuckAt.scale.setScalar(1.36);
-      }
-      if (at(T1.plop)) {
-        sfx.pop();
-        sfx.boing();
-        stuckAt.visible = false;
-        girl.g.visible = true;
-        girl.sink = 0;
-        girl.x = x + SLIDE * slid(t);
-        girl.view = 'side';
-        // (on her seat on the ground, and she looks at what the doors do)
-        girl.face = -1;
-        girl.poseName = 'sit';
-        girl.setFrame(0, 'side');
-        fromX = girl.x;
-      }
-      if (t >= T1.plop) girl.z = z + 28.0 + 0.55 * ease((t - T1.plop) / 0.35);
-      if (at(T1.up)) {
-        girl.poseName = null;
-        girl.hopV = 1.8;
-      }
-      if (t > T1.walk) {
-        const k = ease((t - T1.walk) / (T1.end - T1.walk - 0.2)),
-          [mx, mz] = S.at([D.x + 0.3, 25.1]);
-        girl.walking = k < 1;
-        girl.view = k > 0.12 ? 'back' : 'side';
-        girl.x = fromX + (mx - fromX) * Math.min(1, k * 1.5);
-        girl.z = z + 28.55 + (mz - z - 28.55) * k;
-      }
-      if (t > T1.end) {
-        fair.unlock('doors');
-        wide = 1;
-        freed();
-        S.stopPlay();
-      }
-    }
-  };
-  const go = () => {
-    drawStuck();
-    through = 0;
-    S.play(squeeze);
-  };
-  const enter = () => {
+  const knock = () => {
     if (down > 0.5) return 'on';
     if (S.playing()) return;
     // (apart, they stand behind the bushes: a tap there is for the ground)
     if (fair.gate('doors')) return 'on';
-    const [x, z] = S.at([T.x, 28.35]);
-    if (fair.gate('tiny')) return void S.walkThen(x, z, go, 0.35);
     // still shut: she knocks, and the bell is what answers
     const [kx, kz] = S.at([clamp(girl.x - ox, d0 + 0.5, d1 - 0.5), 28.3]);
     S.walkThen(
@@ -786,9 +610,9 @@ export function doors(S, fair) {
     );
   };
   const [ox, oz] = S.at([0, 0]);
-  S.tap(right, enter, 'deurtje');
-  S.tap(left, enter);
-  fair.parts.bell = { ring, enter };
+  S.tap(right, knock);
+  S.tap(left, knock);
+  fair.parts.bell = { ring };
 
   // before the doors: a step in, half a step more to get out again
   let near = false;
@@ -804,11 +628,12 @@ export function doors(S, fair) {
     step({ dt }) {
       const here = S.where() === 'regenboog',
         first = here && fair.at() === 'jungle',
-        open = fair.gate('tiny');
+        open = fair.gate('doors');
       // (a film that was broken off, a jump in the story book)
-      if (film >= 0 && S.playing() !== toy) film = -1;
-      if (through >= 0 && S.playing() !== squeeze) {
-        freed();
+      if (film >= 0 && S.playing() !== toy) {
+        film = -1;
+        girl.walking = false;
+        girl.poseName = null;
       }
       if (film < 0) pull = 0;
       // the parrot on the bell pecks at it: it tinkles, and the rope swings
@@ -821,18 +646,6 @@ export function doors(S, fair) {
           swing = Math.max(swing, 0.45);
           sfx.jingle();
         }
-      }
-      // (idle before the open little door: he calls beside it)
-      if (first && open && !fair.gate('doors') && !S.playing()) {
-        still = girl.walking ? 0 : still + dt;
-        if (still > 5) {
-          still = 0;
-          bird?.call();
-        }
-        // she walks into it by herself
-        const lx = girl.x - ox,
-          lz = girl.z - oz;
-        if (!fair.gate('doors') && Math.abs(lx - T.x) < 0.55 && lz < 28.05 && lz > 26.6) go();
       }
       bell.rotation.z = Math.sin(swing * 26) * 0.42 * swing;
       rope.rotation.z = Math.sin(swing * 26 - 0.7) * 0.3 * swing;
@@ -852,30 +665,18 @@ export function doors(S, fair) {
         eyes.scale.x = 1 + 0.1 * ease((f - T0.wide) / 0.15);
       }
 
-      tinyOpen += ((open ? 1 : 0) - tinyOpen) * Math.min(1, dt * 3);
       // the great doors: as the film has them, or as the story has them
-      if (through >= 0) wide = slid(through);
+      if (f > T0.part) wide = slid(f);
       else {
-        const to = fair.gate('doors') ? 1 : 0;
+        const to = open ? 1 : 0;
         wide = wide === null || !here ? to : wide + (to - wide) * Math.min(1, dt * 1.6);
       }
-      // (shut again in its leaf once they stand open)
-      tiny.rotation.y = 1.95 * tinyOpen * (1 - wide);
-      glow.visible = tinyOpen > 0.03 && wide < 0.5;
       left.position.x = D.x - SLIDE * wide;
       right.position.x = D.x + SLIDE * wide;
-      const burst = through >= 0 ? Math.sin(Math.PI * ease((through - T1.open) / 3.6)) : 0;
-      seam.visible = through > T1.clonk && through < T1.open + 3.6;
-      seam.scale.set(0.5 + 0.14 * Math.sin(through * 6) + burst * 8, 4.6 + burst * 3, 1);
-      seam.material.opacity = 0.75 * ease((through - T1.clonk) / 0.5) * ease((T1.open + 3.6 - through) / 1.2);
-      // the little lit door is the only light in the picture
-      const lit = tinyOpen * (1 - wide);
-      beam.material.opacity = 0.6 * lit;
-      halo.material.opacity = (through > T1.head - 0.2 ? 0.07 : 0.45) * lit;
-      beam.visible = halo.visible = lit > 0.02;
-      gloom +=
-        ((first && open && wide === 0 && through < T1.clonk ? 0.3 : 0) - gloom) * Math.min(1, dt * 2);
-      if (here && gloom > 0.01) S.gloom(gloom);
+      const burst = f > T0.part ? Math.sin(Math.PI * ease((f - T0.part) / 3.6)) : 0;
+      seam.visible = f > T0.clonk && f < T0.part + 3.6;
+      seam.scale.set(0.5 + 0.14 * Math.sin(f * 6) + burst * 8, 4.6 + burst * 3, 1);
+      seam.material.opacity = 0.75 * ease((f - T0.clonk) / 0.5) * ease((T0.part + 3.6 - f) / 1.2);
 
       // As she walks away from them to the north they sink, step by step with her: the doors, the wall, the bushes and the jungle's plants.
       // Beside the doors, where nobody comes through, at once: close under the wall it would hide her
@@ -960,9 +761,8 @@ export function doors(S, fair) {
       kermisdeuren: {
         state: () => ({
           film: +film.toFixed(1),
-          tiny: fair.gate('tiny'),
-          down: +down.toFixed(2),
-          through: +through.toFixed(1)
+          open: fair.gate('doors'),
+          down: +down.toFixed(2)
         }),
         ring
       }

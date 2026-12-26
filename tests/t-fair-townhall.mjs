@@ -33,7 +33,7 @@ export default async function (t) {
     await t.sleep(2000);
     await ready();
   };
-  await story(only === 'white' ? 'The fair: through the tiny door, all white' : 'The fair: together again, along the ribbon');
+  await story(only === 'white' ? 'The fair: through the great doors, all white' : 'The fair: together again, along the ribbon');
   const CLOCK = [-3, 4.7, 6.75];
   if (only === 'white') {
     // (from just inside the doors: nearer by the fairy's film begins)
@@ -138,7 +138,7 @@ export default async function (t) {
       ok((await lent()).seen === 7, 'and back');
     }
     await t.ev(`__p.toyDo('uitlenen', 'lend', true)`);
-    await story('The fair: through the tiny door, all white');
+    await story('The fair: through the great doors, all white');
     ok((await lent()).seen === 7 && !(await lent()).lent, 'white paper ends it by itself', await lent());
   }
 }

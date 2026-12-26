@@ -56,7 +56,7 @@ export default async function (t) {
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
   if (!only || only === 'ask') {
-    await story('The fair: through the tiny door, all white');
+    await story('The fair: through the great doors, all white');
     const g = (await js('__p.info()')).girl;
     o = [g[0] + 1.9, g[1] - 24.2];
     console.log('origin', o);
@@ -94,7 +94,7 @@ export default async function (t) {
   }
   // the story book in the middle of the surprise: the street is whole again, in white and in colour
   if (only === 'break') {
-    for (const [s, name] of [[27, 'The fair: through the tiny door, all white'], [34.5, 'The fair: together again, along the ribbon']]) {
+    for (const [s, name] of [[27, 'The fair: through the great doors, all white'], [34.5, 'The fair: together again, along the ribbon']]) {
       await story('The fair: the roll is small, to the fairy');
       await tap(9.1, 0.5, 16.9);
       await until(async () => (await fee()).beat >= s, 45);
@@ -148,7 +148,7 @@ export default async function (t) {
   }
   // the street: seen from everywhere she comes, white and in colour, and walked through both gates by finger
   if (only === 'white' || only === 'gay') {
-    await story(only === 'white' ? 'The fair: through the tiny door, all white' : 'The fair: together again, along the ribbon');
+    await story(only === 'white' ? 'The fair: through the great doors, all white' : 'The fair: together again, along the ribbon');
     await t.sleep(1200);
     const W = only === 'white' ? 'v-' : 'w-';
     await shot(W + '0');
