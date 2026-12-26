@@ -41,9 +41,9 @@ export default async t => {
   await t.ev(`__p.story('The fair: the star is hers, the sea is open')`);
   await t.sleep(3000);
   if (only.includes('pond')) {
-    await stand(-22, 13);
+    await stand(-19.4, 13);
     await shot('all');
-    for (const [x, z] of [[-24.6, 7], [-19.5, 7], [-16.5, 7]]) {
+    for (const [x, z] of [[-22, 7], [-19.4, 7], [-16.6, 7]]) {
       await stand(x, 11.4);
       await t.ev(`__p.walk ? __p.walk(${O[0] + x}, ${O[1] + z}) : 0`).catch(() => 0);
       await tap(x, 0, 9);
@@ -53,8 +53,8 @@ export default async t => {
     }
   }
   if (only.includes('wheel')) {
-    await stand(-22, 13);
-    await tap(-22, 3.2, 7);
+    await stand(-19.4, 13);
+    await tap(-19.4, 3.2, 7);
     ok(await until(async () => (await toy('kermisrad')).riding, 10), 'on the planks to the wheel');
     for (let k = 1; k < 7; k++) {
       await t.sleep(900);
@@ -74,30 +74,30 @@ export default async t => {
     console.log('      she is at', (await me()).map(v => v.toFixed(1)).join(', '));
   }
   if (only.includes('time')) {
-    await stand(-22, 13);
+    await stand(-19.4, 13);
     const t0 = Date.now();
-    await tap(-22, 3.2, 7);
+    await tap(-19.4, 3.2, 7);
     ok(await until(async () => (await toy('kermisrad')).riding, 10), 'to the wheel');
     const t1 = Date.now();
     ok(await until(async () => !(await toy('kermisrad')).riding, 90), 'and out again by herself');
     console.log(`      from the tap ${((Date.now() - t0) / 1000).toFixed(1)} s, on the wheel ${((Date.now() - t1) / 1000).toFixed(1)} s`);
   }
   if (only.includes('birds')) {
-    await stand(-22, 11.6);
-    await tap(-25.0, 0.7, 8.0);
+    await stand(-19.4, 11.6);
+    await tap(-22.4, 0.7, 8.2);
     await t.sleep(900);
     await shot('birds-1');
     // (it does the legs along with the other one first)
     await t.sleep(3000);
-    await tap(-18.6, 0.7, 8.2);
+    await tap(-16.4, 0.7, 7.6);
     await t.sleep(500);
     await shot('birds-2');
     console.log('     ', JSON.stringify(await toy('kermisflamingos')));
     ok([0, 1].every((q => i => q[i].shows > 0)(await toy('kermisflamingos'))), 'both flamingos do their act');
   }
   if (only.includes('pole')) {
-    await stand(-17.6, 24.4);
-    await tap(-17.6, 1.2, 21.4);
+    await stand(-20.6, 25.4);
+    await tap(-18.6, 1.2, 24.6);
     ok(await until(async () => (await toy('kermismeiboom')).dancing, 10), 'the dance begins');
     await t.sleep(2500);
     await shot('pole-1');
@@ -106,22 +106,22 @@ export default async t => {
     await shot('pole-2');
   }
   if (only.includes('leave')) {
-    await stand(-17.6, 24.4);
-    await tap(-17.6, 1.2, 21.4);
+    await stand(-20.6, 25.4);
+    await tap(-18.6, 1.2, 24.6);
     ok(await until(async () => (await toy('kermismeiboom')).dancing, 10), 'the dance begins');
     await t.sleep(3500);
-    await tap(-17.6, 1.2, 21.4);
+    await tap(-18.6, 1.2, 24.6);
     await t.sleep(300);
     ok((await toy('kermismeiboom')).dancing, 'a tap on the pole: they dance on');
-    await tap(-15.9, 0, 18.9);
+    await tap(-16.4, 0, 21.6);
     await t.sleep(250);
     await shot('leave-1');
     ok(!(await toy('kermismeiboom')).dancing, 'a tap elsewhere: the dance is over');
-    ok(await until(async () => Math.hypot((await me())[0] + 15.9, (await me())[1] - 18.9) < 0.8, 8), 'and she is where she was sent');
+    ok(await until(async () => Math.hypot((await me())[0] + 16.4, (await me())[1] - 21.6) < 0.8, 8), 'and she is where she was sent');
     await shot('leave-2');
   }
   if (only.includes('wool')) {
-    await stand(-19, 20.6);
+    await stand(-19.6, 19.6);
     for (const i of [0, 1]) {
       const a = (await toy('kermisalpacas'))[i].at;
       await stand(a[0] - O[0] - 1.6, a[1] - O[1] + 0.6);

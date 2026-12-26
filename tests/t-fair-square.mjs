@@ -144,10 +144,10 @@ export default async function (t) {
     await story('The fair: together again, along the ribbon');
     await t.sleep(1500);
     const toy = () => js(`__p.toy('ballenbak')`);
-    await t.ev(`__p.placeAt(${o[0] - 22}, ${o[1] + 23.3})`);
+    await t.ev(`__p.placeAt(${o[0] - 28.6}, ${o[1] + 24.6})`);
     await t.sleep(2200);
     await shot('p2-bath');
-    await tap(-24.3, 0.2, 21.4);
+    await tap(-31.6, 0.2, 23.0);
     for (let i = 0; i < 4; i++) {
       await t.sleep(i ? 700 : 1300);
       await shot('p3-jump' + i);
@@ -166,10 +166,10 @@ export default async function (t) {
       await shot(W + n);
     }
   }
-  // the garden's lawn: the cups, the maypole and the alpacas from where she comes and goes
+  // the garden from where she comes and goes: the bridge, before each ride, the wide way, the maypole
   if (only === 'lawn') {
     await story('The fair: together again, along the ribbon');
-    for (const [n, x, z] of [['bridge', -14.9, 17], ['south', -19.6, 18.9], ['west', -23.4, 15], ['behind', -19.4, 11.4], ['planks', -21.6, 11], ['pole', -17.6, 23.4]]) {
+    for (const [n, x, z] of [['bridge', -14.9, 17], ['wheel', -19.4, 11.6], ['swings', -31, 9.4], ['cups', -41.6, 10], ['way', -36, 16.6], ['pole', -20.6, 25.4]]) {
       await t.ev(`__p.placeAt(${o[0] + x}, ${o[1] + z})`);
       await t.sleep(1900);
       await shot('l-' + n);
