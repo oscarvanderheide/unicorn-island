@@ -1,7 +1,8 @@
 // The fair's workshop by a finger on the ground and on the things: paint, prints, the horse, the roll, stuck in the door, the potion
 // (game/fair-workshop.js). A picture of every step.
 //   node cdp.mjs tests/t-fair-workshop.mjs            FROM=paper begins with the big roll, FROM=small with it in her arms
-//   LAZY=1: she stays on the horse, taps the curled edge from the saddle, and does nothing when the potion comes
+//   LAZY=1: she stays on the horse, taps the curled edge from the saddle, walks up against the big roll, and does nothing when the potion comes
+//   SHED=1: only the shed at the back
 const NAMES = {
     asked: 'The fair: the fairy has asked, the stage door is open',
     paper: 'The fair: the paper is a roll, too big',
@@ -69,12 +70,31 @@ export default async function (t) {
   await ready();
   const g = (await js('__p.info()')).girl;
   O = [g[0] - STAND[from][0], g[1] - STAND[from][1]];
+  if (process.env.SHED) {
+    // the shed at the back, and the three parcels on its bench
+    await walk([[-1, 20.8], [5.4, 17.2], [8.2, 17], [13.2, 12], [14.6, 8.6]]);
+    await t.sleep(1800);
+    await shot('shed');
+    for (const x of [13.75, 14.85, 15.95]) {
+      await touch(x, 1, 5.7);
+      await t.sleep(250);
+    }
+    ok((await js(`__p.toy('prutspakjes')`)).open === 3, 'the three parcels pop open');
+    await shot('shed-open');
+    ok(await until(async () => (await js(`__p.toy('prutspakjes')`)).open === 0, 8), 'and are wrapped again');
+    return console.log(bad ? `${bad} FAILED` : 'all well');
+  }
   if (from === 'asked') {
     await walk([
       [-1, 20.8],
       [5.4, 17.2],
-      [8.2, 17]
+      [6.2, 17]
     ]);
+    await shot('0-door');
+    await touch(8.4, 0, 17);
+    await until(async () => (await me())[0] > 8, 4, 60);
+    await t.sleep(500);
+    await shot('0-topple');
     await t.sleep(1500);
     await shot('1-in');
     await walk([[13, 16]]);
@@ -96,21 +116,26 @@ export default async function (t) {
     await t.sleep(1500);
     await shot('5-stars');
     console.log('     ', JSON.stringify(await toy()));
-    if (process.env.LAZY)
-      for (let i = 0; i < 12 && !(await toy()).ready; i++) {
-        await touch(i % 2 ? 16 : 13, 0, 14 + (i % 3));
-        await t.sleep(1600);
-      }
-    else {
+    for (let i = 0; i < 14 && !(await toy()).ready; i++) {
+      await touch(i % 2 ? 16.4 : 13, 0, 14 + (i % 3));
+      await t.sleep(1300);
+    }
+    ok((await toy()).starred >= 5, 'five stars and more on the sheet');
+    ok(await until(async () => (await toy()).ready, 6), 'the edge curls up');
+    if (!process.env.LAZY) {
       const q = await toy();
       await touch(q.horse[0], 1, q.horse[1]);
       ok(await until(async () => !(await toy()).riding, 3), 'off the horse');
+      await t.sleep(500);
+      // over the curled edge and back: still hers to play on
       await walk([
-        [13, 14.2],
-        [16.6, 16.4]
+        [16.4, 15.4],
+        [19.3, 15.4],
+        [16.4, 15.4]
       ]);
+      const now = await toy();
+      ok(!now.film && (await step()) === 'asked', 'walking over the edge does not roll it up');
     }
-    ok(await until(async () => (await toy()).ready, 20), 'the edge curls up');
     await t.sleep(1000);
     await shot('6-curl');
     const r = await toy();
@@ -125,8 +150,18 @@ export default async function (t) {
   }
   if (from !== 'small') {
     if (from === 'paper') await shot('8-roll');
-    await touch(12, 0.8, 15);
-    ok(await until(async () => (await toy()).film === 'run', 8), 'to the door');
+    if (process.env.LAZY) {
+      // nobody taps: it rocks, she lends a hand. Then she walks up against it
+      await t.sleep(2600);
+      await shot('8-hint');
+      await walk([[14.6, 15.2]]);
+      await touch(12.9, 0, 15.3);
+    } else await touch(12, 0.8, 15);
+    ok(await until(async () => (await toy()).film === 'roll', 8), 'to the door');
+    await t.sleep(350);
+    await shot('9-a-roll');
+    ok(await until(async () => (await toy()).film === 'round', 8, 40), 'round to its far end');
+    await shot('9-b-round');
     ok(await until(async () => (await toy()).film === 'back', 8), 'stuck once');
     await shot('9-stuck');
     ok(await until(async () => (await toy()).film === 'sit', 8), 'stuck twice');
@@ -147,21 +182,14 @@ export default async function (t) {
   }
   await t.sleep(900);
   await shot('13-small');
-  await walk([
-    [8.6, 17]
-  ]);
-  // (a tap on the row of fronts beside the stage door: she goes through the door)
-  await touch(7.1, 1.6, 19.4);
-  ok(await until(async () => (await me())[0] < 6.2, 6), 'out by the stage door');
-  await t.sleep(900);
-  await shot('14-through');
-  await walk([[2, 19]]);
-  await shot('15-square');
-  console.log('     ', JSON.stringify(await toy()), JSON.stringify(await me()));
-  await walk([[-1, 20.6]]);
-  // (a tap on the fairy herself, as a child would)
-  await touch(-6.5, 0.8, 19);
-  ok(await until(async () => (await step()) === 'party', 12), 'the fairy takes it: step party');
+  await t.sleep(700);
+  await shot('13-small-later');
+  // (the fairy waits just inside the stage door, and takes it by herself)
+  const fee = () => js(`__p.toy('fee')`);
+  if (!(await fee()).film) await walk([[9.6, 16.9]]);
+  ok(await until(async () => (await fee()).film === 'krijgt', 10), 'the fairy takes it');
+  await shot('14-given');
+  ok(await until(async () => (await step()) === 'party', 20), 'step party');
   for (const l of t.logs) if (/EXC|error|undefined/i.test(l) && !/parameter 'color'/.test(l)) console.log('LOG', l.slice(0, 400));
   console.log(bad ? `${bad} FAILED` : 'all well');
 }

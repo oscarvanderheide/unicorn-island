@@ -1,19 +1,25 @@
 // The workshop behind the fronts (docs/islands/regenboog-fair-plan.md, steps 8 to 12). Here she makes the paper, with her own feet:
-//   the paint      three tins have fallen over, and their paint runs right across the way in: she cannot miss it
+//   the paint      three tins stand in a row. As she comes in by the stage door they topple one by one, and the paint runs right across her way: she cannot
+//                  miss it
 //   her prints     wet shoes leave prints on the boards, on the big white sheet, and later out on the square. Each foot has its own colour: the last two
 //                  she stepped in
-//   the horse      a tap: she rides it, and every hop stamps a star where it lands, each in another colour (straight out of the paint: a few in that one). A finger steers; a tap on it and she is off
-//   the sheet      with enough on it its far edge curls up and rocks. A tap on it, or walking into it: she pushes, and it rolls up
-//   the big roll   a tap: she pushes it to the stage door, where it gets stuck, twice. The potion comes out of her pocket by itself
-//   the potion     a tap, a drop, a pop, and the roll is a size smaller; after three it hops into her arms
+//   the horse      a pogo stick. It stands at the sheet's near corner, in the picture from the first step on, and hops from one foot of ground to the next
+//                  and back, a star under it each time: that is what it does. A tap: she rides it, and every hop stamps a star where it lands, each in another colour (straight out of the paint: a few in that one). A finger steers; a tap on it and she is off
+//   the sheet      with five of its stars on it (or after a minute of printing without them) its far edge curls up and rocks. A tap on that: she pushes, and it
+//                  rolls up. Walking or hopping over it does nothing: whoever is still playing is left to play
+//   the big roll   taller than she is. A tap, or walking up against it: she rolls it to the stage door, trots round to its far end and shoves it in head
+//                  first. It sticks, twice: far too fat. The picture turns to the door for it. The potion comes out of her pocket by itself
+//   the potion     a tap, a drop, a pop, and the roll is a size smaller; after three it hops into her arms, her prints large on it
+// The shed at the back: fair-shed.js.
 // How things stand follows from fair.at() (the plan, "The seam"): `sync` puts everything right after a reload or a jump.
-// ROUGH: the shed is a stand-in, the tins do not tip by themselves, no struts behind the fronts.
 import { THREE, slab, card, ribbon, paper, whiteEdge } from './kit.js';
 import { E, C, S as SM, U, piece, ink } from './cut.js';
 import { standCard } from './cardfield.js';
 import { ANIMALS2 } from './animals2.js';
 import { STORY } from './story.js';
-import { SPOTS, LINES, standIn } from './fair.js';
+import { SPOTS, LINES } from './fair.js';
+import { drawPrints, SAMPLE } from './paperworks.js';
+import { shed } from './fair-shed.js';
 
 const WIDE = 6, // the sheet, in steps
   DEEP = 4,
@@ -22,7 +28,7 @@ const WIDE = 6, // the sheet, in steps
   X1 = SX + WIDE / 2,
   Z0 = SZ - DEEP / 2,
   Z1 = SZ + DEEP / 2,
-  DOOR = SPOTS.stage[1],
+  [DX, DOOR] = SPOTS.stage,
   WHITE = '#fbf8f0';
 const YELLOW = '#f2d86b',
   BLUE = '#8fc3e0',
@@ -39,11 +45,19 @@ const STREAMS = [
 const SHOE = 0.2, // how large a print is
   STAR = 0.34,
   GAP = 0.42,
-  BIG = 0.62, // the big roll's half thickness: as tall as she is
-  SMALL = 0.26, // what is left of its size after three drops
-  SIZES = [1, 0.68, 0.45, SMALL];
+  BIG = 0.84, // the big roll's half thickness: a good deal taller than she is
+  SMALL = 0.3, // what is left of its length after three drops, and it has grown a little slimmer too
+  SIZES = [1, 0.7, 0.48, SMALL],
+  SLIM = [1, 0.96, 0.9, 0.8],
+  LONG = DEEP / 2; // from its middle to its end
+// the stage door stands askew in its row (fair-square.js): the way in, from the workshop out to the square
+const SKEW = -0.82,
+  IN = [Math.sin(SKEW), Math.cos(SKEW)],
+  JAM = [DX - IN[0] * (LONG + 0.1), DOOR - IN[1] * (LONG + 0.1)], // the roll's middle, when its nose is stuck in the door
+  RUNUP = 1.35;
 const ease = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k)),
-  lerp = (a, b, k) => a + (b - a) * k;
+  lerp = (a, b, k) => a + (b - a) * k,
+  clamp01 = k => Math.max(0, Math.min(1, k));
 const starPts = (r, n = 5) =>
   Array.from({ length: n * 2 }, (_, i) => {
     const a = -Math.PI / 2 + (i * Math.PI) / n,
@@ -74,6 +88,29 @@ const tin = col => ({
     ink(g, 'rgba(255,255,255,.4)', E(48, 50, 9, 4, -0.4));
   }
 });
+/** the same one, still standing */
+const tinUp = col => ({
+  w: 104,
+  h: 116,
+  draw(g) {
+    piece(g, '#a9b3bd', C(20, 26, 84, 26, 3));
+    piece(
+      g,
+      '#d3dade',
+      SM([
+        [14, 26],
+        [90, 26],
+        [87, 70],
+        [84, 108],
+        [20, 108],
+        [17, 70]
+      ])
+    );
+    piece(g, col, E(52, 26, 38, 13), 0.5);
+    piece(g, col, U(C(30, 30, 30, 56, 6), C(44, 32, 44, 46, 5)), 0.3);
+    ink(g, 'rgba(255,255,255,.4)', C(74, 48, 73, 88, 3));
+  }
+});
 /** the loose merry-go-round horse on its pole, a round foot under it with a star cut in: what it stamps with */
 const HORSE = {
   w: 214,
@@ -94,37 +131,50 @@ const HORSE = {
     g.restore();
   }
 };
-const SADDLE = 0.82; // how high she sits on it
+const SADDLE = 0.82, // how high she sits on it
+  HOME = [13.5, 18.5], // where it stands: at the near corner of the sheet, on her way in
+  BESIDE = [14.6, 18.35], // and where it hops to and back
+  STARRY = 5; // so many stars on the sheet, and it is ready to be rolled up
 
 export function workshop(S, fair) {
   const { girl, sfx, root } = S,
     [ox, oz] = S.at([0, 0]);
-  standIn(S, SPOTS.shed[0], SPOTS.shed[1], 4, 3, '#b98f68');
+  const hut = shed(S);
 
   /* ---------------- the paint ---------------- */
+  const FROM = 11.7,
+    RUN = 8;
   const tins = STREAMS.map((p, i) => {
     const line = [
-      [p.x, 11.7],
-      [p.x + 0.12, 13.6],
-      [p.x - 0.1, 15.6],
-      [p.x + 0.1, 17.6],
-      [p.x, 19.7]
+      [p.x, 0],
+      [p.x + 0.12, 1.9],
+      [p.x - 0.1, 3.9],
+      [p.x + 0.1, 5.9],
+      [p.x, RUN]
     ];
-    const m = slab(ribbon(line, 0.86, 861 + i, 0.12), 0.026 + i * 0.001, 0.012, paper(p.col), whiteEdge);
-    m.userData.walkIn = true;
-    root.add(m);
-    const g = new THREE.Group();
+    const run = slab(ribbon(line, 0.86, 861 + i, 0.12), 0.026 + i * 0.001, 0.012, paper(p.col), whiteEdge);
+    run.userData.walkIn = run.userData.live = true;
+    run.position.z = FROM;
+    root.add(run);
+    const g = new THREE.Group(),
+      up = standCard(tinUp(p.col), 0.95, 2),
+      over = standCard(tin(p.col), 0.85, 2);
     g.userData.live = true;
     g.position.set(p.x, 0, 11.5);
-    g.add(standCard(tin(p.col), 0.85, 2));
+    g.add(up, over);
     root.add(g);
-    return g;
+    // (t: seconds since it began to topple; under 0 it has not)
+    return { p, run, g, up, over, t: -1 };
   });
-  const paintAt = (x, z) => (z > 11.8 && z < 19.9 && STREAMS.find(p => Math.abs(x - p.x) < 0.5)) || null;
+  const TOPPLE = 0.55,
+    FLOW = 0.9;
+  const far = q => ease((q.t - TOPPLE) / FLOW); // how far its paint has run
+  const spilt = done => tins.forEach(q => (q.t = done ? 99 : -1));
+  const paintAt = (x, z) => tins.find(q => z > FROM + 0.1 && z < FROM + (RUN + 0.2) * far(q) && Math.abs(x - q.p.x) < 0.5)?.p || null;
 
   /* ---------------- the sheet on the floor ---------------- */
   const sheet = new THREE.Group();
-  sheet.userData.live = sheet.userData.walkIn = sheet.userData.tapWhenVisible = true;
+  sheet.userData.live = sheet.userData.walkIn = true;
   sheet.position.x = X0;
   sheet.add(
     slab(
@@ -213,12 +263,70 @@ export function workshop(S, fair) {
     for (const [u, v, a, kind, col] of kept) (onSheet[kind] || onSheet[0]).add(X0 + u * WIDE, Z0 + v * DEEP, a, col);
     paint();
   };
-  // her paper as a material (fair.sheet) knows shoes and hooves (paperworks.js drawPrints): with her stars on it, it is drawn here
+  /** her own prints as wrapping paper: all over the sheet, none of it left white, her stars and shoes by turns in the colours and the slant she made them
+   *  in. What the parcels are wrapped in, and the roll in her arms (`fair.parts.wrapping()`; a list like fair.prints()) */
+  let laid = null,
+    laidFor = null;
+  const wrapping = () => {
+    const l = saved();
+    if (laidFor === l) return laid;
+    laidFor = l;
+    const stars = l.filter(p => p[3] === 2),
+      shoes = l.filter(p => p[3] !== 2),
+      a = stars.length ? stars : shoes,
+      b = shoes.length ? shoes : stars;
+    if (!l.length) return (laid = SAMPLE);
+    laid = [];
+    const COLS = 6,
+      ROWS = 4;
+    for (let j = 0; j < ROWS; j++)
+      for (let i = 0; i < COLS; i++) {
+        const k = j * COLS + i,
+          from = (i + j) % 2 ? b : a,
+          [, , turn, kind, col] = from[(k >> 1) % from.length];
+        laid.push([(i + 0.5 + (j % 2 ? 0.22 : -0.22)) / COLS, (j + 0.5 + (i % 2 ? 0.1 : -0.1)) / ROWS, kind === 2 ? turn : turn + k * 1.3, kind, col]);
+      }
+    return laid;
+  };
+  // the same as a material, once round the small roll
+  const gift = document.createElement('canvas');
+  gift.width = gift.height = 512;
+  const giftMap = new THREE.CanvasTexture(gift);
+  giftMap.wrapS = giftMap.wrapT = THREE.RepeatWrapping;
+  giftMap.colorSpace = THREE.SRGBColorSpace;
+  giftMap.anisotropy = 4;
+  const giftPaper = new THREE.MeshStandardMaterial({ map: giftMap, roughness: 0.93 });
+  // the big sheet's paper (fair.sheet): just as she made it, as long as it is hers to make; wrapping paper from the potion on
   const paint = () => {
+    const all = wrapping(),
+      w = gift.getContext('2d');
+    w.fillStyle = WHITE;
+    w.fillRect(0, 0, 512, 512);
+    // (nine of them, each as large as fits: from across the square they must still be hers. Over the seam they go on at the other side)
+    for (let k = 0; k < 9; k++) {
+      const [, , a, kind, col] = all[k % all.length],
+        px = ((k % 3) + 0.5) * 171 + ((k / 3) & 1 ? 40 : -20),
+        py = (((k / 3) | 0) + 0.5) * 171 + (k % 2 ? 22 : -14);
+      for (const dx of [-512, 0, 512]) for (const dy of [-512, 0, 512]) drawPrints(w, [[0, 0, a, kind, col]], px + dx, py + dy, 1, 1, 1450);
+    }
+    giftMap.needsUpdate = true;
+    // (nothing made, a jump in the story book: fair.js shows its sample)
+    if (!kept.length) return;
+    if (fair.past('small')) {
+      const c = fair.sheet.map.image,
+        g = c.getContext('2d');
+      g.fillStyle = WHITE;
+      g.fillRect(0, 0, c.width, c.height);
+      drawPrints(g, all, 0, 0, c.width, c.height, c.width);
+      fair.sheet.map.needsUpdate = true;
+      return;
+    }
+    asMade();
+  };
+  const asMade = () => {
     const c = fair.sheet.map.image,
       g = c.getContext('2d'),
       k = c.width / WIDE;
-    if (!kept.length) return;
     g.fillStyle = WHITE;
     g.fillRect(0, 0, c.width, c.height);
     for (const [u, v, a, kind, col] of kept) {
@@ -247,7 +355,8 @@ export function workshop(S, fair) {
     fair.prints([...saved(), [+((x - X0) / WIDE).toFixed(3), +((z - Z0) / DEEP).toFixed(3), +a.toFixed(2), kind, col]]);
     kept = saved();
     paint();
-    made += kind === 2 ? 2 : 1;
+    made++;
+    if (kind === 2) starred++;
   };
 
   /* ---------------- the roll: the sheet's far edge, curled up a little, a lot, or altogether ---------------- */
@@ -257,6 +366,7 @@ export function workshop(S, fair) {
   roll.rotation.order = 'ZYX';
   roll.visible = false;
   roll.add(spin);
+  let body;
   {
     // (its thickness is 1 here and set by `spin`. The paper goes round it as large as it lay on the floor)
     const geo = new THREE.CylinderGeometry(1, 1, DEEP, 36, 1, true),
@@ -264,7 +374,8 @@ export function workshop(S, fair) {
       round = 2 * Math.PI * BIG * (3.3 / WIDE);
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * round, uv.getY(i) * 2.2);
     geo.rotateX(Math.PI / 2);
-    const body = new THREE.Mesh(geo, fair.sheet);
+    giftMap.repeat.set(1 / round, 1 / 2.2);
+    body = new THREE.Mesh(geo, fair.sheet);
     body.castShadow = body.receiveShadow = true;
     spin.add(body);
     const c = document.createElement('canvas');
@@ -291,38 +402,39 @@ export function workshop(S, fair) {
   root.add(roll);
   const thick = k => Math.sqrt(0.012 + (k * (BIG * BIG - 0.012)) / WIDE);
   let curl = 0, // how many steps of the sheet are rolled up
+    drops = 0,
     size = 1,
-    rx = X0, // the big roll's place, once it is loose
     squash = 0;
+  const lies = { x: X0, z: SZ, yaw: 0 }; // where the big roll is, once it is loose
+  const loosen = () => Object.assign(lies, { x: X0, z: SZ, yaw: 0 });
   const edge = () => X1 - curl;
-  // its way to the door: from the sheet's middle over to the door's, bending as a rolling thing bends
-  const STUCK = LINES.fronts.x + 0.16 + BIG,
-    wayZ = x => lerp(SZ, DOOR, ease((X0 - x) / (X0 - STUCK - 0.6))),
-    wayYaw = x => Math.atan2(wayZ(x - 0.05) - wayZ(x + 0.05), 0.1);
   const layRoll = (x, z, yaw, r) => {
     roll.position.set(x, r * size, z);
     roll.rotation.set(0, yaw, 0);
-    roll.scale.setScalar(size);
-    spin.scale.set(r * (1 - squash * 0.22), r * (1 + squash * 0.12), 1);
+    // (`squash`: against the door it is pressed shorter and fatter; with a drop on it, the other way)
+    roll.scale.set(size, size, size * (1 - squash * 0.06));
+    spin.scale.set(r * (1 + squash * 0.1), r * (1 + squash * 0.1), 1);
   };
+  // (as big as this nobody walks through it)
+  const block = S.wall(X0, SZ, -9, -9);
 
   /* ---------------- the potion ---------------- */
   const bottle = new THREE.Group(),
-    shut = standCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 0) }, 0.95, 2),
-    open = standCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 2) }, 0.95, 2);
-  shut.position.y = open.position.y = -0.475;
+    shut = standCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 0) }, 1.7, 2.4),
+    open = standCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 2) }, 1.7, 2.4);
+  shut.position.y = open.position.y = -0.85;
   bottle.userData.live = bottle.userData.tapWhenVisible = bottle.userData.walkIn = true;
   bottle.visible = false;
   bottle.add(shut, open);
   root.add(bottle);
   const drop = card(
     [
-      [0, 0.16],
-      [0.06, 0.03],
-      [0.07, -0.04],
-      [0, -0.1],
-      [-0.07, -0.04],
-      [-0.06, 0.03]
+      [0, 0.32],
+      [0.12, 0.06],
+      [0.14, -0.08],
+      [0, -0.2],
+      [-0.14, -0.08],
+      [-0.12, 0.06]
     ],
     0.02,
     paper('#ee5f97'),
@@ -339,6 +451,7 @@ export function workshop(S, fair) {
     side = 1,
     was = null,
     made = 0,
+    starred = 0,
     played = 0,
     dips = 0;
   const dip = (p, x, z, v = 1) => {
@@ -371,8 +484,9 @@ export function workshop(S, fair) {
   let ride = null, // { ph, t, from, air, go }
     ridden = 0,
     stamps = 0,
-    call = 3,
-    home = null;
+    call = 1.5,
+    calls = 0,
+    home = null; // { t, from, to, n: so many hops, star }: it goes somewhere by itself
   const HOP = 0.52,
     HIGH = 0.55;
   const stamp = () => {
@@ -445,7 +559,6 @@ export function workshop(S, fair) {
       ride.air = -1;
       ride.rest = 0;
       stamp();
-      if (ready() && horse.x - ox > edge() - 0.35 && inZ(horse.z - oz)) rollUp();
     }
   };
   const getOff = () => {
@@ -475,22 +588,26 @@ export function workshop(S, fair) {
         was = null;
       }
     });
+    // (still up on it, till the hop begins: a stopped toy puts her on the ground)
+    girl.lift = SADDLE;
   };
   // (what she does once she is off it: begun from `step`, for the stage forgets where she was sent from inside a toy)
   let then = null;
   horse.onTap = () => {
     ridden++;
-    if (S.playing() || fair.at() === 'small' || home) {
+    if (S.playing() || fair.at() === 'small') {
       horse.hopV = 2.4;
       sfx.neigh();
       return;
     }
-    const s = girl.x < horse.x ? -1 : 1;
+    const [hx, hz] = home ? home.to : [horse.x, horse.z],
+      s = girl.x < hx ? -1 : 1;
     S.walkThen(
-      horse.x + s * 0.6,
-      horse.z + 0.15,
+      hx + s * 0.6,
+      hz + 0.15,
       () => {
         if (S.playing()) return;
+        if (home) landed();
         ride = { ph: 'up', t: 0, from: [girl.x, girl.z], air: -1, col: null, n: 0 };
         girl.view = 'side';
         S.play(riding);
@@ -499,40 +616,51 @@ export function workshop(S, fair) {
       1
     );
   };
-  // (left standing on the sheet, it hops off by itself before the roll comes)
-  const clearHorse = () => {
-    const x = horse.x - ox,
-      z = horse.z - oz;
-    if (x > X1 + 1.6 || z < Z0 - 0.6 || z > Z1 + 1) return;
-    home = { t: 0, from: [horse.x, horse.z], to: [horse.x, oz + (z > SZ ? Z1 + 1.8 : Z0 - 1.2)] };
+  const goTo = ([x, z], star) => {
+    const from = [horse.x, horse.z],
+      to = [ox + x, oz + z],
+      d = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    if (d < 0.05) return;
+    if (Math.abs(to[0] - from[0]) > 0.3) horse.face = to[0] < from[0] ? -1 : 1;
+    home = { t: 0, from, to, n: Math.max(1, Math.round(d / 1.3)), star };
   };
+  const landed = () => {
+    [horse.x, horse.z] = home.to;
+    horse.lift = 0;
+    // (one star at each end: more on top of them is a smudge)
+    if (home.star && calls < 3) loose[2].add(horse.x - ox, horse.z - oz, calls * 0.4, STARS[calls % STARS.length]);
+    home = null;
+  };
+  // (wherever she left it, it hops back to its corner by itself before the roll comes)
+  const clearHorse = () => goTo(HOME);
 
   /* ---------------- rolling it up ---------------- */
   const inside = (o, g) => {
     for (; o; o = o.parent) if (o === g) return true;
     return false;
   };
-  const inZ = z => z > Z0 - 0.2 && z < Z1 + 0.2;
   let film = null, // { ph, t }: what she does with the roll
     curled = 0; // how long the edge has been up
-  const enough = () => made >= 26 || (made >= 14 && played > 10),
+  const enough = () => starred >= STARRY || (made >= 4 && played > 60),
     ready = () => fair.at() === 'asked' && curled > 0.8 && !film;
   const phase = ph => {
     film.ph = ph;
     film.t = 0;
   };
-  const behind = (gap, from) => {
-    // she stands behind it, nearer its end that we see. `from`: where she stood when it began, she steps up to it
-    const a = roll.rotation.y,
-      r = spin.scale.x + gap,
+  /** she stands by the roll: `a` steps beside its middle, `b` along it (towards the end that goes first). `from`: where she stood, she steps up to it */
+  const by = (a, b, from) => {
+    const c = Math.cos(lies.yaw),
+      n = Math.sin(lies.yaw),
       k = from ? ease(from.k) : 1,
-      x = ox + roll.position.x + Math.cos(a) * r + Math.sin(a) * 0.7,
-      z = oz + roll.position.z - Math.sin(a) * r + Math.cos(a) * 0.7;
+      x = ox + lies.x + c * a + n * b,
+      z = oz + lies.z - n * a + c * b;
     girl.x = from ? lerp(from.x, x, k) : x;
     girl.z = from ? lerp(from.z, z, k) : z;
     girl.face = -1;
     girl.view = 'side';
   };
+  // the picture turns to the stage door: the roll lies before it from the left to the right, and she is at its far end
+  const TO_DOOR = { fx: 1, fz: 1, lag: 1, side: 99, near: 99, span: 11, tall: 9, rise: 0.4, riseTall: 0.55, yaw: 1.12, ly: 0.75, dof: 0.25, range: 4 };
   const turnBy = (dx, r) => (spin.rotation.z += dx / r);
   const rollUp = () => {
     if (!ready()) return;
@@ -547,6 +675,8 @@ export function workshop(S, fair) {
       () => {
         if (!ready() || S.playing()) return;
         clearHorse();
+        delete pushing.shot;
+        delete pushing.look;
         film = { ph: 'rollup', t: 0, v: 0, up: { x: girl.x, z: girl.z, k: 0 } };
         S.play(pushing);
         sfx.page();
@@ -554,18 +684,16 @@ export function workshop(S, fair) {
       1.4
     );
   };
+  const startDoor = () => {
+    if (fair.at() !== 'paper' || film || S.playing()) return;
+    film = { ph: 'roll', t: 0, v: 0, n: 0, s: 0, up: { x: girl.x, z: girl.z, k: 0 } };
+    pushing.shot = TO_DOOR;
+    pushing.look = [girl.x, girl.z];
+    S.play(pushing);
+  };
   const toDoor = () => {
     if (fair.at() !== 'paper' || film || S.playing()) return;
-    S.walkThen(
-      ox + rx + BIG + 0.45,
-      oz + SZ + 0.7,
-      () => {
-        if (fair.at() !== 'paper' || film || S.playing()) return;
-        film = { ph: 'run', t: 0, v: 0, n: 0, up: { x: girl.x, z: girl.z, k: 0 } };
-        S.play(pushing);
-      },
-      1.6
-    );
+    S.walkThen(ox + X0 + BIG + 0.45, oz + SZ + 0.8, startDoor, 1.6);
   };
   const pour = () => {
     if (!film || film.ph !== 'wait') return;
@@ -593,12 +721,13 @@ export function workshop(S, fair) {
         curl += d;
         turnBy(d, thick(curl));
         layRoll(edge(), SZ, 0, thick(curl));
-        behind(0.4, f.up);
+        lies.x = edge();
+        by(thick(curl) + 0.4, 0.7, f.up);
         girl.poseName = 'hold';
         pushing.walks = true;
         if (Math.floor(f.t / 0.45) !== Math.floor((f.t - dt) / 0.45)) sfx.rustle(0.6);
         if (curl < WIDE - 0.001) return;
-        rx = X0;
+        loosen();
         film = null;
         S.stopPlay();
         girl.hopV = 2.4;
@@ -608,40 +737,70 @@ export function workshop(S, fair) {
         seen = fair.at();
         return;
       }
-      if (f.ph === 'run') {
-        // against the door; the second time from further off, and harder
-        f.v = Math.min(f.n ? 4.2 : 2.6, f.v + dt * (f.n ? 9 : 5));
-        const d = Math.min(f.v * dt, rx - STUCK);
-        rx -= d;
+      // (the picture glides from her to the door)
+      {
+        const k = 1 - Math.exp(-dt * 2.2);
+        pushing.look = [lerp(pushing.look[0], ox + 8.6, k), lerp(pushing.look[1], oz + 15.4, k)];
+      }
+      const back = [JAM[0] - IN[0] * RUNUP, JAM[1] - IN[1] * RUNUP];
+      if (f.ph === 'roll') {
+        // over to the door, and swinging round as it goes: she pushes at the end that has to go in
+        f.v = Math.min(2.4, f.v + dt * 4);
+        const len = Math.hypot(back[0] - X0, back[1] - SZ),
+          d = Math.min(f.v * dt, len - f.s);
+        f.s += d;
+        const k = f.s / len;
+        lies.x = lerp(X0, back[0], k);
+        lies.z = lerp(SZ, back[1], k);
+        lies.yaw = SKEW * ease(k);
         turnBy(d, BIG);
-        behind(0.4, f.up);
+        by(BIG + 0.4, 0.8, f.up);
         girl.poseName = 'hold';
         pushing.walks = true;
-        if (rx > STUCK + 0.001) return;
+        if (Math.floor(f.t / 0.5) !== Math.floor((f.t - dt) / 0.5)) sfx.rustle(0.5);
+        if (k > 0.999) phase('round');
+        return;
+      }
+      if (f.ph === 'round') {
+        // she trots round to its far end
+        const k = Math.min(1, f.t / 1.2),
+          turn = Math.min(1, k / 0.68),
+          last = Math.max(0, (k - 0.68) / 0.32);
+        by(lerp(BIG + 0.4, 0, last), lerp(0.8, -LONG - 0.42, turn));
+        girl.face = k < 1 ? 1 : -1;
+        girl.poseName = null;
+        pushing.walks = true;
+        if (k < 1) return;
+        f.v = 0;
+        phase('run');
+        return;
+      }
+      if (f.ph === 'run') {
+        // head first into the door; the second time harder
+        f.v = Math.min(f.n ? 5 : 3, f.v + dt * (f.n ? 12 : 6));
+        f.s = Math.min(RUNUP, (f.n === f.was ? f.s : 0) + f.v * dt);
+        f.was = f.n;
+        lies.x = back[0] + IN[0] * f.s;
+        lies.z = back[1] + IN[1] * f.s;
+        by(0, -LONG - 0.42);
+        girl.poseName = 'hold';
+        pushing.walks = true;
+        if (f.s < RUNUP) return;
         f.n++;
         squash = 1;
         sfx.bonk(1, f.n > 1 ? 0.7 : 1);
         sfx.thud(f.n > 1 ? 1 : 0.6);
-        for (const dz of [-1.2, 1.2])
-          S.confetti(
-            ox + LINES.fronts.x + 0.4,
-            1.1,
-            oz + DOOR + dz,
-            ['#efe6d4', '#d9c9a8'],
-            f.n > 1 ? 12 : 6,
-            undefined,
-            2
-          );
-        f.g0 = [girl.x, girl.z];
+        for (const y of [0.5, 1.8]) S.confetti(ox + DX + 0.3, y, oz + DOOR - 0.3, ['#efe6d4', '#d9c9a8', RED], f.n > 1 ? 14 : 7, undefined, 2.4);
         phase(f.n > 1 ? 'sit' : 'back');
+        f.g0 = [girl.x, girl.z];
         return;
       }
       if (f.ph === 'back') {
         // it bounces off, and she steps back with it
-        const x = STUCK + 1.5 * ease(f.t / 0.6);
-        turnBy(rx - x, BIG);
-        rx = x;
-        behind(0.4, f.up);
+        const k = RUNUP * (1 - ease(f.t / 0.6));
+        lies.x = back[0] + IN[0] * k;
+        lies.z = back[1] + IN[1] * k;
+        by(0, -LONG - 0.42);
         girl.poseName = f.t < 0.6 ? 'duw' : null;
         if (f.t > 1.3) {
           f.v = 0;
@@ -652,8 +811,8 @@ export function workshop(S, fair) {
       if (f.ph === 'sit') {
         // plop, on her bottom; and up again
         const k = Math.min(1, f.t / 0.35);
-        girl.x = f.g0[0] + 0.7 * k;
-        girl.z = f.g0[1];
+        girl.x = f.g0[0] - IN[0] * 0.7 * k;
+        girl.z = f.g0[1] - IN[1] * 0.7 * k;
         girl.lift = f.t < 0.35 ? Math.sin(k * Math.PI) * 0.35 : 0;
         girl.poseName = f.t < 1.7 ? 'sit' : null;
         if (f.t - dt < 0.35 && f.t >= 0.35) {
@@ -667,44 +826,43 @@ export function workshop(S, fair) {
         }
         return;
       }
-      const over = [rx + 0.6, 2 * BIG * size + 1.15, wayZ(rx) + 1.1 * size + 0.15];
+      const over = [lies.x, 2 * BIG * size * SLIM[drops] + 0.98, lies.z];
       if (f.ph === 'bottle') {
         // out of her pocket, up past her face, and over the roll
         const k = ease(f.t / 1.6),
-          px = girl.x - ox - 0.1,
-          pz = girl.z - oz + 0.15;
+          px = girl.x - ox + 0.15,
+          pz = girl.z - oz + 0.1;
         bottle.position.set(lerp(px, over[0], ease((f.t - 0.7) / 0.9)), lerp(0.5, over[1], k), lerp(pz, over[2], k));
         girl.poseName = f.t > 0.8 ? 'wijs' : null;
         if (f.t > 1.7) phase('wait');
         return;
       }
       if (f.ph === 'wait') {
-        f.drops ??= 0;
         bottle.position.set(
           over[0],
           lerp(bottle.position.y, over[1], Math.min(1, dt * 5)) + Math.sin(time * 4) * 0.004,
-          lerp(bottle.position.z, over[2], Math.min(1, dt * 5))
+          over[2]
         );
         girl.poseName = 'wijs';
         // (it twinkles)
         if (Math.floor(f.t / 0.7) !== Math.floor((f.t - dt) / 0.7))
           S.confetti(ox + bottle.position.x, bottle.position.y, oz + bottle.position.z, ['#ee5f97', '#ffe9a8'], 4, S.starGeo, 1.2);
         // (nobody has to know: after a while it drips by itself)
-        if (f.t > (f.drops ? 2.6 : 8)) pour();
+        if (f.t > (drops ? 2.6 : 8)) pour();
         return;
       }
       if (f.ph === 'drop') {
         const fall = ease((f.t - 0.22) / 0.3),
-          top = 2 * BIG * size;
+          top = 2 * BIG * size * SLIM[drops];
         drop.visible = f.t > 0.2 && fall < 1;
-        drop.position.set(over[0] - 0.4, lerp(over[1] - 0.25, top, fall), over[2] + 0.02);
+        drop.position.set(over[0], lerp(over[1] - 0.7, top, fall), over[2]);
         if (fall < 1) return;
-        f.drops++;
-        size = SIZES[f.drops];
+        drops++;
+        size = SIZES[drops];
         squash = -1.3;
         sfx.pop();
-        S.confetti(ox + rx, BIG * size + 0.4, oz + wayZ(rx) + 0.4, ['#ee5f97', '#fbc3d6', WHITE], 16, S.starGeo, 2.4);
-        if (f.drops < 3) return phase('wait');
+        S.confetti(ox + lies.x + 0.3, BIG * size + 0.5, oz + lies.z + 0.3, ['#ee5f97', '#fbc3d6', WHITE], 16, S.starGeo, 2.4);
+        if (drops < 3) return phase('wait');
         sfx.chime();
         phase('catch');
         f.g0 = [girl.x, girl.z];
@@ -728,25 +886,27 @@ export function workshop(S, fair) {
       }
     }
   };
-  /** in her arms, across her; `k` under 1: on its way there from where it lies */
+  /** in her arms, across her, on the side we see; `k` under 1: on its way there from where it lies */
   const V = new THREE.Vector3();
   const carry = k => {
-    const h = S.hand();
-    V.set(h.x - ox, h.y + 0.06, h.z - oz + (girl.view === 'back' ? -0.12 : 0.14));
+    const h = S.hand(),
+      [cx, cz] = S.camAt(),
+      a = Math.atan2(cx - h.x, cz - h.z),
+      d = girl.view === 'back' ? -0.14 : 0.17;
+    V.set(h.x - ox + Math.sin(a) * d, h.y - 0.05, h.z - oz + Math.cos(a) * d);
     if (k < 1) {
-      V.x = lerp(rx, V.x, k);
-      V.z = lerp(wayZ(rx), V.z, k);
-      V.y = lerp(BIG * SMALL, V.y, k) + Math.sin(k * Math.PI) * 0.7;
+      V.x = lerp(lies.x, V.x, k);
+      V.z = lerp(lies.z, V.z, k);
+      V.y = lerp(BIG * SMALL * SLIM[3], V.y, k) + Math.sin(k * Math.PI) * 0.9;
     }
     roll.position.copy(V);
-    roll.rotation.set(0, (Math.PI / 2) * k, 0.18 * k * (girl.view === 'side' ? girl.face : 1));
+    roll.rotation.set(0, lerp(lies.yaw, a + Math.PI / 2, k), 0.18 * k * (girl.view === 'side' ? girl.face : 1));
     roll.scale.setScalar(SMALL);
-    spin.scale.set(BIG, BIG, 1);
+    spin.scale.set(BIG * SLIM[3], BIG * SLIM[3], 1);
+    if (k === 1) spin.rotation.z = 0.6;
   };
   const tapRoll = () => (fair.at() === 'asked' ? rollUp() : fair.at() === 'paper' ? toDoor() : 'on');
   S.tap(roll, tapRoll, 'rol');
-  // (the sheet is floor to walk on. Only when its edge has been up a while does a tap anywhere on it roll it up)
-  S.tap(sheet, () => (ready() && curled > 14 ? rollUp() : 'on'), 'vel');
 
   // the row of fronts stands before the lens on both sides of the stage door: a tap on it is for what lies behind, so through the door
   S.groundTap(x => {
@@ -763,26 +923,34 @@ export function workshop(S, fair) {
     carried = false,
     time = 0,
     flop = 0,
+    leaned = false,
+    was0x = null,
     near = 0;
   const sync = () => {
     if (ride || film) S.stopPlay();
     seen = fair.at();
     film = ride = home = then = null;
-    horse.x = ox + SPOTS.horse[0];
-    horse.z = oz + SPOTS.horse[1];
+    horse.x = ox + HOME[0];
+    horse.z = oz + HOME[1];
     horse.lift = 0;
-    horse.face = -1;
-    curl = curled = played = squash = near = 0;
+    horse.face = 1;
+    call = 1.5;
+    calls = 0;
+    curl = curled = played = squash = near = drops = 0;
     size = 1;
-    rx = X0;
+    loosen();
     wet = pool = was = null;
     bottle.visible = drop.visible = false;
     bottle.scale.setScalar(1);
     for (const l of loose) l?.clear();
     relay();
     made = kept.length;
+    starred = kept.filter(p => p[3] === 2).length;
+    spilt(fair.past('paper') || made > 0 || girl.x - ox > LINES.fronts.x + 0.3);
   };
 
+  fair.parts.wrapping = wrapping;
+  fair.parts.rollPaper = giftPaper;
   return {
     step({ dt, time: now }) {
       time = now;
@@ -803,37 +971,76 @@ export function workshop(S, fair) {
         f();
       }
       squash *= Math.exp(-dt * 7);
-      shut.visible = !film?.drops && film?.ph !== 'drop';
+      shut.visible = !drops && film?.ph !== 'drop';
       open.visible = !shut.visible;
       bottle.scale.setScalar(film?.ph === 'wait' ? 1 + 0.08 * Math.sin(time * 6) : bottle.scale.x);
       bottle.rotation.z = lerp(
         bottle.rotation.z,
-        film?.ph === 'drop' ? 2.1 : film?.ph === 'wait' ? 0.25 + Math.sin(time * 3) * 0.12 : 0,
+        film?.ph === 'drop' ? 2.3 : film?.ph === 'wait' ? 0.25 + Math.sin(time * 3) * 0.12 : 0,
         Math.min(1, dt * 12)
       );
 
+      // (bottle and drop are cards: they turn to the camera)
+      if (film) {
+        const [cx, cz] = S.camAt();
+        bottle.rotation.y = drop.rotation.y = Math.atan2(cx - ox - lies.x, cz - oz - lies.z);
+      }
+
       if (here && !ride && (!S.playing() || S.playing() === pushing) && fair.gate('stage')) walk();
-      // the tins glug as long as she has clean shoes
-      tins.forEach(
-        (g, i) => (g.rotation.z = !wet && at === 'asked' ? Math.max(0, Math.sin(time * 2.4 - i * 0.7)) * 0.09 : 0)
-      );
+      /* the tins: they stand there until she has come through the door. She stops short: over they go, one after the other, and the paint runs up to her toes */
+      if (tins[0].t === -1 && at === 'asked' && inShop && x > LINES.fronts.x + 1.15 && !S.playing()) {
+        tins.forEach((q, i) => (q.t = -0.5 - i * 0.35));
+        S.play({
+          t: 0,
+          touch: () => true,
+          step(dt2) {
+            this.t += dt2;
+            girl.view = 'side';
+            girl.face = 1;
+            if (this.t - dt2 < 0.5 + TOPPLE && this.t >= 0.5 + TOPPLE) girl.hopV = 2.2;
+            if (this.t > 1.2 + TOPPLE + FLOW * 0.8) S.stopPlay();
+          }
+        });
+      }
+      tins.forEach((q, i) => {
+        const was0 = q.t;
+        if (tins[0].t !== -1 && q.t < 90) q.t += dt;
+        const lying = q.t >= TOPPLE;
+        q.up.visible = !lying;
+        q.over.visible = lying;
+        if (lying && was0 < TOPPLE && q.t < 90) {
+          sfx.splash(0.8);
+          sfx.clang?.(0.5);
+          S.confetti(ox + q.p.x, 0.4, oz + 12, [q.p.col, '#fff6ee'], 16, undefined, 2.6);
+        }
+        // (a wobble, a harder one, and down; lying, it glugs as long as she has clean shoes)
+        const w = clamp01(q.t / TOPPLE);
+        q.g.rotation.z = !lying
+          ? Math.sin(w * 11) * 0.3 * w
+          : !wet && at === 'asked'
+            ? Math.max(0, Math.sin(time * 2.4 - i * 0.7)) * 0.09
+            : 0;
+        q.over.userData.turn(S, q.g);
+        const f = far(q);
+        q.run.visible = f > 0.01;
+        q.run.scale.z = Math.max(0.01, f);
+      });
 
       /* the edge of the sheet */
       sheet.visible = !fair.past('paper');
       if (at === 'asked') {
-        if (inShop && (made || ride)) played += dt;
+        if (inShop && (made || ride) && !film) played += dt;
         if (film?.ph !== 'rollup') {
           if (enough() && (curled || !S.playing() || ride)) {
             const was0 = curled;
             curled += dt;
             if (!was0) sfx.page();
             // (it rolls in a little, flops back, and further every time)
-            const top = Math.min(1.1, 0.5 + curled * 0.03);
+            const top = Math.min(1.9, 0.55 + curled * 0.03);
             flop = 0.55 + 0.45 * Math.sin(curled * 2.2);
             const k = top * flop * Math.min(1, curled / 0.8);
             turnBy(k - curl, thick(k));
             curl = k;
-            if (inShop && !S.playing() && curled > 2 && girl.walking && Math.abs(x - edge()) < 0.4 && inZ(z)) rollUp();
           } else curl = 0;
           layRoll(edge(), SZ, 0, thick(curl));
         }
@@ -842,19 +1049,40 @@ export function workshop(S, fair) {
       for (const l of onSheet) l?.upTo(fair.past('paper') ? -99 : edge());
 
       /* the big roll */
+      const loosely = at === 'paper' && !film;
+      block[2] = loosely ? BIG - 0.1 : -9;
+      block[3] = loosely ? LONG : -9;
       if (at === 'paper') {
         let rock = 0;
-        if (!film) {
-          // (it rocks towards the door)
+        if (loosely) {
+          // it rocks towards the door, further and further. She lends a hand when she stands by it: that is how it goes
           near += dt;
-          rock = Math.max(0, Math.sin(time * 2.6)) * Math.min(0.42, 0.16 + near * 0.01);
+          const beat = Math.sin(time * 2.6),
+            before = Math.sin((time - dt) * 2.6);
+          rock = Math.max(0, beat) * Math.min(0.6, 0.18 + near * 0.025);
+          const close = inShop && !S.playing() && !girl.walking && x > X0 + BIG && x < X0 + BIG + 1.3 && Math.abs(z - SZ) < LONG;
+          if (close && near > 3) {
+            girl.view = 'side';
+            girl.face = -1;
+            girl.poseName = beat > 0 ? 'duw' : null;
+            leaned = true;
+          }
+          if (inShop && near > 3 && beat < 0 && before >= 0) sfx.thud(0.35);
+          // (walking up against it is pushing as well)
+          if (inShop && !S.playing() && girl.walking && was0x !== null && x < was0x - 0.001 && x > X0 && x < X0 + BIG + 0.42 && Math.abs(z - SZ) < LONG) startDoor();
         }
         if (film?.ph !== 'catch') {
-          layRoll(rx - rock, wayZ(rx - rock), wayYaw(rx - rock), BIG);
+          layRoll(lies.x - rock, lies.z, lies.yaw, BIG * SLIM[drops]);
           if (rock) spin.rotation.z = rock / BIG;
         }
       }
-      const held = at === 'small' && here;
+      if (leaned && (S.playing() || girl.walking || !loosely)) {
+        leaned = false;
+        if (girl.poseName === 'duw' && !S.playing()) girl.poseName = null;
+      }
+      was0x = x;
+      body.material = drops > 1 || at === 'small' ? giftPaper : fair.sheet;
+      const held = at === 'small' && here && !fair.parts.rollTaken;
       if (held) {
         if (!S.playing()) girl.poseName = 'hold';
         carry(1);
@@ -862,28 +1090,31 @@ export function workshop(S, fair) {
       carried = held;
       roll.visible = held || at === 'paper' || (at === 'asked' && curl > 0.02);
 
+      hut.step(dt, time);
+
       /* the horse */
       if (home) {
-        home.t += dt / 0.9;
+        home.t += dt / (0.5 * home.n);
         const k = Math.min(1, home.t);
         horse.x = lerp(home.from[0], home.to[0], k);
         horse.z = lerp(home.from[1], home.to[1], k);
-        horse.lift = Math.abs(Math.sin(k * Math.PI * 2)) * 0.5;
-        if (k >= 1) {
-          home = null;
-          horse.lift = 0;
-        }
+        horse.lift = Math.abs(Math.sin(k * Math.PI * home.n)) * 0.55;
+        if (k >= 1) landed();
       } else if (inShop && at === 'asked' && !ridden && !S.playing() && (call -= dt) < 0) {
-        call = 5;
-        horse.hopV = 2.8;
+        // (it shows what it does: a hop aside, a star; and back, a star. Then a rest)
+        call = ++calls % 2 ? 0.35 : 2.6;
+        goTo(calls % 2 ? BESIDE : HOME, true);
         sfx.boing();
       }
     },
     toys: {
+      prutspakjes: { state: hut.state },
       werkplaats: {
         state: () => ({
           prints: fair.prints().length,
           made,
+          starred,
+          played: Math.round(played),
           dips,
           stamps,
           wet: wet?.cols || null,
@@ -891,7 +1122,7 @@ export function workshop(S, fair) {
           ready: ready(),
           riding: !!ride,
           film: film?.ph || null,
-          drops: film?.drops || 0,
+          drops,
           size: +size.toFixed(2),
           roll: [roll.position.x, roll.position.y, roll.position.z].map(v => +v.toFixed(2)),
           horse: [+(horse.x - ox).toFixed(2), +(horse.z - oz).toFixed(2)]
@@ -904,9 +1135,27 @@ export function workshop(S, fair) {
     spots: { vel: [SX, 0, SZ], rol: [X0, BIG, SZ] },
     // the whole workshop in one calm picture, from the stage door to the horse
     shots: [
+      // at the back, before the shed
+      {
+        name: 'schuurtje',
+        zone: [LINES.fronts.x, -2, 26, 9.6],
+        pad: 0.6,
+        ax: SPOTS.shed[0] + 0.3,
+        az: SPOTS.shed[1] + 1.4,
+        fx: 0.35,
+        fz: 0.3,
+        lag: 0.8,
+        span: 10.5,
+        tall: 8,
+        rise: 0.4,
+        riseTall: 0.5,
+        ly: 0.5,
+        dof: 0.3,
+        range: 4
+      },
       {
         name: 'werkplaats',
-        zone: [LINES.fronts.x, -2, 26, 27.5],
+        zone: [LINES.fronts.x, 9.6, 26, 27.5],
         pad: 0,
         ax: SX - 1,
         az: SZ + 0.2,

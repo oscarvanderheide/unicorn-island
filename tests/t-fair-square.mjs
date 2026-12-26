@@ -77,13 +77,13 @@ export default async function (t) {
     await shot('4-waits');
     await tap(9.1, 0.5, 16.9);
     await until(async () => (await fee()).film === 'krijgt', 8);
-    for (const [s, n] of [[1.2, 'hug'], [3.4, 'door']]) {
+    for (const [s, n] of [[1.2, 'hug'], [2.5, 'taken'], [4.6, 'door']]) {
       await until(async () => (await fee()).t >= s, 8);
       await shot('krijgt-' + n);
     }
     // (from here counted from when both stand in their places)
     await until(async () => (await fee()).beat > 0, 12);
-    for (const s of [2.2, 5.0, 6.0, 7.2, 8.9, 10.3]) {
+    for (const s of [2.0, 4.25, 7.2, 9.2, 11.8]) {
       await until(async () => (await fee()).beat >= s, 12);
       await shot('krijgt-beat-' + s);
     }
@@ -95,16 +95,47 @@ export default async function (t) {
     if (only) await story('The fair: surprise, two parcels');
     await t.sleep(600);
     await shot('5-party');
-    await tap(-4.15, 0.6, 19.4);
+    await tap(-4.2, 0.8, 19.4);
     await t.sleep(500);
     await shot('6-torn');
-    await tap(-2.25, 0.5, 19.4);
+    await t.sleep(2200);
+    await shot('6b-out');
+    await tap(-2.2, 0.6, 19.4);
     await t.sleep(1500);
     await shot('7-torn-more');
-    await film('samen', [2.0, 5.5]);
+    await film('samen', [1.4, 2.6, 6.5]);
     await t.sleep(2600);
     await shot('8-ribbon');
     console.log('step', await step(), JSON.stringify(await fee()));
+  }
+  if (only === 'play') {
+    await story('The fair: together again, along the ribbon');
+    await t.sleep(1500);
+    await t.ev(`__p.placeAt(${o[0] + 0.2}, ${o[1] + 21.2})`);
+    await t.sleep(1800);
+    await shot('p0-corner');
+    await tap(3.1, 0.15, 22);
+    for (let i = 1; i < 5; i++) {
+      await t.sleep(i === 1 ? 700 : 900);
+      await shot('p' + i + '-bath');
+    }
+    await until(async () => !(await js('__p.info()')).playing, 12);
+    console.log(JSON.stringify(await js(`__p.toy('ballenbak')`)));
+    await tap(1.6, 1, 19.9);
+    await t.sleep(4000);
+    await shot('p5-machine');
+    console.log(JSON.stringify(await js(`__p.toy('ballenbak')`)));
+    await t.ev(`__p.placeAt(${o[0] - 2.5}, ${o[1] + 19})`);
+    await t.sleep(1500);
+    await tap(-3, 2.2, 17.2);
+    for (let i = 1; i < 5; i++) {
+      await t.sleep(2000);
+      await shot('p6-ride' + i);
+    }
+    console.log(JSON.stringify(await js(`__p.toy('molen')`)));
+    await until(async () => !(await js('__p.info()')).playing, 40);
+    await shot('p7-off');
+    console.log(JSON.stringify(await js(`__p.toy('molen')`)), JSON.stringify((await js('__p.info()')).girl));
   }
   for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
 }

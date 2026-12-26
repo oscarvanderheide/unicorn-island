@@ -1,13 +1,13 @@
 // The jungle in front of the fair (docs/islands/regenboog-fair-plan.md, steps 2 to 4): the clearing she falls into, the parrot who
-// flies ahead, the winding path to the doors. ROUGH: flat plants, no snake on its stone yet, one layer of leaves in front of the wall.
+// flies ahead, the winding path to the doors. Beside it a small snake on his stone: a tap, and he ties himself in a bow.
 // Everything with a colour of its own is the parrot's: the plants stay green and quiet, so the eye goes to him.
 //   fair.parts.parrot = { to(i), peck(), at() }   for the doors: where he sits (PERCH), and a peck at what he sits on
 import { THREE, slab, blob, paper, whiteEdge, ribbon, lazyTex, paperBump, PAPER } from './kit.js';
 import { cutout, piece, ink, line, E, S as SM, C, P } from './cut.js';
-import { ANIMALS2 } from './animals2.js';
 import { FIGS } from './figures.js';
 import { drawKid } from './kids.js';
 import { bubbleOver } from './bubble.js';
+import { SNAKE, PARROT } from './fair-jungle-cast.js';
 import { SPOTS } from './fair.js';
 
 /* ---------------- flat drawings ---------------- */
@@ -190,6 +190,40 @@ const trunkPic = {
       ]);
   }
 };
+// what hangs down out of the tree tops, over the top of the picture
+const canopy = (c1, c2, rib) => ({
+  w: 520,
+  h: 190,
+  draw(g) {
+    for (const [x, a, k, c] of [
+      [60, 0.3, 1.5, c2],
+      [190, -0.2, 1.6, c2],
+      [330, 0.16, 1.55, c2],
+      [460, -0.3, 1.45, c2],
+      [30, -0.12, 1.2, c1],
+      [120, 0.08, 1.62, c1],
+      [255, -0.05, 1.35, c1],
+      [395, 0.1, 1.66, c1],
+      [490, 0.04, 1.2, c1]
+    ])
+      leaf(g, x, 4, Math.PI + a, k, c, rib);
+  }
+});
+const lianaPic = {
+  w: 80,
+  h: 420,
+  draw(g) {
+    let a = [40, 4];
+    for (let i = 1; i <= 26; i++) {
+      const b = [40 + Math.sin(i * 0.5) * 9, 4 + i * 15];
+      piece(g, '#5f8a55', C(...a, ...b, 3), 0.4);
+      if (i % 3 === 1 && i > 2)
+        leaf(g, ...b, Math.PI - (i % 2 ? 0.95 : -0.95), 0.3, i % 2 ? '#6fa76b' : '#5f9c68', '#4b8456');
+      a = b;
+    }
+    leaf(g, ...a, Math.PI, 0.3, '#7bb277', '#4b8456');
+  }
+};
 /** the branch he sits on, out of its trunk to the right */
 const branchPic = {
   w: 170,
@@ -269,7 +303,7 @@ const PERCH = [
     [0.1, 35.2, 1.62],
     [-5.8, 33.8, 0.84],
     [bx, bz + 0.03, 2.5],
-    [SPOTS.tiny[0] + 1.15, 28.0, 0]
+    [SPOTS.tiny[0] + 1.2, 28.5, 0]
   ],
   STAND = [
     [6.3, 37.1],
@@ -342,7 +376,7 @@ export function jungle(S, fair) {
     )
   );
   // the snake's stone
-  root.add(slab(blob(SPOTS.snake[0], SPOTS.snake[1], 0.6, 0.4, 822, 24), 0.28, 0.28, paper('#a9a49a'), whiteEdge));
+  root.add(slab(blob(SPOTS.snake[0], SPOTS.snake[1], 0.66, 0.42, 822, 24), 0.28, 0.28, paper('#a9a49a'), whiteEdge));
 
   /* the plants: one group, which goes down with the wall when she is behind it (fair-doors.js) */
   const wood = new THREE.Group();
@@ -356,9 +390,10 @@ export function jungle(S, fair) {
     fan: [fan('#5f9c68', '#4e8759', '#417350'), 4],
     dark: [fan('#4b8159', '#40714e', '#356143'), 3],
     stump: [stumpPic, 4],
-    tuft: [tuft('#75ab70', '#639a63', '#528653'), 3]
+    tuft: [tuft('#75ab70', '#639a63', '#528653'), 3],
+    canopy: [canopy('#4b8159', '#3d6d4a', '#335c3f'), 3]
   };
-  for (const [kind, x, z, h, flip] of [
+  for (const [kind, x, z, h, flip, y = 0] of [
     // along the wall, on both sides of the doors
     ['curtain', 13.4, 28.5, 4.3],
     ['curtain', 8.9, 28.4, 4.5, 1],
@@ -379,34 +414,48 @@ export function jungle(S, fair) {
     ['trunk', -0.85, 35.0, 6.2],
     ['stump', -5.85, 33.75, 0.94],
     ['dark', 13.0, 32.4, 2.7],
-    ['dark', 9.8, 31.4, 2.5, 1],
-    ['dark', 5.6, 31.2, 2.4],
+    ['dark', 9.8, 32.4, 2.5, 1],
+    ['dark', 5.6, 32.6, 2.4],
     ['dark', 1.9, 31.2, 2.6, 1],
-    ['dark', -8.9, 29.2, 2.3],
+    ['dark', -10.3, 29.2, 2.3],
     ['dark', -11.6, 32.0, 2.6, 1],
     ['dark', -15.0, 34.0, 2.6],
-    ['fan', 11.4, 34.2, 1.9],
-    ['fan', 2.6, 33.0, 1.7, 1],
-    ['fan', -9.9, 34.2, 1.9],
-    ['bush', 9.3, 34.0, 1.25],
-    ['bush', 13.2, 36.4, 1.35, 1],
-    ['bloom', 4.2, 33.8, 1.15],
-    ['bush', 1.2, 32.0, 1.1],
-    ['bloom', -9.2, 36.2, 1.2],
+    // the thicket's edge, shoulder to shoulder: nobody can go in behind it (THICK, below)
+    ['fan', 2.9, 34.6, 1.5, 1],
+    ['bloom', 4.3, 34.8, 1.15],
+    ['bush', 8.1, 34.5, 1.1, 1],
+    ['bush', 9.5, 34.8, 1.25],
+    ['fan', 11.1, 34.7, 1.8],
+    ['bush', 1.2, 33.6, 1.05],
+    ['bush', -0.4, 34.3, 0.95, 1],
+    ['fan', 0.5, 32.4, 1.15],
+    ['fan', 12.6, 35.7, 1.9],
+    ['dark', 14.0, 36.3, 2.4],
+    ['bush', 12.9, 37.1, 1.35, 1],
+    ['fan', 13.0, 38.5, 1.6],
+    ['bush', 12.7, 39.9, 1.1],
+    ['fan', -10.4, 34.2, 1.9],
+    ['bloom', -10.3, 36.0, 1.2],
     ['bush', -11.8, 36.6, 1.4, 1],
-    ['bush', -8.7, 31.0, 1.05],
-    ['tuft', 7.5, 35.0, 0.6],
+    ['bush', -10.2, 31.0, 1.05],
+    ['bush', -10.4, 38.0, 1.15, 1],
+    ['bush', -10.2, 40.2, 1.0],
+    ['tuft', 7.4, 35.1, 0.6],
     ['tuft', -1.9, 35.1, 0.5],
-    ['tuft', 11.9, 38.6, 0.7],
-    ['tuft', 8.6, 40.2, 0.6, 1],
-    ['tuft', 3.4, 40.2, 0.65],
-    ['tuft', -1.4, 39.6, 0.6, 1],
-    ['tuft', -5.8, 38.6, 0.65],
-    ['tuft', -9.6, 38.8, 0.7, 1]
+    ['tuft', 8.6, 40.4, 0.6, 1],
+    ['tuft', 3.4, 40.4, 0.65],
+    ['tuft', -1.4, 40.0, 0.6, 1],
+    ['tuft', -5.8, 39.4, 0.65],
+    // leaves out of the tree tops; open before the doors, where the bell is
+    ['canopy', 14.2, 34.6, 1.5, 0, 2.9],
+    ['canopy', 10.3, 35.3, 1.4, 1, 2.75],
+    ['canopy', 6.4, 34.6, 1.5, 0, 3.0],
+    ['canopy', 2.6, 35.2, 1.4, 1, 2.85],
+    ['canopy', -11.0, 34.4, 1.5, 0, 2.85]
   ]) {
     const [D, border] = KINDS[kind],
       m = picture('fair-' + kind, D, h, border);
-    m.position.set(x, 0, z);
+    m.position.set(x, y, z);
     if (flip) m.rotation.y = Math.PI;
     wood.add(m);
   }
@@ -422,9 +471,88 @@ export function jungle(S, fair) {
   }
   S.glue(wood);
   fair.parts.jungle = { wood };
+  // lianas, which sway a little: their foot in the air, nothing to bump into
+  const lianas = [
+    [3.1, 34.2, 2.7, 4.5],
+    [9.0, 34.6, 2.9, 4.5],
+    [12.6, 34.4, 2.4, 4.5],
+    [-9.4, 33.4, 2.7, 4.7]
+  ].map(([x, z, h, y], i) => {
+    const g = new THREE.Group(),
+      m = picture('fair-liaan', lianaPic, h, 3, 1.4);
+    m.position.y = -h;
+    g.position.set(x, y, z);
+    g.userData.live = g.userData.walkIn = m.userData.walkIn = true;
+    if (i % 2) m.rotation.y = Math.PI;
+    g.add(m);
+    wood.add(g);
+    return g;
+  });
+  // where the light comes through the leaves: a pale beam, and a pool of it on the ground
+  const light = new THREE.MeshBasicMaterial({
+    color: '#fff0be',
+    transparent: true,
+    opacity: 0.2,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    vertexColors: true
+  });
+  for (const [x, z, w] of [
+    [2.9, 34.9, 1.2],
+    [-2.6, 34.4, 0.9],
+    [9.0, 36.4, 1.5],
+    [-7.6, 34.2, 1.1]
+  ]) {
+    const g = new THREE.BufferGeometry(),
+      T = 5.4,
+      s = 1.9;
+    // (bright halfway, gone at the top and at the bottom)
+    const rows = [
+      [0, 0],
+      [0.35, 0.8],
+      [0.7, 1],
+      [1, 0.4]
+    ];
+    g.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(
+        rows.flatMap(([u]) => [
+          x + s * u - (w / 2) * (1 - u * 0.4),
+          u * T,
+          z,
+          x + s * u + (w / 2) * (1 - u * 0.4),
+          u * T,
+          z
+        ]),
+        3
+      )
+    );
+    g.setAttribute(
+      'color',
+      new THREE.Float32BufferAttribute(
+        rows.flatMap(([, c]) => [c, c, c, c, c, c]),
+        3
+      )
+    );
+    g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6, 5, 7, 6]);
+    const m = new THREE.Mesh(g, light);
+    m.userData.live = m.userData.walkIn = true;
+    wood.add(m);
+    lie(blob(x - 0.1, z + 0.1, w * 0.62, w * 0.3, Math.round(x * 7) + 830, 26, 0.06), 0.034, '#cfe0a0');
+  }
+  // the thickets as [x0, z0, x1, z1]: behind plants as tall as she is nobody could see her, so nobody gets in
+  const THICK = [
+    [2.0, 27.5, 11.8, 34.7],
+    [0.0, 27.5, 2.0, 31.2],
+    [-1.4, 31.2, 2.0, 34.7],
+    [11.8, 27.5, 25.0, 44.0],
+    [-19.8, 27.5, -9.3, 44.0]
+  ];
+  for (const [x0, z0, x1, z1] of THICK) S.wall((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2);
 
   /* ---------------- the parrot ---------------- */
-  const parrot = S.figure('kermispapegaai', { ...ANIMALS2.papegaai, size: 0.8 }),
+  const parrot = S.figure('kermispapegaai', PARROT),
     missing = bubbleOver(S, 'gedachte-alleen', MISSED, 0, 1.55, 'pick');
   parrot.thing = true;
   const notes = [0, 1, 2, 3].map(i => {
@@ -445,6 +573,9 @@ export function jungle(S, fair) {
     still = 0,
     calls = 0,
     pecks = -1,
+    push = false,
+    mood = 0,
+    clock = 0,
     step0 = null,
     landed = false;
   const place = ([x, z, y]) => {
@@ -478,23 +609,30 @@ export function jungle(S, fair) {
   const greet = () => {
     if (met || meet >= 0) return;
     met = true;
+    // (she has run past him, far on already: he only comes after her)
+    if (Math.hypot(girl.x - parrot.x, girl.z - parrot.z) > 4.5) return;
     meet = 0;
     parrot.hopV = 1.8;
+    S.play(meeting);
   };
   parrot.act = () => {
     const f = from
       ? Math.floor(t / 0.14) % 2
         ? 0
         : 1
-      : pecks >= 0
-        ? 2
-        : talk < 0
-          ? 0
-          : talk < 0.45
-            ? 1
-            : Math.floor(talk / 0.16) % 2
+      : mood === 1
+        ? 3
+        : mood === 2
+          ? 4 + (Math.floor(clock / 0.13) % 2)
+          : pecks >= 0
+            ? 2
+            : talk < 0
               ? 0
-              : 2;
+              : talk < 0.45
+                ? 1
+                : Math.floor(talk / 0.16) % 2
+                  ? 0
+                  : 2;
     if (parrot.frame !== f) parrot.setFrame(f);
   };
   // a tap on him is always the way on: to him, and he flies ahead; at the bell it rings, at the little door she goes in
@@ -504,9 +642,8 @@ export function jungle(S, fair) {
     if (fair.at() !== 'jungle') return;
     if (on === 3) return void fair.parts.bell?.ring();
     if (on === 4) return void fair.parts.bell?.enter();
-    if (!met) greet();
     const [x, z] = S.at(STAND[on]);
-    S.walkThen(x, z, () => {}, 0.6);
+    S.walkThen(x, z, () => greet(), 0.6);
   };
   fair.parts.parrot = {
     to: fly,
@@ -514,14 +651,129 @@ export function jungle(S, fair) {
     call,
     // (he bends down and pecks at the bell he sits on)
     show: is => {
-      parrot.g.visible = is;
+      parrot.g.visible = snake.g.visible = is;
     },
     peck: () => {
       if (from || pecks >= 0) return false;
       pecks = 0;
       return true;
+    },
+    // (beside the little door: he listens, he laughs; a hop to her and one good peck)
+    mood: m => (mood = m),
+    push: () => {
+      if (from) return;
+      pecks = 0;
+      push = true;
     }
   };
+  /* whom she misses; then a giggle, just like her sister's: she looks round, hopeful, both ways. But it was him */
+  const meeting = {
+    cinema: true,
+    step(dt) {
+      const was = meet,
+        at = s => was < s && meet >= s,
+        way = parrot.x < girl.x ? -1 : 1;
+      meet += dt;
+      if (was <= 0) {
+        girl.view = 'side';
+        girl.face = way;
+        call();
+      }
+      if (at(0.7)) missing.show(3.2, girl, null, 1, Math.max(0, SISTERS.indexOf(girl.kid)));
+      if (at(1.5)) mood = 1;
+      if (at(4.1)) {
+        mood = 2;
+        parrot.hopV = 1.6;
+        sfx.giggle();
+      }
+      if (at(4.6)) {
+        mood = 1;
+        girl.face = -way;
+        girl.hopV = 2.4;
+      }
+      if (at(5.5)) girl.face = way;
+      if (at(6.2)) girl.face = -way;
+      if (at(7.0)) {
+        mood = 2;
+        parrot.hopV = 2.2;
+        sfx.giggle();
+        // (now she sees whose it is)
+        for (const q of notes) q.t = -0.18 * q.i;
+      }
+      if (at(7.4)) girl.face = way;
+      if (at(8.0)) girl.hopV = 1.6;
+      if (at(8.7)) {
+        meet = -1;
+        mood = 0;
+        still = 0;
+        look();
+        S.stopPlay();
+        fly(1);
+      }
+    }
+  };
+
+  /* ---------------- the snake: a tap, and he ties himself in a bow, has a look at it, and pulls himself loose ---------------- */
+  const snake = S.figure('kermisslang', SNAKE),
+    TIE = [
+      // [from when, which drawing]
+      [0, 1],
+      [0.35, 2],
+      [0.85, 3],
+      [2.3, 4],
+      [3.2, 3],
+      [3.7, 5],
+      [4.7, 6],
+      [5.2, 1],
+      [6.2, 7],
+      [7.4, 0]
+    ];
+  let tie = -1,
+    snakeAwake = 0;
+  [snake.x, snake.z] = S.at([SPOTS.snake[0], SPOTS.snake[1] + 0.04]);
+  snake.floatY = snake.y = 0.28;
+  snake.onTap = () => {
+    if (S.playing()) return;
+    // (while he is busy: a hop, bow and all)
+    if (tie >= 0 && tie < 5.2) return void (snake.hopV = 1.5);
+    tie = 0;
+    sfx.peep();
+    // (she has a look)
+    if (!girl.walking && Math.hypot(girl.x - snake.x, girl.z - snake.z) < 5) {
+      girl.view = 'side';
+      girl.face = snake.x < girl.x ? -1 : 1;
+    }
+  };
+  const snakeStep = dt => {
+    const was = tie,
+      at = s => was < s && tie >= s;
+    let f = 0;
+    if (tie >= 0) {
+      tie += dt;
+      for (const [s, n] of TIE) if (tie >= s) f = n;
+      if (at(0.35)) sfx.squeeze();
+      if (at(0.85)) {
+        snake.hopV = 1.7;
+        sfx.pop();
+      }
+      if (at(2.3)) sfx.chime();
+      if (at(3.7)) sfx.squeeze();
+      if (at(4.7)) {
+        snake.hopV = 2.2;
+        sfx.boing();
+      }
+      // (he pulls, and pulls)
+      snake.lean = f === 5 ? Math.sin(tie * 24) * 0.05 : 0;
+      if (tie > TIE.at(-1)[0]) tie = -1;
+    } else {
+      // she comes near: up goes his head. Else he lies in the sun, and shuts his eyes now and then
+      const near = Math.hypot(girl.x - snake.x, girl.z - snake.z) < 2.2;
+      snakeAwake = near ? snakeAwake + dt : 0;
+      f = near && snakeAwake < 2.6 ? 1 : clock % 7 > 5 ? 7 : 0;
+    }
+    if (snake.frame !== f) snake.setFrame(f);
+  };
+
   fair.on('jungle', already => {
     if (!already) landed = true;
   });
@@ -568,6 +820,12 @@ export function jungle(S, fair) {
   return {
     step({ dt }) {
       missing.step(dt);
+      clock += dt;
+      if (S.where() === 'regenboog' && snake.g.visible) snakeStep(dt);
+      lianas.forEach((g, i) => (g.rotation.z = Math.sin(clock * 0.8 + i * 1.9) * 0.035));
+      if (meet >= 0 && S.playing() !== meeting) meet = -1;
+      // (no beams before the lens when it goes down low for the doors)
+      light.opacity += ((girl.z - oz < 31.4 ? 0 : 0.2) - light.opacity) * Math.min(1, dt * 3);
       const now = fair.at(),
         here = S.where() === 'regenboog';
       if (now !== step0) {
@@ -579,6 +837,7 @@ export function jungle(S, fair) {
           from = null;
           met = on > 0;
           meet = talk = pecks = -1;
+          mood = 0;
           place(PERCH[on]);
         }
         step0 = now;
@@ -602,11 +861,17 @@ export function jungle(S, fair) {
         }
       }
       if (talk >= 0 && (talk += dt) > 1.3) talk = -1;
+      if (mood === 2) parrot.lean = Math.sin(clock * 21) * 0.11;
+      else if (pecks < 0) parrot.lean = 0;
       if (pecks >= 0) {
         pecks += dt;
-        parrot.lean = Math.max(0, Math.sin(pecks * 14)) * -0.5 * parrot.face;
+        // (a good push: one hop to her, one peck, and back)
+        parrot.lean = Math.max(0, Math.sin(pecks * (push ? 7 : 14))) * -0.5 * parrot.face;
+        if (push) parrot.x = PERCH[on][0] + ox + parrot.face * 0.5 * Math.sin(Math.min(1, pecks / 0.9) * Math.PI);
         if (pecks > 0.9) {
           pecks = -1;
+          push = false;
+          place(PERCH[on]);
           parrot.lean = 0;
         }
       }
@@ -623,23 +888,6 @@ export function jungle(S, fair) {
           parrot.z - oz + 0.1
         );
         q.m.scale.setScalar(k < 0.15 ? k / 0.15 : k > 0.75 ? (1 - k) / 0.25 : 1);
-      }
-      if (meet >= 0) {
-        // whom she misses; then a giggle just like her sister's: she looks round, but it was him
-        const was = meet;
-        meet += dt;
-        const at = s => was < s && meet >= s;
-        if (at(0.5)) missing.show(3.2, girl, null, 1, Math.max(0, SISTERS.indexOf(girl.kid)));
-        if (at(3.9)) {
-          sfx.giggle();
-          parrot.hopV = 2.2;
-          talk = 0.4;
-        }
-        if (at(5.2)) {
-          meet = -1;
-          look();
-          fly(1);
-        }
       }
       if (now !== 'jungle' || !here || S.playing()) return;
       if (on < 3 && !from && meet < 0) {
@@ -662,7 +910,16 @@ export function jungle(S, fair) {
       }
     },
     toys: {
-      kermispapegaai: { state: () => ({ perch: on, met, flying: !!from, at: [parrot.x, parrot.y + 0.35, parrot.z] }) }
+      kermispapegaai: {
+        state: () => ({
+          perch: on,
+          met,
+          meet: +meet.toFixed(1),
+          flying: !!from,
+          at: [parrot.x, parrot.y + 0.35, parrot.z]
+        })
+      },
+      kermisslang: { state: () => ({ tie: +tie.toFixed(1), at: [snake.x, snake.y + 0.15, snake.z] }) }
     },
     spots: { kermispapegaai: [PERCH[0][0], PERCH[0][2], PERCH[0][1]] }
   };

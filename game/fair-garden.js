@@ -1,19 +1,22 @@
 // The garden over the bridge (docs/islands/regenboog-fair-plan.md, step 15): the canal and its bridge, the purple ribbon she winds up on
 // her way to the station, the pond with the big wheel standing in it, the maypole on the lawn.
-// ROUGH: the wheel, the flamingos, the maypole and the alpacas are there to look at, with one small answer to a tap each.
+// To play with afterwards: the wheel to ride in (fair-wheel.js), the flamingos in the pond, the children and their maypole, two
+// alpacas with a joke each.
 import { THREE, slab, card, circlePts, paper, whiteEdge } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 import { CARDS3 } from './cards3.js';
 import { LINES, SPOTS } from './fair.js';
+import { bigWheel } from './fair-wheel.js';
+import { flamingo } from './critters2.js';
+import { alpaca, children } from './candy.js';
+import { hairdos, bubbleGum } from './candy-jokes.js';
 
 const WATER = '#8fd0e0',
-  PURPLE = '#9a5fe0',
-  GONDOLAS = ['#e9739a', '#8fc3f0', '#f2a35e', '#b79af0', '#f2cb5c', '#7fd3bd', '#e9739a', '#7fd3bd'];
+  PURPLE = '#9a5fe0';
 
 export function garden(S, fair) {
   const { girl, sfx, root } = S,
     { canal: C, bridge: B } = LINES,
-    [wx, wz] = SPOTS.wheel,
     [mx, mz] = SPOTS.maypole;
   const rect = (x0, z0, x1, z1) => [
     [x0, z0],
@@ -53,15 +56,6 @@ export function garden(S, fair) {
   root.add(slab(rect(C.x - C.half - 0.25, C.z0, C.x + C.half + 0.25, C.z1), 0.012, 0.012, paper('#e9dcb4'), whiteEdge));
   root.add(slab(POND, 0.022, 0.012, paper(WATER), whiteEdge));
   root.add(slab(rect(C.x - C.half, C.z0, C.x + C.half, C.z1), 0.022, 0.012, paper(WATER), whiteEdge));
-  // (nobody walks on the water)
-  for (const [x, r] of [
-    [-25.0, 1.9],
-    [-22.6, 2.8],
-    [-19.8, 2.8],
-    [-17.0, 2.6],
-    [-15.2, 2.6]
-  ])
-    S.solid({ x, z: 6.6, r, of: ['kermisflamingo0', 'kermisflamingo1'] });
 
   /* ---------------- the bridge: it stands upright on the far bank until the ribbon, then folds down over the water ---------------- */
   const bridge = live(C.x - C.half - 0.35, 0.03, B.z),
@@ -97,141 +91,97 @@ export function garden(S, fair) {
   root.add(bridge);
 
   /* ---------------- the big wheel, standing in the pond ---------------- */
-  const R = 2.9,
-    HUB = 3.75,
-    legs = new THREE.Group();
-  for (const s of [-1, 1])
-    legs.add(
-      card(
-        [
-          [s * 1.75, 0],
-          [s * 1.35, 0],
-          [-s * 0.1, HUB + 0.1],
-          [s * 0.2, HUB + 0.1]
-        ],
-        0.12,
-        paper('#6f9fd8'),
-        whiteEdge
-      )
-    );
-  legs.position.set(wx, 0, wz - 0.1);
-  const wheel = live(wx, HUB, wz - 0.35),
-    rim = new THREE.Mesh(new THREE.TorusGeometry(R, 0.08, 6, 48), paper('#f2ca62'));
-  rim.castShadow = true;
-  wheel.add(rim);
-  for (let i = 0; i < 4; i++) {
-    const s = card(
-      [
-        [-R, -0.045],
-        [R, -0.045],
-        [R, 0.045],
-        [-R, 0.045]
-      ],
-      0.05,
-      paper('#f7dc8c'),
-      whiteEdge
-    );
-    s.rotation.z = (i * Math.PI) / 4;
-    wheel.add(s);
+  const FLAMINGOS = ['kermisflamingo0', 'kermisflamingo1'],
+    wheel = bigWheel(S, fair, n => {
+      // (now and then one of them has had enough of the splashing)
+      if (n % 3 === 1) birds[n % 2].later(0.1, 'flap');
+    });
+  // nobody walks on the water: column by column as wide as it is there, with the planks to the wheel left open
+  {
+    const [p0, p1, end] = wheel.planks,
+      STEP = 0.4,
+      edge = x => {
+        const zs = [];
+        POND.forEach(([ax, az], i) => {
+          const [bx, bz] = POND[(i + 1) % POND.length];
+          if (ax <= x !== bx <= x) zs.push(az + ((x - ax) / (bx - ax)) * (bz - az));
+        });
+        return zs.length ? [Math.min(...zs), Math.max(...zs)] : null;
+      };
+    for (let x = -26.8; x < C.x - C.half; x += STEP) {
+      const e = edge(x);
+      if (!e) continue;
+      const z0 = e[0] + 0.1,
+        z1 = x > p0 - STEP / 2 && x < p1 + STEP / 2 ? end : e[1] - 0.1,
+        w = S.wall(x, (z0 + z1) / 2, STEP / 2, (z1 - z0) / 2);
+      w.of = FLAMINGOS;
+    }
   }
-  wheel.add(card(circlePts(0.34, 880), 0.16, paper('#e9739a'), whiteEdge));
-  // (the gondolas hang straight down whichever way the wheel stands: they are moved, not turned)
-  const cups = live(wx, HUB, wz - 0.2);
-  GONDOLAS.forEach(c => {
-    const g = new THREE.Group();
-    g.add(
-      card(
-        Array.from({ length: 13 }, (_, i) => {
-          const a = Math.PI + (i / 12) * Math.PI;
-          return [Math.cos(a) * 0.5, Math.sin(a) * 0.46];
-        }),
-        0.26,
-        paper(c),
-        whiteEdge
-      )
-    );
-    cups.add(g);
-  });
-  const legsWhite = fair.twin(legs),
-    wheelWhite = fair.twin(wheel),
-    cupsWhite = fair.twin(cups);
-  root.add(legs, legsWhite, wheel, wheelWhite, cups, cupsWhite);
-  let turn = 0,
-    push = 0;
-  const spin = () => {
-    push = Math.min(2.4, push + 1.2);
-    sfx.ratchet();
-  };
-  for (const g of [wheel, wheelWhite, cups, cupsWhite]) S.tap(g, spin, g === wheel ? 'reuzenrad' : undefined);
 
-  /* ---------------- the maypole ---------------- */
-  const pole = new THREE.Group(),
-    TOP = 3.3;
-  pole.add(
-    card(
-      [
-        [-0.08, 0],
-        [0.08, 0],
-        [0.08, TOP],
-        [-0.08, TOP]
-      ],
-      0.12,
-      paper('#fbf5ea'),
-      whiteEdge
-    )
+  /* ---------------- the flamingos: one with her legs, one with her neck ---------------- */
+  const birds = [
+      flamingo(S, -25.0, 8.0, FLAMINGOS[0], 'legs'),
+      flamingo(S, -18.6, 8.2, FLAMINGOS[1], 'neck')
+    ],
+    ring = live(0, 0.03, 0);
+  birds[0].pair(birds[1]);
+  birds[1].pair(birds[0]);
+  birds[1].f.face = -1;
+  for (const r of [0.82, 0.55]) {
+    const m = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.07, 28).rotateX(-Math.PI / 2), paper('#f4fbfa'));
+    m.userData.walkIn = true;
+    ring.add(m);
+  }
+  ring.visible = false;
+  root.add(ring);
+  let wave = -1;
+  birds[0].drops = birds[1].drops = ['#cfeaf0', '#ffffff', WATER];
+  birds[0].splash = birds[1].splash = (x, z) => {
+    const [ox, oz] = S.at([0, 0]);
+    ring.position.set(x - ox, 0.035, z - oz);
+    wave = 0;
+  };
+
+  /* ---------------- the maypole with the children round it: they come with the colours, before that there is a white pole ---------------- */
+  const may = live();
+  root.add(may);
+  const dance = children(
+    Object.create(S, { root: { value: may } }),
+    mx,
+    mz - 0.9,
+    1.35,
+    0.012
   );
-  const knob = card(circlePts(0.26, 881), 0.2, paper('#e9739a'), whiteEdge);
-  knob.position.y = TOP + 0.1;
-  pole.add(knob);
-  pole.position.set(mx, 0, mz - 0.9);
-  // its ribbons, hanging out in a ring
-  const skirt = live(mx, 0, mz - 0.9);
-  ['#b79af0', '#7fd3bd', '#f2cb5c', '#e9739a', '#8fc3f0', '#f2a35e'].forEach((c, i) => {
-    const r = card(
-      [
-        [0.04, TOP],
-        [0.13, TOP],
-        [0.72, 1.7],
-        [1.12, 0.95],
-        [0.98, 0.95],
-        [0.6, 1.7]
-      ],
-      0.03,
-      paper(c),
-      whiteEdge
-    );
-    r.rotation.y = (i * Math.PI) / 3;
-    skirt.add(r);
-  });
-  skirt.userData.walkIn = true;
-  const poleWhite = fair.twin(pole),
-    skirtWhite = fair.twin(skirt);
-  skirtWhite.userData.walkIn = true;
-  root.add(pole, poleWhite, skirt, skirtWhite);
-  let whirl = 0,
-    round = 0;
-  const swirl = () => {
-    whirl = Math.min(3, whirl + 2);
-    sfx.chime();
-  };
-  for (const g of [pole, poleWhite, skirt, skirtWhite]) S.tap(g, swirl, g === pole ? 'meiboomkermis' : undefined);
+  root.add(fair.twin(dance.pole));
 
-  /* ---------------- who lives here ---------------- */
-  const PETS = [
-    ['kermisflamingo0', ANIMALS2.flamingo, -24.6, 8.4, 'flamingo', 1],
-    ['kermisflamingo1', ANIMALS2.flamingo, -18.4, 8.2, 'flamingo', -1],
-    ['kermisalpaca0', CARDS3.alpaca, -17.6, 22.2, 'hum', 1],
-    ['kermisalpaca1', CARDS3.alpaca, -16.6, 13.2, 'hum', -1]
-  ].map(([name, spec, x, z, sound, face]) => {
-    const f = S.figure(name, spec);
-    [f.x, f.z] = S.at([x, z]);
-    f.face = face;
-    f.onTap = () => {
-      f.hopV = 2;
-      sfx[sound]?.(0.8);
-    };
-    return { f, spec, white: fair.blank(spec), is: null };
-  });
+  /* ---------------- two alpacas: one tries on hairdos, one blows bubble gum ---------------- */
+  const wool = [
+    alpaca(
+      S,
+      [
+        [-17.6, 22.6],
+        [-19.4, 23.2]
+      ],
+      'kermisalpaca0',
+      hairdos(S)
+    ),
+    alpaca(
+      S,
+      [
+        [-16.6, 12.6],
+        [-17.8, 12.0]
+      ],
+      'kermisalpaca1',
+      bubbleGum(S)
+    )
+  ];
+  wool[1].f.face = -1;
+  const PETS = [...birds.map(b => [b.f, ANIMALS2.flamingo]), ...wool.map(a => [a.f, CARDS3.alpaca])].map(([f, spec]) => ({
+    f,
+    spec,
+    white: fair.blank(spec),
+    is: null
+  }));
 
   /* ---------------- the ribbon: from the fairy over the bridge, round the maypole, past the pond, to the bow of the last parcel ---------------- */
   const line = new THREE.CatmullRomCurve3(
@@ -293,7 +243,8 @@ export function garden(S, fair) {
     tug = 0,
     t = 0;
   return {
-    step({ dt }) {
+    step(e) {
+      const { dt } = e;
       t += dt;
       const white = fair.white(),
         at = fair.at(),
@@ -304,20 +255,19 @@ export function garden(S, fair) {
       if (down !== null && down > 0.05 && want === 0 && down - (down - want) * Math.min(1, dt * 2.2) <= 0.05 && here) sfx.thud();
       down = down === null ? want : down + (want - down) * Math.min(1, dt * 2.2);
       bridge.rotation.z = down;
-      // the wheel: still while the fair is white, a tap gives it a shove then too
-      push = Math.max(0, push - dt * 0.6);
-      turn += dt * ((white ? 0 : 0.3) + push * 0.7);
-      wheel.rotation.z = wheelWhite.rotation.z = turn;
-      for (const g of [cups, cupsWhite])
-        g.children.forEach((c, i) => {
-          const a = turn + (i * Math.PI) / 4;
-          c.position.set(Math.cos(a) * R, Math.sin(a) * R, 0);
-          c.rotation.z = Math.sin(t * 1.6 + i) * 0.05 * (1 + push);
-        });
-      // the maypole
-      whirl = Math.max(0, whirl - dt * 0.8);
-      round += dt * ((white ? 0 : 0.25) + whirl);
-      skirt.rotation.y = skirtWhite.rotation.y = round;
+      wheel.step(e);
+      may.visible = !white;
+      for (const f of dance.kids) f.g.visible = !white;
+      if (!white && here) {
+        dance.step(e);
+        for (const q of [...birds, ...wool]) q.step(e);
+      }
+      if (wave >= 0) {
+        wave += dt;
+        ring.scale.setScalar(0.4 + wave * 1.3);
+        if (wave > 1.1) wave = -1;
+      }
+      ring.visible = wave >= 0;
       for (const p of PETS)
         if (p.is !== white) {
           p.is = white;
@@ -360,7 +310,13 @@ export function garden(S, fair) {
       });
       ball.visible = out && here && fair.ribbon() > 0.02 && !S.playing();
     },
-    toys: { lintje: { state: () => ({ ribbon: +fair.ribbon().toFixed(2), bridge: +(down ?? 0).toFixed(2), turn: +turn.toFixed(1) }), spin } },
-    spots: { reuzenrad: [wx, HUB, wz] }
+    toys: {
+      lintje: { state: () => ({ ribbon: +fair.ribbon().toFixed(2), bridge: +(down ?? 0).toFixed(2) }) },
+      kermisrad: { state: wheel.state, ride: wheel.ride, shove: wheel.shove },
+      kermismeiboom: { state: dance.state },
+      kermisflamingos: { state: () => birds.map(b => b.state()) },
+      kermisalpacas: { state: () => wool.map(a => a.state()) }
+    },
+    spots: { reuzenrad: [SPOTS.wheel[0], 3.5, SPOTS.wheel[1]] }
   };
 }

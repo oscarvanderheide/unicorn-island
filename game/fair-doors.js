@@ -1,11 +1,14 @@
 // The doors of the fair (docs/islands/regenboog-fair-plan.md, step 5): the wall from shore to shore, the enormous doors, the bell on
 // its post, the eyes, the tiny door. The stops in the wall are in set-regenboog.js; here is only what is drawn, and the two
-// cameras south of the wall. ROUGH: flat planks and stones; through the tiny door she only ducks and gets stuck for a moment.
+// cameras south of the wall. Through the tiny door goes her head, and then she is stuck: only her skirt
+// and her kicking legs stick out, until the parrot gives her a peck.
 //   fair.parts.bell = { ring(), enter() }   for the parrot (fair-jungle.js), who sits on the bell and later beside the little door
-import { THREE, card, slab, paper, whiteEdge, lazyTex, paperBump } from './kit.js';
+import { THREE, card, slab, paper, whiteEdge, lazyTex, paperBump, PAPER } from './kit.js';
 import { piece, ink, line, E, S as SM, C, P } from './cut.js';
 import { LINES, SPOTS } from './fair.js';
 import { picture } from './fair-jungle.js';
+import { stuckIn } from './fair-jungle-cast.js';
+import { cutout } from './cut.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   ease = t => ((t = clamp(t, 0, 1)), t * t * (3 - 2 * t));
@@ -449,37 +452,142 @@ export function doors(S, fair) {
   for (const g of [post, bell, rope]) S.tap(g, ring);
   S.tap(rope, ring, 'kermisbel');
 
-  /* through the little door: she ducks, is stuck for a moment, and pops through */
+  /* through the little door: she bends down, her head goes in, and there she is stuck. She pulls and kicks, has a rest, kicks again; the
+     parrot hops up to her and gives her one good peck: plop. On the other side she sits on the ground and shakes her head */
   let through = -1;
+  const T1 = {
+    bend: 0.6,
+    head: 1.0,
+    shove: 1.6,
+    kick: 2.2,
+    rest: 3.0,
+    again: 3.6,
+    peck: 4.7,
+    plop: 4.92,
+    out: 5.4,
+    up: 7.2,
+    end: 7.7
+  };
+  const behind = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.62, 0.97),
+      new THREE.MeshStandardMaterial({
+        alphaTest: 0.5,
+        side: THREE.DoubleSide,
+        roughness: 0.92,
+        bumpMap: paperBump,
+        bumpScale: 0.6
+      })
+    ),
+    stuckAt = group(T.x, 0, W.z + 0.7);
+  behind.position.y = 0.485;
+  behind.castShadow = true;
+  stuckAt.add(behind);
+  stuckAt.visible = false;
+  stuckAt.userData.walkIn = behind.userData.walkIn = true;
+  let looks = [];
+  // (drawn as she sets off, in what she is wearing now)
+  const drawStuck = () => {
+    for (const q of looks) q.dispose();
+    const D2 = stuckIn(girl.kid, girl.wear);
+    looks = [0, 1, 2, 3].map(f => {
+      const q = new THREE.CanvasTexture(cutout(D2.w, D2.h, g => D2.draw(g, f), PAPER, 2, 3));
+      q.colorSpace = THREE.SRGBColorSpace;
+      return q;
+    });
+    behind.material.map = looks[0];
+    behind.material.needsUpdate = true;
+  };
+  const freed = () => {
+    through = -1;
+    girl.sink = girl.lean = 0;
+    girl.walking = false;
+    girl.g.visible = true;
+    girl.poseName = null;
+    stuckAt.visible = false;
+    fair.parts.parrot?.mood(0);
+  };
+  const [inX, inZ] = S.at([T.x - 0.2, 28.8]),
+    // (low before the little door, until she is through)
+    CLOSE = { ax: inX, az: inZ, fx: 0, fz: 0, dist: 4.7, rise: -0.03, riseTall: 0, ly: 0.62, fy: 0, fov: 30 };
   const squeeze = {
+    cinema: true,
+    shot: undefined,
+    rate: 2.4,
     step(dt) {
+      squeeze.shot = through < T1.out ? CLOSE : undefined;
       const was = through,
         at = s => was < s && through >= s,
-        [x, z] = S.at([T.x, 0]);
+        [x, z] = S.at([T.x, 0]),
+        bird = fair.parts.parrot;
       through += dt;
-      const k =
-        through < 0.8
-          ? 28.15 - 1.0 * ease(through / 0.8)
-          : through < 1.7
-            ? 27.15
-            : 27.15 - 2.0 * ease((through - 1.7) / 0.7);
+      const t = through;
       girl.x += (x - girl.x) * Math.min(1, dt * 8);
-      girl.z = z + k;
-      girl.view = 'back';
-      girl.walking = through < 0.8;
-      girl.sink = 0.42 * ease(through / 0.5) * (1 - ease((through - 2.1) / 0.3));
-      girl.lean = through > 0.8 && through < 1.7 ? Math.sin(through * 22) * 0.12 : 0;
-      if (at(0.85)) sfx.squeeze();
-      if (at(1.7)) sfx.pop();
-      if (through > 2.5) {
-        girl.sink = girl.lean = 0;
-        girl.walking = false;
-        through = -1;
+      girl.walking = t < T1.bend;
+      // (the wall stays up until there is nothing of her left on this side)
+      if (t < T1.out) {
+        girl.z = z + 28.15 - 0.45 * ease(t / T1.bend);
+        girl.view = 'back';
+        girl.sink = 0.38 * ease((t - T1.bend) / 0.3);
+      }
+      if (at(T1.head)) {
+        girl.g.visible = false;
+        stuckAt.visible = true;
+        sfx.thud();
+      }
+      if (at(T1.shove)) sfx.thud();
+      if (at(T1.kick)) sfx.squeeze();
+      if (at(T1.rest)) bird?.mood(1);
+      if (at(T1.again)) sfx.squeeze();
+      if (at(T1.peck - 0.5)) {
+        bird?.mood(2);
+        sfx.giggle();
+      }
+      if (at(T1.peck)) {
+        bird?.mood(0);
+        bird?.push();
+      }
+      if (at(T1.plop)) {
+        sfx.pop();
+        sfx.boing();
+      }
+      if (stuckAt.visible) {
+        const kicks = (t > T1.kick && t < T1.rest) || (t > T1.again && t < T1.peck - 0.2),
+          gone = ease((t - T1.plop) / 0.28),
+          tick = Math.floor(t / 0.11),
+          f = t >= T1.plop ? 3 : kicks ? 1 + (tick % 2) : 0;
+        if (behind.material.map !== looks[f]) behind.material.map = looks[f];
+        // (two shoves in, then not an inch further)
+        stuckAt.position.z =
+          W.z + 0.72 - 0.1 * ease((t - T1.head) / 0.2) - 0.1 * ease((t - T1.shove) / 0.2) - 0.7 * gone;
+        stuckAt.position.y = 0.1 * gone;
+        stuckAt.rotation.z = kicks ? (tick % 2 ? 0.09 : -0.09) : 0;
+        stuckAt.scale.setScalar(1.36 - 0.6 * gone);
+        if (gone >= 1) stuckAt.visible = false;
+      }
+      if (at(T1.out)) {
+        girl.g.visible = true;
+        girl.sink = 0;
+        girl.view = 'side';
+        girl.poseName = 'sit';
+        girl.setFrame(0, 'side');
+      }
+      if (t >= T1.out) {
+        girl.z = z + 26.1 - 0.95 * ease((t - T1.out) / 0.45);
+        // (sitting, she looks one way and the other: where is she?)
+        girl.face = t < T1.out + 0.75 ? 1 : -1;
+        if (at(T1.up)) {
+          girl.poseName = null;
+          girl.hopV = 1.8;
+        }
+      }
+      if (t > T1.end) {
+        freed();
         S.stopPlay();
       }
     }
   };
   const go = () => {
+    drawStuck();
     through = 0;
     S.play(squeeze);
   };
@@ -528,8 +636,7 @@ export function doors(S, fair) {
       // (a film that was broken off, a jump in the story book)
       if (film >= 0 && S.playing() !== toy) film = -1;
       if (through >= 0 && S.playing() !== squeeze) {
-        through = -1;
-        girl.sink = 0;
+        freed();
       }
       if (film < 0) pull = 0;
       // the parrot on the bell pecks at it: it tinkles, and the rope swings
@@ -584,9 +691,10 @@ export function doors(S, fair) {
       // the little lit door is the only light in the picture
       const lit = tinyOpen * (1 - wide);
       beam.material.opacity = 0.6 * lit;
-      halo.material.opacity = (through > 0.3 ? 0.18 : 0.55) * lit;
+      halo.material.opacity = (through > T1.head - 0.2 ? 0.07 : 0.55) * lit;
       beam.visible = halo.visible = lit > 0.02;
-      gloom += ((first && open && through < 1.7 ? 0.8 : 0) - gloom) * Math.min(1, dt * 2);
+      gloom +=
+        ((first && open && through < T1.out ? (through > T1.bend ? 0.5 : 0.8) : 0) - gloom) * Math.min(1, dt * 2);
       if (here && gloom > 0.01) S.gloom(gloom);
 
       // down out of the picture while she is north of it, and the jungle's plants with it
@@ -614,9 +722,9 @@ export function doors(S, fair) {
         zone: [-8, 27.0, 2, 30.9],
         pad: 0,
         when: before,
-        ax: -3.2,
+        ax: -3.5,
         az: 29.5,
-        fx: 0.3,
+        fx: 0.2,
         fz: 0.2,
         lag: 0.7,
         dist: 6.3,

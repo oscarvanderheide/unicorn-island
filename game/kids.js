@@ -469,6 +469,9 @@ function rig(o, view, pose, f) {
   // ('duik': lying along under water, both arms ahead as in 'up')
   const diving = pose === 'duik';
   if (diving) pose = 'up';
+  // ('zoef0' and 'zoef1': racing down with both arms up, her hair flying behind her; two drawings, for the flutter)
+  const racing = pose === 'zoef0' ? 0.55 : pose === 'zoef1' ? 0.8 : 0;
+  if (racing) pose = 'up';
   const s =
       f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
     sh = o.neck + 12,
@@ -844,6 +847,12 @@ function rig(o, view, pose, f) {
     if (pose === 'up') {
       r.handN = [cx + 13 + A * 0.9, sh - A * 0.7];
       r.handF = [cx + 4 + A * 0.9, sh - A * 0.6];
+    }
+    if (racing) {
+      // (stretched, one each way: they have to show beside a big head of hair)
+      r.hairUp = racing;
+      r.handN = [cx + 13 + A * 1.3, sh - A * 0.95];
+      r.handF = [cx - 12 - A * 1.45, sh - A * 0.8];
     }
     if (pose === 'swim') {
       // the crawl: her card lies along the water (paper.js leans it), so 'up' is ahead and +x is down in the water
