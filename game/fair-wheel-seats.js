@@ -20,10 +20,45 @@ const BATH = {
     rim: 58,
     draw(g) {
       piece(g, '#d9b04c', U(E(48, 138, 13, 9), E(152, 138, 13, 9)), 0.5);
-      piece(g, '#ffffff', Soft([[14, 62], [186, 62], [176, 118], [150, 134], [50, 134], [24, 118]]), 1);
-      piece(g, '#cfe9f2', U(...[[30, 58, 17], [56, 50, 20], [84, 58, 17], [112, 50, 20], [142, 56, 19], [168, 60, 15]].map(([x, y, r]) => E(x, y, r, r))), 0.8);
+      piece(
+        g,
+        '#ffffff',
+        Soft([
+          [14, 62],
+          [186, 62],
+          [176, 118],
+          [150, 134],
+          [50, 134],
+          [24, 118]
+        ]),
+        1
+      );
+      piece(
+        g,
+        '#cfe9f2',
+        U(
+          ...[
+            [30, 58, 17],
+            [56, 50, 20],
+            [84, 58, 17],
+            [112, 50, 20],
+            [142, 56, 19],
+            [168, 60, 15]
+          ].map(([x, y, r]) => E(x, y, r, r))
+        ),
+        0.8
+      );
       piece(g, '#f7c948', U(E(152, 38, 15, 12), E(163, 26, 9, 9)), 0.6);
-      piece(g, '#ee8a3c', Poly([[170, 24], [181, 28], [170, 31]]), 0.3);
+      piece(
+        g,
+        '#ee8a3c',
+        Poly([
+          [170, 24],
+          [181, 28],
+          [170, 31]
+        ]),
+        0.3
+      );
       ink(g, '#3a3036', E(165, 24, 2, 2));
     }
   },
@@ -35,9 +70,31 @@ const BATH = {
     draw(g) {
       piece(g, '#8fd0c4', C(172, 86, 222, 44, 13, 8), 0.6);
       piece(g, '#8fd0c4', U(C(48, 66, 18, 76, 8), C(18, 76, 42, 112, 8)), 0.6);
-      piece(g, '#a7dfd3', Soft([[38, 58], [184, 58], [188, 104], [152, 140], [72, 140], [34, 104]]), 1);
+      piece(
+        g,
+        '#a7dfd3',
+        Soft([
+          [38, 58],
+          [184, 58],
+          [188, 104],
+          [152, 140],
+          [72, 140],
+          [34, 104]
+        ]),
+        1
+      );
       for (const x of [70, 111, 152]) piece(g, '#fff3df', E(x, 98, 12, 12), 0.4);
-      piece(g, '#fff3df', Soft([[30, 52], [192, 52], [192, 68], [30, 68]]), 0.5);
+      piece(
+        g,
+        '#fff3df',
+        Soft([
+          [30, 52],
+          [192, 52],
+          [192, 68],
+          [30, 68]
+        ]),
+        0.5
+      );
     }
   },
   NEST = {
@@ -46,9 +103,32 @@ const BATH = {
     wide: 1.4,
     rim: 40,
     draw(g) {
-      piece(g, '#a77b4f', Soft([[8, 40], [40, 32], [100, 38], [160, 32], [192, 40], [172, 104], [122, 122], [70, 120], [26, 100]]), 1);
-      for (let i = 0; i < 16; i++) line(g, i % 2 ? '#d3a873' : '#8a6340', 5, [[14 + i * 8, 48 + (i % 5) * 9], [60 + i * 7, 60 + (i % 4) * 14]]);
-      for (const [x, y, a] of [[34, 40, -0.4], [168, 42, 0.5]]) piece(g, '#8fbf6a', E(x, y, 15, 7, a), 0.5);
+      piece(
+        g,
+        '#a77b4f',
+        Soft([
+          [8, 40],
+          [40, 32],
+          [100, 38],
+          [160, 32],
+          [192, 40],
+          [172, 104],
+          [122, 122],
+          [70, 120],
+          [26, 100]
+        ]),
+        1
+      );
+      for (let i = 0; i < 16; i++)
+        line(g, i % 2 ? '#d3a873' : '#8a6340', 5, [
+          [14 + i * 8, 48 + (i % 5) * 9],
+          [60 + i * 7, 60 + (i % 4) * 14]
+        ]);
+      for (const [x, y, a] of [
+        [34, 40, -0.4],
+        [168, 42, 0.5]
+      ])
+        piece(g, '#8fbf6a', E(x, y, 15, 7, a), 0.5);
     }
   },
   CLOUD = {
@@ -58,10 +138,19 @@ const BATH = {
     rim: 62,
     draw(g) {
       piece(g, '#cfdcec', U(E(40, 88, 32, 28), E(172, 90, 36, 28), E(108, 102, 84, 22)), 0.6);
-      piece(g, '#f4f7fc', U(E(46, 80, 30, 24), E(84, 72, 32, 30), E(128, 74, 34, 32), E(168, 82, 30, 24), E(108, 92, 76, 20)), 1);
+      piece(
+        g,
+        '#f4f7fc',
+        U(E(46, 80, 30, 24), E(84, 72, 32, 30), E(128, 74, 34, 32), E(168, 82, 30, 24), E(108, 92, 76, 20)),
+        1
+      );
       ink(g, '#5a6478', E(94, 82, 3.4, 4.6));
       ink(g, '#5a6478', E(126, 82, 3.4, 4.6));
-      line(g, '#5a6478', 3, [[102, 92], [110, 96], [118, 92]]);
+      line(g, '#5a6478', 3, [
+        [102, 92],
+        [110, 96],
+        [118, 92]
+      ]);
       ink(g, '#f6b8cd', E(84, 92, 7, 4.5));
       ink(g, '#f6b8cd', E(136, 92, 7, 4.5));
     }
@@ -72,13 +161,36 @@ const BATH = {
     wide: 1.4,
     rim: 74,
     draw(g) {
-      [['#e8505b', 30], ['#3f8fd8', 58], ['#ffc531', 154], ['#e8505b', 182]].forEach(([c, x], i) => {
+      [
+        ['#e8505b', 30],
+        ['#3f8fd8', 58],
+        ['#ffc531', 154],
+        ['#e8505b', 182]
+      ].forEach(([c, x], i) => {
         piece(g, c, U(E(x, 48 - (i % 2) * 9, 17, 20)), 0.6);
         ink(g, '#ffffff', E(x - 6, 41 - (i % 2) * 9, 3.5, 6, 0.4));
       });
-      piece(g, '#e5b36a', Soft([[18, 66], [192, 66], [176, 146], [34, 146]]), 1);
-      for (let i = 0; i < 3; i++) line(g, '#c08d48', 5, [[28, 84 + i * 20], [182, 84 + i * 20]]);
-      for (let i = 0; i < 5; i++) line(g, '#c08d48', 4, [[50 + i * 28, 72], [54 + i * 26, 142]]);
+      piece(
+        g,
+        '#e5b36a',
+        Soft([
+          [18, 66],
+          [192, 66],
+          [176, 146],
+          [34, 146]
+        ]),
+        1
+      );
+      for (let i = 0; i < 3; i++)
+        line(g, '#c08d48', 5, [
+          [28, 84 + i * 20],
+          [182, 84 + i * 20]
+        ]);
+      for (let i = 0; i < 5; i++)
+        line(g, '#c08d48', 4, [
+          [50 + i * 28, 72],
+          [54 + i * 26, 142]
+        ]);
     }
   },
   SHELL = {
@@ -87,8 +199,29 @@ const BATH = {
     wide: 1.45,
     rim: 30,
     draw(g) {
-      piece(g, '#f4a9bd', Soft([[12, 34], [40, 24], [70, 38], [105, 24], [140, 38], [170, 24], [198, 34], [172, 86], [130, 110], [80, 110], [38, 86]]), 1);
-      for (const x of [36, 70, 105, 140, 174]) line(g, '#dd7f9b', 4, [[x, 40], [105 + (x - 105) * 0.35, 102]]);
+      piece(
+        g,
+        '#f4a9bd',
+        Soft([
+          [12, 34],
+          [40, 24],
+          [70, 38],
+          [105, 24],
+          [140, 38],
+          [170, 24],
+          [198, 34],
+          [172, 86],
+          [130, 110],
+          [80, 110],
+          [38, 86]
+        ]),
+        1
+      );
+      for (const x of [36, 70, 105, 140, 174])
+        line(g, '#dd7f9b', 4, [
+          [x, 40],
+          [105 + (x - 105) * 0.35, 102]
+        ]);
     }
   },
   // (its other half, seen from outside: it stands up behind the rider, and comes down before her)
@@ -97,8 +230,36 @@ const BATH = {
     h: 130,
     wide: 1.45,
     draw(g) {
-      piece(g, '#f9c3d1', Soft([[14, 122], [10, 84], [34, 40], [70, 22], [105, 14], [140, 22], [176, 40], [200, 84], [196, 122], [150, 128], [105, 130], [60, 128]]), 1);
-      for (const [x, y] of [[26, 66], [62, 34], [105, 24], [148, 34], [184, 66]]) line(g, '#ea94ac', 4, [[x, y], [105 + (x - 105) * 0.4, 118]]);
+      piece(
+        g,
+        '#f9c3d1',
+        Soft([
+          [14, 122],
+          [10, 84],
+          [34, 40],
+          [70, 22],
+          [105, 14],
+          [140, 22],
+          [176, 40],
+          [200, 84],
+          [196, 122],
+          [150, 128],
+          [105, 130],
+          [60, 128]
+        ]),
+        1
+      );
+      for (const [x, y] of [
+        [26, 66],
+        [62, 34],
+        [105, 24],
+        [148, 34],
+        [184, 66]
+      ])
+        line(g, '#ea94ac', 4, [
+          [x, y],
+          [105 + (x - 105) * 0.4, 118]
+        ]);
     }
   },
   ROCKET = {
@@ -107,10 +268,53 @@ const BATH = {
     wide: 1.7,
     rim: 40,
     draw(g) {
-      piece(g, '#e2525c', Poly([[34, 42], [10, 18], [70, 42], [70, 98], [10, 124], [34, 98]]), 0.6);
-      piece(g, '#8b8f9c', Soft([[18, 54], [36, 50], [36, 92], [18, 88]]), 0.5);
-      piece(g, '#eef3fa', Soft([[32, 36], [170, 36], [234, 70], [170, 104], [32, 104]]), 1);
-      piece(g, '#e2525c', Soft([[182, 42], [236, 70], [182, 99], [174, 70]]), 0.4);
+      piece(
+        g,
+        '#e2525c',
+        Poly([
+          [34, 42],
+          [10, 18],
+          [70, 42],
+          [70, 98],
+          [10, 124],
+          [34, 98]
+        ]),
+        0.6
+      );
+      piece(
+        g,
+        '#8b8f9c',
+        Soft([
+          [18, 54],
+          [36, 50],
+          [36, 92],
+          [18, 88]
+        ]),
+        0.5
+      );
+      piece(
+        g,
+        '#eef3fa',
+        Soft([
+          [32, 36],
+          [170, 36],
+          [234, 70],
+          [170, 104],
+          [32, 104]
+        ]),
+        1
+      );
+      piece(
+        g,
+        '#e2525c',
+        Soft([
+          [182, 42],
+          [236, 70],
+          [182, 99],
+          [174, 70]
+        ]),
+        0.4
+      );
       for (const x of [74, 128]) {
         piece(g, '#f3c65c', E(x, 72, 18, 18), 0.4);
         piece(g, '#7fc3e4', E(x, 72, 12, 12), 0.3);
@@ -123,10 +327,44 @@ const BATH = {
     wide: 1.35,
     rim: 32,
     draw(g) {
-      piece(g, '#4f8fd0', Soft([[24, 34], [176, 34], [172, 118], [28, 118]]), 1);
-      for (let i = 0; i < 6; i++) line(g, '#fff3df', 5, [[28 + i * 24, i % 2 ? 48 : 108], [52 + i * 24, i % 2 ? 108 : 48]]);
-      piece(g, '#f7dc8c', Soft([[14, 26], [186, 26], [186, 44], [14, 44]]), 0.5);
-      piece(g, '#f7dc8c', Soft([[18, 108], [182, 108], [182, 124], [18, 124]]), 0.5);
+      piece(
+        g,
+        '#4f8fd0',
+        Soft([
+          [24, 34],
+          [176, 34],
+          [172, 118],
+          [28, 118]
+        ]),
+        1
+      );
+      for (let i = 0; i < 6; i++)
+        line(g, '#fff3df', 5, [
+          [28 + i * 24, i % 2 ? 48 : 108],
+          [52 + i * 24, i % 2 ? 108 : 48]
+        ]);
+      piece(
+        g,
+        '#f7dc8c',
+        Soft([
+          [14, 26],
+          [186, 26],
+          [186, 44],
+          [14, 44]
+        ]),
+        0.5
+      );
+      piece(
+        g,
+        '#f7dc8c',
+        Soft([
+          [18, 108],
+          [182, 108],
+          [182, 124],
+          [18, 124]
+        ]),
+        0.5
+      );
     }
   },
   CHICK = {
@@ -135,8 +373,34 @@ const BATH = {
     wide: 0.46,
     draw(g, f = 0) {
       piece(g, '#f3c65c', U(E(38, 48, 26, 22), E(62, 28, 17, 16)), 1);
-      piece(g, '#ee8a3c', Poly([[76, 24], [89, 29], [76, 34]]), 0.3);
-      piece(g, '#e0a93c', f ? Soft([[30, 44], [44, 42], [36, 14], [18, 8]]) : Soft([[24, 44], [44, 42], [42, 58], [16, 60]]), 0.5);
+      piece(
+        g,
+        '#ee8a3c',
+        Poly([
+          [76, 24],
+          [89, 29],
+          [76, 34]
+        ]),
+        0.3
+      );
+      piece(
+        g,
+        '#e0a93c',
+        f
+          ? Soft([
+              [30, 44],
+              [44, 42],
+              [36, 14],
+              [18, 8]
+            ])
+          : Soft([
+              [24, 44],
+              [44, 42],
+              [42, 58],
+              [16, 60]
+            ]),
+        0.5
+      );
       ink(g, '#3a3036', E(66, 25, 2.8, 2.8));
     }
   },
@@ -146,8 +410,30 @@ const BATH = {
     wide: 0.42,
     draw(g, f = 0) {
       const c = PAINT[f][0];
-      piece(g, c, Poly([[34, 80], [46, 80], [52, 96], [28, 96]]), 0.4);
-      piece(g, c, Soft([[40, 6], [68, 26], [66, 58], [40, 84], [14, 58], [12, 26]]), 1);
+      piece(
+        g,
+        c,
+        Poly([
+          [34, 80],
+          [46, 80],
+          [52, 96],
+          [28, 96]
+        ]),
+        0.4
+      );
+      piece(
+        g,
+        c,
+        Soft([
+          [40, 6],
+          [68, 26],
+          [66, 58],
+          [40, 84],
+          [14, 58],
+          [12, 26]
+        ]),
+        1
+      );
       ink(g, '#ffffff', E(28, 30, 5, 9, 0.4));
     }
   };
@@ -199,7 +485,18 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
 
   /* ---------------- bits that fly: foam, drops, fire ---------------- */
   const round = new THREE.CircleGeometry(1, 12),
-    drop = new THREE.ShapeGeometry(new THREE.Shape([[0, 1.5], [0.62, 0.1], [0.45, -0.7], [0, -1], [-0.45, -0.7], [-0.62, 0.1]].map(p => new THREE.Vector2(...p)))),
+    drop = new THREE.ShapeGeometry(
+      new THREE.Shape(
+        [
+          [0, 1.5],
+          [0.62, 0.1],
+          [0.45, -0.7],
+          [0, -1],
+          [-0.45, -0.7],
+          [-0.62, 0.1]
+        ].map(p => new THREE.Vector2(...p))
+      )
+    ),
     bits = row(90, () => {
       const m = new THREE.Mesh(round, paper('#ffffff'));
       m.visible = false;
@@ -249,7 +546,14 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
       g.add(slab(pts, 0, 0.004, paper('#ffffff')));
       for (let i = 0; i < 6; i++) {
         const a = i * 1.05 + k;
-        g.add(slab(circlePts(0.08 + (i % 3) * 0.035, i, 12).map(([x, z]) => [x + Math.cos(a) * 1.06, z + Math.sin(a) * 0.9]), 0, 0.004, paper('#ffffff')));
+        g.add(
+          slab(
+            circlePts(0.08 + (i % 3) * 0.035, i, 12).map(([x, z]) => [x + Math.cos(a) * 1.06, z + Math.sin(a) * 0.9]),
+            0,
+            0.004,
+            paper('#ffffff')
+          )
+        );
       }
       return g;
     }),
@@ -273,7 +577,8 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
       if (o.isMesh) o.material = paper(PAINT[c][0]);
     });
   };
-  const free = (x, z, r) => inPoly(water, x, z) && edgeDist(water, x, z) > r && !(Math.abs(x + 19.4) < 0.9 + r * 0.6 && z > 7.2);
+  const free = (x, z, r) =>
+    inPoly(water, x, z) && edgeDist(water, x, z) > r && !(Math.abs(x + 19.4) < 0.9 + r * 0.6 && z > 7.2);
   /** a balloon from [x, y, z] (the world) to a spot on the water ([x, z] in the set's measure; none: anywhere) */
   const toss = (from, to = null) => {
     const b = balloons.find(q => q.t < 0);
@@ -313,7 +618,19 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
     sfx.pop();
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * TAU;
-      fly(x + ox, 0.15, z + oz, Math.cos(a) * 1.3, 2 + Math.random() * 1.3, Math.sin(a) * 0.8, 0.075, PAINT[b.c][0], 0.9, 6, drop);
+      fly(
+        x + ox,
+        0.15,
+        z + oz,
+        Math.cos(a) * 1.3,
+        2 + Math.random() * 1.3,
+        Math.sin(a) * 0.8,
+        0.075,
+        PAINT[b.c][0],
+        0.9,
+        6,
+        drop
+      );
     }
     splash?.();
   };
@@ -359,15 +676,69 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
           p = k < 1 ? at(i) : null,
           R = Math.random;
         if (name === 'bad') {
-          if (p && now && k < 0.8) for (let n = 0; n < 2; n++) fly(p.x + (R() - 0.5) * 1.1, p.y + 0.05, p.z + 0.3 + R() * 0.2, (R() - 0.5) * 0.7, 0.5 + R() * 0.8, 0.1, 0.07 + R() * 0.11, ['#ffffff', '#dcf1f7', '#f9d9e6'][n + (R() < 0.3 ? 1 : 0)], 1.6 + R(), -0.1);
+          if (p && now && k < 0.8)
+            for (let n = 0; n < 2; n++)
+              fly(
+                p.x + (R() - 0.5) * 1.1,
+                p.y + 0.05,
+                p.z + 0.3 + R() * 0.2,
+                (R() - 0.5) * 0.7,
+                0.5 + R() * 0.8,
+                0.1,
+                0.07 + R() * 0.11,
+                ['#ffffff', '#dcf1f7', '#f9d9e6'][n + (R() < 0.3 ? 1 : 0)],
+                1.6 + R(),
+                -0.1
+              );
         } else if (name === 'theepot') {
           const e = Math.min(1, Math.max(0, Math.min(k * 5, (1 - k) * 5)));
           tilt[i] = -0.62 * e;
-          if (p && now && e > 0.8) for (let n = 0; n < 2; n++) fly(p.x + 0.72, p.y - 0.42 - R() * 0.1, p.z + 0.2, 0.9 + R() * 0.25, 0.1, 0.15, 0.075, R() < 0.5 ? '#c98a5c' : '#dba375', 1.6, 6, drop);
+          if (p && now && e > 0.8)
+            for (let n = 0; n < 2; n++)
+              fly(
+                p.x + 0.72,
+                p.y - 0.42 - R() * 0.1,
+                p.z + 0.2,
+                0.9 + R() * 0.25,
+                0.1,
+                0.15,
+                0.075,
+                R() < 0.5 ? '#c98a5c' : '#dba375',
+                1.6,
+                6,
+                drop
+              );
         } else if (name === 'wolk') {
-          if (p && now && k < 0.95) for (let n = 0; n < 2; n++) fly(p.x + (R() - 0.5) * 1.2, p.y - 0.5, p.z + 0.1, 0, -1, 0, 0.065, R() < 0.5 ? '#7fc3e4' : '#a8dbef', 1.5, 5, drop);
+          if (p && now && k < 0.95)
+            for (let n = 0; n < 2; n++)
+              fly(
+                p.x + (R() - 0.5) * 1.2,
+                p.y - 0.5,
+                p.z + 0.1,
+                0,
+                -1,
+                0,
+                0.065,
+                R() < 0.5 ? '#7fc3e4' : '#a8dbef',
+                1.5,
+                5,
+                drop
+              );
         } else if (name === 'raket') {
-          if (p && now) for (let n = 0; n < 2; n++) fly(p.x - 0.75, p.y - 0.28 + (R() - 0.5) * 0.2, p.z + 0.1, -1.6 - R() * 1.6, (R() - 0.5) * 0.7, 0, 0.09 + R() * 0.1, ['#ffcf4a', '#fb8f3c', '#e8505b', '#eee6e0'][Math.floor(R() * 4)], 0.55 + R() * 0.3, -0.3);
+          if (p && now)
+            for (let n = 0; n < 2; n++)
+              fly(
+                p.x - 0.75,
+                p.y - 0.28 + (R() - 0.5) * 0.2,
+                p.z + 0.1,
+                -1.6 - R() * 1.6,
+                (R() - 0.5) * 0.7,
+                0,
+                0.09 + R() * 0.1,
+                ['#ffcf4a', '#fb8f3c', '#e8505b', '#eee6e0'][Math.floor(R() * 4)],
+                0.55 + R() * 0.3,
+                -0.3
+              );
         } else if (name === 'schelp') {
           if (was < 1.25 && s >= 1.25) {
             sfx.pop();
@@ -377,7 +748,8 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
           }
         } else if (name === 'nest') {
           if (was < 1 && s >= 1) sfx.squeak();
-          if (p && now && R() < 0.35) fly(p.x + (R() - 0.5), p.y + 0.5, p.z + 0.3, (R() - 0.5) * 0.5, 0.2, 0, 0.05, '#fbe3a0', 1.4, 0.5);
+          if (p && now && R() < 0.35)
+            fly(p.x + (R() - 0.5), p.y + 0.5, p.z + 0.3, (R() - 0.5) * 0.5, 0.2, 0, 0.05, '#fbe3a0', 1.4, 0.5);
         }
       });
       // the shell: its half goes down behind her and comes over before her; and back
@@ -396,7 +768,11 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
           up = k < 1;
         chicks.forEach((m, f) => {
           m.visible = up ? Math.floor(k * 22) % 2 === f : !f;
-          m.position.set(0.48 + (Math.cos(a) - 1) * 0.62, -0.08 + (up ? Math.sin(a) * 0.35 + Math.sin(k * Math.PI) * 0.75 : 0), Math.sin(a) > 0 || !up ? 0.2 : -0.18);
+          m.position.set(
+            0.48 + (Math.cos(a) - 1) * 0.62,
+            -0.08 + (up ? Math.sin(a) * 0.35 + Math.sin(k * Math.PI) * 0.75 : 0),
+            Math.sin(a) > 0 || !up ? 0.2 : -0.18
+          );
           m.scale.x = up && Math.sin(a) > -0.1 ? -1 : 1;
         });
       }
@@ -420,7 +796,11 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
         if (b.t < 0) continue;
         b.t += dt / b.long;
         const k = Math.min(1, b.t);
-        b.g.position.set(b.from[0] + (b.to[0] - b.from[0]) * k, b.from[1] * (1 - k) + 1.15 * Math.sin(k * Math.PI) * (1 - k * 0.4), b.from[2] + (b.to[1] - b.from[2]) * k);
+        b.g.position.set(
+          b.from[0] + (b.to[0] - b.from[0]) * k,
+          b.from[1] * (1 - k) + 1.15 * Math.sin(k * Math.PI) * (1 - k * 0.4),
+          b.from[2] + (b.to[1] - b.from[2]) * k
+        );
         b.g.rotation.z = Math.sin(b.t * 9) * 0.4;
         if (k >= 1) {
           b.t = -1;
@@ -447,7 +827,11 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
           sfx.blub();
         }
         const grow = Math.min(1, q.t / 0.35),
-          k = q.r * (grow * (2 - grow)) * (1 + Math.sin(q.pulse * Math.PI) * 0.22) * Math.min(1, Math.max(0, (70 - q.t) / 6));
+          k =
+            q.r *
+            (grow * (2 - grow)) *
+            (1 + Math.sin(q.pulse * Math.PI) * 0.22) *
+            Math.min(1, Math.max(0, (70 - q.t) / 6));
         q.g.scale.set(k, 1, k);
         if (q.t > 70) {
           q.t = -1;
@@ -455,6 +839,10 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
         }
       }
     },
-    state: () => ({ blots: blots.filter(q => q.t >= 0).map(q => PAINT[q.c][1]), burst })
+    state: () => ({
+      busy: SEATS.map(([n], i) => (since[i] < LONG[n] ? n : null)).filter(Boolean),
+      blots: blots.filter(q => q.t >= 0).map(q => PAINT[q.c][1]),
+      burst
+    })
   };
 }

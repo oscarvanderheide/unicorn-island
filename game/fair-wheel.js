@@ -115,7 +115,14 @@ export function bigWheel(S, fair, splash, water) {
   const cup = i => {
     const a = turn + (i * TAU) / 8,
       [x, z] = S.at([wx + Math.cos(a) * R, wz - 0.2]);
-    return { x: x + swing(i) * 0.4, y: HUB + Math.sin(a) * R + lift[i] - sag[i], z, a, lean: swing(i) + tilt[i], togo: ((((-Math.PI / 2 - a) % TAU) + TAU) % TAU) };
+    return {
+      x: x + swing(i) * 0.4,
+      y: HUB + Math.sin(a) * R + lift[i] - sag[i],
+      z,
+      a,
+      lean: swing(i) + tilt[i],
+      togo: (((-Math.PI / 2 - a) % TAU) + TAU) % TAU
+    };
   };
   const swing = i => Math.sin(t * 1.6 + i) * 0.05 + out * 0.5;
   const shove = () => {
@@ -133,7 +140,15 @@ export function bigWheel(S, fair, splash, water) {
       race: () => (push = 1.9),
       splash: () => splash?.(++slaps)
     }),
-    crowd = wheelGuests(S, fair, { wx, end: END, cup, taken: i => riders.some(r => r.c === i && !r.done), sag, tilt, hop });
+    crowd = wheelGuests(S, fair, {
+      wx,
+      end: END,
+      cup,
+      taken: i => riders.some(r => r.c === i && !r.done),
+      sag,
+      tilt,
+      hop
+    });
   /** which seat is under the finger, by how near its middle is: -1 for none */
   const under = (px, py) => {
     const c = S.at([wx, wz]),
@@ -163,7 +178,14 @@ export function bigWheel(S, fair, splash, water) {
     const z = S.zus(),
       u = S.uni && !S.uni.away ? S.uni : null,
       near = f => Math.hypot(f.x - girl.x, f.z - girl.z) < 9;
-    riders = [girl, ...(z && z.out && near(z) ? [z] : []), ...(u && near(u) ? [u] : [])].map((f, i) => ({ f, i, c: -1, k: 0, off: 0, shown: false }));
+    riders = [girl, ...(z && z.out && near(z) ? [z] : []), ...(u && near(u) ? [u] : [])].map((f, i) => ({
+      f,
+      i,
+      c: -1,
+      k: 0,
+      off: 0,
+      shown: false
+    }));
     const [px, pz] = S.at([wx, END + 0.35]);
     let q = 0,
       calm = 0,
@@ -176,7 +198,19 @@ export function bigWheel(S, fair, splash, water) {
       name: 'kermisrad',
       rate: 1.5,
       look: S.at([wx, wz]),
-      shot: { fx: 1, fz: 1, lag: 0.9, min: 4, span: 14.5, tall: 10.5, rise: 0.22, riseTall: 0.26, ly: 1.6, dof: 0.35, range: 5 },
+      shot: {
+        fx: 1,
+        fz: 1,
+        lag: 0.9,
+        min: 4,
+        span: 14.5,
+        tall: 10.5,
+        rise: 0.22,
+        riseTall: 0.26,
+        ly: 1.6,
+        dof: 0.35,
+        range: 5
+      },
       touch(d, x, y) {
         if (riders[0].k < 1) return true;
         calm = 0;
@@ -226,7 +260,13 @@ export function bigWheel(S, fair, splash, water) {
             if (!there || line) continue;
             f.view = f === u ? 'side' : 'back';
             const own = r === riders[0] ? asked : -1,
-              i = SEATS.findIndex((_, k) => (own < 0 ? k !== asked || riders[0].c >= 0 : k === own) && cup(k).togo < 0.3 && !crowd.has(k) && !riders.some(o => o.c === k));
+              i = SEATS.findIndex(
+                (_, k) =>
+                  (own < 0 ? k !== asked || riders[0].c >= 0 : k === own) &&
+                  cup(k).togo < 0.3 &&
+                  !crowd.has(k) &&
+                  !riders.some(o => o.c === k)
+              );
             if (i < 0) continue;
             r.c = i;
             r.from = [f.x, f.z, (f.y || 0) + (f.lift || 0)];
@@ -293,13 +333,14 @@ export function bigWheel(S, fair, splash, water) {
         }
         // the picture goes up with her, but far less than she does: the pond with the paint in it stays in sight
         const h = riders[0].c < 0 ? 0.9 : cup(riders[0].c).y;
-        toy.shot.ly = 1.9 + Math.max(0, h - 0.6) * 0.42;
+        // (and it stays down as long as she is in the lower half: on a phone lying down the planks, the way out, are only then in sight)
+        toy.shot.ly = 1.4 + Math.max(0, h - 2.6) * 0.78;
         if (!riders.every(r => r.done)) return;
         cap = 9;
-        riders = [];
         S.stopPlay();
         if (u) u.busy = false;
         for (const { f } of riders) [f.poseName, f.lift, f.lean, f.walking] = [null, 0, 0, false];
+        riders = [];
       }
     };
     S.play(toy);
@@ -355,7 +396,17 @@ export function bigWheel(S, fair, splash, water) {
         splash?.(slaps);
       }
     },
-    state: () => ({ turn: +turn.toFixed(1), w: +w.toFixed(2), rides, slaps, riding: S.playing()?.name === 'kermisrad', at: S.playing() ? +(girl.lift || 0).toFixed(1) : 0, seat: riders[0]?.c ?? -1, guests: crowd.state(), ...play.state() }),
+    state: () => ({
+      turn: +turn.toFixed(1),
+      w: +w.toFixed(2),
+      rides,
+      slaps,
+      riding: S.playing()?.name === 'kermisrad',
+      at: S.playing() ? +(girl.lift || 0).toFixed(1) : 0,
+      seat: riders[0]?.c ?? -1,
+      guests: crowd.state(),
+      ...play.state()
+    }),
     ride,
     trick: play.trick,
     shove
