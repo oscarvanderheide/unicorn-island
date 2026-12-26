@@ -35,6 +35,15 @@ const WHO = ['a', 'b', 'c'],
   STAY = 75, // (seconds without a tap, and they go home)
   WAIT = 9; // (seconds they look out for her once she is out of the water)
 
+const oval = (cx, cz, a, b, turn = 0) =>
+  [...Array(11)].map((_, i) => {
+    const t = (i / 11) * Math.PI * 2 + turn,
+      k = 1 + (i % 3 === 0 ? 0.07 : i % 3 === 1 ? -0.05 : 0);
+    return [cx + Math.cos(t) * a * k, cz + Math.sin(t) * b * k];
+  });
+/** the rock's edge as it is drawn, for a rock at (x, z); `px`, `pz`: that much further out to either side, and before and behind */
+export const rockEdge = ([x, z], px = 0, pz = px) => oval(x, z, HALF[0] + px, HALF[1] + pz);
+
 export function sealPlay(S, o) {
   const { girl } = S,
     [rx, rz] = o.rock,
@@ -45,14 +54,8 @@ export function sealPlay(S, o) {
     sfx = new Proxy(S.sfx, { get: (all, name) => (S.audible(ox + rx, oz + rz, 24) ? all[name] : () => {}) }),
     hoop = o.W(o.hoop);
   /* ---------------- the rock: two flat layers of grey card ---------------- */
-  const oval = (cx, cz, a, b, turn = 0) =>
-    [...Array(11)].map((_, i) => {
-      const t = (i / 11) * Math.PI * 2 + turn,
-        k = 1 + (i % 3 === 0 ? 0.07 : i % 3 === 1 ? -0.05 : 0);
-      return [cx + Math.cos(t) * a * k, cz + Math.sin(t) * b * k];
-    });
   const stone = [
-    slab(oval(rx, rz, HALF[0], HALF[1]), TOP + 0.16, 0.3, paper('#a9adb3'), paper('#8a8e97')),
+    slab(rockEdge(o.rock), TOP + 0.16, 0.3, paper('#a9adb3'), paper('#8a8e97')),
     slab(oval(rx + 0.03, rz - 0.04, HALF[0] - 0.2, HALF[1] - 0.2, 0.3), ROCK, 0.14, paper('#c3c5c6'), paper('#a9adb3'))
   ];
   for (const m of stone) S.root.add(m);
@@ -702,8 +705,6 @@ export function sealPlay(S, o) {
     figures: [], // (they push no beach ball: `shoves` in lagoon.js)
     cards: seals.map(s => s.f),
     tap: (i = 0) => ask(seals[i]),
-    /** is (x, z) (the world's measure) clear of the rock, by `pad`? */
-    clear: clearRock,
     state: () => ({
       mode: seals[0].mode,
       modes: seals.map(s => s.mode),
