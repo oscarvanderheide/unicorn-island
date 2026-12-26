@@ -426,7 +426,9 @@ export function doors(S, fair) {
       }
     }
   };
+  // (sunk out of the picture their tap spots are still there, under the ground before the lens: a tap there is for the ground)
   const ring = () => {
+    if (down > 0.5) return 'on';
     if (S.playing()) return;
     const [wx, wz] = S.at([bx + 0.95, bz + 0.45]);
     S.walkThen(
@@ -482,6 +484,7 @@ export function doors(S, fair) {
     S.play(squeeze);
   };
   const enter = () => {
+    if (down > 0.5) return 'on';
     if (S.playing()) return;
     if (fair.gate('doors')) {
       const [x, z] = fair.spot('inside');
