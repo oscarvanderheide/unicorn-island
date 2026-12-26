@@ -86,7 +86,7 @@ the ribbon, west of the maypole, between station and jetty. White until the part
 before, so that roofs and the clock are in the picture.
 
 Zones: `plein` x -9.75..3.75, `tuin` west of it, `werkplaats` east of it, and an alley each its own: `steeg-tuin` and `steeg-werk`, turned 0.42 (from the garden's side and from
-the workshop's), because from straight before them the front houses stand between. (The film in which the fairy brings the girl out cuts there for the same reason: from the alley to the street before the gate.) The border lies just behind the gates: before a shut one the picture stays the street's.
+the workshop's), because from straight before them the front houses stand between. The border lies just behind the gates: before a shut one the picture stays the street's.
 
 **Taps:** one in a gate, or on the house it stands in, takes her right through, either way; from the garden also one on the alley's high wall or on the backs of the houses.
 From the garden's gate to the boat's parcel is four taps, the last three along the ribbon.

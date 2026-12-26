@@ -906,11 +906,15 @@ export function fairy(S, fair) {
       if (z) {
         z.poseName = null;
         z.lean = 0;
+        z.with = undefined;
       }
       girl.poseName = null;
       girl.lean = 0;
       f.lean = 0;
       letBaby();
+      girl.with = undefined;
+      heart.visible = false;
+      heartT = -1;
       both.hide();
       boat.hide();
     }
