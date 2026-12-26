@@ -27,7 +27,6 @@ export const SPOTS = {
   fairy: [-5.3, 18.9],
   parcels: [-3.1, 20.1],
   stage: [7, 17],
-  tins: [15, 11],
   sheet: [15, 15],
   horse: [20, 18],
   // (the fairy's, under the paint shelves)

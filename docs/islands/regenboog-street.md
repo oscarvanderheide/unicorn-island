@@ -106,21 +106,25 @@ From the fairy to the boat's parcel is four taps along the ribbon.
 ## The workshop as a paper barn
 
 `fair-barn.js` (floor, walls, what stands along them, lamp) and `fair-snapper.js` (the giant roll). A place of its own: dark walls, warm lamplight, everything about paper and
-paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays with stands in the middle: tins, streams, sheet, snapper, pogo stick, glitter (`fair-workshop.js`).
+paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays with: the mixing tub (`fair-tub.js`), sheet, snapper, pogo stick, glitter (`fair-workshop.js`).
 
 - **Walls**, dark green boards 5.6 high with brown posts, no roof (`LINES.barn`): back at z 8.6 from x 7.6 to 22.4; west side from the back to z 14.8, so that the stage door
   (z 17) and the way of the big roll stay free; east side from the back to z 17.6, a step inside the rails. Nobody can walk behind them or under the hanging paper. She stops 0.45
   inside the side walls: nearer she stands in the card, half hidden.
 - **The giant roll** hangs on the back wall, (15, 3.55, 9.85), 6 wide. The paper comes down from it into the snapper's mouth and out as her sheet: she sees where paper comes from.
-- **Left of it** three shelves with pots of paint in the order of the rainbow. The lowest row answers: a note for each, and a hop. Under them the fairy's bench (`SPOTS.bench`)
-  with the three badly wrapped parcels.
+- **Left of it** two shelves with small pots of paint in the order of the rainbow, the fairy's three badly wrapped parcels on the shelf under them, and lowest, on the bench
+  (`SPOTS.bench`), four big buckets: red, yellow, blue, white. Clear of the snapper's cushion, and wide enough apart for a finger.
+- **The mixing tub** stands on the floor before the buckets, (9.85, 11.6), north of the big roll's way to the stage door. A tap on a bucket: it hops off the bench, pours itself out
+  into the tub and hops back, full again. The paint is all that went in, mixed as paint mixes: yellow and blue make green, white makes it soft, more of one shows (`mixed`). A tap on
+  the tub: she steps in, and her shoes print in that colour; so does the pogo stick, with hearts. The cork with the ring lets it run out. The first time a bucket goes by itself (blue),
+  so it is seen how it works; as long as her shoes are dry the buckets stir now and then. **No paint lies across her way:** she chooses a colour without walking through another.
 - **Right of it** a rack with twelve rolls of coloured paper, a ladder, the big scissors. A tap on a roll: a length of its paper flops out like a tongue and winds itself up again.
 - **Floor:** long boards that run away from us, to z 21.7, with old splashes of paint. Long paper tubes lie along the open front and the east side: there it stops. Further to us
-  the island's outer wall would hide her. No higher than 0.0175, or it covers the streams.
+  the island's outer wall would hide her. No higher than 0.0175, or it covers her prints.
 - **Light:** one big yellow lamp over the sheet. Its light on the floor gets stronger as evening falls. It and its beam throw no shadow: that would lie right across the paper.
 - **From the white street** the barn is blank card too (walls, floor, no roll, no snapper): in its own colours it would stand over the roofs. The colours are there once she is
   through the arch.
-- **Camera** `werkplaats` (`fair-workshop.js`): `ax 14.3, az 14.5, fx 0.35, fz 0.3, span 14, rise 0.42, ly 0.6, near 3, side 4.6` (the last two: at the front and the sides it goes along with her): the back wall in the picture as she comes in, sheet and streams
+- **Camera** `werkplaats` (`fair-workshop.js`): `ax 14.3, az 14.5, fx 0.35, fz 0.3, span 14, rise 0.42, ly 0.6, near 3, side 4.6` (the last two: at the front and the sides it goes along with her): the back wall in the picture as she comes in, sheet and tub
   whole, the snapper's head and most of the rack clear of the buttons.
 
 ## From one place to the next
