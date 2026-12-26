@@ -576,7 +576,9 @@ export function fairy(S, fair) {
     stride = 0,
     // (her sister beside her on the way to the station: on which side, and is she on her way there)
     hand = 1,
-    trots = false;
+    trots = false,
+    // (where the girl has just walked, the newest last: over the narrow bridge her sister comes after her)
+    trail = [];
   const near = (x, z, d) => Math.hypot(girl.x - x, girl.z - z) < d;
   const place = ([x, z], face = 1) => {
     [f.x, f.z] = W(x, z);
@@ -1202,9 +1204,21 @@ export function fairy(S, fair) {
           // (on the side of her where the unicorn is not)
           const u = S.uni && !S.uni.away ? S.uni.x - girl.x : -1;
           if (u * hand > 0.45) hand = -hand;
+          const end = trail[trail.length - 1];
+          if (!end || Math.hypot(end[0] - girl.x, end[1] - girl.z) > 0.35) trail.push([girl.x, girl.z]);
+          if (end && Math.hypot(end[0] - girl.x, end[1] - girl.z) > 2) trail.length = 0;
+          if (trail.length > 14) trail.shift();
           const gap = Math.hypot(z.x - girl.x, z.z - girl.z),
-            wrong = (z.x - girl.x) * hand < 0.3;
-          if (gap > 2 || wrong || trots) trots = !run(z, girl.x + hand * 1.2, girl.z + 0.3, dt, 3.4);
+            wrong = (z.x - girl.x) * hand < 0.3,
+            [tx, tz] = [girl.x + hand * 1.2, girl.z + 0.3],
+            C = LINES.canal,
+            [wx] = W(C.x, 0),
+            narrow = Math.abs(girl.x - wx) < C.half + 1.7 || !S.room(tx, tz);
+          if (narrow) {
+            const back = trail.findLast(([x, z1]) => Math.hypot(x - girl.x, z1 - girl.z) > 1.1);
+            if (back && gap > 1.3) trots = !run(z, back[0], back[1], dt, 3.4);
+            else z.walking = trots = false;
+          } else if (gap > 2 || wrong || trots) trots = !run(z, tx, tz, dt, 3.4);
           else z.walking = false;
         }
       }
