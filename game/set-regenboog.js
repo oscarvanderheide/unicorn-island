@@ -18,6 +18,7 @@ import { theFair, STEPS, SPOTS, LINES } from './fair.js';
 import { jungle } from './fair-jungle.js';
 import { lion } from './fair-lion.js';
 import { doors } from './fair-doors.js';
+import { vines } from './fair-vines.js';
 import { theatre } from './fair-theatre.js';
 import { square } from './fair-square.js';
 import { fairy } from './fair-fairy.js';
@@ -172,6 +173,7 @@ export default {
       theatre: theatre(S, fair),
       lion: lion(S, fair),
       doors: doors(S, fair),
+      vines: vines(S, fair),
       square: square(S, fair),
       fairy: fairy(S, fair),
       workshop: workshop(S, fair),
@@ -294,43 +296,6 @@ export default {
           dof: 0.5,
           range: 3,
           play: false
-        },
-        {
-          name: 'deuren',
-          zone: [-8, 27.5, 2, 31],
-          ax: SPOTS.doors[0],
-          az: 29.4,
-          fx: 0.3,
-          fz: 0.2,
-          lag: 0.7,
-          span: 9,
-          tall: 9,
-          rise: 0.08,
-          riseTall: 0.14,
-          ly: 2.4,
-          fy: 1,
-          side: SIDE,
-          dof: 0.5,
-          range: 3
-        },
-        {
-          name: 'jungle',
-          zone: [-32, 27.5, 26, 45],
-          ax: -2,
-          az: 34.6,
-          fx: 0.75,
-          fz: 0.5,
-          lag: 0.7,
-          span: 10,
-          tall: 7.5,
-          rise: 0.32,
-          riseTall: 0.4,
-          ly: 0.3,
-          fy: 1,
-          near: NEAR,
-          side: SIDE,
-          dof: 0.6,
-          range: 3
         },
         // the two alleys behind the street's gates, seen from the garden and from the workshop: from straight before them the front
         // houses would stand between

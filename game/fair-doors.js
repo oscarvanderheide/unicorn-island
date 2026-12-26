@@ -6,7 +6,7 @@
 import { THREE, card, slab, paper, whiteEdge, lazyTex, paperBump } from './kit.js';
 import { piece, ink, line, E, S as SM, C, P } from './cut.js';
 import { LINES, SPOTS } from './fair.js';
-import { picture } from './fair-jungle.js';
+import { picture, wider } from './fair-jungle.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   ease = t => ((t = clamp(t, 0, 1)), t * t * (3 - 2 * t));
@@ -373,7 +373,7 @@ export function doors(S, fair) {
   const G1 = ['#2f5f4a', '#47835a', '#6ea56c', '#a3c98a'],
     G2 = ['#7c4a58', '#b3707c', '#d79a9a', '#efc9b8'],
     TREE = crown(['#33604a', '#437a55', '#5f9566', '#86b57c']),
-    GREEN = clump(G1, '#f0d9c8');
+    GREEN = wider(clump(G1, '#f0d9c8'), 8);
   for (const s of [-1, 1]) {
     const put = (key, L, x, z, high, flip) => {
       const m = picture(key, L, high, 5, 1.5);
@@ -384,7 +384,7 @@ export function doors(S, fair) {
     put('fair-poortboom', TREE, 6.1, 0.2, 6.6, s < 0);
     put('fair-poortboom', TREE, 8.6, 0.05, 5.7, s > 0);
     put('fair-poortstruik', GREEN, 4.9, 0.5, 1.9, s < 0);
-    put('fair-poortbloei', clump(G2, '#f6e3b4'), 6.5, 1.15, 1.8, s > 0);
+    put('fair-poortbloei', wider(clump(G2, '#f6e3b4'), 8), 6.5, 1.15, 1.8, s > 0);
     put('fair-poortstruik', GREEN, 8.1, 1.8, 1.7, s > 0);
     put('fair-poortstruik', GREEN, 4.5, 1.05, 0.8, s > 0);
   }
@@ -568,6 +568,43 @@ export function doors(S, fair) {
       }
     }
   };
+  /* tied shut (fair-vines.js): the bell, the eyes look out and see the knot, the doors try, the vines pull tight, and shut they are again */
+  const H0 = { open: 1.6, down: 2.6, try: 4.2, sigh: 6.6, shut: 7.6, end: 8.4 };
+  let held = false;
+  const stuck = {
+    cinema: true,
+    shot: { ...ASK },
+    rate: 2.4,
+    step(dt) {
+      const was = film,
+        at = s => was < s && film >= s;
+      film += dt;
+      held = true;
+      girl.poseName = film < 1.1 ? 'up' : null;
+      if (at(0.35)) {
+        swing = 1;
+        sfx.bell();
+      }
+      pull = ease(film / 0.35) * (1 - ease((film - 0.7) / 0.5));
+      if (at(1.4)) {
+        girl.view = 'back';
+        girl.setFrame(0, 'back');
+      }
+      if (at(H0.open)) sfx.door(true);
+      if (at(H0.try)) sfx.squeeze();
+      if (at(H0.try + 1.1)) sfx.squeeze();
+      if (at(H0.try + 1.9)) sfx.thud();
+      if (at(H0.sigh)) sfx.sigh();
+      if (at(H0.shut)) sfx.thud();
+      if (film >= H0.end) {
+        film = -1;
+        held = false;
+        S.stopPlay();
+        fair.parts.vines?.held();
+      }
+    }
+  };
+  let shiver = 0;
   // (sunk out of the picture their tap spots are still there, under the ground before the lens: a tap there is for the ground)
   const ring = () => {
     if (down > 0.5) return 'on';
@@ -583,7 +620,7 @@ export function doors(S, fair) {
           return;
         }
         film = 0;
-        S.play(toy);
+        S.play(fair.parts.vines?.tied() ? stuck : toy);
       },
       0.6
     );
@@ -613,7 +650,13 @@ export function doors(S, fair) {
   const [ox, oz] = S.at([0, 0]);
   S.tap(right, knock);
   S.tap(left, knock);
-  fair.parts.bell = { ring };
+  fair.parts.bell = {
+    ring,
+    /** how far all of it has sunk (0 .. 1) */
+    sunk: () => down,
+    /** the doors shake: nothing holds them any more */
+    shiver: k => (shiver = k)
+  };
 
   // before the doors: a step in, half a step more to get out again
   let near = false;
@@ -631,8 +674,9 @@ export function doors(S, fair) {
         first = here && fair.at() === 'jungle',
         open = fair.gate('doors');
       // (a film that was broken off, a jump in the story book)
-      if (film >= 0 && S.playing() !== toy) {
+      if (film >= 0 && S.playing() !== toy && S.playing() !== stuck) {
         film = -1;
+        held = false;
         girl.walking = false;
         girl.poseName = null;
       }
@@ -652,17 +696,23 @@ export function doors(S, fair) {
       rope.rotation.z = Math.sin(swing * 26 - 0.7) * 0.3 * swing;
       rope.position.y = HANG - 0.8 - pull * 0.22 - (HANG + 1) * down;
 
-      const f = film;
+      const tries = held ? Math.max(Math.sin(Math.PI * ease((film - H0.try) / 1.1)), Math.sin(Math.PI * ease((film - H0.try - 1.1) / 0.9))) : 0;
+      shiver = Math.max(0, shiver - dt * 1.3);
+      fair.parts.vines?.strain(tries);
+      const f = held ? -1 : film;
       hatch.position.x =
         HX + (HW * 2 + 0.02) * (f < 0 ? 0 : ease((f - T0.open) / 0.45) * (1 - ease((f - T0.shut) / 0.3)));
-      eyes.visible = f > T0.open;
+      if (held) hatch.position.x += (HW * 2 + 0.02) * ease((film - H0.open) / 0.45) * (1 - ease((film - H0.shut) / 0.3));
+      eyes.visible = f > T0.open || (held && film > H0.open);
       if (eyes.visible) {
         const go2 = (a, b, s) => (b - a) * ease((f - s) / 0.25);
         let px = go2(0, -0.09, T0.left) + go2(-0.09, 0.09, T0.right) + go2(0.09, -0.07, T0.down),
           py = go2(0, -0.1, T0.down);
+        // (at the knot, in the middle and lower than they are)
+        if (held) [px, py] = [-0.1 * ease((film - H0.down) / 0.3), -0.08 * ease((film - H0.down) / 0.3)];
         for (const p of pupils) p.position.set(px, py, 0.004);
         const shut = s => 1 - Math.max(0, 1 - Math.abs(f - s) / 0.13);
-        eyes.scale.y = Math.max(0.06, shut(T0.blink) * shut(T0.blink + 0.45));
+        eyes.scale.y = held ? 1 - 0.45 * ease((film - H0.sigh) / 0.4) : Math.max(0.06, shut(T0.blink) * shut(T0.blink + 0.45));
         eyes.scale.x = 1 + 0.1 * ease((f - T0.wide) / 0.15);
       }
 
@@ -672,8 +722,9 @@ export function doors(S, fair) {
         const to = open ? 1 : 0;
         wide = wide === null || !here ? to : wide + (to - wide) * Math.min(1, dt * 1.6);
       }
-      left.position.x = D.x - SLIDE * wide;
-      right.position.x = D.x + SLIDE * wide;
+      const give = 0.17 * tries + Math.sin(shiver * 40) * 0.03 * shiver;
+      left.position.x = D.x - SLIDE * wide - give;
+      right.position.x = D.x + SLIDE * wide + give;
       const burst = f > T0.part ? Math.sin(Math.PI * ease((f - T0.part) / 3.6)) : 0;
       seam.visible = f > T0.clonk && f < T0.part + 3.6;
       seam.scale.set(0.5 + 0.14 * Math.sin(f * 6) + burst * 8, 4.6 + burst * 3, 1);
@@ -700,7 +751,8 @@ export function doors(S, fair) {
         away.position.y = -9.2 * down;
         // (the high wood before the wall also while somebody rides over it, or it stands before that camera; and lower than she
         //  flies as long as she is in the air, wherever that is: she would go behind its tops)
-        const { tall, hedge } = fair.parts.jungle;
+        const { tall, hang, hedge } = fair.parts.jungle;
+        hang.position.y = 18.4 * down;
         low += ((riding ? 1 : S.flying() ? 0.68 : 0) - low) * Math.min(1, dt * (S.flying() ? 2 : 5));
         tall.position.y = -9 * low;
         tall.visible = low < 0.99;
@@ -720,7 +772,8 @@ export function doors(S, fair) {
         {
           // the doors between their bushes, and she before them: wide, from a little above
           name: 'deuren',
-          zone: [-8, 27.0, 2, 30.9],
+          // (as far as `before` ever lets it: outside it no other shot of here holds)
+          zone: [-8.4, 26.6, 2.4, 31.3],
           pad: 0,
           when: () => before() && !upright(),
           ax: -3.2,

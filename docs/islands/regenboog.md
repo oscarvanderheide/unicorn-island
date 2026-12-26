@@ -21,7 +21,8 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
 
 1. **Thrown ashore** (`jungle`). After the seven rings the sea bursts open under the boat. She lands alone in a small jungle. *Bubble, she: her sister and her unicorn.* The parrot
    giggles like her sister and leads her to a curtain of huge leaves. Behind it stand enormous old
-   fairground doors with a sleeping sun on them, between round bushes. She rings the bell, two eyes look out at her, something goes clonk, and
+   fairground doors with a sleeping sun on them, between round bushes. Three flowering vines hold them shut in a knot; she gets each one loose where it is
+   caught: out of a shy chameleon's tail, by swinging, by bouncing up three big leaves. Then she rings the bell, two eyes look out at her, something goes clonk, and
    the great doors slide apart: no small door in them. She walks in, the camera goes ahead of her, and doors, bushes and wood sink into the ground behind her.
 2. **The white fair** (`square`). A street of blank card, quiet, and she may wander as long as she likes. Before the town hall stand two white covers, one with her sister's shape and
    one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! *Bubble, the fairy: a big parcel in colourful paper.* The workshop's gate
@@ -39,7 +40,7 @@ helicopter, "...", then the witch on her broom.* He leads them to her in [the fo
 
 ## Just to play
 
-- **Jungle:** the lion in the sun, the small snake, and after the surprise [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
+- **Jungle:** the lion in the sun, the small snake, the round leaves to bounce on, the vine to swing on, the chameleon with a new coat at every tap, and after the surprise [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
 - **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, and [the town hall](regenboog-townhall.md) with its clock.
 - **Workshop:** it goes on for ever. A fresh sheet, other paper from the rack, and with a small roll in her arms she wraps up whoever she taps.
 - **Garden:** big wheel, [swing ride](regenboog-swings.md), teacups, ball bath with the elephant in its hedge, maypole, the cart on the rails.
@@ -54,8 +55,8 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 
 | Area | The real place, and who keeps it | What is there | Page |
 | --- | --- | --- | --- |
-| Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, one winding path, the lion at its last bend, the leaves; the theatre in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
-| The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, round bushes and trees on both sides. The great doors slide open for good when she has rung (`square`) | [plan](regenboog-fair-plan.md) |
+| Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, the round leaves behind it, one winding path, the swing over it, the lion at its last bend, the leaves; the theatre in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
+| The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, round bushes and trees on both sides, the chameleon in the leaves on the right. The great doors slide open for good when she has rung (`square`) | [plan](regenboog-fair-plan.md) |
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
 | Workshop, x 7.6..22.4, z 8.6..21.7 | A paper barn, the fairy's | paint, stamps, glitter, snapper, paper rack; the open south side is for the camera | [street](regenboog-street.md), "The workshop as a paper barn" |
 | Garden, x -50..-14, z -2..26 | A small theme park by the sea | one wide way from the bridge to the boardwalk, a short path to each ride. Open on purpose: the lawns south and west of the ball bath | [garden](regenboog-garden.md) |
@@ -80,7 +81,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 
 `game/set-regenboog.js` is the ground, the cameras and what is built; `game/fair.js` the steps, places and what all pieces share. Each piece is a `game/fair-<piece>.js`, with what it does at its top:
 
-- jungle and doors: `jungle`, `lion`, `doors`, `theatre`
+- jungle and doors: `jungle`, `lion`, `doors`, `vines`, `theatre`
 - street and surprise: `street`, `townhall`, `square`, `guests`, `keepers`, `parade`, `fairy`, `dark`
 - workshop: `workshop`, `barn`, `puddles`, `stamps`, `glitter`, `snapper`, `wrap`; the prints themselves in `game/paperworks.js`
 - garden: `garden`, `ways`, `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`

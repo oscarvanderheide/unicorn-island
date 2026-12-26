@@ -2,6 +2,7 @@
 // the great doors: a picture at each moment she has to know what to do.   node cdp.mjs tests/t-fair-jungle.mjs     AT=doors starts at the doors, AT=open: the great doors open, AT=book the white street from the story book,
 // AT=green taps in among the plants, AT=snake the snake, AT=lost only until the parrot is there, AT=leaves only the curtain of leaves,
 // AT=gate from the leaves on: they go apart, the bell, the eyes, the great doors open,
+// AT=flicker a row of frames under the hanging leaves,
 // AT=grass past the parrot over the grass south of the path: he has to be seen all the same, up to the bell
 export default async function (t) {
   const fs = await import('node:fs');
@@ -76,6 +77,23 @@ export default async function (t) {
       await t.sleep(wait);
     },
     leaf = () => js(`__p.toy('reuzenbladeren')`);
+  if (process.env.AT === 'flicker') {
+    // cards at one depth: a row of frames under the hanging leaves, standing still and then walking along under them
+    await t.send('Emulation.setDeviceMetricsOverride', { width: 1038, height: 882, deviceScaleFactor: 1, mobile: true });
+    await until(async () => !(await js('__p.info()')).playing, 25);
+    await t.ev('__p.placeAt(134.17, 90.64)');
+    await t.sleep(3000);
+    for (let i = 0; i < 8; i++) {
+      await t.shot(`tmp-shots/flicker-still${i}.png`);
+      await t.sleep(90);
+    }
+    await ground(-14.6, 36.2, 0);
+    for (let i = 0; i < 8; i++) {
+      await t.shot(`tmp-shots/flicker-walk${i}.png`);
+      await t.sleep(160);
+    }
+    return;
+  }
   if (process.env.AT === 'gate') {
     await until(async () => !(await js('__p.info()')).playing, 25);
     await t.ev(`__p.placeAt(${O[0] - 3}, ${O[1] + 33.4})`);
@@ -222,6 +240,9 @@ export default async function (t) {
   await tap(O[0] - 4.2, 2.3, O[1] + 27.4);
   await t.sleep(3500);
   await shot('5-knock');
+  // (without the vines: t-fair-vines.mjs)
+  await t.ev(`__p.toyDo('ranken', 'free')`);
+  await t.sleep(300);
   await tap(O[0] - 5.88, 1.9, O[1] + 28.9);
   ok(await until(async () => (await js(`__p.toy('kermisdeuren')`)).film > 0.5, 6), 'the bell rings');
   await shot('6-ring');

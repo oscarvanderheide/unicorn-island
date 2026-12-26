@@ -1,6 +1,7 @@
 // A film of the fair as the children see it: at normal speed, from the beat before to the beat after, as a clip and a sheet of stills
 // (one a second). Judge the pacing of a film with this, never in a test at three times the speed.
 //   ONLY=meet SPEED=1 node cdp.mjs tests/tools/film-clip.mjs      -> tests/tmp/film-meet.webm; then, on the Mac:
+//   (UP=1: on a phone held upright, film-meet-up)
 //   sh tests/tools/film-sheet.sh meet                              -> tmp-shots/film-meet.mp4 and tmp-shots/film-meet.png
 // Every sound that starts meanwhile is written down with its moment (film-<name>.json): node tests/tools/film-sounds.mjs meet lays them out, each
 // with the picture as it was just then. That shows whether a sound comes at the right moment, not how it sounds.
@@ -87,7 +88,7 @@ export default async function (t) {
         __rec.onstop = () => { const f = new FileReader(); f.onload = () => done(f.result.split(',')[1]); f.readAsDataURL(new Blob(__bits)); };
         __rec.stop();
       })`);
-      fs.writeFileSync(`tests/tmp/film-${name}.webm`, Buffer.from(b64, 'base64'));
+      fs.writeFileSync(`tests/tmp/film-${name}${process.env.UP ? '-up' : ''}.webm`, Buffer.from(b64, 'base64'));
       fs.writeFileSync(`tests/tmp/film-${name}.json`, JSON.stringify(await js('__snd')));
       console.log(`ok   film-${name}.webm`, Math.round((b64.length * 0.75) / 1024), 'KB');
     },
@@ -107,7 +108,7 @@ export default async function (t) {
   const doors = async () => {
     await story('The fair: alone in the jungle');
     await free();
-    await put(-7.4, 35.4);
+    await put(-3.2, 34.7);
     await rest(1500);
     await tap(...(await toy('reuzenbladeren')).at.map((v, i) => v - [OX, 0, OZ][i]));
     await until(async () => (await toy('reuzenbladeren')).film >= 0, 15);
@@ -158,7 +159,7 @@ export default async function (t) {
     async leaves() {
       await story('The fair: alone in the jungle');
       await free();
-      await put(-7.4, 35.4);
+      await put(-3.2, 34.7);
       await rest(2500);
       await start();
       await tap(...(await toy('reuzenbladeren')).at.map((v, i) => v - [OX, 0, OZ][i]));
@@ -166,9 +167,54 @@ export default async function (t) {
     },
     async bell() {
       await doors();
+      // (without the vines, which are a story of their own: vines)
+      await t.ev(`__p.toyDo('ranken', 'free')`);
+      await rest(800);
       await start();
       await tap(-5.88, 1.9, 28.9);
       await whole('bell', async () => (await toy('kermisdeuren')).film >= 0, 1);
+    },
+    // the three vines before the doors: tied shut, the chameleon, the swing, the round leaves, and the doors open
+    async vines() {
+      const v = async () => await toy('ranken');
+      await doors();
+      await start();
+      await tap(-5.88, 1.9, 28.9);
+      await until(async () => (await toy('kermisdeuren')).film >= 0, 10);
+      await free();
+      await rest(1500);
+      for (let i = 0; i < 3; i++) {
+        await tap(0.4, 0.9, 29.7);
+        await rest(i ? 2400 : 3600);
+      }
+      await free();
+      await put(-17.0, 37.3);
+      await rest(2200);
+      await tap(-18.2, 1.8, 36.55);
+      await until(async () => (await v()).pushes !== null, 8);
+      for (let i = 0; i < 3; i++) {
+        await rest(1300);
+        await t.click(560, 190);
+      }
+      await until(async () => (await v()).loose.includes('pink'), 12);
+      await free();
+      await put(-25.4, 36.5);
+      await rest(1800);
+      await tap(-26.35, 0.6, 35.0);
+      await until(async () => (await v()).leaf !== null, 8);
+      for (let i = 0; i < 7 && (await v()).leaf !== null; i++) {
+        await rest(900);
+        if ((await v()).leaf !== null) await tap(-23.6, 3.9, 34.9);
+      }
+      await until(async () => (await v()).loose.length === 3, 8);
+      await free();
+      await put(-4.2, 29.8);
+      await rest(1800);
+      await tap(-5.88, 1.9, 28.9);
+      await until(async () => (await toy('kermisdeuren')).film >= 0, 10);
+      await free();
+      await rest(1500);
+      await save('vines');
     },
     async ask() {
       await story('The fair: through the great doors, all white');
@@ -248,7 +294,7 @@ export default async function (t) {
       await save('whale');
     }
   };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', { ...(process.env.UP ? { width: 390, height: 660 } : { width: 750, height: 313 }), deviceScaleFactor: 1, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
   console.log('speed', await t.ev('window.__spd || 1'));
