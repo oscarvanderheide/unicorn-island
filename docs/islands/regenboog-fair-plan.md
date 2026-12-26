@@ -126,6 +126,8 @@ side, then north-east: some 65 steps, 20 seconds of rowing. Our camera looks nor
 
 ## The places
 
+**The square is a street now:** `regenboog-street.md` says where everything on it stands, its camera, and where the ball bath went. It holds over the numbers below.
+
 One set, `regenboog`, same name, so that saves, the boat, the voyage and the story book keep working. All numbers are in the set's measure (x east, z south, a girl is
 1.2 to 1.38 tall). World = set + `ORIGIN.regenboog`. They are a start: shift them by a step or two where it looks better, but not the seams between pieces.
 
