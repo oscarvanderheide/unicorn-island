@@ -97,6 +97,8 @@ export default {
     // (in a group of the world's own, at the islet's place: high up, the islet's box is out of the picture and the stage
     // stops drawing what is in it, the rocket with it)
     const up = S.world(new THREE.Group());
+    // (so that the ride at the fair can leave it out of the picture: fair-ride.js)
+    S.shared.rocketUp = up;
     up.position.set(ox, 0, oz);
     const rk = makeRocket(S);
     rk.g.position.set(RX, H + PAD, RZ);
