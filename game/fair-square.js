@@ -28,7 +28,7 @@ const ROSE = '#e8798f',
   // blank card, a little on the blue side: the light here is yellow
   BLANK = '#f4f5fb',
   WOOD = '#cbb38f',
-  // (the struts behind the blank guests: bare card too. The one coloured thing in the white street is the workshop's gate)
+  // (the struts behind the blank guests: bare card too. The one coloured thing in the white street is the handle of the workshop's gate)
   STRUT = '#dcdce4',
   TAPE = '#c9ccd8',
   BALLS = [ROSE, SKY, GOLD, MINT, LILAC, ORANGE];
@@ -451,7 +451,8 @@ export function square(S, fair) {
       const open = fair.gate('stage');
       swing += ((open ? 1 : 0) - swing) * Math.min(1, dt * 3);
       leaf.rotation.y = SKEW + 2.3 * swing;
-      light.visible = swing > 0.25;
+      // (in the white street nothing of it shows: only the round handle of the workshop's gate has colour there)
+      light.visible = swing > 0.25 && !fair.white();
       // the guests: blank, or turning round, or in colour
       if (held && wave >= 0) {
         wave += dt;

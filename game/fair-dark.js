@@ -30,28 +30,14 @@ export function darkness(S) {
       [white, dots] = d.querySelectorAll('g');
     return { d, white, dots };
   };
-  // the little light that goes from lamp to lamp: a burst cut out of yellow paper, and a few snippets behind it
-  const burst = (n, a, b) => Array.from({ length: n * 2 }, (_, i) => [Math.sin((i / n) * Math.PI) * (i % 2 ? b : a), -Math.cos((i / n) * Math.PI) * (i % 2 ? b : a)].map(v => v.toFixed(1)).join(',')).join(' ');
-  const spark = svg(48, 48, '-24 -24 48 48', `<polygon points="${burst(8, 22, 11)}" fill="#fff6dc"/><polygon points="${burst(8, 17, 8.6)}" fill="#ffd257"/><circle r="5.5" fill="#fff2b8"/>`),
-    tail = [0, 1, 2, 3].map(i => svg(16, 16, '-8 -8 16 16', `<polygon points="${burst(4, 7, 3)}" fill="${['#ffd257', '#f7a8bd', '#ffe9a8', '#8fc3e0'][i]}"/>`));
-  const past = [];
-  const put = (d, x, y, k, turn = 0) => {
-    d.style.display = k > 0.02 ? 'block' : 'none';
-    d.style.left = x + 'px';
-    d.style.top = y + 'px';
-    d.style.transform = `translate(-50%,-50%) rotate(${turn}rad) scale(${k})`;
-  };
   return {
     /** `k` how dark (0 .. 1); `list`: where eyes are open, [x, y, z, size] in the world, null for a pair that is still shut;
      *  `look`: [x, y] where they look, or a place in the world [x, y, z]; `t` for their blinking;
-     *  `holes`: lights, [x, y, z, how far it shines, how bright 0 .. 1] in the world; `at`: the little light, [x, y, z, size], or null */
-    show(k, list = [], look = [0, 0], t = 0, holes = [], at = null) {
-      const on = k > 0.004 || list.some(Boolean) || at;
+     *  `holes`: lights, [x, y, z, how far it shines, how bright 0 .. 1] in the world */
+    show(k, list = [], look = [0, 0], t = 0, holes = []) {
+      const on = k > 0.004 || list.some(Boolean);
       el.style.visibility = on ? 'visible' : 'hidden';
-      if (!on) {
-        past.length = 0;
-        return;
-      }
+      if (!on) return;
       const big = Math.min(innerWidth, innerHeight * 2) / 640,
         W = 420,
         H = Math.round((W * innerHeight) / innerWidth),
@@ -105,19 +91,6 @@ export function darkness(S) {
           c.setAttribute('r', shut < 1 ? 0 : 3.9);
         });
       });
-      if (at) {
-        const [x, y] = S.onScreen(at[0], at[1], at[2]);
-        past.unshift([x, y]);
-        past.length = Math.min(past.length, 26);
-        put(spark, x, y, big * (at[3] ?? 1), t * 2.2);
-        tail.forEach((d, i) => {
-          const q = past[Math.min(past.length - 1, 5 + i * 6)];
-          put(d, q[0], q[1] + i * 1.5, Math.hypot(q[0] - x, q[1] - y) > 6 ? big * (1 - i * 0.18) * (at[3] ?? 1) : 0, t * 5 + i);
-        });
-      } else {
-        past.length = 0;
-        for (const d of [spark, ...tail]) d.style.display = 'none';
-      }
     }
   };
 }

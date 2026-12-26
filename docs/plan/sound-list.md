@@ -710,7 +710,6 @@ The whole garden is **provisional**: where the rides stand may still change. The
 | File | Sound | s | × | C | What |
 | --- | --- | --- | --- | --- | --- |
 | `bridge-fold` | a small wooden bridge folds down over a canal (provisional) | 1.4 | 1 | N | the way in |
-| `ribbon-wind` | a long satin ribbon is wound on a ball, loops | 1.4 | 1 | S | along the ribbon |
 | `alpaca` | a soft hum, like a question | 0.7 | 4 | N | the alpacas ✓ `alpaca` |
 | `flamingo` | a dry, elegant click | 0.4 | 3 | S | the flamingos ✓ `flamingo` |
 | `cups-turn` | a big wooden saucer turns with four cups on it, loops, can go faster (provisional) | 2.4 | 1 | N | the teacups |

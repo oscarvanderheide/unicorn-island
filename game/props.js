@@ -1033,9 +1033,9 @@ export function pinwheel(S, x, y, z, a = '#f4a6c4', b = '#f2c65c', h = 0.8) {
     }
   };
 }
-/** a set's land: the given outlines as slabs of card, and darker cards under them. `tops` is [[outline, height, depth, paper], ...] */
+/** a set's land: the given outlines as slabs of card, and darker cards under them. `tops` is [[outline, height, depth, paper, holes?], ...] */
 export function shore(S, tops, under = []) {
-  for (const [pts, h, d, p] of tops) S.root.add(slab(pts, h, d, p, edgeMat));
+  for (const [pts, h, d, p, holes] of tops) S.root.add(slab(pts, h, d, p, edgeMat, holes));
   for (const pts of under) S.root.add(slab(pts, -0.82, 0.5, GROUND.dark, edgeMat));
 }
 

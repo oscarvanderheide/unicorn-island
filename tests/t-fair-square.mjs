@@ -74,7 +74,11 @@ export default async function (t) {
   if (!only || only === 'give') {
     await story('The fair: the roll is small, to the fairy');
     await shot('4-waits');
-    await tap(9.1, 0.5, 16.9);
+    // (out on the street with it, to the fairy)
+    await t.ev(`__p.watch('excuse', 2); __p.placeAt(${o[0] + 1.4}, ${o[1] + 18.9})`);
+    await t.sleep(900);
+    await shot('4b-street');
+    await tap(-1.9, 0.5, 18.4);
     await until(async () => (await fee()).film === 'krijgt', 8);
     for (const [s, n] of [[1.2, 'hug'], [2.5, 'taken'], [4.6, 'door']]) {
       await until(async () => (await fee()).t >= s, 8);
@@ -82,8 +86,8 @@ export default async function (t) {
     }
     // (from here counted from when both stand in their places)
     await until(async () => (await fee()).beat > 0, 12);
-    // (the surprise, fair-fairy.js: eyes, the little light from lamp to lamp, the clock, the colour, and they all come)
-    const at = process.env.AT ? process.env.AT.split(',').map(Number) : [2.6, 10.6, 14.6, 17, 19.2, 20.8, 22.4, 24.4, 27, 29.6, 31.8, 33, 34, 35.4, 37.4, 39.6, 41, 43];
+    // (the surprise, fair-fairy.js: eyes, lamp after lamp, the clock, the colour, and they all come)
+    const at = process.env.AT ? process.env.AT.split(',').map(Number) : [2.6, 10.6, 14.6, 19.4, 22.9, 24.2, 25.7, 27.8, 30.4, 32.7, 35, 36.4, 37.4, 38.8, 40.8, 43, 44.4, 46];
     for (const s of at) {
       await until(async () => (await fee()).beat >= s, 40);
       await shot('krijgt-beat-' + String(s).padStart(4, '0'));
@@ -94,9 +98,13 @@ export default async function (t) {
   }
   // the story book in the middle of the surprise: the street is whole again, in white and in colour
   if (only === 'break') {
-    for (const [s, name] of [[27, 'The fair: through the great doors, all white'], [34.5, 'The fair: together again, along the ribbon']]) {
+    for (const [s, name] of [[27, 'The fair: through the great doors, all white'], [37.8, 'The fair: together again']]) {
       await story('The fair: the roll is small, to the fairy');
-      await tap(9.1, 0.5, 16.9);
+      // (out on the street with it, to the fairy)
+    await t.ev(`__p.watch('excuse', 2); __p.placeAt(${o[0] + 1.4}, ${o[1] + 18.9})`);
+    await t.sleep(900);
+    await shot('4b-street');
+    await tap(-1.9, 0.5, 18.4);
       await until(async () => (await fee()).beat >= s, 45);
       await story(name);
       await t.sleep(1200);
@@ -119,7 +127,12 @@ export default async function (t) {
     await tap(-2.1, 0.6, 20.1);
     await t.sleep(1500);
     await shot('7-torn-more');
-    await film('samen', [3.4, 7.4, 12, 15.4, 20.6, 24.4, 27.8, 29, 30.6]);
+    // (the hug has a clock of its own, `hug`)
+    for (const s of [0.05, 0.9, 1.8, 3.6, 4.9, 6, 7.4, 8.4, 9.6]) {
+      await until(async () => (await fee()).hug >= s, 12);
+      await shot('hug-' + String(s).padStart(4, '0'));
+    }
+    await film('samen', [7.4, 12, 15.4, 20.6, 24.4, 27.8, 29, 30.6]);
     await shot('8-ribbon-0');
     await t.sleep(2600);
     await shot('8-ribbon');
@@ -133,7 +146,7 @@ export default async function (t) {
   }
   // the ball bath in the garden (the gumballs: t-fair-townhall.mjs ONLY=gum)
   if (only === 'play') {
-    await story('The fair: together again, along the ribbon');
+    await story('The fair: together again');
     await t.sleep(1500);
     const toy = () => js(`__p.toy('ballenbak')`);
     await t.ev(`__p.placeAt(${o[0] - 28.6}, ${o[1] + 24.6})`);
@@ -148,7 +161,7 @@ export default async function (t) {
   }
   // the street: seen from everywhere she comes, white and in colour, and walked through both gates by finger
   if (only === 'white' || only === 'gay') {
-    await story(only === 'white' ? 'The fair: through the great doors, all white' : 'The fair: together again, along the ribbon');
+    await story(only === 'white' ? 'The fair: through the great doors, all white' : 'The fair: together again');
     await t.sleep(1200);
     const W = only === 'white' ? 'v-' : 'w-';
     await shot(W + '0');
@@ -160,7 +173,7 @@ export default async function (t) {
   }
   // the garden from where she comes and goes: the bridge, before each ride, the wide way, the maypole
   if (only === 'lawn') {
-    await story('The fair: together again, along the ribbon');
+    await story('The fair: together again');
     for (const [n, x, z] of [['bridge', -14.9, 17], ['wheel', -19.4, 11.6], ['swings', -31, 9.4], ['cups', -41.6, 10], ['way', -36, 16.6], ['pole', -20.6, 25.4]]) {
       await t.ev(`__p.placeAt(${o[0] + x}, ${o[1] + z})`);
       await t.sleep(1900);
@@ -173,7 +186,7 @@ export default async function (t) {
   if (only === 'cups') {
     const cups = () => js(`__p.toy('kopjes')`),
       say = async n => console.log(n, JSON.stringify(await cups()));
-    await story('The fair: together again, along the ribbon');
+    await story('The fair: together again');
     await t.sleep(1200);
     await t.ev(`__p.placeAt(${o[0] - 41.6}, ${o[1] + 10})`);
     await t.sleep(2500);
@@ -239,7 +252,7 @@ export default async function (t) {
   if (only === 'guests') {
     const { GUESTS } = await import('../game/fair-guests.js').catch(() => ({}));
     const list = GUESTS?.map(g => [g[0], g[2]]) ?? [['kangoeroe', [-9, 14]], ['giraf', [-7.4, 10.5]], ['nijlpaard', [-9.8, 22.2]], ['olifant', [1.3, 11]], ['stelten', [3.5, 13.8]], ['zebra', [-0.1, 22.9]]];
-    await story('The fair: together again, along the ribbon');
+    await story('The fair: together again');
     await t.sleep(1500);
     const beats = { kangoeroe: [600, 3300, 700], giraf: [1900, 2200, 2300], nijlpaard: [700, 2900, 900], olifant: [2400, 2000, 3200], stelten: [500, 2400, 900], zebra: [700, 1200, 1400] };
     for (const [i, [name, [x, z]]] of list.entries()) {

@@ -17,7 +17,7 @@ otherwise about the garden, this page holds.
 
 ## Who does what, in this order
 
-1. **Done:** the swing ride, the shore, the jetty, the rails, every ride's place, the pond, the ribbon, all camera pictures, the smaller teacups, and the boardwalk's floor and planks
+1. **Done:** the swing ride, the shore, the jetty, the rails, every ride's place, the pond, all camera pictures, the smaller teacups, and the boardwalk's floor and planks
    (`fair-boardwalk.js`; each plank runs on over the shore, so no water shows between it and the garden).
 2. **Then side by side:**
    - **Done:** the ways (`fair-ways.js`), the rest of the boardwalk (`fair-boardwalk.js`), the shore (`fair-shore.js`), the planting and the tent (`fair-planting.js`).
@@ -31,18 +31,18 @@ otherwise about the garden, this page holds.
 | Big wheel | -19.4, 7.0 | in the pond; planks to z 10.15 |
 | Swing ride | -31, 5.0 | measures in `regenboog-swings.md` |
 | Teacups | -41.6, 5.0 | saucer 2.85 from middle to edge, tent 4.4 |
-| Ball bath | -31.6, 23.0 | an oval: 3.3 to each side and 2.5 to the front and back, and 0.46 more with its rim (north edge at z 20.0); open lawn south and west of it |
-| Maypole | -18.6, 24.6 | south of the way, away from the ribbon |
+| Ball bath | -31.6, 23.0 | an oval pit in the land (`pitOutline`): 3.3 to each side and 2.5 to the front and back, and 0.5 more with its cushion (north edge at z 20.0); open lawn south and west of it |
+| Maypole | -18.6, 24.6 | south of the way |
 | Station, platform | -46, 14 and -44.4, 15.2 | |
 | Jetty | -49, 20, planks x -55.3..-49.9 | she stands at (-53.8, 20) after the ride |
 | Boardwalk | x -51.8..-48.9, z 4.2..25.2 | look-out round (-50.6, 4.0), radius 2 |
 | Alpacas | (-22, 22.8) and (-17, 13) | |
 
-**The ways** (`ways` in the draft; colours `PATH`, `PEDGE`), all joined up as one surface, the ribbon on top:
+**The ways** (`ways` in the draft; colours `PATH`, `PEDGE`), all joined up as one surface:
 
 - the wide one, 2 wide: (-14.4, 17), (-18.5, 16.6), (-24, 16.9), (-30, 16.3), (-36, 16.6), (-43, 17.6), (-49.2, 20);
 - 1.6 wide, to the wheel: (-17.2, 16.9), (-18.3, 14.4), (-19.4, 11.2); to the swing ride: (-29.8, 16.4), (-30.8, 12.8), (-31, 9.6); to the teacups: (-40.2, 17), (-40.8, 14), (-41.2, 11.6), (-41.6, 9.6);
-  to the station: (-43.4, 17.6), (-44.3, 16.8); 1.5 wide, to the bath: (-25, 16.9), (-25.4, 19.2), (-27, 21.6), (-28.4, 22.6);
+  to the station: (-43.4, 17.6), (-44.3, 16.8); 1.5 wide, to the bath: (-25, 16.9), (-25.2, 19.2), (-26, 21.4), (-27.1, 22.6);
 - they widen before the ride: radius 1.4 at (-19.4, 11.6), 1.7 at (-31, 9.2), 1.7 at (-41.6, 9.7).
 
 ## Planting
@@ -69,12 +69,14 @@ White before the surprise, like everything else (`fair.twin`).
 
 Something to come back to: she runs in, and every time something else happens. Nothing has to be done there and nothing can go wrong.
 
-- **Wading** (`fair-bath.js`). The balls come up to her waist. They pile up before her, close behind her, and show the sun on the floor for a moment. She hops over the rim; a tap is a run and a jump, and her sister
-  jumps after her. What she pushes stays in, only what is thrown lands on the lawn, and hops back by itself after a while.
-- **The rainbow.** Left alone the balls lie in rings of colour. Playing stirs them; when everybody has been out for some seconds, each hops back to its own ring.
+- **It is dug into the lawn**, full to the brim with balls of six colours, mixed, with a soft cushion lying round it. She is in it, not on it: a pile on top of the grass felt like stacked balls. Under the
+  loose balls lies a layer that never moves, so no floor ever shows.
+- **Wading** (`fair-bath.js`). She hops over the cushion, sinks in up to her middle and goes slowly. The balls press against her and flow back behind her, as water does.
+- **The jump.** A tap is a run and a jump: she goes right under, balls fly mostly straight up and come down round her, and up she comes. Her sister jumps after her.
+- **Balls outside.** What lands on the cushion rolls in again; what lands on the lawn stays there, to be kicked about, and the elephant sucks it up first. Nothing goes back by itself while she can see it: that
+  is done when she is far away. No net round it: the hedge and the cushion stop most balls, and a net would stand before her.
 - **The elephant in the hedge** (`fair-elephant.js`) is a hedge until she taps it. Then it opens an eye, sucks up balls and sprays them over the bath. Tapped on while it is busy it takes more and blows
   harder; the third time is too much and it sneezes.
-- **The armadillo** (`fair-armadillo.js`) lies rolled up among the balls, a little larger, with bands. Now and then it peeps. Touched, it pops up, looks at her, and bounces off to hide in another corner.
 - **The horn.** While they wade, balls stick on the unicorn's horn. At three it shakes them off.
 - **Sounds:** soft pops, a rustle, a sneeze, a giggle. No notes for what she pushes.
 
@@ -115,7 +117,6 @@ No telescope on it: that belongs to the treehouse. What comes in its place is so
 
 ## What was tried
 
-- **The ribbon**, by taps on the ground from the bridge to the parcel: every tap lands where it should, and the ball is full at the platform.
 - **The first ride, whole:** station, round, last hill by tapping, star, sea, jetty; and an ordinary round past the planting up to the last hill. Nothing stands in the way, and at the star no other island is in the picture.
 - **The last hill swings in its own way** (`BEHIND` in `fair-track.js`). The rails run low behind the rides for a long way, and the boat rolled back as far as the big wheel. Now it swings as if a hill stood
   behind it too, and with steady tapping it is at the top after some 12 seconds.
@@ -132,3 +133,24 @@ and mama, the fireworks, a breath, the drop. After the splash the fireworks wait
 unwrapping. Both look up from low, so that behind the star there is only sky.
 
 **Not tried:** a real phone, the sound. A pretend one: the end of `regenboog-fair-playtest.md`.
+
+## The coaster thought through again: proposed; star A turned down, the rest not chosen, nothing built
+
+Pictures drawn by `tests/islands/ride-ideas.js` (`ONLY=boat,ride,fire,star node cdp.mjs tests/t-ride-ideas.mjs`): [boat](regenboog-garden/ride-ideas-boat.jpg), [ride](regenboog-garden/ride-ideas-ride.jpg),
+[fireworks](regenboog-garden/ride-ideas-fire.jpg), [star](regenboog-garden/ride-ideas-star.jpg). What is wrong with the first version: a box is no boat and it stands on dry land; the rails are nearly flat along the
+south and the camera holds the boat still in the picture, so speed never shows; the bursts are all of one kind; nobody sees the star arrive.
+
+- **The boat** lies wrapped in its own shape, oar and all, on a slip beside the jetty. Who put it there: the fairy, where a boat belongs. The paper flies off, it slides into the sea, they hop in, and
+  the rails come up out of the water with a little wagon that takes it. So nobody has to understand wheels on a boat, and the splash at the end brings it back to the same jetty. The ordinary cart keeps the station.
+- **The ride, about 50 seconds, four moments.** (1) The climb, clack by clack, to right over the big doors, and two seconds of quiet with the whole fair below. (2) The dive, behind the workshop, through three sheets of
+  her painted paper that hang there to dry; each keeps a hole. (3) Once round over the sea behind the town hall, on its side, the low side through the water. (4) Over the last hill, and the
+  rails end in the air: the boat leaves its wagon, floats for some seconds, and splashes down off the jetty. With star B or C the rails run on over the last hill instead. The camera
+  hangs back on the climb, falls behind them in the dive and catches up, and leans along in the turn.
+- **The fireworks** show how they are folded: fans at each clack of the climb, accordion streamers along the dive, flowers that open ring after ring as they float with the star, and last, in the calm water, a curtain of
+  gold that parts before mama.
+- **The star**, last seen flying off over their heads at the eruption. How it gets there and how they get it are one small story; swinging up to a star that hangs at the top is gone in A and C.
+  - (A, turned down) After the hug it comes floating down at last, slow as a leaf, over the street and out over the sea. They leap off the end of the rails, all goes slow, and a finger on the boat steers it to
+    the star. Missed: it floats down after them into the boat.
+  - (B) It has been there all along, white like the rest of the frozen fair, and stays white when the colour comes back. At the top the boat stops by itself; each touch gives one point its gold, and the fifth sets it free.
+  - (C) It fell into the little cart, which rolls off with it. The ride is a chase: taps make the boat go faster, and it always gets there; at the bump the star tumbles over into the boat.
+- **Hard:** the climb and the turn must not stand in the pictures of the garden and the square; the hill over the big doors is close to the camera there and has to be tried first.

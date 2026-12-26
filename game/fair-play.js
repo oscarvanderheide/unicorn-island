@@ -4,14 +4,12 @@
 //   the machine  a turn of its crank and a gumball rolls to her over the open street; chewed, it is a bubble that lifts her off her feet
 import { gumballs } from './gumball.js';
 import { bath } from './fair-bath.js';
-import { armadillo } from './fair-armadillo.js';
 import { elephant } from './fair-elephant.js';
 
 export function fairPlay(S, fair, machine) {
   const { sfx } = S,
     pit = bath(S, fair),
-    green = elephant(S, fair, pit.pit),
-    dillo = armadillo(S, fair, pit.pit);
+    green = elephant(S, fair, pit.pit);
   /* ---------------- the machine's crank ---------------- */
   const gums = gumballs(S, machine);
   for (const g of machine.faces)
@@ -31,9 +29,8 @@ export function fairPlay(S, fair, machine) {
       gums.step(o);
       pit.step(o.dt);
       green.step(o.dt);
-      dillo.step(o.dt);
     },
-    toys: { ...pit.toys, ...green.toys, ...dillo.toys, kauwgom: { state: gums.state } },
-    spots: { ...pit.spots, ...green.spots, ...dillo.spots, ...gums.spots }
+    toys: { ...pit.toys, ...green.toys, kauwgom: { state: gums.state } },
+    spots: { ...pit.spots, ...green.spots, ...gums.spots }
   };
 }

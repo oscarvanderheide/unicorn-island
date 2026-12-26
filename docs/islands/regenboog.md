@@ -24,13 +24,13 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
    fairground doors with a sleeping sun on them, between round bushes. She rings the bell, two eyes look out at her, something goes clonk, and
    the great doors slide apart: no small door in them. She walks in, the camera goes ahead of her, and doors, bushes and wood sink into the ground behind her.
 2. **The white fair** (`square`). A street of blank card, quiet, and she may wander as long as she likes. Before the town hall stand two white covers, one with her sister's shape and
-   one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! *Bubble, the fairy: a big parcel in colourful paper.* The workshop's door, the
-   only coloured one in the street, stands open from then on. Nobody points at it.
+   one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! *Bubble, the fairy: a big parcel in colourful paper.* The workshop's gate
+   stands open from then on. Its round pink handle is the only thing with colour in the whole white street. Nobody points at it.
 3. **The paper** (`asked`, `paper`, `small`). She makes it with her own feet: paint, stamps with the pogo stick, glitter, and the snapper cuts it off. The roll is too big for the door; the
    witch's potion makes it small.
 4. **The surprise** (`party`). Everything goes black, only eyes. Lamp after lamp goes on, the colour runs down the street, and everybody comes to her with two parcels in her own paper: her sister and
    her unicorn. *Bubble over the sisters: the star. Then: their boat.* The film: [regenboog-surprise.md](regenboog-surprise.md).
-5. **The ribbon** (`ribbon`). The garden's gate opens. Past the bridge they look up and see the star, high over the rails. A purple ribbon runs through the garden to the station.
+5. **Into the garden** (`ribbon`). The garden's gate opens: roses round the arch, a hedge in lamplight behind it. Nothing leads to the boat, they find it by exploring. Past the bridge they look up and see the star, high over the rails.
 6. **The last parcel** (`boat`). In it is their own boat, on wheels. Round the whole fair, up the last hill by swinging, the star at the top, mama in the sky, and down into the sea.
 7. **Free** (`done`). They sit in the boat at the jetty; the whole sea is open.
 
@@ -69,7 +69,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 - **Everything has a blank white twin** (`fair.twin`) until the surprise, also what is added to the garden. Never change a shared `paper()` material. Not white: she, the parrot, the jungle, the fairy, the workshop's two doors and what is behind them.
 - **She is alone from `jungle` to `party`** (`ALONE` in `fair.js`): no sister, no unicorn, no way off the island.
 - **Her face follows the story, also while she walks and stands** (`mood` in `fair.js`): sad from the landing until she is through the doors, confused from her first sight of the white fair,
-  glad again only when her sister and her unicorn are both unwrapped. No smile in between. Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a picture at each step.
+  glad from the moment she sees the two parcels come. Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a picture at each step.
 - **Camera:** one still picture per place that glides into the next, no zoom for a toy. A place that gets a picture of its own needs it upright too: `tall` and `riseTall`, and `up` for a film's shot
   with a fixed `dist` and `fov`. Upright such a shot is only a quarter as wide.
 - **What stands south of her must not hide her.** The doors, the wall and the wood sink step by step as she walks away from them, never all at once. The ball bath's hedge sinks away while she is behind it.
@@ -83,7 +83,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 - jungle and doors: `jungle`, `lion`, `doors`, `theatre`
 - street and surprise: `street`, `townhall`, `square`, `guests`, `keepers`, `parade`, `fairy`, `dark`
 - workshop: `workshop`, `barn`, `puddles`, `stamps`, `glitter`, `snapper`, `wrap`; the prints themselves in `game/paperworks.js`
-- garden: `garden`, `ways`, `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`, `armadillo`
+- garden: `garden`, `ways`, `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`
 - ride and after: `station`, `ride`, `track`, `along`, `cliff`
 
 **Tests:** `t-fair-story` plays the whole story (`UP=1 FINGER=1` upright with touches), `t-fair-phone` every place at phone size, and most pieces have a `t-fair-<piece>` of their own. In the story

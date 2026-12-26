@@ -3,7 +3,7 @@
 How the square of the fair (`regenboog-fair-plan.md`) is laid out. Where the two differ, this page holds. Set's measure: x east, z south. Built in
 `game/fair-street.js` (houses, gates, paving, lights), `game/fair-townhall.js` (`regenboog-townhall.md`), `game/fair-play.js` and `game/gumball.js` (crank, ball bath). The pictures and code in
 `regenboog-street/` are the drafts it was built after, not a module to load. Tests: `ONLY=white|gay|play node cdp.mjs tests/t-fair-square.mjs`,
-`ONLY=white|gay` `tests/t-fair-walk.mjs` for the gates and walls, `ONLY=foot|ride|parcel` `tests/t-fair-ribbon.mjs` for the ribbon and the taps in the gate.
+`ONLY=white|gay` `tests/t-fair-walk.mjs` for the gates and walls, `ONLY=look|taps` `tests/t-fair-gardengate.mjs` for the garden's gate, `tests/t-fair-gate.mjs` for the workshop's.
 
 ## The idea
 
@@ -28,16 +28,17 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 | (-8.75, 10.7) 0.9, 2, gable | (2.75, 10.7) -0.9, 2, stepped |
 | (-7.5, 7.9) 0.55, 3, mansard | (1.5, 7.9) -0.55, 3, gable |
 
-- **Gates.** Each is a house with an arch she walks through, and an alley behind it: west to the bridge (x -13.5, z 17), east to the stage door (7, 17). Garden gate: blue bars
-  under a wreath of flowers. Workshop gate: two green barn doors on a rail, a big footprint in paint on each; they slide apart, and behind them is the alley in warm lamplight. **These doors keep their colour in the white street, shut and open: the only coloured thing there** (also the struts behind the guests are pale), so she finds the workshop by herself. Nobody and nothing points at it, and no paper hangs in it. They open when bridge and stage door open. Alley walls: north (z 15.7) 2.6 high, **south (z 18.5)
+- **Gates.** Each is a house with an arch she walks through, and an alley behind it: west to the bridge (x -13.5, z 17), east to the stage door (7, 17). Garden gate: blue bars,
+  and **the garden has grown out through it**: green and roses thick round the arch, lawn and the garden's path out onto the paving, and behind it a hedge instead of a wall. As it opens the hedge lights up, with
+  lamps on a string and among the roses: green and light between pink and brown houses, that is how one notices it. No sign, no arrow. White like the rest till the colours come. Workshop gate: two green barn doors on a rail, a big footprint in paint on each; they slide apart, and behind them is the alley in warm lamplight. **In the white street they are blank too, shut and open, with the alley and the light behind them. Only the round pink handle of the left door keeps its colour: the one coloured thing there is, small, so that it has to be found.** Nobody and nothing points at it, and no paper hangs in it. They open when bridge and stage door open. Alley walls: north (z 15.7) 2.6 high, **south (z 18.5)
   at most 0.55**, or it hides her.
 - **Town hall** (-3, 6.6), `SPOTS.hall`: `regenboog-townhall.md`. Nothing stands on the middle before it for good: this is the town square, without rides. The teacups
   are in the garden.
 - **Gumball machine** (1.62, 10.3): a small one with a crank, against the wall beside the sweet shop on the east side. The gumball rolls to her over the open middle.
 - **The two covers** (-4.4, 10.4) and (-1.6, 10.4), `COVERS`: left and right of the foot of the town hall's steps, as statues stand that are still to be unveiled; the way up between them stays free. Until the surprise.
   The fairy is not there at first; after her film she stays by them with her scrap.
-- **Parcels** (-3.1, 20.1), `SPOTS.parcels`: open paving until the surprise brings them down the street. The fairy: from the ribbon on she
-  stands at (0.35, 18.5), in sight between the zebra and the man on stilts, on the way to neither gate, whistling. The ribbon does not begin here but on the grass past the bridge.
+- **Parcels** (-3.1, 20.1), `SPOTS.parcels`: open paving until the surprise brings them down the street. The fairy waits for the roll at (-1.9, 18.4), in sight from the workshop's gate; after the hug she
+  stands at (0.35, 18.5), in sight between the zebra and the man on stilts, on the way to neither gate, whistling.
 - **Lanterns** (-7.3, 19.9), (1.3, 19.9), (-7.5, 14.9), (1.5, 14.9): one thin post each, a warm patch on the paving under it.
 - **Overhead:** two strings from house to house, 6 to 6.3 high: lights at z 23.4, flags at z 21.4 (further north they hang across the clock, or before her as she stands on the steps). The one at z 23.4 is loose
   (`rope` in `fair-street.js`): the sloth hangs on it, it sags where he hangs, and its lamps go on and off.
@@ -59,26 +60,27 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 
 **At the unwrapping** everybody stands close together in a half circle behind the parcels, open to the camera, all of them happy, the tall ones at the back with
 a string of flags between them (`PARTY` in `fair-guests.js`). The girl on the left, the fairy on the right. The panda with the cart stands in the
-middle at the back, and from the jungle come the lion and the parrot, who sits on his head (`fair-keepers.js` borrows both; when the ribbon begins the
+middle at the back, and from the jungle come the lion and the parrot, who sits on his head (`fair-keepers.js` borrows both; after the hug the
 parrot flies off and the lion trots out by the doors, and they are back at their own spots). Every parcel that opens: popcorn over everybody, and
 the lion cheers, first with a mew, then with a roar. Confetti, streamers. A welcome, not a birthday: no candles, no numbers.
 
 **The little parade** (`fair-parade.js`), by itself, every two minutes or so while she is on the street: a drum roll, everybody gets in line, the woman on stilts
 in front and the popcorn cart at the end, and they march one and a half times round the open middle to a tune of their own, while the island's music is
 soft. They bend round whoever stands in the way. If she walks along (beside one of them for two seconds, and a step further meanwhile: she is much faster than they are, so she walks and stands in turn), her sister and the unicorn hop on the beat and confetti falls on them. A tap on one of
-them is a leap with confetti. Whoever is wrapped marches as a parcel. Not before the ribbon, not in a film.
+them is a leap with confetti. Whoever is wrapped marches as a parcel. Not before the step `ribbon`, not in a film.
 
 **Lent out:** `fair.parts.square.lend(true)` takes the six guests and the panda with the cart off the street (not drawn, nothing to tap, whatever they did is over, no parade or
 popcorn round begins), `lend(false)` puts them back at their own places. For the little theatre in the jungle. Not saved; white paper or another step of the story ends it by
 itself. Sloth, mole and lamps go on.
 
 **White:** the same street as blank card: windows dark blue-grey, no lights, no wares, everybody frozen in the middle of what they do. Odd and
-empty, not frightening.
+empty, not frightening. Behind the houses stand sheets of white card, cut like clouds and hills (`behind`), so that no green, sea or blossom of the garden shows over the roofs or
+between them. They sink into the ground as the colour comes down the street.
 
 ## The ball bath, in the garden
 
 At (-24.3, 21.4), about 2.3 across the balls from the middle, with a rim to climb over: much larger than it was (1.55), and lawn on every side for balls that roll out. South of
-the ribbon, west of the maypole, between station and jetty. White until the party like the rest. The alpaca at (-17.6, 22.6) can stay.
+the wide way, west of the maypole, between station and jetty. White until the party like the rest. The alpaca at (-17.6, 22.6) can stay.
 
 ## Camera
 
@@ -86,10 +88,10 @@ the ribbon, west of the maypole, between station and jetty. White until the part
 before, so that roofs and the clock are in the picture.
 
 Zones: `plein` x -9.75..3.75, `tuin` west of it, `werkplaats` east of it, and an alley each its own: `steeg-tuin` and `steeg-werk`, turned 0.42 (from the garden's side and from
-the workshop's), because from straight before them the front houses stand between. (The film in which the fairy brings the girl out cuts there for the same reason: from the alley to the street before the gate.) The border lies just behind the gates: before a shut one the picture stays the street's.
+the workshop's), because from straight before them the front houses stand between. The border lies just behind the gates: before a shut one the picture stays the street's.
 
 **Taps:** one in a gate, or on the house it stands in, takes her right through, either way; from the garden also one on the alley's high wall or on the backs of the houses.
-From the garden's gate to the boat's parcel is four taps, the last three along the ribbon.
+From the garden's gate to the boat's parcel is four taps along the wide way, or one on the parcel as soon as it shows.
 
 ## Checked in the draft, at 750 × 313
 
@@ -97,7 +99,7 @@ From the garden's gate to the boat's parcel is four taps, the last three along t
 - From the middle (-3, 20.6) both gates, the town hall, the crank, every guest and the shops are in the picture and clear of the buttons, except the front shop on the east
   side: the unicorn button covers its keeper. It is free again from the doors, and when she walks to it.
 - The rails run along z 27 (over the wall) and z -0.6: all houses stand between z 7 and 25.5, so nothing touches them.
-- In the game: both gates walked there and back, no way through houses and walls, the ribbon followed to its end on foot and riding. Passing through a gate she is out of
+- In the game: both gates walked there and back, no way through houses and walls, Passing through a gate she is out of
   sight for about a second.
 - Not checked: the ride's view of the roofs, a real phone.
 

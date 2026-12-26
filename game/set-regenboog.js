@@ -4,13 +4,14 @@
 //   jungle, doors       fair-jungle.js, fair-doors.js      the landing, the parrot, the wall with its bell
 //   square, fairy       fair-square.js, fair-fairy.js      the merry-go-round and the fronts; who asks for paper, and the surprise
 //   workshop            fair-workshop.js                   behind the fronts: paint, prints, the roll
-//   garden              fair-garden.js                     over the bridge: the ribbon's way, the wheel, the maypole
+//   garden              fair-garden.js                     over the bridge: the wide way, the wheel, the maypole
 //   planting            fair-planting.js                   what grows round the rides
 //   ride, station       fair-ride.js, fair-station.js      the rails, the last parcel, up to the star and into the sea
 //   (by boat to the castle: fair-cliff.js, which belongs to the sea and is called by voyage.js)
 // How far the story is, what is open and what is white: fair.js. A piece draws a wall; the stop in it is here (`bars`).
 import { THREE, paper, slab, blob, edgeMat, whiteEdge, grassMap, grassBump, facet } from './kit.js';
 import { shore } from './props.js';
+import { pitOutline } from './fair-bath.js';
 import { hallSteps } from './fair-townhall.js';
 import { regenboogLand, BACK } from './lands.js';
 import { theFair, STEPS, SPOTS, LINES } from './fair.js';
@@ -54,7 +55,7 @@ export default {
     const fair = (S.shared.fair = theFair(S));
 
     /* ---------------- the land and the jetty ---------------- */
-    shore(S, [[SAND, 0, 0.87, paper('#8fb98a', { map: grassMap, bump: grassBump })]]);
+    shore(S, [[SAND, 0, 0.87, paper('#8fb98a', { map: grassMap, bump: grassBump }), [pitOutline(0.05)]]]);
     for (let x = J0; x < JE - 0.02; x += 0.32)
       root.add(
         slab(rect(x, BR.z0 - 0.05, Math.min(x + 0.28, JE), BR.z1 + 0.05), 0.02, 0.06, paper('#c9a878'), edgeMat)

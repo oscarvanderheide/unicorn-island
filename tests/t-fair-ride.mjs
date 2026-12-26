@@ -7,7 +7,7 @@
 //   ONLY=tell                                          what tells the story: the star seen from the garden, the boat out of its paper. SPEED=1
 //   ONLY=parcel                                        the last parcel falls open
 //   ONLY=tap                                           what a tap on and round the boat goes to, and from behind it the ride begins
-//   ONLY=wind                                          a tap on the parcel from across the garden: she winds up the ribbon to it; the next opens it
+//   ONLY=far                                           one tap on the parcel from across the garden: she walks there and opens it
 //   ONLY=cart                                          the ordinary cart, once round and home
 import { film } from './film.mjs';
 export default async function (t) {
@@ -15,9 +15,9 @@ export default async function (t) {
     taps = +(process.env.TAPS ?? 1),
     n = +(process.env.N ?? 0),
     STORY = {
-      wind: 'The fair: together again, along the ribbon',
-      parcel: 'The fair: together again, along the ribbon',
-      tell: 'The fair: together again, along the ribbon',
+      far: 'The fair: together again',
+      parcel: 'The fair: together again',
+      tell: 'The fair: together again',
       cart: 'The fair: the star is hers, the sea is open'
     }[only] || 'The fair: the boat on its rails',
     js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
@@ -42,7 +42,7 @@ export default async function (t) {
   await t.sleep(2500);
   await ready();
   // (the origin of the island, from where the story book puts her at this step)
-  const [px, pz] = { tell: [-4.4, 21], parcel: [-4.4, 21], wind: [-4.4, 21], cart: [-53.8, 20] }[only] || [-44.4, 15.2],
+  const [px, pz] = { tell: [-4.4, 21], parcel: [-4.4, 21], far: [-4.4, 21], cart: [-53.8, 20] }[only] || [-44.4, 15.2],
     g = (await js('__p.info()')).girl,
     O = [g[0] - px, g[1] - pz];
   if (only === 'parcel' || only === 'cart') {
@@ -55,16 +55,11 @@ export default async function (t) {
   const at = await js(`__p.screenOf(${O[0] - 46}, 1.0, ${O[1] + 14})`);
   await t.shot(`tmp-shots/ride-${only}-0.png`);
   console.log('tap on', await t.ev(`JSON.stringify(__p.tapPoint(${at[0]}, ${at[1]}))`));
-  if (only === 'wind') {
-    const step = async () => (await js(`__p.toy('kermis')`)).step,
-      wound = async () => (await js(`__p.toy('lintje')`)).ribbon;
+  if (only === 'far') {
     await t.ev(`__p.tap('grootpak')`);
-    console.log((await until(async () => (await wound()) > 0.95, 25)) ? 'ok   the ribbon is wound up' : 'FAIL left lying at ' + (await wound()));
-    await t.sleep(1500);
-    await t.shot('tmp-shots/ride-wind.png');
-    console.log((await step()) === 'ribbon' ? 'ok   the parcel is still shut' : 'FAIL it opened by itself');
-    await t.ev(`__p.tap('grootpak')`);
-    console.log((await until(async () => (await step()) === 'boat', 8)) ? 'ok   the next tap opens it' : 'FAIL it stays shut');
+    // (they stop and look up at the star on the way)
+    console.log((await until(async () => (await js(`__p.toy('kermis')`)).step === 'boat', 40)) ? 'ok   one tap from the square, and the parcel is open' : 'FAIL it stays shut, she stands at ' + JSON.stringify((await js('__p.info()')).girl));
+    await t.shot('tmp-shots/ride-far.png');
     for (const l of t.logs) if (/EXC|error/i.test(l)) console.log('LOG', l.slice(0, 400));
     return;
   }

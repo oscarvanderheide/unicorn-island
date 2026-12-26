@@ -9,6 +9,7 @@ import { THREE, paper, card, whiteEdge, lazyTex, paperBump } from './kit.js';
 import { drawPrints, SAMPLE } from './paperworks.js';
 import { starPast } from './loststar.js';
 
+/** ('ribbon': together again, and they look round for the boat. There was a ribbon to follow once; the name stays, it is in the saves) */
 export const STEPS = ['jungle', 'square', 'asked', 'paper', 'small', 'party', 'ribbon', 'boat', 'done'];
 /** the steps in which she is alone on the island: no sister, no unicorn (paper.js, S.alone) */
 export const ALONE = ['jungle', 'square', 'asked', 'paper', 'small', 'party'];
@@ -79,7 +80,7 @@ const STANDS = {
 const idx = step => STEPS.indexOf(step);
 /** a save that has the island, but from before the fair: with the star it is all behind her, without it she begins in the jungle */
 export const fromOld = gear =>
-  gear.island && !gear.fair ? { step: starPast(gear, 'worn') ? 'done' : 'jungle', prints: [], ribbon: 0 } : gear.fair;
+  gear.island && !gear.fair ? { step: starPast(gear, 'worn') ? 'done' : 'jungle', prints: [] } : gear.fair;
 
 const WHITE = '#f1f3f5',
   WHITE_EDGE = '#d3d7dc',
@@ -110,7 +111,7 @@ export function theFair(S) {
   /** on to `step`: kept in the save, and everybody hears it. Never back. False when she was there already */
   const go = step => {
     if (past(step)) return false;
-    gear.fair = { prints: [], ribbon: 0, ...gear.fair, step };
+    gear.fair = { prints: [], ...gear.fair, step };
     if (step === 'done') {
       gear.parrotOar = 'back';
       gear.boat = 'regenboog';
@@ -283,20 +284,13 @@ export function theFair(S) {
     /** a piece of card in her paper, cut to `pts` ([x, y], upright, as kit.js `card`) */
     wrap: (pts, thick = 0.05) => card(pts, thick, printed, whiteEdge),
 
-    /* ---- the ribbon ---- */
-    /** how much of the ribbon she has wound up (0 .. 1) */
-    ribbon(k) {
-      if (k !== undefined && gear.fair) gear.fair.ribbon = Math.max(gear.fair.ribbon || 0, Math.min(1, k));
-      return (gear.fair && gear.fair.ribbon) || 0;
-    },
-
     /* ---- alone ---- */
     /** her sister and her unicorn are back, a moment before the save says so (as they jump out of the parcels) */
     together: () => S.alone(false),
     /** how she feels, all of it: sad in the jungle, for she has lost them; confused from her first sight of the white fair; glad
-     *  (null) once her sister and her unicorn are both out of the paper */
+     *  (null) as soon as she sees the two parcels come */
     mood() {
-      if (!at() || past('ribbon') || fair.parts.fairy?.both()) return null;
+      if (!at() || past('ribbon') || fair.parts.fairy?.gifts()) return null;
       return at() === 'jungle' && S.girl.z > S.at([0, LINES.wall.z])[1] ? 'sad' : 'confused';
     },
 
@@ -356,7 +350,6 @@ export function theFair(S) {
       step: at(),
       white: fair.white(),
       prints: fair.prints().length,
-      ribbon: fair.ribbon(),
       alone: S.alone()
     })
   };
