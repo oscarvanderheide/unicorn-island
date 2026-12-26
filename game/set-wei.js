@@ -1303,7 +1303,7 @@ export default {
         sisterWall: () => walls[3], // (her sister climbs up the last wall for the hatching, and down it after the stars)
         beacon: true,
         // (in the storm the nest is wet and cold: the egg goes in only after the night in the shed, shednight.js)
-        notNow: () => !!stormNight?.dark(),
+        notNow: () => !!stormNight?.early(),
         cold: () => stormNight.atNest(),
         slideAt: [58.15, -14.35], // (beside the slide's mouth, where her sister waits to go down with her)
         after: done => herd.summit.start(done)
@@ -2043,7 +2043,8 @@ export default {
       way: gorgeWay,
       mid: gcz,
       fall: CURTAIN_X,
-      up: [56.2, -6.0]
+      nest: [NEST_AT[0], H_TOPM, NEST_AT[1]],
+      eastPicture: () => eastView.now()
     });
     stable.stays(stormNight.keeps);
     // the waterfall over the gorge's end (gorge.js)
@@ -2566,7 +2567,6 @@ export default {
         basin: [60.6, 0.2],
         pool: [62.9, -1.2], // (the tarn's west bank)
         goat: [65.0, -6.9],
-        climb: [56.2, -4.6], // (the foot of the first wall)
         bridge: [58.9, -7.6],
         pillars: [63.4, -11.4],
         top: [58.6, -14.3],

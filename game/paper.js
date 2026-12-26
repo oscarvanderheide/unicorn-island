@@ -1294,18 +1294,18 @@ function buildSet(def) {
       eveTarget = 1;
       dusk = Math.sin(Math.min(1, Math.max(0, k)) * Math.PI);
     },
-    /** dark and pouring, asked for every frame (shednight.js): `k` how dark it is (0 .. 1), `rain` whether it rains, `rise` the
+    /** dark and pouring, asked for every frame (shednight.js): `k` how dark it is (0 .. 1), `rain` how hard it rains (0 .. 1, or just whether), `rise` the
      *  sky glows as at sunrise. The button does nothing meanwhile; not asked for any more, it is an ordinary dry day */
     storm: (k, rain = true, rise = false) => {
       const was = !!eveTarget;
       storming = 2;
       eve = eveTarget = k;
-      rainTarget = rain ? 1 : 0;
+      rainTarget = +rain;
       if (rise) dusk = Math.sin(k * Math.PI);
       const night = k > 0.5;
       if (night !== was || skyNight !== night) {
         skyIcon(night);
-        rainTarget = rain ? 1 : 0;
+        rainTarget = +rain;
       }
     },
     ending: () => goHome(), // the end of the story: the unicorn flies the sleeping girls home to bed, and they dream of an egg again
@@ -8044,12 +8044,8 @@ const STORY_POINTS = [
       ['The potion: to the pumpkin on the bridge', { stage: 'ei', gear: T0, at: ['dorp', 'thorns'], seen: ['ei'] }],
       ['The meadow: the egg to the nest on the hill', { stage: 'ei', gear: T0, at: ['wei', 'start'], seen: ['ei'] }],
       [
-        'The mountain: the first look at it',
+        'The mountain: the first look at it, and the storm',
         { stage: 'ei', gear: { ...T0, ...LAMB }, at: ['wei', 'fall'], seen: ['ei'] }
-      ],
-      [
-        'The mountain: the storm comes up on the first ledge',
-        { stage: 'ei', gear: { ...T0, ...LAMB, storm: 'seen' }, at: ['wei', 'climb'], seen: ['ei'] }
       ],
       [
         'The storm: the lamb leads them to the shed',

@@ -4,7 +4,7 @@
 //   sh tests/tools/film-sheet.sh meet                              -> tmp-shots/film-meet.mp4 and tmp-shots/film-meet.png
 // Every sound that starts meanwhile is written down with its moment (film-<name>.json): node tests/tools/film-sounds.mjs meet lays them out, each
 // with the picture as it was just then. That shows whether a sound comes at the right moment, not how it sounds.
-// ONLY: land, meet, leaves, bell, ask, give, hug, ride, cliff, whale (several with commas; each begins at a point of the story book)
+// ONLY: land, meet, leaves, bell, ask, give, hug, ride, cliff, whale, berg (the meadow's first look at the mountain; the camera of every frame in tests/tmp/berg-cam.json) (several with commas; each begins at a point of the story book)
 const [OX, OZ] = [155.05, 53.53];
 export default async function (t) {
   const fs = await import('node:fs');
@@ -22,7 +22,9 @@ export default async function (t) {
     ready = async () => {
       await until(() => t.ev('!!window.__p'), 30);
       await rest(2500);
-      await t.ev(`(() => { const e = document.getElementById('devfast'); if (e) (e.parentElement === document.body ? e : e.parentElement).style.display = 'none'; })()`);
+      await t.ev(
+        `(() => { const e = document.getElementById('devfast'); if (e) (e.parentElement === document.body ? e : e.parentElement).style.display = 'none'; })()`
+      );
     },
     story = async name => {
       const ok = await t.ev(`__p.story(${JSON.stringify(name)})`);
@@ -95,7 +97,9 @@ export default async function (t) {
       await until(on, 20);
       const b = Date.now();
       await free();
-      console.log(`     ${name}: begins at ${((b - a) / 1000).toFixed(1)} s, lasts ${((Date.now() - b) / 1000).toFixed(1)} s`);
+      console.log(
+        `     ${name}: begins at ${((b - a) / 1000).toFixed(1)} s, lasts ${((Date.now() - b) / 1000).toFixed(1)} s`
+      );
       await rest(after * 1000);
       await save(name);
     };
@@ -112,6 +116,19 @@ export default async function (t) {
     await rest(2500);
   };
   const FILMS = {
+    async berg() {
+      const at = (x, z) => `${x + 44.15}, ${z + 1.53}`;
+      await story('The mountain: the first look at it, and the storm');
+      await t.ev(`__p.placeAt(${at(48, 0)})`);
+      await rest(2500);
+      await start();
+      await t.ev(
+        `window.__cam = [], (function f() { const c = __p.cam(), q = __p.toy('onweer'); __cam.push([__p.clock(), q.film ? q.t : -1, ...c.pos, ...c.look, __p.info().girl[0] - 44.15]); requestAnimationFrame(f); })(), 1`
+      );
+      await t.ev(`__p.walkTo(${at(57.4, -1.2)})`);
+      await whole('berg', async () => (await toy('onweer')).film === 'berg', 4);
+      fs.writeFileSync('tests/tmp/berg-cam.json', JSON.stringify(await js('__cam')));
+    },
     async land() {
       await story('The beach: the boat, the seven rings and the star');
       const boat = () => toy('boot');
