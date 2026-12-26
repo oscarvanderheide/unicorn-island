@@ -154,7 +154,7 @@ export default async function (t) {
     await ground(-16.6, 37.2);
     await shot('5-bend');
     await ground(-14.2, 35.5, 300);
-    for (const s of [1, 2.7, 4, 5.8]) {
+    for (const s of [1.4, 4, 6, 8.6]) {
       ok(await until(async () => (await bird()).meet > s, 14), `the giggle, ${s}`);
       await shot(`6-meet${s}`);
     }
@@ -177,7 +177,7 @@ export default async function (t) {
   if (process.env.AT !== 'doors') {
     await shot('9-end');
     await tap(...(await leaf()).at);
-    for (const s of [0.8, 2.6, 3.4, 4.6, 6, 9]) {
+    for (const s of [0.8, 2.8, 3.8, 5.2, 7, 11]) {
       ok(await until(async () => (await leaf()).film > s, 14), `the leaves, ${s}`);
       await shot(`10-leaves${s}`);
     }
@@ -198,9 +198,9 @@ export default async function (t) {
   ok(await until(async () => (await js(`__p.toy('kermisdeuren')`)).film > 0.5, 6), 'the bell rings');
   await shot('6-ring');
   for (const [s, n] of [
-    [3.4, '7-eyes'],
-    [5.3, '8-down'],
-    [9.6, '9-tiny']
+    [4.6, '7-eyes'],
+    [7.2, '8-down'],
+    [13.6, '9-tiny']
   ]) {
     await until(async () => {
       const f = (await js(`__p.toy('kermisdeuren')`)).film;
@@ -214,7 +214,7 @@ export default async function (t) {
   await tap(O[0] - 1.9, 0.45, O[1] + 27);
   ok(await until(async () => (await js(`__p.toy('kermisdeuren')`)).through > 0, 6), 'she squeezes through');
   await t.ev('__p.speed(0.7)');
-  for (const s of [0.8, 1.8, 2.5, 3.8, 4.5, 4.8, 5, 5.7]) {
+  for (const s of [0.8, 1.8, 2.7, 4.7, 5.7, 6, 6.2, 7]) {
     await until(async () => (await js(`__p.toy('kermisdeuren')`)).through >= s, 20);
     await shot(`11-stuck${s}`);
   }

@@ -670,7 +670,8 @@ export function ferry(S, ends0) {
         const e3 = q => (q >= 1 ? 1 : q <= 0 ? 0 : q * q * (3 - 2 * q)),
           // (off in a third of a second, not in one frame)
           since = T - B.wait,
-          k = Math.min(1, (since < 0.35 ? (since * since) / 0.7 : since - 0.175) / 3.45),
+          // (onto the fair: longer in the air, so there is time to see who flies where)
+          k = Math.min(1, (since < 0.35 ? (since * since) / 0.7 : since - 0.175) / (B.boatTo ? 4.8 : 3.45)),
           e = k,
           top = 8.5,
           [tx, ty, tz] = B.to; // (up high, then down onto the arch's top)

@@ -157,7 +157,7 @@ export function station(S, fair) {
             if (f === S.uni) sfx.neigh();
           }
       });
-      if (burst > (eager ? 1.3 : 2.3)) {
+      if (burst > (eager ? 2 : 3.8)) {
         calm();
         S.stopPlay();
       }
