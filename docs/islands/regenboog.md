@@ -24,8 +24,9 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
    fairground doors with a sleeping sun on them, between round bushes. She rings the bell, two eyes look out, a tiny door opens right under them. She gets her head through and is stuck. The
    parrot gives her a peck, something goes clonk, and the great doors slide apart with her still in one of them, until she drops out. She walks in, the camera goes ahead of her, and
    doors, bushes and wood sink into the ground behind her.
-2. **The white fair** (`square`). A street of blank card, and one in colour: the fairy with her hiccuping wand, busy with something under a sheet. *Bubble, the fairy: a big parcel in
-   colourful paper.* She opens the way to the workshop.
+2. **The white fair** (`square`). A street of blank card, quiet, and she may wander as long as she likes. Before the town hall stand two white covers, one with her sister's shape and
+   one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! *Bubble, the fairy: a big parcel in colourful paper.* The workshop's door, the
+   only coloured one in the street, stands open from then on. Nobody points at it.
 3. **The paper** (`asked`, `paper`, `small`). She makes it with her own feet: paint, stamps with the pogo stick, glitter, and the snapper cuts it off. The roll is too big for the door; the
    witch's potion makes it small.
 4. **The surprise** (`party`). Everything goes black, only eyes. Lamp after lamp goes on, the colour runs down the street, and everybody comes to her with two parcels in her own paper: her sister and
@@ -42,7 +43,7 @@ helicopter, "...", then the witch on her broom.* He leads them to her in [the fo
 - **Jungle:** the lion in the sun, the small snake, and after the surprise [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
 - **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, and [the town hall](regenboog-townhall.md) with its clock.
 - **Workshop:** it goes on for ever. A fresh sheet, other paper from the rack, and with a small roll in her arms she wraps up whoever she taps.
-- **Garden:** big wheel, [swing ride](regenboog-swings.md), teacups, ball bath with the elephant in its hedge, maypole, the cart on the rails, the telescope on the boardwalk.
+- **Garden:** big wheel, [swing ride](regenboog-swings.md), teacups, ball bath with the elephant in its hedge, maypole, the cart on the rails.
 
 Who does what when touched: [characters.md](../characters.md).
 
@@ -59,14 +60,14 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
 | Workshop, x 7.6..22.4, z 8.6..21.7 | A paper barn, the fairy's | paint, stamps, glitter, snapper, paper rack; the open south side is for the camera | [street](regenboog-street.md), "The workshop as a paper barn" |
 | Garden, x -50..-14, z -2..26 | A small theme park by the sea | one wide way from the bridge to the boardwalk, a short path to each ride. Open on purpose: the lawns south and west of the ball bath | [garden](regenboog-garden.md) |
-| Boardwalk and jetty, x -55..-49 | A pier | planks, look-out with telescope, the boat | [garden](regenboog-garden.md) |
+| Boardwalk and jetty, x -55..-49 | A pier | planks, a round look-out with nothing on it yet (no telescope: the treehouse has that), the boat | [garden](regenboog-garden.md) |
 
 **Where pages differ,** the one of the place itself holds (garden, street, town hall, surprise) over the plan.
 
 ## Rules for building here
 
 - **How a thing stands is read every frame** (`fair.past('party')`, `fair.gate('stage')`, `fair.white()`), never remembered by the piece itself. That keeps it whole after a reload or a jump in the story book.
-- **Everything has a blank white twin** (`fair.twin`) until the surprise, also what is added to the garden. Never change a shared `paper()` material. Not white: she, the parrot, the jungle, the fairy, the workshop's paint.
+- **Everything has a blank white twin** (`fair.twin`) until the surprise, also what is added to the garden. Never change a shared `paper()` material. Not white: she, the parrot, the jungle, the fairy, the workshop's two doors and what is behind them.
 - **She is alone from `jungle` to `party`** (`ALONE` in `fair.js`): no sister, no unicorn, no way off the island.
 - **Her face follows the story, also while she walks and stands** (`mood` in `fair.js`): sad from the landing until she is through the doors, confused from her first sight of the white fair,
   glad again only when her sister and her unicorn are both unwrapped. No smile in between. Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a picture at each step.

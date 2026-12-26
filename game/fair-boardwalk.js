@@ -1,7 +1,6 @@
 // The boardwalk along the sea, on the garden's west side (docs/islands/regenboog-garden.md): planks over the water on posts, wide enough to run on, with a round
 // look-out at its north end. The jetty leaves it halfway (set-regenboog.js). Every plank runs on over the shore, so that there is no water between it and the garden.
-// On it a low rope on the sea's side, open at the jetty, one bench, two lamps, and a telescope at the look-out. No other railing or posts.
-import { spyglass } from './spyglass.js';
+// On it a low rope on the sea's side, open at the jetty, one bench and two lamps. The look-out is empty: open floor. No other railing or posts.
 import { THREE, slab, card, blob, paper, whiteEdge, circlePts } from './kit.js';
 
 const SEA = -51.8,
@@ -17,8 +16,7 @@ const SEA = -51.8,
   WOOD = ['#e0ab70', '#d79c5f'],
   PLUM = '#4a3550',
   CREAM = '#fff4e2',
-  BLUE = '#86bfe2',
-  GOLD = '#f0c04e';
+  BLUE = '#86bfe2';
 const box = (x0, y0, x1, y1) => [
   [x0, y0],
   [x1, y0],
@@ -136,30 +134,6 @@ export function boardwalk(S, fair, sand) {
     solid(q, new THREE.BoxGeometry(1.5, 0.07, 0.42), BLUE).position.y = 0.37;
     for (const y of [0.5, 0.69]) put(q, box(-0.75, 0, 0.75, 0.13), BLUE, { y, z: -0.2 });
   }
-  // the telescope on its stand, looking out over the sea. A tap: she looks through it, at the beach first (not the castle: from up there it is all clouds)
-  const scope = new THREE.Group(),
-    glass = spyglass(S, {
-      isles: () => ['strand', 'wei', 'dorp'],
-      first: 'strand',
-      stand: S.at([-50.7, 3.9])
-    });
-  scope.position.set(-50.9, 0, 2.9);
-  scope.userData.live = true;
-  root.add(scope);
-  {
-    const g = new THREE.Group(),
-      q = place(g, 0, 0, 0.1);
-    put(q, box(-0.07, 0, 0.07, 0.75), PLUM, { t: 0.14 });
-    put(q, box(-0.24, 0, 0.24, 0.08), PLUM, { t: 0.4 });
-    const m = solid(q, new THREE.CylinderGeometry(0.13, 0.2, 0.75, 16), GOLD);
-    m.rotation.x = 0.2 - Math.PI / 2;
-    m.position.y = 0.92;
-    for (const o of [g, fair.twin(g)]) {
-      scope.add(o);
-      S.glue(o);
-    }
-    S.tap(scope, glass.look, 'verrekijker');
-  }
   // the lamps
   const GLOW = paper('#ffe3a0', { extra: { emissive: '#ffc050', emissiveIntensity: 0.95 } });
   for (const [x, z] of [
@@ -222,8 +196,6 @@ export function boardwalk(S, fair, sand) {
   return {
     step() {
       light.visible = !fair.white() && S.eve() > 0.3;
-      glass.step();
-    },
-    toys: { verrekijker: { state: glass.state } }
+    }
   };
 }

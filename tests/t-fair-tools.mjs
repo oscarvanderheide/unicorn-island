@@ -30,6 +30,13 @@ export default async function (t) {
     O = [g[0] + 4.6, g[1] - 21.5],
     playing = async () => (await js('__p.info()')).playing,
     touch = async (x, y, z) => {
+      // (not while the picture still glides: the finger would land beside it)
+      for (let was = null, n = 0; n < 30; n++) {
+        const p = await js(`__p.screenOf(${O[0] + x}, ${y}, ${O[1] + z})`);
+        if (was && Math.hypot(p[0] - was[0], p[1] - was[1]) < 0.6) break;
+        was = p;
+        await t.sleep(150);
+      }
       const s = await js(`__p.screenOf(${O[0] + x}, ${y}, ${O[1] + z})`);
       console.log('     tap', x, y, z, await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`));
       await t.click(s[0], s[1]);
@@ -80,7 +87,26 @@ export default async function (t) {
     await shot('5-glitter');
   }
   if (!only || only === 'snap') {
-    await touch(13.7, 1.2, 12.9);
+    // only the red cushion cuts: not the paper, the sheet, the floor beside it or the rest of him, and not from the pogo stick
+    for (const [what, x, y, z] of [
+      ['his snout under the cushion', 13.7, 1.2, 12.9],
+      ['his middle', 16.5, 0.9, 12.9],
+      ['his head', 19.6, 1.3, 12.9],
+      ['the paper that hangs down', 15, 2.6, 11.5],
+      ['the paper beside the cushion', 14.4, 2.1, 12.4],
+      ['the sheet, right before him', 14.2, 0.05, 13.6],
+      ['the floor left of him', 12.6, 0, 13.2]
+    ]) {
+      await touch(x, y, z);
+      if (what === 'his middle') {
+        ok((await toy()).snap.tickled, 'a tap on his middle tickles him');
+        await shot('6-tickled');
+      }
+      await t.sleep(1100);
+      const q = await toy();
+      ok(!q.snap.cut && !q.snap.jumps && !(await playing()), 'no cut: ' + what);
+    }
+    await touch(13.45, 2.02, 12.7);
     ok(await until(async () => (await playing()) && (await js('__p.info()')).girl[1] < O[1] + 13.4), 'up on the snapper');
     await t.sleep(60);
     await shot('6-nose');
@@ -89,8 +115,9 @@ export default async function (t) {
     await until(async () => !(await playing()));
     await t.sleep(400);
     await shot('8-cut');
-    await touch(13.7, 1.2, 12.9);
-    await until(async () => (await toy()).snap.jumps === 2);
+    // (a small finger, a bit up and to the left of it)
+    await touch(12.95, 2.3, 12.9);
+    ok(await until(async () => (await toy()).snap.jumps === 2), 'and beside the cushion, over the floor: she jumps again');
     await t.sleep(400);
     await shot('9-chain');
     console.log(JSON.stringify(await toy()));
