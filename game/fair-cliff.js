@@ -254,6 +254,7 @@ export function castleCliff(S, ferry) {
     k0 = 0, // how near the view is
     seen = 0, // (how long they lie still)
     looks = 0,
+    night0 = 0, // (was it night when they came)
     aboard = false, // her sister stays in the boat after the idea, till they land
     puffs = 0,
     flap = 0;
@@ -301,6 +302,11 @@ export function castleCliff(S, ferry) {
       rate
     });
 
+  /** the light goes down while they look at mama, and comes up again (whatever hour it was) */
+  const evening = k => {
+    if (night0 < 0.5) S.sunset(k);
+  };
+
   const begin = () => {
     const b = ferry.boat,
       a = nearest(WAY, b.x, b.z).at,
@@ -330,7 +336,9 @@ export function castleCliff(S, ferry) {
     up = 0;
     clock = 0;
     aboard = false;
+    night0 = S.eve();
     ferry.toy.cinema = true;
+    ferry.toy.clearAir = 1;
     sfx.thud();
     S.confetti(b.x + Math.cos(b.a), WATER_Y + 0.2, b.z - Math.sin(b.a), DROPS, 8, undefined, 1.6);
     go(len > 6 ? 'round' : 'foot');
@@ -339,6 +347,7 @@ export function castleCliff(S, ferry) {
   const end = () => {
     ph = null;
     ferry.toy.cinema = false;
+    if (night0 < 0.5 && S.eve() > 0.01) S.morning();
     for (const f of [girl, S.uni, S.zus()]) {
       if (!f) continue;
       f.lean = 0;
@@ -442,7 +451,9 @@ export function castleCliff(S, ferry) {
       let after = null,
         shake = 0,
         q = { x, z: zz, a: 0, pull: 0, free: true };
-      const tap = tapped;
+      // (`after` runs once the boat has seated them: it shows this moment, also when the next beat has just begun)
+      const now = [ph, p, was],
+        tap = tapped;
       tapped = false;
       u.strolling = false;
 
@@ -552,7 +563,7 @@ export function castleCliff(S, ferry) {
         whale.lean = 0.12 * part(p, 1.9, 2.6);
         whale.floatY = whale.y = WATER_Y - whale.H * (0.9 - 0.86 * w) + Math.sin(time * 1.2) * 0.04;
         whale.g.scale.setScalar(1 + full * (0.05 + 0.025 * Math.sin(time * 4)));
-        cam(x - 2.5, zz, { span: 15, ly: 1.7 }, 1.8);
+        cam(x - 2.5, zz, { span: 15, ly: 1.15 }, 1.8);
         if (at(0.05)) splash(whale.x + 1, whale.z + 0.4, 26, 3.6);
         if (at(1)) (sfx.whale || sfx.foghorn)();
         if (at(2.8)) sfx.sniff?.();
@@ -587,7 +598,7 @@ export function castleCliff(S, ferry) {
         whale.g.scale.setScalar(1);
         whale.floatY = whale.y = WATER_Y - whale.H * (0.9 - 0.86 * w);
         whale.g.visible = p < 1.5;
-        cam(x - 1, zz, { span: 13, ly: 1.2 }, 1.8);
+        cam(x - 1, zz, { span: 13.5, ly: 0.8 }, 1.8);
         if (at(0.05) || at(1.4)) splash(whale.x, whale.z + 0.4, 22, 3);
         shake = part(p, 1.5, 2.4);
         if (p > 1.4 && Math.floor(p * 7) !== Math.floor(was * 7)) {
@@ -605,7 +616,8 @@ export function castleCliff(S, ferry) {
         up = TOP * k * k * (3 - 2 * k);
         shake = 0.35;
         const wide = part(up, EDGE * 0.55, TOP);
-        cam(x + wide * 1.5, zz, { span: mix(11.5, 19, wide), ly: mix(1, 2.1, wide) + up, rise: 0.05 }, 4);
+        evening(0.35 * wide);
+        cam(x + wide * 1.5, zz, { span: mix(12.5, 19, wide), ly: mix(LOW + 0.2, 1.4, wide) + up, rise: mix(0.04, -0.04, wide) }, 4);
         if (Math.floor(p * 3) !== Math.floor(was * 3)) sfx.whoosh();
         if (Math.floor(p * 8) !== Math.floor(was * 8))
           S.confetti(x + Math.sin(p * 30) * 0.9, up + WATER_Y, zz + 0.6, DROPS, 3, undefined, 1.4);
@@ -622,9 +634,9 @@ export function castleCliff(S, ferry) {
           show = part(p, 0.4, 2) * (1 - part(p, 9, 10)),
           jerk = p > 8 ? Math.sin(p * 23) * 0.16 * part(p, 8, 9) : 0;
         up = TOP + Math.sin(p * 1.9) * 0.1 + jerk;
-        cam(x + 1.5, zz, { span: 19, ly: TOP + 2.1, rise: 0.05 }, 2);
-        S.gloom(0.42 * show);
-        sky.place([tx - 1, ty + 5.2, tz - 3], 1.9, [x, zz + 14]);
+        cam(x + 1.5, zz, { span: 19, ly: TOP + 1.4, rise: -0.04, dof: 0.05 }, 2);
+        evening(mix(0.35, 0.8, part(p, 0, 1.5)));
+        sky.place([tx - 1, ty + 5, tz - 3], 2.4, [x, zz + 14]);
         sky.set(0.95 * show, 0, 0.5 + 0.5 * Math.sin(p * 3.6));
         if (at(1.2)) [0, 4, 7].forEach((m, i) => setTimeout(() => sfx.note(523 * 2 ** (m / 12)), i * 220));
         if (at(2.4)) sfx.neigh();
@@ -655,8 +667,8 @@ export function castleCliff(S, ferry) {
       } else if (ph === 'down') {
         const k = clamp(p / 1.5);
         up = TOP * (1 - k * k);
-        cam(x + 1.5 * (1 - k), zz, { span: mix(19, 12, ease(k)), ly: mix(2.1, 1, k) + up, rise: 0.05 }, 5);
-        S.gloom(0.42 * (1 - k) * 0.4);
+        cam(x + 1.5 * (1 - k), zz, { span: mix(19, 13, ease(k)), ly: mix(1.4, LOW + 0.2, k) + up, rise: mix(-0.04, 0.04, k) }, 5);
+        evening(0.8 - 0.3 * k);
         after = () => {
           girl.poseName = 'up';
           if (z) z.poseName = 'up';
@@ -671,8 +683,9 @@ export function castleCliff(S, ferry) {
         }
       } else if (ph === 'wet') {
         // the whale coughs, and off he goes
-        cam(x - 1.6, zz, { span: 14, ly: 1.4 }, 2);
+        cam(x - 1.6, zz, { span: 15, ly: 1.1 }, 2);
         shake = 1 - clamp(p);
+        evening(0.5 * (1 - part(p, 0, 3.4)));
         const w = part(p, 0.5, 1.2) * (1 - part(p, 3, 3.7));
         whale.g.visible = w > 0.01;
         whale.x = x - 5.1;
@@ -685,29 +698,32 @@ export function castleCliff(S, ferry) {
           S.confetti(whale.x + whale.W * 0.26, whale.y + whale.H * 0.9, whale.z + 0.1, DROPS, 7, undefined, 1.6);
         }
         if (at(3)) splash(whale.x, whale.z + 0.4, 14, 2);
-        if (p > 3.8) go('bird');
+        if (p > 3.8) {
+          if (night0 < 0.5) S.morning();
+          go('bird');
+        }
       } else if (ph === 'bird') {
         // the parrot, from the fair: past them, up, and up, no trouble at all, and there he sits on the edge
         const A = [x - 7, 1.6, zz + 5],
           B = [x - 0.6, 1.9, zz + 0.9],
           E = [x + 1.7, EDGE + 0.15, OZ + 15.4 + FOOT + 0.35],
           k1 = part(p, 0, 1.8),
-          k2 = part(p, 1.6, 4.6),
+          k2 = part(p, 1.8, 5.8),
           f = bird;
         f.g.visible = true;
         f.g.scale.setScalar(1.35);
         f.x = mix(mix(A[0], B[0], k1), E[0], k2);
         f.z = mix(mix(A[2], B[2], k1), E[2], k2);
         f.floatY = f.y = mix(mix(A[1], B[1], k1), E[1], k2) + Math.sin(k2 * Math.PI) * 0.5;
-        f.face = p < 4.6 ? 1 : -1;
+        f.face = p < 5.8 ? 1 : -1;
         flap += dt;
-        f.setFrame(p < 4.6 ? (Math.floor(flap * 7) % 2 ? 1 : 0) : on(5.2, 6.6) ? (Math.floor(p * 6) % 2 ? 2 : 0) : 0);
-        if (p < 4.6 && Math.floor(p * 3) !== Math.floor(was * 3)) sfx.flutter();
+        f.setFrame(p < 5.8 ? (Math.floor(flap * 9) % 3 ? 1 : 0) : on(6.4, 7.8) ? (Math.floor(p * 6) % 2 ? 2 : 0) : 0);
+        if (p < 5.8 && Math.floor(p * 3) !== Math.floor(was * 3)) sfx.flutter();
         if (at(0.5)) sfx.parrot();
-        if (at(5.2)) sfx.giggle();
-        if (at(5.2) || at(5.9)) f.hopV = 1.4;
+        if (at(6.4)) sfx.giggle();
+        if (at(6.4) || at(7.1)) f.hopV = 1.4;
         // his feather: it comes loose, and rocks down to her
-        const t0 = 7,
+        const t0 = 8.2,
           gone = gear.feathers.includes('papegaai') && !S.feathers.floating(),
           q1 = p - t0,
           fy = E[1] - 0.1 - q1 * 1.15,
@@ -729,11 +745,11 @@ export function castleCliff(S, ferry) {
           puffs = 1;
           S.feathers.float('papegaai', girl.x, fy, girl.z + 0.1);
         }
-        const watch = clamp(k2) * (1 - part(p, t0 + 0.4, t0 + 3.6));
-        cam(mix(x, x + 0.5, watch), zz, { span: 11.5, ly: 1 + watch * 5 }, 3);
+        const watch = part(p, 1.2, 4.8) * (1 - part(p, t0 + 0.4, t0 + 3.6));
+        cam(mix(x, x + 0.5, watch), zz, { span: 13, ly: LOW + watch * 5 }, 4);
         after = () => {
-          if (on(2.4, 6.8)) back();
-          else if (p > 6.8) lookUp(1 - part(p, 9.6, 11));
+          if (on(2.6, 8)) back();
+          else if (p > 8) lookUp(1 - part(p, 10.8, 12.2));
         };
         if (p > t0 + 1 && (gone || p > t0 + 12)) {
           if (!gear.feathers.includes('papegaai')) gear.feathers.push('papegaai');
@@ -752,12 +768,23 @@ export function castleCliff(S, ferry) {
       }
       if (!ph) return null;
       fountain(x, zz, up, time);
-      return { ...q, up, shake, after: () => after?.() };
+      return {
+        ...q,
+        up,
+        shake,
+        after: () => {
+          if (u.view === 'back') u.view = 'side';
+          const next = [ph, p, was];
+          [ph, p, was] = now;
+          after?.();
+          [ph, p, was] = next;
+        }
+      };
     }
   };
   /** the unicorn has seen how he does it: she kicks with her legs. A helicopter! No, she has none. The girls think, and think, and: the witch */
   const idea = (x, zz, u, z) => {
-    cam(x, zz, { span: 9.6, ly: 1.05, rise: 0.06 }, 1.6);
+    cam(x, zz, { span: 11.5, ly: LOW + 0.05, rise: 0.05 }, 1.6);
     if (at(0.8)) sfx.flutter();
     if (at(1.6)) sfx.neigh();
     if (at(3)) {
@@ -820,38 +847,46 @@ export function castleCliff(S, ferry) {
   /* ---------------- rowing up to it: the camera comes down to the water, the castle stands before them ---------------- */
   const FAIR = ORIGIN.regenboog;
   let viewed = false;
+  const unview = () => {
+    viewed = false;
+    delete ferry.toy.clearAir;
+    ferry.cine(null);
+  };
   const view = dt => {
     const b = ferry.boat,
       dx = b.x - OX,
       dz = b.z - (OZ - 4),
       d = nearest(WALL, b.x, b.z).d,
-      far = wanted() ? 46 : 14,
       // from behind the boat towards the castle; straight from the south at the cliff
       near = 1 - part(d, 4, 15),
       yaw = clamp(Math.atan2(dx, Math.max(4, dz)), -0.62, 0.62) * (1 - near),
-      span = mix(23, 12, near),
-      back_ = (span / 2 / Math.tan((S.lensFov() * Math.PI) / 360)) * 0.42,
-      ex = b.x + Math.sin(yaw) * back_,
-      ez = b.z + Math.cos(yaw) * back_,
-      // (never with the fair's own hills before the lens)
-      clear = [0.5, 1].every(k => {
-        const px = mix(b.x, ex, k) - FAIR[0],
-          pz = mix(b.z, ez, k) - FAIR[1];
-        return !(px > -36 && px < 27 && pz > -1.5 && pz < 44);
-      }),
-      wants = d < far && clear && b.z > OZ - 6;
+      // (never with the fair's own hills before the lens: closer behind the boat then)
+      clear = span => {
+        const far = (span / 2 / Math.tan((S.lensFov() * Math.PI) / 360)) * 0.42;
+        return [0.5, 1].every(k => {
+          const px = b.x + Math.sin(yaw) * far * k - FAIR[0],
+            pz = b.z + Math.cos(yaw) * far * k - FAIR[1];
+          return !(px > -36 && px < 27 && pz > -1.5 && pz < 44);
+        });
+      };
+    let span = mix(23, 12, near);
+    while (span > 11.5 && !clear(span)) span -= 0.5;
+    const wants = wanted() && d < 46 && clear(span) && b.z > OZ - 6;
     k0 += ((wants ? 1 : 0) - k0) * Math.min(1, dt * 2);
     if (wants) {
       viewed = true;
+      // (plain sky: the painted one ends in the middle of this picture. A number does that, paper.js clearAir)
+      ferry.toy.clearAir = 1;
       const ahead = near < 1 ? (1 - near) * 2 : 0;
       ferry.cine({
         look: [b.x - Math.sin(yaw) * ahead, b.z - Math.cos(yaw) * ahead],
         shot: {
           span,
           tall: span * 0.75,
-          rise: mix(0.15, 0.04, near),
+          rise: mix(0.08, 0.04, near),
           riseTall: mix(0.2, 0.08, near),
-          ly: mix(2.5, 0.8, near),
+          // (the boat low in the picture, however wide it is)
+          ly: span / 4.8 - 1.7,
           fy: 0,
           fx: 1,
           fz: 1,
@@ -865,7 +900,7 @@ export function castleCliff(S, ferry) {
         rate: 1
       });
       // they lie still: the unicorn looks at the castle, and calls
-      seen = Math.abs(b.v) < 0.4 && wanted() ? seen + dt : 0;
+      seen = Math.abs(b.v) < 0.4 ? seen + dt : 0;
       if (seen > 3) {
         seen = -3;
         looks++;
@@ -874,12 +909,12 @@ export function castleCliff(S, ferry) {
         S.confetti(S.uni.x + 0.1, WATER_Y + 1.1, S.uni.z + 0.1, GOLD, 8, S.starGeo, 1.4);
       }
     } else if (viewed) {
-      viewed = false;
-      ferry.cine(null);
+      unview();
     }
   };
   /** after the idea her sister stays in the bow till they land (the boat's own third seat is only for the way there) */
-  const passenger = () => {
+  let outT = 0;
+  const passenger = dt => {
     const z = S.zus(),
       mode = ferry.state().mode,
       b = ferry.boat;
@@ -892,8 +927,21 @@ export function castleCliff(S, ferry) {
       fz = -Math.sin(b.a);
     if (!mine(S, me)) come(S, me, [b.x + fx * 0.85, b.z + fz * 0.85]);
     z.ownerSet = S.where();
-    if (mode === 'out')
-      return put(z, girl.x + 0.5, (girl.y || 0) + (girl.lift || 0), girl.z + 0.3, { poseName: null, face: girl.face });
+    outT = mode === 'out' ? outT + dt : 0;
+    if (mode === 'out') {
+      // (out on the jetty beside her, as the boat lets her out on the way there)
+      const st = ferry.state(),
+        [sx, sz] = st.stands[st.at],
+        k = clamp(outT / 0.5);
+      put(
+        z,
+        mix(b.x + fx * 0.85, sx, k),
+        mix(WATER_Y + 0.4, z.y || 0, k) + Math.sin(k * Math.PI) * 0.4,
+        mix(b.z + fz * 0.85, sz + 0.35, k),
+        { poseName: k < 0.5 ? 'sit' : null, face: Math.sign(sx - b.x) || 1 }
+      );
+      return;
+    }
     put(z, b.x + fx * 0.85, WATER_Y + 0.4, b.z + fz * 0.85, {
       poseName: 'sit',
       face: Math.sign(fx) || 1,
@@ -924,8 +972,9 @@ export function castleCliff(S, ferry) {
       const d = known() && rowed() ? nearest(WALL, b.x, b.z).d : 99,
         k = 1 - part(d, 40, 54);
       cliff.visible = k > 0.01;
-      cliff.scale.y = Math.max(0.01, k);
-      if (aboard) passenger();
+      // (low from afar, so the castle stands over it, and higher and higher the nearer they come)
+      cliff.scale.y = Math.max(0.01, k * mix(1, 0.4, part(d, 5, 19)));
+      if (aboard) passenger(dt);
       if (ph) {
         // (the boat was taken out of the film: the story book, a new round)
         if (s.mode !== 'sail') end();
@@ -933,9 +982,8 @@ export function castleCliff(S, ferry) {
       }
       if (s.mode !== 'sail' || !known() || s.film) {
         if (viewed) {
-          viewed = false;
           k0 = 0;
-          ferry.cine(null);
+          unview();
         }
         return;
       }

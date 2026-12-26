@@ -1,5 +1,5 @@
 // By boat to the castle (docs/islands/regenboog-fair-plan.md): rowed, tapped and watched, a picture at every beat.
-//   SPEED=3 ONLY=row,try,whale node cdp.mjs tests/t-fair-cliff.mjs
+//   SPEED=3 ONLY=row,try,whale,land node cdp.mjs tests/t-fair-cliff.mjs      (BEATS=top,heli: only these pictures; ONLY=castle CASTLE='The castle island')
 const W = 750,
   H = 313;
 export default async function (t) {
@@ -27,6 +27,7 @@ export default async function (t) {
     boat = async () => (await js(`__p.toy('boot')`)).boat,
     // wait for this beat, so many seconds in, and take its picture
     beat = async (ph, p, name, secs = 40) => {
+      if (process.env.BEATS && !process.env.BEATS.split(',').includes(name)) return;
       for (let i = 0; i < secs * 8; i++) {
         const c = await cliff();
         if (c.ph === ph && c.p >= p) {
@@ -40,30 +41,43 @@ export default async function (t) {
         await t.sleep(80);
       }
       console.log('FAIL never came to', ph, p, JSON.stringify(await cliff()));
+      throw new Error('the film did not get there');
     },
     tap = (x = 375, y = 160) => t.click(x, y);
   const PART = (process.env.ONLY || 'row,try,whale,after').split(',');
   // rowed from the fair's jetty by taps towards the castle
   if (PART.includes('row')) {
     await open('The fair: the star is hers, the sea is open');
-    await t.ev(`__p.story`);
-    await open('By boat to the castle: on the way');
-    const [x0, z0] = await boat();
-    console.log('starts at', x0, z0);
-    for (const [i, [x, y]] of [[375, 40], [375, 60], [375, 60], [375, 70], [375, 90], [375, 90], [375, 90]].entries()) {
-      if ((await cliff()).ph) break;
-      await tap(x, y);
-      await t.sleep(1400);
-      console.log(i, JSON.stringify(await boat()), JSON.stringify(await cliff()));
-      if (i % 2 === 0) await shot('row' + i);
+    let mode = null;
+    for (let i = 0; i < 24 && mode !== 'sail'; i++) {
+      // (again now and then: a tap before she stands there is lost)
+      if (i % 8 === 0 && !mode) await t.ev(`__p.tap('boot')`);
+      await t.sleep(500);
+      mode = (await js(`__p.toy('boot')`)).mode;
     }
+    if (mode !== 'sail') {
+      await shot('notin');
+      throw new Error('not in the boat: ' + JSON.stringify(await js(`__p.toy('boot')`)));
+    }
+    // north along the fair's west side, then to what stands on the horizon
+    for (let i = 0; i < 18 && !(await cliff()).ph; i++) {
+      const [x, z] = await boat(),
+        c = await cliff();
+      if (i % 2 === 0) (await shot('row' + i), console.log(i, x.toFixed(0), z.toFixed(0), JSON.stringify(c)));
+      if (c.view > 0.5) await tap(...(z > 30 ? [430, 100] : [375, 110]));
+      else await tap(...(z > 66 ? [300, 60] : [375, 30]));
+      await t.sleep(1500);
+    }
+    if (!(await cliff()).ph) throw new Error('did not get to the cliff');
+    console.log('at the cliff', JSON.stringify(await boat()), JSON.stringify(await cliff()));
   }
   if (PART.includes('try')) {
     if (!PART.includes('row')) {
       await open('By boat to the castle: on the way');
       for (let i = 0; i < 9 && !(await cliff()).ph; i++) (await tap(375, 70), await t.sleep(1400));
     }
-    await beat('foot', 2.6, 'foot');
+    await beat('foot', 3, 'foot');
+    await beat('foot', 6.4, 'foot-mama');
     await beat('try', 1, 'try0');
     for (const n of [1, 2]) {
       await tap();
@@ -81,6 +95,9 @@ export default async function (t) {
   if (PART.includes('whale')) {
     if (!PART.includes('try')) {
       await open('By boat to the castle: the first try is done');
+      await t.sleep(6000);
+      console.log('lying still:', JSON.stringify(await cliff()));
+      await shot('still');
       for (let i = 0; i < 9 && !(await cliff()).ph; i++) (await tap(375, 70), await t.sleep(1400));
     }
     await beat('whale', 2.4, 'whale');
@@ -94,15 +111,15 @@ export default async function (t) {
     await beat('down', 0.8, 'down');
     await beat('wet', 1.6, 'wet');
     await beat('bird', 1.4, 'bird1');
-    await beat('bird', 3.2, 'bird2');
-    await beat('bird', 5.4, 'bird3');
-    await beat('bird', 8.6, 'feather');
-    await beat('bird', 11, 'feather2');
+    await beat('bird', 3.9, 'bird2');
+    await beat('bird', 6.8, 'bird3');
+    await beat('bird', 9.8, 'feather');
+    await beat('bird', 12.2, 'feather2');
     await beat('idea', 1.4, 'kick');
     await beat('idea', 4.4, 'heli');
     await beat('idea', 12, 'dots');
     await beat('idea', 17, 'witch');
-    for (let i = 0; i < 60 && (await cliff()).ph; i++) await t.sleep(300);
+    for (let i = 0; i < 200 && (await cliff()).ph; i++) await t.sleep(300);
     console.log('after', JSON.stringify(await js('__p.gear ? { s: __p.gear().sawMama, f: __p.gear().feathers, c: __p.gear().cliff } : null')), JSON.stringify(await cliff()));
     await t.sleep(600);
     await tap(150, 270);
@@ -112,6 +129,31 @@ export default async function (t) {
     await t.sleep(4000);
     await shot('away2');
     console.log(JSON.stringify(await boat()), JSON.stringify(await cliff()));
+  }
+  // back to the fair's jetty, and out of the boat, all three
+  if (PART.includes('land')) {
+    for (let i = 0; i < 200 && (await cliff()).ph; i++) await t.sleep(600);
+    for (let i = 0; i < 30 && (await js(`__p.toy('boot')`)).mode === 'sail'; i++) {
+      const [x, z] = await boat(),
+        to = z < 45 && x > 120 ? [112, 40] : x < 118 && z < 70 ? [112, 74] : [118.5, 73.5],
+        l = Math.hypot(to[0] - x, to[1] - z) || 1,
+        cx = 375 + (150 * (to[0] - x)) / l,
+        cy = 170 + (95 * (to[1] - z)) / l;
+      await tap(cx, cy);
+      await t.sleep(1300);
+    }
+    await t.sleep(1500);
+    await shot('land');
+    console.log('at', JSON.stringify(await boat()), JSON.stringify(await js(`(z => z && [z.x, z.z, z.lift, z.out])(__p.zus?.())`).catch(() => 0)));
+    console.log('landed', JSON.stringify((await js(`__p.toy('boot')`)).mode), JSON.stringify(await cliff()));
+    await t.sleep(3000);
+    await shot('land2');
+  }
+  // on the castle's own island there is no cliff
+  if (PART.includes('castle')) {
+    await open(process.env.CASTLE);
+    await shot('castle');
+    console.log('castle', JSON.stringify(await cliff()));
   }
   for (const l of t.logs) if (/error|undefined|not a/i.test(l)) console.log('LOG', l.slice(0, 300));
 }
