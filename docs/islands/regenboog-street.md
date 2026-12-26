@@ -36,7 +36,7 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 - **Gumball machine** (1.62, 10.3): a small one with a crank, against the wall beside the sweet shop on the east side. The gumball rolls to her over the open middle.
 - **The two covers** (-4.4, 10.4) and (-1.6, 10.4), `COVERS`: left and right of the foot of the town hall's steps, as statues stand that are still to be unveiled; the way up between them stays free. Until the surprise.
   The fairy is not there at first; after her film she stays by them with her scrap.
-- **Parcels** (-3.1, 20.1), `SPOTS.parcels`: open paving until the surprise brings them down the street. The fairy: from the ribbon on she
+- **Parcels** (-3.1, 20.1), `SPOTS.parcels`: open paving until the surprise brings them down the street. The fairy waits for the roll at (-1.6, 19.4), in sight from the workshop's gate; from the ribbon on she
   stands at (0.35, 18.5), in sight between the zebra and the man on stilts, on the way to neither gate, whistling. The ribbon does not begin here but on the grass past the bridge.
 - **Lanterns** (-7.3, 19.9), (1.3, 19.9), (-7.5, 14.9), (1.5, 14.9): one thin post each, a warm patch on the paving under it.
 - **Overhead:** two strings from house to house, 6 to 6.3 high: lights at z 23.4, flags at z 21.4 (further north they hang across the clock, or before her as she stands on the steps). The one at z 23.4 is loose

@@ -272,13 +272,15 @@ export default async function (t) {
     },
     async small() {
       const fee = () => js(`__p.toy('fee')`);
-      // (out through the stage door with it, to the fairy on the street)
-      if (!(await fee()).film) await walk([[9.6, 16.9]], async () => !!(await fee()).film);
+      // (out through the stage door and the gate with it, to the fairy on the street)
+      ok(!(await fee()).film, 'nothing begins in the workshop');
       await shot('carry');
-      if (!(await fee()).film) await touch(6, 0.5, 17);
-      await until(async () => (await me())[0] < 3 || (await fee()).film, 7);
+      await touch(6, 0.5, 17);
+      await until(async () => (await me())[0] < 3, 7);
+      await t.sleep(900);
       await shot('carry-street');
-      if (!(await fee()).film) await walk([[-0.4, 19.2]], async () => !!(await fee()).film);
+      ok(!(await fee()).film, `nor in the gate (she is at ${await me()})`);
+      await touch(-1.6, 0.5, 19.4);
       ok(await until(async () => (await fee()).film === 'krijgt', 10), 'the fairy takes it');
       if (process.env.HAND) {
         await t.sleep(700);

@@ -294,9 +294,9 @@ export function theFair(S) {
     /** her sister and her unicorn are back, a moment before the save says so (as they jump out of the parcels) */
     together: () => S.alone(false),
     /** how she feels, all of it: sad in the jungle, for she has lost them; confused from her first sight of the white fair; glad
-     *  (null) once her sister and her unicorn are both out of the paper */
+     *  (null) as soon as she sees the two parcels come */
     mood() {
-      if (!at() || past('ribbon') || fair.parts.fairy?.both()) return null;
+      if (!at() || past('ribbon') || fair.parts.fairy?.gifts()) return null;
       return at() === 'jungle' && S.girl.z > S.at([0, LINES.wall.z])[1] ? 'sad' : 'confused';
     },
 

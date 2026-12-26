@@ -175,7 +175,9 @@ export default async function (t) {
     async give() {
       await story('The fair: the roll is small, to the fairy');
       await start();
-      await tap(9.1, 0.5, 16.9);
+      await t.ev(`__p.placeAt(155.05 + 1.4, 53.53 + 18.9)`);
+      await rest(900);
+      await tap(-1.6, 0.5, 19.4);
       await until(async () => (await toy('fee')).film === 'krijgt', 12);
       await until(async () => !(await toy('fee')).film, 90);
       await rest(1500);
