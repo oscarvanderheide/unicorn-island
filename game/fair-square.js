@@ -17,6 +17,7 @@ import { fairPlay } from './fair-play.js';
 import { teacups } from './fair-cups.js';
 import { GUESTS, PARTY, guestActs, leap } from './fair-guests.js';
 import { keepers } from './fair-keepers.js';
+import { parade } from './fair-parade.js';
 
 const ROSE = '#e8798f',
   CREAM = '#fff4e2',
@@ -197,7 +198,7 @@ export function square(S, fair) {
         f.hopV = 1.3;
         sfx.knock();
         setTimeout(() => sfx.giggle(), 350);
-      } else {
+      } else if (!march.tap(q)) {
         q.joy = 0;
         q.act.tap();
       }
@@ -208,6 +209,8 @@ export function square(S, fair) {
   const cups = teacups(S, fair, guests);
   // (who works on the street: the panda's popcorn cart, the sloth on the lights, the mole upstairs)
   const staff = keepers(S, fair, { rope: houses.rope, pop: acts.pop, guest: name => guests[GUESTS.findIndex(([n]) => n === name)] });
+  // (and now and then all of them march round the street)
+  const march = parade(S, fair, { guests, cart: staff.cart, free: cups.free });
   /* the unwrapping: they all stand round the parcels. They are there when the light comes on (they went in the dark: the eyes come
      nearer), hold their breath while she opens one, and leap for joy, the nearest first. After the hug each goes home again */
   const flags = new THREE.Group();
@@ -362,8 +365,9 @@ export function square(S, fair) {
       }
       acts.step(dt);
       gather(dt);
+      march.step(dt);
       // (as long as it is white it is still here: no music on the square, hardly any behind the fronts. It comes back with the colour)
-      const soft = here && white && fair.past('square') ? (girl.x > S.at([F.x, 0])[0] ? 0.4 : 0) : 1;
+      const soft = here && white && fair.past('square') ? (girl.x > S.at([F.x, 0])[0] ? 0.4 : 0) : march.loud() ? 0.12 : 1;
       if (window.musicSoft !== soft) window.musicSoft = soft;
       for (const q of guests) {
         q.k = white || (held && wave < 0) ? 0 : held ? Math.max(0, Math.min(1, (wave - q.far * 0.13) / 0.5)) : 1;
@@ -408,6 +412,7 @@ export function square(S, fair) {
       ...play.toys,
       kopjes: cups.toy,
       ...staff.toys,
+      optocht: march.toy,
       plein: {
         state: () => ({ ...houses.state(), white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), acts: guests.map(q => q.act.state()), door: +swing.toFixed(2) })
       }

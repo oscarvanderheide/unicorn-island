@@ -59,6 +59,11 @@ middle at the back, and from the jungle come the lion and the parrot, who sits o
 parrot flies off and the lion trots out by the doors, and they are back at their own spots). Every parcel that opens: popcorn over everybody, and
 the lion cheers, first with a mew, then with a roar. Confetti, streamers. A welcome, not a birthday: no candles, no numbers.
 
+**The little parade** (`fair-parade.js`), by itself, every two minutes or so while she is on the street: a drum roll, everybody gets in line, the woman on stilts
+in front and the popcorn cart at the end, and they march one and a half times round the open middle to a tune of their own, while the island's music is
+soft. They bend round whoever stands in the way. If she walks along, her sister and the unicorn hop on the beat and confetti falls on them. A tap on one of
+them is a leap with confetti. Whoever is wrapped marches as a parcel. Not before the ribbon, not in a film, not while somebody is in a cup.
+
 **White:** the same street as blank card: windows dark blue-grey, no lights, no wares, everybody frozen in the middle of what they do. Odd and
 empty, not frightening.
 
@@ -91,7 +96,7 @@ From the fairy to the boat's parcel is four taps along the ribbon.
 
 ## To make
 
-- Somebody behind the counters, the zebra in a cup, the little parade: not there yet.
+- Somebody behind the counters: not there yet.
 
 - (Made.) The drafts' house sides are bare. From the doors and from the garden they are seen: give them windows, and let the wall close the gaps between houses.
 - (Made.) The backs of the west houses are the garden's view east: a row of coloured backs with a few lit windows. From the workshop the backs of the east houses stay bare card with
