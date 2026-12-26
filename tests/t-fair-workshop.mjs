@@ -158,10 +158,9 @@ export default async function (t) {
   await walk([[2, 19]]);
   await shot('15-square');
   console.log('     ', JSON.stringify(await toy()), JSON.stringify(await me()));
-  await walk([
-    [-1, 20.6],
-    [-5.4, 19.9]
-  ]);
+  await walk([[-1, 20.6]]);
+  // (a tap on the fairy herself, as a child would)
+  await touch(-6.5, 0.8, 19);
   ok(await until(async () => (await step()) === 'party', 12), 'the fairy takes it: step party');
   for (const l of t.logs) if (/EXC|error|undefined/i.test(l) && !/parameter 'color'/.test(l)) console.log('LOG', l.slice(0, 400));
   console.log(bad ? `${bad} FAILED` : 'all well');

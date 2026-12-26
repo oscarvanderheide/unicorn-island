@@ -473,12 +473,10 @@ export function workshop(S, fair) {
         if (k < 1) return;
         S.stopPlay();
         was = null;
-        const f = then;
-        then = null;
-        f?.();
       }
     });
   };
+  // (what she does once she is off it: begun from `step`, for the stage forgets where she was sent from inside a toy)
   let then = null;
   horse.onTap = () => {
     ridden++;
@@ -799,6 +797,11 @@ export function workshop(S, fair) {
       const x = girl.x - ox,
         z = girl.z - oz,
         inShop = here && x > LINES.fronts.x && z < LINES.wall.z;
+      if (then && !S.playing()) {
+        const f = then;
+        then = null;
+        f();
+      }
       squash *= Math.exp(-dt * 7);
       shut.visible = !film?.drops && film?.ph !== 'drop';
       open.visible = !shut.visible;
