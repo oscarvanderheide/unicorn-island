@@ -56,3 +56,28 @@ the star, the cliff with the whale and the parrot. The weak spots are the moment
 A real phone. The sounds. Boarding after a ride in the cart. The castle's island during a flight (on foot, from four places, no cliff is to be seen). The first rings were rowed at three times the speed. The last stretch to the forest was not rowed.
 
 Good: every step is kept after closing and reopening, she stands somewhere sensible, and fast wrong taps lock nothing. No page errors, one warning about a colour at each load.
+
+# The finished version, played through (bbf03673)
+
+From the beach to the witch in one go, no story-stopper. A1 to A7 and B1 to B6 above are solved.
+
+## Looks wrong
+
+- **After the feather, landing at the forest's own jetty.** The parrot flies off for good the moment she lands, seventeen steps short of the witch, whose house is not in sight. `guide` in `fair-cliff.js` asks how far along his way she is, and from that jetty the nearest point is the end of it. Let him go only when she is really near the end. Along the village he does lead all the way. (6)
+- **After the feather, in the village.** He waits right above grandma's bench: a tap on him sat her down beside grandma. A next tap gets her off. Let the way pass further from the bench. (6)
+- **After the feather, at the sleeping trees in the forest.** She stands at the left edge and he hangs outside the picture. A tap at the edge brings both back. Keep him nearer there. (6)
+- **The square, the strip right of the big doors** (about 2.6 to 4.5, 26.5 in the set). A tap at the bottom of the picture takes her there, and wall and plants hide her completely. The wall sinks only up to z 26.3 in `fair-doors.js`, the floor goes on. A tap elsewhere brings her back. (1)
+
+## Can wait
+
+- The fairy and the lit stage door lie half under the sun and moon button. (2)
+- The unicorn stands through the edge of the merry-go-round during the ride. (5)
+- The same boy three times: two at the maypole, one at the ball bath. (5)
+- A tap on a white figure rocks it for a second, small to see from this far. (2)
+- From the ride's north side the blank backs of the houses show. (4)
+- The last hill took 16 taps, 10 the time before. (4)
+- The game opened again between the feather and the forest: her sister is not in the boat. (6)
+
+## Not checked
+
+A real phone, the sounds, boarding after a ride in the cart. The rings, the rowing and part of the cliff were played at two or three times the speed, the forest jetty from a jump in the story book.
