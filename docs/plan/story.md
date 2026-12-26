@@ -650,7 +650,9 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
    - **The star:** she turns the big lamp with her finger. Only one small tip of the star sticks out of the far waves, with a
      faint light of its own. The light passing by makes it glint; resting on it (3.4 s) makes it slowly come up, and it sinks back when
      the light leaves. It never grows, jumps or flashes. After 15 s without finding it its own light breathes, slowly a little stronger. Then
-     the camera leans a little nearer, one calm moment, and back: the star stays small and far away.
+     the camera comes a little nearer to the three of them, the star small behind them: it stays small and far away.
+     **Her baby** knows whose star it is: it rears and kicks, runs to her and nudges her, runs back and leaps at the rail; then it
+     gazes, leaps again when her sister comes, and once more at the boat.
    - **The idea:** her sister comes up after them. One cloud over both: dots, the star on the
      waves, a boat beside the star (`TO_THE_STAR`).
    - **Down:** a little house with two doors stands on the gallery, light inside: the way they came out. Once the star is seen, one

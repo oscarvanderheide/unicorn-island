@@ -1,16 +1,16 @@
-// Up the lighthouse: the view, the star found, the idea. Pictures tmp-shots/starview-*.png   PART=view (stop before finding it), PART=hint (a long wait)
+// Up the lighthouse: the view, the star found, the idea. Pictures tmp-shots/starview-*.png   PART=view (stop before finding it), PART=hint (a long wait), PART=joy (the unicorn, SPEED=1)
 // The strip of the star coming up needs SPEED=1
 export default async function (t) {
-  const until = async (fn, n = 300) => {
+  const until = async (fn, n = process.env.PART === 'joy' ? 3000 : 300) => {
     for (let i = 0; i < n; i++) {
       const v = await fn();
       if (v) return v;
-      await t.sleep(250);
+      await t.sleep(process.env.PART === 'joy' ? 40 : 250);
     }
     return null;
   };
   const light = () => t.ev(`__p.toy('vuurtoren')`);
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: process.env.PART === 'joy' ? 1 : 2, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await until(() => t.ev('!!window.__p'));
   await t.ev(`__p.storyPoint('The beach: the lighthouse blinks')`);
@@ -26,6 +26,20 @@ export default async function (t) {
     b = await t.ev(`__p.toy('boot').boat`);
   console.log('star at', s.x, s.z, 'on screen', await px(s.x, -0.6, s.z), 'boat on screen', await px(b[0], 0, b[1]), JSON.stringify(await light()));
   if (process.env.PART === 'view') return;
+  if (process.env.PART === 'joy') {
+    // her baby when the star is found, at SPEED=1
+    await until(async () => {
+      if ((await light()).mode !== 'lamp') return true;
+      await t.click(...(await px(s.x, -0.6, s.z)));
+      return false;
+    });
+    for (const [i, a] of (process.env.AT || '0.3,0.85,1.4,2,2.6,3.1,3.8,4.7,5.2,5.7,7.5,11.1,13.5,20,20.5').split(',').map(Number).entries()) {
+      await until(async () => (await light()).t >= a || (await light()).mode !== 'found');
+      console.log(a, (await light()).t);
+      await t.shot(`tmp-shots/joy-${String(i).padStart(2, '0')}.png`);
+    }
+    return;
+  }
   if (process.env.PART === 'hint') {
     // not found for a long while: its own light at its strongest
     await until(async () => (await light()).t > 46.2);

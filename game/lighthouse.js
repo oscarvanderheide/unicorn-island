@@ -9,6 +9,7 @@
 // Down again: once the star has been seen, a tap on nearly anything (not on the lamp, the star or the baby) and they walk
 // back in at the lit doors. A finger that drags turns the lamp. Before that, the lit doors take them down.
 // She can go up as often as she likes and play with the lamp.
+import { babyPose } from './figures.js';
 import { THREE, paper, card, whiteEdge, WATER_Y } from './kit.js';
 import { glowTex, beamTex } from './beach.js';
 import { bubbleOverTwo } from './bubble.js';
@@ -517,7 +518,9 @@ export function lighthouse(S, x, y, z) {
     // out over the sea past the lamp: the tower to the right, the open water to the left
     VIEW = pic(-4, 4, Y + 0.7, 15.5, 0.17),
     // the two of them before the lamp, thinking, room for their cloud
-    THINK = pic(-1.4, 0, Y + 1.4, 10, 0.1);
+    THINK = pic(-1.4, 0, Y + 1.4, 10, 0.1),
+    // the star is found: the three of them in one picture, the baby beside itself and the star small behind it
+    JOY = pic(-2.6, 0, Y + 1.1, 10.5, 0.13);
   const glide = (next, secs) => {
       from = { ...cam };
       to = next;
@@ -594,6 +597,89 @@ export function lighthouse(S, x, y, z) {
     BEFORE = P(TOPDOOR[0], -0.97),
     WITHIN = P(TOPDOOR[0], 0),
     BESIDE = P(0.66, -1.24);
+  /* her baby is the first to know whose star that is. joy: the drawing it holds (figures.js, BABY_POSES), or null: as ever */
+  let joy = null,
+    joyAct = null;
+  const joyful = () => {
+      if (joyAct) return;
+      const act = uni.act;
+      joyAct = act || (() => {});
+      uni.act = (...a) => {
+        // (over, or something came in between: as it was)
+        if (S.playing() !== film) {
+          uni.act = act;
+          joyAct = joy = null;
+          return act?.(...a);
+        }
+        return joy && !uni.walking && !S.gear.grown ? uni.setFrame(babyPose(joy), 'side') : joyAct(...a);
+      };
+    },
+    // a leap in this drawing, looking left (-1, the star) or right
+    leap = (pose, v, face = -1) => {
+      joy = pose;
+      uni.hopV = v;
+      uni.face = face;
+      uni.view = 'side';
+      sfx.hop();
+    },
+    // a run to the left (-1) or the right of the picture: seen from its side, its nose ahead (the world lies turned up here)
+    dash = (x, z, face, dt) => {
+      const there = go(uni, x, z, 3.4, dt);
+      [uni.dirX, uni.dirZ] = spot(face, 0);
+      uni.face = face;
+      uni.view = 'side';
+      return there;
+    },
+    // the moment the star is up: it rears, kicks out behind, runs to her (look! look!), and back to the rail, where it can
+    // hardly stay on the floor; then it stands and gazes, till they get their idea
+    rejoice = (dt, hit) => {
+      if (hit(0.1)) {
+        joyful();
+        leap('start', 2.6);
+        sfx.neigh();
+      }
+      if (hit(0.65)) leap('kick', 3);
+      if (hit(1.2)) leap('start', 2.8);
+      if (hit(1.7)) joy = null;
+      if (t > 1.7 && t < 2.8) {
+        const [gx, gz] = handle(),
+          [a, b] = spot(-0.72, 0.3);
+        if (dash(gx + a, gz + b, 1, dt)) joy = Math.floor(t / 0.16) % 2 ? 'rub1' : 'lean1';
+      }
+      if (t >= 2.8 && t < 3.5) {
+        uni.strolling = false;
+        uni.view = 'side';
+        uni.face = 1;
+        joy = Math.floor(t / 0.16) % 2 ? 'rub1' : 'lean1';
+      }
+      if (hit(3)) girl.hopV = 2.2;
+      if (hit(3.5)) joy = null;
+      if (t >= 3.5 && t < 4.5 && dash(...RAILSPOT, -1, dt)) joy = 'start';
+      if (hit(4.5)) {
+        uni.strolling = false;
+        [uni.x, uni.z] = RAILSPOT;
+        leap('start', 3);
+        sfx.neigh();
+      }
+      if (hit(5)) leap('kick', 2.8);
+      if (hit(5.5)) leap('start', 2.6);
+      if (hit(6)) leap('start', 1.8);
+      if (hit(6.6)) joy = 'peer';
+      // her sister comes out: there, there it is!
+      if (hit(10.9)) leap('start', 2.6, 1);
+      if (hit(11.4)) leap('start', 2.6);
+      if (hit(11.9)) joy = 'peer';
+      // a boat! Off they go
+      if (hit(19.4 + LATE)) {
+        leap('start', 2.8, 1);
+        sfx.neigh();
+      }
+      if (hit(19.9 + LATE)) leap('kick', 2.8, 1);
+      if (hit(20.4 + LATE)) leap('start', 2.4);
+      if (hit(20.9 + LATE)) joy = null;
+      if (joy) uni.view = 'side';
+      else if (!uni.strolling) uni.view = 'back';
+    };
   const up = f => {
     f.floatY = f.y = Y;
     f.lift = 0;
@@ -855,20 +941,24 @@ export function lighthouse(S, x, y, z) {
       return;
     }
     if (mode === 'found') {
-      // the beam holds it; we lean a little nearer: there it bobs, small and far, and shines. One calm moment, and back
+      // the beam holds it: there it bobs, small and far, and shines. We come a little nearer to the three of them, the star
+      // stays in the picture; joy first, then a calm moment
       const a = Math.atan2(s.z - wz, s.x - wx);
       phi += wrap(a - phi) * Math.min(1, dt * 4);
       far += (Math.hypot(s.x - wx, s.z - wz) - far) * Math.min(1, dt * 4);
       s.shine(0.6);
       s.wink(1e9);
-      both(f => {
-        f.view = 'back';
-      });
+      // (nudged by her baby, she turns to it)
+      const nudged = withUni() && t > 2.4 && t < 3.6;
+      girl.view = nudged ? 'side' : 'back';
+      if (nudged) girl.face = -1;
       girl.floatY = girl.y = Y;
-      if (withUni()) uni.floatY = uni.y = Y;
-      if (hit(0.7)) {
-        const k = 0.22;
-        glide({ ...VIEW, x: VIEW.x + (s.x - VIEW.x) * k, z: VIEW.z + (s.z - VIEW.z) * k, h: VIEW.h + (WATER_Y - VIEW.h) * k, span: 13 }, 4.4);
+      if (withUni()) {
+        uni.floatY = uni.y = Y;
+        rejoice(dt, hit);
+      }
+      if (hit(0.02)) {
+        glide(JOY, 2.6);
         wantOpen2 = 0;
       }
       if (hit(6.8)) glide(THINK, 4.6);
@@ -904,10 +994,6 @@ export function lighthouse(S, x, y, z) {
             if (hit(12.6 + LATE + 14 * TO_THE_STAR.beat)) f.hopV = 2.2;
           }
         if (hit(12.6 + LATE + 14 * TO_THE_STAR.beat)) sfx.chime();
-      }
-      if (withUni() && hit(19.4 + LATE)) {
-        uni.hopV = 2.2;
-        sfx.neigh();
       }
       if (hit(22.2 + LATE)) glide(VIEW, 3.6);
       if (t > 22.6 + LATE) {
