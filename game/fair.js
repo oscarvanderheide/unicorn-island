@@ -13,6 +13,8 @@ export const STEPS = ['jungle', 'square', 'asked', 'paper', 'small', 'party', 'r
 /** the steps in which she is alone on the island: no sister, no unicorn (paper.js, S.alone) */
 export const ALONE = ['jungle', 'square', 'asked', 'paper', 'small', 'party'];
 /** where everything stands, in the set's measure [x, z] (x east, z south). Nobody types these a second time */
+/** what her wrapping paper can be made of: the rolls in the barn's rack (fair-barn.js). Every paint and every mixture must show on every one of them */
+export const PAPERS = ['#fbf8f0', '#f6b9ce', '#aadfc9', '#434b82', '#cbb5ef', '#bd9065'];
 export const SPOTS = {
   landing: [-24.6, 36.2],
   snake: [-12.5, 33.7],
@@ -136,9 +138,11 @@ export function theFair(S) {
     side: THREE.DoubleSide
   });
   const list = () => (gear.fair && gear.fair.prints && gear.fair.prints.length ? gear.fair.prints : SAMPLE);
+  /** the paper's own colour, under the prints */
+  const base = () => (PAPERS.includes(gear.fair?.paper) ? gear.fair.paper : PAPERS[0]);
   const redraw = () => {
     const g = sheet.getContext('2d');
-    g.fillStyle = '#fbf8f0';
+    g.fillStyle = base();
     g.fillRect(0, 0, sheet.width, sheet.height);
     drawPrints(g, list(), 0, 0, sheet.width, sheet.height, sheet.width);
     map.needsUpdate = true;
@@ -243,6 +247,14 @@ export function theFair(S) {
         redraw();
       }
       return (gear.fair && gear.fair.prints) || [];
+    },
+    /** the colour of her paper, before anything is on it; given one of PAPERS, that is what it is from now on. Her prints stay */
+    paper(now) {
+      if (now && gear.fair) {
+        gear.fair.paper = now;
+        redraw();
+      }
+      return base();
     },
     /** the paper itself, as a material: it changes by itself as she paints */
     sheet: printed,

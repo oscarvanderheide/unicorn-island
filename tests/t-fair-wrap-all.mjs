@@ -60,6 +60,9 @@ export default async function (t) {
     }
     await touch(O[0] + 18.6, 0.6, O[1] + 18.3);
     ok(await until(async () => (await shop()).glitter >= 4, 9), 'glitter');
+    // (and brown paper under it, from the rack)
+    await touch(O[0] + 21.9, 0.5, O[1] + 13.6);
+    ok(await until(async () => (await shop()).paper === '#bd9065', 4), 'on brown paper');
     await until(async () => (await shop()).snap.calling, 30);
     await touch(O[0] + 13.7, 1.2, O[1] + 12.9);
     ok(await until(async () => (await shop()).snap.cut, 9), 'cut');
@@ -81,13 +84,20 @@ export default async function (t) {
     await t.sleep(900);
     await shot('0-roll');
     ok((await shop()).prints === 0, 'and a clean sheet again');
-  } else await t.ev(`__p.toyDo('inpakken', 'give', ${JSON.stringify(PRINTS)})`);
+    // (the next sheet is pink: the roll in her arms stays brown)
+    await t.ev(`__p.placeAt(${O[0] + 18.5}, ${O[1] + 16.5})`);
+    await t.sleep(1500);
+    await touch(O[0] + 21.9, 2.02, O[1] + 13.6);
+    ok(await until(async () => (await shop()).paper === '#f6b9ce', 4), 'and pink paper for the next');
+    await t.sleep(1100);
+    await shot('0-next');
+  } else await t.ev(`__p.toyDo('inpakken', 'give', ${JSON.stringify(PRINTS)}, '${process.env.PAPER || '#fbf8f0'}')`);
   console.log(JSON.stringify(await toy()));
   for (const name of (process.env.WHO || 'kermisalpaca0,kermisflamingo1,fee,zus,unicorn').split(',')) {
-    if ((await toy()).left < 1) await t.ev(`__p.toyDo('inpakken', 'give', ${JSON.stringify(PRINTS)})`);
+    if ((await toy()).left < 1) await t.ev(`__p.toyDo('inpakken', 'give', ${JSON.stringify(PRINTS)}, '${process.env.PAPER || '#fbf8f0'}')`);
     const near = name === 'zus' || name === 'unicorn',
       at = () => js(`__p.posOf(${JSON.stringify(name)})`);
-    if (near) await t.ev(`__p.placeAt(${O[0] - 18.5}, ${O[1] + 20.5})`);
+    if (near) await t.ev(`__p.placeAt(${O[0] - 3.2}, ${O[1] + 20.5})`);
     else {
       const [x, z] = await at();
       await t.ev(`__p.placeAt(${x + 1.8}, ${z + (/flamingo/.test(name) ? 3.4 : 1.2)})`);
@@ -99,7 +109,13 @@ export default async function (t) {
       ok(false, name + ' is nowhere');
       continue;
     }
-    const s = await js(`__p.screenOf(${JSON.stringify(name)})`);
+    // (once the camera has come to rest)
+    let s = [-1, -1];
+    await until(async () => {
+      const was = s;
+      s = await js(`__p.screenOf(${JSON.stringify(name)})`);
+      return s[0] > 0 && s[0] < 750 && Math.hypot(s[0] - was[0], s[1] - was[1]) < 1;
+    }, 8, 200);
     await t.click(s[0], s[1]);
     if (!(await until(async () => (await info()).playing, 6))) {
       await shot(name + '-b-nothing');

@@ -124,6 +124,7 @@ export function snapper(S, { x0, x1, z0, free }) {
     YR = 3.55,
     WIDE = x1 - x0;
   const store = new THREE.Mesh(new THREE.CylinderGeometry(R, R, WIDE, 32), [paper(WHITE), paper('#e6dcc6'), paper('#e6dcc6')]);
+  const strip = col => paper(col, { side: THREE.DoubleSide });
   store.rotation.z = Math.PI / 2;
   store.position.set((x0 + x1) / 2, YR, ZR);
   store.castShadow = store.receiveShadow = true;
@@ -157,7 +158,7 @@ export function snapper(S, { x0, x1, z0, free }) {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     g.setIndex(idx);
     g.computeVertexNormals();
-    const m = new THREE.Mesh(g, paper(WHITE, { side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(g, strip(WHITE));
     m.castShadow = m.receiveShadow = true;
     m.userData.live = m.userData.walkIn = m.userData.tapWhenVisible = true;
     root.add(m);
@@ -321,6 +322,11 @@ export function snapper(S, { x0, x1, z0, free }) {
     jump,
     cut: () => cut,
     parts: [it, spin, whole, end],
+    /** the giant roll, and what hangs from it, is of this paper */
+    paper(col) {
+      store.material = [paper(col), store.material[1], store.material[2]];
+      whole.material = end.material = strip(col);
+    },
     /** a new sheet hangs in its mouth (or not: done) */
     reset(done) {
       cut = !!done;
