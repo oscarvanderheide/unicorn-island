@@ -1,19 +1,22 @@
 // The teacups on the garden's lawn (docs/islands/regenboog-townhall.md, "What moves"). A big round saucer that turns, four cups
 // on it that each spin by themselves, and a teapot in the middle that blows bubbles: the harder the cups go, the more.
 //   white      a tap: half a turn, three slow notes, and the cup she touched goes round once. Somebody in there giggles
-//   a tap      the saucer brings her the cup she tapped, and stops for her. Her sister and her unicorn get into the ones beside it,
-//              and one of the garden's alpacas comes along for the last one, the other one the next time
+//   a tap      the saucer brings her the cup she tapped, and stops for her. Her sister and her unicorn get into two of the others
+//   the bather in the fourth cup lives a capybara (fair-bather.js), up to its chest in hot tea, an orange on its head. It stays as calm
+//              as can be: only the orange leaves its head when its cup flies round, and spins above it till it is over. A tap: it
+//              ducks, the orange floats, and up it comes with its cheeks full and blows; the orange dances on the jet, higher with
+//              every tap, and drops back on its head
 //   riding     a tap on any cup spins that one harder; a finger drawn over it turns it that way; left and right turn her own.
 //              Past the middle they have their arms up. When she is giddy, or for a tap beside the saucer, she gets out at the front,
 //              and whoever has gone round too often walks in curls for a moment
 //   the pot    a tap rattles its lid. All the cups flat out at once: off goes the lid, on a fountain of bubbles
-// Nothing is saved. `teacups(S, fair, comers)`: who may come along, [{ f, free() }]; `has(f)`: it is in a cup or on its way.
+// Nothing is saved.
 import { THREE, card, slab, circlePts, paper, whiteEdge } from './kit.js';
 import { standCard } from './cardfield.js';
 import { BITS } from './fair-folk.js';
 import { ROUND, GAY, PALE, CUPS, PALE_CUP, cupBack, cupFront, cupEar, potBody, potLid, potEar, potSpout } from './fair-teaset.js';
 import { SPOTS } from './fair.js';
-import { leap } from './fair-guests.js';
+import { BATHER, ORANGE, JET } from './fair-bather.js';
 import { run } from './sister.js';
 
 const TAU = Math.PI * 2,
@@ -45,7 +48,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   // looks right or left, somewhere on its way round
   facing = a => (Math.sin(a) >= 0 ? 1 : -1);
 
-export function teacups(S, fair, comers) {
+export function teacups(S, fair) {
   const { girl, sfx, root } = S,
     [cx, cz] = SPOTS.carousel,
     [wx, wz] = S.at([cx, cz]);
@@ -209,10 +212,6 @@ export function teacups(S, fair, comers) {
     } else if (q.kind === 'uni') {
       f.view = 'side';
       f.face = facing(c.ang);
-    } else {
-      f.lean = 0;
-      f.face = facing(c.ang);
-      if (fast > WILD) q.guest.joy = Math.max(q.guest.joy, 0.4);
     }
   };
   /** out again to its place beside the saucer; true once there, and steady on its feet */
@@ -231,7 +230,7 @@ export function teacups(S, fair, comers) {
       f.x = q.from[0] + (x - q.from[0]) * q.off;
       f.z = q.from[1] + (z - q.from[1]) * q.off;
       f.lift = q.high * (1 - q.off) + Math.sin(q.off * Math.PI) * 0.45;
-      if (q.kind !== 'guest') f.view = q.kind === 'kid' ? 'front' : 'side';
+      f.view = q.kind === 'kid' ? 'front' : 'side';
       f.lean = 0;
       q.reel = 0;
       return false;
@@ -250,7 +249,7 @@ export function teacups(S, fair, comers) {
       f.view = u >= 1 || !(v % 2) ? 'front' : 'side';
       f.face = v === 1 ? 1 : -1;
     }
-    f.walking = u < 1 && q.kind !== 'guest';
+    f.walking = u < 1;
     if (u < 1) return false;
     f.lean = 0;
     f.walking = false;
@@ -267,58 +266,151 @@ export function teacups(S, fair, comers) {
     sfx.hop();
   };
 
-  /* ---------------- one of the alpacas comes along: it leaves its place by itself, and goes back to it ---------------- */
-  let guest = null;
-  const invite = () => {
-    if (guest) return;
-    const g = comers[(rides - 1) % comers.length];
-    // (or it is busy with its hair)
-    if (!g?.free()) return;
-    guest = { kind: 'guest', guest: { f: g.f, joy: 0 }, f: g.f, home: [g.f.x, g.f.z], face: g.f.face, th: WEST + 0.8, deep: 0.28, t: 0, does: 'come' };
+  /* ---------------- who lives in the last cup, in its hot bath ---------------- */
+  const bath = S.figure('kermiscapibara', BATHER),
+    orange = standCard(ORANGE, 0.27),
+    jets = [0, 1].map(f => standCard(JET(f), 0.75)),
+    // (`does`: calm, look, sink, under, up, blow, land; `t` for how long; `high` the jet; `fly` how far the orange is off its head)
+    hot = { kind: 'bath', f: bath, k: 1, off: 0, does: 'calm', t: 0, face: 1, high: 0, goal: 0, long: 0, fly: 0, spin: 0, from: [0, 0] },
+    tub = cups[3],
+    // (above the cup's foot: how high it sits, the top of its head, the tea, its lips; and how far its lips are from the middle)
+    SITS = 0.36,
+    HEAD = 1.19,
+    TEA = 0.6,
+    LIPS = 0.86,
+    AHEAD = 0.44;
+  tub.who = hot;
+  bath.reach = 0.4;
+  for (const m of [orange, ...jets]) {
+    m.userData.live = m.userData.walkIn = m.userData.tapWhenVisible = true;
+    m.visible = false;
+    root.add(m);
+  }
+  const goes = does => {
+    hot.does = does;
+    hot.t = 0;
   };
-  /** it leaps to [x, z] in the world, round the saucer if that is in between; true once there */
-  const hopTo = (q, x, z, dt) => {
-    const R0 = EDGE + 0.4,
-      dx = q.f.x - wx,
-      dz = q.f.z - wz,
-      lx = x - q.f.x,
-      lz = z - q.f.z,
-      // (how near the middle the straight way comes)
-      k = Math.max(0, Math.min(1, -(dx * lx + dz * lz) / (lx * lx + lz * lz || 1)));
-    if (k === 0 || Math.hypot(dx + lx * k, dz + lz * k) >= R0) return leap(S, q, x, z, dt);
-    // round the rim, the shorter way
-    const a = Math.atan2(dz, dx),
-      b = Math.atan2(z - wz, x - wx) - a,
-      side = Math.sin(b) < 0 ? -1 : 1,
-      r = Math.max(R0, Math.hypot(dx, dz)) + 0.1,
-      c = a + side * 0.35;
-    leap(S, q, wx + Math.cos(c) * r, wz + Math.sin(c) * r, dt);
-    return false;
-  };
-  const stepGuest = dt => {
-    const q = guest;
-    if (!q) return;
-    q.t += dt;
-    if (q.does === 'come') {
-      if (!on) q.does = 'home';
-      else if (hopTo(q.guest, ...spot(q.th, EDGE + 0.6), dt)) {
-        const c = cups.find(c => !c.who && c !== want && there(c, q.th, 0.2));
-        if (c && on.go) {
-          into(c, q);
-          q.does = 'in';
-        }
-      }
-    } else if (q.does === 'in') {
-      sit(q.cup, q, dt);
-      if (!on && there(q.cup, q.th, 0.2)) q.does = 'out';
-    } else if (q.does === 'out') {
-      if (q.off > 0) q.cup.who = null;
-      if (out(q, dt)) q.does = 'home';
-    } else if (hopTo(q.guest, ...q.home, dt)) {
-      q.f.face = q.face;
-      guest = null;
+  const dip = () => {
+    if (hot.does === 'calm') {
+      hot.face = facing(tub.ang);
+      goes('look');
+      sfx.pop();
+    } else if (hot.does === 'under') hot.t = 9;
+    else if (hot.does === 'blow') {
+      // (every tap a harder one)
+      hot.goal = Math.min(2.6, hot.goal + 0.5);
+      hot.long = Math.min(4, hot.t + 1.5);
+      sfx.splash(0.6);
     }
   };
+  const stepBath = (dt, white) => {
+    const q = hot,
+      f = bath,
+      c = tub,
+      fast = Math.abs(c.w),
+      was = q.t,
+      [x, z] = spot(place(c), R);
+    q.t += dt;
+    f.g.visible = !white && q.does !== 'under';
+    orange.visible = !white;
+    for (const m of jets) m.visible = false;
+    if (white) return goes('calm');
+    [f.x, f.z] = [x, z];
+    let frame = 1,
+      up = SITS,
+      // the orange: how far ahead of the middle, how high its foot
+      ahead = 0,
+      high = HEAD;
+    if (q.does === 'calm') {
+      const k = Math.cos(c.ang);
+      // (from the side as long as can be: that is how one knows it)
+      frame = k > 0.88 ? 3 : k < -0.88 ? 4 : 0;
+      q.face = frame ? 1 : facing(c.ang);
+      // (its cup flies round: the orange stays behind in the air, turning; and settles again)
+      q.fly += ((fast > WILD ? 1 : 0) - q.fly) * Math.min(1, dt * (fast > WILD ? 6 : 4));
+      if (q.fly > 0.3) q.spin -= c.w * dt * 1.3;
+      else q.spin -= Math.atan2(Math.sin(q.spin), Math.cos(q.spin)) * Math.min(1, dt * 12);
+      high += q.fly * (0.2 + 0.07 * Math.sin(q.t * 11));
+    } else if (q.does === 'look') {
+      if (q.t > 0.35) goes('sink');
+    } else if (q.does === 'sink') {
+      const k = Math.min(1, q.t / 0.3);
+      frame = 2;
+      up = SITS - 0.62 * k * k;
+      ahead = AHEAD * 0.8 * k;
+      high = Math.max(TEA, HEAD - 0.62 * k * k);
+      if (k >= 1) {
+        goes('under');
+        sfx.blub();
+      }
+    } else if (q.does === 'under') {
+      ahead = AHEAD * 0.8;
+      high = TEA + Math.sin(q.t * 7) * 0.025;
+      if (Math.floor(was / 0.4) !== Math.floor(q.t / 0.4)) {
+        sfx.blub();
+        blow(x - q.face * 0.12, FLOOR + 0.75, z + 0.05, 0.35, 0.15);
+      }
+      if (q.t > 1.5) {
+        goes('up');
+        sfx.splash();
+        S.confetti(x, FLOOR + 0.8, z + 0.1, ['#f1cba0', '#fbe8cf', '#d99a6c'], 12, S.circleGeo, 1.8);
+      }
+    } else if (q.does === 'up') {
+      const k = Math.min(1, q.t / 0.22);
+      frame = 2;
+      up = SITS - 0.62 * (1 - k) + Math.sin(k * Math.PI) * 0.08;
+      ahead = AHEAD * (0.8 + 0.2 * k);
+      high = TEA + (LIPS - TEA) * k;
+      if (k >= 1) {
+        goes('blow');
+        Object.assign(q, { high: 0, goal: 1, long: 2 });
+        sfx.splash(0.7);
+      }
+    } else if (q.does === 'blow') {
+      frame = 2;
+      const done = q.t > q.long;
+      q.high += ((done ? 0 : q.goal) - q.high) * Math.min(1, dt * (done ? 14 : 8));
+      const m = jets[Math.floor(q.t / 0.11) % 2],
+        tall = Math.max(0.05, q.high);
+      m.visible = true;
+      m.scale.set(q.face * (0.9 + 0.1 * tall), tall, 1);
+      m.position.set(x - ox + q.face * AHEAD, FLOOR + LIPS, z - oz + 0.05);
+      m.rotation.y = orange.rotation.y;
+      ahead = AHEAD;
+      high = LIPS + 0.6 * tall + Math.sin(q.t * 13) * 0.035;
+      q.spin -= q.face * dt * 5;
+      if (Math.random() < dt * 9) S.confetti(x + q.face * AHEAD, FLOOR + high, z + 0.1, ['#f1cba0', '#fbe8cf'], 1, S.circleGeo, 1.2);
+      if (done && q.high < 0.5) {
+        q.from = [ahead, high];
+        goes('land');
+      }
+    } else {
+      // (the last puff flips it over, back where it belongs)
+      const k = Math.min(1, q.t / 0.45);
+      frame = q.t < 0.2 ? 2 : 1;
+      ahead = q.from[0] * (1 - k);
+      high = q.from[1] + (HEAD - q.from[1]) * k + Math.sin(k * Math.PI) * 0.45;
+      q.spin += (0 - Math.atan2(Math.sin(q.spin), Math.cos(q.spin)) * 0.2) * k;
+      if (k >= 1 && was < 0.45) {
+        f.hopV = 0.6;
+        sfx.knock();
+      }
+      if (q.t > 1.3) goes('calm');
+    }
+    if (f.frame !== frame) f.setFrame(frame);
+    f.face = q.face;
+    f.lift = FLOOR + up;
+    f.lean = 0;
+    const [ax, az] = S.camAt();
+    orange.rotation.set(0, Math.atan2(ax - x, az - z) * 0.85, 0);
+    orange.position.set(x - ox + q.face * ahead, FLOOR + high, z - oz + 0.07);
+    // (about its middle)
+    orange.rotation.z = q.spin;
+    orange.position.x += Math.sin(q.spin) * 0.12;
+    orange.position.y += (1 - Math.cos(q.spin)) * 0.12;
+  };
+  bath.onTap = () => tapCup(tub);
+  for (const m of [orange, ...jets]) S.tap(m, () => tapCup(tub));
 
   /* ---------------- she rides ---------------- */
   const ride = c => {
@@ -334,7 +426,6 @@ export function teacups(S, fair, comers) {
     let t = 0;
     want = c && !c.who ? c : cups.filter(c => !c.who).sort((a, b) => togo(a, FRONT) - togo(b, FRONT))[0];
     on = { go: false, leave: false };
-    invite();
     /** the cup under a finger; the pot; or null, beside the saucer */
     const under = (px, py) => {
       const near = cups.map(c => {
@@ -367,6 +458,7 @@ export function teacups(S, fair, comers) {
             far = 0;
           whirl(c, 2.6);
           sfx.chime();
+          if (c === tub) dip();
           if (Math.random() < 0.4) sfx.giggle();
           const [mx] = S.onScreen(wx, 1, wz),
             [ex] = S.onScreen(wx + 1, 1, wz),
@@ -452,6 +544,7 @@ export function teacups(S, fair, comers) {
   };
   const tapCup = c => {
     if (fair.white()) return tapWhite(c);
+    if (c === tub) return dip();
     // (at once under her finger; and it comes to the front while she walks there)
     whirl(c, 3);
     sfx.chime();
@@ -477,8 +570,7 @@ export function teacups(S, fair, comers) {
       if (waited > 1.5) want = null;
       const to = on?.leave && on.her.cup && !on.her.off ? on.her.cup : want,
         far = to ? togo(to, FRONT) : 0;
-      // (a guest who is still in it is brought to where it gets out)
-      let goal = white ? push * 2.6 : guest?.does === 'in' ? 0.8 : 0.22;
+      let goal = white ? push * 2.6 : 0.22;
       if (to) goal = far < 0.02 || far > TAU - 0.1 ? 0 : Math.min(2.4, 0.25 + far * 1.5);
       else if (on) goal = on.leave ? 1.1 : on.go ? 0.75 : 0;
       speed += (goal - speed) * Math.min(1, dt * (to ? 9 : 3));
@@ -508,7 +600,7 @@ export function teacups(S, fair, comers) {
           slide(parts.ear[0], c.ang, 0.45, 0.22, 0.3, LAYER + 0.04);
         });
       }
-      stepGuest(dt);
+      stepBath(dt, white);
       // the pot: bubbles as hard as the cups go; and its lid
       const spout = turn + 1.1,
         there = S.where() === 'regenboog';
@@ -560,8 +652,8 @@ export function teacups(S, fair, comers) {
         if (b.t > b.life) burst(b);
       }
     },
-    /** `f` is in a cup, or on its way to or from one */
-    has: f => guest?.f === f,
+    /** (nobody of the garden's own rides along) */
+    has: () => false,
     toy: {
       state: () => ({
         rides,
@@ -570,7 +662,7 @@ export function teacups(S, fair, comers) {
         turn: +turn.toFixed(2),
         cups: cups.map(c => ({ w: +c.w.toFixed(1), who: c.who?.kind ?? null, at: S.onScreen(...(([x, z]) => [x, 0.8, z])(spot(place(c), R))).map(Math.round) })),
         giddy: +(on?.her?.giddy ?? 0).toFixed(1),
-        guest: guest?.does ?? null,
+        bath: hot.does,
         lid: +lidY.toFixed(2),
         bubbles: bubbles.filter(b => b.on).length
       }),

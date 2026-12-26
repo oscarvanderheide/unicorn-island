@@ -251,6 +251,7 @@ export default async function (t) {
   }
   // back to the fair's jetty, and out of the boat, all three
   if (PART.includes('land')) {
+    if (PART.length === 1) await open('By boat to the castle: the feather, on to the witch');
     for (let i = 0; i < 200 && (await cliff()).ph; i++) await t.sleep(600);
     for (let i = 0; i < 30 && (await js(`__p.toy('boot')`)).mode === 'sail'; i++) {
       const [x, z] = await boat(),

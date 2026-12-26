@@ -221,7 +221,7 @@ export function boardwalk(S, fair, sand) {
   root.add(light);
   return {
     step() {
-      light.visible = !fair.white();
+      light.visible = !fair.white() && S.eve() > 0.3;
       glass.step();
     },
     toys: { verrekijker: { state: glass.state } }
