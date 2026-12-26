@@ -2,7 +2,8 @@
 // tap in a way of their own, always the same; a few have a little more to them if she keeps playing:
 //   grandma     knits on a bench (dozes while nobody is near). A tap, or sitting down beside her: she waves
 //   the baker   holds out a bun: it is in her hands, and whoever she taps next gets it (and munches)
-//   the gardener  asleep in his wheelbarrow. A tap: up he shoots, hat in the air, and waves sleepily. A full watering can: wetter
+//   the gardener  asleep in his wheelbarrow, and sleeps through every tap: over he turns, under his hat, under the barrow, and the
+//                 barrow walks about on his boots. A full watering can, and up he shoots, hat in the air, and waves sleepily
 //   the fisherman  a tap and something bites: a fish, a bigger orange fish, a boot. The fish goes back into the water
 //   the painter  every tap she paints on: first strokes, a rainbow, a little unicorn (and is proud); then a clean sheet
 //   the accordion player  silent until tapped; then a few long soft notes out of the island's own chord, and he tips his cap
@@ -588,58 +589,203 @@ export function baker(S, x, z, side = 1) {
   };
 }
 
-/** the gardener, asleep in his wheelbarrow. `can`: the farm's watering can (farm.js), for the wet way of waking him */
+/** the gardener, asleep in his wheelbarrow, and nothing gets him awake but water: a full `can` (the farm's watering can,
+ *  farm.js). A tap goes a step further each time, and he sleeps through it all: he turns over, his bottom
+ *  up; he slides right down into the barrow, his hat for a lid; he turns once more and it stands on its nose with him in it, and
+ *  comes down over him like a blanket; it gets up on his two boots, walks a little way, stands there and snores, walks back, and
+ *  drops him in again. Left alone he goes on to the end of what he was at by himself */
 export function gardener(S, x, z, can) {
   const { girl, sfx } = S,
-    f = make(S, 'tuinman', PEOPLE.tuinman, x, z, 0.5);
-  let mode = null,
+    f = S.figure('tuinman', PEOPLE.tuinman),
+    [hx, hz] = S.at([x, z]),
+    body = S.solid({ x, z, r: 0.5, of: ['tuinman'] }),
+    // how far the barrow walks, how fast, and how long he lies in one way before he turns back by himself
+    WAY = 1.15,
+    SPEED = 0.8,
+    PATIENCE = 11;
+  [f.x, f.z] = [hx, hz];
+  // asleep; turn, over (turned over); sink, deep (under his hat); nose, under (the barrow on top of him); out, doze, back (it
+  // walks), drop; and wet: jump, wave
+  let mode = 'asleep',
     t = 0,
+    again = false,
     woke = 0,
-    wet = 0;
-  const wake = water => {
-    mode = 'jump';
-    t = 0;
+    wet = 0,
+    far = 0;
+  const REST = { asleep: 1, over: 1, deep: 1, under: 1 },
+    to = m => {
+      mode = m;
+      t = 0;
+    },
+    dust = (n, dx = 0) =>
+      S.confetti(f.x + dx, (f.y || 0) + 0.12, f.z + 0.1, ['#d9c39a', '#c9ad7c', '#f6efe2'], n, undefined, 1.4),
+    // somebody stands where the barrow wants to walk
+    blocked = dir =>
+      [girl, S.uni, S.zus?.()].some(
+        q =>
+          q && q.g.visible && !q.away && Math.abs(q.z - f.z) < 0.6 && (q.x - f.x) * dir > 0 && (q.x - f.x) * dir < 1.25
+      );
+  const wake = () => {
+    f.x = hx;
+    f.face = 1;
+    far = 0;
+    again = false;
+    f.walking = false;
     woke++;
-    f.hopV = water ? 3.4 : 2.4;
+    wet++;
+    to('jump');
+    f.hopV = 3.4;
     sfx.boing();
-    if (water) {
-      wet++;
-      sfx.splash();
-      S.confetti(f.x, 0.9, f.z, WATER, 18, undefined, 2.8);
+    sfx.splash();
+    S.confetti(f.x, 0.9, f.z, WATER, 18, undefined, 2.8);
+  };
+  /** the next step of his sleep */
+  const further = () => {
+    again = false;
+    if (mode === 'asleep') {
+      to('turn');
+      sfx.sigh();
+    } else if (mode === 'over') {
+      to('sink');
+      sfx.squeeze();
+    } else if (mode === 'deep') {
+      to('nose');
+      sfx.squeeze();
+    } else if (mode === 'under') {
+      to('out');
+      f.hopV = 1.8;
+      sfx.hop();
     }
   };
   f.onTap = () => {
-    if (S.playing() || mode) return;
-    if (can && can.holding() && can.full()) {
+    if (S.playing() || mode === 'jump' || mode === 'wave') return;
+    if (can && can.holding() && can.full() && REST[mode]) {
       const side = girl.x < f.x ? -1 : 1;
       S.walkThen(
         f.x + side * 1.2,
         f.z + 0.12,
         () => {
-          if (!mode && can.pourThen(() => wake(true))) girl.face = -side;
+          if (REST[mode] && can.pourThen(wake)) girl.face = -side;
         },
         1.2
       );
       return;
     }
-    if (can && can.holding()) can.thinkWell(); // (an empty can: he wakes dry, and she thinks of the well)
-    wake(false);
+    if (can && can.holding() && !can.full()) can.thinkWell(); // (an empty can: he sleeps on, and she thinks of the well)
+    // (a tap while he is still at it counts for afterwards; once the barrow walks there is no further)
+    if (REST[mode] && t > 0.35) further();
+    else if (['turn', 'sink', 'nose', 'under', 'over', 'deep'].includes(mode)) again = true;
   };
-  f.act = tick =>
-    f.setFrame(mode === 'jump' ? 2 : mode === 'wave' ? 3 : near(f, girl, 4.5) ? Math.floor(tick / 8) % 2 : 0);
+  // (something to eat: he takes it on his back, where his mouth is)
+  f.onGift = () => {
+    if (mode === 'under') to('drop');
+    else if (REST[mode] && mode !== 'asleep') to('asleep');
+    return false;
+  };
+  f.act = tick => {
+    // (he breathes when somebody is near to see it)
+    const s = near(f, girl, 6) ? Math.floor(tick / 8) % 2 : 0;
+    f.setFrame(
+      mode === 'asleep'
+        ? s
+        : mode === 'turn' || mode === 'over'
+          ? 4 + (mode === 'over' ? s : 0)
+          : mode === 'sink' || mode === 'deep'
+            ? 6 + (mode === 'deep' ? s : 0)
+            : mode === 'nose'
+              ? 8
+              : mode === 'under'
+                ? 9 + s
+                : mode === 'out' || mode === 'back'
+                  ? f.walking
+                    ? 11 + (Math.floor(tick / 2) % 2)
+                    : 13
+                  : mode === 'doze'
+                    ? 13
+                    : mode === 'drop'
+                      ? t < 0.4
+                        ? 8
+                        : 6
+                      : mode === 'jump'
+                        ? 2
+                        : 3
+    );
+    // (the barrow rocks on its one wheel when he turns, and tips further and further before it goes over)
+    f.tilt =
+      mode === 'turn' || mode === 'sink'
+        ? Math.sin(t * 17) * 0.09 * Math.max(0, 1 - t / 0.8)
+        : mode === 'nose'
+          ? t < 0.8
+            ? Math.sin(t * 9) * 0.05
+            : -0.55 * Math.min(1, (t - 0.8) / 0.35) ** 2
+          : mode === 'doze'
+            ? Math.sin(t * 3.4) * 0.03
+            : 0;
+  };
   return {
     f,
-    state: () => ({ frame: f.frame, woke, wet }),
+    state: () => ({ frame: f.frame, mode, woke, wet, far: +far.toFixed(2) }),
     /** water lands on him (the sprinkler): he jumps awake, wet */
-    splash: () => !mode && wake(true),
+    splash: () => !!REST[mode] && (wake(), true),
     step({ dt }) {
-      if (!mode) return;
-      t += dt;
-      if (mode === 'jump' && t > 1.0) {
-        mode = 'wave';
-        t = 0;
-        sfx.hello();
-      } else if (mode === 'wave' && t > 2.4) mode = null;
+      const was = t,
+        q = v => was < v && t >= v;
+      t += Math.min(dt, 0.05);
+      if (REST[mode]) {
+        if (again && t > 0.45) further();
+        else if (mode === 'under' && t > PATIENCE) further();
+        else if (mode !== 'asleep' && t > PATIENCE) {
+          // (back on his back)
+          to('asleep');
+          f.hopV = 1.2;
+          sfx.sigh();
+        }
+      } else if (mode === 'turn') {
+        if (t > 0.8) to('over');
+      } else if (mode === 'sink') {
+        if (q(0.25)) sfx.thud(0.4);
+        if (t > 0.8) to('deep');
+      } else if (mode === 'nose') {
+        if (t > 1.15) {
+          to('under');
+          sfx.thud();
+          dust(14);
+        }
+      } else if (mode === 'out' || mode === 'back') {
+        const dir = mode === 'out' ? -1 : 1,
+          left = mode === 'out' ? WAY - far : far,
+          stop = blocked(dir);
+        f.face = -dir;
+        // (first he only gets up)
+        f.walking = !(mode === 'out' && t < 0.45) && left > 0 && !stop;
+        if (f.walking) {
+          far -= dir * Math.min(left, SPEED * dt);
+          f.x = hx - far;
+          if (Math.floor(t * 3.2) !== Math.floor(was * 3.2)) sfx.thud(0.15);
+        } else if (mode === 'out' && t >= 0.45) {
+          to('doze');
+          sfx.snore();
+        } else if (mode === 'back' && left <= 0) {
+          f.face = 1;
+          to('drop');
+          f.hopV = 2.2;
+          sfx.boing();
+        }
+      } else if (mode === 'doze') {
+        if (t > 1.7) to('back');
+      } else if (mode === 'drop') {
+        if (q(0.4)) {
+          sfx.thud();
+          dust(10);
+        }
+        if (t > 1.1) to('asleep');
+      } else if (mode === 'jump') {
+        if (t > 1.0) {
+          to('wave');
+          sfx.hello();
+        }
+      } else if (t > 2.4) to('asleep');
+      body.move(x - far, z);
     }
   };
 }

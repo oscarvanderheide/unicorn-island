@@ -3,8 +3,8 @@
 // house's own tap.
 //   dressBakery   the meadow's farmhouse, where the cakes are baked: a bread board with a cake on it in the gable, a rolling pin
 //                 over the door, and under checked curtains a pie and loaves cooling on the two sills
-//   dressHome     the sisters' house: a chain of paper dolls under the eaves, and for each sister a window of her own,
-//                 with her colour of shutters and curtains and her soft toy looking out
+//   dressHome     the sisters' house: a white scalloped edge along the roof with a heart at the top, and for each sister a window
+//                 with dotted curtains and flowers in her colour, pink and lilac
 import { THREE, paper, card, edgeMat } from './kit.js';
 import { E, C, U, P as CUT, S as SM, piece, ink, line } from './cut.js';
 import { standCard } from './cardfield.js';
@@ -129,85 +129,66 @@ export function dressBakery(house) {
 }
 
 /* ---------- where two sisters live ---------- */
-const PX = 220; // the dolls' paper, points to a step
-/** seven paper dolls hand in hand, cut from one strip, hung along the two slopes of the gable */
-const DOLLS = {
-  w: 2.24 * PX,
-  h: 1.0 * PX,
+/** a pair of dotted curtains, drawn aside and tied, the size of a window */
+const DOTTED = (col, dot) => ({
+  w: 190,
+  h: 208,
   draw(g) {
-    const cols = ['#9ED9CF', '#FCF8F1', '#F2C65C', '#BBA6EA', '#F2C65C', '#FCF8F1', '#9ED9CF'],
-      // (the crown of doll i, just under the eave)
-      at = i => {
-        const x = (i - 3) * 0.31;
-        return [(x + 1.12) * PX, (2.5 - (2.42 - Math.abs(x) * 0.625)) * PX];
-      };
-    for (let i = 0; i < 7; i++) {
-      const [x, y] = at(i),
-        // (the two at the ends hold on to the eave)
-        side = d => {
-          const [nx, ny] = at(i + d);
-          return [(x + nx) / 2, (y + ny) / 2 + 34];
-        };
-      const arms = [-1, 1].map(d => (i + d < 0 || i + d > 6 ? [x + d * 25, y + 10] : side(d))).map(([ax, ay]) => C(x, y + 32, ax, ay, 5.5));
-      piece(g, cols[i], U(...arms, C(x - 7, y + 58, x - 8, y + 70, 5), C(x + 7, y + 58, x + 8, y + 70, 5), CUT([[x - 6, y + 24], [x + 6, y + 24], [x + 19, y + 60], [x - 19, y + 60]]), E(x, y + 14, 13, 13)), 0.6);
-      ink(g, 'rgba(90,60,70,.6)', U(E(x - 4.5, y + 14, 1.8, 2.2), E(x + 4.5, y + 14, 1.8, 2.2)));
-      ink(g, 'rgba(222,96,130,.8)', heart(x, y + 45, 4.5));
+    for (const s of [-1, 1]) {
+      const at = pts => pts.map(([x, y]) => [95 + s * x, y]);
+      piece(g, col, SM(at([[4, 4], [92, 4], [92, 4], [92, 204], [92, 204], [58, 204], [64, 168], [76, 138], [48, 104], [14, 60], [4, 30]])), 0.6);
+      ink(g, dot, U(...at([[24, 24], [50, 30], [76, 22], [36, 54], [64, 58], [84, 46], [56, 86], [80, 84], [74, 108], [82, 162], [70, 184]]).map(([x, y]) => E(x, y, 5, 5))));
+      piece(g, dot, CUT(at([[92, 130], [68, 134], [68, 145], [92, 142]])), 0.4);
     }
-  }
-};
-/** a soft toy to the waist, looking out over the flowers: a bear, or a rabbit */
-const TOY = kind => ({
-  w: 130,
-  h: 170,
-  draw(g) {
-    const [fur, pale, bow] = kind === 'bear' ? ['#B98352', '#F1D9B8', '#F4A6C4'] : ['#F6F0FA', '#E3CDEB', '#9B7FD0'];
-    if (kind === 'bear') {
-      piece(g, fur, U(E(33, 42, 16, 16), E(97, 42, 16, 16)), 0.6);
-      ink(g, pale, U(E(33, 42, 8, 8), E(97, 42, 8, 8)));
-    } else {
-      piece(g, fur, U(E(46, 38, 12, 29, -0.14), E(86, 38, 12, 29, 0.14)), 0.6);
-      ink(g, '#F4A6C4', U(E(46, 40, 5, 19, -0.14), E(86, 40, 5, 19, 0.14)));
-    }
-    piece(g, fur, SM([[34, 162], [32, 118], [65, 102], [98, 118], [96, 162]]), 0.7);
-    piece(g, fur, E(65, 78, 42, 35));
-    piece(g, pale, E(65, 90, 17, 12), 0.3);
-    for (const x of [48, 82]) ink(g, '#33262E', E(x, 74, 4.6, 5.4));
-    for (const x of [49.5, 83.5]) ink(g, '#FCF8F1', E(x, 72, 1.5, 1.7));
-    ink(g, '#4B3D3D', E(65, 85, 5, 3.6));
-    ink(g, 'rgba(240,120,150,.4)', U(E(37, 88, 7, 5), E(93, 88, 7, 5)));
-    piece(g, bow, U(CUT([[65, 117], [43, 106], [43, 130]]), CUT([[65, 117], [87, 106], [87, 130]]), E(65, 117, 6, 6)), 0.6);
   }
 });
-/** one leaf of a pair of shutters, a heart cut out of it */
-const SHUTTER = (col, dark) => ({
-  w: 80,
-  h: 250,
+/** what grows in a window box: leaves close together, five flowers with petals over them */
+const BOXFUL = cols => ({
+  w: 260,
+  h: 124,
   draw(g) {
-    piece(g, col, CUT([[8, 8], [72, 8], [72, 242], [8, 242]]), 0.6);
-    for (const y of [16, 150]) ink(g, dark, CUT([[16, y], [64, y], [64, y + 3], [16, y + 3]]));
-    for (const y of [97, 231]) ink(g, dark, CUT([[16, y], [64, y], [64, y + 3], [16, y + 3]]));
-    ink(g, '#5b4048', heart(40, 57, 15));
-    for (const y of [170, 190, 210]) ink(g, dark, CUT([[20, y], [60, y], [60, y + 5], [20, y + 5]]));
+    const at = [[38, 56], [84, 42], [130, 58], [176, 40], [222, 55]];
+    piece(g, '#6F9462', U(...[30, 62, 96, 130, 164, 198, 230].map((x, i) => E(x, 94, 22, i % 2 ? 26 : 21))), 0.6);
+    piece(g, '#88AA72', U(...[46, 80, 112, 148, 182, 214].map((x, i) => E(x, 100, 11, 22, i % 2 ? 0.45 : -0.45))), 0.5);
+    at.forEach(([x, y], i) => {
+      piece(g, '#6F9462', C(x, y + 8, x, y + 44, 3.5), 0.3);
+      piece(g, cols[i % cols.length], U(...[0, 1, 2, 3, 4].map(k => E(x + Math.sin(k * 1.257) * 13, y - Math.cos(k * 1.257) * 13, 11, 11))), 0.7);
+      piece(g, '#F2C65C', E(x, y, 7, 7), 0.4);
+    });
   }
 });
 
+/** `house` the cottage (made with boxes: false) */
 export function dressHome(house) {
-  const { g } = house;
-  put(g, DOLLS, 1.0, 0, 1.5, WALL + 0.015, 2);
-  for (const [s, kind, col, dark] of [
-    [-1, 'bear', '#E77F9F', '#C9607F'],
-    [1, 'rabbit', '#B39CE6', '#8F77C6']
-  ]) {
-    const x = s * WINDOW,
-      D = SHUTTER(col, dark),
-      cloth = paper(col, { side: THREE.DoubleSide });
-    for (const d of [-1, 1]) {
-      put(g, D, 0.6, x + d * 0.36, 0.75, WALL + 0.02).scale.x = 0.8;
-      // her curtain, drawn aside and tied
-      const c = card([[0, 0.23], [-d * 0.17, 0.23], [-d * 0.13, 0.06], [-d * 0.045, -0.04], [-d * 0.08, -0.23], [0, -0.23]], 0.01, cloth);
-      c.position.set(x + d * 0.21, 1.05, 0.9);
-      g.add(c);
+  const { g } = house,
+    cream = paper('#F4ECDC');
+  // the edge of the roof: a strip of white card cut in scallops along each slope, a heart where they meet
+  const N = 9,
+    LONG = 1.63,
+    edge = [[LONG / 2, 0.04], [-LONG / 2, 0.04]];
+  for (let i = 0; i < N; i++)
+    for (let k = i ? 1 : 0; k <= 6; k++) {
+      const a = (k / 6) * Math.PI,
+        r = LONG / N / 2;
+      edge.push([-LONG / 2 + r * (2 * i + 1) - Math.cos(a) * r, -0.045 - Math.sin(a) * r * 0.9]);
     }
-    put(g, TOY(kind), 0.42, x + s * 0.02, 0.82, WALL + 0.05);
+  for (const s of [-1, 1]) {
+    const strip = card(edge, 0.02, cream);
+    strip.position.set(s * 0.64, 2.195, 1.115 + (s > 0 ? 0.004 : 0));
+    strip.rotation.z = -s * Math.atan2(0.85, 1.38);
+    g.add(strip);
+  }
+  put(g, { w: 120, h: 112, draw: q => piece(q, '#D9657F', heart(60, 52, 34)) }, 0.36, 0, 2.33, 1.15);
+  // each sister her own window: her colour of curtains and flowers
+  for (const [s, col, dot, flowers] of [
+    [-1, '#F08FB0', '#FCF8F1', ['#F4A6C4', '#FCF8F1', '#E8708F']],
+    [1, '#B39CE6', '#FCF8F1', ['#BBA6EA', '#FCF8F1', '#8F77C6']]
+  ]) {
+    put(g, DOTTED(col, dot), 0.46, s * WINDOW, 0.82, 0.895);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.15, 0.16), [edgeMat, edgeMat, paper('#7a5a3e'), edgeMat, cream, edgeMat]);
+    box.position.set(s * WINDOW, 0.71, WALL + 0.08);
+    box.castShadow = true;
+    g.add(box);
+    put(g, BOXFUL(flowers), 0.29, s * WINDOW, 0.74, WALL + 0.09);
   }
 }

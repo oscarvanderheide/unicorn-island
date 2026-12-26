@@ -1,5 +1,5 @@
 // The hatching up close, as contact sheets taken inside the page (film.mjs): the sun, the egg, the hug, mama's light, the
-// dream and the way down. ONLY=sun|egg|hug|stills|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
+// dream and the way down. ONLY=sun|rays|clouds|flyoff|egg|hug|stills|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
 //   ONLY=egg,hug node cdp.mjs tests/t-paper-hatchlook.mjs      sheets: tmp-shots/hl-<part>[-fenna].png
 import { film } from './film.mjs';
 export default async function (t) {
@@ -43,7 +43,40 @@ export default async function (t) {
     const r = await film(t, { every: 0.7, n: 30, crop: [0, 0, 750, 313], cols: 5, scale: 0.5, info: `__p.toy('summit').t` });
     await r.save(name('light'));
   }
-  if (['sun', 'egg', 'hug', 'slide', 'stills', ...(has('dream') ? [] : ['leap'])].some(has)) {
+  if (has('flyoff')) {
+    // (off the mountain on the unicorn: the castle's clouds turn to the other side)
+    // (the first point in the book where she has wings and the castle is still in its clouds)
+    const WINGS = 'The castle island';
+    await open();
+    ok(await t.ev(`__p.storyPoint(${JSON.stringify(WINGS)})`), 'she has her wings');
+    await t.sleep(3000);
+    await t.ev(`{ const p = __p.places('wei').top; __p.placeAt(p[0], p[1]); }`);
+    await t.sleep(1200);
+    await t.ev(`(__p.ride().on || __p.mount(), true)`);
+    await t.sleep(900);
+    const r = await film(t, { every: 0.6, n: 24, crop: [0, 0, 750, 313], cols: 4, scale: 0.6 });
+    await t.ev(`__p.fly()`);
+    await t.sleep(400);
+    await t.ev(`{ const p = __p.places('kasteel').start; __p.flyTo(p[0], p[1]); }`);
+    await r.save(name('flyoff'));
+  }
+  if (has('clouds')) {
+    // (the castle's clouds from the mountain, by day and under the stars)
+    await open();
+    ok(await t.ev(`__p.storyPoint('The unicorn is out (she can ride her)')`), 'the unicorn is out');
+    await t.sleep(3000);
+    await t.ev(`{ const p = __p.places('wei').top; __p.placeAt(p[0], p[1]); }`);
+    await t.sleep(1500);
+    await t.ev(`__p.toyDo('summit', 'start')`);
+    await t.sleep(3500);
+    await t.shot(name('clouds-day'));
+    await t.ev(`__p.evening()`);
+    await t.ev(`__p.toyDo('summit', 'seek', 13)`);
+    await t.sleep(1500);
+    await t.shot(name('clouds'));
+    return;
+  }
+  if (['sun', 'egg', 'hug', 'slide', 'stills', 'rays', ...(has('dream') ? [] : ['leap'])].some(has)) {
     await open();
     ok(await t.ev(`__p.storyPoint('The mountain: the egg up to the nest on the top')`), 'the mountain');
     await t.sleep(4000);
@@ -51,14 +84,19 @@ export default async function (t) {
     if (has('slide') && !has('sun') && !has('egg') && !has('hug')) {
       // (the sun film first, for her sister; then past the hatching)
       await t.ev(`__p.toyDo('nest', 'seek', 0)`);
-    } else if (!has('sun')) await t.ev(`__p.toyDo('nest', 'seek', 0)`);
+    } else if (!has('sun') && !has('rays')) await t.ev(`__p.toyDo('nest', 'seek', 0)`);
     else {
     const n = (await nest()).nestAt;
     await clickAt(n[0], n[1] + 0.1, n[2]);
     ok(await until(`__p.toy('nest').inNest`, 8), 'the egg hops in');
     if (has('sun')) { const r = await film(t, { every: 0.6, n: 16, crop: [0, 0, 750, 313], cols: 4, scale: 0.6 }); await r.save(name('sun')); }
     await t.sleep(3500);
-    for (let i = 0; i < 12 && (await nest()).taps < 3; i++) { await clickAt(...(await nest()).sunAt); await t.sleep(2200); }
+    for (let i = 0; i < 12 && (await nest()).taps < 3; i++) {
+      const n0 = (await nest()).taps;
+      await clickAt(...(await nest()).sunAt);
+      if (has('rays') && (await nest()).taps > n0) { const r = await film(t, { every: 0.35, n: 9, crop: [0, 0, 750, 313], cols: 3, scale: 0.7 }); await r.save(name('rays' + (n0 + 1))); }
+      else await t.sleep(2200);
+    }
     }
     ok(await until(`__p.toy('nest').hatching`, 20), 'it hatches');
     // (whole pictures of the moments that matter)

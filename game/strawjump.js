@@ -466,7 +466,6 @@ export function strawJump(S, x, z, ground, straw, free) {
     idle = 0,
     watching = 0,
     away = null, // (where she was sent to in the middle of it)
-    clock = 0,
     last = 0; // (how long the last go took, until she stood at the start again)
   // (where she is sent when she lets go. Not in the toy's own step: the stage forgets every walk that is begun in there)
   let bound = null;
@@ -488,14 +487,18 @@ export function strawJump(S, x, z, ground, straw, free) {
     },
     /** something else that answers a tap: she lets go of this, and it gets its tap */
     lets(o) {
-      if (o === hit || o === spare || !she.stands() || [girl, S.uni, S.zus()].includes(o.userData.fig)) return false;
+      if (o === hit || o === spare || !she.stands() || [girl, S.zus()].includes(o.userData.fig)) return false;
       release();
       return true;
     },
     touch(d, cx, cy) {
       ray.setFromCamera(new THREE.Vector2((cx / innerWidth) * 2 - 1, 1 - (cy / innerHeight) * 2), S.camera);
       const p = ray.ray.intersectPlane(lawn, new THREE.Vector3()),
-        here = d < 40 || ray.intersectObjects([hit, spare]).length || (p && Math.abs(p.x - wx) < 3.3 && Math.abs(p.z - wz) < 0.9);
+        // (either girl, wherever she is just then, the run-up, the pile and the hay)
+        here =
+          d < 40 ||
+          ray.intersectObjects([lane, spare, girl.mesh, ...(sis.mode ? [S.zus().mesh] : [])]).length ||
+          (p && Math.abs(p.x - wx) < 3.6 && Math.abs(p.z - wz) < 0.9);
       if (here || !p) {
         away = null;
         again = true;
@@ -615,7 +618,9 @@ export function strawJump(S, x, z, ground, straw, free) {
     return m;
   };
   const hit = hitBox(4.2, 0.9, 1.2, 0.9, 0),
-    spare = hitBox(0.9, 0.8, 0.6, -0.5, -1.6);
+    spare = hitBox(0.9, 0.8, 0.6, -0.5, -1.6),
+    // (all of it, for a tap while she plays)
+    lane = hitBox(7.0, 0.9, 1.4, -0.2, 0);
   S.tap(hit, begin, 'strosprong');
   S.tap(spare, begin);
   let quiet = 0;
@@ -635,12 +640,12 @@ export function strawJump(S, x, z, ground, straw, free) {
       // (for the test: which drawing each girl shows, and where the middle of it is)
       cards: [girl, S.zus()].map(f => {
         const v = f.mesh.localToWorld(new THREE.Vector3(0, f.H * 0.45, 0));
-        return [f.drawnPose, v.x, v.y, f.x, f.z];
+        const p = v.clone().project(S.camera);
+        return [f.drawnPose, v.x, v.y, f.x, f.z, Math.round(((p.x + 1) / 2) * innerWidth), Math.round(((1 - p.y) / 2) * innerHeight)];
       })
     }),
     step(e) {
       const dt = Math.min(e.dt, 0.05);
-      clock += dt;
       stepBales(dt);
       hay.step(e);
       if (bound) {

@@ -1051,9 +1051,10 @@ export default {
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, HX, H_HIGH, HZ, 'voordeur', {
       wall: HOUSE_WALLS[4],
+      boxes: false,
       onTap: () => (post && post.tapHouse('home')) || HOUSE.toggle()
     }); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
-    dressHome(HOUSE); // the paper dolls under the eaves and each sister's own window (housedress.js)
+    dressHome(HOUSE); // the scalloped edge of the roof and each sister's own window (housedress.js)
     const parcel = S.figure('kerstpak-cadeau', { ...CARDS5.cadeau, size: 0.95 });
     const target = S.at([HOUSE.x + 1.15, HOUSE.z + HOUSE.d / 2 + 1.9]);
     parcel.g.visible = false;
@@ -1756,7 +1757,7 @@ export default {
         houses: HOUSES,
         dog: theDog,
         // the village's drawing: in her gable, over the door, dry under the eave, where whoever comes up the path sees it
-        home: { x: HOUSE.x, y: H_HIGH + 1.7, z: HOUSE.z + HOUSE.d / 2 + 0.06 },
+        home: { x: HOUSE.x, y: H_HIGH + 1.75, z: HOUSE.z + HOUSE.d / 2 + 0.06 },
         round,
         // where each letter comes down: on open ground beside a way she walks, never up on something or in the water
         // (Oscar, 2026-12-22: "They end up in weird places"). By the lane south before the footbridge, before the rose

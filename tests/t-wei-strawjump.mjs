@@ -1,13 +1,13 @@
 // Jumping bales of straw (strawjump.js), with nothing but a finger: every pile picture by picture (tmp-shots/straw-<who>-<pile>.jpg),
 // how long each go takes, and whether a girl's card ever goes to and fro from one frame to the next (a flicker no strip of pictures shows).
-//   ONLY=round|taps (default both) WHO=anna|fenna PILES=0,1,2,3 (which are filmed) node cdp.mjs tests/t-wei-strawjump.mjs
+//   ONLY=round|taps|again (default all three) WHO=anna|fenna PILES=0,1,2,3 (which are filmed) node cdp.mjs tests/t-wei-strawjump.mjs
 import { film } from './film.mjs';
 export default async function (t) {
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m),
     V = `__p.toy('strosprong')`,
     st = () => t.ev(V),
     who = process.env.WHO || 'anna',
-    only = (process.env.ONLY || 'round,taps').split(','),
+    only = (process.env.ONLY || 'round,taps,again').split(','),
     filmed = (process.env.PILES || '0,1,2,3').split(',').map(Number),
     until = async (js, s) => {
       for (const end = Date.now() + s * 1000; Date.now() < end; await t.sleep(40)) if ((await t.ev(js)) === true) return true;
@@ -90,6 +90,21 @@ export default async function (t) {
     ok(await until(`${V}.done.reduce((a, b) => a + b) > ${n}`, 8), 'a tap on the hay: over it');
     await until(`${V}.mode === 'klaar' && ${V}.settled`, 8);
     await tap(375, 175);
+    // her sister is as good a place as the pile: at the start, and up in the air
+    const goes = () => t.ev(`${V}.done.reduce((a, b) => a + b)`);
+    for (const [what, when] of [
+      ['at the start', `${V}.mode === 'klaar' && ${V}.settled && ${V}.sister.mode === 'klaar'`],
+      ['in the air', `['hup', 'bok', 'salto'].includes(${V}.sister.mode)`]
+    ]) {
+      if (what === 'in the air') await tap(375, 175);
+      await until(when, 8);
+      const n = await goes(),
+        [px, py] = (await st()).cards[1].slice(5);
+      await tap(px, py);
+      ok(await until(`${V}.done.reduce((a, b) => a + b) > ${n} + ${what === 'in the air' ? 1 : 0}`, 12), `a tap on her sister ${what} (${px}, ${py}): a go`);
+      await until(`${V}.mode === 'klaar' && ${V}.settled && ${V}.sister.mode === 'klaar'`, 8);
+    }
+    await tap(375, 175);
     // and off, in the middle of it
     await until(`['hup', 'bok', 'buik', 'op1'].includes(${V}.mode)`, 6);
     const mid = await st();
@@ -110,4 +125,15 @@ export default async function (t) {
     await t.shot(`tmp-shots/straw-after.png`);
   }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 3)));
+  if (only.includes('again')) {
+    // left alone until she is free (the picture slides back to her), and then the pile again: it goes on as before
+    await t.ev(`__p.tap('strosprong')`);
+    ok(await until(`${V}.mode === 'klaar'`, 8), 'one go');
+    ok(await until(`!${V}.mode`, 8), 'left alone she is free');
+    await t.sleep(2500);
+    await t.shot(`tmp-shots/straw-again.png`);
+    const n = await t.ev(`${V}.done.reduce((a, b) => a + b)`);
+    await tap(483, 195);
+    ok(await until(`${V}.done.reduce((a, b) => a + b) > ${n}`, 8), 'the pile tapped again: over it');
+  }
 }

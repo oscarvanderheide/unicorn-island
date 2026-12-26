@@ -1597,7 +1597,7 @@ export default {
       blob(...KATAPULT, 1.3, 0.65, 614, 16, 0)
     );
     // the gardener dozes in his wheelbarrow at the end of his rows (from the village: Oscar, 2026-12-22, "probably
-    // better off in the farm area in meadow"). A tap or a full can wakes him
+    // better off in the farm area in meadow"). Only water wakes him
     folk.tuinman = gardener(S, BARROW[0], BARROW[1], moestuin);
     // the farm's peacock, strutting along the house and barn; it spreads its tail when she taps it, a second tap and it
     // turns right round (farm-jokes.js), and now and then it opens by itself (kept north of the picnic's seats)

@@ -1148,6 +1148,11 @@ function drawOma(g, f, scarfToo = true) {
 // 0 asleep, 1 a snore lifts the hat (and a little puff of breath), 2 startled awake: bolt upright, arms and legs in the air, the hat flying above him
 // (the hat is a loose bit of card there, with sky between it and his head),
 // 3 sitting up with a sleepy smile and a little wave, the hat askew on the back of his head
+// And what he sleeps through (tapped, folk.js gardener):
+// 4 turned over, his back to us and his bottom up, 5 the same, a snore, 6 slid right down into it: only his hat for a lid and the soles
+// of his boots, 7 a snore lifts the lid, 8 the barrow stands on its nose with him in it like a cupboard, 9 it lies on top of him
+// like a blanket, his hat on the wheel, 10 a snore lifts it all, 11-12 it walks, on his two boots, 13 it stands and snores: under
+// its raised edge he is still fast asleep
 function strawHat(g, x, y, rot) {
   put(g, x, y, 1, rot, () => {
     piece(g, '#E6B748', C(-46, 0, 46, 0, 5));
@@ -1186,6 +1191,8 @@ function strawHat(g, x, y, rot) {
   });
 }
 function drawTuinman(g, f) {
+  // (standing on its nose: the sleeping man and his barrow, turned as they are)
+  if (f === 8) return put(g, 150, 133, 0.94, 1.42, () => put(g, -162, -202, 1, 0, () => drawTuinman(g, 0)));
   const [sk, sk2] = SKIN.sun,
     shirt = '#E2803E',
     shirt2 = '#C96A2E',
@@ -1199,7 +1206,7 @@ function drawTuinman(g, f) {
     hair = '#B5653A',
     hair2 = '#974F2B';
   const RIM = 176,
-    up = f >= 2;
+    up = f === 2 || f === 3;
   /** a leg over the front of the barrow: thigh, shin and a wellington */
   const dangle = (col, bc, hip, knee, foot, toe) => {
     piece(g, col, U(C(...hip, ...knee, 11.5), C(...knee, ...foot, 11.5, 10.5)));
@@ -1211,11 +1218,13 @@ function drawTuinman(g, f) {
     );
   };
   // the wheel and the far leg of the barrow
-  piece(g, wood3, C(118, 226, 114, 268, 4.5));
-  piece(g, '#4B3D3D', E(264, 246, 26, 26));
-  piece(g, wood, E(264, 246, 16.5, 16.5), 0.5);
-  piece(g, wood3, C(232, 220, 264, 246, 5));
-  piece(g, '#4B3D3D', E(264, 246, 5, 5), 0.5);
+  const barrowBack = () => {
+    piece(g, wood3, C(118, 226, 114, 268, 4.5));
+    piece(g, '#4B3D3D', E(264, 246, 26, 26));
+    piece(g, wood, E(264, 246, 16.5, 16.5), 0.5);
+    piece(g, wood3, C(232, 220, 264, 246, 5));
+    piece(g, '#4B3D3D', E(264, 246, 5, 5), 0.5);
+  };
   const hairBack = (_, r) => piece(g, hair2, E(-12, -4, r, r - 5));
   const hairSide = (_, r) => {
     piece(
@@ -1234,7 +1243,195 @@ function drawTuinman(g, f) {
     );
     piece(g, hair, U(C(-2, -r + 3, -6, -r - 7, 2.6), C(3, -r + 2, 5, -r - 8, 2.6)));
   };
-  if (!up) {
+  // the barrow: its side, the rim, the near leg, the handle
+  const barrowFront = () => {
+    piece(
+      g,
+      wood,
+      round(
+        [
+          [56, RIM],
+          [268, RIM],
+          [240, 228],
+          [98, 228]
+        ],
+        7
+      )
+    );
+    for (const [x1, x2, y] of [
+      [70, 256, 194],
+      [84, 248, 211]
+    ])
+      line(g, wood2, 2, [
+        [x1, y],
+        [x2, y]
+      ]);
+    piece(g, wood2, C(58, RIM, 266, RIM, 4.5), 0.6);
+    piece(g, wood2, C(104, 226, 98, 268, 5));
+    piece(g, wood2, C(70, 186, 24, 168, 5.5, 5));
+    piece(g, wood3, C(34, 172, 22, 167.5, 6.5), 0.5);
+  };
+  /** the barrow upside down, its open side at (x, y), turned by rot; his hat hangs on the wheel */
+  const capsized = (x, y, rot, hat = 0) =>
+    put(g, x, y, 1, rot, () => {
+      put(g, 0, 0, 1, PI, () =>
+        put(g, -162, -RIM, 1, 0, () => {
+          barrowBack();
+          barrowFront();
+        })
+      );
+      strawHat(g, -98, -92, hat);
+    });
+  const puffAt = (x, y, k = 1) =>
+    piece(
+      g,
+      WHITE,
+      U(E(x, y, 5 * k, 5 * k), E(x + 8 * k, y - 5 * k, 6.5 * k, 6.5 * k), E(x + 16 * k, y + k, 5 * k, 5 * k)),
+      0.5
+    );
+  if (f >= 9) {
+    if (f <= 10) {
+      // flat on his back on the grass, the barrow over him
+      const b = f === 10 ? 1 : 0;
+      dangle(dung2, boots2, [120, 250], [84, 252], [52, 250], -1.45);
+      dangle(dung, boots, [120, 256], [80, 257], [40, 256], -1.65);
+      piece(g, shirt, C(170, 250, 250, 246, 18));
+      capsized(176, 240 - b * 15, -0.16 - b * 0.07, b * -0.22);
+      put(g, 276, 230, 1, 0, () =>
+        put(g, 0, 0, 1, 0, () => {
+          g.scale(-1, 1);
+          head(g, 0, 0, -1, {
+            skin: [sk, sk2],
+            r: 36,
+            ear: true,
+            eyes: 'shut',
+            mouth: b ? 'oh' : 'small',
+            back: hairBack,
+            top: hairSide
+          });
+        })
+      );
+      if (b) puffAt(262, 180, 1.1);
+      return;
+    }
+    // on his feet beneath it
+    const sw = f === 11 ? 1 : f === 12 ? -1 : 0;
+    dangle(dung2, boots2, [182, 196], [182 + sw * 10, 226], [184 + sw * 22, 257 - (sw < 0 ? 6 : 0)], PI);
+    dangle(dung, boots, [150, 196], [148 - sw * 10, 226], [148 - sw * 22, 257 - (sw > 0 ? 6 : 0)], PI);
+    if (f === 13) {
+      piece(g, shirt, C(160, 176, 172, 196, 22));
+      put(g, 118, 176, 1, 0, () => {
+        g.scale(-1, 1);
+        head(g, 0, 0, 0.12, {
+          skin: [sk, sk2],
+          r: 36,
+          ear: true,
+          eyes: 'shut',
+          mouth: 'oh',
+          back: hairBack,
+          top: hairSide
+        });
+      });
+      capsized(176, 160, 0.3, 0.2);
+      puffAt(40, 196, 1.1);
+    } else capsized(166, 204, sw * 0.05, sw * -0.14);
+    return;
+  }
+  barrowBack();
+  if (f === 4 || f === 5) {
+    // turned over: his back to us, his knees pulled up, the seat of his trousers a hill with a patch on it
+    const b = f === 5 ? -9 : 0;
+    dangle(dung2, boots2, [214, 166], [250, 152], [270, 172], 0.5);
+    piece(
+      g,
+      shirt,
+      S([
+        [96, 186],
+        [106, 146],
+        [140, 130 + b / 2],
+        [184, 134 + b],
+        [206, 160],
+        [206, 186]
+      ])
+    );
+    piece(
+      g,
+      dung,
+      S([
+        [152, 188],
+        [156, 138 + b / 2],
+        [180, 106 + b],
+        [214, 98 + b],
+        [246, 122 + b / 2],
+        [252, 160],
+        [246, 188]
+      ]),
+      0.7
+    );
+    // (the braces cross over his back; a patch on the seat)
+    piece(g, dung, U(C(162, 142 + b / 2, 118, 150, 4.5), C(166, 152 + b / 2, 126, 168, 4.5)), 0.6);
+    put(g, 212, 130 + b * 0.8, 1, 0.24, () => {
+      piece(
+        g,
+        '#E6B748',
+        round(
+          [
+            [-17, -15],
+            [17, -15],
+            [17, 15],
+            [-17, 15]
+          ],
+          4
+        ),
+        0.5
+      );
+      for (const [x, y] of [
+        [-10, -9],
+        [10, -9],
+        [10, 9],
+        [-10, 9]
+      ])
+        line(g, '#8D6A48', 2, [
+          [x - 3, y],
+          [x + 3, y]
+        ]);
+    });
+    // the back of his head: hair all over, an ear, the hat slid down on it
+    piece(g, sk2, E(92, 150, 39, 38));
+    piece(g, hair, U(E(90, 149, 41, 38), C(60, 122, 52, 112, 3), C(68, 116, 64, 104, 3)), 0.6);
+    piece(g, sk, E(108, 164, 9, 11), 0.6);
+    strawHat(g, 74, 126, -0.72);
+    if (f === 5) puffAt(18, 146);
+  } else if (f >= 6) {
+    // right down in it: the hat for a lid, the soles of his boots
+    const b = f === 7 ? 1 : 0;
+    if (b) {
+      head(g, 112, 172, -0.25, {
+        skin: [sk, sk2],
+        r: 40,
+        ear: true,
+        eyes: 'shut',
+        mouth: 'oh',
+        back: hairBack,
+        top: hairSide
+      });
+      puffAt(160, 128, 1.1);
+    }
+    strawHat(g, 112 - b * 4, 170 - b * 48, b ? -0.2 : 0.04);
+    for (const [x, y, r, c, c2] of [
+      [206, 152 - b * 4, 0.16, boots2, '#3F634A'],
+      [236, 156 + b * 3, 0.34, boots, '#4C7558']
+    ])
+      put(g, x, y, 1, r, () => {
+        piece(g, c, U(C(0, 10, 0, 34, 12), E(0, 0, 14.5, 21)));
+        piece(g, c2, E(0, 0, 10, 16), 0.4);
+        for (const q of [-7, 0, 7])
+          line(g, c, 2, [
+            [-6, q],
+            [6, q]
+          ]);
+      });
+  } else if (!up) {
     // lying back: his head on the back board, his belly a hill
     const b = f === 1 ? -7 : 0;
     piece(
@@ -1313,32 +1510,8 @@ function drawTuinman(g, f) {
     );
     ink(g, '#F7D04A', U(E(183, 168, 3, 3), E(215, 168, 3, 3)));
   }
-  // the barrow: its side, the rim, the near leg, the handle
-  piece(
-    g,
-    wood,
-    round(
-      [
-        [56, RIM],
-        [268, RIM],
-        [240, 228],
-        [98, 228]
-      ],
-      7
-    )
-  );
-  for (const [x1, x2, y] of [
-    [70, 256, 194],
-    [84, 248, 211]
-  ])
-    line(g, wood2, 2, [
-      [x1, y],
-      [x2, y]
-    ]);
-  piece(g, wood2, C(58, RIM, 266, RIM, 4.5), 0.6);
-  piece(g, wood2, C(104, 226, 98, 268, 5));
-  piece(g, wood2, C(70, 186, 24, 168, 5.5, 5));
-  piece(g, wood3, C(34, 172, 22, 167.5, 6.5), 0.5);
+  barrowFront();
+  if (f >= 4) return;
   if (!up) {
     dangle(dung2, boots2, [228, 166], [266, 162], [278, 206], 0.2);
     dangle(dung, boots, [228, 172], [276, 170], [292, 214], -0.1);
@@ -1971,9 +2144,41 @@ export const PEOPLE = {
     w: 336,
     h: 300,
     draw: moved(16, drawTuinman),
-    frames: 4,
+    frames: 14,
     size: 1.5,
-    does: ['asleep', 'snore', 'startled', 'wave']
+    // (where the top of his head is, for what he wears; none to be seen: it waits)
+    heads: [
+      [66, 124],
+      [66, 122],
+      [196, 68],
+      [196, 66],
+      [62, 122],
+      [62, 120],
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    does: [
+      'asleep',
+      'snore',
+      'startled',
+      'wave',
+      'asleep, turned over',
+      'snores, turned over',
+      'asleep under his hat, deep in the barrow',
+      'snores, and the hat goes up',
+      'asleep, the barrow on its nose',
+      'asleep, the barrow over him',
+      'snores, and the barrow goes up',
+      'the barrow walks',
+      'the barrow walks on',
+      'the barrow stands and snores'
+    ]
   },
   visser: {
     w: 382,

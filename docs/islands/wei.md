@@ -40,13 +40,18 @@ Bubble = what is in the thought bubble.
    the two wait below. The nest does not glow then: with the egg there she shivers and thinks of the shed, and the egg stays with her. At the shed's doors they go
    well inside, out of the rain, and lie down: each on her side, half sunk in the hay, her head on the cow in the middle, her feet to the outside (`slaapL`, `slaapR` in
    `kids.js`); the lamb against the one, the piglets at the other's feet, the egg between them. It rains on until the picture is dark. It stays dark
-   a moment, and then it is morning: the sun comes up out of the sea, between the shed and the mountain, and everybody walks out. *Bubble,
-   both girls: the mountain's top with the nest.* From then on the nest glows again and takes the egg.
+   a moment, and then it is morning: the sun comes up out of the sea, between the shed and the mountain, and the girls and the lamb walk out. A large
+   rainbow draws itself over the sea to behind the mountain, and they turn round to look at it. Then they hug the lamb, because it
+   came for them in the rain: in turns, as after the hatching. It leaps up into her arms and lays its cheek against hers (frames 6 and 7 in `drawLam`), while her sister waits
+   with her hands together. They stand on the level grass: on the slope to the mud the ground hides their legs. The other animals come out after the hug. *Bubble,
+   both girls: the mountain's top with the nest.* The rainbow stays some three minutes; it is only to look at. From then on the nest glows again and takes the egg.
    State: `S.gear.storm` (`seen` after the look at the mountain, `dark`, `done`), once in a story round. The dark and the rain hold only on this island and come back when the game is opened again.
 5. **The climb.** Walls to climb, a rope bridge, rock pillars, four ledges. The nest glows at the top.
-6. **The hatching.** The egg hops into the nest. The sun hangs on its thread: three taps and it is in bed. In the dark the egg
+6. **The hatching.** The egg hops into the nest. The sun hangs on its thread: three taps and it is in bed. With each tap a few soft bits
+   of light drift from the sun into the egg, which glows a little warmer: subtle, never a flash. In the dark the egg
    knocks, cracks, an eye looks out, a horn comes through, and there she is. The girls hug her in turns.
-7. **Mama in the stars.** Over the castle's tower stands a unicorn of stars; the tip of her horn is missing. She sends a light to the
+7. **Mama in the stars.** Over the castle's tower stands a unicorn of stars; the tip of her horn is missing. The castle and
+   its mountains stand out of a sea of cloud, everything else there is covered. She sends a light to the
    lighthouse, and its lamp begins to turn. *No bubble: the light already says where to go.*
 8. **Down the water slide**, all three, and south from the farm to [the beach](strand.md).
 
@@ -91,6 +96,9 @@ Bubble = what is in the thought bubble.
 - **The baker** (`folk.js`), a tap, by turns: a bun for her, which she may eat or give away (he likes one himself); he juggles all
   three from his tray; he throws them far too high, nothing comes down, he looks up, and then one lands on his hat, which goes over
   his eyes, one goes to her unicorn, one into her hands. He never brings a cake: that is his table's. Test: `tests/t-wei-baker.mjs`.
+- **The gardener** (`folk.js`) sleeps in his wheelbarrow under the yard's big tree, and a tap never wakes him; each one goes a step further: over he turns, down he slides
+  under his hat, the barrow falls over him, and then it walks a little way on his two boots and drops him in again. He never leaves his place for good: left alone he is back as he was within
+  some twenty seconds. A full watering can wakes him. Strips of it: `ONLY=tuinman` with `tests/t-wei-grap.mjs`.
 - **The donkey** (`donkey.js`) stands by the big round bale between the hedge and the rabbits' hill, and eats from it. A tap, a step
   further every time: it looks round, turns its back and kicks, and the bale rolls nearly up the hill, comes back and bumps into its bottom; harder,
   over the top and down the far side, and it noses the bale back up until it rolls home; it misses, sits on its bottom, and the bale

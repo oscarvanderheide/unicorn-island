@@ -16,6 +16,8 @@ round it, into it, or climbs or sits on it.** So mostly buildings, and besides t
   twelve of them. Flat things can turn, too: a rolling ball is a paper disc.
 - Water drops, smoke, confetti and stars are loose flat paper. No 3D drops.
 - One thing is one kind: not half drawn, half folded.
+- **Broken is friendly too.** Soft breaks and things a bit crooked; no splinters, points or beams that cross: those frighten.
+- Two folded pieces never share a face in one plane, and what floats lies over the crests of the waves: otherwise it flickers.
 - The list of borderline cases and what was decided: `docs/plan/look.md`, "Paper or folded card".
 
 ## How it looks

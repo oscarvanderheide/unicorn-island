@@ -2791,29 +2791,30 @@ function kidFB(g, o, R, wear, eyes, back) {
     untip = () => D && g.restore();
   if (D) legsApart(g, o, R, wear, back);
   // legs: the one that steps lifts its foot a little
-  else for (const [i, [sx, l]] of R.legs.entries()) {
-    // (the wooden one is the same leg seen from the front and from behind)
-    if (wear.dress === 'piraat' && i === (back ? 0 : 1)) {
-      pegLeg(g, o, [cx + sx + hip, thigh], [cx + sx, o.foot - 2 - l], back ? o.skin2 : o.skin, back);
+  else
+    for (const [i, [sx, l]] of R.legs.entries()) {
+      // (the wooden one is the same leg seen from the front and from behind)
+      if (wear.dress === 'piraat' && i === (back ? 0 : 1)) {
+        pegLeg(g, o, [cx + sx + hip, thigh], [cx + sx, o.foot - 2 - l], back ? o.skin2 : o.skin, back);
+        if (boy) shortLeg(g, [cx + sx + hip, thigh - 4], [cx + sx, o.foot - 2 - l], back);
+        continue;
+      }
+      piece(
+        g,
+        on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin,
+        C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR)
+      );
+      piece(
+        g,
+        back ? o.shoe2 : o.shoe,
+        back
+          ? E(cx + sx, o.foot + 1 - l, 10, 7)
+          : R.big
+            ? E(cx + sx, o.foot + 3 - l, 11.5, 10.5)
+            : E(cx + sx, o.foot + 4 - l, 10.5, 8)
+      );
       if (boy) shortLeg(g, [cx + sx + hip, thigh - 4], [cx + sx, o.foot - 2 - l], back);
-      continue;
     }
-    piece(
-      g,
-      on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin,
-      C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR)
-    );
-    piece(
-      g,
-      back ? o.shoe2 : o.shoe,
-      back
-        ? E(cx + sx, o.foot + 1 - l, 10, 7)
-        : R.big
-          ? E(cx + sx, o.foot + 3 - l, 11.5, 10.5)
-          : E(cx + sx, o.foot + 4 - l, 10.5, 8)
-    );
-    if (boy) shortLeg(g, [cx + sx + hip, thigh - 4], [cx + sx, o.foot - 2 - l], back);
-  }
   // arms at her sides, swinging forwards and back (seen as a little longer and shorter)
   if (R.front) arms(o.skin2, R.front === 'L' ? 'R' : 'L');
   else if (!R.armsFront) arms(o.skin2);
