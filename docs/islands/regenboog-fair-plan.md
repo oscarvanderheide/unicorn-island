@@ -294,7 +294,7 @@ It may also return `shots` (they come before piece 0's own, for a camera of its 
 | `white()`, `white(false)` | is the fair white now; a film says so a moment before the save does |
 | `twin(group)` | the white one of a coloured group. Ask when the group is whole and **before** `S.tap`, put both in `S.root`, give both the same tap and the same movement. Which one shows is kept by itself |
 | `blank(spec)` | the white drawing of a figure: `f.become(fair.white() ? white : spec)` |
-| `prints()`, `prints(list)` | her prints `[u, v, a, hoof, colour]`; set them |
+| `prints()`, `prints(list)` | her prints `[u, v, a, kind, colour]` (kind: 0 a shoe, 1 a hoof, 2 a star); set them |
 | `sheet`, `wrap(pts, thick)`, `parcel(w, h, d)` | her own paper as a material; a card cut out of it; a box wrapped in it. Changes by itself as she paints |
 | `ribbon()`, `ribbon(k)` | how much of the ribbon is wound up, 0 to 1; only ever more |
 | `together()` | the unicorn and the sister are back, a moment before the step says so |
@@ -323,6 +323,8 @@ It may also return `shots` (they come before piece 0's own, for a camera of its 
 
 **For piece 6** the four things are in `boat.js` and `voyage.js`: `ferry.blockers.push((x, z) => boolean)`; `up` in what an `auto`'s `step(dt)` returns, and with `null` the boat sails on from where it is; `ferry.crew(on)`, called by `set-regenboog.js` from `done` until `sawMama`; and `castleCliff(S, ferry)` with `step(e)`, `state()` and `whaleUp()`
 (while that is true the voyage's own whale stays down). `gear.cliff` is deleted where `gear.fair` is, and the story book has the three points. So piece 6 does not touch those two files.
+
+**A tap on the bare ground** (`S.groundTap`) can be asked for only once in the whole set. `fair-workshop.js` has it, for the row of fronts: whoever needs one too shares it.
 
 **The save.** `gear.fair = { step, prints, ribbon }`. A step skipped by the story book must look right too: prints may be empty (`fair.sheet` then shows a sample).
 

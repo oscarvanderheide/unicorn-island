@@ -21,7 +21,8 @@ function mixPaint(a, b) {
   return MIXED[k] || null;
 }
 
-/* ---- a sheet's prints: [u, v, a, hoof, colour], u and v 0 .. 1 over the sheet, a: which way it goes (0: to the right) ---- */
+/* ---- a sheet's prints: [u, v, a, kind, colour], u and v 0 .. 1 over the sheet, a: which way it goes (0: to the right), kind: 0 a
+   shoe, 1 a hoof, 2 a star ---- */
 const LONG = 3.3, // the sheet
   DEEP = 2.2,
   WHITE = '#fbf8f0';
@@ -35,6 +36,15 @@ const hoof = (g, r) => {
   g.bezierCurveTo(r, -r * 0.2, r * 0.8, -r, -r * 0.1, -r * 0.8);
   g.bezierCurveTo(-r, -r * 0.6, -r, r * 0.6, -r * 0.1, r * 0.8);
   g.bezierCurveTo(r * 0.8, r, r, r * 0.2, r * 0.2, 0);
+};
+/** a star: what the horse on its pole stamps in the fair's workshop (kind 2, fair-workshop.js) */
+const stamp = (g, r) => {
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5,
+      q = r * (i % 2 ? 0.6 : 1.3);
+    g.lineTo(Math.cos(a) * q, Math.sin(a) * q);
+  }
+  g.closePath();
 };
 /** a sheet that nobody has made: what the bear thinks of */
 export const SAMPLE = [
@@ -62,7 +72,7 @@ export function drawPrints(g, list, x, y, w, h, s) {
         g.rotate(a);
         g.fillStyle = col;
         g.beginPath();
-        (kind ? hoof : shoe)(g, kind ? r * 0.75 : r);
+        (kind === 2 ? stamp : kind ? hoof : shoe)(g, kind ? r * 0.75 : r);
         g.fill();
         g.restore();
       }

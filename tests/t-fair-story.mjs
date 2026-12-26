@@ -157,22 +157,39 @@ export default async function (t) {
       await shot('asked');
     },
     async asked() {
-      await walk([[-1, 20.8], [5.4, 17.2], [9.4, 17], [12.4, 16.2], [17.4, 16.2], [17.4, 14.2], [12.6, 14.2], [13, 15.2], [17, 15.2]]);
+      const work = () => js(`__p.toy('werkplaats')`);
+      await walk([[-1, 20.8], [5.4, 17.2], [9.4, 17]]);
+      for (let n = 0; n < 4 && !(await work()).ready; n++) await walk([[12.6, 16.4], [17.2, 16.4], [17.2, 14.2], [12.8, 14.2]]);
       await shot('prints');
-      console.log('     ', JSON.stringify(await js(`__p.toy('werkplaats')`)));
-      if ((await step()) === 'asked') await touch(12, 0.3, 15.6);
-      await reach('paper', 6);
+      console.log('     ', JSON.stringify(await work()));
+      ok(await until(async () => (await work()).ready, 12), 'the edge curls up');
+      const r = (await work()).roll;
+      if ((await step()) === 'asked') await touch(r[0], r[1], 15.4);
+      await reach('paper', 14);
     },
     async paper() {
+      const film = async () => (await js(`__p.toy('werkplaats')`)).film;
+      await free();
       await t.sleep(600);
       await shot('roll');
-      await touch(13, 0.5, 15.4);
-      await reach('small', 10);
+      const r = (await js(`__p.toy('werkplaats')`)).roll;
+      await touch(r[0], 0.8, r[2]);
+      ok(await until(async () => (await film()) === 'wait', 25), 'stuck in the stage door; the bottle');
+      await shot('stuck-roll');
+      for (let i = 0; i < 3; i++) {
+        await t.click(W / 2, H / 2);
+        await t.sleep(1200);
+      }
+      await reach('small', 16);
+      await free();
       await shot('small');
     },
     async small() {
-      await walk([[9.4, 17], [5.4, 17], [-1, 20.6], [-5.6, 19.8]]);
-      await reach('party', 12);
+      if ((await me())[0] > 7) await touch(7.1, 1.6, 19.4);
+      await t.sleep(5000);
+      await shot('out');
+      await touch(-6.5, 0.8, 19);
+      await reach('party', 16);
       await t.sleep(3500);
       await shot('party');
     },
