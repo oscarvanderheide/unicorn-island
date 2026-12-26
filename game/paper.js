@@ -248,6 +248,8 @@ const skyMat = new THREE.ShaderMaterial({
   fog: false
 });
 let skyOff = false;
+// (how far the haze over the sea has lifted, 0 .. 1)
+let clearing = 0;
 const sky = new THREE.Mesh(new THREE.CylinderGeometry(46, 46, 40, 48, 1, true, Math.PI * 0.35, Math.PI * 1.3), skyMat);
 sky.position.set(0, 16, 4);
 scene.add(sky);
@@ -5766,13 +5768,14 @@ const aloneStep = () => !!gear.fair && ALONE.includes(gear.fair.step),
 function stepAlone() {
   if (!aloneStep()) aloneSays = null;
   const is = isAlone();
+  // (out of the first parcel comes only one of them: the button for the other sister waits for the step after it)
+  if (whoBtn && whoBtn.hidden !== (is || aloneStep())) whoBtn.hidden = is || aloneStep();
   if (is) {
     if (ride.on) dismount(true);
     uni.away = true;
   }
   if (is === aloneNow) return;
   aloneNow = is;
-  if (whoBtn) whoBtn.hidden = is;
   if (is) {
     zus.out = false;
     uni.busy = false;
@@ -8661,7 +8664,7 @@ function showWho() {
   whoBtn.style.backgroundPosition = 'center';
 } // (a face inside the button with room round it: at full size it filled the button to its rim, too big. Oscar)
 function swapSisters(quiet) {
-  if (playing || through || isAlone()) return false;
+  if (playing || through || isAlone() || aloneStep()) return false;
   const a = girl.kid,
     b = zus.kid;
   girl.become(FIGS[b]);
@@ -9691,9 +9694,15 @@ function frame(now) {
       scene.fog.near = 30 + far * 1.6;
       scene.fog.far = 95 + far * 3;
       // Clear air across the whole candy island, including the airborne arrival.
-      if (want.clearAir || set.name === 'regenboog' || playing?.clearAir === true) {
-        scene.fog.near = 260;
-        scene.fog.far = 700;
+      // (it clears little by little, and comes back so)
+      clearing = clamp(
+        clearing + (want.clearAir || set.name === 'regenboog' || playing?.clearAir === true ? dt / 2.2 : -dt / 2.2),
+        0,
+        1
+      );
+      if (clearing > 0) {
+        scene.fog.near = lerp(scene.fog.near, 260, clearing * clearing);
+        scene.fog.far = lerp(scene.fog.far, 700, clearing * clearing);
       }
       // (a number, 0 to 1: the haze draws back little by little, and at the end it still lies over the far sea: the view from
       //  the castle's tower)

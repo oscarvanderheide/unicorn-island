@@ -119,9 +119,13 @@ export default async function (t) {
       await t.ev(`__p.toyDo('voyage', 'pass', 6)`);
       await t.ev(`__p.toyDo('boot', 'goTo', ${rings[6].join(',')})`);
       ok(await until(async () => (await boat()).film, 20), 'the film begins');
+      for (let k = 1; process.env.EVERY && k < 60 && !(await js(`__p.toy('voyage')`)).blasts; k++) {
+        await t.sleep(+process.env.EVERY);
+        if (k % 4 === 0) await shot('film-' + k);
+      }
       ok(await until(async () => (await js(`__p.toy('voyage')`)).blasts, 60), 'thrown up');
-      for (let k = 1; k < 16 && (await js('__p.info()')).playing; k++) {
-        await t.sleep(700);
+      for (let k = 1; k < 40 && (await js('__p.info()')).playing; k++) {
+        await t.sleep(+(process.env.EVERY || 700));
         await shot('blast-' + k);
       }
       ok(await until(async () => !(await js('__p.info()')).playing, 40), 'she is down');
@@ -161,8 +165,15 @@ export default async function (t) {
     async asked() {
       const work = () => js(`__p.toy('werkplaats')`);
       await walk([[-1, 20.8], [5.4, 17.2], [9.4, 17]]);
-      // (no tap on the sheet once its edge is up: that rolls it up already)
-      for (let n = 0; n < 16 && !(await work()).ready; n++) await walk([[[12.6, 16.4], [17.2, 16.4], [17.2, 14.2], [12.8, 14.2]][n % 4]]);
+      // on the horse, and to and fro over the sheet with it (the edge curls after five of its stars)
+      const h = (await work()).horse;
+      await touch(h[0], 0.7, h[h.length - 1]);
+      ok(await until(async () => (await work()).riding, 12), 'on the horse');
+      for (let n = 0; n < 30 && !(await work()).ready; n++) {
+        const p = await js(`__p.screenOf(${O[0] + (n % 2 ? 16.4 : 13)}, 0, ${O[1] + 14 + (n % 3)})`);
+        await t.click(...p);
+        await t.sleep(1300);
+      }
       await shot('prints');
       console.log('     ', JSON.stringify(await work()));
       ok(await until(async () => (await work()).ready, 12), 'the edge curls up');
@@ -203,13 +214,17 @@ export default async function (t) {
     },
     async party() {
       await free();
-      for (const x of [-4.15, -2.25]) {
+      // UNI=1: the unicorn's parcel first
+      const order = process.env.UNI ? [-2.25, -4.15] : [-4.15, -2.25];
+      for (const x of order) {
+        ok(await t.ev(`document.getElementById('who').hidden`), 'no button for the other sister yet');
         await touch(x, 0.6, 19.6);
         await t.sleep(1500);
-        await shot(x < -3 ? 'torn' : 'torn-both');
+        await shot(x === order[0] ? 'torn' : 'torn-both');
       }
       await reach('ribbon', 20);
       await free();
+      ok(!(await t.ev(`document.getElementById('who').hidden`)), 'the button for the other sister is there');
       await shot('together');
     },
     async ribbon() {
@@ -265,25 +280,57 @@ export default async function (t) {
       break;
     }
   }
-  // BOARD=4 FROM=done: that many times into the boat at the fair's jetty by a tap on it, with how many frames the game got
-  for (let r = 1; r <= +(process.env.BOARD || 0); r++) {
-    await t.ev(`__p.story(${JSON.stringify('The fair: the star is hers, the sea is open')})`);
-    await t.sleep(2000);
-    await ready();
-    await t.ev('window.__fr = 0; (function f() { __fr++; requestAnimationFrame(f); })(); 1');
-    const b = (await js(`__p.toy('boot')`)).boat,
-      s = await js(`__p.screenOf(${b[0]}, 0.3, ${b[1]})`),
-      way = [];
-    const on = await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`);
-    await t.click(s[0], s[1]);
-    let mode = null;
-    for (let i = 0; i < 24 && mode !== 'sail'; i++) {
-      await t.sleep(500);
-      mode = (await js(`__p.toy('boot')`)).mode;
-      if (i % 3 === 0) way.push((await me()).map(v => v.toFixed(1)).join(',') + ' ' + (mode || '-') + ' ' + (await t.ev('__fr')));
+  // BOARD=1 FROM=done: into the boat at the fair's jetty by one tap, each time on another spot (metres from the boat: out to
+  // sea, towards us, up) and from another place on the planks. SPOTS=on,beyond: only these
+  if (process.env.BOARD) {
+    const tries = {
+      on: [0, 0, 0.3, -33.8],
+      behind: [0, -1.3, -0.5, -33.8],
+      before: [0, 1.2, -0.5, -33.8],
+      beyond: [2.2, 0, -0.5, -33.8],
+      end: [0, -1.3, -0.5, -35.6],
+      planks: [-1.3, 0, 0, -33.0]
+    };
+    for (const n of (process.env.SPOTS || Object.keys(tries).join(',')).split(',')) {
+      const [out, near, y, x0] = tries[n];
+      await t.ev(`__p.story(${JSON.stringify('The fair: the star is hers, the sea is open')})`);
+      await t.sleep(2000);
+      await ready();
+      await t.ev(`__p.placeAt(${O[0] + x0}, ${O[1] + 20})`);
+      await t.sleep(1200);
+      const b = (await js(`__p.toy('boot')`)).boat,
+        s = await js(`__p.screenOf(${b[0] - out}, ${y}, ${b[1] + near})`),
+        on = await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`),
+        z = await js(`(z => z && [z.out, +(z.x - ${O[0]}).toFixed(1), +(z.z - ${O[1]}).toFixed(1)])(__p.zus?.())`).catch(() => null);
+      await shot('board-' + n);
+      await t.click(s[0], s[1]);
+      let mode = null;
+      for (let i = 0; i < 16 && mode !== 'sail'; i++) {
+        await t.sleep(500);
+        mode = (await js(`__p.toy('boot')`)).mode;
+      }
+      ok(mode === 'sail', `into the boat by a tap ${n} (at ${s.map(Math.round)}, on ${on}); sister ${JSON.stringify(z)}; she is at ${(await me()).map(v => v.toFixed(1))}`);
     }
-    ok(mode === 'sail', `into the boat, time ${r}: tap ${on}; ${way.join(' | ')}`);
-    if (mode !== 'sail') await shot('notin-' + r);
+  }
+  // LAND=bos,wei FROM=done: put down in the boat just off these jetties: it glides in, and all of them step out on the planks
+  for (const n of (process.env.LAND || '').split(',').filter(Boolean)) {
+    await t.ev(`__p.story('By boat to the castle: on the way')`);
+    await t.sleep(2500);
+    await ready();
+    await t.sleep(1500);
+    const b = await js(`__p.toy('boot')`),
+      i = b.names.indexOf(n),
+      [mx, mz] = b.moors[i],
+      [sx, sz] = b.stands[i],
+      l = Math.hypot(mx - sx, mz - sz);
+    await t.ev(`__p.toyDo('boot', 'goTo', ${mx + ((mx - sx) / l) * 2.4}, ${mz + ((mz - sz) / l) * 2.4})`);
+    const out = await until(async () => !(await js(`__p.toy('boot')`)).mode, 12);
+    await shot('land-' + n);
+    const f = await js(`__p.info().uni`),
+      in0 = f && ((f[0] - sx) * (mx - sx) + (f[1] - sz) * (mz - sz)) / l;
+    ok(out && in0 < 0, `out at ${n}: she is at ${(await me()).map(v => v.toFixed(1))}, the unicorn ${in0?.toFixed(1)} from where she stepped out (below 0: towards the land)`);
+    await t.sleep(2500);
+    await shot('land-' + n + '-2');
   }
   // CASTLE=1: on from the splash in the same go, rowed by taps north along the island to the castle's cliff (fair-cliff.js), and
   // there tap after tap until they have thought of flying. (FROM=done: begun in the boat at the story point)

@@ -252,8 +252,12 @@ export function castleCliff(S, ferry) {
     spot = [0, 0],
     up = 0,
     k0 = 0, // how near the view is
-    seen = 0, // (how long they lie still)
+    still = 0, // (how long they lie still)
     looks = 0,
+    ahead = -1, // the look ahead to the castle, from the fair: how long it has been going on
+    ahead0 = 0,
+    sailed = false,
+    dry = 0, // (how long she stands about on the fair's jetty)
     night0 = 0, // (was it night when they came)
     aboard = false, // her sister stays in the boat after the idea, till they land
     puffs = 0,
@@ -832,6 +836,8 @@ export function castleCliff(S, ferry) {
     dir = new THREE.Vector3();
   ferry.toy.aim = (cx, cy) => {
     const own = ownAim?.(cx, cy);
+    // (while the picture is up there: that way, round the fair's corner)
+    if (ahead > 1.6 && ahead < BACK) return { x: NORTH[0], z: NORTH[1] };
     if (own || k0 < 0.02) return own;
     const r = document.querySelector('canvas').getBoundingClientRect(),
       eye = S.camera.position;
@@ -899,19 +905,120 @@ export function castleCliff(S, ferry) {
         },
         rate: 1
       });
-      // they lie still: the unicorn looks at the castle, and calls
-      seen = Math.abs(b.v) < 0.4 ? seen + dt : 0;
-      if (seen > 3) {
-        seen = -3;
-        looks++;
-        S.uni.hopV = 2;
-        sfx.neigh();
-        S.confetti(S.uni.x + 0.1, WATER_Y + 1.1, S.uni.z + 0.1, GOLD, 8, S.starGeo, 1.4);
-      }
     } else if (viewed) {
       unview();
     }
   };
+  /* ---------------- where to? Nobody says it, but the picture goes there: from the fair's jetty along the water to the north, till the
+     castle stands in it with mama in the stars above it, and back to the boat. And whenever they lie still the unicorn looks that way,
+     the star at her neck glows, and she thinks of mama ---------------- */
+  const NORTH = [112, 46], // (past the fair's corner: from here the castle is to be seen, and here they row first)
+    BACK = 8.2;
+  const glow = (many = 8) => {
+    const u = S.uni;
+    S.confetti(u.x + (u.face || 1) * 0.15, (u.y || 0) + (u.lift || 0) + 0.55, u.z + 0.15, GOLD, many, S.starGeo, 1.4);
+  };
+  const lookAhead = () => {
+    ahead = 0;
+    ahead0 = S.eve();
+    still = 0;
+    looks++;
+  };
+  const stopAhead = () => {
+    if (ahead < 0) return;
+    ahead = -1;
+    sky.set(0, 0, 0);
+    delete ferry.toy.clearAir;
+    ferry.cine(null);
+    if (ahead0 < 0.5) S.morning();
+    if (S.uni) S.uni.view = 'side';
+  };
+  const stepAhead = dt => {
+    const t0 = ahead,
+      hit = x => t0 < x && ahead >= x,
+      u = S.uni,
+      [tx, tz, ty] = S.shared.towerTop || [OX + 3, OZ - 20, 12];
+    ahead += dt;
+    // (she rows: then back to her, she need not wait)
+    if (ahead > 2.6 && ahead < BACK - 1 && ferry.boat.v > 0.9) ahead = BACK - 1;
+    u.view = ahead > 0.3 && ahead < 10 ? 'back' : 'side';
+    if (hit(0.4)) {
+      u.hopV = 2;
+      sfx.neigh();
+      glow(12);
+    }
+    const show = part(ahead, 2.6, 4) * (1 - part(ahead, BACK - 0.9, BACK));
+    if (ahead > 1.3 && ahead < BACK) {
+      ferry.toy.clearAir = 1;
+      ferry.cine({
+        look: NORTH,
+        shot: { span: 25, tall: 19, rise: 0.05, riseTall: 0.12, ly: 8.6, fy: 0, fx: 1, fz: 1, lag: 1, min: 3, yaw: -0.72, dof: 0.1, range: 14, haze: 0.5 },
+        rate: 1.5
+      });
+    } else if (ahead >= BACK && t0 < BACK) {
+      delete ferry.toy.clearAir;
+      ferry.cine(null);
+    }
+    if (ahead0 < 0.5) S.sunset(0.86 * part(ahead, 0.8, 3.4) * (1 - part(ahead, BACK - 0.6, BACK + 1.8)));
+    sky.place([tx + 3, ty + 9.5, tz - 6], 5.4, NORTH);
+    sky.set(0.95 * show, 0, 0.5 + 0.5 * Math.sin(ahead * 3.6));
+    if (hit(3.2)) [0, 4, 7].forEach((m, i) => setTimeout(() => sfx.note(523 * 2 ** (m / 12)), i * 220));
+    if (hit(BACK + 1.2)) glow(12);
+    if (ahead > BACK + 2.2) stopAhead();
+  };
+  /** they lie still, or she stands about on the jetty: a hop, a call, and after eight seconds what she thinks of */
+  const waiting = (t0, t) => {
+    const hit = x => t0 < x && t >= x,
+      u = S.uni;
+    if (hit(4)) {
+      looks++;
+      u.hopV = 2;
+      sfx.neigh();
+      glow();
+    }
+    if (hit(8)) mama.show(3.8, headOf, u.H * 0.82, u.face || 1);
+    if (hit(8.4) || hit(10)) glow(10);
+  };
+  const pull = (dt, s) => {
+    if (!wanted()) {
+      stopAhead();
+      still = dry = 0;
+      return;
+    }
+    const b = ferry.boat,
+      u = S.uni;
+    if (s.mode === 'sail') {
+      // (just off from the fair's jetty, or splashed down beside it)
+      const [mx, mz] = s.moors[s.at];
+      if (!sailed && s.lies === 'regenboog' && Math.hypot(b.x - mx, b.z - mz) < 4) lookAhead();
+      sailed = true;
+      if (ahead >= 0) {
+        stepAhead(dt);
+        return;
+      }
+      const t0 = still,
+        far = k0 < 0.5;
+      still = Math.abs(b.v) < 0.4 ? still + dt : 0;
+      u.view = still > 2 && still < 7.6 ? 'back' : 'side';
+      waiting(t0, still);
+      if (still > (far ? 16 : 20)) {
+        still = 0;
+        if (far && b.z > 40) lookAhead();
+      }
+      return;
+    }
+    stopAhead();
+    still = 0;
+    if (s.mode) return;
+    sailed = false;
+    const [sx, sz] = s.stands[s.at],
+      t0 = dry;
+    dry = s.lies === 'regenboog' && !S.playing() && !girl.walking && Math.hypot(girl.x - sx, girl.z - sz) < 3 ? dry + dt : 0;
+    if (t0 < 4 && dry >= 4) ferry.bump();
+    waiting(t0, dry);
+    if (dry > 18) dry = 0;
+  };
+
   /** after the idea her sister stays in the bow till they land (the boat's own third seat is only for the way there) */
   let outT = 0;
   const passenger = dt => {
@@ -961,6 +1068,9 @@ export function castleCliff(S, ferry) {
       cliff: +(cliff.visible ? cliff.scale.y : 0).toFixed(2),
       view: +k0.toFixed(2),
       looks,
+      ahead: +ahead.toFixed(1),
+      still: +still.toFixed(1),
+      dry: +dry.toFixed(1),
       aboard,
       spot
     }),
@@ -980,7 +1090,8 @@ export function castleCliff(S, ferry) {
         if (s.mode !== 'sail') end();
         return;
       }
-      if (s.mode !== 'sail' || !known() || s.film) {
+      pull(dt, s);
+      if (s.mode !== 'sail' || !known() || s.film || ahead >= 0) {
         if (viewed) {
           k0 = 0;
           unview();

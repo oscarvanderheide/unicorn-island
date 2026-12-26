@@ -1,6 +1,5 @@
-// The gumball machine on the round place in the candy island's middle (Oscar, 2026-11-30: "a large white patch in front of
-// the rainbow ... we can add something with nice interactions there because it feels kinda empty"). A big glass globe full
-// of gumballs on a red stand, cut from paper.
+// The gumball machine on the fair's square, at the shoulder of the ball bath (fair-play.js): a big glass globe full of gumballs on
+// a red stand, cut from paper.
 //   the crank     a tap on the machine, or walking into its front: she turns the crank, click click click, and a gumball
 //                 drops out of the chute and rolls off across the place. They are real little balls (dog.js ball): they
 //                 roll, bounce off things, and walking into one nudges it along. At most six lie about; a seventh puffs
@@ -14,7 +13,7 @@ const GUMS = ['#E8505B', '#F2C14E', '#5DBB63', '#4FA3D8', '#F4A6C4', '#9B72E8'];
 const LIGHT = ['#F59AA0', '#FBE39A', '#A6E3A0', '#A8D4EE', '#FBD3E2', '#CBB6F2'];
 
 /** the machine: frames 0-3 are the crank turned a quarter further each */
-const MACHINE = {
+export const MACHINE = {
   w: 220,
   h: 360,
   frames: 4,
@@ -350,6 +349,8 @@ export function gumballs(S, x, y, z) {
         b.f.g.visible = b.out;
       } // (the island rising shows every figure it has: what waits unseen is hidden again here)
       if (mode !== 'chew') bub.g.visible = false;
+      // (`asleep`: she cannot turn it yet, the fair is still blank)
+      if (api.asleep) return;
       // walking into the machine's front turns the crank, as a tap does (not again straight after, so she can walk on)
       // (walking in, from outside: after a turn she walked off and turned it again, and again, 2026-12-18)
       rest = Math.max(0, rest - dt);

@@ -1,6 +1,5 @@
 // The station (docs/islands/regenboog-fair-plan.md, steps 16, 19 and 20): the last parcel on the rails, in it their own boat; the ride;
 // and later the ordinary cart. The boat and the cart themselves, and all that rolls, are fair-ride.js.
-// ROUGH: a plain gate with an awning over the rails, wooden boards to get in from.
 import { THREE, card, slab, paper, whiteEdge, circlePts } from './kit.js';
 import { SPOTS } from './fair.js';
 
@@ -118,39 +117,93 @@ export function station(S, fair) {
     parcel.add(lid);
   }
 
+  // (nobody walks through what stands on the rails, or waits behind it, where she would not be seen)
+  S.wall(x + 0.2, z - 1.4, 1.6, 1.75);
   // (a step aside, where the paper does not fall on her)
   const there = then => () => S.walkThen(px + 0.75, pz, then, 1.6);
   let open = -1, // (seconds since the bow was pulled)
     idle = 0,
     shake = 0;
+  /* the boat is out: the picture stays on it while all three hop for joy. A tap on it in that time is remembered: then they get in at once */
+  let burst = 0,
+    eager = false;
+  const joy = {
+    rate: 3,
+    look: S.at([x + 1.3, z + 0.5]),
+    shot: { fy: 0, fx: 1, fz: 1, lag: 0.5, min: 3, glide: 1, span: 9, tall: 6.8, rise: 0.3, riseTall: 0.38, ly: 0.75, dof: 0.3, range: 6 },
+    touch(far, cx) {
+      if (burst > 0.15 && Math.abs(cx / innerWidth - 0.4) < 0.28) eager = true;
+      return { move() {}, end() {}, cancel() {} };
+    },
+    step(dt) {
+      const was = burst,
+        all = [girl, S.uni && !S.uni.away ? S.uni : null, S.zus()];
+      burst += dt;
+      // (one after the other, twice)
+      all.forEach((f, i) => {
+        for (const at of [0.35, 1.05])
+          if (f && was < at + i * 0.13 && burst >= at + i * 0.13) {
+            f.hopV = 3.4;
+            if (f !== S.uni) f.poseName = 'up';
+            if (!i) sfx.cheer();
+            if (f === S.uni) sfx.neigh();
+          }
+      });
+      if (burst > (eager ? 1.3 : 2.3)) {
+        calm();
+        S.stopPlay();
+      }
+    }
+  };
+  const calm = () => {
+    burst = 0;
+    for (const f of [girl, S.zus()]) if (f?.poseName === 'up') f.poseName = null;
+  };
+  // the way she winds up the ribbon, with how much of it is in the ball by then (the line itself: fair-garden.js)
+  const WAY = [
+    [0.12, -9.4, 18.4],
+    [0.27, -13.6, 17.0],
+    [0.42, -18.0, 18.8],
+    [0.58, -22.3, 17.2],
+    [0.73, -21.4, 12.7],
+    [0.88, -24.7, 11.9]
+  ];
+  const wind = () => {
+    const next = WAY.find(([k]) => k > fair.ribbon() + 0.02);
+    if (next) S.walkThen(...S.at([next[1], next[2]]), wind, 1.2);
+    else S.walkThen(px + 0.75, pz, () => {}, 1.6);
+  };
   S.tap(
     parcel,
-    there(() => {
-      if (fair.at() !== 'ribbon') return;
-      open = 0;
-      sfx.pop();
-      sfx.rustle();
-      const [cx, cz] = S.at([x, z]);
-      S.confetti(cx, 2.2, cz, ['#8a5fd0', '#e98f8f', '#8fc3e0', '#f2d86b'], 44, undefined, 3.4);
-      fair.go('boat');
-    }),
+    () => {
+      // (from across the garden: she goes there along the ribbon, winding it up. The next tap opens it)
+      if (fair.at() === 'ribbon' && fair.ribbon() < 0.86 && Math.hypot(girl.x - px, girl.z - pz) > 6) return wind();
+      there(() => {
+        if (fair.at() !== 'ribbon') return;
+        open = burst = 0;
+        eager = false;
+        sfx.pop();
+        sfx.rustle();
+        const [cx, cz] = S.at([x, z]);
+        S.confetti(cx, 2.2, cz, ['#8a5fd0', '#e98f8f', '#8fc3e0', '#f2d86b'], 44, undefined, 3.4);
+        fair.go('boat');
+        S.play(joy);
+      })();
+    },
     'grootpak'
   );
-  S.tap(
-    boat,
-    there(() => {
-      if (fair.at() !== 'boat' || (open >= 0 && open < 1)) return;
-      fair.parts.ride.go(() => {
-        fair.go('done');
-        // (no boat to put them in: then on the jetty)
-        if (!S.shared.boat?.launch('regenboog')) {
-          [girl.x, girl.z] = fair.stand('done');
-          S.cut('off the ride, no boat');
-        }
-      });
-    }),
-    'bootopwielen'
-  );
+  const getIn = there(() => {
+    if (fair.at() !== 'boat') return;
+    fair.parts.ride.go(() => {
+      fair.go('done');
+      // (no boat to put them in: then on the jetty)
+      if (!S.shared.boat?.launch('regenboog')) {
+        [girl.x, girl.z] = fair.stand('done');
+        S.cut('off the ride, no boat');
+      }
+    });
+  });
+  S.tap(boat, getIn, 'bootopwielen');
   S.tap(
     cart,
     there(() => {
@@ -164,6 +217,15 @@ export function station(S, fair) {
         free = !fair.parts.ride.on(),
         here = S.where() === 'regenboog' && !S.playing();
       if (open >= 0) open += dt;
+      // (it springs up out of its paper)
+      boat.scale.setScalar(burst > 0 && burst < 1.4 ? 1 + 0.22 * Math.sin(burst * 9) * Math.exp(-burst * 2.6) : 1);
+      if (S.playing() !== joy) {
+        if (burst) calm();
+        if (eager) {
+          eager = false;
+          if (here) getIn();
+        }
+      }
       if (open > 2.4 || !fair.past('boat')) open = -1;
       parcel.visible = (at !== null && !fair.past('boat')) || open >= 0;
       if (free) {

@@ -2,6 +2,7 @@
 //   ONLY=round node cdp.mjs tests/t-fair-ride.mjs      from the station to the dip
 //   ONLY=hill                                          from just before the last hill to the jetty. TAPS=0 nobody taps, TAPS=4 four a second
 //   ONLY=parcel                                        the last parcel falls open
+//   ONLY=tap                                           what a tap on and round the boat goes to, and from behind it the ride begins
 //   ONLY=cart                                          the ordinary cart, once round and home
 import { film } from './film.mjs';
 export default async function (t) {
@@ -44,11 +45,34 @@ export default async function (t) {
   const at = await js(`__p.screenOf(${O[0] - 28}, 1.0, ${O[1] + 14})`);
   await t.shot(`tmp-shots/ride-${only}-0.png`);
   console.log('tap on', await t.ev(`JSON.stringify(__p.tapPoint(${at[0]}, ${at[1]}))`));
+  if (only === 'tap') {
+    // (from the place nearest to behind the boat that she can stand on)
+    await t.ev(`__p.placeAt(${O[0] - 28}, ${O[1] + 11.4})`);
+    await t.sleep(2500);
+    console.log('she is at', JSON.stringify((await js('__p.info()')).girl.map((v, i) => +(v - (O[i] ?? 0)).toFixed(1))));
+    await t.shot('tmp-shots/ride-tap-behind.png');
+    for (const [x, y, z] of [[-29, 0.6, 14], [-28.5, 1, 14], [-28, 0.4, 14], [-27.5, 1, 14], [-27, 0.6, 14], [-28, 1.7, 14], [-28, 0.6, 12]]) {
+      const q = await js(`__p.screenOf(${O[0] + x}, ${y}, ${O[1] + z})`);
+      console.log(x, y, z, await t.ev(`JSON.stringify(__p.tapPoint(${q[0]}, ${q[1]}))`));
+    }
+    const q = await js(`__p.screenOf(${O[0] - 28.6}, 0.9, ${O[1] + 14})`);
+    await t.click(q[0], q[1]);
+    console.log((await until(async () => (await toy()).ph, 12)) ? 'ok   the ride begins from behind the boat' : 'FAIL it does not begin');
+    await t.shot('tmp-shots/ride-tap-in.png');
+    for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
+    return;
+  }
   const reel = only === 'hill' ? null : await strip(n || 20, { parcel: 0.3, cart: 1.9 }[only] || 1.3);
   await t.click(at[0], at[1]);
   if (only === 'parcel') {
+    // (a tap on the boat while they hop for joy: remembered)
+    await until(async () => (await js(`__p.toy('kermis')`)).step === 'boat', 12);
+    await t.sleep(500);
+    await t.shot('tmp-shots/ride-parcel-joy.png');
+    await t.click(300, 160);
     await reel.save('tmp-shots/ride-parcel.jpg');
     console.log((await js(`__p.toy('kermis')`)).step === 'boat' ? 'ok   the boat is out' : 'FAIL not opened');
+    console.log((await until(async () => (await toy()).ph, 6)) ? 'ok   the tap was remembered' : 'FAIL the tap is lost');
   } else if (!(await until(async () => (await toy()).ph === 'round', 12)))
     console.log('FAIL the ride does not begin', JSON.stringify(await js('__p.info()')).slice(0, 400));
   else if (only === 'hill') {
@@ -68,6 +92,7 @@ export default async function (t) {
     console.log('     up after', taps ? k + ' taps' : 'no tap', JSON.stringify(await toy()));
     await t.sleep(2600);
     await t.shot('tmp-shots/ride-hill-top.png');
+    if (await until(async () => (o => o.ph === 'drop' && o.v > 5)(await toy()), 20)) await t.shot('tmp-shots/ride-hill-drop.png');
     await rest.save('tmp-shots/ride-hill.jpg');
     console.log((await js(`__p.toy('kermis')`)).step === 'done' ? 'ok   at the jetty' : 'FAIL not at the jetty', JSON.stringify(await toy()));
     await t.shot('tmp-shots/ride-hill-1.png');

@@ -3,7 +3,7 @@
 // How it moves is in fair-track.js (sums only); here is what is seen: rails, boat, cart, who sits where, and the camera.
 //   fair.parts.ride = { go(then, again), on(), boat, cart }    `then` runs when it is over; `again`: the cart, no star, home by itself.
 //   Whichever stands at the station is shown by fair-station.js (`visible`); in between the ride has it
-// ROUGH: bare rails on plain posts; no lamps, no cloud before the star, the wheels are simply gone after the splash, the hull is copied
+// The hull is a copy of the real boat's, taken when that is there. Poses with flying hair: zoef0, zoef1 (kids.js)
 import { THREE, card, slab, paper, whiteEdge, circlePts, WATER_Y } from './kit.js';
 import { regenboogLand } from './lands.js';
 import { come, home, mine, run } from './sister.js';
@@ -31,10 +31,14 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
     [24.2, 20.6, 0.8, 12.5, 0.42],
     [24.5, 14.0, 1.1, 12.5, 0.42],
     [23.6, 7.6, 1.0, 12.5, 0.4],
-    // (along the north the fair lies on our side of the rails: low, so that they ride against the night sky over its roofs)
-    [15.0, -0.4, 0.3, 13, 0.22],
-    [4.0, -0.6, 0, 13.5, 0.18],
-    [-14.4, -0.6, 0, 15.5, 0.24],
+    // (along the north we go round behind them, out over the sea: the whole fair with its lamps lies before them. Round on the outside of
+    // the corner, and back over the rails while they are on the second hill, high enough to clear them)
+    [19.7, 1.5, 1.8, 14, 0.34],
+    [14.4, -0.5, 2.25, 15, 0.34],
+    [3.2, -0.6, 2.4, 16, 0.33],
+    [-2.2, -0.6, 2.15, 16, 0.36],
+    [-7.7, -0.6, 1.3, 16, 0.6],
+    [-14.4, -0.6, 0.25, 16, 0.28],
     [-26.0, -0.6, 0, 13, 0.3],
     [-30.2, 5.4, 0, 12.5, 0.34],
     [-27.0, 12.2, 0, 11, 0.32]
@@ -90,8 +94,8 @@ export function ride(S, fair) {
         into.add(m);
       }
     },
-    beam = (ax, ay, az, bx, by, bz, w, into) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, Math.hypot(bx - ax, by - ay, bz - az), w), paper(LILAC));
+    beam = (ax, ay, az, bx, by, bz, w, into, hue = LILAC) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, Math.hypot(bx - ax, by - ay, bz - az), w), paper(hue));
       m.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
       m.quaternion.setFromUnitVectors(
         new THREE.Vector3(0, 1, 0),
@@ -100,21 +104,44 @@ export function ride(S, fair) {
       m.castShadow = true;
       into.add(m);
     },
+    // trestles: two legs that stand wider the higher it is, rungs between them, and a slanting beam from each to the next, up and down in turn
     posts = (curve, len, a, b, into) => {
-      let was = null;
+      let was = null,
+        turn = 0;
       for (let s = a; s <= b; s += 2.3) {
-        const p = curve.getPointAt(clamp(s / len, 0, 1)),
-          foot = S.heightAt(ox + p.x, oz + p.z) === null ? -1.2 : 0;
-        // (none on the wall, none before the jetty, none where it lies on the ground)
-        if (p.y - foot < 0.5 || p.z > 25.2 || (p.x < -26 && Math.abs(p.z - 20) < 1.4)) {
+        const u = clamp(s / len, 0, 1),
+          p = curve.getPointAt(u),
+          d = curve.getTangentAt(u),
+          l = Math.hypot(d.x, d.z) || 1,
+          nx = -d.z / l,
+          nz = d.x / l,
+          onWall = Math.abs(p.z - LINES.wall.z) < 0.6 && p.x > LINES.wall.x0 && p.x < LINES.wall.x1,
+          foot = onWall ? LINES.wall.high : S.heightAt(ox + p.x, oz + p.z) === null ? -1.2 : 0,
+          h = p.y - foot;
+        // (none in the doorway, none before the jetty, none where it lies on the ground)
+        if (h < 0.45 || (onWall && Math.abs(p.x - LINES.doors.x) < LINES.doors.wide / 2 + 0.3) || (p.x < -26 && Math.abs(p.z - 20) < 1.4)) {
           was = null;
           continue;
         }
-        beam(p.x, foot, p.z, p.x, p.y - 0.12, p.z, 0.13, into);
-        // (a slanting one between two high ones)
-        if (was && Math.min(was.y, p.y) > 2.2)
-          beam(was.x, was.y - 0.2, was.z, p.x, Math.max(foot + 0.1, Math.min(was.y, p.y) - 2.2), p.z, 0.08, into);
-        was = p;
+        const wide = y => 0.2 + (onWall ? 0.02 : 0.1) * (p.y - 0.12 - y),
+          leg = (side, y) => [p.x + nx * side * wide(y), y, p.z + nz * side * wide(y)];
+        for (const side of [-1, 1]) {
+          beam(...leg(side, foot), ...leg(side, p.y - 0.12), 0.12, into);
+          if (foot >= 0) {
+            const [fx, , fz] = leg(side, foot),
+              m = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.3), paper('#fbf5ea'));
+            m.position.set(fx, foot + 0.06, fz);
+            m.receiveShadow = true;
+            into.add(m);
+          }
+        }
+        for (let y = p.y - 0.75; y > foot + 0.5; y -= 1.5) beam(...leg(-1, y), ...leg(1, y), 0.08, into, '#e4d3f0');
+        if (was && Math.min(was.h, h) > 1.3) {
+          const low = (q, f) => Math.max(f + 0.3, q.y - 2.4),
+            [hi, lo] = turn++ % 2 ? [was, { p, foot }] : [{ p, foot }, was];
+          beam(hi.p.x, hi.p.y - 0.25, hi.p.z, lo.p.x, low(lo.p, lo.foot), lo.p.z, 0.08, into, '#e4d3f0');
+        }
+        was = { p, h, foot };
       }
     },
     sWest = near([-30.6, 18.2]),
@@ -148,6 +175,58 @@ export function ride(S, fair) {
     S.glue(g);
   }
 
+  /* lamps along both edges of the rails, warm balls of paper that burn in the evening; the ones on the wall go down with it */
+  const glowMap = (() => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const g = c.getContext('2d'),
+        r = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+      r.addColorStop(0, 'rgba(255,255,255,.8)');
+      r.addColorStop(0.35, 'rgba(255,255,255,.22)');
+      r.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = r;
+      g.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    })(),
+    bulbMat = new THREE.MeshBasicMaterial({ color: '#ffffff' }),
+    haloMat = new THREE.PointsMaterial({
+      size: 1.3,
+      map: glowMap,
+      color: '#ffc766',
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    }),
+    DAY = new THREE.Color('#d9c79a'),
+    LIT = new THREE.Color('#ffd983');
+  const lamps = parts => {
+    const g = live(new THREE.Group()),
+      at = [];
+    for (const [curve, len, a, b] of parts)
+      for (let s = a + 0.6, i = 0; s < b; s += 1.15, i++) {
+        const q = curve.getPointAt(clamp(s / len, 0, 1)),
+          e = curve.getTangentAt(clamp(s / len, 0, 1)),
+          l = Math.hypot(e.x, e.z) || 1,
+          side = i % 2 ? 0.34 : -0.34;
+        at.push(new THREE.Vector3(q.x - (e.z / l) * side, q.y - 0.04, q.z + (e.x / l) * side));
+      }
+    const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.085, 8, 6), bulbMat, at.length),
+      mm = new THREE.Matrix4();
+    at.forEach((q, i) => balls.setMatrixAt(i, mm.makeTranslation(q.x, q.y, q.z)));
+    balls.frustumCulled = false;
+    const halo = new THREE.Points(new THREE.BufferGeometry().setFromPoints(at), haloMat);
+    halo.frustumCulled = false;
+    g.add(balls, halo);
+    root.add(g);
+    return g;
+  };
+  const roundL = lamps([
+      [T.loop, T.LEN, sEast, T.LEN],
+      [T.loop, T.LEN, 0, sWest]
+    ]),
+    southL = lamps([[T.loop, T.LEN, sWest, sEast]]);
+
   /* ---------------- the boat on its wheels, and the ordinary cart ---------------- */
   const vehicle = () => {
     const g = live(new THREE.Group()),
@@ -167,6 +246,11 @@ export function ride(S, fair) {
       }
     g.add(wheels);
     g.userData.wheels = wheels;
+    // (one box that nobody sees takes the tap for all of it, as wide as a child aims and before whoever stands behind)
+    const box = new THREE.Mesh(new THREE.BoxGeometry(3.1, 2.3, 2.1), new THREE.MeshBasicMaterial({ visible: false }));
+    box.position.y = 0.85;
+    g.add(box);
+    g.userData.mobileTarget = true;
     root.add(g);
     return g;
   };
@@ -260,6 +344,56 @@ export function ride(S, fair) {
   }
   star.visible = false;
   root.add(star);
+  // a cloud of card hangs before it: only its glow shows round the rim. On the last hill the two halves drift apart
+  const cloud = live(new THREE.Group()),
+    PUFFS = [
+      [
+        [-0.95, -0.15, 0.5],
+        [-0.45, 0.3, 0.62],
+        [0.15, 0.1, 0.62],
+        [-0.35, -0.3, 0.5]
+      ],
+      [
+        [0.95, -0.12, 0.48],
+        [0.5, 0.35, 0.56],
+        [-0.1, 0.0, 0.62],
+        [0.4, -0.3, 0.5]
+      ]
+    ].map((balls, i) => {
+      // (the outline round a few balls: from the middle outwards to the farthest one)
+      const pts = Array.from({ length: 72 }, (_, k) => {
+          const a = (k / 72) * Math.PI * 2,
+            c = Math.cos(a),
+            n = Math.sin(a);
+          let far = 0;
+          for (const [x, y, q] of balls) {
+            const along = x * c + y * n,
+              off = x * n - y * c;
+            if (Math.abs(off) < q) far = Math.max(far, along + Math.sqrt(q * q - off * off));
+          }
+          return [c * far, n * far];
+        }),
+        g = new THREE.Group(),
+        back = card(pts, 0.05, paper('#b9c4ec', { extra: { emissive: '#3c4a86' } }), whiteEdge),
+        front = card(pts, 0.05, paper('#f1f3ff', { extra: { emissive: '#4d5a94' } }), whiteEdge);
+      back.position.set(i ? 0.2 : -0.2, 0.16, -0.09);
+      g.add(back, front);
+      cloud.add(g);
+      return g;
+    });
+  cloud.position.set(HANG[0], HANG[1] - 0.05, HANG[2] + 0.4);
+  cloud.visible = false;
+  root.add(cloud);
+  let apart = 0;
+  const showCloud = (dt, want) => {
+    apart += clamp(want - apart, -dt * 0.9, dt * 0.9);
+    const k = ease(apart);
+    PUFFS.forEach((g, i) => {
+      const side = i ? 1 : -1;
+      g.position.set(side * (0.42 + 1.55 * k), Math.sin(performance.now() / 900 + i * 2) * 0.05 - 0.25 * k, i * 0.12);
+      g.scale.setScalar(1 - 0.42 * k);
+    });
+  };
 
   /* the splash: tongues of water cut from paper, up all round the boat and down again */
   const splash = live(new THREE.Group()),
@@ -295,6 +429,46 @@ export function ride(S, fair) {
       h.position.y = -0.25 * (1 - k);
     }
   };
+  /* the wheels come off in the splash, bob up behind the boat and drift away on the water */
+  const loose = live(new THREE.Group());
+  loose.visible = false;
+  root.add(loose);
+  let adrift = -1;
+  const setAdrift = (x, z) => {
+      if (!loose.children.length)
+        for (let i = 0; i < 4; i++) {
+          const w = new THREE.Group(),
+            c = new THREE.Group();
+          c.add(...boat.userData.wheels.children[i].children.map(m => m.clone()));
+          c.rotation.x = -1.25;
+          w.add(c);
+          loose.add(w);
+        }
+      loose.position.set(x, WATER_Y, z);
+      loose.visible = true;
+      adrift = 0;
+    },
+    stepAdrift = dt => {
+      if (adrift < 0) return;
+      adrift += dt;
+      loose.children.forEach((w, i) => {
+        const [vx, vz] = [
+            [1.5, 0.75],
+            [1.1, -0.9],
+            [2.3, 0.35],
+            [2.0, -0.5]
+          ][i],
+          t1 = Math.max(0, adrift - 0.25 - i * 0.12),
+          far = 1.1 * (1 - Math.exp(-t1 * 1.3)) + t1 * 0.12;
+        w.position.set(vx * far, 0.02 + Math.sin(adrift * 2.4 + i * 1.7) * 0.05 + 0.7 * Math.sin(Math.min(1, t1 / 0.8) * Math.PI) - (t1 ? 0 : 0.6), vz * far);
+        w.rotation.set(Math.sin(adrift * 1.9 + i) * 0.12, adrift * 0.4 * (i % 2 ? 1 : -1), Math.sin(adrift * 2.2 + i * 2) * 0.12);
+        w.scale.setScalar(Math.max(0.01, ease((12 - adrift - i * 0.4) / 1.2)));
+      });
+      if (adrift > 12) {
+        adrift = -1;
+        loose.visible = false;
+      }
+    };
   let mama = null,
     mamaK = 0;
   const showMama = (dt, want, beat) => {
@@ -320,7 +494,8 @@ export function ride(S, fair) {
     me = {},
     views = VIEW.map(([x, z, ...v]) => [near([x, z]), ...v]);
   views[0][0] = 0;
-  let ph = null,
+  let frozen = null, // (tests only)
+    ph = null,
     t = 0,
     s = 0,
     v = 0,
@@ -446,9 +621,11 @@ export function ride(S, fair) {
       f.walking = false;
       if (Math.abs(across) > 0.18) f.face = Math.sign(across);
       // (arms high and laughing at us, down the drop and while a finger holds; in the swing she looks where she wants to go)
-      f.view = stands && wet < 0 && (ph === 'drop' || (hands && ph === 'round')) ? 'front' : 'side';
+      // (fast down: side on, for then their hair flies behind them)
+      const races = stands && wet < 0 && d.y < -0.12 && v > 3;
+      f.view = stands && !races && wet < 0 && hands && ph === 'round' ? 'front' : 'side';
       f.lean = pitch * across * 0.9;
-      if (!isUni) f.poseName = stands ? 'up' : 'sit';
+      if (!isUni) f.poseName = races ? 'zoef' + (Math.floor(all * 9 + (who === 'zus' ? 0.5 : 0)) % 2) : stands ? 'up' : 'sit';
     }
   };
 
@@ -536,6 +713,14 @@ export function ride(S, fair) {
       }
     },
     round(dt) {
+      if (frozen) {
+        s = frozen[0];
+        onLoop();
+        sit(dt);
+        const [, yaw, span, rise, dx = 0, dy = 0.55, dz = 0] = frozen;
+        aim(dt, [p.x + dx, p.y + dy, p.z + dz], yaw, span, rise, 20);
+        return;
+      }
       const was = s;
       v = T.speed(s, !again) * mix(0.12, 1, ease(t / 2.6));
       if (again) v = Math.min(v, 0.5 + Math.max(0, T.LEN - s) * 0.85);
@@ -544,8 +729,6 @@ export function ride(S, fair) {
         m = T.swing();
         s = m.s;
         phase('swing');
-        star.visible = true;
-        star.scale.setScalar(0.01);
         sfx.chime();
       } else if (again && s >= T.LEN - 0.04) {
         s = 0;
@@ -579,7 +762,7 @@ export function ride(S, fair) {
       turnWheels(dt);
       rattle(was);
       sit(dt);
-      star.scale.setScalar(Math.max(0.01, ease(t / 1.2)));
+      showCloud(dt, clamp((m.goal - 0.78) / 0.2, 0, 1));
       if (say === 'top') {
         phase('top');
         sfx.chime();
@@ -589,6 +772,7 @@ export function ride(S, fair) {
     },
     // slow and quiet: she taps the star, or reaches for it by herself
     top(dt) {
+      showCloud(dt, 1);
       s += (T.sTop - s) * Math.min(1, dt * 1.8);
       v = 0;
       onLoop();
@@ -602,6 +786,7 @@ export function ride(S, fair) {
     },
     // into her hands, and small on a ribbon round the unicorn's neck; and then they look at mama
     take(dt) {
+      showCloud(dt, 1);
       onLoop();
       sit(dt);
       const u = riders.find(r => r.who === 'uni'),
@@ -616,10 +801,9 @@ export function ride(S, fair) {
         mix(mix(HANG[1], her[1], a), neck[1], b) + Math.sin(b * Math.PI) * 0.35,
         mix(mix(HANG[2], her[2], a), neck[2], b)
       );
-      star.scale.setScalar(mix(mix(1, 0.62, a), 0.2, b));
+      star.scale.setScalar(mix(mix(1, 0.62, a), 0.26, b) * (given ? 1 + 0.12 * Math.sin(all * 5) : 1));
       if (t > 2.7 && !given) {
         given = 1;
-        star.visible = false;
         S.starTo('worn');
         hop = 1;
         sfx.chime();
@@ -649,6 +833,7 @@ export function ride(S, fair) {
       if (wet < 0 && p.y < -0.2) {
         wet = all;
         it.userData.wheels.visible = false;
+        setAdrift(p.x, p.z);
         sfx.splash(1.6);
         for (const [dx, n, h] of [
           [0, 46, 5],
@@ -665,6 +850,13 @@ export function ride(S, fair) {
       if (wet > 0 && Math.floor(since * 2.5) !== Math.floor((since - dt) * 2.5) && since < 3)
         S.confetti(ox + p.x - d.x, WATER_Y + 0.1, oz + p.z - d.z, ['#cfeaf0', '#ffffff'], 6, undefined, 1.6);
       sit(dt, water);
+      // (the star on its ribbon goes along, glowing, till they are in the water)
+      const u = riders.find(r => r.who === 'uni');
+      if (u && star.visible) {
+        star.position.set(u.f.x - ox + u.f.face * 0.16, u.f.y + 0.42, u.f.z - oz + 0.14);
+        star.scale.setScalar(0.26 * (1 - ease((since - 1.5) / 1.5)) + 0.001);
+      }
+      cloud.visible = t < 2;
       if (since < 0.6) splash.position.set(p.x, WATER_Y, p.z + 0.1);
       splashAt(wet < 0 ? -1 : since);
       if (wet < 0) aim(dt, [p.x + d.x * 1.3, p.y + 0.3 + d.y * 0.9, p.z], 0, 14.5, 0.24, 2.2);
@@ -718,7 +910,7 @@ export function ride(S, fair) {
     hands = false;
     it.visible = false;
     it.userData.wheels.visible = true;
-    star.visible = false;
+    star.visible = cloud.visible = false;
     for (const r of riders) {
       r.f.floatY = undefined;
       r.f.lean = 0;
@@ -765,6 +957,8 @@ export function ride(S, fair) {
         r.f.walking = false;
         r.f.floatY = r.f.y;
         r.in = 0;
+        // (the two drawings with her hair flying, made while they still get in)
+        if (r.who !== 'uni') for (const q of ['zoef0', 'zoef1', 'up']) r.f.prime?.(0, q);
       }
       s = v = kick = hop = up = all = cheered = given = 0;
       wet = -1;
@@ -772,8 +966,11 @@ export function ride(S, fair) {
       hands = dropped = false;
       it.visible = true;
       it.userData.wheels.visible = true;
-      star.visible = false;
+      star.visible = cloud.visible = !again;
       star.position.set(...HANG);
+      star.scale.setScalar(1);
+      apart = 0;
+      showCloud(0, 0);
       Object.assign(cam, { yaw: 0, span: 10.5, rise: 0.32, off: [0, 0, 0], was: null, ph: 'in' });
       phase('in');
       onLoop();
@@ -790,6 +987,10 @@ export function ride(S, fair) {
         release();
         over = null;
       }
+      stepAdrift(dt);
+      const eve = S.eve();
+      bulbMat.color.lerpColors(DAY, LIT, eve);
+      haloMat.opacity = 0.75 * eve;
       if (star.visible) star.rotation.z = Math.sin(performance.now() / 700) * 0.12;
       if (ph !== 'top' && ph !== 'take') showMama(dt, false, 0);
       if (!ph) {
@@ -809,6 +1010,9 @@ export function ride(S, fair) {
         g.position.y = -8 * down;
         if (down > 0.98) g.visible = false;
       }
+      roundL.visible = !fair.white();
+      southL.visible = !fair.white() && down < 0.98;
+      southL.position.y = -8 * down;
     },
     toys: {
       achtbaan: {
@@ -826,7 +1030,9 @@ export function ride(S, fair) {
         }),
         push,
         // (for a test: at once to just before the last hill but one)
-        skip: () => ph === 'round' && ((s = T.sHill - 9), true)
+        skip: () => ph === 'round' && ((s = T.sHill - 9), true),
+        // (to look for a view: it stands still at `at` steps along the loop, seen [turned, how wide, how high, dx, dy, dz])
+        still: (at, ...view) => ph === 'round' && ((frozen = [at, ...view]), true)
       }
     }
   };
