@@ -91,6 +91,8 @@ A tap on the telescope: she looks through it at the beach, the meadow and the vi
 **The ride on the new rails:** after the third hill the boat dives while the camera turns a long way round, and what hangs on the garden's side ends up before the boat. So there the fireworks open on the
 sea's side, and the last one is placed for where the camera will be (`burstAt` in `fair-ride.js`). The waves of the splash stay low before the boat, so she is always to be seen. The last hill takes some
 12 seconds with calm tapping and 19 when nobody taps.
+At the star nothing falls on top of anything else: the picture first (a tap counts after 2 seconds), then she holds the star and looks at it, then it goes round the unicorn's neck, a quiet while with only them
+and mama, the fireworks, a breath, the drop. After the splash the fireworks wait till the water is calm.
 
 **Still to look at:** the big wheel's and swing ride's tops low in the picture during the swinging; now and then they stand before the boat (the swing ride goes away with the planting).
 

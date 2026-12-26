@@ -3,6 +3,7 @@
 //   ONLY=hill                                          from just before the last hill to the jetty. TAPS=0 nobody taps, TAPS=4 four a second
 //   ONLY=show                                          the fireworks: a sharp picture of each main moment. UP=1 the phone upright, HILLS=1 only the hills
 //   ONLY=ends                                          the long low stretch, how long the last hill takes, and the drop into the sea
+//   ONLY=star                                          the pace from the star into the water, watched with SPEED=1
 //   ONLY=parcel                                        the last parcel falls open
 //   ONLY=tap                                           what a tap on and round the boat goes to, and from behind it the ride begins
 //   ONLY=wind                                          a tap on the parcel from across the garden: she winds up the ribbon to it; the next opens it
@@ -30,7 +31,7 @@ export default async function (t) {
       }
       return false;
     },
-    info = `(o => o.ph + ' v' + o.v + ' y' + o.y + ' g' + o.goal)(__p.toy('achtbaan'))`,
+    info = `(o => o.ph + ' t' + o.t + ' v' + o.v + ' y' + o.y + ' g' + o.goal)(__p.toy('achtbaan'))`,
     strip = (n, every, cols = 5) => film(t, { every, n, cols, crop: [75, 0, 600, 313], scale: 0.62, info });
   await t.send('Emulation.setDeviceMetricsOverride', { width: process.env.UP ? 390 : 750, height: process.env.UP ? 700 : 313, deviceScaleFactor: 1, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
@@ -102,6 +103,23 @@ export default async function (t) {
     await sea.save('tmp-shots/ride-sea.jpg');
     return;
   }
+  if (only === 'star') {
+    // (the pace from the star into the water: SPEED=1. TAPS=2: she goes on tapping)
+    await t.click(at[0], at[1]);
+    await until(async () => (await toy()).ph === 'round', 12);
+    await t.ev(`__p.toyDo('achtbaan', 'skip')`);
+    await until(async () => (await toy()).ph === 'swing', 40);
+    let top = null;
+    for (let k = 0; k < 300 && !top; k++) {
+      await t.click(375, 170);
+      await t.sleep(300);
+      if ((await toy()).ph === 'top') top = await strip(n || 48, 0.5, 8);
+    }
+    for (let k = 0; taps && k < 16; k++) (await t.click(375, 170), await t.sleep(500));
+    await top.save('tmp-shots/ride-star.jpg');
+    console.log((await js(`__p.toy('kermis')`)).step === 'done' ? 'ok   at the jetty' : 'FAIL not at the jetty', JSON.stringify(await toy()));
+    return;
+  }
   if (only === 'show') {
     // (the fireworks: a sharp picture of each main moment, the world nearly standing still meanwhile)
     const at2 = async (name, f, secs = 60) => {
@@ -125,7 +143,7 @@ export default async function (t) {
     if (process.env.HILLS) return;
     await at2('push', o => o.ph === 'swing' && o.goal > 0.85);
     await at2('star', o => o.ph === 'top' && o.t > 2.5);
-    await at2('mama', o => o.ph === 'take' && o.t > 4.6);
+    await at2('mama', o => o.ph === 'take' && o.t > 7.8);
     await at2('drop', o => o.ph === 'drop' && o.v > 8);
     await at2('splash', o => o.ph === 'drop' && o.y < 0 && o.t > 3.6);
     await at2('water', o => o.ph === 'drop' && o.y < 0 && o.t > 5.2, 12);
