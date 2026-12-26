@@ -22,7 +22,7 @@ otherwise about the garden, this page holds.
 2. **Then side by side:**
    - **Done:** the ways (`fair-ways.js`), the rest of the boardwalk (`fair-boardwalk.js`), the shore (`fair-shore.js`), the planting and the tent (`fair-planting.js`).
    - *Build the roller coaster ride*: a look at the ride, the fireworks and the splash from the new places (last chapter).
-3. **The ball bath's play is still open.** Its place is fixed, what there is to do in it comes later. Leave `fair-play.js` as it is.
+3. **Done:** the ball bath with its hedge (chapter below).
 
 ## Where everything is
 
@@ -31,7 +31,7 @@ otherwise about the garden, this page holds.
 | Big wheel | -19.4, 7.0 | in the pond; planks to z 10.15 |
 | Swing ride | -31, 5.0 | measures in `regenboog-swings.md` |
 | Teacups | -41.6, 5.0 | saucer 2.85 from middle to edge, tent 4.4 |
-| Ball bath | -31.6, 23.0 | open lawn south and west of it |
+| Ball bath | -31.6, 23.0 | an oval: 3.3 to each side and 2.5 to the front and back, and 0.46 more with its rim (north edge at z 20.0); open lawn south and west of it |
 | Maypole | -18.6, 24.6 | south of the way, away from the ribbon |
 | Station, platform | -46, 14 and -44.4, 15.2 | |
 | Jetty | -49, 20, planks x -55.3..-49.9 | she stands at (-53.8, 20) after the ride |
@@ -48,20 +48,40 @@ otherwise about the garden, this page holds.
 ## Planting
 
 `fair-planting.js` has all of it, with the places in tables. A tap on a tree shakes petals or leaves out of it, and she walks on to the ground behind it. Trunks, tubs, poles and the
-tent's cloth stop her; flowers, reeds and the willow's strips do not. The ball bath's corner is not in it: its hedge comes with the bath. The drawings for that are in `fair-hedge.js`
-(hedge blocks, elephant with a trunk that turns by itself, giraffe, snail), which nothing loads yet. A hedge just south of the wide way stands before whoever walks there.
+tent's cloth stop her; flowers, reeds and the willow's strips do not. The ball bath's hedge comes with the bath
+(`fair-elephant.js`).
 
 | Place | What |
 | --- | --- |
 | Swing ride | Three blossom trees on either side, pink and cream, trunks and sky visible between them; flowers at their feet, some petals on the grass. Nothing behind it but low rails and sea. No crown within 4.3 of its middle: there the chairs fly |
 | Teacups | Only the striped tent, open to the south, and a clipped tree in a striped tub on either side of the way in |
 | Big wheel | Open water with lilies, reeds at the back, one weeping willow west of it |
+| Ball bath | A knee-high hedge north and west of it, with an elephant, a giraffe and a snail clipped out of its top |
 | Along the way | One slim poplar with flowers between the teacups and the swing ride, one between the swing ride and the wheel, at the edge of the rides' pictures. More of them close the rides in. One lamp at (-22.6, 15.3) |
 
 **Goes out of the picture** (all of it, nothing half): the tent, the blossom trees, their flowers, the willow and the swing ride while she rides over the rails at the back, north of z 0.4;
-the tent also while she is behind its cloth; the station's awning while she is at the teacups (`fair-station.js`).
+the tent also while she is behind its cloth; the station's awning while she is at the teacups (`fair-station.js`);
+the ball bath's hedge while she is behind it.
 
 White before the surprise, like everything else (`fair.twin`).
+
+## The ball bath
+
+Something to come back to: she runs in, and every time something else happens. Nothing has to be done there and nothing can go wrong.
+
+- **Wading** (`fair-bath.js`). The balls come up to her waist. They pile up before her, close behind her, and show the sun on the floor for a moment. She hops over the rim; a tap is a run and a jump, and her sister
+  jumps after her. What she pushes stays in, only what is thrown lands on the lawn, and hops back by itself after a while.
+- **The rainbow.** Left alone the balls lie in rings of colour. Playing stirs them; when everybody has been out for some seconds, each hops back to its own ring.
+- **The elephant in the hedge** (`fair-elephant.js`) is a hedge until she taps it. Then it opens an eye, sucks up balls and sprays them over the bath. Tapped on while it is busy it takes more and blows
+  harder; the third time is too much and it sneezes.
+- **The armadillo** (`fair-armadillo.js`) lies rolled up among the balls, a little larger, with bands. Now and then it peeps. Touched, it pops up, looks at her, and bounces off to hide in another corner.
+- **The horn.** While they wade, balls stick on the unicorn's horn. At three it shakes them off.
+- **Sounds:** soft pops, a rustle, a sneeze, a giggle. No notes for what she pushes.
+
+The hedge runs (-36.2, 22.8), (-35.7, 20.7), (-34.3, 19.4), (-28.2, 19.4), 0.72 high; the elephant stands at x -33, the giraffe at -30.55, the snail at -28.9. While she is behind it it sinks away, unless the elephant is busy.
+All balls are one drawing; a ball that lies still costs nothing until something touches it.
+
+**Not tried:** a phone, the sound.
 
 ## The teacups
 

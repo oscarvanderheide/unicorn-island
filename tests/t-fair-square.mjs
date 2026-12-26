@@ -147,7 +147,7 @@ export default async function (t) {
     await t.ev(`__p.placeAt(${o[0] - 28.6}, ${o[1] + 24.6})`);
     await t.sleep(2200);
     await shot('p2-bath');
-    await tap(-31.6, 0.2, 23.0);
+    await tap(-31.6, 0.6, 23);
     for (let i = 0; i < 4; i++) {
       await t.sleep(i ? 700 : 1300);
       await shot('p3-jump' + i);
