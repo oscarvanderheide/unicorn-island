@@ -276,13 +276,23 @@ export function teacups(S, fair, comers) {
     if (!g?.free()) return;
     guest = { kind: 'guest', guest: { f: g.f, joy: 0 }, f: g.f, home: [g.f.x, g.f.z], face: g.f.face, th: WEST + 0.8, deep: 0.5, t: 0, does: 'come' };
   };
+  /** it leaps to [x, z] in the world, round the saucer if that is in between; true once there */
+  const hopTo = (q, x, z, dt) => {
+    if (leap(S, q, x, z, dt)) return true;
+    const dx = q.f.x - wx,
+      dz = q.f.z - wz,
+      r = Math.hypot(dx, dz) || 1,
+      R0 = EDGE + 0.4;
+    if (r < R0) [q.f.x, q.f.z] = [wx + (dx / r) * R0, wz + (dz / r) * R0];
+    return false;
+  };
   const stepGuest = dt => {
     const q = guest;
     if (!q) return;
     q.t += dt;
     if (q.does === 'come') {
       if (!on) q.does = 'home';
-      else if (leap(S, q.guest, ...spot(q.th, EDGE + 0.6), dt)) {
+      else if (hopTo(q.guest, ...spot(q.th, EDGE + 0.6), dt)) {
         const c = cups.find(c => !c.who && c !== want && there(c, q.th, 0.2));
         if (c && on.go) {
           into(c, q);
@@ -295,7 +305,7 @@ export function teacups(S, fair, comers) {
     } else if (q.does === 'out') {
       if (q.off > 0) q.cup.who = null;
       if (out(q, dt)) q.does = 'home';
-    } else if (leap(S, q.guest, ...q.home, dt)) {
+    } else if (hopTo(q.guest, ...q.home, dt)) {
       q.f.face = q.face;
       guest = null;
     }

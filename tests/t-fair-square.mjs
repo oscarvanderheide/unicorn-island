@@ -90,7 +90,7 @@ export default async function (t) {
     }
     // (from here counted from when both stand in their places)
     await until(async () => (await fee()).beat > 0, 12);
-    for (const s of [2.0, 4.25, 7.2, 9.2, 11.8]) {
+    for (const s of [2.0, 7.2, 8.4, 10.0, 12.4]) {
       await until(async () => (await fee()).beat >= s, 12);
       await shot('krijgt-beat-' + s);
     }

@@ -1130,8 +1130,11 @@ export function fairy(S, fair) {
           }
         };
       // (near by for her waves, the whole square in the dark and as it turns round, and near again for the two parcels)
-      const wide = u > 4.55 && u < 10.3;
-      frame(wide ? 13.5 : CLOSE, wide ? 1.7 : 0.6);
+      // (and widest as the light comes on: up to the clock, that strikes)
+      const wide = u > 4.55 && u < 11.4,
+        all = wide && u < 10.6;
+      frame(all ? 18.6 : wide ? 13.5 : CLOSE, all ? 3.3 : wide ? 1.7 : 0.6);
+      S.playing().shot.rise = all ? 0.24 : 0.32;
       lookAt(sx + 0.1, sz + (wide ? 1.1 : 0.5));
       beat(4.55, () => {
         [cam.x, cam.z] = [film.lookX, film.lookZ];
@@ -1206,12 +1209,12 @@ export function fairy(S, fair) {
         S.confetti(x, 3.2, z, PARTY, 40, undefined, 3.4);
       });
       if (u > 8 && u < 10.6) pose(Math.floor(u / 0.3) % 2 ? 'cheer' : 'arms');
-      beat(10.4, () => {
+      beat(11.4, () => {
         faceTo(girl, W(sx, sz)[0]);
         for (const b of boxes) b.hopV = 1.6;
         sfx.giggle();
       });
-      if (u > 12) stop();
+      if (u > 13) stop();
     });
   };
 

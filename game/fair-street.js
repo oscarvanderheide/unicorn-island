@@ -897,6 +897,8 @@ export function street(S, fair) {
     const [a, b] = S.at([x, z]);
     return (S.girl.x - a) * Math.sin(r) + (S.girl.z - b) * Math.cos(r);
   };
+  // (along the town hall's front: her card stays clear of door and windows)
+  post(SPOTS.hall[0], SPOTS.hall[1], 0, -2.6, 2.6, -0.02);
   S.feet(posts, 0.13);
   // and a shut gate
   const shut = [ARCH.garden, ARCH.work].map(([x, z, r]) =>
