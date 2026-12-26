@@ -204,7 +204,8 @@ export default async function (t) {
   await shot('13-small-later');
   // (the fairy waits just inside the stage door, and takes it by herself)
   const fee = () => js(`__p.toy('fee')`);
-  if (!(await fee()).film) await walk([[9.6, 16.9]]);
+  // (one tap: `walk` goes on tapping, right through her film)
+  if (!(await fee()).film) await touch(9.8, 0, 16.9);
   ok(await until(async () => (await fee()).film === 'krijgt', 10), 'the fairy takes it');
   await shot('14-given');
   ok(await until(async () => (await step()) === 'party', 20), 'step party');
