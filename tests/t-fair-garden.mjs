@@ -1,10 +1,10 @@
 // The fair's garden after the surprise: the big wheel to ride in, the flamingos, the maypole, the alpacas; nobody on the pond.
-// ONLY=wheel,birds,pole,wool,pond; time: one go on the wheel with nothing touched, SPEED=1   (node cdp.mjs tests/t-fair-garden.mjs)
+// ONLY=wheel,birds,pole,leave (out of the dance with a tap),wool,pond; time: one go on the wheel with nothing touched, SPEED=1   (node cdp.mjs tests/t-fair-garden.mjs)
 const W = 750,
   H = 313;
 export default async t => {
   const js = async e => JSON.parse(await t.ev(`JSON.stringify(${e})`)),
-    only = (process.env.ONLY || 'wheel,birds,pole,wool,pond').split(','),
+    only = (process.env.ONLY || 'wheel,birds,pole,leave,wool,pond').split(','),
     O = [155.05, 53.53];
   let bad = 0;
   const ok = (c, s) => {
@@ -104,6 +104,21 @@ export default async t => {
     ok(await until(async () => (await toy('kermismeiboom')).rounds > 0, 30), 'and ends');
     await t.sleep(700);
     await shot('pole-2');
+  }
+  if (only.includes('leave')) {
+    await stand(-17.6, 24.4);
+    await tap(-17.6, 1.2, 21.4);
+    ok(await until(async () => (await toy('kermismeiboom')).dancing, 10), 'the dance begins');
+    await t.sleep(3500);
+    await tap(-17.6, 1.2, 21.4);
+    await t.sleep(300);
+    ok((await toy('kermismeiboom')).dancing, 'a tap on the pole: they dance on');
+    await tap(-15.9, 0, 18.9);
+    await t.sleep(250);
+    await shot('leave-1');
+    ok(!(await toy('kermismeiboom')).dancing, 'a tap elsewhere: the dance is over');
+    ok(await until(async () => Math.hypot((await me())[0] + 15.9, (await me())[1] - 18.9) < 0.8, 8), 'and she is where she was sent');
+    await shot('leave-2');
   }
   if (only.includes('wool')) {
     await stand(-19, 20.6);

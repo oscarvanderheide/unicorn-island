@@ -205,6 +205,11 @@ export function keepers(S, fair, { rope, pop, guest }) {
       tour = { s, i: 0, back: false, t: 0 };
       return;
     }
+    if (tour.wait > 0) {
+      tour.wait -= dt;
+      show(p, 0);
+      return;
+    }
     const { s } = tour;
     if (!tour.back) {
       if (tour.i < s.way.length) {
@@ -531,9 +536,9 @@ export function keepers(S, fair, { rope, pop, guest }) {
         for (const q of lamps) q.on = true;
       } else if (party) {
         coming = null;
-        // (home again: the cart rolls back, the lion goes out by the doors. She is gone already, or the game was opened here: they just are)
+        // (home again: the cart rolls back once the guests are past, the lion goes out by the doors. She is gone already, or the game was opened here: they just are)
         const here = S.where() === 'regenboog' && Math.hypot(p.x - S.at(PANDA_AT)[0], p.z - S.at(PANDA_AT)[1]) < 1;
-        tour = here ? { s: { way: [[-3.6, 18.3]] }, i: 0, back: true, t: 0 } : null;
+        tour = here ? { s: { way: [[-3.6, 18.3]] }, i: 0, back: true, t: 0, wait: 3.2 } : null;
         if (!here) [p.x, p.z] = S.at(HOME);
         if (here) bye = { wait: 1.4 };
         else if (lion.f) letGo();
