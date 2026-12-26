@@ -29,9 +29,50 @@ export function along(S, fair) {
     slot = 0,
     pause = 0,
     was = null,
+    stand = null,
     opened = 0;
+  /** the nearest of these spots that is free, without running through anybody on the way; -1 when there is none */
+  const nearest = (z, u, spots, fits) => {
+    let best = -1,
+      cost = 1e9;
+    spots.forEach(([x, y], i) => {
+      if (!fits(i)) return;
+      const c =
+        Math.hypot(x - z.x, y - z.z) +
+        (u && off(z.x, z.z, x, y, u.x, u.z) < 0.6 ? 3 : 0) +
+        (off(z.x, z.z, x, y, girl.x, girl.z) < 0.5 ? 2 : 0);
+      if (c < cost) {
+        cost = c;
+        best = i;
+      }
+    });
+    return best;
+  };
+  /** in a film: she runs on to a spot beside her, not half behind her, and stands still there; true once she is there */
+  fair.parts.beside = dt => {
+    const z = S.zus();
+    if (!z || !mine(S, me)) return false;
+    if (!stand) {
+      const u = S.uni && !S.uni.away ? S.uni : null,
+        spots = SLOTS.map(([x, y]) => [girl.x + x, girl.z + y]),
+        i = nearest(
+          z,
+          u,
+          spots,
+          k => S.room(...spots[k]) && (!u || Math.hypot(u.x - spots[k][0], u.z - spots[k][1]) > 0.95)
+        ),
+        to = spots[i] || [z.x, z.z],
+        // (somebody stands in between: round behind them)
+        by = [girl.x, girl.z - 1.1];
+      stand = [to];
+      if ([girl, u].some(f => f && off(z.x, z.z, ...to, f.x, f.z) < 0.5) && S.room(...by)) stand.unshift(by);
+    }
+    if (run(z, ...stand[0], dt, 3.2) && stand.length > 1) stand.shift();
+    return !z.walking;
+  };
   return {
     step({ dt }) {
+      if (!S.playing()) stand = null;
       if (S.where() !== 'regenboog') {
         was = null;
         return;
@@ -50,7 +91,10 @@ export function along(S, fair) {
         fits = i => S.room(...spots[i]) && fromUni(...spots[i]) > 0.95 && !fair.parts.wrapsAt?.(...spots[i]);
       if (!mine(S, me)) {
         const fresh = !z.out && opened > 0,
-          i = Math.max(0, spots.findIndex((_, k) => fits(k))),
+          i = Math.max(
+            0,
+            spots.findIndex((_, k) => fits(k))
+          ),
           at = spots[i];
         if (!come(S, me, at)) return;
         if (fresh && S.room(...at)) {
@@ -89,25 +133,14 @@ export function along(S, fair) {
       const [wx] = S.at([LINES.canal.x, 0]);
       if (!fits(slot)) {
         // the nearest other spot she can get to without running through anybody
-        let best = -1,
-          cost = 1e9;
-        spots.forEach(([x, y], i) => {
-          if (!fits(i)) return;
-          const c =
-            Math.hypot(x - z.x, y - z.z) +
-            (u && off(z.x, z.z, x, y, u.x, u.z) < 0.6 ? 3 : 0) +
-            (off(z.x, z.z, x, y, girl.x, girl.z) < 0.5 ? 2 : 0);
-          if (c < cost) {
-            cost = c;
-            best = i;
-          }
-        });
+        const best = nearest(z, u, spots, fits);
         if (best >= 0) slot = best;
       }
       if (Math.abs(girl.x - wx) < LINES.canal.half + 1.7 || !fits(slot)) {
         // (no room beside her, on the bridge or the jetty: in line, behind the unicorn)
         const back = trail.findLast(
-          ([x, y]) => Math.hypot(x - girl.x, y - girl.z) > (u && fromUni(girl.x, girl.z) < 1.6 ? 2 : 1.1) && fromUni(x, y) > 0.9
+          ([x, y]) =>
+            Math.hypot(x - girl.x, y - girl.z) > (u && fromUni(girl.x, girl.z) < 1.6 ? 2 : 1.1) && fromUni(x, y) > 0.9
         );
         if (back && gap > 1.3) go(...back);
         else z.walking = trots = false;

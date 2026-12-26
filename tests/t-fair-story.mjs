@@ -1,6 +1,6 @@
 // The fair's whole story by a finger on the ground and on the things, from the jungle to the boat at the jetty (docs/islands/regenboog-fair-plan.md).
 //   node cdp.mjs tests/t-fair-story.mjs                 FROM=ribbon begins at that step (story book), FROM=blast in the boat at the beach; TO=party stops there;
-//                                                       PAPER=3 takes another paper on the way
+//                                                       PAPER=3 takes another paper on the way; EYES=1 watches the looks up at the star
 const NAMES = {
     jungle: 'The fair: alone in the jungle',
     square: 'The fair: through the tiny door, all white',
@@ -264,6 +264,16 @@ export default async function (t) {
       await shot('together');
     },
     async ribbon() {
+      // (EYES=1: a picture every moment of the two looks up at the star, with where all three of them are)
+      let eyes = !!process.env.EYES;
+      const watching = (async () => {
+        for (let k = 0; eyes; ) {
+          await t.sleep(500);
+          if (!(await js('__p.info()')).playing) continue;
+          await shot('eyes-' + String(++k).padStart(2, '0'));
+          console.log('      eyes', k, JSON.stringify(await js(`['girl', 'zus', 'unicorn'].map(n => __p.posOf(n)?.map(v => +v.toFixed(1)))`)));
+        }
+      })();
       // (once the picture stands still after the film: a tap in the garden's gate, and on through its alley)
       await t.sleep(2500);
       await touch(-9.4, 0.9, 17.2);
@@ -282,6 +292,9 @@ export default async function (t) {
         await touch(-46, 1.2, 14.6);
       }
       await reach('boat', 8);
+      if (eyes) await t.sleep(6000);
+      eyes = false;
+      await watching;
     },
     async boat() {
       // (the paper falls open first, and they look up at the star: a tap in that time is for nothing)

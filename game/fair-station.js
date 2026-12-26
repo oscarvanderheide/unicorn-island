@@ -300,6 +300,8 @@ export function station(S, fair) {
         her = [girl.x - ox, 1.1, girl.z - oz];
       look += dt;
       girl.walking = false;
+      // (her sister was still running along: she comes and stands beside her, and looks up too)
+      if (fair.parts.beside(dt) && look > 0.8 && look < 9) S.zus().view = 'back';
       if (hit(0.3)) {
         if (S.uni) S.uni.hopV = 3;
         sfx.neigh();
@@ -413,7 +415,7 @@ export function station(S, fair) {
         if (winding && here) wind();
       }
       if (!fair.past('ribbon')) seen = false;
-      if (at === 'ribbon' && here && !seen && girl.x < S.at([-16.4, 0])[0]) {
+      if (at === 'ribbon' && here && !seen && girl.x < S.at([-18.6, 0])[0]) {
         seen = true;
         if (fair.ribbon() < 0.6 && !S.flying()) {
           look = 0;
