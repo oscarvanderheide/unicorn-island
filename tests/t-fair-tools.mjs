@@ -66,17 +66,21 @@ export default async function (t) {
     console.log(JSON.stringify(await toy()));
   }
   if (!only || only === 'glitter') {
-    await touch(18.6, 0.6, 18.3);
-    ok(await until(async () => (await playing()) && !(await toy()).riding && (await js('__p.info()')).girl[0] > O[0] + 16), 'she shakes the glitter');
-    await until(async () => (await toy()).glitter > 0);
+    await touch(14.7, 0.6, 18.25);
+    ok(await until(async () => (await playing()) && !(await toy()).riding && (await js('__p.info()')).girl[0] > O[0] + 13), 'she shakes the glitter');
+    ok(await until(async () => (await toy()).grains.lie > 50), 'a heap of it on the sheet');
     await shot('4-shake');
     await until(async () => !(await playing()));
+    // round to its left side, and through it
+    await t.ev(`__p.walkTo(${O[0] + 15.2}, ${O[1] + 16})`);
+    await t.sleep(1300);
+    await t.ev(`__p.walkTo(${O[0] + 18.4}, ${O[1] + 15.9})`);
+    ok(await until(async () => (await toy()).glitter >= 3), 'she walks through it, and it sticks');
     await t.sleep(500);
     await shot('5-glitter');
-    ok((await toy()).glitter === 4, 'four pinches of glitter on the sheet');
   }
   if (!only || only === 'snap') {
-    await touch(12.6, 0.8, 12.9);
+    await touch(13.7, 1.2, 12.9);
     ok(await until(async () => (await playing()) && (await js('__p.info()')).girl[1] < O[1] + 13.4), 'up on the snapper');
     await t.sleep(60);
     await shot('6-nose');
@@ -85,7 +89,7 @@ export default async function (t) {
     await until(async () => !(await playing()));
     await t.sleep(400);
     await shot('8-cut');
-    await touch(12.6, 0.8, 12.9);
+    await touch(13.7, 1.2, 12.9);
     await until(async () => (await toy()).snap.jumps === 2);
     await t.sleep(400);
     await shot('9-chain');
