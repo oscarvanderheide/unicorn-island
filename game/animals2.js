@@ -156,8 +156,8 @@ function drawLam(g, f) {
   const k = SHEEP,
     sw = step(f) * 4,
     leap = f === 3,
-    // 4 lying asleep, 5 lying with its head up
-    lie = f > 3;
+    // 4 lying asleep, 5 lying with its head up, 6 standing with its eyes shut: it is being hugged
+    lie = f === 4 || f === 5;
   const lumps = [
     [52, 100, 14],
     [64, 90, 15],
@@ -198,7 +198,7 @@ function drawLam(g, f) {
   ])
     piece(g, k.wool, E(x, y, r, r), 0.5);
   if (lie) for (const x of [48, 84]) leg(x, 118, x + 18, 119, k.face);
-  sheepHead(g, 108, f === 4 ? 95 : 80, 0.8, leap ? 'glad' : f === 4 ? 'sleep' : '', leap ? 1 : 0);
+  sheepHead(g, 108, f === 4 ? 95 : 80, 0.8, leap ? 'glad' : f === 4 || f === 6 ? 'sleep' : '', leap ? 1 : 0);
   g.restore();
 }
 
@@ -233,7 +233,16 @@ function otterRuns(g, long) {
   piece(g, b2, C(66 + up * 14, 78, long ? 44 : 92, 101, 7, 5));
   piece(g, b2, C(132 - up * 4, 78, long ? 156 : 116, 101, 6.5, 5));
   piece(g, b2, C(56 + up * 8, 74, 12 + up * 6, long ? 62 : 82, 9, 3.5));
-  piece(g, b, U(E(66 + up * 10, 74, 25, 19), E(98, 70 - up * 10, 34, 17), E(132 - up * 6, 72, 21, 16), E(156 - up * 6, 54, 23, 21)));
+  piece(
+    g,
+    b,
+    U(
+      E(66 + up * 10, 74, 25, 19),
+      E(98, 70 - up * 10, 34, 17),
+      E(132 - up * 6, 72, 21, 16),
+      E(156 - up * 6, 54, 23, 21)
+    )
+  );
   piece(g, b2, E(143 - up * 6, 37, 6, 6));
   piece(g, CREAM, E(168 - up * 6, 63, 13, 10), 0.4);
   piece(g, '#4B3D3D', E(179 - up * 6, 56, 4.2, 3.6), 0.4);
@@ -3036,7 +3045,14 @@ export const ANIMALS2 = {
     size: 1.2,
     does: ['stand', 'walk', 'walk', 'puffed', 'shorn', 'asleep', 'lying']
   },
-  lam: { w: 160, h: 160, draw: drawLam, frames: 6, size: 0.75, does: ['stand', 'walk', 'walk', 'leap', 'asleep', 'lying'] },
+  lam: {
+    w: 160,
+    h: 160,
+    draw: drawLam,
+    frames: 7,
+    size: 0.75,
+    does: ['stand', 'walk', 'walk', 'leap', 'asleep', 'lying', 'hugged']
+  },
   bij: { w: 96, h: 88, draw: drawBij, frames: 2, size: 0.22, does: ['wings up', 'wings down'] },
   otter: { w: 200, h: 110, draw: drawOtter, frames: 5, size: 0.5, does: ['float', 'tap', 'dive', 'run', 'run'] },
   krab: {

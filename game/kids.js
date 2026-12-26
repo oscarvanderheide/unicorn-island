@@ -457,7 +457,16 @@ const SANDY = {
   kietel1: [0.42, [60, 28], [66, 46]]
 };
 /** the hug's drawings: how far she bends, how far she goes down on her knees, how far round her arm goes */
-const HUGS = { hugA: [0.1, 8, 0], hug1: [0.3, 8, 1.12], hug2: [0.36, 9, 1.2] };
+// (`lamA`, `lam1`, `lam2`: the same with the little lamb, which is lower: further down, and her arm goes over its back. The
+// fourth number: how far down her hand is)
+const HUGS = {
+  hugA: [0.1, 8, 0],
+  hug1: [0.3, 8, 1.12],
+  hug2: [0.36, 9, 1.2],
+  lamA: [0.2, 10, 0, 0.62],
+  lam1: [0.4, 12, 1.2, 0.5],
+  lam2: [0.46, 13, 1.26, 0.52]
+};
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
 /** how many drawings she lies back in ('lig'), and how many her blanket comes up in ('bedL0' .. 'bedL19', then 'bedL') */
 export const LIG = 20,
@@ -738,7 +747,7 @@ function rig(o, view, pose, f) {
     // effort"): 'hugA' down on her knees, her arms open; 'hug1' and 'hug2' the hug, her cheek against its cheek, and a squeeze.
     // Her far arm is behind its neck: its card hides it, so it is not drawn
     if (HUGS[pose]) {
-      const [bend, dip, reach] = HUGS[pose],
+      const [bend, dip, reach, low = 0] = HUGS[pose],
         px = cx - 4,
         py = o.hem - 14,
         // (Fenna's longer legs fold up further)
@@ -755,12 +764,12 @@ function rig(o, view, pose, f) {
       r.footF = [cx - 14, floor - 2];
       if (reach) {
         // (round the neck: out over its mane and down its far shoulder)
-        r.elbowN = [cx + 13 + A * 0.62, sh - 1];
-        r.handN = [cx + 13 + A * reach, sh + 7];
+        r.elbowN = [cx + 13 + A * 0.62, sh - 1 + A * low * 0.35];
+        r.handN = [cx + 13 + A * reach, sh + 7 + A * low];
         r.around = true;
       } else {
-        r.handN = [cx + 13 + A * 0.96, sh + A * 0.12];
-        r.handF = [cx + 4 + A * 0.98, sh - A * 0.42];
+        r.handN = [cx + 13 + A * 0.96, sh + A * (0.12 + low)];
+        r.handF = [cx + 4 + A * 0.98, sh - A * (0.42 - low)];
       }
       r.at = { near: to(r.handN), far: to(r.handN) };
     }
@@ -2782,29 +2791,30 @@ function kidFB(g, o, R, wear, eyes, back) {
     untip = () => D && g.restore();
   if (D) legsApart(g, o, R, wear, back);
   // legs: the one that steps lifts its foot a little
-  else for (const [i, [sx, l]] of R.legs.entries()) {
-    // (the wooden one is the same leg seen from the front and from behind)
-    if (wear.dress === 'piraat' && i === (back ? 0 : 1)) {
-      pegLeg(g, o, [cx + sx + hip, thigh], [cx + sx, o.foot - 2 - l], back ? o.skin2 : o.skin, back);
+  else
+    for (const [i, [sx, l]] of R.legs.entries()) {
+      // (the wooden one is the same leg seen from the front and from behind)
+      if (wear.dress === 'piraat' && i === (back ? 0 : 1)) {
+        pegLeg(g, o, [cx + sx + hip, thigh], [cx + sx, o.foot - 2 - l], back ? o.skin2 : o.skin, back);
+        if (boy) shortLeg(g, [cx + sx + hip, thigh - 4], [cx + sx, o.foot - 2 - l], back);
+        continue;
+      }
+      piece(
+        g,
+        on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin,
+        C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR)
+      );
+      piece(
+        g,
+        back ? o.shoe2 : o.shoe,
+        back
+          ? E(cx + sx, o.foot + 1 - l, 10, 7)
+          : R.big
+            ? E(cx + sx, o.foot + 3 - l, 11.5, 10.5)
+            : E(cx + sx, o.foot + 4 - l, 10.5, 8)
+      );
       if (boy) shortLeg(g, [cx + sx + hip, thigh - 4], [cx + sx, o.foot - 2 - l], back);
-      continue;
     }
-    piece(
-      g,
-      on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin,
-      C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR)
-    );
-    piece(
-      g,
-      back ? o.shoe2 : o.shoe,
-      back
-        ? E(cx + sx, o.foot + 1 - l, 10, 7)
-        : R.big
-          ? E(cx + sx, o.foot + 3 - l, 11.5, 10.5)
-          : E(cx + sx, o.foot + 4 - l, 10.5, 8)
-    );
-    if (boy) shortLeg(g, [cx + sx + hip, thigh - 4], [cx + sx, o.foot - 2 - l], back);
-  }
   // arms at her sides, swinging forwards and back (seen as a little longer and shorter)
   if (R.front) arms(o.skin2, R.front === 'L' ? 'R' : 'L');
   else if (!R.armsFront) arms(o.skin2);
@@ -3515,6 +3525,8 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
   if (R.hinge) {
     const { px, py, bend, dip } = R.hinge;
     g.save();
+    // (bent over the lamb her head would go past the edge of her card: she kneels a little further back on it)
+    if (/^lam/.test(pose)) g.translate(-22, 0);
     g.translate(px, py + dip);
     g.rotate(bend);
     g.translate(-px, -py);

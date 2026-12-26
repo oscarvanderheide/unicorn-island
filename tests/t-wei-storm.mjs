@@ -135,7 +135,7 @@ export default async function (t) {
       'at the doors the night begins ' + JSON.stringify(await st())
     );
     if (only === 'night') {
-      ok(await film('c', [15, 29.6, 36]), 'the film ends');
+      ok(await film('c', [15, 27.8, 36.5, 41.6, 43.9, 48.4, 52.5]), 'the film ends');
       ok((await st()).storm === 'done', 'the storm is over');
       await t.sleep(6000);
       await shot('d-after');
