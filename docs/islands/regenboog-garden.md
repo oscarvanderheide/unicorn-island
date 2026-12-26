@@ -80,7 +80,10 @@ one bench, two lamps. Along the rest of the shore stones and low green, and reed
 - **The last hill swings in its own way** (`BEHIND` in `fair-track.js`). The rails run low behind the rides for a long way, and the boat rolled back as far as the big wheel. Now it swings as if a hill stood
   behind it too, and with steady tapping it is at the top after some 12 seconds.
 
-**For the coaster's builder to look at:** the picture just after the splash, in which the rails stand large and she is not to be seen for a moment; whether the fireworks open well over the longer
-back stretch; the big wheel's and swing ride's tops low in the picture during the swinging (the swing ride goes away with the planting).
+**The ride on the new rails:** after the third hill the boat dives while the camera turns a long way round, and what hangs on the garden's side ends up before the boat. So there the fireworks open on the
+sea's side, and the last one is placed for where the camera will be (`burstAt` in `fair-ride.js`). The waves of the splash stay low before the boat, so she is always to be seen. The last hill takes some
+12 seconds with calm tapping and 19 when nobody taps.
 
-**Not tried:** a phone, the sound, how smoothly it runs with all planting, getting on the rides by walking up to them, the other tests with old places in them (`t-fair-garden`, `t-fair-ride`, `t-fair-story`, `t-fair-square`).
+**Still to look at:** the big wheel's and swing ride's tops low in the picture during the swinging; now and then they stand before the boat (the swing ride goes away with the planting).
+
+**Not tried:** a phone, the sound, how smoothly it runs with all planting, getting on the rides by walking up to them, the other tests with old places in them (`t-fair-garden`, `t-fair-story`, `t-fair-square`).
