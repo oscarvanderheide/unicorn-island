@@ -427,7 +427,8 @@ export function ride(S, fair) {
     const a = (i / 11) * Math.PI * 2,
       h = card(tongue, 0.04, paper(['#cfeaf0', '#b4dce8', '#8fc7d6'][i % 3]), whiteEdge);
     h.position.set(Math.cos(a) * 1.5, 0, Math.sin(a) * 0.8);
-    h.userData.tall = 1 + 0.55 * Math.abs(Math.sin(i * 2.4));
+    // (the ones before the boat stay low: she is always to be seen)
+    h.userData.tall = Math.sin(a) > 0.2 ? 0.42 : 1 + 0.55 * Math.abs(Math.sin(i * 2.4));
     h.userData.out = -Math.cos(a) * 0.5;
     if (Math.cos(a) < 0) h.rotation.y = Math.PI;
     splash.add(h);
@@ -774,8 +775,8 @@ export function ride(S, fair) {
       fire.shoot(at, unit * size, o);
     },
     /** the same, for a place in the picture as it will be when they are at `q` on the rails: the camera climbs and turns with them, and a
-     *  burst placed in the picture of now would sink out of it before it is open */
-    burstAt = (q, nx, ny, size, o, deep = 1.35) => {
+     *  burst placed in the picture of now would sink out of it, or hang before the boat, by the time it is open. `on`: ahead of them */
+    burstAt = (q, on, ny, size, o, deep = 1.35) => {
       const c = S.camera.position,
         far = Math.hypot(c.x - ox - p.x, c.y - p.y, c.z - oz - p.z),
         [yaw, span, rise] = viewAt(q),
@@ -783,7 +784,9 @@ export function ride(S, fair) {
         hh = Math.tan((S.camera.fov * Math.PI) / 360) * there,
         hw = hh * S.camera.aspect,
         e = Math.atan(rise + (S.camera.aspect < 1 ? 0.06 : 0)),
-        b = T.loop.getPointAt((q / T.LEN) % 1);
+        b = T.loop.getPointAt((q / T.LEN) % 1),
+        to = T.loop.getTangentAt((q / T.LEN) % 1),
+        nx = on * (Math.sign(to.x * Math.cos(yaw) - to.z * Math.sin(yaw)) || 1);
       const place = deep => {
         const x = nx * hw * deep,
           y = ny * hh * deep,
@@ -812,18 +815,21 @@ export function ride(S, fair) {
         if (was >= q || s < q) return;
         const h = ahead();
         if (again) {
-          if (rising) burst(h * 0.5, 0.5, 0.26, { hue: i });
+          if (rising && i === 1) burstAt(q + 6.5, 0.5, 0.12, 0.26, { hue: i });
+          else if (rising) burst(h * 0.5, 0.5, 0.26, { hue: i });
           return;
         }
         const big = 0.3 + 0.05 * i;
         if (rising) {
           const first = { hue: i * 2, kind: ['flower', 'star', 'heart', 'flower'][i % 4] };
           // (on the second hill the camera climbs and turns most)
-          if (i === 1) burstAt(q + 6.5, h * 0.5, 0.12, big, first);
-          else burst(h * 0.62, 0.5, big, first);
-          if (i) burst(h * 0.12, 0.62, big * 0.75, { hue: i * 2 + 1, kind: 'ring', wait: 0.35 });
-          if (i > 1) burst(h * 0.92, 0.3, big * 0.85, { hue: i * 2 + 2, kind: 'star', wait: 0.6 });
-        } else burst(h * 0.75, 0.45, big, { kind: 'willow', rise: 1.2 });
+          if (i === 1) burstAt(q + 6.5, 0.5, 0.12, big, first);
+          else burst(h * 0.62, i ? 0.2 : 0.5, big, first);
+          // (only there: after the third they dive at once, through whatever hangs on this side)
+          if (i === 1) burst(h * 0.12, 0.62, big * 0.75, { hue: i * 2 + 1, kind: 'ring', wait: 0.35 });
+          if (i > 1) burst(h * 0.92, -0.1, big * 0.85, { hue: i * 2 + 2, kind: 'star', wait: 0.6 });
+        } else if (i > 1) burstAt(q + 15, 0.5, 0.26, big, { kind: 'willow', rise: 1.2 }, 1.7);
+        else burst(h * 0.75, 0.45, big, { kind: 'willow', rise: 1.2 });
       });
     },
     // stardust that stays hanging where the wheels have been
