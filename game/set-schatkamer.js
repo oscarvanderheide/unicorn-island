@@ -1,11 +1,11 @@
 // The castle's treasure room (Oscar: "then a room that leads into the treasure room with some coins. should really feel like
 // a separate room. and then a door to a stairway"). In from the great hall through its golden door; a high vaulted room,
-// warm with gold: stepped heaps in the corners, chests along the walls, gems on the walls, a crown on a cushion. At the back
-// the king's huge balance stands in front of the door to the tower's stair (set-kasteeltrap.js).
-//   the scales     weegschaal.js: seven treasures that lie on the two heaps, a stone unicorn to weigh them against. Level, the
-//                  whole balance sinks into the floor and the stair is free
-//   the chests     a tap: she walks over, the lid flies open, coins spill out and are hers (each chest once a story round)
-//   the gold heaps a tap: it jingles, coins roll off it and one is hers; five a heap each story round, the heap a little lower
+// warm with gold: on the left what is gold (one stepped heap, a chest, a few gems, a crown on a cushion), on the right
+// the king's huge balance by itself, and between them a free way. At the back the door to the tower's stair (set-kasteeltrap.js), always open.
+//   the scales     weegschaal.js, on the right by themselves: seven treasures that lie on the gold heap, a stone unicorn
+//                  to weigh them against. Level, the stone unicorn wakes and dances. Only to play with: the stair beside it is free
+//   the chest      a tap: she walks over, the lid flies open, coins spill out and are hers (once a story round)
+//   the gold heap  a tap: it jingles, coins roll off it and one is hers; five a heap each story round, the heap a little lower
 //                  each time (Oscar: "when we interact we get coin"). Cut paper: stepped layers of gold card, paper coins in it
 //   the chests     cut card: a box, gold bands, a lock, a lid that flies open. An empty one can be rummaged in: something odd
 //                  comes up out of it, each time something else, and drops back
@@ -26,9 +26,9 @@ const W = 8.6,
   D = 4.8,
   H = 4.1,
   // the scales: their foot, and where she stands before them
-  SX = 0,
-  SZ = -1.4,
-  STAND = [0, -0.42];
+  SX = 2.68,
+  SZ = -0.75,
+  STAND = [1.95, 0.3];
 /** how far down a cut-out canvas its card reaches (0 top, 1 bottom), and how far out from its middle (0 to 1 of half its width) */
 const reach = cv => {
   const { width: w, height: h } = cv,
@@ -149,7 +149,7 @@ export default {
       put(box(W / 2 - 0.98, 0.16, 0.04, GOLD2), s * (W / 4 + 0.49), 0.08, -D / 2 + 0.06);
       put(box(0.04, 0.16, D - 0.08, GOLD2), s * (W / 2 - 0.02), 0.08, 0.04);
     }
-    // (a gold paper lantern hangs in the stairwell: it is lit when the way is free)
+    // (a gold paper lantern hangs in the stairwell: the way up is always lit)
     const stairLamp = S.lamp(1, '#ffd59a', 5, 1.2);
     stairLamp.position.set(0, 1.7, -D / 2 + 0.25);
     let scales = null;
@@ -163,8 +163,7 @@ export default {
         girl.lift = 0;
         girl.poseName = null;
       },
-      null,
-      () => scales.open()
+      null
     );
 
     /* ---------------- paper coins: the coin card she collects everywhere, as a flat texture ---------------- */
@@ -191,15 +190,12 @@ export default {
     const PER_HEAP = 5,
       takenOf = hi => [...Array(PER_HEAP)].filter((_, j) => had('goud-' + (hi * PER_HEAP + j))).length;
 
-    /* ---------------- the gold heaps: stepped layers of gold card, paper coins stuck all over ---------------- */
+    /* ---------------- the gold heap: stepped layers of gold card, paper coins stuck all over ---------------- */
     // (three broad steps each: the treasures for the scales lie on them, `lie` below; the coins stand between them)
     const STEPS = 3,
       SINKS = 0.07,
       heapTop = hi => 1 - takenOf(hi) * SINKS;
-    const heaps = [
-      [-3.3, -1.62, 0.92, 0.78],
-      [3.3, -1.62, 0.92, 0.78]
-    ].map(([x, z, r, h], hi) => {
+    const heaps = [[-2.75, -1.42, 1.25, 0.96]].map(([x, z, r, h], hi) => {
       const g = new THREE.Group();
       g.position.set(x, 0, z);
       g.userData.live = true;
@@ -230,11 +226,10 @@ export default {
         g.add(c);
         coins.push(c);
       };
-      const st = hi ? -1 : 1;
-      stand(0.5 * st, (2 * h) / L, 0.16, 0.8, -0.1);
-      stand(-0.5 * st, (2 * h) / L, 0.16, 0.8, 0.12);
-      stand(0.76 * st, h / L, 0.2, 0.8, 0.1);
-      stand(-0.78 * st, h / L, 0.12, 0.8, -0.12);
+      stand(0.69, (2 * h) / L, 0.2, 0.8, -0.1);
+      stand(-0.69, (2 * h) / L, 0.2, 0.8, 0.12);
+      stand(1.03, h / L, 0.24, 0.8, 0.1);
+      stand(-1.05, h / L, 0.16, 0.8, -0.12);
       S.solid({ x, z, r: r * 0.86 });
       return { g, body, coins, x, z, r, h, wob: 0, hi };
     });
@@ -274,16 +269,12 @@ export default {
             S.coins.earn(x, q.h + 0.3, z);
           }
         },
-        q.hi ? 'goudbergje' : 'goudberg'
+        'goudberg'
       )
     );
 
-    /* ---------------- the chests: cut card, three along the walls ---------------- */
-    const CHESTS = [
-      [-3.68, 0.08, 0.9],
-      [-3.55, 1.75, 1.0],
-      [3.68, 0.08, -0.9]
-    ]; // [x, z, turned]
+    /* ---------------- the chests: cut card, one by the left wall ---------------- */
+    const CHESTS = [[-3.6, 0.95, 0.95]]; // [x, z, turned]
     // what lies at the bottom of each, when the gold is out
     const ODD = [
       [PROPS.laars, THINGS.wortel],
@@ -552,11 +543,11 @@ export default {
       'kroon'
     );
 
-    /* ---------------- the gems: big ones, each on a gold bracket of its own on the side walls ---------------- */
+    /* ---------------- the gems: big ones, each on a gold bracket of its own on the left wall ---------------- */
     const GEMS = ['#d9586a', '#6b93bd', '#9ed9a0', '#bba6ea', '#f4a6c4', '#9ed9cf'],
       NOTES = [659.3, 784, 880, 1046.5, 1174.7, 1318.5];
     const gems = [];
-    for (const s of [-1, 1])
+    for (const s of [-1])
       for (const [i, y] of [1.15, 1.6, 1.15].entries()) {
         const c = GEMS[gems.length],
           x = s * (W / 2 - 0.2),
@@ -584,14 +575,8 @@ export default {
       }
 
     /* ---------------- coins lying about, and the light ---------------- */
-    for (const [cx, cz] of [
-      [-2.4, 0.85],
-      [2.3, 1.0],
-      [1.2, 1.25],
-      [1.9, 1.95]
-    ])
-      S.coinAt(cx, cz);
-    // a long runner from the door to the stair: the scales stand across it
+    for (const [cx, cz] of [[1.75, 1.7]]) S.coinAt(cx, cz);
+    // a long runner from the door to the stair
     const strip = (hx, z0, z1) => [
       [-hx, z0],
       [hx, z0],
@@ -600,24 +585,24 @@ export default {
     ];
     root.add(slab(strip(0.68, -D / 2 + 0.1, D / 2 - 0.5), 0.008, 0.008, P(GOLD), P(GOLD2)));
     root.add(slab(strip(0.58, -D / 2 + 0.1, D / 2 - 0.5), 0.013, 0.006, P('#bf6673'), P('#a9525f')));
-    const PARK = [3.15, 2.12];
-    // the scales, and where their treasures lie: [heap, across, how many steps up, forward]
+    const PARK = [3.45, 1.75];
+    // the scales have the right half to themselves; their treasures lie on the heap: [across, how many steps up, forward]
     const LIE = {
-      kroon: [0, 0.02, 3, 0.02],
-      buidel: [0, -0.22, 1, 0.58],
-      hoefijzer: [0, 0.4, 1, 0.54],
-      theepot: [1, 0, 3, 0.02],
-      staaf: [1, -0.66, 1, 0.4],
-      robijn: [1, -0.2, 1, 0.58],
-      beker: [1, 0.25, 1, 0.58]
+      kroon: [0.02, 3, 0.02],
+      theepot: [-0.4, 2, 0.5],
+      beker: [0.42, 2, 0.5],
+      buidel: [-0.74, 1, 0.66],
+      hoefijzer: [-0.24, 1, 0.82],
+      robijn: [0.24, 1, 0.82],
+      staaf: [0.72, 1, 0.68]
     };
     const lie = name => {
-      const [hi, dx, k, dz] = LIE[name],
-        q = heaps[hi];
+      const [dx, k, dz] = LIE[name],
+        q = heaps[0];
       return [q.x + dx, ((k * q.h) / STEPS) * q.body.scale.y, q.z + dz];
     };
-    scales = weegschaal(S, { room: 'schatkamer', x: SX, z: SZ, stand: STAND, home: lie, lamp: stairLamp });
-    // a tap anywhere in the stair's doorway: up she goes, or as far as the scales while they stand in front of it
+    scales = weegschaal(S, { room: 'schatkamer', x: SX, z: SZ, stand: STAND, home: lie });
+    // a tap anywhere in the stair's doorway: up she goes
     const doorway = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.1), new THREE.MeshBasicMaterial({ visible: false }));
     doorway.userData.live = true;
     put(doorway, 0, 1.05, -D / 2 + 0.05);
@@ -625,19 +610,15 @@ export default {
       doorway,
       () => {
         if (S.playing()) return;
-        if (scales.open()) S.walkThen(...S.at([0, -D / 2 + 0.45]), () => S.through('trap'), 0.5);
-        else S.walkThen(...S.at(STAND), () => {}, 0.6);
+        S.walkThen(...S.at([0, -D / 2 + 0.45]), () => S.through('trap'), 0.5);
       },
       'trapdeur'
     );
     // here and there the gold catches the light
     const glints = [
-      [-3.75, 0.62, -1.0],
-      [-2.75, 0.8, -1.1],
-      [3.85, 0.72, -1.05],
-      [2.72, 0.6, -1.0],
-      [-3.3, 0.6, 0.3],
-      [3.3, 0.6, 0.3]
+      [-3.6, 0.55, -0.85],
+      [-2.1, 0.85, -0.95],
+      [-3.3, 0.6, 1.15]
     ].map(([x, y, z], i) => {
       const m = new THREE.Mesh(
         new THREE.ShapeGeometry(
@@ -806,7 +787,6 @@ export default {
       toys: {
         weegschaal: {
           state: scales.state,
-          mend: scales.mend,
           solutions: scales.solutions
         },
         schat: {
@@ -823,15 +803,15 @@ export default {
         // before the scales: close, low and still, so that they are huge
         {
           name: 'schaal',
-          zone: [-W / 2, -D / 2, W / 2, 0.1],
+          zone: [1.5, -D / 2, W / 2, 0.75],
           pad: 0.35,
-          ax: SX,
-          az: SZ + 0.1,
+          ax: 0,
+          az: -0.75,
           fx: 0,
           fy: 0,
           fz: 0,
           lag: 1,
-          span: 8.3,
+          span: 8.9,
           tall: 7.4,
           rise: 0.17,
           riseTall: 0.3,
@@ -843,11 +823,9 @@ export default {
         { ...roomShot('schatkamer', 10.9, 8.4), az: -0.35, fx: 0.12, ly: 0.35, rise: 0.33 }
       ],
       spots: {
-        kist0: [-3.68, 0.4, 0.08],
-        kist1: [-3.55, 0.4, 1.75],
-        kist2: [3.68, 0.4, 0.08],
+        kist0: [-3.6, 0.4, 0.95],
         kroon: [CX, 0.95 - LOW, CZ],
-        goudberg: [-3.3, 0.4, -1.62],
+        goudberg: [-2.75, 0.4, -1.42],
         stair: [0, 1.0, -D / 2 + 0.1]
       },
       places: {

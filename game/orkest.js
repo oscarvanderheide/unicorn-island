@@ -1,24 +1,22 @@
 // The royal orchestra in the castle's great hall (set-kasteelzaal.js; docs/islands/kasteel-plan.md, beat 8). A stage of three
-// broad steps in the hall's west wing, four musicians, a king who sleeps through everything but his own fanfare.
+// broad steps in the hall's west wing, four musicians, a king who sleeps through everything but the whole band.
 //   one rule      a tap sounds a thing, a finger that drags it moves it. That holds for the instruments lying on the stage's
 //                 edge and for the musicians on it
 //   the band      the stage is empty at first: a drum, a harp and a rack of bells lie on its edge. Drag one onto the knight,
 //                 the jester or the lady (or tap it, then tap somebody): they take it and hop up onto the stage. Any of them
 //                 plays any of them. The trumpeter waits at the foot of the stage; a tap on him or on the royal sheet of
-//                 music and up he comes. Dragged off the stage, a musician puts the instrument back and goes home
+//                 music and up he comes, and blows. Dragged off the stage, a musician puts the instrument back and goes home
 //   the notes     every note is a paper shape: the drum a lilac round, the harp a mint drop, the bells a rose lozenge, the
 //                 trumpet a gold star (the same shape is glued on the instrument). The step a musician stands on is the note:
 //                 up a step and it sounds higher and its shape floats higher
-//   the fanfare   a tap on the royal sheet: the trumpeter blows it, five shapes hang in a row over the stage for a while.
-//                 As often as she likes. Nobody ever plays it on her musicians
-//   the king      her notes float over to him. What fits the fanfare so far settles in a row above his crown and he sleeps
-//                 lighter; the right shape at the wrong height joins the row too low or too high, and playing it again at
-//                 another height puts it right; a shape that does not come next and he snores it all away (or eats it). All
-//                 the shapes and not all the heights: he blinks, and hers and the trumpeter's hang over each other. No clock anywhere: she may wait as long as she likes
-//                 between two notes. The whole fanfare wakes him
+//   the king      every instrument he has not heard yet wakes him a bit more, whatever its height and in any order: its shape
+//                 settles in a row above his crown, and the more there hang the wilder he sleeps. One he knows already he
+//                 snores through (or he eats the note); nothing is lost by it. The sheet of music shows the four shapes. An
+//                 instrument that only lies there is too faint: somebody must play it. All four heard: he blinks, and dozes
+//                 off again; and then they all play at once, and he is awake
 //   conducting    on the little round step she has the baton: every swing of the finger to the other side of her is a beat, so
 //                 fast swings are fast music and no swing is no music. They play songs everybody knows, by who stands where
-//                 (a drum high up on the third step, a harp down low), never the fanfare
+//                 (a drum high up on the third step, a harp down low); he only mumbles along with that
 // Everything here is in the set's own measure; `o` (from the set) says where things stand and what the king does.
 import { THREE, paper } from './kit.js';
 import { standCard } from './cardfield.js';
@@ -184,30 +182,8 @@ const INST = {
 };
 const RESTS = ['trom', 'harp', 'bel'];
 const STEP = ['C', 'E', 'G'];
-/** the royal fanfare: who, on which step. A new dream may have another one (all three are the same chord, all four play) */
-const FANFARES = [
-  [
-    ['trom', 0],
-    ['harp', 1],
-    ['trompet', 2],
-    ['bel', 1],
-    ['trompet', 2]
-  ],
-  [
-    ['bel', 2],
-    ['trompet', 1],
-    ['trom', 0],
-    ['trompet', 1],
-    ['harp', 2]
-  ],
-  [
-    ['harp', 0],
-    ['trom', 1],
-    ['harp', 0],
-    ['bel', 1],
-    ['trompet', 2]
-  ]
-];
+/** the whole band: what the king has to hear, each of them once */
+const BAND = ['trom', 'harp', 'bel', 'trompet'];
 /** the songs she conducts, a beat a word; two half beats share one ('G5,A5'); '-' holds the note before */
 const SONGS = [
   'C D E C C D E C E F G - E F G - G,A G,F E C G,A G,F E C C G C - C G C -',
@@ -216,7 +192,7 @@ const SONGS = [
 ].map(s => s.split(' '));
 
 function drawSheet(g) {
-  // the royal sheet of music on its stand: a crown over a golden trumpet, no notes on it
+  // the royal sheet of music on its stand: a crown over the four shapes, one for each of the band
   piece(g, WOOD2, C(60, 96, 60, 168, 5));
   piece(g, WOOD2, C(60, 160, 34, 176, 4.5), 0.6);
   piece(g, WOOD2, C(60, 160, 86, 176, 4.5), 0.6);
@@ -236,31 +212,19 @@ function drawSheet(g) {
     g,
     GOLD,
     P([
-      [40, 52],
-      [36, 30],
-      [48, 40],
-      [60, 26],
-      [72, 40],
-      [84, 30],
-      [80, 52]
+      [46, 40],
+      [43, 25],
+      [52, 32],
+      [60, 22],
+      [68, 32],
+      [77, 25],
+      [74, 40]
     ])
   );
-  ink(g, '#C9433F', U(E(60, 44, 3.4, 3.4), E(48, 46, 2.6, 2.6), E(72, 46, 2.6, 2.6)));
-  ink(
-    g,
-    GOLD2,
-    U(
-      C(36, 76, 72, 76, 2.8),
-      P([
-        [68, 74],
-        [80, 66],
-        [86, 62],
-        [86, 90],
-        [80, 86],
-        [68, 78]
-      ])
-    )
-  );
+  emblem(g, 'rond', 42, 57, 10);
+  emblem(g, 'drop', 78, 57, 10);
+  emblem(g, 'ruit', 42, 85, 9.5);
+  emblem(g, 'ster', 78, 85, 10);
 }
 function drawBaton(g) {
   piece(g, CREAM, C(10, 16, 74, 10, 2.6, 1.8));
@@ -274,12 +238,11 @@ const ease = k => k * k * (3 - 2 * k),
 /** o: { cols: [x], tiers: [[y, z]], edge: [y, z], rests: [x] (where the instruments lie), lane (the z people walk along in front of the
  *  stage), wait: [x, z] (the trumpeter), sheet: [x, z], podium: [x, z], rows: [y] (how high a shape floats, by step),
  *  folk: the set's people (q.n, q.f, q.home, q.base; q.band while they are the orchestra's), live() (she is in the hall by
- *  day), day() (it is not the feast), open() (the king has woken), king: { nose(), row(i, step), fit(n), near(), snore(i), beat(i) }, win(), again() } */
+ *  day), day() (it is not the feast), open() (the king has woken), king: { nose(), row(i, step), fit(n), almost(), snore(i), beat(i) }, win(), again() } */
 export function orkest(S, o) {
   const { girl, sfx, root } = S,
     white = paper('#fbf5ea', { side: THREE.DoubleSide }),
     W0 = () => S.at([0, 0]);
-  const phrase = () => FANFARES[(S.gear.cycle || 0) % FANFARES.length];
 
   /* ---------------- the instruments at rest, and in somebody's arms ---------------- */
   const holderOf = {};
@@ -447,40 +410,49 @@ export function orkest(S, o) {
   };
 
   /* ---------------- what the king has heard ---------------- */
-  let level = 0,
+  let heard = [],
+    finale = false,
     tries = 0,
     played = 0,
     lastNote = null;
-  // the steps of what hangs over him: the shapes are always the fanfare's own, the heights need not be
-  let heights = [];
-  /** a note of hers, and what it is to him: { how, keep: how many of the row stay }. `past` it is the next one, `laag` it is the
-   *  next one but at another height (it joins the row all the same, too high or too low), `beter` the last one again at another
-   *  height (it takes its place), `wakker` all of it, `bijna` all the shapes in their order but not all the heights, `mis` */
-  const judge = (n, step) => {
-    const F = phrase();
-    if (n === F[level][0]) {
-      heights.push(step);
-      level++;
-      if (level === F.length) {
-        const good = heights.every((h, i) => h === F[i][1]);
-        level = 0;
-        heights = [];
-        return { how: good ? 'wakker' : 'bijna', keep: F.length };
+  /** a note of hers, and what it is to him: { how, keep: how many he has heard }. `past` a new one, `wakker` the last new one,
+   *  `weer` one he knows */
+  const judge = n => {
+    if (finale || heard.includes(n)) return { how: 'weer', keep: heard.length, i: tries++ };
+    heard.push(n);
+    if (heard.length < BAND.length) return { how: 'past', keep: heard.length };
+    heard = [];
+    finale = !o.open();
+    return { how: 'wakker', keep: BAND.length };
+  };
+  /** all four heard: he blinks, his head goes down again; and then the whole band at once */
+  const wake = () => {
+    o.king.almost();
+    const all = go => () => {
+        if (o.live()) return go();
+        // (she has walked off in the middle of it: he sleeps on)
+        for (const s of air) if (s.mode === 'nest') s.mode = 'weg';
+        finale = false;
+      },
+      blast = () => {
+        for (const m of up()) {
+          jolt(m);
+          soundOf(m.inst, m.cell[1], 2.4);
+          small(m, 1);
+        }
+        sfx.thud();
+      };
+    later.push(
+      { t: 2.9, go: all(blast) },
+      {
+        t: 3.5,
+        go: all(() => {
+          blast();
+          finale = false;
+          o.win();
+        })
       }
-      return { how: step === F[level - 1][1] ? 'past' : 'laag', keep: level };
-    }
-    if (level && n === F[level - 1][0] && step !== heights[level - 1]) {
-      heights[level - 1] = step;
-      return { how: 'beter', keep: level };
-    }
-    // (the end of what she played may be the beginning of the fanfare again)
-    const heard = [...F.slice(0, level).map(p => p[0]), n],
-      steps = [...heights, step];
-    let L = Math.min(level, heard.length - 1);
-    while (L > 0 && !F.slice(0, L).every((p, i) => p[0] === heard[heard.length - L + i])) L--;
-    level = L;
-    heights = L ? steps.slice(-L) : [];
-    return { how: 'mis', keep: L, i: tries++ };
+    );
   };
 
   /* ---------------- playing ---------------- */
@@ -513,7 +485,7 @@ export function orkest(S, o) {
     played++;
     stuckT = 0;
     lastNote = [s.n, s.step];
-    s.op = judge(s.n, s.step);
+    s.op = judge(s.n);
   };
   const playM = (m, wait = false) => {
     jolt(m);
@@ -530,47 +502,22 @@ export function orkest(S, o) {
     return play(q.n, 0, [q.rest[0], q.rest[1] + 0.5, q.rest[2] + 0.1], false, false);
   };
 
-  /* ---------------- the fanfare, on request ---------------- */
-  let demo = null,
-    asked = 0;
-  const BEAT = 0.62,
-    HANG = 6.5;
+  /* ---------------- the trumpeter, on request: up he comes, and blows ---------------- */
+  let asked = false;
   const request = () => {
     if (!o.live()) return;
     sheetKick = 1;
     sfx.rustle();
-    if (demo) for (const s of air) if (s.mode === 'rij' || s.mode === 'gordijn') s.gone = true;
-    demo = { t: horn.st === 'op' ? -0.55 : null, i: 0, hang: HANG };
-    asked++;
-    if (horn.st === 'thuis') goUp(horn, freeCell(3));
+    if (horn.st === 'op') playM(horn);
+    else {
+      asked = true;
+      if (horn.st === 'thuis') goUp(horn, freeCell(3));
+    }
   };
-  const stepDemo = dt => {
-    if (!demo) return;
-    if (demo.t === null) {
-      if (horn.st === 'op') demo.t = -0.7;
-      return;
-    }
-    // (somebody has him by the collar: he plays it when he is put down)
-    if (horn.st !== 'op') return;
-    const F = phrase();
-    demo.t += dt;
-    if (demo.i < F.length && demo.t >= demo.i * BEAT) {
-      const [n, step] = F[demo.i];
-      sfx.tune(`${STEP[step]}5:${demo.i === F.length - 1 ? 3 : 1.1}`, 'trumpet', 0.42);
-      horn.blow = demo.i === F.length - 1 ? 1.1 : 0.45;
-      horn.kick = 1;
-      const s = newShape(INST[n].kind);
-      s.mode = 'rij';
-      s.from = mouth(horn);
-      s.to = [o.rowX + demo.i * 0.86, o.rows[step], o.tiers[2][1] + 0.35];
-      s.big = 1.15;
-      s.gone = false;
-      demo.i++;
-    }
-    if (demo.t > F.length * BEAT + demo.hang) {
-      for (const s of air) if (s.mode === 'rij' || s.mode === 'gordijn') s.gone = true;
-      demo = null;
-    }
+  const stepHorn = () => {
+    if (!asked || horn.st !== 'op') return;
+    asked = false;
+    if (o.live()) playM(horn);
   };
 
   /* ---------------- a finger on the stage ---------------- */
@@ -918,9 +865,6 @@ export function orkest(S, o) {
       () => {
         if (S.playing() || !o.live()) return;
         song = (song + 1) % SONGS.length;
-        // (the fanfare's row off the curtain: this is another song)
-        for (const s of air) if (s.mode === 'rij') s.gone = true;
-        demo = null;
         Object.assign(conduct, {
           off: null,
           t: 0,
@@ -1055,65 +999,21 @@ export function orkest(S, o) {
   };
   /** the king has the last of it: what a shape of hers does when it reaches him */
   const arrive = s => {
-    const op = s.op,
-      nest = air.filter(q => q.mode === 'nest').sort((a, b) => a.slot - b.slot);
-    const settle = i => {
+    const op = s.op;
+    if (op.how !== 'weer') {
       s.mode = 'nest';
-      s.slot = i;
+      s.slot = op.keep - 1;
       s.t = 0;
-    };
-    const blow = (q, i) => {
-      q.mode = 'waait';
-      q.t = 0;
-      q.v = [-1.5 - (i % 3) * 0.7, 1.3 + ((i * 7) % 4) * 0.35, 1.2 + (i % 2) * 0.6];
-      q.spin = i % 2 ? 7 : -6;
-    };
-    if (op.how === 'past') {
-      settle(op.keep - 1);
-      o.king.fit(op.keep);
-    } else if (op.how === 'laag') {
-      settle(op.keep - 1);
-      o.king.near();
-    } else if (op.how === 'beter') {
-      const old = nest.find(q => q.slot === op.keep - 1);
-      if (old) blow(old, 0);
-      settle(op.keep - 1);
-      o.king.near();
-    } else if (op.how === 'bijna') {
-      // so nearly: he blinks, and is gone again. What she played goes to hang over the stage, and the trumpeter blows his own
-      // over it, in the same places: what is alike lies in his shape, what is not hangs above or under it
-      settle(op.keep - 1);
-      o.king.almost();
-      later.push({
-        t: 1.5,
-        go: () => {
-          request();
-          if (demo) demo.hang = 15;
-          for (const q of air)
-            if (q.mode === 'nest') {
-              q.mode = 'gordijn';
-              q.t = -0.12 * q.slot;
-              q.p0 = q.g.position.toArray();
-              q.gone = false;
-              q.off = 0;
-              q.to = [o.rowX + q.slot * 0.86, o.rows[q.step], o.tiers[2][1] + 0.42];
-            }
-        }
-      });
-    } else if (op.how === 'wakker') {
-      settle(op.keep - 1);
-      o.win();
+      if (op.how === 'past') o.king.fit(op.keep);
+      else wake();
+    } else if (o.king.snore(op.i) === 'hap') {
+      s.mode = 'hap';
+      s.t = 0;
     } else {
-      const eaten = o.king.snore(op.i) === 'hap',
-        stay = Math.max(0, op.keep - 1),
-        off = nest.slice(0, nest.length - stay);
-      off.forEach(blow);
-      nest.slice(nest.length - stay).forEach((q, i) => (q.slot = i));
-      if (op.keep > 0) settle(op.keep - 1);
-      else if (eaten) {
-        s.mode = 'hap';
-        s.t = 0;
-      } else blow(s, off.length);
+      s.mode = 'waait';
+      s.t = 0;
+      s.v = [-1.9, 1.5, 1.4];
+      s.spin = op.i % 2 ? 7 : -6;
     }
   };
   const stepAir = (dt, time) => {
@@ -1140,7 +1040,7 @@ export function orkest(S, o) {
       } else if (s.mode === 'koning') {
         const k = clamp01(s.t / 0.85),
           op = s.op,
-          to = op.how !== 'mis' ? o.king.row(op.keep - 1, s.step) : o.king.nose(),
+          to = op.how !== 'weer' ? o.king.row(op.keep - 1, s.step) : o.king.nose(),
           p = mix(s.p0, to, ease(k));
         g.position.set(p[0], p[1] + Math.sin(k * Math.PI) * 0.18, p[2]);
         g.rotation.z = Math.sin(k * Math.PI * 2) * 0.2;
@@ -1165,25 +1065,6 @@ export function orkest(S, o) {
         g.position.set(s.p0[0] + 0.25 * k, s.p0[1] + 0.35 * k, s.p0[2]);
         size *= 1 - k * k;
         if (k >= 1) drop(s);
-      } else if (s.mode === 'rij') {
-        const k = clamp01(s.t / 0.45),
-          p = mix(s.from, s.to, ease(k));
-        if (s.gone) s.off = (s.off || 0) + dt;
-        else s.off = 0;
-        const f = clamp01(s.off / 0.8);
-        g.position.set(p[0], p[1] + Math.sin(time * 1.7 + s.to[0]) * 0.03 + f * 0.5, p[2]);
-        g.rotation.z = Math.sin(time * 1.3 + s.to[0] * 2) * 0.08;
-        size *= (0.3 + 0.7 * k) * (1 - f * f);
-        if (f >= 1) drop(s);
-      } else if (s.mode === 'gordijn') {
-        const k = clamp01(s.t / 1.1),
-          p = mix(s.p0, s.to, ease(k));
-        if (s.gone) s.off += dt;
-        const f = clamp01(s.off / 0.8);
-        g.position.set(p[0], p[1] + Math.sin(k * Math.PI) * 0.35 + f * 0.5, p[2]);
-        g.rotation.z = Math.sin(k * Math.PI) * 0.4;
-        size *= (1 - 0.3 * k) * (1 - f * f);
-        if (f >= 1) drop(s);
       } else if (s.mode === 'nest') {
         const to = o.king.row(s.slot, s.step),
           k = Math.min(1, dt * 7);
@@ -1248,9 +1129,9 @@ export function orkest(S, o) {
     [horn.x, horn.z] = o.wait;
     horn.y = 0;
     for (const s of [...air]) drop(s);
-    demo = null;
-    level = 0;
-    heights = [];
+    asked = finale = false;
+    heard = [];
+    later.length = 0;
     hand = null;
     patch.visible = false;
   };
@@ -1307,7 +1188,7 @@ export function orkest(S, o) {
           later.splice(later.indexOf(q), 1);
           q.go();
         }
-      stepDemo(dt);
+      stepHorn();
       stepBand(dt, time);
       stepAir(dt, time);
       sheetKick = Math.max(0, sheetKick - dt * 1.6);
@@ -1367,13 +1248,10 @@ export function orkest(S, o) {
     state: () => ({
       band: Object.fromEntries(band.map(m => [m.n, { st: m.st, inst: m.inst, cell: m.cell }])),
       rest: things.filter(q => q.at === 'rust').map(q => q.n),
-      phrase: phrase(),
-      level,
+      heard: [...heard],
+      finale,
       row: air.filter(s => s.mode === 'nest').length,
       air: air.map(s => s.mode),
-      demo: demo ? demo.i : -1,
-      hanging: air.filter(s => s.mode === 'rij').length,
-      asked,
       played,
       lastNote,
       conducting: S.playing() === conduct,

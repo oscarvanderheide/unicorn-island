@@ -10,6 +10,7 @@
 //               the smaller the faster. A ring that asks one wheel to turn both ways jams: everything on it strains and rattles
 //   the drum    winds the chain either way round, and unwinds it again. WIND turns and the pawl drops: onDone(), once.
 //               From then on the pawl holds the chain and the drum's rim slips round its reel: a toy for good
+//   help()      her sister does it (kasteelzus.js): she clears it, puts two gears on their pegs and turns the drive wheel
 //   the toys    three little automata on three pegs' shafts: a bird (peg 2), a frog (peg 3), a knight (peg 5). They move with
 //               the shaft's own angle, so slow is slow, and they face the way it turns
 // How to mount it, in a set's build:
@@ -901,6 +902,7 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
     hints = 0,
     sway = 0,
     playingIt = false,
+    helper = -1, // (her sister at it: how long already)
     waitFor = null,
     chimes = 0;
   const on = () => Object.fromEntries(gears.filter(q => q.seated).map(q => [q.peg, q.size])),
@@ -1338,8 +1340,26 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
     if (over < 9) chainV = over;
   };
   const ease = (a, b, dt, v = 14) => a + (b - a) * (1 - Math.exp(-dt * v));
+  /** her sister at work: what lies about goes back to its shelf, two gears go up, and the wheel goes round */
+  const helpStep = dt => {
+    const t0 = helper,
+      t = (helper += dt),
+      at = s => t0 < s && t >= s,
+      M = gears.filter(q => q.size === 'M');
+    if (at(0.05)) {
+      for (const q of gears) takeOff(q);
+      for (const b of belts) b.a = b.b = null;
+      redo();
+    }
+    if (at(0.7)) M[0].peg = '1';
+    if (at(1.7)) M[1].peg = '2';
+    // (slowly at first: it is heavy)
+    if (t > 2.7) speed = Math.min(4.6, (t - 2.7) * 3.4);
+    if (won) helper = -1;
+  };
   const step = ({ dt }) => {
     clock += dt;
+    if (helper >= 0) helpStep(dt);
     // (a film or a door took her away from it in the middle of a drag)
     if (playingIt && S.playing() !== toy) letGo();
     // a save loaded, or a new game begun, after this was built
@@ -1494,6 +1514,9 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
 
   return {
     toy,
+    help: () => {
+      if (!won && helper < 0) helper = 0;
+    },
     step,
     start,
     /** the end of the chain behind the wall, in the set's measure: the bridge's own chain can come in here */

@@ -521,7 +521,7 @@ with nothing beneath it. No second dance music: two at once was a mess.
 | `jester` | three small bells on a cap | 0.5 | 3 | S | `jingle` |
 | `scale-tilt` | a huge wooden balance tips slowly | 1.4 | 3 | N | `weegschaal.js` |
 | `scale-put` | something laid on a pan: a crown of feathers, a bar of gold, a cup. A file each | 0.5 | 3 | N | `weegschaal.js` |
-| `floor-open` | the scales sink into the floor and the stair is free | 3.5 | 1 | B | `weegschaal.js` |
+| `stone-unicorn` | the stone unicorn on the scales wakes: shivers, sneezes dust, hops four times on her pan | 3.5 | 1 | B | `weegschaal.js` |
 | `gold` | a hand through a heap of coins, soft | 0.9 | 3 | S | `set-schatkamer.js` |
 | `painting-slide` | a picture frame along a wooden rail; turned on its hook | 0.6 | 3 | S | `set-kasteelpuzzel1.js` |
 | `curtain` | a velvet curtain falls or rises | 1.4 | 2 | N | `set-kasteelpuzzel2.js` |

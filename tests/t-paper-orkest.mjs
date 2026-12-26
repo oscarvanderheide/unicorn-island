@@ -2,9 +2,9 @@
 //   ONLY=enter   coming in: the low look up the walls, then the hall and the stage
 //   ONLY=door    out over the mat and in again by the castle's gate; from the treasure room; the feast keeps to the hall
 //   ONLY=shut    the treasury bolted while he sleeps; the jester tries; tapping him does not wake him; the chair keeps the fanfare to itself
-//   ONLY=wrong   everybody up on the stage by finger; wrong notes, a right one too high; nothing lost
-//   ONLY=solve   the whole thing by finger, slowly, with a long rest in the middle; the doors open; the orchestra still plays; reload
-//   ONLY=conduct the baton: slow, fast, not counted as the fanfare
+//   ONLY=wrong   everybody up on the stage by finger; one instrument over and over is not enough; nothing lost
+//   ONLY=solve   every instrument once, with a long rest in the middle; the doors open; the orchestra still plays; reload
+//   ONLY=conduct the baton: slow, fast, not counted for the king
 //   ONLY=wakker  the king awake: the orchestra and the baton still play
 //   ONLY=old     a save from further on: open and awake, no puzzle
 //   ONLY=extras  the chandelier, the kiss, the juggling, the way behind the hanging
@@ -58,30 +58,16 @@ export default async function (t) {
   if (on('wrong')) {
     await load('new&set=kasteelzaal'); await t.sleep(4500); await toStage();
     ok(await bandUp(), 'all four up on the stage'); await t.sleep(1200); await shot('band');
-    ok(await until(`__p.toy('orkest').hanging === 5`, 12), 'the trumpeter plays: five shapes hang in a row'); await shot('row');
-    ok((await st()).level === 0 && (await st()).played === 0, 'his playing counts for nothing');
-    const F = (await st()).phrase; await note(...F[0]); await until(`__p.toy('orkest').row === 1`, 5); ok((await st()).level === 1, 'the first note settles over the king');
-    await toStep(F[1][0], (F[1][1] + 1) % 3); await tap(await at(await whoPlays(F[1][0]))); await t.sleep(2200); ok((await st()).level === 2 && (await st()).row === 2, 'the right shape at the wrong height: it joins the row'); await shot('height'); await note(...F[1]); await t.sleep(2600); ok((await st()).level === 2 && (await st()).row === 2, 'again at the right height: it takes its place'); await shot('height-2');
-    const bad = F.map(q => q[0]).find(n => n !== F[2][0] && n !== F[1][0] && n !== F[0][0]);
-    for (const n of [1, 2, 3]) { await note(bad, 2); await t.sleep(1250); await shot('wrong-' + n); await t.sleep(900); }
-    ok((await st()).row === 0 && (await zaal()).asleep, 'wrong notes: snored away, he sleeps on'); await shot('wrong-after');
+    ok(await until(`__p.toy('orkest').heard.join() === 'trompet'`, 6), 'the trumpeter blows as he comes up: one the king has heard');
+    for (const n of [1, 2, 3]) { await tap(await at(await whoPlays('trom'))); await t.sleep(1250); await shot('wrong-' + n); await t.sleep(900); }
+    ok((await st()).heard.length === 2 && (await st()).row === 2 && (await zaal()).asleep, 'the drum three times: it counts once, he snores through the rest and nothing is lost');
     const who = await whoPlays('harp'), a = await at(who); await drag(a, [Math.min(620, a[0] + 60), 285]); ok(await until(`__p.toy('orkest').rest.includes('harp')`, 6), 'dragged off the stage: the harp lies on the edge again'); ok(await until(`__p.toy('orkest').band['${who}'].st === 'thuis'`, 12), 'and who had it is home');
     await t.sleep(700); await tap(await at('harp')); await t.sleep(500); await tap(await at(who)); await t.sleep(500); ok((await st()).band[who].inst === 'harp', 'without dragging: a tap on the harp, a tap on her, and she takes it');
   }
-  if (on('bijna')) {
-    // as the third blind player did it: the shapes in their order, everybody on the lowest step
-    await point('The great hall'); await toStage(); await bandUp(); await t.sleep(9000);
-    const F = (await st()).phrase; for (const [n] of F) await toStep(n, 0);
-    for (const [n] of F) { await tap(await at(await whoPlays(n))); await t.sleep(1500); }
-    await t.sleep(500); await shot('bijna-1'); ok((await zaal()).asleep && (await zaal()).win < 0, 'all the shapes, not the heights: he does not wake for good'); await t.sleep(1800); await shot('bijna-2'); await t.sleep(5500); await shot('bijna-3');
-    ok((await st()).level === 0, 'and she may start again'); await t.sleep(14000); await shot('bijna-4');
-    for (const q of F) { await note(...q); await t.sleep(700); } ok(await until(`__p.toy('zaal').win >= 0`, 8), 'then with the heights: he wakes');
-  }
   if (on('solve')) {
     await point('The great hall'); await t.ev(`__p.tap('lier')`); await t.sleep(400); ok((await zaal()).low, 'the chandelier let down before the doors'); await toStage(); await bandUp(); await t.sleep(5500);
-    const F = (await st()).phrase;
-    for (let i = 0; i < F.length; i++) { await note(...F[i]); if (i < F.length - 1) { ok(await until(`__p.toy('orkest').level === ${i + 1} && __p.toy('orkest').row === ${i + 1}`, 6), `note ${i + 1} settles`); } if (i === 1) { await tap(await at('blad')); await t.sleep(14000); ok((await st()).level === 2, 'a long rest, and the fanfare once more from the trumpeter: what she had stays'); } if (i === 3) await shot('four'); }
-    ok(await until(`__p.toy('zaal').win >= 0`, 6), 'the whole fanfare: he wakes'); await t.sleep(1700); await shot('wake'); await t.sleep(1900); await shot('doors-1'); await t.sleep(1900); await shot('doors-2');
+    for (const [i, n] of ['harp', 'trom', 'bel'].entries()) { await tap(await at(await whoPlays(n))); if (i < 2) ok(await until(`__p.toy('orkest').row === ${i + 2}`, 6), `the ${n} settles over him`); if (i === 1) await t.sleep(12000); }
+    ok(await until(`__p.toy('zaal').win >= 0`, 9), 'the whole band: he blinks, dozes off, and wakes'); await t.sleep(1700); await shot('wake'); await t.sleep(1900); await shot('doors-1'); await t.sleep(1900); await shot('doors-2');
     ok(await until(`__p.toy('zaal').win < 0`, 10) && (await zaal()).open, 'and the treasury is open'); ok(!(await zaal()).low, 'and the chandelier has gone up, out of the doorway'); await t.sleep(2600); await shot('after');
     const n = (await st()).played; await tap(await at(await whoPlays('harp'))); await t.sleep(900); ok((await st()).played === n + 1, 'the orchestra still plays'); ok(!(await zaal()).asleep, 'the king stays awake');
     const p = await pl(); await t.ev(`__p.placeAt(${p.door[0]}, ${p.door[1]})`); await t.sleep(2500); await shot('open'); await tap(await t.ev(`__p.screen('schatdeur')`)); ok(await until(`__p.info().set === 'schatkamer'`, 10), 'through the golden doors');
@@ -92,7 +78,7 @@ export default async function (t) {
     await tap(await at('opstap')); ok(await until(`__p.toy('orkest').conducting`, 10), 'up on the little step, the baton in her hand'); await t.sleep(900);
     const [gx, gy] = await at('opstap'), swings = async (n, gap) => { await touch('touchStart', [[gx - 90, gy - 40]]); for (let i = 0; i < n; i++) { await t.sleep(gap); await touch('touchMove', [[gx + (i % 2 ? -90 : 90), gy - 40]]); } await t.sleep(gap); await touch('touchEnd', []); };
     await swings(6, 800); const slow = await st(); await shot('conduct'); await swings(12, 220); const fast = await st(); ok(slow.beats >= 6 && fast.beats >= slow.beats + 10 && fast.gap < slow.gap * .6, `slow swings slow music, fast swings fast (${slow.beats}/${slow.gap} then ${fast.beats}/${fast.gap})`);
-    ok(fast.played === 0 && fast.level === 0 && (await zaal()).asleep, 'the king is not woken by it'); await tap([gx, gy - 45]); ok(await until(`!__p.toy('orkest').conducting`, 6), 'a tap on her: down again'); await t.sleep(800); await shot('conduct-off');
+    ok(fast.heard.length < 2 && (await zaal()).asleep, 'the king is not woken by it'); await tap([gx, gy - 45]); ok(await until(`!__p.toy('orkest').conducting`, 6), 'a tap on her: down again'); await t.sleep(800); await shot('conduct-off');
   }
   if (on('wakker')) {
     // the king awake: the orchestra stays a toy, the baton too

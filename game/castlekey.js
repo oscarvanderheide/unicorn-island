@@ -1,9 +1,9 @@
 // The castle stair's keys (set-kasteeltrap.js, set-kasteelpuzzel.js). Each puzzle room gives a key; she carries it out to the
-// stair and it opens the gate there (dragged to the lock with a finger, or a tap on the gate). A key is hers while
-// `sleutel-k` is in the purse and its gate `poort-k` is not open yet: kept in the save, so it survives the cut through a door.
+// stair and it opens the one gate there (dragged to the lock with a finger, or a tap on the gate). Any of the three keys fits. A key is hers
+// while `sleutel-k` is in the purse and the gate (`poort-top`) is not open yet: kept in the save, so it survives the cut through a door.
 import { THREE, paper, card, circlePts } from './kit.js';
 
-/** each gate its own key colour, so a child can see which goes where (the gate's lock plate has the same colour) */
+/** each room its own key colour: the sign over its door has it, and so has a dot on the gate's lock */
 export const KEYCOL = { 1: '#f2c65c', 2: '#9ed9cf', 3: '#f4a6c4' };
 
 /** a key cut from card: a ring with a hole, a shaft, two teeth. Lies in its own x/y plane, the ring at the left */
@@ -49,8 +49,10 @@ export function keyCard(col) {
   return g;
 }
 
-/** which key she has in her hands now (1, 2, 3), or 0 */
-export const keyHeld = S => [1, 2, 3].find(k => S.coins.had('sleutel-' + k) && !S.coins.had('poort-' + k)) || 0;
+/** the stair's gate is up: any one of the three keys does it (poort-3: a save from when there were three gates) */
+export const topOpen = S => S.coins.had('poort-top') || S.coins.had('poort-3');
+/** which key she has in her hands now (1, 2, 3), or 0. Once the gate is up a key has nothing left to open */
+export const keyHeld = S => (topOpen(S) ? 0 : [1, 2, 3].find(k => S.coins.had('sleutel-' + k)) || 0);
 
 /** the key in her hands while she is on this set: drawn at her hands, she holds it in front of her */
 export function carriedKey(S, setName) {

@@ -4,9 +4,9 @@
 //   the handles    a wooden post with four arms and a big rose on it. She leans on an arm and walks a quarter round with it,
 //                  and the planter with roses of the same colour turns along, wherever it is; the picture goes over to it.
 //                  A tap: a quarter. A finger that holds an arm: as far as she likes, and it falls into its notch
-//   the way        five quarters at the least: the red one at the fork, the white one in the secret garden, the yellow one by
-//                  the stone unicorn, and the white and the yellow once more. Every arrangement she can make has a way out
-//                  (tests/t-paper-kasteel-doolhof.mjs, ONLY=rules, tries them all)
+//   the way        two quarters: the red one at the fork, and the white one on the peacock's lawn, with its planter beside it and
+//                  the stairs in sight. The yellow one, by the stone unicorn, and the white garden are there to find. Every
+//                  arrangement she can make has a way out (tests/t-paper-kasteel-doolhof.mjs, ONLY=rules, tries them all)
 //   to meet        the peacock's lawn, the gardener asleep in the wheelbarrow, the rose-grown stone unicorn, a rabbit
 //                  with two tiny doors, and white roses that glow at night
 import { THREE, rng, paper, slab, card, circlePts, whiteEdge } from './kit.js';
@@ -29,7 +29,7 @@ export const CELLS = [
 /** the handles: [x, z] of each planter's post */
 export const POSTS = [
   [7.85, -0.42],
-  [-6.1, -4.7],
+  [4.35, -4.75],
   [-1.15, -5.8]
 ];
 // at first she can only come to the gardener; with the way through to the court open, the straight one
@@ -77,7 +77,7 @@ export const rooms = (room, bits) => {
   }
   return got;
 };
-export const HANDLE_ROOM = ['S', 'W', 'C'];
+export const HANDLE_ROOM = ['S', 'N', 'C'];
 export { START };
 
 /* ---------------- drawings ---------------- */
