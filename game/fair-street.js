@@ -37,9 +37,10 @@ const box = (x0, y0, x1, y1) => [
   WINDOW = lit('#ffd98a', '#ffb552', 0.6),
   DEEP = 1.4,
   WIDE = 2.7,
-  // the ground floor, a floor above it
-  SHOP = 1.95,
+  // (a floor above the ground floor)
   FLOOR = 1.45;
+/** how high the ground floor is */
+export const SHOP = 1.95;
 
 /* ---- what each shop sells, for its round sign: [colour, outline, how far in front] ---- */
 const spike = (n, a, b) =>
@@ -845,12 +846,79 @@ export function street(S, fair) {
     }
   };
   for (const [z, y, flags] of [
-    [23.4, 5.6, false],
     [19.4, 5.9, true],
     [15.4, 5.7, false],
     [12.6, 6.0, true]
   ])
     swag([-8.4, y, z], [2.4, y + (flags ? 0.3 : -0.2), z - 0.6], 13, 0.95, flags);
+
+  /* the nearest string is a loose one: the sloth lives on it (fair-keepers.js), it sags where he hangs, and its lamps go on and off */
+  const rope = (() => {
+    const A = [-8.4, 6.3, 23.4],
+      B = [2.4, 6.1, 22.8],
+      N = 13,
+      M = 26,
+      long = Math.hypot(B[0] - A[0], B[2] - A[2]),
+      g = new THREE.Group(),
+      line = [],
+      lamps = [],
+      pale = paper(BLANK),
+      cord = paper(PLUM),
+      out = paper('#cdd2dd');
+    g.userData.live = g.userData.walkIn = true;
+    g.position.set(A[0], 0, A[2]);
+    g.rotation.y = -Math.atan2(B[2] - A[2], B[0] - A[0]);
+    let deep = 0,
+      where = 0.5;
+    /** how high it hangs, `u` of the way along: lower where he hangs */
+    const high = u => A[1] + (B[1] - A[1]) * u - Math.sin(u * Math.PI) * 0.8 - deep * Math.exp(-(((u - where) / 0.16) ** 2)) * Math.min(1, Math.min(u, 1 - u) * 8);
+    for (let i = 0; i < M; i++) line.push(put(g, box(0, -0.014, long / M, 0.014), PLUM, 0, 0, 0, 0.02, null, paper(PLUM)));
+    for (let i = 0; i < N; i++) {
+      const m = put(g, circlePts(0.15, 3 + i, 14), '', 0.02, 0, 0, 0.06, GLOW[i % 4]);
+      lamps.push({ m, on: true, u: (i + 0.5) / N, jig: 0 });
+    }
+    root.add(g);
+    const lay = t => {
+      line.forEach((m, i) => {
+        const y0 = high(i / M),
+          y1 = high((i + 1) / M);
+        m.position.set((long * i) / M, y0, 0);
+        m.rotation.z = Math.atan2(y1 - y0, long / M);
+        m.scale.x = Math.hypot(1, ((y1 - y0) * M) / long);
+      });
+      for (const q of lamps) {
+        q.m.position.set(long * q.u, high(q.u) - 0.16, 0.02);
+        q.m.rotation.z = Math.sin(t * 11 + q.u * 20) * q.jig * 0.5;
+      }
+    };
+    let clock = 0,
+      was = null;
+    return {
+      lamps,
+      long,
+      /** the place `u` of the way along: [x, y, z] in the set's measure */
+      at: u => [A[0] + (B[0] - A[0]) * u, high(u), A[2] + (B[2] - A[2]) * u],
+      sag(u, d) {
+        where = u;
+        deep = d;
+      },
+      step(dt, white) {
+        clock += dt;
+        let moves = false;
+        for (const q of lamps) {
+          q.jig = Math.max(0, q.jig - dt * 0.7);
+          moves ||= q.jig > 0;
+          const mat = white ? pale : q.on ? GLOW[lamps.indexOf(q) % 4] : out;
+          if (q.m.material[0] !== mat) q.m.material = [mat, whiteEdge];
+        }
+        if (was !== white) for (const m of line) m.material = [white ? pale : cord, white ? pale : cord];
+        const now = white + '|' + where.toFixed(3) + '|' + deep.toFixed(3);
+        if (moves || now !== lay.last) lay(clock);
+        lay.last = moves ? null : now;
+        was = white;
+      }
+    };
+  })();
 
   /* ---------------- and all of that once more in blank card ---------------- */
   const bareTwin = g => {
@@ -958,10 +1026,16 @@ export function street(S, fair) {
     });
   /** right through a gate, whichever side she is on: to the alley's far end, or out onto the street */
   const through = (gate, far) => {
-    const [x, , r] = gate,
-      z = gate[1],
-      [a, b] = S.at(side(gate) > 0 ? far : [x + Math.sin(r) * 2.1, z + Math.cos(r) * 2.1]);
-    S.walkThen(a, b, () => {}, 0.5);
+    const [x, z, r] = gate,
+      at = d => [x + Math.sin(r) * d, z + Math.cos(r) * d],
+      a = side(gate);
+    // down the middle of the arch, from before it to behind it: a straight line past the post kept her shuffling against it
+    const way = a > 0 ? [...(a > 1.1 ? [at(0.95)] : []), at(-0.9), far] : [...(a < -1.1 ? [at(-0.95)] : []), at(0.95), at(2.1)];
+    const next = () => {
+      const p = way.shift();
+      if (p) S.walkThen(...S.at(p), next, way.length ? 0.3 : 0.5);
+    };
+    next();
     return true;
   };
   const GATE = { garden: [ARCH.garden, [-12.1, 17], 'bridge'], work: [ARCH.work, [SPOTS.stage[0] + 2.2, SPOTS.stage[1]], 'stage'] };
@@ -1050,10 +1124,7 @@ export function street(S, fair) {
         sfx.rustle(0.6);
         return;
       }
-      // (from the street in; from the alley back out)
-      const inside = side(ARCH.work) < 0,
-        [x, z] = S.at(inside ? [wx - 1.4, wz + 1.4] : [SPOTS.stage[0] + 2.2, SPOTS.stage[1]]);
-      S.walkThen(x, z, () => {}, 0.5);
+      through(...GATE.work);
     },
     'gordijn'
   );
@@ -1064,6 +1135,7 @@ export function street(S, fair) {
   return {
     step(dt) {
       const white = fair.white();
+      rope.step(dt, white);
       floorWhite.visible = white;
       floorGay.visible = !white;
       lights.visible = !white;
@@ -1080,6 +1152,8 @@ export function street(S, fair) {
       }
       spill.visible = part > 0.3;
     },
+    /** the loose string of lights */
+    rope,
     /** windows with somebody behind them, in the dark: [x, y, z] in the set's measure */
     eyes: HOUSES.filter((_, i) => i % 5 === 1 || i % 5 === 2 || i % 5 === 4).map(([x, z], i) => [
       x,

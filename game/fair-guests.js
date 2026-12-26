@@ -16,8 +16,8 @@ import { SPOTS } from './fair.js';
 export const GUESTS = [
   ['kangoeroe', FOLK.kangoeroe, [-7.2, 22.3], [5, 0], 1],
   ['giraf', FOLK.giraf, [1.7, 14.3], [18, 0], -1],
-  ['nijlpaard', FOLK.nijlpaard, [-2.6, 16.3], [6, 0], -1],
-  ['olifant', FOLK.olifant, [-5.5, 15.4], [5, 0], -1],
+  ['nijlpaard', FOLK.nijlpaard, [-1.9, 15.4], [6, 0], -1],
+  ['olifant', FOLK.olifant, [-3.9, 16.7], [5, 0], -1],
   ['stelten', FOLK.stelten, [-0.6, 17.2], [8, 0], -1],
   ['zebra', FOLK.zebra, [0.1, 21.9], [11, 0], -1]
 ];
@@ -76,7 +76,7 @@ export function guestActs(S, fair, guests) {
   const put = (m, x, y, z) => m.position.set(x - ox, y, z - oz);
 
   /* ---------------- popcorn: it flies, lies about for a while, and is gone ---------------- */
-  const corn = card(BITS.popcorn, 26);
+  const corn = card(BITS.popcorn, 44);
   const pop = (x, y, z, n, up) => {
     for (const b of corn) {
       if (!n) break;
@@ -409,6 +409,8 @@ export function guestActs(S, fair, guests) {
   GUESTS.forEach(([name], i) => (guests[i].act = joke(guests[i], JOKES[name])));
 
   return {
+    /** popcorn flies up from (x, y, z) in the world: `n` pieces, this hard */
+    pop,
     step(dt) {
       fall(dt);
       drift(dt);

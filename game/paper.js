@@ -110,6 +110,7 @@ import { ALONE, STEPS, fromOld } from './fair.js';
 import { BITS, WISH } from './potion.js';
 import { wingOutline, drawWing } from './wing.js';
 import { CARDS3 } from './cards3.js';
+import { WHALE, whaleFoot, SPOUT } from './whale.js';
 import { openShop } from './shopui.js';
 import { openMirror } from './mirrorui.js';
 import { tick as sisterTick, attach as sisterAttach } from './sister.js';
@@ -858,7 +859,7 @@ function buildSeaLife(land, x0, x1, z0, z1) {
         return f;
       }),
       whale: (() => {
-        const f = makeFigure('zeewalvis', CARDS3.walvis);
+        const f = makeFigure('zeewalvis', WHALE);
         f.thing = true;
         f.g.scale.setScalar(0.8);
         f.g.visible = false;
@@ -969,12 +970,21 @@ function stepSeaLife(dt) {
       f.x = w.x;
       f.z = w.z;
       f.face = 1;
-      f.floatY = f.y = WATER_Y - f.H * 0.8 * (0.9 - 0.86 * up);
+      f.floatY = f.y = WATER_Y + whaleFoot(up, 0.8);
       w.frame = w.t > 3.8 ? 2 : w.t > 1.0 && w.t < 2.4 ? 1 : 0;
       if (w.t > 1.0 && w.t - dt <= 1.0) {
         const distance = Math.hypot(girl.x - w.x, girl.z - w.z);
         if (set.seaAsk && distance < 10) sfx.splash(0.7 * (1 - distance / 10));
-        confetti(w.x + 0.3, WATER_Y + 1.6, w.z, ['#fbf7ee', '#cfeaf0', '#e8f4f6'], 22, undefined, 3.4, true);
+        confetti(
+          w.x + SPOUT.x * 0.8,
+          WATER_Y + SPOUT.y * 0.8,
+          w.z,
+          ['#fbf7ee', '#cfeaf0', '#e8f4f6'],
+          22,
+          undefined,
+          3.4,
+          true
+        );
       } // the spout
       if (w.t > 5.2) w.t = -10 - Math.random() * 10;
     }
