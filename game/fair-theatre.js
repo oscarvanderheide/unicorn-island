@@ -167,14 +167,29 @@ export function theatre(S, fair) {
      nobody ever stands in it */
   const SEAT = 0.4,
     me = {},
-    bottom = q => {
-      q.poseName = 'sit';
+    // (a hop onto it, and a hop off: how far on, 0 to 1)
+    onLog = new Map(),
+    hop = (q, k) => {
+      onLog.set(q, k);
+      q.lift = SEAT * k + Math.sin(k * Math.PI) * 0.22;
+    },
+    bottom = (q, dt) => {
+      const k = Math.min(1, (onLog.get(q) || 0) + dt / 0.32);
+      hop(q, k);
       q.view = 'back';
-      q.lift = SEAT;
+      if (k > 0.5) q.poseName = 'sit';
     },
     up = q => {
       if (q.poseName === 'sit') q.poseName = null;
-      q.lift = 0;
+    },
+    down = dt => {
+      for (const [q, k] of onLog) {
+        if (q === girl ? mySeat !== null : seated) continue;
+        if (S.playing() || S.riding?.() || k <= 0) {
+          q.lift = 0;
+          onLog.delete(q);
+        } else hop(q, Math.max(0, k - dt / 0.28));
+      }
     };
   let sits = false,
     seated = false,
@@ -186,13 +201,15 @@ export function theatre(S, fair) {
       gz = girl.z - oz,
       want = z && z.out && !z.leave && here() && !S.playing() && !S.flying?.() && gx > (sits ? 6.6 : 7.6) && gz > 34.2;
     if (sits && (!want || !mine(S, me))) {
-      sits = false;
+      seated = false;
       if (mine(S, me)) {
+        // (first off the log, then after her)
         up(z);
+        if (onLog.has(z)) return;
         // (while she runs along anyway, fair-along.js has her again at once)
         home(S, me, -1);
-      }
-      seated = false;
+      } else onLog.delete(z);
+      sits = false;
     }
     if (!want) return;
     if (!sits) {
@@ -200,22 +217,19 @@ export function theatre(S, fair) {
       sits = true;
       seated = false;
     }
-    if (seated) return bottom(z);
+    if (seated) return bottom(z, dt);
     // (on the log the girl is not at)
     const [x, y] = LOGS[mySeat === 1 || (!mySeat && gx > 12.4) ? 0 : 1];
     if (run(z, ...S.at([x + (x > X ? -0.4 : 0.4), y + 0.5]), dt, 3)) {
       seated = true;
-      z.hopV = 1.6;
-      bottom(z);
     }
   };
   const sit = i => () => {
-    if (S.playing() || !open()) return;
+    if (S.playing() || S.riding?.() || !open()) return;
     const [x, z] = LOGS[i];
     // (beside her sister when that is her log)
     S.walkThen(...S.at([x + (x > X ? 0.4 : -0.4), z + 0.5]), () => {
       mySeat = i;
-      girl.hopV = 1.6;
       sfx.hop();
     }, 0.12);
   };
@@ -226,7 +240,8 @@ export function theatre(S, fair) {
     t = 0,
     clock = 0,
     then = false, // it plays at once when the curtain is open
-    lent = false;
+    lent = false,
+    under = 0;
   const count = () => play.scenes.length,
     // (the star only once it is hers)
     after = k => ((k + 1) % count()) + (play.scenes[(k + 1) % count()].name === 'ster' && !fair.past('done') ? 1 : 0),
@@ -358,7 +373,11 @@ export function theatre(S, fair) {
   return {
     step({ dt }) {
       const is = open();
-      house.visible = ground.visible = is;
+      // (from the boat on its rails she would look at its bare back: it goes down with the high trees, fair-doors.js)
+      under += ((fair.parts.ride?.on() ? 1 : 0) - under) * Math.min(1, dt * 5);
+      house.position.y = -7 * under;
+      ground.visible = is;
+      house.visible = is && under < 0.99;
       for (const { w, hx, hz } of stops) {
         w[2] = is ? hx : -9;
         w[3] = is ? hz : -9;
@@ -368,18 +387,20 @@ export function theatre(S, fair) {
       const want = here2 && girl.x - ox > (lent ? 4.7 : 5.2);
       if (want !== lent) {
         lent = want;
-        fair.parts.square?.lend?.(lent);
         fair.parts.lion?.lend(lent);
       }
+      // (every frame: the street ends it by itself when the story goes on)
+      fair.parts.square?.lend?.(lent);
       // (he sleeps behind the scenery until it is his turn)
       if (lent && fair.parts.lion) fair.parts.lion.f.g.visible = false;
       if (mySeat !== null) {
-        if (girl.walking || S.playing() || !is) {
+        if (girl.walking || S.playing() || S.riding?.() || !is) {
           mySeat = null;
           up(girl);
-        } else bottom(girl);
+        } else bottom(girl, dt);
       }
       sister(dt);
+      down(dt);
       if (is && here2) {
         step(dt);
         eat(dt);
@@ -405,7 +426,7 @@ export function theatre(S, fair) {
         ax: X,
         az: 35.2,
         fx: 0.3,
-        fz: 0.3,
+        fz: 0.75,
         lag: 0.7,
         span: 17,
         tall: 9.5,

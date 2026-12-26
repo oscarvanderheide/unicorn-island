@@ -708,8 +708,9 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
         gone = t > 5.5;
       boat.visible = !gone;
       boat.scale.setScalar(0.6);
-      boat.position.set(x, y + 0.3, 0.02);
-      boat.rotation.set(0, 0, lean);
+      // (behind the curtain it swings round, or its bow would come out beside the tower)
+      boat.position.set(Math.min(x, 2.45), y + 0.3, 0.02);
+      boat.rotation.set(0, (Math.PI / 2) * ramp(x, 1.55, 2.3), lean, 'YXZ');
       wheels.forEach(w => {
         w.visible = !gone;
         w.rotation.z = -u * 9;
@@ -736,7 +737,7 @@ export function thePlay(fx = null, prints = () => SAMPLE) {
       const got = ramp(t, 3.75, 4.15),
         cx = x + 0.02,
         cy = y + 0.78;
-      gem.visible = !gone;
+      gem.visible = !gone && x < 2.3;
       gem.position.set(0.3 + (cx - 0.3) * got, 2.52 + Math.sin(t * 2) * 0.05 + (cy - 2.52) * got, 0.3 * got - 0.1);
       gem.scale.setScalar(1 - 0.42 * got);
       gem.rotation.z = Math.sin(t * 1.7) * 0.1;

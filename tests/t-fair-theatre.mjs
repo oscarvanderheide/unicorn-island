@@ -136,6 +136,28 @@ export default async function (t) {
     await shot('walk-doors');
     return;
   }
+  if (AT === 'south') {
+    // the clearing's far side and the back logs; and a tap on a log from the unicorn's back
+    for (const [i, [x, z]] of [[7, 39.8], [12.6, 39.7], [16.4, 36.5]].entries()) {
+      await place(x, z);
+      console.log('     at', await where());
+      await shot(`south-${i}`);
+    }
+    await place(10.8, 39.4, 2500);
+    await tap(7.6, 0.3, 38.1, 3000);
+    ok((await toy()).mine === 2, 'on the back log');
+    await shot('south-log');
+    await tap(11, 0, 37.4, 2500);
+    ok((await toy()).mine === null, 'and off it: she is at ' + (await where()) + ', lift ' + (await js('__p.info()')).lift);
+    await tap(9.4, 0, 39.7, 3000);
+    await shot('south-3');
+    await t.ev('(__p.ride().on || __p.mount(), true)');
+    await t.sleep(1500);
+    await tap(13.9, 0.3, 36.6, 2500);
+    ok((await toy()).mine === null && (await js('__p.ride()')).on, 'riding, a tap on a log is no seat');
+    await shot('south-ride');
+    return;
+  }
   if (AT === 'fly') {
     // from above, and down again on the clearing (STORY='Wings: flying')
     await place(-3, 34, 2500);
