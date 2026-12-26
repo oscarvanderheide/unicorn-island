@@ -832,12 +832,12 @@ export default {
       ), // the beach's companion: it scuttles after her (companion.js)
       schildpad: turtle(
         S,
-        -7.5,
-        4.7,
+        2.3,
+        3.9,
         [
-          [-7.5, 4.7],
-          [-6.3, 3.9],
-          [-10.2, 5.8]
+          [2.3, 3.9],
+          [4.6, 4.2],
+          [6.4, 4.3]
         ],
         q => [live.krab, live.zeehond].some(o => o.f.with === q) || S.girl.with === q
       ),
@@ -916,7 +916,7 @@ export default {
       !laid.some(o => inPoly(o, x, z)) &&
       !pool.has(x, z);
     // (between the red parasol's camp and the sandcastle, well clear of the diving jetty's foot)
-    const treasureSpot = [-8.45, 3.0];
+    const treasureSpot = [-8.1, 3.0];
     // the sand she digs in: a hole, a heap, and she walks down into the one and over the other
     const sand = sandField(S, {
       y: H_SAND,
@@ -1499,7 +1499,7 @@ export default {
         pier: [19.4, -5.7],
         dune: [-9, -4.6],
         crab: [4.6, 3.6],
-        turtle: [-7.3, 5.2],
+        turtle: [2.5, 4.4],
         club: [0, -3.85],
         captain: [5.8, -2.2],
         spade: [-1.2, 4.4],

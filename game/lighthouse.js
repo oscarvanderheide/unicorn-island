@@ -906,7 +906,6 @@ export function lighthouse(S, x, y, z) {
           near = Math.abs(far - Math.hypot(s.x - wx, s.z - wz)) < 20,
           on = near && off < 0.075,
           k0 = held;
-        s.wink(1e9);
         if (!freshly) s.shine(0.5);
         else {
           held = on ? Math.min(1, held + dt / UP) : Math.max(0, held - dt / SINK);
@@ -947,7 +946,6 @@ export function lighthouse(S, x, y, z) {
       phi += wrap(a - phi) * Math.min(1, dt * 4);
       far += (Math.hypot(s.x - wx, s.z - wz) - far) * Math.min(1, dt * 4);
       s.shine(0.6);
-      s.wink(1e9);
       // (nudged by her baby, she turns to it)
       const nudged = withUni() && t > 2.4 && t < 3.6;
       girl.view = nudged ? 'side' : 'back';
