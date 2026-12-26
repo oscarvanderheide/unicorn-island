@@ -44,6 +44,9 @@ export default async function (t) {
   await t.sleep(3500);
   await t.ev(`__p.placeAt(${O[0] - 4.3}, ${O[1] + 34.4})`);
   await t.sleep(3500);
+  // (the first time by the doors the picture shows them for a moment: a tap meanwhile is not for him)
+  await until(async () => !(await js('__p.info()')).film, 15);
+  await t.sleep(600);
   await shot('0-asleep');
   for (const [act, moments] of [
     ['wake', [1.2]],
