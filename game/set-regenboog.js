@@ -354,22 +354,6 @@ export default {
           range: 5
         },
         {
-          name: 'werkplaats',
-          zone: [3.75, -2, 26, 27.5],
-          pad: 0,
-          ax: SPOTS.sheet[0],
-          az: SPOTS.sheet[1],
-          fx: 0.4,
-          fz: 0.3,
-          lag: 0.8,
-          span: 11,
-          tall: 9,
-          rise: 0.6,
-          riseTall: 0.7,
-          dof: 0.3,
-          range: 4
-        },
-        {
           // on the jetty: the boat at its end in the picture, and the sea it goes to
           name: 'steiger',
           zone: [-36.4, 18.9, -32.2, 21.1],

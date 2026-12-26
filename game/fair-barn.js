@@ -9,7 +9,7 @@
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
 import { E, C, S as SM, U, P, piece, ink } from './cut.js';
 import { standCard } from './cardfield.js';
-import { LINES, SPOTS } from './fair.js';
+import { ARCH, LINES, SPOTS } from './fair.js';
 
 const WALLS = ['#3f6f74', '#457a7e'],
   BEAM = '#8a5a3c',
@@ -199,7 +199,7 @@ const reel = {
   }
 };
 
-export function barn(S) {
+export function barn(S, fair) {
   const { sfx, root } = S,
     { x0, x1, z: ZB, west, east } = LINES.barn,
     [X, Z] = SPOTS.bench,
@@ -231,7 +231,6 @@ export function barn(S) {
       floor.add(slab(blob(x, z, q, q * 0.8, i + 4, 18, 0.16), SPOT, 0.008, col, col));
     }
   }
-  root.add(floor);
 
   /* ---------------- the walls: upright boards between brown posts, no roof ---------------- */
   const walls = new THREE.Group();
@@ -302,6 +301,7 @@ export function barn(S) {
     LOW = 0.16;
   for (let k = 0; k <= 3; k++) walls.add(slab(box(RX - 0.06, ZB + 0.08, RX + CELL * 4 + 0.06, ZB + 0.76), LOW + k * ROW, 0.07, paper(BEAM), whiteEdge));
   for (const i of [0, 2, 4]) put(walls, box(-0.05, 0, 0.05, LOW + 3 * ROW), BEAM, RX + i * CELL, 0, ZB + 0.72, 0.07);
+  let last = -1; // (the one she tapped)
   const rolls = [],
     COLS = [CREAM, '#e8798f', '#86bfe2', '#f0c04e', '#7fcabb', '#b79be3'];
   for (let k = 0; k < 3; k++)
@@ -324,6 +324,7 @@ export function barn(S) {
         g,
         () => {
           q.t = 0;
+          last = k * 4 + i;
           sfx.rustle(0.6);
           sfx.note([392, 440, 523, 587][i] * [1, 1.5, 2][k]);
         },
@@ -349,9 +350,18 @@ export function barn(S) {
     }
     walls.add(q);
   }
-  walls.userData.live = true;
-  root.add(walls);
-  S.glue(walls);
+  // from the street, as long as the fair is white, the barn is blank card as well: green walls and a red roll over those roofs would give it away. Its colours
+  // are there once she is through the arch
+  floor.userData.walkIn = true;
+  const shown = [];
+  for (const g of [floor, walls]) {
+    const b = fair.twin(g);
+    root.add(g, b);
+    S.glue(g);
+    S.glue(b);
+    shown.push([g, b]);
+  }
+  const gay = []; // what only shows in colour
 
   /* ---------------- the lamp over the sheet, and its light on the floor: brighter as it gets dark ---------------- */
   const lamp = new THREE.Group();
@@ -386,6 +396,7 @@ export function barn(S) {
   pool.renderOrder = 3;
   lamp.add(pool);
   root.add(lamp);
+  gay.push(lamp, ...pots.map(q => q.g), ...rolls.map(q => q.g));
 
   // nobody goes round behind the walls: the strip between them and the rails
   S.wall((x0 + 27) / 2, ZB - 3, (27 - x0) / 2 + 0.3, 3);
@@ -417,10 +428,20 @@ export function barn(S) {
       },
       'prutspakje' + i
     );
+    gay.push(g);
     return q;
   });
+  const blank = () => fair.white() && S.where() === 'regenboog' && S.girl.x - ox < ARCH.work[0] + 0.3;
   return {
+    /** seen from the white street: blank */
+    blank,
     step(dt, time) {
+      const b = blank();
+      for (const [g, w] of shown) {
+        g.visible = !b;
+        w.visible = b;
+      }
+      for (const g of gay) g.visible = !b;
       pool.material.opacity = 0.1 + 0.22 * S.eve();
       for (const q of pots) {
         q.hop = Math.max(0, q.hop - dt * 2.6);
@@ -454,6 +475,6 @@ export function barn(S) {
         q.g.position.y = BENCH + Math.sin(q.hop * Math.PI) * 0.22;
       }
     },
-    state: () => ({ open: list.filter(q => q.left > 0).length, tongues: rolls.filter(q => q.t < 2.6).length })
+    state: () => ({ open: list.filter(q => q.left > 0).length, tongues: rolls.filter(q => q.t < 2.6).length, last })
   };
 }

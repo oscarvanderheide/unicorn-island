@@ -8,7 +8,7 @@ const NAMES = {
     paper: 'The fair: the paper is a roll, too big',
     small: 'The fair: the roll is small, to the fairy'
   },
-  STAND = { asked: [-4.6, 20.6], paper: [12, 18.6], small: [12, 18.6] },
+  STAND = { asked: [-4.6, 21.5], paper: [12, 18.6], small: [12, 18.6] },
   W = 750,
   H = 313;
 export default async function (t) {
@@ -71,9 +71,13 @@ export default async function (t) {
   const g = (await js('__p.info()')).girl;
   O = [g[0] - STAND[from][0], g[1] - STAND[from][1]];
   if (process.env.BENCH) {
-    await walk([[-1, 20.8], [5.4, 17.2]]);
+    const go = (x, z) => t.ev(`__p.walkTo(${O[0] + x}, ${O[1] + z})`);
+    await go(5.4, 17);
+    await until(async () => (await me())[0] > 5, 12);
+    await t.sleep(900);
     await shot('steeg');
-    await walk([[8.4, 17]]);
+    await go(8.4, 17);
+    await until(async () => (await me())[0] > 8, 6);
     await t.sleep(2600);
     await shot('barn-west');
     await walk([[13, 18.4]]);
@@ -89,9 +93,8 @@ export default async function (t) {
       for (let i = 0; i < 4; i++) {
         const s = await screen(18.75 + 0.8 * (i + 0.5), 0.52 + k * 0.86, 9.4);
         const over = await js(`(e => e && e.tagName !== 'CANVAS' ? e.id || e.className : '')(document.elementFromPoint(${s[0]}, ${s[1]}))`);
-        const was = (await js(`__p.toy('prutspakjes')`)).tongues;
         if (!over && s[1] > 0 && s[0] < W) await t.click(s[0], s[1]);
-        console.log('     roll', k, i, s.map(Math.round).join(','), over || ((await js(`__p.toy('prutspakjes')`)).tongues > was ? 'answers' : 'NO ANSWER'));
+        console.log('     roll', k, i, s.map(Math.round).join(','), over || ((await js(`__p.toy('prutspakjes')`)).last === k * 4 + i ? 'answers' : 'NO ANSWER'));
       }
     await t.sleep(250);
     await shot('barn-open');
@@ -102,13 +105,13 @@ export default async function (t) {
     return console.log(bad ? `${bad} FAILED` : 'all well');
   }
   if (from === 'asked') {
-    await walk([
-      [-1, 20.8],
-      [5.4, 17.2],
-      [6.2, 17]
-    ]);
+    // (through the arch as a tap on the gate does it: the street has tests of its own)
+    const go = (x, z) => t.ev(`__p.walkTo(${O[0] + x}, ${O[1] + z})`);
+    await go(5.4, 17);
+    await until(async () => (await me())[0] > 5, 12);
+    await t.sleep(900);
     await shot('0-door');
-    await touch(8.4, 0, 17);
+    await go(8.4, 17);
     await until(async () => (await me())[0] > 8, 4, 60);
     await t.sleep(500);
     await shot('0-topple');
@@ -130,6 +133,7 @@ export default async function (t) {
       });
       await touch(h[0], 0.25, h[1]);
       await until(async () => (await toy()).riding, 2, 50);
+      if (!(await toy()).riding) console.log('     not yet:', h, await me(), (await js('__p.info()')).playing, await screen(h[0], 0.25, h[1]));
     }
     ok((await toy()).riding, 'on the pogo stick');
     await t.sleep(700);

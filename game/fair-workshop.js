@@ -180,7 +180,7 @@ export function workshop(S, fair) {
     stage = () => (after() ? again : fair.at()),
     beyond = step => (after() ? LOOP.indexOf(again) >= LOOP.indexOf(step) : fair.past(step)),
     onTo = step => (after() ? (again = step) : fair.go(step));
-  const hut = barn(S);
+  const hut = barn(S, fair);
 
   /* ---------------- the paint ---------------- */
   const FROM = 11.7,
@@ -1342,7 +1342,7 @@ export function workshop(S, fair) {
       roll.visible = held || at === 'paper' || (at === 'asked' && curl > 0.02);
 
       hut.step(dt, time);
-      snap.step(dt, time, at === 'asked' && inShop && enough() && !snap.cut() && !film, !beyond('paper'));
+      snap.step(dt, time, at === 'asked' && inShop && enough() && !snap.cut() && !film, !beyond('paper'), hut.blank());
       stepSparks(dt, time);
 
       /* the horse */

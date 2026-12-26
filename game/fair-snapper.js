@@ -330,10 +330,11 @@ export function snapper(S, { x0, x1, z0, free }) {
       chain = null;
     },
     state: () => ({ cut, jumps, open: +open.toFixed(3), calling: called, nose: nose().map(v => +v.toFixed(2)).concat(Z) }),
-    /** calling: the sheet is ready for it. lying: the sheet is there */
-    step(dt, time, calling, lying) {
-      whole.visible = lying && !cut;
-      end.visible = !whole.visible;
+    /** calling: the sheet is ready for it. lying: the sheet is there. unseen: not from the white street */
+    step(dt, time, calling, lying, unseen) {
+      it.visible = spin.visible = !unseen;
+      whole.visible = !unseen && lying && !cut;
+      end.visible = !unseen && !(lying && !cut);
       const riding = S.playing() && girl.lift > 0.3 && Math.abs(girl.z - oz - Z) < 0.2;
       called = calling;
       if (!S.playing()) {
