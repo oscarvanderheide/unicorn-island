@@ -67,6 +67,8 @@ How much of this you run is in the skill `testing`; the rest you think through.
 
 - Tap it ten times like a four-year-old. Is the tenth still nice?
 - Do it in the wrong order, half, with both hands full, and walk off in the middle.
+- Is it short because nobody waits, and not because everybody hurries? She walks at 2.3 and runs at about 3; a leap of height h takes about √(8h / 9) seconds; a
+  landing and a laugh want most of a second. Judge it at normal speed (`SPEED=1`).
 - Can you see what happened at 750 × 313 in the area's ordinary picture? The camera does not come closer for a toy. Make it bigger or
   clearer, as big as such a thing would really be beside the girls.
 - Would the place still be fun if the story never came here?

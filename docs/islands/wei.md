@@ -76,7 +76,7 @@ Bubble = what is in the thought bubble.
   after her, half a beat later. The bars run into the picture on a slant, because a card can only turn in its own plane. Poses: `rek...` in `kids.js`.
   Test, picture by picture: `tests/t-wei-bars.mjs`.
 - **The bales to jump over** (`strawjump.js`) at the front of the play lawn: bales of straw, and behind them a heap of the farm's loose hay, the same as the cow's.
-  One tap is one go, over in a few seconds: she runs and jumps, her sister right behind her, and both trot back. Then the pile has changed by itself, so it shows
+  One tap is one go, four seconds for a hop and seven for the stair, at a calm pace (she runs a little faster than she walks, and a leap lasts as long as a real one): she runs and jumps, her sister right behind her, and both trot back. Then the pile has changed by itself, so it shows
   what comes next: one bale, a hop; two, a leapfrog; three, too high: she lands on her tummy on top, legs kicking, and her sister gives a push, so that the pile topples into the hay with
   her; a stair of bales, and off its top with a somersault, head first into the hay, only their feet sticking out. Then one bale again. A tap during a go: once more after it. A tap
   anywhere else, or the stick: she goes there. The bales not in the pile stand beside it. Never tapping for speed, never waiting for a turn. The heap comes back

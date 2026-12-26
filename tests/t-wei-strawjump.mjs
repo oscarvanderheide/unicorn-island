@@ -1,6 +1,6 @@
 // Jumping bales of straw (strawjump.js), with nothing but a finger: every pile picture by picture (tmp-shots/straw-<who>-<pile>.jpg),
 // how long each go takes, and whether a girl's card ever goes to and fro from one frame to the next (a flicker no strip of pictures shows).
-//   ONLY=round|taps|again (default all three) WHO=anna|fenna PILES=0,1,2,3 (which are filmed) node cdp.mjs tests/t-wei-strawjump.mjs
+//   ONLY=round|taps|again (default all three) WHO=anna|fenna PILES=0,1,2,3 (which are filmed) CLIP=1 (the round as a film) node cdp.mjs tests/t-wei-strawjump.mjs
 import { film } from './film.mjs';
 export default async function (t) {
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m),
@@ -27,7 +27,11 @@ export default async function (t) {
   // every frame: where the middle of each girl's card is drawn
   await t.ev(`{
     window.__cards = [];
+    window.__gap = 0;
+    let last = performance.now();
     const look = () => {
+      __gap = Math.max(__gap, performance.now() - last);
+      last = performance.now();
       const s = ${V};
       __cards.push(['she', s.mode, ...s.cards[0]], ['her', s.sister.mode, ...s.cards[1]]);
       requestAnimationFrame(look);
@@ -47,7 +51,8 @@ export default async function (t) {
             v = c[k] - b[k];
           if (u * v >= 0 || Math.min(Math.abs(u), Math.abs(v)) < 0.02) continue;
           const name = [n, b[1], b[2]].join(' ');
-          if (i - last < 9) bad[name] = (bad[name] || 0) + 1;
+          if (i - last < 9 && (bad[name] = (bad[name] || 0) + 1) === 2)
+            console.log(`  ${name}, ${'xy'[k - 3]}: ` + q.slice(Math.max(0, i - 12), i + 5).map(c => `${c[1]}/${c[2]} ${c[k].toFixed(3)} (feet ${c[5].toFixed(3)})`).join(', '));
           last = i;
         }
     }
@@ -58,6 +63,19 @@ export default async function (t) {
   const strip = async n =>
     film(t, { every: +process.env.EVERY || 0.12, n: 40, crop: [175, 40, 400, 230], cols: 8, scale: +process.env.SCALE || 0.6, info: `(b => b.mode + ' ' + b.t + '|' + b.sister.mode)(${V})` });
   if (only.includes('round')) {
+    // CLIP=1: the whole round as it is seen, at normal speed (tests/tmp/straw.webm). How calm it is shows only there, not in a strip
+    if (process.env.CLIP)
+      await t.ev(`{
+        const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0],
+          m = new MediaRecorder(c.captureStream(30), { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 4e6 }), bits = [];
+        m.ondataavailable = e => bits.push(e.data);
+        window.__clip = () => new Promise(done => {
+          m.onstop = () => { const f = new FileReader(); f.onload = () => done(f.result.split(',')[1]); f.readAsDataURL(new Blob(bits)); };
+          m.stop();
+        });
+        m.start();
+      }`);
+    const [w0, c0] = await t.ev('[performance.now() / 1000, __p.clock()]');
     await t.ev(`__p.tap('strosprong')`);
     for (const n of [0, 1, 2, 3]) {
       ok((await st()).stage === n, 'pile ' + n);
@@ -71,6 +89,13 @@ export default async function (t) {
       console.log(`go ${n}: ${s.last} s until she stands at the start again; hay in its heap ${s.heap}; sister ${JSON.stringify(s.sister)}`);
     }
     ok(await until(`!${V}.mode`, 8), 'left alone she is free');
+    const [w1, c1] = await t.ev('[performance.now() / 1000, __p.clock()]');
+    console.log(`the game's clock ran ${(c1 - c0).toFixed(1)} s in ${(w1 - w0).toFixed(1)} s, longest time without a picture ${Math.round(await t.ev('__gap'))} ms`);
+    if (process.env.CLIP) {
+      const fs = await import('node:fs');
+      fs.mkdirSync('tests/tmp', { recursive: true });
+      fs.writeFileSync('tests/tmp/straw.webm', Buffer.from(await t.ev('__clip()'), 'base64'));
+    }
     const [frames, bad] = await flicker();
     ok(frames > 100 && !Object.keys(bad).length, `no card goes to and fro (${frames} looked at) ${JSON.stringify(bad)}`);
   }
