@@ -112,6 +112,14 @@ export default async function (t) {
     await rest.save('tmp-shots/ride-hill.jpg');
     console.log((await js(`__p.toy('kermis')`)).step === 'done' ? 'ok   at the jetty' : 'FAIL not at the jetty', JSON.stringify(await toy()));
     await t.shot('tmp-shots/ride-hill-1.png');
+    // (the other islands were out of the picture up there: are they all back, with everybody on them?)
+    if (process.env.BACK) {
+      const [cx, cz] = process.env.BACK.split(',').map(Number);
+      await t.sleep(2500);
+      await t.ev(`__p.placeAt(${cx}, ${cz})`);
+      await t.sleep(5000);
+      await t.shot('tmp-shots/ride-back.png');
+    }
   } else {
     await reel.save(`tmp-shots/ride-${only}.jpg`);
     if (only === 'cart') console.log((await until(async () => !(await toy()).ph, 15)) ? 'ok   home' : 'FAIL not home', JSON.stringify((await js('__p.info()')).girl));

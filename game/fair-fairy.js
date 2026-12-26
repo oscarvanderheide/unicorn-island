@@ -5,7 +5,8 @@
 //   small    she waits on the workshop's side of that door, both arms out. She takes the roll and hugs it (fair.parts.rollTaken),
 //            pushes the girl to the middle, two waves of the wand, black, eyes, a giggle, and the surprise (who turns round, and
 //            when: fair-square.js)
-//   party    two fat parcels in the girl's own paper, her unicorn and her sister in them, seen from close by. Any tap tears at
+//   party    her sister and her unicorn, each wrapped up tight in the girl's own paper: you see who it is, and nothing of them
+//            sticks out (tests/t-fair-wrap.mjs measures that). Seen from close by. Any tap tears at
 //            the nearest one, and whoever is in it goes on by itself. Then the three of them in each other's arms, and one
 //            thought: the star
 //   ribbon   her finger to her lips
@@ -403,157 +404,150 @@ export const PARCEL = {
 };
 
 /* ---------------- the two parcels ---------------- */
-const METRE = 150; // how many points of their drawings go in a step
-/** a fat round parcel of her own paper (`list`: the prints), gathered at the top under a big purple bow, with somebody in it.
- *  `who(g)`: how they are drawn, their foot at (0, 0), as large as they are outside it; `out(g)`: what sticks out behind the
- *  gather. Frames: whole; a hole torn in it, a face looks out; torn off to the middle */
-const sack = ({ w, h, rx, ry, neck, hole, half }, who, out, list) => ({
-  w,
-  h,
-  size: h / METRE,
+/** somebody wrapped up tight in the girl's own paper (`list`: the prints), limb by limb, as only a fairy wraps: you see at once who it is, and
+ *  nothing of them sticks out. All in the measure of their own drawing, `F`; `who(g)` draws them.
+ *    parts   the paper, back to front, each a little larger than what is in it: [shape, its creases]
+ *    band    the ribbon round the middle, over the part it is on: [part, shape]; bow: where it is tied, and how large
+ *    ties    small bows, round a ponytail or a tail
+ *    hole    where a face looks out after the first tear; rim: the ragged edge after the second, from the left to the right */
+const PAD = 26;
+const bundle = (F, who, { parts, band, bow, ties, hole, rim }, list) => ({
+  w: F.w + 2 * PAD,
+  h: F.h + PAD + 6,
+  size: (F.size * (F.h + PAD + 6)) / F.h,
   frames: 3,
   still: true,
   thing: true,
   draw(g, f) {
-    const X = w / 2,
-      foot = h - 22,
-      cy = foot - ry,
-      inside = () => {
-        g.save();
-        g.translate(X, h - 8);
-        who(g);
-        g.restore();
-      },
-      body = SM([
-        [X - rx * 0.72, foot],
-        [X - rx, cy + ry * 0.42],
-        [X - rx * 0.93, cy - ry * 0.38],
-        [X - rx * 0.52, neck + 22],
-        [X - 20, neck],
-        [X + 20, neck],
-        [X + rx * 0.52, neck + 22],
-        [X + rx * 0.93, cy - ry * 0.38],
-        [X + rx, cy + ry * 0.42],
-        [X + rx * 0.72, foot]
-      ]),
-      paperOn = shape => {
-        piece(g, '#FBF8F0', shape);
+    const paper = () =>
+      parts.forEach(([shape, creases], i) => {
+        piece(g, '#FBF8F0', shape, 0.8);
         if (!g.colour) return;
         g.save();
         g.beginPath();
         shape(g);
         g.clip();
-        // (large: from the other side of the square they are still her prints)
-        drawPrints(g, list, 0, 0, w, h, w * 0.92);
-        // round it is: darker towards the sides and the foot, and creases that come together under the bow
-        for (const s of [-1, 1]) ink(g, 'rgba(150,140,175,.2)', E(X + s * rx * 1.06, cy + ry * 0.2, rx * 0.24, ry * 1.1, -s * 0.12));
-        ink(g, 'rgba(150,140,175,.2)', E(X, foot + 6, rx * 0.95, 20));
-        if (!f)
-          for (const [a, len] of [[-1.05, 74], [-0.5, 92], [0.08, 78], [0.55, 96], [1.1, 70]])
-            line(g, 'rgba(140,130,165,.45)', 3, [
-              [X + a * 14, neck + 8],
-              [X + a * 30, neck + len * 0.5],
-              [X + a * 62, neck + len]
-            ]);
+        // (large: from the other side of the square they are still her prints. Every part was wrapped apart, so they do not run on)
+        drawPrints(g, list, -60 - i * 47, -70 - i * 31, F.w + 460, F.h + 420, (PRINTS * F.h) / F.size);
+        for (const [a, b] of creases) {
+          line(g, 'rgba(140,130,165,.42)', 2.6, [a, b]);
+          line(g, 'rgba(255,255,255,.7)', 1.6, [[a[0] + 2, a[1] + 1.4], [b[0] + 2, b[1] + 1.4]]);
+        }
+        if (band && band[0] === i && !f) {
+          piece(g, VIOLET, band[1], 0.4);
+        }
         g.restore();
-      };
-    // (whoever is in it stands on feet of their own: those stick out below)
-    inside();
+      });
+    g.save();
+    g.translate(PAD, PAD);
     if (f < 2) {
-      out(g, X, neck);
-      // the paper above the bow, a stiff ruffle
-      const ruffle = P([
-        [X - 16, neck + 4],
-        [X - 62, neck - 40],
-        [X - 40, neck - 38],
-        [X - 34, neck - 62],
-        [X - 12, neck - 46],
-        [X + 4, neck - 68],
-        [X + 18, neck - 46],
-        [X + 40, neck - 60],
-        [X + 42, neck - 38],
-        [X + 64, neck - 38],
-        [X + 16, neck + 4]
-      ]);
-      paperOn(ruffle);
-      paperOn(body);
+      paper();
       if (f) {
         const [hx, hy, hr] = hole,
           rag = P(
             Array.from({ length: 18 }, (_, i) => {
               const a = (i / 18) * Math.PI * 2,
-                r = hr * (i % 2 ? 1.16 : 0.92);
-              return [X + hx + Math.cos(a) * r, hy + Math.sin(a) * r];
+                r = hr * (i % 2 ? 1.1 : 0.9);
+              return [hx + Math.cos(a) * r, hy + Math.sin(a) * r];
             })
           );
         ink(g, '#6b5a7a', rag);
-        g.save();
-        g.beginPath();
-        rag(g);
-        g.clip();
-        inside();
-        g.restore();
+        if (g.colour) {
+          g.save();
+          g.beginPath();
+          rag(g);
+          g.clip();
+          who(g);
+          g.restore();
+        }
         // (the paper curls back from the hole)
-        for (const [a, l] of [[-2.5, 30], [-0.9, 34], [0.5, 28], [2.2, 30]]) {
+        for (const [a, l] of [[-2.5, 20], [-0.9, 23], [0.5, 19], [2.2, 20]]) {
           const c = Math.cos(a),
-            s = Math.sin(a),
-            px = X + hx + c * hr * 1.02,
-            py = hy + s * hr * 1.02;
-          piece(g, '#ECE6F2', P([[px - s * 13, py + c * 13], [px + c * l, py + s * l], [px + s * 13, py - c * 13]]), 0.6);
+            q = Math.sin(a),
+            px = hx + c * hr * 0.98,
+            py = hy + q * hr * 0.98;
+          piece(g, '#ECE6F2', P([[px - q * 9, py + c * 9], [px + c * l, py + q * l], [px + q * 9, py - c * 9]]), 0.6);
         }
       }
-      // the bow, big enough to be seen from everywhere
+      for (const [bx, by, k] of [...ties, bow]) {
       for (const s of [-1, 1]) {
-        piece(g, VIOLET, SM([[X, neck + 2], [X + s * 16, neck + 30], [X + s * 34, neck + 62], [X + s * 50, neck + 52], [X + s * 30, neck + 20]]), 0.7);
-        piece(g, VIOLET, E(X + s * 41, neck - 6, 42, 25, -s * 0.38), 0.9);
-        ink(g, '#6E46B4', E(X + s * 42, neck - 5, 22, 10, -s * 0.38));
+        piece(g, VIOLET, SM([[bx, by + 1], [bx + s * 12 * k, by + 18 * k], [bx + s * 22 * k, by + 42 * k], [bx + s * 34 * k, by + 34 * k], [bx + s * 21 * k, by + 12 * k]]), 0.7);
+        piece(g, VIOLET, E(bx + s * 27 * k, by - 4 * k, 27 * k, 16 * k, -s * 0.38), 0.9);
+        ink(g, '#6E46B4', E(bx + s * 28 * k, by - 3 * k, 14 * k, 6.5 * k, -s * 0.38));
       }
-      piece(g, '#A07BE0', E(X, neck, 17, 16), 0.8);
+      piece(g, '#A07BE0', E(bx, by, 11 * k, 10 * k), 0.8);
+      }
     } else {
-      const n = 11,
-        rim = Array.from({ length: n + 1 }, (_, i) => [X - rx * 1.02 + (2.04 * rx * i) / n, half + (i % 2 ? 12 : -9)]);
-      paperOn(P([...rim, [X + rx, cy + ry * 0.42], [X + rx * 0.72, foot], [X - rx * 0.72, foot], [X - rx, cy + ry * 0.42]]));
-      for (const [i, s] of [[1, -1], [n - 1, 1]])
-        piece(g, '#ECE6F2', P([[rim[i][0] - 16, half + 6], [rim[i][0] + s * 26, half + 44], [rim[i][0] + 20, half + 4]]), 0.7);
+      who(g);
+      // (torn off down to `rim`: what is under it is still in its paper)
+      const [[x0, y0], [x1, y1]] = rim,
+        n = 10,
+        edge = Array.from({ length: n + 1 }, (_, i) => [x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n + (i % 2 ? 9 : -6)]);
+      g.save();
+      g.beginPath();
+      P([...edge, [x1, F.h + 6], [x0, F.h + 6]])(g);
+      g.clip();
+      paper();
+      g.restore();
     }
+    g.restore();
   }
 });
-export const unicornParcel = list => {
-  const k = (FIGS.baby.size * METRE) / FIGS.baby.h;
-  return sack(
-    { w: 330, h: 300, rx: 132, ry: 88, neck: 92, hole: [44, 200, 52], half: 232 },
-    g => {
-      g.scale(k, k);
-      g.translate(-FIGS.baby.w / 2, -FIGS.baby.h);
-      FIGS.baby.draw(g, 0);
-    },
-    (g, X, neck) => {
-      // her tail out of one side, her horn through the top
-      for (const [i, c] of ['#F2A7C3', '#B79BE3', '#8FD0C2'].entries())
-        piece(g, c, C(X - 104, 210 + i * 9, X - 150 + i * 5, 226 + i * 17, 11 - i), 0.5);
-      piece(g, '#F2CA62', P([[X + 58, neck + 40], [X + 104, neck - 40], [X + 88, neck + 54]]), 0.8);
-      for (const u of [0.3, 0.55]) line(g, '#D49A35', 3, [[X + 60 + u * 40, neck + 34 - u * 60], [X + 90 + u * 8, neck + 42 - u * 62]]);
-      piece(g, '#FBF6F0', E(X + 34, neck + 26, 12, 24, 0.3), 0.6);
+const PRINTS = 1.4; // how many steps wide her sheet is laid out over them
+export const unicornParcel = list =>
+  bundle(
+    FIGS.baby,
+    g => FIGS.baby.draw(g, 0),
+    {
+      parts: [
+        // the far legs, the tail in a twist of its own
+        [U(C(84, 150, 88, 178, 15), E(89, 184, 18, 11), C(140, 148, 144, 178, 15), E(146, 184, 18, 11)), []],
+        [SM([[66, 104], [46, 92], [24, 102], [8, 126], [8, 146], [24, 164], [46, 168], [64, 152]]), [[[58, 118], [26, 122]], [[56, 132], [22, 140]], [[56, 144], [32, 156]]]],
+        [E(98, 135, 66, 46), [[[48, 116], [62, 132]], [[44, 140], [62, 142]], [[112, 98], [106, 116]]]],
+        [U(C(70, 150, 67, 180, 18), E(68, 187, 20, 11)), [[[60, 164], [78, 160]], [[58, 176], [70, 178]]]],
+        [U(C(125, 152, 127, 180, 18), E(129, 187, 20, 11)), [[[117, 164], [135, 160]], [[118, 178], [130, 176]]]],
+        // ear and horn, each in its own cone; then the head over their ends, the nose clear to be seen
+        [SM([[124, 66], [130, 34], [142, 16], [154, 34], [162, 62]]), [[[142, 28], [140, 52]]]],
+        [P([[152, 62], [177, 2], [185, 2], [194, 64]]), [[[172, 20], [186, 14]], [[166, 34], [188, 27]], [[161, 47], [190, 40]]]],
+        [SM([[150, 46], [178, 44], [199, 60], [207, 82], [221, 100], [221, 120], [206, 134], [178, 139], [146, 137], [120, 126], [106, 106], [107, 76], [124, 54]]), [[[202, 84], [186, 96]], [[186, 96], [188, 112]], [[114, 96], [134, 104]], [[126, 120], [142, 108]], [[134, 58], [142, 74]]]]
+      ],
+      band: [2, P([[76, 80], [92, 80], [92, 190], [76, 190]])],
+      bow: [84, 94, 0.86],
+      ties: [],
+      hole: [176, 92, 33],
+      rim: [[0, 118], [170, 158]]
     },
     list
   );
-};
 export const sisterParcel = (who, wear, list) => {
   const F = FIGS[who],
-    k = (F.size * METRE) / F.h,
-    hair = who === 'anna' ? '#F0C132' : '#7B4A34',
-    tall = F.size * METRE;
-  return sack(
-    { w: 330, h: tall + 116, rx: 122, ry: tall * 0.46, neck: 92, hole: [4, 118 + tall * 0.3, 56], half: 108 + tall * 0.68 },
-    g => {
-      g.scale(k, k);
-      g.translate(-F.w / 2, -F.h);
-      drawKid(g, who, { view: 'front', pose: 'stand', f: 0, wear });
-    },
-    (g, X, neck) => {
-      // her ponytail, out between the paper and the bow
-      piece(g, hair, SM([[X + 44, neck + 34], [X + 84, neck - 8], [X + 122, neck + 8], [X + 134, neck + 58], [X + 116, neck + 100], [X + 104, neck + 54], [X + 82, neck + 40], [X + 62, neck + 58]]), 0.8);
-      piece(g, '#EF6F8E', E(X + 74, neck + 22, 11, 15, 0.7), 0.6);
+    // (Anna is a head shorter than Fenna: her head is as large, the rest is less long)
+    d = who === 'anna' ? 3 : 0,
+    hem = who === 'anna' ? 214 : 236,
+    foot = F.h - 11,
+    tail = who === 'anna' ? 122 : 142,
+    hand = who === 'anna' ? 186 : 198,
+    legs = [88, 112].map(x => U(C(x, hem - 6, x, foot - 6, 14), E(x + (x < 100 ? -2 : 2), foot - 1, 19, 12)));
+  return bundle(
+    F,
+    g => drawKid(g, who, { view: 'front', pose: 'stand', f: 0, wear }),
+    {
+      parts: [
+        [legs[0], [[[80, hem + 12], [94, hem + 9]]]],
+        [legs[1], [[[106, hem + 9], [120, hem + 12]]]],
+        // her ponytail, in a twist of its own
+        [SM([[82, 46], [54, 38], [26, 50], [12, 82], [11, tail - 24], [0, tail + 1], [24, tail + 6], [48, tail - 6], [60, tail - 32], [68, 76]]), [[[52, 50], [30, 70]], [[54, 64], [32, tail - 40]], [[30, tail - 32], [18, tail - 8]]]],
+        [SM([[80, 128 + d], [120, 128 + d], [130, 150 + d], [138, hem - 40], [148, hem - 6], [138, hem + 6], [100, hem + 9], [62, hem + 6], [52, hem - 6], [62, hem - 40], [70, 150 + d]]), [[[90, 150 + d], [78, 176]], [[110, 150 + d], [122, 178]], [[66, hem - 4], [76, hem - 24]], [[134, hem - 4], [124, hem - 24]]]],
+        // her arms, down along her sides
+        [C(70, 152 + d, 52, hand, 14), [[[54, 172], [70, 178]], [[46, 190], [60, 194]]]],
+        [C(130, 152 + d, 148, hand, 14), [[[130, 178], [146, 172]], [[140, 194], [154, 190]]]],
+        [SM([[100, 34 + d], [130, 39 + d], [152, 62 + d], [157, 94 + d], [146, 122 + d], [122, 139 + d], [78, 139 + d], [54, 122 + d], [45, 94 + d], [49, 62 + d], [70, 39 + d]]), [[[100, 128 + d], [92, 108 + d]], [[116, 126 + d], [128, 108 + d]], [[82, 126 + d], [66, 110 + d]], [[60, 62 + d], [78, 72 + d]], [[140, 60 + d], [126, 72 + d]]]]
+      ],
+      band: [3, P([[92, 120], [108, 120], [108, 260], [92, 260]])],
+      bow: [100, 140 + d, 0.92],
+      ties: [[64, 50 + d, 0.42]],
+      hole: [100, 96 + d, 37],
+      rim: [[34, hem - 52], [166, hem - 44]]
     },
     list
   );
@@ -635,7 +629,7 @@ export function fairy(S, fair) {
     via = (a, b) => [...(a[0] > dx === b[0] > dx ? [] : a[0] > dx ? [DOOR[1], DOOR[0]] : DOOR).map(p => p.slice()), b.slice()];
   // where the girl stands by the parcels, and how much of the square is in the picture when only the four of them are
   const spot = [sx - 2.75, sz + 0.5],
-    CLOSE = 7.4;
+    CLOSE = 6.5;
   const f = S.figure('fee', FAIRY),
     doek = S.figure('laken', DOEK),
     lap = S.figure('lapje', LAP);
@@ -1146,6 +1140,8 @@ export function fairy(S, fair) {
     const b = S.figure('pakje-' + i, i ? unicornParcel([]) : sisterParcel(S.sister(), {}, []));
     [b.x, b.z] = W(sx + d, sz);
     b.turns = 0.6;
+    // (they look at each other)
+    b.face = i ? -1 : 1;
     b.g.visible = false;
     b.onTap = () => tear(i);
     return b;

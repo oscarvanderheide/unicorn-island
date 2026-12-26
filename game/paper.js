@@ -9865,7 +9865,19 @@ function drawStage() {
     viewM.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
     view.setFromProjectionMatrix(viewM);
     for (const s of sets) {
-      s.root.visible = s.sunk !== 'down' && (s === set || view.intersectsBox(s.box3));
+      const inView = view.intersectsBox(s.box3);
+      // (a toy with `alone: true`, the ride up to the star: no other island in the picture. Each goes and comes back while the camera
+      // looks another way, so nobody sees it happen; when the toy is over they are all there again at once)
+      const alone = playing?.alone;
+      if (alone === undefined || !inView) s.away = !!alone && s !== set;
+      s.root.visible = s.sunk !== 'down' && !s.away && (s === set || inView);
+      if (s.away) {
+        s.awayFigs = s.awayFigs || s.figs.filter(f => f.pose.visible);
+        for (const f of s.awayFigs) f.pose.visible = !!f.perched;
+      } else if (s.awayFigs) {
+        for (const f of s.awayFigs) f.pose.visible = true;
+        s.awayFigs = null;
+      }
       // a set far from the picture keeps the places its pieces had (its glued sheets and the hidden pieces under them
       // were a fifth of every frame); it wakes a stretch before it comes into view, so nothing on it is ever seen out of place
       s.root.matrixWorldAutoUpdate = s.root.visible || view.intersectsBox(wakeBox.copy(s.box3).expandByScalar(10));
