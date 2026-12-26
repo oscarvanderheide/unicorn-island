@@ -1,5 +1,5 @@
 // The hatching up close, as contact sheets taken inside the page (film.mjs): the sun, the egg, the hug, mama's light, the
-// dream and the way down. ONLY=sun|rays|clouds|egg|hug|stills|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
+// dream and the way down. ONLY=sun|rays|clouds|flyoff|egg|hug|stills|light|dream|slide (several with a comma). WHO=fenna: she is the one played.
 //   ONLY=egg,hug node cdp.mjs tests/t-paper-hatchlook.mjs      sheets: tmp-shots/hl-<part>[-fenna].png
 import { film } from './film.mjs';
 export default async function (t) {
@@ -42,6 +42,23 @@ export default async function (t) {
     await t.ev(`__p.watch('excuse', 3); __p.toyDo('summit', 'seek', 19)`);
     const r = await film(t, { every: 0.7, n: 30, crop: [0, 0, 750, 313], cols: 5, scale: 0.5, info: `__p.toy('summit').t` });
     await r.save(name('light'));
+  }
+  if (has('flyoff')) {
+    // (off the mountain on the unicorn: the castle's clouds turn to the other side)
+    // (the first point in the book where she has wings and the castle is still in its clouds)
+    const WINGS = 'The castle island';
+    await open();
+    ok(await t.ev(`__p.storyPoint(${JSON.stringify(WINGS)})`), 'she has her wings');
+    await t.sleep(3000);
+    await t.ev(`{ const p = __p.places('wei').top; __p.placeAt(p[0], p[1]); }`);
+    await t.sleep(1200);
+    await t.ev(`(__p.ride().on || __p.mount(), true)`);
+    await t.sleep(900);
+    const r = await film(t, { every: 0.6, n: 24, crop: [0, 0, 750, 313], cols: 4, scale: 0.6 });
+    await t.ev(`__p.fly()`);
+    await t.sleep(400);
+    await t.ev(`{ const p = __p.places('kasteel').start; __p.flyTo(p[0], p[1]); }`);
+    await r.save(name('flyoff'));
   }
   if (has('clouds')) {
     // (the castle's clouds from the mountain, by day and under the stars)

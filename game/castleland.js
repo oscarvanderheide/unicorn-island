@@ -458,6 +458,13 @@ const viewSpots = (rim, things, trees) => {
     if (x < -6 && z > -20)
       for (let y = h - PUFF + 0.4; y > -0.6; y -= 1.3)
         out.push({ x: x - d[0] * (r + 0.5), z: z - d[1] * (r + 0.5), y, level: Math.max(1, needAt(x, z)) });
+  // (the rocks of the waterfall stand high before the castle: a heap of puffs in front of them, narrower going up, no
+  // wider than the rocks, so that the tower beside them stays free)
+  for (let i = 0; i < 6; i++) {
+    const x = -9.4 - d[0] * 5 + d[1] * 0.4,
+      z = -25 - d[1] * 5 - d[0] * 0.4;
+    out.push({ x, z, y: 3.4 + i * 0.98, wide: 1 - i * 0.075, level: 3 });
+  }
   return { spots: out, yaw: Math.atan2(-d[0], -d[1]), side: [-d[1], d[0]] };
 };
 /** rim: the island's edge; trees: what stands there and is no mesh yet, [[x, z, half its width, top], ...] */
@@ -541,16 +548,22 @@ export function castleMist(S, stage, rim, trees = []) {
     for (const q of V.spots) {
       if (q.level !== level) continue;
       const m = puffCard(TINTS[Math.floor(VR() * 3)], VR);
-      m.scale.set(1.1 + VR() * 0.3, 1.2 + VR() * 0.35, 1);
+      m.scale.set(q.wide ?? 1.1 + VR() * 0.3, q.wide ? 1.1 : 1.2 + VR() * 0.35, 1);
       m.rotation.y = V.yaw + (VR() - 0.5) * 0.16;
-      m.position.set(q.x + (VR() - 0.5) * 0.8, q.y + (VR() - 0.5) * 0.5, q.z + (VR() - 0.5) * 0.8);
+      const loose = q.wide ? 0.3 : 1;
+      m.position.set(
+        q.x + (VR() - 0.5) * 0.8 * loose,
+        q.y + (VR() - 0.5) * 0.5 * loose,
+        q.z + (VR() - 0.5) * 0.8 * loose
+      );
       g.add(m);
     }
     S.root.add(g);
     S.glue(g);
     banks.push({ zone: 'zicht' + level, level, y: 0, view: true, g, k: -1, ph: level * 1.7, glows: glowing(g) });
   }
-  let time = 0;
+  let time = 0,
+    turn = -1; // (1: the banks that face the meadow, 0: the others)
   return {
     state: () => Object.fromEntries(banks.map(b => [b.zone, +b.k.toFixed(2)])),
     step({ dt }) {
@@ -565,18 +578,24 @@ export function castleMist(S, stage, rim, trees = []) {
       // (seen from another island in the evening it does not shine by itself: a white wall behind the candy island's party)
       const dim = here ? 1 : 1 - 0.85 * S.eve();
       for (const b of banks) for (const [m, k] of b.glows) m.emissiveIntensity = k * dim;
+      // (from the one to the other when she flies off: first the new ones come up between the old, then the old sink away, so
+      // that it is never bare in between)
+      const to = meadow ? 1 : 0;
+      turn = turn < 0 ? to : turn + Math.sign(to - turn) * Math.min(Math.abs(to - turn), dt / 5);
       for (const b of banks) {
-        const want = b.level > lv && !!b.view === meadow && (!up || (below && b.y > 3)) ? 1 : 0;
+        const want = b.level > lv && (!up || (below && b.y > 3)) ? 1 : 0;
         // (there or not there at once when it starts; afterwards it rises and thins away, or settles)
         if (b.k < 0) b.k = want;
         b.k += Math.sign(want - b.k) * Math.min(Math.abs(want - b.k), dt / 1.6);
         const e = b.k * b.k * (3 - 2 * b.k);
-        b.g.visible = b.k > 0.01;
+        const s = Math.max(0, Math.min(1, 2 * (b.view ? turn : 1 - turn))),
+          shown = s * s * (3 - 2 * s);
+        b.g.visible = b.k > 0.01 && s > 0.01;
         const drift = Math.sin(time * 0.16 + b.ph) * 0.7,
           [dx, dz] = b.view ? V.side : [1, 0];
         b.g.position.set(dx * drift, (1 - e) * 11, dz * drift);
         // (up and away as a bank, thinning only at the very end)
-        b.g.scale.set(1, Math.max(0.02, Math.min(1, e * 4)), 1);
+        b.g.scale.set(1, Math.max(0.02, Math.min(1, e * 4) * shown), 1);
       }
     }
   };
