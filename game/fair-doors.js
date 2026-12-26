@@ -368,6 +368,7 @@ export function doors(S, fair) {
     wide = 0,
     down = 0,
     low = 0,
+    air = 0,
     gloom = 0;
 
   /* she pulls the rope. The bell; high up a hatch opens: two eyes, left, right, down, and there she is. Shut. And right at the
@@ -726,11 +727,14 @@ export function doors(S, fair) {
       const away = fair.parts.jungle?.wood;
       if (away) {
         away.position.y = -9.2 * down;
-        // (the high wood before the wall also while somebody rides over it, or it stands before that camera)
-        const { tall } = fair.parts.jungle;
-        low += ((fair.parts.ride?.on() ? 1 : 0) - low) * Math.min(1, dt * 5);
+        // (the high wood before the wall also while somebody rides over it, or it stands before that camera; and lower than she
+        //  flies as long as she is in the air, wherever that is: she would go behind its tops)
+        const { tall, hedge } = fair.parts.jungle;
+        low += ((fair.parts.ride?.on() ? 1 : S.flying() ? 0.68 : 0) - low) * Math.min(1, dt * (S.flying() ? 2 : 5));
         tall.position.y = -9 * low;
         tall.visible = low < 0.99;
+        air += ((S.flying() ? 1 : 0) - air) * Math.min(1, dt * 2);
+        hedge.position.y = -1.5 * air;
         away.visible = down < 1;
       }
       post.position.y = -(HANG + 1) * down;

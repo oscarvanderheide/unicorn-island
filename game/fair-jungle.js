@@ -422,7 +422,10 @@ export function jungle(S, fair) {
      path. While somebody rides over the wall all this is down, or it stands before that camera (fair-doors.js) */
   const tall = new THREE.Group();
   tall.userData.live = true;
-  const plant = ([kind, x, z, h, flip, y = 0], into = kind === 'trunk' || kind === 'canopy' ? tall : wood) => {
+  // `hedge`: what grows against the wall
+  const hedge = new THREE.Group();
+  hedge.userData.live = true;
+  const plant = ([kind, x, z, h, flip, y = 0], into = { trunk: tall, canopy: tall, curtain: hedge }[kind] || wood) => {
     const [D, border] = KINDS[kind],
       m = picture('fair-' + kind, D, h, border);
     m.position.set(x, y, z);
@@ -476,7 +479,7 @@ export function jungle(S, fair) {
     plant(p);
   // the west side of the clearing, down to the sea: nothing but wood there either
   for (const p of [
-    ['dark', -30.6, 34.4, 3.0],
+    ['dark', -30.1, 34.4, 3.0],
     ['dark', -29.0, 34.9, 3.2, 1],
     ['dark', -30.2, 36.4, 2.7, 1],
     ['fan', -28.4, 36.3, 1.8],
@@ -494,7 +497,7 @@ export function jungle(S, fair) {
     ['curtain', 2.7, 29.5, 4.5, 1],
     ['curtain', -11.4, 28.4, 4.3, 1],
     // trunks, out of the top of the picture; thickest and closest where she is most alone
-    ['trunk', -30.2, 34.0, 7.4],
+    ['trunk', -29.4, 34.0, 7.4],
     ['trunk', -27.9, 32.6, 6.6, 1],
     ['trunk', -24.6, 33.4, 7.6],
     ['trunk', -22.0, 34.9, 8.6, 1],
@@ -538,8 +541,9 @@ export function jungle(S, fair) {
   ])
     plant(p);
   for (const p of [
-    ['curtain', -33.2, 33.0, 8.4, 1],
-    ['curtain', -28.4, 30.9, 8.4],
+    // (as wide as it is high and more: none of it past the west shore, x -31.5)
+    ['curtain', -29.1, 33.1, 4.0, 1],
+    ['curtain', -26.4, 30.9, 8.4],
     ['curtain', -23.4, 30.5, 8.8, 1],
     ['curtain', -17.8, 30.9, 8.4],
     ['curtain', -12.1, 30.6, 8.8, 1],
@@ -559,9 +563,10 @@ export function jungle(S, fair) {
     tall.add(m);
   }
   S.glue(tall);
-  wood.add(tall);
+  S.glue(hedge);
+  wood.add(tall, hedge);
   S.glue(wood);
-  fair.parts.jungle = { wood, tall };
+  fair.parts.jungle = { wood, tall, hedge };
   // lianas, which sway a little: their foot in the air, nothing to bump into
   const lianas = [
     [-26.9, 34.6, 2.6, 4.6],
@@ -641,6 +646,9 @@ export function jungle(S, fair) {
     [-27.7, 27.5, -21.4, 34.6],
     [-21.4, 27.5, -15.7, 36.1],
     [-15.7, 27.5, -8.4, 32.9],
+    [-15.7, 32.9, -14.7, 35.1],
+    // (behind the leaves that stand aside: who flies comes down there, and nobody sees her)
+    [-8.4, 27.5, -7.0, 31.3],
     // (the end of the leaves in the west, and all of the east)
     [-8.4, 31.3, -6.9, 32.6],
     [1.1, 27.5, 25.0, 44.0]
@@ -1118,7 +1126,8 @@ export function jungle(S, fair) {
         slit.visible = slit.material.opacity > 0.02;
       }
       // (no beams before the lens when it goes down low for the doors)
-      light.opacity += ((girl.z - oz < 31.4 || film >= 0 ? 0 : 0.2) - light.opacity) * Math.min(1, dt * 3);
+      light.opacity +=
+        ((girl.z - oz < 31.4 || film >= 0 || S.flying() ? 0 : 0.2) - light.opacity) * Math.min(1, dt * 3);
       const now = fair.at(),
         here = S.where() === 'regenboog';
       if (now !== step0) {
