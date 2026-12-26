@@ -55,7 +55,8 @@ const STANDS = {
   asked: [-4.6, 20.6],
   paper: [12.0, 18.6],
   small: [12.0, 18.6],
-  party: [-3.6, 21.6],
+  // (beside the parcels, not before them)
+  party: [-0.7, 20.4],
   ribbon: [-6.0, 21.0],
   boat: 'platform',
   done: 'jetty'
@@ -65,8 +66,8 @@ const idx = step => STEPS.indexOf(step);
 export const fromOld = gear =>
   gear.island && !gear.fair ? { step: starPast(gear, 'worn') ? 'done' : 'jungle', prints: [], ribbon: 0 } : gear.fair;
 
-const WHITE = '#f4f1ea',
-  WHITE_EDGE = '#dcd8cf',
+const WHITE = '#f1f3f5',
+  WHITE_EDGE = '#d3d7dc',
   // her sheet, in steps (paperworks.js has its prints laid out over the same)
   LONG = 3.3,
   DEEP = 2.2;

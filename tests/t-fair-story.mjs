@@ -86,7 +86,7 @@ export default async function (t) {
   if (from === 'blast') O = [155.05, 53.53];
   else {
     const g = (await js('__p.info()')).girl,
-      LAND = { jungle: [8, 37], square: [-1.9, 24.2], asked: [-4.6, 20.6], paper: [12, 18.6], small: [12, 18.6], party: [-3.6, 21.6], ribbon: [-6, 21], boat: [-26.4, 15.2] }[from];
+      LAND = { jungle: [8, 37], square: [-1.9, 24.2], asked: [-4.6, 20.6], paper: [12, 18.6], small: [12, 18.6], party: [-0.7, 20.4], ribbon: [-6, 21], boat: [-26.4, 15.2] }[from];
     O = [Math.round((g[0] - LAND[0]) * 100) / 100, Math.round((g[1] - LAND[1]) * 100) / 100];
     console.log('origin', O, 'step', await step(), at ? Object.keys(at).length + ' places' : '');
   }
@@ -153,7 +153,8 @@ export default async function (t) {
     },
     async square() {
       await walk([[-4.8, 20.4]]);
-      await reach('asked', 6);
+      await reach('asked', 12);
+      await free();
       await shot('asked');
     },
     async asked() {
@@ -186,20 +187,28 @@ export default async function (t) {
       await shot('small');
     },
     async small() {
-      await walk([[8.6, 17], [5.7, 17], [2, 19], [-1, 20.6]]);
-      ok((await me())[0] < 6.6, 'out by the stage door');
-      await shot('out');
-      await touch(-6.5, 0.8, 19);
-      await reach('party', 16);
-      await t.sleep(3500);
+      const fee = () => js(`__p.toy('fee')`);
+      // (the fairy waits just inside the stage door, and takes it by herself)
+      if (!(await fee()).film) await walk([[9.6, 16.9]]);
+      ok(await until(async () => (await fee()).film === 'krijgt', 10), 'the fairy takes it');
+      for (let k = 1; k < 20 && (await fee()).film; k++) {
+        await t.sleep(700);
+        await shot('surprise-' + k);
+      }
+      await reach('party', 20);
+      await free();
+      await t.sleep(1200);
       await shot('party');
     },
     async party() {
-      await until(async () => !(await js('__p.info()')).playing, 6);
-      await touch(-4.15, 0.6, 19.8);
-      await t.sleep(900);
-      await touch(-2.25, 0.6, 19.8);
-      await reach('ribbon', 6);
+      await free();
+      for (const x of [-4.15, -2.25]) {
+        await touch(x, 0.6, 19.6);
+        await t.sleep(1500);
+        await shot(x < -3 ? 'torn' : 'torn-both');
+      }
+      await reach('ribbon', 20);
+      await free();
       await shot('together');
     },
     async ribbon() {
