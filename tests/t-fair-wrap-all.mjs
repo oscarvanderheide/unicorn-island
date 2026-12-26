@@ -30,14 +30,14 @@ export default async function (t) {
       await t.sleep(2500);
       await t.ev(`(() => { const e = document.getElementById('devfast'); if (e) (e.parentElement === document.body ? e : e.parentElement).style.display = 'none'; })()`);
     };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: +(process.env.DSF || 1), mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
   await t.ev(`__p.story('The fair: the fairy has asked, the stage door is open')`);
   await t.sleep(2500);
   await ready();
   const g = (await info()).girl,
-    O = [g[0] + 4.6, g[1] - 20.6],
+    O = [155.05, 53.53],
     touch = async (x, y, z) => {
       const s = await js(`__p.screenOf(${x}, ${y}, ${z})`);
       console.log('     tap', await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`));
@@ -99,6 +99,8 @@ export default async function (t) {
     const s = await js(`__p.screenOf(${JSON.stringify(name)})`);
     await t.click(s[0], s[1]);
     if (!(await until(async () => (await info()).playing, 6))) {
+      await shot(name + '-b-nothing');
+      console.log('     tapped', s, JSON.stringify((await info()).girl), JSON.stringify(await at()), await t.ev(`JSON.stringify(__p.tapPoint(${s[0]}, ${s[1]}))`));
       ok(false, name + ': no wrapping');
       continue;
     }

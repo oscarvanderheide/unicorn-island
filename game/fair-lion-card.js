@@ -118,6 +118,7 @@ export const LION = {
   still: true,
   thing: true,
   critter: true,
+  wrap: {},
   res: 2,
   draw(g, f = 0) {
     // (room above for the deepest breath)

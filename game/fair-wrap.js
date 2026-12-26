@@ -6,7 +6,7 @@
 //              head for a while. A tap on a parcel: it goes on to the next bit at once
 // The roll grows thinner each time and is used up after ROUNDS of them. Then a next sheet waits in the workshop.
 // Everybody on the island can be wrapped without doing anything for it: `S.figure` is listened to, so whoever is made there after `wrapping(S, fair)` counts, if
-// it is alive (no `thing`). A spec may say `wrap: false` (not this one), or `wrap: { bow: [x, y] }` (where the bow sits, in its own drawing's measure;
+// it is alive (no `thing`, or `thing` with `wrap: {}`: the lion). A spec may say `wrap: false` (not this one), or `wrap: { bow: [x, y] }` (where the bow sits, in its own drawing's measure;
 // without it: on top of its middle) and `wrap: { out: 'sneeze' | 'spin' | 'hiccup' }`.
 import { THREE, paper } from './kit.js';
 import { E, S as SM, piece } from './cut.js';
@@ -137,7 +137,7 @@ export function wrapping(S, fair) {
   const own = S.figure;
   S.figure = (name, spec) => {
     const f = own(name, spec);
-    if (!f.thing && spec.wrap !== false && !NOT.test(name)) crowd.push({ f, out: spec.wrap?.out });
+    if ((!f.thing || spec.wrap) && spec.wrap !== false && !NOT.test(name)) crowd.push({ f, out: spec.wrap?.out });
     return f;
   };
 
