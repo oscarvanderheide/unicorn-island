@@ -1,5 +1,5 @@
 // The fair's jungle and doors (docs/islands/regenboog-fair-plan.md, steps 2 to 6) by taps: along the path all alone, the parrot, the curtain of leaves, then the bell and
-// the great doors: a picture at each moment she has to know what to do.   node cdp.mjs tests/t-fair-jungle.mjs     AT=doors starts at the doors, AT=open: the great doors open,
+// the great doors: a picture at each moment she has to know what to do.   node cdp.mjs tests/t-fair-jungle.mjs     AT=doors starts at the doors, AT=open: the great doors open, AT=book the white street from the story book,
 // AT=green taps in among the plants, AT=snake the snake, AT=lost only until the parrot is there, AT=leaves only the curtain of leaves,
 // AT=gate from the leaves on: they go apart, the bell, the eyes, the great doors open,
 // AT=grass past the parrot over the grass south of the path: he has to be seen all the same, up to the bell
@@ -44,9 +44,19 @@ export default async function (t) {
     };
   await t.send('Emulation.setDeviceMetricsOverride', lying);
   await t.go(
-    `http://127.0.0.1:${process.env.SERVE || 8765}/game/?test${process.env.AT === 'open' ? '' : '&set=regenboog'}`
+    `http://127.0.0.1:${process.env.SERVE || 8765}/game/?test${['open', 'book'].includes(process.env.AT) ? '' : '&set=regenboog'}`
   );
   await ready();
+  if (process.env.AT === 'book') {
+    // the white street begun from the story book: nothing green or orange before it
+    await t.ev(`__p.story('The fair: through the great doors, all white')`);
+    await t.sleep(700);
+    await shot('book-0');
+    await ready();
+    await shot('book-1');
+    console.log('     ', JSON.stringify(await js(`__p.toy('kermisdeuren')`)));
+    return;
+  }
   if (process.env.AT === 'open') {
     // long after: the great doors stand wide, seen from the jungle
     await t.ev(`__p.story('The fair: together again, along the ribbon')`);
@@ -222,7 +232,8 @@ export default async function (t) {
     [12.4, '10-part'],
     [13.6, '10-part2'],
     [15.4, '11-walk'],
-    [16.8, '11-walk2']
+    [16.8, '11-walk2'],
+    [18.6, '11-walk3']
   ]) {
     await until(async () => {
       const f = (await js(`__p.toy('kermisdeuren')`)).film;

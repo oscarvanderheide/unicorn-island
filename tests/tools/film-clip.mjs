@@ -4,7 +4,7 @@
 //   sh tests/tools/film-sheet.sh meet                              -> tmp-shots/film-meet.mp4 and tmp-shots/film-meet.png
 // Every sound that starts meanwhile is written down with its moment (film-<name>.json): node tests/tools/film-sounds.mjs meet lays them out, each
 // with the picture as it was just then. That shows whether a sound comes at the right moment, not how it sounds.
-// ONLY: land, meet, leaves, bell, squeeze, ask, give, hug, ride, cliff, whale (several with commas; each begins at a point of the story book)
+// ONLY: land, meet, leaves, bell, ask, give, hug, ride, cliff, whale (several with commas; each begins at a point of the story book)
 const [OX, OZ] = [155.05, 53.53];
 export default async function (t) {
   const fs = await import('node:fs');
