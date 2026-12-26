@@ -1,7 +1,7 @@
-// The fair's workshop by a finger on the ground and on the things: paint, prints, the horse, the roll, stuck in the door, the potion
+// The fair's workshop by a finger on the ground and on the things: paint, prints, the pogo stick, the roll, stuck in the door, the potion
 // (game/fair-workshop.js). A picture of every step.
 //   node cdp.mjs tests/t-fair-workshop.mjs            FROM=paper begins with the big roll, FROM=small with it in her arms
-//   LAZY=1: she stays on the horse, taps the curled edge from the saddle, walks up against the big roll, and does nothing when the potion comes
+//   LAZY=1: she stays on the pogo stick, taps the curled edge from the saddle, walks up against the big roll, and does nothing when the potion comes
 //   SHED=1: only the shed at the back
 const NAMES = {
     asked: 'The fair: the fairy has asked, the stage door is open',
@@ -61,7 +61,7 @@ export default async function (t) {
           await t.sleep(1100);
         }
     };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
   const from = process.env.FROM || 'asked';
@@ -102,10 +102,19 @@ export default async function (t) {
     console.log('     ', JSON.stringify(await toy()));
     ok((await toy()).prints > 0, 'one tap on the sheet: her prints are on it');
     await shot('2-prints');
-    // the horse
-    const h = (await toy()).horse;
-    await touch(h[0], 0.7, h[1]);
-    ok(await until(async () => (await toy()).riding, 8), 'on the horse');
+    // the pogo stick
+    // (it hops about by itself till somebody takes it: a tap where it stands)
+    for (let n = 0; n < 5 && !(await toy()).riding; n++) {
+      let h = [0, 0];
+      await until(async () => {
+        const a = (await toy()).pogo;
+        await t.sleep(60);
+        return a[0] === (h = (await toy()).pogo)[0];
+      });
+      await touch(h[0], 0.25, h[1]);
+      await until(async () => (await toy()).riding, 2, 50);
+    }
+    ok((await toy()).riding, 'on the pogo stick');
     await t.sleep(700);
     await shot('3-horse');
     await touch(13.2, 0, 14);
@@ -116,17 +125,26 @@ export default async function (t) {
     await t.sleep(1500);
     await shot('5-stars');
     console.log('     ', JSON.stringify(await toy()));
-    for (let i = 0; i < 14 && !(await toy()).ready; i++) {
+    for (let i = 0; i < 14 && (await toy()).starred < 6; i++) {
       await touch(i % 2 ? 16.4 : 13, 0, 14 + (i % 3));
       await t.sleep(1300);
     }
     ok((await toy()).starred >= 5, 'five stars and more on the sheet');
+    // glitter over it, and the jump that cuts it loose (LAZY: straight from the saddle, and no glitter)
+    if (!process.env.LAZY) {
+      await touch(17.3, 0.6, 18.3);
+      ok(await until(async () => (await toy()).glitter >= 4, 9), 'glitter on the sheet');
+      await until(async () => !(await js('__p.info()')).playing, 5);
+      await shot('5-glitter');
+    }
+    ok((await toy()).snap.calling, 'the snapper calls');
+    ok(!(await toy()).ready, 'nothing curls up before it is cut');
+    await touch(12.4, 1.2, 12.9);
+    ok(await until(async () => (await toy()).snap.cut, 9), 'she jumps, and it is cut');
+    await shot('5-snap');
+    await until(async () => !(await js('__p.info()')).playing, 5);
     ok(await until(async () => (await toy()).ready, 6), 'the edge curls up');
     if (!process.env.LAZY) {
-      const q = await toy();
-      await touch(q.horse[0], 1, q.horse[1]);
-      ok(await until(async () => !(await toy()).riding, 3), 'off the horse');
-      await t.sleep(500);
       // over the curled edge and back: still hers to play on
       await walk([
         [16.4, 15.4],
@@ -186,10 +204,14 @@ export default async function (t) {
   await shot('13-small-later');
   // (the fairy waits just inside the stage door, and takes it by herself)
   const fee = () => js(`__p.toy('fee')`);
-  if (!(await fee()).film) await walk([[9.6, 16.9]]);
+  // (one tap: `walk` goes on tapping, right through her film)
+  if (!(await fee()).film) await touch(9.8, 0, 16.9);
   ok(await until(async () => (await fee()).film === 'krijgt', 10), 'the fairy takes it');
   await shot('14-given');
   ok(await until(async () => (await step()) === 'party', 20), 'step party');
+  await until(async () => !(await fee()).film, 15);
+  await t.sleep(1500);
+  await shot('16-parcels');
   for (const l of t.logs) if (/EXC|error|undefined/i.test(l) && !/parameter 'color'/.test(l)) console.log('LOG', l.slice(0, 400));
   console.log(bad ? `${bad} FAILED` : 'all well');
 }
