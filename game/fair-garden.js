@@ -1,5 +1,4 @@
-// The garden over the bridge (docs/islands/regenboog-fair-plan.md, step 15): the canal and its bridge, the purple ribbon she winds up on
-// her way to the station, the pond with the big wheel standing in it, the teacups on the lawn, the maypole.
+// The garden over the bridge (docs/islands/regenboog-fair-plan.md, step 15): the canal and its bridge, the pond with the big wheel standing in it, the teacups on the lawn, the maypole.
 // To play with afterwards: the wheel to ride in (fair-wheel.js), the flamingos in the pond, the children and their maypole, two
 // alpacas with a joke each.
 import { THREE, slab, card, circlePts, paper, whiteEdge } from './kit.js';
@@ -12,8 +11,7 @@ import { flamingo } from './critters2.js';
 import { alpaca, children } from './candy.js';
 import { hairdos, bubbleGum } from './candy-jokes.js';
 
-const WATER = '#8fd0e0',
-  PURPLE = '#9a5fe0';
+const WATER = '#8fd0e0';
 
 export function garden(S, fair) {
   const { girl, sfx, root } = S,
@@ -58,7 +56,7 @@ export function garden(S, fair) {
   root.add(slab(POND, 0.022, 0.012, paper(WATER), whiteEdge));
   root.add(slab(rect(C.x - C.half, C.z0, C.x + C.half, C.z1), 0.022, 0.012, paper(WATER), whiteEdge));
 
-  /* ---------------- the bridge: it stands upright on the far bank until the ribbon, then folds down over the water ---------------- */
+  /* ---------------- the bridge: it stands upright on the far bank until the two of them are out of their parcels, then folds down over the water ---------------- */
   const bridge = live(C.x - C.half - 0.35, 0.03, B.z),
     LONG = C.half * 2 + 0.7;
   bridge.userData.walkIn = true;
@@ -189,77 +187,11 @@ export function garden(S, fair) {
     })
   );
 
-  /* ---------------- the ribbon: from the grass past the bridge along the wide way through the garden, to the bow of the last parcel ---------------- */
-  const line = new THREE.CatmullRomCurve3(
-      [
-        [-5.2, 20.1],
-        [-7.2, 18.9],
-        // (through the arch of the garden's gate, fair.js ARCH)
-        [-8.8, 18.0],
-        [-9.9, 16.8],
-        [-11.6, 16.8],
-        [-13.5, 17.0],
-        [-16.0, 16.9],
-        [-20.0, 16.7],
-        [-25.0, 16.9],
-        [-30.0, 16.3],
-        [-35.5, 16.5],
-        [-40.0, 17.1],
-        [-43.0, 17.0],
-        [-44.9, 14.8]
-      ].map(([x, z]) => new THREE.Vector3(x, 0, z)),
-      false,
-      'centripetal'
-    ),
-    N = 84,
-    pts = line.getSpacedPoints(N),
-    // it begins on the grass past the bridge: nothing of it lies on the square or in the alley, she finds it when she looks round here
-    // (the way before that still counts in fair.ribbon(), without a sound: fair-station.js walks by it)
-    START = pts.findIndex(p => p.x < C.x - C.half - 1.4);
-  const strips = [];
-  for (let i = 0; i < N; i++) {
-    const a = pts[i],
-      b = pts[i + 1],
-      // (lying a little wavy, as a ribbon does: it rises on the bridge)
-      y = Math.abs((a.x + b.x) / 2 - C.x) < C.half + 0.4 ? 0.1 : 0.06,
-      g = live((a.x + b.x) / 2, y, (a.z + b.z) / 2),
-      m = new THREE.Mesh(new THREE.BoxGeometry(a.distanceTo(b) + 0.09, 0.03, 0.3), paper(i % 2 ? PURPLE : '#ad78ee'));
-    g.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
-    m.receiveShadow = m.castShadow = true;
-    g.userData.walkIn = true;
-    g.userData.y = y;
-    g.name = 'lint';
-    g.add(m);
-    g.visible = false;
-    root.add(g);
-    strips.push(g);
-  }
-  const ball = live(),
-    BALL = new THREE.SphereGeometry(1, 14, 10);
-  ball.userData.walkIn = true;
-  for (const [s, c] of [
-    [1, PURPLE],
-    [0.98, '#ad78ee']
-  ]) {
-    const m = new THREE.Mesh(BALL, paper(c));
-    m.scale.set(s === 1 ? 1 : 1.03, s, s === 1 ? 1 : 0.45);
-    m.castShadow = true;
-    ball.add(m);
-  }
-  ball.visible = false;
-  root.add(ball);
-
-  let down = null,
-    still = 0,
-    tug = 0,
-    t = 0;
+  let down = null;
   return {
     step(e) {
       const { dt } = e;
-      t += dt;
       const white = fair.white(),
-        at = fair.at(),
-        out = at === 'ribbon',
         here = S.where() === 'regenboog';
       // the bridge
       const want = fair.gate('bridge') ? 0 : 1.42;
@@ -286,45 +218,9 @@ export function garden(S, fair) {
           p.is = white;
           p.f.become(white ? p.white : p.spec);
         }
-      // the ribbon: what lies before her still lies there, what is behind her is in the ball
-      const i0 = Math.round(fair.ribbon() * N);
-      if (out && here && !S.playing()) {
-        const [ox, oz] = S.at([0, 0]),
-          x = girl.x - ox,
-          z = girl.z - oz;
-        // (she may cut a corner, or ride straight over the lawn: a long stretch ahead counts too, and nothing is ever left lying behind her)
-        let far = i0;
-        for (let i = i0; i <= Math.min(N, i0 + 30); i++) if (Math.hypot(pts[i].x - x, pts[i].z - z) < 1.6) far = i;
-        if (far > i0) {
-          fair.ribbon(far / N);
-          if (far > START) sfx.tick();
-          still = 0;
-          if (far === N) {
-            sfx.chime();
-            S.confetti(girl.x, 1.2, girl.z, [PURPLE, '#ad78ee', '#fff6ea'], 16, undefined, 2.2);
-          }
-        }
-        // (she stands about, here in the garden: it gives a tug, a wave that runs ahead along it)
-        still = x < C.x - C.half ? still + dt : 0;
-        if (still > 7) {
-          still = 3;
-          tug = 0.001;
-          sfx.swish();
-        }
-        ball.position.set(x + 0.32 * (girl.face || 1), (girl.y || 0) + (girl.lift || 0) + 0.55, z + 0.18);
-        ball.scale.setScalar(0.09 + 0.17 * Math.max(0, (fair.ribbon() * N - START) / (N - START)));
-        ball.rotation.z = -fair.ribbon() * 30;
-      }
-      if (tug > 0) tug = tug > 1.6 ? 0 : tug + dt;
-      strips.forEach((g, i) => {
-        g.visible = out && i >= Math.max(i0, START);
-        const w = tug > 0 ? Math.max(0, 1 - Math.abs(i - Math.max(i0, START) - tug * 34) / 4) : 0;
-        g.position.y = g.userData.y + w * 0.32;
-      });
-      ball.visible = out && here && fair.ribbon() * N > START && !S.playing();
     },
     toys: {
-      lintje: { state: () => ({ ribbon: +fair.ribbon().toFixed(2), bridge: +(down ?? 0).toFixed(2) }) },
+      tuinbrug: { state: () => ({ bridge: +(down ?? 0).toFixed(2) }) },
       kopjes: cups.toy,
       kermisrad: { state: wheel.state, ride: wheel.ride, shove: wheel.shove },
       kermismeiboom: { state: dance.state },

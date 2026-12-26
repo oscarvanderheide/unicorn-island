@@ -7,7 +7,7 @@ const NAMES = {
   paper: 'The fair: the paper is a roll, too big',
   small: 'The fair: the roll is small, to the fairy',
   party: 'The fair: surprise, two parcels',
-  ribbon: 'The fair: together again, along the ribbon',
+  ribbon: 'The fair: together again',
   boat: 'The fair: the boat on its rails',
   done: 'The fair: the star is hers, the sea is open'
 };

@@ -2,7 +2,8 @@
 // towards her, two gates between them, the paving, lanterns and strings of lights, and the town hall at the far end (fair-townhall.js).
 //   houses   a shop below, floors above that grow a little wider, no two roofs alike. What a shop sells is on the round sign over
 //            its awning; its mat and its wares lie out on the street
-//   gates    west to the bridge: blue bars under a wreath; east to the workshop: two barn doors with a footprint on
+//   gates    west to the bridge: blue bars, and the garden has grown out through the arch and up the house, with a hedge in lamplight
+//            behind it; east to the workshop: two barn doors with a footprint on
 //            each; between them a sheet with prints hangs in the light. Behind each a short alley. They read fair.gate() every frame
 //   white    the same street as blank card: dark windows, no wares, no lights, and struts with tape behind it
 // One half is the mirror of the other, about the middle of the street (x = -3).
@@ -570,31 +571,44 @@ export function street(S, fair) {
     as('ware', put(b, box(-0.03, -0.02, 0.03, 0.26), PLUM, 0.4, 4.6, 0, 0.03));
     as('ware', put(b, box(-0.02, -0.03, 0.2, 0.03), PLUM, 0.4, 4.6, 0, 0.03));
     if (garden) {
-      const R = rng(5);
-      for (let i = 0; i < 26; i++) {
-        const t = (i / 25) * Math.PI;
-        put(
-          b,
-          blob(0, 0, 0.25, 0.18, i + 3, 12, 0.1),
-          ['#5fa56a', '#7dbb74', '#4a8f63'][i % 3],
-          0.34 + R() * 0.08,
-          1.35 + Math.sin(t) * 1.15,
-          Math.cos(t) * 1.1 + (R() - 0.5) * 0.2,
-          0.04
-        );
+      // the garden has come out through the arch and climbed up the house round the opening
+      const R = rng(5),
+        GREEN = ['#63ab69', '#82c17a', '#a3d28c'],
+        bush = (x, y, r, i, z = 0.36) =>
+          put(b, blob(0, 0, r, r * 0.78, i + 3, 13, 0.1), GREEN[i % 3], z + R() * 0.1, y, x, 0.04);
+      for (let i = 0; i < 24; i++) {
+        const t = (i / 23) * Math.PI;
+        bush(Math.cos(t) * 1.3, 1.45 + Math.sin(t) * 1.02, 0.36, i);
       }
-      for (let i = 0; i < 8; i++) {
-        const t = ((i + 0.5) / 8) * Math.PI;
+      for (let i = 0; i < 12; i++)
+        bush((i % 2 ? 1 : -1) * (1.22 + R() * 0.16), 0.16 + Math.floor(i / 2) * 0.25, 0.33, i + 30);
+      // roses all over it
+      for (let i = 0; i < 15; i++) {
+        const t = ((i + 0.5) / 15) * Math.PI,
+          far = i % 2 ? 0.16 : -0.14,
+          low = i < 2 || i > 12;
         as(
           'ware',
           put(
             b,
-            blob(0, 0, 0.14, 0.13, i + 9, 14, 0.16),
-            [ROSE, CREAM, LILAC, GOLD][i % 4],
-            0.48,
-            1.35 + Math.sin(t) * 1.15,
-            Math.cos(t) * 1.1,
+            blob(0, 0, 0.17, 0.16, i + 9, 14, 0.16),
+            [ROSE, CREAM, '#f7a8bd', GOLD][i % 4],
+            0.52,
+            (low ? 0.9 : 1.45) + Math.sin(t) * (1.0 + far),
+            Math.cos(t) * (1.28 + far),
             0.04
+          )
+        );
+        as(
+          'ware',
+          put(
+            b,
+            circlePts(0.065, i + 2, 10),
+            [CREAM, GOLD][i % 2],
+            0.56,
+            (low ? 0.9 : 1.45) + Math.sin(t) * (1.0 + far),
+            Math.cos(t) * (1.28 + far),
+            0.03
           )
         );
       }
@@ -602,6 +616,58 @@ export function street(S, fair) {
   };
   gateHouse(ARCH.garden, '#f3b9c6', '#b84d7c', true);
   gateHouse(ARCH.work, '#f8d68a', '#dd7d3e', false);
+  // the garden's lawn and its path (fair-ways.js) run out through the arch onto the paving
+  {
+    const g = place(airy, ...ARCH.garden);
+    flat(
+      g,
+      [
+        [-0.8, -1.3],
+        [0.8, -1.3],
+        [0.85, 0.2],
+        [1.3, 0.75],
+        [1.15, 1.3],
+        [0.55, 1.65],
+        [-0.1, 1.5],
+        [-0.75, 1.72],
+        [-1.25, 1.2],
+        [-1.3, 0.7],
+        [-0.85, 0.2]
+      ],
+      0.048,
+      '#86b878'
+    );
+    flat(
+      g,
+      [
+        [-0.46, -1.3],
+        [0.46, -1.3],
+        [0.44, 0.1],
+        [0.55, 0.7],
+        [0.42, 1.28],
+        [-0.05, 1.18],
+        [-0.42, 1.32],
+        [-0.52, 0.7],
+        [-0.44, 0.1]
+      ],
+      0.051,
+      '#f3cdb4',
+      0.003
+    );
+    for (const [i, [x, z]] of [
+      [-1.05, 0.95],
+      [1.02, 1.05],
+      [-0.8, 1.42],
+      [0.72, 1.4]
+    ].entries()) {
+      put(g, blob(0, 0, 0.2, 0.14, i + 40, 12, 0.12), '#5fa56a', z, 0.14, x, 0.03);
+      for (const u of [-0.1, 0.09])
+        as(
+          'ware',
+          put(g, circlePts(0.075, i + 6, 9), [ROSE, CREAM, GOLD, LILAC][i], z + 0.04, 0.24 + u * 0.4, x + u, 0.03)
+        );
+    }
+  }
   /** a wall along these places, `h` high */
   const wall = (h, col, ...ps) => {
     for (let i = 0; i + 1 < ps.length; i++) {
@@ -619,15 +685,22 @@ export function street(S, fair) {
     [mirror, '#eec07c', '#dba35f']
   ]) {
     // the alley: high along the north, low along the south, or it hides her
-    wall(2.6, col, [m(-9.1), 15.7], [m(-12.6), 15.7]);
+    wall(2.6, m(0) ? col : '#5c9f66', [m(-9.1), 15.7], [m(-12.6), 15.7]);
     // (it narrows towards the bridge and the stage door, so that a push that way ends up in the middle)
     wall(0.55, low, [m(-10.75), 18.5], [m(-11.7), 18.5], [m(-12.45), 17.95]);
-    // on the garden's side posters of what there is to eat and to see (the workshop's has paint on it, below)
-    for (const [k, sells] of (m(0) ? [] : ['fish', 'cake', 'flower']).entries()) {
-      const g = place(airy, m(-10 - k * 0.95), 15.79);
-      put(g, box(-0.36, 0, 0.36, 0.95), CREAM, 0, 0.95 + (k % 2) * 0.12, 0, 0.03).rotation.z = 0.05 - k * 0.05;
-      put(g, box(-0.3, 0, 0.3, 0.83), [SKY, GOLD, MINT][k], 0.03, 1.01 + (k % 2) * 0.12, 0, 0.03).rotation.z = 0.05 - k * 0.05;
-      for (const [c, pts, dz] of SELLS[sells]) as('ware', put(g, pts, c, 0.06 + dz, 1.42 + (k % 2) * 0.12, 0, 0.02));
+    // on the garden's side it is a hedge: that is what one sees through the arch (its flowers and its lamps: `shine`, below)
+    if (!m(0)) {
+      const g = place(airy, -9.1, 15.79);
+      for (let i = 0; i < 21; i++)
+        put(
+          g,
+          blob(0, 0, 0.5, 0.4, i + 70, 13, 0.1),
+          ['#5c9f66', '#74b272', '#8abf7e'][(i * 5) % 3],
+          0.01 + (i % 3) * 0.02,
+          0.3 + Math.floor(i / 7) * 1.05,
+          -0.05 - (i % 7) * 0.56,
+          0.02
+        );
     }
     // no gaps between gate, houses and the big wall
     wall(2.3, col, [m(-8.35), 16.2], [m(-9.7), 14.8]);
@@ -668,8 +741,36 @@ export function street(S, fair) {
       g.rotation.y = -0.4;
     }
     put(a, box(-0.3, 0, 0.3, 0.1), GOLD, 0, 0, 0, 0.4, null, paper(GOLD));
-    put(a, [[-0.28, 0], [0.28, 0], [0.2, 0.62], [-0.2, 0.62]], RED, 0, 0.1, 0, 0.3, null, paper('#b8425a'));
-    put(b, [[-0.28, 0], [0.28, 0], [0.2, 0.62], [-0.2, 0.62]], RED, 0.16, 0.1, 0, 0.03);
+    put(
+      a,
+      [
+        [-0.28, 0],
+        [0.28, 0],
+        [0.2, 0.62],
+        [-0.2, 0.62]
+      ],
+      RED,
+      0,
+      0.1,
+      0,
+      0.3,
+      null,
+      paper('#b8425a')
+    );
+    put(
+      b,
+      [
+        [-0.28, 0],
+        [0.28, 0],
+        [0.2, 0.62],
+        [-0.2, 0.62]
+      ],
+      RED,
+      0.16,
+      0.1,
+      0,
+      0.03
+    );
     // the hatch they roll out of
     put(b, box(-0.13, 0, 0.13, 0.15), GOLD, 0.19, 0.14, 0, 0.03);
     as('win', put(b, box(-0.09, 0, 0.09, 0.11), PLUM, 0.21, 0.14, 0, 0.02));
@@ -680,9 +781,34 @@ export function street(S, fair) {
       const r = Math.sqrt((i + 0.5) / 26) * 0.31,
         t = i * 2.4,
         y = Math.sin(t) * r;
-      if (y < 0.16) as('ware', put(b, circlePts(0.065, 20 + (i % 5), 12), BALLS[i % 6], 0.09 + (i % 3) * 0.012, 1.12 + y, Math.cos(t) * r, 0.02));
+      if (y < 0.16)
+        as(
+          'ware',
+          put(
+            b,
+            circlePts(0.065, 20 + (i % 5), 12),
+            BALLS[i % 6],
+            0.09 + (i % 3) * 0.012,
+            1.12 + y,
+            Math.cos(t) * r,
+            0.02
+          )
+        );
     }
-    put(b, [[-0.2, 0], [0.2, 0], [0.12, 0.12], [-0.12, 0.12]], GOLD, 0.05, 1.44, 0, 0.1);
+    put(
+      b,
+      [
+        [-0.2, 0],
+        [0.2, 0],
+        [0.12, 0.12],
+        [-0.12, 0.12]
+      ],
+      GOLD,
+      0.05,
+      1.44,
+      0,
+      0.1
+    );
     put(b, circlePts(0.06, 4, 14), ROSE, 0.06, 1.6, 0, 0.05);
   }
   // its crank, which goes round (gumball.js)
@@ -791,8 +917,13 @@ export function street(S, fair) {
     let deep = 0,
       where = 0.5;
     /** how high it hangs, `u` of the way along: lower where he hangs */
-    const high = u => A[1] + (B[1] - A[1]) * u - Math.sin(u * Math.PI) * 0.8 - deep * Math.exp(-(((u - where) / 0.16) ** 2)) * Math.min(1, Math.min(u, 1 - u) * 8);
-    for (let i = 0; i < M; i++) line.push(put(g, box(0, -0.014, long / M, 0.014), PLUM, 0, 0, 0, 0.02, null, paper(PLUM)));
+    const high = u =>
+      A[1] +
+      (B[1] - A[1]) * u -
+      Math.sin(u * Math.PI) * 0.8 -
+      deep * Math.exp(-(((u - where) / 0.16) ** 2)) * Math.min(1, Math.min(u, 1 - u) * 8);
+    for (let i = 0; i < M; i++)
+      line.push(put(g, box(0, -0.014, long / M, 0.014), PLUM, 0, 0, 0, 0.02, null, paper(PLUM)));
     for (let i = 0; i < N; i++) {
       const m = put(g, circlePts(0.15, 3 + i, 14), '', 0.02, 0, 0, 0.06, GLOW[i % 4]);
       lamps.push({ m, on: true, u: (i + 0.5) / N, jig: 0 });
@@ -918,7 +1049,11 @@ export function street(S, fair) {
         b = (S.girl.x - gx) * nz - (S.girl.z - gz) * nx,
         l = Math.hypot(ix, iz),
         p = (ix * nx + iz * nz) / l;
-      if (Math.abs(p) < 0.35 || (p > 0 ? a < -1.9 || a > 0.5 || Math.abs(b) > 1.7 : a > 1.3 || a < -0.5 || Math.abs(b) > 0.95)) continue;
+      if (
+        Math.abs(p) < 0.35 ||
+        (p > 0 ? a < -1.9 || a > 0.5 || Math.abs(b) > 1.7 : a > 1.3 || a < -0.5 || Math.abs(b) > 0.95)
+      )
+        continue;
       const on = Math.sign(p) * (Math.abs(b) > 0.4 && Math.abs(a) < 0.9 ? 0.15 : 0.8),
         to = Math.max(-1, Math.min(1, -b * 2)),
         k = l / Math.hypot(on, to);
@@ -955,7 +1090,9 @@ export function street(S, fair) {
       // (the gates stand aslant: right beside the arch, along the houses, she is past its line and still on the street)
       street = a > 0 || (S.girl.x - S.at([x, z])[0]) * (x < -3 ? -1 : 1) < -0.5;
     // down the middle of the arch, from before it to behind it: a straight line past the post kept her shuffling against it
-    const way = street ? [...(a > 1.1 || a < 0.5 ? [at(0.95)] : []), at(-0.9), far] : [...(a < -1.1 ? [at(-0.95)] : []), at(0.95), at(2.1)];
+    const way = street
+      ? [...(a > 1.1 || a < 0.5 ? [at(0.95)] : []), at(-0.9), far]
+      : [...(a < -1.1 ? [at(-0.95)] : []), at(0.95), at(2.1)];
     const next = () => {
       const p = way.shift();
       if (p) S.walkThen(...S.at(p), next, way.length ? 0.3 : 0.5);
@@ -978,7 +1115,10 @@ export function street(S, fair) {
       y = c.y + (p.y - c.y) * k;
     return Math.abs(qx * nz - qz * nx) < 1 && y < 2.5;
   };
-  const GATE = { garden: [ARCH.garden, [-12.1, 17], 'bridge'], work: [ARCH.work, [SPOTS.stage[0] + 2.2, SPOTS.stage[1]], 'stage'] };
+  const GATE = {
+    garden: [ARCH.garden, [-12.1, 17], 'bridge'],
+    work: [ARCH.work, [SPOTS.stage[0] + 2.2, SPOTS.stage[1]], 'stage']
+  };
   for (const { hinge } of leaves) {
     hinge.userData.tapWhenVisible = true;
     S.tap(hinge, () => (fair.gate('bridge') ? through(...GATE.garden) && undefined : sfx.knock()), 'tuinhek');
@@ -999,7 +1139,9 @@ export function street(S, fair) {
         out = s * (x - gate[0]),
         her = s * (hx - gate[0]);
       if (her > 14) continue;
-      const near = (Math.hypot(x - gate[0], z - gate[1]) < 1.55 || threaded(gate, hit.point)) && !(her > 0 && her < 4 && out > 0.9),
+      const near =
+          (Math.hypot(x - gate[0], z - gate[1]) < 1.55 || threaded(gate, hit.point)) &&
+          !(her > 0 && her < 4 && out > 0.9),
         // (from the alley or from over there: whatever lies towards the street, or stands before it, and the ground behind the houses)
         behind = side(gate) < 0 && her > 0 && z > 15.2 && (out < 1.2 || (out < 3 && z > gate[1] + 1.6)),
         // (the alley's high wall, from over the bridge: the gate itself may be out of the picture there)
@@ -1038,10 +1180,19 @@ export function street(S, fair) {
   const doors = [-1, 1].map(s => {
     const slide = new THREE.Group(),
       g = new THREE.Group();
-    for (let i = 0; i < 3; i++) put(g, box(-0.445 + i * 0.297, 0.06, -0.15 + i * 0.297, 2.3), i % 2 ? '#3f8076' : '#4a8f84', 0, 0, 0, 0.05);
+    for (let i = 0; i < 3; i++)
+      put(g, box(-0.445 + i * 0.297, 0.06, -0.15 + i * 0.297, 2.3), i % 2 ? '#3f8076' : '#4a8f84', 0, 0, 0, 0.05);
     for (const y of [0.22, 1.98]) put(g, box(-0.42, 0, 0.42, 0.14), CREAM, 0.05, y, 0, 0.03);
     for (const x of [-0.28, 0.28]) put(g, box(-0.035, 2.2, 0.035, 2.52), PLUM, 0.06, 0, x, 0.03);
-    put(g, circlePts(0.4, 13, 28).map(([a, b]) => [a, b * 1.15 + 1.17]), CREAM, 0.05, 0, 0, 0.03);
+    put(
+      g,
+      circlePts(0.4, 13, 28).map(([a, b]) => [a, b * 1.15 + 1.17]),
+      CREAM,
+      0.05,
+      0,
+      0,
+      0.03
+    );
     sole(g, s, 0.62, s < 0 ? ROSE : SKY, 0, 1.18, 0.09, -0.12 * s);
     slide.add(g);
     slide.position.z = 0.36;
@@ -1065,15 +1216,117 @@ export function street(S, fair) {
     ],
     0.06
   );
+  // and out of the garden's, once its bars stand open
+  const shine = light(
+    [
+      [
+        [
+          [gx + 0.6, gz - 0.4],
+          [gx - 0.65, gz + 0.5],
+          [gx + 0.6, gz + 2.9],
+          [gx + 2.6, gz + 1.3]
+        ],
+        '#fff0a8',
+        0.2
+      ]
+    ],
+    0.062
+  );
+  // the hedge behind it lights up with it: leaves in lamplight, flowers, a string of lamps; and lamps among the roses round the arch
+  {
+    const R = rng(12),
+      g = new THREE.Group(),
+      a = new THREE.Group(),
+      LEAVES = [lit('#6aa86c', '#4a8a50', 0.22), lit('#86bd7a', '#5f9a58', 0.22), lit('#a0cc8c', '#7aa862', 0.2)];
+    for (let i = 0; i < 40; i++) {
+      const r = 0.32 + R() * 0.1;
+      put(
+        g,
+        blob(0, 0, r, r * 0.8, i + 70, 13, 0.1),
+        '',
+        0.08 + (i % 4) * 0.02,
+        0.3 + Math.floor(i / 10) * 0.68 + R() * 0.2,
+        -0.1 - (i % 10) * 0.37,
+        0.015,
+        LEAVES[(i * 7) % 3]
+      );
+    }
+    for (let i = 0; i < 22; i++) {
+      const c = [ROSE, CREAM, GOLD, '#f7a8bd', LILAC][(i * 3) % 5];
+      put(
+        g,
+        blob(0, 0, 0.13, 0.12, i + 20, 12, 0.16),
+        '',
+        0.18,
+        (i < 11 ? 0.5 : 1.4) + R() * 0.6,
+        -0.15 - (i % 11) * 0.33,
+        0.02,
+        lit(c, c, 0.25)
+      );
+    }
+    for (let i = 0; i < 7; i++)
+      put(
+        g,
+        circlePts(0.09, i + 4, 14),
+        '',
+        0.22,
+        2.2 - Math.sin(((i + 0.5) / 7) * Math.PI) * 0.18,
+        -0.2 - i * 0.48,
+        0.03,
+        WINDOW
+      );
+    g.position.set(-9.1, 0, 15.79);
+    for (let i = 0; i < 12; i++) {
+      const t = ((i + 0.5) / 12) * Math.PI;
+      put(a, circlePts(0.085, i + 8, 14), '', 0.6, 1.42 + Math.sin(t) * 1.0, Math.cos(t) * 1.3, 0.03, WINDOW);
+    }
+    a.position.set(gx, 0, gz);
+    a.rotation.y = gr;
+    shine.add(g, a);
+    S.glue(g);
+    S.glue(a);
+  }
   // on the alley's wall, where one sees it through the arch: over there it was never white
   {
     const g = new THREE.Group();
-    for (let i = 0; i < 6; i++) put(g, box(-0.95 + i * 0.4, 0.05, -0.55 + i * 0.4, 2.4), '', 0, 0, 0, 0.02, i % 2 ? lit('#dcb27c', '#b58348', 0.4) : lit('#d4a870', '#ad7b42', 0.4));
+    for (let i = 0; i < 6; i++)
+      put(
+        g,
+        box(-0.95 + i * 0.4, 0.05, -0.55 + i * 0.4, 2.4),
+        '',
+        0,
+        0,
+        0,
+        0.02,
+        i % 2 ? lit('#dcb27c', '#b58348', 0.4) : lit('#d4a870', '#ad7b42', 0.4)
+      );
     put(g, box(-0.85, 2.02, 0.95, 2.08), '#7a4f35', 0.08, 0, 0, 0.03);
     // the lamp
     put(g, box(1.03, 2.0, 1.06, 2.4), PLUM, 0.1, 0, 0, 0.03);
-    put(g, circlePts(0.09, 5, 16).map(([a, b]) => [a + 1.045, b + 1.76]), '', 0.1, 0, 0, 0.03, WINDOW);
-    put(g, [[0.85, 1.78], [1.24, 1.78], [1.1, 2.02], [0.99, 2.02]], ROSE, 0.12, 0, 0, 0.03);
+    put(
+      g,
+      circlePts(0.09, 5, 16).map(([a, b]) => [a + 1.045, b + 1.76]),
+      '',
+      0.1,
+      0,
+      0,
+      0.03,
+      WINDOW
+    );
+    put(
+      g,
+      [
+        [0.85, 1.78],
+        [1.24, 1.78],
+        [1.1, 2.02],
+        [0.99, 2.02]
+      ],
+      ROSE,
+      0.12,
+      0,
+      0,
+      0.03
+    );
     g.position.set(3.78, 0, 15.84);
     spill.add(g);
   }
@@ -1110,13 +1363,19 @@ export function street(S, fair) {
       if (lit) return post >= 0 ? post : front ? 10 + ROWS.indexOf(front[1]) : 10;
       return front ? front[1] : post >= 0 ? LANTERNS[post][1] : z;
     },
-    halves = [sweep(town, key), sweep(blank, (x, z) => key(x, z, false)), sweep(floorGay, (x, z) => z), sweep(floorWhite, (x, z) => z)];
+    halves = [
+      sweep(town, key),
+      sweep(blank, (x, z) => key(x, z, false)),
+      sweep(floorGay, (x, z) => z),
+      sweep(floorWhite, (x, z) => z)
+    ];
   WINDOW.polygonOffset = true;
   WINDOW.polygonOffsetFactor = WINDOW.polygonOffsetUnits = -2;
   for (const o of town.children)
     if (o.name === 'baked')
       for (const m of o.children)
-        if (m.material.emissive?.getHex()) Object.assign(m.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+        if (m.material.emissive?.getHex())
+          Object.assign(m.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   let show = null; // { lamps, string, colour }: how far it is
   const reveal = {
     LANTERNS,
@@ -1159,7 +1418,8 @@ export function street(S, fair) {
       for (const { hinge, s } of leaves) hinge.rotation.y = gr - s * (s < 0 ? 2.5 : 1.85) * swing;
       part += ((fair.gate('stage') ? 1 : 0) - part) * Math.min(1, dt * 3.2);
       shake = Math.max(0, shake - dt);
-      for (const { slide, s } of doors) slide.position.x = s * (0.45 + 0.88 * part) + Math.sin(shake * 40) * 0.02 * shake;
+      for (const { slide, s } of doors)
+        slide.position.x = s * (0.45 + 0.88 * part) + Math.sin(shake * 40) * 0.02 * shake;
       // (at the surprise the gates change with the row they stand in)
       const past = !show || show.colour >= ARCH.work[1];
       for (const { g, w } of leaves) {
@@ -1167,6 +1427,7 @@ export function street(S, fair) {
         for (const o of w.children) o.visible = !show || !past;
       }
       spill.visible = part > 0.3;
+      shine.visible = swing > 0.3 && !white;
     },
     /** the loose string of lights */
     rope,
@@ -1179,7 +1440,12 @@ export function street(S, fair) {
     /** the town hall at the end */
     hall,
     /** the gumball machine, for fair-play.js */
-    gums: { at: GUMS, hatch: 0.3, faces: [gums, gumsBare, crank], turn: k => (crank.children[0].rotation.z = crank.children[1].rotation.z = -k * TAU) },
+    gums: {
+      at: GUMS,
+      hatch: 0.3,
+      faces: [gums, gumsBare, crank],
+      turn: k => (crank.children[0].rotation.z = crank.children[1].rotation.z = -k * TAU)
+    },
     state: () => ({ doors: +part.toFixed(2), bars: +swing.toFixed(2) })
   };
 }

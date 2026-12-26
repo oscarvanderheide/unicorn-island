@@ -7966,7 +7966,7 @@ const T0 = { potion: true, metWitch: true },
   T1 = { ...T0, snorkel: true },
   T1b = { ...T1, oars: true },
   T2 = { ...T1b, island: true, boat: 'regenboog', sawMama: true },
-  T3 = { ...T2, fair: { step: 'done', prints: [], ribbon: 1 } },
+  T3 = { ...T2, fair: { step: 'done', prints: [] } },
   T4 = { ...T3, wings: true };
 const BITS3 = ['paddenstoel', 'eikel', 'knoop'];
 const STORY_POINTS = [
@@ -8079,7 +8079,7 @@ const STORY_POINTS = [
         ['paper', 'The fair: the paper is a roll, too big'],
         ['small', 'The fair: the roll is small, to the fairy'],
         ['party', 'The fair: surprise, two parcels'],
-        ['ribbon', 'The fair: together again, along the ribbon'],
+        ['ribbon', 'The fair: together again'],
         ['boat', 'The fair: the boat on its rails'],
         ['done', 'The fair: the star is hers, the sea is open']
       ].map(([step, name]) => [
@@ -8091,7 +8091,7 @@ const STORY_POINTS = [
             island: true,
             boat: 'regenboog',
             star: step === 'done' ? 'worn' : 'cake',
-            fair: { step, prints: STEPS.indexOf(step) >= 3 ? PRINTS : [], ribbon: STEPS.indexOf(step) >= 7 ? 1 : 0 },
+            fair: { step, prints: STEPS.indexOf(step) >= 3 ? PRINTS : [] },
             ...(step === 'done' ? { parrotOar: 'back' } : {})
           },
           at: ['regenboog', 'stand-' + step],

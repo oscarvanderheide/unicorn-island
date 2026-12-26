@@ -16,7 +16,7 @@ export default async function (t) {
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
   const white = process.env.ONLY === 'white';
-  await t.ev(`__p.story('${white ? 'The fair: through the great doors, all white' : 'The fair: together again, along the ribbon'}')`);
+  await t.ev(`__p.story('${white ? 'The fair: through the great doors, all white' : 'The fair: together again'}')`);
   await t.sleep(2500);
   await ready();
   // (pushed, as with the stick: into each gate, on through the alley, out at the other end, and back; and against the walls)

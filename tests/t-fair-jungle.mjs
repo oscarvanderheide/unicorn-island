@@ -49,7 +49,7 @@ export default async function (t) {
   await ready();
   if (process.env.AT === 'open') {
     // long after: the great doors stand wide, seen from the jungle
-    await t.ev(`__p.story('The fair: together again, along the ribbon')`);
+    await t.ev(`__p.story('The fair: together again')`);
     await t.sleep(2000);
     await ready();
     const [x, z] = await js(`__p.places('regenboog')['stand-jungle'] || null`);

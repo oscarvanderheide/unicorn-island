@@ -9,7 +9,7 @@ const NAMES = {
     paper: 'The fair: the paper is a roll, too big',
     small: 'The fair: the roll is small, to the fairy',
     party: 'The fair: surprise, two parcels',
-    ribbon: 'The fair: together again, along the ribbon',
+    ribbon: 'The fair: together again',
     boat: 'The fair: the boat on its rails',
     done: 'The fair: the star is hers, the sea is open'
   },
@@ -335,15 +335,13 @@ export default async function (t) {
       await touch(UP ? -8.9 : -9.4, 0.9, 17.2);
       ok(await until(async () => (await me())[0] < -11.5, 15), 'one tap in the gate, and she is by the bridge');
       await shot('bridge');
-      // (along the wide way, on the ribbon)
+      // (along the wide way)
       await walk([[-16.2, 17], [-20, 16.8], [-25, 17]]);
       await shot('garden');
       // (upright the elephant of the hedge is drawn over the near side of the path)
       await walk([[-30, 16.4], [-35.5, UP ? 15.8 : 16.6], [-40, 17.2], [-44.2, 15.2]]);
-      console.log('     ', JSON.stringify(await js(`__p.toy('lintje')`)));
       await shot('station');
       await touch(-46, 1.2, 14.6);
-      // (from far off the first tap winds up the rest of the ribbon on the way there)
       if (!(await until(async () => (await step()) === 'boat', 7))) {
         await free();
         await touch(-46, 1.2, 14.6);

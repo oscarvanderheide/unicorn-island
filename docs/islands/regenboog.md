@@ -30,7 +30,7 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
    witch's potion makes it small.
 4. **The surprise** (`party`). Everything goes black, only eyes. Lamp after lamp goes on, the colour runs down the street, and everybody comes to her with two parcels in her own paper: her sister and
    her unicorn. *Bubble over the sisters: the star. Then: their boat.* The film: [regenboog-surprise.md](regenboog-surprise.md).
-5. **The ribbon** (`ribbon`). The garden's gate opens. Past the bridge they look up and see the star, high over the rails. A purple ribbon runs through the garden to the station.
+5. **Into the garden** (`ribbon`). The garden's gate opens: roses round the arch, a hedge in lamplight behind it. Nothing leads to the boat, they find it by exploring. Past the bridge they look up and see the star, high over the rails.
 6. **The last parcel** (`boat`). In it is their own boat, on wheels. Round the whole fair, up the last hill by swinging, the star at the top, mama in the sky, and down into the sea.
 7. **Free** (`done`). They sit in the boat at the jetty; the whole sea is open.
 

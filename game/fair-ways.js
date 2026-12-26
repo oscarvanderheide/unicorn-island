@@ -1,5 +1,5 @@
 // The garden's paths (docs/islands/regenboog-garden.md): one wide way from the bridge to the boardwalk, a narrower one to every ride, wider before the ride. All of
-// one height and one paper, so that they read as a single sheet cut to shape; the purple ribbon lies on top (fair-garden.js).
+// one height and one paper, so that they read as a single sheet cut to shape.
 import { THREE, slab, blob, paper, whiteEdge } from './kit.js';
 
 const PATH = '#f3cdb4',

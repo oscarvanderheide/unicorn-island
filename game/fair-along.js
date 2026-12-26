@@ -1,4 +1,4 @@
-// Her sister runs along (docs/islands/regenboog-fair-plan.md, steps 15 to 20): from the parcels along the ribbon to the boat on
+// Her sister runs along (docs/islands/regenboog-fair-plan.md, steps 15 to 20): from the parcels through the garden to the boat on
 // rails, and after the splash on the jetty and in the garden, until they know they want to fly. She stays out of the unicorn's
 // way: it walks behind the girl by itself, so she picks the spot beside her where it is not, and waits when it crosses.
 import { LINES, SPOTS } from './fair.js';
