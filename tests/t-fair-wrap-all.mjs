@@ -50,7 +50,9 @@ export default async function (t) {
     await t.ev(`__p.placeAt(${O[0] + 12.8}, ${O[1] + 16.2})`);
     await t.sleep(2500);
     await shot('0-fresh');
-    ok((await shop()).prints === 0, 'after the story a clean sheet');
+    ok((await shop()).prints === 0 && !(await shop()).sheet, 'after the story no paper: she takes another roll');
+    await t.ev(`(__p.toyDo('werkplaats', 'choose', 2), true)`);
+    ok(await until(async () => (await shop()).sheet === 1, 9), 'a sheet');
     // (through the yellow puddle, and over the sheet)
     await touch(O[0] + 9.9, 0, O[1] + 12.6);
     ok(await until(async () => (await shop()).wet, 9), 'wet shoes');

@@ -1,4 +1,6 @@
 // The workshop behind the fronts (docs/islands/regenboog-fair-plan.md, steps 8 to 12). Here she makes the paper, with her own feet:
+//   the paper      none lies ready: a bare floor, an empty crocodile, and six coloured rolls in the rack that peep out by turns. The one she taps flies up onto
+//                  the wall, and runs through his mouth and out over the floor as her sheet
 //   the paint      three puddles far apart on the floor (fair-puddles.js): what she walks through is on her shoes, mixed with what was there
 //   her prints     wet shoes leave prints on the boards, on the big white sheet, and later out on the square, in the
 //                  colour of the puddle, or of both
@@ -20,7 +22,7 @@ import { THREE, slab, card, ribbon, paper, whiteEdge } from './kit.js';
 import { E, C, S as SM, U, P, piece, ink } from './cut.js';
 import { standCard } from './cardfield.js';
 import { STORY } from './story.js';
-import { SPOTS, LINES } from './fair.js';
+import { SPOTS, LINES, PAPERS } from './fair.js';
 import { drawPrints, printPath, stampPts, SPARKS, SAMPLE } from './paperworks.js';
 import { snapper } from './fair-snapper.js';
 import { barn } from './fair-barn.js';
@@ -47,8 +49,8 @@ const SHOE = 0.2, // how large a print is
   STAR = 0.34,
   GAP = 0.42,
   BIG = 0.84, // the big roll's half thickness: a good deal taller than she is
-  SMALL = 0.3, // what is left of its length after three drops, and it has grown a little slimmer too
-  SIZES = [1, 0.7, 0.48, SMALL],
+  SMALL = 0.175, // what is left of its length after three drops, and it has grown a little slimmer too: 0.7 long and 0.12 thick, the same as in the fairy's arms
+  SIZES = [1, 0.66, 0.38, SMALL],
   SLIM = [1, 0.96, 0.9, 0.8],
   LONG = DEEP / 2; // from its middle to its end
 // the stage door stands askew in its row (fair-square.js): the way in, from the workshop out to the square
@@ -113,7 +115,10 @@ export function workshop(S, fair) {
     stage = () => (after() ? again : fair.at()),
     beyond = step => (after() ? LOOP.indexOf(again) >= LOOP.indexOf(step) : fair.past(step)),
     onTo = step => (after() ? (again = step) : fair.go(step));
-  const hut = barn(S, fair, col => choose(col));
+  /** is there a sheet for her to paint on, or was there? (Prints without a paper: a save from before the choosing) */
+  const hasPaper = () => fair.chosen() || beyond('paper') || saved().length > 0;
+  let fresh = 1; // how far the sheet has come out over the floor (0 .. 1)
+  const hut = barn(S, fair, (col, from) => choose(col, from));
 
   /* ---------------- the paint ---------------- */
   const wetFloor = puddles(S),
@@ -154,6 +159,13 @@ export function workshop(S, fair) {
   };
   across(0);
   root.add(sheet);
+  // (what is still on the roll, going ahead of the sheet as it comes out)
+  const bobbin = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, WIDE, 26), paper(WHITE));
+  bobbin.rotation.z = Math.PI / 2;
+  bobbin.castShadow = true;
+  bobbin.userData.live = bobbin.userData.walkIn = true;
+  bobbin.visible = false;
+  root.add(bobbin);
 
   /* ---------------- prints: shoes and stars, on the sheet and off it ---------------- */
   const shapes = {
@@ -219,6 +231,15 @@ export function workshop(S, fair) {
           if (shown === p.shown) return;
           p.shown = shown;
           m.setMatrixAt(i, shown ? matrix(p) : NONE);
+          m.instanceMatrix.needsUpdate = true;
+        });
+      },
+      /** those for which test(x, z) holds are gone: the sheet comes down over them */
+      gone(test) {
+        list.forEach((p, i) => {
+          if (p.off || !test(p.x, p.z)) return;
+          p.off = true;
+          m.setMatrixAt(i, NONE);
           m.instanceMatrix.needsUpdate = true;
         });
       },
@@ -350,7 +371,7 @@ export function workshop(S, fair) {
     paint();
   };
   const spot = (x, z, a, kind, col) => [+((x - X0) / WIDE).toFixed(3), +((z - Z0) / DEEP).toFixed(3), +a.toFixed(2), kind, col],
-    onPaper = (x, z) => stage() === 'asked' && x > X0 + 0.1 && x < edge() - 0.05 && z > Z0 + 0.1 && z < Z1 - 0.1;
+    onPaper = (x, z) => stage() === 'asked' && fresh >= 1 && x > X0 + 0.1 && x < edge() - 0.05 && z > Z0 + 0.1 && z < Z1 - 0.1;
   /** a print at (x, z), the set's measure: on the sheet it is kept, beside it it only lies there */
   const print = (x, z, a, kind, col) => {
     const on = onPaper(x, z);
@@ -1122,34 +1143,63 @@ export function workshop(S, fair) {
   const dress = () => {
     const col = fair.paper();
     turning = null;
-    snap.paper(col);
+    if (hasPaper()) snap.paper(col);
+    else snap.empty();
+    fresh = hasPaper() ? 1 : 0;
     leaf(oldPaper, col);
+    bobbin.material = paper(col);
     across(0);
-    endPaper.color.set(col === WHITE ? '#ffffff' : col);
+    endPaper.color.set(col);
   };
-  /** only while a sheet lies there to paint on: what is rolled up stays as it is. Whatever is painted already stays on it */
-  const choose = col => {
-    if (stage() !== 'asked' || film || col === fair.paper()) return;
-    if (turning) leaf(oldPaper, turning.col);
+  /** the first one comes out over the bare floor; another one later runs down over the sheet, and whatever is painted stays on it. What is rolled up stays as
+   *  it is. `from`: where the roll was. True: it is taken */
+  const choose = (col, from) => {
+    if (stage() !== 'asked' || film || (fair.chosen() && col === fair.paper())) return false;
     fair.paper(col);
     paint();
-    snap.paper(col);
-    endPaper.color.set(col === WHITE ? '#ffffff' : col);
-    leaf(newPaper, col);
-    across(0);
-    turning = { col, t: 0 };
-    sfx.page();
+    sfx.fwoop();
+    snap.load(col, from, () => {
+      endPaper.color.set(col);
+      if (fresh < 1) {
+        leaf(oldPaper, col);
+        bobbin.material = paper(col);
+        return;
+      }
+      if (turning) leaf(oldPaper, turning.col);
+      leaf(newPaper, col);
+      across(0);
+      turning = { col, t: 0 };
+      sfx.page();
+    });
+    return true;
+  };
+  /** the first sheet: out of his mouth, over whatever was dropped on the floor there */
+  const comeOut = dt => {
+    const out = hasPaper() && snap.through();
+    if (out && !fresh) sfx.page();
+    if (out && fresh < 1) {
+      fresh = Math.min(1, fresh + dt / 1.2);
+      const front = Z0 + DEEP * ease(fresh),
+        under = (x, z) => x > X0 - 0.15 && x < X1 + 0.15 && z > Z0 - 0.1 && z < front + 0.1;
+      for (const l of [...loose, blots]) l?.gone(under);
+      jar.rolled(under);
+    }
+    bobbin.visible = fresh > 0 && fresh < 1;
+    if (bobbin.visible) {
+      const r = lerp(0.3, 0.05, fresh);
+      bobbin.scale.set(r, 1, r);
+      bobbin.position.set(SX, r + 0.02, Z0 + DEEP * ease(fresh));
+      bobbin.rotation.x = -fresh * 14;
+    }
   };
 
-  /** after the story: the roll is hers to wrap with, and a fresh sheet runs out of the snapper's mouth */
-  let fresh = 1;
+  /** after the story: the roll is hers to wrap with, and she can take another one from the rack */
   const renew = () => {
     fair.parts.gotRoll([...wrapping()], fair.paper());
     again = 'asked';
     fair.prints([]);
+    fair.paper(null);
     sync();
-    fresh = 0;
-    sfx.page();
   };
 
   /* ---------------- as the story says ---------------- */
@@ -1191,6 +1241,8 @@ export function workshop(S, fair) {
   };
 
   fair.parts.wrapping = wrapping;
+  /** is the small roll in her arms, hers to give? */
+  fair.parts.holdsRoll = () => fair.at() === 'small' && !fair.parts.rollTaken && !film;
   fair.parts.rollPaper = giftPaper;
   return {
     step({ dt, time: now }) {
@@ -1201,6 +1253,8 @@ export function workshop(S, fair) {
       if (after() && S.gear.fair && !S.gear.fair.again) {
         S.gear.fair.again = true;
         fair.prints([]);
+        fair.paper(null);
+        dress();
       }
       if (at !== seen) {
         // (simply one step on, by somebody else: her prints stay where they lie)
@@ -1234,7 +1288,8 @@ export function workshop(S, fair) {
 
       if (here && !ride && (!S.playing() || S.playing() === pushing) && fair.gate('stage')) walk();
       /* the edge of the sheet */
-      sheet.visible = !beyond('paper');
+      comeOut(dt);
+      sheet.visible = !beyond('paper') && fresh > 0;
       if (at === 'asked') {
         if (inShop && (made || ride) && !film) played += dt;
         if (film?.ph !== 'rollup') {
@@ -1258,7 +1313,6 @@ export function workshop(S, fair) {
         across(ease(Math.min(1, turning.t / 0.9)));
         if (turning.t >= 0.9) dress();
       }
-      fresh = Math.min(1, fresh + dt / 1.1);
       sheet.scale.z = Math.max(0.001, ease(fresh));
       sheet.position.z = Z0 * (1 - sheet.scale.z);
       for (const l of onSheet) l?.upTo(beyond('paper') ? -99 : edge());
@@ -1308,10 +1362,10 @@ export function workshop(S, fair) {
       carried = held;
       roll.visible = held || at === 'paper' || (at === 'asked' && curl > 0.02);
 
-      hut.step(dt, time);
+      hut.step(dt, time, at === 'asked' && inShop && !hasPaper());
       wetFloor.step(dt, hut.blank());
       inHere = inShop ? inHere + dt : 0;
-      snap.step(dt, time, at === 'asked' && inShop && enough() && !snap.cut() && !film, !beyond('paper'), hut.blank());
+      snap.step(dt, time, at === 'asked' && inShop && enough() && !snap.cut() && !film, !beyond('paper') && fresh > 0, hut.blank());
       jar.step(dt);
       shapes5.step(dt);
       stepSparks(dt, time);
@@ -1324,7 +1378,7 @@ export function workshop(S, fair) {
         pogo.z = lerp(home.from[1], home.to[1], k);
         pogo.lift = Math.abs(Math.sin(k * Math.PI * home.n)) * 0.55;
         if (k >= 1) landed();
-      } else if (inShop && at === 'asked' && !ridden && !shown && !wet && !made && !S.playing() && inHere > 2.2) {
+      } else if (inShop && at === 'asked' && !ridden && !shown && !wet && !made && fresh >= 1 && !S.playing() && inHere > 2.2) {
         shown = true;
         way = ROUND.slice();
         leg();
@@ -1340,7 +1394,8 @@ export function workshop(S, fair) {
       werkplaats: {
         state: () => ({
           prints: fair.prints().length,
-          paper: fair.paper(),
+          paper: fair.chosen() ? fair.paper() : null,
+          sheet: +fresh.toFixed(2),
           made,
           starred,
           played: Math.round(played),
@@ -1362,6 +1417,8 @@ export function workshop(S, fair) {
           pogo: [+(pogo.x - ox).toFixed(2), +(pogo.z - oz).toFixed(2)]
         }),
         rollUp,
+        /** paper n of PAPERS, as if she had tapped it in the rack */
+        choose: n => choose(PAPERS[n], [21.5, 1.3, 13.4]),
         jump: snap.jump,
         shake: jar.shake,
         toDoor,
@@ -1369,8 +1426,30 @@ export function workshop(S, fair) {
       }
     },
     spots: { vel: [SX, 0, SZ], rol: [X0, BIG, SZ] },
-    // the whole workshop in one calm picture, from the stage door to the horse
     shots: [
+      // (no paper yet: a step back, so that from the stage door on she sees the empty crocodile and the rack with the rolls)
+      {
+        name: 'werkplaats-kiezen',
+        when: () => stage() === 'asked' && fresh === 0,
+        zone: [LINES.fronts.x, 4, 26, 27.5],
+        pad: 0,
+        ax: SX - 1.1,
+        az: SZ - 0.5,
+        fx: 0.12,
+        fz: 0.2,
+        lag: 0.8,
+        near: 4,
+        side: 7,
+        span: 17,
+        tall: 11,
+        rise: 0.42,
+        riseTall: 0.55,
+        ly: 0.6,
+        glide: 1.7,
+        dof: 0.3,
+        range: 5
+      },
+      // the whole workshop in one calm picture, from the stage door to the horse
       {
         name: 'werkplaats',
         zone: [LINES.fronts.x, 4, 26, 27.5],

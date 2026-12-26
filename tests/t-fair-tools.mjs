@@ -42,6 +42,7 @@ export default async function (t) {
       await t.click(s[0], s[1]);
     };
   await t.ev(`__p.placeAt(${O[0] + 12.8}, ${O[1] + 16.2})`);
+  await t.ev(`(__p.toyDo('werkplaats', 'choose', 2), true)`);
   await t.sleep(2500);
   await shot('0-all');
   const only = process.env.ONLY;

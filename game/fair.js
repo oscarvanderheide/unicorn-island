@@ -13,8 +13,9 @@ export const STEPS = ['jungle', 'square', 'asked', 'paper', 'small', 'party', 'r
 /** the steps in which she is alone on the island: no sister, no unicorn (paper.js, S.alone) */
 export const ALONE = ['jungle', 'square', 'asked', 'paper', 'small', 'party'];
 /** where everything stands, in the set's measure [x, z] (x east, z south). Nobody types these a second time */
-/** what her wrapping paper can be made of: the rolls in the barn's rack (fair-barn.js). Every paint and every mixture must show on every one of them */
-export const PAPERS = ['#fbf8f0', '#f6b9ce', '#aadfc9', '#434b82', '#cbb5ef', '#bd9065'];
+/** what her wrapping paper can be made of: the rolls in the barn's rack (fair-barn.js). Every paint and every mixture must show on every one of them; and no
+ *  white: with little on it, white paper would not be seen for hers in a white fair */
+export const PAPERS = ['#f6b9ce', '#aadfc9', '#434b82', '#cbb5ef', '#bd9065', '#3d7a74'];
 export const SPOTS = {
   landing: [-24.6, 36.2],
   snake: [-12.5, 33.7],
@@ -253,14 +254,17 @@ export function theFair(S) {
       }
       return (gear.fair && gear.fair.prints) || [];
     },
-    /** the colour of her paper, before anything is on it; given one of PAPERS, that is what it is from now on. Her prints stay */
+    /** the colour of her paper, before anything is on it; given one of PAPERS, that is what it is from now on. Her prints stay. Given null: none is chosen
+     *  any more (it still answers with a colour, for whatever has to be drawn) */
     paper(now) {
-      if (now && gear.fair) {
+      if (now !== undefined && gear.fair) {
         gear.fair.paper = now;
         redraw();
       }
       return base();
     },
+    /** has she taken a roll from the rack yet? */
+    chosen: () => PAPERS.includes(gear.fair?.paper),
     /** the paper itself, as a material: it changes by itself as she paints */
     sheet: printed,
     /** a parcel in her paper, `w` x `h` x `d`, its foot at y = 0: the prints as large as on the sheet */

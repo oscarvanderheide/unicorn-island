@@ -218,6 +218,22 @@ export default async function (t) {
       // (by the workshop's gate, through its alley)
       await touch(3.4, 0.9, 17.2);
       ok(await until(async () => (await me())[0] > 8, 15), 'one tap in the gate, and she is in the workshop');
+      // no paper yet: she takes a roll from the rack (PAPER=0..5: which one)
+      await t.sleep(1300);
+      ok(!(await work()).sheet && !(await work()).paper, 'no paper lies ready');
+      await shot('no-paper');
+      await t.sleep(400);
+      await shot('no-paper-2');
+      const i = +(process.env.PAPER || 2);
+      await touch(20.76 + 0.76 * ((i % 2) + 0.5), 0.12 + 0.76 * (2.5 - (i >> 1)), 13.6);
+      ok(await until(async () => (await work()).paper, 4, 30), 'a tap on a roll');
+      await t.sleep(170);
+      await shot('roll-flies');
+      await until(async () => (await work()).sheet > 0.3, 8, 30);
+      await shot('roll-out');
+      ok(await until(async () => (await work()).sheet === 1, 8), 'and it comes out as her sheet');
+      await t.sleep(900);
+      await shot('sheet');
       // through the yellow puddle, over the sheet on her painted feet, a shake of the glitter, and the snapper cuts it off
       await touch(9.9, 0, 12.6);
       ok(await until(async () => (await work()).wet, 9), 'wet shoes');
@@ -233,14 +249,6 @@ export default async function (t) {
         await t.sleep(1300);
         await touch(18.4, 0, 15.9);
         ok(await until(async () => (await work()).glitter > 0, 9), 'glitter');
-      }
-      // PAPER=0..5: her sheet of one of the coloured rolls in the rack (fair-barn.js)
-      if (process.env.PAPER) {
-        const i = +process.env.PAPER,
-          was = (await work()).paper;
-        await touch(20.76 + 0.76 * ((i % 2) + 0.5), 0.12 + 0.76 * (2.5 - (i >> 1)), 13.6);
-        ok(await until(async () => (await work()).paper !== was, 4), 'a tap on a roll: another paper');
-        await t.sleep(700);
       }
       await shot('prints');
       ok(await until(async () => (await work()).snap.calling || (await work()).snap.cut, 60), 'the snapper asks for it');
@@ -272,9 +280,18 @@ export default async function (t) {
     },
     async small() {
       const fee = () => js(`__p.toy('fee')`);
-      // (the fairy waits just inside the stage door, and takes it by herself)
+      // (out through the stage door with it, to the fairy on the street)
       if (!(await fee()).film) await walk([[9.6, 16.9]], async () => !!(await fee()).film);
+      await shot('carry');
+      if (!(await fee()).film) await touch(6, 0.5, 17);
+      await until(async () => (await me())[0] < 3 || (await fee()).film, 7);
+      await shot('carry-street');
+      if (!(await fee()).film) await walk([[-0.4, 19.2]], async () => !!(await fee()).film);
       ok(await until(async () => (await fee()).film === 'krijgt', 10), 'the fairy takes it');
+      if (process.env.HAND) {
+        await t.sleep(700);
+        return shot('hand');
+      }
       for (let k = 1; k < 20 && (await fee()).film; k++) {
         await t.sleep(700);
         await shot('surprise-' + k);
