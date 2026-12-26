@@ -69,7 +69,7 @@ export default async function (t) {
     await touch(O[0] + 21.9, 0.5, O[1] + 13.6);
     ok(await until(async () => (await shop()).paper === '#bd9065', 4), 'on brown paper');
     await until(async () => (await shop()).snap.calling, 30);
-    await touch(O[0] + 13.7, 1.2, O[1] + 12.9);
+    await touch(O[0] + 13.45, 2.02, O[1] + 12.7);
     ok(await until(async () => (await shop()).snap.cut, 9), 'cut');
     ok(await until(async () => (await shop()).ready, 9), 'the edge curls up');
     const r = (await shop()).roll;

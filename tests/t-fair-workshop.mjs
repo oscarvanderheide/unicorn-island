@@ -190,7 +190,7 @@ export default async function (t) {
     }
     ok((await toy()).snap.calling, 'the snapper calls');
     ok(!(await toy()).ready, 'nothing curls up before it is cut');
-    await touch(13.7, 1.2, 12.9);
+    await touch(13.45, 2.02, 12.7);
     ok(await until(async () => (await toy()).snap.cut, 9), 'she jumps, and it is cut');
     await shot('5-snap');
     await until(async () => !(await js('__p.info()')).playing, 5);
