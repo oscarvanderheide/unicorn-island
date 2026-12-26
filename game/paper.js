@@ -9493,7 +9493,8 @@ function frame(now) {
   sun.position.y = lerp(4.6, 24, eve);
   moon.position.y = lerp(22, 4.8, eve);
   // (from the candy island the village's painted sky is a small piece with a hard edge, its foot the sunset's orange)
-  sky.visible = !skyOff && !(set.name === 'regenboog' && eve > 0.4);
+  // (nor in thick steam: it does not fade with the rest)
+  sky.visible = !skyOff && misty < 0.6 && !(set.name === 'regenboog' && eve > 0.4);
   for (const s of stars.children) s.position.y = lerp(28, 3.5 + (s.id % 5) * 0.7, eve);
   // rain: grey and soft, the sun pulled up, grey clouds let down; after it, the rainbow a while (rain.js)
   {
@@ -9734,6 +9735,8 @@ function frame(now) {
         const m = misty * misty * (3 - 2 * misty);
         scene.fog.near = lerp(scene.fog.near, 9, m);
         scene.fog.far = lerp(scene.fog.far, 52, m);
+        // (the sky too, or all that is far off stands against it as a white shape)
+        scene.background.lerp(scene.fog.color, m);
       }
       if (want.haze) {
         scene.fog.near = lerp(scene.fog.near, 170, want.haze);

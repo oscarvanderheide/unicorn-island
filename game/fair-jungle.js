@@ -428,6 +428,21 @@ export function jungle(S, fair) {
     m.position.set(x, y, z);
     if (flip) m.rotation.y = Math.PI;
     into.add(m);
+    // (a trunk ends in a crown of leaves, far above the picture; only from the air is it seen)
+    if (kind === 'trunk')
+      for (const [dx, dy, size, turn] of [
+        [-0.7, -1.3, 2.3, 0],
+        [0.75, -1.2, 2.2, 1],
+        [0, -0.6, 2.4, 0]
+      ]) {
+        const [L, edge] = KINDS.bush,
+          c = picture('fair-bush', L, size, edge);
+        c.position.set(x + dx, h + dy, z + 0.05 + (dx ? 0 : 0.05));
+        if (turn) c.rotation.y = Math.PI;
+        c.castShadow = false;
+        c.userData.walkIn = true;
+        into.add(c);
+      }
   };
   // a thicket's edge, shoulder to shoulder from x0 to x1 (nobody can go in behind it: THICK, below)
   const R = rng(8231),
