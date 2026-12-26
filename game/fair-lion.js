@@ -57,11 +57,24 @@ export function lion(S, fair) {
     }
   };
   f.onTap = () => {
-    if (S.playing()) return;
+    if (S.playing() || lent) return;
     // (in the middle of something: the next comes right after it. After the roar he is tired: he sleeps)
     if (act) again = act !== 'roar';
     else if (Math.hypot(girl.x - x, girl.z - z) < 3) start();
     else S.walkThen(...S.at(STAND), () => !act && !S.playing() && start(), 0.4);
+  };
+  let lent = false;
+  fair.parts.lion = {
+    f,
+    /** he is at the party for a while (fair-keepers.js); false: back in the sun */
+    lend: is => {
+      lent = is;
+      if (is) return;
+      [f.x, f.z] = [x, z];
+      f.lean = 0;
+      mood = 'asleep';
+      act = null;
+    }
   };
   const near = () => S.where() === 'regenboog' && Math.hypot(girl.x - x, girl.z - z) < 14;
   const blown = () => {
@@ -73,6 +86,7 @@ export function lion(S, fair) {
   return {
     step({ dt }) {
       clock += dt;
+      if (lent) return;
       // (he goes away with the plants, as she comes behind the wall: fair-doors.js)
       const wood = fair.parts.jungle.wood;
       seen = wood.visible && wood.position.y > -3.4;

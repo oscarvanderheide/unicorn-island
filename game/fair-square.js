@@ -16,6 +16,7 @@ import { street } from './fair-street.js';
 import { fairPlay } from './fair-play.js';
 import { teacups } from './fair-cups.js';
 import { GUESTS, PARTY, guestActs, leap } from './fair-guests.js';
+import { keepers } from './fair-keepers.js';
 
 const ROSE = '#e8798f',
   CREAM = '#fff4e2',
@@ -205,6 +206,8 @@ export function square(S, fair) {
   });
   const acts = guestActs(S, fair, guests);
   const cups = teacups(S, fair, guests);
+  // (who works on the street: the panda's popcorn cart, the sloth on the lights, the mole upstairs)
+  const staff = keepers(S, fair, { rope: houses.rope, pop: acts.pop, guest: name => guests[GUESTS.findIndex(([n]) => n === name)] });
   /* the unwrapping: they all stand round the parcels. They are there when the light comes on (they went in the dark: the eyes come
      nearer), hold their breath while she opens one, and leap for joy, the nearest first. After the hug each goes home again */
   const flags = new THREE.Group();
@@ -323,6 +326,7 @@ export function square(S, fair) {
         q.cheer = secs;
       }
       streamers(x, z - 0.5);
+      staff.hurray();
     },
     /** and the teacups go round with them */
     whirl: () => cups.party(),
@@ -390,6 +394,7 @@ export function square(S, fair) {
         q.f.lean = Math.sin(q.wob * 20) * 0.26 * q.wob + (gathered ? (q.f.face > 0 ? -1 : 1) * 0.11 * tense : 0);
       }
       cups.step(dt);
+      staff.step(dt);
       // now and then one of them cannot hold it
       if (here && white && !S.playing() && girl.z < S.at([0, LINES.wall.z - 1])[1] && girl.x < S.at([F.x, 0])[0]) {
         hush -= dt;
@@ -402,10 +407,11 @@ export function square(S, fair) {
     toys: {
       ...play.toys,
       kopjes: cups.toy,
+      ...staff.toys,
       plein: {
         state: () => ({ ...houses.state(), white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), acts: guests.map(q => q.act.state()), door: +swing.toFixed(2) })
       }
     },
-    spots: { ...play.spots, theekopjes: [cx, 0.9, cz + 1.7], toneeldeur: [dx, 1, dz] }
+    spots: { ...play.spots, ...staff.spots, theekopjes: [cx, 0.9, cz + 1.7], toneeldeur: [dx, 1, dz] }
   };
 }

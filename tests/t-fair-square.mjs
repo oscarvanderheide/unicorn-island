@@ -117,6 +117,12 @@ export default async function (t) {
     await t.sleep(2600);
     await shot('8-ribbon');
     console.log('step', await step(), JSON.stringify(await fee()));
+    // (the lion and the parrot go back to the jungle, the cart to its own place)
+    for (let i = 0; i < 60 && (await js(`__p.toy('popcornkar').lion`)); i++) await t.sleep(200);
+    await t.sleep(2500);
+    const home = await js(`({ kar: __p.toy('popcornkar'), wie: __p.dbg.figures.filter(f => /^kermis(leeuw|papegaai)$/.test(f.name)).map(f => [f.name, +(f.x - ${o[0]}).toFixed(1), +(f.z - ${o[1]}).toFixed(1), f.frame, f.g.visible]) })`);
+    console.log(home.kar.lion ? 'FAIL ' : 'ok   ', 'the lion and the parrot are home', JSON.stringify(home.wie), 'the cart at', JSON.stringify(home.kar.at));
+    await shot('9-after');
   }
   // the tower's crank from the middle of the street, a gumball chewed; the ball bath in the garden
   if (only === 'play') {
