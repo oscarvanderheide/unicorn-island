@@ -376,9 +376,9 @@ export function weegschaal(S, o) {
     Z = o.z;
   // the beam's height, half its length, how far a pan hangs under it, a pan's half width, how low it can go
   const BY = 2.24,
-    B = 1.3,
+    B = 1.12,
     L = 1.22,
-    PR = 0.66,
+    PR = 0.58,
     REST = 0.2;
 
   /* ---------------- what it is made of ---------------- */
@@ -414,14 +414,14 @@ export function weegschaal(S, o) {
   // two round plates in the floor under the pans
   for (const s of [-1, 1]) {
     const ring = r => circlePts(r, 71, 24).map(([a, b]) => [X + s * B + a, Z + b]);
-    root.add(slab(ring(0.74), 0.016, 0.016, P(GOLD2), P(GOLD2)));
-    root.add(slab(ring(0.62), 0.02, 0.016, P('#7d6b80'), P('#7d6b80')));
+    root.add(slab(ring(0.65), 0.016, 0.016, P(GOLD2), P(GOLD2)));
+    root.add(slab(ring(0.54), 0.02, 0.016, P('#7d6b80'), P('#7d6b80')));
   }
   // the foot and the pillar
   const foot = live();
   foot.position.set(X, 0, Z);
-  add(foot, slab(rect(1.0, -0.56, 0.5), 0.2, 0.24, P(LILAC), P(LILAC2)));
-  add(foot, slab(rect(0.76, -0.46, 0.34), 0.38, 0.18, P(STONE), P(STONE2)));
+  add(foot, slab(rect(0.72, -0.56, 0.5), 0.2, 0.24, P(LILAC), P(LILAC2)));
+  add(foot, slab(rect(0.54, -0.46, 0.34), 0.38, 0.18, P(STONE), P(STONE2)));
   add(foot, tube(0.27, 0.33, 0.2, 8, GOLD2), 0, 0.48, -0.1);
   add(foot, tube(0.17, 0.23, 1.7, 8, STONE), 0, 1.4, -0.1);
   add(foot, tube(0.25, 0.19, 0.12, 8, GOLD), 0, 2.02, -0.1);
@@ -495,7 +495,16 @@ export function weegschaal(S, o) {
         up[0]
       ];
     // (once round, from the right end over the bottom to the left and back over the top)
-    add(beam, card(pts.reverse(), 0.09, P(GOLD), P(GOLD2)));
+    // (drawn for an arm of 1.62: as long as this one is)
+    add(
+      beam,
+      card(
+        pts.reverse().map(([x, y]) => [(x * B) / 1.62, y]),
+        0.09,
+        P(GOLD),
+        P(GOLD2)
+      )
+    );
     add(beam, card(circlePts(0.21, 81, 10), 0.05, P(GOLD2), P(GOLD2)), 0, 0, 0.05);
     add(beam, card(circlePts(0.13, 82, 8), 0.05, P('#d9808f'), P('#b9606f')), 0, 0, 0.09);
     for (const s of [-1, 1]) add(beam, card(circlePts(0.055, 83, 8), 0.04, P('#f7d97e')), s * B, 0, 0.05);
@@ -848,7 +857,7 @@ export function weegschaal(S, o) {
   );
 
   // what she walks round: the foot, and the pans, which hang low
-  S.wall(X, Z - 0.03, 1.02, 0.55);
+  S.wall(X, Z - 0.03, 0.74, 0.55);
   const bodies = pans.map(p => S.solid({ x: X + p.side * B, z: Z0, r: PR - 0.1 }));
 
   /* ---------------- level: the stone unicorn wakes ---------------- */

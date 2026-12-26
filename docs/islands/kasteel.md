@@ -38,7 +38,9 @@ Bubble = what is in the thought bubble.
 7. **The great hall.** Everyone is there but the king is asleep. Wake him with noise: every instrument somebody on
    the stage plays wakes him a bit more, and he sleeps funnier each time. In any order, at any height. All four heard: he blinks, dozes off,
    the whole band plays at once, and he is awake.
-8. **The treasure room.** On the way through, nothing to solve. The huge scales beside the stair are a toy: weigh something as heavy as
+8. **The treasure room.** On the way through, nothing to solve. A calm room: gold on the left (one heap, one
+   chest, the crown, the gems), the way to the stair free in the middle, the scales by themselves on the right, never over the carpet
+   or before the door. The scales are a toy: weigh something as heavy as
    the stone unicorn and she wakes, sneezes and dances on her pan, and the treasures hop along.
 9. **The tower.** Three rooms, each with a key: the living paintings, the theatre of their own adventure, the impossible
    staircase (the hardest puzzle in the game). One gate, before the last turn, and any of the three keys opens it. So she picks
