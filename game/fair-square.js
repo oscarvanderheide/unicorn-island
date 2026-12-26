@@ -363,8 +363,7 @@ export function square(S, fair) {
     const f = S.figure('gast-' + name, bothSides(spec, 0));
     [f.x, f.z] = S.at([x, z]);
     f.face = face;
-    // (`spin`: turned round by the teacup it sits in)
-    const q = { f, glad: glad.map(n => n + 1), far: Math.hypot(x - cx, z - cz - 3), k: 0, wob: 0, joy: 0, shown: -1, peek: 0, spin: 0, face, home: S.at([x, z]), party: S.at([px + PARTY[name][0], pz + PARTY[name][1]]), way: null, wait: 0, lean: 0 };
+    const q = { f, glad: glad.map(n => n + 1), far: Math.hypot(x - cx, z - cz - 3), k: 0, wob: 0, joy: 0, shown: -1, peek: 0, face, home: S.at([x, z]), party: S.at([px + PARTY[name][0], pz + PARTY[name][1]]), way: null, wait: 0, lean: 0 };
     f.onTap = () => {
       if (q.k < 1) {
         // (stiff card on a strut: it rocks once, and holds its laugh)
@@ -560,7 +559,7 @@ export function square(S, fair) {
           }
           if (q.wob > 0) q.peek *= Math.exp(-dt * 6);
         } else q.peek *= Math.exp(-dt * 3);
-        q.f.pose.rotation.y += q.peek + q.spin;
+        q.f.pose.rotation.y += q.peek;
         q.joy = Math.max(0, q.joy - dt);
         if (held && wave >= 0 && e >= 1 && !q.joy) q.joy = 2.5;
         const does = e >= 1 ? q.act.step(dt) : null;

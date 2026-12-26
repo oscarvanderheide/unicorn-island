@@ -11,6 +11,7 @@
 import { THREE, card, slab, circlePts, paper, whiteEdge } from './kit.js';
 import { standCard } from './cardfield.js';
 import { BITS } from './fair-folk.js';
+import { ROUND, GAY, PALE, CUPS, PALE_CUP, cupBack, cupFront, cupEar, potBody, potLid, potEar, potSpout } from './fair-teaset.js';
 import { SPOTS } from './fair.js';
 import { GUESTS, leap } from './fair-guests.js';
 import { run } from './sister.js';
@@ -18,19 +19,21 @@ import { run } from './sister.js';
 const TAU = Math.PI * 2,
   CREAM = '#fff4e2',
   ROSE = '#e8798f',
-  GOLD = '#f0c04e',
   MINT = '#7fcabb',
-  SKY = '#86bfe2',
-  LILAC = '#b79be3',
-  COLS = [ROSE, MINT, GOLD, SKY],
   // the saucer: how far round, how high; the cups: how far from its middle, their rim, and the tea in them
   EDGE = 2.7,
   FLOOR = 0.24,
-  R = 1.74,
-  RIM = 1.06,
+  R = 1.76,
+  // the drawings' measure to the world's
+  CUP = 128,
+  POT = 126,
+  RIM = FLOOR + 105 / CUP,
   FRONT = Math.PI / 2,
   WEST = Math.PI,
   EAST = 0,
+  // the pot's lid; and how far before and behind somebody in a cup its two cards stand
+  TOP = 196 / POT,
+  LAYER = 0.16,
   // spinning: as fast as it goes; from here on they have their arms up; so much of it and she is giddy
   MAX = 11,
   WILD = 4,
@@ -39,61 +42,14 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   smooth = k => k * k * (3 - 2 * k),
   // an angle, 0 .. TAU
   round = a => ((a % TAU) + TAU) % TAU,
-  // (a card turned round, but never quite edge on: a line of paper is nobody)
-  flat = a => {
-    const n = Math.round(a / Math.PI);
-    return n * Math.PI + (a - n * Math.PI) * 0.72;
-  };
+  // looks right or left, somewhere on its way round
+  facing = a => (Math.sin(a) >= 0 ? 1 : -1);
 
 export function teacups(S, fair, guests) {
   const { girl, sfx, root } = S,
     [cx, cz] = SPOTS.carousel,
     [wx, wz] = S.at([cx, cz]);
 
-  /* ---------------- folded card: a ring of flat sides, from radius r0 at y0 to r1 at y1 ---------------- */
-  const band = (g, n, [r0, y0], [r1, y1], col, dot = null, edge = null) => {
-    const k = Math.tan(Math.PI / n),
-      leg = Math.hypot(r1 - r0, y1 - y0),
-      tilt = Math.atan2(r1 - r0, y1 - y0);
-    for (let i = 0; i < n; i++) {
-      const side = new THREE.Group(),
-        a = r0 * k + 0.004,
-        b = r1 * k + 0.004,
-        mat = paper(col),
-        m = card([[-a, 0], [a, 0], [b, leg], [-b, leg]], 0.035, mat, edge || mat);
-      m.position.set(0, y0, r0);
-      m.rotation.x = tilt;
-      side.add(m);
-      if (dot && i % 2 === dot[2]) {
-        const d = card(circlePts(dot[1], 3 + i, 12), 0.02, paper(dot[0]), whiteEdge);
-        d.position.set(0, y0 + (y1 - y0) * 0.5, r0 + (r1 - r0) * 0.5 + 0.035);
-        d.rotation.x = tilt;
-        side.add(d);
-      }
-      side.rotation.y = (i / n) * TAU;
-      g.add(side);
-    }
-  };
-  /** an ear or a spout: a flat strip along `pts`, `w` wide, standing out from the middle */
-  const strip = (g, pts, w, col) => {
-    const left = [],
-      right = [];
-    pts.forEach(([x, y], i) => {
-      const [ax, ay] = pts[Math.max(0, i - 1)],
-        [bx, by] = pts[Math.min(pts.length - 1, i + 1)],
-        d = Math.hypot(bx - ax, by - ay) || 1,
-        h = (Array.isArray(w) ? w[0] + ((w[1] - w[0]) * i) / (pts.length - 1) : w) / 2;
-      left.push([x - ((by - ay) / d) * h, y + ((bx - ax) / d) * h]);
-      right.unshift([x + ((by - ay) / d) * h, y - ((bx - ax) / d) * h]);
-    });
-    const m = card([...right.reverse(), ...left.reverse()], 0.07, paper(col), whiteEdge);
-    m.position.z = -0.035;
-    g.add(m);
-  };
-  const arc = (x, y, rx, ry, from, to, n = 12) => Array.from({ length: n + 1 }, (_, i) => {
-    const a = from + ((to - from) * i) / n;
-    return [x + Math.cos(a) * rx, y + Math.sin(a) * ry];
-  });
   /** the coloured one and its blank one, turned and moved together */
   const both = g => {
     const w = fair.twin(g);
@@ -119,48 +75,55 @@ export function teacups(S, fair, guests) {
     s.rotation.y = (i / n) * TAU;
     dish.add(s);
   }
-  /* ---------------- the pot: it stands on the middle and turns with it, its spout between two cups ---------------- */
-  const pot = new THREE.Group();
-  {
-    const P = [[0.46, 0.02], [0.78, 0.42], [0.84, 0.86], [0.56, 1.3], [0.42, 1.4]].map(([r, y]) => [r, y + FLOOR]);
-    band(pot, 10, P[0], P[1], LILAC);
-    band(pot, 10, P[1], P[2], LILAC, ['#f6e3a8', 0.13, 0]);
-    band(pot, 10, P[2], P[3], LILAC, ['#f6e3a8', 0.1, 1]);
-    band(pot, 10, P[3], P[4], CREAM, null, whiteEdge);
-    strip(pot, [[0.7, 0.75], [0.98, 0.9], [1.14, 1.2], [1.22, 1.52], [1.36, 1.66]].map(([x, y]) => [x, y + FLOOR]), [0.34, 0.17], LILAC);
-    strip(pot, arc(-0.76, 0.84 + FLOOR, 0.44, 0.42, Math.PI * 0.52, Math.PI * 1.48), 0.15, LILAC);
-  }
-  const SPOUT = [1.4, 1.74 + FLOOR],
-    TOP = 1.4 + FLOOR;
-  const lid = new THREE.Group();
-  band(lid, 10, [0.45, 0], [0.3, 0.14], GOLD);
-  band(lid, 10, [0.3, 0.14], [0.03, 0.22], GOLD);
-  for (const a of [0, Math.PI / 2]) {
-    const k = card(circlePts(0.12, 9, 14), 0.05, paper(ROSE), whiteEdge);
-    k.position.y = 0.31;
-    k.rotation.y = a;
-    lid.add(k);
-  }
-
-  /* ---------------- the cups: ten flat sides, a rim, an ear, and tea up to there ---------------- */
-  const cups = COLS.map((col, i) => {
+  /* ---------------- cups and pot: flat cards, one behind the other, that turn to the camera as everybody does. What makes them
+     go round: the dots, in steps, and an ear (and a spout) that slides past in front and behind ---------------- */
+  /** one of them, in colour or blank. `parts` { name: [cards], ... } on the group, all of them hidden */
+  const build = specs => {
     const g = new THREE.Group(),
-      B = [[0.36, 0.06], [0.62, 0.34], [0.7, 0.74]].map(([r, y]) => [r, y + FLOOR]);
-    g.add(slab(circlePts(0.6, 851 + i, 26), FLOOR + 0.06, 0.035, paper(CREAM), whiteEdge));
-    band(g, 10, B[0], B[1], col);
-    band(g, 10, B[1], B[2], col, [CREAM, 0.1, 0]);
-    band(g, 10, [0.72, RIM - 0.1], [0.74, RIM], CREAM, null, whiteEdge);
-    g.add(slab(circlePts(0.64, 861 + i, 24), FLOOR + 0.5, 0.01, paper('#d99a6c'), paper('#d99a6c')));
-    strip(g, arc(0.62, 0.42 + FLOOR, 0.36, 0.25, -Math.PI * 0.5, Math.PI * 0.5), 0.12, col);
-    // (`th` its place on the saucer, `ang` how far it has gone round by itself, `w` how fast, `who` sits in it)
-    return { g, a: (i / 4) * TAU + 0.4, ang: i * 1.3, w: 0, who: null };
-  });
-  const dishes = both(dish),
-    pots = both(pot),
-    lids = both(lid);
-  for (const c of cups) c.both = both(c.g);
+      parts = {};
+    for (const [name, list, k] of specs)
+      parts[name] = list.map(spec => {
+        const m = standCard(spec, spec.h / k);
+        m.visible = false;
+        g.add(m);
+        return m;
+      });
+    g.userData.live = g.userData.tapWhenVisible = true;
+    root.add(g);
+    return { g, parts };
+  };
+  const steps = fn => Array.from({ length: ROUND }, (_, f) => fn(f));
+  const cupSet = (c, cols, dot) => build([['back', [cupBack(c, cols)], CUP], ['front', steps(f => cupFront(c, cols, dot, f)), CUP], ['ear', [cupEar(cols[0])], CUP]]),
+    potSet = c => build([['body', steps(f => potBody(c, f)), POT], ['lid', [potLid(c)], POT], ['ear', [potEar(c)], POT], ['spout', [potSpout(c)], POT]]);
+  /** an ear or a spout at `a` (0: in front): `far` from the middle, its foot `y` high; edge on it is still a strip of card */
+  const slide = (m, a, far, wide, y, deep) => {
+    const s = Math.sin(a),
+      k = Math.cos(a),
+      flip = Math.sign(s) || 1;
+    m.visible = true;
+    m.position.set(s * (far + wide * Math.abs(s)), y - k * 0.045, k > 0 ? deep : -deep);
+    m.scale.x = flip * Math.max(0.24, Math.abs(s));
+  };
+  /** which of the drawings: an eighth of a turn, in ROUND steps */
+  const step5 = a => Math.floor((round(a) / (TAU / 8)) * ROUND) % ROUND;
+  const only = (list, n) => list.forEach((m, i) => (m.visible = i === n));
+  const toCamera = g => {
+    const [ax, az] = S.camAt(),
+      [gx, gz] = S.at([g.position.x, g.position.z]);
+    g.rotation.y = Math.atan2(ax - gx, az - gz) * 0.85;
+  };
+
+  const cups = CUPS.map((cols, i) => ({
+    sets: [cupSet(GAY, cols, GAY.rim), cupSet(PALE, PALE_CUP, PALE.potDots)],
+    // (`a` its place on the saucer, `ang` how far it has gone round by itself, `w` how fast, `who` sits in it)
+    a: (i / 4) * TAU + 0.4,
+    ang: i * 1.3,
+    w: 0,
+    who: null
+  }));
+  const pots = [potSet(GAY), potSet(PALE)],
+    dishes = both(dish);
   for (const d of dishes) d.position.set(cx, 0, cz);
-  for (const p of pots) p.position.set(cx, 0, cz);
   S.solid({ x: cx, z: cz, r: EDGE - 0.05 });
 
   /* ---------------- bubbles out of the spout: they drift up; a tap, or time, and one bursts ---------------- */
@@ -245,10 +208,10 @@ export function teacups(S, fair, guests) {
       f.poseName = fast > WILD ? 'up' : null;
     } else if (q.kind === 'uni') {
       f.view = 'side';
-      f.yaw = flat(c.ang);
+      f.face = facing(c.ang);
     } else {
       f.lean = 0;
-      q.guest.spin = flat(c.ang);
+      f.face = facing(c.ang);
       if (fast > WILD) q.guest.joy = Math.max(q.guest.joy, 0.4);
     }
   };
@@ -258,7 +221,6 @@ export function teacups(S, fair, guests) {
       [x, z] = spot(q.th, EDGE + 0.5);
     f.yaw = null;
     f.poseName = null;
-    if (q.guest) q.guest.spin = 0;
     if (q.off < 1) {
       if (!q.off) {
         q.from = [f.x, f.z];
@@ -336,7 +298,6 @@ export function teacups(S, fair, guests) {
       if (out(q, dt)) q.does = 'home';
     } else if (leap(S, q.guest, ...q.home, dt)) {
       q.f.face = q.face;
-      q.guest.spin = 0;
       guest = null;
     }
   };
@@ -347,11 +308,11 @@ export function teacups(S, fair, guests) {
     rides++;
     const z = S.zus(),
       u = S.uni,
-      her = { kind: 'kid', f: girl, th: FRONT, deep: 0.42, t: 0 },
+      her = { kind: 'kid', f: girl, th: FRONT, deep: 0.72, t: 0 },
       them = [her];
-    if (z && z.out && Math.hypot(z.x - girl.x, z.z - girl.z) < 9) them.push({ kind: 'kid', f: z, th: WEST, deep: 0.34, t: 0 });
+    if (z && z.out && Math.hypot(z.x - girl.x, z.z - girl.z) < 9) them.push({ kind: 'kid', f: z, th: WEST, deep: 0.64, t: 0 });
     if (u && !u.away && u.g.visible && Math.hypot(u.x - girl.x, u.z - girl.z) < 9)
-      them.push({ kind: 'uni', f: u, th: EAST, deep: clamp(RIM + 0.62 - (u.H || 1.1), 0.3, 0.75), t: 0 });
+      them.push({ kind: 'uni', f: u, th: EAST, deep: clamp(RIM + 0.84 - (u.H || 1.1), 0.5, 0.86), t: 0 });
     let t = 0;
     want = c && !c.who ? c : cups.filter(c => !c.who).sort((a, b) => togo(a, FRONT) - togo(b, FRONT))[0];
     on = { go: false, leave: false };
@@ -480,9 +441,9 @@ export function teacups(S, fair, guests) {
     const [x, z] = spot(FRONT, EDGE + 0.5);
     S.walkThen(x, z, () => ride(c), 0.7);
   };
-  for (const c of cups) for (const g of c.both) S.tap(g, () => tapCup(c), g === c.g ? 'theekopje' : undefined);
+  for (const c of cups) for (const { g } of c.sets) S.tap(g, () => tapCup(c), g === c.sets[0].g ? 'theekopje' : undefined);
   for (const g of dishes) S.tap(g, () => tapCup(want || cups.filter(c => !c.who).sort((a, b) => togo(a, FRONT) - togo(b, FRONT))[0] || cups[0]), g === dish ? 'theekopjes' : undefined);
-  for (const g of [...pots, ...lids]) S.tap(g, tapPot, g === pot ? 'theepot' : undefined);
+  for (const { g } of pots) S.tap(g, tapPot, g === pots[0].g ? 'theepot' : undefined);
 
   let waited = 0;
   return {
@@ -509,7 +470,8 @@ export function teacups(S, fair, guests) {
       speed += (goal - speed) * Math.min(1, dt * (to ? 9 : 3));
       const by = speed * dt;
       turn += to && far < TAU - 0.1 ? Math.min(by, far) : by;
-      for (const g of [...dishes, ...pots]) g.rotation.y = turn;
+      for (const g of dishes) g.rotation.y = turn;
+      const now = white ? 1 : 0;
       let sum = 0;
       for (const c of cups) {
         const th = place(c),
@@ -518,25 +480,34 @@ export function teacups(S, fair, guests) {
         c.w += ((c.w < 0 ? -rest : rest) - c.w) * (1 - Math.exp(-dt * slow));
         c.ang += c.w * dt;
         sum += Math.abs(c.w);
-        for (const g of c.both) {
-          g.position.set(cx + Math.cos(th) * R, 0, cz + Math.sin(th) * R);
-          g.rotation.y = c.ang;
-        }
+        // (with it in the same frame, or whoever sits in it lags behind and through its card)
+        if (c.who && c.who.k >= 1 && !c.who.off) [c.who.f.x, c.who.f.z] = spot(th, R);
+        c.sets.forEach(({ g, parts }, i) => {
+          g.visible = i === now;
+          if (!g.visible) return;
+          g.position.set(cx + Math.cos(th) * R, FLOOR, cz + Math.sin(th) * R);
+          toCamera(g);
+          only(parts.back, 0);
+          parts.back[0].position.z = -LAYER;
+          only(parts.front, step5(c.ang));
+          for (const m of parts.front) m.position.z = LAYER;
+          slide(parts.ear[0], c.ang, 0.62, 0.3, 0.42, LAYER + 0.04);
+        });
       }
       stepGuest(dt);
       // the pot: bubbles as hard as the cups go; and its lid
-      const [px, pz] = [Math.cos(-turn), Math.sin(-turn)],
+      const spout = turn + 1.1,
         there = S.where() === 'regenboog';
       if (!white && there) {
         owed += Math.max(0, sum - 5) * 0.09 * dt;
         if (owed >= 1) {
           owed = Math.min(6, owed) - Math.min(1, dt * 8);
-          if (Math.random() < dt * 8) blow(wx + px * SPOUT[0], SPOUT[1], wz + pz * SPOUT[0]);
+          if (Math.random() < dt * 8) blow(wx + Math.sin(spout) * 1.35, FLOOR + 1.62, wz + 0.2);
         }
         if (sum > WILD * 5 && !popped) {
           popped = 7;
           lidUp(6.2);
-          for (let i = 0; i < 9; i++) blow(wx, TOP + 0.2 + Math.random() * 0.5, wz, 0.9 + Math.random(), 1.3);
+          for (let i = 0; i < 9; i++) blow(wx, FLOOR + TOP + 0.2 + Math.random() * 0.5, wz, 0.9 + Math.random(), 1.3);
           sfx.giggle();
         }
       }
@@ -550,10 +521,19 @@ export function teacups(S, fair, guests) {
           sfx.knock();
         }
       }
-      for (const g of lids) {
-        g.position.set(cx, TOP + lidY + (rattle ? Math.abs(Math.sin(rattle * 38)) * 0.05 : 0), cz);
-        g.rotation.set(rattle ? Math.sin(rattle * 30) * 0.08 : 0, turn, lidY * 0.35);
-      }
+      pots.forEach(({ g, parts }, i) => {
+        g.visible = i === now;
+        if (!g.visible) return;
+        g.position.set(cx, FLOOR, cz);
+        toCamera(g);
+        only(parts.body, step5(turn));
+        slide(parts.ear[0], spout + Math.PI, 0.55, 0.46, 0.5, 0.05);
+        slide(parts.spout[0], spout, 0.5, 0.56, 0.62, 0.06);
+        const lid = parts.lid[0];
+        lid.visible = true;
+        lid.position.set(0, TOP + lidY + (rattle ? Math.abs(Math.sin(rattle * 38)) * 0.05 : 0), 0.03);
+        lid.rotation.z = (rattle ? Math.sin(rattle * 30) * 0.08 : 0) + lidY * 0.35;
+      });
       for (const b of bubbles) {
         if (!b.on) continue;
         b.t += dt;

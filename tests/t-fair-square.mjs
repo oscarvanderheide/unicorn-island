@@ -175,7 +175,9 @@ export default async function (t) {
     await shot('c6-all');
     await t.sleep(500);
     await shot('c7-lid');
-    await until(async () => (await cups()).leave, 14);
+    // (a tap beside the saucer: out)
+    await t.click(70, 270);
+    await until(async () => (await cups()).leave, 4);
     await say('leaves');
     for (let i = 1; i < 5; i++) {
       await t.sleep(500);
