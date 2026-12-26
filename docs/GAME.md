@@ -1,7 +1,7 @@
 # Unicorn Island: the whole game
 
 The game in one breath: two sisters dream of an egg, find it in a cave in the forest, and carry it up a mountain, where a baby unicorn
-hatches. She misses her mama. Over the beach, the sea and the candy island the girls bring back the star that is missing from
+hatches. She misses her mama. Over the beach, the sea and the fair the girls bring back the star that is missing from
 mama's picture in the sky, earn the baby her wings, and fly to the castle, where mama comes down, everybody dances, and they are
 flown home to bed. Then the dream begins again, with another egg.
 
@@ -27,7 +27,7 @@ It is two things at once, and every area needs both:
 | Forest | lost without it being scary; the signpost guides you; by night with a lantern, magical | [bos.md](islands/bos.md) |
 | Meadow | small and lost in the corn, a friendly farm, then an adventurous climb until you see it all | [wei.md](islands/wei.md) |
 | Beach | over the dune: the ocean, a deep breath. Then fun, and swimming | [strand.md](islands/strand.md) |
-| Candy island | a surprise party that turns out to be for them | [regenboog.md](islands/regenboog.md) |
+| The fair | white, silent and a little lonely, then the most cheerful evening of the game | [regenboog.md](islands/regenboog.md) |
 | Castle | the big puzzle adventure, and at its end the reward | [kasteel.md](islands/kasteel.md) |
 | Snow, and small islands out at sea | bonuses for whoever can fly | [the list](islands/README.md) |
 
@@ -42,7 +42,7 @@ The beats with their thought bubbles are on each island's page. Together:
 3. **Village:** the potion shrinks the giant pumpkin on the bridge.
 4. **Meadow:** corn, farm, gorge; a storm at the mountain and a night in the shed; the climb; the hatching; mama in the stars, one star missing; a light to the lighthouse.
 5. **Beach:** the ocean; the star seen from the lighthouse; the snorkel, the oar, the boat, the seven rings.
-6. **Candy island:** thrown up by the eruption; a surprise party to welcome them; the present is the star; the baby sees her mama and finds she cannot fly yet; the parrot's feather.
+6. **The fair:** thrown up by the eruption, she is alone; a white, frozen fair; her own wrapping paper; the surprise, her sister and the unicorn back; the ride up to the star; by boat to the castle, a cliff, and the idea to fly; the parrot's feather.
 7. **Forest and beach:** the witch's first try; the gull's feather; the owl's feather, by night; the wings; the first flight.
 8. **Castle:** the gardens, the halls, the tower, the star back in its place, mama, the feast, home to bed.
 

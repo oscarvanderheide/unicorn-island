@@ -1,107 +1,91 @@
-# The candy island (`regenboog`): the surprise party
+# The fair (`regenboog`)
+
+The set, its files and the saves keep the old name `regenboog`. The candy island with the surprise party that stood here before is gone; see
+[what is left of it](#left-over-from-the-candy-island).
 
 ## How it feels
 
-Something is going on here. Nobody has ever visited this island: it lay under the sea until just now. Everybody is busy and nobody wants
-to say with what. At the end it turns out to be for you: a party to welcome the two girls and the baby unicorn. It begins quiet and
-nearly empty and ends as the most cheerful evening of the whole game.
+First strange and a little lonely, never scary: a fair that was meant to be fun and has stopped, all white and silent. Then so cheerful that the girls want
+to go straight back in after the ride for what they have not tried yet.
 
-- **Its part in the game:** the big surprise in the middle. Here the baby gets the lost star, sees her mama from afar and finds out that she cannot fly yet.
-- **At one glance a four-year-old sees who is there and what to do.** One thing in every picture, plain ground or the sea behind it, few
-  things in all. Earlier versions with more in them were each time a mess. Something new comes instead of something, never on top.
-- **It is for the party, or it does not stand here.**
-- **It is a welcome, no birthday:** no candle to blow out, no birthday song.
-- **The bear is bad at hiding, the star is not:** at most a tip or a little light may show behind his back until the present opens.
-  He is a joke for whoever looks; what he hides stays a surprise.
-- **The girls do it themselves:** they make the sweets, fetch the balloons, print the paper with their own feet and press the button.
-
-![the square](regenboog-square.jpg)
+- **At one glance a four-year-old sees who is there and what to do.** One thing to look at in each picture.
+- **One job before the surprise (the paper), only play after it.** Nobody has to be fetched anything.
+- **Nobody has the star.** It is at the top of the roller coaster, in sight once from the garden.
+- **It is a welcome, no birthday,** and no candy town.
+- **The street is a town square:** no rides on it. The rides are in the garden, each in a place of its own with planting no other ride has.
+- Everybody who lives here lives nowhere else in the game.
 
 ## The story here
 
-Bubble = what is in the thought bubble.
+Bubble = what is in the thought bubble. The step in brackets is what the save keeps (`gear.fair.step`). Every beat in full: [the plan](regenboog-fair-plan.md).
 
-1. **Out of the sea.** After the seven rings the island rises under the boat and throws them onto the rainbow in the bay. The parrot has the oar.
-   The lost star comes down behind the big biscuit doors. *Bubble, she: the star.*
-2. **Three lost cubs.** *Bubble, the honey bear: her three cubs.* Each is caught at something: one tangled in bunting, one with party
-   hats over its eyes, one asleep on a balloon. Home again, they hide it all behind their backs, badly. The doors open.
-3. **The square, half ready.** Bunting, a ladder, a table with three small hats, one with a hole for a horn. The huge gummy bear stands
-   behind a lollipop much too thin and holds something behind his back.
-4. **His clue.** A tap on him, or walking up to him. *Bubble, he, one at a time, only what is still missing: a sweet, a balloon,
-   wrapping paper with footprints.*
-5. **The three things, in any order.** Each goes to the table by itself. Nobody counts.
-   - The bakery (tap the west house): a sweet rolls past the bears.
-   - The balloon wood: with nine balloons up to the lamb on its cloud; down on the ground its balloons fly to the table.
-   - The paper works: walk through the paint and over the sheet, then a finger on the roll.
-6. **He turns his back and wraps.** Light all round him. It turns evening. She may go on playing as long as she likes.
-7. **The hats** go on their heads, the one with the hole over the horn. Now they know. He holds out a box with a red button. If nobody
-   presses it for about eight seconds he does it himself.
-8. **Click.** Dark, quiet, and then the cake erupts under their feet, with the light and all the guests. The party train takes all three of them down.
-9. **The present** is for the baby, in the paper they made: the star. It goes on a ribbon round her neck.
-10. **Mama,** faint, in the stars. *Bubble, the baby: the star in its place.* She flaps as hard as she can, comes a hoof's height off the
-    ground, lands on her own feet and is sad.
-11. **Who can help?** *Bubble, the baby: a helicopter. Bubbles, the girls: only "...". Then one over both: the witch on her broom.* The parrot
-    gives a feather with the oar. On to the witch in [the forest](bos.md).
+1. **Thrown ashore** (`jungle`). After the seven rings the sea bursts open under the boat. She lands alone in a small jungle. *Bubble, she: her sister and her unicorn.* The parrot
+   giggles like her sister and leads her to a curtain of huge leaves. Behind it stand enormous doors. She rings the bell, two eyes look out, a tiny door opens and she squeezes through.
+2. **The white fair** (`square`). A street of blank card, and one in colour: the fairy with her hiccuping wand, busy with something under a sheet. *Bubble, the fairy: a big parcel in
+   colourful paper.* She opens the way to the workshop.
+3. **The paper** (`asked`, `paper`, `small`). She makes it with her own feet: paint, stamps with the pogo stick, glitter, and the snapper cuts it off. The roll is too big for the door; the
+   witch's potion makes it small.
+4. **The surprise** (`party`). Everything goes black, only eyes. Lamp after lamp goes on, the colour runs down the street, and everybody comes to her with two parcels in her own paper: her sister and
+   her unicorn. *Bubble over the sisters: the star. Then: their boat.* The film: [regenboog-surprise.md](regenboog-surprise.md).
+5. **The ribbon** (`ribbon`). The garden's gate opens. Past the bridge they look up and see the star, high over the rails. A purple ribbon runs through the garden to the station.
+6. **The last parcel** (`boat`). In it is their own boat, on wheels. Round the whole fair, up the last hill by swinging, the star at the top, mama in the sky, and down into the sea.
+7. **Free** (`done`). They sit in the boat at the jetty; the whole sea is open.
 
-**Afterwards** the cake stays tall and is a ride: a tap, and the train climbs it and comes down again. The children dance round the
-maypole, both sisters can join in, and the honey bear pours lemonade.
+**After that** they row to the castle and find a cliff. On each other's shoulders, on the whale's fountain: nearly. The parrot flies up without any trouble and loses a feather. *Bubbles: a
+helicopter, "...", then the witch on her broom.* He leads them to her in [the forest](bos.md).
 
 ## Just to play
 
-- **The bakery** goes on for ever: chocolate, the oven, sprinkles, throwing the sweet about, eating it and turning a bit into it.
-- **Balloons:** let one swell till it bursts, hang from a bunch, tie some to her sister, the baby, a lamb, the bear.
-- **The paper works:** paint feet in three colours that mix, wrap up whoever stands on the sheet, burst out again.
-- In the bay: the rainbow to slide down, drums with the parrot, sprinkles, the wobbly jelly, the cubs.
-- **The gumball bath** by the doors: walk through it and the balls roll out of her way and back into a heap. A turn of the machine's crank
-  and a gumball rolls out; tap it, and she blows a bubble that lifts her off her feet.
-- The hopscotch of marshmallows. The flamingos' jelly. The man who hides, badly, as a candy cane in the row behind it. The fruit tree between the two houses: the rainbow fruit many animals love.
-- The candyfloss lady; a tap on the sacks and an alpaca brings her sugar. The kick scooter by the doors.
+- **Jungle:** the lion in the sun, the small snake, and after the surprise [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
+- **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, and [the town hall](regenboog-townhall.md) with its clock.
+- **Workshop:** it goes on for ever. A fresh sheet, other paper from the rack, and with a small roll in her arms she wraps up whoever she taps.
+- **Garden:** big wheel, [swing ride](regenboog-swings.md), teacups, ball bath with the elephant in its hedge, maypole, the cart on the rails, the telescope on the boardwalk.
 
 Who does what when touched: [characters.md](../characters.md).
 
 ## Areas now
 
-![from above](regenboog-map.jpg)
+![the garden and the street from above](regenboog-garden/map.jpg)
 
-How each area stands today, kept by whoever adds or moves something there (`placing-things` skill). The map is in the world's measure;
-`set-regenboog.js` uses its own: world = set + (155.05, 53.53). The island lies under the sea until the seven rings are done;
-`?set=regenboog` raises it at once.
+Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in `SPOTS`, `LINES` and `ARCH` at the top of `game/fair.js`; use those and do not type them a second time.
 
-| Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
+| Area | The real place, and who keeps it | What is there | Page |
 | --- | --- | --- | --- |
-| The landing beach, west in the bay | A small sandy beach where the boat comes in. The parrot's, with the band | **Rainbow**, sand, north: its feet on clouds, a sprinkle heap where its slide sets her down. **Band**, a round biscuit floor of its own, south of the way: four drums round the parrot's stone, her mat before them, the perch behind | running in off the boat |
-| The bears' picnic, beside the way | A lawn outside the town's doors. The honey bears came for the day to pick candy floss, before the cubs hid | **Handcart**, on its own lawn south of the way: heaped with floss, the third cub asleep there; the bears' blanket beside it with a honey pot and three little pails in the cubs' colours. **Hedge lawn**, north of the way: three bushes, a cub in one; the snail at its east end | the way itself, where found cubs go home |
-| The biscuit doors | The gate in the wall round the town. The honey bear sits before it | **Doors**: a fan of sand, the way ending at their step, hedges and floss trees mirrored either side. Trees, hedges and the wall sink away while she walks close along the inside, or they hid her | the bear family going home; the doors' film |
-| The floss grove, east in the bay | Where the town's candy floss is picked. The picker is not there, only their ladder and basket | **Three trees**, mint lawn: a cub up in the middle one, the ladder and basket at the first. **Jelly** in front of them, with sprinkles fallen from the crowns | bouncing on the jelly |
-| The square | The town's little square, being dressed for a party. The honey bears keep it | **Stage**, middle of a round biscuit floor: flat until the button, then the cake. **The gummy bear**, right of it, behind his lollipop. **Party table**, left: a stand for sweets, a place for balloons and for paper, three hats. **Two houses** at the back, the bakery west, the sweet shop east, bunting between them, the ladder against the east one by the bunting's end, the fruit tree between them with a row of gumdrops round behind it | the ring round the stage, for the party; the lawn between the doors and the square, for the scooter |
-| The balloon wood, north-west | The town's balloon tree, by the sea. The lambs' lawn | **One tree** with four big balloons, each another colour, and right of it the lamb on its cloud. A bank of pale clouds comes up behind them while she is there. A marshmallow lamb grazes at either side | the ground under the lamb, to go up and come down |
-| The candyfloss corner, south of it | Where the floss for the party is spun. The candyfloss lady keeps it | **Cart**, a small biscuit floor beside the way: two sacks of sugar at it. **Sacks**, ground white with sugar, west: the trough, two alpacas | the alpaca's lane from the sacks to the cart; the lawn south of it, the lollipop snail |
-| The hopscotch, east of the square | Where a child of the island plays | **Hopscotch**, a lilac floor: a row of big marshmallows, the child before the first. **Flamingos' jelly**, south-east of the way: two flamingos; behind it a row of candy canes, and in its gap the birdwatcher, being one. After the party, behind the hopscotch: **maypole** with two children, **lemonade stand** | before the party the lawn behind the hopscotch is empty: the dance comes there |
-| The gumball bath, just inside the doors, east | Where everybody who comes in may play. Nobody keeps it, the machine works by itself | **Bath**, a mint lawn: a round red-rimmed floor full of loose balls, the gumball machine at its north-east shoulder. A camera of its own (`ballenbad`), near and from above, or the biscuit wall hides the balls | walking through the balls, and round it to the hopscotch |
-| The paper works, far east | Where the town's paper is made, by the sea. Nobody seen: it is theirs | **Palette**, yellow ground: three paints, the sheet coming off its big roll, the big lollipop, water to wash in; behind it three paintings on a low line. A camera of its own from higher up (`palet`) | walking over the sheet |
+| Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, one winding path, the lion at its last bend, the leaves; the theatre in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
+| The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, tiny door. The great doors open for good at `party` | [plan](regenboog-fair-plan.md) |
+| Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
+| Workshop, x 7.6..22.4, z 8.6..21.7 | A paper barn, the fairy's | paint, stamps, glitter, snapper, paper rack; the open south side is for the camera | [street](regenboog-street.md), "The workshop as a paper barn" |
+| Garden, x -50..-14, z -2..26 | A small theme park by the sea | one wide way from the bridge to the boardwalk, a short path to each ride. Open on purpose: the lawns south and west of the ball bath | [garden](regenboog-garden.md) |
+| Boardwalk and jetty, x -55..-49 | A pier | planks, look-out with telescope, the boat | [garden](regenboog-garden.md) |
 
-## Rules that came out of playing it
+**Where pages differ,** the one of the place itself holds (garden, street, town hall, surprise) over the plan.
 
-- **The camera** stands still in each place and glides to the next. It never turns with every step she takes, and does not zoom for a toy.
-- The zones of two neighbouring cameras must not overlap: the one she is in holds on, and the next place then stays out of the picture.
-- **No water in the bay:** she has just come over the ocean.
-- From the honey bear none of the cubs' hiding places may be in the picture.
-- The west shore cannot move: jetty, boat, voyage and the parrot's film hang on it.
-- **A ladder leans on something.** One thing is one shape, and nothing hangs in the air.
-- She must not get behind the houses, where nobody sees her: the gumdrops close it off, visibly.
-- One honey bear: at home on the square, or at its stand, and it changes places only out of the picture.
+## Rules for building here
 
-How the toys and the films work, and why: [regenboog-party-plan.md](regenboog-party-plan.md). Tests: `t-paper-town` (every place, on
-foot), `t-paper-party`, `t-paper-partytrain`, `t-paper-sweetroad`, `t-paper-cloudwood`, `t-paper-paperworks`, `t-paper-baycubs`.
+- **How a thing stands is read every frame** (`fair.past('party')`, `fair.gate('stage')`, `fair.white()`), never remembered by the piece itself. That keeps it whole after a reload or a jump in the story book.
+- **Everything has a blank white twin** (`fair.twin`) until the surprise, also what is added to the garden. Never change a shared `paper()` material. Not white: she, the parrot, the jungle, the fairy, the workshop's paint.
+- **She is alone from `jungle` to `party`** (`ALONE` in `fair.js`): no sister, no unicorn, no way off the island.
+- **Camera:** one still picture per place that glides into the next, no zoom for a toy. A place that gets a picture of its own needs it upright too: `tall` and `riseTall`, and `up` for a film's shot
+  with a fixed `dist` and `fov`. Upright such a shot is only a quarter as wide.
+- **What stands south of her must not hide her.** The ball bath's hedge sinks away while she is behind it.
+- **A tap on the way on must reach the way:** what stands beside a gate or a path takes taps only where it is drawn.
+- **Things carried off or going home leave the picture first,** also in the tall picture of a phone held upright.
 
-Earlier versions: [history/regenboog.md](../history/regenboog.md).
+## Where the code is
 
-## Sound effects
+`game/set-regenboog.js` is the ground, the cameras and what is built; `game/fair.js` the steps, places and what all pieces share. Each piece is a `game/fair-<piece>.js`, with what it does at its top:
 
-The parrot, the alpacas and the flamingos have recorded sounds of their own during their tricks (`game/recordings.js`). The parrot still plays the drum pattern itself.
+- jungle and doors: `jungle`, `lion`, `doors`, `theatre`
+- street and surprise: `street`, `townhall`, `square`, `guests`, `keepers`, `parade`, `fairy`, `dark`
+- workshop: `workshop`, `barn`, `puddles`, `stamps`, `glitter`, `snapper`, `wrap`; the prints themselves in `game/paperworks.js`
+- garden: `garden`, `ways`, `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`, `armadillo`
+- ride and after: `station`, `ride`, `track`, `along`, `cliff`
 
-The honey bear, cubs, gummy bear and candy lambs have distinct recordings. The hidden gummy bear’s occasional hint carries six steps.
+**Tests:** `t-fair-story` plays the whole story (`UP=1 FINGER=1` upright with touches), `t-fair-phone` every place at phone size, and most pieces have a `t-fair-<piece>` of their own. In the story
+book (`?dev`) the points are called "The fair: ...". What playing it brought up, and what is still unchecked: [regenboog-fair-playtest.md](regenboog-fair-playtest.md).
 
-Wrapping a present or folding the painted sheet gives a paper flick. Pressing a soft tile makes a short rubber sound.
+## Left over from the candy island
 
-Hide-and-seek hints are silent until she guesses or finds her sister.
+Not to be built on: [regenboog-party-plan.md](regenboog-party-plan.md), `regenboog-party/`, `regenboog-map.jpg` and `regenboog-square.jpg`, and the tests `t-paper-town`, `-party`, `-partytrain`, `-sweetroad`,
+`-cloudwood`, `-paperworks` and `-baycubs`. The game files of that time are listed under "Out of the island" in the plan. The set does not build them any more, but some are still imported elsewhere for a drawing: look before removing one.
+In [characters.md](../characters.md) the candyfloss man, marshmallow sheep, hopscotch child, honey bear with cubs and gummy bear belong to it too. Earlier still: [history/regenboog.md](../history/regenboog.md).

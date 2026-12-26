@@ -1,11 +1,11 @@
 # The candy island as a surprise party to welcome them: the plan to build from
 
-**Status: built.** [The island's page](regenboog.md) says how it is now; this file keeps why, and how the toys work. The party welcomes the girls and the unicorn: no birthday, no candle to blow out, no "Lang zal
+**Status: gone.** [The fair](regenboog.md) stands here now. This is how the island before it was thought out, and how its toys worked. The party welcomes the girls and the unicorn: no birthday, no candle to blow out, no "Lang zal
 ze leven". It is risky to build, so build it in small steps and check each with care. Step 1 (two tries) is done.
 
 Why: the old island had many fun things but was a bit of a mess and not memorable. The new one should feel like a magical
 Disneyland. Old things may be used again but need not be. No slide down from the cake: the water slide on the meadow's mountain is
-much more impressive. Where `regenboog.md` says something else, that page is right.
+much more impressive.
 
 The same plan in plain words: <https://claude.ai/artifact/FYi8kUpEr5aPhb6tgMY1Qd>. Pictures: `regenboog-party/*.jpg`,
 drawn by `tests/islands/regenboog-party.html?pic=<name>` with the game's own figures. They show ideas and mood, not the game's camera.

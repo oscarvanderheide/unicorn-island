@@ -1,6 +1,6 @@
 # The palm island (`set-palm.js`)
 
-A small sandy island far south in the sea (`ORIGIN.palm`), at the west end of the row of sandbanks by the candy island, which lead there. A
+A small sandy island far south in the sea (`ORIGIN.palm`), at the west end of the row of sandbanks by the fair, which lead there. A
 bonus for whoever goes sailing: the story never needs it.
 
 **How it feels:** a pirate's hideaway, quiet and sunny. One thing to find, and open sand round it. More things would spoil it.

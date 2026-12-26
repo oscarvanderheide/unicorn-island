@@ -28,7 +28,7 @@ Bubble = what is in the thought bubble.
 2. **The fishing jetty, the climb, the ocean.** Up the stair behind the dune, a bit tired at the top. If she stays standing
    a gull shows the way on.
 3. **The lighthouse** calls with its turning light. Up there it is evening and she turns the lamp with her finger, until its light
-   finds the star that fell in the sea, far out in the south-east where the candy island sleeps. The view from the top looks that
+   finds the star that fell in the sea, far out in the south-east where the fair sleeps. The view from the top looks that
    way; the rowing boat and the rings are not in it. One small tip of the star shows; in the light it slowly comes up, small and calm, without
    flashes. *One bubble over both sisters: "...", the star on the waves, a boat beside
    the star.*
@@ -44,7 +44,7 @@ Bubble = what is in the thought bubble.
    opens like a mouth, the crab slides off, and there lies the oar. A tap on that and it is hers. With the oar back to the boat. *Bubble, she: the star on the waves.*
 8. **The seven rings.** Once she sits in the boat with the oar they come up out of the water, never before. The last ones lie
    in a row to the east, so she sails due east into the film. The star floats ahead and is off again each time she comes
-   near. After the seventh the sea boils and throws them up: [the candy island](regenboog.md).
+   near. After the seventh the sea boils and throws them up: [the fair](regenboog.md).
 
 Later, when the witch has asked for it:
 
@@ -111,7 +111,7 @@ The chart (`beachchart.js`) is an old treasure map: worn, folded parchment, brow
 a lily to the north and no letters. The red cross is its only strong colour. Never bright flat colours or toys on it: that makes it
 a cartoon. It is framed on the island, to scale: only the last planks of the way in, landmarks in their own order of size.
 Look at it: `tests/t-strand-chart.mjs`.
-The bucket gull arrives when the witch asks for the other feathers after Candy Island. The lagoon reaches farther
+The bucket gull arrives when the witch asks for the other feathers after the fair. The lagoon reaches farther
 east and south. At the striped bar north of the square, the guitarist plays for them; each dancer has a joke of their own
 when tapped. A tap on the bar or its glass: she
 walks up, drinks a glass and puts it back.
