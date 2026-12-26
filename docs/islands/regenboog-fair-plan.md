@@ -268,7 +268,7 @@ back as soon as it runs. Commit your own files by path. Other sessions are worki
 | Piece | Files | What | Needs |
 | --- | --- | --- | --- |
 | **0. Ground** (first, alone) | `set-regenboog.js` (new), `lands.js`, `boat.js`, `voyage.js`, `starchase.js`, `islets.js`, `feathers.js`, `paper.js`, new `fair.js` | Land (also the walled bay in the south, till now `cove` in `biscuit-gate.js`), wall as a plain block, what stands in for `S.shared.rainbow` (`top`, `foot`, `land()`: where the blast sets her down), places, shots, jetty. `fair.js`: the step in the save, `go(step)`, `S.shared.fair`, white twins, `S.alone`. Story book points. **And the whole story with stand-ins**: a plain card for the fairy, a box for the roll, a tap for every step, and the ride as a boat gliding along the curve, so that it can be walked from the boat to the star | |
-| **1. Jungle** | `fair-jungle.js`, `fair-doors.js` | Steps 2 to 6: plants, parrot, snake, bell, eyes, tiny door, the wall that sinks | 0 |
+| **1. Jungle** | `fair-jungle.js`, `fair-doors.js`, `fair-lion.js` | Steps 2 to 6: plants, parrot, snake, bell, eyes, tiny door, the wall that sinks | 0 |
 | **2. Square** | `fair-square.js`, `fair-fairy.js` | Steps 6, 7, 13, 14: fronts, merry-go-round, gumballs, white people and animals, the fairy, black, eyes, surprise, parcels | 0 |
 | **3. Workshop** | `fair-workshop.js` | Steps 8 to 12: paint, prints, horse, roll, stuck, potion | 0 |
 | **4. Ride** | `fair-ride.js`, `fair-station.js` | Steps 16 to 19 and the cart | 0 |
@@ -337,6 +337,8 @@ It may also return `shots` (they come before piece 0's own, for a camera of its 
 **All six pieces are in, finished.** The whole story in one go, by taps, on to the witch: `FROM=blast CASTLE=1 WITCH=1 node cdp.mjs tests/t-fair-story.mjs`; one stretch: `FROM=small TO=boat`; the game closed and opened again at every step: `REOPEN=1`. 
 
 **The garden to play in** (`fair-garden.js`, `fair-wheel.js`; the test is `t-fair-garden.mjs`). The big wheel: a tap and they walk out on its planks, and each hops into a gondola of her own; the picture goes up with her. Every tap is a shove, and fast enough the gondolas slap the water and a flamingo flaps. It lets them out by itself. The flamingos (one with her legs, one with her neck), the children at the maypole with their dance, and the alpacas with hairdos and bubble gum are the toys the candy town had. The sugar the alpacas carried to the candy floss cart is not on this island: there is no cart. Nobody walks on the pond.
+
+**The lion** (`fair-lion.js`, drawings in `fair-lion-card.js`; the test is `t-fair-lion.mjs`; how he plays and where he lies is fill-in): asleep in the sun at the last bend of the jungle path, never before it: the first stretch is hers alone. No part in the story, no film, no camera of his own. A tap: he yawns; the next: a big breath, and "mew"; the next: a real roar that shakes the jungle and blows his mane over his own face. He is sand and rust, not bright, and asleep until she taps him, so the parrot stays what she looks at. He sinks away with the plants when she is behind the wall.
 
 **Saving:** the game is kept at every step and at the end of every film or toy, with the place where it brought her. At `party` a place in the workshop does not count: she is put beside the parcels. At the splash the jetty is kept, though they still sit in the boat.
 

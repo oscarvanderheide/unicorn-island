@@ -162,6 +162,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | parrot (papegaai) | squawks; the oar and drum story | own |
 | the fair's parrot (kermispapegaai) | flies ahead to the doors; giggles just like her sister, so that she looks round; pecks her through the little door when she is stuck | own |
 | the fair's small snake (kermisslang) | a tap: ties himself in a bow, looks at it, is proud of it, and pulls himself loose | own |
+| the fair's lion (kermisleeuw) | sleeps in the sun at the last bend of the jungle path. A tap: opens his eyes and yawns; the next: sits up, takes a big breath and says a tiny "mew", and looks as if it was not him; the next: a very deep breath and a real roar, the plants shake, leaves fly and his mane blows over his face; he shakes it back, is proud, and lies down again | own |
 | birds baaivogel1–2, suikervogel1–3 | fly to another perch | flock |
 | snails baaislak, lollyslak | baaislak draws with sugar, lollyslak shuts its door and puts a light on | own |
 | honey bear and cubs | their story; a hug; after the party the big one pours lemonade | own |
