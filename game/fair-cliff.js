@@ -110,7 +110,10 @@ const SEA = [
   ON = [
     ...SEA,
     [12.3, 12.2],
-    [9.8, 6.5],
+    // (between the bench by grandma's house and the lantern)
+    [10.9, 6.5],
+    [10.8, 0],
+    [10.2, -6],
     [10.2, -10],
     [10.2, -24],
     // (between the trees as the paths go: the landing glade, the signpost, along to her clearing)
@@ -121,6 +124,18 @@ const SEA = [
     [-13, -42.9],
     [-20.9, -41.4],
     // (so near that she sees them: there her film begins)
+    [-25.7, -39.2]
+  ],
+  // and from the forest's own jetty, if they land there
+  WEST = [
+    [-26.1, -20.9],
+    [-25.4, -22.5],
+    [-23.3, -25.1],
+    [-21.2, -27.5],
+    [-19.5, -30],
+    [-21.4, -33.5],
+    [-23, -35.3],
+    [-24.8, -37.7],
     [-25.7, -39.2]
   ];
 
@@ -1022,28 +1037,59 @@ export function castleCliff(S, ferry) {
 
   /* ---------------- the way on: the parrot knows it. He flies ahead, waits, and calls when they lie still: over the sea, and on land
      too, as far as the witch's clearing ---------------- */
-  const legs = ON.slice(1).map((q, i) => Math.hypot(q[0] - ON[i][0], q[1] - ON[i][1])),
-    LONG = legs.reduce((a, b) => a + b, 0),
-    onWay = d => {
-      let i = 0;
-      while (i < legs.length - 1 && d > legs[i]) d -= legs[i++];
-      const k = clamp(d / legs[i]);
-      return [mix(ON[i][0], ON[i + 1][0], k), mix(ON[i][1], ON[i + 1][1], k)];
+  const wayOf = pts => {
+      const legs = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1])),
+        way = {
+          long: legs.reduce((a, b) => a + b, 0),
+          at: d => {
+            let i = 0;
+            while (i < legs.length - 1 && d > legs[i]) d -= legs[i++];
+            const k = clamp(d / legs[i]);
+            return [mix(pts[i][0], pts[i + 1][0], k), mix(pts[i][1], pts[i + 1][1], k)];
+          },
+          // (how far along the way somebody is, and how far off it)
+          along: (x, z) => {
+            let best = { d: 1e9, s: 0, way },
+              s0 = 0;
+            legs.forEach((l, i) => {
+              const [ax, az] = pts[i],
+                [bx, bz] = pts[i + 1],
+                k = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / (l * l)),
+                d = Math.hypot(ax + (bx - ax) * k - x, az + (bz - az) * k - z);
+              if (d < best.d) best = { d, s: s0 + k * l, way };
+              s0 += l;
+            });
+            return best;
+          }
+        };
+      return way;
     },
-    // (how far along the way somebody is, and how far off it)
+    onWay = wayOf(ON),
+    westWay = wayOf(WEST),
+    // (the way round by the village, unless they come in at the forest's own jetty, or walk nearer to the path from there)
     along = (x, z) => {
-      let best = { d: 1e9, s: 0 },
-        s0 = 0;
-      legs.forEach((l, i) => {
-        const [ax, az] = ON[i],
-          [bx, bz] = ON[i + 1],
-          k = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / (l * l)),
-          d = Math.hypot(ax + (bx - ax) * k - x, az + (bz - az) * k - z);
-        if (d < best.d) best = { d, s: s0 + k * l };
-        s0 += l;
-      });
-      return best;
-    };
+      const a = onWay.along(x, z),
+        b = westWay.along(x, z);
+      return (ferry.state().mode ? Math.hypot(x - WEST[0][0], z - WEST[0][1]) < 9 : S.where() === 'bos' && b.d < a.d) ? b : a;
+    },
+    eye = new THREE.Vector3();
+  /** a spot so high over the ground, brought into the picture if it lies outside it (some rooms' cameras stand still while she
+   *  is at the edge), clear of the buttons */
+  const inView = (x, y, z) => {
+    eye.set(x, y, z).project(S.camera);
+    const cx = Math.max(-0.76, Math.min(0.76, eye.x)),
+      cy = Math.max(-0.5, Math.min(0.45, eye.y));
+    if (eye.z < 1 && cx === eye.x && cy === eye.y) return [x, z];
+    if (eye.z >= 1) return [girl.x, girl.z];
+    const o = S.camera.position;
+    eye.set(cx, cy, 0.5).unproject(S.camera).sub(o);
+    const k = (y - o.y) / eye.y;
+    return k > 0 && k < 60 / eye.length() ? [o.x + eye.x * k, o.z + eye.z * k] : [girl.x, girl.z];
+  };
+  // (a tap where he flies is for him, whatever stands behind or before him: paper.js, pickAt)
+  bird.leads = true;
+  // (her sister in this film's hands: the boat itself leaves her alone meanwhile, set-regenboog.js)
+  ferry.taken = () => aboard;
   const G = { on: false, x: 0, y: 0, z: 0, wait: 0, call: 0, gone: false };
   // (a tap on him ashore: after him! At sea it steers that way by itself)
   bird.onTap = () => {
@@ -1052,7 +1098,8 @@ export function castleCliff(S, ferry) {
       return;
     }
     if (!G.on || S.playing()) return;
-    const [x, z] = onWay(along(girl.x, girl.z).s + 6);
+    const w = along(girl.x, girl.z),
+      [x, z] = w.way.at(w.s + 6);
     G.wait = 0;
     G.call = 0;
     bird.hopV = 1.2;
@@ -1077,14 +1124,14 @@ export function castleCliff(S, ferry) {
         return;
       }
     } else {
-      if (!sea && (LONG - w.s < 1.5 || (S.where() === 'bos' && S.playing()))) {
+      if (!sea && ((w.way.long - w.s < 1.5 && w.d < 2.5) || (S.where() === 'bos' && S.playing()))) {
         G.gone = true;
         sfx.parrot();
         return;
       }
       const near = G.call > 0,
         far = near ? 2.2 : sea ? 6.2 : 4;
-      let [tx, tz] = onWay(w.s + far);
+      let [tx, tz] = w.way.at(w.s + far);
       // (off the way: he is never further than this from them, on the side they should go)
       const m = Math.hypot(tx - girl.x, tz - girl.z);
       if (m > far) {
@@ -1092,7 +1139,12 @@ export function castleCliff(S, ferry) {
         tz = girl.z + ((tz - girl.z) / m) * far;
       }
       // (over the whale's back, never before his face)
-      const ty = sea ? (rest > 0 && Math.hypot(G.x - whale.x, G.z - whale.z) < 4.5 ? 3.6 : 1.7) : (S.heightAt(tx, tz) ?? 0) + 1.15;
+      let ty = sea ? (rest > 0 && Math.hypot(G.x - whale.x, G.z - whale.z) < 4.5 ? 3.6 : 1.7) : (S.heightAt(tx, tz) ?? 0) + 1.15;
+      if (!sea) {
+        [tx, tz] = inView(tx, ty, tz);
+        // (close to her: over her head, not before her)
+        if (Math.hypot(tx - girl.x, tz - girl.z) < 1.4) ty += 0.9;
+      }
       if (!G.on) {
         // (down from the cliff's edge, or in from the side)
         G.on = true;
@@ -1122,12 +1174,12 @@ export function castleCliff(S, ferry) {
       }
       if (near) bird.face = Math.sign(girl.x - G.x) || 1;
       else {
-        const [fx] = onWay(w.s + 9);
+        const [fx] = w.way.at(w.s + 9);
         if (Math.abs(fx - G.x) > 0.5) bird.face = Math.sign(fx - G.x);
       }
       // (and with the wind behind them, as long as they follow him)
-      if (s.mode === 'sail' && w.d < 9) {
-        const [ax, az] = onWay(w.s + 6),
+      if (s.mode === 'sail' && w.d < 9 && w.way === onWay) {
+        const [ax, az] = w.way.at(w.s + 6),
           b = ferry.boat,
           m = Math.hypot(ax - b.x, az - b.z) || 1,
           same = (Math.cos(b.a) * (ax - b.x) - Math.sin(b.a) * (az - b.z)) / m;

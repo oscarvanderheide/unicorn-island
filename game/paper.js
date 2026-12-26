@@ -6795,6 +6795,9 @@ function pickAt(cx, cy) {
       !(h.object.userData.fig === zus && !zus.out) &&
       (!h.object.userData.fig || (h.object.userData.fig.g.visible && solidAt(h.object.userData.fig, h.uv))),
     first = hits.find(fair);
+  // (somebody who shows the way, fair-cliff.js's parrot: a tap where he is drawn is for him, not for the bench he flies over)
+  const lead = hits.find(h => h.object.userData.fig?.leads && fair(h));
+  if (lead && lead.distance < first.distance + 4) return lead;
   const hers = h => h.object.userData.fig === girl || h.object.userData.inHand;
   if (first && hers(first)) {
     const behind = hits.find(h => h !== first && fair(h) && h.object.userData.tap && !hers(h));

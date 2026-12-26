@@ -1,5 +1,5 @@
 // By boat to the castle (docs/islands/regenboog-fair-plan.md): rowed, tapped and watched, a picture at every beat.
-//   SPEED=3 ONLY=where,row,try,whale,again,on,land node cdp.mjs tests/t-fair-cliff.mjs      (on: to the witch by taps on the parrot; BEATS=top,heli: only these pictures; ONLY=castle CASTLE='The castle island')
+//   SPEED=3 ONLY=where,row,try,whale,again,on,west,land node cdp.mjs tests/t-fair-cliff.mjs      (on: to the witch by taps on the parrot; BEATS=top,heli: only these pictures; ONLY=castle CASTLE='The castle island')
 const W = 750,
   H = 313;
 export default async function (t) {
@@ -204,10 +204,47 @@ export default async function (t) {
       }
       if (c.guide && !(at.mode && at.mode !== 'sail')) {
         const [x, y] = await js(`__p.screenOf('kliffpapegaai')`);
+        if (!at.mode) console.log('  he', Math.round(x), Math.round(y), 'she', JSON.stringify(at.girl), x < 40 || x > 710 || y < 40 || y > 280 ? 'OUT OF THE PICTURE' : '');
         await tap(Math.max(60, Math.min(690, x)), Math.max(75, Math.min(250, y)));
       }
       await t.sleep(700);
     }
+  }
+  // west: the game opened again after the feather, into the boat with her sister, out at the forest's own jetty, and to the witch
+  if (PART.includes('west')) {
+    await open('By boat to the castle: the feather, on to the witch');
+    await t.ev(`__p.toyDo('boot', 'goTo', 112, 74)`);
+    await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+    for (let i = 0; i < 50 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
+    await t.sleep(3500);
+    const boot = () => js(`__p.toy('boot')`);
+    if ((await boot()).mode !== 'sail') {
+      const [x, z] = await boat();
+      await tap(...(await js(`__p.screenOf(${x}, 0, ${z})`)));
+      for (let i = 0; i < 25 && (await boot()).mode !== 'sail'; i++) await t.sleep(300);
+    }
+    await t.sleep(800);
+    await shot('west-boat');
+    console.log('in the boat', (await boot()).mode, 'she', JSON.stringify(await js(`__p.posOf('girl')`)), 'sister', JSON.stringify(await js(`__p.posOf('zus')`)));
+    const b = await boot(),
+      m = b.moors[b.names.indexOf('bos')];
+    await t.ev(`__p.toyDo('boot', 'launch', 'bos')`);
+    await t.sleep(500);
+    await t.ev(`__p.toyDo('boot', 'goTo', ${m[0] - 6}, ${m[1] + 6})`);
+    await t.sleep(300);
+    await t.ev(`__p.toyDo('boot', 'goTo', ${m[0]}, ${m[1] + 2})`);
+    for (let i = 0; i < 40; i++) {
+      const c = await cliff(),
+        at = await js(`({ set: __p.info().set, girl: __p.posOf('girl').map(v => +v.toFixed(1)), mode: __p.toy('boot').mode, playing: !!__p.playing() })`),
+        p = c.guide && (await js(`__p.screenOf('kliffpapegaai')`)).map(Math.round);
+      console.log('west', i, JSON.stringify(at), JSON.stringify(c.guide), JSON.stringify(p));
+      if (i % 3 === 0) await shot('west' + i / 3);
+      if (at.set === 'bos' && at.playing && !at.mode) break;
+      if (p && !at.mode) await tap(...p);
+      await t.sleep(700);
+    }
+    await t.sleep(900);
+    await shot('west-witch');
   }
   // back to the fair's jetty, and out of the boat, all three
   if (PART.includes('land')) {

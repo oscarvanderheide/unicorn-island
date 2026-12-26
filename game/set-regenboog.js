@@ -223,8 +223,9 @@ export default {
           }
           if (k >= 1) riseNow();
         }
-        // (from the splash until they know they want to fly, her sister goes along in the boat)
-        S.shared.boat?.crew(fair.past('done') && !S.gear.sawMama && !S.gear.wings);
+        // (from the splash until they have been to the witch, her sister goes along in the boat; from the idea until they land the
+        // film at the cliff keeps her in it)
+        S.shared.boat?.crew(fair.past('done') && !S.gear.wings && (!S.gear.sawMama || (!S.gear.wingTry && !S.shared.boat.taken?.())));
         if (!risen && rising < 0) return;
         fair.step(e);
         for (const b of bars) {
