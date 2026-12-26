@@ -1,5 +1,5 @@
 // The fair's whole story by a finger on the ground and on the things, from the jungle to the boat at the jetty (docs/islands/regenboog-fair-plan.md).
-//   node cdp.mjs tests/t-fair-story.mjs                 FROM=ribbon begins at that step (story book); TO=party stops there
+//   node cdp.mjs tests/t-fair-story.mjs                 FROM=ribbon begins at that step (story book), FROM=blast in the boat at the beach; TO=party stops there
 const NAMES = {
     jungle: 'The fair: alone in the jungle',
     square: 'The fair: through the tiny door, all white',
@@ -79,26 +79,76 @@ export default async function (t) {
   await ready();
   const from = process.env.FROM || 'jungle',
     to = process.env.TO || 'done';
-  await t.ev(`__p.story(${JSON.stringify(NAMES[from])})`);
+  await t.ev(`__p.story(${JSON.stringify(from === 'blast' ? 'The beach: the boat, the seven rings and the star' : NAMES[from])})`);
   await t.sleep(2500);
   await ready();
   const at = await js(`__p.places ? __p.places('regenboog') : null`);
-  {
+  if (from === 'blast') O = [155.05, 53.53];
+  else {
     const g = (await js('__p.info()')).girl,
       LAND = { jungle: [8, 37], square: [-1.9, 24.2], asked: [-4.6, 20.6], paper: [12, 18.6], small: [12, 18.6], party: [-3.6, 21.6], ribbon: [-6, 21], boat: [-26.4, 15.2] }[from];
     O = [Math.round((g[0] - LAND[0]) * 100) / 100, Math.round((g[1] - LAND[1]) * 100) / 100];
     console.log('origin', O, 'step', await step(), at ? Object.keys(at).length + ' places' : '');
   }
+  // REOPEN=1: the game closed and opened again at every step, and halfway the jungle
+  const free = () => until(async () => !(await js('__p.info()')).playing, 14);
+  const reopen = async () => {
+    if (!process.env.REOPEN) return;
+    await free();
+    await t.sleep(900);
+    const was = await step(),
+      p = await me();
+    await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+    await ready();
+    const now = await step(),
+      q = await me();
+    ok(was === now && Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.5, `opened again at ${now} (was ${was}), from ${p.map(v => v.toFixed(1))} to ${q.map(v => v.toFixed(1))}`);
+  };
   const RUN = {
+    // from the boat at the beach: past six rings at once, through the seventh, and up in the air
+    async blast() {
+      const boat = () => js(`__p.toy('boot')`);
+      await t.ev(`__p.placeAt(...__p.toy('boot').stands[0])`);
+      await t.sleep(1500);
+      await t.ev(`__p.tap('boot')`);
+      ok(await until(async () => (await boat()).mode === 'sail', 20), 'she sails');
+      ok(await until(async () => (await js(`__p.toy('voyage')`)).ringsUp.every(u => u === 1), 20), 'the rings come up');
+      const rings = (await js(`__p.toy('voyage')`)).ringsAt;
+      await t.ev(`__p.watch('excuse', 6)`);
+      await t.ev(`__p.toyDo('voyage', 'pass', 6)`);
+      await t.ev(`__p.toyDo('boot', 'goTo', ${rings[6].join(',')})`);
+      ok(await until(async () => (await boat()).film, 20), 'the film begins');
+      ok(await until(async () => (await js(`__p.toy('voyage')`)).blasts, 60), 'thrown up');
+      for (let k = 1; k < 16 && (await js('__p.info()')).playing; k++) {
+        await t.sleep(700);
+        await shot('blast-' + k);
+      }
+      ok(await until(async () => !(await js('__p.info()')).playing, 40), 'she is down');
+      await t.sleep(800);
+      await shot('landed');
+      const i = await js('__p.info()'),
+        [x, z] = await me();
+      ok(Math.hypot(x - 8, z - 37) < 1.5, `in the clearing (${x.toFixed(1)}, ${z.toFixed(1)}; height ${i.h})`);
+      ok((await js(`__p.toy('kermis')`)).alone, 'alone');
+      await free();
+      await shot('up');
+    },
     async jungle() {
-      await walk([[4.6, 38.4], [0.6, 37.2], [-5.4, 34.4], [-6.8, 32.2], [-4.6, 30]]);
+      const doors = () => js(`__p.toy('kermisdeuren')`);
+      await free();
+      await walk([[4.6, 38.4], [0.6, 37.2]]);
+      await reopen();
+      await walk([[-5.4, 34.4], [-6.8, 32.2], [-4.6, 30]]);
+      await t.sleep(1500);
       await shot('doors');
-      await touch(-6.2, 1.2, 28.85);
-      ok(await until(async () => (await js(`__p.toy('deuren')`)).tiny, 14), 'the bell, the eyes, the tiny door');
+      await touch(-5.88, 1.9, 28.9);
+      ok(await until(async () => (await doors()).tiny, 20), 'the bell, the eyes, the tiny door');
+      await free();
+      await t.sleep(1500);
       await shot('tiny');
-      await walk([[-1.9, 28.6]]);
-      await touch(-1.9, 0.5, 27);
-      await reach('square', 4);
+      await touch(-1.9, 0.45, 27);
+      await reach('square', 10);
+      await t.sleep(1500);
       await shot('white');
     },
     async square() {
@@ -110,7 +160,7 @@ export default async function (t) {
       await walk([[-1, 20.8], [5.4, 17.2], [9.4, 17], [12.4, 16.2], [17.4, 16.2], [17.4, 14.2], [12.6, 14.2], [13, 15.2], [17, 15.2]]);
       await shot('prints');
       console.log('     ', JSON.stringify(await js(`__p.toy('werkplaats')`)));
-      if ((await step()) === 'asked') await touch(15, 0.03, 16.2);
+      if ((await step()) === 'asked') await touch(12, 0.3, 15.6);
       await reach('paper', 6);
     },
     async paper() {
@@ -135,8 +185,12 @@ export default async function (t) {
       await shot('together');
     },
     async ribbon() {
-      await walk([[-9.4, 18.6], [-13.5, 17], [-17, 18], [-20, 18.6], [-22.4, 17], [-21.8, 14.2], [-22.4, 11.4], [-25, 12.4], [-26.2, 14.6]]);
-      console.log('     ', JSON.stringify(await js(`__p.toy('tuin')`)));
+      await walk([[-9.4, 18.6]]);
+      await shot('bridge');
+      await walk([[-13.5, 17], [-17, 18]]);
+      await shot('garden');
+      await walk([ [-20, 18.6], [-22.4, 17], [-21.8, 14.2], [-22.4, 11.4], [-25, 12.4], [-26.2, 14.6]]);
+      console.log('     ', JSON.stringify(await js(`__p.toy('lintje')`)));
       await shot('station');
       await touch(-28, 1.2, 14.6);
       await reach('boat', 8);
@@ -167,13 +221,31 @@ export default async function (t) {
       console.log('     boat', JSON.stringify(b).slice(0, 300));
     }
   };
-  for (const s of STEPS.slice(STEPS.indexOf(from), STEPS.indexOf(to))) {
+  for (const s of (from === 'blast' ? ['blast', ...STEPS] : STEPS.slice(STEPS.indexOf(from))).filter(s => s !== 'done' && STEPS.indexOf(s) < STEPS.indexOf(to))) {
     console.log('-- ' + s);
+    if (s !== 'blast') await reopen();
     await RUN[s]();
     if (STEPS.indexOf(await step()) <= STEPS.indexOf(s)) {
       await shot('stuck');
       break;
     }
+  }
+  // CASTLE=1: on from the splash, by boat to the castle's cliff (fair-cliff.js)
+  if (process.env.CASTLE) {
+    await t.ev(`__p.story('By boat to the castle: on the way')`);
+    await t.sleep(2500);
+    await ready();
+    await t.sleep(1500);
+    const boat = () => js(`(b => ({ mode: b.mode, at: [b.x, b.z], film: b.film }))(__p.toy('boot'))`);
+    console.log('     ', JSON.stringify(await boat()));
+    await shot('castle-way');
+    for (let i = 0; i < 12 && !(await t.ev('!!__p.gear().sawMama')); i++) {
+      await t.click(W / 2, 70);
+      await t.sleep(1500);
+    }
+    await shot('castle');
+    ok(await until(async () => await t.ev('!!__p.gear().sawMama'), 15), 'the idea at the cliff');
+    console.log('     ', JSON.stringify(await boat()), await t.ev('JSON.stringify(__p.gear().feathers)'));
   }
   for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
   console.log(bad ? `${bad} FAILED` : 'all well');

@@ -26,7 +26,7 @@ export function workshop(S, fair) {
     root.add(slab(circlePts(0.35, 855 + i).map(([x, z]) => [x + 13 + i * 2, z + SPOTS.tins[1]]), 0.5, 0.5, paper(c), whiteEdge))
   );
   const sheet = new THREE.Group();
-  sheet.userData.live = sheet.userData.tapWhenVisible = true;
+  sheet.userData.live = true;
   sheet.add(slab(rect(sx - WIDE / 2, sz - DEEP / 2, sx + WIDE / 2, sz + DEEP / 2), 0.03, 0.012, paper('#fbf8f0'), whiteEdge));
   root.add(sheet);
   const dots = Array.from({ length: 60 }, () => {
@@ -87,7 +87,18 @@ export function workshop(S, fair) {
       1.6
     );
   };
-  S.tap(sheet, rollUp, 'vel');
+  // (never a tap on the sheet itself: a finger there is where she walks to. Its edge curls up when there are prints enough)
+  const curl = new THREE.Group(),
+    lip = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, DEEP, 18), [fair.sheet, whiteEdge, whiteEdge]);
+  lip.rotation.x = Math.PI / 2;
+  lip.position.y = 0.24;
+  lip.castShadow = true;
+  curl.add(lip);
+  curl.position.set(sx - WIDE / 2, 0, sz);
+  curl.userData.live = curl.userData.tapWhenVisible = curl.userData.walkIn = true;
+  curl.visible = false;
+  root.add(curl);
+  S.tap(curl, rollUp, 'vel');
   S.tap(roll, potion, 'rol');
 
   let seen = -1;
@@ -96,6 +107,7 @@ export function workshop(S, fair) {
       const at = fair.at(),
         here = S.where() === 'regenboog';
       sheet.visible = !fair.past('paper');
+      curl.visible = at === 'asked' && fair.prints().length >= ENOUGH;
       if (fair.prints().length !== seen) {
         seen = fair.prints().length;
         showDots();
@@ -144,6 +156,6 @@ export function workshop(S, fair) {
       } else roll.position.set(sx - 2, 0, sz);
     },
     toys: { werkplaats: { state: () => ({ foot, size: +size.toFixed(1), prints: fair.prints().length }), rollUp } },
-    spots: { vel: [sx, 0, sz], rol: [sx - 2, 0.6, sz] }
+    spots: { vel: [sx - WIDE / 2, 0.24, sz], rol: [sx - 2, 0.6, sz] }
   };
 }

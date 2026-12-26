@@ -328,7 +328,7 @@ It may also return `shots` (they come before piece 0's own, for a camera of its 
 
 **To look at a step:** `?set=regenboog&step=<step>`, or the story book, "The fair: ...". Pictures of all of them: `STEPS=square,party node cdp.mjs tests/t-fair-look.mjs`. The old island's tests (`t-paper-candy*`, `t-paper-party*`, `t-paper-loststar` and the like) no longer apply.
 
-**Stand-ins now:** everything drawn on the island except the fairy, the parrot and the paper; the black without eyes; the parcels open at one tap; the horse cannot be ridden; no snake, gumballs, flamingos or alpacas at the pond; the ride has no scenery; at the castle only the shore, the feather and the bubble.
+**Stand-ins now:** everything drawn on the island except the fairy, the parrot and the paper; the black without eyes; the parcels open at one tap; the horse cannot be ridden; no snake or gumballs; the wheel, the flamingos, the maypole and the alpacas in the garden give one small answer to a tap, no more; the ride has no scenery; at the castle only the shore, the feather and the bubble.
 
 ### Two rounds
 

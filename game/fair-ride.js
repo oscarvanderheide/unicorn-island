@@ -152,7 +152,8 @@ export function ride(S, fair) {
     idle = 0;
     pushes++;
     // (a push just as it goes forwards helps twice as much)
-    v += v >= 0 && v < 3 ? 2.6 : v > 0 ? 1.7 : -1.3;
+    // (and each a little more than the last: any tapping gets her over)
+    v += (v >= 0 && v < 3 ? 2.6 : v > 0 ? 1.7 : -1.3) * (1 + pushes * 0.07);
     sfx.whoosh();
   };
   const sit = () => {
@@ -210,11 +211,11 @@ export function ride(S, fair) {
       } else if (ph === 'swing') {
         // its own weight, a little friction, and her pushes
         seat(s);
-        v += (-9.8 * d.y - 0.12 * v) * dt;
+        v += (-6.5 * d.y - 0.05 * v) * dt;
         s += v * dt;
         if (s < sHill) {
           s = sHill;
-          v = Math.abs(v) * 0.3;
+          v = Math.abs(v) * 0.9;
         }
         idle += dt;
         if (idle > 5) {
