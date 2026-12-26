@@ -2,10 +2,9 @@
 // to row through, other kind of sea things"). Out on the open water between the beach's jetty and the island's:
 //   the rings      seven floating rings, red and white, in a winding row along the way. They lie under the water till she
 //                  sits in the boat, then come up one after the other (Oscar, 2026-12-23). Rowing through one: it turns
-//                  gold with a little tune, one note higher for each; all seven on one trip and a coin. Through the last
-//                  (while the island still lies under the sea): the film of the lost star (starchase.js), which floats ahead
-//                  of the boat all along the rings; at its end the island rises right under the boat and throws her up
-//                  onto the rainbow
+//                  gold with a little tune, one note higher for each; all seven on one trip and a coin. They lead the way by
+//                  themselves. Past the last one (while the island still lies under the sea) she sails on a little, and then
+//                  the film (starchase.js); at its end the island rises right under the boat and throws her up onto the rainbow
 //   the whale      a big blue paper whale about halfway, a little off the way. When the boat comes near it rises, blows a
 //                  fountain from its back, and slaps its tail as it goes down again. A tap on it, and it blows for her too
 //   the dolphins   two dolphins that leap beside the boat now and then, for a stretch of the way
@@ -166,16 +165,15 @@ export function voyage(S, ferry, over = null) {
     allRings = 0,
     cineT = 0,
     blasts = 0,
-    ahead = false,
+    onward = false,
     rowT = 0;
-  // the last ring is one more on the way, as far from the one before as the others (Oscar). Through it, with all seven gold
-  // and the island still under the sea: the film (starchase.js; until 2026-12-22 a band she could only row onwards in: "the sea
+  // the last ring is one more on the way, as far from the one before as the others (Oscar). Through it, or
+  // past it close by, with the island still under the sea: the film, also when she left out a ring on the way (starchase.js; until 2026-12-22 a band she could only row onwards in: "the sea
   // starts rumbling and at some point further east the island rises"). It rises under the boat, as before
   // (Oscar: "it doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the rainbow")
 
   const canBlast = () =>
     !!over && !!S.shared.island && !S.shared.island.risen() && !!S.uni && !S.uni.away && !!S.shared.rainbow;
-  const sunk = () => !!over && !!S.shared.island && !S.shared.island.risen();
   const chase = over ? starChase(S, ferry, over) : null;
   const cliff = castleCliff(S, ferry); // (by boat to the castle)
   const riseFar = bt => {
@@ -393,24 +391,13 @@ export function voyage(S, ferry, over = null) {
       if (fs.crossings !== trips) {
         trips = fs.crossings;
         passed = 0;
+        onward = false;
         for (const r of rings) {
           r.done = false;
           r.parts.forEach((m, s) => (m.material = s % 2 ? white : red));
         }
       }
-      // the lost star floats ahead of her, from ring to ring; after the seventh the film has it
-      if (chase) {
-        chase.step(dt);
-        const star = S.shared.seaStar;
-        if (star && !chase.on()) {
-          const after = sailing() && S.gear.star === 'seen' && sunk();
-          if (after !== ahead) {
-            ahead = after;
-            star.ahead(after ? [A, ...rings.map(r => r.p), over].map(p => [p.x, p.z]) : null);
-          }
-          if (after) star.follow(dt, bt.x, bt.z, 0);
-        }
-      }
+      if (chase) chase.step(dt);
       // (somebody in the boat, sitting: the rings come up, the nearest first; nobody: down they go again)
       const rows = fs.mode === 'sail' || fs.mode === 'dock' || fs.mode === 'blast';
       rowT = rows ? rowT + dt : 0;
@@ -438,14 +425,6 @@ export function voyage(S, ferry, over = null) {
           for (const m of r.parts) m.material = gold;
           sfx.note(523 * Math.pow(2, ((passed - 1) / 7) * 1.2));
           S.confetti(r.p.x, WATER_Y + 1.1, r.p.z, ['#f2c65c', '#fbf5ea', '#e8505b'], 14, S.starGeo, 2.4);
-          if (passed === rings.length && canBlast()) {
-            // (never without a star: a save from before it had one)
-            if (!starPast(S.gear, 'seen')) S.starTo('seen');
-            if (chase.start()) {
-              ahead = false;
-              blasts++;
-            } else riseFar(bt);
-          } else if (passed === rings.length) riseFar(bt); // fallback without the unicorn
           if (passed === rings.length) {
             allRings++;
             sfx.chime();
@@ -461,6 +440,23 @@ export function voyage(S, ferry, over = null) {
             );
           }
         }
+      }
+      // past the last ring, through it or round it: on to the island. (Without her unicorn there is no film.)
+      const end = rings[6];
+      if (
+        chase &&
+        !onward &&
+        sailing() &&
+        end.up > 0.7 &&
+        (end.done || (bt.x > end.p.x + 1 && bt.x < over.x + 6 && Math.abs(bt.z - end.p.z) < 9))
+      ) {
+        onward = true;
+        if (canBlast()) {
+          // (never without a star: a save from before it had one)
+          if (!starPast(S.gear, 'seen')) S.starTo('seen');
+          if (chase.start()) blasts++;
+          else riseFar(bt);
+        } else riseFar(bt);
       }
       // the whale: up when the boat comes near (or when tapped), a blow, a while to look at it, then down with its tail up
       // (not while the one at the castle's cliff is up: there is one whale)

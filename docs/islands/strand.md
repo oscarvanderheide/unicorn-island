@@ -44,8 +44,8 @@ Bubble = what is in the thought bubble.
    opens like a mouth, the crab slides off, and there lies the oar. A tap on that and it is hers. The oar flies to the boat by itself. *Bubble, she: the star on the waves.* The camera
    stays with her for it and does not go out to the star.
 8. **The seven rings.** Once she sits in the boat with the oar they come up out of the water, never before. The last ones lie
-   in a row to the east, so she sails due east into the film. The star floats ahead and is off again each time she comes
-   near. After the seventh the sea boils and throws them up: [the fair](regenboog.md).
+   in a row to the east, so she sails due east into the film. The star stays where it is; the rings
+   lead the way. After the last one she sails on a little to the east, then the black bars come in and the sea boils and throws them up: [the fair](regenboog.md).
 
 Later, when the witch has asked for it:
 
