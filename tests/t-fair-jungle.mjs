@@ -31,7 +31,9 @@ export default async function (t) {
       return false;
     };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1.5, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test${process.env.AT === 'open' ? '' : '&set=regenboog'}`);
+  await t.go(
+    `http://127.0.0.1:${process.env.SERVE || 8765}/game/?test${process.env.AT === 'open' ? '' : '&set=regenboog'}`
+  );
   await ready();
   if (process.env.AT === 'open') {
     // long after: the great doors stand wide, seen from the jungle
@@ -46,6 +48,49 @@ export default async function (t) {
   }
   const g = (await js('__p.info()')).girl,
     O = [g[0] - 8, g[1] - 37];
+  if (process.env.AT === 'green') {
+    // taps on the green, in among the plants: she stays in sight
+    const [sx, sz] = [O[0], O[1]];
+    await until(async () => !(await js('__p.info()')).film, 8);
+    await t.sleep(4500);
+    let n = 0;
+    for (const [from, to] of [
+      [
+        [8, 37],
+        [10.4, 33.2]
+      ],
+      [
+        [8, 37],
+        [5.2, 33.4]
+      ],
+      [
+        [8, 37],
+        [12.2, 36.2]
+      ],
+      [
+        [0.4, 37],
+        [1.8, 32.6]
+      ],
+      [
+        [0.4, 37],
+        [-0.6, 33]
+      ],
+      [
+        [-6.5, 35],
+        [-10.6, 33.4]
+      ]
+    ]) {
+      await t.ev(`__p.placeAt(${sx + from[0]}, ${sz + from[1]})`);
+      await t.sleep(2500);
+      const s = await js(`__p.screenOf(${sx + to[0]}, 0, ${sz + to[1]})`);
+      await t.click(s[0], s[1]);
+      await t.sleep(5000);
+      const g2 = (await js('__p.info()')).girl;
+      console.log(`     tap on ${to}: she stands at ${(g2[0] - sx).toFixed(1)}, ${(g2[1] - sz).toFixed(1)}`);
+      await shot(`green${++n}`);
+    }
+    return;
+  }
   if (process.env.AT !== 'doors') {
     await shot('0-down');
     await t.sleep(5000);

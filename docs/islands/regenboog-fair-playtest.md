@@ -1,0 +1,53 @@
+# The fair: the first play-through (rough version, `5257727`)
+
+Played once from the beach boat to the idea at the cliff by taps on what is in the picture, at normal speed, looking at every step; boarding, closing and reopening, and the witch tried apart. What belongs to it: [the plan](regenboog-fair-plan.md).
+
+**Verdict.** The story runs from beginning to end and is clear nearly everywhere. Keep as they are, do not rebuild: the doors with the eyes, the paint and the footprints, the dark with the eyes and the colour after it, the ribbon, the ride with
+the star, the cliff with the whale and the parrot. The weak spots are the moment the sister and the unicorn come back, a few taps that do nothing, and what there is to do afterwards.
+
+## A. Mend first (stops her, or leaves her not knowing)
+
+| # | Step | What is seen | What it should be | Piece |
+| --- | --- | --- | --- | --- |
+| A1 | 16 | Whoever stands behind the boat on the rails is hidden by it, and taps on the boat do nothing: 20 seconds of waiting, and five taps, nothing. The hull answers in a few spots only; elsewhere the girl, sister or unicorn behind it take the tap | Any tap on or close round the boat starts the ride, from wherever she stands: one simple tap box round boat (and cart), before the figures. Nobody stands behind it by herself | 4 |
+| A2 | 3 | One tap on the green in the jungle and she stands behind the big leaves, completely out of sight, for as long as you like. The bubble then hangs over a bush | Ground behind plants that are taller than she is cannot be walked on (or the plants stand further back). She is always to be seen | 1 |
+| A3 | 9 | The paper's edge curls up after some 18 seconds, on the side of the horse. On her way to the horse she steps on the edge and it rolls up: the pogo stick is missed. While she prints, the horse is a sliver at the right edge, or not in the picture | The horse stands in the picture from the start, on the near left side of the sheet. The edge curls only after the horse has stamped some five stars, or after 60 seconds. Walking over the edge never rolls it, a tap on it does | 3 |
+| A4 | 20 | After the splash there is sea, a boat and a jetty. The castle is not in the picture. In 20 seconds nothing says where to go. The sister is missing when the game is opened here | After the splash the picture opens to the north until castle and mama's stars are in it, then glides back. When they lie still, the unicorn looks there, her star glows, and after 8 seconds a bubble: mama with the empty spot. Sister beside the boat | 0, 6 |
+| A5 | 20 | A tap on the water just behind the boat walks her to the end of the planks beside the boat, and there it stops. That is most likely also what the two unexplained misses were: the test tapped at height 0.3, the boat floats at -0.62 | On the jetty: a tap near the boat, or on the sea beyond it, gets her in (`boat.js`; `mobileTarget` on the boat's group, since `spotAt` in `paper.js` seems to remember its old place) | 0 |
+
+## B. The heart of it (it works, but the great moment is small)
+
+| # | Step | What is seen | What it should be | Piece |
+| --- | --- | --- | --- | --- |
+| B1 | 14 | The two parcels stand far off, as high as a thumbnail, among ten other figures. They look like toy horses on a stick. Out they come, side by side, no hug to be seen | When the colour is there the camera glides close: only the two parcels, the girl and the fairy. Each a fat round **parcel** in white paper full of her own prints, big purple bow, one ponytail or tail sticking out, wriggling. Then the three together, close by | 2 |
+| B2 | 10 to 14 | The roll in her arms is blank white, so nobody sees that the parcels are *her* paper | Her prints and stars are on the outside of the roll, large, and the same ones on the parcels and round the boat | 3, 2 |
+| B3 | 13 | The girl keeps the roll in her arms through the whole film; after the dark it is gone | The fairy takes it and hugs it, before the first wave | 2 |
+| B4 | 7 | In the fairy's film the girl is cut off at the bottom: only the top of her head. The bubble is cream on cream | Girl, fairy and sheet all whole in the picture; a clear edge round the cloud | 2 |
+| B5 | 11 | The roll sticks in something at the left edge that does not read as a door; the little bottle is lost against it | The camera turns to the door: the round opening whole in the picture, the roll plainly too fat for it. The bottle twice as large | 3 |
+| B6 | after 14 | Only the merry-go-round (turns), wheel, maypole and flamingos answer a little. Nothing to *do*, and that is what should bring them back in | Priority of all finishing: the gumball machine with the ball bath as they play now (only the top of a machine is to be seen, behind the merry-go-round); riding on the merry-go-round; sitting in the big wheel | 2, 5 |
+
+## C. Finishing
+
+- **1.** The throw into the sky: camera, girl, unicorn and star jump in one frame. A hard-edged bright blue block stands in the haze on the horizon just before it. (0)
+- **1.** From up there the white fair is seen quite clearly. Haze or steam over it, so that the doors keep their secret. (0)
+- **4.** No snake yet: his stone is empty. (1)
+- **6.** Through the tiny door she stands at the very bottom of the picture, feet cut off. The merry-go-round and the white figures hardly answer a tap: bigger rock, a clear giggle. (2)
+- **7 to 8.** A tap on the fairy at the open stage door does nothing for the girl. Let it send her in. (2)
+- **11.** At the big roll no help to be seen in 20 seconds. (3)
+- **13.** Her boots turning pink cannot be seen from so far. A closer picture, or her whole dress. (2)
+- **15.** A tap on the last parcel from across the garden opens it at once; the rest of the ribbon stays or is gone. First tap: she walks there along the ribbon, winding. (5, 4)
+- **16.** The boat bursting out has no moment of its own: hold the picture on it, all three hop for joy; about a second later a tap may count. (4)
+- **17.** Along the north it is sea and castle for 8 seconds. Fine as a first sight of the castle, but show the lit fair once more on the last climb. (4)
+- **18.** After the star is taken it cannot be made out round the unicorn's neck. (4)
+- **Garden.** She walks on top of the pond and stands inside the wheel. Keep her out, or let her wade. (5)
+- **21.** A dolphin leaps through the boat at the cliff (`onWay` in `voyage.js` does not know the cliff). (6)
+- **24.** Up there the three are small and half behind mist, mama far off. Closer, and mama twice as large. (6)
+- **27.** To the forest it is over a minute of rowing with nothing pointing there. The feather in her hair could stream that way, or the witch on her broom be seen far off over the forest. (6)
+- **27.** In the witch's film the unicorn was not to be seen. Look into it: she must be there. (6)
+- **Opened again.** At `party` she stands right in front of the fairy; at `done` it is day instead of evening. (0)
+- **Together.** Unicorn and sister walk through each other, at the bridge and at the reunion; on the jetty the unicorn stands beside the planks over the water. (0)
+- **Top left** the potion bottle lies over the bell and the edge of the doors. (1: move the bell a little to the right)
+
+## Not checked
+
+A real phone. The sounds. Reopening at the cliff, and the castle's island by air (being tried). The first rings were rowed at three times the speed. The last stretch to the forest was not rowed.
