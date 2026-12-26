@@ -82,13 +82,33 @@ export default async function (t) {
     const from = (await t.ev('__p.info()')).girl,
       ko = await t.ev(`__p.places('strand').captain`),
       at = on === 'ko' ? await t.ev(`__p.screen('kapitein')`) : await t.ev(`__p.screen('koschip')`);
-    await t.click(...at);
-    ok(
-      await until(async () => {
-        return (await toy('kapitein')).map;
-      }, 25),
-      'one tap: she walks there and the map is open'
-    );
+    // every opening: she stands by him first, he takes the map out, and only then it fills the screen
+    const open = async (n, xy) => {
+      await t.click(...xy);
+      let early = false;
+      ok(
+        await until(async () => {
+          early ||= (await toy('kapitein')).map;
+          return (await toy('kapitein')).pose === 9;
+        }, 25),
+        n + ': she walks to him, his hand goes into his coat'
+      );
+      const g = (await t.ev('__p.info()')).girl,
+        k = (await toy('kapitein')).at;
+      ok(!early && Math.hypot(g[0] - k[0], g[1] - k[1]) < 2.4, 'beside him: ' + Math.hypot(g[0] - k[0], g[1] - k[1]).toFixed(2));
+      await pic(n + '-coat');
+      await until(async () => (await toy('kapitein')).pose === 10);
+      await pic(n + '-roll');
+      await until(async () => (await toy('kapitein')).pose === 11);
+      ok(!(await toy('kapitein')).map, 'he holds it out, the screen is still his');
+      await t.sleep(400);
+      await pic(n + '-out');
+      ok(await until(async () => (await toy('kapitein')).map, 6), 'and then the map');
+      await t.sleep(300);
+      await pic(n + '-zoom');
+      await t.sleep(1400);
+    };
+    await open('first', at);
     const to = (await t.ev('__p.info()')).girl;
     console.log('tap at', JSON.stringify(at), 'walked', JSON.stringify([from, to]), 'his place', JSON.stringify(ko));
     ok(Math.hypot(to[0] - ko[0], to[1] - ko[1]) < 4, 'she stands before his ship');
@@ -98,6 +118,10 @@ export default async function (t) {
     ok(await until(async () => !(await toy('kapitein')).map && !(await t.ev('__p.info().playing')), 6), 'a tap puts it away');
     console.log('after', JSON.stringify([(await toy('kapitein')).map, await t.ev('__p.info().playing')]));
     ok(!(await toy('kapitein')).calling, 'and he calls no more');
+    // again, from the other end of the ship, by a tap on its bow
+    await t.ev(`__p.placeAt(${ko[0] + 3.4}, ${ko[1] + 0.6})`);
+    await t.sleep(2500);
+    await open('again', await t.ev(`__p.screen('koschip')`));
     console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 3)));
   }
 

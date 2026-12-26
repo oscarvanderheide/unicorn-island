@@ -30,11 +30,12 @@ const arcPts = (cx, cy, r, a0, a1, n = 10) =>
   });
 
 /** frames: 0 standing, 1 blowing his horn, 2 waving his hat, laughing, 3 looking through his telescope, 4 his arms up in
- *  fright, his hat gone, 5 and 6 waving both arms over his head: come here! 7 and 8 the same, his map in his hand */
+ *  fright, his hat gone, 5 and 6 waving both arms over his head: come here! 7 and 8 the same, his map in his hand,
+ *  9 his hand in his coat, 10 his map out of it, rolled up, 11 the map unrolled before him, in both hands */
 export const KAPITEIN = {
   w: 260,
   h: 330,
-  frames: 9,
+  frames: 12,
   size: 1.45,
   draw(g, f) {
     const GY = 322;
@@ -59,11 +60,11 @@ export const KAPITEIN = {
         ]),
         0.7
       );
-    } else if (f > 3) {
+    } else if (f > 3 && f < 9) {
       const [x, y] = f === 6 || f === 8 ? [58, 58] : [28, 78];
       piece(g, NAVY2, C(82, 158, x, y + 10, 15, 13));
       piece(g, SK, E(x, y, 13, 13), 0.6);
-    } else {
+    } else if (f !== 11) {
       piece(g, NAVY2, C(80, 160, 54, 214, 15, 13));
       piece(g, SK, E(56, 220, 12, 12), 0.6);
     }
@@ -197,7 +198,66 @@ export const KAPITEIN = {
       piece(g, BEARD2, E(122, 60, 14, 8), 0.3);
     } // (hat off: a white tuft)
     // the near arm, and what it does
-    if (f === 1) {
+    if (f === 9) {
+      // (in under the edge of his coat)
+      piece(g, NAVY, C(172, 160, 206, 204, 16, 14));
+      piece(g, NAVY, C(206, 204, 158, 202, 14, 12));
+      piece(
+        g,
+        NAVY2,
+        P([
+          [122, 150],
+          [160, 156],
+          [168, 232],
+          [122, 238]
+        ]),
+        0.6
+      );
+      piece(g, GOLD, E(134, 190, 5, 5), 0.3);
+    } else if (f === 10) {
+      piece(g, '#D9BB82', C(206, 92, 226, 172, 14, 14));
+      piece(g, '#EBD3A0', C(202, 93, 222, 173, 10, 10), 0.4);
+      piece(g, RED, C(204, 128, 226, 122, 5), 0.4);
+      piece(g, NAVY, C(170, 160, 204, 158, 16, 14));
+      piece(g, SK, E(214, 150, 13, 13), 0.6);
+    } else if (f === 11) {
+      piece(g, NAVY2, C(80, 158, 42, 198, 15, 13));
+      piece(g, NAVY, C(170, 158, 212, 192, 16, 13));
+      piece(
+        g,
+        '#EBD3A0',
+        P([
+          [44, 176],
+          [84, 170],
+          [128, 177],
+          [172, 169],
+          [212, 175],
+          [208, 212],
+          [214, 252],
+          [170, 246],
+          [126, 253],
+          [82, 247],
+          [40, 252],
+          [46, 212]
+        ])
+      );
+      line(g, '#A98A58', 3, [
+        [62, 226],
+        [88, 206],
+        [116, 214],
+        [138, 198]
+      ]);
+      line(g, RED, 7, [
+        [152, 200],
+        [176, 226]
+      ]);
+      line(g, RED, 7, [
+        [176, 200],
+        [152, 226]
+      ]);
+      piece(g, SK, E(42, 210, 13, 13), 0.6);
+      piece(g, SK, E(212, 208, 13, 13), 0.6);
+    } else if (f === 1) {
       piece(g, NAVY, C(170, 160, 188, 128, 16, 14));
       piece(
         g,
@@ -661,14 +721,17 @@ export function captain(S, x, y, z, chart) {
     if (S.playing()) return;
     const [wx, wz] = S.at([x, z]),
       shows = mapWanted();
-    // (near enough will do for the map: a companion on the very spot must not keep it from her)
+    if (shows) coming = 25;
+    // (for the map always right below him, a little to his right so that she hides nothing, wherever the finger came down.
+    //  Near enough will do: a companion on the very spot must not keep it from her)
     S.walkThen(
-      Math.max(wx - 1.8, Math.min(wx + 2.0, hit?.point?.x ?? wx)),
+      shows ? f.x + 0.75 : Math.max(wx - 1.8, Math.min(wx + 2.0, hit?.point?.x ?? wx)),
       wz + 1.7,
       () => {
+        coming = 0;
         if (shows && mapWanted() && !S.playing()) map.start();
       },
-      shows ? 1.6 : 0.2
+      shows ? 0.9 : 0.2
     );
   };
   for (const m of [far, near, sail, bank]) S.tap(m, before, m === near ? 'koschip' : undefined);
@@ -690,6 +753,8 @@ export function captain(S, x, y, z, chart) {
     booms = 0,
     horns = 0,
     rockT = 0,
+    // (she is on her way to him: he stops calling and waits, his map put away)
+    coming = 0,
     bursts = [];
   const map = treasureMap(S, f, chart);
   const ACTS = ['horn', 'wave', 'look'];
@@ -783,7 +848,17 @@ export function captain(S, x, y, z, chart) {
     f,
     spots,
     calling,
-    state: () => ({ act, horns, spins, booms, calls, calling: calling(), map: map.open() }),
+    state: () => ({
+      pose: map.pose(),
+      at: [f.x, f.z],
+      act,
+      horns,
+      spins,
+      booms,
+      calls,
+      calling: calling(),
+      map: map.open()
+    }),
     step({ dt, time }) {
       map.step();
       const d = deckAt();
@@ -792,7 +867,13 @@ export function captain(S, x, y, z, chart) {
       f.floatY = f.y = d.y;
       f.face = 1;
       const head = f.y + f.H * 0.8;
-      if (act === 'peek') {
+      coming = girl.walking ? Math.max(0, coming - dt) : Math.max(0, Math.min(coming, 0.6) - dt);
+      const pose = map.pose();
+      if (pose !== null) {
+        act = null;
+        f.setFrame(pose);
+      } else if (coming > 0 && !act) f.setFrame(0);
+      else if (act === 'peek') {
         const was = t,
           hit = m => was < m && t >= m;
         t += dt;

@@ -37,7 +37,7 @@ Bubble = what is in the thought bubble.
    through this picture. If she finds the boat before the lighthouse: *the blinking lighthouse.*
 5. **Captain Ko** only jokes at first. Once she has tried the boat he blows his horn, waves a sheet with a red cross and lets his
    cannon bang. No film: she walks back herself, and the picture on the jetty is wide enough to show him all the way.
-   A tap on him or anywhere on his ship: she walks up to it and he shows his map straight away, no bubbles. On it a red cross between the parasol and the sandcastle.
+   A tap on him or anywhere on his ship: she first walks till she stands below him. Then he feels in his coat, takes out the rolled map and unrolls it, and only then the map in his hands grows into the whole picture. Every time, no bubbles. On it a red cross between the parasol and the sandcastle.
 6. **Dig for the treasure.** The shells lie between the red parasol's camp and the sandcastle. Without the spade a tap on
    them only makes her think of it: fetching it is her own doing. With it, one tap, one hole. The chest holds the snorkel.
 7. **The dive** in the ring of bubbles, out in the quiet east of the bay. A large oyster sleeps on the bottom, a crab napping on its lid. A tap: it

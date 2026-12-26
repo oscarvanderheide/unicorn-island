@@ -1,7 +1,13 @@
+import { THREE } from './kit.js';
 import { beachChart } from './beachchart.js';
 
 // The chart shows a red cross only; on the beach a crescent of shells (beach2.js) lies at that spot.
-// He shows it straight away, without a thought bubble before it.
+// She stands beside him, he takes it out of his coat, unrolls it, and only then it fills the screen. No thought bubble before it.
+// COAT his hand goes in, ROLL out it comes, OPEN he holds it out to her, ZOOM we look at it (seconds)
+const COAT = 0.55,
+  ROLL = 1.25,
+  OPEN = 2.0,
+  ZOOM = 3.1;
 export function treasureMap(S, f, chart) {
   let parchment;
   function draw() {
@@ -12,39 +18,66 @@ export function treasureMap(S, f, chart) {
     return parchment;
   }
   let page = null,
-    shown = 0;
+    shown = 0,
+    t = -1;
   function clear() {
     page?.remove();
     page = null;
   }
+  // from the sheet in his hands to the whole screen
+  function zoom() {
+    const v = new THREE.Vector3(f.x + 0.05, f.y + f.H * 0.42, f.z).project(S.camera),
+      dx = (v.x * innerWidth) / 2,
+      dy = (-v.y * innerHeight) / 2;
+    page = parchment ??= draw();
+    document.body.append(page);
+    page.animate(
+      [
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(-5deg) scale(.09)` },
+        { transform: 'translate(-50%,-50%) rotate(-1deg) scale(1)' }
+      ],
+      { duration: 850, easing: 'cubic-bezier(.45,0,.2,1)' }
+    );
+    shown = performance.now();
+    S.gear.treasureMap = true;
+    S.sfx.page();
+  }
   const film = {
     look: [0, 0],
-    shot: { span: 10, tall: 6, rise: 0.2, ly: 2.1, fx: 1, fz: 1 },
+    shot: { span: 9.5, tall: 6.4, rise: 0.12, riseTall: 0.2, ly: 0.95, fx: 1, fz: 1 },
     touch() {
-      // (a second quick tap on Captain Ko does not put it away at once)
-      if (page && performance.now() - shown > 450) {
+      // (not while it is still growing: a second quick tap on Captain Ko does not put it away at once)
+      if (page && performance.now() - shown > 1100) {
         clear();
         S.stopPlay();
       }
       return true;
     },
     step(dt, inp) {
-      if (inp.act || inp.x || inp.y) film.touch();
+      const was = t;
+      t += dt;
+      if (was < COAT && t >= COAT) S.sfx.rustle();
+      if (was < ROLL && t >= ROLL) S.sfx.hop();
+      if (was < OPEN && t >= OPEN) S.sfx.page();
+      if (was < ZOOM && t >= ZOOM) zoom();
+      if (page && (inp.act || inp.x || inp.y)) film.touch();
     }
   };
   return {
+    /** she stands by him: he takes it out and unrolls it, and then we look at it */
     start() {
-      film.look = [f.x, f.z];
-      shown = performance.now();
+      film.look = [(f.x + S.girl.x) / 2, (f.z + S.girl.z) / 2];
+      t = 0;
       S.play(film);
-      page = parchment ??= draw();
-      document.body.append(page);
-      S.gear.treasureMap = true;
-      S.sfx.page();
+      S.faceTo(f.x, f.z);
     },
     step() {
-      if (S.playing() !== film && page) clear();
+      if (S.playing() === film) return;
+      t = -1;
+      if (page) clear();
     },
+    /** his drawing while he is busy with it (captain.js), or null */
+    pose: () => (t < 0 ? null : t < COAT ? 0 : t < ROLL ? 9 : t < OPEN ? 10 : 11),
     open: () => !!page
   };
 }
