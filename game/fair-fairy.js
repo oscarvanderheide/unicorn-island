@@ -588,7 +588,7 @@ function darkness(S) {
           shut = b < 0.07 ? 0.12 : 1;
         p.d.style.left = Math.max(26, Math.min(innerWidth - 26, x)) + 'px';
         p.d.style.top = Math.max(24, Math.min(innerHeight - 24, y)) + 'px';
-        p.d.style.transform = `translate(-50%,-50%) scale(${big * (i < 2 ? 1.1 : 0.85 + (i % 3) * 0.13)})`;
+        p.d.style.transform = `translate(-50%,-50%) scale(${big * (at[3] || 1) * (i < 2 ? 1.1 : 0.85 + (i % 3) * 0.13)})`;
         p.white.setAttribute('transform', `scale(1 ${shut})`);
         [...p.dots.children].forEach((c, j) => {
           c.setAttribute('cx', (j ? 9.5 : -9.5) + look[0] * 2.8);
@@ -1332,7 +1332,6 @@ export function fairy(S, fair) {
       once(0, () => {
         sfx.cheer();
         fair.parts.square?.cheer(7);
-        fair.parts.square?.whirl();
         meet = [[sx - 1.6, sz + 0.95], [sx - 0.02, sz + 0.6]];
       });
       // the girl runs in between them; her sister puts her arms round her from the left, her unicorn its head against her from the right
