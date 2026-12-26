@@ -76,6 +76,7 @@ import { well, farm, scarecrow } from './farm.js';
 import { THINGS } from './things.js';
 import { soupPot } from './soup.js';
 import { bakeryGame } from './bakeui.js';
+import { dressBakery } from './housedress.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { sheep, lamb, otter } from './critters2.js';
 import { keeps } from './gifts.js';
@@ -963,9 +964,12 @@ export default {
       wall: '#f4ead6',
       roof: '#b85c45',
       door: '#5f7f4e',
+      strips: '#9c4a37',
+      boxes: false,
       scale: 1.25,
       onTap: () => bake && bake.tap()
     });
+    dressBakery(bakery); // the bread board, the rolling pin, what cools on the sills (housedress.js)
     // the farm's other buildings and its yard (farmstead.js; docs/islands/wei-farmstead-plan.md): the barn joined to the
     // house, the cowshed north of the cows' paddock, the hen house and the kitchen garden on the west side, the well
     // between house and table
