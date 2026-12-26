@@ -30,6 +30,7 @@ import { fieldFolk, TURNIP_AT, ACRE, FURROW } from './fieldfolk.js';
 import { ploughed } from './turnipfield.js';
 import { cornProp } from './cornprop.js';
 import { trampoline } from './trampoline.js';
+import { strawJump } from './strawjump.js';
 import { tumbleBar } from './tumblebar.js';
 import {
   THREE,
@@ -93,6 +94,17 @@ import { ropeBridge, crags, needles, waterSlide } from './peak.js';
 import { monkeys } from './monkeys.js';
 import { ALPENROSE, GENTIAN, turf, strata, rockGarden } from './alpine.js';
 
+/** loose hay to walk through: a straw, and its papers (leafpile.js). The cow's in the pasture, and what the girls jump into on the play lawn */
+const HAYSTRAW = {
+  shape: [
+    [-0.1, -0.011],
+    [0.09, -0.012],
+    [0.105, 0],
+    [0.09, 0.012],
+    [-0.1, 0.011]
+  ],
+  cols: ['#e8cf7a', '#d9b95e', '#f0dc94', '#c9a44e']
+};
 const H_SAND = -0.32,
   H_GRASS = 0,
   H_T1 = 3.2,
@@ -317,11 +329,11 @@ export default {
       [27.4, -13.8, 9.6, 11.6], // the farmyard: house, barn, cowshed and the long table, level
       [26.2, 3.6, 1.4, 2.6], // the trampoline
       [32.8, 3.3, 1.9, 2.9], // the tumble bar
-      [29.0, 10.4, 3.4, 5.2], // the vault's run-up, box and straw
+      [29.1, 10.8, 3.4, 5.2], // the bales to jump over: run-up, pile and hay
       [35.5, -5.7, 2.2, 3.0] // level mud wallow
     ];
     // the play lawn (east of the way to the beach): the trampoline and the tumble bar at the back, the bar on its worn patch
-    // (tumblebar.js); the football before them; the vault in front (vault.js)
+    // (tumblebar.js); the football before them; the bales to jump over in front (strawjump.js)
     const BARS = [32.8, 3.3],
       BARSOIL = blob(BARS[0], BARS[1], 2.0, 1.2, 477, 40, 0.09),
       // (and the donkey's: it stands at its bale all day)
@@ -1145,9 +1157,9 @@ export default {
     const TRAMP = [26.2, 3.6];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
     const bars = tumbleBar(S, BARS[0], G(...BARS), BARS[1]);
-    const VAULT = [29.1, 10.4],
-      // (off the lawn while it is made anew)
-      bok = { step() {}, state: () => ({}) };
+    // the bales to jump over, and the loose hay behind them (strawjump.js), in front of the football
+    const JUMP = [29.1, 10.8],
+      jump = strawJump(S, JUMP[0], JUMP[1], G, HAYSTRAW, (x, z) => inPoly(PLAYFIELD, x, z));
     const // the balloon beside the trampoline, on the farm's south lawn, by the shore so it hides nobody behind it (Oscar,
       // 2026-12-22: "the hot air balloon should go to the area where the trampoline is"; it stood by the tarn)
       BALLOON = [17.0, 9.6],
@@ -1441,17 +1453,7 @@ export default {
     // farm the rabbits' hill with its holes (bunnyhill.js)
     const strewn = (x, z) =>
       x < 33 && inPoly(PASTURE, x, z) && edgeDist(PASTURE, x, z) > 0.35 && Math.hypot(x - 30.0, z + 3.9) > 0.8;
-    const hay = leafPiles(S, [[HAY[0], HAY[1], 180, 1.65]], G, strewn, {
-      shape: [
-        [-0.1, -0.011],
-        [0.09, -0.012],
-        [0.105, 0],
-        [0.09, 0.012],
-        [-0.1, 0.011]
-      ],
-      cols: ['#e8cf7a', '#d9b95e', '#f0dc94', '#c9a44e'],
-      mound: '#d8b862'
-    });
+    const hay = leafPiles(S, [[HAY[0], HAY[1], 180, 1.65]], G, strewn, HAYSTRAW);
     const rabbits = bunnyHill(S, root, G);
     // the farm's small things to do (farmbits.js): ripe cobs at the corn's edges (near the bridge, at the clearing and
     // facing the ewe's patch), the calf's bottle on its table in the pasture, a round bale that rolls, and in the corn the hen on her nest and the shy rabbit
@@ -2340,7 +2342,7 @@ export default {
         if (!calfBottle.still(ezelkind.f) && !feast.has(ezelkind.f)) ezelkind.step(e);
         tramp.step(e);
         bars.step(e);
-        bok.step(e);
+        jump.step(e);
         for (const q of Object.values(field))
           if (!q.f.perched && !calfBottle.still(q.f) && !abed.has(q) && !pen.has(q) && !feast.has(q.f)) q.step(e);
         corncobs.step(e);
@@ -2411,7 +2413,7 @@ export default {
         ezelveulen: ezelkind,
         trampoline: tramp,
         duikelrek: bars,
-        springbok: bok,
+        strosprong: jump,
         ballon: theBalloon,
         bos: bunch,
         gras: grass,
@@ -2543,7 +2545,7 @@ export default {
         gap: [GATE[0] - 2.9, GATE[1] + 0.2], // (before the ewe at the gate, on the patch's side)
         ridge: [GATE[0] + 2.0, GATE[1] - 0.1], // (inside the gate: the farm's first view)
         sheep: [31.8, -1.6],
-        vault: [VAULT[0] - 2.2, VAULT[1] + 1.3],
+        straw: [JUMP[0] - 1.6, JUMP[1] + 0.9],
         hill: [BARS[0] - 1.1, BARS[1] + 1.2], // (before the tumble bar)
         bakery: [HOUSE[0], HOUSE[1] + 2.0],
         hay: [HAY[0] + 1.3, HAY[1] + 0.5],

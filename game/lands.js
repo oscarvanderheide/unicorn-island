@@ -345,7 +345,7 @@ export function weiLand() {
       [37.9, 5.4],
       [37.0, 6.7],
       [35.8, 10.0],
-      // (the play lawn's south side two steps further out: room for the vault before the football)
+      // (the play lawn's south side two steps further out: room for the bales to jump over before the football)
       [32.4, 13.0],
       [27.4, 13.8],
       [22.8, 12.3],

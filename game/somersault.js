@@ -26,8 +26,10 @@ export function phase(u) {
 /** how high the middle she turns about is above the foot of her card, in steps */
 export const middleOf = f => (1 - rolMid(f.kid)[1] / f.h) * f.H;
 
+/** from here on she turns (`lean`) about a point `pivot` above her feet; 0: on her feet again. Where her card hangs is this and
+ *  nothing else: the stage adds it up itself every frame, also when it changes her drawing */
 // (her place in the picture follows at once: the stage may have set it already in this frame, and then she hung a body's length too low)
-const turnAbout = (f, pivot) => {
+export const turnAbout = (f, pivot) => {
   f.g.position.y += pivot - (f.pivot || 0);
   f.pivot = pivot;
   f.mesh.position.y = -pivot;
