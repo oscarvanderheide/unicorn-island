@@ -139,6 +139,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | snorkeller | goes under, only the snorkel shows | own |
 | seals (zeehondje), seal (zeehond) | the three on the lagoon's rock, a big slate one, a silver-brown one and a dark young one: a tap and one slides in and swims with her; a tap in the water and it dives and leaps over her (the big one high with the others after it, the second like a corkscrew, the young one flat on its tummy) or through the hoop; a tap in the air: head over heels. Seal at the pier: kicks the ball back | own |
 | crab (krab) | dances, digs in, goes along | own |
+| whale (walvis, kliffwalvis; `whale.js`) | by the rings: a tap and he blows; at the castle's cliff he stands up out of the water, looks how high it is and waves; a tap and he lifts the boat on his fountain | own |
 | turtle (schildpad) | tucks in; its own little crab (kapiteinkrab) in a paper hat climbs on, knocks until it comes out, and rides along as captain | own |
 | gull (meeuw) | after the lifeguard's whistle: takes it to the green parasol and blows it; brings it back | own |
 | crabs ×3, sandpipers ×4 | run | flock |

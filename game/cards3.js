@@ -1,4 +1,4 @@
-// A third batch of paper cards (see STYLE.md): the sea (the whale, the little sailboats), the beach (a coconut,
+// A third batch of paper cards (see STYLE.md): the sea (the little sailboats), the beach (a coconut,
 // a spade, the ice cream seller and his cones, the lifeguard on her chair, a lady sunbathing) and the rainbow island
 // (the candy floss seller, an alpaca, a little monkey, a child of the island). Cut by the same scissors as people.js and
 // animals2.js. All face right (the world flips them). The sheet is cards3.html.
@@ -127,146 +127,6 @@ function cart(g, x0, x1, top, bot, col, col2, stripe) {
 }
 
 /* ---------------- the sea ---------------- */
-
-// the whale: as much as shows above the water, its belly line on the bottom of the card (the waterline).
-// 0 its back up, calm; 1 blowing a tall fountain from the top of its head; 2 only its tail up, diving
-const WH = { c: '#7392B8', c2: '#5F7FA6', bel: '#E8EFF1', spout: '#FCF8F1', spout2: '#D8ECF1' };
-function drawWalvis(g, f) {
-  const k = WH;
-  if (f === 2) {
-    // the tail: a stalk out of the water and two broad lobes
-    piece(g, k.c2, C(260, 192, 262, 128, 20, 15));
-    g.save();
-    g.translate(262, 150);
-    g.scale(1.3, 1.3);
-    g.translate(-262, -150);
-    piece(
-      g,
-      k.c,
-      S([
-        [262, 132],
-        [228, 104],
-        [182, 78],
-        [140, 72],
-        [168, 96],
-        [204, 120],
-        [240, 140],
-        [262, 150],
-        [284, 140],
-        [320, 120],
-        [356, 96],
-        [384, 72],
-        [342, 78],
-        [296, 104]
-      ])
-    );
-    ink(
-      g,
-      k.c2,
-      S([
-        [262, 132],
-        [240, 122],
-        [262, 144],
-        [284, 122]
-      ])
-    );
-    for (const [x, y] of [
-      [168, 84],
-      [356, 84]
-    ])
-      ink(g, k.bel, E(x, y + 4, 9, 4, x < 262 ? 0.4 : -0.4));
-    g.restore();
-    for (const [x, y, r] of [
-      [220, 196],
-      [306, 192],
-      [250, 160],
-      [276, 170]
-    ])
-      piece(g, k.spout2, E(x, y, 6, 7), 0.4); // drops running off
-    return;
-  }
-  if (f === 1) {
-    // the spout: a column of white paper, a cloud of lumps on top, drops falling
-    piece(g, k.spout2, U(C(392, 106, 386, 58, 9, 15), C(400, 106, 408, 58, 9, 15)));
-    piece(
-      g,
-      k.spout,
-      U(E(360, 44, 24, 18), E(394, 30, 28, 20), E(430, 44, 24, 18), E(378, 58, 18, 13), E(414, 58, 18, 13))
-    );
-    for (const [x, y] of [
-      [338, 74],
-      [450, 72],
-      [350, 96],
-      [440, 98]
-    ])
-      piece(g, k.spout2, E(x, y, 6, 7.5), 0.4);
-  }
-  // the flipper in front, the body, the belly line along the water
-  const body = S([
-    [22, 212],
-    [54, 176],
-    [108, 136],
-    [190, 112],
-    [290, 104],
-    [380, 108],
-    [446, 126],
-    [492, 158],
-    [508, 196],
-    [500, 212]
-  ]);
-  piece(
-    g,
-    k.c2,
-    S([
-      [48, 212],
-      [30, 196],
-      [18, 170],
-      [36, 176],
-      [62, 196],
-      [74, 212]
-    ])
-  ); // the tail end going into the water
-  piece(g, k.c, body);
-  ink(
-    g,
-    k.bel,
-    S([
-      [330, 212],
-      [356, 196],
-      [420, 190],
-      [480, 190],
-      [506, 200],
-      [500, 212]
-    ])
-  );
-  for (let i = 0; i < 4; i++)
-    line(g, '#C9D6DE', 1.6, [
-      [372 + i * 30, 200],
-      [380 + i * 30, 211]
-    ]);
-  for (const [x, y, rx, ry] of [
-    [200, 140, 22, 8],
-    [256, 128, 14, 6],
-    [150, 160, 12, 5]
-  ])
-    ink(g, '#8BA7C7', E(x, y, rx, ry, -0.15));
-  ink(g, k.c2, E(398, 110, 7, 3)); // the blowhole
-  eye(g, 452, 158, 6.4);
-  cheek(g, 466, 176, 10, 6);
-  line(g, '#3F5A7A', 2.6, arc(452, 160, 30, 0.2 * PI, 0.48 * PI));
-  piece(
-    g,
-    k.c2,
-    S([
-      [352, 196],
-      [380, 190],
-      [404, 204],
-      [392, 214],
-      [362, 214]
-    ]),
-    0.7
-  ); // the flipper
-}
 
 // the little sailboats: a hull with a stripe, a mast, a big sail and a jib, a pennant. 0 the sail full, 1 flatter, fluttering
 const BOATS = {
@@ -2207,7 +2067,6 @@ export const CARDS3 = {
   },
   geit: { w: 190, h: 210, draw: drawGeit, frames: 5, still: true, size: 1.0, does: ['stand', 'walk', 'walk', 'rear'] },
   fles: { w: 120, h: 140, draw: drawFles, frames: 1, size: 0.55, does: ['bottle'] },
-  walvis: { w: 520, h: 220, draw: drawWalvis, frames: 3, size: 3.2, does: ['back up', 'blow', 'tail'] },
   zeilboot: { w: 200, h: 240, draw: drawBoat(BOATS.zeilboot), frames: 2, size: 1.9, does: ['full', 'flutter'] },
   zeilboot2: { w: 200, h: 240, draw: drawBoat(BOATS.zeilboot2), frames: 2, size: 1.9, does: ['full', 'flutter'] },
   zeilboot3: { w: 200, h: 240, draw: drawBoat(BOATS.zeilboot3), frames: 2, size: 1.9, does: ['full', 'flutter'] },

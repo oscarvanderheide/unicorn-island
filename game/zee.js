@@ -3,6 +3,7 @@
 // clean pieces, dot eyes, friendly (the walrus's tusks are short and blunt, the anglerfish smiles and has no teeth).
 // On the sheet: zee.html.
 import { E, S, C, U, P, piece, ink, line, eye } from './cut.js';
+import { WHALE_DEEP } from './whale.js';
 
 /** a drawing moved by (dx, dy) on its canvas: room for its backing card */
 const pad = (draw, dx, dy) => (g, f) => {
@@ -281,74 +282,6 @@ function drawAngler(g, f) {
   ink(g, CHEEK, E(132, 92, 8, 6));
 }
 
-/* ---------------- the whale: long, blue-grey, a pale grooved throat ---------------- */
-// 0 swims, 1 sings (its mouth a little open), 2 its tail up (a big stroke)
-function drawWhale(g, f) {
-  const c = '#7E9CC0',
-    c2 = '#6A86AA',
-    pale = '#DCE6EE',
-    up = f === 2;
-  // the fluke
-  piece(
-    g,
-    c2,
-    up
-      ? U(C(70, 108, 26, 60, 15, 9), E(20, 46, 24, 9, -0.9), E(34, 40, 22, 8, -0.2))
-      : U(C(70, 112, 28, 104, 15, 9), E(18, 92, 24, 9, -1.1), E(18, 118, 24, 9, 1.1))
-  );
-  // the body
-  piece(
-    g,
-    c,
-    S([
-      [60, 116],
-      [110, 78],
-      [200, 56],
-      [300, 58],
-      [380, 78],
-      [404, 110],
-      [380, 140],
-      [300, 156],
-      [180, 150],
-      [96, 134]
-    ])
-  );
-  // the throat
-  piece(
-    g,
-    pale,
-    S([
-      [230, 146],
-      [300, 138],
-      [372, 126],
-      [396, 116],
-      [380, 138],
-      [300, 156],
-      [240, 154]
-    ]),
-    0.5
-  );
-  for (const y of [132, 140, 148])
-    line(g, '#c3d0dc', 1.6, [
-      [250, y + 6],
-      [330, y - 4],
-      [380, y - 14]
-    ]);
-  // the flipper
-  piece(g, c2, C(268, 124, 226, 152, 14, 9), 0.8);
-  eye(g, 330, 98, 7);
-  if (f === 1) ink(g, '#4B3D3D', E(388, 118, 12, 5, -0.25));
-  else
-    line(g, '#33262e', 3, [
-      [360, 118],
-      [380, 120],
-      [398, 112]
-    ]);
-  ink(g, CHEEK, E(330, 118, 12, 7));
-  // the blowhole
-  ink(g, c2, E(300, 62, 8, 3));
-}
-
 /* ---------------- the jellyfish: a soft bell and wavy ribbons ---------------- */
 // 0 open, 1 squeezed (a pulse that pushes it up)
 function drawJelly(g, f) {
@@ -584,7 +517,7 @@ export const SEA = {
     does: ['pink', 'mint', 'apricot', 'lilac', 'waves all eight']
   },
   angler: { w: 200, h: 150, draw: drawAngler, frames: 3, size: 0.85, does: ['swim', 'swim', 'happy'] },
-  whale: { w: 444, h: 200, draw: pad(drawWhale, 14, 0), frames: 3, size: 2.6, does: ['swim', 'sing', 'tail up'] },
+  whale: WHALE_DEEP,
   jelly: { w: 120, h: 170, draw: drawJelly, frames: 2, size: 0.8, does: ['open', 'squeeze'] },
   starRed: starSpec('#E98F8F', '#F8DDE4'),
   starGold: starSpec('#E6B748', '#FFF3C4'),
