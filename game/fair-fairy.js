@@ -1,5 +1,6 @@
 // The fairy of the fair (docs/islands/regenboog-fair-plan.md, steps 7, 13 and 14).
-//   square   she pulls a scrap of wrapping paper over a big lump under a white sheet; it pops off on the other side, she runs
+//   square   at first nobody: a hiccup behind the white sheet, two eyes over it, gone. Then she comes out and is very busy:
+//            she pulls a scrap of wrapping paper over a big lump under a white sheet; it pops off on the other side, she runs
 //            round and pulls again. Somebody comes: the sheet giggles, she jumps in front of it and looks innocent. A bubble:
 //            a big parcel. Then she runs to the stage door in the row of fronts and opens it with a hiccup of her wand
 //   small    she waits on the workshop's side of that door, both arms out. She takes the roll and hugs it (fair.parts.rollTaken),
@@ -819,13 +820,14 @@ export function fairy(S, fair) {
   let shy = 0,
     stare = 0,
     stared = 0;
+  /** one step of it, till she comes out */
   const hides = dt => {
     const was = shy;
     if (!S.playing() && girl.z < W(0, LINES.wall.z - 0.6)[1]) shy += dt;
     const at = s => was < s && shy >= s;
     lap.g.visible = false;
     // (between the two lumps, where the sheet is lowest)
-    [f.x, f.z] = W(sx, sz - 0.45);
+    [f.x, f.z] = W(sx + 0.1, sz - 0.4);
     f.lean = 0;
     f.face = Math.sign(girl.x - f.x) || 1;
     if (at(3.2)) {
@@ -840,18 +842,17 @@ export function fairy(S, fair) {
     }
     pose(shy < 6.6 ? 'stand' : 'oops');
     if (shy > 5.6 && shy < 6.6) f.face = shy < 6.1 ? -1 : 1;
-    f.floatY = f.y = -HIDE + up * 0.42;
-    if (shy < 9.4) return true;
+    f.floatY = f.y = -HIDE + up * 1.02;
+    if (shy < 9.4) return;
     f.floatY = undefined;
     f.y = 0;
-    side = girl.x < f.x ? 1 : -1;
-    pt = 0;
-    way = null;
-    place(side < 0 ? AT.left : AT.right, -side);
-    lap.x = W(sx + side, 0)[0];
+    // (round the side away from the girl she comes, with her scrap: work() turns `side` over when she is there)
+    side = girl.x < f.x ? -1 : 1;
+    way = [[sx - side * 1.75, sz - 0.75], side < 0 ? AT.right.slice() : AT.left.slice()];
+    lap.x = W(sx - side, 0)[0];
     lap.z = W(0, sz + 0.12)[1];
-    lap.y = 0.62;
-    return true;
+    lap.floatY = lap.y = 0.62;
+    lap.lean = -side * (Math.PI * 2 + 0.5);
   };
   /** somebody is looking: she stops in the middle of it, stares, and goes on as if nothing had happened */
   const caught = dt => {
@@ -948,12 +949,12 @@ export function fairy(S, fair) {
       }
       once(0, () => {
         // (caught behind the sheet: out she comes, round it)
-        if (shy < 9.4) {
+        const hid = shy < 9.4;
+        if (hid) {
           shy = 9.4;
           f.floatY = undefined;
           f.y = 0;
           side = girl.x < f.x ? 1 : -1;
-          place([sx + side * 1.2, sz - 0.5], -side);
         }
         stare = 0;
         faceTo(girl, doek.x);
@@ -964,7 +965,7 @@ export function fairy(S, fair) {
         sfx.giggle();
         way = null;
         pose('oops');
-        run1 = [[sx + side * 1.75, sz + 0.75], [sx + 0.45, sz + 0.75]];
+        run1 = [...(hid ? [[sx + side * 1.75, sz - 0.75]] : []), [sx + side * 1.75, sz + 0.75], [sx + 0.45, sz + 0.75]];
         // (the girl steps beside the sheet: the three of them side by side, all of each in the picture)
         const x = girl.x - W(0, 0)[0];
         beside = [...(x > sx - 1.9 ? [[Math.min(x, sx + 1.4), sz + 1.5], [sx - 1.6, sz + 1.5]] : []), [sx - 2.1, sz + 0.95]];

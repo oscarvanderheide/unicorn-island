@@ -172,7 +172,7 @@ export default async function (t) {
   // the six guests: three taps each, with pictures while it does it (WHO=zebra: only that one)
   if (only === 'guests') {
     const { GUESTS } = await import('../game/fair-guests.js').catch(() => ({}));
-    const list = GUESTS?.map(g => [g[0], g[2]]) ?? [['kangoeroe', [-9, 14]], ['giraf', [-6.6, 10.2]], ['nijlpaard', [-9.8, 22.2]], ['olifant', [1.3, 11]], ['stelten', [3.5, 13.8]], ['zebra', [-0.1, 22.9]]];
+    const list = GUESTS?.map(g => [g[0], g[2]]) ?? [['kangoeroe', [-9, 14]], ['giraf', [-7.4, 10.5]], ['nijlpaard', [-9.8, 22.2]], ['olifant', [1.3, 11]], ['stelten', [3.5, 13.8]], ['zebra', [-0.1, 22.9]]];
     await story('The fair: together again, along the ribbon');
     await t.sleep(1500);
     const beats = { kangoeroe: [600, 3300, 700], giraf: [1900, 2200, 2300], nijlpaard: [700, 2900, 900], olifant: [2400, 2000, 3200], stelten: [500, 2400, 900], zebra: [700, 1200, 1400] };

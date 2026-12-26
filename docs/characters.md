@@ -162,6 +162,12 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | parrot (papegaai) | squawks; the oar and drum story | own |
 | the fair's parrot (kermispapegaai) | flies ahead to the doors; giggles just like her sister, so that she looks round; pecks her through the little door when she is stuck | own |
 | the fair's small snake (kermisslang) | a tap: ties himself in a bow, looks at it, is proud of it, and pulls himself loose | own |
+| the fair's zebra (after the surprise) | a tap: his stripes come out in colours; then they are dots; then they slide down and lie round his feet like socks, till they are black and in place again | own |
+| the fair's giraffe | a tap: an apple goes down her long neck as a bump; then three at once; then a whole melon, and a burp | own |
+| the fair's elephant | blows soap bubbles: small ones; one big one; one as big as herself, which bursts over her head | own |
+| the fair's kangaroo | a tap: popcorn flies out of her pouch; the pouch is empty and the little one looks out of it; it throws everything up in the air | own |
+| the fair's hippo | a tap: a turn on her toes; she is giddy; a great leap, and when she lands everybody round her hops | own |
+| the fair's man on stilts | a tap: he sways and just stays up; sinks down to the girls' height and waves; and goes up again | own |
 | birds baaivogel1–2, suikervogel1–3 | fly to another perch | flock |
 | snails baaislak, lollyslak | baaislak draws with sugar, lollyslak shuts its door and puts a light on | own |
 | honey bear and cubs | their story; a hug; after the party the big one pours lemonade | own |
