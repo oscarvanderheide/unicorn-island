@@ -153,6 +153,8 @@ export function tick(z, here, dt) {
     z.onTap = null;
     return;
   }
+  // (put ashore on this island only this moment: that is no going away)
+  if (z.leave && z.leave.t < 0.3) z.ownerSet = here;
   if (here !== z.ownerSet) {
     z.out = false;
     z.owner = null;

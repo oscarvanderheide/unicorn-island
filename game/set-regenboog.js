@@ -19,6 +19,7 @@ import { fairy } from './fair-fairy.js';
 import { workshop } from './fair-workshop.js';
 import { garden } from './fair-garden.js';
 import { ride } from './fair-ride.js';
+import { along } from './fair-along.js';
 import { station } from './fair-station.js';
 
 const NEAR = -0.5,
@@ -77,6 +78,7 @@ export default {
     let rising = -1,
       risen = false,
       first = true,
+      late = false,
       rises = 0,
       riseT = 6.5;
     const [mx, mz] = S.at([-3, 14]);
@@ -159,7 +161,8 @@ export default {
       workshop: workshop(S, fair),
       garden: garden(S, fair),
       ride: ride(S, fair),
-      station: station(S, fair)
+      station: station(S, fair),
+      along: along(S, fair)
     };
     const all = Object.values(pieces),
       gather = k => Object.assign({}, ...all.map(p => p[k] || {}));
@@ -234,6 +237,9 @@ export default {
           if (fair.at() === 'jungle' && girl.z < S.at([0, LINES.wall.z - 1.4])[1] && !S.playing()) fair.go('square');
           // evening with lamps from the surprise until she rows away
           if (fair.past('party') && !fair.past('done')) S.night();
+          // (opened again after the splash: still the same evening)
+          else if (fair.past('done') && !S.gear.sawMama && !S.gear.wings && !late) S.night(true);
+          late = true;
           // (the lamps burn whenever it is dark there)
           if (fair.past('party')) S.gala(0.65 * S.eve());
           // the boat is a secret until its parcel is open

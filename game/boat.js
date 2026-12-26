@@ -1,7 +1,7 @@
 import { LIGHTHOUSE, starPast } from './loststar.js';
 import { islets } from './islets.js';
 import { ORIGIN, regenboogLand } from './lands.js';
-import { come, home, mine } from './sister.js';
+import { come, home, mine, run } from './sister.js';
 // The boat to the rainbow island (Oscar: "in pixel art we had the boat to get to the island where we eat the fruit ...
 // bring that back"). A short jetty stands on the beach and one on the rainbow island far out at sea; a little blue rowing
 // boat lies at one of them. She sails it herself (Oscar: "we should also be able to control the boat we need to get to
@@ -360,10 +360,34 @@ export function ferry(S, ends0) {
   // (how high the boat is lifted above the water: what an `auto` returns may say `up`, the whale's fountain)
   let up = 0;
   /* the third seat: her sister in the bow, while she goes along (`crew`; from the fair's splash until they know they want to
-     fly). She hops in with them and out again, and on land she runs home as after any other moment (sister.js) */
+     fly). She runs up to the end of the planks, hops in after them and out again. On the fair she stays with them
+     (fair-along.js), elsewhere she runs home as after any other moment (sister.js) */
   const crewSeat = {};
-  let crewOn = false;
-  const seatSister = (k = 1) => {
+  let crewOn = false,
+    hopK = 0,
+    hopFrom = null;
+  /** (a spot on the planks, so far back from where she gets in) */
+  const inland = (i, d) => {
+    const [ox, oz] = outOf(i),
+      [sx, sz] = ends[i].stand,
+      l = Math.min(d, ends[i].long || 1.2);
+    return [sx - ox * l, sz - oz * l];
+  };
+  const boardSister = dt => {
+    const z = S.zus();
+    if (!crewOn || !z) return true;
+    if (!mine(S, crewSeat)) come(S, crewSeat, inland(at, 1.6), { far: 7 });
+    z.ownerSet = S.where();
+    if (!hopFrom) {
+      if (!run(z, ...ends[at].stand, dt, 3.8) && t < 5) return false;
+      hopFrom = [z.x, z.z];
+      hopK = 0;
+    }
+    hopK = Math.min(1, hopK + dt / 0.5);
+    seatSister(hopK, hopFrom);
+    return hopK >= 1;
+  };
+  const seatSister = (k = 1, [sx, sz] = ends[at].stand) => {
     const z = S.zus();
     if (!crewOn || !z) return;
     if (!mine(S, crewSeat)) come(S, crewSeat, [boat.x + Math.cos(boat.a) * 0.85, boat.z - Math.sin(boat.a) * 0.85]);
@@ -371,11 +395,10 @@ export function ferry(S, ends0) {
     z.ownerSet = S.where();
     const fx = Math.cos(boat.a),
       fz = -Math.sin(boat.a),
-      [sx, sz] = ends[at].stand,
       bx = boat.x + fx * 0.85,
       bz = boat.z + fz * 0.85;
     z.x = k < 1 ? sx + (bx - sx) * k : bx;
-    z.z = k < 1 ? sz + 0.35 + (bz - sz - 0.35) * k : bz;
+    z.z = k < 1 ? sz + (bz - sz) * k : bz;
     z.lift = (WATER_Y + 0.4 + up - (z.y || 0)) * k + (k < 1 ? Math.sin(k * Math.PI) * 0.4 : 0);
     z.poseName = k > 0.5 ? 'sit' : null;
     z.view = 'side';
@@ -467,8 +490,8 @@ export function ferry(S, ends0) {
           uni.z = boarding[1] + (boat.z + 0.73 * Math.sin(boat.a) - boarding[1]) * k;
           uni.lift = Math.sin(k * Math.PI) * 0.5 + (WATER_Y + 0.36 - uni.y) * k;
         }
-        seatSister(k);
-        if (k >= 1) {
+        const all = boardSister(dt);
+        if (k >= 1 && all) {
           mode = 'sail';
           t = 0;
           left = false;
@@ -761,18 +784,26 @@ export function ferry(S, ends0) {
         girl.lift = (WATER_Y + 0.4 - girl.y) * (1 - k) + Math.sin(k * Math.PI) * 0.4;
         girl.poseName = null;
         if (!uni.away) {
-          uni.x = girl.x - 0.8;
-          uni.z = girl.z + 0.2;
+          // (behind her on the planks, whichever way the jetty points: never over the water)
+          const [ux, uz] = inland(at, 1.0);
+          uni.x = boat.x - Math.cos(boat.a) * 0.73 * (1 - k) + (ux - boat.x) * k;
+          uni.z = boat.z + Math.sin(boat.a) * 0.73 * (1 - k) + (uz - boat.z) * k;
           uni.lift = (WATER_Y + 0.36 - uni.y) * (1 - k) + Math.sin(k * Math.PI) * 0.5;
         }
-        seatSister(1 - k);
+        if (k < 1) seatSister(1 - k, inland(at, 2));
         if (k >= 1) {
           mode = null;
           girl.lift = 0;
           girl.lean = 0;
           uni.lift = 0;
           oarsGo(0, 0);
-          if (mine(S, crewSeat)) home(S, crewSeat, -1);
+          if (mine(S, crewSeat)) {
+            const z = S.zus();
+            [z.x, z.z] = inland(at, 2);
+            z.lift = 0;
+            z.poseName = null;
+            if (!crewOn || ends[at].name !== 'regenboog') home(S, crewSeat, -1);
+          }
           S.stopPlay();
           sfx.hop();
         }
@@ -922,6 +953,7 @@ export function ferry(S, ends0) {
       () => {
         if (S.playing() || mode) return;
         boarding = [uni.x, uni.z];
+        hopFrom = null;
         mode = 'in';
         t = 0;
         toy.look = [boat.x, boat.z];
@@ -931,6 +963,16 @@ export function ferry(S, ends0) {
       0.9
     );
   };
+  /* a child aims at the boat, not at its hull: a box that nobody sees round the whole of it takes the tap, and once she
+     stands on the planks so does the water round it and before it. (`mobileTarget`: it does not lie where it was built) */
+  const unseen = (w, h, d, x, y) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ visible: false }));
+    m.position.set(x, y, 0);
+    m.userData.walkIn = true;
+    return m;
+  };
+  g.add(unseen(2.8, 1.3, 1.6, 0, 0.55));
+  g.userData.mobileTarget = g.userData.tapWhenVisible = true;
   S.tap(
     g,
     () => {
@@ -951,6 +993,18 @@ export function ferry(S, ends0) {
       dz = girl.z - sz,
       out = dx * ux + dz * uz;
     return out < 1.2 && out > -(e.long || 1.2) && Math.abs(dz * ux - dx * uz) < 0.8;
+  };
+  const water = new THREE.Group();
+  water.add(unseen(9, 0.3, 6.5, 3.2, -0.05));
+  water.userData.mobileTarget = water.userData.walkIn = true;
+  S.world(water);
+  S.tap(water, () => {
+    if (mode || empty || away || !onPlanks(ends[at])) return 'on';
+    board();
+  });
+  const waterAlong = () => {
+    water.position.set(boat.x, WATER_Y, boat.z);
+    water.rotation.y = boat.a;
   };
   const outOf = i => {
     const [mx, mz] = ends[i].moor,
@@ -1121,6 +1175,7 @@ export function ferry(S, ends0) {
       if (!mode && !empty) {
         const d = dock(at);
         place(d.x, d.z, d.a, Math.sin(time * 1.6) * 0.025 - Math.sin(bob * 14) * 0.07 * bob);
+        waterAlong();
         // she waits on another jetty: the boat rows off out to sea, and comes in to fetch her there
         const j = !(oarsOk() && knows()) ? -1 : ends.findIndex((e, i) => i !== at && comes(e) && onPlanks(e));
         wait = j >= 0 && !S.playing() ? wait + dt : 0;

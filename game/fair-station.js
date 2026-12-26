@@ -118,6 +118,8 @@ export function station(S, fair) {
     parcel.add(lid);
   }
 
+  // (nobody walks through what stands on the rails, or waits behind it, where she would not be seen)
+  S.wall(x, z - 0.95, 1.4, 1.25);
   // (a step aside, where the paper does not fall on her)
   const there = then => () => S.walkThen(px + 0.75, pz, then, 1.6);
   let open = -1, // (seconds since the bow was pulled)

@@ -167,6 +167,11 @@ export function ride(S, fair) {
       }
     g.add(wheels);
     g.userData.wheels = wheels;
+    // (one box that nobody sees takes the tap for all of it, as wide as a child aims and before whoever stands behind)
+    const box = new THREE.Mesh(new THREE.BoxGeometry(3.1, 2.3, 2.1), new THREE.MeshBasicMaterial({ visible: false }));
+    box.position.y = 0.85;
+    g.add(box);
+    g.userData.mobileTarget = true;
     root.add(g);
     return g;
   };

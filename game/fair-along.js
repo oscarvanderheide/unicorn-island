@@ -1,0 +1,119 @@
+// Her sister runs along (docs/islands/regenboog-fair-plan.md, steps 15 to 20): from the parcels along the ribbon to the boat on
+// rails, and after the splash on the jetty and in the garden, until they know they want to fly. She stays out of the unicorn's
+// way: it walks behind the girl by itself, so she picks the spot beside her where it is not, and waits when it crosses.
+import { LINES, SPOTS } from './fair.js';
+import { come, mine, run } from './sister.js';
+
+/** how far (px, pz) is from the straight line a to b */
+const off = (ax, az, bx, bz, px, pz) => {
+  const dx = bx - ax,
+    dz = bz - az,
+    k = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(ax + dx * k - px, az + dz * k - pz);
+};
+// beside her, a little towards us or a little behind
+const SLOTS = [
+  [1.2, 0.3],
+  [-1.2, 0.3],
+  [1.15, -0.55],
+  [-1.15, -0.55]
+];
+
+export function along(S, fair) {
+  const { girl } = S,
+    me = {},
+    trail = [],
+    wants = () =>
+      fair.at() === 'ribbon' || fair.at() === 'boat' || (fair.at() === 'done' && !S.gear.sawMama && !S.gear.wings);
+  let trots = false,
+    slot = 0,
+    pause = 0,
+    was = null,
+    opened = 0;
+  return {
+    step({ dt }) {
+      if (S.where() !== 'regenboog') {
+        was = null;
+        return;
+      }
+      // (the game was opened here, or the story book jumped here: then she is there at once, not still on her way)
+      opened = !was || Math.hypot(girl.x - was[0], girl.z - was[1]) > 4 ? 0.6 : opened - dt;
+      was = [girl.x, girl.z];
+      if (!wants() || S.playing()) return;
+      const z = S.zus();
+      if (!z) return;
+      const u = S.uni && !S.uni.away ? S.uni : null,
+        fromUni = (x, y) => (u ? Math.hypot(u.x - x, u.z - y) : 9),
+        spots = SLOTS.map(([x, y]) => [girl.x + x, girl.z + y]),
+        fits = i => S.room(...spots[i]) && fromUni(...spots[i]) > 0.95;
+      if (!mine(S, me)) {
+        const fresh = !z.out && opened > 0,
+          i = Math.max(0, spots.findIndex((_, k) => fits(k))),
+          at = spots[i];
+        if (!come(S, me, at)) return;
+        if (fresh && S.room(...at)) {
+          S.cut('the game opened here');
+          [z.x, z.z] = at;
+          z.view = 'front';
+        }
+        slot = i;
+        trots = false;
+      }
+      const end = trail[trail.length - 1];
+      if (end && Math.hypot(end[0] - girl.x, end[1] - girl.z) > 2) trail.length = 0;
+      if (!end || Math.hypot(end[0] - girl.x, end[1] - girl.z) > 0.35) trail.push([girl.x, girl.z]);
+      if (trail.length > 16) trail.shift();
+      const gap = Math.hypot(z.x - girl.x, z.z - girl.z),
+        go = (x, y) => {
+          // (the unicorn crosses just before her: she lets it by, but does not wait for ever)
+          const l = Math.hypot(x - z.x, y - z.z) || 1,
+            nx = z.x + ((x - z.x) / l) * 0.4,
+            nz = z.z + ((y - z.z) / l) * 0.4;
+          if (fromUni(nx, nz) < 0.7 && fromUni(nx, nz) < fromUni(z.x, z.z) && pause < 1.4) {
+            pause += dt;
+            z.walking = false;
+            return;
+          }
+          if (fromUni(z.x, z.z) > 1.2) pause = 0;
+          trots = !run(z, x, y, dt, 3.2);
+        };
+      // at the station not before the boat: a tap on it would be for her
+      const [bx, bz] = S.at([SPOTS.platform[0] + 2.4, SPOTS.platform[1] + 0.3]);
+      if (fair.at() !== 'done' && Math.hypot(girl.x - bx, girl.z - bz) < 3.4 && Math.hypot(z.x - bx, z.z - bz) < 5) {
+        if (trots || Math.hypot(z.x - bx, z.z - bz) > 0.5) go(bx, bz);
+        else z.walking = false;
+        return;
+      }
+      const [wx] = S.at([LINES.canal.x, 0]);
+      if (!fits(slot)) {
+        // the nearest other spot she can get to without running through anybody
+        let best = -1,
+          cost = 1e9;
+        spots.forEach(([x, y], i) => {
+          if (!fits(i)) return;
+          const c =
+            Math.hypot(x - z.x, y - z.z) +
+            (u && off(z.x, z.z, x, y, u.x, u.z) < 0.6 ? 3 : 0) +
+            (off(z.x, z.z, x, y, girl.x, girl.z) < 0.5 ? 2 : 0);
+          if (c < cost) {
+            cost = c;
+            best = i;
+          }
+        });
+        if (best >= 0) slot = best;
+      }
+      if (Math.abs(girl.x - wx) < LINES.canal.half + 1.7 || !fits(slot)) {
+        // (no room beside her, on the bridge or the jetty: in line, behind the unicorn)
+        const back = trail.findLast(
+          ([x, y]) => Math.hypot(x - girl.x, y - girl.z) > (u && fromUni(girl.x, girl.z) < 1.6 ? 2 : 1.1) && fromUni(x, y) > 0.9
+        );
+        if (back && gap > 1.3) go(...back);
+        else z.walking = trots = false;
+        return;
+      }
+      const [tx, tz] = spots[slot];
+      if (trots || Math.hypot(z.x - tx, z.z - tz) > 0.9) go(tx, tz);
+      else z.walking = false;
+    }
+  };
+}
