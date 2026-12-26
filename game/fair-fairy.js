@@ -1249,7 +1249,7 @@ export function fairy(S, fair) {
       const u = S.uni,
         [ox] = W(0, 0);
       // (close by: this is what it was all for)
-      frame(t < 4.8 ? 5.2 : 7, t < 4.8 ? 0.3 : 0.95);
+      frame(t < 4.8 ? 5.2 : 7.8, t < 4.8 ? 0.3 : 0.85);
       lookAt(sx, sz + 0.45);
       once(0, () => {
         sfx.cheer();
