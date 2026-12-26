@@ -83,7 +83,7 @@ export default async function (t) {
       [2.2, 'ahead1'],
       [3.4, 'ahead2'],
       [5.4, 'ahead3'],
-      [9.2, 'ahead4']
+      [11.2, 'ahead4']
     ])
       await when('ahead', p, name);
     await when('still', 5, 'still5');
@@ -121,7 +121,7 @@ export default async function (t) {
       for (let i = 0; i < 9 && !(await cliff()).ph; i++) (await tap(375, 70), await t.sleep(1400));
     }
     await beat('foot', 3, 'foot');
-    await beat('foot', 6.4, 'foot-mama');
+    await beat('foot', 9, 'foot-mama');
     await beat('try', 1, 'try0');
     for (const n of [1, 2]) {
       await tap();
@@ -152,23 +152,23 @@ export default async function (t) {
       for (let i = 0; i < 9 && !(await cliff()).ph; i++) (await tap(375, 70), await t.sleep(1400));
     }
     await beat('whale', 1.6, 'whale');
-    await beat('whale', 3.6, 'whale-stands');
-    await beat('whale', 4.6, 'whale-waves');
-    await beat('whale', 6.8, 'whale-breath');
-    await beat('whale', 8.2, 'whale-puff');
+    await beat('whale', 4.8, 'whale-stands');
+    await beat('whale', 6.6, 'whale-waves');
+    await beat('whale', 9.9, 'whale-breath');
+    await beat('whale', 11.4, 'whale-puff');
     await tap(150, 170);
     await beat('dive', 0.9, 'dive');
     await beat('lift', 2, 'lift');
     await beat('lift', 3.4, 'lift2');
     await beat('top', 2.6, 'top');
-    await beat('top', 5.7, 'top-hang');
+    await beat('top', 8, 'top-hang');
     await beat('down', 0.8, 'down');
     await beat('wet', 1.6, 'wet');
     await beat('bird', 1.4, 'bird1');
     await beat('bird', 3.9, 'bird2');
     await beat('bird', 6.8, 'bird3');
-    await beat('bird', 9.8, 'feather');
-    await beat('bird', 12.2, 'feather2');
+    await beat('bird', 10.6, 'feather');
+    await beat('bird', 13, 'feather2');
     await beat('idea', 1.4, 'kick');
     await beat('idea', 4.4, 'heli');
     await beat('idea', 12, 'dots');
@@ -251,6 +251,7 @@ export default async function (t) {
   }
   // back to the fair's jetty, and out of the boat, all three
   if (PART.includes('land')) {
+    if (PART.length === 1) await open('By boat to the castle: the feather, on to the witch');
     for (let i = 0; i < 200 && (await cliff()).ph; i++) await t.sleep(600);
     for (let i = 0; i < 30 && (await js(`__p.toy('boot')`)).mode === 'sail'; i++) {
       const [x, z] = await boat(),

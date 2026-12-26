@@ -2,6 +2,8 @@
 //   ONLY=round node cdp.mjs tests/t-fair-ride.mjs      from the station to the dip
 //   ONLY=hill                                          from just before the last hill to the jetty. TAPS=0 nobody taps, TAPS=4 four a second
 //   ONLY=show                                          the fireworks: a sharp picture of each main moment. UP=1 the phone upright, HILLS=1 only the hills
+//   ONLY=ends                                          the long low stretch, how long the last hill takes, and the drop into the sea
+//   ONLY=star                                          the pace from the star into the water, watched with SPEED=1
 //   ONLY=parcel                                        the last parcel falls open
 //   ONLY=tap                                           what a tap on and round the boat goes to, and from behind it the ride begins
 //   ONLY=wind                                          a tap on the parcel from across the garden: she winds up the ribbon to it; the next opens it
@@ -29,7 +31,7 @@ export default async function (t) {
       }
       return false;
     },
-    info = `(o => o.ph + ' v' + o.v + ' y' + o.y + ' g' + o.goal)(__p.toy('achtbaan'))`,
+    info = `(o => o.ph + ' t' + o.t + ' v' + o.v + ' y' + o.y + ' g' + o.goal)(__p.toy('achtbaan'))`,
     strip = (n, every, cols = 5) => film(t, { every, n, cols, crop: [75, 0, 600, 313], scale: 0.62, info });
   await t.send('Emulation.setDeviceMetricsOverride', { width: process.env.UP ? 390 : 750, height: process.env.UP ? 700 : 313, deviceScaleFactor: 1, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
@@ -38,14 +40,14 @@ export default async function (t) {
   await t.sleep(2500);
   await ready();
   // (the origin of the island, from where the story book puts her at this step)
-  const [px, pz] = { parcel: [-6, 21], wind: [-6, 21], cart: [-33.8, 20] }[only] || [-26.4, 15.2],
+  const [px, pz] = { parcel: [-4.4, 21], wind: [-4.4, 21], cart: [-53.8, 20] }[only] || [-44.4, 15.2],
     g = (await js('__p.info()')).girl,
     O = [g[0] - px, g[1] - pz];
   if (only === 'parcel' || only === 'cart') {
-    await t.ev(`__p.placeAt(${O[0] - 26.4}, ${O[1] + 15.2})`);
+    await t.ev(`__p.placeAt(${O[0] - 44.4}, ${O[1] + 15.2})`);
     await t.sleep(4000);
   }
-  const at = await js(`__p.screenOf(${O[0] - 28}, 1.0, ${O[1] + 14})`);
+  const at = await js(`__p.screenOf(${O[0] - 46}, 1.0, ${O[1] + 14})`);
   await t.shot(`tmp-shots/ride-${only}-0.png`);
   console.log('tap on', await t.ev(`JSON.stringify(__p.tapPoint(${at[0]}, ${at[1]}))`));
   if (only === 'wind') {
@@ -63,20 +65,59 @@ export default async function (t) {
   }
   if (only === 'tap') {
     // (from the place nearest to behind the boat that she can stand on)
-    const [bx, bz] = (process.env.FROM || '-28,10.3').split(',').map(Number);
+    const [bx, bz] = (process.env.FROM || '-46,11.4').split(',').map(Number);
     await t.ev(`__p.placeAt(${O[0] + bx}, ${O[1] + bz})`);
     await t.sleep(2500);
     console.log('she is at', JSON.stringify((await js('__p.info()')).girl.map((v, i) => +(v - (O[i] ?? 0)).toFixed(1))));
     await t.shot('tmp-shots/ride-tap-behind.png');
-    for (const [x, y, z] of [[-29, 0.6, 14], [-28.5, 1, 14], [-28, 0.4, 14], [-27.5, 1, 14], [-27, 0.6, 14], [-28, 1.7, 14], [-28, 0.6, 12]]) {
+    for (const [x, y, z] of [[-47, 0.6, 14], [-46.5, 1, 14], [-46, 0.4, 14], [-45.5, 1, 14], [-45, 0.6, 14], [-46, 1.7, 14], [-46, 0.6, 12]]) {
       const q = await js(`__p.screenOf(${O[0] + x}, ${y}, ${O[1] + z})`);
       console.log(x, y, z, await t.ev(`JSON.stringify(__p.tapPoint(${q[0]}, ${q[1]}))`));
     }
-    const q = await js(`__p.screenOf(${O[0] - 28.6}, 0.9, ${O[1] + 14})`);
+    const q = await js(`__p.screenOf(${O[0] - 46.6}, 0.9, ${O[1] + 14})`);
     await t.click(q[0], q[1]);
     console.log((await until(async () => (await toy()).ph, 12)) ? 'ok   the ride begins from behind the boat' : 'FAIL it does not begin');
     await t.shot('tmp-shots/ride-tap-in.png');
     for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
+    return;
+  }
+  if (only === 'ends') {
+    // (what comes after the third hill, how long the last hill takes with TAPS a second, and the drop into the sea)
+    await t.click(at[0], at[1]);
+    const tops = await js(`__p.toy('achtbaan').tops`);
+    await until(async () => (o => o.ph === 'round' && o.s > tops.at(-1) + 3)(await toy()), 60);
+    const low = await strip(n || 20, 0.3);
+    let last = null;
+    await until(async () => (await toy()).ph === 'swing', 30);
+    await low.save('tmp-shots/ride-low.jpg');
+    for (let k = 0; k < 400; k++) {
+      const o = await toy();
+      if (o.ph === 'swing') last = o;
+      else if (last) break;
+      if (o.ph === 'swing' && taps) await t.click(375, 170);
+      await t.sleep(1000 / (taps || 4));
+    }
+    console.log('     the last hill took', last?.t, 'seconds,', taps, 'taps a second');
+    await until(async () => (o => o.ph === 'drop' && o.t > 0.6)(await toy()), 40);
+    const sea = await strip(20, 0.35);
+    await sea.save('tmp-shots/ride-sea.jpg');
+    return;
+  }
+  if (only === 'star') {
+    // (the pace from the star into the water: SPEED=1. TAPS=2: she goes on tapping)
+    await t.click(at[0], at[1]);
+    await until(async () => (await toy()).ph === 'round', 12);
+    await t.ev(`__p.toyDo('achtbaan', 'skip')`);
+    await until(async () => (await toy()).ph === 'swing', 40);
+    let top = null;
+    for (let k = 0; k < 300 && !top; k++) {
+      await t.click(375, 170);
+      await t.sleep(300);
+      if ((await toy()).ph === 'top') top = await strip(n || 48, 0.5, 8);
+    }
+    for (let k = 0; taps && k < 16; k++) (await t.click(375, 170), await t.sleep(500));
+    await top.save('tmp-shots/ride-star.jpg');
+    console.log((await js(`__p.toy('kermis')`)).step === 'done' ? 'ok   at the jetty' : 'FAIL not at the jetty', JSON.stringify(await toy()));
     return;
   }
   if (only === 'show') {
@@ -102,7 +143,7 @@ export default async function (t) {
     if (process.env.HILLS) return;
     await at2('push', o => o.ph === 'swing' && o.goal > 0.85);
     await at2('star', o => o.ph === 'top' && o.t > 2.5);
-    await at2('mama', o => o.ph === 'take' && o.t > 4.6);
+    await at2('mama', o => o.ph === 'take' && o.t > 7.8);
     await at2('drop', o => o.ph === 'drop' && o.v > 8);
     await at2('splash', o => o.ph === 'drop' && o.y < 0 && o.t > 3.6);
     await at2('water', o => o.ph === 'drop' && o.y < 0 && o.t > 5.2, 12);

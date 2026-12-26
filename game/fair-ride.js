@@ -427,7 +427,8 @@ export function ride(S, fair) {
     const a = (i / 11) * Math.PI * 2,
       h = card(tongue, 0.04, paper(['#cfeaf0', '#b4dce8', '#8fc7d6'][i % 3]), whiteEdge);
     h.position.set(Math.cos(a) * 1.5, 0, Math.sin(a) * 0.8);
-    h.userData.tall = 1 + 0.55 * Math.abs(Math.sin(i * 2.4));
+    // (the ones before the boat stay low: she is always to be seen)
+    h.userData.tall = Math.sin(a) > 0.2 ? 0.42 : 1 + 0.55 * Math.abs(Math.sin(i * 2.4));
     h.userData.out = -Math.cos(a) * 0.5;
     if (Math.cos(a) < 0) h.rotation.y = Math.PI;
     splash.add(h);
@@ -774,8 +775,8 @@ export function ride(S, fair) {
       fire.shoot(at, unit * size, o);
     },
     /** the same, for a place in the picture as it will be when they are at `q` on the rails: the camera climbs and turns with them, and a
-     *  burst placed in the picture of now would sink out of it before it is open */
-    burstAt = (q, nx, ny, size, o, deep = 1.35) => {
+     *  burst placed in the picture of now would sink out of it, or hang before the boat, by the time it is open. `on`: ahead of them */
+    burstAt = (q, on, ny, size, o, deep = 1.35) => {
       const c = S.camera.position,
         far = Math.hypot(c.x - ox - p.x, c.y - p.y, c.z - oz - p.z),
         [yaw, span, rise] = viewAt(q),
@@ -783,7 +784,9 @@ export function ride(S, fair) {
         hh = Math.tan((S.camera.fov * Math.PI) / 360) * there,
         hw = hh * S.camera.aspect,
         e = Math.atan(rise + (S.camera.aspect < 1 ? 0.06 : 0)),
-        b = T.loop.getPointAt((q / T.LEN) % 1);
+        b = T.loop.getPointAt((q / T.LEN) % 1),
+        to = T.loop.getTangentAt((q / T.LEN) % 1),
+        nx = on * (Math.sign(to.x * Math.cos(yaw) - to.z * Math.sin(yaw)) || 1);
       const place = deep => {
         const x = nx * hw * deep,
           y = ny * hh * deep,
@@ -812,18 +815,21 @@ export function ride(S, fair) {
         if (was >= q || s < q) return;
         const h = ahead();
         if (again) {
-          if (rising) burst(h * 0.5, 0.5, 0.26, { hue: i });
+          if (rising && i === 1) burstAt(q + 6.5, 0.5, 0.12, 0.26, { hue: i });
+          else if (rising) burst(h * 0.5, 0.5, 0.26, { hue: i });
           return;
         }
         const big = 0.3 + 0.05 * i;
         if (rising) {
           const first = { hue: i * 2, kind: ['flower', 'star', 'heart', 'flower'][i % 4] };
           // (on the second hill the camera climbs and turns most)
-          if (i === 1) burstAt(q + 6.5, h * 0.5, 0.12, big, first);
-          else burst(h * 0.62, 0.5, big, first);
-          if (i) burst(h * 0.12, 0.62, big * 0.75, { hue: i * 2 + 1, kind: 'ring', wait: 0.35 });
-          if (i > 1) burst(h * 0.92, 0.3, big * 0.85, { hue: i * 2 + 2, kind: 'star', wait: 0.6 });
-        } else burst(h * 0.75, 0.45, big, { kind: 'willow', rise: 1.2 });
+          if (i === 1) burstAt(q + 6.5, 0.5, 0.12, big, first);
+          else burst(h * 0.62, i ? 0.2 : 0.5, big, first);
+          // (only there: after the third they dive at once, through whatever hangs on this side)
+          if (i === 1) burst(h * 0.12, 0.62, big * 0.75, { hue: i * 2 + 1, kind: 'ring', wait: 0.35 });
+          if (i > 1) burst(h * 0.92, -0.1, big * 0.85, { hue: i * 2 + 2, kind: 'star', wait: 0.6 });
+        } else if (i > 1) burstAt(q + 15, 0.5, 0.26, big, { kind: 'willow', rise: 1.2 }, 1.7);
+        else burst(h * 0.75, 0.45, big, { kind: 'willow', rise: 1.2 });
       });
     },
     // stardust that stays hanging where the wheels have been
@@ -1019,7 +1025,7 @@ export function ride(S, fair) {
       hands = true;
       if (ph === 'swing') push();
       // (the tap that brought them up is not yet a tap on the star)
-      else if (ph === 'top') t = t > 1.4 ? Math.max(t, 4) : t;
+      else if (ph === 'top') t = t > 2.2 ? Math.max(t, 4) : t;
       else if (ph === 'round' || ph === 'drop') cheer();
       const off = () => {
         hands = false;
@@ -1053,22 +1059,22 @@ export function ride(S, fair) {
     };
   // when, where in the picture, how large: round the castle and mama, who stand at the right (upright: at the right, halfway up)
   const CROWN = [
-      [2.8, -0.82, 0.42, 0.3, 'flower'],
-      [3.05, 0.0, 0.52, 0.27, 'heart'],
-      [3.35, -0.45, 0.56, 0.32, 'star'],
-      [3.6, 0.93, 0.5, 0.24, 'ring'],
-      [3.85, -0.72, 0.2, 0.22, 'ring'],
-      [4.1, 0.12, 0.2, 0.2, 'star'],
-      [4.3, -0.18, 0.62, 0.3, 'willow']
+      [5.5, -0.82, 0.42, 0.3, 'flower'],
+      [5.85, 0.0, 0.52, 0.27, 'heart'],
+      [6.25, -0.45, 0.56, 0.32, 'star'],
+      [6.55, 0.93, 0.5, 0.24, 'ring'],
+      [6.9, -0.72, 0.2, 0.22, 'ring'],
+      [7.2, 0.12, 0.2, 0.2, 'star'],
+      [7.5, -0.18, 0.62, 0.3, 'willow']
     ],
     CROWN_UP = [
-      [2.8, -0.6, 0.55, 0.34, 'flower'],
-      [3.05, 0.5, 0.62, 0.34, 'heart'],
-      [3.35, -0.1, 0.68, 0.36, 'star'],
-      [3.6, 0.8, 0.45, 0.24, 'ring'],
-      [3.85, -0.75, 0.3, 0.26, 'ring'],
-      [4.1, 0.1, 0.42, 0.26, 'flower'],
-      [4.3, -0.3, 0.5, 0.32, 'willow']
+      [5.5, -0.6, 0.55, 0.34, 'flower'],
+      [5.85, 0.5, 0.62, 0.34, 'heart'],
+      [6.25, -0.1, 0.68, 0.36, 'star'],
+      [6.55, 0.8, 0.45, 0.24, 'ring'],
+      [6.9, -0.75, 0.3, 0.26, 'ring'],
+      [7.2, 0.1, 0.42, 0.26, 'flower'],
+      [7.5, -0.3, 0.5, 0.32, 'willow']
     ];
   const STEP = {
     // they hop in, one after the other
@@ -1195,7 +1201,8 @@ export function ride(S, fair) {
       }
       topView(dt);
     },
-    // into her hands, and small on a ribbon round the unicorn's neck; and then they look at mama
+    // The biggest moment, one thing at a time: into her hands, and she looks at it (till 2.8); round the unicorn's neck (3.9); a quiet while
+    // with only them, the star and mama; the sky fills (5.5 to 7.5); a breath; and down (9.8)
     take(dt) {
       showCloud(dt, 1);
       onLoop();
@@ -1204,9 +1211,9 @@ export function ride(S, fair) {
         her = [girl.x - ox, girl.y + 1.35, girl.z - oz + 0.12],
         neck = u ? neckOf(u.f) : her,
         a = ease(t / 1.1),
-        b = ease((t - 1.8) / 0.9);
-      girl.poseName = t < 2.3 ? 'up' : 'sit';
-      if (t < 2.3) girl.floatY = girl.y -= 0.24;
+        b = ease((t - 2.8) / 1.1);
+      girl.poseName = t < 3.3 ? 'up' : 'sit';
+      if (t < 3.3) girl.floatY = girl.y -= 0.24;
       star.position.set(
         mix(mix(HANG[0], her[0], a), neck[0], b),
         mix(mix(HANG[1], her[1], a), neck[1], b) + Math.sin(b * Math.PI) * 0.35,
@@ -1214,7 +1221,7 @@ export function ride(S, fair) {
       );
       star.scale.setScalar(mix(mix(1, 0.62, a), 0.26, b) * (given ? 1 + 0.12 * Math.sin(all * 5) : 1));
       halo.scale.setScalar(mix(1, 0.55, b));
-      if (t > 2.7 && !given) {
+      if (t > 3.9 && !given) {
         given = 1;
         S.starTo('worn');
         hop = 1;
@@ -1226,7 +1233,7 @@ export function ride(S, fair) {
       (S.camera.aspect < 1 ? CROWN_UP : CROWN).forEach(([from, nx, ny, size, kind], i) => {
         if (wasT < from && t >= from) skyBurst(nx, ny, size, { kind, hue: i, sound: i % 2 === 0 });
       });
-      if (t > 5.6) {
+      if (t > 9.8) {
         phase('drop');
         s = 0;
         v = 0.5;
@@ -1268,12 +1275,12 @@ export function ride(S, fair) {
         ])
           S.confetti(ox + p.x + dx, WATER_Y + 0.1, oz + p.z + 0.4, ['#cfeaf0', '#ffffff', '#9fd3e0'], n, undefined, h);
       }
-      // (afloat, and the camera at rest: a last few over the water and the fair)
+      // (first the splash itself; then, afloat and the camera at rest, a last few over the water and the fair)
       if (wet >= 0)
         [
-          [1.0, -0.5, 0.2, 0.28, 'flower'],
-          [1.6, 0.05, 0.42, 0.26, 'heart'],
-          [2.2, -0.45, 0.4, 0.28, 'star']
+          [1.8, -0.5, 0.2, 0.28, 'flower'],
+          [2.5, 0.05, 0.42, 0.26, 'heart'],
+          [3.2, -0.45, 0.4, 0.28, 'star']
         ].forEach(([from, nx, ny, size, kind], i) => {
           if (all - dt - wet < from && all - wet >= from) burst(nx, ny, size, { kind, hue: i, rise: 1.2 }, 1.25);
         });
@@ -1308,7 +1315,7 @@ export function ride(S, fair) {
           mix(0.24, 0.38, k)
         );
       }
-      if (left < 0.12 && since > 1) leave();
+      if (left < 0.12 && since > 3) leave();
     },
     // (home again in the cart: they hop out)
     out(dt) {

@@ -937,7 +937,7 @@ export function fairy(S, fair) {
     let run1 = null,
       beside = [];
     play('vraagt', (t, dt) => {
-      if (t < 7.8) {
+      if (t < 12.4) {
         frame(8.6, 0.75);
         lookAt(sx + 0.2, sz + 0.5);
       }
@@ -968,30 +968,30 @@ export function fairy(S, fair) {
         girl.walking = false;
         faceTo(girl, f.x);
       }
-      if (t > 0.75 && t < 4.8 && run1.length) {
+      if (t > 1 && t < 7.2 && run1.length) {
         if (walk(f, run1, 4.6, dt)) f.hopV = 1.6;
-      } else if (t > 0.75 && t < 4.8) {
+      } else if (t > 1 && t < 7.2) {
         faceTo(f, girl.x);
         pose('innocent');
       }
-      once(1.7, () => sfx.whistle(0.7));
+      once(2.3, () => sfx.whistle(0.7));
       // (and then nobody knows what to say. A smile that is a little too wide; a stiff little wave; and a hiccup)
-      if (t > 3 && t < 3.6) pose('innocent');
-      if (t > 3.6 && t < 4.2) pose(Math.floor(t / 0.2) % 2 ? 'up' : 'stand');
-      if (t > 4.2 && t < 4.8) pose('oops');
-      once(4.2, () => hiccup(1.3));
-      once(2.3, () => {
+      if (t > 4.8 && t < 5.7) pose(Math.floor(t / 0.22) % 2 ? 'up' : 'stand');
+      if (t > 6.3 && t < 7.2) pose('oops');
+      once(6.3, () => hiccup(1.3));
+      once(3.3, () => {
         // (and there it goes again, behind her back)
         wriggle = 0.6;
         sfx.giggle();
       });
-      once(4.8, () => {
+      // (look, this is all she has. And only when that has been seen: what she would like)
+      once(7.2, () => {
         faceTo(f, girl.x);
         pose('scrap');
-        think(3.1, 1);
       });
-      once(7.4, () => fair.go('asked'));
-      once(8, () => {
+      once(8.4, () => think(4, 1));
+      once(12, () => fair.go('asked'));
+      once(13, () => {
         // (an idea: she knows where there is paper)
         f.face = 1;
         pose('cheer');
@@ -1001,7 +1001,7 @@ export function fairy(S, fair) {
         frame(8.4, 0.9);
         run1 = [[sx + 1.9, sz + 0.8], AT.door.slice()];
       });
-      if (t > 8.6 && t < 11.4) {
+      if (t > 14 && t < 16.8) {
         if (run1.length) {
           walk(f, run1, 4.6, dt);
           lookAt((f.x - W(0, 0)[0]) * 0.8 + ax * 0.2, az + 1);
@@ -1010,7 +1010,7 @@ export function fairy(S, fair) {
           pose('up');
         }
       }
-      once(11.4, () => {
+      once(16.8, () => {
         f.face = 1;
         pose('swish');
         hiccup(1.2);
@@ -1019,9 +1019,9 @@ export function fairy(S, fair) {
         const [x, z] = W(ax, az);
         S.confetti(x - 0.3, 1.0, z + 0.4, PARTY, 34, undefined, 3);
       });
-      if (t > 12.2) pose(Math.floor(t / 0.5) % 2 ? 'point' : 'scrap');
-      once(12.3, () => sfx.chime());
-      if (t > 14) {
+      if (t > 18) pose(Math.floor(t / 0.5) % 2 ? 'point' : 'scrap');
+      once(18, () => sfx.chime());
+      if (t > 20.2) {
         stop();
         idle = 0;
       }
@@ -1055,23 +1055,23 @@ export function fairy(S, fair) {
         S.confetti(f.x, 1.1, f.z, HEARTS, 8, S.heartGeo, 1.6);
       });
       // it is hers now: out of the girl's arms into her own, and she squeezes it
-      once(1.7, () => {
+      once(2.3, () => {
         fair.parts.rollTaken = true;
         printRoll();
         girl.poseName = null;
         sfx.rustle(1);
       });
-      if (t >= 1.7 && t < 2.15) rollTo('her', 'fee', (t - 1.7) / 0.45, 0.25);
-      else if (t >= 2.15 && (!hers || hers.length || mine2.length)) rollTo('fee', 'fee', 1, 0);
-      once(2.2, () => {
+      if (t >= 2.3 && t < 2.85) rollTo('her', 'fee', (t - 2.3) / 0.55, 0.25);
+      else if (t >= 2.85 && (!hers || hers.length || mine2.length)) rollTo('fee', 'fee', 1, 0);
+      once(2.9, () => {
         pose('hug');
         f.hopV = 2;
         girl.hopV = 1.8;
         sfx.squeak();
         S.confetti(f.x, 1.1, f.z, HEARTS, 8, S.heartGeo, 1.6);
       });
-      once(2.8, () => (f.hopV = 1.6));
-      once(3.2, () => {
+      once(3.7, () => (f.hopV = 1.6));
+      once(4.8, () => {
         const gx = girl.x - ox,
           gz = girl.z - oz;
         // (before the sheet along)
@@ -1089,7 +1089,7 @@ export function fairy(S, fair) {
           }
         }
         if (mine2.length) {
-          if (t > 3.55) walk(f, mine2, 3.5, dt);
+          if (t > 5.15) walk(f, mine2, 3.5, dt);
           if (!mine2.length) faceTo(f, girl.x);
         }
         // (with them, a little ahead; nearer by at the door, where the rails of the ride hang in front of it)
@@ -1126,8 +1126,9 @@ export function fairy(S, fair) {
       // and with the parcels nearer and nearer, till it is only them)
       const sq = fair.parts.square,
         wide = u > DARK && u < ARRIVE,
-        face = u > CLOCK - 0.5 && u < STRIKE + 0.25,
-        k = ease((u - COME - 1.4) / (ARRIVE - COME - 1.4));
+        // (on its face till it has struck and beamed; then the colour comes down the street in the wide picture)
+        face = u > CLOCK - 0.5 && u < STRIKE + 1.2,
+        k = ease((u - COME - 1.8) / (ARRIVE - COME - 1.8));
       if (face) frame(9.5, 4.1);
       else if (wide) frame(20.6 + (CLOSE - 20.6) * k, 3.0 + (0.6 - 3.0) * k);
       else frame(CLOSE, 0.6);
@@ -1140,36 +1141,41 @@ export function fairy(S, fair) {
       });
       // the roll lies ready beside the sheet; at the second wave it leaps up over it
       if (u < 0.4) rollTo('fee', 'floor', u / 0.4, 0.2);
-      else if (u < 4.0) {
+      else if (u < WAVE2) {
         rollTo('floor', 'floor', 1, 0);
-        arm.position.y += Math.max(0, Math.sin((u - 0.9) * 8)) * 0.14 * Math.max(0, 1 - Math.abs(u - 1.1) * 2) + (u > 3 ? Math.abs(Math.sin(u * 13)) * 0.08 : 0);
-      } else if (u < DARK) rollTo('floor', 'up', (u - 4) / 0.5, 0.3, 2);
+        arm.position.y += Math.max(0, Math.sin((u - WAVE1) * 8)) * 0.14 * Math.max(0, 1 - Math.abs(u - WAVE1 - 0.2) * 2) + (u > RAISE ? Math.abs(Math.sin(u * 13)) * 0.08 : 0);
+      } else if (u < DARK) rollTo('floor', 'up', (u - WAVE2) / 0.6, 0.3, 2);
       else arm.visible = false;
-      if (u < 0.9) {
+      if (u < WAVE1) {
         f.face = -1;
-        pose('up');
+        pose(u < 0.7 ? 'stand' : 'up');
       }
-      beat(0.9, () => {
+      beat(WAVE1, () => {
         // the first wave goes wrong: only her own boots
         pink = true;
         pose('swish');
         hiccup(1.1);
         S.confetti(f.x, 0.2, f.z + 0.2, ['#ef5f86', '#f7a8bd'], 16, undefined, 1.6);
       });
-      if (u > 1.5 && u < 3.0) pose('boots');
-      beat(3.0, () => {
+      // (time to see them: she looks, and the girl has to laugh)
+      if (u > WAVE1 + 0.7 && u < RAISE) pose('boots');
+      beat(WAVE1 + 1.6, () => {
+        girl.hopV = 1.6;
+        sfx.giggle();
+      });
+      beat(RAISE, () => {
         pose('up');
         sfx.whirr();
       });
-      if (u > 3.0 && u < 4.0) f.lean = Math.sin(u * 14) * 0.08;
-      beat(4.0, () => {
+      if (u > RAISE && u < WAVE2) f.lean = Math.sin(u * 14) * 0.08;
+      beat(WAVE2, () => {
         f.lean = 0;
         pose('swish');
         sfx.whoosh();
       });
-      // the lights go out, within a third of a second
-      beat(4.2, () => sfx.tune('G4 D4 G3:2', 'harp', 0.09, 0.8));
-      beat(4.6, () => {
+      // the lights go out, once the roll hangs up there: within half a second
+      beat(OUT, () => sfx.tune('G4 D4 G3:2', 'harp', 0.13, 0.8));
+      beat(DARK + 0.05, () => {
         film.dim = true;
         S.cut('they go to their places in the black');
         sq?.stage();
@@ -1178,7 +1184,7 @@ export function fairy(S, fair) {
         pose('stand');
         girl.view = 'front';
       });
-      if (u < 4.6) return dark.show(ease((u - 4.2) / 0.3));
+      if (u < DARK + 0.05) return dark.show(ease((u - OUT) / 0.45));
       // (white until the clock strikes)
       if (u < STRIKE) fair.white(true);
       surprise(u, beat, sq);
@@ -1191,19 +1197,28 @@ export function fairy(S, fair) {
      They shut. A spark on the wand: it hops to the lantern beside her, to the next ones, along the string of lights, up the street past
      the windows, and up to the clock. That opens one eye, and the other, and strikes: the colour runs down the street, everybody
      turns round. And then they come to her, with the two parcels before them */
-  const DARK = 4.55,
-    SHUT = 10.4,
-    SPARK = 10.8,
-    LAMPS = 11.9, // the first lantern; and one more every
-    STEP = 0.62,
+  const WAVE1 = 1.5, // the one that goes wrong
+    RAISE = 4.6, // the wand up again
+    WAVE2 = 5.7,
+    OUT = 6.6, // the lights begin to go out
+    DARK = 7.1, // black; and for a breath nothing at all
+    HERS = 8.2, // the girl's eyes
+    FAIRYS = 10.2, // the fairy's
+    RUSTLE = 11.3, // up the street somebody is being wrapped
+    ALL = 13.8, // everybody's eyes, one pair after the other
+    SHUT = 17.8,
+    SPARK = 18.7,
+    LAMPS = 20.4, // the first lantern; and one more every
+    STEP = 0.8,
     STRING = LAMPS + 4 * STEP,
-    ROWS = STRING + 1.7, // the first row of windows; and one more every
-    ROW = 0.42,
-    CLOCK = ROWS + 6 * ROW + 0.5, // before its face
-    STRIKE = CLOCK + 2.6,
-    COME = STRIKE + 2.8,
-    ARRIVE = COME + 4.2,
-    END = ARRIVE + 2.2;
+    ROWS = STRING + 1.8, // the first row of windows; and one more every
+    ROW = 0.48,
+    CLOCK = ROWS + 6 * ROW + 0.6, // before its face
+    STRIKE = CLOCK + 3.8,
+    DOWN = 7.2, // how fast the colour comes down the street, in steps a second (fair-square.js turns everybody round as fast)
+    COME = STRIKE + 4.3,
+    ARRIVE = COME + 4.8,
+    END = ARRIVE + 2.8;
   const LANDING = [sx, 7.75];
   /** where the little light is at `u` (the set's measure) */
   const sparkAt = u => {
@@ -1245,28 +1260,28 @@ export function fairy(S, fair) {
     /* the eyes */
     let list = [],
       look = [0, 0];
-    if (u > 5.4 && u < SHUT) {
+    if (u > HERS && u < SHUT) {
       const more = sq.eyes(),
-        n = u < 7.9 ? 0 : Math.floor((u - 7.9) / 0.11),
+        n = u < ALL ? 0 : Math.floor((u - ALL) / 0.14),
         hers = [girl.x, girl.H * 0.72, girl.z];
-      list = [hers, u > 6.5 ? [f.x, f.H * 0.68, f.z] : null, ...more.map((e, i) => (i < n ? e : null))];
+      list = [hers, u > FAIRYS ? [f.x, f.H * 0.68, f.z] : null, ...more.map((e, i) => (i < n ? e : null))];
       // (about her, left and right; at the rustling; and then everybody at her)
-      look = u < 6.9 ? [Math.sin((u - 5.4) * 4.2), 0] : u < 7.9 ? [0.6, -0.6] : hers;
+      look = u < RUSTLE ? [Math.sin((u - HERS) * 3), 0] : u < ALL ? [0.6, -0.6] : hers;
     }
-    beat(5.4, () => sfx.pop());
-    beat(6.5, () => (sfx.pop(), hiccup(1.1)));
-    for (const s of [6.95, 7.3, 7.7]) beat(s, () => sfx.rustle(0.9));
-    beat(7.45, () => sfx.giggle());
-    beat(7.75, () => sfx.neigh(1.25, 0.4));
-    for (let i = 0; i < 14; i++) beat(7.9 + i * 0.11, () => i % 2 || sfx.note([392, 440, 494, 587, 659, 740, 784][i >> 1]));
+    beat(HERS, () => sfx.pop());
+    beat(FAIRYS, () => (sfx.pop(), hiccup(1.1)));
+    for (const s of [0, 0.6, 1.3]) beat(RUSTLE + s, () => sfx.rustle(0.9));
+    beat(RUSTLE + 0.9, () => sfx.giggle());
+    beat(RUSTLE + 1.7, () => sfx.neigh(1.25, 0.4));
+    for (let i = 0; i < 14; i++) beat(ALL + i * 0.14, () => i % 2 || sfx.note([392, 440, 494, 587, 659, 740, 784][i >> 1]));
     beat(SHUT - 0.05, () => sfx.giggle());
     /* the little light, and what it lights */
     const lamps = u < LAMPS ? -1 : u < STRING ? Math.floor((u - LAMPS) / STEP) : u < ROWS ? 3 : 10 + Math.floor((u - ROWS) / ROW),
       strung = u < STRING ? 0 : Math.ceil(((u - STRING) / 1.3) * 13),
       since = at => Math.max(0, Math.min(1, (u - at) / 0.35)),
       holes = [];
-    if (u < STRIKE + 2.2) sq.reveal.set({ lamps: Math.min(15, lamps), string: strung, colour: u < STRIKE ? -99 : 6 + (u - STRIKE) * 10 });
-    else if (u < STRIKE + 2.4) sq.reveal.set(null);
+    if (u < STRIKE + 22 / DOWN) sq.reveal.set({ lamps: Math.min(15, lamps), string: strung, colour: u < STRIKE ? -99 : 6 + (u - STRIKE) * DOWN });
+    else if (u < STRIKE + 22 / DOWN + 0.3) sq.reveal.set(null);
     const spark = u > SPARK && u < STRIKE + 0.1 ? sparkAt(u) : null,
       size = u < LAMPS ? 0.75 * since(SPARK) : 1;
     if (spark) holes.push([W(spark[0], 0)[0], spark[1] - (u < LAMPS - 0.6 ? 0.5 : 0), W(0, spark[2])[1], (u < LAMPS ? 2.6 : 2.1) * since(SPARK), 0.95]);
@@ -1298,13 +1313,13 @@ export function fairy(S, fair) {
       })
     );
     beat(STRING, () => sfx.tune('C5 D5 E5 G5 A5 C6 D6 E6 G6', 'musicbox', 0.14));
-    beat(STRING + 0.8, () => (girl.view = 'back'));
+    beat(STRING + 0.9, () => (girl.view = 'back'));
     ['F4 A4 C5', 'G4 B4 D5', 'A4 C5 E5', 'B4 D5 F5', 'C5 E5 G5', 'D5 F5 A5'].forEach((n, i) => beat(ROWS + i * ROW, () => sfx.tune(n, 'harp', 0.1)));
-    beat(CLOCK + 1.1, () => {
+    beat(CLOCK + 1.3, () => {
       sq.peek(1);
       sfx.tick();
     });
-    beat(CLOCK + 1.8, () => {
+    beat(CLOCK + 2.4, () => {
       sq.peek(2);
       sfx.tick();
     });
@@ -1319,11 +1334,11 @@ export function fairy(S, fair) {
       S.confetti(c[0], c[1], c[2] + 0.4, PARTY, 40, undefined, 3);
     });
     for (let i = 0; i < 5; i++)
-      beat(STRIKE + 0.25 + i * 0.35, () => {
+      beat(STRIKE + (2.5 + i * 3.4) / DOWN, () => {
         const [x, z] = W(sx, 8.5 + i * 3.4);
         for (const d of [-3.4, 0, 3.4]) S.confetti(x + d, 3.4, z, PARTY, 14, undefined, 2);
       });
-    beat(STRIKE + 2.0, () => {
+    beat(STRIKE + 3.0, () => {
       sfx.clap();
       sq.cheer(3);
     });
@@ -1352,7 +1367,7 @@ export function fairy(S, fair) {
         sq.push(i, k, Math.abs(Math.cos(p)) * 0.12 * (k < 1 ? 1 : 0));
       }
     });
-    beat(COME + 1.6, () => (girl.hopV = 1.8));
+    beat(COME + 1.8, () => (girl.hopV = 1.8));
     beat(ARRIVE, () => {
       faceTo(girl, W(sx, sz)[0]);
       for (const b of boxes) b.hopV = 1.6;
@@ -1392,25 +1407,28 @@ export function fairy(S, fair) {
   let torn = [0, 0],
     next = [0, 0],
     wrap = null,
-    hold = 0;
+    hold = 0,
+    // (the last one is out: a moment to see who that is, before they fall into each other's arms)
+    seenOut = 0;
   const open = () => torn.map(n => n > 2);
   const tear = i => {
     if (torn[i] > 2 || fair.at() !== 'party' || film) return;
     torn[i]++;
     // (whoever is in it goes on by itself: one tap is enough, more go faster)
-    next[i] = 1.15;
+    next[i] = 1.9;
     const b = boxes[i];
     b.hopV = 1.7;
     S.confetti(b.x, b.H * 0.8, b.z + 0.1, ['#fbf8f0', '#fbf8f0', ...PARTY], torn[i] > 2 ? 34 : 14, undefined, torn[i] > 2 ? 3 : 2);
     sfx.rustle(1);
     if (torn[i] < 3) {
-      fair.parts.square?.breath(1.4);
+      fair.parts.square?.breath(2);
       b.setFrame(torn[i]);
       if (i) sfx.neigh(1.2, 0.5);
       else sfx.giggle();
       return;
     }
     b.g.visible = false;
+    seenOut = 1.4;
     sfx.pop();
     sfx.cheer();
     fair.parts.square?.hurray(b.x, b.z);
@@ -1483,7 +1501,9 @@ export function fairy(S, fair) {
   };
 
   /* all three together; and then they ask her about the star, and about the boat */
-  const ASK = { star: 6, dunno: 9.6, look: 13, boat: 14.2, innocent: 17.6, after: 20, peek: 21.6, hic: 23, laugh: 24.6, end: 26.8 };
+  // (`hug`: how long they hold each other, from when they do; then they are glad, `glad`, and stand there a moment)
+  const HUG = 4.62,
+    ASK = { glad: 6.4, apart: 8.4, turn: 9.2, star: 10.2, dunno: 14.4, look: 17.6, boat: 19, startle: 22.4, innocent: 23.6, after: 25.8, peek: 27.2, hic: 28.6, laugh: 30, end: 32.2 };
   const reunite = () => {
     const z = S.zus();
     let meet = [],
@@ -1492,8 +1512,8 @@ export function fairy(S, fair) {
       const u = S.uni,
         [ox] = W(0, 0);
       // (close by: this is what it was all for)
-      frame(t < 4.8 ? 5.2 : 7.4, t < 4.8 ? 0.3 : 0.88);
-      lookAt(t < 4.8 ? sx : t < ASK.innocent ? sx + 1.15 : sx + 1.5, sz + 0.45);
+      frame(t < ASK.apart ? 5.2 : 7.4, t < ASK.apart ? 0.3 : 0.88);
+      lookAt(t < ASK.apart ? sx : t < ASK.innocent ? sx + 1.15 : sx + 1.5, sz + 0.45);
       once(0, () => {
         sfx.cheer();
         fair.parts.square?.cheer(7);
@@ -1505,7 +1525,7 @@ export function fairy(S, fair) {
         faceTo(girl, girl.x - 1);
       }
       const near2 = !meet.length;
-      if (z && t < 6.5) {
+      if (z && t < ASK.turn) {
         if (near2 && !snug) {
           const d = girl.x - 0.5 - z.x;
           z.walking = Math.abs(d) > 0.02;
@@ -1519,10 +1539,10 @@ export function fairy(S, fair) {
             S.confetti(girl.x - 0.2, 1.5, girl.z + 0.1, HEARTS, 18, S.heartGeo, 2);
           }
         }
-        const on = snug && t < snug + 2.5;
+        const on = snug && t < snug + HUG;
         // (arms round each other, rocking to and fro)
         z.poseName = girl.poseName = on ? 'hold' : null;
-        z.lean = girl.lean = on ? Math.sin((t - snug) * 5) * 0.09 : 0;
+        z.lean = girl.lean = on ? Math.sin((t - snug) * 3.4) * 0.08 : 0;
       }
       if (u) {
         u.busy = true;
@@ -1530,30 +1550,30 @@ export function fairy(S, fair) {
           d = tx - u.x;
         u.walking = near2 && Math.abs(d) > 0.02;
         u.view = 'side';
-        u.face = t < 5.4 ? -1 : 1;
+        u.face = t < ASK.turn ? -1 : 1;
         if (near2) {
           u.x += Math.sign(d) * Math.min(Math.abs(d), 2.6 * dt);
           u.z += (girl.z + 0.06 - u.z) * Math.min(1, dt * 6);
         }
-        u.lean = snug && t < snug + 2.5 ? 0.07 + Math.sin((t - snug) * 5) * 0.05 : 0;
+        u.lean = snug && t < snug + HUG ? 0.07 + Math.sin((t - snug) * 3.4) * 0.05 : 0;
       }
-      once(3.4, () => {
+      once(ASK.glad, () => {
         if (u) u.hopV = 2.2;
         sfx.neigh(1.1, 0.7);
       });
-      once(4.6, () => {
+      once(ASK.glad + 0.8, () => {
         girl.view = 'side';
         if (z) z.hopV = 1.8;
         girl.hopV = 2;
       });
       // but... the star! She will know: they turn to the fairy, all three
       const [l, r2] = z && girl.x < z.x ? [girl, z] : [z, girl];
-      once(5.4, () => {
+      once(ASK.turn, () => {
         for (const q of [girl, z]) if (q) [q.view, q.face] = ['side', 1];
       });
-      if (t < ASK.star) pose(Math.floor(t / 0.45) % 6 < 2 && t < 5 ? 'cheer' : 'arms');
+      if (t < ASK.star) pose(Math.floor(t / 0.45) % 6 < 2 && t < ASK.turn ? 'cheer' : 'arms');
       once(ASK.star, () => {
-        if (z) both.show(3.2, l, r2);
+        if (z) both.show(3.8, l, r2);
         pose('stand');
       });
       // the star? She looks at her one empty hand and at the other. No idea
@@ -1562,7 +1582,7 @@ export function fairy(S, fair) {
         f.hopV = 1.1;
         sfx.squeak();
       });
-      if (t > ASK.dunno && t < ASK.look) f.lean = Math.sin(Math.min(1, (t - ASK.dunno) / 2.8) * Math.PI * 2) * 0.11;
+      if (t > ASK.dunno && t < ASK.look) f.lean = Math.sin(Math.min(1, (t - ASK.dunno) / 3) * Math.PI * 2) * 0.11;
       // the two look at each other
       once(ASK.look, () => {
         f.lean = 0;
@@ -1573,8 +1593,9 @@ export function fairy(S, fair) {
         for (const q of [girl, z]) if (q) q.face = 1;
       });
       // and our boat, then?
-      once(ASK.boat, () => z && boat.show(3.2, l, r2));
-      once(ASK.boat + 1.1, () => {
+      once(ASK.boat, () => z && boat.show(3.4, l, r2));
+      // (as it pops, and no sooner: first everybody has seen what they mean)
+      once(ASK.startle, () => {
         pose('oops');
         f.hopV = 1.8;
         sfx.squeak();
@@ -1814,7 +1835,7 @@ export function fairy(S, fair) {
           z.view = 'front';
           if (!z.hop && Math.random() < dt * 1.4) z.hopV = 1.8;
         }
-        if (open()[0] && open()[1] && hold <= 0) {
+        if (open()[0] && open()[1] && hold <= 0 && (seenOut -= dt) <= 0) {
           if (S.playing()?.name === 'fee-uitpakken') S.stopPlay();
           reunite();
         } else if (!S.playing() && near(...W(sx, sz), 5)) unwrap();

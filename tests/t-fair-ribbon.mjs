@@ -50,7 +50,7 @@ export default async function (t) {
     const before = await wound();
     let what = await seen();
     if (how === 'parcel') {
-      const s = await js(`__p.screenOf(${o[0] - 28.4}, 0.9, ${o[1] + 14.8})`);
+      const s = await js(`__p.screenOf(${o[0] - 46}, 0.9, ${o[1] + 13.8})`);
       if (s && s[0] > 12 && s[0] < 738 && s[1] > 20 && s[1] < 272) what = ['parcel', '', s];
     }
     if (!what) {

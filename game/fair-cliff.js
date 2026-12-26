@@ -601,16 +601,16 @@ export function castleCliff(S, ferry) {
         let d = -from.a;
         d = Math.atan2(Math.sin(d), Math.cos(d));
         q = { x: mix(from.x, x, k), z: mix(from.z, zz, k), a: from.a + d * k, pull: 0, free: true };
-        const high = part(p, 1.8, 3.4) * (1 - part(p, 4.0, 5.0));
+        const high = part(p, 1.8, 3.8) * (1 - part(p, 5.4, 6.6));
         cam(x, zz, { span: 13, ly: LOW + high * 2.4 }, 2);
         if (at(2)) sfx.hum?.(1.6);
         after = () => {
-          if (on(1.6, 4.4)) back();
+          if (on(1.6, 5.8)) back();
         };
         // (up there is where they want to go: the star is for mama)
-        if (at(5.2)) mama.show(3.4, headOf, u.H * 0.82, 1);
-        if (at(5.4)) sfx.neigh();
-        if (p > 9) {
+        if (at(7)) mama.show(4, headOf, u.H * 0.82, 1);
+        if (at(7.2)) sfx.neigh();
+        if (p > 11.8) {
           if (gear.cliff === 'stacked') go('whale');
           else {
             n = 0;
@@ -631,11 +631,11 @@ export function castleCliff(S, ferry) {
         after = () => pile(b, time);
       } else if (ph === 'reach') {
         // she stretches as far as she can. How much further is it? The picture goes up to see, and comes back down
-        const h = part(p, 1.3, 4.2) * (1 - part(p, 5.6, 7));
+        const h = part(p, 1.3, 4.2) * (1 - part(p, 6, 7.4));
         cam(x, zz, { span: 13, ly: LOW + 0.6 + h * 1.9 }, 3);
-        if (at(0.8) || at(7)) sfx.squeeze?.();
+        if (at(0.8) || at(7.4)) sfx.squeeze?.();
         after = () => pile(b, time);
-        if (p > 7.4) go('wobble');
+        if (p > 8) go('wobble');
       } else if (ph === 'wobble') {
         cam(x, zz, { span: 13, ly: LOW + 0.6 }, 3);
         if (at(0.2)) sfx.whoosh();
@@ -663,15 +663,18 @@ export function castleCliff(S, ferry) {
         if (at(0.9)) sfx.neigh();
         if (at(2.4)) (sfx.boing(), splash(x, zz + 0.4, 8, 1.6));
         after = () => tumble(b, 1, (p - 2.3) / 0.8);
-        if (p > 3.5) go('whale');
+        if (p > 4.3) go('whale');
       } else if (ph === 'whale') {
         // up he comes beside them and looks at them. Then he stands up out of the water to see how high it is, as whales do, waves:
         // I know! And lies down again and takes a very deep breath
-        const STAND = 2,
-          DOWN = 5,
+        // (one thing after the other: there he is; up; a wave; down; the breath)
+        const STAND = 3.2,
+          WAVE = STAND + 2.6,
+          DOWN = STAND + 4.6,
+          BREATH = DOWN + 1.5,
           w = (p < 1.2 ? ease(p / 1.2) : 1) * dip(p, STAND) * dip(p, DOWN),
-          wait = p - 7,
-          full = part(p, 6.1, 7);
+          wait = p - BREATH - 1.1,
+          full = part(p, BREATH, BREATH + 1.1);
         stood = p > STAND + DIP / 2 && p < DOWN + DIP / 2;
         whale.g.visible = true;
         // (his throat needs room: he backs off a little)
@@ -680,12 +683,12 @@ export function castleCliff(S, ferry) {
         whale.face = 1;
         whale.setFrame(
           stood
-            ? p < 4
+            ? p < WAVE
               ? 3
               : 9
             : wait >= 0 && puffs && wait - puffs * 2.3 < 0.7
               ? 1
-              : p > 6.1
+              : p > BREATH
                 ? 4
                 : p % 1.2 < 0.6
                   ? 0
@@ -703,8 +706,8 @@ export function castleCliff(S, ferry) {
         if (at(0.05)) splash(whale.x + 1, whale.z + 0.4, 26, 3.6);
         if (at(1)) (sfx.whale || sfx.foghorn)();
         if (at(STAND + 0.1) || at(STAND + DIP / 2) || at(DOWN + DIP / 2)) splash(whale.x + 1, whale.z + 0.4, 18, 2.6);
-        if (at(4)) sfx.giggle();
-        if (at(6.1)) sfx.sniff?.();
+        if (at(WAVE)) sfx.giggle();
+        if (at(BREATH)) sfx.sniff?.();
         // a little spray over them, more each time: come on, tap me
         if (wait > 0.6 + puffs * 2.3) {
           puffs++;
@@ -720,10 +723,10 @@ export function castleCliff(S, ferry) {
           );
         }
         after = () => {
-          if (p >= 1.2) for (const f of [girl, z, u]) if (f) f.face = on(2.9, 4) ? 1 : -1;
-          if (on(2.9, 4)) lookUp();
+          if (p >= 1.2) for (const f of [girl, z, u]) if (f) f.face = on(STAND + 0.9, WAVE) ? 1 : -1;
+          if (on(STAND + 0.9, WAVE)) lookUp();
         };
-        if ((tap && p > 1.6) || wait > 7) {
+        if ((tap && p > 2.4) || wait > 7) {
           puffs = 0;
           go('dive');
         }
@@ -773,8 +776,13 @@ export function castleCliff(S, ferry) {
         if (p > 4.2) go('top');
       } else if (ph === 'top') {
         // there is the castle, and mama in the stars above it, the tip of her horn empty
-        const show = part(p, 0.4, 2) * (1 - part(p, again ? 6.8 : 9, again ? 7.6 : 10)),
-          jerk = p > 8 ? Math.sin(p * 23) * 0.16 * part(p, 8, 9) : 0;
+        // (the first time she is all there is to see for a good while. Then the breath in the air, back in the boat, and only then it splutters)
+        const FLY = again ? 4.4 : 6.6,
+          PLOP = FLY + 2.8,
+          COUGH = again ? 8 : PLOP + 1.4,
+          OVER = again ? 7.4 : COUGH + 1.6,
+          show = part(p, 0.4, 2) * (1 - part(p, OVER - 0.6, OVER + 0.2)),
+          jerk = p > COUGH ? Math.sin(p * 23) * 0.16 * part(p, COUGH, COUGH + 1) : 0;
         up = TOP + Math.sin(p * 1.9) * 0.1 + jerk;
         cam(x + 1.1, zz, { span: 16, ly: TOP + 1.75, rise: -0.03, dof: 0.05 }, 2);
         evening(mix(0.35, 0.8, part(p, 0, 1.5)));
@@ -783,29 +791,28 @@ export function castleCliff(S, ferry) {
         if (at(1.2)) [0, 4, 7].forEach((m, i) => setTimeout(() => sfx.note(523 * 2 ** (m / 12)), i * 220));
         if (at(2.4)) sfx.neigh();
         // the star at her neck answers
-        if (p > 2 && p < 8 && Math.floor(p * 1.6) !== Math.floor(was * 1.6))
+        if (p > 2 && p < COUGH && Math.floor(p * 1.6) !== Math.floor(was * 1.6))
           S.confetti(u.x + 0.15, up + WATER_Y + 0.75, u.z + 0.15, GOLD, 3, S.starGeo, 0.9);
-        const fly = Math.sin(clamp((p - 4.4) / 2.6) * Math.PI);
+        const fly = Math.sin(clamp((p - FLY) / 2.8) * Math.PI);
         after = () => {
-          if (on(0.6, 4)) back();
+          if (on(0.6, FLY - 0.4)) back();
           // she stretches towards mama, and for one breath she hangs in the air by herself
-          if (on(4.4, 7)) {
+          if (on(FLY, PLOP)) {
             u.lift += fly * 0.62;
             u.x += fly * 0.18;
             u.lean = 0.24 * fly;
             u.strolling = true;
           }
-          for (const f of [girl, z]) if (f && on(4.4, 7.4)) f.face = -1;
-          if (p > 8) for (const f of [girl, z]) if (f) f.poseName = 'up';
+          for (const f of [girl, z]) if (f && on(FLY, PLOP + 0.4)) f.face = -1;
+          if (p > COUGH) for (const f of [girl, z]) if (f) f.poseName = 'up';
         };
-        if (at(4.4)) sfx.flutter();
-        if (at(5.6)) sfx.flutter();
-        if (at(7)) {
+        if (at(FLY) || at(FLY + 1.2)) sfx.flutter();
+        if (at(PLOP)) {
           sfx.thud(0.4);
           ferry.bump();
         }
-        if (at(8.2) || at(8.9)) (sfx.burp || sfx.blub)();
-        if (p > (again ? 7.4 : 9.6)) go('down');
+        if (at(COUGH + 0.2) || at(COUGH + 0.9)) (sfx.burp || sfx.blub)();
+        if (p > OVER) go('down');
       } else if (ph === 'down') {
         const k = clamp(p / 1.5);
         up = TOP * (1 - k * k);
@@ -877,7 +884,7 @@ export function castleCliff(S, ferry) {
         if (at(6.4)) sfx.giggle();
         if (at(6.4) || at(7.1)) f.hopV = 1.4;
         // his feather: it comes loose, and rocks down to her
-        const t0 = 8.2,
+        const t0 = 9,
           gone = gear.feathers.includes('papegaai') && !S.feathers.floating(),
           q1 = p - t0,
           fy = E[1] - 0.1 - q1 * 1.15,
@@ -902,8 +909,8 @@ export function castleCliff(S, ferry) {
         const watch = part(p, 1.2, 4.8) * (1 - part(p, t0 + 0.4, t0 + 3.6));
         cam(mix(x, x + 0.5, watch), zz, { span: 13, ly: LOW + watch * 5 }, 4);
         after = () => {
-          if (on(2.6, 8)) back();
-          else if (p > 8) lookUp(1 - part(p, 10.8, 12.2));
+          if (on(2.6, t0 - 0.2)) back();
+          else if (p > t0 - 0.2) lookUp(1 - part(p, t0 + 2.6, t0 + 4));
         };
         if (p > t0 + 1 && (gone || p > t0 + 12)) {
           if (!gear.feathers.includes('papegaai')) gear.feathers.push('papegaai');
@@ -1314,7 +1321,7 @@ export function castleCliff(S, ferry) {
      the star at her neck glows, and she thinks of mama ---------------- */
   const NORTH = [93, 46], // (past the fair's corner, clear of the coaster's end in the water: here they row first)
     CASTLE = [106, 34], // (what the picture goes to: from here the castle stands free, the coaster's hill beside it)
-    BACK = 8.2;
+    BACK = 10.4;
   const glow = (many = 8) => {
     const u = S.uni;
     S.confetti(u.x + (u.face || 1) * 0.15, (u.y || 0) + (u.lift || 0) + 0.55, u.z + 0.15, GOLD, many, S.starGeo, 1.4);
@@ -1341,7 +1348,7 @@ export function castleCliff(S, ferry) {
     ahead += dt;
     // (she rows: then back to her, she need not wait)
     if (ahead > 2.6 && ahead < BACK - 1 && ferry.boat.v > 0.9) ahead = BACK - 1;
-    u.view = ahead > 0.3 && ahead < 10 ? 'back' : 'side';
+    u.view = ahead > 0.3 && ahead < BACK + 1.8 ? 'back' : 'side';
     if (hit(0.4)) {
       u.hopV = 2;
       sfx.neigh();

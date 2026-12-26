@@ -33,7 +33,7 @@ export default async function (t) {
         }, 20);
         await shot(`${name}-${String(s).padStart(4, '0')}`);
       }
-      await until(async () => !(await fee()).film, 25);
+      await until(async () => !(await fee()).film, 40);
     },
     story = async name => {
       const ok = await t.ev(`__p.story(${JSON.stringify(name)})`);
@@ -64,7 +64,7 @@ export default async function (t) {
     await t.sleep(1800);
     await shot('1-pop');
     await tap(-4.8, 0, 20.6);
-    await film('fee-vraagt'.slice(4), [0.6, 2.4, 3.8, 4.4, 6.2, 10.4, 12.1, 13.7]);
+    await film('fee-vraagt'.slice(4), [0.8, 3.4, 5.4, 6.7, 9.6, 14.6, 17.4, 19.6]);
     await t.sleep(2500);
     await shot('2-asked');
     console.log('step', await step(), JSON.stringify(await js(`__p.toy('plein')`)));
@@ -91,7 +91,7 @@ export default async function (t) {
     // (from here counted from when both stand in their places)
     await until(async () => (await fee()).beat > 0, 12);
     // (the surprise, fair-fairy.js: eyes, the little light from lamp to lamp, the clock, the colour, and they all come)
-    const at = process.env.AT ? process.env.AT.split(',').map(Number) : [2.0, 6.9, 8.7, 10.1, 11.2, 12.2, 13.5, 15.2, 17.3, 19.4, 20.9, 21.8, 22.3, 23.5, 24.9, 26.5, 27.6, 29.5];
+    const at = process.env.AT ? process.env.AT.split(',').map(Number) : [2.6, 10.6, 14.6, 17, 19.2, 20.8, 22.4, 24.4, 27, 29.6, 31.8, 33, 34, 35.4, 37.4, 39.6, 41, 43];
     for (const s of at) {
       await until(async () => (await fee()).beat >= s, 40);
       await shot('krijgt-beat-' + String(s).padStart(4, '0'));
@@ -102,10 +102,10 @@ export default async function (t) {
   }
   // the story book in the middle of the surprise: the street is whole again, in white and in colour
   if (only === 'break') {
-    for (const [s, name] of [[17, 'The fair: through the tiny door, all white'], [23, 'The fair: together again, along the ribbon']]) {
+    for (const [s, name] of [[27, 'The fair: through the tiny door, all white'], [34.5, 'The fair: together again, along the ribbon']]) {
       await story('The fair: the roll is small, to the fairy');
       await tap(9.1, 0.5, 16.9);
-      await until(async () => (await fee()).beat >= s, 25);
+      await until(async () => (await fee()).beat >= s, 45);
       await story(name);
       await t.sleep(1200);
       const p = await js(`__p.toy('plein')`);
@@ -127,7 +127,7 @@ export default async function (t) {
     await tap(-2.1, 0.6, 20.1);
     await t.sleep(1500);
     await shot('7-torn-more');
-    await film('samen', [2.6, 7.6, 10.6, 15.8, 19.2, 22, 23.4, 25]);
+    await film('samen', [3.4, 7.4, 12, 15.4, 20.6, 24.4, 27.8, 29, 30.6]);
     await shot('8-ribbon-0');
     await t.sleep(2600);
     await shot('8-ribbon');
@@ -144,7 +144,7 @@ export default async function (t) {
     await story('The fair: together again, along the ribbon');
     await t.sleep(1500);
     const toy = () => js(`__p.toy('ballenbak')`);
-    await t.ev(`__p.placeAt(${o[0] - 31.6}, ${o[1] + 25.6})`);
+    await t.ev(`__p.placeAt(${o[0] - 28.6}, ${o[1] + 24.6})`);
     await t.sleep(2200);
     await shot('p2-bath');
     await tap(-31.6, 0.6, 23);
@@ -166,10 +166,10 @@ export default async function (t) {
       await shot(W + n);
     }
   }
-  // the garden's lawn: the cups, the maypole and the alpacas from where she comes and goes
+  // the garden from where she comes and goes: the bridge, before each ride, the wide way, the maypole
   if (only === 'lawn') {
     await story('The fair: together again, along the ribbon');
-    for (const [n, x, z] of [['bridge', -14.9, 17], ['south', -19.6, 18.9], ['west', -23.4, 15], ['behind', -19.4, 11.4], ['planks', -21.6, 11], ['pole', -17.6, 23.4]]) {
+    for (const [n, x, z] of [['bridge', -14.9, 17], ['wheel', -19.4, 11.6], ['swings', -31, 9.4], ['cups', -41.6, 10], ['way', -36, 16.6], ['pole', -20.6, 25.4]]) {
       await t.ev(`__p.placeAt(${o[0] + x}, ${o[1] + z})`);
       await t.sleep(1900);
       await shot('l-' + n);
@@ -183,15 +183,34 @@ export default async function (t) {
       say = async n => console.log(n, JSON.stringify(await cups()));
     await story('The fair: together again, along the ribbon');
     await t.sleep(1200);
-    await t.ev(`__p.placeAt(${o[0] - 16}, ${o[1] + 17})`);
-    await t.sleep(1800);
+    await t.ev(`__p.placeAt(${o[0] - 41.6}, ${o[1] + 10})`);
+    await t.sleep(2500);
     await shot('c1-colour');
     const touch = async i => {
       const [x, y] = (await cups()).cups[i].at;
       await t.click(x, y);
     };
-    await touch(1);
-    await t.sleep(900);
+    // the capybara in the last cup: under, up, and the orange on the jet, higher with every tap
+    const bath = async (does, n) => {
+      await until(async () => (await cups()).bath === does, 8);
+      await t.sleep(does === 'blow' ? 450 : 300);
+      if (n) await shot(n);
+    };
+    await touch(3);
+    await bath('under', 'b1-under');
+    await bath('blow', 'b2-blows');
+    await touch(3);
+    await touch(3);
+    await t.sleep(350);
+    await shot('b3-higher');
+    await bath('land', 'b4-lands');
+    await bath('calm', 'b5-calm');
+    console.log((await cups()).going ? 'FAIL ' : 'ok   ', 'a tap on the bather is no ride');
+    // (it may just be behind the pot: again, then)
+    for (let i = 0; i < 6 && !(await cups()).going; i++) {
+      await touch(1);
+      await until(async () => (await cups()).going, 2.5);
+    }
     await shot('c2-comes');
     await until(async () => (await cups()).cups[1].who === 'kid', 10);
     await t.sleep(500);
@@ -219,11 +238,7 @@ export default async function (t) {
     await t.sleep(1500);
     await shot('c9-done');
     await say('done');
-    // (the alpaca hops home, round the saucer)
-    const t0 = Date.now();
-    await until(async () => !(await cups()).guest, 12);
-    console.log((await cups()).guest ? 'FAIL ' : 'ok   ', 'the guest is home again', ((Date.now() - t0) / 1000).toFixed(1));
-    await shot('c9-home');
+    console.log((await cups()).cups[3].who === 'bath' ? 'ok   ' : 'FAIL ', 'the bather stays in its cup');
   }
   // the first moments: nobody; a hiccup; two eyes over the sheet; the guests turn behind her back; she is stared at
   if (only === 'shy') {
