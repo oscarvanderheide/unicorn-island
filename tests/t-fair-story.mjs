@@ -385,6 +385,50 @@ export default async function (t) {
     const [c, d] = (await boat()).boat;
     ok(Math.hypot(a - c, b - d) > 1, 'and they can row on');
   }
+  // WITCH=1 (after CASTLE=1): on to the witch, by taps on the parrot and nothing else; with REOPEN=1 the game is closed and opened
+  // once in each island they come through
+  if (process.env.WITCH && (await t.ev('!!__p.gear().sawMama'))) {
+    const at = () => js(`({ set: __p.info().set, mode: __p.toy('boot')?.mode, playing: !!__p.playing(), heks: __p.gear().wingTry ?? null, guide: __p.toy('voyage')?.cliff?.guide ?? null })`),
+      been = new Set();
+    let there = false,
+      said = '';
+    for (let i = 0; i < 170 && !there; i++) {
+      const a = await at(),
+        now = a.set + ' ' + a.mode;
+      if (now !== said) {
+        console.log('     ', JSON.stringify(a), 'she', (await js('__p.info()')).girl.map(v => +v.toFixed(1)).join(' '));
+        await shot('on-' + i);
+      }
+      said = now;
+      if (a.set === 'bos' && a.playing && !a.mode) {
+        there = true;
+        break;
+      }
+      if (process.env.REOPEN && !a.mode && ['dorp', 'bos'].includes(a.set) && !been.has(a.set)) {
+        been.add(a.set);
+        await t.sleep(900);
+        const p = (await js('__p.info()')).girl;
+        await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+        await ready();
+        await t.sleep(3000);
+        const q = (await js('__p.info()')).girl,
+          b = await at();
+        await shot('on-again-' + a.set);
+        ok(Math.hypot(p[0] - q[0], p[1] - q[1]) < 2 && !!b.guide, `opened again on ${a.set}: in her place, and the parrot is there (${JSON.stringify(b.guide)})`);
+        continue;
+      }
+      if (a.guide && !(a.mode && a.mode !== 'sail')) {
+        const [x, y] = await js(`__p.screenOf('kliffpapegaai')`);
+        await t.click(Math.max(60, Math.min(690, x)), Math.max(75, Math.min(250, y)));
+      }
+      await t.sleep(700);
+    }
+    ok(there, 'at the witch, and her film begins');
+    for (let k = 1; k < 14 && (await js('__p.info()')).playing; k++) {
+      await t.sleep(900);
+      await shot('witch-' + k);
+    }
+  }
   for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
   console.log(bad ? `${bad} FAILED` : 'all well');
 }
