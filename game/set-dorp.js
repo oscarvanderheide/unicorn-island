@@ -5,6 +5,7 @@
 // every path, square and patch is cut by hand, never a row of tiles. The numbers are copied, never imported
 // (the site takes only game/ from this branch). Trees, sea and shadows are the real thing, at the real count: they are
 // what the phone pays for.
+import { dressHome } from './housedress.js';
 import { CARDS5 } from './cards5.js';
 import { THREE, rng, paper, slab, card, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge,
   grassMap,
@@ -1052,6 +1053,7 @@ export default {
       wall: HOUSE_WALLS[4],
       onTap: () => (post && post.tapHouse('home')) || HOUSE.toggle()
     }); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
+    dressHome(HOUSE); // the paper dolls under the eaves and each sister's own window (housedress.js)
     const parcel = S.figure('kerstpak-cadeau', { ...CARDS5.cadeau, size: 0.95 });
     const target = S.at([HOUSE.x + 1.15, HOUSE.z + HOUSE.d / 2 + 1.9]);
     parcel.g.visible = false;
@@ -1754,7 +1756,7 @@ export default {
         houses: HOUSES,
         dog: theDog,
         // the village's drawing: in her gable, over the door, dry under the eave, where whoever comes up the path sees it
-        home: { x: HOUSE.x, y: H_HIGH + 1.75, z: HOUSE.z + HOUSE.d / 2 + 0.06 },
+        home: { x: HOUSE.x, y: H_HIGH + 1.7, z: HOUSE.z + HOUSE.d / 2 + 0.06 },
         round,
         // where each letter comes down: on open ground beside a way she walks, never up on something or in the water
         // (Oscar, 2026-12-22: "They end up in weird places"). By the lane south before the footbridge, before the rose

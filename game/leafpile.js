@@ -21,11 +21,12 @@ const LEAVES = ['#d9a066', '#c98a5e', '#e2b56b', '#b9785a'];
 /**
  * piles: [[x, z, leaves, size = 1], ...] where they lie (size: how wide and high the heap); ground(x, z): the floor's height there; free(x, z): may a leaf land there
  * (on the island's grass, not in the sea). kind: { shape, cols } for heaps of something else than leaves (the candy
- * island's sprinkles: set-regenboog.js, biscuit-gate.js)
+ * island's sprinkles: set-regenboog.js, biscuit-gate.js); { fall }: how fast it comes down, a leaf 0.55
  */
 export function leafPiles(S, piles, ground, free, kind = {}) {
   const SHAPE = kind.shape || LEAF,
-    COLS = kind.cols || LEAVES;
+    COLS = kind.cols || LEAVES,
+    FALL = kind.fall || 0.55;
   const R = rng(4711),
     geo = card(SHAPE, 0.006, paper(COLS[0])).geometry,
     leaves = [];
@@ -122,28 +123,33 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
   return {
     /** how full heap i is (0..1) */
     heap: i => leaves.filter(l => l.pile === i && inHeap(l, heaps[i])).length / heaps[i].n,
-    /** everything in heap i flies up and out from its middle (the hedgehog jumping out); `at`, `r`: only round that spot */
-    burst(i, at, r = 1) {
+    /** everything in heap i flies up and out from its middle (the hedgehog jumping out); `at`, `r`: only round that spot;
+     *  `share`: only so much of it; `hard`: how much higher and further than a kick (a jump into the farm's hay) */
+    burst(i, at, r = 1, { share = 1, hard = 1 } = {}) {
       const h = heaps[i],
         p = { ...h, ...(at && { px: at[0], pz: at[1] }) };
       for (const l of leaves) {
         if (!inHeap(l, h) || (at && Math.hypot(l.x - at[0], l.z - at[1]) > r)) continue;
+        if (share < 1 && R() > share) continue;
         const dx = l.x - p.px + (R() - 0.5) * 0.2,
           dz = l.z - p.pz + (R() - 0.5) * 0.2,
           d = Math.hypot(dx, dz) || 1;
         kick(l, dx / d, dz / d, 1.2 + R() * 1.6);
+        l.vy = Math.min(l.vy * hard, 4.6);
+        l.vx *= Math.sqrt(hard);
+        l.vz *= Math.sqrt(hard);
       }
       h.shiver = 0;
       draw();
     },
-    /** heap i's own leaves lying within `reach` skitter back into it over the ground, as if pulled in from under it */
-    gather(i, reach = 5) {
+    /** heap i's own leaves lying within `reach` skitter back into it over the ground, as if pulled in from under it (`quick`: so many times as fast) */
+    gather(i, reach = 5, quick = 1) {
       const p = heaps[i];
       let n = 0;
       for (const l of leaves) {
         if (l.pile !== i || l.flying || l.back || Math.hypot(l.x - p.px, l.z - p.pz) > reach) continue;
         if (Math.hypot(l.x - l.home.x, l.z - l.home.z) < 0.05) continue;
-        l.back = { x: l.x, z: l.z, y: l.y, rz: l.rz, t: -R() * 0.5, d: 0.7 + R() * 0.7 };
+        l.back = { x: l.x, z: l.z, y: l.y, rz: l.rz, t: -R() * 0.5, d: (0.7 + R() * 0.7) / quick };
         n++;
       }
       return n;
@@ -233,11 +239,11 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         moved = true;
         l.ph += dt;
         // paper in the air: it rises on the kick, slows hard, and comes down slowly, rocking side to side as it goes
-        l.vy -= 4.5 * dt;
+        l.vy -= (kind.fall ? 7 : 4.5) * dt;
         const drag = Math.exp(-2.2 * dt);
         l.vx *= drag;
         l.vz *= drag;
-        if (l.vy < -0.55) l.vy = -0.55 - 0.1 * Math.sin(l.ph * 2.3);
+        if (l.vy < -FALL) l.vy = -FALL - 0.1 * Math.sin(l.ph * 2.3);
         const sway = l.vy < 0 ? Math.sin(l.ph * 4.2) * 0.55 : 0;
         const nx = l.x + (l.vx + sway * Math.cos(l.rz)) * dt,
           nz = l.z + (l.vz + sway * Math.sin(l.rz)) * dt;
