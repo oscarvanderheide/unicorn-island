@@ -578,6 +578,18 @@ export function jungle(S, fair) {
       ['bloom', 4.0, 36.4, 0.8],
       ['tuft', 4.3, 38.0, 0.6],
       ['bush', 3.6, 39.0, 0.7],
+      ['bush', 2.1, 42.2, 0.8, 1],
+      // the clearing's rim towards the sea, low, or it would stand before her
+      ['bush', 4.9, 40.3, 0.7],
+      ['tuft', 5.9, 40.6, 0.55],
+      ['bush', 6.8, 40.7, 0.75, 1],
+      ['bloom', 7.9, 40.6, 0.7],
+      ['bush', 9.0, 40.8, 0.8],
+      ['tuft', 10.0, 40.7, 0.6, 1],
+      ['bush', 11.0, 40.7, 0.75],
+      ['bush', 12.1, 40.6, 0.7, 1],
+      ['bloom', 13.1, 40.5, 0.7, 1],
+      ['bush', 14.0, 40.4, 0.65],
       // the wood's edge on the other side of the stage, high behind and low before
       ['curtain', 17.2, 31.0, 7.4],
       ['trunk', 16.6, 32.4, 6.8, 1],
@@ -711,7 +723,8 @@ export function jungle(S, fair) {
     [true, 2.7, 31.4, 7.6, 32.3],
     [true, 5.5, 32.3, 7.6, 33.2],
     [true, 14.4, 27.5, 25.0, 33.7],
-    [true, 1.2, 35.2, 4.6, 39.5]
+    [true, 1.2, 35.2, 4.6, 44.0],
+    [true, 4.6, 40.3, 25.0, 44.0]
   ].map(([is, ...box]) => {
     const w = stop(box);
     return { is, w, hx: w[2], hz: w[3] };

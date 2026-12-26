@@ -19,7 +19,7 @@ The square's guests act out what the two sisters have been through, with great c
 | front | two purple towers at x 8.15 and 13.85, 4.4 high with red points to 5.6; red bow between them with a gold sun, its middle at 5.15; big leaves around |
 | opening | 5 wide, 3.3 high; red curtain; seven footlights; backdrop 5 wide, one per scene |
 | clearing | sand, middle (11, 36.5), 10.4 × 6.8 |
-| logs | (8.1, 36.6), (13.9, 36.6), (7.6, 38), (14.4, 38), about 2.5 long, 0.48 high; the middle stays free, so nobody hides the stage |
+| logs | (8.1, 36.6), (13.9, 36.6), (7.6, 38), (14.4, 38), about 2.5 long, 0.48 high; the middle stays free, so nobody hides the stage. South of them, z 40.4, a low hedge from the path's bushes to the shore: beyond it she would leave the picture |
 | gone after the surprise | trees and bushes in x 1..17.5, z 31.2..38; the tall leaves behind (z 31) stay. In their place low bushes along the path and a wood's edge right of the stage |
 | camera | a shot of its own from x 4.6, `toneel`: span 17, rise 0.2, looking at (11, 35.2). The whole front and the first logs in the picture; the jungle's own shot ends there |
 
