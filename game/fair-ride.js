@@ -119,7 +119,11 @@ export function ride(S, fair) {
           foot = onWall ? LINES.wall.high : S.heightAt(ox + p.x, oz + p.z) === null ? -1.2 : 0,
           h = p.y - foot;
         // (none in the doorway, none before the jetty, none where it lies on the ground)
-        if (h < 0.45 || (onWall && Math.abs(p.x - LINES.doors.x) < LINES.doors.wide / 2 + 0.3) || (p.x < -26 && Math.abs(p.z - 20) < 1.4)) {
+        if (
+          h < 0.45 ||
+          (onWall && Math.abs(p.x - LINES.doors.x) < LINES.doors.wide / 2 + 0.3) ||
+          (p.x < -26 && Math.abs(p.z - 20) < 1.4)
+        ) {
           was = null;
           continue;
         }
@@ -396,7 +400,11 @@ export function ride(S, fair) {
     const k = ease(apart);
     PUFFS.forEach((g, i) => {
       const side = i ? 1 : -1;
-      g.position.set(side * (0.42 + 1.55 * k), Math.sin(performance.now() / 900 + i * 2) * 0.05 - 0.25 * k, i * 0.12);
+      g.position.set(
+        side * (0.42 + (i ? 1.3 : 1.55) * k),
+        Math.sin(performance.now() / 900 + i * 2) * 0.05 - 0.25 * k,
+        i * 0.12
+      );
       g.scale.setScalar(1 - 0.42 * k);
     });
   };
@@ -466,8 +474,19 @@ export function ride(S, fair) {
           ][i],
           t1 = Math.max(0, adrift - 0.25 - i * 0.12),
           far = 1.1 * (1 - Math.exp(-t1 * 1.3)) + t1 * 0.12;
-        w.position.set(vx * far, 0.02 + Math.sin(adrift * 2.4 + i * 1.7) * 0.05 + 0.7 * Math.sin(Math.min(1, t1 / 0.8) * Math.PI) - (t1 ? 0 : 0.6), vz * far);
-        w.rotation.set(Math.sin(adrift * 1.9 + i) * 0.12, adrift * 0.4 * (i % 2 ? 1 : -1), Math.sin(adrift * 2.2 + i * 2) * 0.12);
+        w.position.set(
+          vx * far,
+          0.02 +
+            Math.sin(adrift * 2.4 + i * 1.7) * 0.05 +
+            0.7 * Math.sin(Math.min(1, t1 / 0.8) * Math.PI) -
+            (t1 ? 0 : 0.6),
+          vz * far
+        );
+        w.rotation.set(
+          Math.sin(adrift * 1.9 + i) * 0.12,
+          adrift * 0.4 * (i % 2 ? 1 : -1),
+          Math.sin(adrift * 2.2 + i * 2) * 0.12
+        );
         w.scale.setScalar(Math.max(0.01, ease((12 - adrift - i * 0.4) / 1.2)));
       });
       if (adrift > 12) {
@@ -475,6 +494,233 @@ export function ride(S, fair) {
         loose.visible = false;
       }
     };
+  /* the castle as they see it from up here: far, far away on the edge of the sea, no more than a few layers of paper with a light in
+     its windows, and mama's stars right over the tallest tower. The real islands are out of the picture meanwhile (`alone`, paper.js).
+     Drawn in steps of its own: 0 is the water's edge, the tall tower stands in the middle */
+  const FAR = 100, // (how far off it hangs; it goes along with the camera, as what is very far does)
+    AT = 0.25, // (how far to the right of straight ahead)
+    farAway = live(new THREE.Group()),
+    farM = [],
+    farPaper = color => {
+      const m = new THREE.MeshBasicMaterial({ color, fog: false, transparent: true });
+      farM.push(m);
+      return m;
+    },
+    TOWER = 5.6; // (how high the floor on top of the tall tower is)
+  {
+    const put = (pts, z, col, edge) => {
+        const m = new THREE.Mesh(
+          new THREE.ShapeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(...q)))),
+          farPaper(col)
+        );
+        // (its cut edge: the same shape a little larger behind it)
+        const rim = new THREE.Mesh(m.geometry, farPaper(edge)),
+          b = new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position),
+          mid = b.getCenter(new THREE.Vector3()),
+          size = b.getSize(new THREE.Vector3()),
+          kx = 1 + 0.2 / size.x,
+          ky = 1 + 0.2 / size.y;
+        rim.scale.set(kx, ky, 1);
+        rim.position.set(mid.x * (1 - kx), mid.y * (1 - ky) + 0.02, z - 0.02);
+        m.position.z = z;
+        farAway.add(rim, m);
+      },
+      // a tower: straight up, with teeth on top or a pointed roof
+      tower = (x, w, y, z, roof, col, edge) => {
+        const h = w / 2;
+        if (roof) {
+          put(
+            [
+              [x - h, 1.6],
+              [x + h, 1.6],
+              [x + h, y],
+              [x - h, y]
+            ],
+            z,
+            col,
+            edge
+          );
+          put(
+            [
+              [x - h * 1.35, y - 0.05],
+              [x + h * 1.35, y - 0.05],
+              [x, y + roof]
+            ],
+            z + 0.04,
+            '#8f7fcb',
+            edge
+          );
+        } else
+          put(
+            [
+              [x - h, 1.6],
+              [x + h, 1.6],
+              [x + h, y - 0.75],
+              [x + h * 1.3, y - 0.6],
+              [x + h * 1.3, y + 0.3],
+              [x + h * 0.78, y + 0.3],
+              [x + h * 0.78, y],
+              [x + h * 0.26, y],
+              [x + h * 0.26, y + 0.3],
+              [x - h * 0.26, y + 0.3],
+              [x - h * 0.26, y],
+              [x - h * 0.78, y],
+              [x - h * 0.78, y + 0.3],
+              [x - h * 1.3, y + 0.3],
+              [x - h * 1.3, y - 0.6],
+              [x - h, y - 0.75]
+            ],
+            z,
+            col,
+            edge
+          );
+      };
+    const BACK_C = '#5a5fb6',
+      HILL = '#6a72bd',
+      WALLS = '#b7a3dc',
+      SNOW = '#b9bdea',
+      RIM = '#9297d8';
+    // mountains behind, each with a white top
+    for (const [x, w, y] of [
+      [-8.6, 4.2, 2.5],
+      [-6.0, 4.8, 3.5],
+      [6.3, 5.0, 3.4],
+      [9.0, 4.0, 2.4],
+      [-3.6, 4.2, 2.7],
+      [3.9, 4.2, 2.8]
+    ]) {
+      put(
+        [
+          [x - w / 2, 0],
+          [x + w / 2, 0],
+          [x + 0.25, y],
+          [x - 0.2, y]
+        ],
+        0,
+        BACK_C,
+        RIM
+      );
+      put(
+        [
+          [x - w * 0.15, y * 0.7],
+          [x - w * 0.05, y * 0.78],
+          [x + w * 0.05, y * 0.68],
+          [x + w * 0.16, y * 0.72],
+          [x + 0.25, y],
+          [x - 0.2, y]
+        ],
+        0.03,
+        SNOW,
+        SNOW
+      );
+    }
+    tower(-2.5, 1.0, 3.6, 0.1, 1.3, WALLS, '#d9cdf0');
+    tower(2.4, 1.1, 3.4, 0.1, 1.4, WALLS, '#d9cdf0');
+    tower(0, 1.35, TOWER, 0.14, 0, '#c9b6e6', '#e6dcf6');
+    put(
+      [
+        [-2.6, 1.4],
+        [2.5, 1.4],
+        [2.5, 2.9],
+        [1.9, 2.9],
+        [1.9, 2.65],
+        [1.3, 2.65],
+        [1.3, 2.9],
+        [-1.3, 2.9],
+        [-1.3, 2.65],
+        [-1.9, 2.65],
+        [-1.9, 2.9],
+        [-2.6, 2.9]
+      ],
+      0.2,
+      WALLS,
+      '#d9cdf0'
+    );
+    // the hill it stands on, down to the water
+    const hill = Array.from({ length: 41 }, (_, i) => {
+      const u = i / 20 - 1;
+      return [
+        u * 11,
+        Math.max(
+          0.28 * (1 - Math.pow(u, 12)),
+          1.95 * Math.pow(Math.max(0, Math.cos((u * Math.PI) / 2)), 0.55) + 0.12 * Math.sin(i * 1.9)
+        )
+      ];
+    });
+    put([[-10.7, -0.12], [-5, -0.2], [5, -0.2], [10.7, -0.12], ...hill.reverse()], 0.26, HILL, RIM);
+    // lights in the windows
+    for (const [x, y, w] of [
+      [0, 4.35, 0.2],
+      [0, 3.5, 0.17],
+      [-2.5, 3.0, 0.16],
+      [2.4, 2.85, 0.16],
+      [-0.95, 2.25, 0.14],
+      [0.95, 2.25, 0.14]
+    ]) {
+      const m = new THREE.Mesh(
+        new THREE.ShapeGeometry(
+          new THREE.Shape(
+            [
+              [-w, -w * 1.3],
+              [w, -w * 1.3],
+              [w, w * 0.6],
+              [w * 0.6, w * 1.3],
+              [-w * 0.6, w * 1.3],
+              [-w, w * 0.6]
+            ].map(q => new THREE.Vector2(...q))
+          )
+        ),
+        farPaper('#ffdf8c')
+      );
+      m.position.set(x, y, 0.32);
+      farAway.add(m);
+    }
+  }
+  // bits of starlight that come down from mama to the tower, one after the other
+  const motes = Array.from({ length: 7 }, () => {
+    const m = new THREE.Mesh(
+      new THREE.ShapeGeometry(
+        new THREE.Shape(
+          Array.from({ length: 8 }, (_, i) => {
+            const a = (i * Math.PI) / 4,
+              q = i % 2 ? 0.09 : 0.3;
+            return new THREE.Vector2(Math.cos(a) * q, Math.sin(a) * q);
+          })
+        )
+      ),
+      new THREE.MeshBasicMaterial({ color: '#fff3c4', fog: false, transparent: true, depthWrite: false })
+    );
+    m.visible = false;
+    farAway.add(m);
+    return m;
+  });
+  farAway.visible = false;
+  S.world(farAway);
+  const FAR_K = 1.3; // (its size)
+  let farOn = false;
+  /** the other islands gone (true), coming back while the camera looks away (false), or simply there (nothing): paper.js, `alone` */
+  const others = gone => {
+    farOn = false;
+    if (gone === undefined) delete toy.alone;
+    else toy.alone = gone;
+    // (the rocket stands in the world, not on its island)
+    if (S.shared.rocketUp) S.shared.rocketUp.visible = !gone;
+  };
+  const stepFar = () => {
+    farAway.visible = farOn;
+    if (!farOn) return;
+    const c = S.camera.position;
+    // (its foot just before the line where the drawn sea ends, 138 steps off)
+    farAway.position.set(c.x + Math.sin(AT) * FAR, c.y - FAR * ((c.y + 0.62) / 138 + 0.012), c.z - Math.cos(AT) * FAR);
+    farAway.scale.setScalar(FAR_K);
+    motes.forEach((o, i) => {
+      const u = (performance.now() / 3600 + i / motes.length) % 1;
+      o.visible = mamaK > 0.6;
+      o.position.set(Math.sin(i * 2.1 + u * 4) * (0.5 + 1.3 * (1 - u)), TOWER + 0.45 + (1 - u) * 3, 3);
+      o.material.opacity = Math.sin(u * Math.PI) * 0.95;
+      o.rotation.z = u * 2 + i;
+    });
+  };
   let mama = null,
     mamaK = 0;
   const showMama = (dt, want, beat) => {
@@ -484,14 +730,16 @@ export function ride(S, fair) {
     }
     mamaK = clamp(mamaK + (want ? dt / 2 : -dt / 0.6), 0, 1);
     if (mamaK > 0 && want) {
-      // (whole between the film's bars, the empty tip of her horn too. Over the castle's tower; as far to the right as the picture holds, from where the boat stands)
-      const at = S.shared.towerTop || [ox + 6, oz - 70],
-        [ex, ez] = [ox + HANG[0], oz + HANG[2] + 11],
-        far = Math.hypot(at[0] - ex, at[1] - ez),
-        a = clamp(Math.atan2(at[0] - ex, ez - at[1]), 0.2, 0.28);
-      mama.place([ex + Math.sin(a) * far, HANG[1] + far * 0.009, ez - Math.cos(a) * far], (far * 0.18) / 3.6, [ex, ez]);
+      // (whole between the film's bars, the empty tip of her horn too, and her hooves just over the tower)
+      const c = S.camera.position,
+        q = FAR + 2;
+      mama.place(
+        [c.x + Math.sin(AT) * q, farAway.position.y + (TOWER + 0.95) * FAR_K + q * 0.061, c.z - Math.cos(AT) * q],
+        (q * 0.12) / 3.6,
+        [c.x, c.z]
+      );
     }
-    mama.set(ease(mamaK) * 0.62, 0, beat);
+    mama.set(ease(mamaK) * 0.8, 0, beat);
   };
 
   /* ---------------- the ride itself ---------------- */
@@ -641,7 +889,8 @@ export function ride(S, fair) {
       const races = stands && wet < 0 && d.y < -0.12 && v > 3;
       f.view = stands && !races && wet < 0 && hands && ph === 'round' ? 'front' : 'side';
       f.lean = pitch * across * 0.9;
-      if (!isUni) f.poseName = races ? 'zoef' + (Math.floor(all * 9 + (who === 'zus' ? 0.5 : 0)) % 2) : stands ? 'up' : 'sit';
+      if (!isUni)
+        f.poseName = races ? 'zoef' + (Math.floor(all * 9 + (who === 'zus' ? 0.5 : 0)) % 2) : stands ? 'up' : 'sit';
     }
   };
 
@@ -745,6 +994,7 @@ export function ride(S, fair) {
         m = T.swing();
         s = m.s;
         phase('swing');
+        farOn = true;
         star.visible = cloud.visible = true;
         sfx.chime();
       } else if (again && s >= T.LEN - 0.04) {
@@ -785,7 +1035,13 @@ export function ride(S, fair) {
         sfx.chime();
       }
       // (nearly still and wide, over the dip and up to the last top: the first climb shows the star's glow, the next the star)
-      aim(dt, [mix(-19.5, p.x, 0.6), mix(6.4, p.y + 0.9, 0.6), p.z], 0, 20, mix(0.21, 0.12, ease((m.goal - 0.4) / 0.6)));
+      aim(
+        dt,
+        [mix(-19.5, p.x, 0.6), mix(6.4, p.y + 0.9, 0.6), p.z],
+        0,
+        20,
+        mix(0.21, 0.12, ease((m.goal - 0.4) / 0.6))
+      );
     },
     // slow and quiet: she taps the star, or reaches for it by herself
     top(dt) {
@@ -875,13 +1131,21 @@ export function ride(S, fair) {
         star.scale.setScalar(0.26 * (1 - ease((since - 1.5) / 1.5)) + 0.001);
       }
       cloud.visible = t < 2;
+      // (afloat, the camera looks down at the water: then the islands come back)
+      if (since > 1.4 && toy.alone) others(false);
       if (since < 0.6) splash.position.set(p.x, WATER_Y, p.z + 0.1);
       splashAt(wet < 0 ? -1 : since);
       if (wet < 0) aim(dt, [p.x + d.x * 1.3, p.y + 0.3 + d.y * 0.9, p.z], 0, 14.5, 0.24, 2.2);
       else {
         // (afloat: the fair with all its lamps behind them)
         const k = ease((since - 0.5) / 2);
-        aim(dt, [p.x + 1.6 * k, 0.4, p.z], -0.5 * k * (1 - ease((3.5 - left) / 3)), mix(13.5, 16, k), mix(0.24, 0.38, k));
+        aim(
+          dt,
+          [p.x + 1.6 * k, 0.4, p.z],
+          -0.5 * k * (1 - ease((3.5 - left) / 3)),
+          mix(13.5, 16, k),
+          mix(0.24, 0.38, k)
+        );
       }
       if (left < 0.12 && since > 1) leave();
     },
@@ -918,7 +1182,7 @@ export function ride(S, fair) {
   const topView = dt => {
     showMama(dt, true, ph === 'take' && given ? 0.5 + 0.5 * Math.sin(all * 4) : 0.2);
     // (low, against the sky)
-    aim(dt, [p.x + 0.7, p.y + 1.95, p.z], 0, 11, 0.05, 1.5);
+    aim(dt, [p.x + 1.2, p.y + 1.95, p.z], 0, 11, 0.05, 1.5);
   };
   /** everybody and everything as it was before the ride */
   const release = () => {
@@ -929,6 +1193,7 @@ export function ride(S, fair) {
     it.visible = false;
     it.userData.wheels.visible = true;
     star.visible = cloud.visible = false;
+    others();
     for (const r of riders) {
       r.f.floatY = undefined;
       r.f.lean = 0;
@@ -985,6 +1250,8 @@ export function ride(S, fair) {
       it.visible = true;
       it.userData.wheels.visible = true;
       star.visible = cloud.visible = false;
+      // (up there only the castle, far away; in the cart, later, the islands are simply there)
+      others(again ? undefined : true);
       star.position.set(...HANG);
       star.scale.setScalar(1);
       halo.scale.setScalar(1);
@@ -1007,6 +1274,7 @@ export function ride(S, fair) {
         over = null;
       }
       stepAdrift(dt);
+      stepFar();
       const eve = S.eve();
       bulbMat.color.lerpColors(DAY, LIT, eve);
       haloMat.opacity = 0.75 * eve;
