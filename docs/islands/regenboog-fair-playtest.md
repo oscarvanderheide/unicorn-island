@@ -14,6 +14,8 @@ the star, the cliff with the whale and the parrot. The weak spots are the moment
 | A3 | 9 | The paper's edge curls up after some 18 seconds, on the side of the horse. On her way to the horse she steps on the edge and it rolls up: the pogo stick is missed. While she prints, the horse is a sliver at the right edge, or not in the picture | The horse stands in the picture from the start, on the near left side of the sheet. The edge curls only after the horse has stamped some five stars, or after 60 seconds. Walking over the edge never rolls it, a tap on it does | 3 |
 | A4 | 20 | After the splash there is sea, a boat and a jetty. The castle is not in the picture. In 20 seconds nothing says where to go. The sister is missing when the game is opened here | After the splash the picture opens to the north until castle and mama's stars are in it, then glides back. When they lie still, the unicorn looks there, her star glows, and after 8 seconds a bubble: mama with the empty spot. Sister beside the boat | 0, 6 |
 | A5 | 20 | A tap on the water just behind the boat walks her to the end of the planks beside the boat, and there it stops. That is most likely also what the two unexplained misses were: the test tapped at height 0.3, the boat floats at -0.62 | On the jetty: a tap near the boat, or on the sea beyond it, gets her in (`boat.js`; `mobileTarget` on the boat's group, since `spotAt` in `paper.js` seems to remember its old place) | 0 |
+| A6 | 14 | With the unicorn's parcel opened first, the button to change sisters appears while the other sister is still wrapped. A tap on it puts her on the square while her ponytail sticks out of the parcel: the same girl twice | The button only when both are out. `fair.together()` ends being alone at the first parcel (`stepAlone` in `paper.js`) | 0, 2 |
+| A7 | 27 | At the forest's jetty the unicorn is set down beside the planks, over the water, and stays there: the witch's film plays without her | She steps out onto the planks, at every jetty. Likely `boat.js`, about line 764: `uni.x = girl.x - 0.8`, always west of the girl | 0 |
 
 ## B. The heart of it (it works, but the great moment is small)
 
@@ -41,13 +43,16 @@ the star, the cliff with the whale and the parrot. The weak spots are the moment
 - **18.** After the star is taken it cannot be made out round the unicorn's neck. (4)
 - **Garden.** She walks on top of the pond and stands inside the wheel. Keep her out, or let her wade. (5)
 - **21.** A dolphin leaps through the boat at the cliff (`onWay` in `voyage.js` does not know the cliff). (6)
+- **21.** Around (150, 44) in the world the rails of the ride stand right in front of the boat. (6)
 - **24.** Up there the three are small and half behind mist, mama far off. Closer, and mama twice as large. (6)
 - **27.** To the forest it is over a minute of rowing with nothing pointing there. The feather in her hair could stream that way, or the witch on her broom be seen far off over the forest. (6)
-- **27.** In the witch's film the unicorn was not to be seen. Look into it: she must be there. (6)
 - **Opened again.** At `party` she stands right in front of the fairy; at `done` it is day instead of evening. (0)
-- **Together.** Unicorn and sister walk through each other, at the bridge and at the reunion; on the jetty the unicorn stands beside the planks over the water. (0)
+- **Together.** Unicorn and sister walk through each other, at the bridge and at the reunion. Getting into the boat again, both jump 1 to 4 steps in one frame. (0)
+- **The beach.** The boat rows straight through the line of floats. (0)
 - **Top left** the potion bottle lies over the bell and the edge of the doors. (1: move the bell a little to the right)
 
 ## Not checked
 
-A real phone. The sounds. Reopening at the cliff, and the castle's island by air (being tried). The first rings were rowed at three times the speed. The last stretch to the forest was not rowed.
+A real phone. The sounds. Boarding after a ride in the cart. The castle's island during a flight (on foot, from four places, no cliff is to be seen). The first rings were rowed at three times the speed. The last stretch to the forest was not rowed.
+
+Good: every step is kept after closing and reopening, she stands somewhere sensible, and fast wrong taps lock nothing. No page errors, one warning about a colour at each load.
