@@ -84,9 +84,9 @@ Zones: `plein` x -9.6..3.6, `tuin` starts west of it, `werkplaats` east of it. S
   struts.
 - What she can touch: every shop and guest answers in its own way; a tap on a shop makes the keeper do something with their wares.
 
-## The workshop as a paper barn (proposal: build only after a yes)
+## The workshop as a paper barn
 
-Now it is an open wooden floor in the open air. As a barn it is a place of its own: inside, dark walls, warm lamplight, everything about paper and paint. Draft: `Wb` in
+Today it is a wooden floor in the open air. It becomes a barn, a place of its own: inside, dark walls, warm lamplight, everything about paper and paint. Draft: `Wb` in
 `draft-scenes.js`, made around the workshop of commit 247d85a. **Nothing she plays with moves:** tins, streams, sheet, snapper, pogo stick and glitter stay where they are.
 
 - **Walls**, dark green boards 5.6 high with brown posts, no roof: back at z 8.6 from x 7.6 to 22.4; west side from the back to z 14.8, so that the stage door (z 17) and the
