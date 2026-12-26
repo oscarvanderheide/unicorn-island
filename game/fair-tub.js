@@ -210,6 +210,8 @@ export function tub(S) {
   return {
     /** the paint at that spot of the floor, or null */
     paintAt: (x, z) => (now && !out && Math.hypot(x - TX, z - TZ) < R - 0.1 ? now : null),
+    /** there is paint in it, and no bucket on its way */
+    still: () => !!now && !out && since > 1.6 && list.every(q => q.t >= POUR[4]),
     /** as after a reload: with some blue in it, or not touched yet */
     reset(used) {
       has = [0, 0, 0, 0];

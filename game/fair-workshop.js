@@ -3,7 +3,7 @@
 //   her prints     wet shoes leave prints on the boards, on the big white sheet, and later out on the square, in the
 //                  colour that was in the tub
 //   the pogo stick its foot is a stamp. It stands at the sheet's near corner, in the picture from the first step on, and hops to the next spot and back, a
-//                  star under it each time: that is what it does. A tap: she rides it, and every hop stamps a star where it lands, each in another colour;
+//                  star under it each time: that is what it does. Once, as soon as there is paint, it goes through the tub and over the paper. A tap: she rides it, and every hop stamps a star where it lands, each in another colour;
 //                  straight out of the paint they are hearts, in that paint's colour. A finger steers; a tap on it and she is off
 //   the glitter    a great shaker at the other corner. A tap: she shakes it out over the sheet, and it sticks to what she has stamped. Only for pretty: it is on
 //                  the roll and on the parcels too
@@ -23,7 +23,7 @@ import { SPOTS, LINES } from './fair.js';
 import { drawPrints, printPath, SPARKS, SAMPLE } from './paperworks.js';
 import { snapper } from './fair-snapper.js';
 import { barn } from './fair-barn.js';
-import { tub } from './fair-tub.js';
+import { tub, TUB } from './fair-tub.js';
 
 const WIDE = 6, // the sheet, in steps
   DEEP = 4,
@@ -481,7 +481,21 @@ export function workshop(S, fair) {
     stamps = 0,
     call = 1.5,
     calls = 0,
-    home = null; // { t, from, to, n: so many hops, star }: it goes somewhere by itself
+    home = null, // { t, from, to, n: so many hops, star }: it goes somewhere by itself
+    way = [], // and where to after that, hop by hop: [x, z, what it stamps there]
+    shown = false;
+  // through the tub and back over the paper, once, by itself: so it is seen that one can step into the paint, and what comes of it. Every hop stamps, as it
+  // does with her on it: stars, and out of the paint hearts
+  const ROUND = [
+    [12, 17.8, 2],
+    [10.8, 16.4, 2],
+    [10.2, 14.9, 2],
+    [10, 13.3, 2],
+    [TUB[0], TUB[1] + 0.1, 'dip'],
+    [11, 13.1, 3],
+    [12.7, 14.2, 3],
+    [13.7, 15.8, 3]
+  ];
   const HOP = 0.52,
     HIGH = 0.55;
   const stamp = () => {
@@ -628,15 +642,48 @@ export function workshop(S, fair) {
     if (Math.abs(to[0] - from[0]) > 0.3) pogo.face = to[0] < from[0] ? -1 : 1;
     home = { t: 0, from, to, n: Math.max(1, Math.round(d / 1.3)), star };
   };
+  const leg = () => {
+    const to = way.shift();
+    goTo(to || HOME);
+    if (home && to) {
+      home.n = 1;
+      home.mark = to[2];
+    }
+    sfx.boing();
+  };
+  let paw = null; // (the colour on its foot)
   const landed = () => {
     [pogo.x, pogo.z] = home.to;
     pogo.lift = 0;
+    const m = home.mark,
+      x = pogo.x - ox,
+      z = pogo.z - oz;
+    if (m === 'dip') {
+      paw = paintAt(x, z)?.col || null;
+      sfx.splash(0.7);
+      if (paw) S.confetti(pogo.x, 0.25, pogo.z + 0.2, [paw, '#fff6ee'], 14, undefined, 2.3);
+    } else if (m) {
+      const heart = m === 3 && paw,
+        col = heart ? paw : STARS[way.length % STARS.length];
+      print(x, z, heart ? 0.2 - way.length * 0.2 : way.length * 0.5, heart ? 3 : 2, col);
+      sfx.note([523, 587, 659, 784, 880][way.length % 5]);
+      S.confetti(pogo.x, 0.15, pogo.z, [col], 5, S.starGeo, 1.5);
+    }
+    if (m) {
+      // (and on; or, the last one done or somebody wants to ride it, it stays or goes home)
+      home = null;
+      if (!ridden) leg();
+      return;
+    }
     // (one star at each end: more on top of them is a smudge)
     if (home.star && calls < 3) loose[2].add(pogo.x - ox, pogo.z - oz, calls * 0.4, STARS[calls % STARS.length]);
     home = null;
   };
   // (wherever she left it, it hops back to its corner by itself before the roll comes)
-  const clearPogo = () => goTo(HOME);
+  const clearPogo = () => {
+    way = [];
+    goTo(HOME);
+  };
 
   const inside = (o, g) => {
     for (; o; o = o.parent) if (o === g) return true;
@@ -1088,6 +1135,7 @@ export function workshop(S, fair) {
     if (ride || film) S.stopPlay();
     seen = stage();
     film = ride = home = then = null;
+    way = [];
     pogo.x = ox + HOME[0];
     pogo.z = oz + HOME[1];
     pogo.lift = 0;
@@ -1107,6 +1155,7 @@ export function workshop(S, fair) {
     relay();
     made = kept.filter(p => p[3] !== 4).length;
     starred = kept.filter(p => STAMPED(p[3])).length;
+    shown = made > 0 || after();
     bath.reset(after() || beyond('paper') || made > 0 || girl.x - ox > LINES.fronts.x + 0.3);
   };
 
@@ -1236,6 +1285,10 @@ export function workshop(S, fair) {
         pogo.z = lerp(home.from[1], home.to[1], k);
         pogo.lift = Math.abs(Math.sin(k * Math.PI * home.n)) * 0.55;
         if (k >= 1) landed();
+      } else if (inShop && at === 'asked' && !ridden && !shown && !wet && !made && !S.playing() && bath.still()) {
+        shown = true;
+        way = ROUND.slice();
+        leg();
       } else if (inShop && at === 'asked' && !ridden && !S.playing() && (call -= dt) < 0) {
         // (it shows what it does: a hop aside, a star; and back, a star. Then a rest)
         call = ++calls % 2 ? 0.35 : 2.6;

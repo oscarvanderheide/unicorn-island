@@ -117,7 +117,8 @@ paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays wit
 - **The mixing tub** stands on the floor before the buckets, (9.85, 11.6), north of the big roll's way to the stage door. A tap on a bucket: it hops off the bench, pours itself out
   into the tub and hops back, full again. The paint is all that went in, mixed as paint mixes: yellow and blue make green, white makes it soft, more of one shows (`mixed`). A tap on
   the tub: she steps in, and her shoes print in that colour; so does the pogo stick, with hearts. The cork with the ring lets it run out. The first time a bucket goes by itself (blue),
-  so it is seen how it works; as long as her shoes are dry the buckets stir now and then. **No paint lies across her way:** she chooses a colour without walking through another.
+  so it is seen how it works; as long as her shoes are dry the buckets stir now and then. Then the pogo stick hops through the tub and back over the paper, once,
+  stars before it and hearts in the paint's colour after it: so it is seen that one can step in. **No paint lies across her way:** she chooses a colour without walking through another.
 - **Right of it** a rack with twelve rolls of coloured paper, a ladder, the big scissors. A tap on a roll: a length of its paper flops out like a tongue and winds itself up again.
 - **Floor:** long boards that run away from us, to z 21.7, with old splashes of paint. Long paper tubes lie along the open front and the east side: there it stops. Further to us
   the island's outer wall would hide her. No higher than 0.0175, or it covers her prints.
