@@ -36,10 +36,34 @@ export default async function (t) {
     playing = async () => (await js('__p.info()')).playing,
     free = (secs = 60) => until(async () => !(await playing()), secs),
     toy = n => js(`__p.toy('${n}')`),
+    // (the dark and its eyes lie over the game's own picture, in the page: drawn onto it again here)
     start = () =>
-      t.ev(`(() => {
+      t.ev(`(async () => {
         const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0],
-          r = (window.__rec = new MediaRecorder(c.captureStream(25), { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 1100000 }));
+          v = Object.assign(document.createElement('video'), { muted: true, srcObject: c.captureStream(25) }),
+          all = Object.assign(document.createElement('canvas'), { width: c.width, height: c.height }),
+          g = all.getContext('2d'),
+          over = [...document.querySelectorAll('body > div')].find(d => d.style.zIndex === '4' && d.firstChild?.tagName === 'CANVAS'),
+          k = c.width / innerWidth;
+        await v.play();
+        clearInterval(window.__draw);
+        window.__draw = setInterval(() => {
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          g.drawImage(v, 0, 0, all.width, all.height);
+          if (!over || over.style.visibility === 'hidden') return;
+          g.drawImage(over.firstChild, 0, 0, all.width, all.height);
+          for (const e of over.querySelectorAll('ellipse, circle, polygon')) {
+            const m = e.closest('div').style.display === 'none' ? null : e.getScreenCTM();
+            if (!m) continue;
+            g.setTransform(m.a * k, m.b * k, m.c * k, m.d * k, m.e * k, m.f * k);
+            g.fillStyle = getComputedStyle(e).fill;
+            g.beginPath();
+            if (e.points) for (const q of e.points) g.lineTo(q.x, q.y);
+            else g.ellipse(e.cx.baseVal.value, e.cy.baseVal.value, (e.rx || e.r).baseVal.value, (e.ry || e.r).baseVal.value, 0, 0, 7);
+            g.fill();
+          }
+        }, 40);
+        const r = (window.__rec = new MediaRecorder(all.captureStream(25), { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 1100000 }));
         window.__bits = [];
         r.ondataavailable = e => __bits.push(e.data);
         r.start(500);

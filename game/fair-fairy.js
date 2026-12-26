@@ -1503,7 +1503,7 @@ export function fairy(S, fair) {
   /* all three together; and then they ask her about the star, and about the boat */
   // (`hug`: how long they hold each other, from when they do; then they are glad, `glad`, and stand there a moment)
   const HUG = 4.62,
-    ASK = { glad: 6.4, apart: 8.4, turn: 9.2, star: 10.2, dunno: 14.4, look: 18, boat: 19.6, startle: 22.9, innocent: 24.2, after: 26.6, peek: 28.4, hic: 30, laugh: 31.8, end: 34.4 };
+    ASK = { glad: 6.4, apart: 8.4, turn: 9.2, star: 10.2, dunno: 14.4, look: 17.6, boat: 19, startle: 22.4, innocent: 23.6, after: 25.8, peek: 27.2, hic: 28.6, laugh: 30, end: 32.2 };
   const reunite = () => {
     const z = S.zus();
     let meet = [],

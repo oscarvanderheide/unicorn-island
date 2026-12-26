@@ -127,7 +127,7 @@ export default async function (t) {
     await tap(-2.1, 0.6, 20.1);
     await t.sleep(1500);
     await shot('7-torn-more');
-    await film('samen', [3.4, 7.4, 12, 15.4, 21, 25, 29, 30.4, 32.2]);
+    await film('samen', [3.4, 7.4, 12, 15.4, 20.6, 24.4, 27.8, 29, 30.6]);
     await shot('8-ribbon-0');
     await t.sleep(2600);
     await shot('8-ribbon');
