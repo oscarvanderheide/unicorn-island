@@ -958,10 +958,16 @@ export function street(S, fair) {
     });
   /** right through a gate, whichever side she is on: to the alley's far end, or out onto the street */
   const through = (gate, far) => {
-    const [x, , r] = gate,
-      z = gate[1],
-      [a, b] = S.at(side(gate) > 0 ? far : [x + Math.sin(r) * 2.1, z + Math.cos(r) * 2.1]);
-    S.walkThen(a, b, () => {}, 0.5);
+    const [x, z, r] = gate,
+      at = d => [x + Math.sin(r) * d, z + Math.cos(r) * d],
+      a = side(gate);
+    // down the middle of the arch, from before it to behind it: a straight line past the post kept her shuffling against it
+    const way = a > 0 ? [...(a > 1.1 ? [at(0.95)] : []), at(-0.9), far] : [...(a < -1.1 ? [at(-0.95)] : []), at(0.95), at(2.1)];
+    const next = () => {
+      const p = way.shift();
+      if (p) S.walkThen(...S.at(p), next, way.length ? 0.3 : 0.5);
+    };
+    next();
     return true;
   };
   const GATE = { garden: [ARCH.garden, [-12.1, 17], 'bridge'], work: [ARCH.work, [SPOTS.stage[0] + 2.2, SPOTS.stage[1]], 'stage'] };
@@ -1050,10 +1056,7 @@ export function street(S, fair) {
         sfx.rustle(0.6);
         return;
       }
-      // (from the street in; from the alley back out)
-      const inside = side(ARCH.work) < 0,
-        [x, z] = S.at(inside ? [wx - 1.4, wz + 1.4] : [SPOTS.stage[0] + 2.2, SPOTS.stage[1]]);
-      S.walkThen(x, z, () => {}, 0.5);
+      through(...GATE.work);
     },
     'gordijn'
   );

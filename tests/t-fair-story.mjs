@@ -89,6 +89,8 @@ export default async function (t) {
   O = [155.05, 53.53];
   if (from !== 'blast') console.log('origin', O, 'step', await step(), at ? Object.keys(at).length + ' places' : '');
   // REOPEN=1: the game closed and opened again at every step, and halfway the jungle
+  // (at the parcels: only the film. The unwrapping goes on until she does it, and left alone they open by themselves)
+  const filmed = () => until(async () => !(await fee()).film, 14);
   const free = () => until(async () => !(await js('__p.info()')).playing, 14);
   const reopen = async () => {
     if (!process.env.REOPEN) return;
@@ -177,7 +179,8 @@ export default async function (t) {
     async asked() {
       const work = () => js(`__p.toy('werkplaats')`);
       // (by the workshop's gate, through its alley)
-      await walk([[-1, 20.8], [2.4, 18.6], [5.2, 17], [9.4, 17]]);
+      await touch(3.4, 0.9, 17.2);
+      ok(await until(async () => (await me())[0] > 8, 15), 'one tap in the gate, and she is in the workshop');
       // over the sheet on her painted feet, a shake of the glitter, and the snapper cuts it off
       for (const [x, z] of [[11, 15], [16.6, 15.8], [13.4, 14], [16.6, 14.2]]) {
         await touch(x, 0, z);
@@ -226,12 +229,12 @@ export default async function (t) {
         await shot('surprise-' + k);
       }
       await reach('party', 20);
-      await free();
+      await filmed();
       await t.sleep(1200);
       await shot('party');
     },
     async party() {
-      await free();
+      await filmed();
       // UNI=1: the unicorn's parcel first
       const order = process.env.UNI ? [-2.15, -4.05] : [-4.05, -2.15];
       for (const x of order) {
@@ -248,8 +251,7 @@ export default async function (t) {
     async ribbon() {
       // (a tap in the garden's gate, and on through its alley)
       await touch(-9.4, 0.9, 17.2);
-      await t.sleep(3000);
-      await walk([[-11.6, 17]]);
+      ok(await until(async () => (await me())[0] < -11.5, 15), 'one tap in the gate, and she is by the bridge');
       await shot('bridge');
       await walk([[-15.6, 17.2], [-17.6, 18]]);
       await shot('garden');
