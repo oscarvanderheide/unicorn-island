@@ -105,12 +105,15 @@ export default async function (t) {
     await tap(-4.2, 0.8, 19.4);
     await t.sleep(500);
     await shot('6-torn');
-    await t.sleep(2200);
+    await t.sleep(process.env.OUT ? +process.env.OUT : 450);
+    await shot('6a-hurray');
+    await t.sleep(1700);
     await shot('6b-out');
     await tap(-2.2, 0.6, 19.4);
     await t.sleep(1500);
     await shot('7-torn-more');
     await film('samen', [1.4, 2.6, 6.5]);
+    await shot('8-ribbon-0');
     await t.sleep(2600);
     await shot('8-ribbon');
     console.log('step', await step(), JSON.stringify(await fee()));
@@ -132,17 +135,56 @@ export default async function (t) {
     await t.sleep(4000);
     await shot('p5-machine');
     console.log(JSON.stringify(await js(`__p.toy('ballenbak')`)));
-    await t.ev(`__p.placeAt(${o[0] - 2.5}, ${o[1] + 19})`);
-    await t.sleep(1500);
-    await tap(-3, 2.2, 17.2);
-    for (let i = 1; i < 5; i++) {
-      await t.sleep(2000);
-      await shot('p6-ride' + i);
+  }
+  // the teacups: white, and then a ride. Taps on her own cup and on her sister's; all of them flat out; and out at the front
+  if (only === 'cups') {
+    const cups = () => js(`__p.toy('kopjes')`),
+      say = async n => console.log(n, JSON.stringify(await cups()));
+    if (!process.env.GAY) {
+      await story('The fair: through the tiny door, all white');
+      await t.ev(`__p.placeAt(${o[0] - 5.5}, ${o[1] + 19.5})`);
+      await t.sleep(1500);
+      await shot('c0-white');
+      await tap(-3, 1.4, 14.5);
+      await t.sleep(700);
+      await shot('c0-white-tapped');
     }
-    console.log(JSON.stringify(await js(`__p.toy('molen')`)));
-    await until(async () => !(await js('__p.info()')).playing, 40);
-    await shot('p7-off');
-    console.log(JSON.stringify(await js(`__p.toy('molen')`)), JSON.stringify((await js('__p.info()')).girl));
+    await story('The fair: together again, along the ribbon');
+    await t.sleep(1200);
+    await t.ev(`__p.placeAt(${o[0] - 4.5}, ${o[1] + 19.4})`);
+    await t.sleep(1800);
+    await shot('c1-colour');
+    const touch = async i => {
+      const [x, y] = (await cups()).cups[i].at;
+      await t.click(x, y);
+    };
+    await touch(1);
+    await t.sleep(900);
+    await shot('c2-comes');
+    await until(async () => (await cups()).cups[1].who === 'kid', 10);
+    await t.sleep(500);
+    await shot('c3-in');
+    await t.sleep(1500);
+    await say('going');
+    await shot('c4-going');
+    for (let i = 0; i < 3; i++) await touch(1);
+    await t.sleep(300);
+    await shot('c5-fast');
+    for (let k = 0; k < 3; k++) for (let i = 0; i < 4; i++) await touch(i);
+    await say('all');
+    await shot('c6-all');
+    await t.sleep(500);
+    await shot('c7-lid');
+    await until(async () => (await cups()).leave, 14);
+    await say('leaves');
+    for (let i = 1; i < 5; i++) {
+      await t.sleep(500);
+      await shot('c8-off' + i);
+    }
+    await until(async () => !(await cups()).going, 14);
+    await t.sleep(1500);
+    await shot('c9-done');
+    await say('done');
   }
   // the first moments: nobody; a hiccup; two eyes over the sheet; the guests turn behind her back; she is stared at
   if (only === 'shy') {

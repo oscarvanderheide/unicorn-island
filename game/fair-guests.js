@@ -10,6 +10,7 @@
 import { THREE } from './kit.js';
 import { standCard } from './cardfield.js';
 import { FOLK, BITS, GULP } from './fair-folk.js';
+import { SPOTS } from './fair.js';
 
 /** who stands where: [name, drawing, [x, z], what it does when it is glad (two drawings), looks to] */
 export const GUESTS = [
@@ -20,6 +21,44 @@ export const GUESTS = [
   ['stelten', FOLK.stelten, [3.5, 13.8], [8, 0], -1],
   ['zebra', FOLK.zebra, [-0.1, 22.9], [11, 0], -1]
 ];
+
+/** the unwrapping: where each of them stands then, from the middle between the two parcels: close together in a half circle behind
+ *  them, open to the camera, the tall ones at the back with a string of flags between them */
+export const PARTY = {
+  nijlpaard: [-3.05, -0.85],
+  olifant: [-1.8, -1.1],
+  kangoeroe: [0.1, -1.3],
+  zebra: [1.45, -1.05],
+  giraf: [-2.35, -1.75],
+  stelten: [2.0, -1.8]
+};
+
+/** a guest `q` leaps to [x, z] in the world, round the teacups if they are in between; true once there */
+export function leap(S, q, x, z, dt) {
+  const f = q.f,
+    dx = x - f.x,
+    dz = z - f.z,
+    d = Math.hypot(dx, dz);
+  q.hop = ((q.hop || 0) + dt / 0.42) % 1;
+  if (d < 0.08) {
+    f.lift = 0;
+    [f.x, f.z] = [x, z];
+    return true;
+  }
+  const v = Math.min(d, 3.2 * dt),
+    [mx, mz] = S.at(SPOTS.carousel);
+  f.x += (dx / d) * v;
+  f.z += (dz / d) * v;
+  const ax = f.x - mx,
+    az = f.z - mz,
+    r = Math.hypot(ax, az) || 1;
+  if (r < 3.05) [f.x, f.z] = [mx + (ax / r) * 3.05, mz + (az / r) * 3.05];
+  f.face = Math.sign(dx) || 1;
+  // (the tall ones only step)
+  f.lift = Math.sin(q.hop * Math.PI) * Math.min(0.34, 0.5 / f.H) * Math.min(1, d * 2);
+  q.joy = Math.max(q.joy, 0.2);
+  return false;
+}
 
 /** guests: [{ f }] as fair-square.js made them, in the order of GUESTS. Each gets `act`: { tap(), step(dt) → the drawing it is in,
  *  or null: nothing going on }, and `at`, how it stands when nothing is */

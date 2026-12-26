@@ -1,10 +1,10 @@
-// The square of the fair (docs/islands/regenboog-fair-plan.md, steps 6 and 14): paving, a ring of fronts, the merry-go-round, and
+// The square of the fair (docs/islands/regenboog-fair-plan.md, steps 6 and 14): paving, a ring of fronts, the teacups, and
 // everybody who came to surprise her. Until the surprise all of it is blank white card, seen from the back and held up with a
 // strut and a piece of tape: what she pushes answers once and stands still again, and now and then somebody giggles.
 //   fronts       five along the north, the biggest one the gumball machine; three down each side, zigzag, so that they look at the
 //                square and at the camera; low boards further south, where the camera looks over them
 //   stage door   in the east row, set aslant so that she sees right into it from the square
-//   merry-go-round   white: half a turn, three slow notes. In colour a ride, her sister on the next horse; a tap makes it go faster
+//   teacups      in the middle: fair-cups.js
 //   ball bath    and the small gumball machine beside it: fair-play.js
 //   guests       a wobble while they are blank. At the surprise they turn round on their foot, the middle ones first.
 //                Who they are and what each does in colour: fair-guests.js
@@ -12,12 +12,10 @@
 // asked for (a save opened after it), they simply stand there in colour.
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge } from './kit.js';
 import { C as LIMB, P, piece } from './cut.js';
-import { ANIMALS2 } from './animals2.js';
-import { standCard } from './cardfield.js';
 import { LINES, SPOTS } from './fair.js';
 import { fairPlay } from './fair-play.js';
-import { GUESTS, guestActs } from './fair-guests.js';
-import { run } from './sister.js';
+import { teacups } from './fair-cups.js';
+import { GUESTS, PARTY, guestActs, leap } from './fair-guests.js';
 
 const TAU = Math.PI * 2,
   ROSE = '#e8798f',
@@ -305,192 +303,6 @@ export function square(S, fair) {
   };
   S.tap(leaf, throughDoor, 'toneeldeur');
 
-  /* ---------------- the merry-go-round ---------------- */
-  const wheel = new THREE.Group(),
-    N = 12,
-    RIM = 2.75,
-    EAVE = 2.85,
-    PEAK = 4.2;
-  wheel.add(slab(circlePts(2.4, 841, 36), 0.24, 0.24, paper(MINT), whiteEdge));
-  wheel.add(slab(circlePts(1.95, 843, 36), 0.26, 0.02, paper('#a9ded2'), whiteEdge));
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, EAVE + 0.3, 8), paper(CREAM));
-  post.position.y = (EAVE + 0.3) / 2;
-  post.castShadow = true;
-  wheel.add(post);
-  for (let i = 0; i < N; i++) {
-    const a = (i / N) * TAU,
-      half = RIM * Math.tan(Math.PI / N),
-      leg = Math.hypot(RIM, PEAK - EAVE),
-      seg = new THREE.Group(),
-      tilt = Math.atan2(RIM, PEAK - EAVE);
-    // a strip of the tent, from the rim up to the top, and its scallop
-    const strip = card([[-half, 0], [half, 0], [0.02, leg], [-0.02, leg]], 0.04, paper(i % 2 ? CREAM : ROSE), whiteEdge);
-    strip.position.set(0, EAVE, RIM);
-    strip.rotation.x = -tilt;
-    const hem = card(
-      [[-half, 0.02], [-half, -0.12], [-half * 0.6, -0.34], [0, -0.42], [half * 0.6, -0.34], [half, -0.12], [half, 0.02]],
-      0.04,
-      paper(i % 2 ? ROSE : GOLD),
-      whiteEdge
-    );
-    hem.position.set(0, EAVE, RIM + 0.02);
-    const bulb = card(circlePts(0.09, 3, 10), 0.04, paper('#ffeeb0', { extra: { emissive: '#ffd36a', emissiveIntensity: 0.8 } }), whiteEdge);
-    bulb.position.set(half, EAVE + 0.05, RIM + 0.05);
-    seg.add(strip, hem, bulb);
-    seg.rotation.y = a;
-    wheel.add(seg);
-  }
-  put(wheel, [[0, 0], [0.05, 0], [0.05, 0.9], [0, 0.9]], WOOD, 0, PEAK - 0.1, -0.02);
-  put(wheel, [[0, 0.5], [0.75, 0.68], [0, 0.88]], GOLD, 0, PEAK - 0.1, 0.02);
-  // five horses for six places: one has got loose, and hops about in the workshop
-  const horses = [];
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 6) * TAU + 0.3,
-      pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, EAVE, 6), paper(GOLD)),
-      D = ANIMALS2.molenpaard,
-      horse = standCard({ ...D, draw: g => D.draw(g, i) }, 0.98);
-    pole.position.set(Math.cos(a) * 1.75, EAVE / 2 + 0.2, Math.sin(a) * 1.75);
-    pole.castShadow = true;
-    horses.push({ a, card: horse, foot: 0.5 + (i % 2) * 0.22 });
-    horse.position.set(Math.cos(a) * 1.75, 0.5 + (i % 2) * 0.22, Math.sin(a) * 1.75);
-    horse.rotation.y = Math.PI / 2 - a;
-    wheel.add(pole, horse);
-  }
-  at(wheel, cx, cz);
-  const wheelWhite = fair.twin(wheel);
-  root.add(wheel, wheelWhite);
-  S.glue(wheel);
-  S.glue(wheelWhite);
-  S.solid({ x: cx, z: cz, r: 2.4 });
-  // (white: half a turn, three slow notes, and it stands still again. After that it goes round, and a push makes it go faster)
-  let push = 0,
-    turn = 0,
-    notes = 0;
-  const tapWheel = () => {
-    if (fair.white()) {
-      if (push > 0.05) return;
-      push = 1;
-      notes = 3;
-      sfx.boing();
-      setTimeout(() => sfx.giggle(), 1100);
-    } else {
-      const [x, z] = S.at([cx, cz + 3.05]);
-      S.walkThen(x, z, ride, 0.7);
-    }
-  };
-  /* a ride on it: up on the horse that comes by, her sister on the next one. A tap makes it go faster; on herself, she gets off as
-     soon as she is round at the front */
-  const SADDLE = (0.98 * 81) / 182; // how high they sit over the horse's foot
-  /** where horse `h` is now: its place in the world, how high its saddle is, and which way it faces */
-  const saddle = h => {
-    const th = h.a - turn,
-      [x, z] = S.at([cx + Math.cos(th) * 1.8, cz + Math.sin(th) * 1.8]);
-    return { x, z, y: h.card.position.y + SADDLE, yaw: Math.PI / 2 - th, th };
-  };
-  /** how far a horse is from the front, going round: 0 .. TAU still to go */
-  const togo = h => (((h.a - turn - Math.PI / 2) % TAU) + TAU) % TAU;
-  let rides = 0;
-  const ride = () => {
-    if (S.playing()) return;
-    rides++;
-    const z = S.zus(),
-      riders = [{ who: girl, h: null, k: 0, from: null, off: 0 }];
-    if (z && z.out && Math.hypot(z.x - girl.x, z.z - girl.z) < 9) riders.push({ who: z, h: null, k: 0, from: null, off: 0 });
-    const [gx, gz] = S.at([cx, cz + 3.05]);
-    let t = 0,
-      leave = false;
-    push = Math.max(push, 0.5);
-    S.play({
-      name: 'kermismolen',
-      rate: 1.6,
-      look: S.at([cx, cz + 1]),
-      // (from low down: in under the edge of the tent)
-      shot: { fx: 1, fz: 1, lag: 0.9, min: 4, rise: 0.1, ly: 0.85, span: 8 },
-      touch(d) {
-        if (t < 1.2) return true;
-        if (d < 30) leave = true;
-        else {
-          push = Math.min(2.4, push + 0.9);
-          sfx.chime();
-          girl.hopV = 1;
-          if (Math.random() < 0.5) sfx.giggle();
-        }
-        return true;
-      },
-      step(dt, inp) {
-        t += dt;
-        // (her unicorn waits beside it)
-        if (S.uni) S.uni.busy = true;
-        if (inp?.y > 0.5 && t > 1.5) leave = true;
-        if (t > 20) leave = true;
-        for (const [i, q] of riders.entries()) {
-          const f = q.who;
-          if (q.done) continue;
-          if (!q.h) {
-            // (waiting at the front for a horse nobody sits on)
-            if (i && !run(f, gx - 0.75, gz + 0.1, dt, 3.6)) {
-              if (leave) q.done = true;
-              continue;
-            }
-            f.walking = false;
-            f.view = 'back';
-            const h = horses.find(h => togo(h) < 0.45 && !riders.some(r => r.h === h));
-            if (leave && i) q.done = true;
-            else if (h) {
-              q.h = h;
-              q.from = [f.x, f.z];
-              sfx.hop();
-            }
-            continue;
-          }
-          const s = saddle(q.h);
-          if (q.off) {
-            // down again, where she got on
-            q.off = Math.min(1, q.off + dt / 0.5);
-            const e = q.off;
-            f.yaw = null;
-            f.poseName = null;
-            f.x = s.x + (gx + (i ? -0.8 : 0) - s.x) * e;
-            f.z = s.z + (gz - s.z) * e;
-            f.lift = s.y * (1 - e) * 0.6 + Math.sin(e * Math.PI) * 0.4;
-            f.view = 'front';
-            if (e >= 1) {
-              f.lift = 0;
-              f.hopV = 1.6;
-              q.done = true;
-              sfx.giggle();
-            }
-            continue;
-          }
-          q.k = Math.min(1, q.k + dt / 0.5);
-          const e = q.k * q.k * (3 - 2 * q.k);
-          f.x = q.from[0] + (s.x - q.from[0]) * e;
-          f.z = q.from[1] + (s.z - q.from[1]) * e;
-          f.view = 'side';
-          f.face = 1;
-          f.walking = false;
-          f.poseName = q.k < 0.6 ? null : 'ride';
-          f.yaw = q.k > 0.6 ? s.yaw : null;
-          f.lift = s.y * e + Math.sin(q.k * Math.PI) * 0.4;
-          if (q.k >= 1 && !q.up) {
-            q.up = true;
-            sfx.giggle();
-          }
-          if (leave && q.k >= 1 && togo(q.h) < 0.5) {
-            q.off = 0.01;
-            sfx.hop();
-          }
-        }
-        if (!riders.every(q => q.done)) return;
-        S.stopPlay();
-        if (S.uni) S.uni.busy = false;
-        for (const { who: f } of riders) [f.yaw, f.poseName, f.lift, f.walking] = [null, null, 0, false];
-      }
-    });
-  };
-  S.tap(wheel, tapWheel, 'kermismolen');
-  S.tap(wheelWhite, tapWheel);
-
   /* ---------------- lamps on strings, from roof to roof ---------------- */
   {
     const g = new THREE.Group(),
@@ -546,11 +358,13 @@ export function square(S, fair) {
       }
     };
   };
+  const [px, pz] = SPOTS.parcels;
   const guests = GUESTS.map(([name, spec, [x, z], glad, face]) => {
     const f = S.figure('gast-' + name, bothSides(spec, 0));
     [f.x, f.z] = S.at([x, z]);
     f.face = face;
-    const q = { f, glad: glad.map(n => n + 1), far: Math.hypot(x - cx, z - cz - 3), k: 0, wob: 0, joy: 0, shown: -1, peek: 0 };
+    // (`spin`: turned round by the teacup it sits in)
+    const q = { f, glad: glad.map(n => n + 1), far: Math.hypot(x - cx, z - cz - 3), k: 0, wob: 0, joy: 0, shown: -1, peek: 0, spin: 0, face, home: S.at([x, z]), party: S.at([px + PARTY[name][0], pz + PARTY[name][1]]), way: null, wait: 0, lean: 0 };
     f.onTap = () => {
       if (q.k < 1) {
         // (stiff card on a strut: it rocks once, and holds its laugh)
@@ -566,7 +380,91 @@ export function square(S, fair) {
     return q;
   });
   const acts = guestActs(S, fair, guests);
+  const cups = teacups(S, fair, guests);
+  /* the unwrapping: they all stand round the parcels. They are there when the light comes on (they went in the dark: the eyes come
+     nearer), hold their breath while she opens one, and leap for joy, the nearest first. After the hug each goes home again */
+  const flags = new THREE.Group();
+  {
+    const a = [PARTY.giraf[0] + 0.25, 1.95],
+      b = [PARTY.stelten[0] - 0.4, 1.85],
+      n = 9,
+      at = u => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - Math.sin(u * Math.PI) * 0.3];
+    for (let i = 0; i < n; i++) {
+      const [x0, y0] = at(i / n),
+        [x1, y1] = at((i + 1) / n),
+        d = Math.hypot(x1 - x0, y1 - y0),
+        g = new THREE.Group();
+      put(g, box(0, -0.012, d, 0.012), PLUM, 0, 0, 0, 0.02);
+      put(g, [[d * 0.12, 0], [d * 0.88, 0], [d * 0.5, -0.3]], BALLS[i % 6], 0.01, 0, 0, 0.02);
+      g.position.set(x0, y0, 0);
+      g.rotation.z = Math.atan2(y1 - y0, x1 - x0);
+      flags.add(g);
+    }
+    flags.position.set(px, 0, pz + PARTY.giraf[1] + 0.12);
+    flags.userData.live = true;
+    flags.visible = false;
+    root.add(flags);
+    S.glue(flags);
+  }
+  // paper streamers: a curled strip
+  const curl = new THREE.PlaneGeometry(0.055, 0.7, 1, 14);
+  {
+    const p = curl.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getY(i) * 13;
+      p.setXYZ(i, p.getX(i) + Math.sin(u) * 0.07, p.getY(i), Math.cos(u) * 0.07);
+    }
+    curl.computeVertexNormals();
+  }
+  const streamers = (x, z) => {
+    for (const d of [-1.6, 0, 1.6]) {
+      S.confetti(x + d, 3.1, z, BALLS, 5, curl, 0.4);
+      S.confetti(x + d, 3.1, z, BALLS, 9, undefined, 0.8);
+    }
+  };
+  const tall = guests[GUESTS.findIndex(([n]) => n === 'giraf')];
+  let gathered = null,
+    beat = 0,
+    tense = 0;
+  const gather = dt => {
+    const is = fair.at() === 'party';
+    if (is !== gathered) {
+      for (const [i, q] of guests.entries()) {
+        const near = !is && gathered && S.where() === 'regenboog' && Math.hypot(q.f.x - q.party[0], q.f.z - q.party[1]) < 1;
+        // (home again, one after the other. A save opened here, or the dark before the light: they simply stand there)
+        q.way = near ? 0.5 + i * 0.45 : null;
+        if (!near) [q.f.x, q.f.z] = is ? q.party : q.home;
+        q.f.face = is ? Math.sign(S.at([px, 0])[0] - q.f.x) || 1 : near ? q.f.face : q.face;
+        const [x, z] = S.at(is ? [px, pz] : [cx, cz + 3]);
+        q.far = Math.hypot(q.f.x - x, q.f.z - z);
+      }
+      gathered = is;
+    }
+    // (the tall ones hold them up; as the giraffe goes they fall apart)
+    const up = (is && !(held && wave < 1)) || (!is && flags.visible && tall.way > 0);
+    if (flags.visible && !up && !is && !fair.white()) for (const d of [-1.4, 0, 1.4]) S.confetti(...(([x, z]) => [x, 1.7, z])(S.at([px + d, pz - 1.6])), BALLS, 8, undefined, 0.6);
+    flags.visible = up;
+    tense += ((is && breath > 0 ? 1 : 0) - tense) * Math.min(1, dt * 7);
+    breath = Math.max(0, breath - dt);
+    beat += dt;
+    const on = Math.floor(beat / 0.46) !== Math.floor((beat - dt) / 0.46);
+    for (const q of guests) {
+      if (q.way !== null && (q.way -= dt) <= 0) {
+        q.way = 0;
+        if (leap(S, q, ...q.home, dt)) {
+          q.way = null;
+          q.f.face = q.face;
+        }
+      }
+      // (the cheer runs outwards from the parcel, and then they hop on the beat)
+      if (q.wait > 0 && (q.wait -= dt) <= 0) {
+        q.joy = q.cheer;
+        q.f.hopV = 2.6;
+      } else if (is && q.joy > 0.3 && on && !q.f.lift) q.f.hopV = 1.5;
+    }
+  };
   let held = false,
+    breath = 0,
     wave = -1,
     hush = 16;
   const show = (q, n) => {
@@ -589,6 +487,21 @@ export function square(S, fair) {
     cheer(secs = 3) {
       for (const q of guests) q.joy = secs + q.far * 0.05;
     },
+    /** something is about to come out of the paper: they lean in, and hold their breath */
+    breath(secs = 1.2) {
+      breath = secs;
+    },
+    /** it is out, at [x, z] in the world: streamers from above, and the nearest leap first */
+    hurray(x, z, secs = 2.4) {
+      breath = 0;
+      for (const q of guests) {
+        q.wait = 0.03 + Math.hypot(q.f.x - x, q.f.z - z) * 0.13;
+        q.cheer = secs;
+      }
+      streamers(x, z - 0.5);
+    },
+    /** and the teacups go round with them */
+    whirl: () => cups.party(),
     /** where eyes open in the dark: theirs, and of some more behind the counters */
     eyes: () => [
       ...guests.map(({ f }) => [f.x, f.y + f.H * 0.78, f.z]),
@@ -615,13 +528,6 @@ export function square(S, fair) {
       if (white) held = false;
       floorWhite.visible = white;
       floorGay.visible = !white;
-      // the merry-go-round
-      const was = push;
-      push = Math.max(0, push - dt * (white ? 0.42 : 0.35));
-      if (white && notes && Math.floor(was * 3) !== Math.floor(push * 3)) sfx.note([523, 440, 349][3 - notes--]);
-      turn += (white ? push * 2.6 : 0.55 + push) * dt;
-      wheel.rotation.y = wheelWhite.rotation.y = turn;
-      if (!white) horses.forEach((h, i) => (h.card.position.y = h.foot + 0.1 + Math.sin(turn * 2 + i * 2.5) * 0.1));
       // the stage door
       const open = fair.gate('stage') && !fair.parts.doorWaits;
       swing += ((open ? 1 : 0) - swing) * Math.min(1, dt * 3);
@@ -633,6 +539,7 @@ export function square(S, fair) {
         if (wave > 2.6) held = false;
       }
       acts.step(dt);
+      gather(dt);
       // (as long as it is white it is still here: no music on the square, hardly any behind the fronts. It comes back with the colour)
       const soft = here && white && fair.past('square') ? (girl.x > S.at([F.x, 0])[0] ? 0.4 : 0) : 1;
       if (window.musicSoft !== soft) window.musicSoft = soft;
@@ -653,7 +560,7 @@ export function square(S, fair) {
           }
           if (q.wob > 0) q.peek *= Math.exp(-dt * 6);
         } else q.peek *= Math.exp(-dt * 3);
-        q.f.pose.rotation.y += q.peek;
+        q.f.pose.rotation.y += q.peek + q.spin;
         q.joy = Math.max(0, q.joy - dt);
         if (held && wave >= 0 && e >= 1 && !q.joy) q.joy = 2.5;
         const does = e >= 1 ? q.act.step(dt) : null;
@@ -661,8 +568,10 @@ export function square(S, fair) {
         show(q, e < 0.5 ? 0 : does !== null ? does + 1 : q.joy > 0 && !q.act.me.rest ? q.glad[Math.floor(q.joy / 0.34) % 2] : q.act.me.rest + 1);
         if (does !== null) continue;
         q.wob = Math.max(0, q.wob - dt * 0.8);
-        q.f.lean = Math.sin(q.wob * 20) * 0.26 * q.wob;
+        // (leaning in to see, everybody towards the parcels)
+        q.f.lean = Math.sin(q.wob * 20) * 0.26 * q.wob + (gathered ? (q.f.face > 0 ? -1 : 1) * 0.11 * tense : 0);
       }
+      cups.step(dt);
       // now and then one of them cannot hold it
       if (here && white && !S.playing() && girl.z < S.at([0, LINES.wall.z - 1])[1] && girl.x < S.at([F.x, 0])[0]) {
         hush -= dt;
@@ -674,11 +583,11 @@ export function square(S, fair) {
     },
     toys: {
       ...play.toys,
-      molen: { state: () => ({ rides, push: +push.toFixed(2), on: S.playing()?.name === 'kermismolen' }), ride },
+      kopjes: cups.toy,
       plein: {
-        state: () => ({ turn: +turn.toFixed(2), white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), acts: guests.map(q => q.act.state()), door: +swing.toFixed(2) })
+        state: () => ({ white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), acts: guests.map(q => q.act.state()), door: +swing.toFixed(2) })
       }
     },
-    spots: { ...play.spots, kermismolen: [cx, 1.4, cz + 1.7], toneeldeur: [dx, 1, dz] }
+    spots: { ...play.spots, theekopjes: [cx, 0.9, cz + 1.7], toneeldeur: [dx, 1, dz] }
   };
 }
