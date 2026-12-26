@@ -39,7 +39,7 @@ Bubble = what is in the thought bubble.
    cannon bang. No film: she walks back herself, and the picture on the jetty is wide enough to show him all the way.
    A tap on him or anywhere on his ship: she first walks till she stands below him. Then he feels in his coat, takes out the rolled map and unrolls it, and only then the map in his hands grows into the whole picture. Every time, no bubbles. On it a red cross between the parasol and the sandcastle.
 6. **Dig for the treasure.** A ring of shells lies between the red parasol's camp and the sandcastle. Without the spade a tap on
-   them only makes her think of it: fetching it is her own doing. With it, one tap, one hole. The chest holds the snorkel.
+   them only makes her think of it: fetching it is her own doing. With it, one tap, one hole. The chest holds the snorkel: the fanfare as she holds it up.
 7. **The dive** in the ring of bubbles, out in the quiet east of the bay. A large oyster sleeps on the bottom, a crab napping on its lid. A tap: it
    opens like a mouth, the crab slides off, and there lies the oar. A tap on that and it is hers. The oar flies to the boat by itself. *Bubble, she: the star on the waves.* The camera
    stays with her for it and does not go out to the star.

@@ -222,7 +222,8 @@ export const TAILFIN = {
 /** The moment a tool becomes hers. Made while the set is built (a card cannot be made later): gift(S, name, spec) gives
  *  back give(from, done). `from`: [x, y, z] in the world, where it comes up from. It flies up and over to her, she holds
  *  it over her head, stars; `done` when it is over. She is busy meanwhile (a toy of its own). */
-export function gift(S, name, spec) {
+// (`fanfare`: a thing the story turns on gets the game's fanfare as she holds it up, the others their soft chime)
+export function gift(S, name, spec, fanfare = false) {
   const { girl, sfx } = S,
     f = S.figure(name, spec);
   f.g.visible = false;
@@ -247,14 +248,15 @@ export function gift(S, name, spec) {
         girl.poseName = k > 0.7 ? 'up' : null;
         if (!rang && k >= 1) {
           rang = true;
-          sfx.chime();
+          if (fanfare) sfx.song('fanfare', 'trumpet');
+          else sfx.chime();
           S.confetti(top.x, top.y + 0.5, top.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 22, S.starGeo, 2.8);
         }
         if (landing && t > 2.05) {
           const u = Math.min(1, (t - 2.05) / 0.65);
           f.x += (landing[0] - f.x) * u;
           f.z += (landing[1] - f.z) * u;
-          f.floatY = f.y = f.y * (1 - u*u);
+          f.floatY = f.y = f.y * (1 - u * u);
         }
         if (t > 2.7) {
           f.g.visible = false;

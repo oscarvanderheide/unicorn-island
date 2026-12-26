@@ -405,7 +405,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     primedFor = null,
     box = null;
   const holes = [],
-    present = gift(S, 'duikbril-schat', SNORKEL),
+    present = gift(S, 'duikbril-schat', SNORKEL, true),
     [ox, oz] = S.at([0, 0]);
   // The treasure's mark: a wind-scoured patch in a closed ring of scallops. They lie there before she digs and while she digs,
   // each on the sand as it is there; what a hole, a heap or the chest covers is gone (ringStep).
