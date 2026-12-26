@@ -590,7 +590,7 @@ export function baker(S, x, z, side = 1) {
 }
 
 /** the gardener, asleep in his wheelbarrow, and nothing gets him awake but water: a full `can` (the farm's watering can,
- *  farm.js) or the sprinkler. A tap goes a step further each time, and he sleeps through it all: he turns over, his bottom
+ *  farm.js). A tap goes a step further each time, and he sleeps through it all: he turns over, his bottom
  *  up; he slides right down into the barrow, his hat for a lid; he turns once more and it stands on its nose with him in it, and
  *  comes down over him like a blanket; it gets up on his two boots, walks a little way, stands there and snores, walks back, and
  *  drops him in again. Left alone he goes on to the end of what he was at by himself */
