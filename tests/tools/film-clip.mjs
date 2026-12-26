@@ -1,0 +1,159 @@
+// A film of the fair as the children see it: at normal speed, from the beat before to the beat after, as a clip and a sheet of stills
+// (one a second). Judge the pacing of a film with this, never in a test at three times the speed.
+//   ONLY=meet SPEED=1 node cdp.mjs tests/tools/film-clip.mjs      -> tests/tmp/film-meet.webm; then, on the Mac:
+//   sh tests/tools/film-sheet.sh meet                              -> tmp-shots/film-meet.mp4 and tmp-shots/film-meet.png
+// ONLY: land, meet, leaves, bell, squeeze, ask, give, hug (several with commas; each begins at a point of the story book)
+const [OX, OZ] = [155.05, 53.53];
+export default async function (t) {
+  const fs = await import('node:fs');
+  fs.mkdirSync('tests/tmp', { recursive: true });
+  const js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
+    rest = ms => new Promise(r => setTimeout(r, ms)),
+    until = async (f, secs) => {
+      for (let i = 0; i < secs * 10; i++) {
+        if (await f()) return true;
+        await rest(100);
+      }
+      console.log('FAIL waited in vain', String(f));
+      return false;
+    },
+    ready = async () => {
+      await until(() => t.ev('!!window.__p'), 30);
+      await rest(2500);
+      await t.ev(`(() => { const e = document.getElementById('devfast'); if (e) (e.parentElement === document.body ? e : e.parentElement).style.display = 'none'; })()`);
+    },
+    story = async name => {
+      const ok = await t.ev(`__p.story(${JSON.stringify(name)})`);
+      if (ok !== true) console.log('FAIL no story point', name, ok);
+      await rest(1500);
+      await ready();
+    },
+    put = (x, z) => t.ev(`__p.placeAt(${OX + x}, ${OZ + z})`),
+    tap = async (x, y, z) => {
+      const s = await js(`__p.screenOf(${OX + x}, ${y}, ${OZ + z})`);
+      await t.click(s[0], s[1]);
+    },
+    playing = async () => (await js('__p.info()')).playing,
+    free = (secs = 60) => until(async () => !(await playing()), secs),
+    toy = n => js(`__p.toy('${n}')`),
+    start = () =>
+      t.ev(`(() => {
+        const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0],
+          r = (window.__rec = new MediaRecorder(c.captureStream(25), { mimeType: 'video/webm;codecs=vp8', videoBitsPerSecond: 1100000 }));
+        window.__bits = [];
+        r.ondataavailable = e => __bits.push(e.data);
+        r.start(500);
+        return c.width + ' x ' + c.height;
+      })()`),
+    save = async name => {
+      const b64 = await t.ev(`new Promise(done => {
+        __rec.onstop = () => { const f = new FileReader(); f.onload = () => done(f.result.split(',')[1]); f.readAsDataURL(new Blob(__bits)); };
+        __rec.stop();
+      })`);
+      fs.writeFileSync(`tests/tmp/film-${name}.webm`, Buffer.from(b64, 'base64'));
+      console.log(`ok   film-${name}.webm`, Math.round((b64.length * 0.75) / 1024), 'KB');
+    },
+    // (from here to when the film is over, and what comes right after it)
+    whole = async (name, on, after = 2) => {
+      const a = Date.now();
+      await until(on, 20);
+      const b = Date.now();
+      await free();
+      console.log(`     ${name}: begins at ${((b - a) / 1000).toFixed(1)} s, lasts ${((Date.now() - b) / 1000).toFixed(1)} s`);
+      await rest(after * 1000);
+      await save(name);
+    };
+  const FILMS = {
+    async land() {
+      await story('The beach: the boat, the seven rings and the star');
+      const boat = () => toy('boot');
+      await t.ev(`__p.placeAt(...__p.toy('boot').stands[0])`);
+      await rest(1500);
+      await t.ev(`__p.tap('boot')`);
+      await until(async () => (await boat()).mode === 'sail', 20);
+      await until(async () => (await toy('voyage')).ringsUp.every(u => u === 1), 20);
+      const rings = (await toy('voyage')).ringsAt;
+      await t.ev(`__p.toyDo('voyage', 'pass', 6)`);
+      await t.ev(`__p.toyDo('boot', 'goTo', ${rings[6].join(',')})`);
+      await until(async () => (await boat()).film, 20);
+      await rest(12000);
+      await start();
+      await until(async () => (await toy('voyage')).blasts, 60);
+      await whole('land', async () => (await toy('kermis')).alone && (await playing()));
+    },
+    async meet() {
+      await story('The fair: alone in the jungle');
+      await free();
+      await put(-17.6, 37.6);
+      await rest(1500);
+      await start();
+      await tap(-14.2, 0, 35.5);
+      await whole('meet', async () => (await toy('kermispapegaai')).meet >= 0, 3);
+    },
+    async leaves() {
+      await story('The fair: alone in the jungle');
+      await free();
+      await put(-7.4, 35.4);
+      await rest(2500);
+      await start();
+      await tap(...(await toy('reuzenbladeren')).at.map((v, i) => v - [OX, 0, OZ][i]));
+      await whole('leaves', async () => (await toy('reuzenbladeren')).film >= 0, 3);
+    },
+    async bell() {
+      await story('The fair: alone in the jungle');
+      await free();
+      await put(-4.2, 29.8);
+      await rest(3000);
+      await start();
+      await tap(-5.88, 1.9, 28.9);
+      await whole('bell', async () => (await toy('kermisdeuren')).film >= 0, 1);
+    },
+    async squeeze() {
+      await story('The fair: alone in the jungle');
+      await free();
+      await put(-4.2, 29.8);
+      await rest(2500);
+      await tap(-5.88, 1.9, 28.9);
+      await until(async () => (await toy('kermisdeuren')).tiny, 30);
+      await free();
+      await rest(500);
+      await start();
+      await tap(-1.9, 0.45, 27);
+      await whole('squeeze', async () => (await toy('kermisdeuren')).through >= 0, 3);
+    },
+    async ask() {
+      await story('The fair: through the tiny door, all white');
+      await until(async () => (await toy('fee')).shy >= 7, 20);
+      await start();
+      await until(async () => (await toy('fee')).shy >= 9.4, 20);
+      await rest(5000);
+      await tap(-4.8, 0, 20.6);
+      await whole('ask', async () => (await toy('fee')).film === 'vraagt');
+    },
+    async give() {
+      await story('The fair: the roll is small, to the fairy');
+      await start();
+      await tap(9.1, 0.5, 16.9);
+      await until(async () => (await toy('fee')).film === 'krijgt', 12);
+      await until(async () => !(await toy('fee')).film, 90);
+      await rest(1500);
+      await save('give');
+    },
+    async hug() {
+      await story('The fair: surprise, two parcels');
+      await rest(500);
+      await start();
+      await rest(1000);
+      await tap(-4.1, 0.8, 20.1);
+      await until(async () => (await toy('fee')).torn[0] > 2, 12);
+      await rest(1500);
+      await tap(-2.1, 0.6, 20.1);
+      await whole('hug', async () => (await toy('fee')).film === 'samen', 3);
+    }
+  };
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+  await ready();
+  console.log('speed', await t.ev('window.__spd || 1'));
+  for (const n of (process.env.ONLY || Object.keys(FILMS).join()).split(',')) await FILMS[n]();
+}

@@ -963,35 +963,34 @@ export function jungle(S, fair) {
         at = s => was < s && meet >= s,
         way = parrot.x < girl.x ? -1 : 1;
       meet += dt;
-      if (at(0.35)) sfx.giggle();
-      if (at(0.8)) {
+      if (at(0.6)) sfx.giggle();
+      if (at(1.2)) {
         girl.view = 'side';
         girl.face = -1;
         girl.hopV = 2.6;
       }
-      if (at(1.7)) girl.face = 1;
-      if (at(2.5)) girl.face = -1;
-      if (at(3.3)) {
+      if (at(2.5)) girl.face = 1;
+      if (at(3.8)) girl.face = -1;
+      // (nobody. Only then he comes)
+      if (at(5.0)) {
         hid = false;
         from = [PERCH[0][0] + 4.6, PERCH[0][1] - 0.6, 4.7];
         t = 0;
-        long = 1.2;
+        long = 1.5;
         sfx.flutter();
       }
-      if (at(3.9)) girl.face = way;
-      if (at(4.7)) mood = 1;
-      if (at(5.6)) {
+      if (at(5.9)) girl.face = way;
+      if (at(7.3)) mood = 1;
+      if (at(8.3)) {
         mood = 2;
         parrot.hopV = 2.2;
         sfx.giggle();
         // (now she sees whose it is)
         for (const q of notes) q.t = -0.18 * q.i;
       }
-      if (at(6.8)) {
-        mood = 1;
-        girl.hopV = 1.8;
-      }
-      if (at(7.7)) {
+      if (at(9.7)) mood = 1;
+      if (at(10.2)) girl.hopV = 1.8;
+      if (at(11.4)) {
         meet = -1;
         mood = 0;
         still = 0;
@@ -1033,25 +1032,24 @@ export function jungle(S, fair) {
       girl.view = 'back';
       girl.x += (x - girl.x) * Math.min(1, dt * 6);
       if (film < 1) girl.z += (z - girl.z) * Math.min(1, dt * 6);
-      girl.poseName = film > 0.4 && film < 4.6 ? 'up' : null;
+      girl.poseName = film > 0.4 && film < 5 ? 'up' : null;
       if (at(0.5)) sfx.rustle();
       if (at(1.1)) sfx.rustle();
-      shake = film > 0.5 && film < 2 ? 1 : Math.max(0, shake - dt * 2);
+      shake = film > 0.5 && film < 2.2 ? 1 : Math.max(0, shake - dt * 2);
       opening.shot = film > 0.9 ? WONDER : undefined;
-      if (at(2.0)) {
+      if (at(2.2)) {
         S.gear.fair.leaves = true;
         S.save();
         sfx.rustle(1.4);
         sfx.whoosh();
       }
-      apart = Math.max(0, Math.min(1, (film - 2) / 3.6));
-      if (at(3.9)) sfx.tune('C4 G4 C5 E5 G5:3', 'harp', 0.3, 0.8);
-      if (at(5.6)) girl.hopV = 1.4;
-      // (slowly nearer, looking up)
-      girl.walking = film > 6.6 && film < 8.4;
+      apart = Math.max(0, Math.min(1, (film - 2.2) / 4.2));
+      if (at(4.6)) sfx.tune('C4 G4 C5 E5 G5:3', 'harp', 0.3, 0.8);
+      // (they are apart. She only stands there and looks; then slowly nearer; and only then the parrot flies on)
+      girl.walking = film > 8.6 && film < 10.4;
       if (girl.walking) girl.z += (S.at([0, 31.0])[1] - z) * (dt / 1.8);
-      if (at(7.0)) fly(3);
-      if (at(10.2)) {
+      if (at(11.2)) fly(3);
+      if (at(13.2)) {
         film = -1;
         S.stopPlay();
       }
@@ -1166,12 +1164,13 @@ export function jungle(S, fair) {
       step(dt) {
         const was = at;
         at += dt;
-        girl.poseName = at < 3.6 ? 'sit' : null;
-        const f = at < 1.2 ? -1 : at < 2.4 ? 1 : at < 4.4 ? -1 : 1;
+        girl.poseName = at < 4.6 ? 'sit' : null;
+        // (first she only sits there: that was a bump. Then a good look each way, once sitting and once on her feet)
+        const f = at < 1.4 ? 1 : at < 2.9 ? -1 : at < 5.2 ? 1 : at < 6.6 ? -1 : 1;
         if (girl.face !== f) girl.face = f;
         girl.view = 'side';
-        if (was < 5 && at >= 5) missing.show(3.2, girl, null, 1, Math.max(0, SISTERS.indexOf(girl.kid)));
-        if (at > 8.4) {
+        if (was < 7.4 && at >= 7.4) missing.show(4.2, girl, null, 1, Math.max(0, SISTERS.indexOf(girl.kid)));
+        if (at > 12.4) {
           S.stopPlay();
           still = 0;
         }
