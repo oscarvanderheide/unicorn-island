@@ -186,9 +186,12 @@ export function garden(S, fair) {
   /* ---------------- the ribbon: from the fairy over the bridge, round the maypole, past the pond, to the bow of the last parcel ---------------- */
   const line = new THREE.CatmullRomCurve3(
       [
-        [-6.6, 20.4],
-        [-9.4, 18.4],
-        [-11.6, 17.1],
+        [-5.2, 20.1],
+        [-7.2, 18.9],
+        // (through the arch of the garden's gate, fair.js ARCH)
+        [-8.8, 18.0],
+        [-9.9, 16.8],
+        [-11.6, 16.8],
         [-13.5, 17.0],
         [-15.6, 17.2],
         [-18.0, 18.6],

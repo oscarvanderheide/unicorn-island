@@ -14,12 +14,12 @@ import { SPOTS } from './fair.js';
 
 /** who stands where: [name, drawing, [x, z], what it does when it is glad (two drawings), looks to] */
 export const GUESTS = [
-  ['kangoeroe', FOLK.kangoeroe, [-9.0, 14.0], [5, 0], 1],
-  ['giraf', FOLK.giraf, [-7.4, 10.5], [18, 0], 1],
-  ['nijlpaard', FOLK.nijlpaard, [-9.8, 22.2], [6, 0], 1],
-  ['olifant', FOLK.olifant, [1.3, 11.0], [5, 0], -1],
-  ['stelten', FOLK.stelten, [3.5, 13.8], [8, 0], -1],
-  ['zebra', FOLK.zebra, [-0.1, 22.9], [11, 0], -1]
+  ['kangoeroe', FOLK.kangoeroe, [-7.2, 22.3], [5, 0], 1],
+  ['giraf', FOLK.giraf, [1.7, 14.3], [18, 0], -1],
+  ['nijlpaard', FOLK.nijlpaard, [-2.6, 16.3], [6, 0], -1],
+  ['olifant', FOLK.olifant, [-5.5, 15.4], [5, 0], -1],
+  ['stelten', FOLK.stelten, [-0.6, 17.2], [8, 0], -1],
+  ['zebra', FOLK.zebra, [0.1, 21.9], [11, 0], -1]
 ];
 
 /** the unwrapping: where each of them stands then, from the middle between the two parcels: close together in a half circle behind

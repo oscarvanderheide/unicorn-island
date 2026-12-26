@@ -62,10 +62,8 @@ export default {
     const ground = (pts, h, col) => root.add(slab(pts, h, h, paper(col), whiteEdge));
     // the jungle's floor and its one path, from the landing in two bends to the doors
     ground(blob(-3, 34.9, 16.6, 6.4, 811, 72, 0.03), 0.01, '#5f8f5a');
-    // the square's paving, in rings round the merry-go-round
+    // under the street (its paving: fair-street.js)
     ground(rect(LINES.fronts.west + 0.1, LINES.fronts.north, LINES.fronts.x, LINES.wall.z - 0.5), 0.01, '#e6e1d6');
-    ground(blob(SPOTS.carousel[0], SPOTS.carousel[1], 7.4, 6.6, 812, 64, 0.01), 0.016, '#efebe2');
-    ground(blob(SPOTS.carousel[0], SPOTS.carousel[1], 5.4, 4.8, 813, 64, 0.01), 0.022, '#e6e1d6');
     // the workshop's boards
     for (let i = 0; i < 17; i++)
       ground(rect(LINES.fronts.x + 0.4, 4.2 + i * 1.28, 23.6, 5.42 + i * 1.28), 0.012, i % 2 ? '#cfa878' : '#c79e6c');
@@ -306,27 +304,29 @@ export default {
           range: 3
         },
         {
+          // low, and looking up a little: the roofs and the tower at the end in the picture
           name: 'plein',
-          zone: [LINES.canal.x + 0.4, 3, LINES.fronts.x, 27.5],
+          zone: [-9.2, 3, 3.2, 27.5],
+          pad: 0.1,
           ax: SPOTS.carousel[0],
-          az: 15.6,
-          fx: 0.3,
-          fz: 0.45,
-          lag: 0.6,
-          span: 13.5,
+          az: 16.5,
+          fx: 0.45,
+          fz: 0.55,
+          lag: 0.7,
+          span: 17,
           tall: 9,
-          rise: 0.32,
-          riseTall: 0.36,
-          ly: 1.7,
+          rise: 0.25,
+          riseTall: 0.32,
+          ly: 2.9,
           fy: 1,
-          near: -1.15,
-          side: SIDE,
-          dof: 0.5,
-          range: 4.5
+          near: -1,
+          side: 2.5,
+          dof: 0.4,
+          range: 5
         },
         {
           name: 'werkplaats',
-          zone: [LINES.fronts.x, -2, 26, 27.5],
+          zone: [3.2, -2, 26, 27.5],
           pad: 0,
           ax: SPOTS.sheet[0],
           az: SPOTS.sheet[1],
@@ -381,7 +381,8 @@ export default {
         },
         {
           name: 'tuin',
-          zone: [-32.4, -2, LINES.canal.x + 0.4, 27.5],
+          zone: [-32.4, -2, -9.2, 27.5],
+          pad: 0.1,
           ax: SPOTS.maypole[0],
           az: 15.4,
           fx: 0.4,

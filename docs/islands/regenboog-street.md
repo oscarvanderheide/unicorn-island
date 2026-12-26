@@ -1,7 +1,9 @@
 # The fair's square: a street
 
-How the square of the fair (`regenboog-fair-plan.md`) is laid out. Where the two differ, this page holds. Set's measure: x east, z south. Drafts: the pictures and
-code in `regenboog-street/` (`draft-scenes.js`: `S2`, `LEFT`, `RIGHT`, `front`, `lanterns`, `gate`, `S2guests`, `S2party`, `bigBath`; shapes to copy, not a module to load).
+How the square of the fair (`regenboog-fair-plan.md`) is laid out. Where the two differ, this page holds. Set's measure: x east, z south. Built in
+`game/fair-street.js` (houses, gates, paving, tower, lights), `game/fair-play.js` and `game/gumball.js` (crank, ball bath). The pictures and code in
+`regenboog-street/` are the drafts it was built after, not a module to load. Tests: `ONLY=white|gay|play node cdp.mjs tests/t-fair-square.mjs`, and
+`tests/t-fair-walk.mjs` for the gates and walls.
 
 ## The idea
 
@@ -27,12 +29,13 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 | (-7.5, 7.9) 0.55, 3, mansard | (1.5, 7.9) -0.55, 3, gable |
 
 - **Gates.** Each is a house with an arch she walks through, and an alley behind it: west to the bridge (x -13.5, z 17), east to the stage door (7, 17). Garden gate: blue bars
-  under a wreath of flowers. Workshop gate: a curtain in paint colours. They open when bridge and stage door open. Alley walls: north (z 15.7) 2.6 high, **south (z 18.5)
+  under a wreath of flowers. Workshop gate: a curtain, blank on the street's side and in paint colours behind; as it parts, light and splashes of paint show on the alley's wall. They open when bridge and stage door open. Alley walls: north (z 15.7) 2.6 high, **south (z 18.5)
   at most 0.55**, or it hides her.
 - **Teacups** (-3, 10.6): `SPOTS.carousel` moves there. Free all round to 3.3; the nearest house front is 4.7 away.
 - **Gumball tower** (-3, 5.6), about 6.8 high, red foot, glass ball. Not higher: the ball must be in the picture. It takes over the play of the small machine by the east gate,
   which goes. Its crank is tapped from the open middle; the gumball comes rolling round the cups to her, so she need not go behind the pot, where it hides her.
-- **Parcels** (-3.1, 20.1), `SPOTS.parcels`; the fairy's sheet with the giggling lump at the same spot. **Fairy** east of it, (-1.2, 20.4), `SPOTS.fairy`.
+- **Parcels** (-3.1, 20.1), `SPOTS.parcels`; the fairy's sheet with the giggling lump at the same spot. The fairy walks round it; from the ribbon on she
+  stands at (-5.3, 18.9), `SPOTS.fairy`, beside its beginning: the ribbon runs from there through the garden gate's arch.
 - **Lanterns** (-7.3, 19.9), (1.3, 19.9), (-7.5, 14.9), (1.5, 14.9): one thin post each, a warm patch on the paving under it.
 - **Overhead:** four strings of lights and flags from house to house at z 23.4, 19.4, 15.4 and 12.6, 5.6 to 6 high; a line at z 15.5 with a basket of popcorn that rides from
   the cart to the giraffe.
@@ -41,16 +44,16 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 | Before the party | Where | Busy with |
 | --- | --- | --- |
 | popcorn cart | (-7.75, 13.9), against its shop | pops |
-| elephant | (-5.5, 15.2), looks west | eats from the bucket |
-| giraffe | (1.9, 13.9), against its shop | eats out of the basket on the line |
+| elephant | (-5.5, 15.4), looks west | eats from the bucket |
+| giraffe | (1.7, 14.3), against its shop | eats out of the basket on the line |
 | hippo | (-2.6, 16.3) | dances before the cups |
-| woman on stilts | (0.9, 17.9) | |
-| kangaroo and joey | (-5.9, 21.9) | look at the elephant |
-| zebra | in a cup | |
+| woman on stilts | (-0.6, 17.2) | |
+| kangaroo and joey | (-7.2, 22.3) | look at the elephant |
+| zebra | (0.1, 21.9) | |
 | shopkeepers | behind the counters | serve |
 
-**At the unwrapping** everybody stands in a half circle behind the parcels, open to the camera, all of them happy: elephant (-6.0, 19.2), kangaroo (-5.1, 18.0), giraffe
-(-4.0, 17.0), stilts (-1.9, 17.0), hippo (-0.75, 17.9), zebra (0.3, 19.2). Tall ones at the back. Girls at (-4.1, 20.8) and (-2.0, 20.8), unicorn between them. Confetti, streamers, shopkeepers
+**At the unwrapping** everybody stands close together in a half circle behind the parcels, open to the camera, all of them happy, the tall ones at the back with
+a string of flags between them (`PARTY` in `fair-guests.js`). The girl on the left, the fairy on the right. Confetti, streamers, shopkeepers
 leaning out. A welcome, not a birthday: no candles, no numbers.
 
 **White:** the same street as blank card: windows dark blue-grey, no lights, no wares, everybody frozen in the middle of what they do. Odd and
@@ -66,7 +69,7 @@ the ribbon, west of the maypole, between station and jetty. White until the part
 `plein` (set's measure): `ax -3, az 16.5, fx 0.45, fz 0.55, lag 0.7, span 17, rise 0.25, ly 2.9, near -1, side 2.5, dof 0.4, range 5`. Lower and looking up a little more than
 before, so that roofs and the tower are in the picture.
 
-Zones: `plein` x -9.6..3.6, `tuin` starts west of it, `werkplaats` east of it. So the picture changes in the gate, and in the alleys the front houses are not before her.
+Zones: `plein` x -9.2..3.2, `tuin` starts west of it, `werkplaats` east of it. So the picture changes in the gate, and in the alleys the front houses are not before her.
 
 ## Checked in the draft, at 750 × 313
 
@@ -75,11 +78,15 @@ Zones: `plein` x -9.6..3.6, `tuin` starts west of it, `werkplaats` east of it. S
 - From the middle (-3, 20.6) both gates, the cups, the crank, every guest and the shops are in the picture and clear of the buttons, except the front shop on the east
   side: the unicorn button covers its keeper. It is free again from the doors, and when she walks to it.
 - The rails run along z 27 (over the wall) and z -0.6: all houses stand between z 7 and 25.5, so nothing touches them.
-- Not checked: walking itself, the ride's view of the roofs, a real phone.
+- In the game: both gates walked there and back, no way through houses and walls. Coming back from the garden she is out of sight behind the front house for
+  about a second.
+- Not checked: the ride's view of the roofs, a real phone.
 
-## To make in building it
+## To make
 
-- The drafts' house sides are bare. From the doors and from the garden they are seen: give them windows, and let the wall close the gaps between houses.
-- The backs of the west houses are the garden's view east: a row of coloured backs with a few lit windows. From the workshop the backs of the east houses stay bare card with
+- The popcorn cart and its basket on the line, the shopkeepers, the zebra in a cup: not there yet.
+
+- (Made.) The drafts' house sides are bare. From the doors and from the garden they are seen: give them windows, and let the wall close the gaps between houses.
+- (Made.) The backs of the west houses are the garden's view east: a row of coloured backs with a few lit windows. From the workshop the backs of the east houses stay bare card with
   struts.
 - What she can touch: every shop and guest answers in its own way; a tap on a shop makes the keeper do something with their wares.

@@ -1,5 +1,5 @@
 // The fair's square, step by step, in pictures: the fairy at work, her asking, the giving, black, the surprise, the parcels.
-//   ONLY=ask|give|party node cdp.mjs tests/t-fair-square.mjs
+//   ONLY=ask|give|party|white|gay|play|cups|shy|guests node cdp.mjs tests/t-fair-square.mjs
 export default async function (t) {
   const fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
@@ -102,14 +102,14 @@ export default async function (t) {
     if (only) await story('The fair: surprise, two parcels');
     await t.sleep(600);
     await shot('5-party');
-    await tap(-4.2, 0.8, 19.4);
+    await tap(-4.1, 0.8, 20.1);
     await t.sleep(500);
     await shot('6-torn');
     await t.sleep(process.env.OUT ? +process.env.OUT : 450);
     await shot('6a-hurray');
     await t.sleep(1700);
     await shot('6b-out');
-    await tap(-2.2, 0.6, 19.4);
+    await tap(-2.1, 0.6, 20.1);
     await t.sleep(1500);
     await shot('7-torn-more');
     await film('samen', [1.4, 2.6, 6.5]);
@@ -118,23 +118,43 @@ export default async function (t) {
     await shot('8-ribbon');
     console.log('step', await step(), JSON.stringify(await fee()));
   }
+  // the tower's crank from the middle of the street, a gumball chewed; the ball bath in the garden
   if (only === 'play') {
     await story('The fair: together again, along the ribbon');
     await t.sleep(1500);
-    await t.ev(`__p.placeAt(${o[0] + 0.2}, ${o[1] + 21.2})`);
-    await t.sleep(1800);
-    await shot('p0-corner');
-    await tap(3.1, 0.15, 22);
-    for (let i = 1; i < 5; i++) {
-      await t.sleep(i === 1 ? 700 : 900);
-      await shot('p' + i + '-bath');
+    const toy = () => js(`__p.toy('ballenbak')`);
+    await t.ev(`__p.placeAt(${o[0] - 0.8}, ${o[1] + 19.5})`);
+    await t.sleep(2200);
+    await tap(-3, 1.76, 6);
+    for (let i = 0; i < 5; i++) {
+      await t.sleep(420);
+      await shot('p0-gum' + i);
     }
-    await until(async () => !(await js('__p.info()')).playing, 12);
-    console.log(JSON.stringify(await js(`__p.toy('ballenbak')`)));
-    await tap(1.6, 1, 19.9);
-    await t.sleep(4000);
-    await shot('p5-machine');
-    console.log(JSON.stringify(await js(`__p.toy('ballenbak')`)));
+    await until(async () => (await toy()).gums.gums[0] && !(await toy()).gums.gums[0][2], 8);
+    await t.sleep(900);
+    console.log('gumball', JSON.stringify((await toy()).gums.gums.map(q => [q[0] - o[0], q[1] - o[1]])), JSON.stringify((await js('__p.info()')).girl));
+    await shot('p1-comes');
+    await t.ev(`__p.placeAt(${o[0] - 22}, ${o[1] + 23.3})`);
+    await t.sleep(2200);
+    await shot('p2-bath');
+    await tap(-24.3, 0.2, 21.4);
+    for (let i = 0; i < 4; i++) {
+      await t.sleep(i ? 700 : 1300);
+      await shot('p3-jump' + i);
+    }
+    console.log(JSON.stringify(await toy()));
+  }
+  // the street: seen from everywhere she comes, white and in colour, and walked through both gates by finger
+  if (only === 'white' || only === 'gay') {
+    await story(only === 'white' ? 'The fair: through the tiny door, all white' : 'The fair: together again, along the ribbon');
+    await t.sleep(1200);
+    const W = only === 'white' ? 'v-' : 'w-';
+    await shot(W + '0');
+    for (const [n, x, z] of only === 'white' ? [['middle', -3, 22.6], ['north', -6.6, 14.3]] : [['middle', -3, 20.6], ['west', -7.4, 18.6], ['north', -0.4, 15.2], ['alleyw', -11.3, 17], ['alleye', 5.2, 17], ['garden', -17, 17]]) {
+      await t.ev(`__p.placeAt(${o[0] + x}, ${o[1] + z})`);
+      await t.sleep(2200);
+      await shot(W + n);
+    }
   }
   // the teacups: white, and then a ride. Taps on her own cup and on her sister's; all of them flat out; and out at the front
   if (only === 'cups') {
@@ -142,16 +162,16 @@ export default async function (t) {
       say = async n => console.log(n, JSON.stringify(await cups()));
     if (!process.env.GAY) {
       await story('The fair: through the tiny door, all white');
-      await t.ev(`__p.placeAt(${o[0] - 5.5}, ${o[1] + 19.5})`);
+      await t.ev(`__p.placeAt(${o[0] - 5.5}, ${o[1] + 17.5})`);
       await t.sleep(1500);
       await shot('c0-white');
-      await tap(-3, 1.4, 14.5);
+      await tap(-3, 1.4, 10.6);
       await t.sleep(700);
       await shot('c0-white-tapped');
     }
     await story('The fair: together again, along the ribbon');
     await t.sleep(1200);
-    await t.ev(`__p.placeAt(${o[0] - 4.5}, ${o[1] + 19.4})`);
+    await t.ev(`__p.placeAt(${o[0] - 4.5}, ${o[1] + 17})`);
     await t.sleep(1800);
     await shot('c1-colour');
     const touch = async i => {

@@ -1,0 +1,1016 @@
+// The street of the fair (docs/islands/regenboog-street.md): ten tall, leaning houses, five down each side and turned a little
+// towards her, two gates between them, the paving, lanterns and strings of lights, and the gumball tower at the far end.
+//   houses   a shop below, floors above that grow a little wider, no two roofs alike. What a shop sells is on the round sign over
+//            its awning; its mat and its wares lie out on the street
+//   gates    west to the bridge: blue bars under a wreath; east to the workshop: a curtain that is blank on this side and painted on
+//            the other. Behind each a short alley. They read fair.gate() every frame
+//   white    the same street as blank card: dark windows, no wares, no lights, and struts with tape behind it
+// One half is the mirror of the other, about the middle of the street (x = -3).
+import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
+import { ARCH, LINES, SPOTS } from './fair.js';
+
+const TAU = Math.PI * 2,
+  ROSE = '#e8798f',
+  CREAM = '#fff4e2',
+  GOLD = '#f0c04e',
+  MINT = '#7fcabb',
+  SKY = '#86bfe2',
+  LILAC = '#b79be3',
+  ORANGE = '#ee9a5c',
+  LEAF = '#9ccb7c',
+  PLUM = '#4a3550',
+  RED = '#d9546a',
+  // blank card, a little on the blue side: the light here is yellow
+  BLANK = '#f4f5fb',
+  DARK = '#8f97b0',
+  WOOD = '#cbb38f',
+  TAPE = '#8fc4d8',
+  BALLS = [ROSE, SKY, GOLD, MINT, LILAC, ORANGE];
+const box = (x0, y0, x1, y1) => [
+    [x0, y0],
+    [x1, y0],
+    [x1, y1],
+    [x0, y1]
+  ],
+  mirror = x => -6 - x,
+  lit = (c, e, k) => paper(c, { extra: { emissive: e, emissiveIntensity: k } }),
+  WINDOW = lit('#ffd98a', '#ffb552', 0.6),
+  DEEP = 1.4,
+  WIDE = 2.7,
+  // the ground floor, a floor above it
+  SHOP = 1.95,
+  FLOOR = 1.45;
+
+/* ---- what each shop sells, for its round sign: [colour, outline, how far in front] ---- */
+const spike = (n, a, b) =>
+    Array.from({ length: n * 2 }, (_, i) => [
+      Math.sin((i / n) * Math.PI) * (i % 2 ? b : a),
+      Math.cos((i / n) * Math.PI) * (i % 2 ? b : a)
+    ]),
+  disc = (r, x = 0, y = 0) => circlePts(r, 11, 20).map(([a, b]) => [a + x, b + y]),
+  heart = Array.from({ length: 28 }, (_, i) => {
+    const a = (i / 28) * TAU;
+    return [
+      0.018 * 16 * Math.sin(a) ** 3,
+      0.018 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))
+    ];
+  });
+const SELLS = {
+  ice: [
+    [
+      '#d9a05c',
+      [
+        [-0.17, -0.02],
+        [0.17, -0.02],
+        [0, -0.32]
+      ],
+      0
+    ],
+    ['#f7a8bd', disc(0.17, 0, 0.08), 0.02],
+    ['#fff4e2', disc(0.11, 0.03, 0.2), 0.04]
+  ],
+  balloon: [
+    [SKY, disc(0.14, -0.13, 0.08), 0],
+    [GOLD, disc(0.14, 0.13, 0.1), 0.02],
+    [ROSE, disc(0.15, 0, 0.16), 0.04],
+    [PLUM, box(-0.015, -0.3, 0.015, 0.03), 0.01]
+  ],
+  star: [[GOLD, spike(5, 0.31, 0.14), 0]],
+  cake: [
+    ['#c98a5a', box(-0.23, -0.24, 0.23, -0.02), 0],
+    [
+      '#f7a8bd',
+      [
+        [-0.26, -0.06],
+        [0.26, -0.06],
+        [0.21, 0.1],
+        [-0.21, 0.1]
+      ],
+      0.02
+    ],
+    [RED, disc(0.06, 0, 0.17), 0.04]
+  ],
+  flower: [
+    [LILAC, spike(8, 0.3, 0.17), 0],
+    [GOLD, disc(0.1), 0.03]
+  ],
+  fish: [
+    [
+      ORANGE,
+      [
+        [-0.29, 0.02],
+        [-0.1, 0.17],
+        [0.1, 0.12],
+        [0.27, 0.2],
+        [0.21, 0],
+        [0.27, -0.19],
+        [0.1, -0.1],
+        [-0.1, -0.15]
+      ],
+      0
+    ],
+    [PLUM, disc(0.03, -0.15, 0.04), 0.03]
+  ],
+  lolly: [
+    ['#d9a05c', box(-0.025, -0.33, 0.025, 0), 0],
+    [ROSE, disc(0.2, 0, 0.09), 0.02],
+    ['#fff4e2', disc(0.13, 0.01, 0.09), 0.04],
+    [ROSE, disc(0.06, 0, 0.09), 0.06]
+  ],
+  heart: [[RED, heart, 0]],
+  ball: [
+    [MINT, disc(0.27), 0],
+    ['#fff4e2', box(-0.26, -0.06, 0.26, 0.06), 0.02],
+    [ROSE, disc(0.1), 0.04]
+  ],
+  moon: [
+    [GOLD, disc(0.27), 0],
+    [CREAM, disc(0.23, 0.12, 0.05), 0.02]
+  ]
+};
+
+/** every house: the middle of its front, turn, floors, wall, roof, trim, the roof's shape, what it sells, how it leans */
+export const HOUSES = [
+  [-10.0, 24.1, 1.05, 2, '#b5d2ee', '#4a7cb8', GOLD, 'gable', 'fish', 0.03],
+  [-9.75, 21.2, 1.05, 3, '#f7b99a', '#cc4f55', SKY, 'mansard', 'balloon', -0.025],
+  [-9.0, 13.6, 0.98, 3, '#cdb7ee', '#7b62c4', ROSE, 'step', 'star', 0.03],
+  [-8.75, 10.7, 0.9, 2, '#f8d68a', '#dd7d3e', MINT, 'gable', 'cake', -0.03],
+  [-7.5, 7.9, 0.55, 3, '#a9dccb', '#3f9c8b', ORANGE, 'mansard', 'ball', 0.025],
+  [4.0, 24.1, -1.05, 3, '#a9dccb', '#3f9c8b', ORANGE, 'step', 'ice', -0.025],
+  [3.75, 21.2, -1.05, 2, '#cdb7ee', '#7b62c4', ROSE, 'gable', 'flower', 0.03],
+  [3.0, 13.6, -0.98, 3, '#f8d68a', '#dd7d3e', MINT, 'mansard', 'heart', -0.03],
+  [2.75, 10.7, -0.9, 2, '#b5d2ee', '#4a7cb8', GOLD, 'step', 'moon', 0.03],
+  [1.5, 7.9, -0.55, 3, '#f7b99a', '#cc4f55', SKY, 'gable', 'lolly', -0.025]
+];
+export const LANTERNS = [
+  [-7.3, 19.9],
+  [1.3, 19.9],
+  [-7.5, 14.9],
+  [1.5, 14.9]
+];
+
+export function street(S, fair) {
+  const { sfx, root } = S;
+  // everything that stands still, in two halves: what is in her way, and what hangs above her or lies at her feet
+  const town = new THREE.Group(),
+    solid = new THREE.Group(),
+    airy = new THREE.Group();
+  airy.userData.walkIn = true;
+  town.add(solid, airy);
+  const put = (g, pts, col, z = 0, y = 0, x = 0, t = 0.06, mat = null, edge = whiteEdge) => {
+    const m = card(pts, t, mat || paper(col), edge);
+    m.position.set(x, y, z);
+    g.add(m);
+    return m;
+  };
+  /** `kind`: 'win' is dark while it is white, 'ware' is not there yet */
+  const as = (kind, m) => {
+    m.userData.kind = kind;
+    return m;
+  };
+  const strut = (g, x, h, z = 0) => {
+    put(
+      g,
+      [
+        [-0.16, 0],
+        [0.16, 0],
+        [0.1, h],
+        [-0.1, h]
+      ],
+      WOOD,
+      z,
+      0,
+      x
+    );
+    put(g, box(-0.36, 0, 0.36, 0.24), TAPE, z - 0.05, h - 0.2, x);
+  };
+  const place = (parent, x, z, turn = 0) => {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = turn;
+    parent.add(g);
+    return g;
+  };
+  const flat = (g, pts, y, col, d = 0.008) => {
+    const m = slab(pts, y, d, paper(col), whiteEdge);
+    g.add(m);
+    return m;
+  };
+
+  /* ---------------- the ground: one paving from wall to wall and under the houses ---------------- */
+  const paving = (base, stones) => {
+    const g = new THREE.Group(),
+      R = rng(3),
+      F = LINES.fronts;
+    g.userData.live = g.userData.walkIn = true;
+    g.add(slab(box(F.west + 0.1, 4.8, F.x + 0.6, LINES.wall.z - 0.5), 0.026, 0.006, paper(base), whiteEdge));
+    for (let r = 0; r < 24; r++)
+      for (let i = 0; i < 21; i++) {
+        const z = 26 - r * 0.86,
+          x = -11.9 + i * 0.94 + (r % 2) * 0.47,
+          c = stones[Math.floor(R() * stones.length)];
+        if (x > 6.5 || Math.hypot(x - SPOTS.carousel[0], z - SPOTS.carousel[1]) < 2.4) continue;
+        g.add(slab(blob(x, z, 0.42, 0.35, r * 9 + i, 9, 0.05), 0.036, 0.009, paper(c), paper(c)));
+      }
+    root.add(g);
+    S.glue(g);
+    return g;
+  };
+  const floorWhite = paving('#c9cddb', ['#d6dae6', '#dde0ea', '#d0d4e1']),
+    floorGay = paving('#eab49f', ['#f7d3bf', '#e9ab9b', '#f3c4ae', '#f0bda6']);
+
+  /* ---------------- a house ---------------- */
+  const win = (g, x, y, z, w = 0.46, h = 0.66) => {
+    put(g, box(-w / 2 - 0.07, -0.07, w / 2 + 0.07, h + 0.07), CREAM, z, y, x, 0.05);
+    as('win', put(g, box(-w / 2, 0, w / 2, h), '', z + 0.03, y, x, 0.04, WINDOW));
+    put(g, box(-0.025, 0, 0.025, h), CREAM, z + 0.055, y, x, 0.03);
+  };
+  const crate = (q, x, z, c, seed) => {
+    const [a, b] = q;
+    put(a, box(-0.4, 0, 0.4, 0.42), '#c98f5f', z, 0, x, 0.5);
+    put(b, box(-0.4, 0.17, 0.4, 0.22), '#a8734a', z + 0.27, 0, x, 0.03);
+    for (let i = 0; i < 8; i++)
+      as(
+        'ware',
+        put(
+          b,
+          circlePts(0.12 + (i % 3) * 0.015, i + seed, 12),
+          c || BALLS[i % 5],
+          z - 0.15 + (i % 3) * 0.17,
+          0.46 + (i % 2) * 0.09,
+          x - 0.3 + (i % 4) * 0.2,
+          0.05
+        )
+      );
+  };
+  const tub = (q, x, z, c) => {
+    const [a, b] = q;
+    put(
+      a,
+      [
+        [-0.26, 0],
+        [0.26, 0],
+        [0.34, 0.45],
+        [-0.34, 0.45]
+      ],
+      '#d98a63',
+      z,
+      0,
+      x,
+      0.3
+    );
+    for (let i = 0; i < 5; i++)
+      put(
+        b,
+        blob(0, 0, 0.22, 0.19, i + 5, 12, 0.12),
+        i % 2 ? '#6fae72' : '#5a9a64',
+        z + 0.02 * i,
+        0.6 + (i % 2) * 0.16,
+        x - 0.26 + i * 0.13,
+        0.05
+      );
+    for (let i = 0; i < 4; i++)
+      as(
+        'ware',
+        put(b, circlePts(0.09, i + 2, 9), i % 2 ? CREAM : c, z + 0.14, 0.62 + (i % 2) * 0.18, x - 0.22 + i * 0.15, 0.04)
+      );
+  };
+  const board = (q, x, z, c, sells) => {
+    const g = place(q[0], x, z);
+    g.rotation.x = -0.16;
+    put(
+      g,
+      [
+        [-0.3, 0],
+        [0.3, 0],
+        [0.26, 0.9],
+        [-0.26, 0.9]
+      ],
+      CREAM,
+      0,
+      0,
+      0,
+      0.05
+    );
+    put(
+      g,
+      [
+        [-0.24, 0.12],
+        [0.24, 0.12],
+        [0.21, 0.82],
+        [-0.21, 0.82]
+      ],
+      c,
+      0.05,
+      0,
+      0,
+      0.03
+    );
+    for (const [col, pts, dz] of SELLS[sells])
+      as(
+        'ware',
+        put(
+          g,
+          pts.map(([a, b]) => [a * 0.7, b * 0.7]),
+          col,
+          0.08 + dz,
+          0.48,
+          0,
+          0.02
+        )
+      );
+  };
+  const house = ([x, z, r, floors, wall, roof, trim, shape, sells, lean], i) => {
+    const west = r > 0,
+      a = place(solid, x, z, r),
+      b = place(airy, x, z, r),
+      cw = WIDE * 0.72,
+      WALL = paper(wall),
+      // (its side that we see, and what is behind it: coloured towards the garden, bare towards the workshop)
+      s = west ? -1 : 1;
+    put(a, box(-WIDE / 2, 0, WIDE / 2, SHOP), wall, -DEEP / 2, 0, 0, DEEP, null, WALL);
+    // the shop: a counter under a striped awning, shelves behind it
+    as('win', put(b, box(-cw / 2, 0.72, cw / 2, 1.62), '', 0.03, 0, 0, 0.05, lit('#e6a55c', '#d9883e', 0.5)));
+    for (let k = 0; k < 6; k++)
+      as(
+        'ware',
+        put(
+          b,
+          circlePts(0.1 + (k % 3) * 0.02, 3 + k, 12),
+          BALLS[(k + i) % 6],
+          0.07,
+          1.4,
+          -cw / 2 + (cw * (k + 0.5)) / 6,
+          0.03
+        )
+      );
+    put(a, box(-cw / 2 - 0.02, 0, cw / 2 + 0.02, 0.56), trim, 0.1, 0, 0, 0.2, null, paper(trim));
+    put(a, box(-cw / 2 - 0.12, 0.55, cw / 2 + 0.12, 0.74), CREAM, 0.18, 0, 0, 0.36);
+    for (let n = 7, S1 = (cw + 0.34) / n, k = 0; k < n; k++) {
+      const m = put(
+        b,
+        [
+          [-S1 / 2, 0],
+          [-S1 * 0.3, -0.1],
+          [S1 * 0.3, -0.1],
+          [S1 / 2, 0],
+          [S1 / 2, 0.66],
+          [-S1 / 2, 0.66]
+        ],
+        k % 2 ? CREAM : roof,
+        0.42,
+        1.52,
+        -(cw + 0.34) / 2 + S1 * (k + 0.5),
+        0.05
+      );
+      m.rotation.x = -0.6;
+    }
+    // the floors: each a little wider than the one below, all of it leaning a little
+    const up = new THREE.Group();
+    up.position.y = SHOP;
+    up.rotation.z = lean;
+    b.add(up);
+    let h = 0,
+      ww = WIDE;
+    for (let f = 1; f < floors; f++) {
+      ww += 0.16;
+      put(up, box(-ww / 2 - 0.06, 0, ww / 2 + 0.06, 0.13), CREAM, 0.0, h, 0, 0.2);
+      put(up, box(-ww / 2, 0, ww / 2, FLOOR), wall, -DEEP / 2, h, 0, DEEP, null, WALL);
+      for (const u of f === 1 ? [-0.34, 0.34] : [-0.33, 0, 0.33]) win(up, ww * u, h + 0.42, 0.04);
+      put(up, box(-ww / 2 + 0.16, 0, ww / 2 - 0.16, 0.16), f % 2 ? LEAF : trim, 0.12, h + 0.2, 0, 0.14);
+      // (the side towards us, and the back towards the garden)
+      const side = new THREE.Group();
+      side.position.set((s * ww) / 2, 0, -DEEP / 2);
+      side.rotation.y = (s * Math.PI) / 2;
+      up.add(side);
+      win(side, 0, h + 0.42, 0.03);
+      if (west) {
+        const back = new THREE.Group();
+        back.position.z = -DEEP;
+        back.rotation.y = Math.PI;
+        up.add(back);
+        for (const u of (f + i) % 2 ? [-0.28] : [-0.28, 0.3]) win(back, ww * u, h + 0.42, 0.03);
+      }
+      h += FLOOR;
+    }
+    // the sign over the awning
+    put(up, circlePts(0.42, 17, 26), trim, 0.24, 0.72, 0, 0.05);
+    put(up, circlePts(0.35, 18, 26), CREAM, 0.28, 0.72, 0, 0.04);
+    for (const [col, pts, dz] of SELLS[sells]) as('ware', put(up, pts, col, 0.31 + dz, 0.72, 0, 0.03));
+    // the roof
+    const e = ww / 2 + 0.2,
+      q = ww / 6,
+      R = {
+        gable: [
+          [-e, 0],
+          [e, 0],
+          [0, ww * 0.66]
+        ],
+        mansard: [
+          [-e, 0],
+          [e, 0],
+          [e * 0.68, 1.15],
+          [-e * 0.68, 1.15]
+        ],
+        step: [
+          [-ww / 2, 0],
+          [ww / 2, 0],
+          [ww / 2, 0.45],
+          [ww / 2 - q, 0.45],
+          [ww / 2 - q, 0.95],
+          [ww / 2 - 2 * q, 0.95],
+          [ww / 2 - 2 * q, 1.45],
+          [-ww / 2 + 2 * q, 1.45],
+          [-ww / 2 + 2 * q, 0.95],
+          [-ww / 2 + q, 0.95],
+          [-ww / 2 + q, 0.45],
+          [-ww / 2, 0.45]
+        ]
+      }[shape],
+      top = { gable: ww * 0.66, mansard: 1.15, step: 1.45 }[shape];
+    put(up, R, roof, -DEEP / 2 - 0.02, h, 0, DEEP + 0.04, null, paper(roof));
+    put(up, R, roof, 0.08, h, 0, 0.1);
+    if (shape === 'mansard') {
+      const n = Math.round((2 * e) / 0.34);
+      for (let k = 0; k < n; k++)
+        put(up, circlePts(0.19, k + 3, 12), CREAM, 0.16, h, -e + (2 * e * (k + 0.5)) / n, 0.05);
+      win(up, 0, h + 0.42, 0.16, 0.44, 0.42);
+    } else win(up, 0, h + 0.34, 0.15, 0.4, 0.46);
+    put(up, box(-0.025, 0, 0.025, 0.85), WOOD, 0, h + top - 0.05, 0, 0.04);
+    put(
+      up,
+      [
+        [0, 0.42],
+        [0.6, 0.6],
+        [0, 0.82]
+      ],
+      trim,
+      0.02,
+      h + top - 0.05,
+      0,
+      0.03
+    );
+    // behind: bare card, held up (the houses towards the garden only while it is white)
+    const bare = west ? bareOnly : airy,
+      g = place(bare, x, z, r),
+      tilt = new THREE.Group();
+    tilt.position.set(0, SHOP, -DEEP - 0.12);
+    tilt.rotation.z = lean;
+    g.add(tilt);
+    put(tilt, box(-ww / 2 - 0.02, -SHOP, ww / 2 + 0.02, h), BLANK, 0, 0, 0, 0.05);
+    put(tilt, R, BLANK, 0, h, 0, 0.05);
+    for (const u of [-0.7, 0.7]) strut(g, u, SHOP + h * 0.7, -DEEP - 0.24);
+    // on the street before it: a mat in the awning's stripes, and wares
+    const p = [place(solid, x, z, r), place(airy, x, z, r)];
+    for (let n = 5, W0 = cw, k = 0; k < n; k++) {
+      const l = -W0 / 2 + (W0 * k) / n,
+        t = l + W0 / n,
+        end = u => 1.15 + 0.42 * Math.sqrt(Math.max(0, 1 - ((2 * u) / W0) ** 2));
+      flat(
+        p[1],
+        [
+          [l, 0.2],
+          [t, 0.2],
+          [t, end(t)],
+          [(l + t) / 2, end((l + t) / 2)],
+          [l, end(l)]
+        ],
+        0.046,
+        k % 2 ? CREAM : roof
+      );
+    }
+    const o = west ? 1 : -1;
+    [
+      () => crate(p, o * 1.15, 0.7, null, 3),
+      () => (tub(p, -o * 1.05, 0.66, ROSE), tub(p, o * 1.1, 0.66, GOLD)),
+      () => (crate(p, o * 1.05, 0.66, ORANGE, 5), board(p, -o * 1.1, 0.8, trim, sells)),
+      () => tub(p, o * 1.05, 0.66, LILAC),
+      () => board(p, o * 1.0, 0.85, trim, sells)
+    ][i % 5]();
+  };
+  // (only while it is white)
+  const bareOnly = new THREE.Group();
+  HOUSES.forEach(house);
+
+  /* ---------------- the gates: a house with an arch in it, and an alley behind ---------------- */
+  const HOLE = [
+    [0.85, 0],
+    [0.85, 1.5],
+    [0.6, 2.0],
+    [0, 2.25],
+    [-0.6, 2.0],
+    [-0.85, 1.5],
+    [-0.85, 0]
+  ];
+  const gateHouse = ([x, z, r], wall, roof, garden) => {
+    const a = place(solid, x, z, r),
+      b = place(airy, x, z, r);
+    put(
+      a,
+      [[-1.5, 0], ...HOLE.slice().reverse(), [1.5, 0], [1.5, 3.9], [-1.5, 3.9]],
+      wall,
+      0,
+      0,
+      0,
+      0.5,
+      null,
+      paper(wall)
+    );
+    put(b, [[-1.5, 0], ...HOLE.slice().reverse(), [1.5, 0], [1.5, 3.9], [-1.5, 3.9]], wall, 0.27, 0, 0, 0.03);
+    for (const u of [-0.85, 0, 0.85]) win(b, u, 2.8, 0.3, 0.46, 0.66);
+    put(b, box(-1.65, 0, 1.65, 0.16), CREAM, 0.05, 3.85, 0, 0.62);
+    put(
+      b,
+      [
+        [-1.8, 0],
+        [1.8, 0],
+        [0, 2.0]
+      ],
+      roof,
+      -0.02,
+      3.98,
+      0,
+      0.5,
+      null,
+      paper(roof)
+    );
+    put(
+      b,
+      [
+        [-1.8, 0],
+        [1.8, 0],
+        [0, 2.0]
+      ],
+      roof,
+      0.28,
+      3.98,
+      0,
+      0.08
+    );
+    // a clock
+    put(b, circlePts(0.38, 9, 22), CREAM, 0.35, 4.6, 0, 0.05);
+    as('ware', put(b, box(-0.03, -0.02, 0.03, 0.26), PLUM, 0.4, 4.6, 0, 0.03));
+    as('ware', put(b, box(-0.02, -0.03, 0.2, 0.03), PLUM, 0.4, 4.6, 0, 0.03));
+    if (garden) {
+      const R = rng(5);
+      for (let i = 0; i < 26; i++) {
+        const t = (i / 25) * Math.PI;
+        put(
+          b,
+          blob(0, 0, 0.25, 0.18, i + 3, 12, 0.1),
+          ['#5fa56a', '#7dbb74', '#4a8f63'][i % 3],
+          0.34 + R() * 0.08,
+          1.35 + Math.sin(t) * 1.15,
+          Math.cos(t) * 1.1 + (R() - 0.5) * 0.2,
+          0.04
+        );
+      }
+      for (let i = 0; i < 8; i++) {
+        const t = ((i + 0.5) / 8) * Math.PI;
+        as(
+          'ware',
+          put(
+            b,
+            blob(0, 0, 0.14, 0.13, i + 9, 14, 0.16),
+            [ROSE, CREAM, LILAC, GOLD][i % 4],
+            0.48,
+            1.35 + Math.sin(t) * 1.15,
+            Math.cos(t) * 1.1,
+            0.04
+          )
+        );
+      }
+    } else
+      for (const [u, v, q, c] of [
+        [-1.17, 0.8, 0.22, SKY],
+        [1.17, 1.5, 0.2, ROSE],
+        [-1.12, 2.3, 0.16, MINT],
+        [1.1, 0.5, 0.14, GOLD],
+        [-1.2, 1.55, 0.1, ROSE]
+      ])
+        as('ware', put(b, blob(0, 0, q, q * 0.85, 40 + q * 100, 18, 0.14), c, 0.3, v, u, 0.03));
+  };
+  gateHouse(ARCH.garden, '#f3b9c6', '#b84d7c', true);
+  gateHouse(ARCH.work, '#f8d68a', '#dd7d3e', false);
+  /** a wall along these places, `h` high */
+  const wall = (h, col, ...ps) => {
+    for (let i = 0; i + 1 < ps.length; i++) {
+      const [[x0, z0], [x1, z1]] = [ps[i], ps[i + 1]],
+        long = Math.hypot(x1 - x0, z1 - z0),
+        turn = -Math.atan2(z1 - z0, x1 - x0),
+        a = place(solid, x0, z0, turn);
+      put(a, box(0, 0, long, h), col, 0, 0, 0, 0.12);
+      put(place(airy, x0, z0, turn), box(-0.05, h - 0.02, long + 0.05, h + 0.09), CREAM, 0, 0, 0, 0.22);
+    }
+  };
+  for (const [m, col, low] of [
+    [x => x, '#e2a9bb', '#cf8fa8'],
+    [mirror, '#eec07c', '#dba35f']
+  ]) {
+    // the alley: high along the north, low along the south, or it hides her
+    wall(2.6, col, [m(-9.1), 15.7], [m(-12.6), 15.7]);
+    // (it narrows towards the bridge and the stage door, so that a push that way ends up in the middle)
+    wall(0.55, low, [m(-10.75), 18.5], [m(-11.7), 18.5], [m(-12.45), 17.95]);
+    // on the garden's side posters of what there is to eat and to see (the workshop's has paint on it, below)
+    for (const [k, sells] of (m(0) ? [] : ['fish', 'cake', 'flower']).entries()) {
+      const g = place(airy, m(-10 - k * 0.95), 15.79);
+      put(g, box(-0.36, 0, 0.36, 0.95), CREAM, 0, 0.95 + (k % 2) * 0.12, 0, 0.03).rotation.z = 0.05 - k * 0.05;
+      put(g, box(-0.3, 0, 0.3, 0.83), [SKY, GOLD, MINT][k], 0.03, 1.01 + (k % 2) * 0.12, 0, 0.03).rotation.z = 0.05 - k * 0.05;
+      for (const [c, pts, dz] of SELLS[sells]) as('ware', put(g, pts, c, 0.06 + dz, 1.42 + (k % 2) * 0.12, 0, 0.02));
+    }
+    // no gaps between gate, houses and the big wall
+    wall(2.3, col, [m(-8.35), 16.2], [m(-9.7), 14.8]);
+    wall(1.5, col, [m(-10.6), 18.2], [m(-10.4), 19.2]);
+    wall(1.5, col, [m(-10.7), 25.3], [m(-10.95), 26.4]);
+    // a fence along the sea either side of the tower
+    const x0 = Math.min(m(-7), m(-4.35)),
+      g = place(solid, x0, 5.6);
+    for (let i = 0; i < 4; i++)
+      put(
+        g,
+        [
+          [0, 0],
+          [0.66, 0],
+          [0.66, 0.85],
+          [0.33, 1.05],
+          [0, 0.85]
+        ],
+        i % 2 ? CREAM : ROSE,
+        0,
+        0,
+        i * 0.66
+      );
+  }
+  wall(2.5, '#eec07c', [6.6, 15.7], [7.5, 16.15]);
+
+  /* ---------------- the gumball tower ---------------- */
+  const TOWER = SPOTS.tower,
+    K = 0.8,
+    tower = new THREE.Group();
+  {
+    const a = new THREE.Group(),
+      b = new THREE.Group();
+    b.userData.walkIn = true;
+    tower.add(a, b);
+    tower.position.set(TOWER[0], 0, TOWER[1]);
+    tower.scale.setScalar(K);
+    put(
+      a,
+      [
+        [-1.7, 0],
+        [1.7, 0],
+        [1.15, 3.4],
+        [-1.15, 3.4]
+      ],
+      RED,
+      0,
+      0,
+      0,
+      0.6,
+      null,
+      paper('#b8425a')
+    );
+    put(
+      b,
+      [
+        [-1.7, 0],
+        [1.7, 0],
+        [1.15, 3.4],
+        [-1.15, 3.4]
+      ],
+      RED,
+      0.32,
+      0,
+      0,
+      0.04
+    );
+    // the hatch they roll out of
+    put(
+      b,
+      [
+        [-0.62, 0],
+        [0.62, 0],
+        [0.62, 0.9],
+        [0, 1.35],
+        [-0.62, 0.9]
+      ],
+      GOLD,
+      0.38
+    );
+    as(
+      'win',
+      put(
+        b,
+        [
+          [-0.5, 0],
+          [0.5, 0],
+          [0.5, 0.85],
+          [0, 1.2],
+          [-0.5, 0.85]
+        ],
+        PLUM,
+        0.42,
+        0,
+        0,
+        0.04
+      )
+    );
+    put(b, box(-1.55, 0, 1.55, 0.36), GOLD, 0.32, 3.3, 0, 0.4);
+    // the ball, and everything in it
+    put(b, circlePts(2.15, 9, 48), '', 0.05, 5.5, 0, 0.3, lit('#fff0c4', '#ffd778', 0.5));
+    for (let i = 0; i < 70; i++) {
+      const r = Math.sqrt((i + 0.5) / 70) * 1.86,
+        t = i * 2.4,
+        y = Math.sin(t) * r;
+      if (y < 1.0)
+        as(
+          'ware',
+          put(b, circlePts(0.25, 20 + (i % 5), 14), BALLS[i % 6], 0.24 + (i % 3) * 0.03, 5.5 + y, Math.cos(t) * r, 0.04)
+        );
+    }
+    put(
+      b,
+      [
+        [-1.1, 0],
+        [1.1, 0],
+        [0.7, 0.6],
+        [-0.7, 0.6]
+      ],
+      GOLD,
+      0.26,
+      7.45
+    );
+    put(b, circlePts(0.35, 4, 20), ROSE, 0.28, 8.3);
+    strut(b, -0.6, 4.4, -0.4);
+    strut(b, 0.6, 4.4, -0.4);
+  }
+  // its crank, which goes round (gumball.js)
+  const crank = new THREE.Group();
+  crank.userData.live = crank.userData.walkIn = true;
+  crank.position.set(TOWER[0], 2.2 * K, TOWER[1] + 0.36 * K);
+  crank.scale.setScalar(K);
+  {
+    const g = new THREE.Group();
+    put(g, circlePts(0.56, 31, 24), GOLD, 0);
+    put(g, box(-0.5, -0.1, 0.5, 0.1), CREAM, 0.07);
+    put(g, circlePts(0.15, 5, 14), ROSE, 0.12, 0, 0.42);
+    crank.add(g, fair.twin(g));
+  }
+
+  /* ---------------- lanterns, and four strings from roof to roof ---------------- */
+  for (const [x, z] of LANTERNS) {
+    put(place(solid, x, z), box(-0.05, 0, 0.05, 2.3), PLUM, 0, 0, 0, 0.1);
+    const b = place(airy, x, z);
+    as(
+      'win',
+      put(
+        b,
+        [
+          [-0.17, 0],
+          [0.17, 0],
+          [0.22, 0.42],
+          [-0.22, 0.42]
+        ],
+        '',
+        0,
+        2.25,
+        0,
+        0.3,
+        lit('#ffe3a0', '#ffc050', 0.95)
+      )
+    );
+    put(
+      b,
+      [
+        [-0.3, 0],
+        [0.3, 0],
+        [0, 0.26]
+      ],
+      PLUM,
+      0,
+      2.67,
+      0,
+      0.32
+    );
+    put(b, box(-0.16, 0, 0.16, 0.08), PLUM, 0, 0.02, 0, 0.3);
+  }
+  const GLOW = [
+    ['#ffe49a', '#ffc040'],
+    ['#ffc2cf', '#ff7f9c'],
+    ['#c9ecff', '#62bdf0'],
+    ['#d9f5c0', '#95d662']
+  ].map(([c, e]) => lit(c, e, 0.9));
+  const swag = ([x0, y0, z0], [x1, y1, z1], n, sag, flags) => {
+    const g = place(airy, x0, z0, -Math.atan2(z1 - z0, x1 - x0)),
+      long = Math.hypot(x1 - x0, z1 - z0),
+      at = u => [long * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * sag];
+    for (let i = 0; i < 24; i++) {
+      const [a, b] = at(i / 24),
+        [c, d] = at((i + 1) / 24);
+      put(g, box(0, -0.014, Math.hypot(c - a, d - b), 0.014), PLUM, 0, b, a, 0.02, null, paper(PLUM)).rotation.z =
+        Math.atan2(d - b, c - a);
+    }
+    for (let i = 0; i < n; i++) {
+      const [a, b] = at((i + 0.5) / n);
+      if (flags)
+        put(
+          g,
+          [
+            [-0.19, 0],
+            [0.19, 0],
+            [0, -0.46]
+          ],
+          BALLS[i % 5],
+          0.02,
+          b,
+          a,
+          0.03
+        );
+      else put(g, circlePts(0.15, 3 + i, 14), '', 0.02, b - 0.16, a, 0.06, GLOW[i % 4]);
+    }
+  };
+  for (const [z, y, flags] of [
+    [23.4, 5.6, false],
+    [19.4, 5.9, true],
+    [15.4, 5.7, false],
+    [12.6, 6.0, true]
+  ])
+    swag([-8.4, y, z], [2.4, y + (flags ? 0.3 : -0.2), z - 0.6], 13, 0.95, flags);
+
+  /* ---------------- and all of that once more in blank card ---------------- */
+  const bareTwin = g => {
+    const w = fair.twin(g),
+      gone = [],
+      dark = paper(DARK);
+    w.traverse(o => {
+      if (o.userData.kind === 'ware') gone.push(o);
+      else if (o.userData.kind === 'win') o.material = [dark, dark];
+    });
+    for (const o of gone) o.removeFromParent();
+    return w;
+  };
+  const blank = bareTwin(town),
+    towerBare = bareTwin(tower);
+  bareOnly.userData.walkIn = true;
+  blank.add(bareOnly);
+  // (in a group that always shows: footing.js passes by whatever is hidden when it looks round for the first time, and one of
+  //  each two always is)
+  const stands = new THREE.Group();
+  stands.userData.live = true;
+  stands.add(town, blank, tower, towerBare);
+  root.add(stands, crank);
+  for (const g of [town, blank, tower, towerBare]) S.glue(g);
+
+  /* ---------------- light on the ground: under the lanterns, before the shops ---------------- */
+  const light = (list, y = 0.052) => {
+    const g = new THREE.Group();
+    g.userData.live = g.userData.walkIn = true;
+    for (const [pts, col, opacity] of list) {
+      const m = new THREE.Mesh(
+        slab(pts, y, 0.002, paper(GOLD), whiteEdge).geometry,
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity, depthWrite: false })
+      );
+      m.userData.slab = y;
+      g.add(m);
+    }
+    root.add(g);
+    return g;
+  };
+  const lights = light([
+    ...LANTERNS.map(([x, z], i) => [blob(x, z + 0.2, 1.5, 1.2, 50 + i, 28, 0.06), '#ffcf6b', 0.34]),
+    ...LANTERNS.map(([x, z], i) => [blob(x, z + 0.2, 0.85, 0.68, 60 + i, 24, 0.06), '#ffe19a', 0.4])
+  ]);
+
+  /** on which side of a gate she is: more than 0 on the street */
+  const side = ([x, z, r]) => {
+    const [a, b] = S.at([x, z]);
+    return (S.girl.x - a) * Math.sin(r) + (S.girl.z - b) * Math.cos(r);
+  };
+  /* ---------------- the garden's gate: two leaves of blue bars that swing in ---------------- */
+  const [gx, gz, gr] = ARCH.garden,
+    leaves = [-1, 1].map(s => {
+      const hinge = new THREE.Group();
+      hinge.position.set(gx + s * 0.85 * Math.cos(gr), 0, gz - s * 0.85 * Math.sin(gr));
+      hinge.userData.live = true;
+      const g = new THREE.Group();
+      for (let i = 0; i < 4; i++) {
+        const u = 0.1 + i * 0.21,
+          h = i > 2 ? 2.0 : i > 1 ? 1.95 : i ? 1.75 : 1.5;
+        put(g, box(-0.045, 0.06, 0.045, h), i % 2 ? '#4a90c4' : '#5aa6d6', 0, 0, -s * u, 0.09);
+      }
+      for (const y of [0.3, 1.25])
+        put(g, box(Math.min(0, -s * 0.8), 0, Math.max(0, -s * 0.8), 0.1), '#3f7fb2', 0.02, y, 0, 0.11);
+      const w = fair.twin(g);
+      hinge.add(g, w);
+      root.add(hinge);
+      S.glue(g);
+      S.glue(w);
+      return { hinge, s };
+    });
+  for (const { hinge } of leaves) {
+    hinge.userData.tapWhenVisible = true;
+    S.tap(
+      hinge,
+      () => {
+        if (!fair.gate('bridge')) return sfx.knock();
+        const [x, z] = S.at(side(ARCH.garden) < 0 ? [gx + 1.4, gz + 1.4] : [SPOTS.bridge[0] - 2, SPOTS.bridge[1]]);
+        S.walkThen(x, z, () => {}, 0.5);
+      },
+      'tuinhek'
+    );
+  }
+  /* ---------------- the workshop's: a curtain, blank on this side, painted on the other, so that its edges show a little of it ---------------- */
+  const [wx, wz, wr] = ARCH.work,
+    curtain = new THREE.Group();
+  curtain.position.set(wx, 0, wz);
+  curtain.rotation.y = wr;
+  curtain.userData.live = curtain.userData.tapWhenVisible = true;
+  const strips = [ROSE, GOLD, MINT, SKY].map((c, i) => {
+    const g = new THREE.Group(),
+      s = i < 2 ? -1 : 1,
+      top = i === 0 || i === 3 ? 1.95 : 2.2,
+      cut = (l, r) => [
+        [l, 0.05],
+        [l + 0.12, 0.1],
+        [(l + r) / 2, 0.04],
+        [r - 0.12, 0.1],
+        [r, 0.05],
+        [r, s > 0 ? top - 0.16 : top],
+        [l, s > 0 ? top : top - 0.16]
+      ];
+    put(g, cut(-0.25, 0.25), c, -0.04, 0, 0, 0.04);
+    const front = put(g, cut(-0.215, 0.215), BLANK, 0.02, 0, 0, 0.04);
+    curtain.add(g);
+    return { g, s, front, x: -0.64 + i * 0.427, side: s * (0.76 - (i === 1 || i === 2 ? 0.12 : 0)) };
+  });
+  root.add(curtain);
+  const spill = light(
+    [
+      [
+        [
+          [wx - 0.75, wz - 0.4],
+          [wx + 0.6, wz + 0.55],
+          [wx - 0.7, wz + 2.7],
+          [wx - 2.5, wz + 1.3]
+        ],
+        '#ffe08c',
+        0.75
+      ]
+    ],
+    0.06
+  );
+  // and on the alley's wall, where one sees it through the arch: over there it was never white
+  {
+    const g = new THREE.Group();
+    put(g, [[4.3, 0.05], [6.2, 0.05], [6.5, 1.9], [5.9, 2.4], [4.7, 2.4], [4.1, 1.9]], '', 0, 0, 0, 0.02, lit('#ffd36e', '#ffb338', 0.7));
+    for (const [x, y, r, c] of [[4.75, 1.5, 0.26, ROSE], [5.35, 0.9, 0.3, SKY], [5.7, 1.75, 0.2, MINT], [4.9, 0.55, 0.14, SKY], [5.95, 0.6, 0.18, ROSE]]) put(g, blob(0, 0, r, r * 0.85, 40 + r * 100, 20, 0.14), c, 0.03, y, x, 0.03);
+    g.position.set(-1.1, 0, 15.84);
+    spill.add(g);
+  }
+  S.tap(
+    curtain,
+    () => {
+      if (!fair.gate('stage')) {
+        shake = 1;
+        sfx.rustle(0.6);
+        return;
+      }
+      // (from the street in; from the alley back out)
+      const inside = side(ARCH.work) < 0,
+        [x, z] = S.at(inside ? [wx - 1.4, wz + 1.4] : [SPOTS.stage[0] + 2.2, SPOTS.stage[1]]);
+      S.walkThen(x, z, () => {}, 0.5);
+    },
+    'gordijn'
+  );
+
+  let part = 0,
+    swing = 0,
+    shake = 0;
+  return {
+    step(dt) {
+      const white = fair.white();
+      floorWhite.visible = white;
+      floorGay.visible = !white;
+      lights.visible = !white;
+      swing += ((fair.gate('bridge') ? 1 : 0) - swing) * Math.min(1, dt * 2.4);
+      for (const { hinge, s } of leaves) hinge.rotation.y = gr - s * 1.85 * swing;
+      part += ((fair.gate('stage') && !fair.parts.doorWaits ? 1 : 0) - part) * Math.min(1, dt * 3.2);
+      shake = Math.max(0, shake - dt);
+      for (const q of strips) {
+        q.g.position.x = q.x + (q.side - q.x) * part + Math.sin(shake * 18 + q.x * 3) * 0.05 * shake;
+        q.g.scale.x = 1 - 0.66 * part;
+        q.front.visible = white;
+      }
+      spill.visible = part > 0.3;
+    },
+    /** windows with somebody behind them, in the dark: [x, y, z] in the set's measure */
+    eyes: HOUSES.filter((_, i) => i % 5 === 1 || i % 5 === 2 || i % 5 === 4).map(([x, z], i) => [
+      x,
+      i % 2 ? 1.25 : 3.0,
+      z + 0.3
+    ]),
+    /** the gumball tower, for fair-play.js */
+    tower: { at: TOWER, hatch: 0.75, faces: [tower, towerBare, crank], turn: k => (crank.rotation.z = -k * TAU) },
+    state: () => ({ curtain: +part.toFixed(2), bars: +swing.toFixed(2) })
+  };
+}
