@@ -564,11 +564,36 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
     ],
     BEAT = 0.3,
     DANCE = TUNE.length * BEAT;
+  /** the dance is over: at its end, or because she wants to go somewhere (`to`, in the world) */
+  const over = to => {
+    // (the two children run on from where they are)
+    if (joined) kids.forEach((k, i) => (k.a = i * Math.PI + kidsTurn));
+    dancing = joined = false;
+    danceT = 0;
+    lastBeat = -1;
+    girl.lift = sister.lift = 0;
+    girl.walking = sister.walking = false;
+    home(S, dance, 1);
+    S.stopPlay();
+    if (to) S.walkThen(...to, () => {});
+  };
   const dance = {
+    // a tap somewhere else, and that is where she goes; one on the ring or the pole is for the dance
+    touch(d, px, py) {
+      const at = S.groundAt(px, py),
+        [x0, y0] = S.onScreen(ox, y, oz),
+        [, y1] = S.onScreen(ox, y + TOP + 0.4, oz),
+        [x1] = S.onScreen(ox + 0.5, y, oz),
+        pole = Math.abs(px - x0) < Math.abs(x1 - x0) && py > y1 && py < y0;
+      if (at && !pole && Math.hypot(at[0] - ox, at[1] - oz) > r + 0.6) over(at);
+      return true;
+    },
     look: [ox, oz],
     shot: { span: 9.8, tall: 7, fy: 1, ly: 0.2, rise: 0.53 },
     rate: 2,
-    step(dt) {
+    step(dt, inp) {
+      // (and so does pushing her that way)
+      if (inp && joined && danceT > 0.8 && Math.hypot(inp.x || 0, inp.y || 0) > 0.5) return over();
       if (S.uni && !S.uni.away) {
         S.uni.busy = true;
         const u = S.uni;
@@ -627,14 +652,8 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       kidsWeave = -weave;
       kidsBob = bob;
       if (danceT >= DANCE) {
-        dancing = joined = false;
-        danceT = 0;
-        lastBeat = -1;
         rounds++;
-        girl.lift = sister.lift = 0;
-        girl.walking = sister.walking = false;
-        home(S, dance, 1);
-        S.stopPlay();
+        over();
         cheer();
       }
     }
@@ -766,7 +785,8 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
             const delta = Math.atan2(Math.sin(goal - k.a), Math.cos(goal - k.a));
             k.a = goal - delta + Math.sign(delta) * Math.min(Math.abs(delta), dt * 2.8);
           } else k.a = i * Math.PI + kidsTurn;
-          place(k, joined ? r + kidsWeave : r);
+          if (!joined) kidsWeave *= Math.exp(-6 * dt);
+          place(k, r + kidsWeave);
           if (joined) k.f.lift = 0.16 * kidsBob;
           else k.f.lift = 0;
           // (going round the pole: west of it they run towards the camera, east of it away; she faces the way she runs)

@@ -261,6 +261,8 @@ export function square(S, fair) {
     STAGE = { olifant: [-4.9, 9.4], zebra: [-1.1, 9.4], nijlpaard: [-6.3, 12.4], kangoeroe: [-3.2, 12.6] },
     // (when each sets out: the kangaroo goes down the middle before the parcels, the giraffe crosses behind her)
     SETS = { kangoeroe: 0, giraf: 0.5, nijlpaard: 0.7, stelten: 2.2 };
+  // home after the party: the elephant first, out of the fairy's way to the ribbon, and he and the giraffe round the popcorn cart
+  const HOMEWARD = { olifant: { after: 0.1, via: [-4.9, 16.9] }, giraf: { after: 0.95, via: [-4.9, 15.5] } };
   const byName = name => guests[GUESTS.findIndex(([n]) => n === name)];
   const staging = dt => {
     let all = fair.parts.staged === 'come';
@@ -296,7 +298,8 @@ export function square(S, fair) {
       for (const [i, q] of guests.entries()) {
         const near = !is && gathered && S.where() === 'regenboog' && Math.hypot(q.f.x - q.party[0], q.f.z - q.party[1]) < 1;
         // (home again, one after the other. A save opened here, or the dark before the light: they simply stand there)
-        q.way = near ? 0.5 + i * 0.45 : null;
+        q.way = near ? (HOMEWARD[GUESTS[i][0]]?.after ?? 0.5 + i * 0.45) : null;
+        q.via = near ? HOMEWARD[GUESTS[i][0]]?.via : null;
         if (!near) [q.f.x, q.f.z] = is ? q.party : q.home;
         q.f.face = is ? Math.sign(S.at([px, 0])[0] - q.f.x) || 1 : near ? q.f.face : q.face;
         const [x, z] = S.at(is ? [px, pz] : [cx, cz]);
@@ -315,7 +318,9 @@ export function square(S, fair) {
     for (const q of guests) {
       if (q.way !== null && (q.way -= dt) <= 0) {
         q.way = 0;
-        if (leap(S, q, ...q.home, dt)) {
+        if (q.via) {
+          if (leap(S, q, ...S.at(q.via), dt)) q.via = null;
+        } else if (leap(S, q, ...q.home, dt)) {
           q.way = null;
           q.f.face = q.face;
         }

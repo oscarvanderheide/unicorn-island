@@ -31,12 +31,12 @@ export default async function (t) {
   const street = (x, z) => x > -9.8 && x < 3.8 && z < 27,
     garden = x => x < -11.8,
     boards = x => x > 5,
-    // (white: her nose against the curtain, not through it)
-    curtain = x => x < 4.2;
+    // (white: her nose against the barn doors, not through them)
+    doors = x => x < 4.2;
   for (const [n, from, fine, ...way] of [
     ['out to the garden', [-8.6, 18.4], white ? street : garden, [[L, U], 700], [[L], 1500]],
     ...(white ? [] : [['and back', [-11.6, 17], street, [[R], 500], [[R, D], 1200]]]),
-    ['into the workshop', [2.6, 18.4], white ? curtain : boards, [[R, U], 700], [[R], 1600]],
+    ['into the workshop', [2.6, 18.4], white ? doors : boards, [[R, U], 700], [[R], 1600]],
     ...(white ? [] : [['and back', [5.2, 17], street, [[L], 500], [[L, D], 1200]], ['south wall of the alley', [-11.6, 17], (x, z) => z < 18.5, [[D], 900]]]),
     ['between the west houses', [-7.6, 21.6], x => x > -9.6, [[L], 900]],
     ['into a west shop', [-7.6, 20.6], x => x > -9.6, [[L], 1100]],

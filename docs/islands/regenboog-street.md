@@ -29,7 +29,7 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 | (-7.5, 7.9) 0.55, 3, mansard | (1.5, 7.9) -0.55, 3, gable |
 
 - **Gates.** Each is a house with an arch she walks through, and an alley behind it: west to the bridge (x -13.5, z 17), east to the stage door (7, 17). Garden gate: blue bars
-  under a wreath of flowers. Workshop gate: a curtain, blank on the street's side and in paint colours behind; as it parts, light and splashes of paint show on the alley's wall. They open when bridge and stage door open. Alley walls: north (z 15.7) 2.6 high, **south (z 18.5)
+  under a wreath of flowers. Workshop gate: two green barn doors on a rail, a big footprint in paint on each; they slide apart, and behind them, in warm lamplight on the alley's wall, a sheet of paper hangs with four coloured footprints walking up it. In the white street that sheet is the one spot of soft colour: she has to find the workshop, and it must say paper and paint at one glance. No loose blobs of paint: they read as nothing. They open when bridge and stage door open. Alley walls: north (z 15.7) 2.6 high, **south (z 18.5)
   at most 0.55**, or it hides her.
 - **Town hall** (-3, 6.6), `SPOTS.hall`: `regenboog-townhall.md`. Nothing stands on the middle before it for good: this is the town square, without rides. The teacups
   are in the garden.
@@ -84,7 +84,7 @@ the ribbon, west of the maypole, between station and jetty. White until the part
 before, so that roofs and the clock are in the picture.
 
 Zones: `plein` x -9.75..3.75, `tuin` west of it, `werkplaats` east of it, and an alley each its own: `steeg-tuin` and `steeg-werk`, turned 0.42 (from the garden's side and from
-the workshop's), because from straight before them the front houses stand between. The border lies just behind the gates: before a shut one the picture stays the street's.
+the workshop's), because from straight before them the front houses stand between. (The film in which the fairy brings the girl out cuts there for the same reason: from the alley to the street before the gate.) The border lies just behind the gates: before a shut one the picture stays the street's.
 
 **Taps:** one in a gate, or on the house it stands in, takes her right through, either way; from the garden also one on the alley's high wall or on the backs of the houses.
 From the fairy to the boat's parcel is four taps along the ribbon.
@@ -140,7 +140,7 @@ Each place has its own floor, light and edge, and she goes from one to the next 
 | From, to | What she goes through | What changes |
 | --- | --- | --- |
 | jungle, street | the big doors | earth to paving, green dusk to lamplight; the tower at the end of the street is the first thing she sees |
-| street, workshop | gate with the curtain of paint colours, short alley, stage door | paving to boards, open air to a lamplit barn |
+| street, workshop | barn doors, the sheet with footprints, short alley, stage door | paving to boards, open air to a lamplit barn |
 | street, garden | gate with flowers, short alley, bridge over the canal | paving to grass, noise and lamps to water, reeds and quiet |
 
 - The gates are the brightest spots in their rows of houses, so that they can be told from shop doors at a glance.

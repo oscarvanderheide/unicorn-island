@@ -1072,9 +1072,18 @@ export function fairy(S, fair) {
           if (!mine2.length) faceTo(f, girl.x);
         }
         // (with them, a little ahead; nearer by at the door, where the rails of the ride hang in front of it)
+        // (and from the alley on seen from the street, where the two come out between the barn doors: the front houses stand in between)
         const x = girl.x - ox;
-        lookAt(Math.max(x - 1.6, sx + 0.2), x > sx + 4 ? Math.min(girl.z - oz, sz - 1) + 0.6 : sz + 1.1);
-        if (x < sx + 6) frame(CLOSE, 0.6);
+        if (x > ax + 0.6 && !film.out) lookAt(Math.max(x - 1.6, ax + 1.3), Math.min(girl.z - oz, sz - 1) + 0.6);
+        else {
+          lookAt(sx + 0.2 + 3.2 * ease((x - sx - 1.5) / 4), sz + 0.6 + 0.5 * ease((sx + 4 - x) / 3));
+          frame(CLOSE, 0.6);
+          if (!film.out) {
+            film.out = true;
+            [cam.x, cam.z] = [film.lookX, film.lookZ];
+            S.cut('from the alley to the street before it');
+          }
+        }
       } else {
         frame(hers ? 8.4 : 6, 0.45);
         lookAt(girl.x - ox - 0.3, girl.z - oz + 0.3);
