@@ -20,6 +20,8 @@ export const VILLAGE = [
   ['glasshouse', 0.95, [[-15, 16.2], [-10.6, 16.2], [-11, 18], [-10.9, 20], [-9.6, 20.7], [-8, 22.2], [-5, 23.4], [-9, 25], [-13, 24], [-15.4, 20]]],
   ['jetty', 0.85, [[0.6, 5.5], [4.2, 5.3], [6.2, 6.9], [9, 8.5], [9.9, 9.6], [9, 11.4], [7.6, 10.6], [5.4, 8], [2.6, 7.2], [0.2, 7]]],
   ['hill', 0.9, [[-18.6, -4.7], [-15, -4.9], [-13.4, -4.6], [-13.7, -2], [-15.6, -2.2], [-18.4, -1.7], [-19.6, -2.8]]],
+  // (the corner above the stepping stones, among its trees; short lawn before it, down to the sand)
+  ['corner', 0.8, [[-18.6, 10.2], [-14.2, 10.6], [-13.8, 12.4], [-14, 14.4], [-14.8, 14], [-15.4, 12.9], [-16.6, 12.1], [-18.4, 11.4]]],
   // (lower: what falls from the trees still shows)
   ['orchard', 0.62, [[-14.6, 9.6], [-12.6, 10], [-11.3, 11.6], [-10.8, 13.6], [-11.4, 14.5], [-14.6, 14.6]]],
   // (lower: tulips stand in them. A border either side of the park's arch, the south one into the brook's; and the sweep round her front

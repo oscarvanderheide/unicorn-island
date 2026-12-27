@@ -147,6 +147,12 @@ export function dorpLand() {
       i = SAND.findIndex(corner);
     SAND.splice(i, SAND.filter(corner).length, ...COVE);
   }
+  // (and the lawn comes out after it, so the sand is as narrow there as everywhere: a wide beach with nothing on it had no use)
+  {
+    const corner = ([x, z]) => x > -21.2 && x < -13 && z > 9.3 && z < 17.1,
+      i = GRASS.findIndex(corner);
+    GRASS.splice(i, GRASS.filter(corner).length, ...cut(q([-13.88, 17.0], [-14.9, 12.2], [-21.36, 10.45], 16), 73));
+  }
   // the south point: the sand runs out a little way, for the skipping stones
   SAND.forEach((p, i) => {
     if (p[1] > 24 && p[0] > -8.5 && p[0] < 3.5) SAND[i] = [p[0], p[1] + 1.7 * Math.sin(((p[0] + 8.5) / 12) * Math.PI) ** 2];

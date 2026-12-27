@@ -716,8 +716,8 @@ export default {
       return true;
     });
     S.floor(DECK, between(EAST.x0, EAST.x1, eastPoles[0], eastPoles.at(-1), 2.4 * K, 'x'));
-    const coveTufts = cove(S, COVE, H_SAND),
-      washed = sandbank(S, BANK, H_SAND);
+    cove(S, COVE, H_SAND);
+    const washed = sandbank(S, BANK, H_SAND);
     S.floor(H_SAND, SAND, 0.22);
     // the step between the beach and the green: whoever walks is up on the green already a little before its edge (and
     // comes down only a little past it), or half their card stood inside the land. In between it jumps (paper.js)
@@ -2019,6 +2019,11 @@ export default {
       [APPLE, -12.2, 11.4, 0.48, 0.55, 'fruit'],
       [LEAF2, -12.0, 13.0, 0.48, 0.55, 'fruit'],
       [APPLE, -12.9, 14.3, 0.48, 0.55, 'fruit'],
+      // the corner between the orchard and the pond's bank, above the stepping stones: one leafy grove, low like the orchard and
+      // well south of the pond's daisies, or it stands before whoever walks there
+      [LEAF, -15.4, 12.45, 0.54, 0.7],
+      [LEAF2, -16.45, 11.95, 0.46, 0.55],
+      [LEAF, -14.75, 13.85, 0.46, 0.5],
       // east of the lane, out of the bustle: the two old trees with the hammock, and lawn round them
       [APPLE, 1.6, 12.4, 0.48, 0.55, 'hang'],
       [LEAF2, 4.1, 12.4, 0.48, 0.55, 'hang'],
@@ -2096,7 +2101,7 @@ export default {
         [9.72, -0.45, 0.28, 0.5, 'sun', ['#f2c65c', '#e6b748'], true]
       ],
       tulips = [],
-      planted = coveTufts.map(([x, z]) => [x, H_SAND, z, { tuft: true }]);
+      planted = [];
     PLOTS.forEach(([cx, cz, rx, rz, kind, cs, byHouse], k) => {
       const base = yAt(cx, cz),
         up = 0.012 + layer++ * 0.003,

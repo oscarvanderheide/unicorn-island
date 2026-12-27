@@ -1,5 +1,5 @@
 // What lies along the village's shore between the places to play. Everything belongs to its neighbour (docs/islands/dorp.md, "The shore"):
-// the fisher's net dries below the pond, the dog buries its bones on the beach behind its kennel, the bridge keeper has a mooring post, and sea
+// the dog buries its bones on the beach behind its kennel, the bridge keeper has a mooring post, and sea
 // thrift grows wild at the foot of the flower garden's bank. Stones and shells lie
 // in drifts along the tide line, bare sand between. The sand is dry and pale at the bank, damp lower down, and has a dark wet rim.
 import { THREE, rng, slab, blob, ribbon, paper, edgeMat, inPoly, edgeDist } from './kit.js';
@@ -20,25 +20,6 @@ const WET = '#d6b680',
   bow = (g, col, [ax, ay], [bx, by], [cx, cy], w, put = line) => {
     const at = k => [(1 - k) ** 2 * ax + 2 * k * (1 - k) * bx + k * k * cx, (1 - k) ** 2 * ay + 2 * k * (1 - k) * by + k * k * cy];
     for (let i = 0; i < 6; i++) put(g, col, C(...at(i / 6), ...at((i + 1) / 6), w));
-  },
-  NET = {
-    w: 330,
-    h: 180,
-    draw(g) {
-      // two poles, a rope between them, and the net over it in loose bows
-      const top = x => 34 + 20 * Math.sin((x / 330) * Math.PI),
-        low = x => 128 + 14 * Math.sin((x / 330) * Math.PI * 3 + 0.6);
-      for (let x = 30; x < 304; x += 24)
-        for (const s of [1, -1]) {
-          const to = Math.min(306, Math.max(24, x + s * 72));
-          line(g, '#5d857b', C(x, top(x), to, low(to), 1.7));
-        }
-      for (let x = 24; x < 306; x += 12) line(g, '#4f766c', C(x, low(x), x + 12, low(x + 12), 2.4));
-      bow(g, '#c9ab7c', [18, 32], [165, 76], [312, 32], 2.8, piece);
-      for (const x of [58, 112, 166, 220, 274]) piece(g, x % 108 ? '#d9705c' : '#f3e8d2', E(x, top(x) + 3, 9, 7));
-      piece(g, '#9a7650', C(18, 14, 18, 174, 5.5));
-      piece(g, '#9a7650', C(312, 14, 312, 174, 5.5));
-    }
   },
   RING = {
     w: 100,
@@ -242,9 +223,6 @@ export function shoreDress(S, { shore, cuts, mouth, sand, keep }) {
   /* the wet rim */
   root.add(slab(rim, sand - 0.14, 0.5, paper(WET), edgeMat));
 
-  /* the fisher's net, below the pond, along the foot of the bank */
-  card('strandnet', NET, 1.65, -22.6, 10.72, 0.06, -0.03);
-
   /* the bridge keeper's mooring post, a coil of rope round its foot and the life ring on it */
   {
     const [x, z] = [13.75, -7.75],
@@ -277,15 +255,16 @@ export function shoreDress(S, { shore, cuts, mouth, sand, keep }) {
     }
   }
 
-  /* sea thrift: one cushion beside another at the foot of the bank below the greenhouse, and a small one further on */
+  /* sea thrift: one cushion beside another on the sand below the greenhouse, and a small one further on. The cards face south and the bank
+     runs along beside them: each stands more than half its width from the bank, or its flowers go into it */
   [
-    [-14.12, 17.5, 0.62],
-    [-14.2, 17.95, 0.5],
-    [-13.98, 18.3, 0.66],
-    [-13.95, 18.85, 0.54],
-    [-13.72, 19.15, 0.44],
-    [-12.05, 22.5, 0.56],
-    [-11.75, 22.95, 0.46]
+    [-14.4, 17.5, 0.62],
+    [-14.58, 17.92, 0.5],
+    [-14.35, 18.3, 0.66],
+    [-14.4, 18.8, 0.54],
+    [-14.05, 19.2, 0.44],
+    [-12.4, 22.55, 0.56],
+    [-12.05, 23.0, 0.46]
   ].forEach(([x, z, w], i) => {
     card('engelsgras|' + (i % 2), thrift(i % 2), w, x, z, i % 2 ? 0.12 : -0.1, -0.02).userData.walkIn = true;
   });

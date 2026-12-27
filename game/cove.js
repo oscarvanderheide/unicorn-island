@@ -1,4 +1,4 @@
-// The village's cove, where the gardens' shore meets the pond's (docs/islands/dorp.md): a wide hollow of sand with a darker
+// The village's cove, where the gardens' shore meets the pond's (docs/islands/dorp.md): a hollow curve of sand with a darker
 // wet edge, boulders at both ends, and flat stones she can walk out over to a broad rock in the water.
 import { slab, blob, paper, ribbon, edgeMat } from './kit.js';
 import { pebble } from './props.js';
@@ -12,13 +12,14 @@ const GREYS = ['#cfc8ba', '#bdb5a6', '#ddd6c8'],
     [-19.0, 16.2, 0.46, 0.4],
     [-20.0, 17.3, 1.25, 0.85]
   ],
-  // [x, z, radius, height]: two heaps, each a big one with smaller ones against it
+  // [x, z, radius, height]: two heaps, each a big one with smaller ones against it. All of each stone lies on the sand, clear of its
+  // edge and of the bank by its own radius (the sand is 1.3 wide here), or it hangs over the lower layer
   BOULDERS = [
-    [-15.3, 16.1, 0.42, 0.42],
-    [-15.65, 15.55, 0.25, 0.22],
-    [-14.95, 15.5, 0.2, 0.16],
-    [-20.9, 11.62, 0.36, 0.34],
-    [-20.35, 11.78, 0.22, 0.18]
+    [-14.52, 16.55, 0.36, 0.38],
+    [-14.95, 16.1, 0.21, 0.2],
+    [-14.72, 15.85, 0.15, 0.13],
+    [-20.9, 11.2, 0.32, 0.32],
+    [-20.4, 11.42, 0.2, 0.17]
   ],
   SMALL = [
     [-16.1, 14.2, 0.09],
@@ -27,7 +28,7 @@ const GREYS = ['#cfc8ba', '#bdb5a6', '#ddd6c8'],
     [-18.75, 12.3, 0.08],
     [-18.95, 12.4, 0.1]
   ];
-/** `curve`: the sand's hollow edge there, `sand`: its height. Gives back where tufts grow at the foot of the bank, [x, z] */
+/** `curve`: the sand's hollow edge there, `sand`: its height */
 export function cove(S, curve, sand) {
   const root = S.root,
     n = curve.length - 1,
@@ -54,13 +55,6 @@ export function cove(S, curve, sand) {
   S.floor(wet, edge);
   BOULDERS.forEach(([x, z, r, h], i) => pebble(root, x, sand - 0.01, z, r, h, i * 1.7, i, GREYS));
   SMALL.forEach(([x, z, r], i) => pebble(root, x, sand - 0.01, z, r, r * 0.6, i * 2.1, i, GREYS));
-  return [
-    [-13.95, 12.5],
-    [-14.05, 12.85],
-    [-14.1, 14.3],
-    [-17.9, 10.75],
-    [-18.3, 10.8]
-  ];
 }
 
 /** The sandbank before the brook's mouth: `outline` its shape (lands.js). It is bare but for a bleached branch at the tip, that
