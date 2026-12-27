@@ -26,8 +26,9 @@ const KINDS = 5,
   // how long it lies before it stands again
   RISE = 0.4,
   EVEN = 0.08,
-  // a footprint: how far it reaches, how far the feet stand apart, and one step
-  FOOT = 0.42,
+  // a footprint: how far it reaches [along, across], from the garden's broad tufts to the forest's loose blades: no longer than there is
+  // grass left standing before the next one, or the prints run together into a flat trail. How far the feet stand apart, and one step
+  FOOT = { broad: [0.42, 0.42], fine: [0.34, 0.26], loose: [0.25, 0.15] },
   // (in grass over her knees wider, and more on the side of the camera: or the grass before it hides every print, and her legs)
   DEEPER = 0.2,
   APART = 0.15,
@@ -183,7 +184,8 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   const map = new THREE.CanvasTexture(sheet);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 2;
-  const geo = new THREE.PlaneGeometry(WIDE, TALL, 1, 3);
+  // (the low loose ones bend in two parts, not three: there are many more of them)
+  const geo = new THREE.PlaneGeometry(WIDE, TALL, 1, loose ? 2 : 3);
   geo.translate(0, TALL / 2, 0);
   // (lit as the lawn is, not as a card that stands up)
   const n = geo.attributes.normal;
@@ -251,7 +253,8 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     q.position.set(x, ground(x, z), z);
     q.rotation.y = (R() - 0.5) * 0.7;
     // (a loose tuft keeps its shape when it is low: squeezed flat, its blades were one low strip)
-    q.scale.set(loose ? 0.4 + h * 0.5 : 0.8 + h * 0.3, h, 1);
+    // (narrow: that makes its blades thin, and lets one foot press down only what is under it)
+    q.scale.set(loose ? 0.24 + h * 0.3 : 0.8 + h * 0.3, h, 1);
     if (loose) q.rotation.y = (R() - 0.5) * 1.3;
     q.updateMatrix();
     mesh.setMatrixAt(i, q.matrix);
@@ -275,6 +278,72 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   mesh.raycast = () => {};
   root.add(mesh);
 
+  /* ---------------- the prints on the ground, between loose blades ---------------- */
+  // so low and thin a grass shows no print by itself: a darker mark lies in it, a shoe's or a small round hoof's, and pales as the blades stand up
+  const MARKS = 60,
+    shoe = new THREE.Shape(),
+    marks = [];
+  let marksMesh = null,
+    turn = 0;
+  if (loose) {
+    // (pointing to +y: the ball of the foot broad, the heel narrower)
+    shoe.moveTo(0, 0.15);
+    shoe.bezierCurveTo(0.085, 0.15, 0.08, 0.02, 0.05, -0.03);
+    shoe.bezierCurveTo(0.075, -0.15, -0.075, -0.15, -0.05, -0.03);
+    shoe.bezierCurveTo(-0.08, 0.02, -0.085, 0.15, 0, 0.15);
+    const flat = new THREE.ShapeGeometry(shoe, 6);
+    flat.rotateX(-Math.PI / 2);
+    // (it multiplies what lies under it: white is no mark at all)
+    marksMesh = new THREE.InstancedMesh(
+      flat,
+      new THREE.MeshBasicMaterial({
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+        fog: false,
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.DstColorFactor,
+        blendDst: THREE.ZeroFactor,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2
+      }),
+      MARKS
+    );
+    marksMesh.frustumCulled = false;
+    marksMesh.userData.live = marksMesh.userData.walkIn = true;
+    marksMesh.raycast = () => {};
+    q.scale.setScalar(0);
+    q.updateMatrix();
+    for (let i = 0; i < MARKS; i++) {
+      marksMesh.setMatrixAt(i, q.matrix);
+      marksMesh.setColorAt(i, LIGHT);
+    }
+    root.add(marksMesh);
+  }
+  const mark = (x, z, dx, dz, hoof) => {
+    if (!marksMesh || high(x, z) < 0.05) return;
+    const i = turn++ % MARKS;
+    q.position.set(x, ground(x, z) + 0.022, z);
+    q.rotation.set(0, Math.atan2(-dx, -dz), 0);
+    q.scale.set(hoof ? 1 : 0.86, 1, hoof ? 0.5 : 1);
+    q.updateMatrix();
+    marksMesh.setMatrixAt(i, q.matrix);
+    marksMesh.instanceMatrix.needsUpdate = true;
+    marks[i] = 1;
+  };
+  const DARK = new THREE.Color(0.52, 0.66, 0.5);
+  const marksStep = dt => {
+    let any = false;
+    for (let i = 0; i < marks.length; i++) {
+      if (!marks[i]) continue;
+      marks[i] = Math.max(0, marks[i] - dt / 5);
+      marksMesh.setColorAt(i, c.copy(LIGHT).lerp(DARK, Math.min(1, marks[i] * 1.6)));
+      any = true;
+    }
+    if (any) marksMesh.instanceColor.needsUpdate = true;
+  };
+
   /* ---------------- who walks through it ---------------- */
   const was = new Map();
   let quiet = 0;
@@ -288,12 +357,17 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     byStep.get(k).push(i);
   });
   // one foot on the ground: the tufts under it lie down the way she goes, those just round it a little
-  const press = (x, z, dx, dz, r, dt) => {
-    const e = 1 - Math.exp(-dt * 14);
+  const print = FOOT[loose ? 'loose' : fine ? 'fine' : 'broad'];
+  const press = (x, z, dx, dz, deep, dt) => {
+    const e = 1 - Math.exp(-dt * 14),
+      [long, wide] = print.map(v => v + deep),
+      r = Math.max(long, wide);
     for (let a = Math.floor(x - r); a <= Math.floor(x + r); a++)
       for (let b = Math.floor(z - r); b <= Math.floor(z + r); b++)
         for (const i of byStep.get(stepOf(a, b)) || []) {
-          const s = Math.min(1, (1 - Math.hypot(at[i][0] - x, at[i][1] - z) / r) * 2),
+          const u = at[i][0] - x,
+            v = at[i][1] - z,
+            s = Math.min(1, (1 - Math.hypot((u * dx + v * dz) / long, (u * dz - v * dx) / wide)) * (loose ? 3 : 2)),
             n = i * 3;
           if (s <= 0 || s < Math.hypot(aside[n], aside[n + 1])) continue;
           aside[n] += (dx * s - aside[n]) * e;
@@ -317,7 +391,8 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
       o.gone = 0;
       o.side = -o.side;
       const deep = DEEPER * Math.min(1, Math.max(0, (high(x, z) - 0.5) / 0.7));
-      o.feet = [...o.feet.slice(-1), [x - o.dz * APART * o.side, z + o.dx * APART * o.side + deep * 0.7, o.dx, o.dz, FOOT + deep]];
+      mark(x - o.dz * APART * o.side, z + o.dx * APART * o.side, o.dx, o.dz, who === S.uni);
+      o.feet = [...o.feet.slice(-1), [x - o.dz * APART * o.side, z + o.dx * APART * o.side + deep * 0.7, o.dx, o.dz, deep]];
     }
     for (const f of o.feet) press(...f, dt);
     return l;
@@ -338,6 +413,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
       return fresh;
     },
     step({ dt }) {
+      marksStep(dt);
       const near = [
         ...movers(S).map(f => [f, f.x - ox, f.z - oz, f.y + (f.lift || 0) - ground(f.x - ox, f.z - oz)]),
         ...walkers().map((p, i) => [i, p[0], p[1], 0])

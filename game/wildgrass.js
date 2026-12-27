@@ -125,7 +125,7 @@ const among = (pts, cell = 1.5) => {
 };
 /** how high grass may stand at a place, in steps, so that it covers no tree as the camera sees it: only the foot of a trunk, never up to the
  *  lowest branches. `trees`: among() of [x, z, how high]; `u`: the way from there to the camera */
-const HALF = 0.31, // (half a tuft's width)
+const HALF = 0.2, // (half a tuft's width)
   FOOT = 0.14, // (how high it stands round a trunk)
   SLOPE = 0.33; // (how steeply the flattest of the forest's cameras looks down)
 const room = (trees, x, z, u) => {
@@ -168,7 +168,7 @@ export function forestGrass(S, { trunks, low, near, lane, box, ok, figs, hues, t
     // look like a way in
     wood = tallGrass(S, {
       box,
-      apart: 0.21,
+      apart: 0.16,
       fine: true,
       loose: true,
       hues,
@@ -185,7 +185,7 @@ export function forestGrass(S, { trunks, low, near, lane, box, ok, figs, hues, t
     // the lane: low, so that the egg shows, and the lights come up out of it; a little lower at both its ends, where it meets the short lawn
     way = tallGrass(S, {
       box: laneBox(lane),
-      apart: 0.21,
+      apart: 0.16,
       fine: true,
       loose: true,
       hues,

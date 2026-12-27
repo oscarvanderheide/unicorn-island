@@ -96,6 +96,7 @@ on the side away from the camera, just off where she walks, with no grass before
 
 **High grass** (`game/wildgrass.js`): thin blades, darker and lower than the village's, no flowers. It grows in the gaps between the trees that shut her
 out, along every room and way; never where no tree stands, for there it would look like a way in. Every blade stands by itself, with lawn between it and the next (`loose`).
+Whoever walks through it leaves footsteps, one for each foot: a small darker shoe or hoof mark that fades as the few blades under it stand up. Never a flat trail.
 It covers no tree: round a stem it is short and reaches only its foot, so that no bare ring lies there, and nowhere does it reach the lowest branches, seen from that
 place's camera (`room`). Where she walks the lawn
 stays short, with one exception: the lane of sleeping pines, filled from pine to pine along the lane's own bends, which its camera follows. There it is
