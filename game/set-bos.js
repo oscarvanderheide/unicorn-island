@@ -734,12 +734,13 @@ export default {
     /* ---------------- the wood: thick between the rooms, low on each room's camera side ---------------- */
     // where the tests and the toys stand her: kept clear of trunks
     // the gnomes' home (gnometower.js): the old pine in the far corner of the bluebells' glade, where no way goes on, turned
-    // to look out over it; the stump on the other side, short of the way to the hedgehog's nook, which stays free. And how
+    // to look out over it; the stump closes the circle on the left, before the end of
+    // the pine's root and turned to the others, short of the way to the hedgehog's nook, which stays free. And how
     // far the pine's roots reach, kept clear
     const GNOMEPINE = [BELLS[0] + 1.05, BELLS[1] - 1.65, -0.38],
-      GNOMELOG = [BELLS[0] - 1.9, BELLS[1] - 1.7];
+      GNOMELOG = [BELLS[0] - 1.86, BELLS[1] - 1.54];
     const GNOMES = [
-      [-1.9, -1.7],
+      [-1.86, -1.54],
       [-0.7, -2.3],
       [0.15, -2.0],
       [1.05, -1.65],

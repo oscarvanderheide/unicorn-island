@@ -654,7 +654,7 @@ const flower = col => ({
 });
 
 const FOLDS = [
-  [100, 0.62],
+  [100, 0.3],
   [100, 0.5]
 ];
 const clamp = k => Math.max(0, Math.min(1, k)),
@@ -1021,7 +1021,11 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
       f.open += (Number(through) - f.open) * Math.min(1, dt * 12);
       f.rattle = Math.max(0, f.rattle - dt);
       f.hinge.scale.x = 1 - 0.8 * f.open - 0.12 * Math.abs(Math.sin(f.rattle * 40)) * Math.min(1, f.rattle * 4);
-      f.wood?.userData.turn(S, f.place);
+      if (f.wood) {
+        f.wood.userData.turn(S, f.place);
+        // (and a little to the others: it is one yard, and the stump is its left end)
+        f.place.rotation.y += 0.3;
+      }
     }
 
     if (mode === 'build') {
