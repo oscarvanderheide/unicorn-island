@@ -105,7 +105,8 @@ export function hopWay(S, stones, y, o = {}) {
     let rest = null;
     // (its middle: at its edge it hung in the end of its hop)
     // (or past the last stone and still over the water, `wet`: back onto that stone, not standing on the stream)
-    const off = w[1] <= 0.01 && !!o.wet?.(q.x - ox, q.z - oz) && !W.some(([x, z], i) => Math.hypot(x - q.x, z - q.z) < st[i].r);
+    const off =
+      w[1] <= 0.01 && !!o.wet?.(q.x - ox, q.z - oz) && !W.some(([x, z], i) => Math.hypot(x - q.x, z - q.z) < st[i].r);
     if (w[1] > 0.01 || off) {
       const mine = W.findIndex(([x, z], i) => Math.hypot(x - girl.x, z - girl.z) < st[i].r + 0.15),
         far = i => Math.hypot(W[i][0] - q.x, W[i][1] - q.z);
@@ -123,8 +124,14 @@ export function hopWay(S, stones, y, o = {}) {
   return {
     stones: st,
     path,
+    /** somebody else lands on stone i: it dips */
+    land(i) {
+      if (o.still) return;
+      st[i].dip = 1;
+      S.confetti(W[i][0], y + UP[i] + 0.06, W[i][1], o.drops || ['#bfe3ea', '#f6efe2'], 4, undefined, 1.0);
+    },
     /** how high somebody else who crosses here hops now (0 beside the stones) */
-    lift: q => (Math.abs((q.y || 0) - y) < 0.45 ? where(q)?.[1] ?? 0 : 0) * (o.hop ?? 0.15),
+    lift: q => (Math.abs((q.y || 0) - y) < 0.45 ? (where(q)?.[1] ?? 0) : 0) * (o.hop ?? 0.15),
     /** a push along the row keeps her to its middle, bend by bend (S.guide), so a stick held ahead goes from stone to stone
      *  and does not stop at the way's edge; a push across it is her own (into the cave's niche) */
     guide(ix, iz) {
@@ -151,7 +158,13 @@ export function hopWay(S, stones, y, o = {}) {
         m = Math.hypot(ix, iz);
       return [(px / n) * m, (pz / n) * m];
     },
-    state: () => ({ sung, tune, stone: st.findIndex(s => s.on), at: st.map(s => [s.x, s.z]), wet: [girl, S.uni].map(q => !!o.wet?.(q.x - ox, q.z - oz)) }),
+    state: () => ({
+      sung,
+      tune,
+      stone: st.findIndex(s => s.on),
+      at: st.map(s => [s.x, s.z]),
+      wet: [girl, S.uni].map(q => !!o.wet?.(q.x - ox, q.z - oz))
+    }),
     step({ dt }) {
       const w = !S.playing() && Math.abs((girl.y || 0) - y) < 0.4 ? where() : null;
       if (w) {
@@ -238,10 +251,11 @@ export const waterPaper = (o = {}) => {
   });
 };
 
-/** water pouring off an arch over a passage: sheets of running water hanging in the plane x = px from z0 to z1, y from y0
+/** o.others: () => [figures that go through it on their own]
+ *  water pouring off an arch over a passage: sheets of running water hanging in the plane x = px from z0 to z1, y from y0
  *  (the water) to y1 (the arch's underside). It is drawn aside while she passes and
  *  until the camera, behind her, is through it too */
-export function curtain(S, px, z0, z1, y0, y1) {
+export function curtain(S, px, z0, z1, y0, y1, o = {}) {
   const { girl, sfx } = S,
     root = S.root,
     [ox, oz] = S.at([0, 0]),
@@ -309,6 +323,8 @@ export function curtain(S, px, z0, z1, y0, y1) {
     g.add(r);
     return { r, k: i / 3 };
   });
+  // (who else went by it last on which side)
+  const sides = new Map();
   let t = 0,
     side = null,
     through = 0,
@@ -329,7 +345,13 @@ export function curtain(S, px, z0, z1, y0, y1) {
         inIt = gz > z0 - 0.3 && gz < z1 + 0.3,
         // (she is about to go through, or she is through and the camera is still on its way)
         between = (gx - px) * (camX - px) < 0 && Math.abs(camX - px) < 7 && Math.abs(gx - px) < 8,
-        want = (inIt && Math.abs(gx - px) < 1.5) || between || Math.hypot(camX - px, cz - oz - mid) < 1.6 ? 1 : 0;
+        others = (o.others?.() || []).filter(
+          f => f.z - oz > z0 - 0.3 && f.z - oz < z1 + 0.3 && Math.abs(f.x - ox - px) < 1.6
+        ),
+        want =
+          others.length || (inIt && Math.abs(gx - px) < 1.5) || between || Math.hypot(camX - px, cz - oz - mid) < 1.6
+            ? 1
+            : 0;
       open += (want - open) * Math.min(1, dt * (want ? 6 : 1.6));
       // to both sides, like a curtain: the sheets crowd together against the rock
       for (const s of sheets) {
@@ -358,6 +380,15 @@ export function curtain(S, px, z0, z1, y0, y1) {
         shake = 1.5;
       }
       side = now;
+      for (const f of others) {
+        const s = f.x - ox < px ? -1 : 1;
+        if (sides.has(f) && sides.get(f) !== s) {
+          sfx.splash();
+          S.confetti(f.x, (f.y || 0) + 0.6, f.z, ['#bfe3ea', '#d6eef2', '#ffffff'], 10, undefined, 1.4);
+        }
+        sides.set(f, s);
+      }
+      for (const f of sides.keys()) if (!others.includes(f)) sides.delete(f);
       if (shake > 0) {
         shake -= dt;
         if (shake < 0.7) girl.lean = Math.sin(shake * 40) * 0.08 * (shake / 0.7);

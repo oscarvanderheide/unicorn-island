@@ -1,6 +1,8 @@
-// The night in the shed (shednight.js), from its story points in the book. ONLY=storm (the film of the mountain and the storm),
+// The night in the shed (shednight.js), from its story points in the book. ONLY=storm (the film of the mountain and the storm, and back through the waterfall, picture by picture),
 // top (up to the nest in the rain: the egg does not go in, and down again), nest (the same
 // after the storm: it goes in), back (the way back to the shed on foot, a reload on the way), night (the shed and the morning). Pictures: tmp-shots/storm-*.png
+import { film as strip } from './film.mjs';
+
 export default async function (t) {
   const only = process.env.ONLY || 'storm',
     base = process.env.SERVE ? `http://127.0.0.1:${process.env.SERVE}/game/` : t.base;
@@ -25,7 +27,11 @@ export default async function (t) {
       return until(`!__p.toy('onweer').film`, 40);
     },
     at = async (x, z) => t.ev(`__p.walkTo(${x + 44.15}, ${z + 1.53})`);
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', {
+    ...(process.env.UP ? { width: 390, height: 760 } : { width: 750, height: 313 }),
+    deviceScaleFactor: 2,
+    mobile: true
+  });
   await t.go(`${base}?test`);
   await ready();
   const point = {
@@ -47,6 +53,17 @@ export default async function (t) {
     ok(await film('m', [6.8, 13.5, 20.4, 23.4, 26.5, 32, 34, 40, 41.6, 47, 52.8]), 'the film ends');
     await t.sleep(1200);
     await shot('m-after');
+    // and straight back through the waterfall, picture by picture: the lamb and her sister ahead
+    await t.ev(`__p.speed(1)`);
+    await at(47.4, 0);
+    const r = await strip(t, {
+      every: 0.1,
+      n: 56,
+      crop: process.env.UP ? [0, 130, 390, 500] : [150, 0, 450, 313],
+      cols: 8,
+      scale: 0.8
+    });
+    await r.save(`tmp-shots/storm-fall${process.env.UP ? '-up' : ''}.jpg`);
     ok((await st()).storm === 'dark' && (await st()).out, 'it stays dark, and the lamb is with her');
   }
   if (only === 'top') {

@@ -130,6 +130,8 @@ export function eastCam(S, o) {
     state: () => ({ turn, goal, u: at() }),
     // (its picture of her where she stands now: a film ends in it, so nothing moves when it is over: shednight.js)
     now: pictureNow,
+    /** the way is west from here on: it looks that way, from the south-east */
+    west: () => (turn = goal = 1),
     step({ dt }) {
       const x = girl.x - OX,
         z = girl.z - OZ,
@@ -146,7 +148,7 @@ export function eastCam(S, o) {
       // (put down in here by a landing, a door or a save: from the side she is on)
       if (was === null || Math.abs(x - was) > 1.5) {
         far = x;
-        if (x > 54.5 && was === null) turn = goal = 1;
+        if (x > 54.5 && (was === null || o.back?.())) turn = goal = 1;
         else if (x > 38 && x < AX) turn = goal = o.back?.() ? 1 : 0; // (in the storm the way is back to the farm)
       }
       was = x;
@@ -178,6 +180,8 @@ export function eastCam(S, o) {
       k = turn * turn * (3 - 2 * turn),
       out = {};
     for (const n of Object.keys(e)) out[n] = mix(e[n], w[n], k);
+    // (held upright the picture is narrow: further round, or the waterfall she goes back to is not in it)
+    if (S.upright()) out.yaw += 0.4 * k * clamp((u - 55.5) / 1.5, 0, 1) * clamp((61 - u) / 3, 0, 1);
     // out of the water and round the corner to the mountain's foot: quicker after her, and no nearer to the rock south of
     // the arch than its edge
     const off = x > AX && girl.z - OZ < AZ - 0.7,

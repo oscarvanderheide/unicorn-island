@@ -2052,11 +2052,14 @@ export default {
       mid: gcz,
       fall: CURTAIN_X,
       nest: [NEST_AT[0], H_TOPM, NEST_AT[1]],
-      eastPicture: () => eastView.now()
+      eastPicture: () => eastView.now(),
+      lookWest: () => eastView.west()
     });
     stable.stays(stormNight.keeps);
     // the waterfall over the gorge's end (gorge.js)
-    const theCurtain = curtain(S, CURTAIN_X, gN(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, WATER + 0.02, ARCH + 0.03);
+    const theCurtain = curtain(S, CURTAIN_X, gN(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, WATER + 0.02, ARCH + 0.03, {
+      others: () => [herd.lam.f, S.zus()].filter(f => f && f.out !== false)
+    });
     // the island's ways, for a tap further off than she can see her way to (the whole of the gorge is in its picture)
     S.routes(
       [

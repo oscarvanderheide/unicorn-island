@@ -5,7 +5,7 @@
 //   sh tests/tools/film-sheet.sh meet                              -> tmp-shots/film-meet.mp4 and tmp-shots/film-meet.png
 // Every sound that starts meanwhile is written down with its moment (film-<name>.json): node tests/tools/film-sounds.mjs meet lays them out, each
 // with the picture as it was just then. That shows whether a sound comes at the right moment, not how it sounds.
-// ONLY: land, meet, leaves, bell, ask, give, hug, ride, cliff, whale, berg (the meadow's first look at the mountain; the camera of every frame in tests/tmp/berg-cam.json) (several with commas; each begins at a point of the story book)
+// ONLY: land, meet, leaves, bell, ask, give, hug, ride, cliff, whale, berg (the meadow's first look at the mountain, the storm, and back through the waterfall; the camera of every frame in tests/tmp/berg-cam.json) (several with commas; each begins at a point of the story book)
 const [OX, OZ] = [155.05, 53.53];
 export default async function (t) {
   const fs = await import('node:fs');
@@ -127,7 +127,13 @@ export default async function (t) {
         `window.__cam = [], (function f() { const c = __p.cam(), q = __p.toy('onweer'); __cam.push([__p.clock(), q.film ? q.t : -1, ...c.pos, ...c.look, __p.info().girl[0] - 44.15]); requestAnimationFrame(f); })(), 1`
       );
       await t.ev(`__p.walkTo(${at(57.4, -1.2)})`);
-      await whole('berg', async () => (await toy('onweer')).film === 'berg', 4);
+      await until(async () => (await toy('onweer')).film === 'berg', 20);
+      await free();
+      // (and straight back through the waterfall, the lamb and her sister ahead)
+      await rest(1500);
+      await t.ev(`__p.walkTo(${at(46.4, 0)})`);
+      await rest(6500);
+      await save('berg');
       fs.writeFileSync('tests/tmp/berg-cam.json', JSON.stringify(await js('__cam')));
     },
     async land() {

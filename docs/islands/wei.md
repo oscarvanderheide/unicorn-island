@@ -33,7 +33,8 @@ Bubble = what is in the thought bubble.
    move back to her, in the sun.
 4. **The storm, and a night in the shed** (`shednight.js`). The same film goes on, there on the grass, with no climbing in between: single drops, then more and
    more, till it pours and is dark. Her sister comes running, and both stand with their arms round themselves, shivering, close enough to see it well. The lamb she
-   brought home comes running to them out of the waterfall: this time it saves them. *Bubble, the lamb: the shed with its warm light.*
+   brought home comes running to them out of the waterfall: this time it saves them. *Bubble, the lamb: the shed with its warm light.* The film ends looking from the south-east, with the waterfall she goes
+   back through before her. It opens for the lamb and her sister as it does for her, and the lamb leaps from stone to stone.
    She walks back herself, her sister and the lamb ahead; the lamb waits for her and never fetches her. It is no errand: nothing has to be found or
    brought. After that first time she may climb to the top in the rain, while
    the two wait below. The nest does not glow then: with the egg there she shivers and thinks of the shed, and the egg stays with her. At the shed's doors they go
