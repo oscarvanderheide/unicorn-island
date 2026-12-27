@@ -1,7 +1,7 @@
 // The beach's spade (Oscar, 2026-11-30 and 2026-12-01: "holding the shovel is weird as fuck ... its just randomly floating
 // next to her ... when i had to dig three times for the treasure chest i was getting quite frustrated"): a tap takes it, and
 // she holds it low by the shaft; one tap on the sand digs a whole hole (three scoops in one go);
-// a tap on the shells on the chart without the spade: she fetches it, digs there in a little film, the paper chest comes up, opens,
+// a tap on the shells on the chart without the spade: she thinks of it; with it she digs there in a little film, the paper chest comes up, opens,
 // and the snorkel is hers. All the while the grip on the card is where her hands are (`grip`: the gap in the world).
 //   SERVE=8766 node cdp.mjs tests/t-paper-dig.mjs     (stills: tests/tmp/dig)
 export default async function (t) {
@@ -43,7 +43,8 @@ export default async function (t) {
   await t.ev(`__p.toy('schep')`); const [px, py] = await t.ev(`__p.screen('girl') || [0,0]`);
   await t.ev(`__p.dbg.figures.find(f => f.name === 'schep').onTap()`); ok(await until(`!__p.toy('schep').held`, 3), 'a tap on the spade in her hands: she puts it down');
   const c = s0.cross; await t.ev(`__p.placeAt(${c[0] + 2.2}, ${c[1] + .3})`); await t.sleep(1800); await shot('5-cross');
-  await clickAt(c[0], Y, c[1]); ok(await until(`__p.toy('schep').held`, 10), 'a tap on the shells: she fetches the spade');
+  await clickAt(c[0], Y, c[1]); await t.sleep(2500); ok(!(await st()).held && !(await st()).digging, 'a tap on the shells without the spade: she only thinks of it');
+  await t.ev(`__p.dbg.figures.find(f => f.name === 'schep').onTap()`); ok(await until(`__p.toy('schep').held`, 10), 'she takes the spade again'); await t.ev(`__p.placeAt(${c[0] + 2.2}, ${c[1] + .3})`); await t.sleep(1800); await clickAt(c[0], Y, c[1]);
   ok(await until(`__p.toy('schep').digging`, 10), '... and digs at the shells');
   let sawPeek = false; shots = 0;
   for (let i = 0; i < 120 && (await st()).digging; i++) { const s = await gap(); if (s.chest && s.chest.frame === 0) sawPeek = true; if (i % 12 === 6 && shots < 6) { await shot(`6-cross-${shots}`); await zoom(`6-cross-${shots++}`); } await t.sleep(60); }
