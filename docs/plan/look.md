@@ -50,7 +50,7 @@ Kept round on purpose: the ground and water, light (beams, glows, halos, firefli
 | The apples lying on the stall's counter | folded (little balls) | they are part of the stall; the one she takes becomes a card |
 | The balloon and its basket, the seesaw, the stall, the lighthouse, the pier, palms, parasols | folded | she climbs in, sits on, walks round or under them |
 | The sandcastle, its bucket and spade | folded | she builds it; it is a place, not a thing she carries |
-| The balls in the fair's ball pit | flat rounds that face the camera, a stripe turning as they roll | smooth balls looked like plastic; they still move as real balls |
+| The balls in the fair's ball pit | flat rounds of one plain colour that face the camera | smooth balls looked like plastic; they still move as real balls |
 | The kite's string | two thin strips of card | a drawn line was a hair wide and drowned in the soft focus |
 | The brambles and their roses | folded, spiky cut card | a hedge is in her way: it is part of the world |
 | Coconuts, shells, pebbles | folded | they lie there; if she may pick one up one day, that one becomes a card |

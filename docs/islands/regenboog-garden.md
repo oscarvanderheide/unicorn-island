@@ -84,7 +84,7 @@ Something to come back to: she runs in, and every time something else happens. N
 - **A tap in the balls** is a place to go, as on the lawn: she wades there. It never makes her jump.
 - **The jump** has a thing of its own: three soft steps, dusty rose and cream like the cushion. The path swings round and runs up into them from the east, so all three are seen from the side: they are as wide as the path and bent along the cushion's curve. A tap on them: she hops up block by block, each sinks in under her, and
   off the highest she jumps. She goes right under, balls fly mostly straight up and come down round her, and up she comes. Her sister jumps after her. No trampoline and no springboard: the meadow and the beach have those.
-- **The balls are paper:** each a flat round with a cut edge and a lighter stripe, facing the camera. The stripe turns as it rolls. They move as real balls do.
+- **The balls are paper:** each a flat round of one plain colour with a cut edge, facing the camera. No stripe or lighter part. They move as real balls do.
 - **Balls outside.** What lands on the cushion rolls in again; what lands on the lawn stays there, to be kicked about, and the elephant sucks it up first. Nothing goes back by itself while she can see it: that
   is done when she is far away. No net round it: the hedge and the cushion stop most balls, and a net would stand before her.
 - **The elephant in the hedge** (`fair-elephant.js`) is a hedge until she taps it. Then it opens an eye, sucks up balls and sprays them over the bath. Tapped on while it is busy it takes more and blows

@@ -8,7 +8,7 @@
 //   the horn  while her unicorn wades about, a ball sticks on its horn, and another; at three it shakes its head and off they fly
 //   thrown    what lands on the cushion rolls in again; what lands on the lawn stays there, to be kicked about, and the elephant
 //             sucks it up too. Nothing goes back by itself while anybody looks: that is done when she is far away
-// Every ball is a round of cut paper that faces us, with a stripe that shows it rolling. They move as real balls do: they weigh something, lie on each other, push each other away and even out like water. One that lies still sleeps
+// Every ball is a plain round of cut paper that faces us. They move as real balls do: they weigh something, lie on each other, push each other away and even out like water. One that lies still sleeps
 // and costs next to nothing, until somebody or another ball bumps into it. Under the loose ones lies a layer that never moves, so
 // the pit is never empty. The elephant in the hedge (fair-elephant.js) uses what is under
 // `pit` at the end. Heights here are measured from the lawn.
@@ -63,23 +63,6 @@ const heap = (layers, seed) => {
         if (Math.hypot(x / (A - R), z / (B - R)) < 1) list.push({ x, y: FLOOR + R + l * 0.29, z, u, c: Math.floor(((u * 313.7) % 1) * COLOURS.length) });
       }
   return list;
-};
-
-/** the coloured round on a ball, with a lighter stripe over it from edge to edge */
-const face = () => {
-  const r = R * 0.86,
-    side = s => Array.from({ length: 11 }, (_, i) => (i / 10) * Math.PI).map(a => new THREE.Vector2(Math.sin(a) * r * 0.36 * s, -Math.cos(a) * r)),
-    parts = [
-      [new THREE.CircleGeometry(r, 20), 0.017, 0.94],
-      [new THREE.ShapeGeometry(new THREE.Shape([...side(1), ...side(-1).reverse().slice(1, -1)])), 0.019, 1.3]
-    ].map(([g, z, light]) => {
-      g = g.toNonIndexed().translate(0, 0, z);
-      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(light), 3));
-      return g;
-    }),
-    all = new THREE.BufferGeometry();
-  for (const [name, n] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) all.setAttribute(name, new THREE.BufferAttribute(new Float32Array(parts.flatMap(g => [...g.attributes[name].array])), n));
-  return all;
 };
 
 export function bath(S, fair) {
@@ -179,15 +162,12 @@ export function bath(S, fair) {
     dip = new THREE.Group(),
     // (a round of card with its cut edge, and on it the coloured paper)
     rims = new THREE.InstancedMesh(new THREE.CylinderGeometry(R, R, 0.03, 20).rotateX(Math.PI / 2), whiteEdge, N + UNDER.length),
-    balls = new THREE.InstancedMesh(face(), paper('#ffffff').clone(), N + UNDER.length),
-    // how far each has rolled round
-    turned = new Float32Array(N + UNDER.length).map((_, i) => i * 2.4),
+    balls = new THREE.InstancedMesh(new THREE.CircleGeometry(R * 0.86, 20).translate(0, 0, 0.017), paper('#ffffff').clone(), N + UNDER.length),
     // which way we look at them
     eye = new THREE.Quaternion(),
     laid = new THREE.Quaternion(9, 0, 0, 0);
   dip.position.set(bx, 0, bz);
   dip.userData.live = dip.userData.walkIn = true;
-  balls.material.vertexColors = true;
   rims.castShadow = rims.receiveShadow = balls.receiveShadow = true;
   rims.frustumCulled = balls.frustumCulled = false;
   balls.onBeforeRender = (_, __, camera) => camera.getWorldQuaternion(eye);
@@ -195,12 +175,10 @@ export function bath(S, fair) {
   root.add(dip);
   HOME.forEach((h, i) => P.set([h.x, h.y, h.z], i * 3));
   const m4 = new THREE.Matrix4(),
-    q4 = new THREE.Quaternion(),
     at4 = new THREE.Vector3(),
     k4 = new THREE.Vector3(),
-    FRONT = new THREE.Vector3(0, 0, 1),
     put = (i, x, y, z, k) => {
-      m4.compose(at4.set(x, y, z), q4.setFromAxisAngle(FRONT, turned[i]).premultiply(laid), k4.set(k, k, k));
+      m4.compose(at4.set(x, y, z), laid, k4.set(k, k, k));
       rims.setMatrixAt(i, m4);
       balls.setMatrixAt(i, m4);
     };
@@ -423,7 +401,6 @@ export function bath(S, fair) {
         clack++;
       } else if (V[a + 1] > 0 && fell < 0) V[a + 1] *= 0.5;
       const v = Math.abs(V[a]) + Math.abs(V[a + 2]) + Math.abs(V[a + 1]);
-      if (v > 0.24) turned[i] -= (V[a] * dt) / R;
       still[i] = v < 0.24 && !soft ? still[i] + dt : 0;
       if (asleep(i)) V[a] = V[a + 1] = V[a + 2] = 0;
       most = Math.max(most, v);
