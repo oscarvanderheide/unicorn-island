@@ -281,7 +281,11 @@ export default {
         [N.tIn + 0.3, N.tIn + 0.6, H_GRASS - 0.06]
       ].forEach(([t0, t1, h]) => {
         const pts = [N.at(t0, -w), N.at(t1, -w), N.at(t1, w), N.at(t0, w)];
-        root.add(slab(pts, h, h + 0.6, paper(N.wood), edgeMat));
+        // (drawn from the green's cut edge on: where the upper tread lay over the grass at the same height, the two flickered;
+        // the floor still overlaps it, so there is no crack to walk into)
+        const d0 = Math.max(t0, N.tIn),
+          drawn = [N.at(d0, -w), N.at(t1, -w), N.at(t1, w), N.at(d0, w)];
+        root.add(slab(drawn, h, h + 0.6, paper(N.wood), edgeMat));
         S.floor(h, pts);
       });
     }
