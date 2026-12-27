@@ -248,8 +248,10 @@ export function swing(S, x, y, z, o = {}) {
   };
 }
 
-/** The slide: up the ladder, a moment at the top, whoosh down the chute, a hop off the end. */
-export function slide(S, x, y, z) {
+/** The slide: up the ladder, a moment at the top, whoosh down the chute, a hop off the end.
+ *  `o.ball()`: the bouncy ball if she comes on it (hopball.js): up it goes over her head, down the chute, and off the end another way
+ *  every time; then she comes after it */
+export function slide(S, x, y, z, o = {}) {
   const { girl, sfx } = S,
     TOP = 1.25,
     X0 = 0.9,
@@ -281,7 +283,12 @@ export function slide(S, x, y, z) {
   S.wall(x + (X0 + X1) / 2 + 0.2, z, (X1 - X0) / 2 + 0.25, 0.32);
   let mode = null,
     t = 0,
-    hop = null;
+    hop = null,
+    ball = null,
+    b0 = null,
+    rolls = 0;
+  // (which way it flies off the end, to us and away from us by turns)
+  const WAYS = [0.55, -0.3, 1.15, 0.1, 0.85, -0.6];
   const toy = {
     look: [wx + 1.4, wz + 0.3],
     step(dt) {
@@ -296,10 +303,42 @@ export function slide(S, x, y, z) {
         girl.poseName = 'up';
         girl.face = 1;
         girl.view = 'side';
+        if (ball) {
+          const u = Math.min(1, t / 0.25);
+          ball.put(b0[0] + (girl.x - b0[0]) * u, b0[1] + (y + girl.lift + girl.H - 0.2 - b0[1]) * u, b0[2] + (wz + 0.03 - b0[2]) * u);
+        }
         if (k >= 1) {
-          mode = 'sit';
+          mode = ball ? 'roll' : 'sit';
           t = 0;
           sfx.hop();
+        }
+        return;
+      }
+      if (mode === 'roll') {
+        girl.x = wx + X0 - 0.4;
+        girl.lift = TOP + 0.04;
+        girl.poseName = 'up';
+        if (ball) {
+          const X = X0 + 0.1,
+            k = Math.min(1, t / 0.32),
+            d = Math.min(1, Math.max(0, (t - 0.42) / 0.6)),
+            lx = X + (X1 + 0.25 - X) * d * d;
+          if (d <= 0) {
+            const top = y + TOP + girl.H - 0.16;
+            ball.put(girl.x + (wx + X - girl.x) * k, top + (y + TOP + 0.06 - top) * k * k, wz + 0.03);
+          } else ball.put(wx + lx, y + chuteY(lx) + 0.06, wz + 0.03, -(lx - X) / 0.3);
+          if (d > 0 && t - dt <= 0.42) sfx.whoosh();
+          if (d >= 1) {
+            const a = WAYS[rolls++ % WAYS.length];
+            ball.launch(Math.cos(a) * 3, 3.6, Math.sin(a) * 3);
+            ball = null;
+            sfx.boing();
+            sfx.giggle();
+            t = 10;
+          }
+        } else if (t > 10.7) {
+          mode = 'sit';
+          t = 0;
         }
         return;
       }
@@ -355,6 +394,8 @@ export function slide(S, x, y, z) {
       wz + 0.05,
       () => {
         if (S.playing()) return;
+        ball = o.ball?.() || null;
+        b0 = ball?.at();
         mode = 'climb';
         t = 0;
         S.play(toy);
@@ -385,7 +426,7 @@ export function slide(S, x, y, z) {
       }
     };
   }
-  return { start, toy, passenger, state: () => ({ mode }) };
+  return { start, toy, passenger, state: () => ({ mode, rolls }) };
 }
 
 /* ---------------- the kite ---------------- */
@@ -936,7 +977,18 @@ export function seesaw(S, x, y, z, o = {}) {
     kicks = 0,
     from = null,
     was = false,
-    leave = false;
+    leave = false,
+    // the bouncy ball on the other end instead of her sister (`o.ball`, hopball.js): how high over its seat, how fast, how hard it is thrown
+    ball = null,
+    b0 = null,
+    bh = 0,
+    bv = 0,
+    spin = 0,
+    flat = 0,
+    force = 0,
+    pushed = false,
+    alone = false,
+    throws = 0;
   const endY = s => P + 0.12 + s * A * Math.sin(psi * TMAX); // how high an end's seat is (s -1: hers, +1: the unicorn's)
   const seat = () => {
     girl.x = wx - (A - 0.05) * Math.cos(psi * TMAX);
@@ -973,10 +1025,122 @@ export function seesaw(S, x, y, z, o = {}) {
     uni.lift = ty * k + Math.sin(k * Math.PI) * 0.3;
     uni.lean = flip > 0 ? (1 - flip) * Math.PI * 2 : 0;
   };
+  /** with the bouncy ball: it comes down on the far end, hers goes up, she jumps on it, and up it flies. Down again it throws her up, and so
+   *  on, lower and lower; a push in between (to either side) makes the next one higher */
+  const ballStep = (dt, inp) => {
+    const put = () => ball.put(wx + (A - 0.05) * Math.cos(psi * TMAX), y + endY(1) + bh, wz + 0.02, spin, flat > 0 ? 2 : 0);
+    const fresh = inp.x && !was;
+    was = !!inp.x;
+    if (fresh) pushed = true;
+    if (inp.act) leave = true;
+    flat = Math.max(0, flat - dt);
+    if (mode === 'ball') {
+      // over to the far end
+      const k = Math.min(1, t / 0.55),
+        ex = wx + (A - 0.05) * Math.cos(TMAX);
+      girl.face = 1;
+      girl.view = 'side';
+      girl.poseName = k < 0.5 ? 'up' : null;
+      if (k < 1) return ball.put(b0[0] + (ex - b0[0]) * k, b0[1] + (y + endY(1) - b0[1]) * k + 4 * 1.1 * k * (1 - k), b0[2] + (wz + 0.02 - b0[2]) * k, -k * 6.283);
+      if (psi >= 1) {
+        sfx.rubber(1);
+        flat = 0.12;
+      }
+      psi = Math.max(-1, 0.999 - (t - 0.55) * 7);
+      put();
+      if (t > 1.05) {
+        mode = 'leap';
+        t = 0;
+        sfx.hop();
+      }
+      return;
+    }
+    if (mode === 'leap') {
+      // up onto her end, high in the air
+      const k = Math.min(1, t / 0.5);
+      seat();
+      girl.z = wz + 0.02 + (1 - k) * 0.7;
+      girl.lift = endY(-1) * k + 4 * 0.5 * k * (1 - k);
+      girl.poseName = 'up';
+      put();
+      if (k >= 1) {
+        mode = 'throw';
+        om = 7;
+        force = 4.5;
+        pushed = false;
+      }
+      return;
+    }
+    if (mode === 'throw') {
+      psi += om * dt;
+      if (psi >= 1 && om > 0) {
+        psi = 1;
+        om = 0;
+        bv = force;
+        bh = 0.001;
+        throws++;
+        sfx.thud();
+        sfx.boing();
+        S.confetti(girl.x, y + 0.1, girl.z + 0.1, ['#ecd3a0', '#f7ecd0', '#e2c58a'], 8, undefined, 1.4);
+      } else if (psi <= -1 && om < 0) {
+        psi = -1;
+        om = 0;
+        airV = Math.min(3.4, 0.8 + force * 0.45);
+      }
+      if (air > 0 || airV > 0) {
+        air += airV * dt;
+        airV -= 9.8 * dt;
+        if (air <= 0) {
+          air = airV = 0;
+          om = 7;
+        }
+      }
+      if (bh > 0) {
+        bh += bv * dt;
+        bv -= 9.8 * dt;
+        spin -= 5 * dt;
+        if (bh <= 0) {
+          bh = bv = spin = 0;
+          flat = 0.12;
+          sfx.rubber(1);
+          force = Math.min(5.3, force * 0.82 + (pushed ? 1.5 : 0));
+          pushed = false;
+          if (leave || force < 2.6) {
+            mode = 'still';
+            t = 0;
+          } else om = -7;
+        }
+      }
+      seat();
+      put();
+      return;
+    }
+    if (mode === 'still') {
+      seat();
+      put();
+      if (pushed && !leave) {
+        pushed = false;
+        force = 4.5;
+        om = -7;
+        mode = 'throw';
+      } else if (leave || t > 1.8) {
+        ball.launch(1.5, 2.4, 1);
+        ball = null;
+        mode = 'off';
+        t = 0;
+        freed = false;
+      }
+    }
+  };
   const toy = {
     look: [wx, wz + 0.3],
     step(dt, inp) {
       t += dt;
+      if (ball) {
+        ballStep(dt, inp);
+        pivot.rotation.z = psi * TMAX;
+        return;
+      }
       pivot.rotation.z = psi * TMAX;
       if (mode === 'on') {
         const k = Math.min(1, t / 0.35);
@@ -1027,7 +1191,9 @@ export function seesaw(S, x, y, z, o = {}) {
             S.stopPlay();
           }
         }
-        if (k < 1) {
+        if (alone) {
+          if (k >= 1) mode = null;
+        } else if (k < 1) {
           uni.lift = (endY(1) - 0.12) * (1 - k) + Math.sin(k * Math.PI) * 0.4;
           uni.z = wz + 0.02 + k * 0.7;
           uni.poseName = null;
@@ -1141,6 +1307,16 @@ export function seesaw(S, x, y, z, o = {}) {
         air = airV = uair = uairV = 0;
         was = true;
         leave = false;
+        ball = o.ball?.() || null;
+        alone = !!ball;
+        if (ball) {
+          mode = 'ball';
+          b0 = ball.at();
+          bh = bv = spin = flat = 0;
+          pushed = false;
+          S.play(toy);
+          return;
+        }
         isU = o.partner === 'uni' && !!S.uni && !S.uni.away && Math.hypot(S.uni.x - wx, S.uni.z - wz) < 9;
         uni = isU ? S.uni : S.zus();
         if (!isU) come(S, toy, [wx + A + 3.2, wz + 0.4]);
@@ -1153,7 +1329,7 @@ export function seesaw(S, x, y, z, o = {}) {
   }, o.name);
   return {
     toy,
-    state: () => ({ mode, psi, streak, best, kicks, flips, air, uair, sister: !isU && !!uni.out, baby: isU }),
+    state: () => ({ mode, psi, streak, best, kicks, flips, air, uair, sister: !isU && !!uni.out, baby: isU, throws, bh }),
     step({ dt } = {}) {
       if (!mode) pivot.rotation.z = psi * TMAX;
       if (mode === 'off' && !S.playing() && dt) toy.step(dt, {});

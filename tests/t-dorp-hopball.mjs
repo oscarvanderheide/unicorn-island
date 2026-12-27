@@ -95,4 +95,45 @@ export default async function (t) {
     const s = await st();
     ok(s.mode === 'free' && (await t.ev(`__p.canReach(${s.at[0]}, ${s.at[1]})`)), 'off again, and she can walk to it: ' + s.at);
   }
+  if (part === 'slide' || part === 'seesaw') {
+    const name = part === 'slide' ? 'slide' : 'wip';
+    await t.ev(part === 'slide' ? '__p.placeAt(-26.2, -7.6)' : '__p.placeAt(-33.6, -7.0)');
+    await t.sleep(1500);
+    for (let i = 0; i < (part === 'slide' ? 2 : 1); i++) {
+      await t.ev(`__p.toyDo('skippybal', 'bring')`);
+      await t.ev(`__p.toyDo('skippybal', 'tap')`);
+      ok(await until(`__p.toy('skippybal').mode === 'held'`, 6), 'on the ball');
+      await t.sleep(500);
+      await t.click(...(await t.ev(part === 'slide' ? '__p.point(-22.6, 0.95, -9.5)' : '__p.point(-30.9, 0.56, -8.1)')));
+      ok(await until(`__p.toy('skippybal').mode === 'toy'`, 10), 'the ' + part + ' has it');
+      const a = await film(t, { every: 0.17, n: 24, cols: 6, crop: part === 'slide' ? [250, 0, 450, 300] : [0, 0, 450, 300], scale: 0.7, info: `__p.toy('${name}').mode + ' ' + __p.toy('skippybal').mode` });
+      await a.save(`tmp-shots/hop-${part}${i}.jpg`);
+      if (part === 'seesaw') {
+        ok(await until(`__p.toy('wip').throws >= 2`, 8), 'thrown up more than once');
+        await t.click(...(await t.ev(`__p.screen('girl')`)));
+      }
+      ok(await until(`!__p.toy('${name}').mode && __p.toy('skippybal').mode === 'free'`, 15), 'done, the ball is loose again');
+      await t.sleep(2500);
+      const s = await st(),
+        g = await t.ev('__p.info()');
+      ok(g.lift === 0 && !g.pose && (await t.ev(`__p.canReach(${s.at[0]}, ${s.at[1]})`)), 'on her feet, and she can walk to the ball: ' + s.at);
+    }
+  }
+  if (part === 'plain') {
+    // without the ball both are as they always were: down the slide, and up and down with her sister
+    await t.ev('__p.placeAt(-26.2, -7.6)');
+    await t.sleep(1500);
+    await t.click(...(await t.ev('__p.point(-22.6, 0.95, -9.5)')));
+    ok(await until(`__p.toy('slide').mode === 'whoosh'`, 10), 'down the slide by herself');
+    ok(await until(`!__p.toy('slide').mode`, 8), 'and off it');
+    await t.ev('__p.placeAt(-33.6, -7.0)');
+    await t.sleep(1500);
+    await t.click(...(await t.ev('__p.point(-30.9, 0.56, -8.1)')));
+    ok(await until(`!!__p.toy('wip').mode && __p.toy('wip').sister`, 12), 'her sister comes to the seesaw');
+    const a = await film(t, { every: 0.3, n: 12, cols: 4, crop: [0, 0, 450, 300], scale: 0.7, info: `__p.toy('wip').mode + ''` });
+    await a.save('tmp-shots/hop-plain.jpg');
+    await t.click(...(await t.ev(`__p.screen('girl')`)));
+    ok(await until(`!__p.toy('wip').mode && !__p.toy('wip').sister`, 15), 'both off it');
+    ok((await st()).mode === 'free', 'the ball stayed where it lay');
+  }
 }

@@ -1347,8 +1347,8 @@ export default {
           return [[x <= west || x >= east ? x : x - west < east - x ? west : east, lz + 1.15]];
         }
       }),
-      theSlide = slide(S, SL[0], H_GRASS + 0.015, SL[1]),
-      theSeesaw = seesaw(S, SS[0], H_GRASS + 0.015, SS[1]); // (at the front of the sand, left of the slide's ladder: both ends on the sand)
+      theSlide = slide(S, SL[0], H_GRASS + 0.015, SL[1], { ball: () => theHop.take() }),
+      theSeesaw = seesaw(S, SS[0], H_GRASS + 0.015, SS[1], { ball: () => theHop.take() }); // (at the front of the sand, left of the slide's ladder: both ends on the sand)
     // the ball, and the dog who lives in the kennel east of grandma's house and fetches it (dog.js). The ball waits at the front of the sand,
     // between the swing and the slide's ladder, in the open (Oscar, 2026-12-07: behind the slide it was too hard to see)
     const theBall = ball(S, PLAY[0] + 3.6, H_GRASS + 0.015, PLAY[1] + 2.2),

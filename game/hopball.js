@@ -128,18 +128,21 @@ export function hopball(S, o) {
     v = [(dx / l) * hard, up, (dz / l) * hard];
     sfx.rubber(0.8);
   };
-  /** she is off it, on her feet where she sat; it bounces away to where there is room */
-  const off = () => {
-    if (mode !== 'held') return;
-    mode = 'free';
+  /** she is on her feet where she sat, and comes down from as high as that was */
+  const down = () => {
     girl.poseName = null;
-    // (down she comes from as high as she sat)
     girl.hop = Math.max(girl.hop || 0, Math.min(1, girl.lift));
     girl.hopV = 0.8;
     girl.lift = 0;
     girl.drawNow();
     girl.pose.position.y = girl.hop;
     girl.g.position.y = girl.y || 0;
+  };
+  /** she is off it; it bounces away to where there is room */
+  const off = () => {
+    if (mode !== 'held') return;
+    mode = 'free';
+    down();
     leave = 0.9;
     const h = girl.y || 0,
       a = [0, Math.PI, 0.7, 2.4, -0.7, -2.4].find(q => {
@@ -276,9 +279,11 @@ export function hopball(S, o) {
     if (!asleep() || y > h + 0.001) {
       const nx = x + v[0] * dt,
         nz = z + v[2] * dt,
+        // (off the slide's end it starts in the slide: out it goes)
+        inside = !S.free(x, z, h),
         fits = (a, c) => {
           const g = S.heightAt(a, c);
-          return g !== null && !wet(a, c) && g < y + 0.2 && S.free(a, c, g);
+          return g !== null && !wet(a, c) && g < y + 0.2 && (inside || S.free(a, c, g));
         };
       if (fits(nx, z)) x = nx;
       else v[0] *= -0.7;
@@ -334,10 +339,8 @@ export function hopball(S, o) {
     take() {
       if (mode !== 'held') return null;
       S.hands.free(key);
-      girl.lift = 0;
-      girl.poseName = null;
+      down();
       mode = 'toy';
-      f.with = null;
       f.hop = 0;
       f.setFrame(ROUND, 'front');
       return {
@@ -381,6 +384,8 @@ export function hopball(S, o) {
         away = 0;
         sfx.rubber(1);
       }
+      // (the slide or the seesaw was broken off, as when she is suddenly on another island)
+      if (mode === 'toy' && !S.playing()) home();
       if (mode === 'held') ride(dt);
       else if (mode === 'free') loose(dt);
       else if (mode === 'gone') {
