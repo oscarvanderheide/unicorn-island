@@ -4,6 +4,7 @@
 //     high   (x, z) => how high it stands there, 0 none .. 1 up to her knees (more is longer grass)
 //     ground (x, z) => how high the land lies there (0)
 //     hues   the greens of the fan behind and the one before it, each with its cut edge; `daisies`: false for none, or [petals, heart], their colours
+//     fine   true: loose thin blades, each cut by itself, instead of the garden's broad fans (those read as little crowns on a plain lawn)
 //     walkers () => [[x, z, r]]: who else than the girls and the unicorn walks through it (the set's measure)
 // How it bends: a small sheet over the box remembers for every quarter of a step which way the grass lies and how flat; whoever walks presses on it, and every
 // frame it rises a little. The card of a tuft looks its bend up in that sheet by itself, so a thousand tufts cost no more thought than ten.
@@ -21,6 +22,37 @@ const KINDS = 5,
   // how long it lies before it stands again
   RISE = 0.28;
 
+/** the two flowers that stand in the last kind of tuft */
+function flowers(g, daisies) {
+  for (const [x, y] of [
+    [48, 24],
+    [96, 36]
+  ]) {
+    g.strokeStyle = '#6fa56b';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(x + 6, H - 20);
+    g.lineTo(x, y);
+    g.stroke();
+    g.fillStyle = daisies[0] || '#fffaf0';
+    g.beginPath();
+    for (let i = 0; i < 7; i++)
+      g.ellipse(
+        x + Math.cos((i / 7) * 6.283) * 8.5,
+        y + Math.sin((i / 7) * 6.283) * 8.5,
+        7,
+        4.6,
+        (i / 7) * 6.283,
+        0,
+        7
+      );
+    g.fill('nonzero');
+    g.fillStyle = daisies[1] || '#f3c65c';
+    g.beginPath();
+    g.arc(x, y, 5.4, 0, 7);
+    g.fill();
+  }
+}
 /** one tuft: a darker fan behind, a lighter one before it, each of one sheet */
 function draw(g, v, [dark, darkRim, light, lightRim], daisies) {
   const R = rng(v * 71 + 9),
@@ -51,40 +83,38 @@ function draw(g, v, [dark, darkRim, light, lightRim], daisies) {
       g.stroke();
     };
   fan(5, dark, darkRim, 6, 34, 0.08);
-  if (daisies && v === KINDS - 1)
-    for (const [x, y] of [
-      [48, 24],
-      [96, 36]
-    ]) {
-      g.strokeStyle = '#6fa56b';
-      g.lineWidth = 3;
-      g.beginPath();
-      g.moveTo(x + 6, H - 20);
-      g.lineTo(x, y);
-      g.stroke();
-      g.fillStyle = daisies[0] || '#fffaf0';
-      g.beginPath();
-      for (let i = 0; i < 7; i++)
-        g.ellipse(
-          x + Math.cos((i / 7) * 6.283) * 8.5,
-          y + Math.sin((i / 7) * 6.283) * 8.5,
-          7,
-          4.6,
-          (i / 7) * 6.283,
-          0,
-          7
-        );
-      g.fill('nonzero');
-      g.fillStyle = daisies[1] || '#f3c65c';
-      g.beginPath();
-      g.arc(x, y, 5.4, 0, 7);
-      g.fill();
-    }
+  if (daisies && v === KINDS - 1) flowers(g, daisies);
   fan(4, light, lightRim, 28, 54, 0.12);
 }
 
+/** one tuft of loose blades: thin, bowed, no two as tall, nothing that joins them at the foot and no pale edge round them */
+function drawFine(g, v, hues, daisies) {
+  const R = rng(v * 137 + 21),
+    blade = (x, top, lean, w, col) => {
+      const bow = lean * (0.25 + R() * 0.2),
+        mid = H - (H - top) * 0.55;
+      g.fillStyle = col;
+      g.beginPath();
+      g.moveTo(x - w, H);
+      g.quadraticCurveTo(x - w * 0.9 + bow * 0.6, mid, x + lean, top);
+      g.quadraticCurveTo(x + w * 0.9 + bow * 0.6, mid, x + w, H);
+      g.closePath();
+      g.fill();
+    },
+    row = (n, cols, y0, y1, w0, w1) => {
+      for (let i = 0; i < n; i++) {
+        const x = 16 + ((W - 32) * (i + 0.15 + R() * 0.7)) / n;
+        blade(x, y0 + (y1 - y0) * R(), (R() - 0.5) * 34 + (x / W - 0.5) * 14, w0 + (w1 - w0) * R(), cols[Math.floor(R() * cols.length)]);
+      }
+    },
+    [dark, , light, tip] = hues;
+  row(12, [dark, dark, hues[1]], 4, 46, 2.9, 4);
+  if (daisies && v === KINDS - 1) flowers(g, daisies);
+  row(12, [hues[1], light, light, tip], 26, 66, 2.7, 3.8);
+}
+
 const LAWN = ['#76ab74', '#8dbd86', '#8fc285', '#b3d9a0'];
-export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues = LAWN, daisies = true, ground = () => 0 }) {
+export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues = LAWN, daisies = true, ground = () => 0, fine = false }) {
   const { root, girl, sfx } = S,
     [x0, z0, x1, z1] = box,
     [ox, oz] = S.at([0, 0]),
@@ -117,7 +147,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   const g = sheet.getContext('2d');
   for (let v = 0; v < KINDS; v++) {
     g.setTransform(RES, 0, 0, RES, v * W * RES, 0);
-    draw(g, v, hues, daisies);
+    (fine ? drawFine : draw)(g, v, hues, daisies);
   }
   // (the grain of the paper)
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -137,7 +167,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   const kind = new Float32Array(at.length);
   geo.setAttribute('kind', new THREE.InstancedBufferAttribute(kind, 1));
   // (no relief: on a card pressed almost flat it came out as black specks)
-  const mat = new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: 0.93, side: THREE.DoubleSide });
+  const mat = new THREE.MeshStandardMaterial({ map, alphaTest: fine ? 0.36 : 0.5, roughness: 0.93, side: THREE.DoubleSide });
   mat.onBeforeCompile = sh => {
     // (lit from above on both its sides: a card pressed over backwards was black)
     sh.fragmentShader = sh.fragmentShader

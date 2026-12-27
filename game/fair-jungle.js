@@ -1,14 +1,11 @@
-// The jungle in front of the fair (docs/islands/regenboog-fair-plan.md, steps 2 to 4). First she is lost and alone: the clearing she
-// falls into, far off in the west, and one winding path through a dim wood in which nothing shows of a wall or of doors. Something red
+// The jungle in front of the fair (docs/islands/regenboog-fair-plan.md, steps 2 to 4). First she is lost and alone: the clearing
+// she comes into from the shore (fair-ashore.js), far off in the west, and one winding path through a dim wood in which nothing shows of a wall or of doors. Something red
 // flies by. Halfway she hears her sister giggle: it is the parrot, who flies ahead from there. A small snake on his stone: a tap, and he
 // ties himself in a bow. The path goes in under a curtain of huge leaves: she pushes them apart, and there are the doors (`opening`).
 // Everything with a colour of its own is the parrot's: the plants stay green and quiet, so the eye goes to him.
 //   fair.parts.parrot = { to(i), peck(), at() }   for the doors: where he sits (PERCH), and a peck at what he sits on
 import { THREE, slab, blob, paper, whiteEdge, ribbon, lazyTex, paperBump, PAPER } from './kit.js';
 import { cutout, piece, ink, line, rng, E, S as SM, C, P } from './cut.js';
-import { FIGS } from './figures.js';
-import { drawKid } from './kids.js';
-import { bubbleOver } from './bubble.js';
 import { SNAKE, PARROT } from './fair-jungle-cast.js';
 import { SPOTS } from './fair.js';
 import { tallGrass } from './tallgrass.js';
@@ -349,26 +346,6 @@ const notePic = {
     piece(g, '#d8456e', E(26, 60, 15, 11, -0.35));
   }
 };
-const SISTERS = ['anna', 'fenna'];
-// whom she misses: her sister and their unicorn. Frame n: what sister n of SISTERS sees
-const MISSED = {
-  w: 330,
-  h: 260,
-  frames: 2,
-  coat: true,
-  draw(g, f = 0) {
-    g.save();
-    g.translate(0, 6);
-    drawKid(g, SISTERS[1 - f], { view: 'front' });
-    g.restore();
-    g.save();
-    g.translate(104, 40);
-    g.scale(1.05, 1.05);
-    FIGS.baby.draw(g, 0);
-    g.restore();
-  }
-};
-
 /* ---------------- where he sits: [x, z, height], where she comes to for it, and which way his branch grows ---------------- */
 const [bx, bz] = SPOTS.bell;
 const PERCH = [
@@ -400,37 +377,21 @@ export function jungle(S, fair) {
     [-3.0, 31.2],
     [-2.8, 28.6]
   ];
+  // from the shore up into the glade
+  const FROM = [
+    [-27.3, 42.6],
+    [-26.9, 40.8],
+    [-25.9, 39.0],
+    [-24.9, 37.3]
+  ];
   const lie = (pts, top, col) => root.add(slab(pts, top, 0.02, paper(col), whiteEdge));
   // (the wood's floor goes on to the west shore)
   lie(blob(-20.4, 35.9, 9.8, 6.3, 829, 60, 0.03), 0.014, '#5f8f5a');
   lie(blob(-12.6, 38.0, 8.5, 5.2, 830, 60, 0.03), 0.013, '#5f8f5a');
   lie(blob(SPOTS.landing[0] + 0.1, SPOTS.landing[1] + 0.2, 2.5, 1.5, 823, 40, 0.05), 0.024, '#e6d6a6');
   lie(ribbon(WAY, 1.7, 821), 0.03, '#ecd9ac');
+  lie(ribbon(FROM, 1.9, 825), 0.028, '#ecd9ac');
   lie(blob(-3.2, 29.2, 4.3, 1.5, 824, 44, 0.05), 0.027, '#e6d6a6');
-  // broken leaves where she came down
-  for (const [x, z, a, k, c] of [
-    [-25.7, 37.3, 1.3, 0.011, '#7bb277'],
-    [-23.4, 37.2, -1.0, 0.012, '#93c07c'],
-    [-23.0, 35.7, 0.5, 0.009, '#7bb277'],
-    [-25.4, 35.5, -0.7, 0.008, '#93c07c']
-  ])
-    lie(
-      [
-        [0, 0],
-        [-20, -24],
-        [-25, -58],
-        [-9, -92],
-        [0, -106],
-        [9, -92],
-        [25, -58],
-        [20, -24]
-      ].map(([px, pz]) => [
-        x + (px * Math.cos(a) - pz * Math.sin(a)) * k,
-        z + (px * Math.sin(a) + pz * Math.cos(a)) * k
-      ]),
-      0.05,
-      c
-    );
   // the snake's stone
   root.add(slab(blob(SPOTS.snake[0], SPOTS.snake[1], 0.66, 0.42, 822, 24), 0.28, 0.28, paper('#a9a49a'), whiteEdge));
 
@@ -508,11 +469,64 @@ export function jungle(S, fair) {
   edge(-15.4, -12.8, 32.7, ['fan', 'bush'], 1.0, 1.4);
   edge(-15.0, -7.4, 31.8, ['dark'], 2.0, 2.6);
   // south of it, before her: a few low bushes out of the high grass, so that she is always seen over them
+  for (const p of [['bush', -14.9, 38.2, 0.6]]) plant(p);
+  // the wood's south side, along the shore (fair-ashore.js): shut from the rocks to the opening. Low, for it stands between the path's camera and her
+  edge(-23.7, 5.4, 42.85, ['bush', 'fan', 'bush', 'fan', 'bloom'], 1.0, 1.35);
   for (const p of [
-    ['bush', -26.7, 40.2, 0.6],
-    ['bush', -14.9, 38.2, 0.6]
+    ['fan', -24.0, 42.2, 1.3],
+    ['bush', -24.3, 41.2, 0.8, 1],
+    ['fan', -29.1, 41.2, 1.4, 1],
+    ['bush', -28.7, 41.9, 0.85],
+    ['bush', -30.2, 41.6, 1.0]
   ])
     plant(p);
+  /* `front`: seen from the shore the wood is shut and dark (or the lion and the doors' leaves showed over the low green). From the path it would stand
+     before her: so it is there only while she is on the shore, and it begins so far from the opening that nobody sees it come or go */
+  const front = new THREE.Group();
+  front.userData.live = true;
+  wood.add(front);
+  for (let x = -16.2, i = 0; x < 6; x += 1.15, i++)
+    plant(
+      [
+        ['dark', 'fan', 'dark', 'dark', 'fan'][i % 5],
+        x,
+        42.5 - (i % 3) * 0.12,
+        2.1 + ((i * 7) % 5) * 0.22 - (i < 2 ? 0.7 : 0),
+        i % 2
+      ],
+      front
+    );
+  for (const [x, h] of [
+    [-14.4, 7.4],
+    [-10.9, 7.0],
+    [-6.6, 7.6],
+    [-2.2, 7.2],
+    [1.9, 7.5],
+    [5.2, 7.0]
+  ])
+    plant(['trunk', x, 42.05, h, x > -5], front);
+  for (let x = -14.2, i = 0; x < 6; x += 2.4, i++) plant(['curtain', x, 41.8, 4.9 + (i % 3) * 0.3, i % 2], front);
+  // (upright the picture is higher: the top of the great doors looked out between the trees)
+  for (const [x, h] of [
+    [-8.6, 8.6],
+    [-4.3, 9.1],
+    [-0.2, 8.7]
+  ])
+    plant(['trunk', x, 41.5, h, x > -5], front);
+  // (and past the rocks, along the shore in the east)
+  for (const [x, z, h, i] of [
+    [7.6, 41.9, 4.6, 0],
+    [10.6, 41.8, 4.9, 1],
+    [13.4, 41.0, 4.5, 0],
+    [15.6, 39.2, 4.8, 1],
+    [17.6, 36.6, 4.6, 0],
+    [19.8, 33.6, 4.8, 1],
+    [21.8, 30.8, 4.6, 0]
+  ]) {
+    plant(['curtain', x, z, h, i], front);
+    plant(['dark', x + 1.2, z + 0.3, h * 0.55, i], front);
+    plant(['trunk', x - 0.9, z - 0.1, 7.2, i], front);
+  }
   // the west side of the clearing, down to the sea: nothing but wood there either
   for (const p of [
     ['dark', -30.1, 34.4, 3.0],
@@ -663,6 +677,7 @@ export function jungle(S, fair) {
     S.glue(q.w);
     S.glue(q.h);
   }
+  S.glue(front);
   S.glue(hang);
   S.glue(tall);
   S.glue(hedge);
@@ -758,7 +773,10 @@ export function jungle(S, fair) {
     // (behind the leaves that stand aside: who flies comes down there, and nobody sees her)
     [-8.4, 27.5, -7.0, 31.3],
     // (the end of the leaves in the west, and all of the east)
-    [-8.4, 31.3, -6.9, 32.6]
+    [-8.4, 31.3, -6.9, 32.6],
+    // (its south side, along the shore, and west of the opening)
+    [-24.2, 42.0, 5.6, 43.4],
+    [-32.0, 39.6, -28.4, 42.1]
   ];
   const stop = ([x0, z0, x1, z1]) => S.wall((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2);
   THICK.forEach(stop);
@@ -787,12 +805,13 @@ export function jungle(S, fair) {
     ],
     fromWay = (x, z) =>
       Math.min(
-        ...WAY.slice(1).map(([bx, bz], i) => {
-          const [ax, az] = WAY[i],
-            [dx, dz] = [bx - ax, bz - az],
-            u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
-          return Math.hypot(ax + dx * u - x, az + dz * u - z);
-        })
+        ...[...WAY.map((p, i) => [p, WAY[i + 1]]), ...FROM.map((p, i) => [p, FROM[i + 1]])]
+          .filter(q => q[1])
+          .map(([[ax, az], [bx, bz]]) => {
+            const [dx, dz] = [bx - ax, bz - az],
+              u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+            return Math.hypot(ax + dx * u - x, az + dz * u - z);
+          })
       ),
     ramp = (d, w) => Math.max(0, Math.min(1, d / w)),
     high = (x, z) => {
@@ -911,8 +930,7 @@ export function jungle(S, fair) {
   };
 
   /* ---------------- the parrot ---------------- */
-  const parrot = S.figure('kermispapegaai', PARROT),
-    missing = bubbleOver(S, 'gedachte-alleen', MISSED, 0, 1.55, 'pick');
+  const parrot = S.figure('kermispapegaai', PARROT);
   parrot.thing = true;
   const notes = [0, 1, 2, 3].map(i => {
     const m = picture('fair-noot', notePic, 0.34, 4, 2);
@@ -935,10 +953,10 @@ export function jungle(S, fair) {
     mood = 0,
     leo = 0,
     step0 = null,
-    landed = false,
     // (until they meet he is not there; once, or when she does not know where to go, he flies by behind the trunks)
     hid = true,
     by = -1,
+    byWay = 1,
     passed = false,
     dim = 0;
   const place = ([x, z, y]) => {
@@ -1236,9 +1254,6 @@ export function jungle(S, fair) {
     if (snake.frame !== f) snake.setFrame(f);
   };
 
-  fair.on('jungle', already => {
-    if (!already) landed = true;
-  });
   // how far along the path a spot is
   const along = ([x, z]) => {
     let best = 1e9,
@@ -1260,32 +1275,13 @@ export function jungle(S, fair) {
     [ox, oz] = S.at([0, 0]),
     where = () => along([girl.x - ox, girl.z - oz]);
 
-  /* she has come down, all alone: she sits, looks one way and the other, and gets up. Nobody. She thinks of whom she misses */
-  const alone = () => {
-    let at = 0;
-    S.play({
-      cinema: true,
-      step(dt) {
-        const was = at;
-        at += dt;
-        girl.poseName = at < 4.6 ? 'sit' : null;
-        // (first she only sits there: that was a bump. Then a good look each way, once sitting and once on her feet)
-        const f = at < 1.4 ? 1 : at < 2.9 ? -1 : at < 5.2 ? 1 : at < 6.6 ? -1 : 1;
-        if (girl.face !== f) girl.face = f;
-        girl.view = 'side';
-        if (was < 7.4 && at >= 7.4) missing.show(4.2, girl, null, 1, Math.max(0, SISTERS.indexOf(girl.kid)));
-        if (at > 12.4) {
-          S.stopPlay();
-          still = 0;
-        }
-      }
-    });
-  };
-
   let flyBy = [0, 0];
+  // (on the shore the way on is to the left)
   const passBy = () => {
     if (by >= 0) return;
-    passed = true;
+    const shore = girl.z - oz > 41.4;
+    byWay = shore ? -1 : 1;
+    if (!shore) passed = true;
     by = 0;
     hid = false;
     flyBy = [girl.x, girl.z];
@@ -1294,7 +1290,6 @@ export function jungle(S, fair) {
 
   return {
     step({ dt }) {
-      missing.step(dt);
       clock += dt;
       if (S.where() === 'regenboog') grass.step({ dt });
       if (S.where() === 'regenboog' && snake.g.visible) snakeStep(dt);
@@ -1304,6 +1299,8 @@ export function jungle(S, fair) {
       // the leaves: apart for good once she has pushed them, and for whoever is behind them already
       const open = leavesOpen(),
         there = stage();
+      // (not yet while the sea throws her through the air: the picture comes over these trees, fair-ashore.js)
+      front.visible = girl.z - oz > 41.4 && girl.y + (girl.lift || 0) < 4.2;
       for (const q of ways) q.t.visible = q.w.visible = q.h.visible = q.is === there;
       for (const { is, w, hx, hz } of EDGES) {
         w[2] = is === there ? hx : -9;
@@ -1350,26 +1347,24 @@ export function jungle(S, fair) {
         step0 = now;
       }
       // dim under the trees as long as she is alone; lighter once he is there, and full day where the leaves are apart
-      dim += ((!here || now !== 'jungle' || leavesOpen() ? 0 : met ? 0.14 : 0.33) - dim) * Math.min(1, dt * 0.9);
+      dim +=
+        ((!here || now !== 'jungle' || leavesOpen() || girl.z - oz > 41.4 ? 0 : met ? 0.14 : 0.33) - dim) *
+        Math.min(1, dt * 0.9);
       if (here && dim > 0.01) S.gloom(dim);
       // (something red, behind the trunks, on ahead)
       if (by >= 0) {
         by += dt / 1.7;
         const k = Math.min(1, by);
-        parrot.x = flyBy[0] - 7 + 15 * k;
-        parrot.z = flyBy[1] - 3.3;
+        parrot.x = flyBy[0] - byWay * (7 - 15 * k);
+        parrot.z = byWay < 0 ? oz + 42.6 : flyBy[1] - 3.3;
         parrot.floatY = parrot.y = 1.95 + Math.sin(k * Math.PI) * 0.25;
-        parrot.face = 1;
+        parrot.face = byWay;
         t = by * 1.7;
         hid = k >= 1;
         if (k >= 1) {
           by = -1;
           place(PERCHES[on]);
         }
-      }
-      if (landed && here && !S.playing()) {
-        landed = false;
-        alone();
       }
       if (from) {
         t += dt / long;
@@ -1425,7 +1420,7 @@ export function jungle(S, fair) {
         } else if (d < 2.3 || k > DONE[on] + 0.1) return fly(on + 1);
       }
       still = girl.walking || meet >= 0 || from ? 0 : still + dt;
-      if (still > 5) {
+      if (still > (girl.z - oz > 41.4 ? 9 : 5)) {
         still = 0;
         // (she went back, or lost him: he comes to the branch nearest before her)
         const k = where();
@@ -1470,7 +1465,7 @@ export function jungle(S, fair) {
     shots: [
       {
         name: 'verdwaald',
-        zone: [-32, 27, -19, 45],
+        zone: [-32, 27, -19, 41.4],
         ax: -20.6,
         az: 34.8,
         fx: 0.45,

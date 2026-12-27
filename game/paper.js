@@ -667,17 +667,36 @@ let seaRows = [],
   seaChunks = []; // (the glued sea lies in pieces: one the camera cannot see is not drawn)
 const view = new THREE.Frustum(),
   viewM = new THREE.Matrix4();
-function buildSea() {
-  seaRoot.traverse(o => {
-    if (o.geometry) o.geometry.dispose();
-  });
-  seaRoot.clear();
-  seaRows = [];
-  seaTurned = [];
-  seaBaked = null;
-  seaChunks = [];
+/* Cutting it takes a second. So it is work that can stop after any row: at once when a set is built, and a few milliseconds a frame when the
+   island comes up in the middle of a film. The old sea lies there until the new one is whole */
+let seaWork = null;
+function buildSea(soon = false) {
+  seaWork = cutSea();
+  if (!soon) seaStep(Infinity);
+}
+function seaStep(ms) {
+  const till = performance.now() + ms;
+  while (seaWork && performance.now() < till) if (seaWork.next().done) seaWork = null;
+}
+function* cutSea() {
+  const root = new THREE.Group(),
+    rows = [],
+    turned = [],
+    chunks = [];
+  let glued = null;
+  const swap = () => {
+    seaRoot.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+    });
+    seaRoot.clear();
+    seaRoot.add(root);
+    seaRows = rows;
+    seaTurned = turned;
+    seaBaked = glued;
+    seaChunks = chunks;
+  };
   const asks = sets.map(s => s.seaAsk).filter(Boolean);
-  if (!asks.length) return;
+  if (!asks.length) return swap();
   const land = asks.flatMap(a => a.land),
     waveMasks = asks.flatMap(a => (a.wavesUnderLand ? [] : a.land)),
     x0 = Math.min(...asks.map(a => a.x0)),
@@ -691,7 +710,7 @@ function buildSea() {
   bed.rotation.x = -Math.PI / 2;
   bed.position.set(deep[2], -1.05, deep[3]);
   bed.receiveShadow = true;
-  seaRoot.add(bed);
+  root.add(bed);
   let k = 0;
   for (let z = z0; z <= z1; z += 0.75, k++) {
     // each row has a rhythm of its own: seen from low down, crests that shift evenly from row to row join up into long slanting lines
@@ -729,20 +748,22 @@ function buildSea() {
       m.position.set(a, -1.08, z);
       m.castShadow = false;
       m.userData.live = true;
-      seaRoot.add(m);
-      seaRows.push({ m, z, base: a, k });
+      root.add(m);
+      rows.push({ m, z, base: a, k });
+      yield;
     }
   }
   if (BAKE) {
-    seaBaked = bakeSea(seaRows, seaRoot);
-    turnedSea(waveMasks, { x0, x1, z0, z1, fine, blues });
-    bakeSea(seaTurned, seaRoot, true);
+    glued = yield* bakeSea(rows, root, chunks);
+    yield* turnedSea(waveMasks, { x0, x1, z0, z1, fine, blues }, root, turned);
+    yield* bakeSea(turned, root, chunks, true);
   }
-  buildSeaLife(land, x0, x1, z0, z1);
+  swap();
+  yield* buildSeaLife(land, x0, x1, z0, z1);
 }
 /** the rows of the sea stand like the waves of a toy theatre: right from the front, bare card from the side. So there is a
  *  second sea whose rows run north to south, for when the camera looks east or west; seaFacing lets one sink as the other rises */
-function turnedSea(masks, { x0, x1, z0, z1, fine, blues }) {
+function* turnedSea(masks, { x0, x1, z0, z1, fine, blues }, root, turned) {
   let k = 0;
   for (let x = x0; x <= x1; x += 0.75, k++) {
     // (a rhythm of its own here too)
@@ -783,8 +804,9 @@ function turnedSea(masks, { x0, x1, z0, z1, fine, blues }) {
       m.rotation.y = Math.PI / 2;
       m.castShadow = false;
       m.userData.live = true;
-      seaRoot.add(m);
-      seaTurned.push({ m, z: b, base: x, k });
+      root.add(m);
+      turned.push({ m, z: b, base: x, k });
+      yield;
     }
   }
 }
@@ -807,7 +829,9 @@ function seaFacing(yaw) {
 const seaLife = { boats: [], fish: [], gulls: [], whale: null, figs: null };
 // the water by the beach's rowing boat, from behind it to the camera before it: a sailing boat there hides the sisters
 const inBoatPicture = (x, z) => Math.abs(x - 87.5) < 16 && z > 26 && z < 60;
-function buildSeaLife(land, x0, x1, z0, z1) {
+// the broad rock off the village's cove (cove.js): no boat's round goes through it
+const onCoveRock = b => Math.abs(Math.hypot(b.cx + 20, b.cz - 17.3) - b.r) < 2.6;
+function* buildSeaLife(land, x0, x1, z0, z1) {
   // (close enough to the islands to be seen from them: between `far` and far + 9 steps from the nearest shore)
   const R = rng(915),
     near = (x, z) => Math.min(...land.map(p => (inPoly(p, x, z) ? -1 : edgeDist(p, x, z)))),
@@ -870,13 +894,13 @@ function buildSeaLife(land, x0, x1, z0, z1) {
       })()
     };
   }
-  for (const f of seaLife.figs.boats) f.g.visible = false;
-  seaLife.boats = [];
+  yield;
+  const boats = [];
   for (const f of seaLife.figs.boats) {
     const c = spot(4);
+    yield;
     if (!c) continue;
-    f.g.visible = true;
-    seaLife.boats.push({
+    boats.push({
       f,
       cx: c[0],
       cz: c[1],
@@ -886,10 +910,17 @@ function buildSeaLife(land, x0, x1, z0, z1) {
       ph: R() * 6
     });
   }
-  seaLife.fish = seaLife.figs.fish.map(f => ({ f, at: spot(3), t: -1 - R() * 5 })).filter(q => q.at);
-  seaLife.gulls = seaLife.figs.gulls.map((f, i) => {
+  const fish = [];
+  for (const f of seaLife.figs.fish) {
+    const q = { f, at: spot(3), t: -1 - R() * 5 };
+    if (q.at) fish.push(q);
+    yield;
+  }
+  const gulls = [];
+  for (const [i, f] of seaLife.figs.gulls.entries()) {
     const c = spot(2) || [0, 0];
-    return {
+    yield;
+    gulls.push({
       f,
       cx: c[0],
       cz: c[1],
@@ -897,19 +928,24 @@ function buildSeaLife(land, x0, x1, z0, z1) {
       a: R() * 6.28,
       sp: (0.18 + R() * 0.1) * (i % 2 ? 1 : -1),
       h: 3 + R() * 1.5
-    };
-  });
+    });
+  }
+  // (last, so nothing else changes place)
+  const whaleAt = spot(7);
+  for (const b of boats)
+    for (let i = 0; i < 60 && (inBoatPicture(b.cx, b.cz) || onCoveRock(b)); i++) {
+      const c = spot(4);
+      if (c) [b.cx, b.cz] = c;
+      yield;
+    }
+  for (const f of seaLife.figs.boats) f.g.visible = boats.some(b => b.f === f);
+  for (const f of seaLife.figs.fish) f.g.visible = false;
+  Object.assign(seaLife, { boats, fish, gulls });
   {
-    const c = spot(7);
+    const c = whaleAt;
     seaLife.figs.whale.g.visible = false;
     seaLife.whale = c ? { f: seaLife.figs.whale, x: c[0], z: c[1], t: -6 } : null;
   }
-  // (last, so nothing else changes place)
-  for (const b of seaLife.boats)
-    for (let i = 0; i < 60 && inBoatPicture(b.cx, b.cz); i++) {
-      const c = spot(4);
-      if (c) [b.cx, b.cz] = c;
-    }
 }
 function stepSeaLife(dt) {
   for (const b of seaLife.boats) {
@@ -1320,7 +1356,8 @@ function buildSet(def) {
     seaLand: (on, now = true) => {
       if (!s.seaAsk) return;
       s.seaAsk.land = on ? s.seaAsk.all : [];
-      if (now) buildSea();
+      // ('soon': a little every frame, in a film)
+      if (now) buildSea(now === 'soon');
     },
     myFigures: () => s.figs, // the camera jumps instead of gliding (the treehouse's telescope: from the room to an island far off, and back)
     // for toys (toys.js): take her over, give her back, send her somewhere first, ask where she can stand (the world's measure)
@@ -7501,11 +7538,12 @@ function bake(root) {
  *  every corner remembers its colour and which row it belongs to (aK), and the graphics chip does the rocking from the clock (uTick) */
 const seaTick = { value: 0 },
   seaMats = new Map();
-function bakeSea(rows, root, turned = false) {
+function* bakeSea(rows, root, chunks, turned = false) {
   const lots = new Map(),
     v = new THREE.Vector3();
-  root.updateMatrixWorld(true);
   for (const r of rows) {
+    r.m.updateMatrixWorld(true);
+    yield;
     const o = r.m,
       P = o.geometry.attributes.position,
       N = o.geometry.attributes.normal,
@@ -7540,6 +7578,7 @@ function bakeSea(rows, root, turned = false) {
   out.userData.live = true;
   out.name = 'sea';
   for (const lot of lots.values()) {
+    yield;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(lot.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(lot.n, 3));
@@ -7569,7 +7608,7 @@ function bakeSea(rows, root, turned = false) {
     m.frustumCulled = false;
     out.add(m);
     g.computeBoundingBox();
-    seaChunks.push({ m, way, box: g.boundingBox.clone().expandByScalar(0.6) });
+    chunks.push({ m, way, box: g.boundingBox.clone().expandByScalar(0.6) });
   }
   root.add(out);
   return out;
@@ -8122,6 +8161,7 @@ const STORY_POINTS = [
       ],
       // (the fair, one for each step in the save: fair.js. Where she stands follows from the step)
       ...[
+        ['jungle', 'The fair: washed ashore', 'ashore'],
         ['jungle', 'The fair: alone in the jungle'],
         ['square', 'The fair: through the great doors, all white'],
         ['asked', 'The fair: the fairy has asked, the stage door is open'],
@@ -8131,7 +8171,7 @@ const STORY_POINTS = [
         ['ribbon', 'The fair: together again'],
         ['boat', 'The fair: the boat on its rails'],
         ['done', 'The fair: the star is hers, the sea is open']
-      ].map(([step, name]) => [
+      ].map(([step, name, spot]) => [
         name,
         {
           stage: 'baby',
@@ -8143,8 +8183,10 @@ const STORY_POINTS = [
             fair: { step, prints: STEPS.indexOf(step) >= 3 ? PRINTS : [] },
             ...(step === 'done' ? { parrotOar: 'back' } : {})
           },
-          at: ['regenboog', 'stand-' + step],
-          seen: ['ei', 'uitgekomen', 'eiland']
+          at: ['regenboog', spot || 'stand-' + step],
+          seen: ['ei', 'uitgekomen', 'eiland'],
+          // (she falls into the sea: fair-ashore.js)
+          ...(spot === 'ashore' ? { after: 'ashore' } : {})
         }
       ]),
       // (by boat to the castle: fair-cliff.js. `row`: where the boat is, in the world's measure)
@@ -8567,6 +8609,10 @@ if (TESTING && SAVED && SAVED.after) {
     if (after.row) {
       shared.boat.launch('regenboog');
       shared.boat.goTo(...after.row);
+      camCut = true;
+    }
+    if (after === 'ashore') {
+      shared.rainbow.land();
       camCut = true;
     }
     if (after === 'ending') goHome();
@@ -9514,6 +9560,7 @@ function frame(now) {
   }
   // the sea rows rock gently, each its own way
   if (stepped) {
+    if (seaWork) seaStep(5);
     if (seaBaked) seaTick.value = tick;
     else for (const r of seaRows) r.m.position.x = r.base + Math.sin(tick * 0.05 + r.k * 1.7) * 0.12;
   }

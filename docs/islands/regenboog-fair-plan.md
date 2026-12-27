@@ -47,7 +47,8 @@ The map as it is to be built (the garden in the west, because the boat, the beac
 | # | She sees | She does | What happens | What makes the next step clear | If she is stuck |
 | --- | --- | --- | --- | --- | --- |
 | 1. Eruption | The star close by, the sea growls | nothing (film, exists: `starchase.js`, `boat.js` blast) | Thrown up into the sky. From up there: an island coming out of the sea, smoke and steam, not clear what it is. The three of them and the boat fly apart | She falls towards green | |
-| 2. Alone | She comes down in a clearing in the far west: broken leaves, trees, nothing else. No wall, no doors, no bell, no sea, from here or anywhere on the path. It is dim under the trees | sits, gets up, walks the one path | She looks both ways: nobody. Bubble: her sister and her unicorn | The path goes on to the right; something red flies by behind the trunks | A call from far, and the red thing flies by again, on ahead |
+| 2. Washed ashore (`fair-ashore.js`) | She falls into the sea before a shore: sand with ripples in it, coral, weed, a closed wood along it, rocks behind her. Nobody. No wall, no doors, no lion to be seen from there | nothing at first; then walks the one way, west along the water and round the corner to where the wood opens (x -27, z 42) | Under, and up again; a big wave takes her along and rolls her onto the sand. She lies there, sits up, spits out a small fish that hops back into the sea, shakes the water out of her hair, looks both ways: nobody. Bubble: her sister and her unicorn. **Three holes** in the sand sigh by turns: she stands on one, and it all comes out of another, higher the longer she stands; stepping off, or standing there too long (up she goes), it comes out of her own. The small fish comes along now and then. No part in the story | The wood is shut and dark, and only at the end light and a path show | Something red flies by along the wood, to the left |
+| 2a. The glade | It is dim under the trees, high grass, the three round leaves. No sea to be seen from the path | walks on | | The path goes on to the right; something red flies by behind the trunks | A call from far, and the red thing flies by again, on ahead |
 | 3. The parrot (agreed that he matters) | Halfway, at a bend: nobody yet | walks on | A giggle, exactly her sister's: she jumps up and looks round, hopeful, both ways. Then the parrot comes down out of the trees and does it again: it was him | He flies to the next branch and looks back. It gets a little lighter | He comes back to the nearest branch and calls |
 | 4. The leaves | The path goes in under a curtain of leaves far higher than she is, a thin line of light between them, the parrot beside it. The small snake lies on a stone on the way | pushes the leaves (a tap on them or on the parrot, or she walks into them); may tap the snake | They shake, bend and go apart: there stand the doors, whole, for the only time, seen from far behind her and low down. A few notes on a harp; she takes some steps and stands still. The leaves stay apart. Snake: one tap, it ties itself in a knot, looks at it, and slides loose again. No part in the story | The path goes on to the doors, the parrot flies to the bell | The leaves shake, the parrot calls |
 | 5. The doors | (Rung as a whole lion, 5a.) Enormous old fairground doors, a sleeping sun on them, seen wide from a little above. A bell on a post, with a rope at her height | pulls the rope | A big bell sound. A hatch slides open in the right door: two eyes. They look left, right, down, see a lion, are not sure; she roars; wide they go, and blink. Hatch shut. A clonk, light in the seam, and the great doors slide apart | The doors stand wide open and she walks in; inside she shakes the outfit off and the wind takes it | The rope swings by itself; the parrot sits on the bell post and pecks it |
@@ -252,7 +253,7 @@ One field, `gear.fair`, an object. Missing means: not there yet. Everything on t
 
 | step | set when | She stands, when loaded | Where the story picks up |
 | --- | --- | --- | --- |
-| `jungle` | landed | the clearing | 2 |
+| `jungle` | landed | the shore, or the glade if that spot is not known | 2 |
 | `square` | through the great doors | inside the doors | 6 |
 | `asked` | the fairy's bubble seen | the square | stage door open, 8 |
 | `paper` | the roll rolled up (`prints` kept) | the workshop | 11 |
@@ -355,7 +356,9 @@ Everybody made with `S.figure` on this island can be wrapped without doing anyth
 
 **Saving:** the game is kept at every step and at the end of every film or toy, with the place where it brought her. At `party` a place in the workshop does not count: she is put beside the parcels. At the splash the jetty is kept, though they still sit in the boat.
 
-**The steam at the eruption** (`mist` in a shot, `paper.js`) hides the white fair until she has come down in the clearing, and thins out by itself in the seconds after.
+**The sea round the island is cut a little every frame** while it comes up (`S.seaLand(true, 'soon')`, `cutSea` in `paper.js`): all at once it takes a second, and the film stood still. She flies south over the water first and then along the shore, so that the camera does not go through the treetops (`wet` in `boat.js`).
+
+**The steam at the eruption** (`mist` in a shot, `paper.js`) hides the white fair until she has come down in the sea, and thins out by itself in the seconds after.
 
 **A thing that sinks out of the picture keeps its tap spot**, under the ground before the lens: its answer gives `'on'` while it is down, or a tap on the ground there goes to it.
 

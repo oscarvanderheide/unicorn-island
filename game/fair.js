@@ -18,6 +18,8 @@ export const ALONE = ['jungle', 'square', 'asked', 'paper', 'small', 'party'];
  *  white: with little on it, white paper would not be seen for hers in a white fair */
 export const PAPERS = ['#f6b9ce', '#aadfc9', '#434b82', '#cbb5ef', '#bd9065', '#3d7a74'];
 export const SPOTS = {
+  // (where the wave leaves her, and the glade where the wood begins)
+  ashore: [0.9, 46.3],
   landing: [-24.6, 36.2],
   snake: [-12.5, 33.7],
   bell: [-6.2, 28.8],
@@ -27,8 +29,8 @@ export const SPOTS = {
   carousel: [-41.6, 5.0],
   hall: [-3, 6.6],
   bath: [-31.6, 23.0],
-  // (the soft blocks beside it, to jump from: fair-bath.js)
-  hop: [-26.95, 24.25],
+  // (where they get on the soft blocks beside it: fair-bath.js)
+  hop: [-25.7, 24.25],
   parcels: [-3.1, 20.1],
   stage: [7, 17],
   // (well clear of the paint on the left: the snapper's red cushion is at its near end)

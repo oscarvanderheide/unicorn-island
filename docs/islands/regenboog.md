@@ -19,7 +19,9 @@ to go straight back in after the ride for what they have not tried yet.
 
 Bubble = what is in the thought bubble. The step in brackets is what the save keeps (`gear.fair.step`). Every beat in full: [the plan](regenboog-fair-plan.md).
 
-1. **Thrown ashore** (`jungle`). After the seven rings the sea bursts open under the boat. She lands alone in a small jungle. *Bubble, she: her sister and her unicorn.* The parrot
+1. **Thrown ashore** (`jungle`). After the seven rings the sea bursts open under the boat. She falls into the sea, alone; a wave rolls her onto a shore, she sits up and
+   spits out a small fish. *Bubble, she: her sister and her unicorn.* One quiet way leads along the water, past coral and weed that stood on the sea's bottom a minute ago, and round the
+   corner to where the wood opens. The parrot
    giggles like her sister and leads her to a curtain of huge leaves. Behind it stand enormous old
    fairground doors with a sleeping sun on them, between round bushes. She hears steps and hides behind a bush: the lion strolls by, rings, two eyes look out,
    glad to see him, and the great doors slide open for him, and shut again. She rings too: the eyes get a fright, shake no, and the hatch slams. (Behind the doors her surprise is
@@ -58,6 +60,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 
 | Area | The real place, and who keeps it | What is there | Page |
 | --- | --- | --- | --- |
+| The shore, x -31..7, z 40..49 | What was the sea's bottom until the island came up. Nobody's | in the east high rocks that shut it, along the wood coral and weed in three small groups, ripples in the sand, three holes with the sea under them; in the west it goes round the corner into the glade, high rocks in the water behind it (they hide the wall). Open on purpose: nearly all of it, for being alone | [plan](regenboog-fair-plan.md) |
 | Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, the round leaves behind it, one winding path through high grass (`tallgrass.js`, darker and a bit longer than the garden's; none where the ground changes in the east, nor between the leaves and the doors), the swing over it, the lion at its last bend, the leaves; the theatre in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
 | The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, round bushes and trees on both sides, the chameleon and his berries in the leaves on the right, the bush she hides behind on the path's right. The great doors slide open for good when she has rung (`square`) | [plan](regenboog-fair-plan.md) |
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
@@ -84,7 +87,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 
 `game/set-regenboog.js` is the ground, the cameras and what is built; `game/fair.js` the steps, places and what all pieces share. Each piece is a `game/fair-<piece>.js`, with what it does at its top:
 
-- jungle and doors: `jungle`, `lion`, `doors`, `disguise`, `theatre`
+- shore, jungle and doors: `ashore`, `jungle`, `lion`, `doors`, `disguise`, `theatre`
 - street and surprise: `street`, `townhall`, `square`, `guests`, `keepers`, `parade`, `fairy`, `dark`
 - workshop: `workshop`, `barn`, `puddles`, `stamps`, `glitter`, `snapper`, `wrap`; the prints themselves in `game/paperworks.js`
 - garden: `garden`, `ways`, `lawn` (with `game/tallgrass.js`), `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`

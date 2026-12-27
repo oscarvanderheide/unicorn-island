@@ -140,6 +140,13 @@ export function dorpLand() {
   );
   // the beach: the same shore a good step further out (where the coast turns in sharply, what would fold over itself goes)
   const SAND = inset(GRASS, -1.35).filter(([x, z]) => edgeDist(GRASS, x, z) > 1.2);
+  // the cove: where the gardens' shore meets the pond's, the sand lies wide in the corner, in one hollow curve
+  const COVE = [...q([-14.9, 17], [-16.3, 13.2], [-21.4, 11.75], 14), [-21.4, 11.75]];
+  {
+    const corner = ([x, z]) => x > -21.4 && x < -14 && z > 10.9 && z < 17,
+      i = SAND.findIndex(corner);
+    SAND.splice(i, SAND.filter(corner).length, ...COVE);
+  }
   // her home's shelf, a storey above the square: its front edge curls back at the right, where the lane goes down
   const HIGH = cut(
     [
@@ -178,7 +185,7 @@ export function dorpLand() {
     86,
     0.03
   );
-  return { SAND, GRASS, HIGH, KNOLL, POND, ISLE };
+  return { SAND, GRASS, HIGH, KNOLL, POND, ISLE, COVE };
 }
 /** the forest's two bays, in its own measure (after the spread): coves [middle x, z, half width, half depth, seed] reaching
  *  up into the land from the south shore, one each side of where the village's bridge lands, so the landing glade stands
@@ -515,8 +522,34 @@ export function regenboogLand() {
     8,
     0.08
   );
+  // the shore she is washed up on (fair-ashore.js): it lies against the jungle's south side, a step lower, and goes round its south-west corner
+  const BEACH = shoreThrough(
+    [
+      [5.8, 42.0],
+      [7.6, 44.4],
+      [6.2, 47.4],
+      [2.4, 48.9],
+      [-3.0, 49.4],
+      [-9.5, 48.7],
+      [-16.0, 49.4],
+      [-22.5, 49.1],
+      [-27.8, 47.4],
+      [-30.8, 44.4],
+      [-31.0, 41.4],
+      [-28.8, 39.6],
+      [-25.4, 39.8],
+      [-22.0, 41.8],
+      [-15.0, 42.4],
+      [-8.0, 41.8],
+      [0.0, 41.8]
+    ],
+    607,
+    8,
+    0.07
+  );
   return {
     SAND,
+    BEACH,
     GRASS: inset(SAND, 0.8),
     // (beside the station in the garden, out of sight of the jungle)
     bridge: { x0: -55.3, x1: -49.9, z0: 19.4, z1: 20.6 },

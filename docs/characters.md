@@ -163,6 +163,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | flamingos flamingo, flamingo2 | 1 changes legs and lifts both, 2 loops its neck; each joins in the other's | own |
 | parrot (papegaai) | squawks; the oar and drum story | own |
 | the fair's parrot (kermispapegaai) | flies by, red behind the trunks, while she is alone; giggles just like her sister, so that she looks round, and only then shows himself; flies ahead to the leaves and the doors, and pecks at the bell | own |
+| the fair's small fish, on the shore | she spits it out when she has washed up, and it hops back into the sea; later it comes along in every third jet out of a hole in the sand | own |
 | the fair's small snake (kermisslang) | a tap: ties himself in a bow, looks at it, is proud of it, and pulls himself loose | own |
 | the fair's zebra (after the surprise) | a tap: his stripes come out in colours; then they are dots; then they slide down and lie round his feet like socks, till they are black and in place again | own |
 | the fair's two alpacas, in the garden | the hairdos and the gum bubble of the two above | |
