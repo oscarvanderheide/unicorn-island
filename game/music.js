@@ -37,7 +37,9 @@ let ac = null,
   now = null,
   want = null,
   indoors = false;
-const QUIET = /[?&](set|test|dev)\b/.test(location.search) && !/[?&]music\b/.test(location.search); // (no music in a test or a set opened on its own, unless ?music)
+// No music in a test, or in a set opened on its own, unless ?music. With ?dev it plays as in the game itself.
+const has = q => new RegExp(`[?&]${q}\\b`).test(location.search);
+const QUIET = (has('test') || (has('set') && !has('dev'))) && !has('music');
 const buffers = {},
   loading = {};
 
