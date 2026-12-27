@@ -1,4 +1,6 @@
-// Grass to walk through: cut-paper tufts that stay where they stand, bend away from whoever walks through and slowly stand up again. No wind.
+// Grass to walk through: cut-paper tufts that stay where they stand, keep the small footprints of whoever walks through and stand up again within some
+// seconds. It does not part for anybody: only what is under a foot lies down. Flowers
+// are never trodden on: a tuft with flowers in it leans aside for whoever passes. No wind.
 //   tallGrass(S, { box, high, hues, daisies })   one drawing on the screen for all of it, however many tufts
 //     box    [x0, z0, x1, z1], the set's measure: where there may be grass
 //     high   (x, z) => how high it stands there, 0 none .. 1 up to her knees (more is longer grass)
@@ -7,9 +9,9 @@
 //     fine   true: loose thin blades, each cut by itself, instead of the garden's broad fans (those read as little crowns on a plain lawn)
 //     .mow(x, z, r)   cuts it short there (mower.js) and says how many quarter steps were still long; it is long again after some 15 seconds
 //     loose  with `fine`: only a few blades in a tuft, each standing by itself with lawn between them
-//     walkers () => [[x, z, r]]: who else than the girls and the unicorn walks through it (the set's measure)
-// How it bends: a small sheet over the box remembers for every quarter of a step which way the grass lies and how flat; whoever walks presses on it, and every
-// frame it rises a little. The card of a tuft looks its bend up in that sheet by itself, so a thousand tufts cost no more thought than ten.
+//     walkers () => [[x, z]]: who else than the girls and the unicorn walks through it (the set's measure)
+// How it bends: every tuft carries which way it lies and how flat. A foot that is put down presses the few tufts under it, and those rise a little every frame;
+// all the others cost nothing. What is mown is kept in a small sheet over the box, for every quarter of a step.
 import { THREE, PAPER, rng } from './kit.js';
 import { movers } from './walkfx.js';
 
@@ -22,7 +24,16 @@ const KINDS = 5,
   WIDE = (TALL * W) / H,
   CELL = 0.25,
   // how long it lies before it stands again
-  RISE = 0.28,
+  RISE = 0.4,
+  EVEN = 0.08,
+  // a footprint: how far it reaches, how far the feet stand apart, and one step
+  FOOT = 0.42,
+  // (in grass over her knees wider, and more on the side of the camera: or the grass before it hides every print, and her legs)
+  DEEPER = 0.2,
+  APART = 0.15,
+  STEP = 0.58,
+  // how near somebody comes before a flower leans aside
+  ROOM = 0.62,
   // cut grass: how long it stays short, and how long it then takes to grow
   SHORT = 12,
   GROW = 4;
@@ -142,11 +153,11 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   /* ---------------- the sheet that remembers ---------------- */
   const nx = Math.ceil((x1 - x0) / CELL),
     nz = Math.ceil((z1 - z0) / CELL),
-    lie = new Float32Array(nx * nz * 2),
     bytes = new Uint8Array(nx * nz * 4).fill(128),
     pressed = new THREE.DataTexture(bytes, nx, nz, THREE.RGBAFormat);
   pressed.magFilter = pressed.minFilter = THREE.LinearFilter;
   pressed.needsUpdate = true;
+  // (the tufts that lie, till they stand again)
   const awake = new Set(),
     // (the sheet's blue: how much is cut off. `mown`: which cells, and how long ago)
     mown = new Map();
@@ -177,7 +188,13 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   // (lit as the lawn is, not as a card that stands up)
   const n = geo.attributes.normal;
   for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 0.94, 0.34);
-  const kind = new Float32Array(at.length);
+  const kind = new Float32Array(at.length),
+    // (which way each lies or leans; and a 1 for a tuft with flowers in it)
+    aside = new Float32Array(at.length * 3),
+    lean = new THREE.InstancedBufferAttribute(aside, 3),
+    blooms = [];
+  lean.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aside', lean);
   geo.setAttribute('kind', new THREE.InstancedBufferAttribute(kind, 1));
   // (no relief: on a card pressed almost flat it came out as black specks)
   const mat = new THREE.MeshStandardMaterial({ map, alphaTest: fine ? 0.36 : 0.5, roughness: 0.93, side: THREE.DoubleSide });
@@ -193,7 +210,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     sh.uniforms.uLie = { value: pressed };
     sh.uniforms.uBox = { value: new THREE.Vector4(x0, z0, nx * CELL, nz * CELL) };
     sh.vertexShader =
-      'attribute float kind; uniform sampler2D uLie; uniform vec4 uBox;\n' +
+      'attribute float kind; attribute vec3 aside; uniform sampler2D uLie; uniform vec4 uBox;\n' +
       sh.vertexShader
         .replace(
           '#include <uv_vertex>',
@@ -205,14 +222,16 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
         .replace(
           '#include <project_vertex>',
           `vec4 mvPosition = instanceMatrix * vec4( transformed.x, transformed.y * keep, transformed.z, 1. );
-           vec2 foot = instanceMatrix[3].xz;
-           vec2 lie = ( texture2D( uLie, ( foot - uBox.xy ) / uBox.zw ).rg - .502 ) * 2. * ( 1. - mown );
+           vec2 lie = aside.xy * ( 1. - mown ) * ( 1. - aside.z ), over = aside.xy * aside.z;
            float up = position.y / ${TALL.toFixed(2)}, flat1 = min( 1., length( lie ) );
            mvPosition.xz += lie * up * ( .25 + .75 * up ) * .42;
            mvPosition.y -= ( mvPosition.y - instanceMatrix[3].y ) * flat1 * .86;
+           // (flowers: over to the side, their heads up)
+           mvPosition.xz += over * up * up * .34;
+           mvPosition.y -= up * dot( over, over ) * .1;
            // (pressed down it lies in its own shade: that is the trail behind her)
            // (cut, it has the colour of the plain lawn: it shows because it is short)
-           vColor *= ( 1. - .3 * flat1 ) * mix( vec3( 1. ), vec3( 1.12, 1.05, 1.2 ), mown );
+           vColor *= ( 1. - .46 * flat1 ) * mix( vec3( 1. ), vec3( 1.12, 1.05, 1.2 ), mown );
            mvPosition = modelViewMatrix * mvPosition;
            gl_Position = projectionMatrix * mvPosition;`
         );
@@ -244,6 +263,10 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
         .multiplyScalar(0.94 + R() * 0.06)
     );
     kind[i] = daisy(x, z) && R() < 0.5 ? KINDS - 1 : Math.floor(R() * (KINDS - 1));
+    if (daisies && kind[i] === KINDS - 1) {
+      aside[i * 3 + 2] = 1;
+      blooms.push([x, z, i * 3]);
+    }
   });
   mesh.receiveShadow = true;
   mesh.castShadow = false;
@@ -255,30 +278,49 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   /* ---------------- who walks through it ---------------- */
   const was = new Map();
   let quiet = 0;
-  const press = (x, z, r, dx, dz, dt) => {
-    const i0 = Math.max(0, Math.floor((x - r - x0) / CELL)),
-      i1 = Math.min(nx - 1, Math.ceil((x + r - x0) / CELL)),
-      k0 = Math.max(0, Math.floor((z - r - z0) / CELL)),
-      k1 = Math.min(nz - 1, Math.ceil((z + r - z0) / CELL));
-    for (let k = k0; k <= k1; k++)
-      for (let i = i0; i <= i1; i++) {
-        const cx = x0 + (i + 0.5) * CELL - x,
-          cz = z0 + (k + 0.5) * CELL - z,
-          d = Math.hypot(cx, cz);
-        if (d > r) continue;
-        // away from her, and along with where she goes
-        let u = cx / (d + 0.12) + dx * 0.8,
-          v = cz / (d + 0.12) + dz * 0.8;
-        const l = Math.hypot(u, v) || 1,
-          s = Math.min(1, (1 - d / r) * 3.2),
-          n = (k * nx + i) * 2,
-          now = Math.hypot(lie[n], lie[n + 1]);
-        if (s < now) continue;
-        const e = 1 - Math.exp(-dt * 16);
-        lie[n] += ((u / l) * s - lie[n]) * e;
-        lie[n + 1] += ((v / l) * s - lie[n + 1]) * e;
-        awake.add(n);
-      }
+  // the tufts by the step they stand in
+  const byStep = new Map(),
+    stepOf = (x, z) => Math.floor(x) * 4096 + Math.floor(z);
+  at.forEach(([x, z], i) => {
+    if (aside[i * 3 + 2]) return;
+    const k = stepOf(x, z);
+    if (!byStep.has(k)) byStep.set(k, []);
+    byStep.get(k).push(i);
+  });
+  // one foot on the ground: the tufts under it lie down the way she goes, those just round it a little
+  const press = (x, z, dx, dz, r, dt) => {
+    const e = 1 - Math.exp(-dt * 14);
+    for (let a = Math.floor(x - r); a <= Math.floor(x + r); a++)
+      for (let b = Math.floor(z - r); b <= Math.floor(z + r); b++)
+        for (const i of byStep.get(stepOf(a, b)) || []) {
+          const s = Math.min(1, (1 - Math.hypot(at[i][0] - x, at[i][1] - z) / r) * 2),
+            n = i * 3;
+          if (s <= 0 || s < Math.hypot(aside[n], aside[n + 1])) continue;
+          aside[n] += (dx * s - aside[n]) * e;
+          aside[n + 1] += (dz * s - aside[n + 1]) * e;
+          awake.add(n);
+        }
+  };
+  // left, right, left: every step puts the other foot down, and it stays there until its next turn
+  const tread = (who, x, z, dt) => {
+    let o = was.get(who);
+    if (!o || Math.hypot(x - o.x, z - o.z) > 1) was.set(who, (o = { x, z, dx: 0, dz: -1, gone: STEP, side: 1, feet: [] }));
+    const l = Math.hypot(x - o.x, z - o.z);
+    if (l > 0.004) {
+      o.dx = (x - o.x) / l;
+      o.dz = (z - o.z) / l;
+    }
+    o.x = x;
+    o.z = z;
+    o.gone += l;
+    if (o.gone >= STEP) {
+      o.gone = 0;
+      o.side = -o.side;
+      const deep = DEEPER * Math.min(1, Math.max(0, (high(x, z) - 0.5) / 0.7));
+      o.feet = [...o.feet.slice(-1), [x - o.dz * APART * o.side, z + o.dx * APART * o.side + deep * 0.7, o.dx, o.dz, FOOT + deep]];
+    }
+    for (const f of o.feet) press(...f, dt);
+    return l;
   };
   return {
     tufts: at.length,
@@ -297,20 +339,41 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     },
     step({ dt }) {
       const near = [
-        ...movers(S).map(f => [f, f.x - ox, f.z - oz, f === girl || f === S.uni ? 0.62 : 0.56, f.y + (f.lift || 0) - ground(f.x - ox, f.z - oz)]),
-        ...walkers().map((p, i) => [i, p[0], p[1], p[2], 0])
+        ...movers(S).map(f => [f, f.x - ox, f.z - oz, f.y + (f.lift || 0) - ground(f.x - ox, f.z - oz)]),
+        ...walkers().map((p, i) => [i, p[0], p[1], 0])
       ];
       let rustle = false;
-      for (const [who, x, z, r, y] of near) {
-        const o = was.get(who) || [x, z];
-        was.set(who, [x, z]);
-        if (y > 0.35 || x < x0 - 1 || x > x1 + 1 || z < z0 - 1 || z > z1 + 1) continue;
-        const dx = x - o[0],
-          dz = z - o[1],
-          l = Math.hypot(dx, dz);
-        press(x, z, r, l > 0.004 ? dx / l : 0, l > 0.004 ? dz / l : 0, dt);
+      const passing = [];
+      for (const [who, x, z, y] of near) {
+        if (y > 0.35 || x < x0 - 1 || x > x1 + 1 || z < z0 - 1 || z > z1 + 1) {
+          was.delete(who);
+          continue;
+        }
+        const l = tread(who, x, z, dt);
+        passing.push([x, z]);
         if (who === girl && l > 0.01 && high(x, z) > 0.3) rustle = true;
       }
+      // flowers go aside quickly and come back slowly
+      let leans = false;
+      for (const [x, z, n] of blooms) {
+        let u = 0,
+          v = 0;
+        for (const [px, pz] of passing) {
+          const d = Math.hypot(x - px, z - pz);
+          if (d > ROOM) continue;
+          const k = Math.min(1, (1 - d / ROOM) * 1.8) / (d + 0.02);
+          u += (x - px) * k;
+          v += (z - pz) * k;
+        }
+        if (!u && !v && !aside[n] && !aside[n + 1]) continue;
+        const e = 1 - Math.exp(-dt * (u || v ? 9 : 1.8)),
+          m = Math.max(1, Math.hypot(u, v));
+        aside[n] += (u / m - aside[n]) * e;
+        aside[n + 1] += (v / m - aside[n + 1]) * e;
+        if (!u && !v && Math.hypot(aside[n], aside[n + 1]) < 0.01) aside[n] = aside[n + 1] = 0;
+        leans = true;
+      }
+      if (leans || awake.size) lean.needsUpdate = true;
       quiet -= dt;
       if (rustle && quiet <= 0) {
         quiet = 0.42;
@@ -326,17 +389,14 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
       if (!awake.size) return;
       const fall = Math.exp(-dt * RISE);
       for (const n of awake) {
-        const l = Math.hypot(lie[n], lie[n + 1]),
+        const l = Math.hypot(aside[n], aside[n + 1]),
           // (slowly at first, and at the end not for ever)
-          to = Math.max(0, l * fall - dt * 0.05),
+          to = Math.max(0, l * fall - dt * EVEN),
           k = l ? to / l : 0;
-        lie[n] *= k;
-        lie[n + 1] *= k;
-        bytes[n * 2] = 128 + Math.round(lie[n] * 127);
-        bytes[n * 2 + 1] = 128 + Math.round(lie[n + 1] * 127);
-        if (to < 0.004) awake.delete(n);
+        aside[n] *= k;
+        aside[n + 1] *= k;
+        if (!to) awake.delete(n);
       }
-      pressed.needsUpdate = true;
     }
   };
 }

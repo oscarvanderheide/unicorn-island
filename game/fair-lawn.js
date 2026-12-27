@@ -4,7 +4,7 @@
 //                teacups, waves to the wheel, balls to the ball bath, sleepers to the station
 //   the lawn     short round every ride and along the paths; a tapir with a push mower is never done
 //   the pond     deeper in the middle, small waves that drift, stones along its bank, koi
-//   the grass    to their knees over most of it, and it bends for whoever walks through (tallgrass.js); short round every ride and along the paths
+//   the grass    to their knees over most of it, and it keeps the footprints of whoever walks through (tallgrass.js); short round every ride and along the paths
 //   the edges    flowers, one kind to a stretch; small stones along the paths, three white fences
 import { THREE, card, slab, blob, paper, whiteEdge, rng, circlePts, inPoly, edgeDist, grassMap, grassBump } from './kit.js';
 import { clipTo } from './polyclip.js';
