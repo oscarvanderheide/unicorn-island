@@ -2,7 +2,7 @@
 
 ## What is in play
 
-- The seven existing island recordings stay. Village and beach alternatives are listening tests only. Both flight auditions, Soar and Glide, were rejected. Keep the existing music unchanged.
+- The village plays Cozy Game Folk. The other six island recordings stay. Beach alternatives are listening tests only. Both flight auditions, Soar and Glide, were rejected. Keep the other music unchanged.
 - 108 recordings are in the game: animals, shared actions and materials. Load new island effects on entry and suppress calls after travel. `game/sfx/CREDITS.md` has the complete
   inventory with every prompt. In the [sound list](sound-list.md) a row with ✓ has its recording; the other rows still have to be made.
 - Use the shared warm click, pop and squeeze recordings for simple feedback. Match the material when it is visible or held. Wood, glass, brass, paper, stone, cloth, sand and leaves each have a distinct sound. Keep the pitches of musical toys and limit repeated mechanical sounds.
@@ -49,7 +49,7 @@ Rules that already hold in this game:
 
 ## What there is now
 
-- **Seven music tracks** in `game/music/` (free recordings, chosen by ear), one an island, played by `game/music.js`. They set the mood quite
+- **Seven music tracks** in `game/music/` (free recordings, chosen by ear; the village's was made for the game), one an island, played by `game/music.js`. They set the mood quite
   well, so listen to them first. Each stays until its new one is liked better in a side-by-side comparison.
 - **108 recordings**, played by `game/recordings.js`, and in the village also by `game/village-audio.js` (greetings in passing).
 - **Some 80 effects made by code** (`const sfx` in `game/paper.js`): short electronic tones and hisses, used where there is no recording yet and as a fallback.

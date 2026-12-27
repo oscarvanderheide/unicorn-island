@@ -1,4 +1,4 @@
-// Each island's own calm music: recorded tracks Oscar picked by ear (sounds.html), free to use (CC0, see music/CREDITS.md).
+// Each island's own calm music: recorded tracks Oscar picked by ear (sounds.html), see music/CREDITS.md.
 // It lives in a file of its own and only looks at the stage from outside (window.__p.stats().set: which set she stands on),
 // so paper.js needs no change. One track per island; a room or a cave keeps its island's track, softer. Moving to another
 // island crossfades over a few seconds. A track that loops seamlessly starts again with a short overlap; a piece with an
@@ -26,7 +26,7 @@ const ROOMS = {
   kersthuis: 'sneeuw'
 };
 const roomOf = n => ROOMS[n] || (n.startsWith('kasteel') || n === 'schatkamer' ? 'kasteel' : null);
-const LOOPS = new Set(['dorp', 'wei', 'regenboog', 'sneeuw']); // the others end softly and are better after a pause
+const LOOPS = new Set(['wei', 'regenboog', 'sneeuw']); // the others end softly and are better after a pause
 const VOL = 0.3,
   INDOORS = 0.5,
   FADE = 3,
