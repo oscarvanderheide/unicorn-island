@@ -398,7 +398,7 @@ const BEECH_CROWN = {
   }
 };
 /** its wood, one card behind the crown: a stout silver trunk, two steep branches up into the leaves (clear of where her sister's
- *  feet dangle, right of them) and round feet for roots, never points: pointed ones looked scary. 100 to a step, the ground at 270 */
+ *  feet dangle, right of them) and round feet for roots, never points: pointed ones looked scary. 100 to a step, the ground at 273 */
 const BEECH_WOOD = {
   w: 200,
   h: 280,
@@ -456,6 +456,8 @@ const BEECH_WOOD = {
         [x + w * 0.5, y + 2],
         [x + w, y]
       ]);
+    // the crown's shade
+    ink(g, 'rgba(70,55,60,.24)', E(100, 62, 80, 50));
     // the round eye where a branch once was
     piece(g, '#a29d90', E(108, 184, 10, 8), 0.4);
     ink(g, '#80796d', E(108, 184, 5, 4));
@@ -475,8 +477,8 @@ function beech(S, x, z, onTap) {
   turn.userData.live = true;
   g.add(turn);
   const wood = standCard(BEECH_WOOD, 2.8);
-  wood.position.y = -0.1;
-  wood.receiveShadow = true;
+  // (it takes no shadows: they drew a weave of fine lines on it. The crown's shade is printed on)
+  wood.position.y = -0.07;
   turn.add(wood);
   const crown = new THREE.Group();
   crown.position.y = 2.75;
