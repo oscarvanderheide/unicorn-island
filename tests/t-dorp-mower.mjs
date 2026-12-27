@@ -137,11 +137,13 @@ export default async function (t) {
         // (put down as a tap on her does)
         await t.ev(`__p.toyDo('maaier', 'tap')`);
         await t.sleep(1500);
-        const lay = (await m()).at;
+        let lay = (await m()).at;
         for (const from of ['beside it', 'from afar']) {
           if (from === 'from afar') {
             await t.ev(`__p.toyDo('maaier', 'tap')`);
             await t.sleep(1200);
+            // (she took it from the side: it may lie somewhere else now)
+            lay = (await m()).at;
             await t.ev(`__p.placeAt(${at(d - 2.1)})`);
             await t.sleep(1800);
           }
