@@ -463,7 +463,7 @@ with nothing beneath it. No second dance music: two at once was a mess.
 | `whale-song` | a whale's song, short, warm and friendly, three different phrases | 2.5 | 3 | N | `whale` ✓ `whale-song` |
 | `sea-bottle` | a bottle bobs, a cork, a rolled note | 1.4 | 1 | N | `voyage.js` |
 | `eruption-rumble` | the sea growls, far off; three files, each nearer | 3 | 3 | B | `starchase.js` |
-| `eruption` | a great soft "whoomp" of water, and up they go | 3 | 1 | B | `starchase.js`, `boat.js` |
+| `eruption` | a great soft "whoomp" of water, and up they go | 3 | 1 | B | `eruption.js` |
 | `dive-under` | under water: the world goes dull | 1.2 | 1 | N | `set-duik.js` |
 | `swim-under` | one kick of the flippers under water | 0.7 | 4 | S | `set-duik.js` |
 | `fish-school` | forty small fish turn at once | 0.6 | 3 | S | `set-duik.js` ✓ `fish-school` |

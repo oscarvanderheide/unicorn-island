@@ -382,6 +382,14 @@ export function voyage(S, ferry, over = null) {
       rings.forEach((r, i) => (r.done = i < n));
     },
     seek: to => chase.seek(to),
+    /** the island comes up now, wherever she was */
+    erupt() {
+      onward = true;
+      blasts++;
+      passed = 7;
+      ferry.putAt(over.x, over.z);
+      chase.now();
+    },
     state: () => ({
       rings: rings.map(r => r.done),
       passed,
@@ -418,7 +426,7 @@ export function voyage(S, ferry, over = null) {
       }
       if (chase) chase.step(dt);
       // (somebody in the boat, sitting: the rings come up, the nearest first; nobody: down they go again)
-      const rows = fs.mode === 'sail' || fs.mode === 'dock' || fs.mode === 'blast';
+      const rows = fs.mode === 'sail' || fs.mode === 'dock';
       rowT = rows ? rowT + dt : 0;
       for (const [i, r] of rings.entries()) {
         // The return trip is free sailing. The hoops come back at the beach.
@@ -468,6 +476,7 @@ export function voyage(S, ferry, over = null) {
       if (
         chase &&
         !onward &&
+        !chase.on() &&
         sailing() &&
         end.up > 0.7 &&
         (end.done || (bt.x > end.p.x + 1 && (bt.z > end.p.z - 24 || bt.x > over.x)))

@@ -676,14 +676,21 @@ const view = new THREE.Frustum(),
   viewM = new THREE.Matrix4();
 /* Cutting it takes a second. So it is work that can stop after any row: at once when a set is built, and a few milliseconds a frame when the
    island comes up in the middle of a film. The old sea lies there until the new one is whole */
-let seaWork = null;
-function buildSea(soon = false) {
+let seaWork = null,
+  // (cut ahead, and kept back until a film has something before it: `seaLand(true, 'held')`, `seaShow()`)
+  seaHeld = false;
+function buildSea(soon = false, held = false) {
+  seaHeld = held;
   seaWork = cutSea();
   if (!soon) seaStep(Infinity);
 }
 function seaStep(ms) {
   const till = performance.now() + ms;
-  while (seaWork && performance.now() < till) if (seaWork.next().done) seaWork = null;
+  while (seaWork && performance.now() < till) {
+    const q = seaWork.next();
+    if (q.done) seaWork = null;
+    else if (q.value === 'held') return;
+  }
 }
 function* cutSea() {
   const root = new THREE.Group(),
@@ -765,6 +772,7 @@ function* cutSea() {
     yield* turnedSea(waveMasks, { x0, x1, z0, z1, fine, blues }, root, turned);
     yield* bakeSea(turned, root, chunks, true);
   }
+  while (seaHeld) yield 'held';
   swap();
   yield* buildSeaLife(land, x0, x1, z0, z1);
 }
@@ -1377,7 +1385,25 @@ function buildSet(def) {
       if (!s.seaAsk) return;
       s.seaAsk.land = on ? s.seaAsk.all : [];
       // ('soon': a little every frame, in a film)
-      if (now) buildSea(now === 'soon');
+      if (now) buildSea(now === 'soon' || now === 'held', now === 'held');
+    },
+    /** the sea that was cut ahead (`seaLand(true, 'held')`): there it is, whole */
+    seaShow: () => {
+      seaHeld = false;
+      seaStep(Infinity);
+    },
+    /** this set's pictures that nobody has seen yet, drawn a few at a time (`ms` a call): in a quiet moment of a film, before the set is there all at once */
+    drawSoon: ms => {
+      sortAhead();
+      const q = pile.get(s),
+        till = performance.now() + ms;
+      if (!q) return 0;
+      for (const kind of ['rest', 'walks'])
+        while (q[kind].length && performance.now() < till) {
+          const job = q[kind].shift();
+          if (!job.made?.()) job();
+        }
+      return q.rest.length + q.walks.length;
     },
     myFigures: () => s.figs, // the camera jumps instead of gliding (the treehouse's telescope: from the room to an island far off, and back)
     // for toys (toys.js): take her over, give her back, send her somewhere first, ask where she can stand (the world's measure)
@@ -8764,16 +8790,16 @@ if (!STORY && ASK.has('bay')) {
     shared.island.now();
     uni.become(uniSpec());
     if (!leaving) {
-      const bow = shared.rainbow;
-      [girl.x, girl.lift, girl.z] = bow.top;
-      bow.land();
+      shared.rainbow.land();
       camCut = true;
     }
   } else if (set.name === 'strand' && part === 'eruption') {
     gear.wings = false;
+    // (her sister is with them on this trip: `crew`, set-regenboog.js)
+    Object.assign(gear, { star: 'seen', oars: true, island: false, fair: null });
+    quest.stage = 'baby';
     uni.become(uniSpec());
-    const [x, z] = sets.find(q => q.name === 'strand').toys.voyage.state().over;
-    shared.boat.previewBlast(x, z);
+    sets.find(q => q.name === 'strand').toys.voyage.erupt();
     camCut = true;
   } else if (set.name === 'strand' && part === 'voyage') {
     gear.wings = false;
@@ -9974,7 +10000,9 @@ function frame(now) {
   } // (mama is only where a set or the ending shows her)
   // the two real lights go to the two lit lamps nearest her
   {
+    // (an island that lies on the bottom of the sea lights nothing up here)
     const lit = sets
+      .filter(q => q.sunk !== 'down')
       .flatMap(q => q.lamps.filter(Boolean).map(d => ({ d, q })))
       .filter(o => o.d.intensity > 0.001)
       .map(o => ({ ...o, far: Math.hypot(o.d.position.x + o.q.ox - girl.x, o.d.position.z + o.q.oz - girl.z) }))

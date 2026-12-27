@@ -137,7 +137,7 @@ export default async function (t) {
         if (k % 4 === 0) await shot('film-' + k);
       }
       ok(await until(async () => (await js(`__p.toy('voyage')`)).blasts, 60), 'thrown up');
-      for (let k = 1; k < 40 && (await js('__p.info()')).playing; k++) {
+      for (let k = 1; k < 70 && (await js('__p.info()')).playing; k++) {
         await t.sleep(+(process.env.EVERY || 700));
         await shot('blast-' + k);
       }

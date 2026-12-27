@@ -211,7 +211,7 @@ const trunkPic = {
   }
 };
 // the crown of a high tree: leaves all the way round, so it is whole from below and from the air too
-const treetop = (c1, c2, rib) => ({
+export const treetop = (c1, c2, rib) => ({
   w: 420,
   h: 330,
   draw(g) {
@@ -1306,8 +1306,7 @@ export function jungle(S, fair) {
       // the leaves: apart for good once she has pushed them, and for whoever is behind them already
       const open = leavesOpen(),
         there = stage();
-      // (not yet while the sea throws her through the air: the picture comes over these trees, fair-ashore.js)
-      front.visible = girl.z - oz > 41.4 && girl.y + (girl.lift || 0) < 4.2;
+      front.visible = girl.z - oz > 41.4;
       for (const q of ways) q.t.visible = q.w.visible = q.h.visible = q.is === there;
       for (const { is, w, hx, hz } of EDGES) {
         w[2] = is === there ? hx : -9;

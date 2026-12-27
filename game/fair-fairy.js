@@ -1809,8 +1809,8 @@ export function fairy(S, fair) {
   // (how she feels: fair.mood)
   fair.parts.fairy = {
     both: () => open()[0] && open()[1],
-    /** she has seen the two parcels coming, or finds them there */
-    gifts: () => fair.at() === 'party' && !(film?.name === 'krijgt' && film.t - film.b < COME + 1.8)
+    /** from the fairy's no until both screens stand: what is going on here? */
+    puzzling: () => film?.name === 'vraagt' && !!film.b && (film.part || 0) < 3 && film.t - film.b > 0.9
   };
   const tear = i => {
     if (torn[i] > 2 || fair.at() !== 'party' || film) return;

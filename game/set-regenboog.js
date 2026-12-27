@@ -98,8 +98,8 @@ export default {
       risen = false,
       first = true,
       late = false,
-      rises = 0,
-      riseT = 6.5;
+      rises = 0;
+    const riseT = 6.5;
     const [mx, mz] = S.at([-3, 14]);
     let cut = false;
     const riseNow = () => {
@@ -107,8 +107,9 @@ export default {
       rising = -1;
       S.sink(false);
       S.raise(0);
-      // (coming up in the film it is being cut already: `rise`)
-      if (!cut) S.seaLand(true);
+      // (in a film it was cut already: `ready`, `rise`)
+      if (cut) S.seaShow();
+      else S.seaLand(true);
       cut = false;
       S.gear.island = true;
     };
@@ -118,11 +119,17 @@ export default {
       now: () => {
         if (!risen) riseNow();
       },
-      // (fast: under her boat, which it throws up into the sky)
-      rise: (fast = false) => {
+      /** in a film (starchase.js): the sea is cut round it already, a little every frame, but nothing of it shows yet; `now` brings it */
+      ready: () => {
+        if (risen || cut) return;
+        cut = true;
+        S.seaLand(true, 'held');
+      },
+      /** its pictures, drawn a few at a time while the film has nothing else to do */
+      paint: ms => S.drawSoon(ms),
+      rise: () => {
         if (risen || rising >= 0) return false;
         rising = 0;
-        riseT = fast ? 2.2 : 6.5;
         rises++;
         S.sink('rising');
         // (the sea round it is cut meanwhile, a little every frame: all at once the film stood still for a second)
@@ -132,14 +139,10 @@ export default {
         return true;
       }
     };
-    /* where the blast throws her down (starchase.js, boat.js): she alone, into the sea before the shore (fair-ashore.js). Her unicorn and the boat fly on, out
-       of the picture. (The name is from the rainbow that stood here) */
+    /* where the blast throws her down (starchase.js): she alone, into the sea before the shore (fair-ashore.js). (The name is from the rainbow that
+       stood here) */
     const [lx, lz] = S.at(FALL);
     S.shared.rainbow = {
-      top: [lx, WATER_Y, lz],
-      wet: true,
-      foot: S.at([-52, 4]),
-      boatTo: S.at([46, 2]),
       land() {
         S.stopPlay();
         girl.x = lx;

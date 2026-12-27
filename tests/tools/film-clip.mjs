@@ -5,7 +5,7 @@
 //   sh tests/tools/film-sheet.sh meet                              -> tmp-shots/film-meet.mp4 and tmp-shots/film-meet.png
 // Every sound that starts meanwhile is written down with its moment (film-<name>.json): node tests/tools/film-sounds.mjs meet lays them out, each
 // with the picture as it was just then. That shows whether a sound comes at the right moment, not how it sounds.
-// ONLY: land, meet, leaves, bell, ask, give, hug, ride, cliff, whale, feather, berg (the meadow's first look at the mountain, the storm, and back through the waterfall; stenen, stenen2: the stepping stones; the camera of every frame in tests/tmp/berg-cam.json) (several with commas; each begins at a point of the story book)
+// ONLY: land (the last ring to the shore), erupt and sea (its two halves), meet, leaves, bell, ask, give, hug, ride, cliff, whale, feather, berg (the meadow's first look at the mountain, the storm, and back through the waterfall; stenen, stenen2: the stepping stones; the camera of every frame in tests/tmp/berg-cam.json) (several with commas; each begins at a point of the story book)
 const [OX, OZ] = [155.05, 53.53];
 export default async function (t) {
   const fs = await import('node:fs');
@@ -55,6 +55,8 @@ export default async function (t) {
         window.__draw = setInterval(() => {
           g.setTransform(1, 0, 0, 1, 0, 0);
           g.drawImage(v, 0, 0, all.width, all.height);
+          const wet = document.querySelector('.watersheet');
+          if (wet && wet.style.visibility !== 'hidden') g.drawImage(wet.firstChild, 0, 0, all.width, all.height);
           if (!over || over.style.visibility === 'hidden') return;
           g.drawImage(over.firstChild, 0, 0, all.width, all.height);
           for (const e of over.querySelectorAll('ellipse, circle, polygon')) {
@@ -177,6 +179,21 @@ export default async function (t) {
       await start();
       await until(async () => (await toy('voyage')).blasts, 60);
       await whole('land', async () => (await toy('kermis')).alone && (await playing()));
+    },
+    // (only the island coming up, from the second in which all is still till she is in the sea; and the sea by itself, to where she may walk)
+    async erupt() {
+      await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?set=strand&bay=eruption&test`);
+      await until(() => t.ev('!!window.__p'), 30);
+      await start();
+      await until(async () => (await toy('voyage')).chase.t < 0, 40);
+      await rest(2500);
+      await save('erupt');
+    },
+    async sea() {
+      await story('The fair: washed ashore');
+      await t.ev(`__p.toyDo('aangespoeld', 'film')`);
+      await start();
+      await whole('sea', async () => (await toy('aangespoeld')).film > 0.1, 1);
     },
     async meet() {
       await story('The fair: alone in the jungle');

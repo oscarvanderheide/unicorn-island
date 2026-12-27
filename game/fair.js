@@ -292,11 +292,11 @@ export function theFair(S) {
     /* ---- alone ---- */
     /** her sister and her unicorn are back, a moment before the save says so (as they jump out of the parcels) */
     together: () => S.alone(false),
-    /** how she feels, all of it: sad in the jungle, for she has lost them; confused from her first sight of the white fair; glad
-     *  (null) as soon as she sees the two parcels come */
+    /** how she feels, all of it: glad (null), except while the story says something else. Sad as she thinks of the two she has lost (fair-ashore.js),
+     *  confused while the fairy hides something from her (fair-fairy.js); both only for that moment */
     mood() {
-      if (!at() || past('ribbon') || fair.parts.fairy?.gifts()) return null;
-      return at() === 'jungle' && S.girl.z > S.at([0, LINES.wall.z])[1] ? 'sad' : 'confused';
+      if (!at() || past('ribbon')) return null;
+      return fair.parts.ashore?.sad() ? 'sad' : fair.parts.fairy?.puzzling() ? 'confused' : null;
     },
 
     /* ---- where, in the world's measure ---- */

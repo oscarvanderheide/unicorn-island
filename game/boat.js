@@ -592,11 +592,7 @@ export function ferry(S, ends0) {
   //  shake, free, after() } }, the film after the last ring, starchase.js)
   let cine = null,
     auto = null;
-  // the island rising under the boat (voyage.js): a rumble, then the boat is thrown up into the sky; she and her unicorn fly
-  // in a high arc, she down to the landing in the jungle (set-regenboog.js, S.shared.rainbow), it and the boat out of the
-  // picture: she is alone there, and the boat is kept out of sight until the last parcel is open (`boatTo`, `hide`)
-  let blastQ = null,
-    boarding;
+  let boarding;
   const remember = () => {
     S.gear.boat = ends[at].name;
   }; // (where the boat lies is kept in the save: she is never left on an island without it)
@@ -672,7 +668,7 @@ export function ferry(S, ends0) {
           Math.sin(t * 3) * 0.03 + (Math.sin(t * 29) * 0.05 + Math.sin(t * 17) * 0.03) * (q.shake || 0)
         );
         g.position.y += up;
-        // (`rock`: how far its bow is up, its stern down)
+        // (`rock`: how far its bow is up, its stern down; or tumbling through the air, eruption.js)
         g.rotation.z += q.rock || 0;
         seat();
         // (the film may have her look at us: her hands and the oar go along)
@@ -787,165 +783,6 @@ export function ferry(S, ends0) {
             sfx.chime();
             break;
           }
-        }
-        return;
-      }
-      if (mode === 'blast') {
-        const B = blastQ;
-        B.t += dt;
-        const T = B.t;
-        if (T < B.wait) {
-          // the rumble: the water boils round the boat, it shakes
-          place(boat.x, boat.z, boat.a, Math.sin(T * 34) * 0.05 * T);
-          seat();
-          boat.v = 0;
-          oarsGo(0, t);
-          if (Math.floor(T * 8) !== Math.floor((T - dt) * 8)) {
-            const a = Math.random() * 6.283,
-              r = 1 + Math.random() * 1.5;
-            S.confetti(
-              boat.x + Math.cos(a) * r,
-              WATER_Y + 0.1,
-              boat.z + Math.sin(a) * r,
-              ['#cfeaf0', '#ffffff', '#9fd3e0'],
-              6,
-              undefined,
-              2.4
-            );
-            sfx.splash();
-          }
-          toy.look = [boat.x, boat.z];
-          toy.shot = { span: 15, tall: 10, rise: 0.3, riseTall: 0.45, dof: 0.3, range: 5, fx: 1, fz: 1, lag: 1 };
-          toy.rate = 1.2;
-          return;
-        }
-        if (!B.up) {
-          B.up = true;
-          // (her sister flies off too, over the back of the island into the haze: from here she is away)
-          B.mate = mine(S, crewSeat) ? S.zus() : null;
-          if (B.mate) B.from2 = [B.mate.x, B.mate.z];
-          B.from = { x: boat.x, z: boat.z, a: boat.a, ux: uni.x, uz: uni.z, gx: girl.x, gz: girl.z };
-          B.onUp();
-          sfx.whoosh();
-          S.confetti(boat.x, WATER_Y + 0.8, boat.z, ['#cfeaf0', '#ffffff', '#9fd3e0', '#8fc3e0'], 30, undefined, 4.2);
-        }
-        const e3 = q => (q >= 1 ? 1 : q <= 0 ? 0 : q * q * (3 - 2 * q)),
-          // (off in a third of a second, not in one frame)
-          since = T - B.wait,
-          // (onto the fair: longer in the air, so there is time to see who flies where)
-          k = Math.min(1, (since < 0.35 ? (since * since) / 0.7 : since - 0.175) / (B.boatTo ? 4.8 : 3.45)),
-          e = k,
-          top = 8.5,
-          [tx, ty, tz] = B.to; // (up high, then down onto the arch's top)
-        const gy = WATER_Y + BENCH + (ty - WATER_Y - BENCH) * e + Math.sin(k * Math.PI) * top;
-        // (into the sea before the shore: first south, over the water, and then along it. Straight there the camera went through the jungle's treetops)
-        girl.x = B.from.gx + (tx - B.from.gx) * (B.wet ? Math.pow(e, 1.7) : e);
-        girl.z = B.from.gz + (tz - B.from.gz) * (B.wet ? 1 - Math.pow(1 - Math.min(1, e / 0.75), 1.8) : e);
-        girl.lift = gy - girl.y;
-        girl.view = 'side';
-        girl.face = tx >= B.from.x ? 1 : -1;
-        // (`wet`: into the sea she comes down as she flew, with both arms up)
-        girl.poseName = k < 0.8 || B.wet ? 'up' : 'sit';
-        uni.inBoat = false;
-        girl.lean = k < 0.8 ? (-k / 0.8) * Math.PI * 2 * girl.face : 0; // (a somersault on the way)
-        if (!uni.away) {
-          const ku = Math.min(1, k * 1.02),
-            [ux, uz] = B.uniTo,
-            uy = WATER_Y + FLOOR + (B.uniY - WATER_Y - FLOOR) * ku + Math.sin(ku * Math.PI) * (top - 1);
-          uni.busy = true;
-          uni.x = B.from.ux + (ux - B.from.ux) * ku;
-          uni.z = B.from.uz + (uz - B.from.uz) * ku;
-          uni.lift = uy - uni.y;
-          uni.face = girl.face;
-          uni.lean = Math.sin(k * Math.PI) * 0.4 * -uni.face;
-        }
-        if (B.mate) {
-          const z = B.mate,
-            [ux, uz] = B.uniTo;
-          z.ownerSet = S.where();
-          z.x = B.from2[0] + (ux + 14 - B.from2[0]) * k;
-          z.z = B.from2[1] + (uz - 12 - B.from2[1]) * k;
-          z.lift = WATER_Y + BENCH + (0 - WATER_Y - BENCH) * k + Math.sin(k * Math.PI) * (top + 1) - (z.y || 0);
-          z.view = 'side';
-          z.poseName = 'up';
-          z.face = 1;
-          z.walking = false;
-          z.lean = k * Math.PI * 2;
-          if (k >= 1) {
-            z.out = false;
-            z.owner = z.poseName = null;
-            z.lift = z.lean = 0;
-          }
-        }
-        toy.look = [girl.x, girl.z];
-        toy.shot = {
-          // Look back out to sea as the island lifts her. The cake stays
-          // beyond the right edge until she explores the upper garden.
-          // (close by till she is high up: further back the camera stands behind the jungle's hills)
-          span: B.yaw0 === undefined ? 18 : 11 + 7 * e3((k - 0.22) / 0.3),
-          tall: B.yaw0 === undefined ? 13 : 8.5 + 4.5 * e3((k - 0.22) / 0.3),
-          yaw: 0.57 * (1 - k) + (B.yaw0 === undefined ? 0 : (B.yaw0 - 0.57) * (1 - e3(k / 0.4))),
-          clearAir: true,
-          // (steam over what comes up: from up here the fair behind its doors is only a guess)
-          mist: 0.97 * e3(since / 0.7),
-          rise: 0.17,
-          riseTall: 0.3,
-          // (lying down the picture is less high than upright: looking that far ahead of her, she was out of it)
-          ly: gy + (B.wet ? 1.3 : 3.25) * Math.cos(Math.PI * k) + 0.65,
-          dof: 0.65,
-          range: 4,
-          fx: 1,
-          fz: 1,
-          lag: 1
-        };
-        {
-          // (out of the film's last picture into this one, not from one frame to the next)
-          const w = e3(since / 0.8);
-          if (B.last && w < 1) {
-            toy.look = toy.look.map((v, i) => B.last.look[i] + (v - B.last.look[i]) * w);
-            for (const q of ['span', 'tall', 'rise', 'riseTall', 'ly', 'dof', 'range'])
-              if (typeof B.last.shot[q] === 'number') toy.shot[q] = B.last.shot[q] + (toy.shot[q] - B.last.shot[q]) * w;
-          }
-        }
-        toy.rate = 6; // (a little ahead of her on the way up: she goes up fast)
-        if (Math.floor(T * 6) !== Math.floor((T - dt) * 6))
-          S.confetti(girl.x, gy + 0.3, girl.z, ['#fbf7ee', '#e98f8f', '#f2d86b', '#8fc3e0'], 2, S.starGeo, 0.8);
-        {
-          const kb = Math.min(1, k / 0.85),
-            // (`boatTo`: away out of the picture; the boat is the last parcel of the fair, set-regenboog.js)
-            d = B.boatTo ? { x: B.boatTo[0], z: B.boatTo[1], a: 0 } : dock(B.at),
-            by = Math.sin(kb * Math.PI) * (top + 1.5); // the boat: tumbling over in the air, down by the island's jetty
-          boat.x = B.from.x + (d.x - B.from.x) * kb;
-          boat.z = B.from.z + (d.z - B.from.z) * kb;
-          g.position.set(boat.x, WATER_Y + by, boat.z);
-          g.rotation.set(
-            kb < 1 ? kb * Math.PI * 2 : 0,
-            B.from.a + (d.a - B.from.a) * kb,
-            kb < 1 ? kb * Math.PI * 1.3 : 0
-          );
-          oarsGo(kb < 1 ? 1 : 0, T * 3);
-          if (kb >= 1 && !B.splashed) {
-            B.splashed = true;
-            at = B.at;
-            remember();
-            if (B.boatTo) hidden(true);
-            else place(d.x, d.z, d.a, 0);
-            sfx.splash();
-            S.confetti(d.x, WATER_Y + 0.3, d.z, ['#cfeaf0', '#ffffff', '#9fd3e0'], 20, undefined, 3.2);
-          }
-        }
-        if (k >= 1) {
-          mode = null;
-          blastQ = null;
-          girl.lean = 0;
-          if (!uni.away) {
-            uni.lift = 0;
-            uni.lean = 0;
-            uni.busy = false;
-            uni.hopV = 3;
-          }
-          B.wet ? sfx.splash() : sfx.thud();
-          B.onLand();
         }
         return;
       }
@@ -1269,24 +1106,32 @@ export function ferry(S, ends0) {
     auto: o => {
       auto = o;
     },
-    previewBlast(x, z) {
+    /** she is in it, there on the open sea (?bay=eruption) */
+    putAt(x, z) {
+      allEnds();
       mode = 'sail';
-      boat.x = x;
-      boat.z = z;
-      place(x, z, boat.a, 0);
+      t = 0;
+      place(x, z, 0, 0);
       seat();
       toy.look = [x, z];
       S.play(toy);
-      this.blast({
-        wait: 1.75,
-        to: S.shared.rainbow.top,
-        wet: S.shared.rainbow.wet,
-        uniTo: S.shared.rainbow.foot,
-        uniY: 0,
-        boatTo: S.shared.rainbow.boatTo,
-        onUp: () => S.shared.island.rise(true),
-        onLand: () => S.shared.rainbow.land()
-      });
+    },
+    /** thrown away by the island that came up under it (starchase.js): it is on the fair somewhere, and kept out of sight until its parcel is open */
+    lost() {
+      allEnds();
+      mode = null;
+      cine = auto = null;
+      up = 0;
+      toy.cinema = false;
+      at = Math.max(
+        0,
+        ends.findIndex(e => e.name === 'regenboog')
+      );
+      remember();
+      const d = dock(at);
+      place(d.x, d.z, d.a, 0);
+      oarsGo(0, 0);
+      hidden(true);
     },
     /** she sits in it at jetty `name`, ready to row off (the end of the fair's ride: a splash, and there they are) */
     launch(name) {
@@ -1309,26 +1154,6 @@ export function ferry(S, ends0) {
       toy.look = [d.x, d.z];
       S.play(toy);
       seat();
-      return true;
-    },
-    blast: o => {
-      if (mode !== 'sail') return false;
-      allEnds();
-      cine = null;
-      auto = null;
-      mode = 'blast';
-      blastQ = {
-        t: 0,
-        up: false,
-        last: { look: [...toy.look], shot: { ...toy.shot } },
-        wait: 1.5,
-        at: Math.max(
-          0,
-          ends.findIndex(e => e.name === 'regenboog')
-        ),
-        ...o
-      };
-      sfx.whoosh();
       return true;
     },
     state: () => ({

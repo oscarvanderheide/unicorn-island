@@ -1,11 +1,13 @@
 // The shore before the jungle (docs/islands/regenboog-fair-plan.md, step 2): the island has thrown her into the sea, and a wave rolls her onto the
 // sand. One quiet way along the water, west and round the corner, to where the wood opens. A minute ago all this was the bottom of the sea: the sand
 // still lies in ripples, coral and weed stand on it and drip.
-//   film      down she comes, under and up again; the wave; she sits up, spits out a small fish, and sees that there is nobody
+//   film      under water, and up again like a cork; she floats, looks round, a small fish jumps over her; three waves, each higher than the one before.
+//             The third takes her along and rolls her onto the sand; she sits up, spits out the small fish, and sees that there is nobody
+//   the waves are rows of paper sea that only come up and go down, one after the other (`swell`): that is all that moves
 //   holes     three holes in the sand with sea under them, which sigh by turns. She stands on one: all of it comes out of the next. She stays there: up
 //             she goes. Now and then the small fish comes along
 //   fair.parts.ashore = { film() }
-import { THREE, WATER_Y, slab, blob, paper, whiteEdge, ribbon, rng } from './kit.js';
+import { THREE, WATER_Y, slab, card, blob, paper, whiteEdge, ribbon, rng } from './kit.js';
 import { piece, line, E, S as SM, C, P } from './cut.js';
 import { FIGS } from './figures.js';
 import { drawKid } from './kids.js';
@@ -14,6 +16,8 @@ import { bubbleOver } from './bubble.js';
 import { picture } from './fair-jungle.js';
 import { inset } from './lands.js';
 import { SPOTS } from './fair.js';
+import { waterSheet } from './watersheet.js';
+import { somersault, readySomersault, middleOf } from './somersault.js';
 
 /* ---------------- flat drawings ---------------- */
 const SISTERS = ['anna', 'fenna'];
@@ -150,66 +154,22 @@ const rock = (v, wet) => ({
         piece(g, c, C(x, y, x + (x - 145) * 0.3, y + l, 13, 6), 0.7);
   }
 });
-// the wave that brings her in: a high back, its top curling over to the left
-const WAVE = {
-  w: 460,
-  h: 190,
+/* the waves that bring her in. `HIGH`: how high a row stands out of the sea in its middle, x steps from there */
+const WIDE = 12,
+  HIGH = x => Math.exp(-((x / 2.7) ** 2));
+// the foam on top of the last one: it comes up from behind the row
+const CREST = {
+  w: 640,
+  h: 150,
   draw(g) {
-    piece(
-      g,
-      '#5f9fae',
-      SM([
-        [0, 190],
-        [40, 128],
-        [120, 62],
-        [230, 26],
-        [330, 40],
-        [410, 104],
-        [460, 190],
-        [230, 200]
-      ]),
-      0
-    );
-    piece(
-      g,
-      '#7fbcc0',
-      SM([
-        [10, 192],
-        [70, 136],
-        [150, 86],
-        [240, 60],
-        [320, 78],
-        [380, 130],
-        [430, 192],
-        [220, 200]
-      ]),
-      0.8
-    );
-    for (const [x, y, r] of [
-      [34, 138, 18],
-      [62, 108, 22],
-      [96, 80, 24],
-      [134, 56, 26],
-      [178, 38, 27],
-      [224, 28, 26],
-      [268, 28, 23],
-      [308, 38, 19]
-    ])
-      piece(g, '#fbf7ee', E(x, y, r, r * 0.86), 0.5);
-    for (const [x, y] of [
-      [130, 140],
-      [230, 118],
-      [320, 146]
-    ])
-      line(g, '#a9d5d6', 6, [
-        [x - 26, y + 10],
-        [x, y],
-        [x + 28, y + 8]
-      ]);
+    for (let i = 0; i < 15; i++) {
+      const x = (i - 7) / 2.15;
+      piece(g, '#fbf7ee', E(320 + x * 84, 118 - 84 * (HIGH(x) - 0.12), 34 - Math.abs(i - 7) * 1.6, 27 - Math.abs(i - 7) * 1.4), i ? 0.5 : 0);
+    }
   }
 };
 // a jet out of a hole: strips of paper that go up side by side and fall over at the top, each with a white end
-const JET = {
+export const JET = {
   w: 200,
   h: 260,
   draw(g) {
@@ -233,7 +193,7 @@ const JET = {
 
 /* ---------------- where ---------------- */
 /** where she comes down in the sea (the set's measure) */
-export const FALL = [5.4, 52.6];
+export const FALL = [2.6, 53.6];
 export const LOW = -0.24;
 const HOLES = [
     [-8.6, 46.6],
@@ -355,10 +315,65 @@ export function ashore(S, fair, BEACH) {
     root.add(m);
     return m;
   };
-  // (the splash where she goes in: the jet of the holes, but wide)
-  const plons = loose('fair-plons', JET, 2.1, 4);
-  const wave = loose('fair-golf', WAVE, 1.75, 4),
-    missing = bubbleOver(S, 'gedachte-alleen', MISSED, 0, 1.55, 'pick'),
+  /* a wave is ten rows of card, each just before a row of the sea, in its colours. They come up and go down again by turns, from far out to the shore */
+  const ROWS = 10,
+    // (how far such a row lies under water at rest, its middle)
+    DEEP = 1.9,
+    rows = [...Array(ROWS)].map((_, i) => {
+      const pts = [[-WIDE / 2, -1.7]];
+      for (let k = 0; k <= 60; k++) {
+        const x = (k / 60 - 0.5) * WIDE;
+        pts.push([x, HIGH(x) + Math.sin(x * 2.1 + i * 2.3) * 0.05 + Math.sin(x * 0.8 + i * 1.3) * 0.03]);
+      }
+      pts.push([WIDE / 2, -1.7]);
+      const g = new THREE.Group(),
+        m = card(pts, 0.05, paper(['#5f9fae', '#6fb0b8', '#4f8ea2', '#7fbcc0', '#5a97a8'][i % 5]), whiteEdge),
+        foam = picture('fair-schuimkop', CREST, 150 / 84, 3);
+      foam.position.z = -0.05;
+      m.castShadow = foam.castShadow = false;
+      g.add(m, foam);
+      g.userData.live = g.userData.walkIn = true;
+      for (const q of [m, foam]) {
+        q.userData.live = q.userData.walkIn = true;
+        q.raycast = () => {};
+      }
+      g.visible = false;
+      root.add(g);
+      return { g, foam };
+    });
+  // the water that runs up the sand with her and back: a sheet and its white rim, bent over the edge of the land
+  const tongue = ['#fbf7ee', '#93cbcf'].map((col, i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 30, 18), paper(col, { side: THREE.DoubleSide }));
+    m.receiveShadow = true;
+    m.userData.live = m.userData.walkIn = true;
+    m.raycast = () => {};
+    m.frustumCulled = false;
+    m.visible = false;
+    root.add(m);
+    return { m, i };
+  });
+  /** its front edge at `z0` (the set's measure), round `x0` */
+  const runUp = (x0, z0) => {
+    for (const { m, i } of tongue) {
+      m.visible = z0 < 49.6;
+      if (!m.visible) continue;
+      const p = m.geometry.attributes.position,
+        rim = i ? 0 : 0.17;
+      for (let r = 0; r <= 18; r++)
+        for (let c = 0; c <= 30; c++) {
+          const u = c / 15 - 1,
+            v = r / 18,
+            x = u * (2.1 + rim) * (0.9 + 0.12 * v),
+            // (round in front, with three scallops)
+            front = z0 - rim + u * u * u * u * 1.5 + 0.13 * Math.cos(u * 9.4),
+            z = front + (50.7 - front) * v;
+          p.setXYZ(r * 31 + c, x0 + x, LOW + 0.05 + i * 0.012 - Math.max(0, z - 48.5) * 0.3, z);
+        }
+      p.needsUpdate = true;
+      m.geometry.computeVertexNormals();
+    }
+  };
+  const missing = bubbleOver(S, 'gedachte-alleen', MISSED, 0, 1.55, 'pick'),
     fish = S.figure('kustvisje', { ...PROPS.vis, size: 0.42 });
   fish.thing = true;
   fish.g.visible = false;
@@ -383,7 +398,8 @@ export function ashore(S, fair, BEACH) {
     };
   const fishStep = dt => {
     if (!hops) return;
-    hopT += dt / 0.62;
+    // (over her head it goes slower: a jump to look at)
+    hopT += dt / (hops[0][4] || 0.62);
     if (hopT >= 1) {
       hops = hops.slice(1);
       hopT = 0;
@@ -406,32 +422,46 @@ export function ashore(S, fair, BEACH) {
     fish.lean = (k - 0.5) * 1.3 * -fish.face;
   };
 
-  /* She has come down in the sea: gone under; up again, a big breath, and a look round; then the wave takes her along and rolls her onto the
-     sand, and goes back without her. She lies there; sits up; something is in her cheeks: a small fish, which hops off into the water. She shakes the
-     sea out of her hair, gets up, and looks one way and the other. Nobody. She thinks of whom she misses */
+  /* She has come down in the sea, and the picture is under water (watersheet.js). It sinks away, and up she comes, a big breath; she floats, looks one way
+     and the other, and round at the island that was not there before. A small fish jumps over her. Then the waves: one that lifts her, a higher one, and
+     one that takes her along and rolls her onto the sand, and goes back without her. She lies there; sits up; something is in her cheeks: the small
+     fish, which hops off into the water. She shakes the sea out of her hair, gets up, and looks one way and the other. Nobody. She thinks of whom she
+     misses. Then she looks up again, glad: along the water there is a way */
   const [HX, HZ] = SPOTS.ashore,
     T = {
-      up: 1.5,
-      wave: 4.0,
-      take: 5.0,
-      sand: 7.2,
-      sits: 9.4,
-      spit: 11.0,
-      shake: 13.2,
-      stand: 14.4,
-      miss: 17.2,
-      end: 22.2
+      clear: 0.7,
+      up: 1.7,
+      left: 2.9,
+      right: 4.1,
+      back: 5.3,
+      fish: 6.7,
+      waves: [
+        // [when it comes up far out, how high, how long it takes to the shore]
+        [7.5, 0.34, 2.7],
+        [9.6, 0.56, 2.7],
+        [11.9, 1.05, 3.0]
+      ],
+      roll: 14.45,
+      sand: 15.75,
+      sits: 17.9,
+      spit: 19.4,
+      shake: 21.5,
+      stand: 22.7,
+      other: 23.7,
+      miss: 25.4,
+      glad: 30.1,
+      end: 31.7
     },
     // first the sea, where she came down; and as the wave takes her, the sand
     OUT = {
-      ax: ox + 3.4,
-      az: oz + 51.4,
+      ax: ox + 1.9,
+      az: oz + 51.6,
       fx: 0.4,
       fz: 0.4,
       lag: 1,
-      span: 10,
-      tall: 8.5,
-      rise: 0.24,
+      span: 11,
+      tall: 9,
+      rise: 0.25,
       riseTall: 0.36,
       ly: 0.25,
       fy: 0,
@@ -453,73 +483,118 @@ export function ashore(S, fair, BEACH) {
       dof: 0.4,
       range: 4
     };
+  /** the waves at time `t`: every row as high as the wave that passes there. How high she is lifted at (x, z); `row0` the row of the sea right before her */
+  let row0 = 0;
+  const ROW = 0.75,
+    FAR = 4.0,
+    LAST = -5.1,
+    where = ([from, , long], t) => FAR + (LAST - FAR) * between(t, from, from + long),
+    swell = (at, t) =>
+      T.waves.reduce((sum, q, i) => {
+        const p = between(t, q[0], q[0] + q[2]);
+        if (p <= 0 || p >= 1) return sum;
+        const high = q[1] * soft(between(p, 0, 0.26)) * (1 - soft(between(p, 0.86, 1)));
+        return sum + high * Math.exp(-(((at - where(q, t)) / (i === 2 ? 1.15 : 1)) ** 2));
+      }, 0),
+    seaRows = t =>
+      rows.forEach(({ g, foam }, i) => {
+        const at = (i - 5) * ROW,
+          high = swell(at, t);
+        g.visible = high > 0.015;
+        g.position.set(FALL[0], -0.56 - DEEP + 0.9 * between(high, 0, 0.12) + high, row0 + at + 0.05);
+        // (the last one carries foam)
+        foam.position.y = -0.62 - 0.55 * (1 - soft(between(high, 0.55, 0.95)));
+        foam.visible = high > 0.5;
+      });
   const washed = {
     cinema: true,
     shot: OUT,
-    rate: 1.5,
+    rate: 1.1,
     step(dt) {
       const was = film,
         at = s => was < s && film >= s;
       film += dt;
       const t = film;
-      washed.shot = t < T.take ? OUT : SEEN;
+      washed.shot = t < T.roll - 0.5 ? OUT : SEEN;
+      // (all under water, and it sinks away)
+      waterSheet().show(t < 0.25 ? 1 : 1 - soft(between(t, 0.25, 0.25 + T.clear)), t + 1);
       const [fx, fz] = FALL;
+      if (!row0) {
+        // (right behind a row of the sea, which hides her as far as her shoulders)
+        row0 = (S.seaCrest(ox + fx, oz + fz)?.z ?? oz + fz) - oz;
+        readySomersault(girl);
+      }
+      const hz = row0 - 0.08;
       girl.walking = false;
       girl.view = 'side';
-      if (t < T.take) {
+      seaRows(t);
+      if (t < T.roll) {
         // under, and up again like a cork
-        const deep = t < 0.5 ? -1.5 * soft(between(t, 0, 0.5)) : -1.5 * (1 - soft(between(t, T.up - 0.35, T.up + 0.2)));
-        to(fx, fz, WATER_Y - 0.5 + deep + (t > T.up ? Math.sin((t - T.up) * 3.2) * 0.07 : 0));
-        girl.lean = t > T.up ? Math.sin((t - T.up) * 2.3) * 0.09 : 0;
-        girl.poseName = t > T.up && t < T.up + 0.9 ? 'up' : null;
-        girl.face = t < 2.7 ? -1 : t < 3.7 ? 1 : -1;
-        if (at(0.05)) drops(fx, fz, WATER_Y + 0.2, 34, 4.2);
-        if (at(T.up)) {
+        const v = t - T.up,
+          last = where(T.waves[2], t),
+          taken = t > T.waves[2][0] + 0.5 && last < -0.1,
+          deep = v < -0.3 ? -1.6 : v < 0 ? -1.6 + 1.6 * soft((v + 0.3) / 0.3) : 0.42 * Math.exp(-2.6 * v) * Math.sin(v * 7),
+          z = taken ? Math.max(LAST + 0.6, last) : 0,
+          calm = 1 - 0.7 * between(t, T.waves[2][0], T.waves[2][0] + 1);
+        to(fx, hz + z, WATER_Y - 0.5 + deep + swell(z, t) + (v > 0.8 ? Math.sin((v - 0.8) * 2.6) * 0.06 * calm : 0));
+        girl.lean = v > 0.6 ? Math.sin((v - 0.6) * 1.9) * 0.08 : 0;
+        girl.poseName = (v > -0.3 && v < 0.9) || last < 1.2 ? 'up' : null;
+        girl.face = t < T.right ? -1 : t < T.back ? 1 : -1;
+        if (t < T.left && v > 0.9) girl.view = 'front';
+        if (t > T.back && t < T.fish - 0.15) girl.view = 'back';
+        // (after the fish, as it goes over; and out to sea: what is coming there?)
+        if (t > T.fish - 0.15 && t < T.fish + 0.55) girl.face = 1;
+        if (t > T.waves[2][0] - 0.2 && last > 1.2) girl.view = 'front';
+        if (at(T.up - 0.1)) {
           sfx.splash();
-          drops(fx, fz, WATER_Y + 0.3, 18, 3);
+          drops(fx, hz + 0.1, WATER_Y + 0.3, 24, 3.2);
         }
+        if (at(T.up + 0.9)) sfx.sigh();
+        if (at(T.fish - 0.3)) {
+          sfx.splash(0.6);
+          drops(fx + 1.9, hz + 0.3, WATER_Y + 0.2, 8, 1.8);
+          send([
+            [fx + 1.9, hz + 0.25, WATER_Y - 0.35, 1.75, 1.25],
+            [fx - 1.7, hz + 0.25, WATER_Y - 0.35, 0]
+          ]);
+        }
+        if (at(T.waves[0][0] + 0.9)) sfx.swish(1.5);
+        if (at(T.waves[1][0] + 0.9)) sfx.swish(3);
+        if (at(T.waves[2][0] + 0.3)) sfx.gust();
+        if (taken && at(T.waves[2][0] + 1.6)) sfx.giggle();
         // (bubbles, where she is)
-        if (t > 0.6 && t < T.up && Math.floor(t * 5) !== Math.floor((t - dt) * 5)) sfx.blub();
+        if (t < T.up && Math.floor(t * 5) !== Math.floor((t - dt) * 5)) sfx.blub();
       }
+      // it breaks: up the sand it runs with her, over and over, and slides back into the sea
       {
-        // up fast, and falling back slower
-        const k = t < 0.22 ? soft(t / 0.22) : 1 - soft(between(t, 0.35, 1.15));
-        plons.visible = t < 1.15;
-        plons.position.set(fx, WATER_Y - 0.35, fz + 0.1);
-        plons.scale.set(0.8 + 0.7 * soft(between(t, 0, 0.9)), Math.max(0.02, k), 1);
+        const q = between(t, T.roll - 0.35, T.sand + 0.1),
+          home_ = between(t, T.sand + 0.55, T.sand + 2.6);
+        if (q > 0 && home_ < 1) runUp(1.4, 50.5 - 5.1 * (1 - (1 - q) ** 1.7) + 5.2 * soft(home_));
+        else for (const { m } of tongue) m.visible = false;
       }
-      if (at(T.wave)) sfx.gust();
-      {
-        const k = between(t, T.wave - 0.6, T.sand),
-          e = k < 0.42 ? k * 0.72 : 0.3024 + (k - 0.42) * 1.2028,
-          high = between(t, T.wave - 0.6, T.take) * (1 - soft(between(t, T.sand - 0.7, T.sand + 0.3)));
-        wave.visible = high > 0.02;
-        if (wave.visible) {
-          wave.position.set(
-            fx + 3.4 + (HX + 1.1 - fx - 3.4) * e,
-            WATER_Y - 0.5 + e * 0.25,
-            fz + 0.5 + (HZ + 0.45 - fz - 0.5) * e
-          );
-          wave.scale.set(1 + 0.25 * (1 - high), 0.12 + 0.88 * high, 1);
-        }
-        if (t >= T.take && t < T.sand) {
-          // over and over in its foam
-          const q = soft(between(t, T.take, T.sand));
-          to(
-            fx + (HX - fx) * q,
-            fz + (HZ - fz) * q,
-            WATER_Y - 0.45 + Math.sin(q * Math.PI) * 0.75 + (LOW - WATER_Y + 0.45) * q
-          );
-          girl.poseName = 'up';
-          girl.face = -1;
-          girl.lean = q * (Math.PI * 2 + Math.PI / 2);
-          if (Math.floor(t * 7) !== Math.floor((t - dt) * 7)) drops(girl.x - ox, girl.z - oz, WATER_Y + 0.4, 4, 2);
-        }
+      if (at(T.roll)) {
+        sfx.splash(1.8);
+        drops(fx, 49.4, WATER_Y + 0.7, 22, 2.8);
       }
+      if (t >= T.roll && t < T.sand) {
+        // (one turn and a quarter: she ends flat on her front, her head to the left. Her card turns about her middle)
+        const q = between(t, T.roll, T.sand),
+          e = 1 - (1 - q) ** 1.5,
+          mid = middleOf(girl),
+          // (from where the wave has her)
+          w0 = Math.max(LAST + 0.6, where(T.waves[2], T.roll)),
+          z0 = hz + w0,
+          y0 = WATER_Y - 0.5 + swell(w0, T.roll),
+          y1 = LOW + 0.185 - mid;
+        girl.face = -1;
+        to(fx + (HX - mid - fx) * e, z0 + (HZ - z0) * e, y0 + (y1 - y0) * soft(between(q, 0, 0.55)) + Math.sin(Math.min(1, q / 0.5) * Math.PI) * 0.12);
+        somersault(girl, 0.06 + 0.94 * q, 1.25);
+        if (Math.floor(t * 8) !== Math.floor((t - dt) * 8)) drops(girl.x - ox, girl.z - oz + 0.1, LOW + 0.25, 4, 1.8);
+      }
+      if (at(T.sand)) somersault(girl, null);
       if (at(T.sand)) {
-        sfx.splash();
         sfx.puff();
-        drops(HX, HZ, LOW + 0.1, 20, 2.4);
+        drops(HX - 0.6, HZ, LOW + 0.1, 10, 1.6);
       }
       if (t >= T.sand) to(HX, HZ, LOW + 0.025 + (t < T.sits ? 0.16 : 0));
       if (t >= T.sand && t < T.sits) {
@@ -538,7 +613,7 @@ export function ashore(S, fair, BEACH) {
                 ? Math.sin((t - T.shake) * 26) * 0.13
                 : 0;
         girl.poseName = t < T.stand ? 'sit' : null;
-        girl.face = t < 15.4 ? -1 : t < 16.6 ? 1 : -1;
+        girl.face = t < T.other ? -1 : t < T.other + 1.2 ? 1 : -1;
         if (at(T.sits)) sfx.squeeze();
         if (at(T.spit - 0.7)) sfx.gulp();
         if (at(T.spit)) {
@@ -556,20 +631,33 @@ export function ashore(S, fair, BEACH) {
         if (at(T.shake)) sfx.shake ? sfx.shake() : sfx.rustle();
       }
       if (at(T.miss)) missing.show(4.2, girl, null, 1, Math.max(0, SISTERS.indexOf(girl.kid)));
+      // (she shakes it off: a hop, and on along the water)
+      if (at(T.glad + 0.35)) {
+        girl.hopV = 2.2;
+        sfx.hop();
+      }
       if (t > T.end) over();
     }
   };
   const over = () => {
     film = -1;
-    wave.visible = false;
+    row0 = 0;
+    waterSheet().show(0);
+    somersault(girl, null);
+    for (const { g } of rows) g.visible = false;
+    for (const { m } of tongue) m.visible = false;
     girl.poseName = null;
     girl.lean = girl.lift = 0;
     girl.face = -1;
     if (S.playing() === washed) S.stopPlay();
   };
   fair.parts.ashore = {
+    /** she thinks of her sister and her unicorn (fair.js `mood`) */
+    sad: () => film > T.miss - 0.5 && film < T.glad,
     film() {
       film = 0;
+      row0 = 0;
+      waterSheet().show(1, 1);
       S.play(washed);
     }
   };
