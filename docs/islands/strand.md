@@ -27,7 +27,7 @@ Bubble = what is in the thought bubble.
    hole, both ways, and it is a short hop over.
 2. **The fishing jetty, the climb, the ocean.** Up the stair behind the dune, a bit tired at the top. If she stays standing
    a gull shows the way on.
-3. **The lighthouse** calls with its turning light. Up there it is evening and she turns the lamp with her finger, until its light
+3. **The lighthouse** calls with a warm, still glow in its lamp room (no beams). Up there it is evening and she turns the lamp with her finger, until its light
    finds the star that fell in the sea, far out in the south-east where the fair sleeps. The view from the top looks that
    way; the rowing boat and the rings are not in it. One small tip of the star shows; in the light it slowly comes up, small and calm, without
    flashes. The excitement is her baby's, at once: it leaps, kicks, runs to nudge her and back to the rail. *One bubble over both sisters: "...", the star on the waves, a boat beside
@@ -39,12 +39,12 @@ Bubble = what is in the thought bubble.
    cannon bang. No film: she walks back herself, and the picture on the jetty is wide enough to show him all the way.
    A tap on him or anywhere on his ship: she first walks till she stands below him. Then he feels in his coat, takes out the rolled map and unrolls it, and only then the map in his hands grows into the whole picture. Every time, no bubbles. On it a red cross between the parasol and the sandcastle.
 6. **Dig for the treasure.** A ring of shells lies between the red parasol's camp and the sandcastle. Without the spade a tap on
-   them only makes her think of it: fetching it is her own doing. With it, one tap, one hole. The chest holds the snorkel.
+   them only makes her think of it: fetching it is her own doing. With it, one tap, one hole. The chest holds the snorkel: the fanfare as she holds it up.
 7. **The dive** in the ring of bubbles, out in the quiet east of the bay. A large oyster sleeps on the bottom, a crab napping on its lid. A tap: it
    opens like a mouth, the crab slides off, and there lies the oar. A tap on that and it is hers. The oar flies to the boat by itself. *Bubble, she: the star on the waves.* The camera
    stays with her for it and does not go out to the star.
-8. **The seven rings.** Once she sits in the boat with the oar they come up out of the water, never before. The last ones lie
-   in a row to the east, so she sails due east into the film. The star stays where it is; the rings
+8. **The seven rings.** Her sister comes running and sails along in the bow. Once she sits in the boat with the oar they come up out of the water, never before. The last ones lie
+   in a row to the east, at the height of the star, so she sails due east towards it into the film. The star stays where it is; the rings
    lead the way. After the last one she sails on a little to the east, then the black bars come in and the sea boils and throws them up: [the fair](regenboog.md).
 
 Later, when the witch has asked for it:
@@ -175,7 +175,8 @@ Sandpipers patter together and crabs click when they scatter. The lagoon pup, da
 
 ## Under water
 
-The oyster is the one big thing there, right of the middle; keep the water in front of it and round it free. Its mouth is deep plum inside and the oar leans out of it, blade first: against pink or sand the oar is lost. To laugh at, each in its
+The oyster is the one big thing there, right of the middle; keep the water in front of it and round it free. It is seen from the front: the two
+shells stay joined at both ends, the lid rises, and a soft pink inside follows its shape; the oar lies on that bed on a white sheet, or it is lost on the pink. Nothing sticks out past the shells. To laugh at, each in its
 own corner: five garden eels in the sand on the left, the legs of the child in the ring at the surface on the right, the ray in
 the sand below her. No more than that. Tests: `t-paper-dive` (`ONLY=dive`, the oar), `t-paper-divefun`.
 

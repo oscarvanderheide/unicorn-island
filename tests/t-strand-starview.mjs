@@ -1,5 +1,6 @@
-// Up the lighthouse: the view, the star found, the idea. Pictures tmp-shots/starview-*.png   PART=view (stop before finding it), PART=hint (a long wait), PART=joy (the unicorn, SPEED=1)
+// Up the lighthouse: the view, the star found, the idea. Pictures tmp-shots/starview-*.png   PART=view (stop before finding it), PART=hint (a long wait), PART=joy (the unicorn, SPEED=1), PART=rail WHO=anna|fenna (the whole film as one strip, SPEED=1: is she clear of the rail?)
 // The strip of the star coming up needs SPEED=1
+import { film } from './film.mjs';
 export default async function (t) {
   const until = async (fn, n = process.env.PART === 'joy' ? 3000 : 300) => {
     for (let i = 0; i < n; i++) {
@@ -17,6 +18,10 @@ export default async function (t) {
   await t.sleep(3000);
   await until(() => t.ev('!!window.__p'));
   await t.sleep(1500);
+  if (process.env.WHO && (await t.ev('__p.who().girl')) !== process.env.WHO) {
+    await t.ev('__p.swap()');
+    await t.sleep(2500);
+  }
   await t.ev(`__p.tap('vuurtoren')`);
   await until(async () => (await light()).mode === 'lamp');
   await t.sleep(2500);
@@ -26,6 +31,17 @@ export default async function (t) {
     b = await t.ev(`__p.toy('boot').boat`);
   console.log('star at', s.x, s.z, 'on screen', await px(s.x, -0.6, s.z), 'boat on screen', await px(b[0], 0, b[1]), JSON.stringify(await light()));
   if (process.env.PART === 'view') return;
+  if (process.env.PART === 'rail') {
+    await until(async () => {
+      if ((await light()).mode !== 'lamp') return true;
+      await t.click(...(await px(s.x, -0.6, s.z)));
+      return false;
+    });
+    const reel = await film(t, { every: 0.15, n: 150, crop: [230, 40, 420, 270], cols: 10, scale: 1 });
+    await reel.save(`tmp-shots/rail-${process.env.WHO || 'anna'}.jpg`);
+    console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 3)));
+    return;
+  }
   if (process.env.PART === 'joy') {
     // her baby when the star is found, at SPEED=1
     await until(async () => {

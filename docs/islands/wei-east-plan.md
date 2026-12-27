@@ -47,11 +47,18 @@ Test: `ONLY=mimic|climb|swing|mum|kid|place node cdp.mjs tests/t-wei-monkeys.mjs
 
 ## The otter's and the goat's way (2026-12-25)
 
-- The otter never appears somewhere: it dives, its bubbles go to the flume's end, it climbs out there, runs up on the flume's edge and slides
-  down from the spring. In the water it was hidden by the wood, seen from below; so up it runs on the edge, and down it lies against the near side.
+- The otter goes under and comes down the slide from the spring: the joke is that nobody sees how it got there. It never climbs up, no bubbles point the
+  way, and the water lies still for about three seconds, long enough to wonder. While somebody is on the slide it stays under, and comes after them. Down it
+  lies against the flume's near side, or the wood hides it from below. The camera stays where it is.
 - The goat's shelves stand as far out as the rock behind its whole length does, its card is square to the rock up there, and it leaps
   outward round the rock's corner.
 - Check: `PART=swing|goat|otter node cdp.mjs tests/t-wei-mountainlook.mjs`: strips, and how much of the animal is hidden in every frame.
+
+## The tarn (`tarn.js`)
+
+It has to read as water at one glance, and stay calm: three sheets of blue, darker to the middle, a few still slivers of light, a rim of flat grey stones.
+Rocks and cotton grass stand only at the back, under the slope; one mat of water crowfoot floats in the east corner. Kept free: the slide's end, the spots where
+the girls, the unicorn and the otter land, and the south side, where there are no stones either: that is the way out.
 
 ## The two needles (2026-12-25)
 

@@ -270,29 +270,19 @@ export const TO_THE_STAR = {
 };
 /** just the star */
 export const STAR = { w: 140, h: 140, frames: 1, size: 0.5, draw: g => drawLostStar(g, 70, 74, 64) };
-const beam = (g, x, y, dir, a) =>
-  ink(
-    g,
-    `rgba(255,214,120,${a})`,
-    P([
-      [x, y - 5],
-      [x + dir * 88, y - 34],
-      [x + dir * 88, y + 30],
-      [x, y + 5]
-    ])
-  );
-/** the lighthouse, its lamp blinking */
+/** the lighthouse, its lamp glowing up and down */
 export const LIGHTHOUSE = {
   w: 200,
   h: 210,
   frames: 2,
   size: 0.6,
   film: [1, 0],
-  beat: 0.55,
+  beat: 1.1,
   draw(g, f) {
     if (f) {
-      beam(g, 100, 48, -1, 0.75);
-      beam(g, 100, 48, 1, 0.75);
+      // (a glow round its lamp, no beams: as it calls them, lighthouse.js)
+      ink(g, 'rgba(255, 220, 130, .35)', E(100, 50, 58, 46));
+      ink(g, 'rgba(255, 230, 150, .55)', E(100, 50, 42, 34));
     }
     for (let i = 0; i < 4; i++) {
       const r = j => 30 - j * 2.6,

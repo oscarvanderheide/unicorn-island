@@ -92,6 +92,7 @@ import { hopWay, curtain, waterPaper } from './gorge.js';
 import { eastCam } from './eastcam.js';
 import { flowerCave } from './flowercave.js';
 import { ropeBridge, crags, needles, waterSlide } from './peak.js';
+import { tarnDress } from './tarn.js';
 import { monkeys } from './monkeys.js';
 import { ALPENROSE, GENTIAN, turf, strata, rockGarden } from './alpine.js';
 
@@ -532,6 +533,8 @@ export default {
         root.add(slab(inset(pts, 0.25), h + 0.01, 0.01, i === TIERS.length - 1 ? MOSS : CAP, CAP));
       });
       root.add(slab(TARN, H_GRASS + 0.02, 0.02, P('water'), whiteEdge));
+      // (no stones on its south side, where they walk out of it)
+      tarnDress(S, TARN, 65.5, -2.2, H_GRASS, [[65.3, -0.9, 0.62]]);
       // the arch the curtain pours off, from rock to rock over the gorge
       const ax0 = CURTAIN_X + 0.04,
         ax1 = CURTAIN_X + 0.56;
@@ -1305,7 +1308,7 @@ export default {
         // (in the storm the nest is wet and cold: the egg goes in only after the night in the shed, shednight.js)
         notNow: () => !!stormNight?.early(),
         cold: () => stormNight.atNest(),
-        slideAt: [58.15, -14.35], // (beside the slide's mouth, where her sister waits to go down with her)
+        slideAt: [58.0, -15.25], // (a little way off the slide's mouth, clear of the unicorn who stands behind her: her sister's turn is the last)
         after: done => herd.summit.start(done)
       });
     }
@@ -2312,6 +2315,8 @@ export default {
         sister: () => (herd.nest.state().waits ? S.zus() : null),
         sisterDown: () => herd.nest.sisterDown(),
         wet: () => {
+          // (not while it is under water itself)
+          if (!herd.otter.f.g.visible) return;
           herd.otter.f.hopV = 2.4;
           sfx.peep();
         }

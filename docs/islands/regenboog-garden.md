@@ -85,6 +85,18 @@ All balls are one drawing; a ball that lies still costs nothing until something 
 
 **Not tried:** a real phone, the sound.
 
+## The big wheel
+
+Every ride goes differently, so there is a reason to get in again (`fair-wheel.js`). A tap on the wheel: they walk out on the planks and each gets into a seat as it comes by. A tap on one seat: she waits for that one.
+
+- **Eight seats, no two alike** (`fair-wheel-seats.js`): a bath full of foam, a teapot that bows and pours, a nest with a chick that flies a round, a cloud that rains, a basket of paint balloons, a shell that shuts over
+  whoever is in it, a rocket that makes the whole wheel race, a drum that makes every seat hop. A tap on a seat, also on somebody else's, and it does its own thing. Over the top for the first time each shows it by itself.
+- **Paint on the pond.** The balloons leave blots. A blot on a blot of another colour, and both turn into what the two make together. The basket throws one by itself each time it comes over the top; a tap on the water throws one there.
+  They fade after about a minute. The camera stays low enough to keep the pond in sight.
+- **Three guests ride along** (`fair-wheel-guests.js`): the elephant, the hippo and the giraffe of the square come running as soon as the girls are in, get into empty seats, and go home after a round or two. The elephant makes his seat sink and
+  the wheel heavy: slowly up, fast down. The hippo rocks hers. The giraffe stands, and knocks on the seat above her. They are the same three (`borrow` in `fair-square.js`), never a second one.
+- **A tap anywhere else** is a shove. Left alone for a while, or a tap on the planks, and it lets them out.
+
 ## The teacups
 
 Cups and pot are about a quarter to a third smaller than they were, so that they fit the girls and the unicorn, and stand further from the pot on a slightly larger saucer.

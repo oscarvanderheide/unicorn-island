@@ -1,5 +1,5 @@
 // The lighthouse on the beach (Oscar, 2026-12-22, the lost star): her mama's little light lands in it, and from then on its
-// lamp glows and turns, by day too, until they have been up. "its fine if the lighthouse is just something we enter at the bottom and
+// lamp room glows, by day too, until they have been up. "its fine if the lighthouse is just something we enter at the bottom and
 // come out at the top without showing inside": they go in at the door, the camera stays outside and goes up round the
 // tower in one slow turn, past the windows, lit one by one as they climb; evening falls. At the top a little house with
 // two doors stands on the gallery, the way in and out up there, light inside: out they come. The big lamp is hers to turn:
@@ -439,6 +439,7 @@ export function lighthouse(S, x, y, z) {
     freshly = false,
     glow = 0,
     forced = false,
+    breath = 0,
     rise = 0,
     lastStep = 0,
     // the doors up there: how far open, and wanted; and the finger on the screen, once the lamp is free play
@@ -593,7 +594,10 @@ export function lighthouse(S, x, y, z) {
       const a = phi + Math.PI + 0.32;
       return [wx + Math.cos(a) * 1.32, wz + Math.sin(a) * 1.32];
     },
-    RAILSPOT = P(-1.3, 0.55),
+    // (as she stands there side on she fits between the lamp room's posts and the rail, nose, tail and kicking hooves; NEAR:
+    // beside the girl, at the rail's near corner)
+    RAILSPOT = P(-1.18, -0.08),
+    NEAR = P(-1.08, -0.8),
     BEFORE = P(TOPDOOR[0], -0.97),
     WITHIN = P(TOPDOOR[0], 0),
     BESIDE = P(0.66, -1.24);
@@ -622,13 +626,13 @@ export function lighthouse(S, x, y, z) {
       uni.view = 'side';
       sfx.hop();
     },
-    // a run to the left (-1) or the right of the picture: seen from its side, its nose ahead (the world lies turned up here)
-    dash = (x, z, face, dt) => {
-      const there = go(uni, x, z, 3.4, dt);
-      [uni.dirX, uni.dirZ] = spot(face, 0);
-      uni.face = face;
-      uni.view = 'side';
-      return there;
+    // in two bounds along the rail, coming towards us (to the girl) or going away again: seen from the front or from behind she
+    // is slim enough for the gap between the posts and the rail
+    bound = ([ax, az], [bx, bz], k, view) => {
+      k = Math.max(0, Math.min(1, k));
+      uni.x = ax + (bx - ax) * k;
+      uni.z = az + (bz - az) * k;
+      uni.view = view;
     },
     // the moment the star is up: it rears, kicks out behind, runs to her (look! look!), and back to the rail, where it can
     // hardly stay on the floor; then it stands and gazes, till they get their idea
@@ -641,20 +645,21 @@ export function lighthouse(S, x, y, z) {
       if (hit(0.65)) leap('kick', 3);
       if (hit(1.2)) leap('start', 2.8);
       if (hit(1.7)) joy = null;
-      if (t > 1.7 && t < 2.8) {
-        const [gx, gz] = handle(),
-          [a, b] = spot(-0.72, 0.3);
-        if (dash(gx + a, gz + b, 1, dt)) joy = Math.floor(t / 0.16) % 2 ? 'rub1' : 'lean1';
-      }
-      if (t >= 2.8 && t < 3.5) {
-        uni.strolling = false;
+      for (const m of [1.75, 2.1, 3.55, 3.9])
+        if (hit(m)) {
+          uni.hopV = 1.9;
+          sfx.hop();
+        }
+      if (t > 1.7 && t < 2.45) bound(RAILSPOT, NEAR, (t - 1.75) / 0.65, 'front');
+      if (t >= 2.45 && t < 3.5) {
+        [uni.x, uni.z] = NEAR;
         uni.view = 'side';
         uni.face = 1;
         joy = Math.floor(t / 0.16) % 2 ? 'rub1' : 'lean1';
       }
       if (hit(3)) girl.hopV = 2.2;
       if (hit(3.5)) joy = null;
-      if (t >= 3.5 && t < 4.5 && dash(...RAILSPOT, -1, dt)) joy = 'start';
+      if (t >= 3.5 && t < 4.5) bound(NEAR, RAILSPOT, (t - 3.55) / 0.65, 'back');
       if (hit(4.5)) {
         uni.strolling = false;
         [uni.x, uni.z] = RAILSPOT;
@@ -678,7 +683,7 @@ export function lighthouse(S, x, y, z) {
       if (hit(20.4 + LATE)) leap('start', 2.4);
       if (hit(20.9 + LATE)) joy = null;
       if (joy) uni.view = 'side';
-      else if (!uni.strolling) uni.view = 'back';
+      else if (t < 1.7 || t > 2.45) uni.view = 'back';
     };
   const up = f => {
     f.floatY = f.y = Y;
@@ -777,6 +782,9 @@ export function lighthouse(S, x, y, z) {
   };
 
   const play = (dt, inp) => {
+    // (up there we look from the north-west: a card that turns only most of the way after the camera stood askew, its nose
+    // through the rail)
+    if (uni) uni.turns = mode === 'in' || mode === 'climb' || mode === 'out' ? undefined : 1;
     const was = t;
     t += dt;
     stepCam(dt);
@@ -1081,20 +1089,16 @@ export function lighthouse(S, x, y, z) {
     },
     'vuurtoren'
   );
-  // which way the beams would have to turn for one of them to point at the camera
-  const toUs = () => {
-    const [ex, ez] = S.camAt();
-    return Math.atan2(-(ez - wz), ex - wx);
-  };
   S.shared.light = {
     at: [wx, y + LAMP, wz],
-    /** the film on the mountain (mountain.js): the little light has landed; the lamp warms up and its light begins to turn */
+    /** the film on the mountain (mountain.js): the little light has landed; the lamp room begins to glow, slowly */
     call(on) {
       forced = on;
       if (on) {
         rise = 0;
-        // (its beam first points out over the sea, and comes round to us)
-        beams.rotation.y = toUs() + 1.1;
+        // (the lamp looks at who looks: from the mountain here, from the beach afterwards)
+        const [ex, ez] = S.camAt();
+        phi = Math.atan2(ez - wz, ex - wx);
       }
     }
   };
@@ -1127,13 +1131,13 @@ export function lighthouse(S, x, y, z) {
         w.lit += ((mode ? w.on : eve > 0.5 ? 0.6 : 0) - w.lit) * Math.min(1, dt * 6);
         w.m.emissiveIntensity = w.lit * 1.8;
       }
-      // it calls them, by day too, till they have been up: the lamp glows warm and its light goes round, slowly, and each time
-      // a beam comes past us it swells, softly, and ebbs away again. (It was a hard blink-blink of a yellow disc; Oscar,
-      // 2026-12-24: "the flashing of the lighthouse looks kind of weird")
+      // it calls them, by day too, till they have been up: the whole lamp room glows, warm and still. No beams and nothing that
+      // turns: they come and go behind the roof's posts, and a light up there is enough to say where to go
       const calls = forced || (S.gear.star === 'sent' && S.quest.stage === 'baby' && !mode);
-      rise = calls ? Math.min(1, rise + dt / 1.8) : 0;
-      const swell = calls ? Math.pow(Math.abs(Math.cos(beams.rotation.y - toUs())), 5) : 0,
-        call = ease(rise) * (0.35 + 0.65 * swell);
+      rise = calls ? Math.min(1, rise + dt / 2.6) : 0;
+      // (it breathes, hardly)
+      if (calls) breath += dt;
+      const call = ease(rise) * (0.94 + 0.06 * Math.sin(breath * 1.1));
       const up = mode === 'round' || mode === 'lamp' || mode === 'found' || mode === 'leave',
         // (dark while her mama's stars come out, until the little light lands in it: mountain.js)
         waits = S.quest.stage === 'baby' && !S.gear.star,
@@ -1141,25 +1145,26 @@ export function lighthouse(S, x, y, z) {
       if (!up) turnLamp = 0;
       lit += ((up ? turnLamp : 0) - lit) * Math.min(1, dt * 3);
       const want = calls ? call : Math.max(lit, night ? 1 : 0);
-      glow += (want - glow) * Math.min(1, dt * (calls ? 9 : 4));
+      glow += (want - glow) * Math.min(1, dt * 4);
       glassM.emissiveIntensity = glow * 2.2;
       // (light in the little house while they are up, and a soft pool of it before its doors)
       insideM.emissiveIntensity = (up || mode === 'climb' ? 0.75 + knock * 0.5 : 0) * eve;
       hutLight.opacity = up ? open2 * eve * (0.4 + knock * 0.4) : 0;
       halo.material.opacity = glow * (up ? 0.22 : 0.55) * (0.35 + 0.65 * eve);
-      flash.material.opacity = calls ? ease(rise) * (0.1 + 0.6 * swell) * (1 - 0.6 * eve) : 0;
-      flash.scale.setScalar(3 + 1.8 * swell);
+      flash.material.opacity = calls ? call * (0.62 - 0.12 * eve) : 0;
+      flash.scale.setScalar(2.2 + 1.8 * ease(rise));
       light.intensity = glow * (up ? 2.2 : 3.4) * (0.4 + 0.6 * eve);
       // (while they are up there its warm light also falls on them from our side: seen against the lamp they were all dark)
       if (up) {
         const [a, b] = spot(0.4, -2.7);
         light.position.set(x + a, Y + 1.5, z + b);
       } else light.position.set(x, y + LAMP + 0.1, z);
-      beams.visible = (night || (calls && eve > 0.3)) && glow > 0.02;
-      beamM.opacity = (calls ? ease(rise) * eve : glow) * 0.5;
-      if (beams.visible || calls) beams.rotation.y += dt * (calls ? 0.85 : 0.6);
+      beams.visible = night && glow > 0.02;
+      beamM.opacity = glow * 0.5;
+      if (beams.visible) beams.rotation.y += dt * 0.6;
       // the lamp and its light
-      if (!up && (night || calls)) phi = -beams.rotation.y;
+      if (!up && night) phi = -beams.rotation.y;
+      else if (calls && !forced) phi = Math.PI / 2;
       const drop = y + LAMP - WATER_Y,
         slope = Math.atan2(drop, far),
         L = Math.hypot(drop, far);

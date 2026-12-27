@@ -31,6 +31,7 @@ Read `docs/STYLE.md` before you draw: few clean pieces, round and chubby, dot ey
   tails, a pipe that goes into something. No part floats beside or merely touches another. Draw a thing as one card where it does not have to
   move; where a part moves, show what holds it. Parts of one material get no white edge between them.
 - What she holds goes at her hand, at every step and from every side, not floating beside her.
+- **A part of her that has to go before something else** (an arm over the edge of a board) is a drawing of its own on a second card like hers (`fig.drawing`, `supboard.js` layArm), never a loose strip of paper: a strip catches other light than her face and gets stretched.
 - **The size it would really have beside the girls** (1.2 and 1.38 tall). A mud tub as big as a finger needs, and not as big as a tub in a garden is, looks out of place. Find the finger's room elsewhere: let it work anywhere round the thing.
 - **A new trick does not change who somebody was.** Same size, same place, same drawing, unless that was asked for.
 - Each island has its own plants, trees and props (`docs/plan/look.md`). Look there first; do not copy the village's lantern.
