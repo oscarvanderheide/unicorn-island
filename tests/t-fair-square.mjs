@@ -257,7 +257,7 @@ export default async function (t) {
       console.log(there && !(await toy()).jumps ? 'ok   ' : 'FAIL ', 'she wades to', n, a, b, 'for', x, z);
     }
     await shot('p2-wade');
-    await tap(-27.4, 0.6, 24.3);
+    await tap(-27.4, 0.7, 23.4);
     await until(async () => (await js('__p.info()')).playing, 6);
     for (let i = 0; i < 12; i++) {
       await shot('p3-jump' + String(i).padStart(2, '0'));

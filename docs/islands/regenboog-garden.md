@@ -31,7 +31,7 @@ otherwise about the garden, this page holds.
 | Big wheel | -19.4, 7.0 | in the pond; planks to z 10.15 |
 | Swing ride | -31, 5.0 | measures in `regenboog-swings.md` |
 | Teacups | -41.6, 5.0 | saucer 2.85 from middle to edge, tent 4.4 |
-| Ball bath | -31.6, 23.0 | an oval pit in the land (`pitOutline`): 3.3 to each side and 2.5 to the front and back, and 0.5 more with its cushion (north edge at z 20.0); open lawn south and west of it. The soft blocks to jump from: middle -26.95, 24.25, the highest (0.78) by the cushion |
+| Ball bath | -31.6, 23.0 | an oval pit in the land (`pitOutline`): 3.3 to each side and 2.5 to the front and back, and 0.5 more with its cushion (north edge at z 20.0); open lawn south and west of it. On its east side the path runs into the soft steps to jump from: middle about -27.1, 23.4, the highest (0.82) by the cushion |
 | Maypole | -18.6, 24.6 | south of the way |
 | Station, platform | -46, 14 and -44.4, 15.2 | |
 | Jetty | -49, 20, planks x -55.3..-49.9 | she stands at (-53.8, 20) after the ride |
@@ -82,8 +82,9 @@ Something to come back to: she runs in, and every time something else happens. N
   loose balls lies a layer that never moves, so no floor ever shows.
 - **Wading** (`fair-bath.js`). She hops over the cushion, sinks in up to her middle and goes slowly. The balls press against her and flow back behind her, as water does.
 - **A tap in the balls** is a place to go, as on the lawn: she wades there. It never makes her jump.
-- **The jump** has a thing of its own: three soft blocks as steps, red and cream like the cushion, between the end of the path and the pit. A tap on them: she hops up block by block, each sinks in under her, and
+- **The jump** has a thing of its own: three soft steps, red and cream like the cushion. The path swings round and runs up into them from the east, so all three are seen from the side: they are as wide as the path and bent along the cushion's curve. A tap on them: she hops up block by block, each sinks in under her, and
   off the highest she jumps. She goes right under, balls fly mostly straight up and come down round her, and up she comes. Her sister jumps after her. No trampoline and no springboard: the meadow and the beach have those.
+- **The balls are paper:** each a flat round with a cut edge and a lighter stripe, facing the camera. The stripe turns as it rolls. They move as real balls do.
 - **Balls outside.** What lands on the cushion rolls in again; what lands on the lawn stays there, to be kicked about, and the elephant sucks it up first. Nothing goes back by itself while she can see it: that
   is done when she is far away. No net round it: the hedge and the cushion stop most balls, and a net would stand before her.
 - **The elephant in the hedge** (`fair-elephant.js`) is a hedge until she taps it. Then it opens an eye, sucks up balls and sprays them over the bath. Tapped on while it is busy it takes more and blows

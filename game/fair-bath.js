@@ -3,12 +3,12 @@
 //   walking   she hops over the cushion and sinks in up to her chest. She goes slowly, the balls press against her, well up before
 //             her and flow back behind her
 //   a tap     in the balls is a place to go, as on the lawn: she wades there
-//   the steps  three soft blocks beside it, at the end of the path: a tap, and she hops up them, block by block, and jumps off the
+//   the steps  three soft steps where the path runs up to the pit, bent like its cushion: a tap, and she hops up them, block by block, and jumps off the
 //             highest into the balls. She goes right under, balls fly up and come down round her, and up she comes. Her sister after her
 //   the horn  while her unicorn wades about, a ball sticks on its horn, and another; at three it shakes its head and off they fly
 //   thrown    what lands on the cushion rolls in again; what lands on the lawn stays there, to be kicked about, and the elephant
 //             sucks it up too. Nothing goes back by itself while anybody looks: that is done when she is far away
-// Real little balls: they weigh something, lie on each other, push each other away and even out like water. One that lies still sleeps
+// Every ball is a round of cut paper that faces us, with a stripe that shows it rolling. They move as real balls do: they weigh something, lie on each other, push each other away and even out like water. One that lies still sleeps
 // and costs next to nothing, until somebody or another ball bumps into it. Under the loose ones lies a layer that never moves, so
 // the pit is never empty. The elephant in the hedge (fair-elephant.js) uses what is under
 // `pit` at the end. Heights here are measured from the lawn.
@@ -36,15 +36,15 @@ const TAU = Math.PI * 2,
   // the tip of her unicorn's horn on its drawing (figures.js), and how many it bears
   HORN = [172, 40],
   ON_HORN = 3,
-  // the soft blocks, from the highest by the cushion to the lowest: [from, to (from their middle, west to east), how high], and half
-  // how deep they are; and where they get on
+  // the soft steps, from the highest by the cushion to the lowest on the path: [from, to (how far out from the pit's inside), how
+  // high]; on which side of the pit (round from the east), and half how wide: the path with its rim
   BLOCKS = [
-    [-0.85, -0.2, 0.78],
-    [-0.18, 0.32, 0.52],
-    [0.34, 0.84, 0.26]
+    [0.56, 1.22, 0.82],
+    [1.24, 1.74, 0.57],
+    [1.76, 2.26, 0.32]
   ],
-  DEPTH = 0.5,
-  ON = [1.25, 0];
+  SIDE = 0.1,
+  HALF = 0.84;
 
 /** the pit's outline, `r` wider, in the set's measure: the land has a hole of this shape */
 export const pitOutline = (r = 0, n = 48) => circlePts(1, 41, n).map((_, i) => [SPOTS.bath[0] + Math.cos((i / n) * TAU) * (A + r), SPOTS.bath[1] + Math.sin((i / n) * TAU) * (B + r)]);
@@ -63,6 +63,23 @@ const heap = (layers, seed) => {
         if (Math.hypot(x / (A - R), z / (B - R)) < 1) list.push({ x, y: FLOOR + R + l * 0.29, z, u, c: Math.floor(((u * 313.7) % 1) * COLOURS.length) });
       }
   return list;
+};
+
+/** the coloured round on a ball, with a lighter stripe over it from edge to edge */
+const face = () => {
+  const r = R * 0.86,
+    side = s => Array.from({ length: 11 }, (_, i) => (i / 10) * Math.PI).map(a => new THREE.Vector2(Math.sin(a) * r * 0.36 * s, -Math.cos(a) * r)),
+    parts = [
+      [new THREE.CircleGeometry(r, 20), 0.017, 0.94],
+      [new THREE.ShapeGeometry(new THREE.Shape([...side(1), ...side(-1).reverse().slice(1, -1)])), 0.019, 1.3]
+    ].map(([g, z, light]) => {
+      g = g.toNonIndexed().translate(0, 0, z);
+      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(light), 3));
+      return g;
+    }),
+    all = new THREE.BufferGeometry();
+  for (const [name, n] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) all.setAttribute(name, new THREE.BufferAttribute(new Float32Array(parts.flatMap(g => [...g.attributes[name].array])), n));
+  return all;
 };
 
 export function bath(S, fair) {
@@ -100,13 +117,27 @@ export function bath(S, fair) {
   }
 
   /* ---------------- the soft blocks to jump from: three steps, covered like the cushion ---------------- */
-  const [hx, hz] = [SPOTS.hop[0] - ON[0], SPOTS.hop[1] - ON[1]],
-    [px, pz] = S.at([hx, hz]),
+  const out = [Math.cos(SIDE), Math.sin(SIDE)],
+    /** `r` out from the pit's inside, `v` beside the steps' middle: from the pit's middle */
+    step = (r, v = 0) => {
+      const t = SIDE + v / Math.hypot((A + r) * out[1], (B + r) * out[0]);
+      return [Math.cos(t) * (A + r), Math.sin(t) * (B + r)];
+    },
+    /** the other way round: how far out and how far beside is [x, z] */
+    onSteps = (x, z) => {
+      const dx = x - A * out[0],
+        dz = z - B * out[1];
+      return [dx * out[0] + dz * out[1], dz * out[0] - dx * out[1]];
+    },
+    ON = S.at(SPOTS.hop),
     blocks = new THREE.Group();
-  blocks.position.set(hx, 0, hz);
-  BLOCKS.forEach(([x0, x1, h], i) => {
+  BLOCKS.forEach(([r0, r1, h], i) => {
     const b = new THREE.Group(),
-      box = (d, top, thick, c, edge) => b.add(slab([[x0 + d, -DEPTH + d], [x1 - d, -DEPTH + d], [x1 - d, DEPTH - d], [x0 + d, DEPTH - d]], top, thick, paper(c), edge));
+      N = 8,
+      box = (d, top, thick, c, edge) => {
+        const line = r => Array.from({ length: N + 1 }, (_, j) => step(r, (HALF - d) * ((j / N) * 2 - 1))).map(([x, z]) => [bx + x, bz + z]);
+        b.add(slab([...line(r0 + d), ...line(r1 - d).reverse()], top, thick, paper(c), edge));
+      };
     b.name = 'block' + i;
     // (its cover, a white seam, and a softer cushion on top)
     box(0, h - 0.05, h - 0.05, i % 2 ? '#fff0cc' : '#e2525c', paper(i % 2 ? '#fff0cc' : '#e2525c'));
@@ -146,17 +177,33 @@ export function bath(S, fair) {
     from = new Float32Array(N * 3),
     kt = new Float32Array(N),
     dip = new THREE.Group(),
-    balls = new THREE.InstancedMesh(new THREE.SphereGeometry(R, 11, 7), paper('#ffffff').clone(), N + UNDER.length);
+    // (a round of card with its cut edge, and on it the coloured paper)
+    rims = new THREE.InstancedMesh(new THREE.CylinderGeometry(R, R, 0.03, 20).rotateX(Math.PI / 2), whiteEdge, N + UNDER.length),
+    balls = new THREE.InstancedMesh(face(), paper('#ffffff').clone(), N + UNDER.length),
+    // how far each has rolled round
+    turned = new Float32Array(N + UNDER.length).map((_, i) => i * 2.4),
+    // which way we look at them
+    eye = new THREE.Quaternion(),
+    laid = new THREE.Quaternion(9, 0, 0, 0);
   dip.position.set(bx, 0, bz);
   dip.userData.live = dip.userData.walkIn = true;
-  balls.material.roughness = 0.35;
-  balls.castShadow = balls.receiveShadow = true;
-  balls.frustumCulled = false;
-  dip.add(balls);
+  balls.material.vertexColors = true;
+  rims.castShadow = rims.receiveShadow = balls.receiveShadow = true;
+  rims.frustumCulled = balls.frustumCulled = false;
+  balls.onBeforeRender = (_, __, camera) => camera.getWorldQuaternion(eye);
+  dip.add(rims, balls);
   root.add(dip);
   HOME.forEach((h, i) => P.set([h.x, h.y, h.z], i * 3));
-  const m4 = new THREE.Matrix4();
-  UNDER.forEach((h, i) => balls.setMatrixAt(N + i, m4.makeTranslation(h.x, FLOOR - 0.1 + (h.u - 0.5) * 0.06, h.z)));
+  const m4 = new THREE.Matrix4(),
+    q4 = new THREE.Quaternion(),
+    at4 = new THREE.Vector3(),
+    k4 = new THREE.Vector3(),
+    FRONT = new THREE.Vector3(0, 0, 1),
+    put = (i, x, y, z, k) => {
+      m4.compose(at4.set(x, y, z), q4.setFromAxisAngle(FRONT, turned[i]).premultiply(laid), k4.set(k, k, k));
+      rims.setMatrixAt(i, m4);
+      balls.setMatrixAt(i, m4);
+    };
   let gay = null;
   const colour = is => {
     if (gay === is) return;
@@ -168,11 +215,13 @@ export function bath(S, fair) {
     balls.instanceColor.needsUpdate = true;
   };
   const lay = () => {
-    for (let i = 0; i < N; i++) {
-      const k = kept[i] === 2 ? 0 : kept[i] === 1 ? 1 - 0.55 * Math.max(0, kt[i]) : 1;
-      balls.setMatrixAt(i, m4.makeScale(k, k, k).setPosition(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]));
+    // (the lowest layer lies still: only when we look from elsewhere)
+    if (laid.angleTo(eye) > 0.01) {
+      laid.copy(eye);
+      UNDER.forEach((h, i) => put(N + i, h.x, FLOOR - 0.1 + (h.u - 0.5) * 0.06, h.z, 1));
     }
-    balls.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < N; i++) put(i, P[i * 3], P[i * 3 + 1], P[i * 3 + 2], kept[i] === 2 ? 0 : kept[i] === 1 ? 1 - 0.55 * Math.max(0, kt[i]) : 1);
+    rims.instanceMatrix.needsUpdate = balls.instanceMatrix.needsUpdate = true;
   };
 
   /* ---- how they move: each step they fall, and are then pushed out of each other, out of the floor, the wall and whoever is in there ---- */
@@ -329,17 +378,21 @@ export function bath(S, fair) {
           P[a + 2] = -3.12;
         } else {
           // (and the soft blocks: what comes from above lands on them and rolls off towards the pit, the rest goes round them)
-          const tx = P[a] - hx + bx,
-            tz = P[a + 2] - hz + bz,
+          const [u, v] = onSteps(P[a], P[a + 2]),
             w = BLOCKS[2][1] + R,
-            d = DEPTH + R,
-            top = Math.abs(tz) < d ? BLOCKS.find(b => tx > b[0] - R && tx < b[1] + 0.02) : null;
+            d = HALF + R,
+            top = Math.abs(v) < d ? BLOCKS.find(b => u > b[0] - R && u < b[1] + 0.02) : null,
+            // (`o` out, `b` beside)
+            shift = (o, b) => {
+              P[a] += o * out[0] - b * out[1];
+              P[a + 2] += o * out[1] + b * out[0];
+            };
           if (top && P[a + 1] > top[2] - 0.12) {
             low = top[2] + R;
-            if (P[a + 1] < low + 0.02) P[a] -= 0.004;
-          } else if (Math.abs(tx) < w && Math.abs(tz) < d) {
-            if (w - Math.abs(tx) < d - Math.abs(tz)) P[a] += Math.sign(tx) * (w - Math.abs(tx));
-            else P[a + 2] += (Math.sign(tz) || 1) * (d - Math.abs(tz));
+            if (P[a + 1] < low + 0.02) shift(-0.004, 0);
+          } else if (u > BLOCKS[0][0] && u < w && Math.abs(v) < d) {
+            if (w - u < d - Math.abs(v)) shift(w - u, 0);
+            else shift(0, (Math.sign(v) || 1) * (d - Math.abs(v)));
           }
         }
         if (P[a + 1] < low) P[a + 1] = low;
@@ -370,6 +423,7 @@ export function bath(S, fair) {
         clack++;
       } else if (V[a + 1] > 0 && fell < 0) V[a + 1] *= 0.5;
       const v = Math.abs(V[a]) + Math.abs(V[a + 2]) + Math.abs(V[a + 1]);
+      if (v > 0.24) turned[i] -= (V[a] * dt) / R;
       still[i] = v < 0.24 && !soft ? still[i] + dt : 0;
       if (asleep(i)) V[a] = V[a + 1] = V[a + 2] = 0;
       most = Math.max(most, v);
@@ -481,19 +535,21 @@ export function bath(S, fair) {
       q.leap = leap(who, q.to);
       return false;
     }
-    const [x0, x1, h] = BLOCKS[q.i],
-      x = px + (x0 + x1) / 2,
+    const [r0, r1, h] = BLOCKS[q.i],
+      [dx, dz] = step((r0 + r1) / 2),
+      x = wx + dx,
+      z = wz + dz,
       k = Math.min(1, q.t / 0.34);
     who.poseName = null;
     who.view = 'side';
     who.face = -1;
     who.x = q.from[0] + (x - q.from[0]) * k;
-    who.z = q.from[1] + (pz - q.from[1]) * k;
+    who.z = q.from[1] + (z - q.from[1]) * k;
     who.lift = q.from[2] + (h - q.from[2]) * k + 0.9 * k * (1 - k);
     if (k < 1) return false;
     soft[q.i].to = 0.5;
     sfx.thud(0.2);
-    q.from = [x, pz, h];
+    q.from = [x, z, h];
     q.i--;
     q.t = 0;
     return false;
@@ -505,7 +561,7 @@ export function bath(S, fair) {
       along = z && z.out && Math.hypot(z.x - girl.x, z.z - girl.z) < 9,
       hers = turn(girl, [wx + 0.9, wz + 0.1]);
     girl.view = 'side';
-    girl.face = px < girl.x ? -1 : 1;
+    girl.face = wx < girl.x ? -1 : 1;
     sfx.hop();
     let mine2 = null,
       t = 0,
@@ -523,9 +579,9 @@ export function bath(S, fair) {
         if (along && !done2) {
           if (!mine2) {
             // (she waits where they get on till the blocks are free; is it too long, she hops up from where she is)
-            const there = run(z, px + ON[0], pz + ON[1], dt, 4);
+            const there = run(z, ...ON, dt, 4);
             if (hers.leap && hers.leap.t > 0.5 && (there || t > 5)) {
-              mine2 = turn(z, [wx + 1.8, wz - 0.8]);
+              mine2 = turn(z, [wx + 1.9, wz + 1.1]);
               sfx.hop();
             }
           } else done2 = go(mine2, dt);
@@ -540,7 +596,7 @@ export function bath(S, fair) {
     if (S.playing()) return;
     // (blank card before the surprise: it is stiff)
     if (fair.white()) return sfx.knock();
-    S.walkThen(px + ON[0], pz + ON[1], jump, 0.9);
+    S.walkThen(...ON, jump, 0.9);
   };
   for (const g of [blocks, blocks2]) S.tap(g, tapBlocks, 'springblok');
 
@@ -709,7 +765,11 @@ export function bath(S, fair) {
       if (!hold && Math.hypot(girl.x - wx, girl.z - wz) > 17) tidy();
       swallow(dt);
       swell(dt);
-      if (busy <= 0) return;
+      if (busy <= 0) {
+        // (they lie still, but we look from elsewhere: they turn with us)
+        if (laid.angleTo(eye) > 0.01) lay();
+        return;
+      }
       busy -= dt;
       clack = 0;
       const n = Math.min(3, Math.max(1, Math.ceil(dt * 70)));
@@ -722,6 +782,6 @@ export function bath(S, fair) {
     /** for whoever plays along: in the pit's own measure, from its middle */
     pit: { at: [bx, bz], A, B, R, take, blow, splash, feet: () => near, full: () => kept.reduce((n, k) => n + (k === 2 || k === 1), 0), hold: is => (hold = is) },
     toys: { ballenbak: { state: () => ({ jumps, balls: N, out: outside(), awake: still.filter(q => q <= 0.4).length, horn: horn.length, inside: kept.filter(q => q === 2).length }), jump } },
-    spots: { ballenbak: [bx, 0.15, bz], springblok: [hx - 0.5, 0.6, hz] }
+    spots: { ballenbak: [bx, 0.15, bz], springblok: [bx + step(0.9)[0], 0.7, bz + step(0.9)[1]] }
   };
 }
