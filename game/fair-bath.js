@@ -100,8 +100,8 @@ export function bath(S, fair) {
   }
 
   /* ---------------- the soft blocks to jump from: three steps, covered like the cushion ---------------- */
-  const [hx, hz] = SPOTS.hop,
-    [px, pz] = S.at(SPOTS.hop),
+  const [hx, hz] = [SPOTS.hop[0] - ON[0], SPOTS.hop[1] - ON[1]],
+    [px, pz] = S.at([hx, hz]),
     blocks = new THREE.Group();
   blocks.position.set(hx, 0, hz);
   BLOCKS.forEach(([x0, x1, h], i) => {

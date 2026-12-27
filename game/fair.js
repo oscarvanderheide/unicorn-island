@@ -27,8 +27,8 @@ export const SPOTS = {
   carousel: [-41.6, 5.0],
   hall: [-3, 6.6],
   bath: [-31.6, 23.0],
-  // (the soft blocks beside it, to jump from: fair-bath.js)
-  hop: [-26.95, 24.25],
+  // (where they get on the soft blocks beside it: fair-bath.js)
+  hop: [-25.7, 24.25],
   parcels: [-3.1, 20.1],
   stage: [7, 17],
   // (well clear of the paint on the left: the snapper's red cushion is at its near end)
