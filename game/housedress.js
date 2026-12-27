@@ -1,10 +1,12 @@
-// What makes two plain houses (cottage(), props.js) somebody's own. Everything is on the house itself: nothing stands on the
+// What makes plain houses (cottage() and shop(), props.js) somebody's own. Everything is on the house itself: nothing stands on the
 // ground, and nothing hangs on the girls' door, where letters and bouquets come. All of it is in the house's group, so a tap on it is the
 // house's own tap.
 //   dressBakery   the meadow's farmhouse, where the cakes are baked: a bread board with a cake on it in the gable, a rolling pin
 //                 over the door, and under checked curtains a pie and loaves cooling on the two sills
 //   dressHome     the sisters' house: a white scalloped edge along the roof with a heart at the top, and for each sister a window
 //                 with dotted curtains and flowers in her colour, pink and lilac
+//   dressShop     the clothes shop on the village square: its flat roof is the lid of a hat box, with a ribbon round it and a bow; drapes and
+//                 light paper behind the clothes in the window; a dress on a hanger by the door; a hem with stitches along the foot
 import { THREE, paper, card, edgeMat } from './kit.js';
 import { E, C, U, P as CUT, S as SM, piece, ink, line } from './cut.js';
 import { standCard } from './cardfield.js';
@@ -190,5 +192,100 @@ export function dressHome(house) {
     box.castShadow = true;
     g.add(box);
     put(g, BOXFUL(flowers), 0.29, s * WINDOW, 0.74, WALL + 0.09);
+  }
+}
+
+/* ---------- where clothes are sold ---------- */
+const RIBBON = '#E88DA6',
+  RIBBON2 = '#CF6F8C';
+/** the bow of the hat box: two loops, two short tails to the sides, the knot */
+const BOW = {
+  w: 260,
+  h: 150,
+  draw(g) {
+    for (const s of [-1, 1]) {
+      const at = pts => pts.map(([x, y]) => [130 + s * x, y]);
+      piece(g, RIBBON2, CUT(at([[4, 82], [22, 72], [84, 112], [62, 118], [58, 138], [12, 104]])), 0.6);
+      piece(g, RIBBON, SM(at([[2, 72], [40, 26], [88, 12], [114, 40], [108, 84], [70, 100], [30, 90]])));
+      ink(g, RIBBON2, SM(at([[22, 70], [52, 46], [84, 38], [94, 54], [82, 74], [52, 78]])));
+    }
+    piece(g, '#F4B3C6', SM([[108, 54], [130, 48], [152, 54], [156, 76], [150, 98], [130, 102], [110, 98], [104, 76]]), 0.7);
+  }
+};
+/** a dress on a wooden hanger, hung from a knob */
+const HANGER = {
+  w: 170,
+  h: 236,
+  draw(g) {
+    piece(g, '#7A5A3E', E(85, 18, 9, 9), 0.6);
+    piece(g, '#A97A4E', U(C(85, 22, 85, 44, 3.5), C(85, 44, 36, 62, 6), C(85, 44, 134, 62, 6)), 0.6);
+    // the skirt, its hem, the bodice, the belt
+    piece(g, '#F2C65C', SM([[62, 120], [108, 120], [108, 120], [152, 208], [152, 208], [118, 220], [85, 223], [52, 220], [18, 208], [18, 208]]));
+    ink(g, '#FCF8F1', U(...[[70, 146], [98, 142], [84, 168], [56, 174], [114, 170], [42, 200], [72, 202], [102, 200], [130, 196]].map(([x, y]) => E(x, y, 6, 6))));
+    piece(g, '#F2C65C', SM([[46, 56], [66, 54], [85, 74], [104, 54], [124, 56], [140, 88], [120, 96], [112, 128], [58, 128], [50, 96], [30, 88]]), 0.7);
+    piece(g, '#FCF8F1', U(E(70, 68, 17, 9, 0.6), E(100, 68, 17, 9, -0.6)), 0.5);
+    piece(g, '#4FA396', CUT([[56, 116], [114, 116], [116, 131], [54, 131]]), 0.5);
+  }
+};
+/** one drape of the shop window, gathered to the left with a tie */
+const DRAPE = {
+  w: 80,
+  h: 250,
+  draw(g) {
+    piece(g, '#9A82D0', SM([[8, 6], [72, 6], [72, 6], [62, 70], [34, 138], [46, 190], [50, 244], [50, 244], [8, 244], [8, 244]]), 0.6);
+    for (const pts of [[[30, 14], [22, 130]], [[50, 14], [28, 128]], [[24, 152], [30, 236]]]) line(g, 'rgba(90,66,140,.35)', 4, pts);
+    piece(g, '#F2C65C', CUT([[8, 133], [42, 133], [42, 146], [8, 146]]), 0.4);
+  }
+};
+
+/** `it` the shop (props.js). Its front is at z = 1, its door 1.0 right of the middle; the awning hides the wall above 1.5 */
+export function dressShop({ g }) {
+  const cream = paper('#FBF5EA'),
+    block = (w, h, d, m, x, y, z) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      b.position.set(x, y, z);
+      b.castShadow = b.receiveShadow = true;
+      g.add(b);
+    };
+  // the lid: a rim round the roof (4.0 by 2.3, its middle at z = -0.05), a ribbon round that and over the top, the bow in front
+  const lid = paper('#C9B8EC'),
+    ribbon = paper(RIBBON);
+  block(4.08, 0.19, 0.04, lid, 0, 2.337, 1.12);
+  for (const s of [-1, 1]) {
+    block(0.04, 0.19, 2.3, lid, s * 2.02, 2.337, -0.05);
+    block(0.02, 0.08, 2.36, ribbon, s * 2.05, 2.335, -0.04);
+  }
+  block(4.12, 0.08, 0.02, ribbon, 0, 2.335, 1.15);
+  block(0.3, 0.03, 2.36, ribbon, 0, 2.437, -0.03);
+  put(g, BOW, 0.56, 0, 2.2, 1.19);
+  // the window: light paper behind the clothes, a drape on each side
+  block(2.0, 1.7, 0.03, paper('#BFE3DA', { extra: { emissive: '#BFE3DA', emissiveIntensity: 0.3 } }), -0.8, 1.15, 0.5);
+  for (const s of [-1, 1]) put(g, DRAPE, 1.22, -0.85 + s * 0.57, 0.57, 0.87).scale.x = -s;
+  // round the door the same white frame as round the window
+  const frame = card([[0.61, 0.11], [0.61, 1.57], [1.39, 1.57], [1.39, 0.11], [1.32, 0.11], [1.32, 1.5], [0.68, 1.5], [0.68, 0.11]], 0.03, cream, cream);
+  frame.position.z = 1.035;
+  g.add(frame);
+  // between them a dress on its hanger
+  put(g, HANGER, 0.92, 0.28, 0.5, 1.04);
+  // the hem along the foot: a strip cut with pinking shears, its stitches the white card that lies under it
+  for (const [a, b] of [[-1.8, 0.59], [1.41, 1.8]]) {
+    const n = Math.round((b - a) / 0.12),
+      w = (b - a) / n,
+      zig = [[b, 0.1], [a, 0.1]].reverse(),
+      top = [];
+    for (let i = n; i >= 0; i--) {
+      top.push([a + i * w, 0.33]);
+      if (i) top.push([a + (i - 0.5) * w, 0.39]);
+    }
+    const holes = [];
+    for (let i = 0; i < n; i++) {
+      const x = a + (i + 0.5) * w;
+      holes.push([[x - 0.035, 0.265], [x - 0.035, 0.285], [x + 0.035, 0.285], [x + 0.035, 0.265]]);
+    }
+    const under = card([[a, 0.1], [b, 0.1], [b, 0.32], [a, 0.32]], 0.02, cream),
+      hem = card([...zig, ...top], 0.02, paper('#EBA9BD'), edgeMat, holes);
+    under.position.z = 1.015;
+    hem.position.z = 1.037;
+    g.add(under, hem);
   }
 }

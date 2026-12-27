@@ -5,7 +5,7 @@
 // every path, square and patch is cut by hand, never a row of tiles. The numbers are copied, never imported
 // (the site takes only game/ from this branch). Trees, sea and shadows are the real thing, at the real count: they are
 // what the phone pays for.
-import { dressHome } from './housedress.js';
+import { dressHome, dressShop } from './housedress.js';
 import { CARDS5 } from './cards5.js';
 import { THREE, rng, paper, slab, card, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge,
   grassMap,
@@ -1558,6 +1558,8 @@ export default {
     });
     // the clothes shop with its shopkeeper, on the green between the square and the unicorns' meadow (props.js shop); and coins lying about, here and there
     const theShop = shop(S, SHOP[0], SHOP[1], H_GRASS, SHOP_YAW);
+    // its roof the lid of a hat box, the window dressed, a dress on a hanger (housedress.js)
+    dressShop(theShop);
     // the fortune-teller cat's hut: go in for a hint (fortune.js, set-kat.js). Tucked away past the duck pond in a ring of pines
     // on a grove of its own (Oscar: on the lawn it stood too much in the open, "it should be a bit more ... hidden"); from the
     // village only its star shows over the trees. Stepping stones lead there from the pond
