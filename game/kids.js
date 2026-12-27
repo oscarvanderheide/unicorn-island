@@ -483,6 +483,9 @@ function rig(o, view, pose, f) {
   // ('duik': lying along under water, both arms ahead as in 'up')
   const diving = pose === 'duik';
   if (diving) pose = 'up';
+  // ('bos': 'hold' with a flower in it: from behind, that hand is out beside her, so the flower shows past her)
+  const flower = pose === 'bos';
+  if (flower) pose = 'hold';
   // ('zoef0' and 'zoef1': racing down with both arms up, her hair flying behind her; two drawings, for the flutter)
   const racing = pose === 'zoef0' ? 0.55 : pose === 'zoef1' ? 0.8 : 0;
   if (racing) pose = 'up';
@@ -978,6 +981,7 @@ function rig(o, view, pose, f) {
     r.handL = [cx - 9, sh + A * 0.62];
     r.handR = [cx + 9, sh + A * 0.62];
     r.armsFront = view === 'front';
+    if (flower && view === 'back') r.handL = [cx - w0 - A * 0.9, sh + A * 0.55];
   }
   if (pose === 'pluk') {
     const [u, v] = plukAt(f),

@@ -2188,7 +2188,9 @@ function makeFigure(name, spec0) {
     fig.armF != null && (!fig.poseName || fig.poseName === 'hold')
       ? 'pluk'
       : fig.poseName && fig.poseName !== 'sit'
-        ? fig.poseName
+        ? fig.bosHand && fig.poseName === 'hold'
+          ? 'bos'
+          : fig.poseName
         : fig.poseName === 'sit' && !i
           ? 'sit'
           : i
