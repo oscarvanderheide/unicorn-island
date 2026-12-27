@@ -757,6 +757,23 @@ export function lagoon(S, { y, sand, x0 }) {
   return {
     pts,
     toy,
+    slope,
+    top: TOP,
+    shallow: SHALLOW,
+    /** the little sailing boat's room (the set's measure): how far a spot is from the bay's edge, the sand and what stands in the water */
+    sailRoom: (x, z) =>
+      inPoly(pts, x, z)
+        ? Math.min(
+            edgeDist(pts, x, z) - 0.5,
+            dryBy(x, z) - 1.9,
+            plank.away(x, z) - 0.4,
+            Math.hypot(x - HOOP[0], z - HOOP[1]) - 1.2,
+            offRock(x, z) - 0.7,
+            float.clear(x + ox, z + oz, 0.5) ? 9 : -0.3
+          )
+        : -1,
+    /** and who else is on the water: it sails round them */
+    afloat: () => [duck, girl, S.uni, ...swimmers.map(q => q.f), ...seals.figures].filter(f => f.g.visible),
     handsUp,
     /** somebody of this island who may walk into the water (the crab): there, they sit in it up to their middle */
     wade: f => {

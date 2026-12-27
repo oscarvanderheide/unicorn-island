@@ -202,7 +202,7 @@ function tideLine(root, shore, sand, bare) {
   });
 }
 
-/** `shore`: the sand's outline; `cuts`: what is dug out of it (brook, channel); `mouth`: where the wet rim lies open too; `sand`: its height;
+/** `shore`: the sand's outline; `cuts`: what is dug out of it (the brook); `mouth`: where the wet rim lies open too; `sand`: its height;
  *  `keep`: [x, z, r] to leave bare */
 export function shoreDress(S, { shore, cuts, mouth, sand, keep }) {
   const { root } = S,

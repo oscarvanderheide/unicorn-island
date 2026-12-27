@@ -58,7 +58,6 @@ import { cardField } from './cardfield.js';
 import { wildGrass, byEdge, VILLAGE } from './wildgrass.js';
 import { cove, sandbank } from './cove.js';
 import { skipStones } from './skipstones.js';
-import { channelCut, channel } from './sandchannel.js';
 import { shoreDress } from './shoredress.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
@@ -244,8 +243,7 @@ export default {
       // (where nobody stands: the cut and a hand's width of each bank, so no card hangs out over the water)
       brookPts = ribbon(brookAll, brookWide(0.3), 476, 0.06);
     const GRASS = cutOut(NOTCHES.reduce(notch, GRASS0), brookCut),
-      // (and the children's channel below the playground, dug out of the sand)
-      SAND = cutOut(cutOut(SAND0, brookCut), channelCut);
+      SAND = cutOut(SAND0, brookCut);
     // where the course leaves an outline it starts inside: [x, z, along x, along z]
     const leaves = (line, poly) => {
       const i = line.findIndex(q => !inPoly(poly, ...q)),
@@ -720,7 +718,6 @@ export default {
     S.floor(DECK, between(EAST.x0, EAST.x1, eastPoles[0], eastPoles.at(-1), 2.4 * K, 'x'));
     const coveTufts = cove(S, COVE, H_SAND),
       washed = sandbank(S, BANK, H_SAND);
-    S.floor(null, channelCut);
     S.floor(H_SAND, SAND, 0.22);
     // the step between the beach and the green: whoever walks is up on the green already a little before its edge (and
     // comes down only a little past it), or half their card stood inside the land. In between it jumps (paper.js)
@@ -1909,12 +1906,10 @@ export default {
       }),
       theKitchen = mudKitchen(S, { x: -10.65, z: 10.7, a: 0.17, y: H_GRASS, brook: theBrook }),
       theHerd = brookAnimals(S, theBrook, { raccoon: [-8.4, 12.3], hen: [-5.7, 11.9], dog: theDog, crates: theCrates });
-    // the channel the children dug from the sea, with its dam and its boat
-    const theChannel = channel(S, H_SAND);
-    // and what lies along the rest of the shore
+    // what lies along the shore
     shoreDress(S, {
       shore: SAND0,
-      cuts: [brookCut, channelCut],
+      cuts: [brookCut],
       mouth: MOUTH[0],
       sand: H_SAND,
       // (the skipping stones, and where things wash up, stay easy to tell from what only lies there)
@@ -2243,7 +2238,6 @@ export default {
         playSteps.step(e);
         beachSteps.step(e);
         theSkips.step(e);
-        theChannel.step(e);
         theShed.step(e.dt);
         theMower.step(e);
         thePen.step(e);
@@ -2328,7 +2322,6 @@ export default {
         bootje: theBoat,
         beek: theBrook,
         ketsen: theSkips,
-        geul: theChannel,
         modderkeuken: theKitchen,
         kratten: theCrates,
         riet: theReeds,
@@ -2392,20 +2385,6 @@ export default {
           rise: 0.37,
           yaw: 0.12
         }, // the playground, from its entrance at a child's height
-        // the children's channel, on the beach below it: close by and from a little higher, so that the camera stands on this side of
-        // the fortune teller's islet (from the usual distance the star on its roof and its pines stood before the lens)
-        {
-          name: 'geul',
-          zone: [-44, -14.5, -33.6, -3.2],
-          ax: -37.9,
-          az: -9.6,
-          fx: 0.6,
-          fz: 0.8,
-          span: 9.6,
-          min: 6,
-          rise: 0.42,
-          yaw: 0.1
-        },
         // the long bridge to the islet: the camera stays with her the whole way over; the hut's own view begins at the
         // landing (it began halfway over, and swung ahead of her: Oscar, 2026-12-22)
         // (ax, az: the hut's anchor, which does nothing while fx and fz are 1. With the anchor already there, only fx eases

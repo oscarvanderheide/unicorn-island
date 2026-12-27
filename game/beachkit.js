@@ -23,7 +23,7 @@ export function toddler(S, x, z, castle) {
     [wx, wz] = S.at([x, z]);
   f.x = wx;
   f.z = wz;
-  f.face = 1;
+  f.face = -1;
   S.solid({ x, z, r: 0.42 });
   let mode = 'sit',
     t = 0,
@@ -57,6 +57,8 @@ export function toddler(S, x, z, castle) {
     );
   return {
     f,
+    /** the little boat sails: splendid too */
+    cheer: () => mode !== 'clap' && clap(),
     state: () => ({ mode, claps, pours, frame: f.frame }),
     step({ dt }) {
       t += dt;

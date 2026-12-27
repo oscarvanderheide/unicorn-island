@@ -634,7 +634,9 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   };
   // a tap on the sand: walk there and dig a hole (the stage asks every set first: S.groundTap)
   const startDig = (wx, wz) => {
-    let o = holes.find(q => q.age < LASTS && Math.hypot(q.x - wx, q.z - wz) < 0.45);
+    // (the channel's dam: hole and heap have their own places there)
+    const own = special?.(wx, wz);
+    let o = own || holes.find(q => q.age < LASTS && Math.hypot(q.x - wx, q.z - wz) < 0.45);
     const [cx, cz] = site;
     if (!o && !treasure && there() && Math.hypot(wx - cx, wz - cz) < 1.0) [wx, wz] = [cx, cz];
     else if (!o) [wx, wz] = nearest(wx, wz) || [wx, wz];
@@ -646,6 +648,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
         if (!held || dig) return;
         if (!o) o = hole(p);
         o.age = 0;
+        if (own) own.begin?.();
         // (exactly there: the blade must come down in the hole)
         dig = {
           o,
@@ -667,7 +670,21 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       0.12
     );
   };
-  S.groundTap((wx, wz, fromHer = 99) => {
+  /** she wants a spade there and has none: she goes and thinks of it, and it glints */
+  const wish = (x, z, face) =>
+    S.walkThen(
+      x,
+      z,
+      () => {
+        girl.face = face;
+        think.show(3, girl);
+        sfx.rustle();
+        S.confetti(at[0], y + spade.H * 0.85, at[1] + 0.05, ['#fff3c4', '#f2c65c', '#fbf5ea'], 14, S.starGeo, 1.6);
+      },
+      0.2
+    );
+  let special = null;
+  const groundTap = (wx, wz, fromHer = 99) => {
     if (S.playing()) return false;
     if (dig) {
       if (!held) return false;
@@ -676,7 +693,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
         another();
         return true;
       }
-      if (sandOk(wx - ox, wz - oz)) queued = [wx, wz];
+      if (special?.(wx, wz) || sandOk(wx - ox, wz - oz)) queued = [wx, wz];
       else return true;
       sand.crumbs(wx - ox, lies(wx, wz), wz - oz, 5, 1);
       sfx.scoop();
@@ -687,26 +704,22 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     const [cx, cz] = site;
     if (!held) {
       // the shells without the spade: she goes there and thinks of it. Fetching it is her own doing
+      const own = special?.(wx, wz);
+      if (own) {
+        wish(own.sx, own.sz, own.dir);
+        return true;
+      }
       if (treasure || !shells.visible || Math.hypot(wx - cx, wz - cz) > 0.9) return false;
-      S.walkThen(
-        cx + 0.95,
-        cz + 0.25,
-        () => {
-          girl.face = -1;
-          think.show(3, girl);
-          sfx.rustle();
-          S.confetti(at[0], y + spade.H * 0.85, at[1] + 0.05, ['#fff3c4', '#f2c65c', '#fbf5ea'], 14, S.starGeo, 1.6);
-        },
-        0.2
-      );
+      wish(cx + 0.95, cz + 0.25, -1);
       return true;
     }
-    if (!sandOk(lx, lz)) return false;
+    if (!special?.(wx, wz) && !sandOk(lx, lz)) return false;
     // (a tap on her puts the spade down: the ground is asked before what is near the finger, so leave her the taps on her)
     if (fromHer < 34) return false;
     startDig(wx, wz);
     return true;
-  });
+  };
+  S.groundTap(groundTap);
   // one scoop's moment in the hole: the hole deeper (and under the shells the chest closer)
   const deeper = o => {
     o.deep = Math.min(3, o.deep + 1);
@@ -925,7 +938,8 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       S.coins.had('schat', true);
       box = { t: 0, x: chest.x, z: chest.z, dir: o.dir, to: beside(o) };
       sfx.hello();
-    } else if (d.scoop >= SCOOPS) finds(o);
+    } else if (o.done) o.done(d.scoop >= SCOOPS);
+    else if (d.scoop >= SCOOPS) finds(o);
     if (queued) {
       const q = queued;
       queued = null;
@@ -965,6 +979,9 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     uni.walking = true;
   };
   return {
+    tap: groundTap,
+    /** fn(wx, wz) gives a hole of its own there: { x, z, dir, sx, sz, px, pz (the world's measure), begin(), done(whole) }, or null */
+    special: fn => (special = fn),
     state: () => ({
       held,
       digs,
@@ -997,6 +1014,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       if (dig && girl.walking && S.playing() !== film) {
         // (she was sent off somewhere else: what is on the spade falls where she stood)
         if (dig.taken) sand.pour(dig.o.px - ox, dig.o.pz - oz, dig.taken);
+        dig.o.done?.(false);
         dig = queued = null;
         girl.poseName = null;
       }

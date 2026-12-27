@@ -57,6 +57,7 @@ import { ANIMALS2 } from './animals2.js';
 import { crabber, fisherwoman } from './steiger.js';
 import { mermaids } from './mermaids.js';
 import { toddler, father, beachKit } from './beachkit.js';
+import { channel, inChannel } from './sandchannel.js';
 import { pierRod, leapingFish } from './pierplay.js';
 
 const H_SAND = -0.32,
@@ -825,8 +826,8 @@ export default {
         S,
         crab(S, -4.9, 4.4, [
           [-4.9, 4.4],
-          [-4.2, 5.4],
-          [-5.6, 3.4]
+          [-2.9, 4.5],
+          [-4.7, 4.0]
         ]),
         { speed: 2.4, hop: 0.8, gap: 1.0, hello: () => S.sfx.click() }
       ), // the beach's companion: it scuttles after her (companion.js)
@@ -914,19 +915,29 @@ export default {
       !inPoly(RIDGE, x, z) &&
       edgeDist(RIDGE, x, z) > 0.3 &&
       !laid.some(o => inPoly(o, x, z)) &&
+      // (the channel keeps its shape: she digs at its dam only, sandchannel.js)
+      !inChannel(x, z, 0.45) &&
       !pool.has(x, z);
     // (between the red parasol's camp and the sandcastle, well clear of the diving jetty's foot)
     const treasureSpot = [-8.1, 3.0];
     // the sand she digs in: a hole, a heap, and she walks down into the one and over the other
+    // (the slope beside it belongs to it where the children's channel runs down to the lagoon)
+    // (whole tiles of it: sandfield.js)
+    const OFF = [-8, 3.8, -4, 7.8],
+      onSlope = (x, z) =>
+        x >= OFF[0] - 0.01 && x <= OFF[2] + 0.01 && z >= OFF[1] - 0.01 && z <= OFF[3] + 0.01 && !inPoly(SAND, x, z);
     const sand = sandField(S, {
+      over: { has: onSlope, y: (x, z) => Math.min(0, pool.slope.at(x, z) - H_SAND), tone: pool.slope.tone },
       y: H_SAND,
       box: [-30, -11, 21, 9],
       floor: dryCard,
       ground: [root.getObjectByName('slope').material],
-      inside: (x, z) => inPoly(SAND, x, z) && edgeDist(SAND, x, z) > 0.03,
+      inside: (x, z) => {
+        if (x >= OFF[0] - 0.01 && x <= OFF[2] + 0.01 && z >= OFF[1] - 0.01 && z <= OFF[3] + 0.01) return true;
+        return inPoly(SAND, x, z) && edgeDist(SAND, x, z) > 0.03;
+      },
       open: (x, z) =>
-        inPoly(SAND, x, z) &&
-        edgeDist(SAND, x, z) > 0.1 &&
+        ((inPoly(SAND, x, z) && edgeDist(SAND, x, z) > 0.1) || inChannel(x, z, 0.4)) &&
         !inPoly(D1, x, z) &&
         !inPoly(DUNE, x, z) &&
         !inPoly(ROCK, x, z) &&
@@ -935,11 +946,22 @@ export default {
         !laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.16)
     });
     dryFloor.fn = (x, z) => H_SAND + sand.at(x - S.at([0, 0])[0], z - S.at([0, 0])[1]);
+    pool.slope.dug = (x, z) => sand.at(x, z);
     steps.gone = (x, z) => Math.abs(sand.at(x - S.at([0, 0])[0], z - S.at([0, 0])[1])) > 0.012;
     const spade = digging(S, -2.0, 3.75, H_SAND, treasureSpot, digOk, sand),
       sealToy = sealBall(S, live.zeehond, [19.9, -5.8], DECK);
     const theKite = kite(S, -10.31, H_TOP, -5.85, () => true); // (the whole beach is windy)
-    const kid = toddler(S, -5.95, 5.65, castle);
+    // (between the channel and the castle, looking at the little boat)
+    const kid = toddler(S, -4.55, 5.3, castle);
+    const sluice = channel(S, {
+      y: H_SAND,
+      sand,
+      slope: pool.slope,
+      dry: (x, z) => inPoly(SAND, x, z),
+      spade,
+      pool,
+      cheer: kid.cheer
+    });
     const people = {
       ijsverkoper: iceCream(S, -3.6, 0.75), // (beside the boardwalk on its way from the dune, where everybody passes, west of the way to the water)
       badmeester: lifeguard(S, 9.2, 4.5, { hands: pool.handsUp, gull: live.meeuw, post: [10.13, 1.6, H_SAND + 1.86] }),
@@ -1201,7 +1223,7 @@ export default {
         const z0 = shore(x);
         if (z0 === null) continue;
         const z = z0 - 0.12 + (BR2() - 0.5) * 0.16; // (along the slope's top, where the water left them)
-        if (!laid.some(o => inPoly(o, x, z))) shells.push([x, z]);
+        if (!laid.some(o => inPoly(o, x, z)) && !inChannel(x, z, 0.4)) shells.push([x, z]);
       }
       for (const [hx, hz] of [[13.2, 1.8]])
         for (const [x, z] of inOval(BR2, hx, hz, 0.5, 0.34, 9, 0.13, sandOk)) shells.push([x, z]);
@@ -1296,6 +1318,7 @@ export default {
         theft.step(e);
         theBoat.step(e);
         theVoyage.step(e);
+        sluice.step(e);
         spade.step(e);
         steps.step(e);
         crabs.step(e);
@@ -1337,6 +1360,7 @@ export default {
         dief: theft,
         ...pool.toys,
         schep: spade,
+        geul: sluice,
         zeehondbal: sealToy,
         vlieger: theKite,
         boot: theBoat,
@@ -1492,7 +1516,8 @@ export default {
         lookout: [crest, ZC],
         foot: [landing + 0.6, ZC],
         castle: [-3.5, 4.3],
-        toddler: [-5.1, 5.7],
+        toddler: [-3.7, 5.5],
+        channel: [-6.9, 5.1],
         father: [-9.6, 3.5],
         light: [13.8, -1.85],
         gull: [-9.4, 2.7],
