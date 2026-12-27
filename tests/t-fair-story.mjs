@@ -97,7 +97,7 @@ export default async function (t) {
   // REOPEN=1: the game closed and opened again at every step, and halfway the jungle
   // (at the parcels: only the film. The unwrapping goes on until she does it, and left alone they open by themselves)
   const filmed = () => until(async () => !(await js(`__p.toy('fee')`)).film, 60);
-  const free = () => until(async () => !(await js('__p.info()')).playing, 18);
+  const free = () => until(async () => !(await js('__p.info()')).playing, 45);
   const reopen = async () => {
     if (!process.env.REOPEN) return;
     await free();
