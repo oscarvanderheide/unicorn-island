@@ -2364,6 +2364,20 @@ export default {
           rise: 0.37,
           yaw: 0.12
         }, // the playground, from its entrance at a child's height
+        // the children's channel, on the beach below it: close by and from a little higher, so that the camera stands on this side of
+        // the fortune teller's islet (from the usual distance the star on its roof and its pines stood before the lens)
+        {
+          name: 'geul',
+          zone: [-44, -14.5, -33.6, -3.2],
+          ax: -37.9,
+          az: -9.6,
+          fx: 0.6,
+          fz: 0.8,
+          span: 9.6,
+          min: 6,
+          rise: 0.42,
+          yaw: 0.1
+        },
         // the long bridge to the islet: the camera stays with her the whole way over; the hut's own view begins at the
         // landing (it began halfway over, and swung ahead of her: Oscar, 2026-12-22)
         // (ax, az: the hut's anchor, which does nothing while fx and fz are 1. With the anchor already there, only fx eases
