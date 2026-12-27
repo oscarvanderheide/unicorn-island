@@ -1490,7 +1490,7 @@ export default {
         const r = ROOMS.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
         return inPoly(r.floor, x, z) || edgeDist(r.floor, x, z) < 2.5 ? r.cam.u : WAYCAM.u;
       },
-      hues: ['#446637', '#557a42', '#5c8044', '#76975a']
+      hues: ['#2f5029', '#3f632f', '#446b33', '#5c8046']
     });
     return {
       table,
