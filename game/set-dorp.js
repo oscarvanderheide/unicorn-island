@@ -2262,7 +2262,7 @@ export default {
       door: [SHED[0] - 0.6, SHED[1] + 1.25],
       look: [SHED[0] - 1.1, SHED[1] + 1.25],
       shed: theShed,
-      inside: [SHED[0] + 0.27, H_GRASS + 0.055, SHED[1] + 0.42],
+      inside: [SHED[0] + 0.06, H_GRASS + 0.055, SHED[1] + 0.33],
       y: H_GRASS,
       grass: highGrass
     });
