@@ -28,6 +28,27 @@ const round = (pts, r) =>
   );
 /** a bent strip of paper: capsules along a row of points */
 const strip = (pts, r) => U(...pts.slice(1).map((q, i) => C(...pts[i], ...q, r)));
+/** the push mower seen from the front, or from behind: the same */
+function mowerFront(g, f) {
+  piece(g, '#C79A66', C(110, 96, 110, 28, 6));
+  piece(g, '#6FA3A8', C(62, 150, 110, 94, 6));
+  piece(g, '#6FA3A8', C(158, 150, 110, 94, 6));
+  piece(g, '#5E6B6E', C(76, 27, 144, 27, 8));
+  // the reel: slanting blades that move along as it turns
+  piece(g, '#5E6B6E', C(60, 160, 160, 160, 20));
+  for (let i = 0; i < 5; i++) {
+    const x = 60 + i * 21 + f * 5.2;
+    if (x < 152)
+      line(g, '#DDE3DF', 6, [
+        [x, 175],
+        [x + 15, 146]
+      ]);
+  }
+  for (const x of [48, 172]) {
+    piece(g, '#D9705A', E(x, 156, 13, 38));
+    piece(g, '#F2C65C', E(x, 156, 5, 8), 0);
+  }
+}
 const mir = (pts, cx = 100) => pts.map(([x, y]) => [2 * cx - x, y]).reverse();
 
 // the watering can, from the side: spout and rose to the right, a big loop of a handle at the left.
@@ -1226,6 +1247,45 @@ export const THINGS = {
       piece(g, '#E0A93A', E(100, 62, 12, 12));
       nozzle(dy > 0 ? -1 : 1);
     }
+  },
+  // the push mower from the garden shed (mower.js), from the side: a red wheel with the reel's blades behind it, a wooden roller, and
+  // a long handle up to the bar at `grip`. `slope`: how far along it goes for each unit down. Four drawings, the wheel and
+  // blades a sixteenth further in each. From the front: the reel between its two wheels, the handle a fork up to the bar (`bar`: how
+  // far before her it rolls then)
+  maaier: {
+    w: 220,
+    h: 200,
+    frames: 4,
+    still: true,
+    size: 0.82,
+    grip: [22, 26],
+    slope: 1.02,
+    wheel: [146, 156],
+    bar: 0.34,
+    does: ['rolls', 'rolls', 'rolls', 'rolls'],
+    draw: (g, f) => {
+      const [x, y] = [146, 156],
+        a = (f * PI) / 8,
+        spoke = i => [Math.cos(a + (i * PI) / 2), Math.sin(a + (i * PI) / 2)];
+      piece(g, '#B98A5A', E(98, 180, 13, 13));
+      piece(g, '#6FA3A8', C(98, 178, x, y, 6));
+      piece(g, '#C79A66', C(24, 28, 128, 130, 6));
+      piece(g, '#6FA3A8', C(108, 111, x - 4, y - 4, 8));
+      piece(g, '#5E6B6E', C(13, 26, 33, 26, 8));
+      piece(g, '#D9705A', E(x, y, 38, 38));
+      piece(g, '#F2DFC0', E(x, y, 26, 26), 0);
+      for (let i = 0; i < 4; i++) {
+        const [c, s] = spoke(i);
+        line(g, '#8D9A9C', 6, [
+          [x, y],
+          [x + c * 15 - s * 4, y + s * 15 + c * 4],
+          [x + c * 25, y + s * 25]
+        ]);
+      }
+      piece(g, '#F2C65C', E(x, y, 8, 8));
+    },
+    front: (g, f) => mowerFront(g, f),
+    back: (g, f) => mowerFront(g, f)
   },
   // the farm's soup pot (soup.js): a blue enamel pan with a cream rim, on a low brick stove with the fire inside it. Two
   // drawings, the flames and the steam a little different in each; the soup itself and what floats in it are laid on the

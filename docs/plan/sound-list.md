@@ -384,6 +384,7 @@ Also here, not tuned: `accordion-wheeze` (out of breath, long and sagging, 1.6 s
 | `football` | a foot against a soft leather ball | 0.25 | 4 | N | `farm.js`, the football boys |
 | `catapult` | a big wooden spoon is pulled down, creaks, lets go | 1 | 3 | N | `catapult.js` |
 | `veg-land` | a carrot, a pumpkin, a tomato lands in grass far off. A file each | 0.4 | 3 | N | `catapult.js` |
+| `mower` | a hand-pushed reel mower without a motor: one light clack of the blades; one through long grass, a crisp snip | 0.15 | 4 | N | `mower.js` |
 | `sprinkler` | a small garden sprinkler, tick tick tick and drops on leaves, loops | 2.4 | 1 | S | `sprinkler.js` |
 | `climb` | a hand on rock, a little grit falls | 0.3 | 6 | S | `climbwall.js` |
 | `rope-bridge` | an old rope bridge creaks | 1 | 3 | S | the mountain |

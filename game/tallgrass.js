@@ -5,6 +5,7 @@
 //     ground (x, z) => how high the land lies there (0)
 //     hues   the greens of the fan behind and the one before it, each with its cut edge; `daisies`: false for none, or [petals, heart], their colours
 //     fine   true: loose thin blades, each cut by itself, instead of the garden's broad fans (those read as little crowns on a plain lawn)
+//     .mow(x, z, r)   cuts it short there (mower.js) and says how many quarter steps were still long; it is long again after some 15 seconds
 //     walkers () => [[x, z, r]]: who else than the girls and the unicorn walks through it (the set's measure)
 // How it bends: a small sheet over the box remembers for every quarter of a step which way the grass lies and how flat; whoever walks presses on it, and every
 // frame it rises a little. The card of a tuft looks its bend up in that sheet by itself, so a thousand tufts cost no more thought than ten.
@@ -20,7 +21,10 @@ const KINDS = 5,
   WIDE = (TALL * W) / H,
   CELL = 0.25,
   // how long it lies before it stands again
-  RISE = 0.28;
+  RISE = 0.28,
+  // cut grass: how long it stays short, and how long it then takes to grow
+  SHORT = 12,
+  GROW = 4;
 
 /** the two flowers that stand in the last kind of tuft */
 function flowers(g, daisies) {
@@ -137,7 +141,10 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     pressed = new THREE.DataTexture(bytes, nx, nz, THREE.RGBAFormat);
   pressed.magFilter = pressed.minFilter = THREE.LinearFilter;
   pressed.needsUpdate = true;
-  const awake = new Set();
+  const awake = new Set(),
+    // (the sheet's blue: how much is cut off. `mown`: which cells, and how long ago)
+    mown = new Map();
+  for (let i = 2; i < bytes.length; i += 4) bytes[i] = 0;
 
   /* ---------------- the cards ---------------- */
   const sheet = document.createElement('canvas'),
@@ -182,17 +189,23 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     sh.vertexShader =
       'attribute float kind; uniform sampler2D uLie; uniform vec4 uBox;\n' +
       sh.vertexShader
-        .replace('#include <uv_vertex>', `#include <uv_vertex>\n vMapUv.x = ( vMapUv.x + kind ) / ${KINDS}.;`)
+        .replace(
+          '#include <uv_vertex>',
+          `#include <uv_vertex>\n vMapUv.x = ( vMapUv.x + kind ) / ${KINDS}.;
+           // (cut: only the foot of its drawing is left, with a straight edge)
+           float mown = texture2D( uLie, ( instanceMatrix[3].xz - uBox.xy ) / uBox.zw ).b, keep = 1. - .8 * mown;
+           vMapUv.y *= keep;`
+        )
         .replace(
           '#include <project_vertex>',
-          `vec4 mvPosition = instanceMatrix * vec4( transformed, 1. );
+          `vec4 mvPosition = instanceMatrix * vec4( transformed.x, transformed.y * keep, transformed.z, 1. );
            vec2 foot = instanceMatrix[3].xz;
-           vec2 lie = ( texture2D( uLie, ( foot - uBox.xy ) / uBox.zw ).rg - .502 ) * 2.;
+           vec2 lie = ( texture2D( uLie, ( foot - uBox.xy ) / uBox.zw ).rg - .502 ) * 2. * ( 1. - mown );
            float up = position.y / ${TALL.toFixed(2)}, flat1 = min( 1., length( lie ) );
            mvPosition.xz += lie * up * ( .25 + .75 * up ) * .42;
            mvPosition.y -= ( mvPosition.y - instanceMatrix[3].y ) * flat1 * .86;
            // (pressed down it lies in its own shade: that is the trail behind her)
-           vColor *= 1. - .3 * flat1;
+           vColor *= ( 1. - .3 * flat1 ) * mix( vec3( 1. ), vec3( 1.5, 1.4, 1.25 ), mown );
            mvPosition = modelViewMatrix * mvPosition;
            gl_Position = projectionMatrix * mvPosition;`
         );
@@ -260,6 +273,19 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   };
   return {
     tufts: at.length,
+    mow(x, z, r) {
+      let fresh = 0;
+      for (let k = Math.max(0, Math.floor((z - r - z0) / CELL)); k <= Math.min(nz - 1, (z + r - z0) / CELL); k++)
+        for (let i = Math.max(0, Math.floor((x - r - x0) / CELL)); i <= Math.min(nx - 1, (x + r - x0) / CELL); i++) {
+          const cx = x0 + (i + 0.5) * CELL,
+            cz = z0 + (k + 0.5) * CELL,
+            n = k * nx + i;
+          if (Math.hypot(cx - x, cz - z) > r) continue;
+          if (bytes[n * 4 + 2] < 128 && high(cx, cz) > 0.05) fresh++;
+          mown.set(n, 0);
+        }
+      return fresh;
+    },
     step({ dt }) {
       const near = [
         ...movers(S).map(f => [f, f.x - ox, f.z - oz, f === girl || f === S.uni ? 0.62 : 0.56, f.y + (f.lift || 0) - ground(f.x - ox, f.z - oz)]),
@@ -280,6 +306,13 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
       if (rustle && quiet <= 0) {
         quiet = 0.42;
         sfx.rustle(0.35);
+      }
+      for (const [n, t] of mown) {
+        const k = Math.min(1, Math.max(0, (t + dt - SHORT) / GROW));
+        bytes[n * 4 + 2] = Math.round(255 * (1 - k * k * (3 - 2 * k)));
+        if (k < 1) mown.set(n, t + dt);
+        else mown.delete(n);
+        pressed.needsUpdate = true;
       }
       if (!awake.size) return;
       const fall = Math.exp(-dt * RISE);

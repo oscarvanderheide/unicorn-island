@@ -3005,6 +3005,11 @@ const sfx = {
     noise(0.3, 0.14 * v, 320, 'lowpass');
     noise(0.45, 0.04 * v, 2400);
   },
+  // the push mower (mower.js): one clack of its reel; through long grass a crisp snip over it
+  mower(cuts) {
+    noise(0.07, 0.05, 700, 'bandpass');
+    if (cuts) noise(0.13, 0.035, 3400);
+  },
   door(open) {
     tone(open ? 220 : 180, 0.12, 'triangle', 0.1, open ? 1.3 : 0.7);
     noise(0.08, 0.05, 3000);

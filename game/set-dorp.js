@@ -35,7 +35,7 @@ import { longScarf } from './scarf.js';
 import { rugLady } from './rug.js';
 import { swing, slide, seesaw, plane } from './toys.js';
 import { dog, ball } from './dog.js';
-import { sprinkler } from './sprinkler.js';
+import { mower } from './mower.js';
 import { sandKids } from './sandkids.js';
 import { butterfly } from './critters.js';
 import { pondSecret } from './pondsecret.js';
@@ -1342,7 +1342,7 @@ export default {
     });
     // the orchard's fruit (loosefruit.js); its crates and what is thrown in the brook come with the brook, below
     const theFruit = looseFruit(S, -10, 11, H_GRASS);
-    let theSprinkler = null;
+    let theMower = null;
     const WAY_PTS = Object.values(WAYS).flatMap(([line]) => line);
     const live = {
       eend1: hatDuck(S, 'eend1', pondSpots, {
@@ -1756,7 +1756,7 @@ export default {
     // a tap on the shed: with the gardener's letter in her hand she brings it; else its door swings open on his tools
     S.tap(theShed, () => {
       if (post && post.state().held !== null) post.tapHouse('shed');
-      else theSprinkler.shedTap();
+      else theMower.shedTap();
     });
     let lady = null;
     const win = windows(S, HOUSES, {
@@ -2180,15 +2180,14 @@ export default {
         })
       );
     pondDaisies.build();
-    // the lawn sprinkler in the shed (sprinkler.js): taken out, put down anywhere, it waters daisies up out of the grass
-    theSprinkler = sprinkler(S, {
+    // the push mower in the shed (mower.js): it cuts the high grass, which grows again
+    theMower = mower(S, {
       door: [SHED[0] - 0.6, SHED[1] + 1.25],
       look: [SHED[0] - 1.1, SHED[1] + 1.25],
       shed: theShed,
       inside: [SHED[0], H_GRASS + 0.055, SHED[1] + 0.42],
-      y: H_GRASS + 0.01,
-      ok: (x, z) =>
-        grassOk(x, z) && yAt(x, z) === H_GRASS && !WAY_PTS.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.6)
+      y: H_GRASS,
+      grass: highGrass
     });
 
     const [sx, sz] = [HX + 0.1, HZ + 2.35]; // a step onto the lawn, in front of her door
@@ -2225,7 +2224,7 @@ export default {
         theSkips.step(e);
         theChannel.step(e);
         theShed.step(e.dt);
-        theSprinkler.step(e);
+        theMower.step(e);
         thePen.step(e);
         for (const c of Object.values(live)) if (!c.f.perched) c.step(e);
         for (const m of mills) m.step(e);
@@ -2318,7 +2317,7 @@ export default {
         slide: theSlide,
         dog: theDog,
         zandkinderen: theKids,
-        sproeier: theSprinkler,
+        maaier: theMower,
         ball: {
           state: () => ({
             at: [theBall.x, theBall.z],
