@@ -1,7 +1,7 @@
 // Three tidy gnomes at the forest's landing glade (docs/islands/bos.md). They have raked one neat heap of leaves and are
-// proud of it. Somebody runs through it: up go their hands, and they rake every leaf back. Then they guard it better: first
-// a tiny fence, then the smallest of them lies on top to hold the leaves down, and flies up with them. After that they rake
-// it once more, look at it, and cannot help it: they jump in themselves. And it starts again.
+// proud of it. Somebody runs through it: up go their hands, and they rake every leaf back. The second time they guard it better:
+// the smallest of them lies on top to hold the leaves down, and flies up with them. After that they rake it once more, look
+// at it, and cannot help it: they jump in themselves. And it starts again.
 // The leaves are leafpile.js's; the gnomes are cut like those of the tower (gnometower.js).
 import { THREE } from './kit.js';
 import { standCard } from './cardfield.js';
@@ -11,39 +11,59 @@ import { TALL, HEAD, body, hat } from './gnometower.js';
 const WOOD = '#C79A66',
   BARK = '#7A5A3E';
 // where each stands to look at his heap, from its middle; the smallest has no rake, he uses his hands
-const TIDY = [
+export const TIDY = [
   { size: 0.62, hat: '#E2803E', coat: '#6F9670', beard: '#C79A66', rake: true, rest: [-1.6, 0.15] },
   { size: 0.54, hat: '#8D6AA8', coat: '#E6B748', beard: '#F4ECDC', rake: true, rest: [1.35, -0.3] },
   { size: 0.45, hat: '#5FA8A0', coat: '#CF6F5A', beard: '#8D6A48', braids: true, rest: [-0.75, -0.95] }
 ];
-const RAKE = {
-  w: 60,
-  h: 150,
-  draw(g) {
-    piece(g, WOOD, C(30, 8, 30, 122, 3.5));
-    piece(g, BARK, C(8, 122, 52, 122, 4));
-    for (let i = 0; i < 5; i++) piece(g, BARK, C(10 + i * 10, 124, 10 + i * 10, 140, 2));
-  }
+// A rake and the gnome who holds it are one drawing for each pose (body's `hold`), so his hands are always round the handle.
+// All in his own units, his feet at 0, 0; the rake stays clear of his face and hat.
+const POLE = 134;
+/** the rake upright through (x, y), leaning `tilt` outwards, its teeth `low` under that point */
+const upright = (x, y, low, tilt = 0) => g => {
+  g.save();
+  g.translate(x, y);
+  g.rotate(tilt);
+  piece(g, WOOD, C(0, low - 16 - POLE, 0, low - 16, 3.5));
+  piece(g, BARK, C(-22, low - 16, 22, low - 16, 4));
+  for (let i = -2; i <= 2; i++) piece(g, BARK, C(i * 10, low - 14, i * 10, low, 2));
+  g.restore();
 };
-const FENCE = {
-  w: 100,
-  h: 60,
-  draw(g) {
-    for (const y of [26, 42]) piece(g, WOOD, C(8, y, 92, y, 4));
-    for (const x of [14, 42, 70])
-      piece(
-        g,
-        '#E2C79A',
-        P([
-          [x, 54],
-          [x, 16],
-          [x + 8, 8],
-          [x + 16, 16],
-          [x + 16, 54]
-        ])
-      );
-  }
+/** the rake out to his side, from the handle's end [x, y] to the head [x, y]; its teeth point down */
+const sideways = ([ax, ay], [bx, by]) => g => {
+  piece(g, WOOD, C(ax, ay, bx, by, 3.5));
+  piece(g, BARK, C(bx - 13, by - 7, bx + 13, by + 5, 4));
+  for (let i = -2; i <= 2; i++) piece(g, BARK, C(bx + i * 6, by + i * 2.8, bx + i * 6, by + i * 2.8 + 9, 2));
 };
+const holding = (hand, tool, tilt = 0) => ({ w: 300, h: 206, hands: [hand[0], hand[1]], tool, tilt });
+const raking = (a, b) => {
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]),
+    on = s => [a[0] + ((b[0] - a[0]) * s) / d, a[1] + ((b[1] - a[1]) * s) / d];
+  return {
+    ...holding([on(12), on(60)], sideways(a, b), Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2),
+    front: true
+  };
+};
+export const POSES = {
+  // beside him, its teeth on the ground
+  stand: holding([[-42, -16], [57, -56]], upright(57, -56, 56)),
+  // on his way: lifted off the ground
+  carry: holding([[-42, -16], [57, -60]], upright(57, -60, 46, 0.12), 0.12),
+  // a fright, or a jump in the leaves: up in the air with it
+  high: holding([[-57, -93], [62, -90]], upright(62, -90, 58, 0.14), 0.14),
+  // one stroke: far out, pulled in, and lifted to go out again
+  out: raking([-22, -48], [111, -12]),
+  half: raking([-36, -49], [96, -12]),
+  pull: raking([-50, -50], [80, -12]),
+  lift: raking([-32, -42], [101, -28])
+};
+const STROKE = [
+  [0.12, 'out'],
+  [0.2, 'half'],
+  [0.36, 'pull'],
+  [0.48, 'lift'],
+  [9, 'out']
+];
 
 const clamp = k => Math.max(0, Math.min(1, k)),
   ease = k => k * k * (3 - 2 * k),
@@ -59,12 +79,13 @@ export function tidyGnomes(S, { leaves, heap, at, wide, ground }) {
   const folk = TIDY.map((o, i) => {
     const k = o.size / TALL,
       g = new THREE.Group(),
-      down = standCard(body(o, false), 122 * k),
-      up = standCard(body(o, true), 122 * k),
+      cards = o.rake
+        ? Object.fromEntries(Object.entries(POSES).map(([n, h]) => [n, standCard(body(o, false, h), h.h * k)]))
+        : { stand: standCard(body(o, false), 122 * k), high: standCard(body(o, true), 122 * k) },
       cap = standCard(hat(o.hat, false), 104 * k),
       x = px + o.rest[0],
       z = pz + o.rest[1];
-    g.add(down, up, cap);
+    g.add(...Object.values(cards), cap);
     g.position.set(x, ground(x, z), z);
     g.userData.live = g.userData.walkIn = g.userData.mobileTarget = true;
     root.add(g);
@@ -72,8 +93,8 @@ export function tidyGnomes(S, { leaves, heap, at, wide, ground }) {
       i,
       k,
       g,
-      down,
-      up,
+      cards,
+      rake: o.rake,
       cap,
       rest: [x, z],
       does: 'rest',
@@ -84,34 +105,15 @@ export function tidyGnomes(S, { leaves, heap, at, wide, ground }) {
       stops: 0,
       pat: 9
     };
-    if (o.rake) {
-      f.rake = standCard(RAKE, o.size);
-      f.rake.position.set(o.size * 0.42, 0, 0.02);
-      g.add(f.rake);
-    }
     f.block = S.solid({ x, z, r: 0.13 });
     S.tap(g, () => pat(f), 'opruimkabouter' + i);
     return f;
   });
-  // the fence round the front of the heap, for whoever comes in over the bridge: as high as her ankles
-  const fence = [-1.25, -0.63, 0, 0.63, 1.25].map(a => {
-    const m = standCard(FENCE, 0.25),
-      x = px + Math.sin(a) * 0.98 * wide * 0.78,
-      z = pz + Math.cos(a) * 0.62 * wide * 0.95,
-      g = new THREE.Group();
-    g.add(m);
-    g.position.set(x, ground(x, z), z);
-    g.userData.live = g.userData.walkIn = true;
-    g.visible = false;
-    root.add(g);
-    return { g, m, x, z, there: 0, flat: 0, down: false };
-  });
-
   let mode = 'proud', // proud, panic, rake, guard, tempted, jump, lie
     t = 0,
     clock = 0,
     look = 0,
-    level = 0, // how often it was run through: 1 brings the fence, 2 the one on top, 3 and they jump in themselves
+    level = 0, // how often it was run through: 2 brings the one on top, 3 and they jump in themselves
     runs = 0,
     own = false, // (these leaves they threw about themselves)
     shiver = 0;
@@ -177,7 +179,7 @@ export function tidyGnomes(S, { leaves, heap, at, wide, ground }) {
     if (f.does === 'stroke') {
       // three strokes, and the leaves round him go back
       f.t += dt;
-      f.lean = 0.2 * Math.sin(f.t * 12);
+      f.lean = f.rake ? 0 : 0.2 * Math.sin(f.t * 12);
       if (f.t >= 0.25 && f.t - dt < 0.25) {
         leaves.sweep(heap, f.g.position.x, f.g.position.z, 0.85);
         sfx.rustle();
@@ -333,41 +335,19 @@ export function tidyGnomes(S, { leaves, heap, at, wide, ground }) {
       } else if (f.does === 'lie') f.lean = [-1, 1, 1][f.i] * (1.35 + 0.12 * Math.sin(clock * 10 + f.i));
 
       const wide2 = ['shock', 'thrown', 'climb', 'top', 'leap', 'lie'].includes(f.does);
-      f.up.visible = wide2;
-      f.down.visible = !wide2;
+      f.pose = wide2 ? 'high' : 'stand';
+      if (f.rake && !wide2) {
+        if (f.does === 'stroke') f.pose = STROKE.find(q => f.t < q[0])[1];
+        else if (f.does !== 'rest' || f.pat < 0.8) f.pose = 'carry';
+      }
+      for (const n in f.cards) f.cards[n].visible = n === f.pose;
       // (his hat jumps a little when he is startled)
       f.cap.position.set(0, HEAD * f.k + (f.does === 'shock' ? 0.07 * Math.abs(Math.sin(clock * 9 + f.i)) : 0), 0.014);
-      f.down.userData.turn(S, f.g);
+      f.cards.stand.userData.turn(S, f.g);
       f.g.rotation.z = f.lean;
-      if (f.rake) {
-        f.rake.visible = !['leap', 'lie'].includes(f.does);
-        f.rake.rotation.z = f.does === 'stroke' ? 0.5 * Math.sin(f.t * 12) - 0.2 : -0.18;
-      }
       f.block.move(p.x, p.z, f.does === 'rest' && Math.hypot(girl.x - ox - p.x, girl.z - oz - p.z) > 0.42 ? 0.13 : 0);
     }
 
-    // the fence: panel by panel up once they stand there again, flat under whoever steps on it
-    const want = level > 0 && (mode === 'guard' || mode === 'proud') && folk.every(f => f.does !== 'back');
-    fence.forEach((q, n) => {
-      if (level === 0 && mode !== 'jump') q.there = Math.max(0, q.there - dt * 3);
-      else if (want && q.there < 1 && (n === 0 || fence[n - 1].there > 0.6)) {
-        if (q.there === 0) sfx.woodTap();
-        q.there = Math.min(1, q.there + dt * 5);
-      }
-      if (want) q.down = false;
-      for (const w of [girl, S.uni])
-        if (w && q.there >= 1 && !q.down && Math.hypot(w.x - ox - q.x, w.z - oz - q.z) < 0.34) {
-          q.down = true;
-          sfx.click();
-        }
-      if (mode === 'panic' || mode === 'jump') q.down = true;
-      q.flat += (Number(q.down) - q.flat) * Math.min(1, dt * 10);
-      q.g.visible = q.there > 0.01;
-      q.m.userData.turn(S, q.g);
-      q.g.rotation.x = -1.4 * q.flat;
-      q.g.position.y = ground(q.x, q.z) + 0.02 * q.flat;
-      q.g.scale.setScalar(Math.max(0.01, ease(q.there)));
-    });
     if (shiver > 0) {
       shiver -= dt;
       leaves.shiver(heap, shiver > 0);
@@ -380,7 +360,9 @@ export function tidyGnomes(S, { leaves, heap, at, wide, ground }) {
       level,
       runs,
       does: folk.map(f => f.does),
-      fence: fence.filter(q => q.there >= 1 && !q.down).length,
+      pose: folk.map(f => f.pose),
+      at: folk.map(f => f.g.position.toArray()),
+      off: [ox, oz],
       heap: S.at(at),
       full: leaves.heap(heap)
     })

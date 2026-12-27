@@ -4,7 +4,7 @@
 // The order matters: somebody who carries a gnome much bigger than himself gives way at once.
 import { THREE } from './kit.js';
 import { standCard } from './cardfield.js';
-import { E, S as curve, P, C, U, piece, ink, eye } from './cut.js';
+import { E, S as curve, P, C, U, piece, ink, line, eye } from './cut.js';
 
 const SKIN = '#F3C6A0',
   DARK = '#4B3D3D',
@@ -22,16 +22,34 @@ export const TALL = 178, // a gnome's drawing, feet to tip, in units
   SHOULDER = 114, // how high the next one stands on him: on his squashed hat
   HEAD = 90; // where a hat's card starts
 
-export const body = (o, up) => ({
-  w: 120,
-  h: 122,
+/** a hand closed round a handle that runs through (x, y): the fingers lie over it; `tilt`: how far the handle leans */
+const fist = (g, x, y, tilt) => {
+  g.save();
+  g.translate(x, y);
+  g.rotate(tilt);
+  piece(g, SKIN, E(0, 0, 9.5, 9.5));
+  for (const q of [-3.2, 1, 5]) line(g, '#D99A78', 1.3, [[-6.5, q], [4.5, q]]);
+  g.restore();
+};
+/** `hold`: he holds a tool (tidygnomes.js). It is one drawing with him: `tool(g)` draws it before him and his hands (`hands`:
+ *  left and right) close over it, so it cannot come loose. `front`: his arms go before his beard, for work with both hands */
+export const body = (o, up, hold = null) => ({
+  w: hold ? hold.w : up ? 144 : 120,
+  h: hold ? hold.h : 122,
   draw(g) {
+    const hands = hold ? hold.hands : [-1, 1].map(k => (up ? [k * 57, -93] : [k * 42, -16])); // (up: clear of his hat's brim)
+    const arm = n => {
+      const k = n ? 1 : -1,
+        [x, y] = hold ? hands[n] : up ? [k * 55, -88] : [k * 41, -22];
+      piece(g, o.coat, C(k * 26, -44, x, y, 9, 8));
+    };
     g.save();
-    g.translate(60, 114);
+    g.translate(hold ? hold.w / 2 : up ? 72 : 60, hold ? hold.h - 8 : 114);
     for (const k of [-1, 1]) piece(g, DARK, E(k * 15, -6, 15, 9));
-    for (const k of [-1, 1]) {
-      piece(g, o.coat, up ? C(k * 26, -44, k * 42, -90, 9, 8) : C(k * 26, -44, k * 41, -22, 9, 8));
-      piece(g, SKIN, up ? E(k * 42, -94, 9, 9) : E(k * 42, -16, 9, 9));
+    for (const n of [0, 1]) {
+      if (hold?.front) continue;
+      arm(n);
+      piece(g, SKIN, E(...hands[n], 9, 9));
     }
     piece(
       g,
@@ -68,6 +86,11 @@ export const body = (o, up) => ({
       ink(g, 'rgba(240,120,150,.4)', E(k * 23, -70, 6, 4.5));
     }
     piece(g, '#EBA583', E(0, -70, 8, 6.5), 0.5);
+    if (hold) {
+      if (hold.front) for (const n of [0, 1]) arm(n);
+      hold.tool(g);
+      for (const n of hold.front ? [0, 1] : [1]) fist(g, ...hands[n], hold.tilt || 0);
+    }
     g.restore();
   }
 });
@@ -329,6 +352,7 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
       open: 0,
       rattle: 0,
       step: 0,
+      squash: 1,
       lean: 0
     };
   });
@@ -353,8 +377,23 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
     bloom = 9,
     rounds = 0;
   const block = S.solid({ x: base[0], z: base[1], r: 0 });
+  // The tower is a pile of flat cards, and who is in front must not hang on how it sways or where the camera is. So all of
+  // it stands in one picture: every card turned alike, `side` steps to its right and `front` steps nearer to the camera.
+  // From the back: each gnome, his hat on him, then the one who stands on that hat.
+  const LAYER = 0.024,
+    HATS = 0.012,
+    SLOT = [-0.88, -0.46, 0.46, 0.88]; // (where each waits beside the tower: in the order of their doors, so no two cross)
+  let yaw = 0;
+  const yawAt = (x, z) => {
+    const [cx, cz] = S.camAt();
+    return Math.atan2(cx - ox - x, cz - oz - z) * 0.85;
+  };
+  const inPicture = (side, front) => [
+    base[0] + side * Math.cos(yaw) + front * Math.sin(yaw),
+    base[1] - side * Math.sin(yaw) + front * Math.cos(yaw)
+  ];
   const standing = () => tower.filter(f => f.does === 'up');
-  const heightOf = n => tower.slice(0, n).reduce((h, f) => h + SHOULDER * f.k, 0);
+  const heightOf = n => tower.slice(0, n).reduce((h, f) => h + SHOULDER * f.k * f.squash, 0);
   // how hard it is: the most that anybody is bigger than the one who carries him
   const strain = up => up.reduce((s, f, n) => (n ? Math.max(s, up[n - 1].i - f.i) : s), 0);
   const fromDoor = f => Math.hypot(f.g.position.x - f.x, f.g.position.z - f.z - 0.12);
@@ -379,7 +418,8 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
     f.level = tower.length;
     f.wears = i;
     tower.push(f);
-    go(f, 'out', [f.x, f.z + 0.12], base);
+    yaw = yawAt(...base);
+    go(f, 'out', [f.x, f.z + 0.12], inPicture(SLOT[i], 0.13));
     sfx.door();
   }
   function go(f, does, from, to) {
@@ -400,14 +440,19 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
     // everybody gets the hat of somebody else
     const n = tower.length,
       turn = n > 1 ? 1 + (rounds % (n - 1)) : 0;
+    // (to the side of their own doors, the outer doors furthest: on the way home nobody walks through another)
+    const row = [...tower].sort((a, b) => a.i - b.i);
     tower.forEach((f, j) => {
-      const side = j % 2 ? -1 : 1;
+      const at = row.indexOf(f) - (n - 1) / 2,
+        side = at < 0 || (!at && j % 2) ? -1 : 1;
       f.does = 'fall';
       f.start = f.g.position.toArray();
-      f.to = [base[0] + side * (0.28 + 0.2 * j), base[1] + 0.14 + 0.1 * (j % 3)];
+      f.start = [j * LAYER, f.start[1], (f.start[0] - base[0]) * Math.cos(yaw) - (f.start[2] - base[1]) * Math.sin(yaw)];
+      f.land = [side * (0.1 + 0.45 * Math.max(0.5, Math.abs(at))), 0.14 + 0.1 * j];
+      f.to = inPicture(...f.land);
       f.side = side;
       f.wears = tower[(j + turn) % n].i;
-      f.capFrom = f.cap.position.clone();
+      f.capFrom = [f.start[2], f.cap.position.y, j * LAYER + HATS];
     });
     rounds++;
   }
@@ -416,7 +461,7 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
   function wear(f, squashed, lift = 0) {
     const h = folk[f.wears];
     h.cap.position
-      .set(0, (HEAD * f.k - Math.max(0, h.k - f.k) * 14) * f.g.scale.y + lift, 0.014)
+      .set(0, (HEAD * f.k - Math.max(0, h.k - f.k) * 14) * f.g.scale.y + lift, HATS)
       .applyEuler(f.g.rotation)
       .add(f.g.position);
     h.cap.rotation.copy(f.g.rotation);
@@ -461,6 +506,7 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
       hard = strain(up),
       sway = Math.sin(clock * (3.2 + hard)) * (0.012 + 0.014 * up.length + 0.03 * hard + 0.09 * poke),
       foot = ground(base[0], base[1]);
+    yaw = yawAt(...base);
     for (const f of folk) {
       const p = f.g.position;
       f.lean = 0;
@@ -476,13 +522,15 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
         }
       } else if (f.does === 'climb') {
         f.t = Math.min(1, f.t + dt / 0.55);
-        const [sx, sy, sz] = f.start,
-          k = ease(f.t);
-        p.set(
-          sx + (base[0] - sx) * k + 0.25 * arc(f.t),
-          sy + (foot + heightOf(f.level) - sy) * k + 0.22 * arc(f.t),
-          sz + (base[1] + 0.01 * f.level - sz) * k
-        );
+        // (up along the front of the others, never through them)
+        const sy = f.start[1],
+          k = ease(f.t),
+          top = heightOf(f.level),
+          [x, z] = inPicture(
+            SLOT[f.i] * (1 - k) + 0.1 * Math.sign(SLOT[f.i]) * arc(f.t) + sway * top * 1.4 * k,
+            0.13 + (f.level * LAYER - 0.13) * k
+          );
+        p.set(x, sy + (foot + top - sy) * k + 0.22 * arc(f.t), z);
         f.g.scale.setScalar(1);
         if (f.t >= 1) {
           f.does = 'up';
@@ -496,14 +544,17 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
           on = up[f.level + 1];
         f.lean = -sway * 0.9;
         if (on && on.i < f.i) squash = 1 - 0.05 * (f.i - on.i) * (1 + 0.4 * Math.sin(clock * 22));
-        p.set(base[0] + sway * h * 1.4, foot + h, base[1] + 0.01 * f.level);
+        const [x, z] = inPicture(sway * h * 1.4, f.level * LAYER);
+        p.set(x, foot + h, z);
       } else if (f.does === 'fall') {
         // over he goes, lies there, and gets up
         const k = clamp(t / 0.62),
-          [sx, sy, sz] = f.start,
-          gy = ground(f.to[0], f.to[1]),
+          [front, sy, side] = f.start,
+          [x, z] = inPicture(side + (f.land[0] - side) * k, front + (f.land[1] - front) * k),
+          gy = ground(...inPicture(...f.land)),
           rise = ease(clamp((t - 1.15) / 0.3));
-        p.set(sx + (f.to[0] - sx) * k, sy + (gy - sy) * k * k + 0.12 * arc(k), sz + (f.to[1] - sz) * k);
+        f.to = [x, z];
+        p.set(x, sy + (gy - sy) * k * k + 0.12 * arc(k), z);
         f.lean = -f.side * Math.PI * 0.5 * k * (1 - rise);
         if (k >= 1) p.y += 0.1 * Math.sin(Math.abs(f.lean));
         if (t > 1.9) f.lean = 0.12 * Math.sin(clock * 9 + f.i);
@@ -514,12 +565,17 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
       }
       if (f.does !== 'home') {
         const on = tower[f.level + 1],
-          carries = f.does === 'up' && !!on && (on.does === 'up' || on.does === 'climb'),
+          helps = f.does === 'up' && !!on && (on.does === 'up' || on.does === 'climb'),
+          carries = helps && (on.does === 'up' || on.t > 0.75), // (his hat is squashed when there is somebody on it)
           greets = mode === 'hello' && f === tower.at(-1);
-        f.down.userData.turn(S, f.g);
+        // (as the whole tower is turned; on his way he comes round to that)
+        const own = yawAt(p.x, p.z),
+          as = f.does === 'out' ? f.t : f.does === 'back' ? 1 - clamp(f.t * 3) : 1;
+        f.g.rotation.y = own + (yaw - own) * as;
         f.g.rotation.z = f.lean;
+        f.squash = squash;
         f.g.scale.y = f.g.scale.x * squash;
-        f.up.visible = carries || greets;
+        f.up.visible = helps || greets;
         f.down.visible = !f.up.visible;
         if (f.does !== 'fall')
           wear(f, carries, greets ? 0.17 * Math.abs(Math.sin(clamp((t - 0.35) / 1.5) * Math.PI * 2)) : 0);
@@ -573,13 +629,17 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
         }
         const h = folk[f.wears],
           a = h.capFrom,
-          head = ground(f.to[0], f.to[1]) + HEAD * f.k;
-        h.cap.position.set(
-          a.x + (f.to[0] - a.x) * k,
-          a.y + (head - a.y) * k + 0.75 * arc(k),
-          a.z + (f.to[1] + 0.014 - a.z) * k
-        );
-        h.down.userData.turn(S, h.cap);
+          end = inPicture(...f.land),
+          head = ground(...end) + HEAD * f.k,
+          // (through the air before everybody, and at the end down onto his own head)
+          front = 0.5 + HATS * h.i,
+          own = f.land[1] + HATS,
+          [x, z] = inPicture(
+            a[0] + (f.land[0] - a[0]) * k,
+            k < 0.15 ? a[2] + ((front - a[2]) * k) / 0.15 : front + (own - front) * clamp((k - 0.8) / 0.2)
+          );
+        h.cap.position.set(x, a[1] + (head - a[1]) * k + 0.75 * arc(k), z);
+        h.cap.rotation.y = yaw;
         h.cap.rotation.z = Math.sin(k * Math.PI) * 0.9 * f.side;
         h.cap.scale.setScalar(1);
         h.flat.visible = false;
@@ -612,6 +672,9 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
       mode,
       tower: tower.map(f => f.i),
       up: standing().length,
+      does: folk.map(f => f.does),
+      at: S.at(base),
+      tall: heightOf(tower.length),
       hats: tower.map(f => f.wears),
       flowers: planted(),
       rounds,
