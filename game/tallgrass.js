@@ -416,7 +416,8 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     // (now and then a few snippets hop up at her feet)
     if (who === girl && l < 1 && high(x, z) > 0.2 && (walked += l) > 1.7) {
       walked = 0;
-      S.confetti(x + ox, ground(x, z) + 0.1, z + oz, hues.slice(1), 3, undefined, 0.9);
+      // (light: the grass's own greens were black on their shadow side)
+      S.confetti(x + ox, ground(x, z) + 0.1, z + oz, ['#e4f5ac', '#d3ea94', '#c6e084'], 3, undefined, 0.9);
     }
     return l;
   };
