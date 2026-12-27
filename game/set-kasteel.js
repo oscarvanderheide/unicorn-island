@@ -537,7 +537,7 @@ export default {
     ])
       S.coinAt(x, z);
 
-    // high grass at the wild edges (wildgrass.js, CASTLE), that keeps the footprints of whoever walks through: off the ways and the
+    // high grass at the wild edges (wildgrass.js, CASTLE), that swings aside for whoever walks through: off the ways and the
     // stepping stones, clear of the drops and the water, and low round the coin in the mill's meadow
     const TERRACES = [
         [land.COURT, C],

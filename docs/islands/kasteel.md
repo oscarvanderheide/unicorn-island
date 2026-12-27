@@ -81,7 +81,7 @@ been written down yet.
 | The royal stables, far bank, east | A stable yard for two horses and a foal | **Stalls**, cobbles and straw: the vain horse with comb and portrait, the old horse with the foal. **Yard**: hay rack, fork, bucket, trough | combing and feeding |
 | The waterfall, far bank, west | A waterfall where sooty pans wash clean. **No cook seen** | **Fall**, rock: the pans on a line beside it, the rainbow, the moat below | washing the pans, parting the water |
 
-**High grass** that keeps footprints (`CASTLE` in `wildgrass.js`) grows only at the wild edges: the valley, the swans' east bank, the springs and
+**High grass**, clearly darker than the lawn, that swings aside for whoever walks through (`CASTLE` in `wildgrass.js`) grows only at the wild edges: the valley, the swans' east bank, the springs and
 behind the carousel. The maze, the court, the castle's front and the picnic island stay short.
 
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
