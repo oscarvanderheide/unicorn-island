@@ -3,13 +3,16 @@
 //   mower(S, o)   o (all in the set's own measure): { shed (village.js), door: [x, z] where she stands to take it, look: [x, z] where she
 //                 stands to look in, inside: [x, y, z] where it stands in there, grass: what it cuts, y: the lawn's height }
 // Out of the shed with a tap, down where she stands with a tap on her, taken again with a tap on it, back in with a tap on the shed. It
-// stays on this island's lawns: where she steps down onto the sand, climbs on something or goes in at a door, it waits for her.
+// goes with her all over this island, over the bank's edge too. Where she climbs on something, swims or goes in at a door it waits for her,
+// always on open ground with room round it.
 import { THREE, paper, rng } from './kit.js';
 import { THINGS } from './things.js';
 
 const BITS = ['#8fb35c', '#729a46', '#b9d480', '#8fb554'],
-  { w, h, size, grip, slope, wheel, bar } = THINGS.maaier,
+  { w, h, size, parts } = THINGS.maaier,
   U = size / h,
+  // from the front and from behind: how far before her hands the wheels are. The card leans back to her over that distance
+  AHEAD = 0.36,
   // how wide it cuts: as wide as she treads the grass down behind it, or her own trail hides the cut one
   CUT = 0.62;
 
@@ -67,14 +70,23 @@ export function mower(S, o) {
   const C = {},
     way = S.glide(0.3);
 
+  /** may it be left there: level ground all round it, so that she can always walk up to it again */
+  const roomy = (x, z, y) =>
+    y !== null &&
+    S.clear(x, z, y) &&
+    [0, 1, 2, 3, 4, 5, 6, 7].every(i => {
+      const h = S.heightAt(x + Math.cos(i * 0.785) * 0.6, z + Math.sin(i * 0.785) * 0.6);
+      return h !== null && Math.abs(h - y) < 0.12;
+    });
+  // the last such spot on the lawn that she came past with it: near an edge or on a bridge it rolls back to there
+  let safe = [o.door[0] + ox, o.y, o.door[1] + oz];
   const letGo = () => {
     mode = 'down';
     girl.poseName = null;
-    way.start([card.x, card.y, card.z]);
-    const y = S.heightAt(card.x, card.z),
-      ok = y !== null && Math.abs(y - card.y) < 0.12 && S.free(card.x, card.z, y);
-    // (over the bank's edge or in something: back to where it last stood well)
-    if (ok) at = [card.x, y, card.z];
+    const y = S.heightAt(card.x, card.z);
+    at = S.rootHere() === S.root && roomy(card.x, card.z, y) ? [card.x, y, card.z] : safe;
+    way.start([card.x, card.y, card.z], Math.min(1.2, 0.3 + Math.hypot(card.x - at[0], card.z - at[2]) * 0.2));
+    card.hop = 0;
     was = null;
     sfx.thud();
   };
@@ -112,12 +124,23 @@ export function mower(S, o) {
       0.9
     );
   };
+  /** she walks up to it, on whichever side she can stand, and takes it */
+  const again = () => {
+    const got = () => mode === 'down' && take(),
+      far = (x, z) => Math.hypot(girl.x - x, girl.z - z);
+    if (far(at[0], at[2]) < 1.1) return got();
+    const spots = [0, 1, 2, 3, 4, 5, 6, 7]
+      .map(i => [at[0] + Math.cos(i * 0.785) * 0.55, at[2] + Math.sin(i * 0.785) * 0.55])
+      .filter(([x, z]) => S.clear(x, z, at[1]))
+      .sort((a, b) => far(...a) - far(...b));
+    S.walkThen(...(spots[0] || [at[0], at[2]]), got, 1);
+  };
   const tapped = () => {
     if (S.playing()) return;
     if (mode === 'held') {
       S.hands.free(C);
       letGo();
-    } else if (mode === 'down') S.walkThen(at[0] - card.face * 0.5, at[2] + 0.05, () => mode === 'down' && take(), 0.9);
+    } else if (mode === 'down') again();
     else if (o.shed.isOpen()) fetch();
     else shedTap();
   };
@@ -129,24 +152,27 @@ export function mower(S, o) {
     if (mode !== 'held') cast.apply(this, a);
   };
 
-  /** where it rolls while she holds it: its bar in her two hands, its wheels on the ground before her */
+  // whose hands it is set to, 0 the smaller sister; and which way it is seen
+  // (`dir`: the way her drawing faces, which turns a few frames after she does)
+  let big = 0,
+    dir = 1,
+    seen = 'side';
+  /** where its card stands while she holds it: the bar in her two hands. From the side just behind her card, so that her fingers
+   *  close over the bar; from the front before her, her hands drawn round the bar on the mower's own card */
   const before = () => {
     const p = S.hand(),
-      view = girl.drawnView || girl.view;
-    if (view === 'side') {
-      // (the smaller sister holds it lower down its handle)
-      const [gx, gy] = grip,
-        up = h - (p.y - girl.y) / U,
-        px = gx + (Math.min(Math.max(up, gy), wheel[1] - 40) - gy) * slope,
-        q = card.g.rotation.y,
-        d = (w / 2 - px) * U * girl.face;
-      return [p.x + d * Math.cos(q), p.z - d * Math.sin(q) + 0.03];
-    }
-    const l = Math.hypot(girl.dirX, girl.dirZ) || 1,
-      d = view === 'front' ? bar : bar + 0.12;
-    return [girl.x + (girl.dirX / l) * d, girl.z + (girl.dirZ / l) * d];
+      q = Math.atan2(S.camera.position.x - girl.x, S.camera.position.z - girl.z) * 0.85,
+      side = seen === 'side' ? (w / 2 - parts.side[big][0]) * U * dir : 0,
+      deep = seen === 'side' ? -0.03 : seen === 'front' ? AHEAD + 0.03 : -AHEAD;
+    return [p.x + side * Math.cos(q) + deep * Math.sin(q), p.z - side * Math.sin(q) + deep * Math.cos(q)];
   };
-  const frame = () => Math.floor(rolled / 0.075) % 4;
+  /** where its wheels are, for a card at (x, z) */
+  const wheels = (x, z) => {
+    const d = card.view === 'side' ? (parts.wheel[0] - w / 2) * U * card.face : 0,
+      q = card.g.rotation.y;
+    return [x + d * Math.cos(q), z - d * Math.sin(q)];
+  };
+  const frame = () => (mode === 'shed' ? 16 : (Math.floor(rolled / 0.075) % 4) + 4 * big + (mode === 'held' ? 0 : 8));
 
   return {
     shedTap,
@@ -154,32 +180,42 @@ export function mower(S, o) {
     tap: tapped,
     state: () => ({ mode, at: [+(card.x - ox).toFixed(2), +(card.z - oz).toFixed(2)], cut, view: card.view }),
     step({ dt }) {
-      if (
-        mode === 'held' &&
-        (S.playing() || S.riding() || girl.swimming || S.rootHere() !== S.root || girl.y < o.y - 0.06)
-      ) {
+      if (mode === 'held' && (S.playing() || S.riding() || girl.swimming || S.rootHere() !== S.root)) {
         S.hands.free(C);
         letGo();
       }
       let to = at;
       if (mode === 'held') {
         girl.poseName = 'hold';
+        big = girl.kid === 'fenna' ? 1 : 0;
+        seen = girl.drawnView || girl.view;
+        if (seen === 'side') dir = Math.sign(girl.mesh.scale.x) || 1;
         const [x, z] = before(),
-          y = S.heightAt(x, z),
-          level = y !== null && Math.abs(y - girl.y) < 0.25;
-        to = [x, level ? y : girl.y, z];
-        if (level && S.free(x, z, y)) at = to;
+          y = S.heightAt(x, z);
+        // (over the bank's edge it stays as high as she is, and hops down and up with her)
+        to = [x, y !== null && Math.abs(y - girl.y) < 0.12 ? y : girl.y, z];
+        card.hop = girl.hop;
+        if (girl.y > o.y - 0.06 && roomy(girl.x, girl.z, S.heightAt(girl.x, girl.z))) safe = [girl.x, girl.y, girl.z];
       }
       const [x, y, z] = way.at(to, dt);
       card.x = x;
       card.z = z;
       card.floatY = card.y = y;
       card.with = mode === 'held' || Math.hypot(x - girl.x, z - girl.z) < 0.8 ? girl : null;
-      // (in the shed it stands square to the doorway, seen from the front)
+      // (in the shed it stands square to the doorway, its handle against the wall)
       const turns = mode === 'shed' ? 0 : 0.85;
       card.turns = (card.turns ?? turns) + (turns - (card.turns ?? turns)) * Math.min(1, dt * 9);
-      if (mode === 'held') card.face = girl.face;
-      card.setFrame(frame(), mode === 'shed' ? 'front' : mode === 'held' ? girl.drawnView || girl.view : card.view);
+      if (mode === 'held') card.face = dir;
+      if (mode === 'shed') {
+        // (its wheel by the door, its handle up against the wall on the right, clear of the rake and the spade)
+        card.face = -1;
+        seen = 'side';
+      }
+      card.setFrame(frame(), seen);
+      card.mesh.scale.x = seen === 'side' ? card.face : 1;
+      // (the handle comes up from the wheels to her: as long as it is drawn, it ends at her hands)
+      // (from behind she hides it herself, and leaning over to us it was in its own shade)
+      card.pose.rotation.x = seen === 'front' ? -Math.asin(AHEAD / ((h - parts.front[big]) * U)) : 0;
       touch.visible = mode !== 'held';
       touch.position.set(x - ox, y + 0.3, z - oz);
 
@@ -189,9 +225,10 @@ export function mower(S, o) {
         // (turning round is no rolling: it swings to her other side)
         if (l > 0.002 && l < 0.4 && girl.walking) {
           rolled += l;
-          const fresh = o.grass.mow(x - ox, z - oz, CUT);
+          const [wx, wz] = wheels(x, z),
+            fresh = o.grass.mow(wx - ox, wz - oz, CUT);
           cut += fresh;
-          for (let i = Math.min(4, fresh); i > 0; i--) fling(x - ox, y, z - oz);
+          for (let i = Math.min(4, fresh); i > 0; i--) fling(wx - ox, y, wz - oz);
           if ((clack -= l) <= 0) {
             clack = 0.24;
             sfx.mower(fresh > 0);

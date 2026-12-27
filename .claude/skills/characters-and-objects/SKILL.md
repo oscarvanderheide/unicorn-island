@@ -30,7 +30,8 @@ Read `docs/STYLE.md` before you draw: few clean pieces, round and chubby, dot ey
 - **One object is one thing.** Every part visibly joins the next: a wheel on its board, a ribbon that runs on under the lid, a bow with its knot and
   tails, a pipe that goes into something. No part floats beside or merely touches another. Draw a thing as one card where it does not have to
   move; where a part moves, show what holds it. Parts of one material get no white edge between them.
-- What she holds goes at her hand, at every step and from every side, not floating beside her.
+- **What she holds or pushes has its grip in her hand, never across her face.** Her fingers close round the grip (both hands where both show), for both girls, standing and walking, at every step. Before it ships, look at it close up in every direction for each girl: a picture of the whole place does not show it.
+- What she can put down lands where she can walk up to it and tap it again, also at the edge of the land.
 - **A part of her that has to go before something else** (an arm over the edge of a board) is a drawing of its own on a second card like hers (`fig.drawing`, `supboard.js` layArm), never a loose strip of paper: a strip catches other light than her face and gets stretched.
 - **The size it would really have beside the girls** (1.2 and 1.38 tall). A mud tub as big as a finger needs, and not as big as a tub in a garden is, looks out of place. Find the finger's room elsewhere: let it work anywhere round the thing.
 - **A new trick does not change who somebody was.** Same size, same place, same drawing, unless that was asked for.

@@ -65,6 +65,7 @@ At every level: never repeat a test that passed, never let anyone wait for a tes
 - **Run a test** from the worktree root: `ONLY=<part> node cdp.mjs tests/<test>.mjs`, in the background, never a second copy of one that is waiting. It goes to the machine roodnoot by itself and falls back to the Mac. Go there only through `cdp.mjs`, no ssh, scp or rsync of your own: it holds patient data. Never copy Claude, keys or logins there.
 - **Small pictures.** They come back 600 wide in `tmp-shots/`; `PICS=400` when less will do. Full ones cost the tunnel's monthly limit: fetch only the one you need (`node .claude/tools/roodnoot.mjs full tmp-shots/<picture>.png`).
 - **`CONTINUITY` lines** at the end of a run are jumps, overlaps and people inside things: fix each, or mark it as meant.
+- **Whatever she holds or pushes has its grip in her hand, never across her face.** Look at it close up in every direction, with both girls, before it ships.
 - **What is drawn is solid by itself.** What she walks through gets `userData.walkIn = true`. A creature on a card with `thing: true` needs `critter: true`.
 - **Never shove a figure out of somebody's way**: she walks round them.
 - **Plan a scene before writing it:** for each beat the shot, who stands where, and how each gets there. Walk or glide; cut only in the dark.

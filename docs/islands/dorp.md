@@ -52,8 +52,8 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
 - The playground (swing, slide, seesaw, sand), the ball, the dog, the duck pond and its secret crown.
 - **The push mower** (`mower.js`), in the shed: no motor, she pushes it by its bar. High grass is cut short where it rolls, the
   cuttings fly, and after some fifteen seconds the grass has grown again. No goal: stripes, circles, a letter. A tap on her
-  puts it down, a tap on it takes it again, a tap on the shed puts it away. It stays on the village's lawns: at the sand, a door, a toy
-  or on her unicorn's back she lets go of it. Test: `node cdp.mjs tests/t-dorp-mower.mjs`.
+  puts it down, a tap on it takes it again, a tap on the shed puts it away. It goes along all over the village, down onto the sand too; at a door, on a
+  toy, in the water or on her unicorn's back she lets go of it. Left near an edge it rolls back to open lawn, so that she can always walk up to it. Test: `node cdp.mjs tests/t-dorp-mower.mjs`.
 - The flower bed, the greenhouse table, bouquets for the houses. Apples and pears.
 - Window boxes on the square: one bouquet fills one box, and the first bouquet in each box pays two coins.
 - The postman's letters: an errand with colours, for whoever likes to finish something. His cap is the thanks.

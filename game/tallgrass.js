@@ -205,7 +205,8 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
            mvPosition.xz += lie * up * ( .25 + .75 * up ) * .42;
            mvPosition.y -= ( mvPosition.y - instanceMatrix[3].y ) * flat1 * .86;
            // (pressed down it lies in its own shade: that is the trail behind her)
-           vColor *= ( 1. - .3 * flat1 ) * mix( vec3( 1. ), vec3( 1.5, 1.4, 1.25 ), mown );
+           // (cut, it has the colour of the plain lawn: it shows because it is short)
+           vColor *= ( 1. - .3 * flat1 ) * mix( vec3( 1. ), vec3( 1.12, 1.05, 1.2 ), mown );
            mvPosition = modelViewMatrix * mvPosition;
            gl_Position = projectionMatrix * mvPosition;`
         );
