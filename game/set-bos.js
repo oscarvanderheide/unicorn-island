@@ -50,7 +50,7 @@ import { puffballs, fireflies } from './walkfx.js';
 import { forestWake } from './boswake.js';
 import { lanePath, LANECAMS } from './boslane.js';
 import { clipTo } from './polyclip.js';
-import { wildGrass, byEdge, FOREST } from './wildgrass.js';
+import { forestGrass, byEdge } from './wildgrass.js';
 
 /** a tile of the pixel game's map -> a place on this set (0.6 of a step per tile, the middle of the forest is 0, 0) */
 const K = SPREAD,
@@ -1423,18 +1423,31 @@ export default {
       beech: BEECH
     });
     S.steerTap(wake.steer);
-    // high grass that bends (wildgrass.js): at the clearings' rims and on the quiet ways, up to the first trunks. Not where the red toadstool comes up
-    const highGrass = wildGrass(S, FOREST, {
+    // high grass that bends (wildgrass.js): among the trees that shut her out, and on the lane of sleeping pines from side to side.
+    // Not over what hides or lives in the wood's edge, nor where the red toadstool comes up
+    const KEEP_SHORT = [
+      [bx + 1.35, bz + 0.45, 0.9],
+      ...GNOMES.map(([x, z]) => [x, z, 1.2]),
+      ...OWL_HIDES.filter(q => q[2] !== 'pine').map(([x, z]) => [x, z, 1.1]),
+      ...BLUES.map(([x, z]) => [x, z, 0.3]),
+      ...shrooms.cards.map(c => [c.x, c.z, c.kind === 'fern' ? 0.5 : 0.35]),
+      [WATCHER[0], WATCHER[1], 0.8]
+    ];
+    const highGrass = forestGrass(S, {
+      trunks: TREEPTS,
+      low: LOW,
+      near,
+      lane: LANE,
+      box: BOX,
       ok: (x, z) => {
-        if (!inClearing(x, z, 0.35) || Math.hypot(x - bx - 1.35, z - bz - 0.45) < 0.9) return 0;
+        if (KEEP_SHORT.some(([a, b, r]) => Math.hypot(a - x, b - z) < r)) return 0;
         if (S.solids.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.1)) return 0;
+        if (inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < 0.3) return 0;
         const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;
         return on ? byEdge(edgeDist(on, x, z)) : 0;
       },
       figs: () => [S.eggCard(), ...Object.values(live).map(c => c.f), ...live.zwijn.figs.slice(1), ...bugs.figs],
-      apart: 0.31,
-      hues: ['#587c41', '#759a58', '#779a4f', '#9bb873'],
-      daisies: false
+      hues: ['#587c41', '#759a58', '#779a4f', '#9bb873']
     });
     return {
       table,

@@ -2136,13 +2136,17 @@ export default {
     const highGrass = wildGrass(S, VILLAGE, {
       ok: (x, z) => {
         const on = groundAt(x, z);
-        if (!on || inPoly(brookCut, x, z) || inPoly(POND, x, z) || edgeDist(POND, x, z) < 0.45) return 0;
+        if (!on || inPoly(brookCut, x, z) || edgeDist(brookCut, x, z) < 0.25 || inPoly(POND, x, z) || edgeDist(POND, x, z) < 0.45) return 0;
         const rise = RISES.find(r => edgeDist(r.pts, x, z) < 0.45);
         if (rise && !(inPoly(rise.pts, x, z) && edgeDist(rise.pts, x, z) > 0.45)) return 0;
         if (laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.25)) return 0;
         if (PLOTS.some(([cx, cz, rx, rz]) => ((x - cx) / (rx + 0.65)) ** 2 + ((z - cz) / (rz + 0.6)) ** 2 < 1)) return 0;
         if (S.solids.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.1)) return 0;
-        return byEdge(edgeDist(on, x, z));
+        // (low beneath the hammock, so that none sticks through the cloth, and round the coin by the greenhouse, so that it shows)
+        const cloth = Math.hypot(Math.max(0, 1.6 - x, x - 4.1), z - 12.4),
+          coin = Math.hypot(x + 11.9, z - 20.5),
+          low = Math.min(1, 0.5 + Math.max(0, cloth - 0.45) * 0.8, 0.3 + Math.max(0, coin - 0.3) * 0.9);
+        return low * byEdge(edgeDist(on, x, z));
       },
       ground: yAt,
       figs: () => [S.eggCard(), theDog.f, ...theHerd.figs, ...theFruit.all.map(b => b.f)],

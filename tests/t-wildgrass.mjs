@@ -3,12 +3,14 @@
 const SPOTS = {
   // [where she starts, the way she walks]
   dorp: {
+    hammockback: [2.4, 10.6, 1, 0], glasshouse: [-12.4, 19.4, 0, 1], glassfront: [-9.6, 20.9, -1, 0],
     garden: [-3.5, 23.4, 1, 0], pond: [-20.8, 8.3, 1, 0], hammock: [6.6, 13, -1, 0], jetty: [4, 6.2, 1, 0], hill: [-17.6, -3.4, 1, 0],
     orchard: [-11.6, 13.9, -1, 0], brook: [-10.5, 4.6, 1, 0], shore: [15.2, -2, 0, 1], playground: [-28, -13.7, -1, 0], ridge: [-29.3, -2.8, 1, 0]
   },
+  // (in the forest it grows among the trees: each room and way as she sees its wood's edge)
   bos: {
-    treehouse: [32, -33.8, -1, 0], nest: [-15.4, -53.2, 1, 0], jetty: [-21.6, -27, 1, -1], cabin: [23, -42.3, -1, 0], glade: [15.6, -26.4, 0, 1],
-    oakway: [22, -37.6, 1, 0], fawn: [15, -37.1, 1, 0], boars: [-18, -50.4, 1, 0], beech: [-8, -38.7, 1, 0]
+    treehouse: [31, -34.6, -1, 0], nest: [-15.4, -53.2, 1, 0], jetty: [-21.6, -27, 1, -1], cabin: [24, -42.3, -1, 0], glade: [12, -27.4, 0, 1],
+    oakway: [22, -37.6, 1, 0], fawn: [15, -38.3, 1, 0], boars: [-18, -51.4, 1, 0], beech: [-8, -42.7, 1, 0], westway: [-15, -43, -1, 0], caveway: [0.5, -45, 1, 0]
   }
 };
 export default async function (t) {
@@ -30,7 +32,7 @@ export default async function (t) {
         await t.ev(`__p.storyPoint('${point}')`);
         await t.sleep(5000);
         await t.shot(`tmp-shots/wild-lane-${name}-0.png`);
-        for (const [i, [x, z]] of [[6.6, -32.6], [4.7, -35], [2.6, -37.2]].entries()) {
+        for (const [i, [x, z]] of [[7.4, -31.4], [4.7, -35], [1.2, -38.4]].entries()) {
           await t.ev(`__p.placeAt(${x}, ${z})`);
           await t.sleep(2500);
           await t.shot(`tmp-shots/wild-lane-${name}-${i + 1}.png`);

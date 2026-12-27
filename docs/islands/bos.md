@@ -90,12 +90,11 @@ Older layouts and inventories: [history/bos.md](../history/bos.md).
 **One bug in each clearing** (2026-12-23, `bosbugs.js`; the landing glade's `ladybug.js`), creeping about on open grass on a small round, with nothing
 of its own standing there. No second one in any of them: finding the next is the fun.
 
-**High grass** (`game/wildgrass.js`): darker and longer than the village's, no flowers. Below the treehouse, on the hidden way to the owl's nest (the highest,
-it closes behind her), on the way up from the jetty, either side of the cabin's door, on both rims of the landing glade, on the way to the treehouse, and at the south rims
-of the fawn's, the boars' and the beech's clearings. Along the lane of sleeping pines it is low, so that the egg shows and the lane feels like a secret
-path. It bends for the animals, the bugs and the egg too. Kept short: the middle of the beech's clearing, before the cave, the picnic, the witch's garden,
-the hedgehog's nook and the gnomes' doors, and the spot where the red toadstool comes up. Map: [grass-maps/bos.jpg](grass-maps/bos.jpg). Test:
-`ONLY=bos node cdp.mjs tests/t-wildgrass.mjs` (`lane` and `asleep`: the lane).
+**High grass** (`game/wildgrass.js`): darker and longer than the village's, in broad blades, no flowers. It grows among the trees that shut her
+out, along every room and way, so that the wood looks dense; never where no tree stands, for there it would look like a way in. Where she walks the lawn
+stays short, with one exception: the lane of sleeping pines, filled from pine to pine along the lane's own bends, which its camera follows. There it is
+low, so that the egg and the lights show. It bends for the animals, the bugs and the egg too. Kept free: the ferns and toadstools, the gnomes' doors, the
+owl's log and fern, the bluebells, and the spot where the red toadstool comes up. Test: `ONLY=bos node cdp.mjs tests/t-wildgrass.mjs` (`lane` and `asleep`: the lane).
 
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
