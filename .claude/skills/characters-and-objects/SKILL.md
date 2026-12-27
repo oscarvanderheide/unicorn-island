@@ -15,6 +15,7 @@ round it, into it, or climbs or sits on it.** So mostly buildings, and besides t
 - **Never smooth and round.** Balls, cylinders and cones look like clay or plastic. Folded things have flat sides and crisp edges, six to
   twelve of them. Flat things can turn, too: a rolling ball is a paper disc.
 - Water drops, smoke, confetti and stars are loose flat paper. No 3D drops.
+- What swims stands just behind a wave of the paper sea (`S.seaCrest`), so that the card hides its lower half, and casts no shadow. Before a wave it hangs over the water.
 - One thing is one kind: not half drawn, half folded.
 - **Broken is friendly too.** Soft breaks and things a bit crooked; no splinters, points or beams that cross: those frighten.
 - Two folded pieces never share a face in one plane, and what floats lies over the crests of the waves: otherwise it flickers.

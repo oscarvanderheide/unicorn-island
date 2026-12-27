@@ -4,6 +4,8 @@
 //   sits still the fish come to her toes, one after the other, and it tickles. Still for longer, and the small ones make room: a big
 //              one comes up out of the deep and gives her toes one kiss. Up go her feet, and all the fish leap at once
 //   kicks      a tap on her or on the water: a splash, and they are off. They come back, and each time one more dares to
+// The fish swim just behind one wave of the paper sea (S.seaCrest), so its card hides their bellies: a back and a head come by, one behind
+// the other and all the same way, and dip under at the end. Back they go under water, unseen: so they never swim through each other. Never in front of a wave: there they seem to hang over the water.
 // The stick towards the sea is a kick too; any other way, or a tap beside her, and she stands on the rock again.
 import { THREE } from './kit.js';
 import { kidPoints } from './kids.js';
@@ -14,9 +16,7 @@ const DROPS = ['#cfeaf0', '#f6efe2', '#9ccfda'],
     ['#d9824a', '#f2a968', '#fbe3b8'],
     ['#6f9bc0', '#9cc3db', '#e3eff3'],
     ['#d0a03a', '#f0cb62', '#fbf0c4'],
-    ['#c96f86', '#eda0b2', '#fae0e4'],
-    ['#6f9bc0', '#9cc3db', '#e3eff3'],
-    ['#d9824a', '#f2a968', '#fbe3b8']
+    ['#c96f86', '#eda0b2', '#fae0e4']
   ],
   BIG = ['#4f8a8b', '#86bdb4', '#e6efd8'],
   WATER = -0.56,
@@ -34,23 +34,35 @@ export function tickleToes(S, { rim, y, back }) {
     [rx, rz] = S.at(rim),
     [bx, bz] = S.at(back),
     by = back[2],
-    SEA = rz + 0.06,
-    // where they swim when nobody sits there
-    POND = [rx - 0.75, WATER];
+    // (the wave they swim behind, and what splashes, before it)
+    WAVE = S.seaCrest(rx - 0.5, rz)?.z ?? rz + 0.1,
+    SEA = WAVE + 0.05,
+    crest = x => S.seaCrest(x, WAVE)?.y ?? WATER,
+    // where they come up when nobody sits there, how long the stretch is, and how many seconds they take for it
+    FAR = rx - 3.5,
+    LONG = 3.1,
+    ROUND = 11;
   const school = COLORS.map((col, i) => {
-    const f = S.figure('teenvis' + i, { ...card(col), size: i % 2 ? 0.23 : 0.26, thing: true, critter: true });
+    const f = S.figure('teenvis' + i, { ...card(col), size: i % 2 ? 0.33 : 0.38, thing: true, critter: true });
     f.onTap = () => sitDown();
-    return { f, i, x: POND[0], y: WATER, st: 'swim', t: 0, hop: 0, a: i * 2.4, z: SEA + 0.03 * i };
+    // (no shadow on the water behind it: that lifts it out of the sea)
+    f.mesh.castShadow = false;
+    // (up: how far its middle is above the crest)
+    return { f, i, x: FAR, up: -0.34, st: 'swim', t: 0, hop: 0, a: i / COLORS.length, half: f.H / 2, z: WAVE - 0.095 + 0.013 * i };
   });
-  const big = S.figure('teenvis-groot', { ...card(BIG), size: 0.6, thing: true, critter: true });
+  // whose turn it is at her toes: the first one nibbles, the others wait behind it
+  const order = school.map(q => q.i);
+  const big = S.figure('teenvis-groot', { ...card(BIG), size: 0.66, thing: true, critter: true });
+  big.mesh.castShadow = false;
   big.g.visible = false;
   let mode = null,
     t = 0,
     still = 0,
-    crowd = 3,
+    crowd = 2,
     kick = 0,
     tickle = 0,
     nextTickle = 0,
+    turnIn = 0,
     kiss = null,
     leapIn = 4,
     from = [0, 0, 0],
@@ -95,17 +107,18 @@ export function tickleToes(S, { rim, y, back }) {
     return [rx - (foot[0] - p.bar[0]) * u, y - (foot[1] - p.bar[1]) * u];
   };
   const splash = (x, n, hard) => {
-    S.confetti(x, WATER + 0.12, SEA + 0.1, DROPS, n, S.circleGeo, hard);
+    S.confetti(x, crest(x) + 0.05, SEA, DROPS, n, S.circleGeo, hard);
     sfx.splash(clamp(hard / 5, 0.2, 0.6));
   };
   const flee = () => {
     for (const q of school) {
       if (q.st === 'away') continue;
-      Object.assign(q, { st: 'flee', t: 0, x0: q.x, y0: q.y });
+      Object.assign(q, { st: 'flee', t: 0, x0: q.x, up0: q.up });
     }
   };
   const splashing = () => {
-    if (mode !== 'sit' || kick > 0.25 || kiss) return;
+    // (not while the big one comes for its kiss; as it goes down again she may)
+    if (mode !== 'sit' || kick > 0.25 || (kiss && kiss.t < 1.7)) return;
     COUNT.kicks++;
     kick = 0.62;
     still = 0;
@@ -147,7 +160,7 @@ export function tickleToes(S, { rim, y, back }) {
           nextTickle = 0;
           COUNT.sits++;
           sfx.splash(0.25);
-          S.confetti(toes()[0], WATER + 0.1, SEA + 0.1, DROPS, 7, S.circleGeo, 1.6);
+          S.confetti(toes()[0], crest(toes()[0]) + 0.05, SEA, DROPS, 7, S.circleGeo, 1.6);
         }
         return;
       }
@@ -170,7 +183,7 @@ export function tickleToes(S, { rim, y, back }) {
         tickle = Math.max(0, tickle - dt);
         // her feet: hanging still, kicking by turns, or drawn up from the tickling
         const beat = Math.floor(t * 9) % 2,
-          up = kiss && kiss.t > 1.25,
+          up = kiss && kiss.t > 1.25 && kick <= 0,
           pose = up ? 'rekZ3' : kick > 0 ? (beat ? 'rekZ1' : 'rekZ2') : tickle > 0 ? (beat ? 'rekZ2' : 'rekZ') : 'rekZ',
           laughs = up || tickle > 0;
         // (laughing with her eyes shut: paper.js opens them again on every tick unless she is `asleep`)
@@ -223,61 +236,71 @@ export function tickleToes(S, { rim, y, back }) {
 
   /** one fish, one frame */
   const swim = (q, dt, foot) => {
-    const { f, i } = q;
+    const { f, i } = q,
+      was = q.up;
     q.t += dt;
-    let tilt = 0;
+    // (its place in the row goes on whatever it does, so no two ever end up in the same one)
+    q.a = (q.a + dt / ROUND) % 1;
+    let tilt = null;
     if (q.hop > 0) {
       // a leap, nose first out and nose first in
-      q.hop = Math.max(0, q.hop - dt / 0.75);
+      q.hop = Math.max(0, q.hop - dt / 0.8);
       const k = 1 - q.hop;
       f.face = q.way;
       q.x += q.way * dt * 0.7;
-      q.y = WATER + Math.sin(k * Math.PI) * q.high;
-      tilt = q.way * (0.8 - 1.6 * k);
+      q.up = Math.sin(k * Math.PI) * (q.high + 0.3) - 0.3;
+      tilt = q.way * (0.9 - 1.8 * k);
       if (!q.hop) {
-        splash(q.x, 4, 1.3);
+        splash(q.x, 5, 1.3);
         q.st = 'back';
         q.t = 0;
       }
     } else if (q.st === 'flee') {
+      // (round and under, all at once)
       const k = q.t / 0.5;
       f.face = -1;
-      q.x = q.x0 - 1.7 * soft(k) - i * 0.08 * k;
-      q.y = mix(q.y0, WATER - 0.05, k) - Math.max(0, k - 0.6) * 0.9;
+      q.x = q.x0 - 1.5 * soft(k) - i * 0.08 * k;
+      q.up = mix(q.up0, -0.34, soft(k * 1.3));
       if (k >= 1) Object.assign(q, { st: 'away', t: 0 });
     } else if (q.st === 'away') {
-      if (q.t > 1.0 + i * 0.35) Object.assign(q, { st: 'back', t: 0, x: POND[0] - 1.2 });
+      q.up = -0.34;
+      if (q.t > 1.0 + i * 0.35) Object.assign(q, { st: 'back', t: 0, x: FAR + 1 });
     } else {
-      // (to her toes, each at a place of its own round them; without her in a slow round)
-      const eats = mode === 'sit' && i < crowd && still > 0.8 + i * 0.75 && !kiss,
-        wide = kiss ? 1.25 : 0,
-        [dx, dy] = [
-          [-0.2, -0.03],
-          [-0.31, -0.13],
-          [-0.33, 0.06],
-          [-0.52, -0.05],
-          [-0.6, -0.17],
-          [-0.62, 0.07]
-        ][i],
-        a = q.a + q.t * 0.7,
-        to = eats
-          ? [foot[0] + dx + 0.045 * Math.max(0, Math.sin(q.t * 9 + i * 2)), foot[1] + dy]
-          : [POND[0] - wide + Math.cos(a) * 0.52 - (i > 2 ? 0.35 : 0), WATER + Math.sin(a) * 0.07 + (i % 3) * 0.035],
-        gap = to[0] - q.x,
-        k = 1 - Math.exp(-dt * (eats ? 3.2 : 2.2));
-      if (Math.abs(gap) > 0.07) f.face = Math.sign(gap);
-      else if (eats) f.face = 1;
-      q.x += gap * k;
-      q.y += (to[1] - q.y) * k;
-      q.at = eats && Math.abs(gap) < 0.1;
-      if (!eats) q.at = false;
-      tilt = Math.sin(q.t * 6 + i) * 0.06;
+      const place = order.indexOf(i),
+        eats = mode === 'sit' && place < crowd && still > 0.8 + place * 0.6 && !kiss;
+      q.at = false;
+      if (eats) {
+        // to its place before her toes: under water on the way there, then its head comes up
+        const to = foot[0] - 0.25 - place * 0.52,
+          gap = to - q.x,
+          there = Math.abs(gap) < 0.12,
+          nib = place ? 0 : Math.max(0, Math.sin(q.t * 9));
+        if (Math.abs(gap) > 0.25) f.face = Math.sign(gap);
+        else f.face = 1;
+        q.x += clamp(gap * (1 - Math.exp(-dt * 4)), -dt * 1.6, dt * 1.6) + (there ? nib * dt * 0.25 : 0);
+        q.up += ((there ? 0.0 + nib * 0.05 + Math.sin(q.t * 2.2 + i) * 0.03 : -0.3) - q.up) * (1 - Math.exp(-dt * 5));
+        if (there) tilt = place ? 0.12 : 0.3 + nib * 0.12;
+        q.at = there && q.up > -0.12;
+      } else {
+        // along the wave with its back out, each its own stretch behind the one before; under at the end, and up again at the start
+        // (further out while she sits there: the water before her toes is for whoever's turn it is)
+        const to = FAR - (mode === 'sit' ? 1.4 : 0) + q.a * LONG,
+          gap = to - q.x,
+          deep = Math.abs(gap) > 0.35 || q.a > 0.9 || q.a < 0.04;
+        // (far from its place, from her toes or from the other end: there under water)
+        if (q.up < -0.3 && Math.abs(gap) > 0.35) q.x = to;
+        else q.x += clamp(gap * (1 - Math.exp(-dt * 3)), -dt * 0.9, dt * 0.9);
+        q.up += ((deep ? -0.36 : 0.02 + Math.sin(q.t * 2.6 + i * 2) * 0.035) - q.up) * (1 - Math.exp(-dt * 5));
+        if (q.up < -0.25) f.face = 1;
+      }
     }
-    f.g.visible = q.st !== 'away';
+    // (nose up as it comes up, down as it goes under)
+    q.tip = (q.tip || 0) + (clamp(((q.up - was) / Math.max(dt, 0.004)) * 0.7, -0.6, 0.6) - (q.tip || 0)) * Math.min(1, dt * 8);
+    f.g.visible = q.up > -0.27;
     f.x = q.x;
     f.z = q.z;
-    f.floatY = f.y = q.y - 0.13;
-    f.tilt = tilt;
+    f.floatY = f.y = crest(q.x) + q.up - q.half;
+    f.tilt = tilt ?? f.face * q.tip;
   };
   const jump = (q, high) => Object.assign(q, { hop: 1, high, way: q.f.face || 1, at: false });
 
@@ -291,7 +314,9 @@ export function tickleToes(S, { rim, y, back }) {
       at: school.filter(q => q.at).length,
       big: !!kiss,
       laughs: !!girl.asleep,
-      toes: toes()
+      toes: toes(),
+      crest: [WAVE, crest(toes()[0])],
+      ups: school.map(q => +q.up.toFixed(2))
     }),
     step({ dt }) {
       dt = Math.min(dt, 0.05);
@@ -322,12 +347,15 @@ export function tickleToes(S, { rim, y, back }) {
       if (mode === 'sit') {
         if (!kiss && kick <= 0) {
           nextTickle -= dt;
-          if (nextTickle <= 0 && school.some(q => q.at)) {
+          if (nextTickle <= 0 && school[order[0]].at) {
             COUNT.tickles++;
             tickle = 0.8;
-            nextTickle = 2.6;
+            nextTickle = 2.3;
+            turnIn = 1.0;
             sfx.giggle();
           }
+          // (it has had its turn: under, and to the back of the row)
+          if (turnIn > 0 && (turnIn -= dt) <= 0) order.splice(crowd - 1, 0, order.shift());
           if (still > STILL) {
             kiss = { t: 0 };
             tickle = 0;
@@ -367,17 +395,17 @@ export function tickleToes(S, { rim, y, back }) {
           go = soft((k - 1.45) / 0.9);
         big.g.visible = true;
         big.face = go > 0.15 ? -1 : 1;
-        big.x = mix(foot[0] - 1.7, foot[0] - 0.53, come) - go * 1.4;
-        big.z = SEA + 0.22;
-        big.floatY = big.y = mix(WATER - 0.95, foot[1] - 0.31, come) - go * 0.8;
+        big.x = mix(foot[0] - 1.7, foot[0] - 0.46, come) - go * 1.4;
+        big.z = WAVE - 0.03;
+        big.floatY = big.y = crest(big.x) + mix(-0.45, 0.1, come) - go * 0.6 - big.H / 2;
         big.tilt = go > 0.15 ? 0.3 * go : 0.25 * (1 - come);
         if (k > 1.25 && !kiss.done) {
           kiss.done = true;
           COUNT.kisses++;
           sfx.pop();
           sfx.giggle();
-          S.confetti(foot[0], y + 0.12, SEA + 0.25, ['#f4a6c4', '#e98f8f'], 5, S.heartGeo, 1.8);
-          splash(foot[0] - 0.2, 14, 2.6);
+          S.confetti(foot[0], y + 0.12, SEA, ['#f4a6c4', '#e98f8f'], 5, S.heartGeo, 1.8);
+          splash(foot[0] - 0.3, 14, 2.6);
           school.forEach((q, i) => q.st !== 'away' && jump(q, 0.55 + (i % 3) * 0.16));
         }
         if (k > KISS) {

@@ -25,11 +25,15 @@ export default async function (t) {
   await t.sleep(2500);
   say((await girl())[0] < -19, 'over the stones', await girl());
   await t.shot('tmp-shots/toes-rock.png');
+  // how they swim, dip under and come up
+  const s1 = await film(t, { every: 0.25, n: 18, crop: [150, 90, 330, 160], cols: 6, scale: 2 });
+  await s1.save('tmp-shots/toes-swim.jpg');
   // (a real tap on the fish)
   const fishAt = await t.ev('__p.point(-22.45, -0.5, 17.9)');
   await t.click(...fishAt);
   say(await until(q => q.mode === 'sit', 6), 'a tap on the fish: she sits', await st());
-  await until(q => q.at >= 2, 6);
+  const s2 = await film(t, { every: 0.35, n: 36, crop: [220, 90, 260, 150], cols: 6, scale: 2 });
+  await until(q => q.at >= 2, 9);
   await t.shot('tmp-shots/toes-nibble.png');
   say(await until(q => q.laughs, 4), 'tickled', await st());
   await t.shot('tmp-shots/toes-giggle.png');
@@ -40,6 +44,7 @@ export default async function (t) {
   await t.sleep(250);
   await t.shot('tmp-shots/toes-leap.png');
   await t.sleep(2500);
+  await s2.save('tmp-shots/toes-reel.jpg');
   // a real tap on the water before her: she kicks, and they are off
   const [x, y] = await t.ev('(() => { const q = __p.toy("tenen").toes; return __p.point(q[0] - 0.5, -0.5, 17.9); })()');
   await t.click(x, y);
@@ -78,7 +83,7 @@ export default async function (t) {
   await t.sleep(900);
   await t.shot('tmp-shots/toes-rode-up.png');
   await t.ev('__p.walkTo(-16.9, 13.0)');
-  await t.sleep(4500);
+  for (let i = 0; i < 40 && (await girl())[1] > 13.8; i++) await t.sleep(300);
   say((await girl())[1] < 13.8, 'back on the shore', await girl());
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 5)));
 }

@@ -749,7 +749,7 @@ function* cutSea() {
       m.castShadow = false;
       m.userData.live = true;
       root.add(m);
-      rows.push({ m, z, base: a, k });
+      rows.push({ m, z, base: a, k, w, own });
       yield;
     }
   }
@@ -760,6 +760,17 @@ function* cutSea() {
   }
   swap();
   yield* buildSeaLife(land, x0, x1, z0, z1);
+}
+/** the wave nearest to (x, z): { z: where its card stands, y: how high its crest is there now }. For whatever swims just behind it, so that the
+ *  water hides its belly (tickletoes.js). The same sums as in cutSea and its rocking */
+let crestRow = null;
+function seaCrest(x, z) {
+  const fits = r => Math.abs(r.z - z) <= 0.375 && x >= r.base && x <= r.base + r.w;
+  if (!crestRow || !seaRows.includes(crestRow) || !fits(crestRow)) crestRow = seaRows.find(fits) || null;
+  if (!crestRow) return null;
+  const { own, k } = crestRow,
+    u = x - Math.sin(tick * 0.05 + k * 1.7) * 0.12;
+  return { z: crestRow.z, y: -0.58 + Math.sin(u * 2.1 + own) * 0.085 + Math.sin(u * 0.7 + own * 1.7) * 0.05 };
 }
 /** the rows of the sea stand like the waves of a toy theatre: right from the front, bare card from the side. So there is a
  *  second sea whose rows run north to south, for when the camera looks east or west; seaFacing lets one sink as the other rises */
@@ -1381,6 +1392,7 @@ function buildSet(def) {
     // (by what is drawn too, a hand's width round: for a small animal that runs about by itself)
     clear: (x, z, fromH) => free(x, z, fromH, girl, 0.1),
     heightAt: (x, z) => heightAt(x, z),
+    seaCrest,
     riding: () => ride.on,
     takeOff: first => takeOff(first), // (on her winged unicorn's back: up they go, as the wing button does; the witch's wings film ends so, `first`: with the first flight's film)
     remount: () => mount(), // (is she on her unicorn's back; up again, after a moment that took her off: the bridge's gap, gear.js)
