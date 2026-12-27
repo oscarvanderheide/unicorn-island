@@ -156,6 +156,13 @@ export function dorpLand() {
     if (p[0] < -32 && p[1] > -14.5 && p[1] < -5)
       SAND[i] = [p[0] - 3.4 * Math.sin(((p[1] + 14.5) / 9.5) * Math.PI) ** 2, p[1]];
   });
+  // between the meadow's bridge and the jetty: room to pull a boat up
+  SAND.forEach((p, i) => {
+    if (p[0] > 12 && p[1] > 3.6 && p[1] < 9) {
+      const k = 1.3 * Math.sin(((p[1] - 3.6) / 5.4) * Math.PI) ** 2;
+      SAND[i] = [p[0] + k * 0.9, p[1] + k * 0.45];
+    }
+  });
   // the sandbank before the brook's mouth: a hook of sand off the shore south of it, that catches what the stream brings
   const BANK = shoreThrough(
     [[7.3, 17.2], [8.6, 17.0], [9.6, 17.1], [10.5, 16.8], [10.95, 16.1], [11.45, 15.75], [11.95, 16.2], [12.0, 17.1], [11.4, 18.0], [10.2, 18.6], [8.8, 18.8], [7.1, 19.1]],

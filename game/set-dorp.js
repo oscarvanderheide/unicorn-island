@@ -59,6 +59,7 @@ import { wildGrass, byEdge, VILLAGE } from './wildgrass.js';
 import { cove, sandbank } from './cove.js';
 import { skipStones } from './skipstones.js';
 import { channelCut, channel } from './sandchannel.js';
+import { knockBoat } from './knockboat.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
@@ -1878,6 +1879,8 @@ export default {
       theHerd = brookAnimals(S, theBrook, { sheep: [-8.4, 12.3], hen: [-5.7, 11.9], dog: theDog, crates: theCrates });
     // the channel the children dug from the sea, with its dam and its boat
     const theChannel = channel(S, H_SAND);
+    // the rowing boat pulled up beside the jetty, keel up
+    const theKnocks = knockBoat(S, [15.75, 5.75], H_SAND);
     // flat stones on the south point, to skip over the sea
     const theSkips = skipStones(S, {
       y: H_SAND,
@@ -2193,6 +2196,7 @@ export default {
         beachSteps.step(e);
         theSkips.step(e);
         theChannel.step(e);
+        theKnocks.step(e);
         theShed.step(e.dt);
         theSprinkler.step(e);
         thePen.step(e);
@@ -2278,6 +2282,7 @@ export default {
         beek: theBrook,
         ketsen: theSkips,
         geul: theChannel,
+        klopboot: theKnocks,
         modderkeuken: theKitchen,
         kratten: theCrates,
         riet: theReeds,
