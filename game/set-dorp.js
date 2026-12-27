@@ -2228,7 +2228,8 @@ export default {
       },
       ground: yAt,
       figs: () => [S.eggCard(), theDog.f, ...theHerd.figs, ...theFruit.all.map(b => b.f)],
-      hues: ['#729a46', '#8fb35c', '#8fb554', '#b9d480'],
+      // (a shade darker than the lawn, so that one sees where it stands)
+      hues: ['#5f8a3a', '#7ba24b', '#7aa445', '#a3c46a'],
       fine: true,
       loose: true,
       apart: 0.16,

@@ -36,9 +36,9 @@ const KINDS = 5,
   // being tried (?wobble on the address): no prints. The blades somebody brushes past swing aside, and once they are free they swing back past
   // upright, once and only just, and are still: more than that is a wave that runs after her. BRUSH: how near; SPRING, DAMP: how fast it swings, and how soon it is still
   WOBBLE = typeof location !== 'undefined' && /[?&]wobble\b/.test(location.search),
-  BRUSH = 0.46,
+  BRUSH = 0.52,
   SPRING = 80,
-  DAMP = 9.5,
+  DAMP = 7.4,
   // how near somebody comes before a flower leans aside
   ROOM = 0.62,
   // cut grass: how long it stays short, and how long it then takes to grow
@@ -241,7 +241,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
            mvPosition.xz += lie * up * ( .25 + .75 * up ) * .42;
            mvPosition.y -= ( mvPosition.y - instanceMatrix[3].y ) * flat1 * .86;
            // (flowers: over to the side, their heads up)
-           mvPosition.xz += over * up * up * ${WOBBLE ? '.3' : '.34'};
+           mvPosition.xz += over * up * up * ${WOBBLE ? '.39' : '.34'};
            mvPosition.y -= up * dot( over, over ) * .1;
            // (pressed down it lies in its own shade: that is the trail behind her)
            // (cut, it has the colour of the plain lawn: it shows because it is short)

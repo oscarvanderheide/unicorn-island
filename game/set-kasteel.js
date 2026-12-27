@@ -558,7 +558,7 @@ export default {
         },
         ground: (x, z) => terrace(x, z)?.[1] ?? 0,
         figs: () => [valley.draak.f].filter(Boolean),
-        hues: ['#76a04b', '#8db85d', '#96c164', '#b9d888'],
+        hues: ['#638d3e', '#78a34c', '#80ab52', '#a2c571'],
         fine: true,
         apart: 0.27,
         // (lilac, as the mountains are)
