@@ -2169,7 +2169,7 @@ function makeFigure(name, spec0) {
         w,
         h,
         kid,
-        fig.masked != null ? { ...fig.wear, duik: fig.masked } : fig.wear,
+        fig.masked != null ? { ...fig.wear, duik: fig.masked } : fig.suit ? { ...fig.wear, leeuw: fig.suit } : fig.wear,
         (bare && bare[view]) || views[view] || views.side,
         fig.mood
       ];
@@ -2244,6 +2244,12 @@ function makeFigure(name, spec0) {
   fig.feel = mood => {
     if ((fig.mood ?? null) === (mood ?? null)) return;
     fig.mood = mood ?? null;
+    fig.redress(fig.wear);
+  };
+  /** which pieces of the lion's outfit she has on over her own things (lion-suit.js; fair-disguise.js), '' for none */
+  fig.dressUp = suit => {
+    if ((fig.suit || '') === (suit || '')) return;
+    fig.suit = suit || '';
     fig.redress(fig.wear);
   };
   /** she becomes her sister (the two cards are not the same size): a new sheet of card and new drawings */
@@ -5851,6 +5857,7 @@ function stepAlone() {
   const is = isAlone();
   // (how she looks while she has lost them: read every frame, so it is right after a reload and a jump in the story book too)
   girl.feel(aloneStep() ? set.mood?.() : null);
+  girl.dressUp(aloneStep() ? set.suit?.() : '');
   // (out of the first parcel comes only one of them: the button for the other sister waits for the step after it)
   if (whoBtn && whoBtn.hidden !== (is || aloneStep())) whoBtn.hidden = is || aloneStep();
   if (is) {

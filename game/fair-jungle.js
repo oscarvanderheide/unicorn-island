@@ -802,7 +802,12 @@ export function jungle(S, fair) {
     [-5.9, 32.0, 5.5, 0, 0.16],
     [-0.2, 32.0, 4.7, 0, -0.17]
   ]
-    .map(([x, z, h, c, lean], i) => ({ x, z: z + i * 0.012, lean, m: picture('fair-reuzenblad' + c, bigLeaf(...GREENS[c]), h, 2) }))
+    .map(([x, z, h, c, lean], i) => ({
+      x,
+      z: z + i * 0.012,
+      lean,
+      m: picture('fair-reuzenblad' + c, bigLeaf(...GREENS[c]), h, 2)
+    }))
     .concat(
       [
         [-4.9, 32.2, 1.25],
@@ -892,6 +897,7 @@ export function jungle(S, fair) {
     calls = 0,
     pecks = -1,
     mood = 0,
+    leo = 0,
     step0 = null,
     landed = false,
     // (until they meet he is not there; once, or when she does not know where to go, he flies by behind the trunks)
@@ -949,29 +955,31 @@ export function jungle(S, fair) {
         ? Math.floor(t / 0.14) % 2
           ? 0
           : 1
-        : mood === 1
-          ? 3
-          : mood === 2
-            ? 4 + (Math.floor(clock / 0.13) % 2)
-            : pecks >= 0
-              ? 2
-              : talk < 0
-                ? 0
-                : talk < 0.45
-                  ? 1
-                  : Math.floor(talk / 0.16) % 2
-                    ? 0
-                    : 2;
+        : leo
+          ? 5 + leo
+          : mood === 1
+            ? 3
+            : mood === 2
+              ? 4 + (Math.floor(clock / 0.13) % 2)
+              : pecks >= 0
+                ? 2
+                : talk < 0
+                  ? 0
+                  : talk < 0.45
+                    ? 1
+                    : Math.floor(talk / 0.16) % 2
+                      ? 0
+                      : 2;
     if (parrot.frame !== f) parrot.setFrame(f);
   };
-  // (more places to sit: by each of the three vines, fair-vines.js)
+  // (more places to sit: by each thing she can dress up in, fair-disguise.js)
   const EXTRA = {};
   // a tap on him is always the way on: to him, and he flies ahead; at the bell it rings
   parrot.onTap = () => {
     if (S.playing() || from || hid) return;
     call();
     if (fair.at() !== 'jungle') return;
-    if (on > 3) return void fair.parts.vines?.go();
+    if (on > 3) return void fair.parts.disguise?.go();
     if (on === 3) return void fair.parts.bell?.ring();
     if (on === 2) return void openUp();
     const [x, z] = S.at(STAND[on]);
@@ -997,6 +1005,8 @@ export function jungle(S, fair) {
     index: name => EXTRA[name],
     at: () => (from ? -1 : on),
     call,
+    /** he plays the lion: 1 petals round his head, 2 and he roars, 0 himself again */
+    lion: k => (leo = k),
     // (he bends down and pecks at the bell he sits on)
     show: is => {
       parrot.g.visible = is && !hid;
@@ -1102,10 +1112,13 @@ export function jungle(S, fair) {
       // (they are apart. She only stands there and looks; then slowly nearer; and only then the parrot flies on)
       girl.walking = film > 7.8 && film < 9.6;
       if (girl.walking) girl.z += (S.at([0, 31.0])[1] - z) * (dt / 1.8);
-      if (at(10.2)) fly(3);
-      if (at(12.2)) {
+      // (and somebody comes: fair-disguise.js)
+      const next = !S.gear.fair.suit?.lion && fair.parts.disguise;
+      if (at(10.2) && !next) fly(3);
+      if (at(next ? 10.6 : 12.2)) {
         film = -1;
         S.stopPlay();
+        next?.watch();
       }
     }
   };

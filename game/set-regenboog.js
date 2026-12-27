@@ -18,7 +18,7 @@ import { theFair, STEPS, SPOTS, LINES } from './fair.js';
 import { jungle } from './fair-jungle.js';
 import { lion } from './fair-lion.js';
 import { doors } from './fair-doors.js';
-import { vines } from './fair-vines.js';
+import { disguise } from './fair-disguise.js';
 import { theatre } from './fair-theatre.js';
 import { square } from './fair-square.js';
 import { fairy } from './fair-fairy.js';
@@ -173,7 +173,7 @@ export default {
       theatre: theatre(S, fair),
       lion: lion(S, fair),
       doors: doors(S, fair),
-      vines: vines(S, fair),
+      disguise: disguise(S, fair),
       square: square(S, fair),
       fairy: fairy(S, fair),
       workshop: workshop(S, fair),
@@ -207,6 +207,7 @@ export default {
       uni: [SPOTS.landing[0] - 1, SPOTS.landing[1] + 0.4],
       standNow: () => fair.stand(),
       mood: () => fair.mood(),
+      suit: () => fair.parts.disguise?.suit(),
       mayStand: (x, z) => fair.mayStand(x, z),
       pets: all.flatMap(p => p.pets || []),
       shadow: { follow: 20 },
@@ -253,7 +254,7 @@ export default {
         S.shared.boat?.crew(
           // (and on the first trip, to the star: she lands alone, and misses both of them. Without this line she stays at home)
           (!risen && rising < 0 && S.quest.stage === 'baby' && S.gear.star === 'seen' && !!S.gear.oars) ||
-          fair.past('done') && !S.gear.wings && (!S.gear.sawMama || (!S.gear.wingTry && !S.shared.boat.taken?.()))
+            (fair.past('done') && !S.gear.wings && (!S.gear.sawMama || (!S.gear.wingTry && !S.shared.boat.taken?.())))
         );
         if (!risen && rising < 0) return;
         fair.step(e);

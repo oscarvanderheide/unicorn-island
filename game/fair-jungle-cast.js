@@ -1,6 +1,7 @@
 // Who lives in the fair's jungle, as drawings (fair-jungle.js): the small snake who ties himself in a bow, and the
 // parrot's two faces of his own here (his head tilted, listening; laughing like her sister).
 // Both of them on one sheet, without the game: node cdp.mjs tests/t-fair-jungle-cast.mjs
+import { maneBehind, maneFront } from './lion-suit.js';
 import { piece, ink, line, eye, E, S, C, U } from './cut.js';
 import { ANIMALS2 } from './animals2.js';
 
@@ -250,8 +251,15 @@ const birdHead = (g, a, laugh) => {
 };
 export const PARROT = {
   ...bird,
-  frames: 6,
-  does: [...bird.does, 'listens, his head tilted', 'laughs', 'laughs, bent over'],
+  frames: 8,
+  does: [
+    ...bird.does,
+    'listens, his head tilted',
+    'laughs',
+    'laughs, bent over',
+    'plays lion, petals round his head',
+    'roars'
+  ],
   size: 0.8,
   draw(g, f = 0) {
     if (f < 3) return bird.draw(g, f);
@@ -263,6 +271,12 @@ export const PARROT = {
     g.clip();
     bird.draw(g, 0);
     g.restore();
+    if (f > 5) {
+      // (petals round his head: a lion)
+      maneBehind(g, 104, 68, 27);
+      maneFront(g, 104, 68, 27, false);
+      return birdHead(g, f === 7 ? -0.25 : 0, f === 7);
+    }
     if (f === 3) birdHead(g, 0.42, false);
     else birdHead(g, f === 4 ? -0.3 : 0.1, true);
   }
