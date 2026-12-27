@@ -101,6 +101,9 @@ export const WORLDS = [
  *  Her home's shelf in the north-west above a winding lane; the square below it; the park (playground, pond, the purple
  *  hut's pine shelf) in the west; the kitchen gardens in the south past the brook. The east coast, where the forest's and
  *  the meadow's bridges and the jetty land, is where it always was. */
+/** how much further south the lawn behind the gardens and its shore reach since 2026-12-27: room for high grass to mow. What lies on the
+ *  shore there (skipping stones, drifts, sea thrift) moves along with this number */
+export const DORP_SOUTH = 3.2;
 export function dorpLand() {
   // a curve from a to b pulled towards c (as the map's own curves are drawn), n points, without its end
   const q = (a, c, b, n = 8) =>
@@ -114,6 +117,8 @@ export function dorpLand() {
       const R = rng(seed);
       return pts.map(([x, z]) => [x + (R() - 0.5) * wob, z + (R() - 0.5) * wob]);
     };
+  // (the shore it always had, moved south from the gardens on: stretched between them and the point, the point itself its own shape)
+  const south = ([x, z]) => [x, z + DORP_SOUTH * eased((z - 19) / 5)];
   const GRASS = cut(
     [
       // (2026-12-21, grown to the north-west and the south: the playground and the gardens each moved three steps away
@@ -126,8 +131,8 @@ export function dorpLand() {
       ...q([12.6, -8.6], [16.3, -4.8], [16.1, 0.6], 8),
       ...q([16.1, 0.6], [15.9, 6.2], [12.4, 9.5], 8), // the meadow's bridge at z 4.1, the jetty
       ...q([12.4, 9.5], [10.4, 11.3], [8.1, 11.4], 5),
-      ...q([8.1, 11.4], [6.2, 27.4], [-4.4, 25.0], 14), // the farm (2026-12-21, further south: room for a yard and a field)
-      ...q([-4.4, 25.0], [-16.4, 25.6], [-13.4, 9.5], 14),
+      ...q([8.1, 11.4], [6.2, 27.4], [-4.4, 25.0], 18).map(south), // the farm (2026-12-21, further south: room for a yard and a field)
+      ...q([-4.4, 25.0], [-16.4, 25.6], [-13.4, 9.5], 18).map(south),
       ...q([-13.4, 9.5], [-17.0, 10.4], [-20.35, 10.15], 6), // the pond's south bank
       // (2026-12-21: the purple hut's end went: the hut stands on an islet of its own now, ISLE below, and the shore
       // comes in to just past the pond's pines)
@@ -141,7 +146,7 @@ export function dorpLand() {
   // the beach: the same shore a good step further out (where the coast turns in sharply, what would fold over itself goes)
   const SAND = inset(GRASS, -1.35).filter(([x, z]) => edgeDist(GRASS, x, z) > 1.2);
   // the cove: where the gardens' shore meets the pond's, the sand lies wide in the corner, in one hollow curve
-  const COVE = [...q([-14.9, 17], [-16.3, 13.2], [-21.4, 11.75], 14), [-21.4, 11.75]];
+  const COVE = [...q([-15.22, 17], [-16.3, 13.2], [-21.4, 11.75], 14), [-21.4, 11.75]];
   {
     const corner = ([x, z]) => x > -21.4 && x < -14 && z > 10.9 && z < 17,
       i = SAND.findIndex(corner);

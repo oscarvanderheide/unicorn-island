@@ -12,7 +12,8 @@ import { inPoly, edgeDist } from './kit.js';
 import { tallGrass } from './tallgrass.js';
 
 export const VILLAGE = [
-  ['garden', 1, [[-11.6, 21.6], [-9.2, 22.3], [-6, 23], [-3, 22.7], [0.5, 22.9], [3.4, 22], [5, 22.2], [4, 25], [-2, 26], [-8, 25.4], [-11, 24]]],
+// (the big one, for the mower: all the lawn behind the gardens, down to the south shore)
+  ['garden', 1, [[-11.6, 21.6], [-9.2, 22.3], [-6, 23], [-3, 22.7], [0.5, 22.9], [3.4, 22], [5.4, 22], [6.4, 24.5], [5.6, 28], [1, 30], [-5, 30], [-11, 29], [-14, 26], [-14, 23]]],
   ['pond', 1, [[-26.8, 6.2], [-24, 5.6], [-22.6, 6.6], [-21, 6.9], [-19.2, 6.7], [-17.4, 6.9], [-16, 6.8], [-14.2, 7.4], [-14, 9.6], [-18, 11], [-24, 11], [-27, 9]]],
 // (all round the hammock and under it, up to the brook; set-dorp.js keeps it low beneath the cloth)
   ['hammock', 0.9, [[-1.2, 9], [2, 8.2], [5, 9], [7.4, 10.6], [8, 13], [7.6, 16], [6.2, 16.2], [5.9, 14.5], [-0.8, 14.5]]],

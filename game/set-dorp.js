@@ -74,7 +74,7 @@ import { keeps } from './gifts.js';
 import { PROPS } from './people.js';
 import { BLOOMS, POT, bloomVariant } from './bloomcards.js';
 import { cutOut } from './polyclip.js';
-import { dorpLand, inset, bosLand, weiLand, shoreThrough, ORIGIN, BACK, SPREAD } from './lands.js';
+import { dorpLand, DORP_SOUTH, inset, bosLand, weiLand, shoreThrough, ORIGIN, BACK, SPREAD } from './lands.js';
 
 /** a tile of the pixel game's map -> a place on this set (the fountain square is the middle; 0.6 of a step per tile, spread out by SPREAD) */
 const K = SPREAD,
@@ -1913,17 +1913,17 @@ export default {
       mouth: MOUTH[0],
       sand: H_SAND,
       // (the skipping stones, and where things wash up, stay easy to tell from what only lies there)
-      keep: [[-3.1, 27.0, 1.9], ...washed.map(([x, z]) => [x, z, 0.35]), [-17.1, 13.6, 0.6]]
+      keep: [[-3.1, 27.0 + DORP_SOUTH, 1.9], ...washed.map(([x, z]) => [x, z, 0.35]), [-17.1, 13.6, 0.6]]
     });
     // flat stones on the south point, to skip over the sea
     const theSkips = skipStones(S, {
       y: H_SAND,
       at: [
-        [-4.1, 27.0],
-        [-3.45, 27.25],
-        [-2.7, 27.1],
-        [-2.05, 27.3],
-        [-3.0, 26.75]
+        [-4.1, 27.0 + DORP_SOUTH],
+        [-3.45, 27.25 + DORP_SOUTH],
+        [-2.7, 27.1 + DORP_SOUTH],
+        [-2.05, 27.3 + DORP_SOUTH],
+        [-3.0, 26.75 + DORP_SOUTH]
       ]
     });
     // reeds at the duck pond's far edge, and the ducklings behind them
@@ -2487,9 +2487,9 @@ export default {
         // the brook. (Two settled views, the pool's and the garden's, with the village's own between, east and south of
         // them made the picture swing on open lawn.) Three zones, as the brook bends off to the south-east
         ...[
-          ['tuinen', [-14.6, 8.0, 3.4, 26]],
-          ['tuinen-oost', [3.4, 9.6, 5.9, 26]],
-          ['tuinen-strand', [5.9, 11.6, 8.2, 26]]
+          ['tuinen', [-14.6, 8.0, 3.4, 26 + DORP_SOUTH]],
+          ['tuinen-oost', [3.4, 9.6, 5.9, 26 + DORP_SOUTH]],
+          ['tuinen-strand', [5.9, 11.6, 8.2, 26 + DORP_SOUTH]]
         ].map(([name, zone]) => ({ name, zone, span: 13, tall: 7.5, rise: 0.46 })),
         { name: 'dorp', span: 14 } // everywhere else
       ],

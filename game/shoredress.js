@@ -3,7 +3,7 @@
 // thrift grows wild at the foot of the flower garden's bank. Stones and shells lie
 // in drifts along the tide line, bare sand between. The sand is dry and pale at the bank, damp lower down, and has a dark wet rim.
 import { THREE, rng, slab, blob, ribbon, paper, edgeMat, inPoly, edgeDist } from './kit.js';
-import { inset } from './lands.js';
+import { inset, DORP_SOUTH } from './lands.js';
 import { cutOut } from './polyclip.js';
 import { matOf } from './gifts.js';
 import { E, C, S as SM, piece, ink } from './cut.js';
@@ -83,8 +83,8 @@ const SHELL = [
     [-18.6, 12.9, 2.6, 46, 9],
     [-23.6, 11.6, 1.5, 20, 5],
     [-14.6, 19.6, 1.6, 26, 6],
-    [-9.6, 26.0, 1.5, 22, 6],
-    [2.6, 26.6, 2.2, 40, 8],
+    [-9.6, 26.0 + DORP_SOUTH, 1.5, 22, 6],
+    [2.6, 26.6 + DORP_SOUTH, 2.2, 40, 8],
     [10.4, 18.6, 1.4, 16, 5],
     [10.6, 12.2, 0.9, 16, 4],
     [14.6, 8.9, 1.3, 22, 5],
@@ -263,8 +263,8 @@ export function shoreDress(S, { shore, cuts, mouth, sand, keep }) {
     [-14.35, 18.3, 0.66],
     [-14.4, 18.8, 0.54],
     [-14.05, 19.2, 0.44],
-    [-12.4, 22.55, 0.56],
-    [-12.05, 23.0, 0.46]
+    [-13.2, 22.6, 0.56],
+    [-12.95, 23.1, 0.46]
   ].forEach(([x, z, w], i) => {
     card('engelsgras|' + (i % 2), thrift(i % 2), w, x, z, i % 2 ? 0.12 : -0.1, -0.02).userData.walkIn = true;
   });
