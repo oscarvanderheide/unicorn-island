@@ -263,6 +263,14 @@ export default {
     const SILL = leaves(BROOK, POND),
       SURF = leaves(BROOK_SAND, SAND0),
       BROOK_RUN = [...BROOK_SAND.slice(0, SURF.i), [SURF.at[0] - SURF.u[0] * 0.25, SURF.at[1] - SURF.u[1] * 0.25]];
+    // the brook's mouth: past the sand it runs on into the crook of the sandbank and spreads out, a sheet over a sheet, each lower,
+    // wider and nearer the sea's own colour, with a white rim as the waves have (it ended in a block with a bare side)
+    const [MX, MZ] = SURF.at,
+      MOUTH = [
+        ribbon([[MX - SURF.u[0] * 0.8, MZ - SURF.u[1] * 0.8], [MX, MZ], [MX + 0.38, MZ + 0.6], [MX + 0.95, MZ + 0.95]], BROOK_W + 0.2, 478, 0.05),
+        blob(MX + 0.85, MZ + 0.8, 1.2, 0.8, 479, 40, 0.04),
+        blob(MX + 1.35, MZ + 0.75, 1.75, 1.02, 480, 48, 0.04)
+      ];
     // the planks reach in under the notch's treads
     NORTH.z1 = NOTCHES[0].at(NOTCHES[0].tIn + 0.6, 0)[1];
     EAST.x0 = NOTCHES[1].at(NOTCHES[1].tIn + 0.35, 0)[0];
@@ -436,7 +444,12 @@ export default {
     // on between low banks of sand to the surf
     const WATER = paper('#a6d3dc');
     root.add(slab(ribbon(BROOK, brookWide(0.14), 476, 0.06), BROOK_Y, 0.12, WATER, whiteEdge));
-    root.add(slab(ribbon(BROOK_RUN, BROOK_W + 0.14, 477, 0.06), BROOK_SAND_Y, 0.5, WATER, whiteEdge));
+    root.add(slab(ribbon(BROOK_RUN, BROOK_W + 0.14, 477, 0.06), BROOK_SAND_Y, 0.05, WATER, whiteEdge));
+    ['#a6d3dc', '#8cc3c9', '#70adb0'].forEach((col, i) => {
+      const y = BROOK_SAND_Y - 0.002 - i * 0.045;
+      root.add(slab(MOUTH[i], y, 0.02, paper(col), whiteEdge));
+      root.add(slab(inset(MOUTH[i], -0.045), y - 0.012, 0.02, paper('#f6f3e6'), whiteEdge));
+    });
     {
       // where the green ends the brook drops onto the beach: a little waterfall like the pond's, an upright curtain of
       // white water across the stream, with streaks, foam along its foot and a stone at each end (it was a sheet leaning
@@ -1881,7 +1894,7 @@ export default {
     // the channel the children dug from the sea, with its dam and its boat
     const theChannel = channel(S, H_SAND);
     // and what lies along the rest of the shore
-    shoreDress(S, cutOut(cutOut(inset(SAND0, -0.34), brookCut), channelCut), H_SAND);
+    shoreDress(S, cutOut(cutOut(cutOut(inset(SAND0, -0.34), brookCut), channelCut), MOUTH[0]), H_SAND);
     // the rowing boat pulled up beside the jetty, keel up
     const theKnocks = knockBoat(S, [15.75, 5.75], H_SAND);
     // flat stones on the south point, to skip over the sea

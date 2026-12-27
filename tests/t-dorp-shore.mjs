@@ -1,5 +1,5 @@
 // Along the village's shore, at a phone's size: she stands on the sand at each spot.   AT=west,south node cdp.mjs tests/t-dorp-shore.mjs
-const SPOTS = { net: [-20.6, 11.3], post: [14.9, -6.4], bone: [16.7, -2.4], thrift: [-14.3, 20.2], bank: [9.6, 18.1], cove: [-16.4, 13], rock: [-20, 17.3], north: [-4, -18], northeast: [13.6, -8.8], east: [16.7, 0], southeast: [15, 7], creek: [8.6, 14], south: [0, 25.7], southwest: [-13, 21], bay: [-14.4, 11], pondside: [-24, 11], hutbridge: [-27.6, 6.6], west: [-33, 0.6], playground: [-35.8, -8], northwest: [-28, -15.4] };
+const SPOTS = { mouth: [9.6, 13.2], net: [-20.6, 11.3], post: [14.9, -6.4], bone: [16.7, -2.4], thrift: [-14.3, 20.2], bank: [9.6, 18.1], cove: [-16.4, 13], rock: [-20, 17.3], north: [-4, -18], northeast: [13.6, -8.8], east: [16.7, 0], southeast: [15, 7], creek: [8.6, 14], south: [0, 25.7], southwest: [-13, 21], bay: [-14.4, 11], pondside: [-24, 11], hutbridge: [-27.6, 6.6], west: [-33, 0.6], playground: [-35.8, -8], northwest: [-28, -15.4] };
 export default async function (t) {
   const only = process.env.AT?.split(',');
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });

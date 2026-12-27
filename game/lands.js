@@ -177,6 +177,10 @@ export function dorpLand() {
       // (from the brook's side round the tip to the far side)
       start = out.reduce((a, p, k) => (p[0] < 8.8 && p[1] < 17.6 && (a < 0 || p[0] < out[a][0]) ? k : a), -1);
     SAND.splice(i, SAND.filter(beside).length, ...out.slice(start), ...out.slice(0, start));
+    // (the brook's west bank bends on into the sandbank, no corner between them)
+    const corner = ([x, z]) => x > 8.2 && x < 9.65 && z > 15.4 && z < 17.2,
+      n = SAND.findIndex(corner);
+    SAND.splice(n, SAND.filter(corner).length, [8.72, 15.5], [8.82, 16.0], [9.0, 16.45], [9.28, 16.8], [9.62, 17.0]);
   }
   // her home's shelf, a storey above the square: its front edge curls back at the right, where the lane goes down
   const HIGH = cut(
