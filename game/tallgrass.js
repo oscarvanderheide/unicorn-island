@@ -33,6 +33,12 @@ const KINDS = 5,
   DEEPER = 0.2,
   APART = 0.15,
   STEP = 0.58,
+  // being tried (?wobble on the address): no prints. The blades somebody brushes past swing aside, and once they are free they swing back past
+  // upright and settle within about a second. BRUSH: how near; SPRING, DAMP: how fast it swings, and how soon it is still
+  WOBBLE = typeof location !== 'undefined' && /[?&]wobble\b/.test(location.search),
+  BRUSH = 0.62,
+  SPRING = 95,
+  DAMP = 3.4,
   // how near somebody comes before a flower leans aside
   ROOM = 0.62,
   // cut grass: how long it stays short, and how long it then takes to grow
@@ -235,7 +241,8 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
            mvPosition.xz += lie * up * ( .25 + .75 * up ) * .42;
            mvPosition.y -= ( mvPosition.y - instanceMatrix[3].y ) * flat1 * .86;
            // (flowers: over to the side, their heads up)
-           mvPosition.xz += over * up * up * .34;
+           mvPosition.xz += over * up * up * ${WOBBLE ? '.52' : '.34'};
+           ${WOBBLE ? '// (a bent blade catches the light on one side and lies in shade on the other: that shows the swing)\n vColor *= 1. + .3 * over.x - .2 * over.y;' : ''}
            mvPosition.y -= up * dot( over, over ) * .1;
            // (pressed down it lies in its own shade: that is the trail behind her)
            // (cut, it has the colour of the plain lawn: it shows because it is short)
@@ -273,6 +280,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
         .lerp(LIGHT, soft(x, z))
         .multiplyScalar(0.94 + R() * 0.06)
     );
+    if (WOBBLE) aside[i * 3 + 2] = 1;
     if (bloom) {
       aside[i * 3 + 2] = 1;
       blooms.push([x, z, i * 3]);
@@ -292,7 +300,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     marks = [];
   let marksMesh = null,
     turn = 0;
-  if (loose) {
+  if (loose && !WOBBLE) {
     // (pointing to +y: the ball of the foot broad, the heel narrower)
     shoe.moveTo(0, 0.15);
     shoe.bezierCurveTo(0.085, 0.15, 0.08, 0.02, 0.05, -0.03);
@@ -358,7 +366,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   const byStep = new Map(),
     stepOf = (x, z) => Math.floor(x) * 4096 + Math.floor(z);
   at.forEach(([x, z], i) => {
-    if (aside[i * 3 + 2]) return;
+    if (aside[i * 3 + 2] && !WOBBLE) return;
     const k = stepOf(x, z);
     if (!byStep.has(k)) byStep.set(k, []);
     byStep.get(k).push(i);
@@ -381,6 +389,58 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
           aside[n + 1] += (dz * s - aside[n + 1]) * e;
           awake.add(n);
         }
+  };
+  // the wobble: each tuft a small spring. `speed`: how fast its top moves; `to`: where it is pushed just now
+  const speed = WOBBLE ? new Float32Array(at.length * 3) : null,
+    to = WOBBLE ? new Float32Array(at.length * 3) : null;
+  let walked = 0;
+  const brush = (who, x, z) => {
+    const o = was.get(who) || { x, z },
+      l = Math.hypot(x - o.x, z - o.z),
+      // (it goes along with her a little, and more to the side)
+      [ax, az] = l > 0.004 && l < 1 ? [(x - o.x) / l, (z - o.z) / l] : [0, 0];
+    was.set(who, { x, z });
+    for (let a = Math.floor(x - BRUSH); a <= Math.floor(x + BRUSH); a++)
+      for (let b = Math.floor(z - BRUSH); b <= Math.floor(z + BRUSH); b++)
+        for (const i of byStep.get(stepOf(a, b)) || []) {
+          const u = at[i][0] - x,
+            v = at[i][1] - z,
+            d = Math.hypot(u, v);
+          if (d >= BRUSH) continue;
+          const s = Math.min(1, (1 - d / BRUSH) * 1.7),
+            n = i * 3;
+          to[n] += (u / (d + 0.03) + ax * 0.6) * s;
+          to[n + 1] += (v / (d + 0.03) + az * 0.6) * s;
+          awake.add(n);
+        }
+    // (now and then a few snippets hop up at her feet)
+    if (who === girl && l < 1 && high(x, z) > 0.2 && (walked += l) > 1.7) {
+      walked = 0;
+      S.confetti(x + ox, ground(x, z) + 0.1, z + oz, hues.slice(1), 3, undefined, 0.9);
+    }
+    return l;
+  };
+  const spring = dt => {
+    // (small steps: a stiff spring in one long step flies off)
+    const parts = Math.max(1, Math.ceil(dt / 0.012)),
+      h = Math.min(dt, 0.06) / parts;
+    for (const n of awake) {
+      const l = Math.max(1, Math.hypot(to[n], to[n + 1])),
+        u = to[n] / l,
+        v = to[n + 1] / l;
+      for (let k = 0; k < parts; k++) {
+        speed[n] += ((u - aside[n]) * SPRING - speed[n] * DAMP) * h;
+        speed[n + 1] += ((v - aside[n + 1]) * SPRING - speed[n + 1] * DAMP) * h;
+        aside[n] += speed[n] * h;
+        aside[n + 1] += speed[n + 1] * h;
+      }
+      to[n] = to[n + 1] = 0;
+      if (!u && !v && Math.hypot(aside[n], aside[n + 1]) < 0.02 && Math.hypot(speed[n], speed[n + 1]) < 0.2) {
+        aside[n] = aside[n + 1] = speed[n] = speed[n + 1] = 0;
+        awake.delete(n);
+      }
+    }
+    lean.needsUpdate = true;
   };
   // left, right, left: every step puts the other foot down, and it stays there until its next turn
   const tread = (who, x, z, dt) => {
@@ -432,13 +492,13 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
           was.delete(who);
           continue;
         }
-        const l = tread(who, x, z, dt);
+        const l = WOBBLE ? brush(who, x, z) : tread(who, x, z, dt);
         passing.push([x, z]);
         if (who === girl && l > 0.01 && high(x, z) > 0.3) rustle = true;
       }
       // flowers go aside quickly and come back slowly
       let leans = false;
-      for (const [x, z, n] of blooms) {
+      for (const [x, z, n] of WOBBLE ? [] : blooms) {
         let u = 0,
           v = 0;
         for (const [px, pz] of passing) {
@@ -470,6 +530,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
         pressed.needsUpdate = true;
       }
       if (!awake.size) return;
+      if (WOBBLE) return spring(dt);
       const fall = Math.exp(-dt * RISE);
       for (const n of awake) {
         const l = Math.hypot(aside[n], aside[n + 1]),
