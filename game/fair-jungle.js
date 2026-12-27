@@ -5,7 +5,7 @@
 // Everything with a colour of its own is the parrot's: the plants stay green and quiet, so the eye goes to him.
 //   fair.parts.parrot = { to(i), peck(), at() }   for the doors: where he sits (PERCH), and a peck at what he sits on
 import { THREE, slab, blob, paper, whiteEdge, ribbon, lazyTex, paperBump, PAPER } from './kit.js';
-import { cutout, piece, ink, line, rng, E, S as SM, C, P } from './cut.js';
+import { cutout, footOf, piece, ink, line, rng, E, S as SM, C, P } from './cut.js';
 import { SNAKE, PARROT } from './fair-jungle-cast.js';
 import { SPOTS } from './fair.js';
 import { tallGrass } from './tallgrass.js';
@@ -13,10 +13,15 @@ import { tallGrass } from './tallgrass.js';
 /* ---------------- flat drawings ---------------- */
 const pics = new Map();
 /** a drawing D ({ w, h, draw(g) }) as a flat card `high` steps high, its foot in the middle at 0; cut once per `key` */
-export function picture(key, D, high, border = 4, res = 1) {
+// `stands`: it stands on the ground with its lowest paper (footOf in cut.js); else the bottom of its drawing is at 0
+export function picture(key, D, high0, border = 4, res = 1, stands = false) {
+  const { low, pad } = stands ? footOf(D, 0, border) : { low: 0, pad: 0 },
+    unit = high0 / D.h,
+    high = high0 + pad * unit;
+  if (stands) key += '|stands';
   let m = pics.get(key);
   if (!m) {
-    const map = lazyTex(() => cutout(D.w, D.h, D.draw, PAPER, res, border));
+    const map = lazyTex(() => cutout(D.w, D.h + pad, D.draw, PAPER, res, border));
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 4;
     m = new THREE.MeshStandardMaterial({
@@ -29,9 +34,10 @@ export function picture(key, D, high, border = 4, res = 1) {
     });
     pics.set(key, m);
   }
-  const g = new THREE.PlaneGeometry((high * D.w) / D.h, high);
-  g.translate(0, high / 2, 0);
+  const g = new THREE.PlaneGeometry(D.w * unit, high);
+  g.translate(0, high / 2 - (pad + low) * unit, 0);
   const mesh = new THREE.Mesh(g, m);
+  if (stands) mesh.userData.stands = true;
   mesh.castShadow = true;
   return mesh;
 }
@@ -435,7 +441,7 @@ export function jungle(S, fair) {
     };
   const plant = ([kind, x, z, h, flip, y = 0], into = { trunk: tall, canopy: hang, curtain: hedge }[kind] || wood) => {
     const [D, border] = KINDS[kind],
-      m = picture('fair-' + kind, D, h, border);
+      m = picture('fair-' + kind, D, h, border, 1, !y && !['canopy', 'curtain'].includes(kind));
     m.position.set(x, y, clear(m, x, y, z));
     if (flip) m.rotation.y = Math.PI;
     into.add(m);

@@ -289,7 +289,7 @@ export function ashore(S, fair, BEACH) {
 
   /* ---- what the sea left: rocks that shut the shore in the east, and along it three small groups, each of its own kind ---- */
   const put = (key, D, x, z, h, flip, border = 4) => {
-    const m = picture('fair-' + key, D, h, border);
+    const m = picture('fair-' + key, D, h, border, 1, true);
     m.position.set(x, LOW, z);
     if (flip) m.rotation.y = Math.PI;
     root.add(m);

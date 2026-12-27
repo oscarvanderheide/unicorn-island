@@ -71,6 +71,15 @@ solid_check() {   # what is drawn is solid, and every place still in reach (game
   printf '%s\n' "$out" | grep -E 'FAIL|ERR|^solid'
   die "not shipped: a place she can no longer reach, or something new she can stand in (above; tests/t-paper-solid.mjs says how to read it). Move the thing, or mark what she is meant to walk through with userData.walkIn = true. If it is not yours and cannot wait: SOLID=0 .claude/tools/task.sh ship, and tell Oscar"
 }
+feet_check() {   # does everything stand on the ground, and does no rock cut into it (tests/feet.sh): a list to look at, it stops nothing
+  [ -n "$(git diff --name-only origin/main...HEAD -- game/ | grep -E '\.js$')" ] || return 0
+  [ "${FEET:-1}" = 0 ] && { say "note: shipped without the check of what stands on the ground (FEET=0)"; return 0; }
+  local out r; out=$(MAX=${FEET_MAX:-200} sh tests/feet.sh 2>&1); r=$?
+  [ $r = 2 ] && { say "note: whether everything stands on the ground was NOT checked (no turn for it in time): run sh tests/feet.sh later"; return 0; }
+  [ $r = 0 ] && { printf '%s\n' "$out" | tail -1; return 0; }
+  say "note: not right on the ground (cut flat, sunk, floating, or a rock through its side). Look at each and fix it, or KNOWN=write (tests/t-paper-feet.mjs):"
+  printf '%s\n' "$out"
+}
 cur_task() { local b; b=$(git symbolic-ref --short -q HEAD) || return 1; case "$b" in task/*) echo "${b#task/}";; *) return 1;; esac; }
 idle_hours() { local t; t=$(git -C "$1" log -g -1 --format=%ct HEAD 2>/dev/null || git -C "$1" log -1 --format=%ct); echo $(( ($(date +%s) - ${t:-0}) / 3600 )); }
 untracked() { git -C "$1" ls-files --others --exclude-standard; }
@@ -113,7 +122,7 @@ ship)
     fetch
     git rebase -q --autostash origin/main || die "the rebase on the latest main stopped on a conflict: resolve it (git status), git rebase --continue, then ship again"
     git merge-base --is-ancestor origin/main HEAD && [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] && { say "nothing to ship: main already has all of task/$name"; exit 0; }
-    if [ $try = 1 ]; then sh tests/parse.sh >/tmp/paper-parse.$$ 2>&1 || { cat /tmp/paper-parse.$$; die "not shipped: a main file does not parse (above)"; }; watch_note; solid_check; fi
+    if [ $try = 1 ]; then sh tests/parse.sh >/tmp/paper-parse.$$ 2>&1 || { cat /tmp/paper-parse.$$; die "not shipped: a main file does not parse (above)"; }; watch_note; feet_check >/tmp/paper-feet.$$ 2>&1 & feet=$!; solid_check; wait $feet; cat /tmp/paper-feet.$$; rm -f /tmp/paper-feet.$$; fi
     push; r=$?
     [ $r = 0 ] && break
     [ $r = 2 ] && { say "main moved on meanwhile; rebasing again"; continue; }

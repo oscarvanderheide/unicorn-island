@@ -2182,7 +2182,10 @@ function makeFigure(name, spec0) {
   // bare card is left under its feet, which goes into the ground. Not a drawing that hangs high on its card (a bird, a cloud), and not the girls
   let sole = 0;
   if (!kid && draw && spec0.sole !== false) {
-    const { low, pad } = footOf(spec0);
+    // (the lowest of standing and walking)
+    const feet = [0, 1, 2].slice(0, spec0.thing ? 1 : frames || 1).map(i => footOf(spec0, i)),
+      low = Math.min(...feet.map(q => q.low)),
+      pad = Math.max(...feet.map(q => q.pad));
     size *= (h + pad) / h;
     h += pad;
     if (low + pad < h * 0.12) sole = ((low + pad) / h) * size;
@@ -2424,10 +2427,10 @@ const fig = (name, k) => makeFigure(name, FIGS[k]);
 /** how much bare card under its feet a figure has in the ground: only while it stands on some, not in the water, held or put at a height */
 const soleOf = f => {
   if (!f.sole || f.floatY !== undefined || f.lift || f.flat || f.sink) return 0;
-  // (on a slope one foot is in the hill sooner than the other in the air)
   const on = f.stood?.f;
-  if (on && (on.swim || on.wade || on.fn)) return 0;
-  return typeof f.sole === 'function' ? f.sole(f.frame) : f.sole;
+  if (on && (on.swim || on.wade)) return 0;
+  // (on ground that rolls one foot is in it sooner than the other above it: half)
+  return (typeof f.sole === 'function' ? f.sole(f.frame) : f.sole) * (on && on.fn && !f.thing && !f.spec?.thing ? 0.5 : 1);
 };
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {

@@ -690,7 +690,8 @@ export function snowman(S, x, y, z) {
   face.userData.live = true;
   g.add(face);
   const FH = MAN.h / 100,
-    FOOT = MAN.foot / 100;
+    // (the rim of the lowest ball lies under the ground line of the drawing: all of him goes up by that)
+    FOOT = MAN.foot / 100 - 0.06;
   let dz = 0;
   /** a piece: a card in a group at its own middle (cy high), so it grows from there */
   const part = (D, cy) => {

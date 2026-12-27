@@ -695,6 +695,12 @@ export default {
     const LEAFY = [
       [-0.8, 1.9]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
+    // (the world's measure)
+    const CUT = [
+      [2.98, -51.779],
+      [2.895, -50.083],
+      [21.882, -45.779]
+    ].map(([x, z]) => [x - S.at([0, 0])[0], z - S.at([0, 0])[1]]);
     const HIDE_PINES = [
       [-6.0, -2.9],
       [3.6, -4.6],
@@ -934,6 +940,8 @@ export default {
         if (inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < 0.5) continue;
         // (nor where the gnomes' trees stand)
         if (GNOMES.some(([hx3, hz3]) => Math.hypot(x - hx3, z - hz3) < 1.05)) continue;
+        // (nor where a bank or a rock would cut into its branches: tests/t-paper-feet.mjs, `side`)
+        if (CUT.some(([hx4, hz4]) => Math.hypot(x - hx4, z - hz4) < 0.05)) continue;
         const hh = Math.min(h, rockCap(x, z));
         if (hh < 0.95) continue;
         TREEPTS.push([x, z]);
@@ -1246,7 +1254,6 @@ export default {
       rest: 0,
       end: 3,
       from: [0.33, 1.0],
-      sink: 0.09,
       solid: 0,
       once: true,
       rim: CONCERT_RIM,
