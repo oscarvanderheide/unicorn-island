@@ -11,10 +11,10 @@ export default async function (t) {
     // (the same morning for both, out on the lawn)
     await t.go(base + '?dev&new'); await until('!!window.__p && !!__p.info', 30); await t.sleep(2500);
     await t.ev(`__p.story('Morning: looking for the egg')`); await t.sleep(3500);
+    if (!q) await t.ev(`localStorage.setItem('eh-paper-save-1', localStorage.getItem('eh-paper-save-test')), localStorage.setItem('eh-paper-slot', '1')`);
     await t.go(base + q); await until('!!window.__p && !!__p.placeAt', 30); await t.sleep(3000);
-    for (const type of ['keyDown', 'keyUp']) await t.send('Input.dispatchKeyEvent', { type, key: 'Shift' }); // (sound may start: a key that walks her nowhere)
-    await t.sleep(1500);
     await t.ev(`__p.placeAt(3.6, -1.6)`); await t.sleep(1500);
+    await t.click(375, q ? 240 : 290); await t.sleep(1500); // (a real tap: sound may start. On the cobbles above the dev bar, or beside the title's saves)
     ok(await until(`__music().playing === 'dorp' && __music().vol > 0.2`), `${name}: the village's music plays ` + await now());
     await t.ev(`__p.tap('muzikant')`);
     ok(await until(`__music().solo === 'accordion' && __music().vol === 0`), `${name}: his tune, and the village's music is silent ` + await now());
