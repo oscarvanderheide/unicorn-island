@@ -667,21 +667,21 @@ export default {
     // the old beech, its signpost and the berry plants on its grass, and hide and seek (crossing.js)
     // (at the back rim: nobody walks behind its crown)
     const BEECH = [CR[0] - 1.8, CR[1] - 3.4];
-    // six berry plants, a colour each, in two small groups in the shade at the rim, the middle left open for running: the
-    // three colours that mix (red, yellow, blue) by the beech's foot, the other three at the wood's edge north of the way west.
-    // In the order red, orange, yellow, green, teal, blue, purple;
-    // third and fourth: which way its berries roll, else to the clearing's middle (not against the beech's roots, nor
-    // in between the other plants, where she cannot step)
+    // six berry plants, a colour each, in two tight rows of three in the shade at the rim, the middle left open for running:
+    // the three colours that mix (red, yellow, blue) by the beech's foot, the other three at the wood's edge north of the way
+    // west. In the order red, orange, yellow, green, teal, blue, purple;
+    // third and fourth: which way its berries roll, straight out of its row (not against the beech's roots, nor in between
+    // the other plants, where she cannot step)
     const PLANTS = [
-      [-4.35, -3.6, -3.6, 0],
-      [-4.6, -1.35],
-      [-3.6, -3.9, -3.6, 0],
+      [-4.32, -3.55, -4.32, 0],
+      [-4.75, -1.25, -4.75, 2],
+      [-3.72, -3.55, -3.72, 0],
       // (no green one: hard to see on the grass)
       null,
-      [-6.05, -0.85, -5.9, 2],
-      [-3.2, -3.25, -3.6, 0],
-      [-5.4, -1.5, -3.6, -2.2]
-    ].map(q => q && [CR[0] + q[0], CR[1] + q[1], CR[0] + (q[2] || 0), CR[1] + (q[3] || 0)]);
+      [-5.95, -1.25, -5.95, 2],
+      [-3.12, -3.55, -3.12, 0],
+      [-5.35, -1.25, -5.35, 2]
+    ].map(q => q && [CR[0] + q[0], CR[1] + q[1], CR[0] + q[2], CR[1] + q[3]]);
     // (each board of its signpost points the way its path leaves the clearing: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
     const wayOut = (L, k) => {
