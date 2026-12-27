@@ -1211,9 +1211,9 @@ function buildSet(def) {
       obj.userData.tap = fn;
       s.taps.push(obj);
     },
-    // (a row of stones: how high whoever crosses it hops at a spot, gorge.js hopWay)
-    hops: fn => {
-      (s.hops = s.hops || []).push(fn);
+    // (a row of stones that is crossed by leaping, gorge.js hopWay: { cross(f, goal, dt, q), lift(f) })
+    hops: way => {
+      (s.hops = s.hops || []).push(way);
     },
     // a rail she is led along (the candy island's cake stair): fn(ix, iz, keys, goal) turns her push into a way along it,
     // [x, z], or null where it has nothing to say. keys: the push is her own (keys, stick); goal: where a walk is taking her
@@ -2377,9 +2377,21 @@ eggF.onTap = () => {
 tapTarget(eggF.g, () => tapFigure(eggF), baseTaps, baseSpots);
 eggF.act = tick => {
   eggF.setFrame(eggShow);
-  eggF.tilt = eggF.hop > 0 ? Math.sin(tick * 1.4) * 0.16 : 0;
+  eggF.tilt = eggF.hop > 0 || eggF.lift > 0.03 ? Math.sin(tick * 1.4) * 0.16 : 0;
 };
 let eggNest = null; // [x, y, z]: the egg sits in the nest on the meadow's hill (hatch.js) instead of hopping after her
+/** one frame over whichever row of stones has them (gorge.js cross); null: none */
+function overStones(f, goal, dt, q) {
+  for (const s of sets)
+    if (s.hops)
+      for (const way of s.hops) {
+        const r = way.cross(f, goal, dt, q);
+        if (r) return r;
+      }
+  return null;
+}
+/** a corner of a walk that lies over a row of stones */
+const overRow = (f, [x, z]) => sets.some(s => s.hops?.some(way => way.over(f, x, z)));
 function stepEgg(dt) {
   const on = quest.stage === 'ei';
   eggF.g.visible = on && !eggHid;
@@ -2457,6 +2469,13 @@ function stepEgg(dt) {
   const dx = girl.x - eggF.x,
     dz = girl.z - eggF.z,
     d = Math.hypot(dx, dz);
+  if (
+    !playing &&
+    overStones(eggF, d > 1.25 ? [girl.x, girl.z] : null, dt * pace, { up: 0.3, long: 0.34, rest: 0.05, after: girl })
+  ) {
+    if (Math.abs(eggF.dirX) > 0.1 && eggF.lift > 0) eggF.face = Math.sign(eggF.dirX);
+    return;
+  }
   // (never drawn over her: left in front of or behind her it steps out to her back, in a film too; in the treehouse it sat
   //  on her tummy for the whole of the squirrel's scene, Oscar 2026-12-22)
   if (Math.abs(dx) < 0.85 && Math.abs(dz) < 0.9 && Math.abs((girl.y || 0) - (eggF.y || 0)) < 0.8) {
@@ -9124,7 +9143,31 @@ function frame(now) {
   stepTune(dt);
   // (a toy that walks her itself, out along the diving board, says so: else she glides)
   girl.walking = !!(playing && playing.walks);
-  if (il > 0) {
+  // (a row of stones has her: from stone to stone in leaps, and in the air her push says nothing)
+  // (the corners of her walk that lie over the stones are not hers to turn at: she looks past them)
+  let past = 0;
+  if (!ownPush && target?.way) while (past < target.way.length - 1 && overRow(girl, target.way[past])) past++;
+  const goal = past && (past < target.way.length - 1 ? target.way[past] : [target.x, target.z]);
+  const over =
+    !playing && !flight.on && !girl.swimming
+      ? overStones(
+          girl,
+          goal ||
+            (il ? [girl.x + (ix / il) * (ownPush ? 0.85 : toGo), girl.z + (iz / il) * (ownPush ? 0.85 : toGo)] : null),
+          dt * pace
+        )
+      : null;
+  if (over === true && past) target.way.splice(0, past);
+  if (over === 'here' && target && !ownPush) {
+    // (as near as the stones come to this corner of her walk: on to the next, or she is there)
+    if (target.way && target.way.length > 1) target.way.shift();
+    else [target.x, target.z] = [girl.x, girl.z];
+  }
+  if (over && il > 0) {
+    const [sx] = toScreen(girl.dirX, girl.dirZ);
+    if (Math.abs(sx) > 0.2) girl.face = Math.sign(sx);
+  }
+  if (il > 0 && !over) {
     // (at double pace, or on slow frames in a test at three times the speed, one step can be longer than what is left to the
     // spot she walks to: no further than that, or she goes to and fro over it)
     const st = !ownPush && toGo ? Math.min(speed * dt, toGo) : speed * dt,
@@ -9168,8 +9211,8 @@ function frame(now) {
     for (const q of sets)
       if (q.hops)
         for (const h of q.hops) {
-          const r = h(ride.on ? girl : uni);
-          if (r) return r;
+          const lift = h.lift(ride.on ? girl : uni);
+          if (lift !== null) return { lift };
         }
     return null;
   })();
@@ -9208,15 +9251,20 @@ function frame(now) {
       // Give her room to double back along the planks or past the spade.
       const aside = Math.sign(-dz || -1) * Math.min(dt * 2.6, 0.5 - Math.abs(dz));
       uni.walking = move(uni, 0, aside);
-    } else if (uniHop?.rest && d <= 1.6 && !girl.walking) {
-      // (she has stopped, and it is between two stones: on to the middle of the nearest)
-      const ex = uniHop.rest[0] - uni.x,
-        ez = uniHop.rest[1] - uni.z,
-        e = Math.hypot(ex, ez) || 1,
-        s = Math.min(e, 2.3 * dt);
-      if (move(uni, (ex / e) * s, (ez / e) * s)) uni.walking = true;
-      if (Math.abs(ex) > 0.3) uni.face = Math.sign(ex);
-    } else if (d > (uniHop ? 1.6 : 1.35)) {
+    } else if (
+      overStones(uni, d > 1.35 ? [girl.x, girl.z] : null, dt * pace, {
+        up: 0.28,
+        tip: 0.16,
+        long: 0.34,
+        rest: 0.05,
+        after: girl
+      })
+    ) {
+      // (it comes after her from stone to stone, one behind)
+      if (uni.lift > 0) {
+        if (Math.abs(uni.dirX) > 0.3) uni.face = Math.sign(uni.dirX);
+      }
+    } else if (d > 1.35) {
       // (going to and fro on one spot, in the corner of a stream beside its bridge: one step her way, one step back along her
       // trail, for ever. After a second of that it looks for a way round: the castle's valley, 2026-12-22)
       if (Math.hypot(uni.x - uniSpot[0], uni.z - uniSpot[1]) > 0.4 || d < 2) uniSpot = [uni.x, uni.z, 0];
@@ -9330,6 +9378,7 @@ function frame(now) {
     if (d < 0.6 || (lt && Math.hypot(girl.x - lt[0], girl.z - lt[1]) > 3)) uniTrail.length = 0;
   }
   // (over a row of stones it hops, and she with it when she rides)
+  if (ride.on) uni.stride = girl.stride;
   if (uniHop) {
     uni.lift = uniHop.lift;
     // (and she stays as high on its back where the floor under the two of them differs: from a low stone to a high one)
@@ -9479,7 +9528,7 @@ function frame(now) {
     if (stepped || (cyc && f.walking && wsteps)) {
       if (cyc) {
         // walking: the next of twelve drawings, a little bounce on each step, a gentle sway
-        const ph = f.phase || 0,
+        const ph = f.stride ?? (f.phase || 0), // (`stride`: held in one drawing, legs apart, in a leap: gorge.js)
           sw = Math.sin((ph / WALK) * Math.PI * 2);
         if (f.walking) {
           f.view = viewFor(f);

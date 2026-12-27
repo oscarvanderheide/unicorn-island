@@ -35,6 +35,8 @@ Bubble = what is in the thought bubble.
    more, till it pours and is dark. Her sister comes running, and both stand with their arms round themselves, shivering, close enough to see it well. The lamb she
    brought home comes running to them out of the waterfall: this time it saves them. *Bubble, the lamb: the shed with its warm light.* The film ends looking from the south-east, with the waterfall she goes
    back through before her. It opens for the lamb and her sister as it does for her, and the lamb leaps from stone to stone.
+   Everybody crosses in leaps, over the pillars too: from the middle of one stone to the middle of the next, landing on each. The egg and the
+   unicorn come one stone behind her, and whoever stops stands on a stone of their own.
    She walks back herself, her sister and the lamb ahead; the lamb waits for her and never fetches her. It is no errand: nothing has to be found or
    brought. After that first time she may climb to the top in the rain, while
    the two wait below. The nest does not glow then: with the egg there she shivers and thinks of the shed, and the egg stays with her. At the shed's doors they go

@@ -582,6 +582,7 @@ export default {
         mats: [P('stone'), P('rock')],
         depth: 0.4,
         width: 1.1,
+        bank: 1.25,
         wet: (x, z) => inPoly(STREAM, x, z)
       }
     );
