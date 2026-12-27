@@ -1,11 +1,9 @@
 // The eight seats of the big wheel (fair-wheel.js), no two alike, and what each does when it is tapped:
 //   the bath      foam comes over the rim and drifts up            the teapot    bows, and pours its tea in the pond
 //   the nest      the chick flies a round about it                 the cloud     rains
-//   the basket    throws a balloon full of paint (below)           the shell     shuts over whoever is in it, and opens again
+//   the basket    its balloons pull it up, two slip off and rise    the shell     shuts over whoever is in it, and opens again
 //   the rocket    fire out of its tail, and the whole wheel races  the drum      a boom, and every seat hops
-// The balloons burst on the pond and leave a blot of colour. A blot on a blot of another colour and both turn into what the two make
-// together: red, yellow and blue give orange, green and purple. They fade after a while. A tap on the water throws one there as well.
-import { THREE, slab, card, circlePts, paper, whiteEdge, inPoly, edgeDist } from './kit.js';
+import { THREE, paper } from './kit.js';
 import { standCard } from './cardfield.js';
 import { E, S as Soft, C, U, P as Poly, piece, ink, line } from './cut.js';
 
@@ -409,7 +407,7 @@ const BATH = {
     h: 100,
     wide: 0.42,
     draw(g, f = 0) {
-      const c = PAINT[f][0];
+      const c = ['#e8505b', '#ffc531', '#3f8fd8'][f];
       piece(
         g,
         c,
@@ -448,17 +446,6 @@ export const SEATS = [
   ['raket', ROCKET],
   ['trom', DRUM]
 ];
-// [colour, name]; two of the first three make one of the others
-const PAINT = [
-    ['#e8505b', 'red'],
-    ['#ffc531', 'yellow'],
-    ['#3f8fd8', 'blue'],
-    ['#fb9440', 'red yellow'],
-    ['#63bd62', 'blue yellow'],
-    ['#9a70d8', 'blue red']
-  ],
-  mixed = (a, b) => (a < 3 && b < 3 && a !== b ? [, 3, 5, 4][a + b] : -1);
-
 const stands = (D, z, f = 0) => {
   const m = standCard({ w: D.w, h: D.h, draw: g => D.draw(g, f) }, (D.wide * D.h) / D.w, 2),
     high = (D.wide * D.h) / D.w;
@@ -475,13 +462,13 @@ export const seats = () =>
   });
 
 /** what they do. at(i): { x, y, z } of seat i in the world; `groups`: the coloured seats; hop(i, v): it leaps up; tilt: how far each is turned besides
- *  its swinging; race(): the whole wheel goes as fast as it can; splash(): something fell in the water near the flamingos */
-export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
+ *  its swinging; race(): the whole wheel goes as fast as it can */
+export function seatPlay(S, { at, groups, hop, tilt, race }) {
   const { root, sfx } = S,
     [ox, oz] = S.at([0, 0]),
     index = Object.fromEntries(SEATS.map(([n], i) => [n, i])),
     since = SEATS.map(() => 99),
-    LONG = { bad: 2, theepot: 1.7, nest: 1.9, wolk: 2.6, mand: 0.3, schelp: 1.9, raket: 1.5, trom: 0.5 };
+    LONG = { bad: 2, theepot: 1.7, nest: 1.9, wolk: 2.6, mand: 1.2, schelp: 1.9, raket: 1.5, trom: 0.5 };
 
   /* ---------------- bits that fly: foam, drops, fire ---------------- */
   const round = new THREE.CircleGeometry(1, 12),
@@ -525,130 +512,37 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
   const chicks = [0, 1].map(f => stands(CHICK, 0.19, f));
   groups[index.nest].add(...chicks);
 
-  /* ---------------- paint: balloons through the air, blots on the water ---------------- */
-  const balloons = row(4, () => {
-      const g = new THREE.Group();
-      g.userData.live = g.userData.walkIn = true;
-      g.visible = false;
-      g.add(...[0, 1, 2].map(f => stands(LUMP, 0, f)));
-      g.traverse(o => (o.raycast = () => {}));
-      root.add(g);
-      return { g, t: -1 };
-    }),
-    shapes = row(4, k => {
-      // (a blot with arms, and some drops round it)
-      const pts = row(64, i => {
-          const a = (i / 64) * TAU,
-            q = 0.72 + 0.16 * Math.sin(a * 5 + k) + 0.12 * Math.sin(a * 8 + k * 2);
-          return [Math.cos(a) * q, Math.sin(a) * q * 0.85];
-        }),
-        g = new THREE.Group();
-      g.add(slab(pts, 0, 0.004, paper('#ffffff')));
-      for (let i = 0; i < 6; i++) {
-        const a = i * 1.05 + k;
-        g.add(
-          slab(
-            circlePts(0.08 + (i % 3) * 0.035, i, 12).map(([x, z]) => [x + Math.cos(a) * 1.06, z + Math.sin(a) * 0.9]),
-            0,
-            0.004,
-            paper('#ffffff')
-          )
-        );
-      }
-      return g;
-    }),
-    blots = row(18, i => {
-      const g = shapes[i % 4].clone(true);
-      g.userData.live = g.userData.walkIn = true;
-      g.visible = false;
-      g.traverse(o => {
-        o.castShadow = false;
-        o.raycast = () => {};
-      });
-      root.add(g);
-      return { g, t: -1, c: 0 };
-    });
-  let paint = 0,
-    turn = 0,
-    burst = 0;
-  const dye = (b, c) => {
-    b.c = c;
-    b.g.traverse(o => {
-      if (o.isMesh) o.material = paper(PAINT[c][0]);
-    });
-  };
-  const free = (x, z, r) =>
-    inPoly(water, x, z) && edgeDist(water, x, z) > r && !(Math.abs(x + 19.4) < 0.9 + r * 0.6 && z > 7.2);
-  /** a balloon from [x, y, z] (the world) to a spot on the water ([x, z] in the set's measure; none: anywhere) */
-  const toss = (from, to = null) => {
-    const b = balloons.find(q => q.t < 0);
-    if (!b) return false;
-    for (let i = 0; !to && i < 40; i++) {
-      const p = [from.x - ox + (Math.random() - 0.5) * 5, 4.2 + Math.random() * 5];
-      if (free(...p, 0.7)) to = p;
-    }
-    to ||= [-21.3, 6.4];
-    b.c = paint++ % 3;
-    b.from = [from.x - ox, from.y + 0.35, from.z - oz + 0.35];
-    b.to = to;
-    b.t = 0;
-    b.long = 0.6 + from.y * 0.12;
-    b.g.children.forEach((m, i) => (m.visible = i === b.c));
-    b.g.visible = true;
-    sfx.swish();
-    return true;
-  };
-  const land = b => {
-    const [x, z] = b.to,
-      n = turn++ % blots.length,
-      q = blots[n];
-    Object.assign(q, { t: 0, x, z, r: 0.75 + Math.random() * 0.25, pulse: 0, mix: null });
-    q.g.position.set(x, 0.046 + n * 0.0014, z);
-    q.g.rotation.y = Math.random() * TAU;
-    q.g.visible = true;
-    dye(q, b.c);
-    // (they make a third colour together, after a moment to see the two)
-    for (const o of blots) {
-      if (o === q || o.t < 0 || o.mix || Math.hypot(o.x - x, o.z - z) > (o.r + q.r) * 0.72) continue;
-      const m = mixed(o.c, q.c);
-      if (m >= 0) o.mix = q.mix = { c: m, t: 0.55 };
-    }
-    burst++;
-    sfx.splash(0.45);
-    sfx.pop();
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * TAU;
-      fly(
-        x + ox,
-        0.15,
-        z + oz,
-        Math.cos(a) * 1.3,
-        2 + Math.random() * 1.3,
-        Math.sin(a) * 0.8,
-        0.075,
-        PAINT[b.c][0],
-        0.9,
-        6,
-        drop
-      );
-    }
-    splash?.();
+  /* ---------------- the balloons that slip out of the basket: up they go, swaying, and pop high in the air ---------------- */
+  const balloons = row(4, i => {
+    const m = stands(LUMP, 0, i % 3);
+    m.userData.live = m.userData.walkIn = true;
+    m.visible = false;
+    m.raycast = () => {};
+    root.add(m);
+    return { m, t: -1, c: ['#e8505b', '#ffc531', '#3f8fd8'][i % 3] };
+  });
+  let next1 = 0;
+  const slip = (p, side) => {
+    const b = balloons[next1++ % balloons.length];
+    Object.assign(b, { t: 0, x: p.x - ox + side * 0.35, y: p.y + 0.1, z: p.z - oz + 0.3, side });
+    b.m.visible = true;
   };
 
   /* ---------------- a tap ---------------- */
   const trick = i => {
     const [name] = SEATS[i],
       p = at(i);
-    // (once more while it is still busy: only the balloons fly as fast as she taps)
-    if (since[i] < LONG[name] * 0.8 && name !== 'mand') return hop(i, 1.2);
+    if (since[i] < LONG[name] * 0.8) return hop(i, 1.2);
     since[i] = 0;
     if (name === 'bad') sfx.blub();
     else if (name === 'theepot') sfx.ratchet();
     else if (name === 'nest') sfx.flutter();
     else if (name === 'wolk') sfx.rustle(0.5);
     else if (name === 'mand') {
-      hop(i, 1);
-      toss(p);
+      sfx.swish();
+      hop(i, 3.4);
+      slip(p, -1);
+      slip(p, 1);
     } else if (name === 'schelp') sfx.knock();
     else if (name === 'raket') {
       sfx.swish();
@@ -662,7 +556,6 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
   let tick = 0;
   return {
     trick,
-    toss,
     step(dt) {
       tick += dt;
       const now = tick > 0.05;
@@ -794,55 +687,21 @@ export function seatPlay(S, { water, at, groups, hop, tilt, race, splash }) {
       }
       for (const b of balloons) {
         if (b.t < 0) continue;
-        b.t += dt / b.long;
-        const k = Math.min(1, b.t);
-        b.g.position.set(
-          b.from[0] + (b.to[0] - b.from[0]) * k,
-          b.from[1] * (1 - k) + 1.15 * Math.sin(k * Math.PI) * (1 - k * 0.4),
-          b.from[2] + (b.to[1] - b.from[2]) * k
-        );
-        b.g.rotation.z = Math.sin(b.t * 9) * 0.4;
-        if (k >= 1) {
-          b.t = -1;
-          b.g.visible = false;
-          land(b);
-        }
-      }
-      for (const q of blots) {
-        if (q.t < 0) continue;
-        q.t += dt;
-        q.pulse = Math.max(0, q.pulse - dt * 1.4);
-        if (q.mix && (q.mix.t -= dt / 2) <= 0) {
-          const { c } = q.mix;
-          for (const o of blots)
-            if (o.mix === q.mix && o !== q) {
-              dye(o, c);
-              o.pulse = 1;
-              o.mix = null;
-              o.t = Math.min(o.t, 5);
-            }
-          dye(q, c);
-          q.pulse = 1;
-          q.mix = null;
-          sfx.blub();
-        }
-        const grow = Math.min(1, q.t / 0.35),
-          k =
-            q.r *
-            (grow * (2 - grow)) *
-            (1 + Math.sin(q.pulse * Math.PI) * 0.22) *
-            Math.min(1, Math.max(0, (70 - q.t) / 6));
-        q.g.scale.set(k, 1, k);
-        if (q.t > 70) {
-          q.t = -1;
-          q.g.visible = false;
-        }
+        b.t += dt;
+        const y = b.y + b.t * (0.7 + b.t * 0.35),
+          x = b.x + b.side * b.t * 0.22 + Math.sin(b.t * 2.6 + b.side) * 0.14;
+        b.m.position.set(x, y, b.z);
+        b.m.rotation.z = Math.sin(b.t * 2.6 + b.side + 1) * 0.16;
+        if (b.t < 2.6) continue;
+        b.t = -1;
+        b.m.visible = false;
+        sfx.pop();
+        S.confetti(x + ox, y + 0.2, b.z + oz, [b.c, '#fff6d0'], 8, undefined, 1);
       }
     },
     state: () => ({
       busy: SEATS.map(([n], i) => (since[i] < LONG[n] ? n : null)).filter(Boolean),
-      blots: blots.filter(q => q.t >= 0).map(q => PAINT[q.c][1]),
-      burst
+      balloons: balloons.filter(b => b.t >= 0).length
     })
   };
 }
