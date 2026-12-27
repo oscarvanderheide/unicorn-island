@@ -28,7 +28,7 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
    With all of it on she roars, they fall for it, and the great doors slide apart: no small door in them. She walks in, the camera goes ahead of her, and doors, bushes and
    wood sink into the ground behind her. Inside she shakes it all off, and the wind takes it: the street stays white.
 2. **The white fair** (`square`). A street of blank card, quiet, and she may wander as long as she likes. Before the town hall stand two white covers, one with her sister's shape and
-   one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! *Bubble, the fairy: a big parcel in colourful paper.* The workshop's gate
+   one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! She hides both behind folding screens and wants to wrap them as presents, but the girl pulls the last bit of paper off her roll. *Bubble, the fairy: a full roll of wrapping paper.* The workshop's gate
    stands open from then on. Its round pink handle is the only thing with colour in the whole white street. Nobody points at it.
 3. **The paper** (`asked`, `paper`, `small`). She makes it with her own feet: paint, stamps with the pogo stick, glitter, and the snapper cuts it off. The roll is too big for the door; the
    witch's potion makes it small.

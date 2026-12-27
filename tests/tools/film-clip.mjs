@@ -235,6 +235,8 @@ export default async function (t) {
       await start();
       await rest(1500);
       await tap(-1.6, 0.55, 10.4);
+      // (the paper waits for a finger)
+      until(async () => (await toy('fee')).part === 5, 60).then(() => t.click(400, 200));
       await whole('ask', async () => (await toy('fee')).film === 'vraagt');
     },
     async give() {

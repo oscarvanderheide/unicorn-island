@@ -86,8 +86,13 @@ export default async function (t) {
     await at(5, 0.6, '5-here');
     // (the finger pulls the paper, to the right)
     const finger = (type, x) => t.send('Input.dispatchMouseEvent', { type, x, y: 200, button: 'left', buttons: 1, clickCount: 1, pointerType: 'mouse' });
+    // (a breath after the picture: a press during it lands elsewhere)
+    await t.sleep(200);
     await finger('mousePressed', 380);
-    for (const x of [390, 405, 425]) await finger('mouseMoved', x);
+    for (const x of [390, 405, 425]) {
+      await finger('mouseMoved', x);
+      await t.sleep(60);
+    }
     await t.sleep(200);
     await shot('5b-half');
     await finger('mouseReleased', 425);

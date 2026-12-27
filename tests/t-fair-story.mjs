@@ -196,11 +196,14 @@ export default async function (t) {
         await until(async () => (await fee()).t >= s, 8);
         await shot('ask-t' + s);
       }
-      for (const s of [0.5, 2.6, 4, 5.4, 9, 11.4, 12.7, 14.2, 17]) {
-        await until(async () => (await fee()).beat >= s, 12);
-        await shot('ask-' + String(s).padStart(4, '0'));
+      // (its parts: 1 and 2 the folding screens, 4 her roll, 5 the paper to pull, 6 it is empty)
+      for (const s of [1, 2, 3, 4, 5]) {
+        await until(async () => (await fee()).part >= s, 20);
+        await shot('ask-part' + s);
       }
-      await reach('asked', 12);
+      await t.click(400, 200);
+      ok(await until(async () => (await fee()).part === 6, 4), 'a tap pulls the last paper off the roll');
+      await reach('asked', 20);
       await free();
       await t.sleep(3000);
       await shot('asked');

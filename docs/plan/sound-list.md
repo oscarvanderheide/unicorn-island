@@ -635,7 +635,8 @@ folding cake, the parrot's drums, the party train, the merry-go-round.
 | `card-giggle` | a giggle held in behind cardboard, from somewhere | 0.7 | 4 | S | somebody, nobody moves |
 | `fairy-hiccup` | a small silly hiccup, polite, surprised by itself | 0.3 | 6 | N | the fairy, all the time |
 | `wand-pop` | after a hiccup her wand coughs up a puff of confetti | 0.6 | 4 | S | the fairy |
-| `scrap-pull` | a scrap of paper pulled over something far too big, pops off at the other side | 1.2 | 3 | N | the fairy at work |
+| `roll-empty` | the last short piece of paper pulled off a roll, plop, a hollow cardboard tube | 1.2 | 3 | N | the fairy's film |
+| `tube-toot` | three silly notes blown through a cardboard tube | 1.4 | 3 | N | the fairy, by herself |
 | `sheet-wriggle` | something under a sheet wriggles | 0.7 | 3 | S | the giggling lump |
 | `fairy-hush` | a quick "shh" and an innocent little hum | 0.9 | 2 | N | the fairy in front of it |
 | `clock-doze` | an old clock mumbles in its sleep: slow wheels, a small snore | 2 | 2 | S | the town hall, white |
