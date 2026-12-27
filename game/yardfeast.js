@@ -104,8 +104,8 @@ export function yardFeast(S, o) {
       thing: true,
       draw: g => drawCake(g, p.cake && !p.cake.gone ? p.cake : EMPTY, false)
     }));
-    // (the card's foot is some way under the stand's)
-    p.low = 0.13;
+    // (how far the card reaches under the table top, so that the plate's little foot stands on the cloth)
+    p.low = 0.19;
     [f.x, , f.z] = p.at;
     f.y = f.floatY = p.at[1] - p.low;
     f.act = () => {

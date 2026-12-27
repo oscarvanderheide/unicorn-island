@@ -987,7 +987,8 @@ export default {
       ].map(([a, b]) => [SHED[0] + a, SHED[1] + b])
     );
     // (north-east in the yard, clear of the long table, and not so far east that the pasture's shed stands before it)
-    henHouse(S, 32.5, G(32.5, -15.0), -15.0);
+    // (turned a little clockwise: its pop hole looks a bit to the west, at the yard)
+    henHouse(S, 32.5, G(32.5, -15.0), -15.0).rotation.y = -0.26;
     const theWell = well(S, 22.0, G(22.0, -7.9), -7.9);
     S.solid({ x: 22.0, z: -7.9, r: 0.75 });
     // (no fence along the yard's front: with the pens just below it, two fences ran side by side. Oscar, 2026-12-22)
@@ -996,7 +997,7 @@ export default {
     // mountain's first ledge, over the rope bridge (goats belong on rocks) (candy.js wanderer)
     // the yard's hens (farm-jokes.js): one's straw nest against the hen house, out of the way of its door; the other's
     // dust bath, a bare hollow in the grass beside it, where no grass grows
-    const HENNEST = [31.5, -14.2],
+    const HENNEST = [31.33, -14.49],
       DUST = [31.7, -11.3];
     root.add(
       slab(blob(...DUST, 0.62, 0.4, 88, 20, 0.08), G(...DUST) + 0.005, 0.004, paper('#cdb389'), paper('#cdb389'))
