@@ -105,7 +105,7 @@ function drawHond(g, f) {
   dogHead(g, 130, 64, 0, false, false);
 }
 
-// the hen: plump and cream. 0 stands, 1-2 walk, 3 sits on her nest (lower, fluffed up, eye shut)
+// the hen: plump and cream. 0 stands, 1-2 walk, 3 sits on her nest (lower, fluffed up, eye shut), 4 pecks: beak in the grass, tail up
 function drawKip(g, f) {
   const sw = step(f),
     sit = f === 3,
@@ -123,6 +123,11 @@ function drawKip(g, f) {
   }
   g.save();
   g.translate(sit ? 0 : sw, sit ? 11 : 0);
+  if (f === 4) {
+    g.translate(43, 73);
+    g.rotate(0.85);
+    g.translate(-56, -80);
+  }
   // tail feathers, the comb behind the head
   piece(g, c, E(23, 55, 7, 15, -0.85));
   piece(g, c, E(28, 47, 8, 18, -0.45));
@@ -1288,7 +1293,7 @@ export const ANIMALS = {
     size: 0.8,
     does: ['stand', 'walk', 'walk', 'sit', 'roll', 'howls']
   },
-  kip: { w: 132, h: 112, draw: drawKip, frames: 4, size: 0.55, does: ['stand', 'walk', 'walk', 'nest'] },
+  kip: { w: 132, h: 112, draw: drawKip, frames: 5, size: 0.55, does: ['stand', 'walk', 'walk', 'nest', 'pecks'] },
   kuiken: { w: 88, h: 78, draw: drawKuiken, frames: 3, size: 0.3, does: ['stand', 'walk', 'walk'] },
   varken: {
     w: 184,

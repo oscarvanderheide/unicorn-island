@@ -107,7 +107,7 @@ const head = (g, x, y, a = 0, o = {}) =>
   });
 
 // 0 stands, 1-2 walk, 3 dry again: up on its hind legs, its tail sprung out enormous, 4 soaked: thin, ears and tail hanging,
-// 5-6 sits and wrings its tail out like a cloth, one way and the other
+// 5-6 sits and wrings its tail out like a cloth, one way and the other, 7-8 sits and washes its paws, one over the other
 export function drawWasbeer(g, f) {
   const sw = f === 1 ? 4 : f === 2 ? -4 : 0,
     leg = (x, s, col, r = 7, y0 = 146) => {
@@ -146,6 +146,41 @@ export function drawWasbeer(g, f) {
     piece(g, G, C(110, 118, 88, 112, 7.5, 6));
     piece(g, D, E(83, 110, 7, 6), 0.5);
     head(g, 124, 74, -0.08, { wide: true });
+    return;
+  }
+  if (f > 6) {
+    const k = f === 7 ? 1 : -1;
+    tail(g, [
+      [66, 164, 11],
+      [50, 162, 14],
+      [35, 152, 15.5],
+      [28, 136, 15],
+      [32, 121, 12.5],
+      [41, 111, 9]
+    ]);
+    piece(g, D, C(98, 173, 114, 173, 6));
+    piece(
+      g,
+      G,
+      S([
+        [72, 116],
+        [96, 100],
+        [120, 112],
+        [128, 144],
+        [122, 172],
+        [90, 178],
+        [66, 164],
+        [64, 138]
+      ])
+    );
+    piece(g, W, E(109, 146, 12, 21), 0.5);
+    piece(g, D, C(106, 173, 126, 174, 7));
+    // both paws together before it, rubbing, one over the other and back
+    piece(g, G2, C(112, 122, 142, 137 + k * 4, 6.6, 5.6));
+    piece(g, D, E(149, 140 + k * 4, 8, 6, 0.5), 0.5);
+    piece(g, G, C(100, 126, 138, 142 - k * 4, 7.4, 6));
+    piece(g, D, E(146, 145 - k * 4, 8, 6, 0.3), 0.5);
+    head(g, 108, 86, 0.2);
     return;
   }
   if (f > 4) {
@@ -241,8 +276,8 @@ export const RACCOON = {
     w: 206,
     h: 190,
     draw: drawWasbeer,
-    frames: 7,
+    frames: 9,
     size: 0.86,
-    does: ['stand', 'walk', 'walk', 'dry again', 'soaked', 'wrings', 'wrings']
+    does: ['stand', 'walk', 'walk', 'dry again', 'soaked', 'wrings', 'wrings', 'washes', 'washes']
   }
 };

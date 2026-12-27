@@ -1000,7 +1000,7 @@ export function brookPlay(S, o) {
     const act = f.act,
       me = { f, q, st: null, t: 0, side: 1, trips: 0 };
     f.act = tick => {
-      if (!me.st) return act && act(tick);
+      if (!me.st) return me.pose ? f.setFrame(me.pose(tick)) : act && act(tick);
       const [a, b, c] = q.frames,
         kick = Math.floor(tick / 1) % 2 ? b : c;
       f.setFrame(
@@ -1072,8 +1072,11 @@ export function brookPlay(S, o) {
         }
       },
       tap() {
-        if (q.throws && !me.st) me.thrown();
-        else if (!me.st && f.onTap) f.onTap();
+        if (q.throws && !me.st) {
+          // (it waits for her where it is)
+          me.called = 4;
+          me.thrown();
+        } else if (!me.st && f.onTap) f.onTap();
       }
     });
     S.drag(f.g, carry(h));
@@ -1131,6 +1134,24 @@ export function brookPlay(S, o) {
       return null;
     };
     const shake = (n, v) => S.confetti(f.x, (f.y || 0) + f.H * 0.55, f.z, DROPS, n, S.circleGeo, v);
+    /** one step on its way to `to` (world), v a second, round what stands between. ok(x, z): may it go on there now */
+    me.go = (to, dt, v, ok) => {
+      me.look = (me.look || 0) - dt;
+      if (me.look <= 0 || !me.way) {
+        me.way = S.wayFor(f, ...to) || [];
+        me.look = 0.75;
+      }
+      while (me.way.length && Math.hypot(me.way[0][0] - f.x, me.way[0][1] - f.z) < 0.15) me.way.shift();
+      const [nx, nz] = me.way.length > 1 ? me.way[0] : to,
+        dx = nx - f.x,
+        dz = nz - f.z,
+        l = Math.hypot(dx, dz) || 1,
+        s = Math.min(l, v * dt);
+      if (ok && !ok(f.x + (dx / l) * s, f.z + (dz / l) * s)) return (f.walking = false);
+      f.walking = S.move(f, (dx / l) * s, (dz / l) * s);
+      if (Math.abs(dx) > 0.1) f.face = Math.sign(dx);
+      return f.walking;
+    };
     me.step = dt => {
       if (!me.st || me.st === 'show') return;
       me.t += dt;
@@ -1281,19 +1302,7 @@ export function brookPlay(S, o) {
         f.finger = false;
         const to = q.home;
         if (!to || Math.hypot(to[0] - f.x, to[1] - f.z) < 0.15 || t > 25) return free();
-        me.look = (me.look || 0) - dt;
-        if (me.look <= 0 || !me.way) {
-          me.way = S.wayFor(f, ...to) || [];
-          me.look = 0.75;
-        }
-        while (me.way.length && Math.hypot(me.way[0][0] - f.x, me.way[0][1] - f.z) < 0.15) me.way.shift();
-        const [nx, nz] = me.way.length > 1 ? me.way[0] : to,
-          dx = nx - f.x,
-          dz = nz - f.z,
-          l = Math.hypot(dx, dz) || 1,
-          s = Math.min(l, 1.1 * dt);
-        f.walking = S.move(f, (dx / l) * s, (dz / l) * s);
-        if (Math.abs(dx) > 0.1) f.face = Math.sign(dx);
+        me.go(to, dt, 1.1);
         return;
       }
       f.floatY = me.h;
@@ -1553,7 +1562,7 @@ export function brookAnimals(S, brook, { raccoon, hen, dog, crates }) {
     return { f, me };
   };
   // the raccoon: soaked it is a thin little thing; it sits down, wrings its tail out like a cloth, and the tail springs out enormous
-  animal('wasbeer', RACCOON.wasbeer, raccoon, f => ({
+  const racky = animal('wasbeer', RACCOON.wasbeer, raccoon, f => ({
     frames: [0, 1, 2],
     wet: 4,
     wrings: [5, 6],
@@ -1621,6 +1630,103 @@ export function brookAnimals(S, brook, { raccoon, hen, dog, crates }) {
       return t > 1.1;
     }
   });
+  /* Left alone the two potter about round the kitchen and the crates, never further: from one of their spots to another, a stop at
+     each. The raccoon washes its paws where the water is (`wash`), and looks about elsewhere; the hen goes a few steps at a time
+     and pecks in the grass. They keep off the girl, the unicorn and each other, and one that is tapped waits for her */
+  const potter = ({ f, me }, spots, { v, stop, pecks }) => {
+    const P = spots.map(([x, z, wash]) => ({ to: S.at([x, z]), wash }));
+    let at = 0,
+      wait = rnd(0.5, 2.5),
+      far = 0,
+      doing = null,
+      t = 0,
+      stuck = 0;
+    const others = () => [girl, S.uni, ...out.map(o => o.f)].filter(o => o && o !== f && o.g.visible && !o.away),
+      close = (o, x, z) => Math.abs(o.z - z) < 0.5 && Math.abs(o.x - x) < (o.W + f.W) * 0.42,
+      ok = (x, z) =>
+        !others().some(o => close(o, x, z) && Math.hypot(o.x - x, o.z - z) < Math.hypot(o.x - f.x, o.z - f.z)),
+      next = () => {
+        const free = P.map((p, i) => i).filter(i => i !== at && !others().some(o => close(o, ...P[i].to)));
+        if (free.length) at = free[Math.floor(Math.random() * free.length)];
+        me.way = null;
+        doing = 'go';
+        stuck = 0;
+      },
+      rest = (what, secs) => {
+        doing = what;
+        wait = secs;
+        t = 0;
+        f.walking = false;
+      };
+    me.pose = tick =>
+      f.walking
+        ? 1 + (Math.floor(tick / 2) % 2)
+        : doing === 'peck' && t % 0.75 > 0.35
+          ? 4
+          : doing === 'wash' && t > 0.4 && wait > 0.3
+            ? 7 + (Math.floor(tick / 3) % 2)
+            : 0;
+    return dt => {
+      if (me.st || f.aloft || f.perched) {
+        // (thrown, carried or showing the apples: afterwards it starts anew from where it is)
+        if (doing) rest(null, rnd(1.5, 3));
+        return;
+      }
+      if (me.called > 0) {
+        me.called -= dt;
+        rest(null, 1);
+        f.face = girl.x < f.x ? -1 : 1;
+        return;
+      }
+      t += dt;
+      if (doing !== 'go') {
+        f.walking = false;
+        wait -= dt;
+        if (doing === 'wash' && t > 0.4 && Math.random() < dt * 5)
+          S.confetti(f.x + f.face * f.W * 0.22, f.y + f.H * 0.22, f.z + 0.03, DROPS, 1, S.circleGeo, 0.5);
+        // (halfway a stop it looks the other way)
+        if (doing === 'look' && t > stop[0] * 0.6 && t - dt <= stop[0] * 0.6) f.face = -f.face;
+        if (wait > 0) return;
+        // (the hen's few steps: on to where she was going)
+        if (doing === 'peck' && Math.hypot(P[at].to[0] - f.x, P[at].to[1] - f.z) > 0.2) doing = 'go';
+        else next();
+        far = 0;
+        return;
+      }
+      const { to, wash } = P[at];
+      if (Math.hypot(to[0] - f.x, to[1] - f.z) < 0.15)
+        return rest(wash ? 'wash' : pecks ? 'peck' : 'look', rnd(...(wash ? [3.5, 5.5] : stop)));
+      if (me.go(to, dt, v, ok)) {
+        stuck = 0;
+        far += v * dt;
+        if (pecks && far > 0.9) rest('peck', 0.75 * (1 + Math.floor(Math.random() * 3)));
+      } else if ((stuck += dt) > 0.6) rest(pecks ? 'peck' : 'look', rnd(...stop));
+    };
+  };
+  const about = [
+    potter(
+      racky,
+      [
+        [-8.4, 12.3],
+        [-9.35, 11.75],
+        [-6.35, 9.5, true],
+        [-2.95, 9.9, true],
+        [-6.7, 12.5]
+      ],
+      { v: 0.75, stop: [2.5, 4.5] }
+    ),
+    potter(
+      henny,
+      [
+        [-5.7, 11.9],
+        [-7.4, 11.55],
+        [-4.2, 12.3],
+        [-6.4, 10.9],
+        [-8.0, 12.9]
+      ],
+      { v: 0.6, stop: [1.5, 3.7], pecks: true }
+    )
+  ];
   /* The hen shows what the brook is for: with a girl near who has not thrown anything in yet, she walks up to the apple crate,
      pecks, and one flies out and into the water. Now and then again, until a girl has done it herself */
   let wait = 3,
@@ -1679,8 +1785,7 @@ export function brookAnimals(S, brook, { raccoon, hen, dog, crates }) {
     figs: out.map(o => o.f),
     step({ dt }) {
       show(Math.min(dt, 0.05));
-      for (const { f, me } of out)
-        if (!me.st && Math.hypot(f.x - girl.x, f.z - girl.z) < 2.6) f.face = girl.x < f.x ? -1 : 1;
+      for (const go of about) go(Math.min(dt, 0.05));
     }
   };
 }
