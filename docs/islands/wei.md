@@ -29,19 +29,21 @@ Bubble = what is in the thought bubble.
    ewe and her lamb are there once they are home. The third cake begins it by itself. In the evening and in the storm the three wait. *Bubble, the baker: a cake with the sun behind it*; by day, *three cakes with bites out of them*, and a tap on the table begins it. Test: `tests/t-wei-cakefeast.mjs`.
 3. **The gorge.** Stepping stones that sing, rock on both sides, out through the waterfall, and there is the mountain, right up.
    On the last stones before the waterfall the film bars slide in bit by bit, with every step she takes, while she still walks by herself. Out in
-   the open it becomes a film, once in a story round: the whole mountain from its foot to the nest, in the sun, no rain yet.
-4. **The storm, and a night in the shed** (`shednight.js`). She climbs the first wall in dry weather, and the rain starts when she is some
-   steps on, about the middle of the first ledge: not at the wall, and not the moment she is up, because the look at the mountain has only just been. The first drops fall, she
-   goes to the ledge's edge with the egg, her sister comes running below, and it gets dark while they stand hugging themselves, shivering. One picture shows the ledge and the
-   grass together; the camera does not go up the mountain again. Then it goes down to the waterfall, where the lamb she brought home comes
-   running out: this time it saves them. *Bubble, the lamb: the shed with its warm light.*
+   the open it becomes a film, once in a story round: the whole mountain from its foot, then slowly up to the nest on top, a moment there, and in one
+   move back to her, in the sun.
+4. **The storm, and a night in the shed** (`shednight.js`). The same film goes on, there on the grass, with no climbing in between: single drops, then more and
+   more, till it pours and is dark. Her sister comes running, and both stand with their arms round themselves, shivering, close enough to see it well. The lamb she
+   brought home comes running to them out of the waterfall: this time it saves them. *Bubble, the lamb: the shed with its warm light.* The film ends looking from the south-east, with the waterfall she goes
+   back through before her. It opens for the lamb and her sister as it does for her, and the lamb leaps from stone to stone.
+   Everybody crosses in leaps, over the pillars too: from the middle of one stone to the middle of the next, landing on each. The egg and the
+   unicorn come one stone behind her, and whoever stops stands on a stone of their own.
    She walks back herself, her sister and the lamb ahead; the lamb waits for her and never fetches her. It is no errand: nothing has to be found or
    brought. After that first time she may climb to the top in the rain, while
    the two wait below. The nest does not glow then: with the egg there she shivers and thinks of the shed, and the egg stays with her. At the shed's doors they go
    well inside, out of the rain, and lie down: each on her side, half sunk in the hay, her head on the cow in the middle, her feet to the outside (`slaapL`, `slaapR` in
    `kids.js`); the lamb against the one, the piglets at the other's feet, the egg between them. It rains on until the picture is dark. It stays dark
    a moment, and then it is morning: the sun comes up out of the sea, between the shed and the mountain, and the girls and the lamb walk out. A large
-   rainbow draws itself over the sea to behind the mountain, and they turn round to look at it. Then they hug the lamb, because it
+   rainbow draws itself over the sea to behind the mountain, and they turn round to look at it: six strips of cut paper, each with a pattern of its own, out of one paper cloud into another. Then they hug the lamb, because it
    came for them in the rain: in turns, as after the hatching. It leaps up into her arms and lays its cheek against hers (frames 6 and 7 in `drawLam`), while her sister waits
    with her hands together. They stand on the level grass: on the slope to the mud the ground hides their legs. The other animals come out after the hug. *Bubble,
    both girls: the mountain's top with the nest.* The rainbow stays some three minutes; it is only to look at. From then on the nest glows again and takes the egg.
@@ -50,9 +52,11 @@ Bubble = what is in the thought bubble.
 6. **The hatching.** The egg hops into the nest. The sun hangs on its thread: three taps and it is in bed. With each tap a few soft bits
    of light drift from the sun into the egg, which glows a little warmer: subtle, never a flash. In the dark the egg
    knocks, cracks, an eye looks out, a horn comes through, and there she is. The girls hug her in turns.
+   Both look at the egg from the start, whichever way they walked last. Down the slide afterwards they go one by one: she who is
+   played, the unicorn, and then her sister, who waits a little way off until it is her turn.
 7. **Mama in the stars.** Over the castle's tower stands a unicorn of stars; the tip of her horn is missing. The castle and
    its mountains stand out of a sea of cloud, everything else there is covered. She sends a light to the
-   lighthouse, and its lamp begins to turn. *No bubble: the light already says where to go.*
+   lighthouse, and its lamp room begins to glow. *No bubble: the light already says where to go.*
 8. **Down the water slide**, all three, and south from the farm to [the beach](strand.md).
 
 ## Just to play
@@ -76,7 +80,7 @@ Bubble = what is in the thought bubble.
   after her, half a beat later. The bars run into the picture on a slant, because a card can only turn in its own plane. Poses: `rek...` in `kids.js`.
   Test, picture by picture: `tests/t-wei-bars.mjs`.
 - **The bales to jump over** (`strawjump.js`) at the front of the play lawn: bales of straw, and behind them a heap of the farm's loose hay, the same as the cow's.
-  One tap is one go, over in a few seconds: she runs and jumps, her sister right behind her, and both trot back. Then the pile has changed by itself, so it shows
+  One tap is one go, four seconds for a hop and seven for the stair, at a calm pace (she runs a little faster than she walks, and a leap lasts as long as a real one): she runs and jumps, her sister right behind her, and both trot back. Then the pile has changed by itself, so it shows
   what comes next: one bale, a hop; two, a leapfrog; three, too high: she lands on her tummy on top, legs kicking, and her sister gives a push, so that the pile topples into the hay with
   her; a stair of bales, and off its top with a somersault, head first into the hay, only their feet sticking out. Then one bale again. A tap during a go: once more after it. A tap
   anywhere else, or the stick: she goes there. The bales not in the pile stand beside it. Never tapping for speed, never waiting for a turn. The heap comes back
@@ -131,7 +135,7 @@ Older layouts and inventories: [history/wei.md](../history/wei.md).
 | Landing and corn (west) | A maize field, with a patch of grass where the village's bridge lands | The grass: a man in a yellow waistcoat who holds up one stalk standing apart from the field (`cornprop.js`), on the north side, off the way in. In the corn: the hen's nest, the rabbit's hollows, the round clearing with a coin; east of it, among the stalks beside the way through, the birdwatcher, thin, a cob on his hat | The rest of the grass: arriving, and seeing the corn |
 | Farm | A family farm in four corners round one crossing; the farmer keeps the field, the baker is the cook | **Field** (north-west): one ploughed piece over a small hill, never a rectangle, six rows of holes that bend with the slope, all hers to water, a few vegetables standing all over it; the enormous turnip at its front, the scarecrow just north of it in the middle; at the east end of the rows the well and the catapult, aimed at the pasture, and before them the pan on its stove. **Yard** (north): farmhouse and barn at the back (the sprinkler in the barn); on the farmhouse, where the cakes are baked, a bread board with a cake on it in the gable, a rolling pin over the door, checked curtains and a pie and loaves cooling on the sills (`housedress.js`), trodden ground, the baker at the long table, the gardener asleep in his barrow under the big tree, the peacock; the hens at their own house in the north-east corner, outside the pasture, clear of the long table and not behind the shed, the nest at its near corner where it is seen. **Pasture** (north-east): one round fence for cows, sheep and pigs, its one gate on the lane, the shed closing the north side, its wide doors onto the grass; a table with the bottle, the cow's loose hay in the north-west corner, a big mud. **South-west, the animals' corner:** the donkey at its bale on a worn patch by the hedge, its foal before it, east of them the rabbits' hill, so they stand well away from the way to the beach, and the flute player on the open lawn south of it. **South-east, the play lawn,** one mown field: the trampoline and the tumble bar at the back (the bar on a worn patch, nobody playing behind it; high bounces end in a somersault, rolled up in a ball, and the picture rises with them), the two football boys before them, seven steps apart: closer together it is no game, and in front of them the bales to jump over with the loose hay behind them, their lane along the shore: the farm's own straw, put out for the children, the bales to spare beside the pile. The way to the beach bends east between the two, so the bale never rolls onto it. Why it lies so: [wei-farm-layout-plan.md](wei-farm-layout-plan.md) | The yard, room round the long table; open grass round every group, nothing near the shore |
 | Jetty and beach bridge | The jetty lies in the bay between the corn and the farm, four steps south of the lane; the bridge to the beach leaves the middle of the south shore | | The way to both |
-| The gorge and its stream (between farm and mountain, `wei-east-plan.md`) | A stream that has cut its way through the rock, kept by nobody | The stream: a spring on the ridge, the brook, the waterfall over the arch, the pool, fourteen stones, the bend round the rock's foot, the fall into the sea in a small cove. Boulders where the water rolled them, golden grass on the outer bank | The bank by the first stone: to step across |
+| The gorge and its stream (between farm and mountain, `wei-east-plan.md`) | A stream that has cut its way through the rock, kept by nobody | The stream: a spring on the ridge, the brook, the waterfall over the arch, the pool, fourteen stones, the bend round the rock's foot, the fall into the sea in a small cove. Boulders where the water rolled them, golden grass on the outer bank. On the walls cushions on stone shelves, vines from the shelves and rims, ferns on wet stones: each stands clear of the rock, so it shows whole, and leaves the stepping stones free | The bank by the first stone: to step across |
 | Under the mountain (east, `wei-east-plan.md`) | A mountain meadow by a tarn, kept by nobody: the giant sleeps here | The tarn at the mountain's foot: the water slide's end, the otter. Three ledges on the second tier's face, for the goat to climb. On the west half a family of four monkeys: one on a shelf low on the first face, mother and little one on the first ledge, one on a vine over the chasm; behind the mother, long hanging flowers over the mouth of the bell's cave. Halfway up, on the second ledge's west end, the painter at her easel under a small umbrella tree, for the view over the sea; the ledge is drawn out west to the ridge to give her room (`tests/t-wei-painter.mjs`). The rocks' own planting: `wei-east-plan.md`, "What grows on the rocks". The giant on the south grass, with poppies at his head and dandelion clocks. | The middle, to stand and look up; the foot of the first climbing wall |
 
 ## The giant's bell

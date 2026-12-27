@@ -2,7 +2,7 @@
 // people"; "with the sea lion ... let us kick a ball towards him and he kicks it back to us"):
 //   the spade        a tap: she picks it up, and holds it low by the shaft. A tap on the sand and
 //                    she digs a whole hole there in one go (three scoops, the sand flung onto a heap), now and then with
-//                    something in it. Under the ring of scallops a paper treasure chest
+//                    something in it. Between the two palms a paper treasure chest
 //                    comes up, once: in it the snorkel (the story: with it she dives for the boat's oars under the pier),
 //                    and coins. A tap on her puts the spade down
 //   the seal's ball  a beach ball on the pier's head. Kicked towards the seal on its rock, it flies to him: he catches it on
@@ -13,7 +13,7 @@
 //   the sunbather    asleep with her book over her face: three taps heap sand on her, the fourth tickles her toes
 import { bubbleOver } from './bubble.js';
 import { starPast } from './loststar.js';
-import { THREE, paper, slab, blob, circlePts, whiteEdge, edgeMat } from './kit.js';
+import { paper } from './kit.js';
 import { C, S, P, E, piece, ink } from './cut.js';
 import { KID, SKINS, lookOf, GRAAF, kidPoints } from './kids.js';
 import { ANIMALS2 } from './animals2.js';
@@ -197,7 +197,7 @@ const sparkle = (x, y, r) =>
     [x - r * 0.28, y - r * 0.28]
   ]);
 
-/** the treasure chest under the scallops, a paper card (Oscar, 2026-12-01: "the treasure with the snorkle should be paper
+/** the treasure chest between the palms, a paper card (Oscar, 2026-12-01: "the treasure with the snorkle should be paper
  *  style"): a round-lidded wooden chest with two mustard bands and a lock plate.
  *  Frames: 0 shut, 1 the lid lifting (a glow of gold in the slit), 2 open (the lid back, gold coins heaped inside) */
 export const CHEST = {
@@ -336,7 +336,7 @@ export const CHEST = {
   }
 };
 
-/** the spade, the holes, and the treasure under the shells. `sandOk(x, z)`: open sand where a hole may be (the set's measure);
+/** the spade, the holes, and the treasure at `cross`. `sandOk(x, z)`: open sand where a hole may be (the set's measure);
  *  `y`: the sand's height. (Oscar, 2026-11-30: "the whole interaction with the shovel is weird ... shovelling should have a
  *  better mechanic"; and on putting it down: "by clicking on the shovel itself? so clicking on ground it digs then"; then
  *  2026-12-01: "holding the shovel is weird as fuck ... its just randomly floating next to her ... when i had to dig three
@@ -353,7 +353,7 @@ export const CHEST = {
  *                  The stick and the arrows walk without digging. A finished hole now and then has something in it: a
  *                  crab that scuttles off, a lost sock, a coin. After a good minute the wind levels hole and
  *                  heap again
- *    the shells    a tap on it without the spade: she thinks of it. With it she digs there, a little film:
+ *    the spot      a tap on it without the spade: she thinks of it. With it she digs there, a little film:
  *                  on the second scoop the chest's lid shows, on the third it pops up out of the sand. She sticks the
  *                  spade in the sand, the lid lifts, opens: gold, and the snorkel flies to her
  *    putting down  a tap on her (or on the spade in her hands): she sticks it upright in the sand where she stands. Off the
@@ -405,62 +405,12 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     primedFor = null,
     box = null;
   const holes = [],
-    present = gift(S, 'duikbril-schat', SNORKEL),
+    present = gift(S, 'duikbril-schat', SNORKEL, true),
     [ox, oz] = S.at([0, 0]);
-  // The treasure's mark: a wind-scoured patch in a closed ring of scallops. They lie there before she digs and while she digs,
-  // each on the sand as it is there; what a hole, a heap or the chest covers is gone (ringStep).
+  // (nothing marks the treasure on the sand: it lies between the two palms, and those are on the chart)
   const site = S.at(cross),
-    shells = new THREE.Group();
-  shells.visible = false;
-  shells.userData.live = true;
-  shells.position.set(cross[0], y + 0.009, cross[1]);
-  S.root.add(shells);
-  const patch = slab(blob(0, 0, 0.6, 0.54, 742), 0, 0.009, paper('#dfbd85'), whiteEdge);
-  shells.add(patch);
-  // a fan with a scalloped rim, its hinge to the middle of the ring
-  const fan = (w, d) => [
-    [-0.035, d * 0.5],
-    ...Array.from({ length: 21 }, (_, i) => {
-      const a = -1.15 + (i / 20) * 2.3,
-        r = 1 - 0.09 * Math.abs(Math.sin((i / 20) * Math.PI * 5 + Math.PI / 2));
-      return [Math.sin(a) * w * r, d * 0.5 - Math.cos(a * 0.8) * d * r];
-    }),
-    [0.035, d * 0.5]
-  ];
-  const RING = 14,
-    COLS = [
-      ['#f2ae93', '#f8cdb9'],
-      ['#fff2d6', '#f3d9a8'],
-      ['#e58f86', '#f4b9a8']
-    ],
-    scallops = Array.from({ length: RING }, (_, i) => {
-      const a = (i / RING) * Math.PI * 2 + Math.sin(i * 2.3) * 0.05,
-        r = 1 + Math.sin(i * 1.7) * 0.03,
-        big = 1 + Math.sin(i * 4.1) * 0.12,
-        g = new THREE.Group(),
-        [under1, over1] = COLS[i % 3];
-      g.add(slab(fan(0.16 * big, 0.27 * big), 0.025, 0.025, paper(under1), whiteEdge));
-      g.add(slab(fan(0.1 * big, 0.18 * big), 0.037, 0.012, paper(over1), edgeMat));
-      g.position.set(Math.sin(a) * 0.88 * r, 0, -Math.cos(a) * 0.86 * r);
-      // (leaning up out of the sand towards whoever looks: flat on the ground only their rims showed)
-      g.rotation.set(0.6, -a, 0, 'XYZ');
-      shells.add(g);
-      return g;
-    });
-  /** the ring lies there from the lost star until the chest is up and she has gone: never away before her eyes */
-  const ringStep = () => {
-    if (!treasure) shells.visible = there();
-    else if (shells.visible && !box && Math.hypot(girl.x - site[0], girl.z - site[1]) > 10) shells.visible = false;
-    if (!shells.visible) return;
-    for (const g of scallops) {
-      const lx = cross[0] + g.position.x,
-        lz = cross[1] + g.position.z,
-        up = lies(lx + ox, lz + oz);
-      g.position.y = up + 0.055;
-      g.visible =
-        Math.abs(up) < 0.06 && !(chest.g.visible && treasure && Math.hypot(chest.x - ox - lx, chest.z - oz - lz) < 0.3);
-    }
-  };
+    // (a tap anywhere between them is the right spot)
+    NEAR = 1.15;
   const down = spot => {
     putting = { x: spade.x, y: spade.y, z: spade.z, a: lean, t: 0 };
     held = false;
@@ -596,11 +546,11 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     return null;
   };
   /** which side of the hole she stands on, and where behind her the heap comes: where there is room, the sand is flat, and
-   *  best the side she comes from */
-  const layOut = (hx, hz) => {
+   *  best the side she comes from. `only`: that side and no other */
+  const layOut = (hx, hz, only) => {
     const from = girl.x < hx ? 1 : -1;
     let best = null;
-    for (const dir of [from, -from])
+    for (const dir of only ? [only] : [from, -from])
       for (const dz of [0, -0.3, 0.3, -0.55]) {
         const sx = hx - dir * REACH,
           sz = hz + 0.03,
@@ -622,9 +572,9 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   const there = () => S.quest.stage !== 'baby' || starPast(S.gear, 'seen');
   const under = o => {
     const [cx, cz] = site;
-    return !treasure && there() && Math.hypot(o.x - cx, o.z - cz) < 1.0;
+    return !treasure && there() && Math.hypot(o.x - cx, o.z - cz) < NEAR;
   };
-  // the film at the shells: the camera comes in on the hole while she digs and the chest comes up
+  // the film at the treasure: the camera comes in on the hole while she digs and the chest comes up
   const film = {
     cinema: true,
     look: [0, 0],
@@ -634,11 +584,15 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   };
   // a tap on the sand: walk there and dig a hole (the stage asks every set first: S.groundTap)
   const startDig = (wx, wz) => {
-    let o = holes.find(q => q.age < LASTS && Math.hypot(q.x - wx, q.z - wz) < 0.45);
+    // (the channel's dam: hole and heap have their own places there)
+    const own = special?.(wx, wz);
+    let o = own || holes.find(q => q.age < LASTS && Math.hypot(q.x - wx, q.z - wz) < 0.45);
     const [cx, cz] = site;
-    if (!o && !treasure && there() && Math.hypot(wx - cx, wz - cz) < 1.0) [wx, wz] = [cx, cz];
+    // (at the treasure always from the west: on the other side the guitarist sits where the heap would come)
+    const here = !o && !treasure && there() && Math.hypot(wx - cx, wz - cz) < NEAR;
+    if (here) [wx, wz] = [cx, cz];
     else if (!o) [wx, wz] = nearest(wx, wz) || [wx, wz];
-    const p = o || layOut(wx, wz);
+    const p = o || layOut(wx, wz, here ? 1 : 0);
     S.walkThen(
       p.sx,
       p.sz,
@@ -646,6 +600,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
         if (!held || dig) return;
         if (!o) o = hole(p);
         o.age = 0;
+        if (own) own.begin?.();
         // (exactly there: the blade must come down in the hole)
         dig = {
           o,
@@ -667,7 +622,21 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       0.12
     );
   };
-  S.groundTap((wx, wz, fromHer = 99) => {
+  /** she wants a spade there and has none: she goes and thinks of it, and it glints */
+  const wish = (x, z, face) =>
+    S.walkThen(
+      x,
+      z,
+      () => {
+        girl.face = face;
+        think.show(3, girl);
+        sfx.rustle();
+        S.confetti(at[0], y + spade.H * 0.85, at[1] + 0.05, ['#fff3c4', '#f2c65c', '#fbf5ea'], 14, S.starGeo, 1.6);
+      },
+      0.2
+    );
+  let special = null;
+  const groundTap = (wx, wz, fromHer = 99) => {
     if (S.playing()) return false;
     if (dig) {
       if (!held) return false;
@@ -676,7 +645,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
         another();
         return true;
       }
-      if (sandOk(wx - ox, wz - oz)) queued = [wx, wz];
+      if (special?.(wx, wz) || sandOk(wx - ox, wz - oz)) queued = [wx, wz];
       else return true;
       sand.crumbs(wx - ox, lies(wx, wz), wz - oz, 5, 1);
       sfx.scoop();
@@ -686,28 +655,24 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       lz = wz - oz;
     const [cx, cz] = site;
     if (!held) {
-      // the shells without the spade: she goes there and thinks of it. Fetching it is her own doing
-      if (treasure || !shells.visible || Math.hypot(wx - cx, wz - cz) > 0.9) return false;
-      S.walkThen(
-        cx + 0.95,
-        cz + 0.25,
-        () => {
-          girl.face = -1;
-          think.show(3, girl);
-          sfx.rustle();
-          S.confetti(at[0], y + spade.H * 0.85, at[1] + 0.05, ['#fff3c4', '#f2c65c', '#fbf5ea'], 14, S.starGeo, 1.6);
-        },
-        0.2
-      );
+      // the treasure's spot without the spade: she goes there and thinks of it. Fetching it is her own doing
+      const own = special?.(wx, wz);
+      if (own) {
+        wish(own.sx, own.sz, own.dir);
+        return true;
+      }
+      if (treasure || !there() || Math.hypot(wx - cx, wz - cz) > NEAR) return false;
+      wish(cx + 0.95, cz + 0.25, -1);
       return true;
     }
-    if (!sandOk(lx, lz)) return false;
+    if (!special?.(wx, wz) && !sandOk(lx, lz)) return false;
     // (a tap on her puts the spade down: the ground is asked before what is near the finger, so leave her the taps on her)
     if (fromHer < 34) return false;
     startDig(wx, wz);
     return true;
-  });
-  // one scoop's moment in the hole: the hole deeper (and under the shells the chest closer)
+  };
+  S.groundTap(groundTap);
+  // one scoop's moment in the hole: the hole deeper (and at the treasure the chest closer)
   const deeper = o => {
     o.deep = Math.min(3, o.deep + 1);
     o.age = 0;
@@ -878,7 +843,6 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     else if (n === LOOSE || n === OUT) {
       // it breaks loose, and out it comes, the hole with it
       if (n === LOOSE) {
-        if (d.cross) patch.visible = false;
         deeper(o);
         sfx.rustle(0.7);
       }
@@ -925,7 +889,8 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       S.coins.had('schat', true);
       box = { t: 0, x: chest.x, z: chest.z, dir: o.dir, to: beside(o) };
       sfx.hello();
-    } else if (d.scoop >= SCOOPS) finds(o);
+    } else if (o.done) o.done(d.scoop >= SCOOPS);
+    else if (d.scoop >= SCOOPS) finds(o);
     if (queued) {
       const q = queued;
       queued = null;
@@ -965,6 +930,9 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     uni.walking = true;
   };
   return {
+    tap: groundTap,
+    /** fn(wx, wz) gives a hole of its own there: { x, z, dir, sx, sz, px, pz (the world's measure), begin(), done(whole) }, or null */
+    special: fn => (special = fn),
     state: () => ({
       held,
       digs,
@@ -993,10 +961,10 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       if (held) think.hide();
       // (the snorkel is hers already: no clue needed)
       if (S.gear.snorkel) treasure = true;
-      ringStep();
       if (dig && girl.walking && S.playing() !== film) {
         // (she was sent off somewhere else: what is on the spade falls where she stood)
         if (dig.taken) sand.pour(dig.o.px - ox, dig.o.pz - oz, dig.taken);
+        dig.o.done?.(false);
         dig = queued = null;
         girl.poseName = null;
       }

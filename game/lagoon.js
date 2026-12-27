@@ -22,7 +22,7 @@ import { THREE, rng, paper, slab, inPoly, edgeDist, whiteEdge, circlePts } from 
 import { CARDS4 } from './cards4.js';
 import { divingBoard } from './divingboard.js';
 import { beachBalls } from './lagoonballs.js';
-import { sealPlay } from './sealplay.js';
+import { sealPlay, rockEdge } from './sealplay.js';
 import { slopeShore } from './shore.js';
 import { supBoard } from './supboard.js';
 
@@ -97,6 +97,14 @@ function bayOutline(sand, x0, out = 0) {
   } // (grown: its west end a little further out too)
   return dense(p);
 }
+
+// the seals' rock out in the east, and round it how near the duck's middle may come, and a ball's
+const ROCK = [11.0, 15.6],
+  duckRock = rockEdge(ROCK, 0.75, 0.4),
+  ballRock = rockEdge(ROCK, 0.3),
+  rock = rockEdge(ROCK),
+  /** how far (x, z) of the set is from the rock's edge, below 0 on it */
+  offRock = (x, z) => (inPoly(rock, x, z) ? -1 : 1) * edgeDist(rock, x, z);
 
 /** the bay: `y` is its floor (the water's height: she swims there), `sand` the beach's outline, `x0` its west end (by the big dune's foot) */
 export function lagoon(S, { y, sand, x0 }) {
@@ -191,6 +199,9 @@ export function lagoon(S, { y, sand, x0 }) {
   // open water: anybody swims here (paper.js: S.water). Past the slope it gets deeper step by step, but soon: she walks in,
   // no jump (Oscar, 2026-12-04), and a step or two out she is in it to her middle (over two metres she seemed to stand on
   // the water, Oscar 2026-12-24)
+  // (no water where the seals' rock stands: too low over it to be in her way by itself, and she swam into its rim. As wide as
+  // it is drawn all round, and half her card more to the sides)
+  S.floor(null, rockEdge(ROCK, 0.42, 0.2));
   S.water(y, pts, true, 0, { d: 0.9, land: [sand, slope] });
   const inside = (x, z, m = 0.45) => inPoly(pts, x, z) && edgeDist(pts, x, z) > m; // (the set's measure)
   const near = (f, d) => Math.hypot(girl.x - f.x, girl.z - f.z) < d,
@@ -531,8 +542,7 @@ export function lagoon(S, { y, sand, x0 }) {
   };
 
   /* ---------------- the big rubber duck: she climbs on and paddles it about ---------------- */
-  const HOOP = [6.0, 16.2],
-    ROCK = [11.0, 15.6]; // (the seals')
+  const HOOP = [6.0, 16.2];
   /** how far (x, z) of the set is from the dry sand, 0 on it */
   const dryBy = (x, z) => (inPoly(sand, x, z) ? 0 : edgeDist(sand, x, z));
   const duck = floater('badeend', CARDS4.badeend, 184),
@@ -604,7 +614,7 @@ export function lagoon(S, { y, sand, x0 }) {
           r0 = room(duck.x, duck.z),
           fits = (x, z) => {
             // (the board may have come up against it: away from it is always open)
-            if ((!float.clear(x, z, 0.55) && float.clear(duck.x, duck.z, 0.55)) || !seals.clear(x, z, 0.55))
+            if ((!float.clear(x, z, 0.55) && float.clear(duck.x, duck.z, 0.55)) || inPoly(duckRock, ...local(x, z)))
               return false;
             const r = room(x, z);
             return r > 0.5 || r > r0 + 1e-4;
@@ -697,7 +707,7 @@ export function lagoon(S, { y, sand, x0 }) {
             dryBy(x, z) - 1.55,
             plank.away(x, z),
             Math.hypot(x - HOOP[0], z - HOOP[1]) - 0.95,
-            (Math.hypot((x - ROCK[0]) / 1.65, (z - ROCK[1]) / 1.1) - 1) * 1.1
+            offRock(x, z) - 0.05
           )
         : -edgeDist(pts, x, z),
     shore: (x, z) => dryBy(x, z) - 1.55,
@@ -733,7 +743,7 @@ export function lagoon(S, { y, sand, x0 }) {
       [16.4, 15.5]
     ],
     hoop: HOOP,
-    room: (x, z) => (inPoly(pts, x, z) && seals.clear(x + ox, z + oz) ? edgeDist(pts, x, z) : -1),
+    room: (x, z) => (inPoly(pts, x, z) && !inPoly(ballRock, x, z) ? edgeDist(pts, x, z) : -1),
     shoves: () =>
       [girl, S.uni, duck, ...swimmers.map(q => q.f), ...seals.figures, ...float.shoves()].filter(
         f => f.g.visible && !f.lift
@@ -747,6 +757,23 @@ export function lagoon(S, { y, sand, x0 }) {
   return {
     pts,
     toy,
+    slope,
+    top: TOP,
+    shallow: SHALLOW,
+    /** the little sailing boat's room (the set's measure): how far a spot is from the bay's edge, the sand and what stands in the water */
+    sailRoom: (x, z) =>
+      inPoly(pts, x, z)
+        ? Math.min(
+            edgeDist(pts, x, z) - 0.5,
+            dryBy(x, z) - 1.9,
+            plank.away(x, z) - 0.4,
+            Math.hypot(x - HOOP[0], z - HOOP[1]) - 1.2,
+            offRock(x, z) - 0.7,
+            float.clear(x + ox, z + oz, 0.5) ? 9 : -0.3
+          )
+        : -1,
+    /** and who else is on the water: it sails round them */
+    afloat: () => [duck, girl, S.uni, ...swimmers.map(q => q.f), ...seals.figures].filter(f => f.g.visible),
     handsUp,
     /** somebody of this island who may walk into the water (the crab): there, they sit in it up to their middle */
     wade: f => {

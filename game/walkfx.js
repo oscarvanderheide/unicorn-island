@@ -891,20 +891,32 @@ export function prints(S, o) {
       S.world(im);
       return im;
     };
-  const feet = make(flat(sole)),
-    hooves = make(flat(hoof));
+  // (a ball's: where it was pressed flat, and a ring round it where the sand was pushed up)
+  const round = () => {
+    const disc = (r, hole) => {
+        const s = new THREE.Shape();
+        s.absarc(0, 0, r, 0, Math.PI * 2);
+        if (hole) s.holes.push(new THREE.Path().absarc(0, 0, hole, 0, Math.PI * 2, true));
+        return s;
+      },
+      g = new THREE.ShapeGeometry([disc(0.115), disc(0.165, 0.138)], 20);
+    g.rotateX(-Math.PI / 2);
+    return g;
+  };
+  const kinds = [make(flat(sole)), make(flat(hoof))];
+  if (o.ball) kinds.push(make(round()));
   const col = new THREE.Color(o.col),
     ground = new THREE.Color(o.ground),
     c = new THREE.Color(),
     o3 = new THREE.Object3D();
-  const lists = [[], []],
+  const lists = kinds.map(() => []),
     last = new Map();
   // (how many muddy steps each still has in its feet)
   const mud = new Map();
   let made = 0;
-  const put = (list, x, y, z, a, side, dry = 0) => {
+  const put = (list, x, y, z, a, side, dry = 0, size = 0) => {
     if (list.length >= MAX) list.shift();
-    list.push({ x, y, z, a, side, dry, age: 0, color: o.tint?.() ?? col });
+    list.push({ x, y, z, a, side, dry, size, age: 0, color: o.tint?.() ?? col });
     made++;
   };
   let dirty = false;
@@ -912,7 +924,17 @@ export function prints(S, o) {
     // (a set may say where a print is no longer: dug up, or under a heap of sand)
     gone: null,
     list: () => lists.flat().map(p => ({ x: p.x, z: p.z, dry: p.dry })),
-    state: () => ({ feet: lists[0].length, hooves: lists[1].length, made }),
+    state: () => ({ feet: lists[0].length, hooves: lists[1].length, balls: lists[2]?.length, made }),
+    /** a ball comes down here (the world's measure), `hard` 0 .. 1: the harder, the wider its print */
+    ball(x, z, hard = 0.5) {
+      const h = S.heightAt(x, z);
+      if (!lists[2] || h === null || !o.on(x - ox, z - oz)) return;
+      // (on the very same spot again: one print, a fresh one)
+      const at = lists[2].findIndex(p => Math.hypot(p.x - x, p.z - z) < 0.09);
+      const size = Math.max(0.7 + 0.5 * hard, at < 0 ? 0 : lists[2].splice(at, 1)[0].size);
+      put(lists[2], x, h + (o.lift ?? 0.004) + (made % 4) * 0.0005, z, 0, 0, 0, size);
+      dirty = true;
+    },
     step({ dt }) {
       dt = Math.min(dt, 0.05);
       const zus = S.zus?.();
@@ -975,7 +997,7 @@ export function prints(S, o) {
         }
       if (!dirty) return;
       dirty = false;
-      [feet, hooves].forEach((im, k) => {
+      kinds.forEach((im, k) => {
         const list = lists[k];
         im.count = list.length;
         list.forEach((p, i) => {
@@ -986,7 +1008,7 @@ export function prints(S, o) {
           o3.position.set(p.x, p.y, p.z);
           o3.rotation.set(0, p.a, 0);
           // (mud goes by wearing away as well: not all the ground it lies on has one colour)
-          o3.scale.setScalar((deep ? 1.7 : 1.35) * (o.muddy ? Math.max(0.01, 1.75 - worn * 0.6) * (1 - old) : 1));
+          o3.scale.setScalar(p.size || (deep ? 1.7 : 1.35) * (o.muddy ? Math.max(0.01, 1.75 - worn * 0.6) * (1 - old) : 1));
           o3.updateMatrix();
           im.setMatrixAt(i, o3.matrix);
           c.copy(p.color).lerp(ground, fade);

@@ -32,6 +32,10 @@ export function slopeShore(S, { sand, south, x0, x1, dry, top }) {
     c = new THREE.Color(),
     pale = new THREE.Color(DRY),
     damp = new THREE.Color(DAMP);
+  const tint = (into, x, z, d) => {
+    const t = Math.max(0, Math.min(1, (d - 0.25 + 0.12 * Math.sin(x * 1.7)) / 0.95));
+    return into.copy(pale).lerp(damp, t * t * (3 - 2 * t));
+  };
   for (let i = 0; i < NX; i++)
     for (let k = 0; k < NZ; k++) {
       const x = X0 + i * STEP,
@@ -41,8 +45,7 @@ export function slopeShore(S, { sand, south, x0, x1, dry, top }) {
       H[i * NZ + k] = fall(d);
       pos.push(x, H[i * NZ + k] + (under ? -0.05 : 0.006), z);
       uv.push(x, -z);
-      const t = Math.max(0, Math.min(1, (d - 0.25 + 0.12 * Math.sin(x * 1.7)) / 0.95));
-      c.copy(pale).lerp(damp, t * t * (3 - 2 * t));
+      tint(c, x, z, d);
       col.push(c.r, c.g, c.b);
     }
   for (let i = 0; i < NX - 1; i++)
@@ -90,6 +93,10 @@ export function slopeShore(S, { sand, south, x0, x1, dry, top }) {
     lower.push([x, z]);
   }
   const pts = [...upper, ...lower.reverse()];
-  S.floor(dry, pts).fn = (x, z) => at(x - ox, z - oz);
+  // (its own height, what is dug out of it, and its colour: sandfield.js lays a piece of its own sheet over it where the channel runs)
+  pts.at = (x, z) => at(x, z) + 0.006;
+  pts.dug = () => 0;
+  pts.tone = (x, z, c) => tint(c, x, z, out(x, z));
+  S.floor(dry, pts).fn = (x, z) => at(x - ox, z - oz) + pts.dug(x - ox, z - oz);
   return pts;
 }

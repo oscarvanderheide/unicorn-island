@@ -10,9 +10,9 @@ Every area has to feel unique: the same flowers, mills and grass tufts everywher
 
 | Island | Trees | On the ground | Small things | Light at night |
 |---|---|---|---|---|
-| Village | round trees of one colour, a few pines, fruit trees in the orchard | grass tufts, garden flowers in beds | pinwheels, benches, the fountain, the brook and its crates | lanterns |
+| Village | round trees of one colour, a few pines, fruit trees in the orchard | grass tufts, patches of high fresh grass with buttercups, garden flowers in beds | pinwheels, benches, the fountain, the brook and its crates | lanterns |
 | The fortune teller's islet | small blue pines | a cooler green lawn, darker moss | moon stones, paper stars on threads, mist on the water | the hut's windows, the stars on the eaves |
-| Forest | pines everywhere; two birches, the old beech, the oak | ferns, toadstools, fallen leaves, bluebells, mossy stones | the signpost, the picnic, the cabin | her own lantern, fireflies, glowing toadstools, the witch's windows |
+| Forest | pines everywhere; two birches, the old beech, the oak | ferns, long dark grass at the rims, toadstools, fallen leaves, bluebells, mossy stones | the signpost, the picnic, the cabin | her own lantern, fireflies, glowing toadstools, the witch's windows |
 | Meadow | umbrella trees | tall corn, poppies, dandelion clocks, golden grass; on the mountain bellflowers, gentians, alpine roses | bales, pens, the tumble bar | see the set |
 | Beach | palms | sand, shells, starfish, marram on the dune | parasols, towels, boards, the ship | the lighthouse |
 | Candy island | candy-floss trees | (being rebuilt) | (being rebuilt) | (being rebuilt) |
@@ -32,6 +32,8 @@ Where the idea comes from: the remake of Link's Awakening (a toy diorama with so
 3. **Tall things stand at the back and the sides**: golden grass, trees. Trees stand in groves of two or three of one colour, with tufts at their feet, and never where they would hide her on a path.
 4. **Every patch and grove is placed by hand** in the set file; only the places inside a patch are left to chance.
 5. Small loose things of one kind stand together too (the dandelion clocks have two corners of their own).
+6. **Every flower she can pick bends aside as she walks through, on every island.** `cardfield.js` does it by itself for each kind that can be picked; `sway` is
+   for other plants that should too (ferns, reeds, corn).
 
 ## Paper or folded card
 
@@ -49,8 +51,11 @@ Kept round on purpose: the ground and water, light (beams, glows, halos, firefli
 | The bun, the apple she takes, the stall's basket, the paper aeroplane, the kite | cards | she holds or throws them |
 | The apples lying on the stall's counter | folded (little balls) | they are part of the stall; the one she takes becomes a card |
 | The balloon and its basket, the seesaw, the stall, the lighthouse, the pier, palms, parasols | folded | she climbs in, sits on, walks round or under them |
+| The push mower | folded, with flat paper hands on its bar | she pushes it and turns every way: a flat one flips at each turn. What she only holds stays a card |
 | The sandcastle, its bucket and spade | folded | she builds it; it is a place, not a thing she carries |
+| The balls in the fair's ball pit | flat rounds of one plain colour that face the camera | smooth balls looked like plastic; they still move as real balls |
 | The kite's string | two thin strips of card | a drawn line was a hair wide and drowned in the soft focus |
+| The old beech in the forest | two cards, the wood and the crown before it | she only counts in front of it; her sister in its crown is a card between leaves and grass, and nobody climbs it where it shows |
 | The brambles and their roses | folded, spiky cut card | a hedge is in her way: it is part of the world |
 | Coconuts, shells, pebbles | folded | they lie there; if she may pick one up one day, that one becomes a card |
 | The lighthouse's beams, wool flying off a sheep, dandelion seeds | loose flat paper and light | air |

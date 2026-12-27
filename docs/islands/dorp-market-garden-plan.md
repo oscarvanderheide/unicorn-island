@@ -22,7 +22,7 @@ full: she empties it into the cart and cuts a new petal shape for the flower tab
 be seen). A flower in the girl's hands: she wraps it, up to three in one paper.
 
 **Goes:** well, can, seed bed, picket fence, back clumps, sandy yard, the fence-corner pinwheel. The fountain's "fill the
-can" goes with them. **Stays:** shed (now hers: the brown letter, the sprinkler), hammock (to the quiet east end, its two
+can" goes with them. **Stays:** shed (now hers: the brown letter, the push mower), hammock (to the quiet east end, its two
 big trees with it), fruit trees (moved to the wheel), the loose apples and the dog.
 
 **Not again:** giant flowers with a sleeping bee and water channels are the castle's (`warmebron.js`, `waterworks.js`).

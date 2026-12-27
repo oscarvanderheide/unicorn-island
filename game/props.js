@@ -69,7 +69,7 @@ export function bouquet(S) {
      the air before her hands, held halfway up, so a long stem dragged at her feet. Now it is glued onto her own card as
      what she wears is (gifts.js), so it goes along with every step, bob and turn. Her hand closes round the lower part of
      the stem: over the stem lies a round bit of her own drawing, just her hand, in whatever skin she has */
-  const LEAN = { side: 0.5, front: 0.7 }, // (leaning off from her face)
+  const LEAN = { side: 0.5, front: 0.7, back: -0.45 }, // (leaning off from her face; from behind, outwards)
     PALM = 7.5; // (her hand, in the units of her drawing)
   const fist = new THREE.Mesh(new THREE.CircleGeometry(1, 20), girl.mesh.material);
   fist.visible = false;
@@ -94,9 +94,11 @@ export function bouquet(S) {
      the world, h: how tall it stood, flip: -1 as it was mirrored, tilt } */
   const LIFT = 0.3;
   const inFist = (b, from, dt = 0) => {
-    // (from behind, her back hides it)
-    b.visible = fist.visible = grasp.visible = girl.view !== 'back';
-    if (!b.visible) return;
+    // (from behind it is behind her card, in a hand held out beside her: her own drawing covers the stem)
+    const back = girl.view === 'back',
+      Z = back ? -0.012 : 0.012;
+    b.visible = grasp.visible = true;
+    fist.visible = !back;
     // (the pose she is drawn in: a new one shows at the next stop-motion tick)
     const { view, frame, w, h, W, H } = girl,
       pose = girl.poseOf(frame),
@@ -106,7 +108,7 @@ export function bouquet(S) {
       a = LEAN[view] || 0,
       up = gripOf(b.userData.w, b.userData.h);
     b.rotation.set(0, 0, -a);
-    b.position.set(x - Math.sin(a) * up, y - Math.cos(a) * up, 0.012);
+    b.position.set(x - Math.sin(a) * up, y - Math.cos(a) * up, Z);
     if (from) {
       const waits = !from.t && girl.reach,
         s0 = from.h ? from.h / b.userData.h : 1 / 1.15;
@@ -130,7 +132,7 @@ export function bouquet(S) {
       b.position.set(
         gx + (x - gx) * e + Math.sin(r) * up * s,
         gy + (y - gy) * e - Math.cos(r) * up * s,
-        from.p.z + (0.012 - from.p.z) * e
+        from.p.z + (Z - from.p.z) * e
       );
       if (u === 1) from.done = true;
     }
@@ -322,9 +324,7 @@ export function bouquet(S) {
       way = Math.sign(girl.mesh.scale.x || 1);
     toss(
       hand.o,
-      girl.view === 'back'
-        ? null
-        : { at: at.toArray(), tilt: hand.g.rotation.z * way, flip: way * Math.sign(hand.g.scale.x || 1) }
+      { at: at.toArray(), tilt: hand.g.rotation.z * way, flip: way * Math.sign(hand.g.scale.x || 1) }
     );
     drop(hand.g);
     fist.visible = grasp.visible = false;
@@ -384,6 +384,9 @@ export function bouquet(S) {
     }),
     step({ dt }) {
       for (const it of loose) fly(it, dt);
+      // (there is a bunch per island and her figure is one: only the one whose flower she holds says so)
+      if (hand && !S.playing()) girl.bosHand = me;
+      else if (girl.bosHand === me) girl.bosHand = null;
       if (hand) {
         hand.g.visible = !S.playing();
         fist.visible = grasp.visible = false;
@@ -1618,7 +1621,7 @@ export function shop(S, x, z, y = 0, yaw = 0) {
   add(W + 0.2, 0.1, D + 0.2, '#e8d5b0', 0, 0.05, 0); // the floor
   add(W, H, 0.1, '#f8dde4', 0, H / 2, -D / 2); // the back wall
   for (const s of [-1, 1]) add(0.12, H, D - 0.04, '#f4c6d4', (s * W) / 2, H / 2, 0); // the side walls (a hair short of the front's face: flush with it, the corners flickered)
-  add(W + 0.4, 0.12, D + 0.3, '#c79a66', 0, H + 0.06, -0.05); // the roof
+  add(W + 0.4, 0.12, D + 0.3, '#b9a5e0', 0, H + 0.06, -0.05); // the eaves (the roof on them, plump as a bonnet: housedress.js dressShop)
   // the front: a pink wall with the shop window (left) and the door (right) cut out of it
   const winHole = [
       [-1.55, 0.6],
@@ -1684,8 +1687,8 @@ export function shop(S, x, z, y = 0, yaw = 0) {
   // (each held up by its stand: the stick reaches up behind the drawing's middle, and well behind it, so nothing floats
   // and nothing fights it for the same depth. Oscar, 2026-12-21)
   pic('onesie', 0.78).position.set(-1.15, 1.08, D / 2 - 0.24);
-  pic('vleugels', 0.6).position.set(-0.5, 1.12, D / 2 - 0.28);
-  for (const px of [-1.15, -0.5]) add(0.04, 0.8, 0.04, '#a97a4e', px, 0.7, D / 2 - 0.38);
+  pic('vleugels', 0.6).position.set(-0.62, 1.12, D / 2 - 0.28);
+  for (const px of [-1.15, -0.62]) add(0.04, 0.8, 0.04, '#a97a4e', px, 0.7, D / 2 - 0.38);
   // the door: mint, with a round window and a golden knob; it swings in
   const dGroup = new THREE.Group();
   dGroup.position.set(DX - 0.32, 0, D / 2 - 0.02);
@@ -1766,6 +1769,7 @@ export function shop(S, x, z, y = 0, yaw = 0) {
   };
   S.tap(g, enter, 'winkel');
   return {
+    g,
     state: () => ({ coins: S.coins.have(), door: want, visits }),
     places: { front: S.at(loc(DX, D / 2 + 0.95)) },
     step({ dt }) {

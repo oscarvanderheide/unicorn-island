@@ -9,7 +9,7 @@
 //   ride, station       fair-ride.js, fair-station.js      the rails, the last parcel, up to the star and into the sea
 //   (by boat to the castle: fair-cliff.js, which belongs to the sea and is called by voyage.js)
 // How far the story is, what is open and what is white: fair.js. A piece draws a wall; the stop in it is here (`bars`).
-import { THREE, paper, slab, blob, edgeMat, whiteEdge, grassMap, grassBump, facet } from './kit.js';
+import { THREE, WATER_Y, paper, slab, blob, edgeMat, whiteEdge, grassMap, grassBump, facet } from './kit.js';
 import { shore } from './props.js';
 import { pitOutline } from './fair-bath.js';
 import { hallSteps } from './fair-townhall.js';
@@ -18,6 +18,7 @@ import { theFair, STEPS, SPOTS, LINES } from './fair.js';
 import { jungle } from './fair-jungle.js';
 import { lion } from './fair-lion.js';
 import { doors } from './fair-doors.js';
+import { disguise } from './fair-disguise.js';
 import { theatre } from './fair-theatre.js';
 import { square } from './fair-square.js';
 import { fairy } from './fair-fairy.js';
@@ -32,6 +33,8 @@ import { planting } from './fair-planting.js';
 import { boardwalk } from './fair-boardwalk.js';
 import { ways } from './fair-ways.js';
 import { shoreline } from './fair-shore.js';
+import { ashore, FALL } from './fair-ashore.js';
+import { lawn } from './fair-lawn.js';
 
 const NEAR = -0.5,
   SIDE = 1.8,
@@ -48,7 +51,7 @@ export default {
   name: 'regenboog',
   build(S) {
     const { root, girl } = S,
-      { SAND, bridge: BR } = regenboogLand(),
+      { SAND, BEACH, bridge: BR } = regenboogLand(),
       BMZ = (BR.z0 + BR.z1) / 2,
       J0 = BR.x0,
       JE = BR.x1 + 0.9;
@@ -68,14 +71,15 @@ export default {
         m.position.set(x, -0.5, z);
         root.add(m);
       }
-    S.sea({ land: [SAND], x0: -78, x1: 50, z0: -38, z1: 54, deep: [230, 180, 0, 0], fine: 1.8 });
+    S.sea({ land: [SAND, BEACH], x0: -78, x1: 50, z0: -38, z1: 66, deep: [230, 180, 0, 0], fine: 1.8 });
     S.floorBox(0.02, J0, BR.z0, JE, BR.z1);
     const planks = boardwalk(S, fair, SAND);
     // (before the ground: the first floor that holds a spot counts)
     hallSteps(S);
     S.floor(0, SAND, 0.22);
     ways(S, fair);
-    shoreline(S, fair, SAND);
+    const green = lawn(S, fair, SAND);
+    shoreline(S, fair, SAND, BEACH);
 
     /* ---------------- the ground of each place ---------------- */
     const ground = (pts, h, col) => root.add(slab(pts, h, h, paper(col), whiteEdge));
@@ -97,12 +101,15 @@ export default {
       rises = 0,
       riseT = 6.5;
     const [mx, mz] = S.at([-3, 14]);
+    let cut = false;
     const riseNow = () => {
       risen = true;
       rising = -1;
       S.sink(false);
       S.raise(0);
-      S.seaLand(true);
+      // (coming up in the film it is being cut already: `rise`)
+      if (!cut) S.seaLand(true);
+      cut = false;
       S.gear.island = true;
     };
     S.shared.island = {
@@ -118,15 +125,19 @@ export default {
         riseT = fast ? 2.2 : 6.5;
         rises++;
         S.sink('rising');
+        // (the sea round it is cut meanwhile, a little every frame: all at once the film stood still for a second)
+        cut = true;
+        S.seaLand(true, 'soon');
         S.sfx.whoosh();
         return true;
       }
     };
-    /* where the blast sets her down (starchase.js, boat.js): she alone, in the clearing. Her unicorn and the boat fly on, out
+    /* where the blast throws her down (starchase.js, boat.js): she alone, into the sea before the shore (fair-ashore.js). Her unicorn and the boat fly on, out
        of the picture. (The name is from the rainbow that stood here) */
-    const [lx, lz] = S.at(SPOTS.landing);
+    const [lx, lz] = S.at(FALL);
     S.shared.rainbow = {
-      top: [lx, 0, lz],
+      top: [lx, WATER_Y, lz],
+      wet: true,
       foot: S.at([-52, 4]),
       boatTo: S.at([46, 2]),
       land() {
@@ -134,7 +145,10 @@ export default {
         girl.x = lx;
         girl.z = lz;
         fair.go('jungle');
+        // (opened again halfway through the film she stands on the sand)
+        S.saveAt(...S.at(SPOTS.ashore));
         S.shared.boat?.hide(true);
+        fair.parts.ashore.film();
       }
     };
 
@@ -168,10 +182,12 @@ export default {
     const wrap = wrapping(S, fair);
     const pieces = {
       planks,
+      ashore: ashore(S, fair, BEACH),
       jungle: jungle(S, fair),
       theatre: theatre(S, fair),
       lion: lion(S, fair),
       doors: doors(S, fair),
+      disguise: disguise(S, fair),
       square: square(S, fair),
       fairy: fairy(S, fair),
       workshop: workshop(S, fair),
@@ -181,6 +197,7 @@ export default {
       swings: swings(S, fair, SPOTS.swings),
       planting: planting(S, fair),
       along: along(S, fair),
+      green,
       wrap
     };
     const all = Object.values(pieces),
@@ -205,6 +222,7 @@ export default {
       uni: [SPOTS.landing[0] - 1, SPOTS.landing[1] + 0.4],
       standNow: () => fair.stand(),
       mood: () => fair.mood(),
+      suit: () => fair.parts.disguise?.suit(),
       mayStand: (x, z) => fair.mayStand(x, z),
       pets: all.flatMap(p => p.pets || []),
       shadow: { follow: 20 },
@@ -249,7 +267,9 @@ export default {
         // (from the splash until they have been to the witch, her sister goes along in the boat; from the idea until they land the
         // film at the cliff keeps her in it)
         S.shared.boat?.crew(
-          fair.past('done') && !S.gear.wings && (!S.gear.sawMama || (!S.gear.wingTry && !S.shared.boat.taken?.()))
+          // (and on the first trip, to the star: she lands alone, and misses both of them. Without this line she stays at home)
+          (!risen && rising < 0 && S.quest.stage === 'baby' && S.gear.star === 'seen' && !!S.gear.oars) ||
+            (fair.past('done') && !S.gear.wings && (!S.gear.sawMama || (!S.gear.wingTry && !S.shared.boat.taken?.())))
         );
         if (!risen && rising < 0) return;
         fair.step(e);
@@ -292,43 +312,6 @@ export default {
           dof: 0.5,
           range: 3,
           play: false
-        },
-        {
-          name: 'deuren',
-          zone: [-8, 27.5, 2, 31],
-          ax: SPOTS.doors[0],
-          az: 29.4,
-          fx: 0.3,
-          fz: 0.2,
-          lag: 0.7,
-          span: 9,
-          tall: 9,
-          rise: 0.08,
-          riseTall: 0.14,
-          ly: 2.4,
-          fy: 1,
-          side: SIDE,
-          dof: 0.5,
-          range: 3
-        },
-        {
-          name: 'jungle',
-          zone: [-32, 27.5, 26, 45],
-          ax: -2,
-          az: 34.6,
-          fx: 0.75,
-          fz: 0.5,
-          lag: 0.7,
-          span: 10,
-          tall: 7.5,
-          rise: 0.32,
-          riseTall: 0.4,
-          ly: 0.3,
-          fy: 1,
-          near: NEAR,
-          side: SIDE,
-          dof: 0.6,
-          range: 3
         },
         // the two alleys behind the street's gates, seen from the garden and from the workshop: from straight before them the front
         // houses would stand between
@@ -462,7 +445,7 @@ export default {
           ...GARDEN,
           name: 'ballenbak',
           zone: [-37, 19, -25.4, 26.4],
-          ax: -31.4,
+          ax: -31,
           az: 22.6,
           span: 11,
           rise: 0.46,
@@ -495,6 +478,20 @@ export default {
           ly: 0.7,
           fx: 0.55,
           fz: 0.6,
+          side: SIDE
+        },
+        // where the path to the swing ride begins: far enough back that the whole ride is in the picture
+        {
+          ...GARDEN,
+          name: 'zweefpad',
+          zone: [-37.2, 13.6, -24.6, 19],
+          ax: -31,
+          az: 15.6,
+          span: 14.5,
+          rise: 0.25,
+          ly: 1.9,
+          fx: 0.5,
+          fz: 0.85,
           side: SIDE
         },
         // the wide way

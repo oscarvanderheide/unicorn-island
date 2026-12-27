@@ -9,6 +9,7 @@
 //                floats, and two colours that meet mix as paint does. The duck squeaks, the ball bounces on the water
 //   the water    a tap splashes, a finger drawn through it pulls everything along. What she holds goes in with a tap on it
 //   the stream   takes it all along under the footbridge, down the little fall and out to sea; a finger takes things out again
+//   the sandbank off its mouth (cove.js) catches what the stream brings: there it lies until she takes it and throws it in again
 //   animals      see `swimmer`: a finger lifts one up and drops it in. Under it goes, up it comes, it paddles to its own bank,
 //                climbs out, shakes itself dry, and walks back to where it was
 import { THREE, inPoly } from './kit.js';
@@ -17,7 +18,7 @@ import { holdOf, flowersIn } from './cardfield.js';
 import { THINGS } from './things.js';
 import { AFLOAT } from './brookcards.js';
 import { ANIMALS } from './animals.js';
-import { ANIMALS2 } from './animals2.js';
+import { RACCOON } from './raccooncard.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   ease = k => k * k * (3 - 2 * k),
@@ -240,7 +241,7 @@ function dyes(root, way, to, speedAt) {
 }
 
 /** o: { path: the stream's course [[x, y, z], ...] out to sea, wide(x, z), green: how far along the water is coloured, y: the
- *  ground, pool: [x0, x1], crates: [{ x, z, w, has: [kinds] }], fruit (loosefruit.js), bunch (props.js), boat, under: the decks } */
+ *  ground, pool: [x0, x1], crates: [{ x, z, w, has: [kinds] }], wash: { spots: [[x, z], ...] on the sandbank, y: its height, first: the kinds that lie there from the start }, fruit (loosefruit.js), bunch (props.js), boat, under: the decks } */
 export function brookPlay(S, o) {
   const { sfx, girl } = S,
     { y, fruit, bunch } = o,
@@ -480,7 +481,7 @@ export function brookPlay(S, o) {
     }
     const ok = S.free(x + ox, z + oz, y),
       [tx, tz] = ok ? [x, z] : t.was;
-    fly(t, [tx, y + 0.01, tz], ok ? 0.25 : 0.5, ok ? 0 : 0.5, () => {
+    fly(t, [tx, (S.heightAt(tx + ox, tz + oz) ?? y) + 0.01, tz], ok ? 0.25 : 0.5, ok ? 0 : 0.5, () => {
       if (t.K.melts && ok) t.slot = null;
       if (!ok && t.slot && Math.hypot(t.slot.x - tx, t.slot.z - tz) < 0.2) return goHome(t);
       if (!ok && inWater(tx, tz)) return intoWater(t, ...inWater(tx, tz), 0.4);
@@ -488,6 +489,39 @@ export function brookPlay(S, o) {
       t.tilt = 0;
       t.K.squeaks ? sfx.squeak() : sfx.thud(0.4);
     });
+  };
+  /** the last wave lays it on the sandbank, on the spot that has been empty longest. All full: the one that lies there longest floats off */
+  const ashore = [];
+  const layDown = (t, spot) => {
+    Object.assign(t, { st: 'lie', spot, tilt: (t.K.lays || 0.12) * 1.6, x: spot[0], y: o.wash.y - 0.03, z: spot[1] });
+    t.g.scale.y = t.sq = 1;
+    t.g.visible = true;
+    place(t);
+  };
+  const washUp = t => {
+    const here = q => q.st === 'lie' && q.spot && Math.hypot(q.x - q.spot[0], q.z - q.spot[1]) < 0.05,
+      taken = ashore.filter(here);
+    ashore.splice(0, ashore.length, ...taken);
+    let spot = o.wash.spots.find(q => !taken.some(a => a.spot === q));
+    if (!spot) {
+      const old = ashore.shift();
+      spot = old.spot;
+      old.spot = null;
+      fly(old, [spot[0] + 1.6, -0.9, spot[1] + 2.2], 1, 0.25, () => {
+        old.st = 'gone';
+        old.g.visible = false;
+      });
+    }
+    COUNT.ashore = (COUNT.ashore || 0) + 1;
+    ashore.push(t);
+    t.spot = spot;
+    sfx.splash(0.3);
+    S.confetti(t.x + ox, t.y + 0.1, t.z + oz, DROPS, 7, S.circleGeo, 1.4);
+    fly(t, [spot[0], o.wash.y - 0.03, spot[1]], 0.6, 0.3, () => {
+      layDown(t, spot);
+      t.K.squeaks ? sfx.squeak() : t.K.airy ? sfx.boing() : sfx.thud(0.3);
+    });
+    t.spin = 0;
   };
   /** a spot in the pool for her to throw at, from where she stands */
   const aim = () => {
@@ -779,7 +813,8 @@ export function brookPlay(S, o) {
   {
     const pos = [],
       ix = [],
-      to = way.L - 3;
+      // (with a sandbank at its mouth she stands beside its very end)
+      to = way.L - (o.wash ? 0.4 : 3);
     for (let i = 0; i <= 90; i++) {
       for (const s of [-1, 1]) {
         const p = way.at((i / 90) * to, s);
@@ -947,32 +982,41 @@ export function brookPlay(S, o) {
     });
   }
 
+  // (two things lie on the sandbank already: that is what it is for)
+  (o.wash?.first || []).forEach((kind, i) => {
+    const t = make(kind, AFLOAT[kind], 'beek|' + kind);
+    layDown(t, o.wash.spots[i]);
+    ashore.push(t);
+  });
+
   /* ---------------- animals ---------------- */
   const swimmers = [];
   let call = 0.9; // (seconds until the water calls again)
   /** An animal that can be thrown in. f: its figure. q: { frames: [standing, a step, a step], wet: the drawing it shakes
-   *  itself in, heavy: 0 .. 1.5, deep: how much of it is under, sound(what: 'up' | 'in' | 'out' | 'dry'), may(): can it be
+   *  itself in, wrings: the two drawings it wrings itself out in instead of shaking, heavy: 0 .. 1.5, deep: how much of it is under, sound(what: 'up' | 'in' | 'out' | 'dry'), may(): can it be
    *  lifted now, lift(): called as it is, done(): back on its feet and dry, home: [x, z] where it walks to then (world), or null }.
    *  From the finger on until it is home `f.aloft` is set: whatever else moves it keeps off */
   function swimmer(f, q) {
     const act = f.act,
       me = { f, q, st: null, t: 0, side: 1, trips: 0 };
     f.act = tick => {
-      if (!me.st) return act && act(tick);
+      if (!me.st) return me.pose ? f.setFrame(me.pose(tick)) : act && act(tick);
       const [a, b, c] = q.frames,
         kick = Math.floor(tick / 1) % 2 ? b : c;
       f.setFrame(
         me.st === 'finger' || me.st === 'fly' || me.st === 'swim'
           ? kick
-          : me.st === 'climb' || me.st === 'drip' || me.st === 'shake'
-            ? q.wet
-            : me.st === 'after'
-              ? (q.dry ?? a)
-              : (me.st === 'walk' || me.st === 'show') && f.walking
-                ? Math.floor(tick / 2) % 2
-                  ? b
-                  : c
-                : a
+          : me.st === 'shake' && q.wrings
+            ? q.wrings[Math.floor(me.t / 0.36) % 2]
+            : me.st === 'climb' || me.st === 'drip' || me.st === 'shake'
+              ? q.wet
+              : me.st === 'after'
+                ? (q.dry ?? a)
+                : (me.st === 'walk' || me.st === 'show') && f.walking
+                  ? Math.floor(tick / 2) % 2
+                    ? b
+                    : c
+                  : a
       );
     };
     const free = () => {
@@ -1028,8 +1072,11 @@ export function brookPlay(S, o) {
         }
       },
       tap() {
-        if (q.throws && !me.st) me.thrown();
-        else if (!me.st && f.onTap) f.onTap();
+        if (q.throws && !me.st) {
+          // (it waits for her where it is)
+          me.called = 4;
+          me.thrown();
+        } else if (!me.st && f.onTap) f.onTap();
       }
     });
     S.drag(f.g, carry(h));
@@ -1072,7 +1119,39 @@ export function brookPlay(S, o) {
         },
         0.75
       );
+    // is (x, z) behind her or her unicorn, for who looks from the south
+    const behind = (x, z) =>
+      [girl, S.uni].some(w => w?.g?.visible && w.z > z - 0.2 && w.z < z + 3 && Math.abs(w.x - x) < 0.6 + f.W * 0.5);
+    /** a clear spot on its bank to climb out on, here or a bit further along: { d, at }, or null. inSight: not behind her */
+    const landing = inSight => {
+      const half = way.at(me.d).half;
+      for (let k = 0; k < 18; k++) {
+        const d = me.d + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35,
+          b = way.at(d, me.side * (1 + 0.55 / half)),
+          at = [b.x + ox, y, b.z + oz];
+        if (S.free(at[0], at[2], y) && !(inSight && behind(at[0], at[2]))) return { d, at };
+      }
+      return null;
+    };
     const shake = (n, v) => S.confetti(f.x, (f.y || 0) + f.H * 0.55, f.z, DROPS, n, S.circleGeo, v);
+    /** one step on its way to `to` (world), v a second, round what stands between. ok(x, z): may it go on there now */
+    me.go = (to, dt, v, ok) => {
+      me.look = (me.look || 0) - dt;
+      if (me.look <= 0 || !me.way) {
+        me.way = S.wayFor(f, ...to) || [];
+        me.look = 0.75;
+      }
+      while (me.way.length && Math.hypot(me.way[0][0] - f.x, me.way[0][1] - f.z) < 0.15) me.way.shift();
+      const [nx, nz] = me.way.length > 1 ? me.way[0] : to,
+        dx = nx - f.x,
+        dz = nz - f.z,
+        l = Math.hypot(dx, dz) || 1,
+        s = Math.min(l, v * dt);
+      if (ok && !ok(f.x + (dx / l) * s, f.z + (dz / l) * s)) return (f.walking = false);
+      f.walking = S.move(f, (dx / l) * s, (dz / l) * s);
+      if (Math.abs(dx) > 0.1) f.face = Math.sign(dx);
+      return f.walking;
+    };
     me.step = dt => {
       if (!me.st || me.st === 'show') return;
       me.t += dt;
@@ -1119,6 +1198,7 @@ export function brookPlay(S, o) {
             me.st = 'swim';
             me.t = 0;
             me.trips++;
+            me.goal = null;
             COUNT.animals++;
             splash(me.d, me.v, 0.8 + q.heavy * 0.5);
             shake(Math.round(8 + 16 * q.heavy), 2 + q.heavy);
@@ -1142,8 +1222,11 @@ export function brookPlay(S, o) {
         }
         if (t > 1.1) {
           me.v += ((me.side * 0.62) / water.half) * dt;
-          me.d += speedAt(me.d) * 0.35 * dt;
-          f.face = water.ux >= 0 ? 1 : -1;
+          // (on its way over it swims to where she can see it dry itself, not behind her or her unicorn)
+          me.goal ??= (landing(true) || { d: me.d }).d;
+          const off = me.goal - me.d;
+          me.d += Math.sign(off) * Math.min(Math.abs(off), 1.1 * dt);
+          f.face = (Math.abs(off) > 0.1 ? Math.sign(off) : 1) * (water.ux >= 0 ? 1 : -1);
           if (Math.floor(t * 2.2) !== Math.floor((t - dt) * 2.2)) ring(me.d, me.v, 0.4);
         } else me.d += speedAt(me.d) * 0.6 * dt;
         const p = way.at(me.d, me.v);
@@ -1153,13 +1236,7 @@ export function brookPlay(S, o) {
         me.h = p.y - f.H * me.sunk + Math.sin(t * 7) * 0.02;
         f.tilt = Math.sin(t * 6) * 0.07;
         if (me.v * me.side > 1 - (0.1 + f.W * 0.12) / p.half) {
-          // a clear spot on the bank to climb out on, here or a bit further along
-          let at = null;
-          for (let k = 0; k < 14 && !at; k++) {
-            const e = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35,
-              b = way.at(me.d + e, me.side * (1 + 0.55 / p.half));
-            if (S.free(b.x + ox, b.z + oz, y)) at = [b.x + ox, y, b.z + oz];
-          }
+          const at = landing(true)?.at || landing(false)?.at;
           if (at) {
             me.st = 'climb';
             me.t = 0;
@@ -1192,6 +1269,19 @@ export function brookPlay(S, o) {
           me.st = 'shake';
           me.t = 0;
         }
+      } else if (me.st === 'shake' && q.wrings) {
+        // (each twist and the water runs out of its tail, before it)
+        if (t < 1.75) {
+          const k = (t / 0.36) % 1;
+          if (Math.floor(t / 0.36) !== Math.floor((t - dt) / 0.36)) sfx.splash(0.16);
+          if (k < 0.7 && Math.random() < dt * 34)
+            S.confetti(f.x + f.face * f.W * 0.2, f.y + f.H * 0.3, f.z + 0.03, DROPS, 1, S.circleGeo, 0.45);
+        } else {
+          shake(12, 2.2);
+          q.sound('dry');
+          me.st = 'after';
+          me.t = 0;
+        }
       } else if (me.st === 'shake') {
         const k = Math.sin(Math.min(1, t / 1.0) * Math.PI);
         f.tilt = Math.sin(t * 46) * 0.13 * k;
@@ -1212,19 +1302,7 @@ export function brookPlay(S, o) {
         f.finger = false;
         const to = q.home;
         if (!to || Math.hypot(to[0] - f.x, to[1] - f.z) < 0.15 || t > 25) return free();
-        me.look = (me.look || 0) - dt;
-        if (me.look <= 0 || !me.way) {
-          me.way = S.wayFor(f, ...to) || [];
-          me.look = 0.75;
-        }
-        while (me.way.length && Math.hypot(me.way[0][0] - f.x, me.way[0][1] - f.z) < 0.15) me.way.shift();
-        const [nx, nz] = me.way.length > 1 ? me.way[0] : to,
-          dx = nx - f.x,
-          dz = nz - f.z,
-          l = Math.hypot(dx, dz) || 1,
-          s = Math.min(l, 1.1 * dt);
-        f.walking = S.move(f, (dx / l) * s, (dz / l) * s);
-        if (Math.abs(dx) > 0.1) f.face = Math.sign(dx);
+        me.go(to, dt, 1.1);
         return;
       }
       f.floatY = me.h;
@@ -1408,7 +1486,8 @@ export function brookPlay(S, o) {
             t.left -= dt / 22;
             paint.blot(t.d, t.v, 0.3, K.dye, dt * 1.3 * Math.min(1, t.left * 2));
           }
-          if (t.d >= way.L) {
+          if (t.d >= way.L && o.wash && !t.under) washUp(t);
+          else if (t.d >= way.L) {
             // out at sea it bobs a moment and goes under
             t.out = (t.out || 0) + dt;
             t.y -= Math.max(0, t.out - 1.5) * 0.4;
@@ -1469,8 +1548,8 @@ export function brookPlay(S, o) {
 }
 
 /* ---------------- who can be thrown in ---------------- */
-/** the sheep and the hen of the orchard, and the village's dog */
-export function brookAnimals(S, brook, { sheep, hen, dog, crates }) {
+/** the raccoon and the hen of the orchard, and the village's dog */
+export function brookAnimals(S, brook, { raccoon, hen, dog, crates }) {
   const { sfx, girl } = S,
     out = [];
   const animal = (name, spec, [x, z], q) => {
@@ -1482,14 +1561,15 @@ export function brookAnimals(S, brook, { sheep, hen, dog, crates }) {
     out.push({ f, me });
     return { f, me };
   };
-  // the sheep: soaked it is a thin little thing, and dry again all of its wool springs out at once
-  animal('boomgaardschaap', { ...ANIMALS2.schaap, size: 0.86 }, sheep, f => ({
+  // the raccoon: soaked it is a thin little thing; it sits down, wrings its tail out like a cloth, and the tail springs out enormous
+  const racky = animal('wasbeer', RACCOON.wasbeer, raccoon, f => ({
     frames: [0, 1, 2],
     wet: 4,
+    wrings: [5, 6],
     dry: 3,
-    heavy: 0.9,
-    deep: 0.42,
-    sound: k => (k === 'dry' ? (sfx.wool(), (f.hopV = 3)) : k === 'up' || k === 'out' ? sfx.bleat() : 0),
+    heavy: 0.8,
+    deep: 0.36,
+    sound: k => (k === 'dry' ? (sfx.boing(), (f.hopV = 3)) : k === 'up' || k === 'out' ? sfx.churr() : 0),
     after: t => t > 1.8
   }));
   // the hen: she will have none of it, and says so
@@ -1550,6 +1630,103 @@ export function brookAnimals(S, brook, { sheep, hen, dog, crates }) {
       return t > 1.1;
     }
   });
+  /* Left alone the two potter about round the kitchen and the crates, never further: from one of their spots to another, a stop at
+     each. The raccoon washes its paws where the water is (`wash`), and looks about elsewhere; the hen goes a few steps at a time
+     and pecks in the grass. They keep off the girl, the unicorn and each other, and one that is tapped waits for her */
+  const potter = ({ f, me }, spots, { v, stop, pecks }) => {
+    const P = spots.map(([x, z, wash]) => ({ to: S.at([x, z]), wash }));
+    let at = 0,
+      wait = rnd(0.5, 2.5),
+      far = 0,
+      doing = null,
+      t = 0,
+      stuck = 0;
+    const others = () => [girl, S.uni, ...out.map(o => o.f)].filter(o => o && o !== f && o.g.visible && !o.away),
+      close = (o, x, z) => Math.abs(o.z - z) < 0.5 && Math.abs(o.x - x) < (o.W + f.W) * 0.42,
+      ok = (x, z) =>
+        !others().some(o => close(o, x, z) && Math.hypot(o.x - x, o.z - z) < Math.hypot(o.x - f.x, o.z - f.z)),
+      next = () => {
+        const free = P.map((p, i) => i).filter(i => i !== at && !others().some(o => close(o, ...P[i].to)));
+        if (free.length) at = free[Math.floor(Math.random() * free.length)];
+        me.way = null;
+        doing = 'go';
+        stuck = 0;
+      },
+      rest = (what, secs) => {
+        doing = what;
+        wait = secs;
+        t = 0;
+        f.walking = false;
+      };
+    me.pose = tick =>
+      f.walking
+        ? 1 + (Math.floor(tick / 2) % 2)
+        : doing === 'peck' && t % 0.75 > 0.35
+          ? 4
+          : doing === 'wash' && t > 0.4 && wait > 0.3
+            ? 7 + (Math.floor(tick / 3) % 2)
+            : 0;
+    return dt => {
+      if (me.st || f.aloft || f.perched) {
+        // (thrown, carried or showing the apples: afterwards it starts anew from where it is)
+        if (doing) rest(null, rnd(1.5, 3));
+        return;
+      }
+      if (me.called > 0) {
+        me.called -= dt;
+        rest(null, 1);
+        f.face = girl.x < f.x ? -1 : 1;
+        return;
+      }
+      t += dt;
+      if (doing !== 'go') {
+        f.walking = false;
+        wait -= dt;
+        if (doing === 'wash' && t > 0.4 && Math.random() < dt * 5)
+          S.confetti(f.x + f.face * f.W * 0.22, f.y + f.H * 0.22, f.z + 0.03, DROPS, 1, S.circleGeo, 0.5);
+        // (halfway a stop it looks the other way)
+        if (doing === 'look' && t > stop[0] * 0.6 && t - dt <= stop[0] * 0.6) f.face = -f.face;
+        if (wait > 0) return;
+        // (the hen's few steps: on to where she was going)
+        if (doing === 'peck' && Math.hypot(P[at].to[0] - f.x, P[at].to[1] - f.z) > 0.2) doing = 'go';
+        else next();
+        far = 0;
+        return;
+      }
+      const { to, wash } = P[at];
+      if (Math.hypot(to[0] - f.x, to[1] - f.z) < 0.15)
+        return rest(wash ? 'wash' : pecks ? 'peck' : 'look', rnd(...(wash ? [3.5, 5.5] : stop)));
+      if (me.go(to, dt, v, ok)) {
+        stuck = 0;
+        far += v * dt;
+        if (pecks && far > 0.9) rest('peck', 0.75 * (1 + Math.floor(Math.random() * 3)));
+      } else if ((stuck += dt) > 0.6) rest(pecks ? 'peck' : 'look', rnd(...stop));
+    };
+  };
+  const about = [
+    potter(
+      racky,
+      [
+        [-8.4, 12.3],
+        [-9.35, 11.75],
+        [-6.35, 9.5, true],
+        [-2.95, 9.9, true],
+        [-6.7, 12.5]
+      ],
+      { v: 0.75, stop: [2.5, 4.5] }
+    ),
+    potter(
+      henny,
+      [
+        [-5.7, 11.9],
+        [-7.4, 11.55],
+        [-4.2, 12.3],
+        [-6.4, 10.9],
+        [-8.0, 12.9]
+      ],
+      { v: 0.6, stop: [1.5, 3.7], pecks: true }
+    )
+  ];
   /* The hen shows what the brook is for: with a girl near who has not thrown anything in yet, she walks up to the apple crate,
      pecks, and one flies out and into the water. Now and then again, until a girl has done it herself */
   let wait = 3,
@@ -1605,10 +1782,10 @@ export function brookAnimals(S, brook, { sheep, hen, dog, crates }) {
     me.t = 0;
   };
   return {
+    figs: out.map(o => o.f),
     step({ dt }) {
       show(Math.min(dt, 0.05));
-      for (const { f, me } of out)
-        if (!me.st && Math.hypot(f.x - girl.x, f.z - girl.z) < 2.6) f.face = girl.x < f.x ? -1 : 1;
+      for (const go of about) go(Math.min(dt, 0.05));
     }
   };
 }

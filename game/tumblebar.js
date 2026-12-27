@@ -16,7 +16,9 @@ import { phase, middleOf } from './somersault.js';
 import { come, mine, run, home } from './sister.js';
 
 const TAU = Math.PI * 2,
-  LONG = 1.85, // (a bar, from post to post)
+  // (a bar, from the middle of one post to the next. The most room they take is hanging by the knees with their arms out: 0.78
+  //  the smaller, 0.86 the taller. With a hand's breadth of 0.18 on either side and the posts themselves)
+  LONG = 1.35,
   SLANT = 0.62,
   HIGH = { anna: 1.0, fenna: 1.35 }, // (how high each one's bar is: hanging by her knees her head stays off the grass)
   TRICKS = ['rol', 'zit'],
@@ -403,7 +405,7 @@ export function tumbleBar(S, x, y, z) {
       // (her unicorn flutters to the open grass before the high bar and watches from there, not in the way under a bar)
       const uni = S.uni;
       if (!uni.away && !uni.busy) {
-        if (!watching) S.leap(wx + 1.5, wz + 1.15);
+        if (!watching) S.leap(wx + 1.3, wz + 1.15);
         watching += dt;
         if (watching > 1.4) {
           uni.busy = true;

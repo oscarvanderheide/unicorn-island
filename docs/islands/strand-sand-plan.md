@@ -52,7 +52,7 @@ east side, the dancers and the guitarist at the bar, Ko at his landing.
 
 | Group | Anchor, and what is with it | What happens there |
 | --- | --- | --- |
-| 1. Family camp, at the dune's foot | the red parasol and the bench; new: a striped towel with the **father** dozing on it, one foot bare, a cool box, small shoes | A tap: he wakes, waves, dozes off. After Candy Island the gull has pinched **his three buckets** and a fish from his lunch: the bucket game is beside his towel |
+| 1. Family camp, at the dune's foot | the red parasol and the bench; new: a striped towel with the **father** dozing on it, one foot bare, a cool box, small shoes | A tap: he wakes, waves, dozes off. After Candy Island the gull has pinched **his three buckets** and a fish from his lunch: the bucket game (it stands between the mound and the bar) |
 | 2. Digging place, just above the slope | castle, spade and red cross stay; turtle and crab; new: the **toddler** with a bucket at the water's edge | Digging, building. The castle starts with one small tower standing. The toddler claps when it is finished |
 | 3. Music at the bar, on a plank floor | the bar and the two dancers; the **guitarist** under the palm to its left | One music instead of two: a tap on her or a dancer starts her song and they dance |
 | 4. Swimmers' towels | the green parasol, two towels, flippers and shoes (of the child in the ring and the snorkel boy); the sunbather joins them, away from the diving board's foot | The frisbee, on the open sand beside them |

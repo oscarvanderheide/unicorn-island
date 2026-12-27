@@ -3,6 +3,7 @@
 //               Captain Ko calls, back to him, his map
 //   PART=sail   the oar in the boat: off, through the rings by taps on the water, on east, the film, the landing  HOW=all|round|slow|past
 //   PART=ko     from the boat without an oar to Captain Ko's open map, by real taps (WHO=anna|fenna, TAP=ko|schip: him or his hull)
+import { film } from './film.mjs';
 export default async function (t) {
   const part = process.env.PART || 'star';
   const until = async (fn, secs = 60) => {
@@ -125,18 +126,51 @@ export default async function (t) {
     console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 3)));
   }
 
+  if (part === 'try') {
+    // in the boat without an oar, each girl: where her feet are
+    for (const who of ['anna', 'fenna']) {
+      await point('The beach: the star seen, the boat without an oar');
+      if ((await t.ev('__p.who().girl')) !== who) await t.ev('__p.swap()');
+      await t.sleep(2500);
+      const [x, z] = (await toy('boot')).stands[0];
+      await t.ev(`__p.walkTo(${x}, ${z})`);
+      ok(await until(async () => (await toy('boot')).mode === 'try'), who + ' hops in the boat');
+      for (const a of [3, 9.3, 11.5]) {
+        await until(async () => (await toy('boot')).t >= a || (await toy('boot')).mode !== 'try');
+        await shot(who + '-' + a);
+      }
+      ok(await until(async () => !(await toy('boot')).mode, 40), 'and out again');
+    }
+  }
+
   if (part === 'sail') {
     await point('The beach: the boat, the seven rings and the star');
+    if (process.env.WHO && (await t.ev('__p.who().girl')) !== process.env.WHO) await t.ev('__p.swap()');
     await t.ev(`__p.placeAt(...__p.toy('boot').stands[0])`);
     await t.sleep(1200);
     await t.ev(`__p.tap('boot')`);
+    await t.sleep(900);
+    await shot('board-1');
+    await t.sleep(900);
+    await shot('board-2');
     ok(await until(async () => (await toy('boot')).mode === 'sail'), 'she sails');
+    await t.sleep(600);
+    await shot('board-3');
     ok(await until(async () => (await toy('voyage')).ringsUp.every(u => u === 1)), 'the rings are up');
     // HOW=all through every ring; round: past the third and round the last one; slow: one short tap, and wait till the boat lies still
     const how = process.env.HOW || 'all',
       at = (await toy('voyage')).ringsAt,
       home = (({ x, z }) => [x, z])(await toy('zeester')),
       stops = at.map(([x, z], i) => (how === 'round' && i === 2 ? [x + 5, z] : how === 'round' && i === 6 ? [x, z - 4.5] : [x, z]));
+    if (how === 'blast') {
+      // (short: put down before the last ring; a strip from the end of the film, up and down again)
+      await t.ev(`__p.toyDo('boot', 'goTo', ${at[6][0] + 1.5}, ${at[6][1]})`);
+      ok(await until(async () => (await toy('voyage')).chase.t > +(process.env.FROM || 13.6), 40), 'just before the blast');
+      await shot('blast-first');
+      const reel = await film(t, { every: 0.2, n: +(process.env.N || 40), crop: [0, 0, 750, 313], cols: 5, scale: 0.6 });
+      await reel.save('tmp-shots/tosea-blast.jpg');
+      return;
+    }
     if (how === 'past') {
       // (short: put down well round the last ring, 16 to the north of it: the film must come by itself)
       await t.ev(`__p.toyDo('boot', 'goTo', ${at[6][0] + 2}, ${at[6][1] - 16})`);
@@ -176,7 +210,7 @@ export default async function (t) {
     for (const a of [1.5, 3.4, 4.6, 6.2, 9.5, 12.8, 14.5]) {
       await until(async () => (await toy('voyage')).chase.t >= a || !(await toy('boot')).film);
       await still();
-      console.log(a, JSON.stringify([(await toy('voyage')).chase.t, (await toy('boot')).boat, await t.ev('__p.info().film')]));
+      console.log(a, JSON.stringify([(await toy('boot')).sister, (await toy('voyage')).chase.t, (await toy('boot')).boat, await t.ev('__p.info().film')]));
       await shot(how + '-film-' + a);
     }
     ok(moved < 0.01, 'the star never moved: ' + moved);
@@ -186,5 +220,6 @@ export default async function (t) {
     ok(await until(async () => !(await toy('boot')).mode, 30), 'she has landed ' + JSON.stringify((await t.ev('__p.info()')).girl));
     ok(await until(async () => !(await t.ev('__p.info().playing')), 60), 'and she can walk');
     await shot(how + '-landed');
+    console.log('her sister after landing', JSON.stringify((await toy('boot')).sister));
   }
 }

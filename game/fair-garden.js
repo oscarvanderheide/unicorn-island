@@ -13,6 +13,21 @@ import { hairdos, bubbleGum } from './candy-jokes.js';
 
 const WATER = '#8fd0e0';
 
+/** the big wheel's water */
+export const POND = [
+  [LINES.canal.x - LINES.canal.half, 3.6],
+  [-16.6, 3.2],
+  [-19.4, 3.2],
+  [-21.8, 3.7],
+  [-23.2, 5.0],
+  [-23.5, 7.2],
+  [-22.8, 9.2],
+  [-20.4, 10.2],
+  [-17.6, 9.8],
+  [-16.0, 9.0],
+  [LINES.canal.x - LINES.canal.half, 9.2]
+];
+
 export function garden(S, fair) {
   const { girl, sfx, root } = S,
     { canal: C, bridge: B } = LINES,
@@ -31,19 +46,6 @@ export function garden(S, fair) {
   };
 
   /* ---------------- lawn and water: the canal bends west into the pond, one water ---------------- */
-  const POND = [
-    [C.x - C.half, 3.6],
-    [-16.6, 3.2],
-    [-19.4, 3.2],
-    [-21.8, 3.7],
-    [-23.2, 5.0],
-    [-23.5, 7.2],
-    [-22.8, 9.2],
-    [-20.4, 10.2],
-    [-17.6, 9.8],
-    [-16.0, 9.0],
-    [C.x - C.half, 9.2]
-  ];
   // (a pale bank under it, a step wider)
   const wide = POND.map(([x, z]) => {
     const dx = x + 19,
@@ -119,7 +121,8 @@ export function garden(S, fair) {
       const z0 = e[0] + 0.1,
         z1 = x > p0 - STEP / 2 && x < p1 + STEP / 2 ? end : e[1] - 0.1,
         w = S.wall(x, (z0 + z1) / 2, STEP / 2, (z1 - z0) / 2);
-      w.of = FLAMINGOS;
+      // (and over the water into the wheel's seats: fair-wheel-guests.js)
+      w.of = [...FLAMINGOS, 'gast-olifant', 'gast-nijlpaard', 'gast-giraf'];
     }
   }
 
@@ -222,7 +225,7 @@ export function garden(S, fair) {
     toys: {
       tuinbrug: { state: () => ({ bridge: +(down ?? 0).toFixed(2) }) },
       kopjes: cups.toy,
-      kermisrad: { state: wheel.state, ride: wheel.ride, shove: wheel.shove },
+      kermisrad: { state: wheel.state, ride: wheel.ride, leave: wheel.leave, trick: wheel.trick, shove: wheel.shove },
       kermismeiboom: { state: dance.state },
       kermisflamingos: { state: () => birds.map(b => b.state()) },
       kermisalpacas: { state: () => wool.map(a => a.state()) }

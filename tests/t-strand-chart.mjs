@@ -8,9 +8,10 @@ export default async function (t) {
   const k = await t.ev(`__p.places('strand')`);
   const at = k.captain;
   if (at) await t.ev(`__p.placeAt(${at[0]}, ${at[1]})`);
-  await t.sleep(2500);
+  await t.sleep(4500);
   console.log('tap', await t.ev(`__p.tap('kapitein')`));
-  await t.sleep(2500);
+  for (let i = 0; i < 60 && !(await t.ev(`__p.toy('kapitein').map`)); i++) await t.sleep(200);
+  await t.sleep(4500);
   await t.shot('tmp-shots/chart.png');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 3)));
 }

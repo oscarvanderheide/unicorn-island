@@ -48,11 +48,11 @@ export default async function (t) {
   };
   if (ONLY.includes('animals'))
     for (const [what, p] of Object.entries(spots)) {
-      const q = await beast('boomgaardschaap');
+      const q = await beast('wasbeer');
       await drag(await at(q[2], 0.32, q[3]), await at(...p));
       await t.sleep(300);
       await t.shot(`tmp-shots/throwin2-${what.replace(' ', '')}.png`);
-      await free('boomgaardschaap', what);
+      await free('wasbeer', what);
     }
   if (ONLY.includes('dog')) {
     const q = await beast('boomgaardkip');

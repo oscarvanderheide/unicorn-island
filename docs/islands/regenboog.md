@@ -19,12 +19,18 @@ to go straight back in after the ride for what they have not tried yet.
 
 Bubble = what is in the thought bubble. The step in brackets is what the save keeps (`gear.fair.step`). Every beat in full: [the plan](regenboog-fair-plan.md).
 
-1. **Thrown ashore** (`jungle`). After the seven rings the sea bursts open under the boat. She lands alone in a small jungle. *Bubble, she: her sister and her unicorn.* The parrot
+1. **Thrown ashore** (`jungle`). After the seven rings the sea bursts open under the boat. She falls into the sea, alone; a wave rolls her onto a shore, she sits up and
+   spits out a small fish. *Bubble, she: her sister and her unicorn.* One quiet way leads along the water, past coral and weed that stood on the sea's bottom a minute ago, and round the
+   corner to where the wood opens. The parrot
    giggles like her sister and leads her to a curtain of huge leaves. Behind it stand enormous old
-   fairground doors with a sleeping sun on them, between round bushes. She rings the bell, two eyes look out at her, something goes clonk, and
-   the great doors slide apart: no small door in them. She walks in, the camera goes ahead of her, and doors, bushes and wood sink into the ground behind her.
+   fairground doors with a sleeping sun on them, between round bushes. She hears steps and hides behind a bush: the lion strolls by, rings, two eyes look out,
+   glad to see him, and the great doors slide open for him, and shut again. She rings too: the eyes get a fright, shake no, and the hatch slams. (Behind the doors her surprise is
+   being made: she is the one who may not come in.) The parrot puts petals round his head and roars. *Bubble, she: herself as a lion.* So she dresses up with what grows there, in any order,
+   and wears each piece at once: a big orange flower for a mane, a tassel for a tail, a berry for a nose. She may ring with half of it on: the eyes look at each piece, doubt, and no.
+   With all of it on she roars, they fall for it, and the great doors slide apart: no small door in them. She walks in, the camera goes ahead of her, and doors, bushes and
+   wood sink into the ground behind her. Inside she shakes it all off, and the wind takes it: the street stays white.
 2. **The white fair** (`square`). A street of blank card, quiet, and she may wander as long as she likes. Before the town hall stand two white covers, one with her sister's shape and
-   one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! *Bubble, the fairy: a big parcel in colourful paper.* The workshop's gate
+   one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! She hides both behind folding screens and wants to wrap them as presents, but the girl pulls the last bit of paper off her roll. *Bubble, the fairy: a full roll of wrapping paper.* The workshop's gate
    stands open from then on. Its round pink handle is the only thing with colour in the whole white street. Nobody points at it.
 3. **The paper** (`asked`, `paper`, `small`). She makes it with her own feet: paint, stamps with the pogo stick, glitter, and the snapper cuts it off. The roll is too big for the door; the
    witch's potion makes it small.
@@ -39,7 +45,7 @@ helicopter, "...", then the witch on her broom.* He leads them to her in [the fo
 
 ## Just to play
 
-- **Jungle:** the lion in the sun, the small snake, and after the surprise [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
+- **Jungle:** the lion in the sun, the small snake, the round leaves to bounce on, the liana to swing on, the chameleon with a new coat at every tap, and after the surprise [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
 - **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, and [the town hall](regenboog-townhall.md) with its clock.
 - **Workshop:** it goes on for ever. A fresh sheet, other paper from the rack, and with a small roll in her arms she wraps up whoever she taps.
 - **Garden:** big wheel, [swing ride](regenboog-swings.md), teacups, ball bath with the elephant in its hedge, maypole, the cart on the rails.
@@ -54,8 +60,9 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 
 | Area | The real place, and who keeps it | What is there | Page |
 | --- | --- | --- | --- |
-| Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, one winding path, the lion at its last bend, the leaves; the theatre in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
-| The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, round bushes and trees on both sides. The great doors slide open for good when she has rung (`square`) | [plan](regenboog-fair-plan.md) |
+| The shore, x -31..7, z 40..49 | What was the sea's bottom until the island came up. Nobody's | in the east high rocks that shut it, along the wood coral and weed in three small groups, ripples in the sand, three holes with the sea under them; in the west it goes round the corner into the glade, high rocks in the water behind it (they hide the wall). Open on purpose: nearly all of it, for being alone | [plan](regenboog-fair-plan.md) |
+| Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, the round leaves behind it, one winding path through high grass (`tallgrass.js`, darker and a bit longer than the garden's; none where the ground changes in the east, nor between the leaves and the doors), the swing over it, the lion at its last bend, the leaves; the theatre in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
+| The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, round bushes and trees on both sides, the chameleon and his berries in the leaves on the right, the bush she hides behind on the path's right. The great doors slide open for good when she has rung (`square`) | [plan](regenboog-fair-plan.md) |
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
 | Workshop, x 7.6..22.4, z 8.6..21.7 | A paper barn, the fairy's | paint, stamps, glitter, snapper, paper rack; the open south side is for the camera | [street](regenboog-street.md), "The workshop as a paper barn" |
 | Garden, x -50..-14, z -2..26 | A small theme park by the sea | one wide way from the bridge to the boardwalk, a short path to each ride. Open on purpose: the lawns south and west of the ball bath | [garden](regenboog-garden.md) |
@@ -68,7 +75,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 - **How a thing stands is read every frame** (`fair.past('party')`, `fair.gate('stage')`, `fair.white()`), never remembered by the piece itself. That keeps it whole after a reload or a jump in the story book.
 - **Everything has a blank white twin** (`fair.twin`) until the surprise, also what is added to the garden. Never change a shared `paper()` material. Not white: she, the parrot, the jungle, the fairy, the workshop's two doors and what is behind them.
 - **She is alone from `jungle` to `party`** (`ALONE` in `fair.js`): no sister, no unicorn, no way off the island.
-- **Her face follows the story, also while she walks and stands** (`mood` in `fair.js`): sad from the landing until she is through the doors, confused from her first sight of the white fair,
+- **Her face follows the story, also while she walks and stands** (`mood` in `fair.js`): sad, but only a little (thin brows that hardly slant, a small mouth; more looks heartbroken), from the landing until she is through the doors, confused from her first sight of the white fair,
   glad from the moment she sees the two parcels come. Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a picture at each step.
 - **Camera:** one still picture per place that glides into the next, no zoom for a toy. A place that gets a picture of its own needs it upright too: `tall` and `riseTall`, and `up` for a film's shot
   with a fixed `dist` and `fov`. Upright such a shot is only a quarter as wide.
@@ -80,10 +87,10 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 
 `game/set-regenboog.js` is the ground, the cameras and what is built; `game/fair.js` the steps, places and what all pieces share. Each piece is a `game/fair-<piece>.js`, with what it does at its top:
 
-- jungle and doors: `jungle`, `lion`, `doors`, `theatre`
+- shore, jungle and doors: `ashore`, `jungle`, `lion`, `doors`, `disguise`, `theatre`
 - street and surprise: `street`, `townhall`, `square`, `guests`, `keepers`, `parade`, `fairy`, `dark`
 - workshop: `workshop`, `barn`, `puddles`, `stamps`, `glitter`, `snapper`, `wrap`; the prints themselves in `game/paperworks.js`
-- garden: `garden`, `ways`, `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`
+- garden: `garden`, `ways`, `lawn` (with `game/tallgrass.js`), `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`
 - ride and after: `station`, `ride`, `track`, `along`, `cliff`
 
 **Tests:** `t-fair-story` plays the whole story (`UP=1 FINGER=1` upright with touches), `t-fair-phone` every place at phone size, and most pieces have a `t-fair-<piece>` of their own. In the story

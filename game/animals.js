@@ -105,7 +105,7 @@ function drawHond(g, f) {
   dogHead(g, 130, 64, 0, false, false);
 }
 
-// the hen: plump and cream. 0 stands, 1-2 walk, 3 sits on her nest (lower, fluffed up, eye shut)
+// the hen: plump and cream. 0 stands, 1-2 walk, 3 sits on her nest (lower, fluffed up, eye shut), 4 pecks: beak in the grass, tail up
 function drawKip(g, f) {
   const sw = step(f),
     sit = f === 3,
@@ -123,6 +123,11 @@ function drawKip(g, f) {
   }
   g.save();
   g.translate(sit ? 0 : sw, sit ? 11 : 0);
+  if (f === 4) {
+    g.translate(43, 73);
+    g.rotate(0.85);
+    g.translate(-56, -80);
+  }
   // tail feathers, the comb behind the head
   piece(g, c, E(23, 55, 7, 15, -0.85));
   piece(g, c, E(28, 47, 8, 18, -0.45));
@@ -639,7 +644,9 @@ const RED = { r: '#C9743F', r2: '#A85C30', li: '#E3A56C' },
 function drawEekhoorn(g, f, coat = RED) {
   const { r, r2, li } = coat,
     c = '#F4ECDC',
-    run = f === 1 || f === 2;
+    // (12, 13: running with its cheeks full; 16, 17: half full; 14, 15: digging with something in them)
+    run = f === 1 || f === 2 || f === 12 || f === 13 || f === 16 || f === 17,
+    full = f === 12 || f === 13 ? 3 : f >= 14 ? 1 : 0;
   // (o.turn: its head tipped; o.up: it looks up, a paw's width of wonder; o.full: how full its cheeks are, 0 to 3)
   const head = (x, y, o = {}) => {
     g.save();
@@ -721,9 +728,9 @@ function drawEekhoorn(g, f, coat = RED) {
     head(12, 0, { turn: -0.12 });
     return;
   }
-  if (f === 4 || f === 5) {
+  if (f === 4 || f === 5 || f === 14 || f === 15) {
     // digging: nose down in the grass, bottom up, the front paws going in turn, its tail high over its back
-    const a = f === 4;
+    const a = f % 10 === 4;
     piece(
       g,
       r,
@@ -759,11 +766,11 @@ function drawEekhoorn(g, f, coat = RED) {
     piece(g, r, E(72, 78, 33, 18, 0.32));
     piece(g, r, C(60, 84, 60, 108, 8, 5.4));
     piece(g, r, a ? C(96, 90, 94, 109, 5.6, 4.6) : C(96, 90, 120, 107, 5.6, 4.6));
-    head(4, 32, { turn: 0.62, shut: true });
+    head(4, 32, { turn: 0.62, shut: true, full });
     return;
   }
   if (run) {
-    const a = f === 1;
+    const a = f === 1 || f === 12 || f === 16;
     piece(
       g,
       r,
@@ -833,7 +840,7 @@ function drawEekhoorn(g, f, coat = RED) {
       piece(g, r, C(66, 104, 86, 109, 5.5, 4.5));
       piece(g, r, C(100, 92, 96, 108, 5.5, 4.5));
     }
-    head(14, a ? 18 : 12);
+    head(14, a ? 18 : 12, { full });
     return;
   }
   piece(
@@ -1257,7 +1264,26 @@ function drawZwijn(g, f) {
 
 /** canvas sizes (drawing units), how tall each card stands in the world (Anna is 1.2) and what each frame is */
 // (what a squirrel can do, frame by frame: forest-jokes.js uses 4 and up)
-const EEK = ['sit', 'run', 'run', 'acorn', 'dig', 'dig', 'puzzled', 'cheek', 'cheeks', 'full', 'leap', 'leaf'];
+const EEK = [
+  'sit',
+  'run',
+  'run',
+  'acorn',
+  'dig',
+  'dig',
+  'puzzled',
+  'cheek',
+  'cheeks',
+  'full',
+  'leap',
+  'leaf',
+  'runfull',
+  'runfull',
+  'digmore',
+  'digmore',
+  'runsome',
+  'runsome'
+];
 export const ANIMALS = {
   hond: {
     w: 194,
@@ -1267,9 +1293,16 @@ export const ANIMALS = {
     size: 0.8,
     does: ['stand', 'walk', 'walk', 'sit', 'roll', 'howls']
   },
-  kip: { w: 132, h: 112, draw: drawKip, frames: 4, size: 0.55, does: ['stand', 'walk', 'walk', 'nest'] },
+  kip: { w: 132, h: 112, draw: drawKip, frames: 5, size: 0.55, does: ['stand', 'walk', 'walk', 'nest', 'pecks'] },
   kuiken: { w: 88, h: 78, draw: drawKuiken, frames: 3, size: 0.3, does: ['stand', 'walk', 'walk'] },
-  varken: { w: 184, h: 136, draw: drawVarken, frames: 6, size: 0.75, does: ['stand', 'walk', 'walk', 'mud', 'asleep', 'lying'] },
+  varken: {
+    w: 184,
+    h: 136,
+    draw: drawVarken,
+    frames: 6,
+    size: 0.75,
+    does: ['stand', 'walk', 'walk', 'mud', 'asleep', 'lying']
+  },
   eend: {
     w: 140,
     h: 112,
@@ -1281,7 +1314,7 @@ export const ANIMALS = {
   },
   egel: { w: 136, h: 90, draw: drawEgel, frames: 4, size: 0.45, does: ['stand', 'walk', 'walk', 'ball'] },
   uil: { w: 156, h: 138, draw: drawUil, frames: 3, size: 0.7, does: ['awake', 'asleep', 'hoot'] },
-  eekhoorn: { w: 160, h: 124, draw: drawEekhoorn, frames: 12, size: 0.6, does: EEK },
+  eekhoorn: { w: 160, h: 124, draw: drawEekhoorn, frames: 18, size: 0.6, does: EEK },
   grijzeEekhoorn: {
     w: 160,
     h: 124,

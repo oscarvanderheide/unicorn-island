@@ -15,7 +15,9 @@ round it, into it, or climbs or sits on it.** So mostly buildings, and besides t
 - **Never smooth and round.** Balls, cylinders and cones look like clay or plastic. Folded things have flat sides and crisp edges, six to
   twelve of them. Flat things can turn, too: a rolling ball is a paper disc.
 - Water drops, smoke, confetti and stars are loose flat paper. No 3D drops.
+- What swims stands just behind a wave of the paper sea (`S.seaCrest`), so that the card hides its lower half, and casts no shadow. Before a wave it hangs over the water.
 - One thing is one kind: not half drawn, half folded.
+- **Paper is matte.** No pale ovals or streaks as a gleam on leaves, wood or cloth: they make it look like plastic. Light is a flat piece in a lighter tone.
 - **Broken is friendly too.** Soft breaks and things a bit crooked; no splinters, points or beams that cross: those frighten.
 - Two folded pieces never share a face in one plane, and what floats lies over the crests of the waves: otherwise it flickers.
 - The list of borderline cases and what was decided: `docs/plan/look.md`, "Paper or folded card".
@@ -30,7 +32,11 @@ Read `docs/STYLE.md` before you draw: few clean pieces, round and chubby, dot ey
 - **One object is one thing.** Every part visibly joins the next: a wheel on its board, a ribbon that runs on under the lid, a bow with its knot and
   tails, a pipe that goes into something. No part floats beside or merely touches another. Draw a thing as one card where it does not have to
   move; where a part moves, show what holds it. Parts of one material get no white edge between them.
-- What she holds goes at her hand, at every step and from every side, not floating beside her.
+- **What she holds or pushes has its grip in her hand, never across her face.** Her fingers close round the grip (both hands where both show), for both girls, standing and walking, at every step. Before it ships, look at it close up in every direction for each girl: a picture of the whole place does not show it.
+- **A movement makes sense in every frame.** On a ladder, a seesaw or a slide her feet stand on something and her hands hold something; she never glides up in a standing pose or hangs upright in the air. Give the movement drawings of its own (`klim`, `wip`, `glij` in `kids.js`), let every step have a cause (who pushes, who pulls, what weighs more), and look at it as a strip of a picture every 0.07 s (`tests/film.mjs`), for both girls, before it ships.
+- What she can put down lands where she can walk up to it and tap it again, also at the edge of the land.
+- **Whoever has a tool really holds it.** Handle and hand are one drawing, the fingers over the handle, nothing across the face, in every pose: at work, walking, startled, lying down. A tool on a card of its own beside the figure comes loose as soon as either moves (`body`'s `hold` in `gnometower.js`).
+- **A part of her that has to go before something else** (an arm over the edge of a board) is a drawing of its own on a second card like hers (`fig.drawing`, `supboard.js` layArm), never a loose strip of paper: a strip catches other light than her face and gets stretched.
 - **The size it would really have beside the girls** (1.2 and 1.38 tall). A mud tub as big as a finger needs, and not as big as a tub in a garden is, looks out of place. Find the finger's room elsewhere: let it work anywhere round the thing.
 - **A new trick does not change who somebody was.** Same size, same place, same drawing, unless that was asked for.
 - Each island has its own plants, trees and props (`docs/plan/look.md`). Look there first; do not copy the village's lantern.

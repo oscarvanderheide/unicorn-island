@@ -108,28 +108,29 @@ export function starChase(S, ferry, over) {
     // the camera: the ordinary one (boat.js) till the film begins; then low beside the boat, and slowly closer
     const near = ease((t - 10.4) / 3),
       sh = 0.13 * g;
-    if (t >= T.bars) ferry.cine({
-      look: [
-        x + dir[0] * (2.5 - 1.6 * near) + Math.sin(t * 23) * sh,
-        z + dir[1] * (2.5 - 1.6 * near) + Math.sin(t * 19 + 1) * sh
-      ],
-      shot: {
-        span: 13.5 - 5 * near,
-        tall: 9 - 2.6 * near,
-        rise: 0.2 - 0.06 * near,
-        riseTall: 0.3,
-        ly: 0.1,
-        yaw,
-        // (the haze lifts while they come nearer: a gap between the clouds stood in it as a hard blue block)
-        clearAir: t > T.first,
-        dof: 0.25,
-        range: 6,
-        fx: 1,
-        fz: 1,
-        lag: 1
-      },
-      rate: t < T.bars + 2.4 ? 1.1 : 5
-    });
+    if (t >= T.bars)
+      ferry.cine({
+        look: [
+          x + dir[0] * (2.5 - 1.6 * near) + Math.sin(t * 23) * sh,
+          z + dir[1] * (2.5 - 1.6 * near) + Math.sin(t * 19 + 1) * sh
+        ],
+        shot: {
+          span: 13.5 - 5 * near,
+          tall: 9 - 2.6 * near,
+          rise: 0.2 - 0.06 * near,
+          riseTall: 0.3,
+          ly: 0.1,
+          yaw,
+          // (the haze lifts while they come nearer: a gap between the clouds stood in it as a hard blue block)
+          clearAir: t > T.first,
+          dof: 0.25,
+          range: 6,
+          fx: 1,
+          fz: 1,
+          lag: 1
+        },
+        rate: t < T.bars + 2.4 ? 1.1 : 5
+      });
     if (t >= T.blast) {
       t = -1;
       ferry.auto(null);
@@ -143,6 +144,7 @@ export function starChase(S, ferry, over) {
           wait: 0,
           yaw0: yaw,
           to: S.shared.rainbow.top,
+          wet: S.shared.rainbow.wet,
           uniTo: S.shared.rainbow.foot,
           uniY: 0,
           boatTo: S.shared.rainbow.boatTo,
@@ -170,6 +172,26 @@ export function starChase(S, ferry, over) {
         if (t > T.first + 0.6 && t < T.first + 1.8) {
           // (she stops, and looks at us: did you hear that?)
           girl.view = 'front';
+        }
+        const mate = ferry.mate();
+        if (mate) {
+          // (with her sister in the bow her baby stays behind her. Both of them hear it too, and the girl turns to her baby)
+          const look = t > T.first + 0.4 && t < T.first + 1.6;
+          mate.view = look || t > T.still ? 'front' : 'side';
+          if (t > T.first + 1.6) mate.face = -(Math.sign(fx) || 1);
+          mate.lean = Math.sin(t * 15 + 1) * 0.04 * g;
+          if (kn > 0) {
+            girl.poseName = 'hold';
+            girl.face = -(Math.sign(fx) || 1);
+          }
+          if (uni.away) return;
+          uni.x += fx * 0.15 * kn;
+          uni.z += fz * 0.15 * kn;
+          uni.view = look || t > T.still ? 'front' : 'side';
+          uni.lean = Math.sin(t * 17) * 0.05 * g;
+          if (hit(T.landed + 0.4) || hit(9.8)) sfx.neigh();
+          if (hit(T.first + 0.9) || hit(T.hold + 0.3)) sfx.peep();
+          return;
         }
         if (kn > 0) {
           // (close to her baby, a little behind it as the camera sees them)
@@ -210,7 +232,7 @@ export function starChase(S, ferry, over) {
   const nearer = dt => {
     const b = ferry.boat,
       star = S.shared.seaStar,
-      by = b.z < star.z + 2 && Math.abs(b.x - star.x) < 12,
+      by = b.z < star.z + 2 && b.x > star.x - 6 && b.x < star.x + 12,
       gx = by ? star.x + (b.x < star.x ? -6 : 6) : over.x,
       gz = by ? star.z + 3 : over.z,
       d = Math.hypot(over.x - b.x, over.z - b.z),
@@ -219,7 +241,8 @@ export function starChase(S, ferry, over) {
       a = b.a + Math.sign(turn) * Math.min(Math.abs(turn), 1.6 * dt);
     far += (3.1 * Math.max(0.25, Math.cos(turn)) - far) * Math.min(1, dt * 1.6);
     const q = { x: b.x + Math.cos(a) * far * dt, z: b.z - Math.sin(a) * far * dt, a, pull: far / 3.4 };
-    if (d <= NEAR) begin();
+    // (never straight through the star)
+    if (d <= NEAR && !by) begin();
     return q;
   };
   return {
@@ -230,7 +253,9 @@ export function starChase(S, ferry, over) {
       if (t >= 0 || far !== null || !star || S.gear.star !== 'seen') return false;
       lastGrowl = 0;
       runs++;
-      if (Math.hypot(over.x - ferry.boat.x, over.z - ferry.boat.z) > NEAR) {
+      const b = ferry.boat,
+        beyond = b.x > star.x - 2 && b.z < star.z + 2;
+      if (beyond || Math.hypot(over.x - b.x, over.z - b.z) > NEAR) {
         far = ferry.boat.v || 0;
         ferry.auto({ step: nearer });
       } else begin();

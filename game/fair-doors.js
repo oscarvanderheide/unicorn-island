@@ -6,7 +6,7 @@
 import { THREE, card, slab, paper, whiteEdge, lazyTex, paperBump } from './kit.js';
 import { piece, ink, line, E, S as SM, C, P } from './cut.js';
 import { LINES, SPOTS } from './fair.js';
-import { picture } from './fair-jungle.js';
+import { picture, wider } from './fair-jungle.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   ease = t => ((t = clamp(t, 0, 1)), t * t * (3 - 2 * t));
@@ -162,7 +162,8 @@ const leafPic = {
         g.fill();
       };
     // (a high shoulder that rises to the seam)
-    const top = o => `M${o} 420 V${92 + o} Q${20 + o} ${44 + o} ${96} ${38 + o} Q${200} ${30 + o} ${250} ${2 + o} H300 V420 Z`;
+    const top = o =>
+      `M${o} 420 V${92 + o} Q${20 + o} ${44 + o} ${96} ${38 + o} Q${200} ${30 + o} ${250} ${2 + o} H300 V420 Z`;
     path(top(0), '#6b3f3a');
     path(top(8), '#b95f45');
     path(top(16), '#e2a552');
@@ -373,7 +374,7 @@ export function doors(S, fair) {
   const G1 = ['#2f5f4a', '#47835a', '#6ea56c', '#a3c98a'],
     G2 = ['#7c4a58', '#b3707c', '#d79a9a', '#efc9b8'],
     TREE = crown(['#33604a', '#437a55', '#5f9566', '#86b57c']),
-    GREEN = clump(G1, '#f0d9c8');
+    GREEN = wider(clump(G1, '#f0d9c8'), 8);
   for (const s of [-1, 1]) {
     const put = (key, L, x, z, high, flip) => {
       const m = picture(key, L, high, 5, 1.5);
@@ -384,7 +385,7 @@ export function doors(S, fair) {
     put('fair-poortboom', TREE, 6.1, 0.2, 6.6, s < 0);
     put('fair-poortboom', TREE, 8.6, 0.05, 5.7, s > 0);
     put('fair-poortstruik', GREEN, 4.9, 0.5, 1.9, s < 0);
-    put('fair-poortbloei', clump(G2, '#f6e3b4'), 6.5, 1.15, 1.8, s > 0);
+    put('fair-poortbloei', wider(clump(G2, '#f6e3b4'), 8), 6.5, 1.15, 1.8, s > 0);
     put('fair-poortstruik', GREEN, 8.1, 1.8, 1.7, s > 0);
     put('fair-poortstruik', GREEN, 4.5, 1.05, 0.8, s > 0);
   }
@@ -470,7 +471,8 @@ export function doors(S, fair) {
     down = 0,
     low = 0,
     air = 0,
-    from = [0, 0];
+    from = [0, 0],
+    was = [1e6, 0];
 
   /* she pulls the rope. The bell; a hatch opens in the door: two eyes, left, right, down, and there she is. Shut. A moment nothing at all.
      Clonk, light in the seam, and the great doors slide apart; and in she walks, the camera ahead of her */
@@ -487,12 +489,12 @@ export function doors(S, fair) {
     clonk: 10.4,
     part: 11.4,
     walk: 14.8,
-    end: 18.4
+    end: 19.4
   };
   // one still picture for her at the rope and the hatch; from there back as the doors open, and in through them. (In the world's measure)
   const at2 = (x, z) => ({ ax: S.at([x, 0])[0], az: S.at([0, z])[1], fx: 0, fz: 0, fy: 0, dof: 0.35, range: 5 }),
     ASK = { ...at2(-3.5, 29.4), span: 9.6, tall: 7.4, rise: 0.17, riseTall: 0.22, ly: 1.2 },
-    INTO = { ...at2(D.x, 24.6), span: 14.4, tall: 9.6, rise: 0.21, riseTall: 0.3, ly: 1.9 },
+    INTO = { ...at2(D.x, 23.4), span: 14.4, tall: 9.6, rise: 0.21, riseTall: 0.3, ly: 1.9 },
     // what the doors sing as they open
     SONG = [
       [-1.0, 392],
@@ -514,11 +516,25 @@ export function doors(S, fair) {
       const was = film,
         at = s => was < s && film >= s;
       film += dt;
+      if (film > T0.end) {
+        // (inside: off with it. fair-disguise.js)
+        if (shed && fair.parts.disguise.shed(film - T0.end)) return;
+        film = -1;
+        wide = 1;
+        return void S.stopPlay();
+      }
       if (was <= 0) {
+        shed = !!fair.parts.disguise?.suit();
         girl.face = -1;
         girl.view = 'side';
       }
-      girl.poseName = film < 1.3 ? 'up' : null;
+      // (a whole lion: they are not sure, till she roars)
+      const roars = shed && film > T0.wide - 0.35 && film < T0.wide + 0.9;
+      girl.poseName = film < 1.3 || roars ? 'up' : null;
+      if (shed && at(T0.wide - 0.35)) {
+        sfx.lion();
+        girl.hopV = 2;
+      }
       if (at(0.35)) {
         swing = 1;
         sfx.bell();
@@ -527,9 +543,10 @@ export function doors(S, fair) {
       if (at(0.95)) sfx.bell();
       pull = ease(film / 0.35) * (1 - ease((film - 0.9) / 0.5));
       const back = ease((film - T0.part - 0.3) / 4.4);
-      for (const k of ['ax', 'span', 'tall', 'rise', 'riseTall', 'ly']) toy.shot[k] = ASK[k] + (INTO[k] - ASK[k]) * back;
+      for (const k of ['ax', 'span', 'tall', 'rise', 'riseTall', 'ly'])
+        toy.shot[k] = ASK[k] + (INTO[k] - ASK[k]) * back;
       // (in through the gate only as she goes herself, or she would stand under the picture)
-      toy.shot.az = ASK.az + (INTO.az - ASK.az) * ease((film - T0.walk + 0.6) / 4.2);
+      toy.shot.az = ASK.az + (INTO.az - ASK.az) * ease((film - T0.walk + 0.6) / 5);
       if (at(T0.up + 0.3)) {
         girl.view = 'back';
         girl.setFrame(0, 'back');
@@ -553,20 +570,17 @@ export function doors(S, fair) {
       }
       if (film > T0.walk) {
         const k = ease((film - T0.walk) / (T0.end - T0.walk - 0.2)),
-          [mx, mz] = S.at([D.x + 0.3, 25.1]);
+          [mx, mz] = S.at([D.x + 0.3, 23.9]);
         girl.walking = k < 1;
         girl.view = 'back';
         girl.x = from[0] + (mx - from[0]) * Math.min(1, k * 1.5);
         girl.z = from[1] + (mz - from[1]) * k;
       }
-      if (film >= T0.end) {
-        film = -1;
-        wide = 1;
-        girl.walking = false;
-        S.stopPlay();
-      }
+      if (film >= T0.end - 0.05) girl.walking = false;
     }
   };
+  let shiver = 0,
+    shed = false;
   // (sunk out of the picture their tap spots are still there, under the ground before the lens: a tap there is for the ground)
   const ring = () => {
     if (down > 0.5) return 'on';
@@ -581,6 +595,8 @@ export function doors(S, fair) {
           sfx.bell();
           return;
         }
+        const no = fair.parts.disguise?.ask();
+        if (no) return void S.play(no);
         film = 0;
         S.play(toy);
       },
@@ -612,7 +628,19 @@ export function doors(S, fair) {
   const [ox, oz] = S.at([0, 0]);
   S.tap(right, knock);
   S.tap(left, knock);
-  fair.parts.bell = { ring };
+  fair.parts.bell = {
+    ring,
+    /** how far all of it has sunk (0 .. 1) */
+    sunk: () => down,
+    /** the doors shake */
+    shiver: k => (shiver = k),
+    /** the bell swings */
+    chime: k => (swing = k),
+    /** the picture with her at the rope and the hatch in it */
+    shot: ASK,
+    /** a film of fair-disguise.js has the doors: { hatch 0..1, look [x, y] (the pupils), size [w, h] (the eyes), wide 0..1, glow 0..1, pull 0..1 } */
+    drive: null
+  };
 
   // before the doors: a step in, half a step more to get out again
   let near = false;
@@ -635,7 +663,8 @@ export function doors(S, fair) {
         girl.walking = false;
         girl.poseName = null;
       }
-      if (film < 0) pull = 0;
+      const drive = fair.parts.bell.drive;
+      if (film < 0) pull = drive ? drive.pull : 0;
       // the parrot on the bell pecks at it: it tinkles, and the rope swings
       swing = Math.max(0, swing - dt * 0.32);
       const bird = fair.parts.parrot;
@@ -651,42 +680,57 @@ export function doors(S, fair) {
       rope.rotation.z = Math.sin(swing * 26 - 0.7) * 0.3 * swing;
       rope.position.y = HANG - 0.8 - pull * 0.22 - (HANG + 1) * down;
 
+      shiver = Math.max(0, shiver - dt * 1.3);
       const f = film;
       hatch.position.x =
         HX + (HW * 2 + 0.02) * (f < 0 ? 0 : ease((f - T0.open) / 0.45) * (1 - ease((f - T0.shut) / 0.3)));
-      eyes.visible = f > T0.open;
+      if (drive) hatch.position.x = HX + (HW * 2 + 0.02) * drive.hatch;
+      eyes.visible = f > T0.open || drive?.hatch > 0;
       if (eyes.visible) {
         const go2 = (a, b, s) => (b - a) * ease((f - s) / 0.25);
         let px = go2(0, -0.09, T0.left) + go2(-0.09, 0.09, T0.right) + go2(0.09, -0.07, T0.down),
           py = go2(0, -0.1, T0.down);
+        if (drive) [px, py] = drive.look;
         for (const p of pupils) p.position.set(px, py, 0.004);
         const shut = s => 1 - Math.max(0, 1 - Math.abs(f - s) / 0.13);
-        eyes.scale.y = Math.max(0.06, shut(T0.blink) * shut(T0.blink + 0.45));
-        eyes.scale.x = 1 + 0.1 * ease((f - T0.wide) / 0.15);
+        const doubt = shed ? 1 - 0.45 * ease((f - T0.down - 0.2) / 0.2) * (1 - ease((f - T0.wide + 0.1) / 0.12)) : 1;
+        eyes.scale.y = drive ? drive.size[1] : Math.max(0.06, shut(T0.blink) * shut(T0.blink + 0.45) * doubt);
+        eyes.scale.x = drive ? drive.size[0] : 1 + 0.1 * ease((f - T0.wide) / 0.15);
       }
 
       // the great doors: as the film has them, or as the story has them
       if (f > T0.part) wide = slid(f);
+      else if (drive) wide = drive.wide;
       else {
         const to = open ? 1 : 0;
         wide = wide === null || !here ? to : wide + (to - wide) * Math.min(1, dt * 1.6);
       }
-      left.position.x = D.x - SLIDE * wide;
-      right.position.x = D.x + SLIDE * wide;
+      const give = Math.sin(shiver * 40) * 0.03 * shiver;
+      left.position.x = D.x - SLIDE * wide - give;
+      right.position.x = D.x + SLIDE * wide + give;
       const burst = f > T0.part ? Math.sin(Math.PI * ease((f - T0.part) / 3.6)) : 0;
-      seam.visible = f > T0.clonk && f < T0.part + 3.6;
+      seam.visible = (f > T0.clonk && f < T0.part + 3.6) || drive?.glow > 0;
       seam.scale.set(0.5 + 0.14 * Math.sin(f * 6) + burst * 8, 4.6 + burst * 3, 1);
       seam.material.opacity = 0.75 * ease((f - T0.clonk) / 0.5) * ease((T0.part + 3.6 - f) / 1.2);
+      if (drive) {
+        // (so much light that what is behind it stays a secret)
+        seam.scale.set(0.5 + drive.glow * 10, 4.6 + drive.glow * 5, 1);
+        seam.material.opacity = Math.min(1, drive.glow * 2);
+      }
 
       // As she walks away from them to the north they sink, step by step with her: the doors, the wall, the bushes and the jungle's plants.
+      // Gone before she stands in the street: there everything is white, and no green or orange may be in the picture any more.
       // Beside the doors, where nobody comes through, at once: close under the wall it would hide her
       const cx = Math.abs(girl.x - ox - D.x),
         back = DZ + oz - girl.z,
         aside = ease((cx - 3) / 2),
         riding = fair.parts.ride?.on(),
-        sink = !here || S.flying() ? 0 : riding ? (back > 4.4 ? 1 : 0) : ease((back - 1.8 + 1.2 * aside) / (4.5 - 3.3 * aside));
+        sink =
+          !here || S.flying() ? 0 : riding ? (back > 4.4 ? 1 : 0) : ease((back - 1.2 + 0.6 * aside) / (2.2 - aside));
       down += (sink - down) * Math.min(1, dt * (riding ? 5 : 7));
-      if (Math.abs(sink - down) < 0.002) down = sink;
+      // (put down somewhere, by the story book or a save: at once as it is there)
+      if (Math.abs(sink - down) < 0.002 || Math.hypot(girl.x - was[0], girl.z - was[1]) > 2) down = sink;
+      was = [girl.x, girl.z];
       wings.position.y = -8 * down;
       wings.visible = down < 1;
       wall.position.y = -(D.high + 0.6) * down;
@@ -696,7 +740,8 @@ export function doors(S, fair) {
         away.position.y = -9.2 * down;
         // (the high wood before the wall also while somebody rides over it, or it stands before that camera; and lower than she
         //  flies as long as she is in the air, wherever that is: she would go behind its tops)
-        const { tall, hedge } = fair.parts.jungle;
+        const { tall, hang, hedge } = fair.parts.jungle;
+        hang.position.y = 18.4 * down;
         low += ((riding ? 1 : S.flying() ? 0.68 : 0) - low) * Math.min(1, dt * (S.flying() ? 2 : 5));
         tall.position.y = -9 * low;
         tall.visible = low < 0.99;
@@ -716,7 +761,8 @@ export function doors(S, fair) {
         {
           // the doors between their bushes, and she before them: wide, from a little above
           name: 'deuren',
-          zone: [-8, 27.0, 2, 30.9],
+          // (as far as `before` ever lets it: outside it no other shot of here holds)
+          zone: [-8.4, 26.6, 2.4, 31.3],
           pad: 0,
           when: () => before() && !upright(),
           ax: -3.2,
@@ -735,10 +781,28 @@ export function doors(S, fair) {
           range: 5
         },
         {
+          // upright: from the bell to the bush on the right, whoever is in it
+          name: 'deuren-op',
+          zone: [-8.4, 26.6, 2.4, 31.3],
+          pad: 0,
+          when: () => before() && upright(),
+          ax: -1.7,
+          az: 30.4,
+          fx: 0.08,
+          fz: 0.5,
+          lag: 0.8,
+          tall: 8.4,
+          riseTall: 0.32,
+          ly: 0.9,
+          fy: 1,
+          dof: 0.45,
+          range: 4
+        },
+        {
           name: 'jungle',
           zone: [-32, 27, 26, 45],
           // (not where the doors have their own: that one lies inside this one, and a shot holds on to her. The same for the theatre's)
-          when: () => (!before() || upright()) && !fair.parts.jungle.stage(),
+          when: () => !before() && !fair.parts.jungle.stage(),
           ax: -2,
           az: 34.8,
           fx: 0.75,

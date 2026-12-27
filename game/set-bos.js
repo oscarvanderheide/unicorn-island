@@ -26,6 +26,7 @@ import { findSpots, inOval, plantAt, FERNCARD, TOADSTOOL, fallenLeaf } from './f
 import { E, C, piece } from './cut.js';
 import { cardField, standCard } from './cardfield.js';
 import { pineTree } from './flowercards.js';
+import { playSolo } from './music.js';
 import { musician, witch } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { hedgehog, owl, squirrel, butterfly, deer, boars } from './critters.js';
@@ -50,6 +51,7 @@ import { puffballs, fireflies } from './walkfx.js';
 import { forestWake } from './boswake.js';
 import { lanePath, LANECAMS } from './boslane.js';
 import { clipTo } from './polyclip.js';
+import { forestGrass, byEdge } from './wildgrass.js';
 
 /** a tile of the pixel game's map -> a place on this set (0.6 of a step per tile, the middle of the forest is 0, 0) */
 const K = SPREAD,
@@ -340,7 +342,7 @@ export default {
       // a fairy ring of singing toadstools, on the landing glade's east side, a little back from the way up from the bridge:
       // a step further forward, and the leaf piles by that way and the ring with its listeners ran into each other
       FAIRY = M([10.3, 6.9]),
-      SQ3 = [ox + 1.9, oz - 0.9], // the third squirrel's round tree, in the fawn's glade
+      SQ3 = [ox + 1.9, oz - 0.9], // the round tree in the fawn's glade
       // the hedgehog's heap of leaves, well inside its lawn (Oscar: "the leaves are in a weird spot, at the edge of the slightly heightened patch of grass")
       HEAP = [nx + 0.6, nz + 0.1],
       HARPIST = [FAIRY[0], FAIRY[1] - 1.25],
@@ -665,21 +667,21 @@ export default {
     // the old beech, its signpost and the berry plants on its grass, and hide and seek (crossing.js)
     // (at the back rim: nobody walks behind its crown)
     const BEECH = [CR[0] - 1.8, CR[1] - 3.4];
-    // six berry plants, a colour each, in two small groups in the shade at the rim, the middle left open for running: the
-    // three colours that mix (red, yellow, blue) by the beech's foot, the other three at the wood's edge north of the way west.
-    // In the order red, orange, yellow, green, teal, blue, purple;
-    // third and fourth: which way its berries roll, else to the clearing's middle (not against the beech's roots, nor
-    // in between the other plants, where she cannot step)
+    // six berry plants, a colour each, in two tight rows of three in the shade at the rim, the middle left open for running:
+    // the three colours that mix (red, yellow, blue) by the beech's foot, the other three at the wood's edge north of the way
+    // west. In the order red, orange, yellow, green, teal, blue, purple;
+    // third and fourth: which way its berries roll, straight out of its row (not against the beech's roots, nor in between
+    // the other plants, where she cannot step)
     const PLANTS = [
-      [-4.35, -3.6, -3.6, 0],
-      [-4.6, -1.35],
-      [-3.6, -3.9, -3.6, 0],
+      [-4.32, -3.55, -4.32, 0],
+      [-4.75, -1.25, -4.75, 2],
+      [-3.72, -3.55, -3.72, 0],
       // (no green one: hard to see on the grass)
       null,
-      [-6.05, -0.85, -5.9, 2],
-      [-3.2, -3.25, -3.6, 0],
-      [-5.4, -1.5, -3.6, -2.2]
-    ].map(q => q && [CR[0] + q[0], CR[1] + q[1], CR[0] + (q[2] || 0), CR[1] + (q[3] || 0)]);
+      [-5.95, -1.25, -5.95, 2],
+      [-3.12, -3.55, -3.12, 0],
+      [-5.35, -1.25, -5.35, 2]
+    ].map(q => q && [CR[0] + q[0], CR[1] + q[1], CR[0] + q[2], CR[1] + q[3]]);
     // (each board of its signpost points the way its path leaves the clearing: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
     const wayOut = (L, k) => {
@@ -725,18 +727,27 @@ export default {
     // the first one she meets hops and flies off when tapped, nothing more (Oscar, 2026-12-23)
     const firstBeetle = ladybug(S, 4, BR[0] - 3.4, BR[1] - 5.7, 0.72);
     const theTree = treehouse(S, tx, tz); // the big oak and its treehouse (treehouse.js)
-    // a tree each for the squirrel and the woodpecker away from the oak (planted first, so no pine grows into them)
+    // the woodpecker's tree by the cabin and the round one in the fawn's glade (planted first, so no pine grows into them)
     const cabinTree = S.lollipop(ax + 2.12, az + 1.56, H_GRASS, 0.7, '#7fa676', '#a3c08c', 480, 1.5);
     const orchardTree = S.lollipop(SQ3[0] + 0.5, SQ3[1] - 0.2, H_GRASS, 0.65, '#93b071', '#b3c98d', 481, 1.4);
 
     /* ---------------- the wood: thick between the rooms, low on each room's camera side ---------------- */
     // where the tests and the toys stand her: kept clear of trunks
-    // the gnomes' homes at the back rim of the bluebells' glade, the biggest one's first (gnometower.js)
+    // the gnomes' home (gnometower.js): the old pine in the far corner of the bluebells' glade, where no way goes on, turned
+    // to look out over it; the stump on the other side, short of the way to the hedgehog's nook, which stays free. And how
+    // far the pine's roots reach, kept clear
+    const GNOMEPINE = [BELLS[0] + 1.05, BELLS[1] - 1.65, -0.38],
+      GNOMELOG = [BELLS[0] - 1.9, BELLS[1] - 1.7];
     const GNOMES = [
-      [-2.2, -1.75],
-      [-0.4, -2.25],
-      [0.85, -2.0],
-      [2.1, -1.65]
+      [-1.9, -1.7],
+      [-0.7, -2.3],
+      [0.15, -2.0],
+      [1.05, -1.65],
+      [1.95, -1.3],
+      [2.8, -0.95],
+      // (the bluebells behind its near root, and the way round to them)
+      [3.2, -0.6],
+      [2.9, 0.3]
     ].map(([dx, dz]) => [BELLS[0] + dx, BELLS[1] + dz]);
     const KEEP = [
       [nx + 2.6, nz + 0.4],
@@ -773,8 +784,10 @@ export default {
       [...W([9.0, -42.3]), 'pine'],
       [...W([-1.7, -46.3]), 'log'], // (at the clearing's back rim, just west of the way to the cave)
       [...W([-11.6, -47.4]), 'pine'], // (behind the clearing, left of the beech)
-      [...W([-15.0, -44.6]), 'fern'] // (beside the way west to the witch)
+      [...W([-16.95, -44.6]), 'fern'] // (beside the way west to the witch, just left of the ring of toadstools)
     ];
+    // (the open spot in the wood where that ring stands, right of the fern: no pine in it)
+    const RINGSPOT = W([-15.0, -44.6]);
     // every spot where she walks, and from where its camera looks: a tree may stand south of her (towards the camera) only
     // as tall as the line from the camera to her head lets it. At d steps from her towards a camera D back and H high, that
     // is 1.1 + (H - 1.1) d / D. Low growth there, the tall wood behind (the plan's "front")
@@ -851,6 +864,7 @@ export default {
     const toCam = (x, z, qx, qz, far) => z > qz && z < qz + far && Math.abs(x - qx) < 0.9 + (z - qz) * 0.35;
     const owlClear = (x, z) =>
       OWL_HIDES.some(([qx, qz, kind]) => kind !== 'pine' && Math.hypot(x - qx, z - qz) < 1.1) ||
+      Math.hypot(x - RINGSPOT[0], z - RINGSPOT[1]) < 1.1 ||
       ((x - NEST[0]) / 1.5) ** 2 + ((z - NEST[1] - 0.2) / 1.3) ** 2 < 1;
     const deepWood = cardField(S, {
       pine: {
@@ -1039,7 +1053,7 @@ export default {
       rings = findSpots(FR, 6, 5, anywhere, inWood, fernBeds),
       carpets = findSpots(FR, 12, 3.4, anywhere, inWood, rings),
       bells = [
-        [BELLS[0] - 0.95, BELLS[1] - 0.79, 0.53, 0.32, 6],
+        [BELLS[0] + 3.2, BELLS[1] - 0.75, 0.45, 0.4, 14],
         [gx - 1.8, gz - 2.1, 1.2, 0.7, 12]
       ]; // (none by the nook: there they stood between her and the witch)
     // the ferns and the fairy rings' toadstools cut from paper, all of them one piece (cardfield.js)
@@ -1048,6 +1062,8 @@ export default {
       TR = rng(404);
     for (const [cx, cz] of fernBeds)
       for (const [x, z] of inOval(FR, cx, cz, 0.62, 0.46, 3, 0.32, fernOk)) {
+        // (none between the gnomes' roots: bits of it stuck out under the stump)
+        if (GNOMES.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.4)) continue;
         const at = spotAt(x, z);
         if (at) shrooms.add('fern', at[0], at[1], at[2], { scale: 0.7 + TR() * 0.25 });
       }
@@ -1055,8 +1071,29 @@ export default {
     for (const [cx, cz] of rings)
       for (let i = 0, k = 7; i < k; i++) {
         const at = spotAt(cx + Math.cos((i / k) * 6.283) * 0.55, cz + Math.sin((i / k) * 6.283) * 0.42);
-        if (at) shrooms.add('toadstool', at[0], at[1], at[2], { scale: 0.75 + TR() * 0.4 });
+        if (!at) continue;
+        const scale = 0.75 + TR() * 0.4;
+        // (none in the owl's log or behind it, only before its end)
+        if (OWL_HIDES.some(([x, z, kind]) => kind === 'log' && Math.abs(at[0] - x) < 0.95 && at[2] < z + 0.12)) continue;
+        // (nor half behind the fern the fawn leaps over: LEAPS, below)
+        if (Math.abs(at[0] - ox - 0.62) < 0.6 && at[2] < oz - 1.7) continue;
+        shrooms.add('toadstool', at[0], at[1], at[2], { scale });
       }
+    // and a few by themselves beside the ways, each little group at the foot of a pine on the side away from the camera, just
+    // off where she walks: [x, z, scale], placed by hand
+    const BYWAYS = [
+      // the way east from the beech, past the man who plays a tree
+      [[7.62, -42.08, 1.1], [7.3, -42.2, 0.75], [7.98, -41.98, 0.85]],
+      // the way to the cabin
+      [[19.62, -41.72, 1.05], [19.86, -41.82, 0.75]],
+      // the way to the oak
+      [[24.28, -37.92, 0.9], [24.5, -37.74, 1.15], [24.92, -37.74, 0.75], [23.98, -37.85, 0.7]],
+      // from the witch's garden down to the hedgehog
+      [[-24.05, -36.55, 1.1], [-23.86, -36.3, 0.8], [-23.78, -36.62, 0.9]],
+      // up from the jetty to the bluebells
+      [[-20.86, -28.88, 1.0], [-20.62, -28.98, 0.75]]
+    ].map(q => q.map(([x, z, scale]) => [...W([x, z]), scale]));
+    for (const [x, z, scale] of BYWAYS.flat()) shrooms.add('toadstool', x, riseAt(x, z), z, { scale });
     // the undergrowth the fawn leaps over, on the back rim of its glade, either side of the way to the picnic: ferns, a hazel
     // bush, an old trunk (forest-jokes.js deerLeaps; from right to left)
     const LEAPS = [
@@ -1110,7 +1147,8 @@ export default {
       // (on the cave's right, Oscar 2026-12-02: "make it sit on the right side of the cave", so her thought bubble floats
       // out over the grass beside the rock and not into it)
       uil: owl(S, rx + 1.6, rz + 0.75, 1.7), // (on the lowest ledge of the rock)
-      eekhoorn: squirrel(S, tx - 0.8, tz + 0.6, 1.4, 'eekhoorn', [tx, tz - 0.15, 0.5]),
+      // (right of the ladder; the one with the hollow lives on its left)
+      eekhoorn: squirrel(S, tx + 0.95, tz + 0.6, 1.4, 'eekhoorn', [tx, tz - 0.15, 0.5]),
       // more of the forest's own (Oscar: deer, boar, squirrels): a shy fawn that grazes in the orchard, a row of boar piglets rooting in the west, two more squirrels
       hert: deer(S, [
         [ox - 0.4, oz + 0.2],
@@ -1163,7 +1201,7 @@ export default {
           [-1.2, -4.3]
         ].map(([x, z]) => [CR[0] + x, CR[1] + z])
       }),
-      eekhoorn3: squirrel(S, SQ3[0], SQ3[1], 1.2, 'eekhoorn3', [SQ3[0] + 0.5, SQ3[1] - 0.2, 0.1])
+      eekhoorn3: squirrel(S, tx - 1.45, tz + 0.65, 1.2, 'eekhoorn3', [tx, tz - 0.15, 0.5])
     };
     // her feather at night: hide and seek through the wood to her nest in the old hollow tree (owlseek.js); the lantern
     // finds fireflies, glowing toadstools and a fox's eyes on the way
@@ -1202,19 +1240,14 @@ export default {
     // toadstools: she in front, the animals round the sides, a gap behind him ([x, z, half width, half depth], folk.js rimArc)
     const CONCERT_RIM = [FAIRY[0], FAIRY[1], 3.0, 2.4];
     const harpO = {
-      // (with the toadstools of the ring singing along, once the forest is awake)
-      sound: () => {
-        if (S.gear.forestAwake)
-          for (let i = 0; i < 8; i++) setTimeout(() => wood.hop(1 + (i % 5), true), 700 + i * 420);
-        return S.sfx.song('twinkle', 'harp');
-      },
+      sound: () => playSolo('harp', 'bos'),
       play: [0, 1],
       rest: 0,
       end: 3,
       from: [0.33, 1.0],
       sink: 0.09,
       solid: 0,
-      loop: 4.6,
+      once: true,
       rim: CONCERT_RIM,
       guests: () => [live.egel, live.eekhoorn, live.eekhoorn2, live.eekhoorn3, live.hert, live.zwijn]
     };
@@ -1227,7 +1260,7 @@ export default {
       live.eekhoorn3
     ]);
     const flies = {
-      vlinder1: butterfly(S, BELLS[0] - 1, BELLS[1] - 0.68, 'v1'),
+      vlinder1: butterfly(S, BELLS[0] + 3, BELLS[1] - 0.7, 'v1'),
       vlinder2: butterfly(S, ox, oz + 0.3, 'v2', '#bba6ea', '#f6efe2')
     };
 
@@ -1239,26 +1272,27 @@ export default {
     const jokes = {
       herten: deerLeaps(S, live.hert, LEAPS),
       graver: digger(S, live.eekhoorn, [
-        [tx - 1.9, tz + 0.75],
-        [tx - 2.5, tz + 0.2],
-        [tx - 1.5, tz + 1.35],
-        [tx - 3.3, tz + 0.7],
-        [tx - 1.2, tz + 2.0],
-        [tx - 0.3, tz + 1.15],
-        [tx - 0.9, tz + 1.5],
-        [tx - 2.6, tz + 1.5]
+        [tx + 1.7, tz + 0.75],
+        [tx + 2.4, tz + 0.2],
+        [tx + 1.3, tz + 1.35],
+        [tx + 3.1, tz + 0.7],
+        [tx + 1.1, tz + 2.0],
+        [tx + 2.0, tz + 1.7],
+        [tx + 2.7, tz + 1.4]
       ]),
       wangen: cheeks(
         S,
         live.eekhoorn3,
         [
-          [SQ3[0] - 0.55, SQ3[1] + 0.1],
-          [SQ3[0] - 0.2, SQ3[1] + 0.6],
-          [SQ3[0] + 0.75, SQ3[1] + 0.55],
-          [SQ3[0] + 1.1, SQ3[1] + 0.1],
-          [SQ3[0] + 0.3, SQ3[1] + 0.75]
+          // (fallen under the crown's left half)
+          [tx - 1.75, tz + 1.15],
+          [tx - 2.45, tz + 0.55],
+          [tx - 2.2, tz + 1.6],
+          [tx - 3.0, tz + 1.05],
+          [tx - 1.35, tz + 1.75]
         ],
-        [SQ3[0] + 0.36, SQ3[1] + 0.04]
+        [tx, tz],
+        theTree.hollow
       ),
       schurker: rubber(S, live.zwijn, BOARTREE, () => theShroom.state().digging)
     };
@@ -1306,7 +1340,8 @@ export default {
     );
     const tidy = tidyGnomes(S, { leaves, heap: 0, at: TIDYHEAP, wide: 1.5, ground: riseAt });
     const gnomes = gnomeTower(S, {
-      homes: GNOMES,
+      pine: GNOMEPINE,
+      log: GNOMELOG,
       // (where the tower stands: beside her as she comes in, else further back or west)
       spots: [
         [1.1, 0.0],
@@ -1422,6 +1457,41 @@ export default {
       beech: BEECH
     });
     S.steerTap(wake.steer);
+    // high grass that bends (wildgrass.js): among the trees that shut her out, and on the lane of sleeping pines from side to side.
+    // Not over what hides or lives in the wood's edge, nor where the red toadstool comes up
+    const KEEP_SHORT = [
+      [bx + 1.35, bz + 0.45, 0.9],
+      ...GNOMES.map(([x, z]) => [x, z, 1.2]),
+      ...OWL_HIDES.filter(q => q[2] !== 'pine').map(([x, z]) => [x, z, 1.1]),
+      ...BLUES.map(([x, z]) => [x, z, 0.3]),
+      ...shrooms.cards.map(c => [c.x, c.z, c.kind === 'fern' ? 0.5 : 0.35]),
+      // (nor between those by the ways and the camera: a tuft is twice as high as they are)
+      ...BYWAYS.flat().map(([x, z]) => [x, z + 0.4, 0.45]),
+      [WATCHER[0], WATCHER[1], 0.8]
+    ];
+    // (what stands there but the pines: round those it grows)
+    const PINE_AT = [...TALL, ...LANE.pairs.flatMap(q => q.trees)],
+      THINGS_THERE = S.solids.filter(q => !PINE_AT.some(([x, z]) => Math.hypot(q.x - x, q.z - z) < 0.12));
+    const highGrass = forestGrass(S, {
+      trunks: TALL,
+      low: LOW,
+      near,
+      lane: LANE,
+      box: BOX,
+      ok: (x, z) => {
+        if (KEEP_SHORT.some(([a, b, r]) => Math.hypot(a - x, b - z) < r)) return 0;
+        if (THINGS_THERE.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.1)) return 0;
+        if (inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < 0.3) return 0;
+        const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;
+        return on ? byEdge(edgeDist(on, x, z)) : 0;
+      },
+      figs: () => [S.eggCard(), ...Object.values(live).map(c => c.f), ...live.zwijn.figs.slice(1), ...bugs.figs],
+      toCam: (x, z) => {
+        const r = ROOMS.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
+        return inPoly(r.floor, x, z) || edgeDist(r.floor, x, z) < 2.5 ? r.cam.u : WAYCAM.u;
+      },
+      hues: ['#446637', '#557a42', '#5c8044', '#76975a']
+    });
     return {
       table,
       step: e => {
@@ -1443,6 +1513,7 @@ export default {
         for (const b of Object.values(flies)) b.step(e);
         bunch.step(e);
         grass.step(e);
+        highGrass.step(e);
         shrooms.step(e);
         harp.step(e);
         heks.step(e);

@@ -44,8 +44,21 @@ export function windows(S, houses, o = {}) {
     const sill = w.at[1] - w.h / 2 - (1 - p.sill / p.spec.h) * f.H;
     f.floatY = f.y = arms.floatY = arms.y = sill;
     // up: 0 out of sight below the sill .. 1 at the window
-    peekers[key] = { f, arms, h, w, up: 0, want: 0, stay: 0, frame: 0, sill };
+    peekers[key] = { f, arms, h, w, up: 0, want: 0, stay: 0, frame: 0, sill, at: [arms.x, arms.z] };
   }
+  // what hangs down or pours from her hands (the rug: 2 and 6, the can: 3) comes further out, clear of the flower box:
+  // towards the camera along its own line of sight, so that on the screen nothing moves
+  const reach = p => {
+    const [x, z] = p.at,
+      held = p.frame === 2 || p.frame === 6 || p.frame === 3,
+      // (the height of her hands, above the foot of the card)
+      mid = 0.35,
+      c = S.camera.position,
+      k = held ? (0.21 * p.h.out[1]) / Math.max(1, c.z - z) : 0;
+    p.arms.x = x + (c.x - x) * k;
+    p.arms.z = z + (c.z - z) * k;
+    p.arms.floatY = p.arms.y = p.sill + (c.y - p.sill - mid) * k;
+  };
   let night = null,
     morning = 0;
   const lookOut = (key, frame = 1, secs = 3) => {
@@ -112,7 +125,7 @@ export function windows(S, houses, o = {}) {
         p.f.g.visible = p.up > 0;
         p.arms.g.visible = p.up > 0.9;
         p.f.floatY = p.f.y = p.sill - (1 - k) * 0.48;
-        p.arms.floatY = p.arms.y = p.sill;
+        reach(p);
         p.f.setFrame(p.frame);
         p.arms.setFrame(p.frame);
       }
@@ -361,7 +374,7 @@ export function postman(S, o) {
         inside = false;
         // (with the sausages out of his bag he does not dawdle on his doorstep)
         if (inBag.trailing() && leg === 1 && pause > 2.2) pause = 0.5;
-        // her dog sits on a doorstep of his and howls with the accordion: he stops a little way off and listens until it
+        // her dog sits on a doorstep of his and listens to the accordion: he stops a little way off and listens until it
         // is over, or leaves that door out when he is nearly there already
         const D = o.dog && o.dog.f,
           sits = q => q && D && o.dog.state().job === 'howl' && Math.hypot(q[0] - D.x, q[1] - D.z) < 0.95,

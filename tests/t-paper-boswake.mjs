@@ -124,6 +124,8 @@ export default async function (t) {
   }
   assert.deepEqual((await st()).melody, [1,4,2,3,5]);
   assert(await wait("__p.toy('boswakker').film === 'finale'", 4));
+  assert(await wait("__music().solo === 'harp' && __music().loaded.includes('harp') && __music().vol === 0", 6),
+    'the fifth string starts the solo and silences the island');
   // the finale, as it goes: he plays, the music flies to the pines, they stand up, the bluebells open
   for (const [k, secs] of [[0, 2000], [1, 3200], [2, 3000], [3, 3000], [4, 3000]]) {
     await t.sleep(secs);
@@ -149,6 +151,7 @@ export default async function (t) {
   await t.ev(`__p.tap('harpist')`);
   await wait(`__p.toy('harpist').sitting`, 10);
   ok((await t.ev(`__p.toy('harpist')`)).sitting, 'a tap on him: she sits and he plays');
+  assert(await wait("__music().solo === 'harp'", 4), 'sitting with the animals plays the recording');
   // (guests counts the animals' groups, the boars one of them: six)
   await wait(`__p.toy('harpist').guests >= 6`, 45);
   const hs = await t.ev(`__p.toy('harpist')`);

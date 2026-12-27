@@ -97,7 +97,7 @@ export default async function (t) {
   // REOPEN=1: the game closed and opened again at every step, and halfway the jungle
   // (at the parcels: only the film. The unwrapping goes on until she does it, and left alone they open by themselves)
   const filmed = () => until(async () => !(await js(`__p.toy('fee')`)).film, 60);
-  const free = () => until(async () => !(await js('__p.info()')).playing, 18);
+  const free = () => until(async () => !(await js('__p.info()')).playing, 45);
   const reopen = async () => {
     if (!process.env.REOPEN) return;
     await free();
@@ -138,7 +138,7 @@ export default async function (t) {
       await shot('landed');
       const i = await js('__p.info()'),
         [x, z] = await me();
-      ok(Math.hypot(x + 24.6, z - 36.2) < 1.5, `in the clearing (${x.toFixed(1)}, ${z.toFixed(1)}; height ${i.h})`);
+      ok(Math.hypot(x - 0.9, z - 46.3) < 1.5, `washed ashore (${x.toFixed(1)}, ${z.toFixed(1)}; height ${i.h})`);
       ok((await js(`__p.toy('kermis')`)).alone, 'alone');
       await free();
       await shot('up');
@@ -147,6 +147,8 @@ export default async function (t) {
       const doors = () => js(`__p.toy('kermisdeuren')`);
       await free();
       const leaves = () => js(`__p.toy('reuzenbladeren')`);
+      // (from the film she is on the shore: along the water and round the corner first)
+      if ((await me())[1] > 41) await walk([[-10, 45], [-19, 45.4], [-26.8, 43.2], [-24.6, 37.6]]);
       await walk([[-22.4, 37.6], [-19.6, 38.3], [-16.6, 37.2]]);
       await reopen();
       // (the parrot has his say on the way)
@@ -163,6 +165,9 @@ export default async function (t) {
       await walk([[-4.2, UP ? 31 : 29.6]]);
       await t.sleep(1500);
       await shot('doors');
+      // (dressing up as a lion has a test of its own, t-fair-disguise.mjs)
+      await t.ev(`__p.toyDo('vermomming', 'wear')`);
+      await t.sleep(300);
       await touch(-5.88, 1.9, 28.9);
       ok(await until(async () => (await doors()).open, 25), 'the bell, the eyes, the great doors');
       await reach('square', 25);
@@ -193,11 +198,14 @@ export default async function (t) {
         await until(async () => (await fee()).t >= s, 8);
         await shot('ask-t' + s);
       }
-      for (const s of [0.5, 2.6, 4, 5.4, 9, 11.4, 12.7, 14.2, 17]) {
-        await until(async () => (await fee()).beat >= s, 12);
-        await shot('ask-' + String(s).padStart(4, '0'));
+      // (its parts: 1 and 2 the folding screens, 4 her roll, 5 the paper to pull, 6 it is empty)
+      for (const s of [1, 2, 3, 4, 5]) {
+        await until(async () => (await fee()).part >= s, 20);
+        await shot('ask-part' + s);
       }
-      await reach('asked', 12);
+      await t.click(400, 200);
+      ok(await until(async () => (await fee()).part === 6, 4), 'a tap pulls the last paper off the roll');
+      await reach('asked', 20);
       await free();
       await t.sleep(3000);
       await shot('asked');

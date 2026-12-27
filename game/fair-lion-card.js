@@ -109,11 +109,39 @@ const sitting = (g, chest = 0, lean = 0) => {
   paw(g, 214, 243);
 };
 
+/** on his four feet, a stroll: `k` 0 .. 3 which step. His head high, his tail up */
+const strolling = (g, k) => {
+  const up = [0, 5, 0, 5][k],
+    step = [
+      [-13, 12, 12, -12],
+      [-4, 3, 4, -3],
+      [12, -12, -13, 12],
+      [4, -3, -4, 3]
+    ][k];
+  tail(g, k % 2 ? [[58, 172 - up], [32, 160], [22, 134], [34, 112]] : [[58, 172], [30, 166], [16, 142], [22, 116]]); // prettier-ignore
+  // (the far legs in the shade)
+  for (const [x, d] of [
+    [84, step[1]],
+    [184, step[3]]
+  ]) {
+    piece(g, FUR2, C(x, 196 - up, x + d, 236, 14, 11));
+    piece(g, FUR2, E(x + d + 6, 244, 18, 11));
+  }
+  piece(g, FUR, S([[50, 190 - up], [58, 160 - up], [104, 150 - up], [176, 146 - up], [212, 168 - up], [208, 204 - up], [130, 216 - up], [68, 214 - up]])); // prettier-ignore
+  for (const [x, d] of [
+    [70, step[0]],
+    [196, step[2]]
+  ]) {
+    piece(g, FUR, C(x, 192 - up, x + d, 238, 17, 13));
+    paw(g, x + d + 7, 244);
+  }
+};
+
 export const LION = {
   w: 320,
   h: 280,
-  frames: 14,
-  does: ['asleep', 'asleep, breathing in', 'lies awake', 'yawns', 'sits', 'takes a breath', 'a tiny mew', 'was that me?', 'a very deep breath', 'roars', 'his mane over his face', 'shakes it', 'shakes it', 'proud'], // prettier-ignore
+  frames: 20,
+  does: ['asleep', 'asleep, breathing in', 'lies awake', 'yawns', 'sits', 'takes a breath', 'a tiny mew', 'was that me?', 'a very deep breath', 'roars', 'his mane over his face', 'shakes it', 'shakes it', 'proud', 'strolls', 'strolls', 'strolls', 'strolls', 'a paw to the rope', 'pulls it'], // prettier-ignore
   size: 1.6,
   still: true,
   thing: true,
@@ -141,6 +169,21 @@ export const LION = {
         mane(g, 200, 150, 46, 46);
         face(g, 204, 146, -0.3, 'shut', 'yawn');
       }
+    } else if (f > 13 && f < 18) {
+      const k = f - 14,
+        up = k % 2 ? 5 : 0;
+      strolling(g, k);
+      mane(g, 214, 122 - up, 44, 38);
+      face(g, 220, 124 - up, -0.04, 'glad');
+    } else if (f > 17) {
+      // (at the bell: his near paw up to the rope, and down with it)
+      const y = f === 18 ? 60 : 108;
+      sitting(g);
+      piece(g, FUR, C(206, 172, 262, y, 15, 14));
+      mane(g, 184, 100, 42, 38);
+      face(g, 190, 102, f === 18 ? -0.14 : 0, f === 18 ? 'open' : 'glad');
+      piece(g, FUR, E(264, y, 19, 17));
+      for (const d of [-5, 4]) line(g, FUR2, 2.4, [[264 + d, y - 13], [264 + d, y - 4]]); // prettier-ignore
     } else if (f === 10 || f === 11 || f === 12) {
       sitting(g);
       const s = f === 11 ? -1 : f === 12 ? 1 : 0;

@@ -4,6 +4,7 @@
 //   drawKid(g, 'anna', { view: 'side' | 'front' | 'back', pose, f, wear: { head, neck, hand, dress, back }, eyes })
 //   kidPoints('anna', view, pose, f) -> where her hand, the top of her head and her seat are (for things she holds or sits on)
 // Plain (no pose, nothing on) she is drawn exactly as before the dolls had joints.
+import { maneBehind, maneFront, maneBack, lionTail, lionNose } from './lion-suit.js';
 import { E, S, C, U, P, TAU, piece, ink, line, swing, WALK } from './cut.js';
 
 export const KID = {
@@ -77,12 +78,14 @@ export const POSES = [
   'hold',
   'up',
   'ride',
+  'bal',
   'floss',
   'hide',
   'swim',
   'scratch',
   'hink',
   'roei',
+  'leeg',
   'koud',
   'sup'
 ];
@@ -412,23 +415,24 @@ export const GRAAF = [
   [0.02, 0, 110, 150, 1.12, 0.3]
 ];
 /** Flat on her belly on the paddle board (supboard.js), which lays her card along it: 'up' is ahead and +x is down. She paddles with
- *  her two hands in turn. Every drawing: [her far hand: how far ahead of her shoulder and how far under it, in arms' lengths; her near and
- *  her far foot: how far up behind her]. Her near arm goes over the board's edge into the water: a card of its own (supboard.js).
+ *  her two hands in turn. Every drawing: [her near arm: how far it is turned ahead from straight down, and how long it shows, in arms' lengths; her
+ *  near and her far foot: how far up behind her]. Her far arm does what the near one does four drawings on. Her near arm hangs over the board's
+ *  edge, before the board, so it is a drawing of its own on a card before hers: the pose 'suparm'.
  *  0..3 the near hand pulls and the far one goes forward, 4..7 the other way about; 8 and 9 lying still, her feet waving;
  *  10 and 11 holding on tight as it wobbles */
 export const SUPS = [
-  [-0.5, 0.5, 10, 24],
-  [0.2, 0.1, 14, 20],
-  [0.8, 0.1, 19, 15],
-  [1.15, 0.4, 23, 11],
-  [1.05, 0.8, 24, 10],
-  [0.6, 1.0, 20, 14],
-  [0.1, 1.0, 15, 19],
-  [-0.4, 0.8, 11, 23],
-  [0.85, 0.7, 26, 8],
-  [0.85, 0.7, 9, 25],
-  [1.1, 0.6, 32, 2],
-  [1.1, 0.6, 2, 32]
+  [0.85, 1.25, 10, 24],
+  [0.35, 1.28, 14, 20],
+  [-0.2, 1.28, 19, 15],
+  [-0.7, 1.2, 23, 11],
+  [-0.95, 0.95, 24, 10],
+  [-0.2, 0.8, 20, 14],
+  [0.6, 0.85, 15, 19],
+  [1.05, 1.1, 11, 23],
+  [0.5, 0.92, 26, 8],
+  [0.5, 0.92, 9, 25],
+  [0.95, 1.05, 32, 2],
+  [0.95, 1.05, 2, 32]
 ];
 export const SUP_STROKE = 8,
   SUP_REST = [8, 9],
@@ -440,13 +444,6 @@ const fromBehind = o => {
     d = o.foot - foot;
   // (her head lower too: half of her back is behind it)
   return { ...o, headY: o.headY + d + 9, neck: o.neck + d, hem: hem + d, foot: foot + d };
-};
-/** the colours of her arm on its own: the arm, the hand, and a boy's short sleeve (or null) */
-export const armColours = (who, wear) => {
-  const o = dollOf(who),
-    on = ones(wear);
-  if (on) return [on.c, o.skin, null];
-  return wear.dress === 'verband' ? ['#fffaf0', '#fffaf0', null] : [o.skin, o.skin, o.boy ? shirtCol(o, wear) : null];
 };
 /** Picking something up (Oscar, 2026-12-23: "the animation for picking up a flower could be refined, feels a bit
  *  jumpy/jittery"): her arms went from her sides to out before her in one drawing. PLUK drawings lie in between: she bows a
@@ -482,14 +479,24 @@ export const LIG = 20,
   QUILTS = 20;
 // swimming seen from the side, how far her head is turned back up from her body, which lies along the water
 const HEAD_UP = 0.8;
+/** the slide's ladder (toys.js), in her card's measure (0.005 of the world): from rung to rung, and how far it leans */
+export const KLIM = { rung: 31, slant: 0.2235, foot: 10 };
+/** the seesaw's handle from its seat (toys.js), in her card's measure, and half of how far the plank tips */
+export const WIP = { at: [50, 46], tip: 0.165 };
 const clamp01 = v => Math.max(0, Math.min(1, v));
 function rig(o, view, pose, f) {
   // ('duik': lying along under water, both arms ahead as in 'up')
   const diving = pose === 'duik';
   if (diving) pose = 'up';
+  // ('bos': 'hold' with a flower in it: from behind, that hand is out beside her, so the flower shows past her)
+  const flower = pose === 'bos';
+  if (flower) pose = 'hold';
   // ('zoef0' and 'zoef1': racing down with both arms up, her hair flying behind her; two drawings, for the flutter)
   const racing = pose === 'zoef0' ? 0.55 : pose === 'zoef1' ? 0.8 : 0;
   if (racing) pose = 'up';
+  // ('bal': on the bouncy ball, hopball.js: astride as on her unicorn, from every side, a hand round each of its ears)
+  const ears = pose === 'bal';
+  if (ears) pose = view === 'side' ? 'ride' : 'hold';
   const s =
       f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
     sh = o.neck + 12,
@@ -566,8 +573,11 @@ function rig(o, view, pose, f) {
       r.hipN = [cx + 2, thigh];
       r.footN = [cx + 3, o.foot - 2];
       r.footF = [cx - 38, o.hem + 1];
-      r.handN = [cx + 13 + A * 0.92, sh + A * (f ? 0.45 : -0.5)];
-      r.handF = [cx - 12 - A * 0.92, sh + A * (f ? -0.5 : 0.45)];
+      // (0 and 1 on the spot; hopping along, the walk's drawings: her arms change over halfway)
+      const over = f === 1 || (f > 1 && f < 7);
+      r.handN = [cx + 13 + A * 0.92, sh + A * (over ? 0.45 : -0.5)];
+      r.handF = [cx - 12 - A * 0.92, sh + A * (over ? -0.5 : 0.45)];
+      r.upF = true;
     }
     if (pose === 'dig' || pose === 'schep' || pose === 'graaf') {
       const long = pose === 'graaf',
@@ -597,16 +607,20 @@ function rig(o, view, pose, f) {
     }
     // flat on her belly on the paddle board: her head up, her shins up behind her
     if (pose === 'sup') {
-      const [ahead, down, upN, upF] = SUPS[f] || SUPS[8],
+      const [, , upN, upF] = SUPS[f] || SUPS[8],
+        hand = ([x, y], i) => {
+          const [a, l] = SUPS[i] || SUPS[8];
+          return [x + A * l * Math.cos(a), y - A * l * Math.sin(a)];
+        },
         knee = o.hem + 4,
         shin = (up, x) => {
           const a = 0.75 + (up / 32) * 1.2;
           return [x - 24 * Math.sin(a), knee + 24 * Math.cos(a)];
         };
-      r.shN = [cx + 7, sh + 2];
+      r.shN = [cx + 9, sh + 3];
       r.shF = [cx + 2, sh];
-      r.handN = r.shN;
-      r.handF = [cx + 2 + A * down, sh - A * ahead];
+      r.handN = hand(r.shN, f);
+      r.handF = hand(r.shF, f < SUP_STROKE ? (f + 4) % SUP_STROKE : f);
       r.hipN = [cx + 7, thigh];
       r.hipF = [cx - 5, thigh];
       r.kneeN = [cx + 8, knee];
@@ -630,8 +644,8 @@ function rig(o, view, pose, f) {
       r.footN = [cx + 13, o.hem - 12 + L * 0.92];
       r.hipF = [cx - 2, o.hem - 12];
       r.footF = [cx + 1, o.hem - 2];
-      r.handN = [cx + 24, sh + A * 0.78];
-      r.handF = [cx + 12, sh + A * 0.86];
+      r.handN = ears ? [cx + 36, o.hem - 40] : [cx + 24, sh + A * 0.78];
+      r.handF = ears ? [cx + 48, o.hem - 42] : [cx + 12, sh + A * 0.86];
     }
     // Carry the short spade low in one hand. For a scoop the far hand takes the T
     // and the near one slides down the shaft, lifting the load from underneath.
@@ -689,7 +703,7 @@ function rig(o, view, pose, f) {
     //   rekT0..3  hanging before it with bent arms, pulled up in steps until it is at her hips
     //   rekS0..2  leaning on it with straight arms, her legs a little back, down, a little forward
     //   rekF0..6  the same with her legs folded up towards her, further each time: rolling round it
-    //   rekZ      sitting on it
+    //   rekZ      sitting on it; rekZ1..3 her feet kicked out
     //   rekK0..2  hanging by her knees: her shins folded over it, her arms and hair falling past her head
     const rek = /^rek([TSFZK])(\d?)$/.exec(pose);
     if (rek) {
@@ -729,8 +743,10 @@ function rig(o, view, pose, f) {
         r.hipF = [cx - 1, o.hem - 11];
         r.kneeN = [cx + 38, o.hem - 7];
         r.kneeF = [cx + 32, o.hem - 11];
-        r.footN = [cx + 40, o.hem + L * 0.7];
-        r.footF = [cx + 33, o.hem + L * 0.62];
+        // (n: 1 the near foot kicked out before her, 2 the far one, 3 both drawn up; tickletoes.js)
+        const kick = m => n === m || n === 3;
+        r.footN = kick(1) ? [cx + 38 + L * 0.72, o.hem - 9 - L * 0.12] : [cx + 40, o.hem + L * 0.7];
+        r.footF = kick(2) ? [cx + 32 + L * 0.72, o.hem - 14 - L * 0.12] : [cx + 33, o.hem + L * 0.62];
         r.handN = [cx + 17, o.hem - 8];
         r.handF = [cx - 4, o.hem - 8];
       }
@@ -857,6 +873,54 @@ function rig(o, view, pose, f) {
     // jumping bales of straw (strawjump.js). 'bok' the leapfrog: her legs out before her, one each side, her hands down on the top bale;
     // 'sprong' the hop: one leg far ahead, the other behind, her arms up; 'duw' both hands flat against the pile;
     // 'trap0' to 'trap3' her legs kicking, on her tummy up on the pile or head first in the hay
+    // up a ladder: 'klim0' .. 'klim7' are two rungs of it. The foot that stands stays on its rung while she goes up, the other
+    // one reaches for the next; her hands on the rails the other way about. 'klimduw': at the top, both hands against what is up there
+    const klim = /^klim(\d|duw)$/.exec(pose);
+    if (klim) {
+      const push = klim[1] === 'duw',
+        u = push ? 3 : +klim[1] / 4,
+        wave = q => (((q % 2) + 2) % 2 < 1 ? (((q % 2) + 2) % 2) - 0.5 : 1.5 - (((q % 2) + 2) % 2)) * KLIM.rung,
+        n = wave(u),
+        v = wave(u + 1),
+        on = (x, dy) => x - KLIM.slant * dy;
+      r.over = true;
+      r.hipN = [cx + 5, o.hem - 8];
+      r.hipF = [cx - 3, o.hem - 10];
+      r.footN = [on(cx + 20, n), o.foot - 10 + n];
+      r.footF = [on(cx + 20, v), o.foot - 12 + v];
+      r.handN = push ? [cx + 13 + A * 1.05, sh - 2] : [on(cx + 46, v), sh - 8 + v * 0.9];
+      r.handF = push ? [cx + 8 + A * 1.1, sh - 10] : [on(cx + 46, n), sh - 10 + n * 0.9];
+    }
+    // on a seesaw: 'wip0' (her end up) .. 'wip4' (her end down): astride, both hands on its handle wherever that is as the plank
+    // tips (she leans half as far as the plank does); 'wipL': thrown up off it, still sitting, her arms in the air
+    const wip = /^wip([0-4L])$/.exec(pose);
+    if (wip) {
+      const flies = wip[1] === 'L',
+        q = flies ? 0 : (+wip[1] - 2) / 2,
+        a = q * WIP.tip,
+        hx = cx - 2 + WIP.at[0] * Math.cos(a) - WIP.at[1] * Math.sin(a),
+        hy = o.hem + 10 - WIP.at[1] * Math.cos(a) - WIP.at[0] * Math.sin(a);
+      r.over = true;
+      r.hipN = [cx + 5, o.hem - 9];
+      r.hipF = [cx - 1, o.hem - 11];
+      r.footN = flies ? [cx + 24 + L * 0.6, o.hem + 6] : [cx + 21 - q * 5, o.hem - 8 + L * (0.86 + 0.1 * q)];
+      r.footF = flies ? [cx + 14 + L * 0.6, o.hem + 12] : [cx + 13 - q * 5, o.hem - 8 + L * (0.84 + 0.1 * q)];
+      r.handN = flies ? [cx + 13 + A * 1.2, sh - A * 0.85] : [hx, hy];
+      r.handF = flies ? [cx - 12 - A * 1.3, sh - A * 0.7] : [hx + 3, hy - 3];
+    }
+    // down a slide, her legs along the chute, both arms in the air
+    // ('glijv': where it levels out)
+    if (pose === 'glij' || pose === 'glijv') {
+      const l = L + 20,
+        down = pose === 'glij' ? 0.45 : 0.05;
+      r.toe = 1;
+      r.hipN = [cx + 6, o.hem - 8];
+      r.hipF = [cx, o.hem - 12];
+      r.footN = [cx + 6 + l * 0.89, o.hem - 8 + l * down];
+      r.footF = [cx + l * 0.89, o.hem - 12 + l * down];
+      r.handN = [cx + 13 + A * 1.3, sh - A * 0.95];
+      r.handF = [cx - 12 - A * 1.45, sh - A * 0.8];
+    }
     if (pose === 'bok') {
       r.over = true;
       r.hipN = [cx + 6, o.hem - 8];
@@ -958,8 +1022,8 @@ function rig(o, view, pose, f) {
     r.handL = [cx - w0 - 5, sh + A * 0.9];
     r.handR = [cx + w0 + 5, sh + A * 0.9];
   }
-  // (no oar! her two empty hands held out to us)
-  if (pose === 'roei') {
+  // (no oar! her two empty hands held out to us; 'leeg': on her feet)
+  if (pose === 'roei' || pose === 'leeg') {
     r.handL = [cx - w0 - A * 0.92, sh + A * 0.22];
     r.handR = [cx + w0 + A * 0.92, sh + A * 0.22];
   }
@@ -978,6 +1042,8 @@ function rig(o, view, pose, f) {
     r.handL = [cx - 9, sh + A * 0.62];
     r.handR = [cx + 9, sh + A * 0.62];
     r.armsFront = view === 'front';
+    if (ears) for (const [q, a] of [['L', -1], ['R', 1]]) r['hand' + q] = [cx + a * 21, o.hem - 40];
+    if (flower && view === 'back') r.handL = [cx - w0 - A * 0.9, sh + A * 0.55];
   }
   if (pose === 'pluk') {
     const [u, v] = plukAt(f),
@@ -996,7 +1062,8 @@ function rig(o, view, pose, f) {
   }
   // on the paddle board, from behind: her two hands in the water, one on each side
   if (pose === 'sup') {
-    const [ahead, , upN, upF] = SUPS[f] || SUPS[8];
+    const [turn, , upN, upF] = SUPS[f] || SUPS[8],
+      ahead = turn * 0.9;
     r.legs = [];
     // (her shins are up, her soles to us)
     r.soles = [
@@ -1034,6 +1101,17 @@ function rig(o, view, pose, f) {
       [15, 0]
     ];
   }
+  // flat on her tummy in the sand after a big jump (swingjokes.js lays the card down): arms and legs out; 1 and 2: wriggling
+  if (pose === 'plat') {
+    const w = [0, 7, -7][f] || 0;
+    r.dance = { hip: 0, shift: 0, dip: 0, tilt: 0 };
+    r.legs = [
+      [-33 + w, 0],
+      [33 + w, 0]
+    ];
+    r.handL = [cx - w0 - A * 1.12, sh - A * 0.5 + w];
+    r.handR = [cx + w0 + A * 1.12, sh - A * 0.38 - w];
+  }
   // counting at hide and seek, seen from the front: her elbows out, a hand over each eye
   if (pose === 'hide' && view === 'front') r.hide = true;
   if (pose === 'think') {
@@ -1061,7 +1139,7 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
     r = rig(o, view, pose, f),
     top = [r.cx + (view === 'side' ? 4 : 0), o.headY - o.head - 8],
     seat = [r.cx, o.hem + 6];
-  if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar };
+  if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar, foot: r.footN };
   if (pose === 'spade') {
     const hand = view === 'side' ? r.handN : view === 'front' ? r.handR : r.handL;
     return { hand, hold: hand, top, seat };
@@ -1084,6 +1162,19 @@ const shoe = (g, col, [x, y], rx, toe, turn = null) => {
   g.rotate(turn);
   g.translate(-x, -y);
   piece(g, col, E(x + 5, y - 3, 7.5, rx));
+  g.restore();
+};
+/** her foot without its shoe (swingjokes.js): a striped sock. `up` as in `shoe`: her toes up */
+const sock = (g, o, [x, y], toe, turn = null) => {
+  g.save();
+  if (turn !== null) {
+    g.translate(x, y);
+    g.rotate(turn);
+    g.translate(-x, -y);
+  }
+  const up = toe || turn !== null;
+  piece(g, '#FCF8F1', up ? E(x + 4, y - 3, 6.8, 10.5) : E(x + 4, y + 5, 10.5, 6.8));
+  ink(g, o.shoe2, up ? E(x + 4, y - 11, 5, 3) : E(x + 12, y + 5, 3, 5));
   g.restore();
 };
 /** the dress, a little A, with a band at the hem; a bought dress is another colour, the rainbow one is six strips */
@@ -1309,7 +1400,7 @@ const collar = (g, o, cx) =>
 function eyeAt(g, x, y, r, eyes) {
   // ('up': looking up, thinking: the dot a little higher)
   if (eyes === 'up' || eyes === 'confused') y -= r * 0.45;
-  if (eyes === 'sad') y += r * 0.3;
+  if (eyes === 'sad') y += r * 0.12;
   if (eyes !== 'shut') {
     ink(g, '#33262e', E(x, y, r * 0.86, r * 1.08));
     ink(g, '#fff', E(x + r * 0.3, y - r * 0.4, r * 0.32, r * 0.32));
@@ -1343,10 +1434,11 @@ function moody(g, mood, l, r, m, col, brows = [true, true]) {
   const sad = mood === 'sad',
     // (sad: the inner ends up, the outer ones down. Confused: one low, its inner end never down (that is cross), the other high up in an arch)
     brow = ([x, y], s) =>
-      stroke('#33262e', 3.4, () => {
+      // (sad only a little: thinner, hardly slanting. Steep ones over a deep mouth made her look heartbroken)
+      stroke('#33262e', sad ? 2.7 : 3.4, () => {
         if (sad) {
-          g.moveTo(x + s * 8, y - 8);
-          g.quadraticCurveTo(x + s * 1, y - 11, x - s * 6, y - 16);
+          g.moveTo(x + s * 7, y - 11);
+          g.quadraticCurveTo(x + s * 1, y - 13.5, x - s * 5.5, y - 14.8);
         } else if (s < 0) {
           g.moveTo(x - 7, y - 8.5);
           g.quadraticCurveTo(x, y - 13, x + 7, y - 11.5);
@@ -1359,7 +1451,7 @@ function moody(g, mood, l, r, m, col, brows = [true, true]) {
   if (brows[1]) brow(r, 1);
   const [x, y] = m;
   stroke(col || '#8a3d4c', 3.4, () => {
-    if (sad) g.arc(x, y + 7, 7.5, Math.PI * 1.17, Math.PI * 1.83);
+    if (sad) g.arc(x, y + 9.5, 10, Math.PI * 1.32, Math.PI * 1.68);
     else {
       g.moveTo(x - 7, y + 2.5);
       g.quadraticCurveTo(x - 3.5, y - 2, x, y + 1);
@@ -1369,7 +1461,7 @@ function moody(g, mood, l, r, m, col, brows = [true, true]) {
   g.restore();
 }
 /** her head goes along with it: sad it hangs a little, confused it is on one side */
-const MOOD_TIP = { sad: 0.13, confused: -0.12 };
+const MOOD_TIP = { sad: 0.05, confused: -0.12 };
 /** "hmm": a small shut mouth pushed to one side, thinking (her pose 'think') */
 function hmm(g, x, y, col = '#8a3d4c') {
   if (!g.colour) return;
@@ -2603,7 +2695,8 @@ function kidSide(g, o, R, wear, eyes) {
     sk2 = on ? on.c2 : o.skin2;
   const boy = o.boy && !on,
     sc = shirtCol(o, wear),
-    ho = on ? tucked(o) : o;
+    suit = wear.leeuw || '',
+    ho = on || suit.includes('m') ? tucked(o) : o;
   // (bent over, all but her legs is turned about her waist: the legs are drawn with that undone)
   const H = R.hinge,
     straight = leg => () => {
@@ -2621,7 +2714,8 @@ function kidSide(g, o, R, wear, eyes) {
       piece(g, sk2, C(...R.hipF, ...R.kneeF, legR));
       piece(g, sk2, C(...R.kneeF, ...R.footF, legR));
     } else piece(g, sk2, C(...R.hipF, ...R.footF, legR));
-    shoe(g, o.shoe2, R.footF, 12, R.toe || R.kneel, R.turn);
+    if (wear.sock && R.upF) sock(g, o, R.footF, R.toe || R.kneel, R.turn);
+    else shoe(g, o.shoe2, R.footF, 12, R.toe || R.kneel, R.turn);
     if (boy && !R.kneel) shortLeg(g, R.hipF, R.kneeF || R.footF, true);
   });
   const nearLeg = straight(() => {
@@ -2630,10 +2724,12 @@ function kidSide(g, o, R, wear, eyes) {
       piece(g, sk, C(...R.hipN, ...R.kneeN, legR));
       piece(g, sk, C(...R.kneeN, ...R.footN, legR));
     } else piece(g, sk, C(...R.hipN, ...R.footN, legR));
-    if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel, R.turn);
+    if (wear.sock && !R.upF) sock(g, o, R.footN, R.toe || R.kneel, R.turn);
+    else if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel, R.turn);
     if (boy && !R.kneel) shortLeg(g, R.hipN, R.kneeN || R.footN, false);
   });
   if (on) tail(g, cx - 18, o.hem - 14, 1, on);
+  if (suit.includes('s')) lionTail(g, cx - 16, o.hem - 16, -1);
   if (!R.toe && !R.over) farLeg();
   if (!R.around) {
     piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8));
@@ -2672,14 +2768,26 @@ function kidSide(g, o, R, wear, eyes) {
   }
   onHead(g, R, () => headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }));
 }
+/** nothing but her near arm, as kidSide draws it */
+function armAlone(g, o, R, wear) {
+  if (wear.dress === 'verband') return wrapped(g, C(...R.shN, ...R.handN, 8, 9), 8);
+  const on = ones(wear);
+  piece(g, on ? on.c : o.skin, C(...R.shN, ...R.handN, 6.5, 8));
+  if (on) piece(g, o.skin, E(...R.handN, 6, 6), 0.4);
+  else if (o.boy) sleeve(g, shirtCol(o, wear), R.shN, R.handN);
+}
 /** her head seen from the side: the hair behind, the face, then the hair on top with a fringe (and the clip) */
 function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
   const { cx } = R,
     hy = o.headY,
     r = o.head;
+  const suit = wear.leeuw || '',
+    mane = suit.includes('m');
+  if (mane) maneBehind(g, cx + 2, hy, r);
   hairSideBack(g, ho, R);
   piece(g, o.skin, E(cx + 4, hy, r, r - 1));
   hairSideTop(g, ho, R);
+  if (mane) maneFront(g, cx + 4, hy, r, true);
   if (on) {
     piece(g, on.c, arc(cx + 4, hy, r - 8, r + 9, Math.PI * 0.62, Math.PI * 1.86));
     maneTuft(
@@ -2695,7 +2803,7 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
     hoodTop(g, on, cx + 6, hy, r, 0.6);
   }
   if (wear.lik) licked(g, o, cx + 4, hy, r, true, wear.head);
-  hatOn(g, wear, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
+  if (!mane) hatOn(g, wear, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
   // face: two dot eyes (the far one a little smaller), rosy cheeks, a small smile
   // (her eyes shut in the hug)
   const look = R.around ? 'shut' : eyes === 'open' ? (R.think ? 'up' : o.mood || eyes) : eyes;
@@ -2715,6 +2823,7 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
       true
     ]);
   else smile(g, cx + 20, hy + 18, 0.35, Math.PI - 0.5, wear.baard ? '#4a2320' : o.mouth);
+  if (suit.includes('n')) lionNose(g, cx + 20, hy + 13, true);
   if (wear.duik != null) goggles(g, o, cx, 'side', eyes, wear);
   else if (o.bril)
     glasses(g, [[cx + 28, hy + 6]], 7.5, 10, [
@@ -2840,7 +2949,8 @@ function legsApart(g, o, R, wear, back) {
     if (wear.dress === 'piraat' && i === (back ? 0 : 1)) pegLeg(g, o, top, foot, back ? o.skin2 : o.skin, back);
     else {
       piece(g, col, U(C(...top, ...knee, 8), C(...knee, ...foot, 8)));
-      piece(g, back ? o.shoe2 : o.shoe, back ? E(foot[0], foot[1] + 3, 10, 7) : E(foot[0], foot[1] + 6, 10.5, 8));
+      if (wear.sock && i === (back ? 0 : 1)) sock(g, o, [foot[0] - 4, foot[1]], false);
+      else piece(g, back ? o.shoe2 : o.shoe, back ? E(foot[0], foot[1] + 3, 10, 7) : E(foot[0], foot[1] + 6, 10.5, 8));
     }
     if (o.boy && !on) shortLeg(g, [top[0], top[1] - 4], knee, back);
   }
@@ -2858,7 +2968,9 @@ function kidFB(g, o, R, wear, eyes, back) {
     r = o.head,
     legR = 8,
     on = ones(wear),
-    ho = on ? tucked(o) : o;
+    suit = wear.leeuw || '',
+    mane = suit.includes('m'),
+    ho = on || mane ? tucked(o) : o;
   const boy = o.boy && !on;
   // (`only` 'L' or 'R': that one arm, for the floss, where one is in front of her and the other behind)
   const arms = (col, only) => {
@@ -2878,6 +2990,7 @@ function kidFB(g, o, R, wear, eyes, back) {
   };
   const hip = R.hip || 0;
   const wg = WINGS[wear.back];
+  if (!back && suit.includes('s')) lionTail(g, cx + 14, o.hem - 18, 1);
   if (!back && wg) {
     wing(g, cx + 12, sh + 2, 1, 1, false, wg);
     wing(g, cx - 12, sh + 2, -1, 1, false, wg);
@@ -2892,12 +3005,12 @@ function kidFB(g, o, R, wear, eyes, back) {
   }
   // (dancing, her head goes along about her neck: `tip` before what belongs to it, `untip` after)
   const D = R.dance,
-    tilt = !D && !back && (o.mood === 'confused' ? -0.1 : o.mood === 'sad' ? 0.05 : 0),
+    tilt = !D && !back && (o.mood === 'confused' ? -0.1 : o.mood === 'sad' ? 0.03 : 0),
     tip = () => {
       if (D) danceTip(g, o, R);
       else if (tilt) {
         g.save();
-        g.translate(cx, o.neck + (o.mood === 'sad' ? 3 : 0));
+        g.translate(cx, o.neck + (o.mood === 'sad' ? 1 : 0));
         g.rotate(tilt);
         g.translate(-cx, -o.neck);
       }
@@ -2918,7 +3031,8 @@ function kidFB(g, o, R, wear, eyes, back) {
         on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin,
         C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR)
       );
-      piece(
+      if (wear.sock && i === (back ? 0 : 1)) sock(g, o, [cx + sx - 4, o.foot - 2 - l], R.big);
+      else piece(
         g,
         back ? o.shoe2 : o.shoe,
         back
@@ -2998,7 +3112,9 @@ function kidFB(g, o, R, wear, eyes, back) {
       tail(g, cx + 4, o.hem - 12, -1, on);
     }
     if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
-    hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
+    if (mane) maneBack(g, cx, hy, r);
+    else hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
+    if (suit.includes('s')) lionTail(g, cx + 2, o.hem - 20, 1);
     if (wear.duik != null) goggles(g, o, cx, 'back', eyes, wear);
     untip();
     return;
@@ -3006,6 +3122,7 @@ function kidFB(g, o, R, wear, eyes, back) {
   // the face, straight on: hair behind at the sides, a fringe on top
   tip();
   if (on) piece(g, on.c2, E(cx, hy - 1, r + 10, r + 7));
+  if (mane) maneBehind(g, cx, hy, r);
   hairFrontBack(g, ho, R);
   piece(g, o.skin, E(cx, hy, r, r - 1));
   hairFrontTop(g, ho, R);
@@ -3023,7 +3140,8 @@ function kidFB(g, o, R, wear, eyes, back) {
     hoodTop(g, on, cx, hy, r);
   }
   if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
-  hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
+  if (mane) maneFront(g, cx, hy, r, false);
+  else hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
   const look = eyes === 'open' ? (R.think ? 'up' : o.mood || eyes) : eyes;
   if (wear.dress === 'piraat') patch(g, cx - 14, hy + 8, [cx - 34, hy - 10], [cx + 26, hy - 16]);
   else eyeAt(g, cx - 14, hy + 8, 5, look);
@@ -3041,6 +3159,7 @@ function kidFB(g, o, R, wear, eyes, back) {
       true
     ]);
   else smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, wear.baard ? '#4a2320' : o.mouth);
+  if (suit.includes('n')) lionNose(g, cx, hy + 14, false);
   if (wear.duik != null) goggles(g, o, cx, 'front', eyes, wear);
   else if (o.bril)
     glasses(
@@ -3635,6 +3754,12 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
     // (no wings and nothing in her hand to lie on)
     kidFB(g, o, R, { ...(wear || NONE), back: null, hand: null }, eyes, false);
     g.restore();
+    return;
+  }
+  // (on the paddle board: her near arm alone, on the card before hers)
+  if (pose === 'suparm') {
+    const o = dollOf(who, look);
+    if (view === 'side') armAlone(g, o, rig(o, 'side', 'sup', f), wear || NONE);
     return;
   }
   const doll = dollOf(who, look),

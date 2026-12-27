@@ -813,6 +813,7 @@ export function bosBugs(S, spots) {
     rups4: changer(S, 'rups4', 4, spots.witch)
   };
   return {
+    figs: Object.values(all).map(b => b.f).filter(Boolean),
     step: dt => {
       for (const b of Object.values(all)) b.step(dt);
     },

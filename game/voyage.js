@@ -92,7 +92,7 @@ export function voyage(S, ferry, over = null) {
     st = ferry.state(),
     [A, B] = st.moors.map(([x, z]) => ({ x, z }));
   const dx = B.x - A.x,
-    dz = (over?.z ?? B.z) - A.z,
+    dz = (over ? A.z + 59 : B.z) - A.z,
     L = Math.hypot(dx, dz),
     ux = dx / L,
     uz = dz / L,
@@ -108,33 +108,50 @@ export function voyage(S, ferry, over = null) {
   const gold = paper('#f2c65c'),
     red = paper('#e8505b'),
     white = paper('#fbf5ea');
-  // in steps from the beach's mooring: out east, round the lagoon to the south, and the last ones in a row going east, on
-  // the line to where the island comes up (`over`). So the film after the seventh goes straight on, nothing turns round
-  // (well west of the fair's boardwalk, its jetty and the water its coaster drops into: lands.js, fair-track.js)
+  // in steps from the beach's mooring: out east, winding south, and the last ones in a row going east, at the height of the
+  // lost star and on the line to where the island comes up beside it (`over`). So she sees the star before her, and the film
+  // after the seventh goes straight on, nothing turns round
   const WAY = [
+      [6.2, 5],
+      [9, 12.3],
+      [6.4, 19.8],
+      [3.2, 27],
+      [4.6, 34]
+    ],
+    LAST = [
+      [-23.6, 1.4],
+      [-16.4, 0.1]
+    ],
+    // once the island is up, its shore and jetty lie on that way: then they go wide round it in the south
+    // (well west of the fair's boardwalk, its jetty and the water its coaster drops into: lands.js, fair-track.js)
+    WIDE = [
       [6.2, 5],
       [7.4, 15.5],
       [5.2, 27],
       [3.2, 38.5],
-      [4.6, 49.5]
+      [4.6, 49.5],
+      [13.6, 58.2],
+      [22.6, 59]
     ],
-    LAST = [
-      [-27, -0.8],
-      [-18, 0]
-    ],
-    ringAt = i =>
-      i < WAY.length || !over
-        ? { x: A.x + (WAY[i] || WAY[4])[0], z: A.z + (WAY[i] || WAY[4])[1] }
-        : { x: over.x + LAST[i - WAY.length][0], z: over.z + LAST[i - WAY.length][1] };
-  const rings = [0, 1, 2, 3, 4, 5, 6].map(i => {
-    const p = ringAt(i),
-      g = new THREE.Group();
-    g.position.set(p.x, WATER_Y + 0.15, p.z);
-    S.world(g);
+    risen = () => !over || !!S.shared.island?.risen(),
+    ringAt = (i, wide) => {
+      if (!wide && i >= WAY.length) return { x: over.x + LAST[i - WAY.length][0], z: over.z + LAST[i - WAY.length][1] };
+      const [x, z] = (wide ? WIDE : WAY)[i];
+      return { x: A.x + x, z: A.z + z };
+    },
     // it faces the way, so the boat goes through; but never quite edge-on to the camera, which looks north
-    const a = i ? ringAt(i - 1) : A,
-      b = i < 6 ? ringAt(i + 1) : { x: p.x + 1, z: p.z };
-    g.rotation.y = Math.min(0.9, Math.atan2(b.x - a.x, b.z - a.z));
+    lay = (r, i, wide) => {
+      const p = ringAt(i, wide),
+        a = i ? ringAt(i - 1, wide) : A,
+        b = i < 6 ? ringAt(i + 1, wide) : { x: p.x + 1, z: p.z };
+      r.wide = wide;
+      r.p = p;
+      r.g.position.set(p.x, WATER_Y + 0.15, p.z);
+      r.g.rotation.y = Math.min(0.9, Math.atan2(b.x - a.x, b.z - a.z));
+    };
+  const rings = [0, 1, 2, 3, 4, 5, 6].map(i => {
+    const g = new THREE.Group();
+    S.world(g);
     const parts = [];
     // folded card (Oscar, 2026-12-01: "just do it all": nothing smooth and round): eight thick pieces of card, red and
     // white, standing as an eight-sided ring with a flat side down on the water
@@ -158,7 +175,9 @@ export function voyage(S, ferry, over = null) {
       parts.push(m);
     } // (big enough for the boat with her unicorn standing in it: Oscar saw it go through the ring)
     g.visible = false;
-    return { g, p, parts, done: false, wob: 0, up: 0 };
+    const r = { g, parts, done: false, wob: 0, up: 0 };
+    lay(r, i, !over);
+    return r;
   });
   let passed = 0,
     trips = -1,
@@ -406,6 +425,8 @@ export function voyage(S, ferry, over = null) {
         const wants =
             rows && !!S.gear.oars && rowT > 0.7 + i * 0.45 && !(fs.lies === 'regenboog' && S.gear.parrotOar === 'back'),
           was = r.up;
+        // (only while it is under water, and all seven of them)
+        if (!was && r.wide !== risen() && rings.every(o => !o.up || o.wide === risen())) lay(r, i, risen());
         r.up = Math.max(0, Math.min(1, r.up + (wants ? dt / 0.9 : -dt / 0.7)));
         r.g.visible = r.up > 0;
         if (!r.g.visible) continue;

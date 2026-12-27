@@ -92,6 +92,7 @@ import { hopWay, curtain, waterPaper } from './gorge.js';
 import { eastCam } from './eastcam.js';
 import { flowerCave } from './flowercave.js';
 import { ropeBridge, crags, needles, waterSlide } from './peak.js';
+import { tarnDress } from './tarn.js';
 import { monkeys } from './monkeys.js';
 import { ALPENROSE, GENTIAN, turf, strata, rockGarden } from './alpine.js';
 
@@ -336,7 +337,7 @@ export default {
     // the play lawn (east of the way to the beach): the trampoline and the tumble bar at the back, the bar on its worn patch
     // (tumblebar.js); the football before them; the bales to jump over in front (strawjump.js)
     const BARS = [32.8, 3.3],
-      BARSOIL = blob(BARS[0], BARS[1], 2.0, 1.2, 477, 40, 0.09),
+      BARSOIL = blob(BARS[0], BARS[1], 1.55, 1.05, 477, 40, 0.09),
       // (and the donkey's: it stands at its bale all day)
       DONKEYSOIL = blob(12.5, 5.6, 1.9, 1.0, 479, 40, 0.1);
     const PLAYFIELD = blob(29.4, 6.9, 6.3, 5.4, 471, 48, 0.05);
@@ -532,6 +533,8 @@ export default {
         root.add(slab(inset(pts, 0.25), h + 0.01, 0.01, i === TIERS.length - 1 ? MOSS : CAP, CAP));
       });
       root.add(slab(TARN, H_GRASS + 0.02, 0.02, P('water'), whiteEdge));
+      // (no stones on its south side, where they walk out of it)
+      tarnDress(S, TARN, 65.5, -2.2, H_GRASS, [[65.3, -0.9, 0.62]]);
       // the arch the curtain pours off, from rock to rock over the gorge
       const ax0 = CURTAIN_X + 0.04,
         ax1 = CURTAIN_X + 0.56;
@@ -579,6 +582,7 @@ export default {
         mats: [P('stone'), P('rock')],
         depth: 0.4,
         width: 1.1,
+        bank: 1.25,
         wet: (x, z) => inPoly(STREAM, x, z)
       }
     );
@@ -984,7 +988,8 @@ export default {
       ].map(([a, b]) => [SHED[0] + a, SHED[1] + b])
     );
     // (north-east in the yard, clear of the long table, and not so far east that the pasture's shed stands before it)
-    henHouse(S, 32.5, G(32.5, -15.0), -15.0);
+    // (turned a little clockwise: its pop hole looks a bit to the west, at the yard)
+    henHouse(S, 32.5, G(32.5, -15.0), -15.0).rotation.y = -0.26;
     const theWell = well(S, 22.0, G(22.0, -7.9), -7.9);
     S.solid({ x: 22.0, z: -7.9, r: 0.75 });
     // (no fence along the yard's front: with the pens just below it, two fences ran side by side. Oscar, 2026-12-22)
@@ -993,7 +998,7 @@ export default {
     // mountain's first ledge, over the rope bridge (goats belong on rocks) (candy.js wanderer)
     // the yard's hens (farm-jokes.js): one's straw nest against the hen house, out of the way of its door; the other's
     // dust bath, a bare hollow in the grass beside it, where no grass grows
-    const HENNEST = [31.5, -14.2],
+    const HENNEST = [31.33, -14.49],
       DUST = [31.7, -11.3];
     root.add(
       slab(blob(...DUST, 0.62, 0.4, 88, 20, 0.08), G(...DUST) + 0.005, 0.004, paper('#cdb389'), paper('#cdb389'))
@@ -1303,9 +1308,9 @@ export default {
         sisterWall: () => walls[3], // (her sister climbs up the last wall for the hatching, and down it after the stars)
         beacon: true,
         // (in the storm the nest is wet and cold: the egg goes in only after the night in the shed, shednight.js)
-        notNow: () => !!stormNight?.dark(),
+        notNow: () => !!stormNight?.early(),
         cold: () => stormNight.atNest(),
-        slideAt: [58.15, -14.35], // (beside the slide's mouth, where her sister waits to go down with her)
+        slideAt: [58.0, -15.25], // (a little way off the slide's mouth, clear of the unicorn who stands behind her: her sister's turn is the last)
         after: done => herd.summit.start(done)
       });
     }
@@ -1839,15 +1844,19 @@ export default {
         N = x => [x, gN(x)],
         Z = x => [x, gS(x)];
       // (in the gorge she and the camera look east along the walls: what grows there turns to meet them)
-      const WEST = [-1.3, 0],
-        inGorge = q => ({ ...q, turn: WEST });
+      // (whole and clear of the rock, so a little smaller, and the ferns turned less: the stones between them stay free)
+      const inGorge = q => ({
+        ...q,
+        k: q.k * (q.kind === 'trail' ? 1 : 0.85),
+        turn: [q.kind === 'fern' ? -0.6 : -1, 0]
+      });
       rockGarden(S, [
-        // the gorge: ferns at the water, bellflowers and cushions at her height and a little above, thicker towards the fall
+        // the gorge: ferns on wet stones at the water, bellflowers and cushions at her height and a little above, thicker towards the fall
         ...[39.9, 40.5, 42.6, 45.2, 45.8, 48.4, 49.1, 49.6].map((x, i) =>
-          inGorge(fern(x < 43.6 ? R1 : x < 47.6 ? R2 : R3, x, gN(x), H_GRASS + 0.02, 0.85 + (i % 3) * 0.12))
+          inGorge(fern(x < 43.6 ? R1 : x < 47.6 ? R2 : R3, x, gN(x), WATER + 0.06, 0.85 + (i % 3) * 0.12))
         ),
         ...[41.4, 44.2, 44.7, 47.0, 49.0, 50.6, 51.1].map((x, i) =>
-          inGorge(fern(x < 43.8 ? S1 : x < 48 ? S2 : S3, x, gS(x), H_GRASS + 0.02, 0.85 + (i % 3) * 0.12))
+          inGorge(fern(x < 43.8 ? S1 : x < 48 ? S2 : S3, x, gS(x), WATER + 0.06, 0.85 + (i % 3) * 0.12))
         ),
         inGorge(cushion(R1, N(41.6), 1.5, 0, 0.9, true)),
         inGorge(cushion(R2, N(44.4), 2.0, 1, 1, true)),
@@ -1859,7 +1868,7 @@ export default {
         inGorge(cushion(S3, Z(49.9), 1.7, 1, 0.9, true)),
         inGorge(trail(R1, N(40.6), 4.2, 3, 0)),
         inGorge(trail(R2, N(45.6), 5.4, 3, 1, 1.1)),
-        inGorge(trail(R3, N(48.4), 4.7, 3, 0)),
+        inGorge(trail(R3, N(49.0), 4.7, 3, 0)),
         inGorge(trail(S1, Z(41.6), 3.6, 2, 2)),
         inGorge(trail(S2, Z(46.4), 4.6, 3, 0, 1.1)),
         inGorge(trail(S3, Z(50.4), 4.0, 2, 1)),
@@ -2043,11 +2052,15 @@ export default {
       way: gorgeWay,
       mid: gcz,
       fall: CURTAIN_X,
-      up: [56.2, -6.0]
+      nest: [NEST_AT[0], H_TOPM, NEST_AT[1]],
+      eastPicture: () => eastView.now(),
+      lookWest: () => eastView.west()
     });
     stable.stays(stormNight.keeps);
     // the waterfall over the gorge's end (gorge.js)
-    const theCurtain = curtain(S, CURTAIN_X, gN(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, WATER + 0.02, ARCH + 0.03);
+    const theCurtain = curtain(S, CURTAIN_X, gN(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, WATER + 0.02, ARCH + 0.03, {
+      others: () => [herd.lam.f, S.zus()].filter(f => f && f.out !== false)
+    });
     // the island's ways, for a tap further off than she can see her way to (the whole of the gorge is in its picture)
     S.routes(
       [
@@ -2311,6 +2324,8 @@ export default {
         sister: () => (herd.nest.state().waits ? S.zus() : null),
         sisterDown: () => herd.nest.sisterDown(),
         wet: () => {
+          // (not while it is under water itself)
+          if (!herd.otter.f.g.visible) return;
           herd.otter.f.hopV = 2.4;
           sfx.peep();
         }
@@ -2550,7 +2565,7 @@ export default {
         ridge: [GATE[0] + 2.0, GATE[1] - 0.1], // (inside the gate: the farm's first view)
         sheep: [31.8, -1.6],
         straw: [JUMP[0] - 1.6, JUMP[1] + 0.9],
-        hill: [BARS[0] - 1.1, BARS[1] + 1.2], // (before the tumble bar)
+        hill: [BARS[0] - 0.4, BARS[1] + 1.4], // (before the tumble bar)
         bakery: [HOUSE[0], HOUSE[1] + 2.0],
         hay: [HAY[0] + 1.3, HAY[1] + 0.5],
         trampoline: [TRAMP[0], TRAMP[1] + 1.7],
@@ -2566,7 +2581,6 @@ export default {
         basin: [60.6, 0.2],
         pool: [62.9, -1.2], // (the tarn's west bank)
         goat: [65.0, -6.9],
-        climb: [56.2, -4.6], // (the foot of the first wall)
         bridge: [58.9, -7.6],
         pillars: [63.4, -11.4],
         top: [58.6, -14.3],

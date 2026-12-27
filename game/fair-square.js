@@ -363,6 +363,14 @@ export function square(S, fair) {
     /** `true`: the six guests and the panda with the cart are not here (not drawn, nothing to tap), whatever they did is over, and no parade or
      *  popcorn round begins. `false`: all of them stand at home, at rest. White paper, or another step of the story, ends it by itself */
     lend,
+    /** one of the guests to go somewhere else (the big wheel): { f, joy, home, way, ... }, or null when they are busy. Whoever has it moves it, and gives it back
+     *  with way = 0: then it goes home by itself. The parade and the unwrapping leave it alone as long as `way` is Infinity */
+    borrow(name) {
+      const q = byName(name);
+      if (!q || lent || fair.white() || gathered || fair.parts.staged || q.k < 1 || q.way !== null || q.act.state().on || march.loud()) return null;
+      q.way = Infinity;
+      return q;
+    },
     /** in the dark: they stay blank although the step says party already, and each goes to where the light will find it */
     stage() {
       fair.parts.staged = 'wait';

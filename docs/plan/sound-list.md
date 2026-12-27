@@ -223,7 +223,7 @@ Also here, not tuned: `accordion-wheeze` (out of breath, long and sagging, 1.6 s
 | `dog-shake` | shakes itself dry, ears flapping | 1 | 2 | N | `brookplay.js` |
 | `dog-pant` | pants, contented | 1.5 | 2 | S | `dog.js` |
 | `sheep` | a grown sheep, short and dry | 0.8 | 4 | N | `bleat` ✓ `village/sheep` |
-| `sheep-wool` | wet wool springs out all at once: a soft "floomp" | 0.4 | 2 | N | `brookplay.js` ✓ `wool` |
+| `sheep-wool` | wet wool springs out all at once: a soft "floomp" | 0.4 | 2 | N | `critters2.js` ✓ `wool` |
 | `hen` | a relaxed cluck, two or three notes | 0.6 | 5 | N | `cluck` ✓ `village/hen` |
 | `hen-cross` | tells the girl off | 1.2 | 2 | N | `brookplay.js` |
 | `duck` | one or two low quacks | 0.5 | 5 | N | `quack` ✓ `village/duck` |
@@ -359,7 +359,7 @@ Also here, not tuned: `accordion-wheeze` (out of breath, long and sagging, 1.6 s
 | `vine` | a vine creaks as it swings | 1.2 | 3 | S | `monkeys.js` |
 | `otter` | knocks a pebble on a shell; a squeak | 0.6 | 3 | N | `monkeys.js`, `peak.js` ✓ `otter` |
 | `otter-dive` | a small animal into the water and a few drops | 0.7 | 2 | N | the tarn ✓ `dive` |
-| `otter-slide` | wet paws up a wooden edge, a pause, and down on its belly | 2.2 | 1 | N | `peak.js` |
+| `otter-slide` | a squeak high up, and down a wet wooden slide on its belly | 2.2 | 1 | N | `critters2.js` |
 | `rabbit` | quick soft paws; a thump with a hind foot. Also the castle's | 0.4 | 3 | S | `corn.js` ✓ `rabbit` |
 | `birds-scarecrow` | three crows, mild and grumbling | 0.7 | 3 | N | the scarecrow ✓ `birds-scarecrow` |
 | `corn-push` | walking through tall stalks | 0.6 | 6 | S | `corn.js` |
@@ -384,6 +384,7 @@ Also here, not tuned: `accordion-wheeze` (out of breath, long and sagging, 1.6 s
 | `football` | a foot against a soft leather ball | 0.25 | 4 | N | `farm.js`, the football boys |
 | `catapult` | a big wooden spoon is pulled down, creaks, lets go | 1 | 3 | N | `catapult.js` |
 | `veg-land` | a carrot, a pumpkin, a tomato lands in grass far off. A file each | 0.4 | 3 | N | `catapult.js` |
+| `mower` | a hand-pushed reel mower without a motor: one light clack of the blades; one through long grass, a crisp snip | 0.15 | 4 | N | `mower.js` |
 | `sprinkler` | a small garden sprinkler, tick tick tick and drops on leaves, loops | 2.4 | 1 | S | `sprinkler.js` |
 | `climb` | a hand on rock, a little grit falls | 0.3 | 6 | S | `climbwall.js` |
 | `rope-bridge` | an old rope bridge creaks | 1 | 3 | S | the mountain |
@@ -603,12 +604,19 @@ folding cake, the parrot's drums, the party train, the merry-go-round.
 
 | File | Sound | s | × | C | What |
 | --- | --- | --- | --- | --- | --- |
-| `soft-landing` | comes down through big leaves, one after the other, on a bed of them | 1.6 | 1 | N | she lands |
+| `into-the-sea` | she falls into the sea from high up: a big round splash, and then dull under water | 1.8 | 1 | N | she lands (`splash`) |
+| `washed-up` | a wave takes her along, runs out over the sand and draws back | 4 | 1 | N | `fair-ashore.js` (`gust`, `splash`) |
+| `sand-hole` | a hole in wet sand sighs, small and round, a little water in it | 0.8 | 4 | S | the three holes, by turns (`blub`) |
+| `sand-jet` | water comes up out of the sand, higher and higher, and falls back | 1.2 | 3 | N | standing on a hole (`puff`, `whoosh`) |
 | `red-flyby` | something flies by behind the trunks, quick wings, gone | 0.8 | 2 | S | the parrot, not seen yet |
 | `parrot` | a cheeky low squawk, not shrill | 0.5 | 5 | N | he calls her on ✓ `parrot` |
 | `parrot-giggle` | a parrot doing a child's giggle: nearly right, a little croaky at the end | 0.9 | 2 | N | the joke in the jungle |
 | `parrot-peck` | a beak on brass; on wood. A file each | 0.2 | 2 | S | he sits on the bell |
 | `snake-knot` | a small snake ties itself in a bow and slides loose: a dry soft slither, a tiny "pt" | 1.2 | 2 | S | the snake |
+| `outfit-on` | a big soft flower is pulled over a head: a rustle and a plop | 0.9 | 2 | S | three times, a piece of the lion's outfit |
+| `tongue-shot` | a chameleon's tongue shoots out and snaps back with a berry: a stretchy zip and a small pop | 0.7 | 1 | S | the chameleon and the berry |
+| `leaf-bounce` | a small person bounces on a huge thick leaf: a soft rubbery flop | 0.4 | 3 | N | the round leaves |
+| `coat-change` | a chameleon changes colour: a tiny soft pop with a shimmer | 0.6 | 2 | N | the chameleon |
 | `lion-yawn` | a small lion yawns, enormous and lazy | 1.4 | 1 | N | the lion, first tap |
 | `lion-mew` | a big breath in, and then only "mew" | 1.3 | 1 | N | the lion, second tap |
 | `lion-roar` | at last a real roar, warm and round, leaves shake, and he is surprised himself | 1.8 | 1 | B | the lion, third tap |
@@ -631,7 +639,8 @@ folding cake, the parrot's drums, the party train, the merry-go-round.
 | `card-giggle` | a giggle held in behind cardboard, from somewhere | 0.7 | 4 | S | somebody, nobody moves |
 | `fairy-hiccup` | a small silly hiccup, polite, surprised by itself | 0.3 | 6 | N | the fairy, all the time |
 | `wand-pop` | after a hiccup her wand coughs up a puff of confetti | 0.6 | 4 | S | the fairy |
-| `scrap-pull` | a scrap of paper pulled over something far too big, pops off at the other side | 1.2 | 3 | N | the fairy at work |
+| `roll-empty` | the last short piece of paper pulled off a roll, plop, a hollow cardboard tube | 1.2 | 3 | N | the fairy's film |
+| `tube-toot` | three silly notes blown through a cardboard tube | 1.4 | 3 | N | the fairy, by herself |
 | `sheet-wriggle` | something under a sheet wriggles | 0.7 | 3 | S | the giggling lump |
 | `fairy-hush` | a quick "shh" and an innocent little hum | 0.9 | 2 | N | the fairy in front of it |
 | `clock-doze` | an old clock mumbles in its sleep: slow wheels, a small snore | 2 | 2 | S | the town hall, white |

@@ -126,7 +126,8 @@ export function rugLady(S, win, below) {
   /** where she holds it */
   const hands = () => {
     const q = arms.point([120, 178]);
-    return [q.x, q.y, q.z + 0.08];
+    // (never nearer the wall than this: her flower box sticks out under the window)
+    return [q.x, q.y, Math.max(q.z + 0.08, p.w.at[2] + oz + p.h.out[1] * 0.62)];
   };
   const pos = [0, 0, 0],
     tilt = [0, 0];
@@ -182,6 +183,35 @@ export function rugLady(S, win, below) {
   const put = () => {
     spin.position.set(pos[0] - ox, pos[1], pos[2] - oz);
     rug.rotation.set(tilt[0], 0, tilt[1]);
+  };
+  /** no part of it goes into the lady's house: where it would, it lies against the front, and over her flower box */
+  const spot = new THREE.Vector3();
+  const offWall = () => {
+    const [sn, cs] = p.h.out,
+      [wx, wy, wz] = p.w.at,
+      // (the box under her window, with what grows in it)
+      low = wy - p.w.h / 2 - 0.24,
+      high = wy - p.w.h / 2 + 0.04;
+    rug.updateWorldMatrix(true, false);
+    let moved = false;
+    for (let n = 0; n < P.count; n++) {
+      rug.localToWorld(spot.fromBufferAttribute(P, n));
+      const dx = spot.x - wx - ox,
+        dz = spot.z - wz - oz,
+        across = dx * cs - dz * sn,
+        out = dx * sn + dz * cs;
+      // (how far out of the glass: the box, and below and beside it the shutters and the window boxes downstairs)
+      const least = spot.y > low && spot.y < high && Math.abs(across) < p.w.w / 2 + 0.12 ? 0.48 : 0.38;
+      if (Math.abs(across) > p.h.w / 2 + 0.05 || out >= least || out < -0.6) continue;
+      spot.x += sn * (least - out);
+      spot.z += cs * (least - out);
+      rug.worldToLocal(spot);
+      P.setXYZ(n, spot.x, spot.y, spot.z);
+      moved = true;
+    }
+    if (!moved) return;
+    P.needsUpdate = true;
+    geo.computeVertexNormals();
   };
   const seat = () => {
     // onto her: from now on it goes where her own card goes
@@ -397,6 +427,11 @@ export function rugLady(S, win, below) {
           f.setFrame(4);
           arms.setFrame(4);
           from = hands();
+          // (there from its first picture: not for one frame where it lay the last time)
+          pos.splice(0, 3, ...from);
+          big = UP;
+          flap = 1;
+          tilt[0] = tilt[1] = 0;
           count.fell++;
           drape = 0;
           spin.visible = true;
@@ -416,7 +451,9 @@ export function rugLady(S, win, below) {
         // (out from the wall first, then over to where it lands)
         pos[0] = mix(from[0], to[0], soft(k)) + sway * 0.55;
         pos[1] = mix(from[1], to[1], k) + Math.abs(sway) * 0.16 + Math.sin(k * Math.PI) * 0.12;
-        pos[2] = mix(from[2], to[2], soft(Math.min(1, k * 1.6)));
+        // (first out, past the flower box, also when she stands close to the wall; then over to her)
+        const out = Math.max(to[2], from[2] + 0.05);
+        pos[2] = mix(mix(from[2], out, soft(Math.min(1, k * 1.6))), to[2], soft(lim((k - 0.5) / 0.5, 0, 1)));
         big = mix(UP, 1, soft(Math.min(1, k * 1.5)));
         flap = mix(1, 0.15, k * k);
         ledge = Math.cos(k * Math.PI * 6);
@@ -473,7 +510,8 @@ export function rugLady(S, win, below) {
           sway = Math.sin(k * Math.PI * 3) * (1 - k) * k * 1.4;
         pos[0] = mix(from[0], h[0], over) + sway * 0.4;
         pos[1] = mix(from[1], h[1], e) + Math.sin(k * Math.PI) * (0.5 + far * 0.05);
-        pos[2] = mix(from[2], h[2], over);
+        // (out from the wall while it rises: never up through the flower box)
+        pos[2] = mix(mix(from[2], Math.max(from[2], h[2]), soft(lim(k / 0.3, 0, 1))), h[2], over);
         big = mix(1, UP, soft(lim((k - 0.4) / 0.6, 0, 1)));
         tilt[0] = 0.35 * Math.sin(k * Math.PI);
         tilt[1] = Math.sin(k * Math.PI * 3) * 0.3 * (1 - k);
@@ -497,6 +535,7 @@ export function rugLady(S, win, below) {
       if (spin.visible) {
         cloth();
         if (mode !== 'worn') put();
+        if (mode !== 'lie') offWall();
       }
     }
   };

@@ -83,6 +83,8 @@ first unless you were told to go ahead.
   what leans there or is used from there (a woodpile on the shed, a trough at the fence). A well or a shed right at the yard's edge looks wrong.
 - **A path ends at the edge of a group's ground**, on the side you would walk in from, and at a door it meets the door.
   After you move a patch, look at every path that touched it.
+- **Nothing stands square to the map because that is easiest to type.** What a path leads to is turned the way the path arrives, as wide as the path, and takes the
+  curve of what it stands against (the ball pit's steps bend along its cushion). Move or bend the path too: thing and path are one design.
 - **A path bends the way feet would go**: one lazy curve round what stands in the way, a smaller one after it, side ways that
   leave at a slant. No ruler lines, no square crossings, and no even wave either.
 - **A fence shuts something in or out.** It runs from something to something and has its gate where the path is. Think

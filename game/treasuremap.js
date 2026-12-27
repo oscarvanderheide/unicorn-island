@@ -1,7 +1,7 @@
 import { THREE } from './kit.js';
 import { beachChart } from './beachchart.js';
 
-// The chart shows a red cross only; on the beach a crescent of shells (beach2.js) lies at that spot.
+// The chart shows a red cross only; on the beach the two palms beside that spot are the guide (beach2.js).
 // She stands beside him, he takes it out of his coat, unrolls it, and only then it fills the screen. No thought bubble before it.
 // COAT his hand goes in, ROLL out it comes, OPEN he holds it out to her, ZOOM we look at it (seconds)
 const COAT = 0.55,

@@ -4,6 +4,7 @@ import { rng } from './kit.js';
 import { bubbleOver } from './bubble.js';
 import { pineTree } from './flowercards.js';
 import { HARP_LOST, drawGoldenHarp } from './people2.js';
+import { playSolo, prepareSolo, soloPlaying } from './music.js';
 import { sleepLane } from './boslane.js';
 
 /** the strings he lost, one for each toadstool she plays */
@@ -219,7 +220,6 @@ export function forestWake(S, o) {
       g.restore();
     }
   }, 0, 1.3);
-  const notes = ['E4', 'G4', 'A4', 'B4', 'D5', 'E5'];
   // Old saves counted delivered strings by hiding place. Keep that progress.
   const melody = () => {
     const m = (gear.forestMelody ??= (gear.forestStrings || []).map((_, i) => i + 1));
@@ -317,12 +317,14 @@ export function forestWake(S, o) {
   const act = hf.act, listen = hf.onTap;
   hf.face = -1;
   hf.act = tick => {
+    if (!asleep && soloPlaying('harp')) return hf.setFrame(Math.floor(clock * 5) % 2);
     if (!asleep) return act(tick);
     hf.setFrame(tied < N ? 4 * (tied + 1) + pose : waking ? Math.floor(clock * 5) % 2 : 0);
   };
   const play = i => {
     if (!asleep) return false;
     if (S.playing() || !gear.forestHeard || melody().includes(i) || melody().length >= N) return true;
+    prepareSolo('harp');
     const f = flights[melody().length];
     melody().push(i);
     S.save();
@@ -343,12 +345,10 @@ export function forestWake(S, o) {
   };
   function answer() {
     waking = true;
-    const tune = melody().map(i => notes[i]).join(' ');
     const beats = [
-      [0.55, () => sfx.tune(tune, 'harp', 0.48, 1)],
+      [0.3, () => playSolo('harp', 'bos')],
       ...melody().map((i, k) => [0.55 + k * 0.48, () => wood.hop(i)]),
       [2.96, () => {
-        sfx.tune(tune + ' E5:.5 D5:.5 B4 A4 G4:2', 'harp', 0.42, 1);
         focus((hf.x + gateX) / 2, (hf.z + gateZ) / 2, 11, 0.48, 0.8);
       }]
     ];
@@ -357,7 +357,7 @@ export function forestWake(S, o) {
       S.confetti(hf.x + (gateX - hf.x) * k, 1 + Math.sin(k * Math.PI),
         hf.z + (gateZ - hf.z) * k, ['#fff6d8', '#e6b748'], 5, S.starGeo, 0.7);
     }]);
-    beats.push([4.8, gate], [5.4, () => sfx.tune('G4 B4 D5 G5:2 D5 B4 G4:2', 'harp', 0.44, 1)]);
+    beats.push([4.8, gate]);
     // the music settles on the first two pines: they stir, and sleep on; the stars go on down the lane, where she may go now
     trees.forEach((t, i) => beats.push([5.4 + i * 0.44, () => {
       t.wob = 1;
@@ -403,7 +403,7 @@ export function forestWake(S, o) {
         b.rang = true;
         b.ring = 0.7;
         passRings++;
-        sfx.tune(['C5', 'A4', 'G4', 'E4', 'D4', 'C4'][i % 6], 'musicbox', 0.4, 0.3);
+        if (!soloPlaying('harp')) sfx.tune(['C5', 'A4', 'G4', 'E4', 'D4', 'C4'][i % 6], 'musicbox', 0.4, 0.3);
       }
       if (d > 1.6) b.rang = false;
     });

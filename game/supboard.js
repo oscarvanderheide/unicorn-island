@@ -7,13 +7,14 @@
 //                               looks where she went and jumps in after her
 // It is a small real thing: every pull shoots it on and it glides until the next, it rocks as it starts and stops, and it
 // goes round whatever stands or swims in the bay. Left alone it stays where it is, and drifts back once she is far off.
-import { THREE, paper, slab, circlePts, whiteEdge, lerp, clamp, LATER } from './kit.js';
-import { KID, SUPS, SUP_STROKE, SUP_REST, SUP_TIP, armColours } from './kids.js';
+import { THREE, paper, slab, whiteEdge, lerp, clamp, LATER } from './kit.js';
+import { KID, SUPS, SUP_STROKE, SUP_REST, SUP_TIP } from './kids.js';
 import { babyPose } from './figures.js';
 
 const HALF = 1.2, // half its length
-  WIDE = 0.27, // half its width
-  DECK = 0.08, // its top above the water
+  WIDE = 0.26, // half its width
+  NEAR = 0.11, // how far to our side of its middle line she lies: her near hand has to reach the water
+  DECK = 0.07, // its top above the water
   HER = -0.24, // where her shoulders are on it, and where the baby stands
   BABY = 0.68,
   SLANT = 0.75, // (how far its nose turns towards us or away: further, and the baby stood before her)
@@ -66,26 +67,12 @@ export function supBoard(S, o) {
   lay(shape(-HALF + 0.02, -HALF + 0.22, 0.92), DECK + 0.008, 0.008, '#e8836b');
   lay(shape(-0.88, 0.2, 0.74, 8), DECK + 0.01, 0.01, '#5aa9b8');
   S.glue(g);
-  /* ---------------- her near arm, over the edge and down into the water: a card of its own, as long as it has to be ---------------- */
-  const pill = (r0, r1, len) => {
-      const n = 9,
-        pts = [];
-      for (let i = 0; i <= n; i++) pts.push([Math.cos((i / n) * Math.PI) * r0, Math.sin((i / n) * Math.PI) * r0]);
-      for (let i = 0; i <= n; i++)
-        pts.push([-Math.cos((i / n) * Math.PI) * r1, -len - Math.sin((i / n) * Math.PI) * r1]);
-      return new THREE.ShapeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(...q))));
-    },
-    LONG = 0.3, // (as it is cut)
-    arm = new THREE.Group(),
-    rim = new THREE.Mesh(pill(0.046, 0.053, LONG), paper('#ddd3bf')),
-    skin = new THREE.Mesh(pill(0.033, 0.04, LONG)),
-    hand = new THREE.Mesh(
-      new THREE.ShapeGeometry(new THREE.Shape(circlePts(0.04, 5, 14).map(q => new THREE.Vector2(...q))))
-    ),
-    cuff = new THREE.Mesh(pill(0.044, 0.042, 0.075));
-  [rim, skin, cuff, hand].forEach((m, i) => (m.position.z = i * 0.008));
-  arm.add(rim, skin, cuff, hand);
+  /* ---------------- her near arm hangs over the board's edge into the water: a drawing of its own ('suparm', kids.js) on a second
+     card, made and lit just like hers ---------------- */
+  const armMat = girl.mat.clone(),
+    arm = new THREE.Mesh(girl.mesh.geometry, armMat);
   arm.userData.live = arm.userData.walkIn = true;
+  arm.matrixAutoUpdate = false;
   arm.visible = false;
   S.root.add(arm);
 
@@ -172,9 +159,9 @@ export function supBoard(S, o) {
   };
   /** its nose points away from us: then we see her from behind */
   const behind = () => Math.abs(fx()) < 0.7;
-  /** where her shoulders are as she lies on it (a hand's breadth to our side, so that her near hand reaches the water) */
+  /** where her shoulders are as she lies on it */
   const bed = () => {
-    const [wx, wz] = at(HER, 0.05);
+    const [wx, wz] = at(HER, NEAR);
     return [wx, deckAt(HER) + (girl.H / girl.h) * 21, wz];
   };
   const stand = () => {
@@ -577,7 +564,7 @@ export function supBoard(S, o) {
   };
   const wet = side => {
     const [wx, wz] = at(HER + 0.2, side * (WIDE + 0.08));
-    S.confetti(wx, top + 0.05, wz + 0.04, ['#eaf7f4', '#f6efe2', '#bfe6e2'], 3, undefined, 1.1);
+    S.drops(wx, top, wz + 0.04, 4, 1.6);
   };
   /** her drawing: paddling, lying still with her feet waving, or holding on tight */
   const balance = () => {
@@ -594,60 +581,29 @@ export function supBoard(S, o) {
   };
 
   /* ---------------- where her near arm goes ---------------- */
-  const T = new THREE.Vector3(),
-    N = new THREE.Vector3(),
-    C = new THREE.Vector3(),
-    U = new THREE.Vector3(),
-    X = new THREE.Vector3(),
+  const C = new THREE.Vector3(),
     M = new THREE.Matrix4();
-  let worn = null;
-  /** [how far ahead of her shoulder (in arms' lengths), how far out from the board's edge, how high above the water] */
-  const REACH = [
-    [1.25, 0.07, -0.03],
-    [0.7, 0.07, -0.08],
-    [0.1, 0.07, -0.08],
-    [-0.5, 0.08, -0.03],
-    [-0.45, 0.1, 0.12],
-    [0.1, 0.1, 0.17],
-    [0.7, 0.09, 0.17],
-    [1.15, 0.08, 0.1]
-  ];
+  /** her own card once more, brought towards us along our lines of sight: seen from the camera it lies exactly on hers, her arm at her
+   *  shoulder and as long as she is drawn, and yet it goes over the board's edge. What of it is under water, the water hides */
   const layArm = () => {
-    arm.visible =
-      girl.g.visible && (mode === 'on' || mode === 'ride') && girl.drawnPose === 'sup' && girl.view === 'side';
+    arm.visible = girl.g.visible && girl.drawnPose === 'sup' && girl.drawnView === 'side';
     if (!arm.visible) return;
-    const f = girl.frame,
-      k = KID[girl.kid],
-      unit = girl.H / girl.h,
-      long = k.arm * unit;
-    girl.g.updateMatrixWorld(true);
-    T.copy(girl.point([109, k.neck + 14]));
-    C.subVectors(S.camera.position, T).normalize();
-    // (brought towards us along our line of sight: it looks the same, and goes over the board's edge, not through it)
-    T.addScaledVector(C, 0.34);
-    // (lying still her hand is on the edge; as it wobbles she grips it further ahead)
-    const [ahead, out, up] = f < SUP_STROKE ? REACH[f] : [f < SUP_TIP[0] ? 0.75 : 1.1, -0.03, DECK + 0.03],
-      s = HER + ahead * long,
-      [hx, hz] = at(s, WIDE + out);
-    N.set(hx, (up > DECK ? deckAt(s) - DECK : top) + up, hz).addScaledVector(C, 0.02);
-    const len = U.subVectors(N, T).length();
-    U.normalize();
-    X.crossVectors(U, C).negate().normalize();
-    M.makeBasis(X, U.negate(), X.clone().cross(U));
-    arm.quaternion.setFromRotationMatrix(M);
-    arm.position.set(T.x - ox, T.y, T.z - oz);
-    for (const m of [rim, skin]) m.scale.y = len / LONG;
-    hand.position.y = -len;
-    const col = armColours(girl.kid, girl.wear || {});
-    if (worn !== col.join()) {
-      worn = col.join();
-      // (it lies tilted up to the light and her card stands upright: a little darker, and they look the same)
-      const [c0, c1, c2] = col.map(c => c && paper('#' + new THREE.Color(c).multiplyScalar(0.9).getHexString()));
-      skin.material = c0;
-      hand.material = c1;
-      cuff.visible = !!c2;
-      if (c2) cuff.material = c2;
-    }
+    const m = girl.drawing(girl.frame, 'suparm');
+    if (armMat.map !== m) armMat.map = m;
+    arm.geometry = girl.mesh.geometry;
+    // (her card throws no shadow on itself, so neither may this one: in the shade her arm was brown)
+    arm.castShadow = arm.receiveShadow = false;
+    girl.g.updateWorldMatrix(true, true);
+    const cam = S.camera.getWorldPosition(C),
+      far = cam.distanceTo(girl.g.position),
+      flat = Math.hypot(cam.x - girl.g.position.x, cam.z - girl.g.position.z) / far,
+      k = 1 - ((WIDE - NEAR) / Math.max(0.6, Math.abs(fx())) + 0.07) / flat / far;
+    arm.matrix.copy(girl.mesh.matrixWorld);
+    arm.matrix.premultiply(M.makeTranslation(-cam.x, -cam.y, -cam.z));
+    arm.matrix.premultiply(M.makeScale(k, k, k));
+    arm.matrix.premultiply(M.makeTranslation(cam.x, cam.y, cam.z));
+    arm.matrix.premultiply(M.copy(S.root.matrixWorld).invert());
+    arm.matrixWorldNeedsUpdate = true;
   };
 
   /* ---------------- a tap on it ---------------- */
@@ -655,7 +611,7 @@ export function supBoard(S, o) {
     // (her drawings made ahead, a few per frame)
     if (primed === girl.kid) return;
     primed = girl.kid;
-    SUPS.forEach((_, i) => LATER.push(() => girl.kid === primed && girl.prime(i, 'sup')));
+    SUPS.forEach((_, i) => LATER.push(() => girl.kid === primed && girl.prime(i, 'sup') && girl.prime(i, 'suparm')));
     for (let i = 0; i < SUP_STROKE; i++) LATER.push(() => girl.kid === primed && girl.prime(i, 'sup', 'back'));
   };
   const ask = () => {

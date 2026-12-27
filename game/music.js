@@ -1,4 +1,4 @@
-// Each island's own calm music: recorded tracks Oscar picked by ear (sounds.html), free to use (CC0, see music/CREDITS.md).
+// Each island's own calm music: recorded tracks Oscar picked by ear (sounds.html), see music/CREDITS.md.
 // It lives in a file of its own and only looks at the stage from outside (window.__p.stats().set: which set she stands on),
 // so paper.js needs no change. One track per island; a room or a cave keeps its island's track, softer. Moving to another
 // island crossfades over a few seconds. A track that loops seamlessly starts again with a short overlap; a piece with an
@@ -26,7 +26,7 @@ const ROOMS = {
   kersthuis: 'sneeuw'
 };
 const roomOf = n => ROOMS[n] || (n.startsWith('kasteel') || n === 'schatkamer' ? 'kasteel' : null);
-const LOOPS = new Set(['dorp', 'wei', 'regenboog', 'sneeuw']); // the others end softly and are better after a pause
+const LOOPS = new Set(['wei', 'regenboog', 'sneeuw']); // the others end softly and are better after a pause
 const VOL = 0.3,
   INDOORS = 0.5,
   FADE = 3,
@@ -37,7 +37,9 @@ let ac = null,
   now = null,
   want = null,
   indoors = false;
-const QUIET = /[?&](set|test|dev)\b/.test(location.search) && !/[?&]music\b/.test(location.search); // (no music in a test or a set opened on its own, unless ?music)
+// No music in a test, or in a set opened on its own, unless ?music. With ?dev it plays as in the game itself.
+const has = q => new RegExp(`[?&]${q}\\b`).test(location.search);
+const QUIET = (has('test') || (has('set') && !has('dev'))) && !has('music');
 const buffers = {},
   loading = {};
 
@@ -56,7 +58,8 @@ function audio() {
   return ac;
 }
 function load(name) {
-  if (buffers[name] || loading[name]) return;
+  if (buffers[name]) return;
+  if (loading[name]) return loading[name];
   loading[name] = fetch(`./music/${name}.m4a`)
     .then(r => r.arrayBuffer())
     .then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
@@ -67,6 +70,7 @@ function load(name) {
     .finally(() => {
       delete loading[name];
     });
+  return loading[name];
 }
 /** one play of a track from `t`, fading in over `fin`; gives back its gain so it can be faded out */
 function playOnce(name, t, fin) {
@@ -95,9 +99,81 @@ function fadeOut(p, t) {
   } catch {}
 }
 
+// Silence the island bus, including any loop already scheduled. A solo goes straight
+// to the output, so its ending, even after a tempo change, gives the island back.
+let solo = null;
+export function prepareSolo(name) {
+  if (audio()) load(name);
+}
+export function soloPlaying(name) {
+  return solo?.name === name;
+}
+export function playSolo(name, island) {
+  // Sitting down during the waking tune joins the same performance.
+  if (soloPlaying(name)) return solo;
+  solo?.stop();
+  let src, gain, speed = 1;
+  const song = {
+    name, island,
+    done: false,
+    hurry(rate) {
+      speed = rate;
+      if (src) src.playbackRate.setTargetAtTime(rate, ac.currentTime, 0.08);
+    },
+    stop() {
+      if (song.done) return;
+      if (src) {
+        gain.gain.setTargetAtTime(0, ac.currentTime, 0.035);
+        src.stop(ac.currentTime + 0.18);
+      }
+      finish();
+    }
+  };
+  function finish() {
+    song.done = true;
+    if (solo !== song) return;
+    solo = null;
+    if (src) {
+      const t = ac.currentTime;
+      const level = master.gain.value;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(level, t);
+    }
+    step();
+  }
+  solo = song;
+  async function begin() {
+    if (!audio()) return finish();
+    await load(name);
+    if (song.done) return;
+    if (!buffers[name] || ac.state !== 'running') return finish();
+    src = ac.createBufferSource();
+    src.buffer = buffers[name];
+    src.playbackRate.value = speed;
+    gain = ac.createGain();
+    gain.gain.value = VOL;
+    src.connect(gain).connect(ac.destination);
+    const t = ac.currentTime;
+    const level = master.gain.value;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(level, t);
+    master.gain.linearRampToValueAtTime(0, t + 0.24);
+    src.onended = () => {
+      gain.disconnect();
+      finish();
+    };
+    src.start(t + 0.25);
+  }
+  const timeout = setTimeout(() => song.stop(), 8000);
+  begin().catch(finish).finally(() => clearTimeout(timeout));
+  return song;
+}
+
 function step() {
-  if (QUIET || !ac || ac.state !== 'running') return;
-  const here = window.__p && window.__p.stats ? window.__p.stats().set : null;
+  if (!ac || ac.state !== 'running' || (QUIET && !solo)) return;
+  const here = window.__p?.stats?.().set;
+  if (solo && here && here !== solo.island) return solo.stop();
+  if (QUIET) return;
   if (here) {
     if (TRACKS[here]) {
       want = TRACKS[here];
@@ -110,7 +186,7 @@ function step() {
   if (!want) return;
   const t = ac.currentTime;
   // (window.musicSoft: a place where it is still for a while says how much is left of it, 0 to 1: fair-square.js)
-  master.gain.setTargetAtTime(VOL * (indoors ? INDOORS : 1) * (want === 'regenboog' ? (window.musicSoft ?? 1) : 1), t, 1);
+  if (!solo) master.gain.setTargetAtTime(VOL * (indoors ? INDOORS : 1) * (want === 'regenboog' ? (window.musicSoft ?? 1) : 1), t, 1);
   if (!buffers[want]) {
     load(want);
     return;
@@ -139,6 +215,7 @@ setInterval(step, 500);
 window.__music = () => ({
   want,
   playing: now && now.name,
+  solo: solo?.name ?? null,
   indoors,
   state: ac && ac.state,
   loaded: Object.keys(buffers),

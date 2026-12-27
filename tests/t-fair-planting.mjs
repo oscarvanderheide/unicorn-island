@@ -24,12 +24,19 @@ export default async t => {
       await t.ev(`__p.placeAt(${O[0] + x}, ${O[1] + z})`);
       await t.sleep(ms);
     };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: +(process.env.DPR || 1), mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', {
+    width: W,
+    height: H,
+    deviceScaleFactor: +(process.env.DPR || 1),
+    mobile: true
+  });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   for (let i = 0; i < 80 && !(await t.ev('!!(window.__p && __p.info)').catch(() => false)); i++) await t.sleep(250);
   await t.sleep(1500);
   const white = only.includes('white');
-  await t.ev(`__p.story('${white ? 'The fair: through the great doors, all white' : 'The fair: the star is hers, the sea is open'}')`);
+  await t.ev(
+    `__p.story('${white ? 'The fair: through the great doors, all white' : 'The fair: the star is hers, the sea is open'}')`
+  );
   await t.sleep(3000);
   if (only.includes('looks') || white)
     for (const [n, x, z] of [
@@ -93,17 +100,21 @@ export default async t => {
         [dx, dz] = [girl[0] - O[0] - x, girl[1] - O[1] - z],
         through = dz < 0 && Math.abs(dx) < 0.15;
       // (stopped before it, or led round it)
-      ok(through !== stops, `${n} ${stops ? 'stops her' : 'lets her through'} (she is at ${dx.toFixed(2)}, ${dz.toFixed(2)} from it)`);
+      ok(
+        through !== stops,
+        `${n} ${stops ? 'stops her' : 'lets her through'} (she is at ${dx.toFixed(2)}, ${dz.toFixed(2)} from it)`
+      );
     }
   if (only.includes('on'))
     for (const [n, toy, x, z, tx, y, tz, secs] of [
       ['swings', 'zweefmolen', -31, 9.4, -31, 3.7, 6, 25],
-      ['wheel', 'kermisrad', -19.4, 11.8, -19.4, 3.2, 7, 60],
+      ['wheel', 'kermisrad', -19.4, 11.8, -19.4, 3.2, 7, 85],
       ['cups', 'kopjes', -41.6, 10.0, -41.6, 0.6, 7, 50]
     ].filter(([n]) => !process.env.RIDE || process.env.RIDE === n)) {
       await stand(x, z);
       const s = await js(`__p.screenOf(${O[0] + tx}, ${y}, ${O[1] + tz})`),
-        on = async () => (await js(`__p.dbg.set && __p.info().playing || null`)) || (await js(`__p.toy('${toy}')`)).riding;
+        on = async () =>
+          (await js(`__p.dbg.set && __p.info().playing || null`)) || (await js(`__p.toy('${toy}')`)).riding;
       await t.click(...s);
       ok(await until(on, 12), `${n}: a tap from the end of the path, and she gets on (${s.map(Math.round)})`);
       await t.sleep(3500);
@@ -114,7 +125,11 @@ export default async t => {
       }
       await t.sleep(900);
       await shot('fast-' + n);
-      console.log('     ', JSON.stringify(await js(`__p.toy('${toy}')`)), JSON.stringify(await js(`__p.toy('planten')`)));
+      console.log(
+        '     ',
+        JSON.stringify(await js(`__p.toy('${toy}')`)),
+        JSON.stringify(await js(`__p.toy('planten')`))
+      );
       ok(await until(async () => !(await on()), secs), `${n}: and off again by herself`);
     }
   if (only.includes('rails')) {

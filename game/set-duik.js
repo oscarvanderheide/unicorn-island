@@ -6,9 +6,9 @@
 //   swimming     the stick, the arrows, or a finger beside her: she swims that way, up and down too, lying along the water
 //                with her mask on; her baby unicorn paddles after her. Up at the surface, pushing up: back to the beach
 //   the oyster   large, fast asleep on the bottom, blowing a bubble with every snore. A tap (on it, or on the crab on its lid):
-//                its eyes go wide, its lid goes up like a mouth, and there lies the oar. It stays open until she has the oar.
+//                its eyes go wide, its lid rises like a mouth, pink inside, and there lies the oar. It stays open until she has the oar.
 //                On a later dive a tap opens it on its pearl (a coin, once), and it shuts again with one big bubble
-//   the crab     naps on the oyster's lid; as that goes up it slides down it, off the hinge, and digs in
+//   the crab     naps on the oyster's lid; as that goes up it slides down it, off its end, and digs in
 //   the ray      lies flat in the sand; a tap and it lifts off in a puff of sand and glides away
 //   the oar      a tap on it, or on the open oyster: she swims to it and takes it. It shines, and the boat can go
 //   the eels     five garden eels stand in the sand like candles and stare at her, wherever she goes. A tap, or swimming by
@@ -183,6 +183,8 @@ const BENEN = {
 export default {
   name: 'duik',
   build(S) {
+    // (air bubbles, not flakes of paper: those turned black when their backs were to the light)
+    const bubble = new THREE.IcosahedronGeometry(0.04, 1);
     const root = S.root,
       { girl, uni, sfx } = S,
       [ox, oz] = S.at([0, 0]);
@@ -371,7 +373,7 @@ export default {
       S.tap(g, () => {
         w.kick = 1;
         sfx.rustle();
-        S.confetti(ox + x, 1.0, oz + z, ['#fbf7ee', '#cfeaf0'], 4, undefined, 1, true);
+        S.confetti(ox + x, 1.0, oz + z, ['#fbf7ee', '#cfeaf0'], 4, bubble, 1, true);
       });
     }
 
@@ -393,6 +395,26 @@ export default {
           edgeMat
         )
       );
+      // (a white sheet under it while it lies in the oyster, as round every figure: it lifts it off the pink)
+      const under = card(
+        [
+          [-0.79, -0.065],
+          [0.41, -0.065],
+          [0.42, -0.11],
+          [0.85, -0.12],
+          [0.9, 0],
+          [0.85, 0.12],
+          [0.42, 0.11],
+          [0.41, 0.065],
+          [-0.79, 0.065]
+        ],
+        0.012,
+        P3('#fcf8f1'),
+        edgeMat
+      );
+      under.position.z = -0.03;
+      g.add(under);
+      g.userData.sheet = under;
       g.userData.live = true;
       root.add(g);
       const hit = new THREE.Mesh(
@@ -404,90 +426,70 @@ export default {
       g.userData.hit = hit;
       return g;
     }; // (a finger's worth round the thin oar: an invisible box to tap)
-    const oars = [{ g: oar(), x: 1.59, y: 1.11, a: Math.PI - 0.36, held: false }];
+    const oars = [{ g: oar(), x: 1.9, y: 0.75, a: Math.PI - 0.12, held: false }];
     oars.forEach(o => {
       o.g.position.set(o.x, o.y, 0.12);
       o.g.rotation.z = o.a;
     });
-    // the oyster: two shells of glued paper plates that turn on a hinge at the right, a frilly pink rim, two eyes on the lid.
-    // The lid is behind her and the lower shell in front, so she swims into its mouth for the oar
+    // the oyster, seen from the front: a lower shell and a lid of glued paper sheets, joined at both ends whatever it does. Its hinge
+    // is at the back, so opening is not a lid tipping round a corner: the lid leans back and rises, and from between the lips its
+    // inside comes up, one soft pink fan that follows the lid's own shape, with a purple rim left all round. The bed it lies on
+    // lifts the oar. (Layers, from the back: lid, inside, bed, she, the oar, the lower shell)
     const HX = 2.95,
       HY = 0.5,
-      LONG = 2.15;
-    const lidTop = u => 0.62 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u))), 0.62);
-    const plate = (k, high, frill) => {
+      LONG = 2.15,
+      MID = -LONG / 2;
+    const dome = u => Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u))), 0.62);
+    // a sheet of the shell `k` as wide as the oyster and `high` high in its middle, round its middle, with a wavy rim
+    const sheet = (k, high, frill, waves = 11) => {
       const pts = [],
-        n = 34;
+        n = 88;
       for (let i = 0; i <= n; i++) {
         const u = i / n;
-        pts.push([-u * LONG * k, lidTop(u) * high * k + (i && i < n ? Math.sin(i * 1.55) * frill : 0)]);
+        pts.push([
+          MID + (0.5 - u) * LONG * k,
+          high * dome(u) + Math.sin(u * waves * Math.PI * 2) * frill * Math.min(1, dome(u) * 1.2)
+        ]);
       }
-      for (let i = 1; i < 12; i++) pts.push([-LONG * k * (1 - i / 12), Math.sin(i * 1.9) * 0.018]);
-      return pts;
+      return high < 0 ? pts.reverse() : pts;
     };
     const oyster = new THREE.Group(),
-      lid = new THREE.Group();
+      lid = new THREE.Group(),
+      inside = new THREE.Group(),
+      bed = new THREE.Group();
     oyster.position.set(HX, HY, 0);
     oyster.userData.live = true;
     root.add(oyster);
-    oyster.add(lid);
-    const stack = (into, z, flip) => {
-      [
-        [1, '#8d5f88', 0.03],
-        [0.84, '#a878a2', 0.025],
-        [0.66, '#c49abd', 0.02],
-        [0.46, '#dfc0d9', 0.015]
-      ].forEach(([k, c, frill], i) => {
-        const pts = plate(k, flip ? -0.72 : 1, frill);
-        const m = card(flip ? pts.reverse() : pts, 0.03, P3(c), edgeMat);
-        m.position.z = z + i * 0.035;
-        into.add(m);
-      });
-    };
-    // (behind the stack one plain sheet, so no water shows between the plates)
-    const back = card(plate(0.97, 0.97, 0), 0.02, P3('#8d5f88'), edgeMat);
-    back.position.z = -0.45;
-    lid.add(back);
-    stack(lid, -0.42, false);
-    stack(oyster, 0.24, true);
-    const strip = (into, c, y0, y1, z, waves) => {
-      const pts = [];
-      // (to a point at the lips, or its end sticks out beside the shell)
-      const tip = i => Math.min(1, (40 - i) / 9);
-      for (let i = 0; i <= 40; i++) pts.push([-0.12 - (i / 40) * (LONG - 0.24), y0 * tip(i)]);
-      for (let i = 40; i >= 0; i--)
-        pts.push([
-          -0.12 - (i / 40) * (LONG - 0.24),
-          tip(i) * y1 * Math.min(1, i / 8 + 0.2) * (0.8 + 0.2 * Math.sin((i / 40) * waves * Math.PI * 2))
-        ]);
-      const m = card(pts, 0.03, P3(c), edgeMat);
+    oyster.add(lid, inside, bed);
+    const lay = (into, pts, c, z) => {
+      const m = card(pts, 0.02, P3(c), edgeMat);
       m.position.z = z;
       into.add(m);
+      return m;
     };
-    // (dark between the lids as it breathes, so no sand shows through)
-    strip(oyster, '#4b3345', -0.12, 0.13, -0.48, 0);
-    // (its soft inside, only to be seen once the lid is up)
-    const inside = new THREE.Group();
-    oyster.add(inside);
-    // (deep plum behind the oar: against the pink and the sand its handle and its blade were lost)
-    const throat = card(
-      [
-        [-0.05, -0.05],
-        ...Array.from({ length: 13 }, (_, i) => {
-          const a = 0.78 * (1 - i / 12),
-            far = LONG * (0.9 - 0.1 * Math.sin((i / 12) * Math.PI));
-          return [-Math.cos(a) * far, Math.sin(a) * far];
-        })
-      ],
-      0.02,
-      P3('#4b3345'),
-      edgeMat
-    );
-    throat.position.z = -0.52;
-    inside.add(throat);
-    strip(inside, '#fbe9ee', -0.2, 0.26, -0.3, 5);
-    strip(inside, '#f4a6c4', -0.2, 0.15, 0.02, 8);
-    strip(lid, '#fbe9ee', 0.05, -0.1, -0.46, 7);
+    // (the lid is 1 high here and stretched to what it is: LID shut, WIDE open; the inside likewise, to INNER)
+    const LID = 0.62,
+      WIDE = 1.2,
+      INNER = 1.02;
+    [
+      [1, 1, '#8d5f88', 0.03],
+      [0.85, 0.83, '#a878a2', 0.028],
+      [0.68, 0.64, '#c49abd', 0.024],
+      [0.48, 0.43, '#dfc0d9', 0.02]
+    ].forEach(([k, high, c, frill], i) => {
+      lay(lid, sheet(k, high, frill), c, -0.24 + i * 0.022);
+      lay(oyster, sheet(k, -0.45 * high, frill * 0.7), c, 0.16 + i * 0.022).position.y = 0.055;
+    });
+    [
+      [0.95, 1, '#fbe9ee', 0.022],
+      [0.87, 0.89, '#f6bfd2', 0.018],
+      [0.74, 0.74, '#e59dba', 0.014],
+      [0.58, 0.56, '#cb7a9f', 0.01]
+    ].forEach(([k, high, c, frill], i) => lay(inside, sheet(k, high, frill), c, -0.15 + i * 0.022));
+    // the soft bed on the lower shell: pale at the back, pink in front, and a lip before the oar that keeps it in
+    lay(bed, sheet(0.84, 0.24, 0.02, 5), '#fbe9ee', -0.055);
+    lay(bed, sheet(0.8, 0.17, 0.016, 7), '#f9cbd9', 0.05);
+    lay(bed, sheet(0.74, 0.12, 0.014, 6), '#f4a6c4', 0.13);
     const pearl = card(
       Array.from({ length: 24 }, (_, i) => [
         Math.cos((i / 24) * Math.PI * 2) * 0.17,
@@ -497,14 +499,17 @@ export default {
       P3('#fcf8f1'),
       edgeMat
     );
-    pearl.position.set(-1.15, 0.22, 0.08);
+    pearl.position.set(-1.08, 0.24, 0.08);
     oyster.add(pearl);
     const ring = (rx, ry, n = 20) =>
       Array.from({ length: n }, (_, i) => [Math.cos((i / n) * Math.PI * 2) * rx, Math.sin((i / n) * Math.PI * 2) * ry]);
     const awake = new THREE.Group(),
       asleep = new THREE.Group();
-    lid.add(awake, asleep);
-    for (const x of [-1.62, -1.26]) {
+    const eyes = new THREE.Group();
+    eyes.position.z = 0.21;
+    oyster.add(eyes);
+    eyes.add(awake, asleep);
+    for (const x of [MID - 0.19, MID + 0.19]) {
       const put2 = (into, pts, c, dx, dy, z) => {
         const m = card(pts, 0.015, P3(c));
         m.position.set(x + dx, 0.29 + dy, z);
@@ -526,15 +531,22 @@ export default {
       burp = 0,
       pearly = false;
     const crab = S.figure('krab-duik', ANIMALS2.krab);
-    // (its seat on the lid, from the hinge; sliding down to the hinge as the lid goes up)
-    let seat = 0.42;
+    /** how the oyster lies at this gape: 0 shut, 1 wide open */
+    const lie = () => {
+      const k = Math.min(1, gape / 0.8);
+      lid.scale.y = LID + (WIDE - LID) * k;
+      inside.scale.y = Math.max(0.02, INNER * k);
+      bed.scale.y = Math.max(0.02, k);
+      // (the eyes ride up on the rim, half over its edge)
+      eyes.position.y = inside.scale.y * 0.94 - 0.13 * k;
+    };
+    lie();
+    // (its seat on the lid, from the right end; as the lid goes up it slides down the rim to that end)
+    let seat = 0.27;
     const sitCrab = () => {
-      const a = -lid.rotation.z,
-        lx = -seat * LONG,
-        ly = lidTop(seat) - 0.05;
-      crab.x = ox + HX + lx * Math.cos(a) + ly * Math.sin(a);
-      crab.floatY = crab.y = HY - lx * Math.sin(a) + ly * Math.cos(a);
-      crab.lean = -a * 0.6;
+      crab.x = ox + HX - seat * LONG;
+      crab.floatY = crab.y = HY + dome(seat) * lid.scale.y - 0.05;
+      crab.lean = -Math.max(0, 0.27 - seat) * 2.2;
     };
     crab.z = oz - 0.18;
     sitCrab();
@@ -542,7 +554,7 @@ export default {
     const openUp = () => {
       open = true;
       sfx.clam();
-      S.confetti(W(HX - LONG + 0.2), HY + 0.4, oz + 0.3, ['#f6efe2', '#cfeaf0'], 14, undefined, 1.6, true);
+      S.confetti(W(HX + MID), HY + 0.4, oz + 0.3, ['#f6efe2', '#cfeaf0'], 14, bubble, 1.6, true);
       if (!S.gear.oars) shine = 2.4;
       else {
         pearly = true;
@@ -748,7 +760,7 @@ export default {
       peeks++;
       legT = 0;
       sfx.giggle();
-      S.confetti(legs.x, SURF - 0.7, legs.z + 0.2, ['#f6efe2', '#cfeaf0'], 10, undefined, 1.4, true);
+      S.confetti(legs.x, SURF - 0.7, legs.z + 0.2, ['#f6efe2', '#cfeaf0'], 10, bubble, 1.4, true);
     };
     const stepLegs = (dt, time) => {
       legs.x = ox + 4.7 + Math.sin(time * 0.35) * 0.25;
@@ -859,7 +871,7 @@ export default {
       held++;
       mine.delete(o.g); // (in her hands it takes no finger: a finger above her steers her up)
       sfx.hello();
-      S.confetti(W(o.x), o.y + 0.3, oz + 0.3, ['#fbf7ee', '#f2c65c'], 8, S.starGeo, 1.6);
+      S.confetti(W(o.x), o.y + 0.3, oz + 0.3, ['#fbf7ee', '#f2c65c'], 8, bubble, 1.6);
       if (held === oars.length && !S.gear.oars) {
         S.gear.oars = true;
         S.shared.oarFresh = true;
@@ -994,7 +1006,7 @@ export default {
             top.z + 0.1,
             ['#f6efe2', '#cfeaf0'],
             done ? 4 : 2,
-            undefined,
+            bubble,
             0.9,
             true
           );
@@ -1066,26 +1078,23 @@ export default {
           burp -= dt;
           if (burp <= 0) {
             sfx.blub();
-            S.confetti(W(HX - LONG), HY + 0.2, oz + 0.3, ['#f6efe2', '#cfeaf0', '#fbf7ee'], 18, undefined, 1.8, true);
+            S.confetti(W(HX + MID), HY + 0.2, oz + 0.3, ['#f6efe2', '#cfeaf0', '#fbf7ee'], 18, bubble, 1.8, true);
           }
         }
         const snore = 0.5 + 0.5 * Math.sin(breath * 1.7);
-        gape += ((open ? 0.8 : 0.02 + snore * 0.07) - gape) * Math.min(1, dt * (open ? 5 : 8));
-        lid.rotation.z = -gape - (open ? Math.sin(breath * 2) * 0.015 : 0);
-        inside.visible = gape > 0.12;
-        throat.scale.y = Math.max(0.05, Math.min(1, Math.sin(gape) / Math.sin(0.8)));
-        // the oar comes up with the lid, half way between the lips, its blade out of the mouth
+        gape +=
+          ((open ? 0.8 + Math.sin(breath * 2) * 0.012 : 0.02 + snore * 0.07) - gape) * Math.min(1, dt * (open ? 4 : 8));
+        lie();
+        // the oar lies on the bed and comes up with it from behind the lower shell
         for (const o of oars) {
-          if (o.held) continue;
-          const up = gape * 0.45;
-          o.g.position.set(HX - Math.cos(up) * 1.45, HY + 0.1 + Math.sin(up) * 1.45, 0.12);
-          o.g.rotation.z = Math.PI - up;
+          o.g.userData.sheet.visible = !o.held;
+          if (!o.held) o.g.position.set(o.x, o.y - 0.3 * (1 - bed.scale.y), 0.09);
         }
         pearl.visible = gape > 0.2 && pearly;
         awake.visible = open;
         asleep.visible = !open;
         if (!open && breath % 3.7 < dt)
-          S.confetti(W(HX - LONG + 0.05), HY + 0.15, oz + 0.3, ['#f6efe2', '#cfeaf0'], 3, undefined, 0.9, true);
+          S.confetti(W(HX + MID), HY + 0.05, oz + 0.35, ['#f6efe2', '#cfeaf0'], 3, bubble, 0.9, true);
         // the crab: rides the lid up, slides down it, off the hinge into the sand, and digs in there
         if (crabMode === 'on') sitCrab();
         if (crabMode === 'off') {
@@ -1093,13 +1102,13 @@ export default {
           crab.setFrame(1 + (Math.floor(crabT * 8) % 2));
           if (crabT < 1.1) {
             const k = Math.max(0, (crabT - 0.35) / 0.75);
-            seat = 0.42 - 0.38 * k * k;
+            seat = 0.27 - 0.25 * k * k;
             sitCrab();
           } else {
             const k = Math.min(1, (crabT - 1.1) / 0.7);
             crab.lean = 0;
             crab.x = W(HX + 0.1 + k * 0.6);
-            crab.floatY = crab.y = 0.55 - k * k * 0.33 + Math.sin(k * Math.PI) * 0.25;
+            crab.floatY = crab.y = 0.62 - k * k * 0.4 + Math.sin(k * Math.PI) * 0.25;
             if (k >= 1) {
               crab.setFrame(3);
               crabMode = 'gone';

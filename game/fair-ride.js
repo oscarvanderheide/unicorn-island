@@ -1495,10 +1495,10 @@ export function ride(S, fair) {
           g.rotation.set(0, Math.atan2(-d.z, d.x), Math.atan2(d.y, Math.hypot(d.x, d.z)));
         }
       }
-      // the rails on the wall go down with it, out of the picture, while she is north of it and not on them
+      // the rails on the wall go down with it, as far as it is, out of the picture, while she is north of it and not on them
       const [, lz] = S.at([0, LINES.wall.z + 0.1]),
-        sink = !ph && S.where() === 'regenboog' && girl.z < lz && !S.flying() ? 1 : 0;
-      down = down === null ? sink : down + (sink - down) * Math.min(1, dt * 4);
+        sink = !ph && S.where() === 'regenboog' && girl.z < lz && !S.flying() ? (fair.parts.bell?.sunk() ?? 1) : 0;
+      down = down === null ? sink : down + (sink - down) * Math.min(1, dt * (sink ? 14 : 4));
       for (const g of [south, southW]) {
         g.position.y = -8 * down;
         if (down > 0.98) g.visible = false;
