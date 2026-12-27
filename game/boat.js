@@ -265,7 +265,8 @@ export function ferry(S, ends0) {
     // Oscar, 2026-12-22. Also in a later round, when the boat has its oar already)
     thinkLight = bubbleOver(S, 'gedachte-vuurtoren', LIGHTHOUSE, 0, 1.2),
     knows = () => S.quest.stage !== 'baby' || starPast(S.gear, 'seen'),
-    wish = secs => (!knows()
+    wish = secs =>
+      (!knows()
         ? thinkLight
         : S.gear.parrotOar === 'taken'
           ? thinkParrot
@@ -516,7 +517,12 @@ export function ferry(S, ends0) {
         }
         up = q.up || 0;
         boat.v = q.pull * SPEED;
-        place(q.x, q.z, q.a, Math.sin(t * 3) * 0.03 + (Math.sin(t * 29) * 0.05 + Math.sin(t * 17) * 0.03) * (q.shake || 0));
+        place(
+          q.x,
+          q.z,
+          q.a,
+          Math.sin(t * 3) * 0.03 + (Math.sin(t * 29) * 0.05 + Math.sin(t * 17) * 0.03) * (q.shake || 0)
+        );
         g.position.y += up;
         seat();
         if (q.free) oarsGo(0, 0);
@@ -688,12 +694,14 @@ export function ferry(S, ends0) {
           top = 8.5,
           [tx, ty, tz] = B.to; // (up high, then down onto the arch's top)
         const gy = WATER_Y + BENCH + (ty - WATER_Y - BENCH) * e + Math.sin(k * Math.PI) * top;
-        girl.x = B.from.gx + (tx - B.from.gx) * e;
-        girl.z = B.from.gz + (tz - B.from.gz) * e;
+        // (into the sea before the shore: first south, over the water, and then along it. Straight there the camera went through the jungle's treetops)
+        girl.x = B.from.gx + (tx - B.from.gx) * (B.wet ? Math.pow(e, 1.7) : e);
+        girl.z = B.from.gz + (tz - B.from.gz) * (B.wet ? 1 - Math.pow(1 - Math.min(1, e / 0.75), 1.8) : e);
         girl.lift = gy - girl.y;
         girl.view = 'side';
         girl.face = tx >= B.from.x ? 1 : -1;
-        girl.poseName = k < 0.8 ? 'up' : 'sit';
+        // (`wet`: into the sea she comes down as she flew, with both arms up)
+        girl.poseName = k < 0.8 || B.wet ? 'up' : 'sit';
         girl.lean = k < 0.8 ? (-k / 0.8) * Math.PI * 2 * girl.face : 0; // (a somersault on the way)
         if (!uni.away) {
           const ku = Math.min(1, k * 1.02),
@@ -737,7 +745,8 @@ export function ferry(S, ends0) {
           mist: 0.97 * e3(since / 0.7),
           rise: 0.17,
           riseTall: 0.3,
-          ly: gy + 3.25 * Math.cos(Math.PI * k) + 0.65,
+          // (lying down the picture is less high than upright: looking that far ahead of her, she was out of it)
+          ly: gy + (B.wet ? 1.3 : 3.25) * Math.cos(Math.PI * k) + 0.65,
           dof: 0.65,
           range: 4,
           fx: 1,
@@ -777,15 +786,7 @@ export function ferry(S, ends0) {
             if (B.boatTo) hidden(true);
             else place(d.x, d.z, d.a, 0);
             sfx.splash();
-            S.confetti(
-              d.x,
-              WATER_Y + 0.3,
-              d.z,
-              ['#cfeaf0', '#ffffff', '#9fd3e0'],
-              20,
-              undefined,
-              3.2
-            );
+            S.confetti(d.x, WATER_Y + 0.3, d.z, ['#cfeaf0', '#ffffff', '#9fd3e0'], 20, undefined, 3.2);
           }
         }
         if (k >= 1) {
@@ -798,7 +799,7 @@ export function ferry(S, ends0) {
             uni.busy = false;
             uni.hopV = 3;
           }
-          sfx.thud();
+          B.wet ? sfx.splash() : sfx.thud();
           B.onLand();
         }
         return;
@@ -858,7 +859,18 @@ export function ferry(S, ends0) {
   /* No oar: she hops in, sits down and rows off proudly, only there is nothing in her hands. The boat rocks and stays where
      it is. Harder! Still there. She looks over one side, over the other, holds out her empty hands to us, and thinks of an
      oar. Then she climbs out again, and walks back herself. (A mode of its own, 'try': no rings, no sailing) */
-  const G = { in: 0.7, row: 1.4, hard: 4.4, stop: 6.4, left: 6.9, right: 7.8, hands: 8.8, idea: 10, out: 13.4, end: 14.1 };
+  const G = {
+    in: 0.7,
+    row: 1.4,
+    hard: 4.4,
+    stop: 6.4,
+    left: 6.9,
+    right: 7.8,
+    hands: 8.8,
+    idea: 10,
+    out: 13.4,
+    end: 14.1
+  };
   let gagFrom = null,
     gags = 0,
     stroke = 0,
@@ -868,7 +880,19 @@ export function ferry(S, ends0) {
     cinema: true,
     look: [0, 0],
     rate: 1.3,
-    shot: { span: 7.4, tall: 5.6, rise: 0.2, riseTall: 0.3, ly: -0.05, yaw: 0, dof: 0.4, range: 4, fx: 1, fz: 1, lag: 1 },
+    shot: {
+      span: 7.4,
+      tall: 5.6,
+      rise: 0.2,
+      riseTall: 0.3,
+      ly: -0.05,
+      yaw: 0,
+      dof: 0.4,
+      range: 4,
+      fx: 1,
+      fz: 1,
+      lag: 1
+    },
     touch: () => true,
     step(dt) {
       const was = t;
@@ -1104,6 +1128,7 @@ export function ferry(S, ends0) {
       this.blast({
         wait: 1.75,
         to: S.shared.rainbow.top,
+        wet: S.shared.rainbow.wet,
         uniTo: S.shared.rainbow.foot,
         uniY: 0,
         boatTo: S.shared.rainbow.boatTo,
@@ -1161,7 +1186,15 @@ export function ferry(S, ends0) {
       gags,
       t: +t.toFixed(1),
       wishing: think.on() || thinkOar.on(),
-      thinks: thinkLight.on() ? 'vuurtoren' : thinkParrot.on() ? 'papegaai' : think.on() ? 'roeispanen' : thinkOar.on() ? 'roeispaan' : null,
+      thinks: thinkLight.on()
+        ? 'vuurtoren'
+        : thinkParrot.on()
+          ? 'papegaai'
+          : think.on()
+            ? 'roeispanen'
+            : thinkOar.on()
+              ? 'roeispaan'
+              : null,
       at,
       lies: ends[at].name,
       mode,

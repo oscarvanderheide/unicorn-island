@@ -108,28 +108,29 @@ export function starChase(S, ferry, over) {
     // the camera: the ordinary one (boat.js) till the film begins; then low beside the boat, and slowly closer
     const near = ease((t - 10.4) / 3),
       sh = 0.13 * g;
-    if (t >= T.bars) ferry.cine({
-      look: [
-        x + dir[0] * (2.5 - 1.6 * near) + Math.sin(t * 23) * sh,
-        z + dir[1] * (2.5 - 1.6 * near) + Math.sin(t * 19 + 1) * sh
-      ],
-      shot: {
-        span: 13.5 - 5 * near,
-        tall: 9 - 2.6 * near,
-        rise: 0.2 - 0.06 * near,
-        riseTall: 0.3,
-        ly: 0.1,
-        yaw,
-        // (the haze lifts while they come nearer: a gap between the clouds stood in it as a hard blue block)
-        clearAir: t > T.first,
-        dof: 0.25,
-        range: 6,
-        fx: 1,
-        fz: 1,
-        lag: 1
-      },
-      rate: t < T.bars + 2.4 ? 1.1 : 5
-    });
+    if (t >= T.bars)
+      ferry.cine({
+        look: [
+          x + dir[0] * (2.5 - 1.6 * near) + Math.sin(t * 23) * sh,
+          z + dir[1] * (2.5 - 1.6 * near) + Math.sin(t * 19 + 1) * sh
+        ],
+        shot: {
+          span: 13.5 - 5 * near,
+          tall: 9 - 2.6 * near,
+          rise: 0.2 - 0.06 * near,
+          riseTall: 0.3,
+          ly: 0.1,
+          yaw,
+          // (the haze lifts while they come nearer: a gap between the clouds stood in it as a hard blue block)
+          clearAir: t > T.first,
+          dof: 0.25,
+          range: 6,
+          fx: 1,
+          fz: 1,
+          lag: 1
+        },
+        rate: t < T.bars + 2.4 ? 1.1 : 5
+      });
     if (t >= T.blast) {
       t = -1;
       ferry.auto(null);
@@ -143,6 +144,7 @@ export function starChase(S, ferry, over) {
           wait: 0,
           yaw0: yaw,
           to: S.shared.rainbow.top,
+          wet: S.shared.rainbow.wet,
           uniTo: S.shared.rainbow.foot,
           uniY: 0,
           boatTo: S.shared.rainbow.boatTo,

@@ -9,7 +9,7 @@
 //   ride, station       fair-ride.js, fair-station.js      the rails, the last parcel, up to the star and into the sea
 //   (by boat to the castle: fair-cliff.js, which belongs to the sea and is called by voyage.js)
 // How far the story is, what is open and what is white: fair.js. A piece draws a wall; the stop in it is here (`bars`).
-import { THREE, paper, slab, blob, edgeMat, whiteEdge, grassMap, grassBump, facet } from './kit.js';
+import { THREE, WATER_Y, paper, slab, blob, edgeMat, whiteEdge, grassMap, grassBump, facet } from './kit.js';
 import { shore } from './props.js';
 import { pitOutline } from './fair-bath.js';
 import { hallSteps } from './fair-townhall.js';
@@ -33,6 +33,7 @@ import { planting } from './fair-planting.js';
 import { boardwalk } from './fair-boardwalk.js';
 import { ways } from './fair-ways.js';
 import { shoreline } from './fair-shore.js';
+import { ashore, FALL } from './fair-ashore.js';
 import { lawn } from './fair-lawn.js';
 
 const NEAR = -0.5,
@@ -50,7 +51,7 @@ export default {
   name: 'regenboog',
   build(S) {
     const { root, girl } = S,
-      { SAND, bridge: BR } = regenboogLand(),
+      { SAND, BEACH, bridge: BR } = regenboogLand(),
       BMZ = (BR.z0 + BR.z1) / 2,
       J0 = BR.x0,
       JE = BR.x1 + 0.9;
@@ -70,7 +71,7 @@ export default {
         m.position.set(x, -0.5, z);
         root.add(m);
       }
-    S.sea({ land: [SAND], x0: -78, x1: 50, z0: -38, z1: 54, deep: [230, 180, 0, 0], fine: 1.8 });
+    S.sea({ land: [SAND, BEACH], x0: -78, x1: 50, z0: -38, z1: 66, deep: [230, 180, 0, 0], fine: 1.8 });
     S.floorBox(0.02, J0, BR.z0, JE, BR.z1);
     const planks = boardwalk(S, fair, SAND);
     // (before the ground: the first floor that holds a spot counts)
@@ -78,7 +79,7 @@ export default {
     S.floor(0, SAND, 0.22);
     ways(S, fair);
     const green = lawn(S, fair, SAND);
-    shoreline(S, fair, SAND);
+    shoreline(S, fair, SAND, BEACH);
 
     /* ---------------- the ground of each place ---------------- */
     const ground = (pts, h, col) => root.add(slab(pts, h, h, paper(col), whiteEdge));
@@ -100,12 +101,15 @@ export default {
       rises = 0,
       riseT = 6.5;
     const [mx, mz] = S.at([-3, 14]);
+    let cut = false;
     const riseNow = () => {
       risen = true;
       rising = -1;
       S.sink(false);
       S.raise(0);
-      S.seaLand(true);
+      // (coming up in the film it is being cut already: `rise`)
+      if (!cut) S.seaLand(true);
+      cut = false;
       S.gear.island = true;
     };
     S.shared.island = {
@@ -121,15 +125,19 @@ export default {
         riseT = fast ? 2.2 : 6.5;
         rises++;
         S.sink('rising');
+        // (the sea round it is cut meanwhile, a little every frame: all at once the film stood still for a second)
+        cut = true;
+        S.seaLand(true, 'soon');
         S.sfx.whoosh();
         return true;
       }
     };
-    /* where the blast sets her down (starchase.js, boat.js): she alone, in the clearing. Her unicorn and the boat fly on, out
+    /* where the blast throws her down (starchase.js, boat.js): she alone, into the sea before the shore (fair-ashore.js). Her unicorn and the boat fly on, out
        of the picture. (The name is from the rainbow that stood here) */
-    const [lx, lz] = S.at(SPOTS.landing);
+    const [lx, lz] = S.at(FALL);
     S.shared.rainbow = {
-      top: [lx, 0, lz],
+      top: [lx, WATER_Y, lz],
+      wet: true,
       foot: S.at([-52, 4]),
       boatTo: S.at([46, 2]),
       land() {
@@ -137,7 +145,10 @@ export default {
         girl.x = lx;
         girl.z = lz;
         fair.go('jungle');
+        // (opened again halfway through the film she stands on the sand)
+        S.saveAt(...S.at(SPOTS.ashore));
         S.shared.boat?.hide(true);
+        fair.parts.ashore.film();
       }
     };
 
@@ -171,6 +182,7 @@ export default {
     const wrap = wrapping(S, fair);
     const pieces = {
       planks,
+      ashore: ashore(S, fair, BEACH),
       jungle: jungle(S, fair),
       theatre: theatre(S, fair),
       lion: lion(S, fair),

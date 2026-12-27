@@ -138,7 +138,7 @@ export default async function (t) {
       await shot('landed');
       const i = await js('__p.info()'),
         [x, z] = await me();
-      ok(Math.hypot(x + 24.6, z - 36.2) < 1.5, `in the clearing (${x.toFixed(1)}, ${z.toFixed(1)}; height ${i.h})`);
+      ok(Math.hypot(x - 0.9, z - 46.3) < 1.5, `washed ashore (${x.toFixed(1)}, ${z.toFixed(1)}; height ${i.h})`);
       ok((await js(`__p.toy('kermis')`)).alone, 'alone');
       await free();
       await shot('up');
@@ -147,6 +147,8 @@ export default async function (t) {
       const doors = () => js(`__p.toy('kermisdeuren')`);
       await free();
       const leaves = () => js(`__p.toy('reuzenbladeren')`);
+      // (from the film she is on the shore: along the water and round the corner first)
+      if ((await me())[1] > 41) await walk([[-10, 45], [-19, 45.4], [-26.8, 43.2], [-24.6, 37.6]]);
       await walk([[-22.4, 37.6], [-19.6, 38.3], [-16.6, 37.2]]);
       await reopen();
       // (the parrot has his say on the way)
