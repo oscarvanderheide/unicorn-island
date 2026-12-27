@@ -5,8 +5,9 @@
 //                 over the door, and under checked curtains a pie and loaves cooling on the two sills
 //   dressHome     the sisters' house: a white scalloped edge along the roof with a heart at the top, and for each sister a window
 //                 with dotted curtains and flowers in her colour, pink and lilac
-//   dressShop     the clothes shop on the village square: its flat roof is the lid of a hat box, with a ribbon round it and a bow; drapes and
-//                 light paper behind the clothes in the window; a dress on a hanger by the door; a hem with stitches along the foot
+//   dressShop     the clothes shop on the village square: its roof is plump like a bonnet, three rows of scalloped lilac paper over each
+//                 other, with a ribbon along the eaves and a bow in front; drapes and
+//                 light paper behind the clothes in the window; a hem with stitches along the foot
 import { THREE, paper, card, edgeMat } from './kit.js';
 import { E, C, U, P as CUT, S as SM, piece, ink, line } from './cut.js';
 import { standCard } from './cardfield.js';
@@ -198,7 +199,7 @@ export function dressHome(house) {
 /* ---------- where clothes are sold ---------- */
 const RIBBON = '#E88DA6',
   RIBBON2 = '#CF6F8C';
-/** the bow of the hat box: two loops, two short tails to the sides, the knot */
+/** the bow on the eaves: two loops, two short tails to the sides, the knot */
 const BOW = {
   w: 260,
   h: 150,
@@ -210,21 +211,6 @@ const BOW = {
       ink(g, RIBBON2, SM(at([[22, 70], [52, 46], [84, 38], [94, 54], [82, 74], [52, 78]])));
     }
     piece(g, '#F4B3C6', SM([[108, 54], [130, 48], [152, 54], [156, 76], [150, 98], [130, 102], [110, 98], [104, 76]]), 0.7);
-  }
-};
-/** a dress on a wooden hanger, hung from a knob */
-const HANGER = {
-  w: 170,
-  h: 236,
-  draw(g) {
-    piece(g, '#7A5A3E', E(85, 18, 9, 9), 0.6);
-    piece(g, '#A97A4E', U(C(85, 22, 85, 44, 3.5), C(85, 44, 36, 62, 6), C(85, 44, 134, 62, 6)), 0.6);
-    // the skirt, its hem, the bodice, the belt
-    piece(g, '#F2C65C', SM([[62, 120], [108, 120], [108, 120], [152, 208], [152, 208], [118, 220], [85, 223], [52, 220], [18, 208], [18, 208]]));
-    ink(g, '#FCF8F1', U(...[[70, 146], [98, 142], [84, 168], [56, 174], [114, 170], [42, 200], [72, 202], [102, 200], [130, 196]].map(([x, y]) => E(x, y, 6, 6))));
-    piece(g, '#F2C65C', SM([[46, 56], [66, 54], [85, 74], [104, 54], [124, 56], [140, 88], [120, 96], [112, 128], [58, 128], [50, 96], [30, 88]]), 0.7);
-    piece(g, '#FCF8F1', U(E(70, 68, 17, 9, 0.6), E(100, 68, 17, 9, -0.6)), 0.5);
-    piece(g, '#4FA396', CUT([[56, 116], [114, 116], [116, 131], [54, 131]]), 0.5);
   }
 };
 /** one drape of the shop window, gathered to the left with a tie */
@@ -247,7 +233,7 @@ export function dressShop({ g }) {
       b.castShadow = b.receiveShadow = true;
       g.add(b);
     };
-  // the lid: a rim round the roof (4.0 by 2.3, its middle at z = -0.05), a ribbon round that and over the top, the bow in front
+  // the eaves: a rim round the roof (4.0 by 2.3, its middle at z = -0.05), a ribbon round that, the bow in front
   const lid = paper('#C9B8EC'),
     ribbon = paper(RIBBON);
   block(4.08, 0.19, 0.04, lid, 0, 2.337, 1.12);
@@ -256,8 +242,36 @@ export function dressShop({ g }) {
     block(0.02, 0.08, 2.36, ribbon, s * 2.05, 2.335, -0.04);
   }
   block(4.12, 0.08, 0.02, ribbon, 0, 2.335, 1.15);
-  block(0.3, 0.03, 2.36, ribbon, 0, 2.437, -0.03);
   put(g, BOW, 0.56, 0, 2.2, 1.19);
+  // the roof itself: each row leans in further than the one below and hangs a little over it, so its scallops lie on top.
+  // [half as wide, half as deep, how high above the eaves] where a row begins and the next one takes over
+  const ROWS = [[2.0, 1.13, 0], [1.88, 0.95, 0.32], [1.64, 0.62, 0.56], [1.3, 0.24, 0.68]];
+  for (let i = 0; i < 3; i++) {
+    const [w0, d0, y0] = ROWS[i],
+      [w1, d1, y1] = ROWS[i + 1],
+      tile = paper(['#B09ADB', '#C9B8EC', '#B9A5E0'][i]);
+    // (front, back, and the two ends: how wide it is below and above, how far out it stands below and above)
+    for (const [turn, a0, a1, o0, o1] of [[0, w0, w1, d0, d1], [Math.PI, w0, w1, d0, d1], [Math.PI / 2, d0, d1, w0, w1], [-Math.PI / 2, d0, d1, w0, w1]]) {
+      const n = Math.max(2, Math.round((a0 * 2) / 0.33)),
+        q = a0 / n,
+        up = Math.hypot(o0 - o1, y1 - y0),
+        pts = [[a1, up], [-a1, up], [-a0, 0]];
+      for (let k = 0; k < n; k++)
+        for (let j = 1; j <= 6; j++) {
+          const t = (j / 6) * Math.PI;
+          pts.push([-a0 + q * (2 * k + 1) - Math.cos(t) * q, i ? -Math.sin(t) * 0.11 : 0]);
+        }
+      const side = new THREE.Group(),
+        sheet = card(pts, 0.03, tile);
+      sheet.position.set(0, y0, o0);
+      sheet.rotation.x = -Math.atan2(o0 - o1, y1 - y0);
+      side.add(sheet);
+      side.rotation.y = turn;
+      side.position.set(0, 2.42, -0.05);
+      g.add(side);
+    }
+  }
+  block(2.68, 0.06, 0.56, paper('#9A82D0'), 0, 3.11, -0.05);
   // the window: light paper behind the clothes, a drape on each side
   block(2.0, 1.7, 0.03, paper('#BFE3DA', { extra: { emissive: '#BFE3DA', emissiveIntensity: 0.3 } }), -0.8, 1.15, 0.5);
   for (const s of [-1, 1]) put(g, DRAPE, 1.22, -0.85 + s * 0.57, 0.57, 0.87).scale.x = -s;
@@ -265,8 +279,7 @@ export function dressShop({ g }) {
   const frame = card([[0.61, 0.11], [0.61, 1.57], [1.39, 1.57], [1.39, 0.11], [1.32, 0.11], [1.32, 1.5], [0.68, 1.5], [0.68, 0.11]], 0.03, cream, cream);
   frame.position.z = 1.035;
   g.add(frame);
-  // between them a dress on its hanger
-  put(g, HANGER, 0.92, 0.28, 0.5, 1.04);
+  // (the wall between them stays bare: clothes hang inside, not out on the street)
   // the hem along the foot: a strip cut with pinking shears, its stitches the white card that lies under it
   for (const [a, b] of [[-1.8, 0.59], [1.41, 1.8]]) {
     const n = Math.round((b - a) / 0.12),

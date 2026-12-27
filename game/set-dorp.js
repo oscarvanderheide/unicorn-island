@@ -1558,7 +1558,7 @@ export default {
     });
     // the clothes shop with its shopkeeper, on the green between the square and the unicorns' meadow (props.js shop); and coins lying about, here and there
     const theShop = shop(S, SHOP[0], SHOP[1], H_GRASS, SHOP_YAW);
-    // its roof the lid of a hat box, the window dressed, a dress on a hanger (housedress.js)
+    // its roof plump as a bonnet with a ribbon, the window dressed, a hem along the foot (housedress.js)
     dressShop(theShop);
     // the fortune-teller cat's hut: go in for a hint (fortune.js, set-kat.js). Tucked away past the duck pond in a ring of pines
     // on a grove of its own (Oscar: on the lawn it stood too much in the open, "it should be a bit more ... hidden"); from the

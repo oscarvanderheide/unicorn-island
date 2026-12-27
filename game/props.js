@@ -1618,7 +1618,7 @@ export function shop(S, x, z, y = 0, yaw = 0) {
   add(W + 0.2, 0.1, D + 0.2, '#e8d5b0', 0, 0.05, 0); // the floor
   add(W, H, 0.1, '#f8dde4', 0, H / 2, -D / 2); // the back wall
   for (const s of [-1, 1]) add(0.12, H, D - 0.04, '#f4c6d4', (s * W) / 2, H / 2, 0); // the side walls (a hair short of the front's face: flush with it, the corners flickered)
-  add(W + 0.4, 0.12, D + 0.3, '#b9a5e0', 0, H + 0.06, -0.05); // the roof: the lid of a hat box (its rim and ribbon: housedress.js dressShop)
+  add(W + 0.4, 0.12, D + 0.3, '#b9a5e0', 0, H + 0.06, -0.05); // the eaves (the roof on them, plump as a bonnet: housedress.js dressShop)
   // the front: a pink wall with the shop window (left) and the door (right) cut out of it
   const winHole = [
       [-1.55, 0.6],
