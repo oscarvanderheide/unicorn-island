@@ -14,6 +14,14 @@ export default async function (t) {
     if (!(await t.ev('!!window.ready'))) console.log('FAIL', ...t.logs);
     await t.shot('tmp-shots/lion-sheet.png');
   }
+  if (only === 'suit') {
+    await t.send('Emulation.setDeviceMetricsOverride', { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
+    await t.go(`${base}/tests/islands/fair-disguise.html`);
+    for (let i = 0; i < 40 && !(await t.ev('!!window.ready')); i++) await t.sleep(300);
+    if (!(await t.ev('!!window.ready'))) console.log('FAIL', ...t.logs);
+    await t.shot('tmp-shots/lion-suit.png');
+    return;
+  }
   if (only === 'sheet') return;
   const js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
     lion = () => js(`__p.toy('kermisleeuw')`),
