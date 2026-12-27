@@ -433,7 +433,7 @@ export default {
           ...GARDEN,
           name: 'ballenbak',
           zone: [-37, 19, -25.4, 26.4],
-          ax: -31.4,
+          ax: -31,
           az: 22.6,
           span: 11,
           rise: 0.46,

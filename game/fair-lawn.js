@@ -399,6 +399,7 @@ export function lawn(S, fair, SAND) {
       [...SPOTS.swings, 4.1],
       [...SPOTS.carousel, 5.6],
       [...SPOTS.maypole, 3.1],
+      [...SPOTS.hop, 1.5],
       [-46, 13.4, 3.2],
       [-44.6, 10.4, 2.4]
     ],
