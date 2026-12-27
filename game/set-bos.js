@@ -1433,6 +1433,9 @@ export default {
       ...shrooms.cards.map(c => [c.x, c.z, c.kind === 'fern' ? 0.5 : 0.35]),
       [WATCHER[0], WATCHER[1], 0.8]
     ];
+    // (what stands there but the pines: round those it grows)
+    const PINE_AT = [...TALL, ...LANE.pairs.flatMap(q => q.trees)],
+      THINGS_THERE = S.solids.filter(q => !PINE_AT.some(([x, z]) => Math.hypot(q.x - x, q.z - z) < 0.12));
     const highGrass = forestGrass(S, {
       trunks: TALL,
       low: LOW,
@@ -1441,7 +1444,7 @@ export default {
       box: BOX,
       ok: (x, z) => {
         if (KEEP_SHORT.some(([a, b, r]) => Math.hypot(a - x, b - z) < r)) return 0;
-        if (S.solids.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.1)) return 0;
+        if (THINGS_THERE.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.1)) return 0;
         if (inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < 0.3) return 0;
         const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;
         return on ? byEdge(edgeDist(on, x, z)) : 0;

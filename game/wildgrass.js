@@ -105,9 +105,10 @@ const among = (pts, cell = 1.5) => {
   };
   return Object.assign(count, { each });
 };
-/** how high grass may stand at a place, in steps, so that it covers no tree as the camera sees it: never over a trunk, never up to the
+/** how high grass may stand at a place, in steps, so that it covers no tree as the camera sees it: only the foot of a trunk, never up to the
  *  lowest branches. `trees`: among() of [x, z, how high]; `u`: the way from there to the camera */
 const HALF = 0.31, // (half a tuft's width)
+  FOOT = 0.14, // (how high it stands round a trunk)
   SLOPE = 0.33; // (how steeply the flattest of the forest's cameras looks down)
 const room = (trees, x, z, u) => {
   let most = 0.36;
@@ -117,11 +118,12 @@ const room = (trees, x, z, u) => {
       before = dx * u[0] + dz * u[1],
       side = Math.abs(dx * u[1] - dz * u[0]);
     if (before < -0.05) return;
-    if (side < h * 0.035 + HALF) most = Math.min(most, before * SLOPE);
-    else if (side < h * 0.26 + HALF) most = Math.min(most, h * 0.1 + before * SLOPE);
+    // (round the trunk itself short, over its foot only, so that no bare ring lies there)
+    if (side < h * 0.035 + HALF) most = Math.min(most, Math.max(FOOT, before * SLOPE));
+    if (side < h * 0.26 + HALF) most = Math.min(most, h * 0.1 + Math.max(0, before) * SLOPE);
   });
   // (a card is 0.46 high, and a tuft up to 1.18 times what is asked)
-  return most < 0.11 ? 0 : most / 0.46 / 1.18;
+  return Math.max(0.09, most) / 0.46 / 1.18;
 };
 // how far into the wood it grows from where she walks (deeper in, the trees before it hide the ground), and how far either side of
 // the lane's middle: past its pines, into the wood's own
@@ -144,17 +146,18 @@ export function forestGrass(S, { trunks, low, near, lane, box, ok, figs, hues, t
       return off < LANE_WIDE && s > lane.s0 - 0.25 && s < lane.s1 + 0.1 ? { s, off } : null;
     },
     walkers = () => figs().map(f => (f.g.visible ? [f.x - ox, f.z - oz, 0.5] : [1e6, 1e6, 0])),
-    // among the trees, low and dark: in the gaps between them, so that every trunk and branch stays whole. Never where no tree stands, for bare grass there would
+    // among the trees, low and dark, and shorter still round their stems, so that the branches stay whole. Never where no tree stands, for bare grass there would
     // look like a way in
     wood = tallGrass(S, {
       box,
-      apart: 0.27,
+      apart: 0.21,
       fine: true,
+      loose: true,
       hues,
       daisies: false,
       walkers,
       high: (x, z) => {
-        if (trees(x, z, 1.35) < 2 || trees(x, z, 0.16) || bare(x, z, 0.6) || onLane(x, z)) return 0;
+        if (trees(x, z, 1.35) < 2 || bare(x, z, 0.6) || onLane(x, z)) return 0;
         const d = near(x, z);
         if (d < 0.22 || d > DEEP) return 0;
         const most = room(trees, x, z, toCam(x, z));
@@ -164,8 +167,9 @@ export function forestGrass(S, { trunks, low, near, lane, box, ok, figs, hues, t
     // the lane: low, so that the egg shows, and the lights come up out of it; a little lower at both its ends, where it meets the short lawn
     way = tallGrass(S, {
       box: laneBox(lane),
-      apart: 0.27,
+      apart: 0.21,
       fine: true,
+      loose: true,
       hues,
       daisies: false,
       walkers,

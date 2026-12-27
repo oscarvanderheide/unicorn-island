@@ -6,6 +6,7 @@
 //     hues   the greens of the fan behind and the one before it, each with its cut edge; `daisies`: false for none, or [petals, heart], their colours
 //     fine   true: loose thin blades, each cut by itself, instead of the garden's broad fans (those read as little crowns on a plain lawn)
 //     .mow(x, z, r)   cuts it short there (mower.js) and says how many quarter steps were still long; it is long again after some 15 seconds
+//     loose  with `fine`: only a few blades in a tuft, each standing by itself with lawn between them
 //     walkers () => [[x, z, r]]: who else than the girls and the unicorn walks through it (the set's measure)
 // How it bends: a small sheet over the box remembers for every quarter of a step which way the grass lies and how flat; whoever walks presses on it, and every
 // frame it rises a little. The card of a tuft looks its bend up in that sheet by itself, so a thousand tufts cost no more thought than ten.
@@ -92,7 +93,7 @@ function draw(g, v, [dark, darkRim, light, lightRim], daisies) {
 }
 
 /** one tuft of loose blades: thin, bowed, no two as tall, nothing that joins them at the foot and no pale edge round them */
-function drawFine(g, v, hues, daisies) {
+function drawFine(g, v, hues, daisies, loose) {
   const R = rng(v * 137 + 21),
     blade = (x, top, lean, w, col) => {
       const bow = lean * (0.25 + R() * 0.2),
@@ -112,13 +113,18 @@ function drawFine(g, v, hues, daisies) {
       }
     },
     [dark, , light, tip] = hues;
+  if (loose) {
+    // (few, each on a foot of its own with lawn between it and the next)
+    for (let i = 0; i < 6; i++) blade(20 + 22 * (i + (R() - 0.5) * 0.5), 6 + 44 * R(), (R() - 0.5) * 36, 3.6 + R() * 1.2, [dark, hues[1], light, tip][(i * 3 + v) % 4]);
+    return;
+  }
   row(12, [dark, dark, hues[1]], 4, 46, 2.9, 4);
   if (daisies && v === KINDS - 1) flowers(g, daisies);
   row(12, [hues[1], light, light, tip], 26, 66, 2.7, 3.8);
 }
 
 const LAWN = ['#76ab74', '#8dbd86', '#8fc285', '#b3d9a0'];
-export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues = LAWN, daisies = true, ground = () => 0, fine = false }) {
+export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues = LAWN, daisies = true, ground = () => 0, fine = false, loose = false }) {
   const { root, girl, sfx } = S,
     [x0, z0, x1, z1] = box,
     [ox, oz] = S.at([0, 0]),
@@ -154,7 +160,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   const g = sheet.getContext('2d');
   for (let v = 0; v < KINDS; v++) {
     g.setTransform(RES, 0, 0, RES, v * W * RES, 0);
-    (fine ? drawFine : draw)(g, v, hues, daisies);
+    (fine ? drawFine : draw)(g, v, hues, daisies, loose);
   }
   // (the grain of the paper)
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -225,7 +231,9 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   at.forEach(([x, z, h], i) => {
     q.position.set(x, ground(x, z), z);
     q.rotation.y = (R() - 0.5) * 0.7;
-    q.scale.set(0.8 + h * 0.3, h, 1);
+    // (a loose tuft keeps its shape when it is low: squeezed flat, its blades were one low strip)
+    q.scale.set(loose ? 0.4 + h * 0.5 : 0.8 + h * 0.3, h, 1);
+    if (loose) q.rotation.y = (R() - 0.5) * 1.3;
     q.updateMatrix();
     mesh.setMatrixAt(i, q.matrix);
     mesh.setColorAt(
