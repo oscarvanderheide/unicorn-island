@@ -27,7 +27,7 @@ const TAU = Math.PI * 2,
   GAP = 0.342,
   LAYERS = 2,
   FLOOR = -0.45,
-  COLOURS = ['#ffc93f', '#f2607a', '#5aa7e0', '#7cc36a', '#fb9a4b', '#a98ae0'],
+  COLOURS = ['#f8dd98', '#f3b1be', '#a8cfe8', '#b4d9ac', '#f8c8a4', '#cbbcec'],
   // how deep somebody sinks in, how wide she is among the balls, how fast she wades
   // (a girl: as a part of her height)
   DEEP = { girl: 0.27, uni: 0.22 },
@@ -92,12 +92,12 @@ export function bath(S, fair) {
 
   /* ---------------- the pit's wall and floor, and the cushion in pieces of two colours ---------------- */
   const floor = new THREE.Group();
-  floor.add(slab(pitOutline(0.05), FLOOR - 0.18, 0.04, paper('#4f78b8'), whiteEdge), slab(pitOutline(0.05), 0.02, 0.72, paper('#5b86c9'), paper('#5b86c9'), [pitOutline(0)]));
+  floor.add(slab(pitOutline(0.05), FLOOR - 0.18, 0.04, paper('#93afd8'), whiteEdge), slab(pitOutline(0.05), 0.02, 0.72, paper('#a9c0e2'), paper('#a9c0e2'), [pitOutline(0)]));
   for (let i = 0, n = 26; i < n; i++) {
     const at = (r, t) => [bx + Math.cos(t) * (A + r), bz + Math.sin(t) * (B + r)],
       a = (i / n) * TAU,
       w = (0.97 / n) * TAU,
-      c = paper(i % 2 ? '#fff0cc' : '#e2525c'),
+      c = paper(i % 2 ? '#fff4e0' : '#efaaa9'),
       bit = (r0, r1, top, thick) => floor.add(slab([at(r0, a), at(r1, a), at(r1, a + w / 2), at(r1, a + w), at(r0, a + w), at(r0, a + w / 2)], top, thick, c, whiteEdge));
     // (it slopes in, and lies a little over the pit's edge)
     bit(-0.2, SOFT, 0.08, 0.07);
@@ -140,8 +140,8 @@ export function bath(S, fair) {
       };
     b.name = 'block' + i;
     // (its cover, a white seam, and a softer cushion on top)
-    box(0, h - 0.05, h - 0.05, i % 2 ? '#fff0cc' : '#e2525c', paper(i % 2 ? '#fff0cc' : '#e2525c'));
-    box(0.03, h, 0.05, i % 2 ? '#fff0cc' : '#e2525c', whiteEdge);
+    box(0, h - 0.05, h - 0.05, i % 2 ? '#fff4e0' : '#efaaa9', paper(i % 2 ? '#fff4e0' : '#efaaa9'));
+    box(0.03, h, 0.05, i % 2 ? '#fff4e0' : '#efaaa9', whiteEdge);
     blocks.add(b);
   });
   const blocks2 = fair.twin(blocks),

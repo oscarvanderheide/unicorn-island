@@ -137,7 +137,7 @@ export function prints(S, fair, { WAYS, ENDS, TOP }) {
   steps(station, 0.26, 0.5).forEach(([x, z, tx, tz]) => chip([[-0.06, -0.55], [0.06, -0.55], [0.06, 0.55], [-0.06, 0.55]], x, z, Math.atan2(tz, tx), '#d9a86c'));
   steps(bath, 0.33, 1.1).forEach(([x, z, tx, tz], j) => {
     const d = (R() - 0.5) * 1;
-    dot(x - tz * d, z + tx * d, 0.1 + R() * 0.05, ['#ffc93f', '#f2607a', '#5aa7e0', '#7cc36a', '#fb9a4b', '#a98ae0'][j % 6]);
+    dot(x - tz * d, z + tx * d, 0.1 + R() * 0.05, ['#f8dd98', '#f3b1be', '#a8cfe8', '#b4d9ac', '#f8c8a4', '#cbbcec'][j % 6]);
   });
   return g;
 }

@@ -78,11 +78,11 @@ White before the surprise, like everything else (`fair.twin`).
 
 Something to come back to: she runs in, and every time something else happens. Nothing has to be done there and nothing can go wrong.
 
-- **It is dug into the lawn**, full to the brim with balls of six colours, mixed, with a soft cushion lying round it. She is in it, not on it: a pile on top of the grass felt like stacked balls. Under the
+- **It is dug into the lawn**, full to the brim with balls of six soft pastels, mixed, with a soft cushion lying round it. She is in it, not on it: a pile on top of the grass felt like stacked balls. Under the
   loose balls lies a layer that never moves, so no floor ever shows.
 - **Wading** (`fair-bath.js`). She hops over the cushion, sinks in up to her middle and goes slowly. The balls press against her and flow back behind her, as water does.
 - **A tap in the balls** is a place to go, as on the lawn: she wades there. It never makes her jump.
-- **The jump** has a thing of its own: three soft steps, red and cream like the cushion. The path swings round and runs up into them from the east, so all three are seen from the side: they are as wide as the path and bent along the cushion's curve. A tap on them: she hops up block by block, each sinks in under her, and
+- **The jump** has a thing of its own: three soft steps, dusty rose and cream like the cushion. The path swings round and runs up into them from the east, so all three are seen from the side: they are as wide as the path and bent along the cushion's curve. A tap on them: she hops up block by block, each sinks in under her, and
   off the highest she jumps. She goes right under, balls fly mostly straight up and come down round her, and up she comes. Her sister jumps after her. No trampoline and no springboard: the meadow and the beach have those.
 - **The balls are paper:** each a flat round with a cut edge and a lighter stripe, facing the camera. The stripe turns as it rolls. They move as real balls do.
 - **Balls outside.** What lands on the cushion rolls in again; what lands on the lawn stays there, to be kicked about, and the elephant sucks it up first. Nothing goes back by itself while she can see it: that
