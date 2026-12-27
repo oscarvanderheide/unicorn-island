@@ -100,15 +100,20 @@ function fadeOut(p, t) {
 // Silence the island bus, including any loop already scheduled. A solo goes straight
 // to the output, so its ending, even after a tempo change, gives the island back.
 let solo = null;
-export function prepareAccordion() {
-  if (audio()) load('accordion');
+export function prepareSolo(name) {
+  if (audio()) load(name);
 }
-export function playAccordion() {
+export function soloPlaying(name) {
+  return solo?.name === name;
+}
+export function playSolo(name, island) {
+  // Sitting down during the waking tune joins the same performance.
+  if (soloPlaying(name)) return solo;
   solo?.stop();
   let src, gain, speed = 1;
   const song = {
+    name, island,
     done: false,
-    get ready() { return !!src; },
     hurry(rate) {
       speed = rate;
       if (src) src.playbackRate.setTargetAtTime(rate, ac.currentTime, 0.08);
@@ -137,11 +142,11 @@ export function playAccordion() {
   solo = song;
   async function begin() {
     if (!audio()) return finish();
-    await load('accordion');
+    await load(name);
     if (song.done) return;
-    if (!buffers.accordion || ac.state !== 'running') return finish();
+    if (!buffers[name] || ac.state !== 'running') return finish();
     src = ac.createBufferSource();
-    src.buffer = buffers.accordion;
+    src.buffer = buffers[name];
     src.playbackRate.value = speed;
     gain = ac.createGain();
     gain.gain.value = VOL;
@@ -157,13 +162,16 @@ export function playAccordion() {
     };
     src.start(t + 0.25);
   }
-  begin().catch(finish);
+  const timeout = setTimeout(() => song.stop(), 8000);
+  begin().catch(finish).finally(() => clearTimeout(timeout));
   return song;
 }
 
 function step() {
-  if (QUIET || !ac || ac.state !== 'running') return;
-  const here = window.__p && window.__p.stats ? window.__p.stats().set : null;
+  if (!ac || ac.state !== 'running' || (QUIET && !solo)) return;
+  const here = window.__p?.stats?.().set;
+  if (solo && here && here !== solo.island) return solo.stop();
+  if (QUIET) return;
   if (here) {
     if (TRACKS[here]) {
       want = TRACKS[here];
@@ -205,7 +213,7 @@ setInterval(step, 500);
 window.__music = () => ({
   want,
   playing: now && now.name,
-  solo: solo ? 'accordion' : null,
+  solo: solo?.name ?? null,
   indoors,
   state: ac && ac.state,
   loaded: Object.keys(buffers),

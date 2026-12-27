@@ -19,7 +19,7 @@ Bubble = what is in the thought bubble.
 
 1. **The forest asleep.** She comes into a closed glade. Two birches bend over the only way out, asleep. The harpist's harp has
    lost its strings. *Bubble, the harpist (when she comes to him or taps him): his harp whole again.* She plays the five
-   coloured toadstools of the ring, each gives a string, and he plays. His
+   coloured toadstools of the ring, each gives a string, and he plays *Behind the Beech* through the walk into the lane. His
    music opens the way but wakes no tree: the first two only stir. From there to the beech runs a **lane of thirteen sleeping pines**
    (`boslane.js`), left and right in turn like the teeth of a zip, each slumped right across the way with its top in the grass, so there is no way through to be seen. Each, the first too, sleeps until the girls are nearly at it, then stands up with
    the next notes of his tune and its bluebells, and the last one opens on the clearing. Her sister walks along and runs ahead
@@ -57,7 +57,7 @@ Later, with the baby unicorn:
 ## Just to play
 
 - Leaf piles to jump in, puffballs, ferns that swish, bluebells that ring, six berry plants whose berries colour her footsteps (yellow then blue makes green).
-- The harpist's concert: animals come and sit round her. The picnic, where they come one by one.
+- She can sit down to hear *Behind the Beech* again with the animals. If he is still playing, she joins him partway through. The picnic, where they come one by one.
 - The tidy gnomes in the landing glade: she runs through their heap, up go their hands, and they rake every leaf back in about six seconds. The next time the smallest lies on top and flies up with the leaves; after that they rake it once more and jump in themselves, and it starts again. They wait only while somebody stands in the leaves. A tap on one: he pats the heap smooth. Test: `tests/t-bos-tidygnomes.mjs`.
 - The gnomes by the bluebells: a tap at a door, and its gnome climbs on top of the others. The doors are small, the place to tap is the wood and grass round each. Small on big holds; a much bigger one on a small one brings it down at once. With all four up the top one lifts his hat to her, they tumble, and get up in each other's hats. A flower more by the doors each time, up to three. A tap on the tower makes it wobble, two make it fall. The whole tower is one flat picture with a fixed order: each gnome, his hat, then whoever stands on that hat; they climb up along the front. Tests: `tests/t-bos-gnomes.mjs`, from close by `tests/t-bos-towerclose.mjs`.
 - Hide and seek with her sister round the beech. The treehouse and the zipline to the village.

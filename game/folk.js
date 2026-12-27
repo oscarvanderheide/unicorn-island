@@ -9,7 +9,7 @@
 //   the accordion player  silent until tapped; she sits for a single tune, and he tips his cap
 // Nobody makes a sound by themselves. Every maker takes the set's toolbox and a place in the set's own measure, and gives
 // back { f, step, state } for the set to step and the tests to ask.
-import { prepareAccordion, playAccordion } from './music.js';
+import { prepareSolo, playSolo } from './music.js';
 import { PEOPLE3 } from './people3.js';
 import { THREE, paper, card, slab, facet, PAPER } from './kit.js';
 import { PEOPLE, PROPS } from './people.js';
@@ -1091,7 +1091,7 @@ export function player(S, x, z, dog = null) {
       return;
     }
     if (mode || S.playing()) return;
-    prepareAccordion();
+    prepareSolo('accordion');
     S.walkBeside(f.x, f.z, () => {
       if (mode || S.playing()) return;
       S.play(listen);
@@ -1102,7 +1102,7 @@ export function player(S, x, z, dog = null) {
       mode = 'play';
       t = 0;
       next = 0.25;
-      song = playAccordion();
+      song = playSolo('accordion', 'dorp');
       callDog();
     }, 1.32);
   };
@@ -1177,7 +1177,7 @@ export function player(S, x, z, dog = null) {
       if (!mode) return;
       t += dt;
       if (mode === 'play') {
-        if (S.playing() !== listen || song.done || (!song.ready && t > 8)) return leave();
+        if (S.playing() !== listen || song.done) return leave();
         next -= dt * speed;
         if (next <= 0) {
           next = 0.95;
@@ -1540,7 +1540,7 @@ export function musician(S, name, spec, note, x, z, o) {
           S.coins.reward(reward, f.x, (f.y || 0) + 1.6, f.z);
           S.confetti(f.x, (f.y || 0) + 1.4, f.z, ['#f4a6c4', '#f8dde4', '#f2c65c'], 10, undefined, 2);
         } // everybody is here
-        if (st > 0.4 && (inp.act || inp.x || inp.y)) {
+        if ((o.once && tune?.done) || (st > 0.4 && (inp.act || inp.x || inp.y))) {
           sit = 'off';
           st = 0;
           if (tune && tune.stop) tune.stop();
@@ -1639,7 +1639,7 @@ export function musician(S, name, spec, note, x, z, o) {
             q.n.g.visible = true;
           }
         }
-        if (sit === 'sit') {
+        if (sit === 'sit' && !o.once) {
           again -= dt;
           if (again <= 0) {
             plays++;

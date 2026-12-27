@@ -26,6 +26,7 @@ import { findSpots, inOval, plantAt, FERNCARD, TOADSTOOL, fallenLeaf } from './f
 import { E, C, piece } from './cut.js';
 import { cardField, standCard } from './cardfield.js';
 import { pineTree } from './flowercards.js';
+import { playSolo } from './music.js';
 import { musician, witch } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { hedgehog, owl, squirrel, butterfly, deer, boars } from './critters.js';
@@ -1238,19 +1239,14 @@ export default {
     // toadstools: she in front, the animals round the sides, a gap behind him ([x, z, half width, half depth], folk.js rimArc)
     const CONCERT_RIM = [FAIRY[0], FAIRY[1], 3.0, 2.4];
     const harpO = {
-      // (with the toadstools of the ring singing along, once the forest is awake)
-      sound: () => {
-        if (S.gear.forestAwake)
-          for (let i = 0; i < 8; i++) setTimeout(() => wood.hop(1 + (i % 5), true), 700 + i * 420);
-        return S.sfx.song('twinkle', 'harp');
-      },
+      sound: () => playSolo('harp', 'bos'),
       play: [0, 1],
       rest: 0,
       end: 3,
       from: [0.33, 1.0],
       sink: 0.09,
       solid: 0,
-      loop: 4.6,
+      once: true,
       rim: CONCERT_RIM,
       guests: () => [live.egel, live.eekhoorn, live.eekhoorn2, live.eekhoorn3, live.hert, live.zwijn]
     };

@@ -13,6 +13,10 @@ credit required, credited here anyway. Re-encoded to AAC 72 kb/s at -20 LUFS (`f
 | kasteel.m4a | the castle | A New Town | The Cynic Project / cynicmusic.com | https://opengameart.org/content/a-new-town-rpg-theme |
 | sneeuw.m4a | the snow | Heavenly Loop | isaiah658 | https://opengameart.org/content/heavenly-loop |
 
-## Village performance
+## Musician performances
 
-`accordion.m4a` is [A Tip of the Cap](https://suno.com/song/52122c25-f45c-444b-bbcd-dabdf7aff2c3), take 1, generated for the game with Suno v6.1. The CC0 designation above applies only to the island tracks.
+`accordion.m4a` is [A Tip of the Cap](https://suno.com/song/52122c25-f45c-444b-bbcd-dabdf7aff2c3), take 1, generated for the game with Suno v6.1.
+
+`harp.m4a` is [Behind the Beech](https://suno.com/song/d565ca2c-67b6-4780-9c45-92b5ed8bb6a9), take 1, generated for the game with Suno v6.1.
+
+The CC0 designation above applies only to the island tracks.
