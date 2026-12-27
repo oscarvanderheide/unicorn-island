@@ -391,20 +391,27 @@ const clamp = k => Math.max(0, Math.min(1, k)),
   ease = k => k * k * (3 - 2 * k),
   arc = k => 4 * k * (1 - k);
 
-/** `pine`: where the old pine stands, `log`: the stump [x, z]; `spots`: where
+/** `pine`: where the old pine stands [x, z] and how far it is turned, `log`: the stump [x, z]; `spots`: where
  *  a tower can stand, the first one she is not on is taken; `flutter(x, z)`: a butterfly comes there */
 export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
   const { root, sfx, girl } = S,
     [ox, oz] = S.at([0, 0]),
     unit = UNIT,
-    homes = DOORS.map(d => (d ? [pine[0] + d.x * unit, pine[1]] : log)),
+    turned = pine[2] || 0,
+    homes = DOORS.map(d =>
+      d ? [pine[0] + d.x * unit * Math.cos(turned), pine[1] - d.x * unit * Math.sin(turned)] : log
+    ),
     // their doors from left to right: so they wait, tumble and walk home, and no two cross
     rank = homes.map(p => homes.filter(q => q[0] < p[0]).length);
   // (the old pine stands still, a broad card turning with the camera would sweep over the grass)
   const tree = standCard(oldPine, oldPine.h * unit),
-    foot0 = ground(...pine);
-  tree.position.set(pine[0], foot0 - 7 * unit, pine[1]);
-  root.add(tree);
+    foot0 = ground(pine[0], pine[1]),
+    whole = new THREE.Group();
+  whole.position.set(pine[0], foot0, pine[1]);
+  whole.rotation.y = turned;
+  tree.position.y = -7 * unit;
+  whole.add(tree);
+  root.add(whole);
   // its roots run on over the grass towards us, between the doors: the same paper, folded where the trunk meets the ground
   const bark = new THREE.MeshStandardMaterial({ color: TRUNK, roughness: 0.9 });
   for (const [x, wide, tip, long] of [
@@ -425,9 +432,9 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
         ].map(q => new THREE.Vector2(...q))
       ),
       m = new THREE.Mesh(new THREE.ShapeGeometry(root2).rotateX(-Math.PI / 2), bark);
-    m.position.set(pine[0] + x * unit, foot0 + 0.03, pine[1]);
+    m.position.set(x * unit, 0.03, 0);
     m.receiveShadow = true;
-    root.add(m);
+    whole.add(m);
   }
   // (the flowers by the doors: also those of saves from when one gnome planted them)
   const planted = () => Math.min(3, S.gear.woodFlowers ?? Math.max(0, ...(S.gear.gardens || [])));
@@ -437,6 +444,7 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
       k = o.size / TALL,
       place = new THREE.Group();
     place.position.set(x, i === 2 ? ground(x, z) : foot0, z);
+    if (i !== 2) place.rotation.y = turned;
     root.add(place);
     const wood = i === 2 ? standCard(stump, 130 * unit) : null,
       size = DOORS[i]?.s ?? 1;
