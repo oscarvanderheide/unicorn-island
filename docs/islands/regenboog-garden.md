@@ -39,7 +39,7 @@ otherwise about the garden, this page holds.
 | Alpacas | (-22, 22.8) and (-17, 13) | |
 
 **The ways** (`WAYS` and `ENDS` in `fair-ways.js`), all joined up as one surface: one wide way from the bridge to the boardwalk, and a narrower one to every ride, wider before the ride. The one to the swing ride goes there in a
-lazy bend. Each has a print of its own that says where it goes: blossoms to the swings, dots to the teacups, waves to the wheel, balls to the ball bath, sleepers to the station. They lie flat.
+lazy bend. Each has a print of its own that says where it goes: blossoms to the swings, dots to the teacups, waves to the wheel, balls to the ball bath, sleepers to the station. They lie flat; only the pink and cream half rounds along both sides stand up, a hand high and not all the same, like edging stones.
 
 ## The grass
 

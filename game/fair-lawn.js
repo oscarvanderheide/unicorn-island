@@ -36,7 +36,7 @@ export const steps = (pts, step, from = 0, to = 0) => {
   return out;
 };
 
-/* ---------------- the prints: flat chips of paper, no edge to be seen ---------------- */
+/* ---------------- the prints: flat chips of paper, no edge to be seen; only the border's stones stand up ---------------- */
 export function prints(S, fair, { WAYS, ENDS, TOP }) {
   const g = new THREE.Group(),
     chip = (pts, x, z, turn, col, k = 1) => {
@@ -70,14 +70,22 @@ export function prints(S, fair, { WAYS, ENDS, TOP }) {
     }),
     inside = (x, z, not) =>
       WAYS.some(([l, w], i) => i !== not && steps(l, 0.3).some(([a, b]) => Math.hypot(a - x, b - z) < w / 2 + 0.05)) || ENDS.some(([a, b, r], i) => i !== not - 1 && Math.hypot(a - x, b - z) < r + 0.05);
-  // a border of half rounds along both sides, open where another way begins
+  /** a border stone: a half round of thick card, no two quite as high, and it throws a shadow on the path */
+  let nth = 0;
+  const stone = (x, z, turn, col) => {
+    const c = Math.cos(turn),
+      s = Math.sin(turn),
+      high = 0.075 + ((nth++ * 7) % 5) * 0.009;
+    g.add(slab(half(0.15).map(([a, b]) => [x + a * c - b * s, z + a * s + b * c]), TOP + high, high, paper(col), whiteEdge));
+  };
+  // a border of stones along both sides, open where another way begins
   WAYS.forEach(([l, w], i) => {
     steps(l, 0.34, 0.1).forEach(([x, z, tx, tz], j) => {
       for (const s of [-1, 1]) {
         const a = x - tz * s * (w / 2 - 0.02),
           b = z + tx * s * (w / 2 - 0.02);
         if (inside(a, b, i)) continue;
-        chip(half(0.15), a, b, Math.atan2(tz, tx) + (s > 0 ? Math.PI : 0), j % 2 ? '#e9a48f' : '#fff3df');
+        stone(a, b, Math.atan2(tz, tx) + (s > 0 ? Math.PI : 0), j % 2 ? '#e9a48f' : '#fff3df');
       }
     });
   });
@@ -87,7 +95,7 @@ export function prints(S, fair, { WAYS, ENDS, TOP }) {
       const a = (j / n) * TAU,
         p = [x + Math.cos(a) * (r - 0.02), z + Math.sin(a) * (r * 0.94 - 0.02)];
       if (WAYS.some(([l, w]) => steps(l, 0.3).some(([u, v]) => Math.hypot(u - p[0], v - p[1]) < w / 2 + 0.05))) continue;
-      chip(half(0.15), ...p, a + Math.PI / 2, j % 2 ? '#e9a48f' : '#fff3df');
+      stone(...p, a + Math.PI / 2, j % 2 ? '#e9a48f' : '#fff3df');
     }
   });
   const R = rng(77);

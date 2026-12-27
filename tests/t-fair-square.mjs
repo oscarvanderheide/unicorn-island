@@ -305,7 +305,8 @@ export default async function (t) {
       ['swings', -31, 9.4],
       ['cups', -41.6, 10],
       ['way', -36, 16.6],
-      ['pole', -20.6, 25.4]
+      ['pole', -20.6, 25.4],
+      ['bath', -24.2, 22.4]
     ]) {
       await t.ev(`__p.placeAt(${o[0] + x}, ${o[1] + z})`);
       await t.sleep(1900);
