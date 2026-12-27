@@ -5,7 +5,8 @@
 //   wildGrass(S, spots, o)   puts them down in one piece
 //     o.ok(x, z, tall)   how much of it may grow there, 0 .. 1 (the set's measure): not on a way, in the water, on a bed
 //     o.figs()           the figures of this island that walk or lie in it: it bends for them too, so nobody is lost in it
-//   forestGrass(S, o)   the forest's: { trunks, low, near(x, z), lane, box, ok(x, z), figs, hues }, all in the set's measure
+//   forestGrass(S, o)   the forest's: { trunks [x, z, how high], low, near(x, z), lane, box, ok(x, z), figs, hues,
+//     toCam(x, z): the way from there to the camera that looks at it }, all in the set's measure
 //     o.ground, o.hues, o.daisies   as in tallgrass.js
 import { inPoly, edgeDist } from './kit.js';
 import { tallGrass } from './tallgrass.js';
@@ -92,15 +93,35 @@ const among = (pts, cell = 1.5) => {
     if (!grid.has(id)) grid.set(id, []);
     grid.get(id).push(p);
   }
-  return (x, z, r) => {
-    let n = 0;
+  const each = (x, z, f) => {
     const a = Math.floor(x / cell),
       b = Math.floor(z / cell);
-    for (let i = a - 1; i <= a + 1; i++)
-      for (let k = b - 1; k <= b + 1; k++)
-        for (const p of grid.get(key(i, k)) || []) if (Math.hypot(p[0] - x, p[1] - z) < r) n++;
+    for (let i = a - 1; i <= a + 1; i++) for (let k = b - 1; k <= b + 1; k++) for (const p of grid.get(key(i, k)) || []) f(p);
+  };
+  const count = (x, z, r) => {
+    let n = 0;
+    each(x, z, p => Math.hypot(p[0] - x, p[1] - z) < r && n++);
     return n;
   };
+  return Object.assign(count, { each });
+};
+/** how high grass may stand at a place, in steps, so that it covers no tree as the camera sees it: never over a trunk, never up to the
+ *  lowest branches. `trees`: among() of [x, z, how high]; `u`: the way from there to the camera */
+const HALF = 0.31, // (half a tuft's width)
+  SLOPE = 0.33; // (how steeply the flattest of the forest's cameras looks down)
+const room = (trees, x, z, u) => {
+  let most = 0.36;
+  trees.each(x, z, ([tx, tz, h]) => {
+    const dx = x - tx,
+      dz = z - tz,
+      before = dx * u[0] + dz * u[1],
+      side = Math.abs(dx * u[1] - dz * u[0]);
+    if (before < -0.05) return;
+    if (side < h * 0.035 + HALF) most = Math.min(most, before * SLOPE);
+    else if (side < h * 0.26 + HALF) most = Math.min(most, h * 0.1 + before * SLOPE);
+  });
+  // (a card is 0.46 high, and a tuft up to 1.18 times what is asked)
+  return most < 0.11 ? 0 : most / 0.46 / 1.18;
 };
 // how far into the wood it grows from where she walks (deeper in, the trees before it hide the ground), and how far either side of
 // the lane's middle: past its pines, into the wood's own
@@ -112,20 +133,23 @@ const laneBox = lane => {
   const [xs, zs] = [0, 1].map(k => pts.map(p => p[k]));
   return [Math.min(...xs) - LANE_WIDE, Math.min(...zs) - LANE_WIDE, Math.max(...xs) + LANE_WIDE, Math.max(...zs) + LANE_WIDE];
 };
-export function forestGrass(S, { trunks, low, near, lane, box, ok, figs, hues }) {
+export function forestGrass(S, { trunks, low, near, lane, box, ok, figs, hues, toCam }) {
   const [ox, oz] = S.at([0, 0]),
     trees = among(trunks),
+    // (and the lane's own pines, that stand up)
+    laneTrees = among([...trunks, ...lane.pairs.flatMap(q => q.trees.map(([x, z]) => [x, z, 2.85]))]),
     bare = among(low),
     onLane = (x, z) => {
       const { s, off } = lane.find(x, z);
       return off < LANE_WIDE && s > lane.s0 - 0.25 && s < lane.s1 + 0.1 ? { s, off } : null;
     },
     walkers = () => figs().map(f => (f.g.visible ? [f.x - ox, f.z - oz, 0.5] : [1e6, 1e6, 0])),
-    // among the trees: long, a little shorter at the edge of where she walks. Never where no tree stands, for bare grass there would
+    // among the trees, low and dark: in the gaps between them, so that every trunk and branch stays whole. Never where no tree stands, for bare grass there would
     // look like a way in
     wood = tallGrass(S, {
       box,
-      apart: 0.4,
+      apart: 0.27,
+      fine: true,
       hues,
       daisies: false,
       walkers,
@@ -133,13 +157,15 @@ export function forestGrass(S, { trunks, low, near, lane, box, ok, figs, hues })
         if (trees(x, z, 1.35) < 2 || trees(x, z, 0.16) || bare(x, z, 0.6) || onLane(x, z)) return 0;
         const d = near(x, z);
         if (d < 0.22 || d > DEEP) return 0;
-        return ok(x, z) * (0.85 + 0.5 * Math.min(1, d / 1.1));
+        const most = room(trees, x, z, toCam(x, z));
+        return most && ok(x, z) * most;
       }
     }),
     // the lane: low, so that the egg shows, and the lights come up out of it; a little lower at both its ends, where it meets the short lawn
     way = tallGrass(S, {
       box: laneBox(lane),
-      apart: 0.31,
+      apart: 0.27,
+      fine: true,
       hues,
       daisies: false,
       walkers,
@@ -147,7 +173,9 @@ export function forestGrass(S, { trunks, low, near, lane, box, ok, figs, hues })
         const q = onLane(x, z);
         if (!q) return 0;
         const end = Math.min(1, (q.s - lane.s0 + 0.25) / 0.9, (lane.s1 + 0.1 - q.s) / 0.9);
-        return ok(x, z) * (0.62 + 0.3 * Math.max(0, Math.min(1, q.off - 1.1))) * (0.72 + 0.28 * end);
+        const yaw = lane.clear(q.s),
+          most = room(laneTrees, x, z, [Math.sin(yaw), Math.cos(yaw)]);
+        return most && ok(x, z) * Math.min(0.62 * (0.72 + 0.28 * end), most);
       }
     });
   return {

@@ -11,6 +11,7 @@ const SPOTS = {
   },
   // (in the forest it grows among the trees: each room and way as she sees its wood's edge)
   bos: {
+    harp: [8.4, -29.6, 1, 0],
     treehouse: [31, -34.6, -1, 0], nest: [-15.4, -53.2, 1, 0], jetty: [-21.6, -27, 1, -1], cabin: [24, -42.3, -1, 0], glade: [12, -27.4, 0, 1],
     oakway: [22, -37.6, 1, 0], fawn: [15, -38.3, 1, 0], boars: [-18, -51.4, 1, 0], beech: [-8, -42.7, 1, 0], westway: [-15, -43, -1, 0], caveway: [0.5, -45, 1, 0]
   }

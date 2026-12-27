@@ -90,8 +90,9 @@ Older layouts and inventories: [history/bos.md](../history/bos.md).
 **One bug in each clearing** (2026-12-23, `bosbugs.js`; the landing glade's `ladybug.js`), creeping about on open grass on a small round, with nothing
 of its own standing there. No second one in any of them: finding the next is the fun.
 
-**High grass** (`game/wildgrass.js`): darker and longer than the village's, in broad blades, no flowers. It grows among the trees that shut her
-out, along every room and way, so that the wood looks dense; never where no tree stands, for there it would look like a way in. Where she walks the lawn
+**High grass** (`game/wildgrass.js`): thin blades, darker and lower than the village's, no flowers. It grows in the gaps between the trees that shut her
+out, along every room and way; never where no tree stands, for there it would look like a way in. It covers no tree: none before a trunk, and none as high as
+the lowest branches, seen from that place's camera (`room`). Where she walks the lawn
 stays short, with one exception: the lane of sleeping pines, filled from pine to pine along the lane's own bends, which its camera follows. There it is
 low, so that the egg and the lights show. It bends for the animals, the bugs and the egg too. Kept free: the ferns and toadstools, the gnomes' doors, the
 owl's log and fern, the bluebells, and the spot where the red toadstool comes up. Test: `ONLY=bos node cdp.mjs tests/t-wildgrass.mjs` (`lane` and `asleep`: the lane).

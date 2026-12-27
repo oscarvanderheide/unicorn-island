@@ -1434,7 +1434,7 @@ export default {
       [WATCHER[0], WATCHER[1], 0.8]
     ];
     const highGrass = forestGrass(S, {
-      trunks: TREEPTS,
+      trunks: TALL,
       low: LOW,
       near,
       lane: LANE,
@@ -1447,7 +1447,11 @@ export default {
         return on ? byEdge(edgeDist(on, x, z)) : 0;
       },
       figs: () => [S.eggCard(), ...Object.values(live).map(c => c.f), ...live.zwijn.figs.slice(1), ...bugs.figs],
-      hues: ['#587c41', '#759a58', '#779a4f', '#9bb873']
+      toCam: (x, z) => {
+        const r = ROOMS.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
+        return inPoly(r.floor, x, z) || edgeDist(r.floor, x, z) < 2.5 ? r.cam.u : WAYCAM.u;
+      },
+      hues: ['#4c6f3c', '#5f8549', '#668c4b', '#84a55f']
     });
     return {
       table,
