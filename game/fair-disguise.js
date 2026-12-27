@@ -1071,16 +1071,16 @@ export function disguise(S, fair) {
       if (at(2.3)) sfx.gust();
       flying.forEach(({ g, from, v }, i) => {
         const k = u - 1.75;
-        g.visible = k > 0 && k < 2.6;
+        g.visible = k > 0 && k < 3.4;
         // (up, and then the wind has it: away to the right, over the roofs)
         g.position.set(
-          girl.x - ox + from[0] + v[0] * (k * 0.35 + Math.max(0, k - 0.5) ** 2 * 1.5),
-          from[1] + v[1] * k - 1.1 * k * k * (k < 0.9 ? 1 : 0.6),
+          girl.x - ox + from[0] + v[0] * (k * 0.25 + Math.max(0, k - 0.8) ** 2 * 0.75),
+          from[1] + v[1] * (1 - Math.exp(-k * 1.5)) + Math.sin(k * 5 + i) * 0.12 * Math.min(1, k),
           girl.z - oz + 0.12 + i * 0.03
         );
         g.rotation.z = -k * (3 + i);
       });
-      if (u < 4.2) return true;
+      if (u < 5.2) return true;
       for (const q of flying) q.g.visible = false;
       shedAt = -1;
       return false;

@@ -754,6 +754,8 @@ export function jungle(S, fair) {
     // (the sea's side in the west, and north of the path)
     [-32.0, 27.5, -27.7, 39.6],
     [-27.7, 27.5, -21.4, 34.6],
+    // (between the round leaves and the first tree)
+    [-23.3, 34.6, -21.4, 35.9],
     [-21.4, 27.5, -15.7, 36.1],
     [-15.7, 27.5, -8.4, 32.9],
     [-15.7, 32.9, -14.7, 35.1],
@@ -919,7 +921,8 @@ export function jungle(S, fair) {
     from = PERCHES[on];
     on = to;
     t = 0;
-    talk = -1;
+    // (up from the middle of a peck too)
+    talk = pecks = -1;
     long = Math.max(0.9, Math.hypot(ax - cx, az - cz, ay - cy) / 4.6);
     still = calls = 0;
     sfx.flutter();

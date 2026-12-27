@@ -120,7 +120,9 @@ export default async function (t) {
     await shot('1-after');
   }
   if (does('bell')) {
+    // (upright the bell is out of the picture from behind the bush: a few steps nearer first)
     if (from === 2) await put(-4, 30.2);
+    else await walk([-3, 31.4], [-4, 30.2]);
     await click(-5.88, 1.9, 28.9);
     ok(await until(async () => (await v()).no >= 0, 12), 'she rings');
     await film('no', '2-no', [0.6, 3.3, 4.4, 5.4, 7.0, 8.6, 10.2, 11.6, 13.2]);
@@ -167,12 +169,13 @@ export default async function (t) {
     await until(async () => (await v()).pushes === 0, 8);
     ok(await until(async () => (await v()).pushes === null, 30), 'without a push she hops off');
     ok(!(await v()).worn.includes('s'), 'and the tassel stays on');
-    await t.sleep(1000);
+    // (the picture has to have come to rest)
+    await t.sleep(2600);
     await click(-18.2, 1.8, 36.55);
     await until(async () => (await v()).pushes === 0, 8);
     for (let i = 0; i < 3; i++) {
       await t.sleep(1100);
-      await click(-15.5, 1.5, 36.55);
+      await click(up ? -17 : -15.5, 1.5, 36.55);
     }
     ok(await until(async () => (await v()).worn.includes('s'), 15), 'three pushes, and she has a tail');
     await shot('5-tail');
