@@ -36,7 +36,6 @@ in the source. It was not played through, so a row can be wrong in the detail.
 
 | Who | Where | Now | Is |
 | --- | --- | --- | --- |
-| somebody under the boat (klopboot) | under the upturned boat by the jetty | knocks back in her rhythm; every second time two eyes look out, a knock then claps it shut; six knocks: the boat dances. Never seen whole (`knockboat.js`) | own |
 | dog (hond) | beside its kennel, east of grandma's house | follows, fetches, rolls over, goes into its kennel, can be dropped in the brook by finger: loves it, shakes itself dry over her, sock dance; one errand at a time for the others (`errand`): howls along with the accordion, trots after the postman's sausages, takes the sand girl's bone and buries it | own |
 | sheep (boomgaardschaap) | before the orchard's trees | thrown in the brook: comes out thin and dripping, then all its wool springs out at once; walks home (`brookplay.js`) | own |
 | hen (boomgaardkip) | by the fruit crates | thrown in the brook: feathers fly, climbs out and tells the girl off, three hops and clucks; walks home | own |

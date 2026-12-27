@@ -1,7 +1,10 @@
 // What lies along the village's shore between the places to play. Everything belongs to its neighbour (docs/islands/dorp.md, "The shore"):
 // the fisher's net dries below the pond, the dog buries its bones on the beach behind its kennel, the bridge keeper has a mooring post, and sea
-// thrift grows wild at the foot of the flower garden's bank. A dark wet rim runs round all of it.
-import { THREE, slab, blob, paper, edgeMat } from './kit.js';
+// thrift grows wild at the foot of the flower garden's bank. Stones and shells lie
+// in drifts along the tide line, bare sand between. The sand is dry and pale at the bank, damp lower down, and has a dark wet rim.
+import { THREE, rng, slab, blob, ribbon, paper, edgeMat, inPoly, edgeDist } from './kit.js';
+import { inset } from './lands.js';
+import { cutOut } from './polyclip.js';
 import { matOf } from './gifts.js';
 import { E, C, S as SM, piece, ink } from './cut.js';
 
@@ -71,10 +74,156 @@ const WET = '#d6b680',
     }
   });
 
-/** `rim`: the outline of the wet edge, `sand`: the sand's height */
-export function shoreDress(S, rim, sand) {
+const SHELL = [
+    // a fan, a cockle, a snail's house, a mussel
+    g => {
+      piece(g, '#f3b9a8', SM([[50, 90], [16, 62], [10, 34], [30, 14], [50, 9], [70, 14], [90, 34], [84, 62]]));
+      for (const x of [20, 35, 50, 65, 80]) ink(g, '#fbe3d8', C(50, 84, x, 20 + Math.abs(x - 50) * 0.3, 2, 3.4));
+      piece(g, '#e79a8b', SM([[38, 92], [40, 82], [60, 82], [62, 92]]));
+    },
+    g => {
+      piece(g, '#fbf5ea', E(50, 50, 42, 36));
+      for (const x of [22, 36, 50, 64, 78]) ink(g, '#dccbb4', C(50, 82, x, 22 + Math.abs(x - 50) * 0.35, 1.4, 2.4));
+    },
+    g => {
+      piece(g, '#e0a05e', SM([[8, 66], [24, 34], [54, 20], [84, 36], [92, 62], [76, 82], [40, 84]]));
+      ink(g, '#f6d5a4', E(60, 54, 24, 21));
+      ink(g, '#c98444', E(61, 55, 16, 14));
+      ink(g, '#f6d5a4', E(62, 55, 8, 7));
+    },
+    g => {
+      piece(g, '#5c6c93', SM([[10, 74], [22, 40], [52, 20], [86, 18], [84, 46], [58, 72], [26, 84]]));
+      ink(g, '#8b9cc0', SM([[24, 66], [36, 44], [60, 30], [76, 28], [62, 48], [40, 66]]));
+    }
+  ].map(draw => ({ w: 100, h: 100, draw })),
+  STONE = ['#c9ced0', '#a7b4b8', '#e9e2d2', '#cf9d86', '#8d9aa0', '#dcc7a6', '#a9bfb1'].map(c => new THREE.Color(c)),
+  // where the sea lays things down: [x, z, how far to each side, stones, shells]. Between them the sand is bare
+  DRIFTS = [
+    [-18.6, 12.9, 2.6, 46, 9],
+    [-23.6, 11.6, 1.5, 20, 5],
+    [-14.6, 19.6, 1.6, 26, 6],
+    [-9.6, 26.0, 1.5, 22, 6],
+    [2.6, 26.6, 2.2, 40, 8],
+    [10.4, 18.6, 1.4, 16, 5],
+    [10.6, 12.2, 0.9, 16, 4],
+    [14.6, 8.9, 1.3, 22, 5],
+    [17.0, 4.4, 1.4, 26, 6],
+    [17.3, -1.6, 1.6, 24, 6],
+    [14.0, -9.0, 1.3, 20, 4],
+    [-39.4, -6.6, 1.5, 28, 6],
+    [-36.2, -2.8, 1.2, 16, 4]
+  ];
+
+/** Stones, shells and wisps of weed along the tide line of `shore` (the sand's outline), in drifts. `bare(x, z)`: not here */
+function tideLine(root, shore, sand, bare) {
+  const R = rng(907),
+    stones = [],
+    shells = SHELL.map(() => []),
+    n = shore.length,
+    len = shore.map((p, i) => Math.hypot(shore[(i + 1) % n][0] - p[0], shore[(i + 1) % n][1] - p[1])),
+    // (d along the outline from point i, and `inn` steps in from it)
+    at = (i, d, inn) => {
+      while (d < 0) {
+        i = (i - 1 + n) % n;
+        d += len[i];
+      }
+      while (d > len[i]) {
+        d -= len[i];
+        i = (i + 1) % n;
+      }
+      const [ax, az] = shore[i],
+        [bx, bz] = shore[(i + 1) % n],
+        l = len[i] || 1,
+        x = ax + ((bx - ax) * d) / l,
+        z = az + ((bz - az) * d) / l,
+        nx = -(bz - az) / l,
+        nz = (bx - ax) / l,
+        s = inPoly(shore, x + nx * 0.2, z + nz * 0.2) ? 1 : -1;
+      return [x + nx * inn * s, z + nz * inn * s];
+    },
+    clear = (x, z, r) => !bare(x, z) && !stones.some(q => Math.hypot(q.x - x, q.z - z) < (q.r + r) * 0.95);
+  for (const [cx, cz, half, many, few] of DRIFTS) {
+    const i0 = shore.reduce((a, p, i) => (Math.hypot(p[0] - cx, p[1] - cz) < Math.hypot(shore[a][0] - cx, shore[a][1] - cz) ? i : a), 0),
+      // (thick in the middle, thin at the ends; the line itself wavers)
+      spot = () => {
+        const d = (R() + R() + R() - 1.5) * 1.33 * half;
+        return at(i0, d, 0.3 + 0.1 * Math.sin(d * 2.6 + cx) + (R() + R() - 1) * 0.17);
+      };
+    for (let k = 0; k < many; k++) {
+      const r = k < 3 ? 0.13 + R() * 0.06 : k < many * 0.35 ? 0.065 + R() * 0.035 : 0.03 + R() * 0.03,
+        [x, z] = spot();
+      if (clear(x, z, r)) stones.push({ x, z, r, col: STONE[Math.floor(R() * STONE.length)], a: R() * 6.3 });
+    }
+    for (let k = 0; k < few * 1.6; k++) {
+      const [x, z] = spot(),
+        r = 0.115 + R() * 0.045;
+      if (clear(x, z, r)) {
+        shells[Math.floor(R() * 5) % SHELL.length].push({ x, z, r, a: (R() - 0.5) * 1.6 });
+        stones.push({ x, z, r, none: true });
+      }
+    }
+    // one wisp of weed
+    const w = [-0.3, -0.1, 0.12, 0.34].map((d, k) => at(i0, d * half, 0.42 + (k % 2) * 0.07));
+    if (!w.some(p => bare(...p))) {
+      const m = slab(ribbon(w, 0.055, 900 + many, 0.12), sand + 0.02, 0.014, paper('#8c9a62'), edgeMat);
+      m.castShadow = false;
+      root.add(m);
+    }
+  }
+  const o = new THREE.Object3D(),
+    many = (geo, mat, list, put) => {
+      const m = new THREE.InstancedMesh(geo, mat, list.length);
+      list.forEach((q, i) => {
+        put(q);
+        o.updateMatrix();
+        m.setMatrixAt(i, o.matrix);
+        if (q.col) m.setColorAt(i, q.col);
+      });
+      m.castShadow = m.receiveShadow = true;
+      m.frustumCulled = false;
+      // (live: the set melts its still things into one, and would lose these)
+      m.userData.walkIn = m.userData.live = true;
+      root.add(m);
+    };
+  o.rotation.order = 'YXZ';
+  many(new THREE.CylinderGeometry(0.78, 1, 1, 9), paper('#ffffff'), stones.filter(q => !q.none), q => {
+    o.position.set(q.x, sand + q.r * 0.24, q.z);
+    o.rotation.set(0, q.a, 0);
+    o.scale.set(q.r * 1.15, q.r * 0.55, q.r * 0.9);
+  });
+  shells.forEach((list, k) => {
+    if (list.length)
+      many(new THREE.PlaneGeometry(2, 2), matOf('schelp' + k, SHELL[k], 0), list, q => {
+        // (lying down, its front a little up, so the girls see its face)
+        o.position.set(q.x, sand + q.r * 0.42, q.z);
+        o.rotation.set(-1.02, 0, q.a);
+        o.scale.setScalar(q.r * 1.25);
+      });
+  });
+}
+
+/** `shore`: the sand's outline; `cuts`: what is dug out of it (brook, channel); `mouth`: where the wet rim lies open too; `sand`: its height;
+ *  `keep`: [x, z, r] to leave bare */
+export function shoreDress(S, { shore, cuts, mouth, sand, keep }) {
   const { root } = S,
-    card = (key, D, w, x, z, turn = 0, y = 0) => {
+    cut = P => cuts.reduce((q, c) => cutOut(q, c), P),
+    rim = cutOut(cut(inset(shore, -0.34)), mouth);
+  // two lighter sheets of sand over the damp one, each drier and further from the water, with a wavering edge
+  [
+    [0.5, 0.1, '#f1ddb0', 0.006],
+    [0.86, 0.12, '#f7e8c6', 0.009]
+  ].forEach(([far, wob, col, up], k) => {
+    const line = inset(shore, far).map(([x, z], i) => {
+      const [sx, sz] = shore[i],
+        w = 1 + (wob / far) * Math.sin(x * 1.9 + z * 1.3 + k * 2);
+      return [sx + (x - sx) * w, sz + (z - sz) * w];
+    });
+    const m = slab(cut(line), sand + up, 0.004, paper(col), paper(col));
+    m.castShadow = false;
+    root.add(m);
+  });
+  tideLine(root, shore, sand, (x, z) => cuts.some(c => inPoly(c, x, z) || edgeDist(c, x, z) < 0.12) || keep.some(([a, b, r]) => Math.hypot(x - a, z - b) < r));
+  const card = (key, D, w, x, z, turn = 0, y = 0) => {
       const h = (w * D.h) / D.w,
         m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), matOf(key, D, 0));
       m.position.set(x, sand + h / 2 + y, z);

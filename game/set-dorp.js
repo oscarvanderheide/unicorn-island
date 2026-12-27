@@ -59,7 +59,6 @@ import { wildGrass, byEdge, VILLAGE } from './wildgrass.js';
 import { cove, sandbank } from './cove.js';
 import { skipStones } from './skipstones.js';
 import { channelCut, channel } from './sandchannel.js';
-import { knockBoat } from './knockboat.js';
 import { shoreDress } from './shoredress.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
@@ -1894,9 +1893,14 @@ export default {
     // the channel the children dug from the sea, with its dam and its boat
     const theChannel = channel(S, H_SAND);
     // and what lies along the rest of the shore
-    shoreDress(S, cutOut(cutOut(cutOut(inset(SAND0, -0.34), brookCut), channelCut), MOUTH[0]), H_SAND);
-    // the rowing boat pulled up beside the jetty, keel up
-    const theKnocks = knockBoat(S, [15.75, 5.75], H_SAND);
+    shoreDress(S, {
+      shore: SAND0,
+      cuts: [brookCut, channelCut],
+      mouth: MOUTH[0],
+      sand: H_SAND,
+      // (the skipping stones, and where things wash up, stay easy to tell from what only lies there)
+      keep: [[-3.1, 27.0, 1.9], ...washed.map(([x, z]) => [x, z, 0.35]), [-17.1, 13.6, 0.6]]
+    });
     // flat stones on the south point, to skip over the sea
     const theSkips = skipStones(S, {
       y: H_SAND,
@@ -2212,7 +2216,6 @@ export default {
         beachSteps.step(e);
         theSkips.step(e);
         theChannel.step(e);
-        theKnocks.step(e);
         theShed.step(e.dt);
         theSprinkler.step(e);
         thePen.step(e);
@@ -2298,7 +2301,6 @@ export default {
         beek: theBrook,
         ketsen: theSkips,
         geul: theChannel,
-        klopboot: theKnocks,
         modderkeuken: theKitchen,
         kratten: theCrates,
         riet: theReeds,

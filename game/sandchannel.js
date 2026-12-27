@@ -4,23 +4,26 @@
 //   the boat    dry it lies on its side. Afloat it turns about in the pool; a tap sends it down the channel and back, as far as there is
 //               water: to the dam, or with the dam open out of the mouth
 //   the water   a tap splashes
-import { THREE, slab, blob, ribbon, paper, edgeMat } from './kit.js';
+import { THREE, slab, blob, ribbon, paper, edgeMat, whiteEdge } from './kit.js';
+import { pebble } from './props.js';
 import { matOf } from './gifts.js';
 import { E, P, C, S as SM, piece, ink } from './cut.js';
 
 const LINE = [
-    [-41.2, -8.9],
-    [-40.0, -9.1],
-    [-39.1, -9.6],
-    [-38.2, -10.3],
-    [-37.2, -10.7],
-    [-36.1, -10.8]
+    [-41.5, -9.0],
+    [-40.6, -9.1],
+    [-39.5, -9.5],
+    [-38.4, -10.2],
+    [-37.3, -10.7],
+    [-36.2, -10.8]
   ],
   POOL = [-37.0, -10.7],
   R0 = 1.15,
   wide = (x, z) => {
     const d = Math.hypot(x - POOL[0], z - POOL[1]);
-    return Math.max(0.68, d < R0 ? 2 * Math.sqrt(R0 * R0 - d * d) : 0);
+    // (it opens out towards the sea)
+    const mouth = Math.max(0, -39.9 - x);
+    return Math.max(0.68 + mouth * 0.42, d < R0 ? 2 * Math.sqrt(R0 * R0 - d * d) : 0);
   },
   clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   DROPS = ['#cfeaf0', '#f6efe2', '#9ccfda'];
@@ -71,7 +74,7 @@ export function channel(S, sand) {
       return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, ux: (b.x - a.x) / l, uz: (b.z - a.z) / l };
     },
     near = (x, z) => way.reduce((a, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(a.x - x, a.z - z) ? p : a)).d,
-    DAM = 1.75,
+    DAM = 2.35,
     HOME = near(...POOL);
 
   /* the bed: darker, wet sand */
@@ -90,11 +93,24 @@ export function channel(S, sand) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: (N + 1) * 6 }, (_, i) => (i % 3 === 1 ? 1 : 0)), 3));
   geo.setIndex(ix);
-  const water = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#8fc7d0', roughness: 0.9, side: THREE.DoubleSide }));
+  const water = new THREE.Mesh(geo, paper('#8fc7d0', { side: THREE.DoubleSide }));
   water.receiveShadow = true;
   water.frustumCulled = false;
   water.userData.live = water.userData.walkIn = true;
   root.add(water);
+  // outside, it goes over into the sea: a sheet over a sheet, each lower, wider and nearer the sea's own colour (as at the brook's mouth)
+  [
+    [-41.2, 0.8, 0.66, '#8fc7d0'],
+    [-41.45, 1.1, 0.92, '#7fbcc2'],
+    [-41.75, 1.45, 1.16, '#6caaae']
+  ].forEach(([x, rx, rz, col], i) => {
+    const y = FULL + 0.004 - i * 0.07,
+      rim = blob(x, -9.0, rx + 0.045, rz + 0.045, 640 + i, 44, 0.04);
+    root.add(slab(blob(x, -9.0, rx, rz, 640 + i, 44, 0.04), y, 0.02, paper(col), whiteEdge));
+    root.add(slab(rim, y - 0.012, 0.02, paper('#f6f3e6'), whiteEdge));
+    // (down to the bottom of the sea, so no hollow shows under it)
+    root.add(slab(blob(x, -9.0, rx + 0.03, rz + 0.03, 640 + i, 44, 0.04), y - 0.033, 0.7, paper(col), paper('#5d9c9f')));
+  });
   // the front of it as it runs in: a curl of white paper
   const foam = new THREE.Mesh(new THREE.CircleGeometry(0.2, 9), new THREE.MeshBasicMaterial({ color: '#f6fbfb' }));
   foam.rotation.x = -Math.PI / 2;
@@ -105,26 +121,36 @@ export function channel(S, sand) {
 
   /* the dam, and the heap beside it where its sand goes, with the spade in it */
   const D = at(DAM),
-    heap = (x, z, s, seed) => {
-      const g = new THREE.Group();
-      [[0.44, 0.34, 0.13], [0.33, 0.25, 0.24], [0.2, 0.15, 0.33]].forEach(([rx, rz, h], i) =>
-        g.add(slab(blob(0, 0, rx, rz, seed + i, 16, 0.08), h, i ? 0.11 : 0.5, paper(['#e3c48c', '#ecd3a0', '#f2dfb4'][i]), paper(['#c9a56a', '#d6b57c', '#dfc391'][i])))
-      );
-      g.position.set(x, sand - 0.04, z);
-      g.scale.setScalar(s);
+    // sand patted together: many thin rounds, each smaller than the one below, so it has a slope and a soft top
+    heap = (x, z, rx, rz, high, seed) => {
+      const g = new THREE.Group(),
+        N = 6;
+      for (let i = 0; i < N; i++) {
+        const k = i / N,
+          w = Math.sqrt(1 - k ** 1.6),
+          side = paper(['#c9a56a', '#cfac72', '#d5b47b', '#dbbc85', '#e0c38e', '#e5ca98'][i]);
+        g.add(slab(blob(0.03 * Math.sin(i * 2.3 + seed), 0.02 * Math.cos(i * 1.7), rx * w, rz * w, seed + i, 34, 0.05), (high * (i + 1)) / N, i ? high / N : 0.45, paper(i % 2 ? '#ecd3a0' : '#e6c991'), side));
+      }
+      g.position.set(x, sand - 0.03, z);
       g.userData.live = g.userData.walkIn = true;
       root.add(g);
       return g;
     },
-    dam = heap(D.x, D.z, 1.25, 621),
-    side = heap(D.x + D.uz * 1.05 + 0.25, D.z - D.ux * 1.05, 0.7, 631);
-  dam.rotation.y = 0.5;
+    // (the dam lies across the channel, a hand into both its banks)
+    dam = heap(D.x, D.z, 0.27, 0.62, 0.2, 621),
+    // (what they dug lies on the wide sand behind the channel)
+    side = heap(-38.95, -11.35, 0.52, 0.4, 0.34, 631);
+  dam.rotation.y = -Math.atan2(D.uz, D.ux);
   const spade = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.88), matOf('geulschep', SPADE, 0));
-  spade.position.set(side.position.x + 0.12, sand + 0.48, side.position.z + 0.06);
+  spade.position.set(side.position.x + 0.1, sand + 0.6, side.position.z + 0.1);
   spade.rotation.z = -0.22;
   spade.castShadow = true;
   spade.userData.live = spade.userData.walkIn = true;
   root.add(spade);
+  // pebbles the children pressed into the sand round the pool, all but where the channel comes in
+  [-2.75, -2.2, -1.62, -1.1, -0.5, 0.05, 0.62, 1.15, 1.7].forEach((a, i) =>
+    pebble(root, POOL[0] + Math.cos(a) * 1.42, sand - 0.01, POOL[1] + Math.sin(a) * 1.36, 0.085 + (i % 3) * 0.018, 0.05, i * 1.9, i, ['#cfc8ba', '#bdb5a6', '#ddd6c8'])
+  );
 
   /* the boat */
   const boat = new THREE.Group(),
@@ -198,7 +224,7 @@ export function channel(S, sand) {
       t += dt;
       ajar += ((open ? 1 : 0) - ajar) * Math.min(1, dt * 7);
       dam.position.y = sand - 0.04 - 0.62 * ajar;
-      side.scale.setScalar(0.7 + 0.35 * ajar);
+      side.scale.setScalar(1 + 0.12 * ajar);
       if (open && ajar > 0.4) {
         front = Math.min(L + 1.2, front + dt * 1.5);
         if (front > L + 1.1) left = 1;

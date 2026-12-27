@@ -153,15 +153,8 @@ export function dorpLand() {
   });
   // below the playground: room for the children's channel
   SAND.forEach((p, i) => {
-    if (p[0] < -32 && p[1] > -14.5 && p[1] < -5)
-      SAND[i] = [p[0] - 3.4 * Math.sin(((p[1] + 14.5) / 9.5) * Math.PI) ** 2, p[1]];
-  });
-  // between the meadow's bridge and the jetty: room to pull a boat up
-  SAND.forEach((p, i) => {
-    if (p[0] > 12 && p[1] > 3.6 && p[1] < 9) {
-      const k = 1.3 * Math.sin(((p[1] - 3.6) / 5.4) * Math.PI) ** 2;
-      SAND[i] = [p[0] + k * 0.9, p[1] + k * 0.45];
-    }
+    if (p[0] < -29 && p[1] > -16.5 && p[1] < -4)
+      SAND[i] = [p[0] - 4.7 * Math.sin(((p[1] + 16.5) / 12.5) * Math.PI) ** 1.5, p[1]];
   });
   // the sandbank before the brook's mouth: a hook of sand off the shore south of it, that catches what the stream brings
   const BANK = shoreThrough(
