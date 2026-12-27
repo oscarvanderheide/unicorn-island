@@ -148,8 +148,9 @@ const hole = (g, x, y, s = 1) => {
 // They live in one very old pine, cut as pineTree cuts the others of this wood (flowercards.js): tiers with a zigzag hem and
 // a lit side. Its roots spread wide over the grass, and between them are the doors.
 const TRUNK = '#6b4e36',
+  ROOT = '#80613f',
+  DEEP = '#4d3626',
   LIT = 'rgba(255,240,210,.13)',
-  SHADE = 'rgba(50,28,22,.16)',
   UNIT = 2.9 / 420,
   FOOT = 604; // (where the grass is, in the old pine's drawing)
 /** the doors in the old pine, by gnome: how far from its middle and how big, in the drawing's units */
@@ -164,84 +165,329 @@ const oldPine = {
   h: 612,
   draw(g) {
     const R = rng(74),
-      at = pts => P(pts.map(([x, y]) => [360 + x, FOOT + y]));
+      at = pts => P(pts.map(([x, y]) => [360 + x, FOOT + y])),
+      cut = pts => curve(pts.map(([x, y]) => [360 + x, FOOT + y])),
+      // a crease in the bark, along the way the wood grew
+      crease = (pts, w = 2.4, col = 'rgba(50,28,22,.3)') => {
+        if (!g.colour) return;
+        const q = pts.map(([x, y]) => [360 + x, FOOT + y]);
+        g.save();
+        g.strokeStyle = col;
+        g.lineWidth = w;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(...q[0]);
+        for (let i = 1; i < q.length - 1; i++)
+          g.quadraticCurveTo(...q[i], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2);
+        g.lineTo(...q.at(-1));
+        g.stroke();
+        g.restore();
+      };
+    // Layers of card, from the back: older roots in the shade, the trunk, the two great roots that come down along it and
+    // bend out over the grass, and two small ones round the middle door
+    piece(
+      g,
+      DEEP,
+      cut([
+        [-50, -230],
+        [-76, -168],
+        [-104, -142],
+        [-134, -128],
+        [-160, -90],
+        [-170, 12],
+        [0, 14],
+        [150, 12],
+        [146, -88],
+        [122, -118],
+        [96, -130],
+        [72, -160],
+        [50, -230]
+      ])
+    );
     piece(
       g,
       TRUNK,
-      at([
-        [-74, -300],
-        [74, -300],
-        [78, -176],
-        [98, -116],
-        [132, -84],
-        [168, -72],
-        [206, -52],
-        [246, -16],
-        [306, 0],
-        [-326, 0],
-        [-264, -22],
-        [-228, -62],
-        [-186, -86],
-        [-138, -96],
-        [-100, -124],
-        [-80, -182]
+      cut([
+        [-56, -340],
+        [56, -340],
+        [53, -230],
+        [58, -160],
+        [78, -90],
+        [120, 12],
+        [-120, 12],
+        [-80, -90],
+        [-60, -160],
+        [-53, -230]
       ])
     );
-    // folded: the lit side of the trunk and of each root, and the hollows between them in the shade
+    // (dark between the roots, where the trunk stands back)
+    ink(
+      g,
+      DEEP,
+      cut([
+        [-132, 16],
+        [-118, -58],
+        [-88, -92],
+        [-70, -44],
+        [-72, 16]
+      ])
+    );
+    ink(
+      g,
+      DEEP,
+      cut([
+        [126, 16],
+        [112, -52],
+        [84, -86],
+        [66, -40],
+        [66, 16]
+      ])
+    );
+    piece(
+      g,
+      ROOT,
+      cut([
+        [-36, -222],
+        [-58, -184],
+        [-70, -138],
+        [-98, -104],
+        [-140, -100],
+        [-182, -118],
+        [-228, -104],
+        [-256, -60],
+        [-288, -26],
+        [-334, -14],
+        [-340, 8],
+        [-290, 12],
+        [-200, 12],
+        [-128, 12],
+        [-126, -20],
+        [-112, -56],
+        [-78, -88],
+        [-46, -130],
+        [-30, -180]
+      ])
+    );
+    piece(
+      g,
+      ROOT,
+      cut([
+        [34, -212],
+        [56, -172],
+        [68, -128],
+        [94, -96],
+        [128, -90],
+        [166, -104],
+        [206, -86],
+        [228, -44],
+        [254, -18],
+        [290, -10],
+        [296, 8],
+        [240, 12],
+        [160, 12],
+        [122, 12],
+        [118, -18],
+        [104, -50],
+        [74, -82],
+        [46, -118],
+        [28, -168]
+      ])
+    );
+    // the side of each great root that the light falls on
+    ink(
+      g,
+      LIT,
+      cut([
+        [-50, -196],
+        [-70, -138],
+        [-98, -104],
+        [-140, -100],
+        [-182, -118],
+        [-228, -104],
+        [-256, -60],
+        [-300, -20],
+        [-264, -28],
+        [-228, -72],
+        [-182, -90],
+        [-140, -78],
+        [-100, -82],
+        [-66, -118]
+      ])
+    );
+    ink(
+      g,
+      LIT,
+      cut([
+        [50, -184],
+        [68, -128],
+        [94, -96],
+        [128, -90],
+        [166, -104],
+        [206, -86],
+        [236, -34],
+        [204, -56],
+        [166, -78],
+        [128, -70],
+        [92, -76],
+        [62, -110]
+      ])
+    );
     for (const pts of [
       [
-        [-74, -300],
-        [-34, -300],
-        [-40, -150],
-        [-62, -70],
-        [-78, 0],
-        [-112, 0],
-        [-104, -84],
-        [-100, -124],
-        [-80, -182]
+        [-52, -176],
+        [-62, -134],
+        [-92, -98],
+        [-126, -74],
+        [-144, -44],
+        [-148, -6]
       ],
       [
-        [-326, 0],
-        [-264, -22],
-        [-228, -62],
-        [-222, 0]
+        [-218, -84],
+        [-238, -48],
+        [-266, -18],
+        [-306, -4]
       ],
       [
-        [98, -116],
-        [132, -84],
-        [118, 0],
-        [92, 0]
+        [46, -160],
+        [58, -122],
+        [88, -88],
+        [118, -66],
+        [134, -38],
+        [138, -6]
+      ],
+      [
+        [196, -64],
+        [214, -30],
+        [238, -8],
+        [268, -2]
       ]
     ])
-      ink(g, LIT, at(pts));
+      crease(pts);
     for (const pts of [
       [
-        [46, -300],
-        [74, -300],
-        [78, -176],
-        [98, -116],
-        [92, 0],
-        [66, 0],
-        [70, -110],
-        [50, -180]
+        [-26, -240],
+        [-28, -200],
+        [-24, -170]
       ],
       [
-        [-104, -84],
-        [-112, 0],
-        [-136, 0],
-        [-138, -96],
-        [-122, -108]
-      ],
-      [
-        [206, -52],
-        [246, -16],
-        [306, 0],
-        [212, 0]
+        [6, -240],
+        [2, -206],
+        [8, -184]
       ]
     ])
-      ink(g, SHADE, at(pts));
+      crease(pts, 2);
+    // the hollow of the middle door, and the small roots on either side of it
+    ink(
+      g,
+      DEEP,
+      cut([
+        [-46, 12],
+        [-44, -50],
+        [-22, -88],
+        [10, -92],
+        [38, -62],
+        [46, 12]
+      ])
+    );
+    piece(
+      g,
+      ROOT,
+      cut([
+        [4, -112],
+        [-34, -98],
+        [-56, -58],
+        [-62, -20],
+        [-80, 2],
+        [-74, 12],
+        [-36, 12],
+        [-34, -34],
+        [-26, -70],
+        [2, -92]
+      ]),
+      0.7
+    );
+    piece(
+      g,
+      ROOT,
+      cut([
+        [-10, -108],
+        [28, -96],
+        [50, -62],
+        [56, -22],
+        [72, 2],
+        [66, 12],
+        [34, 12],
+        [34, -30],
+        [24, -68],
+        [-2, -88]
+      ]),
+      0.7
+    );
+    // moss where rain stays lying: on the bend of each great root
+    for (const pts of [
+      [
+        [-140, -112],
+        [-176, -118],
+        [-222, -106],
+        [-244, -72],
+        [-226, -82],
+        [-212, -74],
+        [-200, -92],
+        [-184, -82],
+        [-170, -98],
+        [-154, -92]
+      ],
+      [
+        [134, -98],
+        [166, -102],
+        [200, -88],
+        [214, -62],
+        [198, -72],
+        [186, -66],
+        [176, -84],
+        [160, -78],
+        [150, -90]
+      ]
+    ])
+      piece(g, '#86a35c', cut(pts), 0.5);
+    // shelves of fungus up the side of the trunk
+    for (const [x, y, q] of [
+      [-62, -168, 1],
+      [-72, -148, 0.72]
+    ]) {
+      piece(g, '#C9764F', curve([
+        [360 + x - 17 * q, FOOT + y],
+        [360 + x - 12 * q, FOOT + y - 13 * q],
+        [360 + x + 12 * q, FOOT + y - 13 * q],
+        [360 + x + 19 * q, FOOT + y],
+        [360 + x, FOOT + y + 5 * q]
+      ]), 0.6);
+      ink(g, '#FBEBD0', E(360 + x, FOOT + y - 1 * q, 12 * q, 2.4 * q));
+    }
+    // in the shade of its own branches, and the hem of the ones behind
+    ink(
+      g,
+      'rgba(40,26,24,.2)',
+      at([
+        [-90, -260],
+        [90, -260],
+        [86, -190],
+        [30, -197],
+        [-30, -188],
+        [-88, -194]
+      ])
+    );
+    {
+      const pts = [
+        [0, -330],
+        [296, -210]
+      ];
+      for (let n = 1; n < 18; n++) pts.push([296 - n * 32.9, -210 + (n % 2 ? 20 : 2)]);
+      pts.push([-296, -210]);
+      piece(g, '#4f7355', at(pts), 0.8);
+    }
     [
-      [318, -372, -196, 7],
+      [318, -372, -218, 7],
       [246, -482, -300, 6],
       [170, -592, -404, 4]
     ].forEach(([half, top, bot, teeth], i) => {
@@ -267,8 +513,8 @@ const oldPine = {
     for (const d of DOORS) if (d) hole(g, 360 + d.x, FOOT - 1, d.s);
     // their windows, up in the trunk
     for (const [x, y, q] of [
-      [-22, -112, 1],
-      [24, -150, 0.85]
+      [-14, -136, 1],
+      [16, -166, 0.85]
     ]) {
       piece(g, WOOD, E(360 + x, FOOT + y, 12 * q, 12 * q), 0.4);
       ink(g, GLOW, E(360 + x, FOOT + y, 8 * q, 8 * q));
@@ -294,49 +540,69 @@ const doorstep = {
     );
   }
 };
-// its neighbour that was sawn off: the same bark, folded the same way, its top cut straight
+// its neighbour that was sawn off: the same bark in the same layers, its top cut straight
 const stump = {
   w: 170,
   h: 130,
   draw(g) {
-    piece(
-      g,
-      TRUNK,
-      P([
-        [40, 32],
-        [130, 32],
-        [134, 84],
-        [160, 122],
-        [118, 119],
-        [85, 122],
-        [52, 119],
-        [10, 122],
-        [36, 84]
-      ])
-    );
-    ink(
-      g,
-      LIT,
-      P([
-        [40, 32],
-        [60, 32],
-        [58, 88],
-        [52, 114],
-        [10, 122],
-        [36, 84]
-      ])
-    );
-    ink(
-      g,
-      SHADE,
-      P([
-        [114, 32],
-        [130, 32],
-        [134, 84],
-        [160, 122],
-        [118, 114],
-        [116, 88]
-      ])
+    const layer = (fn, col, pts, lift) => fn(g, col, curve(pts), lift);
+    layer(piece, TRUNK, [
+      [38, 20],
+      [132, 20],
+      [130, 60],
+      [136, 96],
+      [170, 118],
+      [164, 130],
+      [6, 130],
+      [0, 118],
+      [34, 96],
+      [40, 60]
+    ]);
+    // a root down either side, the light on the left one
+    layer(piece, ROOT, [
+      [36, 24],
+      [58, 30],
+      [60, 66],
+      [50, 100],
+      [48, 130],
+      [4, 130],
+      [0, 118],
+      [32, 98],
+      [40, 62]
+    ]);
+    layer(ink, LIT, [
+      [38, 28],
+      [50, 34],
+      [50, 66],
+      [38, 98],
+      [8, 122],
+      [34, 94],
+      [40, 60]
+    ]);
+    layer(piece, ROOT, [
+      [134, 24],
+      [116, 30],
+      [114, 66],
+      [122, 100],
+      [122, 130],
+      [166, 130],
+      [170, 118],
+      [138, 98],
+      [130, 62]
+    ]);
+    layer(
+      piece,
+      '#86a35c',
+      [
+        [122, 92],
+        [138, 94],
+        [158, 112],
+        [148, 114],
+        [140, 108],
+        [132, 112],
+        [124, 102]
+      ],
+      0.5
     );
     const top = k =>
       P(
@@ -387,6 +653,7 @@ const flower = col => ({
   }
 });
 
+const BEND = [0.8, 0.75];
 const clamp = k => Math.max(0, Math.min(1, k)),
   ease = k => k * k * (3 - 2 * k),
   arc = k => 4 * k * (1 - k);
@@ -398,44 +665,52 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
     [ox, oz] = S.at([0, 0]),
     unit = UNIT,
     turned = pine[2] || 0,
-    homes = DOORS.map(d =>
-      d ? [pine[0] + d.x * unit * Math.cos(turned), pine[1] - d.x * unit * Math.sin(turned)] : log
-    ),
+    // Its two great roots curve: from the side of the trunk on, the foot of the card is rolled round, `BEND` at the tip
+    // (left, right; above 0: towards us). Where a spot of the card `x` units from its middle then is: along, out, turned
+    bent = x => {
+      const from = 80,
+        side = Math.sign(x),
+        past = Math.abs(x) - from;
+      if (past <= 0) return [x * unit, 0, 0];
+      const total = BEND[side < 0 ? 0 : 1] || 1e-6,
+        long = 326 - from,
+        a = (total * past) / long,
+        ray = long / total;
+      return [side * (from + ray * Math.sin(a)) * unit, ray * (1 - Math.cos(a)) * unit, -side * a];
+    },
+    inGlade = (x, out) => [
+      pine[0] + x * Math.cos(turned) + out * Math.sin(turned),
+      pine[1] - x * Math.sin(turned) + out * Math.cos(turned)
+    ],
+    homes = DOORS.map(d => (d ? inGlade(...bent(d.x)) : log)),
+    facing = DOORS.map(d => (d ? turned + bent(d.x)[2] : 0)),
     // their doors from left to right: so they wait, tumble and walk home, and no two cross
     rank = homes.map(p => homes.filter(q => q[0] < p[0]).length);
   // (the old pine stands still, a broad card turning with the camera would sweep over the grass)
-  const tree = standCard(oldPine, oldPine.h * unit),
+  const tree = standCard(oldPine, oldPine.h * unit, 2),
     foot0 = ground(pine[0], pine[1]),
     whole = new THREE.Group();
   whole.position.set(pine[0], foot0, pine[1]);
   whole.rotation.y = turned;
   tree.position.y = -7 * unit;
+  {
+    // (only the foot is rolled: the crown above it stays flat)
+    const high = oldPine.h * unit,
+      geo = new THREE.PlaneGeometry(oldPine.w * unit, high, 72, 34).translate(0, high / 2, 0),
+      at = geo.attributes.position;
+    for (let n = 0; n < at.count; n++) {
+      const x = at.getX(n),
+        low = 1 - ease(clamp((at.getY(n) / unit - 135) / 32)),
+        [bx, out] = bent(x / unit);
+      at.setX(n, x + (bx - x) * low);
+      at.setZ(n, out * low);
+    }
+    geo.computeVertexNormals();
+    tree.geometry.dispose();
+    tree.geometry = geo;
+  }
   whole.add(tree);
   root.add(whole);
-  // its roots run on over the grass towards us, between the doors: the same paper, folded where the trunk meets the ground
-  const bark = new THREE.MeshStandardMaterial({ color: TRUNK, roughness: 0.9 });
-  for (const [x, wide, tip, long] of [
-    [-262, 58, -330, 0.42],
-    [-92, 38, -118, 0.62],
-    [106, 30, 120, 0.5],
-    [232, 46, 292, 0.36]
-  ]) {
-    const w = wide / 2,
-      to = (tip - x) * unit,
-      root2 = new THREE.Shape(
-        [
-          [-w * unit, 0.03],
-          [-w * 0.75 * unit + to * 0.3, -long * 0.45],
-          [to, -long],
-          [w * 0.55 * unit + to * 0.45, -long * 0.5],
-          [w * unit, 0.03]
-        ].map(q => new THREE.Vector2(...q))
-      ),
-      m = new THREE.Mesh(new THREE.ShapeGeometry(root2).rotateX(-Math.PI / 2), bark);
-    m.position.set(x * unit, 0.03, 0);
-    m.receiveShadow = true;
-    whole.add(m);
-  }
   // (the flowers by the doors: also those of saves from when one gnome planted them)
   const planted = () => Math.min(3, S.gear.woodFlowers ?? Math.max(0, ...(S.gear.gardens || [])));
 
@@ -444,7 +719,7 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
       k = o.size / TALL,
       place = new THREE.Group();
     place.position.set(x, i === 2 ? ground(x, z) : foot0, z);
-    if (i !== 2) place.rotation.y = turned;
+    place.rotation.y = facing[i];
     root.add(place);
     const wood = i === 2 ? standCard(stump, 130 * unit) : null,
       size = DOORS[i]?.s ?? 1;
@@ -462,9 +737,14 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
     stone.position.set(0, -6 * unit * size, 0.07);
     place.add(hinge, stone);
     // what a finger finds: the whole foot of the trunk and the grass round it, for the door itself is small
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.85, 0.7), new THREE.MeshBasicMaterial({ visible: false }));
+    // (the smallest door's lies out along its root: that is turned to the middle door, and it would take the taps beside
+    // that one)
+    const pad = new THREE.Mesh(
+      new THREE.BoxGeometry(i === 3 ? 0.95 : 1.05, 0.85, i === 3 ? 0.56 : 0.7),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
     // (a box out over the grass, or a finger just before the door finds the ground first)
-    pad.position.set(0, 0.4, 0.27);
+    pad.position.set(i === 3 ? 0.17 : 0, 0.4, i === 3 ? 0.2 : 0.27);
     pad.userData.live = pad.userData.walkIn = true;
     place.add(pad);
     S.solid({ x, z, r: i === 2 ? 0.34 : 0.42 });
@@ -511,8 +791,9 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
   });
   const blooms = [0, 1, 3].map(i => {
     // (beside the pad, not on it: the butterfly that comes to it would take the taps meant for the door)
-    const x = homes[i][0] - 0.74,
-      z = homes[i][1] + 0.34,
+    const a = facing[i],
+      x = homes[i][0] - 0.74 * Math.cos(a) + 0.34 * Math.sin(a),
+      z = homes[i][1] + 0.74 * Math.sin(a) + 0.34 * Math.cos(a),
       m = standCard(flower(GNOMES[i].hat), 0.3);
     m.position.set(x, ground(x, z), z);
     m.userData.walkIn = true;

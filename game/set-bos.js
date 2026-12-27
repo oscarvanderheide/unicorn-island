@@ -737,15 +737,16 @@ export default {
     // to look out over it; the stump on the other side, short of the way to the hedgehog's nook, which stays free. And how
     // far the pine's roots reach, kept clear
     const GNOMEPINE = [BELLS[0] + 1.05, BELLS[1] - 1.65, -0.38],
-      GNOMELOG = [BELLS[0] - 1.8, BELLS[1] - 1.7];
+      GNOMELOG = [BELLS[0] - 1.9, BELLS[1] - 1.7];
     const GNOMES = [
-      [-1.8, -1.7],
+      [-1.9, -1.7],
       [-0.7, -2.3],
       [0.15, -2.0],
       [1.05, -1.65],
       [1.95, -1.3],
       [2.8, -0.95],
-      // (the bluebells at the foot of its near root)
+      // (the bluebells behind its near root, and the way round to them)
+      [3.2, -0.6],
       [2.9, 0.3]
     ].map(([dx, dz]) => [BELLS[0] + dx, BELLS[1] + dz]);
     const KEEP = [
@@ -1052,7 +1053,7 @@ export default {
       rings = findSpots(FR, 6, 5, anywhere, inWood, fernBeds),
       carpets = findSpots(FR, 12, 3.4, anywhere, inWood, rings),
       bells = [
-        [BELLS[0] + 2.6, BELLS[1] + 0.05, 0.5, 0.42, 14],
+        [BELLS[0] + 3.2, BELLS[1] - 0.75, 0.45, 0.4, 14],
         [gx - 1.8, gz - 2.1, 1.2, 0.7, 12]
       ]; // (none by the nook: there they stood between her and the witch)
     // the ferns and the fairy rings' toadstools cut from paper, all of them one piece (cardfield.js)
@@ -1259,7 +1260,7 @@ export default {
       live.eekhoorn3
     ]);
     const flies = {
-      vlinder1: butterfly(S, BELLS[0] + 2.3, BELLS[1] - 0.1, 'v1'),
+      vlinder1: butterfly(S, BELLS[0] + 3, BELLS[1] - 0.7, 'v1'),
       vlinder2: butterfly(S, ox, oz + 0.3, 'v2', '#bba6ea', '#f6efe2')
     };
 
