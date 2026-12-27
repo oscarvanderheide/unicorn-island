@@ -68,7 +68,8 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
   on the playground. Left far behind it is back there too. **On the slide with it**: she throws it up onto the platform, climbs after it,
   pushes it off, and it goes down ahead of her and off the end another way every time. **On the seesaw with it** the ball takes the other
   end instead of her sister: she sits down on hers and throws it over; it comes down and up she goes, down she comes and up it flies. A push
-  in between makes the next one higher. On it she is as wide as the ball: it never sinks into a bank or a raised lawn. Test:
+  in between makes the next one higher. On it she is as wide as the ball: it never sinks into a bank or a raised lawn. **In the sand**, of the playground and
+  the shore, every hop leaves a print: a flat round spot with a ring pushed up round it, wider the harder it lands, also when it bounces by itself. Test:
   `PART=hop|film|edges|slide|seesaw|plain|other|wall node cdp.mjs tests/t-dorp-hopball.mjs`.
 - **The push mower** (`mower.js`), in the shed: no motor, she pushes it by its bar. High grass is cut short where it rolls, the
   cuttings fly, and after some fifteen seconds the grass has grown again. No goal: stripes, circles, a letter. A tap on her
@@ -118,7 +119,7 @@ has to show over it (fruit, the brook, the playground). It bends for the dog, ra
 flower garden, the mud kitchen's bank, the landing mat and drawbridge, the fortune teller's islet. Map: [grass-maps/dorp.jpg](grass-maps/dorp.jpg).
 Test: `ONLY=dorp node cdp.mjs tests/t-wildgrass.mjs`.
 
-**The shore**: a ribbon of sand round the whole island, a step lower than the grass; footprints stay in it a while. The cove, the sandbank, the south point and the beach below the playground have a shape of their own.
+**The shore**: a ribbon of sand round the whole island, a step lower than the grass; footprints stay in it a while, all the way round, over the pale dry sand too (`prints` in `walkfx.js`; whatever is laid over the sand later, the prints lie on top of it). Test: `PART=shore|ball node cdp.mjs tests/t-dorp-prints.mjs`. The cove, the sandbank, the south point and the beach below the playground have a shape of their own.
 The sand is wide only where something is done on it.
 The sand is pale and dry at the bank, damp lower down, and has a dark wet rim. Along the tide line lie stones, seashells and a wisp of weed, in thirteen
 drifts with bare sand between (`DRIFTS` in `shoredress.js`), only to look at; none near the skipping stones, so those stay easy to tell. There is enough to do on this

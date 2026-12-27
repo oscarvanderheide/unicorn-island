@@ -1,5 +1,5 @@
 // The big bouncy ball with ears on the village playground: a face, two ears to hold on to, and she hops about on it, as far as she likes.
-//   hopball(S, o)   o: { home: [x, z] where it lies (the world's measure) }
+//   hopball(S, o)   o: { home: [x, z] where it lies (the world's measure), lands(x, z, hard 0 .. 1): it comes down there, for its print }
 // A tap on it and it is under her; pushing on, every hop is a bit higher than the last, up to a big one. A tap on her and she is off it. Walked
 // into, it bounces away. It goes along to the slide and the seesaw (toys.js asks `take`). It is no part of a film: as one begins it
 // bounces off out of the picture, and it lies on the playground again afterwards. Left far behind, it is back there too.
@@ -218,6 +218,7 @@ export function hopball(S, o) {
         hops++;
         power = go ? Math.min(1, power + 0.2) : Math.max(0, power - 0.4);
         sfx.rubber(0.45 + 0.4 * power);
+        o.lands?.(girl.x, girl.z, power);
         shape = FLAT;
       }
     } else {
@@ -316,6 +317,7 @@ export function hopball(S, o) {
           v[2] *= 0.86;
           if (hit > 1) {
             squash = 0.1;
+            o.lands?.(x, z, Math.min(1, hit * 0.12));
             if (S.audible(x, z)) sfx.rubber(Math.min(1, hit * 0.17));
           }
         }

@@ -1081,8 +1081,11 @@ export default {
     // and all along the beach, where the sand lies open
     const beachSteps = prints(S, {
       on: (x, z) => inPoly(SAND, x, z) && Math.abs((S.heightAt(...S.at([x, z])) ?? 99) - H_SAND) < 0.03,
-      col: '#c39f62',
-      ground: '#ecd3a0',
+      col: '#c4a168',
+      ground: '#f1ddb0',
+      // (over the two sheets of dry sand that lie on the damp one: shoredress.js)
+      lift: 0.012,
+      ball: true,
       life: 40
     });
     const playSteps = prints(S, {
@@ -1090,6 +1093,7 @@ export default {
       col: '#c39f62',
       ground: '#ecd3a0',
       lift: 0.015 + layer * 0.003 + 0.002,
+      ball: true,
       life: 40
     });
 
@@ -1314,7 +1318,10 @@ export default {
       },
       world = ([x, z]) => S.at([x, z]),
       // (the big bouncy ball: in the open front of the sand between the girl's heap and the boy, where nothing lands)
-      theHop = hopball(S, { home: world([PLAY[0] - 0.3, PLAY[1] + 3.0]) }),
+      theHop = hopball(S, {
+        home: world([PLAY[0] - 0.3, PLAY[1] + 3.0]),
+        lands: (x, z, hard) => [playSteps, beachSteps].forEach(q => q.ball(x, z, hard))
+      }),
       theShape = sandShape(S, { y: PLAY_TOP, sandy: inSand, lands: (x, z) => theHop.aside(x, z) }),
       theFather = { shoe: on => folk.vader.shoe(on), top: () => folk.vader.top(), get f() { return folk.vader.f; } },
       spotAt = (x, z) => (([a, b]) => ({ x: a, z: b }))(world([PLAY[0] + x, PLAY[1] + z])),
@@ -2391,6 +2398,7 @@ export default {
         zandvorm: theShape,
         schoen: theShoe,
         skippybal: theHop,
+        sporen: { state: () => ({ shore: beachSteps.state(), play: playSteps.state() }) },
         slide: theSlide,
         dog: theDog,
         zandkinderen: theKids,
