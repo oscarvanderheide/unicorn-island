@@ -63,7 +63,7 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
   anything she picks up has her off it. **It is never in a film**: as one begins it flies up out of the picture, and afterwards it lies
   on the playground. Left far behind it is back there too. **On the slide with it**: it goes up over her head, down ahead of her, and off the
   end another way every time. **On the seesaw with it** the ball takes the other end instead of her sister: she jumps on hers and up it
-  flies, and its landing throws her up. A push in between makes the next one higher. Test: `PART=hop|film|edges|slide|seesaw|plain node cdp.mjs tests/t-dorp-hopball.mjs`.
+  flies, and its landing throws her up. A push in between makes the next one higher. Test: `PART=hop|film|edges|slide|seesaw|plain|other node cdp.mjs tests/t-dorp-hopball.mjs`.
 - **The push mower** (`mower.js`), in the shed: no motor, she pushes it by its bar. High grass is cut short where it rolls, the
   cuttings fly, and after some fifteen seconds the grass has grown again. No goal: stripes, circles, a letter. A tap on her
   puts it down, a tap on it takes it again, a tap on the shed puts it away. It goes along all over the village, down onto the sand too; at a door, on a

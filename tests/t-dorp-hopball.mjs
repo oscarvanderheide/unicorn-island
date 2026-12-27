@@ -1,5 +1,5 @@
 // The bouncy ball with ears on the village playground (hopball.js).
-//   PART=sheet | hop | film | slide | seesaw  node cdp.mjs tests/t-dorp-hopball.mjs      pictures in tmp-shots/hop-*.jpg
+//   PART=sheet | hop | film | edges | slide | seesaw | plain | other  node cdp.mjs tests/t-dorp-hopball.mjs      pictures in tmp-shots/hop-*.jpg
 import fs from 'node:fs';
 import { film } from './film.mjs';
 export default async function (t) {
@@ -135,5 +135,42 @@ export default async function (t) {
     await t.click(...(await t.ev(`__p.screen('girl')`)));
     ok(await until(`!__p.toy('wip').mode && !__p.toy('wip').sister`, 15), 'both off it');
     ok((await st()).mode === 'free', 'the ball stayed where it lay');
+  }
+  if (part === 'other') {
+    // the sisters change places while she sits on it; then her unicorn's back; and a film while it lies in its own place
+    await t.ev(`__p.placeAt(-27.4, -5.6)`);
+    await t.sleep(1500);
+    ok((await st()).mode === 'free', 'it lies there');
+    await t.click(...(await t.ev(`__p.screen('skippybal')`)));
+    ok(await until(`__p.toy('skippybal').mode === 'held'`, 8), 'she is on it');
+    await t.sleep(400);
+    await t.ev('__p.swap()');
+    await t.sleep(1500);
+    const s = await st(),
+      g = await t.ev('__p.info()');
+    console.log('after the change: ' + s.mode + ' lift ' + g.lift + ' pose ' + g.pose);
+    if (s.mode !== 'held') {
+      ok(g.lift === 0 && !g.pose, 'the other one stands on her feet');
+      await t.click(...(await t.ev(`__p.screen('skippybal')`)));
+      ok(await until(`__p.toy('skippybal').mode === 'held'`, 8), 'and she is on it too');
+      await t.sleep(400);
+    }
+    for (const [name, keys] of [['back', ['w']]]) {
+      await push(keys);
+      const a = await film(t, { every: 0.12, n: 6, cols: 3, crop: [265, 50, 220, 165], scale: 2, info });
+      await a.save(`tmp-shots/hop-other-${name}.jpg`);
+      await push([]);
+    }
+    await t.ev(`document.getElementById('ride').click()`);
+    await t.sleep(1500);
+    ok((await t.ev('__p.ride().on')) === true && (await st()).mode === 'free', 'up on her unicorn: off the ball');
+    await t.ev(`document.getElementById('ride').click()`);
+    await t.sleep(1000);
+    await t.ev('__p.gear({ snorkel: true, crown: false })');
+    await t.ev('__p.placeAt(-19.0, 7.5)');
+    await t.sleep(1500);
+    ok(await until(`__p.toy('skippybal').mode === 'free'`, 8), 'loose again');
+    await t.ev('__p.tap("vijverduik")');
+    ok(await until(`__p.toy('skippybal').mode === 'gone'`, 12), 'a film: gone, though nobody sat on it');
   }
 }

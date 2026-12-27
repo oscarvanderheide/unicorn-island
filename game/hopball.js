@@ -232,7 +232,8 @@ export function hopball(S, o) {
     S.slow(b > 0 ? 1.3 + 0.45 * power : 0.45);
     const top = TOP(shape) - SINK,
       e = k * k * (3 - 2 * k),
-      up = b + top,
+      // (from behind the hem of her dress comes just behind the ball's top, or she floats over it)
+      up = b + top - (view === 'back' ? (girl.kid === 'fenna' ? 0.14 : 0.08) : 0),
       cx = S.camera.position.x - girl.x,
       cz = S.camera.position.z - girl.z,
       cl = Math.hypot(cx, cz) || 1,
@@ -379,10 +380,11 @@ export function hopball(S, o) {
         S.hands.free(key);
         off();
       }
-      if (film && mode === 'free' && (away || Math.hypot(x - o.home[0], z - o.home[1]) > 0.1)) {
+      if (film && mode === 'free') {
+        // (wherever it lies, in its own place too: no film has it in the picture)
         mode = 'gone';
         away = 0;
-        sfx.rubber(1);
+        if (Math.hypot(x - girl.x, z - girl.z) < 7) sfx.rubber(1);
       }
       // (the slide or the seesaw was broken off, as when she is suddenly on another island)
       if (mode === 'toy' && !S.playing()) home();
