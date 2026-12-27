@@ -84,7 +84,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 - jungle and doors: `jungle`, `lion`, `doors`, `vines`, `theatre`
 - street and surprise: `street`, `townhall`, `square`, `guests`, `keepers`, `parade`, `fairy`, `dark`
 - workshop: `workshop`, `barn`, `puddles`, `stamps`, `glitter`, `snapper`, `wrap`; the prints themselves in `game/paperworks.js`
-- garden: `garden`, `ways`, `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`
+- garden: `garden`, `ways`, `lawn` (with `game/tallgrass.js`), `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`
 - ride and after: `station`, `ride`, `track`, `along`, `cliff`
 
 **Tests:** `t-fair-story` plays the whole story (`UP=1 FINGER=1` upright with touches), `t-fair-phone` every place at phone size, and most pieces have a `t-fair-<piece>` of their own. In the story

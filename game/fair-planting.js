@@ -2,7 +2,7 @@
 //   the swing ride   blossom trees on both sides, pink and cream, petals in the grass; behind it only the sea
 //   the teacups      a striped tent, open to us, and a clipped tree in a tub on either side of the way in
 //   the big wheel    lilies, reeds at the back, one weeping willow
-//   the wide way     poplars where one ride would show behind another, and one lamp
+//   the wide way     one lamp; white fences and what is left unmown are in fair-lawn.js
 // A tap on a tree shakes some petals or leaves out of it, and she walks on to the ground behind it.
 // Nothing goes away because she walks behind it: what is tall stands beside the pictures of the rides, not in them. Only on the roller coaster, on the
 // rails close behind it all, is what stands before her out of the picture, and the tent (as the wall is) while she is behind its cloth.
@@ -71,18 +71,6 @@ function blossom(g, h, k, cols) {
   ].map(([x, y, rx, ry, t, z]) =>
     put(g, lump(x * s, y * s, rx * s * (0.94 + R() * 0.12), ry * s * (0.94 + R() * 0.12), 7 + Math.floor(R() * 3), R), cols[t], 0, 0, z, 0.08)
   );
-}
-function poplar(g, h, k) {
-  const w = h * 0.15,
-    leaf = (m, o, y0, y1) => {
-      const side = (e, i) => [o + e * m * Math.sin(Math.pow(i / 16, 0.72) * Math.PI) * (1 + 0.07 * (i % 2)), y0 + ((y1 - y0) * i) / 16];
-      return [...Array.from({ length: 17 }, (_, i) => side(1, i)), ...Array.from({ length: 15 }, (_, i) => side(-1, 15 - i))];
-    };
-  put(g, limb(0, 0, 0, h * 0.3, 0.11, 0.08), BARK, 0, 0, 0, 0.1);
-  return [
-    put(g, leaf(w, 0, h * 0.14, h), k % 2 ? '#8fc49a' : '#a9cf8c', 0, 0, 0.05, 0.1),
-    put(g, leaf(w * 0.55, -w * 0.2, h * 0.2, h * 0.86), k % 2 ? '#abd6ae' : '#c4dfa4', 0, 0, 0.16, 0.05)
-  ];
 }
 /** a stem, and long strips of paper that hang down from its crown: `airy` is for the strips, she walks through them */
 function willow(g, airy, k) {
@@ -188,23 +176,17 @@ const PINK = 0,
   TREES = [
     [-35.9, 1.2, 5.2, 1, PINK],
     [-37.9, 0.3, 4.4, 2, PALE],
-    [-36.5, 9.5, 3.9, 3, PALE],
     [-26.0, 1.2, 5.0, 4, PINK],
-    [-24.6, 4.6, 3.9, 5, PALE],
-    [-26.4, 8.4, 3.8, 6, PINK]
+    [-24.8, 3.8, 3.9, 5, PALE]
   ],
   FLOWERS = [
     [-36.6, 2.0, 1.1],
     [-35.2, 2.1, 0.9],
     [-37.4, 1.2, 1],
-    [-37.0, 10.0, 1],
-    [-35.8, 10.1, 0.8],
     [-26.8, 1.9, 1],
     [-25.4, 2.0, 1.1],
     [-25.2, 5.2, 1.1],
-    [-24.2, 5.4, 0.9],
-    [-27.0, 9.0, 0.8],
-    [-25.8, 9.1, 1]
+    [-24.2, 5.4, 0.9]
   ],
   LILIES = [
     [-21.9, 4.6, 0.5, 1, true],
@@ -219,11 +201,6 @@ const PINK = 0,
     [-22.4, 3.2],
     [-20.8, 2.6],
     [-17.2, 2.6]
-  ],
-  // (at the edge of two rides' pictures: they part one ride from the next on the way, and stand before neither)
-  POPLARS = [
-    [-25.1, 13.0, 3.9, 1],
-    [-36.0, 12.9, 4.2, 4]
   ],
   LAMP = [-22.6, 15.3];
 
@@ -320,13 +297,6 @@ export function planting(S, fair) {
   });
 
   /* ---------------- along the way ---------------- */
-  bed((g, airy) => {
-    POPLARS.forEach(([x, z], i) => {
-      tuft(at(airy, x - 0.5, z + 0.5, 0.95, -0.2), 20 + i, ['#f0b2c2', CREAM]);
-      tuft(at(airy, x + 0.5, z + 0.6, 0.85, 0.2), 30 + i, [GOLD, CREAM]);
-    });
-    return { shakes: POPLARS.map(([x, z, h, k]) => [poplar(at(g, x, z, 1, ((k % 3) - 1) * 0.15), h, k), ['#8fc49a', '#a9cf8c', '#c4dfa4']]) };
-  });
   bed(g => {
     const q = at(g, ...LAMP);
     put(q, box(-0.05, 0, 0.05, 2.3), PLUM, 0, 0, 0, 0.1);
