@@ -677,9 +677,9 @@ export function disguise(S, fair) {
   loosePic('fair-bessentak', sprig, 2.1, stem);
   loosePic('fair-bes', berry, 0.24, fruit).position.y = -0.12;
   {
-    const m = loosePic('fair-tong', tonguePic, 0.16, tongue);
+    const m = loosePic('fair-tong', tonguePic, 0.25, tongue);
     // (from its root, one step long, so that it can be as long as it has to be)
-    m.position.set(0.47, -0.08, 0);
+    m.position.set(0.735, -0.125, 0);
   }
   tongue.visible = false;
   let mood = 0,
@@ -1164,7 +1164,7 @@ export function disguise(S, fair) {
           a[2] + (nose[2] - a[2]) * k
         );
       } else fruit.position.set(FRUIT[0] + Math.sin(still * 1.7) * 0.015, FRUIT[1] - 9.2 * sunk, SHY[1] + 0.1);
-      const lick = ease((t - 0.8) / 0.15) * (1 - ease((t - LICK.hit) / 0.3));
+      const lick = ease((t - 0.8) / 0.15) * (1 - ease((t - LICK.hit - 0.12) / 0.4));
       tongue.visible = lick > 0.02;
       if (tongue.visible) {
         const mx = shy.x - ox - 1.3,
@@ -1173,7 +1173,7 @@ export function disguise(S, fair) {
           dy = FRUIT[1] - my;
         tongue.position.set(mx, my, SHY[1] + 0.05);
         tongue.rotation.z = Math.atan2(dy, dx);
-        tongue.scale.x = (Math.hypot(dx, dy) / 0.94) * lick;
+        tongue.scale.x = (Math.hypot(dx, dy) / 1.47) * lick;
       }
 
       /* the first time the leaves are apart (the film broken off, or opened again): the lion still has to come by */
