@@ -787,8 +787,9 @@ export default {
     const dryFloor = S.floor(H_SAND, SAND, 0.22);
 
     /* ---------------- things ---------------- */
-    // the gull's bucket game, on the open sand west of the sandcastle: three upturned buckets, its fish under one (gullgame.js)
-    const bucketGame = gullGame(S, -7.9, 2.2);
+    // the gull's bucket game, on the open sand north of the boardwalk, between the green mound and the bar: three upturned buckets,
+    // its fish under one (gullgame.js). Here the treasure lay, long dug up by the time the gull comes
+    const bucketGame = gullGame(S, -5.4, -2.75);
 
     const light = lighthouse(S, 13.8, H_ROCK, -4.6),
       castle = sandcastle(S, -3.4, H_SAND, 3.2),
@@ -918,8 +919,8 @@ export default {
       // (the channel keeps its shape: she digs at its dam only, sandchannel.js)
       !inChannel(x, z, 0.45) &&
       !pool.has(x, z);
-    // (between the red parasol's camp and the sandcastle, well clear of the diving jetty's foot)
-    const treasureSpot = [-8.1, 3.0];
+    // (on the open sand north of the boardwalk, between the green mound and the bar: room for hole, heap and chest)
+    const treasureSpot = [-5.6, -2.55];
     // the sand she digs in: a hole, a heap, and she walks down into the one and over the other
     // (the slope beside it belongs to it where the children's channel runs down to the lagoon)
     // (whole tiles of it: sandfield.js)
@@ -1520,7 +1521,7 @@ export default {
         channel: [-6.9, 5.1],
         father: [-9.6, 3.5],
         light: [13.8, -1.85],
-        gull: [-9.4, 2.7],
+        gull: [-7.3, -1.7],
         pier: [19.4, -5.7],
         dune: [-9, -4.6],
         crab: [4.6, 3.6],

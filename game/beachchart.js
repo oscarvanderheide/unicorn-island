@@ -4,7 +4,7 @@ import { inPoly, edgeDist } from './kit.js';
 // Captain Ko's treasure map: an old sheet of parchment, drawn in brown ink with a few washes that have faded. One unit on it
 // is one unit on the beach, on both axes, and it is framed on the island: of the way over from the meadow only the last
 // planks show. Everything on it really stands there, in its own order of size. The cross lies alone, without a trail: where
-// it is, between the red parasol and the castle, is the clue. It is the only strong colour. No letters, also not on the
+// it is, between the green mound and the bar, north of the planks, is the clue. It is the only strong colour. No letters, also not on the
 // compass: a lily points north.
 export function beachChart({ sand, lagoon, rock, seal, dune, green, zc, ways, landing, boat, ship, spot, palms }) {
   const c = document.createElement('canvas'),
