@@ -1170,6 +1170,11 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
     r = rig(o, view, pose, f),
     top = [r.cx + (view === 'side' ? 4 : 0), o.headY - o.head - 8],
     seat = [r.cx, o.hem + 6];
+  // (rowing: her two fists, for what closes them round the oar, boat.js; from behind her back hides them)
+  if (pose === 'vaar') {
+    const fists = view === 'side' ? [r.handN, r.handF] : view === 'front' ? [r.handL, r.handR] : [];
+    return { hand: fists[0] || r.handL, hold: view === 'side' ? r.handN : [r.cx, (r.handL[1] + r.handR[1]) / 2], top, seat, fists };
+  }
   if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar, foot: r.footN };
   if (pose === 'spade') {
     const hand = view === 'side' ? r.handN : view === 'front' ? r.handR : r.handL;

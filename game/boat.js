@@ -23,7 +23,7 @@ import { THREE, paper, slab, card, whiteEdge, edgeMat, uvGen, paperBump, WATER_Y
 import { bubbleOver, THOUGHTS } from './bubble.js';
 import { ANIMALS2 } from './animals2.js';
 import { babyPose } from './figures.js';
-import { ROEI } from './kids.js';
+import { ROEI, kidPoints } from './kids.js';
 
 const m3 = (geo, col) => {
   const m = new THREE.Mesh(geo, paper(col));
@@ -393,6 +393,54 @@ export function ferry(S, ends0) {
     H0 = new THREE.Vector3(),
     U0 = new THREE.Vector3(),
     X1 = new THREE.Vector3(1, 0, 0);
+  /* her fists close round the oar: her own drawing once more, only the two round bits of it where her hands are, before the
+     oar. Hung on her card, and moved towards the camera along its own line of sight, so it lies exactly over itself */
+  const ROUND = 16,
+    fistGeo = new THREE.BufferGeometry(),
+    fists = new THREE.Mesh(fistGeo, girl.mat),
+    EYE = new THREE.Vector3(),
+    SHIFT = new THREE.Matrix4();
+  {
+    const n = 2 * (ROUND + 1),
+      idx = [];
+    for (const k of ['position', 'normal', 'uv'])
+      fistGeo.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * (k === 'uv' ? 2 : 3)), k === 'uv' ? 2 : 3));
+    for (let i = 0; i < n; i++) fistGeo.attributes.normal.setXYZ(i, 0, 0, 1);
+    for (const at of [0, ROUND + 1])
+      for (let i = 0; i < ROUND; i++) idx.push(at, at + 1 + i, at + 1 + ((i + 1) % ROUND));
+    fistGeo.setIndex(idx);
+    fists.matrixAutoUpdate = false;
+    fists.frustumCulled = false;
+    fists.visible = false;
+    fists.raycast = () => {};
+    girl.mesh.add(fists);
+  }
+  let fistsOf = '';
+  const closeFists = () => {
+    fists.visible = !!mode && girl.drawnPose === 'vaar' && girl.drawnView !== 'back' && oars[0].o.visible;
+    if (!fists.visible) return;
+    const key = `${girl.kid}|${girl.drawnView}|${girl.frame}`;
+    if (key !== fistsOf) {
+      fistsOf = key;
+      const { position, uv } = fistGeo.attributes;
+      kidPoints(girl.kid, girl.drawnView, 'vaar', girl.frame).fists.forEach(([x, y], j) => {
+        for (let i = 0; i <= ROUND; i++) {
+          const a = (i / ROUND) * Math.PI * 2,
+            u = (x + (i ? Math.cos(a) * 8.6 : 0)) / girl.w,
+            v = 1 - (y + (i ? -Math.sin(a) * 8.6 : 0)) / girl.h;
+          position.setXYZ(j * (ROUND + 1) + i, (u - 0.5) * girl.W, v * girl.H, 0);
+          uv.setXY(j * (ROUND + 1) + i, u, v);
+        }
+      });
+      position.needsUpdate = uv.needsUpdate = true;
+    }
+    girl.g.updateMatrixWorld(true);
+    girl.mesh.worldToLocal(S.camera.getWorldPosition(EYE));
+    const k = 1 - 0.13 / EYE.length();
+    fists.matrix.makeTranslation(EYE.x, EYE.y, EYE.z);
+    fists.matrix.multiply(SHIFT.makeScale(k, k, k)).multiply(SHIFT.makeTranslation(-EYE.x, -EYE.y, -EYE.z));
+    fists.matrixWorldNeedsUpdate = true;
+  };
   let ph = 0,
     washT = 0;
   const rowing = (k, dt) => {
@@ -422,11 +470,12 @@ export function ferry(S, ends0) {
     if (U0.lengthSq() < 0.01) U0.set(1, 0.3, 0);
     U0.normalize();
     o.quaternion.setFromUnitVectors(X1, U0);
-    // (its end a hair behind her card, so that her fists are before it: they close round it)
+    // (wholly before her card, and her fists before it again: `fists`)
     S.camera.getWorldDirection(LOOK);
-    H0.set(h.x + LOOK.x * 0.03, h.y, h.z + LOOK.z * 0.03);
+    if (girl.view !== 'back') H0.set(h.x - LOOK.x * 0.04, h.y - LOOK.y * 0.04, h.z - LOOK.z * 0.04);
+    else H0.set(h.x, h.y, h.z);
     g.worldToLocal(H0);
-    o.position.copy(H0).addScaledVector(U0, -0.58); // (the grip's end, at +.6 along the oar, in her hands; the shaft through the rowlock)
+    o.position.copy(H0).addScaledVector(U0, -0.55); // (the grip's end, at +.6 along the oar, in her hands; the shaft through the rowlock)
     // the blade throws up a few drops where it goes in and where it comes out (not while the whale's fountain holds the boat up)
     const half = Math.floor(ph / Math.PI);
     if (half !== Math.floor(ph0 / Math.PI) && k > 0.2 && up < 0.05) {
@@ -1362,6 +1411,7 @@ export function ferry(S, ends0) {
         const i = ends.findIndex(e => e.name === (S.gear.boat || 'strand'));
         if (i >= 0 && i !== at && (!ends[i].open || ends[i].open())) at = i;
       }
+      closeFists();
       if (!mode && aboard) uni.inBoat = false;
       aboard = !!mode;
       bob = Math.max(0, bob - dt * 1.3);
