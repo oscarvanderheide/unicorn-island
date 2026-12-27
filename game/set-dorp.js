@@ -36,6 +36,7 @@ import { rugLady } from './rug.js';
 import { swing, slide, seesaw, plane } from './toys.js';
 import { sandShape, flyingShoe } from './swingjokes.js';
 import { dog, ball } from './dog.js';
+import { hopball } from './hopball.js';
 import { mower } from './mower.js';
 import { sandKids } from './sandkids.js';
 import { butterfly } from './critters.js';
@@ -1312,11 +1313,14 @@ export default {
         return PLAYSAND.some(q => inPoly(q, x - a, z - b));
       },
       world = ([x, z]) => S.at([x, z]),
-      theShape = sandShape(S, { y: PLAY_TOP, sandy: inSand }),
+      // (the big bouncy ball: in the open front of the sand between the girl's heap and the boy, where nothing lands)
+      theHop = hopball(S, { home: world([PLAY[0] - 0.3, PLAY[1] + 3.0]) }),
+      theShape = sandShape(S, { y: PLAY_TOP, sandy: inSand, lands: (x, z) => theHop.aside(x, z) }),
       theFather = { shoe: on => folk.vader.shoe(on), top: () => folk.vader.top(), get f() { return folk.vader.f; } },
       spotAt = (x, z) => (([a, b]) => ({ x: a, z: b }))(world([PLAY[0] + x, PLAY[1] + z])),
       theShoe = flyingShoe(S, {
         y: PLAY_TOP,
+        lands: (x, z) => theHop.aside(x, z, 0.7),
         at: world(SW),
         father: theFather,
         spots: {
@@ -2277,6 +2281,7 @@ export default {
         delivery(e.dt);
         theHut.step(e);
         theIsle.step(e);
+        theHop.step(e);
         theSwing.step(e);
         theShape.step(e);
         theShoe.step(e);
@@ -2383,6 +2388,7 @@ export default {
         swing: theSwing,
         zandvorm: theShape,
         schoen: theShoe,
+        skippybal: theHop,
         slide: theSlide,
         dog: theDog,
         zandkinderen: theKids,

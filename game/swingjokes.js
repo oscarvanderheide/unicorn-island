@@ -12,7 +12,7 @@ const SAND = ['#ecd3a0', '#f7ecd0', '#e2c58a'],
   clamp01 = v => Math.max(0, Math.min(1, v)),
   ease = k => k * k * (3 - 2 * k);
 
-/** o: { y: the top of the sand, sandy(x, z): is there sand (the world's measure) } */
+/** o: { y: the top of the sand, sandy(x, z): is there sand (the world's measure), lands(x, z): told where she comes down } */
 export function sandShape(S, o) {
   const { girl, sfx } = S,
     LIFE = 50,
@@ -99,6 +99,7 @@ export function sandShape(S, o) {
     /** down she comes, the middle of her at (x, z), her head towards `dir` */
     splat(x, z, dir) {
       show(0);
+      o.lands?.(x, z);
       dig(x, z, dir);
       lie = { x, z, dir, t: 0, up: null };
       card.scale.set(girl.W, girl.H, 1);
@@ -291,6 +292,7 @@ export function flyingShoe(S, o) {
             sfx.squeak();
           } else {
             mode = 'hop';
+            o.lands?.(f.x, f.z);
             throwTo(f.x + f.face * 0.35, low, f.z, 1.7);
             sfx.thud(0.7);
             S.confetti(f.x, o.y + 0.08, f.z, SAND, 7, undefined, 1.3);

@@ -1,0 +1,98 @@
+// The bouncy ball with ears on the village playground (hopball.js).
+//   PART=sheet | hop | film | slide | seesaw  node cdp.mjs tests/t-dorp-hopball.mjs      pictures in tmp-shots/hop-*.jpg
+import fs from 'node:fs';
+import { film } from './film.mjs';
+export default async function (t) {
+  const port = process.env.SERVE || 8765,
+    part = process.env.PART || 'hop',
+    ok = (v, m) => console.log((v ? 'ok   ' : 'FAIL ') + m),
+    until = async (e, s = 20) => {
+      for (let i = 0; i < s * 10; i++) {
+        const v = await t.ev(e);
+        if (typeof v === 'string' && v.startsWith('ERR')) return console.log('FAIL', v), false;
+        if (v) return true;
+        await t.sleep(100);
+      }
+      return false;
+    };
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  await t.go(`http://127.0.0.1:${port}/game/?set=dorp&test`);
+  await until(`!!window.__p && !!__p.toy('swing')`);
+  if (part === 'sheet') {
+    // both sisters on it, from every side, on the ball round and flat: her card and the ball's, laid over each other as in the game
+    const url = await t.ev(`(async () => {
+      const { cutout } = await import('./cut.js'), { drawKid, KID, kidPoints } = await import('./kids.js'), { HOPBALL: B } = await import('./hopball.js');
+      const c = document.createElement('canvas'), K = 1.5; c.width = 8 * 170 * K; c.height = 2 * 330 * K; const g = c.getContext('2d'); g.fillStyle = '#ecd3a0'; g.fillRect(0, 0, c.width, c.height); g.scale(K, K);
+      ['anna', 'fenna'].forEach((who, r) => [['side', 0], ['side', 2], ['front', 0], ['front', 2], ['back', 0], ['back', 2], ['free', 0], ['free', 2]].forEach(([view, f], i) => {
+        const x = i * 170, y = r * 330 + 70, ball = q => g.drawImage(cutout(B.w, B.h, q, null, 2), x + 5, y + 10, 160, 240);
+        const kid = v => { const h = KID[who].foot + 18, seat = kidPoints(who, 'side', 'sit').seat[1] + 4, top = y + 10 + 240 - 10 - 120 * [1, .88, .7][f];
+          g.drawImage(cutout(200, h, q => drawKid(q, who, { view: v, pose: 'bal', f: 0, wear: {} }), null, 2), x + 85 - 100 - (v === 'side' ? 6 : 0), top + 6 - seat, 200, h); };
+        if (view === 'side') ball(q => B.draw(q, f)), kid('side');
+        else if (view === 'free') ball(q => B.front(q, f));
+        else kid(view), ball(q => B[view](q, f + (view === 'front' ? 4 + 4 * r : 0)));
+      }));
+      return c.toDataURL('image/jpeg', .9); })()`);
+    if (!url.startsWith('data')) return console.log('FAIL', url);
+    fs.mkdirSync('tmp-shots', { recursive: true });
+    fs.writeFileSync('tmp-shots/hop-sheet.jpg', Buffer.from(url.split(',')[1], 'base64'));
+    return;
+  }
+  const push = keys => t.ev(`__p.keys(${JSON.stringify(keys)})`),
+    st = () => t.ev(`__p.toy('skippybal')`),
+    info = `(() => { const s = __p.toy('skippybal'); return s.mode + ' ' + s.b + ' ' + s.power.toFixed(1); })()`;
+  if (part === 'hop') {
+    await t.ev(`__p.placeAt(-27.4, -5.6)`);
+    await t.sleep(2500);
+    await t.shot('tmp-shots/hop-lies.png');
+    await t.click(...(await t.ev(`__p.screen('skippybal')`)));
+    ok(await until(`__p.toy('skippybal').mode === 'held'`, 8), 'she is on it');
+    await t.sleep(400);
+    for (const [name, keys] of [['east', ['d']], ['front', ['s']], ['back', ['w']], ['west', ['a']]]) {
+      await push(keys);
+      const a = await film(t, { every: 0.1, n: 12, cols: 4, crop: [225, 40, 300, 200], scale: 1.4, info });
+      await a.save(`tmp-shots/hop-${name}.jpg`);
+      await push([]);
+      await t.sleep(300);
+    }
+    await t.click(...(await t.ev(`__p.screen('girl')`)));
+    const b = await film(t, { every: 0.12, n: 12, cols: 4, crop: [225, 40, 300, 200], scale: 1.4, info });
+    await b.save(`tmp-shots/hop-off.jpg`);
+    const g = await t.ev('__p.info()');
+    ok((await st()).mode === 'free' && g.lift === 0 && !g.pose, 'off it, on her feet');
+    console.log(JSON.stringify(await st()));
+  }
+  if (part === 'film') {
+    // off to the pond on it, and into the dive there, a film: she stands on her own feet, the ball is gone, and afterwards it lies on the playground
+    await t.ev('__p.gear({ snorkel: true, crown: false })');
+    await t.ev('__p.placeAt(-19.0, 7.5)');
+    await t.sleep(1500);
+    await t.ev(`__p.toyDo('skippybal', 'bring')`);
+    await t.ev(`__p.toyDo('skippybal', 'tap')`);
+    ok(await until(`__p.toy('skippybal').mode === 'held'`, 6), 'on the ball by the pond');
+    await t.ev('__p.tap("vijverduik")');
+    ok(await until(`__p.toy('skippybal').mode === 'gone'`, 12), 'the film begins, the ball goes');
+    const a = await film(t, { every: 0.12, n: 12, cols: 4, crop: [150, 20, 450, 270], scale: 1, info: info });
+    await a.save('tmp-shots/hop-film.jpg');
+    ok(!/bal/.test((await t.ev('__p.info()')).pose || ''), 'not sitting on it any more');
+    ok(await until('!!__p.toy("vijverdiep") && __p.toy("vijverdiep").playing', 12), 'the dive goes on');
+    console.log(JSON.stringify(await st()));
+  }
+  if (part === 'edges') {
+    // over the lawn and the step down to the beach, along the water
+    await t.ev('__p.placeAt(-32.6, -9.6)');
+    await t.sleep(1500);
+    await t.ev(`__p.toyDo('skippybal', 'bring')`);
+    await t.ev(`__p.toyDo('skippybal', 'tap')`);
+    ok(await until(`__p.toy('skippybal').mode === 'held'`, 6), 'on the ball');
+    await push(['a']);
+    const a = await film(t, { every: 0.14, n: 20, cols: 4, crop: [225, 40, 300, 200], scale: 1.2, info });
+    await a.save('tmp-shots/hop-edges.jpg');
+    await push([]);
+    const g = await t.ev('__p.info()');
+    console.log(JSON.stringify(g.girl), JSON.stringify(await st()));
+    await t.click(...(await t.ev(`__p.screen('girl')`)));
+    await t.sleep(1500);
+    const s = await st();
+    ok(s.mode === 'free' && (await t.ev(`__p.canReach(${s.at[0]}, ${s.at[1]})`)), 'off again, and she can walk to it: ' + s.at);
+  }
+}

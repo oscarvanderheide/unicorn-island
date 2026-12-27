@@ -1384,6 +1384,7 @@ function buildSet(def) {
     riding: () => ride.on,
     takeOff: first => takeOff(first), // (on her winged unicorn's back: up they go, as the wing button does; the witch's wings film ends so, `first`: with the first flight's film)
     remount: () => mount(), // (is she on her unicorn's back; up again, after a moment that took her off: the bridge's gap, gear.js)
+    viewOf: f => viewFor(f), // (which side of somebody the camera sees as they go the way they go)
     pushing: () => push, // which way she is pushing right now, in the world's measure ([0, 0]: not at all)
     // (forget where a tap sent the toy she steers: the traffic island's car, when a tap on the garage takes it there by the roads)
     unsteer: () => {
@@ -1971,6 +1972,10 @@ function loadWorld(name) {
   inHand = null;
   girl.sock = false;
   girl.mesh.visible = true;
+  if (girl.poseName === 'bal') {
+    girl.poseName = null;
+    girl.lift = 0;
+  }
   const group = WORLDS.find(w => w.includes(name)) || [name];
   sets = [name, ...group.filter(n => n !== name && SETS[n])].map(n => {
     const n0 = LATER.length,
@@ -2344,7 +2349,7 @@ function makeFigure(name, spec0) {
 const fig = (name, k) => makeFigure(name, FIGS[k]);
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {
-  return f.kid && /^(sit|roei|ride|lig\d+)$/.test(f.poseName || '')
+  return f.kid && /^(sit|roei|ride|bal|lig\d+)$/.test(f.poseName || '')
     ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
     : 0;
 }
@@ -3068,6 +3073,11 @@ const sfx = {
     noise(0.5, 0.08, 700);
     tone(300, 0.45, 'sine', 0.04, 2.2);
   },
+  // (the bouncy ball on the ground, hopball.js)
+  rubber(v = 1) {
+    tone(130 + 50 * v, 0.13, 'sine', 0.1 * v, 1.5);
+    noise(0.05, 0.03 * v, 500);
+  },
   boing() {
     tone(260, 0.22, 'sine', 0.09, 2.1);
   },
@@ -3785,13 +3795,14 @@ const LIFELESS = new Set([
 let inHand = null;
 const hands = {
   // (`eat`: what she holds is food, and a tap on her is a bite of it instead of putting it down)
-  take(who, drop, eat) {
+  // (`seat`: she sits on it, the bouncy ball: a toy or a film that takes her over has her off it first)
+  take(who, drop, eat, seat) {
     if (inHand && inHand.who !== who) {
       const d = inHand.drop;
       inHand = null;
       d();
     }
-    inHand = { who, drop, eat };
+    inHand = { who, drop, eat, seat };
   },
   free(who) {
     if (inHand && inHand.who === who) inHand = null;
@@ -5909,6 +5920,11 @@ let playing = null,
   playAct = false;
 function play(toy) {
   if (ride.on) dismount(true);
+  if (inHand?.seat) {
+    const d = inHand.drop;
+    inHand = null;
+    d();
+  }
   playing = toy;
   target = null;
   playAct = false;

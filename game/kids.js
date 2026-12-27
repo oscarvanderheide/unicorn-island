@@ -78,6 +78,7 @@ export const POSES = [
   'hold',
   'up',
   'ride',
+  'bal',
   'floss',
   'hide',
   'swim',
@@ -489,6 +490,9 @@ function rig(o, view, pose, f) {
   // ('zoef0' and 'zoef1': racing down with both arms up, her hair flying behind her; two drawings, for the flutter)
   const racing = pose === 'zoef0' ? 0.55 : pose === 'zoef1' ? 0.8 : 0;
   if (racing) pose = 'up';
+  // ('bal': on the bouncy ball, hopball.js: astride as on her unicorn, from every side, a hand round each of its ears)
+  const ears = pose === 'bal';
+  if (ears) pose = view === 'side' ? 'ride' : 'hold';
   const s =
       f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
     sh = o.neck + 12,
@@ -636,8 +640,8 @@ function rig(o, view, pose, f) {
       r.footN = [cx + 13, o.hem - 12 + L * 0.92];
       r.hipF = [cx - 2, o.hem - 12];
       r.footF = [cx + 1, o.hem - 2];
-      r.handN = [cx + 24, sh + A * 0.78];
-      r.handF = [cx + 12, sh + A * 0.86];
+      r.handN = ears ? [cx + 36, o.hem - 40] : [cx + 24, sh + A * 0.78];
+      r.handF = ears ? [cx + 48, o.hem - 42] : [cx + 12, sh + A * 0.86];
     }
     // Carry the short spade low in one hand. For a scoop the far hand takes the T
     // and the near one slides down the shaft, lifting the load from underneath.
@@ -986,6 +990,7 @@ function rig(o, view, pose, f) {
     r.handL = [cx - 9, sh + A * 0.62];
     r.handR = [cx + 9, sh + A * 0.62];
     r.armsFront = view === 'front';
+    if (ears) for (const [q, a] of [['L', -1], ['R', 1]]) r['hand' + q] = [cx + a * 21, o.hem - 40];
     if (flower && view === 'back') r.handL = [cx - w0 - A * 0.9, sh + A * 0.55];
   }
   if (pose === 'pluk') {
