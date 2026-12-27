@@ -32,6 +32,8 @@ Where the idea comes from: the remake of Link's Awakening (a toy diorama with so
 3. **Tall things stand at the back and the sides**: golden grass, trees. Trees stand in groves of two or three of one colour, with tufts at their feet, and never where they would hide her on a path.
 4. **Every patch and grove is placed by hand** in the set file; only the places inside a patch are left to chance.
 5. Small loose things of one kind stand together too (the dandelion clocks have two corners of their own).
+6. **Every flower she can pick bends aside as she walks through, on every island.** `cardfield.js` does it by itself for each kind that can be picked; `sway` is
+   for other plants that should too (ferns, reeds, corn).
 
 ## Paper or folded card
 

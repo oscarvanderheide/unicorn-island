@@ -2241,7 +2241,7 @@ export default {
     const grass = meadow(S, planted.length, () => planted[pi++] || null, 401, 0, undefined, bunch);
     // the pond's daisies stand in the high grass itself, no bed under them: one drift and two small ones beside it, their heads over the grass. They
     // bend aside with it
-    const inGrassFlowers = cardField(S, { daisy: BLOOMS.daisy, tulip: BLOOMS.tulip }, bunch, { sway: ['daisy', 'tulip'] }),
+    const inGrassFlowers = cardField(S, { daisy: BLOOMS.daisy, tulip: BLOOMS.tulip }, bunch),
       DR = rng(92);
     for (const [cx, cz, rx, rz, n] of [
       [-19.3, 7.9, 1.6, 0.6, 14],
