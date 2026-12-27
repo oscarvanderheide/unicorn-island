@@ -32,8 +32,10 @@ const beam = (parent, x0, y0, x1, y1, z, t, col, d = t) =>
 
 /** The swing: a real pendulum, swinging left and right. A push in the direction she is already going, as she comes through
  *  the bottom, adds a little; a push against it brakes. So holding one way does almost nothing and pushing in time takes her
- *  higher and higher. Touching her (or the jump key) lets go: she flies as far as the swing throws her. */
-export function swing(S, x, y, z) {
+ *  higher and higher. Touching her (or the jump key) lets go: she flies as far as the swing throws her.
+ *  `o.shape`, `o.shoe`: the shape she leaves in the sand and the shoe that flies off (swingjokes.js); `o.lands(x)`: the spots
+ *  [x, z] in the open where she may come down flat when the swing throws her to x, the best first */
+export function swing(S, x, y, z, o = {}) {
   const { girl, sfx } = S,
     PY = 2.0,
     L = 1.5,
@@ -107,7 +109,17 @@ export function swing(S, x, y, z) {
           puff = t;
           sfx.swish(Math.abs(om));
         } // the air at the bottom of a good swing
+        if (o.shoe) {
+          const foot = girl.point([125, girl.h - 70]);
+          o.shoe.swung(th, om, [foot.x, foot.y, foot.z + 0.05]);
+        }
         if (inp.act) letGo();
+        return;
+      }
+      if (mode === 'flat') {
+        if (!o.shape.lying(dt, inp)) return;
+        mode = null;
+        S.stopPlay();
         return;
       }
       if (mode === 'fly') {
@@ -118,6 +130,16 @@ export function swing(S, x, y, z) {
         girl.lean = fly.dir * -0.25 * (1 - k);
         girl.poseName = 'up';
         girl.face = fly.dir || 1;
+        if (fly.flat) {
+          // (over she goes, arms first, until she lies along the sand)
+          girl.lean = -fly.dir * (Math.PI / 2) * Math.min(1, k * 1.15) ** 2;
+          girl.lift += 0.16 * k;
+          if (k < 1) return;
+          o.shape.splat(fly.x, fly.lz, fly.dir);
+          mode = 'flat';
+          t = 0;
+          return;
+        }
         if (k >= 1 && fly.back !== null) {
           // she came down where nobody can stand: in the pond or the sea a splash, and a hop back out
           if (S.heightAt(fly.lx, wz) === null) {
@@ -165,6 +187,11 @@ export function swing(S, x, y, z) {
       }
     } // into the pond, the sea or a bench: she lands there all the same, and hops back to where there is floor
     fly = { x0: girl.x, y0, vy, T, lx, lz, dir, back, big: Math.abs(lx - wx) > 2.4 };
+    // a big one that ends in open sand: flat on her tummy
+    if (fly.big && back === null && o.shape) {
+      const at = o.lands(lx).find(q => o.shape.room(...q) && S.free(...q, y));
+      if (at) Object.assign(fly, { flat: true, x: at[0], lx: at[0] - dir * 0.6, lz: at[1] });
+    }
     mode = 'fly';
     t = 0;
     sfx.boing();
@@ -179,6 +206,7 @@ export function swing(S, x, y, z) {
         if (S.playing()) return;
         mode = 'board';
         t = 0;
+        o.shape?.warm();
         S.play(toy);
       },
       1.1

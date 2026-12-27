@@ -279,6 +279,8 @@ export function father(S, x, z) {
     spies = 0,
     caughts = 0,
     zz = 0;
+  // (a shoe has landed on his newspaper, swingjokes.js: he holds it up, and looks, until she has it back)
+  let shoe = false;
   const dozing = () => t % 16 > 9;
   f.onTap = () => {
     if (!spy) {
@@ -324,6 +326,15 @@ export function father(S, x, z) {
     );
   return {
     f,
+    shoe(on) {
+      shoe = on;
+      if (on) {
+        spy = { t: UP + 0.8, caught: 2.1 };
+        S.sfx.rustle(1);
+      } else if (spy) spy.t = Math.max(spy.t, LOOK - 0.6);
+    },
+    /** the top edge of his newspaper when he holds it up before his face */
+    top: () => (f.y || 0) + f.lift + (1 - 40 / PEOPLE3.vader.h) * f.H,
     state: () => ({ frame: f.frame, spies, caughts, up: !!spy }),
     step({ dt }) {
       if (spy) {
@@ -336,6 +347,7 @@ export function father(S, x, z) {
         }
         const was = spy.t;
         spy.t += dt;
+        if (shoe && spy.t > LOOK - 1) spy.t = 2.4;
         if (was < LOOK && spy.t >= LOOK) S.sfx.rustle(0.7);
         if (spy.t > LOOK + 1.1) {
           spy = null;

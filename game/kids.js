@@ -565,8 +565,11 @@ function rig(o, view, pose, f) {
       r.hipN = [cx + 2, thigh];
       r.footN = [cx + 3, o.foot - 2];
       r.footF = [cx - 38, o.hem + 1];
-      r.handN = [cx + 13 + A * 0.92, sh + A * (f ? 0.45 : -0.5)];
-      r.handF = [cx - 12 - A * 0.92, sh + A * (f ? -0.5 : 0.45)];
+      // (0 and 1 on the spot; hopping along, the walk's drawings: her arms change over halfway)
+      const over = f === 1 || (f > 1 && f < 7);
+      r.handN = [cx + 13 + A * 0.92, sh + A * (over ? 0.45 : -0.5)];
+      r.handF = [cx - 12 - A * 0.92, sh + A * (over ? -0.5 : 0.45)];
+      r.upF = true;
     }
     if (pose === 'dig' || pose === 'schep' || pose === 'graaf') {
       const long = pose === 'graaf',
@@ -1041,6 +1044,17 @@ function rig(o, view, pose, f) {
       [15, 0]
     ];
   }
+  // flat on her tummy in the sand after a big jump (swingjokes.js lays the card down): arms and legs out; 1 and 2: wriggling
+  if (pose === 'plat') {
+    const w = [0, 7, -7][f] || 0;
+    r.dance = { hip: 0, shift: 0, dip: 0, tilt: 0 };
+    r.legs = [
+      [-33 + w, 0],
+      [33 + w, 0]
+    ];
+    r.handL = [cx - w0 - A * 1.12, sh - A * 0.5 + w];
+    r.handR = [cx + w0 + A * 1.12, sh - A * 0.38 - w];
+  }
   // counting at hide and seek, seen from the front: her elbows out, a hand over each eye
   if (pose === 'hide' && view === 'front') r.hide = true;
   if (pose === 'think') {
@@ -1091,6 +1105,19 @@ const shoe = (g, col, [x, y], rx, toe, turn = null) => {
   g.rotate(turn);
   g.translate(-x, -y);
   piece(g, col, E(x + 5, y - 3, 7.5, rx));
+  g.restore();
+};
+/** her foot without its shoe (swingjokes.js): a striped sock. `up` as in `shoe`: her toes up */
+const sock = (g, o, [x, y], toe, turn = null) => {
+  g.save();
+  if (turn !== null) {
+    g.translate(x, y);
+    g.rotate(turn);
+    g.translate(-x, -y);
+  }
+  const up = toe || turn !== null;
+  piece(g, '#FCF8F1', up ? E(x + 4, y - 3, 6.8, 10.5) : E(x + 4, y + 5, 10.5, 6.8));
+  ink(g, o.shoe2, up ? E(x + 4, y - 11, 5, 3) : E(x + 12, y + 5, 3, 5));
   g.restore();
 };
 /** the dress, a little A, with a band at the hem; a bought dress is another colour, the rainbow one is six strips */
@@ -2630,7 +2657,8 @@ function kidSide(g, o, R, wear, eyes) {
       piece(g, sk2, C(...R.hipF, ...R.kneeF, legR));
       piece(g, sk2, C(...R.kneeF, ...R.footF, legR));
     } else piece(g, sk2, C(...R.hipF, ...R.footF, legR));
-    shoe(g, o.shoe2, R.footF, 12, R.toe || R.kneel, R.turn);
+    if (wear.sock && R.upF) sock(g, o, R.footF, R.toe || R.kneel, R.turn);
+    else shoe(g, o.shoe2, R.footF, 12, R.toe || R.kneel, R.turn);
     if (boy && !R.kneel) shortLeg(g, R.hipF, R.kneeF || R.footF, true);
   });
   const nearLeg = straight(() => {
@@ -2639,7 +2667,8 @@ function kidSide(g, o, R, wear, eyes) {
       piece(g, sk, C(...R.hipN, ...R.kneeN, legR));
       piece(g, sk, C(...R.kneeN, ...R.footN, legR));
     } else piece(g, sk, C(...R.hipN, ...R.footN, legR));
-    if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel, R.turn);
+    if (wear.sock && !R.upF) sock(g, o, R.footN, R.toe || R.kneel, R.turn);
+    else if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel, R.turn);
     if (boy && !R.kneel) shortLeg(g, R.hipN, R.kneeN || R.footN, false);
   });
   if (on) tail(g, cx - 18, o.hem - 14, 1, on);
@@ -2863,7 +2892,8 @@ function legsApart(g, o, R, wear, back) {
     if (wear.dress === 'piraat' && i === (back ? 0 : 1)) pegLeg(g, o, top, foot, back ? o.skin2 : o.skin, back);
     else {
       piece(g, col, U(C(...top, ...knee, 8), C(...knee, ...foot, 8)));
-      piece(g, back ? o.shoe2 : o.shoe, back ? E(foot[0], foot[1] + 3, 10, 7) : E(foot[0], foot[1] + 6, 10.5, 8));
+      if (wear.sock && i === (back ? 0 : 1)) sock(g, o, [foot[0] - 4, foot[1]], false);
+      else piece(g, back ? o.shoe2 : o.shoe, back ? E(foot[0], foot[1] + 3, 10, 7) : E(foot[0], foot[1] + 6, 10.5, 8));
     }
     if (o.boy && !on) shortLeg(g, [top[0], top[1] - 4], knee, back);
   }
@@ -2944,7 +2974,8 @@ function kidFB(g, o, R, wear, eyes, back) {
         on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin,
         C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR)
       );
-      piece(
+      if (wear.sock && i === (back ? 0 : 1)) sock(g, o, [cx + sx - 4, o.foot - 2 - l], R.big);
+      else piece(
         g,
         back ? o.shoe2 : o.shoe,
         back

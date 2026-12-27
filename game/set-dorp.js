@@ -34,6 +34,7 @@ import { buttonFrom } from './potion.js';
 import { longScarf } from './scarf.js';
 import { rugLady } from './rug.js';
 import { swing, slide, seesaw, plane } from './toys.js';
+import { sandShape, flyingShoe } from './swingjokes.js';
 import { dog, ball } from './dog.js';
 import { mower } from './mower.js';
 import { sandKids } from './sandkids.js';
@@ -1304,7 +1305,44 @@ export default {
     const SS = [PLAY[0] - 5.3, PLAY[1] + 0.4],
       SW = [PLAY[0] - 1.9, PLAY[1] - 1.8],
       SL = [PLAY[0] + 1.5, PLAY[1] - 0.9];
-    const theSwing = swing(S, SW[0], H_GRASS + 0.015, SW[1]),
+    // (the swing's two jokes, swingjokes.js: her shape in the sand after a big jump, and the shoe that flies off. The father is there later on)
+    const PLAY_TOP = H_GRASS + 0.015 + layer * 0.003 + 0.004,
+      inSand = (x, z) => {
+        const [a, b] = S.at([0, 0]);
+        return PLAYSAND.some(q => inPoly(q, x - a, z - b));
+      },
+      world = ([x, z]) => S.at([x, z]),
+      theShape = sandShape(S, { y: PLAY_TOP, sandy: inSand }),
+      theFather = { shoe: on => folk.vader.shoe(on), top: () => folk.vader.top(), get f() { return folk.vader.f; } },
+      spotAt = (x, z) => (([a, b]) => ({ x: a, z: b }))(world([PLAY[0] + x, PLAY[1] + z])),
+      theShoe = flyingShoe(S, {
+        y: PLAY_TOP,
+        at: world(SW),
+        father: theFather,
+        spots: {
+          1: [
+            { slide: { x0: world(SL)[0] + 1.05, y0: H_GRASS + 1.28, x1: world(SL)[0] + 3.3, y1: H_GRASS + 0.26, z: world(SL)[1] } },
+            spotAt(0.3, 1.9)
+          ],
+          '-1': [{ father: true }, spotAt(-3.5, 1.7)]
+        }
+      });
+    const theSwing = swing(S, SW[0], H_GRASS + 0.015, SW[1], {
+        shape: theShape,
+        shoe: theShoe,
+        // (where her shape lies in the open: to the east on this side of the slide, not behind the boy and his bucket; to the west between the
+        // swing and the seesaw or, thrown hard, over the seesaw and this side of it, not behind its plank)
+        lands: x => {
+          const [ax, az] = world(SW),
+            [lx, lz] = world(SL),
+            [sx, sz] = world(SS);
+          if (x < ax) return [[ax - 1.6, az + 0.9], [sx - 0.9, sz + 1.7]].sort((a, b) => Math.abs(a[0] - x) - Math.abs(b[0] - x));
+          if (x < lx - 0.9) return [[x, az + 0.8], [x, az]];
+          const west = lx - 0.4,
+            east = lx + 3.2;
+          return [[x <= west || x >= east ? x : x - west < east - x ? west : east, lz + 1.15]];
+        }
+      }),
       theSlide = slide(S, SL[0], H_GRASS + 0.015, SL[1]),
       theSeesaw = seesaw(S, SS[0], H_GRASS + 0.015, SS[1]); // (at the front of the sand, left of the slide's ladder: both ends on the sand)
     // the ball, and the dog who lives in the kennel east of grandma's house and fetches it (dog.js). The ball waits at the front of the sand,
@@ -2240,6 +2278,8 @@ export default {
         theHut.step(e);
         theIsle.step(e);
         theSwing.step(e);
+        theShape.step(e);
+        theShoe.step(e);
         theSeesaw.step(e);
         theBall.step(e.dt);
         theDog.step(e);
@@ -2341,6 +2381,8 @@ export default {
         nestje: theNest,
         wip: theSeesaw,
         swing: theSwing,
+        zandvorm: theShape,
+        schoen: theShoe,
         slide: theSlide,
         dog: theDog,
         zandkinderen: theKids,

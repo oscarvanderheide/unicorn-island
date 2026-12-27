@@ -1969,6 +1969,8 @@ function loadWorld(name) {
   const t0 = performance.now();
   for (const s of sets) dropSet(s);
   inHand = null;
+  girl.sock = false;
+  girl.mesh.visible = true;
   const group = WORLDS.find(w => w.includes(name)) || [name];
   sets = [name, ...group.filter(n => n !== name && SETS[n])].map(n => {
     const n0 = LATER.length,
@@ -2202,7 +2204,7 @@ function makeFigure(name, spec0) {
     // (a unicorn whose paper wings beat is drawn without her folded wing: `bare`, figures.js)
     const bare = !kid && spread && fig.spec && fig.spec.bare;
     const key = kid
-      ? `${view}|${ps}|${i}|${eyes}|${fig.masked ?? ''}|${fig.mood ?? ''}`
+      ? `${view}|${ps}|${i}|${eyes}|${fig.masked ?? ''}|${fig.mood ?? ''}${fig.sock ? '|sock' : ''}`
       : `${view}|${i}${bare ? '|bare' : ''}`;
     let t = cache.get(key);
     if (!t) {
@@ -2211,7 +2213,12 @@ function makeFigure(name, spec0) {
         w,
         h,
         kid,
-        fig.masked != null ? { ...fig.wear, duik: fig.masked } : fig.suit ? { ...fig.wear, leeuw: fig.suit } : fig.wear,
+        {
+          ...fig.wear,
+          ...(fig.masked != null ? { duik: fig.masked } : fig.suit ? { leeuw: fig.suit } : {}),
+          // (one shoe off: swingjokes.js)
+          ...(fig.sock ? { sock: true } : {})
+        },
         (bare && bare[view]) || views[view] || views.side,
         fig.mood
       ];

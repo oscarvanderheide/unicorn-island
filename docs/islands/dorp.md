@@ -51,6 +51,12 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
   toes. Sitting still brings a big one that gives them a kiss; a tap makes her kick, and off they go, and one more comes back each time.
 - The mud kitchen of old planks: four parts, each answers by itself, in any order.
 - The playground (swing, slide, seesaw, sand), the ball, the dog, the duck pond and its secret crown.
+- **What a good swing leads to** (`swingjokes.js`). A big jump off it ends flat in the sand: a wriggle, up she hops, and her own shape stays
+  behind, arms and legs out, until the sand has run back in (some 50 seconds, four shapes at most). She always comes down where the
+  whole shape can be seen, not behind the boy, the slide or the seesaw. Swinging really high her shoe flies off, somewhere else every time:
+  onto the slide and down it, into the sand, onto the father's newspaper. She hops to it on one leg, in her sock. No goal, nothing to
+  collect. Things to play with here stand on the playground itself: carrying animals to it is too much work.
+  Test: `PART=flat|far|shoe|paper node cdp.mjs tests/t-dorp-swingjokes.mjs`.
 - **The push mower** (`mower.js`), in the shed: no motor, she pushes it by its bar. High grass is cut short where it rolls, the
   cuttings fly, and after some fifteen seconds the grass has grown again. No goal: stripes, circles, a letter. A tap on her
   puts it down, a tap on it takes it again, a tap on the shed puts it away. It goes along all over the village, down onto the sand too; at a door, on a
