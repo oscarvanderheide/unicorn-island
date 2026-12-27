@@ -328,12 +328,16 @@ export function bath(S, fair) {
           // (the hedge behind it stops them)
           P[a + 2] = -3.12;
         } else {
-          // (and the soft blocks: out on the nearest side)
+          // (and the soft blocks: what comes from above lands on them and rolls off towards the pit, the rest goes round them)
           const tx = P[a] - hx + bx,
             tz = P[a + 2] - hz + bz,
             w = BLOCKS[2][1] + R,
-            d = DEPTH + R;
-          if (Math.abs(tx) < w && Math.abs(tz) < d && P[a + 1] < BLOCKS[0][2]) {
+            d = DEPTH + R,
+            top = Math.abs(tz) < d ? BLOCKS.find(b => tx > b[0] - R && tx < b[1] + 0.02) : null;
+          if (top && P[a + 1] > top[2] - 0.12) {
+            low = top[2] + R;
+            if (P[a + 1] < low + 0.02) P[a] -= 0.004;
+          } else if (Math.abs(tx) < w && Math.abs(tz) < d) {
             if (w - Math.abs(tx) < d - Math.abs(tz)) P[a] += Math.sign(tx) * (w - Math.abs(tx));
             else P[a + 2] += (Math.sign(tz) || 1) * (d - Math.abs(tz));
           }
