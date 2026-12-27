@@ -24,7 +24,7 @@ import { fox } from './fox.js';
 import { deerLeaps, digger, cheeks, rubber, FERN, BUSH, LOG } from './forest-jokes.js';
 import { findSpots, inOval, plantAt, FERNCARD, TOADSTOOL, fallenLeaf } from './flora.js';
 import { E, C, piece } from './cut.js';
-import { cardField, standCard } from './cardfield.js';
+import { cardField, partCard } from './cardfield.js';
 import { pineTree } from './flowercards.js';
 import { playSolo } from './music.js';
 import { musician, witch } from './folk.js';
@@ -964,7 +964,7 @@ export default {
     // Only the tapped trees open their eyes: two dark ovals, the same as the sleepy pines' when they wake, and no mouth
     // (Oscar, 2026-12-20: smiling trees "looks creepy/cringe. maybe just the eyes like the trees that get woken up").
     // Share the artwork and move it with the swaying card.
-    const smile = standCard(
+    const smile = partCard(
       {
         w: 120,
         h: 72,

@@ -12,7 +12,7 @@
 //   hold   the drawing she holds when she has picked one ({ w, h, size, draw(g, v) }; default: the card's own drawing)
 //   res    drawing pixels per unit (default 1)
 import { THREE, paperBump, PAPER, lazyTex, LATER } from './kit.js';
-import { cutout, piece, E, P } from './cut.js';
+import { cutout, piece, E, P, footOf } from './cut.js';
 import { wholeOf } from './ownflower.js';
 
 /** the island's plants as one piece. `kinds`: name -> kind; `bunch`: the island's bouquet (props.js), for picking (or a
@@ -173,11 +173,13 @@ export function cardField(S, kinds, bunch = null, o = {}) {
       for (const kind of new Set(cards.map(c => c.kind))) {
         const K = kinds[kind];
         for (let v = 0; v < (K.n || 1); v++)
+          // (its foot: cut.js. The card is longer below when the drawing runs off it)
           cells.set(kind + '|' + v, {
+            foot: footOf(K, v, K.border ?? 5),
             // (its size now, its drawing when the sheet is first shown: kit.js lazyTex; a canvas cuts a size to whole pixels)
             w: Math.floor(K.w * (K.res || 1)),
-            h: Math.floor(K.h * (K.res || 1)),
-            make: () => cutout(K.w, K.h, g => K.draw(g, v), PAPER, K.res || 1, K.border ?? 5)
+            h: Math.floor((K.h + footOf(K, v, K.border ?? 5).pad) * (K.res || 1)),
+            make: () => cutout(K.w, K.h + footOf(K, v, K.border ?? 5).pad, g => K.draw(g, v), PAPER, K.res || 1, K.border ?? 5)
           });
       } // (every drawing of a kind, also those no card shows yet: a dandelion's bare stalk)
       sheetCells = cells;
@@ -241,6 +243,7 @@ export function cardField(S, kinds, bunch = null, o = {}) {
           q = cells.get(c.kind + '|' + c.v);
         c.H = K.size * c.s;
         c.hw = (c.H * K.w) / K.h / 2;
+        c.foot = q.foot;
         const [a, b] = c.flip ? [q.u1, q.u0] : [q.u0, q.u1];
         uv.set([a, q.v0, b, q.v0, b, q.v1, a, q.v1], i * 8);
         idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
@@ -261,6 +264,7 @@ export function cardField(S, kinds, bunch = null, o = {}) {
       mesh.userData.live = true;
       // (plants: she wades through them, footing.js)
       mesh.userData.walkIn = true;
+      mesh.userData.field = me;
       mesh.frustumCulled = false;
       S.root.add(mesh);
       GROWN.push(me);
@@ -356,6 +360,12 @@ export function cardField(S, kinds, bunch = null, o = {}) {
       }
       return me;
     },
+    /** each card up onto what is drawn under it (paper.js ontoGround): up(x, y, z) says how far. A kind with `inGround` stays */
+    rise(up) {
+      for (const c of cards) if (!kinds[c.kind].inGround) c.y += up(c.x, c.y, c.z);
+      moved = true;
+      lay();
+    },
     /** a card shown or put away (picked) */
     show(c, on) {
       c.gone = !on;
@@ -369,6 +379,8 @@ export function cardField(S, kinds, bunch = null, o = {}) {
         U = mesh.geometry.attributes.uv,
         q = sheetCells.get(c.kind + '|' + v);
       if (!q) return;
+      c.foot = q.foot;
+      moved = true;
       const [a, b] = c.flip ? [q.u1, q.u0] : [q.u0, q.u1];
       U.array.set([a, q.v0, b, q.v0, b, q.v1, a, q.v1], i * 8);
       U.needsUpdate = true;
@@ -535,7 +547,9 @@ export function cardField(S, kinds, bunch = null, o = {}) {
         a = Math.atan2(cx - (c.x + origin[0]), cz - (c.z + origin[1])) * 0.85,
         rx = Math.cos(a) * c.hw,
         rz = -Math.sin(a) * c.hw,
-        y = c.gone ? -60 : c.y,
+        // (its lowest paper on the ground: from where the card starts below, and how much longer it is for that)
+        u = c.H / kinds[c.kind].h,
+        y = c.gone ? -60 : c.y - (c.foot.pad + c.foot.low) * u,
         k = i * 12;
       P[k] = c.x - rx;
       P[k + 1] = y;
@@ -554,7 +568,7 @@ export function cardField(S, kinds, bunch = null, o = {}) {
         lx = (ax / al) * c.low * c.H * 0.75;
         lz = (az / al) * c.low * c.H * 0.75;
       }
-      const top = y + c.H - (c.bx * c.bx + c.bz * c.bz) / (2 * c.H) - c.low * c.H * 0.72;
+      const top = y + c.H + c.foot.pad * u - (c.bx * c.bx + c.bz * c.bz) / (2 * c.H) - c.low * c.H * 0.72;
       P[k + 6] = c.x + rx + c.bx + lx;
       P[k + 7] = top;
       P[k + 8] = c.z + rz + c.bz + lz;
@@ -612,16 +626,23 @@ export function cardField(S, kinds, bunch = null, o = {}) {
   return me;
 }
 
-/** one cut-paper card standing on its foot, `height` tall: drawing D ({ w, h, draw(g) }). Only the paper takes a tap. The
- *  caller turns it to the camera (`turn(S)` does that, once a frame) */
-export function standCard(D, height, res = 1.6) {
-  // (drawn when first shown: kit.js lazyTex)
-  const map = lazyTex(() => cutout(D.w, D.h, D.draw, PAPER, res)),
-    W = (height * D.w) / D.h;
+/** one cut-paper card standing on the ground, `height` tall: drawing D ({ w, h, draw(g) }). Its lowest paper is at 0, wherever that
+ *  is in the drawing (footOf in cut.js), so put it at the ground's own height and add nothing. `userData.foot`: how far the drawing went up
+ *  for that. Only the paper takes a tap. The caller turns it to the camera (`turn(S)` does that, once a frame) */
+export const standCard = (D, height, res = 1.6) => makeCard(D, height, res, true);
+/** the same for a piece of something else (a lid, a hat, what hangs or is held): the bottom of its drawing is at 0, as it was drawn */
+export const partCard = (D, height, res = 1.6) => makeCard(D, height, res, false);
+function makeCard(D, height0, res, stands) {
+  const { low, pad } = stands ? footOf(D) : { low: 0, pad: 0 },
+    unit = height0 / D.h,
+    height = height0 + pad * unit,
+    // (drawn when first shown: kit.js lazyTex)
+    map = lazyTex(() => cutout(D.w, D.h + pad, D.draw, PAPER, res)),
+    W = D.w * unit;
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
   const geo = new THREE.PlaneGeometry(W, height);
-  geo.translate(0, height / 2, 0);
+  geo.translate(0, height / 2 - (pad + low) * unit, 0);
   const m = new THREE.Mesh(
     geo,
     new THREE.MeshStandardMaterial({
@@ -636,6 +657,12 @@ export function standCard(D, height, res = 1.6) {
   m.castShadow = true;
   m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 });
   m.userData.live = true;
+  if (stands) {
+    m.userData.stands = true;
+    m.userData.foot = -low * unit;
+    // (the bottom of its card)
+    m.userData.base = -(pad + low) * unit;
+  }
   let alpha = null;
   const cast = THREE.Mesh.prototype.raycast;
   m.raycast = function (rc, out) {

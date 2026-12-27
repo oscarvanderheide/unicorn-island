@@ -157,6 +157,38 @@ export function eye(g, x, y, r = 4.6) {
 export const WALK = 12;
 export const swing = f => (f ? Math.sin(((f - 1) / WALK) * TAU) : 0);
 
+/** Where drawing `v` of D ({ w, h, draw(g, v) }) has its foot, in the drawing's units:
+ *    low   how far its lowest paper, its white rim along, is above the bottom of the card; under 0: it runs off the card
+ *    pad   how much longer the card has to be below for the whole rim to be on it
+ *  Every card maker asks this (treeCard and makeFigure in paper.js, cardField and standCard in cardfield.js), so whatever they
+ *  make stands on its own lowest paper, and nobody types a height for it. Only the outline of the lower part is drawn, small */
+const FEET = new WeakMap();
+let probe = null;
+export function footOf(D, v = 0, border = 5) {
+  let by = FEET.get(D.draw);
+  if (!by) FEET.set(D.draw, (by = new Map()));
+  const key = v + '|' + border + '|' + D.w + '|' + D.h;
+  if (by.has(key)) return by.get(key);
+  probe = probe || document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const under = Math.ceil(D.h * 0.3),
+    look = part => {
+      const top = Math.floor(D.h * (1 - part)),
+        w = (probe.canvas.width = Math.ceil(D.w)),
+        h = (probe.canvas.height = D.h - top + under);
+      probe.translate(0, -top);
+      probe.colour = false;
+      D.draw(probe, v);
+      const d = new Uint32Array(probe.getImageData(0, 0, w, h).data.buffer);
+      for (let i = d.length - 1; i >= 0; i--) if (d[i] >>> 24 > 128) return D.h - top - 1 - Math.floor(i / w);
+      return null;
+    },
+    low = (look(0.25) ?? look(1) ?? border) - border,
+    // (a pixel to spare: the rim's edge is soft)
+    foot = { low, pad: Math.max(0, Math.ceil(2 - low)) };
+  by.set(key, foot);
+  return foot;
+}
+
 /** draws a figure twice: its outline grown into a white backing card, then the pieces in colour, then paper grain */
 export function cutout(w, h, draw, grain, S2 = 2, border = 5) {
   const W = w * S2,

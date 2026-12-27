@@ -4,7 +4,7 @@
 //              down onto its top out of the sky (voyage.js: the island rising under her boat)
 //   mushroom   big and springy. Walking onto one bounces her; the bigger the mushroom, the higher. A tap: it wobbles
 import { THREE, rng, paper, slab, card, whiteEdge } from './kit.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { E, C, piece, ink } from './cut.js';
 
 /** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
@@ -313,7 +313,7 @@ export function rainbowTree(S, x, y, z) {
   // cut from paper (Oscar, 2026-12-01: the trees paper style): a cream trunk under a crown of six pale lumps in the
   // rainbow's colours, the fruit hanging under its edge on little stalks. It turns to the camera as a figure does
   const PASTEL = ['#f8d3d8', '#fbe0c4', '#fbf0bc', '#d5efd2', '#cfe6f4', '#e2d8f4'];
-  const crown = standCard(
+  const crown = partCard(
     {
       w: 300,
       h: 330,

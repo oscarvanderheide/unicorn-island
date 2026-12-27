@@ -8,7 +8,7 @@
 // The fall and the machine stand in for the sweet works' and the paper works' own (step 5): the way is one list, PATH.
 import { THREE, paper, makePaper, card, circlePts, whiteEdge } from './kit.js';
 import { E, U, P, S as SM, piece, ink } from './cut.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   mix = (a, b, k) => a + (b - a) * k,
@@ -282,7 +282,7 @@ export function partyTrain(S, cake, party) {
   // (one drawing, loops, tails and knot together; its middle is where it is put)
   const bow = (s, c) => {
     const g = new THREE.Group(),
-      m = standCard({ w: 160, h: 130, draw: d => drawBow(d, 80, 50, c) }, 1.05 * s, 2);
+      m = partCard({ w: 160, h: 130, draw: d => drawBow(d, 80, 50, c) }, 1.05 * s, 2);
     m.position.y = -0.6 * s;
     g.add(m);
     return g;
@@ -312,7 +312,7 @@ export function partyTrain(S, cake, party) {
       add(new THREE.Mesh(new THREE.BoxGeometry(0.06, H, 1.56), paper('#d98a45')), x, H / 2, 0, box);
     add(new THREE.Mesh(new THREE.BoxGeometry(2 * W + 0.24, 0.32, 1.58), paper('#c93a6a')), 0, H + 0.1, 0, box);
     // (its face is one drawing: the box, the ribbon round it, the lid and the bow tied on top hang together)
-    const face = standCard(
+    const face = partCard(
       {
         w: 280,
         h: 400,

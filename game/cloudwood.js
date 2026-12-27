@@ -9,7 +9,7 @@
 //                party table (gear.lambDown). Long without getting there: the lamb lets a balloon drift down to her
 import { THREE, paper, rng } from './kit.js';
 import { E, U, P, S as SM, C, piece, ink, line } from './cut.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { CLOUD } from './sweetcards.js';
 import { ANIMALS2 } from './animals2.js';
 import { come as sisterCome, run as sisterRun, home as sisterHome, mine as sisterMine } from './sister.js';
@@ -140,7 +140,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
       high = 4.9,
       u = high / spec.h,
       y = S.heightAt(...S.at([x, z])) ?? 0,
-      m = standCard(spec, high, 1.6);
+      m = partCard(spec, high, 1.6);
     m.position.set(x, y, z);
     m.userData.walkIn = true;
     root.add(m);
@@ -164,7 +164,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
     );
   }
   const sky = clouds.map(([x, y, z, s], i) => {
-    const m = standCard({ ...CLOUD, draw: g => CLOUD.draw(g, i % 2) }, s, 2);
+    const m = partCard({ ...CLOUD, draw: g => CLOUD.draw(g, i % 2) }, s, 2);
     m.userData.walkIn = m.userData.live = true;
     m.position.set(x, y, z);
     root.add(m);
@@ -178,7 +178,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
     [0.2, 4.6, -0.35],
     [6.0, 4.1, -0.1]
   ].map(([dx, high, dz], i) => {
-    const m = standCard({ ...CLOUD, draw: g => CLOUD.draw(g, i % 2) }, high, 2);
+    const m = partCard({ ...CLOUD, draw: g => CLOUD.draw(g, i % 2) }, high, 2);
     m.userData.walkIn = m.userData.live = true;
     m.castShadow = false;
     m.receiveShadow = false;
@@ -200,7 +200,7 @@ export function cloudWood(S, { mid, rx, rz, trees, clouds, lambAt, table }) {
     threadMat = new THREE.LineBasicMaterial({ color: '#8a7568' });
   const all = Array.from({ length: 28 }, (_, i) => {
     const shape = ['rond', 'rond', 'hart', 'rond', 'ster', 'rond', 'beer'][i % 7],
-      m = standCard(balloonCard(shape, COLS[(i * 5) % 6]), SIZE, 2),
+      m = partCard(balloonCard(shape, COLS[(i * 5) % 6]), SIZE, 2),
       hit = new THREE.Mesh(hitGeo, hitMat),
       thread = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([0, 0, 0].map(() => new THREE.Vector3())),

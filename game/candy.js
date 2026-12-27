@@ -8,7 +8,7 @@ import { come, run, home } from './sister.js';
 import { CARDS3, KNOOP } from './cards3.js';
 import { vendor } from './beach2.js';
 import { paper } from './kit.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { POMPOM_TOP } from './sweetcards.js';
 
 /** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
@@ -420,7 +420,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   collar.position.y = TOP - 0.02;
   collar.castShadow = true;
   pole.add(collar);
-  const ball = standCard(POMPOM_TOP, 0.4);
+  const ball = partCard(POMPOM_TOP, 0.4);
   ball.position.y = TOP - 0.05;
   pole.add(ball);
   S.solid({ x: cx, z: cz, r: 0.3 });
@@ -462,7 +462,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   };
   // the first child runs the wrong way round, the second the right way: the ribbons wind round the pole and end in one enormous bow.
   // Both look at it, everybody turns back, and it comes undone
-  const bow = standCard(KNOOP, 1.25);
+  const bow = partCard(KNOOP, 1.25);
   bow.position.set(cx, y + 0.5, cz + 0.12);
   bow.visible = false;
   root.add(bow);

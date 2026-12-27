@@ -20,7 +20,7 @@ import { THREE, rng, paper, card, circlePts, slab, inPoly, whiteEdge } from './k
 import { bubbleOver } from './bubble.js';
 import { E, piece, ink } from './cut.js';
 import { CARDS5, bulbs } from './cards5.js';
-import { standCard } from './cardfield.js';
+import { standCard, partCard } from './cardfield.js';
 import {
   firTree,
   TREE,
@@ -416,7 +416,7 @@ export function workshop(S, x, y, z) {
   box(0.46, 1.1, 0.46, '#b65e4f', 1.05, H + 0.9, -0.45);
   box(0.56, 0.14, 0.56, SNOW, 1.05, H + 1.5, -0.45);
   // (puffs of card that turn to the camera, all four one drawing)
-  const puffCard = standCard(PUFF_CARD, 0.36);
+  const puffCard = partCard(PUFF_CARD, 0.36);
   const smoke = [0, 1, 2, 3].map(i => {
     const m = puffCard.clone();
     m.castShadow = false;
@@ -506,7 +506,9 @@ export function christmasTree(S, x, y, z) {
   const H = TREE.h / 100,
     foot = (TREE.h - TREE.y(0)) / 100,
     pic = standCard(TREE, H);
-  pic.position.y = -foot;
+  // (drawn from the ground line of its own drawing; the whole tree goes up until its lowest paper stands on the snow)
+  pic.position.y = -foot - pic.userData.foot;
+  face.position.y = foot + pic.userData.foot;
   face.add(pic);
   // the lights: three kinds that take turns, little six-sided dots of glowing card along the garland (one piece per kind)
   const LIGHTS = ['#ffd37a', '#ff9b8a', '#a8e0ff'].map(
@@ -697,7 +699,7 @@ export function snowman(S, x, y, z) {
     p.visible = false;
     p.position.set(0, cy, dz);
     dz += 0.012;
-    const m = standCard(D, FH);
+    const m = partCard(D, FH);
     m.position.y = -FOOT - cy;
     p.add(m);
     face.add(p);
@@ -718,7 +720,7 @@ export function snowman(S, x, y, z) {
   hat.visible = false;
   face.add(hat);
   {
-    const m = standCard(MAN_HAT, MAN_HAT.h / 100);
+    const m = partCard(MAN_HAT, MAN_HAT.h / 100);
     m.position.y = -MAN_HAT.foot / 100;
     hat.add(m);
   }
@@ -938,7 +940,7 @@ export function snowballs(S, x, y, z, targets, extent) {
   const pile = new THREE.Group();
   pile.position.set(0.05, 0.16, 0.32);
   pile.userData.live = true;
-  pile.add(standCard(BALLS, BALLS.size));
+  pile.add(partCard(BALLS, BALLS.size));
   heap.add(pile);
   S.solid({ x, z, r: 0.7 });
   // two snowballs: one in her hands while the other flies

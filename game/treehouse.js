@@ -13,7 +13,7 @@
 //                  soft mat in the village. The bar slides back up by itself. (Up on the deck a tap was a push, and a push
 //                  sent her down the ladder: she never got to the bar. Oscar: "i cannot seem to reach the zipline")
 import { THREE, paper, card, facet } from './kit.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { E, U, piece } from './cut.js';
 import { ACORN } from './forest-jokes.js';
 
@@ -101,7 +101,7 @@ function squirrelHollow(add, gy) {
     [0.05, -0.155, -0.25],
     [0.0, -0.075, 0.08]
   ].map(([px, py, turn], i) => {
-    const m = standCard(ACORN, 0.16);
+    const m = partCard(ACORN, 0.16);
     m.position.set(px, py, 0.034 - (i === 2 ? 0.006 : 0));
     m.rotation.z = turn;
     m.castShadow = false;
@@ -181,7 +181,7 @@ export function treehouse(S, x, z) {
   const crown = new THREE.Group();
   crown.userData.live = true;
   add(crown, 0, DECK + 0.55, -1.45);
-  crown.add(standCard(OAK_CROWN, 3.3));
+  crown.add(partCard(OAK_CROWN, 3.3));
   // the deck: planks on two beams, a railing round three sides (open where the ladder comes up)
   for (let i = 0; i < 7; i++)
     add(

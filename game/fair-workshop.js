@@ -20,7 +20,7 @@
 // How things stand follows from fair.at() (the plan, "The seam"): `sync` puts everything right after a reload or a jump.
 import { THREE, slab, card, ribbon, paper, whiteEdge } from './kit.js';
 import { E, C, S as SM, U, P, piece, ink } from './cut.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { STORY } from './story.js';
 import { SPOTS, LINES, PAPERS } from './fair.js';
 import { drawPrints, printPath, stampPts, SPARKS, SAMPLE } from './paperworks.js';
@@ -441,8 +441,8 @@ export function workshop(S, fair) {
 
   /* ---------------- the potion ---------------- */
   const bottle = new THREE.Group(),
-    shut = standCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 0) }, 1.7, 2.4),
-    open = standCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 2) }, 1.7, 2.4);
+    shut = partCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 0) }, 1.7, 2.4),
+    open = partCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 2) }, 1.7, 2.4);
   shut.position.y = open.position.y = -0.85;
   bottle.userData.live = bottle.userData.tapWhenVisible = bottle.userData.walkIn = true;
   bottle.visible = false;

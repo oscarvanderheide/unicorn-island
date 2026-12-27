@@ -8,7 +8,7 @@
 //   hippo      dances: once round; round till she is giddy; and a great leap, and when she lands everybody hops
 //   on stilts  sways far left and right; sinks down till she is no taller than the girls, and waves; and up again
 import { THREE } from './kit.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { FOLK, BITS, GULP } from './fair-folk.js';
 
 /** who stands where: [name, drawing, [x, z], what it does when it is glad (two drawings), looks to] */
@@ -60,7 +60,7 @@ export function guestActs(S, fair, guests) {
   const { girl, sfx, root } = S;
   const card = (spec, n) =>
     Array.from({ length: n }, () => {
-      const m = standCard(spec, spec.size);
+      const m = partCard(spec, spec.size);
       m.visible = false;
       m.userData.walkIn = true;
       root.add(m);

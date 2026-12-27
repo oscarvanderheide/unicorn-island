@@ -7,7 +7,7 @@ export default async function (t) {
   const only = process.env.SETS ? process.env.SETS.split(',') : null,
     fs = await import('node:fs');
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&marks&set=dorp${process.env.FEET ? '&feet' : ''}`);
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&marks&set=dorp`);
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(2500);
   await t.ev('__p.open()');
@@ -25,7 +25,7 @@ export default async function (t) {
     console.log(`== ${n}: ${r.list.length} stand; in the ground over 0.03: ${c(q => q.deep > 0.03)}, over 0.06: ${c(q => q.deep > 0.06)}; above it over 0.04: ${c(q => q.air > 0.04)}; ${r.ms} ms`);
   }
   fs.mkdirSync('tests/tmp', { recursive: true });
-  fs.writeFileSync(`tests/tmp/${process.env.FEET ? 'trial' : 'feet'}-${(only || names)[0]}.json`, JSON.stringify(all));
+  fs.writeFileSync(`tests/tmp/${process.env.OUT || 'feet'}-${(only || names)[0]}.json`, JSON.stringify(all));
 }
 function measure(name) {
   const t0 = performance.now(),
@@ -125,7 +125,7 @@ function measure(name) {
       if (p < blank + 0.25) rise = Math.max(rise, g - mid.g);
     });
     if (!n) return;
-    const cut = prof.filter(p => p !== null && p < 0.004).length / prof.length;
+    const cut = prof.filter(p => p === 0).length / prof.length;
     list.push({ set: name, who, kind, at, x: r3(mx), z: r3(mz), H: r3(H), deep: r3(deep), wide: r3(wide / n), air: r3(air), typed: r3(mid.g - my), blank: r3(blank * H), rise: r3(rise), floor: mid.h === null ? null : r3(mid.g - mid.h), cut: r3(cut) });
   };
   const from = o => {

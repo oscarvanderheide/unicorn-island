@@ -1,6 +1,6 @@
 // The singing toadstools, the woodpecker and the hedgehog’s leaves.
 import { THREE } from './kit.js';
-import { standCard } from './cardfield.js';
+import { standCard, partCard } from './cardfield.js';
 import { E, S as curve, P, C, U, piece, ink, line, eye } from './cut.js';
 
 const red = '#d95851',
@@ -144,7 +144,7 @@ export function woodland(
     const a = (i * Math.PI) / 3,
       x = rx + 1.52 * Math.sin(a),
       z = rz - 1.35 * Math.cos(a);
-    const y = ground(x, z) + 0.02,
+    const y = ground(x, z),
       m = add(cap(col), 0.69, x, y, z);
     const c = { m, col, age: 10 };
     caps.push(c);
@@ -162,7 +162,7 @@ export function woodland(
   }
   steps.push(dt => chorus.step(dt));
   // Grip the cabin tree. Pivot around the claws so only the beak rocks into the bark.
-  const m = standCard(bird, 0.74);
+  const m = partCard(bird, 0.74);
   m.geometry.translate(-0.1, -0.25, 0);
   m.position.set(-0.09, 0.87, 0.075);
   perchTree.sway.add(m);

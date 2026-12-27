@@ -19,7 +19,7 @@
 //                 (a drum high up on the third step, a harp down low); he only mumbles along with that
 // Everything here is in the set's own measure; `o` (from the set) says where things stand and what the king does.
 import { THREE, paper } from './kit.js';
-import { standCard } from './cardfield.js';
+import { standCard, partCard } from './cardfield.js';
 import { E, S as Smooth, P, C, U, piece, ink, line } from './cut.js';
 import { PEOPLE2 } from './people2.js';
 
@@ -260,7 +260,7 @@ export function orkest(S, o) {
     const rest = [o.rests[i], o.edge[0], o.edge[1]];
     g.position.set(...rest);
     // (the one that goes along in somebody's arms, on their card)
-    const held = standCard(I.D, I.size);
+    const held = partCard(I.D, I.size);
     held.castShadow = false;
     held.visible = false;
     holderOf[n] = held;
@@ -717,7 +717,7 @@ export function orkest(S, o) {
   const sheet = new THREE.Group();
   sheet.userData.live = true;
   sheet.position.set(o.sheet[0], 0, o.sheet[1]);
-  sheet.add(standCard({ w: 120, h: 184, draw: drawSheet }, 0.98));
+  sheet.add(partCard({ w: 120, h: 184, draw: drawSheet }, 0.98));
   root.add(sheet);
   let sheetKick = 0;
   S.tap(sheet, request, 'muziekblad');
@@ -739,7 +739,7 @@ export function orkest(S, o) {
     pod.add(m);
   }
   const POD_H = 0.18,
-    baton = standCard({ w: 84, h: 26, draw: drawBaton }, 0.17);
+    baton = partCard({ w: 84, h: 26, draw: drawBaton }, 0.17);
   baton.position.set(0, POD_H + 0.01, 0.16);
   pod.add(baton);
   let song = -1;

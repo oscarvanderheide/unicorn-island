@@ -34,7 +34,7 @@
 //                the fallping asleep is looking wierd ... we could even play with camera")
 //   out          walking down off the front of the hall, over the mat
 import { THREE, paper, slab, card, blob, circlePts, PAPER } from './kit.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { E, P as P2, piece, ink } from './cut.js';
 
 /** one piece of card of one paper all round (its cut edge too), too small to cast a shadow: one draw, not three */
@@ -952,7 +952,7 @@ export default {
       g.userData.live = true;
       root.add(g);
       g.add(
-        standCard(
+        partCard(
           {
             w: 108,
             h: 240,
@@ -1071,7 +1071,7 @@ export default {
     });
     // (the third time he is handed something else: a boot, a pear, a sock. He juggles whatever there is)
     const ODD = [PROPS.laars, THINGS.peer, THINGS.sok, PROPS.broodje, THINGS.appel, CARDS3.ijsje].map((D, i) => {
-      const m = standCard(D, [0.36, 0.3, 0.36, 0.26, 0.28, 0.4][i]);
+      const m = partCard(D, [0.36, 0.3, 0.36, 0.26, 0.28, 0.4][i]);
       m.visible = false;
       root.add(m);
       return m;
@@ -1592,7 +1592,7 @@ export default {
     // the cake: cut from paper (Oscar, 2026-12-01: "make everything but the world itself paper style"), three tiers with
     // icing and a cherry on a card standing on the table
     {
-      const cake = standCard(
+      const cake = partCard(
         {
           w: 118,
           h: 100,
