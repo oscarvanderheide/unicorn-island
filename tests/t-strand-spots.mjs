@@ -18,7 +18,7 @@ export default async function (t) {
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
   await load('The beach: the star seen, Captain Ko waves');
   ok('no buckets while the treasure is there', !(await vis()));
-  await stand('ring', -6.6, -0.9);
+  await stand('ring', -5.3, -3.6);
   await stand('camp', -7.2, 2.6);
   await load('The gull: on the beach');
   ok('the buckets are there when the feather is wanted', await vis());

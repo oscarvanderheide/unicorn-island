@@ -788,7 +788,7 @@ export default {
 
     /* ---------------- things ---------------- */
     // the gull's bucket game, on the open sand north of the boardwalk, between the green mound and the bar: three upturned buckets,
-    // its fish under one (gullgame.js). Here the treasure lay, long dug up by the time the gull comes
+    // its fish under one (gullgame.js). The treasure's palms stand behind it
     const bucketGame = gullGame(S, -5.4, -2.75);
 
     const light = lighthouse(S, 13.8, H_ROCK, -4.6),
@@ -801,11 +801,12 @@ export default {
     const palmSites = [
       [-11.65, -5.28, 1],
       [-12.65, -5.05, 2],
-      [-7.05, -4.8, 3],
+      // (the treasure lies between this one and the last: room for the hole, its heap and the chest, digging)
+      [-6.9, -5.65, 3],
       [7.1, -7.3, 4],
       [9.6, -7.15, 5],
       [8.3, -7.55, 6],
-      [-4.1, -5.7, 7]
+      [-3.8, -5.8, 7]
     ];
     const palms = palmSites.map(([x, z, n]) => palm(S, x, groundAt(x, z), z, 560 + n, 2.3 + (n % 3) * 0.3));
     parasol(S, -12.15, H_SAND, 1.9); // (the family's corner at the green dune's west tip, beside it, not in front of anybody looking north. Oscar's rule: nothing between the camera and her)
@@ -919,8 +920,8 @@ export default {
       // (the channel keeps its shape: she digs at its dam only, sandchannel.js)
       !inChannel(x, z, 0.45) &&
       !pool.has(x, z);
-    // (on the open sand north of the boardwalk, between the green mound and the bar: room for hole, heap and chest)
-    const treasureSpot = [-5.6, -2.55];
+    // (between the two palms west of the bar: they are the guide, nothing else marks it. Far enough from the mound for the heap)
+    const treasureSpot = [-5.12, -5.1];
     // the sand she digs in: a hole, a heap, and she walks down into the one and over the other
     // (the slope beside it belongs to it where the children's channel runs down to the lagoon)
     // (whole tiles of it: sandfield.js)
@@ -1502,7 +1503,7 @@ export default {
         paalnoord: [0, DECK + 0.7, GAP[0] - 0.12],
         zandkasteel: [-3.6, 0.08, 3.75],
         vuurtoren: [13.8, 1.6, -4.6],
-        palm: [-7.05, 1.6, -4.8],
+        palm: [-6.9, 1.6, -5.65],
         bank: [-12.95, 0.1, 2.23]
       },
       places: {

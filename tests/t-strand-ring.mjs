@@ -1,4 +1,4 @@
-// The treasure's ring of shells from the ordinary shot before she digs, and the turtle's place (the digging itself: t-paper-dig).
+// The treasure's spot between the palms from the ordinary shot before she digs, and the turtle's place (the digging itself: t-paper-dig).
 //   node cdp.mjs tests/t-strand-ring.mjs     AT=dx,dz;dx,dz: where she stands, from the spot
 export default async function (t) {
   const until = async (e, s = 20) => { for (let i = 0; i < s * 10; i++) { if (await t.ev(e) === true) return true; await t.sleep(100); } throw new Error('waited for ' + e); };
