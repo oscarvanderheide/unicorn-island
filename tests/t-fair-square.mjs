@@ -67,8 +67,51 @@ export default async function (t) {
     await tap(-3, 0, 13.4);
     await t.sleep(3500);
     await tap(-1.6, 0.55, 10.4);
-    await film('vraagt', [1.6, 3.5, 5.4, 9, 13, 17, 21]);
+    await until(async () => (await fee()).film === 'vraagt', 6);
+    // (by its parts: no!, the two screens, who me, the roll, the pull, the empty tube; and seconds in the film)
+    const at = async (n, more, name) => {
+      await until(async () => (await fee()).part >= n || !(await fee()).film, 30);
+      await t.sleep((more * 1000) / (+process.env.SPEED || 3));
+      await shot('vraagt-' + name);
+    };
+    await until(async () => (await fee()).t >= 3.5, 10);
+    await shot('vraagt-0-lift');
+    await at(1, 0.9, '1-behind');
+    await at(1, 1.9, '1b-out');
+    await at(2, 0.1, '2-stands');
+    await at(3, 0.1, '3-both');
+    await at(3, 3, '3b-who');
+    await at(4, 0.6, '4-roll');
+    await at(4, 2.4, '4b-present');
+    await at(5, 0.6, '5-here');
+    // (the finger pulls the paper, to the right)
+    const finger = (type, x) => t.send('Input.dispatchMouseEvent', { type, x, y: 200, button: 'left', buttons: 1, clickCount: 1, pointerType: 'mouse' });
+    await finger('mousePressed', 380);
+    for (const x of [390, 405, 425]) await finger('mouseMoved', x);
+    await t.sleep(200);
+    await shot('5b-half');
+    await finger('mouseReleased', 425);
+    await t.sleep(300);
+    console.log((await fee()).part === 5 ? 'ok   ' : 'FAIL ', 'let go halfway it stays so', JSON.stringify(await fee()));
+    await t.click(400, 200);
+    await at(6, 0.4, '6-plop');
+    await at(6, 1.9, '6b-shake');
+    await at(6, 1.9, '6c-peer');
+    await at(6, 4, '6d-full');
+    await until(async () => !(await fee()).film, 20);
     await shot('2-asked');
+    await t.sleep(700);
+    await shot('2b-peers');
+    const [fx, fz] = (await fee()).at;
+    await tap(fx - o[0], 0.5, fz - o[1]);
+    await t.sleep(250);
+    await shot('2c-nose');
+    await until(async () => (await fee()).nose >= 1.6, 6);
+    await shot('2d-tug');
+    await until(async () => (await fee()).nose >= 3.1, 6);
+    await shot('2e-off');
+    await until(async () => (await fee()).nose >= 5, 6);
+    await shot('2f-thinks');
     console.log('step', await step(), JSON.stringify(await js(`__p.toy('plein')`)));
   }
   if (!only || only === 'give') {
