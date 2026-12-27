@@ -52,6 +52,7 @@ Kept round on purpose: the ground and water, light (beams, glows, halos, firefli
 | The sandcastle, its bucket and spade | folded | she builds it; it is a place, not a thing she carries |
 | The balls in the fair's ball pit | flat rounds of one plain colour that face the camera | smooth balls looked like plastic; they still move as real balls |
 | The kite's string | two thin strips of card | a drawn line was a hair wide and drowned in the soft focus |
+| The old beech in the forest | two cards, the wood and the crown before it | she only counts in front of it; her sister in its crown is a card between leaves and grass, and nobody climbs it where it shows |
 | The brambles and their roses | folded, spiky cut card | a hedge is in her way: it is part of the world |
 | Coconuts, shells, pebbles | folded | they lie there; if she may pick one up one day, that one becomes a card |
 | The lighthouse's beams, wool flying off a sheep, dandelion seeds | loose flat paper and light | air |

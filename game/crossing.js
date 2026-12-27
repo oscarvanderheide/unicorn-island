@@ -16,7 +16,7 @@
 //                        running in the same kind of place. Walk off and she runs home
 // The signpost is one card cut like the rest (STYLE.md): four boards with pictures, no words, pointing the way the paths go:
 // the egg's cave (up and right), the witch (left), the treehouse (right), the village (down and right, the bridge).
-import { THREE, paper, rng, facet } from './kit.js';
+import { THREE, rng } from './kit.js';
 import { prints } from './walkfx.js';
 import { standCard } from './cardfield.js';
 import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
@@ -350,7 +350,7 @@ const lumps = (g, col, list, lift = 1, flat = 0.8) =>
   piece(g, col, U(...list.map(([x, y, r]) => E(x, y, r, r * flat))), lift);
 /** the beech's crown cut from paper (Oscar, 2026-12-01: "make everything but the world itself paper style"): wide and low,
  *  four greens, the lightest on top where the sun is. 440 x 210, the lumps' lowest edge near the bottom: the trunk and the
- *  branches (folded, behind it) go up into it */
+ *  branches (BEECH_WOOD, behind it) go up into it */
 const BEECH_CROWN = {
   w: 440,
   h: 210,
@@ -397,62 +397,93 @@ const BEECH_CROWN = {
       ink(g, 'rgba(255,255,235,.16)', E(x, y, rx, rx * 0.3, -0.2));
   }
 };
+/** its wood, one card behind the crown: a stout silver trunk, two steep branches up into the leaves (clear of where her sister's
+ *  feet dangle, right of them) and round feet for roots, never points: pointed ones looked scary. 100 to a step, the ground at 270 */
+const BEECH_WOOD = {
+  w: 200,
+  h: 280,
+  draw(g) {
+    // two roots at the back, a tone darker
+    piece(g, '#a29d90', U(E(54, 258, 25, 14, -0.3), E(147, 258, 25, 14, 0.3)), 0.6);
+    piece(
+      g,
+      '#b8b3a6',
+      U(
+        SM([
+          [74, 20],
+          [126, 20],
+          [128, 110],
+          [132, 190],
+          [142, 236],
+          [168, 262],
+          [142, 274],
+          [118, 264],
+          [100, 274],
+          [80, 264],
+          [58, 274],
+          [32, 262],
+          [58, 236],
+          [68, 190],
+          [72, 110]
+        ]),
+        C(88, 128, 52, 44, 13, 8),
+        C(112, 118, 144, 40, 13, 8)
+      )
+    );
+    // the lit side, and the short level marks a beech has in its bark
+    ink(
+      g,
+      'rgba(255,252,240,.3)',
+      SM([
+        [78, 100],
+        [92, 100],
+        [88, 190],
+        [78, 240],
+        [52, 262],
+        [66, 234],
+        [75, 190]
+      ])
+    );
+    for (const [x, y, w] of [
+      [104, 104, 15],
+      [88, 142, 12],
+      [112, 158, 13],
+      [94, 206, 15],
+      [116, 226, 12]
+    ])
+      line(g, 'rgba(96,88,78,.38)', 2.6, [
+        [x, y],
+        [x + w * 0.5, y + 2],
+        [x + w, y]
+      ]);
+    // the round eye where a branch once was
+    piece(g, '#a29d90', E(108, 184, 10, 8), 0.4);
+    ink(g, '#80796d', E(108, 184, 5, 4));
+  }
+};
 /** x, z: its foot (the set's measure: the set's root is in it; figures and her are in the world's). Silver bark, roots spreading
- *  on the ground, a wide low crown: no other tree on any island looks like it. Its trunk, roots and branches are folded card
- *  (few sides, crisp edges), its crown a paper card turned to the camera. A tap gives `onTap` (hide and seek) */
+ *  on the ground, a wide low crown: no other tree on any island looks like it. Two flat cards turned to the camera: the wood,
+ *  and the crown before it. A tap gives `onTap` (hide and seek) */
 function beech(S, x, z, onTap) {
   const [wx, wz] = S.at([x, z]),
     g = new THREE.Group();
   g.position.set(x, S.heightAt(wx, wz) ?? 0, z);
   S.root.add(g);
-  const bark = paper('#b8b3a6'),
-    bark2 = paper('#a29d90');
-  const trunk = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.3, 0.46, 2.0, 6)), bark);
-  trunk.position.y = 1.0;
-  trunk.rotation.z = 0.05;
-  trunk.castShadow = trunk.receiveShadow = true;
-  g.add(trunk);
-  // its roots: low humps where the trunk flares into the ground, like a big friendly foot (Oscar, 2026-11-30: the pointed
-  // roots it had, cones lying on the grass, made it look scary). Now squat six-sided folds of card, flat on top
-  const hump = facet(new THREE.CylinderGeometry(0.5, 1, 1, 6));
-  hump.translate(0, 0.5, 0);
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * 6.283 + 0.4,
-      r = new THREE.Mesh(hump, i % 2 ? bark : bark2);
-    r.position.set(Math.cos(a) * 0.36, 0, Math.sin(a) * 0.36);
-    r.rotation.y = -a;
-    r.scale.set(0.42, 0.22, 0.2);
-    r.castShadow = r.receiveShadow = true;
-    g.add(r);
-  }
-  {
-    const foot = new THREE.Mesh(hump, bark);
-    foot.scale.set(0.56, 0.28, 0.56);
-    foot.castShadow = foot.receiveShadow = true;
-    g.add(foot);
-  }
-  for (const [dx, y, dz, a] of [
-    [-0.36, 1.9, 0, 0.9],
-    [0.34, 2.05, 0.05, -0.8]
-  ]) {
-    const b = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.08, 0.14, 0.9, 5)), bark);
-    b.position.set(dx, y, dz);
-    b.rotation.z = a;
-    b.castShadow = true;
-    g.add(b);
-  }
-  // the crown: a card a little in front of the trunk's top, so the branches go up behind it into the leaves; it turns to the
-  // camera round the trunk (turn), and wobbles when tapped (crown)
+  // both cards turn to the camera round the trunk; the leaves hang a little in front of the wood, so the branches go up behind
+  // them, and wobble by themselves when tapped (crown)
+  const turn = new THREE.Group();
+  turn.userData.live = true;
+  g.add(turn);
+  const wood = standCard(BEECH_WOOD, 2.8);
+  wood.position.y = -0.1;
+  wood.receiveShadow = true;
+  turn.add(wood);
   const crown = new THREE.Group();
   crown.position.y = 2.75;
-  crown.userData.live = true;
-  g.add(crown);
-  const turn = new THREE.Group();
-  turn.position.y = -0.82;
-  crown.add(turn);
+  turn.add(crown);
   const leaves = standCard(BEECH_CROWN, 2.1);
-  leaves.position.z = 0.3;
-  turn.add(leaves);
+  leaves.position.set(0, -0.82, 0.3);
+  crown.add(leaves);
   S.solid({ x, z, r: 0.58 });
   S.tap(g, onTap, 'beuk');
   let wob = 0;
