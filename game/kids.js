@@ -4,6 +4,7 @@
 //   drawKid(g, 'anna', { view: 'side' | 'front' | 'back', pose, f, wear: { head, neck, hand, dress, back }, eyes })
 //   kidPoints('anna', view, pose, f) -> where her hand, the top of her head and her seat are (for things she holds or sits on)
 // Plain (no pose, nothing on) she is drawn exactly as before the dolls had joints.
+import { maneBehind, maneFront, maneBack, lionTail, lionNose } from './lion-suit.js';
 import { E, S, C, U, P, TAU, piece, ink, line, swing, WALK } from './cut.js';
 
 export const KID = {
@@ -2603,7 +2604,8 @@ function kidSide(g, o, R, wear, eyes) {
     sk2 = on ? on.c2 : o.skin2;
   const boy = o.boy && !on,
     sc = shirtCol(o, wear),
-    ho = on ? tucked(o) : o;
+    suit = wear.leeuw || '',
+    ho = on || suit.includes('m') ? tucked(o) : o;
   // (bent over, all but her legs is turned about her waist: the legs are drawn with that undone)
   const H = R.hinge,
     straight = leg => () => {
@@ -2634,6 +2636,7 @@ function kidSide(g, o, R, wear, eyes) {
     if (boy && !R.kneel) shortLeg(g, R.hipN, R.kneeN || R.footN, false);
   });
   if (on) tail(g, cx - 18, o.hem - 14, 1, on);
+  if (suit.includes('s')) lionTail(g, cx - 16, o.hem - 16, -1);
   if (!R.toe && !R.over) farLeg();
   if (!R.around) {
     piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8));
@@ -2685,9 +2688,13 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
   const { cx } = R,
     hy = o.headY,
     r = o.head;
+  const suit = wear.leeuw || '',
+    mane = suit.includes('m');
+  if (mane) maneBehind(g, cx + 2, hy, r);
   hairSideBack(g, ho, R);
   piece(g, o.skin, E(cx + 4, hy, r, r - 1));
   hairSideTop(g, ho, R);
+  if (mane) maneFront(g, cx + 4, hy, r, true);
   if (on) {
     piece(g, on.c, arc(cx + 4, hy, r - 8, r + 9, Math.PI * 0.62, Math.PI * 1.86));
     maneTuft(
@@ -2703,7 +2710,7 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
     hoodTop(g, on, cx + 6, hy, r, 0.6);
   }
   if (wear.lik) licked(g, o, cx + 4, hy, r, true, wear.head);
-  hatOn(g, wear, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
+  if (!mane) hatOn(g, wear, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
   // face: two dot eyes (the far one a little smaller), rosy cheeks, a small smile
   // (her eyes shut in the hug)
   const look = R.around ? 'shut' : eyes === 'open' ? (R.think ? 'up' : o.mood || eyes) : eyes;
@@ -2723,6 +2730,7 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
       true
     ]);
   else smile(g, cx + 20, hy + 18, 0.35, Math.PI - 0.5, wear.baard ? '#4a2320' : o.mouth);
+  if (suit.includes('n')) lionNose(g, cx + 20, hy + 13, true);
   if (wear.duik != null) goggles(g, o, cx, 'side', eyes, wear);
   else if (o.bril)
     glasses(g, [[cx + 28, hy + 6]], 7.5, 10, [
@@ -2866,7 +2874,9 @@ function kidFB(g, o, R, wear, eyes, back) {
     r = o.head,
     legR = 8,
     on = ones(wear),
-    ho = on ? tucked(o) : o;
+    suit = wear.leeuw || '',
+    mane = suit.includes('m'),
+    ho = on || mane ? tucked(o) : o;
   const boy = o.boy && !on;
   // (`only` 'L' or 'R': that one arm, for the floss, where one is in front of her and the other behind)
   const arms = (col, only) => {
@@ -2886,6 +2896,7 @@ function kidFB(g, o, R, wear, eyes, back) {
   };
   const hip = R.hip || 0;
   const wg = WINGS[wear.back];
+  if (!back && suit.includes('s')) lionTail(g, cx + 14, o.hem - 18, 1);
   if (!back && wg) {
     wing(g, cx + 12, sh + 2, 1, 1, false, wg);
     wing(g, cx - 12, sh + 2, -1, 1, false, wg);
@@ -3006,7 +3017,9 @@ function kidFB(g, o, R, wear, eyes, back) {
       tail(g, cx + 4, o.hem - 12, -1, on);
     }
     if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
-    hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
+    if (mane) maneBack(g, cx, hy, r);
+    else hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
+    if (suit.includes('s')) lionTail(g, cx + 2, o.hem - 20, 1);
     if (wear.duik != null) goggles(g, o, cx, 'back', eyes, wear);
     untip();
     return;
@@ -3014,6 +3027,7 @@ function kidFB(g, o, R, wear, eyes, back) {
   // the face, straight on: hair behind at the sides, a fringe on top
   tip();
   if (on) piece(g, on.c2, E(cx, hy - 1, r + 10, r + 7));
+  if (mane) maneBehind(g, cx, hy, r);
   hairFrontBack(g, ho, R);
   piece(g, o.skin, E(cx, hy, r, r - 1));
   hairFrontTop(g, ho, R);
@@ -3031,7 +3045,8 @@ function kidFB(g, o, R, wear, eyes, back) {
     hoodTop(g, on, cx, hy, r);
   }
   if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
-  hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
+  if (mane) maneFront(g, cx, hy, r, false);
+  else hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
   const look = eyes === 'open' ? (R.think ? 'up' : o.mood || eyes) : eyes;
   if (wear.dress === 'piraat') patch(g, cx - 14, hy + 8, [cx - 34, hy - 10], [cx + 26, hy - 16]);
   else eyeAt(g, cx - 14, hy + 8, 5, look);
@@ -3049,6 +3064,7 @@ function kidFB(g, o, R, wear, eyes, back) {
       true
     ]);
   else smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, wear.baard ? '#4a2320' : o.mouth);
+  if (suit.includes('n')) lionNose(g, cx, hy + 14, false);
   if (wear.duik != null) goggles(g, o, cx, 'front', eyes, wear);
   else if (o.bril)
     glasses(
