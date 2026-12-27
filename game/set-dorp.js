@@ -55,7 +55,7 @@ import { hut } from './fortune.js';
 import { fortuneIsle, mossPatch } from './fortuneisle.js';
 import { drawbridge } from './drawbridge.js';
 import { cardField } from './cardfield.js';
-import { wildGrass, VILLAGE } from './wildgrass.js';
+import { wildGrass, byEdge, VILLAGE } from './wildgrass.js';
 import { cove } from './cove.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
@@ -2094,12 +2094,12 @@ export default {
       ok: (x, z) => {
         const on = groundAt(x, z);
         if (!on || inPoly(brookCut, x, z) || inPoly(POND, x, z) || edgeDist(POND, x, z) < 0.45) return 0;
-        const rise = RISES.find(r => edgeDist(r.pts, x, z) < 0.35);
-        if (rise && !(inPoly(rise.pts, x, z) && edgeDist(rise.pts, x, z) > 0.3)) return 0;
+        const rise = RISES.find(r => edgeDist(r.pts, x, z) < 0.45);
+        if (rise && !(inPoly(rise.pts, x, z) && edgeDist(rise.pts, x, z) > 0.45)) return 0;
         if (laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.25)) return 0;
         if (PLOTS.some(([cx, cz, rx, rz]) => ((x - cx) / (rx + 0.65)) ** 2 + ((z - cz) / (rz + 0.6)) ** 2 < 1)) return 0;
         if (S.solids.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.1)) return 0;
-        return Math.min(1, edgeDist(on, x, z) / 0.7);
+        return byEdge(edgeDist(on, x, z));
       },
       ground: yAt,
       figs: () => [S.eggCard(), theDog.f, ...theHerd.figs, ...theFruit.all.map(b => b.f)],

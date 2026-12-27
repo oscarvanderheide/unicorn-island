@@ -41,6 +41,9 @@ export const FOREST = [
   ['lane', 0.62, [[7, -31.2], [9.4, -31.2], [8, -34.4], [5.4, -37.4], [1.4, -40.4], [-1.2, -40.2], [2, -36.4], [5.4, -33.2]]]
 ];
 
+/** how much grows `d` from the land's edge: a tuft is .8 wide, so none stands so near that its blades hang out over the cliff */
+export const byEdge = d => (d < 0.45 ? 0 : Math.min(1, 0.45 + (d - 0.45) * 1.1));
+
 /** the corners rounded off: a curve from the middle of each side to the next */
 const rounded = p =>
   p.flatMap((b, i) => {

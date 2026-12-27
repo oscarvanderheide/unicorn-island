@@ -50,7 +50,7 @@ import { puffballs, fireflies } from './walkfx.js';
 import { forestWake } from './boswake.js';
 import { lanePath, LANECAMS } from './boslane.js';
 import { clipTo } from './polyclip.js';
-import { wildGrass, FOREST } from './wildgrass.js';
+import { wildGrass, byEdge, FOREST } from './wildgrass.js';
 
 /** a tile of the pixel game's map -> a place on this set (0.6 of a step per tile, the middle of the forest is 0, 0) */
 const K = SPREAD,
@@ -1429,7 +1429,7 @@ export default {
         if (!inClearing(x, z, 0.35) || Math.hypot(x - bx - 1.35, z - bz - 0.45) < 0.9) return 0;
         if (S.solids.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.1)) return 0;
         const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;
-        return on ? Math.min(1, edgeDist(on, x, z) / 0.6) : 0;
+        return on ? byEdge(edgeDist(on, x, z)) : 0;
       },
       figs: () => [S.eggCard(), ...Object.values(live).map(c => c.f), ...live.zwijn.figs.slice(1), ...bugs.figs],
       apart: 0.31,
