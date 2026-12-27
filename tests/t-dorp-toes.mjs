@@ -25,8 +25,10 @@ export default async function (t) {
   await t.sleep(2500);
   say((await girl())[0] < -19, 'over the stones', await girl());
   await t.shot('tmp-shots/toes-rock.png');
-  await t.ev(`__p.toyDo('tenen', 'sitDown')`);
-  say(await until(q => q.mode === 'sit', 6), 'sits', await st());
+  // (a real tap on the fish)
+  const fishAt = await t.ev('__p.point(-22.45, -0.5, 17.9)');
+  await t.click(...fishAt);
+  say(await until(q => q.mode === 'sit', 6), 'a tap on the fish: she sits', await st());
   await until(q => q.at >= 2, 6);
   await t.shot('tmp-shots/toes-nibble.png');
   say(await until(q => q.laughs, 4), 'tickled', await st());
@@ -51,6 +53,30 @@ export default async function (t) {
   await t.sleep(1200);
   say((await st()).mode === null, 'stands on the rock', [await girl(), await st()]);
   await t.shot('tmp-shots/toes-up.png');
+  // walking on over the edge of the rock
+  await t.ev(`__p.keys(['a'])`);
+  say(await until(q => q.mode === 'sit', 4), 'the stick over the edge: she sits', await st());
+  const n = (await st()).sits;
+  await t.sleep(1200);
+  say((await st()).mode === 'sit' && (await st()).sits === n, 'and stays there with the stick held', await st());
+  await t.ev('__p.keys([])');
+  await t.sleep(900);
+  await t.ev(`__p.keys(['d'])`);
+  await t.sleep(400);
+  await t.ev('__p.keys([])');
+  await t.sleep(900);
+  // riding: the tap gets her off and she sits, and the unicorn makes room
+  await t.ev('(__p.mount(), true)');
+  await t.sleep(700);
+  await t.click(...(await t.ev('__p.point(-22.45, -0.5, 17.9)')));
+  say(await until(q => q.mode === 'sit', 6), 'from the unicorn: she sits', [await st(), await t.ev('__p.ride().on')]);
+  await t.sleep(1500);
+  await t.shot('tmp-shots/toes-rode.png');
+  await t.ev(`__p.keys(['d'])`);
+  await t.sleep(400);
+  await t.ev('__p.keys([])');
+  await t.sleep(900);
+  await t.shot('tmp-shots/toes-rode-up.png');
   await t.ev('__p.walkTo(-16.9, 13.0)');
   await t.sleep(4500);
   say((await girl())[1] < 13.8, 'back on the shore', await girl());

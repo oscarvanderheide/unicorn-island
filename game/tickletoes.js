@@ -4,7 +4,7 @@
 //   sits still the fish come to her toes, one after the other, and it tickles. Still for longer, and the small ones make room: a big
 //              one comes up out of the deep and gives her toes one kiss. Up go her feet, and all the fish leap at once
 //   kicks      a tap on her or on the water: a splash, and they are off. They come back, and each time one more dares to
-// The stick, or a tap beside her, and she stands on the rock again.
+// The stick towards the sea is a kick too; any other way, or a tap beside her, and she stands on the rock again.
 import { THREE } from './kit.js';
 import { kidPoints } from './kids.js';
 import { fish as drawFish } from './people.js';
@@ -38,11 +38,11 @@ export function tickleToes(S, { rim, y, back }) {
     // where they swim when nobody sits there
     POND = [rx - 0.75, WATER];
   const school = COLORS.map((col, i) => {
-    const f = S.figure('teenvis' + i, { ...card(col), size: i % 2 ? 0.23 : 0.26, thing: true });
+    const f = S.figure('teenvis' + i, { ...card(col), size: i % 2 ? 0.23 : 0.26, thing: true, critter: true });
     f.onTap = () => sitDown();
     return { f, i, x: POND[0], y: WATER, st: 'swim', t: 0, hop: 0, a: i * 2.4, z: SEA + 0.03 * i };
   });
-  const big = S.figure('teenvis-groot', { ...card(BIG), size: 0.6, thing: true });
+  const big = S.figure('teenvis-groot', { ...card(BIG), size: 0.6, thing: true, critter: true });
   big.g.visible = false;
   let mode = null,
     t = 0,
@@ -54,7 +54,8 @@ export function tickleToes(S, { rim, y, back }) {
     kiss = null,
     leapIn = 4,
     from = [0, 0, 0],
-    bump = 0;
+    bump = 0,
+    held = false;
   const COUNT = { sits: 0, kicks: 0, tickles: 0, kisses: 0 };
 
   /** her drawing with the spot she sits on at (px, py) */
@@ -152,7 +153,11 @@ export function tickleToes(S, { rim, y, back }) {
       }
       if (mode === 'sit') {
         if (inp.act) splashing();
-        else if ((inp.x || inp.y) && !kiss) {
+        else if (!inp.x && !inp.y) held = false;
+        else if (held) {
+          // (the stick that walked her over the edge is still down: only a new push counts)
+        } else if (inp.x < -0.5) splashing();
+        else if (!kiss) {
           mode = 'off';
           t = 0;
           let_go();
@@ -197,6 +202,7 @@ export function tickleToes(S, { rim, y, back }) {
     if (S.playing() || S.flying()) return;
     from = [girl.x, girl.z, by];
     mode = 'on';
+    held = true;
     t = 0;
     S.play(toy);
   };
@@ -295,6 +301,21 @@ export function tickleToes(S, { rim, y, back }) {
         mode = null;
         kiss = null;
         big.g.visible = false;
+      }
+      // (her unicorn keeps to the middle of the rock meanwhile, also when she rode here: else it stands where she gets up again)
+      const u = S.uni;
+      if (mode && u && !u.lift && !u.away && Math.hypot(u.x - bx, u.z - bz) < 1.6) {
+        const far = bx + 1.0 - u.x;
+        if (far < 0.25 || mode === 'sit') u.stay = 2;
+        if (mode === 'sit' && far > 0.05) {
+          u.x += Math.min(far, dt * 1.1);
+          u.z += (bz - 0.15 - u.z) * Math.min(1, dt * 2);
+          u.face = 1;
+          u.walking = true;
+        } else if (mode === 'sit') {
+          u.face = -1;
+          u.walking = false;
+        }
       }
       const foot = toes();
       for (const q of school) swim(q, dt, foot);
