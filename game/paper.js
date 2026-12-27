@@ -1278,6 +1278,8 @@ function buildSet(def) {
     },
     /** a roof: no rain under it (rain.js) */
     under: r => rains.under(r),
+    /** a few paper drops thrown up from open water (rain.js): (x, the water's height, z, how many, how hard, dx, dz) */
+    drops: (...a) => rains.drops(...a),
     /** how hard it rains (0 .. 1) */
     rainNow: () => rains.rain,
     /** it has stopped raining, at once (in the dark of a dip) */
@@ -2608,7 +2610,7 @@ function stepFin(dt) {
   fin.setFrame(ph < 0.45 ? 0 : 1);
   if (ph >= 0.75 && was < 0.75) {
     sfx.splash();
-    confetti(fin.x, SEA_H + 0.05, fin.z + 0.1, ['#8fc3cc', '#f6efe2', '#7fbcc0'], 8, undefined, 1.8);
+    rains.drops(fin.x, SEA_H, fin.z + 0.1, 8, 2.6, 0, 0, 0.8);
   }
 }
 /* the mask and snorkel she wears while she swims and dives: drawn on her head itself (kids.js, goggles), so they go with it
@@ -6462,19 +6464,43 @@ function stroke(f, deep, dt) {
     f.lean = f.over = f.strokeUp = 0;
     f.stroking = false;
   }
-  // her feet kick up a little water
-  f.wake = go ? (f.wake || 0) + dt : 0;
+}
+// (the drops are thrown on as fast as she swims, or she swam into them and they were in her face)
+const AHEAD = 2.8;
+/** the drops of whoever swims along, `f.y` the water's height: in the crawl a few where a hand goes in and a few from her feet,
+ *  else (her unicorn, or she with her head up) a few before the chest. Low and few: they must not draw the eye off her */
+function swimDrops(f, go, dt) {
+  if (!go) {
+    f.wake = 0;
+    return;
+  }
+  const { dirX = 0, dirZ = 0 } = f;
+  f.wake = (f.wake || 0) + dt;
+  if (!f.stroking) {
+    if (f.wake < 0.42) return;
+    f.wake = 0;
+    rains.drops(f.x + dirX * 0.5, f.y, f.z + dirZ * 0.35 + 0.08, 3, 1.4, dirX * AHEAD, dirZ * AHEAD);
+    return;
+  }
+  // (each hand goes in once in a round of her arms)
+  const hand = (f.phase || 0) < WALK / 2 ? 1 : -1;
+  if (hand !== f.handIn) {
+    f.handIn = hand;
+    const side = f.view === 'side',
+      ahead = f.H * (side ? 0.5 : 0.15);
+    rains.drops(
+      f.x + dirX * ahead + (side ? 0 : hand * 0.32),
+      f.y,
+      f.z + dirZ * ahead + 0.08,
+      3,
+      1.5,
+      dirX * AHEAD,
+      dirZ * AHEAD
+    );
+  }
   if (f.wake > 0.32) {
     f.wake = 0;
-    confetti(
-      f.x - f.dirX * f.H * 0.45,
-      f.y + 0.06,
-      f.z - f.dirZ * 0.4 + 0.06,
-      ['#f6efe2', '#eaf7f4'],
-      3,
-      undefined,
-      1.3
-    );
+    rains.drops(f.x - dirX * f.H * 0.45, f.y, f.z - dirZ * 0.4 + 0.06, 3, 1.7);
   }
 }
 /** how far out into a water with a sandy shelf (x, z) lies: 0 at the land's edge, 1 from `d` out */
@@ -9402,6 +9428,9 @@ function frame(now) {
       } // in she jumps with a big splash; out again with a little hop
       f.swimming = wet;
       if (f === girl) stroke(f, wet && !!fl.shelf && deep > 0.8, dt);
+      // (out at sea her tail's fin throws them up: stepFin)
+      const hers = f === girl && (playing || ride.on || fl?.sea);
+      swimDrops(f, wet && deep > 0.8 && !fl.wade && f.walking && !flight.on && !hers, dt);
     }
     // (in the air the ground below only leads her gently up and down: over the castle island's terraces she jumped three
     // steps in one frame)

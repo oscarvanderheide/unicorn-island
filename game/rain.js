@@ -223,6 +223,7 @@ export function rainWorld(S) {
       for (const f of S.figures)
         if (f !== S.girl && f.g.visible && Math.hypot(f.x - x, f.z - z) < 1.6 * k + 0.6 && !f.thing) f.hopV = 2.4;
   }
+  const SEA_DROPS = ['#bfe4ed', '#bfe4ed', '#86c4d6'];
   const colsOf = p => (WATER[p.set] ? ['#f6b3cc', '#fde4ee', '#e98fb0'] : ['#9cc3cf', '#e9f3f6', '#7aa6b6']);
 
   // ---- the paper drops thrown up by feet: little discs of paper, white edged, that turn to the camera as they fly
@@ -243,13 +244,17 @@ export function rainWorld(S) {
   }
   const flying = [],
     DC = new THREE.Color(),
-    DO = new THREE.Object3D();
+    DO = new THREE.Object3D(),
+    NEARER = new THREE.Vector3();
   /** n drops from x, y, z, thrown up `up` hard, a little the way `dx, dz` (a step's way) */
   function throwDrops(p, x, y, z, n, up, dx = 0, dz = 0) {
-    const cols = colsOf(p);
+    toss(colsOf(p), x, y, z, n, up, dx, dz);
+  }
+  /** the same drops wherever there is water (`sea`: this big, closer together; they fall back into it and leave no mark) */
+  function toss(cols, x, y, z, n, up, dx, dz, sea = 0) {
     for (let i = 0; i < n && flying.length < ND; i++) {
       const a = Math.random() * Math.PI * 2,
-        out = 0.5 + Math.random() * 1.3;
+        out = (0.5 + Math.random() * 1.3) * (sea ? 0.45 : 1);
       flying.push({
         x: x + Math.cos(a) * 0.08,
         y: y + 0.03,
@@ -258,7 +263,8 @@ export function rainWorld(S) {
         vz: Math.sin(a) * out * 0.7 + dz * 0.8,
         vy: up * (0.6 + Math.random() * 0.6),
         floor: y,
-        s: 0.7 + Math.random() * 0.7,
+        sea,
+        s: (0.7 + Math.random() * 0.7) * (sea || 1),
         col: cols[i % 3 === 1 ? 2 : 0]
       });
     }
@@ -273,6 +279,7 @@ export function rainWorld(S) {
       d.z += d.vz * dt;
       if (d.vy < 0 && d.y <= d.floor) {
         flying.splice(i, 1);
+        if (d.sea) continue;
         const p = inPool(d.x, d.z);
         if (p) ripple(d.x, p.y, d.z, 0.12 + 0.06 * d.s, 0.6);
         else spot(d.x, d.floor, d.z, 0.35 * d.s, Math.random() * 6.3, 2.5);
@@ -284,8 +291,11 @@ export function rainWorld(S) {
       DO.quaternion.copy(q);
       DO.scale.set(d.s * 0.85, d.s * (1 + Math.min(0.6, Math.abs(d.vy) * 0.12)), d.s);
       DO.updateMatrix();
-      dropIn.setMatrixAt(i, DO.matrix);
       dropRim.setMatrixAt(i, DO.matrix);
+      // (the blue a hair before its white rim, towards the camera: in one plane they flickered through each other)
+      DO.position.addScaledVector(NEARER.set(0, 0, 1).applyQuaternion(q), 0.02);
+      DO.updateMatrix();
+      dropIn.setMatrixAt(i, DO.matrix);
       dropIn.setColorAt(i, DC.set(d.col));
     });
     dropIn.count = dropRim.count = flying.length;
@@ -497,6 +507,9 @@ export function rainWorld(S) {
     /** (for tests) how many splashes, and the last one's size (0..1) */
     stats: () => ({ ...stats }),
     inPool,
+    /** a few drops thrown up from open water, `y` its height: a swimmer's hands and feet, an oar, a bow.
+     *  `size`: larger where the camera is further off (the boat) */
+    drops: (x, y, z, n, up = 1.6, dx = 0, dz = 0, size = 0.78) => toss(SEA_DROPS, x, y, z, n, up, dx, dz, size),
     /** the last drop has fallen: no more rain from here on, the puddles still there */
     dry() {
       rain = 0;

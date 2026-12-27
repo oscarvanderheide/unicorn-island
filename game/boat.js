@@ -337,8 +337,10 @@ export function ferry(S, ends0) {
     H0 = new THREE.Vector3(),
     U0 = new THREE.Vector3(),
     X1 = new THREE.Vector3(1, 0, 0);
-  let ph = 0;
+  let ph = 0,
+    washT = 0;
   const rowing = (k, dt) => {
+    const ph0 = ph;
     ph += dt * (2.4 + 3 * k) * (k > 0.05 ? 1 : 0);
     const c = Math.cos(ph) * k,
       fx = Math.cos(boat.a),
@@ -362,6 +364,34 @@ export function ferry(S, ends0) {
     U0.normalize();
     o.quaternion.setFromUnitVectors(X1, U0);
     o.position.copy(H0).addScaledVector(U0, -0.6); // (the grip's end, at +.6 along the oar, in her hands; the shaft through the rowlock)
+    // the blade throws up a few drops where it goes in and where it comes out (not while the whale's fountain holds the boat up)
+    const half = Math.floor(ph / Math.PI);
+    if (half !== Math.floor(ph0 / Math.PI) && k > 0.2 && up < 0.05) {
+      P0.copy(H0).addScaledVector(U0, -1.3);
+      g.localToWorld(P0);
+      S.drops(P0.x, WATER_Y + 0.06, P0.z + 0.05, half % 2 ? 5 : 3, half % 2 ? 2 : 1.5, -fx * 0.5, -fz * 0.5, 1);
+    }
+  };
+  /** under way: a drop or two off both sides of the bow (they go along with it), and a few behind */
+  const wash = dt => {
+    if (boat.v < 0.8) return;
+    washT += dt;
+    if (washT < 0.34) return;
+    washT = 0;
+    const fx = Math.cos(boat.a),
+      fz = -Math.sin(boat.a);
+    for (const s of [0.24, -0.24])
+      S.drops(
+        boat.x + fx * 1.05 - fz * s,
+        WATER_Y + 0.06,
+        boat.z + fz * 1.05 + fx * s,
+        2,
+        1.6,
+        fx * boat.v - fz * s * 4,
+        fz * boat.v + fx * s * 4,
+        1
+      );
+    S.drops(boat.x - fx, WATER_Y + 0.06, boat.z - fz + 0.1, 2, 1.4, 0, 0, 1);
   };
   // (how high the boat is lifted above the water: what an `auto` returns may say `up`, the whale's fountain)
   let up = 0;
@@ -504,6 +534,7 @@ export function ferry(S, ends0) {
           wide = false;
           boat.v = 0;
           sfx.splash();
+          for (const s of [-0.7, 0.7]) S.drops(boat.x + s, WATER_Y + 0.06, boat.z + 0.4, 4, 1.8, 0, 0, 1);
         }
         return;
       } // (from here her hands are on the oar: rowing)
@@ -589,16 +620,8 @@ export function ferry(S, ends0) {
         if (Math.hypot(boat.x - ends[at].moor[0], boat.z - ends[at].moor[1]) > 14) wide = true;
         if (boat.v > 0.8 && Math.floor(t * 1.6) !== Math.floor((t - dt) * 1.6)) {
           sfx.swish(1);
-          S.confetti(
-            boat.x - fx * 1.0,
-            WATER_Y + 0.15,
-            boat.z - fz * 1.0 + 0.2,
-            ['#cfeaf0', '#f6efe2'],
-            4,
-            undefined,
-            1.1
-          );
         }
+        wash(dt);
         seat();
         rowing(Math.min(1, boat.v / SPEED), dt);
         toy.look = [boat.x + fx * 2.5, boat.z + fz * 1.5];

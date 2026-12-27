@@ -288,7 +288,7 @@ candy island, and the witch only came in at the end. The plan that was chosen: s
 cannot leave till she has it; the feather there makes her think of the witch; the witch tries it, shows one feather is not
 enough, and sends her for the gull's and the owl's. Built so far, as a prototype he approved:
 - **The boat is cut from card and has one oar** (`boat.js`): painted card sides with white cut edges, the bow swept up, a
-  floor and two seats; she rows with one oar on her side. Under the pier there is one oar too, under the crab (`set-duik.js`).
+  floor and two seats; she rows with one oar on her side. Small paper drops (`rain.js`) fly up where the blade goes in and out and at the bow. Under the pier there is one oar too, under the crab (`set-duik.js`).
 - **The grab** (`parrotoar.js`): when she comes near the boat at the candy island's jetty while the parrot's feather is
   wanted, the camera goes to the boat: the parrot tugs the oar out, tumbles over backwards, and drags it (it is twice its
   size) walking backwards to the candy drums, now by the jetty.

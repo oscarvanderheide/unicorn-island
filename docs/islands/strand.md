@@ -54,7 +54,7 @@ Later, when the witch has asked for it:
 
 ## Just to play
 
-- **Swimming:** the crawl (her body lies along the water, half under, her head up; both sisters in to their shoulders), the big duck, the child in the ring to tow along.
+- **Swimming:** the crawl (her body lies along the water, half under, her head up; both sisters in to their shoulders; a few small paper drops fly up from her hands and feet, and before her unicorn's chest), the big duck, the child in the ring to tow along.
 - **The diving tower** at the quiet west end: a ladder up from the water (and down again from the top), the jetty from the sand, a springboard into the
   open middle. She bounces on its tip, a little film: a tap as her feet meet the board sends her higher, the third good one
   (or seven bounces) launches her head over heels, rolled up in a ball, slowly at the top.

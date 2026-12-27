@@ -564,7 +564,7 @@ export function supBoard(S, o) {
   };
   const wet = side => {
     const [wx, wz] = at(HER + 0.2, side * (WIDE + 0.08));
-    S.confetti(wx, top + 0.05, wz + 0.04, ['#eaf7f4', '#f6efe2', '#bfe6e2'], 3, undefined, 1.1);
+    S.drops(wx, top, wz + 0.04, 4, 1.6);
   };
   /** her drawing: paddling, lying still with her feet waving, or holding on tight */
   const balance = () => {
