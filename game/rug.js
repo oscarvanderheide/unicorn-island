@@ -184,6 +184,35 @@ export function rugLady(S, win, below) {
     spin.position.set(pos[0] - ox, pos[1], pos[2] - oz);
     rug.rotation.set(tilt[0], 0, tilt[1]);
   };
+  /** no part of it goes into the lady's house: where it would, it lies against the front, and over her flower box */
+  const spot = new THREE.Vector3();
+  const offWall = () => {
+    const [sn, cs] = p.h.out,
+      [wx, wy, wz] = p.w.at,
+      // (the box under her window, with what grows in it)
+      low = wy - p.w.h / 2 - 0.24,
+      high = wy - p.w.h / 2 + 0.04;
+    rug.updateWorldMatrix(true, false);
+    let moved = false;
+    for (let n = 0; n < P.count; n++) {
+      rug.localToWorld(spot.fromBufferAttribute(P, n));
+      const dx = spot.x - wx - ox,
+        dz = spot.z - wz - oz,
+        across = dx * cs - dz * sn,
+        out = dx * sn + dz * cs;
+      // (how far out of the glass: the box, and below and beside it the shutters and the window boxes downstairs)
+      const least = spot.y > low && spot.y < high && Math.abs(across) < p.w.w / 2 + 0.12 ? 0.48 : 0.38;
+      if (Math.abs(across) > p.h.w / 2 + 0.05 || out >= least || out < -0.6) continue;
+      spot.x += sn * (least - out);
+      spot.z += cs * (least - out);
+      rug.worldToLocal(spot);
+      P.setXYZ(n, spot.x, spot.y, spot.z);
+      moved = true;
+    }
+    if (!moved) return;
+    P.needsUpdate = true;
+    geo.computeVertexNormals();
+  };
   const seat = () => {
     // onto her: from now on it goes where her own card goes
     girl.g.add(spin);
@@ -506,6 +535,7 @@ export function rugLady(S, win, below) {
       if (spin.visible) {
         cloth();
         if (mode !== 'worn') put();
+        if (mode !== 'lie') offWall();
       }
     }
   };
