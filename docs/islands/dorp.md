@@ -97,8 +97,10 @@ has to show over it (fruit, the brook, the playground). It bends for the dog, sh
 flower garden, the mud kitchen's bank, the landing mat and drawbridge, the fortune teller's islet. Map: [grass-maps/dorp.jpg](grass-maps/dorp.jpg).
 Test: `ONLY=dorp node cdp.mjs tests/t-wildgrass.mjs`.
 
-**The shore**: a ribbon of sand round the whole island, a step lower than the grass; footprints stay in it a while. The cove, the sandbank, the south point, the beach below the playground and the sand by the jetty have a shape of their own. Ideas for
-the rest, not built: [grass-maps/shore.jpg](grass-maps/shore.jpg). Test: `node cdp.mjs tests/t-dorp-shore.mjs`.
+**The shore**: a ribbon of sand round the whole island, a step lower than the grass; footprints stay in it a while. The cove, the sandbank, the south point, the beach below the playground and the sand by the jetty have a shape of their own.
+A dark wet rim runs round all of it. Between the places to play lies only what belongs to a neighbour (`shoredress.js`), to look at, not to touch: the fisher's net
+drying below the pond, the dog's hole with a bone and its paw prints behind the kennel, the bridge keeper's mooring post with a life ring, sea thrift at the foot
+of the bank below the greenhouse. Left quiet: behind her house, and the sand by the fortune teller's bridge. Test: `node cdp.mjs tests/t-dorp-shore.mjs`.
 
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
