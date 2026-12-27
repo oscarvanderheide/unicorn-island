@@ -732,12 +732,17 @@ export default {
 
     /* ---------------- the wood: thick between the rooms, low on each room's camera side ---------------- */
     // where the tests and the toys stand her: kept clear of trunks
-    // the gnomes' homes at the back rim of the bluebells' glade, the biggest one's first (gnometower.js)
+    // the gnomes' home at the back rim of the bluebells' glade: the old pine they live in, and the stump (gnometower.js); and
+    // how far the pine's roots reach, kept clear
+    const GNOMEPINE = [BELLS[0] - 0.4, BELLS[1] - 1.95],
+      GNOMELOG = [BELLS[0] + 2.15, BELLS[1] - 1.6];
     const GNOMES = [
-      [-2.2, -1.75],
-      [-0.4, -2.25],
-      [0.85, -2.0],
-      [2.1, -1.65]
+      [-2.2, -1.95],
+      [-1.3, -1.95],
+      [-0.4, -1.95],
+      [0.5, -1.95],
+      [1.4, -1.95],
+      [2.15, -1.6]
     ].map(([dx, dz]) => [BELLS[0] + dx, BELLS[1] + dz]);
     const KEEP = [
       [nx + 2.6, nz + 0.4],
@@ -1043,7 +1048,7 @@ export default {
       rings = findSpots(FR, 6, 5, anywhere, inWood, fernBeds),
       carpets = findSpots(FR, 12, 3.4, anywhere, inWood, rings),
       bells = [
-        [BELLS[0] - 0.95, BELLS[1] - 0.79, 0.53, 0.32, 6],
+        [BELLS[0] - 2.2, BELLS[1] - 1.1, 0.75, 0.42, 14],
         [gx - 1.8, gz - 2.1, 1.2, 0.7, 12]
       ]; // (none by the nook: there they stood between her and the witch)
     // the ferns and the fairy rings' toadstools cut from paper, all of them one piece (cardfield.js)
@@ -1052,6 +1057,8 @@ export default {
       TR = rng(404);
     for (const [cx, cz] of fernBeds)
       for (const [x, z] of inOval(FR, cx, cz, 0.62, 0.46, 3, 0.32, fernOk)) {
+        // (none between the gnomes' roots: bits of it stuck out under the stump)
+        if (GNOMES.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.4)) continue;
         const at = spotAt(x, z);
         if (at) shrooms.add('fern', at[0], at[1], at[2], { scale: 0.7 + TR() * 0.25 });
       }
@@ -1333,7 +1340,8 @@ export default {
     );
     const tidy = tidyGnomes(S, { leaves, heap: 0, at: TIDYHEAP, wide: 1.5, ground: riseAt });
     const gnomes = gnomeTower(S, {
-      homes: GNOMES,
+      pine: GNOMEPINE,
+      log: GNOMELOG,
       // (where the tower stands: beside her as she comes in, else further back or west)
       spots: [
         [1.1, 0.0],

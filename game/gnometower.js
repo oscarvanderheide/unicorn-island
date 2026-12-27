@@ -1,4 +1,4 @@
-// The gnomes by the bluebells (docs/islands/bos.md): four little doors, three in fat old pines and one in a stump. A tap at
+// The gnomes by the bluebells (docs/islands/bos.md): four little doors, three between the roots of one very old pine and one in the stump beside it. A tap at
 // a door and its gnome comes out and climbs on top of the others. They want to be as tall as she is. With all four up,
 // the top one looks her in the eye and lifts his hat; then the lot comes down, and they get up with each other's hats on.
 // The order matters: somebody who carries a gnome much bigger than himself gives way at once.
@@ -130,116 +130,171 @@ export const hat = (col, flat) => ({
     g.restore();
   }
 });
-/** the frame of a little door at (x, y) (the middle of its sill), and the light inside */
-const hole = (g, x, y) => {
-  piece(
-    g,
-    WOOD,
+/** the frame of a little door at (x, y), the middle of its sill (its foot, right on the grass), `s` times as big; the light inside */
+const hole = (g, x, y, s = 1) => {
+  const arch = (w, top) =>
     U(
-      E(x, y - 28, 21, 23),
+      E(x, y - 28 * s, w * s, (w + 2) * s),
       P([
-        [x - 21, y - 28],
-        [x + 21, y - 28],
-        [x + 21, y + 1],
-        [x - 21, y + 1]
+        [x - w * s, y - 28 * s],
+        [x + w * s, y - 28 * s],
+        [x + w * s, y + top],
+        [x - w * s, y + top]
       ])
-    ),
-    0.5
-  );
-  ink(
-    g,
-    GLOW,
-    U(
-      E(x, y - 28, 16, 18),
-      P([
-        [x - 16, y - 28],
-        [x + 16, y - 28],
-        [x + 16, y],
-        [x - 16, y]
-      ])
-    )
-  );
+    );
+  piece(g, WOOD, arch(21, 1), 0.5);
+  ink(g, GLOW, arch(16, 1));
 };
-// Their homes are of this wood: a pine as pineTree cuts it (flowercards.js), tiers with a zigzag hem and a lit side, only
-// very old and fat, so that a door fits in the trunk.
+// They live in one very old pine, cut as pineTree cuts the others of this wood (flowercards.js): tiers with a zigzag hem and
+// a lit side. Its roots spread wide over the grass, and between them are the doors.
 const TRUNK = '#6b4e36',
   LIT = 'rgba(255,240,210,.13)',
-  SHADE = 'rgba(50,28,22,.16)';
-const oldPine = (green, seed) => ({
-  w: 300,
-  h: 420,
+  SHADE = 'rgba(50,28,22,.16)',
+  UNIT = 2.9 / 420,
+  FOOT = 604; // (where the grass is, in the old pine's drawing)
+/** the doors in the old pine, by gnome: how far from its middle and how big, in the drawing's units */
+const DOORS = [
+  { x: 0, s: 1.2 },
+  { x: -186, s: 1.05 },
+  null,
+  { x: 168, s: 0.82 }
+];
+const oldPine = {
+  w: 720,
+  h: 612,
   draw(g) {
-    const R = rng(seed);
+    const R = rng(74),
+      at = pts => P(pts.map(([x, y]) => [360 + x, FOOT + y]));
     piece(
       g,
       TRUNK,
-      P([
-        [98, 220],
-        [202, 220],
-        [208, 340],
-        [244, 408],
-        [194, 398],
-        [150, 410],
-        [106, 398],
-        [56, 408],
-        [92, 340]
+      at([
+        [-74, -300],
+        [74, -300],
+        [78, -176],
+        [98, -116],
+        [132, -84],
+        [168, -72],
+        [206, -52],
+        [246, -16],
+        [306, 0],
+        [-326, 0],
+        [-264, -22],
+        [-228, -62],
+        [-186, -86],
+        [-138, -96],
+        [-100, -124],
+        [-80, -182]
       ])
     );
-    // (folded: a lit side and one in the shade)
-    ink(
-      g,
-      LIT,
-      P([
-        [98, 220],
-        [120, 220],
-        [116, 344],
-        [106, 398],
-        [56, 408],
-        [92, 340]
-      ])
-    );
-    ink(
-      g,
-      SHADE,
-      P([
-        [184, 220],
-        [202, 220],
-        [208, 340],
-        [244, 408],
-        [194, 398],
-        [188, 344]
-      ])
-    );
+    // folded: the lit side of the trunk and of each root, and the hollows between them in the shade
+    for (const pts of [
+      [
+        [-74, -300],
+        [-34, -300],
+        [-40, -150],
+        [-62, -70],
+        [-78, 0],
+        [-112, 0],
+        [-104, -84],
+        [-100, -124],
+        [-80, -182]
+      ],
+      [
+        [-326, 0],
+        [-264, -22],
+        [-228, -62],
+        [-222, 0]
+      ],
+      [
+        [98, -116],
+        [132, -84],
+        [118, 0],
+        [92, 0]
+      ]
+    ])
+      ink(g, LIT, at(pts));
+    for (const pts of [
+      [
+        [46, -300],
+        [74, -300],
+        [78, -176],
+        [98, -116],
+        [92, 0],
+        [66, 0],
+        [70, -110],
+        [50, -180]
+      ],
+      [
+        [-104, -84],
+        [-112, 0],
+        [-136, 0],
+        [-138, -96],
+        [-122, -108]
+      ],
+      [
+        [206, -52],
+        [246, -16],
+        [306, 0],
+        [212, 0]
+      ]
+    ])
+      ink(g, SHADE, at(pts));
     [
-      [128, 112, 262, 6],
-      [104, 62, 188, 5],
-      [74, 12, 114, 4]
+      [318, -372, -196, 7],
+      [246, -482, -300, 6],
+      [170, -592, -404, 4]
     ].forEach(([half, top, bot, teeth], i) => {
-      const hw = half + (R() - 0.5) * 8,
-        x = 150 + (R() - 0.5) * 8,
+      const hw = half + (R() - 0.5) * 10,
+        x = (R() - 0.5) * 12,
         pts = [
           [x, top],
           [x + hw, bot]
         ];
-      for (let n = 1; n < teeth * 2; n++) pts.push([x + hw - (n / teeth) * hw, bot + (n % 2 ? 13 + R() * 6 : 0)]);
+      for (let n = 1; n < teeth * 2; n++) pts.push([x + hw - (n / teeth) * hw, bot + (n % 2 ? 15 + R() * 8 : 0)]);
       pts.push([x - hw, bot]);
-      piece(g, green, P(pts), 1 - i * 0.1);
+      piece(g, '#6f9670', at(pts), 1 - i * 0.1);
       ink(
         g,
         'rgba(255,252,225,.16)',
-        P([
+        at([
           [x, top + 6],
-          [x - hw + 8, bot - 2],
+          [x - hw + 10, bot - 2],
           [x - hw * 0.25, bot - 2]
         ])
       );
     });
-    hole(g, 150, 402);
-    piece(g, WOOD, E(150, 312, 11, 11), 0.4);
-    ink(g, GLOW, E(150, 312, 7.5, 7.5));
+    for (const d of DOORS) if (d) hole(g, 360 + d.x, FOOT - 1, d.s);
+    // their windows, up in the trunk
+    for (const [x, y, q] of [
+      [-22, -112, 1],
+      [24, -150, 0.85]
+    ]) {
+      piece(g, WOOD, E(360 + x, FOOT + y, 12 * q, 12 * q), 0.4);
+      ink(g, GLOW, E(360 + x, FOOT + y, 8 * q, 8 * q));
+    }
   }
-});
-// one of them that was sawn off: the same bark, folded the same way, its top cut straight
+};
+// a flat stone before a door: he steps out on it
+const doorstep = {
+  w: 60,
+  h: 20,
+  draw(g) {
+    piece(
+      g,
+      '#B9AE9C',
+      P([
+        [9, 13],
+        [15, 7],
+        [44, 6],
+        [51, 12],
+        [46, 14],
+        [14, 15]
+      ])
+    );
+  }
+};
+// its neighbour that was sawn off: the same bark, folded the same way, its top cut straight
 const stump = {
   w: 170,
   h: 130,
@@ -252,9 +307,9 @@ const stump = {
         [130, 32],
         [134, 84],
         [160, 122],
-        [118, 114],
+        [118, 119],
         [85, 122],
-        [52, 114],
+        [52, 119],
         [10, 122],
         [36, 84]
       ])
@@ -297,7 +352,7 @@ const stump = {
     piece(g, '#D9B88A', top(1), 0.6);
     ink(g, WOOD, top(0.62));
     ink(g, '#D9B88A', top(0.46));
-    hole(g, 85, 114);
+    hole(g, 85, 119);
   }
 };
 const door = col => ({
@@ -336,13 +391,44 @@ const clamp = k => Math.max(0, Math.min(1, k)),
   ease = k => k * k * (3 - 2 * k),
   arc = k => 4 * k * (1 - k);
 
-/** `homes`: four spots [x, z], the biggest gnome's first (the third lives in the stump, the others in trees); `spots`: where
+/** `pine`: where the old pine stands, `log`: the stump [x, z]; `spots`: where
  *  a tower can stand, the first one she is not on is taken; `flutter(x, z)`: a butterfly comes there */
-export function gnomeTower(S, { homes, spots, ground, flutter }) {
+export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
   const { root, sfx, girl } = S,
     [ox, oz] = S.at([0, 0]),
-    unit = 2.9 / 420,
-    GREENS = ['#6f9670', '#7fa676', null, '#5f8665'];
+    unit = UNIT,
+    homes = DOORS.map(d => (d ? [pine[0] + d.x * unit, pine[1]] : log)),
+    // their doors from left to right: so they wait, tumble and walk home, and no two cross
+    rank = homes.map(p => homes.filter(q => q[0] < p[0]).length);
+  // (the old pine stands still, a broad card turning with the camera would sweep over the grass)
+  const tree = standCard(oldPine, oldPine.h * unit),
+    foot0 = ground(...pine);
+  tree.position.set(pine[0], foot0 - 7 * unit, pine[1]);
+  root.add(tree);
+  // its roots run on over the grass towards us, between the doors: the same paper, folded where the trunk meets the ground
+  const bark = new THREE.MeshStandardMaterial({ color: TRUNK, roughness: 0.9 });
+  for (const [x, wide, tip, long] of [
+    [-262, 58, -330, 0.42],
+    [-92, 38, -118, 0.62],
+    [106, 30, 120, 0.5],
+    [232, 46, 292, 0.36]
+  ]) {
+    const w = wide / 2,
+      to = (tip - x) * unit,
+      root2 = new THREE.Shape(
+        [
+          [-w * unit, 0.03],
+          [-w * 0.75 * unit + to * 0.3, -long * 0.45],
+          [to, -long],
+          [w * 0.55 * unit + to * 0.45, -long * 0.5],
+          [w * unit, 0.03]
+        ].map(q => new THREE.Vector2(...q))
+      ),
+      m = new THREE.Mesh(new THREE.ShapeGeometry(root2).rotateX(-Math.PI / 2), bark);
+    m.position.set(pine[0] + x * unit, foot0 + 0.03, pine[1]);
+    m.receiveShadow = true;
+    root.add(m);
+  }
   // (the flowers by the doors: also those of saves from when one gnome planted them)
   const planted = () => Math.min(3, S.gear.woodFlowers ?? Math.max(0, ...(S.gear.gardens || [])));
 
@@ -350,19 +436,25 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
     const [x, z] = homes[i],
       k = o.size / TALL,
       place = new THREE.Group();
-    place.position.set(x, ground(x, z), z);
+    place.position.set(x, i === 2 ? ground(x, z) : foot0, z);
     root.add(place);
-    const wood = standCard(i === 2 ? stump : oldPine(GREENS[i], 71 + i * 13), i === 2 ? 130 * unit : 2.9);
-    place.add(wood);
-    // the door, on its hinge
-    const leaf = standCard(door(o.hat), 56 * unit * 0.86),
-      hinge = new THREE.Group();
-    leaf.position.x = 17 * unit;
-    hinge.position.set(-17 * unit, (i === 2 ? 13 : 15) * unit, 0.02);
+    const wood = i === 2 ? standCard(stump, 130 * unit) : null,
+      size = DOORS[i]?.s ?? 1;
+    if (wood) {
+      wood.position.y = -7 * unit;
+      place.add(wood);
+    }
+    // the door, on its hinge, down on the grass behind its step
+    const leaf = standCard(door(o.hat), 56 * unit * 0.86 * size),
+      hinge = new THREE.Group(),
+      stone = standCard(doorstep, 20 * unit * size);
+    leaf.position.x = 17 * unit * size;
+    hinge.position.set(-17 * unit * size, -2 * unit, 0.02);
     hinge.add(leaf);
-    place.add(hinge);
+    stone.position.set(0, -6 * unit * size, 0.07);
+    place.add(hinge, stone);
     // what a finger finds: the whole foot of the trunk and the grass round it, for the door itself is small
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(i === 2 ? 1.05 : 1.2, 0.85, 0.7), new THREE.MeshBasicMaterial({ visible: false }));
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.85, 0.7), new THREE.MeshBasicMaterial({ visible: false }));
     // (a box out over the grass, or a finger just before the door finds the ground first)
     pad.position.set(0, 0.4, 0.27);
     pad.userData.live = pad.userData.walkIn = true;
@@ -472,7 +564,7 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
     f.wears = i;
     tower.push(f);
     yaw = yawAt(...base);
-    go(f, 'out', [f.x, f.z + 0.12], inPicture(SLOT[i], 0.13));
+    go(f, 'out', [f.x, f.z + 0.12], inPicture(SLOT[rank[i]], 0.13));
     sfx.door();
   }
   function go(f, does, from, to) {
@@ -494,7 +586,7 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
     const n = tower.length,
       turn = n > 1 ? 1 + (rounds % (n - 1)) : 0;
     // (to the side of their own doors, the outer doors furthest: on the way home nobody walks through another)
-    const row = [...tower].sort((a, b) => a.i - b.i);
+    const row = [...tower].sort((a, b) => rank[a.i] - rank[b.i]);
     tower.forEach((f, j) => {
       const at = row.indexOf(f) - (n - 1) / 2,
         side = at < 0 || (!at && j % 2) ? -1 : 1;
@@ -580,7 +672,7 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
           k = ease(f.t),
           top = heightOf(f.level),
           [x, z] = inPicture(
-            SLOT[f.i] * (1 - k) + 0.1 * Math.sign(SLOT[f.i]) * arc(f.t) + sway * top * 1.4 * k,
+            SLOT[rank[f.i]] * (1 - k) + 0.1 * Math.sign(SLOT[rank[f.i]]) * arc(f.t) + sway * top * 1.4 * k,
             0.13 + (f.level * LAYER - 0.13) * k
           );
         p.set(x, sy + (foot + top - sy) * k + 0.22 * arc(f.t), z);
@@ -638,7 +730,7 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
       f.open += (Number(through) - f.open) * Math.min(1, dt * 12);
       f.rattle = Math.max(0, f.rattle - dt);
       f.hinge.scale.x = 1 - 0.8 * f.open - 0.12 * Math.abs(Math.sin(f.rattle * 40)) * Math.min(1, f.rattle * 4);
-      f.wood.userData.turn(S, f.place);
+      f.wood?.userData.turn(S, f.place);
     }
 
     if (mode === 'build') {
