@@ -316,7 +316,7 @@ export default {
       root.add(st);
     }
     // (where she sits to listen: on the towel beside the music. A tap on the guitarist is the party, beachclub.js)
-    const LISTEN = [-4.35, -3.95];
+    const LISTEN = [-4.2, -4.35];
     const guitar = musician(S, 'gitarist', PEOPLE2.gitarist, PROPS2.noot2, -3.05, -4.75, {
       sound: () => S.sfx.song('oldmac', 'guitar'),
       play: [0, 1],

@@ -1,7 +1,7 @@
 // The high grass in the village and the forest that keeps the footprints of whoever walks through (tallgrass.js): where it grows, and how high.
 // The village has patches with short lawn between them, chosen on the map in docs/islands/grass-maps. The forest has it among the
 // trees that shut her out, so that the wood is dense, and on one way only, the lane of sleeping pines, from pine to pine.
-//   VILLAGE   the patches: [name, how high (1 is her knees), its corners in the world's measure (rounded off here)]
+//   VILLAGE, CASTLE   the patches: [name, how high (1 is her knees), its corners in the world's measure (rounded off here)]
 //   wildGrass(S, spots, o)   puts them down in one piece
 //     o.ok(x, z, tall)   how much of it may grow there, 0 .. 1 (the set's measure): not on a way, in the water, on a bed
 //     o.figs()           the figures of this island that walk or lie in it: they leave footprints too
@@ -35,6 +35,21 @@ export const VILLAGE = [
   ['playground', 1, [[-34.8, -9], [-33.4, -12.2], [-30.6, -13.9], [-26, -14.6], [-21.6, -14.6], [-20.6, -13.4], [-24, -13.3], [-29, -13], [-32.8, -11], [-34.2, -8.4], [-34, -5.4], [-35, -5]]],
   // (lower: it stands before the playground's camera)
   ['ridge', 0.7, [[-32.6, -3.9], [-27, -4.1], [-22, -2.6], [-21.8, -1], [-24, -0.9], [-27, -1.7], [-32.4, -1.5]]]
+];
+// The castle's: only at its wild edges, among the rocks, by the mill, the springs and the carousel. The court, the maze and the lawn before the castle's door are
+// clipped, and the picnic island is for sitting on
+export const CASTLE = [
+  // (behind the landing, up to the cypresses; and the corner by the stream on the camera's side, lower)
+  ['landing', 0.85, [[141.8, 3.4], [147, 3.4], [147.2, 5.4], [144.6, 6], [141.8, 6.6]]],
+  ['stream', 0.62, [[142.8, 11], [145, 10.8], [147.4, 10.9], [147.6, 13], [143.4, 13.2]]],
+  // (the mill's meadow, on the camera's side of the way)
+  ['mill', 0.9, [[150, 11], [153.4, 11], [155.6, 10.4], [157.4, 9.2], [158.8, 9], [158.8, 13.4], [150, 13.4]]],
+  // (the swans' east bank, where nobody walks)
+  ['swans', 0.9, [[181.4, 6], [183.6, 4.4], [187, 6], [186.6, 11.6], [181.6, 11.8]]],
+  // (between the springs and the waterworks, clear of the cave's mouth; and among the giant flowers)
+  ['springs', 0.85, [[142.4, -15.6], [145.4, -14.8], [149.8, -14.2], [149.2, -12.4], [147, -11.2], [145.4, -11.4], [145, -13.4], [142.4, -14.2]]],
+  ['giants', 0.85, [[151.4, -13], [155.6, -13], [155.6, -5.4], [153.4, -5.4], [153.6, -9.4], [151.6, -11]]],
+  ['carousel', 0.85, [[189, -10.8], [193, -11], [193, -4.6], [188.6, -4.6], [189.4, -7.4]]]
 ];
 /** how much grows `d` from the land's edge: a tuft is .8 wide, so none stands so near that its blades hang out over the cliff */
 export const byEdge = d => (d < 0.45 ? 0 : Math.min(1, 0.45 + (d - 0.45) * 1.1));
