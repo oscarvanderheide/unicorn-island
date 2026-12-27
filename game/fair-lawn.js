@@ -69,7 +69,7 @@ export function prints(S, fair, { WAYS, ENDS, TOP }) {
       return [Math.cos(a) * q, Math.sin(a) * q];
     }),
     inside = (x, z, not) =>
-      WAYS.some(([l, w], i) => i !== not && steps(l, 0.3).some(([a, b]) => Math.hypot(a - x, b - z) < w / 2 + 0.05)) || ENDS.some(([a, b, r], i) => i !== not - 1 && Math.hypot(a - x, b - z) < r + 0.05);
+      WAYS.some(([l, w], i) => i !== not && steps(l, 0.3).some(([a, b]) => Math.hypot(a - x, b - z) < w / 2 + 0.05)) || ENDS.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + 0.05);
   /** a border stone: a half round of thick card, no two quite as high, and it throws a shadow on the path */
   let nth = 0;
   const stone = (x, z, turn, col) => {
@@ -78,24 +78,29 @@ export function prints(S, fair, { WAYS, ENDS, TOP }) {
       high = 0.075 + ((nth++ * 7) % 5) * 0.009;
     g.add(slab(half(0.15).map(([a, b]) => [x + a * c - b * s, z + a * s + b * c]), TOP + high, high, paper(col), whiteEdge));
   };
-  // a border of stones along both sides, open where another way begins
+  // A border of stones with gaps, only round the outside of the paths' one shape: none where another way begins, none inside the
+  // round before a ride, and none across the side of that round where one steps on to the ride (north of it, at all four)
+  const tone = () => (nth % 2 ? '#e9a48f' : '#fff3df'),
+    APART = 0.68;
   WAYS.forEach(([l, w], i) => {
-    steps(l, 0.34, 0.1).forEach(([x, z, tx, tz], j) => {
+    steps(l, APART, 0.2).forEach(([x, z, tx, tz]) => {
       for (const s of [-1, 1]) {
         const a = x - tz * s * (w / 2 - 0.02),
           b = z + tx * s * (w / 2 - 0.02);
         if (inside(a, b, i)) continue;
-        stone(a, b, Math.atan2(tz, tx) + (s > 0 ? Math.PI : 0), j % 2 ? '#e9a48f' : '#fff3df');
+        stone(a, b, Math.atan2(tz, tx) + (s > 0 ? Math.PI : 0), tone());
       }
     });
   });
-  ENDS.forEach(([x, z, r], i) => {
-    const n = Math.round((TAU * r) / 0.34);
+  ENDS.forEach(([x, z, r]) => {
+    const n = Math.round((TAU * r) / APART);
     for (let j = 0; j < n; j++) {
       const a = (j / n) * TAU,
         p = [x + Math.cos(a) * (r - 0.02), z + Math.sin(a) * (r * 0.94 - 0.02)];
+      // (the planks, boards and entrances are as wide as the path, 1.6)
+      if (p[1] < z && Math.abs(p[0] - x) < 0.95) continue;
       if (WAYS.some(([l, w]) => steps(l, 0.3).some(([u, v]) => Math.hypot(u - p[0], v - p[1]) < w / 2 + 0.05))) continue;
-      stone(...p, a + Math.PI / 2, j % 2 ? '#e9a48f' : '#fff3df');
+      stone(...p, a + Math.PI / 2, tone());
     }
   });
   const R = rng(77);
