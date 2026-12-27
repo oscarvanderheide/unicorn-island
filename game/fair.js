@@ -18,6 +18,8 @@ export const ALONE = ['jungle', 'square', 'asked', 'paper', 'small', 'party'];
  *  white: with little on it, white paper would not be seen for hers in a white fair */
 export const PAPERS = ['#f6b9ce', '#aadfc9', '#434b82', '#cbb5ef', '#bd9065', '#3d7a74'];
 export const SPOTS = {
+  // (where the wave leaves her, and the glade where the wood begins)
+  ashore: [0.9, 46.3],
   landing: [-24.6, 36.2],
   snake: [-12.5, 33.7],
   bell: [-6.2, 28.8],

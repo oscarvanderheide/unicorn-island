@@ -7,8 +7,8 @@ const GREEN = ['#7fb583', '#8fc28d', '#a2cf98'],
   STEP = 0.75,
   IN = 0.5;
 
-/** `sand`: the island's outline */
-export function shoreline(S, fair, sand) {
+/** `sand`: the island's outline; `beach`: where another shore lies before it, nothing grows here (fair-ashore.js) */
+export function shoreline(S, fair, sand, beach) {
   const stones = new THREE.Group(),
     green = new THREE.Group();
   green.userData.walkIn = true;
@@ -70,7 +70,7 @@ export function shoreline(S, fair, sand) {
     if (gone < STEP || !l) return;
     gone = 0;
     k++;
-    if (x < -44 && z > -1 && z < 26.4) return;
+    if ((x < -44 && z > -1 && z < 26.4) || inPoly(beach, x, z)) return;
     let nx = (z - b) / l,
       nz = (a - x) / l;
     if (!inPoly(sand, x + nx * IN, z + nz * IN)) [nx, nz] = [-nx, -nz];

@@ -603,7 +603,10 @@ folding cake, the parrot's drums, the party train, the merry-go-round.
 
 | File | Sound | s | × | C | What |
 | --- | --- | --- | --- | --- | --- |
-| `soft-landing` | comes down through big leaves, one after the other, on a bed of them | 1.6 | 1 | N | she lands |
+| `into-the-sea` | she falls into the sea from high up: a big round splash, and then dull under water | 1.8 | 1 | N | she lands (`splash`) |
+| `washed-up` | a wave takes her along, runs out over the sand and draws back | 4 | 1 | N | `fair-ashore.js` (`gust`, `splash`) |
+| `sand-hole` | a hole in wet sand sighs, small and round, a little water in it | 0.8 | 4 | S | the three holes, by turns (`blub`) |
+| `sand-jet` | water comes up out of the sand, higher and higher, and falls back | 1.2 | 3 | N | standing on a hole (`puff`, `whoosh`) |
 | `red-flyby` | something flies by behind the trunks, quick wings, gone | 0.8 | 2 | S | the parrot, not seen yet |
 | `parrot` | a cheeky low squawk, not shrill | 0.5 | 5 | N | he calls her on ✓ `parrot` |
 | `parrot-giggle` | a parrot doing a child's giggle: nearly right, a little croaky at the end | 0.9 | 2 | N | the joke in the jungle |
