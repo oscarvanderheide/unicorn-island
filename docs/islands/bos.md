@@ -90,6 +90,13 @@ Older layouts and inventories: [history/bos.md](../history/bos.md).
 **One bug in each clearing** (2026-12-23, `bosbugs.js`; the landing glade's `ladybug.js`), creeping about on open grass on a small round, with nothing
 of its own standing there. No second one in any of them: finding the next is the fun.
 
+**High grass** (`game/wildgrass.js`): darker and longer than the village's, no flowers. Below the treehouse, on the hidden way to the owl's nest (the highest,
+it closes behind her), on the way up from the jetty, either side of the cabin's door, on both rims of the landing glade, on the way to the treehouse, and at the south rims
+of the fawn's, the boars' and the beech's clearings. Along the lane of sleeping pines it is low, so that the egg shows and the lane feels like a secret
+path. It bends for the animals, the bugs and the egg too. Kept short: the middle of the beech's clearing, before the cave, the picnic, the witch's garden,
+the hedgehog's nook and the gnomes' doors, and the spot where the red toadstool comes up. Map: [grass-maps/bos.jpg](grass-maps/bos.jpg). Test:
+`ONLY=bos node cdp.mjs tests/t-wildgrass.mjs` (`lane` and `asleep`: the lane).
+
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
 - **The fawn's glade**: squirrel, puffball and coin have nothing to do with each other or the fawn. Swap test: its squirrel and the oak's, or its puffball and the boars' toadstool, could trade places.

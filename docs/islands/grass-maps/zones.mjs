@@ -1,6 +1,5 @@
-// Where the grass that bends (game/tallgrass.js) could grow on the village and in the forest: a proposal, nothing of it is built.
-// Every outline is in the world's measure ([x, z], as in tmp-shots/map-<set>.json), so a chosen one can become a `high` for tallGrass:
-// take the set's ORIGIN off it, and keep the ways and the water out as draw.mjs does.
+// Where the grass that bends (game/tallgrass.js) could grow on the village and in the forest, as it was drawn to choose from. All of `go` and `ask` was built, and the forest's B, low (game/wildgrass.js, which holds the patches now).
+// Every outline is in the world's measure ([x, z], as in tmp-shots/map-<set>.json).
 //   go    fits: ground without a use of its own, seen and walked through
 //   ask   could be, and why it is a choice
 //   no    stays short: something low lies there, or the ground is open for a reason

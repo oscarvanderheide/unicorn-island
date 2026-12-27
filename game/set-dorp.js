@@ -55,6 +55,7 @@ import { hut } from './fortune.js';
 import { fortuneIsle, mossPatch } from './fortuneisle.js';
 import { drawbridge } from './drawbridge.js';
 import { cardField } from './cardfield.js';
+import { wildGrass, VILLAGE } from './wildgrass.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
@@ -2079,6 +2080,27 @@ export default {
       const m = o && o.tuft ? 0.3 : 0;
       if (x > -11.4 + m && x < 3.2 - m && z > 15.6 + m && z < 22.4 - m) planted.splice(i, 1);
     } // nothing wild grows among the planted flowers (flowerplot.js)
+    // high grass that bends, in patches of its own (wildgrass.js): off the ways, the beds and the water, and round what stands there. A loose
+    // tuft that stood in one is part of it now
+    const highGrass = wildGrass(S, VILLAGE, {
+      ok: (x, z) => {
+        const on = groundAt(x, z);
+        if (!on || inPoly(brookCut, x, z) || inPoly(POND, x, z) || edgeDist(POND, x, z) < 0.45) return 0;
+        const rise = RISES.find(r => edgeDist(r.pts, x, z) < 0.35);
+        if (rise && !(inPoly(rise.pts, x, z) && edgeDist(rise.pts, x, z) > 0.3)) return 0;
+        if (laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.25)) return 0;
+        if (PLOTS.some(([cx, cz, rx, rz]) => ((x - cx) / (rx + 0.65)) ** 2 + ((z - cz) / (rz + 0.6)) ** 2 < 1)) return 0;
+        if (S.solids.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.1)) return 0;
+        return Math.min(1, edgeDist(on, x, z) / 0.7);
+      },
+      ground: yAt,
+      figs: () => [S.eggCard(), theDog.f, ...theHerd.figs, ...theFruit.all.map(b => b.f)],
+      hues: ['#729a46', '#8fb35c', '#8fb554', '#b9d480'],
+      // (buttercups: the daisies are the fair's)
+      daisies: ['#f7d55c', '#e0a63a']
+    });
+    for (let i = planted.length - 1; i >= 0; i--)
+      if (planted[i][3]?.tuft && highGrass.high(planted[i][0], planted[i][2])) planted.splice(i, 1);
     let pi = 0;
     const grass = meadow(S, planted.length, () => planted[pi++] || null, 401, 0, undefined, bunch);
     // the lawn sprinkler in the shed (sprinkler.js): taken out, put down anywhere, it waters daisies up out of the grass
@@ -2130,6 +2152,7 @@ export default {
         thePlots.step(e);
         theGlass.step(e);
         garden.step(e);
+        highGrass.step(e);
         theFountain.step(e);
         pigeons.step(e);
         feeder.step(e);

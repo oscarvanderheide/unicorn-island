@@ -2,7 +2,8 @@
 //   tallGrass(S, { box, high, hues, daisies })   one drawing on the screen for all of it, however many tufts
 //     box    [x0, z0, x1, z1], the set's measure: where there may be grass
 //     high   (x, z) => how high it stands there, 0 none .. 1 up to her knees (more is longer grass)
-//     hues   the greens of the fan behind and the one before it, each with its cut edge; `daisies`: false for none
+//     ground (x, z) => how high the land lies there (0)
+//     hues   the greens of the fan behind and the one before it, each with its cut edge; `daisies`: false for none, or [petals, heart], their colours
 //     walkers () => [[x, z, r]]: who else than the girls and the unicorn walks through it (the set's measure)
 // How it bends: a small sheet over the box remembers for every quarter of a step which way the grass lies and how flat; whoever walks presses on it, and every
 // frame it rises a little. The card of a tuft looks its bend up in that sheet by itself, so a thousand tufts cost no more thought than ten.
@@ -61,7 +62,7 @@ function draw(g, v, [dark, darkRim, light, lightRim], daisies) {
       g.moveTo(x + 6, H - 20);
       g.lineTo(x, y);
       g.stroke();
-      g.fillStyle = '#fffaf0';
+      g.fillStyle = daisies[0] || '#fffaf0';
       g.beginPath();
       for (let i = 0; i < 7; i++)
         g.ellipse(
@@ -74,7 +75,7 @@ function draw(g, v, [dark, darkRim, light, lightRim], daisies) {
           7
         );
       g.fill('nonzero');
-      g.fillStyle = '#f3c65c';
+      g.fillStyle = daisies[1] || '#f3c65c';
       g.beginPath();
       g.arc(x, y, 5.4, 0, 7);
       g.fill();
@@ -83,7 +84,7 @@ function draw(g, v, [dark, darkRim, light, lightRim], daisies) {
 }
 
 const LAWN = ['#76ab74', '#8dbd86', '#8fc285', '#b3d9a0'];
-export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues = LAWN, daisies = true }) {
+export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues = LAWN, daisies = true, ground = () => 0 }) {
   const { root, girl, sfx } = S,
     [x0, z0, x1, z1] = box,
     [ox, oz] = S.at([0, 0]),
@@ -178,7 +179,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     // daisies stand together, here and there
     daisy = (x, z) => Math.sin(x * 0.9 + 1.3 * Math.sin(z * 0.7)) * Math.sin(z * 0.8 + 0.6) > 0.72;
   at.forEach(([x, z, h], i) => {
-    q.position.set(x, 0, z);
+    q.position.set(x, ground(x, z), z);
     q.rotation.y = (R() - 0.5) * 0.7;
     q.scale.set(0.8 + h * 0.3, h, 1);
     q.updateMatrix();
@@ -231,7 +232,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     tufts: at.length,
     step({ dt }) {
       const near = [
-        ...movers(S).map(f => [f, f.x - ox, f.z - oz, f === girl || f === S.uni ? 0.62 : 0.56, f.y + (f.lift || 0)]),
+        ...movers(S).map(f => [f, f.x - ox, f.z - oz, f === girl || f === S.uni ? 0.62 : 0.56, f.y + (f.lift || 0) - ground(f.x - ox, f.z - oz)]),
         ...walkers().map((p, i) => [i, p[0], p[1], p[2], 0])
       ];
       let rustle = false;

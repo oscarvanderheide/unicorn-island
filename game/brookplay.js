@@ -1605,6 +1605,7 @@ export function brookAnimals(S, brook, { sheep, hen, dog, crates }) {
     me.t = 0;
   };
   return {
+    figs: out.map(o => o.f),
     step({ dt }) {
       show(Math.min(dt, 0.05));
       for (const { f, me } of out)

@@ -1389,6 +1389,7 @@ function buildSet(def) {
       eggF.hopV = 2.6;
     }, // the egg is hers: it hops along behind her
     eggAt: () => [eggF.x, eggF.z],
+    eggCard: () => eggF,
     eggHop: v => {
       if (!(eggF.hop > 0)) eggF.hopV = v;
     },
