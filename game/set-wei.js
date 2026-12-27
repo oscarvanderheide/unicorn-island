@@ -1842,15 +1842,19 @@ export default {
         N = x => [x, gN(x)],
         Z = x => [x, gS(x)];
       // (in the gorge she and the camera look east along the walls: what grows there turns to meet them)
-      const WEST = [-1.3, 0],
-        inGorge = q => ({ ...q, turn: WEST });
+      // (whole and clear of the rock, so a little smaller, and the ferns turned less: the stones between them stay free)
+      const inGorge = q => ({
+        ...q,
+        k: q.k * (q.kind === 'trail' ? 1 : 0.85),
+        turn: [q.kind === 'fern' ? -0.6 : -1, 0]
+      });
       rockGarden(S, [
-        // the gorge: ferns at the water, bellflowers and cushions at her height and a little above, thicker towards the fall
+        // the gorge: ferns on wet stones at the water, bellflowers and cushions at her height and a little above, thicker towards the fall
         ...[39.9, 40.5, 42.6, 45.2, 45.8, 48.4, 49.1, 49.6].map((x, i) =>
-          inGorge(fern(x < 43.6 ? R1 : x < 47.6 ? R2 : R3, x, gN(x), H_GRASS + 0.02, 0.85 + (i % 3) * 0.12))
+          inGorge(fern(x < 43.6 ? R1 : x < 47.6 ? R2 : R3, x, gN(x), WATER + 0.06, 0.85 + (i % 3) * 0.12))
         ),
         ...[41.4, 44.2, 44.7, 47.0, 49.0, 50.6, 51.1].map((x, i) =>
-          inGorge(fern(x < 43.8 ? S1 : x < 48 ? S2 : S3, x, gS(x), H_GRASS + 0.02, 0.85 + (i % 3) * 0.12))
+          inGorge(fern(x < 43.8 ? S1 : x < 48 ? S2 : S3, x, gS(x), WATER + 0.06, 0.85 + (i % 3) * 0.12))
         ),
         inGorge(cushion(R1, N(41.6), 1.5, 0, 0.9, true)),
         inGorge(cushion(R2, N(44.4), 2.0, 1, 1, true)),
@@ -1862,7 +1866,7 @@ export default {
         inGorge(cushion(S3, Z(49.9), 1.7, 1, 0.9, true)),
         inGorge(trail(R1, N(40.6), 4.2, 3, 0)),
         inGorge(trail(R2, N(45.6), 5.4, 3, 1, 1.1)),
-        inGorge(trail(R3, N(48.4), 4.7, 3, 0)),
+        inGorge(trail(R3, N(49.0), 4.7, 3, 0)),
         inGorge(trail(S1, Z(41.6), 3.6, 2, 2)),
         inGorge(trail(S2, Z(46.4), 4.6, 3, 0, 1.1)),
         inGorge(trail(S3, Z(50.4), 4.0, 2, 1)),

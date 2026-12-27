@@ -365,12 +365,14 @@ export function strata(S, rocks, base, cols = ['#a89d97', '#bfb5ac', '#a0979a'])
  *    { kind: 'trail', y (the rim it hangs from), n (how many side by side), v (its colour: 0 lilac, 1 pink, 2 white), k (size) }
  *    { kind: 'cushion', y, v, k, hang }   on a little shelf of rock; `hang`: a trail falling from it too
  *    { kind: 'fern', y, k }               its foot at height y
- *  and `turn`: [x, z] to lean its face that way */
+ *  and `turn`: [x, z] to lean its face that way. A turned plant stands out from the rock on its own stone, far enough that
+ *  the end nearest the rock is clear of it: nothing of it is inside the wall */
 export function rockGarden(S, list) {
   const kinds = { trail: TRAIL, cushion: CUSHION, fern: FERN },
     cells = [];
   // the one sheet: each drawing in a cell of its own
-  const CW = 320,
+  // (a cell is wider than the widest drawing, a fern: else the next cell's edge shows beside a plant as a loose white sliver)
+  const CW = 400,
     CH = 480,
     COLS = 5,
     where = {};
@@ -396,6 +398,14 @@ export function rockGarden(S, list) {
     });
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
+  // (a face `f` turned by `turn`, `s` of the way: [which way it looks, along it, how far it reaches out per width])
+  const turned = (f, turn, s = 1) => {
+    const x = f.nx + turn[0] * s,
+      z = f.nz + turn[1] * s,
+      l = Math.hypot(x, z) || 1,
+      q = [x / l, z / l];
+    return { q, t: [q[1], -q[0]], reach: Math.abs(q[1] * f.nx - q[0] * f.nz) };
+  };
   const sheet = sheetMaker(),
     shelf = [],
     put = (k, v, f, y, scale, off, o = {}) => {
@@ -408,30 +418,53 @@ export function rockGarden(S, list) {
         u1 = u0 + (D.w * 2) / (CW * COLS),
         vt = 1 - Math.floor(i / COLS) / ROWS,
         vb = vt - (D.h * 2) / (CH * ROWS),
-        // (`turn`: which way it looks more than the rock does, where she only ever passes along the face: the gorge)
-        [qx, qz] = o.turn ? [f.nx + o.turn[0], f.nz + o.turn[1]] : [f.nx, f.nz],
-        ql = Math.hypot(qx, qz) || 1,
-        tx = qz / ql,
-        tz = -qx / ql,
+        tx = f.nz,
+        tz = -f.nx,
         [a, b] = o.flip ? [u1, u0] : [u0, u1],
         row = (yy, out, t) => [
           [f.x - (tx * W) / 2 + f.nx * out, yy, f.z - (tz * W) / 2 + f.nz * out, a, vt + (vb - vt) * t],
           [f.x + (tx * W) / 2 + f.nx * out, yy, f.z + (tz * W) / 2 + f.nz * out, b, vt + (vb - vt) * t]
+        ],
+        // (turned `s` of the way, its near end `gap` off the rock)
+        swung = (yy, gap, t, s = 1) => {
+          const d = turned(f, o.turn, s),
+            out = gap + (W / 2) * d.reach;
+          return spread(yy, f.x + f.nx * out, f.z + f.nz * out, d.t, t);
+        },
+        spread = (yy, x, z, [ax, az], t) => [
+          [x - (ax * W) / 2, yy, z - (az * W) / 2, a, vt + (vb - vt) * t],
+          [x + (ax * W) / 2, yy, z + (az * W) / 2, b, vt + (vb - vt) * t]
         ];
       // a trail lies over the rim and hangs a little off the face, further off at its loose end; the others lean out from their foot
-      const rows =
-        k === 'trail'
-          ? [
+      const rows = o.edge
+        ? // (from a shelf's edge, straight down: laid over it, its top showed as white slivers on the stone)
+          [spread(y + 0.03, ...o.edge, turned(f, o.turn).t, 0), spread(y - H * 0.97, ...o.edge, turned(f, o.turn).t, 1)]
+        : o.turn && k === 'trail'
+          ? // (flat over the rim, and turning as it comes down)
+            [
               row(y + 0.05, off - 0.1, 0),
               row(y + 0.01, off + 0.05, 0.09),
-              row(y - H * 0.5, off + 0.06, 0.55),
-              row(y - H * 0.93, off + 0.13, 1)
+              swung(y - H * 0.5, 0.09, 0.55, 0.3),
+              swung(y - H * 0.93, 0.1, 1, 0.5)
             ]
-          : [
-              row(y + H, off + (k === 'fern' ? 0.16 : 0.02), 0),
-              row(y + H * 0.45, off + 0.03, 0.55),
-              row(y - H * 0.03, off, 1)
-            ];
+          : o.turn
+            ? [
+                swung(y + H, k === 'fern' ? 0.14 : 0.08, 0),
+                swung(y + H * 0.45, 0.08, 0.55),
+                swung(y - H * 0.03, 0.06, 1)
+              ]
+            : k === 'trail'
+              ? [
+                  row(y + 0.05, off - 0.1, 0),
+                  row(y + 0.01, off + 0.05, 0.09),
+                  row(y - H * 0.5, off + 0.06, 0.55),
+                  row(y - H * 0.93, off + 0.13, 1)
+                ]
+              : [
+                  row(y + H, off + (k === 'fern' ? 0.16 : 0.02), 0),
+                  row(y + H * 0.45, off + 0.03, 0.55),
+                  row(y - H * 0.03, off, 1)
+                ];
       for (let r = 0; r < rows.length - 1; r++) sheet.quad(rows[r][0], rows[r][1], rows[r + 1][1], rows[r + 1][0]);
     };
   list.forEach((q, i) => {
@@ -457,19 +490,36 @@ export function rockGarden(S, list) {
         );
       }
     } else if (q.kind === 'cushion') {
-      shelf.push([f0, q.y, k]);
-      if (q.hang) put('trail', (q.v || 0) + 3, f0, q.y - 0.02, k * 0.55, 0.22, { turn: q.turn });
+      let edge = null;
+      if (q.turn) {
+        // (its stone is turned with it, and as long as it is)
+        const { q: d } = turned(f0, q.turn),
+          x = f0.x + f0.nx * 0.2 * k,
+          z = f0.z + f0.nz * 0.2 * k;
+        shelf.push({ x, z, y: q.y, rx: 0.5 * k, rz: 0.3 * k, d });
+        edge = [x + d[0] * (0.3 * k + 0.02), z + d[1] * (0.3 * k + 0.02)];
+      } else shelf.push({ x: f0.x, z: f0.z, y: q.y, rx: 0.42 * k, rz: 0.26 * k, d: [f0.nx, f0.nz] });
+      if (q.hang) put('trail', (q.v || 0) + 3, f0, q.y - 0.02, k * 0.55, 0.22, { turn: q.turn, edge });
       put('cushion', (q.v || 0) + 2 + 3 * (i % 2), f0, q.y, k, 0.13, { flip: R() > 0.5, turn: q.turn });
-    } else put('fern', i, f0, q.y, k * (0.9 + R() * 0.25), 0.1, { flip: R() > 0.5, turn: q.turn });
+    } else {
+      const size = k * (0.9 + R() * 0.25);
+      if (q.turn) {
+        // (a wet stone at the rock's foot to grow on)
+        const { q: d, reach } = turned(f0, q.turn),
+          out = 0.06 + 0.45 * size * reach;
+        shelf.push({ x: f0.x + f0.nx * out, z: f0.z + f0.nz * out, y: q.y, rx: 0.3 * k, rz: 0.2 * k, d });
+      }
+      put('fern', i, f0, q.y, size, 0.1, { flip: R() > 0.5, turn: q.turn });
+    }
   });
   // the little shelves: a flat stone stuck in the face, its nose out
-  for (const [f, y, k] of shelf) {
-    const geo = new THREE.CylinderGeometry(0.42 * k, 0.24 * k, 0.16, 9);
-    geo.scale(1, 1, 0.62);
+  for (const { x, y, z, rx, rz, d } of shelf) {
+    const geo = new THREE.CylinderGeometry(rx, rx * 0.57, 0.16, 9);
+    geo.scale(1, 1, rz / rx);
     const m = new THREE.Mesh(geo, paper('#bdb3ab', { extra: { flatShading: true } }));
     m.castShadow = m.receiveShadow = true;
-    m.position.set(f.x, y - 0.08, f.z);
-    m.rotation.y = Math.atan2(f.nx, f.nz);
+    m.position.set(x, y - 0.08, z);
+    m.rotation.y = Math.atan2(d[0], d[1]);
     S.root.add(m);
   }
   const m = sheet.mesh(
