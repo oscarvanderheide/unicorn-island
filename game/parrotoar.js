@@ -22,7 +22,7 @@
 // Kept in the save as gear.parrotOar: 'taken' (it has the oar, on its rock) or 'back'.
 import { along as curve } from './witchfly.js';
 import { THREE, WATER_Y } from './kit.js';
-import { paperOar } from './boat.js';
+import { paperOar, HULL_SIZE } from './boat.js';
 
 const BEAK = [138, 72],
   FEET = [96, 172]; // (on the parrot's card, animals2.js drawPapegaai: where the beak and the toes hold things)
@@ -123,8 +123,8 @@ export function oarThief(S, parrot, kit, perch) {
         oz = z - b.z,
         lx = ox * c - oz * s,
         lz = ox * s + oz * c;
-      if (lx > -0.98 && lx < 1.05 && Math.abs(lz) < 0.4) g = Math.max(g, WATER_Y + 0.4);
-    } // (the boat as a box up to its seats and rim)
+      if (lx > HULL_SIZE.back - 0.08 && lx < HULL_SIZE.bow + 0.06 && Math.abs(lz) < HULL_SIZE.wide + 0.06) g = Math.max(g, WATER_Y + 0.4);
+    } // (the boat as a box up to its rim)
     return g;
   };
   /* ---------- the oar: one rigid card, held at G (a point on it `grip` along from its middle), pointing d (from the grip to the blade) ---------- */

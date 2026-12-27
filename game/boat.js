@@ -22,6 +22,7 @@ import { come, home, mine, run } from './sister.js';
 import { THREE, paper, slab, card, whiteEdge, edgeMat, uvGen, paperBump, WATER_Y } from './kit.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
 import { ANIMALS2 } from './animals2.js';
+import { babyPose } from './figures.js';
 import { ROEI } from './kids.js';
 
 const m3 = (geo, col) => {
@@ -29,6 +30,24 @@ const m3 = (geo, col) => {
   m.castShadow = m.receiveShadow = true;
   return m;
 };
+/** the boat's own measure: from its stern to where it narrows to its bow, and half its width. Long and wide enough for three
+ *  behind one another: turned any way, nobody's knees or tail come through its sides */
+export const HULL_SIZE = { back: -1.28, taper: 0.68, bow: 1.4, wide: 0.42 };
+/** who sits where: along the boat from its middle towards its bow, and how high above the water: the girls on the benches,
+ *  the unicorn on the floor. Whoever is put in the boat elsewhere (fair-ride.js, fair-cliff.js, starchase.js) goes by this too */
+export const SEATS = { uni: -0.84, girl: -0.13, zus: 0.52, bench: 0.26, floor: 0.1 };
+/** the unicorn sitting down in the boat, whenever `uni.inBoat` is set and she is seen from the side and does nothing else */
+export function sitsInBoat(uni) {
+  if (uni.boatAct) return;
+  const act = uni.act;
+  uni.boatAct = true;
+  uni.act = (...b) => {
+    if (uni.inBoat && !uni.walking && !uni.strolling && (uni.view || 'side') === 'side' && uni.H < 1.3)
+      uni.setFrame(babyPose('sit'), 'side');
+    else act?.(...b);
+  };
+}
+const REACH = HULL_SIZE.bow + 0.12; // (how far before its middle the bow meets what is there)
 const SPEED = 3.4,
   TURN = 2.4,
   DOCK = 2.8;
@@ -67,6 +86,7 @@ const HULL = (() => {
   x.stroke();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
   t.anisotropy = 4;
   return new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, bumpMap: paperBump, bumpScale: 0.6 });
 })();
@@ -157,94 +177,99 @@ export function ferry(S, ends0) {
       g.add(m);
       return m;
     };
-    const L = Math.hypot(0.7, 0.34);
+    const { back, taper, bow, wide } = HULL_SIZE,
+      LS = taper - back,
+      L = Math.hypot(bow - taper, wide);
     for (const s of [-1, 1]) {
       side(
         [
           [0, 0.03],
           [0.06, -0.05],
           [0.16, -0.08],
-          [1.2, -0.08],
-          [1.2, 0.37],
-          [0.6, 0.35],
-          [0.25, 0.38],
+          [LS, -0.08],
+          [LS, 0.37],
+          [1.1, 0.35],
+          [0.35, 0.38],
           [0, 0.44]
         ],
-        -0.9,
-        s * 0.34,
+        back,
+        s * wide,
         0
       ); // (the long side, the stern a little up)
       side(
         [
           [0, -0.08],
-          [0.42, -0.06],
-          [0.66, 0.03],
+          [L * 0.54, -0.06],
+          [L * 0.85, 0.03],
           [L, 0.17],
           [L + 0.03, 0.42],
           [L - 0.02, 0.54],
-          [0.5, 0.42],
+          [L * 0.64, 0.42],
           [0, 0.37]
         ],
-        0.3,
-        s * 0.34,
-        Math.atan2(s * 0.34, 0.7)
+        taper,
+        s * wide,
+        Math.atan2(s * wide, bow - taper)
       ); // (to the bow, swept up)
     }
     side(
       [
         [0, 0.02],
-        [0.08, -0.08],
-        [0.6, -0.08],
-        [0.68, 0.02],
-        [0.68, 0.44],
-        [0.34, 0.4],
+        [0.1, -0.08],
+        [2 * wide - 0.1, -0.08],
+        [2 * wide, 0.02],
+        [2 * wide, 0.44],
+        [wide, 0.4],
         [0, 0.44]
       ],
-      -0.9,
-      -0.34,
+      back,
+      -wide,
       -Math.PI / 2
     ); // the stern
     const top = [
-      [-0.9, -0.33],
-      [0.3, -0.33],
-      [0.99, 0],
-      [0.3, 0.33],
-      [-0.9, 0.33]
+      [back, -wide + 0.01],
+      [taper, -wide + 0.01],
+      [bow - 0.01, 0],
+      [taper, wide - 0.01],
+      [back, wide - 0.01]
     ];
     g.add(slab(top, -0.05, 0.03, paper('#7fb2d2'), whiteEdge));
     g.add(
       slab(
-        top.map(([x, z]) => [x * 0.95 + 0.01, z * 0.9]),
-        0.13,
+        top.map(([x, z]) => [x * 0.96, z * 0.94]),
+        SEATS.floor,
         0.03,
         paper('#e8d5b0'),
         whiteEdge
       )
     ); // the floor inside
-    for (const px of [-0.42, 0.2])
+    // two benches, well below the edge: whoever sits there sits in the boat, not on it
+    for (const px of [SEATS.girl, SEATS.zus])
       g.add(
         slab(
           [
-            [px - 0.09, -0.33],
-            [px + 0.09, -0.33],
-            [px + 0.09, 0.33],
-            [px - 0.09, 0.33]
+            [px - 0.1, -wide + 0.02],
+            [px + 0.1, -wide + 0.02],
+            [px + 0.1, wide - 0.02],
+            [px - 0.1, wide - 0.02]
           ],
-          0.36,
+          SEATS.bench,
           0.04,
           paper('#d9b384'),
           whiteEdge
         )
-      ); // two seats
+      );
   }
-  const oars = [{ o: paperOar(), s: 1 }];
-  oars[0].o.position.set(0.05, 0.42, 0.3);
+  // (at rest it lies on the edge at her side)
+  const OAR_Z = HULL_SIZE.wide - 0.04,
+    oars = [{ o: paperOar(), s: 1 }];
+  oars[0].o.position.set(0.05, 0.42, OAR_Z);
   g.add(oars[0].o); // (one oar, on her side)
   // a little pennant on a stick at the bow, so she can see which way it points
   {
-    const st = m3(new THREE.CylinderGeometry(0.012, 0.012, 0.7, 5), '#8d6a48');
-    // (a hair to the far side: her sister in the bow sits before it, or it stood across her face)
-    st.position.set(0.93, 0.75, -0.05);
+    const st = m3(new THREE.CylinderGeometry(0.012, 0.012, 0.46, 5), '#8d6a48');
+    // (short: coming towards us it stands before her sister in the bow, below her face)
+    st.position.set(HULL_SIZE.bow - 0.08, 0.68, -0.04);
     g.add(st);
     const fl = new THREE.Mesh(
       new THREE.ShapeGeometry(
@@ -252,7 +277,7 @@ export function ferry(S, ends0) {
       ),
       paper('#f4a6c4', { side: THREE.DoubleSide })
     );
-    fl.position.set(0.93, 1.08, -0.05);
+    fl.position.set(HULL_SIZE.bow - 0.08, 0.9, -0.04);
     fl.userData.live = true;
     g.add(fl);
     g.userData.flag = fl;
@@ -294,7 +319,8 @@ export function ferry(S, ends0) {
     wide = false,
     bumps = 0,
     fetchTo = -1;
-  let ends = ends0;
+  let ends = ends0,
+    aboard = false;
   const allEnds = () => {
     const more = (S.shared.jetties || []).filter(j => !ends0.some(e => e.name === j.name));
     if (ends.length !== ends0.length + more.length) ends = [...ends0, ...more];
@@ -308,8 +334,38 @@ export function ferry(S, ends0) {
       [sx, sz] = ends[i].stand;
     return { x: mx, z: mz, a: Math.atan2(-(mz - sz), mx - sx) };
   }; // moored: its bow out to sea, ready to go (Oscar, 2026-11-30: at the beach it lay with its bow to the jetty, and had to be turned right round before she could row east)
-  // how high a sister's seat is in it (the bench's top is at .36: her hem just on it), and how far the waves lift it now
-  const BENCH = 0.35;
+  // how high a sister's seat is in it (her hem just on the bench), and how far the waves lift it now
+  const BENCH = SEATS.bench - 0.01,
+    FLOOR = SEATS.floor + 0.005;
+  sitsInBoat(uni);
+  /* which side of them we see: from the side, or when it goes away from us or towards us from the back or the front. Then
+     she and her sister sit a little to either side, so that neither is hidden behind the other. `oarSide`: the side of the
+     boat (1 or -1 along its own z) her oar is on: ours, and it stays there while we see her back or her front */
+  const LOOK = new THREE.Vector3();
+  let seen = 'side',
+    oarSide = 1,
+    apart = 0;
+  const turned = () => {
+    S.camera.getWorldDirection(LOOK);
+    const l = Math.hypot(LOOK.x, LOOK.z) || 1,
+      vx = LOOK.x / l,
+      vz = LOOK.z / l,
+      fx = Math.cos(boat.a),
+      fz = -Math.sin(boat.a),
+      across = fx * -vz + fz * vx,
+      away = fx * vx + fz * vz;
+    seen = Math.abs(across) > (seen === 'side' ? 0.55 : 0.63) ? 'side' : away > 0 ? 'back' : 'front';
+    if (seen === 'side') oarSide = across > 0 ? 1 : -1;
+    const k = Math.max(0, Math.min(1, (Math.abs(away) - 0.84) / 0.13));
+    apart = k * k * (3 - 2 * k);
+    return Math.sign(across) || 1;
+  };
+  /** a spot in the boat: `along` towards its bow, `off` to its side */
+  const inIt = (along, off = 0) => {
+    const c = Math.cos(boat.a),
+      n = Math.sin(boat.a);
+    return [boat.x + c * along + n * off, boat.z - n * along + c * off];
+  };
   let sway = 0;
   const place = (x, z, a, bob) => {
     boat.x = x;
@@ -325,7 +381,7 @@ export function ferry(S, ends0) {
   }
   const oarsGo = (k, time) => {
     for (const { o, s } of oars) {
-      o.position.set(0.05 + oarOut, 0.42, 0.3);
+      o.position.set(0.05 + oarOut, 0.42, OAR_Z);
       o.rotation.set(0, s * (0.2 + Math.sin(time * 4.4) * 0.45 * k), Math.cos(time * 4.4) * 0.12 * k);
     }
   };
@@ -348,22 +404,29 @@ export function ferry(S, ends0) {
     girl.x += fx * c * 0.09;
     girl.z += fz * c * 0.09;
     girl.lift += Math.max(0, Math.sin(ph)) * 0.05 * k;
-    girl.lean = -c * 0.09 * girl.face;
+    girl.lean = seen === 'side' ? -c * 0.09 * girl.face : 0;
     const o = oars[0].o;
     if (oarOut) {
       oarsGo(0, 0);
       return;
     } // (the parrot has hold of it: parrotoar.js)
+    girl.poseName = 'vaar';
+    girl.stroke = Math.floor((((ph / (Math.PI * 2)) % 1) + 1) * ROEI) % ROEI;
     const h = S.hand();
     H0.set(h.x, h.y, h.z);
     g.updateMatrixWorld(true);
     g.worldToLocal(H0);
-    P0.set(-0.02, 0.44, (Math.cos(boat.a) >= -0.05 ? 1 : -1) * 0.36);
+    // (over the edge a little behind her hands; seen from the back or the front, a little before her)
+    P0.set(SEATS.girl + (girl.view === 'side' ? -0.12 : 0.1), 0.39, oarSide * HULL_SIZE.wide);
     U0.subVectors(H0, P0);
     if (U0.lengthSq() < 0.01) U0.set(1, 0.3, 0);
     U0.normalize();
     o.quaternion.setFromUnitVectors(X1, U0);
-    o.position.copy(H0).addScaledVector(U0, -0.6); // (the grip's end, at +.6 along the oar, in her hands; the shaft through the rowlock)
+    // (its end a hair behind her card, so that her fists are before it: they close round it)
+    S.camera.getWorldDirection(LOOK);
+    H0.set(h.x + LOOK.x * 0.03, h.y, h.z + LOOK.z * 0.03);
+    g.worldToLocal(H0);
+    o.position.copy(H0).addScaledVector(U0, -0.58); // (the grip's end, at +.6 along the oar, in her hands; the shaft through the rowlock)
     // the blade throws up a few drops where it goes in and where it comes out (not while the whale's fountain holds the boat up)
     const half = Math.floor(ph / Math.PI);
     if (half !== Math.floor(ph0 / Math.PI) && k > 0.2 && up < 0.05) {
@@ -382,16 +445,16 @@ export function ferry(S, ends0) {
       fz = -Math.sin(boat.a);
     for (const s of [0.24, -0.24])
       S.drops(
-        boat.x + fx * 1.05 - fz * s,
+        boat.x + fx * REACH - fz * s,
         WATER_Y + 0.06,
-        boat.z + fz * 1.05 + fx * s,
+        boat.z + fz * REACH + fx * s,
         2,
         1.6,
         fx * boat.v - fz * s * 4,
         fz * boat.v + fx * s * 4,
         1
       );
-    S.drops(boat.x - fx, WATER_Y + 0.06, boat.z - fz + 0.1, 2, 1.4, 0, 0, 1);
+    S.drops(boat.x + fx * (HULL_SIZE.back - 0.1), WATER_Y + 0.06, boat.z + fz * (HULL_SIZE.back - 0.1) + 0.1, 2, 1.4, 0, 0, 1);
   };
   // (how high the boat is lifted above the water: what an `auto` returns may say `up`, the whale's fountain)
   let up = 0;
@@ -426,37 +489,38 @@ export function ferry(S, ends0) {
   const seatSister = (k = 1, [sx, sz] = ends[at].stand) => {
     const z = S.zus();
     if (!crewOn || !z) return;
-    if (!mine(S, crewSeat)) come(S, crewSeat, [boat.x + Math.cos(boat.a) * 0.85, boat.z - Math.sin(boat.a) * 0.85]);
+    if (!mine(S, crewSeat)) come(S, crewSeat, inIt(SEATS.zus));
     // (the boat takes her past one island after another: that is no going away)
     z.ownerSet = S.where();
-    const fx = Math.cos(boat.a),
-      fz = -Math.sin(boat.a),
-      bx = boat.x + fx * 0.85,
-      bz = boat.z + fz * 0.85;
+    onBench(z, k, sx, sz);
+  };
+  /** her sister on the bench in the bow (`k` under 1: on her way there from (sx, sz)) */
+  const onBench = (z, k = 1, sx = 0, sz = 0) => {
+    const face = turned(),
+      [bx, bz] = inIt(SEATS.zus, -oarSide * 0.15 * apart);
     z.x = k < 1 ? sx + (bx - sx) * k : bx;
     z.z = k < 1 ? sz + (bz - sz) * k : bz;
     z.lift = (WATER_Y + BENCH + sway + up - (z.y || 0)) * k + (k < 1 ? Math.sin(k * Math.PI) * 0.4 : 0);
-    z.poseName = k > 0.5 ? 'sit' : null;
-    z.view = 'side';
+    z.poseName = k > 0.5 ? 'boot' : null;
+    z.view = k < 1 ? 'side' : seen;
     z.walking = false;
-    z.face = Math.sign(fx) || 1;
+    z.face = face;
   };
   const seat = (both = true) => {
     // she sits in the middle, her unicorn behind her
-    const fx = Math.cos(boat.a),
-      fz = -Math.sin(boat.a);
-    girl.x = boat.x + fx * 0.19;
-    girl.z = boat.z + fz * 0.19 + 0.05;
+    const face = turned();
+    [girl.x, girl.z] = inIt(SEATS.girl, oarSide * 0.15 * apart);
     girl.lift = WATER_Y + BENCH + sway + up - girl.y;
-    girl.poseName = 'sit';
-    girl.view = 'side';
-    if (Math.abs(fx) > 0.2) girl.face = Math.sign(fx);
+    girl.poseName = 'boot';
+    girl.view = seen;
+    girl.face = face;
     if (both && !uni.away) {
       uni.busy = true;
-      uni.x = boat.x - fx * 0.73;
-      uni.z = boat.z - fz * 0.73;
-      uni.lift = WATER_Y + 0.36 + sway + up - uni.y;
-      uni.face = girl.face;
+      [uni.x, uni.z] = inIt(SEATS.uni, -oarSide * 0.1 * apart);
+      uni.lift = WATER_Y + FLOOR + sway + up - uni.y;
+      uni.face = face;
+      uni.view = seen;
+      uni.inBoat = true;
     }
     seatSister();
   };
@@ -515,16 +579,19 @@ export function ferry(S, ends0) {
         // she climbs in from the jetty, her unicorn hops in behind
         const k = Math.min(1, t / 0.5),
           [sx, sz] = ends[at].stand;
-        girl.x = sx + (boat.x - sx) * k;
-        girl.z = sz + (boat.z + 0.05 - sz) * k;
+        const [bx, bz] = inIt(SEATS.girl),
+          [ux, uz] = inIt(SEATS.uni);
+        girl.x = sx + (bx - sx) * k;
+        girl.z = sz + (bz - sz) * k;
         girl.lift = Math.sin(k * Math.PI) * 0.4 + (WATER_Y + BENCH - girl.y) * k;
-        girl.poseName = k > 0.5 ? 'sit' : null;
+        girl.poseName = k > 0.5 ? 'boot' : null;
         girl.view = 'side';
         if (!uni.away) {
           uni.busy = true;
-          uni.x = boarding[0] + (boat.x - 0.73 * Math.cos(boat.a) - boarding[0]) * k;
-          uni.z = boarding[1] + (boat.z + 0.73 * Math.sin(boat.a) - boarding[1]) * k;
-          uni.lift = Math.sin(k * Math.PI) * 0.5 + (WATER_Y + 0.36 - uni.y) * k;
+          uni.x = boarding[0] + (ux - boarding[0]) * k;
+          uni.z = boarding[1] + (uz - boarding[1]) * k;
+          uni.lift = Math.sin(k * Math.PI) * 0.5 + (WATER_Y + FLOOR - uni.y) * k;
+          uni.inBoat = k > 0.7;
         }
         const all = boardSister(dt);
         if (k >= 1 && all) {
@@ -556,6 +623,8 @@ export function ferry(S, ends0) {
         );
         g.position.y += up;
         seat();
+        // (the film may have her look at us: her hands and the oar go along)
+        if (q.view) girl.view = q.view;
         if (q.free) oarsGo(0, 0);
         else rowing(q.pull, dt);
         q.after?.();
@@ -598,8 +667,8 @@ export function ferry(S, ends0) {
         let nx = boat.x + fx * boat.v * dt,
           nz = boat.z + fz * boat.v * dt;
         if (
-          discoveries.blocked(nx + fx * 1.15, nz + fz * 1.15) ||
-          blockers.some(b => b(nx + fx * 1.15, nz + fz * 1.15))
+          discoveries.blocked(nx + fx * REACH, nz + fz * REACH) ||
+          blockers.some(b => b(nx + fx * REACH, nz + fz * REACH))
         ) {
           boat.v = 0;
           nx = boat.x;
@@ -607,12 +676,12 @@ export function ferry(S, ends0) {
         }
         // land ahead (the bow and both sides of it): it bumps and stops
         let bumped = false;
-        if (boat.v > 0.05 && [0, 0.45, -0.45].some(o => S.dry(nx + fx * 1.15 - fz * o, nz + fz * 1.15 + fx * o))) {
+        if (boat.v > 0.05 && [0, 0.45, -0.45].some(o => S.dry(nx + fx * REACH - fz * o, nz + fz * REACH + fx * o))) {
           bumped = true;
           if (boat.v > 0.8) {
             sfx.thud();
             bumps++;
-            S.confetti(nx + fx * 1.1, WATER_Y + 0.2, nz + fz * 1.1, ['#cfeaf0', '#f6efe2'], 8, undefined, 1.6);
+            S.confetti(nx + fx * REACH, WATER_Y + 0.2, nz + fz * REACH, ['#cfeaf0', '#f6efe2'], 8, undefined, 1.6);
           }
           boat.v = 0;
         } else place(nx, nz, boat.a, Math.sin(t * 3) * 0.03);
@@ -725,11 +794,12 @@ export function ferry(S, ends0) {
         girl.face = tx >= B.from.x ? 1 : -1;
         // (`wet`: into the sea she comes down as she flew, with both arms up)
         girl.poseName = k < 0.8 || B.wet ? 'up' : 'sit';
+        uni.inBoat = false;
         girl.lean = k < 0.8 ? (-k / 0.8) * Math.PI * 2 * girl.face : 0; // (a somersault on the way)
         if (!uni.away) {
           const ku = Math.min(1, k * 1.02),
             [ux, uz] = B.uniTo,
-            uy = WATER_Y + 0.36 + (B.uniY - WATER_Y - 0.36) * ku + Math.sin(ku * Math.PI) * (top - 1);
+            uy = WATER_Y + FLOOR + (B.uniY - WATER_Y - FLOOR) * ku + Math.sin(ku * Math.PI) * (top - 1);
           uni.busy = true;
           uni.x = B.from.ux + (ux - B.from.ux) * ku;
           uni.z = B.from.uz + (uz - B.from.uz) * ku;
@@ -848,16 +918,21 @@ export function ferry(S, ends0) {
         // out onto the jetty
         const k = Math.min(1, t / 0.5),
           [sx, sz] = ends[at].stand;
-        girl.x = boat.x + (sx - boat.x) * k;
-        girl.z = boat.z + (sz - boat.z) * k;
+        const [bx, bz] = inIt(SEATS.girl),
+          [vx, vz] = inIt(SEATS.uni);
+        girl.x = bx + (sx - bx) * k;
+        girl.z = bz + (sz - bz) * k;
         girl.lift = (WATER_Y + BENCH - girl.y) * (1 - k) + Math.sin(k * Math.PI) * 0.4;
         girl.poseName = null;
+        girl.view = 'side';
         if (!uni.away) {
           // (behind her on the planks, whichever way the jetty points: never over the water)
           const [ux, uz] = inland(at, 1.0);
-          uni.x = boat.x - Math.cos(boat.a) * 0.73 * (1 - k) + (ux - boat.x) * k;
-          uni.z = boat.z + Math.sin(boat.a) * 0.73 * (1 - k) + (uz - boat.z) * k;
-          uni.lift = (WATER_Y + 0.36 - uni.y) * (1 - k) + Math.sin(k * Math.PI) * 0.5;
+          uni.x = vx + (ux - vx) * k;
+          uni.z = vz + (uz - vz) * k;
+          uni.lift = (WATER_Y + FLOOR - uni.y) * (1 - k) + Math.sin(k * Math.PI) * 0.5;
+          uni.inBoat = false;
+          uni.view = 'side';
         }
         if (k < 1) seatSister(1 - k, inland(at, 2));
         if (k >= 1) {
@@ -897,7 +972,8 @@ export function ferry(S, ends0) {
   let gagFrom = null,
     gags = 0,
     stroke = 0,
-    primed = 0;
+    primed = 0,
+    primedFor = girl.kid;
   const gag = {
     name: 'boottry',
     cinema: true,
@@ -940,12 +1016,13 @@ export function ferry(S, ends0) {
       }
       if (t < G.in) {
         const k = t / G.in;
-        girl.x = gagFrom[0] + (boat.x + 0.19 - gagFrom[0]) * k;
-        girl.z = gagFrom[1] + (boat.z + 0.05 - gagFrom[1]) * k;
+        const [bx, bz] = inIt(SEATS.girl);
+        girl.x = gagFrom[0] + (bx - gagFrom[0]) * k;
+        girl.z = gagFrom[1] + (bz - gagFrom[1]) * k;
         girl.lift = hop(k) + (WATER_Y + BENCH - girl.y) * k;
         girl.view = 'side';
         girl.face = 1;
-        girl.poseName = k > 0.6 ? 'sit' : 'up';
+        girl.poseName = k > 0.6 ? 'boot' : 'up';
         return;
       }
       if (hit(G.in)) {
@@ -1065,7 +1142,7 @@ export function ferry(S, ends0) {
     m.userData.walkIn = true;
     return m;
   };
-  g.add(unseen(2.8, 1.3, 1.6, 0, 0.55));
+  g.add(unseen(3.4, 1.3, 1.6, 0.05, 0.55));
   g.userData.mobileTarget = g.userData.tapWhenVisible = true;
   S.tap(
     g,
@@ -1130,9 +1207,9 @@ export function ferry(S, ends0) {
     oarOut: d => {
       oarOut = d;
     },
-    goTo: (x, z) => {
-      boat.x = x;
-      boat.z = z;
+    /** (`a`, `v`, for tests: the way it points and how fast it goes) */
+    goTo: (x, z, a = boat.a, v = boat.v) => {
+      Object.assign(boat, { x, z, a, v });
     },
     cine: o => {
       cine = o;
@@ -1236,6 +1313,7 @@ export function ferry(S, ends0) {
     }),
     boat,
     blockers,
+    onBench,
     /** does her sister come along in the boat? (asked for every frame, set-regenboog.js) */
     mate: () => (crewOn && mine(S, crewSeat) ? S.zus() : null),
     crew: on => {
@@ -1258,6 +1336,9 @@ export function ferry(S, ends0) {
           // (her drawings for it made ahead, one a frame, while she walks up)
           ahead = bare() && d < 9 && primed < ROEI && girl.prime(primed++, 'roei'),
           quiet = !S.playing() && !mode && !empty;
+        // (with the oar: the drawings of her rowing)
+        if (oarsOk() && d < 9 && primed < ROEI && girl.kid === primedFor) girl.prime(primed++, 'vaar');
+        else if (girl.kid !== primedFor) ((primedFor = girl.kid), (primed = 0));
         if (d > 4.5) nearBy = false;
         else if (d < 2.6 && !nearBy && quiet && !(oarsOk() && knows())) {
           nearBy = true;
@@ -1281,6 +1362,8 @@ export function ferry(S, ends0) {
         const i = ends.findIndex(e => e.name === (S.gear.boat || 'strand'));
         if (i >= 0 && i !== at && (!ends[i].open || ends[i].open())) at = i;
       }
+      if (!mode && aboard) uni.inBoat = false;
+      aboard = !!mode;
       bob = Math.max(0, bob - dt * 1.3);
       if (!mode && !empty) {
         const d = dock(at);

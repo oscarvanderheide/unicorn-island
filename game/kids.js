@@ -85,6 +85,8 @@ export const POSES = [
   'scratch',
   'hink',
   'roei',
+  'boot',
+  'vaar',
   'leeg',
   'koud',
   'sup'
@@ -449,8 +451,10 @@ const fromBehind = o => {
  *  jumpy/jittery"): her arms went from her sides to out before her in one drawing. PLUK drawings lie in between: she bows a
  *  little and reaches down in front of her (at PLUKLOW of the way her hands are at their lowest), then comes up with it into
  *  the pose 'hold'. Which drawing when: paper.js stepArms */
-/** one stroke of rowing with empty hands, the pose 'roei' */
+/** in the rowing boat (boat.js) she sits on a low bench, her knees bent and her feet on its floor: 'boot' her hands in her lap,
+ *  'vaar' both hands round the oar, 'roei' rowing with nothing in them. One stroke of 'vaar' and 'roei' is so many drawings */
 export const ROEI = 8;
+const ABOARD = ['boot', 'vaar', 'roei'];
 export const PLUK = 11;
 export const PLUKLOW = 0.35;
 const plukAt = f => {
@@ -520,7 +524,7 @@ function rig(o, view, pose, f) {
       handN: [cx + 20 + s * 9, sh + A],
       handF: [cx - 19 - s * 9, sh + A]
     };
-    if (pose === 'sit' || pose === 'roei') {
+    if (pose === 'sit') {
       r.toe = 1;
       r.hipN = [cx + 6, o.hem - 8];
       r.hipF = [cx - 2, o.hem - 12];
@@ -548,9 +552,21 @@ function rig(o, view, pose, f) {
       r.handN = [cx + to(27, 20), sh + A * to(0.86, 1)];
       r.handF = [cx - to(8, 19), sh + A * to(0.9, 1)];
     }
-    // rowing with nothing in her hands (boat.js): sitting, her two fists out before her, going round as if they held an
-    // oar. ROEI drawings make one stroke
-    if (pose === 'roei') {
+    // in the boat: her knees bent, her shins down inside it
+    if (ABOARD.includes(pose)) {
+      r.over = true;
+      const knee = L * 0.55;
+      r.hipN = [cx + 6, o.hem - 8];
+      r.hipF = [cx - 2, o.hem - 12];
+      r.kneeN = [cx + 11 + knee, o.hem - 5];
+      r.kneeF = [cx + 5 + knee, o.hem - 9];
+      r.footN = [cx + 12 + knee, o.hem + 22];
+      r.footF = [cx + 4 + knee, o.hem + 18];
+      r.handN = [cx + 10 + knee * 0.7, Math.min(sh + A, o.hem - 14)];
+      r.handF = [cx + 17 + knee * 0.7, Math.min(sh + A, o.hem - 14) - 4];
+    }
+    // rowing: her two fists out before her, going round. ROEI drawings make one stroke
+    if (pose === 'roei' || pose === 'vaar') {
       const a = (f / ROEI) * TAU,
         c = Math.cos(a) * 0.4,
         up = Math.sin(a) * 0.24;
@@ -1013,7 +1029,22 @@ function rig(o, view, pose, f) {
     handL: [cx - w0 - 9, sh + A - s * 5],
     handR: [cx + w0 + 9, sh + A + s * 5]
   };
-  if (pose === 'sit' || pose === 'roei') {
+  if (ABOARD.includes(pose)) {
+    // (her knees towards us, her shins down)
+    const l = o.foot - o.hem - 22,
+      a = (f / ROEI) * TAU;
+    r.legs = [
+      [-9, l],
+      [9, l]
+    ];
+    r.armsFront = view === 'front';
+    // (her two fists one behind the other on the oar, or in her lap)
+    const row = pose === 'vaar',
+      y = row ? sh + A * (0.56 - 0.12 * Math.sin(a)) : sh + A * 0.86;
+    r.handL = [cx - 8, y];
+    r.handR = [cx + 8, y + (row ? 3 : 0)];
+  }
+  if (pose === 'sit') {
     r.legs = [
       [-9, L * 0.45],
       [9, L * 0.45]

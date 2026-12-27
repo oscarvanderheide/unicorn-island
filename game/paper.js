@@ -2363,7 +2363,7 @@ function makeFigure(name, spec0) {
 const fig = (name, k) => makeFigure(name, FIGS[k]);
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {
-  return f.kid && /^(sit|roei|ride|bal|glijv?|wip\w|lig\d+)$/.test(f.poseName || '')
+  return f.kid && /^(sit|roei|boot|vaar|ride|bal|glijv?|wip\w|lig\d+)$/.test(f.poseName || '')
     ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
     : 0;
 }
@@ -9608,7 +9608,7 @@ function frame(now) {
                 ? Math.floor(f.flossClock / STEP) % FLOSS
                 : f.poseName === 'scratch'
                   ? f.scratch || 0
-                  : f.poseName === 'graaf' || f.poseName === 'roei' || f.poseName === 'sup'
+                  : f.poseName === 'graaf' || f.poseName === 'roei' || f.poseName === 'vaar' || f.poseName === 'sup'
                     ? f.stroke || 0 // (digging: which drawing, and for how long, is the spade's to say: beach2.js)
                     : 0,
           f.view

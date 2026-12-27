@@ -11,6 +11,7 @@ import { mamaSky } from './mamasky.js';
 import { SPOTS, LINES } from './fair.js';
 import { track } from './fair-track.js';
 import { fireworks } from './fireworks.js';
+import { SEATS } from './boat.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   mix = (a, b, k) => a + (b - a) * k,
@@ -20,8 +21,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   // the boat's middle above the rail it rolls on
   UP = 0.3,
   // who sits where, in steps from the boat's middle towards its bow: on the rails, and as the real boat has them (boat.js)
-  SEAT = { girl: -0.56, uni: 0.1, zus: 0.7 },
-  AFLOAT = { girl: 0.19, uni: -0.73, zus: 0.85 },
+  SEAT = { girl: -0.72, uni: -0.06, zus: 0.6 },
+  AFLOAT = SEATS,
   // the camera along the way: [x, z of the loop, turned, how wide, how high]. It stands outside the loop, so that the fair is behind them
   VIEW = [
     [-46, 14.0, 0, 10.5, 0.32],
@@ -236,14 +237,14 @@ export function ride(S, fair) {
     southL = lamps([[T.loop, T.LEN, sWest, sEast]]);
 
   /* ---------------- the boat on its wheels, and the ordinary cart ---------------- */
-  const vehicle = () => {
+  const vehicle = (ends, wide) => {
     const g = live(new THREE.Group()),
       wheels = new THREE.Group();
     g.userData.tapWhenVisible = true;
     g.rotation.order = 'YZX';
     g.visible = false;
-    for (const x of [-0.55, 0.42])
-      for (const z of [-0.4, 0.4]) {
+    for (const x of ends)
+      for (const z of [-wide, wide]) {
         const w = new THREE.Group();
         w.add(
           card(circlePts(0.2, 31), 0.06, paper('#f2ca62'), whiteEdge),
@@ -262,8 +263,8 @@ export function ride(S, fair) {
     root.add(g);
     return g;
   };
-  const boat = vehicle(),
-    cart = vehicle();
+  const boat = vehicle([-0.78, 0.5], 0.48),
+    cart = vehicle([-0.55, 0.42], 0.4);
   {
     // (an open carriage: a floor, two low sides, a back and a front)
     const at = (m, x, y, z, ry = 0) => {
@@ -1004,7 +1005,7 @@ export function ride(S, fair) {
         isUni = who === 'uni',
         stands = raised && !isUni,
         lift =
-          (isUni ? 0.36 : stands ? 0.16 : 0.4) +
+          (isUni ? SEATS.floor + 0.005 : stands ? 0.13 : SEATS.bench - 0.01) +
           Math.sin(k * Math.PI) * 0.85 +
           kick * Math.sin(kick * Math.PI) * 0.16 +
           (isUni ? Math.sin(hop * Math.PI) * 0.75 : 0);
@@ -1019,7 +1020,8 @@ export function ride(S, fair) {
       f.view = stands && !races && wet < 0 && hands && ph === 'round' ? 'front' : 'side';
       f.lean = pitch * across * 0.9;
       if (!isUni)
-        f.poseName = races ? 'zoef' + (Math.floor(all * 9 + (who === 'zus' ? 0.5 : 0)) % 2) : stands ? 'up' : 'sit';
+        f.poseName = races ? 'zoef' + (Math.floor(all * 9 + (who === 'zus' ? 0.5 : 0)) % 2) : stands ? 'up' : 'boot';
+      else f.inBoat = !hop;
     }
   };
 
@@ -1113,7 +1115,7 @@ export function ride(S, fair) {
           l = Math.hypot(d.x, d.z);
         r.f.x = mix(r.from[0], ox + p.x + (d.x / l) * SEAT[r.who], e);
         r.f.z = mix(r.from[2], oz + p.z + (d.z / l) * SEAT[r.who], e);
-        r.f.floatY = r.f.y = mix(r.from[1], p.y + UP + 0.4, r.in) + Math.sin(r.in * Math.PI) * 0.7;
+        r.f.floatY = r.f.y = mix(r.from[1], p.y + UP + SEATS.bench, r.in) + Math.sin(r.in * Math.PI) * 0.7;
         r.f.face = -1;
         r.f.view = 'side';
       });
@@ -1219,7 +1221,7 @@ export function ride(S, fair) {
         neck = u ? neckOf(u.f) : her,
         a = ease(t / 1.1),
         b = ease((t - 2.8) / 1.1);
-      girl.poseName = t < 3.3 ? 'up' : 'sit';
+      girl.poseName = t < 3.3 ? 'up' : 'boot';
       if (t < 3.3) girl.floatY = girl.y -= 0.24;
       star.position.set(
         mix(mix(HANG[0], her[0], a), neck[0], b),
@@ -1338,6 +1340,7 @@ export function ride(S, fair) {
           r.in = 0;
           r.from = [r.f.x, r.f.y, r.f.z];
           r.f.poseName = null;
+          r.f.inBoat = false;
           r.f.lean = 0;
           sfx.hop();
         }
@@ -1374,6 +1377,7 @@ export function ride(S, fair) {
       r.f.floatY = undefined;
       r.f.lean = 0;
       r.f.poseName = null;
+      r.f.inBoat = false;
       r.f.finger = r.was;
       r.f.busy = false;
       if (afloat) r.f.y = 0;

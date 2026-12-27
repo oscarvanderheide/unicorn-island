@@ -17,6 +17,7 @@ import { HELI, WITCH_FLYING } from './mamafly.js';
 import { MAMA_KEY } from './loststar.js';
 import { mamaSky } from './mamasky.js';
 import { come, home, mine } from './sister.js';
+import { SEATS } from './boat.js';
 import { E, C, piece, ink, line } from './cut.js';
 
 const EDGE = 6.5, // how high the cliff is
@@ -459,7 +460,8 @@ export function castleCliff(S, ferry) {
   };
 
   // what each of them looks like from the seats: only leaning, turning and hopping (the boat has just seated them)
-  const FLOOR = WATER_Y + 0.13;
+  const FLOOR = WATER_Y + SEATS.floor,
+    BENCH = SEATS.bench - 0.01;
   const pile = (b, time) => {
     const u = S.uni,
       z = S.zus(),
@@ -471,8 +473,8 @@ export function castleCliff(S, ferry) {
     const paw = !n && ph === 'try' ? Math.max(0, Math.sin(clamp((p % 1.9) / 0.9) * Math.PI)) * 0.45 : 0,
       turn = mix(paw, 1.12, e1) + (sway + wob) * 0.6,
       hx = 0.33 * u.W,
-      ux = mix(b.x - 0.73, b.x + 0.42, e1);
-    put(u, ux - hx + hx * Math.cos(turn), mix(WATER_Y + 0.36 + up, y0, e1) + hx * Math.sin(turn), b.z + 0.02, {
+      ux = mix(b.x + SEATS.uni, b.x + 0.42, e1);
+    put(u, ux - hx + hx * Math.cos(turn), mix(WATER_Y + SEATS.floor + up, y0, e1) + hx * Math.sin(turn), b.z + 0.02, {
       lean: turn,
       face: 1
     });
@@ -484,30 +486,31 @@ export function castleCliff(S, ferry) {
       const sx = b.x - 0.62; // (the girl makes room for her first)
       put(
         girl,
-        mix(mix(b.x + 0.19, sx, e1), tx, e2) + (sway + wob) * 1.2,
-        mix(WATER_Y + 0.4, ty, e2) + arc(e2, 0.5) + up,
+        mix(mix(b.x + SEATS.girl, sx, e1), tx, e2) + (sway + wob) * 1.2,
+        mix(WATER_Y + BENCH, ty, e2) + arc(e2, 0.5) + up,
         b.z + 0.07,
         {
-          poseName: e2 > 0.35 ? (e3 > 0.5 ? 'hold' : 'up') : 'sit',
+          poseName: e2 > 0.35 ? (e3 > 0.5 ? 'hold' : 'up') : 'boot',
           face: 1,
           lean: -(sway + wob) * 1.2
         }
       );
     }
     if (z && e3 > 0) {
-      const g0 = b.x + 0.85;
+      const g0 = b.x + SEATS.zus;
       put(
         z,
         mix(g0, tx + 0.02, e3) + (sway + wob) * 3.2,
-        mix(WATER_Y + 0.4, ty + girl.H * 0.66, e3) + arc(e3, 0.9) + up,
+        mix(WATER_Y + BENCH, ty + girl.H * 0.66, e3) + arc(e3, 0.9) + up,
         b.z + 0.12,
         {
-          poseName: e3 > 0.3 ? 'up' : 'sit',
+          poseName: e3 > 0.3 ? 'up' : 'boot',
           face: 1,
           lean: -(sway + wob) * 2
         }
       );
     }
+    u.inBoat = !e1 && !paw;
     u.with = girl;
     if (z) z.with = girl;
   };
@@ -523,13 +526,14 @@ export function castleCliff(S, ferry) {
           mix(mix(FLOOR + a[1], FLOOR + h[1], k * k) + Math.sin(k * Math.PI) * 0.45 * (1 - e), WATER_Y + seat[1], e) +
             hop,
           b.z + mix(h[3], 0.06, e),
-          { lean: mix(h[2] * k, 0, e), poseName: f === S.uni ? null : e > 0.6 ? 'sit' : pose, face: 1 }
+          { lean: mix(h[2] * k, 0, e), poseName: f === S.uni ? null : e > 0.6 ? 'boot' : pose, face: 1 }
         ),
       wag = k >= 1 ? Math.sin(clock * 11) * (1 - e) : 0;
-    drop(S.uni, [0.1, 0.3], [-0.42, 0.02, 0.12 + wag * 0.03, 0.02], [-0.73, 0.36]);
-    drop(girl, [0, 0.9], [0.55, 0.5, 1.42 + wag * 0.05, 0.12], [0.19, 0.4], 'up');
+    drop(S.uni, [0.1, 0.3], [-0.42, 0.02, 0.12 + wag * 0.03, 0.02], [SEATS.uni, SEATS.floor]);
+    drop(girl, [0, 0.9], [0.55, 0.5, 1.42 + wag * 0.05, 0.12], [SEATS.girl, BENCH], 'up');
+    S.uni.inBoat = e > 0.6;
     const z = S.zus();
-    if (z) drop(z, [0.1, 1.7], [0.1, 0.62 + z.H, 2.95 + wag * 0.13, 0.2], [0.85, 0.4], 'up');
+    if (z) drop(z, [0.1, 1.7], [0.1, 0.62 + z.H, 2.95 + wag * 0.13, 0.2], [SEATS.zus, BENCH], 'up');
   };
   /** heads back, all three: look at that */
   const lookUp = (k = 1) => {
@@ -768,7 +772,7 @@ export function castleCliff(S, ferry) {
         if (Math.floor(p * 8) !== Math.floor(was * 8))
           S.confetti(x + Math.sin(p * 30) * 0.9, up + WATER_Y, zz + 0.6, DROPS, 3, undefined, 1.4);
         after = () => {
-          girl.poseName = p > 1.6 ? 'up' : 'sit';
+          girl.poseName = p > 1.6 ? 'up' : 'boot';
           if (z) z.poseName = girl.poseName;
           lookUp(1 - part(p, 3, 4.2));
         };
@@ -1457,7 +1461,7 @@ export function castleCliff(S, ferry) {
     }
     const fx = Math.cos(b.a),
       fz = -Math.sin(b.a);
-    if (!mine(S, me)) come(S, me, [b.x + fx * 0.85, b.z + fz * 0.85]);
+    if (!mine(S, me)) come(S, me, [b.x + fx * SEATS.zus, b.z + fz * SEATS.zus]);
     z.ownerSet = S.where();
     outT = mode === 'out' ? outT + dt : 0;
     if (mode === 'out') {
@@ -1467,18 +1471,16 @@ export function castleCliff(S, ferry) {
         k = clamp(outT / 0.5);
       put(
         z,
-        mix(b.x + fx * 0.85, sx, k),
-        mix(WATER_Y + 0.4, z.y || 0, k) + Math.sin(k * Math.PI) * 0.4,
-        mix(b.z + fz * 0.85, sz + 0.35, k),
-        { poseName: k < 0.5 ? 'sit' : null, face: Math.sign(sx - b.x) || 1 }
+        mix(b.x + fx * SEATS.zus, sx, k),
+        mix(WATER_Y + BENCH, z.y || 0, k) + Math.sin(k * Math.PI) * 0.4,
+        mix(b.z + fz * SEATS.zus, sz + 0.35, k),
+        { poseName: k < 0.5 ? 'boot' : null, face: Math.sign(sx - b.x) || 1 }
       );
       return;
     }
-    put(z, b.x + fx * 0.85, WATER_Y + 0.4 + (ph ? up : 0), b.z + fz * 0.85, {
-      poseName: ['lift', 'top', 'down'].includes(ph) ? 'up' : 'sit',
-      face: Math.sign(fx) || 1,
-      walking: false
-    });
+    ferry.onBench(z);
+    z.lean = 0;
+    if (['lift', 'top', 'down'].includes(ph)) z.poseName = 'up';
   };
 
   return {
@@ -1531,7 +1533,7 @@ export function castleCliff(S, ferry) {
         return;
       }
       view(dt);
-      if (wanted() && d < 1.75) begin();
+      if (wanted() && d < 2.1) begin();
     }
   };
 }
