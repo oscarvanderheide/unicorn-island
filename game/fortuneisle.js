@@ -28,7 +28,7 @@ function phase(i, r) {
 }
 
 /** o: { y (the lawn), stones: [[x, z] x 5], mist: [[x, z, wide], ...], bridge: [x where the evening
- *  begins, x where it is all there] } */
+ *  begins, x where it is all there], there: (x, z) => on the bridge or the islet } */
 export function fortuneIsle(S, o) {
   const { girl, sfx } = S;
   /* the stones, from the new moon to the full one */
@@ -91,8 +91,9 @@ export function fortuneIsle(S, o) {
     step({ dt, time }) {
       const [gx, gz] = [girl.x - S.at([0, 0])[0], girl.z - S.at([0, 0])[1]],
         here = S.where() === 'dorp';
-      // the evening: by where she is on the bridge, and only down here (from the air the islet is a day like the rest)
-      if (here && gx < o.bridge[0] && gz > -3 && gz < 12)
+      // the evening: only on the footbridge and the islet, never on the village's own shore, which reaches as far west.
+      // It grows by how far along the bridge she is, and only down here (from the air the islet is a day like the rest)
+      if (here && gx < o.bridge[0] && o.there(gx, gz))
         S.twilight(smooth((o.bridge[0] - gx) / (o.bridge[0] - o.bridge[1])) * smooth((4.5 - girl.y) / 2.5));
       // the stones
       for (const [i, s] of stones.entries()) {

@@ -60,7 +60,7 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
 - Pigeons, soap bubbles, the washing line, the window lady's rug, grandma's scarf, the cat over the roofs.
 - The shop with clothes, the mirror in her bedroom, the zipline coming in from the forest.
 
-- The fortune teller's islet: a little mysterious, never dark or scary. Evening falls over the footbridge and stays behind on the way back.
+- The fortune teller's islet: a little mysterious, never dark or scary. Evening falls over the footbridge and stays behind on the way back. The village's own shore stays in daylight, also where it reaches as far west.
   The five moon stones light up under her feet with a note each; all five alight: a chime, and paper stars come down.
 
 Who does what when touched: [characters.md](../characters.md).

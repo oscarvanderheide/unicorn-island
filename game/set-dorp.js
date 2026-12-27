@@ -1567,6 +1567,8 @@ export default {
       y: H_GRASS,
       stones: MOONS,
       bridge: [-28.5, -34.8],
+      there: (x, z) =>
+        inPoly(ISLE.GRASS, x, z) || (Math.abs(z - ISLE_BRIDGE[0][1]) < 1 && x > ISLE_BRIDGE[1][0] - 0.6),
       mist: [
         [-41.6, 8.3, 3.0],
         [-37.4, 8.9, 3.4],
