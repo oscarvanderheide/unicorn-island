@@ -653,7 +653,10 @@ const flower = col => ({
   }
 });
 
-const BEND = [0.8, 0.75];
+const FOLDS = [
+  [100, 0.62],
+  [100, 0.5]
+];
 const clamp = k => Math.max(0, Math.min(1, k)),
   ease = k => k * k * (3 - 2 * k),
   arc = k => 4 * k * (1 - k);
@@ -665,18 +668,15 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
     [ox, oz] = S.at([0, 0]),
     unit = UNIT,
     turned = pine[2] || 0,
-    // Its two great roots curve: from the side of the trunk on, the foot of the card is rolled round, `BEND` at the tip
-    // (left, right; above 0: towards us). Where a spot of the card `x` units from its middle then is: along, out, turned
+    // The foot of the card is folded in two places, in the dark on either side of the trunk: the trunk stands straight, and
+    // each great root goes straight on from its fold, turned towards us (`FOLDS`: where, and how far, left and right).
+    // Where a spot of the card `x` units from its middle then is: along, out, turned
     bent = x => {
-      const from = 80,
-        side = Math.sign(x),
+      const side = Math.sign(x),
+        [from, turn] = FOLDS[side < 0 ? 0 : 1],
         past = Math.abs(x) - from;
       if (past <= 0) return [x * unit, 0, 0];
-      const total = BEND[side < 0 ? 0 : 1] || 1e-6,
-        long = 326 - from,
-        a = (total * past) / long,
-        ray = long / total;
-      return [side * (from + ray * Math.sin(a)) * unit, ray * (1 - Math.cos(a)) * unit, -side * a];
+      return [side * (from + past * Math.cos(turn)) * unit, past * Math.sin(turn) * unit, -side * turn];
     },
     inGlade = (x, out) => [
       pine[0] + x * Math.cos(turned) + out * Math.sin(turned),
@@ -694,7 +694,7 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
   whole.rotation.y = turned;
   tree.position.y = -7 * unit;
   {
-    // (only the foot is rolled: the crown above it stays flat)
+    // (only the foot is folded: the crown above it stays flat)
     const high = oldPine.h * unit,
       geo = new THREE.PlaneGeometry(oldPine.w * unit, high, 72, 34).translate(0, high / 2, 0),
       at = geo.attributes.position;
@@ -705,9 +705,11 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
       at.setX(n, x + (bx - x) * low);
       at.setZ(n, out * low);
     }
-    geo.computeVertexNormals();
+    // (a crisp fold, each side with its own light; a column of points lies right on it: 72 of 10 units)
     tree.geometry.dispose();
-    tree.geometry = geo;
+    tree.geometry = geo.toNonIndexed();
+    tree.geometry.computeVertexNormals();
+    geo.dispose();
   }
   whole.add(tree);
   root.add(whole);
