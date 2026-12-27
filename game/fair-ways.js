@@ -1,12 +1,13 @@
 // The garden's paths (docs/islands/regenboog-garden.md): one wide way from the bridge to the boardwalk, a narrower one to every ride, wider before the ride. All of
 // one height and one paper, so that they read as a single sheet cut to shape.
 import { THREE, slab, blob, paper, whiteEdge } from './kit.js';
+import { prints, steps } from './fair-lawn.js';
 
-const PATH = '#f3cdb4',
+const PATH = '#f9dcbd',
   RIM = '#fbe6cf',
   TOP = 0.032;
 // [the line it follows, how wide]
-const WAYS = [
+export const WAYS = [
     [
       [
         [-14.4, 17],
@@ -30,9 +31,13 @@ const WAYS = [
     ],
     [
       [
-        [-29.8, 16.4],
-        [-30.8, 12.8],
-        [-31, 9.6]
+        // (in one lazy bend)
+        [-29.4, 16.4],
+        [-30.2, 14.6],
+        [-31.9, 12.8],
+        [-32.2, 11.0],
+        [-31.2, 9.4],
+        [-31.0, 8.2]
       ],
       1.6
     ],
@@ -66,13 +71,16 @@ const WAYS = [
   // where a path ends: [x, z, radius]
   ENDS = [
     [-19.4, 11.6, 1.4],
-    [-31, 9.2, 1.7],
+    [-31, 8.2, 1.4],
     [-41.6, 9.7, 1.7],
     [-44.3, 16.8, 0.8],
     [-27.1, 22.7, 0.8]
   ];
 
 export function ways(S, fair) {
+  const beads = WAYS.map(([line, w]) => [steps(line, 0.3), w / 2]);
+  /** is (x, z) on a path, or closer to it than `by` */
+  fair.onWay = (x, z, by = 0) => beads.some(([l, r]) => l.some(([a, b]) => Math.hypot(a - x, b - z) < r + by)) || ENDS.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + by);
   const g = new THREE.Group(),
     lay = (pts, top, col) => g.add(slab(pts, top, 0.02, paper(col), whiteEdge));
   const strip = (line, w) => {
@@ -101,6 +109,7 @@ export function ways(S, fair) {
     for (const [line, w] of WAYS) lay(strip(line, w + wider * 2), top, col);
     for (const [x, z, r] of ENDS) lay(blob(x, z, r + wider, (r + wider) * 0.94, 7, 44, 0.01), top, col);
   }
+  g.add(prints(S, fair, { WAYS, ENDS, TOP }));
   const w = fair.twin(g);
   for (const q of [g, w]) {
     S.root.add(q);

@@ -2,9 +2,12 @@
 //   square   nobody. Two things stand under white covers left and right of the town hall's steps, like statues still to be
 //            unveiled: one has her sister's shape, the other the unicorn's. She wanders about; after half a minute one of them stirs,
 //            and now and then again. A tap on either: she takes hold of the cover, and only then the fairy comes, running, to stop
-//            her. She pulls the cover down, looks innocent, tries her own scrap of wrapping paper on it (much too small), and
-//            thinks of a big parcel. The workshop's gate stands open from then on: nobody points at it (fair-street.js)
-//   asked    she stays by the covers with her scrap. It pops off on the other side, she runs round and pulls again
+//            her. No, no! She fetches two folding screens of white card from behind the covers and folds them out before the two. Then
+//            she shows her roll of wrapping paper (a present!) and holds out its end; the girl pulls it, by a finger. One small piece comes
+//            off, and there is only the bare tube. She looks through it, and thinks of a full roll. The workshop's gate stands open from
+//            then on: nobody points at it (fair-street.js)
+//   asked    she stays by the screens with the empty tube: peers through it, toots on it. A tap: it is stuck on her nose, she pulls, and a
+//            hiccup shoots it off; then she thinks of the full roll again
 //   small    she stands out on the street with both arms out, where one sees her from the workshop's gate. The girl brings her the small
 //            roll; only then it goes on: she hugs it (fair.parts.rollTaken), both go to their places, two waves of the wand, black, eyes, and
 //            the surprise: scissors and paper in the dark, lamp after lamp comes on, the clock wakes, colour, and all of them come with the parcels
@@ -20,7 +23,7 @@
 // Everything is read from the step (fair.at()), so any of it looks right in a save opened there.
 import { E, S as SM, C, U, P, piece, ink, line, eye } from './cut.js';
 import { FIGS, babyPose } from './figures.js';
-import { THREE } from './kit.js';
+import { THREE, card, paper, whiteEdge } from './kit.js';
 import { drawKid } from './kids.js';
 import { drawPrints, SAMPLE } from './paperworks.js';
 import { STAR } from './loststar.js';
@@ -42,39 +45,46 @@ const star = (x, y, r, a = 0.35) =>
       return [x + Math.cos(t) * q, y + Math.sin(t) * q];
     })
   );
-/** the scrap: gay wrapping paper, torn off along two sides, much too small */
-const scrapShape = (x, y, w, h) => {
-  const n = 6,
-    pts = [
-      [x, y],
-      [x + w, y + 3]
-    ];
-  for (let i = 1; i < n; i++) pts.push([x + w - (i % 2 ? 6 : -2), y + (h * i) / n]);
-  for (let i = 0; i <= n; i++) pts.push([x + w - (w * i) / n, y + h - (i % 2 ? 7 : -1)]);
-  return P(pts);
+/** gay wrapping paper: `shape`, with dots all over `box` (x0, y0, x1, y1) */
+const dotted = (g, shape, [x0, y0, x1, y1], step = 30, r = 6) => {
+  piece(g, SCRAP, shape, 0.8);
+  if (!g.colour) return;
+  g.save();
+  g.beginPath();
+  shape(g);
+  g.clip();
+  for (let y = y0, j = 0; y < y1; y += step * 0.8, j++)
+    for (let x = x0 + (j % 2 ? step / 2 : 0); x < x1; x += step) ink(g, SCRAP2, E(x, y, r, r));
+  g.restore();
 };
-const drawScrap = (g, x, y, w, h) => {
-  piece(g, SCRAP, scrapShape(x, y, w, h), 0.7);
-  for (const [u, v] of [
-    [0.2, 0.28],
-    [0.55, 0.2],
-    [0.84, 0.42],
-    [0.36, 0.64],
-    [0.68, 0.72]
-  ])
-    ink(g, SCRAP2, E(x + w * u, y + h * v, w * 0.07, w * 0.07));
+const CARD = '#C99F6E',
+  HOLE = '#7d5836';
+/** the cardboard tube from (x, y) to (u, v), `r` thick; you look a little into its far end */
+const drawTube = (g, x, y, u, v, r) => {
+  const a = Math.atan2(v - y, u - x),
+    [nx, ny] = [-Math.sin(a) * r, Math.cos(a) * r];
+  piece(g, CARD, P([[x + nx, y + ny], [u + nx, v + ny], [u - nx, v - ny], [x - nx, y - ny]]), 0.7);
+  piece(g, CARD, E(x, y, r * 0.42, r, a), 0.2);
+  piece(g, HOLE, E(u, v, r * 0.45, r * 0.96, a), 0.3);
 };
 /* a pose: her two hands (left, right as we see her), the wand's lean in the right one (null: it sticks in her hair), where she looks,
    her mouth, how she leans, her boots. `back`: that arm goes behind her */
 const POSES = {
   stand: { l: [62, 178], r: [170, 128], wand: 0.5, look: [3, 1], mouth: 'smile' },
-  // both hands on a corner of the scrap, pulling it towards her
-  pull: { l: [166, 118], r: [176, 104], look: [6, -2], mouth: 'grit', lean: -0.1 },
-  strain: { l: [160, 124], r: [170, 110], look: 'shut', mouth: 'grit', lean: -0.27, legs: [6, 26] },
   oops: { l: [48, 120], r: [176, 112], wand: 0.9, look: 'wide', mouth: 'o', lean: -0.2, legs: [-14, 14] },
   // hands behind her back, looking the other way: who, me?
   innocent: { l: [78, 186], r: [146, 186], back: true, look: [-5, -7], mouth: 'whistle' },
-  scrap: { l: [44, 116], r: [150, 180], wand: 2.5, scrap: true, look: [-6, 0], mouth: 'sad' },
+  // the roll upright in both arms, its paper's end to the right; and what is left of it
+  roll: { l: [160, 176], r: [184, 128], look: [7, 1], mouth: 'laugh', front: true, has: 'roll' },
+  bare: { l: [160, 176], r: [184, 128], look: 'wide', mouth: 'o', front: true, has: 'bare' },
+  // nothing in it? Shaken upside down; looked through; tooted on
+  shake: { l: [52, 176], r: [186, 132], look: [8, 2], mouth: 'sad', has: 'shake' },
+  peer: { l: [56, 172], r: [176, 104], look: [7, 0], mouth: 'smile', has: 'peer' },
+  toot: { l: [150, 118], r: [178, 112], look: 'shut', mouth: 'o', front: true, lean: -0.1, has: 'toot' },
+  // stuck on her nose
+  nose: { l: [36, 132], r: [186, 150], look: 'wide', mouth: 'o', open: true, has: 'nose' },
+  tug1: { l: [164, 108], r: [188, 104], look: 'shut', mouth: 'grit', front: true, lean: -0.1, has: 'nose' },
+  tug2: { l: [168, 108], r: [192, 104], look: 'shut', mouth: 'grit', front: true, lean: -0.24, legs: [6, 26], has: 'nose' },
   arms: { l: [34, 112], r: [190, 112], look: [0, 0], mouth: 'laugh' },
   // no further: both arms wide before what nobody may see
   stop: { l: [30, 134], r: [194, 134], look: 'wide', mouth: 'o', open: true, legs: [-10, 10] },
@@ -270,12 +280,25 @@ function drawFairy(g, f) {
       [125, 111 - 2 * up]
     ]);
   }
+  if (o.has === 'roll') {
+    piece(g, CARD, C(186, 88, 186, 206, 9, 9));
+    dotted(g, P([[166, 98], [206, 98], [206, 196], [166, 196]]), [172, 108, 212, 204], 24, 5.5);
+  } else if (o.has === 'bare') {
+    piece(g, CARD, P([[176, 92], [196, 92], [196, 206], [176, 206]]), 0.7);
+    piece(g, HOLE, E(186, 92, 10, 5), 0.3);
+  } else if (o.has === 'shake') {
+    drawTube(g, 172, 100, 206, 178, 15);
+    piece(g, skin, E(186, 134, 10, 9), 0.4);
+  } else if (o.has === 'peer') {
+    drawTube(g, 142, 88, 230, 78, 16);
+    piece(g, skin, E(178, 100, 10, 9), 0.4);
+  } else if (o.has === 'toot') drawTube(g, 126, 113, 224, 92, 13);
+  else if (o.has === 'nose') drawTube(g, 116, 99, 218, 93, 12);
   if (o.front) {
     arm(88, 148, o.l);
     arm(136, 148, o.r);
   }
   if (o.wand !== undefined) wandAt(o.r[0], o.r[1], o.wand);
-  if (o.scrap) drawScrap(g, o.l[0] - 40, o.l[1] - 22, 54, 40);
   // (open hands: flat, the thumb up)
   if (o.open)
     for (const [[x, y], s] of [[o.l, -1], [o.r, 1]]) piece(g, skin, U(E(x + s * 7, y - 2, 14, 7, s * -0.2), C(x + s * 2, y - 4, x - s * 1, y - 16, 4)), 0.4);
@@ -286,8 +309,24 @@ function drawFairy(g, f) {
 // (`wrap`: in somebody's paper she hiccups herself free, fair-wrap.js)
 export const FAIRY = { w: 300, h: 268, size: 1.05, frames: 2 * N, still: true, person: true, draw: drawFairy, wrap: { out: 'hiccup' } };
 
-/** the scrap by itself, while it lies over the lump or flies */
-export const LAP = { w: 90, h: 66, size: 0.5, frames: 1, thing: true, draw: g => drawScrap(g, 10, 10, 68, 46) };
+/** what comes off the roll: its end out a little .. as far as it goes, and then loose, a scrap. From the left edge on */
+const OUT = 6,
+  PX = 0.0039; // (a step of the world in one dot of her drawing)
+export const STRIP = {
+  w: 150,
+  h: 110,
+  size: 110 * PX,
+  frames: OUT + 1,
+  still: true,
+  thing: true,
+  draw(g, f) {
+    const x = 10 + 22 + (Math.min(f, OUT - 1) / (OUT - 1)) * 88,
+      a = f === OUT ? [[10, 10], [18, 26], [9, 42], [17, 60], [8, 78], [12, 98]] : [[10, 10], [10, 98]];
+    dotted(g, P([...a, [x, 96], [x + 6, 74], [x - 3, 54], [x + 6, 34], [x, 12]]), [22, 22, 150, 104], 24, 5.5);
+  }
+};
+/** the tube by itself, as it flies */
+export const TUBE = { w: 130, h: 50, size: 50 * PX, frames: 1, thing: true, draw: g => drawTube(g, 18, 25, 108, 25, 14) };
 
 /* ---------------- the two white covers ---------------- */
 const PAD = 26; // the room round a drawing for what lies over it
@@ -407,6 +446,22 @@ const rimmed = (spec, size, flip) => {
   };
 };
 /** what she thinks of: a big parcel, all in gay paper, with a bow */
+/** and what she needs for it: a full roll, its end hanging out */
+export const ROLL = {
+  w: 190,
+  h: 150,
+  size: 0.8,
+  frames: 1,
+  draw(g) {
+    dotted(g, SM([[96, 70], [160, 70], [164, 118], [150, 138], [134, 126], [116, 140], [98, 126]]), [104, 84, 180, 150], 26, 6);
+    dotted(g, U(P([[40, 22], [150, 22], [150, 100], [40, 100]]), E(150, 61, 17, 39)), [50, 30, 180, 104], 28, 6.5);
+    piece(g, SCRAP, E(40, 61, 20, 39), 0.5);
+    ink(g, '#D9A52F', E(40, 61, 14, 29));
+    ink(g, SCRAP, E(40, 61, 11, 23));
+    piece(g, CARD, E(40, 61, 8, 15), 0.3);
+    ink(g, HOLE, E(40, 61, 4.5, 10));
+  }
+};
 export const PARCEL = {
   w: 170,
   h: 160,
@@ -628,21 +683,73 @@ export function fairy(S, fair) {
       q.held = false;
       return q;
     }),
-    lap = S.figure('lapje', LAP);
+    strip = S.figure('fee-strook', STRIP),
+    tube = S.figure('fee-koker', TUBE);
   f.turns = 0.6;
-  lap.g.visible = false;
+  strip.g.visible = tube.g.visible = false;
   // (what stands under the covers is in her way, and then what is in the parcels; gone when they are out)
   const hidden = COVERS.map(([x, z], i) => S.solid({ x, z, r: i ? 0.55 : 0.45 }));
   const lumps = [-GAP, GAP].map(d => S.solid({ x: sx + d, z: sz, r: 0.7 }));
-  const wants = bubbleOver(S, 'gedachte-pakje', PARCEL, 0, 1.35),
+  /* ---- the folding screens, one before each of the two: four leaves of white card each. `out` 0: folded up, 1: they stand ---- */
+  const LEAF = 0.62,
+    SCREENS = COVERS.map(([x, z], i) => [x + (i ? 0.12 : -0.12), z + 0.66]);
+  const screens = SCREENS.map(([sx0, sz0], i) => {
+    const g = new THREE.Group(),
+      HI = 1.62,
+      top = Array.from({ length: 13 }, (_, k) => [LEAF * (0.5 - k / 12), HI - 0.13 + 0.13 * Math.sin((k / 12) * Math.PI)]),
+      leaves = [0, 1, 2, 3].map(() => {
+        const q = new THREE.Group(),
+          m = (pts, t, col, z) => {
+            const c = card(pts, t, paper(col), whiteEdge);
+            c.position.z = z;
+            c.castShadow = c.receiveShadow = true;
+            q.add(c);
+          };
+        m([[-LEAF / 2, 0.02], [LEAF / 2, 0.02], ...top], 0.035, '#f4efe4', 0);
+        m([[-0.21, 0.2], [0.21, 0.2], [0.21, 1.22], [0.1, 1.34], [-0.1, 1.34], [-0.21, 1.22]], 0.014, '#fffdf7', 0.036);
+        g.add(q);
+        return q;
+      });
+    g.userData.live = g.userData.walkIn = g.userData.tapWhenVisible = true;
+    g.visible = false;
+    S.root.add(g);
+    const q = { g, out: 0, up: 1, stir: 0, x: sx0, z: sz0, solids: [-0.8, 0, 0.8].map(d => S.solid({ x: sx0 + d, z: -400, r: 0.36 })) };
+    q.lay = () => {
+      g.position.set(q.x, -1.7 * (1 - ease(q.up)), q.z);
+      // (as a real one: the leaves zigzag, folded they stand edge to us)
+      const a = 1.5 + (0.36 - 1.5) * ease(q.out),
+        w = LEAF * Math.cos(a);
+      leaves.forEach((l, k) => {
+        l.position.x = (k - 1.5) * Math.max(w, 0.045);
+        l.rotation.y = (k % 2 ? -1 : 1) * (a + (q.stir > 0 ? Math.sin(q.stir * 22) * 0.07 : 0));
+      });
+    };
+    S.tap(g, () => behindIt(i), 'kamerscherm' + i);
+    return q;
+  });
+  /** they stand there, folded out, or they are not there at all */
+  const setScreens = there =>
+    screens.forEach((q, i) => {
+      [q.x, q.z] = SCREENS[i];
+      q.out = q.up = 1;
+      q.g.visible = there;
+      q.lay();
+    });
+  const wants = bubbleOver(S, 'gedachte-pakje', ROLL, 0, 1.35),
     both = bubbleOverTwo(S, 'gedachte-ster-samen', STAR, 0, 1.3),
     boat = bubbleOverTwo(S, 'gedachte-boot-samen', THOUGHTS.boot, 0, 1.3),
     dark = darkness(S);
 
-  const think = (secs, side) => {
+  const think = (secs, side, what = ROLL) => {
     wants.show(secs, f, null, side);
-    if (!wants.fig.rim) wants.fig.become(rimmed(PARCEL, 1.35, side < 0));
-    wants.fig.rim = true;
+    const c = wants.fig;
+    if (c.shows === what) return;
+    c.shows = what;
+    c.become(rimmed(what, 1.35, side < 0));
+    // (over the paper lamps, that hang between it and us in the wide picture of the street)
+    c.mesh.renderOrder = 20;
+    c.mesh.onBeforeRender = (r, sc, cam, geo, mat) => (mat.depthFunc = THREE.AlwaysDepth);
+    c.mesh.onAfterRender = (r, sc, cam, geo, mat) => (mat.depthFunc = THREE.LessEqualDepth);
   };
 
   /* the roll of her own paper, from the moment the fairy has it (till then it is in the girl's arms: fair-workshop.js, which lets go
@@ -768,79 +875,106 @@ export function fairy(S, fair) {
     S.confetti(f.x + f.face * 0.35, f.y + 1.1, f.z + 0.1, PARTY, Math.round(12 * big), undefined, 1.8);
   };
 
-  /* ---- her scrap on the covers: she pulls it over one, it pops off and flies over to the other, she runs round behind them, and pulls there ---- */
-  const POST = 1.3, // how far beside a cover she stands, and where the scrap comes down
-    DOWN_AT = 1.55,
-    outer = (s, d) => [COVERS[s < 0 ? 0 : 1][0] + s * d, COVERS[0][1]],
+  /* ---- by herself, with the empty tube, before the left screen: she peers through it, one way and the other, looks into it, toots on it. A tap:
+     it is stuck on her nose. She pulls, and pulls, a hiccup shoots it off, it turns in the air, and she catches it ---- */
+  const REST = [-3.95, 12.15],
+    SHOT = 2.7, // the hiccup
+    CAUGHT = 3.75,
     heard = () => S.audible(f.x, f.z, 8);
-  let side = -1,
-    pt = 0,
-    way = null;
+  let pt = 0,
+    nose = -1; // (how long it has been on her nose; -1: it is not)
   const work = dt => {
     pt += dt;
-    if (way) {
-      if (walk(f, way, 2.8, dt)) {
-        way = null;
-        side = -side;
-        // (it turned once round in the air)
-        lap.lean -= side * Math.PI * 2;
-        pt = 0;
-        f.face = -side;
-      }
-      return;
+    if (nose >= 0) return stuck(dt);
+    const c = pt % 13,
+      at = k => c >= k && c - dt < k;
+    if (c < 8.2 || c > 11.6) f.lean += (0 - f.lean) * Math.min(1, dt * 8);
+    if (near(f.x, f.z, 3.2) && c < 6.6) {
+      // (somebody there: through the tube, right at her, closer and closer)
+      f.face = Math.sign(girl.x - f.x) || 1;
+      f.lean = f.face * 0.09 * (1 + Math.sin(pt * 2.2));
+      return pose('peer');
     }
-    lap.g.visible = true;
-    const [x0, z0] = W(...outer(side, 0.5)),
-      [x1] = W(...outer(-side, DOWN_AT));
-    if (pt < 2.1) {
-      // (pulled over it from her side; it creeps, and it is never enough)
-      const k = Math.floor(pt / 0.3) % 2;
-      place(outer(side, POST), -side);
-      pose(k ? 'strain' : 'pull');
-      // (from where it came down she pulls it up against the cover again)
-      const near = pt < 0.45 ? 1 - Math.exp(-dt * 9) : 1;
-      lap.x += (x0 + side * (k ? 0.1 : 0) - lap.x) * near;
-      lap.z += (z0 + 0.12 - lap.z) * near;
-      lap.y += (0.62 + (k ? 0.02 : 0) - lap.y) * near;
-      lap.floatY = lap.y;
-      lap.lean += (side * (0.5 + 0.1 * k) - lap.lean) * near;
-      if (pt - dt < 0.02 || (k && Math.floor((pt - dt) / 0.3) % 2 === 0)) heard() && sfx.rustle(0.4);
-    } else if (pt < 3.0) {
-      const u = (pt - 2.1) / 0.9;
-      if (pt - dt < 2.1) {
-        if (heard()) sfx.boing();
-        f.hopV = 1.2;
-      }
-      pose('oops');
-      lap.x = x0 + (x1 - x0) * u;
-      lap.floatY = lap.y = 0.65 * (1 - u) + 2.1 * Math.sin(u * Math.PI) + 0.02;
-      lap.lean = side * 0.5 - side * u * 6.8;
-    } else if (pt < 4.3) {
-      pose(pt < 3.6 ? 'oops' : 'boots');
-      if (pt - dt < 3.6 && pt >= 3.6 && heard()) hiccup();
-    } else way = behind(side, -side);
+    if (c < 6.6) {
+      f.face = c < 3.3 ? 1 : -1;
+      f.lean = f.face * 0.12 * Math.sin(((c % 3.3) / 3.3) * Math.PI);
+      if (at(0) || at(3.3)) f.hopV = 1;
+      pose('peer');
+    } else if (c < 8.2) {
+      f.face = 1;
+      pose(c < 7.2 ? 'bare' : 'shake');
+    } else if (c < 11.6) {
+      if (at(8.2) && heard()) sfx.tune('C4 C4 E4 G3:3', 'trumpet', 0.3, 1.1);
+      f.lean = -0.07 * Math.abs(Math.sin((c - 8.2) * 5));
+      if (at(8.2) || at(9.4)) f.hopV = 1.2;
+      pose(c < 10.2 ? 'toot' : 'bare');
+    } else pose('bare');
   };
-  /** from beside one cover, `a`, round behind both to beside the other, `b` */
-  const behind = (a, b) => [outer(a, 1.0), outer(b, 1.0)].map(([x, z]) => [x, z - 0.72]).concat([outer(b, POST)]);
-
-  let stare = 0,
-    stared = 0;
-  /** somebody is looking: she stops in the middle of it, stares, and goes on as if nothing had happened */
-  const caught = dt => {
-    stared -= dt;
-    if (stare <= 0) {
-      if (stared > 0 || way || pt > 2 || !near(f.x, f.z, 5) || !girl.walking) return false;
-      stare = 1.7;
-      sfx.whistle(0.7);
+  const stuck = dt => {
+    const was = nose,
+      on = k => was < k && nose >= k,
+      [ox, oz] = [f.x + f.face * 0.42, f.z + 0.06];
+    nose += dt;
+    if (nose < 0.8) pose('nose');
+    else if (nose < SHOT) {
+      const n = Math.floor(nose / 0.28) % 2;
+      pose(n ? 'tug2' : 'tug1');
+      if (n && Math.floor(was / 0.28) % 2 === 0) sfx.rustle(0.4);
+    } else if (nose < CAUGHT) {
+      const u = (nose - SHOT) / (CAUGHT - SHOT);
+      pose('oops');
+      tube.g.visible = true;
+      tube.x = ox + f.face * Math.sin(u * Math.PI) * 0.5;
+      tube.z = oz;
+      tube.floatY = tube.y = 0.6 + Math.sin(u * Math.PI) * 1.25;
+      tube.lean = -f.face * u * Math.PI * 4.5;
+    } else {
+      tube.g.visible = false;
+      pose('bare');
     }
-    stare -= dt;
-    f.face = Math.sign(girl.x - f.x) || 1;
-    pose(stare > 0.9 ? 'oops' : 'innocent');
-    if (stare <= 0) {
-      stared = 5;
-      f.face = -side;
+    if (on(SHOT)) {
+      hiccup(1.5);
+      sfx.boing();
+      girl.hopV = near(f.x, f.z, 4) ? 1.6 : 0;
     }
-    return true;
+    if (on(CAUGHT)) {
+      sfx.pop();
+      f.hopV = 1.4;
+    }
+    // (and that is what she wants. Where to find it she does not say)
+    if (on(CAUGHT + 0.7)) think(3.2, f.face);
+    if (nose > CAUGHT + 3.4) {
+      nose = -1;
+      pt = 6.6;
+    }
+  };
+  const onNose = () => {
+    if (nose < 0) {
+      nose = 0;
+      f.lean = 0;
+      wants.hide();
+      f.face = Math.sign(girl.x - f.x) || 1;
+      f.hopV = 1.5;
+      sfx.pop();
+      sfx.squeak();
+    } else if (nose < SHOT) {
+      // (the girl's finger helps: that much sooner it is off)
+      nose = Math.min(SHOT - 0.05, nose + 0.45);
+      f.hopV = 1.1;
+      sfx.boing();
+    }
+  };
+  /** a tap on a screen: whoever is behind it giggles, and the fairy thinks of what it takes */
+  const behindIt = i => {
+    if (film) return;
+    screens[i].stir = 0.6;
+    sfx.giggle();
+    const at = fair.at();
+    if ((at === 'asked' || at === 'paper') && nose < 0 && near(f.x, f.z, 8)) {
+      f.hopV = 1.8;
+      sfx.squeak();
+      think(3, 1);
+    }
   };
 
   /* ---- she who comes in sees nobody. She wanders about; if she has not touched a cover after half a minute one of them stirs, a little,
@@ -866,7 +1000,7 @@ export function fairy(S, fair) {
 
   /* ---- films ---- */
   const cam = { x: 0, z: 0 };
-  const play = (name, step, o = {}) => {
+  const play = (name, step, { touch, ...o } = {}) => {
     if (film || S.playing()) return;
     [cam.x, cam.z] = [girl.x, girl.z];
     const toy = {
@@ -875,7 +1009,7 @@ export function fairy(S, fair) {
       rate: 1.5,
       look: [girl.x, girl.z],
       shot: { fx: 1, fz: 1, lag: 0.9, min: 4, rise: 0.32, ly: 0.8, ...o },
-      touch: () => true,
+      touch: touch ?? (() => true),
       step(dt) {
         film.t += dt;
         // (a jump in the story book, or a new round: no film goes on over that)
@@ -924,6 +1058,9 @@ export function fairy(S, fair) {
       f.lean = 0;
       for (const q of covers) q.held = false;
       wants.hide();
+      strip.g.visible = false;
+      girl.walking = false;
+      setScreens(fair.past('asked') && !fair.past('party'));
     }
     film = null;
     if (!fair.past('party')) fair.parts.rollTaken = false;
@@ -952,8 +1089,15 @@ export function fairy(S, fair) {
     who.face = Math.sign(x - who.x) || 1;
   };
 
-  /* the asking. She takes hold of the cover and lifts it, feet are to be seen, and there the fairy comes running: no! She pulls it down, all
-     innocence; tries her scrap on it; it pops off. A big parcel, that is what it should be. `i`: which cover it was */
+  /* the asking. She takes hold of the cover and lifts it, feet are to be seen, and there the fairy comes running: no! Down with it. Behind each
+     cover stands a folding screen: out with them, and nobody is to be seen any more. Then her roll of wrapping paper: a present, that is what
+     it is to be. She holds out its end, and the girl pulls: one small piece, and the roll is a bare tube. A full one, that is what she needs.
+     `i`: which cover it was */
+  const LEFT = [-3.62, 12.3], // where the fairy stands with her roll, and the girl to the right of her
+    EDGE = 0.29, // (from her middle to the edge of the roll, where its paper comes off)
+    LONG = 0.34, // how much paper there is
+    ARM = 0.44, // how far before her the girl's hands are
+    REACH = 90; // so many dots of the screen the finger pulls
   const ask = (i = 0) => {
     if (fair.at() !== 'square') return;
     const c = covers[i],
@@ -961,15 +1105,77 @@ export function fairy(S, fair) {
       // (the girl on the side of the steps, between the two; `d` is where the cover is from her)
       d = i ? 1 : -1,
       hers = W(cx - d * 1.12, cz + 0.42),
-      back = W(cx - d * 1.8, cz + 0.5),
       guard = [cx - d * 0.95, cz + 0.4],
-      over = W(cx - d * 0.45, cz + 0.12),
-      off = W(cx + d * DOWN_AT, cz + 0.12);
-    let run1 = null;
+      stand = [LEFT[0] + EDGE + 0.09 + ARM, LEFT[1]];
+    let run1 = null,
+      aside = null,
+      part = 0,
+      since = 0;
+    /** the screen `n` comes out from behind its cover, pushed along by the fairy, and folds out; true when it stands. `v`: since when */
+    const fetch = (n, v, dt) => {
+      const [x, z] = COVERS[n],
+        [tx, tz] = SCREENS[n],
+        e = n ? 1 : -1,
+        q = screens[n],
+        way = [[x, z - 0.4], [x + e * 1.15, z - 0.4], [x + e * 1.15, tz], [tx, tz]],
+        // (so far along it)
+        spot = k => {
+          for (let j = 1; j < way.length; j++) {
+            const [a, b] = [way[j - 1], way[j]],
+              len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            if (k <= len) return [a[0] + ((b[0] - a[0]) * k) / len, a[1] + ((b[1] - a[1]) * k) / len];
+            k -= len;
+          }
+          return way.at(-1).slice();
+        };
+      if (!film.push) {
+        // (round behind it, where they stand folded up)
+        film.run ??= [[-3 + e * 0.4, z + 0.5], [-3 + e * 0.4, z - 0.6], [x - e * 0.35, z - 0.6]];
+        if (!walk(f, film.run, 5.2, dt)) return false;
+        film.push = v;
+        film.run = null;
+        q.out = q.up = 0;
+        sfx.rustle(1);
+      }
+      const k = (v - film.push) * 2.5,
+        end = 1.15 + (tz - z + 0.4) + 1.15 - e * (tx - x);
+      if (k < end + 0.55) {
+        [q.x, q.z] = spot(Math.min(k, end));
+        // (it lay flat behind there: up it comes)
+        q.up = Math.min(1, k / 0.8);
+        const [fx, fz] = spot(Math.max(0, Math.min(k, end) - 0.5));
+        [f.x, f.z] = W(fx, fz);
+        f.face = k < 1.15 ? e : -e;
+        pose(Math.floor(v / 0.13) % 2 ? 'run1' : 'run2');
+        q.g.visible = true;
+      } else {
+        // clack, clack, clack
+        const w = (v - film.push - (end + 0.55) / 2.5) / 0.75,
+          was = q.out;
+        [q.x, q.z] = SCREENS[n];
+        q.out = Math.min(1, w);
+        for (const at of [0.15, 0.5, 0.85]) if (was < at && q.out >= at) sfx.knock();
+        // (she steps back before it as it grows)
+        const [fx, fz] = [tx + e * 0.62, tz + 0.55 * Math.min(1, w * 2)];
+        [f.x, f.z] = W(fx, fz);
+        f.face = -e;
+        pose('arms');
+        if (w > 1.35) {
+          film.push = 0;
+          return true;
+        }
+      }
+      return false;
+    };
     play('vraagt', (t, dt) => {
-      frame(t < 2.6 ? 7.2 : 8.2, 0.8);
-      lookAt((COVERS[0][0] + COVERS[1][0]) / 2 + d * 0.5, cz + 0.4);
       const k = 1 - Math.exp(-dt * 7);
+      if (part < 4) {
+        frame(t < 2.6 ? 7.2 : 8.4, part ? 0.6 : 0.8);
+        lookAt(-3 + (part ? 0 : d * 0.5), cz + (part ? 1.4 : 0.4));
+      } else {
+        frame(6.9, 0.93);
+        lookAt(LEFT[0] + 0.6, LEFT[1] + 0.35);
+      }
       if (t < 2.8) {
         // (right beside it, and she looks at it for a breath)
         girl.x += (hers[0] - girl.x) * k;
@@ -1010,99 +1216,200 @@ export function fairy(S, fair) {
         S.confetti(f.x, 0.15, f.z + 0.2, ['#fbf8f0', '#e6e4ec'], 14, undefined, 1.4);
       }
       const u = t - film.b,
+        // (seconds in this part of it, and what happens once in it)
+        v = u - since,
         beat = (at, fn) => {
-          const key = 'u' + at;
-          if (u >= at && !film.done.has(key)) {
+          const key = 'u' + part + '/' + at;
+          if (v >= at && !film.done.has(key)) {
             film.done.add(key);
             fn();
           }
+        },
+        on = () => {
+          part++;
+          since = u;
+          film.part = part;
         };
-      if (u < 1.2) {
-        girl.x += (back[0] - girl.x) * k;
-        girl.z += (back[1] - girl.z) * k;
+      // the girl walks backwards out of the way, to the middle of the paving, and looks on
+      if (u > 0.05 && part < 4) {
+        aside ??= [[-3 - d * 0.4, cz + 1.3], stand.slice()];
         girl.lean += (0 - girl.lean) * k;
-        faceTo(girl, c.x);
+        if (u < 1) {
+          const [bx, bz] = W(cx - d * 1.8, cz + 0.5);
+          girl.x += (bx - girl.x) * k;
+          girl.z += (bz - girl.z) * k;
+        }
+        if (u < 1 || !aside.length) faceTo(girl, part < 1 ? c.x : f.x);
+        else if (walk(girl, aside, 2.2, dt)) girl.walking = false;
       }
-      beat(0, () => {
+      if (part === 0) {
+        beat(0, () => {
+          faceTo(f, girl.x);
+          pose('stop');
+        });
+        // (she shakes all of herself: no, no, no)
+        f.lean = v > 0.7 && v < 2 ? Math.sin((v - 0.7) * 14.5) * 0.12 : 0;
+        // whoever is under it giggles, right behind her back
+        beat(2.4, () => {
+          c.stir = 0.8;
+          sfx.giggle();
+        });
+        beat(3.0, () => pose('oops'));
+        // and she knows what to do
+        beat(3.9, () => {
+          pose('up');
+          f.hopV = 1.8;
+          sfx.ding();
+        });
+        if (v > 4.7) on();
+      } else if (part === 1) {
+        if (fetch(i, v, dt)) on();
+      } else if (part === 2) {
+        if (fetch(1 - i, v, dt)) on();
+      } else if (part === 3) {
+        // who, me? There is nobody here. (A giggle)
+        beat(0, () => {
+          film.run = [[SCREENS[1 - i][0], cz + 1.35], LEFT.slice()];
+        });
+        if (film.run) {
+          if (!walk(f, film.run, 4.4, dt)) return;
+          film.run = null;
+          film.stood = v;
+          faceTo(f, girl.x);
+          pose('innocent');
+          sfx.whistle(0.7);
+        }
+        const w = v - film.stood;
+        if (w > 1.1 && !film.done.has('wiggle')) {
+          film.done.add('wiggle');
+          screens[i].stir = 0.7;
+          sfx.giggle();
+        }
+        if (w > 1.5) pose(w < 2.5 ? 'hush' : 'innocent');
+        if (w > 3.1) on();
+      } else if (part === 4) {
+        // out from behind her back: her roll of wrapping paper; and what it is for
+        if (aside.length) {
+          aside = [];
+          girl.walking = false;
+        }
+        faceTo(girl, f.x);
         faceTo(f, girl.x);
-        pose('stop');
-      });
-      // (she shakes all of herself: no, no, no)
-      f.lean = u > 0.7 && u < 2 ? Math.sin((u - 0.7) * 14.5) * 0.12 : u < 9.6 ? 0 : f.lean;
-      // whoever is under it giggles, right behind her back
-      beat(2.4, () => {
-        c.stir = 0.8;
-        sfx.giggle();
-      });
-      beat(3.0, () => pose('oops'));
-      beat(3.5, () => {
-        faceTo(f, c.x);
-        pose('hush');
-      });
-      // who, me? There is nothing here
-      beat(4.7, () => {
-        faceTo(f, girl.x);
-        pose('innocent');
-        sfx.whistle(0.7);
-      });
-      if (u > 6.4 && u < 7.3) pose(Math.floor(u / 0.22) % 2 ? 'up' : 'stand');
-      beat(7.5, () => {
-        pose('oops');
-        hiccup(1.3);
-      });
-      // look, this is all she has
-      beat(8.4, () => pose('scrap'));
-      // (and it goes over it like this...)
-      beat(9.9, () => {
-        faceTo(f, c.x);
-        lap.g.visible = true;
-        [lap.x, lap.z] = [f.x, f.z + 0.1];
-        lap.floatY = lap.y = 0.6;
-        lap.lean = 0;
-      });
-      if (u > 9.9 && u < 12.2) {
-        const n = Math.floor(u / 0.3) % 2;
-        pose(n ? 'strain' : 'pull');
-        lap.x += (over[0] - d * (n ? 0.08 : 0) - lap.x) * k;
-        lap.z += (over[1] - lap.z) * k;
-        lap.floatY = lap.y += (0.64 - lap.y) * k;
-        lap.lean += (-d * (0.5 + 0.1 * n) - lap.lean) * k;
-        if (n && Math.floor((u - dt) / 0.3) % 2 === 0) sfx.rustle(0.4);
+        beat(0, () => {
+          pose('roll');
+          f.hopV = 1.8;
+          sfx.rustle(0.8);
+        });
+        beat(1.1, () => {
+          sfx.ding();
+          think(3, 1, PARCEL);
+        });
+        if (v > 4.5) on();
+      } else if (part === 5) {
+        // here, pull! The girl's finger does it; a tap is enough. Nobody does: the fairy shakes it, and in the end the girl pulls by herself
+        beat(0, () => {
+          film.pull = 0;
+          film.by = null;
+          film.idle = 0;
+          girl.poseName = 'hold';
+          sfx.rustle(0.5);
+        });
+        const w = (v + 1.4) % 2.6;
+        f.lean = !film.by && !film.held && w < 0.7 ? 0.09 * Math.sin((w / 0.7) * Math.PI * 3) : 0;
+        if (!film.by && !film.held && w - dt < 0) sfx.rustle(0.3);
+        // (as long as no finger is at it)
+        film.idle = film.held ? 0 : film.idle + dt;
+        if (film.idle > 15) film.by ??= 'self';
+        if (film.by) film.pull = Math.min(1, film.pull + dt / 0.55);
+        const p = film.pull;
+        strip.g.visible = true;
+        strip.setFrame(Math.min(OUT - 1, Math.round(p * (OUT - 1))));
+        girl.lean = 0.12 * p;
+        [girl.x, girl.z] = W(stand[0] + LONG * p, stand[1]);
+        if (Math.floor(p * 5) > (film.heard ?? 0)) {
+          film.heard = Math.floor(p * 5);
+          sfx.rustle(0.6);
+        }
+        if (p >= 1) on();
+      } else if (part === 6) {
+        // plop
+        beat(0, () => {
+          sfx.pop();
+          sfx.boing();
+          strip.setFrame(OUT);
+          pose('bare');
+          f.hopV = 2;
+          girl.hopV = 2.2;
+          film.from = girl.x;
+        });
+        girl.x += (film.from + 0.32 - girl.x) * k;
+        girl.lean += (0 - girl.lean) * k;
+        // is there nothing more in it?
+        beat(1.5, () => (girl.poseName = null));
+        beat(1.7, () => pose('shake'));
+        f.lift = v > 1.9 && v < 3 ? Math.abs(Math.sin(v * 13)) * 0.05 : 0;
+        if (v > 1.9 && v < 3 && Math.floor(v / 0.24) !== Math.floor((v - dt) / 0.24)) sfx.knock();
+        // she looks through it: right at the girl
+        beat(3.4, () => pose('peer'));
+        if (v > 3.4 && v < 5.2) f.lean = 0.1 * Math.sin(((v - 3.4) / 1.8) * Math.PI);
+        beat(5.3, () => {
+          f.lean = 0;
+          pose('oops');
+          hiccup(1.3);
+          // (the scrap goes up in bits)
+          strip.g.visible = false;
+          S.confetti(strip.x, 0.2, strip.z, [SCRAP, SCRAP2], 22, undefined, 1.8);
+        });
+        beat(6.3, () => pose('bare'));
+        // a new one, a full one: that is what it takes
+        beat(7.1, () => {
+          sfx.ding();
+          think(4, 1);
+        });
+        // (somewhere behind them the workshop's gate stands open now. Nobody says so)
+        beat(11.3, () => {
+          fair.go('asked');
+          f.hopV = 1.4;
+          film.run = [REST.slice()];
+        });
+        if (v > 11.6 && walk(f, film.run, 2.4, dt)) {
+          f.face = 1;
+          stop();
+          pt = 0;
+          nose = -1;
+        }
       }
-      beat(12.2, () => {
-        sfx.boing();
-        f.hopV = 1.2;
-        pose('oops');
-      });
-      if (u > 12.2) {
-        const q = Math.min(1, (u - 12.2) / 0.85);
-        lap.x = over[0] + (off[0] - over[0]) * q;
-        lap.floatY = lap.y = 0.65 * (1 - q) + 1.7 * Math.sin(q * Math.PI) + 0.02;
-        lap.lean = -d * 0.5 + d * q * 6.8;
+      if (strip.g.visible) {
+        const [ox, oz] = W(...LEFT);
+        // (its left edge at the roll; torn off, in the girl's hands, and then down on the ground)
+        const drop = part === 6 ? Math.max(0, v - 1.5) : 0;
+        strip.x = part === 6 ? girl.x - 0.36 - (22 + 88) * PX * 0.5 + 10 * PX : ox + EDGE + (75 - 10) * PX;
+        strip.z = oz + 0.08 + Math.min(0.2, drop * 0.3);
+        strip.floatY = strip.y = Math.max(0.02, 0.2 + (part === 6 ? 0.06 : 0) - drop * 0.35);
+        strip.lean = drop ? Math.sin(Math.min(drop, 0.7) * 6) * 0.25 : f.lean;
       }
-      // empty hands. And only when that has been seen: what she would like
-      beat(13.5, () => {
-        faceTo(f, girl.x);
-        pose('dunno');
-      });
-      beat(15.0, () => {
-        pose('up');
-        sfx.ding();
-        think(4.2, d);
-      });
-      // (somewhere behind them the workshop's gate stands open now. Nobody says so)
-      beat(19.4, () => {
-        fair.go('asked');
-        pose('arms');
-        f.hopV = 1.4;
-      });
-      if (u > 20.8) {
-        stop();
-        // (and on she goes with her scrap, where it came down)
-        side = -d;
-        way = [[cx - d * 0.6, cz - 0.72], [cx + d * 0.9, cz - 0.72], outer(d, POST)];
-        stare = 0;
-        stared = 4;
+    }, {
+      touch(far, x, y) {
+        if (part !== 5 || film.by) return true;
+        // (to the right, away from the roll; let go halfway it stays as it is, and a short tap pulls all of it)
+        const x0 = x,
+          from = film.pull;
+        film.held = true;
+        let most = 0;
+        return {
+          move(q) {
+            most = Math.max(most, Math.abs(q - x0));
+            if (film?.part === 5) film.pull = Math.max(film.pull, Math.min(1, from + (q - x0) / REACH));
+          },
+          end() {
+            if (!film) return;
+            film.held = false;
+            if (most < 10) film.by = 'tap';
+          },
+          cancel() {
+            if (film) film.held = false;
+          }
+        };
       }
     });
   };
@@ -1787,11 +2094,7 @@ export function fairy(S, fair) {
     const at = fair.at();
     if (film) return;
     if (at === 'asked' || at === 'paper') {
-      // (that is what she wants. Where to find it she does not say)
-      think(3, -1);
-      f.hopV = 1.6;
-      sfx.squeak();
-      return;
+      return onNose();
     }
     if (at === 'small') return S.walkThen(f.x + 0.7 * (Math.sign(girl.x - f.x) || 1), f.z + 0.1, give, 0.9);
     hic = 0.5;
@@ -1816,22 +2119,18 @@ export function fairy(S, fair) {
         alone = 0;
         return S.walkThen(...W(COVERS[i][0] - (i ? 1 : -1) * 1.12, COVERS[i][1] + 0.5), () => ask(i), 0.5);
       }
-      // (hands off! And she thinks of it again)
-      sfx.giggle();
-      if ((at === 'asked' || at === 'paper') && near(f.x, f.z, 8)) {
-        f.hopV = 1.8;
-        sfx.squeak();
-        think(3, i ? 1 : -1);
-      }
+      behindIt(i);
     };
   });
 
   // where she is, when a save opens at this step
   const settle = at => {
-    busy = way = null;
+    busy = null;
+    nose = -1;
+    strip.g.visible = tube.g.visible = false;
+    setScreens(fair.past('asked') && !fair.past('party'));
     idle = 0;
     pt = 0;
-    side = -1;
     f.lean = 0;
     torn = [0, 0];
     next = [0, 0];
@@ -1840,11 +2139,7 @@ export function fairy(S, fair) {
     if (film) return;
     alone = 0;
     if (at === 'asked' || at === 'paper') {
-      place(outer(side, POST), -side);
-      [lap.x, lap.z] = W(...outer(side, DOWN_AT));
-      lap.floatY = lap.y = 0.02;
-      lap.lean = 0;
-      stare = stared = 0;
+      place(REST);
     }
     else if (at === 'small') {
       place(AT.wait);
@@ -1950,13 +2245,18 @@ export function fairy(S, fair) {
         const n = c.held ? 3 : c.stir > 0 ? 1 + (Math.floor(c.stir / 0.13) % 2) : 0;
         if (c.frame !== n) c.setFrame(n);
       }
+      for (const q of screens) {
+        const was = q.stir;
+        q.stir = Math.max(0, q.stir - dt);
+        if (q.g.visible && (was || film)) q.lay();
+        q.solids.forEach((o, k) => o.move(q.x + (k - 1) * 0.8, q.g.visible && !film ? q.z : -400));
+      }
       // (not before the light has come to them)
       boxes.forEach((b, i) => (b.g.visible = at === 'party' && torn[i] < 3 && !film?.dim));
       if (S.where() !== 'regenboog') return;
-      if (!film && at !== 'asked' && at !== 'paper') lap.g.visible = false;
       if (film) return;
       if (at === 'square') stirs(dt);
-      else if (at === 'asked' || at === 'paper') caught(dt) || work(dt);
+      else if (at === 'asked' || at === 'paper') work(dt);
       else if (at !== null && at !== 'jungle') byHerself(at, dt);
       // (she has brought it all the way: near enough to give it to her)
       if (at === 'small' && near(f.x, f.z, 1.5) && !S.playing()) give();
@@ -1996,13 +2296,15 @@ export function fairy(S, fair) {
     },
     toys: {
       fee: {
-        state: () => ({ alone: +alone.toFixed(1), stirs: covers.map(c => c.stir > 0), here: f.g.visible, film: film?.name ?? null, t: +(film?.t ?? 0).toFixed(1), beat: +(film?.b ? film.t - film.b : 0).toFixed(1), hug: +k.toFixed(2), torn: [...torn], at: [f.x, f.z].map(n => +n.toFixed(1)) }),
+        state: () => ({ alone: +alone.toFixed(1), stirs: covers.map(c => c.stir > 0), here: f.g.visible, film: film?.name ?? null, t: +(film?.t ?? 0).toFixed(1), beat: +(film?.b ? film.t - film.b : 0).toFixed(1), part: film?.part ?? 0, pull: +(film?.pull ?? 0).toFixed(2), by: film?.by ?? null, nose: +nose.toFixed(1), hug: +k.toFixed(2), torn: [...torn], at: [f.x, f.z].map(n => +n.toFixed(1)) }),
         ask,
         give,
         tear
       }
     },
     spots: {
+      kamerscherm0: [SCREENS[0][0], 0.8, SCREENS[0][1]],
+      kamerscherm1: [SCREENS[1][0], 0.8, SCREENS[1][1]],
       laken0: [COVERS[0][0], 0.7, COVERS[0][1]],
       laken1: [COVERS[1][0], 0.6, COVERS[1][1]],
       pakje0: [sx - 0.95, 0.6, sz],

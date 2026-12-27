@@ -33,6 +33,7 @@ import { planting } from './fair-planting.js';
 import { boardwalk } from './fair-boardwalk.js';
 import { ways } from './fair-ways.js';
 import { shoreline } from './fair-shore.js';
+import { lawn } from './fair-lawn.js';
 
 const NEAR = -0.5,
   SIDE = 1.8,
@@ -76,6 +77,7 @@ export default {
     hallSteps(S);
     S.floor(0, SAND, 0.22);
     ways(S, fair);
+    const green = lawn(S, fair, SAND);
     shoreline(S, fair, SAND);
 
     /* ---------------- the ground of each place ---------------- */
@@ -183,6 +185,7 @@ export default {
       swings: swings(S, fair, SPOTS.swings),
       planting: planting(S, fair),
       along: along(S, fair),
+      green,
       wrap
     };
     const all = Object.values(pieces),
@@ -463,6 +466,20 @@ export default {
           ly: 0.7,
           fx: 0.55,
           fz: 0.6,
+          side: SIDE
+        },
+        // where the path to the swing ride begins: far enough back that the whole ride is in the picture
+        {
+          ...GARDEN,
+          name: 'zweefpad',
+          zone: [-37.2, 13.6, -24.6, 19],
+          ax: -31,
+          az: 15.6,
+          span: 14.5,
+          rise: 0.25,
+          ly: 1.9,
+          fx: 0.5,
+          fz: 0.85,
           side: SIDE
         },
         // the wide way

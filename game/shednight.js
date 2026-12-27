@@ -20,6 +20,7 @@ import { come, home, mine } from './sister.js';
 import { KID } from './kids.js';
 import { bubbleOver, bubbleOverTwo } from './bubble.js';
 import { go } from './farm-jokes.js';
+import { paperBow } from './bow.js';
 
 const ease = k => k * k * (3 - 2 * k),
   part = (t, a, b) => ease(Math.max(0, Math.min(1, (t - a) / (b - a)))),
@@ -432,31 +433,21 @@ export function shedNight(S, o) {
   }
 
   /* ---------------- the rainbow of the morning ---------------- */
-  // six bands of paper on a white edge, far out over the sea behind the shed: from there to behind the mountain. `bow.k`: how
-  // much of it is there, drawn from its foot in the west; `bow.off`: how much is gone again, from the same foot
-  const BOW = { x: 9, y: -19, z: -60, r: 44, band: 1.7, parts: 120, stays: 170 };
-  const bow = new THREE.Group();
+  // far out over the sea behind the shed: from there to behind the mountain (bow.js). `bow.k`: how much of it is there, drawn from
+  // its foot in the west; `bow.off`: how much is gone again, from the same foot
+  const BOW = { x: 9, y: -19, z: -60, stays: 170 };
+  const RAD = Math.PI / 180,
+    bow = paperBow({
+      r: 44,
+      band: 1.7,
+      clouds: [
+        [141 * RAD, 1.35],
+        [50 * RAD, 1.25]
+      ]
+    });
   Object.assign(bow, { k: 0, off: 0, t: -1 });
-  bow.userData.live = true;
-  bow.visible = false;
   bow.position.set(FX - OX + BOW.x, BOW.y, FZ - OZ + BOW.z);
   S.root.add(bow);
-  {
-    const band = (r0, r1, col, z) => {
-      const m = new THREE.Mesh(
-        new THREE.RingGeometry(r0, r1, BOW.parts, 1, Math.PI, -Math.PI),
-        paper(col, { side: THREE.DoubleSide, extra: { emissive: col, emissiveIntensity: 0.5 } })
-      );
-      // (that far off the haze would swallow it)
-      for (const q of [m.material].flat()) q.fog = false;
-      m.position.z = z;
-      m.castShadow = m.receiveShadow = false;
-      bow.add(m);
-    };
-    const COLS = ['#e98f8f', '#f2b56b', '#f2d36b', '#9ed9a0', '#9ec5ea', '#bba6ea'];
-    band(BOW.r - COLS.length * BOW.band - 0.35, BOW.r + 0.35, '#f7f1e5', 0);
-    COLS.forEach((c, i) => band(BOW.r - (i + 1) * BOW.band, BOW.r - i * BOW.band, c, 0.1 + i * 0.05));
-  }
   const bowStep = dt => {
     if (bow.t < 0) return;
     bow.t += dt;
@@ -464,9 +455,7 @@ export function shedNight(S, o) {
     bow.off = part(bow.t, BOW.stays, BOW.stays + 6);
     bow.visible = bow.off < 1;
     if (!bow.visible) bow.t = -1;
-    const a = Math.round(BOW.parts * bow.off),
-      b = Math.round(BOW.parts * bow.k);
-    for (const m of bow.children) m.geometry.setDrawRange(a * 6, Math.max(0, b - a) * 6);
+    bow.draw(bow.k, bow.off);
   };
 
   /* ---------------- a heart out of the hug ---------------- */
@@ -1032,6 +1021,13 @@ export function shedNight(S, o) {
     dark,
     /** the egg does not go into the nest before the night in the shed is over */
     early: () => dark() || due(),
+    /** (for a test) the rainbow as the morning's film shows it, without the night before it */
+    showBow() {
+      play('boog', [
+        [0.05, () => shot(FX + 0.2, FZ + 2, { yaw: 0, dist: 14, fov: 40, rise: 0.0, ly: 3.0, dof: 0.1 }, 50)]
+      ]);
+      bow.t = 0;
+    },
     /** up at the nest in the storm: it is wet and cold there, the egg shivers and stays with her, she thinks of the shed */
     atNest() {
       if (cold > 0) return;

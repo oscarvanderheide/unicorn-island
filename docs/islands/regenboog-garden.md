@@ -38,12 +38,21 @@ otherwise about the garden, this page holds.
 | Boardwalk | x -51.8..-48.9, z 4.2..25.2 | look-out round (-50.6, 4.0), radius 2 |
 | Alpacas | (-22, 22.8) and (-17, 13) | |
 
-**The ways** (`ways` in the draft; colours `PATH`, `PEDGE`), all joined up as one surface:
+**The ways** (`WAYS` and `ENDS` in `fair-ways.js`), all joined up as one surface: one wide way from the bridge to the boardwalk, and a narrower one to every ride, wider before the ride. The one to the swing ride goes there in a
+lazy bend. Each has a print of its own that says where it goes: blossoms to the swings, dots to the teacups, waves to the wheel, balls to the ball bath, sleepers to the station. They lie flat.
 
-- the wide one, 2 wide: (-14.4, 17), (-18.5, 16.6), (-24, 16.9), (-30, 16.3), (-36, 16.6), (-43, 17.6), (-49.2, 20);
-- 1.6 wide, to the wheel: (-17.2, 16.9), (-18.3, 14.4), (-19.4, 11.2); to the swing ride: (-29.8, 16.4), (-30.8, 12.8), (-31, 9.6); to the teacups: (-40.2, 17), (-40.8, 14), (-41.2, 11.6), (-41.6, 9.6);
-  to the station: (-43.4, 17.6), (-44.3, 16.8); 1.5 wide, to the bath: (-25, 16.9), (-25.2, 19.2), (-26, 21.4), (-27.1, 22.6);
-- they widen before the ride: radius 1.4 at (-19.4, 11.6), 1.7 at (-31, 9.2), 1.7 at (-41.6, 9.7).
+## The grass
+
+Most of the lawn is grass to walk through, up to the girls' knees (`tallgrass.js`, the places in `fair-lawn.js`: `high`).
+
+- **It stays where it stands**, bends away from whoever walks through, and the trail behind them slowly closes. A soft rustle, nothing that flies up: that is for leaves and hay. No wind.
+- **Short round every ride and along the paths**, so that each ride stands in a clearing. No stripes. A tapir with a push mower is never done.
+- **Light and shade in it are wide soft patches**, with daisies together here and there: no lines, no even sprinkling.
+- **It is one drawing on the screen**, however many tufts. Too slow somewhere: `apart` larger, so fewer tufts.
+- Flat land. A hill under the swing ride was tried, high and low, and looked like a hill for its own sake.
+
+**White wooden fences**, low, each from something to something: round the alpaca's little meadow by the bridge, along the outside of the bend to the swings, before the bellflowers near the teacups. They stand behind the path or beside it, never
+between us and her, and never round a ride.
 
 ## Planting
 
@@ -53,11 +62,11 @@ tent's cloth stop her; flowers, reeds and the willow's strips do not. The ball b
 
 | Place | What |
 | --- | --- |
-| Swing ride | Three blossom trees on either side, pink and cream, trunks and sky visible between them; flowers at their feet, some petals on the grass. Nothing behind it but low rails and sea. No crown within 4.3 of its middle: there the chairs fly |
+| Swing ride | Four blossom trees, two on either side, pink and cream, with air and sky between them; flowers at their feet, some petals on the grass. Nothing behind it but low rails and sea. No crown within 4.3 of its middle: there the chairs fly |
 | Teacups | Only the striped tent, open to the south, and a clipped tree in a striped tub on either side of the way in |
 | Big wheel | Open water with lilies, reeds at the back, one weeping willow west of it |
 | Ball bath | A knee-high hedge north and west of it, with an elephant, a giraffe and a snail clipped out of its top |
-| Along the way | One slim poplar with flowers between the teacups and the swing ride, one between the swing ride and the wheel, at the edge of the rides' pictures. More of them close the rides in. One lamp at (-22.6, 15.3) |
+| Along the way | One lamp at (-22.6, 15.3); a few small stones; flowers of one kind to a stretch along the wall and the canal. No poplars: they stood before the teacups and closed the swings in |
 
 **Goes out of the picture** (all of it, nothing half): the tent, the blossom trees, their flowers, the willow and the swing ride while she rides over the rails at the back, north of z 0.4;
 the tent also while she is behind its cloth; the station's awning while she is at the teacups (`fair-station.js`);
