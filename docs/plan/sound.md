@@ -41,7 +41,7 @@ Rules that already hold in this game:
 - **No single bright chimes as a signal.** They make you think you must pay attention to something. A reward is a soft, low, wooden or harp
   figure, and it comes seldom.
 - **Moving harmony.** A warm ambient synthesiser follows the chords in each island score. It fades with the music and leaves the quiet moments clear.
-- **Musicians in the game play tunes that everybody knows**, not improvised chords.
+- **Musicians in the game play a real tune with a melody you remember**, not improvised chords: one everybody knows, or a short piece of their own (the accordion, the harp).
 - **No music as the sound of a thing.** Planks, bales, balls and whatever else she pushes or walks over sound like their material, never like notes.
 - **Waves are heard only down by the water**, not up on the grass.
 - **The game must work with the sound off.** No sound carries something that cannot also be seen.
