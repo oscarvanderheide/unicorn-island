@@ -361,7 +361,7 @@ export function postman(S, o) {
         inside = false;
         // (with the sausages out of his bag he does not dawdle on his doorstep)
         if (inBag.trailing() && leg === 1 && pause > 2.2) pause = 0.5;
-        // her dog sits on a doorstep of his and howls with the accordion: he stops a little way off and listens until it
+        // her dog sits on a doorstep of his and listens to the accordion: he stops a little way off and listens until it
         // is over, or leaves that door out when he is nearly there already
         const D = o.dog && o.dog.f,
           sits = q => q && D && o.dog.state().job === 'howl' && Math.hypot(q[0] - D.x, q[1] - D.z) < 0.95,

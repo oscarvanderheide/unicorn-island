@@ -56,7 +56,8 @@ function audio() {
   return ac;
 }
 function load(name) {
-  if (buffers[name] || loading[name]) return;
+  if (buffers[name]) return;
+  if (loading[name]) return loading[name];
   loading[name] = fetch(`./music/${name}.m4a`)
     .then(r => r.arrayBuffer())
     .then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
@@ -67,6 +68,7 @@ function load(name) {
     .finally(() => {
       delete loading[name];
     });
+  return loading[name];
 }
 /** one play of a track from `t`, fading in over `fin`; gives back its gain so it can be faded out */
 function playOnce(name, t, fin) {
@@ -95,6 +97,70 @@ function fadeOut(p, t) {
   } catch {}
 }
 
+// Silence the island bus, including any loop already scheduled. A solo goes straight
+// to the output, so its ending, even after a tempo change, gives the island back.
+let solo = null;
+export function prepareAccordion() {
+  if (audio()) load('accordion');
+}
+export function playAccordion() {
+  solo?.stop();
+  let src, gain, speed = 1;
+  const song = {
+    done: false,
+    get ready() { return !!src; },
+    hurry(rate) {
+      speed = rate;
+      if (src) src.playbackRate.setTargetAtTime(rate, ac.currentTime, 0.08);
+    },
+    stop() {
+      if (song.done) return;
+      if (src) {
+        gain.gain.setTargetAtTime(0, ac.currentTime, 0.035);
+        src.stop(ac.currentTime + 0.18);
+      }
+      finish();
+    }
+  };
+  function finish() {
+    song.done = true;
+    if (solo !== song) return;
+    solo = null;
+    if (src) {
+      const t = ac.currentTime;
+      const level = master.gain.value;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(level, t);
+    }
+    step();
+  }
+  solo = song;
+  async function begin() {
+    if (!audio()) return finish();
+    await load('accordion');
+    if (song.done) return;
+    if (!buffers.accordion || ac.state !== 'running') return finish();
+    src = ac.createBufferSource();
+    src.buffer = buffers.accordion;
+    src.playbackRate.value = speed;
+    gain = ac.createGain();
+    gain.gain.value = VOL;
+    src.connect(gain).connect(ac.destination);
+    const t = ac.currentTime;
+    const level = master.gain.value;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(level, t);
+    master.gain.linearRampToValueAtTime(0, t + 0.24);
+    src.onended = () => {
+      gain.disconnect();
+      finish();
+    };
+    src.start(t + 0.25);
+  }
+  begin().catch(finish);
+  return song;
+}
+
 function step() {
   if (QUIET || !ac || ac.state !== 'running') return;
   const here = window.__p && window.__p.stats ? window.__p.stats().set : null;
@@ -110,7 +176,7 @@ function step() {
   if (!want) return;
   const t = ac.currentTime;
   // (window.musicSoft: a place where it is still for a while says how much is left of it, 0 to 1: fair-square.js)
-  master.gain.setTargetAtTime(VOL * (indoors ? INDOORS : 1) * (want === 'regenboog' ? (window.musicSoft ?? 1) : 1), t, 1);
+  if (!solo) master.gain.setTargetAtTime(VOL * (indoors ? INDOORS : 1) * (want === 'regenboog' ? (window.musicSoft ?? 1) : 1), t, 1);
   if (!buffers[want]) {
     load(want);
     return;
@@ -139,6 +205,7 @@ setInterval(step, 500);
 window.__music = () => ({
   want,
   playing: now && now.name,
+  solo: solo ? 'accordion' : null,
   indoors,
   state: ac && ac.state,
   loaded: Object.keys(buffers),

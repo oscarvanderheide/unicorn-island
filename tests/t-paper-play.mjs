@@ -242,8 +242,8 @@ export default async function (t) {
     await t.sleep(1800); await tapOn('bank'); ok(await until(`__p.toy('bank').mode === 'sit'`, 6), 'she sits down on the free half of the bench'); await t.sleep(500); ok((await toy('oma')).waves === 1, 'and grandma waves'); await t.shot('tmp-shots/y-oma-sit-land.png');
     await t.ev(`__p.keys(['a'])`); await t.sleep(200); await t.ev(`__p.keys([])`); await t.sleep(700);
     // the accordion player
-    await by('muzikant', 1.7, 1.0); ok(!(await toy('muzikant')).playing, 'the accordion player is silent by himself'); await t.ev(`__p.tap('muzikant')`); await t.sleep(1700); const m = await toy('muzikant'); ok(m.playing && m.notes > 0, 'a tap: he plays, and notes float up'); await t.shot('tmp-shots/y-muzikant-land.png');
-    ok(await until(`!__p.toy('muzikant').playing`, 14), 'and stops again, after the whole song');
+    await by('muzikant', 1.7, 1.0); ok(!(await toy('muzikant')).playing, 'the accordion player is silent by himself'); await t.ev(`__p.tap('muzikant')`); await until(`__p.toy('muzikant').notes > 0`, 12); const m = await toy('muzikant'); ok(m.playing && m.notes > 0, 'a tap: he plays, and notes float up'); await t.shot('tmp-shots/y-muzikant-land.png');
+    ok(await until(`!__p.toy('muzikant').playing`, 95), 'and stops again, after the whole song');
     // the gardener (on the meadow's farm since 2026-12-22)
     await open('?set=wei', LAND); await t.sleep(1500);
     await by('tuinman', 1.8, 1.0); await t.shot('tmp-shots/y-tuinman-land.png');

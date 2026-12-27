@@ -9,8 +9,8 @@
 //   the kennel   while it comes along, a tap on its kennel (seek.js, S.kennel) and it trots to the door and goes in: its head
 //                and front paws in the doorway, a drawing of the kennel's own. It stays until a tap on the kennel, then out it
 //                comes with a hop and comes along again (Oscar, 2026-12-21)
-//   an errand    somebody of the village has something for it (the postman's sausage, the sand girl's bone, the accordion to howl
-//                along with): one at a time, see `errand`
+//   an errand    somebody of the village has something for it (the postman's sausage, the sand girl's bone, the accordion to listen
+//                to): one at a time, see `errand`
 import { ANIMALS } from './animals.js';
 import { E, piece } from './cut.js';
 import { THINGS } from './things.js';

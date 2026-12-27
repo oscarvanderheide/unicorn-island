@@ -6,9 +6,10 @@
 //                 barrow walks about on his boots. A full watering can, and up he shoots, hat in the air, and waves sleepily
 //   the fisherman  a tap and something bites: a fish, a bigger orange fish, a boot. The fish goes back into the water
 //   the painter  every tap she paints on: first strokes, a rainbow, a little unicorn (and is proud); then a clean sheet
-//   the accordion player  silent until tapped; then a few long soft notes out of the island's own chord, and he tips his cap
+//   the accordion player  silent until tapped; she sits for a single tune, and he tips his cap
 // Nobody makes a sound by themselves. Every maker takes the set's toolbox and a place in the set's own measure, and gives
 // back { f, step, state } for the set to step and the tests to ask.
+import { prepareAccordion, playAccordion } from './music.js';
 import { PEOPLE3 } from './people3.js';
 import { THREE, paper, card, slab, facet, PAPER } from './kit.js';
 import { PEOPLE, PROPS } from './people.js';
@@ -1033,15 +1034,9 @@ export function painter(S, x, z) {
   };
 }
 
-/** the accordion player on his stool. A tap and he plays Happy Birthday and tips his cap. A tap while he plays and he goes
- *  faster, from the very note he is at; and again; and the fourth time it is too much: the accordion wheezes and hangs open
- *  over his knees. He looks at it, folds it up and starts again, slowly (and may be hurried again).
- *  Her dog, when it is with her, sits down by him and howls along (`dog`: dog.js, its errand) */
-const SPEEDS = [1, 1.45, 2.1, 3];
-// (where the long notes are in Happy Birthday, in beats: there the dog joins in)
-const LONG_NOTES = [4, 10, 17, 23],
-  BEAT = 0.36,
-  SONG = 26 * BEAT;
+/** One performance on his doorstep. Hurrying him changes the live recording's rate
+ *  gently. His arms do most of the speeding up, so the reeds never get shrill. */
+const SPEEDS = [1, 1.08, 1.16, 1.25];
 export function player(S, x, z, dog = null) {
   const { sfx } = S,
     f = make(S, 'muzikant', PEOPLE.muzikant, x, z);
@@ -1057,47 +1052,37 @@ export function player(S, x, z, dog = null) {
     plays = 0,
     next = 0,
     sent = 0,
-    pos = 0, // how far the song is, in its own seconds
     gear = 0,
     speed = 1,
     song = null,
     wheezes = 0,
-    singer = false,
-    howled = -1,
-    idle = 0, // seconds since she last hurried him
-    howls = 0;
-  const go = (v, from) => {
-    if (song) song.stop(0.08);
-    speed = v;
-    pos = from;
-    song = sfx.song('birthday', 'accordion', v, from);
-  };
-  /** the start of the note after `p` (in the song's own seconds): he goes on faster from there */
-  const nextNote = p => {
-    let at = 0;
-    for (const b of BIRTHDAY) {
-      if (at >= p - 0.02) return at;
-      at += b * BEAT;
-    }
-    return at;
-  };
-  const start = v => {
-    mode = 'play';
+    singer = false;
+  function leave() {
+    song?.stop();
+    song = null;
+    mode = 'bow';
     t = 0;
-    next = 0.25;
-    howled = -1;
-    go(v, 0);
+    f.hopV = 1.2;
+    if (S.playing() === listen) S.stopPlay();
+  }
+  const listen = {
+    rest: true,
+    look: [f.x, f.z],
+    lets: obj => f.g.getObjectById(obj.id) === obj,
+    step(dt, inp) {
+      if (inp.act || inp.x || inp.y) return leave();
+      S.girl.poseName = 'sit';
+    }
   };
   f.onTap = () => {
     if (mode === 'play') {
-      gear++;
-      idle = 0;
       f.hopV = 1;
-      if (gear < SPEEDS.length) {
-        go(SPEEDS[gear], nextNote(pos));
+      if (++gear < SPEEDS.length) {
+        speed = SPEEDS[gear];
+        song.hurry(speed);
         return;
       }
-      song.stop(0.1);
+      song.stop();
       song = null;
       mode = 'wheeze';
       t = 0;
@@ -1105,12 +1090,22 @@ export function player(S, x, z, dog = null) {
       sfx.wheeze();
       return;
     }
-    if (mode) return;
-    plays++;
-    gear = 0;
-    start(1);
-    callDog();
-  }; // (Happy Birthday: everybody knows it)
+    if (mode || S.playing()) return;
+    prepareAccordion();
+    S.walkBeside(f.x, f.z, () => {
+      if (mode || S.playing()) return;
+      S.play(listen);
+      S.girl.poseName = 'sit';
+      plays++;
+      gear = 0;
+      speed = 1;
+      mode = 'play';
+      t = 0;
+      next = 0.25;
+      song = playAccordion();
+      callDog();
+    }, 1.32);
+  };
   function callDog() {
     if (!dog || singer || !dog.f.follows || Math.hypot(dog.f.x - f.x, dog.f.z - f.z) > 6) return;
     let sat = false;
@@ -1130,13 +1125,7 @@ export function player(S, x, z, dog = null) {
           return false;
         }
         h.f.face = -side;
-        const i = LONG_NOTES.findIndex(b => pos >= b * BEAT && pos < (b + 2) * BEAT + 0.35 * speed);
-        h.show(mode === 'play' && i >= 0 ? 5 : 3);
-        if (mode === 'play' && i >= 0 && i !== howled) {
-          howled = i;
-          howls++;
-          sfx.howl(0.8);
-        }
+        h.show(3);
         return false;
       },
       end() {
@@ -1149,7 +1138,7 @@ export function player(S, x, z, dog = null) {
       mode === 'play'
         ? gear === 3
           ? [4, 1, 2, 1][Math.floor(tick / 1) % 4]
-          : [0, 1, 2, 1][Math.floor((tick * speed) / 3) % 4]
+          : [0, 1, 2, 1][Math.floor((tick * (1 + gear * 0.55)) / 3) % 4]
         : mode === 'wheeze'
           ? 5
           : mode === 'fold'
@@ -1167,9 +1156,8 @@ export function player(S, x, z, dog = null) {
       mode,
       gear,
       speed,
-      pos: +pos.toFixed(2),
+      sitting: S.playing() === listen,
       wheezes,
-      howls,
       notes: notes.filter(q => q.t >= 0).length
     }),
     step({ dt }) {
@@ -1189,7 +1177,7 @@ export function player(S, x, z, dog = null) {
       if (!mode) return;
       t += dt;
       if (mode === 'play') {
-        pos += dt * speed;
+        if (S.playing() !== listen || song.done || (!song.ready && t > 8)) return leave();
         next -= dt * speed;
         if (next <= 0) {
           next = 0.95;
@@ -1199,17 +1187,6 @@ export function player(S, x, z, dog = null) {
             q.side = sent++ % 2 ? 1 : -1;
             q.n.g.visible = true;
           }
-        }
-        idle += dt;
-        // (hurried a moment ago: round again at the same pace, so there is time to hurry him more)
-        if (pos > SONG && gear && idle < 6) {
-          howled = -1;
-          go(speed, 0);
-        } else if (pos > SONG + 0.3) {
-          mode = 'bow';
-          t = 0;
-          song = null;
-          f.hopV = 1.2;
         }
       } else if (mode === 'wheeze') {
         // (two small puffs of dust out of the tired bellows; he looks at it a good while)
@@ -1221,17 +1198,11 @@ export function player(S, x, z, dog = null) {
           sfx.squeak();
         }
       } else if (mode === 'fold') {
-        if (t > 1.3) {
-          // again, from the beginning, very slowly
-          gear = 0;
-          start(0.62);
-        }
+        if (t > 1.3) leave();
       } else if (t > 1.4) mode = null;
     }
   };
 }
-/** how long each note of Happy Birthday is, in beats (paper.js, SONGS) */
-const BIRTHDAY = [0.75, 0.25, 1, 1, 1, 2, 0.75, 0.25, 1, 1, 1, 2, 0.75, 0.25, 1, 1, 1, 1, 2, 0.75, 0.25, 1, 1, 1, 3];
 
 /** An animal of the island, made one that can come and listen to a musician: `c` is what its maker gave ({ f, step },
  *  or several figures in `c.figs`: the boar and her piglets). While it is asked, its own step does not run: it walks to
