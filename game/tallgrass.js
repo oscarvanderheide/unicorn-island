@@ -34,11 +34,11 @@ const KINDS = 5,
   APART = 0.15,
   STEP = 0.58,
   // being tried (?wobble on the address): no prints. The blades somebody brushes past swing aside, and once they are free they swing back past
-  // upright and settle within about a second. BRUSH: how near; SPRING, DAMP: how fast it swings, and how soon it is still
+  // upright, once and only just, and are still: more than that is a wave that runs after her. BRUSH: how near; SPRING, DAMP: how fast it swings, and how soon it is still
   WOBBLE = typeof location !== 'undefined' && /[?&]wobble\b/.test(location.search),
-  BRUSH = 0.62,
-  SPRING = 95,
-  DAMP = 3.4,
+  BRUSH = 0.46,
+  SPRING = 80,
+  DAMP = 9.5,
   // how near somebody comes before a flower leans aside
   ROOM = 0.62,
   // cut grass: how long it stays short, and how long it then takes to grow
@@ -236,13 +236,12 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
         .replace(
           '#include <project_vertex>',
           `vec4 mvPosition = instanceMatrix * vec4( transformed.x, transformed.y * keep, transformed.z, 1. );
-           vec2 lie = aside.xy * ( 1. - mown ) * ( 1. - aside.z ), over = aside.xy * aside.z;
+           vec2 lie = aside.xy * ( 1. - mown ) * ( 1. - aside.z ), over = aside.xy * aside.z * ( 1. - mown );
            float up = position.y / ${TALL.toFixed(2)}, flat1 = min( 1., length( lie ) );
            mvPosition.xz += lie * up * ( .25 + .75 * up ) * .42;
            mvPosition.y -= ( mvPosition.y - instanceMatrix[3].y ) * flat1 * .86;
            // (flowers: over to the side, their heads up)
-           mvPosition.xz += over * up * up * ${WOBBLE ? '.52' : '.34'};
-           ${WOBBLE ? '// (a bent blade catches the light on one side and lies in shade on the other: that shows the swing)\n vColor *= 1. + .3 * over.x - .2 * over.y;' : ''}
+           mvPosition.xz += over * up * up * ${WOBBLE ? '.3' : '.34'};
            mvPosition.y -= up * dot( over, over ) * .1;
            // (pressed down it lies in its own shade: that is the trail behind her)
            // (cut, it has the colour of the plain lawn: it shows because it is short)
@@ -393,7 +392,6 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
   // the wobble: each tuft a small spring. `speed`: how fast its top moves; `to`: where it is pushed just now
   const speed = WOBBLE ? new Float32Array(at.length * 3) : null,
     to = WOBBLE ? new Float32Array(at.length * 3) : null;
-  let walked = 0;
   const brush = (who, x, z) => {
     const o = was.get(who) || { x, z },
       l = Math.hypot(x - o.x, z - o.z),
@@ -409,16 +407,10 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
           if (d >= BRUSH) continue;
           const s = Math.min(1, (1 - d / BRUSH) * 1.7),
             n = i * 3;
-          to[n] += (u / (d + 0.03) + ax * 0.6) * s;
-          to[n + 1] += (v / (d + 0.03) + az * 0.6) * s;
+          to[n] += (u / (d + 0.03) + ax * 0.3) * s;
+          to[n + 1] += (v / (d + 0.03) + az * 0.3) * s;
           awake.add(n);
         }
-    // (now and then a few snippets hop up at her feet)
-    if (who === girl && l < 1 && high(x, z) > 0.2 && (walked += l) > 1.7) {
-      walked = 0;
-      // (light: the grass's own greens were black on their shadow side)
-      S.confetti(x + ox, ground(x, z) + 0.1, z + oz, ['#e4f5ac', '#d3ea94', '#c6e084'], 3, undefined, 0.9);
-    }
     return l;
   };
   const spring = dt => {
