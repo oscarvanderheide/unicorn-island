@@ -69,7 +69,7 @@ import { pigeonMan } from './pigeonman.js';
 import { flock, bubbles, prints } from './walkfx.js';
 import { keeps } from './gifts.js';
 import { PROPS } from './people.js';
-import { BLOOMS, POT } from './bloomcards.js';
+import { BLOOMS, POT, bloomVariant } from './bloomcards.js';
 import { cutOut } from './polyclip.js';
 import { dorpLand, bosLand, weiLand, shoreThrough, ORIGIN, BACK, SPREAD } from './lands.js';
 
@@ -2018,7 +2018,6 @@ export default {
         [-6.9, -8.0, 0.5, 0.3, 'daisy', ['#f2efe6', '#f4a6c4']],
         // (clear of the birdwatcher's bush, which stood in this bed: Oscar, 2026-12-21, "this bush is weirdly positioned in
         // a flower bed")
-        [-19.2, 7.9, 1.1, 0.45, 'daisy', ['#f2efe6', '#f4a6c4']], // the pond's near bank
         // a long border at the foot of the park's hedge, on the square's side, south of the arch (it lay alone in the
         // middle of the lawn; the two patches on the brook's far bank and the raised knoll on the waterfront went too:
         // Oscar, 2026-12-21, "i dont like randomly placed stuff just to fill up the space")
@@ -2103,6 +2102,22 @@ export default {
       if (planted[i][3]?.tuft && highGrass.high(planted[i][0], planted[i][2])) planted.splice(i, 1);
     let pi = 0;
     const grass = meadow(S, planted.length, () => planted[pi++] || null, 401, 0, undefined, bunch);
+    // the pond's daisies stand in the high grass itself, no bed under them: one drift and two small ones beside it, their heads over the grass. They
+    // bend aside with it
+    const pondDaisies = cardField(S, { daisy: BLOOMS.daisy }, bunch, { sway: ['daisy'] }),
+      DR = rng(92);
+    for (const [cx, cz, rx, rz, n] of [
+      [-19.3, 7.9, 1.6, 0.6, 14],
+      [-21.8, 8.9, 0.65, 0.35, 4],
+      [-16.9, 8.8, 0.75, 0.35, 5]
+    ])
+      inOval(DR, cx, cz, rx, rz, n, 0.32, grassOk).forEach(([x, z, rr], i) =>
+        pondDaisies.add('daisy', x, yAt(x, z), z, {
+          v: bloomVariant('daisy', i % 2 ? '#f4a6c4' : '#f2efe6', DR),
+          scale: 1.48 - rr * 0.25
+        })
+      );
+    pondDaisies.build();
     // the lawn sprinkler in the shed (sprinkler.js): taken out, put down anywhere, it waters daisies up out of the grass
     theSprinkler = sprinkler(S, {
       door: [SHED[0] - 0.6, SHED[1] + 1.25],
@@ -2153,6 +2168,7 @@ export default {
         theGlass.step(e);
         garden.step(e);
         highGrass.step(e);
+        pondDaisies.step(e);
         theFountain.step(e);
         pigeons.step(e);
         feeder.step(e);

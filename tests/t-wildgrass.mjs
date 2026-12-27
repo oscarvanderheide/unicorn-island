@@ -3,7 +3,7 @@
 const SPOTS = {
   // [where she starts, the way she walks]
   dorp: {
-    garden: [-3.5, 23.4, 1, 0], pond: [-24.5, 8.4, 1, 0], hammock: [6.6, 13, -1, 0], jetty: [4, 6.2, 1, 0], hill: [-17.6, -3.4, 1, 0],
+    garden: [-3.5, 23.4, 1, 0], pond: [-20.8, 8.3, 1, 0], hammock: [6.6, 13, -1, 0], jetty: [4, 6.2, 1, 0], hill: [-17.6, -3.4, 1, 0],
     orchard: [-11.6, 13.9, -1, 0], brook: [-10.5, 4.6, 1, 0], shore: [15.2, -2, 0, 1], playground: [-28, -13.7, -1, 0], ridge: [-29.3, -2.8, 1, 0]
   },
   bos: {
