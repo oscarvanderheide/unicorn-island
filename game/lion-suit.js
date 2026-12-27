@@ -19,7 +19,14 @@ const PETAL = '#f0913f',
 /** one petal from (x, y) along `a`: `l` long, `w` wide, its tip a little to one side */
 const petal = (x, y, a, l, w, bend = 0) => {
   const at = (u, v) => [x + Math.cos(a) * u - Math.sin(a) * v, y + Math.sin(a) * u + Math.cos(a) * v];
-  return S([at(-4, 0), at(l * 0.3, -w * 0.8), at(l * 0.75, -w * 0.8 + bend * 0.5), at(l, bend), at(l * 0.75, w * 0.8 + bend * 0.5), at(l * 0.3, w * 0.8)]);
+  return S([
+    at(-4, 0),
+    at(l * 0.3, -w * 0.8),
+    at(l * 0.75, -w * 0.8 + bend * 0.5),
+    at(l, bend),
+    at(l * 0.75, w * 0.8 + bend * 0.5),
+    at(l * 0.3, w * 0.8)
+  ]);
 };
 /** a ring of them round (x, y), from angle a0 to a1 */
 const ring = (g, col, x, y, r, l, w, n, a0, a1, vein) => {
@@ -63,14 +70,7 @@ export function lionTail(g, x, y, d) {
   const [tx, ty] = p.at(-1);
   piece(g, STEM, U(...p.slice(1).map((q, i) => C(...p[i], ...q, 4))), 0.6);
   // (the tassel: a loose bunch of dry threads)
-  for (const [a, l, w, c] of [
-    [-2.35, 20, 6, TUFT2],
-    [-0.8, 20, 6, TUFT2],
-    [-1.95, 27, 7, TUFT],
-    [-1.2, 26, 7, TUFT2],
-    [-1.55, 31, 7, TUFT]
-  ])
-    piece(g, c, petal(tx, ty + 4, a, l, w, 3), 0.4);
+  tuft(g, tx, ty + 4, 0);
 }
 /** the berry on her nose and the grass beside it; the face turned to the side has them further to the right */
 export function lionNose(g, x, y, side) {
@@ -85,4 +85,15 @@ export function lionNose(g, x, y, side) {
     }
   piece(g, BERRY, E(x, y, 8, 6.6), 0.5);
   ink(g, 'rgba(255,255,255,.55)', E(x - 2.6, y - 2.4, 2, 1.5));
+}
+/** the tassel by itself, from (x, y), turned by `a` (0: threads up), `k` times as big */
+export function tuft(g, x, y, a, k = 1) {
+  for (const [b, l, w, c] of [
+    [-2.35, 20, 6, TUFT2],
+    [-0.8, 20, 6, TUFT2],
+    [-1.95, 27, 7, TUFT],
+    [-1.2, 26, 7, TUFT2],
+    [-1.55, 31, 7, TUFT]
+  ])
+    piece(g, c, petal(x, y, a + b, l * k, w * k, 3), 0.4);
 }

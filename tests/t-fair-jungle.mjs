@@ -240,8 +240,8 @@ export default async function (t) {
   await tap(O[0] - 4.2, 2.3, O[1] + 27.4);
   await t.sleep(3500);
   await shot('5-knock');
-  // (without the vines: t-fair-vines.mjs)
-  await t.ev(`__p.toyDo('ranken', 'free')`);
+  // (dressed up already: t-fair-disguise.mjs)
+  await t.ev(`__p.toyDo('vermomming', 'wear')`);
   await t.sleep(300);
   await tap(O[0] - 5.88, 1.9, O[1] + 28.9);
   ok(await until(async () => (await js(`__p.toy('kermisdeuren')`)).film > 0.5, 6), 'the bell rings');

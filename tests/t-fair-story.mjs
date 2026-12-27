@@ -163,8 +163,8 @@ export default async function (t) {
       await walk([[-4.2, UP ? 31 : 29.6]]);
       await t.sleep(1500);
       await shot('doors');
-      // (the three vines have a test of their own, t-fair-vines.mjs)
-      await t.ev(`__p.toyDo('ranken', 'free')`);
+      // (dressing up as a lion has a test of its own, t-fair-disguise.mjs)
+      await t.ev(`__p.toyDo('vermomming', 'wear')`);
       await t.sleep(300);
       await touch(-5.88, 1.9, 28.9);
       ok(await until(async () => (await doors()).open, 25), 'the bell, the eyes, the great doors');

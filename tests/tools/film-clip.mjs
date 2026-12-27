@@ -167,54 +167,66 @@ export default async function (t) {
     },
     async bell() {
       await doors();
-      // (without the vines, which are a story of their own: vines)
-      await t.ev(`__p.toyDo('ranken', 'free')`);
+      // (dressed up already; how she gets there is a story of its own: disguise)
+      await t.ev(`__p.toyDo('vermomming', 'wear')`);
       await rest(800);
       await start();
       await tap(-5.88, 1.9, 28.9);
       await whole('bell', async () => (await toy('kermisdeuren')).film >= 0, 1);
     },
-    // the three vines before the doors: tied shut, the chameleon, the swing, the round leaves, and the doors open
-    async vines() {
-      const v = async () => await toy('ranken');
-      await doors();
-      await start();
-      await tap(-5.88, 1.9, 28.9);
-      await until(async () => (await toy('kermisdeuren')).film >= 0, 10);
+    // in disguise: the lion goes in, she is sent away, the berry, the swing, the round leaves, and the doors open for her
+    async disguise() {
+      const v = async () => await toy('vermomming');
+      await story('The fair: alone in the jungle');
       await free();
+      await start();
+      await put(-3.2, 33.6);
+      await until(async () => (await v()).see > 0, 20);
+      await free(60);
+      await rest(900);
+      await tap(-5.88, 1.9, 28.9);
+      await until(async () => (await v()).no >= 0, 10);
+      await free(40);
       await rest(1500);
       for (let i = 0; i < 3; i++) {
-        await tap(0.4, 0.9, 29.7);
-        await rest(i ? 2400 : 3600);
+        await tap(0.95, 0.9, 29.7);
+        await rest(i ? 2000 : 3000);
       }
+      await until(async () => (await v()).worn === 'n', 8);
       await free();
+      await rest(900);
+      await tap(-5.88, 1.9, 28.9);
+      await until(async () => (await v()).no >= 0, 10);
+      await free(40);
       await put(-17.0, 37.3);
-      await rest(2200);
+      await rest(1800);
       await tap(-18.2, 1.8, 36.55);
       await until(async () => (await v()).pushes !== null, 8);
       for (let i = 0; i < 3; i++) {
         await rest(1300);
         await t.click(560, 190);
       }
-      await until(async () => (await v()).loose.includes('pink'), 12);
+      await until(async () => (await v()).worn.includes('s'), 12);
       await free();
+      await rest(900);
       await put(-25.4, 36.5);
       await rest(1800);
       await tap(-26.35, 0.6, 35.0);
       await until(async () => (await v()).leaf !== null, 8);
-      for (let i = 0; i < 7 && (await v()).leaf !== null; i++) {
+      for (let i = 0; i < 8 && (await v()).leaf !== null && !(await v()).worn.includes('m'); i++) {
         await rest(900);
-        if ((await v()).leaf !== null) await tap(-23.6, 3.9, 34.9);
+        if ((await v()).leaf !== null) await tap(-23.6, 3.6, 34.9);
       }
-      await until(async () => (await v()).loose.length === 3, 8);
+      await until(async () => (await v()).worn === 'msn', 8);
       await free();
+      await rest(900);
       await put(-4.2, 29.8);
       await rest(1800);
       await tap(-5.88, 1.9, 28.9);
       await until(async () => (await toy('kermisdeuren')).film >= 0, 10);
-      await free();
+      await free(40);
       await rest(1500);
-      await save('vines');
+      await save('disguise');
     },
     async ask() {
       await story('The fair: through the great doors, all white');
