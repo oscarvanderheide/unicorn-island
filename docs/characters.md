@@ -67,8 +67,8 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | hedgehog (egel) | shy ball that rolls, picnic, leaf pile | own |
 | owl (uil), owlets | hoots, hide and seek at night | own |
 | deer (hert) | comes when she stands still, nuzzles, goes along. A tap in its glade: leaps the fern; then the hazel; then the fallen trunk; then back over all three. Along with her, away from the glade: bounds on the spot, stiff-legged | own |
-| squirrel at the oak (eekhoorn) | digs for its acorn: nothing; a leaf on its head; the acorn, and up into the oak with it; the fourth tap is the old one, up the tree and an acorn falls | own |
-| squirrel in the fawn's glade (eekhoorn3) | three finds and its cheeks grow with each; then it waddles to its hole and empties them; fourth as above | own |
+| squirrel right of the oak's ladder (eekhoorn) | digs for its acorn: nothing; a leaf on its head; the acorn, and up into the oak with it; the fourth tap is the old one, up the tree and an acorn falls | own |
+| squirrel left of the oak's ladder (eekhoorn3) | stuffs three of the acorns under the oak in its cheeks, which grow with each (a tap on an acorn: that one); then it climbs, heavy, to the bough under its hollow in the trunk and pops them in one by one, its cheeks thinner each time. They show over the hollow's lip, and new ones drop from the crown | own |
 | travelling squirrel eekhoorn2 | buries seeds that grow into trees; a tap: one long leap towards her, and it follows | own |
 | treehouse squirrel | from the chair to a bough, on to the zipline's grip, and home, one further a tap; picks the witch's acorn (`potion.js` acornStore) | own |
 | boar (zwijn) and two piglets | rubs its side on its tree: first leaves on the piglets; a long rub, and only two snouts stick out of the heap; they shake it off; dig up a mushroom | own |

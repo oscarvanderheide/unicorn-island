@@ -341,7 +341,7 @@ export default {
       // a fairy ring of singing toadstools, on the landing glade's east side, a little back from the way up from the bridge:
       // a step further forward, and the leaf piles by that way and the ring with its listeners ran into each other
       FAIRY = M([10.3, 6.9]),
-      SQ3 = [ox + 1.9, oz - 0.9], // the third squirrel's round tree, in the fawn's glade
+      SQ3 = [ox + 1.9, oz - 0.9], // the round tree in the fawn's glade
       // the hedgehog's heap of leaves, well inside its lawn (Oscar: "the leaves are in a weird spot, at the edge of the slightly heightened patch of grass")
       HEAP = [nx + 0.6, nz + 0.1],
       HARPIST = [FAIRY[0], FAIRY[1] - 1.25],
@@ -726,7 +726,7 @@ export default {
     // the first one she meets hops and flies off when tapped, nothing more (Oscar, 2026-12-23)
     const firstBeetle = ladybug(S, 4, BR[0] - 3.4, BR[1] - 5.7, 0.72);
     const theTree = treehouse(S, tx, tz); // the big oak and its treehouse (treehouse.js)
-    // a tree each for the squirrel and the woodpecker away from the oak (planted first, so no pine grows into them)
+    // the woodpecker's tree by the cabin and the round one in the fawn's glade (planted first, so no pine grows into them)
     const cabinTree = S.lollipop(ax + 2.12, az + 1.56, H_GRASS, 0.7, '#7fa676', '#a3c08c', 480, 1.5);
     const orchardTree = S.lollipop(SQ3[0] + 0.5, SQ3[1] - 0.2, H_GRASS, 0.65, '#93b071', '#b3c98d', 481, 1.4);
 
@@ -1135,7 +1135,8 @@ export default {
       // (on the cave's right, Oscar 2026-12-02: "make it sit on the right side of the cave", so her thought bubble floats
       // out over the grass beside the rock and not into it)
       uil: owl(S, rx + 1.6, rz + 0.75, 1.7), // (on the lowest ledge of the rock)
-      eekhoorn: squirrel(S, tx - 0.8, tz + 0.6, 1.4, 'eekhoorn', [tx, tz - 0.15, 0.5]),
+      // (right of the ladder; the one with the hollow lives on its left)
+      eekhoorn: squirrel(S, tx + 0.95, tz + 0.6, 1.4, 'eekhoorn', [tx, tz - 0.15, 0.5]),
       // more of the forest's own (Oscar: deer, boar, squirrels): a shy fawn that grazes in the orchard, a row of boar piglets rooting in the west, two more squirrels
       hert: deer(S, [
         [ox - 0.4, oz + 0.2],
@@ -1188,7 +1189,7 @@ export default {
           [-1.2, -4.3]
         ].map(([x, z]) => [CR[0] + x, CR[1] + z])
       }),
-      eekhoorn3: squirrel(S, SQ3[0], SQ3[1], 1.2, 'eekhoorn3', [SQ3[0] + 0.5, SQ3[1] - 0.2, 0.1])
+      eekhoorn3: squirrel(S, tx - 1.45, tz + 0.65, 1.2, 'eekhoorn3', [tx, tz - 0.15, 0.5])
     };
     // her feather at night: hide and seek through the wood to her nest in the old hollow tree (owlseek.js); the lantern
     // finds fireflies, glowing toadstools and a fox's eyes on the way
@@ -1264,26 +1265,27 @@ export default {
     const jokes = {
       herten: deerLeaps(S, live.hert, LEAPS),
       graver: digger(S, live.eekhoorn, [
-        [tx - 1.9, tz + 0.75],
-        [tx - 2.5, tz + 0.2],
-        [tx - 1.5, tz + 1.35],
-        [tx - 3.3, tz + 0.7],
-        [tx - 1.2, tz + 2.0],
-        [tx - 0.3, tz + 1.15],
-        [tx - 0.9, tz + 1.5],
-        [tx - 2.6, tz + 1.5]
+        [tx + 1.7, tz + 0.75],
+        [tx + 2.4, tz + 0.2],
+        [tx + 1.3, tz + 1.35],
+        [tx + 3.1, tz + 0.7],
+        [tx + 1.1, tz + 2.0],
+        [tx + 2.0, tz + 1.7],
+        [tx + 2.7, tz + 1.4]
       ]),
       wangen: cheeks(
         S,
         live.eekhoorn3,
         [
-          [SQ3[0] - 0.55, SQ3[1] + 0.1],
-          [SQ3[0] - 0.2, SQ3[1] + 0.6],
-          [SQ3[0] + 0.75, SQ3[1] + 0.55],
-          [SQ3[0] + 1.1, SQ3[1] + 0.1],
-          [SQ3[0] + 0.3, SQ3[1] + 0.75]
+          // (fallen under the crown's left half)
+          [tx - 1.75, tz + 1.15],
+          [tx - 2.45, tz + 0.55],
+          [tx - 2.2, tz + 1.6],
+          [tx - 3.0, tz + 1.05],
+          [tx - 1.35, tz + 1.75]
         ],
-        [SQ3[0] + 0.36, SQ3[1] + 0.04]
+        [tx, tz],
+        theTree.hollow
       ),
       schurker: rubber(S, live.zwijn, BOARTREE, () => theShroom.state().digging)
     };

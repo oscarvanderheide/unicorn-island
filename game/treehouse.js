@@ -15,6 +15,7 @@
 import { THREE, paper, card, facet } from './kit.js';
 import { standCard } from './cardfield.js';
 import { E, U, piece, ink } from './cut.js';
+import { ACORN } from './forest-jokes.js';
 
 const m3 = (geo, col, o) => {
   const m = new THREE.Mesh(geo, paper(col, o));
@@ -78,6 +79,82 @@ const OAK_CROWN = {
       ink(g, 'rgba(255,255,235,.15)', E(x, y, rx, rx * 0.3, -0.2));
   }
 };
+
+/** the squirrel's hollow in the oak's trunk, on the flat side left of the ladder, its lip of bark with the acorns behind it,
+ *  and under it a bough that broke off long ago: its doorstep (forest-jokes.js cheeks). `gy`: the ground there */
+function squirrelHollow(add, gy) {
+  const STEP = 0.95,
+    MID = STEP + 0.27,
+    oval = (rx, ry, from = 0, to = 1, n = 16) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const a = (from + ((to - from) * i) / n) * Math.PI * 2;
+        return [Math.cos(a) * rx, Math.sin(a) * ry];
+      });
+  // (the trunk has six flat sides; this one looks to the south-west, where the camera is)
+  const r = (0.6 - (0.26 * (gy + MID)) / 4.1) * Math.cos(Math.PI / 6) + 0.012,
+    hole = new THREE.Group();
+  hole.rotation.order = 'YXZ';
+  hole.rotation.set(-0.055, -Math.PI / 6, 0);
+  add(hole, -r / 2, gy + MID, -0.15 + r * Math.cos(Math.PI / 6));
+  const rim = card(oval(0.19, 0.235), 0.02, paper('#a97f56')),
+    dark = card(oval(0.135, 0.18), 0.02, paper('#3a2a26')),
+    lip = card([...oval(0.19, 0.235, 0.54, 0.96), [0.08, -0.1], [0, -0.125], [-0.09, -0.095]], 0.02, paper('#b98d62'));
+  dark.position.z = 0.012;
+  lip.position.z = 0.055;
+  for (const m of [rim, dark, lip]) m.castShadow = false;
+  hole.add(rim, dark, lip);
+  // what it has put by: more of them show over the lip with every load
+  const store = [
+    [-0.055, -0.15, 0.3],
+    [0.05, -0.155, -0.25],
+    [0.0, -0.075, 0.08]
+  ].map(([px, py, turn], i) => {
+    const m = standCard(ACORN, 0.16);
+    m.position.set(px, py, 0.034 - (i === 2 ? 0.006 : 0));
+    m.rotation.z = turn;
+    m.castShadow = false;
+    m.visible = false;
+    hole.add(m);
+    return m;
+  });
+  // the bough: thick, short, its end worn round and pale, with a sprig of leaves
+  const stub = m3(facet(new THREE.CylinderGeometry(0.075, 0.12, 0.8, 6)), '#7a5a3e');
+  stub.rotation.z = Math.PI / 2 - 0.06;
+  add(stub, -0.74, gy + STEP - 0.085, 0.0);
+  const end = m3(new THREE.CylinderGeometry(0.056, 0.056, 0.02, 10), '#e2c79a');
+  end.rotation.z = Math.PI / 2 - 0.06;
+  add(end, -1.145, gy + STEP - 0.061, 0.0);
+  for (const [px, py, a, col] of [
+    [-1.03, -0.13, -2.2, '#6f9a5e'],
+    [-0.95, -0.15, -1.2, '#86ad6e']
+  ]) {
+    const leaf = card(
+      [
+        [0, -0.015],
+        [0.07, -0.055],
+        [0.16, -0.04],
+        [0.2, 0],
+        [0.16, 0.04],
+        [0.07, 0.055],
+        [0, 0.015]
+      ],
+      0.01,
+      paper(col),
+      paper('#efe6d4')
+    );
+    leaf.rotation.z = a;
+    add(leaf, px, gy + STEP + py + 0.03, 0.1);
+  }
+  return {
+    hole,
+    stub,
+    // (in the oak's measure: where it climbs, where it sits, where the acorns go in; the heights are from the grass)
+    bark: [-0.47, 0.32],
+    step: [-0.72, 0.22, STEP],
+    into: [-r / 2, 0.29, MID],
+    show: n => store.forEach((m, i) => (m.visible = i < n))
+  };
+}
 
 export function treehouse(S, x, z) {
   const { girl, sfx } = S,
@@ -200,6 +277,7 @@ export function treehouse(S, x, z) {
     hit.position.y = -DECK / 2;
     ladder.add(hit);
   }
+  const hollow = squirrelHollow(add, S.heightAt(...S.at([x, z + 0.8])) ?? 0);
   S.solid({ x, z: z - 0.15, r: 0.62 });
   const [wx, wz] = S.at([x, z]),
     foot = [wx, wz + DD / 2 + 0.45],
@@ -540,6 +618,7 @@ export function treehouse(S, x, z) {
   S.tap(trunk, climb); // (from the grass, everything up there means: up the ladder)
   return {
     toy,
+    hollow,
     state: () => ({ mode, climbs, rides, h, back, auto }),
     step({ dt, time }) {
       if (!A && !end) lay();
