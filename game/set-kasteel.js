@@ -8,7 +8,7 @@
 //                  waterworks in the west one; two ramps back down
 //   the castle     over the drawbridge: waterfall, stables, the great door
 // The camera looks north all over the island; everything high stands north of where she walks.
-import { THREE, rng, paper, slab, card, blob, circlePts, whiteEdge, grassMap, grassBump } from './kit.js';
+import { THREE, rng, paper, slab, card, blob, circlePts, inPoly, edgeDist, whiteEdge, grassMap, grassBump } from './kit.js';
 import { way, ground } from './paths.js';
 import { meadow, bouquet, fountain } from './props.js';
 import { castle } from './castle.js';
@@ -34,6 +34,7 @@ import { leafPiles } from './leafpile.js';
 import { BUD } from './sweetcards.js';
 import { ROSE, CYPRESS, TOPIARY } from './flowercards.js';
 import { sisters } from './kasteelzus.js';
+import { wildGrass, byEdge, CASTLE } from './wildgrass.js';
 import { castleLand, castleStage, castleMist, mayLand, mayStand, rect, STONE } from './castleland.js';
 
 const { L, M, C } = KK,
@@ -74,6 +75,7 @@ export default {
 
     /* ---------------- ways: raked gravel between kerbs ---------------- */
     let layer = 0;
+    const gravel = []; // (every way and round, for the high grass that keeps off them)
     const GRAVEL_HEX = ground('gravel').color.getHexString(),
       layOn =
         h =>
@@ -81,6 +83,7 @@ export default {
           const up = 0.015 + (layer++ % 60) * 0.0015,
             m = typeof c === 'string' ? P(c) : c;
           root.add(slab(pts, y + up, up, m, m.color && m.color.getHexString() === GRAVEL_HEX ? m : whiteEdge));
+          gravel.push(pts);
           return pts;
         },
       walk = (h, line, w, seed) => way(root, layOn(h), line, w, seed, 'gravel', h, 0),
@@ -534,6 +537,34 @@ export default {
     ])
       S.coinAt(x, z);
 
+    // high grass at the wild edges (wildgrass.js, CASTLE), that keeps the footprints of whoever walks through: off the ways and the
+    // stepping stones, clear of the drops and the water, and low round the coin in the mill's meadow
+    const TERRACES = [
+        [land.COURT, C],
+        [land.MAZE, M],
+        [land.GARDEN, L],
+        [land.RIM, 0]
+      ],
+      terrace = (x, z) => TERRACES.find(([p]) => inPoly(p, x, z)),
+      highGrass = wildGrass(S, CASTLE, {
+        ok: (x, z) => {
+          const on = terrace(x, z);
+          if (!on || land.feet.some(p => inPoly(p, x, z) && edgeDist(p, x, z) > 0.3)) return 0;
+          if ([land.STREAM, land.LAKE, land.MOAT].some(p => inPoly(p, x, z) || edgeDist(p, x, z) < 0.45)) return 0;
+          if (gravel.some(p => inPoly(p, x, z) || edgeDist(p, x, z) < 0.3)) return 0;
+          if ([[-15.05, -13.3], [-15.65, -12.4], [-16.65, -10.9]].some(([a, b]) => Math.hypot(a - x, b - z) < 0.75)) return 0;
+          if (S.solids.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.12)) return 0;
+          return Math.min(1, 0.3 + Math.max(0, Math.hypot(x + 12.4, z - 12) - 0.3) * 0.9) * byEdge(edgeDist(on[0], x, z));
+        },
+        ground: (x, z) => terrace(x, z)?.[1] ?? 0,
+        figs: () => [valley.draak.f].filter(Boolean),
+        hues: ['#638d3e', '#78a34c', '#80ab52', '#a2c571'],
+        fine: true,
+        apart: 0.27,
+        // (lilac, as the mountains are)
+        daisies: ['#cdb9ea', '#f0c96a']
+      });
+
     /* ---------------- the order of things: gates, mist, landing ---------------- */
     const mist = castleMist(S, stage, land.RIM, tall),
       rampW = S.wall(-9, 1.4, 1.25, 0.46),
@@ -638,7 +669,7 @@ export default {
         samen.step(e);
         lion.step(e);
         heraut.step(e);
-        for (const q of [burg, turn, FOUNT, ball, bunch, flora, grass, petals]) q.step(e);
+        for (const q of [burg, turn, FOUNT, ball, bunch, flora, grass, highGrass, petals]) q.step(e);
         // (the dragon goes with his valley's story: drakenmolen.js)
         for (const q of Object.values(live))
           if (q !== live.draakje && q !== live.zwanen && q !== live.pauw && !q.f?.perched) q.step(e);

@@ -1,5 +1,5 @@
 // The gull's feather (Oscar, 2026-12-03, "B": the lighthouse chick was "not fun, not cute ... confusing"): the gull plays
-// the bucket game with her. On the sand west of the sandcastle three upturned sand buckets stand in a row, the gull behind
+// the bucket game with her. On the sand between the green mound and the bar three upturned sand buckets stand in a row, the gull behind
 // them with a little fish in its beak. While its feather is wanted it hops and calls when she is near.
 //   start     walking up to the buckets, or a tap on them or the gull: she stands at their left, the camera close
 //   hide      a bucket lifts, the gull drops its fish under it, the bucket comes down
@@ -8,6 +8,7 @@
 //             it waves its claws, the fish's bucket lifts too so she sees where it went, and the gull shuffles again
 //   three     after three right picks it flaps up over her head and, while its feather is wanted, lets it go: it rocks down
 //             into her hands. Otherwise it just cackles and lands
+//   there     only while its feather is wanted: before the witch asks, and once she has it and has walked off, buckets and gull are gone
 //   leaving   the stick, the arrows, a finger pushing away, or a tap on her
 // No fail state: a wrong pick only shows where the fish was. Mine: the crab under the wrong bucket, the counts and speeds.
 import { THREE, paper, card } from './kit.js';
@@ -99,9 +100,12 @@ export function gullGame(S, x, z) {
     call = 2,
     nextCry = 0;
   // The witch sends her back for this feather only after seeing the parrot's.
-  const available = () => !!(S.gear.wingTry || S.gear.wings || S.gear.feathers.includes('meeuw'));
+  // (they stay till a game is over, the feather has come down and she has gone: nothing vanishes before her eyes)
+  const wanted = () => S.feathers.wants('meeuw');
   const space = S.solid({ x, z, r: -1 });
   let visible;
+  const available = () =>
+    (!!S.gear.wingTry && wanted()) || (!!visible && (!!mode || Math.hypot(girl.x - wx, girl.z - wz) < 11));
   function show(on) {
     if (visible === on) return;
     visible = on;
@@ -114,7 +118,6 @@ export function gullGame(S, x, z) {
     if (!on) fish.visible = crab.g.visible = false;
   }
   show(available());
-  const wanted = () => S.feathers.wants('meeuw');
   const spot = [slotX(0) - 0.85, wz + 0.3]; // where she stands: left of the row and a little towards us, so she hides nothing
   const mid = [wx - 0.3, wz - 0.1];
   const game = {

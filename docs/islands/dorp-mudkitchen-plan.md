@@ -5,7 +5,7 @@
 Throwing things in the brook: crates with things to throw in, and animals can be thrown in too and climb out by themselves. The mud kitchen
 stays as one thing with several fixed interactions.
 
-- **A tap takes it, the next tap says where to.** Anything out of a crate, off the grass or off the stove, the sheep and the hen too, stays in
+- **A tap takes it, the next tap says where to.** Anything out of a crate, off the grass or off the stove, the raccoon and the hen too, stays in
   her hands. A tap on the water throws it in from where she stands (she never walks up to the water for it), a tap on the kitchen puts it on the stove (not an animal), a tap on her puts it down (fruit she
   eats). Taking something else lets the first one go back. A finger still carries or flicks things straight there. The slats of a fruit crate
   drop its front open and all rolls out. A finger through the water pulls it along.
@@ -14,15 +14,16 @@ stays as one thing with several fixed interactions.
   flies into the water: after three seconds, then every twenty or so, four times at most, never again once a girl has thrown something.
 - **In the water** (`game/brookplay.js`, drawings `brookcards.js`): stones sink with rings, the duck squeaks, the ball skims, flowers give off
   their colour and colours mix, fruit bobs. All of it drifts under the footbridge and out to sea; the crates fill again by themselves.
-- **Animals** (`brookAnimals`): the orchard's sheep and hen (a tap: she lifts it over her head, where it kicks; or by finger) and the village's dog
-  (finger only, its tap stays its own). Each swims to the orchard's bank, climbs out, shakes itself dry in its own way and walks home.
+- **Animals** (`brookAnimals`): the raccoon (`raccooncard.js`) and the hen (a tap: she lifts it over her head, where it kicks; or by finger) and the village's dog
+  (finger only, its tap stays its own). Each swims to the orchard's bank, to a spot where neither girl nor unicorn stands before it, climbs out, dries itself in its own way (the raccoon wrings out its tail) and walks home.
+  Left alone, raccoon and hen potter between a few spots round the kitchen (`potter`; test `tests/t-dorp-potter.mjs`); one that is tapped waits for her.
 - **The mud kitchen** (`game/mudkitchen.js`): old planks, at the girls' size. Four parts, each answers a tap by itself, no order: pans ring,
   the spoon whirls the mud, the oven bakes a mud cake (another each time; it can be thrown in and melts), the cupboard opens on a kettle, a pan of mud and a pot of pebbles (no animal in it): a tap and one hops onto the stove. On a plate everything gets hot in its own way (whistles, plops, jumps); things from the crates can be put there by finger too.
 - **Nothing goes through its wood:** what is carried or thrown goes in front of the kitchen, over its top, and over the back board
   (`brook.standsInTheWay` in `mudkitchen.js`).
 - **Where, and why:** the brook is widened to about 3 at the orchard so that what floats is seen. Kitchen and crates stand loosely along
   the bend of the bank, each a little turned, the kitchen at the west end: at the east end it hid the footbridge. She stands in front of them.
-- Test: `tests/t-dorp-throwin.mjs` (`ONLY=tap,colour,held,fruit,sheep,hen,dog,far,kitchen`).
+- Test: `tests/t-dorp-throwin.mjs` (`ONLY=tap,colour,held,fruit,raccoon,hen,dog,far,kitchen`).
 
 # Before that
 

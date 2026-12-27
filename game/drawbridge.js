@@ -434,9 +434,7 @@ export function drawbridge(S, o) {
   /** she is over the water or on the forest's side: nobody may be shut out there */
   const beyond = () => {
     const [bx, bz] = S.at([x, hinge]);
-    return (
-      ['bos', 'hol', 'boomhut', 'blokhut'].includes(S.where()) || (Math.abs(girl.x - bx) < 1 && girl.z < bz - 0.1)
-    );
+    return ['bos', 'hol', 'boomhut', 'blokhut'].includes(S.where()) || (Math.abs(girl.x - bx) < 1 && girl.z < bz - 0.1);
   };
   let click = 0;
   const stepCrank = (dt, p) => {
@@ -519,7 +517,13 @@ export function drawbridge(S, o) {
   };
   man.onTap = ask;
   const atWheel = () => (shut() ? ask() : S.playing() || mode ? null : toWinch());
-  for (const m of [wheel, drum]) S.tap(m, atWheel, m === wheel ? 'windas' : undefined);
+  // (the whole winch takes the tap, its foot and the gap between the legs too: a finger that missed the wheel's rim there
+  // was a tap on the ground behind it, and she walked round to the back of it)
+  const whole = new THREE.Mesh(new THREE.BoxGeometry(1.04, 1.24, 0.4), new THREE.MeshBasicMaterial({ visible: false }));
+  whole.userData.live = true;
+  whole.userData.walkIn = true;
+  put(whole, wx, o.ground + 0.62, wz);
+  for (const m of [wheel, drum, whole]) S.tap(m, atWheel, m === wheel ? 'windas' : undefined);
   S.tap(leaf, () => (shut() || raised) && ask(), 'ophaalbrug');
 
   return {

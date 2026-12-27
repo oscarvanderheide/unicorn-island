@@ -1,7 +1,7 @@
 // What the forest's animals do when they are tapped (docs/characters-plan.md, section 6). Each does what such an animal
 // really does, at its own place, and a next tap goes a step further, as the cat goes from roof to roof (Oscar, 2026-12-23).
 // The deer leaps over a fern, then a bush, then a log, and back over all three; the squirrel at the oak digs for its acorn;
-// the one in the fawn's glade fills its cheeks and empties them into its hole; the boar rubs its side on the tree and the
+// the other fills its cheeks with the oak's acorns and pops them into its hollow in the trunk; the boar rubs its side on the tree and the
 // leaves come down on the piglets. (The squirrel in the lookout: potion.js acornStore.)
 // Who else has an animal goes first: a picnic, the harp, the tower of animals, any film. A joke takes over the animal's own
 // step only while it runs (`take`), moves it with `lift` and never with a height of its own (`floatY` belongs to those who
@@ -110,6 +110,22 @@ export const HOLE = {
   }
 };
 
+/** an acorn: a flat one, as everything a paw can hold */
+export const ACORN = {
+  w: 64,
+  h: 76,
+  frames: 1,
+  still: true,
+  size: 0.17,
+  thing: true,
+  draw(g) {
+    piece(g, '#7a5a3e', C(32, 16, 35, 7, 4, 3), 0.4);
+    piece(g, '#c79a66', U(E(32, 42, 18, 20), E(32, 58, 7, 9)));
+    ink(g, 'rgba(255,245,220,.45)', E(25, 46, 3.4, 9, 0.15));
+    piece(g, '#8d6a48', E(32, 26, 23, 12.5), 0.6);
+  }
+};
+
 /* ---------------- a joke takes over ---------------- */
 /** `c`: what critters.js gave ({ f, figs, step }). `j`: { on(), step(e), act(f, tick), off() }. Gives what set-bos.js calls
  *  every frame after everybody's own step: a joke whose animal was not stepped (it is a guest, or carried) ends there */
@@ -177,13 +193,14 @@ export function walker(S, f) {
 }
 
 /** the first of `list` ([x, z], the world's measure) not used yet where neither she, her sister nor her unicorn stands in the
- *  way: a digging squirrel behind the unicorn's legs is no joke. `used`: which were taken this round */
-function clearSpot(S, list, used) {
+ *  way: a digging squirrel behind the unicorn's legs is no joke. `used`: which were taken this round;
+ *  `deep`: how far before a spot somebody still covers it (further where the camera is low) */
+function clearSpot(S, list, used, deep = 1.5) {
   const all = [S.girl, S.uni && !S.uni.away ? S.uni : null, S.zus && S.zus() && S.zus().out ? S.zus() : null].filter(
       Boolean
     ),
     open = i =>
-      all.every(q => Math.abs(q.x - list[i][0] - 0.15) > 0.85 || q.z < list[i][1] - 1.3 || q.z > list[i][1] + 1.5),
+      all.every(q => Math.abs(q.x - list[i][0] - 0.15) > 0.85 || q.z < list[i][1] - 1.3 || q.z > list[i][1] + deep),
     left = list.map((_, i) => i).filter(i => !used.includes(i)),
     i = left.find(open) ?? left[0];
   used.push(i);
@@ -414,65 +431,100 @@ export function digger(S, c, spots) {
   return { end: take(S, c, j), state: () => ({ phase, n, frame: f.frame }) };
 }
 
-/* ---------------- the squirrel in the fawn's glade ---------------- */
-/** three times it finds something under its tree and its cheeks grow; then it waddles to its hole and empties them */
-export function cheeks(S, c, spots, holeAt) {
+/* ---------------- the squirrel with its hollow in the oak ---------------- */
+/** Acorns lie under the oak. Three times it stuffs one in its cheeks and they grow; then it climbs, heavy, to the bough under
+ *  its hollow (treehouse.js squirrelHollow) and pops them in one by one; new ones drop from the crown.
+ *  `spots`: where the acorns lie, `tree`: the oak's middle, both in the set's measure */
+export function cheeks(S, c, spots, tree, hollow) {
   const { sfx } = S,
     f = c.f,
     walk = walker(S, f),
     at = spots.map(p => S.at(p)),
     home = [f.x, f.z],
-    hole = S.figure('holletje', HOLE),
-    nuts = Array.from({ length: 5 }, (_, i) => {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), paper(i % 2 ? '#C79A66' : '#a9743f'));
-      m.visible = false;
-      m.userData.live = true;
-      S.root.add(m);
-      return m;
+    spot = ([x, z, up]) => [...S.at([tree[0] + x, tree[1] + z]), up],
+    [barkX, barkZ] = spot(hollow.bark),
+    [stepX, stepZ, stepUp] = spot(hollow.step),
+    [intoX, intoZ, intoUp] = spot(hollow.into),
+    HALF = ((f.H * 160) / 124) * 0.5,
+    foot = [barkX - HALF * 0.9, barkZ],
+    Q = Math.PI / 2,
+    acorn = (name, x, z) => {
+      const a = S.figure(name, ACORN);
+      a.thing = true;
+      a.x = x;
+      a.z = z;
+      return a;
+    },
+    // those in the grass, a hand to the right of where it stands to pick them up
+    lying = at.map(([x, z], i) => {
+      const a = acorn('eikel' + (i + 1), x + 0.3, z + 0.04);
+      a.tilt = [1.2, -1.0, 1.5, -1.35, 0.9][i % 5];
+      a.onTap = () => {
+        if (!next(i)) a.hopV = 1.5;
+      };
+      return a;
     }),
-    [ox, oz] = S.at([0, 0]);
-  hole.thing = true;
-  hole.g.scale.setScalar(1.35);
-  [hole.x, hole.z] = S.at(holeAt);
-  hole.setFrame(1);
-  hole.act = () => hole.setFrame(1);
-  let phase = null, // go, pick, sit, carry, pour, pat
+    // those that go into the hollow
+    flying = [0, 1, 2].map(i => {
+      const a = acorn('hap' + (i + 1), stepX, stepZ);
+      a.g.visible = false;
+      return a;
+    });
+  let phase = null, // go, pick, sit, carry, up, pour, pat, down, home
     t = 0,
-    n = 0,
-    here = 0, // which spot it is at
-    used = [],
+    n = 0, // how many are in its cheeks
+    load = 0, // how many it came up with
+    stored = 0,
+    here = 0,
+    gone = [], // the acorns that are not in the grass
+    drop = [], // on their way down: [which, seconds]
     x0 = 0,
-    z0 = 0,
-    face = 1;
-  f.onTap = () => {
-    if (S.playing() || (phase && phase !== 'sit')) return;
-    if (phase === 'sit' && t < 0.6) return;
+    z0 = 0;
+  const to = p => {
+    phase = p;
     t = 0;
+  };
+  /** the next beat; `i`: the acorn she pointed at. False when it is busy */
+  function next(i) {
+    if (S.playing() || (phase && phase !== 'sit') || (phase === 'sit' && t < 0.6)) return false;
     if (n >= 3) {
-      phase = 'carry';
+      to('carry');
       [x0, z0] = [f.x, f.z];
-      return;
+      return true;
     }
-    if (!n) used = [];
-    here = clearSpot(S, at, used);
-    phase = 'go';
+    if (gone.length >= at.length || gone.includes(i)) return false;
+    if (i === undefined) here = clearSpot(S, at, gone, 3.2);
+    else gone.push((here = i));
+    to('go');
     sfx.squirrel();
+    return true;
+  }
+  f.onTap = () => next();
+  S.tap(hollow.hole, () => next(), 'eik-holte');
+  S.tap(hollow.stub, () => next());
+  const refill = () => {
+    drop = gone.map((i, k) => [i, -0.3 - k * 0.45]);
   };
   const j = {
     on: () => !!phase,
     off() {
       phase = null;
       n = 0;
-      for (const m of nuts) m.visible = false;
+      refill();
+      for (const a of flying) a.g.visible = false;
     },
     act(_, tick) {
-      const full = n ? 6 + n : 0;
+      const step = Math.floor(tick / 2) % 2;
       f.setFrame(
-        phase === 'pick' || phase === 'pour' || phase === 'pat'
-          ? 4 + (Math.floor(tick / (phase === 'pour' ? 5 : 2)) % 2)
-          : phase === 'go' && f.walking && !n
-            ? 1 + (Math.floor(tick / 2) % 2)
-            : full
+        phase === 'pick'
+          ? (n ? 14 : 4) + step
+          : phase === 'up' && t < 1.25
+            ? (load === 3 ? 12 : 16) + step
+            : phase === 'down' || (f.walking && !n)
+              ? 1 + step
+              : n
+                ? 6 + n
+                : 0
       );
     },
     step({ dt }) {
@@ -487,67 +539,132 @@ export function cheeks(S, c, spots, holeAt) {
         if (n) bob();
         if (there) {
           f.lift = f.tilt = 0;
-          phase = 'pick';
-          t = 0;
+          f.face = 1;
+          to('pick');
         }
       } else if (phase === 'pick') {
+        if (t > 0.5) lying[here].g.visible = false;
         if (t > 0.7) {
-          phase = 'sit';
-          t = 0;
           n++;
-          face = 1;
-          f.face = face;
           sfx.munch();
+          to('sit');
         }
       } else if (phase === 'sit') {
         // (chewing it into place)
         f.tilt = t < 1 ? Math.sin(t * 22) * 0.05 : 0;
         if (t > 14) {
-          phase = 'carry';
-          t = 0;
+          to('carry');
           [x0, z0] = [f.x, f.z];
         }
       } else if (phase === 'carry') {
-        const far = Math.hypot(home[0] - x0, home[1] - z0),
+        const far = Math.hypot(foot[0] - x0, foot[1] - z0),
           k = clamp((t * 1.6) / Math.max(0.3, far));
-        f.x = x0 + (home[0] - x0) * k;
-        f.z = z0 + (home[1] - z0) * k;
+        f.x = x0 + (foot[0] - x0) * k;
+        f.z = z0 + (foot[1] - z0) * k;
         f.face = 1;
         bob();
         if (k >= 1) {
           f.lift = f.tilt = 0;
-          phase = 'pour';
-          t = 0;
+          load = n;
+          to('up');
+        }
+      } else if (phase === 'up') {
+        // feet on the bark, up it goes head first, slow with all that in its cheeks, and round onto the bough
+        const a = ease(clamp(t / 0.25)),
+          b = clamp((t - 0.25) / 1.0),
+          k = ease(clamp((t - 1.25) / 0.3)),
+          top = stepUp + 0.12;
+        // (heave by heave)
+        const climb = b - Math.sin(b * Math.PI * 8) / (Math.PI * 8);
+        f.x = foot[0] + (barkX - foot[0]) * a + (stepX - barkX) * k;
+        f.z = barkZ + (stepZ - barkZ) * k;
+        f.lift = (HALF * a + (top - HALF) * climb) * (1 - k) + stepUp * k;
+        f.lean = Q * a * (1 - k);
+        if (b > 0 && b < 1 && Math.floor(b * 4) !== Math.floor((b - dt) * 4)) sfx.rustle(0.4);
+        if (k >= 1) {
+          f.lean = 0;
+          to('pour');
         }
       } else if (phase === 'pour') {
-        // out they roll, one after another, into the hole
-        nuts.forEach((m, i) => {
-          const u = (t - 0.2 - i * 0.24) / 0.36,
-            x1 = hole.x - ox - 0.02 + (i % 3) * 0.03;
-          m.visible = u > 0 && u < 1;
-          m.position.set(
-            f.x - ox + 0.24 + (x1 - (f.x - ox + 0.24)) * u,
-            f.y + 0.15 - 0.13 * u + Math.sin(clamp(u) * Math.PI) * 0.12,
-            hole.z - oz + 0.05
-          );
-          if (u >= 1 && u - dt / 0.36 < 1) sfx.acorn();
-        });
-        if (t > 1.5) {
+        // one after another out of its cheeks into the hollow, and each time they are a bit thinner
+        for (let i = 0; i < load; i++) {
+          const u = (t - 0.35 - i * 0.55) / 0.34,
+            a = flying[i],
+            k = clamp(u),
+            mouth = f.x + 0.27;
+          a.g.visible = u > 0 && u < 1;
+          a.x = mouth + (intoX - mouth) * k;
+          a.z = f.z + 0.06 + (intoZ - f.z - 0.06) * k;
+          a.lift = stepUp + 0.27 + (intoUp - 0.08 - stepUp - 0.27) * k + Math.sin(k * Math.PI) * 0.12;
+          a.tilt = -k * 4;
+          a.g.scale.setScalar(1 - 0.3 * k * k);
+          if (u > 0) n = Math.min(n, load - i - 1);
+          if (u >= 1 && u - dt / 0.34 < 1) {
+            sfx.acorn();
+            stored = Math.min(3, stored + 1);
+            hollow.show(stored);
+          }
+        }
+        // (a nod with each)
+        const beat = (t - 0.35) / 0.55;
+        f.tilt = beat > 0 && beat < load ? -Math.sin((beat % 1) * Math.PI) * 0.09 : 0;
+        if (t > 0.35 + load * 0.55 + 0.3) {
           n = 0;
-          for (const m of nuts) m.visible = false;
-          phase = 'pat';
-          t = 0;
+          f.tilt = 0;
+          to('pat');
         }
       } else if (phase === 'pat') {
-        if (Math.floor(t * 4) !== Math.floor((t - dt) * 4)) sfx.rustle(0.4);
-        if (t > 0.8) {
+        // it bends to its hollow to see that they lie well, and is content
+        f.tilt = -Math.sin(clamp(t / 0.9) * Math.PI) * 0.16;
+        if (t > 0.3 && t - dt <= 0.3) sfx.squirrel();
+        if (t > 1.1) {
+          f.tilt = 0;
+          refill();
+          to('down');
+        }
+      } else if (phase === 'down') {
+        const k = ease(clamp(t / 0.25)),
+          b = ease(clamp((t - 0.25) / 0.5)),
+          a = ease(clamp((t - 0.75) / 0.18));
+        f.face = -1;
+        f.x = stepX + (barkX - stepX) * k + (foot[0] - barkX) * a;
+        f.z = stepZ + (barkZ - stepZ) * k;
+        f.lift = (stepUp + 0.12 * k + (HALF - stepUp - 0.12) * b) * (1 - a);
+        f.lean = Q * k * (1 - a);
+        if (a >= 1) {
+          f.lift = f.lean = 0;
+          sfx.hop();
+          to('home');
+        }
+      } else if (phase === 'home') {
+        if (walk(home[0], home[1], 3, dt)) {
           phase = null;
           f.face = 1;
         }
       }
     }
   };
-  return { end: take(S, c, j), state: () => ({ phase, n, frame: f.frame }) };
+  const end = take(S, c, j),
+    step = c.step;
+  c.step = e => {
+    step(e);
+    // the oak lets new ones fall where the others lay
+    drop = drop.filter(d => {
+      const a = lying[d[0]],
+        was = d[1];
+      d[1] += e.dt;
+      if (d[1] < 0) return true;
+      const k = d[1] / 0.85;
+      a.g.visible = true;
+      a.lift = k < 1 ? 4.6 * (1 - k * k) : Math.max(0, Math.sin(((k - 1) / 0.3) * Math.PI)) * 0.14;
+      if (k >= 1 && was / 0.85 < 1) sfx.acorn();
+      if (k < 1.3) return true;
+      a.lift = 0;
+      gone = gone.filter(i => i !== d[0]);
+      return false;
+    });
+  };
+  return { end, state: () => ({ phase, n, stored, frame: f.frame }) };
 }
 
 /* ---------------- the boar and her tree ---------------- */

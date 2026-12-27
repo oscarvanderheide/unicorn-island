@@ -1,4 +1,4 @@
-// The gull's feather (Oscar, 2026-12-03, "B"): the gull's bucket game west of the sandcastle. From the story point she
+// The gull's feather (Oscar, 2026-12-03, "B"): the gull's bucket game between the green mound and the bar. From the story point she
 // walks up (the game starts by itself while the feather is wanted), one wrong pick (a crab), then three right picks by real
 // taps on the screen; the feather rocks down into her hair; then pushing away is free walking again. Stills: tmp-shots/gull-*.png
 //   SERVE=8827 PORT=9427 node cdp.mjs tests/t-paper-gullgame.mjs   (SLOW=4: the CPU four times slower, long uneven frames)

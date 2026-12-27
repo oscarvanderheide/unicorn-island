@@ -290,6 +290,8 @@ export function drawCake(g, cake, table = true) {
     ]),
     0.6
   );
+  // (its edge a shade darker underneath: an empty plate on the white tablecloth still reads as a plate)
+  piece(g, '#d9c8a8', E(CX, BASE + 6, 80, 10), 0.6);
   piece(g, '#fcf8f1', E(CX, BASE + 4, 80, 10), 0.8);
   const boxes = layerBoxes(cake);
   if (cake.cut) return drawCut(g, cake, boxes);

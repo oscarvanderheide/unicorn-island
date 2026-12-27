@@ -85,7 +85,16 @@ export default async function (t) {
     await at(4, 2.4, '4b-present');
     await at(5, 0.6, '5-here');
     // (the finger pulls the paper, to the right)
-    const finger = (type, x) => t.send('Input.dispatchMouseEvent', { type, x, y: 200, button: 'left', buttons: 1, clickCount: 1, pointerType: 'mouse' });
+    const finger = (type, x) =>
+      t.send('Input.dispatchMouseEvent', {
+        type,
+        x,
+        y: 200,
+        button: 'left',
+        buttons: 1,
+        clickCount: 1,
+        pointerType: 'mouse'
+      });
     // (a breath after the picture: a press during it lands elsewhere)
     await t.sleep(200);
     await finger('mousePressed', 380);
@@ -97,7 +106,11 @@ export default async function (t) {
     await shot('5b-half');
     await finger('mouseReleased', 425);
     await t.sleep(300);
-    console.log((await fee()).part === 5 ? 'ok   ' : 'FAIL ', 'let go halfway it stays so', JSON.stringify(await fee()));
+    console.log(
+      (await fee()).part === 5 ? 'ok   ' : 'FAIL ',
+      'let go halfway it stays so',
+      JSON.stringify(await fee())
+    );
     await t.click(400, 200);
     await at(6, 0.4, '6-plop');
     await at(6, 1.9, '6b-shake');
@@ -128,14 +141,20 @@ export default async function (t) {
     await shot('4b-street');
     await tap(-1.9, 0.5, 18.4);
     await until(async () => (await fee()).film === 'krijgt', 8);
-    for (const [s, n] of [[1.2, 'hug'], [2.5, 'taken'], [4.6, 'door']]) {
+    for (const [s, n] of [
+      [1.2, 'hug'],
+      [2.5, 'taken'],
+      [4.6, 'door']
+    ]) {
       await until(async () => (await fee()).t >= s, 8);
       await shot('krijgt-' + n);
     }
     // (from here counted from when both stand in their places)
     await until(async () => (await fee()).beat > 0, 12);
     // (the surprise, fair-fairy.js: eyes, lamp after lamp, the clock, the colour, and they all come)
-    const at = process.env.AT ? process.env.AT.split(',').map(Number) : [2.6, 10.6, 14.6, 19.4, 22.9, 24.2, 25.7, 27.8, 30.4, 32.7, 35, 36.4, 37.4, 38.8, 40.8, 43, 44.4, 46];
+    const at = process.env.AT
+      ? process.env.AT.split(',').map(Number)
+      : [2.6, 10.6, 14.6, 19.4, 22.9, 24.2, 25.7, 27.8, 30.4, 32.7, 35, 36.4, 37.4, 38.8, 40.8, 43, 44.4, 46];
     for (const s of at) {
       await until(async () => (await fee()).beat >= s, 40);
       await shot('krijgt-beat-' + String(s).padStart(4, '0'));
@@ -146,18 +165,26 @@ export default async function (t) {
   }
   // the story book in the middle of the surprise: the street is whole again, in white and in colour
   if (only === 'break') {
-    for (const [s, name] of [[27, 'The fair: through the great doors, all white'], [37.8, 'The fair: together again']]) {
+    for (const [s, name] of [
+      [27, 'The fair: through the great doors, all white'],
+      [37.8, 'The fair: together again']
+    ]) {
       await story('The fair: the roll is small, to the fairy');
       // (out on the street with it, to the fairy)
-    await t.ev(`__p.watch('excuse', 2); __p.placeAt(${o[0] + 1.4}, ${o[1] + 18.9})`);
-    await t.sleep(900);
-    await shot('4b-street');
-    await tap(-1.9, 0.5, 18.4);
+      await t.ev(`__p.watch('excuse', 2); __p.placeAt(${o[0] + 1.4}, ${o[1] + 18.9})`);
+      await t.sleep(900);
+      await shot('4b-street');
+      await tap(-1.9, 0.5, 18.4);
       await until(async () => (await fee()).beat >= s, 45);
       await story(name);
       await t.sleep(1200);
       const p = await js(`__p.toy('plein')`);
-      console.log(!p.held && !(await fee()).film && p.guests.every(k => k === (p.white ? 0 : 1)) ? 'ok   ' : 'FAIL ', 'broken off, and whole again', JSON.stringify(p.guests), p.white);
+      console.log(
+        !p.held && !(await fee()).film && p.guests.every(k => k === (p.white ? 0 : 1)) ? 'ok   ' : 'FAIL ',
+        'broken off, and whole again',
+        JSON.stringify(p.guests),
+        p.white
+      );
       await shot('broken-' + s);
     }
   }
@@ -188,8 +215,16 @@ export default async function (t) {
     // (the lion and the parrot go back to the jungle, the cart to its own place)
     for (let i = 0; i < 60 && (await js(`__p.toy('popcornkar').lion`)); i++) await t.sleep(200);
     await t.sleep(2500);
-    const home = await js(`({ kar: __p.toy('popcornkar'), wie: __p.dbg.figures.filter(f => /^kermis(leeuw|papegaai)$/.test(f.name)).map(f => [f.name, +(f.x - ${o[0]}).toFixed(1), +(f.z - ${o[1]}).toFixed(1), f.frame, f.g.visible]) })`);
-    console.log(home.kar.lion ? 'FAIL ' : 'ok   ', 'the lion and the parrot are home', JSON.stringify(home.wie), 'the cart at', JSON.stringify(home.kar.at));
+    const home = await js(
+      `({ kar: __p.toy('popcornkar'), wie: __p.dbg.figures.filter(f => /^kermis(leeuw|papegaai)$/.test(f.name)).map(f => [f.name, +(f.x - ${o[0]}).toFixed(1), +(f.z - ${o[1]}).toFixed(1), f.frame, f.g.visible]) })`
+    );
+    console.log(
+      home.kar.lion ? 'FAIL ' : 'ok   ',
+      'the lion and the parrot are home',
+      JSON.stringify(home.wie),
+      'the cart at',
+      JSON.stringify(home.kar.at)
+    );
     await shot('9-after');
   }
   // the ball bath in the garden (the gumballs: t-fair-townhall.mjs ONLY=gum)
@@ -199,12 +234,42 @@ export default async function (t) {
     const toy = () => js(`__p.toy('ballenbak')`);
     await t.ev(`__p.placeAt(${o[0] - 28.6}, ${o[1] + 24.6})`);
     await t.sleep(2200);
+    // (they look up at the star first)
+    await until(async () => !(await js('__p.info()')).playing, 40);
+    await t.sleep(2000);
     await shot('p2-bath');
-    await tap(-31.6, 0.6, 23);
-    for (let i = 0; i < 4; i++) {
-      await t.sleep(i ? 700 : 1300);
-      await shot('p3-jump' + i);
+    // a tap in the balls is a place to go; the highest soft block is what makes them jump
+    const at = async () => (await js('__p.info()')).girl.slice(0, 2).map((v, i) => +(v - o[i]).toFixed(1));
+    for (const [n, x, z] of [
+      ['in', -31.6, 23.6],
+      ['west', -33.6, 22.6],
+      ['east', -30, 23.8]
+    ]) {
+      await tap(x, 0, z);
+      // (she wades slowly)
+      const t0 = Date.now(),
+        there = await until(async () => {
+          const [a, b] = await at();
+          return Math.hypot(a - x, b - z) < 0.6;
+        }, 7),
+        [a, b] = await at();
+      console.log(((Date.now() - t0) / 1000).toFixed(1), 's');
+      console.log(there && !(await toy()).jumps ? 'ok   ' : 'FAIL ', 'she wades to', n, a, b, 'for', x, z);
     }
+    await shot('p2-wade');
+    await tap(-27.4, 0.7, 23.4);
+    await until(async () => (await js('__p.info()')).playing, 6);
+    for (let i = 0; i < 12; i++) {
+      await shot('p3-jump' + String(i).padStart(2, '0'));
+      await t.sleep(90);
+    }
+    await until(async () => !(await js('__p.info()')).playing, 10);
+    console.log(
+      (await toy()).jumps === 1 ? 'ok   ' : 'FAIL ',
+      'one tap on the highest soft block, one jump; she is at',
+      JSON.stringify(await at())
+    );
+    await shot('p4-after');
     console.log(JSON.stringify(await toy()));
   }
   // the street: seen from everywhere she comes, white and in colour, and walked through both gates by finger
@@ -213,7 +278,19 @@ export default async function (t) {
     await t.sleep(1200);
     const W = only === 'white' ? 'v-' : 'w-';
     await shot(W + '0');
-    for (const [n, x, z] of only === 'white' ? [['middle', -3, 22.6], ['north', -6.6, 14.3]] : [['middle', -3, 20.6], ['west', -7.4, 18.6], ['north', -0.4, 15.2], ['alleyw', -11.3, 17], ['alleye', 5.2, 17], ['garden', -17, 17]]) {
+    for (const [n, x, z] of only === 'white'
+      ? [
+          ['middle', -3, 22.6],
+          ['north', -6.6, 14.3]
+        ]
+      : [
+          ['middle', -3, 20.6],
+          ['west', -7.4, 18.6],
+          ['north', -0.4, 15.2],
+          ['alleyw', -11.3, 17],
+          ['alleye', 5.2, 17],
+          ['garden', -17, 17]
+        ]) {
       await t.ev(`__p.placeAt(${o[0] + x}, ${o[1] + z})`);
       await t.sleep(2200);
       await shot(W + n);
@@ -222,7 +299,15 @@ export default async function (t) {
   // the garden from where she comes and goes: the bridge, before each ride, the wide way, the maypole
   if (only === 'lawn') {
     await story('The fair: together again');
-    for (const [n, x, z] of [['bridge', -14.9, 17], ['wheel', -19.4, 11.6], ['swings', -31, 9.4], ['cups', -41.6, 10], ['way', -36, 16.6], ['pole', -20.6, 25.4]]) {
+    for (const [n, x, z] of [
+      ['bridge', -14.9, 17],
+      ['wheel', -19.4, 11.6],
+      ['swings', -31, 9.4],
+      ['cups', -41.6, 10],
+      ['way', -36, 16.6],
+      ['pole', -20.6, 25.4],
+      ['bath', -24.2, 22.4]
+    ]) {
       await t.ev(`__p.placeAt(${o[0] + x}, ${o[1] + z})`);
       await t.sleep(1900);
       await shot('l-' + n);
@@ -230,7 +315,7 @@ export default async function (t) {
       console.log(n, JSON.stringify(s));
     }
   }
-  // the teacups: a ride. Taps on her own cup and on her sister's; all of them flat out; and out at the front
+  // the teacups: a ride. Taps on her own cup and on her sister's; all of them flat out; and out again
   if (only === 'cups') {
     const cups = () => js(`__p.toy('kopjes')`),
       say = async n => console.log(n, JSON.stringify(await cups()));
@@ -268,9 +353,10 @@ export default async function (t) {
       await until(async () => (await cups()).going, 2.5);
     }
     await shot('c2-comes');
-    await until(async () => (await cups()).cups[1].who === 'kid', 10);
+    await until(async () => (await cups()).cups[1].who === 'kid', 14);
     await t.sleep(500);
     await shot('c3-in');
+    await until(async () => (await cups()).does === 'go', 14);
     await t.sleep(1500);
     await say('going');
     await shot('c4-going');
@@ -284,7 +370,7 @@ export default async function (t) {
     await shot('c7-lid');
     // (a tap beside the saucer: out)
     await t.click(70, 270);
-    await until(async () => (await cups()).leave, 4);
+    await until(async () => (await cups()).does === 'slow', 4);
     await say('leaves');
     for (let i = 1; i < 5; i++) {
       await t.sleep(500);
@@ -299,10 +385,24 @@ export default async function (t) {
   // the six guests: three taps each, with pictures while it does it (WHO=zebra: only that one)
   if (only === 'guests') {
     const { GUESTS } = await import('../game/fair-guests.js').catch(() => ({}));
-    const list = GUESTS?.map(g => [g[0], g[2]]) ?? [['kangoeroe', [-9, 14]], ['giraf', [-7.4, 10.5]], ['nijlpaard', [-9.8, 22.2]], ['olifant', [1.3, 11]], ['stelten', [3.5, 13.8]], ['zebra', [-0.1, 22.9]]];
+    const list = GUESTS?.map(g => [g[0], g[2]]) ?? [
+      ['kangoeroe', [-9, 14]],
+      ['giraf', [-7.4, 10.5]],
+      ['nijlpaard', [-9.8, 22.2]],
+      ['olifant', [1.3, 11]],
+      ['stelten', [3.5, 13.8]],
+      ['zebra', [-0.1, 22.9]]
+    ];
     await story('The fair: together again');
     await t.sleep(1500);
-    const beats = { kangoeroe: [600, 3300, 700], giraf: [1900, 2200, 2300], nijlpaard: [700, 2900, 900], olifant: [2400, 2000, 3200], stelten: [500, 2400, 900], zebra: [700, 1200, 1400] };
+    const beats = {
+      kangoeroe: [600, 3300, 700],
+      giraf: [1900, 2200, 2300],
+      nijlpaard: [700, 2900, 900],
+      olifant: [2400, 2000, 3200],
+      stelten: [500, 2400, 900],
+      zebra: [700, 1200, 1400]
+    };
     for (const [i, [name, [x, z]]] of list.entries()) {
       if (process.env.WHO && process.env.WHO !== name) continue;
       await t.ev(`__p.placeAt(${o[0] + x + (name === 'giraf' ? -1.6 : x < -5 ? 1.7 : -1.7)}, ${o[1] + z + 1.2})`);

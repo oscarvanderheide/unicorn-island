@@ -336,8 +336,9 @@ export function flowerGarden(S, spots, o) {
           const dx = p.wx - f.x,
             dz = p.wz - f.z,
             d = Math.hypot(dx, dz);
-          if (d < 0.75 && f.walking) {
-            push += (dx >= 0 ? 1 : -1) * (0.75 - d) * 9;
+          if (d < 0.85 && f.walking) {
+            // (far enough to be seen: they are tall, and one that hardly moves seems to stand in her way)
+            push += (dx >= 0 ? 1 : -1) * Math.min(1, (0.85 - d) * 2) * 20;
             if (f === girl) near = true;
           }
         }

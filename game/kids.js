@@ -78,6 +78,7 @@ export const POSES = [
   'hold',
   'up',
   'ride',
+  'bal',
   'floss',
   'hide',
   'swim',
@@ -478,14 +479,24 @@ export const LIG = 20,
   QUILTS = 20;
 // swimming seen from the side, how far her head is turned back up from her body, which lies along the water
 const HEAD_UP = 0.8;
+/** the slide's ladder (toys.js), in her card's measure (0.005 of the world): from rung to rung, and how far it leans */
+export const KLIM = { rung: 31, slant: 0.2235, foot: 10 };
+/** the seesaw's handle from its seat (toys.js), in her card's measure, and half of how far the plank tips */
+export const WIP = { at: [50, 46], tip: 0.165 };
 const clamp01 = v => Math.max(0, Math.min(1, v));
 function rig(o, view, pose, f) {
   // ('duik': lying along under water, both arms ahead as in 'up')
   const diving = pose === 'duik';
   if (diving) pose = 'up';
+  // ('bos': 'hold' with a flower in it: from behind, that hand is out beside her, so the flower shows past her)
+  const flower = pose === 'bos';
+  if (flower) pose = 'hold';
   // ('zoef0' and 'zoef1': racing down with both arms up, her hair flying behind her; two drawings, for the flutter)
   const racing = pose === 'zoef0' ? 0.55 : pose === 'zoef1' ? 0.8 : 0;
   if (racing) pose = 'up';
+  // ('bal': on the bouncy ball, hopball.js: astride as on her unicorn, from every side, a hand round each of its ears)
+  const ears = pose === 'bal';
+  if (ears) pose = view === 'side' ? 'ride' : 'hold';
   const s =
       f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
     sh = o.neck + 12,
@@ -562,8 +573,11 @@ function rig(o, view, pose, f) {
       r.hipN = [cx + 2, thigh];
       r.footN = [cx + 3, o.foot - 2];
       r.footF = [cx - 38, o.hem + 1];
-      r.handN = [cx + 13 + A * 0.92, sh + A * (f ? 0.45 : -0.5)];
-      r.handF = [cx - 12 - A * 0.92, sh + A * (f ? -0.5 : 0.45)];
+      // (0 and 1 on the spot; hopping along, the walk's drawings: her arms change over halfway)
+      const over = f === 1 || (f > 1 && f < 7);
+      r.handN = [cx + 13 + A * 0.92, sh + A * (over ? 0.45 : -0.5)];
+      r.handF = [cx - 12 - A * 0.92, sh + A * (over ? -0.5 : 0.45)];
+      r.upF = true;
     }
     if (pose === 'dig' || pose === 'schep' || pose === 'graaf') {
       const long = pose === 'graaf',
@@ -630,8 +644,8 @@ function rig(o, view, pose, f) {
       r.footN = [cx + 13, o.hem - 12 + L * 0.92];
       r.hipF = [cx - 2, o.hem - 12];
       r.footF = [cx + 1, o.hem - 2];
-      r.handN = [cx + 24, sh + A * 0.78];
-      r.handF = [cx + 12, sh + A * 0.86];
+      r.handN = ears ? [cx + 36, o.hem - 40] : [cx + 24, sh + A * 0.78];
+      r.handF = ears ? [cx + 48, o.hem - 42] : [cx + 12, sh + A * 0.86];
     }
     // Carry the short spade low in one hand. For a scoop the far hand takes the T
     // and the near one slides down the shaft, lifting the load from underneath.
@@ -689,7 +703,7 @@ function rig(o, view, pose, f) {
     //   rekT0..3  hanging before it with bent arms, pulled up in steps until it is at her hips
     //   rekS0..2  leaning on it with straight arms, her legs a little back, down, a little forward
     //   rekF0..6  the same with her legs folded up towards her, further each time: rolling round it
-    //   rekZ      sitting on it
+    //   rekZ      sitting on it; rekZ1..3 her feet kicked out
     //   rekK0..2  hanging by her knees: her shins folded over it, her arms and hair falling past her head
     const rek = /^rek([TSFZK])(\d?)$/.exec(pose);
     if (rek) {
@@ -729,8 +743,10 @@ function rig(o, view, pose, f) {
         r.hipF = [cx - 1, o.hem - 11];
         r.kneeN = [cx + 38, o.hem - 7];
         r.kneeF = [cx + 32, o.hem - 11];
-        r.footN = [cx + 40, o.hem + L * 0.7];
-        r.footF = [cx + 33, o.hem + L * 0.62];
+        // (n: 1 the near foot kicked out before her, 2 the far one, 3 both drawn up; tickletoes.js)
+        const kick = m => n === m || n === 3;
+        r.footN = kick(1) ? [cx + 38 + L * 0.72, o.hem - 9 - L * 0.12] : [cx + 40, o.hem + L * 0.7];
+        r.footF = kick(2) ? [cx + 32 + L * 0.72, o.hem - 14 - L * 0.12] : [cx + 33, o.hem + L * 0.62];
         r.handN = [cx + 17, o.hem - 8];
         r.handF = [cx - 4, o.hem - 8];
       }
@@ -857,6 +873,54 @@ function rig(o, view, pose, f) {
     // jumping bales of straw (strawjump.js). 'bok' the leapfrog: her legs out before her, one each side, her hands down on the top bale;
     // 'sprong' the hop: one leg far ahead, the other behind, her arms up; 'duw' both hands flat against the pile;
     // 'trap0' to 'trap3' her legs kicking, on her tummy up on the pile or head first in the hay
+    // up a ladder: 'klim0' .. 'klim7' are two rungs of it. The foot that stands stays on its rung while she goes up, the other
+    // one reaches for the next; her hands on the rails the other way about. 'klimduw': at the top, both hands against what is up there
+    const klim = /^klim(\d|duw)$/.exec(pose);
+    if (klim) {
+      const push = klim[1] === 'duw',
+        u = push ? 3 : +klim[1] / 4,
+        wave = q => (((q % 2) + 2) % 2 < 1 ? (((q % 2) + 2) % 2) - 0.5 : 1.5 - (((q % 2) + 2) % 2)) * KLIM.rung,
+        n = wave(u),
+        v = wave(u + 1),
+        on = (x, dy) => x - KLIM.slant * dy;
+      r.over = true;
+      r.hipN = [cx + 5, o.hem - 8];
+      r.hipF = [cx - 3, o.hem - 10];
+      r.footN = [on(cx + 20, n), o.foot - 10 + n];
+      r.footF = [on(cx + 20, v), o.foot - 12 + v];
+      r.handN = push ? [cx + 13 + A * 1.05, sh - 2] : [on(cx + 46, v), sh - 8 + v * 0.9];
+      r.handF = push ? [cx + 8 + A * 1.1, sh - 10] : [on(cx + 46, n), sh - 10 + n * 0.9];
+    }
+    // on a seesaw: 'wip0' (her end up) .. 'wip4' (her end down): astride, both hands on its handle wherever that is as the plank
+    // tips (she leans half as far as the plank does); 'wipL': thrown up off it, still sitting, her arms in the air
+    const wip = /^wip([0-4L])$/.exec(pose);
+    if (wip) {
+      const flies = wip[1] === 'L',
+        q = flies ? 0 : (+wip[1] - 2) / 2,
+        a = q * WIP.tip,
+        hx = cx - 2 + WIP.at[0] * Math.cos(a) - WIP.at[1] * Math.sin(a),
+        hy = o.hem + 10 - WIP.at[1] * Math.cos(a) - WIP.at[0] * Math.sin(a);
+      r.over = true;
+      r.hipN = [cx + 5, o.hem - 9];
+      r.hipF = [cx - 1, o.hem - 11];
+      r.footN = flies ? [cx + 24 + L * 0.6, o.hem + 6] : [cx + 21 - q * 5, o.hem - 8 + L * (0.86 + 0.1 * q)];
+      r.footF = flies ? [cx + 14 + L * 0.6, o.hem + 12] : [cx + 13 - q * 5, o.hem - 8 + L * (0.84 + 0.1 * q)];
+      r.handN = flies ? [cx + 13 + A * 1.2, sh - A * 0.85] : [hx, hy];
+      r.handF = flies ? [cx - 12 - A * 1.3, sh - A * 0.7] : [hx + 3, hy - 3];
+    }
+    // down a slide, her legs along the chute, both arms in the air
+    // ('glijv': where it levels out)
+    if (pose === 'glij' || pose === 'glijv') {
+      const l = L + 20,
+        down = pose === 'glij' ? 0.45 : 0.05;
+      r.toe = 1;
+      r.hipN = [cx + 6, o.hem - 8];
+      r.hipF = [cx, o.hem - 12];
+      r.footN = [cx + 6 + l * 0.89, o.hem - 8 + l * down];
+      r.footF = [cx + l * 0.89, o.hem - 12 + l * down];
+      r.handN = [cx + 13 + A * 1.3, sh - A * 0.95];
+      r.handF = [cx - 12 - A * 1.45, sh - A * 0.8];
+    }
     if (pose === 'bok') {
       r.over = true;
       r.hipN = [cx + 6, o.hem - 8];
@@ -978,6 +1042,8 @@ function rig(o, view, pose, f) {
     r.handL = [cx - 9, sh + A * 0.62];
     r.handR = [cx + 9, sh + A * 0.62];
     r.armsFront = view === 'front';
+    if (ears) for (const [q, a] of [['L', -1], ['R', 1]]) r['hand' + q] = [cx + a * 21, o.hem - 40];
+    if (flower && view === 'back') r.handL = [cx - w0 - A * 0.9, sh + A * 0.55];
   }
   if (pose === 'pluk') {
     const [u, v] = plukAt(f),
@@ -1035,6 +1101,17 @@ function rig(o, view, pose, f) {
       [15, 0]
     ];
   }
+  // flat on her tummy in the sand after a big jump (swingjokes.js lays the card down): arms and legs out; 1 and 2: wriggling
+  if (pose === 'plat') {
+    const w = [0, 7, -7][f] || 0;
+    r.dance = { hip: 0, shift: 0, dip: 0, tilt: 0 };
+    r.legs = [
+      [-33 + w, 0],
+      [33 + w, 0]
+    ];
+    r.handL = [cx - w0 - A * 1.12, sh - A * 0.5 + w];
+    r.handR = [cx + w0 + A * 1.12, sh - A * 0.38 - w];
+  }
   // counting at hide and seek, seen from the front: her elbows out, a hand over each eye
   if (pose === 'hide' && view === 'front') r.hide = true;
   if (pose === 'think') {
@@ -1062,7 +1139,7 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
     r = rig(o, view, pose, f),
     top = [r.cx + (view === 'side' ? 4 : 0), o.headY - o.head - 8],
     seat = [r.cx, o.hem + 6];
-  if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar };
+  if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar, foot: r.footN };
   if (pose === 'spade') {
     const hand = view === 'side' ? r.handN : view === 'front' ? r.handR : r.handL;
     return { hand, hold: hand, top, seat };
@@ -1085,6 +1162,19 @@ const shoe = (g, col, [x, y], rx, toe, turn = null) => {
   g.rotate(turn);
   g.translate(-x, -y);
   piece(g, col, E(x + 5, y - 3, 7.5, rx));
+  g.restore();
+};
+/** her foot without its shoe (swingjokes.js): a striped sock. `up` as in `shoe`: her toes up */
+const sock = (g, o, [x, y], toe, turn = null) => {
+  g.save();
+  if (turn !== null) {
+    g.translate(x, y);
+    g.rotate(turn);
+    g.translate(-x, -y);
+  }
+  const up = toe || turn !== null;
+  piece(g, '#FCF8F1', up ? E(x + 4, y - 3, 6.8, 10.5) : E(x + 4, y + 5, 10.5, 6.8));
+  ink(g, o.shoe2, up ? E(x + 4, y - 11, 5, 3) : E(x + 12, y + 5, 3, 5));
   g.restore();
 };
 /** the dress, a little A, with a band at the hem; a bought dress is another colour, the rainbow one is six strips */
@@ -2624,7 +2714,8 @@ function kidSide(g, o, R, wear, eyes) {
       piece(g, sk2, C(...R.hipF, ...R.kneeF, legR));
       piece(g, sk2, C(...R.kneeF, ...R.footF, legR));
     } else piece(g, sk2, C(...R.hipF, ...R.footF, legR));
-    shoe(g, o.shoe2, R.footF, 12, R.toe || R.kneel, R.turn);
+    if (wear.sock && R.upF) sock(g, o, R.footF, R.toe || R.kneel, R.turn);
+    else shoe(g, o.shoe2, R.footF, 12, R.toe || R.kneel, R.turn);
     if (boy && !R.kneel) shortLeg(g, R.hipF, R.kneeF || R.footF, true);
   });
   const nearLeg = straight(() => {
@@ -2633,7 +2724,8 @@ function kidSide(g, o, R, wear, eyes) {
       piece(g, sk, C(...R.hipN, ...R.kneeN, legR));
       piece(g, sk, C(...R.kneeN, ...R.footN, legR));
     } else piece(g, sk, C(...R.hipN, ...R.footN, legR));
-    if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel, R.turn);
+    if (wear.sock && !R.upF) sock(g, o, R.footN, R.toe || R.kneel, R.turn);
+    else if (wear.dress !== 'piraat') shoe(g, o.shoe, R.footN, 13, R.toe || R.kneel, R.turn);
     if (boy && !R.kneel) shortLeg(g, R.hipN, R.kneeN || R.footN, false);
   });
   if (on) tail(g, cx - 18, o.hem - 14, 1, on);
@@ -2857,7 +2949,8 @@ function legsApart(g, o, R, wear, back) {
     if (wear.dress === 'piraat' && i === (back ? 0 : 1)) pegLeg(g, o, top, foot, back ? o.skin2 : o.skin, back);
     else {
       piece(g, col, U(C(...top, ...knee, 8), C(...knee, ...foot, 8)));
-      piece(g, back ? o.shoe2 : o.shoe, back ? E(foot[0], foot[1] + 3, 10, 7) : E(foot[0], foot[1] + 6, 10.5, 8));
+      if (wear.sock && i === (back ? 0 : 1)) sock(g, o, [foot[0] - 4, foot[1]], false);
+      else piece(g, back ? o.shoe2 : o.shoe, back ? E(foot[0], foot[1] + 3, 10, 7) : E(foot[0], foot[1] + 6, 10.5, 8));
     }
     if (o.boy && !on) shortLeg(g, [top[0], top[1] - 4], knee, back);
   }
@@ -2938,7 +3031,8 @@ function kidFB(g, o, R, wear, eyes, back) {
         on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin,
         C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR)
       );
-      piece(
+      if (wear.sock && i === (back ? 0 : 1)) sock(g, o, [cx + sx - 4, o.foot - 2 - l], R.big);
+      else piece(
         g,
         back ? o.shoe2 : o.shoe,
         back

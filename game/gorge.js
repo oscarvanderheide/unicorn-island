@@ -2,7 +2,8 @@
 // farmland, there are mountains with like a very narrow path with water, and we have to cross it with the stepping stones
 // ... maybe something that we exit through the waterfall in the narrow passage"). Everything thinks in the set's measure.
 //   hopWay     a row of stones (or rock pillars) she hops along: a floor along the row, and between two stones she is up in
-//              the air, one low arc from stone to stone. Each stone she lands on dips; the gorge's stones each sing a note,
+//              the air: whoever crosses it, the girls, the egg, the unicorn, the lamb, leaps from the middle of one stone to the
+//              middle of the next (`cross`), and never stands or floats between two of them. Each stone she lands on dips; the gorge's stones each sing a note,
 //              and walked in order they play a tune (Claude's)
 //   curtain    water pouring off a rock arch over the gorge, in running sheets. Where she walks through, it is drawn aside
 //              like a curtain, and stays open until the camera has come through after her
@@ -11,7 +12,7 @@ import { THREE, paper, slab, card, circlePts, whiteEdge, rng, facet, clamp } fro
 /** a hop along `stones` ([x, z, r] each, in order), at height y. o: { floor: true (lay the way as a floor), band (the
  *  floor only near its own height: over a drop), notes ([freq] per stone: it sings when she lands), mats: [top, side],
  *  up ([metres] per stone: how much higher or lower than y its top is), still (true: it does not dip under her, a rock),
- *  seed, depth, draw (false: the set draws them), wet ((x, z) => over water there), skip (which not to draw: the ends of a row that start on a ledge) }. Gives back { step(), state(), stones } */
+ *  seed, depth, bank (how far beyond its first and last stone she leaps from and to: the row lies in water), hop (how high she must leap), draw (false: the set draws them), wet ((x, z) => over water there), skip (which not to draw: the ends of a row that start on a ledge) }. Gives back { step(), state(), stones } */
 export function hopWay(S, stones, y, o = {}) {
   const { girl, sfx } = S,
     root = S.root,
@@ -28,7 +29,7 @@ export function hopWay(S, stones, y, o = {}) {
       g.add(slab(circlePts(r, (o.seed || 700) + i, 16), y, o.depth ?? 0.12, top, side));
       S.glue(g);
     }
-    return { g, x, z, r, dip: 0, on: false };
+    return { g, x, z, r, dip: 0 };
   });
   // the way: a strip along the row, as wide as a stone (a floor, so she can only go along it)
   const path = [];
@@ -75,56 +76,183 @@ export function hopWay(S, stones, y, o = {}) {
       };
   }
   let sung = 0,
-    tune = 0,
-    hopping = false;
-  // where along the row she is, or `q`, her unicorn: [the stone it stands on or null, the hop's height 0..1]
-  const where = (q = girl) => {
+    tune = 0;
+  /* ---- the leaps ---- */
+  // how far along the row each stone is
+  const AT = [0];
+  for (let i = 1; i < W.length; i++) AT.push(AT[i - 1] + Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1]));
+  const LAST = W.length - 1,
+    // the banks, one leap from the first stone and from the last (none: the row's ends lie on land)
+    BANK = o.bank || 0,
+    spot = i => {
+      if (i >= 0 && i <= LAST) return W[i];
+      const [a, b] = i < 0 ? [W[1], W[0]] : [W[LAST - 1], W[LAST]],
+        l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      return b.map((v, c) => v + ((v - a[c]) / l) * BANK);
+    };
+  /** [how far along the row a place is (less than 0: before it), how far beside it] */
+  const on = (x, z) => {
     let best = null;
-    for (let i = 0; i < W.length - 1; i++) {
+    for (let i = 0; i < LAST; i++) {
       const [ax, az] = W[i],
-        [bx, bz] = W[i + 1],
-        dx = bx - ax,
-        dz = bz - az,
-        l2 = dx * dx + dz * dz,
-        t = Math.max(0, Math.min(1, ((q.x - ax) * dx + (q.z - az) * dz) / l2)),
-        d = Math.hypot(q.x - ax - dx * t, q.z - az - dz * t);
-      if (!best || d < best.d) best = { i, t, d, l: Math.sqrt(l2) };
+        dx = W[i + 1][0] - ax,
+        dz = W[i + 1][1] - az,
+        l = AT[i + 1] - AT[i];
+      let t = ((x - ax) * dx + (z - az) * dz) / (l * l);
+      if (i > 0) t = Math.max(0, t);
+      if (i < LAST - 1) t = Math.min(1, t);
+      const d = Math.hypot(x - ax - dx * t, z - az - dz * t);
+      if (!best || d < best[1]) best = [AT[i] + t * l, d];
     }
-    if (!best || best.d > R) return null;
-    const { i, t, l } = best;
-    // the hop is one low arc from the middle of a stone to the middle of the next, soft at both ends. (It was only as long
-    // as the gap between them: up and down again in a tenth of a second, fourteen times. Oscar: "too jumpy and buggy")
-    return [t <= st[i].r / l ? i : t >= 1 - st[i + 1].r / l ? i + 1 : null, Math.sin(t * Math.PI) ** 2];
+    return best;
   };
-  // her unicorn hops from stone to stone as she does, beside her or with her on its back: it went through the air between
-  // them as if there were a floor. Standing still it stands on a stone, not over the drop (paper.js: uniHop)
-  S.hops(q => {
-    const w = Math.abs((q.y || 0) - y) < 0.45 ? where(q) : null;
-    if (!w) return null;
-    // the stone to come to rest on: the nearest that is not hers, and near enough to her to stay there
-    let rest = null;
-    // (its middle: at its edge it hung in the end of its hop)
-    // (or past the last stone and still over the water, `wet`: back onto that stone, not standing on the stream)
-    const off = w[1] <= 0.01 && !!o.wet?.(q.x - ox, q.z - oz) && !W.some(([x, z], i) => Math.hypot(x - q.x, z - q.z) < st[i].r);
-    if (w[1] > 0.01 || off) {
-      const mine = W.findIndex(([x, z], i) => Math.hypot(x - girl.x, z - girl.z) < st[i].r + 0.15),
-        far = i => Math.hypot(W[i][0] - q.x, W[i][1] - q.z);
-      for (let i = 0; i < W.length; i++)
-        if (
-          i !== mine &&
-          (!off || far(i) < 1) &&
-          Math.hypot(W[i][0] - girl.x, W[i][1] - girl.z) < 1.55 &&
-          (rest === null || far(i) < far(rest))
-        )
-          rest = i;
+  const leaps = new Map(); // who is in the air, or lands: { a, b, from, to, t, long, rest, up, side, seen }
+  let clock = 0,
+    foot = 0;
+  const drop = f => {
+    leaps.delete(f);
+    f.lift = 0;
+    f.lean = 0;
+    f.stride = undefined;
+    f.pose.scale.y = 1;
+  };
+  const leap = (f, from, to, q) => {
+    const a = [f.x, f.z],
+      b = spot(to),
+      d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    f.dirX = (b[0] - a[0]) / d;
+    f.dirZ = (b[1] - a[1]) / d;
+    f.hop = f.hopV = 0;
+    foot = 1 - foot;
+    leaps.set(f, {
+      a,
+      b,
+      from,
+      to,
+      t: 0,
+      long: (q.long || 0.36) * Math.sqrt(Math.max(0.5, d)),
+      rest: q.rest ?? 0.08,
+      up: Math.max(q.up || 0.24, o.hop || 0),
+      side: q.side || 0,
+      tip: q.tip || 0,
+      // (the drawing of her widest step, the other leg first every time)
+      stride: foot ? 3 : 9,
+      seen: clock
+    });
+  };
+  const fly = (f, dt) => {
+    const q = leaps.get(f),
+      was = q.t;
+    q.t += dt;
+    q.seen = clock;
+    const u = Math.min(1, q.t / q.long),
+      arc = 4 * u * (1 - u);
+    f.x = q.a[0] + (q.b[0] - q.a[0]) * u - f.dirZ * q.side * arc;
+    f.z = q.a[1] + (q.b[1] - q.a[1]) * u + f.dirX * q.side * arc;
+    f.lift = q.up * arc;
+    // (on four legs: its nose up as it goes, down as it lands)
+    if (q.tip) f.lean = -(Math.sign(f.dirX) || 1) * q.tip * Math.cos(u * Math.PI) * Math.min(1, u * 6, (1 - u) * 6);
+    f.walking = u < 1;
+    f.stride = u < 1 ? q.stride : undefined;
+    if (was < q.long && u >= 1) {
+      if (q.to >= 0 && q.to <= LAST) land(q.to, f === girl);
+      else if (f === girl) sfx.hop();
     }
-    return { lift: w[1] * (o.hop ?? 0.15), rest: rest === null ? null : W[rest] };
+    // (she gives a little where she lands)
+    const k = u < 1 ? 0 : Math.min(1, (q.t - q.long) / Math.max(0.01, q.rest));
+    f.pose.scale.y = 1 - 0.1 * Math.sin(k * Math.PI);
+    if (k >= 1) drop(f);
+  };
+  function land(i, hers) {
+    const s = st[i];
+    s.dip = o.still ? 0 : 1;
+    if (hers) {
+      if (o.notes) {
+        sung++;
+        sfx.note(o.notes[i % o.notes.length]);
+        // (in order from the start: the tune; any other way round it starts again)
+        tune = i === tune ? tune + 1 : i === 0 ? 1 : tune;
+        if (tune === st.length) {
+          tune = 0;
+          o.done?.();
+        }
+      } else sfx.hop();
+    }
+    if (hers || !o.still)
+      S.confetti(W[i][0], y + UP[i] + 0.06, W[i][1], o.drops || ['#bfe3ea', '#f6efe2'], hers ? 5 : 3, undefined, 1.2);
+  }
+  // the stone somebody is on, or comes down on
+  const stoneOf = f => {
+    const q = leaps.get(f);
+    if (q) return q.to;
+    if (Math.abs((f.y || 0) - y) > 0.6) return null;
+    const i = W.findIndex(([x, z]) => Math.hypot(x - f.x, z - f.z) < 0.45);
+    return i < 0 ? null : i;
+  };
+  /** one frame of somebody's way to `goal` ([x, z] in the world, or null: nowhere). true: the row has them (in the air, or
+   *  waiting on a stone); 'here': on the stone nearest to the goal; null: they are not on the row, or walk on from its end on
+   *  their own feet. q: { long, rest (seconds in the air and on a stone), up (how high), tip (how far a four-legged one tips), after (whom they follow: never on
+   *  that one's stone) } */
+  const cross = (f, goal, dt, q = {}) => {
+    if (leaps.has(f)) {
+      fly(f, dt);
+      return true;
+    }
+    if (Math.abs((f.y || 0) - y) > 0.6) return null;
+    const [s, d] = on(f.x, f.z);
+    if (d > (s < 0 || s > AT[LAST] ? 0.9 : R) || s < -Math.max(0.3, BANK) || s > AT[LAST] + Math.max(0.3, BANK))
+      return null;
+    const to = goal ? on(goal[0], goal[1])[0] - s : 0,
+      dir = Math.sign(to),
+      // (the row's ends are land: there they walk)
+      land0 = s < (BANK ? -0.45 : 0.3),
+      land1 = s > AT[LAST] - (BANK ? -0.45 : 0.3);
+    let near = 0;
+    for (let i = 1; i <= LAST; i++) if (Math.abs(AT[i] - s) < Math.abs(AT[near] - s)) near = i;
+    if (land0 || land1) {
+      const first = land0 ? (BANK ? 0 : 1) : BANK ? LAST : LAST - 1;
+      // (only for somebody who goes over it, not past it)
+      if (dir !== (land0 ? 1 : -1) || Math.abs(to) < 0.5 || (land0 ? s + to < -0.45 : s + to > AT[LAST] + 0.45))
+        return null;
+      if (q.after && stoneOf(q.after) === first) return null;
+      leap(f, land0 ? -1 : LAST + 1, first, q);
+      fly(f, dt);
+      return true;
+    }
+    const off = Math.hypot(W[near][0] - f.x, W[near][1] - f.z) > 0.25;
+    // (whom they follow comes back to this very stone: they change places)
+    if (q.after && !off && stoneOf(q.after) === near) {
+      const back = leaps.get(q.after)?.from ?? (near > 0 ? near - 1 : near + 1);
+      leap(f, near, Math.max(BANK ? -1 : 0, Math.min(LAST + (BANK ? 1 : 0), back)), { ...q, side: 0.3 });
+      fly(f, dt);
+      return true;
+    }
+    let next = near;
+    if (Math.abs(to) > 0.5) {
+      next = off && (AT[near] - s) * dir > 0.3 ? near : near + dir;
+      // (off the end only for somebody who goes on from there)
+      if ((next < 0 || next > LAST) && !BANK) return null;
+    } else if (!off) return goal ? 'here' : true;
+    if (q.after && next !== near && stoneOf(q.after) === next) return true;
+    leap(f, near, next, q);
+    fly(f, dt);
+    return true;
+  };
+  // a place over the row, or where the leaps on and off it begin and end: a corner of a walk there is nothing to stop at
+  const over = (x, z) => {
+    const [s, d] = on(x, z),
+      e = Math.max(0.3, BANK);
+    return s > -e && s < AT[LAST] + e && d < (s < 0 || s > AT[LAST] ? 0.9 : R);
+  };
+  S.hops({
+    cross,
+    over: (f, x, z) => Math.abs((f.y || 0) - y) < 0.6 && over(x, z),
+    lift: f => (leaps.has(f) ? f.lift : null)
   });
   return {
     stones: st,
     path,
-    /** how high somebody else who crosses here hops now (0 beside the stones) */
-    lift: q => (Math.abs((q.y || 0) - y) < 0.45 ? where(q)?.[1] ?? 0 : 0) * (o.hop ?? 0.15),
+    cross,
     /** a push along the row keeps her to its middle, bend by bend (S.guide), so a stick held ahead goes from stone to stone
      *  and does not stop at the way's edge; a push across it is her own (into the cave's niche) */
     guide(ix, iz) {
@@ -151,37 +279,22 @@ export function hopWay(S, stones, y, o = {}) {
         m = Math.hypot(ix, iz);
       return [(px / n) * m, (pz / n) * m];
     },
-    state: () => ({ sung, tune, stone: st.findIndex(s => s.on), at: st.map(s => [s.x, s.z]), wet: [girl, S.uni].map(q => !!o.wet?.(q.x - ox, q.z - oz)) }),
+    state: () => ({
+      sung,
+      tune,
+      stone: stoneOf(girl),
+      up: [...leaps.keys()].map(f => f.kid || f.name),
+      at: st.map(s => [s.x, s.z]),
+      wet: [girl, S.uni].map(q => !!o.wet?.(q.x - ox, q.z - oz))
+    }),
     step({ dt }) {
-      const w = !S.playing() && Math.abs((girl.y || 0) - y) < 0.4 ? where() : null;
-      if (w) {
-        // (where she is says how high she is)
-        girl.lift = w[1] * (o.hop ?? 0.15);
-        hopping = true;
-      } else if (hopping) {
-        hopping = false;
-        if (!S.playing()) girl.lift = 0;
-      }
-      st.forEach((s, i) => {
-        const on = !!w && w[0] === i;
-        if (on && !s.on) {
-          s.dip = o.still ? 0 : 1;
-          if (o.notes) {
-            sung++;
-            sfx.note(o.notes[i % o.notes.length]);
-            // (in order from the start: the tune; any other way round it starts again)
-            tune = i === tune ? tune + 1 : i === 0 ? 1 : tune;
-            if (tune === st.length) {
-              tune = 0;
-              o.done?.();
-            }
-          } else sfx.hop();
-          S.confetti(W[i][0], y + UP[i] + 0.06, W[i][1], o.drops || ['#bfe3ea', '#f6efe2'], 5, undefined, 1.2);
-        }
-        s.on = on;
+      clock++;
+      // (taken out of the air by something else, a film or a landing elsewhere)
+      for (const [f, q] of leaps) if (clock - q.seen > 3) drop(f);
+      for (const s of st) {
         if (s.dip > 0) s.dip = Math.max(0, s.dip - dt * 3);
         s.g.position.y = -0.05 * Math.sin(s.dip * Math.PI);
-      });
+      }
     }
   };
 }
@@ -238,10 +351,11 @@ export const waterPaper = (o = {}) => {
   });
 };
 
-/** water pouring off an arch over a passage: sheets of running water hanging in the plane x = px from z0 to z1, y from y0
+/** o.others: () => [figures that go through it on their own]
+ *  water pouring off an arch over a passage: sheets of running water hanging in the plane x = px from z0 to z1, y from y0
  *  (the water) to y1 (the arch's underside). It is drawn aside while she passes and
  *  until the camera, behind her, is through it too */
-export function curtain(S, px, z0, z1, y0, y1) {
+export function curtain(S, px, z0, z1, y0, y1, o = {}) {
   const { girl, sfx } = S,
     root = S.root,
     [ox, oz] = S.at([0, 0]),
@@ -309,6 +423,8 @@ export function curtain(S, px, z0, z1, y0, y1) {
     g.add(r);
     return { r, k: i / 3 };
   });
+  // (who else went by it last on which side)
+  const sides = new Map();
   let t = 0,
     side = null,
     through = 0,
@@ -329,7 +445,13 @@ export function curtain(S, px, z0, z1, y0, y1) {
         inIt = gz > z0 - 0.3 && gz < z1 + 0.3,
         // (she is about to go through, or she is through and the camera is still on its way)
         between = (gx - px) * (camX - px) < 0 && Math.abs(camX - px) < 7 && Math.abs(gx - px) < 8,
-        want = (inIt && Math.abs(gx - px) < 1.5) || between || Math.hypot(camX - px, cz - oz - mid) < 1.6 ? 1 : 0;
+        others = (o.others?.() || []).filter(
+          f => f.z - oz > z0 - 0.3 && f.z - oz < z1 + 0.3 && Math.abs(f.x - ox - px) < 1.6
+        ),
+        want =
+          others.length || (inIt && Math.abs(gx - px) < 1.5) || between || Math.hypot(camX - px, cz - oz - mid) < 1.6
+            ? 1
+            : 0;
       open += (want - open) * Math.min(1, dt * (want ? 6 : 1.6));
       // to both sides, like a curtain: the sheets crowd together against the rock
       for (const s of sheets) {
@@ -358,6 +480,15 @@ export function curtain(S, px, z0, z1, y0, y1) {
         shake = 1.5;
       }
       side = now;
+      for (const f of others) {
+        const s = f.x - ox < px ? -1 : 1;
+        if (sides.has(f) && sides.get(f) !== s) {
+          sfx.splash();
+          S.confetti(f.x, (f.y || 0) + 0.6, f.z, ['#bfe3ea', '#d6eef2', '#ffffff'], 10, undefined, 1.4);
+        }
+        sides.set(f, s);
+      }
+      for (const f of sides.keys()) if (!others.includes(f)) sides.delete(f);
       if (shake > 0) {
         shake -= dt;
         if (shake < 0.7) girl.lean = Math.sin(shake * 40) * 0.08 * (shake / 0.7);

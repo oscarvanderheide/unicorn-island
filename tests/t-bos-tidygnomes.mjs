@@ -1,5 +1,5 @@
 // The tidy gnomes at the forest's landing glade (tidygnomes.js): she runs through their heap three times; they rake it
-// back, put up a fence, one lies on top and flies up; then they jump in themselves, and it starts again.
+// back, the next time one lies on top and flies up; then they jump in themselves, and it starts again.
 export default async function (t) {
   const T = "__p.toy('opruimkabouters')",
     st = () => t.ev(T),
@@ -29,7 +29,7 @@ export default async function (t) {
     if (n === 1) await t.sleep(500), await t.shot('tmp-shots/tidy-1-rake.png');
     const since = Date.now();
     if (n < 3) {
-      ok(await until(`${T}.mode === 'proud' && ${T}.fence >= 3`, 20), 'neat again, with a fence');
+      ok(await until(`${T}.mode === 'proud'`, 20), 'neat again');
       console.log('raked in', ((Date.now() - since) / 1000).toFixed(1), 's');
       if (n === 2) ok((await st()).does[2] === 'top', 'and the smallest on top');
       await t.shot(`tmp-shots/tidy-${n}-guard.png`);

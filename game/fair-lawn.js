@@ -4,7 +4,7 @@
 //                teacups, waves to the wheel, balls to the ball bath, sleepers to the station
 //   the lawn     short round every ride and along the paths; a tapir with a push mower is never done
 //   the pond     deeper in the middle, small waves that drift, stones along its bank, koi
-//   the grass    to their knees over most of it, and it bends for whoever walks through (tallgrass.js); short round every ride and along the paths
+//   the grass    to their knees over most of it, and it keeps the footprints of whoever walks through (tallgrass.js); short round every ride and along the paths
 //   the edges    flowers, one kind to a stretch; small stones along the paths, three white fences
 import { THREE, card, slab, blob, paper, whiteEdge, rng, circlePts, inPoly, edgeDist, grassMap, grassBump } from './kit.js';
 import { clipTo } from './polyclip.js';
@@ -36,7 +36,7 @@ export const steps = (pts, step, from = 0, to = 0) => {
   return out;
 };
 
-/* ---------------- the prints: flat chips of paper, no edge to be seen ---------------- */
+/* ---------------- the prints: flat chips of paper, no edge to be seen; only the border's stones stand up ---------------- */
 export function prints(S, fair, { WAYS, ENDS, TOP }) {
   const g = new THREE.Group(),
     chip = (pts, x, z, turn, col, k = 1) => {
@@ -70,14 +70,22 @@ export function prints(S, fair, { WAYS, ENDS, TOP }) {
     }),
     inside = (x, z, not) =>
       WAYS.some(([l, w], i) => i !== not && steps(l, 0.3).some(([a, b]) => Math.hypot(a - x, b - z) < w / 2 + 0.05)) || ENDS.some(([a, b, r], i) => i !== not - 1 && Math.hypot(a - x, b - z) < r + 0.05);
-  // a border of half rounds along both sides, open where another way begins
+  /** a border stone: a half round of thick card, no two quite as high, and it throws a shadow on the path */
+  let nth = 0;
+  const stone = (x, z, turn, col) => {
+    const c = Math.cos(turn),
+      s = Math.sin(turn),
+      high = 0.075 + ((nth++ * 7) % 5) * 0.009;
+    g.add(slab(half(0.15).map(([a, b]) => [x + a * c - b * s, z + a * s + b * c]), TOP + high, high, paper(col), whiteEdge));
+  };
+  // a border of stones along both sides, open where another way begins
   WAYS.forEach(([l, w], i) => {
     steps(l, 0.34, 0.1).forEach(([x, z, tx, tz], j) => {
       for (const s of [-1, 1]) {
         const a = x - tz * s * (w / 2 - 0.02),
           b = z + tx * s * (w / 2 - 0.02);
         if (inside(a, b, i)) continue;
-        chip(half(0.15), a, b, Math.atan2(tz, tx) + (s > 0 ? Math.PI : 0), j % 2 ? '#e9a48f' : '#fff3df');
+        stone(a, b, Math.atan2(tz, tx) + (s > 0 ? Math.PI : 0), j % 2 ? '#e9a48f' : '#fff3df');
       }
     });
   });
@@ -87,7 +95,7 @@ export function prints(S, fair, { WAYS, ENDS, TOP }) {
       const a = (j / n) * TAU,
         p = [x + Math.cos(a) * (r - 0.02), z + Math.sin(a) * (r * 0.94 - 0.02)];
       if (WAYS.some(([l, w]) => steps(l, 0.3).some(([u, v]) => Math.hypot(u - p[0], v - p[1]) < w / 2 + 0.05))) continue;
-      chip(half(0.15), ...p, a + Math.PI / 2, j % 2 ? '#e9a48f' : '#fff3df');
+      stone(...p, a + Math.PI / 2, j % 2 ? '#e9a48f' : '#fff3df');
     }
   });
   const R = rng(77);
@@ -137,7 +145,7 @@ export function prints(S, fair, { WAYS, ENDS, TOP }) {
   steps(station, 0.26, 0.5).forEach(([x, z, tx, tz]) => chip([[-0.06, -0.55], [0.06, -0.55], [0.06, 0.55], [-0.06, 0.55]], x, z, Math.atan2(tz, tx), '#d9a86c'));
   steps(bath, 0.33, 1.1).forEach(([x, z, tx, tz], j) => {
     const d = (R() - 0.5) * 1;
-    dot(x - tz * d, z + tx * d, 0.1 + R() * 0.05, ['#ffc93f', '#f2607a', '#5aa7e0', '#7cc36a', '#fb9a4b', '#a98ae0'][j % 6]);
+    dot(x - tz * d, z + tx * d, 0.1 + R() * 0.05, ['#f8dd98', '#f3b1be', '#a8cfe8', '#b4d9ac', '#f8c8a4', '#cbbcec'][j % 6]);
   });
   return g;
 }
@@ -399,6 +407,7 @@ export function lawn(S, fair, SAND) {
       [...SPOTS.swings, 4.1],
       [...SPOTS.carousel, 5.6],
       [...SPOTS.maypole, 3.1],
+      [-27.1, 23.4, 1.1],
       [-46, 13.4, 3.2],
       [-44.6, 10.4, 2.4]
     ],

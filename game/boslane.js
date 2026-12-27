@@ -8,6 +8,7 @@
 // While it sleeps the lane lies in the dark. Every pine that stands up is lit from within, and little lights rise out of the
 // grass into its crown and stay there: behind them a lit lane, before them the dark. With the last one a shiver
 // runs down all the pines, every light flies over the girls' heads into the old beech, and the day comes back.
+import { soloPlaying } from './music.js';
 import { THREE } from './kit.js';
 import { come, run, home, mine } from './sister.js';
 
@@ -304,8 +305,10 @@ export function sleepLane(S, o) {
     q.t = 0;
     S.gear.forestLane = [...new Set([...(S.gear.forestLane || []), q.i])];
     S.save();
-    sfx.tune(TUNE[q.i], 'harp', 0.42, 0.9);
-    sfx.tune(TUNE[q.i], 'musicbox', 0.5, 0.35);
+    if (!soloPlaying('harp')) {
+      sfx.tune(TUNE[q.i], 'harp', 0.42, 0.9);
+      sfx.tune(TUNE[q.i], 'musicbox', 0.5, 0.35);
+    }
     o.opened(q.i);
     // (the last one: a shiver down the whole lane, and its lights go)
     if (done()) {

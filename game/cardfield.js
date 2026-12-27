@@ -115,13 +115,13 @@ function posyOf(kind) {
 export const FIELDS = [];
 /** every card field there is, also those with nothing to pick: { cards, origin, piece() } (unipet.js: her unicorn sniffs) */
 export const GROWN = [];
-/** o.sway: the kinds whose cards bend aside as someone walks through them and spring back (the forest's ferns:
+/** Every kind that can be picked bends aside as someone walks through it and springs back, by itself. o.sway: other kinds that do too (the forest's ferns:
  *  walkfx.js's walk-through things, Oscar 2026-12-19 "stuifzwammen in het bos en in varens, ja") */
 /** o.part: the kinds taller than she is (the meadow's corn), whose cards between her and the camera bow down out of the
  *  way, leaning off from the camera, and stand up again behind her: she walks in a little hollow of bent stalks and is
  *  never hidden ({ kinds, r: how far round her }) */
 export function cardField(S, kinds, bunch = null, o = {}) {
-  const SWAY = new Set(o.sway || []),
+  const SWAY = new Set([...Object.keys(kinds).filter(k => kinds[k].pick), ...(o.sway || [])]),
     PART = new Set(o.part?.kinds || []),
     partR = o.part?.r || 1.8;
   let swaying = 0,

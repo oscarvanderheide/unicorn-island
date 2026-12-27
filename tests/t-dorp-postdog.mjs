@@ -1,4 +1,4 @@
-// The postman and the dog that howls at the accordion man's door: he waits a little way off, or leaves that door out; they never
+// The postman and the dog that sits at the accordion man's door: he waits a little way off, or leaves that door out; they never
 // stand in each other. The song is begun at three points of his round (AT=x,z: when he comes by there, going to that door).
 export default async function (t) {
   const port = process.env.SERVE || 8765, ok = (v, m) => console.log((v ? 'ok   ' : 'FAIL ') + m);

@@ -102,7 +102,7 @@ export function garden(S, fair) {
     wheel = bigWheel(S, fair, n => {
       // (now and then one of them has had enough of the splashing)
       if (n % 3 === 1) birds[n % 2].later(0.1, 'flap');
-    }, POND);
+    });
   // nobody walks on the water: column by column as wide as it is there, with the planks to the wheel left open
   {
     const [p0, p1, end] = wheel.planks,
@@ -121,7 +121,8 @@ export function garden(S, fair) {
       const z0 = e[0] + 0.1,
         z1 = x > p0 - STEP / 2 && x < p1 + STEP / 2 ? end : e[1] - 0.1,
         w = S.wall(x, (z0 + z1) / 2, STEP / 2, (z1 - z0) / 2);
-      w.of = FLAMINGOS;
+      // (and over the water into the wheel's seats: fair-wheel-guests.js)
+      w.of = [...FLAMINGOS, 'gast-olifant', 'gast-nijlpaard', 'gast-giraf'];
     }
   }
 
@@ -224,7 +225,7 @@ export function garden(S, fair) {
     toys: {
       tuinbrug: { state: () => ({ bridge: +(down ?? 0).toFixed(2) }) },
       kopjes: cups.toy,
-      kermisrad: { state: wheel.state, ride: wheel.ride, trick: wheel.trick, shove: wheel.shove },
+      kermisrad: { state: wheel.state, ride: wheel.ride, leave: wheel.leave, trick: wheel.trick, shove: wheel.shove },
       kermismeiboom: { state: dance.state },
       kermisflamingos: { state: () => birds.map(b => b.state()) },
       kermisalpacas: { state: () => wool.map(a => a.state()) }

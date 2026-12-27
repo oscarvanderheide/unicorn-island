@@ -9,14 +9,17 @@
 //   sand.throw(from, to, v)  v of it through the air as loose crumbs, each landing where it lands
 //   sand.crumbs(x, h, z, n, up)  a few loose crumbs that spring up and roll away (they add nothing)
 //   sand.at(x, z)            how much higher (or lower) than the flat sand it is there
-//   sand.level(x, z, r, k)   the wind smooths it: k (0 to 1) of what is there within r
+//   sand.level(x, z, r, k)   the wind smooths it: k (0 to 1) of what is there within r, back to how it lay at the start
+//   sand.carve(box, fn)      what was dug before she came: fn(x, z) is how high it lies there. The wind leaves that be
+//   sand.ease(box, fn, k)    k of the way to fn(x, z), there (water washing a gap wider)
+// `over`: a slope beside the flat sand that belongs to it, { has(x, z), y(x, z), tone(x, z, colour) }: dug the same, on its own height
 //   sand.tread(x, z, dt)     somebody walks over it: a heap is trodden down
 import { THREE, sandMap, sandBump, makePaper } from './kit.js';
 
 const CELL = 0.05, // the grid
   T = 8, // a tile of sheet is so many cells wide
   TV = T + 1,
-  TILES = 220, // the most tiles that lie open at once
+  TILES = 300, // the most tiles that lie open at once
   LOOSE = 0.62, // how steep a heap lies (dry sand: about 32 degrees)
   FIRM = 1.9, // and the wall of a hole, in sand that was never moved
   FLOOR = -0.42, // no deeper than this (the card is 0.55 thick)
@@ -26,18 +29,20 @@ const DRY = new THREE.Color('#ecd3a0'),
   WET = new THREE.Color('#8a5f36'),
   DARK = new THREE.Color('#5f3f25');
 
-export function sandField(S, { y, box, inside, open, ground = [], floor }) {
+export function sandField(S, { y, box, inside, open, ground = [], floor, over = null }) {
   const [X0, Z0] = box,
     NX = Math.ceil((box[2] - X0) / CELL / T) * T + 1,
     NZ = Math.ceil((box[3] - Z0) / CELL / T) * T + 1,
     TX = (NX - 1) / T,
     TZ = (NZ - 1) / T,
     H = new Float32Array(NX * NZ),
+    HOME = new Float32Array(NX * NZ), // how it lies when nobody has dug
     W = new Float32Array(NX * NZ), // how damp what lies there is
     pin = new Int8Array(NX * NZ), // 0 not asked yet, 1 sand that moves, 2 it stays flat (under the boards, at the edge)
     grain = new Float32Array(NX * NZ),
     slot = new Int16Array(TX * TZ).fill(-1),
     never = new Int8Array(TX * TZ);
+  const under = (x, z) => (over && over.has(x, z) ? over.y(x, z) : 0);
   let seed = 4711;
   const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   for (let i = 0; i < grain.length; i++) grain[i] = R();
@@ -276,7 +281,8 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
   const draw = t => {
     const s = slot[t],
       tx = t % TX,
-      tz = (t - tx) / TX;
+      tz = (t - tx) / TX,
+      sloping = over && [0, T].some(i => [0, T].some(k => over.has(px(tx * T + i), pz(tz * T + k))));
     let n = s * TV * TV;
     for (let k = tz * T; k <= tz * T + T; k++)
       for (let i = tx * T; i <= tx * T + T; i++, n++) {
@@ -286,10 +292,13 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
           r = H[i < NX - 1 ? a + 1 : a],
           b = H[k ? a - NX : a],
           f = H[k < NZ - 1 ? a + NX : a],
-          nx = (l - r) / (2 * CELL),
-          nz = (b - f) / (2 * CELL),
+          x = px(i),
+          z = pz(k),
+          low = sloping ? under(x, z) : 0,
+          nx = (l - r + (sloping ? under(x - CELL, z) - under(x + CELL, z) : 0)) / (2 * CELL),
+          nz = (b - f + (sloping ? under(x, z - CELL) - under(x, z + CELL) : 0)) / (2 * CELL),
           m = 1 / Math.hypot(nx, 1, nz);
-        P.setXYZ(n, px(i), y + h, pz(k));
+        P.setXYZ(n, x, y + low + h, z);
         N.setXYZ(n, nx * m, m, nz * m);
         U.setXY(n, px(i), -pz(k));
         // in the hole: damp under the crust, wet lower down, and dark at the bottom, where little light comes. A little
@@ -297,7 +306,9 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
         const deep = -h + (grain[a] - 0.5) * 0.02,
           // (hollow: lower than what lies round it. The foot of a wall is darker than its top)
           round = (l + r + b + f) / 4 - h;
-        c.copy(DRY).lerp(DAMP, Math.max(smooth(0.012, 0.07, deep), W[a] * smooth(0.0, 0.03, h)));
+        c.copy(DRY);
+        if (sloping && over.has(x, z)) over.tone(x, z, c);
+        c.lerp(DAMP, Math.max(smooth(0.012, 0.07, deep), W[a] * smooth(0.0, 0.03, h)));
         c.lerp(WET, smooth(0.06, 0.2, deep)).lerp(DARK, smooth(0.2, 0.42, deep) * 0.75);
         if (h > 0) {
           // (dry too, a heap must stand out from the flat sand: a warmer tone, its crest light, a soft dark line at its foot)
@@ -429,7 +440,33 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
       }
     wake(ci - r - 2, ck - r - 2, ci + r + 2, ck + r + 2);
   }
+  /** every spot of the box [x0, z0, x1, z1]: fn(its number, x, z) */
+  const each = ([x0, z0, x1, z1], fn) => {
+    const i1 = Math.min(NX - 2, Math.ceil((x1 - X0) / CELL)),
+      k1 = Math.min(NZ - 2, Math.ceil((z1 - Z0) / CELL));
+    for (let k = Math.max(1, Math.floor((z0 - Z0) / CELL)); k <= k1; k++)
+      for (let i = Math.max(1, Math.floor((x0 - X0) / CELL)); i <= i1; i++) fn(k * NX + i, px(i), pz(k), i, k);
+  };
   return {
+    carve(at4, fn) {
+      each(at4, (a, x, z, i, k) => {
+        const h = Math.max(FLOOR, fn(x, z));
+        if (Math.abs(h) < 0.002 || !free(a) || !touch(i, k)) return;
+        H[a] = h;
+      });
+      wake(...[at4[0] - X0, at4[1] - Z0, at4[2] - X0, at4[3] - Z0].map(v => Math.round(v / CELL)));
+      // (it has lain there a while: what would slide has slid)
+      for (let n = 0; n < 90 && live; n++) slide();
+      live = null;
+      each(at4, a => (HOME[a] = H[a]));
+    },
+    ease(at4, fn, k) {
+      each(at4, (a, x, z, i, kk) => {
+        const h = Math.max(FLOOR, fn(x, z));
+        if (Math.abs(H[a] - h) < 0.002 || !free(a) || !touch(i, kk)) return;
+        H[a] += (h - H[a]) * k;
+      });
+    },
     // (what lies loose on the sand and cannot hang over a hole: the set fills it in)
     lying: [],
     at,
@@ -519,9 +556,12 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
       for (let kk = k0; kk <= k1; kk++)
         for (let i = i0; i <= i1; i++) {
           const a = kk * NX + i;
-          if (!H[a] || Math.hypot(px(i) - x, pz(kk) - z) > r) continue;
-          H[a] *= 1 - k;
-          if (Math.abs(H[a]) < 0.002) H[a] = W[a] = 0;
+          if (H[a] === HOME[a] || Math.hypot(px(i) - x, pz(kk) - z) > r) continue;
+          H[a] += (HOME[a] - H[a]) * k;
+          if (Math.abs(H[a] - HOME[a]) < 0.002) {
+            H[a] = HOME[a];
+            W[a] = 0;
+          }
           touch(i, kk);
         }
     },

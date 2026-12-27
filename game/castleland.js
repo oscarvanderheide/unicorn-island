@@ -192,7 +192,7 @@ function skirt(root, RIM) {
   root.add(m);
 }
 
-/** builds the land. o: { bridges: [{ pts, h, fn, off }] floors that go over water, asked first }. Gives { box, stair, wall,
+/** builds the land. o: { bridges: [{ pts, h, fn, off }] floors that go over water, asked first }. Gives { box, stair, wall, feet (the mountains'),
  *  bridges } to build with */
 export function castleLand(S, o = {}) {
   const root = S.root,
@@ -386,7 +386,7 @@ export function castleLand(S, o = {}) {
   face(3.3, 14, -10.6, KK.C, KK.M, 4);
   face(-23.5, -9.95, -4.2, KK.C, 0, 5);
   face(15.95, 25.5, -4.2, KK.C, 0.3, 6);
-  return { ...A, box, stair, face, mountain, bridges, P, TURF, TURF2 };
+  return { ...A, box, stair, face, mountain, bridges, feet, P, TURF, TURF2 };
 }
 
 /* ---------------- the mist ---------------- */

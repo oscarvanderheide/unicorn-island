@@ -271,7 +271,7 @@ export const TOP_THOUGHT = {
 };
 
 /** o: { set, lamb (its toy), bleat, shed (shed.js), abed (bedtime.js), first (is it the egg's story), ready (is the lamb home),
- *  way (gorge.js hopWay), fall (the waterfall's x), eastPicture (eastcam.js now), mid (x => the gorge's middle line), nest ([x, y, z]) }, all in the set's measure */
+ *  way (gorge.js hopWay), fall (the waterfall's x), eastPicture, lookWest (eastcam.js now, west), mid (x => the gorge's middle line), nest ([x, y, z]) }, all in the set's measure */
 export function shedNight(S, o) {
   const { girl, sfx } = S,
     lam = o.lamb.f,
@@ -335,6 +335,15 @@ export function shedNight(S, o) {
   let lamS = 0,
     waits = false;
   const FOOT = [W([56.8, -3.7]), W([58.2, -3.8])];
+  // over the stones they leap (gorge.js cross), and where one waits it is on a stone, not between two. PADS: how far along the
+  // way the stones are
+  const N = o.way.stones.length,
+    PADS = FAR.slice(2, 2 + N),
+    stand = s =>
+      s > PADS[0] - 0.6 && s < PADS[N - 1] + 0.6
+        ? PADS.reduce((b, p) => (Math.abs(p - s) < Math.abs(b - s) ? p : b))
+        : s,
+    LAMB_LEAP = { up: 0.38, tip: 0.28, long: 0.3, rest: 0.06 };
   const lead = dt => {
     const her = along(girl),
       near = Math.hypot(girl.x - lam.x, girl.z - lam.z),
@@ -346,15 +355,20 @@ export function shedNight(S, o) {
     // (back along the way first, then beside the first wall's foot, where she sees them from above)
     if (up) lamS = Math.max(0, lamS - 2.4 * dt);
     waits = up && lamS === 0;
-    const [x, z] = waits ? FOOT[0] : at(lamS);
+    const [x, z] = waits ? FOOT[0] : at(stand(lamS));
+    if (o.way.cross(lam, [x, z], dt, LAMB_LEAP) === true) {
+      if (Math.abs(lam.dirX) > 0.1 && lam.lift > 0) lam.face = Math.sign(lam.dirX);
+      if (lam.lift > 0) waited = 0;
+      return;
+    }
     if (Math.hypot(x - lam.x, z - lam.z) > 0.12) {
       go(S, lam, x, z, 2.7, dt);
-      if (!o.way.lift(lam) && !(lam.hop > 0)) lam.hopV = 1.3;
+      if (!(lam.hop > 0)) lam.hopV = 1.3;
       waited = 0;
       called = false;
     } else {
       lam.walking = false;
-      if (Math.abs(girl.x - lam.x) > 0.2) lam.face = Math.sign(girl.x - lam.x);
+      if (waited > 0.6 && Math.abs(girl.x - lam.x) > 0.2) lam.face = Math.sign(girl.x - lam.x);
       waited += dt;
       // (once, if she dawdles)
       if (!called && waited > 7 && near < 9) {
@@ -363,37 +377,43 @@ export function shedNight(S, o) {
         o.bleat();
       }
     }
-    lam.lift = o.way.lift(lam);
+    lam.lift = 0;
   };
   // her sister goes on ahead, the lamb between the two (behind her she stood before the camera all through the gorge, and
   // between them she hid the lamb)
-  let zusS = 0;
+  let zusS = 0,
+    stood = 0; // (how long she has been standing)
   const owner = {
     stepSister(dt) {
       const z = S.zus();
       if (film || !out || !mine(S, owner)) return;
       const want = Math.min(END, lamS + 1.35);
       if (Math.abs(want - zusS) > 0.02) zusS += Math.sign(want - zusS) * Math.min(Math.abs(want - zusS), 3.1 * dt);
-      const [x, y] = waits ? FOOT[1] : at(zusS),
+      const [x, y] = waits ? FOOT[1] : at(stand(zusS)),
         dx = x - z.x,
         dz = y - z.z,
         d = Math.hypot(dx, dz),
         far = d > 0.12;
+      if (o.way.cross(z, [x, y], dt, { long: 0.32, rest: 0.05 }) === true) {
+        stood = 0;
+        if (Math.abs(z.dirX) > 0.1) z.face = Math.sign(z.dirX);
+        return;
+      }
       z.walking = far;
+      stood = far ? 0 : stood + dt;
       if (far) {
         const st = Math.min(d, 3.2 * dt);
         z.x += (dx / d) * st;
         z.z += (dz / d) * st;
-        if (Math.abs(dx) > Math.abs(dz) * 0.6) {
-          z.view = 'side';
-          z.face = Math.sign(dx);
-        } else z.view = dz > 0 ? 'front' : 'back';
-      } else {
-        // (waiting, she looks round at her)
+        // (which way she is drawn follows from this: she went off with her face to the camera)
+        z.dirX = dx / d;
+        z.dirZ = dz / d;
+        z.face = Math.sign(dx) || z.face;
+      } else if (stood > 0.6) {
+        // (waiting, she looks round at her; not on every stone she passes)
         z.view = 'side';
         z.face = Math.sign(girl.x - z.x) || z.face;
       }
-      z.lift = o.way.lift(z);
     }
   };
   /** the two of them by her side: after a game opened again, or when she has been away from the island */
@@ -507,7 +527,7 @@ export function shedNight(S, o) {
   };
   // who is on the way somewhere: each its spot, its speed, and what then
   const walks = new Map();
-  const send = (f, [x, z], v, then, plain) => walks.set(f, { x, z, v, then, plain });
+  const send = (f, [x, z], v, then, plain, leap) => walks.set(f, { x, z, v, then, plain, leap });
   const run = dt => {
     const was = t;
     t += dt;
@@ -516,6 +536,10 @@ export function shedNight(S, o) {
     film.look = film.look.map((v, i) => v + (a[i] - v) * k);
     for (const [f, w] of walks) {
       let there;
+      if (o.way.cross(f, [w.x, w.z], dt, w.leap) === true) {
+        if (Math.abs(f.dirX) > 0.1) f.face = Math.sign(f.dirX);
+        continue;
+      }
       const dx = w.x - f.x,
         dz = w.z - f.z;
       if (w.plain) {
@@ -536,13 +560,11 @@ export function shedNight(S, o) {
         } else f.view = dz > 0 ? 'front' : 'back';
       } else if (f === lam && !there) {
         if (Math.abs(dx) > 0.05) f.face = Math.sign(dx);
-        if (!o.way.lift(f) && !(f.hop > 0)) f.hopV = 1.3;
+        if (!(f.hop > 0)) f.hopV = 1.3;
       }
-      f.lift = o.way.lift(f);
       if (there) {
         walks.delete(f);
         f.walking = false;
-        f.lift = 0;
         w.then?.();
       }
     }
@@ -592,8 +614,15 @@ export function shedNight(S, o) {
       },
       pic = (at, q) => {
         const [x, z] = W(at),
-          p = { x, z, yaw: 0.04, rise: 0.12, fov: 36, dof: 0.3, range: 3, ...q };
-        return () => p;
+          { wide = 0, ...p } = { x, z, yaw: 0.04, rise: 0.12, fov: 36, dof: 0.3, range: 3, ...q };
+        return () => {
+          if (!wide || !S.upright()) return p;
+          // (a phone held upright: a wider lens, and then further off, until `wide` steps are in the picture)
+          const tan = f => Math.tan((f * Math.PI) / 360),
+            side = (wide / 2) * tan(S.fovFor(90)),
+            fov = Math.min(60, (Math.atan(side / p.dist) * 360) / Math.PI);
+          return { ...p, fov: Math.max(p.fov, fov), dist: Math.max(p.dist, side / tan(60)) };
+        };
       },
       // from, to: the seconds it is on its way there; till the next one sets off it stands still
       STOPS = [
@@ -617,13 +646,13 @@ export function shedNight(S, o) {
           })
         },
         // down to her, out over the open grass (`out`: how much further off half way)
-        { from: 15.0, to: 20.0, out: 5, pic: pic([57.5, -1.0], { dist: 5.4, ly: 0.75 }) },
+        { from: 15.0, to: 20.0, out: 5, pic: pic([57.5, -1.0], { dist: 5.4, ly: 0.75, wide: 2.6 }) },
         // the two of them, cold
-        { from: 27.6, to: 31.0, pic: pic([57.75, -1.0], { dist: 3.85, ly: 0.36 }) },
+        { from: 27.6, to: 31.0, pic: pic([57.75, -1.0], { dist: 3.85, ly: 0.36, wide: 2.6 }) },
         // back, until the waterfall is in the picture: there it comes
-        { from: 36.6, to: 39.6, pic: pic([55.7, -1.0], { dist: 6.6, ly: 0.95 }) },
+        { from: 36.6, to: 39.6, pic: pic([55.7, -1.0], { dist: 6.6, ly: 0.95, wide: 7.8 }) },
         // the three of them
-        { from: 42.2, to: 45.0, pic: pic([57.0, -1.0], { dist: 5.0, ly: 0.85 }) },
+        { from: 42.2, to: 45.0, pic: pic([57.0, -1.0], { dist: 6.3, ly: 0.7, wide: 4.0 }) },
         { from: 51.4, to: 55.0, pic: here }
       ];
     let cold = false,
@@ -643,7 +672,7 @@ export function shedNight(S, o) {
       [22.6, () => S.eggHop(1.0)],
       // more and more. Her sister comes running out of the waterfall
       [23.4, () => sfx.rumble(0.25)],
-      [23.8, () => z && come(S, owner, W([51.6, o.mid(51.6)]))],
+      [23.8, () => z && come(S, owner, at(PADS[1]))],
       // (round behind her, not through her)
       [23.9, () => z && send(z, W([57.0, -1.9]), 2.9, () => send(z, SIS, 2.4, () => (z.view = 'front')))],
       [27.4, () => sfx.rumble(0.35)],
@@ -681,15 +710,16 @@ export function shedNight(S, o) {
         38.6,
         () => {
           out = true;
-          [lam.x, lam.z] = W([50.4, o.mid(50.4)]);
+          // (stone by stone out of the waterfall: from the last but three, and off the last one onto the grass)
+          [lam.x, lam.z] = at(PADS[3]);
           lam.floatY = undefined;
-          lam.face = 1;
           o.bleat();
-          send(lam, LAMB, 1.9, () => {
+          const there = () => {
             lam.hopV = 2.2;
             lam.face = 1;
             o.bleat();
-          });
+          };
+          send(lam, LAMB, 1.9, there, false, { ...LAMB_LEAP, long: 0.44, rest: 0.16 });
         }
       ],
       [43.0, () => (girl.hopV = 1.6)],
@@ -697,6 +727,8 @@ export function shedNight(S, o) {
       [48.6, () => (girl.hopV = 2)],
       [49.0, () => z && (z.hopV = 2)],
       [50.4, () => o.bleat()],
+      // (from here on the way is west, back through the waterfall: the last picture has it before her)
+      [51.0, () => o.lookWest()],
       [
         55.2,
         () => {

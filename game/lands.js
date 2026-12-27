@@ -1,6 +1,6 @@
 // The world: where each set stands, and which sets exist together. A set file thinks in its own measure (its own middle at
 // 0, 0); the stage puts it at ORIGIN and moves everything it registers there (paper.js buildSet).
-import { blob, rng, edgeDist } from './kit.js';
+import { blob, rng, edgeDist, inPoly } from './kit.js';
 import { cutOut, inlet, soften } from './polyclip.js';
 
 /** how spread out a set is: every place on it is this much further from the set's middle than on the pixel game's map at 0.6
@@ -101,6 +101,9 @@ export const WORLDS = [
  *  Her home's shelf in the north-west above a winding lane; the square below it; the park (playground, pond, the purple
  *  hut's pine shelf) in the west; the kitchen gardens in the south past the brook. The east coast, where the forest's and
  *  the meadow's bridges and the jetty land, is where it always was. */
+/** how much further south the lawn behind the gardens and its shore reach since 2026-12-27: room for high grass to mow. What lies on the
+ *  shore there (skipping stones, drifts, sea thrift) moves along with this number */
+export const DORP_SOUTH = 3.2;
 export function dorpLand() {
   // a curve from a to b pulled towards c (as the map's own curves are drawn), n points, without its end
   const q = (a, c, b, n = 8) =>
@@ -114,6 +117,8 @@ export function dorpLand() {
       const R = rng(seed);
       return pts.map(([x, z]) => [x + (R() - 0.5) * wob, z + (R() - 0.5) * wob]);
     };
+  // (the shore it always had, moved south from the gardens on: stretched between them and the point, the point itself its own shape)
+  const south = ([x, z]) => [x, z + DORP_SOUTH * eased((z - 19) / 5)];
   const GRASS = cut(
     [
       // (2026-12-21, grown to the north-west and the south: the playground and the gardens each moved three steps away
@@ -126,8 +131,8 @@ export function dorpLand() {
       ...q([12.6, -8.6], [16.3, -4.8], [16.1, 0.6], 8),
       ...q([16.1, 0.6], [15.9, 6.2], [12.4, 9.5], 8), // the meadow's bridge at z 4.1, the jetty
       ...q([12.4, 9.5], [10.4, 11.3], [8.1, 11.4], 5),
-      ...q([8.1, 11.4], [6.2, 27.4], [-4.4, 25.0], 14), // the farm (2026-12-21, further south: room for a yard and a field)
-      ...q([-4.4, 25.0], [-16.4, 25.6], [-13.4, 9.5], 14),
+      ...q([8.1, 11.4], [6.2, 27.4], [-4.4, 25.0], 18).map(south), // the farm (2026-12-21, further south: room for a yard and a field)
+      ...q([-4.4, 25.0], [-16.4, 25.6], [-13.4, 9.5], 18).map(south),
       ...q([-13.4, 9.5], [-17.0, 10.4], [-20.35, 10.15], 6), // the pond's south bank
       // (2026-12-21: the purple hut's end went: the hut stands on an islet of its own now, ISLE below, and the shore
       // comes in to just past the pond's pines)
@@ -140,6 +145,42 @@ export function dorpLand() {
   );
   // the beach: the same shore a good step further out (where the coast turns in sharply, what would fold over itself goes)
   const SAND = inset(GRASS, -1.35).filter(([x, z]) => edgeDist(GRASS, x, z) > 1.2);
+  // the cove: where the gardens' shore meets the pond's, the sand lies wide in the corner, in one hollow curve
+  const COVE = [...q([-15.22, 17], [-16.3, 13.2], [-21.4, 11.75], 14), [-21.4, 11.75]];
+  {
+    const corner = ([x, z]) => x > -21.4 && x < -14 && z > 10.9 && z < 17,
+      i = SAND.findIndex(corner);
+    SAND.splice(i, SAND.filter(corner).length, ...COVE);
+  }
+  // (and the lawn comes out after it, so the sand is as narrow there as everywhere: a wide beach with nothing on it had no use)
+  {
+    const corner = ([x, z]) => x > -21.2 && x < -13 && z > 9.3 && z < 17.1,
+      i = GRASS.findIndex(corner);
+    GRASS.splice(i, GRASS.filter(corner).length, ...cut(q([-13.88, 17.0], [-14.9, 12.2], [-21.36, 10.45], 16), 73));
+  }
+  // the south point: the sand runs out a little way, for the skipping stones
+  SAND.forEach((p, i) => {
+    if (p[1] > 24 && p[0] > -8.5 && p[0] < 3.5) SAND[i] = [p[0], p[1] + 1.7 * Math.sin(((p[0] + 8.5) / 12) * Math.PI) ** 2];
+  });
+  // the sandbank before the brook's mouth: a hook of sand off the shore south of it, that catches what the stream brings
+  const BANK = shoreThrough(
+    [[7.3, 17.2], [8.6, 17.0], [9.6, 17.1], [10.5, 16.8], [10.95, 16.1], [11.45, 15.75], [11.95, 16.2], [12.0, 17.1], [11.4, 18.0], [10.2, 18.6], [8.8, 18.8], [7.1, 19.1]],
+    83,
+    5,
+    0.04
+  );
+  {
+    const beside = ([x, z]) => x > 5 && z > 17.1 && z < 18.95,
+      i = SAND.findIndex(beside),
+      out = BANK.filter(([x, z]) => x > 5 && !inPoly(SAND, x, z)),
+      // (from the brook's side round the tip to the far side)
+      start = out.reduce((a, p, k) => (p[0] < 8.8 && p[1] < 17.6 && (a < 0 || p[0] < out[a][0]) ? k : a), -1);
+    SAND.splice(i, SAND.filter(beside).length, ...out.slice(start), ...out.slice(0, start));
+    // (the brook's west bank bends on into the sandbank, no corner between them)
+    const corner = ([x, z]) => x > 8.2 && x < 9.65 && z > 15.4 && z < 17.2,
+      n = SAND.findIndex(corner);
+    SAND.splice(n, SAND.filter(corner).length, [8.72, 15.5], [8.82, 16.0], [9.0, 16.45], [9.28, 16.8], [9.62, 17.0]);
+  }
   // her home's shelf, a storey above the square: its front edge curls back at the right, where the lane goes down
   const HIGH = cut(
     [
@@ -178,7 +219,7 @@ export function dorpLand() {
     86,
     0.03
   );
-  return { SAND, GRASS, HIGH, KNOLL, POND, ISLE };
+  return { SAND, GRASS, HIGH, KNOLL, POND, ISLE, COVE, BANK };
 }
 /** the forest's two bays, in its own measure (after the spread): coves [middle x, z, half width, half depth, seed] reaching
  *  up into the land from the south shore, one each side of where the village's bridge lands, so the landing glade stands

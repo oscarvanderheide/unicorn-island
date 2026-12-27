@@ -57,13 +57,15 @@ export const WAYS = [
       ],
       1.6
     ],
-    // the ball bath
+    // the ball bath: in one bend round to the pit, so that its steps are seen from the side; it runs on under the lowest of its steps
     [
       [
         [-25, 16.9],
-        [-25.2, 19.2],
-        [-26, 21.4],
-        [-27.1, 22.6]
+        [-24.2, 18.9],
+        [-23.9, 20.9],
+        [-24.3, 22.6],
+        [-25.3, 23.5],
+        [-26.5, 23.55]
       ],
       1.5
     ]
@@ -73,8 +75,7 @@ export const WAYS = [
     [-19.4, 11.6, 1.4],
     [-31, 8.2, 1.4],
     [-41.6, 9.7, 1.7],
-    [-44.3, 16.8, 0.8],
-    [-27.1, 22.7, 0.8]
+    [-44.3, 16.8, 0.8]
   ];
 
 export function ways(S, fair) {

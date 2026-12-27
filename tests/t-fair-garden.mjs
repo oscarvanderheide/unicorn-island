@@ -1,7 +1,8 @@
 // The fair's garden after the surprise: the big wheel to ride in, the flamingos, the maypole, the alpacas; nobody on the pond.
-// ONLY=wheel,seat (taps on a seat and on the water),planks (a tap there while they ride),theatre (she goes there while the guests ride),birds,pole,leave (out of the dance with a tap),wool,pond; time: one go on the wheel with nothing touched, SPEED=1   (node cdp.mjs tests/t-fair-garden.mjs)
+// ONLY=wheel,line,cupline (getting in and out as a strip of pictures: tmp-shots/line-wheel.jpg, line-cups.jpg),seat (taps on a seat),planks (a tap there while they ride),theatre (she goes there while the guests ride),birds,pole,leave (out of the dance with a tap),wool,pond; time: one go on the wheel with nothing touched, SPEED=1   (node cdp.mjs tests/t-fair-garden.mjs)
 const W = 750,
   H = 313;
+import { film } from './film.mjs';
 export default async t => {
   const js = async e => JSON.parse(await t.ev(`JSON.stringify(${e})`)),
     only = (process.env.ONLY || 'wheel,birds,pole,leave,wool,pond').split(','),
@@ -60,6 +61,7 @@ export default async t => {
     await stand(-19.4, 13);
     await tap(-19.4, 3.2, 7);
     ok(await until(async () => (await toy('kermisrad')).riding, 10), 'on the planks to the wheel');
+    await until(async () => (await toy('kermisrad')).phase === 'ride', 40);
     for (let k = 1; k < 7; k++) {
       await t.sleep(900);
       await shot('ride-' + k);
@@ -75,6 +77,59 @@ export default async t => {
     ok((await toy('kermisrad')).slaps > 0, 'the gondolas slap the water');
     ok(await until(async () => !(await toy('kermisrad')).riding, 60), 'and out again by herself');
     await shot('out');
+    console.log('      she is at', (await me()).map(v => v.toFixed(1)).join(', '));
+  }
+  for (const [part, name, x, z, y, wz, secs] of [
+    ['line', 'kermisrad', -19.4, 13, 3.2, 7, 60],
+    ['cupline', 'kopjes', -41.6, 10.2, 0.6, 7, 75]
+  ]) {
+    if (!only.includes(part)) continue;
+    await t.ev(`document.getElementById('devbar').style.display = 'none'`);
+    await stand(x, z);
+    await until(async () => (await js(`__p.screenOf(${O[0] + x}, ${y}, ${O[1] + wz})`))[1] > 20, 10);
+    // (her sister comes after her)
+    await t.sleep(9000);
+    const does = async () => (o => o.phase ?? o.does ?? null)(await toy(name)),
+      t0 = Date.now(),
+      strip = await film(t, {
+        every: 0.9,
+        n: 40,
+        cols: 5,
+        crop: [0, 0, 750, 313],
+        scale: 0.5,
+        info: `(o => (o.phase ?? o.does) + ' ' + (o.w ?? o.speed) + ' ' + (o.guests ? o.guests.map(g => g[1]).join(' ') : ''))(__p.toy('${name}'))`
+      });
+    await tap(x, y, wz);
+    let was = null,
+      began = false,
+      left = false;
+    while (Date.now() - t0 < secs * 1000) {
+      const now = await does();
+      if (now !== was)
+        console.log(
+          `      ${((Date.now() - t0) / 1000).toFixed(1)} s  ${now}`,
+          JSON.stringify(await toy(name)).slice(0, 260)
+        );
+      was = now;
+      if (now) began = true;
+      if (!now && began) break;
+      // (a few seconds of riding, then out again)
+      if (!left && (now === 'ride' || now === 'go')) {
+        if (part === 'line') {
+          await t.sleep(1500);
+          await t.ev(`__p.toyDo('kermisrad', 'trick', 4)`);
+          await t.sleep(900);
+          await shot('basket');
+        }
+        await t.sleep(3500);
+        await shot(part + '-ride');
+        await t.ev(`__p.toyDo('${name}', 'leave')`);
+        left = true;
+      }
+      await t.sleep(120);
+    }
+    ok(began && !was, 'in, round, and out again');
+    await strip.save(`tmp-shots/line-${part === 'line' ? 'wheel' : 'cups'}.jpg`);
     console.log('      she is at', (await me()).map(v => v.toFixed(1)).join(', '));
   }
   if (only.includes('seat')) {
@@ -98,6 +153,11 @@ export default async t => {
       await until(async () => (await wheel()).guests.filter(g => g[1] === 'ride').length === 3, 40),
       'three guests ride along'
     );
+    ok(await until(async () => (await wheel()).phase === 'ride', 10), 'everybody sits, and off it goes');
+    await t.ev(`__p.toyDo('kermisrad', 'trick', 4)`);
+    await t.sleep(700);
+    ok((await wheel()).balloons === 2, 'two balloons slip out of the basket');
+    await shot('basket');
     console.log('     ', JSON.stringify(await wheel()));
     await shot('guests');
     for (let k = 0, done = false; k < 20 && !done; k++) {
@@ -114,10 +174,6 @@ export default async t => {
       done = true;
       ok(after.includes(NAMES[i]), `a tap on a seat, ${NAMES[i]}, and it does its own thing: ${after}`);
     }
-    const before = (await wheel()).burst;
-    await tap(-23.4, 0, 6.6);
-    ok(await until(async () => (await wheel()).burst > before, 4), 'a tap on the water: a balloon bursts there');
-    await shot('water');
   }
   if (only.includes('planks')) {
     const wheel = () => toy('kermisrad');
@@ -128,7 +184,7 @@ export default async t => {
     await until(async () => (await js(`__p.screenOf(${O[0] - 19.4}, 3.2, ${O[1] + 7})`))[1] > 20, 10);
     await t.sleep(800);
     await tap(-19.4, 3.2, 7);
-    ok(await until(async () => (await wheel()).at > 3, 40), 'up in the wheel');
+    ok(await until(async () => (await wheel()).phase === 'ride', 50), 'they ride');
     // (on a phone lying down the planks are in the picture only while she is low)
     let at = null;
     const seen = await until(

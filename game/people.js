@@ -199,7 +199,7 @@ function bun(g, x, y, k = 1) {
   );
 }
 /** a small silver-blue fish, nose to the right, about 70 long */
-function fish(g, x, y, k = 1, rot = 0, [dark, body, belly] = ['#6F9BC0', '#9CC3DB', '#E3EFF3']) {
+export function fish(g, x, y, k = 1, rot = 0, [dark, body, belly] = ['#6F9BC0', '#9CC3DB', '#E3EFF3']) {
   put(g, x, y, k, rot, () => {
     piece(
       g,

@@ -687,7 +687,7 @@ export function shed(S, x, y, z, col = '#c8a070') {
     [0, h + rise],
     [-w / 2, h]
   ];
-  // (wide double doors: through one narrow door the sprinkler was half hidden, Oscar, 2026-12-21)
+  // (wide double doors: through one narrow door what stands in there was half hidden)
   const DX = 0,
     DW = 0.94,
     DH = 0.96;
@@ -703,7 +703,7 @@ export function shed(S, x, y, z, col = '#c8a070') {
     g.add(l);
   }
   // inside, seen when the door stands open: the dark of the shed, a rake, a spade and a flowerpot. (A real little room, with
-  // sides and a floor: its back stood right behind the doorway, and cut the sprinkler in half. Oscar, 2026-12-22)
+  // sides and a floor: its back stood right behind the doorway, and cut what stands in there in half)
   const ROOM = 0.6,
     RW = DW + 0.3,
     RH = h - 0.03;

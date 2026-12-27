@@ -749,7 +749,7 @@ function* cutSea() {
       m.castShadow = false;
       m.userData.live = true;
       root.add(m);
-      rows.push({ m, z, base: a, k });
+      rows.push({ m, z, base: a, k, w, own });
       yield;
     }
   }
@@ -760,6 +760,17 @@ function* cutSea() {
   }
   swap();
   yield* buildSeaLife(land, x0, x1, z0, z1);
+}
+/** the wave nearest to (x, z): { z: where its card stands, y: how high its crest is there now }. For whatever swims just behind it, so that the
+ *  water hides its belly (tickletoes.js). The same sums as in cutSea and its rocking */
+let crestRow = null;
+function seaCrest(x, z) {
+  const fits = r => Math.abs(r.z - z) <= 0.375 && x >= r.base && x <= r.base + r.w;
+  if (!crestRow || !seaRows.includes(crestRow) || !fits(crestRow)) crestRow = seaRows.find(fits) || null;
+  if (!crestRow) return null;
+  const { own, k } = crestRow,
+    u = x - Math.sin(tick * 0.05 + k * 1.7) * 0.12;
+  return { z: crestRow.z, y: -0.58 + Math.sin(u * 2.1 + own) * 0.085 + Math.sin(u * 0.7 + own * 1.7) * 0.05 };
 }
 /** the rows of the sea stand like the waves of a toy theatre: right from the front, bare card from the side. So there is a
  *  second sea whose rows run north to south, for when the camera looks east or west; seaFacing lets one sink as the other rises */
@@ -829,6 +840,8 @@ function seaFacing(yaw) {
 const seaLife = { boats: [], fish: [], gulls: [], whale: null, figs: null };
 // the water by the beach's rowing boat, from behind it to the camera before it: a sailing boat there hides the sisters
 const inBoatPicture = (x, z) => Math.abs(x - 87.5) < 16 && z > 26 && z < 60;
+// the broad rock off the village's cove (cove.js) and the water before it, where the fish come to her toes: no boat's round goes through it
+const onCoveRock = b => Math.abs(Math.hypot(b.cx + 21.8, b.cz - 17.4) - b.r) < 4.4;
 function* buildSeaLife(land, x0, x1, z0, z1) {
   // (close enough to the islands to be seen from them: between `far` and far + 9 steps from the nearest shore)
   const R = rng(915),
@@ -931,7 +944,7 @@ function* buildSeaLife(land, x0, x1, z0, z1) {
   // (last, so nothing else changes place)
   const whaleAt = spot(7);
   for (const b of boats)
-    for (let i = 0; i < 60 && inBoatPicture(b.cx, b.cz); i++) {
+    for (let i = 0; i < 60 && (inBoatPicture(b.cx, b.cz) || onCoveRock(b)); i++) {
       const c = spot(4);
       if (c) [b.cx, b.cz] = c;
       yield;
@@ -1209,9 +1222,9 @@ function buildSet(def) {
       obj.userData.tap = fn;
       s.taps.push(obj);
     },
-    // (a row of stones: how high whoever crosses it hops at a spot, gorge.js hopWay)
-    hops: fn => {
-      (s.hops = s.hops || []).push(fn);
+    // (a row of stones that is crossed by leaping, gorge.js hopWay: { cross(f, goal, dt, q), lift(f) })
+    hops: way => {
+      (s.hops = s.hops || []).push(way);
     },
     // a rail she is led along (the candy island's cake stair): fn(ix, iz, keys, goal) turns her push into a way along it,
     // [x, z], or null where it has nothing to say. keys: the push is her own (keys, stick); goal: where a walk is taking her
@@ -1276,6 +1289,8 @@ function buildSet(def) {
     },
     /** a roof: no rain under it (rain.js) */
     under: r => rains.under(r),
+    /** a few paper drops thrown up from open water (rain.js): (x, the water's height, z, how many, how hard, dx, dz) */
+    drops: (...a) => rains.drops(...a),
     /** how hard it rains (0 .. 1) */
     rainNow: () => rains.rain,
     /** it has stopped raining, at once (in the dark of a dip) */
@@ -1376,10 +1391,14 @@ function buildSet(def) {
     free: (x, z, fromH) => free(x, z, fromH, girl, -1),
     // (by what is drawn too, a hand's width round: for a small animal that runs about by itself)
     clear: (x, z, fromH) => free(x, z, fromH, girl, 0.1),
+    banked: (x, z, h, r) => banked(x, z, h, r), // (is a thing so wide in a bank beside it: 1 right, -1 left, 2 both, 0 no)
+    camYaw: () => camYaw,
     heightAt: (x, z) => heightAt(x, z),
+    seaCrest,
     riding: () => ride.on,
     takeOff: first => takeOff(first), // (on her winged unicorn's back: up they go, as the wing button does; the witch's wings film ends so, `first`: with the first flight's film)
     remount: () => mount(), // (is she on her unicorn's back; up again, after a moment that took her off: the bridge's gap, gear.js)
+    viewOf: f => viewFor(f), // (which side of somebody the camera sees as they go the way they go)
     pushing: () => push, // which way she is pushing right now, in the world's measure ([0, 0]: not at all)
     // (forget where a tap sent the toy she steers: the traffic island's car, when a tap on the garage takes it there by the roads)
     unsteer: () => {
@@ -1424,6 +1443,7 @@ function buildSet(def) {
       eggF.hopV = 2.6;
     }, // the egg is hers: it hops along behind her
     eggAt: () => [eggF.x, eggF.z],
+    eggCard: () => eggF,
     eggHop: v => {
       if (!(eggF.hop > 0)) eggF.hopV = v;
     },
@@ -1964,6 +1984,12 @@ function loadWorld(name) {
   const t0 = performance.now();
   for (const s of sets) dropSet(s);
   inHand = null;
+  girl.sock = false;
+  girl.mesh.visible = true;
+  if (girl.poseName === 'bal') {
+    girl.poseName = null;
+    girl.lift = 0;
+  }
   const group = WORLDS.find(w => w.includes(name)) || [name];
   sets = [name, ...group.filter(n => n !== name && SETS[n])].map(n => {
     const n0 = LATER.length,
@@ -2185,7 +2211,9 @@ function makeFigure(name, spec0) {
     fig.armF != null && (!fig.poseName || fig.poseName === 'hold')
       ? 'pluk'
       : fig.poseName && fig.poseName !== 'sit'
-        ? fig.poseName
+        ? fig.bosHand && fig.poseName === 'hold'
+          ? 'bos'
+          : fig.poseName
         : fig.poseName === 'sit' && !i
           ? 'sit'
           : i
@@ -2195,7 +2223,7 @@ function makeFigure(name, spec0) {
     // (a unicorn whose paper wings beat is drawn without her folded wing: `bare`, figures.js)
     const bare = !kid && spread && fig.spec && fig.spec.bare;
     const key = kid
-      ? `${view}|${ps}|${i}|${eyes}|${fig.masked ?? ''}|${fig.mood ?? ''}`
+      ? `${view}|${ps}|${i}|${eyes}|${fig.masked ?? ''}|${fig.mood ?? ''}${fig.sock ? '|sock' : ''}`
       : `${view}|${i}${bare ? '|bare' : ''}`;
     let t = cache.get(key);
     if (!t) {
@@ -2204,7 +2232,12 @@ function makeFigure(name, spec0) {
         w,
         h,
         kid,
-        fig.masked != null ? { ...fig.wear, duik: fig.masked } : fig.suit ? { ...fig.wear, leeuw: fig.suit } : fig.wear,
+        {
+          ...fig.wear,
+          ...(fig.masked != null ? { duik: fig.masked } : fig.suit ? { leeuw: fig.suit } : {}),
+          // (one shoe off: swingjokes.js)
+          ...(fig.sock ? { sock: true } : {})
+        },
         (bare && bare[view]) || views[view] || views.side,
         fig.mood
       ];
@@ -2330,7 +2363,7 @@ function makeFigure(name, spec0) {
 const fig = (name, k) => makeFigure(name, FIGS[k]);
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {
-  return f.kid && /^(sit|roei|ride|lig\d+)$/.test(f.poseName || '')
+  return f.kid && /^(sit|roei|ride|bal|glijv?|wip\w|lig\d+)$/.test(f.poseName || '')
     ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
     : 0;
 }
@@ -2370,9 +2403,21 @@ eggF.onTap = () => {
 tapTarget(eggF.g, () => tapFigure(eggF), baseTaps, baseSpots);
 eggF.act = tick => {
   eggF.setFrame(eggShow);
-  eggF.tilt = eggF.hop > 0 ? Math.sin(tick * 1.4) * 0.16 : 0;
+  eggF.tilt = eggF.hop > 0 || eggF.lift > 0.03 ? Math.sin(tick * 1.4) * 0.16 : 0;
 };
 let eggNest = null; // [x, y, z]: the egg sits in the nest on the meadow's hill (hatch.js) instead of hopping after her
+/** one frame over whichever row of stones has them (gorge.js cross); null: none */
+function overStones(f, goal, dt, q) {
+  for (const s of sets)
+    if (s.hops)
+      for (const way of s.hops) {
+        const r = way.cross(f, goal, dt, q);
+        if (r) return r;
+      }
+  return null;
+}
+/** a corner of a walk that lies over a row of stones */
+const overRow = (f, [x, z]) => sets.some(s => s.hops?.some(way => way.over(f, x, z)));
 function stepEgg(dt) {
   const on = quest.stage === 'ei';
   eggF.g.visible = on && !eggHid;
@@ -2450,6 +2495,13 @@ function stepEgg(dt) {
   const dx = girl.x - eggF.x,
     dz = girl.z - eggF.z,
     d = Math.hypot(dx, dz);
+  if (
+    !playing &&
+    overStones(eggF, d > 1.25 ? [girl.x, girl.z] : null, dt * pace, { up: 0.3, long: 0.34, rest: 0.05, after: girl })
+  ) {
+    if (Math.abs(eggF.dirX) > 0.1 && eggF.lift > 0) eggF.face = Math.sign(eggF.dirX);
+    return;
+  }
   // (never drawn over her: left in front of or behind her it steps out to her back, in a film too; in the treehouse it sat
   //  on her tummy for the whole of the squirrel's scene, Oscar 2026-12-22)
   if (Math.abs(dx) < 0.85 && Math.abs(dz) < 0.9 && Math.abs((girl.y || 0) - (eggF.y || 0)) < 0.8) {
@@ -2603,7 +2655,7 @@ function stepFin(dt) {
   fin.setFrame(ph < 0.45 ? 0 : 1);
   if (ph >= 0.75 && was < 0.75) {
     sfx.splash();
-    confetti(fin.x, SEA_H + 0.05, fin.z + 0.1, ['#8fc3cc', '#f6efe2', '#7fbcc0'], 8, undefined, 1.8);
+    rains.drops(fin.x, SEA_H, fin.z + 0.1, 8, 2.6, 0, 0, 0.8);
   }
 }
 /* the mask and snorkel she wears while she swims and dives: drawn on her head itself (kids.js, goggles), so they go with it
@@ -3002,6 +3054,11 @@ const sfx = {
     noise(0.3, 0.14 * v, 320, 'lowpass');
     noise(0.45, 0.04 * v, 2400);
   },
+  // the push mower (mower.js): one clack of its reel; through long grass a crisp snip over it
+  mower(cuts) {
+    noise(0.07, 0.05, 700, 'bandpass');
+    if (cuts) noise(0.13, 0.035, 3400);
+  },
   door(open) {
     tone(open ? 220 : 180, 0.12, 'triangle', 0.1, open ? 1.3 : 0.7);
     noise(0.08, 0.05, 3000);
@@ -3029,6 +3086,11 @@ const sfx = {
   whoosh() {
     noise(0.5, 0.08, 700);
     tone(300, 0.45, 'sine', 0.04, 2.2);
+  },
+  // (the bouncy ball on the ground, hopball.js)
+  rubber(v = 1) {
+    tone(130 + 50 * v, 0.13, 'sine', 0.1 * v, 1.5);
+    noise(0.05, 0.03 * v, 500);
   },
   boing() {
     tone(260, 0.22, 'sine', 0.09, 2.1);
@@ -3114,6 +3176,10 @@ const sfx = {
   bleep(v = 1) {
     tone(520, 0.07, 'square', 0.022 * v, 1.0);
     setTimeout(() => tone(390, 0.07, 'square', 0.022 * v, 1.0), 90);
+  },
+  // the raccoon's soft purring chatter (brookplay.js)
+  churr() {
+    [0, 1, 2, 3, 4].forEach(i => setTimeout(() => tone(500 + i * 45, 0.07, 'triangle', 0.055, 1.25), i * 65));
   },
   yip(v = 1) {
     tone(700, 0.12, 'triangle', 0.07 * v, 1.5);
@@ -3743,13 +3809,14 @@ const LIFELESS = new Set([
 let inHand = null;
 const hands = {
   // (`eat`: what she holds is food, and a tap on her is a bite of it instead of putting it down)
-  take(who, drop, eat) {
+  // (`seat`: she sits on it, the bouncy ball: a toy or a film that takes her over has her off it first)
+  take(who, drop, eat, seat) {
     if (inHand && inHand.who !== who) {
       const d = inHand.drop;
       inHand = null;
       d();
     }
-    inHand = { who, drop, eat };
+    inHand = { who, drop, eat, seat };
   },
   free(who) {
     if (inHand && inHand.who === who) inHand = null;
@@ -5867,6 +5934,11 @@ let playing = null,
   playAct = false;
 function play(toy) {
   if (ride.on) dismount(true);
+  if (inHand?.seat) {
+    const d = inHand.drop;
+    inHand = null;
+    d();
+  }
   playing = toy;
   target = null;
   playAct = false;
@@ -6448,19 +6520,43 @@ function stroke(f, deep, dt) {
     f.lean = f.over = f.strokeUp = 0;
     f.stroking = false;
   }
-  // her feet kick up a little water
-  f.wake = go ? (f.wake || 0) + dt : 0;
+}
+// (the drops are thrown on as fast as she swims, or she swam into them and they were in her face)
+const AHEAD = 2.8;
+/** the drops of whoever swims along, `f.y` the water's height: in the crawl a few where a hand goes in and a few from her feet,
+ *  else (her unicorn, or she with her head up) a few before the chest. Low and few: they must not draw the eye off her */
+function swimDrops(f, go, dt) {
+  if (!go) {
+    f.wake = 0;
+    return;
+  }
+  const { dirX = 0, dirZ = 0 } = f;
+  f.wake = (f.wake || 0) + dt;
+  if (!f.stroking) {
+    if (f.wake < 0.42) return;
+    f.wake = 0;
+    rains.drops(f.x + dirX * 0.5, f.y, f.z + dirZ * 0.35 + 0.08, 3, 1.4, dirX * AHEAD, dirZ * AHEAD);
+    return;
+  }
+  // (each hand goes in once in a round of her arms)
+  const hand = (f.phase || 0) < WALK / 2 ? 1 : -1;
+  if (hand !== f.handIn) {
+    f.handIn = hand;
+    const side = f.view === 'side',
+      ahead = f.H * (side ? 0.5 : 0.15);
+    rains.drops(
+      f.x + dirX * ahead + (side ? 0 : hand * 0.32),
+      f.y,
+      f.z + dirZ * ahead + 0.08,
+      3,
+      1.5,
+      dirX * AHEAD,
+      dirZ * AHEAD
+    );
+  }
   if (f.wake > 0.32) {
     f.wake = 0;
-    confetti(
-      f.x - f.dirX * f.H * 0.45,
-      f.y + 0.06,
-      f.z - f.dirZ * 0.4 + 0.06,
-      ['#f6efe2', '#eaf7f4'],
-      3,
-      undefined,
-      1.3
-    );
+    rains.drops(f.x - dirX * f.H * 0.45, f.y, f.z - dirZ * 0.4 + 0.06, 3, 1.7);
   }
 }
 /** how far out into a water with a sandy shelf (x, z) lies: 0 at the land's edge, 1 from `d` out */
@@ -6618,7 +6714,7 @@ function inDrawn(x, z, h, me, half = 0) {
     if (s.sunk || x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;
     // (a doorway: the door's own card stands in it)
     if (s.doors.some(d => x > d.zone[0] && x < d.zone[2] && z > d.zone[1] && z < d.zone[3])) return 0;
-    n += footing.hits(s, x, z, h, half || HALF, camYaw, !half && ride.on ? HALF_RIDE : 0, half > 0);
+    n += footing.hits(s, x, z, h, half || HALF, camYaw, !half && ride.on ? HALF_RIDE : (!half && girl.wide) || 0, half > 0);
   }
   // (where a scene asks her to stand she may stand, close by what she does it with: at a counter, a well)
   if (n && !half && invite && Math.hypot(x - invite[0], z - invite[1]) < 0.6)
@@ -6637,6 +6733,24 @@ function inviteTo(q) {
 }
 /** can `me` step to (x, z) from a floor at fromH. `half`: how wide it is (0: as wide as `me`; -1: never mind what is drawn).
  *  `was`: how much of it is in something already: a step that makes that no worse is always free, so nobody is ever stuck */
+/** something `r` to either side of (x, z), standing on ground at h and facing us: is it in a bank or a raised lawn there? 0 no, 1 on its
+ *  right, -1 on its left, 2 on both sides (a narrow way: that is allowed). A stair or a slope goes up little by little and is no bank */
+function banked(x, z, h, r) {
+  const side = q => {
+    let was = h;
+    for (let d = 0.08; d < r + 0.04; d += 0.08) {
+      const e = Math.min(d, r) * q,
+        n = heightAt(x + Math.cos(camYaw) * e, z - Math.sin(camYaw) * e);
+      if (n === null) return false;
+      if (n - was > 0.34) return true;
+      was = n;
+    }
+    return false;
+  };
+  const a = side(1),
+    b = side(-1);
+  return a && b ? 2 : a ? 1 : b ? -1 : 0;
+}
 function free(x, z, fromH, me = girl, half = 0, was = 0) {
   const h = heightAt(x, z, me);
   if (h === null || Math.abs(h - fromH) > 0.34) return false;
@@ -6651,6 +6765,11 @@ function free(x, z, fromH, me = girl, half = 0, was = 0) {
     //  slide she cut its corner)
     const m = around ? 0.15 : 0;
     for (const [cx, cz, hx, hz] of s.walls) if (Math.abs(x - cx) < hx + m && Math.abs(z - cz) < hz + m) return false;
+  }
+  // (on the bouncy ball she is as wide as the ball; out of a bank she was in already she may always go)
+  if (me === girl && girl.wide && !half) {
+    const q = banked(x, z, h, girl.wide);
+    if ((q === 1 || q === -1) && !banked(girl.x, girl.z, girl.y || 0, girl.wide)) return false;
   }
   return half < 0 || inDrawn(x, z, h, me, half) <= was;
 }
@@ -9084,7 +9203,31 @@ function frame(now) {
   stepTune(dt);
   // (a toy that walks her itself, out along the diving board, says so: else she glides)
   girl.walking = !!(playing && playing.walks);
-  if (il > 0) {
+  // (a row of stones has her: from stone to stone in leaps, and in the air her push says nothing)
+  // (the corners of her walk that lie over the stones are not hers to turn at: she looks past them)
+  let past = 0;
+  if (!ownPush && target?.way) while (past < target.way.length - 1 && overRow(girl, target.way[past])) past++;
+  const goal = past && (past < target.way.length - 1 ? target.way[past] : [target.x, target.z]);
+  const over =
+    !playing && !flight.on && !girl.swimming
+      ? overStones(
+          girl,
+          goal ||
+            (il ? [girl.x + (ix / il) * (ownPush ? 0.85 : toGo), girl.z + (iz / il) * (ownPush ? 0.85 : toGo)] : null),
+          dt * pace
+        )
+      : null;
+  if (over === true && past) target.way.splice(0, past);
+  if (over === 'here' && target && !ownPush) {
+    // (as near as the stones come to this corner of her walk: on to the next, or she is there)
+    if (target.way && target.way.length > 1) target.way.shift();
+    else [target.x, target.z] = [girl.x, girl.z];
+  }
+  if (over && il > 0) {
+    const [sx] = toScreen(girl.dirX, girl.dirZ);
+    if (Math.abs(sx) > 0.2) girl.face = Math.sign(sx);
+  }
+  if (il > 0 && !over) {
     // (at double pace, or on slow frames in a test at three times the speed, one step can be longer than what is left to the
     // spot she walks to: no further than that, or she goes to and fro over it)
     const st = !ownPush && toGo ? Math.min(speed * dt, toGo) : speed * dt,
@@ -9128,8 +9271,8 @@ function frame(now) {
     for (const q of sets)
       if (q.hops)
         for (const h of q.hops) {
-          const r = h(ride.on ? girl : uni);
-          if (r) return r;
+          const lift = h.lift(ride.on ? girl : uni);
+          if (lift !== null) return { lift };
         }
     return null;
   })();
@@ -9168,15 +9311,20 @@ function frame(now) {
       // Give her room to double back along the planks or past the spade.
       const aside = Math.sign(-dz || -1) * Math.min(dt * 2.6, 0.5 - Math.abs(dz));
       uni.walking = move(uni, 0, aside);
-    } else if (uniHop?.rest && d <= 1.6 && !girl.walking) {
-      // (she has stopped, and it is between two stones: on to the middle of the nearest)
-      const ex = uniHop.rest[0] - uni.x,
-        ez = uniHop.rest[1] - uni.z,
-        e = Math.hypot(ex, ez) || 1,
-        s = Math.min(e, 2.3 * dt);
-      if (move(uni, (ex / e) * s, (ez / e) * s)) uni.walking = true;
-      if (Math.abs(ex) > 0.3) uni.face = Math.sign(ex);
-    } else if (d > (uniHop ? 1.6 : 1.35)) {
+    } else if (
+      overStones(uni, d > 1.35 ? [girl.x, girl.z] : null, dt * pace, {
+        up: 0.28,
+        tip: 0.16,
+        long: 0.34,
+        rest: 0.05,
+        after: girl
+      })
+    ) {
+      // (it comes after her from stone to stone, one behind)
+      if (uni.lift > 0) {
+        if (Math.abs(uni.dirX) > 0.3) uni.face = Math.sign(uni.dirX);
+      }
+    } else if (d > 1.35) {
       // (going to and fro on one spot, in the corner of a stream beside its bridge: one step her way, one step back along her
       // trail, for ever. After a second of that it looks for a way round: the castle's valley, 2026-12-22)
       if (Math.hypot(uni.x - uniSpot[0], uni.z - uniSpot[1]) > 0.4 || d < 2) uniSpot = [uni.x, uni.z, 0];
@@ -9290,6 +9438,7 @@ function frame(now) {
     if (d < 0.6 || (lt && Math.hypot(girl.x - lt[0], girl.z - lt[1]) > 3)) uniTrail.length = 0;
   }
   // (over a row of stones it hops, and she with it when she rides)
+  if (ride.on) uni.stride = girl.stride;
   if (uniHop) {
     uni.lift = uniHop.lift;
     // (and she stays as high on its back where the floor under the two of them differs: from a low stone to a high one)
@@ -9388,6 +9537,9 @@ function frame(now) {
       } // in she jumps with a big splash; out again with a little hop
       f.swimming = wet;
       if (f === girl) stroke(f, wet && !!fl.shelf && deep > 0.8, dt);
+      // (out at sea her tail's fin throws them up: stepFin)
+      const hers = f === girl && (playing || ride.on || fl?.sea);
+      swimDrops(f, wet && deep > 0.8 && !fl.wade && f.walking && !flight.on && !hers, dt);
     }
     // (in the air the ground below only leads her gently up and down: over the castle island's terraces she jumped three
     // steps in one frame)
@@ -9436,7 +9588,7 @@ function frame(now) {
     if (stepped || (cyc && f.walking && wsteps)) {
       if (cyc) {
         // walking: the next of twelve drawings, a little bounce on each step, a gentle sway
-        const ph = f.phase || 0,
+        const ph = f.stride ?? (f.phase || 0), // (`stride`: held in one drawing, legs apart, in a leap: gorge.js)
           sw = Math.sin((ph / WALK) * Math.PI * 2);
         if (f.walking) {
           f.view = viewFor(f);
@@ -10753,6 +10905,7 @@ window.__p = {
     camera,
     sfx,
     heightAt: (x, z) => heightAt(x, z),
+    banked: (x, z, h, r) => banked(x, z, h, r),
     /** (for tests) is (x, z) clear of solids and walls, and ground no more than a step from height h */
     free: (x, z, h) => free(x, z, h),
     /** (for tests) the way she would take to (x, z) from where she stands, and the point of the set's ways it goes by */

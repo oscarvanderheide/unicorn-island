@@ -2,7 +2,7 @@
 
 ## What is in play
 
-- The seven existing island recordings stay. Village and beach alternatives are listening tests only. Both flight auditions, Soar and Glide, were rejected. Keep the existing music unchanged.
+- The village plays Cozy Game Folk. The other six island recordings stay. Beach alternatives are listening tests only. Both flight auditions, Soar and Glide, were rejected. Keep the other music unchanged.
 - 108 recordings are in the game: animals, shared actions and materials. Load new island effects on entry and suppress calls after travel. `game/sfx/CREDITS.md` has the complete
   inventory with every prompt. In the [sound list](sound-list.md) a row with ✓ has its recording; the other rows still have to be made.
 - Use the shared warm click, pop and squeeze recordings for simple feedback. Match the material when it is visible or held. Wood, glass, brass, paper, stone, cloth, sand and leaves each have a distinct sound. Keep the pitches of musical toys and limit repeated mechanical sounds.
@@ -41,7 +41,7 @@ Rules that already hold in this game:
 - **No single bright chimes as a signal.** They make you think you must pay attention to something. A reward is a soft, low, wooden or harp
   figure, and it comes seldom.
 - **Moving harmony.** A warm ambient synthesiser follows the chords in each island score. It fades with the music and leaves the quiet moments clear.
-- **Musicians in the game play tunes that everybody knows**, not improvised chords.
+- **Musicians in the game play a real tune with a melody you remember**, not improvised chords: one everybody knows, or a short piece of their own (the accordion, the harp).
 - **No music as the sound of a thing.** Planks, bales, balls and whatever else she pushes or walks over sound like their material, never like notes.
 - **Waves are heard only down by the water**, not up on the grass.
 - **The game must work with the sound off.** No sound carries something that cannot also be seen.
@@ -49,12 +49,12 @@ Rules that already hold in this game:
 
 ## What there is now
 
-- **Seven music tracks** in `game/music/` (free recordings, chosen by ear), one an island, played by `game/music.js`. They set the mood quite
+- **Seven music tracks** in `game/music/` (free recordings, chosen by ear; the village's was made for the game), one an island, played by `game/music.js`. They set the mood quite
   well, so listen to them first. Each stays until its new one is liked better in a side-by-side comparison.
 - **108 recordings**, played by `game/recordings.js`, and in the village also by `game/village-audio.js` (greetings in passing).
 - **Some 80 effects made by code** (`const sfx` in `game/paper.js`): short electronic tones and hisses, used where there is no recording yet and as a fallback.
   `peep`, `hop`, `chime` and `boing` still stand for a hundred different things, and that is what sounds fake now.
-- **The musicians and musical toys** are made by code too, note by note (`SONGS`, `PLAY` in `game/paper.js`).
+- **The square’s accordion and the forest harp** each play one recording while the island track is silent. Other musicians and musical toys play note by note (`SONGS`, `PLAY` in `game/paper.js`).
 - **Water** is one made-up hiss that grows by the water (`startWash`). There are no birds, wind, crickets or any other background sound but
   a hiss for a gust of wind.
 - **A listening page with animals** done by people, toys and paper (`game/animal-sounds.html`), not used in the game.
@@ -190,7 +190,7 @@ takes. What holds for all:
 - **Short.** Most effects are under a second. An animal: one call, not a concert.
 - **Own voices.** Two of the same animal differ (the lamb and the ewe, the five pigeons, the five foals, the donkey and its foal), and an animal keeps its voice
   on every island.
-- **Passing calls.** Choose only animals that naturally call out. The village uses dog, cat, pigeon, hen, sheep and duck.
+- **Passing calls.** Choose only animals that naturally call out. The village uses dog, cat, pigeon, hen and duck.
   Trigger on walking into range, once per group. Use a four-unit entry radius and five-unit exit radius, 12 seconds between
   greetings across the area and 45 to 90 seconds per species. Soften with distance. Refreshing a frame never triggers a call by itself.
 - **Interaction sounds.** Keep movements such as shell taps, rabbit thumps, wings and splashes for the visible action.
@@ -211,13 +211,13 @@ Preserve clarity and keep the tap responsive. These are effect settings, not a f
 
 ## Notes
 
-Several puzzles depend on pitch and shape, and the accordion man plays faster and faster. So musicians and toys are **not** recorded as whole tunes.
+Several puzzles depend on pitch and shape. Keep those tunes playable note by note. The village accordion uses a whole recording and changes playback rate when hurried.
 Codex makes single notes, and the game plays the tunes with them, as it does now.
 
 - For each instrument in the list: **C and G in every octave it uses**, plus E for the harp and the music box. The game shifts them at most a few steps.
 - One note, played softly, let ring until it is gone (bowed and blown instruments: 3 seconds held). No vibrato at the start, no room.
 - **Exactly in tune**: measure each one and correct it. A note that is off by more than 5 cents is wrong.
-- The tunes stay: Happy Birthday (accordion), Twinkle Twinkle (harp, music box), Frère Jacques (flute), Old MacDonald (guitar), Ode to Joy
+- The tunes stay: A Tip of the Cap (accordion), Behind the Beech (harp), Twinkle Twinkle (music box), Frère Jacques (flute), Old MacDonald (guitar), Ode to Joy
   and the fanfare (trumpet), and the new Candy Island's parade (trumpet, accordion).
 - The forest's toadstools and harp and the royal orchestra are puzzles: do not change their pitches or their order.
 
@@ -251,7 +251,7 @@ Listen after every round. Do not make the next one before that.
    - The four most heard: `step-grass`, `hop`, `tap`, `reward`.
    - The sea: `air/waves`.
    - Natural animal calls with Warm processing, beginning with cow, duck and sheep.
-   - The accordion's notes, with Happy Birthday played from them.
+   - The recorded solo on the square, with the island track silent.
    - Flying: leave both music auditions out. Evaluate wing and wind effects independently.
 2. **Everywhere:** what has no ✓ in `core`, `people`, `air`, `weather` and `notes`, and the music marked "first". After this the game already sounds different on every
    island. Keep the existing fallback wherever a replacement is still under review.
