@@ -266,7 +266,17 @@ export default {
     // wider and nearer the sea's own colour, with a white rim as the waves have (it ended in a block with a bare side)
     const [MX, MZ] = SURF.at,
       MOUTH = [
-        ribbon([[MX - SURF.u[0] * 0.8, MZ - SURF.u[1] * 0.8], [MX, MZ], [MX + 0.38, MZ + 0.6], [MX + 0.95, MZ + 0.95]], BROOK_W + 0.2, 478, 0.05),
+        ribbon(
+          [[MX - SURF.u[0] * 0.8, MZ - SURF.u[1] * 0.8], [MX, MZ], [MX + 0.38, MZ + 0.6], [MX + 1.1, MZ + 1.0]],
+          // (its end round, not cut straight)
+          (x, z) => {
+            const r = (BROOK_W + 0.2) / 2,
+              e = Math.min(r, Math.hypot(x - MX - 1.1, z - MZ - 1.0));
+            return Math.max(0.06, 2 * Math.sqrt(r * r - (r - e) ** 2));
+          },
+          478,
+          0.03
+        ),
         blob(MX + 0.85, MZ + 0.8, 1.2, 0.8, 479, 40, 0.04),
         blob(MX + 1.35, MZ + 0.75, 1.75, 1.02, 480, 48, 0.04)
       ];
@@ -447,7 +457,8 @@ export default {
     // on between low banks of sand to the surf
     const WATER = paper('#a6d3dc');
     root.add(slab(ribbon(BROOK, brookWide(0.14), 476, 0.06), BROOK_Y, 0.12, WATER, whiteEdge));
-    root.add(slab(ribbon(BROOK_RUN, BROOK_W + 0.14, 477, 0.06), BROOK_SAND_Y, 0.05, WATER, whiteEdge));
+    // (its own colour at its side too: its end lies on the mouth's first sheet, and a pale side drew a line across the water)
+    root.add(slab(ribbon(BROOK_RUN, BROOK_W + 0.14, 477, 0.06), BROOK_SAND_Y, 0.05, WATER, WATER));
     ['#a6d3dc', '#8cc3c9', '#70adb0'].forEach((col, i) => {
       const y = BROOK_SAND_Y - 0.002 - i * 0.045;
       root.add(slab(MOUTH[i], y, 0.02, paper(col), whiteEdge));
@@ -2061,7 +2072,8 @@ export default {
         !S.solids.some(q => Math.hypot(q.x - x, q.z - z) < 0.45)
       );
     };
-    // the plots: [middle, half sizes, kind, colours]; each on a paler cut of grass
+    // the plots: [middle, half sizes, kind, colours]; each on a paler cut of grass, but the tulips: those stand in
+    // the high grass itself (wildgrass.js) and bend with it, no bed under them
     const PINK = ['#f4a6c4', '#e98f8f'];
     const PLOTS = [
         // a sweep of pink flowers curling from the left of her door round the lawn's west side into the foreground
@@ -2086,12 +2098,14 @@ export default {
         // just past them (Oscar, 2026-12-21 and 22: partly on the path, then the bench partly in the flowers)
         [9.72, -0.45, 0.28, 0.5, 'sun', ['#f2c65c', '#e6b748'], true]
       ],
+      tulips = [],
       planted = coveTufts.map(([x, z]) => [x, H_SAND, z, { tuft: true }]);
     PLOTS.forEach(([cx, cz, rx, rz, kind, cs, byHouse], k) => {
       const base = yAt(cx, cz),
         up = 0.012 + layer++ * 0.003,
         mat = base === H_HIGH ? grassP : highP;
-      root.add(slab(blob(cx, cz, rx + 0.4, rz + 0.35, 700 + k, 26, 0.09), base + up, up, mat, mat));
+      const inGrass = kind === 'tulip';
+      if (!inGrass) root.add(slab(blob(cx, cz, rx + 0.4, rz + 0.35, 700 + k, 26, 0.09), base + up, up, mat, mat));
       inOval(
         R,
         cx,
@@ -2102,13 +2116,15 @@ export default {
         0.27,
         byHouse ? (x, z) => grassOk(x, z, true) : grassOk
       ).forEach(([x, z, rr], i) =>
-        planted.push([x, base + up, z, { kind, col: cs[i % cs.length], big: 1.25 - rr * 0.35 }])
+        inGrass
+          ? tulips.push([x, z, cs[i % cs.length], 1.5 - rr * 0.25])
+          : planted.push([x, base + up, z, { kind, col: cs[i % cs.length], big: 1.25 - rr * 0.35 }])
       );
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * 6.283 + R(),
           x = cx + Math.cos(a) * (rx + 0.15),
           z = cz + Math.sin(a) * (rz + 0.12);
-        if (grassOk(x, z)) planted.push([x, base + up, z, { tuft: true }]);
+        if (!inGrass && grassOk(x, z)) planted.push([x, base + up, z, { tuft: true }]);
       }
     });
     // tufts in tight clumps: at the pen's corner posts, and on either side of each landing
@@ -2146,7 +2162,7 @@ export default {
         const rise = RISES.find(r => edgeDist(r.pts, x, z) < 0.45);
         if (rise && !(inPoly(rise.pts, x, z) && edgeDist(rise.pts, x, z) > 0.45)) return 0;
         if (laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.25)) return 0;
-        if (PLOTS.some(([cx, cz, rx, rz]) => ((x - cx) / (rx + 0.65)) ** 2 + ((z - cz) / (rz + 0.6)) ** 2 < 1)) return 0;
+        if (PLOTS.some(([cx, cz, rx, rz, kind]) => kind !== 'tulip' && ((x - cx) / (rx + 0.65)) ** 2 + ((z - cz) / (rz + 0.6)) ** 2 < 1)) return 0;
         if (S.solids.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.2) + 0.1)) return 0;
         // (low beneath the hammock, so that none sticks through the cloth, and round the coin by the greenhouse, so that it shows)
         const cloth = Math.hypot(Math.max(0, 1.6 - x, x - 4.1), z - 12.4),
@@ -2168,7 +2184,7 @@ export default {
     const grass = meadow(S, planted.length, () => planted[pi++] || null, 401, 0, undefined, bunch);
     // the pond's daisies stand in the high grass itself, no bed under them: one drift and two small ones beside it, their heads over the grass. They
     // bend aside with it
-    const pondDaisies = cardField(S, { daisy: BLOOMS.daisy }, bunch, { sway: ['daisy'] }),
+    const inGrassFlowers = cardField(S, { daisy: BLOOMS.daisy, tulip: BLOOMS.tulip }, bunch, { sway: ['daisy', 'tulip'] }),
       DR = rng(92);
     for (const [cx, cz, rx, rz, n] of [
       [-19.3, 7.9, 1.6, 0.6, 14],
@@ -2176,12 +2192,13 @@ export default {
       [-16.9, 8.8, 0.75, 0.35, 5]
     ])
       inOval(DR, cx, cz, rx, rz, n, 0.32, grassOk).forEach(([x, z, rr], i) =>
-        pondDaisies.add('daisy', x, yAt(x, z), z, {
+        inGrassFlowers.add('daisy', x, yAt(x, z), z, {
           v: bloomVariant('daisy', i % 2 ? '#f4a6c4' : '#f2efe6', DR),
           scale: 1.48 - rr * 0.25
         })
       );
-    pondDaisies.build();
+    for (const [x, z, col, scale] of tulips) inGrassFlowers.add('tulip', x, yAt(x, z), z, { v: bloomVariant('tulip', col, DR), scale });
+    inGrassFlowers.build();
     // the push mower in the shed (mower.js): it cuts the high grass, which grows again
     theMower = mower(S, {
       door: [SHED[0] - 0.6, SHED[1] + 1.25],
@@ -2234,7 +2251,7 @@ export default {
         theGlass.step(e);
         garden.step(e);
         highGrass.step(e);
-        pondDaisies.step(e);
+        inGrassFlowers.step(e);
         theFountain.step(e);
         pigeons.step(e);
         feeder.step(e);

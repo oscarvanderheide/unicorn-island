@@ -207,7 +207,9 @@ function tideLine(root, shore, sand, bare) {
 export function shoreDress(S, { shore, cuts, mouth, sand, keep }) {
   const { root } = S,
     cut = P => cuts.reduce((q, c) => cutOut(q, c), P),
-    rim = cutOut(cut(inset(shore, -0.34)), mouth);
+    // (it lies under all the sand; where something is dug out it stays a little back behind the sand's own cut side, or the two flicker
+    // through each other)
+    rim = cutOut(cuts.reduce((q, c) => cutOut(q, inset(c, -0.07)), inset(shore, -0.34)), mouth);
   // two lighter sheets of sand over the damp one, each drier and further from the water, with a wavering edge
   [
     [0.5, 0.1, '#f1ddb0', 0.006],

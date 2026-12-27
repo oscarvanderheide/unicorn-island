@@ -5,6 +5,7 @@
 //               water: to the dam, or with the dam open out of the mouth
 //   the water   a tap splashes
 import { THREE, slab, blob, ribbon, paper, edgeMat, whiteEdge } from './kit.js';
+import { inset } from './lands.js';
 import { pebble } from './props.js';
 import { matOf } from './gifts.js';
 import { E, P, C, S as SM, piece, ink } from './cut.js';
@@ -79,18 +80,32 @@ export function channel(S, sand) {
 
   /* the bed: darker, wet sand */
   root.add(slab(channelCut, BED, 0.3, paper('#c9a873'), edgeMat));
-  /* the water: one strip, each row at its own height */
-  const N = 60,
+  /* the water: one strip, each row at its own height. It begins out in the sea with a round end, so channel and first sheet are one */
+  const REACH = 0.5, // (how far past the channel's line the round end comes)
+    ROUND = 0.42, // (from here outwards it rounds off)
+    OUT = 18,
+    N = 60 + OUT,
+    rows = Array.from({ length: N + 1 }, (_, i) => {
+      // (close together at the tip, where it is roundest)
+      const d = i < OUT ? ROUND - (ROUND + REACH) * Math.cos((i / OUT) * (Math.PI / 2)) : ROUND + ((i - OUT) / (N - OUT)) * (L - ROUND),
+        p = at(Math.max(0, d)),
+        q = { d, x: p.x + p.ux * Math.min(0, d), z: p.z + p.uz * Math.min(0, d), ux: p.ux, uz: p.uz },
+        full = (wide(Math.max(q.x, at(0).x), q.z) + 0.16) / 2;
+      q.w = d < ROUND ? full * Math.sqrt(Math.max(0, 1 - ((ROUND - d) / (ROUND + REACH)) ** 2)) : full;
+      return q;
+    }),
     pos = new Float32Array((N + 1) * 6),
+    uv = new Float32Array((N + 1) * 4),
     ix = [];
-  for (let i = 0; i <= N; i++) {
-    const p = at((i / N) * L),
-      w = (wide(p.x, p.z) + 0.16) / 2;
-    pos.set([p.x - p.uz * w, BED, p.z + p.ux * w, p.x + p.uz * w, BED, p.z - p.ux * w], i * 6);
+  rows.forEach(({ x, z, ux, uz, w }, i) => {
+    pos.set([x - uz * w, BED, z + ux * w, x + uz * w, BED, z - ux * w], i * 6);
+    // (the paper's grain as on every other sheet: kit.js slab)
+    uv.set([x - uz * w, -z - ux * w, x + uz * w, -z + ux * w], i * 4);
     if (i) ix.push(i * 2 - 2, i * 2, i * 2 - 1, i * 2, i * 2 + 1, i * 2 - 1);
-  }
+  });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: (N + 1) * 6 }, (_, i) => (i % 3 === 1 ? 1 : 0)), 3));
   geo.setIndex(ix);
   const water = new THREE.Mesh(geo, paper('#8fc7d0', { side: THREE.DoubleSide }));
@@ -98,18 +113,22 @@ export function channel(S, sand) {
   water.frustumCulled = false;
   water.userData.live = water.userData.walkIn = true;
   root.add(water);
-  // outside, it goes over into the sea: a sheet over a sheet, each lower, wider and nearer the sea's own colour (as at the brook's mouth)
+  // under its round end a white rim, and outside it goes over into the sea: a sheet over a sheet, each lower, wider and nearer the sea's
+  // own colour (as at the brook's mouth)
+  const end = rows.filter(q => q.d < 1.3),
+    first = [...end.map(q => [q.x - q.uz * q.w, q.z + q.ux * q.w]), ...end.slice(1).reverse().map(q => [q.x + q.uz * q.w, q.z - q.ux * q.w])],
+    sheet = (x, rx, rz, i) => grow => blob(x, -9.0, rx + grow, rz + grow, 640 + i, 44, 0.04);
   [
-    [-41.2, 0.8, 0.66, '#8fc7d0'],
-    [-41.45, 1.1, 0.92, '#7fbcc2'],
-    [-41.75, 1.45, 1.16, '#6caaae']
-  ].forEach(([x, rx, rz, col], i) => {
-    const y = FULL + 0.004 - i * 0.07,
-      rim = blob(x, -9.0, rx + 0.045, rz + 0.045, 640 + i, 44, 0.04);
-    root.add(slab(blob(x, -9.0, rx, rz, 640 + i, 44, 0.04), y, 0.02, paper(col), whiteEdge));
-    root.add(slab(rim, y - 0.012, 0.02, paper('#f6f3e6'), whiteEdge));
+    [grow => (grow ? inset(first, -grow) : first), '#8fc7d0'],
+    [sheet(-41.45, 1.1, 0.92, 1), '#7fbcc2'],
+    [sheet(-41.75, 1.45, 1.16, 2), '#6caaae']
+  ].forEach(([line, col], i) => {
+    const y = FULL + 0.004 - i * 0.07;
+    // (the first is the water itself)
+    if (i) root.add(slab(line(0), y, 0.02, paper(col), whiteEdge));
+    root.add(slab(line(0.045), y - 0.012, 0.02, paper('#f6f3e6'), whiteEdge));
     // (down to the bottom of the sea, so no hollow shows under it)
-    root.add(slab(blob(x, -9.0, rx + 0.03, rz + 0.03, 640 + i, 44, 0.04), y - 0.033, 0.7, paper(col), paper('#5d9c9f')));
+    root.add(slab(line(0.03), y - 0.033, 0.7, paper(col), paper('#5d9c9f')));
   });
   // the front of it as it runs in: a curl of white paper
   const foam = new THREE.Mesh(new THREE.CircleGeometry(0.2, 9), new THREE.MeshBasicMaterial({ color: '#f6fbfb' }));
@@ -236,9 +255,10 @@ export function channel(S, sand) {
         if (Math.random() < dt * 9) drops(p.x, p.z, 2, 0.8);
       }
       for (let i = 0; i <= N; i++) {
-        const d = (i / N) * L,
+        const { d } = rows[i],
           h = level(d),
-          y = h < 0.02 ? BED - 0.05 : BED + (FULL - BED) * h + Math.sin(t * 2.1 + d * 2.4) * 0.012;
+          // (still over its white rim, further in it moves)
+          y = h < 0.02 ? BED - 0.05 : BED + (FULL - BED) * h + 0.004 + Math.sin(t * 2.1 + d * 2.4) * 0.012 * clamp((d - 1.2) / 0.8, 0, 1);
         pos[i * 6 + 1] = pos[i * 6 + 4] = y;
       }
       geo.attributes.position.needsUpdate = true;

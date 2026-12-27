@@ -21,6 +21,13 @@ export const VILLAGE = [
   ['hill', 0.9, [[-18.6, -4.7], [-15, -4.9], [-13.4, -4.6], [-13.7, -2], [-15.6, -2.2], [-18.4, -1.7], [-19.6, -2.8]]],
   // (lower: what falls from the trees still shows)
   ['orchard', 0.62, [[-14.6, 9.6], [-12.6, 10], [-11.3, 11.6], [-10.8, 13.6], [-11.4, 14.5], [-14.6, 14.6]]],
+  // (lower: tulips stand in them. A border either side of the park's arch, the south one into the brook's; and the sweep round her front
+  // garden, from the left of her door)
+  ['archsouth', 0.68, [[-13.6, 1.1], [-12.3, 1.1], [-11.5, 2.4], [-10, 3.7], [-9.6, 5], [-12.6, 5.4], [-13.8, 4.6]]],
+  ['archnorth', 0.68, [[-12.3, -5.6], [-10.7, -5.6], [-10.2, -4], [-10.6, -1.9], [-12.3, -1.9]]],
+  ['frontgarden', 0.68, [[-16.6, -12.2], [-16.6, -9.2], [-15.9, -7.4], [-14.2, -6.7], [-11, -6.7], [-9.3, -6.9], [-9.4, -8.2], [-12.4, -8.3], [-13.7, -9], [-14.4, -10], [-14.6, -12]]],
+  // (from the pond's to the orchard's, over the lawn between the brook and the step down to the sand; it ends beside the mud kitchen)
+  ['pondside', 0.8, [[-18, 6.6], [-14.4, 6.6], [-12.4, 7.8], [-11.9, 9.2], [-12.4, 10.4], [-12.6, 11.4], [-14.8, 11.6], [-18, 10.8]]],
   // (lower: the water and the paper boat show over it)
   ['brook', 0.62, [[-13, 3.6], [-9.6, 3.9], [-6, 4.9], [-4, 5.3], [-3.8, 7], [-6, 6.6], [-9, 6], [-12.6, 5.6]]],
   ['shore', 0.95, [[13.8, -4.6], [14.8, -4.4], [16.4, -1], [16.4, 2.9], [14.3, 2.9], [14.3, -1], [13.7, -3]]],
