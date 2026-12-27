@@ -142,6 +142,8 @@ export default async function (t) {
           await t.ev(`__p.watch('excuse', 6)`);
           await t.sleep(6500);
         }
+        // (the hen may be on her way to the apples, to show what the brook is for)
+        await until(`${me}[1] === null`, 20);
         const q0 = (await st()).animals.find(a => a[0] === name);
         const a = await at(q0[2], 0.32, q0[3]);
         await drag(a, await at(-7.6, 0.6, 7.3), p + '1', 14);

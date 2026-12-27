@@ -1116,6 +1116,20 @@ export function brookPlay(S, o) {
         },
         0.75
       );
+    // is (x, z) behind her or her unicorn, for who looks from the south
+    const behind = (x, z) =>
+      [girl, S.uni].some(w => w?.g?.visible && w.z > z - 0.2 && w.z < z + 3 && Math.abs(w.x - x) < 0.6 + f.W * 0.5);
+    /** a clear spot on its bank to climb out on, here or a bit further along: { d, at }, or null. inSight: not behind her */
+    const landing = inSight => {
+      const half = way.at(me.d).half;
+      for (let k = 0; k < 18; k++) {
+        const d = me.d + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35,
+          b = way.at(d, me.side * (1 + 0.55 / half)),
+          at = [b.x + ox, y, b.z + oz];
+        if (S.free(at[0], at[2], y) && !(inSight && behind(at[0], at[2]))) return { d, at };
+      }
+      return null;
+    };
     const shake = (n, v) => S.confetti(f.x, (f.y || 0) + f.H * 0.55, f.z, DROPS, n, S.circleGeo, v);
     me.step = dt => {
       if (!me.st || me.st === 'show') return;
@@ -1163,6 +1177,7 @@ export function brookPlay(S, o) {
             me.st = 'swim';
             me.t = 0;
             me.trips++;
+            me.goal = null;
             COUNT.animals++;
             splash(me.d, me.v, 0.8 + q.heavy * 0.5);
             shake(Math.round(8 + 16 * q.heavy), 2 + q.heavy);
@@ -1186,8 +1201,11 @@ export function brookPlay(S, o) {
         }
         if (t > 1.1) {
           me.v += ((me.side * 0.62) / water.half) * dt;
-          me.d += speedAt(me.d) * 0.35 * dt;
-          f.face = water.ux >= 0 ? 1 : -1;
+          // (on its way over it swims to where she can see it dry itself, not behind her or her unicorn)
+          me.goal ??= (landing(true) || { d: me.d }).d;
+          const off = me.goal - me.d;
+          me.d += Math.sign(off) * Math.min(Math.abs(off), 1.1 * dt);
+          f.face = (Math.abs(off) > 0.1 ? Math.sign(off) : 1) * (water.ux >= 0 ? 1 : -1);
           if (Math.floor(t * 2.2) !== Math.floor((t - dt) * 2.2)) ring(me.d, me.v, 0.4);
         } else me.d += speedAt(me.d) * 0.6 * dt;
         const p = way.at(me.d, me.v);
@@ -1197,13 +1215,7 @@ export function brookPlay(S, o) {
         me.h = p.y - f.H * me.sunk + Math.sin(t * 7) * 0.02;
         f.tilt = Math.sin(t * 6) * 0.07;
         if (me.v * me.side > 1 - (0.1 + f.W * 0.12) / p.half) {
-          // a clear spot on the bank to climb out on, here or a bit further along
-          let at = null;
-          for (let k = 0; k < 14 && !at; k++) {
-            const e = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35,
-              b = way.at(me.d + e, me.side * (1 + 0.55 / p.half));
-            if (S.free(b.x + ox, b.z + oz, y)) at = [b.x + ox, y, b.z + oz];
-          }
+          const at = landing(true)?.at || landing(false)?.at;
           if (at) {
             me.st = 'climb';
             me.t = 0;

@@ -15,7 +15,7 @@ stays as one thing with several fixed interactions.
 - **In the water** (`game/brookplay.js`, drawings `brookcards.js`): stones sink with rings, the duck squeaks, the ball skims, flowers give off
   their colour and colours mix, fruit bobs. All of it drifts under the footbridge and out to sea; the crates fill again by themselves.
 - **Animals** (`brookAnimals`): the raccoon (`raccooncard.js`) and the hen (a tap: she lifts it over her head, where it kicks; or by finger) and the village's dog
-  (finger only, its tap stays its own). Each swims to the orchard's bank, climbs out, dries itself in its own way (the raccoon wrings out its tail) and walks home.
+  (finger only, its tap stays its own). Each swims to the orchard's bank, to a spot where neither girl nor unicorn stands before it, climbs out, dries itself in its own way (the raccoon wrings out its tail) and walks home.
 - **The mud kitchen** (`game/mudkitchen.js`): old planks, at the girls' size. Four parts, each answers a tap by itself, no order: pans ring,
   the spoon whirls the mud, the oven bakes a mud cake (another each time; it can be thrown in and melts), the cupboard opens on a kettle, a pan of mud and a pot of pebbles (no animal in it): a tap and one hops onto the stove. On a plate everything gets hot in its own way (whistles, plops, jumps); things from the crates can be put there by finger too.
 - **Nothing goes through its wood:** what is carried or thrown goes in front of the kitchen, over its top, and over the back board
