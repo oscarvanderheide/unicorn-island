@@ -190,7 +190,7 @@ takes. What holds for all:
 - **Short.** Most effects are under a second. An animal: one call, not a concert.
 - **Own voices.** Two of the same animal differ (the lamb and the ewe, the five pigeons, the five foals, the donkey and its foal), and an animal keeps its voice
   on every island.
-- **Passing calls.** Choose only animals that naturally call out. The village uses dog, cat, pigeon, hen, sheep and duck.
+- **Passing calls.** Choose only animals that naturally call out. The village uses dog, cat, pigeon, hen and duck.
   Trigger on walking into range, once per group. Use a four-unit entry radius and five-unit exit radius, 12 seconds between
   greetings across the area and 45 to 90 seconds per species. Soften with distance. Refreshing a frame never triggers a call by itself.
 - **Interaction sounds.** Keep movements such as shell taps, rabbit thumps, wings and splashes for the visible action.

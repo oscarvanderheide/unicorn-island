@@ -18,7 +18,7 @@ import { holdOf, flowersIn } from './cardfield.js';
 import { THINGS } from './things.js';
 import { AFLOAT } from './brookcards.js';
 import { ANIMALS } from './animals.js';
-import { ANIMALS2 } from './animals2.js';
+import { RACCOON } from './raccooncard.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   ease = k => k * k * (3 - 2 * k),
@@ -993,7 +993,7 @@ export function brookPlay(S, o) {
   const swimmers = [];
   let call = 0.9; // (seconds until the water calls again)
   /** An animal that can be thrown in. f: its figure. q: { frames: [standing, a step, a step], wet: the drawing it shakes
-   *  itself in, heavy: 0 .. 1.5, deep: how much of it is under, sound(what: 'up' | 'in' | 'out' | 'dry'), may(): can it be
+   *  itself in, wrings: the two drawings it wrings itself out in instead of shaking, heavy: 0 .. 1.5, deep: how much of it is under, sound(what: 'up' | 'in' | 'out' | 'dry'), may(): can it be
    *  lifted now, lift(): called as it is, done(): back on its feet and dry, home: [x, z] where it walks to then (world), or null }.
    *  From the finger on until it is home `f.aloft` is set: whatever else moves it keeps off */
   function swimmer(f, q) {
@@ -1006,15 +1006,17 @@ export function brookPlay(S, o) {
       f.setFrame(
         me.st === 'finger' || me.st === 'fly' || me.st === 'swim'
           ? kick
-          : me.st === 'climb' || me.st === 'drip' || me.st === 'shake'
-            ? q.wet
-            : me.st === 'after'
-              ? (q.dry ?? a)
-              : (me.st === 'walk' || me.st === 'show') && f.walking
-                ? Math.floor(tick / 2) % 2
-                  ? b
-                  : c
-                : a
+          : me.st === 'shake' && q.wrings
+            ? q.wrings[Math.floor(me.t / 0.36) % 2]
+            : me.st === 'climb' || me.st === 'drip' || me.st === 'shake'
+              ? q.wet
+              : me.st === 'after'
+                ? (q.dry ?? a)
+                : (me.st === 'walk' || me.st === 'show') && f.walking
+                  ? Math.floor(tick / 2) % 2
+                    ? b
+                    : c
+                  : a
       );
     };
     const free = () => {
@@ -1232,6 +1234,19 @@ export function brookPlay(S, o) {
         if (Math.random() < dt * 9) S.confetti(f.x + rnd(-0.2, 0.2), f.y + f.H * 0.3, f.z, DROPS, 1, S.circleGeo, 0.3);
         if (t > 0.6) {
           me.st = 'shake';
+          me.t = 0;
+        }
+      } else if (me.st === 'shake' && q.wrings) {
+        // (each twist and the water runs out of its tail, before it)
+        if (t < 1.75) {
+          const k = (t / 0.36) % 1;
+          if (Math.floor(t / 0.36) !== Math.floor((t - dt) / 0.36)) sfx.splash(0.16);
+          if (k < 0.7 && Math.random() < dt * 34)
+            S.confetti(f.x + f.face * f.W * 0.2, f.y + f.H * 0.3, f.z + 0.03, DROPS, 1, S.circleGeo, 0.45);
+        } else {
+          shake(12, 2.2);
+          q.sound('dry');
+          me.st = 'after';
           me.t = 0;
         }
       } else if (me.st === 'shake') {
@@ -1512,8 +1527,8 @@ export function brookPlay(S, o) {
 }
 
 /* ---------------- who can be thrown in ---------------- */
-/** the sheep and the hen of the orchard, and the village's dog */
-export function brookAnimals(S, brook, { sheep, hen, dog, crates }) {
+/** the raccoon and the hen of the orchard, and the village's dog */
+export function brookAnimals(S, brook, { raccoon, hen, dog, crates }) {
   const { sfx, girl } = S,
     out = [];
   const animal = (name, spec, [x, z], q) => {
@@ -1525,14 +1540,15 @@ export function brookAnimals(S, brook, { sheep, hen, dog, crates }) {
     out.push({ f, me });
     return { f, me };
   };
-  // the sheep: soaked it is a thin little thing, and dry again all of its wool springs out at once
-  animal('boomgaardschaap', { ...ANIMALS2.schaap, size: 0.86 }, sheep, f => ({
+  // the raccoon: soaked it is a thin little thing; it sits down, wrings its tail out like a cloth, and the tail springs out enormous
+  animal('wasbeer', RACCOON.wasbeer, raccoon, f => ({
     frames: [0, 1, 2],
     wet: 4,
+    wrings: [5, 6],
     dry: 3,
-    heavy: 0.9,
-    deep: 0.42,
-    sound: k => (k === 'dry' ? (sfx.wool(), (f.hopV = 3)) : k === 'up' || k === 'out' ? sfx.bleat() : 0),
+    heavy: 0.8,
+    deep: 0.36,
+    sound: k => (k === 'dry' ? (sfx.boing(), (f.hopV = 3)) : k === 'up' || k === 'out' ? sfx.churr() : 0),
     after: t => t > 1.8
   }));
   // the hen: she will have none of it, and says so

@@ -3123,6 +3123,10 @@ const sfx = {
     tone(520, 0.07, 'square', 0.022 * v, 1.0);
     setTimeout(() => tone(390, 0.07, 'square', 0.022 * v, 1.0), 90);
   },
+  // the raccoon's soft purring chatter (brookplay.js)
+  churr() {
+    [0, 1, 2, 3, 4].forEach(i => setTimeout(() => tone(500 + i * 45, 0.07, 'triangle', 0.055, 1.25), i * 65));
+  },
   yip(v = 1) {
     tone(700, 0.12, 'triangle', 0.07 * v, 1.5);
   },

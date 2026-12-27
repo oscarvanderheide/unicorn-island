@@ -42,6 +42,7 @@ export const TASTE = {
   // the forest
   egel: { loves: ['appel'] },
   bosvos: { loves: ['appel'] },
+  wasbeer: { loves: ['appel', 'peer'] },
   eekhoorn: { loves: ['denappel'], act: 'twirl' },
   hert: { loves: ['appel', 'wortel'] },
   zwijn: { loves: ['denappel', 'appel', 'pompoen'], act: 'gobble' },
@@ -144,12 +145,27 @@ const KIND = {
     'pinguin',
     'pinguinkuiken'
   ],
-  graze: ['koe', 'kalf', 'geit', 'schaap', 'lam', 'alpaca', 'hert', 'rendier', 'veulen', 'varken', 'zwijn', 'ezeltje', 'ezelveulen'],
+  graze: [
+    'koe',
+    'kalf',
+    'geit',
+    'schaap',
+    'lam',
+    'alpaca',
+    'hert',
+    'rendier',
+    'veulen',
+    'varken',
+    'zwijn',
+    'ezeltje',
+    'ezelveulen'
+  ],
   nibble: [
     'konijn',
     'eekhoorn',
     'egel',
     'bosvos',
+    'wasbeer',
     'bosmuis',
     'otter',
     'aapje',
@@ -198,6 +214,7 @@ const MOUTH = {
 };
 export const MOUTHS = {
   hond: [0.9, 0.42],
+  wasbeer: [0.89, 0.59],
   kip: [0.95, 0.82],
   boer: [0.6, 0.38],
   spits: [0.68, 0.4],

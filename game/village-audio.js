@@ -1,22 +1,40 @@
 // The village keeps the stage's AudioContext and the animals' own animation cues.
 import { buffers, loadRecordings } from './recordings.js';
 const calls = {
-  hond: 'dog', dorpskat: 'cat', boomgaardkip: 'hen', boomgaardschaap: 'sheep',
-  eend1: 'duck', eend2: 'duck'
+  hond: 'dog',
+  dorpskat: 'cat',
+  boomgaardkip: 'hen',
+  eend1: 'duck',
+  eend2: 'duck'
 };
 const cues = {
-  bark: 'dog', meow: 'cat', cluck: 'hen', bleat: 'sheep', quack: 'duck',
-  pigeon: 'pigeon', nestling: 'nestling', duckling: 'duckling', hedgehog: 'hedgehog',
-  dolphin: 'dolphin', tortoise: 'tortoise', foal: 'foal'
+  bark: 'dog',
+  meow: 'cat',
+  cluck: 'hen',
+  quack: 'duck',
+  pigeon: 'pigeon',
+  nestling: 'nestling',
+  duckling: 'duckling',
+  hedgehog: 'hedgehog',
+  dolphin: 'dolphin',
+  tortoise: 'tortoise',
+  foal: 'foal'
 };
 export function villageAudio(context, inVillage) {
   const rest = new Map();
-  let loading = false, current = null, next = 0, check = 0, last = null;
+  let loading = false,
+    current = null,
+    next = 0,
+    check = 0,
+    last = null;
   const near = new Set();
 
   function load(ac) {
     loading = true;
-    loadRecordings(ac, Object.values(cues).map(id => 'village/' + id));
+    loadRecordings(
+      ac,
+      Object.values(cues).map(id => 'village/' + id)
+    );
   }
 
   function fade() {
@@ -34,13 +52,15 @@ export function villageAudio(context, inVillage) {
   }
 
   function play(id, volume, passing = false, rate = 1) {
-    const ac = context(), buffer = buffers.get('village/' + id);
+    const ac = context(),
+      buffer = buffers.get('village/' + id);
     if (!inVillage() || document.hidden) return true;
     if (!buffer || ac?.state !== 'running') return false;
     if (!passing) interrupt();
     if (current?.id === id) return true;
     fade();
-    const source = ac.createBufferSource(), gain = ac.createGain();
+    const source = ac.createBufferSource(),
+      gain = ac.createGain();
     source.buffer = buffer;
     source.playbackRate.value = rate;
     gain.gain.value = volume;
@@ -88,7 +108,8 @@ export function villageAudio(context, inVillage) {
     const moved = last && Math.hypot(girl.x - last.x, girl.z - last.z) > 0.04;
     last = { x: girl.x, z: girl.z };
     if (!moved) return;
-    let closest = 4, choice;
+    let closest = 4,
+      choice;
     for (const f of figs) {
       const id = calls[f.name] || (/^duif[1-5]$/.test(f.name) && 'pigeon');
       if (!id || !f.g.visible || f.perched) continue;

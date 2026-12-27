@@ -1,7 +1,7 @@
 // Throwing things in the village's brook (game/brookplay.js), with real fingers at a phone's size: out of the crates by tap and by
 // drag, colours that mix, held things, fruit, taking out again, the animals.
-//   ONLY=tap,colour,held,fruit,sheep,hen,dog,far,kitchen node cdp.mjs tests/t-dorp-throwin.mjs
-const ONLY = (process.env.ONLY || 'tap,colour,held,fruit,sheep,hen,dog,far,kitchen').split(',');
+//   ONLY=tap,colour,held,fruit,raccoon,hen,dog,far,kitchen node cdp.mjs tests/t-dorp-throwin.mjs
+const ONLY = (process.env.ONLY || 'tap,colour,held,fruit,raccoon,hen,dog,far,kitchen').split(',');
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: false });
   const ok = (what, good, ...a) => console.log(good ? 'ok  ' : 'FAIL', what, ...a);
@@ -126,7 +126,7 @@ export default async function (t) {
       }
     }
     for (const [p, name] of [
-      ['sheep', 'boomgaardschaap'],
+      ['raccoon', 'wasbeer'],
       ['hen', 'boomgaardkip'],
       ['dog', 'hond']
     ])
@@ -148,13 +148,22 @@ export default async function (t) {
         ok(p + ' goes in', await until(`${me}[1] === 'swim'`, 4));
         await t.sleep(900);
         await t.shot(`tmp-shots/throwin-${p}2.png`);
-        ok('climbs out', await until(`['climb', 'drip'].includes(${me}[1])`, 10));
-        await until(`${me}[1] === 'shake'`, 4);
-        await t.sleep(250);
-        await t.shot(`tmp-shots/throwin-${p}3.png`);
-        await until(`${me}[1] === 'after'`, 4);
-        await t.sleep(350);
-        await t.shot(`tmp-shots/throwin-${p}4.png`);
+        // (the page itself all but stops the clock in each state, so a slow machine misses none)
+        for (const [state, n, secs] of [
+          ['drip', 3, 0.3],
+          ['shake', 6, 0.5],
+          ['after', 4, 0.3]
+        ]) {
+          await t.ev(`{ const b = q => ${me}, see = () => { const s = b(__p.toy('beek'))[1];
+            s === '${state}' ? ((window.__saw = s), setTimeout(() => __p.speed(0.01), ${secs * 1000})) : requestAnimationFrame(see); };
+            window.__saw = null; __p.speed(1); see(); }`);
+          let saw = false;
+          for (let i = 0; i < 150 && !saw; i++) (await t.sleep(200), (saw = await t.ev(`window.__saw === '${state}'`)));
+          ok(p + ': ' + state, saw);
+          await t.sleep(secs * 1000 + 200);
+          await t.shot(`tmp-shots/throwin-${p}${n}.png`);
+        }
+        await t.ev('__p.speed(1)');
         ok('and is its own again', await until(`${me}[1] === null`, 28), JSON.stringify((await st()).animals));
         if (p !== 'dog') {
           const q = (await st()).animals.find(a => a[0] === name);

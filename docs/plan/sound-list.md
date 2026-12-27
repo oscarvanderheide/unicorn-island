@@ -223,7 +223,7 @@ Also here, not tuned: `accordion-wheeze` (out of breath, long and sagging, 1.6 s
 | `dog-shake` | shakes itself dry, ears flapping | 1 | 2 | N | `brookplay.js` |
 | `dog-pant` | pants, contented | 1.5 | 2 | S | `dog.js` |
 | `sheep` | a grown sheep, short and dry | 0.8 | 4 | N | `bleat` ✓ `village/sheep` |
-| `sheep-wool` | wet wool springs out all at once: a soft "floomp" | 0.4 | 2 | N | `brookplay.js` ✓ `wool` |
+| `sheep-wool` | wet wool springs out all at once: a soft "floomp" | 0.4 | 2 | N | `critters2.js` ✓ `wool` |
 | `hen` | a relaxed cluck, two or three notes | 0.6 | 5 | N | `cluck` ✓ `village/hen` |
 | `hen-cross` | tells the girl off | 1.2 | 2 | N | `brookplay.js` |
 | `duck` | one or two low quacks | 0.5 | 5 | N | `quack` ✓ `village/duck` |

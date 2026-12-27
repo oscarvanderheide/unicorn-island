@@ -1908,7 +1908,7 @@ export default {
         fruit: theFruit
       }),
       theKitchen = mudKitchen(S, { x: -10.65, z: 10.7, a: 0.17, y: H_GRASS, brook: theBrook }),
-      theHerd = brookAnimals(S, theBrook, { sheep: [-8.4, 12.3], hen: [-5.7, 11.9], dog: theDog, crates: theCrates });
+      theHerd = brookAnimals(S, theBrook, { raccoon: [-8.4, 12.3], hen: [-5.7, 11.9], dog: theDog, crates: theCrates });
     // the channel the children dug from the sea, with its dam and its boat
     const theChannel = channel(S, H_SAND);
     // and what lies along the rest of the shore
