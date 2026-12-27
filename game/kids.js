@@ -470,7 +470,7 @@ const SANDY = {
   kietel1: [0.42, [60, 28], [66, 46]]
 };
 /** two sisters in each other's arms, standing (fair-fairy.js): how far she leans to her, and how far round her arm goes. 'omA': arms open */
-const ARMS = { omA: [0.05, 0], om1: [0.11, 1.52], om2: [0.16, 1.62] };
+export const ARMS = { omA: [0.05, 0], om1: [0.11, 1.52], om2: [0.16, 1.62] };
 /** the hug's drawings: how far she bends, how far she goes down on her knees, how far round her arm goes */
 const HUGS = { hugA: [0.1, 8, 0], hug1: [0.3, 8, 1.12], hug2: [0.36, 9, 1.2] };
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };

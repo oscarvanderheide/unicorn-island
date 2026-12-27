@@ -1000,7 +1000,9 @@ export function fairy(S, fair) {
 
   /* ---- films ---- */
   const cam = { x: 0, z: 0 };
-  const play = (name, step, { touch, ...o } = {}) => {
+  /** `most`: after so many seconds the film is over, whatever is still to come in it, and `then` makes the story go on as it would have: a step that
+   *  never comes to its end, or that breaks, must not hold her in a film for ever (as long as her own finger holds something it does not count) */
+  const play = (name, step, { touch, most = Infinity, then, ...o } = {}) => {
     if (film || S.playing()) return;
     [cam.x, cam.z] = [girl.x, girl.z];
     const toy = {
@@ -1014,7 +1016,19 @@ export function fairy(S, fair) {
         film.t += dt;
         // (a jump in the story book, or a new round: no film goes on over that)
         if (!fair.at() || S.where() !== 'regenboog') return stop();
-        step(film.t, dt);
+        let broke = null;
+        try {
+          step(film.t, dt);
+        } catch (e) {
+          if (!then) throw e;
+          broke = e;
+        }
+        if (film && !film.held) film.age += dt;
+        if (broke || film?.age > most) {
+          console.error('the film', name, 'is ended early', broke || 'it took too long');
+          stop();
+          return then();
+        }
         const k = 1 - Math.exp(-dt * 2.4);
         if (film?.lookX !== undefined) {
           cam.x += (film.lookX - cam.x) * k;
@@ -1023,7 +1037,7 @@ export function fairy(S, fair) {
         toy.look = [cam.x, cam.z];
       }
     };
-    film = { name, t: 0, done: new Set() };
+    film = { name, t: 0, age: 0, done: new Set() };
     girl.walking = false;
     busy = null;
     S.play(toy);
@@ -1389,6 +1403,8 @@ export function fairy(S, fair) {
         strip.lean = drop ? Math.sin(Math.min(drop, 0.7) * 6) * 0.25 : f.lean;
       }
     }, {
+      most: 90,
+      then: () => fair.go('asked'),
       touch(far, x, y) {
         if (part !== 5 || film.by) return true;
         // (to the right, away from the roll; let go halfway it stays as it is, and a short tap pulls all of it)
@@ -1560,7 +1576,7 @@ export function fairy(S, fair) {
       if (u < STRIKE) fair.white(true);
       surprise(u, beat, sq);
       if (u > END) stop();
-    });
+    }, { most: END + 30, then: () => fair.past('party') || fair.go('party') });
   };
 
   /* ---- the surprise itself, `u` seconds after both have come to their places ----
@@ -1888,9 +1904,12 @@ export function fairy(S, fair) {
       heart.scale.setScalar(Math.max(0.01, 1.3 * Math.min(1, k * 6) * (1 - ease((k - 0.65) / 0.35))));
     };
   let k = -1;
+  const PATIENCE = 2.5; // (how long one of them is waited for, and no longer: then it goes on with everybody where they are)
   const reunite = () => {
     const z = S.zus();
-    let meet = [];
+    let meet = [],
+      waited = 0,
+      came = false;
     k = -1;
     const to = (q, x, v, dt) => {
       const d = x - q.x;
@@ -1898,9 +1917,9 @@ export function fairy(S, fair) {
       q.x += Math.sign(d) * Math.min(Math.abs(d), v * dt);
       return !q.walking;
     };
-    /** the hug, till `k` is at its end; true while it lasts */
+    /** the hug, till `k` is at its end */
     const hug = (u, dt) => {
-      if (k >= AFTER) return false;
+      if (k >= AFTER) return;
       const near2 = !meet.length && !girl.walking,
         was = k,
         at = q => was < q && k >= q;
@@ -1915,7 +1934,11 @@ export function fairy(S, fair) {
           z.poseName = z.walking ? null : 'omA';
         }
         if (near2) girl.poseName = 'omA';
-        if (there) k = z ? 0 : SISTERS;
+        if (near2) waited += dt;
+        if (there || waited > PATIENCE) {
+          k = z ? 0 : SISTERS;
+          waited = 0;
+        }
       } else k += dt;
       const m = k - SISTERS - TROT,
         squeeze = (q, a) => Math.floor(q / a) % 2 === 1;
@@ -1948,7 +1971,12 @@ export function fairy(S, fair) {
         // (it waits a little to the side till it is its turn)
         const its = k >= SISTERS + 0.25 && m < BABY - 0.5;
         const there = to(u, girl.x + (its ? NEAR : 1.35), its ? 1.3 : 1.6, dt);
-        if (its && !there && m > -dt) k = SISTERS + TROT - dt;
+        // (the hug waits till it is there, once: what has begun is never taken back)
+        if (its && !came && m > -dt) {
+          waited += dt;
+          came = there || waited > PATIENCE;
+          if (!came) k = SISTERS + TROT - dt;
+        }
         u.face = -1;
         u.z += (girl.z - 0.14 - u.z) * Math.min(1, dt * 6);
         if (its) {
@@ -1968,10 +1996,12 @@ export function fairy(S, fair) {
         girl.poseName = null;
         if (z) z.poseName = null;
       }
-      return true;
     };
-    play('samen', (t, dt) => {
-      const u = S.uni;
+    play('samen', (now, dt) => {
+      const u = S.uni,
+        // as long as they hold each other the film's own clock stands still, just before they are glad. Held here, before anything looks at it:
+        // on a slow phone one step is long enough to go past that point, and what comes after the hug pulled the unicorn out of it again
+        t = (film.t = k < AFTER ? Math.min(now, ASK.glad - 0.05) : now);
       if (u) takeBaby(u);
       heartStep(dt);
       // (close by: this is what it was all for)
@@ -1989,8 +2019,7 @@ export function fairy(S, fair) {
         girl.walking = false;
         faceTo(girl, girl.x - 1);
       }
-      // (as long as they hold each other the film's own clock stands still, just before they are glad)
-      if (hug(u, dt)) film.t = Math.min(film.t, ASK.glad - 0.05);
+      hug(u, dt);
       if (u && !close) {
         // (beside her, and glad)
         const there = to(u, girl.x + 0.86, 1.6, dt);
@@ -2083,11 +2112,10 @@ export function fairy(S, fair) {
         fair.parts.square?.cheer(1.6);
       });
       if (t > ASK.end) {
-        if (u) u.busy = false;
         stop();
         fair.go('ribbon');
       }
-    });
+    }, { most: ASK.end + AFTER + 12, then: () => fair.go('ribbon') });
   };
 
   f.onTap = () => {
