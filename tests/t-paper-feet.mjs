@@ -260,7 +260,8 @@ function measure(name) {
     const pos = m.geometry.attributes.position,
       uv = m.geometry.attributes.uv,
       plane = m.geometry.type === 'PlaneGeometry' && pos.count === 4;
-    if (!m.geometry.index && pos.count % 6 === 0) {
+    const same = (i, j) => pos.getX(i) === pos.getX(j) && pos.getY(i) === pos.getY(j) && pos.getZ(i) === pos.getZ(j);
+    if (!m.geometry.index && pos.count % 6 === 0 && same(0, 3) && same(2, 4)) {
       // plants laid on one sheet, two triangles a piece (alpine.js): they grow on a wall, so only what cuts into them
       m.updateWorldMatrix(true, false);
       const C = [0, 1, 2, 5].map(() => new V());
