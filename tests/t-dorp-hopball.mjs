@@ -1,5 +1,5 @@
 // The bouncy ball with ears on the village playground (hopball.js).
-//   PART=sheet | hop | film | edges | slide | seesaw | plain | other  node cdp.mjs tests/t-dorp-hopball.mjs      pictures in tmp-shots/hop-*.jpg
+//   PART=sheet | hop | film | edges | slide | seesaw | plain | other | wall  node cdp.mjs tests/t-dorp-hopball.mjs      pictures in tmp-shots/hop-*.jpg
 import fs from 'node:fs';
 import { film } from './film.mjs';
 export default async function (t) {
@@ -172,5 +172,26 @@ export default async function (t) {
     ok(await until(`__p.toy('skippybal').mode === 'free'`, 8), 'loose again');
     await t.ev('__p.tap("vijverduik")');
     ok(await until(`__p.toy('skippybal').mode === 'gone'`, 12), 'a film: gone, though nobody sat on it');
+  }
+  if (part === 'wall') {
+    // along the raised lawn right of the slide and into its corners: never is half the ball in it; and up the stairs she still can
+    await t.ev('__p.placeAt(-19.5, -8.2)');
+    await t.sleep(800);
+    await t.ev(`__p.toyDo('skippybal', 'bring')`);
+    await t.ev(`__p.toyDo('skippybal', 'tap')`);
+    ok(await until(`__p.toy('skippybal').mode === 'held'`, 6), 'on the ball');
+    await t.sleep(500);
+    for (const [n, [x, z]] of Object.entries({ 'her front door': [-10, -11.3], 'the square': [0, 0], 'the pond': [-19, 7.5], 'the beach': [-36, -9.3] }))
+      ok(await t.ev(`__p.canReach(${x}, ${z})`), 'on the ball she can get to ' + n);
+    let bad = 0;
+    for (const [k, s] of [[['d'], 1300], [['d', 'w'], 1500], [['w'], 1300], [['d', 's'], 1300], [['d', 'w'], 900]]) {
+      await push(k);
+      for (let i = 0; i < s / 150; i++) {
+        await t.sleep(150);
+        if (Math.abs(await t.ev(`(() => { const g = __p.info().girl; return __p.dbg.banked(g[0], g[1], g[2], 0.3); })()`)) === 1) bad++;
+      }
+      await push([]);
+    }
+    ok(!bad, 'never in the bank: ' + bad);
   }
 }

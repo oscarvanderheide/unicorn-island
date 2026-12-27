@@ -228,6 +228,14 @@ export function hopball(S, o) {
         if (go && power > 0.75) S.confetti(x, (girl.y || 0) + 0.05, z, ['#f7ecd0', '#e2c58a', '#ecd3a0'], 3, undefined, 1.1);
       }
     }
+    // (got on right beside a bank: out of it, she and the ball)
+    const bank = k >= 1 ? S.banked(girl.x, girl.z, girl.y || 0, R * U) : 0;
+    if (Math.abs(bank) === 1) {
+      const w = S.camYaw(),
+        nx = girl.x - Math.cos(w) * bank * dt * 1.4,
+        nz = girl.z + Math.sin(w) * bank * dt * 1.4;
+      if (S.clear(nx, nz, girl.y || 0)) [girl.x, girl.z] = [nx, nz];
+    }
     // (off the ground is where she gets on)
     S.slow(b > 0 ? 1.3 + 0.45 * power : 0.45);
     const top = TOP(shape) - SINK,
@@ -284,7 +292,10 @@ export function hopball(S, o) {
         inside = !S.free(x, z, h),
         fits = (a, c) => {
           const g = S.heightAt(a, c);
-          return g !== null && !wet(a, c) && g < y + 0.2 && (inside || S.free(a, c, g));
+          if (g === null || wet(a, c) || g >= y + 0.2) return false;
+          // (its whole width, not only its middle: half of it sank into the raised lawn beside the slide)
+          const q = S.banked(a, c, y, R * U);
+          return inside || (S.free(a, c, g) && (!q || q === 2 || !!S.banked(x, z, y, R * U)));
         };
       if (fits(nx, z)) x = nx;
       else v[0] *= -0.7;
@@ -388,6 +399,7 @@ export function hopball(S, o) {
       }
       // (the slide or the seesaw was broken off, as when she is suddenly on another island)
       if (mode === 'toy' && !S.playing()) home();
+      girl.wide = mode === 'held' ? R * U + 0.03 : 0;
       if (mode === 'held') ride(dt);
       else if (mode === 'free') loose(dt);
       else if (mode === 'gone') {
@@ -411,6 +423,8 @@ export function hopball(S, o) {
       if (mode !== 'held') f.hop = 0;
       // (as drawn in this very frame, with her)
       f.g.position.set(x, f.y, z);
+      // (thrown by a toy it turns head over heels, about its middle; for the rest its face stays up)
+      f.pose.rotation.z = mode === 'toy' ? turn : 0;
       f.drawnAt = [x, z];
       f.drawnFloat = f.floatY;
     }

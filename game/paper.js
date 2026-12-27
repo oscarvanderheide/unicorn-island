@@ -1391,6 +1391,8 @@ function buildSet(def) {
     free: (x, z, fromH) => free(x, z, fromH, girl, -1),
     // (by what is drawn too, a hand's width round: for a small animal that runs about by itself)
     clear: (x, z, fromH) => free(x, z, fromH, girl, 0.1),
+    banked: (x, z, h, r) => banked(x, z, h, r), // (is a thing so wide in a bank beside it: 1 right, -1 left, 2 both, 0 no)
+    camYaw: () => camYaw,
     heightAt: (x, z) => heightAt(x, z),
     seaCrest,
     riding: () => ride.on,
@@ -2361,7 +2363,7 @@ function makeFigure(name, spec0) {
 const fig = (name, k) => makeFigure(name, FIGS[k]);
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {
-  return f.kid && /^(sit|roei|ride|bal|lig\d+)$/.test(f.poseName || '')
+  return f.kid && /^(sit|roei|ride|bal|glijv?|wip\w|lig\d+)$/.test(f.poseName || '')
     ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
     : 0;
 }
@@ -6712,7 +6714,7 @@ function inDrawn(x, z, h, me, half = 0) {
     if (s.sunk || x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;
     // (a doorway: the door's own card stands in it)
     if (s.doors.some(d => x > d.zone[0] && x < d.zone[2] && z > d.zone[1] && z < d.zone[3])) return 0;
-    n += footing.hits(s, x, z, h, half || HALF, camYaw, !half && ride.on ? HALF_RIDE : 0, half > 0);
+    n += footing.hits(s, x, z, h, half || HALF, camYaw, !half && ride.on ? HALF_RIDE : (!half && girl.wide) || 0, half > 0);
   }
   // (where a scene asks her to stand she may stand, close by what she does it with: at a counter, a well)
   if (n && !half && invite && Math.hypot(x - invite[0], z - invite[1]) < 0.6)
@@ -6731,6 +6733,24 @@ function inviteTo(q) {
 }
 /** can `me` step to (x, z) from a floor at fromH. `half`: how wide it is (0: as wide as `me`; -1: never mind what is drawn).
  *  `was`: how much of it is in something already: a step that makes that no worse is always free, so nobody is ever stuck */
+/** something `r` to either side of (x, z), standing on ground at h and facing us: is it in a bank or a raised lawn there? 0 no, 1 on its
+ *  right, -1 on its left, 2 on both sides (a narrow way: that is allowed). A stair or a slope goes up little by little and is no bank */
+function banked(x, z, h, r) {
+  const side = q => {
+    let was = h;
+    for (let d = 0.08; d < r + 0.04; d += 0.08) {
+      const e = Math.min(d, r) * q,
+        n = heightAt(x + Math.cos(camYaw) * e, z - Math.sin(camYaw) * e);
+      if (n === null) return false;
+      if (n - was > 0.34) return true;
+      was = n;
+    }
+    return false;
+  };
+  const a = side(1),
+    b = side(-1);
+  return a && b ? 2 : a ? 1 : b ? -1 : 0;
+}
 function free(x, z, fromH, me = girl, half = 0, was = 0) {
   const h = heightAt(x, z, me);
   if (h === null || Math.abs(h - fromH) > 0.34) return false;
@@ -6745,6 +6765,11 @@ function free(x, z, fromH, me = girl, half = 0, was = 0) {
     //  slide she cut its corner)
     const m = around ? 0.15 : 0;
     for (const [cx, cz, hx, hz] of s.walls) if (Math.abs(x - cx) < hx + m && Math.abs(z - cz) < hz + m) return false;
+  }
+  // (on the bouncy ball she is as wide as the ball; out of a bank she was in already she may always go)
+  if (me === girl && girl.wide && !half) {
+    const q = banked(x, z, h, girl.wide);
+    if ((q === 1 || q === -1) && !banked(girl.x, girl.z, girl.y || 0, girl.wide)) return false;
   }
   return half < 0 || inDrawn(x, z, h, me, half) <= was;
 }
@@ -10880,6 +10905,7 @@ window.__p = {
     camera,
     sfx,
     heightAt: (x, z) => heightAt(x, z),
+    banked: (x, z, h, r) => banked(x, z, h, r),
     /** (for tests) is (x, z) clear of solids and walls, and ground no more than a step from height h */
     free: (x, z, h) => free(x, z, h),
     /** (for tests) the way she would take to (x, z) from where she stands, and the point of the set's ways it goes by */

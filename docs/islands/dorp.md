@@ -57,13 +57,19 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
   onto the slide and down it, into the sand, onto the father's newspaper. She hops to it on one leg, in her sock. No goal, nothing to
   collect. Things to play with here lie on the playground itself: carrying animals to it is too much work.
   Test: `PART=flat|far|shoe|paper node cdp.mjs tests/t-dorp-swingjokes.mjs`.
+- **The slide and the seesaw** (`toys.js`): what holds her is held. On the ladder every foot stands on a rung and every hand on a rail
+  (`klim0`..`7` in `kids.js`, a drawing for each quarter of a rung); down the chute her legs lie along it. On the seesaw both hands are on
+  the handle however the plank tips, and thrown up she stays sitting, arms in the air. Her sister pulls the high end down to get on, and
+  comes down softly when she herself has got off.
 - **The big bouncy ball with ears** (`hopball.js`) lies in the open front of the sand, between the girl's heap and the boy: a face, and two
   ears to hold on to. A tap and she sits on it; pushing on, every hop is higher than the last. She can go anywhere on the island on it, over the
   beach's step too. A tap on her and she is off it, and it bounces aside; walked into, it bounces away. Water, a door, her unicorn's back or
   anything she picks up has her off it. **It is never in a film**: as one begins it flies up out of the picture, and afterwards it lies
-  on the playground. Left far behind it is back there too. **On the slide with it**: it goes up over her head, down ahead of her, and off the
-  end another way every time. **On the seesaw with it** the ball takes the other end instead of her sister: she jumps on hers and up it
-  flies, and its landing throws her up. A push in between makes the next one higher. Test: `PART=hop|film|edges|slide|seesaw|plain|other node cdp.mjs tests/t-dorp-hopball.mjs`.
+  on the playground. Left far behind it is back there too. **On the slide with it**: she throws it up onto the platform, climbs after it,
+  pushes it off, and it goes down ahead of her and off the end another way every time. **On the seesaw with it** the ball takes the other
+  end instead of her sister: she sits down on hers and throws it over; it comes down and up she goes, down she comes and up it flies. A push
+  in between makes the next one higher. On it she is as wide as the ball: it never sinks into a bank or a raised lawn. Test:
+  `PART=hop|film|edges|slide|seesaw|plain|other|wall node cdp.mjs tests/t-dorp-hopball.mjs`.
 - **The push mower** (`mower.js`), in the shed: no motor, she pushes it by its bar. High grass is cut short where it rolls, the
   cuttings fly, and after some fifteen seconds the grass has grown again. No goal: stripes, circles, a letter. A tap on her
   puts it down, a tap on it takes it again, a tap on the shed puts it away. It goes along all over the village, down onto the sand too; at a door, on a

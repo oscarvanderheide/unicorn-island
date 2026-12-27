@@ -479,6 +479,10 @@ export const LIG = 20,
   QUILTS = 20;
 // swimming seen from the side, how far her head is turned back up from her body, which lies along the water
 const HEAD_UP = 0.8;
+/** the slide's ladder (toys.js), in her card's measure (0.005 of the world): from rung to rung, and how far it leans */
+export const KLIM = { rung: 31, slant: 0.2235, foot: 10 };
+/** the seesaw's handle from its seat (toys.js), in her card's measure, and half of how far the plank tips */
+export const WIP = { at: [50, 46], tip: 0.165 };
 const clamp01 = v => Math.max(0, Math.min(1, v));
 function rig(o, view, pose, f) {
   // ('duik': lying along under water, both arms ahead as in 'up')
@@ -869,6 +873,54 @@ function rig(o, view, pose, f) {
     // jumping bales of straw (strawjump.js). 'bok' the leapfrog: her legs out before her, one each side, her hands down on the top bale;
     // 'sprong' the hop: one leg far ahead, the other behind, her arms up; 'duw' both hands flat against the pile;
     // 'trap0' to 'trap3' her legs kicking, on her tummy up on the pile or head first in the hay
+    // up a ladder: 'klim0' .. 'klim7' are two rungs of it. The foot that stands stays on its rung while she goes up, the other
+    // one reaches for the next; her hands on the rails the other way about. 'klimduw': at the top, both hands against what is up there
+    const klim = /^klim(\d|duw)$/.exec(pose);
+    if (klim) {
+      const push = klim[1] === 'duw',
+        u = push ? 3 : +klim[1] / 4,
+        wave = q => (((q % 2) + 2) % 2 < 1 ? (((q % 2) + 2) % 2) - 0.5 : 1.5 - (((q % 2) + 2) % 2)) * KLIM.rung,
+        n = wave(u),
+        v = wave(u + 1),
+        on = (x, dy) => x - KLIM.slant * dy;
+      r.over = true;
+      r.hipN = [cx + 5, o.hem - 8];
+      r.hipF = [cx - 3, o.hem - 10];
+      r.footN = [on(cx + 20, n), o.foot - 10 + n];
+      r.footF = [on(cx + 20, v), o.foot - 12 + v];
+      r.handN = push ? [cx + 13 + A * 1.05, sh - 2] : [on(cx + 46, v), sh - 8 + v * 0.9];
+      r.handF = push ? [cx + 8 + A * 1.1, sh - 10] : [on(cx + 46, n), sh - 10 + n * 0.9];
+    }
+    // on a seesaw: 'wip0' (her end up) .. 'wip4' (her end down): astride, both hands on its handle wherever that is as the plank
+    // tips (she leans half as far as the plank does); 'wipL': thrown up off it, still sitting, her arms in the air
+    const wip = /^wip([0-4L])$/.exec(pose);
+    if (wip) {
+      const flies = wip[1] === 'L',
+        q = flies ? 0 : (+wip[1] - 2) / 2,
+        a = q * WIP.tip,
+        hx = cx - 2 + WIP.at[0] * Math.cos(a) - WIP.at[1] * Math.sin(a),
+        hy = o.hem + 10 - WIP.at[1] * Math.cos(a) - WIP.at[0] * Math.sin(a);
+      r.over = true;
+      r.hipN = [cx + 5, o.hem - 9];
+      r.hipF = [cx - 1, o.hem - 11];
+      r.footN = flies ? [cx + 24 + L * 0.6, o.hem + 6] : [cx + 21 - q * 5, o.hem - 8 + L * (0.86 + 0.1 * q)];
+      r.footF = flies ? [cx + 14 + L * 0.6, o.hem + 12] : [cx + 13 - q * 5, o.hem - 8 + L * (0.84 + 0.1 * q)];
+      r.handN = flies ? [cx + 13 + A * 1.2, sh - A * 0.85] : [hx, hy];
+      r.handF = flies ? [cx - 12 - A * 1.3, sh - A * 0.7] : [hx + 3, hy - 3];
+    }
+    // down a slide, her legs along the chute, both arms in the air
+    // ('glijv': where it levels out)
+    if (pose === 'glij' || pose === 'glijv') {
+      const l = L + 20,
+        down = pose === 'glij' ? 0.45 : 0.05;
+      r.toe = 1;
+      r.hipN = [cx + 6, o.hem - 8];
+      r.hipF = [cx, o.hem - 12];
+      r.footN = [cx + 6 + l * 0.89, o.hem - 8 + l * down];
+      r.footF = [cx + l * 0.89, o.hem - 12 + l * down];
+      r.handN = [cx + 13 + A * 1.3, sh - A * 0.95];
+      r.handF = [cx - 12 - A * 1.45, sh - A * 0.8];
+    }
     if (pose === 'bok') {
       r.over = true;
       r.hipN = [cx + 6, o.hem - 8];
