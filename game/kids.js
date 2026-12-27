@@ -1310,7 +1310,7 @@ const collar = (g, o, cx) =>
 function eyeAt(g, x, y, r, eyes) {
   // ('up': looking up, thinking: the dot a little higher)
   if (eyes === 'up' || eyes === 'confused') y -= r * 0.45;
-  if (eyes === 'sad') y += r * 0.3;
+  if (eyes === 'sad') y += r * 0.12;
   if (eyes !== 'shut') {
     ink(g, '#33262e', E(x, y, r * 0.86, r * 1.08));
     ink(g, '#fff', E(x + r * 0.3, y - r * 0.4, r * 0.32, r * 0.32));
@@ -1344,10 +1344,11 @@ function moody(g, mood, l, r, m, col, brows = [true, true]) {
   const sad = mood === 'sad',
     // (sad: the inner ends up, the outer ones down. Confused: one low, its inner end never down (that is cross), the other high up in an arch)
     brow = ([x, y], s) =>
-      stroke('#33262e', 3.4, () => {
+      // (sad only a little: thinner, hardly slanting. Steep ones over a deep mouth made her look heartbroken)
+      stroke('#33262e', sad ? 2.7 : 3.4, () => {
         if (sad) {
-          g.moveTo(x + s * 8, y - 8);
-          g.quadraticCurveTo(x + s * 1, y - 11, x - s * 6, y - 16);
+          g.moveTo(x + s * 7, y - 11);
+          g.quadraticCurveTo(x + s * 1, y - 13.5, x - s * 5.5, y - 14.8);
         } else if (s < 0) {
           g.moveTo(x - 7, y - 8.5);
           g.quadraticCurveTo(x, y - 13, x + 7, y - 11.5);
@@ -1360,7 +1361,7 @@ function moody(g, mood, l, r, m, col, brows = [true, true]) {
   if (brows[1]) brow(r, 1);
   const [x, y] = m;
   stroke(col || '#8a3d4c', 3.4, () => {
-    if (sad) g.arc(x, y + 7, 7.5, Math.PI * 1.17, Math.PI * 1.83);
+    if (sad) g.arc(x, y + 9.5, 10, Math.PI * 1.32, Math.PI * 1.68);
     else {
       g.moveTo(x - 7, y + 2.5);
       g.quadraticCurveTo(x - 3.5, y - 2, x, y + 1);
@@ -1370,7 +1371,7 @@ function moody(g, mood, l, r, m, col, brows = [true, true]) {
   g.restore();
 }
 /** her head goes along with it: sad it hangs a little, confused it is on one side */
-const MOOD_TIP = { sad: 0.13, confused: -0.12 };
+const MOOD_TIP = { sad: 0.05, confused: -0.12 };
 /** "hmm": a small shut mouth pushed to one side, thinking (her pose 'think') */
 function hmm(g, x, y, col = '#8a3d4c') {
   if (!g.colour) return;
@@ -2911,12 +2912,12 @@ function kidFB(g, o, R, wear, eyes, back) {
   }
   // (dancing, her head goes along about her neck: `tip` before what belongs to it, `untip` after)
   const D = R.dance,
-    tilt = !D && !back && (o.mood === 'confused' ? -0.1 : o.mood === 'sad' ? 0.05 : 0),
+    tilt = !D && !back && (o.mood === 'confused' ? -0.1 : o.mood === 'sad' ? 0.03 : 0),
     tip = () => {
       if (D) danceTip(g, o, R);
       else if (tilt) {
         g.save();
-        g.translate(cx, o.neck + (o.mood === 'sad' ? 3 : 0));
+        g.translate(cx, o.neck + (o.mood === 'sad' ? 1 : 0));
         g.rotate(tilt);
         g.translate(-cx, -o.neck);
       }

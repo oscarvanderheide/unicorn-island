@@ -58,7 +58,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 
 | Area | The real place, and who keeps it | What is there | Page |
 | --- | --- | --- | --- |
-| Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, the round leaves behind it, one winding path, the swing over it, the lion at its last bend, the leaves; the theatre in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
+| Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, the round leaves behind it, one winding path through high grass (`tallgrass.js`, darker and a bit longer than the garden's; none where the ground changes in the east, nor between the leaves and the doors), the swing over it, the lion at its last bend, the leaves; the theatre in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
 | The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, round bushes and trees on both sides, the chameleon and his berries in the leaves on the right, the bush she hides behind on the path's right. The great doors slide open for good when she has rung (`square`) | [plan](regenboog-fair-plan.md) |
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
 | Workshop, x 7.6..22.4, z 8.6..21.7 | A paper barn, the fairy's | paint, stamps, glitter, snapper, paper rack; the open south side is for the camera | [street](regenboog-street.md), "The workshop as a paper barn" |
@@ -72,7 +72,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 - **How a thing stands is read every frame** (`fair.past('party')`, `fair.gate('stage')`, `fair.white()`), never remembered by the piece itself. That keeps it whole after a reload or a jump in the story book.
 - **Everything has a blank white twin** (`fair.twin`) until the surprise, also what is added to the garden. Never change a shared `paper()` material. Not white: she, the parrot, the jungle, the fairy, the workshop's two doors and what is behind them.
 - **She is alone from `jungle` to `party`** (`ALONE` in `fair.js`): no sister, no unicorn, no way off the island.
-- **Her face follows the story, also while she walks and stands** (`mood` in `fair.js`): sad from the landing until she is through the doors, confused from her first sight of the white fair,
+- **Her face follows the story, also while she walks and stands** (`mood` in `fair.js`): sad, but only a little (thin brows that hardly slant, a small mouth; more looks heartbroken), from the landing until she is through the doors, confused from her first sight of the white fair,
   glad from the moment she sees the two parcels come. Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a picture at each step.
 - **Camera:** one still picture per place that glides into the next, no zoom for a toy. A place that gets a picture of its own needs it upright too: `tall` and `riseTall`, and `up` for a film's shot
   with a fixed `dist` and `fov`. Upright such a shot is only a quarter as wide.
