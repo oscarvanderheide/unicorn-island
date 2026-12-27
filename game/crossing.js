@@ -388,13 +388,6 @@ const BEECH_CROWN = {
       ],
       0.6
     );
-    for (const [x, y, rx] of [
-      [122, 136, 22],
-      [196, 112, 26],
-      [278, 118, 24],
-      [350, 140, 18]
-    ])
-      ink(g, 'rgba(255,255,235,.16)', E(x, y, rx, rx * 0.3, -0.2));
   }
 };
 /** its wood, one card behind the crown: a stout silver trunk, two steep branches up into the leaves (clear of where her sister's
@@ -430,20 +423,7 @@ const BEECH_WOOD = {
         C(112, 118, 144, 40, 13, 8)
       )
     );
-    // the lit side, and the short level marks a beech has in its bark
-    ink(
-      g,
-      'rgba(255,252,240,.3)',
-      SM([
-        [78, 100],
-        [92, 100],
-        [88, 190],
-        [78, 240],
-        [52, 262],
-        [66, 234],
-        [75, 190]
-      ])
-    );
+    // the short level marks a beech has in its bark (no pale streaks or ovals on wood or leaves: they made the paper shine)
     for (const [x, y, w] of [
       [104, 104, 15],
       [88, 142, 12],

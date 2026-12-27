@@ -17,6 +17,7 @@ round it, into it, or climbs or sits on it.** So mostly buildings, and besides t
 - Water drops, smoke, confetti and stars are loose flat paper. No 3D drops.
 - What swims stands just behind a wave of the paper sea (`S.seaCrest`), so that the card hides its lower half, and casts no shadow. Before a wave it hangs over the water.
 - One thing is one kind: not half drawn, half folded.
+- **Paper is matte.** No pale ovals or streaks as a gleam on leaves, wood or cloth: they make it look like plastic. Light is a flat piece in a lighter tone.
 - **Broken is friendly too.** Soft breaks and things a bit crooked; no splinters, points or beams that cross: those frighten.
 - Two folded pieces never share a face in one plane, and what floats lies over the crests of the waves: otherwise it flickers.
 - The list of borderline cases and what was decided: `docs/plan/look.md`, "Paper or folded card".
