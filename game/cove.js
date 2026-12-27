@@ -62,3 +62,31 @@ export function cove(S, curve, sand) {
     [-18.3, 10.8]
   ];
 }
+
+/** The sandbank before the brook's mouth: `outline` its shape (lands.js). It is bare but for a bleached branch at the tip, that
+ *  came down the stream too. Gives back the spots where things come to lie, [x, z], in the crook of it */
+export function sandbank(S, outline, sand) {
+  const root = S.root,
+    [cx, cz] = [10.2, 17.6],
+    // (the wet rim, wider on the brook's side)
+    rim = outline.map(([x, z]) => {
+      const l = Math.hypot(x - cx, z - cz);
+      return [x + ((x - cx) / l) * 0.3, z + ((z - cz) / l) * (z < cz ? 0.42 : 0.24)];
+    });
+  root.add(slab(rim, sand - 0.14, 0.5, paper(WET), edgeMat));
+  S.floor(sand - 0.14, rim);
+  const wood = (pts, w, up, seed) => root.add(slab(ribbon(pts, w, seed, 0.05), sand + up, up + 0.02, paper('#cbb89c'), paper('#a48e70')));
+  wood([[10.5, 18.25], [11.05, 17.95], [11.5, 17.35], [11.7, 16.75]], t => 0.17, 0.14, 71);
+  wood([[11.15, 17.85], [10.95, 17.5], [11.0, 17.25]], t => 0.09, 0.1, 72);
+  pebble(root, 8.75, sand - 0.01, 18.35, 0.16, 0.1, 1, 0, GREYS);
+  pebble(root, 9.05, sand - 0.01, 18.45, 0.1, 0.06, 2, 1, GREYS);
+  return [
+    [9.75, 17.4],
+    [10.45, 17.2],
+    [9.05, 17.35],
+    [10.05, 17.85],
+    [11.2, 16.35],
+    [9.4, 17.85],
+    [10.55, 17.65]
+  ];
+}

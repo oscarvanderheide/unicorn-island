@@ -1,6 +1,6 @@
 // The world: where each set stands, and which sets exist together. A set file thinks in its own measure (its own middle at
 // 0, 0); the stage puts it at ORIGIN and moves everything it registers there (paper.js buildSet).
-import { blob, rng, edgeDist } from './kit.js';
+import { blob, rng, edgeDist, inPoly } from './kit.js';
 import { cutOut, inlet, soften } from './polyclip.js';
 
 /** how spread out a set is: every place on it is this much further from the set's middle than on the pixel game's map at 0.6
@@ -147,6 +147,21 @@ export function dorpLand() {
       i = SAND.findIndex(corner);
     SAND.splice(i, SAND.filter(corner).length, ...COVE);
   }
+  // the sandbank before the brook's mouth: a hook of sand off the shore south of it, that catches what the stream brings
+  const BANK = shoreThrough(
+    [[7.3, 17.2], [8.6, 17.0], [9.6, 17.1], [10.5, 16.8], [10.95, 16.1], [11.45, 15.75], [11.95, 16.2], [12.0, 17.1], [11.4, 18.0], [10.2, 18.6], [8.8, 18.8], [7.1, 19.1]],
+    83,
+    5,
+    0.04
+  );
+  {
+    const beside = ([x, z]) => x > 5 && z > 17.1 && z < 18.95,
+      i = SAND.findIndex(beside),
+      out = BANK.filter(([x, z]) => x > 5 && !inPoly(SAND, x, z)),
+      // (from the brook's side round the tip to the far side)
+      start = out.reduce((a, p, k) => (p[0] < 8.8 && p[1] < 17.6 && (a < 0 || p[0] < out[a][0]) ? k : a), -1);
+    SAND.splice(i, SAND.filter(beside).length, ...out.slice(start), ...out.slice(0, start));
+  }
   // her home's shelf, a storey above the square: its front edge curls back at the right, where the lane goes down
   const HIGH = cut(
     [
@@ -185,7 +200,7 @@ export function dorpLand() {
     86,
     0.03
   );
-  return { SAND, GRASS, HIGH, KNOLL, POND, ISLE, COVE };
+  return { SAND, GRASS, HIGH, KNOLL, POND, ISLE, COVE, BANK };
 }
 /** the forest's two bays, in its own measure (after the spread): coves [middle x, z, half width, half depth, seed] reaching
  *  up into the land from the south shore, one each side of where the village's bridge lands, so the landing glade stands

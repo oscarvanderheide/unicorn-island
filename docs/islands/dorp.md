@@ -45,6 +45,7 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
 
 - **Throwing things in the brook:** fruit, flowers, stones, the duck, even the sheep, the hen and the dog, who climb out by
   themselves. The best example of open play on this island: one action, an answer at once.
+  What floats drifts to the sea and washes up on the sandbank at the mouth, where she can take it again.
 - The mud kitchen of old planks: four parts, each answers by itself, in any order.
 - The playground (swing, slide, seesaw, sand), the ball, the dog, the duck pond and its secret crown.
 - The flower bed, the greenhouse table, bouquets for the houses. Apples and pears.
@@ -77,6 +78,7 @@ been written down yet.
 | The forest bridge's landing | A drawbridge with its keeper, on the shore behind grandma's | **Winch**, lawn left of the landing: the big wheel, its rope up to the two tall posts on the bridge, the keeper in yellow oilskins between winch and lane | the lane to the planks; the spot left of the wheel where she turns it |
 | The playground | A playground. A father on the bench minds two children | **Toys**, sand: seesaw, swing, slide side by side. **Digging**, the sand's open front: the girl with her heap and spade, the boy with his bucket and its towers beside him, the ball in front. Footprints stay a while in the sand, as on the beach. **Benches**, grass at the back, looking at the toys. A wooded ridge closes it off from the pond | the front of the sand: the ball |
 | The duck pond | A park pond. The fisher's place | **Pond**, stone rim: the hat duck, the mother duck and her four ducklings (`pondfolk.js`), lilies, reeds, the fisher on the north-east bank, the ring she dives from. **Lip**, where the brook leaves: the paper boat. **South bank**, high grass: white and pink daisies standing in the grass itself, no bed under them; pinwheel | walking round it; the paper aeroplane on the north lawn |
+| The sandbank (`cove.js`, `brookplay.js`) | A hook of sand off the shore south of the brook's mouth, thrown up by the stream. **No keeper** | **Bank**, bare sand with a wet rim: whatever was thrown in the brook washes up in its crook, seven spots, the oldest floats off when an eighth comes; a duck and a yellow flower lie there from the start, to say what it is. A bleached branch at the tip, two pebbles. Stones sink and never come | the crook itself: she takes a thing off the sand and throws it in again |
 | The cove (`cove.js`) | The corner where the gardens' shore meets the pond's, out of the wind. **No keeper; it lies wild** | **Sand**, wide, in one hollow curve with a darker wet edge below it; a heap of boulders at both ends, a few pebbles, grass at the foot of the bank. **Rock**: three flat stones in the water lead out to a broad one; no sailing boat's round goes through it | the sand itself; standing on the rock, looking at the sea |
 | The brook and its north bank | A brook from the pond to the sea. **No keeper; the bank grows wild** | **Water**: the paper boat's lane to the sea; the pool at the orchard, where things are thrown in and drift off under the footbridge, the garden footbridge with its lantern. On the north bank low high-grass with buttercups, and a second lantern | following the boat along the water |
 | The fortune teller's islet | The cat's hut on its own small island where it is always early evening. She keeps it (`fortune.js`, `fortuneisle.js`) | **Hut**, lawn of a cooler green: lavender walls, a night-blue hat of a roof with its star, paper stars on threads from the eaves, the cat's face in the round window over the door until somebody is close. **Moon stones**: five from the long arched footbridge to the door, a sickle first and a full moon last. **Grove**, darker moss: blue pines round the hut's back, low ones on the left. No moon with a face over them: it did not belong. A few strips of mist on the water | the lawn in front: the tortoise, and walking the stones |
@@ -89,7 +91,7 @@ has to show over it (fruit, the brook, the playground). It bends for the dog, sh
 flower garden, the mud kitchen's bank, the landing mat and drawbridge, the fortune teller's islet. Map: [grass-maps/dorp.jpg](grass-maps/dorp.jpg).
 Test: `ONLY=dorp node cdp.mjs tests/t-wildgrass.mjs`.
 
-**The shore**: a ribbon of sand round the whole island, a step lower than the grass; footprints stay in it a while. Only the cove has a shape of its own so far. Ideas for
+**The shore**: a ribbon of sand round the whole island, a step lower than the grass; footprints stay in it a while. The cove and the sandbank have a shape of their own. Ideas for
 the rest, not built: [grass-maps/shore.jpg](grass-maps/shore.jpg). Test: `node cdp.mjs tests/t-dorp-shore.mjs`.
 
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):

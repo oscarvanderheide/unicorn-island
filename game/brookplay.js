@@ -9,6 +9,7 @@
 //                floats, and two colours that meet mix as paint does. The duck squeaks, the ball bounces on the water
 //   the water    a tap splashes, a finger drawn through it pulls everything along. What she holds goes in with a tap on it
 //   the stream   takes it all along under the footbridge, down the little fall and out to sea; a finger takes things out again
+//   the sandbank off its mouth (cove.js) catches what the stream brings: there it lies until she takes it and throws it in again
 //   animals      see `swimmer`: a finger lifts one up and drops it in. Under it goes, up it comes, it paddles to its own bank,
 //                climbs out, shakes itself dry, and walks back to where it was
 import { THREE, inPoly } from './kit.js';
@@ -240,7 +241,7 @@ function dyes(root, way, to, speedAt) {
 }
 
 /** o: { path: the stream's course [[x, y, z], ...] out to sea, wide(x, z), green: how far along the water is coloured, y: the
- *  ground, pool: [x0, x1], crates: [{ x, z, w, has: [kinds] }], fruit (loosefruit.js), bunch (props.js), boat, under: the decks } */
+ *  ground, pool: [x0, x1], crates: [{ x, z, w, has: [kinds] }], wash: { spots: [[x, z], ...] on the sandbank, y: its height, first: the kinds that lie there from the start }, fruit (loosefruit.js), bunch (props.js), boat, under: the decks } */
 export function brookPlay(S, o) {
   const { sfx, girl } = S,
     { y, fruit, bunch } = o,
@@ -480,7 +481,7 @@ export function brookPlay(S, o) {
     }
     const ok = S.free(x + ox, z + oz, y),
       [tx, tz] = ok ? [x, z] : t.was;
-    fly(t, [tx, y + 0.01, tz], ok ? 0.25 : 0.5, ok ? 0 : 0.5, () => {
+    fly(t, [tx, (S.heightAt(tx + ox, tz + oz) ?? y) + 0.01, tz], ok ? 0.25 : 0.5, ok ? 0 : 0.5, () => {
       if (t.K.melts && ok) t.slot = null;
       if (!ok && t.slot && Math.hypot(t.slot.x - tx, t.slot.z - tz) < 0.2) return goHome(t);
       if (!ok && inWater(tx, tz)) return intoWater(t, ...inWater(tx, tz), 0.4);
@@ -488,6 +489,39 @@ export function brookPlay(S, o) {
       t.tilt = 0;
       t.K.squeaks ? sfx.squeak() : sfx.thud(0.4);
     });
+  };
+  /** the last wave lays it on the sandbank, on the spot that has been empty longest. All full: the one that lies there longest floats off */
+  const ashore = [];
+  const layDown = (t, spot) => {
+    Object.assign(t, { st: 'lie', spot, tilt: (t.K.lays || 0.12) * 1.6, x: spot[0], y: o.wash.y - 0.03, z: spot[1] });
+    t.g.scale.y = t.sq = 1;
+    t.g.visible = true;
+    place(t);
+  };
+  const washUp = t => {
+    const here = q => q.st === 'lie' && q.spot && Math.hypot(q.x - q.spot[0], q.z - q.spot[1]) < 0.05,
+      taken = ashore.filter(here);
+    ashore.splice(0, ashore.length, ...taken);
+    let spot = o.wash.spots.find(q => !taken.some(a => a.spot === q));
+    if (!spot) {
+      const old = ashore.shift();
+      spot = old.spot;
+      old.spot = null;
+      fly(old, [spot[0] + 1.6, -0.9, spot[1] + 2.2], 1, 0.25, () => {
+        old.st = 'gone';
+        old.g.visible = false;
+      });
+    }
+    COUNT.ashore = (COUNT.ashore || 0) + 1;
+    ashore.push(t);
+    t.spot = spot;
+    sfx.splash(0.3);
+    S.confetti(t.x + ox, t.y + 0.1, t.z + oz, DROPS, 7, S.circleGeo, 1.4);
+    fly(t, [spot[0], o.wash.y - 0.03, spot[1]], 0.6, 0.3, () => {
+      layDown(t, spot);
+      t.K.squeaks ? sfx.squeak() : t.K.airy ? sfx.boing() : sfx.thud(0.3);
+    });
+    t.spin = 0;
   };
   /** a spot in the pool for her to throw at, from where she stands */
   const aim = () => {
@@ -779,7 +813,8 @@ export function brookPlay(S, o) {
   {
     const pos = [],
       ix = [],
-      to = way.L - 3;
+      // (with a sandbank at its mouth she stands beside its very end)
+      to = way.L - (o.wash ? 0.4 : 3);
     for (let i = 0; i <= 90; i++) {
       for (const s of [-1, 1]) {
         const p = way.at((i / 90) * to, s);
@@ -946,6 +981,13 @@ export function brookPlay(S, o) {
       }
     });
   }
+
+  // (two things lie on the sandbank already: that is what it is for)
+  (o.wash?.first || []).forEach((kind, i) => {
+    const t = make(kind, AFLOAT[kind], 'beek|' + kind);
+    layDown(t, o.wash.spots[i]);
+    ashore.push(t);
+  });
 
   /* ---------------- animals ---------------- */
   const swimmers = [];
@@ -1408,7 +1450,8 @@ export function brookPlay(S, o) {
             t.left -= dt / 22;
             paint.blot(t.d, t.v, 0.3, K.dye, dt * 1.3 * Math.min(1, t.left * 2));
           }
-          if (t.d >= way.L) {
+          if (t.d >= way.L && o.wash && !t.under) washUp(t);
+          else if (t.d >= way.L) {
             // out at sea it bobs a moment and goes under
             t.out = (t.out || 0) + dt;
             t.y -= Math.max(0, t.out - 1.5) * 0.4;

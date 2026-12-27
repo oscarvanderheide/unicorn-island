@@ -56,7 +56,7 @@ import { fortuneIsle, mossPatch } from './fortuneisle.js';
 import { drawbridge } from './drawbridge.js';
 import { cardField } from './cardfield.js';
 import { wildGrass, byEdge, VILLAGE } from './wildgrass.js';
-import { cove } from './cove.js';
+import { cove, sandbank } from './cove.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
@@ -124,7 +124,7 @@ export default {
     ];
 
     /* ---------------- the land: a beach, the green, and a terrace in the north where her house stands ---------------- */
-    const { SAND: SAND0, GRASS: GRASS0, HIGH, POND, ISLE, COVE } = dorpLand();
+    const { SAND: SAND0, GRASS: GRASS0, HIGH, POND, ISLE, COVE, BANK } = dorpLand();
     // her house on its shelf (docs/islands/dorp-v3-plan.md: the door near (-10, -13), nothing built on the strip south of
     // it), and where the one lane goes down off the shelf, at the bend
     const HX = -10,
@@ -686,7 +686,8 @@ export default {
       return true;
     });
     S.floor(DECK, between(EAST.x0, EAST.x1, eastPoles[0], eastPoles.at(-1), 2.4 * K, 'x'));
-    const coveTufts = cove(S, COVE, H_SAND);
+    const coveTufts = cove(S, COVE, H_SAND),
+      washed = sandbank(S, BANK, H_SAND);
     S.floor(H_SAND, SAND, 0.22);
     // the step between the beach and the green: whoever walks is up on the green already a little before its edge (and
     // comes down only a little past it), or half their card stood inside the land. In between it jumps (paper.js)
@@ -1849,7 +1850,9 @@ export default {
     ];
     for (const q of CRATES) woodCrate(S, q.x, H_GRASS, q.z, q.w, q.a);
     const theBrook = brookPlay(S, {
-        path: BROOK_WAY,
+        // (what is thrown in ends on the sandbank; the paper boat sails past it)
+        path: [...BROOK_WAY.slice(0, -1), [10.0, -0.56, 16.7]],
+        wash: { spots: washed, y: H_SAND, first: ['badeend', 'geel'] },
         wide: brookWide(),
         green: SURF.at,
         y: H_GRASS,

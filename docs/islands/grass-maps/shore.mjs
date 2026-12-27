@@ -1,4 +1,4 @@
-// Ideas for the village's shore, drawn as zones.mjs is: ZONES=shore node docs/islands/grass-maps/draw.mjs. Only 1 is built (game/cove.js).
+// Ideas for the village's shore, drawn as zones.mjs is: ZONES=shore node docs/islands/grass-maps/draw.mjs. 1 and 2 are built (game/cove.js).
 import { MAPS as GRASS } from './zones.mjs';
 export const MAPS = {
   dorp: {
