@@ -170,19 +170,33 @@ export function footOf(D, v = 0, border = 5) {
   const key = v + '|' + border + '|' + D.w + '|' + D.h;
   if (by.has(key)) return by.get(key);
   probe = probe || document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  const under = Math.ceil(D.h * 0.3),
+  const under = Math.ceil(D.h * 0.2),
     look = part => {
       const top = Math.floor(D.h * (1 - part)),
-        w = (probe.canvas.width = Math.ceil(D.w)),
-        h = (probe.canvas.height = D.h - top + under);
+        // (half as wide is enough to see it)
+        w = Math.ceil(D.w / 2),
+        h = D.h - top + under,
+        c = probe.canvas;
+      // (one canvas for all: a new size for each drawing cost most of the time)
+      if (c.width < w || c.height < h) {
+        c.width = Math.max(c.width, w);
+        c.height = Math.max(c.height, h);
+      }
+      probe.save();
+      probe.clearRect(0, 0, w, h);
+      probe.beginPath();
+      probe.rect(0, 0, w, h);
+      probe.clip();
+      probe.scale(0.5, 1);
       probe.translate(0, -top);
       probe.colour = false;
       D.draw(probe, v);
+      probe.restore();
       const d = new Uint32Array(probe.getImageData(0, 0, w, h).data.buffer);
       for (let i = d.length - 1; i >= 0; i--) if (d[i] >>> 24 > 128) return D.h - top - 1 - Math.floor(i / w);
       return null;
     },
-    low = (look(0.25) ?? look(1) ?? border) - border,
+    low = (look(0.12) ?? look(1) ?? border) - border,
     // (a pixel to spare: the rim's edge is soft)
     foot = { low, pad: Math.max(0, Math.ceil(2 - low)) };
   by.set(key, foot);

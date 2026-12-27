@@ -8,7 +8,8 @@
 const WHY = {
   cut: q => q.cut > 0.03,
   sunk: q => q.deep > 0.03,
-  floats: q => q.air > 0.05,
+  // (somebody walking on rolling ground is a little above it now and then)
+  floats: q => q.air > (q.kind === 'figure' ? 0.1 : 0.05),
   side: q => q.side > 0.08
 };
 export default async function (t) {
