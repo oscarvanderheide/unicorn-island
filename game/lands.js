@@ -140,6 +140,13 @@ export function dorpLand() {
   );
   // the beach: the same shore a good step further out (where the coast turns in sharply, what would fold over itself goes)
   const SAND = inset(GRASS, -1.35).filter(([x, z]) => edgeDist(GRASS, x, z) > 1.2);
+  // the cove: where the gardens' shore meets the pond's, the sand lies wide in the corner, in one hollow curve
+  const COVE = [...q([-14.9, 17], [-16.3, 13.2], [-21.4, 11.75], 14), [-21.4, 11.75]];
+  {
+    const corner = ([x, z]) => x > -21.4 && x < -14 && z > 10.9 && z < 17,
+      i = SAND.findIndex(corner);
+    SAND.splice(i, SAND.filter(corner).length, ...COVE);
+  }
   // her home's shelf, a storey above the square: its front edge curls back at the right, where the lane goes down
   const HIGH = cut(
     [
@@ -178,7 +185,7 @@ export function dorpLand() {
     86,
     0.03
   );
-  return { SAND, GRASS, HIGH, KNOLL, POND, ISLE };
+  return { SAND, GRASS, HIGH, KNOLL, POND, ISLE, COVE };
 }
 /** the forest's two bays, in its own measure (after the spread): coves [middle x, z, half width, half depth, seed] reaching
  *  up into the land from the south shore, one each side of where the village's bridge lands, so the landing glade stands

@@ -56,6 +56,7 @@ import { fortuneIsle, mossPatch } from './fortuneisle.js';
 import { drawbridge } from './drawbridge.js';
 import { cardField } from './cardfield.js';
 import { wildGrass, VILLAGE } from './wildgrass.js';
+import { cove } from './cove.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
@@ -123,7 +124,7 @@ export default {
     ];
 
     /* ---------------- the land: a beach, the green, and a terrace in the north where her house stands ---------------- */
-    const { SAND: SAND0, GRASS: GRASS0, HIGH, POND, ISLE } = dorpLand();
+    const { SAND: SAND0, GRASS: GRASS0, HIGH, POND, ISLE, COVE } = dorpLand();
     // her house on its shelf (docs/islands/dorp-v3-plan.md: the door near (-10, -13), nothing built on the strip south of
     // it), and where the one lane goes down off the shelf, at the bend
     const HX = -10,
@@ -685,6 +686,7 @@ export default {
       return true;
     });
     S.floor(DECK, between(EAST.x0, EAST.x1, eastPoles[0], eastPoles.at(-1), 2.4 * K, 'x'));
+    const coveTufts = cove(S, COVE, H_SAND);
     S.floor(H_SAND, SAND, 0.22);
     // the step between the beach and the green: whoever walks is up on the green already a little before its edge (and
     // comes down only a little past it), or half their card stood inside the land. In between it jumps (paper.js)
@@ -1041,6 +1043,13 @@ export default {
       blob(PLAY[0], PLAY[1], 6.7, 3.8, 68, 48, 0.05),
       blob(PLAY[0] - 5.4, PLAY[1] + 0.5, 2.9, 2.3, 69, 36, 0.05)
     ];
+    // and all along the beach, where the sand lies open
+    const beachSteps = prints(S, {
+      on: (x, z) => inPoly(SAND, x, z) && Math.abs((S.heightAt(...S.at([x, z])) ?? 99) - H_SAND) < 0.03,
+      col: '#c39f62',
+      ground: '#ecd3a0',
+      life: 40
+    });
     const playSteps = prints(S, {
       on: (x, z) => PLAYSAND.some(o => inPoly(o, x, z)),
       col: '#c39f62',
@@ -2028,7 +2037,7 @@ export default {
         // just past them (Oscar, 2026-12-21 and 22: partly on the path, then the bench partly in the flowers)
         [9.72, -0.45, 0.28, 0.5, 'sun', ['#f2c65c', '#e6b748'], true]
       ],
-      planted = [];
+      planted = coveTufts.map(([x, z]) => [x, H_SAND, z, { tuft: true }]);
     PLOTS.forEach(([cx, cz, rx, rz, kind, cs, byHouse], k) => {
       const base = yAt(cx, cz),
         up = 0.012 + layer++ * 0.003,
@@ -2159,6 +2168,7 @@ export default {
         theDog.step(e);
         theKids.step(e);
         playSteps.step(e);
+        beachSteps.step(e);
         theShed.step(e.dt);
         theSprinkler.step(e);
         thePen.step(e);

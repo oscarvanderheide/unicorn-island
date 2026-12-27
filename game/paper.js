@@ -829,6 +829,8 @@ function seaFacing(yaw) {
 const seaLife = { boats: [], fish: [], gulls: [], whale: null, figs: null };
 // the water by the beach's rowing boat, from behind it to the camera before it: a sailing boat there hides the sisters
 const inBoatPicture = (x, z) => Math.abs(x - 87.5) < 16 && z > 26 && z < 60;
+// the broad rock off the village's cove (cove.js): no boat's round goes through it
+const onCoveRock = b => Math.abs(Math.hypot(b.cx + 20, b.cz - 17.3) - b.r) < 2.6;
 function* buildSeaLife(land, x0, x1, z0, z1) {
   // (close enough to the islands to be seen from them: between `far` and far + 9 steps from the nearest shore)
   const R = rng(915),
@@ -931,7 +933,7 @@ function* buildSeaLife(land, x0, x1, z0, z1) {
   // (last, so nothing else changes place)
   const whaleAt = spot(7);
   for (const b of boats)
-    for (let i = 0; i < 60 && inBoatPicture(b.cx, b.cz); i++) {
+    for (let i = 0; i < 60 && (inBoatPicture(b.cx, b.cz) || onCoveRock(b)); i++) {
       const c = spot(4);
       if (c) [b.cx, b.cz] = c;
       yield;

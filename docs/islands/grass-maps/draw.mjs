@@ -2,7 +2,7 @@
 //   node docs/islands/grass-maps/draw.mjs        keeps tmp-shots/grass-<set>.html; a browser makes the picture of it (1800 wide)
 import fs from 'node:fs';
 import path from 'node:path';
-import { MAPS } from './zones.mjs';
+const { MAPS } = await import(`./${process.env.ZONES || 'zones'}.mjs`);
 
 const W = 1800,
   COL = { go: ['#0f7a3d', '#d8ffd0'], ask: ['#d9730d', '#fff0c9'], no: ['#b3246b', '#ffd9ea'] },
@@ -32,7 +32,7 @@ for (const [set, Q] of Object.entries(MAPS)) {
       ? ''
       : M.slabs.filter(s => size(s) < 1 && s.top <= 0.02 && STONES.includes(s.col)).map(s => `<circle cx="${X(s.pts[0][0])}" cy="${Z(s.pts[0][1])}" r="${0.55 * k}"/>`).join('') +
         M.slabs.filter(s => ['#a6d3dc', '#9db3b8', '#d3c4a6'].includes(s.col) || (s.col === '#bccb84' && s.top < 0.1)).map(s => `<polygon points="${pts(s.pts)}" stroke="#000" stroke-width="${0.5 * k}"/>`).join('');
-  const area = ([kind, id, , p, , more], i) => [p, ...(more ? [more] : [])].map(q => `<path d="${round(q)}" fill="url(#${kind})" stroke="${COL[kind][0]}" stroke-width="7"/><path d="${round(q)}" fill="none" stroke="#fff" stroke-width="2"/>`).join(''),
+  const area = ([kind, id, , p, , more], i) => [p, ...(more ? [more] : [])].map(q => `<path d="${round(q)}" fill="${Q.open && kind !== "no" ? COL[kind][0] + "55" : `url(#${kind})`}" stroke="${COL[kind][0]}" stroke-width="7"/><path d="${round(q)}" fill="none" stroke="#fff" stroke-width="2"/>`).join(''),
     mid = p => { const a = p.map(q => q[0]), b = p.map(q => q[1]); return [(Math.min(...a) + Math.max(...a)) / 2, (Math.min(...b) + Math.max(...b)) / 2]; },
     badge = (kind, id, x, y, r = 25) =>
       (kind === 'no' ? `<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" rx="7"` : `<circle cx="${x}" cy="${y}" r="${r}"`) +
@@ -48,19 +48,19 @@ for (const [set, Q] of Object.entries(MAPS)) {
 <mask id="trees"><rect width="${W}" height="${H}" fill="#000"/>${M.slabs.filter((s, i) => i === 4 || i === 5).map(s => `<polygon fill="#fff" points="${pts(s.pts)}"/>`).join('')}${land.map(f => `<polygon points="${pts(f.pts)}"/>`).join('')}${M.slabs.filter((s, i) => i === 7).map(s => `<polygon points="${pts(s.pts)}"/>`).join('')}<rect x="${X(21.6)}" y="${Z(-46)}" width="${4 * k}" height="${3.4 * k}"/><rect x="${X(-28)}" y="${Z(-43.6)}" width="${3.8 * k}" height="${2.8 * k}"/></mask></defs>
 <image href="${img}" x="${X(V.x)}" y="${Z(V.z)}" width="${V.w * k}" height="${V.h * k}" preserveAspectRatio="none"/>
 ${bos ? `<rect width="${W}" height="${H}" fill="url(#wood)" mask="url(#trees)"/>` : ''}
-<g clip-path="url(#land)"><g mask="url(#keep)">${Q.zones.filter(z => z[0] !== 'no').map(area).join('')}</g></g>
+<g${Q.open ? "" : ' clip-path="url(#land)"'}><g${Q.open ? "" : ' mask="url(#keep)"'}>${Q.zones.filter(z => z[0] !== 'no').map(area).join('')}</g></g>
 ${Q.zones.filter(z => z[0] === 'no').map(area).join('')}
 ${Q.names.map(([s, x, z]) => `<text class="n" x="${X(x)}" y="${Z(z)}">${s}</text>`).join('')}
 ${Q.zones.map(([kind, id, , p, , more]) => [p, ...(more ? [more] : [])].map((q, i) => { const [a, b] = Q.tags[id]?.[i] ?? mid(q); return badge(kind, id, +X(a), +Z(b)); }).join('')).join('')}
 </svg>`;
   const col = (kind, head) => `<section><h2 style="color:${COL[kind][0]}">${head}</h2>${Q.zones.filter(z => z[0] === kind).map(([, id, name, , why]) => `<div class="r"><svg width="50" height="50">${badge(kind, id, 25, 25, 21)}</svg><p><b>${name}</b><br>${why}</p></div>`).join('')}</section>`;
   fs.writeFileSync(
-    `tmp-shots/grass-${set}.html`,
+    `tmp-shots/${Q.file || 'grass-' + set}.html`,
     `<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;width:${W}px;background:#fbf6ea;font:25px/1.25 ui-rounded,system-ui,sans-serif;color:#2c2a26}
 h1{font-size:46px;margin:22px 32px 14px}h1 small{font-size:27px;font-weight:500;margin-left:18px}svg{display:block}.b{fill:#fff;font:800 28px ui-rounded,system-ui;text-anchor:middle;dominant-baseline:central}
 .n{font:700 24px ui-rounded,system-ui;text-anchor:middle;fill:#2c2a26;stroke:#fff;stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
 main{display:grid;grid-template-columns:1fr 1fr 1fr;gap:34px;padding:22px 32px 30px}h2{font-size:32px;margin:0 0 12px}.r{display:flex;gap:14px;margin-bottom:12px}.r svg{flex:none}p{margin:0}</style>
-<h1>${Q.title}<small>${Q.start}</small></h1>${svg}<main>${col('go', 'Grass fits here')}${col('ask', 'Your call')}${col('no', 'Better kept short')}</main>`
+<h1>${Q.title}<small>${Q.start}</small></h1>${svg}<main>${col('go', Q.heads?.go || 'Grass fits here')}${col('ask', Q.heads?.ask || 'Your call')}${col('no', Q.heads?.no || 'Better kept short')}</main>`
   );
-  console.log(path.resolve(`tmp-shots/grass-${set}.html`), H);
+  console.log(path.resolve(`tmp-shots/${Q.file || 'grass-' + set}.html`), H);
 }
