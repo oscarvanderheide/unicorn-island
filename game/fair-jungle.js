@@ -11,6 +11,7 @@ import { drawKid } from './kids.js';
 import { bubbleOver } from './bubble.js';
 import { SNAKE, PARROT } from './fair-jungle-cast.js';
 import { SPOTS } from './fair.js';
+import { tallGrass } from './tallgrass.js';
 
 /* ---------------- flat drawings ---------------- */
 const pics = new Map();
@@ -506,16 +507,10 @@ export function jungle(S, fair) {
   edge(-21.8, -15.2, 34.3, ['dark'], 2.6, 3.4);
   edge(-15.4, -12.8, 32.7, ['fan', 'bush'], 1.0, 1.4);
   edge(-15.0, -7.4, 31.8, ['dark'], 2.0, 2.6);
-  // south of it, before her: a few low ones together here and there, so that she is always seen over them
+  // south of it, before her: a few low bushes out of the high grass, so that she is always seen over them
   for (const p of [
-    ['tuft', -25.6, 39.6, 0.65],
-    ['tuft', -24.8, 40.0, 0.5, 1],
     ['bush', -26.7, 40.2, 0.6],
-    ['tuft', -19.0, 41.0, 0.55],
-    ['bush', -14.9, 38.2, 0.6],
-    ['tuft', -14.0, 38.5, 0.7, 1],
-    ['tuft', -13.2, 38.1, 0.5],
-    ['tuft', -9.4, 39.6, 0.6]
+    ['bush', -14.9, 38.2, 0.6]
   ])
     plant(p);
   // the west side of the clearing, down to the sea: nothing but wood there either
@@ -780,6 +775,45 @@ export function jungle(S, fair) {
     const w = stop(box);
     return { is, w, hx: w[2], hz: w[3] };
   });
+
+  /* ---------------- high grass under the trees, darker and longer than the garden's (tallgrass.js): on both sides of the path, open where
+     something lies or is played with. None in the east, which changes (EDGES), and none between the leaves and the doors ---------------- */
+  const OPEN = [
+      // [x, z, half its width, half its depth]
+      [SPOTS.landing[0] + 0.1, SPOTS.landing[1] + 0.2, 2.5, 1.5],
+      [-25.0, 35.0, 2.3, 0.7],
+      [SPOTS.snake[0], SPOTS.snake[1] + 0.2, 0.9, 0.7],
+      [-10.4, 33.6, 1.7, 0.8]
+    ],
+    fromWay = (x, z) =>
+      Math.min(
+        ...WAY.slice(1).map(([bx, bz], i) => {
+          const [ax, az] = WAY[i],
+            [dx, dz] = [bx - ax, bz - az],
+            u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+          return Math.hypot(ax + dx * u - x, az + dz * u - z);
+        })
+      ),
+    ramp = (d, w) => Math.max(0, Math.min(1, d / w)),
+    high = (x, z) => {
+      let h = ramp(fromWay(x, z) - 1.2, 0.7) * ramp(1.0 - x, 0.8) * ramp(x + 29.4, 1) * ramp(42.4 - z, 1.2);
+      // (the leaves come down here, and behind them is the way to the bell)
+      if (x > -7.4) h *= ramp(z - 33.2, 0.7);
+      for (const [a, b, w, d] of OPEN)
+        h *= ramp((Math.hypot((x - a) / w, (z - b) / d) - 1) * Math.min(w, d) - 0.3, 0.7);
+      return h ? 0.5 + h * 0.8 : 0;
+    },
+    grass = tallGrass(S, {
+      box: [-29.4, 32.6, 1.1, 42.4],
+      high,
+      hues: ['#3f7550', '#5a9163', '#528a5b', '#79ad74'],
+      daisies: false,
+      walkers: () => {
+        const f = fair.parts.lion?.f,
+          [ox, oz] = S.at([0, 0]);
+        return f?.g.visible ? [[f.x - ox, f.z - oz, 0.7]] : [];
+      }
+    });
 
   /* ---------------- the curtain of leaves over the end of the path: she pushes it apart, and there stand the doors ---------------- */
   const shut = stop([-6.9, 31.4, 1.1, 32.5]),
@@ -1262,6 +1296,7 @@ export function jungle(S, fair) {
     step({ dt }) {
       missing.step(dt);
       clock += dt;
+      if (S.where() === 'regenboog') grass.step({ dt });
       if (S.where() === 'regenboog' && snake.g.visible) snakeStep(dt);
       lianas.forEach((g, i) => (g.rotation.z = Math.sin(clock * 0.8 + i * 1.9) * 0.035));
       if (meet >= 0 && S.playing() !== meeting) meet = -1;
