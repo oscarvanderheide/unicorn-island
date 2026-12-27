@@ -2104,6 +2104,8 @@ export default {
       ground: yAt,
       figs: () => [S.eggCard(), theDog.f, ...theHerd.figs, ...theFruit.all.map(b => b.f)],
       hues: ['#729a46', '#8fb35c', '#8fb554', '#b9d480'],
+      fine: true,
+      apart: 0.27,
       // (buttercups: the daisies are the fair's)
       daisies: ['#f7d55c', '#e0a63a']
     });

@@ -83,7 +83,8 @@ been written down yet.
 
 **High grass** (`game/wildgrass.js`, how it bends: `tallgrass.js`): ten patches she can run through, which bend and close again, with short lawn between
 them: behind the flower garden, south of the pond, round the hammock (short under it), between the brook and the jetty, at the foot of her hill, under the
-fruit trees, on the brook's north bank, along the east beach, behind the playground and on the pines' ridge. Fresh green with buttercups. Lower where something
+fruit trees, on the brook's north bank, along the east beach, behind the playground and on the pines' ridge. Fresh green with buttercups, of loose thin blades (`fine`): the fair garden's broad fans read as
+little crowns on this plain lawn. Lower where something
 has to show over it (fruit, the brook, the playground). It bends for the dog, sheep, hen, egg and fallen fruit too. Kept short: her front garden, the
 flower garden, the mud kitchen's bank, the landing mat and drawbridge, the fortune teller's islet. Map: [grass-maps/dorp.jpg](grass-maps/dorp.jpg).
 Test: `ONLY=dorp node cdp.mjs tests/t-wildgrass.mjs`.
