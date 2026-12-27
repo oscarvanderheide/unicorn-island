@@ -1,14 +1,13 @@
-// The gnomes by the bluebells (docs/islands/bos.md): four little doors, three in fat old trees and one in a stump. A tap at
+// The gnomes by the bluebells (docs/islands/bos.md): four little doors, three in fat old pines and one in a stump. A tap at
 // a door and its gnome comes out and climbs on top of the others. They want to be as tall as she is. With all four up,
 // the top one looks her in the eye and lifts his hat; then the lot comes down, and they get up with each other's hats on.
 // The order matters: somebody who carries a gnome much bigger than himself gives way at once.
 import { THREE } from './kit.js';
 import { standCard } from './cardfield.js';
-import { E, S as curve, P, C, U, piece, ink, line, eye } from './cut.js';
+import { E, S as curve, P, C, U, piece, ink, line, eye, rng } from './cut.js';
 
 const SKIN = '#F3C6A0',
   DARK = '#4B3D3D',
-  BARK = '#7A5A3E',
   WOOD = '#C79A66',
   GLOW = '#F6D98A';
 // `size`: how tall with his hat on, in steps, the biggest first; his door has the colour of his hat
@@ -161,16 +160,22 @@ const hole = (g, x, y) => {
     )
   );
 };
-const oldTree = (leaf, leaf2) => ({
+// Their homes are of this wood: a pine as pineTree cuts it (flowercards.js), tiers with a zigzag hem and a lit side, only
+// very old and fat, so that a door fits in the trunk.
+const TRUNK = '#6b4e36',
+  LIT = 'rgba(255,240,210,.13)',
+  SHADE = 'rgba(50,28,22,.16)';
+const oldPine = (green, seed) => ({
   w: 300,
   h: 420,
   draw(g) {
+    const R = rng(seed);
     piece(
       g,
-      BARK,
+      TRUNK,
       P([
-        [100, 230],
-        [200, 230],
+        [98, 220],
+        [202, 220],
         [208, 340],
         [244, 408],
         [194, 398],
@@ -180,70 +185,118 @@ const oldTree = (leaf, leaf2) => ({
         [92, 340]
       ])
     );
+    // (folded: a lit side and one in the shade)
     ink(
       g,
-      'rgba(255,240,210,.14)',
+      LIT,
       P([
-        [104, 230],
-        [122, 230],
-        [112, 396],
-        [74, 402],
-        [98, 340]
+        [98, 220],
+        [120, 220],
+        [116, 344],
+        [106, 398],
+        [56, 408],
+        [92, 340]
       ])
     );
-    piece(
+    ink(
       g,
-      leaf2,
-      curve([
-        [30, 190],
-        [44, 90],
-        [150, 30],
-        [256, 90],
-        [270, 190],
-        [210, 236],
-        [150, 222],
-        [90, 236]
+      SHADE,
+      P([
+        [184, 220],
+        [202, 220],
+        [208, 340],
+        [244, 408],
+        [194, 398],
+        [188, 344]
       ])
     );
-    piece(
-      g,
-      leaf,
-      curve([
-        [60, 150],
-        [80, 70],
-        [150, 22],
-        [220, 70],
-        [236, 150],
-        [150, 176]
-      ])
-    );
+    [
+      [128, 112, 262, 6],
+      [104, 62, 188, 5],
+      [74, 12, 114, 4]
+    ].forEach(([half, top, bot, teeth], i) => {
+      const hw = half + (R() - 0.5) * 8,
+        x = 150 + (R() - 0.5) * 8,
+        pts = [
+          [x, top],
+          [x + hw, bot]
+        ];
+      for (let n = 1; n < teeth * 2; n++) pts.push([x + hw - (n / teeth) * hw, bot + (n % 2 ? 13 + R() * 6 : 0)]);
+      pts.push([x - hw, bot]);
+      piece(g, green, P(pts), 1 - i * 0.1);
+      ink(
+        g,
+        'rgba(255,252,225,.16)',
+        P([
+          [x, top + 6],
+          [x - hw + 8, bot - 2],
+          [x - hw * 0.25, bot - 2]
+        ])
+      );
+    });
     hole(g, 150, 402);
-    piece(g, WOOD, E(150, 304, 11, 11), 0.4);
-    ink(g, GLOW, E(150, 304, 7.5, 7.5));
+    piece(g, WOOD, E(150, 312, 11, 11), 0.4);
+    ink(g, GLOW, E(150, 312, 7.5, 7.5));
   }
 });
+// one of them that was sawn off: the same bark, folded the same way, its top cut straight
 const stump = {
   w: 170,
   h: 130,
   draw(g) {
     piece(
       g,
-      BARK,
+      TRUNK,
       P([
-        [42, 36],
-        [128, 36],
-        [132, 84],
+        [40, 32],
+        [130, 32],
+        [134, 84],
         [160, 122],
         [118, 114],
         [85, 122],
         [52, 114],
         [10, 122],
-        [38, 84]
+        [36, 84]
       ])
     );
-    piece(g, '#E2C79A', E(85, 34, 45, 15), 0.6);
-    ink(g, '#C79A66', E(85, 34, 27, 8));
-    ink(g, '#E2C79A', E(85, 34, 22, 6));
+    ink(
+      g,
+      LIT,
+      P([
+        [40, 32],
+        [60, 32],
+        [58, 88],
+        [52, 114],
+        [10, 122],
+        [36, 84]
+      ])
+    );
+    ink(
+      g,
+      SHADE,
+      P([
+        [114, 32],
+        [130, 32],
+        [134, 84],
+        [160, 122],
+        [118, 114],
+        [116, 88]
+      ])
+    );
+    const top = k =>
+      P(
+        [
+          [-46, 1],
+          [-26, -13],
+          [20, -15],
+          [46, -3],
+          [28, 12],
+          [-20, 14]
+        ].map(([x, y]) => [85 + x * k, 32 + y * k])
+      );
+    piece(g, '#D9B88A', top(1), 0.6);
+    ink(g, WOOD, top(0.62));
+    ink(g, '#D9B88A', top(0.46));
     hole(g, 85, 114);
   }
 };
@@ -289,7 +342,7 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
   const { root, sfx, girl } = S,
     [ox, oz] = S.at([0, 0]),
     unit = 2.9 / 420,
-    LEAVES = [['#8FAE55', '#728F44'], ['#86A64F', '#69863F'], null, ['#93B05A', '#768F48']];
+    GREENS = ['#6f9670', '#7fa676', null, '#5f8665'];
   // (the flowers by the doors: also those of saves from when one gnome planted them)
   const planted = () => Math.min(3, S.gear.woodFlowers ?? Math.max(0, ...(S.gear.gardens || [])));
 
@@ -299,7 +352,7 @@ export function gnomeTower(S, { homes, spots, ground, flutter }) {
       place = new THREE.Group();
     place.position.set(x, ground(x, z), z);
     root.add(place);
-    const wood = standCard(i === 2 ? stump : oldTree(...LEAVES[i]), i === 2 ? 130 * unit : 2.9);
+    const wood = standCard(i === 2 ? stump : oldPine(GREENS[i], 71 + i * 13), i === 2 ? 130 * unit : 2.9);
     place.add(wood);
     // the door, on its hinge
     const leaf = standCard(door(o.hat), 56 * unit * 0.86),

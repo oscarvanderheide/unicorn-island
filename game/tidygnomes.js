@@ -8,7 +8,7 @@ import { standCard } from './cardfield.js';
 import { C, P, piece } from './cut.js';
 import { TALL, HEAD, body, hat } from './gnometower.js';
 
-const WOOD = '#C79A66',
+const WOOD = '#A9774A', // (darker than the brown beard it passes)
   BARK = '#7A5A3E';
 // where each stands to look at his heap, from its middle; the smallest has no rake, he uses his hands
 export const TIDY = [
@@ -50,7 +50,7 @@ export const POSES = {
   // on his way: lifted off the ground
   carry: holding([[-42, -16], [57, -60]], upright(57, -60, 46, 0.12), 0.12),
   // a fright, or a jump in the leaves: up in the air with it
-  high: holding([[-57, -93], [62, -90]], upright(62, -90, 58, 0.14), 0.14),
+  high: holding([[-57, -93], [66, -90]], upright(66, -90, 58, 0.04), 0.04),
   // one stroke: far out, pulled in, and lifted to go out again
   out: raking([-22, -48], [111, -12]),
   half: raking([-36, -49], [96, -12]),
