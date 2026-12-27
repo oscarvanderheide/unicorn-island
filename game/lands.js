@@ -147,6 +147,10 @@ export function dorpLand() {
       i = SAND.findIndex(corner);
     SAND.splice(i, SAND.filter(corner).length, ...COVE);
   }
+  // the south point: the sand runs out a little way, for the skipping stones
+  SAND.forEach((p, i) => {
+    if (p[1] > 24 && p[0] > -8.5 && p[0] < 3.5) SAND[i] = [p[0], p[1] + 1.7 * Math.sin(((p[0] + 8.5) / 12) * Math.PI) ** 2];
+  });
   // the sandbank before the brook's mouth: a hook of sand off the shore south of it, that catches what the stream brings
   const BANK = shoreThrough(
     [[7.3, 17.2], [8.6, 17.0], [9.6, 17.1], [10.5, 16.8], [10.95, 16.1], [11.45, 15.75], [11.95, 16.2], [12.0, 17.1], [11.4, 18.0], [10.2, 18.6], [8.8, 18.8], [7.1, 19.1]],

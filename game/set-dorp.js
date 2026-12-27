@@ -57,6 +57,7 @@ import { drawbridge } from './drawbridge.js';
 import { cardField } from './cardfield.js';
 import { wildGrass, byEdge, VILLAGE } from './wildgrass.js';
 import { cove, sandbank } from './cove.js';
+import { skipStones } from './skipstones.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
@@ -1872,6 +1873,17 @@ export default {
       }),
       theKitchen = mudKitchen(S, { x: -10.65, z: 10.7, a: 0.17, y: H_GRASS, brook: theBrook }),
       theHerd = brookAnimals(S, theBrook, { sheep: [-8.4, 12.3], hen: [-5.7, 11.9], dog: theDog, crates: theCrates });
+    // flat stones on the south point, to skip over the sea
+    const theSkips = skipStones(S, {
+      y: H_SAND,
+      at: [
+        [-4.1, 27.0],
+        [-3.45, 27.25],
+        [-2.7, 27.1],
+        [-2.05, 27.3],
+        [-3.0, 26.75]
+      ]
+    });
     // reeds at the duck pond's far edge, and the ducklings behind them
     const theReeds = reeds(S, pcx - 0.9, H_GRASS, pcz - 1.95, live.eend2);
     // a nest of card on the sill of the window lady's other window, clear of her roof (on the gutter it was half inside
@@ -2174,6 +2186,7 @@ export default {
         theKids.step(e);
         playSteps.step(e);
         beachSteps.step(e);
+        theSkips.step(e);
         theShed.step(e.dt);
         theSprinkler.step(e);
         thePen.step(e);
@@ -2257,6 +2270,7 @@ export default {
         dorpskat: cat,
         bootje: theBoat,
         beek: theBrook,
+        ketsen: theSkips,
         modderkeuken: theKitchen,
         kratten: theCrates,
         riet: theReeds,
