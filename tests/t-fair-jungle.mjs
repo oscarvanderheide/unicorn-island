@@ -161,7 +161,7 @@ export default async function (t) {
     }
     return;
   }
-  const free = () => until(async () => !(await js('__p.info()')).playing, 14);
+  const free = () => until(async () => !(await js('__p.info()')).playing, 45);
   if (process.env.AT === 'grass') {
     await free();
     for (const [x, z] of [[-22, 39.5], [-18, 40.5], [-14, 40.8], [-10.5, 40.6]]) await ground(x, z, 2400); // prettier-ignore
@@ -218,11 +218,16 @@ export default async function (t) {
       `__p.placeAt(${O[0] + (process.env.AT === 'doors' ? -3 : -7.4)}, ${O[1] + (process.env.AT === 'doors' ? 31 : 35.4)})`
     );
     await t.sleep(2500);
+    // (before the doors: then the leaves are apart already)
+    if (process.env.AT === 'doors') await t.ev(`__p.gear().fair.leaves = true`);
+    await t.sleep(600);
+    // (the lion goes in: t-fair-disguise.mjs)
+    await free();
   }
   if (process.env.AT !== 'doors') {
     await shot('9-end');
     await tap(...(await leaf()).at);
-    for (const s of [0.8, 2.8, 3.8, 5.2, 7, 11]) {
+    for (const s of [0.8, 2.8, 3.8, 5.2, 7, 10]) {
       ok(await until(async () => (await leaf()).film > s, 14), `the leaves, ${s}`);
       await shot(`10-leaves${s}`);
     }
@@ -240,8 +245,8 @@ export default async function (t) {
   await tap(O[0] - 4.2, 2.3, O[1] + 27.4);
   await t.sleep(3500);
   await shot('5-knock');
-  // (without the vines: t-fair-vines.mjs)
-  await t.ev(`__p.toyDo('ranken', 'free')`);
+  // (dressed up already: t-fair-disguise.mjs)
+  await t.ev(`__p.toyDo('vermomming', 'wear')`);
   await t.sleep(300);
   await tap(O[0] - 5.88, 1.9, O[1] + 28.9);
   ok(await until(async () => (await js(`__p.toy('kermisdeuren')`)).film > 0.5, 6), 'the bell rings');

@@ -40,7 +40,7 @@ Bubble = what is in the thought bubble.
    well inside, out of the rain, and lie down: each on her side, half sunk in the hay, her head on the cow in the middle, her feet to the outside (`slaapL`, `slaapR` in
    `kids.js`); the lamb against the one, the piglets at the other's feet, the egg between them. It rains on until the picture is dark. It stays dark
    a moment, and then it is morning: the sun comes up out of the sea, between the shed and the mountain, and the girls and the lamb walk out. A large
-   rainbow draws itself over the sea to behind the mountain, and they turn round to look at it. Then they hug the lamb, because it
+   rainbow draws itself over the sea to behind the mountain, and they turn round to look at it: six strips of cut paper, each with a pattern of its own, out of one paper cloud into another. Then they hug the lamb, because it
    came for them in the rain: in turns, as after the hatching. It leaps up into her arms and lays its cheek against hers (frames 6 and 7 in `drawLam`), while her sister waits
    with her hands together. They stand on the level grass: on the slope to the mud the ground hides their legs. The other animals come out after the hug. *Bubble,
    both girls: the mountain's top with the nest.* The rainbow stays some three minutes; it is only to look at. From then on the nest glows again and takes the egg.

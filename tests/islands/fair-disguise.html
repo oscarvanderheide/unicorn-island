@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Dressed up as a lion: both girls, piece by piece, from every side; and the lion's stroll</title>
+<!-- shot by tests/t-fair-lion.mjs, ONLY=suit -->
+<style>html,body{margin:0;background:#8fb08a}canvas{display:block}</style>
+<script type="module">
+import { cutout, paperCanvas } from '../../game/cut.js';
+import { drawKid } from '../../game/kids.js';
+import { FIGS } from '../../game/figures.js';
+import { LION } from '../../game/fair-lion-card.js';
+const grain = paperCanvas(512, 7),
+  c = document.body.appendChild(document.createElement('canvas')),
+  g = c.getContext('2d');
+c.width = 1500;
+c.height = 1000;
+const put = (w, h, draw, x, y, tall) => g.drawImage(cutout(w, h, draw, grain, 2, 4), x, y, (tall * w) / h, tall);
+const kid = (who, o, x, y) => put(200, FIGS[who].h, q => drawKid(q, who, o), x, y, FIGS[who].h);
+['m', 's', 'n', 'ms', 'msn'].forEach((leeuw, i) => kid('anna', { view: 'front', wear: { leeuw } }, i * 200, 10));
+kid('anna', { view: 'side', wear: { leeuw: 'msn' } }, 1050, 10);
+kid('anna', { view: 'back', wear: { leeuw: 'msn' } }, 1270, 10);
+[['front', 'stand', 0], ['side', 'stand', 0], ['back', 'stand', 0], ['side', 'walk', 3], ['front', 'up', 0], ['side', 'sit', 0], ['side', 'walk', 7]].forEach(([view, pose, f], i) =>
+  kid('fenna', { view, pose, f, wear: { leeuw: 'msn' } }, i * 210, 280)
+);
+for (let i = 14; i < 20; i++) put(LION.w, LION.h, q => LION.draw(q, i), (i - 14) * 248, 640, 215);
+window.ready = true;
+</script>

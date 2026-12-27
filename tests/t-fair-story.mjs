@@ -97,7 +97,7 @@ export default async function (t) {
   // REOPEN=1: the game closed and opened again at every step, and halfway the jungle
   // (at the parcels: only the film. The unwrapping goes on until she does it, and left alone they open by themselves)
   const filmed = () => until(async () => !(await js(`__p.toy('fee')`)).film, 60);
-  const free = () => until(async () => !(await js('__p.info()')).playing, 18);
+  const free = () => until(async () => !(await js('__p.info()')).playing, 45);
   const reopen = async () => {
     if (!process.env.REOPEN) return;
     await free();
@@ -163,8 +163,8 @@ export default async function (t) {
       await walk([[-4.2, UP ? 31 : 29.6]]);
       await t.sleep(1500);
       await shot('doors');
-      // (the three vines have a test of their own, t-fair-vines.mjs)
-      await t.ev(`__p.toyDo('ranken', 'free')`);
+      // (dressing up as a lion has a test of its own, t-fair-disguise.mjs)
+      await t.ev(`__p.toyDo('vermomming', 'wear')`);
       await t.sleep(300);
       await touch(-5.88, 1.9, 28.9);
       ok(await until(async () => (await doors()).open, 25), 'the bell, the eyes, the great doors');

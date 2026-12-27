@@ -36,7 +36,9 @@ export function lion(S, fair) {
     f = S.figure('kermisleeuw', LION),
     [x, z] = S.at(PLACE);
   // the sun on the grass, where he lies in it
-  root.add(slab(blob(PLACE[0], PLACE[1] + 0.05, 1.25, 0.5, 861, 30, 0.06), 0.034, 0.02, paper('#cfe0a0'), paper('#cfe0a0')));
+  root.add(
+    slab(blob(PLACE[0], PLACE[1] + 0.05, 1.25, 0.5, 861, 30, 0.06), 0.034, 0.02, paper('#cfe0a0'), paper('#cfe0a0'))
+  );
   f.x = x;
   f.z = z;
   let mood = 'asleep',
@@ -57,13 +59,14 @@ export function lion(S, fair) {
     }
   };
   f.onTap = () => {
-    if (S.playing() || lent) return;
+    if (S.playing() || lent || gone) return;
     // (in the middle of something: the next comes right after it. After the roar he is tired: he sleeps)
     if (act) again = act !== 'roar';
     else if (Math.hypot(girl.x - x, girl.z - z) < 3) start();
     else S.walkThen(...S.at(STAND), () => !act && !S.playing() && start(), 0.4);
   };
-  let lent = false;
+  let lent = false,
+    gone = false;
   fair.parts.lion = {
     f,
     /** he is at the party for a while (fair-keepers.js); false: back in the sun */
@@ -74,19 +77,32 @@ export function lion(S, fair) {
       f.lean = 0;
       mood = 'asleep';
       act = null;
+    },
+    /** he went in through the great doors and is not here; 'film': fair-disguise.js moves him; false: back in the sun */
+    away: is => {
+      if (is === gone) return;
+      gone = is;
+      act = null;
+      mood = 'asleep';
+      f.lean = 0;
+      if (!lent) wood().position.x = 0;
+      if (!is && !lent) [f.x, f.z] = [x, z];
     }
   };
+  const wood = () => fair.parts.jungle.wood;
   const near = () => S.where() === 'regenboog' && Math.hypot(girl.x - x, girl.z - z) < 14;
   const blown = () => {
     sfx.lion();
     sfx.gust();
-    for (let i = 0; i < 4; i++) S.confetti(x + 0.8 + i * 0.75, 0.7 + (i % 2) * 0.7, z + 0.1, LEAVES, 6, leafGeo, 2.2, true);
+    for (let i = 0; i < 4; i++)
+      S.confetti(x + 0.8 + i * 0.75, 0.7 + (i % 2) * 0.7, z + 0.1, LEAVES, 6, leafGeo, 2.2, true);
     if (!girl.walking && !S.playing() && Math.hypot(girl.x - x, girl.z - z) < 5) girl.hopV = 2.6;
   };
   return {
     step({ dt }) {
       clock += dt;
-      if (lent) return;
+      if (lent || gone === 'film') return;
+      if (gone) return void (f.g.visible = false);
       // (he goes away with the plants, as she comes behind the wall: fair-doors.js)
       const wood = fair.parts.jungle.wood;
       seen = wood.visible && wood.position.y > -3.4;
