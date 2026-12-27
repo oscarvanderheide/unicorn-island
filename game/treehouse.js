@@ -14,7 +14,7 @@
 //                  sent her down the ladder: she never got to the bar. Oscar: "i cannot seem to reach the zipline")
 import { THREE, paper, card, facet } from './kit.js';
 import { standCard } from './cardfield.js';
-import { E, U, piece, ink } from './cut.js';
+import { E, U, piece } from './cut.js';
 import { ACORN } from './forest-jokes.js';
 
 const m3 = (geo, col, o) => {
@@ -69,14 +69,6 @@ const OAK_CROWN = {
       ],
       0.6
     );
-    for (const [x, y, rx] of [
-      [150, 170, 26],
-      [238, 118, 30],
-      [330, 140, 26],
-      [400, 196, 20],
-      [226, 236, 24]
-    ])
-      ink(g, 'rgba(255,255,235,.15)', E(x, y, rx, rx * 0.3, -0.2));
   }
 };
 
