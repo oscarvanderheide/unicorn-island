@@ -58,6 +58,7 @@ import { cardField } from './cardfield.js';
 import { wildGrass, byEdge, VILLAGE } from './wildgrass.js';
 import { cove, sandbank } from './cove.js';
 import { skipStones } from './skipstones.js';
+import { channelCut, channel } from './sandchannel.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
@@ -242,7 +243,8 @@ export default {
       // (where nobody stands: the cut and a hand's width of each bank, so no card hangs out over the water)
       brookPts = ribbon(brookAll, brookWide(0.3), 476, 0.06);
     const GRASS = cutOut(NOTCHES.reduce(notch, GRASS0), brookCut),
-      SAND = cutOut(SAND0, brookCut);
+      // (and the children's channel below the playground, dug out of the sand)
+      SAND = cutOut(cutOut(SAND0, brookCut), channelCut);
     // where the course leaves an outline it starts inside: [x, z, along x, along z]
     const leaves = (line, poly) => {
       const i = line.findIndex(q => !inPoly(poly, ...q)),
@@ -689,6 +691,7 @@ export default {
     S.floor(DECK, between(EAST.x0, EAST.x1, eastPoles[0], eastPoles.at(-1), 2.4 * K, 'x'));
     const coveTufts = cove(S, COVE, H_SAND),
       washed = sandbank(S, BANK, H_SAND);
+    S.floor(null, channelCut);
     S.floor(H_SAND, SAND, 0.22);
     // the step between the beach and the green: whoever walks is up on the green already a little before its edge (and
     // comes down only a little past it), or half their card stood inside the land. In between it jumps (paper.js)
@@ -1873,6 +1876,8 @@ export default {
       }),
       theKitchen = mudKitchen(S, { x: -10.65, z: 10.7, a: 0.17, y: H_GRASS, brook: theBrook }),
       theHerd = brookAnimals(S, theBrook, { sheep: [-8.4, 12.3], hen: [-5.7, 11.9], dog: theDog, crates: theCrates });
+    // the channel the children dug from the sea, with its dam and its boat
+    const theChannel = channel(S, H_SAND);
     // flat stones on the south point, to skip over the sea
     const theSkips = skipStones(S, {
       y: H_SAND,
@@ -2187,6 +2192,7 @@ export default {
         playSteps.step(e);
         beachSteps.step(e);
         theSkips.step(e);
+        theChannel.step(e);
         theShed.step(e.dt);
         theSprinkler.step(e);
         thePen.step(e);
@@ -2271,6 +2277,7 @@ export default {
         bootje: theBoat,
         beek: theBrook,
         ketsen: theSkips,
+        geul: theChannel,
         modderkeuken: theKitchen,
         kratten: theCrates,
         riet: theReeds,
