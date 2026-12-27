@@ -57,6 +57,7 @@ import { drawbridge } from './drawbridge.js';
 import { cardField } from './cardfield.js';
 import { wildGrass, byEdge, VILLAGE } from './wildgrass.js';
 import { cove, sandbank } from './cove.js';
+import { tickleToes } from './tickletoes.js';
 import { skipStones } from './skipstones.js';
 import { shoreDress } from './shoredress.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
@@ -716,7 +717,8 @@ export default {
       return true;
     });
     S.floor(DECK, between(EAST.x0, EAST.x1, eastPoles[0], eastPoles.at(-1), 2.4 * K, 'x'));
-    cove(S, COVE, H_SAND);
+    const theCove = cove(S, COVE, H_SAND);
+    S.guide((ix, iz, own) => (own ? theCove.way.guide(ix, iz) : null));
     const washed = sandbank(S, BANK, H_SAND);
     S.floor(H_SAND, SAND, 0.22);
     // the step between the beach and the green: whoever walks is up on the green already a little before its edge (and
@@ -1915,6 +1917,8 @@ export default {
       // (the skipping stones, and where things wash up, stay easy to tell from what only lies there)
       keep: [[-3.1, 27.0 + DORP_SOUTH, 1.9], ...washed.map(([x, z]) => [x, z, 0.35]), [-17.1, 13.6, 0.6]]
     });
+    // her feet in the sea at the end of the stepping stones, and the fish that tickle them
+    const theToes = tickleToes(S, theCove.step);
     // flat stones on the south point, to skip over the sea
     const theSkips = skipStones(S, {
       y: H_SAND,
@@ -2243,6 +2247,8 @@ export default {
         playSteps.step(e);
         beachSteps.step(e);
         theSkips.step(e);
+        theCove.way.step(e);
+        theToes.step(e);
         theShed.step(e.dt);
         theMower.step(e);
         thePen.step(e);
@@ -2327,6 +2333,8 @@ export default {
         bootje: theBoat,
         beek: theBrook,
         ketsen: theSkips,
+        tenen: theToes,
+        stapstenen: theCove.way,
         modderkeuken: theKitchen,
         kratten: theCrates,
         riet: theReeds,

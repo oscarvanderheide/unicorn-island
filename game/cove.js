@@ -2,6 +2,7 @@
 // wet edge, boulders at both ends, and flat stones she can walk out over to a broad rock in the water.
 import { slab, blob, paper, ribbon, edgeMat } from './kit.js';
 import { pebble } from './props.js';
+import { hopWay } from './gorge.js';
 
 const GREYS = ['#cfc8ba', '#bdb5a6', '#ddd6c8'],
   WET = '#d6b680',
@@ -28,7 +29,10 @@ const GREYS = ['#cfc8ba', '#bdb5a6', '#ddd6c8'],
     [-18.75, 12.3, 0.08],
     [-18.95, 12.4, 0.1]
   ];
-/** `curve`: the sand's hollow edge there, `sand`: its height */
+// the low step of the broad rock, just over the water: [x, z, how wide, how deep]. She sits on its western edge (tickletoes.js)
+const STEP = [-21.2, 17.78, 0.62, 0.34];
+/** `curve`: the sand's hollow edge there, `sand`: its height. Gives back { way (hopWay: she leaps from stone to stone, step it),
+ *  step: { rim, y, back } where she sits with her feet in the water } */
 export function cove(S, curve, sand) {
   const root = S.root,
     n = curve.length - 1,
@@ -48,6 +52,8 @@ export function cove(S, curve, sand) {
     root.add(slab(blob(x, z, rx + 0.1, rz + 0.09, 40 + i, 11, 0.09), sand - 0.12, 0.6, paper('#a39c8e'), edgeMat));
     root.add(slab(blob(x, z, rx, rz, 50 + i, 10, 0.1), sand, 0.12, paper(GREYS[i % 3]), edgeMat));
   });
+  const low = sand - 0.13;
+  root.add(slab(blob(STEP[0], STEP[1], STEP[2], STEP[3], 57, 12, 0.05), low, 0.6, paper('#b9b1a3'), edgeMat));
   const [bx, bz, brx, brz] = STONES.at(-1);
   // (one narrow way over all the stones, so she does not catch between two)
   S.floor(sand, ribbon([[-17.1, 13.4], ...STONES.map(([x, z]) => [x, z])], 0.7, 61, 0));
@@ -55,6 +61,14 @@ export function cove(S, curve, sand) {
   S.floor(wet, edge);
   BOULDERS.forEach(([x, z, r, h], i) => pebble(root, x, sand - 0.01, z, r, h, i * 1.7, i, GREYS));
   SMALL.forEach(([x, z, r], i) => pebble(root, x, sand - 0.01, z, r, r * 0.6, i * 2.1, i, GREYS));
+  // (from the sand over the three stones onto the rock; its two ends are ground she walks on)
+  const way = hopWay(S, [[-17.2, 13.62, 0.3], ...STONES.slice(0, 3).map(([x, z, r]) => [x, z, r]), [-19.6, 16.95, 0.3]], sand, {
+    floor: false,
+    draw: false,
+    still: true,
+    drops: ['#cfeaf0', '#f6efe2']
+  });
+  return { way, step: { rim: [STEP[0] - STEP[2] + 0.06, STEP[1] + 0.04], y: low, back: [-20.95, 17.62, sand] } };
 }
 
 /** The sandbank before the brook's mouth: `outline` its shape (lands.js). It is bare but for a bleached branch at the tip, that

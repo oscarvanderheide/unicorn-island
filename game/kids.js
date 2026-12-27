@@ -692,7 +692,7 @@ function rig(o, view, pose, f) {
     //   rekT0..3  hanging before it with bent arms, pulled up in steps until it is at her hips
     //   rekS0..2  leaning on it with straight arms, her legs a little back, down, a little forward
     //   rekF0..6  the same with her legs folded up towards her, further each time: rolling round it
-    //   rekZ      sitting on it
+    //   rekZ      sitting on it; rekZ1..3 her feet kicked out
     //   rekK0..2  hanging by her knees: her shins folded over it, her arms and hair falling past her head
     const rek = /^rek([TSFZK])(\d?)$/.exec(pose);
     if (rek) {
@@ -732,8 +732,10 @@ function rig(o, view, pose, f) {
         r.hipF = [cx - 1, o.hem - 11];
         r.kneeN = [cx + 38, o.hem - 7];
         r.kneeF = [cx + 32, o.hem - 11];
-        r.footN = [cx + 40, o.hem + L * 0.7];
-        r.footF = [cx + 33, o.hem + L * 0.62];
+        // (n: 1 the near foot kicked out before her, 2 the far one, 3 both drawn up; tickletoes.js)
+        const kick = m => n === m || n === 3;
+        r.footN = kick(1) ? [cx + 38 + L * 0.72, o.hem - 9 - L * 0.12] : [cx + 40, o.hem + L * 0.7];
+        r.footF = kick(2) ? [cx + 32 + L * 0.72, o.hem - 14 - L * 0.12] : [cx + 33, o.hem + L * 0.62];
         r.handN = [cx + 17, o.hem - 8];
         r.handF = [cx - 4, o.hem - 8];
       }
@@ -1066,7 +1068,7 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
     r = rig(o, view, pose, f),
     top = [r.cx + (view === 'side' ? 4 : 0), o.headY - o.head - 8],
     seat = [r.cx, o.hem + 6];
-  if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar };
+  if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar, foot: r.footN };
   if (pose === 'spade') {
     const hand = view === 'side' ? r.handN : view === 'front' ? r.handR : r.handL;
     return { hand, hold: hand, top, seat };
