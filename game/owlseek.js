@@ -34,14 +34,16 @@ const FERN = {
   h: 150,
   draw(g) {
     const frond = (x0, y0, x1, y1, w, col) => {
+      // (its fat side bulges outward either way: a frond to the left was a bare white sliver)
+      const out = x1 < x0 ? -1 : 1;
       piece(
         g,
         col,
         SM([
           [x0, y0],
-          [(x0 + x1) / 2 - w * 0.4, (y0 + y1) / 2 - w],
+          [(x0 + x1) / 2 - w * 0.4 * out, (y0 + y1) / 2 - w],
           [x1, y1],
-          [(x0 + x1) / 2 + w * 0.4, (y0 + y1) / 2 + w * 0.3]
+          [(x0 + x1) / 2 + w * 0.4 * out, (y0 + y1) / 2 + w * 0.3]
         ]),
         0.5
       );

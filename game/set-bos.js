@@ -774,8 +774,10 @@ export default {
       [...W([9.0, -42.3]), 'pine'],
       [...W([-1.7, -46.3]), 'log'], // (at the clearing's back rim, just west of the way to the cave)
       [...W([-11.6, -47.4]), 'pine'], // (behind the clearing, left of the beech)
-      [...W([-15.0, -44.6]), 'fern'] // (beside the way west to the witch)
+      [...W([-16.95, -44.6]), 'fern'] // (beside the way west to the witch, just left of the ring of toadstools)
     ];
+    // (the open spot in the wood where that ring stands, right of the fern: no pine in it)
+    const RINGSPOT = W([-15.0, -44.6]);
     // every spot where she walks, and from where its camera looks: a tree may stand south of her (towards the camera) only
     // as tall as the line from the camera to her head lets it. At d steps from her towards a camera D back and H high, that
     // is 1.1 + (H - 1.1) d / D. Low growth there, the tall wood behind (the plan's "front")
@@ -852,6 +854,7 @@ export default {
     const toCam = (x, z, qx, qz, far) => z > qz && z < qz + far && Math.abs(x - qx) < 0.9 + (z - qz) * 0.35;
     const owlClear = (x, z) =>
       OWL_HIDES.some(([qx, qz, kind]) => kind !== 'pine' && Math.hypot(x - qx, z - qz) < 1.1) ||
+      Math.hypot(x - RINGSPOT[0], z - RINGSPOT[1]) < 1.1 ||
       ((x - NEST[0]) / 1.5) ** 2 + ((z - NEST[1] - 0.2) / 1.3) ** 2 < 1;
     const deepWood = cardField(S, {
       pine: {
@@ -1056,8 +1059,29 @@ export default {
     for (const [cx, cz] of rings)
       for (let i = 0, k = 7; i < k; i++) {
         const at = spotAt(cx + Math.cos((i / k) * 6.283) * 0.55, cz + Math.sin((i / k) * 6.283) * 0.42);
-        if (at) shrooms.add('toadstool', at[0], at[1], at[2], { scale: 0.75 + TR() * 0.4 });
+        if (!at) continue;
+        const scale = 0.75 + TR() * 0.4;
+        // (none in the owl's log or behind it, only before its end)
+        if (OWL_HIDES.some(([x, z, kind]) => kind === 'log' && Math.abs(at[0] - x) < 0.95 && at[2] < z + 0.12)) continue;
+        // (nor half behind the fern the fawn leaps over: LEAPS, below)
+        if (Math.abs(at[0] - ox - 0.62) < 0.6 && at[2] < oz - 1.7) continue;
+        shrooms.add('toadstool', at[0], at[1], at[2], { scale });
       }
+    // and a few by themselves beside the ways, each little group at the foot of a pine on the side away from the camera, just
+    // off where she walks: [x, z, scale], placed by hand
+    const BYWAYS = [
+      // the way east from the beech, past the man who plays a tree
+      [[7.62, -42.08, 1.1], [7.3, -42.2, 0.75], [7.98, -41.98, 0.85]],
+      // the way to the cabin
+      [[19.62, -41.72, 1.05], [19.86, -41.82, 0.75]],
+      // the way to the oak
+      [[24.28, -37.92, 0.9], [24.5, -37.74, 1.15], [24.92, -37.74, 0.75], [23.98, -37.85, 0.7]],
+      // from the witch's garden down to the hedgehog
+      [[-24.05, -36.55, 1.1], [-23.86, -36.3, 0.8], [-23.78, -36.62, 0.9]],
+      // up from the jetty to the bluebells
+      [[-20.86, -28.88, 1.0], [-20.62, -28.98, 0.75]]
+    ].map(q => q.map(([x, z, scale]) => [...W([x, z]), scale]));
+    for (const [x, z, scale] of BYWAYS.flat()) shrooms.add('toadstool', x, riseAt(x, z), z, { scale });
     // the undergrowth the fawn leaps over, on the back rim of its glade, either side of the way to the picnic: ferns, a hazel
     // bush, an old trunk (forest-jokes.js deerLeaps; from right to left)
     const LEAPS = [
@@ -1431,6 +1455,8 @@ export default {
       ...OWL_HIDES.filter(q => q[2] !== 'pine').map(([x, z]) => [x, z, 1.1]),
       ...BLUES.map(([x, z]) => [x, z, 0.3]),
       ...shrooms.cards.map(c => [c.x, c.z, c.kind === 'fern' ? 0.5 : 0.35]),
+      // (nor between those by the ways and the camera: a tuft is twice as high as they are)
+      ...BYWAYS.flat().map(([x, z]) => [x, z + 0.4, 0.45]),
       [WATCHER[0], WATCHER[1], 0.8]
     ];
     // (what stands there but the pines: round those it grows)
