@@ -125,6 +125,12 @@ function drawFine(g, v, hues, daisies, loose) {
       }
     },
     [dark, , light, tip] = hues;
+  if (loose && daisies && v === KINDS - 1) {
+    // (the flowers' tuft is not made narrow, so its blades are drawn thin)
+    for (let i = 0; i < 11; i++) blade(16 + 11.5 * (i + (R() - 0.5) * 0.5), 12 + 44 * R(), (R() - 0.5) * 24, 1.7 + R() * 0.6, [dark, hues[1], light, tip][(i * 3 + v) % 4]);
+    flowers(g, daisies);
+    return;
+  }
   if (loose) {
     // (few, each on a foot of its own with lawn between it and the next)
     for (let i = 0; i < 6; i++) blade(20 + 22 * (i + (R() - 0.5) * 0.5), 6 + 44 * R(), (R() - 0.5) * 36, 3.6 + R() * 1.2, [dark, hues[1], light, tip][(i * 3 + v) % 4]);
@@ -250,11 +256,13 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     // daisies stand together, here and there
     daisy = (x, z) => Math.sin(x * 0.9 + 1.3 * Math.sin(z * 0.7)) * Math.sin(z * 0.8 + 0.6) > 0.72;
   at.forEach(([x, z, h], i) => {
+    kind[i] = daisy(x, z) && R() < (loose ? 0.18 : 0.5) ? KINDS - 1 : Math.floor(R() * (KINDS - 1));
+    const bloom = daisies && kind[i] === KINDS - 1;
     q.position.set(x, ground(x, z), z);
     q.rotation.y = (R() - 0.5) * 0.7;
     // (a loose tuft keeps its shape when it is low: squeezed flat, its blades were one low strip)
     // (narrow: that makes its blades thin, and lets one foot press down only what is under it)
-    q.scale.set(loose ? 0.24 + h * 0.3 : 0.8 + h * 0.3, h, 1);
+    q.scale.set(loose && !bloom ? 0.24 + h * 0.3 : 0.8 + h * 0.3, loose && bloom ? Math.max(h, Math.min(0.75, h * 1.5)) : h, 1);
     if (loose) q.rotation.y = (R() - 0.5) * 1.3;
     q.updateMatrix();
     mesh.setMatrixAt(i, q.matrix);
@@ -265,8 +273,7 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
         .lerp(LIGHT, soft(x, z))
         .multiplyScalar(0.94 + R() * 0.06)
     );
-    kind[i] = daisy(x, z) && R() < 0.5 ? KINDS - 1 : Math.floor(R() * (KINDS - 1));
-    if (daisies && kind[i] === KINDS - 1) {
+    if (bloom) {
       aside[i * 3 + 2] = 1;
       blooms.push([x, z, i * 3]);
     }

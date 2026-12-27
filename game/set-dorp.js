@@ -2216,13 +2216,15 @@ export default {
         const cloth = Math.hypot(Math.max(0, 1.6 - x, x - 4.1), z - 12.4),
           coin = Math.hypot(x + 11.9, z - 20.5),
           low = Math.min(1, 0.5 + Math.max(0, cloth - 0.45) * 0.8, 0.3 + Math.max(0, coin - 0.3) * 0.9);
-        return low * byEdge(edgeDist(on, x, z));
+        // (half as high as it once was: in higher grass the blades before a footprint hide it from this low camera)
+        return 0.55 * low * byEdge(edgeDist(on, x, z));
       },
       ground: yAt,
       figs: () => [S.eggCard(), theDog.f, ...theHerd.figs, ...theFruit.all.map(b => b.f)],
       hues: ['#729a46', '#8fb35c', '#8fb554', '#b9d480'],
       fine: true,
-      apart: 0.27,
+      loose: true,
+      apart: 0.16,
       // (buttercups: the daisies are the fair's)
       daisies: ['#f7d55c', '#e0a63a']
     });
