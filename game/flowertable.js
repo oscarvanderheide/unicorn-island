@@ -1,7 +1,7 @@
 // The flower table in the village's greenhouse (docs/islands/dorp-market-garden-plan.md, 2026-12-22): she makes a flower
 // of her own from cut paper. A sheet over the game, as the colouring page is (atelier.js). No words, nothing to get right.
-//   the petals       down the left, one of each kind she has. A tap, or dragged onto the flower: a whole ring of them comes
-//                    out round the heart, one after the other. The next ring lies on top of it, smaller; a fourth takes
+//   the petals       down the left, one of each kind she has: eight, and four more from the flower lady. A tap, or dragged onto
+//                    the flower: a whole ring of them comes out round the heart, one after the other. The next ring lies on top of it, smaller; a fourth takes
 //                    the place of the top one
 //   the papers       down the right: the petals on the left are cut from the one she chose. With a paper chosen, a tap on a
 //                    ring makes that ring this paper
@@ -9,18 +9,20 @@
 //                    pushed inward shorter
 //   the heart        a tap: another one (gold, seeds, a star, a face)
 //   the puff of wind the top ring blows off
-//   the hand         the flower is ready: it goes into her hand (o.done(word), ownflower.js)
+//   the hand         the flower is ready: it goes into her hand (o.done(word), ownflower.js). Once there are three rings it swells and
+//                    glows softly, over and over, for then the flower is full; with fewer it lies still, and works too
 //   closing          the round ✕, a tap beside the sheet, Escape. What she was making lies there the next time
-import { PETALS, PAPERS, MOST, petal, reach, drawRing, drawHeart, word } from './ownflower.js';
+import { PETALS, TRAY, PAPERS, MOST, petal, reach, drawRing, drawHeart, word } from './ownflower.js';
 
 const CSS = `
 #flowertable{position:fixed;inset:0;z-index:10;background:rgba(40,52,60,.55);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
-.ft-sheet{--h:clamp(236px,calc(100vh - 44px),470px);position:relative;padding:12px;border-radius:22px;background:#f7f1e5;box-shadow:0 6px 0 #d8ccb4,0 14px 30px rgba(0,0,0,.35);box-sizing:border-box;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 20px)}
+.ft-sheet{--h:min(clamp(236px,calc(100vh - 44px),470px),calc((100vw - 64px) / var(--wide)));position:relative;padding:12px;border-radius:22px;background:#f7f1e5;box-shadow:0 6px 0 #d8ccb4,0 14px 30px rgba(0,0,0,.35);box-sizing:border-box;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 20px)}
 .ft-x{position:absolute;top:-12px;right:-30px;width:46px;height:46px;border-radius:50%;border:0;background:#f3ead8;box-shadow:0 3px 0 #b9a888,0 6px 12px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer;z-index:2}
 .ft-x svg{width:22px;height:22px}
 .ft-col{display:grid;grid-template-columns:repeat(2,auto);gap:6px;align-content:center;height:var(--h)}
+.ft-tray{grid-template-columns:repeat(var(--cols),auto)}
 .ft-col button{border:0;padding:0;cursor:pointer;touch-action:none;position:relative}
-.ft-petal{--s:calc((var(--h) - 24px) / 5);width:var(--s);height:var(--s);border-radius:14px;background:#e9d9b8;box-shadow:inset 0 2px 0 #d8c49c}
+.ft-petal{--s:calc((var(--h) - 18px) / 4);width:var(--s);height:var(--s);border-radius:14px;background:#e9d9b8;box-shadow:inset 0 2px 0 #d8c49c}
 .ft-petal canvas{width:100%;height:100%;display:block;pointer-events:none}
 .ft-petal:active canvas{transform:scale(1.12)}
 .ft-petal.fresh{animation:ftnew .9s cubic-bezier(.3,1.6,.5,1) both}
@@ -32,8 +34,8 @@ const CSS = `
 .ft-wind{background:#dcebf0;box-shadow:0 3px 0 #b4ccd4}
 .ft-done{background:#a9cf7a;box-shadow:0 3px 0 #7fa552}
 .ft-done.off,.ft-wind.off{filter:grayscale(.8);opacity:.45}
-.ft-done.ready{animation:ftready 1.6s ease-in-out infinite}
-@keyframes ftready{50%{transform:scale(1.07)}}
+.ft-done.ready{animation:ftready 1.6s ease-in-out infinite;z-index:1}
+@keyframes ftready{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(255,210,87,.35))}50%{transform:scale(1.14);filter:brightness(1.1) drop-shadow(0 0 5px #fff6dc) drop-shadow(0 0 12px #ffd257)}}
 .ft-do:active{transform:translateY(2px)}
 .ft-no{animation:ftno .35s}
 @keyframes ftno{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
@@ -41,11 +43,11 @@ const CSS = `
 .ft-board{height:var(--h);aspect-ratio:1;border-radius:16px;touch-action:none;cursor:grab;display:block;box-shadow:inset 0 0 0 3px #a67a50;min-width:0}
 .ft-ghost{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;pointer-events:none;z-index:12;filter:drop-shadow(2px 6px 4px rgba(60,40,30,.35))}
 @media (max-aspect-ratio:1/1){
-.ft-sheet{--h:min(calc(100vw - 60px),52vh);flex-direction:column}
+.ft-sheet{--h:min(calc(100vw - 60px),calc((100vh - 90px) / var(--high)));flex-direction:column}
 .ft-board{order:-1}
 .ft-col{height:auto;grid-template-columns:repeat(5,auto)}
-.ft-petal{--s:calc((min(calc(100vw - 60px),52vh) - 24px) / 5)}
-.ft-paper{--s:calc((min(calc(100vw - 60px),52vh) - 24px) / 5.5)}
+.ft-tray{grid-template-columns:repeat(4,auto)}
+.ft-paper{--s:calc((var(--h) - 24px) / 5.5)}
 .ft-do{height:auto}
 .ft-x{right:-8px;top:-18px}
 }
@@ -83,7 +85,7 @@ export function openFlowerTable(o) {
     veil = el('div', 'padbook'),
     sheet = el('div', 'ft-sheet'),
     x = el('button', 'ft-x shop-x', X_SVG),
-    tray = el('div', 'ft-col'),
+    tray = el('div', 'ft-col ft-tray'),
     board = document.createElement('canvas'),
     right = el('div', 'ft-col'),
     N = 640;
@@ -101,13 +103,18 @@ export function openFlowerTable(o) {
     beat = 0; // (the heart's little hop)
   const falling = [];
 
-  /* the petals and the papers */
-  const petalEls = PETALS.slice(0, o.petals).map((_, s) => {
+  /* the petals and the papers. Never more than four petals under each other, so that a small finger finds them: with more
+     than eight there is a third column (upright a third row), and the board makes room */
+  const three = o.petals > 8;
+  sheet.style.setProperty('--cols', three ? 3 : 2);
+  sheet.style.setProperty('--wide', three ? 2.16 : 1.91);
+  sheet.style.setProperty('--high', three ? 2.12 : 1.87);
+  const petalEls = TRAY.slice(0, o.petals).map((s, i) => {
     const b = el('button', 'ft-petal padcard'),
       c = document.createElement('canvas');
     c.width = c.height = 128;
     b.append(c);
-    if (o.fresh && o.fresh.includes(s)) b.classList.add('fresh');
+    if (o.fresh && o.fresh.includes(i)) b.classList.add('fresh');
     tray.append(b);
     let ghost = null;
     b.addEventListener('pointerdown', e => {
@@ -143,7 +150,7 @@ export function openFlowerTable(o) {
     b.addEventListener('pointercancel', up);
     // (the controller's ✕ clicks without a finger)
     b.addEventListener('click', e => e.detail === 0 && add(s));
-    return { b, c };
+    return { b, c, s };
   });
   /** one petal by itself on canvas c */
   function one(c, s) {
@@ -165,7 +172,7 @@ export function openFlowerTable(o) {
     g.fillStyle = PAPERS[paper];
     g.fill();
   }
-  const cut = () => petalEls.forEach((q, s) => one(q.c, s));
+  const cut = () => petalEls.forEach(q => one(q.c, q.s));
   const paperEls = PAPERS.map((c, i) => {
     const b = el('button', 'ft-paper padcard');
     b.style.setProperty('--c', c);
@@ -191,7 +198,7 @@ export function openFlowerTable(o) {
   const buttons = () => {
     wind.classList.toggle('off', !rings.length);
     ready.classList.toggle('off', !rings.length);
-    ready.classList.toggle('ready', rings.length > 0);
+    ready.classList.toggle('ready', rings.length >= MOST);
   };
 
   /* what is done to the flower */

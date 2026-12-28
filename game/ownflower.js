@@ -127,10 +127,64 @@ export const PETALS = [
       ['B', 0.5, 0.86, 0.46, 0.46, 0.16, 0.5],
       ['L', 0.07, 0]
     ]
+  },
+  // a star's point, cut straight: five make a star
+  {
+    n: 5,
+    does: 'sparks',
+    d: [
+      ['M', -0.05, 0],
+      ['L', -0.34, 0.47],
+      ['L', 0, 1.1],
+      ['L', 0.34, 0.47],
+      ['L', 0.05, 0]
+    ]
+  },
+  // a strip of paper bent into a loop, open in the middle
+  {
+    n: 6,
+    does: 'ring',
+    d: [
+      ['M', -0.04, 0],
+      ['B', -0.52, 0.45, -0.44, 1.07, 0, 1.07],
+      ['B', 0.44, 1.07, 0.52, 0.45, 0.04, 0],
+      ['M', 0, 0.42],
+      ['B', 0.22, 0.52, 0.24, 0.87, 0, 0.87],
+      ['B', -0.24, 0.87, -0.22, 0.52, 0, 0.42]
+    ]
+  },
+  // an arm of a snowflake
+  {
+    n: 6,
+    does: 'puff',
+    d: [
+      ['M', -0.07, 0],
+      ['L', -0.07, 0.36],
+      ['L', -0.25, 0.52],
+      ['L', -0.18, 0.64],
+      ['L', -0.07, 0.56],
+      ['L', -0.07, 0.68],
+      ['L', -0.27, 0.86],
+      ['L', -0.19, 0.98],
+      ['L', -0.07, 0.88],
+      ['L', 0, 1.1],
+      ['L', 0.07, 0.88],
+      ['L', 0.19, 0.98],
+      ['L', 0.27, 0.86],
+      ['L', 0.07, 0.68],
+      ['L', 0.07, 0.56],
+      ['L', 0.18, 0.64],
+      ['L', 0.25, 0.52],
+      ['L', 0.07, 0.36],
+      ['L', 0.07, 0]
+    ]
   }
 ];
-/** how many petals lie on the table before the woman of the cart has cut any more */
-export const FIRST = 4;
+/* (a flower's word keeps its petals by their place in this list: new ones go at the end, and none ever moves or changes) */
+/** the petals in the order they lie on the flower table: the first eight from the start, each its own at one glance also as
+ *  a whole flower; the rest, closer to those, come one by one with the flower lady's bouquets */
+export const TRAY = [0, 1, 2, 3, 9, 11, 10, 6, 4, 5, 7, 8];
+export const FIRST = 8;
 
 /** petal `s`, long L, turned a, its foot r0 from (cx, cy): a shape for piece() */
 export const petal =
@@ -146,8 +200,11 @@ export const petal =
     for (const [k, ...p] of PETALS[s].d) {
       const q = [];
       for (let i = 0; i < p.length; i += 2) q.push(...at(p[i], p[i + 1]));
-      if (k === 'M') g.moveTo(...q);
-      else if (k === 'L') g.lineTo(...q);
+      if (k === 'M') {
+        // (a second M: a hole)
+        g.closePath();
+        g.moveTo(...q);
+      } else if (k === 'L') g.lineTo(...q);
       else if (k === 'Q') g.quadraticCurveTo(...q);
       else g.bezierCurveTo(...q);
     }

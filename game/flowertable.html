@@ -29,7 +29,7 @@
 <div id="row"></div>
 <script type="module">
   import { openFlowerTable } from './flowertable.js';
-  import { wholeOf, PETALS } from './ownflower.js';
+  import { wholeOf, TRAY } from './ownflower.js';
   import { cutout } from './cut.js';
   import { PAPER } from './kit.js';
   let ac = null;
@@ -60,7 +60,7 @@
     open = () =>
       (window.__table = openFlowerTable({
         sfx,
-        petals: +(new URLSearchParams(location.search).get('petals') || PETALS.length),
+        petals: +(new URLSearchParams(location.search).get('petals') || TRAY.length),
         done(w) {
           window.__word = w;
           const D = wholeOf(w);
