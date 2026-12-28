@@ -1134,11 +1134,12 @@ export function jungle(S, fair) {
       az: wz,
       fx: 0,
       fz: 0,
-      span: 16,
+      // (the doors whole, up to their point)
+      span: 20,
       tall: 10,
-      rise: 0.13,
+      rise: 0.12,
       riseTall: 0.16,
-      ly: 2.75,
+      ly: 3.2,
       fy: 0,
       dof: 0.35,
       range: 5
