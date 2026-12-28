@@ -2,7 +2,7 @@
 // drawn right under them, how far the camera is over what is under it, whether something stands between the camera and her,
 // how fast she goes up and down, and whether she keeps going. Then where she can come down on the rock, and whether she gets off again.
 //   SET=kasteel ONLY=north,back,... SPEED=1 node cdp.mjs tests/t-flyover.mjs     strips tmp-shots/over-<way>.jpg
-//   CLIP=1: the ways as one film, tests/tmp/film-over-<island>.webm (then sh tests/tools/film-sheet.sh over-<island>)
+//   UP=1: a phone held upright. CLIP=1: the ways as one film, tests/tmp/film-over-<island>.webm (then sh tests/tools/film-sheet.sh over-<island>)
 import fs from 'node:fs';
 import { film } from './film.mjs';
 const SET = process.env.SET || 'wei',
@@ -26,12 +26,15 @@ const ALL = {
   turn: [[45.4, 0.3], [45.4, -6], [49, 5], [49, -8], [54, 3]]
   },
   strand: { tower: [[8, 2], [13.8, -4.6], [13.8, -16], [15, 4]] },
-  bos: { oak: [[20, -3], [29.2, -4.7], [29.2, -14], [29, 4]] },
+  bos: { oak: [[20, -3], [29.2, -4.7], [29.2, -14], [29, 4]], under: [[30.2, -3.2], [30.2, 6]] },
   sneeuw: { tree: [[0, 5], [0, -1.3], [0, -10], [-8.4, -8.4], [2, 5]] },
   kasteel: { keep: [[2, 12], [2, -31], [2, -44], [-9, -26], [15.6, -27], [26, -20], [4, 4]] },
   regenboog: {
     street: [[-16, 12], [-10, 14], [4, 14], [15, 14], [-3, 7], [-19, 6.7], [-41.6, 5], [-31, 5], [-3, 28], [-3, 18]],
-    coaster: [[-22, 3], [-20, -45], [20, -46], [18, 4]]
+    coaster: [[-22, 3], [-20, -45], [20, -46], [18, 4]],
+    // (off from inside the big tent, and from inside the barn)
+    tent: [[-41.6, 8.2], [-41.6, 14]],
+    barn: [[13, 12.5], [13, 20]]
   }
 },
   WAYS = ALL[SET];
@@ -45,7 +48,7 @@ export default async function (t) {
       }
       return false;
     };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', { ...(process.env.UP ? { width: 390, height: 760 } : { width: 750, height: 313 }), deviceScaleFactor: 1, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?set=${SET}&test${MORE}`);
   await until('!!window.__p', 30);
   await t.sleep(2500);
@@ -131,12 +134,12 @@ export default async function (t) {
         await until('!__p.ride().fly', 15);
       }
       await t.ev(`(__p.watch('excuse', 3), __p.placeAt(${from[0] + OX}, ${from[1] + OZ}), true)`);
-      await t.sleep(1500);
+      await t.sleep(3500);
       if (!(await t.ev('__p.ride().on'))) await t.ev('__p.mount()');
       await t.sleep(700);
     }
     await t.ev('(window.__over = [], true)');
-    const reel = clip ? null : await film(t, { every: 0.45, n: 24, cols: 6, crop: [150, 0, 450, 313], scale: 0.62, info: '__p.ride().alt.toFixed(1)' });
+    const reel = clip ? null : await film(t, { every: 0.45, n: 24, cols: 6, ...(process.env.UP ? { crop: [0, 0, 390, 760], scale: 0.4 } : { crop: [150, 0, 450, 313], scale: 0.62 }), info: '__p.ride().alt.toFixed(1)' });
     if (from) await t.ev('__p.fly()');
     for (const [x, z] of to) {
       // (told again and again, as a finger held down)
@@ -157,7 +160,7 @@ export default async function (t) {
       hid = up.filter(r => r.hid),
       vs = up.map(r => r.up || 0),
       kink = up.reduce((a, r, i) => (i && Math.abs((r.up - up[i - 1].up) / (r.c - up[i - 1].c)) > a[0] ? [Math.abs((r.up - up[i - 1].up) / (r.c - up[i - 1].c)), r] : a), [0, {}]),
-      off = up.filter(r => r.sx < 60 || r.sx > 690 || r.sy < 25 || r.sy > 290);
+      off = up.filter(r => r.sx < 60 || r.sx > (process.env.UP ? 330 : 690) || r.sy < 25 || r.sy > (process.env.UP ? 720 : 290));
     ok(low.over > 0.7, `${n}: ${L.length} frames, never nearer to what is under her than ${low.over.toFixed(2)} at ${at(low)}`);
     ok(cam.cam > 0.5, `${n}: the camera at least ${cam.cam.toFixed(2)} over what is under it, she at ${at(cam)}`);
     ok(!hid.length, `${n}: hidden behind the rock in ${hid.length} frames` + (hid[0] ? `, first at ${at(hid[0])}` : ''));

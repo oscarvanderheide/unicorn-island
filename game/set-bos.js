@@ -735,7 +735,7 @@ export default {
     const firstBeetle = ladybug(S, 4, BR[0] - 3.4, BR[1] - 5.7, 0.72);
     const theTree = treehouse(S, tx, tz); // the big oak and its treehouse (treehouse.js)
     // (its crown is higher than she flies: she goes over it, peaks.js)
-    S.peak([29.2, -4.7, 2.4], 7.8);
+    S.peak([29.2, -4.7, 2.9], 7.8, true);
     // the woodpecker's tree by the cabin and the round one in the fawn's glade (planted first, so no pine grows into them)
     const cabinTree = S.lollipop(ax + 2.12, az + 1.56, H_GRASS, 0.7, '#7fa676', '#a3c08c', 480, 1.5);
     const orchardTree = S.lollipop(SQ3[0] + 0.5, SQ3[1] - 0.2, H_GRASS, 0.65, '#93b071', '#b3c98d', 481, 1.4);

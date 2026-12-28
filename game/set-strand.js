@@ -791,6 +791,8 @@ export default {
     // its fish under one (gullgame.js). The treasure's palms stand behind it
     const bucketGame = gullGame(S, -5.4, -2.75);
 
+    // (the tallest pine on the dune: just over its tip, peaks.js)
+    S.peak([-13, -4.7, 0.8], 3.4);
     const light = lighthouse(S, 13.8, H_ROCK, -4.6),
       castle = sandcastle(S, -3.4, H_SAND, 3.2),
       bunch = bouquet(S);

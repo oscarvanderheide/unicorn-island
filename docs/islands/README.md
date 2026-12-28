@@ -86,9 +86,10 @@ where they stand.
 - **Height:** she steps up anything up to 0.34 by herself (`paper.js`, the walk's step test), so low rises (about 0.15–0.3)
   need no stairs and can be walked over anywhere. Higher tiers need card steps. Use rises at the edges and the back, not in
   the middle of a walking lane.
-- **Higher than she flies:** in the air she is 3.6 over the ground. Whatever stands higher than that, and is not too high to go over, says so where it
+- **Higher than she flies:** in the air she is 4.2 over the ground, clear of ordinary trees. Whatever stands higher than that, and is not too high to go over, says so where it
   is built with `S.peak(outline or [x, z, radius], top)` (`game/peaks.js`): she rises over it by herself and sinks again after it, the camera with
-  her. Leave out what ducks away while she flies. `tests/tools/tall-things.mjs` lists what is too high, `SET=<island> node cdp.mjs tests/t-flyover.mjs`
+  her. A roof she can stand under (the big tent, the treehouse) gets `true` as a third: from there she goes out first, just off the ground, and then up.
+  Leave out what ducks away while she flies. `tests/tools/tall-things.mjs` lists what she would still fly through, `SET=<island> node cdp.mjs tests/t-flyover.mjs`
   flies over it. The roller coaster alone is far too high: it slides into the sea as she comes near.
 - **Bridges and jetties:** where one meets the land, cut a notch out of the island's edge as wide as the planks, about
   a step deep. The deck runs into it at its own height, with two treads of the bridge's own wood up to the grass. The way

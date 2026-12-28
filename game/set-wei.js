@@ -990,6 +990,7 @@ export default {
     // between house and table
     const theBarn = barn(S, 27.8, G(27.8, -18.8), -18.8);
     S.peak([27.8, -18.8, 1.9], 5); // (its roof is a little higher than she flies)
+    S.peak([61.4, 7, 0.6], 3.7);
     const stable = shed(S, SHED[0], G(SHED[0], -9.2), SHED[1]);
     laid.push(
       [

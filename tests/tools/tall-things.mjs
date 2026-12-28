@@ -1,8 +1,9 @@
-// What stands higher than she flies (3.6 over the ground), island by island: the spots where she would fly through something
+// What stands higher than she flies there (the rising of game/peaks.js counted in), island by island: the spots where she would fly through something
 // drawn that stands still. Clusters of them, with where, how high, and how many steps wide. No list: 'nothing'.
 //   SETS=wei,kasteel node cdp.mjs tests/tools/tall-things.mjs      LEDGES=1: where she can land on the meadow's rock, too
 export default async function (t) {
-  await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?test`);
+  // (as the islands are for who can fly: the fair up out of the sea)
+  await t.go(`http://127.0.0.1:${process.env.SERVE}/game/${process.env.AT || '?test'}`);
   for (let i = 0; i < 120 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(2500);
   for (const n of (process.env.SETS || 'dorp,bos,wei,strand,regenboog,kasteel,sneeuw').split(',')) {
@@ -17,7 +18,7 @@ export default async function (t) {
           [A, B, D].forEach((v, j) => v.fromBufferAttribute(p, ix ? ix.getX(i + j) : i + j).applyMatrix4(m));
           if (Math.max(A.y, B.y, D.y) < 3.4) continue;
           const k = Math.min(40, Math.ceil(Math.max(A.distanceTo(B), B.distanceTo(D), D.distanceTo(A)) / C) + 1);
-          for (let u = 0; u <= k; u++) for (let w = 0; w <= k - u; w++) { P.copy(A).addScaledVector(B, u / k).addScaledVector(D, w / k).addScaledVector(A, -(u + w) / k); if (P.y > 3.4 && P.y < 30) put(P.x, P.y, P.z, o); }
+          for (let u = 0; u <= k; u++) for (let w = 0; w <= k - u; w++) { P.copy(A).addScaledVector(B, u / k).addScaledVector(D, w / k).addScaledVector(A, -(u + w) / k); if (P.y > 3.4 && P.y < 60) put(P.x, P.y, P.z, o); }
         }
       };
       s.root.updateMatrixWorld(true);
@@ -30,15 +31,15 @@ export default async function (t) {
         const b = new THREE.Box3().setFromObject(o);
         if (b.max.y > 3.4 && b.min.y < 20) tall(o, o.matrixWorld);
       });
-      const over = [...cells].map(([k, [y, name]]) => { const [i, j] = k.split(',').map(Number), g = __p.dbg.heightAt(i * C, j * C); return { i, j, y, name, high: y - (g ?? 0) - 3.6, g }; })
-        .filter(q => q.g === null ? q.y > 3.6 : (q.y > q.g + 3.6));
+      const over = [...cells].map(([k, [y, name]]) => { const [i, j] = k.split(',').map(Number), g = __p.dbg.heightAt(i * C, j * C); return { i, j, y, name, high: y - __p.dbg.flyAt(i * C, j * C) }; })
+        .filter(q => q.high > 0);
       const left = new Map(over.map(q => [q.i + ',' + q.j, q])), out = [];
       while (left.size) {
         const [k0, q0] = left.entries().next().value; left.delete(k0);
         const c = [q0];
         for (let n = 0; n < c.length; n++) for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const k = c[n].i + a + ',' + (c[n].j + b), q = left.get(k); if (q) { left.delete(k); c.push(q); } }
         const top = c.reduce((a, q) => (q.y > a.y ? q : a));
-        out.push({ at: [+(top.i * C - s.ox).toFixed(1), +(top.j * C - s.oz).toFixed(1)], top: +top.y.toFixed(1), cells: c.length, what: [...new Set(c.map(q => q.name))].slice(0, 3).join('/') });
+        out.push({ at: [+(top.i * C - s.ox).toFixed(1), +(top.j * C - s.oz).toFixed(1)], top: +top.y.toFixed(1), through: +Math.max(...c.map(q => q.high)).toFixed(1), cells: c.length, what: [...new Set(c.map(q => q.name))].slice(0, 3).join('/') });
       }
       return out.sort((a, b) => b.top - a.top).slice(0, 14);
     })()`);

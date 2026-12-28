@@ -1826,13 +1826,14 @@ function buildSet(def) {
     coins,
     closet,
     looks,
-    /** rock that stands higher than she flies: its outline, or [x, z, radius], and its top. She flies over it (peaks.js) */
-    peak: (pts, h) => {
+    /** rock that stands higher than she flies: its outline, or [x, z, radius], and its top. She flies over it (peaks.js). `open`: a roof
+     *  she can stand under */
+    peak: (pts, h, open = false) => {
       if (typeof pts[0] === 'number') {
         const [x, z, r] = pts;
         pts = Array.from({ length: 10 }, (_, i) => [x + Math.cos(i * 0.6283) * r, z + Math.sin(i * 0.6283) * r]);
       }
-      (s.peaks ??= []).push(peakOf(pts.map(W), h));
+      (s.peaks ??= []).push(peakOf(pts.map(W), h, open));
     },
     coinAt: (x, z, y) => {
       const [wx, wz] = W([x, z]);
@@ -5733,10 +5734,13 @@ const flight = {
     to: 0,
     low: 0,
     rise: 0,
+    up: false,
+    under: false,
     go: 1
   },
   peaks = makePeaks(() => sets),
-  ALT = 3.6,
+  // (over the tips of the ordinary trees; what is higher says so itself: S.peak)
+  ALT = 4.2,
   OUTSIDE = new Set([
     'huis',
     'hol',
@@ -5783,6 +5787,8 @@ const landable = (x, z) => {
     !OUTSIDE.has(fl.set.name) &&
     // (an island may keep some of its ground closed to a landing: the castle's, under the mist: castleland.js)
     (!fl.set.mayLand || fl.set.mayLand(x - fl.set.ox, z - fl.set.oz)) &&
+    // (nor down through a roof)
+    (flight.under || !peaks.cover(x, z)) &&
     free(x, z, fl.h)
   );
 };
@@ -5820,6 +5826,7 @@ towerThought.backlit = 1;
 function takeOff(first = false) {
   if (!ride.on || !gear.wings || flight.on || playing) return;
   flight.on = true;
+  flight.under = peaks.cover(girl.x, girl.z);
   flight.landing = false;
   flight.flights++;
   target = null;
@@ -6019,7 +6026,14 @@ function stepFlight(dt) {
     // (taking off right beside something high no faster than the picture can follow)
     off -= clamp(off * Math.min(1, dt * 1.6), -4.5 * dt, 7 * dt);
     flight.to = to;
+    // (taking off right beside something high: up to her usual height no faster than anywhere else, so that the picture keeps up)
+    const was = flight.h ?? g + flight.alt;
     flight.h = to + off;
+    flight.up = off < -0.3 && to > usual + 0.3;
+    if (flight.up) flight.h = Math.min(flight.h, was + (was < usual ? 5 : 6) * dt);
+    // (from under a roof: just off the ground till she is out)
+    flight.under &&= peaks.cover(girl.x, girl.z);
+    if (flight.under) flight.h = Math.min(flight.h, Math.max(g + 0.8, was - 2 * dt));
     flight.alt = Math.max(0, flight.h - g);
   } else {
     // (coming down: from here on she counts from the ground right under her, which may still have been on its way up to her)
@@ -9729,7 +9743,7 @@ function frame(now) {
     const st = !ownPush && toGo ? Math.min(speed * dt, toGo) : speed * dt,
       mx = (ix / il) * st,
       mz = (iz / il) * st;
-    if (flight.on) {
+    if (flight.on && !flight.under) {
       // (just off the ground beside a wall: up first, then on)
       flight.go = flight.intro
         ? 1
@@ -10444,6 +10458,8 @@ function frame(now) {
             tall: 14,
             rise: 0.42,
             riseTall: 0.58,
+            // (the beach's sea mist belongs to its dune walk)
+            mist: 0,
             ly: Math.min(flight.alt, ALT) * 0.85,
             dof: 0.3,
             range: 4,
@@ -10514,7 +10530,8 @@ function frame(now) {
     }
     camH = camDist * (portrait ? cam.riseTall : cam.rise);
     {
-      const far = Math.max(0, camDist - 45);
+      // (upright the picture stands far back while she flies: the haze begins behind her there too)
+      const far = Math.max(0, camDist - (flight.intro ? 45 : lerp(45, 25, clamp(flight.alt / ALT, 0, 1))));
       scene.fog.near = 30 + far * 1.6;
       scene.fog.far = 95 + far * 3;
       // Clear air across the whole candy island, including the airborne arrival.
@@ -10594,7 +10611,7 @@ function frame(now) {
         (footing0 + (playing ? 0 : girl.highUp || 0)) * cam.fy + 0.5 + cam.ly + (flies ? flight.rise : 0),
         lookZ
       ),
-      camCut ? 1 : Math.min(1, dt * (flies && flight.rise > 0 ? 8 : want.glide ? 4 : 2))
+      camCut ? 1 : Math.min(1, dt * (flies && (flight.rise > 0 || flight.up) ? 8 : want.glide ? 4 : 2))
     );
     if (camCut) allAwake = drawn + 3;
     camCut = false;
@@ -11416,6 +11433,8 @@ window.__p = {
     },
     girl: () => girl,
     sets: () => sets,
+    /** how high her feet are flying over (x, z) (for tests/tools/tall-things.mjs) */
+    flyAt: (x, z) => Math.max((heightAt(x, z) ?? 0) + ALT, peaks.over(x, z)),
     /** (for tests/t-doors.mjs) a door of set `name`: where she steps into it, which way, and how wide it is to a finger */
     doorOf: (name, door) => {
       const d = sets.find(q => q.name === name)?.doors.find(q => q.name === door);

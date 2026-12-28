@@ -229,8 +229,8 @@ export default {
     // the town hall, the barn's walls and beam, the great doors. (Not the jungle's high wood, that ducks when she flies: fair-doors.js; nor the
     // roller coaster, far too high to go over: that slides into the sea, fair-ride.js)
     const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-    for (const [at, h] of [
-      [[...SPOTS.carousel, 4.2], 7.3],
+    for (const [at, h, open] of [
+      [[...SPOTS.carousel, 5], 7.3, true],
       [box(-22.4, 6.4, -16.4, 7.1), 6.8],
       [[...SPOTS.swings, 1.2], 5],
       [[-26, 1.4, 1.6], 5.1],
@@ -241,9 +241,10 @@ export default {
       [box(7.4, 9.2, 7.8, 15.2), 5.7],
       [box(22.2, 9.2, 22.6, 17.8), 5.7],
       [box(7.6, 14.1, 22.4, 14.7), 5.8],
-      [box(-13.5, 27.5, 7.5, 28.1), 6.7]
+      [box(-13.5, 27.5, 7.5, 28.1), 6.7],
+      [box(-37.2, 37.2, -30.6, 37.6), 3.6]
     ])
-      S.peak(at, h);
+      S.peak(at, h, open);
     const all = Object.values(pieces),
       gather = k => Object.assign({}, ...all.map(p => p[k] || {}));
 

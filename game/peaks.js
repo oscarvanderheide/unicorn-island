@@ -62,6 +62,8 @@ export function makePeaks(sets) {
       return sum / RING.length;
     },
     roof,
+    /** is (x, z) under a roof she can stand below (`open`: the big tent, the treehouse)? There she goes out from under it first, and up then */
+    cover: (x, z) => sets().some(s => s.peaks && !s.sunk && s.peaks.some(p => p.open && inside(p, x, z))),
     /** going (dx, dz) from (x, z) with her feet at h, just off the ground beside a wall: how fast she may go, 0 to 1 */
     room(x, z, dx, dz, h) {
       for (const [d, k] of [
@@ -76,14 +78,14 @@ export function makePeaks(sets) {
   };
 }
 /** a rock for the list: its outline (the world's measure) and its top */
-export function peakOf(pts, h) {
+export function peakOf(pts, h, open = false) {
   const rim = [];
   pts.forEach(([x, z], i) => {
     const [u, w] = pts[(i + 1) % pts.length],
       n = Math.max(1, Math.ceil(Math.hypot(u - x, w - z) / 0.5));
     for (let k = 0; k < n; k++) rim.push([x + ((u - x) * k) / n, z + ((w - z) * k) / n]);
   });
-  return { pts, h, rim, box: boxOf(pts) };
+  return { pts, h, rim, open, box: boxOf(pts) };
 }
 const inside = (p, x, z) =>
   x > p.box[0] && x < p.box[2] && z > p.box[1] && z < p.box[3] && inPoly(p.pts, x, z);
