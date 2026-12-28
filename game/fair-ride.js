@@ -992,6 +992,9 @@ export function ride(S, fair) {
     ph = name;
     t = 0;
   };
+  /** still on the way up, or hanging over the top: no yelling and no arms up yet, they hold their breath. It begins where it really goes down */
+  const PLUNGE = PART.drop + 2.6,
+    hushed = () => ph === 'in' || (ph === 'rails' && s < PLUNGE);
   const cheer = (every = 1.5) => {
     if (all < cheered) return;
     cheered = all + every;
@@ -1006,7 +1009,7 @@ export function ride(S, fair) {
   const sit = dt => {
     const e = it.matrix.compose(it.position, it.quaternion, it.scale).elements,
       wild = v > 9 && wet < 0,
-      high = (hands || up > 0) && ph !== 'in';
+      high = (hands || up > 0) && !hushed();
     for (const r of riders) {
       if (r.in !== undefined && r.in < 1) continue;
       const { f, who } = r,
@@ -1331,8 +1334,10 @@ export function ride(S, fair) {
     eye,
     touch() {
       hands = true;
-      kick = Math.max(kick, 0.7);
-      if (ph === 'rails' || ph === 'fly' || ph === 'drift') cheer();
+      // (on the way up a finger only makes them shift about in their seats)
+      kick = Math.max(kick, hushed() ? 0.35 : 0.7);
+      if (hushed()) sfx.rustle(0.3);
+      else if (ph === 'rails' || ph === 'fly' || ph === 'drift') cheer();
       const off = () => {
         hands = false;
       };
@@ -1484,8 +1489,6 @@ export function ride(S, fair) {
         if (once('in', down, 0)) (sfx.thud(0.4), sfx.giggle());
         if (down > 0.7) {
           sfx.bell?.();
-          cheer();
-          up = 0.9;
           phase('rails');
           v = 0;
         }
@@ -1507,7 +1510,7 @@ export function ride(S, fair) {
       // (clack, clack, clack, up the lift; then the wheels only rush)
       const teeth = s < PART.top ? 0.95 : 4.5;
       if (!under() && Math.floor(s / teeth) !== Math.floor(before / teeth)) sfx.tick();
-      if (passed(PART.drop + 1.2)) {
+      if (passed(PLUNGE)) {
         cheered = 0;
         cheer();
         sfx.whoosh();
@@ -1531,7 +1534,7 @@ export function ride(S, fair) {
       if (passed(PART.hills + 13)) sfx.neigh();
       for (let i = 0; i < 4; i++) if (passed(PART.zigzag + 5 + i * 13)) sfx.swish(3);
       // (arms up: down the drop, over the head, over the hills, and off)
-      if (((s > PART.drop + 1.5 && s < PART.round) && !under()) || (s > PART.hills && s < PART.zigzag) || s > PART.launch + 6) up = 0.15;
+      if (((s > PLUNGE && s < PART.round) && !under()) || (s > PART.hills && s < PART.zigzag) || s > PART.launch + 6) up = 0.15;
       air = lightness();
       sit(dt);
       // (through the spray)

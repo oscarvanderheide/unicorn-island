@@ -211,7 +211,8 @@ How long: some 34 seconds on the rails, 10 in the air, 13 in the water.
   about that towards the camera. Hair on end, mouths wide open (`gil0`, `gil1`, `waai0`, `waai1` in `kids.js`); the unicorn's eyes wide.
 - **Under water** is a room of its own round the rails, seen only from inside (`deep` in `fair-ride.js`): dark below, light falling in, glowing jellyfish, a school of fish, the whale. We see their
   faces: cheeks round with air (`duik0`, `duik1`), bubbles. Slow and still, between the fastest fall and the looping: that is what makes both of them fast.
-- **A finger on the picture:** arms up, and a cheer. They also go up by themselves where it is wildest.
+- **Quiet on the way up:** the bell, the clacking of the lift, and no yelling and no arms up before the first drop, not on a finger either (they only shift about in their seats). The first yell comes as they really go down.
+- **A finger on the picture, from the first drop on:** arms up, and a cheer. They also go up by themselves where it is wildest.
 - **The star is taken in full flight,** never standing still. Time goes slowly up there for three seconds, no more. No steering, no swinging, no waiting for a tap.
 - **Mama and the castle come only at the jetty,** drawn by the light of the star: never in the ride or the splash.
 - **The station** (`fair-station.js`) is a small stage on a grassy corner of its own by the sea, with room all round and a bend of path up to it, turned so that its steps look at us (a ride's start needs ground of its own: half on the boardwalk it looked dropped there): four wide steps, boards as high as the cart's floor, a low side left and right that funnels her up. Behind the cart a paper fan as large as a house, and on it a round sign with the looping: it shows from across the garden where one gets in, and what happens there. No loose planks, no roof.

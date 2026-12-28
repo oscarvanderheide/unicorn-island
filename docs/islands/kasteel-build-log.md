@@ -15,7 +15,7 @@ Built in the night of 2026-12-21 to 22 from [kasteel-plan.md](kasteel-plan.md). 
 - Terraces: valley 0, gardens 0.5, maze 1.1, court and wings and inner court 3.1. World = set + (159.75, -0.57) (22 further east since 2026-12-22, `CASTLE_SEA` in `lands.js`: its west range had grown into the meadow's mountains).
 - Marks in the save: `kk-bal`, `kk-boog`, `kk-hof`, `kk-oost`, `kk-west`, `kk-brug`; `castleStage` reads them. Whoever had been inside the old castle counts as over the bridge. A new dream forgets them.
 - Landing: `mayLand` per stage; a save that stands on closed ground opens at the landing.
-- Mist: from the air over every closed part. While she is on the meadow other banks hang there, their faces to the meadow's mountain (`viewSpots` in `castleland.js`): under mama's stars only the castle and the mountains stand out of the cloud. On foot only the castle's own banks stay, until her last steps up the maze's stairs lift them (my choice: the castle was in every picture of the valley and gave itself away).
+- Mist: real mist, the one thing in the game that is not cut from paper (`mist.js`, a sum in the picture's last pass; no meshes, 80 KB of maps). It covers the whole island, its mountains and a little of the sea; only the valley where she lands and the castle's towers stand free. The same cloud is seen from the sea, the air, the meadow's mountain and the valley. `mistTop` in `castleland.js` says how high it lies where. It has four parts (gardens, maze, court with both wings, castle's bank), and each sinks into the ground when its part opens. On foot in the valley it stands round her behind the gate and the rocks; once the arch is open the gardens and the maze are clear, and only the court and the castle stay in it, until her last steps up the maze's stairs lift it. It never lies between her and the eye. While the cliff stands for the rowing boat it keeps behind it. In the evening it is dim and bluish, so that it is no white wall behind the fair.
 
 ![the island as it is now, from above](kasteel-map-sleeping.jpg)
 
@@ -123,7 +123,7 @@ A fresh player at 750 × 313, told nothing, spent 240 moves in the valley and ne
   wrong, not what to do; the two levels of help are as they were.
 - A tap on the gate or the lantern shakes them: the bars are heavy, the cold lantern sags on the same rope.
 - Nobody walks behind the wheel or the house any more (small mountains stand there), nor into the lake's hedge.
-- The water on a held wheel falls over its face, and the mist has a soft underside from the air.
+- The water on a held wheel falls over its face, and the mist is soft on every side.
 
 ## The new carousel in the east wing: built
 

@@ -420,6 +420,8 @@ export function voyage(S, ferry, over = null) {
       const fs = ferry.state(),
         bt = boatAt();
       cliff.step({ dt, time });
+      // (the cloud over the castle island keeps behind it: castleMist)
+      S.shared.cliffUp = cliff.near();
       if (cineT > 0) {
         cineT -= dt;
         if (cineT <= 0) ferry.cine(null);
