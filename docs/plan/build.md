@@ -54,7 +54,7 @@ Safari on an iPhone closes a page that takes too much memory, without a word: it
 - **The sea is cut where the camera looks** (`seaPieces`, `cutPiece`): whole, it has four million corners.
 - **A picture lets go of its canvas** once the graphics chip has it (`lazyTex`). Ask `t.ahead()` to make one early; `t.image` draws it again. Keep what is read from a picture by its texture, never by its canvas.
 - **Only the island she is on is drawn ahead**, and at most 32 MB of pictures nobody has seen (`drawAhead`, `HELD`).
-- **What she has left goes again**: the music of the other islands (unpacked, a track is up to 75 MB, `music.js`), and, when the chip holds more than 40 million pixels, the pictures longest out of sight (`letPicturesGo`). They are drawn again when she comes back; one painted on after it was made stays.
+- **What she has left goes again**: the music of every island but the last two (`music.js`), and, when the chip holds more than 40 million pixels, the pictures longest out of sight (`letPicturesGo`). They are drawn again when she comes back; one painted on after it was made stays.
 - **Nothing is saved before her game is back** (`saving`): the world is built with breaths between, and the save timer runs in them.
 - **A set's glued sheets keep only the places of their corners** in the page (`letGo`); their colours and facings are on the chip alone. If the chip loses its memory the game starts again from its save.
 - **The world is built with a breath after every set**, and the title's letters run without the page.
