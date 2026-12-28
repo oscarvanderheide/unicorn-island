@@ -199,13 +199,21 @@ export function track(THREE, moor = [-56.54, 20]) {
     drift = (k, out) => {
       fly(TOP, out);
       top.copy(out.p);
-      const e = ease(k),
-        down = 1 - (1 - k) * (1 - k * 0.35),
+      // (first down, then level and from behind, as a plane lands: in under the roof of the station and onto the beginning of the rails)
+      // (it hangs still for a moment when the parasol opens, and only then begins to sink)
+      const g = (k < 0.2 ? 2.5 * k * k : k - 0.1) / 0.9,
+        u = 1 - (1 - g) * (1 - g * 0.45),
+        w = 1 - u,
         a = Math.atan2(P[0].t.z, P[0].t.x),
-        sway = Math.sin(k * 21) * 0.13 * Math.min(1, k * 8) * (1 - ease((k - 0.82) / 0.18));
-      out.p.lerpVectors(top, P[0].p, e);
-      out.p.y = top.y + (P[0].p.y - top.y) * down;
-      out.p.x += sway * 5;
+        e = ease(k / 0.72),
+        sway = Math.sin(k * 21) * 0.13 * Math.min(1, k * 8) * (1 - ease((k - 0.55) / 0.2)),
+        [b0, b1, b2, b3] = [w * w * w, 3 * w * w * u, 3 * w * u * u, u * u * u],
+        near = [P[0].p.x - P[0].t.x * 12, P[0].p.y + 0.2, P[0].p.z - P[0].t.z * 12];
+      out.p.set(
+        top.x * (b0 + b1) + near[0] * b2 + P[0].p.x * b3 + sway * 5,
+        top.y * b0 + (top.y - 40) * b1 + near[1] * b2 + P[0].p.y * b3,
+        top.z * (b0 + b1) + near[2] * b2 + P[0].p.z * b3
+      );
       const yaw = Math.PI / 2 + (a - Math.PI / 2) * e;
       out.t.set(Math.cos(sway) * Math.cos(yaw), Math.sin(sway), Math.cos(sway) * Math.sin(yaw));
       out.side.set(-Math.sin(yaw), 0, Math.cos(yaw));

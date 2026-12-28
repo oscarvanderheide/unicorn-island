@@ -195,7 +195,7 @@ The look of the whole island hangs on this, so it is made once, in piece 0, and 
 ## The ride
 
 It has to be the most fun of the whole island: a real roller coaster. High, very fast, over its head, hairpins; it never stops halfway, and nothing on it can be missed or done wrong.
-How long: some 34 seconds on the rails, 8 in the air, 11 in the water.
+How long: some 34 seconds on the rails, 10 in the air, 13 in the water.
 
 - **Where:** in the sea north of the garden, on few, slender legs and far out to the east, so that the garden has its open sea and no ride stands behind a ride. Only the first bend comes over land, from the station (-46, 14)
   along the boardwalk's end. When she rows round the corner to the castle the whole coaster slides down into the sea, like the scenery of a toy theatre, just as the cliff comes up: she passes where it stands. It comes up again behind her. `fair-track.js` lays it piece by piece, as a toy train's rails (`PIECES`: how long, how far it turns, how steep), and says how fast the boat goes: pulled up the lift, falling
@@ -203,8 +203,11 @@ How long: some 34 seconds on the rails, 8 in the air, 11 in the water.
 - **The parts:** the lift, as high as a tower, clack by clack; a breath at the top; straight down, into the sea; two slow, quiet seconds under water; out of it again and
   straight into the looping; round on its side; hills that lift them out of
   their seats, over one of them they turn right round; four hairpins; the last straight, faster and faster, through a hoop with paper in it; up the ramp, and off its end.
-- **The camera is the ride's own** (`SHOTS` in `fair-ride.js`, asked for by `paper.js` as `playing.eye`). Close behind them where it goes down and round, so that we go too; close before them at
-  the top and over the hills, for their faces, under water too; from the side only for the looping, or it does not look like one; from above as they fly up, with the island shrinking under them. From behind to before them it cuts, a few times; else it glides. Nothing stands between it and them: clouds make way, and a plant or a lamp beside the rails is moved. The light comes along over its shoulder.
+- **The camera is the ride's own** (`SHOTS` in `fair-ride.js`, asked for by `paper.js` as `playing.eye`), and it is calm: the ride is wild, the picture is not. One long movement round them that sets out and arrives slowly,
+  now behind them (down, round, off the ramp), now before them for their faces (at the top, over the hills, in the sky). It cuts four times only: as the water closes over them, into the looping (from the side, or it does not
+  look like one), out of it, and to the sea they fall into. In the hairpins it does not turn at all: it hangs over them and they swing from left to right. It has a lens of its own; a long one makes every turn a swipe. No rail,
+  cloud, plant or lamp comes between. The light comes along over its shoulder. `SPEED=1 node cdp.mjs tests/tools/ride-calm.mjs` says how fast it turns.
+- **The landing takes its time:** from the water we see them come down out of the sky, slower just before they touch it; the splash goes at half speed, they are gone for a moment, and bob up. Then it is quiet.
 - **Who sits how:** as in the rowing boat (`SEATS` in `boat.js`), the girls a little aside of each other so that no head hides another. Their cards stand up as the boat does, upside down too, and turn only
   about that towards the camera. Hair on end, mouths wide open (`gil0`, `gil1`, `waai0`, `waai1` in `kids.js`); the unicorn's eyes wide.
 - **Under water** is a room of its own round the rails, seen only from inside (`deep` in `fair-ride.js`): dark below, light falling in, glowing jellyfish, a school of fish, the whale. We see their
@@ -212,7 +215,7 @@ How long: some 34 seconds on the rails, 8 in the air, 11 in the water.
 - **A finger on the picture:** arms up, and a cheer. They also go up by themselves where it is wildest.
 - **The star is taken in full flight,** never standing still. Time goes slowly up there for three seconds, no more. No steering, no swinging, no waiting for a tap.
 - **Mama and the castle come after the splash,** when it is quiet: a breath at the end, not in the middle.
-- **Again:** a tap on the ordinary cart at the station. The same ride without the star; at the top of the flight a big striped parasol opens over the cart, and it comes down slowly over the lit fair, back onto its rails at the station.
+- **Again:** a tap on the ordinary cart at the station. The same ride without the star; at the top of the flight a big striped parasol opens over the cart. It comes down slowly over the lit fair, the parasol folds up, and it glides in level over the boardwalk, under the station's roof onto the beginning of the rails: so the end does meet the beginning. Then it stands there for the next ride.
 - **Fireworks** (`fireworks.js`), cut from paper: they climb, unfold and come down in bits, soft, with no flash. Each opens beside the way just before they come past (`SHOW`), a row of them along the last straight and
   round them in the air; after the splash the sky fills, round the castle and mama and never in front of them. In the cart a third of them.
 

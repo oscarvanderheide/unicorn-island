@@ -1234,7 +1234,7 @@ export function ride(S, fair) {
         { at: PART.top - 17, az: -2.5, h: 0.9, d: 4.3, fov: 38, on: 0, ly: 0.95, r: 4, over: 2.2 },
         { at: PART.top - 2.6, az: 0, h: 2.2, d: 3.9, fov: 46, on: 2, ly: 0.8, roll: 0.6, r: 5, over: 2.1 },
         // (as the water closes over them)
-        { at: WET_IN - 1, cut: 'under water, their cheeks full of air', az: 2.75, h: 1, d: 4.4, fov: 40, on: 0, ly: 0.95, rail: 1, r: 5 },
+        { at: WET_IN - 1, cut: 'under water, their cheeks full of air', az: 2.75, h: 1, d: 4.4, dTall: 3.6, fov: 40, on: 0, ly: 0.95, rail: 1, r: 5 },
         { at: WET_OUT - 4.8, cut: 'out of the sea and into the looping, from the side', loop: true, fov: 28 },
         { at: PART.round - 1, cut: 'out of the looping', az: 0, h: 1.9, d: 4.1, fov: 44, on: 0.8, ly: 0.85, roll: 0.6, r: 8 },
         // (their faces over the hills)
@@ -1242,7 +1242,7 @@ export function ride(S, fair) {
         // (from the side and a little below as they turn right over: from above the rails would hide them)
         { at: PART.twist - 9, az: 1.5, h: -0.5, d: 5.6, fov: 38, on: 0, ly: 0.3, r: 6, over: 1 },
         // (to and fro: here the picture does not turn at all. It hangs above the row of bends, looks along it to the garden, and they swing from left to right in it)
-        { at: PART.zigzag - 19, still: true, az: 0, h: 5.2, d: 5.2, fov: 37, on: 0.8, ly: 0.7, r: 3.4, over: 1.8 },
+        { at: PART.zigzag - 19, still: true, az: 0, h: 5.2, d: 5.2, dTall: 3.85, fov: 37, on: 0.8, ly: 0.7, r: 3.4, over: 1.8 },
         { at: PART.launch - 7, az: 0, h: 1.8, d: 3.9, fov: 52, on: 2.2, ly: 0.95, roll: 0.5, r: 9, over: 1.2 }
       ],
       fly: [
@@ -1796,6 +1796,17 @@ export function ride(S, fair) {
       T.drift(k, F);
       place();
       parasol.scale.setScalar(ease(t / 0.35) * (1 + 0.12 * Math.sin(t * 9) * Math.exp(-t * 2)) + 0.001);
+      // (it folds up before the roof of the station)
+      {
+        const shut = ease((k - 0.7) / 0.09),
+          gone = 1 - ease((k - 0.78) / 0.07);
+        parasol.scale.x *= 1 - 0.9 * shut;
+        parasol.scale.z *= 1 - 0.9 * shut;
+        parasol.scale.multiplyScalar(gone + 0.001);
+        parasol.visible = gone > 0;
+        if (once('shut', t, DRIFT * 0.7)) sfx.fwoop();
+        if (k > 0.8) turnWheels(dt * 0.3);
+      }
       air = 0.3 * Math.exp(-t * 3);
       up = t < 1.2 || (k > 0.45 && k < 0.6) ? 0.2 : up;
       if (once('open', t, 0.3)) (cheer(), sfx.giggle());
@@ -1813,8 +1824,7 @@ export function ride(S, fair) {
     out(dt) {
       T.at(0, F);
       place();
-      parasol.scale.setScalar(Math.max(0.001, 1 - ease(t / 0.4)));
-      if (t > 0.4) parasol.visible = false;
+      parasol.visible = false;
       let last = t > 0.6;
       riders.forEach((r, i) => {
         const k = clamp((t - 0.2 - i * 0.3) / 0.65, 0, 1),
