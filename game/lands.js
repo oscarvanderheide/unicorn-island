@@ -92,7 +92,8 @@ export const WORLDS = [
     'diepzee',
     'verkeer',
     'ziekenhuis',
-    'mri'
+    'mri',
+    'schouwburg'
   ]
 ];
 
@@ -782,3 +783,5 @@ ORIGIN.verkeer = [-34, 64];
 ORIGIN.ziekenhuis = [-56, -44];
 /** inside the hospital: the scanner's room far beside the world (set-mri.js), in through the hospital's doors */
 ORIGIN.mri = [-200, 300];
+/** the fair's theatre: a room far beside the world (set-schouwburg.js), in through the town hall's door */
+ORIGIN.schouwburg = [-200, 390];

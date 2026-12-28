@@ -23,7 +23,8 @@ const ROOMS = {
   blokhut: 'bos',
   grot: 'wei',
   duik: 'strand',
-  kersthuis: 'sneeuw'
+  kersthuis: 'sneeuw',
+  schouwburg: 'regenboog'
 };
 const roomOf = n => ROOMS[n] || (n.startsWith('kasteel') || n === 'schatkamer' ? 'kasteel' : null);
 const LOOPS = new Set(['wei', 'regenboog', 'sneeuw']); // the others end softly and are better after a pause

@@ -172,7 +172,6 @@ One still shot per place that glides into the next; no zoom for a toy. Copy the 
 | --- | --- | --- |
 | `jungle` | x -19..1, z 31..45; `verdwaald` west of it, where she stands left in the picture and no sea shows | span 11, low (rise 0.24), follows her a little |
 | `deuren` | x -8..2, z 27.5..31 | **very low and looking up** (rise 0.08, ly 2.4, span 9): the doors run out of the top of the picture. Only here |
-| `toneel` | x 4.6..26, z 27..45, once the theatre is open; `jungle` ends there then | span 16.4, low (rise 0.2), fixed: the whole stage with the logs before it |
 | `plein` | the street | span 17, rise 0.25, low and looking up a little: roofs and clock in the picture (`regenboog-street.md`, "Camera") |
 | `werkplaats` | the workshop | rise 0.42, span 14: the whole sheet and the barn's back wall in the picture |
 | `tuin` | the garden | span 13, low, the wheel against the sky |

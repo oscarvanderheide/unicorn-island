@@ -1,7 +1,7 @@
-// The little theatre in the fair's jungle, as it stands there: boards, two purple towers, a red bow with a sun, footlights and a curtain.
-// Only how it is made; what happens on it is in fair-theatre-play.js, where it stands and what a tap brings in fair-theatre.js.
+// The stage of the fair's theatre: boards, two purple towers, a red bow with a sun, footlights and a curtain.
+// Only how it is made; what happens on it is in fair-theatre-play.js, where it stands and what a tap brings in set-schouwburg.js.
 // Its own measure: x 0 in the middle, y 0 on the grass, z 0 in the middle of the boards, towards her is more.
-import { THREE, slab, paper, whiteEdge, rng } from './kit.js';
+import { THREE, slab, paper, whiteEdge } from './kit.js';
 import { put, box, disc } from './fair-theatre-play.js';
 
 const TAU = Math.PI * 2,
@@ -14,11 +14,9 @@ const TAU = Math.PI * 2,
   GOLD = '#f0c04e',
   ROSE = '#e8798f',
   WOOD = '#c98f5f',
-  WOOD2 = '#a8734a',
-  LEAVES = ['#4c8a56', '#5f9e6b', '#3f7a4c'];
+  WOOD2 = '#a8734a';
 export { FLOOR, EDGE };
 const bow = (cx, cy, rx, ry, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos(a0 + ((a1 - a0) * i) / n) * rx, cy + Math.sin(a0 + ((a1 - a0) * i) / n) * ry]);
-const leaf = k => [[0, 0], [0.2, 0.32], [0.2, 0.74], [0, 1.2], [-0.2, 0.74], [-0.2, 0.32]].map(([x, y]) => [x * k, y * k]); // prettier-ignore
 
 export function theFront() {
   const root = new THREE.Group(),
@@ -66,14 +64,6 @@ export function theFront() {
   }
   // footlights
   for (let i = 0; i < 7; i++) put(still, bow(0, 0, 0.19, 0.19, 0, Math.PI, 12), glow, -2.31 + i * 0.77, FLOOR, EDGE - 0.08, 0.07);
-  // big leaves all round
-  const R = rng(17);
-  for (const s of [-1, 1])
-    for (let i = 0; i < 7; i++) put(still, leaf(0.85 + R() * 0.4), LEAVES[i % 3], s * (3.05 + R() * 0.3), 0.15 + i * 0.72, 0.9 - (i % 2) * 0.05, 0.03).rotation.z = -s * (0.75 + R() * 0.6);
-  for (let i = 0; i < 9; i++) {
-    const a = (Math.PI * (i + 0.5)) / 9;
-    put(still, leaf(1), LEAVES[i % 3], Math.cos(a) * 2.7, 4.6 + Math.sin(a) * 1.2, 0.86, 0.03).rotation.z = a - Math.PI / 2;
-  }
   // the scalloped edge the curtain hangs behind
   for (let i = 0; i < 9; i++) put(still, [...bow(0, 0, 0.31, 0.27, Math.PI, TAU, 12), [0.31, 0.55], [-0.31, 0.55]], i % 2 ? RED2 : RED3, -2.24 + i * 0.56, 3.92, 1.0 - (i % 2) * 0.03, 0.03);
 

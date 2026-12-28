@@ -46,8 +46,8 @@ times, wilder each time, and he laughs a feather loose. The unicorn flaps it as 
 
 ## Just to play
 
-- **Jungle:** the lion in the sun, the small snake, the round leaves to bounce on, the liana to swing on, the chameleon with a new coat at every tap, and after the surprise [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
-- **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, and [the town hall](regenboog-townhall.md) with its clock.
+- **Jungle:** the lion in the sun, the small snake, the round leaves to bounce on, the liana to swing on, the chameleon with a new coat at every tap.
+- **Street:** six guests, the panda's popcorn cart, the sloth on the lights, the mole at its window, the little parade, the gumball machine, and [the town hall](regenboog-townhall.md) with its clock. After the surprise its door opens: inside is [the theatre](regenboog-theatre.md), where the guests play what the sisters went through.
 - **Workshop:** it goes on for ever. A fresh sheet, other paper from the rack, and with a small roll in her arms she wraps up whoever she taps.
 - **Garden:** big wheel, [swing ride](regenboog-swings.md), teacups, ball bath with the elephant in its hedge, maypole, the cart on the rails.
 
@@ -62,7 +62,7 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 | Area | The real place, and who keeps it | What is there | Page |
 | --- | --- | --- | --- |
 | The shore, x -31..7, z 40..49 | What was the sea's bottom until the island came up. Nobody's | in the east high rocks that shut it, along the wood coral and weed in three small groups, ripples in the sand, three holes with the sea under them; in the west it goes round the corner into the glade, high rocks in the water behind it (they hide the wall). Open on purpose: nearly all of it, for being alone | [plan](regenboog-fair-plan.md) |
-| Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, the round leaves behind it, one winding path through high grass (`tallgrass.js`, darker and a bit longer than the garden's; none where the ground changes in the east, nor between the leaves and the doors), the swing over it, the lion at its last bend, the leaves; the theatre in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
+| Jungle, x -28..26, z 28..43 | A wood before the gates. The parrot's | landing in the west, the round leaves behind it, one winding path through high grass (`tallgrass.js`, darker and a bit longer than the garden's; none where the ground changes in the east, nor between the leaves and the doors), the swing over it, the lion at its last bend, the leaves; only wood in the east | [plan](regenboog-fair-plan.md), [theatre](regenboog-theatre.md) |
 | The doors, x -3, z 27 | The gate in the wall from shore to shore | bell, hatch, round bushes and trees on both sides, the chameleon and his berries in the leaves on the right, the bush she hides behind on the path's right. The great doors slide open for good when she has rung (`square`) | [plan](regenboog-fair-plan.md) |
 | Street, x -12..6, z 5..26 | A town square, kept by those who work on it | ten leaning houses, two gates, the town hall at the end. Open on purpose: the middle, for the party | [street](regenboog-street.md), [town hall](regenboog-townhall.md) |
 | Workshop, x 7.6..22.4, z 8.6..21.7 | A paper barn, the fairy's | paint, stamps, glitter, snapper, paper rack; the open south side is for the camera | [street](regenboog-street.md), "The workshop as a paper barn" |
@@ -89,7 +89,8 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 
 `game/set-regenboog.js` is the ground, the cameras and what is built; `game/fair.js` the steps, places and what all pieces share. Each piece is a `game/fair-<piece>.js`, with what it does at its top:
 
-- shore, jungle and doors: `ashore`, `jungle`, `lion`, `doors`, `disguise`, `theatre`
+- shore, jungle and doors: `ashore`, `jungle`, `lion`, `doors`, `disguise`
+- the theatre: the room is `game/set-schouwburg.js`; `theatre-front`, `theatre-play`
 - street and surprise: `street`, `townhall`, `square`, `guests`, `keepers`, `parade`, `fairy`, `dark`
 - workshop: `workshop`, `barn`, `puddles`, `stamps`, `glitter`, `snapper`, `wrap`; the prints themselves in `game/paperworks.js`
 - garden: `garden`, `ways`, `lawn` (with `game/tallgrass.js`), `planting`, `shore`, `boardwalk`, `wheel`, `swings`, `cups`, `bath`, `elephant`
