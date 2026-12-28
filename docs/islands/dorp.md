@@ -72,8 +72,8 @@ is solved. Nobody else gives this hint; the baby unicorn does not either: too ea
   the shore, every hop leaves a print: a flat round spot with a ring pushed up round it, wider the harder it lands, also when it bounces by itself. Test:
   `PART=hop|film|edges|slide|seesaw|plain|other|wall node cdp.mjs tests/t-dorp-hopball.mjs`.
 - **The push mower** (`mower.js`), in the shed: no motor, she pushes it by its bar. It is folded card in three dimensions (two wheels, a reel that turns with them, a handle up to
-  her hands), because she turns it to every side: it swings round with her on our side of her. High grass is cut short where it rolls, the
-  cuttings fly, and after some fifteen seconds the grass has grown again. No goal: stripes, circles, a letter. A tap on her
+  her hands), because she turns it to every side: it swings round with her on our side of her. It takes a strip just as wide as
+  itself, and behind it the lawn is quite bare; the cuttings fly, after some seconds short blades come up, and after some fifteen the grass is long again. No goal: stripes, circles, a letter. A tap on her
   puts it down, a tap on it takes it again, a tap on the shed puts it away. It goes along all over the village, down onto the sand too; at a door, on a
   toy, in the water or on her unicorn's back she lets go of it. Left near an edge it rolls back to open lawn, so that she can always walk up to it. Test: `node cdp.mjs tests/t-dorp-mower.mjs`.
 - The flower bed, the greenhouse table, bouquets for the houses. Apples and pears.

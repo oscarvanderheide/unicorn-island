@@ -13,8 +13,8 @@ const BITS = ['#8fb35c', '#729a46', '#b9d480', '#8fb554'],
   // the wheels' radius, and how long the handle is from the axle to the bar
   WHEEL = 0.15,
   HANDLE = 0.6,
-  // how wide it cuts: as wide as she treads the grass down behind it, or her own trail hides the cut one
-  CUT = 0.62;
+  // how far to each side it cuts: just its own width, so that a lawn takes many strips and what still stands shows
+  CUT = 0.27;
 
 /** The mower, its axle over [0, 0] on the ground and its front to +z. `roll`: all that turns with the wheels; `reel`: the blades; `handle`:
  *  turned up and down about the axle; `fists`: her two hands round the bar */
@@ -338,7 +338,10 @@ export function mower(S, o) {
           rolled += l;
           roll.rotation.x = (rolled / WHEEL) % 6.283;
           reel.rotation.x = ((rolled * 2.6) / WHEEL) % 6.283;
-          const fresh = o.grass.mow(x - ox, z - oz, CUT);
+          // (all the way from where it was: in one long step it would leave tufts standing)
+          let fresh = 0;
+          for (let i = Math.ceil(l / 0.08), n = i; i > 0; i--)
+            fresh += o.grass.mow(was[0] + ((x - was[0]) * i) / n - ox, was[1] + ((z - was[1]) * i) / n - oz, CUT);
           cut += fresh;
           for (let i = Math.min(4, fresh); i > 0; i--) fling(x - ox, y, z - oz);
           if ((clack -= l) <= 0) {

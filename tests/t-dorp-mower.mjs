@@ -105,6 +105,8 @@ export default async function (t) {
       [0, 24.4]
     ]) {
       await t.ev(`__p.walkTo(${x}, ${z})`);
+      await t.sleep(1500);
+      await t.shot(`tmp-shots/mower-strip${x}-${z}.png`);
       await until(async () => Math.hypot((await her())[0] - x, (await her())[1] - z) < 0.5, 8);
     }
     await t.shot('tmp-shots/mower-grass-day.png');
