@@ -1,18 +1,14 @@
 // The ride round the fair (docs/islands/regenboog-fair-plan.md, "The ride") as strips of pictures, in tmp-shots/ride-*.
-//   ONLY=round node cdp.mjs tests/t-fair-ride.mjs      from the station to the dip
-//   ONLY=hill                                          from just before the last hill to the jetty. TAPS=0 nobody taps, TAPS=4 four a second
-//   ONLY=show                                          the fireworks: a sharp picture of each main moment. UP=1 the phone upright, HILLS=1 only the hills
-//   ONLY=ends                                          the long low stretch, how long the last hill takes, and the drop into the sea
-//   ONLY=star                                          the pace from the star into the water, watched with SPEED=1
+//   ONLY=ends (the default)     the first ride, whole: the star at its neck, all three on the jetty, the boat moored, the story a step on
+//   ONLY=cart                    the ordinary cart: once round, and home under the parasol
+//   (what the ride looks like: tests/tools/ride-views.mjs)
 //   ONLY=tell                                          what tells the story: the star seen from the garden, the boat out of its paper. SPEED=1
 //   ONLY=parcel                                        the last parcel falls open
 //   ONLY=tap                                           what a tap on and round the boat goes to, and from behind it the ride begins
 //   ONLY=far                                           one tap on the parcel from across the garden: she walks there and opens it
-//   ONLY=cart                                          the ordinary cart, once round and home
 import { film } from './film.mjs';
 export default async function (t) {
-  const only = process.env.ONLY || 'hill',
-    taps = +(process.env.TAPS ?? 1),
+  const only = process.env.ONLY || 'ends',
     n = +(process.env.N ?? 0),
     STORY = {
       far: 'The fair: together again',
@@ -33,7 +29,8 @@ export default async function (t) {
       }
       return false;
     },
-    info = `(o => o.ph + ' t' + o.t + ' v' + o.v + ' y' + o.y + ' g' + o.goal)(__p.toy('achtbaan'))`,
+    ok = (yes, what) => console.log(yes ? 'ok  ' : 'FAIL', what),
+    info = `(o => o.ph + ' t' + o.t + ' v' + o.v + ' y' + o.y)(__p.toy('achtbaan'))`,
     strip = (n, every, cols = 5) => film(t, { every, n, cols, crop: [75, 0, 600, 313], scale: 0.62, info });
   await t.send('Emulation.setDeviceMetricsOverride', { width: process.env.UP ? 390 : 750, height: process.env.UP ? 700 : 313, deviceScaleFactor: 1, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
@@ -81,26 +78,33 @@ export default async function (t) {
     for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
     return;
   }
-  if (only === 'ends') {
-    // (what comes after the third hill, how long the last hill takes with TAPS a second, and the drop into the sea)
+  if (only === 'ends' || only === 'cart') {
+    // (the whole of it: who sits in it all the way, and how it is when it is over)
+    const was = await js('__p.info()');
     await t.click(at[0], at[1]);
-    const tops = await js(`__p.toy('achtbaan').tops`);
-    await until(async () => (o => o.ph === 'round' && o.s > tops.at(-1) + 3)(await toy()), 60);
-    const low = await strip(n || 20, 0.3);
-    let last = null;
-    await until(async () => (await toy()).ph === 'swing', 30);
-    await low.save('tmp-shots/ride-low.jpg');
-    for (let k = 0; k < 400; k++) {
-      const o = await toy();
-      if (o.ph === 'swing') last = o;
-      else if (last) break;
-      if (o.ph === 'swing' && taps) await t.click(375, 170);
-      await t.sleep(1000 / (taps || 4));
+    if (!(await until(async () => (await toy()).ph === 'rails', 15))) return console.log('FAIL the ride does not begin', JSON.stringify(was).slice(0, 400));
+    const seen = new Set();
+    let o,
+      high = 0,
+      fast = 0;
+    const t0 = Date.now();
+    while ((o = await toy()).ph && Date.now() - t0 < 180000) {
+      seen.add(o.ph);
+      high = Math.max(high, o.y);
+      fast = Math.max(fast, o.v);
+      await t.sleep(100);
     }
-    console.log('     the last hill took', last?.t, 'seconds,', taps, 'taps a second');
-    await until(async () => (o => o.ph === 'drop' && o.t > 0.6)(await toy()), 40);
-    const sea = await strip(20, 0.35);
-    await sea.save('tmp-shots/ride-sea.jpg');
+    console.log('     it went', [...seen].join(', '), '- up to', high, '- at most', fast, 'steps a second');
+    ok(!o.ph && seen.has(only === 'cart' ? 'drift' : 'sea'), 'all the way');
+    await t.sleep(3000);
+    const now = await js('__p.info()'),
+      k = await js(`__p.toy('kermis')`);
+    ok(k.step === 'done', 'the story: ' + k.step);
+    ok(!now.playing, 'she can walk again');
+    if (only === 'ends') console.log('     the star:', JSON.stringify(await js(`__p.gear?.star ?? __p.info().star ?? null`)));
+    console.log('     girl at', now.girl.map((v, i) => +(v - (O[i] ?? 0)).toFixed(1)).join(', '));
+    await t.shot(`tmp-shots/ride-${only}-1.png`);
+    for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
     return;
   }
   if (only === 'tell') {
@@ -121,54 +125,7 @@ export default async function (t) {
     for (const l of t.logs) if (/EXC|error/i.test(l)) console.log('LOG', l.slice(0, 600));
     return;
   }
-  if (only === 'star') {
-    // (the pace from the star into the water: SPEED=1. TAPS=2: she goes on tapping)
-    await t.click(at[0], at[1]);
-    await until(async () => (await toy()).ph === 'round', 12);
-    await t.ev(`__p.toyDo('achtbaan', 'skip')`);
-    await until(async () => (await toy()).ph === 'swing', 40);
-    let top = null;
-    for (let k = 0; k < 300 && !top; k++) {
-      await t.click(375, 170);
-      await t.sleep(300);
-      if ((await toy()).ph === 'top') top = await strip(n || 48, 0.5, 8);
-    }
-    for (let k = 0; taps && k < 16; k++) (await t.click(375, 170), await t.sleep(500));
-    await top.save('tmp-shots/ride-star.jpg');
-    console.log((await js(`__p.toy('kermis')`)).step === 'done' ? 'ok   at the jetty' : 'FAIL not at the jetty', JSON.stringify(await toy()));
-    return;
-  }
-  if (only === 'show') {
-    // (the fireworks: a sharp picture of each main moment, the world nearly standing still meanwhile)
-    const at2 = async (name, f, secs = 60) => {
-      for (let i = 0; i < secs * 14; i++) {
-        const o = await toy();
-        if (f(o)) {
-          await t.ev('__p.speed(0.1)');
-          await t.shot(`tmp-shots/show-${process.env.UP ? 'up-' : ''}${name}.png`);
-          console.log(name, JSON.stringify(o));
-          return void (await t.ev('__p.speed(3)'));
-        }
-        if (o.ph === 'swing' && i % 5 === 0) await t.click(200, 170);
-        await t.sleep(70);
-      }
-      console.log('FAIL no', name, JSON.stringify(await toy()));
-    };
-    await t.click(at[0], at[1]);
-    // (three of each hill: just open, over the top, and past it. HILLS=1: only these)
-    for (const [k, q] of (await js(`__p.toy('achtbaan').tops`)).entries())
-      for (const [j, on] of [-0.5, 1.8, 4].entries()) await at2('hill' + (k + 1) + 'abc'[j], o => o.ph === 'round' && o.s > q + on);
-    if (process.env.HILLS) return;
-    await at2('push', o => o.ph === 'swing' && o.goal > 0.85);
-    await at2('star', o => o.ph === 'top' && o.t > 2.5);
-    await at2('mama', o => o.ph === 'take' && o.t > 7.8);
-    await at2('drop', o => o.ph === 'drop' && o.v > 8);
-    await at2('splash', o => o.ph === 'drop' && o.y < 0 && o.t > 3.6);
-    await at2('water', o => o.ph === 'drop' && o.y < 0 && o.t > 5.2, 12);
-    for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 900));
-    return;
-  }
-  const reel = only === 'hill' ? null : await strip(n || 20, { parcel: 0.3, cart: 1.9 }[only] || 1.3);
+  const reel = await strip(n || 20, 0.3);
   await t.click(at[0], at[1]);
   if (only === 'parcel') {
     // (a tap on the boat while they hop for joy: remembered)
@@ -179,40 +136,6 @@ export default async function (t) {
     await reel.save('tmp-shots/ride-parcel.jpg');
     console.log((await js(`__p.toy('kermis')`)).step === 'boat' ? 'ok   the boat is out' : 'FAIL not opened');
     console.log((await until(async () => (await toy()).ph, 6)) ? 'ok   the tap was remembered' : 'FAIL the tap is lost');
-  } else if (!(await until(async () => (await toy()).ph === 'round', 12)))
-    console.log('FAIL the ride does not begin', JSON.stringify(await js('__p.info()')).slice(0, 400));
-  else if (only === 'hill') {
-    await t.ev(`__p.watch('excuse', 3)`);
-    await t.ev(`__p.toyDo('achtbaan', 'skip')`);
-    console.log((await until(async () => (await toy()).ph === 'swing', 40)) ? 'ok   the dip' : 'FAIL no dip');
-    const rest = await strip(n || 45, taps ? 0.75 : 1);
-    let k = 0;
-    while ((await toy()).ph === 'swing' && k < 200) {
-      // (on the girl herself, as a child does)
-      const { girl } = await js('__p.info()'),
-        her = await js(`__p.screenOf(${girl[0]}, ${girl[2] + 0.5}, ${girl[1]})`);
-      if (taps) await t.click(her?.[0] ?? 375, her?.[1] ?? 170);
-      k++;
-      await t.sleep(1000 / (taps || 2));
-    }
-    console.log('     up after', taps ? k + ' taps' : 'no tap', JSON.stringify(await toy()));
-    await t.sleep(2600);
-    await t.shot('tmp-shots/ride-hill-top.png');
-    if (await until(async () => (o => o.ph === 'drop' && o.v > 4)(await toy()), 20)) await t.shot('tmp-shots/ride-hill-drop.png');
-    await rest.save('tmp-shots/ride-hill.jpg');
-    console.log((await js(`__p.toy('kermis')`)).step === 'done' ? 'ok   at the jetty' : 'FAIL not at the jetty', JSON.stringify(await toy()));
-    await t.shot('tmp-shots/ride-hill-1.png');
-    // (the other islands were out of the picture up there: are they all back, with everybody on them?)
-    if (process.env.BACK) {
-      const [cx, cz] = process.env.BACK.split(',').map(Number);
-      await t.sleep(2500);
-      await t.ev(`__p.placeAt(${cx}, ${cz})`);
-      await t.sleep(5000);
-      await t.shot('tmp-shots/ride-back.png');
-    }
-  } else {
-    await reel.save(`tmp-shots/ride-${only}.jpg`);
-    if (only === 'cart') console.log((await until(async () => !(await toy()).ph, 15)) ? 'ok   home' : 'FAIL not home', JSON.stringify((await js('__p.info()')).girl));
   }
   for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 400));
 }

@@ -30,12 +30,17 @@ const START = { at: [-46, 0.7, 14], yaw: -52, tilt: 0 },
     ['lift', { go: 6, tilt: 22 }],
     ['', { go: 30 }],
     ['', { go: 6, tilt: -44 }],
-    // over the edge, and down
+    // over the edge, straight down, and into the sea
     ['top', { go: 1.4 }],
     ['drop', { go: 6.5, tilt: -80 }],
-    ['', { go: 23.4 }],
-    ['', { go: 15.6, tilt: 80 }],
-    ['skim', { go: 4 }],
+    ['', { go: 31 }],
+    ['dive', { go: 14.5, tilt: 80 }],
+    // under water all is slow and still for a moment; then up, faster than they came
+    ['under', { go: 21 }],
+    ['burst', { go: 7, tilt: 36 }],
+    ['', { go: 1.6 }],
+    ['', { go: 9, tilt: -36 }],
+    ['skim', { go: 3 }],
     ['loop', { go: 50, loop: 3.4 }],
     // round over the sea, lying on its side
     ['round', { go: 7, tilt: 42, turn: -16 }],
@@ -43,10 +48,13 @@ const START = { at: [-46, 0.7, 14], yaw: -52, tilt: 0 },
     ['', { go: 4, turn: -16 }],
     // hills that lift them off their seats
     ['hills', { go: 6, tilt: -38 }],
+    ['', { go: 3.7 }],
     ['', { go: 9, tilt: 77 }],
+    ['', { go: 18, tilt: -75 }],
+    ['', { go: 17.5, tilt: 75 }],
     // (over this one they turn right round on the way, upside down for a moment)
-    ['twist', { go: 17, tilt: -77, roll: 360 }],
-    ['', { go: 10.5, tilt: 74 }],
+    ['twist', { go: 18, tilt: -77, roll: 360 }],
+    ['', { go: 12.5, tilt: 74 }],
     ['', { go: 8.5, tilt: -50 }],
     // to and fro, and to and fro, a little lower every time
     ['zigzag', { go: 2 }],
@@ -115,6 +123,9 @@ export function track(THREE, moor = [-56.54, 20]) {
       if (s < PART.top - 5) return v + (LIFT - v) * Math.min(1, dt * 1.3);
       // (over the top it nearly stands still)
       if (s < PART.drop + 1) return v + (CREST - v) * Math.min(1, dt * 2.6);
+      // (the water holds it, and then throws it out)
+      if (s > PART.dive + 7 && s < PART.burst) return v + (11 - v) * Math.min(1, dt * 5);
+      if (s >= PART.burst && s < PART.loop - 2) return Math.min(29.5, v + 42 * dt);
       if (s > PART.launch && s < PART.ramp) return Math.min(35, v + 17 * dt);
       // (the air holds it back a little; so that it never crawls either)
       return Math.max(s > PART.hills ? 13.5 : 7, v - (G * q.t.y + (s > PART.round ? 0.007 : 0.002) * v * v) * dt);
@@ -171,10 +182,10 @@ export function track(THREE, moor = [-56.54, 20]) {
     };
     place(q, out.p);
     place(q + 0.03, out.t).sub(place(q - 0.03, out.up));
-    const flat = Math.hypot(out.t.x, out.t.z),
-      yaw = Math.atan2(out.t.z, out.t.x),
-      // (from how the rails let go of it over into how it flies)
-      tilt = Math.atan2(out.t.y, flat);
+    const yaw = Math.atan2(out.t.z, out.t.x),
+      // (straight up, level at the top with the star, and then its nose goes down: slower than a ball turns, so that there is time to look)
+      tilt =
+        (Math.PI / 2) * (1 - ease((q - 0.5) / (TOP - 0.95))) - 1.25 * ease((q - TOP - 0.7) / 0.95) + 0.25 * ease((q - TOP - 2) / 1.2);
     out.t.set(Math.cos(tilt) * Math.cos(yaw), Math.sin(tilt), Math.cos(tilt) * Math.sin(yaw));
     out.side.set(-Math.sin(yaw), 0, Math.cos(yaw));
     out.up.crossVectors(out.side, out.t).normalize();

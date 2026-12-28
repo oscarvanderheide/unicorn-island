@@ -775,8 +775,9 @@ export function doors(S, fair) {
         aside = ease((cx - 3) / 2),
         riding = fair.parts.ride?.on(),
         sink =
-          !here || S.flying() ? 0 : riding ? (back > 4.4 ? 1 : 0) : ease((back - 1.2 + 0.6 * aside) / (2.2 - aside));
-      down += (sink - down) * Math.min(1, dt * (riding ? 5 : 7));
+          // (from the roller coaster she looks down on all of it, as when she flies)
+          !here || S.flying() || riding ? 0 : ease((back - 1.2 + 0.6 * aside) / (2.2 - aside));
+      down += (sink - down) * Math.min(1, dt * 7);
       // (put down somewhere, by the story book or a save: at once as it is there)
       if (Math.abs(sink - down) < 0.002 || Math.hypot(girl.x - was[0], girl.z - was[1]) > 2) down = sink;
       was = [girl.x, girl.z];

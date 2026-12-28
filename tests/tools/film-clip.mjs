@@ -317,7 +317,7 @@ export default async function (t) {
       await tap(-2.1, 0.6, 20.1);
       await whole('hug', async () => (await toy('fee')).film === 'samen', 3);
     },
-    // (the whole ride on the rails, pushed as a child would, to the splash)
+    // (the whole ride: up, down, over their heads, to the star and into the sea)
     async ride() {
       await story('The fair: the boat on its rails');
       await rest(6000);
@@ -325,13 +325,7 @@ export default async function (t) {
       await rest(2000);
       await start();
       await tap(-46, 0.9, 14.3);
-      const ph = async () => (await toy('achtbaan')).ph;
-      await until(async () => (await ph()) === 'swing', 90);
-      for (let i = 0; i < 60 && (await ph()) === 'swing'; i++) {
-        if ((await toy('achtbaan')).v > 0) await t.click(375, 156);
-        await rest(700);
-      }
-      await until(async () => (await toy('kermis')).step === 'done', 40);
+      await until(async () => (await toy('kermis')).step === 'done', 150);
       await free();
       await rest(1500);
       await save('ride');

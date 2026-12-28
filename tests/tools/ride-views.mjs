@@ -2,6 +2,7 @@
 //   node cdp.mjs tests/tools/ride-views.mjs                            each moment, the world nearly standing still: tmp-shots/ride-<name>.png
 //   MOMENTS=top,loop2 node cdp.mjs ...                                  only these
 //   STRIP=loop node cdp.mjs ...                                         a strip from there on: N pictures (20), EVERY seconds (0.12): tmp-shots/ride-strip-<name>.jpg
+//   WHOLE=1 node cdp.mjs ...                            the whole ride on three sheets, a picture every EVERY seconds (0.5): the quickest look. FROM=fly only from there on
 //   UP=1: a phone held upright. CART=1: the ordinary cart, later. FAST=1: jump from moment to moment
 import { film } from '../film.mjs';
 export default async function (t) {
@@ -28,12 +29,26 @@ export default async function (t) {
   await t.shot(`tmp-shots/ride-${name}0-station.png`);
   await t.click(at[0], at[1]);
   for (let i = 0; i < 80 && (await toy()).ph !== 'rails'; i++) await t.sleep(200);
-  const { parts: P, top } = await toy();
+  if (process.env.WHOLE) {
+    const every = +(process.env.EVERY || 0.5);
+    for (let k = process.env.FROM ? 1 : 0; k < 3; k++) {
+      if (process.env.FROM && k === 1) {
+        const { parts } = await toy();
+        await t.ev(`__p.toyDo('achtbaan', 'skip', ${parts.launch - 2}, 17)`);
+      }
+      const f = await film(t, { every, n: +(process.env.N || 36), cols: 6, crop: UP ? [0, 0, 390, 700] : [40, 0, 670, 313], scale: UP ? 0.5 : 0.5,
+        info: `(o => o.ph + ' s' + o.s + ' q' + o.q + ' v' + o.v)(__p.toy('achtbaan'))` });
+      await f.save(`tmp-shots/ride-whole-${name}${k + 1}.jpg`);
+    }
+    for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 700));
+    return;
+  }
+  const { parts: P, top, wet } = await toy();
   if (!P) return console.log('FAIL the ride does not begin', JSON.stringify(await toy()));
   // (name: where on the rails, or how far into the flight, or how long in the water or under the parasol)
   const ALL = {
       start: ['rails', 5], shore: ['rails', 14], lift: ['rails', P.lift + 6], high: ['rails', P.top - 12], faces: ['rails', P.top - 1.5], over: ['rails', P.drop + 1.5],
-      down: ['rails', P.drop + 14], skim: ['rails', P.skim - 3], loop1: ['rails', P.loop + 14], loop2: ['rails', P.loop + 25], loop3: ['rails', P.loop + 36],
+      down: ['rails', P.drop + 14], plunge: ['rails', wet[0] + 0.6], under1: ['rails', wet[0] + 10], under2: ['rails', wet[1] - 11], out: ['rails', wet[1] + 2.5], loop1: ['rails', P.loop + 14], loop2: ['rails', P.loop + 25], loop3: ['rails', P.loop + 36],
       round: ['rails', P.round + 14], hills: ['rails', P.hills + 8], twist: ['rails', P.twist + 8], hills2: ['rails', P.zigzag - 8],
       zig1: ['rails', P.zigzag + 8], zig2: ['rails', P.zigzag + 21], launch: ['rails', P.launch + 9], burst: ['rails', P.launch + 16], ramp: ['rails', P.ramp + 11],
       fly1: ['fly', 0.3], fly2: ['fly', 1.1], fly3: ['fly', top - 0.7], star: ['fly', top], take: ['fly', top + 0.3], neck: ['fly', top + 0.85], fall1: ['fly', top + 1.4],
@@ -54,7 +69,7 @@ export default async function (t) {
       if (m[0] === 'fly' && (o.ph === 'rails' || m[1] - o.q > 0.6)) await t.ev(`__p.toyDo('achtbaan', 'soar', ${Math.max(0, m[1] - 0.45)})`);
       if ((m[0] === 'sea' || m[0] === 'drift') && (o.ph === 'rails' || o.ph === 'fly')) await t.ev(`__p.toyDo('achtbaan', 'soar', ${m[0] === 'sea' ? top + 2.6 : top - 0.3})`);
     }
-    if (!strip) await t.ev('__p.speed(0.5)');
+    if (!strip) await t.ev('__p.speed(0.8)');
     let o;
     for (let i = 0; i < 700 && !past((o = await toy()), m) && o.ph; i++) await t.sleep(10);
     if (strip) {

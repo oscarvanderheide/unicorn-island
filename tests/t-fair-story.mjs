@@ -378,27 +378,14 @@ export default async function (t) {
       await t.sleep(1500);
       await touch(-46, 0.9, 14.3);
       const ride = () => js(`__p.toy('achtbaan')`);
-      ok(await until(async () => (await ride()).ph === 'round', 8), 'the ride begins');
-      for (const s of [30, 60, 90, 120]) {
-        await until(async () => (await ride()).s > s, 20);
-        await shot('ride-' + s);
+      ok(await until(async () => (await ride()).ph === 'rails', 10), 'the ride begins');
+      for (const q of [60, 130, 220, 330]) {
+        await until(async () => (await ride()).s > q, 30);
+        await shot('ride-' + q);
       }
-      ok(await until(async () => (await ride()).ph === 'swing', 30), 'the dip');
-      let n = 0;
-      for (; n < 25 && (await ride()).ph === 'swing'; n++) {
-        if ((await ride()).v > 0) await t.click(W / 2, H / 2);
-        if (n === 3) await shot('swing');
-        await t.sleep(700);
-      }
-      console.log('     ', JSON.stringify(await ride()));
-      ok((await ride()).ph !== 'swing', 'up the last hill');
-      await shot('top');
-      for (let k = 1; k < 22 && (await ride()).ph; k++) {
-        const q = await ride();
-        console.log('     ', k, q.ph, 't', q.t, 's', q.s, 'y', q.y);
-        await shot('drop-' + k);
-        await t.sleep(500);
-      }
+      ok(await until(async () => (await ride()).ph === 'fly', 20), 'off the end of the rails');
+      ok(await until(async () => (await ride()).ph === 'sea', 20), 'into the sea');
+      await shot('sea');
       await reach('done', 16);
       await free();
       await shot('jetty');

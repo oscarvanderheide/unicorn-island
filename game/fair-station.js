@@ -175,8 +175,8 @@ export function station(S, fair) {
   // their own boat, and they are glad; then its little wheels; then up along the rails, to the star; and back
   const WHEELS = 2.6,
     UP = 6,
-    HOME = 11.6,
-    END = 13.8;
+    HOME = 12.4,
+    END = 14.8;
   const joy = {
     rate: 3,
     look: S.at([x + 1.3, z + 0.5]),
@@ -221,12 +221,13 @@ export function station(S, fair) {
         const a = wide,
           b = [[x + 0.1, 0.55, z], 5.6, 0.3],
           // (past the awning first, then round to the sea's side: seen from the lawn the tent stands before the rails)
-          rails = [0.3, 0.55, 0.78].map((k, i) => [
-            UP + 1.1 + i * 0.7,
+          // (to where the rails end, and on, straight up: a long way)
+          rails = [0.25, 0.5, 0.75].map((k, i) => [
+            UP + 1.2 + i * 0.95,
             ride.back(k),
-            10 + i,
+            12 + i * 4,
             0.2 - i * 0.14,
-            [0, -0.65, -0.95][i]
+            [0, -0.4, -0.6][i]
           ]);
         between(
           joy,
@@ -235,7 +236,7 @@ export function station(S, fair) {
             [WHEELS + 0.9, ...b],
             [UP, ...b],
             ...rails,
-            [UP + 3.4, [sx, sy - 0.8, sz], 14, -0.36, -0.6],
+            [UP + 4.4, [sx, sy - 0.8, sz], 14, -0.36, -0.6],
             [HOME, [sx, sy - 0.8, sz], 14, -0.36, -0.6],
             [END, ...a]
           ],
@@ -250,7 +251,7 @@ export function station(S, fair) {
           lookUp(true);
           sfx.neigh();
         }
-        if (hit(UP + 3.5)) twinkle();
+        if (hit(UP + 4.5)) twinkle();
         if (hit(HOME)) lookUp(false);
       }
       if (burst > (eager ? 2 : END)) {
@@ -314,14 +315,14 @@ export function station(S, fair) {
         [
           [0, her, 11, 0.3],
           [1.5, her, 11, 0.3],
-          [3.4, [(her[0] + sx) / 2 - 2, 5, 9], 19, 0.2],
-          [5.2, [sx, sy - 0.8, sz], 15, -0.36],
-          [8, [sx, sy - 0.8, sz], 15, -0.36],
+          [3.6, [(her[0] + sx) / 2, sy * 0.42, -4], 30, 0.02],
+          [5.6, [sx, sy - 0.8, sz], 15, -0.36],
+          [8.2, [sx, sy - 0.8, sz], 15, -0.36],
           [10.6, her, 11, 0.3]
         ],
         look
       );
-      if (hit(5.3)) twinkle();
+      if (hit(5.7)) twinkle();
       if (hit(9)) lookUp(false);
       if (look > 10.6) S.stopPlay();
     }

@@ -512,9 +512,9 @@ function rig(o, view, pose, f) {
   const flap = /^(boot)?vlap(\d)$/.exec(pose),
     aboard = /^boot(vlap|lach|denk|reik|houd|kap)/.exec(pose)?.[1];
   if (flap || aboard) pose = aboard ? 'boot' : 'stand';
-  // (on the roller coaster, in the boat, fair-ride.js: her hair on end, laughing out loud. 'gil0', 'gil1' with both arms up in the air,
+  // (on the roller coaster, in the boat, fair-ride.js: her hair on end, laughing out loud. 'duik0', 'duik1': under water, holding her breath; 'gil0', 'gil1' with both arms up in the air,
   // 'waai0', 'waai1' holding on; two drawings of each, for the flutter)
-  const wild = /^(gil|waai)([01])$/.exec(pose || '');
+  const wild = /^(gil|waai|duik)([01])$/.exec(pose || '');
   if (wild) pose = 'boot';
   // ('bal': on the bouncy ball, hopball.js: astride as on her unicorn, from every side, a hand round each of its ears)
   const ears = pose === 'bal';
@@ -1040,7 +1040,8 @@ function rig(o, view, pose, f) {
     }
     if (wild) {
       r.hairUp = +wild[2] ? 0.85 : 0.6;
-      r.yell = 1;
+      r.yell = wild[1] !== 'duik';
+r.puff = !r.yell;
       if (wild[1] === 'gil') {
         const w = +wild[2] ? 3 : -3;
         r.handN = [cx + 13 + A * 1.28 + w, sh - A * 0.95];
@@ -1208,7 +1209,8 @@ function rig(o, view, pose, f) {
   }
   if (wild) {
     r.hairUp = +wild[2] ? 0.85 : 0.6;
-    r.yell = 1;
+    r.yell = wild[1] !== 'duik';
+r.puff = !r.yell;
     r.k = +wild[2] ? 7 : -7;
     if (wild[1] === 'gil') {
       const w = +wild[2] ? 4 : -4;
@@ -1623,6 +1625,16 @@ function yell(g, x, y, w) {
     ])
   );
   ink(g, '#ee8a94', E(x, y + w * 0.82, w * 0.5, w * 0.34));
+}
+/** she holds her breath (on the roller coaster, under water): both cheeks round as balls, and a tiny shut mouth between them */
+function puffed(g, o, cheeks, x, y) {
+  for (const [cx, cy, r] of cheeks) {
+    ink(g, 'rgba(120,60,50,.28)', E(cx, cy + 1.2, r + 1.2, r + 0.6));
+    ink(g, o.skin, E(cx, cy, r, r * 0.94));
+    ink(g, 'rgba(240,110,130,.5)', E(cx, cy + 0.5, r * 0.72, r * 0.64));
+    ink(g, 'rgba(255,255,255,.55)', E(cx - r * 0.3, cy - r * 0.42, r * 0.2, r * 0.14));
+  }
+  ink(g, '#8a3d4c', E(x, y, 3.2, 2.4));
 }
 /** "hmm": a small shut mouth pushed to one side, thinking (her pose 'think') */
 function hmm(g, x, y, col = '#8a3d4c') {
@@ -3027,7 +3039,8 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
     hmm(g, cx + 21, hy + 21, o.mouth);
     chinArm(g, sk, sk2, R.shN, R.elbowN, R.handN);
     if (boy) sleeve(g, sc, R.shN, R.elbowN);
-  } else if (R.yell) yell(g, cx + 20, hy + 18, 9);
+  } else if (R.puff) puffed(g, o, [[cx + 32, hy + 17, 10], [cx + 6, hy + 18, 8.5]], cx + 21, hy + 19);
+  else if (R.yell) yell(g, cx + 20, hy + 18, 9);
   else if (o.mood)
     moody(g, o.mood, [cx + 8, hy + 6], [cx + 28, hy + 6], [cx + 20, hy + 21], wear.baard ? '#4a2320' : o.mouth, [
       wear.dress !== 'piraat',
@@ -3364,7 +3377,8 @@ function kidFB(g, o, R, wear, eyes, back) {
   if (R.think) {
     hmm(g, cx + 2, hy + 20, o.mouth);
     chinArm(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, R.shR, R.elbowR, R.handR);
-  } else if (R.yell) yell(g, cx, hy + 17, 11);
+  } else if (R.puff) puffed(g, o, [[cx - 19, hy + 18, 12], [cx + 19, hy + 18, 12]], cx, hy + 19);
+  else if (R.yell) yell(g, cx, hy + 17, 11);
   else if (R.cold) hmm(g, cx - 1, hy + 21, wear.baard ? '#4a2320' : o.mouth);
   else if (o.mood)
     moody(g, o.mood, [cx - 14, hy + 8], [cx + 14, hy + 8], [cx, hy + 21], wear.baard ? '#4a2320' : o.mouth, [

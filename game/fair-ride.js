@@ -16,6 +16,8 @@ import { track } from './fair-track.js';
 import { fireworks } from './fireworks.js';
 import { SEATS } from './boat.js';
 import { babyPose } from './figures.js';
+import { picture } from './fair-jungle.js';
+import { SEA } from './zee.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   mix = (a, b, k) => a + (b - a) * k,
@@ -35,6 +37,11 @@ export function ride(S, fair) {
     // (where boat.js lets it lie at this jetty: set-strand.js)
     T = track(THREE, [BR.x0 - 1.24, (BR.z0 + BR.z1) / 2]),
     { PART } = T,
+    // (where they go into the sea, and where they come out of it again)
+    BED = WATER_Y - 0.6,
+    WET_IN = T.P.findIndex((q, i) => i * T.STEP > PART.drop && q.p.y < BED) * T.STEP,
+    WET_OUT = T.P.findIndex((q, i) => i * T.STEP > PART.burst && q.p.y > BED) * T.STEP,
+    under = () => ph === 'rails' && s > WET_IN && s < WET_OUT,
     [ox, oz] = S.at([0, 0]);
 
   /* ---------------- the rails ---------------- */
@@ -109,7 +116,7 @@ export function ride(S, fair) {
           nx = -q.t.z / flat,
           nz = q.t.x / flat,
           p = q.p.clone(),
-          foot = footAt(p.x, p.z),
+          foot = p.y < BED ? -11.4 : footAt(p.x, p.z),
           h = p.y - foot,
           wide = y => 0.22 + 0.032 * (p.y - y),
           leg = (side, y) => V(p.x + nx * side * wide(y), y, p.z + nz * side * wide(y));
@@ -145,7 +152,8 @@ export function ride(S, fair) {
   band(0, T.LEN, rails);
   posts(6, PART.lift, 3.4, rails);
   posts(PART.lift + 2, PART.drop + 1, 4.6, rails);
-  posts(PART.skim - 6, PART.loop - 1, 4.2, rails);
+  posts(WET_IN + 6, WET_OUT - 3, 5, rails);
+  posts(PART.skim, PART.loop - 1, 4.2, rails);
   posts(PART.round + 1, PART.launch, 5.2, rails);
   posts(PART.launch + 2, PART.ramp + 5, 5, rails);
   // the looping is held up by a mast on either side; the ramp's end by one behind it
@@ -181,10 +189,12 @@ export function ride(S, fair) {
       beam(V(e.x - 1.7, 3.4, e.z + z * 1.6), V(k.x, k.y - 0.2, k.z + z * 0.4), 0.13, rails, '#e4d3f0');
     }
   }
-  const railsW = fair.twin(rails);
+  const railsW = fair.twin(rails),
+    whole = live(new THREE.Group());
+  root.add(whole);
   for (const g of [rails, railsW]) {
     live(g);
-    root.add(g);
+    whole.add(g);
     S.glue(g);
   }
 
@@ -227,7 +237,7 @@ export function ride(S, fair) {
     at.forEach((q, i) => balls.setMatrixAt(i, mm.makeTranslation(q.x, q.y, q.z)));
     balls.frustumCulled = halo.frustumCulled = false;
     lamps.add(balls, halo);
-    root.add(lamps);
+    whole.add(lamps);
   }
 
   /* ---------------- the boat on its wheels, and the ordinary cart ---------------- */
@@ -348,7 +358,7 @@ export function ride(S, fair) {
   const star = live(new THREE.Group()),
     HANG = (() => {
       const q = T.fly(T.TOP + 0.12, T.frame());
-      return [q.p.x, q.p.y + 2.5, q.p.z];
+      return [q.p.x, q.p.y + 2.35, q.p.z];
     })();
   star.add(
     card(
@@ -416,16 +426,16 @@ export function ride(S, fair) {
       [1.05, -4.4, 2.2, 1.8],
       [1.5, 4.4, -2.6, 2.1],
       [1.75, -4.8, -0.6, 1.7],
-      [2.25, 5.2, 3.8, 1.9],
-      [2.5, 6.5, -5.0, 2.4],
-      [2.95, 8.5, 1.2, 2.2],
-      [3.5, 5.6, 5.5, 1.8]
+      // (a bank of them behind the boat, up at the star)
+      [2.25, 13, -7, 2.7],
+      [2.5, 16, 1, 3.4],
+      [2.86, 13, 8, 2.9],
+      [3.1, 19, 13, 3.6]
     ].forEach(([at, x, z, k], i) => {
       const g = cloudOf(60 + i * 7);
       T.fly(at, q);
-      g.position.set(q.p.x + x, q.p.y - (at > 2 ? 1.6 : 0), q.p.z + z);
+      g.position.set(q.p.x + x, q.p.y - (at > 2 ? 3.6 : 0), q.p.z + z);
       g.scale.setScalar(k);
-      g.rotation.y = Math.atan2(-x, -z) * 0.5;
       g.userData.cloud = i;
       heights.add(g);
     });
@@ -437,27 +447,176 @@ export function ride(S, fair) {
         })
       ),
       R = rng(77),
-      N = 150,
-      small = new THREE.InstancedMesh(new THREE.ShapeGeometry(pts), new THREE.MeshBasicMaterial({ color: '#fff3cf', fog: false, side: THREE.DoubleSide }), N),
-      o = new THREE.Object3D(),
-      mid = V(HANG[0], HANG[1] - 14, HANG[2]);
-    for (let i = 0; i < N; i++) {
-      const a = R() * TAU,
-        up = -0.1 + 1.1 * R(),
-        far = 55 + R() * 30,
-        w = Math.sqrt(Math.max(0, 1 - up * up));
-      o.position.set(mid.x + Math.cos(a) * w * far, mid.y + up * far, mid.z + Math.sin(a) * w * far);
-      o.lookAt(mid);
-      o.rotateZ(R() * TAU);
-      o.scale.setScalar(0.16 + 0.3 * R() ** 2);
-      o.updateMatrix();
-      small.setMatrixAt(i, o.matrix);
-    }
+      // (one dome of them round the star, and a wide one round the whole ride)
+      DOMES = [
+        [150, V(HANG[0], HANG[1] - 14, HANG[2]), 55, 30, 1, -0.1],
+        [260, V(-16, 0, -8), 130, 40, 2.3, 0.05]
+      ],
+      small = new THREE.InstancedMesh(
+        new THREE.ShapeGeometry(pts),
+        new THREE.MeshBasicMaterial({ color: '#fff3cf', fog: false, side: THREE.DoubleSide }),
+        410
+      ),
+      o = new THREE.Object3D();
+    let n = 0;
+    for (const [N, mid, near, more, size, low] of DOMES)
+      for (let i = 0; i < N; i++) {
+        const a = R() * TAU,
+          up = low + (1 - low) * R(),
+          far = near + R() * more,
+          w = Math.sqrt(Math.max(0, 1 - up * up));
+        o.position.set(mid.x + Math.cos(a) * w * far, mid.y + up * far, mid.z + Math.sin(a) * w * far);
+        o.lookAt(mid);
+        o.rotateZ(R() * TAU);
+        o.scale.setScalar((0.16 + 0.3 * R() ** 2) * size);
+        o.updateMatrix();
+        small.setMatrixAt(n++, o.matrix);
+      }
     small.frustumCulled = false;
     heights.add(small);
   }
   heights.visible = false;
   root.add(heights);
+
+  /* ---------------- under water, for the two seconds that they are there: a room of its own round the rails, only to be seen from inside. Dark
+     blue below and lighter above, light falling in, jellyfish that glow, a school of little fish, and the whale who comes to see ---------------- */
+  const deep = live(new THREE.Group()),
+    JELLIES = [],
+    FISH = [],
+    BUBBLES = [];
+  let deepGlow = null;
+  {
+    const a = T.at(WET_IN, T.frame()).p.x,
+      b = T.at(WET_OUT, T.frame()).p.x,
+      mid = (a + b) / 2,
+      z0 = T.at(PART.burst, T.frame()).p.z,
+      R = rng(31),
+      room = new THREE.SphereGeometry(1, 32, 18),
+      hue = [],
+      low = new THREE.Color('#111c48'),
+      top = new THREE.Color('#2f8aa8'),
+      c = new THREE.Color(),
+      pos = room.attributes.position,
+      lit = (col, by = 0.5) => paper(col, { extra: { emissive: col, emissiveIntensity: by } });
+    for (let i = 0; i < pos.count; i++) {
+      c.lerpColors(low, top, ease(pos.getY(i) * 0.62 + 0.42));
+      hue.push(c.r, c.g, c.b);
+    }
+    room.setAttribute('color', new THREE.Float32BufferAttribute(hue, 3));
+    const wall = new THREE.Mesh(room, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }));
+    wall.scale.set((b - a) / 2 + 30, 17, 24);
+    wall.position.set(mid, -6, z0);
+    deep.add(wall);
+    // the bottom, in layers one behind the other, both ways: hills with weed on them, darker the nearer they are
+    for (let i = 0; i < 9; i++) {
+      const x = a - 14 + (i * (b - a + 26)) / 8,
+        n = 26,
+        pts = [[-17, -9]];
+      for (let k = 0; k <= n; k++) {
+        const z = -17 + (k * 34) / n;
+        pts.push([z, 1.1 + 0.8 * Math.sin(z * 0.45 + i * 1.7) + 0.075 * Math.min(9, Math.abs(z)) ** 1.5]);
+      }
+      pts.push([17, -9]);
+      const m = card(pts, 0.1, lit(['#27477f', '#2d5590', '#23407a'][i % 3], 0.45), whiteEdge);
+      m.rotation.y = -Math.PI / 2;
+      m.position.set(x, -11.6, z0);
+      deep.add(m);
+      for (const side of [-1, 1])
+        for (let j = 0; j < 2; j++) {
+          // (weed: long leaves that stand up from it, never over the rails)
+          const h = 3 + 3.4 * R(),
+            w = 0.28 + 0.14 * R(),
+            left = [],
+            right = [];
+          for (let k = 0; k <= 10; k++) {
+            const u = k / 10,
+              bow = Math.sin(u * 5 + i + j) * 0.32;
+            left.push([bow - w * (1 - u * 0.75), u * h]);
+            right.unshift([bow + w * (1 - u * 0.75), u * h]);
+          }
+          const l = card([...left, ...right], 0.05, lit(['#3f9a86', '#7a6cc4', '#4fae9a', '#c07ab0'][(i + j * 2 + (side > 0 ? 1 : 0)) % 4], 0.4), whiteEdge);
+          l.rotation.y = -Math.PI / 2;
+          l.position.set(x + 0.4, -10.6, z0 + side * (3 + 7 * R()));
+          deep.add(l);
+        }
+    }
+    // light that falls in from above
+    for (let i = 0; i < 7; i++) {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.6 + R() * 1.8, 17),
+        new THREE.MeshBasicMaterial({ color: '#8fe0ee', transparent: true, opacity: 0.1, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })
+      );
+      m.position.set(a + ((b - a) * i) / 6, -6, z0 + (i % 2 ? 1 : -1) * (3 + R() * 6));
+      m.rotation.set(0.32, -Math.PI / 2, 0, 'YXZ');
+      deep.add(m);
+    }
+    const one = (key, D, high, frame = 0) => {
+        const m = picture('ride-' + key, { ...D, draw: g => D.draw(g, frame) }, high, 4, 1.4);
+        m.castShadow = false;
+        m.userData.walkIn = true;
+        deep.add(m);
+        return m;
+      },
+      glow = [];
+    for (let i = 0; i < 16; i++) {
+      const high = 1.3 + 1.5 * R(),
+        side = i % 2 ? 1 : -1,
+        m = one('kwal', SEA.jelly, high),
+        at = [a - 5 + (i * (b - a + 9)) / 15, -9 + 5.6 * ((i * 0.38) % 1), z0 + side * (2.3 + ((i * 0.62) % 1) * 5)];
+      m.position.set(...at);
+      JELLIES.push({ m, at, w: i * 1.3 });
+      glow.push(V(at[0], at[1] + high * 0.6, at[2]));
+    }
+    deepGlow = new THREE.Points(
+      new THREE.BufferGeometry().setFromPoints(glow),
+      new THREE.PointsMaterial({ size: 6.5, map: glowMap, color: '#ff9fe0', transparent: true, opacity: 0.6, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })
+    );
+    deepGlow.frustumCulled = false;
+    deep.add(deepGlow);
+    for (let i = 0; i < 14; i++) {
+      const m = one(i % 2 ? 'visA' : 'visB', i % 2 ? SEA.fishA : SEA.fishB, 0.42);
+      FISH.push({ m, at: [mid - 6 + (i % 5) * 1.1 + (i % 2) * 0.5, -3.6 - (i % 4) * 0.62, z0 + 3.6 + (i % 3) * 0.8], w: i });
+    }
+    const whale = one('walvis', SEA.whale, 5.2);
+    FISH.push({ m: whale, at: [a + 5, -9.4, z0 - 9], w: 0, slow: true });
+    for (let i = 0; i < 34; i++) {
+      const m = new THREE.Mesh(new THREE.CircleGeometry(0.05 + 0.1 * R(), 14), new THREE.MeshBasicMaterial({ color: '#dff6fb', transparent: true, opacity: 0.8, fog: false }));
+      m.visible = false;
+      deep.add(m);
+      BUBBLES.push({ m, t: 9, v: V() });
+    }
+    deep.visible = false;
+    root.add(deep);
+  }
+  let bubbled = 0;
+  const stepDeep = (dt, camera) => {
+    deep.visible = under() && camera.position.y < BED;
+    if (!deep.visible) return;
+    JELLIES.forEach((j, i) => {
+      const u = Math.sin(all * 2.6 + j.w);
+      j.m.position.set(j.at[0], j.at[1] + u * 0.22, j.at[2]);
+      j.m.scale.set(1 - 0.09 * u, 1 + 0.1 * u, 1);
+      j.m.quaternion.copy(camera.quaternion);
+    });
+    for (const f of FISH) {
+      f.m.position.set(f.at[0] + (f.slow ? 0 : Math.sin(all + f.w) * 0.4), f.at[1] + Math.sin(all * 1.7 + f.w) * 0.12, f.at[2]);
+      f.m.quaternion.copy(camera.quaternion);
+    }
+    // (what they breathe out)
+    bubbled += dt * 26;
+    for (const b of BUBBLES) {
+      b.t += dt;
+      if (b.t > 1.1 && bubbled > 1) {
+        bubbled -= 1;
+        b.t = 0;
+        b.m.position.copy(p).addScaledVector(F.up, 1 + Math.random() * 0.8).addScaledVector(F.side, (Math.random() - 0.5) * 1.4).addScaledVector(F.t, Math.random() * 2 - 1);
+        b.v.set((Math.random() - 0.5) * 0.8, 1.6 + Math.random() * 1.6, (Math.random() - 0.5) * 0.8);
+      }
+      b.m.visible = b.t < 1.1;
+      b.m.position.addScaledVector(b.v, dt);
+      b.m.quaternion.copy(camera.quaternion);
+    }
+  };
 
   /* a hoop over the last straight with a sheet of paper in it, a star on it: they go right through */
   const hoop = live(new THREE.Group()),
@@ -502,7 +661,7 @@ export function ride(S, fair) {
       const k = Math.max(0, torn),
         a = g.userData.a;
       g.visible = torn < 1.6;
-      g.position.set(Math.cos(a) * k * 3.4, Math.sin(a) * k * 3 - 3.4 * k * k, k * (7 + (i % 3) * 2.4));
+      g.position.set(Math.cos(a) * k * 9, Math.sin(a) * k * 8 - 3.4 * k * k, k * (3 + (i % 3) * 2.4));
       g.rotation.set(k * (4 + (i % 4)), k * (3 + (i % 3)), k * 2);
     }
   };
@@ -576,6 +735,21 @@ export function ride(S, fair) {
       h.position.y = -0.25 * (1 - k);
     }
   };
+  /** the same splash at any place: where they go under, and where they come out. `turned` towards where the picture is from */
+  let gushed = 9;
+  const gush = (x, z, turned = 0, size = 1.3) => {
+    gushed = 0;
+    splash.position.set(x, WATER_Y, z);
+    splash.rotation.y = turned;
+    splash.scale.setScalar(size);
+    sfx.splash(2);
+    for (const [k, n, h] of [
+      [0, 40, 7],
+      [-1.2, 24, 5],
+      [1.2, 24, 5]
+    ])
+      S.confetti(ox + x + k * Math.cos(turned), WATER_Y + 0.1, oz + z - k * Math.sin(turned), ['#cfeaf0', '#ffffff', '#9fd3e0'], n, undefined, h);
+  };
   /* the wheels come off in the splash, bob up behind the boat and drift away on the water */
   const loose = live(new THREE.Group());
   loose.visible = false;
@@ -635,8 +809,8 @@ export function ride(S, fair) {
      its windows, and mama's stars right over the tallest tower. The real islands are out of the picture meanwhile (`alone`, paper.js).
      Drawn in steps of its own: 0 is the water's edge, the tall tower stands in the middle */
   const FAR = 100, // (how far off it hangs; it goes along with the camera, as what is very far does)
-    WIDE = [0.25, 1.6],
-    TALL = [0.095, 0.85], // (how far to the right of straight ahead, and its size: on a phone lying down, and upright)
+    WIDE = [-0.33, 1.6],
+    TALL = [-0.1, 0.85], // (how far to the right of straight ahead, and its size: on a phone lying down, and upright)
     farAway = live(new THREE.Group()),
     farM = [],
     farPaper = color => {
@@ -1013,7 +1187,7 @@ export function ride(S, fair) {
       f.walking = false;
       f.lean = 0;
       const flap = Math.floor(all * 9 + (who === 'zus' ? 0.5 : 0)) % 2;
-      if (!uni) f.poseName = high ? 'gil' + flap : wild ? 'waai' + flap : 'boot';
+      if (!uni) f.poseName = under() ? 'duik' + flap : high ? 'gil' + flap : wild ? 'waai' + flap : 'boot';
       else {
         f.inBoat = !hop;
         r.pose = hop || f.view !== 'side' ? null : wild || r.air > 0.06 ? 'swing2' : 'sit';
@@ -1029,7 +1203,7 @@ export function ride(S, fair) {
     X.copy(E2.t)
       .sub(E1.t)
       .multiplyScalar((v * v) / 1.2);
-    return clamp(-(X.dot(F.up) + 9.8 * F.up.y) / 60, 0, 0.42);
+    return clamp(-(X.dot(F.up) + 9.8 * F.up.y) / 90, 0, 0.2);
   };
 
   /* ---- the camera ----
@@ -1038,38 +1212,43 @@ export function ride(S, fair) {
      From behind to before them it cuts; else it glides. `at`: where in the ride it begins */
   const SHOTS = {
       rails: [
-        { at: 0, az: 2.45, h: 1.5, d: 5.4, fov: 34, on: 0.1, ly: 0.75, r: 3 },
-        { at: PART.bend - 6, az: 0.42, h: 1.5, d: 4.8, fov: 42, on: 2.4, ly: 1.1, r: 2.2 },
-        { at: PART.lift + 16, az: -1.25, h: 7.4, d: 9.5, fov: 40, on: 0, ly: 0, r: 1.5 },
-        { at: PART.top - 5, cut: 'their faces at the top', az: Math.PI - 0.3, h: 0.95, d: 3.5, fov: 40, on: 0, ly: 0.75, r: 6 },
-        { at: PART.drop + 2.4, cut: 'down', az: 0, h: 2.1, d: 3.3, fov: 60, on: 4, ly: 0.7, r: 5 },
-        { at: PART.loop - 7, cut: 'the looping from the side', loop: true, fov: 48 },
-        { at: PART.round - 1, cut: 'out of the looping', az: 0.1, h: 1.9, d: 4, fov: 58, on: 3, ly: 0.7, roll: 0.5, r: 6 },
-        { at: PART.hills - 2, cut: 'their faces on the hills', az: Math.PI - 0.22, h: 0.95, d: 3.4, fov: 46, on: 0, ly: 0.7, r: 7 },
-        { at: PART.zigzag - 1, cut: 'to and fro', az: 0, h: 2.5, d: 4.4, fov: 58, on: 2.4, ly: 0.5, roll: 0.55, r: 6 },
-        { at: PART.launch, az: 0, h: 1.75, d: 3.5, fov: 68, on: 5, ly: 0.8, r: 3 }
+        { at: 0, az: -2.45, h: 1.4, d: 5.2, fov: 36, on: 0.1, ly: 0.85, r: 4 },
+        { at: PART.bend - 4, az: -0.5, h: 1.5, d: 4.8, fov: 44, on: 2.4, ly: 1.1, r: 3 },
+        { at: PART.lift + 14, az: -1.25, h: 6.6, d: 8.6, fov: 42, on: 0, ly: 0.2, r: 3 },
+        { at: PART.top - 5, cut: 'their faces at the top', along: 4, h: 0.65, aside: 1.5, fov: 46, on: 0, ly: 1 },
+        { at: PART.drop + 0.4, cut: 'down', along: -4.2, h: 2.4, fov: 62, on: 5, ly: 0.6, roll: 0.3 },
+        { at: WET_IN + 1.2, cut: 'under water, their cheeks full of air', along: 4.3, h: 1, aside: 1.5, fov: 50, on: 0, ly: 0.95 },
+        { at: WET_OUT - 4.8, cut: 'out of the sea and into the looping, from the side', loop: true, fov: 47 },
+        { at: PART.round - 1, cut: 'out of the looping', along: -4.4, h: 2.2, fov: 60, on: 3, ly: 0.8, roll: 0.8 },
+        { at: PART.hills - 2, cut: 'their faces on the hills', along: 4.2, h: 1.35, aside: 1.5, fov: 47, on: 0, ly: 0.95, roll: 1 },
+        { at: PART.zigzag - 1, cut: 'to and fro', az: 0, h: 2.3, d: 4.4, fov: 60, on: 1.4, ly: 0.7, roll: 0.55, r: 5 },
+        { at: PART.launch, along: -4, h: 1.95, fov: 70, on: 5, ly: 0.9, roll: 0.4 }
       ],
       fly: [
-        { at: 0, az: 0, h: 1.9, d: 3.7, fov: 66, on: 5, ly: 0.8, r: 4 },
+        { at: 0, az: 0, h: 1.95, d: 4, fov: 66, on: 5, ly: 0.9, roll: 1, r: 12 },
         // (from above: they come up at us, and the whole island gets smaller and smaller)
-        { at: 0.5, cut: 'the island far below', off: [-1.5, 5.2, -1.3], fov: 56, look: 0.6, r: 5 },
-        { at: T.TOP - 0.75, off: [-4.6, 0.7, 0.5], fov: 40, look: 1.2, r: 2.6 },
-        { at: T.TOP + 0.78, off: [-1.9, 4.6, -1.7], fov: 58, look: 0.4, r: 2.4 },
-        { at: T.DOWN - 0.62, cut: 'they fall into the sea', sea: true, fov: 46 }
+        { at: 0.45, cut: 'the island far below', az: Math.PI - 0.35, h: 0.9, d: 4, fov: 60, on: 0, ly: 0.8, roll: 1, r: 9 },
+        { at: T.TOP - 0.85, az: Math.PI / 2 + 0.1, h: 1.2, d: 6.8, fov: 42, on: 0, ly: 1.35, roll: 1, r: 9 },
+        { at: T.TOP + 0.98, cut: 'over the edge', az: 0, h: 2.5, d: 4.2, fov: 64, on: 5, ly: 0.6, roll: 1, r: 12 },
+        { at: T.TOP + 1.75, cut: 'their faces as they fall', az: Math.PI - 0.4, h: 0.8, d: 4, fov: 54, on: 0, ly: 0.9, roll: 1, r: 12 },
+        { at: T.DOWN - 0.5, cut: 'they fall into the sea', sea: true, fov: 46 }
       ],
       // (the cart, later: slowly down under its parasol, the whole fair below it)
       drift: [
-        { at: 0, off: [-5.2, 2.2, 2.4], fov: 46, look: 1.4, r: 1.6 },
-        { at: 0.3, off: [-4.6, 4.6, -5.4], fov: 46, look: 0.6, r: 0.7 },
-        { at: 0.8, off: [3.2, 2.6, 7.4], fov: 38, look: 1, r: 1.1 }
+        { at: 0, az: Math.PI / 2 + 0.3, h: 2.2, d: 6.6, fov: 46, on: 0, ly: 1.8, r: 2 },
+        { at: 0.28, az: Math.PI / 2 + 0.9, h: 5.4, d: 7, fov: 48, on: 0, ly: 1, r: 1.4 },
+        { at: 0.78, az: Math.PI / 2 - 0.3, h: 3, d: 8, fov: 38, on: 0, ly: 1.4, r: 1.4 }
       ]
     },
-    eyeAt = V(), // (from the boat)
     eyeUp = V(0, 1, 0),
-    eyeTo = V(),
+    ahead = V(1), // (which way the boat goes, as the camera has it: a moment later than the boat)
+    above = V(0, 1, 0),
+    slip = V(), // (from one way of going along to the other without a jump)
+    lens = { az: 0, h: 1, d: 4, on: 0, ly: 1 },
+    THERE = T.frame(),
     from = V(),
     to = V(),
-    was = { list: null, i: -1, fov: 40 };
+    was = { list: null, i: -1, kind: '', fov: 40, p: V() };
   let own = 0, // (how much of the picture is the ride's own: 0 the stage's)
     apart = 0;
   const shotNow = () => {
@@ -1085,17 +1264,21 @@ export function ride(S, fair) {
     const c = shotNow();
     if (!c) return false;
     const tall = S.camera.aspect < 1,
-      snap = !was.list || (c.first && c.cut),
+      snap = !was.list || (c.first && !!c.cut),
+      kind = c.loop ? 'loop' : c.sea ? 'sea' : c.along ? 'along' : 'round',
+      other = !snap && kind !== was.kind,
       far = tall ? 1.35 : 1;
     if (c.first && c.cut && was.list) S.cut(c.cut);
+    if (other) slip.copy(from).sub(was.p);
     was.list = c.list;
     was.i = c.i;
-    const k = snap ? 1 : 1 - Math.exp(-dt * (c.r || 5));
+    was.kind = kind;
+    const k = snap ? 1 : 1 - Math.exp(-dt * (c.r || 9)),
+      up = (at, roll = 0) => Z.copy(at.up0).lerp(at.up, roll).normalize();
     if (c.loop) {
-      from.set((LOOP.x0 + LOOP.x1) / 2 - 1.5, 5.6, LOOP.z + (tall ? 27 : 18.5));
-      to.set((LOOP.x0 + LOOP.x1) / 2, LOOP.y1 * 0.5, LOOP.z).lerp(p, 0.42);
+      from.set((LOOP.x0 + LOOP.x1) / 2 - 4, 5.4, LOOP.z + (tall ? 30 : 22.5));
+      to.set((LOOP.x0 + LOOP.x1) / 2, LOOP.y1 * 0.5, LOOP.z).lerp(p, mix(0.8, 0.4, ease((s - WET_OUT) / (PART.loop + 6 - WET_OUT))));
       eyeUp.set(0, 1, 0);
-      eyeTo.copy(to).sub(p);
     } else if (c.sea) {
       from.set(T.LAND[0] + 2.6, 1.1, T.LAND[1] + (tall ? 11 : 8.6));
       to.set(T.LAND[0], Math.min(9, Math.max(p.y, 0)) + 0.5, T.LAND[1]).lerp(p, 0.5);
@@ -1103,60 +1286,86 @@ export function ride(S, fair) {
       if (ph === 'sea') to.y = mix(to.y, 0.7, 0.4);
       eyeUp.set(0, 1, 0);
     } else {
-      if (c.off) {
-        X.set(...c.off).multiplyScalar(far);
-        Y.set(0, c.look, 0);
-        Z.set(0, 1, 0);
+      if (c.along) {
+        // (over the rails itself, a few steps before or behind them: so the rails are never in between, however they turn)
+        T.at(clamp(s + c.along * far, 0, T.LEN), THERE);
+        // (before them it leans as they do: they stay upright in the picture, and the world goes round)
+        up(c.along > 0 ? F : THERE, c.roll);
+        Y.crossVectors(THERE.t, Z).normalize();
+        from.copy(THERE.p).addScaledVector(Z, c.h).addScaledVector(Y, c.aside || 0);
+        ahead.copy(F.t);
+        above.copy(up(F, c.roll));
+        Object.assign(lens, { on: c.on, ly: c.ly });
       } else {
-        Z.copy(F.up0)
-          .lerp(F.up, c.roll || 0)
-          .normalize();
+        const g = snap || other ? 1 : 1 - Math.exp(-dt * 2.4);
+        for (const n in lens) lens[n] = mix(lens[n], c[n], g);
+        ahead.lerp(F.t, k).normalize();
+        above.lerp(up(F, c.roll), k).normalize();
         // (which way is aside: level, whatever the boat does)
-        Y.crossVectors(F.t, Z).normalize();
-        X.copy(F.t)
-          .multiplyScalar(-Math.cos(c.az) * c.d * far)
-          .addScaledVector(Y, Math.sin(c.az) * c.d * far)
-          .addScaledVector(Z, c.h);
-        Y.copy(F.t)
-          .multiplyScalar(c.on)
-          .addScaledVector(Z, c.ly);
+        Y.crossVectors(ahead, above).normalize();
+        from
+          .copy(p)
+          .addScaledVector(ahead, -Math.cos(lens.az) * lens.d * far)
+          .addScaledVector(Y, Math.sin(lens.az) * lens.d * far)
+          .addScaledVector(above, lens.h);
       }
-      eyeAt.lerp(X, k);
-      eyeTo.lerp(Y, k);
-      eyeUp.lerp(Z, k).normalize();
-      from.copy(p).add(eyeAt);
-      to.copy(p).add(eyeTo);
+      to.copy(p).addScaledVector(ahead, lens.on).addScaledVector(above, lens.ly);
+      eyeUp.lerp(above, snap ? 1 : 1 - Math.exp(-dt * 8)).normalize();
+      if (other) slip.sub(X.copy(from).sub(p));
+      if (snap) slip.set(0, 0, 0);
+      slip.multiplyScalar(Math.exp(-dt * 3.2));
+      from.add(slip);
       // (never under the water)
       from.y = Math.max(from.y, WATER_Y + 0.9);
     }
+    was.p.copy(p);
     was.fov = snap ? c.fov : mix(was.fov, c.fov, 1 - Math.exp(-dt * 3));
     return true;
   };
   const lookAtIt = V(),
-    tremble = V();
+    tremble = V(),
+    sunTo = V(),
+    // (paper.js, `sun3`, as long as this set has it)
+    SUN = [-7, 11, 8];
   /** paper.js asks this after it has set its own camera: gives back what is looked at */
   const eye = (camera, camPos, camLook, dt) => {
     if (own > 0 && frameIt(dt)) {
       const k = ease(own),
         shake = clamp((v - 14) / 20, 0, 1) * 0.028 * (wet < 0 ? 1 : 0);
       tremble.set(Math.sin(all * 47), Math.sin(all * 61 + 1), Math.sin(all * 53 + 2)).multiplyScalar(shake);
-      from.x += ox;
-      from.z += oz;
-      to.x += ox;
-      to.z += oz;
-      camPos.lerp(from.add(tremble), k);
-      lookAtIt.copy(camLook).lerp(to, k);
+      // (`from` and `to` stay in the set's measure: the next frame goes on from them)
+      tremble.add(from);
+      tremble.x += ox;
+      tremble.z += oz;
+      camPos.lerp(tremble, k);
+      X.copy(to);
+      X.x += ox;
+      X.z += oz;
+      lookAtIt.copy(camLook).lerp(X, k);
       camera.position.copy(camPos);
       camera.up.set(0, 1, 0).lerp(eyeUp, k).normalize();
       camera.lookAt(lookAtIt);
       camera.up.set(0, 1, 0);
       const fov = mix(camera.fov, was.fov * (camera.aspect < 1 ? 1.25 : 1), k);
+      // (the light comes along, from over the camera's shoulder)
+      X.copy(camPos).sub(lookAtIt).normalize();
+      X.y += 0.75;
+      X.normalize();
+      toy.sun ||= V(-7, 11, 8);
+      const full = Math.hypot(...SUN);
+      sunTo.set(...SUN).normalize().lerp(X, k).normalize().multiplyScalar(full);
+      toy.sun.lerp(sunTo, was.lit === was.i ? 1 - Math.exp(-dt * 5) : 1);
+      was.lit = was.i;
       if (Math.abs(camera.fov - fov) > 0.01) {
         camera.fov = fov;
         camera.updateProjectionMatrix();
       }
-    } else lookAtIt.copy(camLook);
+    } else {
+      lookAtIt.copy(camLook);
+      delete toy.sun;
+    }
     camera.updateMatrixWorld();
+    stepDeep(dt, camera);
     if (ph && ph !== 'in' && ph !== 'out') cards(camera);
     return lookAtIt;
   };
@@ -1213,6 +1422,10 @@ export function ride(S, fair) {
 
   const toy = {
     cinema: true,
+    // (without the film's bars once they ride: high things need a high picture)
+    get whole() {
+      return !!ph && ph !== 'in' && ph !== 'out';
+    },
     rate: 1.3,
     look: [0, 0],
     // (`haze`: the picture reaches far, for the view from up there)
@@ -1245,24 +1458,24 @@ export function ride(S, fair) {
       for (const w of it.userData.wheels.children) w.rotation.z -= (v * dt) / 0.2;
     },
     seeStation = dt => aim(dt, [p.x + 0.5, p.y + 0.55, p.z], 0, 10.5, 0.32);
-  // when, where in the picture, how large: round the castle and mama, who stand at the right (upright: at the right, halfway up)
+  // when, where in the picture, how large: round the castle and mama, who stand at the left (upright: a little left, halfway up)
   const CROWN = [
-      [3.4, -0.82, 0.42, 0.3, 'flower'],
-      [3.75, 0.0, 0.52, 0.27, 'heart'],
-      [4.15, -0.45, 0.56, 0.32, 'star'],
-      [4.45, 0.93, 0.5, 0.24, 'ring'],
-      [4.8, -0.72, 0.2, 0.22, 'ring'],
-      [5.1, 0.12, 0.2, 0.2, 'star'],
-      [5.4, -0.18, 0.62, 0.3, 'willow']
+      [3.4, 0.62, 0.42, 0.3, 'flower'],
+      [3.75, -0.1, 0.56, 0.27, 'heart'],
+      [4.15, 0.28, 0.6, 0.32, 'star'],
+      [4.45, -0.93, 0.5, 0.24, 'ring'],
+      [4.8, 0.85, 0.62, 0.22, 'ring'],
+      [5.1, 0.08, 0.26, 0.2, 'star'],
+      [5.4, 0.42, 0.3, 0.3, 'willow']
     ],
     CROWN_UP = [
-      [3.4, -0.6, 0.55, 0.34, 'flower'],
-      [3.75, 0.5, 0.62, 0.34, 'heart'],
-      [4.15, -0.1, 0.68, 0.36, 'star'],
-      [4.45, 0.8, 0.45, 0.24, 'ring'],
-      [4.8, -0.75, 0.3, 0.26, 'ring'],
-      [5.1, 0.1, 0.42, 0.26, 'flower'],
-      [5.4, -0.3, 0.5, 0.32, 'willow']
+      [3.4, 0.6, 0.55, 0.34, 'flower'],
+      [3.75, -0.5, 0.62, 0.34, 'heart'],
+      [4.15, 0.1, 0.68, 0.36, 'star'],
+      [4.45, -0.8, 0.45, 0.24, 'ring'],
+      [4.8, 0.75, 0.3, 0.26, 'ring'],
+      [5.1, -0.1, 0.42, 0.26, 'flower'],
+      [5.4, 0.3, 0.5, 0.32, 'willow']
     ];
   /** the star from where it hangs into her hands, and round the unicorn's neck. Placed with their cards: `eye` */
   const starGoes = () => {
@@ -1283,7 +1496,7 @@ export function ride(S, fair) {
     star.position.set(...HANG).lerp(X, a).lerp(Y, b);
     star.position.y += Math.sin(b * Math.PI) * 0.35;
     star.scale.setScalar(mix(mix(1, 0.5, a), 0.24, b));
-    halo.scale.setScalar(mix(1, 0.6, b));
+    halo.scale.setScalar(mix(mix(1, 0.5, a), 0.4, b));
     star.quaternion.copy(S.camera.quaternion);
     if (b >= 1 && !given) {
       given = 1;
@@ -1361,8 +1574,19 @@ export function ride(S, fair) {
       const passed = at => before < at && s >= at;
       // (clack, clack, clack, up the lift; then the wheels only rush)
       const teeth = s < PART.top ? 0.95 : 4.5;
-      if (Math.floor(s / teeth) !== Math.floor(before / teeth)) sfx.tick();
+      if (!under() && Math.floor(s / teeth) !== Math.floor(before / teeth)) sfx.tick();
       if (passed(PART.drop + 1.2)) {
+        cheered = 0;
+        cheer();
+        sfx.whoosh();
+      }
+      if (passed(WET_IN)) {
+        gush(p.x + 0.6, p.z, -Math.PI / 2, 1.5);
+        air = 0;
+      }
+      if (under() && Math.floor(all * 4) !== Math.floor((all - dt) * 4)) sfx.blub();
+      if (passed(WET_OUT)) {
+        gush(p.x, p.z + 0.2, 0, 1.6);
         cheered = 0;
         cheer();
         sfx.whoosh();
@@ -1375,11 +1599,11 @@ export function ride(S, fair) {
       if (passed(PART.hills + 13)) sfx.neigh();
       for (let i = 0; i < 4; i++) if (passed(PART.zigzag + 5 + i * 13)) sfx.swish(3);
       // (arms up: down the drop, over the head, over the hills, and off)
-      if ((s > PART.drop + 1.5 && s < PART.round) || (s > PART.hills && s < PART.zigzag) || s > PART.launch + 6) up = 0.15;
+      if (((s > PART.drop + 1.5 && s < PART.round) && !under()) || (s > PART.hills && s < PART.zigzag) || s > PART.launch + 6) up = 0.15;
       air = lightness();
       sit(dt);
       // (through the spray)
-      if (p.y < 1.7 && v > 14 && S.heightAt(ox + p.x, oz + p.z) === null && Math.floor(all * 14) !== Math.floor((all - dt) * 14))
+      if (p.y > WATER_Y && p.y < 1.7 && v > 14 && S.heightAt(ox + p.x, oz + p.z) === null && Math.floor(all * 14) !== Math.floor((all - dt) * 14))
         for (const k of [-1, 1])
           S.confetti(ox + p.x + F.side.x * k * 0.9, WATER_Y + 0.2, oz + p.z + F.side.z * k * 0.9, ['#cfeaf0', '#ffffff', '#9fd3e0'], 4, undefined, 3.2);
       if (passed(HOOP)) {
@@ -1389,7 +1613,7 @@ export function ride(S, fair) {
         S.confetti(ox + p.x, p.y + 1, oz + p.z, ['#f7b9c8', '#fbf5ea', '#f2ca62'], 26, undefined, 3);
       }
       show('rails', before, s);
-      dust(dt);
+      if (!under()) dust(dt);
       if (own < 1) seeStation(dt);
       if (s >= T.LEN) {
         phase('fly');
@@ -1411,7 +1635,7 @@ export function ride(S, fair) {
       turnWheels(dt * 0.4);
       const passed = at => before < at && q >= at;
       // (they float up out of their seats; hands up, till the star is round her neck)
-      air = 0.12 + 0.2 * ease((q - 0.3) / 0.8);
+      air = 0.05 + 0.09 * ease((q - 0.3) / 0.8);
       if (q < T.TOP + 0.5 || q > T.TOP + 1) up = 0.15;
       if (passed(T.TOP - 0.3) && !again) sfx.chime();
       if (passed(T.TOP - 0.05) && !again) {
@@ -1458,7 +1682,7 @@ export function ride(S, fair) {
       const since = t,
         k = mix(0.4 * (1 - Math.exp(-since * 0.9)), 1, ease((since - 6.4) / 4.4)),
         lvl = ease((since - 0.12) / 0.55),
-        turned = ease((since - 7) / 3.4);
+        turned = ease((since - 0.8) / 2.2);
       T.float(k, F);
       let yaw = Math.atan2(-d.z, d.x),
         a = Math.PI - yaw;
@@ -1480,7 +1704,8 @@ export function ride(S, fair) {
       }
       sit(dt);
       if (since < 0.6) splash.position.set(p.x, WATER_Y, p.z + 0.1);
-      splash.scale.setScalar(1.7);
+      splash.rotation.y = 0;
+      splash.scale.setScalar(1.3);
       splashAt(since);
       own = 1 - clamp((since - 1.3) / 1.5, 0, 1);
       showMama(dt, since > 2 && since < 7.2, 0.5 + 0.5 * Math.sin(all * 4));
@@ -1491,7 +1716,7 @@ export function ride(S, fair) {
       const down = ease((since - 6.8) / 2.2);
       if (since > 8.2 && toy.alone) others(false);
       toy.rate = 14;
-      aim(dt, [p.x + mix(1.3, 1.6, down), mix(1.5, 0.4, down), p.z], 0, mix(11, 16, down), mix(0.05, 0.38, down), 30);
+      aim(dt, [p.x + mix(-2.6, 1.6, down), mix(1.35, 0.4, down), p.z], 0, mix(12.5, 16, down), mix(0.05, 0.38, down), 30);
       if (star.visible && since > 9) star.visible = false;
       if (since > 11.4) leave();
     },
@@ -1558,7 +1783,8 @@ export function ride(S, fair) {
     own = apart = air = 0;
     it.visible = false;
     it.userData.wheels.visible = true;
-    parasol.visible = streaks.visible = star.visible = false;
+    parasol.visible = streaks.visible = star.visible = deep.visible = false;
+    gushed = 9;
     others();
     for (const r of riders) {
       r.f.floatY = undefined;
@@ -1628,7 +1854,7 @@ export function ride(S, fair) {
         // (her drawings with her hair on end, made while they still get in)
         if (r.who !== 'uni')
           for (const view of ['side', 'front', 'back'])
-            for (const n of ['gil0', 'gil1', 'waai0', 'waai1', 'boot']) r.f.prime?.(0, n, view);
+            for (const n of ['gil0', 'gil1', 'waai0', 'waai1', 'boot', ...(view === 'back' ? [] : ['duik0', 'duik1'])]) r.f.prime?.(0, n, view);
         else {
           // (what the unicorn does in it: sits, or holds on with her eyes wide)
           r.act = r.f.act;
@@ -1668,21 +1894,23 @@ export function ride(S, fair) {
       }
       stepAdrift(dt);
       stepHoop(dt);
+      gushed += dt;
+      if (ph !== 'sea') splashAt(gushed);
       fire.step(dt);
       stepFar();
-      stepStreaks(dt, ph === 'rails' || ph === 'fly' ? clamp((v - 13) / 14, 0, 1) : 0);
+      stepStreaks(dt, (ph === 'rails' && !under()) || ph === 'fly' ? clamp((v - 13) / 14, 0, 1) : 0);
       const eve = S.eve(),
         waits = fair.past('ribbon') && !fair.past('done');
       bulbMat.color.lerpColors(DAY, LIT, eve);
       haloMat.opacity = 0.75 * eve;
       lamps.visible = !fair.white();
+      // (rowing to the castle she comes along behind it, close under the cliff: there it would stand before the lens)
+      whole.visible = !!ph || S.flying() || girl.z - oz > -9 || Math.abs(girl.x - ox) > 75;
+      if (!ph) deep.visible = false;
       hoop.visible = !!ph || !fair.white();
       heights.visible = !!ph || waits;
       for (const g of heights.children)
-        if (g.userData.cloud !== undefined && ph) {
-          const a = Math.atan2(S.camera.position.x - ox - g.position.x, S.camera.position.z - oz - g.position.z);
-          g.rotation.y = a * 0.85;
-        }
+        if (g.userData.cloud !== undefined) g.quaternion.copy(S.camera.quaternion);
       if (ph !== 'sea') showMama(dt, false, 0);
       if (!ph) {
         torn = -1;
@@ -1725,6 +1953,7 @@ export function ride(S, fair) {
           y: +p.y.toFixed(1),
           len: +T.LEN.toFixed(0),
           top: +T.TOP.toFixed(2),
+          wet: [WET_IN, WET_OUT],
           parts: PART
         }),
         // (for a test: at once to this place along the rails, or this far into the flight)

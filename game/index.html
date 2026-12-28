@@ -58,7 +58,7 @@ html,body{margin:0;height:100%;background:#2c3b45;overflow:hidden;-webkit-user-s
 #bars i{position:absolute;left:0;right:0;height:10vh;background:#1b1622;transition:transform .9s cubic-bezier(.4,0,.2,1)}
 #bars i:first-child{top:0;transform:translateY(-100%)}
 #bars i:last-child{bottom:0;transform:translateY(100%)}
-body.cinema #bars i{transform:none}
+body.cinema:not(.whole) #bars i{transform:none}
 body .btn,#coins{transition:opacity .6s}
 body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
 @keyframes coinpop{0%{transform:scale(.3)}100%{transform:scale(1)}}

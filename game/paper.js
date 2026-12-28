@@ -2474,7 +2474,7 @@ const soleOf = f => {
 };
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {
-  return f.kid && /^(sit|roei|boot\w*|vaar|ride|bal|glijv?|wip\w|lig\d+|gil\d|waai\d)$/.test(f.poseName || '')
+  return f.kid && /^(sit|roei|boot\w*|vaar|ride|bal|glijv?|wip\w|lig\d+|gil\d|waai\d|duik\d)$/.test(f.poseName || '')
     ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
     : 0;
 }
@@ -9207,6 +9207,8 @@ function frame(now) {
     if (p) target = { x: p.x, z: p.z };
   }
   filmBars(!!(playing && playing.cinema));
+  // (`whole`: a film without the bars, the whole picture)
+  document.body.classList.toggle('whole', !!playing?.whole);
   if (playing) {
     let px = Math.abs(pad.move[0]) > 0.5 ? Math.sign(pad.move[0]) : 0;
     if (keys.has('arrowleft') || keys.has('a')) px -= 1;
@@ -10201,7 +10203,9 @@ function frame(now) {
     seaFacing(camYaw);
     if (shadowFollow) {
       // the shadow sheet goes where the camera looks, in whole stitches of its own weave, so shadows never crawl
-      const d = sunDir.copy(sun3).normalize(),
+      // (`sun`: a toy whose camera goes everywhere brings its light along, or half its faces are dark)
+      const from = playing?.sun || sun3,
+        d = sunDir.copy(from).normalize(),
         rt = sunRight.crossVectors(UP, d).normalize(),
         up = sunUp.crossVectors(d, rt),
         st = (2 * shadowFollow) / key.shadow.mapSize.x;
@@ -10209,7 +10213,7 @@ function frame(now) {
         b = Math.round(seen.dot(up) / st) * st,
         c = seen.dot(d);
       key.target.position.set(0, 0, 0).addScaledVector(rt, a).addScaledVector(up, b).addScaledVector(d, c);
-      key.position.copy(key.target.position).add(sun3);
+      key.position.copy(key.target.position).addScaledVector(d, sun3.length());
     }
     post.uniforms.dof.value = dofBase * cam.dof;
     post.uniforms.range.value = cam.range;
