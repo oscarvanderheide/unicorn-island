@@ -52,7 +52,7 @@ const WOOD = '#b08a62',
   norm = a => ((a % 6.2832) + 6.2832) % 6.2832;
 
 /** the landing stage beside the wheel (set-kasteel.js makes its floor): x0, z0, x1, z1 */
-export const MILL_STAGE = [-13.37, 6.95, -12.37, 8.62];
+export const MILL_STAGE = [-13.6, 6.95, -12.5, 8.62];
 
 /** what he thinks of: his ball, a kick too hard, up it goes, plop, into the tub (four pictures, bubbleOver plays them) */
 const DROOM = {
@@ -379,8 +379,8 @@ export function drakenmolen(S, { box, stage, archGate }) {
     root.add(cork, cord);
     box(0.24, 0.06, 0.06, WOOD2, NAIL[0] - 0.08, NAIL[1] - 0.03, NAIL[2] - 0.03);
   }
-  const corkHit = touch(new THREE.BoxGeometry(0.95, 1, 0.1), root);
-  corkHit.position.set(HX + 0.2, HY + 0.02, HZ + 0.32);
+  const corkHit = touch(new THREE.BoxGeometry(0.84, 0.84, 0.1), root);
+  corkHit.position.set(HX + 0.3, HY + 0.02, HZ + 0.32);
   const tubHit = touch(new THREE.PlaneGeometry(TW + 0.3, TH + 0.6), root);
   tubHit.position.set(TX, TF + TH / 2 + 0.2, FRONT + 0.04);
 
@@ -506,7 +506,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
     run = ribbon(root, { w: 0.25, seed: 4, speed: 1.5, slivers: 7, flat: true }),
     fall = ribbon(root, { w: 0.24, seed: 5, speed: 2.1, slivers: 6 }),
     jet = ribbon(root, { w: 0.17, seed: 6, speed: 2, slivers: 7, foam: true, splash: 1.7 }),
-    over = ribbon(root, { w: 0.42, seed: 7, speed: 1.3, slivers: 7, foam: true });
+    over = ribbon(root, { w: 0.34, seed: 7, speed: 1.3, slivers: 7, foam: true });
 
   /* ---------------- what it does ---------------- */
   // a, w: the wheel; gut: what runs in the trough; c: how far the cork is in; squirt: how hard it spouts
@@ -554,13 +554,16 @@ export function drakenmolen(S, { box, stage, archGate }) {
     root.add(st);
     S.solid({ x: REST[0], z: REST[2], r: 0.24 });
   }
-  const STAND = [(STAGE[0] + STAGE[2]) / 2 - 0.12, 7.5];
+  const STAND = [STAGE[0] + 0.14, 7.5];
   const reach = x => {
     // (her hand goes to it, for as long as a finger holds something)
     if (girl.walking) return;
     if (girl.poseName !== 'up') girl.poseName = 'up';
+    if (girl.views.side) girl.view = 'side';
     girl.face = OX + x > girl.x ? 1 : -1;
   };
+  // (after a push her hand stays at the wheel for a moment, also when she has only just come to it)
+  let armT = 0;
   const done = () => {
     if (girl.poseName === 'up') girl.poseName = null;
   };
@@ -568,7 +571,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
    *  has happened already: nothing waits for her */
   const come = () => {
     if (inValley() && !S.playing() && girl.x - OX > -16.6 && !near(...STAND, 0.7))
-      S.walkThen(STAND[0] + OX, STAND[1] + OZ, () => {}, 0.4);
+      S.walkThen(STAND[0] + OX, STAND[1] + OZ, () => (armT = Math.max(armT, 0.7)), 0.4);
   };
   const V3 = (x, y, z) => new THREE.Vector3(x + OX, y, z + OZ);
 
@@ -584,6 +587,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
     };
     const push = () => {
       w = clamp(w + 2.7, -3.4, 3.4);
+      armT = 0.7;
       changed = 1;
       sfx.hinge();
     };
@@ -741,6 +745,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
       girl.hopV = 2.4;
       place = 'arms';
       carried = 0;
+      if (girl.views.front) girl.view = 'front';
       comeOver();
     }, 1.1);
   }
@@ -750,6 +755,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
     flyTo(hands, 0.45, () => {
       place = 'arms';
       carried = 0;
+      if (girl.views.front) girl.view = 'front';
       comeOver();
     });
   }
@@ -778,6 +784,13 @@ export function drakenmolen(S, { box, stage, archGate }) {
 
   /** the machine, a frame of it */
   const machine = dt => {
+    if (armT > 0) {
+      armT -= dt;
+      if (armT <= 0 || S.playing() || (place !== 'tub' && place !== 'dragon')) {
+        armT = 0;
+        done();
+      } else reach(WX);
+    }
     /* the wheel, and what its buckets do */
     w *= Math.exp(-dt * (Math.abs(w) < 0.4 ? 1.7 : 0.75));
     if (Math.abs(w) < 0.02) w = 0;
@@ -910,7 +923,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
     if (tub.level >= 0.995 && fall.lands) brim = 0.5;
     brim = Math.max(0, brim - dt);
     over.step(dt, brim > 0, u => [
-      TX - 0.3,
+      TX + 0.12,
       TF + TH + 0.02 + (STREAM_Y + 0.12 - TF - TH) * Math.max(0, (u - 0.06) / 0.94),
       FRONT - 0.06 + 0.17 * Math.min(1, u / 0.08)
     ]);
@@ -934,7 +947,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
       const deep = clamp((tub.at(b.x) - (b.y - BR)) / (2 * BR), 0, 1);
       b.vy += (-7 + deep * 13 - b.vy * (0.6 + deep * 5)) * h;
       // (it keeps to the dragon's side, clear of the spout)
-      b.vx += (-tub.slope(b.x) * 2.4 * deep + (TX - 0.24 - b.x) * 0.9 * deep - b.vx * (0.5 + deep * 0.8)) * h;
+      b.vx += (-tub.slope(b.x) * 2.4 * deep + (TX - 0.3 - b.x) * 4 * deep - b.vx * (0.5 + deep * 0.8)) * h;
       b.y += b.vy * h;
       b.x += b.vx * h;
       if (b.y < TF + BR) {
@@ -1047,8 +1060,8 @@ export function drakenmolen(S, { box, stage, archGate }) {
     act0(tick);
     if (film) f.setFrame(film.frame ?? 0);
     else if (sneezing >= 0) f.setFrame(sneezed ? 1 : 0);
-    // (he does not sleep beside his ball)
-    else if (place === 'tub') f.setFrame(0);
+    // (he does not sleep as long as his ball is not his)
+    else if (place !== 'dragon' && place !== 'lent') f.setFrame(0);
   };
   const draak = befriend(S, d0, {
     speed: 2.3,
@@ -1095,6 +1108,8 @@ export function drakenmolen(S, { box, stage, archGate }) {
     if (film || S.playing()) return;
     const fx = f.x - OX,
       fz = f.z - OZ;
+    hither = null;
+    f.floatY = undefined;
     film = { t: 0, frame: 0, part: 0, from: null };
     droom.hide();
     sneezing = -1;
@@ -1287,9 +1302,9 @@ export function drakenmolen(S, { box, stage, archGate }) {
       [-17.4, -0.62, 20]
     ],
     boot = paperBoat(S, {
-      bank: [-14.5, 0.03, 8.8],
+      bank: [-15.7, 0.03, 9.0],
       // (from the west side of the landing stage on)
-      path: [[-14.3, STREAM_Y, 7.78], ...WAY.slice(3)],
+      path: [[-16.1, STREAM_Y, 8.1], ...WAY.slice(4)],
       under: [
         [
           [-18.9, 9.4],
@@ -1436,8 +1451,8 @@ export function drakenmolen(S, { box, stage, archGate }) {
           // (she goes off with something else: it waits on the stump by the mill)
           if (girl.poseName === 'hold') girl.poseName = null;
           place = 'rest';
-        } else if (!film && carried > 1.3 && !girl.walking && Math.hypot(f.x - girl.x, f.z - girl.z) < 2.3) home();
-        else if (!film && carried > 0.4 && girl.walking && Math.hypot(f.x - girl.x, f.z - girl.z) < 1.3) home();
+        } else if (!film && !hither && carried > 1.3 && !girl.walking && Math.hypot(f.x - girl.x, f.z - girl.z) < 2.8) home();
+        else if (!film && !hither && carried > 0.4 && girl.walking && Math.hypot(f.x - girl.x, f.z - girl.z) < 1.3) home();
       } else if (place === 'rest') {
         ball.position.set(...REST);
         ball.rotation.set(0.3, 0.4, 0);
@@ -1543,7 +1558,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
       if (nextRing < 0 && !film) {
         nextRing = 4.5 + ((time * 7.3) % 3);
         // (none before the glass: there is only his ball to look at)
-        if (place !== 'tub' && inValley() && Math.hypot(girl.x - f.x, girl.z - f.z) < 12) puff();
+        if (place === 'dragon' && inValley() && Math.hypot(girl.x - f.x, girl.z - f.z) < 12) puff();
       }
       for (const o of rings) {
         if (o.t < 0) continue;

@@ -27,7 +27,7 @@ export default async function (t) {
   }
   if (only === 'play') {
     await put('mill'); let m;
-    for (let i = 0; i < 6; i++) { await tapOn('wheel'); await t.sleep(1500); }
+    for (let i = 0; i < 6; i++) { await tapOn('wheel'); if (i === 5) { await t.sleep(350); await shot('p0-hand'); } await t.sleep(1500); }
     m = await M(); await shot('p1-wheel'); ok(m.level > 0.35 && m.level < 0.6 && !m.ripe, `six pushes, the hole open: no higher than the hole (${m.level})`);
     await tapOn('ball'); await t.sleep(500); m = await M(); ok(m.place === 'tub', 'a knock on the glass: the ball stays in');
     await tapOn('cork'); await t.sleep(900); m = await M(); ok(m.cork === 1, 'a tap on the cork: in it goes'); await shot('p2-cork');

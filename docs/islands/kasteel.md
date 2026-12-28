@@ -57,7 +57,7 @@ Bubble = what is in the thought bubble.
 
 ## Just to play
 
-- The mill's wheel, the tub that fills, squirts and runs over, paper boats, smoke rings, sailing, the picnic island, the warm springs, the carousel and its rings.
+- The mill's wheel, the tub that fills, squirts and runs over, paper boats, smoke rings (once he has his ball), sailing, the picnic island, the warm springs, the carousel and its rings.
 - The peacock, the sleeping gardener, the rabbit's tiny doors, the horses, the windows with somebody behind them.
 - The knight, the jester and the lady; the orchestra; the crown, the gold and the odd things in the chests.
 - Every machine and puzzle, after it is solved.
