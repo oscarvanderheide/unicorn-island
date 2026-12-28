@@ -559,7 +559,7 @@ export function hut(S, x, y, z) {
     dGroup.add(w);
   }
   S.solid({ x, z, r: R + 0.05 });
-  S.door('kat', [x - 0.3, z + A + 0.05, x + 0.3, z + A + 0.4], [x, z + A + 0.95], [0, -1]);
+  S.door('kat', [x - 0.3, z + A + 0.05, x + 0.3, z + A + 0.4], [x, z + A + 0.95], [0, -1]).byTap = 0.3;
   const [sx, sz] = S.at([x, z + A + 0.3]);
   let open = 0,
     want = 0,

@@ -1259,6 +1259,11 @@ function buildSet(def) {
       s.doors.push(d);
       return d;
     }, // (`byTap` on what it gives back: half as wide as the way through looks. A tap on it or a finger's width beside it takes her through, doorAt) // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
+    /** she walks to this set's door and through it, from wherever she stands (a tap on its mat) */
+    out: name => {
+      const d = s.doors.find(q => q.name === name);
+      if (d && !through && !playing) walkOut(d);
+    },
     through: (name, end = 0) => {
       const d = s.doors.filter(q => q.name === name)[end];
       if (d) goThrough(d);
@@ -11222,7 +11227,58 @@ window.__p = {
       const d = sets.find(q => q.name === name)?.doors.find(q => q.name === door);
       return d && { edge: doorEdge(d)[0], dir: d.dir, stand: d.stand, byTap: d.byTap, h: heightAt(...d.stand) ?? 0 };
     },
-    easyDoors: () => sets.flatMap(q => q.doors.filter(d => d.byTap).map(d => [q.name, d.name])),
+    /** (for tests/t-doors.mjs) every named thing of set `name`, tapped from the nearest place to it: where her walk ends short of
+     *  where the thing needs her, so that she gets there and nothing happens */
+    shortWalks(name) {
+      const s = sets.find(q => q.name === name),
+        out = [];
+      let n = 0;
+      const trees = new Set(s.trees.map(t => t.g));
+      for (const spot of [...s.tapSpots]) {
+        if (trees.has(spot.obj)) continue;
+        const fn = spot.fn,
+          k = Object.keys(s.names).find(q => s.names[q] === fn) || spot.obj.children[0]?.children[0]?.userData.fig?.name || '?';
+        let v = null;
+        try {
+          v = spotAt(spot);
+        } catch (e) {}
+        if (!v) continue;
+        const from = Object.values(s.places)
+          .filter(p => heightAt(p[0], p[1]) !== null)
+          .map(p => [Math.hypot(p[0] - v.x, p[1] - v.z), p])
+          .filter(([d]) => d > 1 && d < 18)
+          .sort((a, b) => a[0] - b[0])
+          .slice(0, 2);
+        for (const [d, p] of from) {
+          if (playing) stopPlay();
+          girl.x = p[0];
+          girl.z = p[1];
+          girl.y = heightAt(p[0], p[1]);
+          target = null;
+          try {
+            fn();
+          } catch (e) {}
+          n++;
+          let t = target;
+          target = null;
+          if (playing) stopPlay();
+          // (a far one: she looks again from where that ended)
+          for (let i = 0; i < 6 && t?.then && t.gx !== undefined; i++) {
+            if (Math.hypot(t.x - t.gx, t.z - t.gz) < 0.3 || Math.hypot(t.x - girl.x, t.z - girl.z) < 0.3) break;
+            girl.x = t.x;
+            girl.z = t.z;
+            girl.y = heightAt(t.x, t.z) ?? girl.y;
+            t = goTo(t.gx, t.gz, { then: t.then, near: t.near });
+          }
+          if (!t?.then || t.gx === undefined) continue;
+          const short = Math.hypot(t.x - t.gx, t.z - t.gz),
+            near = Math.max(0.3, t.near || 0);
+          if (short > near)
+            out.push([k, +(v.x).toFixed(1), +(v.z).toFixed(1), 'from', ...p.map(q => +q.toFixed(1)), 'to', +t.gx.toFixed(1), +t.gz.toFixed(1), 'short', +short.toFixed(2), 'near', near]);
+        }
+      }
+      return { n, out };
+    },
     floorAt: (x, z, who) => floorAt(x, z, who),
     /** (for tests/t-paper-solid.mjs) work out at once what is drawn everywhere, `tell`ing whose each cell is; on or off */
     footing(tell, only) {

@@ -160,16 +160,13 @@ export function roomShell(S, o) {
     root.add(m);
     // (a tap on the mat is out: over it and off the front, through the door's own zone)
     if (o.door)
-      S.tap(m, () => {
-        const [mx, mz] = S.at([0, D / 2 - 0.08]);
-        S.walkThen(mx, mz, () => {}, 0.05);
-      });
+      S.tap(m, () => S.out(o.door));
   }
   if (o.before) o.before(); // (floors higher up in the room go first: in a set the first floor that holds a spot counts)
   S.floor(0, rect(west + 0.05, -D / 2 + 0.1, W / 2 - 0.05, D / 2 - 0.02));
   // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it). `arrive`: what happens when she comes in
   if (o.door)
-    S.door(o.door, [west, D / 2 - 0.3, W / 2, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1], false, o.arrive || null);
+    S.door(o.door, [west, D / 2 - 0.3, W / 2, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1], false, o.arrive || null).byTap = 0.5;
   return { put, box, rect, back, P };
 }
 

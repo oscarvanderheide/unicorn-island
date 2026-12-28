@@ -94,7 +94,7 @@ export default {
     S.door('toren', [-R, R - 0.6, R, R + 0.3], [0, R - 1.3], [0, 1], false, () => {
       S.night(true);
       startView();
-    }); // (down the hatch: the top of the stair, set-kasteeltrap.js)
+    }).byTap = 0.6; // (down the hatch: the top of the stair, set-kasteeltrap.js)
     S.door('feest', [90, 90, 91, 91], [0, R - 1.3], [0, 1]); // (after the magic: straight to the hall, where the feast unfolds. Its zone is nowhere)
     // the night sky: a big dark card, a moon, little stars everywhere
     const SKY_Z = -R - 1.2;

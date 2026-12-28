@@ -305,7 +305,7 @@ export default {
       m.castShadow = false;
     }
 
-    S.door('eihol', [rx - 0.72, mouthZ - 0.15, rx + 0.72, mouthZ + 0.45], [rx, mouthZ + 1.0], [0, -1]); // the dark mouth: the way into the egg's cave (set-hol.js)
+    S.door('eihol', [rx - 0.72, mouthZ - 0.15, rx + 0.72, mouthZ + 0.45], [rx, mouthZ + 1.0], [0, -1]).byTap = 0.6; // the dark mouth: the way into the egg's cave (set-hol.js)
     // (the rock is no floor; and a set's first floor that holds a spot is the one she stands on, so it comes first)
     S.floor(null, ROCK);
 

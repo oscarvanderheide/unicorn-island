@@ -144,7 +144,7 @@ export default {
       grip.castShadow = true;
       bar.add(grip);
     }
-    S.door('tokkel', [ZX - 0.45, -D / 2 + 0.02, ZX + 0.45, -D / 2 + 0.4], [ZX, -D / 2 + 1.0], [0, -1]); // through the doorway: onto the bar outside (treehouse.js)
+    S.door('tokkel', [ZX - 0.45, -D / 2 + 0.02, ZX + 0.45, -D / 2 + 0.4], [ZX, -D / 2 + 1.0], [0, -1]).byTap = 0.45; // through the doorway: onto the bar outside (treehouse.js)
     const [zx, zz] = S.at([ZX, -D / 2 + 0.5]);
     S.tap(
       out,

@@ -1133,7 +1133,7 @@ export default {
       null,
       null,
       () => !!S.gear.snorkel
-    );
+    ).byTap = 0.45;
     // beach grass on the dune (with flowers to pick), and shells and pebbles on the sand
     const grass = meadow(
       S,

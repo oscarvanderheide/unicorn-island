@@ -263,7 +263,7 @@ export function castle(S, x, y, z, door = null, K = 1) {
   let gateOpen = 0,
     gateWant = 0,
     visits = 0;
-  if (door) S.door(door, [x - 0.5 * K, z + 0.72 * K, x + 0.5 * K, z + 1.05 * K], [x, z + 1.6 * K], [0, -1]);
+  if (door) S.door(door, [x - 0.5 * K, z + 0.72 * K, x + 0.5 * K, z + 1.05 * K], [x, z + 1.6 * K], [0, -1]).byTap = 0.5 * K;
   const goIn = () => {
     if (!door || S.playing()) return;
     S.walkThen(

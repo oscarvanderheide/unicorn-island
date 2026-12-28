@@ -180,7 +180,7 @@ export default {
       girl.lift = 0;
       girl.poseName = null;
       entry = 0;
-    });
+    }).byTap = 0.6;
     // (the tall west wall would lay the whole stage in its shadow)
     for (const m of root.children)
       if (m.isMesh && Math.abs(Math.abs(m.rotation.y) - Math.PI / 2) < 0.01 && m.position.x < 0) {
@@ -565,7 +565,7 @@ export default {
       },
       null,
       () => opened() && winT < 0
-    );
+    ).byTap = 0.6;
     const doorWall = S.wall(0, -D / 2 + 0.15, 0.75, 0.22);
     const atDoor = () => {
       if (S.playing()) return;

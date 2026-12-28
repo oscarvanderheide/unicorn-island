@@ -203,10 +203,7 @@ export default {
     );
     root.add(mat);
     // (the red mat: the way out, by a tap on it too)
-    S.tap(mat, () => {
-      const [mx, mz] = S.at([0, 3.6]);
-      S.walkThen(mx, mz, () => {}, 0.05);
-    });
+    S.tap(mat, () => S.out('trap'));
 
     /* ---------------- the steps and the landings ---------------- */
     const pieces = [];
@@ -596,7 +593,7 @@ export default {
           girl.poseName = null;
         },
         k * TURN
-      );
+      ).byTap = 0.45;
       const goIn = () => S.walkThen(...S.at(pol(1.9, DOOR_A)), () => S.through('puzzel' + k), 0.35);
       S.tap(
         d,
@@ -740,7 +737,7 @@ export default {
         girl.poseName = null;
       },
       TOP
-    );
+    ).byTap = 0.6;
 
     /* ---------------- in from the treasure room; her unicorn waits at the bottom ---------------- */
     const PARK = [-1.3, 3.2]; // (at the left of the doorstep: the stair starts at the right, and a tap on its first steps must not land on the unicorn)
@@ -800,7 +797,7 @@ export default {
         }
       },
       0
-    );
+    ).byTap = 0.5;
     let footLift = false,
       parked = false,
       wasAway = false,

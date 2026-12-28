@@ -953,7 +953,7 @@ export function cabin(S, x, y, z) {
   let knocks = 0,
     open = 0,
     want = 0;
-  S.door('blokhut', [x - 0.32, z + D / 2 + 0.27, x + 0.32, z + D / 2 + 0.6], [x, z + D / 2 + 1.1], [0, -1]);
+  S.door('blokhut', [x - 0.32, z + D / 2 + 0.27, x + 0.32, z + D / 2 + 0.6], [x, z + D / 2 + 1.1], [0, -1]).byTap = 0.32;
   // a tap: a knock and a puff from the chimney, and in she goes (Oscar: "the log cabin cant be entered")
   S.tap(
     g,
@@ -1275,7 +1275,7 @@ export function cottage(S, x, y, z, doorName = null, tint = {}) {
       [x - 0.3, z + HOUSE.d / 2 + 0.12, x + 0.3, z + HOUSE.d / 2 + 0.4],
       [x, z + HOUSE.d / 2 + 0.85],
       [0, -1]
-    );
+    ).byTap = 0.3;
   S.tap(house, () => (tint.onTap || toggle)()); // (tint.onTap: the house's own tap instead, the bakery's cake game)
   S.wall(x, z, HOUSE.w / 2 + 0.15, HOUSE.d / 2 + 0.12);
   return {
@@ -1749,7 +1749,7 @@ export function shop(S, x, z, y = 0, yaw = 0) {
   // in: walking up into the doorstep, or a tap on the shop
   const [zx, zz] = loc(DX, D / 2 + 0.275),
     [ex, ez] = loc(DX, D / 2 + 0.65);
-  S.door('winkel', [zx - 0.34, zz - 0.22, zx + 0.34, zz + 0.22], loc(DX, D / 2 + 0.95), [-sn, -cs]);
+  S.door('winkel', [zx - 0.34, zz - 0.22, zx + 0.34, zz + 0.22], loc(DX, D / 2 + 0.95), [-sn, -cs]).byTap = 0.32;
   const [sx, sz] = S.at(loc(DX, D / 2 + 0.3)),
     [wx, wz] = S.at([ex, ez]);
   let open = 0,
