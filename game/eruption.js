@@ -247,7 +247,8 @@ export function eruption(S, ferry, over) {
   };
   /** in the air: up out of the picture in half a second, and from `down` seconds on it comes back, `long` seconds from `high` above `foot`.
    *  [height, how far it has come down 0 .. 1 (under 0: not yet)] */
-  const flight = (t, y0, down, long, foot, high = 12.5, fast = 1.6) => {
+  // (from above the picture's edge: upright that is much higher)
+  const flight = (t, y0, down, long, foot, high = S.upright() ? 30 : 12.5, fast = 1.6) => {
     if (t < down) return [y0 + 23 * (t - T.pop) + 1.2 * Math.sin(part(t, T.pop, T.pop + 0.3) * Math.PI), -1];
     const k = (t - down) / long;
     return [foot + high * (1 - Math.min(1, k) ** fast), k];
@@ -419,7 +420,7 @@ export function eruption(S, ferry, over) {
           }
           {
             const back = part(t, T.pop + 1, T.fall - 0.4),
-              [y, k] = flight(t, from.girl[2], T.fall, 2.0, WATER_Y - 2.2, S.upright() ? 14.5 : 11.2, 1.3);
+              [y, k] = flight(t, from.girl[2], T.fall, 2.0, WATER_Y - 2.2, S.upright() ? 29 : 11.2, 1.3);
             girl.view = 'side';
             // (down she comes close to us, head over heels, and under the picture's edge into the sea)
             girl.x = between(from.girl[0], x + 2.6, back) - 1.8 * Math.max(0, k);

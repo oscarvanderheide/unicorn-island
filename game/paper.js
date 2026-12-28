@@ -10136,6 +10136,8 @@ function frame(now) {
       if (typeof air === 'number') {
         scene.fog.near = lerp(30 + far * 1.6, 75, air);
         scene.fog.far = lerp(95 + far * 3, 250, air);
+        // (`veil`: as long as the haze is there it lies over the sky too, or an island coming out of it stands against bright blue as a white shape)
+        if (playing.veil) scene.background.lerp(scene.fog.color, playing.veil);
       }
       // (the first flight's look towards the castle: the haze draws back for it, and comes again)
       // (rough: a sea mist that lets the other islands fade, on top of the beach's dune)

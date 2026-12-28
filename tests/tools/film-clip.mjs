@@ -97,7 +97,7 @@ export default async function (t) {
     // (from here to when the film is over, and what comes right after it)
     whole = async (name, on, after = 2) => {
       const a = Date.now();
-      await until(on, 20);
+      await until(on, 45);
       const b = Date.now();
       await free();
       console.log(
@@ -175,7 +175,8 @@ export default async function (t) {
       await t.ev(`__p.toyDo('voyage', 'pass', 6)`);
       await t.ev(`__p.toyDo('boot', 'goTo', ${rings[6].join(',')})`);
       await until(async () => (await boat()).film, 20);
-      await rest(12000);
+      // (EARLY=1: from the first second of the film, long before the island comes up)
+      if (!process.env.EARLY) await rest(12000);
       await start();
       await until(async () => (await toy('voyage')).blasts, 60);
       await whole('land', async () => (await toy('kermis')).alone && (await playing()));
