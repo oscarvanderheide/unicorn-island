@@ -49,8 +49,13 @@ async function hug(t, who, order) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
-  // (the story point keeps who is played)
-  if ((await js('__p.who()')).girl !== who) await t.ev('__p.swap()');
+  // (the story point keeps who is played; at the very start of the game they cannot change places yet)
+  if ((await js('__p.who()')).girl !== who && (await t.ev('__p.swap()')) !== true) {
+    await t.ev(`__p.story('The fair: together again')`);
+    await t.sleep(2500);
+    await ready();
+    await t.ev('__p.swap()');
+  }
   await t.ev(`__p.story('The fair: surprise, two parcels')`);
   await t.sleep(2500);
   await ready();
