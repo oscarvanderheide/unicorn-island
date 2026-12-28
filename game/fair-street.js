@@ -149,7 +149,8 @@ export const HOUSES = [
 const ease = u => ((u = Math.max(0, Math.min(1, u))), u * u * (3 - 2 * u));
 export const LANTERNS = [
   [-7.3, 19.9],
-  [1.3, 19.9],
+  // (out of the way: the picture looks in through the workshop's gate from there)
+  [2.35, 20.9],
   [-7.5, 14.9],
   [1.5, 14.9]
 ];
