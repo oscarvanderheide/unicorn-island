@@ -1257,6 +1257,7 @@ export default {
     }
 
     return {
+      comes: 'level', // (a tap on anything here brings her to it: comeUp in paper.js)
       start: [-0.4, -12.25],
       uni: [0.5, -11.6],
       // the gull keeps its posts: its feather comes from there

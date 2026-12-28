@@ -63,6 +63,7 @@ import { tickleToes } from './tickletoes.js';
 import { skipStones } from './skipstones.js';
 import { shoreDress } from './shoredress.js';
 import { hedge, growHedges } from './hedge.js';
+import { shut } from './shut.js';
 import { townhouse, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
@@ -1757,23 +1758,14 @@ export default {
         [back('post', 1), back('oma', -1)],
         round
       ].forEach((line, i) => hedge(S, line, H_GRASS, [], 50 + i, 0.8));
-      // (and nobody comes down behind it from the air: the ground in there is closed, strip by strip)
+      // (and nobody comes down behind it from the air)
       const inside = [
         ...round,
         [0.3, -10.8],
         [-2.2, -7.6],
         ...['raam', 'muzikant', 'post', 'oma'].flatMap(k => [back(k, -1), back(k, 1)])
       ];
-      for (let z = -13.5; z < -1.2; z += 0.6) {
-        const xs = [];
-        for (let x = -2.4; x < 9.6; x += 0.2) if (inPoly(inside, x, z)) xs.push(x);
-        // (a strip may be cut in two by a house's back)
-        for (let i = 0, a = 0; i < xs.length; i++)
-          if (i === xs.length - 1 || xs[i + 1] - xs[i] > 0.3) {
-            S.wall((xs[a] + xs[i]) / 2, z, (xs[i] - xs[a]) / 2, 0.3);
-            a = i + 1;
-          }
-      }
+      shut(S, inside);
     }
     // The park's hedge: one line from the foot of her hill down to the brook's bank, the rose arch square in it where
     // the lane goes through (Oscar, 2026-12-21: the hedges were "weirdly oriented with respect to it. and they dont

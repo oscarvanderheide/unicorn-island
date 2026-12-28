@@ -590,6 +590,7 @@ export default {
       penguins: flock
     };
     return {
+      comes: 'level', // (a tap on anything here brings her to it: comeUp in paper.js)
       start: [0, 8.6],
       uni: [-1.1, 9.0],
       pets: flock.loose(),

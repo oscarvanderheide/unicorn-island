@@ -1538,6 +1538,7 @@ export default {
       hues: ['#2f5029', '#3f632f', '#446b33', '#5c8046']
     });
     return {
+      comes: 'level', // (a tap on anything here brings her to it: comeUp in paper.js)
       table,
       step: e => {
         smiles(e.dt);
