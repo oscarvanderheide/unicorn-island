@@ -27,7 +27,7 @@ const LB = 0.31 / 90,
 /* ---------------- a ladybird ---------------- */
 /** its feet's middle at (0, 0), its head to the right. o: col [case, spots, shine], step (legs), open (the wing cases),
  *  beat (the wings: 0 up, 1 out), tail (0 to 2 wings hanging out behind), fat, shut (eyes), back (looks behind it), bare (no legs) */
-function beetle(g, x, y, o) {
+export function beetle(g, x, y, o) {
   const { col, fat = 1 } = o;
   g.save();
   g.translate(x, y);
@@ -81,7 +81,7 @@ function face(g, x, y, d, shut) {
   ink(g, '#fff7da', E(x, y, 6.5, 7.5));
   ink(g, '#33262e', E(x + d * 2, y, 3, 4));
 }
-const RED = ['#e44538', '#382632', '#ffb39b'],
+export const RED = ['#e44538', '#382632', '#ffb39b'],
   YELLOW = ['#f2c53d', '#382632', '#fff0b0'],
   ORANGE = ['#ee8a2e', '#382632', '#ffd09a'],
   PLUM = ['#4a3542', '#e8524a', '#a98b9d'];

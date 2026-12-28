@@ -8,10 +8,14 @@
 //   red    the plank over a stone: she stands on the low end. A tap on a gnome, and he jumps on the other: up she goes, the
 //          bigger he is the higher, and when she comes down on it he flies himself, on to the others' heads. With all four
 //          up there the next jump (her unicorn's) throws her right on top, and down they all come
+//   pink   the ladybird that sleeps at his door, his pony: she rides it wherever she taps, and each gnome she comes to grabs
+//          hold behind. With all four on it opens its wings, and off they go through the air, the whole string; a tap up
+//          there is a loop
 // Set coordinates, unless it says world.
 import { THREE } from './kit.js';
 import { partCard, standCard } from './cardfield.js';
 import { GNOMES, SHOULDER, TALL } from './gnometower.js';
+import { beetle, RED } from './bosbugs.js';
 import { C, E, P, S as curve, U, ink, piece } from './cut.js';
 
 const clamp = k => Math.max(0, Math.min(1, k)),
@@ -164,6 +168,17 @@ const SEESAW = {
     piece(g, '#D8574F', C(104, 27.5, 116, 24, 6.5, 6.5), 0.4);
   }
 };
+/** the pink one's pony, `o` as for beetle(): saddle and all */
+const pony = o => ({
+  w: 132,
+  h: 112,
+  draw(g) {
+    beetle(g, 66, 106, { col: RED, ...o });
+    if (o.open) return;
+    piece(g, '#ED80AB', curve([[36, 58], [48, 51], [66, 51], [77, 60], [74, 72], [57, 68], [40, 71]]));
+    piece(g, '#F4ECDC', C(41, 60, 73, 61, 2, 2), 0.3);
+  }
+});
 /* how the gnomes hold what they have (gnometower.js `body`) */
 const HOLD = {
   // a twig before his tummy, a hand round it on either side
@@ -184,6 +199,9 @@ const HOLD = {
   // two stones, apart and together
   stones: apart(1),
   strike: apart(0),
+  // both hands on whoever goes before him, right or left
+  grabR: { w: 170, h: 122, front: true, hands: [[52, -40], [56, -58]] },
+  grabL: { w: 170, h: 122, front: true, hands: [[-56, -58], [-52, -40]] },
   // on the grass, his hands to the warmth
   sit: {
     w: 130,
@@ -885,12 +903,12 @@ export function gnomePlay(S, { crew, mid, ground, sister, pal, done }) {
 
   /* ---------------- the plank over the stone ---------------- */
   const HIGH = 0.17, // the stone: so high is the plank's middle
-    MIDST = near(0.15, -0.05),
+    MIDST = near(-0.32, -0.05),
     pt = (x, z) => [MIDST[0] + x, MIDST[1] + z],
     MINE = pt(-0.56, 0.02), // her end
     THEIRS = pt(0.56, 0.02),
-    RUN = pt(1.05, 0), // from where he jumps on
-    PILE = pt(1.62, -0.12), // where they come down on each other
+    RUN = pt(0.98, 0), // from where he jumps on
+    PILE = pt(1.42, 0.06), // where they come down on each other
     STAND = [pt(0.16, -0.84), pt(-0.5, -0.84), pt(-1.14, -0.72), pt(0.78, -0.78)],
     UP = [1.4, 1.08, 0.8, 0.52], // how high she goes for each of them
     PULL = 5.6; // (they come down as fast as paper does)
@@ -1142,7 +1160,7 @@ export function gnomePlay(S, { crew, mid, ground, sister, pal, done }) {
         tipTo = 1;
         sfx.whoosh();
         q.from = [girl.x - ox, ground(...PILE) + h, PILE[1] + 0.12];
-        q.each = heap.map((b, n) => ({ b, from: [b.x + b.side, ground(b.x, b.z) + b.lift, b.z], to: [pt(0.95, 0.3), pt(1.45, 0.46), pt(1.98, 0.3), pt(2.3, -0.1)][n] }));
+        q.each = heap.map((b, n) => ({ b, from: [b.x + b.side, ground(b.x, b.z) + b.lift, b.z], to: [pt(0.95, 0.42), pt(1.4, 0.55), pt(1.85, 0.5), pt(2.3, 0.36)][n] }));
       } else if (q.ph === 'fall') {
         const k = clamp(q.t / 1.05);
         for (const { b, from, to } of q.each) {
@@ -1210,12 +1228,385 @@ export function gnomePlay(S, { crew, mid, ground, sister, pal, done }) {
     for (const m of [plank, stone]) m.scale.setScalar(u);
   }
 
+  /* ---------------- the ladybird ---------------- */
+  const BUG = 0.0066, // one unit of its drawing
+    SADDLE = 47 * BUG, // how high she sits
+    // how far behind it the n-th of the string comes (the unicorn is long, and so is the ladybird itself)
+    behind = n => 0.56 + 0.36 * n + (n > 0 && !string[0]?.f ? 0.1 : 0),
+    BED = stoop(3, 0.5, -0.62), // where it sleeps: at his door
+    MEET = near(1.0, 0.1),
+    ROUND = near(0.25, -0.35), // the middle of their round through the air
+    POSTS = [near(1.35, -1.25), near(0.15, -1.45), near(-1.35, -1.05), near(1.85, -0.2)],
+    coats = [{ shut: true }, {}, { step: true }, { open: 0.75, beat: 0 }, { open: 0.75, beat: 1 }].map(o => card(pony(o), 112 * BUG)),
+    pet = new THREE.Group();
+  root.add(pet);
+  pet.userData.live = pet.userData.walkIn = pet.userData.tapWhenVisible = true;
+  pet.add(...coats);
+  const bug = { x: BED[0], z: BED[1], face: -1, steps: 0, moves: false, looks: 0, y: 0, th: 0, k: 0 };
+  let rides = false, // she sits on it
+    mounts = 0, // climbing on: 1 to 0
+    string = [], // who hangs on behind it, the first first
+    way = [], // where it has been: { x, y, z, s, d, th }
+    air = null, // { t, ph, ... }: they fly
+    thrown2 = null; // down again: they sit and laugh, so long
+  const lead = () => way.at(-1);
+  function mark(x, y, z, d, th = 0) {
+    const p = lead(),
+      far = p ? Math.hypot(x - p.x, y - p.y, z - p.z) : 0;
+    if (!p || far > 0.02) way.push({ x, y, z, d, th, s: p ? p.s + far : 0 });
+    if (way.length > 900) way.splice(0, 300);
+  }
+  function spot(s) {
+    let n = way.findIndex(p => p.s >= s);
+    if (n < 0) n = way.length - 1;
+    const b = way[n],
+      a = way[Math.max(0, n - 1)],
+      u = b.s > a.s ? clamp((s - a.s) / (b.s - a.s)) : 1;
+    return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: lerp(a.z, b.z, u), d: b.d, th: lerp(a.th, b.th, u), rises: Math.sign(b.x - a.x) };
+  }
+  // (a tap up there is a loop; three can wait)
+  const flying = {
+    touch() {
+      if (air && air.ph === 'round' && air.loops < 3) {
+        air.loops++;
+        sfx.pop();
+      }
+      return true;
+    },
+    step() {}
+  };
+  const ride = {
+    at: near(0, -0.3),
+    /** (they walk round it) */
+    get round() {
+      return rides ? [bug.x, bug.z, 0.6] : null;
+    },
+    away: 9, // (she may ride all over the yard; at its edge they grow)
+    start() {
+      ride.ph = 'gather';
+      string = [];
+      air = thrown2 = null;
+      rides = false;
+      way = [];
+      bug.wakes = 0.5;
+      sfx.squeak();
+      for (const [n, i] of [3, 0, 1, 2].entries()) go(gnome(i), POSTS[i], null, { wait: 0.5 + n * 0.25 });
+      const d = Math.sign(her()[0] - MEET[0]) || 1;
+      S.walkThen(...S.at([MEET[0] + 0.42 * d, MEET[1]]), () => {}, 0.12);
+      for (const [n, f] of [sister(), pal()].entries()) if (f) go(guest(f), [MEET[0] + (0.95 + 0.5 * n) * d, MEET[1] + 0.05 - 0.2 * n], null, { wait: 0.2 + 0.3 * n });
+    },
+    /** a tap on a gnome: she rides to him */
+    poke(who) {
+      if (now !== ride || air || typeof who !== 'number') return;
+      const a = gnomes.find(q => q.i === who);
+      if (!a || a.to || string.includes(a)) return void sfx.giggle();
+      a.cheerT = 0.6;
+      sfx.pop();
+      S.walkThen(...S.at([a.x + 0.3 * (Math.sign(her()[0] - a.x) || 1), a.z + 0.12]), () => {}, 0.1);
+    },
+    feed() {
+      const a = gnomes.find(q => !string.includes(q));
+      if (a) ride.poke(a.i);
+    },
+    step(dt) {
+      const [hx, hz] = her();
+      bug.moves = false;
+      if (!rides) {
+        // it trots to the middle, and there she climbs on
+        if ((bug.wakes -= dt) < 0) trot(MEET, dt, 1.5);
+        if (!S.playing() && dist([hx, hz], [bug.x, bug.z]) < 0.62 && dist([bug.x, bug.z], MEET) < 0.05) {
+          rides = true;
+          mounts = 1;
+          ride.from = [hx - bug.x, hz - bug.z];
+          S.goal(null);
+          sfx.hop();
+          ride.ph = 'ride';
+          // (who came along holds on first: they stand behind it already)
+          way = [];
+          const gs = [...guests].sort((a, b) => dist([b.x, b.z], [bug.x, bug.z]) - dist([a.x, a.z], [bug.x, bug.z]));
+          const d = Math.sign(hx - bug.x) || 1;
+          bug.face = -d;
+          for (let n = 40; n >= 0; n--) mark(bug.x + d * n * 0.06, 0, bug.z, -d);
+          for (const a of gs.reverse()) grab(a);
+        }
+      } else if (mounts > 0) {
+        // (up on its back: from where she stood)
+        const k = 1 - ease(1 - Math.max(0, mounts - dt / 0.35));
+        S.goal(null);
+        girl.x = ox + bug.x + ride.from[0] * k;
+        girl.z = oz + bug.z + ride.from[1] * k;
+      } else if (air) ride.fly(dt);
+      else {
+        const dx = hx - bug.x,
+          dz = hz - bug.z,
+          far = Math.hypot(dx, dz);
+        bug.moves = far > 0.004;
+        if (Math.abs(dx) > 0.004) bug.face = Math.sign(dx);
+        [bug.x, bug.z] = [hx, hz];
+        mark(hx, 0, hz, bug.face);
+        // whoever it comes by grabs hold
+        if (!thrown2)
+          for (const a of gnomes)
+            if (!a.to && !string.includes(a) && dist([a.x, a.z], [hx, hz]) < 0.62) {
+              grab(a);
+              sfx.giggle();
+              sfx.boing();
+            }
+        if (gnomes.length && gnomes.every(a => string.includes(a) && a.hangs >= 1) && !girl.walking && !S.playing()) ride.off();
+      }
+      if (rides) seat(dt);
+      for (const a of gnomes) {
+        a.cheerT = Math.max(0, (a.cheerT || 0) - dt);
+        if (a.to || string.includes(a) || thrown2) continue;
+        // (here I am! one after the other)
+        if (rides && !a.cheerT && (t + a.i * 1.1) % 4.4 < dt) a.cheerT = 0.7;
+        a.cheer = a.cheerT > 0;
+        a.lift = 0.08 * Math.abs(Math.sin(a.cheerT * 9));
+        a.tilt = a.side = 0;
+        crew.pose(a.f, null);
+      }
+      for (const [n, a] of string.entries()) hang(a, n, dt);
+      if (thrown2) {
+        thrown2.t += dt;
+        ride.laugh();
+      }
+      for (const q of pads) {
+        const a = typeof q.who === 'number' && gnomes.find(b => b.i === q.who);
+        q.m.visible = !!a && rides && !air && !thrown2 && !a.to && !string.includes(a);
+        if (q.m.visible) padAt(q, a.x, ground(a.x, a.z), a.z);
+      }
+    },
+    /** the wings open, and up they go */
+    off() {
+      air = { t: 0, ph: 'wings', loops: 0, loop: -1, done: 0, went: 0, from: [bug.x, bug.z], d: bug.face };
+      S.play(flying);
+      sfx.fwoop(1.4);
+      sfx.buzz();
+    },
+    fly(dt) {
+      const q = air;
+      q.t += dt;
+      bug.moves = true;
+      if (q.ph === 'wings') {
+        if (q.t < 0.7) return;
+        q.ph = 'round';
+        q.t = 0;
+        // (round from the side it stands on, on in the way it looks)
+        q.a0 = Math.acos(Math.max(-1, Math.min(1, (q.from[0] - ROUND[0]) / 1.75)));
+        q.spin = -q.d;
+        sfx.whoosh();
+        sfx.cheer();
+      }
+      if (q.ph === 'round') {
+        q.went += dt * 1.15 * (q.loop >= 0 ? 0.4 : 1);
+        const a = q.a0 + q.spin * q.went,
+          left = Math.PI * 2 - q.went,
+          up = ease(q.t / 1.3) * ease(left / 0.95),
+          into = ease(q.t / 1.1),
+          bx = ROUND[0] + 1.75 * Math.cos(a),
+          bz = ROUND[1] + 0.42 * Math.sin(a) * q.spin * -1;
+        // (the first loop comes by itself: so that is what it can do)
+        if (q.loop < 0 && !q.done && q.went > 2.3) q.loops = Math.max(1, q.loops);
+        if (q.loop < 0 && q.loops && left > 1.5 && up > 0.95) {
+          q.loops--;
+          q.done++;
+          q.loop = 0;
+          sfx.whoosh();
+          sfx.giggle();
+        }
+        const d = q.loop >= 0 ? q.d : Math.abs(Math.sin(a)) > 0.07 ? Math.sign(-Math.sin(a) * q.spin) : q.d;
+        q.d = d;
+        let x = lerp(q.from[0], bx, into),
+          y = 0.72 * up,
+          th = 0;
+        const z = lerp(q.from[1], bz, into);
+        if (q.loop >= 0) {
+          q.loop += dt / 1.05;
+          const u = TAU * ease(Math.min(1, q.loop) * 0.5 + 0.25) * 2 - TAU * ease(0.25) * 2,
+            w = u / (TAU * (ease(0.75) - ease(0.25)) * 2);
+          x += d * 0.4 * Math.sin(TAU * w);
+          y += 0.4 * (1 - Math.cos(TAU * w));
+          th = d * TAU * w;
+          if (q.loop >= 1) q.loop = -1;
+        } else th = d * 0.35 * (left < 0.95 ? -Math.sin(Math.PI * clamp(1 - left / 0.95)) : Math.sin(Math.PI * clamp(q.t / 1.3)));
+        [bug.x, bug.z, bug.y, bug.th, bug.face] = [x, z, y, th, d];
+        girl.x = ox + x;
+        girl.z = oz + z;
+        mark(x, y, z, d, th);
+        if (Math.floor(q.t / 0.55) !== Math.floor((q.t - dt) / 0.55)) sfx.flutter();
+        if (left > 0) return;
+        // down: it stops, they do not
+        q.ph = 'down';
+        q.t = 0;
+        bug.y = bug.th = 0;
+        air = null;
+        sfx.thud(1);
+        sfx.boing();
+        S.stopPlay();
+        girl.x = ox + bug.x;
+        girl.z = oz + bug.z;
+        // (over its head, and down in a row on this side of it)
+        thrown2 = {
+          t: 0,
+          each: string
+            .filter(b => b.f)
+            .map((b, i) => ({ b, from: [b.x, ground(b.x, b.z) + b.lift, b.z], to: [bug.x + d * (0.75 - 0.46 * i), bug.z + 0.56 + 0.06 * (i % 2)] }))
+        };
+        string = string.filter(b => !b.f);
+        for (const b of string) b.hangs = 1;
+        way = [];
+        for (let i = 60; i >= 0; i--) mark(bug.x - d * i * 0.05, 0, bug.z, d);
+        for (const [i, b] of string.entries()) b.at = lead().s - behind(i);
+      }
+    },
+    /** shot over its head they sit on the grass in a row, laughing; then each back to his place */
+    laugh() {
+      const k = clamp(thrown2.t / 0.8);
+      for (const { b, from, to } of thrown2.each) {
+        const h = GNOMES[b.i].size / 2,
+          over = k < 1 ? -TAU * ease(k) * Math.sign(to[0] - from[0]) : 0;
+        leapTo(b, from, [to[0], ground(...to), to[1]], k, 0.55);
+        b.tilt = k < 1 ? over : 0.07 * Math.sin(t * 9 + b.i);
+        b.lift += h * (1 - Math.cos(over));
+        b.side = h * Math.sin(over);
+        b.cheer = k < 1;
+        crew.pose(b.f, k < 1 ? null : 'sit', HOLD.sit);
+      }
+      if (thrown2.t > 0.8 && !thrown2.oh) {
+        thrown2.oh = true;
+        sfx.thud(0.6);
+        sfx.giggle();
+      }
+      if (thrown2.t < 2.6) return;
+      for (const { b } of thrown2.each) {
+        crew.pose(b.f, null);
+        Object.assign(b, { tilt: 0, lift: 0, side: 0, cheer: false });
+        go(b, POSTS[b.i], null, { wait: 0.15 * b.i });
+      }
+      thrown2 = null;
+    },
+    end() {
+      if (S.playing() === flying) S.stopPlay();
+      if (rides) {
+        girl.acting = null;
+        upright(girl);
+      }
+      rides = false;
+      air = thrown2 = null;
+      string = [];
+      bug.y = bug.th = 0;
+      for (const q of pads) q.m.visible = false;
+    }
+  };
+  /** he takes hold at the end of the string */
+  function grab(a) {
+    a.hangs = 0;
+    a.off = [a.x, a.lift, a.z];
+    a.to = null;
+    string.push(a);
+    a.at = lead().s - behind(string.length - 1);
+  }
+  /** where the n-th of the string is: along the way it went, on his feet or trailing through the air */
+  function hang(a, n, dt) {
+    const was = a.at;
+    a.at = Math.max(was, Math.min(lead().s - behind(n), was + 5 * dt));
+    a.hangs = Math.min(1, a.hangs + dt / 0.4);
+    const p = spot(a.at),
+      k = ease(a.hangs),
+      runs = a.at - was > dt * 0.2,
+      flies = clamp(p.y / 0.35),
+      // (in the air he hangs out behind, flat, his feet flapping)
+      over = p.th - p.d * flies * (1.15 + 0.16 * Math.sin(t * 13 + n)),
+      h = (a.f ? GNOMES[a.i].size : a.guest.H * a.guest.g.scale.y) / 2,
+      x = lerp(a.off[0], p.x, k),
+      z = lerp(a.off[2], p.z + 0.004 * (n + 1), k),
+      y = lerp(a.off[1], p.y, k) + 0.35 * arc(a.hangs) + (runs && !flies ? (0.05 + 0.022 * n) * Math.abs(Math.sin(t * 11 + n * 1.3)) : 0);
+    a.dx = x - a.x;
+    a.dz = 0;
+    a.x = x;
+    a.z = z;
+    if (a.f) {
+      a.cheer = false;
+      a.lift = y + h * (1 - Math.cos(over));
+      a.side = h * Math.sin(over);
+      a.tilt = over + (runs && !flies ? -p.d * (0.12 + 0.03 * n) + 0.08 * Math.sin(t * 11 + n) : 0);
+      const side = p.d > 0 ? 'grabR' : 'grabL';
+      crew.pose(a.f, side, HOLD[side]);
+      return;
+    }
+    const f = a.guest;
+    a.lift = y;
+    if (f.kid) f.poseName = flies ? 'up' : null;
+    f.view = 'side';
+    f.face = p.d;
+    if (flies) {
+      about(f, f.H / 2);
+      f.lean = a.lean = over;
+    } else {
+      about(f, 0);
+      f.lean = a.lean = 0;
+      a.moves = runs;
+      a.dx = p.d * 0.01;
+    }
+  }
+  /** she in the saddle */
+  function seat(dt) {
+    mounts = Math.max(0, mounts - dt / 0.35);
+    const k = ease(1 - mounts),
+      c = Math.cos(bug.th),
+      s = Math.sin(bug.th),
+      up = SADDLE * k + 0.3 * arc(1 - mounts) + (bug.moves && !air ? 0.03 * Math.abs(Math.sin(bug.steps)) : 0);
+    girl.view = 'side';
+    girl.face = bug.face;
+    girl.poseName = 'ride';
+    girl.acting = { view: 'side', frame: 0 };
+    girl.lean = bug.th;
+    girl.lift = bug.y + up * c;
+    // (upside down in a loop she sits under it: only her card goes along, not where she is)
+    if (air) girl.x = ox + bug.x - up * s;
+  }
+  const trot = (to, dt, v) => {
+    const d = dist([bug.x, bug.z], to);
+    if (d < 0.02) return true;
+    const st = Math.min(d, v * dt);
+    bug.face = Math.abs(to[0] - bug.x) > 0.02 ? Math.sign(to[0] - bug.x) : bug.face;
+    bug.x += ((to[0] - bug.x) / d) * st;
+    bug.z += ((to[1] - bug.z) / d) * st;
+    bug.moves = true;
+    return false;
+  };
+  /** the ladybird itself, also asleep at his door and on its way back there */
+  function keep(dt) {
+    bug.k = clamp(bug.k + (shown || now === ride ? dt : -dt) / 0.4);
+    if (now !== ride) {
+      bug.moves = false;
+      if (!shown) {
+        if (bug.k <= 0) [bug.x, bug.z] = BED;
+      } else trot(BED, dt, 1.6);
+    }
+    pet.visible = bug.k > 0.02;
+    if (!pet.visible) return;
+    bug.steps += bug.moves ? dt * 16 : 0;
+    const sleeps = now !== ride && dist([bug.x, bug.z], BED) < 0.03,
+      looks = air ? 3 + (Math.floor(t * 14) % 2) : sleeps || (now === ride && !rides && bug.wakes > 0.2) ? 0 : bug.moves && Math.floor(bug.steps / Math.PI) % 2 ? 2 : 1,
+      [cx, cz] = S.camAt();
+    coats.forEach((m, n) => (m.visible = n === looks));
+    pet.position.set(bug.x, ground(bug.x, bug.z) + bug.y + (bug.moves && !air ? 0.03 * Math.abs(Math.sin(bug.steps)) : 0), bug.z - 0.03);
+    pet.rotation.set(0, Math.atan2(cx - ox - bug.x, cz - oz - bug.z) * 0.85, bug.th);
+    const u = Math.max(0.02, ease(bug.k) + 0.15 * arc(bug.k));
+    pet.scale.set(u * bug.face, u * (sleeps ? 1 + 0.03 * Math.sin(clock * 2) : 1), u);
+  }
+  let clock = 0;
+  S.tap(pet, () => (now === ride ? ride.feed() : knock(3)), 'kabouterpony');
+
   /* ---------------- the doors ---------------- */
   // by gnome: what is behind his door, and what stands before it to say so
   const HOUSES = {
+    3: { scene: ride },
     0: { scene: seesaw, D: SEESAW, h: 0.26 },
     1: { scene: dance, D: BELLBOX, h: 0.42 }, 2: { scene: fire, D: BUNDLE, h: 0.22 } };
   for (const [i, q] of Object.entries(HOUSES)) {
+    if (!q.D) continue; // (the ladybird lies there itself)
     q.m = card(q.D, q.h, true);
     const [x, z] = stoop(+i, 0.24, +i ? 0.46 : -0.5);
     q.m.position.set(x, ground(x, z), z);
@@ -1265,7 +1656,9 @@ export function gnomePlay(S, { crew, mid, ground, sister, pal, done }) {
   }
   function step(dt) {
     t += dt;
+    clock += dt;
     for (const q of Object.values(HOUSES)) {
+      if (!q.D) continue;
       q.k = clamp(q.k + (shown ? dt : -dt) / 0.4);
       q.m.visible = q.k > 0.02;
       q.m.scale.setScalar(Math.max(0.02, ease(q.k) + 0.18 * arc(q.k)));
@@ -1278,14 +1671,17 @@ export function gnomePlay(S, { crew, mid, ground, sister, pal, done }) {
       now.step(dt);
       show(dt);
       // (gone off to the edge of the yard: they pack up)
-      if (dist(her(), now.at) > 2.3 && t > 4) stop();
+      if (dist(her(), now.at) > (now.away || 2.3) && t > 4) stop();
     }
     burn(dt);
     lay(dt);
+    keep(dt);
   }
   return {
     step,
-    toys: new Set([flight]),
+    toys: new Set([flight, flying]),
+    /** how fast she goes, small as she is: riding a good deal faster */
+    pace: () => (rides ? 1.15 : 0.66),
     knock,
     open,
     stop,
@@ -1314,6 +1710,10 @@ export function gnomePlay(S, { crew, mid, ground, sister, pal, done }) {
       act: act && { who: act.who, ph: act.ph },
       pile: heap.map(a => a.i),
       stands,
+      rides,
+      air: air && { ph: air.ph, went: air.went, done: air.done },
+      string: string.map(a => a.i ?? a.guest.name),
+      bug: [ox + bug.x, bug.y, oz + bug.z],
       pads: pads.filter(q => q.m.visible).map(q => [q.who, ox + q.m.position.x, q.m.position.y, oz + q.m.position.z]),
       drawT: draws ? draws.t : 0,
       fire: S.at(FIRE),

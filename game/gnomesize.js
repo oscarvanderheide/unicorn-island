@@ -304,7 +304,7 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
       kp = Math.max(kp, k);
     }
     if (mode !== 'film') {
-      if (mode === 'small') S.slow(0.66);
+      if (mode === 'small') S.slow(play.pace());
       if (!play.on()) follow(dt);
     }
     sizes();
