@@ -7890,7 +7890,7 @@ function rayByPlaces(m) {
 canvas.addEventListener('webglcontextrestored', () => {
   writeSave();
   goAgain();
-  location.reload();
+  startOver();
 });
 /** the sea rows rock, each its own way, so they cannot be glued like the rest. Instead the rows of a piece of the sea are one mesh in
  *  which every corner remembers its colour and which row it belongs to (aK), and the graphics chip does the rocking from the clock (uTick).
@@ -8348,23 +8348,32 @@ const goAgain = () => {
     sessionStorage.setItem('eh-paper-go', '1');
   } catch (e) {}
 };
+/** The page starts again, by way of an empty one (again.html). Straight from game to game the old world is still in memory
+ *  while the new one is built, 3.1 GB in all, and an iPhone's Safari closes the page: so the pictures go at once, and the rest there */
+let pageLeft = false;
+function startOver(href = location.href) {
+  saving = false;
+  pageLeft = true;
+  renderer.forceContextLoss();
+  const u = new URL('again.html', href);
+  u.search = new URL(href).search;
+  location.replace(u.href);
+}
 function playSlot(n) {
   writeSave();
-  saving = false;
   goAgain();
   saveSlot = n;
   store.set('eh-paper-slot', String(n));
   const u = new URL(location.href);
   u.searchParams.delete('new');
-  location.replace(u.href);
+  startOver(u.href);
 }
 function wipeSlot(n) {
   store.del(slotKey(n));
   dropPrints(n);
   if (n === saveSlot) {
-    saving = false;
     goAgain();
-    location.replace(location.href);
+    startOver();
   }
 }
 /* the picker: three big cards in their colours, her face and her egg or unicorn on each; the bin under a card is held to start it afresh */
@@ -8919,7 +8928,7 @@ function goToPoint(name, o) {
         open: o.open || null
       })
     );
-  location.replace(location.href);
+  startOver();
 }
 function openPoints() {
   if (document.getElementById('pointbook')) return;
@@ -9162,7 +9171,7 @@ function openingPicks() {
         // (the game behind was thrown away just now: a fresh one needs the page started again, straight in)
         if (n === saveSlot && thrownAway) {
           goAgain();
-          location.replace(location.href);
+          startOver();
         } else if (n === saveSlot) startGame();
         else playSlot(n);
       };
@@ -9376,6 +9385,7 @@ let mapCam = null,
   // (dev mode's 2× button, devbar.js: how many times as fast she gets about, on foot, swimming, riding and flying, and whoever comes along)
   pace = 1;
 function frame(now) {
+  if (pageLeft) return;
   // (a new picture size from fitPixels is set here, before drawing: setting it after the frame was drawn wiped the canvas,
   // and Firefox showed the empty canvas for a frame, a dark flash every so often. Oscar 2026-12-05)
   if (fit.resize) {
