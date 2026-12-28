@@ -39,13 +39,19 @@ export default async function (t) {
     ['held for 1.5 s', [-1.2, 0.8], [0.1, 0], [0, 0], 1500, true],
     ['the floor before it', [-1.6, 0.8], [-0.9, 0], [0, 0], 40, false],
     ['well beside it', [-1, 0], [0.1, d.byTap + 1.4], [0, 0], 40, false]
-  ]) {
+  ].filter(q => !process.env.CASE || process.env.CASE.split(',').some(c => q[0].includes(c)))) {
     if (!(await t.ev(`(__p.dbg.set.name === '${set}')`))) {
       await t.ev(`__p.placeAt(${d.stand})`);
-      await t.sleep(1800);
+      await t.sleep(600);
     }
     await t.ev(`__p.placeAt(${spot(...from)})`);
-    await t.sleep(1300);
+    // (the camera has settled on her)
+    for (let i = 0, was = [0, 0]; i < 30; i++) {
+      await t.sleep(400);
+      const now = await px(spot(...at));
+      if (Math.hypot(now[0] - was[0], now[1] - was[1]) < 1) break;
+      was = now;
+    }
     const [a, b] = await px(spot(...at)),
       [x, y] = [a + off[0], Math.min(h - 3, b + off[1])],
       mouse = type => t.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
