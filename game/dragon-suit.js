@@ -163,8 +163,8 @@ export function smallWing(g, x, y, d, k = 1, far = false) {
 /** for the picture in the shop: the whole suit by itself, on a card of 120 by 120 */
 export function dragonIcon(g) {
   g.save();
-  g.translate(60, 64);
-  g.scale(0.62, 0.62);
+  g.translate(60, 63);
+  g.scale(0.57, 0.57);
   const r = 40,
     body = S([[-20, 20], [20, 20], [29, 40], [30, 66], [22, 78], [0, 81], [-22, 78], [-30, 66], [-29, 40]]); // prettier-ignore
   dragonTail(g, 14, 58, 1);
