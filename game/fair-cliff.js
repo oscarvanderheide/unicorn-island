@@ -476,6 +476,7 @@ export function castleCliff(S, ferry) {
       S.uni.strolling = false;
       S.uni.boatPose = null;
     }
+    girl.ownMood = false;
     S.feathers.inHair('papegaai', true);
     jet.visible = whale.g.visible = bird.g.visible = plume.g.visible = false;
     sky.set(0, 0, 0);
@@ -1134,6 +1135,7 @@ export function castleCliff(S, ferry) {
           if (u.view === 'back') u.view = 'side';
           u.boatPose = null;
           for (const f of [girl, z]) if (f) f.mood = null;
+          girl.ownMood = true;
           for (const f of [girl, z, u]) if (f) f.lean = 0;
           const next = [ph, p, was];
           [ph, p, was] = now;

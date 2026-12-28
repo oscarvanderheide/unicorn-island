@@ -6056,7 +6056,8 @@ function stepAlone() {
   if (!aloneStep()) aloneSays = null;
   const is = isAlone();
   // (how she looks while she has lost them: read every frame, so it is right after a reload and a jump in the story book too)
-  girl.feel(aloneStep() ? set.mood?.() : null);
+  // (`ownMood`: a film says itself how she looks, fair-cliff.js)
+  if (!girl.ownMood) girl.feel(aloneStep() ? set.mood?.() : null);
   girl.dressUp(aloneStep() ? set.suit?.() : '');
   // (out of the first parcel comes only one of them: the button for the other sister waits for the step after it)
   if (whoBtn && whoBtn.hidden !== (is || aloneStep())) whoBtn.hidden = is || aloneStep();
