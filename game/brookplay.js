@@ -32,7 +32,7 @@ const FRUIT = {
 
 /** the brook's course by distance: at(d) = where it is and which way it goes; near(x, z) = [how far along, how far across (-1
  *  its north edge, 1 its south edge)] */
-function course(path, wide) {
+export function course(path, wide) {
   const P = [];
   let L = 0;
   // (a point every hand's width)
@@ -1339,6 +1339,8 @@ export function brookPlay(S, o) {
     holds,
     serve,
     found: () => found,
+    speedAt,
+    pull: () => pull,
     /** a piece of fruit goes in by itself, from (x, y, z) */
     fallsIn: (kind, from) =>
       sendFruit(kind, from, clamp(way.near(from[0], from[2])[0], POOL[0], POOL[1]), 0.1, 0.8, 1.0),

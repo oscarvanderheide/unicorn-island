@@ -299,7 +299,17 @@ export function voyage(S, ferry, over = null) {
   // (a tap while she sails steers the boat, except on these)
   // (nobody rows through him while he lies there, and he does not come up under the boat)
   const inWay = (x, z, room = 0) => Math.abs(x - wp.x) < 4.2 + room && Math.abs(z - wp.z) < 0.9 + room;
-  ferry.blockers.push((x, z) => W.up > 0.5 && W.t < 5.6 && inWay(x, z));
+  S.shared.afloat.push(() => {
+    const all = [];
+    if (W.up > 0.5 && W.t < 5.6) all.push({ x: wp.x, z: wp.z, l: 3.3, r: 0.9 });
+    if (tm === 'round') all.push({ x: turtle.x, z: turtle.z, l: 0.3, r: 0.5 });
+    // (a ring stands in the water with both its sides: through it, not through them)
+    for (const r of rings)
+      if (r.up > 0.7)
+        for (const s of [-2.07, 2.07])
+          all.push({ x: r.p.x + Math.cos(r.g.rotation.y) * s, z: r.p.z - Math.sin(r.g.rotation.y) * s, r: 0.24 });
+    return all;
+  });
   ferry.friends.push({ f: turtle }, { f: whale, now: () => W.up > 0.5 && W.t < 5.6 });
   const stepTurtle = (dt, time) => {
     tt += dt;
@@ -571,6 +581,16 @@ export function voyage(S, ferry, over = null) {
         }
         const face = q.dx >= 0 ? 1 : -1;
         d.f.g.visible = true;
+        // (never over the boat, if that turns towards him: a little further off)
+        {
+          const off = (q.x + q.dx * q.v * q.t - bt.x) * -q.dz + (q.z + q.dz * q.v * q.t - bt.z) * q.dx,
+            s = i ? -1 : 1,
+            k = Math.min(1.9 - off * s, 4 * dt);
+          if (k > 0 && off * s > 0) {
+            q.x -= q.dz * s * k;
+            q.z += q.dx * s * k;
+          }
+        }
         d.f.x = q.x + q.dx * q.v * q.t;
         d.f.z = q.z + q.dz * q.v * q.t;
         d.f.floatY = d.f.y = WATER_Y - 0.3 + Math.sin(u * Math.PI) * 1.2;

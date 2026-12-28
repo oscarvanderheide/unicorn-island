@@ -68,7 +68,10 @@ export function cove(S, curve, sand) {
     still: true,
     drops: ['#cfeaf0', '#f6efe2']
   });
-  return { way, step: { rim: [STEP[0] - STEP[2] + 0.08, STEP[1] - 0.14], y: low, back: [-20.85, 17.5, sand] } };
+  return {
+    way,
+    step: { rim: [STEP[0] - STEP[2] + 0.08, STEP[1] - 0.14], y: low, back: [-20.85, 17.5, sand], stones: STONES }
+  };
 }
 
 /** The sandbank before the brook's mouth: `outline` its shape (lands.js). It is bare but for a bleached branch at the tip, that

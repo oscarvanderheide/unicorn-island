@@ -1391,7 +1391,7 @@ export function castleCliff(S, ferry) {
   };
   whale.onTap = () => (ph ? (tapped = true) : ride());
   ferry.friends.push({ f: whale, now: () => rest > 0.9 });
-  ferry.blockers.push((x, z) => rest > 0.5 && !ph && Math.abs(x - whale.x) < 3.6 && Math.abs(z - whale.z) < 0.9);
+  S.shared.afloat.push(() => (rest > 0.5 && !ph ? [{ x: whale.x, z: whale.z, l: 2.8, r: 0.85 }] : []));
   const resting = (dt, s) => {
     if (ph) return;
     // (the story jumped in here: then where he would have been)

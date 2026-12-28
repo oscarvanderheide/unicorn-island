@@ -37,7 +37,7 @@ export default async function (t) {
     await call('kas', 'work');
     ok('the table opens at the greenhouse', await until("__p.toy('kas').open"));
     const q = s => `document.querySelector('#flowertable ${s}')`;
-    ok('four petals to begin with', (await toy('kas')).petals === 4);
+    ok('eight petals to begin with', (await toy('kas')).petals === 8);
     await t.ev(`(()=>{const b=[...document.querySelectorAll('.ft-paper')],p=[...document.querySelectorAll('.ft-petal')];
       const tap=e=>e.dispatchEvent(new MouseEvent('click',{bubbles:true}));tap(b[4]);tap(p[2]);tap(b[3]);tap(p[0]);tap(b[0]);tap(p[1]);})()`);
     await t.sleep(400);
@@ -145,7 +145,7 @@ export default async function (t) {
     ok('it comes over', await until("__p.toy('bloemenvrouw').handed === 1", 12));
     ok('and she thinks of a house', await until("__p.toy('bloemenvrouw').thinking", 2));
     await reel.save('tmp-shots/garden-float.jpg');
-    ok('a new petal at the table', (await toy('kas')).petals === 5);
+    ok('a new petal at the table', (await toy('kas')).petals === 9);
     ok('then a new sheet of paper', await until("__p.toy('bloemenvrouw').mode === 'wait'", 12));
     await t.sleep(600);
     await t.shot('tmp-shots/garden-lady-4.png');

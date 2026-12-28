@@ -25,7 +25,7 @@ import { bubbleOver } from './bubble.js';
 import { kidPoints } from './kids.js';
 import { gripOf } from './props.js';
 import { holdOf, posy, flowersIn, drawPosy } from './cardfield.js';
-import { flowerFrom, headOf, paperOf, PETALS, FIRST } from './ownflower.js';
+import { flowerFrom, headOf, paperOf, TRAY, FIRST } from './ownflower.js';
 import { SKIN } from './people2.js';
 import { piece, ink, line, E, P, S as SM, U } from './cut.js';
 
@@ -446,7 +446,7 @@ export function flowerLady(S, o) {
           bunch.add(girl.x, girl.y || y, girl.z, inPaper(kind), { there: true });
           sfx.chime();
           const n = (S.gear.tuin && S.gear.tuin.shapes) || 0;
-          if (n < PETALS.length - FIRST) {
+          if (n < TRAY.length - FIRST) {
             S.gear.tuin = { ...(S.gear.tuin || {}), shapes: n + 1 };
             S.save();
           }

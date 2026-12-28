@@ -137,7 +137,8 @@ export function eastCam(S, o) {
         z = girl.z - OZ,
         // (put down here from somewhere else: a landing, a save)
         put = last && Math.hypot(x - last[0], z - last[1]) > 1.5,
-        near = x > 27.5 && x < 69.5 && z > -5.2 && z < 4.4 && Math.abs(girl.y || 0) < 1;
+        // (on foot or riding, not flying over it)
+        near = x > 27.5 && x < 69.5 && z > -5.2 && z < 4.4 && Math.abs(girl.y || 0) < 1 && (girl.lift || 0) < 1.5;
       last = [x, z];
       if (!near) {
         far = was = null;

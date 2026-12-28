@@ -327,7 +327,7 @@ export default {
       seat: LISTEN,
       guests: () => [live.krab, live.schildpad]
     }); // she plays the guitar under the palm beside the bar, for the two who dance there (folk.js, beachclub.js)
-    const disc = frisbee(S, 3.2, H_SAND, 3.2); // a frisbee on the open sand east of the boardwalk: she throws, the unicorn fetches (toys.js)
+    const disc = frisbee(S, 1.1, H_SAND, 1.3); // a frisbee beside the way down to the water, where they pass: she throws, the unicorn fetches (toys.js)
     const planks = ({ x0, x1, z0, z1 }) => {
       for (let z = z0; z < z1 - 0.04; z += 0.32)
         root.add(slab(rect(x0, z, x1, Math.min(z + 0.28, z1)), DECK, 0.06, P('plank'), edgeMat));

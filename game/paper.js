@@ -22,7 +22,7 @@ import {
   cloudPts,
   sunPts,
   circlePts,
-  WATER_Y,
+  WATER_Y, SEA_ORDER,
   lazyTex,
   LATER,
   HELD,
@@ -127,6 +127,7 @@ import { SAMPLE as PRINTS } from './paperworks.js';
 import { ORIGIN, CASTLE_SEA, WORLDS, SPREAD } from './lands.js';
 import { makeWatch } from './watch.js';
 import { makeFooting } from './footing.js';
+import { makePeaks, peakOf } from './peaks.js';
 const SETS = {
   eiland,
   dorp,
@@ -828,6 +829,25 @@ const seaLife = { boats: [], fish: [], gulls: [], whale: null, figs: null };
 const inBoatPicture = (x, z) => Math.abs(x - 87.5) < 16 && z > 26 && z < 60;
 // the broad rock off the village's cove (cove.js) and the water before it, where the fish come to her toes: no boat's round goes through it
 const onCoveRock = b => Math.abs(Math.hypot(b.cx + 21.8, b.cz - 17.4) - b.r) < 4.4;
+// the water before each jetty, where the rowing boat comes in by itself (boat.js): none there either
+const onLane = b => {
+  const s = shared.boat?.state();
+  return !!s?.moors.some(([mx, mz], i) => {
+    const [sx, sz] = s.stands[i],
+      l = Math.hypot(mx - sx, mz - sz) || 1,
+      ux = (mx - sx) / l,
+      uz = (mz - sz) / l,
+      k = Math.max(0, Math.min(16, (b.cx - mx) * ux + (b.cz - mz) * uz));
+    return Math.hypot(mx + ux * k - b.cx, mz + uz * k - b.cz) < b.r + 1.7;
+  });
+};
+/** what of it the rowing boat goes round (afloat.js) */
+const seaAfloat = () => {
+  const all = seaLife.boats.map(({ f }) => ({ x: f.x, z: f.z, l: 0.3, r: 0.42 })),
+    w = seaLife.whale;
+  if (w && w.f.g.visible && w.t < 3.6) all.push({ x: w.x, z: w.z, l: 2.4, r: 0.75 });
+  return all;
+};
 function* buildSeaLife(land, x0, x1, z0, z1) {
   // (close enough to the islands to be seen from them: between `far` and far + 9 steps from the nearest shore)
   const R = rng(915),
@@ -930,7 +950,7 @@ function* buildSeaLife(land, x0, x1, z0, z1) {
   // (last, so nothing else changes place)
   const whaleAt = spot(7);
   for (const b of boats)
-    for (let i = 0; i < 60 && (inBoatPicture(b.cx, b.cz) || onCoveRock(b)); i++) {
+    for (let i = 0; i < 60 && (inBoatPicture(b.cx, b.cz) || onCoveRock(b) || onLane(b)); i++) {
       const c = spot(4);
       if (c) [b.cx, b.cz] = c;
       yield;
@@ -945,9 +965,23 @@ function* buildSeaLife(land, x0, x1, z0, z1) {
   }
 }
 function stepSeaLife(dt) {
+  const ours = shared.boat?.boat;
+  if (shared.afloat && !shared.afloat.includes(seaAfloat)) shared.afloat.push(seaAfloat);
+  // (made before the rowing boat's jetties were there, one may sail right before them: that one stays away)
+  if (ours && seaLife.lanes !== seaLife.boats) {
+    seaLife.boats = seaLife.lanes = seaLife.boats.filter(b => !onLane(b) || (b.f.g.visible = false));
+  }
   for (const b of seaLife.boats) {
-    b.a += b.sp * dt;
     const f = b.f;
+    // (it waits for the rowing boat to be past, rather than sail into it)
+    if (ours) {
+      const a = b.a + b.sp * 4,
+        d = Math.hypot(f.x - ours.x, f.z - ours.z),
+        then = Math.hypot(b.cx + Math.cos(a) * b.r - ours.x, b.cz + Math.sin(a) * b.r * 0.6 - ours.z),
+        go = d < 3.4 && then < d ? 0 : 1;
+      b.go = (b.go ?? 1) + (go - (b.go ?? 1)) * Math.min(1, dt * 2);
+    }
+    b.a += b.sp * dt * (b.go ?? 1);
     f.x = b.cx + Math.cos(b.a) * b.r;
     f.z = b.cz + Math.sin(b.a) * b.r * 0.6;
     f.floatY = f.y = WATER_Y - 0.12 + Math.sin(time * 1.6 + b.ph) * 0.04;
@@ -958,6 +992,12 @@ function stepSeaLife(dt) {
     q.t += dt;
     const f = q.f;
     if (q.t < 0) {
+      f.g.visible = false;
+      continue;
+    }
+    // (not up through the rowing boat)
+    if (q.t - dt < 0 && ours && Math.hypot(q.at[0] - ours.x, q.at[1] - ours.z) < 2.8) {
+      q.t = -1;
       f.g.visible = false;
       continue;
     }
@@ -988,6 +1028,7 @@ function stepSeaLife(dt) {
   const w = seaLife.whale;
   if (w) {
     w.t += dt;
+    if (w.t >= 0 && w.t - dt < 0 && ours && Math.hypot(w.x - ours.x, w.z - ours.z) < 5.5) w.t = -1;
     const f = w.f;
     if (w.t < 0) f.g.visible = false;
     else {
@@ -1745,6 +1786,14 @@ function buildSet(def) {
     coins,
     closet,
     looks,
+    /** rock that stands higher than she flies: its outline, or [x, z, radius], and its top. She flies over it (peaks.js) */
+    peak: (pts, h) => {
+      if (typeof pts[0] === 'number') {
+        const [x, z, r] = pts;
+        pts = Array.from({ length: 10 }, (_, i) => [x + Math.cos(i * 0.6283) * r, z + Math.sin(i * 0.6283) * r]);
+      }
+      (s.peaks ??= []).push(peakOf(pts.map(W), h));
+    },
     coinAt: (x, z, y) => {
       const [wx, wz] = W([x, z]);
       s.coinN = (s.coinN || 0) + 1;
@@ -4571,7 +4620,8 @@ function stepFallen(dt, tick) {
       if (!playing) girl.poseName = 'hold';
       f.g.visible = !playing;
     } else if (o.mode === 'lie' && o.kind === 'munt') {
-      if (!playing && Math.hypot(girl.x - o.x, girl.z - o.z) < 0.62) {
+      // (not from the air: she comes down for it)
+      if (!playing && flight.alt < 0.6 && Math.hypot(girl.x - o.x, girl.z - o.z) < 0.62) {
         takeCoin(o);
         continue;
       }
@@ -5260,7 +5310,9 @@ function dismount(quick) {
       [0, 0.8]
     ]
       .map(([dx, dz]) => [girl.x + dx, girl.z + dz])
-      .find(([x, z]) => heightAt(x, z) !== null && free(x, z, heightAt(x, z), uni));
+      .filter(([x, z]) => heightAt(x, z) !== null && free(x, z, heightAt(x, z), uni))
+      // (beside her on the same ground if there is room: on top of a rock not down below it)
+      .sort((a, b) => (Math.abs(heightAt(...a) - girl.y) > 0.4) - (Math.abs(heightAt(...b) - girl.y) > 0.4))[0];
     if (side) [uni.x, uni.z] = side;
     girl.hopV = 2.4;
     sfx.hop();
@@ -5628,7 +5680,22 @@ function giveWings() {
    camera wide and following, big paper wings beating. In the air a tap anywhere is only where to fly (no toys, no doors),
    over the water too, over the islands only. The same button lands: straight down where there is ground to stand on, or
    first to the nearest such ground. While flying it is the only button (Oscar, in the pixel game: one button to land) */
-const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 },
+// `h`: how high her feet are, `to`: how high they should be (null: on the ground, or a film flies her); `low`: the ground under
+// her without the rock, `rise`: how much higher than usual over that she flies, because of the rock (peaks.js); `go`: how
+// fast she may go beside a wall
+const flight = {
+    on: false,
+    alt: 0,
+    landing: false,
+    landAt: null,
+    flights: 0,
+    h: null,
+    to: 0,
+    low: 0,
+    rise: 0,
+    go: 1
+  },
+  peaks = makePeaks(() => sets),
   ALT = 3.6,
   OUTSIDE = new Set([
     'huis',
@@ -5890,13 +5957,41 @@ function land() {
 }
 function stepFlight(dt) {
   if (flight.intro) stepFirst(dt);
-  const want = flight.intro
-    ? flight.alt
-    : flight.on && !(flight.landing && Math.hypot(flight.landAt[0] - girl.x, flight.landAt[1] - girl.z) < 0.3)
-      ? ALT
-      : 0;
-  flight.alt += (want - flight.alt) * Math.min(1, dt * (want ? 1.6 : 2.4));
-  if (flight.on && flight.landing && want === 0) {
+  const g = girl.y || 0,
+    down =
+      !flight.on ||
+      (flight.landing && Math.hypot(flight.landAt[0] - girl.x, flight.landAt[1] - girl.z) < 0.3);
+  if (flight.intro) flight.h = null;
+  else if (!down) {
+    const top = peaks.over(girl.x, girl.z);
+    if (flight.h === null) flight.low = g;
+    // (over the rock itself it stays what it was: only she goes up, not the ground she counts from)
+    if (top === -Infinity) flight.low = g;
+    else if (peaks.roof(girl.x, girl.z) === -Infinity)
+      flight.low += ((heightAt(girl.x, girl.z, girl) ?? flight.low) - flight.low) * Math.min(1, dt * 1.7);
+    // as high as always, or as the rock asks, going over softly from the one to the other
+    const usual = flight.low + ALT,
+      q = Math.max(0, 1.2 - Math.abs(usual - top)),
+      to = Math.max(usual, top) + (q * q) / 4.8;
+    // (with it at once, never trailing behind; only what is still wrong after taking off is made good little by little)
+    let off = flight.h === null ? g + flight.alt - to : flight.h - flight.to;
+    off -= clamp(off * Math.min(1, dt * 1.6), -7 * dt, 7 * dt);
+    flight.to = to;
+    flight.h = to + off;
+    flight.alt = Math.max(0, flight.h - g);
+  } else {
+    // (coming down: from here on she counts from the ground right under her, which may still have been on its way up to her)
+    if (flight.h !== null && flight.on) {
+      const under = heightAt(girl.x, girl.z, girl) ?? g;
+      flight.alt = Math.max(0, flight.h - under);
+      girl.y = uni.y = under;
+    }
+    flight.h = null;
+    flight.alt -= Math.min(flight.alt * Math.min(1, dt * 2.4), 8.7 * dt);
+    flight.low += (g - flight.low) * Math.min(1, dt * 2.4);
+  }
+  flight.rise = flight.on && !flight.intro ? Math.max(0, (girl.y || 0) + flight.alt - flight.low - ALT) : 0;
+  if (flight.on && flight.landing && down) {
     target = null;
     [girl.x, girl.z] = flight.landAt;
     if (flight.alt < 0.05) {
@@ -7922,6 +8017,7 @@ function seaPieces(rows, root, chunks, turned = false) {
         m.receiveShadow = true;
         m.frustumCulled = false;
         m.visible = false;
+        m.renderOrder = SEA_ORDER;
         root.add(m);
         lots.set(key, (c = { m, way, box: new THREE.Box3(), parts: [], cut: false, seen: 0 }));
         chunks.push(c);
@@ -9592,8 +9688,12 @@ function frame(now) {
       mx = (ix / il) * st,
       mz = (iz / il) * st;
     if (flight.on) {
-      girl.x += mx;
-      girl.z += mz;
+      // (just off the ground beside a wall: up first, then on)
+      flight.go = flight.intro
+        ? 1
+        : Math.min(flight.go + dt * 3, peaks.room(girl.x, girl.z, ix / il, iz / il, (girl.y || 0) + flight.alt));
+      girl.x += mx * flight.go;
+      girl.z += mz * flight.go;
       {
         const l = Math.hypot(mx, mz) || 1;
         girl.dirX += (mx / l - girl.dirX) * 0.25;
@@ -9852,6 +9952,11 @@ function frame(now) {
       continue;
     }
     let ground = f.floatY ?? groundUnder(f) ?? f.y;
+    // (she rides at the edge of a rock: her unicorn, a hand's width beside her, stands on the rock too and not down below it)
+    if (f === uni && ride.on && f.floatY === undefined && !f.hopping && !f.swimming && !playing) {
+      const hers = floorAt(girl.x, girl.z, girl);
+      if (hers && !hers.swim && hers.h - ground > 0.34 && !floorAt(f.x, f.z, f)?.swim) ground = hers.h;
+    }
     if (f.floatY === undefined && !f.swimming && f.g.visible) {
       const k = f.foot;
       if (k && Math.abs(k[0] - f.x) < 0.03 && Math.abs(k[1] - f.z) < 0.03 && k[2] === ground) ground = k[3];
@@ -9917,7 +10022,16 @@ function frame(now) {
         }
       }
     }
+    const wasY = f.y;
     f.y += (ground - f.y) * Math.min(1, dt * (airborne ? 1.7 : ground > f.y ? 40 : 14));
+    // (the ground comes up or sinks away under her: she stays as high as she flies, in this very frame)
+    if (airborne && f === girl && flight.h !== null) {
+      flight.alt -= f.y - wasY;
+      girl.lift -= f.y - wasY;
+      uni.lift -= f.y - wasY;
+    }
+    // (in the air the two of them count from the same ground, also over an edge)
+    if (airborne && f === uni && ride.on) f.y = girl.y;
     if (ground > f.y + 0.05 && !f.floatY && !airborne && !f.jump) f.y = ground - 0.05; // (up a step at once, or her feet are in it while she climbs; down softly)
     if (f.hopV || f.hop > 0) {
       f.hop += f.hopV * dt;
@@ -10012,6 +10126,16 @@ function frame(now) {
       : f.yaw != null
         ? f.yaw
         : Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * (f.turns ?? 0.85); // (a figure lying flat on the ground, the giant, does not turn after the camera: it would swing round)
+    // (`f.swung`: over she goes to us or away from us, whole, on the swing in the forest: boughswing.js)
+    if (f.swung) {
+      // (from upright, every frame anew)
+      f.g.rotation.set(0, f.yaw || 0, f.lean || 0);
+      f.g.quaternion.premultiply(f.swung);
+      f.wasSwung = true;
+    } else if (f.wasSwung) {
+      f.wasSwung = false;
+      f.g.rotation.x = 0;
+    }
   }
   stepBalloon(dt);
   // trees wobble when tapped, in steps
@@ -10278,7 +10402,7 @@ function frame(now) {
             tall: 14,
             rise: 0.42,
             riseTall: 0.58,
-            ly: flight.alt * 0.85,
+            ly: Math.min(flight.alt, ALT) * 0.85,
             dof: 0.3,
             range: 4,
             fx: 1,
@@ -10419,9 +10543,16 @@ function frame(now) {
       }
     }
     // (`highUp`: she hangs from her balloons, the picture goes up with her: cloudwood.js)
+    // (flying over high rock it goes up with her, not with the ground that comes up under her: `flight.low`, `flight.rise`)
+    const flies = flight.on && !flight.intro,
+      footing0 = flies ? flight.low : girl.y;
     camLook.lerp(
-      new THREE.Vector3(lookX, (girl.y + (playing ? 0 : girl.highUp || 0)) * cam.fy + 0.5 + cam.ly, lookZ),
-      camCut ? 1 : Math.min(1, dt * (want.glide ? 4 : 2))
+      new THREE.Vector3(
+        lookX,
+        (footing0 + (playing ? 0 : girl.highUp || 0)) * cam.fy + 0.5 + cam.ly + (flies ? flight.rise : 0),
+        lookZ
+      ),
+      camCut ? 1 : Math.min(1, dt * (flies && flight.rise > 0 ? 6 : want.glide ? 4 : 2))
     );
     if (camCut) allAwake = drawn + 3;
     camCut = false;
@@ -10430,6 +10561,8 @@ function frame(now) {
       camLook.y + camH,
       camLook.z + Math.cos(cam.yaw) * camDist
     );
+    // (and never into the rock itself)
+    if (flies) camPos.y = Math.max(camPos.y, peaks.over(camPos.x, camPos.z) - 0.8);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     // (`eye`: a toy that takes the camera along itself, the roller coaster; it says what is looked at: fair-ride.js)

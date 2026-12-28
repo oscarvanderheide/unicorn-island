@@ -512,6 +512,8 @@ export function ribbon(line, w, seed, wob = 0.09) {
   return [...left, ...right.reverse()];
 }
 export const WATER_Y = -0.62; // where things float
+// the sea is drawn after everything else that is not see-through: so a boat can keep the waves out (the lid in boat.js)
+export const SEA_ORDER = 2;
 /** folded card from a few-sided cylinder or cone (6 sides: a hexagonal pillar, 4: a square pyramid): every side a flat sheet
  *  with a crisp fold, not shaded round as a smooth cylinder is */
 export function facet(geo) {
