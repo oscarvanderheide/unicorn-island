@@ -778,28 +778,12 @@ export function seatOn(S, g, x, y, z, seat = 0, yaw = 0) {
     }
   };
 }
-/** a lantern: a post with a paper lamp on it. A tap lights it, a tap puts it out. Lit, it glows, and near her it gives real light */
-const lanternMats = [];
-export function lantern(S, x, y, z, n) {
-  const mat =
-    lanternMats[n] ||
-    (lanternMats[n] = new THREE.MeshStandardMaterial({
-      color: '#f6efe2',
-      emissive: '#ffcf86',
-      emissiveIntensity: 0,
-      roughness: 0.9,
-      side: THREE.DoubleSide
-    }));
-  mat.emissiveIntensity = 0;
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  S.root.add(g);
-  // folded card: a square post, a paper lamp that glows, a little four-sided roof, a square foot under the lamp. The lamp
-  // is narrow at the bottom and wide at the top, an old street lantern (Oscar: "nicer when they are a bit thinner at the
-  // bottom and wider at the top")
-  const post = m3(new THREE.BoxGeometry(0.07, 1.25, 0.07), '#4b4450');
-  post.position.y = 0.625;
-  g.add(post);
+/** the paper of a lantern's lamp: dark until its `emissiveIntensity` is turned up (1.6: lit) */
+export const lanternGlass = () =>
+  new THREE.MeshStandardMaterial({ color: '#f6efe2', emissive: '#ffcf86', emissiveIntensity: 0, roughness: 0.9, side: THREE.DoubleSide });
+/** the lamp of a lantern without its post, added to `g`: its foot starts at LANTERN_FOOT, where the post ends */
+export const LANTERN_FOOT = 1.25;
+export function lanternHead(g, mat) {
   const LO = 0.07, // half its width at the bottom
     HI = 0.13, // and at the top
     LH = 0.28, // its height
@@ -831,6 +815,22 @@ export function lantern(S, x, y, z, n) {
   const foot = m3(new THREE.BoxGeometry(LO * 2 + 0.04, 0.03, LO * 2 + 0.04), '#4b4450');
   foot.position.y = LY - LH / 2 - 0.01;
   g.add(foot);
+}
+/** a lantern: a post with a paper lamp on it. A tap lights it, a tap puts it out. Lit, it glows, and near her it gives real light */
+const lanternMats = [];
+export function lantern(S, x, y, z, n) {
+  const mat = lanternMats[n] || (lanternMats[n] = lanternGlass());
+  mat.emissiveIntensity = 0;
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  S.root.add(g);
+  // folded card: a square post, a paper lamp that glows, a little four-sided roof, a square foot under the lamp. The lamp
+  // is narrow at the bottom and wide at the top, an old street lantern (Oscar: "nicer when they are a bit thinner at the
+  // bottom and wider at the top")
+  const post = m3(new THREE.BoxGeometry(0.07, 1.25, 0.07), '#4b4450');
+  post.position.y = 0.625;
+  g.add(post);
+  lanternHead(g, mat);
   S.solid({ x, z, r: 0.08 });
   const light = S.lamp(10 + n, '#ffc98a', 6, 1.5);
   light.position.set(x, y + 1.4, z);
@@ -841,6 +841,7 @@ export function lantern(S, x, y, z, n) {
     S.sfx.click();
   });
   return {
+    g,
     state: () => ({ lit }),
     step({ dt, eve }) {
       if (eve > 0.5 && !night) {

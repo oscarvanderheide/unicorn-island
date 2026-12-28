@@ -9,6 +9,7 @@
 import { THREE, slab, circlePts, paper, whiteEdge, rng, facet } from './kit.js';
 import { put, box, disc } from './fair-theatre-play.js';
 import { SPOTS } from './fair.js';
+import { lantern } from './props.js';
 
 const TAU = Math.PI * 2,
   CREAM = '#fff4e2',
@@ -297,16 +298,17 @@ export function planting(S, fair) {
   });
 
   /* ---------------- along the way ---------------- */
+  // the same lantern as in the village (the two on the boardwalk are 21 and 22)
+  let lamp;
   bed(g => {
-    const q = at(g, ...LAMP);
-    put(q, box(-0.05, 0, 0.05, 2.3), PLUM, 0, 0, 0, 0.1);
-    put(q, [[-0.17, 0], [0.17, 0], [0.22, 0.42], [-0.22, 0.42]], paper('#ffe3a0', { extra: { emissive: '#ffc050', emissiveIntensity: 0.95 } }), 0, 2.25, 0, 0.3);
-    put(q, [[-0.3, 0], [0.3, 0], [0, 0.26]], PLUM, 0, 2.67, 0, 0.32);
-    put(q, box(-0.16, 0, 0.16, 0.08), PLUM, 0, 0.02, 0, 0.3);
+    lamp = lantern(S, LAMP[0], 0, LAMP[1], 20);
+    lamp.g.userData.live = true;
+    g.add(lamp.g);
   });
 
   return {
-    step() {
+    step(e) {
+      lamp.step(e);
       const [ox, oz] = S.at([0, 0]);
       for (const b of groups) b.all.visible = !b.gone(girl.x - ox, girl.z - oz);
     },
