@@ -43,7 +43,7 @@ export function swing(S, x, y, z, o = {}) {
     K = (9.8 / L) * 0.8,
     DAMP = 0.14,
     PUSH = 1.45,
-    MAX = o.branch ? 0.8 : 1.25,
+    MAX = o.branch ? 0.7 : 1.25,
     THROW = 1.45;
   const [wx, wz] = S.at([x, z]);
   const frame = new THREE.Group();
@@ -85,6 +85,8 @@ export function swing(S, x, y, z, o = {}) {
     place.position.y = 0.3 + (PY - 0.4) / 2;
     frame.add(place);
     frame.userData.walkIn = true;
+    // (nobody walks through the board as it hangs there; the rest of the frame is only for a finger)
+    S.solid({ x, z, r: 0.28 });
   } else {
     for (const fz of [-0.5, 0.5]) for (const s of [-1, 1]) beam(frame, s * 1.25, 0, 0, PY + 0.05, fz, 0.09, COL.post); // an A in front and one behind
     box(frame, 0.11, 0.11, 1.25, 0, PY + 0.06, 0, COL.bar); // the bar across the top
@@ -212,7 +214,8 @@ export function swing(S, x, y, z, o = {}) {
   function letGo() {
     // (thrown a good bit harder than a real swing would: a fling should be worth the pushing)
     const vx = THROW * L * om * Math.cos(th),
-      vy = Math.max(2.6, THROW * L * om * Math.sin(th) + 2.6),
+      // (under the bough she leaps forward, out from under the leaves, never up through them)
+      vy = o.branch ? 1.4 : Math.max(2.6, THROW * L * om * Math.sin(th) + 2.6),
       y0 = girl.lift,
       T = (vy + Math.sqrt(vy * vy + 19.6 * y0)) / 9.8,
       dir = Math.sign(vx) || 1;
@@ -249,6 +252,23 @@ export function swing(S, x, y, z, o = {}) {
     t = 0;
     sfx.boing();
     if (fly.big) sfx.whoosh();
+  }
+  /** the unicorn goes and stands beside the swing, out of its way and of where she lands, and looks on */
+  function watch(dt) {
+    const { uni } = S;
+    if (!uni || uni.away || uni.busy || S.riding?.()) return;
+    uni.stay = 2;
+    const dx = wx + 2.5 - uni.x,
+      dz = wz + 1.35 - uni.z,
+      d = Math.hypot(dx, dz);
+    if (d > 0.05) {
+      const s = Math.min(d, 2.4 * dt);
+      uni.x += (dx / d) * s;
+      uni.z += (dz / d) * s;
+      uni.y = S.heightAt(uni.x, uni.z) ?? uni.y;
+      uni.walking = true;
+      if (Math.abs(dx) > 0.1) uni.face = Math.sign(dx);
+    } else uni.face = -1;
   }
   const board = () => {
     // (while she seeks her sister she only walks there)
@@ -296,6 +316,7 @@ export function swing(S, x, y, z, o = {}) {
     toy,
     /** every frame: the empty swing swings out by itself */
     step({ dt }) {
+      if (o.branch && mode) watch(dt);
       if (mode !== 'swing' && mode !== 'board') {
         om += (-K * Math.sin(th) - 0.9 * om) * dt;
         th += om * dt;
