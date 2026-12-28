@@ -1226,7 +1226,7 @@ export function ride(S, fair) {
         { at: WET_OUT - 4.8, cut: 'out of the sea and into the looping, from the side', loop: true, fov: 47 },
         { at: PART.round - 1, cut: 'out of the looping', az: 0, h: 1.9, d: 4.6, fov: 58, on: 0.8, ly: 0.85, roll: 0.85, r: 7 },
         { at: PART.hills + 5, cut: 'their faces on the hills', along: 3.7, h: 1.6, aside: 2.4, fov: 48, on: 0, ly: 0.95, roll: 1 },
-        { at: PART.zigzag - 1, cut: 'to and fro', az: 0, h: 1.9, d: 4.8, fov: 58, on: 0.5, ly: 0.85, roll: 0.9, r: 6 },
+        { at: PART.zigzag - 1, cut: 'to and fro', az: 0, h: 1.9, d: 4.8, fov: 58, on: 0.5, ly: 0.85, roll: 0.9, r: 10 },
         { at: PART.launch, az: 0, h: 1.8, d: 4, fov: 68, on: 2.6, ly: 0.95, roll: 0.6, r: 10 }
       ],
       fly: [
@@ -1309,7 +1309,7 @@ export function ride(S, fair) {
         // (they come to the middle of the picture before it goes round them)
         for (const n in lens) lens[n] = mix(lens[n], c[n], n === 'on' && !(snap || other) ? 1 - (1 - g) ** 2.5 : g);
         ahead.lerp(F.t, k).normalize();
-        above.lerp(up(F, c.roll), k).normalize();
+        above.lerp(up(F, c.roll), snap ? 1 : 1 - (1 - k) ** 1.6).normalize();
         // (which way is aside: level, whatever the boat does)
         Y.crossVectors(ahead, above).normalize();
         from
@@ -1380,7 +1380,7 @@ export function ride(S, fair) {
       toy.sun ||= V(-7, 11, 8);
       const full = Math.hypot(...SUN);
       sunTo.set(...SUN).normalize().lerp(X, k).normalize().multiplyScalar(full);
-      toy.sun.lerp(sunTo, was.lit === was.i ? 1 - Math.exp(-dt * 5) : 1);
+      toy.sun.lerp(sunTo, was.lit === was.i ? 1 - Math.exp(-dt * 12) : 1);
       was.lit = was.i;
       if (Math.abs(camera.fov - fov) > 0.01) {
         camera.fov = fov;
@@ -1412,6 +1412,9 @@ export function ride(S, fair) {
         view = ahead > edge ? 'front' : ahead < -edge ? 'back' : 'side';
       f.view = view;
       if (Math.abs(right) > 0.2) f.face = Math.sign(right);
+      // (drawn in this very frame: after a cut they would otherwise show their old side for a moment)
+      if (f.drawnView !== view) f.setFrame(f.frame, view);
+      f.mesh.scale.x = f.view === 'side' ? f.face : 1;
       f.g.position.copy(r.at);
       f.g.position.x += ox;
       f.g.position.z += oz;
