@@ -120,6 +120,10 @@ Bubble = what is in the thought bubble.
   one), in little hops round whatever is in the way, and sit again when left alone. Now and then one runs into a hole and comes out of the other.
   No tricks of their own: they are too small for those to be seen.
 - The monkeys, the goat and the otter on the mountain; the painter halfway up, who paints her.
+- **Flying over the mountain** (`peaks.js`): in the air she rises by herself as the rock comes near, some fifteen steps before it, and sinks again
+  after it, so she never bumps into it or stops. How high goes by the place alone, not by her direction, so flying along the rock or turning
+  there is the same. North of the rock it goes down more slowly, so that the camera, south of her, always looks over the rock at her. New rock,
+  or anything else there higher than 3.5, says so with `S.peak(outline, top)`. Test: `tests/t-wei-flyover.mjs`.
 - **The secret:** the bell in the cave behind the flowers wakes the sleeping giant, who throws her sky high.
 
 Who does what when touched: [characters.md](../characters.md). The newest plans, all built: the route

@@ -545,6 +545,17 @@ export default {
         [ax0, gS(ax0) + m]
       ];
       root.add(slab(over(0.6), ARCH, 0.9, P('rock2'), P('rock')));
+      // all of it stands higher than she flies: she goes up over it (peaks.js)
+      for (const { pts, h } of RIDGES) S.peak(pts, h);
+      for (const [pts, h] of TIERS) S.peak(pts, h);
+      S.peak(over(0.6), ARCH);
+      // (the water slide's flume, where it stands clear of the rock)
+      for (const [x, z, h] of [
+        [63.2, -9.4, 8.9],
+        [65.8, -8.3, 7.8],
+        [67.7, -7.0, 6.5]
+      ])
+        S.peak([x, z, 0.6], h);
       // the fall's water comes from up there: a spring at the foot of the ridge's highest crag, a brook over the ridge's
       // grass, a step down onto the arch, along it, and over its edge
       root.add(slab(over(0.02), ARCH + 0.03, 0.03, P('water'), whiteEdge));
@@ -978,6 +989,7 @@ export default {
     // house, the cowshed north of the cows' paddock, the hen house and the kitchen garden on the west side, the well
     // between house and table
     const theBarn = barn(S, 27.8, G(27.8, -18.8), -18.8);
+    S.peak([27.8, -18.8, 1.9], 5); // (its roof is a little higher than she flies)
     const stable = shed(S, SHED[0], G(SHED[0], -9.2), SHED[1]);
     laid.push(
       [
@@ -1938,6 +1950,7 @@ export default {
       ].forEach(([x, z, y, r], k) =>
         S.umbrella(x, z, y, r, ['#7f9d5e', '#6f9057', '#86a466'][k % 3], '#a3bf76', 490 + k)
       );
+      S.peak([52.6, -8.4, 1.1], 9.3); // (the tallest tree of the skyline)
     }
     // golden grass in tufts at the foot of the mountain's first face (at the back, where it never hides her)
     for (let x = 54.4; x < 68; x += 0.5 + R() * 0.5) {
@@ -2124,6 +2137,9 @@ export default {
         return k;
       };
       const here = () => levelOf(girl.y || 0);
+      // (up on the gorge's rock, where only the unicorn's wings bring her: no way from there to the ledges but by air)
+      const onRidge = () =>
+        RIDGES.some(r => Math.abs((girl.y || 0) - r.h) < 0.4 && inPoly(r.pts, girl.x - OX, girl.z - OZ));
       // the first ledge and the second are each in two halves: the bridge joins the first's, the pillars the second's.
       // On a ledge, the half she is on, and across to the other ([from, to] the world's measure)
       const BRIDGE = [S.at([58.7, -7.5]), S.at([62.8, -7.5])],
@@ -2144,6 +2160,7 @@ export default {
       };
       // up, wall by wall, to tier `k`; then
       const upTo = (k, then) => {
+        if (onRidge()) return;
         const l = here();
         if (l >= k) {
           if (then) then();
@@ -2153,6 +2170,7 @@ export default {
         walls[l].up(() => upTo(k, then));
       };
       const downTo = (k, then) => {
+        if (onRidge()) return;
         const l = here();
         if (l <= k) {
           if (then) then();
@@ -2164,6 +2182,7 @@ export default {
       toTop = then => upTo(4, then);
       // to the first ledge's west half, before the bell's cave but not into it
       toLedge = () => {
+        if (onRidge()) return;
         const there = () => S.walkThen(CAVE[0] + 1.0 + OX, CAVE[1] + 1.4 + OZ, () => {});
         if (here() < 1) upTo(1, there);
         else if (here() > 1) downTo(1, there);
@@ -2192,7 +2211,7 @@ export default {
         if (gorgeTap(cx, cy, hit, onHer)) return 'hold';
         if (onHer) return false;
         const l = here();
-        if (S.playing() || l === 0 || !onMountain(girl.x, girl.z)) return false;
+        if (S.playing() || l === 0 || !onMountain(girl.x, girl.z) || onRidge()) return false;
         const tall = Math.min(innerWidth, innerHeight),
           feet = S.onScreen(girl.x, girl.y || 0, girl.z),
           p = hit?.point,
@@ -2262,7 +2281,7 @@ export default {
           l = here();
         if (h === null) {
           // (only from the mountain itself: high on the beach's dune or in the castle's court a tap beside the way sent her here)
-          if (l === 0 || !onMountain(girl.x, girl.z)) return false;
+          if (l === 0 || !onMountain(girl.x, girl.z) || onRidge()) return false;
           sfx.hop();
           downTo(0); // (a tap on the sea from up there: all the way down)
           return true;
@@ -2271,6 +2290,7 @@ export default {
         if (k === l || Math.abs(LEVELS[k] - h) > 0.4) return false; // (her own tier, or the meadow's low rises: a walk)
         if (k < l && !onMountain(girl.x, girl.z)) return false;
         if (k > l && !onMountain(wx, wz)) return false;
+        if (onRidge()) return false;
         sfx.hop();
         const go = () => S.walkThen(wx, wz, () => {});
         if (k > l) upTo(k, go);
@@ -2334,6 +2354,9 @@ export default {
     // (the otter in the tarn at its foot slides down it too)
     herd.otter.flume = glide;
     return {
+      // from the air: anywhere on the rock, but not on the low ground behind it or in its clefts, where the rock stands between
+      // her and the camera
+      mayLand: (x, z) => x < 38.6 || z > -4.9 || (S.heightAt(x + OX, z + OZ) ?? 0) > 1,
       start: [W[0] + 3.6, W[1] - 0.3],
       uni: [W[0] + 2.65, W[1] + 0.2],
       shadow: { follow: 20 },
@@ -2474,7 +2497,7 @@ export default {
           ['berg3', [55.0, -13.75, 60.2, -12.05], 58.0, 0.6, 1.9],
           ['berg2w', [53.4, -16.6, 60.75, -9.6], 57.4, 0.55, 1.7],
           ['berg2', [60.75, -16.6, 68.8, -9.6], 59.0, 0.5, 1.4],
-          ['berg1', [53.4, -9.6, 60.75, -4.9], 63.0, 0.55, 1.5],
+          ['berg1', [54.2, -9.6, 60.75, -4.9], 63.0, 0.55, 1.5],
           ['berg1oost', [60.75, -9.6, 68.8, -4.9], 63.8, 0.6, 1.6]
         ].map(([name, zone, ax, fx, ly]) => ({
           name,
@@ -2493,6 +2516,18 @@ export default {
           range: 2.5,
           pad: 0.3
         })),
+        // up on the gorge's rock, where she can only come flying: from the south and well above, over the lower rock before her
+        {
+          name: 'kam',
+          zone: [38.4, -15.6, 54.2, 7.4],
+          when: () => (girl.y || 0) > 3,
+          span: 13,
+          tall: 9,
+          rise: 0.42,
+          riseTall: 0.55,
+          ly: 0.4,
+          fy: 1
+        },
         // the gorge (Oscar, 2026-12-22: "the camera should really get sort of close and behind us"): low behind her, looking
         // east along the water between the rock walls
         KLOOF,

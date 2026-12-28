@@ -127,6 +127,7 @@ import { SAMPLE as PRINTS } from './paperworks.js';
 import { ORIGIN, CASTLE_SEA, WORLDS, SPREAD } from './lands.js';
 import { makeWatch } from './watch.js';
 import { makeFooting } from './footing.js';
+import { makePeaks, peakOf } from './peaks.js';
 const SETS = {
   eiland,
   dorp,
@@ -1745,6 +1746,14 @@ function buildSet(def) {
     coins,
     closet,
     looks,
+    /** rock that stands higher than she flies: its outline, or [x, z, radius], and its top. She flies over it (peaks.js) */
+    peak: (pts, h) => {
+      if (typeof pts[0] === 'number') {
+        const [x, z, r] = pts;
+        pts = Array.from({ length: 10 }, (_, i) => [x + Math.cos(i * 0.6283) * r, z + Math.sin(i * 0.6283) * r]);
+      }
+      (s.peaks ??= []).push(peakOf(pts.map(W), h));
+    },
     coinAt: (x, z, y) => {
       const [wx, wz] = W([x, z]);
       s.coinN = (s.coinN || 0) + 1;
@@ -4571,7 +4580,8 @@ function stepFallen(dt, tick) {
       if (!playing) girl.poseName = 'hold';
       f.g.visible = !playing;
     } else if (o.mode === 'lie' && o.kind === 'munt') {
-      if (!playing && Math.hypot(girl.x - o.x, girl.z - o.z) < 0.62) {
+      // (not from the air: she comes down for it)
+      if (!playing && flight.alt < 0.6 && Math.hypot(girl.x - o.x, girl.z - o.z) < 0.62) {
         takeCoin(o);
         continue;
       }
@@ -5628,7 +5638,22 @@ function giveWings() {
    camera wide and following, big paper wings beating. In the air a tap anywhere is only where to fly (no toys, no doors),
    over the water too, over the islands only. The same button lands: straight down where there is ground to stand on, or
    first to the nearest such ground. While flying it is the only button (Oscar, in the pixel game: one button to land) */
-const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 },
+// `h`: how high her feet are, `to`: how high they should be (null: on the ground, or a film flies her); `low`: the ground under
+// her without the rock, `rise`: how much higher than usual over that she flies, because of the rock (peaks.js); `go`: how
+// fast she may go beside a wall
+const flight = {
+    on: false,
+    alt: 0,
+    landing: false,
+    landAt: null,
+    flights: 0,
+    h: null,
+    to: 0,
+    low: 0,
+    rise: 0,
+    go: 1
+  },
+  peaks = makePeaks(() => sets),
   ALT = 3.6,
   OUTSIDE = new Set([
     'huis',
@@ -5890,13 +5915,35 @@ function land() {
 }
 function stepFlight(dt) {
   if (flight.intro) stepFirst(dt);
-  const want = flight.intro
-    ? flight.alt
-    : flight.on && !(flight.landing && Math.hypot(flight.landAt[0] - girl.x, flight.landAt[1] - girl.z) < 0.3)
-      ? ALT
-      : 0;
-  flight.alt += (want - flight.alt) * Math.min(1, dt * (want ? 1.6 : 2.4));
-  if (flight.on && flight.landing && want === 0) {
+  const g = girl.y || 0,
+    down =
+      !flight.on ||
+      (flight.landing && Math.hypot(flight.landAt[0] - girl.x, flight.landAt[1] - girl.z) < 0.3);
+  if (flight.intro) flight.h = null;
+  else if (!down) {
+    const top = peaks.over(girl.x, girl.z);
+    if (flight.h === null) flight.low = g;
+    // (over the rock itself it stays what it was: only she goes up, not the ground she counts from)
+    if (top === -Infinity) flight.low = g;
+    else if (peaks.roof(girl.x, girl.z) === -Infinity)
+      flight.low += ((heightAt(girl.x, girl.z, girl) ?? flight.low) - flight.low) * Math.min(1, dt * 1.7);
+    // as high as always, or as the rock asks, going over softly from the one to the other
+    const usual = flight.low + ALT,
+      q = Math.max(0, 1.2 - Math.abs(usual - top)),
+      to = Math.max(usual, top) + (q * q) / 4.8;
+    // (with it at once, never trailing behind; only what is still wrong after taking off is made good little by little)
+    let off = flight.h === null ? g + flight.alt - to : flight.h - flight.to;
+    off -= clamp(off * Math.min(1, dt * 1.6), -7 * dt, 7 * dt);
+    flight.to = to;
+    flight.h = to + off;
+    flight.alt = Math.max(0, flight.h - g);
+  } else {
+    flight.h = null;
+    flight.alt -= Math.min(flight.alt * Math.min(1, dt * 2.4), 8.7 * dt);
+    flight.low += (g - flight.low) * Math.min(1, dt * 2.4);
+  }
+  flight.rise = flight.on && !flight.intro ? Math.max(0, g + flight.alt - flight.low - ALT) : 0;
+  if (flight.on && flight.landing && down) {
     target = null;
     [girl.x, girl.z] = flight.landAt;
     if (flight.alt < 0.05) {
@@ -9592,8 +9639,12 @@ function frame(now) {
       mx = (ix / il) * st,
       mz = (iz / il) * st;
     if (flight.on) {
-      girl.x += mx;
-      girl.z += mz;
+      // (just off the ground beside a wall: up first, then on)
+      flight.go = flight.intro
+        ? 1
+        : Math.min(flight.go + dt * 3, peaks.room(girl.x, girl.z, ix / il, iz / il, (girl.y || 0) + flight.alt));
+      girl.x += mx * flight.go;
+      girl.z += mz * flight.go;
       {
         const l = Math.hypot(mx, mz) || 1;
         girl.dirX += (mx / l - girl.dirX) * 0.25;
@@ -9917,7 +9968,16 @@ function frame(now) {
         }
       }
     }
+    const wasY = f.y;
     f.y += (ground - f.y) * Math.min(1, dt * (airborne ? 1.7 : ground > f.y ? 40 : 14));
+    // (the ground comes up or sinks away under her: she stays as high as she flies, in this very frame)
+    if (airborne && f === girl && flight.h !== null) {
+      flight.alt -= f.y - wasY;
+      girl.lift -= f.y - wasY;
+      uni.lift -= f.y - wasY;
+    }
+    // (in the air the two of them count from the same ground, also over an edge)
+    if (airborne && f === uni && ride.on) f.y = girl.y;
     if (ground > f.y + 0.05 && !f.floatY && !airborne && !f.jump) f.y = ground - 0.05; // (up a step at once, or her feet are in it while she climbs; down softly)
     if (f.hopV || f.hop > 0) {
       f.hop += f.hopV * dt;
@@ -10278,7 +10338,7 @@ function frame(now) {
             tall: 14,
             rise: 0.42,
             riseTall: 0.58,
-            ly: flight.alt * 0.85,
+            ly: Math.min(flight.alt, ALT) * 0.85,
             dof: 0.3,
             range: 4,
             fx: 1,
@@ -10419,9 +10479,16 @@ function frame(now) {
       }
     }
     // (`highUp`: she hangs from her balloons, the picture goes up with her: cloudwood.js)
+    // (flying over high rock it goes up with her, not with the ground that comes up under her: `flight.low`, `flight.rise`)
+    const flies = flight.on && !flight.intro,
+      footing0 = flies ? flight.low : girl.y;
     camLook.lerp(
-      new THREE.Vector3(lookX, (girl.y + (playing ? 0 : girl.highUp || 0)) * cam.fy + 0.5 + cam.ly, lookZ),
-      camCut ? 1 : Math.min(1, dt * (want.glide ? 4 : 2))
+      new THREE.Vector3(
+        lookX,
+        (footing0 + (playing ? 0 : girl.highUp || 0)) * cam.fy + 0.5 + cam.ly + (flies ? flight.rise : 0),
+        lookZ
+      ),
+      camCut ? 1 : Math.min(1, dt * (flies && flight.rise > 0 ? 6 : want.glide ? 4 : 2))
     );
     if (camCut) allAwake = drawn + 3;
     camCut = false;
@@ -10430,6 +10497,8 @@ function frame(now) {
       camLook.y + camH,
       camLook.z + Math.cos(cam.yaw) * camDist
     );
+    // (and never into the rock itself)
+    if (flies) camPos.y = Math.max(camPos.y, peaks.over(camPos.x, camPos.z) - 0.8);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     // (`eye`: a toy that takes the camera along itself, the roller coaster; it says what is looked at: fair-ride.js)
