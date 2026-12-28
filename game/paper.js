@@ -10210,6 +10210,9 @@ function frame(now) {
     if (shadowFollow) {
       // the shadow sheet goes where the camera looks, in whole stitches of its own weave, so shadows never crawl
       // (`sun`: a toy whose camera goes everywhere brings its light along, or half its faces are dark)
+      // (a ride with a light of its own: the soft light comes along with it a little, or whoever goes straight up is dark from behind)
+      hemi.position.set(0, 1, 0);
+      if (playing?.sun) hemi.position.addScaledVector(playing.sun, 1.3 / playing.sun.length());
       const from = playing?.sun || sun3,
         d = sunDir.copy(from).normalize(),
         rt = sunRight.crossVectors(UP, d).normalize(),

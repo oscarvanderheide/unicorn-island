@@ -622,7 +622,10 @@ export function ride(S, fair) {
   };
 
   /* a hoop over the last straight with a sheet of paper in it, a star on it: they go right through */
-  const hoop = live(new THREE.Group()),
+  let HOOP_Y = 0,
+    sunk = 0; // (how far the rails are down in the sea: 0 they stand, 1 gone)
+  const sunkAt = [1e9, 0],
+    hoop = live(new THREE.Group()),
     HOOP = PART.launch + 13,
     bitsOfIt = [];
   {
@@ -656,6 +659,7 @@ export function ride(S, fair) {
     for (const s of [-1, 1]) beam(V(s * 1.2, -1.45, 0), V(s * 1.45, -hoop.position.y - 1, 0), 0.16, hoop);
     hoop.visible = false;
     root.add(hoop);
+    HOOP_Y = hoop.position.y;
   }
   let torn = -1;
   const stepHoop = dt => {
@@ -1226,7 +1230,7 @@ export function ride(S, fair) {
         { at: WET_IN - 1, cut: 'under water, their cheeks full of air', along: 4.3, h: 1, aside: 1.5, fov: 50, on: 0, ly: 0.95 },
         { at: WET_OUT - 4.8, cut: 'out of the sea and into the looping, from the side', loop: true, fov: 47 },
         { at: PART.round - 1, cut: 'out of the looping', az: 0, h: 1.9, d: 4.6, fov: 58, on: 0.8, ly: 0.85, roll: 0.85, r: 7 },
-        { at: PART.hills + 5, cut: 'their faces on the hills', along: 3.7, h: 1.6, aside: 2.4, fov: 48, on: 0, ly: 0.95, roll: 1 },
+        { at: PART.hills + 8.5, cut: 'their faces on the hills', along: 3.7, h: 1.6, aside: 2.4, fov: 48, on: 0, ly: 0.95, roll: 1 },
         { at: PART.zigzag - 1, cut: 'to and fro', az: 0, h: 1.9, d: 4.8, fov: 58, on: 0.5, ly: 0.85, roll: 0.9, r: 10 },
         { at: PART.launch, az: 0, h: 1.8, d: 4, fov: 68, on: 2.6, ly: 0.95, roll: 0.6, r: 10 }
       ],
@@ -1235,10 +1239,10 @@ export function ride(S, fair) {
         // (from above: they come up at us, and the whole island gets smaller and smaller)
         { at: 0.45, cut: 'the island far below', az: Math.PI - 0.6, h: 1, d: 4.5, fov: 58, on: 0, ly: 0.95, roll: 1, r: 9 },
         { at: T.TOP - 0.85, az: Math.PI / 2 + 0.1, h: 1.2, d: 6.8, fov: 42, on: 0, ly: 1.35, roll: 1, r: 9 },
-        { at: T.TOP + 0.98, cut: 'over the edge', az: 0, h: 2.5, d: 4.6, fov: 64, on: 3, ly: 0.6, roll: 1, r: 12 },
+        { at: T.TOP + 0.9, cut: 'over the edge', az: 0, h: 2.5, d: 4.6, fov: 64, on: 3, ly: 0.6, roll: 1, r: 12 },
         // (and round them as they fall, till we see their faces)
         { at: T.TOP + 1.45, az: Math.PI - 0.5, h: 0.9, d: 5.4, fov: 56, on: 0, ly: 0.95, roll: 1, r: 12 },
-        { at: T.DOWN - 0.5, cut: 'they fall into the sea', sea: true, fov: 46 }
+        { at: T.DOWN - 0.4, cut: 'they fall into the sea', sea: true, fov: 46 }
       ],
       // (the cart, later: slowly down under its parasol, the whole fair below it)
       drift: [
@@ -1306,7 +1310,7 @@ export function ride(S, fair) {
         above.copy(up(F, c.roll));
         Object.assign(lens, { on: c.on, ly: c.ly });
       } else {
-        const g = snap || other ? 1 : 1 - Math.exp(-dt * (ph === 'fly' && q > T.TOP ? 3.6 : 2.2));
+        const g = snap || other ? 1 : 1 - Math.exp(-dt * (ph === 'fly' && q > T.TOP ? 3 : 2.2));
         // (they come to the middle of the picture before it goes round them)
         for (const n in lens) lens[n] = mix(lens[n], tall ? (c[n + 'Tall'] ?? c[n]) : c[n], n === 'on' && !(snap || other) ? 1 - (1 - g) ** 2.5 : g);
         ahead.lerp(F.t, k).normalize();
@@ -1394,7 +1398,7 @@ export function ride(S, fair) {
     }
     camera.updateMatrixWorld();
     stepDeep(dt, camera);
-    if (ph === 'fly') partClouds(camera, p);
+    if (ph === 'fly' || ph === 'drift') partClouds(camera, p);
     if (ph && ph !== 'in' && ph !== 'out') cards(camera);
     return lookAtIt;
   };
@@ -1938,10 +1942,18 @@ export function ride(S, fair) {
       bulbMat.color.lerpColors(DAY, LIT, eve);
       haloMat.opacity = 0.75 * eve;
       lamps.visible = !fair.white();
-      // (rowing to the castle she comes along behind it, close under the cliff: there it would stand before the lens)
-      whole.visible = !!ph || S.flying() || girl.z - oz > -9 || Math.abs(girl.x - ox) > 75;
+      // (rowing to the castle she comes along behind it, close under the cliff: there it would stand before the lens. So as she rows
+      // round the corner it slides down into the sea, all of it, like the scenery of a toy theatre, and comes up again behind her)
+      const under0 = !ph && !S.flying() && girl.z - oz < -6 && Math.abs(girl.x - ox) < 75 ? 1 : 0,
+        far0 = Math.hypot(girl.x - sunkAt[0], girl.z - sunkAt[1]) > 4;
+      sunkAt[0] = girl.x;
+      sunkAt[1] = girl.z;
+      sunk = far0 || ph ? under0 : clamp(sunk + (under0 ? dt : -dt) / 3.4, 0, 1);
+      whole.position.y = -44 * sunk * sunk * (3 - 2 * sunk);
+      whole.visible = sunk < 1;
       if (!ph) deep.visible = false;
-      hoop.visible = !!ph || !fair.white();
+      hoop.position.y = HOOP_Y + whole.position.y;
+      hoop.visible = (!!ph || !fair.white()) && sunk < 1;
       heights.visible = !!ph || waits;
       for (const g of heights.children)
         if (g.userData.cloud !== undefined) g.quaternion.copy(S.camera.quaternion);
