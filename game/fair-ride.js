@@ -1332,14 +1332,15 @@ export function ride(S, fair) {
     return true;
   };
   /** the clouds give way, as mist does: never one before the lens, nor between the lens and them */
-  const partClouds = camera => {
+  const STAR = V(...HANG);
+  const partClouds = (camera, them) => {
     for (const g of heights.children) {
       const { home } = g.userData;
       if (!home) continue;
       X.copy(camera.position);
       X.x -= ox;
       X.z -= oz;
-      Y.copy(p).sub(X);
+      Y.copy(them).sub(X);
       const along = clamp(Z.copy(home).sub(X).dot(Y) / Math.max(0.01, Y.lengthSq()), 0, 1);
       Z.sub(Y.multiplyScalar(along));
       const off = Z.length(),
@@ -1392,7 +1393,7 @@ export function ride(S, fair) {
     }
     camera.updateMatrixWorld();
     stepDeep(dt, camera);
-    if (ph === 'fly') partClouds(camera);
+    if (ph === 'fly') partClouds(camera, p);
     if (ph && ph !== 'in' && ph !== 'out') cards(camera);
     return lookAtIt;
   };
@@ -1943,6 +1944,8 @@ export function ride(S, fair) {
       heights.visible = !!ph || waits;
       for (const g of heights.children)
         if (g.userData.cloud !== undefined) g.quaternion.copy(S.camera.quaternion);
+      // (and when a film looks up at the star)
+      if (!ph && waits) partClouds(S.camera, STAR);
       if (ph !== 'sea') showMama(dt, false, 0);
       if (!ph) {
         torn = -1;

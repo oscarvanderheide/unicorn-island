@@ -96,12 +96,16 @@ export default async function (t) {
     }
     console.log('     it went', [...seen].join(', '), '- up to', high, '- at most', fast, 'steps a second');
     ok(!o.ph && seen.has(only === 'cart' ? 'drift' : 'sea'), 'all the way');
-    // (then the picture looks along the sea, to the castle)
-    await until(async () => !(await js('__p.info()')).playing, 25);
+    // (the first time they stay in the boat, at the jetty: hers to step out of or to row away)
+    if (only === 'ends') await until(async () => (await js(`__p.toy('boot')`))?.mode, 25);
+    else await until(async () => !(await js('__p.info()')).playing, 25);
     const now = await js('__p.info()'),
       k = await js(`__p.toy('kermis')`);
     ok(k.step === 'done', 'the story: ' + k.step);
-    ok(!now.playing, 'she can walk again');
+    if (only === 'ends') {
+      const boat = await js(`__p.toy('boot')`);
+      ok(boat?.mode, 'they sit in the boat at the jetty: ' + JSON.stringify(boat).slice(0, 200));
+    } else ok(!now.playing, 'she can walk again');
     if (only === 'ends') console.log('     the star:', JSON.stringify(await js(`__p.gear?.star ?? __p.info().star ?? null`)));
     console.log('     girl at', now.girl.map((v, i) => +(v - (O[i] ?? 0)).toFixed(1)).join(', '));
     await t.shot(`tmp-shots/ride-${only}-1.png`);
@@ -112,7 +116,7 @@ export default async function (t) {
     // (what tells the story: the star seen from the garden, and the boat out of its paper. SPEED=1)
     await t.ev(`__p.placeAt(${O[0] - 15.2}, ${O[1] + 16.9})`);
     await t.sleep(3000);
-    const a = await js(`__p.screenOf(${O[0] - 17.6}, 0.1, ${O[1] + 16.8})`),
+    const a = await js(`__p.screenOf(${O[0] - 20.4}, 0.1, ${O[1] + 16.8})`),
       one = await strip(26, 0.5, 6);
     await t.click(a[0], a[1]);
     await one.save('tmp-shots/tell-star.jpg');

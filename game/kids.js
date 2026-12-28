@@ -1041,7 +1041,7 @@ function rig(o, view, pose, f) {
     if (wild) {
       r.hairUp = +wild[2] ? 0.85 : 0.6;
       r.yell = wild[1] !== 'duik';
-r.puff = !r.yell;
+      r.puff = !r.yell;
       if (wild[1] === 'gil') {
         const w = +wild[2] ? 3 : -3;
         r.handN = [cx + 13 + A * 1.28 + w, sh - A * 0.95];
@@ -1210,7 +1210,7 @@ r.puff = !r.yell;
   if (wild) {
     r.hairUp = +wild[2] ? 0.85 : 0.6;
     r.yell = wild[1] !== 'duik';
-r.puff = !r.yell;
+      r.puff = !r.yell;
     r.k = +wild[2] ? 7 : -7;
     if (wild[1] === 'gil') {
       const w = +wild[2] ? 4 : -4;
@@ -2373,7 +2373,7 @@ function falling(g, R, o, draw, at = [R.cx - o.head * 0.55, o.headY - o.head * 0
   g.translate(...at);
   g.rotate(R.hairUp * 1.5);
   // (long hair stays within her card)
-  if (R.yell && o.style === 'lang') g.scale(0.62, 0.62);
+  if ((R.yell || R.puff) && o.style === 'lang') g.scale(0.62, 0.62);
   g.translate(-at[0], -at[1]);
   draw();
   g.restore();
