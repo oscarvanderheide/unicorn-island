@@ -39,6 +39,29 @@ const NEAR = -0.5,
   SIDE = 1.8,
   // what the pictures of the garden have in common
   GARDEN = { lag: 0.7, tall: 9, riseTall: 0.45, fy: 1, near: NEAR, dof: 0.5, range: 4.5, pad: 0.2 };
+/** the street's own picture */
+const SQUARE = {
+  // low, and looking up a little: the roofs and the town hall's clock in the picture
+  name: 'plein',
+  zone: [-9.75, 3, 3.75, 27.5],
+  pad: 0.1,
+  ax: -3,
+  az: 16.5,
+  fx: 0.45,
+  fz: 0.55,
+  lag: 0.7,
+  span: 17,
+  // (upright wide enough for both gates to show at its sides)
+  tall: 11,
+  rise: 0.25,
+  riseTall: 0.32,
+  ly: 2.9,
+  fy: 1,
+  near: -1,
+  side: 2.5,
+  dof: 0.4,
+  range: 5
+};
 const rect = (x0, z0, x1, z1) => [
   [x0, z0],
   [x1, z0],
@@ -333,28 +356,9 @@ export default {
           dof: 0.4,
           range: 4.5
         })),
-        {
-          // low, and looking up a little: the roofs and the town hall's clock in the picture
-          name: 'plein',
-          zone: [-9.75, 3, 3.75, 27.5],
-          pad: 0.1,
-          ax: -3,
-          az: 16.5,
-          fx: 0.45,
-          fz: 0.55,
-          lag: 0.7,
-          span: 17,
-          // (upright wide enough for both gates to show at its sides)
-          tall: 11,
-          rise: 0.25,
-          riseTall: 0.32,
-          ly: 2.9,
-          fy: 1,
-          near: -1,
-          side: 2.5,
-          dof: 0.4,
-          range: 5
-        },
+        // (out of the workshop's alley the picture is back over the houses in no time)
+        { ...SQUARE, name: 'plein-poort', zone: [2.2, 15.5, 3.75, 19.2], pad: 0, glide: 4 },
+        SQUARE,
         // the boardwalk: its look-out, its length, and the jetty with the boat at its end
         {
           ...GARDEN,

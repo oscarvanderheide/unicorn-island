@@ -202,7 +202,7 @@ const reel = {
 
 export function barn(S, fair, choose) {
   const { sfx, root } = S,
-    { x0, x1, z: ZB, west, east, front } = LINES.barn,
+    { x0, x1, z: ZB, east, front } = LINES.barn,
     [X, Z] = SPOTS.bench,
     MID = SPOTS.sheet[0], // the giant roll, the sheet and the lamp over it
     [ox, oz] = S.at([0, 0]);
@@ -215,10 +215,8 @@ export function barn(S, fair, choose) {
 
   /* ---------------- the floor ---------------- */
   const floor = new THREE.Group();
-  floor.add(slab(box(x0 - 0.7, ZB - 0.15, x1 + 0.4, front + 0.1), 0.013, 0.012, paper('#5b3f38'), whiteEdge));
-  // (one board more on the left: the wall with the door stands on it)
-  floor.add(slab(box(x0 - 0.66, ZB - 0.1, x0 - 0.24, front), FLOOR, 0.01, paper(BOARDS[2]), paper('#5b3f38')));
-  for (let x = x0 - 0.2, i = 0; x < x1 + 0.3; x += 0.9, i++)
+  floor.add(slab(box(x0 - 0.12, ZB - 0.15, x1 + 0.4, front + 0.1), 0.013, 0.012, paper('#5b3f38'), whiteEdge));
+  for (let x = x0 - 0.1, i = 0; x < x1 + 0.3; x += 0.9, i++)
     floor.add(slab(box(x, ZB - 0.1, Math.min(x + 0.86, x1 + 0.4), front), FLOOR, 0.01, paper(BOARDS[(i * 2 + (i >> 2)) % 3]), paper('#5b3f38')));
   {
     // old paint, wherever it was dropped: beside the puddles and the sheet, none over another
@@ -263,37 +261,129 @@ export function barn(S, fair, choose) {
     for (let i = 0; i < n; i++) put(g, box(i * w, 0, (i + 1) * w - 0.03, HIGH), WALLS[i % 2], 0, 0, 0, 0.1);
     walls.add(g);
   };
-  wall(x0, ZB, 0, x1 - x0);
-  wall(x0 - 0.05, ZB, -Math.PI / 2, west - ZB + 0.2);
+  wall(9.4, ZB, 0, x1 - 9.4);
   wall(x1 + 0.05, ZB, -Math.PI / 2, east - ZB);
-  for (const x of [x0, 11.75, MID + 3.15, x1]) put(walls, box(-0.17, 0, 0.17, HIGH + 0.1), BEAM, x, 0, ZB + 0.2, 0.26);
-  for (const [x, z] of [[x0 - 0.05, west + 0.2], [x1 + 0.05, east]]) put(walls, box(-0.15, 0, 0.15, HIGH + 0.1), BEAM, x, 0, z, 0.3);
+  for (const x of [9.36, MID + 3.15, x1]) put(walls, box(-0.17, 0, 0.17, HIGH + 0.1), BEAM, x, 0, ZB + 0.2, 0.26);
+  put(walls, box(-0.15, 0, 0.15, HIGH + 0.1), BEAM, x1 + 0.05, 0, east, 0.3);
   put(walls, box(x0, 0, x1, 0.34), BEAM, 0, HIGH - 0.3, ZB + 0.3, 0.3);
 
   /* ---- left, before them: the same boards on, turned a little towards us, and in them the one door. The same two leaves as in the street, a footprint on each;
      they slide apart as she comes near, on whichever side ---- */
   const D = BARNDOOR,
     HALF = D.wide / 2,
-    LOWER = 3.7,
+    LOWER = 4.6,
     doorway = new THREE.Group();
+  /** the thin alley (LANE in fair.js): the workshop's long side on the right, the backs of the houses on the left, low where the picture looks in from, and at the far end a little
+   *  porch with the same two leaves as in the street. In it she turns the corner, and comes out of the workshop's own door */
+  function alley(along, e, f) {
+    const g = new THREE.Group(),
+      W = 4.95,
+      R = 6.5,
+      Z = 7.1;
+    along(f[0], f[1], R, f[1] + 0.25);
+    along(R, f[1] + 0.25, R, front);
+    along(e[0], e[1], 9.5, ZB);
+    const plain = (xa, za, xb, zb, h, col, y = 0) => {
+      const q = new THREE.Group(),
+        long = Math.hypot(xb - xa, zb - za);
+      q.position.set(xa, 0, za);
+      q.rotation.y = -Math.atan2(zb - za, xb - xa);
+      put(q, box(0, y, long, h), col, 0, 0, 0, 0.12);
+      put(q, box(-0.05, h - 0.02, long + 0.05, h + 0.1), CREAM, 0, 0, -0.04, 0.2);
+      walls.add(q);
+      return q;
+    };
+    // between the houses: walls of their own colours, from the gate to the porch, each with a lit window or two on the alley
+    for (const [xa, za, xb, zb, h, col, ...ws] of [
+      [4.0, 15.9, 4.75, 14.1, 4.4, '#e6b978', [1.0, 2.5]],
+      [4.95, 13.9, 4.75, 11.0, 5.0, '#d99a86', [0.8, 1.7], [2.1, 3.1]],
+      [4.7, 10.9, W, Z, 4.0, '#8fb3cf', [1.0, 2.6], [2.7, 1.5]]
+    ]) {
+      const q = plain(xa, za, xb, zb, h, col);
+      for (const [x, y] of ws)
+        for (const [a, b, c, z] of [
+          [0.32, 0.43, CREAM, 0.04],
+          [0.25, 0.36, '#fbe27a', 0.07],
+          [0.025, 0.36, CREAM, 0.1]
+        ])
+          put(q, box(x - a, y + 0.36 - b, x + a, y + 0.36 + b), c, 0, 0, z, 0.03);
+    }
+    // no gap beside the porch
+    plain(R, 9.75, R, Z, 4.0, '#3f6f74');
+    // (low: over it the picture looks in)
+    plain(4.75, 18.15, R, 18.5, 0.5, '#d99a86');
+    // the porch: its front with the hole, a gable, a lamp
+    g.position.set((W + R) / 2, 0, Z);
+    const h = (R - W) / 2,
+      p = 0.5,
+      top = 2.75;
+    for (const s of [-1, 1]) put(g, box(Math.min(s * p, s * h), 0, Math.max(s * p, s * h), top), '#4a8f84', 0, 0, 0, 0.12);
+    put(g, box(-p, 1.85, p, top), '#4a8f84', 0, 0, 0, 0.12);
+    put(g, [[-h - 0.16, 0], [h + 0.16, 0], [0, 1.0]], '#dd7d3e', 0, top, 0.02, 0.2);
+    for (const s of [-1, 1]) put(g, box(-0.06, 0, 0.06, 1.9), CREAM, s * (p + 0.03), 0, 0.1, 0.05);
+    put(g, box(-p - 0.09, 1.85, p + 0.09, 1.97), CREAM, 0, 0, 0.1, 0.05);
+    // (its leaves stand open, folded back against the wall)
+    for (const s of [-1, 1]) {
+      const l = new THREE.Group();
+      l.position.set(s * 0.53, 0, 0.14);
+      l.rotation.y = s * 1.25;
+      put(l, box(s < 0 ? -0.5 : 0, 0.05, s < 0 ? 0 : 0.5, 1.85), '#6cc0b2', 0, 0, 0, 0.05);
+      l.userData.walkIn = true;
+      g.add(l);
+    }
+    // the print over the door says whose it is
+    put(g, circlePts(0.3, 13, 26), CREAM, 0, top + 0.36, 0.24, 0.03);
+    for (const s of [-1, 1]) {
+      put(g, circlePts(1, 7, 24).map(([a, b]) => [a * 0.07, b * 0.12]), s < 0 ? '#ef5f86' : '#5aa6d6', s * 0.11, top + 0.42, 0.28, 0.02);
+      put(g, circlePts(1, 7, 24).map(([a, b]) => [a * 0.055, b * 0.055]), s < 0 ? '#ef5f86' : '#5aa6d6', s * 0.11, top + 0.22, 0.28, 0.02);
+    }
+    walls.add(g);
+    // the porch's other walls and its roof: dark in there
+    plain(W, 5.7, 9.65, 5.7, 2.75, '#3f6f74');
+    plain(W, 5.7, W, Z, 2.75, '#3f6f74');
+    plain(9.65, 5.7, 9.65, ZB, 2.75, '#3f6f74');
+    walls.add(slab([[W - 0.15, 5.5], [9.8, 5.5], [9.8, ZB - 0.1], [6.7, ZB + 0.3], [R, Z + 0.1], [W - 0.15, Z + 0.1]], 2.95, 0.12, paper('#c96f38'), whiteEdge));
+    walls.add(slab([[W, 5.7], [9.65, 5.7], [9.65, ZB], [6.6, 9.4], [6.6, Z], [W, Z]], 0.05, 0.03, paper('#a8663a'), paper('#5b3f38')));
+    // strings of lamps from the houses to the workshop, and coloured prints on the stones, from the door towards the gate
+    const l = new THREE.Group();
+    l.userData.walkIn = true;
+    for (const z of [14.2, 11.8, 9.4])
+      for (let i = 0; i <= 5; i++) {
+        const y = 3.0 - Math.sin((i / 5) * Math.PI) * 0.28,
+          x = 4.85 + i * 0.32;
+        put(l, circlePts(0.1, i, 14), ['#fbe27a', '#f6b9ce', '#aadfc9'][i % 3], x, y, z, 0.03);
+        if (i < 5) {
+          const y1 = 3.0 - Math.sin(((i + 1) / 5) * Math.PI) * 0.28;
+          put(l, [[0, 0], [0.32, y1 - y], [0.32, y1 - y + 0.03], [0, 0.03]], BEAM, x, y + 0.08, z - 0.03, 0.02);
+        }
+      }
+    for (let i = 0; i < 13; i++) {
+      const z = 7.7 + i * 0.6,
+        x = 5.72 + Math.sin(i * 0.6) * 0.14 + (i % 2 ? 0.15 : -0.15),
+        col = paper(['#ef5f86', '#5aa6d6', '#f2d050'][Math.floor(i / 2) % 3]);
+      l.add(slab(circlePts(1, i, 18).map(([a, b]) => [x + a * 0.085, z + b * 0.15]), 0.056, 0.006, col, col));
+      l.add(slab(circlePts(1, i, 14).map(([a, b]) => [x + a * 0.065, z - 0.24 + b * 0.065]), 0.056, 0.006, col, col));
+    }
+    walls.add(l);
+  }
   const frontWall = (g, a, b, y, h, i) => put(g, box(a, y, b - 0.03, h), WALLS[i % 2], 0, 0, 0, 0.1);
   {
     const g = new THREE.Group();
     g.position.set(D.x, 0, D.z);
     g.rotation.y = D.turn;
-    const E = [-1.45, -1.05, -HALF, 0, HALF, 1.25, 1.85];
+    const E = [-1.45, -1.05, -HALF, 0, HALF, 1.1, 1.5];
     E.slice(1).forEach((b, i) => frontWall(g, E[i], b, i === 2 || i === 3 ? D.high : 0, LOWER, i));
     // (the frame round the hole, and the rail)
     for (const s of [-1, 1]) put(g, box(-0.08, 0, 0.08, D.high + 0.08), CREAM, s * (HALF + 0.04), 0, 0.07, 0.08);
     put(g, box(-HALF - 0.12, 0, HALF + 0.12, 0.16), CREAM, 0, D.high, 0.07, 0.08);
     put(g, box(-1.42, 0, 1.5, 0.1), BEAM, 0, D.high + 0.32, 0.16, 0.07);
-    put(g, box(-1.5, 0, 1.9, 0.26), BEAM, 0, LOWER - 0.2, 0.08, 0.2);
-    for (const x of [-1.45, 1.87]) put(g, box(-0.13, 0, 0.13, LOWER + 0.1), BEAM, x, 0, 0, 0.26);
+    put(g, box(-1.5, 0, 1.55, 0.26), BEAM, 0, LOWER - 0.2, 0.08, 0.2);
+    for (const x of [-1.45, 1.5]) put(g, box(-0.13, 0, 0.13, LOWER + 0.1), BEAM, x, 0, 0, 0.26);
     walls.add(g);
     // the corner to the wall behind, and on to the front from its other end
     const c = Math.cos(D.turn),
       n = Math.sin(D.turn),
-      [ex, ez] = [D.x + 1.87 * c, D.z - 1.87 * n],
+      [ex, ez] = [D.x + 1.5 * c, D.z - 1.5 * n],
       [fx, fz] = [D.x - 1.45 * c, D.z + 1.45 * n];
     const along = (xa, za, xb, zb) => {
       const q = new THREE.Group(),
@@ -304,8 +394,7 @@ export function barn(S, fair, choose) {
       for (let i = 0; i < k; i++) frontWall(q, (i * long) / k, ((i + 1) * long) / k, 0, LOWER, i);
       walls.add(q);
     };
-    along(x0 - 0.05, west + 0.2, ex, ez);
-    along(fx, fz, fx - 0.05, front);
+    alley(along, [ex, ez], [fx, fz]);
   }
   const sole = (g, s, col) => {
     const oval = (a, b, u, v) => circlePts(1, 7, 24).map(([p, q]) => [0.5 * (u + a * p * (1 + 0.16 * q)), 0.5 * (v + b * q)]);
@@ -357,8 +446,8 @@ export function barn(S, fair, choose) {
   };
 
   /* ---- left: her paint shelves, and the bench under them ---- */
-  const L0 = x0 + 0.35,
-    L1 = 11.5,
+  const L0 = 9.54,
+    L1 = 12.55,
     SHELF = [1.78, 2.84, 3.9],
     STEP = (L1 - L0) / 7;
   for (const y of SHELF) walls.add(slab(box(L0, ZB + 0.08, L1, ZB + 0.66), y, 0.1, paper(BEAM), whiteEdge));
@@ -367,7 +456,7 @@ export function barn(S, fair, choose) {
   SHELF.forEach((y, k) =>
     RAINBOW.forEach((col, i) => {
       const g = new THREE.Group();
-      g.add(partCard(pot(col), 0.62, 2));
+      g.add(partCard(pot(col), 0.58, 2));
       g.position.set(L0 + STEP * (i + 0.5), y, ZB + 0.42);
       if (k) return walls.add(g);
       const q = { g, y, hop: 0 };
@@ -507,13 +596,11 @@ export function barn(S, fair, choose) {
   gay.push(doorway, lamp, ...pots.map(q => q.g), ...rolls.map(q => q.g));
 
   // nobody goes round behind the walls, or stands in them: she stops a good step inside, where all of her is seen
-  S.wall((x0 + 27) / 2, ZB - 3, (27 - x0) / 2 + 0.3, 3);
+  S.wall((9.6 + 27) / 2, ZB - 3, (27 - 9.6) / 2, 3);
   const E0 = x1 - 0.45,
     W1 = x0 + 0.45;
   S.wall((E0 + 27) / 2, (ZB + 26.5) / 2, (27 - E0) / 2, (26.5 - ZB) / 2);
-  S.wall((LINES.fronts.x + W1) / 2, (ZB + west) / 2, (W1 - LINES.fronts.x) / 2, (west - ZB) / 2 + 0.15);
-  // (nor in the wall, south of the door)
-  S.wall((LINES.fronts.x + W1) / 2, (18.4 + front) / 2, (W1 - LINES.fronts.x) / 2, (front - 18.4) / 2);
+  S.wall((LINES.fronts.x + W1) / 2, (10.6 + front) / 2, (W1 - LINES.fronts.x) / 2, (front - 10.6) / 2);
   S.wall((LINES.fronts.x + 27) / 2, (front - 0.4 + 26.5) / 2, (27 - LINES.fronts.x) / 2, (26.5 - front + 0.4) / 2);
 
   /* ---- the parcels ---- */
@@ -545,7 +632,8 @@ export function barn(S, fair, choose) {
     gay.push(g);
     return q;
   });
-  const blank = () => fair.white() && S.where() === 'regenboog' && S.girl.x - ox < ARCH.work[0] + 0.3;
+  // (it changes as the picture itself goes through the wall between alley and workshop: then nobody sees it happen)
+  const blank = () => fair.white() && S.where() === 'regenboog' && (S.camera.position.x - ox < x0 - 0.05 || S.girl.x - ox < ARCH.work[0] + 0.3);
   return {
     /** seen from the white street: blank */
     blank,

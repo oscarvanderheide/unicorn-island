@@ -73,25 +73,22 @@ export default async function (t) {
   const g = (await js('__p.info()')).girl;
   O = [g[0] - STAND[from][0], g[1] - STAND[from][1]];
   if (process.env.BENCH) {
-    const go = (x, z) => t.ev(`__p.walkTo(${O[0] + x}, ${O[1] + z})`);
-    await go(5.4, 17);
-    await until(async () => (await me())[0] > 5, 12);
-    await t.sleep(900);
-    await go(8.4, 17);
-    await until(async () => (await me())[0] > 8, 6);
+    // (one tap in the gate: up the alley and in by the door)
+    await touch(3.4, 0.9, 17.2);
+    ok(await until(async () => (await me())[0] > 7.9 && (await me())[1] > 10, 25), 'through the alley into the workshop');
     await t.sleep(2600);
     await shot('barn-west');
     await walk([[13, 18.4]]);
     await t.sleep(1500);
     await shot('barn');
-    for (const x of [8.5, 9.6, 10.7]) {
+    for (const x of [9.6, 10.7, 11.8]) {
       await touch(x, 1, 9.3);
       await t.sleep(250);
     }
     ok((await js(`__p.toy('prutspakjes')`)).open === 3, 'the three parcels pop open');
     // (the lowest row of pots, one by one)
     for (let i = 0; i < 7; i++) {
-      const q = await screen(7.95 + (3.55 / 7) * (i + 0.5), 2.05, 9.02);
+      const q = await screen(9.54 + (3.01 / 7) * (i + 0.5), 2.05, 9.02);
       await t.click(q[0], q[1]);
       ok((await js(`__p.toy('prutspakjes')`)).pot === i, 'pot ' + i + ' hops');
     }
@@ -254,10 +251,12 @@ export default async function (t) {
   await shot('13-small');
   await t.sleep(700);
   await shot('13-small-later');
-  // (the fairy waits just inside the stage door, and takes it by herself)
+  // (out by the door, down the alley, and to the fairy on the street)
   const fee = () => js(`__p.toy('fee')`);
   // (one tap: `walk` goes on tapping, right through her film)
-  if (!(await fee()).film) await touch(9.8, 0, 16.9);
+  await touch(8.05, 0.9, 8.95);
+  await until(async () => (await js('__p.info()')).girl[0] < O[0] + 3, 25);
+  if (!(await fee()).film) await touch(-1.9, 0.5, 18.4);
   ok(await until(async () => (await fee()).film === 'krijgt', 10), 'the fairy takes it');
   await shot('14-given');
   ok(await until(async () => (await step()) === 'party', 20), 'step party');

@@ -30,12 +30,13 @@ export const SPOTS = {
   hall: [-3, 6.6],
   bath: [-31.6, 23.0],
   parcels: [-3.1, 20.1],
-  stage: [7, 17],
+  // (halfway along the alley to the workshop)
+  stage: [5.7, 12],
   // (well clear of the paint on the left: the snapper's red cushion is at its near end)
   sheet: [16.3, 15],
   horse: [20, 18],
   // (the fairy's, under the paint shelves)
-  bench: [9.75, 9.2],
+  bench: [10.85, 9.2],
   bridge: [-13.5, 17],
   maypole: [-18.6, 24.6],
   wheel: [-19.4, 7.0],
@@ -56,16 +57,19 @@ export const LINES = {
   doors: { x: -3, wide: 7, high: 6.7 },
   canal: { x: -13.5, half: 0.8, z0: -1.6, z1: 26.4 },
   bridge: { z: 17, wide: 1.9 },
-  fronts: { x: 7, half: 0.3, z0: -1.4, z1: 26.4, north: 5.4, west: -12.7 },
-  stage: { z: 17, wide: 1.5 },
-  // the workshop's barn: its back wall (z), how far to us the two side walls come, and where its floor ends. The left one goes on to the front, with the door in it (BARNDOOR)
-  barn: { x0: 7.6, x1: 22.4, z: 8.6, west: 14.8, east: 17.6, front: 21.7 }
+  fronts: { x: 6.5, half: 0.12, z0: -1.4, z1: 26.4, north: 5.4, west: -12.7 },
+  stage: { z: 7.4, wide: 2.2 },
+  // the workshop's barn: its back wall (z), how far to us the right side wall comes, and where its floor ends (the left one goes on to there, along the alley).
+  // The door (BARNDOOR) is in the corner back left
+  barn: { x0: 6.6, x1: 22.4, z: 8.6, east: 17.6, front: 21.7 }
 };
 /** the two gates in the street, to the bridge and to the workshop: their middle, and their turn */
 export const ARCH = { garden: [-9.4, 17.2, 0.62], work: [3.4, 17.2, -0.62] };
-/** the workshop's one door, on the inside: in the barn's left wall, which stands a little aslant there, so that one looks at it. Its middle, its turn, and the
- *  hole in it. Far too small for the big roll. Behind it a short way to the gate in the street, which nobody ever gets to see */
-export const BARNDOOR = { x: 7.95, z: 16.9, turn: 1.18, wide: 1.3, high: 1.95 };
+/** the workshop's one door, on the inside: in its back left corner, a little aslant, so that one looks at it. Its middle, its turn, and the hole in it. Far
+ *  too small for the big roll. Behind it a porch, and that has the little door at the end of the alley */
+export const BARNDOOR = { x: 8.05, z: 8.95, turn: 0.35, wide: 1.3, high: 1.95 };
+/** the thin alley to the workshop: down its middle, from behind the gate in the street to the little door at its end, and through the porch to BARNDOOR */
+export const LANE = [[4.75, 15.5], [5.65, 14.2], [5.7, 10], [5.75, 6.9], [6.3, 6.35], [7.75, 7.5]];
 /** which step opens what for good. (The great doors open a little sooner, as she stands before them: fair.unlock) */
 export const GATES = { stage: 'asked', doors: 'square', bridge: 'ribbon' };
 /** where she is put when a save is opened whose own spot is shut (or has changed) */
@@ -313,14 +317,14 @@ export function theFair(S) {
       if (z > L.wall.z - 0.6) return z > L.wall.z + 0.6;
       // (once they are wrapped up beside the merry-go-round she is not left behind in the workshop: the game may have been closed
       //  in the middle of the surprise)
-      if (x > L.fronts.x - 0.4 && at() === 'party') return false;
+      if (x > ARCH.work[0] + 0.4 && at() === 'party') return false;
       // (not in or behind the barn's walls, nor before its floor)
       if (
         x > L.fronts.x &&
         (z < L.barn.z + 0.5 ||
           z > L.barn.front - 0.3 ||
           x > L.barn.x1 - 0.4 ||
-          (x < L.barn.x0 + 0.4 && (z < L.barn.west + 0.2 || z > 18.4)))
+          x < L.barn.x0 + 0.4)
       )
         return false;
       if (x > L.fronts.x - 0.4) return past('asked') && x > L.fronts.x + 0.4;

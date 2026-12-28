@@ -637,7 +637,7 @@ export function workshop(S, fair) {
       if (Math.abs(dx) > 0.15) pogo.face = dx < 0 ? -1 : 1;
       // (it keeps to the workshop: not out by the little door)
       girl.x = pogo.x;
-      if (girl.x - ox + dx * far > BARNDOOR.x + 1 || dx > 0) S.move(girl, dx * far, dz * far);
+      if (girl.z - oz + dz * far > BARNDOOR.z + 0.9 || dz > 0) S.move(girl, dx * far, dz * far);
       pogo.x = girl.x;
       pogo.z = girl.z - 0.05;
       const up = Math.max(0, 4 * HIGH * ride.air * (1 - ride.air));
@@ -874,7 +874,8 @@ export function workshop(S, fair) {
     girl.view = 'side';
   };
   // the picture turns to the door: the roll before it, and she behind the roll
-  const TO_DOOR = { fx: 1, fz: 1, lag: 1, side: 99, near: 99, span: 11, tall: 9, rise: 0.46, riseTall: 0.55, yaw: 0.4, ly: 0.9, dof: 0.25, range: 4 };
+  const ALLEY = { pad: 0, fov: 40, span: 6, tall: 4.4, min: 3, fy: 1, dof: 0.35, range: 5, glide: 4 };
+  const TO_DOOR = { fx: 1, fz: 1, lag: 1, side: 99, near: 99, span: 11, tall: 9, rise: 0.46, riseTall: 0.55, yaw: 0.12, ly: 0.9, dof: 0.25, range: 4 };
   const turnBy = (dx, r) => (spin.rotation.z += dx / r);
   const rollUp = () => {
     if (!ready()) return;
@@ -989,7 +990,7 @@ export function workshop(S, fair) {
       // (the picture glides from her to the door)
       if (pushing.look) {
         const k = 1 - Math.exp(-dt * 2.2);
-        pushing.look = [lerp(pushing.look[0], ox + 9.8, k), lerp(pushing.look[1], oz + 17.2, k)];
+        pushing.look = [lerp(pushing.look[0], ox + 9.2, k), lerp(pushing.look[1], oz + 10.6, k)];
       }
       const back = [JAM[0] + OUT[0] * RUNUP, JAM[1] + OUT[1] * RUNUP];
       if (f.ph === 'roll') {
@@ -1147,11 +1148,10 @@ export function workshop(S, fair) {
   const tapRoll = () => (stage() === 'asked' ? rollUp() : stage() === 'paper' ? toDoor() : 'on');
   S.tap(roll, tapRoll, 'rol');
 
-  // the wall round the door, down to the front: a tap on it, or behind it, is for the door too
+  // the wall round the door, and the one along the alley: a tap on it, or behind it, is for the door too
   S.groundTap((x, z) => {
-    const F = LINES.fronts.x;
-    if (S.where() !== 'regenboog' || !fair.gate('stage') || girl.x - ox < F || girl.z - oz > LINES.wall.z - 1) return false;
-    if (x - ox < F - 3 || x - ox > F + 0.9 || z - oz < LINES.barn.west || z - oz > LINES.wall.z - 1) return false;
+    if (S.where() !== 'regenboog' || !fair.gate('stage') || girl.x - ox < LINES.fronts.x || girl.z - oz < BARNDOOR.z || girl.z - oz > LINES.wall.z - 1) return false;
+    if (z - oz < 4 || z - oz > LINES.wall.z - 1 || (x - ox > LINES.fronts.x + 0.3 && (x - ox > BARNDOOR.x + 1.6 || z - oz > BARNDOOR.z + 0.35))) return false;
     fair.parts.gateway?.();
     return true;
   });
@@ -1288,8 +1288,6 @@ export function workshop(S, fair) {
       const x = girl.x - ox,
         z = girl.z - oz,
         inShop = here && x > LINES.fronts.x && z < LINES.wall.z;
-      // (nobody sees her between the gate and the door: she is through in no time)
-      if (here && !S.playing() && x > ARCH.work[0] + 0.6 && x < BARNDOOR.x - 0.4 && z > 15 && z < 18.4) S.slow(1.7);
       if (then && !S.playing()) {
         const f = then;
         then = null;
@@ -1457,7 +1455,7 @@ export function workshop(S, fair) {
       {
         name: 'werkplaats-kiezen',
         when: () => stage() === 'asked' && fresh === 0,
-        zone: [ARCH.work[0] + 0.4, 4, 26, 27.5],
+        zone: [6.7, 4, 26, 27.5],
         pad: 0,
         ax: SX - 1.1,
         az: SZ - 0.5,
@@ -1475,19 +1473,23 @@ export function workshop(S, fair) {
         dof: 0.3,
         range: 5
       },
+      // the thin alley, from close behind her: wide and low, so that the houses stand tall on either side. As she comes through the gate the picture stands in it
+      // already; then it goes along with her
+      { name: 'steeg-poort', zone: [ARCH.work[0] + 0.4, 14.7, 6.7, 18.6], ...ALLEY, ax: 5.75, az: 14.6, fx: 0.4, fz: 0.8, lag: 0, dist: 4.6, rise: 0.4, riseTall: 0.45, ly: 1.2 },
+      { name: 'steeg-werk', zone: [ARCH.work[0] + 0.4, 4, 6.7, 14.7], ...ALLEY, ax: 5.35, az: 12, fx: 0.45, fz: 1, lag: 1, dist: 5.4, rise: 0.36, riseTall: 0.42, ly: 1.25 },
       // the whole workshop in one calm picture, from the door to the rack
       {
         name: 'werkplaats',
-        zone: [ARCH.work[0] + 0.4, 4, 26, 27.5],
+        zone: [6.7, 4, 26, 27.5],
         pad: 0,
         ax: SX - 1.2,
         az: SZ - 0.5,
-        fx: 0.35,
+        fx: 0.62,
         fz: 0.3,
         lag: 0.8,
         // (at the front and at the sides it goes along with her: she never leaves the picture)
         near: 3,
-        side: 4.6,
+        side: 6.8,
         span: 14,
         tall: 9.5,
         rise: 0.42,
