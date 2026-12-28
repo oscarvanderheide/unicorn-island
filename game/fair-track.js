@@ -124,7 +124,7 @@ export function track(THREE, moor = [-56.54, 20]) {
       // (over the top it nearly stands still)
       if (s < PART.drop + 1) return v + (CREST - v) * Math.min(1, dt * 2.6);
       // (the water holds it, and then throws it out)
-      if (s > PART.dive + 7 && s < PART.burst) return v + (11 - v) * Math.min(1, dt * 5);
+      if (s > PART.dive + 7 && s < PART.burst) return v + (9.5 - v) * Math.min(1, dt * 4);
       if (s >= PART.burst && s < PART.loop - 2) return Math.min(29.5, v + 42 * dt);
       if (s > PART.launch && s < PART.ramp) return Math.min(35, v + 17 * dt);
       // (the air holds it back a little; so that it never crawls either)
@@ -192,8 +192,8 @@ export function track(THREE, moor = [-56.54, 20]) {
     out.up0.copy(out.up);
     return out;
   };
-  /** how fast time goes at `q` of the flight: nearly standing still round the top */
-  const pace = q => 1 - 0.74 * ease(1 - Math.abs(q - TOP - 0.3) / 1.15);
+  /** how fast time goes at `q` of the flight: nearly standing still round the top, and slower again just before the water */
+  const pace = q => 1 - 0.74 * ease(1 - Math.abs(q - TOP - 0.3) / 1.15) - 0.45 * ease((q - DOWN + 1.5) / 0.9);
   /** in the ordinary cart, later: from the top of the flight slowly down under a parasol, home to the station. k: 0 to 1 */
   const top = V(),
     drift = (k, out) => {
