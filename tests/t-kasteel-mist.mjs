@@ -51,6 +51,7 @@ export default async function (t) {
     await over('meer', 6, 9, 7000);
     await over('hof', 2, -14, 7000);
     await over('burcht', 2, -21, 5000);
+    await over('west', -40, -4, 14000);
   } else if (part === 'tuin') {
     await at('boog', -9.9, 7.8);
     await at('meer', 0, 3);

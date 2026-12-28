@@ -420,7 +420,7 @@ const mistTop = (rim, ashore) => {
       // (`ashore`: it keeps to its own side where the cliff stands before the island, fair-cliff.js)
       behind = ashore ? soft(-7, -3, z) : 0,
       over =
-        (soft(-6.2, -2.4, edge) * (1 - behind) + soft(-0.6, 3.4, edge) * behind) *
+        ((0.55 * soft(-8, -2, edge) + 0.45 * soft(-4, 0.5, edge)) * (1 - behind) + soft(-0.6, 3.4, edge) * behind) *
         soft(0.6, 6, Math.min(...VALLEY.map(r => out(r, x, z)))),
       // (as high as what stands there: over the trees, up to the snow of the mountains, low round the towers)
       high = soft(1.6, -6, z),

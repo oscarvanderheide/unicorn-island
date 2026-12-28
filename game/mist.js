@@ -95,14 +95,14 @@ export const MIST_GLSL = `
       return ${FOOT}.+h+(e*.72+.28*sqrt(e*e+.01))*min(h,5.)*1.05;
     }
     vec4 mistOver(vec2 uv, float z, float j){
-      vec3 rd=mF+mR*(uv.x*2.-1.)+mU*(uv.y*2.-1.);
+      vec3 rd=mF+mR*(uv.x*2.-1.)+mU*(uv.y*2.-1.)+vec3(1e-5);
       vec3 a=(vec3(${X0}.,-1.,${Z0}.)-mCam)/rd, b=(vec3(${X0 + WIDE}.,${HIGH - 5}.,${Z0 + WIDE}.)-mCam)/rd, lo=min(a,b), hi=max(a,b);
       float t=max(max(lo.x,lo.y),max(lo.z,.3)), end=min(min(hi.x,hi.y),min(hi.z,z));
       if(t>=end) return vec4(0.);
       float len=length(rd), T=1., at=0., all=0.;
       // (far off it takes longer steps: along its top a line of sight goes a long way)
       float skin=.65+t*.016; mSkin=log2(skin);
-      vec3 her=mHer-mCam; float herD=dot(her,her);
+      vec3 her=mHer-mCam; float herD=max(dot(her,her),.01);
       for(int i=0;i<26;i++){
         if(t>=end||T<.02) break;
         vec3 p=mCam+rd*t; float g=p.y-mTop(p);
@@ -112,7 +112,7 @@ export const MIST_GLSL = `
         if(g<1.7){
           // (thin and frayed at its skin, thick inside)
           float w=textureLod(mNoise,p.xz*.12+vec2(p.y*.13-mTime*.009,p.y*.09),mSkin+3.).r;
-          float d=smoothstep(1.7,-1.9,g+(w-.5)*2.4)*1.1;
+          float d=smoothstep(1.7,-1.9*max(1.,skin),g+(w-.5)*2.4)*1.1;
           // (never between her and the eye: it parts before her, and closes again behind her)
           float s=dot(p-mCam,her)/herD, r=length(p-mCam-her*s)/max(s,.05);
           d*=max(smoothstep(1.3,3.,r),smoothstep(1.02,1.12,s));
@@ -181,7 +181,7 @@ export function makeMist() {
       u.mLow.value
         .copy(lilac)
         .lerp(hemi.color, 0.35)
-        .multiplyScalar(hemi.intensity * 0.42 + key.intensity * 0.07);
+        .multiplyScalar(hemi.intensity * 0.34 + key.intensity * 0.06);
       // (in the evening a dim, bluish bank, never a white wall behind the lights of the fair)
       u.mLit.value.lerp(night, eve * 0.86);
       u.mLow.value.lerp(night, eve * 0.8).multiplyScalar(1 - eve * 0.35);
