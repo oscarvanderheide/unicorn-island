@@ -15,7 +15,7 @@ import { castle } from './castle.js';
 import { draaimolen } from './draaimolen.js';
 import { rozendoolhof, mazePlants, WITROOS } from './rozendoolhof.js';
 import { zwanenmeer, lakePlants, RIET, WILG } from './zwanenmeer.js';
-import { drakenmolen } from './drakenmolen.js';
+import { drakenmolen, MILL_STAGE } from './drakenmolen.js';
 import { stallen } from './stallen.js';
 import { waterval } from './waterval.js';
 import { warmebron, bronPlants, BLAD } from './warmebron.js';
@@ -78,7 +78,8 @@ export default {
         { h: L, pts: rect(6.2, 4, 7.6, 8.4), fn: moon },
         { h: L, pts: blob(6.9, 9.4, 2.2, 1.25, 811, 30, 0.04) },
         { h: L, pts: rect(10.3, 1.5, 14.9, 4), fn: hump },
-        { h: C, pts: rect(0.95, -22.4, 3.05, -19.1), off: true }
+        { h: C, pts: rect(0.95, -22.4, 3.05, -19.1), off: true },
+        { h: 0.1, pts: rect(...MILL_STAGE) }
       ]
     });
     const { box, P } = land,
@@ -709,10 +710,29 @@ export default {
         bloemen: flora
       },
       shots: [
-        // the valley: low behind the landing's roses, the stream in front, the arch to one side
+        // the mill: the dragon, his ball in the tub, the wheel and she herself in one picture, on both sides of the stream
+        ...[
+          [-19.5, 5, -17.6, 9.1],
+          [-17.2, 6.9, -11.3, 11.4]
+        ].map(zone =>
+          V('molen', zone, {
+            ax: -15.2,
+            fx: 0.1,
+            az: 7.4,
+            fz: 0.12,
+            span: 11.4,
+            tall: 7.2,
+            rise: 0.2,
+            riseTall: 0.32,
+            ly: 0.95,
+            dof: 0.5,
+            range: 3,
+            pad: 0.4
+          })
+        ),
+        // the valley: low behind the landing's roses, the stream in front, the dragon by the tub to the right
         V('landing', [-26, 3, -17.2, 15], {
-          // (the mill is round the bend: only its gutter shows, coming down out of the rocks to the right)
-          ax: -20.4,
+          ax: -19.9,
           fx: 0.12,
           az: 7.9,
           fz: 0.2,
@@ -721,20 +741,6 @@ export default {
           rise: 0.2,
           ly: 0.3,
           pad: 0.3
-        }),
-        V('molen', [-17.2, 7.6, -11.3, 11.4], {
-          ax: -14.5,
-          fx: 0.12,
-          az: 7.4,
-          fz: 0.15,
-          span: 11.8,
-          tall: 8,
-          rise: 0.2,
-          riseTall: 0.32,
-          ly: 1.05,
-          dof: 0.5,
-          range: 3,
-          pad: 0.5
         }),
         // (seen through the arch, also from the first steps behind it: from over the wall it was mostly the arch's own top)
         V('boog', [-11.3, 6.3, -6.6, 11], BOOG),

@@ -21,13 +21,13 @@ Built in the night of 2026-12-21 to 22 from [kasteel-plan.md](kasteel-plan.md). 
 
 ## Choices
 
-- The mill lies upstream of the landing, past the plank bridge; the landing's picture stops at the wheel's wooden guard, so the ball only shows now and then.
+- The mill lies upstream of the landing, past the plank bridge; the landing's picture already shows the dragon and the tub with his ball.
 - The lake lies half a step above the valley, so its outflow can fall to the mill's stream.
 - The castle is 1.45 times as big as it was.
 
 ## Real
 
-- 1 · The dragon and the mill (game/drakenmolen.js): brake, gate in the gutter, wheel by hand, the ball that only comes from a wheel that is held and dry; the paper boat, leaves, smoke rings, the mouse behind the falls. Hints: after 55 s the ball glints, after 110 s the two handles creak. Nothing more.
+- 1 · The dragon and the mill (game/drakenmolen.js, its water game/paperwater.js): the bucket wheel, the trough, the glass tub with its hole and cork, the ball that floats up; the paper boat, leaves, smoke rings, the mouse behind the falls. Hints: after 40 s the ball glints, after 80 s the wheel rocks and the cork swings. Nothing more.
 
 ## The swan gardens (beat 2): built
 

@@ -666,9 +666,8 @@ export function windowJokes(S, { g, K, wins, card }) {
 /** The mouse behind the mill's little falls. Tapped, it comes out for a walk: up onto the flour sack beside the mill, it wobbles on
  *  the rim and goes in, head over heels. Out it comes all white, only two eyes to be seen; up to the mill's window, where a white
  *  ghost looks back at it. It jumps out of its skin and dives home, through the falling water: clean again.
- *  f: the mouse; P(x, z) a spot of the island in the world; cave, sack, sill: [x, y, z] in the island's own measure;
- *  braked: the brake leans on the wheel (its post then stands before the sack: the picture goes round it) */
-export function millMouse(S, { f, ox, oz, cave, sack, sill, pane, splash, braked }) {
+ *  f: the mouse; cave, sack, sill: [x, y, z] in the island's own measure */
+export function millMouse(S, { f, ox, oz, cave, sack, sill, pane, splash }) {
   const { sfx } = S,
     WHITE = ['#fffaf0', '#f3ead9', '#fcf5e6'],
     put = (name, spec, y, z) => {
