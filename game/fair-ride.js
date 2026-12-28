@@ -1682,7 +1682,9 @@ export function ride(S, fair) {
       if (stage === 'foot') {
         const there = every(r => {
           // (who is up already waits there)
-          const is = r.high || run(r.f, ...S.at(lane(r.who, FOOT)), dt, 3.6);
+          // (the unicorn's place is the far one: she goes round in front of the girls, not through them)
+          if (r.who === 'uni' && !r.high && !r.round) r.round = run(r.f, ...S.at(lane('uni', FOOT + 0.9)), dt, 4.4);
+          const is = r.high || ((r.who !== 'uni' || r.round) && run(r.f, ...S.at(lane(r.who, FOOT)), dt, 3.6));
           if (is) ((r.f.walking = false), (r.f.view = 'back'));
           steady(r.f);
           return is;
@@ -2042,7 +2044,7 @@ export function ride(S, fair) {
         ...(z ? [{ who: 'zus', f: z }] : [])
       ];
       for (const r of riders) {
-        Object.assign(r, { at: V(), X: V(1), Y: V(0, 1), Z: V(0, 0, 1), air: 0, pose: null });
+        Object.assign(r, { at: V(), X: V(1), Y: V(0, 1), Z: V(0, 0, 1), air: 0, pose: null, round: false, from: null });
         // (carried, so faster than she walks: watch.js)
         r.was = r.f.finger;
         r.f.finger = true;
