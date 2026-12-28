@@ -166,8 +166,10 @@ weather.js: when she comes onto an island that has puddles, by day, about one vi
 15 to 45 seconds (never two visits in a row, never in the evening, a film or the air); it lasts two minutes, then the
 rainbow. About one visit in five instead, a little grey paper cloud is let down on its thread and drifts after her, over
 her head and to her left (as low as it must be to stay in the picture). A tap on it and it shivers and lets the rain go:
-the girls' own way to puddles when they want them. It goes up again after the shower, in the evening, or when she leaves
-the island. The grey clouds and the rainbow now hang in front of the camera wherever she is (the theatre stands behind the
+the girls' own way to puddles when they want them. It goes up again after the shower or in the evening. Left alone it
+stays 15 to 20 seconds, then drifts off to the left in six, smaller and up out of the picture (a tap on the way brings it
+back); indoors or on another island it is simply not there; after one has gone, none comes for three minutes, so there is
+not always a cloud overhead. The grey clouds and the rainbow now hang in front of the camera wherever she is (the theatre stands behind the
 village only, so on the other islands they were never seen), a few steps behind her, at the height where they are in the
 picture: the rainbow arches across its top, behind the things round her. `__p.weather(what)`: `rain` (seconds), `cloud`,
 `tap`, `clear`, `auto` (off in a ?test page).
