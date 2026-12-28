@@ -4,10 +4,10 @@
 //   she           rings too: the eyes get a fright, shake no, and the hatch slams. The parrot puts up a mane and roars: aha
 //   the outfit    three things, in any order, each on her at once (lion-suit.js):
 //                   m   the mane, a big orange flower that hangs high up by the clearing: bounce by bounce over three round leaves
-//                   s   the tail, the tassel under the swing on the path: a few good swings, and it comes off
-//                   n   the nose, a berry by the doors: a shy chameleon shoots at it with his tongue, and it lands on her
+//                   s   the tail, a tassel high up beside the liana on the path: she holds on, swings higher with every tap, and grabs it up there
+//                   n   the nose, a berry by the doors: a shy chameleon picks it with his tongue, and puts it on her
 //                 with half of it on she may ring as well: the eyes look at each thing, and doubt, and no
-//   the doors     (fair-doors.js) with all of it on they fall for it. Inside she shakes it off, and the wind takes it
+//   the doors     (fair-doors.js) with all of it on they fall for it. Inside she shakes it off, and it goes up in sparkles
 // Leaves and swing stay, to play with; the chameleon puts on another coat at every tap.
 // It is a piece by itself. Taken out of set-regenboog.js, the doors open at the first ring.
 import { THREE } from './kit.js';
@@ -15,7 +15,7 @@ import { piece, ink, line, rng, E, S as SM, C, P } from './cut.js';
 import { LINES } from './fair.js';
 import { picture } from './fair-jungle.js';
 import { bubbleOver } from './bubble.js';
-import { drawKid } from './kids.js';
+import { drawKid, LIAAN, liaanPoints } from './kids.js';
 import { maneBehind, maneFront, tuft } from './lion-suit.js';
 
 const ALL = ['m', 's', 'n'],
@@ -49,7 +49,7 @@ const LEAFLET = (x, y, a, k) => {
   return SM([f(0, 0), f(12, -9), f(30, -8), f(44, 0), f(30, 8), f(12, 9)]);
 };
 /** a liana through `pts`, `r` thick, a leaf every `every` */
-const vine = (g, pts, r = 8, every = 62) => {
+const vine = (g, pts, r = 8, every = 62, bare = 1e6) => {
   const q = through(pts);
   for (let i = 1; i < q.length; i++) piece(g, '#5f8a55', C(...q[i - 1], ...q[i], r), 0.7);
   for (let i = 1; i < q.length; i++)
@@ -59,22 +59,25 @@ const vine = (g, pts, r = 8, every = 62) => {
   for (let i = 1; i < q.length; i++) {
     const [dx, dy] = [q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]];
     far += Math.hypot(dx, dy);
-    if (far < every) continue;
+    if (far < every || q[i][1] > bare) continue;
     far -= every;
     const s = n % 2 ? 1 : -1;
     piece(g, n++ % 2 ? '#6fa76b' : '#5f9c68', LEAFLET(...q[i], Math.atan2(dx, -dy) + s * 1.1, r / 9), 0.6);
   }
 };
-// the one she swings on: straight down, with a knot at the end to stand on; and under the knot its tassel, a card by itself
+// the one she swings on: straight down, with a knot at the end to stand on
 const dangling = {
   w: 110,
   h: 520,
   draw(g) {
-    vine(g, [[55, 6], [58, 120], [52, 250], [57, 380], [55, 486]], 6, 74); // prettier-ignore
+    // (no leaves where her hands and her face are)
+    vine(g, [[55, 6], [57, 120], [54, 250], [55, 360], [55, 486]], 5, 92, 330); // prettier-ignore
     piece(g, '#5f8a55', E(55, 492, 25, 15));
     ink(g, '#7fae6e', E(52, 488, 15, 6));
   }
 };
+// and beside it, high up, a thin one with the tassel at its end
+const tasselVine = { w: 90, h: 300, draw: g => vine(g, [[45, 6], [50, 90], [40, 190], [45, 292]], 5, 84) }; // prettier-ignore
 const tasselPic = {
   w: 90,
   h: 90,
@@ -194,65 +197,105 @@ const PAD = 260,
     }
   });
 
-/* the chameleon. His coats: [body, darker, stripe, what is on it]; and how he is: [coat, eye, tail curled up, a bow] */
+/* the chameleon. His coats: [body, darker, stripe, what is on it] */
 const COATS = [
   ['#5f9c68', '#417350', '#2f5a3c', 'leaves'],
   ['#ee9dbb', '#cf6f92', '#9c4a68', 'plain'],
   ['#e98fae', '#c96a8c', '#9c4a68', 'flowers'],
-  ['#e8a04e', '#c8743a', '#8f4a3c', 'sun'],
+  ['#8d6654', '#6b4a3f', '#40302e', 'door'],
   ['#d8543f', '#a93d3a', '#6d2a33', 'parrot'],
   ['#efe9dc', '#cfc8ba', '#9a9388', 'plain']
 ];
+/* how he is, one for every `mood`: [coat, eye, how far his tail is let go (0 rolled up .. 4), a bow] */
 const HOW = [
   // 0 as green as the leaves, his eye shut; 1 it opens; 2 he looks at her
-  [0, 'shut', 1, 0],
-  [0, 'away', 1, 0],
-  [0, 'open', 1, 0],
+  [0, 'shut', 0, 0],
+  [0, 'away', 0, 0],
+  [0, 'open', 0, 0],
   // 3 in her pink, with a bow as she has; 4 the same, pleased
-  [1, 'open', 1, 1],
-  [1, 'glad', 1, 1],
-  // 5 in flowers, his tail let go
-  [2, 'glad', 0, 0],
-  // after that a coat for every tap
-  [3, 'open', 0, 0],
-  [4, 'open', 0, 0],
-  [5, 'open', 0, 0],
+  [1, 'open', 0, 1],
   [1, 'glad', 0, 1],
-  [0, 'open', 0, 0]
+  // 5 in flowers, his tail let go
+  [2, 'glad', 4, 0],
+  // after that a coat for every tap
+  [3, 'open', 4, 0],
+  [4, 'open', 4, 0],
+  [5, 'open', 4, 0],
+  [1, 'glad', 4, 1],
+  [0, 'open', 4, 0]
 ];
-const CHAMELEON = {
+// his drawings, made when they are first needed: [coat, the coat it was, how far over him the new one has come (0..WASH), eye, tail, bow, step (0..3), mouth open]
+const WASH = 5,
+  drawn = new Map(),
+  drawings = [],
+  drawing = q => {
+    const k = q.join();
+    if (!drawn.has(k)) drawn.set(k, drawings.push(q) - 1);
+    return drawn.get(k);
+  };
+drawing([0, 0, WASH, 'shut', 0, 0, 0, 0]);
+export { drawing };
+/** the middle line of his tail, let go by `u`: 0 a big roll, 1 hanging down to the ground with only its tip still curled */
+const tailLine = u => {
+  const n = 40,
+    step = (410 - 60 * u) / n,
+    out = [[232, 176]];
+  let a = 3.15 - 0.5 * u;
+  for (let i = 1; i <= n; i++) {
+    const v = i / n,
+      roll = v < 0.27 ? 0 : -step / (60 - 49 * Math.pow((v - 0.27) / 0.73, 0.8)),
+      hang = v < 0.55 ? 0.012 : -step / (34 - (20 * (v - 0.55)) / 0.45),
+      l = out[i - 1];
+    a += roll * (1 - u) + hang * u;
+    out.push([l[0] + Math.cos(a) * step, l[1] + Math.sin(a) * step]);
+  }
+  return out;
+};
+const MOUTH = [608, 156],
+  // (how high on a sister's drawing her nose is)
+  NOSE = { anna: 107, fenna: 105 };
+export const CHAMELEON = {
   w: 660,
   h: 335,
-  frames: HOW.length,
-  still: true,
+  frames: 1,
   size: 1.5,
   draw(g, f = 0) {
-    const [coat, eye, curled, bow] = HOW[f],
-      [body, dark, stripe, on] = COATS[coat];
-    const leg = (x, y, dx, c) => {
-      piece(g, c, C(x, y, x + dx, 268, 20, 15));
-      piece(g, c, C(x + dx, 268, x + dx + 6, 306, 15, 12));
-      piece(g, c, C(x + dx - 12, 314, x + dx + 26, 314, 9, 9));
+    const [coat, was, wash, ...how] = drawings[f];
+    if (wash >= WASH || coat === was) return chameleon(g, coat, ...how);
+    // the new colour comes over him from his nose to the tip of his tail, with a wavy edge
+    chameleon(g, was, ...how);
+    const x = 640 - (wash / WASH) * 640;
+    g.save();
+    g.beginPath();
+    g.moveTo(700, -40);
+    for (let y = -40; y <= 400; y += 20) g.lineTo(x + Math.sin(y * 0.055 + wash) * 14, y);
+    g.lineTo(700, 400);
+    g.closePath();
+    g.clip();
+    chameleon(g, coat, ...how);
+    g.restore();
+  }
+};
+function chameleon(g, coat, eye, tail, bow, step, open) {
+  {
+    const [body, dark, stripe, on] = COATS[coat],
+      // (walking: two feet go forward while the other two stand)
+      s = [0, 1, 0, -1][step] * 16,
+      up = [0, 0, 1, 0][step] * 9;
+    const leg = (x, y, dx, c, s = 0, up = 0) => {
+      piece(g, c, C(x, y, x + dx + s * 0.6, 268 - up, 20, 15));
+      piece(g, c, C(x + dx + s * 0.6, 268 - up, x + dx + 6 + s, 306 - up, 15, 12));
+      piece(g, c, C(x + dx - 12 + s, 314 - up, x + dx + 26 + s, 314 - up, 9, 9));
     };
-    leg(440, 190, 30, dark);
-    leg(250, 200, -30, dark);
-    if (curled) {
-      piece(g, body, C(230, 178, 120, 138, 34, 20));
-      piece(g, body, E(96, 196, 62, 62));
-      ink(g, dark, E(96, 196, 45, 45));
-      piece(g, body, E(102, 202, 27, 27), 0.6);
-      ink(g, dark, E(104, 204, 10, 10));
-    } else {
-      // (let go: a long lazy line with its tip up)
-      const q = through([
-        [240, 176],
-        [170, 196],
-        [100, 262],
-        [44, 270],
-        [22, 232],
-        [44, 212]
-      ]);
-      for (let i = 1; i < q.length; i++) piece(g, body, C(...q[i - 1], ...q[i], 34 - (i / q.length) * 25), 0.8);
+    leg(440, 190, 30, dark, -s, 0);
+    leg(250, 200, -30, dark, s, up);
+    {
+      const q = tailLine(tail / 4);
+      // (from the tip inwards, so that every turn of the roll lies on the one inside it)
+      for (let i = q.length - 1; i > 0; i--) {
+        const w = k => 33 - 24 * Math.pow(k / q.length, 0.8);
+        piece(g, i % 7 === 5 ? dark : body, C(...q[i - 1], ...q[i], w(i - 1), w(i)), i % 7 === 5 ? 0 : 0.4);
+      }
     }
     piece(g, body, SM([[170, 190], [200, 110], [300, 52], [410, 70], [480, 130], [470, 200], [380, 232], [250, 228]])); // prettier-ignore
     for (let i = 0; i < 9; i++) {
@@ -275,15 +318,20 @@ const CHAMELEON = {
           ink(g, i % 2 ? '#fff3e4' : '#f8d0dc', E(x + Math.cos(k * 1.257) * 8, y + Math.sin(k * 1.257) * 8, 7, 7));
         ink(g, '#f7dc8a', E(x, y, 5, 5));
       }
-    if (on === 'sun') {
-      for (const x of [222, 256, 404, 438]) line(g, '#c87238', 4, [[x, 112], [x, 206]]); // prettier-ignore
-      for (let i = 0; i < 10; i++) {
-        const a = i * 0.628;
-        ink(g, '#f4c65a', P([[330 + Math.cos(a - 0.2) * 36, 142 + Math.sin(a - 0.2) * 36], [330 + Math.cos(a) * 64, 142 + Math.sin(a) * 64], [330 + Math.cos(a + 0.2) * 36, 142 + Math.sin(a + 0.2) * 36]])); // prettier-ignore
+    if (on === 'door') {
+      // (the great doors, hatch and all: and there are eyes in it)
+      for (const x of [222, 258, 294, 330, 366, 402, 438]) line(g, '#6b4a3f', 4, [[x, 84], [x, 210]]); // prettier-ignore
+      for (const y of [106, 190]) {
+        ink(g, '#40383c', P([[206, y - 7], [410, y - 7], [434, y], [410, y + 7], [206, y + 7]])); // prettier-ignore
+        for (let x = 226; x < 410; x += 34) ink(g, '#8a7c81', E(x, y - 1, 3.4, 3.4));
       }
-      ink(g, '#f9dc8c', E(330, 142, 37, 37));
-      for (const x of [317, 343]) line(g, '#a5633a', 3.5, [[x - 6, 138], [x, 142], [x + 6, 138]]); // prettier-ignore
-      line(g, '#a5633a', 3.5, [[320, 156], [330, 160], [340, 156]]); // prettier-ignore
+      ink(g, '#40383c', P([[288, 124], [372, 124], [372, 174], [288, 174]])); // prettier-ignore
+      ink(g, '#1d1724', P([[295, 131], [365, 131], [365, 167], [295, 167]])); // prettier-ignore
+      for (const x of [314, 346]) {
+        ink(g, '#fff8e8', E(x, 149, 15, 17));
+        ink(g, '#2c2433', E(x + 5, 152, 8, 8));
+        ink(g, '#ffffff', E(x + 7, 149, 2.4, 2.4));
+      }
     }
     if (on === 'parrot')
       for (const [x, c] of [
@@ -292,11 +340,14 @@ const CHAMELEON = {
         [300, '#6ea56c']
       ])
         ink(g, c, SM([[x - 26, 96 + (300 - x) * 0.3], [x + 16, 112], [x + 22, 160], [x - 14, 204], [x - 34, 158]])); // prettier-ignore
-    leg(410, 200, 6, body);
-    leg(280, 206, 4, body);
+    leg(410, 200, 6, body, s, up);
+    leg(280, 206, 4, body, -s, 0);
     // his head with its crest, a long smile, and one eye that goes its own way
     piece(g, body, SM([[430, 140], [440, 60], [500, 28], [548, 78], [618, 118], [628, 146], [570, 176], [480, 186]])); // prettier-ignore
-    line(g, stripe, 5, eye === 'glad' ? [[624, 138], [592, 156], [540, 158], [504, 138]] : [[622, 146], [590, 153], [540, 153], [512, 146]]); // prettier-ignore
+    if (open) {
+      piece(g, '#6d2a33', SM([[626, 136], [600, 146], [566, 152], [572, 166], [604, 168], [624, 158]]), 0.3); // prettier-ignore
+      line(g, stripe, 4, [[566, 152], [540, 154], [512, 146]]); // prettier-ignore
+    } else line(g, stripe, 5, eye === 'glad' ? [[624, 138], [592, 156], [540, 158], [504, 138]] : [[622, 146], [590, 153], [540, 153], [512, 146]]); // prettier-ignore
     piece(g, dark, E(528, 98, 34, 33));
     piece(g, body, E(528, 98, 26, 25), 0.5);
     if (eye === 'shut' || eye === 'glad')
@@ -314,7 +365,7 @@ const CHAMELEON = {
       piece(g, '#e9668a', E(498, 38, 11, 11), 0.5);
     }
   }
-};
+}
 
 /* ---------------- where ---------------- */
 const D = LINES.doors,
@@ -329,13 +380,15 @@ const D = LINES.doors,
   // the swing hangs from up here
   HOOK = [-18.2, 36.55, 5.4],
   ROPE = 4.95,
+  // she can reach the tassel from here on (rad), to the left; and a push further than the last one makes her go
+  HIGH = 0.8,
   SHY = [0.85, 29.65],
   // the berry he shoots at
-  FRUIT = [-0.88, 1.62],
+  FRUIT = [-1.0, 1.92],
   // where the parrot sits by each, and where she comes to for it
   BY = {
     n: [1.75, 28.3, 1.4],
-    s: [-21.05, 35.1, 1.95, 1],
+    s: [-22.95, 35.1, 2.45, -1],
     m: [-25.55, 33.65, 2.35, -1]
   },
   FROM = { n: [-1.75, 29.9], s: [-17.3, 37.2], m: [-25.9, 36.0] },
@@ -381,7 +434,8 @@ export function disguise(S, fair) {
     worn = () => ALL.filter(has).join(''),
     // (she has to have been sent away, or nothing that she finds would mean anything to her)
     ready = () => fair.at() === 'jungle' && has('seen');
-  let bare = false;
+  let bare = false,
+    gone = '';
   const at2 = (x, z) => ({ ax: S.at([x, 0])[0], az: S.at([0, z])[1], fx: 0, fz: 0, fy: 0, dof: 0.35, range: 5 });
   const wood = fair.parts.jungle,
     NOTES = { n: [523, 659, 784], s: [587, 740, 880], m: [659, 831, 988] };
@@ -572,25 +626,66 @@ export function disguise(S, fair) {
     into.add(m);
   };
   wide(swing, 1.1, 3.4, -ROPE + 1.6);
-  const tassel = live(swing);
-  loosePic('fair-schommelkwast', tasselPic, 0.5, tassel).position.y = -0.5;
-  tassel.position.set(0, -ROPE - 0.06, 0.03);
   let ang = 0,
     spin = 0,
+    yawed = false,
     ride = null;
+  /** her card on the liana at angle `a`, turned to `face`: where she is, how high and how she leans, and where drawing point `q` of hers is then (the set's measure) */
+  const onIt = (a, face, q) => {
+    const { foot } = liaanPoints(girl.kid),
+      { w, h } = girl.spec,
+      u = girl.H / h,
+      lean = a + face * LIAAN.lean,
+      [c, n] = [Math.cos(lean), Math.sin(lean)],
+      off = ([x, y]) => {
+        const [X, Y] = [face * (x - w / 2) * u, (h - y) * u];
+        return [X * c - Y * n, X * n + Y * c];
+      },
+      [fx, fy] = off(foot),
+      x = HOOK[0] + Math.sin(a) * ROPE - fx,
+      y = HOOK[2] - Math.cos(a) * ROPE - fy,
+      [qx, qy] = q ? off(q) : [0, 0];
+    return { x, y, lean, at: [x + qx, y + qy] };
+  };
+  /* the tassel hangs where her hand is at the end of a high swing to the left */
+  const hangs = live(wood.hang),
+    tassel = live(wood.hang),
+    // (her hand closes round its lower end)
+    GRIP = 0.27,
+    grip = a => {
+      const [x, y] = onIt(a, -1, liaanPoints(girl.kid).reach).at;
+      return [x, y + GRIP];
+    };
+  loosePic('fair-kwastrank', tasselVine, 3, hangs, 1).position.y = -3;
+  loosePic('fair-schommelkwast', tasselPic, 0.5, tassel, 2).position.y = -0.5;
+  let waves = 0;
   const hold = () => {
-    girl.x = HOOK[0] + Math.sin(ang) * ROPE + ox;
-    girl.z = HOOK[1] + 0.05 + oz;
-    girl.lift = HOOK[2] - Math.cos(ang) * ROPE;
-    girl.lean = ang;
+    // (she faces the tassel all the way, forth and back, as on any swing)
+    girl.face = -1;
+    const q = onIt(ang, girl.face);
+    girl.x = q.x + ox;
+    girl.z = HOOK[1] + 0.09 + oz;
+    // (square to it: turned after the camera, one side of her goes through the liana)
+    girl.yaw = 0;
+    girl.lift = q.y;
+    girl.lean = q.lean;
     girl.view = 'side';
-    girl.poseName = 'hold';
-    if (Math.abs(spin) > 0.12) girl.face = Math.sign(spin);
+    girl.poseName = ride.reach ? 'liaanr' : 'liaan';
+    girl.drawNow();
   };
   const swinging = {
-    look: S.at([HOOK[0], HOOK[1]]),
+    look: S.at([HOOK[0] - 1.4, HOOK[1]]),
     rate: 1.4,
-    shot: { ...at2(HOOK[0], 36.8), span: 11.5, tall: 8.4, rise: 0.17, riseTall: 0.24, ly: 1.7, dof: 0.45, range: 4 },
+    shot: {
+      ...at2(HOOK[0] - 1.4, 36.8),
+      span: 12.2,
+      tall: 9.4,
+      rise: 0.15,
+      riseTall: 0.22,
+      ly: 1.95,
+      dof: 0.45,
+      range: 4
+    },
     step(dt, inp) {
       ride.t += dt;
       ride.idle += dt;
@@ -618,30 +713,46 @@ export function disguise(S, fair) {
       else if (pushed && !ride.held) {
         // every push is one, whenever it comes: it goes along with the way she swings, or the way she pushes when she hangs still
         const s = Math.abs(spin) > 0.15 ? Math.sign(spin) : Math.sign(inp.x || -ang || 1);
-        spin += s * (ride.n < 6 ? 0.62 : 0.4);
+        spin += s * 0.3;
         ride.n++;
         ride.idle = 0;
         sfx.whoosh();
       }
       ride.held = pushed;
-      const top = Math.sqrt(ang * ang + (spin * spin * ROPE) / G);
-      if (top > 0.82) spin *= 1 - dt * 1.5;
+      const top = Math.sqrt(ang * ang + (spin * spin * ROPE) / G),
+        there = ready() && !has('s');
+      if (top > 0.98 || (ride.gave && top > 0.45)) spin *= 1 - dt * 1.5;
+      // on her way up to it her hand goes out; too low yet, and it only waves at her
+      ride.reach = there && ang < -0.38 && (spin < 0.1 || !!ride.grab);
+      if (there && ang < -0.38 && Math.abs(spin) < 0.12 && !ride.grab && ride.t > 1) waves = Math.max(waves, 0.6);
+      if (there && ang <= -HIGH && !ride.grab) {
+        // she has it: she hangs on to it, one, two pulls, and it is hers
+        ride.grab = 0.001;
+        ride.idle = 0;
+        sfx.pluck ? sfx.pluck() : sfx.pop();
+      }
+      if (ride.grab && !ride.gave) {
+        ride.grab += dt;
+        spin = 0;
+        ang = -HIGH - 0.02 + Math.sin(Math.max(0, ride.grab - 0.25) * 15) * 0.025 * during(ride.grab, 0.25, 0.95, 0.1);
+        if (ride.grab > 1.1) {
+          ride.gave = ride.t;
+          ride.reach = false;
+          got('s');
+          S.confetti(girl.x, girl.lift + 0.5, girl.z, ['#b5622f', '#8fae5a', '#6fa76b'], 14, undefined, 2.4);
+        }
+      }
       hold();
       if (ride.t < 0.4) {
         // (up onto it)
         const k = ease(ride.t / 0.4);
         girl.x = ride.from[0] + (girl.x - ride.from[0]) * k;
         girl.z = ride.from[1] + (girl.z - ride.from[1]) * k;
+        girl.lean *= k;
         girl.lift = girl.lift * k + Math.sin(k * Math.PI) * 0.35;
       }
-      // at the end of a good high swing the tassel comes off, and it is on her
-      if (ride.n >= 3 && Math.abs(spin) < 0.25 && Math.abs(ang) > 0.3 && ready() && !has('s') && !ride.gave) {
-        ride.gave = ride.t;
-        got('s');
-        S.confetti(girl.x, girl.lift + 0.3, girl.z, ['#b5622f', '#8fae5a', '#6fa76b'], 14, undefined, 2.4);
-      }
-      if (ride.gave || ride.off || ride.idle > 6.5) {
-        // (off at the middle, forwards)
+      if ((ride.gave && ride.t - ride.gave > 1) || ride.off || ride.idle > 6.5) {
+        // (off at the middle, forwards; after a high swing first a bit lower)
         if (Math.abs(ang) > 0.14) return;
         const go = Math.max(-1.3, Math.min(1.3, spin * 1.2)),
           up = 2.2;
@@ -660,7 +771,7 @@ export function disguise(S, fair) {
         if (S.playing()) return;
         ride = { t: 0, n: 0, idle: 0, held: true, from: [girl.x, girl.z] };
         ang = -0.02;
-        spin = 0.75;
+        spin = -0.45;
         S.play(swinging);
         sfx.hop();
       },
@@ -668,13 +779,14 @@ export function disguise(S, fair) {
     );
   };
   S.tap(swing, getOn, 'schommelrank');
+  S.tap(tassel, getOn, 'kwast');
 
   /* ---------------- the chameleon, and the berry ---------------- */
   const shy = S.figure('kameleon', CHAMELEON),
     stem = live(),
     fruit = live(),
     tongue = live();
-  loosePic('fair-bessentak', sprig, 2.1, stem);
+  loosePic('fair-bessentak', sprig, 2.5, stem);
   loosePic('fair-bes', berry, 0.24, fruit).position.y = -0.12;
   {
     const m = loosePic('fair-tong', tonguePic, 0.25, tongue);
@@ -682,13 +794,19 @@ export function disguise(S, fair) {
     m.position.set(0.735, -0.125, 0);
   }
   tongue.visible = false;
-  let mood = 0,
+  // (he stands square: turned after the camera, as others are, his head came out before his stalk of berries and beside his own tongue)
+  shy.yaw = 0;
+  let coat = [0, 0],
+    washed = WASH,
+    tail = 0,
+    mood = 0,
     since = 9,
     out = 0,
     blink = 0,
     shoot = null;
-  const LICK = { hit: 0.95, nose: 1.65, end: 3.4 };
-  /** he aims, out it shoots, and the berry is off: onto her nose */
+  // out at `out`, on the berry at `hit`, with it over to her from `go` to `nose`, and in again at `back`
+  const LICK = { out: 0.7, hit: 0.86, go: 1.2, nose: 1.75, back: 1.95, end: 3.7 };
+  /** he aims, out it shoots, the berry sticks to it, and with his tongue he puts it on her nose */
   const licking = {
     cinema: false,
     step(dt) {
@@ -696,21 +814,24 @@ export function disguise(S, fair) {
         at = s => was < s && shoot.t >= s;
       shoot.t += dt;
       const t = shoot.t;
-      if (at(0.8)) sfx.lick ? sfx.lick() : sfx.whoosh();
+      if (at(LICK.out)) sfx.lick ? sfx.lick() : sfx.whoosh();
       if (at(LICK.hit)) {
         sfx.pluck ? sfx.pluck() : sfx.pop();
         shoot.from = [fruit.position.x, fruit.position.y, fruit.position.z];
       }
-      if (at(1.2)) {
+      if (at(0.01)) {
         girl.view = 'side';
         girl.face = 1;
       }
       if (at(LICK.nose)) {
         got('n');
-        shy.hopV = 1.2;
-        girl.hopV = 1.6;
+        sfx.pop();
       }
-      if (at(2.4)) sfx.sneeze ? sfx.sneeze() : sfx.sniff();
+      if (at(LICK.back)) {
+        girl.hopV = 1.6;
+        shy.hopV = 1.2;
+      }
+      if (at(2.7)) sfx.sneeze ? sfx.sneeze() : sfx.sniff();
       if (t >= LICK.end) {
         shoot = null;
         mood = 5;
@@ -926,7 +1047,7 @@ export function disguise(S, fair) {
         door().chime(1);
         sfx.bell();
       }
-      d.pull = during(t, 0, 0.7, 0.35);
+      d.pull = door().tug(t);
       if (at(1.4)) {
         girl.view = 'back';
         girl.setFrame(0, 'back');
@@ -969,7 +1090,7 @@ export function disguise(S, fair) {
         sfx.thud();
         if (!on.length) door().shiver(1);
       }
-      girl.poseName = t < 1.1 || (t > looked - 0.9 && t < shake) ? 'up' : null;
+      if (t >= 1.15) girl.poseName = t > looked - 0.9 && t < shake ? 'up' : null;
       if (t < over) return;
 
       if (first) {
@@ -1018,17 +1139,64 @@ export function disguise(S, fair) {
     fair.parts.parrot.lion(0);
   };
 
-  /* ---------------- inside: she shakes it off, and the wind takes it ---------------- */
-  const flying = [
-    ['fair-manenbloem', bigFlower, 0.86, [0, 1.0], [3.4, 2.9]],
-    ['fair-schommelkwast', tasselPic, 0.42, [-0.4, 0.5], [2.6, 3.6]],
-    ['fair-bes', berry, 0.16, [0.1, 0.95], [4.4, 2.2]]
-  ].map(([key, D, high, from, v]) => {
-    const g = live();
-    loosePic(key, D, high, g).position.y = -high / 2;
-    g.visible = false;
-    return { g, from, v };
-  });
+  /* ---------------- inside: she shakes it off, and it is gone in sparkles ---------------- */
+  const SPARK = (() => {
+      // a star of four long points
+      const q = new THREE.Shape();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4,
+          l = i % 2 ? 0.017 : 0.075;
+        q[i ? 'lineTo' : 'moveTo'](Math.cos(a) * l, Math.sin(a) * l);
+      }
+      return new THREE.ShapeGeometry(q);
+    })(),
+    // (light by themselves: they sparkle, they are no snippets of paper)
+    GLOW = ['#ffc83d', '#ffe08a', '#ff9d3c', '#ffffff', '#ff86ab'].map(
+      c => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })
+    ),
+    sky = live(),
+    sparks = [];
+  // where on her each piece of it is: her head all round, her tail, her nose
+  const SPREAD = {
+    m: () => {
+      const a = Math.random() * 6.283,
+        l = 0.2 + Math.random() * 0.24;
+      return [Math.cos(a) * l, girl.H * 0.62 + Math.sin(a) * l];
+    },
+    s: () => [0.2 + Math.random() * 0.22, 0.22 + Math.random() * 0.3],
+    n: () => [(Math.random() - 0.5) * 0.24, girl.H * 0.55 + (Math.random() - 0.5) * 0.12]
+  };
+  /** `n` sparkles where piece `k` of it is (or was): each lights up, twinkles, drifts up a little and is gone */
+  const sparkle = (k, n, late = 0) => {
+    for (let i = 0; i < n; i++) {
+      const [x, y] = SPREAD[k](),
+        m = sparks.find(q => q.t >= q.life) || { m: new THREE.Mesh(SPARK, GLOW[0]) };
+      if (!m.m.parent) (sky.add(m.m), sparks.push(m));
+      m.m.material = GLOW[Math.floor(Math.random() * GLOW.length)];
+      Object.assign(m, {
+        t: -Math.random() * late,
+        life: 0.7 + Math.random() * 1.1,
+        x: girl.x - ox + x,
+        y: y + 0.02,
+        z: girl.z - oz + 0.1 + Math.random() * 0.1,
+        vx: x * (0.5 + Math.random() * 0.6),
+        vy: 0.16 + Math.random() * 0.42,
+        size: 0.6 + Math.random() * 1.3,
+        beat: 7 + Math.random() * 9
+      });
+    }
+  };
+  const twinkle = dt => {
+    for (const q of sparks) {
+      q.t += dt;
+      const k = q.t / q.life;
+      q.m.visible = k > 0 && k < 1;
+      if (!q.m.visible) continue;
+      q.m.position.set(q.x + q.vx * k * (2 - k), q.y + q.vy * k, q.z);
+      q.m.rotation.z = Math.sin(q.t * 2 + q.beat) * 0.35;
+      q.m.scale.setScalar(q.size * Math.sin(Math.PI * Math.sqrt(k)) * (0.6 + 0.4 * Math.sin(q.t * q.beat)) + 0.001);
+    }
+  };
   let shedAt = -1;
 
   /* ---------------- who shows the way ---------------- */
@@ -1037,7 +1205,7 @@ export function disguise(S, fair) {
   const near = n => Math.hypot(girl.x - ox - FROM[n][0], girl.z - oz - FROM[n][1]);
   fair.parts.disguise = {
     /** the pieces she has on, for as long as she is out here (paper.js, stepAlone) */
-    suit: () => (fair.at() === 'jungle' && !bare ? worn() : ''),
+    suit: () => (fair.at() === 'jungle' && !bare ? [...worn()].filter(q => !gone.includes(q)).join('') : ''),
     /** the leaves are apart: steps behind her, and she hides */
     watch,
     /** she has rung: the film in which they send her away, or null when they fall for it */
@@ -1058,30 +1226,29 @@ export function disguise(S, fair) {
         girl.view = 'front';
         girl.setFrame(0, 'front');
       }
-      girl.lean = Math.sin(u * 34) * 0.16 * during(u, 0.6, 1.7, 0.2);
+      girl.lean = Math.sin(u * 34) * 0.16 * during(u, 0.6, 1.95, 0.2);
       for (const s of [0.6, 1.0, 1.4]) if (at(s)) sfx.rustle(0.8);
-      if (at(1.75)) {
-        bare = true;
+      // it glitters as she shakes, more and more; and piece after piece it is nothing but sparkles: her tail, her nose, her mane
+      for (let i = 0; i < 9; i++) if (at(0.65 + i * 0.12)) sparkle('m', 1 + (i >> 1));
+      for (const [k, s, n] of [
+        ['s', 1.25, 22],
+        ['n', 1.6, 12],
+        ['m', 2.0, 70]
+      ])
+        if (at(s)) {
+          gone += k;
+          sparkle(k, n);
+          sparkle(k, n >> 1, 0.7);
+          sfx.chime();
+        }
+      if (at(2.0)) {
         girl.lean = 0;
         girl.hopV = 2.8;
         sfx.pop();
-        sfx.whoosh();
-        S.confetti(girl.x, 1.0, girl.z + 0.1, ['#f0913f', '#cf6a2f', '#6fa65f'], 16, undefined, 3);
       }
-      if (at(2.3)) sfx.gust();
-      flying.forEach(({ g, from, v }, i) => {
-        const k = u - 1.75;
-        g.visible = k > 0 && k < 3.4;
-        // (up, and then the wind has it: away to the right, over the roofs)
-        g.position.set(
-          girl.x - ox + from[0] + v[0] * (k * 0.25 + Math.max(0, k - 0.8) ** 2 * 0.75),
-          from[1] + v[1] * (1 - Math.exp(-k * 1.5)) + Math.sin(k * 5 + i) * 0.12 * Math.min(1, k),
-          girl.z - oz + 0.12 + i * 0.03
-        );
-        g.rotation.z = -k * (3 + i);
-      });
-      if (u < 5.2) return true;
-      for (const q of flying) q.g.visible = false;
+      if (u < 4.2) return true;
+      bare = true;
+      gone = '';
       shedAt = -1;
       return false;
     },
@@ -1101,6 +1268,11 @@ export function disguise(S, fair) {
       // (a film that was broken off)
       if (hop && now !== bounce) hop = null;
       if (ride && now !== swinging) ride = null;
+      if (ride) yawed = true;
+      else if (yawed) {
+        yawed = false;
+        girl.yaw = null;
+      }
       if (shoot && now !== licking) shoot = null;
       if (see && now !== watching) stopSeeing();
       if (no && now?.step !== refusing.step) stopNo();
@@ -1111,6 +1283,7 @@ export function disguise(S, fair) {
         if (tune.t > 1) tune = null;
       }
       if (bare && !now && girl.z - oz > 26) bare = false;
+      if (sparks.length) twinkle(dt);
       // he went in: he is not in the jungle any more until he comes back from the party
       fair.parts.lion.away(see ? 'film' : jungle ? has('lion') : fair.at() !== null && !fair.past('ribbon'));
       bush.visible = jungle;
@@ -1122,14 +1295,28 @@ export function disguise(S, fair) {
       }
       still += dt;
       bloom.visible = !has('m');
-      tassel.visible = !has('s');
+      {
+        // it hangs where her hand can be; held, it goes along with her hand; and when it is off, its thin liana springs back
+        const [tx, ty] = grip(-HIGH - 0.02),
+          held = ride?.grab && !ride.gave,
+          hand = held ? grip(ang) : null;
+        waves = Math.max(0, waves - dt * 0.8);
+        const a = held
+          ? Math.atan2(hand[0] - tx, ty + 2.96 - hand[1])
+          : Math.sin(still * 1.1) * 0.03 + Math.sin(still * 11) * 0.09 * waves;
+        hangs.position.set(tx, ty + 2.96, HOOK[1] + 0.02);
+        hangs.rotation.z = a;
+        tassel.position.set(tx + Math.sin(a) * 2.96, ty + 2.96 - Math.cos(a) * 2.96 + 0.06, HOOK[1] + 0.03);
+        tassel.rotation.z = a * 1.6;
+        tassel.visible = !has('s');
+      }
       if (hop?.grab === undefined) {
         const a = Math.sin(still * 1.3) * 0.05;
         stalk.rotation.z = a * 0.4;
         bloom.rotation.z = a;
       }
       // the swing: a real one, that dies down
-      for (let i = 0; i < 2; i++) {
+      for (let i = 0; i < 2 && !(ride?.grab && !ride.gave); i++) {
         spin += (-(G / ROPE) * Math.sin(ang) - spin * (ride ? 0.1 : 1.6)) * (dt / 2);
         ang += spin * (dt / 2);
       }
@@ -1140,38 +1327,74 @@ export function disguise(S, fair) {
       blink += dt;
       if (has('n') && mood < 5 && !shoot) mood = 5;
       if (!has('n') && !shoot && mood && since > 25 && near('n') > 5) mood = 0;
-      out += ((mood > 2 ? 1 : 0) - out) * Math.min(1, dt * 2.2);
-      shy.x = SHY[0] + 0.8 - 0.8 * out + ox;
+      // (out on his own four feet, a step and a rock back, as they walk)
+      const goal = mood > 2 ? 1 : 0,
+        walks = out !== goal;
+      if (walks) out = goal > out ? Math.min(goal, out + dt * 0.85) : Math.max(goal, out - dt * 0.6);
+      const rock = walks ? Math.sin(out * 8 * Math.PI) * 0.035 : 0;
+      shy.x = SHY[0] + 0.8 - 0.8 * out + rock + ox;
       shy.z = SHY[1] + oz;
       shy.face = -1;
       shy.y = 0;
       shy.floatY = -9.2 * sunk;
       shy.g.visible = sunk < 0.98;
-      const f = shoot ? (shoot.t < 1.2 ? 3 : 4) : mood < 2 && near('n') < 4 && blink % 4 > 2.6 ? 1 : mood;
-      if (shy.frame !== f) shy.setFrame(f);
-      // his berries: beside him, hanging over to her
-      stem.position.set(0.0, -9.2 * sunk, SHY[1] - 0.12);
+      const t = shoot ? shoot.t : -1;
+      {
+        const m = shoot ? (t < LICK.back ? 3 : 4) : mood < 2 && near('n') < 4 && blink % 4 > 2.6 ? 1 : mood,
+          [c, eye, lets, bow] = HOW[m];
+        if (c !== coat[0]) {
+          // (a tap in the middle of it: from what most of him is by now)
+          coat = [c, washed > WASH / 2 ? coat[0] : coat[1]];
+          washed = 0;
+        }
+        washed = Math.min(WASH, washed + dt * 9);
+        tail += Math.max(-dt * 7, Math.min(dt * 7, lets - tail));
+        const w = Math.floor(washed),
+          step = walks ? Math.floor(out * 16) % 4 : 0,
+          // (he looks along his tongue)
+          e = t > 0.15 && t < LICK.back ? 'away' : eye,
+          f = drawing([
+            c,
+            w < WASH ? coat[1] : c,
+            w,
+            e,
+            Math.round(tail),
+            bow,
+            step,
+            t > LICK.out - 0.12 && t < LICK.back + 0.12 ? 1 : 0
+          ]);
+        if (shy.frame !== f) shy.setFrame(f);
+      }
+      // his berries: they grow behind him, and hang over his head to her
+      stem.position.set(-0.05, -9.2 * sunk, SHY[1] - 0.12);
       stem.visible = sunk < 0.98;
-      const t = shoot ? shoot.t : -1,
-        nose = [girl.x - ox + 0.12, girl.H * 0.6, girl.z - oz + 0.08];
       fruit.visible = sunk < 0.98 && (shoot ? t < LICK.nose : !has('n'));
-      if (t > LICK.hit) {
-        const k = Math.min(1, (t - LICK.hit) / (LICK.nose - LICK.hit)),
-          a = shoot.from;
-        fruit.position.set(
-          a[0] + (nose[0] - a[0]) * k,
-          a[1] + (nose[1] - a[1]) * k + Math.sin(k * Math.PI) * 0.75,
-          a[2] + (nose[2] - a[2]) * k
-        );
-      } else fruit.position.set(FRUIT[0] + Math.sin(still * 1.7) * 0.015, FRUIT[1] - 9.2 * sunk, SHY[1] + 0.1);
-      const lick = ease((t - 0.8) / 0.15) * (1 - ease((t - LICK.hit - 0.12) / 0.4));
+      // (where on her it goes: kids.js draws the nose there)
+      const at0 = [FRUIT[0], FRUIT[1], SHY[1] + 0.1];
+      let tip = at0;
+      if (t > LICK.go) {
+        const q = girl.point([122, NOSE[girl.kid] || 106], 0.03),
+          k = ease((t - LICK.go) / (LICK.nose - LICK.go));
+        tip = [
+          at0[0] + (q.x - ox - at0[0]) * k,
+          at0[1] + (q.y - at0[1]) * k + Math.sin(k * Math.PI) * 0.16,
+          at0[2] + (q.z - oz - at0[2]) * k
+        ];
+      } else if (t > LICK.hit)
+        tip = [at0[0], at0[1] + Math.sin((t - LICK.hit) * 40) * 0.03 * Math.exp(-(t - LICK.hit) * 9), at0[2]];
+      if (t > LICK.hit) fruit.position.set(...tip);
+      else fruit.position.set(FRUIT[0] + Math.sin(still * 1.7) * 0.015, FRUIT[1] - 9.2 * sunk, SHY[1] + 0.1);
+      const lick =
+        t < 0
+          ? 0
+          : Math.min(1, Math.max(0, (t - LICK.out) / (LICK.hit - LICK.out))) * (1 - ease((t - LICK.back) / 0.16));
       tongue.visible = lick > 0.02;
       if (tongue.visible) {
-        const mx = shy.x - ox - 1.3,
-          my = 0.86,
-          dx = FRUIT[0] - mx,
-          dy = FRUIT[1] - my;
-        tongue.position.set(mx, my, SHY[1] + 0.05);
+        // from his mouth, wherever that is, to the berry
+        const m = shy.point(MOUTH, 0.02),
+          dx = tip[0] - (m.x - ox),
+          dy = tip[1] - m.y;
+        tongue.position.set(m.x - ox, m.y, SHY[1] + 0.05);
         tongue.rotation.z = Math.atan2(dy, dx);
         tongue.scale.x = (Math.hypot(dx, dy) / 1.47) * lick;
       }
@@ -1206,6 +1429,7 @@ export function disguise(S, fair) {
           leaf: hop ? hop.on : null,
           grab: hop?.grab ?? -1,
           pushes: ride ? ride.n : null,
+          grabs: ride?.grab ?? -1,
           swing: +ang.toFixed(2),
           mood
         }),

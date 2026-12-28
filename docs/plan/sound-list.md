@@ -614,7 +614,7 @@ folding cake, the parrot's drums, the party train, the merry-go-round.
 | `parrot-peck` | a beak on brass; on wood. A file each | 0.2 | 2 | S | he sits on the bell |
 | `snake-knot` | a small snake ties itself in a bow and slides loose: a dry soft slither, a tiny "pt" | 1.2 | 2 | S | the snake |
 | `outfit-on` | a big soft flower is pulled over a head: a rustle and a plop | 0.9 | 2 | S | three times, a piece of the lion's outfit |
-| `tongue-shot` | a chameleon's tongue shoots out and snaps back with a berry: a stretchy zip and a small pop | 0.7 | 1 | S | the chameleon and the berry |
+| `tongue-shot` | a chameleon's tongue shoots out, picks a berry and puts it on her nose: a stretchy zip and a small pop | 0.7 | 1 | S | the chameleon and the berry |
 | `leaf-bounce` | a small person bounces on a huge thick leaf: a soft rubbery flop | 0.4 | 3 | N | the round leaves |
 | `coat-change` | a chameleon changes colour: a tiny soft pop with a shimmer | 0.6 | 2 | N | the chameleon |
 | `lion-yawn` | a small lion yawns, enormous and lazy | 1.4 | 1 | N | the lion, first tap |

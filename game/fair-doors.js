@@ -43,35 +43,39 @@ const stoneMat = new THREE.MeshStandardMaterial({
   bumpMap: paperBump,
   bumpScale: 0.8
 });
+// (its yoke goes round the ring under the arm; the clapper hangs on the rope)
 const bellPic = {
   w: 150,
   h: 160,
   draw(g) {
-    piece(g, '#b98a2e', E(75, 140, 15, 14));
-    piece(g, '#c9952f', C(75, 8, 75, 24, 9));
     piece(
       g,
       '#e8b63f',
       SM([
-        [75, 14],
-        [106, 22],
-        [116, 60],
-        [120, 98],
-        [142, 122],
-        [136, 134],
-        [75, 138],
-        [14, 134],
-        [8, 122],
-        [30, 98],
-        [34, 60],
-        [44, 22]
+        [75, 26],
+        [104, 32],
+        [115, 66],
+        [120, 102],
+        [142, 126],
+        [136, 138],
+        [75, 142],
+        [14, 138],
+        [8, 126],
+        [30, 102],
+        [35, 66],
+        [46, 32]
       ])
     );
-    ink(g, '#f6d57e', E(52, 66, 8, 32, 0.12));
+    ink(g, '#f6d57e', E(54, 72, 8, 30, 0.12));
     line(g, '#b98a2e', 5, [
-      [22, 116],
-      [128, 116]
+      [22, 120],
+      [128, 120]
     ]);
+    // the yoke: a strap over its crown, with the eye it hangs by
+    piece(g, '#5d4a44', C(56, 32, 94, 32, 7), 0.6);
+    piece(g, '#5d4a44', C(75, 14, 75, 30, 7), 0.6);
+    piece(g, '#5d4a44', E(75, 13, 12, 12), 0.6);
+    ink(g, '#c9b8a4', E(75, 13, 5, 5));
   }
 };
 // a post with an arm to the right, and its foot
@@ -89,33 +93,51 @@ const postPic = {
         [48, 262]
       ])
     );
-    piece(g, '#8d6d53', C(14, 26, 116, 26, 9));
-    piece(g, '#7d5f48', C(38, 74, 82, 30, 5));
+    piece(g, '#7d5f48', C(40, 96, 92, 34, 6));
+    piece(g, '#8d6d53', C(14, 26, 118, 26, 10));
+    // an iron band round the arm, and under it the ring the bell hangs in
+    piece(
+      g,
+      '#5d4a44',
+      P([
+        [76, 13],
+        [90, 13],
+        [90, 41],
+        [76, 41]
+      ]),
+      0.6
+    );
+    ink(g, '#85706a', E(83, 20, 2.4, 2.4));
+    ink(g, '#85706a', E(83, 33, 2.4, 2.4));
+    piece(g, '#5d4a44', C(83, 38, 83, 52, 4), 0.5);
   }
 };
+// the rope: its upper end is up inside the bell, before anything of it can be seen, so it can be pulled down and still hangs in it; the clapper is on it
 const ropePic = {
   w: 60,
-  h: 200,
+  h: 250,
   draw(g) {
-    piece(g, '#e0457b', C(30, 6, 30, 140, 6));
-    for (let y = 18; y < 136; y += 16)
+    piece(g, '#e0457b', C(30, 4, 30, 196, 5.5));
+    for (let y = 14; y < 190; y += 16)
       line(g, '#f59ab8', 4, [
         [26, y + 6],
         [34, y]
       ]);
+    piece(g, '#b98a2e', E(30, 82, 15, 14));
+    ink(g, '#d9ab4a', E(26, 78, 5, 4));
     piece(
       g,
       '#e0457b',
       SM([
-        [30, 134],
-        [48, 144],
-        [52, 194],
         [30, 188],
-        [8, 194],
-        [12, 144]
+        [46, 197],
+        [50, 244],
+        [30, 239],
+        [10, 244],
+        [14, 197]
       ])
     );
-    piece(g, '#f2c65c', E(30, 142, 15, 11));
+    piece(g, '#f2c65c', E(30, 196, 14, 10));
   }
 };
 const vinePic = {
@@ -132,18 +154,13 @@ const vinePic = {
   }
 };
 
-// one of the great doors, the seam on its right: carousel paint from long ago, half a sun, bulbs of which a few are out
+// one of the great doors, the seam on its right: old dark planks up to a point far overhead, three straps of iron, a ring. Nothing on them
+// that is funny: that is what the two eyes are for
 const leafPic = {
   w: 300,
-  h: 420,
+  h: 496,
   draw(g) {
-    const box = (x, y, w, h, r, c) => {
-        g.fillStyle = c;
-        g.beginPath();
-        g.roundRect(x, y, w, h, r);
-        g.fill();
-      },
-      path = (d, c, wide) => {
+    const path = (d, c, wide) => {
         const q = new Path2D(d);
         g.lineCap = g.lineJoin = 'round';
         if (wide) {
@@ -161,55 +178,55 @@ const leafPic = {
         g.arc(x, y, r, 0, 7);
         g.fill();
       };
-    // (a high shoulder that rises to the seam)
-    const top = o =>
-      `M${o} 420 V${92 + o} Q${20 + o} ${44 + o} ${96} ${38 + o} Q${200} ${30 + o} ${250} ${2 + o} H300 V420 Z`;
-    path(top(0), '#6b3f3a');
-    path(top(8), '#b95f45');
-    path(top(16), '#e2a552');
-    path(top(28), '#efc27a');
-    // the big arched panel, and its planks
-    path('M40 420 V232 Q40 132 160 126 H300 V420 Z', '#8f4a3c');
-    path('M50 420 V234 Q50 142 162 136 H300 V420 Z', '#d3793f');
-    path('M62 420 V238 Q62 154 164 148 H300 V420 Z', '#e08f4a');
-    for (let i = 0; i < 5; i++) {
-      path(`M${98 + i * 40} 420 V${[196, 172, 160, 158, 158][i]}`, '#c87238', 3);
-      dot(118 + i * 40, 386, 3.4, '#a9582f');
+    const IRON = '#40383c',
+      SHEEN = '#6d6166';
+    const arch = o => `M${o} 496 V${206 + o * 0.6} C${o} ${104 + o} ${128 + o * 0.5} ${26 + o} 300 ${o} V496 Z`;
+    path(arch(0), '#4a3430');
+    path(arch(9), '#6b4a3f');
+    // the planks, each a little other than the next
+    g.save();
+    g.clip(new Path2D(arch(22)));
+    ['#87604f', '#7c5647', '#8d6654', '#805a4a', '#8a6251', '#7a5446'].forEach((c, i) => {
+      const x = 20 + i * 47;
+      path(`M${x} 0 H${x + 48} V496 H${x} Z`, c);
+      path(`M${x} 0 V496`, '#553b34', 3.5);
+      for (let k = 0; k < 4; k++) {
+        const y = 60 + ((i * 67 + k * 121) % 420),
+          q = x + 13 + ((i * 5 + k * 9) % 22);
+        path(`M${q} ${y} q${k % 2 ? 4 : -4} 26 0 ${44 + ((i * 13) % 20)}`, k % 2 ? '#6d4b3f' : '#9a7361', 2.4);
+      }
+    });
+    g.restore();
+    path(arch(22), '#553b34', 4);
+    // the iron: from the outer edge towards the seam, each ending in a leaf
+    for (const [y, x0] of [
+      [150, 58],
+      [282, 12],
+      [450, 12]
+    ]) {
+      path(
+        `M${x0} ${y - 13} H214 Q226 ${y - 30} 238 ${y - 12} L262 ${y} L238 ${y + 12} Q226 ${y + 30} 214 ${y + 13} H${x0} Z`,
+        '#33292c'
+      );
+      path(
+        `M${x0} ${y - 14} H213 Q225 ${y - 31} 237 ${y - 13} L259 ${y - 2} L237 ${y + 9} Q225 ${y + 26} 213 ${y + 9} H${x0} Z`,
+        IRON
+      );
+      path(`M${x0 + 4} ${y - 10} H210`, SHEEN, 2.2);
+      for (let x = x0 + 18; x < 212; x += 38) {
+        dot(x, y - 1, 5.6, '#2b2326');
+        dot(x - 1, y - 3, 4.4, SHEEN);
+      }
     }
-    path('M76 420 V244 Q76 168 168 162 H300', '#f6e0a8', 5);
-    // half a sun at the seam
-    for (let i = 0; i < 6; i++) {
-      const a = Math.PI / 2 + (i + 0.5) * (Math.PI / 6),
-        at = (r, b) => `${300 + Math.cos(b) * r} ${262 - Math.sin(b) * r}`;
-      path(`M${at(48, a - 0.2)} L${at(i % 2 ? 84 : 98, a)} L${at(48, a + 0.2)} Z`, i % 2 ? '#f6e0a8' : '#f4c65a');
-    }
-    dot(300, 262, 52, '#8f4a3c');
-    dot(300, 262, 47, '#f4c65a');
-    dot(300, 262, 38, '#f9dc8c');
-    // (it is asleep, too)
-    path('M270 258 Q278 267 287 259', '#8f4a3c', 4);
-    path('M289 281 Q294 285 300 285', '#8f4a3c', 4);
-    dot(268, 274, 6, '#eea56a');
-    // bulbs along the top and the arch
-    const bulb = (x, y, on) => {
-      dot(x, y + 2, 8, '#6b3f3a');
-      dot(x, y, 7, on ? '#fff0b8' : '#a98f78');
-      if (on) dot(x - 2, y - 2, 2.4, '#ffffff');
-    };
-    [
-      [36, 98],
-      [66, 72],
-      [102, 64],
-      [142, 62],
-      [182, 57],
-      [220, 47],
-      [256, 32]
-    ].forEach(([x, y], i) => bulb(x, y, i !== 1 && i !== 4));
-    // where the paint has come off
-    path('M92 330 q16 -8 26 2 q8 12 -6 18 q-18 4 -20 -20', '#efc9a0');
-    path('M26 200 q8 -4 10 8 q-2 16 -10 10 z', '#f6e6c4');
-    path('M206 104 q14 -7 26 0 q-4 10 -16 9 q-12 0 -10 -9', '#f6e6c4');
-    box(292, 4, 8, 416, 0, '#6b3f3a');
+    // an edge of iron along the seam, and the ring to pull it by
+    path('M286 4 H300 V496 H286 Z', IRON);
+    for (let y = 26; y < 490; y += 42) dot(293, y, 3.6, SHEEN);
+    dot(258, 370, 14, '#2b2326');
+    dot(257, 368, 12.5, IRON);
+    dot(254, 365, 4, SHEEN);
+    path('M258 374 m-21 22 a21 21 0 1 0 42 0 a21 21 0 1 0 -42 0', '#2b2326', 9);
+    path('M258 372 m-21 22 a21 21 0 1 0 42 0 a21 21 0 1 0 -42 0', IRON, 6.5);
+    path('M241 401 q4 12 14 14', SHEEN, 2.4);
   }
 };
 // what stands round them: round clumps, light on their west side
@@ -346,7 +363,7 @@ export function doors(S, fair) {
   /* ---------------- the big doors, that slide apart before the wall ---------------- */
   const DZ = W.z + 0.66,
     SLIDE = 4.6,
-    dark = paper('#6b3f3a');
+    dark = paper('#40383c');
   const left = group(D.x, 0, DZ, wall),
     right = group(D.x, 0, DZ, wall);
   for (const [leaf, s] of [
@@ -357,11 +374,6 @@ export function doors(S, fair) {
     m.position.x = s * ((D.high * leafPic.w) / leafPic.h / 2 - 0.02);
     if (s > 0) m.rotation.y = Math.PI;
     leaf.add(m);
-    // (what has grown over them goes along)
-    const v = picture('fair-rank', vinePic, 0.95, 3, 1.4);
-    v.position.set(s * 2.35, D.high - 1.75, 0.06);
-    v.rotation.z = s * 0.12;
-    leaf.add(v);
   }
   const flat = (into, pts, z, thick, face, edge2) => {
     const m = card(pts, thick, face, edge2);
@@ -410,23 +422,28 @@ export function doors(S, fair) {
   wall.add(seam);
 
   /* ---------------- in the right leaf a hatch, and behind it two eyes ---------------- */
-  const HX = 1.95,
-    HY = 1.72,
-    HW = 0.68,
-    HH = 0.72;
-  flat(right, box(HX - HW - 0.09, HX + HW + 0.09, HY - 0.09, HY + HH + 0.09), 0.05, 0.05, dark, whiteEdge);
+  // (small: a crack to peep through, and two eyes that hardly fit in it)
+  const HX = 1.72,
+    HY = 1.78,
+    HW = 0.36,
+    HH = 0.36,
+    PEEP = 0.56;
+  flat(right, box(HX - HW - 0.07, HX + HW + 0.07, HY - 0.07, HY + HH + 0.07), 0.05, 0.05, dark, whiteEdge);
   const inside = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2, HH), plain('#1d1724'));
   inside.position.set(HX, HY + HH / 2, 0.085);
   right.add(inside);
-  const eyes = group(HX, HY + HH / 2 - 0.02, 0.095, right),
+  const peep = group(HX, HY + HH / 2, 0.095, right),
+    eyes = group(0, 0, 0, peep),
+    balls = [],
     pupils = [],
     disc = (r, c, z) => {
       const m = new THREE.Mesh(new THREE.CircleGeometry(r, 26), plain(c));
       m.position.z = z;
       return m;
     };
+  peep.scale.set(PEEP, PEEP, 1);
   for (const s of [-1, 1]) {
-    const e = group(s * 0.3, 0, 0, eyes),
+    const e = group(s * 0.265, 0, 0, eyes),
       p = group(0, 0, 0.004, e),
       ball = disc(0.25, '#fff8e8', 0),
       glint = disc(0.035, '#ffffff', 0.006);
@@ -434,12 +451,13 @@ export function doors(S, fair) {
     glint.position.set(0.035, 0.05, 0.006);
     p.add(disc(0.13, '#2c2433', 0), glint);
     e.add(ball);
+    balls.push(e);
     pupils.push(p);
   }
   const hatch = group(HX, HY, 0.14, right);
   hatch.add(
-    card(box(-HW, HW, 0, HH), 0.05, paper('#e08f4a'), whiteEdge),
-    card(box(-0.16, 0.16, 0.1, 0.19), 0.1, paper('#f4c65a'), whiteEdge)
+    card(box(-HW, HW, 0, HH), 0.05, paper('#93695a'), whiteEdge),
+    card(box(-0.1, 0.1, 0.05, 0.11), 0.1, paper('#6d6166'), whiteEdge)
   );
   S.glue(left);
   S.glue(right);
@@ -447,23 +465,27 @@ export function doors(S, fair) {
   S.glue(wings);
 
   /* ---------------- the bell on its post ---------------- */
+  // (HANG: the ring under the arm, in which the bell turns. IN: how far under that the rope is tied, inside the bell; before it hangs the bell)
   const [bx, bz] = SPOTS.bell,
-    HANG = 2.42;
+    HANG = 2.21,
+    BX = bx + 0.42,
+    IN = 0.42;
   const post = group(bx, 0, bz),
-    postCard = picture('fair-paal', postPic, 2.7, 4, 1.4);
+    postCard = picture('fair-paal', postPic, 2.7, 4, 1.6);
   postCard.position.x = 0.24;
   post.add(postCard);
-  const bell = group(bx + 0.32, HANG, bz + 0.05),
-    bellCard = picture('fair-bel', bellPic, 0.92, 4, 1.6);
-  bellCard.position.y = -0.92;
+  const bell = group(BX, HANG, bz + 0.09),
+    bellCard = picture('fair-bel', bellPic, 0.92, 4, 1.8);
+  bellCard.position.y = -0.92 + 0.075;
   bell.add(bellCard);
-  const rope = group(bx + 0.32, HANG - 0.8, bz + 0.09),
-    ropeCard = picture('fair-touw', ropePic, 1.0, 4, 1.6);
-  ropeCard.position.y = -1.0;
+  const rope = group(BX, HANG - IN, bz + 0.05),
+    ropeCard = picture('fair-touw', ropePic, 1.3, 4, 1.8);
+  ropeCard.position.y = -1.3;
   rope.add(ropeCard);
   bell.userData.walkIn = rope.userData.walkIn = true;
 
   let film = -1,
+    seen = 0,
     swing = 0,
     pull = 0,
     still = 3,
@@ -530,7 +552,7 @@ export function doors(S, fair) {
       }
       // (a whole lion: they are not sure, till she roars)
       const roars = shed && film > T0.wide - 0.35 && film < T0.wide + 0.9;
-      girl.poseName = film < 1.3 || roars ? 'up' : null;
+      if (film >= 1.15) girl.poseName = roars ? 'up' : null;
       if (shed && at(T0.wide - 0.35)) {
         sfx.lion();
         girl.hopV = 2;
@@ -541,7 +563,7 @@ export function doors(S, fair) {
         sfx.boom && sfx.boom();
       }
       if (at(0.95)) sfx.bell();
-      pull = ease(film / 0.35) * (1 - ease((film - 0.9) / 0.5));
+      pull = tug(film);
       const back = ease((film - T0.part - 0.3) / 4.4);
       for (const k of ['ax', 'span', 'tall', 'rise', 'riseTall', 'ly'])
         toy.shot[k] = ASK[k] + (INTO[k] - ASK[k]) * back;
@@ -625,6 +647,25 @@ export function doors(S, fair) {
       0.5
     );
   };
+  /** she pulls the rope, `t` seconds after she took hold of it: up on her toes, both hands round it, down with it, and let go. How far down it is */
+  const tug = t => {
+    if (t > 1.15) {
+      girl.lift = 0;
+      return 0;
+    }
+    girl.view = 'side';
+    girl.face = -1;
+    girl.poseName = t < 0.95 ? 'trek' : null;
+    const down = ease((t - 0.22) / 0.2) * (1 - ease((t - 0.85) / 0.2));
+    // (her hands do not slide along it: she is as much higher as it still has to come down)
+    girl.lift = t < 0.95 ? 0.2 * ease(t / 0.16) * (1 - ease((t - 0.22) / 0.2)) : 0;
+    // (where the rope is at that height)
+    const h = S.hand(),
+      at = rope.position.x + Math.sin(rope.rotation.z) * (rope.position.y - h.y);
+    girl.x += (S.at([at, 0])[0] - h.x) * (t < 0.95 ? 0.7 : 0);
+    girl.z += (S.at([0, bz + 0.12])[1] - girl.z) * (t < 0.95 ? 0.5 : 0);
+    return down;
+  };
   const [ox, oz] = S.at([0, 0]);
   S.tap(right, knock);
   S.tap(left, knock);
@@ -632,6 +673,7 @@ export function doors(S, fair) {
     ring,
     /** how far all of it has sunk (0 .. 1) */
     sunk: () => down,
+    tug,
     /** the doors shake */
     shiver: k => (shiver = k),
     /** the bell swings */
@@ -676,22 +718,29 @@ export function doors(S, fair) {
           sfx.jingle();
         }
       }
-      bell.rotation.z = Math.sin(swing * 26) * 0.42 * swing;
-      rope.rotation.z = Math.sin(swing * 26 - 0.7) * 0.3 * swing;
-      rope.position.y = HANG - 0.8 - pull * 0.22 - (HANG + 1) * down;
+      bell.rotation.z = Math.sin(swing * 26) * 0.42 * swing * (1 - 0.7 * pull);
+      // (it goes where the bell goes: it is tied inside it)
+      rope.rotation.z = Math.sin(swing * 26 - 0.7) * 0.16 * swing * (1 - pull);
+      rope.position.x = BX + Math.sin(bell.rotation.z) * IN;
+      rope.position.y = HANG - Math.cos(bell.rotation.z) * IN - pull * 0.2 - (HANG + 1) * down;
 
       shiver = Math.max(0, shiver - dt * 1.3);
       const f = film;
       hatch.position.x =
-        HX + (HW * 2 + 0.02) * (f < 0 ? 0 : ease((f - T0.open) / 0.45) * (1 - ease((f - T0.shut) / 0.3)));
-      if (drive) hatch.position.x = HX + (HW * 2 + 0.02) * drive.hatch;
-      eyes.visible = f > T0.open || drive?.hatch > 0;
+        HX - (HW * 2 + 0.02) * (f < 0 ? 0 : ease((f - T0.open) / 0.45) * (1 - ease((f - T0.shut) / 0.3)));
+      if (drive) hatch.position.x = HX - (HW * 2 + 0.02) * drive.hatch;
+      eyes.visible = f > T0.open || drive?.hatch > 0.3;
+      if (!eyes.visible) seen = 0;
       if (eyes.visible) {
         const go2 = (a, b, s) => (b - a) * ease((f - s) / 0.25);
         let px = go2(0, -0.09, T0.left) + go2(-0.09, 0.09, T0.right) + go2(0.09, -0.07, T0.down),
           py = go2(0, -0.1, T0.down);
         if (drive) [px, py] = drive.look;
-        for (const p of pupils) p.position.set(px, py, 0.004);
+        // (a little cross-eyed: they look at something close by, through a small hole)
+        pupils.forEach((p, i) => p.position.set(px + (i ? -0.03 : 0.03), py, 0.004));
+        // one eye is there first, and then the other
+        seen = Math.min(1, seen + dt * 2.4);
+        balls.forEach((e, i) => (e.scale.y = Math.max(0.05, ease((seen - i * 0.42) / 0.4))));
         const shut = s => 1 - Math.max(0, 1 - Math.abs(f - s) / 0.13);
         const doubt = shed ? 1 - 0.45 * ease((f - T0.down - 0.2) / 0.2) * (1 - ease((f - T0.wide + 0.1) / 0.12)) : 1;
         eyes.scale.y = drive ? drive.size[1] : Math.max(0.06, shut(T0.blink) * shut(T0.blink + 0.45) * doubt);
