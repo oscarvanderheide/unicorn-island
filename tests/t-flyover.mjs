@@ -1,20 +1,40 @@
-// Flying over the meadow's mountain (game/peaks.js). Every drawn frame, for each flight: how far her feet are over what is
+// Flying over what stands higher than she flies (game/peaks.js): the meadow's mountain, and with SET=<island> the high things there. Every drawn frame, for each flight: how far her feet are over what is
 // drawn right under them, how far the camera is over what is under it, whether something stands between the camera and her,
 // how fast she goes up and down, and whether she keeps going. Then where she can come down on the rock, and whether she gets off again.
-//   ONLY=north,south,... SPEED=1 node cdp.mjs tests/t-wei-flyover.mjs     strips tmp-shots/over-<way>.jpg
-//   CLIP=1: the ways as one film, tests/tmp/film-over.webm (then sh tests/tools/film-sheet.sh over)
+//   SET=kasteel ONLY=north,back,... SPEED=1 node cdp.mjs tests/t-flyover.mjs     strips tmp-shots/over-<way>.jpg
+//   CLIP=1: the ways as one film, tests/tmp/film-over-<island>.webm (then sh tests/tools/film-sheet.sh over-<island>)
 import fs from 'node:fs';
 import { film } from './film.mjs';
-const [OX, OZ] = [44.15, 1.53];
+const SET = process.env.SET || 'wei',
+  // [the island's own 0, 0 in the world, more for its address]
+  [OX, OZ, MORE = ''] = {
+    wei: [44.15, 1.53],
+    strand: [63.65, 33.53],
+    bos: [2.04, -34.25],
+    sneeuw: [8.04, -96.25],
+    kasteel: [165.75, -0.57],
+    regenboog: [155.05, 53.53, '&step=done']
+  }[SET];
 // [name, take off at, then fly to ...]
-const WAYS = {
+const ALL = {
+  wei: {
   north: [[57.6, 0.4], [57.6, -30]],
   back: [null, [58.6, 2]],
   gorge: [null, [36, -8], [64, -8]],
   along: [null, [66, -4.6], [50, -5.2], [60, -13], [66, -17], [57, -17]],
   wall: [[56.9, -10.0], [57.4, -24]],
   turn: [[45.4, 0.3], [45.4, -6], [49, 5], [49, -8], [54, 3]]
-};
+  },
+  strand: { tower: [[8, 2], [13.8, -4.6], [13.8, -16], [15, 4]] },
+  bos: { oak: [[20, -3], [29.2, -4.7], [29.2, -14], [29, 4]] },
+  sneeuw: { tree: [[0, 5], [0, -1.3], [0, -10], [-8.4, -8.4], [2, 5]] },
+  kasteel: { keep: [[2, 12], [2, -31], [2, -44], [-9, -26], [15.6, -27], [26, -20], [4, 4]] },
+  regenboog: {
+    street: [[-16, 12], [-10, 14], [4, 14], [15, 14], [-3, 7], [-19, 6.7], [-41.6, 5], [-31, 5], [-3, 28], [-3, 18]],
+    coaster: [[-22, 3], [-20, -45], [20, -46], [18, 4]]
+  }
+},
+  WAYS = ALL[SET];
 export default async function (t) {
   const only = (process.env.ONLY || Object.keys(WAYS).join()).split(','),
     ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m),
@@ -26,7 +46,7 @@ export default async function (t) {
       return false;
     };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?set=wei&test`);
+  await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?set=${SET}&test${MORE}`);
   await until('!!window.__p', 30);
   await t.sleep(2500);
   await t.ev(`(__p.hatched(), __p.gear({ wings: true, bell: true }), true)`);
@@ -35,11 +55,11 @@ export default async function (t) {
     const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), v = new THREE.Vector3(), w = new THREE.Vector3();
     // the island's rock and planting that stands still; not figures, not what floats in the sky
     const things = [];
-    scene.getObjectByName('wei').traverse(o => {
+    scene.getObjectByName('${SET}').traverse(o => {
       if (!o.isMesh || o.isInstancedMesh || !o.visible || o.userData.fig) return;
-      for (let q = o; q; q = q.parent) if (!q.visible || q.userData.live) return;
+      for (let q = o; q; q = q.parent) if (!q.visible || (q.userData.live && '${SET}' !== 'regenboog')) return;
       const b = new THREE.Box3().setFromObject(o);
-      if (b.max.y > 1.5 && b.max.x > ${OX + 36} && b.min.y < 11) things.push(o);
+      if (${SET === 'wei' ? `b.max.y > 1.5 && b.max.x > ${OX + 36} && b.min.y < 11` : `b.max.y > 3.4 && b.min.y < 12 && o.name !== 'sea' && !(o.material.transparent && o.material.opacity < 0.6)`}) things.push(o);
     });
     const top = (x, z) => { ray.set(v.set(x, 60, z), down); ray.far = 80; const h = ray.intersectObjects(things, false)[0]; return h ? h.point.y : 0; };
     window.__over = null;
@@ -147,6 +167,6 @@ export default async function (t) {
   if (clip) {
     const b64 = await t.ev(`new Promise(res => { __rec.onstop = () => { const f = new FileReader(); f.onload = () => res(f.result.split(',')[1]); f.readAsDataURL(new Blob(__bits)); }; __rec.stop(); })`);
     fs.mkdirSync('tests/tmp', { recursive: true });
-    fs.writeFileSync('tests/tmp/film-over.webm', Buffer.from(b64, 'base64'));
+    fs.writeFileSync(`tests/tmp/film-over-${SET}.webm`, Buffer.from(b64, 'base64'));
   }
 }

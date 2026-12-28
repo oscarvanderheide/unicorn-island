@@ -6016,7 +6016,8 @@ function stepFlight(dt) {
       to = Math.max(usual, top) + (q * q) / 4.8;
     // (with it at once, never trailing behind; only what is still wrong after taking off is made good little by little)
     let off = flight.h === null ? g + flight.alt - to : flight.h - flight.to;
-    off -= clamp(off * Math.min(1, dt * 1.6), -7 * dt, 7 * dt);
+    // (taking off right beside something high no faster than the picture can follow)
+    off -= clamp(off * Math.min(1, dt * 1.6), -4.5 * dt, 7 * dt);
     flight.to = to;
     flight.h = to + off;
     flight.alt = Math.max(0, flight.h - g);
@@ -10593,7 +10594,7 @@ function frame(now) {
         (footing0 + (playing ? 0 : girl.highUp || 0)) * cam.fy + 0.5 + cam.ly + (flies ? flight.rise : 0),
         lookZ
       ),
-      camCut ? 1 : Math.min(1, dt * (flies && flight.rise > 0 ? 6 : want.glide ? 4 : 2))
+      camCut ? 1 : Math.min(1, dt * (flies && flight.rise > 0 ? 8 : want.glide ? 4 : 2))
     );
     if (camCut) allAwake = drawn + 3;
     camCut = false;

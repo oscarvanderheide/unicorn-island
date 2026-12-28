@@ -201,7 +201,12 @@ export function castleLand(S, o = {}) {
     TURF = paper('#a2c87c', { map: grassMap, bump: grassBump }),
     TURF2 = paper('#97c073', { map: grassMap, bump: grassBump }),
     SIDE = P(STONE.side),
-    mountain = mountainMaker(root);
+    hill = mountainMaker(root),
+    // (the high ones she flies over: peaks.js)
+    mountain = (x, z, h, r, col, seed, y = -0.3) => {
+      hill(x, z, h, r, col, seed, y);
+      if (h + y > 4.4) S.peak([x, z, r * 0.5], h + y);
+    };
   const box = (w, h, d, c, x, y, z, ry = 0, to = root) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof c === 'string' ? P(c) : c);
     m.position.set(x, y + h / 2, z);

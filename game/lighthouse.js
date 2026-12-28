@@ -70,6 +70,8 @@ export function lighthouse(S, x, y, z) {
     [wx, wz] = S.at([x, z]);
   g.position.set(x, y, z);
   S.root.add(g);
+  // (she flies over it, not through it: peaks.js)
+  S.peak([x, z, 1.9], 8.1);
   const flat = col => paper(col, { extra: { flatShading: true } }),
     fold = (geo, col) => {
       const m = new THREE.Mesh(geo, flat(col));

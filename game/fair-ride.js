@@ -2008,11 +2008,17 @@ export function ride(S, fair) {
       lamps.visible = !fair.white();
       // (rowing to the castle she comes along behind it, close under the cliff: there it would stand before the lens. So as she rows
       // round the corner it slides down into the sea, all of it, like the scenery of a toy theatre, and comes up again behind her)
-      const under0 = !ph && !S.flying() && girl.z - oz < -6 && Math.abs(girl.x - ox) < 75 ? 1 : 0,
+      // (and as she comes flying: it is far too high to go over. Sooner then, from all sides, and faster, for she is quick)
+      const air = S.flying(),
+        dx = girl.x - ox,
+        dz = girl.z - oz,
+        wide = sunk > 0.5 ? 2 : 0,
+        near = air ? dz < 1 + wide && dz > -43 - wide && dx > -73 - wide && dx < 87 + wide : dz < -6 && Math.abs(dx) < 75,
+        under0 = !ph && near ? 1 : 0,
         far0 = Math.hypot(girl.x - sunkAt[0], girl.z - sunkAt[1]) > 4;
       sunkAt[0] = girl.x;
       sunkAt[1] = girl.z;
-      sunk = far0 || ph ? under0 : clamp(sunk + (under0 ? dt : -dt) / 3.4, 0, 1);
+      sunk = far0 || ph ? under0 : clamp(sunk + (under0 ? dt : -dt) / (air ? 2.3 : 3.4), 0, 1);
       whole.position.y = -44 * sunk * sunk * (3 - 2 * sunk);
       whole.visible = sunk < 1;
       if (!ph) deep.visible = false;
