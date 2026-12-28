@@ -19,6 +19,7 @@ const STEPS = 4,
   // where the boards begin, just beside the cart, and end
   NEAR = 0.7,
   EDGE = 2.2,
+  LIP = 0.13,
   oblong = (a0, b0, a1, b1) => [
     [a0, b0],
     [a1, b0],
@@ -27,8 +28,9 @@ const STEPS = 4,
   ];
 /** its floors, the highest first; to be asked for before the ground's (the first floor that holds a spot counts) */
 export function stationFloors(S) {
+  // (each reaches a little past its own edge: whoever stands close before the next step, a flat card turned to us, would have a foot inside it)
   for (let i = 0; i < STEPS; i++)
-    S.floor(DECK - i * RISE, oblong(LEFT, i ? EDGE + (i - 1) * TREAD : NEAR, RIGHT, EDGE + i * TREAD).map(q => atStation(...q)), 0, 0, i ? 0 : 0.2);
+    S.floor(DECK - i * RISE, oblong(LEFT, i ? EDGE + (i - 1) * TREAD : NEAR, RIGHT, EDGE + i * TREAD + LIP).map(q => atStation(...q)), 0, 0, i ? 0 : 0.2);
 }
 
 export function station(S, fair) {
@@ -216,6 +218,12 @@ export function station(S, fair) {
   {
     const [cx, cz] = atStation(LEFT - 0.05, NEAR);
     S.solid({ x: cx, z: cz, r: 0.18 });
+    // (and nobody stands with her feet in one of the sides)
+    for (const a of [LEFT + 0.08, RIGHT - 0.08])
+      for (let b = NEAR + 0.25; b < EDGE + STEPS * TREAD - 0.2; b += 0.28) {
+        const [sx, sz] = atStation(a, b);
+        S.solid({ x: sx, z: sz, r: 0.16 });
+      }
   }
   // (nobody waits behind the fan, where she would not be seen)
   S.wall(-47.7, 11.4, 1.3, 1.1);
