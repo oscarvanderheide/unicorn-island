@@ -143,7 +143,7 @@ of each kind with each kind of thing via `__p.likesTry`, a close-up shot of each
 
 ## The clothes shop
 
-Twenty-seven outfit pieces in five slots for sale (fifteen of them new on 2026-12-20: dresses with dots, daisies and stars; cat, bunny and dragon suits on the unicorn onesie's cut (`ONESIE` in kids.js); a party hat, a woolly hat, cat ears, a witch's hat; a scarf; a teddy and a magic wand; butterfly wings and a cape. The shop's sheet (`shopui.js` `PAGES`) has three picture tabs beside the mirror: clothes, head, and things to hold or wear on neck and back. Prices in props.js `PRICES`, 165 coins for the new batch, not yet confirmed).
+Twenty-seven outfit pieces in five slots for sale (fifteen of them new on 2026-12-20: dresses with dots, daisies and stars; cat and bunny suits on the unicorn onesie's cut (`ONESIE` in kids.js); a dragon suit with pieces of its own, `game/dragon-suit.js`: the hood is a sleeping dragon's head with its snout over her forehead, soft plates run down to a fat curled tail, and its two small wings make way for wings or a cape from the shop; all suits on a sheet: `tests/t-suits.mjs`; a party hat, a woolly hat, cat ears, a witch's hat; a scarf; a teddy and a magic wand; butterfly wings and a cape. The shop's sheet (`shopui.js` `PAGES`) has three picture tabs beside the mirror: clothes, head, and things to hold or wear on neck and back. Prices in props.js `PRICES`, 165 coins for the new batch, not yet confirmed).
 
 ## Rain and puddles
 
