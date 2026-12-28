@@ -79,6 +79,7 @@ import { bubbleOver, THOUGHTS } from './bubble.js';
 import strand from './set-strand.js';
 import regenboog from './set-regenboog.js';
 import kasteel from './set-kasteel.js';
+import { makeMist, MIST_GLSL } from './mist.js';
 import { CASTLE_MARKS } from './castleland.js';
 import grot from './set-grot.js';
 import hol from './set-hol.js';
@@ -7830,8 +7831,11 @@ const C = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
 const halfOK =
   renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float');
 let rt = null;
+// (the cloud over the castle island lies in this pass: mist.js)
+const mist = makeMist();
 const post = new THREE.ShaderMaterial({
   uniforms: {
+    ...mist.uniforms,
     tColor: { value: null },
     tDepth: { value: null },
     res: { value: new THREE.Vector2() },
@@ -7853,6 +7857,7 @@ const post = new THREE.ShaderMaterial({
     vec3 srgb(vec3 c){ c=max(c,0.); return mix(c*12.92, 1.055*pow(c,vec3(1./2.4))-.055, step(vec3(.0031308),c)); }
     float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233))+seed)*43758.5453); }
     float cocAt(vec2 uv){ float d=lin(texture2D(tDepth,uv).r); float df=(d-focus)/range; return df>0. ? clamp((df-2.6)/8.,0.,1.) : clamp((-df-2.)/4.,0.,1.); }   // sharp from 2 in front of her to 2.6 behind (x range), then softening
+${MIST_GLSL}
     void main(){
       float coc=cocAt(vUv);
       float r=coc*dof; vec3 acc=vec3(0.); float wsum=0.; vec3 bl=vec3(0.);
@@ -7869,6 +7874,10 @@ const post = new THREE.ShaderMaterial({
       }
       vec3 col=acc/wsum;
       bl=max(textureLod(tColor,vUv,3.).rgb-.85,0.)*.5+max(textureLod(tColor,vUv,4.5).rgb-.75,0.)*.8+max(textureLod(tColor,vUv,6.).rgb-.6,0.);
+      if(mOn>.5){
+        vec4 m=mistOver(vUv,lin(textureLod(tDepth,vUv,0.).r),fract(52.9829*fract(dot(floor(vUv*res),vec2(.06711,.00584)))));
+        col=mix(col,m.rgb,m.a); bl*=1.-m.a;
+      }
       col+=bl*(.25+eve*1.5);
       col=aces(col*1.05);
       // film: lifted blacks, warm highlights, a touch of teal in the shadows
@@ -10798,6 +10807,17 @@ function drawStage() {
     }
   }
   if (POST) {
+    // (only while its island is in the picture: not sunk, not sent away by a toy, and not on the map)
+    const isle = !mapCam && sets.find(s => s.name === 'kasteel' && s.root.visible);
+    mist.aim(isle ? shared.castleMist : null, {
+      eye,
+      her: [girl.x, girl.y + (girl.lift || 0) + 0.6, girl.z],
+      fog: scene.fog,
+      sun: sun3,
+      key,
+      hemi,
+      eve
+    });
     renderer.setRenderTarget(rt);
     renderer.render(scene, eye);
     renderer.setRenderTarget(null);

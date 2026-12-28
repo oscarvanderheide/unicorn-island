@@ -40,7 +40,7 @@ This is a route sketch. Before building, draw the scaled map with sight lines, h
 
 ## Enchanted mist and flight
 
-Today a landing can use open ground below the rider or nearby. A closed gate alone cannot protect a garden. Keep free flight. From high up the mountains cradle overlapping banks of softly drifting paper cloud. At first only a tiny gold flag and the very tops of the towers break through. A sunlit opening over the valley invites the rider down. On foot the mist is high overhead and the scene is clear.
+Today a landing can use open ground below the rider or nearby. A closed gate alone cannot protect a garden. Keep free flight. Real, soft mist lies over the whole island, its mountains too (not paper: paper clouds showed gaps from every side but one). At first only the castle's towers stand out of it, and a clear opening over the valley invites the rider down. On foot in the valley the mist stands round the open ground, never over it.
 
 When the player asks to land above a closed part of Castle Island, the unicorn banks gently toward a visible opening on this island and descends there. Show the journey. No teleport, unexplained refusal or jump to the neighbouring island. Never start a landing just because she flew over. Use the same rule for a direct landing and the search for nearby ground. Check an approach from the sea, a takeoff inside the valley and a turn back over a closed wall.
 

@@ -9,6 +9,8 @@ of the game, and at the top the stars, mama, the feast and home to bed.
 - **Keep it so:** she comes by air and lands in one closed valley. The castle shows itself late and all at once, at the
   top of the maze's stairs. The puzzles may be hard here, because she has learned everything on the way; they are never
   mean (`puzzle-design`). After the last key nothing is difficult any more: the ending is only reward, and takes its time.
+- **The mist is real mist, not paper:** soft from every side, over everything but the valley where she lands and the castle's towers. A part of it sinks away
+  when that part of the island opens.
 - Everything earned stays earned: gates stay open, puzzles stay toys.
 
 The waterfall pans and the floating duck keep moving from afar. Their sounds stay within seven steps of their own water and fall quiet in flight.
