@@ -30,7 +30,7 @@ Middle x -3, front at z 6.6, turned straight to the camera. Everything below is 
 - **A tap on the clock or balcony, in colour:** the moustache spins once round, a bell, the little doors fly open and paper figures of the square's own guests march from one door
   to the other behind the rail. Each tap something else goes a little wrong, in turn: one is late and runs after them; one walks the wrong way and they all bump; the
   elephant is too fat for the door and is pushed in from behind; the last one stops to wave at her. A tap during a parade: they hurry.
-- **A tap on the door:** a knock, the letter flap opens, two eyes, shut again.
+- **A tap on the door:** a knock, the letter flap opens, two eyes, shut again. Once the sisters are together again it stands open for good, with a red curtain, lamps and a red carpet: [the theatre](regenboog-theatre.md) is inside.
 - **The steps:** each a note as she hops up. Sitting on them is not made: the girls have no sitting pose yet.
 - **It never strikes by itself** after the surprise, and never blocks her: she can walk on during a parade.
 

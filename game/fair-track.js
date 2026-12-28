@@ -4,7 +4,9 @@
 //   speed(s, v, dt)  the lift pulls it up; from the top on it falls and rises as a real one does; the last straight shoots it off
 //   PART             where each piece begins, in steps along the rails
 //   fly(k, out)      off the end of the rails (k 0 to 1): up, over the top where the star hangs, and down into the sea
-//   float(k, out)    on the water, to where it is moored; drift(k, out): under a parasol back to the station
+//   float(k, out)    on the water, to where it is moored; drift(t, out): under a parasol back to the station, `t` in seconds: GLIDE through the
+//                    air, then ROLL along the tongue of paper that sticks out behind the station (TONGUE long), to a stand
+//   atStation(a, b)  a spot at the station: `a` steps ahead of the middle of what stands there, `b` to its right, in the set's measure
 // It stands in the sea north of the garden, clear of the rides, the tall parts farthest out: the station is one end, the ramp the other
 export const WATER = -0.5;
 const G = 12,
@@ -17,11 +19,21 @@ const G = 12,
 /* The rails are laid piece by piece, as with a toy train: each goes on from where the last one ended.
      go: how long, turn: degrees to the right (less than 0: left), tilt: degrees up, roll: degrees over to the right, loop: once head over heels, and how
      far aside it comes down again; lean: how much of the leaning into a bend it does by itself (1) */
-const START = { at: [-46, 0.7, 14], yaw: -52, tilt: 0 },
+// (the station lies so that its steps look at us and its back at the sea; the first bend is as long as it takes to come out where the shore lets it)
+export const START = { at: [-47.239, 0.7, 13.567], yaw: -30, tilt: 0 };
+export const atStation = (a, b) => {
+  const c = Math.cos(START.yaw * R),
+    n = Math.sin(START.yaw * R);
+  return [START.at[0] + c * a - n * b, START.at[2] + n * a + c * b];
+};
+export const TONGUE = 9.4,
+  GLIDE = 12,
+  ROLL = 4.8;
+const TOUCH = 7.6, // (how far behind the station's middle it comes down on it)
   PIECES = [
     ['station', { go: 0.8 }],
     // along the shore, and out over the sea
-    ['out', { go: 6, turn: -66 }],
+    ['out', { go: 6.4, turn: -88 }],
     ['', { go: 4.2, tilt: 5 }],
     ['', { go: 5, turn: 28, tilt: 17 }],
     ['', { go: 7.5 }],
@@ -157,6 +169,8 @@ export function track(THREE, moor = [-56.54, 20]) {
     out.up.lerpVectors(a.up, b.up, k).normalize();
     out.up0.lerpVectors(a.up0, b.up0, k).normalize();
     out.side.crossVectors(out.t, out.up).normalize();
+    // (behind the station it goes straight on: there the tongue lies)
+    if (s < 0) out.p.addScaledVector(out.t, s);
     return out;
   };
   /* off the end of the rails: thrown up as a ball is, slower and slower, and down again. Near the top time itself goes slowly (`UP_THERE`),
@@ -194,33 +208,46 @@ export function track(THREE, moor = [-56.54, 20]) {
   };
   /** how fast time goes at `q` of the flight: nearly standing still round the top, and slower again just before the water */
   const pace = q => 1 - 0.74 * ease(1 - Math.abs(q - TOP - 0.3) / 1.15) - 0.45 * ease((q - DOWN + 1.5) / 0.9);
-  /** in the ordinary cart, later: from the top of the flight slowly down under a parasol, home to the station. k: 0 to 1 */
+  /** in the ordinary cart, later: from the top of the flight slowly down under a parasol, home to the station. It comes down over the sea and
+   *  turns till it flies along the tongue, just as fast as it will roll there: so nothing jerks when the wheels touch. t: seconds */
   const top = V(),
-    drift = (k, out) => {
-      fly(TOP, out);
-      top.copy(out.p);
-      // (first down, then level and from behind, as a plane lands: in under the roof of the station and onto the beginning of the rails)
-      // (it hangs still for a moment when the parasol opens, and only then begins to sink)
-      const g = (k < 0.2 ? 2.5 * k * k : k - 0.1) / 0.9,
-        u = 1 - (1 - g) * (1 - g * 0.45),
-        w = 1 - u,
-        a = Math.atan2(P[0].t.z, P[0].t.x),
-        e = ease(k / 0.72),
-        sway = Math.sin(k * 21) * 0.13 * Math.min(1, k * 8) * (1 - ease((k - 0.55) / 0.2)),
-        [b0, b1, b2, b3] = [w * w * w, 3 * w * w * u, 3 * w * u * u, u * u * u],
-        near = [P[0].p.x - P[0].t.x * 12, P[0].p.y + 0.2, P[0].p.z - P[0].t.z * 12];
-      out.p.set(
-        top.x * (b0 + b1) + near[0] * b2 + P[0].p.x * b3 + sway * 5,
-        top.y * b0 + (top.y - 40) * b1 + near[1] * b2 + P[0].p.y * b3,
-        top.z * (b0 + b1) + near[2] * b2 + P[0].p.z * b3
-      );
-      const yaw = Math.PI / 2 + (a - Math.PI / 2) * e;
-      out.t.set(Math.cos(sway) * Math.cos(yaw), Math.sin(sway), Math.cos(sway) * Math.sin(yaw));
-      out.side.set(-Math.sin(yaw), 0, Math.cos(yaw));
-      out.up.crossVectors(out.side, out.t).normalize();
-      out.up0.copy(out.up);
+    HEAD = START.yaw * R,
+    // how fast it rolls when it comes down, and how fast it still sinks then
+    FAST = (2.2 * TOUCH) / ROLL,
+    SOFT = 0.45,
+    // (how fast it sinks, over the glide: a moment still, then evenly, and at last slower and slower)
+    sink = u => ease(u / 0.22) * (1 - ease((u - 0.5) / 0.5)),
+    SUNK = [0];
+  for (let i = 1; i <= 200; i++) SUNK.push(SUNK[i - 1] + sink((i - 0.5) / 200) / 200);
+  const drift = (t, out) => {
+    if (t >= GLIDE) {
+      const k = Math.min(1, (t - GLIDE) / ROLL);
+      at(-TOUCH * (1 - k) ** 2.2, out);
+      out.v = FAST * (1 - k) ** 1.2;
       return out;
-    };
+    }
+    fly(TOP, out);
+    top.copy(out.p);
+    const u = clamp(t / GLIDE, 0, 1),
+      f = u * 200,
+      i = Math.min(199, Math.floor(f)),
+      sunk = (SUNK[i] + (SUNK[i + 1] - SUNK[i]) * (f - i)) / SUNK[200],
+      [ex, ez] = atStation(-TOUCH, 0),
+      // (from standing still to `FAST` along the tongue, without a kink anywhere)
+      e = u * u * u * (10 - 15 * u + 6 * u * u),
+      w = -u * u * u * (4 - 7 * u + 3 * u * u) * GLIDE * FAST,
+      yaw = Math.PI / 2 + (HEAD - Math.PI / 2) * ease((u - 0.05) / 0.8),
+      sway = Math.sin(t * 1.9) * 0.13 * Math.min(1, u * 8) * (1 - ease((u - 0.55) / 0.25)),
+      // (what is left to sink at the end, so that the wheels come down softly and yet come down)
+      last = SOFT * GLIDE * u * u * u * (1 - u);
+    out.p.set(top.x + (ex - top.x) * e + w * Math.cos(HEAD) + sway * 3, top.y + (START.at[1] - top.y) * sunk + last, top.z + (ez - top.z) * e + w * Math.sin(HEAD));
+    out.t.set(Math.cos(sway) * Math.cos(yaw), Math.sin(sway), Math.cos(sway) * Math.sin(yaw));
+    out.side.set(-Math.sin(yaw), 0, Math.cos(yaw));
+    out.up.crossVectors(out.side, out.t).normalize();
+    out.up0.copy(out.up);
+    out.v = 0;
+    return out;
+  };
   /** on the water, from where they fell in to the jetty. k: 0 to 1 */
   const WLEN = Math.hypot(moor[0] - LAND[0], moor[1] - LAND[1]),
     float = (k, out) => {

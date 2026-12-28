@@ -1,8 +1,8 @@
 // The teacups on the garden's lawn (docs/islands/regenboog-townhall.md, "What moves"). A big round saucer that turns, four cups
 // on it that each spin by themselves, and a teapot in the middle that blows bubbles: the harder the cups go, the more.
 //   white      a tap: half a turn, three slow notes, and the cup she touched goes round once. Somebody in there giggles
-//   a tap      they stand in line before the saucer until it has slowed down and stands still, cups and all. Then she walks to the cup she
-//              tapped and gets in, her sister into the next, the unicorn into the third; and only then it starts again
+//   a tap      at once it slows down and stands still within about three seconds, cups and all, never faster than it went. All three walk
+//              to their cups (hers is the one she tapped) and hop in together; and only then it starts again
 //   the bather in the fourth cup lives a capybara (fair-bather.js), up to its chest in hot tea, an orange on its head. It stays as calm
 //              as can be: only the orange leaves its head when its cup flies round, and spins above it till it is over. A tap: it
 //              ducks, the orange floats, and up it comes with its cheeks full and blows; the orange dances on the jet, higher with
@@ -32,6 +32,7 @@ import {
 import { SPOTS } from './fair.js';
 import { BATHER, ORANGE, JET } from './fair-bather.js';
 import { run } from './sister.js';
+import { coast } from './fair-play.js';
 
 const TAU = Math.PI * 2,
   CREAM = '#fff4e2',
@@ -207,6 +208,8 @@ export function teacups(S, fair) {
   /* ---------------- how it goes round ---------------- */
   let turn = 0,
     speed = 0,
+    // coming to rest after a tap ({ go: its coast, until: how long it waits for her there }); null: it goes as it likes
+    halt = null,
     push = 0,
     notes = 0,
     rides = 0,
@@ -215,13 +218,29 @@ export function teacups(S, fair) {
     lidV = 0,
     rattle = 0,
     popped = 0,
-    // the ride: { does: 'line' | 'stop' | 'in' | 'go' | 'slow' | 'out', her }; and how far the saucer still turns before it stands still
-    on = null,
-    left = 0;
+    // the ride: { does: 'in' | 'go' | 'slow' | 'out', her }
+    on = null;
   const place = c => c.a - turn,
     spot = (th, r) => S.at([cx + Math.cos(th) * r, cz + Math.sin(th) * r]);
   const whirl = (c, by) => {
     c.w = clamp(c.w + (c.w < 0 ? -by : by), -MAX, MAX);
+  };
+  /** how far from right behind the pot the nearest cup is, once the saucer has turned `by` further */
+  const clear = by => {
+    const a = round(place(cups[0]) - by - FRONT) % (Math.PI / 2);
+    return Math.min(a, Math.PI / 2 - a);
+  };
+  /** stop, within about three seconds and no faster than it goes: where no cup is right behind the pot and, if it can, with
+   *  cup `c` on the near side */
+  const stop = (c, wait = 1) => {
+    const v = Math.max(speed, 0.05);
+    let best = 0,
+      score = -Infinity;
+    for (let d = v * 0.5; d <= v * 2.7; d += v * 0.05) {
+      const s = Math.min(clear(d), 0.36) * 10 + (c && Math.sin(place(c) - d) > 0.3 ? 1 : 0) - d / v / 20;
+      if (s > score) [best, score] = [d, s];
+    }
+    halt = { go: coast(v, best), left: best, until: wait };
   };
   const lidUp = v => {
     if (lidY > 0.02) return;
@@ -487,18 +506,42 @@ export function teacups(S, fair) {
       them.push({ kind: 'kid', f: z, deep: 0.36, t: 0, k: 0 });
     if (u && !u.away && u.g.visible && Math.hypot(u.x - girl.x, u.z - girl.z) < 9)
       them.push({ kind: 'uni', f: u, deep: clamp(RIM + 0.84 - (u.H || 1.1), 0.3, 0.6), t: 0, k: 0 });
-    // the line: beside each other along the saucer's edge, so that nobody hides anybody
-    const LINE = [0, 1, 2].map(n => spot(FRONT - n * 0.37, EDGE + 0.5 + n * 0.12)),
-      // nobody's cup right behind the pot, when it stops
-      clear = far => {
-        const a = round(place(cups[0]) - far - FRONT) % (Math.PI / 2);
-        return a > 0.36 && a < 1.21;
-      };
     let t = 0,
       rest = 0;
-    // (the cup she tapped is hers; the others take the nearest that is left)
-    if (c && !c.who) her.mine = c;
-    on = { does: 'line', her, leave: () => leave() };
+    on = { does: 'in', her, leave: () => leave() };
+    // (stopped already by the tap; else now)
+    if (!halt) stop(c);
+    halt.until = Infinity;
+    // where each cup comes to stand; her own is the one she tapped, or the nearest; the others' so that nobody's way crosses another's:
+    // round the saucer they stand in the same order as their cups, with `at` counted from the back, the way round that nobody takes
+    const at = th => round(th + Math.PI / 2),
+      stands = q => at(Math.atan2(q.f.z - wz, q.f.x - wx)),
+      final = q => place(q) - halt.left,
+      free = cups.filter(q => !q.who);
+    her.mine = c && !c.who ? c : free.slice().sort((a, b) => Math.sin(final(b)) - Math.sin(final(a)))[0];
+    const others = them.slice(1),
+      rest2 = free.filter(q => q !== her.mine).map(q => [q, at(final(q))]);
+    let best = null,
+      least = Infinity;
+    const pick = (got, left2) => {
+      if (got.length === others.length) {
+        const all = [[her, at(final(her.mine))], ...others.map((q, i) => [q, got[i][1]])];
+        let cost = 0;
+        for (const [q, a] of all) cost += Math.abs(a - stands(q));
+        for (const [q, a] of all)
+          for (const [o, b] of all) if (q !== o && (stands(q) - stands(o)) * (a - b) < 0) cost += 20;
+        if (cost < least) [best, least] = [got, cost];
+        return;
+      }
+      for (const x of left2)
+        pick(
+          [...got, x],
+          left2.filter(y => y !== x)
+        );
+    };
+    pick([], rest2);
+    others.forEach((q, i) => (q.mine = best[i][0]));
+    for (const q of them) q.to = spot(final(q.mine), EDGE + 0.5);
     const goOn = does => {
       on.does = does;
       rest = 0;
@@ -506,9 +549,7 @@ export function teacups(S, fair) {
     const leave = () => {
       if (on.does !== 'go') return;
       goOn('slow');
-      // (as soon as it can: when her cup comes by the front half)
-      left = 0.5;
-      while (left < TAU && !(clear(left) && Math.sin(place(her.cup) - left) > 0.5)) left += 0.01;
+      stop(her.cup, Infinity);
     };
     /** the cup under a finger; the pot; or null, beside the saucer */
     const under = (px, py) => {
@@ -578,19 +619,18 @@ export function teacups(S, fair) {
         }
         if (on.does === 'go' && (rest += dt) > 34) leave();
         if (her.giddy > GIDDY) leave();
-        // (away from it with the stick while they still stand in line)
-        if (inp?.y > 0.5 && t > 1 && (on.does === 'line' || on.does === 'stop')) for (const q of them) q.done = true;
-        const calm = Math.abs(speed) < 0.01 && !left && cups.every(c => Math.abs(c.w) < 0.12);
-        if (on.does === 'line' && (them.every(q => q.there) || t > 7) && (rest += dt) > 0.5) {
-          goOn('stop');
-          // (it slows down from the pace it has)
-          left = 0.3;
-          while (!clear(left)) left += 0.01;
-        } else if (on.does === 'stop' && calm && (rest += dt) > 0.4) goOn('in');
-        else if (on.does === 'in' && them.every(q => q.cup && q.k >= 1) && (rest += dt) > 0.8) {
-          goOn('go');
-          sfx.chime();
-          sfx.cheer();
+        // (away from it with the stick while nobody has got in yet)
+        if (inp?.y > 0.5 && t > 1 && on.does === 'in' && them.every(q => !q.cup)) for (const q of them) q.done = true;
+        const calm = !halt?.go && Math.abs(speed) < 0.01 && cups.every(c => Math.abs(c.w) < 0.12);
+        if (on.does === 'in') {
+          // (all at the same time: once everybody stands by their cup and nothing moves, they hop in together)
+          if (calm && them.every(q => !q.cup && !q.done && (q.there || t > 7))) for (const q of them) into(q.mine, q);
+          else if (them.every(q => q.cup && q.k >= 1) && (rest += dt) > 0.8) {
+            goOn('go');
+            halt = null;
+            sfx.chime();
+            sfx.cheer();
+          }
         } else if (on.does === 'slow' && calm && (rest += dt) > 0.3) goOn('out');
         them.forEach((q, i) => {
           const f = q.f;
@@ -598,22 +638,8 @@ export function teacups(S, fair) {
           q.t += dt;
           if (q.kind === 'uni') f.busy = true;
           if (!q.cup) {
-            // its turn, once the one before it is on its way into a cup; till then its place in the line
-            const turn = on.does === 'in' && (!i || them[i - 1].k > 0.6);
-            if (turn && !q.mine) {
-              const taken = them.map(o => o.mine),
-                [ax, az] = [f.x - wx, f.z - wz];
-              q.mine = cups
-                .filter(c => !c.who && !taken.includes(c))
-                .sort((a, b) => Math.cos(place(b) - Math.atan2(az, ax)) - Math.cos(place(a) - Math.atan2(az, ax)))[0];
-            }
-            const n = i - them.filter((o, j) => j < i && o.gone).length,
-              [x, z] = turn ? spot(place(q.mine), EDGE + 0.5) : LINE[n];
-            q.gone = turn;
-            q.there = run(f, x, z, dt, 3.4);
-            if (!q.there) return;
-            f.view = q.kind === 'uni' ? 'side' : 'back';
-            if (turn) into(q.mine, q);
+            q.there = run(f, ...q.to, dt, 3.4);
+            if (q.there) f.view = q.kind === 'uni' ? 'side' : 'back';
             return;
           }
           if (on.does === 'out') {
@@ -630,7 +656,7 @@ export function teacups(S, fair) {
         });
         if (!them.every(q => q.done)) return;
         on = null;
-        left = 0;
+        halt = null;
         S.stopPlay();
         for (const { f } of them) [f.yaw, f.poseName, f.lift, f.lean, f.walking] = [null, null, 0, 0, false];
       }
@@ -648,6 +674,9 @@ export function teacups(S, fair) {
     if (fair.white()) return tapWhite(c);
     if (c === tub) return dip();
     sfx.knock();
+    if (S.playing()) return;
+    // (it begins to stop at the tap, and waits there for her)
+    if (!halt) stop(c, 9);
     const [x, z] = spot(FRONT, EDGE + 0.5);
     S.walkThen(x, z, () => ride(c), 0.7);
   };
@@ -674,16 +703,16 @@ export function teacups(S, fair) {
       if (on && S.playing()?.name !== 'theekopjes') {
         for (const c of cups) if (c !== tub) c.who = null;
         on = null;
-        left = 0;
+        halt = null;
       }
-      if (left > 0) {
-        // it slows down, no faster than it went, and stops there
-        speed += (Math.min(speed, 0.04 + left * 0.9) - speed) * Math.min(1, dt * 9);
-        speed = Math.max(speed, 0.04);
-        const by = Math.min(left, speed * dt);
-        turn += by;
-        left -= by;
-        if (left < 1e-4) left = speed = 0;
+      // (she went somewhere else after all)
+      if (halt && !on && (white || (halt.until -= dt) < 0)) halt = null;
+      if (halt) {
+        const k = halt.go?.(dt);
+        speed = k?.v ?? 0;
+        turn += k?.by ?? 0;
+        halt.left -= k?.by ?? 0;
+        if (k?.done) halt.go = null;
       } else {
         const does = on?.does ?? 'line',
           goal = white ? push * 2.6 : does === 'go' ? 0.75 : does === 'line' ? 0.22 : 0;
@@ -695,7 +724,7 @@ export function teacups(S, fair) {
       let sum = 0;
       for (const c of cups) {
         const th = place(c),
-          still = on && on.does !== 'line' && on.does !== 'go',
+          still = halt && on?.does !== 'go',
           rest = white || still ? 0 : on?.does === 'go' ? 0.9 : 0.35,
           slow = still ? 1.6 : white ? 1.4 : 0.32;
         c.w += ((c.w < 0 ? -rest : rest) - c.w) * (1 - Math.exp(-dt * slow));

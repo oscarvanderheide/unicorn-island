@@ -835,7 +835,7 @@ export default {
     // (her card is about 0.7 wide: a margin of half that, or she walked into the side walls)
     S.floor(0, rect(-W / 2 + 0.38, -D / 2 + 0.1, W / 2 - 0.38, D / 2 - 0.02));
     // walking down over the doormat is the way out, and only there (Oscar, 2026-12-23: the whole front of the room was one)
-    S.door('voordeur', [-0.6, D / 2 - 0.3, 0.6, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1]);
+    S.door('voordeur', [-0.6, D / 2 - 0.3, 0.6, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1]).byTap = 0.5;
 
     /* ---------------- a bed is a toy: she hops on and lies down under her blanket; any push or a touch and she is up again ---------------- */
     // over a sleeper's head: her head across, the top of her own card up. (Only the card's own sheet: other things hang on it, hidden

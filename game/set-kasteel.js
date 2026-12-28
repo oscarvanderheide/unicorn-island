@@ -60,6 +60,17 @@ export default {
         const u = Math.max(0, Math.min(1, (x - 10.3) / 4.6));
         return L + 0.85 * Math.sin(u * Math.PI) ** 1.4;
       };
+    // what else stands higher than she flies (peaks.js): the keep and its high tower, the two buildings before it, the great blooms
+    // by the springs and the little dome in the valley. (The hills say so themselves: castleland.js)
+    for (const [x0, z0, x1, z1, h] of [
+      [-5.3, -33.4, 9.3, -28.4, 10],
+      [2.8, -33.4, 5.7, -30.4, 11.8],
+      [-11.9, -27.4, -6.9, -23.8, 9.7],
+      [13.2, -28.3, 18, -25.5, 8.7],
+      [-23.8, -7.4, -21, -6.6, 7.5],
+      [-10.4, 6.1, -9.4, 6.9, 5.6]
+    ])
+      S.peak(rect(x0, z0, x1, z1), h);
     const land = castleLand(S, {
       bridges: [
         { h: 0.09, pts: rect(-18.9, 9.4, -15.9, 10.6) },

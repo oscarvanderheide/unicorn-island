@@ -208,6 +208,9 @@ export default {
     /* ---------------- the things ---------------- */
     const tree = christmasTree(S, 0, H, -1.3);
     const shop = workshop(S, -9.6, H, -8.1);
+    // (higher than she flies: she goes over them, peaks.js)
+    S.peak([0, -1.3, 1.5], 5.4);
+    S.peak([-8.4, -8.4, 0.8], 5.6);
     const igloos = [igloo(S, 10.2, H, -7.4, 1.55), igloo(S, 13.7, H, -4.9, 1.0), igloo(S, 6.6, H, -8.6, 1.05)];
     // lanterns where the ways begin: two at the landing, one at each way out of the square, one where the yard's way ends
     for (const [x, z] of [

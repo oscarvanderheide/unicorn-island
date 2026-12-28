@@ -5,6 +5,7 @@
 //   kidPoints('anna', view, pose, f) -> where her hand, the top of her head and her seat are (for things she holds or sits on)
 // Plain (no pose, nothing on) she is drawn exactly as before the dolls had joints.
 import { maneBehind, maneFront, maneBack, lionTail, lionNose } from './lion-suit.js';
+import { DRAGON, hoodBehind, hoodFront, hoodSideBehind, hoodSide, hoodBack, tummy, backSide, backBack, dragonTail, dragonIcon, backRound, tailSize } from './dragon-suit.js'; // prettier-ignore
 import { E, S, C, U, P, TAU, piece, ink, line, swing, WALK } from './cut.js';
 
 export const KID = {
@@ -89,8 +90,11 @@ export const POSES = [
   'vaar',
   'leeg',
   'koud',
-  'sup'
+  'sup',
+  'schom'
 ];
+/** how far a rope of the forest's swing is from her middle, in her drawing (200 to a step) */
+export const SWING_ROPE = 50;
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
  *  Both arms straight and side by side swing to one side, the hips to the other; the arm that crosses her belly is in
  *  front of her, the one out on its own side behind her, and on the next swing they change over */
@@ -223,7 +227,8 @@ const ONESIE = {
   onesie: { kind: 'unicorn', c: PINK, c2: PINK2, belly: '#FBD9E6', btn: '#F58DB9' },
   onesiepoes: { kind: 'cat', c: '#F2A65A', c2: '#D6883C', belly: '#FCE6C8', btn: '#C9722E' },
   onesiekonijn: { kind: 'rabbit', c: '#EFE9F7', c2: '#CFC3E2', belly: '#FBD9E6', btn: '#F58DB9' },
-  onesiedraak: { kind: 'dragon', c: '#7CC48A', c2: '#5BA66C', belly: '#F7E29A', btn: '#F2994B' }
+  // (its hood, belly, plates and tail are its own: dragon-suit.js)
+  onesiedraak: { kind: 'dragon', c: DRAGON.c, c2: DRAGON.c2 }
 };
 /** the suit she has on (its colours and kind), or undefined */
 const ones = wear => ONESIE[wear.dress];
@@ -242,7 +247,7 @@ const arc = (x, y, r0, r1, a0, a1, n = 14) => {
   }
   return P([...out, ...inn]);
 };
-/** what stands on the hood: the unicorn's ears and gold horn, the cat's ears, the bunny's long ears, the dragon's horns */
+/** what stands on the hood: the unicorn's ears and gold horn, the cat's ears, the bunny's long ears */
 function hoodTop(g, on, x, y, r, tilt = 0) {
   const kind = on.kind;
   for (const s of [-1, 1]) {
@@ -251,18 +256,7 @@ function hoodTop(g, on, x, y, r, tilt = 0) {
     if (kind === 'rabbit') {
       piece(g, on.c, E(ex + s * 2, ey - 14, 7.5, 21, s * 0.22), 0.7);
       ink(g, on.belly, E(ex + s * 2, ey - 14, 3.4, 15, s * 0.22));
-    } else if (kind === 'dragon')
-      piece(
-        g,
-        '#F7E29A',
-        S([
-          [ex - 6, ey + 5],
-          [ex + s * 4, ey - 15],
-          [ex + 6, ey + 4]
-        ]),
-        0.7
-      );
-    else {
+    } else {
       const big = kind === 'cat' ? 1.25 : 1;
       piece(
         g,
@@ -307,11 +301,9 @@ function hoodTop(g, on, x, y, r, tilt = 0) {
     [hx + 3, hy - 11]
   ]);
 }
-const CREST = ['#F2994B', '#F7D04A'];
-/** down the hood: the unicorn's rainbow mane, the dragon's crest of bumps; the cat and the bunny have none */
+/** down the hood: the unicorn's rainbow mane; the cat and the bunny have none */
 function maneTuft(g, pts, on) {
-  const cols = on.kind === 'unicorn' ? MANE : on.kind === 'dragon' ? CREST : null;
-  if (cols) pts.forEach(([x, y], i) => piece(g, cols[i % cols.length], E(x, y, 6.5, 6.5), 0.5));
+  if (on.kind === 'unicorn') pts.forEach(([x, y], i) => piece(g, MANE[i % MANE.length], E(x, y, 6.5, 6.5), 0.5));
 }
 function tail(g, x, y, d, on) {
   if (on.kind === 'cat') {
@@ -323,31 +315,7 @@ function tail(g, x, y, d, on) {
     piece(g, '#FFFDF8', E(x - d * 9, y + 6, 9, 9), 0.6);
     return;
   }
-  if (on.kind === 'dragon') {
-    piece(
-      g,
-      on.c2,
-      S([
-        [x, y - 2],
-        [x - d * 20, y + 4],
-        [x - d * 34, y + 18],
-        [x - d * 16, y + 15],
-        [x, y + 12]
-      ]),
-      0.5
-    );
-    piece(
-      g,
-      CREST[0],
-      P([
-        [x - d * 27, y + 10],
-        [x - d * 40, y + 12],
-        [x - d * 33, y + 22]
-      ]),
-      0.4
-    );
-    return;
-  }
+  if (on.kind === 'dragon') return dragonTail(g, x + d * 6, y, -d);
   MANE.forEach((c, i) =>
     piece(
       g,
@@ -1060,27 +1028,6 @@ function rig(o, view, pose, f) {
       r.footN = [cx + 6 + k, o.foot - 2];
       r.footF = [cx - 6 - k, o.foot - 2];
     }
-    // on her back in the ball pit (fair-bath-moves.js lays the card down, her face to the sky): her feet kick, her arms go up and down
-    // beside her in turn
-    if (pose === 'rug') {
-      const a = (f / WALK) * TAU,
-        k = Math.sin(a * 2) * 9,
-        arm = ([x, y], u) => [x + Math.sin(u) * A * 1.08, y - Math.cos(u) * A * 1.08];
-      r.shN = [cx + 6, sh];
-      r.shF = [cx - 2, sh];
-      r.handN = arm(r.shN, 1.95 + 0.7 * Math.sin(a));
-      r.handF = arm(r.shF, 1.95 - 0.7 * Math.sin(a));
-      r.footN = [cx + 6 + k, o.foot - 2];
-      r.footF = [cx - 6 - k, o.foot - 2];
-      r.bent = true;
-    }
-    // a big ball between her two hands before her chest, and thrown from there, underhand
-    if (pose === 'gooi0' || pose === 'gooi1') {
-      const out = pose === 'gooi1';
-      r.handN = out ? [cx + 13 + A * 1.04, sh - 2] : [cx + 30, sh + 17];
-      r.handF = out ? [cx + 8 + A * 1.1, sh - 10] : [cx + 35, sh + 8];
-      r.bent = true;
-    }
     // (lying along the water or diving through it, her head is up, looking where she goes: turned back about her neck)
     if (pose === 'swim' || diving) {
       const px = cx + 2,
@@ -1127,16 +1074,31 @@ function rig(o, view, pose, f) {
     // (her knees towards us, her shins down)
     const l = o.foot - o.hem - 22,
       a = (f / ROEI) * TAU;
-    r.legs = [
-      [-9, l],
-      [9, l]
-    ];
+    // (from behind there is only the bench to see: her legs are on its other side)
+    r.legs =
+      view === 'back'
+        ? []
+        : [
+            [-9, l],
+            [9, l]
+          ];
     r.armsFront = view === 'front';
     // (her two fists one behind the other on the oar, or in her lap)
     const row = pose === 'vaar',
       y = row ? sh + A * (0.56 - 0.12 * Math.sin(a)) : sh + A * 0.86;
     r.handL = [cx - 8, y];
     r.handR = [cx + 8, y + (row ? 3 : 0)];
+  }
+  // on the swing under the bough (toys.js), towards us: each fist round its own rope, SWING_ROPE from her middle
+  if (pose === 'schom') {
+    r.legs = [
+      [-9, L * 0.45],
+      [9, L * 0.45]
+    ];
+    r.big = view === 'front';
+    r.handL = [cx - SWING_ROPE, sh - 10];
+    r.handR = [cx + SWING_ROPE, sh - 10];
+    r.armsFront = view === 'front';
   }
   if (pose === 'sit') {
     r.legs = [
@@ -1210,7 +1172,7 @@ function rig(o, view, pose, f) {
   if (wild) {
     r.hairUp = +wild[2] ? 0.85 : 0.6;
     r.yell = wild[1] !== 'duik';
-      r.puff = !r.yell;
+    r.puff = !r.yell;
     r.k = +wild[2] ? 7 : -7;
     if (wild[1] === 'gil') {
       const w = +wild[2] ? 4 : -4;
@@ -1284,7 +1246,13 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
   // (rowing: her two fists, for what closes them round the oar, boat.js; from behind her back hides them)
   if (pose === 'vaar') {
     const fists = view === 'side' ? [r.handN, r.handF] : view === 'front' ? [r.handL, r.handR] : [];
-    return { hand: fists[0] || r.handL, hold: view === 'side' ? r.handN : [r.cx, (r.handL[1] + r.handR[1]) / 2], top, seat, fists };
+    return {
+      hand: fists[0] || r.handL,
+      hold: view === 'side' ? r.handN : [r.cx, (r.handL[1] + r.handR[1]) / 2],
+      top,
+      seat,
+      fists
+    };
   }
   if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar, foot: r.footN };
   if (pose === 'spade') {
@@ -1325,8 +1293,9 @@ const sock = (g, o, [x, y], toe, turn = null) => {
   g.restore();
 };
 /** the dress, a little A, with a band at the hem; a bought dress is another colour, the rainbow one is six strips */
-function dress(g, o, cx, wear, back = false) {
-  cloth(g, o, cx, wear);
+function dress(g, o, cx, wear, view = 'front') {
+  const back = view === 'back';
+  cloth(g, o, cx, wear, view);
   if (wear.dress === 'piraat' && !back) pirateCoat(g, o, cx);
 }
 /** the pirate's coat stands open over a striped shirt, with a belt and a gold buckle (over a dress and over a boy's shirt) */
@@ -1366,7 +1335,7 @@ function patch(g, x, y, from, to) {
   line(g, '#2E3350', 2.6, [from, [x, y - 4], to]);
   piece(g, '#2E3350', E(x, y, 9, 9.5), 0.5);
 }
-function cloth(g, o, cx, wear) {
+function cloth(g, o, cx, wear, view) {
   if (o.boy && !ones(wear)) {
     shirt(g, o, cx, wear);
     return;
@@ -1374,11 +1343,8 @@ function cloth(g, o, cx, wear) {
   const on = ones(wear);
   if (on) {
     // the onesie: a rounded suit with a pale belly and three heart buttons
-    const w1 = 24 + (o.hem - o.neck) * 0.04;
-    piece(
-      g,
-      on.c,
-      S([
+    const w1 = 24 + (o.hem - o.neck) * 0.04,
+      body = S([
         [cx - 16, o.neck - 4],
         [cx + 16, o.neck - 4],
         [cx + 19, o.neck + 10],
@@ -1388,8 +1354,12 @@ function cloth(g, o, cx, wear) {
         [cx - w1 + 4, o.hem + 8],
         [cx - w1, o.hem - 8],
         [cx - 19, o.neck + 10]
-      ])
-    );
+      ]);
+    piece(g, on.c, body);
+    if (on.kind === 'dragon') {
+      if (view !== 'back') tummy(g, body, cx, o.neck, o.hem, view === 'side');
+      return;
+    }
     ink(g, on.belly, E(cx, (o.neck + o.hem) / 2 + 6, 11, (o.hem - o.neck) * 0.3));
     for (let k = 0; k < 3; k++) ink(g, on.btn, E(cx, o.neck + 10 + k * 13, 2.6, 2.6));
     return;
@@ -2216,6 +2186,7 @@ export function drawWearIcon(g, id) {
     return;
   } // (at full size the tips reached past the card's edges and were cut off: in the shop window, on the rail, in the shop sheet)
   const on = ONESIE[id];
+  if (on?.kind === 'dragon') return dragonIcon(g);
   if (on) {
     g.save();
     g.translate(60, 64);
@@ -2918,6 +2889,7 @@ function kidSide(g, o, R, wear, eyes) {
   const boy = o.boy && !on,
     sc = shirtCol(o, wear),
     suit = wear.leeuw || '',
+    dragon = on?.kind === 'dragon',
     ho = on || suit.includes('m') ? tucked(o) : o;
   // (bent over, all but her legs is turned about her waist: the legs are drawn with that undone)
   const H = R.hinge,
@@ -2959,8 +2931,9 @@ function kidSide(g, o, R, wear, eyes) {
   }
   onHead(g, R, () => falling(g, R, o, () => hairSideBehind(g, ho, R)));
   if (!R.toe && !R.over) nearLeg();
-  dress(g, o, cx, wear);
-  if (!o.boy || on) collar(g, o, cx);
+  if (dragon) backSide(g, cx - 17, o.neck + 6, cx - 23, o.hem - 12);
+  dress(g, o, cx, wear, 'side');
+  if ((!o.boy || on) && !dragon) collar(g, o, cx);
   if (wg) {
     wing(g, cx - 14, sh + 6, -1, 0.85, false, wg);
     piece(g, wg[0], E(cx - 13, sh + 8, 5, 6), 0.6);
@@ -2978,7 +2951,7 @@ function kidSide(g, o, R, wear, eyes) {
       g,
       [0, 1, 2, 3, 4].map(i => [cx + 16 - i * 5.5, o.neck + 3 + Math.sin((i / 4) * Math.PI * 0.85) * 13])
     );
-  if (wear.neck === 'sjaal') scarf(g, cx + 3, o.neck, 11, 9);
+  if (wear.neck === 'sjaal') scarf(g, cx + 3, o.neck + (dragon ? 7 : 0), 11, 9);
   // (hugging or with her hands together, what she carries in her hand is put away)
   if (!R.kneel && !R.bent) held(g, wear.hand, R.handN[0] + 2, R.handN[1] + 3);
   // near arm with a round hand (thinking, it is bent up to her chin: drawn after her face)
@@ -3006,11 +2979,14 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
   const suit = wear.leeuw || '',
     mane = suit.includes('m');
   if (mane) maneBehind(g, cx + 2, hy, r);
+  const dragon = on?.kind === 'dragon';
+  if (dragon) hoodSideBehind(g, cx + 4, hy, r);
   hairSideBack(g, ho, R);
   piece(g, o.skin, E(cx + 4, hy, r, r - 1));
   hairSideTop(g, ho, R);
   if (mane) maneFront(g, cx + 4, hy, r, true);
-  if (on) {
+  if (dragon) hoodSide(g, cx + 4, hy, r);
+  else if (on) {
     piece(g, on.c, arc(cx + 4, hy, r - 8, r + 9, Math.PI * 0.62, Math.PI * 1.86));
     maneTuft(
       g,
@@ -3039,7 +3015,17 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
     hmm(g, cx + 21, hy + 21, o.mouth);
     chinArm(g, sk, sk2, R.shN, R.elbowN, R.handN);
     if (boy) sleeve(g, sc, R.shN, R.elbowN);
-  } else if (R.puff) puffed(g, o, [[cx + 32, hy + 17, 10], [cx + 6, hy + 18, 8.5]], cx + 21, hy + 19);
+  } else if (R.puff)
+    puffed(
+      g,
+      o,
+      [
+        [cx + 32, hy + 17, 10],
+        [cx + 6, hy + 18, 8.5]
+      ],
+      cx + 21,
+      hy + 19
+    );
   else if (R.yell) yell(g, cx + 20, hy + 18, 9);
   else if (o.mood)
     moody(g, o.mood, [cx + 8, hy + 6], [cx + 28, hy + 6], [cx + 20, hy + 21], wear.baard ? '#4a2320' : o.mouth, [
@@ -3194,6 +3180,7 @@ function kidFB(g, o, R, wear, eyes, back) {
     on = ones(wear),
     suit = wear.leeuw || '',
     mane = suit.includes('m'),
+    dragon = on?.kind === 'dragon',
     ho = on || mane ? tucked(o) : o;
   const boy = o.boy && !on;
   // (`only` 'L' or 'R': that one arm, for the floss, where one is in front of her and the other behind)
@@ -3215,6 +3202,7 @@ function kidFB(g, o, R, wear, eyes, back) {
   const hip = R.hip || 0;
   const wg = WINGS[wear.back];
   if (!back && suit.includes('s')) lionTail(g, cx + 14, o.hem - 18, 1);
+  if (!back && dragon) dragonTail(g, cx + 12, o.hem - 12, 1, tailSize(o));
   if (!back && wg) {
     wing(g, cx + 12, sh + 2, 1, 1, false, wg);
     wing(g, cx - 12, sh + 2, -1, 1, false, wg);
@@ -3277,7 +3265,11 @@ function kidFB(g, o, R, wear, eyes, back) {
     const k = hip / (thigh - o.neck);
     g.transform(1, 0, k, 1, -k * o.neck, 0);
   }
-  dress(g, o, cx, wear, back);
+  dress(g, o, cx, wear, back ? 'back' : 'front');
+  if (dragon && back) {
+    backBack(g, cx, o.neck + 6, o.hem - 14);
+    dragonTail(g, cx + 2, o.hem - 10, 1, tailSize(o), on.c);
+  }
   if (hip) g.restore();
   for (const [dx, up] of R.soles || []) {
     const y = o.hem - 2 - up;
@@ -3286,19 +3278,19 @@ function kidFB(g, o, R, wear, eyes, back) {
     ink(g, o.shoe2, E(cx + dx, y, 5.4, 8.2));
   }
   if (!back) {
-    if (!boy) collar(g, o, cx);
+    if (!boy && !dragon) collar(g, o, cx);
     if (wear.back === 'cape') {
       piece(g, RED, C(cx - 13, o.neck - 3, cx + 13, o.neck - 3, 3.2), 0.4);
       piece(g, GOLD, E(cx, o.neck - 1, 4, 4), 0.4);
     }
-  } else if (!boy)
+  } else if (!boy && !dragon)
     piece(g, dress2(o, wear), U(E(cx - 6, o.neck + 16, 7, 4.5, 0.5), E(cx + 6, o.neck + 16, 7, 4.5, -0.5)), 0.5); // a little bow at the back of the dress
   if (!back && wear.neck === 'ketting')
     beads(
       g,
       [0, 1, 2, 3, 4, 5, 6].map(i => [cx + (i / 3 - 1) * 13, o.neck + 3 + Math.sin((i / 6) * Math.PI) * 15])
     );
-  if (wear.neck === 'sjaal') scarf(g, cx, o.neck, 13, back ? 0 : 8);
+  if (wear.neck === 'sjaal') scarf(g, cx, o.neck + (dragon ? 7 : 0), 13, back ? 0 : 8);
   {
     const h = back ? R.handL : R.handR;
     held(g, wear.hand, h[0] + (back ? -1 : 1), h[1] + 3);
@@ -3319,7 +3311,8 @@ function kidFB(g, o, R, wear, eyes, back) {
     tip();
     piece(g, o.skin2, U(E(cx - r + 2, hy + 6, 7, 9), E(cx + r - 2, hy + 6, 7, 9))); // ears
     hairBack(g, ho, R);
-    if (on) {
+    if (dragon) hoodBack(g, cx, hy, r);
+    else if (on) {
       piece(g, on.c, E(cx, hy - 3, r + 8, r + 5));
       maneTuft(
         g,
@@ -3346,12 +3339,14 @@ function kidFB(g, o, R, wear, eyes, back) {
   }
   // the face, straight on: hair behind at the sides, a fringe on top
   tip();
-  if (on) piece(g, on.c2, E(cx, hy - 1, r + 10, r + 7));
+  if (dragon) hoodBehind(g, cx, hy, r);
+  else if (on) piece(g, on.c2, E(cx, hy - 1, r + 10, r + 7));
   if (mane) maneBehind(g, cx, hy, r);
   hairFrontBack(g, ho, R);
   piece(g, o.skin, E(cx, hy, r, r - 1));
   hairFrontTop(g, ho, R);
-  if (on) {
+  if (dragon) hoodFront(g, cx, hy, r);
+  else if (on) {
     piece(g, on.c, arc(cx, hy, r - 9, r + 9, Math.PI * 0.92, Math.PI * 2.08));
     maneTuft(
       g,
@@ -3377,7 +3372,17 @@ function kidFB(g, o, R, wear, eyes, back) {
   if (R.think) {
     hmm(g, cx + 2, hy + 20, o.mouth);
     chinArm(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, R.shR, R.elbowR, R.handR);
-  } else if (R.puff) puffed(g, o, [[cx - 19, hy + 18, 12], [cx + 19, hy + 18, 12]], cx, hy + 19);
+  } else if (R.puff)
+    puffed(
+      g,
+      o,
+      [
+        [cx - 19, hy + 18, 12],
+        [cx + 19, hy + 18, 12]
+      ],
+      cx,
+      hy + 19
+    );
   else if (R.yell) yell(g, cx, hy + 17, 11);
   else if (R.cold) hmm(g, cx - 1, hy + 21, wear.baard ? '#4a2320' : o.mouth);
   else if (o.mood)
@@ -3861,7 +3866,8 @@ function rolled(g, o, who, wear, eyes, k) {
   limb(sk2, shF, handF, 6.5, 8);
   if (boy) sleeve(g, dress2(o, wear), shF, handF);
   if (!wrap) onHead(g, R, () => hairSideBehind(g, ho, R));
-  if (on) tail(g, ...to([cx - 18, o.hem - 14], [-50, 46]), 1, on);
+  if (on?.kind === 'dragon') dragonTail(g, ...to([cx - 12, o.hem - 14], [-44, 46]), -1, 1 - 0.38 * k);
+  else if (on) tail(g, ...to([cx - 18, o.hem - 14], [-50, 46]), 1, on);
   // her legs, folded: thigh and shin (the pirate's near shin is wood)
   const turn = Math.PI / 2 + 0.55 * k,
     leg = (col, hip, knee, foot, far) => {
@@ -3878,6 +3884,16 @@ function rolled(g, o, who, wear, eyes, k) {
   leg(sk, hipN, kneeN, footN, false);
   if (wrap) wrapped(g, body, 12);
   else {
+    if (on?.kind === 'dragon')
+      backRound(
+        g,
+        [
+          to([cx - 18, o.neck + 10], [-52, -18]),
+          to([cx - 20, o.neck + 32], [-61, 5]),
+          to([cx - 22, o.hem - 26], [-60, 28])
+        ],
+        [mx, my + 14]
+      );
     piece(g, on ? on.c : boy ? shirtCol(o, wear) : d ? d[0] : o.dress, body);
     if (!on) {
       const end = boy ? 0.56 : 1;

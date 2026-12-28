@@ -65,7 +65,7 @@ export default async function (t) {
   });
   await part('hide', async () => {
     await put(...c);
-    await t.ev(`__p.toy('verstoppertje')`); const b = await js(`__p.point(${c[0] - 1.0}, 1.0, ${c[1] - 1.4})`); await t.click(b[0], b[1]);
+    await t.ev(`__p.toy('verstoppertje')`); const b = await js(`__p.point(${c[0] - 0.14}, 0.9, ${c[1] - 2.68})`); await t.click(b[0], b[1]);
     ok(await until(async () => (await js(`__p.toy('verstoppertje').mode`)) === 'count', 8), 'she counts'); await t.sleep(2500); await pic('count');
     const s = await st(); await t.ev(`__p.tap('bosvos')`); ok((await st()).phase === s.phase, 'no tap on the fox meanwhile');
     ok(await until(async () => (await js(`__p.toy('verstoppertje').mode`)) === 'seek', 14), 'she seeks'); await pic('seek');

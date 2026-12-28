@@ -246,5 +246,7 @@ export function cutout(w, h, draw, grain, S2 = 2, border = 5) {
   }
   o.globalCompositeOperation = 'destination-in';
   o.drawImage(mask, 0, 0);
+  // (given back now: Safari keeps a canvas nobody uses for many seconds, and thousands of these filled an iPhone's memory)
+  for (const c of [shape, col, mask]) c.width = c.height = 0;
   return out;
 }

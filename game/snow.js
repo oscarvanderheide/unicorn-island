@@ -429,7 +429,7 @@ export function workshop(S, x, y, z) {
   // the green door is the way into Santa's house (set-kersthuis.js): walking into it, or a tap on the house walks her there and in
   const dx = x - 0.75,
     dz = z + D / 2;
-  S.door('kersthuis', [dx - 0.4, dz + 0.05, dx + 0.4, dz + 0.5], [dx, dz + 0.9], [0, -1]);
+  S.door('kersthuis', [dx - 0.4, dz + 0.05, dx + 0.4, dz + 0.5], [dx, dz + 0.9], [0, -1]).byTap = 0.4;
   const [sx, sz] = S.at([dx, dz + 0.45]);
   S.tap(
     g,

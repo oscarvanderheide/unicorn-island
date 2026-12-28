@@ -207,17 +207,19 @@ export function makeWatch(on) {
   mc.width = mc.height = N;
   const mcx = mc.getContext('2d', { willReadFrequently: true });
   const maskOf = f => {
-    const img = f.mesh && f.mesh.material && f.mesh.material.map && f.mesh.material.map.image;
-    if (!img || !img.width) return null;
-    let k = masks.get(img);
-    if (!k) {
+    const map = f.mesh && f.mesh.material && f.mesh.material.map;
+    if (!map) return null;
+    let k = masks.get(map);
+    if (!k || k.version !== map.version) {
+      const img = map.image;
+      if (!img || !img.width) return null;
       mcx.clearRect(0, 0, N, N);
       mcx.drawImage(img, 0, 0, N, N);
       const d = mcx.getImageData(0, 0, N, N).data,
         a = new Uint8Array(N * N);
       let n = 0;
       for (let i = 0; i < N * N; i++) n += a[i] = d[i * 4 + 3] > 128 ? 1 : 0;
-      masks.set(img, (k = { a, fill: n / (N * N) }));
+      masks.set(map, (k = { a, fill: n / (N * N), version: map.version }));
     }
     return k;
   };
@@ -510,6 +512,8 @@ export function makeWatch(on) {
       for (const f of shown) {
         if (f.flat || f.floatY !== undefined || (f.lift || 0) > 0.15 || f.H < 0.3) continue;
         if (s.carried(f)) continue;
+        // (made as small as nothing: inside the gnomes' tree, between two of its doors)
+        if (f.g.scale.x < 0.05) continue;
         // (who sits, sits on something: the seesaw's end rests 0.149 above the ground, and she sat "inside" its wall)
         if (f.poseName === 'sit') continue;
         const gy = s.heightAt(f.x, f.z);

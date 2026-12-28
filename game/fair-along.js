@@ -81,8 +81,7 @@ export function along(S, fair) {
       // (the game was opened here, or the story book jumped here: then she is there at once, not still on her way)
       opened = !was || Math.hypot(girl.x - was[0], girl.z - was[1]) > 4 ? 0.6 : opened - dt;
       was = [girl.x, girl.z];
-      // (she sits on a log by the theatre: fair-theatre.js)
-      if (!wants() || S.playing() || fair.parts.theatre?.sits()) return;
+      if (!wants() || S.playing()) return;
       const z = S.zus();
       if (!z) return;
       const u = S.uni && !S.uni.away ? S.uni : null,
@@ -126,8 +125,8 @@ export function along(S, fair) {
           trots = !run(z, x, y, dt, z.wade ?? 3.2);
         };
       // at the station not before the boat: a tap on it would be for her
-      const [bx, bz] = S.at([SPOTS.platform[0] + 2.4, SPOTS.platform[1] + 0.3]);
-      if (fair.at() !== 'done' && Math.hypot(girl.x - bx, girl.z - bz) < 3.4 && Math.hypot(z.x - bx, z.z - bz) < 5) {
+      const [bx, bz] = S.at([SPOTS.platform[0] + 1.9, SPOTS.platform[1] + 0.5]);
+      if (fair.at() !== 'done' && Math.hypot(girl.x - bx, girl.z - bz) < 4.4 && Math.hypot(z.x - bx, z.z - bz) < 5) {
         if (trots || Math.hypot(z.x - bx, z.z - bz) > 0.5) go(bx, bz);
         else z.walking = false;
         return;

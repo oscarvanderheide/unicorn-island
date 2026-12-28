@@ -2,8 +2,34 @@
 // and later the ordinary cart. The boat and the cart themselves, and all that rolls, are fair-ride.js.
 import { THREE, card, slab, paper, whiteEdge, circlePts } from './kit.js';
 import { SPOTS } from './fair.js';
+import { START, atStation } from './fair-track.js';
 
+const LAMP = paper('#ffe3a0', { extra: { emissive: '#ffc050', emissiveIntensity: 0.6 } });
 const ease = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k));
+
+/* The station is a small stage: its boards are as high as the cart's floor, so that one step in is enough. Wide steps lead up to it, a low side left and
+   right of them; behind the cart stands a paper fan, as large as a house, with a picture of the ride on it. All of it is measured from the middle of what stands
+   on the rails (atStation): `a` along the rails, `b` towards us */
+export const DECK = 0.96;
+const STEPS = 4,
+  RISE = DECK / STEPS,
+  TREAD = 0.36,
+  LEFT = -1.95,
+  RIGHT = 1.45,
+  // where the boards begin, just beside the cart, and end
+  NEAR = 0.7,
+  EDGE = 2.2,
+  oblong = (a0, b0, a1, b1) => [
+    [a0, b0],
+    [a1, b0],
+    [a1, b1],
+    [a0, b1]
+  ];
+/** its floors, the highest first; to be asked for before the ground's (the first floor that holds a spot counts) */
+export function stationFloors(S) {
+  for (let i = 0; i < STEPS; i++)
+    S.floor(DECK - i * RISE, oblong(LEFT, i ? EDGE + (i - 1) * TREAD : NEAR, RIGHT, EDGE + i * TREAD).map(q => atStation(...q)), 0, 0, i ? 0 : 0.2);
+}
 
 export function station(S, fair) {
   const { girl, sfx, root } = S,
@@ -17,62 +43,124 @@ export function station(S, fair) {
     [-w / 2, y1]
   ];
 
-  /* the gate behind the rails, and the boards before them */
-  const gate = new THREE.Group();
-  gate.userData.walkIn = true;
-  for (const s of [-1, 1]) {
-    const m = card(box4(0.2, 0, 3.1), 0.14, paper('#c9a9e0'), whiteEdge);
-    m.position.set(s * 2.05, 0, 0);
-    gate.add(m);
+  /* ---------------- the stage and its steps ---------------- */
+  const PINK = '#ef8fa3',
+    ROSE = '#f6b9c3',
+    CREAM = '#fbf5ea',
+    YELLOW = '#f2ca62',
+    LILAC = '#c9a9e0',
+    TAU = Math.PI * 2;
+  const stand = () => {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.rotation.y = (-START.yaw * Math.PI) / 180;
+      return g;
+    },
+    base = stand(),
+    fan = stand();
+  const put = (g, m, a, y, b, turn = 0) => {
+      m.position.set(a, y, b);
+      m.rotation.y = turn;
+      g.add(m);
+      return m;
+    },
+    lay = (g, pts, top, thick, hue) => g.add(slab(pts, top, thick, paper(hue), whiteEdge));
+  const WIDE = RIGHT - LEFT,
+    MID = (LEFT + RIGHT) / 2;
+  // (what the rails lie on)
+  lay(base, oblong(LEFT, -0.72, RIGHT, NEAR), 0.55, 0.5, LILAC);
+  // (the boards, from the back to the front)
+  for (let i = 0, n = 8; i < n; i++) {
+    const w = WIDE / n;
+    lay(base, oblong(LEFT + i * w + 0.012, NEAR, LEFT + (i + 1) * w - 0.012, EDGE + 0.04), DECK, 0.06, i % 2 ? '#e3b27a' : '#d9a56b');
   }
-  ['#f2ca62', '#fbf5ea', '#f2ca62', '#fbf5ea', '#f2ca62', '#fbf5ea', '#f2ca62'].forEach((c, i) => {
-    // (an awning in strips, each with a round end)
-    const w = 0.68,
-      m = card(
-        [
-          [-w / 2, 0.95],
-          [-w / 2, 0.1],
-          ...Array.from({ length: 7 }, (_, k) => {
-            const a = Math.PI + (k / 6) * Math.PI;
-            return [(Math.cos(a) * w) / 2, 0.1 + Math.sin(a) * 0.2];
-          }),
-          [w / 2, 0.95]
-        ],
-        0.06,
-        paper(c),
-        whiteEdge
-      );
-    m.position.set((i - 3) * w, 2.95, 0.12);
-    gate.add(m);
-  });
-  gate.position.set(x + 0.2, 0, z - 2.1);
-  const gateW = fair.twin(gate);
-  for (const g of [gate, gateW]) {
-    root.add(g);
-    S.glue(g);
-    // (out of the picture while she is at the teacups, north of it: it would hang before her)
-    let shown = g.visible;
-    Object.defineProperty(g, 'visible', {
-      get: () =>
-        shown && !(girl.z < S.at([0, 11.6])[1] && girl.x < S.at([-37.2, 0])[0] && girl.x > S.at([-48.5, 0])[0]),
-      set: v => (shown = v)
-    });
+  put(base, card(box4(WIDE, 0, DECK - 0.06), 0.05, paper(LILAC), whiteEdge), MID, 0, NEAR + 0.03);
+  for (let i = 1; i < STEPS; i++) lay(base, oblong(LEFT, EDGE + (i - 1) * TREAD - 0.02, RIGHT, EDGE + i * TREAD + 0.04), DECK - i * RISE, 0.05, CREAM);
+  for (let i = 0; i < STEPS; i++) {
+    // (what one sees of each step from the front: pink with cream dots)
+    const y = DECK - (i + 1) * RISE,
+      b = EDGE + i * TREAD;
+    put(base, card(box4(WIDE, 0, RISE - 0.05), 0.04, paper(i % 2 ? ROSE : PINK), whiteEdge), MID, y, b);
+    for (let k = 0; k < 9; k++) put(base, card(circlePts(0.045, k, 10), 0.012, paper(CREAM), whiteEdge), LEFT + ((k + 0.5 + (i % 2) * 0.25) * WIDE) / 9.25, y + 0.095, b + 0.028);
   }
-  for (let i = 0; i < 5; i++)
-    root.add(
-      slab(
-        [
-          [x + 0.75 + i * 0.48, z + 0.1],
-          [x + 1.19 + i * 0.48, z + 0.1],
-          [x + 1.19 + i * 0.48, z + 2.2],
-          [x + 0.75 + i * 0.48, z + 2.2]
-        ],
-        0.02,
-        0.03,
-        paper(i % 2 ? '#cfa878' : '#c79e6c'),
-        whiteEdge
-      )
-    );
+  // the two low sides: level beside the boards, down along the steps, and round at the foot, each with a ball on top there
+  {
+    const end = EDGE + (STEPS - 1) * TREAD + 0.16,
+      up = DECK + 0.42,
+      foot = 0.62,
+      top = [
+        [NEAR, up],
+        [EDGE - 0.1, up],
+        [end - 0.18, foot],
+        ...Array.from({ length: 9 }, (_, i) => {
+          const q = Math.PI / 2 - (i / 8) * Math.PI;
+          return [end + Math.cos(q) * 0.2, foot - 0.2 + Math.sin(q) * 0.2];
+        })
+      ];
+    for (const a of [LEFT - 0.03, RIGHT + 0.03]) {
+      put(base, card([[NEAR, 0], ...top, [end + 0.02, 0]], 0.09, paper(PINK), whiteEdge), a, 0, 0, -Math.PI / 2);
+      for (const s of [-1, 1])
+        put(base, card([...top.slice(0, 4), ...top.slice(0, 4).map(([b, y]) => [b, y - 0.12]).reverse()], 0.02, paper(CREAM), whiteEdge), a + s * 0.055, 0, 0, -Math.PI / 2);
+      put(base, card(circlePts(0.17, 5, 20), 0.12, paper(YELLOW), whiteEdge), a, foot + 0.15, end - 0.02);
+    }
+  }
+
+  /* ---------------- the fan behind the cart ---------------- */
+  {
+    // (it stands with its back to the light: a little of its own, or its cream is grey)
+    const lit = hue => paper(hue, { extra: { emissive: hue, emissiveIntensity: 0.2 } });
+    const BACK = -1.16,
+      CX = 0.1,
+      Y0 = 1.0,
+      R = 2.25,
+      N = 13;
+    for (const a of [-1.15, 1.35]) put(fan, card(box4(0.24, 0, Y0 + 0.3), 0.1, paper(LILAC), whiteEdge), a, 0, BACK - 0.08);
+    for (let i = 0; i < N; i++) {
+      // (its folds: one a little forward, the next a little back, each with a round end)
+      const a0 = (i / N) * Math.PI,
+        a1 = ((i + 1) / N) * Math.PI,
+        m = (a0 + a1) / 2,
+        half = R * Math.sin((a1 - a0) / 2),
+        rim = Array.from({ length: 9 }, (_, k) => {
+          const q = m - Math.PI / 2 + (k / 8) * Math.PI,
+            c = R * Math.cos((a1 - a0) / 2);
+          return [Math.cos(m) * c + Math.cos(q) * half, Math.sin(m) * c + Math.sin(q) * half];
+        });
+      put(fan, card([[0, 0], ...rim], 0.05, lit(i % 2 ? CREAM : YELLOW), whiteEdge), CX, Y0, BACK + (i % 2 ? -0.035 : 0.035));
+      // (a lamp of paper on each fold)
+      put(fan, card(circlePts(0.085, i, 14), 0.03, LAMP, whiteEdge), CX + Math.cos(m) * (R - 0.06), Y0 + Math.sin(m) * (R - 0.06), BACK + (i % 2 ? 0.02 : 0.085));
+    }
+    put(fan, card(Array.from({ length: 19 }, (_, i) => [Math.cos((i / 18) * Math.PI) * 0.62, Math.sin((i / 18) * Math.PI) * 0.62]), 0.05, lit(PINK), whiteEdge), CX, Y0, BACK + 0.09);
+    // the round sign on top: a looping, and the red cart head over heels in it
+    const sign = new THREE.Group(),
+      line = [];
+    const at = q => [Math.cos(q) * 0.34, Math.sin(q) * 0.36 + 0.06];
+    for (let i = 0; i <= 30; i++) line.push(at(-Math.PI / 2 + (i / 30) * TAU));
+    const wide = line.map(([u, v]) => [u * 1.14, (v - 0.06) * 1.14 + 0.06]),
+      slim = line.map(([u, v]) => [u * 0.92, (v - 0.06) * 0.92 + 0.06]).reverse();
+    put(sign, card(circlePts(0.74, 3, 40), 0.06, lit(PINK), whiteEdge), 0, 0, 0);
+    put(sign, card(circlePts(0.62, 4, 40), 0.03, lit(CREAM), whiteEdge), 0, 0, 0.045);
+    put(sign, card([...wide, ...slim], 0.02, lit(LILAC), whiteEdge), 0, 0, 0.07);
+    put(sign, card([[-0.54, -0.33], [0.54, -0.33], [0.52, -0.26], [-0.52, -0.26]], 0.02, lit(LILAC), whiteEdge), 0, 0, 0.072);
+    put(sign, card([[-0.2, 0.0], [0.2, 0.0], [0.24, 0.1], [0.2, 0.17], [-0.2, 0.17], [-0.25, 0.1]].map(([u, v]) => [u, v + 0.12]), 0.03, paper('#d8576b'), whiteEdge), 0, 0, 0.09);
+    for (const u of [-0.12, 0.12]) put(sign, card(circlePts(0.065, 6, 12), 0.03, paper(YELLOW), whiteEdge), u, 0.32, 0.1);
+    put(fan, sign, CX, Y0 + R + 0.22, BACK + 0.12);
+  }
+  for (const part of [base, fan]) {
+    const w = fair.twin(part);
+    for (const g of [part, w]) {
+      root.add(g);
+      S.glue(g);
+      if (part === base) continue;
+      // (out of the picture while she is at the teacups, north of it: it would hang before her)
+      let shown = g.visible;
+      Object.defineProperty(g, 'visible', {
+        get: () =>
+          shown && !(girl.z < S.at([0, 11.6])[1] && girl.x < S.at([-37.2, 0])[0] && girl.x > S.at([-48.5, 0])[0]),
+        set: v => (shown = v)
+      });
+    }
+  }
 
   /* the last parcel: her own paper round the boat, five pieces that fall open, with a bow on top */
   const W = 3,
@@ -124,10 +212,18 @@ export function station(S, fair) {
     parcel.add(lid);
   }
 
-  // (nobody walks through what stands on the rails, or waits behind it, where she would not be seen)
-  S.wall(x + 0.2, z - 1.4, 1.6, 1.75);
-  // (a step aside, where the paper does not fall on her)
-  const there = then => () => S.walkThen(px + 0.75, pz, then, 1.6);
+  // (the back corner of the left side, where it meets the rails: nobody squeezes in between)
+  {
+    const [cx, cz] = atStation(LEFT - 0.05, NEAR);
+    S.solid({ x: cx, z: cz, r: 0.18 });
+  }
+  // (nobody waits behind the fan, where she would not be seen)
+  S.wall(-47.7, 11.4, 1.3, 1.1);
+  const isUp = () => (S.heightAt(girl.x, girl.z) ?? 0) > DECK - 0.1 && Math.hypot(girl.x - px, girl.z - pz) < 5,
+    // up on the boards, a step aside, where the paper does not fall on her
+    beside = then => () => S.walkThen(...S.at(atStation(0.95, 1.75)), then, 0.8),
+    // to the foot of the steps, from where all three walk up together; or from the boards, if she is up there already
+    there = then => () => (isUp() ? then() : S.walkThen(px, pz, then, 1.2));
   let open = -1, // (seconds since the bow was pulled)
     idle = 0,
     shake = 0;
@@ -327,7 +423,7 @@ export function station(S, fair) {
       if (look > 10.6) S.stopPlay();
     }
   };
-  const unwrap = there(() => {
+  const unwrap = beside(() => {
     if (fair.at() !== 'ribbon') return;
     open = burst = 0;
     eager = false;

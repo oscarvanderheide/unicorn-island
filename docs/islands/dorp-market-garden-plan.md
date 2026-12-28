@@ -104,10 +104,15 @@ decorate a house nearby. No cart. The crates of apples stand by the water wheel,
   (the sheet alone, to try), `greenhouse.js`, `flowerplot.js` (heaps, growing, what each petal does), `applerun.js`,
   `market.js` (cart, woman, bouquet, window boxes; now `flowerlady.js`). Tests: `t-dorp-garden.mjs` (`ONLY=flowers|run|fetch|full|bouquet`),
   `t-dorp-gardenwalk.mjs`. Toys: `kas`, `bloementuin`, `waterrad` (the run), `kraam`.
-- **Saved** in `gear.tuin`: `spots` (what stands in each heap), `shapes` (petals she has cut beyond the first four),
+- **Saved** in `gear.tuin`: `spots` (what stands in each heap), `shapes` (petals she has cut beyond the first eight),
   `known`, `boxes` (each house's flowers).
-- **Petals:** nine. Round, pointed, heart and tulip from the start; zigzag, sail, ray, butterfly wing and cloud are cut
-  by the woman, one for each full basket (five fruits).
+- **Petals:** twelve (`PETALS`, `TRAY` in `ownflower.js`). Eight lie on the table from the start: round, pointed, heart, tulip,
+  star, snowflake, paper loop and ray. Zigzag, sail, butterfly wing and cloud come one with each bouquet of the flower lady.
+  The eight must differ at one glance as a whole flower, not only as a loose petal: a wide petal of any outline soon looks
+  round when six stand in a ring. A flower is kept by its petals' numbers, so a new petal goes at the end of `PETALS`, and
+  an old one never moves or changes.
+- **The table on a phone:** never more than four petals under each other; from the ninth on there is a third column. The
+  hand swells and glows softly while there are three rings, for then the flower is full; it works with one or two as well.
 - **Own ideas while building:** a planted flower pulled up with a finger is in her hand again; flowers change places when
   she plants over one; tulip flowers ring a note for their paper, so a row is a tune; butterfly ones fly off their stem
   and come back; any picked flower can be planted; a fruit drops into the trough by itself now and then, so the run is

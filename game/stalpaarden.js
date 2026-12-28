@@ -75,12 +75,14 @@ export function puppet(D, res = 2) {
     const tmp = [];
     cast.call(this, rc, tmp);
     for (const h of tmp) {
-      const cv = maps[now].image;
-      let a = alpha.get(now);
-      if (!a) alpha.set(now, (a = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data));
+      let cv = alpha.get(now);
+      if (!cv) {
+        const c = maps[now].image;
+        alpha.set(now, (cv = c.getContext('2d').getImageData(0, 0, c.width, c.height)));
+      }
       const px = Math.round(h.uv.x * (cv.width - 1)),
         py = Math.round((1 - h.uv.y) * (cv.height - 1));
-      if (a[(py * cv.width + px) * 4 + 3] > 128) out.push(h);
+      if (cv.data[(py * cv.width + px) * 4 + 3] > 128) out.push(h);
     }
   };
   m.frame = i => {

@@ -8,7 +8,7 @@
 //   white    the same street as blank card: dark windows, no wares, no lights, and struts with tape behind it
 // One half is the mirror of the other, about the middle of the street (x = -3).
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
-import { ARCH, LINES, SPOTS, BARNDOOR } from './fair.js';
+import { ARCH, LINES, SPOTS, BARNDOOR, LANE } from './fair.js';
 import { sweep } from './fair-dark.js';
 import { townhall } from './fair-townhall.js';
 
@@ -208,13 +208,13 @@ export function street(S, fair) {
       R = rng(3),
       F = LINES.fronts;
     g.userData.live = g.userData.walkIn = true;
-    g.add(slab(box(F.west + 0.1, 4.8, F.x + 0.3, LINES.wall.z - 0.5), 0.026, 0.006, paper(base), whiteEdge));
+    g.add(slab(box(F.west + 0.1, 4.8, 6.45, LINES.wall.z - 0.5), 0.026, 0.006, paper(base), whiteEdge));
     for (let r = 0; r < 24; r++)
       for (let i = 0; i < 21; i++) {
         const z = 26 - r * 0.86,
           x = -11.9 + i * 0.94 + (r % 2) * 0.47,
           c = stones[Math.floor(R() * stones.length)];
-        if (x > 6.5 || z < 6.2) continue;
+        if (x > 6.1 || z < 6.2) continue;
         g.add(slab(blob(x, z, 0.42, 0.35, r * 9 + i, 9, 0.05), 0.036, 0.009, paper(c), paper(c)));
       }
     root.add(g);
@@ -686,8 +686,8 @@ export function street(S, fair) {
     [mirror, '#eec07c', '#dba35f']
   ]) {
     // the alley: high along the north, low along the south, or it hides her
-    // (behind the workshop's gate nobody ever looks: she is through its other door, in the barn, before the picture is there. One bare wall, seen through the arch)
-    wall(2.6, m(0) ? col : '#5c9f66', [m(-9.1), 15.7], [m(0) ? 7.5 : -12.6, 15.7]);
+    // (behind the workshop's gate runs another one, long and thin, on to the north: fair-barn.js)
+    if (!m(0)) wall(2.6, '#5c9f66', [m(-9.1), 15.7], [-12.6, 15.7]);
     // (it narrows towards the bridge, so that a push that way ends up in the middle)
     if (!m(0)) wall(0.55, low, [m(-10.75), 18.5], [m(-11.7), 18.5], [m(-12.45), 17.95]);
     // on the garden's side it is a hedge: that is what one sees through the arch (its flowers and its lamps: `shine`, below)
@@ -705,8 +705,12 @@ export function street(S, fair) {
         );
     }
     // no gaps between gate, houses and the big wall
-    wall(2.3, col, [m(-8.35), 16.2], [m(-9.7), 14.8]);
-    wall(1.5, col, [m(-10.6), 18.2], [m(-10.4), 19.2]);
+    // (on the workshop's side high ones: from the alley one looked over them at the square)
+    if (m(0)) wall(4.6, col, [2.6, 16.05], [3.9, 14.75]);
+    else wall(2.3, col, [-8.35, 16.2], [-9.7, 14.8]);
+    // (clear of the open gate's rail)
+    if (m(0)) wall(4.6, col, [4.85, 18.2], [4.65, 19.3]);
+    else wall(1.5, col, [-10.6, 18.2], [-10.4, 19.2]);
     wall(1.5, col, [m(-10.7), 25.3], [m(-10.95), 26.4]);
     // a fence along the sea either side of the town hall
     const x0 = Math.min(m(-7.1), m(-5.8)),
@@ -727,12 +731,6 @@ export function street(S, fair) {
         i * 0.66
       );
   }
-  // (the way to the workshop's other door: nothing to be seen of it, but she keeps to it)
-  for (const [x0, z0, x1, z1] of [
-    [6.2, 15.75, BARNDOOR.x + 0.3, BARNDOOR.z - 0.95],
-    [4.7, 18.0, BARNDOOR.x - 0.35, BARNDOOR.z + 0.85]
-  ])
-    post(x0, z0, -Math.atan2(z1 - z0, x1 - x0), 0, Math.hypot(x1 - x0, z1 - z0));
 
   /* ---------------- the gumball machine, by the sweet shop's wall: as tall as the girls ---------------- */
   const GUMS = [1.62, 10.3],
@@ -1089,20 +1087,37 @@ export function street(S, fair) {
       S.glue(w);
       return { hinge, s, g, w };
     });
-  /** right through a gate, whichever side she is on: to the alley's far end, or out onto the street */
-  const through = (gate, far) => {
-    // (behind the workshop's: through its other door too)
-    const inner = gate === ARCH.work ? [[7, BARNDOOR.z - 0.05]] : [],
-      [x, z, r] = gate,
+  /** right through a gate, whichever side she is on: to the alley's far end, or out onto the street. `way`: 'in' or 'out', from the middle of the alley */
+  const through = (gate, far, to) => {
+    if (gate === ARCH.work) {
+      // all the way through the thin alley, from wherever in it she is
+      const [x, z, r] = gate,
+        out = d => [x + Math.sin(r) * d, z + Math.cos(r) * d],
+        all = [out(2.1), out(0.95), out(-0.9), ...LANE, [BARNDOOR.x, BARNDOOR.z], far],
+        [ox, oz] = S.at([0, 0]),
+        gx = S.girl.x - ox,
+        gz = S.girl.z - oz,
+        inside = gx > LINES.barn.x0 && gz > LINES.barn.z,
+        away = all.map(([a, b]) => Math.hypot(a - gx, b - gz)),
+        // (the first place on her way that is not behind her)
+        near = inside ? all.length - 1 : side(gate) > 0 ? 1 : away.indexOf(Math.min(...away.slice(2))),
+        way = inside || to === 'out' ? all.slice(0, near).reverse() : all.slice(near);
+      const next = () => {
+        const p = way.shift();
+        if (p) S.walkThen(...S.at(p), next, way.length ? 0.3 : 0.5);
+      };
+      next();
+      return true;
+    }
+    const [x, z, r] = gate,
       at = d => [x + Math.sin(r) * d, z + Math.cos(r) * d],
       a = side(gate),
       // (the gates stand aslant: right beside the arch, along the houses, she is past its line and still on the street)
       street = a > 0 || (S.girl.x - S.at([x, z])[0]) * (x < -3 ? -1 : 1) < -0.5;
     // down the middle of the arch, from before it to behind it: a straight line past the post kept her shuffling against it
     const way = street
-      ? [...(a > 1.1 || a < 0.5 ? [at(0.95)] : []), at(-0.9), ...inner, far]
+      ? [...(a > 1.1 || a < 0.5 ? [at(0.95)] : []), at(-0.9), far]
       : [
-          ...(inner.length && S.girl.x - S.at([0, 0])[0] > 7.6 ? [far, ...inner] : []),
           ...(a < -1.1 ? [at(-0.95)] : []),
           at(0.95),
           at(2.1)
@@ -1131,10 +1146,10 @@ export function street(S, fair) {
   };
   const GATE = {
     garden: [ARCH.garden, [-12.1, 17], 'bridge'],
-    work: [ARCH.work, [BARNDOOR.x + 1.35, BARNDOOR.z + 0.15], 'stage']
+    work: [ARCH.work, [BARNDOOR.x + 0.4, BARNDOOR.z + 1.5], 'stage']
   };
-  // (the barn's door has it: fair-barn.js)
-  fair.parts.gateway = () => through(...GATE.work);
+  // (the workshop's door has it: fair-barn.js)
+  fair.parts.gateway = () => through(ARCH.work, GATE.work[1]);
   for (const { hinge } of leaves) {
     hinge.userData.tapWhenVisible = true;
     S.tap(hinge, () => (fair.gate('bridge') ? through(...GATE.garden) && undefined : sfx.knock()), 'tuinhek');
@@ -1149,8 +1164,14 @@ export function street(S, fair) {
       hx = S.girl.x - ox,
       hz = S.girl.z - oz;
     if (hz > LINES.wall.z - 1 || z > LINES.wall.z - 1 || z < 5) return false;
+    // in the thin alley: the door at its end leads in, what lies towards us leads back to the street, and between them is ground to walk on
+    if (side(ARCH.work) < 0 && hx > ARCH.work[0] && hx < LINES.fronts.x) {
+      const to = z < LINES.stage.z + 0.4 && x > ARCH.work[0] + 1.2 ? 'in' : z > hz + 0.35 ? 'out' : null;
+      return !!to && through(ARCH.work, GATE.work[1], to);
+    }
     for (const [k, [gate, far, name]] of Object.entries(GATE)) {
-      if (!fair.gate(name)) continue;
+      // (inside the workshop its own door does it)
+      if (!fair.gate(name) || (k === 'work' && hx > LINES.fronts.x)) continue;
       const s = k === 'garden' ? -1 : 1,
         out = s * (x - gate[0]),
         her = s * (hx - gate[0]);
@@ -1326,50 +1347,6 @@ export function street(S, fair) {
     shine.add(g, a);
     S.glue(g);
     S.glue(a);
-  }
-  // on the alley's wall, where one sees it through the arch
-  {
-    const g = new THREE.Group();
-    for (let i = 0; i < 6; i++)
-      put(
-        g,
-        box(-0.95 + i * 0.4, 0.05, -0.55 + i * 0.4, 2.4),
-        '',
-        0,
-        0,
-        0,
-        0.02,
-        i % 2 ? lit('#dcb27c', '#b58348', 0.4) : lit('#d4a870', '#ad7b42', 0.4)
-      );
-    put(g, box(-0.85, 2.02, 0.95, 2.08), '#7a4f35', 0.08, 0, 0, 0.03);
-    // the lamp
-    put(g, box(1.03, 2.0, 1.06, 2.4), PLUM, 0.1, 0, 0, 0.03);
-    put(
-      g,
-      circlePts(0.09, 5, 16).map(([a, b]) => [a + 1.045, b + 1.76]),
-      '',
-      0.1,
-      0,
-      0,
-      0.03,
-      WINDOW
-    );
-    put(
-      g,
-      [
-        [0.85, 1.78],
-        [1.24, 1.78],
-        [1.1, 2.02],
-        [0.99, 2.02]
-      ],
-      ROSE,
-      0.12,
-      0,
-      0,
-      0.03
-    );
-    both(spill, g);
-    for (const q of twins.at(-1)) q.position.set(3.78, 0, 15.84);
   }
   S.tap(
     barn,

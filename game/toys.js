@@ -1683,16 +1683,37 @@ const DISC = (cx, cy, rx, ry) => {
   }
   return p;
 };
+// (frame 0: flat, in the air and in somebody's hands. Frame 1: left where it came down, its rim stuck in a little heap of
+// sand and its whole face to us: lying flat it was a sliver nobody saw. Deep blue, which nothing else on the sand is)
 const FRISBEE = {
   w: 130,
-  h: 70,
-  frames: 1,
-  size: 0.3,
+  h: 120,
+  frames: 2,
+  still: true,
+  size: 0.514,
   thing: true,
-  draw(g) {
-    piece(g, '#e98f8f', P(DISC(65, 36, 54, 22)));
-    piece(g, '#fbf5ea', P(DISC(65, 33, 36, 13)), 0.4);
-    piece(g, '#f2c65c', P(DISC(65, 32, 15, 5.5)), 0.4);
+  draw(g, f) {
+    const disc = (cy, rx, ry) => {
+      piece(g, '#3f66b0', P(DISC(65, cy, rx, ry)));
+      piece(g, '#fbf5ea', P(DISC(65, cy - 2, rx * 0.66, ry * 0.62)), 0.4);
+      piece(g, '#e8674f', P(DISC(65, cy - 3, rx * 0.29, ry * 0.27)), 0.4);
+    };
+    if (!f) return disc(60, 54, 22);
+    disc(62, 52, 46);
+    piece(
+      g,
+      '#d8b77e',
+      P([
+        [8, 114],
+        [22, 101],
+        [42, 96],
+        [64, 100],
+        [88, 94],
+        [110, 102],
+        [124, 114]
+      ]),
+      0.6
+    );
   }
 };
 /** A frisbee (Oscar likes playing with the ball: "maybe we can have a frisbee on the beach"). It lies on the sand. A tap:
@@ -1712,7 +1733,14 @@ export function frisbee(S, x, y, z) {
     throws = 0,
     fetched = 0,
     far = 0,
-    wash = 0;
+    wash = 0,
+    // (the sea wind gets under it now and then while it waits: it rocks and a little sand blows off it)
+    calm = 3,
+    rock = 0;
+  const shown = n => {
+    if (f.frame !== n) f.setFrame(n);
+  };
+  shown(1);
   const down = () => {
     held = false;
     girl.poseName = null;
@@ -1783,12 +1811,21 @@ export function frisbee(S, x, y, z) {
     );
   };
   f.act = tick => {
-    f.tilt = fly ? Math.sin(tick * 0.9) * 0.14 : 0;
+    f.tilt = fly ? Math.sin(tick * 0.9) * 0.14 : Math.sin(rock * 11) * 0.2 * rock;
   };
   return {
     f,
     state: () => ({ held, flying: !!fly, fetching: !!fetch, throws, fetched, far, at }),
     step({ dt }) {
+      const lying = !held && !fly && !fetch && !(wash > 0);
+      shown(lying ? 1 : 0);
+      rock = lying ? Math.max(0, rock - dt / 1.4) : 0;
+      if (lying && !S.playing() && (calm -= dt) <= 0) {
+        calm = 5 + Math.random() * 3;
+        rock = 1;
+        f.hopV = 1.1;
+        S.confetti(f.x + 0.2, (S.heightAt(f.x, f.z) ?? 0) + 0.06, f.z, ['#ecd3a0', '#f7ecd0'], 4, undefined, 0.7);
+      }
       if (wash > 0) {
         wash -= dt;
         if (wash <= 0) {
@@ -1891,7 +1928,7 @@ export function frisbee(S, x, y, z) {
         if (fetch && fetch.phase === 'bring') {
           f.x = uni.x + uni.face * 0.34;
           f.z = uni.z + 0.05;
-          f.floatY = f.y = (uni.y || 0) + 0.46;
+          f.floatY = f.y = (uni.y || 0) + 0.35;
           return;
         }
       }
@@ -1901,7 +1938,7 @@ export function frisbee(S, x, y, z) {
         const h = S.hand();
         f.x = h.x + girl.face * 0.1;
         f.z = h.z + 0.05;
-        f.floatY = f.y = h.y - 0.06;
+        f.floatY = f.y = h.y - 0.17;
       } else {
         f.x = at[0];
         f.z = at[1];

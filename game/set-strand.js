@@ -327,7 +327,7 @@ export default {
       seat: LISTEN,
       guests: () => [live.krab, live.schildpad]
     }); // she plays the guitar under the palm beside the bar, for the two who dance there (folk.js, beachclub.js)
-    const disc = frisbee(S, 3.2, H_SAND, 3.2); // a frisbee on the open sand east of the boardwalk: she throws, the unicorn fetches (toys.js)
+    const disc = frisbee(S, 1.1, H_SAND, 1.3); // a frisbee beside the way down to the water, where they pass: she throws, the unicorn fetches (toys.js)
     const planks = ({ x0, x1, z0, z1 }) => {
       for (let z = z0; z < z1 - 0.04; z += 0.32)
         root.add(slab(rect(x0, z, x1, Math.min(z + 0.28, z1)), DECK, 0.06, P('plank'), edgeMat));
@@ -791,6 +791,8 @@ export default {
     // its fish under one (gullgame.js). The treasure's palms stand behind it
     const bucketGame = gullGame(S, -5.4, -2.75);
 
+    // (the tallest pine on the dune: just over its tip, peaks.js)
+    S.peak([-13, -4.7, 0.8], 3.4);
     const light = lighthouse(S, 13.8, H_ROCK, -4.6),
       castle = sandcastle(S, -3.4, H_SAND, 3.2),
       bunch = bouquet(S);
@@ -1133,7 +1135,7 @@ export default {
       null,
       null,
       () => !!S.gear.snorkel
-    );
+    ).byTap = 0.45;
     // beach grass on the dune (with flowers to pick), and shells and pebbles on the sand
     const grass = meadow(
       S,
@@ -1498,7 +1500,7 @@ export default {
         stuurwiel: ko.spots.stuurwiel,
         kanon: ko.spots.kanon,
         koschip: ko.spots.koschip,
-        duikplek: [7.6, WATER_Y + 0.05, 12.0],
+        duikplek: [14.6, WATER_Y + 0.05, 12.6],
         paal: [0, DECK + 0.7, GAP[1] + 0.12],
         paalnoord: [0, DECK + 0.7, GAP[0] - 0.12],
         zandkasteel: [-3.6, 0.08, 3.75],

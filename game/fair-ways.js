@@ -52,8 +52,8 @@ export const WAYS = [
     ],
     [
       [
-        [-43.4, 17.6],
-        [-44.3, 16.8]
+        [-44.6, 18.1],
+        [-45.3, 17.1]
       ],
       1.6
     ],
@@ -75,7 +75,8 @@ export const WAYS = [
     [-19.4, 11.6, 1.4],
     [-31, 8.2, 1.4],
     [-41.6, 9.7, 1.7],
-    [-44.3, 16.8, 0.8]
+    // (as wide as the steps of the station that go up from it)
+    [-45.5, 17.0, 1.35]
   ];
 
 export function ways(S, fair) {

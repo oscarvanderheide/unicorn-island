@@ -589,7 +589,7 @@ down, and the boat is lost. From then on the other islands (except the castle, a
 - **Jetties everywhere** (jetty.js; travelling between islands is by boat, not on a swimming unicorn): every island but the castle's and the snow island has a jetty of its own look (the
   village: white with blue posts and a lantern; the meadow: rustic, a box of flowers; the forest: round logs, moss on the
   posts; the beach and the rainbow island: the jetties they had). The boat comes in at any of them; standing at the end of one
-  where the boat is not, it rows off and comes in to fetch her. Where it lies is kept in the save. The bridges close the sea
+  where the boat is not, it comes in to fetch her. Where it lies is kept in the save. The bridges close the sea
   between the islands into parts: from the rainbow island to the village it goes round the south of the beach.
   Running into a jetty or the shore beside it (within about six steps of where the boat lies) also brings it in (from the side it stopped against the planks). The low camera at
   the candy island is only for coming in: setting out, the usual shot, so left is west and the rings are ahead (it looked

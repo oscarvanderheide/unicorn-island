@@ -22,9 +22,12 @@ import {
   cloudPts,
   sunPts,
   circlePts,
-  WATER_Y,
+  WATER_Y, SEA_ORDER,
   lazyTex,
-  LATER
+  LATER,
+  HELD,
+  SHOWN,
+  letPicturesGo
 } from './kit.js';
 import {
   FIGS,
@@ -101,6 +104,7 @@ import duikboot from './set-duikboot.js';
 import verkeer from './set-verkeer.js';
 import ziekenhuis from './set-ziekenhuis.js';
 import mri from './set-mri.js';
+import schouwburg from './set-schouwburg.js';
 import diepzee from './set-diepzee.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
@@ -124,6 +128,7 @@ import { SAMPLE as PRINTS } from './paperworks.js';
 import { ORIGIN, CASTLE_SEA, WORLDS, SPREAD } from './lands.js';
 import { makeWatch } from './watch.js';
 import { makeFooting } from './footing.js';
+import { makePeaks, peakOf } from './peaks.js';
 const SETS = {
   eiland,
   dorp,
@@ -157,12 +162,14 @@ const SETS = {
   verkeer,
   ziekenhuis,
   mri,
+  schouwburg,
   diepzee
 };
 
 // switches in the address, for measuring on a phone what costs what: ?fps shows a readout; ?shadows=0, ?dof=0 (no soft focus),
 // ?post=0 (no lens and film pass at all), ?dpr=1 (pixels per point; default the screen's, at most 2), ?bake=0 (every piece drawn on its own). Also ?who=fenna and ?wear=kroon,ballon.
 const ASK = new URLSearchParams(location.search);
+const MAPS = ASK.has('set') || ASK.has('test') || ASK.has('dev');
 // the continuity watchdog: in a test page (?test, or ?watch) it writes down camera jumps, cuts in plain view and things
 // running into each other (watch.js); ?watch=0 turns it off
 const watch = makeWatch((ASK.has('test') || ASK.has('watch')) && ASK.get('watch') !== '0');
@@ -578,11 +585,10 @@ function treeCard(key, D, W, H) {
     map.anisotropy = 4;
     k = {
       foot,
-      get cv() {
-        return map.image;
-      },
       // (the cut-out's alpha is read back when a tap first needs it)
-      alpha: null,
+      get alpha() {
+        return (k.read ||= map.image.getContext('2d').getImageData(0, 0, map.image.width, map.image.height));
+      },
       mat: new THREE.MeshStandardMaterial({
         map,
         alphaTest: 0.5,
@@ -610,10 +616,10 @@ function treeCard(key, D, W, H) {
     const tmp = [];
     cast.call(this, rc, tmp);
     for (const h of tmp) {
-      const px = Math.round(h.uv.x * (k.cv.width - 1)),
-        py = Math.round((1 - h.uv.y) * (k.cv.height - 1));
-      k.alpha = k.alpha || k.cv.getContext('2d').getImageData(0, 0, k.cv.width, k.cv.height).data;
-      if (k.alpha[(py * k.cv.width + px) * 4 + 3] > 128) out.push(h);
+      const { width, height, data } = k.alpha,
+        px = Math.round(h.uv.x * (width - 1)),
+        py = Math.round((1 - h.uv.y) * (height - 1));
+      if (data[(py * width + px) * 4 + 3] > 128) out.push(h);
     }
   };
   return m;
@@ -669,9 +675,7 @@ const seaRoot = new THREE.Group();
 seaRoot.name = 'sea';
 scene.add(seaRoot);
 let seaRows = [],
-  seaTurned = [], // (the same sea cut the other way, for when the camera looks east or west: see seaFacing)
-  seaBaked = null,
-  seaChunks = []; // (the glued sea lies in pieces: one the camera cannot see is not drawn)
+  seaChunks = []; // (the sea lies in pieces, each cut when the camera first looks at it: cutPiece)
 const view = new THREE.Frustum(),
   viewM = new THREE.Matrix4();
 /* Cutting it takes a second. So it is work that can stop after any row: at once when a set is built, and a few milliseconds a frame when the
@@ -697,7 +701,6 @@ function* cutSea() {
     rows = [],
     turned = [],
     chunks = [];
-  let glued = null;
   const swap = () => {
     seaRoot.traverse(o => {
       if (o.geometry) o.geometry.dispose();
@@ -705,8 +708,6 @@ function* cutSea() {
     seaRoot.clear();
     seaRoot.add(root);
     seaRows = rows;
-    seaTurned = turned;
-    seaBaked = glued;
     seaChunks = chunks;
   };
   const asks = sets.map(s => s.seaAsk).filter(Boolean);
@@ -752,26 +753,13 @@ function* cutSea() {
     for (const [a, b] of parts) {
       const w = b - a;
       if (w < 0.5) continue;
-      const pts = [[0, 0]];
-      for (let i = 0; i <= Math.ceil(w * fine); i++) {
-        const x = (i / Math.ceil(w * fine)) * w;
-        pts.push([x, 0.5 + Math.sin((a + x) * 2.1 + own) * 0.085 + Math.sin((a + x) * 0.7 + own * 1.7) * 0.05]);
-      }
-      pts.push([w, 0]);
-      const m = card(pts, 0.05, paper(blues[k % blues.length]), whiteEdge);
-      m.position.set(a, -1.08, z);
-      m.castShadow = false;
-      m.userData.live = true;
-      root.add(m);
-      rows.push({ m, z, base: a, k, w, own });
-      yield;
+      rows.push({ z, base: a, k, w, own, n: Math.ceil(w * fine), col: paper(blues[k % blues.length]) });
     }
+    yield;
   }
-  if (BAKE) {
-    glued = yield* bakeSea(rows, root, chunks);
-    yield* turnedSea(waveMasks, { x0, x1, z0, z1, fine, blues }, root, turned);
-    yield* bakeSea(turned, root, chunks, true);
-  }
+  seaPieces(rows, root, chunks);
+  yield* turnedSea(waveMasks, { x0, x1, z0, z1, fine, blues }, turned);
+  seaPieces(turned, root, chunks, true);
   while (seaHeld) yield 'held';
   swap();
   yield* buildSeaLife(land, x0, x1, z0, z1);
@@ -789,7 +777,7 @@ function seaCrest(x, z) {
 }
 /** the rows of the sea stand like the waves of a toy theatre: right from the front, bare card from the side. So there is a
  *  second sea whose rows run north to south, for when the camera looks east or west; seaFacing lets one sink as the other rises */
-function* turnedSea(masks, { x0, x1, z0, z1, fine, blues }, root, turned) {
+function* turnedSea(masks, { x0, x1, z0, z1, fine, blues }, turned) {
   let k = 0;
   for (let x = x0; x <= x1; x += 0.75, k++) {
     // (a rhythm of its own here too)
@@ -817,23 +805,9 @@ function* turnedSea(masks, { x0, x1, z0, z1, fine, blues }, root, turned) {
     for (const [a, b] of parts) {
       const w = b - a;
       if (w < 0.5) continue;
-      const n = Math.ceil(w * fine),
-        pts = [[0, 0]];
-      for (let i = 0; i <= n; i++) {
-        const u = (i / n) * w,
-          z = b - u;
-        pts.push([u, 0.5 + Math.sin(z * 2.1 + own) * 0.08 + Math.sin(z * 0.7 + own * 1.7) * 0.05]);
-      }
-      pts.push([w, 0]);
-      const m = card(pts, 0.05, paper(blues[k % blues.length]), whiteEdge);
-      m.position.set(x, -1.08, b);
-      m.rotation.y = Math.PI / 2;
-      m.castShadow = false;
-      m.userData.live = true;
-      root.add(m);
-      turned.push({ m, z: b, base: x, k });
-      yield;
+      turned.push({ z: b, base: x, k, w, own, n: Math.ceil(w * fine), col: paper(blues[k % blues.length]) });
     }
+    yield;
   }
 }
 /** which of the two seas stands up: the one whose rows face the camera */
@@ -857,6 +831,47 @@ const seaLife = { boats: [], fish: [], gulls: [], whale: null, figs: null };
 const inBoatPicture = (x, z) => Math.abs(x - 87.5) < 16 && z > 26 && z < 60;
 // the broad rock off the village's cove (cove.js) and the water before it, where the fish come to her toes: no boat's round goes through it
 const onCoveRock = b => Math.abs(Math.hypot(b.cx + 21.8, b.cz - 17.4) - b.r) < 4.4;
+// the water before each jetty, where the rowing boat comes in by itself (boat.js): none there either
+const onLane = b => {
+  const s = shared.boat?.state();
+  return !!s?.moors.some(([mx, mz], i) => {
+    const [sx, sz] = s.stands[i],
+      l = Math.hypot(mx - sx, mz - sz) || 1,
+      ux = (mx - sx) / l,
+      uz = (mz - sz) / l,
+      k = Math.max(0, Math.min(16, (b.cx - mx) * ux + (b.cz - mz) * uz));
+    return Math.hypot(mx + ux * k - b.cx, mz + uz * k - b.cz) < b.r + 1.7;
+  });
+};
+const isDry = (x, z) => {
+  const f = floorAt(x, z);
+  return !!f && !f.swim;
+};
+const OWN_WAY = /^(zeilboot|zeevis|zeewalvis|kliffwalvis|walvis|zeedolfijn|zeeschildpad|fles|verloren-ster|zeemeeuw|veer)/;
+/** what of it the rowing boat goes round (afloat.js) */
+const seaAfloat = () => {
+  const all = seaLife.boats.map(({ f }) => ({ x: f.x, z: f.z, l: 0.3, r: 0.42 })),
+    w = seaLife.whale;
+  if (w && w.f.g.visible && w.t < 3.6) all.push({ x: w.x, z: w.z, l: 2.4, r: 0.75 });
+  // whoever else is in the water near it: swimmers, mermaids on their rocks, ducks, seals, balls, buoys. Not what has its own place in
+  // the list or is there to row up to (OWN_WAY), not what flies or jumps, and nobody right before a jetty: there it has to come in
+  const ours = shared.boat?.boat;
+  if (ours) {
+    const moors = shared.boat.state().moors;
+    for (const f of figures) {
+      if (f.kid || f.inBoat || f === uni || !f.g.visible || OWN_WAY.test(f.name)) continue;
+      const m = f.g.matrixWorld.elements,
+        [x, y, z] = [m[12], m[13], m[14]];
+      if (Math.abs(x - ours.x) > 7 || Math.abs(z - ours.z) > 7 || y < WATER_Y - 1 || y > WATER_Y + 0.5) continue;
+      if (isDry(x, z) || moors.some(([a, b]) => Math.hypot(a - x, b - z) < 2.2)) continue;
+      let shown = true;
+      for (let o = f.g.parent; o; o = o.parent) shown &&= o.visible;
+      // (up out of the water: on a rock, so round the rock)
+      if (shown) all.push({ x, z, l: Math.min(0.7, f.W * 0.3), r: y > WATER_Y + 0.12 ? 0.85 : 0.4 });
+    }
+  }
+  return all;
+};
 function* buildSeaLife(land, x0, x1, z0, z1) {
   // (close enough to the islands to be seen from them: between `far` and far + 9 steps from the nearest shore)
   const R = rng(915),
@@ -959,7 +974,7 @@ function* buildSeaLife(land, x0, x1, z0, z1) {
   // (last, so nothing else changes place)
   const whaleAt = spot(7);
   for (const b of boats)
-    for (let i = 0; i < 60 && (inBoatPicture(b.cx, b.cz) || onCoveRock(b)); i++) {
+    for (let i = 0; i < 60 && (inBoatPicture(b.cx, b.cz) || onCoveRock(b) || onLane(b)); i++) {
       const c = spot(4);
       if (c) [b.cx, b.cz] = c;
       yield;
@@ -974,9 +989,39 @@ function* buildSeaLife(land, x0, x1, z0, z1) {
   }
 }
 function stepSeaLife(dt) {
+  const ours = shared.boat?.boat;
+  if (shared.afloat && !shared.afloat.includes(seaAfloat)) shared.afloat.push(seaAfloat);
+  // (made before the rowing boat's jetties were there, one may sail right before them: that one stays away)
+  if (ours && seaLife.lanes !== seaLife.boats) {
+    seaLife.boats = seaLife.lanes = seaLife.boats.filter(b => !onLane(b) || (b.f.g.visible = false));
+  }
   for (const b of seaLife.boats) {
-    b.a += b.sp * dt;
     const f = b.f;
+    // (it waits for the rowing boat to be past, rather than sail into it)
+    if (ours) {
+      const a = b.a + b.sp * 4,
+        d = Math.hypot(f.x - ours.x, f.z - ours.z),
+        then = Math.hypot(b.cx + Math.cos(a) * b.r - ours.x, b.cz + Math.sin(a) * b.r * 0.6 - ours.z),
+        go = d < 3.4 && then < d ? 0 : 1;
+      b.go = (b.go ?? 1) + (go - (b.go ?? 1)) * Math.min(1, dt * 2);
+    }
+    b.a += b.sp * dt * (b.go ?? 1);
+    // (lies the rowing boat right against it, with the shore at its other side perhaps: it drifts a little aside, so nobody gets stuck)
+    if (ours) {
+      const c = Math.cos(ours.a),
+        n = -Math.sin(ours.a),
+        k = Math.max(-0.8, Math.min(1, (f.x - ours.x) * c + (f.z - ours.z) * n)),
+        dx = f.x - ours.x - c * k,
+        dz = f.z - ours.z - n * k,
+        d = Math.hypot(dx, dz) || 1;
+      if (d < 1.15) {
+        const go = Math.min(1.15 - d, 0.7 * dt) / d;
+        if (!isDry(f.x + (dx / d) * 1.2, f.z + (dz / d) * 1.2)) {
+          b.cx += dx * go;
+          b.cz += dz * go;
+        }
+      }
+    }
     f.x = b.cx + Math.cos(b.a) * b.r;
     f.z = b.cz + Math.sin(b.a) * b.r * 0.6;
     f.floatY = f.y = WATER_Y - 0.12 + Math.sin(time * 1.6 + b.ph) * 0.04;
@@ -987,6 +1032,12 @@ function stepSeaLife(dt) {
     q.t += dt;
     const f = q.f;
     if (q.t < 0) {
+      f.g.visible = false;
+      continue;
+    }
+    // (not up through the rowing boat)
+    if (q.t - dt < 0 && ours && Math.hypot(q.at[0] - ours.x, q.at[1] - ours.z) < 2.8) {
+      q.t = -1;
       f.g.visible = false;
       continue;
     }
@@ -1017,6 +1068,7 @@ function stepSeaLife(dt) {
   const w = seaLife.whale;
   if (w) {
     w.t += dt;
+    if (w.t >= 0 && w.t - dt < 0 && ours && Math.hypot(w.x - ours.x, w.z - ours.z) < 5.5) w.t = -1;
     const f = w.f;
     if (w.t < 0) f.g.visible = false;
     else {
@@ -1277,7 +1329,7 @@ function buildSet(def) {
     // a door: walking into `zone` in the direction `dir` is a cut to the door of the same name on another set, where she then
     // stands at its `stand`. S.through(name) takes her through at once (a tap on the house)
     door: (name, zone, stand, dir, any = false, arrive = null, y = null, ok = null) => {
-      s.doors.push({
+      const d = {
         name,
         zone: [zone[0] + ox, zone[1] + oz, zone[2] + ox, zone[3] + oz],
         stand: W(stand),
@@ -1286,8 +1338,15 @@ function buildSet(def) {
         arrive,
         y,
         ok
-      });
-    }, // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
+      };
+      s.doors.push(d);
+      return d;
+    }, // (`byTap` on what it gives back: half as wide as the way through looks. A tap on it or a finger's width beside it takes her through, doorAt) // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
+    /** she walks to this set's door and through it, from wherever she stands (a tap on its mat) */
+    out: name => {
+      const d = s.doors.find(q => q.name === name);
+      if (d && !through && !playing) walkOut(d);
+    },
     through: (name, end = 0) => {
       const d = s.doors.filter(q => q.name === name)[end];
       if (d) goThrough(d);
@@ -1767,6 +1826,15 @@ function buildSet(def) {
     coins,
     closet,
     looks,
+    /** rock that stands higher than she flies: its outline, or [x, z, radius], and its top. She flies over it (peaks.js). `open`: a roof
+     *  she can stand under */
+    peak: (pts, h, open = false) => {
+      if (typeof pts[0] === 'number') {
+        const [x, z, r] = pts;
+        pts = Array.from({ length: 10 }, (_, i) => [x + Math.cos(i * 0.6283) * r, z + Math.sin(i * 0.6283) * r]);
+      }
+      (s.peaks ??= []).push(peakOf(pts.map(W), h, open));
+    },
     coinAt: (x, z, y) => {
       const [wx, wz] = W([x, z]);
       s.coinN = (s.coinN || 0) + 1;
@@ -1858,8 +1926,13 @@ function buildSet(def) {
     });
   }
   ontoGround(s);
-  bake(root);
+  bake(root, true);
   s.farTrees = glueTrees(s);
+  // (a card remembers the outline it was cut from, a point object for every corner: nobody asks for it but the map of the tests)
+  if (!MAPS)
+    root.traverse(o => {
+      if (o.geometry?.type === 'ExtrudeGeometry') o.geometry.parameters = undefined;
+    });
   into = null;
   s.ms = performance.now() - t0;
   return s;
@@ -2064,6 +2137,10 @@ function openGates() {
   for (const s of sets) for (const q of Object.values(s.toys || {})) if (q.openGate) q.openGate();
 }
 function loadWorld(name) {
+  for (const _ of building(name));
+}
+/** the same, set by set: the opening lets the page breathe between two of them */
+function* building(name) {
   cancelLift();
   const t0 = performance.now();
   for (const s of sets) dropSet(s);
@@ -2075,13 +2152,16 @@ function loadWorld(name) {
     girl.lift = 0;
   }
   const group = WORLDS.find(w => w.includes(name)) || [name];
-  sets = [name, ...group.filter(n => n !== name && SETS[n])].map(n => {
+  const built = [];
+  for (const n of [name, ...group.filter(n => n !== name && SETS[n])]) {
     const n0 = LATER.length,
       q = buildSet(SETS[n]);
     // (which island each waiting picture belongs to: hers are drawn first, `drawAhead`)
     for (let i = n0; i < LATER.length; i++) LATER[i].home = q;
-    return q;
-  });
+    built.push(q);
+    yield;
+  }
+  sets = built;
   const table = sets.find(q => q.table)?.table;
   for (const q of sets) if (q.pets) table?.include(q.name, q.pets);
   standOn(sets[0]);
@@ -2156,8 +2236,8 @@ const figures = [];
 /* The drawings made ahead, in order of need. Oscar's Firefox takes 5 ms over one (Chrome 0.3), and all the islands' three
    thousand kept it stuttering for the first minute and a half (2026-12-21). So first the ones of the island she is on and of
    whoever goes along with her: while a frame has time to spare, and else one walk every fourth frame. The other islands' wait
-   until she comes there, and are made before that only in frames that are nearly empty. One that is needed sooner is drawn
-   when it is first shown, as ever. */
+   until she comes there: made ahead, all of them together filled an iPhone's memory in the first half minute, and its Safari
+   closed the game. One that is needed sooner is drawn when it is first shown, as ever. */
 const pile = new Map(); // the waiting drawings of each island (null: hers, the unicorn's, the stage's own)
 let drawCost = 1,
   drawWait = 0;
@@ -2184,11 +2264,13 @@ const waiting = near => {
 /** `now`: when this frame began. Called when all else in the frame is done, so what is left of it is known */
 function drawAhead(now) {
   sortAhead();
-  const next = (near, kinds = ['walks', 'rest']) => {
+  // (enough lies ready, 32 MB of it: the rest waits until some of it has been shown)
+  if (HELD.px > 8e6) return;
+  const next = (kinds = ['walks', 'rest']) => {
     for (const kind of kinds)
-      for (const h of near ? [null, set] : pile.keys()) {
+      for (const h of [null, set]) {
         const q = pile.get(h);
-        if (!q || !(near || sets.includes(h))) continue;
+        if (!q) continue;
         while (q[kind].length && q[kind][0].made?.()) q[kind].shift();
         if (q[kind].length) return q[kind].shift();
       }
@@ -2199,11 +2281,7 @@ function drawAhead(now) {
     const t0 = performance.now(),
       spent = t0 - now,
       room = spent + drawCost < 12,
-      job = room
-        ? next(true) || (spent + drawCost < 8 ? next(false) : null)
-        : !n && drawWait >= 4
-          ? next(true, ['walks'])
-          : null;
+      job = room ? next() : !n && drawWait >= 4 ? next(['walks']) : null;
     if (!job) return;
     job();
     drawWait = 0;
@@ -2375,7 +2453,7 @@ function makeFigure(name, spec0) {
     }
   };
   /** one drawing of a pose made ahead */
-  fig.prime = (i, ps, v = 'side') => tex(v, i, ps, 'open').image;
+  fig.prime = (i, ps, v = 'side') => tex(v, i, ps, 'open').ahead();
   /** the drawing itself, for a second card that goes with hers (her arm over the paddle board's edge) */
   fig.drawing = (i, ps, v = 'side') => tex(v, i, ps, 'open');
   /** her pose drawn this very frame, all of it, not at the next stop-motion tick: for a movement that has to run smoothly */
@@ -2394,13 +2472,13 @@ function makeFigure(name, spec0) {
       if (views[v])
         for (let i = 0; i < frames; i++) {
           if (now) tex(v, i, i ? 'walk' : 'stand', 'open');
-          else ahead(() => left || tex(v, i).image);
+          else ahead(() => left || tex(v, i).ahead());
           // (and without her folded wing, for when her paper wings beat: ready before the first flight)
-          if (!kid && fig.spec && fig.spec.bare) ahead(() => left || tex(v, i, undefined, undefined, true).image);
+          if (!kid && fig.spec && fig.spec.bare) ahead(() => left || tex(v, i, undefined, undefined, true).ahead());
         }
     // (poses of its own, side on, that a tap brings: `more` = [[frame, pose], ...])
     if (!now)
-      for (const [i, ps, v = 'side'] of fig.more || []) ahead(() => left || !views[v] || tex(v, i, ps, 'open').image);
+      for (const [i, ps, v = 'side'] of fig.more || []) ahead(() => left || !views[v] || tex(v, i, ps, 'open').ahead());
   };
   /** put other things on her: every drawing of her is thrown away and made again */
   fig.redress = wear => {
@@ -2474,7 +2552,7 @@ const soleOf = f => {
 };
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {
-  return f.kid && /^(sit|roei|boot\w*|vaar|ride|bal|glijv?|wip\w|lig\d+|gil\d|waai\d|duik\d)$/.test(f.poseName || '')
+  return f.kid && /^(sit|schom|roei|boot\w*|vaar|ride|bal|glijv?|wip\w|lig\d+|gil\d|waai\d|duik\d)$/.test(f.poseName || '')
     ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
     : 0;
 }
@@ -2602,7 +2680,8 @@ function stepEgg(dt) {
     return;
   }
   if (lp) eggF.leap = null;
-  if (!on) return;
+  // (`waits`: it stays where it is, while she is as small as the gnomes: gnomesize.js)
+  if (!on || eggF.waits) return;
   const dx = girl.x - eggF.x,
     dz = girl.z - eggF.z,
     d = Math.hypot(dx, dz);
@@ -4582,7 +4661,8 @@ function stepFallen(dt, tick) {
       if (!playing) girl.poseName = 'hold';
       f.g.visible = !playing;
     } else if (o.mode === 'lie' && o.kind === 'munt') {
-      if (!playing && Math.hypot(girl.x - o.x, girl.z - o.z) < 0.62) {
+      // (not from the air: she comes down for it)
+      if (!playing && flight.alt < 0.6 && Math.hypot(girl.x - o.x, girl.z - o.z) < 0.62) {
         takeCoin(o);
         continue;
       }
@@ -5271,7 +5351,9 @@ function dismount(quick) {
       [0, 0.8]
     ]
       .map(([dx, dz]) => [girl.x + dx, girl.z + dz])
-      .find(([x, z]) => heightAt(x, z) !== null && free(x, z, heightAt(x, z), uni));
+      .filter(([x, z]) => heightAt(x, z) !== null && free(x, z, heightAt(x, z), uni))
+      // (beside her on the same ground if there is room: on top of a rock not down below it)
+      .sort((a, b) => (Math.abs(heightAt(...a) - girl.y) > 0.4) - (Math.abs(heightAt(...b) - girl.y) > 0.4))[0];
     if (side) [uni.x, uni.z] = side;
     girl.hopV = 2.4;
     sfx.hop();
@@ -5639,8 +5721,26 @@ function giveWings() {
    camera wide and following, big paper wings beating. In the air a tap anywhere is only where to fly (no toys, no doors),
    over the water too, over the islands only. The same button lands: straight down where there is ground to stand on, or
    first to the nearest such ground. While flying it is the only button (Oscar, in the pixel game: one button to land) */
-const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 },
-  ALT = 3.6,
+// `h`: how high her feet are, `to`: how high they should be (null: on the ground, or a film flies her); `low`: the ground under
+// her without the rock, `rise`: how much higher than usual over that she flies, because of the rock (peaks.js); `go`: how
+// fast she may go beside a wall
+const flight = {
+    on: false,
+    alt: 0,
+    landing: false,
+    landAt: null,
+    flights: 0,
+    h: null,
+    to: 0,
+    low: 0,
+    rise: 0,
+    up: false,
+    under: false,
+    go: 1
+  },
+  peaks = makePeaks(() => sets),
+  // (over the tips of the ordinary trees; what is higher says so itself: S.peak)
+  ALT = 4.2,
   OUTSIDE = new Set([
     'huis',
     'hol',
@@ -5659,6 +5759,7 @@ const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 },
     'duik',
     'vijverduik',
     'kersthuis',
+    'schouwburg',
     'maan',
     'diepzee'
   ]);
@@ -5686,6 +5787,8 @@ const landable = (x, z) => {
     !OUTSIDE.has(fl.set.name) &&
     // (an island may keep some of its ground closed to a landing: the castle's, under the mist: castleland.js)
     (!fl.set.mayLand || fl.set.mayLand(x - fl.set.ox, z - fl.set.oz)) &&
+    // (nor down through a roof)
+    (flight.under || !peaks.cover(x, z)) &&
     free(x, z, fl.h)
   );
 };
@@ -5723,6 +5826,7 @@ towerThought.backlit = 1;
 function takeOff(first = false) {
   if (!ride.on || !gear.wings || flight.on || playing) return;
   flight.on = true;
+  flight.under = peaks.cover(girl.x, girl.z);
   flight.landing = false;
   flight.flights++;
   target = null;
@@ -5901,13 +6005,49 @@ function land() {
 }
 function stepFlight(dt) {
   if (flight.intro) stepFirst(dt);
-  const want = flight.intro
-    ? flight.alt
-    : flight.on && !(flight.landing && Math.hypot(flight.landAt[0] - girl.x, flight.landAt[1] - girl.z) < 0.3)
-      ? ALT
-      : 0;
-  flight.alt += (want - flight.alt) * Math.min(1, dt * (want ? 1.6 : 2.4));
-  if (flight.on && flight.landing && want === 0) {
+  const g = girl.y || 0,
+    down =
+      !flight.on ||
+      (flight.landing && Math.hypot(flight.landAt[0] - girl.x, flight.landAt[1] - girl.z) < 0.3);
+  if (flight.intro) flight.h = null;
+  else if (!down) {
+    const top = peaks.over(girl.x, girl.z);
+    if (flight.h === null) flight.low = g;
+    // (over the rock itself it stays what it was: only she goes up, not the ground she counts from)
+    if (top === -Infinity) flight.low = g;
+    else if (peaks.roof(girl.x, girl.z) === -Infinity)
+      flight.low += ((heightAt(girl.x, girl.z, girl) ?? flight.low) - flight.low) * Math.min(1, dt * 1.7);
+    // as high as always, or as the rock asks, going over softly from the one to the other
+    const usual = flight.low + ALT,
+      q = Math.max(0, 1.2 - Math.abs(usual - top)),
+      to = Math.max(usual, top) + (q * q) / 4.8;
+    // (with it at once, never trailing behind; only what is still wrong after taking off is made good little by little)
+    let off = flight.h === null ? g + flight.alt - to : flight.h - flight.to;
+    // (taking off right beside something high no faster than the picture can follow)
+    off -= clamp(off * Math.min(1, dt * 1.6), -4.5 * dt, 7 * dt);
+    flight.to = to;
+    // (taking off right beside something high: up to her usual height no faster than anywhere else, so that the picture keeps up)
+    const was = flight.h ?? g + flight.alt;
+    flight.h = to + off;
+    flight.up = off < -0.3 && to > usual + 0.3;
+    if (flight.up) flight.h = Math.min(flight.h, was + (was < usual ? 5 : 6) * dt);
+    // (from under a roof: just off the ground till she is out)
+    flight.under &&= peaks.cover(girl.x, girl.z);
+    if (flight.under) flight.h = Math.min(flight.h, Math.max(g + 0.8, was - 2 * dt));
+    flight.alt = Math.max(0, flight.h - g);
+  } else {
+    // (coming down: from here on she counts from the ground right under her, which may still have been on its way up to her)
+    if (flight.h !== null && flight.on) {
+      const under = heightAt(girl.x, girl.z, girl) ?? g;
+      flight.alt = Math.max(0, flight.h - under);
+      girl.y = uni.y = under;
+    }
+    flight.h = null;
+    flight.alt -= Math.min(flight.alt * Math.min(1, dt * 2.4), 8.7 * dt);
+    flight.low += (g - flight.low) * Math.min(1, dt * 2.4);
+  }
+  flight.rise = flight.on && !flight.intro ? Math.max(0, (girl.y || 0) + flight.alt - flight.low - ALT) : 0;
+  if (flight.on && flight.landing && down) {
     target = null;
     [girl.x, girl.z] = flight.landAt;
     if (flight.alt < 0.05) {
@@ -6434,6 +6574,72 @@ function dip(then, secs, now = false, hold = 0.28) {
 }
 fadeEl.style.cssText =
   'position:fixed;inset:0;background:#2c2226;opacity:0;pointer-events:none;z-index:4;transition:' + FADE0 + ';';
+/* A small child's finger on a doormat of 50 by 20 points: on it, beside it, just under it, and held down a little long. All of
+   that is 'out of the door', and she goes through when she gets there, whichever way she comes. Walking herself (the stick, the
+   keys) she still goes through only straight on, so nobody leaves by walking past. Only for a door that says how wide it is to
+   a finger (`byTap`) */
+const DOOR_BACK = 14,
+  DOOR_SIDE = 34,
+  DOOR_ON = 60;
+let doorSince = -9;
+/** the door a finger at (cx, cy) means, or null. `tight`: only on the way through itself, no finger's width round it */
+function doorAt(cx, cy, tight = false) {
+  if (through || playing || flight.on || time - doorSince < 0.8) return null;
+  const p = groundPoint(cx, cy);
+  if (!p) return null;
+  const r = canvas.getBoundingClientRect(),
+    v = new THREE.Vector3(),
+    px = (x, z) => {
+      v.set(x, girl.y, z).project(camera);
+      return [((v.x + 1) / 2) * r.width, ((1 - v.y) / 2) * r.height];
+    };
+  for (const d of sets.flatMap(q => q.doors)) {
+    if (!d.byTap || (d.ok && !d.ok())) continue;
+    if (d.y !== null && Math.abs(girl.y - d.y) > 0.8) continue;
+    const [e, deep] = doorEdge(d);
+    if (Math.hypot(e[0] - girl.x, e[1] - girl.z) > 14) continue;
+    const [dx, dz] = d.dir,
+      on = (p.x - e[0]) * dx + (p.z - e[1]) * dz,
+      side = Math.abs((p.x - e[0]) * dz - (p.z - e[1]) * dx),
+      a = px(e[0], e[1]),
+      b = px(e[0] + dx * 0.5, e[1] + dz * 0.5),
+      c = px(e[0] + dz * 0.5, e[1] - dx * 0.5),
+      // (how many steps one point on the screen is there, onward and sideways)
+      kOn = tight ? 0 : 0.5 / Math.max(4, Math.hypot(b[0] - a[0], b[1] - a[1])),
+      kSide = tight ? 0 : 0.5 / Math.max(4, Math.hypot(c[0] - a[0], c[1] - a[1]));
+    if (on > -0.15 - DOOR_BACK * kOn && on < deep + DOOR_ON * kOn && side < d.byTap + DOOR_SIDE * kSide) return d;
+  }
+  return null;
+}
+/** the middle of the edge where she steps into a door's zone, and how deep the zone is */
+function doorEdge(d) {
+  const [x0, z0, x1, z1] = d.zone,
+    [dx, dz] = d.dir,
+    hx = (x1 - x0) / 2,
+    hz = (z1 - z0) / 2,
+    half = Math.abs(dx) * hx + Math.abs(dz) * hz,
+    mid = [(x0 + x1) / 2, (z0 + z1) / 2],
+    // (a zone as wide as the room: its way through is where she comes in)
+    along = (d.stand[0] - mid[0]) * dz - (d.stand[1] - mid[1]) * dx,
+    wide = Math.abs(dz) * hx + Math.abs(dx) * hz > d.byTap * 1.5 ? along : 0;
+  return [[mid[0] - dx * half + dz * wide, mid[1] - dz * half - dx * wide], half * 2];
+}
+/** she walks to that door and through it */
+function walkOut(d) {
+  const [e] = doorEdge(d),
+    [dx, dz] = d.dir;
+  let to = e;
+  for (const k of [0.15, 0.05, -0.05, -0.15, -0.3]) {
+    const x = e[0] + dx * k,
+      z = e[1] + dz * k,
+      h = heightAt(x, z, girl);
+    if (h === null || !free(x, z, h)) continue;
+    to = [x, z];
+    break;
+  }
+  hold = null;
+  walkThen(to[0], to[1], () => (!d.ok || d.ok()) && goThrough(d), 0.45);
+}
 function goThrough(d) {
   if (ride.on) dismount(true);
   const twin = sets.flatMap(q => q.doors).find(q => q.name === d.name && q !== d);
@@ -6499,7 +6705,10 @@ function stepDoors(dt) {
         dip(null, 1.1, true);
       }
     }
-    if (through.t >= 0.32) through = null;
+    if (through.t >= 0.32) {
+      through = null;
+      doorSince = time;
+    }
     return;
   }
   const here =
@@ -6623,7 +6832,7 @@ function stroke(f, deep, dt) {
   if (go) {
     f.poseName = 'swim';
     f.stroking = true;
-  } else if (f.poseName === 'swim' && !f.acting) f.poseName = null;
+  } else if (f.poseName === 'swim') f.poseName = null;
   if (!f.stroking) return;
   if (playing) {
     // (a toy has her now: it leans her itself)
@@ -7135,7 +7344,7 @@ function pickAt(cx, cy) {
   ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const hits = ray.intersectObjects(
-    [...baseTaps, ...sets.flatMap(s => s.taps), ...sets.flatMap(s => s.ground), ...seaRows.map(r => r.m)],
+    [...baseTaps, ...sets.flatMap(s => s.taps), ...sets.flatMap(s => s.ground)],
     false
   );
   // a figure is a rectangle of card with a cutout on it: only the cutout (and a finger's width round it) takes the tap
@@ -7326,11 +7535,14 @@ function nearTap(cx, cy, reach = 24) {
 }
 const alphaCache = new WeakMap();
 function solidAt(fig, uv) {
-  const cv = fig.mat.map.image;
-  let d = alphaCache.get(cv);
-  if (!d) {
-    d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
-    alphaCache.set(cv, d);
+  const map = fig.mat.map;
+  let cv = alphaCache.get(map);
+  if (!cv || cv.version !== map.version) {
+    const c = map.image,
+      { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height),
+      see = new Uint8Array(c.width * c.height);
+    for (let i = 0; i < see.length; i++) see[i] = data[i * 4 + 3];
+    alphaCache.set(map, (cv = { width: c.width, height: c.height, see, version: map.version }));
   }
   const px = Math.round(uv.x * (cv.width - 1)),
     py = Math.round((1 - uv.y) * (cv.height - 1)),
@@ -7340,7 +7552,7 @@ function solidAt(fig, uv) {
     for (let dx = -r; dx <= r; dx += r) {
       const x = clamp(px + dx, 0, cv.width - 1),
         y = clamp(py + dy, 0, cv.height - 1);
-      if (d.data[(y * cv.width + x) * 4 + 3] > 128) return true;
+      if (cv.see[y * cv.width + x] > 128) return true;
     }
   return false;
 }
@@ -7354,6 +7566,8 @@ canvas.addEventListener('pointerdown', e => {
   if (dragging) return;
   audio();
   canvas.setPointerCapture(e.pointerId);
+  // (a toy may let her go for a tap that is not meant for it: that tap is then an ordinary one, the drawbridge's winch)
+  playing?.past?.(e.clientX, e.clientY);
   if (playing) {
     // while she plays the finger belongs to the toy: on her it lets go, beside her it pushes that way
     if (playing.lets) {
@@ -7413,6 +7627,12 @@ canvas.addEventListener('pointerdown', e => {
       return;
     }
   }
+  // (on the doormat itself also when she or who is with her stands on it: a tap there is not for them)
+  const mat = doorAt(e.clientX, e.clientY, true);
+  if (mat) {
+    const o = pickAt(e.clientX, e.clientY)?.object.userData;
+    if (!o?.tap || [girl, uni, zus].includes(o.fig)) return walkOut(mat);
+  }
   const hit = pickAt(e.clientX, e.clientY); // something to drag with the finger (the castle's keys, to their gate)
   // (a thing that answers 'on' only rustled: the tap was for the ground behind it as well)
   const walkOn = () => {
@@ -7446,6 +7666,10 @@ canvas.addEventListener('pointerdown', e => {
     return;
   }
   {
+    const d = doorAt(e.clientX, e.clientY);
+    if (d) return walkOut(d);
+  }
+  {
     const p = hit ? hit.point : groundPoint(e.clientX, e.clientY),
       [hx, hy] = herOnScreen(),
       fromHer = Math.hypot(e.clientX - hx, e.clientY - hy);
@@ -7458,14 +7682,15 @@ canvas.addEventListener('pointerdown', e => {
     if (near.fn() === 'on') walkOn();
     return;
   }
-  {
+  const walk = () => {
     const p = hit ? hit.point : groundPoint(e.clientX, e.clientY);
     // (a set with levels, the candy town: a tap on another level goes there by its stairs, as a tap on a thing there does;
     // straight on she walked into the cliff below it)
     if (p && !sets.some(q => q.levelWay && q.levelWay(p.x, p.z, () => (target = goTo(p.x, p.z)))))
       target = goTo(p.x, p.z);
-  }
-  hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+  };
+  walk();
+  hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), walk, from: [e.clientX, e.clientY] };
 });
 let dragging = null;
 const drags = []; // the pieces of things that can be dragged (S.drag); each piece's userData.drag answers start / move / end
@@ -7517,8 +7742,17 @@ const endHold = e => {
       hold.up = time;
       return;
     }
-    if (!hold.ask && performance.now() - hold.t > 220) target = null;
+    const h = hold,
+      long = performance.now() - h.t;
     hold = null;
+    if (h.ask || long <= 220) return;
+    target = null;
+    if (e.type === 'pointercancel' || flight.on || through) return;
+    // (she was steered to a door with the finger: on through it)
+    const d = doorAt(e.clientX, e.clientY);
+    if (d) walkOut(d);
+    // (a small child's tap is a slow one: a finger that stayed where it was is still a place to go, all the way)
+    else if (h.walk && long < 800 && Math.hypot(h.x - h.from[0], h.y - h.from[1]) < 14) h.walk();
   }
 };
 canvas.addEventListener('pointerup', endHold);
@@ -7691,7 +7925,8 @@ function sliver(P, i) {
   const long = Math.max(SB.lengthSq(), SC.lengthSq());
   return SB.cross(SC).lengthSq() <= long * long * 1e-10;
 }
-function bake(root) {
+/** `still`: the whole of a set, that nothing asks for its corners' colours again: the page's copy of those goes once the chip has them */
+function bake(root, still = false) {
   if (!BAKE) return null;
   const t0 = performance.now(),
     lots = new Map(),
@@ -7706,15 +7941,12 @@ function bake(root) {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       if (mats.every(m => m.isMeshStandardMaterial)) {
         const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry,
-          P = geo.attributes.position,
-          N = geo.attributes.normal,
-          U = geo.attributes.uv;
+          P = geo.attributes.position;
         const groups =
           Array.isArray(o.material) && geo.groups.length
             ? geo.groups
             : [{ start: 0, count: P.count, materialIndex: 0 }];
         rel.multiplyMatrices(inv, o.matrixWorld);
-        nm.getNormalMatrix(rel);
         for (const gr of groups) {
           const m0 = mats[gr.materialIndex] || mats[0],
             sheet = sheetOf(m0),
@@ -7724,25 +7956,12 @@ function bake(root) {
           if (!lot)
             lots.set(
               key,
-              (lot = { m, cast: o.castShadow, recv: o.receiveShadow, p: [], n: [], u: [], c: sheet ? [] : null })
+              (lot = { m, cast: o.castShadow, recv: o.receiveShadow, n: 0, parts: [], c: !!sheet })
             );
-          for (let i = gr.start, e = Math.min(P.count, gr.start + gr.count); i < e; i++) {
-            // (a sliver with no area, three corners in a line, is left out: it has no facing, and the paper's grain divides
-            // by nought on it. That one pixel, smeared by the lens pass, was a burst of dark squares over the screen:
-            // Oscar, 2026-12-21)
-            if ((i - gr.start) % 3 === 0 && sliver(P, i)) {
-              i += 2;
-              continue;
-            }
-            v.fromBufferAttribute(P, i).applyMatrix4(rel);
-            lot.p.push(v.x, v.y, v.z);
-            v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize();
-            lot.n.push(v.x, v.y, v.z);
-            lot.u.push(U.getX(i), U.getY(i));
-            if (lot.c) lot.c.push(m0.color.r, m0.color.g, m0.color.b);
-          }
+          const till = Math.min(P.count, gr.start + gr.count);
+          lot.n += till - gr.start;
+          lot.parts.push([geo, rel.clone(), gr.start, till, m0.color]);
         }
-        if (geo !== o.geometry) geo.dispose();
         o.visible = false;
         o.userData.baked = true;
         baked.pieces++;
@@ -7755,14 +7974,43 @@ function bake(root) {
   out.userData.live = true;
   out.name = 'baked';
   for (const lot of lots.values()) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(lot.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(lot.n, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(lot.u, 2));
-    if (lot.c) g.setAttribute('color', new THREE.Float32BufferAttribute(lot.c, 3));
+    // (straight into sheets of the right size: gathered in lists first, a set took ten times its own memory for a moment)
+    const p = new Float32Array(lot.n * 3),
+      n = new Float32Array(lot.n * 3),
+      u = new Float32Array(lot.n * 2),
+      c = lot.c && new Float32Array(lot.n * 3);
+    let k = 0;
+    for (const [geo, at, from, till, col] of lot.parts) {
+      const { position: P, normal: N, uv: U } = geo.attributes;
+      nm.getNormalMatrix(at);
+      for (let i = from; i < till; i++) {
+        // (a sliver with no area, three corners in a line, is left out: it has no facing, and the paper's grain divides
+        // by nought on it. That one pixel, smeared by the lens pass, was a burst of dark squares over the screen)
+        if ((i - from) % 3 === 0 && sliver(P, i)) {
+          i += 2;
+          continue;
+        }
+        v.fromBufferAttribute(P, i).applyMatrix4(at).toArray(p, k * 3);
+        v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize().toArray(n, k * 3);
+        u[k * 2] = U.getX(i);
+        u[k * 2 + 1] = U.getY(i);
+        if (c) col.toArray(c, k * 3);
+        k++;
+      }
+    }
+    const g = new THREE.BufferGeometry(),
+      put = (name, a, size) => {
+        const q = new THREE.BufferAttribute(k < lot.n ? a.slice(0, k * size) : a, size);
+        g.setAttribute(name, still && name !== 'position' ? letGo(q) : q);
+      };
+    put('position', p, 3);
+    put('normal', n, 3);
+    put('uv', u, 2);
+    if (c) put('color', c, 3);
     const m = new THREE.Mesh(g, lot.m);
     m.castShadow = lot.cast;
     m.receiveShadow = lot.recv;
+    if (still) rayByPlaces(m);
     out.add(m);
     baked.meshes++;
   }
@@ -7770,84 +8018,204 @@ function bake(root) {
   baked.ms = performance.now() - t0;
   return out;
 }
-/** the sea rows rock, each its own way, so they cannot be glued like the rest. Instead all rows become one mesh in which
- *  every corner remembers its colour and which row it belongs to (aK), and the graphics chip does the rocking from the clock (uTick) */
+/** once the graphics chip has a glued sheet, the page's own copy goes (an iPhone's Safari closes a page that holds both) */
+const letGo = a =>
+  a.onUpload(function () {
+    this.array = null;
+  });
+/** a ray that asks what it hits asks only for the places of its corners */
+const ghost = new THREE.Mesh();
+function rayByPlaces(m) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', m.geometry.attributes.position);
+  m.raycast = (rc, out) => {
+    const from = out.length;
+    ghost.geometry = g;
+    ghost.material = m.material;
+    ghost.matrixWorld = m.matrixWorld;
+    ghost.raycast(rc, out);
+    for (let i = from; i < out.length; i++) out[i].object = m;
+  };
+}
+// (what is gone when the chip loses its memory, a long while in the background: then the game opens afresh, straight in)
+canvas.addEventListener('webglcontextrestored', () => {
+  writeSave();
+  goAgain();
+  startOver();
+});
+/** the sea rows rock, each its own way, so they cannot be glued like the rest. Instead the rows of a piece of the sea are one mesh in
+ *  which every corner remembers its colour and which row it belongs to (aK), and the graphics chip does the rocking from the clock (uTick).
+ *  The sea of the whole world is some four million corners: here it is only written down which steps of which rows lie in which piece, and
+ *  `cutPiece` makes the piece when the camera looks at it */
 const seaTick = { value: 0 },
-  seaMats = new Map();
-function* bakeSea(rows, root, chunks, turned = false) {
+  seaMats = new Map(),
+  SEA_D = 0.05, // (how thick a row's card is)
+  SEA_Y = -1.08; // (where it stands: its foot is under the bed)
+/** how high row `r` is, `u` along it */
+const crestOf = (r, turned, u) => {
+  const q = turned ? r.z - u : r.base + u;
+  return 0.5 + Math.sin(q * 2.1 + r.own) * (turned ? 0.08 : 0.085) + Math.sin(q * 0.7 + r.own * 1.7) * 0.05;
+};
+function seaPieces(rows, root, chunks, turned = false) {
   const lots = new Map(),
-    v = new THREE.Vector3();
+    way = turned ? 1 : 0;
   for (const r of rows) {
-    r.m.updateMatrixWorld(true);
-    yield;
-    const o = r.m,
-      P = o.geometry.attributes.position,
-      N = o.geometry.attributes.normal,
-      U = o.geometry.attributes.uv;
-    for (const gr of o.geometry.groups) {
-      const m0 = o.material[gr.materialIndex],
-        m = sheetOf(m0);
-      let lot = null;
-      for (let i = gr.start, e = Math.min(P.count, gr.start + gr.count); i < e; i++) {
-        v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
-        if ((i - gr.start) % 3 === 0) {
-          const key =
-            m.uuid +
-            '|' +
-            Math.floor(v.x / (turned ? 22 : 44)) +
-            '|' +
-            Math.floor((turned ? v.z : r.z) / (turned ? 44 : 22));
-          lot = lots.get(key);
-          if (!lot) lots.set(key, (lot = { m, p: [], n: [], u: [], k: [], c: [] }));
-        } // every triangle goes to the piece of sea its first corner lies in
-        lot.p.push(v.x - (o.position.x - r.base), v.y, v.z); // glued at rest; the rocking is added again on the chip
-        if (turned) lot.n.push(N.getZ(i), N.getY(i), -N.getX(i));
-        else lot.n.push(N.getX(i), N.getY(i), N.getZ(i));
-        lot.u.push(U.getX(i), U.getY(i));
-        lot.k.push(r.k);
-        lot.c.push(m0.color.r, m0.color.g, m0.color.b);
+    const q = i => (turned ? r.z - (i / r.n) * r.w : r.base + (i / r.n) * r.w);
+    for (let i = 0; i < r.n; ) {
+      const at = Math.floor(q(i) / 44),
+        from = i;
+      while (i < r.n && Math.floor(q(i) / 44) === at) i++;
+      const across = turned ? r.base : r.z,
+        key = at + '|' + Math.floor(across / 22);
+      let c = lots.get(key);
+      if (!c) {
+        const m = new THREE.Mesh(new THREE.BufferGeometry(), seaMat(sheetOf(r.col), way));
+        m.receiveShadow = true;
+        m.frustumCulled = false;
+        m.visible = false;
+        m.renderOrder = SEA_ORDER;
+        root.add(m);
+        lots.set(key, (c = { m, way, box: new THREE.Box3(), parts: [], cut: false, seen: 0 }));
+        chunks.push(c);
+      }
+      c.parts.push([r, from, i]);
+      for (const [a, b] of [
+        [q(from), -0.6],
+        [q(i), 0.6]
+      ])
+        c.box.expandByPoint(
+          turned
+            ? new THREE.Vector3(across + b, SEA_Y + (b > 0 ? 1.24 : -0.6), a)
+            : new THREE.Vector3(a, SEA_Y + (b > 0 ? 1.24 : -0.6), across + b)
+        );
+    }
+  }
+  for (const c of lots.values()) c.box.expandByVector(new THREE.Vector3(turned ? 0 : 0.6, 0, turned ? 0.6 : 0));
+  root.userData.live = true;
+}
+function seaMat(sheet, way) {
+  let mat = seaMats.get(sheet.uuid + way); // made once and kept: every set has a sea
+  if (!mat) {
+    seaMats.set(sheet.uuid + way, (mat = sheet.clone()));
+    mat.onBeforeCompile = sh => {
+      sh.uniforms.uTick = seaTick;
+      sh.uniforms.uLow = seaLow[way];
+      sh.vertexShader =
+        'attribute float aK; uniform float uTick; uniform float uLow;\n' +
+        sh.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\n transformed.' +
+            (way ? 'z' : 'x') +
+            ' += sin(uTick * .05 + aK * 1.7) * .12; transformed.y -= uLow * .66;'
+        );
+    };
+    mat.customProgramCacheKey = () => 'sea' + way;
+  }
+  return mat;
+}
+/** the cards of one piece of the sea: of every row its face, its back and its cut edge on top (and at both ends of the row) */
+function cutPiece(c) {
+  c.cut = true;
+  let v = 0,
+    t = 0;
+  for (const [r, a, b] of c.parts) {
+    const n = b - a,
+      ends = (a === 0) + (b === r.n);
+    v += 4 * (n + 1) + 4 * n + 4 * ends;
+    t += 18 * n + 6 * ends;
+  }
+  const P = new Float32Array(v * 3),
+    N = new Float32Array(v * 3),
+    U = new Float32Array(v * 2),
+    C = new Float32Array(v * 3),
+    K = new Float32Array(v),
+    I = v > 65535 ? new Uint32Array(t) : new Uint16Array(t),
+    D = SEA_D / 2,
+    turned = !!c.way;
+  let j = 0,
+    e = 0;
+  // (u along the row, y up, d through the card: a row that runs north to south lies a quarter turn round)
+  const put = (r, col, u, y, d, nu, ny, nd, tu, tv) => {
+    P[j * 3] = turned ? r.base + d : r.base + u;
+    P[j * 3 + 1] = SEA_Y + y;
+    P[j * 3 + 2] = turned ? r.z - u : r.z + d;
+    N[j * 3] = turned ? nd : nu;
+    N[j * 3 + 1] = ny;
+    N[j * 3 + 2] = turned ? -nu : nd;
+    U[j * 2] = tu;
+    U[j * 2 + 1] = tv;
+    C[j * 3] = col.r;
+    C[j * 3 + 1] = col.g;
+    C[j * 3 + 2] = col.b;
+    K[j] = r.k;
+    return j++;
+  };
+  const quad = (a, b, q, d) => {
+    I[e++] = a;
+    I[e++] = b;
+    I[e++] = q;
+    I[e++] = a;
+    I[e++] = q;
+    I[e++] = d;
+  };
+  for (const [r, a, b] of c.parts) {
+    const at = i => (i / r.n) * r.w,
+      col = r.col.color,
+      edge = whiteEdge.color;
+    for (const s of [1, -1]) {
+      const j0 = j;
+      for (let i = a; i <= b; i++) {
+        const u = at(i),
+          y = crestOf(r, turned, u);
+        put(r, col, u, 0, s * D, 0, 0, s, u, 0);
+        put(r, col, u, y, s * D, 0, 0, s, u, y);
+      }
+      for (let i = 0; i < b - a; i++) {
+        const q = j0 + i * 2;
+        if (s > 0) quad(q, q + 2, q + 3, q + 1);
+        else quad(q + 2, q, q + 1, q + 3);
       }
     }
-    o.visible = false;
-  }
-  const out = new THREE.Group();
-  out.userData.live = true;
-  out.name = 'sea';
-  for (const lot of lots.values()) {
-    yield;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(lot.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(lot.n, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(lot.u, 2));
-    g.setAttribute('aK', new THREE.Float32BufferAttribute(lot.k, 1));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(lot.c, 3));
-    const way = turned ? 1 : 0;
-    let mat = seaMats.get(lot.m.uuid + way); // made once and kept: every set has a sea
-    if (!mat) {
-      seaMats.set(lot.m.uuid + way, (mat = lot.m.clone()));
-      mat.onBeforeCompile = sh => {
-        sh.uniforms.uTick = seaTick;
-        sh.uniforms.uLow = seaLow[way];
-        sh.vertexShader =
-          'attribute float aK; uniform float uTick; uniform float uLow;\n' +
-          sh.vertexShader.replace(
-            '#include <begin_vertex>',
-            '#include <begin_vertex>\n transformed.' +
-              (turned ? 'z' : 'x') +
-              ' += sin(uTick * .05 + aK * 1.7) * .12; transformed.y -= uLow * .66;'
-          );
-      };
-      mat.customProgramCacheKey = () => 'sea' + way;
+    for (let i = a; i < b; i++) {
+      const u0 = at(i),
+        u1 = at(i + 1),
+        y0 = crestOf(r, turned, u0),
+        y1 = crestOf(r, turned, u1),
+        l = Math.hypot(u1 - u0, y1 - y0),
+        nu = (y0 - y1) / l,
+        ny = (u1 - u0) / l,
+        // (the measure of kit.js uvGen: along the outline, whichever way it runs)
+        flat = Math.abs(y1 - y0) < Math.abs(u1 - u0),
+        q = put(r, edge, u0, y0, D, nu, ny, 0, (flat ? u0 : y0) * 0.7, 1);
+      put(r, edge, u1, y1, D, nu, ny, 0, (flat ? u1 : y1) * 0.7, 1);
+      put(r, edge, u1, y1, -D, nu, ny, 0, (flat ? u1 : y1) * 0.7, 0);
+      put(r, edge, u0, y0, -D, nu, ny, 0, (flat ? u0 : y0) * 0.7, 0);
+      quad(q, q + 1, q + 2, q + 3);
     }
-    const m = new THREE.Mesh(g, mat);
-    m.receiveShadow = true;
-    m.frustumCulled = false;
-    out.add(m);
-    g.computeBoundingBox();
-    chunks.push({ m, way, box: g.boundingBox.clone().expandByScalar(0.6) });
+    for (const [i, s] of [
+      [a === 0 ? 0 : -1, -1],
+      [b === r.n ? r.n : -1, 1]
+    ]) {
+      if (i < 0) continue;
+      const u = at(i),
+        y = crestOf(r, turned, u),
+        q = put(r, edge, u, 0, D, s, 0, 0, 0, 1);
+      put(r, edge, u, y, D, s, 0, 0, y * 0.7, 1);
+      put(r, edge, u, y, -D, s, 0, 0, y * 0.7, 0);
+      put(r, edge, u, 0, -D, s, 0, 0, 0, 0);
+      if (s < 0) quad(q, q + 1, q + 2, q + 3);
+      else quad(q + 3, q + 2, q + 1, q);
+    }
   }
-  root.add(out);
-  return out;
+  const g = c.m.geometry;
+  // (three asks how far it is, and cannot reckon it from what is gone)
+  g.boundingSphere = c.box.getBoundingSphere(new THREE.Sphere());
+  g.setAttribute('position', letGo(new THREE.BufferAttribute(P, 3)));
+  g.setAttribute('normal', letGo(new THREE.BufferAttribute(N, 3)));
+  g.setAttribute('uv', letGo(new THREE.BufferAttribute(U, 2)));
+  g.setAttribute('color', letGo(new THREE.BufferAttribute(C, 3)));
+  g.setAttribute('aK', letGo(new THREE.BufferAttribute(K, 1)));
+  g.setIndex(letGo(new THREE.BufferAttribute(I, 1)));
 }
 bake(theatre);
 for (const g of hungs) bake(g);
@@ -7887,7 +8255,9 @@ const store = {
 };
 const TESTING = ASK.has('test') || ASK.has('dev'); // (?dev, or the older ?test: Oscar's story points, below: then the game plays in a save of its own, and the girls' three are left alone)
 let saveSlot = TESTING ? 'test' : Math.min(SLOTS, Math.max(1, +store.get('eh-paper-slot') || 1)),
-  saving = true;
+  // (nothing is written until the save being played is back in the game, or the new game has begun: while the world is built
+  // the story still stands at its default, and that must never land on top of a girl's game)
+  saving = false;
 /* the camera's prints are kept per save in the browser's database, never in the save (camera.js): a full store loses
    prints, never the game. (photoKey: where the first version kept them, in localStorage; moved over when read) */
 const photoKey = n => 'eh-paper-fotos-' + n;
@@ -8130,23 +8500,32 @@ const goAgain = () => {
     sessionStorage.setItem('eh-paper-go', '1');
   } catch (e) {}
 };
+/** The page starts again, by way of an empty one (again.html). Straight from game to game the old world is still in memory
+ *  while the new one is built, 3.1 GB in all, and an iPhone's Safari closes the page: so the pictures go at once, and the rest there */
+let pageLeft = false;
+function startOver(href = location.href) {
+  saving = false;
+  pageLeft = true;
+  renderer.forceContextLoss();
+  const u = new URL('again.html', href);
+  u.search = new URL(href).search;
+  location.replace(u.href);
+}
 function playSlot(n) {
   writeSave();
-  saving = false;
   goAgain();
   saveSlot = n;
   store.set('eh-paper-slot', String(n));
   const u = new URL(location.href);
   u.searchParams.delete('new');
-  location.replace(u.href);
+  startOver(u.href);
 }
 function wipeSlot(n) {
   store.del(slotKey(n));
   dropPrints(n);
   if (n === saveSlot) {
-    saving = false;
     goAgain();
-    location.replace(location.href);
+    startOver();
   }
 }
 /* the picker: three big cards in their colours, her face and her egg or unicorn on each; the bin under a card is held to start it afresh */
@@ -8701,7 +9080,7 @@ function goToPoint(name, o) {
         open: o.open || null
       })
     );
-  location.replace(location.href);
+  startOver();
 }
 function openPoints() {
   if (document.getElementById('pointbook')) return;
@@ -8770,7 +9149,13 @@ if (document.querySelector('#opening .op-title'))
     requestAnimationFrame(() => setTimeout(r, 0));
     setTimeout(r, 100);
   });
-loadWorld(STORY ? 'dorp' : SETS[ASK.get('set')] ? ASK.get('set') : 'eiland');
+{
+  const work = building(STORY ? 'dorp' : SETS[ASK.get('set')] ? ASK.get('set') : 'eiland'),
+    title = document.querySelector('#opening .op-title');
+  // (behind the title a breath after every set: the page answers, and what a set needed only while it was built is given back
+  // before the next one. In one go it all piled up, more than an iPhone lets a page have)
+  while (!work.next().done) if (title) await new Promise(r => setTimeout(r, 0));
+}
 // Direct links for playtesting the voyage in a fresh, unsaved island preview.
 if (!STORY && ASK.has('bay')) {
   const part = ASK.get('bay');
@@ -8814,10 +9199,12 @@ if (!STORY && ASK.has('bay')) {
 if (SAVED) {
   restoreSave(SAVED);
   testPoint = SAVED.point || null;
+  saving = true;
 } else if (STORY) {
   const home = sets.find(q => q.name === 'huis');
   gear.potion = false;
   quest.stage = 'dream';
+  saving = true;
   uni.away = true;
   uni.g.visible = false;
   eve = eveTarget = 1;
@@ -8936,7 +9323,7 @@ function openingPicks() {
         // (the game behind was thrown away just now: a fresh one needs the page started again, straight in)
         if (n === saveSlot && thrownAway) {
           goAgain();
-          location.replace(location.href);
+          startOver();
         } else if (n === saveSlot) startGame();
         else playSlot(n);
       };
@@ -9150,6 +9537,7 @@ let mapCam = null,
   // (dev mode's 2× button, devbar.js: how many times as fast she gets about, on foot, swimming, riding and flying, and whoever comes along)
   pace = 1;
 function frame(now) {
+  if (pageLeft) return;
   // (a new picture size from fitPixels is set here, before drawing: setting it after the frame was drawn wiped the canvas,
   // and Firefox showed the empty canvas for a frame, a dark flash every so often. Oscar 2026-12-05)
   if (fit.resize) {
@@ -9355,9 +9743,13 @@ function frame(now) {
     const st = !ownPush && toGo ? Math.min(speed * dt, toGo) : speed * dt,
       mx = (ix / il) * st,
       mz = (iz / il) * st;
-    if (flight.on) {
-      girl.x += mx;
-      girl.z += mz;
+    if (flight.on && !flight.under) {
+      // (just off the ground beside a wall: up first, then on)
+      flight.go = flight.intro
+        ? 1
+        : Math.min(flight.go + dt * 3, peaks.room(girl.x, girl.z, ix / il, iz / il, (girl.y || 0) + flight.alt));
+      girl.x += mx * flight.go;
+      girl.z += mz * flight.go;
       {
         const l = Math.hypot(mx, mz) || 1;
         girl.dirX += (mx / l - girl.dirX) * 0.25;
@@ -9616,6 +10008,11 @@ function frame(now) {
       continue;
     }
     let ground = f.floatY ?? groundUnder(f) ?? f.y;
+    // (she rides at the edge of a rock: her unicorn, a hand's width beside her, stands on the rock too and not down below it)
+    if (f === uni && ride.on && f.floatY === undefined && !f.hopping && !f.swimming && !playing) {
+      const hers = floorAt(girl.x, girl.z, girl);
+      if (hers && !hers.swim && hers.h - ground > 0.34 && !floorAt(f.x, f.z, f)?.swim) ground = hers.h;
+    }
     if (f.floatY === undefined && !f.swimming && f.g.visible) {
       const k = f.foot;
       if (k && Math.abs(k[0] - f.x) < 0.03 && Math.abs(k[1] - f.z) < 0.03 && k[2] === ground) ground = k[3];
@@ -9681,7 +10078,16 @@ function frame(now) {
         }
       }
     }
+    const wasY = f.y;
     f.y += (ground - f.y) * Math.min(1, dt * (airborne ? 1.7 : ground > f.y ? 40 : 14));
+    // (the ground comes up or sinks away under her: she stays as high as she flies, in this very frame)
+    if (airborne && f === girl && flight.h !== null) {
+      flight.alt -= f.y - wasY;
+      girl.lift -= f.y - wasY;
+      uni.lift -= f.y - wasY;
+    }
+    // (in the air the two of them count from the same ground, also over an edge)
+    if (airborne && f === uni && ride.on) f.y = girl.y;
     if (ground > f.y + 0.05 && !f.floatY && !airborne && !f.jump) f.y = ground - 0.05; // (up a step at once, or her feet are in it while she climbs; down softly)
     if (f.hopV || f.hop > 0) {
       f.hop += f.hopV * dt;
@@ -9716,7 +10122,7 @@ function frame(now) {
           f.view = viewFor(f);
           if (f.poseName === 'sit') f.poseName = null;
         }
-        // (`f.acting` { view, frame, back }: a drawing of its own while she goes along, `back`: feet first; fair-bath-moves.js)
+        // (`f.acting` { view, frame }: a drawing of its own while she goes along; fair-bath-moves.js)
         if (f.acting) f.view = f.acting.view;
         if (f.kid) {
           // a sister blinks now and then while she stands (eyes shut for two stop-motion ticks)
@@ -9758,7 +10164,7 @@ function frame(now) {
       // pose = position snapped to the frame, so even a hop moves in little steps
       f.pose.position.y = f.bob + Math.round(f.hop * 24) / 24 - (f.sink || 0) - (f.sitY || 0) - (f.swimY || 0) - soleOf(f);
       f.pose.rotation.z = f.tilt * f.face;
-      f.mesh.scale.x = f.view === 'side' ? f.face * (f.acting?.back ? -1 : 1) : 1;
+      f.mesh.scale.x = f.view === 'side' ? f.face : 1;
     }
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
     f.g.position.set(
@@ -9776,6 +10182,16 @@ function frame(now) {
       : f.yaw != null
         ? f.yaw
         : Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * (f.turns ?? 0.85); // (a figure lying flat on the ground, the giant, does not turn after the camera: it would swing round)
+    // (`f.swung`: over she goes to us or away from us, whole, on the swing in the forest: boughswing.js)
+    if (f.swung) {
+      // (from upright, every frame anew)
+      f.g.rotation.set(0, f.yaw || 0, f.lean || 0);
+      f.g.quaternion.premultiply(f.swung);
+      f.wasSwung = true;
+    } else if (f.wasSwung) {
+      f.wasSwung = false;
+      f.g.rotation.x = 0;
+    }
   }
   stepBalloon(dt);
   // trees wobble when tapped, in steps
@@ -9837,8 +10253,7 @@ function frame(now) {
   // the sea rows rock gently, each its own way
   if (stepped) {
     if (seaWork) seaStep(5);
-    if (seaBaked) seaTick.value = tick;
-    else for (const r of seaRows) r.m.position.x = r.base + Math.sin(tick * 0.05 + r.k * 1.7) * 0.12;
+    seaTick.value = tick;
   }
 
   // day and evening: the sun is pulled up out of view and the moon let down on its thread
@@ -10043,7 +10458,9 @@ function frame(now) {
             tall: 14,
             rise: 0.42,
             riseTall: 0.58,
-            ly: flight.alt * 0.85,
+            // (the beach's sea mist belongs to its dune walk)
+            mist: 0,
+            ly: Math.min(flight.alt, ALT) * 0.85,
             dof: 0.3,
             range: 4,
             fx: 1,
@@ -10113,7 +10530,8 @@ function frame(now) {
     }
     camH = camDist * (portrait ? cam.riseTall : cam.rise);
     {
-      const far = Math.max(0, camDist - 45);
+      // (upright the picture stands far back while she flies: the haze begins behind her there too)
+      const far = Math.max(0, camDist - (flight.intro ? 45 : lerp(45, 25, clamp(flight.alt / ALT, 0, 1))));
       scene.fog.near = 30 + far * 1.6;
       scene.fog.far = 95 + far * 3;
       // Clear air across the whole candy island, including the airborne arrival.
@@ -10184,9 +10602,16 @@ function frame(now) {
       }
     }
     // (`highUp`: she hangs from her balloons, the picture goes up with her: cloudwood.js)
+    // (flying over high rock it goes up with her, not with the ground that comes up under her: `flight.low`, `flight.rise`)
+    const flies = flight.on && !flight.intro,
+      footing0 = flies ? flight.low : girl.y;
     camLook.lerp(
-      new THREE.Vector3(lookX, (girl.y + (playing ? 0 : girl.highUp || 0)) * cam.fy + 0.5 + cam.ly, lookZ),
-      camCut ? 1 : Math.min(1, dt * (want.glide ? 4 : 2))
+      new THREE.Vector3(
+        lookX,
+        (footing0 + (playing ? 0 : girl.highUp || 0)) * cam.fy + 0.5 + cam.ly + (flies ? flight.rise : 0),
+        lookZ
+      ),
+      camCut ? 1 : Math.min(1, dt * (flies && (flight.rise > 0 || flight.up) ? 8 : want.glide ? 4 : 2))
     );
     if (camCut) allAwake = drawn + 3;
     camCut = false;
@@ -10195,6 +10620,8 @@ function frame(now) {
       camLook.y + camH,
       camLook.z + Math.cos(cam.yaw) * camDist
     );
+    // (and never into the rock itself)
+    if (flies) camPos.y = Math.max(camPos.y, peaks.over(camPos.x, camPos.z) - 0.8);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     // (`eye`: a toy that takes the camera along itself, the roller coaster; it says what is looked at: fair-ride.js)
@@ -10279,6 +10706,7 @@ function frame(now) {
   if (photos.wants()) photos.grab(canvas, finder && finder.shutter);
   if (watch.on) watchFrame(dt, wasCut);
   drawAhead(now);
+  if (++SHOWN.frame % 60 === 0) letPicturesGo();
   measure(now);
   requestAnimationFrame(frame);
 }
@@ -10327,7 +10755,19 @@ function drawStage() {
         s.wasSunk = !!s.sunk;
       }
     }
-    for (const c of seaChunks) c.m.visible = seaLow[c.way].value < 0.99 && view.intersectsBox(c.box);
+    for (const c of seaChunks) {
+      c.m.visible = seaLow[c.way].value < 0.99 && view.intersectsBox(c.box);
+      if (c.m.visible) {
+        c.seen = drawn;
+        if (!c.cut) cutPiece(c);
+      }
+      // (a piece she has long sailed away from is let go, and cut again when she is back)
+      else if (c.cut && drawn - c.seen > 1800) {
+        c.m.geometry.dispose();
+        c.m.geometry = new THREE.BufferGeometry();
+        c.cut = false;
+      }
+    }
   }
   if (POST) {
     renderer.setRenderTarget(rt);
@@ -10993,6 +11433,65 @@ window.__p = {
     },
     girl: () => girl,
     sets: () => sets,
+    /** how high her feet are flying over (x, z) (for tests/tools/tall-things.mjs) */
+    flyAt: (x, z) => Math.max((heightAt(x, z) ?? 0) + ALT, peaks.over(x, z)),
+    /** (for tests/t-doors.mjs) a door of set `name`: where she steps into it, which way, and how wide it is to a finger */
+    doorOf: (name, door) => {
+      const d = sets.find(q => q.name === name)?.doors.find(q => q.name === door);
+      return d && { edge: doorEdge(d)[0], dir: d.dir, stand: d.stand, byTap: d.byTap, h: heightAt(...d.stand) ?? 0 };
+    },
+    /** (for tests/t-doors.mjs) every named thing of set `name`, tapped from the nearest place to it: where her walk ends short of
+     *  where the thing needs her, so that she gets there and nothing happens */
+    shortWalks(name) {
+      const s = sets.find(q => q.name === name),
+        out = [];
+      let n = 0;
+      const trees = new Set(s.trees.map(t => t.g));
+      for (const spot of [...s.tapSpots]) {
+        if (trees.has(spot.obj)) continue;
+        const fn = spot.fn,
+          k = Object.keys(s.names).find(q => s.names[q] === fn) || spot.obj.children[0]?.children[0]?.userData.fig?.name || '?';
+        let v = null;
+        try {
+          v = spotAt(spot);
+        } catch (e) {}
+        if (!v) continue;
+        const from = Object.values(s.places)
+          .filter(p => heightAt(p[0], p[1]) !== null)
+          .map(p => [Math.hypot(p[0] - v.x, p[1] - v.z), p])
+          .filter(([d]) => d > 1 && d < 18)
+          .sort((a, b) => a[0] - b[0])
+          .slice(0, 2);
+        for (const [d, p] of from) {
+          if (playing) stopPlay();
+          girl.x = p[0];
+          girl.z = p[1];
+          girl.y = heightAt(p[0], p[1]);
+          target = null;
+          try {
+            fn();
+          } catch (e) {}
+          n++;
+          let t = target;
+          target = null;
+          if (playing) stopPlay();
+          // (a far one: she looks again from where that ended)
+          for (let i = 0; i < 6 && t?.then && t.gx !== undefined; i++) {
+            if (Math.hypot(t.x - t.gx, t.z - t.gz) < 0.3 || Math.hypot(t.x - girl.x, t.z - girl.z) < 0.3) break;
+            girl.x = t.x;
+            girl.z = t.z;
+            girl.y = heightAt(t.x, t.z) ?? girl.y;
+            t = goTo(t.gx, t.gz, { then: t.then, near: t.near });
+          }
+          if (!t?.then || t.gx === undefined) continue;
+          const short = Math.hypot(t.x - t.gx, t.z - t.gz),
+            near = Math.max(0.3, t.near || 0);
+          if (short > near)
+            out.push([k, +(v.x).toFixed(1), +(v.z).toFixed(1), 'from', ...p.map(q => +q.toFixed(1)), 'to', +t.gx.toFixed(1), +t.gz.toFixed(1), 'short', +short.toFixed(2), 'near', near]);
+        }
+      }
+      return { n, out };
+    },
     floorAt: (x, z, who) => floorAt(x, z, who),
     /** (for tests/t-paper-solid.mjs) work out at once what is drawn everywhere, `tell`ing whose each cell is; on or off */
     footing(tell, only) {

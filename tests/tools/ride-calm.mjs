@@ -14,7 +14,7 @@ export default async function (t) {
   await t.sleep(2500);
   await ready();
   await t.ev(`window.__cam = []; (function go() { const o = __p.toy('achtbaan'); if (o.ph) __cam.push([performance.now() / 1000, o.ph, o.s, o.q, o.cut, o.t, ...o.eye]); requestAnimationFrame(go); })()`);
-  await t.click(...(await js(`__p.screenOf(${155.05 - 46}, 1.0, ${53.53 + 14})`)));
+  await t.click(...(await js(`__p.screenOf(${155.05 - 47.2}, 1.3, ${53.53 + 13.6})`)));
   let o;
   for (let i = 0; i < 400 && !((o = await js(`__p.toy('achtbaan')`)).ph === 'sea' && o.t > 9); i++) await t.sleep(300);
   const F = await js('window.__cam'),

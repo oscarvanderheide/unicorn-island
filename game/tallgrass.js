@@ -6,11 +6,11 @@
 //     ground (x, z) => how high the land lies there (0)
 //     hues   the greens of the fan behind and the one before it, each with its cut edge; `daisies`: false for none, or [petals, heart], their colours
 //     fine   true: loose thin blades, each cut by itself, instead of the garden's broad fans (those read as little crowns on a plain lawn)
-//     .mow(x, z, r)   cuts it short there (mower.js) and says how many quarter steps were still long; it is long again after some 15 seconds
+//     .mow(x, z, r)   cuts away the tufts that stand there (mower.js) and says how many were still long; bare lawn first, then short, and long again after some 15 seconds
 //     loose  with `fine`: only a few blades in a tuft, each standing by itself with lawn between them
 //     walkers () => [[x, z]]: who else than the girls and the unicorn walks through it (the set's measure)
-// How it bends: every tuft is a small spring, pushed away from whoever is near; all that hang still cost nothing. What is mown is kept in a small
-// sheet over the box, for every quarter of a step.
+// How it bends: every tuft is a small spring, pushed away from whoever is near; all that hang still cost nothing. Each tuft keeps for itself
+// how much of it is cut, so a mown strip has a clean edge.
 import { THREE, PAPER, rng } from './kit.js';
 import { movers } from './walkfx.js';
 
@@ -21,13 +21,14 @@ const KINDS = 5,
   // a tuft's card in steps
   TALL = 0.46,
   WIDE = (TALL * W) / H,
-  CELL = 0.25,
   // the blades swing back past upright, once and only just, and are still: more than that is a wave that runs after her.
   // BRUSH: how near; SPRING, DAMP: how fast it swings, and how soon it is still
   BRUSH = 0.58,
   SPRING = 80,
   DAMP = 6,
-  // cut grass: how long it stays short, and how long it then takes to grow
+  // cut grass: how long there is none at all, how long the first short blades take to come up, when it starts to grow long, and how long that takes
+  BARE = 6,
+  SPROUT = 1.5,
   SHORT = 12,
   GROW = 4;
 
@@ -149,18 +150,9 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
       if (h > 0.05) at.push([px, pz, h * (0.82 + R() * 0.36)]);
     }
 
-  /* ---------------- the sheet that remembers ---------------- */
-  const nx = Math.ceil((x1 - x0) / CELL),
-    nz = Math.ceil((z1 - z0) / CELL),
-    bytes = new Uint8Array(nx * nz * 4).fill(128),
-    pressed = new THREE.DataTexture(bytes, nx, nz, THREE.RGBAFormat);
-  pressed.magFilter = pressed.minFilter = THREE.LinearFilter;
-  pressed.needsUpdate = true;
-  // (the tufts that swing, till they are still)
+  // the tufts that swing, till they are still; and those that are cut, with how long ago
   const awake = new Set(),
-    // (the sheet's blue: how much is cut off. `mown`: which cells, and how long ago)
     mown = new Map();
-  for (let i = 2; i < bytes.length; i += 4) bytes[i] = 0;
 
   /* ---------------- the cards ---------------- */
   const sheet = document.createElement('canvas'),
@@ -194,6 +186,11 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     lean = new THREE.InstancedBufferAttribute(aside, 2);
   lean.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('aside', lean);
+  // (how much of each is cut off: 0 none, 1 all but the foot, 2 all of it)
+  const gone = new Float32Array(at.length),
+    short = new THREE.InstancedBufferAttribute(gone, 1);
+  short.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('gone', short);
   geo.setAttribute('kind', new THREE.InstancedBufferAttribute(kind, 1));
   // (no relief: on a card pressed almost flat it came out as black specks)
   const mat = new THREE.MeshStandardMaterial({ map, alphaTest: fine ? 0.36 : 0.5, roughness: 0.93, side: THREE.DoubleSide });
@@ -206,16 +203,14 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
       )
       // (the pixels on a blade's edge are mixed with nothing: without their black)
       .replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb /= max( diffuseColor.a, .4 );');
-    sh.uniforms.uLie = { value: pressed };
-    sh.uniforms.uBox = { value: new THREE.Vector4(x0, z0, nx * CELL, nz * CELL) };
     sh.vertexShader =
-      'attribute float kind; attribute vec2 aside; uniform sampler2D uLie; uniform vec4 uBox;\n' +
+      'attribute float kind; attribute vec2 aside; attribute float gone;\n' +
       sh.vertexShader
         .replace(
           '#include <uv_vertex>',
           `#include <uv_vertex>\n vMapUv.x = ( vMapUv.x + kind ) / ${KINDS}.;
            // (cut: only the foot of its drawing is left, with a straight edge)
-           float mown = texture2D( uLie, ( instanceMatrix[3].xz - uBox.xy ) / uBox.zw ).b, keep = 1. - .8 * mown;
+           float mown = min( gone, 1. ), keep = gone < 1. ? 1. - .8 * gone : .2 * ( 2. - gone );
            vMapUv.y *= keep;`
         )
         .replace(
@@ -331,15 +326,13 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
     tufts: at.length,
     mow(x, z, r) {
       let fresh = 0;
-      for (let k = Math.max(0, Math.floor((z - r - z0) / CELL)); k <= Math.min(nz - 1, (z + r - z0) / CELL); k++)
-        for (let i = Math.max(0, Math.floor((x - r - x0) / CELL)); i <= Math.min(nx - 1, (x + r - x0) / CELL); i++) {
-          const cx = x0 + (i + 0.5) * CELL,
-            cz = z0 + (k + 0.5) * CELL,
-            n = k * nx + i;
-          if (Math.hypot(cx - x, cz - z) > r) continue;
-          if (bytes[n * 4 + 2] < 128 && high(cx, cz) > 0.05) fresh++;
-          mown.set(n, 0);
-        }
+      for (let a = Math.floor(x - r); a <= Math.floor(x + r); a++)
+        for (let b = Math.floor(z - r); b <= Math.floor(z + r); b++)
+          for (const i of byStep.get(stepOf(a, b)) || []) {
+            if (Math.hypot(at[i][0] - x, at[i][1] - z) > r) continue;
+            if (gone[i] < 0.5) fresh++;
+            mown.set(i, 0);
+          }
       return fresh;
     },
     step({ dt }) {
@@ -361,12 +354,15 @@ export function tallGrass(S, { box, high, walkers = () => [], apart = 0.36, hues
         quiet = 0.42;
         sfx.rustle(0.35);
       }
-      for (const [n, t] of mown) {
-        const k = Math.min(1, Math.max(0, (t + dt - SHORT) / GROW));
-        bytes[n * 4 + 2] = Math.round(255 * (1 - k * k * (3 - 2 * k)));
-        if (k < 1) mown.set(n, t + dt);
-        else mown.delete(n);
-        pressed.needsUpdate = true;
+      const ease = u => ((u = Math.min(1, Math.max(0, u))), u * u * (3 - 2 * u));
+      for (const [i, t] of mown) {
+        const now = t + dt,
+          v = 2 - ease((now - BARE) / SPROUT) - ease((now - SHORT) / GROW);
+        if (v > 0) mown.set(i, now);
+        else mown.delete(i);
+        if (v === gone[i]) continue;
+        gone[i] = v;
+        short.needsUpdate = true;
       }
       if (awake.size) spring(dt);
     }

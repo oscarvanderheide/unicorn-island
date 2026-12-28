@@ -211,16 +211,24 @@ export function cardField(S, kinds, bunch = null, o = {}) {
       for (const q of list) {
         q.cv = null;
         q.get = () => q.cv || (q.cv = q.make());
-        LATER.push(q.get);
       }
       const map = lazyTex(() => {
         const sheet = document.createElement('canvas');
+        map.sheeted = true;
         sheet.width = AW;
         sheet.height = AH;
         const sg = sheet.getContext('2d');
         for (const q of list) sg.drawImage(q.get(), q.px, q.py);
+        // (they are on the sheet now)
+        for (const q of list) q.cv = null;
         return sheet;
       });
+      for (const q of list) {
+        const job = () => job.made() || q.get();
+        // (nothing left to do once they are all on the sheet)
+        job.made = () => !!q.cv || map.sheeted;
+        LATER.splice(LATER.length - 1, 0, job);
+      }
       // (read back only when a tap first needs it: a read waits for every drawing queued on the graphics chip, 2026-12-02)
       let alpha = null;
       map.colorSpace = THREE.SRGBColorSpace;
@@ -669,11 +677,14 @@ function makeCard(D, height0, res, stands) {
     const tmp = [];
     cast.call(this, rc, tmp);
     for (const h of tmp) {
-      const cv = map.image,
+      if (!alpha) {
+        const c = map.image;
+        alpha = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+      }
+      const cv = alpha,
         px = Math.round(h.uv.x * (cv.width - 1)),
         py = Math.round((1 - h.uv.y) * (cv.height - 1));
-      alpha = alpha || cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
-      if (alpha[(py * cv.width + px) * 4 + 3] > 128) out.push(h);
+      if (alpha.data[(py * cv.width + px) * 4 + 3] > 128) out.push(h);
     }
   };
   /** turn the card's group `g` (standing at the set's x, z) to the camera, as a figure turns */

@@ -1,13 +1,14 @@
 // The workshop behind the fronts (docs/islands/regenboog-fair-plan.md, steps 8 to 12). Here she makes the paper, with her own feet:
 //   the paper      none lies ready: a bare floor, an empty crocodile, and six coloured rolls in the rack that peep out by turns. The one she taps flies up onto
 //                  the wall, and runs through his mouth and out over the floor as her sheet
-//   the paint      three puddles far apart on the floor (fair-puddles.js): what she walks through is on her shoes, mixed with what was there
+//   the paint      eight buckets on the shelves (fair-barn.js): the one she taps pours itself out into the one big puddle on the floor (fair-puddles.js), and that
+//                  has its colour from then on. She walks through, and it is on her shoes. Nothing mixes
 //   her prints     wet shoes leave prints on the boards, on the big white sheet, and later out on the square, in the
-//                  colour of the puddle, or of both
+//                  colour of the puddle
 //   the pogo stick its foot is a stamp. It stands at the sheet's near corner, in the picture from the first step on, and hops to the next spot and back, a
-//                  stamp under it each time: that is what it does. Once, soon after she has come in, it goes through a puddle, over the paper, onto
+//                  stamp under it each time: that is what it does. Once, soon after she has come in, a bucket pours, and it goes through the puddle, over the paper, onto
 //                  the heart and over the paper again. A tap: she rides it, and every hop stamps where it lands, all in the one colour that is on its foot: orange, until
-//                  it lands in a puddle, and then that one's. A finger steers; a tap on it and she is off, and it hops back to its place by itself
+//                  it lands in the puddle, and then that colour. A finger steers; a tap on it and she is off, and it hops back to its place by itself
 //   the shapes     five blocks on the floor (fair-stamps.js): the one it lands on is what it stamps from then on
 //   the glitter    fair-glitter.js: heaps of it, to walk and hop through. It sticks to the paper. Only for pretty: it is on the roll and on the parcels too
 //   the snapper    fair-snapper.js. A jump on its nose cuts the sheet off the store roll, whenever she likes
@@ -27,7 +28,7 @@ import { SPOTS, LINES, PAPERS, BARNDOOR, ARCH } from './fair.js';
 import { drawPrints, printPath, stampPts, SPARKS, SAMPLE } from './paperworks.js';
 import { snapper } from './fair-snapper.js';
 import { barn } from './fair-barn.js';
-import { puddles, mixed, stir } from './fair-puddles.js';
+import { puddles, PUDDLE } from './fair-puddles.js';
 import { stamps as blocks } from './fair-stamps.js';
 import { glitterJar, GLITS } from './fair-glitter.js';
 
@@ -117,11 +118,25 @@ export function workshop(S, fair) {
   /** is there a sheet for her to paint on, or was there? (Prints without a paper: a save from before the choosing) */
   const hasPaper = () => fair.chosen() || beyond('paper') || saved().length > 0;
   let fresh = 1; // how far the sheet has come out over the floor (0 .. 1)
-  const hut = barn(S, fair, (col, from) => choose(col, from));
+  const hut = barn(
+    S,
+    fair,
+    (col, from) => choose(col, from),
+    col => pourPaint(col)
+  );
 
   /* ---------------- the paint ---------------- */
   const wetFloor = puddles(S),
     paintAt = wetFloor.at;
+  /** out of a bucket, into the puddle. Whoever stands in it has it on her shoes at once */
+  const pourPaint = col => {
+    const { x, z } = PUDDLE;
+    wetFloor.pour(col);
+    if (S.where() !== 'regenboog') return;
+    sfx.splash(0.8);
+    S.confetti(ox + x + 0.1, 0.15, oz + z, [col, col, '#fff6ee'], 14, undefined, 2.4);
+    if (paintAt(girl.x - ox, girl.z - oz) && !S.playing()) sfx.giggle();
+  };
   let inHere = 0; // (how long she has been in the workshop)
 
   /* ---------------- the sheet on the floor ---------------- */
@@ -469,8 +484,8 @@ export function workshop(S, fair) {
   root.add(drop);
 
   /* ---------------- her wet shoes ---------------- */
-  let wet = null, // { cols: [one foot, the other], n }
-    pool = null,
+  let wet = null, // { col, n: so many steps yet }
+    pool = 0, // (which pouring of the puddle she is in: 0 is none)
     gone = 0,
     side = 1,
     was = null,
@@ -479,9 +494,7 @@ export function workshop(S, fair) {
     played = 0,
     dips = 0;
   const dip = (p, x, z, v = 1) => {
-    const mix = stir(p, wet?.mix),
-      col = mixed(mix);
-    wet = { mix, cols: [col, col], n: 120 };
+    wet = { col: p.col, n: 120 };
     dips++;
     sfx.splash(0.6 * v);
     S.confetti(ox + x, 0.12, oz + z, [p.col, '#fff6ee'], 9, undefined, 1.9);
@@ -495,19 +508,19 @@ export function workshop(S, fair) {
     // (put down somewhere else: no prints across the gap)
     if (d > 1.5) return (gone = 0);
     const p = paintAt(x, z);
-    if (p && p !== pool) dip(p, x, z);
-    pool = p;
+    if (p && p.poured + 1 !== pool) dip(p, x, z);
+    pool = p ? p.poured + 1 : 0;
     gone += d;
     if (!wet || !d || gone < GAP * (p ? 0.7 : 1)) return;
     gone = 0;
     if (p) {
-      // (wading: it splashes, and what else was on her shoes draws a streak)
-      wetFloor.tread(p, x, z, wet.cols[0]);
+      // (wading: it splashes)
+      wetFloor.tread(x, z);
       sfx.splash(0.22);
       return;
     }
     side = -side;
-    print(x - Math.sin(dir) * 0.12 * side, z + Math.cos(dir) * 0.12 * side, dir, 0, wet.cols[side < 0 ? 0 : 1]);
+    print(x - Math.sin(dir) * 0.12 * side, z + Math.cos(dir) * 0.12 * side, dir, 0, wet.col);
     if (--wet.n <= 0) wet = null;
   };
 
@@ -520,18 +533,20 @@ export function workshop(S, fair) {
     calls = 0,
     home = null, // { t, from, to, n: so many hops, star }: it goes somewhere by itself
     way = [], // and where to after that, hop by hop: [x, z, what it stamps there]
-    shown = false;
-  // through the blue puddle, over the paper, onto the heart and over the paper again, once, by itself: so it is seen that one can step into the paint, that the
+    shown = false,
+    teach = 0;
+  // a bucket pours; through the puddle, over the paper, onto the heart and over the paper again, once, by itself: so it is seen where the paint comes from, that the
   // shapes on the floor are what it stamps, and what comes of it
   const ROUND = [
-    [10.9, 18.95, 'dip'],
-    [12.4, 17.6, 'stamp'],
-    [13.9, 16.4, 'stamp'],
+    [11.7, 16.7, 'hop'],
+    [11.1, 14.6, 'dip'],
+    [12.6, 15.2, 'stamp'],
+    [14, 15.7, 'stamp'],
     [15.1, 16.6, 'stamp'],
     [16, 18.15, 'foot'],
     [16.6, 16.4, 'stamp'],
     [15.5, 15.3, 'stamp'],
-    [14.2, 15.6, 'stamp']
+    [14.3, 14.6, 'stamp']
   ];
   /* what is under its foot: the shape it stamps. It lands on another one of the blocks on the floor, and has that */
   const shapes5 = blocks(S);
@@ -556,20 +571,20 @@ export function workshop(S, fair) {
   const slant = n => (foot === 2 ? (n * 0.7) % 1.2 : ((n * 0.7) % 0.7) - 0.35);
   const HOP = 0.52,
     HIGH = 0.55;
-  /** the pogo stick lands in a puddle: blots of it fly round about, and lie there */
+  /** the pogo stick lands in the puddle: blots of it fly round about, and lie there */
   const splat = (p, x, z) => {
-    const col = mixed(p.is);
+    const { col } = p;
     refoot(foot, col);
     sfx.splash(1);
-    S.confetti(ox + x, 0.15, oz + z, [p.col, p.col, '#fff6ee'], 18, undefined, 3);
-    wetFloor.tread(p, x, z, col, 0.42);
+    S.confetti(ox + x, 0.15, oz + z, [col, col, '#fff6ee'], 18, undefined, 3);
+    wetFloor.tread(x, z);
     for (let i = 0; i < 5; i++) {
       const a = Math.random() * Math.PI * 2,
         d = 1.1 + Math.random() * 1.1,
         [bx, bz] = [x + Math.cos(a) * d, z + Math.sin(a) * d * 0.8];
-      // (on the boards only: not on her paper, nor in a puddle or a wall)
+      // (on the boards only: not on her paper, nor in the puddle or a wall)
       if (paintAt(bx, bz) || bx < 8.9 || bx > 22 || bz > 21.3 || bz < 10 || (bx > X0 - 0.2 && bx < X1 + 0.2 && bz > Z0 - 0.5 && bz < Z1 + 0.2) || shapes5.at(bx, bz)) continue;
-      blots.add(bx, bz, a, p.col);
+      blots.add(bx, bz, a, col);
     }
   };
   const stamp = () => {
@@ -605,7 +620,7 @@ export function workshop(S, fair) {
     steer: true,
     at: () => [girl.x, girl.z],
     // (the curled edge answers from the saddle as well)
-    lets: o => (ready() && inside(o, roll)) || snap.parts.some(q => inside(o, q)) || inside(o, jar.pot),
+    lets: o => (ready() && inside(o, roll)) || snap.parts.some(q => inside(o, q)) || inside(o, jar.pot) || hut.cans.some(q => inside(o, q)),
     step(dt, inp) {
       ride.t += dt;
       if (ride.ph === 'up') {
@@ -637,7 +652,7 @@ export function workshop(S, fair) {
       if (Math.abs(dx) > 0.15) pogo.face = dx < 0 ? -1 : 1;
       // (it keeps to the workshop: not out by the little door)
       girl.x = pogo.x;
-      if (girl.x - ox + dx * far > BARNDOOR.x + 1 || dx > 0) S.move(girl, dx * far, dz * far);
+      if (girl.z - oz + dz * far > BARNDOOR.z + 0.9 || dz > 0) S.move(girl, dx * far, dz * far);
       pogo.x = girl.x;
       pogo.z = girl.z - 0.05;
       const up = Math.max(0, 4 * HIGH * ride.air * (1 - ride.air));
@@ -737,6 +752,7 @@ export function workshop(S, fair) {
     if (m === 'dip') {
       splat(paintAt(x, z), x, z);
     } else if (m === 'foot') takeShape(shapes5.at(x, z));
+    else if (m === 'hop') sfx.boing();
     else if (m) {
       jar.puff(x, z);
       print(x, z, slant(way.length), foot, dye);
@@ -874,7 +890,8 @@ export function workshop(S, fair) {
     girl.view = 'side';
   };
   // the picture turns to the door: the roll before it, and she behind the roll
-  const TO_DOOR = { fx: 1, fz: 1, lag: 1, side: 99, near: 99, span: 11, tall: 9, rise: 0.46, riseTall: 0.55, yaw: 0.4, ly: 0.9, dof: 0.25, range: 4 };
+  const ALLEY = { pad: 0, fov: 40, span: 6, tall: 4.4, min: 3, fy: 1, dof: 0.35, range: 5, glide: 4 };
+  const TO_DOOR = { fx: 1, fz: 1, lag: 1, side: 99, near: 99, span: 11, tall: 9, rise: 0.46, riseTall: 0.55, yaw: 0.12, ly: 0.9, dof: 0.25, range: 4 };
   const turnBy = (dx, r) => (spin.rotation.z += dx / r);
   const rollUp = () => {
     if (!ready()) return;
@@ -989,7 +1006,7 @@ export function workshop(S, fair) {
       // (the picture glides from her to the door)
       if (pushing.look) {
         const k = 1 - Math.exp(-dt * 2.2);
-        pushing.look = [lerp(pushing.look[0], ox + 9.8, k), lerp(pushing.look[1], oz + 17.2, k)];
+        pushing.look = [lerp(pushing.look[0], ox + 9.2, k), lerp(pushing.look[1], oz + 10.6, k)];
       }
       const back = [JAM[0] + OUT[0] * RUNUP, JAM[1] + OUT[1] * RUNUP];
       if (f.ph === 'roll') {
@@ -1147,11 +1164,10 @@ export function workshop(S, fair) {
   const tapRoll = () => (stage() === 'asked' ? rollUp() : stage() === 'paper' ? toDoor() : 'on');
   S.tap(roll, tapRoll, 'rol');
 
-  // the wall round the door, down to the front: a tap on it, or behind it, is for the door too
+  // the wall round the door, and the one along the alley: a tap on it, or behind it, is for the door too
   S.groundTap((x, z) => {
-    const F = LINES.fronts.x;
-    if (S.where() !== 'regenboog' || !fair.gate('stage') || girl.x - ox < F || girl.z - oz > LINES.wall.z - 1) return false;
-    if (x - ox < F - 3 || x - ox > F + 0.9 || z - oz < LINES.barn.west || z - oz > LINES.wall.z - 1) return false;
+    if (S.where() !== 'regenboog' || !fair.gate('stage') || girl.x - ox < LINES.fronts.x || girl.z - oz < BARNDOOR.z || girl.z - oz > LINES.wall.z - 1) return false;
+    if (z - oz < 4 || z - oz > LINES.wall.z - 1 || (x - ox > LINES.fronts.x + 0.3 && (x - ox > BARNDOOR.x + 1.6 || z - oz > BARNDOOR.z + 0.35))) return false;
     fair.parts.gateway?.();
     return true;
   });
@@ -1245,7 +1261,8 @@ export function workshop(S, fair) {
     putAway();
     loosen();
     refoot(foot, ORANGE);
-    wet = pool = was = null;
+    wet = was = null;
+    pool = 0;
     bottle.visible = drop.visible = false;
     bottle.scale.setScalar(1);
     for (const l of loose) l?.clear();
@@ -1257,6 +1274,7 @@ export function workshop(S, fair) {
     made = kept.filter(p => p[3] !== 4).length;
     starred = kept.filter(p => STAMPED(p[3])).length;
     shown = made > 0 || after();
+    teach = 0;
     blots.clear();
     inHere = 0;
   };
@@ -1288,8 +1306,6 @@ export function workshop(S, fair) {
       const x = girl.x - ox,
         z = girl.z - oz,
         inShop = here && x > LINES.fronts.x && z < LINES.wall.z;
-      // (nobody sees her between the gate and the door: she is through in no time)
-      if (here && !S.playing() && x > ARCH.work[0] + 0.6 && x < BARNDOOR.x - 0.4 && z > 15 && z < 18.4) S.slow(1.7);
       if (then && !S.playing()) {
         const f = then;
         then = null;
@@ -1404,6 +1420,9 @@ export function workshop(S, fair) {
         pogo.lift = Math.abs(Math.sin(k * Math.PI * home.n)) * 0.55;
         if (k >= 1) landed();
       } else if (inShop && at === 'asked' && !ridden && !shown && !wet && !made && fresh >= 1 && !S.playing() && inHere > 2.2) {
+        // (the blue bucket first; the stick is off as the paint lies there)
+        if (!teach) hut.pour(4);
+        if ((teach += dt) < 0.8) return;
         shown = true;
         way = ROUND.slice();
         leg();
@@ -1432,7 +1451,8 @@ export function workshop(S, fair) {
           grains: jar.state(),
           hearts: kept.filter(p => p[3] === 3).length,
           snap: snap.state(),
-          wet: wet?.cols || null,
+          wet: wet?.col || null,
+          puddle: wetFloor.colour(),
           curl: +curl.toFixed(2),
           ready: ready(),
           riding: !!ride,
@@ -1447,6 +1467,8 @@ export function workshop(S, fair) {
         choose: n => choose(PAPERS[n], [21.5, 1.3, 13.4]),
         jump: snap.jump,
         shake: jar.shake,
+        /** bucket n, as if she had tapped it */
+        paint: hut.pour,
         toDoor,
         pour
       }
@@ -1457,7 +1479,7 @@ export function workshop(S, fair) {
       {
         name: 'werkplaats-kiezen',
         when: () => stage() === 'asked' && fresh === 0,
-        zone: [ARCH.work[0] + 0.4, 4, 26, 27.5],
+        zone: [6.25, 4, 26, 27.5],
         pad: 0,
         ax: SX - 1.1,
         az: SZ - 0.5,
@@ -1475,19 +1497,23 @@ export function workshop(S, fair) {
         dof: 0.3,
         range: 5
       },
+      // the thin alley, from close behind her: wide and low, so that the houses stand tall on either side. As she comes through the gate the picture stands in it
+      // already; then it goes along with her
+      { name: 'steeg-poort', zone: [ARCH.work[0] + 0.4, 14.7, 6.7, 18.6], ...ALLEY, ax: 5.75, az: 14.6, fx: 0.4, fz: 0.8, lag: 0, dist: 4.6, rise: 0.4, riseTall: 0.45, ly: 1.2 },
+      { name: 'steeg-werk', zone: [ARCH.work[0] + 0.4, 4, 6.3, 14.7], ...ALLEY, ax: 5.35, az: 12, fx: 0.45, fz: 1, lag: 1, dist: 5.4, rise: 0.36, riseTall: 0.42, ly: 1.25 },
       // the whole workshop in one calm picture, from the door to the rack
       {
         name: 'werkplaats',
-        zone: [ARCH.work[0] + 0.4, 4, 26, 27.5],
+        zone: [6.25, 4, 26, 27.5],
         pad: 0,
         ax: SX - 1.2,
         az: SZ - 0.5,
-        fx: 0.35,
+        fx: 0.62,
         fz: 0.3,
         lag: 0.8,
         // (at the front and at the sides it goes along with her: she never leaves the picture)
         near: 3,
-        side: 4.6,
+        side: 6.8,
         span: 14,
         tall: 9.5,
         rise: 0.42,

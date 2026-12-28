@@ -23,9 +23,18 @@ Earlier layouts are in [history](../history/).
 
 **Jetties and the boat** (`boat.js`, `jetty.js`): the village, the forest, the meadow, the beach and the fair have a jetty for the boat, and so has the palm island; the
 castle and the other bonus islands have none (the submarine's jetty is only for the submarine). If she stands on any of these jetties, anywhere on
-the planks, the boat rows in from the sea to fetch her. It comes to the beach as soon as it has its oar, to the other islands only
+the planks, the boat rows in from the sea to fetch her. She has to know it is coming from the first moment: the brass bell on its bow rings, and there it is
+at the edge of the picture, coming in unhurried. Her sister and her unicorn step in with her, at every jetty (only while the fair rises and is
+played are they not there). It comes to the beach as soon as it has its oar, to the other islands only
 once she has been on the fair, so it never turns up before the story has given it. A jetty's planks need a floor that comes
 before any floor that says "no ground here" (a stream, the sea beside the farm), or she cannot walk out to the boat.
+
+**What floats in the sea** (`afloat.js`): the boat never goes through anything, and nothing stops it dead: she is led round it, and glides along its
+side. Whatever is put in the water where the boat can come (a boat, a whale, a sandbank, a buoy) adds itself to `S.shared.afloat`. What moves by
+itself waits while she is close. Nothing goes round before a jetty: there the boat comes in by itself.
+
+**Sitting in the boat** (`SEATS` in `boat.js`): one behind the other. A bench cuts through a card that stands in its middle: from behind their legs are
+not drawn, from the front they sit on its front edge with their shins before it.
 
 ## What an island's page looks like
 
@@ -77,6 +86,11 @@ where they stand.
 - **Height:** she steps up anything up to 0.34 by herself (`paper.js`, the walk's step test), so low rises (about 0.15–0.3)
   need no stairs and can be walked over anywhere. Higher tiers need card steps. Use rises at the edges and the back, not in
   the middle of a walking lane.
+- **Higher than she flies:** in the air she is 4.2 over the ground, clear of ordinary trees. Whatever stands higher than that, and is not too high to go over, says so where it
+  is built with `S.peak(outline or [x, z, radius], top)` (`game/peaks.js`): she rises over it by herself and sinks again after it, the camera with
+  her. A roof she can stand under (the big tent, the treehouse) gets `true` as a third: from there she goes out first, just off the ground, and then up.
+  Leave out what ducks away while she flies. `tests/tools/tall-things.mjs` lists what she would still fly through, `SET=<island> node cdp.mjs tests/t-flyover.mjs`
+  flies over it. The roller coaster alone is far too high: it slides into the sea as she comes near.
 - **Bridges and jetties:** where one meets the land, cut a notch out of the island's edge as wide as the planks, about
   a step deep. The deck runs into it at its own height, with two treads of the bridge's own wood up to the grass. The way
   starts there as wide as the planks and narrows softly to its own width. The meadow does this (`NOTCHES` in

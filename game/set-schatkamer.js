@@ -164,7 +164,7 @@ export default {
         girl.poseName = null;
       },
       null
-    );
+    ).byTap = 0.6;
 
     /* ---------------- paper coins: the coin card she collects everywhere, as a flat texture ---------------- */
     const coinCv = cutout(THINGS.munt.w, THINGS.munt.h, c => THINGS.munt.draw(c, 0), PAPER, 1),

@@ -137,7 +137,8 @@ export function boardwalk(S, fair, sand) {
   // the lamps
   const GLOW = paper('#ffe3a0', { extra: { emissive: '#ffc050', emissiveIntensity: 0.95 } });
   for (const [x, z] of [
-    [-51.5, 17.4],
+    // (beside the bench, on the garden's side: clear of the tongue that comes out of the station, fair-ride.js, and never before her)
+    [-49.25, 10.9],
     [-51.9, 2.9]
   ]) {
     const q = place(things, x, z);
@@ -177,7 +178,7 @@ export function boardwalk(S, fair, sand) {
   /* ---------------- the lamps' light on the planks ---------------- */
   const light = new THREE.Group();
   for (const [x, z] of [
-    [-50.7, 17.6],
+    [-49.9, 11.1],
     [-51.1, 3.9]
   ])
     for (const [r, o, c] of [

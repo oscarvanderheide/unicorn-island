@@ -89,7 +89,7 @@ export default {
     }
     S.floor(0, blob(0, 0, W / 2 - 0.15, D / 2 - 0.12, 801, 48, 0.05));
     // (she comes in beside the chest's line, so neither she nor her unicorn stands before it)
-    S.door('belgrot', [-1.5, D / 2 - 0.42, 1.5, D / 2 + 0.3], [-1.6, D / 2 - 1.15], [0, 1], true);
+    S.door('belgrot', [-1.5, D / 2 - 0.42, 1.5, D / 2 + 0.3], [-1.6, D / 2 - 1.15], [0, 1], true).byTap = 1.2;
 
     const light = S.lamp(0, '#d9c8ff', 7.5, 1.3);
     light.position.set(0, 2.2, 0); // (a lamp is placed in the set's own measure: in the world's it was far off, and never lit)

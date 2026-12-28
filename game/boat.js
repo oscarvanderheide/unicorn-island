@@ -1,7 +1,11 @@
 import { LIGHTHOUSE, starPast } from './loststar.js';
 import { islets } from './islets.js';
 import { ORIGIN, regenboogLand } from './lands.js';
-import { come, home, mine, run } from './sister.js';
+import { come, home, mine, run, seen as inPicture } from './sister.js';
+import { waterway } from './afloat.js';
+import { ding } from './giant.js';
+import { partCard } from './cardfield.js';
+import { S as SM, E, C, piece, ink } from './cut.js';
 // The boat to the rainbow island (Oscar: "in pixel art we had the boat to get to the island where we eat the fruit ...
 // bring that back"). A short jetty stands on the beach and one on the rainbow island far out at sea; a little blue rowing
 // boat lies at one of them. She sails it herself (Oscar: "we should also be able to control the boat we need to get to
@@ -12,14 +16,17 @@ import { come, home, mine, run } from './sister.js';
 //   arriving     near any jetty the boat glides in by itself and she steps out on it. Every island but the castle's and
 //                the snow island has one (Oscar: "keep the jetties at the other islands we can then travel by boat"):
 //                the beach, the rainbow island, and the village, the meadow and the forest (jetty.js)
-//   far side     if she stands anywhere on a jetty and the boat lies at another, it rows off and comes in to fetch her: at
-//                the beach as soon as it can go, at the other islands once she has been on the candy island
+//   far side     if she stands anywhere on a jetty and the boat lies at another, it comes in to fetch her: at the beach as soon as it
+//                can go, at the other islands once she has been on the candy island. At once the little bell on its bow rings, and there
+//                it comes, from the edge of the picture in to the jetty, its bell swinging and ringing now and then till it lies there
+//   her sister   comes along on every trip (`crew`): she runs up over the planks and hops in after them
+//   in the way   other boats, whales, the turtle, sandbanks, the rings' posts (afloat.js): it goes round them, gliding along their side
 //   no oar       at first the boat has none: it lies on the sea's bottom (set-duik.js). Once they have seen the star, she
 //                hops in all the same, sits down and rows with her empty hands, till she sees there is nothing in them
 //                (`gag`). From then on Captain Ko calls her (captain.js). With the oar found, it lies in the boat and it goes
 //   the film     after the last ring the film of the island coming up has the boat (starchase.js), till the sunk island throws it up
 // The boat belongs to no island (S.world): it is on the water between them, and never put away with one.
-import { THREE, paper, slab, card, whiteEdge, edgeMat, uvGen, paperBump, WATER_Y } from './kit.js';
+import { THREE, paper, slab, card, whiteEdge, edgeMat, uvGen, paperBump, WATER_Y, SEA_ORDER } from './kit.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
 import { ANIMALS2 } from './animals2.js';
 import { babyPose } from './figures.js';
@@ -35,7 +42,11 @@ const m3 = (geo, col) => {
 export const HULL_SIZE = { back: -1.28, taper: 0.68, bow: 1.4, wide: 0.42 };
 /** who sits where: along the boat from its middle towards its bow, and how high above the water: the girls on the benches,
  *  the unicorn on the floor. Whoever is put in the boat elsewhere (fair-ride.js, fair-cliff.js, starchase.js) goes by this too */
-export const SEATS = { uni: -0.84, girl: -0.13, zus: 0.52, bench: 0.26, floor: 0.1 };
+export const SEATS = { uni: -0.84, girl: -0.14, zus: 0.46, bench: 0.26, floor: 0.1 };
+/** how far forward on her bench she sits, by how we see her, so that her shins hang free before it (in its middle it cuts through them; from
+ *  behind they are not drawn), and how far she rocks along it as she rows */
+export const FORWARD = { side: 0.13, front: 0.21, back: 0 };
+const ROCK = { side: 0.06, front: 0.025, back: 0.09 };
 /** the unicorn sitting down in the boat, whenever `uni.inBoat` is set and she is seen from the side and does nothing else
  *  (`uni.boatPose`: a film gives her another pose there, fair-cliff.js) */
 export function sitsInBoat(uni) {
@@ -161,12 +172,42 @@ export function paperOar() {
   return o;
 }
 
+/** the bell on the boat's bow, hanging from the top of its card */
+const BELL = {
+  w: 100,
+  h: 116,
+  draw(g) {
+    piece(g, '#C98F2A', E(50, 104, 9, 8));
+    piece(
+      g,
+      '#E0A93A',
+      SM([
+        [50, 10],
+        [68, 20],
+        [75, 48],
+        [79, 74],
+        [92, 92],
+        [50, 98],
+        [8, 92],
+        [21, 74],
+        [25, 48],
+        [32, 20]
+      ])
+    );
+    piece(g, '#F2C65C', E(50, 92, 42, 7), 0.4);
+    ink(g, '#C98F2A', C(23, 76, 77, 76, 2.4));
+    piece(g, '#D9534F', E(50, 11, 11, 8), 0.5);
+  }
+};
+
 /** `ends0`: the beach's and the rainbow island's jetties in the world's measure, each { name, stand: [x, z] where she gets in
  *  and out, moor: [x, z] where the boat lies, long: how far
  *  its planks run back to the land }; the other islands' come from S.shared.jetties (jetty.js), when they are built */
 export function ferry(S, ends0) {
   const { girl, uni, sfx } = S,
     g = new THREE.Group();
+  S.shared.afloat = S.shared.afloat || [];
+  g.name = 'roeiboot';
   S.world(g);
   // the boat cut from card (Oscar, 2026-11-30: "the boat would be better with a paper design"): two sides and a stern of
   // painted card with white cut edges, the bow swept up to a point, a floor, two seats, one oar (the parrot takes it)
@@ -244,6 +285,20 @@ export function ferry(S, ends0) {
         whiteEdge
       )
     ); // the floor inside
+    // no water in the boat: a wave's crest comes higher than this floor. An unseen lid, over the highest crest and under the edge, drawn after
+    // everything that is in the boat and before the sea (SEA_ORDER), hides the waves inside it and nothing else
+    {
+      const lid = new THREE.Mesh(
+        new THREE.ShapeGeometry(new THREE.Shape(top.map(([x, z]) => new THREE.Vector2(x, -z)))),
+        new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide })
+      );
+      lid.rotation.x = -Math.PI / 2;
+      lid.position.y = 0.23;
+      lid.renderOrder = SEA_ORDER - 1;
+      lid.raycast = () => {};
+      lid.userData.live = lid.userData.walkIn = true;
+      g.add(lid);
+    }
     // two benches, well below the edge: whoever sits there sits in the boat, not on it
     for (const px of [SEATS.girl, SEATS.zus])
       g.add(
@@ -283,6 +338,17 @@ export function ferry(S, ends0) {
     g.add(fl);
     g.userData.flag = fl;
   }
+  // a small brass bell on the pennant's stick: it rings when the boat comes to fetch her
+  const bell = partCard(BELL, 0.26);
+  bell.geometry.translate(0, -0.26, 0);
+  bell.position.set(HULL_SIZE.bow - 0.08, 0.73, -0.04);
+  bell.rotation.order = 'YXZ';
+  g.add(bell);
+  let rung = 9;
+  const ring = loud => {
+    rung = 0;
+    if (loud) ding(sfx);
+  };
   const think = bubbleOver(S, 'gedachte-roeispanen', THOUGHTS.roeispanen, 0, 1.1),
     // (before Captain Ko has told where it lies: just an oar)
     thinkOar = bubbleOver(S, 'gedachte-roeispaan', THOUGHTS.roeispaan, 0, 1.1),
@@ -329,6 +395,17 @@ export function ferry(S, ends0) {
   };
   const isles = regenboogLand().isles,
     discoveries = islets(S, [ORIGIN.regenboog[0] + isles[0], ORIGIN.regenboog[1] + isles[1]]);
+  // (looked up once a step)
+  let dodge = 0,
+    around = [],
+    lookedAt = -1;
+  const way = waterway(() => {
+    if (lookedAt !== t) {
+      lookedAt = t;
+      around = S.shared.afloat.flatMap(f => f());
+    }
+    return around;
+  });
   const boat = { x: 0, z: 0, a: 0, v: 0 }; // where the boat is and which way it points (a: as atan2(-dz, dx), so rotation.y = a)
   const dock = i => {
     const [mx, mz] = ends[i].moor,
@@ -450,8 +527,8 @@ export function ferry(S, ends0) {
     const c = Math.cos(ph) * k,
       fx = Math.cos(boat.a),
       fz = -Math.sin(boat.a);
-    girl.x += fx * c * 0.09;
-    girl.z += fz * c * 0.09;
+    girl.x += fx * c * (ROCK[girl.drawnView] ?? 0);
+    girl.z += fz * c * (ROCK[girl.drawnView] ?? 0);
     girl.lift += Math.max(0, Math.sin(ph)) * 0.05 * k;
     girl.lean = seen === 'side' ? -c * 0.09 * girl.face : 0;
     const o = oars[0].o;
@@ -466,7 +543,7 @@ export function ferry(S, ends0) {
     g.updateMatrixWorld(true);
     g.worldToLocal(H0);
     // (over the edge a little behind her hands; seen from the back or the front, a little before her)
-    P0.set(SEATS.girl + (girl.view === 'side' ? -0.12 : 0.1), 0.39, oarSide * HULL_SIZE.wide);
+    P0.set(SEATS.girl + edge(girl) + (girl.view === 'side' ? -0.12 : 0.1), 0.39, oarSide * HULL_SIZE.wide);
     U0.subVectors(H0, P0);
     if (U0.lengthSq() < 0.01) U0.set(1, 0.3, 0);
     U0.normalize();
@@ -544,10 +621,12 @@ export function ferry(S, ends0) {
     z.ownerSet = S.where();
     onBench(z, k, sx, sz);
   };
+  // (by the drawing she shows now: it follows `seen` a tick later)
+  const edge = f => FORWARD[f.drawnView] ?? FORWARD[seen];
   /** her sister on the bench in the bow (`k` under 1: on her way there from (sx, sz)) */
   const onBench = (z, k = 1, sx = 0, sz = 0) => {
     const face = turned(),
-      [bx, bz] = inIt(SEATS.zus, -oarSide * 0.15 * apart);
+      [bx, bz] = inIt(SEATS.zus + edge(z) * k, -oarSide * 0.12 * apart);
     z.x = k < 1 ? sx + (bx - sx) * k : bx;
     z.z = k < 1 ? sz + (bz - sz) * k : bz;
     z.lift = (WATER_Y + BENCH + sway + up - (z.y || 0)) * k + (k < 1 ? Math.sin(k * Math.PI) * 0.4 : 0);
@@ -559,7 +638,7 @@ export function ferry(S, ends0) {
   const seat = (both = true) => {
     // she sits in the middle, her unicorn behind her
     const face = turned();
-    [girl.x, girl.z] = inIt(SEATS.girl, oarSide * 0.15 * apart);
+    [girl.x, girl.z] = inIt(SEATS.girl + edge(girl), oarSide * 0.15 * apart);
     girl.lift = WATER_Y + BENCH + sway + up - girl.y;
     girl.poseName = 'boot';
     girl.view = seen;
@@ -606,6 +685,12 @@ export function ferry(S, ends0) {
     away = !!b;
     g.visible = !b;
   };
+  /** would its stern or its middle lie on land there */
+  const aground = (x, z) => {
+    const c = Math.cos(boat.a),
+      n = -Math.sin(boat.a);
+    return [HULL_SIZE.back, 0].some(k => [0.45, -0.45].some(o => S.dry(x + c * k - n * o, z + n * k + c * o)));
+  };
   const friends = []; // who may be tapped from the boat: [{ f: a figure, now(): just now }] (voyage.js: the turtle, the whale)
   const toy = {
     // (any other tap out there steers)
@@ -625,7 +710,7 @@ export function ferry(S, ends0) {
         // she climbs in from the jetty, her unicorn hops in behind
         const k = Math.min(1, t / 0.5),
           [sx, sz] = ends[at].stand;
-        const [bx, bz] = inIt(SEATS.girl),
+        const [bx, bz] = inIt(SEATS.girl + FORWARD.side),
           [ux, uz] = inIt(SEATS.uni);
         girl.x = sx + (bx - sx) * k;
         girl.z = sz + (bz - sz) * k;
@@ -689,7 +774,12 @@ export function ferry(S, ends0) {
       }
       if (mode === 'sail') {
         // steering: turn towards where she wants to go, row faster the straighter the boat points there; let go and it drifts to a stop
-        const m = discoveries.steer(boat, inp.move, inp.destination);
+        // (bumped into land on her way to a place on the water beyond: for a while she looks for a way that has none)
+        dodge = inp.destination ? dodge - dt : 0;
+        const m0 = dodge > 0 ? inp.move : discoveries.steer(boat, inp.move, inp.destination),
+          m = way.round(boat, m0, inp.destination, dt, dodge > 0 ? S.dry : null);
+        // (alongside what she tapped: there she is)
+        if (m0 && !m) S.unsteer();
         // (put down in it beside the jetty, `launch`: a push or a tap towards the planks and they climb out)
         if (fresh && m) {
           const [ox, oz] = outOf(at);
@@ -722,10 +812,25 @@ export function ferry(S, ends0) {
           nx = boat.x;
           nz = boat.z;
         }
+        // (along the side of whatever lies there, not through it; but never up on land for that)
+        {
+          const [px, pz, deep] = way.out(nx, nz, boat.a, SPEED * 1.3 * dt);
+          if (deep > 0 && !aground(px, pz)) {
+            nx = px;
+            nz = pz;
+            boat.v *= Math.exp(-dt * 0.9);
+          } else if (deep > 0 && deep > way.out(boat.x, boat.z, boat.a, 0)[2]) {
+            // (no room between it and the land: no further in. Turning, and back out, always goes)
+            nx = boat.x;
+            nz = boat.z;
+            boat.v = 0;
+          }
+        }
         // land ahead (the bow and both sides of it): it bumps and stops
         let bumped = false;
         if (boat.v > 0.05 && [0, 0.45, -0.45].some(o => S.dry(nx + fx * REACH - fz * o, nz + fz * REACH + fx * o))) {
           bumped = true;
+          if (inp.destination && !S.dry(...inp.destination)) dodge = 4;
           if (boat.v > 0.8) {
             sfx.thud();
             bumps++;
@@ -807,7 +912,7 @@ export function ferry(S, ends0) {
         // out onto the jetty
         const k = Math.min(1, t / 0.5),
           [sx, sz] = ends[at].stand;
-        const [bx, bz] = inIt(SEATS.girl),
+        const [bx, bz] = inIt(SEATS.girl + FORWARD.side),
           [vx, vz] = inIt(SEATS.uni);
         girl.x = bx + (sx - bx) * k;
         girl.z = bz + (sz - bz) * k;
@@ -1074,6 +1179,26 @@ export function ferry(S, ends0) {
       l = Math.hypot(mx - sx, mz - sz) || 1;
     return [(mx - sx) / l, (mz - sz) / l];
   }; // (from that jetty out to sea)
+  /** in from the open sea to jetty `i`: from just outside the picture, so that she sees it from the first moment */
+  const comeIn = i => {
+    const [ox, oz] = outOf(i),
+      d = dock(i);
+    let far = 6;
+    while (far < 15 && inPicture(d.x + ox * far, WATER_Y + 0.4, d.z + oz * far)) far += 0.5;
+    far += 0.8;
+    from = { x: d.x + ox * far, z: d.z + oz * far };
+    to = d;
+    t = 0;
+    at = i;
+    fetchTo = -1;
+    remember();
+  };
+  /** she and her unicorn turn to where the bell rings */
+  const lookOut = i => {
+    const [ox] = outOf(i);
+    if (!girl.walking && Math.abs(ox) > 0.3) girl.face = Math.sign(ox);
+    if (!uni.away && !uni.walking && uni.g.visible) uni.hopV = 1.6;
+  };
   const oarAt = () => {
     const o = oars[0].o,
       w = p => {
@@ -1180,15 +1305,20 @@ export function ferry(S, ends0) {
       sister: S.zus()?.out ? [S.zus().x, S.zus().z] : null,
       crossings,
       empty,
+      // (how long ago its bell rang)
+      rung: +rung.toFixed(2),
       bumps,
       cine: !!cine,
       stands: ends.map(e => e.stand),
       moors: ends.map(e => e.moor),
       names: ends.map(e => e.name),
       boat: [boat.x, boat.z],
+      a: boat.a,
       v: boat.v
     }),
     boat,
+    /** (for tests) what it goes round, where that is now */
+    afloat: () => S.shared.afloat.flatMap(f => f()),
     blockers,
     onBench,
     /** does her sister come along in the boat? (asked for every frame, set-regenboog.js) */
@@ -1250,20 +1380,28 @@ export function ferry(S, ends0) {
         // she waits on another jetty: the boat rows off out to sea, and comes in to fetch her there
         const j = !(oarsOk() && knows()) ? -1 : ends.findIndex((e, i) => i !== at && comes(e) && onPlanks(e));
         wait = j >= 0 && !S.playing() ? wait + dt : 0;
-        if (j >= 0 && wait > 0.8) {
+        // (as soon as the picture is there where she stands: it has to be seen coming)
+        if (j >= 0 && wait > 0.25 && (wait > 3 || inPicture(girl.x, girl.y + 0.5, girl.z))) {
           empty = true;
           t = 0;
-          fetchTo = j;
+          ring(true);
+          lookOut(j);
           const [ox, oz] = outOf(at);
           from = dock(at);
-          to = { x: from.x + ox * 9, z: from.z + oz * 9 };
-          sfx.swish(1);
+          if (inPicture(from.x, WATER_Y + 0.4, from.z)) {
+            // (from a jetty that is in the picture: off it goes first)
+            fetchTo = j;
+            to = { x: from.x + ox * 9, z: from.z + oz * 9 };
+            sfx.swish(1);
+          } else comeIn(j);
         }
       } else if (empty) {
         t += dt;
-        const T = Math.hypot(to.x - from.x, to.z - from.z) / 4.5,
+        // (unhurried: she has time to see it come)
+        const T = Math.max(2, Math.hypot(to.x - from.x, to.z - from.z) / 3.4),
           k = Math.min(1, t / T),
-          e = k * k * (3 - 2 * k),
+          // (coming in it is under way already, and slows down to the jetty)
+          e = fetchTo < 0 ? 1 - (1 - k) ** 1.7 : k * k * (3 - 2 * k),
           x = from.x + (to.x - from.x) * e,
           z = from.z + (to.z - from.z) * e;
         let a = Math.atan2(-(to.z - from.z), to.x - from.x);
@@ -1275,23 +1413,23 @@ export function ferry(S, ends0) {
         } // (coming in to her jetty it swings round, to lie bow out)
         place(x, z, a, Math.sin(t * 3) * 0.03);
         oarsGo(1, t);
+        // (its bell once more on the way in, and the water off its bow)
+        if (fetchTo < 0 && t - dt < 1.3 && t >= 1.3) ring(true);
+        boat.v = k < 0.85 ? 3 : 0;
+        wash(dt);
         if (k >= 1) {
-          if (fetchTo >= 0) {
-            const [ox, oz] = outOf(fetchTo),
-              d = dock(fetchTo);
-            from = { x: d.x + ox * 10, z: d.z + oz * 10 };
-            to = d;
-            t = 0;
-            at = fetchTo;
-            fetchTo = -1;
-            remember();
-          } // (out of sight, then in from the open sea to her jetty)
+          if (fetchTo >= 0) comeIn(fetchTo);
           else {
             empty = false;
+            boat.v = 0;
+            ring();
             sfx.chime();
           }
         }
       }
+      rung += dt;
+      bell.rotation.y = Math.atan2(S.camera.position.x - boat.x, S.camera.position.z - boat.z) - boat.a;
+      bell.rotation.z = Math.sin(rung * 13) * 0.75 * Math.exp(-rung * 1.7) + Math.sin(time * 1.6) * 0.05;
       const fl = g.userData.flag;
       fl.rotation.y = Math.sin(time * 3) * 0.4 + (mode === 'sail' ? Math.PI * 0.1 * Math.min(1, boat.v) : 0);
     }

@@ -302,10 +302,6 @@ const crown = c => ({
   }
 });
 
-/** the jungle's own shot once more, as far as the theatre's (fair-theatre.js), for when that is there */
-const withoutStage = (when, shots) =>
-  shots.flatMap(s => (s.name === 'jungle' ? [s, { ...s, name: 'jungle-open', zone: [-32, 27, 4.6, 45], when }] : [s]));
-
 export function doors(S, fair) {
   const { girl, sfx, root } = S,
     { wall: W, doors: D } = LINES,
@@ -805,72 +801,69 @@ export function doors(S, fair) {
       bird?.show(down < 0.5);
     },
     // the two cameras south of the wall
-    shots: withoutStage(
-      () => (!before() || upright()) && fair.parts.jungle.stage(),
-      [
-        {
-          // the doors between their bushes, and she before them: wide, from a little above
-          name: 'deuren',
-          // (as far as `before` ever lets it: outside it no other shot of here holds)
-          zone: [-8.4, 26.6, 2.4, 31.3],
-          pad: 0,
-          when: () => before() && !upright(),
-          ax: -3.2,
-          az: 30.4,
-          fx: 0.5,
-          fz: 0.5,
-          lag: 0.7,
-          span: 12.6,
-          tall: 9,
-          rise: 0.27,
-          riseTall: 0.3,
-          ly: 1.35,
-          fy: 1,
-          side: 2.6,
-          dof: 0.4,
-          range: 5
-        },
-        {
-          // upright: from the bell to the bush on the right, whoever is in it
-          name: 'deuren-op',
-          zone: [-8.4, 26.6, 2.4, 31.3],
-          pad: 0,
-          when: () => before() && upright(),
-          ax: -1.7,
-          az: 30.4,
-          fx: 0.08,
-          fz: 0.5,
-          lag: 0.8,
-          tall: 8.4,
-          riseTall: 0.32,
-          ly: 0.9,
-          fy: 1,
-          dof: 0.45,
-          range: 4
-        },
-        {
-          name: 'jungle',
-          zone: [-32, 27, 26, 45],
-          // (not where the doors have their own: that one lies inside this one, and a shot holds on to her. The same for the theatre's)
-          when: () => !before() && !fair.parts.jungle.stage(),
-          ax: -2,
-          az: 34.8,
-          fx: 0.75,
-          fz: 0.5,
-          lag: 0.7,
-          span: 11,
-          tall: 7.5,
-          rise: 0.24,
-          riseTall: 0.36,
-          ly: 0.55,
-          fy: 1,
-          near: -0.5,
-          side: 1.8,
-          dof: 0.5,
-          range: 3.4
-        }
-      ]
-    ),
+    shots: [
+      {
+        // the doors between their bushes, and she before them: wide, from a little above
+        name: 'deuren',
+        // (as far as `before` ever lets it: outside it no other shot of here holds)
+        zone: [-8.4, 26.6, 2.4, 31.3],
+        pad: 0,
+        when: () => before() && !upright(),
+        ax: -3.2,
+        az: 30.4,
+        fx: 0.5,
+        fz: 0.5,
+        lag: 0.7,
+        span: 12.6,
+        tall: 9,
+        rise: 0.27,
+        riseTall: 0.3,
+        ly: 1.35,
+        fy: 1,
+        side: 2.6,
+        dof: 0.4,
+        range: 5
+      },
+      {
+        // upright: from the bell to the bush on the right, whoever is in it
+        name: 'deuren-op',
+        zone: [-8.4, 26.6, 2.4, 31.3],
+        pad: 0,
+        when: () => before() && upright(),
+        ax: -1.7,
+        az: 30.4,
+        fx: 0.08,
+        fz: 0.5,
+        lag: 0.8,
+        tall: 8.4,
+        riseTall: 0.32,
+        ly: 0.9,
+        fy: 1,
+        dof: 0.45,
+        range: 4
+      },
+      {
+        name: 'jungle',
+        zone: [-32, 27, 26, 45],
+        // (not where the doors have their own: that one lies inside this one, and a shot holds on to her.)
+        when: () => !before(),
+        ax: -2,
+        az: 34.8,
+        fx: 0.75,
+        fz: 0.5,
+        lag: 0.7,
+        span: 11,
+        tall: 7.5,
+        rise: 0.24,
+        riseTall: 0.36,
+        ly: 0.55,
+        fy: 1,
+        near: -0.5,
+        side: 1.8,
+        dof: 0.5,
+        range: 3.4
+      }
+    ],
     toys: {
       kermisdeuren: {
         state: () => ({

@@ -33,7 +33,7 @@ otherwise about the garden, this page holds.
 | Teacups | -41.6, 5.0 | saucer 2.85 from middle to edge, tent 4.4 |
 | Ball bath | -31.6, 23.0 | an oval pit in the land (`pitOutline`): 3.3 to each side and 2.5 to the front and back, and 0.5 more with its cushion (north edge at z 20.0); open lawn south and west of it. On its east side the path runs into the soft steps to jump from: middle about -27.1, 23.4, the highest (0.82) by the cushion |
 | Maypole | -18.6, 24.6 | south of the way |
-| Station, platform | -46, 14 and -44.4, 15.2 | |
+| Station, and before its steps | -47.2, 13.6 and -45.5, 17 | `atStation(a, b)` in `fair-track.js`: along the rails, and towards us |
 | Jetty | -49, 20, planks x -55.3..-49.9 | she stands at (-53.8, 20) after the ride |
 | Boardwalk | x -51.8..-48.9, z 4.2..25.2 | look-out round (-50.6, 4.0), radius 2 |
 | Alpacas | (-22, 22.8) and (-17, 13) | |
@@ -68,7 +68,7 @@ tent's cloth stop her; flowers, reeds and the willow's strips do not. The ball b
 | Ball bath | A knee-high hedge north and west of it, with an elephant, a giraffe and a snail clipped out of its top |
 | Along the way | One lamp at (-22.6, 15.3); a few small stones; flowers of one kind to a stretch along the wall and the canal. No poplars: they stood before the teacups and closed the swings in |
 
-**Goes out of the picture** (all of it, nothing half): the tent while she is behind its cloth; the station's awning while she is at the teacups (`fair-station.js`);
+**Goes out of the picture** (all of it, nothing half): the tent while she is behind its cloth; the station's fan while she is at the teacups (`fair-station.js`);
 the ball bath's hedge while she is behind it.
 
 White before the surprise, like everything else (`fair.twin`).
@@ -80,9 +80,9 @@ Something to come back to: she runs in, and every time something else happens. N
 - **It is dug into the lawn**, full to the brim with balls of six soft pastels, mixed, with a soft cushion lying round it. She is in it, not on it: a pile on top of the grass felt like stacked balls. Under the
   loose balls lies a layer that never moves, so no floor ever shows.
 - **Wading** (`fair-bath.js`). She hops over the cushion, sinks in up to her middle and goes slowly. The balls press against her and flow back behind her, as water does.
-- **A tap in the balls** is a place to go, and each time she goes there another way (`fair-bath-moves.js`): hopping like a frog, swimming, on her back with her feet kicking balls up, head over heels, or head first
-  under the balls, where only a wandering heap shows her, and up again with a ball on her head. Now and then she does not go at all: she digs up a ball and throws it to where the finger was, and if her sister is in there
-  too, one comes back. Never the same way twice running, and all of them before any comes again. Towards us or away from us only what looks right from there. Her sister picks her own way when she comes after her.
+- **A tap in the balls** is a place to go, and she goes there one of two ways, as it comes (`fair-bath-moves.js`): hopping like a frog, one hop higher than the other, or diving, head first under the balls, where only a wandering
+  heap shows her, and up again with a ball on her head. Never three times running the same. The dive only sideways: towards us or away from us nobody sees that it is one, so there she hops. Swimming, floating on her back, rolling and
+  throwing a ball were tried and taken out: they did not look good among the balls. Her sister picks her own way when she comes after her.
   A new tap in the middle of it: she ends it and goes there. A finger held down, the stick, or a tap close by: she wades.
   With something in her hands she only hops. A tap on her sister brings her beside her, never on top of her, and her sister waits till she is there before she comes too: two at once ran through each other.
 - **The jump** has a thing of its own: three soft steps, dusty rose and cream like the cushion. The path swings round and runs up into them from the east, so all three are seen from the side: they are as wide as the path and bent along the cushion's curve. A tap on them, or walking on against the lowest: she
@@ -104,22 +104,28 @@ All balls are one drawing; a ball that lies still costs nothing until something 
 
 Every ride goes differently, so there is a reason to get in again (`fair-wheel.js`).
 
-- **First they stand in line.** A tap on the wheel or on a seat, and she stands before it on the planks, her sister and the unicorn after her. Three of the square come running and join the end of the line, side by side along the
-  bank: the elephant, the hippo and the giraffe (`fair-wheel-guests.js`). They are the same three (`borrow` in `fair-square.js`), never a second one.
-- **Then it stops, and they get in one by one.** The first hops into the seat that hangs there, it brings the next empty one and stops again, till everybody sits. She gets the seat she tapped. Then it chimes and off it goes.
+- **It stops at the tap.** A tap on the wheel or on a seat: at once it slows down and stands still within about three seconds, never faster than it went, with a seat at the bottom. A long wait, or a wheel that first
+  speeds up, loses her.
+- **All three get in at once.** She stands at the end of the planks, her sister and the unicorn a step behind her on either side. She hops into the seat at the bottom, they into the two beside it, so that no two
+  cross. Then it chimes and off it goes: well under ten seconds after the tap, because getting in one by one with everybody was too long a wait. She gets the seat she tapped only if that one is just coming down when
+  the wheel stops: turning on to it is the long wait again.
+- **The guests do not hold it up.** Three of the square come running: the elephant, the hippo and the giraffe (`fair-wheel-guests.js`). They are the same three (`borrow` in `fair-square.js`), never a second one. They
+  stand at the planks' end, and each hops into an empty seat as it swings by the bottom.
+- **Out** (a tap on the planks, or left alone): it stops within the same three seconds, and whoever is at the bottom then gets out, after that the girls, then the guests. To the next one it starts softly after a breath and goes only a little faster than a ride: a stop followed at once by a dash read as not stopping at all.
 - **Only then there is something to play with.** Before that a tap makes somebody in the line hop.
 - **Eight seats, no two alike** (`fair-wheel-seats.js`): a bath full of foam, a teapot that bows and pours, a nest with a chick that flies a round, a cloud that rains, a basket whose balloons pull it up while two slip off, a shell that
   shuts over whoever is in it, a rocket that makes the whole wheel race, a drum that makes every seat hop. A tap on a seat, also on somebody else's, and it does its own thing. Over the top for the first time each shows it by itself.
 - **The guests have a joke each.** The elephant makes his seat sink and the wheel heavy: slowly up, fast down. The hippo rocks hers. The giraffe stands, and knocks on the seat above her.
-- **A tap anywhere else** is a shove. Left alone for a while, or a tap on the planks, and it stops for each of them in turn, first the girls, then the guests. The picture stays low while she is low, or the planks are out of sight on a phone.
+- **A tap anywhere else** is a shove. The picture stays low while she is low, or the planks are out of sight on a phone.
 - No paint balloons over the pond: things that drop out of the wheel by themselves were too confusing with all the rest.
 
 ## The teacups
 
 Cups and pot are about a quarter to a third smaller than they were, so that they fit the girls and the unicorn, and stand further from the pot on a slightly larger saucer.
 
-A tap, and they stand in line before the saucer. It never goes faster for a tap: it slows down and stops, cups and all. Then she walks to the cup she tapped and gets in, her sister into the next, the unicorn into the third,
-and only then it chimes and starts. Out goes the same way: it slows down, stops, and they get out. It stops where no cup is hidden behind the pot.
+A tap, and at once the saucer slows down and stands still within about three seconds, cups and all, never faster than it went. She, her sister and the unicorn walk to their cups (hers is the one she tapped) and hop in
+all together, and only then it chimes and starts: getting in one by one was a long wait for nothing. Their cups go round the rim in the same order as they stand, so that nobody walks through anybody. Out goes: it slows
+down, stops, and they get out one after another. It stops with no cup right behind the pot, or as near to that as three seconds allow.
 
 Three cups are for the two sisters and the unicorn. In the fourth, the blue one, lives a **capybara** that takes the tea for a hot bath, an orange on its head. It is always there, so there is somebody
 in the cups before anybody rides. A tap on it is its own joke and no ride; in a ride a tap on its cup does both. What it does: `docs/characters.md`. Drawings: `FOLK=bather node cdp.mjs tests/t-fair-cast.mjs`.
@@ -129,7 +135,7 @@ in the cups before anybody rides. A tap on it is its own joke and no ride; in a 
 ![the boardwalk](regenboog-garden/boardwalk.jpg)
 
 `Edge2` in the draft, 12 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; an empty round look-out at the north end,
-one bench, two lamps. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
+one bench with a lamp beside it, and a lamp by the look-out. Seen from the side of the sea by the bench, past the station's fan. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
 
 No telescope on it: that belongs to the treehouse. What comes in its place is something the game has nowhere yet.
 

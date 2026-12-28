@@ -120,6 +120,13 @@ Bubble = what is in the thought bubble.
   one), in little hops round whatever is in the way, and sit again when left alone. Now and then one runs into a hole and comes out of the other.
   No tricks of their own: they are too small for those to be seen.
 - The monkeys, the goat and the otter on the mountain; the painter halfway up, who paints her.
+- **Flying over the mountain** (`peaks.js`): in the air she rises by herself as the rock comes near, some fifteen steps before it, and sinks again
+  after it, so she never bumps into it or stops. How high goes by the place alone, not by her direction, so flying along the rock or turning
+  there is the same. North of the rock it goes down more slowly, so that the camera, south of her, always looks over the rock at her. The rule for
+  whatever is built high, on any island: [README](README.md), "Higher than she flies".
+- **Coins for who comes flying:** two or three on each of the four little caps on top of the gorge's rock (`CAPS` in `set-wei.js`), which nobody
+  reaches on foot; the rest of the rock stays empty. Once each, as every coin that lies on an island. She has to come down for them: from the air no coin is
+  picked up. From every spot she can land on she can take off again; she never comes down on the low ground behind the mountain, out of sight (`mayLand`).
 - **The secret:** the bell in the cave behind the flowers wakes the sleeping giant, who throws her sky high.
 
 Who does what when touched: [characters.md](../characters.md). The newest plans, all built: the route

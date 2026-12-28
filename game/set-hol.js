@@ -286,7 +286,7 @@ export default {
     S.floor(0, rect(wallX(GAP) - 1.7, GAP - 0.6, wallX(GAP) + 0.6, GAP + 0.6));
     // out into the daylight: through the opening in the left wall
     const OUT = [wallX(GAP) - 1.0, GAP];
-    S.door('eihol', [OUT[0] - 0.7, GAP - 0.65, OUT[0] + 0.45, GAP + 0.65], [OUT[0] + 2.2, GAP], [-1, 0], true);
+    S.door('eihol', [OUT[0] - 0.7, GAP - 0.65, OUT[0] + 0.45, GAP + 0.65], [OUT[0] + 2.2, GAP], [-1, 0], true).byTap = 0.6;
     // the daylight that falls in on the floor, breathing
     const daylight = slab(
       blob(wallX(GAP) + 0.45, GAP + 0.1, 0.85, 0.6, 611, 30, 0.04),
@@ -306,7 +306,7 @@ export default {
     );
     outTap.position.set(wallX(GAP) - 0.1, 0.75, GAP);
     root.add(outTap);
-    S.tap(outTap, () => S.walkThen(...S.at([OUT[0], GAP]), () => {}, 0.3), 'holuit');
+    S.tap(outTap, () => S.out('eihol'), 'holuit');
 
     /* ---------------- little glowing mushrooms and fireflies: the cave's own light ---------------- */
     // (paper cards that glow; each colour's drawing is cut once)

@@ -19,7 +19,6 @@ import { jungle } from './fair-jungle.js';
 import { lion } from './fair-lion.js';
 import { doors } from './fair-doors.js';
 import { disguise } from './fair-disguise.js';
-import { theatre } from './fair-theatre.js';
 import { square } from './fair-square.js';
 import { fairy } from './fair-fairy.js';
 import { workshop } from './fair-workshop.js';
@@ -27,7 +26,7 @@ import { garden } from './fair-garden.js';
 import { ride } from './fair-ride.js';
 import { along } from './fair-along.js';
 import { wrapping } from './fair-wrap.js';
-import { station } from './fair-station.js';
+import { station, stationFloors } from './fair-station.js';
 import { swings } from './fair-swings.js';
 import { planting } from './fair-planting.js';
 import { boardwalk } from './fair-boardwalk.js';
@@ -40,6 +39,29 @@ const NEAR = -0.5,
   SIDE = 1.8,
   // what the pictures of the garden have in common
   GARDEN = { lag: 0.7, tall: 9, riseTall: 0.45, fy: 1, near: NEAR, dof: 0.5, range: 4.5, pad: 0.2 };
+/** the street's own picture */
+const SQUARE = {
+  // low, and looking up a little: the roofs and the town hall's clock in the picture
+  name: 'plein',
+  zone: [-9.75, 3, 3.75, 27.5],
+  pad: 0.1,
+  ax: -3,
+  az: 16.5,
+  fx: 0.45,
+  fz: 0.55,
+  lag: 0.7,
+  span: 17,
+  // (upright wide enough for both gates to show at its sides)
+  tall: 11,
+  rise: 0.25,
+  riseTall: 0.32,
+  ly: 2.9,
+  fy: 1,
+  near: -1,
+  side: 2.5,
+  dof: 0.4,
+  range: 5
+};
 const rect = (x0, z0, x1, z1) => [
   [x0, z0],
   [x1, z0],
@@ -77,6 +99,7 @@ export default {
     const planks = boardwalk(S, fair, SAND);
     // (before the ground: the first floor that holds a spot counts)
     hallSteps(S);
+    stationFloors(S);
     S.floor(0, SAND, 0.22);
     ways(S, fair);
     const green = lawn(S, fair, SAND);
@@ -188,7 +211,6 @@ export default {
       planks,
       ashore: ashore(S, fair, BEACH),
       jungle: jungle(S, fair),
-      theatre: theatre(S, fair),
       lion: lion(S, fair),
       doors: doors(S, fair),
       disguise: disguise(S, fair),
@@ -204,6 +226,26 @@ export default {
       green,
       wrap
     };
+    // what stands higher than she flies (peaks.js): the big tent, the wheel, the swing ride's top, a tree; the houses along the street with
+    // the town hall, the barn's walls and beam, the great doors. (Not the jungle's high wood, that ducks when she flies: fair-doors.js; nor the
+    // roller coaster, far too high to go over: that slides into the sea, fair-ride.js)
+    const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+    for (const [at, h, open] of [
+      [[...SPOTS.carousel, 5], 7.3, true],
+      [box(-22.4, 6.4, -16.4, 7.1), 6.8],
+      [[...SPOTS.swings, 1.2], 5],
+      [[-26, 1.4, 1.6], 5.1],
+      [[[-9.9, 5.6], [-6.3, 5.6], [-7.8, 11.5], [-9, 25.7], [-12.2, 25.7], [-11, 8.4]], 7.1],
+      [[[0, 5.6], [3.9, 5.6], [5.3, 15], [6.1, 25.7], [3, 25.7], [1.7, 8.6]], 7.6],
+      [box(-5.9, 5, 0, 8.5), 7.8],
+      [box(7.4, 8.4, 22.6, 9.2), 5.7],
+      [box(7.4, 9.2, 7.8, 15.2), 5.7],
+      [box(22.2, 9.2, 22.6, 17.8), 5.7],
+      [box(7.6, 14.1, 22.4, 14.7), 5.8],
+      [box(-13.5, 27.5, 7.5, 28.1), 6.7],
+      [box(-37.2, 37.2, -30.6, 37.6), 3.6]
+    ])
+      S.peak(at, h, open);
     const all = Object.values(pieces),
       gather = k => Object.assign({}, ...all.map(p => p[k] || {}));
 
@@ -268,13 +310,9 @@ export default {
           }
           if (k >= 1) riseNow();
         }
-        // (from the splash until they have been to the witch, her sister goes along in the boat; from the idea until they land the
-        // film at the cliff keeps her in it)
-        S.shared.boat?.crew(
-          // (and on the first trip, to the star: she lands alone, and misses both of them. Without this line she stays at home)
-          (!risen && rising < 0 && S.quest.stage === 'baby' && S.gear.star === 'seen' && !!S.gear.oars) ||
-            (fair.past('done') && !S.gear.wings && (!S.gear.sawMama || (!S.gear.wingTry && !S.shared.boat.taken?.())))
-        );
+        // (her sister comes along in the boat on every trip. Not while the island comes up under it: she lands there alone, and misses
+        // both of them until the fair is over. And the film at the cliff has her in its own hands)
+        S.shared.boat?.crew(rising < 0 && (!risen || fair.past('done')) && !(S.gear.sawMama && S.shared.boat.taken?.()));
         if (!risen && rising < 0) return;
         fair.step(e);
         for (const b of bars) {
@@ -339,28 +377,9 @@ export default {
           dof: 0.4,
           range: 4.5
         })),
-        {
-          // low, and looking up a little: the roofs and the town hall's clock in the picture
-          name: 'plein',
-          zone: [-9.75, 3, 3.75, 27.5],
-          pad: 0.1,
-          ax: -3,
-          az: 16.5,
-          fx: 0.45,
-          fz: 0.55,
-          lag: 0.7,
-          span: 17,
-          // (upright wide enough for both gates to show at its sides)
-          tall: 11,
-          rise: 0.25,
-          riseTall: 0.32,
-          ly: 2.9,
-          fy: 1,
-          near: -1,
-          side: 2.5,
-          dof: 0.4,
-          range: 5
-        },
+        // (out of the workshop's alley the picture is back over the houses in no time)
+        { ...SQUARE, name: 'plein-poort', zone: [2.2, 15.5, 3.9, 19.2], pad: 0, glide: 4 },
+        SQUARE,
         // the boardwalk: its look-out, its length, and the jetty with the boat at its end
         {
           ...GARDEN,
@@ -374,6 +393,21 @@ export default {
           fx: 0.55,
           fz: 0.6,
           side: SIDE
+        },
+        // (by the bench: from the side of the sea, past the station's fan, that would stand before her)
+        {
+          ...GARDEN,
+          name: 'bankje',
+          zone: [-52.2, 7.2, -48.2, 13.2],
+          ax: -50.6,
+          az: 10.4,
+          span: 11,
+          rise: 0.29,
+          ly: 1.3,
+          fx: 0.3,
+          fz: 0.8,
+          side: 0.8,
+          yaw: -0.5
         },
         {
           ...GARDEN,
@@ -472,11 +506,11 @@ export default {
           ...GARDEN,
           name: 'station',
           zone: [-48.9, 10.8, -40.6, 22],
-          ax: -45.6,
-          az: 16.4,
-          span: 10,
-          rise: 0.34,
-          ly: 0.7,
+          ax: -45.4,
+          az: 15.6,
+          span: 11.5,
+          rise: 0.3,
+          ly: 1.35,
           fx: 0.55,
           fz: 0.6,
           side: SIDE

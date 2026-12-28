@@ -1,5 +1,5 @@
 // The stepping stones to the broad rock and the fish that tickle her toes there (game/cove.js, game/tickletoes.js).
-//   node cdp.mjs tests/t-dorp-toes.mjs      WHO=fenna for the other girl. tmp-shots/toes-*.png
+//   node cdp.mjs tests/t-dorp-toes.mjs      WHO=fenna for the other girl, ONLY=taps the taps from the shore. tmp-shots/toes-*.png
 import { film } from './film.mjs';
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
@@ -17,6 +17,7 @@ export default async function (t) {
       return null;
     },
     girl = () => t.ev('__p.info().girl.slice(0, 3)');
+  if (process.env.ONLY !== 'taps') {
   await t.ev('__p.placeAt(-16.7, 13.0)');
   await t.sleep(1200);
   const r = await film(t, { every: 0.12, n: 32, crop: [200, 40, 350, 230], cols: 8, scale: 1 });
@@ -85,5 +86,61 @@ export default async function (t) {
   await t.ev('__p.walkTo(-16.9, 13.0)');
   for (let i = 0; i < 40 && (await girl())[1] > 13.8; i++) await t.sleep(300);
   say((await girl())[1] < 13.8, 'back on the shore', await girl());
+  }
+  await t.ev('__p.placeAt(-15.5, 12.4)');
+  await t.sleep(2500);
+  await t.shot('tmp-shots/toes-near.png');
+  // real taps, imprecise, from the shore: a stepping stone, then the broad rock itself; a tap on the sand leaves again
+  const tapAt = async (x, z, y = -0.25) => t.click(...(await t.ev(`__p.point(${x}, ${y}, ${z})`)));
+  for (const [what, x, z] of [
+    ['a stone', -18.5, 15.5],
+    ['the broad rock', -19.6, 17.2],
+    ['the water beside the rock', -19.8, 18.2]
+  ]) {
+    await t.ev('__p.placeAt(-16.7, 13.0)');
+    await t.sleep(1500);
+    console.log('     tap at', JSON.stringify(await t.ev(`__p.point(${x}, -0.25, ${z})`)));
+    await tapAt(x, z);
+    say(await until(q => q.mode === 'sit', 8), `a tap on ${what}: she sits`, [await girl(), await st()]);
+    await t.sleep(1200);
+    await t.shot(`tmp-shots/toes-tap-${what.split(' ').at(-1)}.png`);
+    const home = await t.ev('__p.point(-17.0, -0.25, 13.4)');
+    console.log('     the sand on screen at', JSON.stringify(home));
+    await t.shot('tmp-shots/toes-before-leaving.png');
+    await tapAt(-17.0, 13.4);
+    for (let i = 0; i < 30 && (await girl())[1] > 13.8; i++) await t.sleep(300);
+    say((await girl())[1] < 13.8 && (await st()).mode === null, 'one tap on the sand: back', await girl());
+  }
+  // out on the rock after standing up: a tap on the first stone walks back
+  await tapAt(-19.6, 17.2);
+  await until(q => q.mode === 'sit', 8);
+  await t.sleep(900);
+  await t.ev(`__p.keys(['d'])`);
+  await t.sleep(400);
+  await t.ev('__p.keys([])');
+  await t.sleep(1200);
+  // (the half of the third stone nearest the rock is a step too)
+  await tapAt(-19.3, 16.5);
+  await t.sleep(3000);
+  say((await st()).mode === null, 'from the rock, a tap on the nearest stone: she stays up', await girl());
+  await tapAt(-19.6, 17.2);
+  await until(q => q.mode === 'sit', 8);
+  await t.sleep(900);
+  await tapAt(-19.6, 17.2);
+  await t.sleep(600);
+  say((await st()).mode === 'sit' || (await st()).mode === null, 'a tap on the rock behind her', await st());
+  await tapAt(-19.3, 16.5);
+  await t.sleep(4000);
+  say((await st()).mode === null && (await girl())[0] > -20, 'seated, one tap on the nearest stone: up and over to it', await girl());
+  await tapAt(-17.75, 14.5);
+  await t.sleep(4000);
+  say((await girl())[1] < 15.2 && (await st()).mode === null, 'from the rock, a tap on the first stone: walks back', await girl());
+  // the view from the shore: the two fish beside the stones
+  await t.ev('__p.placeAt(-16.9, 13.1)');
+  await t.sleep(3000);
+  for (let i = 0; i < 3; i++) {
+    await t.shot(`tmp-shots/toes-shore${i}.png`);
+    await t.sleep(700);
+  }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 5)));
 }

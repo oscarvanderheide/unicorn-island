@@ -4,7 +4,7 @@
 // (flowertable.js); it is in her hand when she steps away.
 import { THREE, paper, card, slab, blob, edgeMat, whiteEdge } from './kit.js';
 import { openFlowerTable } from './flowertable.js';
-import { inHand, headOf, paperOf, STALK, PAPERS, PETALS, FIRST } from './ownflower.js';
+import { inHand, headOf, paperOf, STALK, PAPERS, TRAY, FIRST } from './ownflower.js';
 
 const box = (w, h, d, m) => {
   const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
@@ -198,7 +198,7 @@ export function greenhouse(S, x, z, y, o) {
   let open = null,
     made = 0,
     wob = 0;
-  const kinds = () => Math.min(PETALS.length, FIRST + ((S.gear.tuin && S.gear.tuin.shapes) || 0));
+  const kinds = () => Math.min(TRAY.length, FIRST + ((S.gear.tuin && S.gear.tuin.shapes) || 0));
   const work = () => {
     if (S.playing() || open) return;
     wob = 1;
@@ -209,7 +209,7 @@ export function greenhouse(S, x, z, y, o) {
         if (open || S.playing()) return;
         S.faceTo(...S.at([x, z - 1]));
         const n = kinds(),
-          was = (S.gear.tuin && S.gear.tuin.known) || FIRST,
+          was = Math.max(FIRST, (S.gear.tuin && S.gear.tuin.known) || 0),
           fresh = [];
         for (let i = was; i < n; i++) fresh.push(i);
         if (fresh.length) {

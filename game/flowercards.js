@@ -265,14 +265,14 @@ export function umbrellaTree(col, col2, seed) {
 /** a pine cut from paper (the forest's and the village's, which were 3D cones): a short trunk under three tiers of green,
  *  each a triangle with a cut zigzag hem, the top one coming to a point; the lit side of each tier a little paler.
  *  `v` (0..2) picks one of three cuts, so a grove is not one tree copied */
-export function pineTree(col, v) {
+export function pineTree(col, v, trunk = true) {
   return {
     w: 220,
     h: 380,
     draw(g) {
       const R = rng(71 + v * 13),
         cx = 110 + (R() - 0.5) * 6;
-      piece(g, '#6b4e36', C(110, 372, 110, 300, 11, 9), 0.6);
+      if (trunk) piece(g, '#6b4e36', C(110, 372, 110, 300, 11, 9), 0.6);
       for (let i = 0; i < 3; i++) {
         const bot = 322 - i * 92,
           top = i === 2 ? 14 : bot - 158,

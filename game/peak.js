@@ -140,6 +140,13 @@ export function crags(S, list, cols = ['#a59b99', '#918a8e', '#b1a8a4']) {
   const g = new THREE.Group();
   S.root.add(g);
   list.forEach(([x, z, r, h, snow, green], i) => {
+    // (for flying over it: a cone, as a few round slices)
+    for (const [low, top] of [
+      [0, 0.35],
+      [0.35, 0.65],
+      [0.65, 1]
+    ])
+      S.peak([x, z, r * 1.15 * (1 - low) ** 0.86], h * top);
     const R = rng(5100 + i * 13),
       N = 7 + (i % 2),
       // the same crooked cone for the rock and its snow: rings of points, each pushed in or out a little

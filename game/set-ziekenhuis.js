@@ -190,7 +190,7 @@ export default {
     for (const s of [-1, 1]) S.solid({ x: HX + s * 1.2, z: FRONT + 1.12, r: 0.1 });
     // in: walking up into the doors, or a tap on the hospital
     const [dx, dz] = S.at([HX, FRONT + 0.3]);
-    S.door('mri', [HX - 0.7, FRONT + 0.05, HX + 0.7, FRONT + 0.45], [HX, FRONT + 0.95], [0, -1]);
+    S.door('mri', [HX - 0.7, FRONT + 0.05, HX + 0.7, FRONT + 0.45], [HX, FRONT + 0.95], [0, -1]).byTap = 0.7;
     let open = 0,
       want = 0,
       visits = 0;

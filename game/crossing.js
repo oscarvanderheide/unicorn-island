@@ -17,6 +17,7 @@
 // The signpost is one card cut like the rest (STYLE.md): four boards with pictures, no words, pointing the way the paths go:
 // the egg's cave (up and right), the witch (left), the treehouse (right), the village (down and right, the bridge).
 import { THREE, rng } from './kit.js';
+import { boughSwing } from './boughswing.js';
 import { prints } from './walkfx.js';
 import { standCard, partCard } from './cardfield.js';
 import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
@@ -348,124 +349,219 @@ const NUMBERS = Array.from({ length: 10 }, (_, k) => {
 /** a leafy lump of paper: one piece cut round a few overlapping ovals ([x, y, r], a little flatter than round) */
 const lumps = (g, col, list, lift = 1, flat = 0.8) =>
   piece(g, col, U(...list.map(([x, y, r]) => E(x, y, r, r * flat))), lift);
-/** the beech's crown cut from paper (Oscar, 2026-12-01: "make everything but the world itself paper style"): wide and low,
- *  four greens, the lightest on top where the sun is. 440 x 210, the lumps' lowest edge near the bottom: the trunk and the
- *  branches (BEECH_WOOD, behind it) go up into it */
+// All in autumn colours: brown in the shade below, orange and rust in the middle, yellow on top where the sun is.
+// Over the trunk is a low pocket where her sister can hide.
 const BEECH_CROWN = {
-  w: 440,
-  h: 210,
+  w: 760,
+  h: 290,
   draw(g) {
-    lumps(g, '#7e9a55', [
-      [56, 150, 40],
-      [110, 128, 58],
-      [190, 104, 70],
-      [270, 104, 70],
-      [340, 124, 58],
-      [388, 152, 38],
-      [150, 160, 44],
-      [240, 162, 48],
-      [320, 166, 40],
-      [90, 168, 30]
-    ]);
-    lumps(g, '#8faa5e', [
-      [112, 118, 44],
-      [186, 90, 56],
-      [266, 90, 54],
-      [338, 116, 42],
-      [228, 130, 48]
-    ]);
-    lumps(g, '#a3b96a', [
-      [160, 80, 34],
-      [236, 66, 40],
-      [306, 88, 30]
-    ]);
-    lumps(
-      g,
-      '#b2c47a',
-      [
-        [206, 58, 22],
-        [140, 98, 16]
-      ],
-      0.6
-    );
+    // a bunch of leaves: a middle with round lobes all along its rim, each bunch turned a little differently
+    const tuft = (x, y, r, col, lift = 0.8) => {
+      const all = [[x, y, r * 0.72]],
+        n = r > 70 ? 11 : 9;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.283 + x * 0.7;
+        all.push([x + Math.cos(a) * r * 0.76, y + Math.sin(a) * r * 0.48, r * (0.27 + 0.05 * Math.sin(i * 2.4 + y))]);
+      }
+      lumps(g, col, all, lift, 0.72);
+    };
+    const dark = '#8f5a34',
+      copper = '#b9682f',
+      amber = '#d98534',
+      honey = '#e8a03c',
+      sun = '#f5c955',
+      rust = '#c9742f',
+      orange = '#ea9536',
+      gold = '#f3b844';
+    // single leaves hang out of the golden end
+    for (const [x, y, a] of [
+      [62, 222, 0.5],
+      [104, 236, -0.4],
+      [150, 224, 0.4],
+      [206, 190, -0.5]
+    ])
+      piece(g, gold, E(x, y, 6, 14, a));
+    tuft(96, 176, 78, rust);
+    tuft(176, 150, 80, rust);
+    tuft(290, 112, 100, dark);
+    tuft(440, 116, 108, dark);
+    tuft(580, 150, 104, dark);
+    tuft(664, 168, 78, dark);
+    tuft(576, 184, 62, copper);
+    tuft(640, 196, 58, amber);
+    tuft(684, 140, 56, copper);
+    tuft(74, 158, 58, orange);
+    tuft(142, 168, 56, orange);
+    tuft(186, 116, 72, gold);
+    tuft(118, 124, 54, gold);
+    tuft(268, 104, 70, honey);
+    tuft(356, 122, 62, copper);
+    tuft(446, 124, 70, copper);
+    tuft(532, 128, 66, amber);
+    tuft(612, 112, 66, honey);
+    tuft(240, 72, 58, sun);
+    tuft(330, 66, 70, honey);
+    tuft(430, 64, 70, amber);
+    tuft(522, 72, 62, honey);
+    tuft(382, 42, 50, sun);
+    tuft(480, 42, 46, sun);
+    tuft(588, 78, 44, sun);
   }
 };
-/** its wood, one card behind the crown: a stout silver trunk, two steep branches up into the leaves (clear of where her sister's
- *  feet dangle, right of them) and round feet for roots, never points: pointed ones looked scary. 100 to a step, the ground at 273 */
+// 100 units to a step. Keep the wood fixed so both knots meet the bough even
+// as the camera moves and the crown shakes. Trunk at 440, swing at 230.
 const BEECH_WOOD = {
-  w: 200,
-  h: 280,
+  w: 680,
+  h: 300,
   draw(g) {
-    // two roots at the back, a tone darker
-    piece(g, '#a29d90', U(E(54, 258, 25, 14, -0.3), E(147, 258, 25, 14, 0.3)), 0.6);
+    const dark = '#7f6d5c',
+      bark = '#a8937c',
+      light = '#c0ad95';
     piece(
       g,
-      '#b8b3a6',
+      dark,
+      SM([
+        [301, 289],
+        [382, 249],
+        [424, 181],
+        [483, 219],
+        [518, 263],
+        [579, 290],
+        [480, 286],
+        [430, 275]
+      ])
+    );
+    piece(
+      g,
+      bark,
       U(
         SM([
-          [74, 20],
-          [126, 20],
-          [128, 110],
-          [132, 190],
-          [142, 236],
-          [168, 262],
-          [142, 274],
-          [118, 264],
-          [100, 274],
-          [80, 264],
-          [58, 274],
-          [32, 262],
-          [58, 236],
-          [68, 190],
-          [72, 110]
+          [327, 287],
+          [401, 249],
+          [417, 192],
+          [388, 133],
+          [337, 72],
+          [389, 38],
+          [413, 90],
+          [447, 108],
+          [486, 166],
+          [480, 233],
+          [548, 287],
+          [468, 269],
+          [427, 291],
+          [403, 274]
         ]),
-        C(88, 128, 52, 44, 13, 8),
-        C(112, 118, 144, 40, 13, 8)
+        SM([
+          [438, 139],
+          [361, 103],
+          [298, 92],
+          [233, 103],
+          [190, 99],
+          [117, 135],
+          [54, 90],
+          [124, 111],
+          [184, 73],
+          [256, 76],
+          [318, 53],
+          [397, 82]
+        ]),
+        SM([
+          [426, 143],
+          [467, 88],
+          [532, 81],
+          [609, 34],
+          [575, 88],
+          [510, 105],
+          [463, 169]
+        ]),
+        C(293, 83, 234, 31, 12, 6),
+        C(384, 92, 357, 29, 17, 7),
+        C(493, 98, 505, 35, 13, 6)
       )
     );
-    // the short level marks a beech has in its bark (no pale streaks or ovals on wood or leaves: they made the paper shine)
-    for (const [x, y, w] of [
-      [104, 104, 15],
-      [88, 142, 12],
-      [112, 158, 13],
-      [94, 206, 15],
-      [116, 226, 12]
+    piece(
+      g,
+      light,
+      SM([
+        [337, 283],
+        [406, 249],
+        [441, 181],
+        [395, 111],
+        [310, 80],
+        [218, 92],
+        [301, 67],
+        [406, 94],
+        [459, 172],
+        [441, 228],
+        [406, 269]
+      ]),
+      0.5
+    );
+    piece(
+      g,
+      '#819543',
+      SM([
+        [457, 215],
+        [487, 236],
+        [510, 266],
+        [553, 282],
+        [494, 274],
+        [469, 252]
+      ])
+    );
+    piece(
+      g,
+      '#95ad50',
+      SM([
+        [312, 286],
+        [377, 256],
+        [410, 213],
+        [392, 263]
+      ])
+    );
+    for (const [x, y, r] of [
+      [472, 163, 18],
+      [485, 183, 12],
+      [477, 195, 7]
+    ]) {
+      piece(g, '#f8d499', E(x, y, r, 5), 0.6);
+      ink(g, '#cc6936', E(x, y - 2, r, 3.8));
+    }
+    for (const [x, y] of [
+      [416, 143],
+      [447, 205],
+      [425, 247],
+      [377, 98]
     ])
-      line(g, 'rgba(96,88,78,.38)', 2.6, [
-        [x, y],
-        [x + w * 0.5, y + 2],
-        [x + w, y]
+      line(g, dark, 2, [
+        [x - 5, y],
+        [x, y + 2],
+        [x + 6, y]
       ]);
-    // the crown's shade
-    ink(g, 'rgba(70,55,60,.24)', E(100, 62, 80, 50));
-    // the round eye where a branch once was
-    piece(g, '#a29d90', E(108, 184, 10, 8), 0.4);
-    ink(g, '#80796d', E(108, 184, 5, 4));
+    // A little vine drapes down clear of the ropes.
+    for (let i = 0; i < 8; i++) {
+      const x = 280 + i * 12,
+        y = 88 + Math.sin((i * Math.PI) / 7) * 38;
+      if (i) piece(g, '#8a6440', C(x - 12, 88 + Math.sin(((i - 1) * Math.PI) / 7) * 38, x, y, 1.8));
+      piece(g, i % 2 ? '#e39a3a' : '#f2c14e', E(x + 3, y + 7, 4, 10, i % 2 ? 0.54 : -0.55));
+    }
   }
 };
-/** x, z: its foot (the set's measure: the set's root is in it; figures and her are in the world's). Silver bark, roots spreading
- *  on the ground, a wide low crown: no other tree on any island looks like it. Two flat cards turned to the camera: the wood,
- *  and the crown before it. A tap gives `onTap` (hide and seek) */
 function beech(S, x, z, onTap) {
   const [wx, wz] = S.at([x, z]),
     g = new THREE.Group();
+  g.userData.live = true;
   g.position.set(x, S.heightAt(wx, wz) ?? 0, z);
   S.root.add(g);
-  // both cards turn to the camera round the trunk; the leaves hang a little in front of the wood, so the branches go up behind
-  // them, and wobble by themselves when tapped (crown)
-  const turn = new THREE.Group();
-  turn.userData.live = true;
-  g.add(turn);
-  const wood = standCard(BEECH_WOOD, 2.8);
-  // (it takes no shadows: they drew a weave of fine lines on it. The crown's shade is printed on)
-  turn.add(wood);
-  const crown = new THREE.Group();
-  crown.position.y = 2.75;
-  turn.add(crown);
-  const leaves = partCard(BEECH_CROWN, 2.1);
-  leaves.position.set(0, -0.82, 0.3);
+  const wood = standCard(BEECH_WOOD, 3),
+    crown = new THREE.Group();
+  wood.position.x = -1;
+  crown.position.set(-1, 2.75, 0);
+  const leaves = partCard(BEECH_CROWN, 2.9);
+  leaves.position.set(0, -1.56, 0.3);
   crown.add(leaves);
-  S.solid({ x, z, r: 0.58 });
+  g.add(wood, crown);
+  S.solid({ x, z, r: 0.6 });
   S.tap(g, onTap, 'beuk');
   let wob = 0;
   return {
@@ -479,14 +575,12 @@ function beech(S, x, z, onTap) {
         wob = Math.max(0, wob - dt * 1.8);
         crown.rotation.z = Math.sin(wob * 20) * 0.03 * wob;
       }
-      const [cx, cz] = S.camAt();
-      turn.rotation.y = Math.atan2(cx - wx, cz - wz) * 0.85;
     }
   };
 }
 
 /* ---------------- the berry plants ---------------- */
-// Six small plants, one colour each, in groups of two or three at the clearing's rim (Oscar, 2026-12-24: the bushes with berries of
+// Six small plants, one colour each, in two close groups of three at the clearing's rim (Oscar, 2026-12-24: the bushes with berries of
 // every colour did not look like anything real; he liked the single stalks). A stalk out of a few broad leaves with a
 // spike of berries at its top, make-believe, and nobody eats them. A tap: a berry drops and rolls off; step on it and her
 // footsteps take its colour. What fell grows back.
@@ -566,7 +660,7 @@ const ripe = color => ({
   }
 });
 /** plant `v` at x, z (the set's measure; what it gives back, the world's); its berries roll towards `mid`, the open grass */
-function plant(S, x, z, v, mid, onSquish) {
+function plant(S, x, z, v, mid, others, onSquish) {
   const [wx, wz] = S.at([x, z]),
     ground = S.heightAt(wx, wz) ?? 0,
     color = JUICE[v],
@@ -588,8 +682,11 @@ function plant(S, x, z, v, mid, onSquish) {
   // a fan of landing spots on the open side, with room between neighbouring berries
   const landings = SPIKE.map((_, k) => {
     const a = open + ((k * 4) % 9) * 0.27 - 1.08,
-      d = [0.62, 0.98, 1.3][k % 3];
-    return [Math.sin(a) * d, Math.cos(a) * d];
+      spot = d => [Math.sin(a) * d, Math.cos(a) * d];
+    // (in a close group: on past a neighbour, never at its foot, where she cannot step)
+    let d = [0.62, 0.98, 1.3][k % 3];
+    while (others.some(([ox, oz]) => Math.hypot(x + spot(d)[0] - ox, z + spot(d)[1] - oz) < 0.45)) d += 0.1;
+    return spot(d);
   });
   const card = partCard(ripe(color), 0.138);
   card.geometry.translate(0, -0.069, 0);
@@ -741,6 +838,9 @@ export function crossing(S, c, SP, mid, spots, ways) {
     } else if (me.mode === 'found') [z.lift, z.lean] = [me.lift, me.lean];
   };
   const tree = beech(S, c[0], c[1], () => start());
+  const forestSwing = boughSwing(S, c[0] - 2.1, tree.g.position.y, c[1] + 0.08, {
+    busy: () => ['meet', 'count', 'seek', 'found'].includes(me.mode)
+  });
   let stepsLeft = 0,
     juice = 0,
     juiceOf = -1,
@@ -762,7 +862,7 @@ export function crossing(S, c, SP, mid, spots, ways) {
   });
   // (a colour without a spot has no plant: green comes only from yellow and blue)
   const plants = spots.map((q, v) =>
-    q && plant(S, q[0], q[1], v, [q[2], q[3]], k => {
+    q && plant(S, q[0], q[1], v, [q[2], q[3]], spots.filter(o => o && o !== q), k => {
       // (still wet from another berry: the two colours mix)
       juiceOf = juice > 0 ? (MIX[[juiceOf, k].sort().join()] ?? k) : k;
       juiceColor = new THREE.Color(JUICE[juiceOf]);
@@ -888,16 +988,16 @@ export function crossing(S, c, SP, mid, spots, ways) {
     spot: SPOT,
     to: BESIDE,
     put(q, out) {
-      q.x = cx + 0.8;
-      q.z = cz - 0.05;
-      q.lift = 2.3 - out * 0.72;
+      q.x = cx + 0.91;
+      q.z = cz + 0.12;
+      q.lift = 2.3 - out * 0.98;
       q.lean = 0;
     },
     sign() {
       tree.shake();
       crownPlace.drop(1);
     },
-    drop: n => S.confetti(cx + 0.8, groundAt(cx, cz) + 2.1, cz + 0.4, ['#7fa676', '#c98a5e'], n, FALLING, 0.3),
+    drop: n => S.confetti(cx + 0.91, groundAt(cx, cz) + 2.1, cz + 0.4, ['#f5b741', '#d67132'], n, FALLING, 0.3),
     touch() {
       tree.shake();
       sfx.rustle();
@@ -1162,6 +1262,7 @@ export function crossing(S, c, SP, mid, spots, ways) {
       peeking: me.peek > 0,
       sister: !!zs(),
       sign: shown,
+      swing: forestSwing.state(),
       hides: hides.map(b => [b.x, b.z]),
       kinds: hides.map(b => b.kind),
       gone: me.gone,
@@ -1174,6 +1275,7 @@ export function crossing(S, c, SP, mid, spots, ways) {
     }),
     step({ dt }) {
       tree.step(dt);
+      forestSwing.step({ dt });
       for (const b of plants) b?.step(dt);
       for (const c of covers) c.step(dt);
       // (while she seeks, a tap on one of those pines looks behind it; else it is a tree like the others)
