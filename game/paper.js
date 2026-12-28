@@ -841,11 +841,33 @@ const onLane = b => {
     return Math.hypot(mx + ux * k - b.cx, mz + uz * k - b.cz) < b.r + 1.7;
   });
 };
+const isDry = (x, z) => {
+  const f = floorAt(x, z);
+  return !!f && !f.swim;
+};
+const OWN_WAY = /^(zeilboot|zeevis|zeewalvis|kliffwalvis|walvis|zeedolfijn|zeeschildpad|fles|verloren-ster|zeemeeuw|veer)/;
 /** what of it the rowing boat goes round (afloat.js) */
 const seaAfloat = () => {
   const all = seaLife.boats.map(({ f }) => ({ x: f.x, z: f.z, l: 0.3, r: 0.42 })),
     w = seaLife.whale;
   if (w && w.f.g.visible && w.t < 3.6) all.push({ x: w.x, z: w.z, l: 2.4, r: 0.75 });
+  // whoever else is in the water near it: swimmers, mermaids on their rocks, ducks, seals, balls, buoys. Not what has its own place in
+  // the list or is there to row up to (OWN_WAY), not what flies or jumps, and nobody right before a jetty: there it has to come in
+  const ours = shared.boat?.boat;
+  if (ours) {
+    const moors = shared.boat.state().moors;
+    for (const f of figures) {
+      if (f.kid || f.inBoat || f === uni || !f.g.visible || OWN_WAY.test(f.name)) continue;
+      const m = f.g.matrixWorld.elements,
+        [x, y, z] = [m[12], m[13], m[14]];
+      if (Math.abs(x - ours.x) > 7 || Math.abs(z - ours.z) > 7 || y < WATER_Y - 1 || y > WATER_Y + 0.5) continue;
+      if (isDry(x, z) || moors.some(([a, b]) => Math.hypot(a - x, b - z) < 2.2)) continue;
+      let shown = true;
+      for (let o = f.g.parent; o; o = o.parent) shown &&= o.visible;
+      // (up out of the water: on a rock, so round the rock)
+      if (shown) all.push({ x, z, l: Math.min(0.7, f.W * 0.3), r: y > WATER_Y + 0.12 ? 0.85 : 0.4 });
+    }
+  }
   return all;
 };
 function* buildSeaLife(land, x0, x1, z0, z1) {
@@ -982,6 +1004,22 @@ function stepSeaLife(dt) {
       b.go = (b.go ?? 1) + (go - (b.go ?? 1)) * Math.min(1, dt * 2);
     }
     b.a += b.sp * dt * (b.go ?? 1);
+    // (lies the rowing boat right against it, with the shore at its other side perhaps: it drifts a little aside, so nobody gets stuck)
+    if (ours) {
+      const c = Math.cos(ours.a),
+        n = -Math.sin(ours.a),
+        k = Math.max(-0.8, Math.min(1, (f.x - ours.x) * c + (f.z - ours.z) * n)),
+        dx = f.x - ours.x - c * k,
+        dz = f.z - ours.z - n * k,
+        d = Math.hypot(dx, dz) || 1;
+      if (d < 1.15) {
+        const go = Math.min(1.15 - d, 0.7 * dt) / d;
+        if (!isDry(f.x + (dx / d) * 1.2, f.z + (dz / d) * 1.2)) {
+          b.cx += dx * go;
+          b.cz += dz * go;
+        }
+      }
+    }
     f.x = b.cx + Math.cos(b.a) * b.r;
     f.z = b.cz + Math.sin(b.a) * b.r * 0.6;
     f.floatY = f.y = WATER_Y - 0.12 + Math.sin(time * 1.6 + b.ph) * 0.04;
