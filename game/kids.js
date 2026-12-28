@@ -506,6 +506,12 @@ function rig(o, view, pose, f) {
   // ('zoef0' and 'zoef1': racing down with both arms up, her hair flying behind her; two drawings, for the flutter)
   const racing = pose === 'zoef0' ? 0.55 : pose === 'zoef1' ? 0.8 : 0;
   if (racing) pose = 'up';
+  // (flapping her arms like wings: 'vlap0' up, 'vlap1' out, 'vlap2' down. And sitting in the boat, fair-cliff.js: 'bootvlap0' to 2 the same;
+  //  'bootlach' laughing, her hands on her tummy; 'bootdenk' thinking; 'bootreik' reaching out before her; 'boothoud' holding up what she
+  //  took; 'bootkap' her hand at the back of her hair)
+  const flap = /^(boot)?vlap(\d)$/.exec(pose),
+    aboard = /^boot(vlap|lach|denk|reik|houd|kap)/.exec(pose)?.[1];
+  if (flap || aboard) pose = aboard ? 'boot' : 'stand';
   // ('bal': on the bouncy ball, hopball.js: astride as on her unicorn, from every side, a hand round each of its ears)
   const ears = pose === 'bal';
   if (ears) pose = view === 'side' ? 'ride' : 'hold';
@@ -573,6 +579,30 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 10 + knee * 0.7, Math.min(sh + A, o.hem - 14)];
       r.handF = [cx + 17 + knee * 0.7, Math.min(sh + A, o.hem - 14) - 4];
     }
+    if (flap) {
+      // (stretched, one each way: they have to show beside a big head of hair)
+      const [n, m] = [
+        [-0.95, -0.85],
+        [-0.12, -0.02],
+        [0.72, 0.78]
+      ][flap[2]];
+      const out = flap[2] === '1' ? 1.5 : 1.25;
+      r.handN = [cx + 13 + A * out, sh + A * n];
+      r.handF = [cx - 12 - A * out, sh + A * m];
+    }
+    if (aboard === 'lach') {
+      r.laugh = true;
+      r.handN = [cx + 17, sh + A * 0.72];
+      r.handF = [cx + 24, sh + A * 0.82];
+    }
+    if (aboard === 'denk') {
+      r.think = true;
+      r.elbowN = [cx + 30, sh + A * 0.62];
+      r.handN = [cx + 24, o.headY + o.head + 1];
+    }
+    if (aboard === 'reik') r.handN = [cx + 13 + A * 1.35, sh - A * 0.1];
+    if (aboard === 'houd') r.handN = [cx + 13 + A * 1.15, sh - A * 0.2];
+    if (aboard === 'kap') r.handN = [cx - 14, o.headY - o.head - 9];
     // rowing: her two fists out before her, going round. ROEI drawings make one stroke
     if (pose === 'roei' || pose === 'vaar') {
       const a = (f / ROEI) * TAU,
@@ -2897,7 +2927,7 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
   if (!mane) hatOn(g, wear, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
   // face: two dot eyes (the far one a little smaller), rosy cheeks, a small smile
   // (her eyes shut in the hug)
-  const look = R.around ? 'shut' : eyes === 'open' ? (R.think ? 'up' : o.mood || eyes) : eyes;
+  const look = R.around || R.laugh ? 'shut' : eyes === 'open' ? (R.think ? 'up' : o.mood || eyes) : eyes;
   eyeAt(g, cx + 28, hy + 6, 5, look);
   if (wear.dress === 'piraat') patch(g, cx + 8, hy + 6, [cx - 22, hy - 14], [cx + 34, hy - 12]);
   else eyeAt(g, cx + 8, hy + 6, 4.3, look);

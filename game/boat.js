@@ -36,14 +36,15 @@ export const HULL_SIZE = { back: -1.28, taper: 0.68, bow: 1.4, wide: 0.42 };
 /** who sits where: along the boat from its middle towards its bow, and how high above the water: the girls on the benches,
  *  the unicorn on the floor. Whoever is put in the boat elsewhere (fair-ride.js, fair-cliff.js, starchase.js) goes by this too */
 export const SEATS = { uni: -0.84, girl: -0.13, zus: 0.52, bench: 0.26, floor: 0.1 };
-/** the unicorn sitting down in the boat, whenever `uni.inBoat` is set and she is seen from the side and does nothing else */
+/** the unicorn sitting down in the boat, whenever `uni.inBoat` is set and she is seen from the side and does nothing else
+ *  (`uni.boatPose`: a film gives her another pose there, fair-cliff.js) */
 export function sitsInBoat(uni) {
   if (uni.boatAct) return;
   const act = uni.act;
   uni.boatAct = true;
   uni.act = (...b) => {
     if (uni.inBoat && !uni.walking && !uni.strolling && (uni.view || 'side') === 'side' && uni.H < 1.3)
-      uni.setFrame(babyPose('sit'), 'side');
+      uni.setFrame(babyPose(uni.boatPose || 'sit'), 'side');
     else act?.(...b);
   };
 }
@@ -671,6 +672,8 @@ export function ferry(S, ends0) {
           Math.sin(t * 3) * 0.03 + (Math.sin(t * 29) * 0.05 + Math.sin(t * 17) * 0.03) * (q.shake || 0)
         );
         g.position.y += up;
+        // (`rock`: how far its bow is up, its stern down)
+        g.rotation.z += q.rock || 0;
         seat();
         // (the film may have her look at us: her hands and the oar go along)
         if (q.view) girl.view = q.view;

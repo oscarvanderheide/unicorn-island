@@ -1,11 +1,11 @@
 // A film of the fair as the children see it: at normal speed, from the beat before to the beat after, as a clip and a sheet of stills
 // (one a second). Judge the pacing of a film with this, never in a test at three times the speed.
 //   ONLY=meet SPEED=1 node cdp.mjs tests/tools/film-clip.mjs      -> tests/tmp/film-meet.webm; then, on the Mac:
-//   (UP=1: on a phone held upright, film-meet-up)
+//   (UP=1: on a phone held upright, film-meet-up; WHO=fenna: she plays instead of her sister)
 //   sh tests/tools/film-sheet.sh meet                              -> tmp-shots/film-meet.mp4 and tmp-shots/film-meet.png
 // Every sound that starts meanwhile is written down with its moment (film-<name>.json): node tests/tools/film-sounds.mjs meet lays them out, each
 // with the picture as it was just then. That shows whether a sound comes at the right moment, not how it sounds.
-// ONLY: land, meet, leaves, bell, ask, give, hug, ride, cliff, whale, berg (the meadow's first look at the mountain, the storm, and back through the waterfall; stenen, stenen2: the stepping stones; the camera of every frame in tests/tmp/berg-cam.json) (several with commas; each begins at a point of the story book)
+// ONLY: land, meet, leaves, bell, ask, give, hug, ride, cliff, whale, feather, berg (the meadow's first look at the mountain, the storm, and back through the waterfall; stenen, stenen2: the stepping stones; the camera of every frame in tests/tmp/berg-cam.json) (several with commas; each begins at a point of the story book)
 const [OX, OZ] = [155.05, 53.53];
 export default async function (t) {
   const fs = await import('node:fs');
@@ -341,10 +341,30 @@ export default async function (t) {
       }
       await rest(1500);
       await save('whale');
+    },
+    // (from the splash after the fountain: the parrot shows them how to flap, his feather, and who can fly)
+    async feather() {
+      await story('By boat to the castle: the first try is done');
+      const c = async () => (await toy('voyage')).cliff;
+      for (let i = 0; i < 12 && !(await c()).ph; i++) (await t.click(375, 70), await rest(1400));
+      await until(async () => (await c()).ph === 'whale' && (await c()).p > 11.5, 40);
+      await t.click(150, 170);
+      await until(async () => (await c()).ph === 'wet', 60);
+      await start();
+      let said = '';
+      const a = Date.now();
+      for (let i = 0; i < 1200 && (await c()).ph; i++) {
+        const { ph, p } = await c();
+        if (ph !== said) console.log('    ', ((Date.now() - a) / 1000).toFixed(1), 's:', (said = ph));
+        if (ph === 'show' && p > 2.2) (await t.click(375, 156), await rest(400));
+        await rest(100);
+      }
+      await rest(3500);
+      await save('feather');
     }
   };
   await t.send('Emulation.setDeviceMetricsOverride', { ...(process.env.UP ? { width: 390, height: 660 } : { width: 750, height: 313 }), deviceScaleFactor: 1, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test${process.env.WHO ? '&who=' + process.env.WHO : ''}`);
   await ready();
   console.log('speed', await t.ev('window.__spd || 1'));
   for (const n of (process.env.ONLY || Object.keys(FILMS).join()).split(',')) await FILMS[n]();

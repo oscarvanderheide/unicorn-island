@@ -40,8 +40,8 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
 6. **The last parcel** (`boat`). In it is their own boat, on wheels. Round the whole fair, up the last hill by swinging, the star at the top, mama in the sky, and down into the sea.
 7. **Free** (`done`). They sit in the boat at the jetty; the whole sea is open.
 
-**After that** they row to the castle and find a cliff. On each other's shoulders, on the whale's fountain: nearly. The parrot flies up without any trouble and loses a feather. *Bubbles: a
-helicopter, "...", then the witch on her broom.* He leads them to her in [the forest](bos.md).
+**After that** they row to the castle and find a cliff. On each other's shoulders, on the whale's fountain: nearly. The parrot shows them how to flap; they flap along, three
+times, wilder each time, and he laughs a feather loose. The unicorn flaps it as hard as she can: nothing happens. *Bubble, she: a helicopter.* The girls laugh. *Then "...", then the witch on her broom.* He leads them to her in [the forest](bos.md).
 
 ## Just to play
 
