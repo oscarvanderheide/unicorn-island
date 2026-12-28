@@ -713,7 +713,9 @@ export function disguise(S, fair) {
       else if (pushed && !ride.held) {
         // every push is one, whenever it comes: it goes along with the way she swings, or the way she pushes when she hangs still
         const s = Math.abs(spin) > 0.15 ? Math.sign(spin) : Math.sign(inp.x || -ang || 1);
-        spin += s * 0.3;
+        // (and every one takes her as much higher as the last, wherever in her swing it comes)
+        const high = Math.min(0.98, Math.sqrt(ang * ang + (spin * spin * ROPE) / G) + 0.15);
+        spin = s * Math.sqrt((Math.max(0, high * high - ang * ang) * G) / ROPE);
         ride.n++;
         ride.idle = 0;
         sfx.whoosh();
@@ -1317,7 +1319,7 @@ export function disguise(S, fair) {
       }
       // the swing: a real one, that dies down
       for (let i = 0; i < 2 && !(ride?.grab && !ride.gave); i++) {
-        spin += (-(G / ROPE) * Math.sin(ang) - spin * (ride ? 0.1 : 1.6)) * (dt / 2);
+        spin += (-(G / ROPE) * Math.sin(ang) - spin * (ride ? 0.03 : 1.6)) * (dt / 2);
         ang += spin * (dt / 2);
       }
       swing.rotation.z = ang + (ride ? 0 : Math.sin(still * 0.9) * 0.02);
