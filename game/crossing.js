@@ -17,7 +17,7 @@
 // The signpost is one card cut like the rest (STYLE.md): four boards with pictures, no words, pointing the way the paths go:
 // the egg's cave (up and right), the witch (left), the treehouse (right), the village (down and right, the bridge).
 import { THREE, rng } from './kit.js';
-import { swing } from './toys.js';
+import { boughSwing } from './boughswing.js';
 import { prints } from './walkfx.js';
 import { standCard, partCard } from './cardfield.js';
 import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
@@ -838,8 +838,8 @@ export function crossing(S, c, SP, mid, spots, ways) {
     } else if (me.mode === 'found') [z.lift, z.lean] = [me.lift, me.lean];
   };
   const tree = beech(S, c[0], c[1], () => start());
-  const forestSwing = swing(S, c[0] - 2.1, tree.g.position.y, c[1] + 0.08, {
-    branch: { busy: () => ['meet', 'count', 'seek', 'found'].includes(me.mode) }
+  const forestSwing = boughSwing(S, c[0] - 2.1, tree.g.position.y, c[1] + 0.08, {
+    busy: () => ['meet', 'count', 'seek', 'found'].includes(me.mode)
   });
   let stepsLeft = 0,
     juice = 0,

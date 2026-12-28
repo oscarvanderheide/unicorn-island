@@ -10113,6 +10113,16 @@ function frame(now) {
       : f.yaw != null
         ? f.yaw
         : Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * (f.turns ?? 0.85); // (a figure lying flat on the ground, the giant, does not turn after the camera: it would swing round)
+    // (`f.swung`: over she goes to us or away from us, whole, on the swing in the forest: boughswing.js)
+    if (f.swung) {
+      // (from upright, every frame anew)
+      f.g.rotation.set(0, f.yaw || 0, f.lean || 0);
+      f.g.quaternion.premultiply(f.swung);
+      f.wasSwung = true;
+    } else if (f.wasSwung) {
+      f.wasSwung = false;
+      f.g.rotation.x = 0;
+    }
   }
   stepBalloon(dt);
   // trees wobble when tapped, in steps
