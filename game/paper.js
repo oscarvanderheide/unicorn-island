@@ -8099,7 +8099,9 @@ const store = {
 };
 const TESTING = ASK.has('test') || ASK.has('dev'); // (?dev, or the older ?test: Oscar's story points, below: then the game plays in a save of its own, and the girls' three are left alone)
 let saveSlot = TESTING ? 'test' : Math.min(SLOTS, Math.max(1, +store.get('eh-paper-slot') || 1)),
-  saving = true;
+  // (nothing is written until the save being played is back in the game, or the new game has begun: while the world is built
+  // the story still stands at its default, and that must never land on top of a girl's game)
+  saving = false;
 /* the camera's prints are kept per save in the browser's database, never in the save (camera.js): a full store loses
    prints, never the game. (photoKey: where the first version kept them, in localStorage; moved over when read) */
 const photoKey = n => 'eh-paper-fotos-' + n;
@@ -9032,10 +9034,12 @@ if (!STORY && ASK.has('bay')) {
 if (SAVED) {
   restoreSave(SAVED);
   testPoint = SAVED.point || null;
+  saving = true;
 } else if (STORY) {
   const home = sets.find(q => q.name === 'huis');
   gear.potion = false;
   quest.stage = 'dream';
+  saving = true;
   uni.away = true;
   uni.g.visible = false;
   eve = eveTarget = 1;
