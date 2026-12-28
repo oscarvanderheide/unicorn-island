@@ -4,7 +4,7 @@
 //            its awning; its mat and its wares lie out on the street
 //   gates    west to the bridge: blue bars, and the garden has grown out through the arch and up the house, with a hedge in lamplight
 //            behind it; east to the workshop: two barn doors with a footprint on
-//            each; between them a sheet with prints hangs in the light. Behind each a short alley. They read fair.gate() every frame
+//            each; between them a sheet with prints hangs in the light. Behind the garden's a short alley, behind the workshop's one wall. They read fair.gate() every frame
 //   white    the same street as blank card: dark windows, no wares, no lights, and struts with tape behind it
 // One half is the mirror of the other, about the middle of the street (x = -3).
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
@@ -208,7 +208,7 @@ export function street(S, fair) {
       R = rng(3),
       F = LINES.fronts;
     g.userData.live = g.userData.walkIn = true;
-    g.add(slab(box(F.west + 0.1, 4.8, F.x + 0.6, LINES.wall.z - 0.5), 0.026, 0.006, paper(base), whiteEdge));
+    g.add(slab(box(F.west + 0.1, 4.8, F.x + 0.3, LINES.wall.z - 0.5), 0.026, 0.006, paper(base), whiteEdge));
     for (let r = 0; r < 24; r++)
       for (let i = 0; i < 21; i++) {
         const z = 26 - r * 0.86,
@@ -1166,7 +1166,7 @@ export function street(S, fair) {
     }
     return false;
   });
-  /* ---------------- the workshop's: two barn doors that slide apart along a rail, a big footprint in paint on each, and behind them the alley in
+  /* ---------------- the workshop's: two barn doors that slide apart along a rail, a big footprint in paint on each, and behind them one wall in
      lamplight. In the white street all of that is blank too, shut and open. Only the round handle of the left door keeps its colour: the one
      coloured thing there is, small, to be found by looking ---------------- */
   const [wx, wz, wr] = ARCH.work,
@@ -1519,7 +1519,7 @@ export function street(S, fair) {
       swing += ((fair.gate('bridge') ? 1 : 0) - swing) * Math.min(1, dt * 2.4);
       bolt(shut[0], !fair.gate('bridge'));
       bolt(shut[1], !fair.gate('stage'));
-      // (the left one right back against the alley's wall: half open it stood in the middle of the alley, and she stuck to its edge)
+      // (the left one right back against the wall: half open it stood in the middle of the way, and she stuck to its edge)
       for (const { hinge, s } of leaves) hinge.rotation.y = gr - s * (s < 0 ? 2.5 : 1.85) * swing;
       part += ((fair.gate('stage') ? 1 : 0) - part) * Math.min(1, dt * 3.2);
       shake = Math.max(0, shake - dt);

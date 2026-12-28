@@ -170,7 +170,7 @@ export default {
       bar(C.x - C.half, C.z0, C.x + C.half, B.z - B.wide / 2);
       bar(C.x - C.half, B.z + B.wide / 2, C.x + C.half, C.z1);
       bar(C.x - C.half, B.z - B.wide / 2, C.x + C.half, B.z + B.wide / 2, 'bridge');
-      // the fronts between square and workshop with the stage door, and the ones along the north
+      // the fronts between square and workshop with the way through, and the ones along the north
       bar(F.x - F.half, F.z0, F.x + F.half, G.z - G.wide / 2);
       bar(F.x - F.half, G.z + G.wide / 2, F.x + F.half, F.z1);
       bar(F.x - F.half, G.z - G.wide / 2, F.x + F.half, G.z + G.wide / 2, 'stage');

@@ -1,5 +1,5 @@
 // The barn the fair's workshop stands in (docs/islands/regenboog-street.md, "The workshop as a paper barn"): the floor of long boards, three dark walls,
-// what hangs and stands along them, the one big lamp. The south side and the way of the big roll to the stage door are open. The giant roll in the middle
+// what hangs and stands along them, the one big lamp. The south side is open; the one door is on the left (BARNDOOR in fair.js). The giant roll in the middle
 // of the back wall belongs to the snapper (fair-snapper.js). What she makes here: fair-workshop.js.
 //   pots of paint  on three shelves, in the order of the rainbow. The lowest row answers: each pot has its own note, and hops
 //   the parcels    on the fairy's bench under them: here she tried to wrap things up herself, long before anybody came to help. Three of them, each in a
@@ -215,7 +215,9 @@ export function barn(S, fair, choose) {
 
   /* ---------------- the floor ---------------- */
   const floor = new THREE.Group();
-  floor.add(slab(box(x0 - 0.2, ZB - 0.15, x1 + 0.4, front + 0.1), 0.013, 0.012, paper('#5b3f38'), whiteEdge));
+  floor.add(slab(box(x0 - 0.7, ZB - 0.15, x1 + 0.4, front + 0.1), 0.013, 0.012, paper('#5b3f38'), whiteEdge));
+  // (one board more on the left: the wall with the door stands on it)
+  floor.add(slab(box(x0 - 0.66, ZB - 0.1, x0 - 0.24, front), FLOOR, 0.01, paper(BOARDS[2]), paper('#5b3f38')));
   for (let x = x0 - 0.2, i = 0; x < x1 + 0.3; x += 0.9, i++)
     floor.add(slab(box(x, ZB - 0.1, Math.min(x + 0.86, x1 + 0.4), front), FLOOR, 0.01, paper(BOARDS[(i * 2 + (i >> 2)) % 3]), paper('#5b3f38')));
   {
@@ -510,7 +512,7 @@ export function barn(S, fair, choose) {
     W1 = x0 + 0.45;
   S.wall((E0 + 27) / 2, (ZB + 26.5) / 2, (27 - E0) / 2, (26.5 - ZB) / 2);
   S.wall((LINES.fronts.x + W1) / 2, (ZB + west) / 2, (W1 - LINES.fronts.x) / 2, (west - ZB) / 2 + 0.15);
-  // (nor close behind the alley's high wall, south of the stage door)
+  // (nor in the wall, south of the door)
   S.wall((LINES.fronts.x + W1) / 2, (18.4 + front) / 2, (W1 - LINES.fronts.x) / 2, (front - 18.4) / 2);
   S.wall((LINES.fronts.x + 27) / 2, (front - 0.4 + 26.5) / 2, (27 - LINES.fronts.x) / 2, (26.5 - front + 0.4) / 2);
 

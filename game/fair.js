@@ -58,10 +58,10 @@ export const LINES = {
   bridge: { z: 17, wide: 1.9 },
   fronts: { x: 7, half: 0.3, z0: -1.4, z1: 26.4, north: 5.4, west: -12.7 },
   stage: { z: 17, wide: 1.5 },
-  // the workshop's barn: its back wall (z), how far to us the two side walls come, and where its floor ends. The stage door and the big roll's way stay free
+  // the workshop's barn: its back wall (z), how far to us the two side walls come, and where its floor ends. The left one goes on to the front, with the door in it (BARNDOOR)
   barn: { x0: 7.6, x1: 22.4, z: 8.6, west: 14.8, east: 17.6, front: 21.7 }
 };
-/** the two gates in the street, each with an alley behind it (to the bridge, and to the stage door): their middle, and their turn */
+/** the two gates in the street, to the bridge and to the workshop: their middle, and their turn */
 export const ARCH = { garden: [-9.4, 17.2, 0.62], work: [3.4, 17.2, -0.62] };
 /** the workshop's one door, on the inside: in the barn's left wall, which stands a little aslant there, so that one looks at it. Its middle, its turn, and the
  *  hole in it. Far too small for the big roll. Behind it a short way to the gate in the street, which nobody ever gets to see */

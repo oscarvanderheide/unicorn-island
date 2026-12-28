@@ -88,6 +88,14 @@ export default async function (t) {
   await ready();
   const from = process.env.FROM || 'jungle',
     to = process.env.TO || 'done';
+  // WHO=fenna: the other girl (a story point keeps who is played; at the very start of the game they cannot change places yet)
+  if (process.env.WHO && (await js('__p.who()')).girl !== process.env.WHO) {
+    await t.ev(`__p.story(${JSON.stringify(NAMES.ribbon)})`);
+    await t.sleep(2500);
+    await ready();
+    await t.ev('__p.swap()');
+    ok((await js('__p.who()')).girl === process.env.WHO, 'played by ' + process.env.WHO);
+  }
   await t.ev(`__p.story(${JSON.stringify(from === 'blast' ? 'The beach: the boat, the seven rings and the star' : NAMES[from])})`);
   await t.sleep(2500);
   await ready();
@@ -268,7 +276,7 @@ export default async function (t) {
       await shot('roll');
       const r = (await js(`__p.toy('werkplaats')`)).roll;
       await touch(r[0], 0.8, r[2]);
-      ok(await until(async () => (await film()) === 'wait', 25), 'stuck in the stage door; the bottle');
+      ok(await until(async () => (await film()) === 'wait', 25), 'too big for the door; the button blinks');
       await shot('stuck-roll');
       for (let i = 0; i < 3; i++) {
         await until(async () => (await film()) === 'wait', 8);
@@ -283,7 +291,7 @@ export default async function (t) {
     },
     async small() {
       const fee = () => js(`__p.toy('fee')`);
-      // (out through the stage door and the gate with it, to the fairy on the street)
+      // (out through the door and the gate with it, to the fairy on the street)
       ok(!(await fee()).film, 'nothing begins in the workshop');
       await shot('carry');
       // (as a child does it: a tap at the picture's left edge, where the door is, and again, till she is out)

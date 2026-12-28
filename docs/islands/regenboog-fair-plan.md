@@ -256,7 +256,7 @@ One field, `gear.fair`, an object. Missing means: not there yet. Everything on t
 | --- | --- | --- | --- |
 | `jungle` | landed | the shore, or the glade if that spot is not known | 2 |
 | `square` | through the great doors | inside the doors | 6 |
-| `asked` | the fairy's bubble seen | the square | stage door open, 8 |
+| `asked` | the fairy's bubble seen | the square | the workshop's gate open, 8 |
 | `paper` | the roll rolled up (`prints` kept) | the workshop | 11 |
 | `small` | shrunk | the workshop, roll in her arms | 13 |
 | `party` | the lights are on | the square, all in colour, two parcels | 14 |
