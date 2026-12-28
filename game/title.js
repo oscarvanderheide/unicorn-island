@@ -33,9 +33,9 @@
     ['#ec8378', '#f9cfc8']
   ];
   const HANG = 0.75, // seconds the strips hang there first
-    NEXT = 0.13, // from one letter to the next
-    STEP = 0.34, // from one fold to the next in a strip
-    FOLD = 0.62; // how long a fold takes
+    NEXT = 0.16, // from one letter to the next
+    STEP = 0.42, // from one fold to the next in a strip
+    FOLD = 0.8; // how long a fold takes
 
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1]],
     add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k],
