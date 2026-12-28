@@ -730,16 +730,19 @@ answer. In the cave, after the egg, the sister goes to a wall with a very rough 
 - **The cave** (`set-hol.js`, part 5; the drawing `mural.js`): while the egg is being picked up her sister strolls in through
   the opening, to the spot from where they will look. She watches, is glad of the egg, takes a breath, and only then sees the
   wall, points and beckons (poses `wenk0`, `wenk1`, `wijs` in `kids.js`). Nothing in it is rushed. The girl is free meanwhile;
-  walking up to her sister, or a tap on her or the drawing, starts the film (28 s). Her sister walks out along the front of the nest,
+  walking up to her sister, or a tap on her or the drawing, starts the film (39 s). Her sister walks out along the front of the nest,
   through the opening, never through the rock beside it.
-- **The film: two fingers on the drawing.** One thing to look at at a time, in one still shot of the whole drawing (upright: from the forest to the mountain):
-  1. Both walk up to it. Her sister hops onto the two flat boulders under the mountain, reaches, jumps too low, jumps again and touches the
+- **The film: the red way, then two fingers on the drawing.** One thing to look at at a time, in one still shot of the whole drawing (upright: from the forest to the mountain):
+  1. From beside it they see the way turn red, dash by dash, from the cave over both bridges up to the mountain; the egg stays brown. A moment
+     to look, then the red fades away altogether, and only then does anybody walk.
+  2. Both walk up to it. Her sister hops onto the two flat boulders under the mountain, reaches, jumps too low, jumps again and touches the
      egg. It turns red, both are glad: there it must go.
-  2. The girl turns round, walks to the bridge to the meadow and puts her finger on it. It turns red; her smile goes, and she thinks of the
+  3. The girl turns round, walks to the bridge to the meadow and puts her finger on it. It turns red; her smile goes, and she thinks of the
      pumpkin on the bridge, her finger still on it. Then her sister up there sees it too.
-  3. Her sister comes down to her, and both think "...". They know no answer, and nothing hints at a witch.
-- **Only what a finger touches turns red.** The way itself stays brown: a long red line running over the whole drawing, with nobody
-  pointing, told children nothing. The finger really ends on the spot as the camera sees it (`fingerOn`, `reachOf`), for either girl, upright and lying down.
+  4. Her sister comes down to her, and both think "...". They know no answer, and nothing hints at a witch.
+- **Red is one thing at a time.** First the way, which is gone again before the egg and later the bridge turn red under a finger; so red always
+  means "look here". The way alone is not enough for small children: somebody has to walk up and point. The finger really ends on the spot
+  as the camera sees it (`fingerOn`, `reachOf`), for either girl, upright and lying down.
 - **Nobody leaves with the egg before the drawing is seen**, or she would stand at the pumpkin without knowing where to go: once
   her sister is in, the flower's petals fold shut over the opening (`shut`, `held`), and they open again after the film. When the
   girl goes there meanwhile, her sister hops and beckons again.

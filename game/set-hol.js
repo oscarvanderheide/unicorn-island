@@ -13,7 +13,7 @@
 //      and opens
 //   4. the nest, and in it the egg. A tap: she takes it, holds it up, and from then on it hops along behind her
 //   5. an old drawing on that room's wall (mural.js): the way to the mountain. Her sister comes running in, is glad of the
-//      egg, finds the drawing and beckons her over. She jumps up and touches the egg on its mountain: there it must go! Then
+//      egg, finds the drawing and beckons her over. The way there turns red, dash by dash, and fades. Then she jumps up and touches the egg on its mountain: there it must go! Then
 //      the girl walks up to the bridge on it, points, and thinks of the big pumpkin that is in the way
 import { THREE, paper, slab, card, blob, circlePts, facet, edgeMat, whiteEdge, PAPER, paperBump } from './kit.js';
 import { cutout, E, C, U, S as shape, piece, ink } from './cut.js';
@@ -1314,8 +1314,8 @@ export default {
     root.add(wall.g);
     const me = {},
       // (where they look at it from: beside it, so nobody stands in front of it)
-      SIS = S.at([10.4, -2.1]),
-      HER = S.at([9.7, -2.0]),
+      SIS = S.at([10.95, -2.1]),
+      HER = S.at([10.2, -2.0]),
       // (in through the opening and out again, never through the rock beside it)
       IN = [S.at([8.2, 0.1]), S.at([9.4, -0.6]), SIS],
       // (from before the drawing round the front of the nest, so she does not go through the girl or the egg)
@@ -1366,16 +1366,19 @@ export default {
     let flyK = 1,
       // how clearly the drawing is seen, and how red the egg and the bridge on it are (mural.js, light)
       show = 0;
-    const lit = { egg: 0, bridge: 0 };
-    // The look, beat by beat. (Oscar, 2026-12-28: the long red way was confusing for the girls. One of them walks up and points
-    // at the egg on the mountain: there they must go, and they are glad. Then the other one walks up and points at the bridge,
-    // and thinks of the pumpkin. They think, and do not know yet.) Only what a finger touches turns red.
+    const lit = { egg: 0, bridge: 0, way: 0, wayRed: 0 },
+      unlit = () => Object.assign(lit, { egg: 0, bridge: 0, way: 0, wayRed: 0 });
+    // The look, beat by beat. (Oscar, 2026-12-28: it starts with the long red way. Then one of them walks up and points at the
+    // egg on the mountain: there they must go, and they are glad. Then the other one walks up and points at the bridge, and
+    // thinks of the pumpkin. They think, and do not know yet.) The red way is quite gone before anybody walks: from then on
+    // red is only what a finger touches.
     // A beat begins when the one before it is over, by its time or when who walks is there (or after the wait's own end)
-    const TWO = ['look', 'along', 'up', 'reach', 'joy', 'turn', 'cross', 'bridge', 'pumpkin', 'down', 'dots', 'rest'],
+    const TWO = ['look', 'way', 'along', 'up', 'reach', 'joy', 'turn', 'cross', 'bridge', 'pumpkin', 'down', 'dots', 'rest'],
       // (by herself, later: from the floor she only points up at the egg)
-      ONE = ['look', 'along', 'aim', 'joy', 'turn', 'cross', 'bridge', 'pumpkin', 'dots', 'rest'],
+      ONE = ['look', 'way', 'along', 'aim', 'joy', 'turn', 'cross', 'bridge', 'pumpkin', 'dots', 'rest'],
       LASTS = {
-        look: 1.6,
+        look: 1.4,
+        way: 11,
         along: 6,
         up: 0.6,
         reach: 4.0,
@@ -1389,6 +1392,8 @@ export default {
         dots: 4.6,
         rest: 0.9
       },
+      // (in 'way': when the red sets out from the cave, is at the nest, starts to fade, is gone)
+      WAY = [1.0, 7.8, 9.0, 10.3],
       // (when in 'reach' she jumps: a try that is just too low, then the one that gets there)
       TRY = 1.0,
       JUMP = 2.0,
@@ -1471,7 +1476,7 @@ export default {
           to(two ? 'film' : 'own');
           beats = two ? TWO : ONE;
           beat = beatT = 0;
-          lit.egg = lit.bridge = 0;
+          unlit();
           S.play(lookToy);
         },
         0.4
@@ -1497,7 +1502,7 @@ export default {
         looking = act === 'film' || act === 'own';
       // (faint while nobody looks; clear for the look, and slowly faint again after it, the red with it)
       show += Math.sign((looking ? 1 : 0) - show) * Math.min(Math.abs((looking ? 1 : 0) - show), dt / 1.4);
-      if (!looking && show < 0.01) lit.egg = lit.bridge = 0;
+      if (!looking && show < 0.01) unlit();
       wall.light(ease(show), lit);
       if (act && !looking && !mine(S, me)) act = null;
       if (!act) {
@@ -1591,9 +1596,24 @@ export default {
       if (now === 'look') {
         stand(girl, 1);
         if (q) stand(q, 1, 'wijs');
+      } else if (now === 'way') {
+        // the way they must go, from this cave to the mountain, red piece by piece; a moment to look; and it fades away
+        if (at(0)) {
+          before();
+          // (lying down the two of them are in the picture, beside it)
+          if (!S.upright()) lookToy.look = [S.at([12.62, 0])[0], lookZ];
+        }
+        stand(girl, 1);
+        if (q) stand(q, 1, 'wijs');
+        const [go, there, fade, gone] = WAY;
+        lit.way = ease((beatT - go) / (there - go)) * 1.03;
+        lit.wayRed = 1 - ease((beatT - fade) / (gone - fade));
       } else if (now === 'along') {
         // up to it, along the wall: her sister first, she a little after her
-        if (at(0)) before();
+        if (at(0)) {
+          before();
+          lit.way = lit.wayRed = 0;
+        }
         const a = !q || walk(q, S.at([14.2, -2.15]), 1.6),
           b = (!q || beatT > 0.7) && walk(girl, S.at(q ? [13.6, -2.2] : [13.95, -2.2]), 1.5);
         if (q && a) stand(q, 1);

@@ -6,7 +6,7 @@
 // the real ones (lands.js, from above, north up) drawn roughly, all in one measure: a place (x, z) of the world is at
 // ((x + 35) * 8.1 + 20, (z + 57) * 8.1 + 15). The cave, her house, the bridges and the way stand where they really are.
 // Only the mountain is seen from the side. Lines are many uneven dabs, then worn away in grains; there is no paper under
-// them: they are cut into the cave's own wall (carve). The dashes of the way are pieces of their own, laid along the way.
+// them: they are cut into the cave's own wall (carve). The dashes of the way are pieces of their own, so red can run along them.
 import { THREE } from './kit.js';
 
 // the painting, in its own measure
@@ -293,11 +293,12 @@ function baby(g, x, y, k, col) {
   g.restore();
 }
 
-// what a finger touches turns red (set-hol.js), and nothing else: the egg in its nest on the mountain, and the bridge to the
+// what turns red under a finger (set-hol.js), after the red way has run and gone: the egg in its nest on the mountain, and the bridge to the
 // meadow, where the pumpkin is. Each its middle and half its size, in the drawing's measure
 const SPOTS = {
   egg: { at: [1112, 94], half: [38, 46] },
-  bridge: { at: [489, 507], half: [78, 44] }
+  // (`red`: where its red stands on the red sheet, clear of the way's red dashes that cross it)
+  bridge: { at: [489, 507], half: [78, 44], red: [900, 648] }
 };
 /** the egg, big enough to be an egg on a phone, a few speckles left open in it */
 function egg(p, col) {
@@ -603,17 +604,21 @@ const LONG = far[far.length - 1],
   });
 function paintRed() {
   const p = pigment(5);
+  for (const { a, b, m } of dashes) p.line([a, m, b], 15, RED);
   egg(p, RED);
-  bridge(p, RED, ...EAST);
+  const [a, b, ...rest] = EAST,
+    { at: mid, red: to } = SPOTS.bridge,
+    moved = ([x, y]) => [x + to[0] - mid[0], y + to[1] - mid[1]];
+  bridge(p, RED, moved(a), moved(b), ...rest);
   return p.c;
 }
 
 /** the drawing, `wide` steps wide, its bottom left and right at the group's own (-wide/2, 0) and (wide/2, 0); it has
  *  nothing behind it, so put it just before a flat wall. draw(): paint it (once, when somebody comes into the cave: it is
  *  a lot of dabs). at(u, v): a place in it (0 to 1, from its top left) in the group's measure; spots: the same for the middle
- *  of the egg and of the meadow's bridge. light(show, { egg, bridge }): `show` 0 to 1 how clearly the drawing is seen (FAINT
+ *  of the egg and of the meadow's bridge. light(show, { egg, bridge, way, wayRed }): `show` 0 to 1 how clearly the drawing is seen (FAINT
  *  when nobody looks: the egg is what matters in that room), then how red each of the two is, 0 to 1 (it swells a moment as
- *  it turns) */
+ *  it turns); `way` how far the red has come along the way (0 the cave, 1 the nest), `wayRed` how much of that red is left */
 export function mural(wide = 3.875) {
   const k = wide / W,
     tall = H * k,
@@ -636,11 +641,11 @@ export function mural(wide = 3.875) {
       const [x, y] = fit(q);
       return at(x / W, y / H);
     },
-    marks = Object.entries(SPOTS).map(([name, { at: mid, half }]) => {
+    marks = Object.entries(SPOTS).map(([name, { at: mid, half, red: on = mid }]) => {
       const geo = new THREE.PlaneGeometry(half[0] * 2 * FIT * k, half[1] * 2 * FIT * k),
         uv = geo.attributes.uv;
       for (let i = 0; i < 4; i++) {
-        const [x, y] = fit([mid[0] + (uv.getX(i) * 2 - 1) * half[0], mid[1] - (uv.getY(i) * 2 - 1) * half[1]]);
+        const [x, y] = fit([on[0] + (uv.getX(i) * 2 - 1) * half[0], on[1] - (uv.getY(i) * 2 - 1) * half[1]]);
         uv.setXY(i, x / W, 1 - y / H);
       }
       const m = new THREE.Mesh(geo, skin(red));
@@ -649,8 +654,35 @@ export function mural(wide = 3.875) {
       g.add(m);
       return { name, m };
     });
-  g.add(lines);
-  for (const m of [lines, ...marks.map(q => q.m)]) {
+  // the way's red: a little card over every dash, each as red as it is just now
+  const pos = [],
+    uvs = [],
+    tint = [],
+    index = [];
+  dashes.forEach(({ m, d }, i) => {
+    for (const [s, t] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1]
+    ]) {
+      const [x, y] = fit([m[0] + d[0] * s * 25 - d[1] * t * 18, m[1] + d[1] * s * 25 + d[0] * t * 18]);
+      pos.push(...at(x / W, y / H), 0.003);
+      uvs.push(x / W, 1 - y / H);
+      tint.push(1, 1, 1, 0);
+    }
+    index.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4, i * 4 + 3, i * 4 + 2);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(tint, 4));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  const dots = new THREE.Mesh(geo, skin(red, { vertexColors: true }));
+  dots.renderOrder = 2;
+  g.add(lines, dots);
+  for (const m of [lines, dots, ...marks.map(q => q.m)]) {
     m.receiveShadow = true;
     m.castShadow = false;
     m.userData.live = true;
@@ -659,6 +691,18 @@ export function mural(wide = 3.875) {
   let drawn = false;
   const light = (show, lit) => {
     lines.material.opacity = FAINT + (CLEAR - FAINT) * show;
+    const { way: head = 0, wayRed = 0 } = lit,
+      c = geo.attributes.color;
+    dots.visible = head * wayRed * show > 0.01;
+    if (dots.visible) {
+      dashes.forEach((q, i) => {
+        const on = Math.max(0, Math.min(1, (head - q.k * 0.97) / 0.03)) * wayRed * show * REDDEST,
+          // (the newest dash shines a moment)
+          w = Math.exp(-(((q.k * 0.97 + 0.05 - head) / 0.06) ** 2));
+        for (let j = 0; j < 4; j++) c.setXYZW(i * 4 + j, 0.8 + 0.35 * w, 0.8 + 0.5 * w, 0.8 + 0.35 * w, on);
+      });
+      c.needsUpdate = true;
+    }
     for (const { name, m } of marks) {
       const on = lit[name] || 0;
       m.visible = on * show > 0.01;

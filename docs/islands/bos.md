@@ -37,7 +37,8 @@ Bubble = what is in the thought bubble.
    she sees it.
 3. **The egg's cave.** Three rooms, one puzzle each: the picture on the stone, the ball that has to roll into its hollow, the
    stones that turn so the water reaches the flower. Then the egg in its nest. It hops along behind her from now on.
-4. **The drawing on the cave wall.** Her sister beckons. She hops onto a stone, jumps and touches the egg on the mountain: it turns red, there
+4. **The drawing on the cave wall.** Her sister beckons. The way from the cave to the mountain turns red,
+   dash by dash, and fades away. Then her sister hops onto a stone, jumps and touches the egg on the mountain: it turns red, there
    it must go! Both are glad. Then the girl walks to the bridge on the drawing and points: it turns red. *Her bubble: the pumpkin on
    the bridge.* The joy is gone, her sister comes down to her. *Then "..." over each: they do not know what to do about it yet.*
 5. **The witch** comes flying in on her broom, glad about the egg. *Bubbles, both girls: the pumpkin. The witch: "...", then aha,
