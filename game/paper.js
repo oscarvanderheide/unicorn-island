@@ -10756,10 +10756,10 @@ function drawStage() {
     drawn++;
     for (const [i, s] of sets.entries()) {
       const inView = view.intersectsBox(s.box3);
-      // (a toy with `alone: true`, the ride up to the star: no other island in the picture. Each goes and comes back while the camera
+      // (a toy with `alone: true`, the ride up to the star: no other island in the picture; or the name of the one that stays. Each goes and comes back while the camera
       // looks another way, so nobody sees it happen; when the toy is over they are all there again at once)
       const alone = playing?.alone;
-      if (alone === undefined || !inView) s.away = !!alone && s !== set;
+      if (alone === undefined || !inView) s.away = !!alone && s !== set && s.name !== alone;
       s.root.visible = s.sunk !== 'down' && !s.away && (s === set || inView);
       if (s.away) {
         s.awayFigs = s.awayFigs || s.figs.filter(f => f.pose.visible);

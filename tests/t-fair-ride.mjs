@@ -96,16 +96,13 @@ export default async function (t) {
     }
     console.log('     it went', [...seen].join(', '), '- up to', high, '- at most', fast, 'steps a second');
     ok(!o.ph && seen.has(only === 'cart' ? 'drift' : 'sea'), 'all the way');
-    // (the first time they stay in the boat, at the jetty: hers to step out of or to row away)
-    if (only === 'ends') await until(async () => (await js(`__p.toy('boot')`))?.mode, 25);
-    else await until(async () => !(await js('__p.info()')).playing, 25);
+    // (the first time the fairy waits at the jetty: her film, and then she is free on the planks)
+    if (only === 'ends') await until(async () => (await js(`__p.toy('steiger')`)).t > 0, 5);
+    await until(async () => !(await js('__p.info()')).playing, 45);
     const now = await js('__p.info()'),
       k = await js(`__p.toy('kermis')`);
     ok(k.step === 'done', 'the story: ' + k.step);
-    if (only === 'ends') {
-      const boat = await js(`__p.toy('boot')`);
-      ok(boat?.mode, 'they sit in the boat at the jetty: ' + JSON.stringify(boat).slice(0, 200));
-    } else ok(!now.playing, 'she can walk again');
+    ok(!now.playing, 'she can walk again');
     if (only === 'ends') console.log('     the star:', JSON.stringify(await js(`__p.gear?.star ?? __p.info().star ?? null`)));
     console.log('     girl at', now.girl.map((v, i) => +(v - (O[i] ?? 0)).toFixed(1)).join(', '));
     await t.shot(`tmp-shots/ride-${only}-1.png`);

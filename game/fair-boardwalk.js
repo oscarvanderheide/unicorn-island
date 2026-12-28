@@ -127,7 +127,8 @@ export function boardwalk(S, fair, sand) {
       const a = ((165 + i * 42) * Math.PI) / 180;
       return [OUT[0] + Math.cos(a) * 1.82, OUT[1] + Math.sin(a) * 1.73];
     }),
-    LIT = [round[0], round[4], north[1], north[3], south[0], south[2]];
+    // (none at the jetty's near corner: it would stand before whoever waits there)
+    LIT = [round[0], round[4], north[1], north[3], south[1], south[2]];
   rope(round);
 
   // the bench: at the back of the look-out, straight along its rope, so that one sees at once what it is, and from it the whole boardwalk and the sea

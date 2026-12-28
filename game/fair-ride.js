@@ -10,7 +10,6 @@
 import { THREE, card, slab, paper, whiteEdge, circlePts, WATER_Y, rng } from './kit.js';
 import { regenboogLand } from './lands.js';
 import { come, home, mine, run } from './sister.js';
-import { mamaSky } from './mamasky.js';
 import { SPOTS } from './fair.js';
 import { track, atStation, TONGUE, GLIDE, ROLL } from './fair-track.js';
 import { DECK } from './fair-station.js';
@@ -893,258 +892,14 @@ export function ride(S, fair) {
         loose.visible = false;
       }
     };
-  /* the castle as they see it from up here: far, far away on the edge of the sea, no more than a few layers of paper with a light in
-     its windows, and mama's stars right over the tallest tower. The real islands are out of the picture meanwhile (`alone`, paper.js).
-     Drawn in steps of its own: 0 is the water's edge, the tall tower stands in the middle */
-  const FAR = 100, // (how far off it hangs; it goes along with the camera, as what is very far does)
-    WIDE = [-0.33, 1.6],
-    TALL = [-0.1, 0.85], // (how far to the right of straight ahead, and its size: on a phone lying down, and upright)
-    farAway = live(new THREE.Group()),
-    farM = [],
-    farPaper = color => {
-      const m = new THREE.MeshBasicMaterial({ color, fog: false, transparent: true });
-      farM.push(m);
-      return m;
-    },
-    TOWER = 5.6; // (how high the floor on top of the tall tower is)
-  {
-    const put = (pts, z, col, edge) => {
-        const m = new THREE.Mesh(
-          new THREE.ShapeGeometry(new THREE.Shape(pts.map(q => new THREE.Vector2(...q)))),
-          farPaper(col)
-        );
-        // (its cut edge: the same shape a little larger behind it)
-        const rim = new THREE.Mesh(m.geometry, farPaper(edge)),
-          b = new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position),
-          mid = b.getCenter(new THREE.Vector3()),
-          size = b.getSize(new THREE.Vector3()),
-          kx = 1 + 0.2 / size.x,
-          ky = 1 + 0.2 / size.y;
-        rim.scale.set(kx, ky, 1);
-        rim.position.set(mid.x * (1 - kx), mid.y * (1 - ky) + 0.02, z - 0.02);
-        m.position.z = z;
-        farAway.add(rim, m);
-      },
-      // a tower: straight up, with teeth on top or a pointed roof
-      tower = (x, w, y, z, roof, col, edge) => {
-        const h = w / 2;
-        if (roof) {
-          put(
-            [
-              [x - h, 1.6],
-              [x + h, 1.6],
-              [x + h, y],
-              [x - h, y]
-            ],
-            z,
-            col,
-            edge
-          );
-          put(
-            [
-              [x - h * 1.35, y - 0.05],
-              [x + h * 1.35, y - 0.05],
-              [x, y + roof]
-            ],
-            z + 0.04,
-            '#8f7fcb',
-            edge
-          );
-        } else
-          put(
-            [
-              [x - h, 1.6],
-              [x + h, 1.6],
-              [x + h, y - 0.75],
-              [x + h * 1.3, y - 0.6],
-              [x + h * 1.3, y + 0.3],
-              [x + h * 0.78, y + 0.3],
-              [x + h * 0.78, y],
-              [x + h * 0.26, y],
-              [x + h * 0.26, y + 0.3],
-              [x - h * 0.26, y + 0.3],
-              [x - h * 0.26, y],
-              [x - h * 0.78, y],
-              [x - h * 0.78, y + 0.3],
-              [x - h * 1.3, y + 0.3],
-              [x - h * 1.3, y - 0.6],
-              [x - h, y - 0.75]
-            ],
-            z,
-            col,
-            edge
-          );
-      };
-    const BACK_C = '#5a5fb6',
-      HILL = '#6a72bd',
-      WALLS = '#b7a3dc',
-      SNOW = '#b9bdea',
-      RIM = '#9297d8';
-    // mountains behind, each with a white top
-    for (const [x, w, y] of [
-      [-8.6, 4.2, 2.5],
-      [-6.0, 4.8, 3.5],
-      [6.3, 5.0, 3.4],
-      [9.0, 4.0, 2.4],
-      [-3.6, 4.2, 2.7],
-      [3.9, 4.2, 2.8]
-    ]) {
-      put(
-        [
-          [x - w / 2, 0],
-          [x + w / 2, 0],
-          [x + 0.25, y],
-          [x - 0.2, y]
-        ],
-        0,
-        BACK_C,
-        RIM
-      );
-      put(
-        [
-          [x - w * 0.15, y * 0.7],
-          [x - w * 0.05, y * 0.78],
-          [x + w * 0.05, y * 0.68],
-          [x + w * 0.16, y * 0.72],
-          [x + 0.25, y],
-          [x - 0.2, y]
-        ],
-        0.03,
-        SNOW,
-        SNOW
-      );
-    }
-    tower(-2.5, 1.0, 3.6, 0.1, 1.3, WALLS, '#d9cdf0');
-    tower(2.4, 1.1, 3.4, 0.1, 1.4, WALLS, '#d9cdf0');
-    tower(0, 1.35, TOWER, 0.14, 0, '#c9b6e6', '#e6dcf6');
-    put(
-      [
-        [-2.6, 1.4],
-        [2.5, 1.4],
-        [2.5, 2.9],
-        [1.9, 2.9],
-        [1.9, 2.65],
-        [1.3, 2.65],
-        [1.3, 2.9],
-        [-1.3, 2.9],
-        [-1.3, 2.65],
-        [-1.9, 2.65],
-        [-1.9, 2.9],
-        [-2.6, 2.9]
-      ],
-      0.2,
-      WALLS,
-      '#d9cdf0'
-    );
-    // the hill it stands on, down to the water
-    const hill = Array.from({ length: 41 }, (_, i) => {
-      const u = i / 20 - 1;
-      return [
-        u * 11,
-        Math.max(
-          0.28 * (1 - Math.pow(u, 12)),
-          1.95 * Math.pow(Math.max(0, Math.cos((u * Math.PI) / 2)), 0.55) + 0.12 * Math.sin(i * 1.9)
-        )
-      ];
-    });
-    put([[-10.7, -0.12], [-5, -0.2], [5, -0.2], [10.7, -0.12], ...hill.reverse()], 0.26, HILL, RIM);
-    // lights in the windows
-    for (const [x, y, w] of [
-      [0, 4.35, 0.2],
-      [0, 3.5, 0.17],
-      [-2.5, 3.0, 0.16],
-      [2.4, 2.85, 0.16],
-      [-0.95, 2.25, 0.14],
-      [0.95, 2.25, 0.14]
-    ]) {
-      const m = new THREE.Mesh(
-        new THREE.ShapeGeometry(
-          new THREE.Shape(
-            [
-              [-w, -w * 1.3],
-              [w, -w * 1.3],
-              [w, w * 0.6],
-              [w * 0.6, w * 1.3],
-              [-w * 0.6, w * 1.3],
-              [-w, w * 0.6]
-            ].map(q => new THREE.Vector2(...q))
-          )
-        ),
-        farPaper('#ffdf8c')
-      );
-      m.position.set(x, y, 0.32);
-      farAway.add(m);
-    }
-  }
-  // bits of starlight that come down from mama to the tower, one after the other
-  const motes = Array.from({ length: 7 }, () => {
-    const m = new THREE.Mesh(
-      new THREE.ShapeGeometry(
-        new THREE.Shape(
-          Array.from({ length: 8 }, (_, i) => {
-            const a = (i * Math.PI) / 4,
-              q = i % 2 ? 0.09 : 0.3;
-            return new THREE.Vector2(Math.cos(a) * q, Math.sin(a) * q);
-          })
-        )
-      ),
-      new THREE.MeshBasicMaterial({ color: '#fff3c4', fog: false, transparent: true, depthWrite: false })
-    );
-    m.visible = false;
-    farAway.add(m);
-    return m;
-  });
-  farAway.visible = false;
-  S.world(farAway);
-  let farOn = false;
+  const FAR = 100; // (how far off the fireworks in the sky hang: they go along with the camera)
   /** the other islands gone (true), coming back while the camera looks away (false), or simply there (nothing): paper.js, `alone` */
   const others = gone => {
-    farOn = false;
     if (gone === undefined) delete toy.alone;
     else toy.alone = gone;
     // (the rocket stands in the world, not on its island)
     if (S.shared.rocketUp) S.shared.rocketUp.visible = !gone;
   };
-  const farView = () => (S.camera.aspect < 1 ? TALL : WIDE);
-  const stepFar = () => {
-    farAway.visible = farOn;
-    if (!farOn) return;
-    const [AT, FAR_K] = farView();
-    const c = S.camera.position;
-    // (its foot just before the line where the drawn sea ends, 138 steps off)
-    farAway.position.set(c.x + Math.sin(AT) * FAR, c.y - FAR * ((c.y + 0.62) / 138 + 0.012), c.z - Math.cos(AT) * FAR);
-    farAway.scale.setScalar(FAR_K);
-    motes.forEach((o, i) => {
-      const u = (performance.now() / 3600 + i / motes.length) % 1;
-      o.visible = mamaK > 0.6;
-      o.position.set(Math.sin(i * 2.1 + u * 4) * (0.5 + 1.3 * (1 - u)), TOWER + 0.45 + (1 - u) * 3, 3);
-      o.material.opacity = Math.sin(u * Math.PI) * 0.95;
-      o.rotation.z = u * 2 + i;
-    });
-  };
-  let mama = null,
-    mamaK = 0;
-  const showMama = (dt, want, beat) => {
-    if (!mama) {
-      if (!want) return;
-      mama = mamaSky(S);
-    }
-    mamaK = clamp(mamaK + (want ? dt / 2 : -dt / 0.6), 0, 1);
-    if (mamaK > 0 && want) {
-      // (whole between the film's bars, the empty tip of her horn too, and her hooves just over the tower)
-      const c = S.camera.position,
-        [AT, FAR_K] = farView(),
-        q = FAR + 2,
-        size = q * 0.0148 * FAR_K;
-      mama.place(
-        [c.x + Math.sin(AT) * q, farAway.position.y + (TOWER + 0.75) * FAR_K + 1.72 * size, c.z - Math.cos(AT) * q],
-        size,
-        [c.x, c.z]
-      );
-    }
-    mama.set(ease(mamaK) * 0.8, 0, beat);
-  };
-
 
   /* ---------------- fireworks that go with the ride ----------------
      Each opens at a place of its own beside the way, a little before they come past: over the lift's top, in the looping, along the hills, a
@@ -1603,15 +1358,15 @@ export function ride(S, fair) {
     },
     // (while they are at the foot of the steps a little lower and further to us)
     seeStation = dt => aim(dt, ph === 'in' && stage === 'foot' ? [p.x + 0.9, 1.35, p.z + 1.9] : [p.x + 0.7, 1.75, p.z + 1.1], 0, 12, 0.3);
-  // when, where in the picture, how large: round the castle and mama, who stand at the left (upright: a little left, halfway up)
+  // when, where in the picture, how large: all over the sky
   const CROWN = [
-      [3.4, 0.62, 0.42, 0.3, 'flower'],
-      [3.75, -0.1, 0.56, 0.27, 'heart'],
-      [4.15, 0.28, 0.6, 0.32, 'star'],
-      [4.45, -0.93, 0.5, 0.24, 'ring'],
+      [3.4, 0.5, 0.42, 0.3, 'flower'],
+      [3.75, -0.42, 0.56, 0.27, 'heart'],
+      [4.15, 0.1, 0.6, 0.32, 'star'],
+      [4.45, -0.8, 0.4, 0.24, 'ring'],
       [4.8, 0.85, 0.62, 0.22, 'ring'],
-      [5.1, 0.08, 0.26, 0.2, 'star'],
-      [5.4, 0.42, 0.3, 0.3, 'willow']
+      [5.1, -0.15, 0.34, 0.2, 'star'],
+      [5.4, 0.35, 0.36, 0.3, 'willow']
     ],
     CROWN_UP = [
       [3.4, 0.6, 0.55, 0.34, 'flower'],
@@ -1795,7 +1550,6 @@ export function ride(S, fair) {
       if (s >= T.LEN) {
         phase('fly');
         q = 0;
-        farOn = false;
         star.visible = !again;
         sfx.whoosh();
         cheered = 0;
@@ -1834,7 +1588,6 @@ export function ride(S, fair) {
         sfx.fwoop();
         return;
       }
-      if (q > T.DOWN - 0.62 && !farOn && !again) farOn = true;
       if (q >= T.DOWN) {
         phase('sea');
         wet = all;
@@ -1853,8 +1606,8 @@ export function ride(S, fair) {
         Object.assign(cam, { yaw: 0, span: 11, rise: 0.07 });
       }
     },
-    /* in the water, one thing at a time: the splash, and up they bob; then a quiet while with only them, the star and mama over the far castle;
-       the sky fills (3.4 to 5.4); and they float to the jetty */
+    /* in the water, one thing at a time: the splash, and up they bob; the sky fills (3.4 to 5.4); and they float to the jetty by themselves,
+       where the fairy waits (fair-jetty.js). Neither the castle nor mama is to be seen yet: that is for there */
     sea(dt) {
       // (the splash itself at half the speed: it is a big one, and there is time to see it)
       const since = t < SLOW ? t / 2 : t - SLOW / 2,
@@ -1887,15 +1640,14 @@ export function ride(S, fair) {
       splash.scale.setScalar(1.6);
       splashAt(since);
       own = 1 - clamp((since - 1.35) / 2, 0, 1);
-      showMama(dt, since > 2 && since < 7.2, 0.5 + 0.5 * Math.sin(all * 4));
       (S.camera.aspect < 1 ? CROWN_UP : CROWN).forEach(([from, nx, ny, size, kind], i) => {
         if (before < from && since >= from) skyBurst(nx, ny, size, { kind, hue: i, sound: i % 2 === 0 });
       });
-      // (then the camera looks down at the water: the islands come back)
+      // (then the camera looks down at the water: the castle's island comes back, for what they see from the jetty)
       const down = ease((since - 6.8) / 2.2);
-      if (since > 8.2 && toy.alone) others(false);
+      if (since > 8.2) others('kasteel');
       toy.rate = 14;
-      aim(dt, [p.x + mix(-2.6, 1.6, down), mix(1.35, 0.4, down), p.z], 0, mix(12.5, 16, down), mix(0.05, 0.38, down), 30);
+      aim(dt, [p.x + mix(0, 2.6, down), mix(1.35, 0.4, down), p.z], 0, mix(12.5, 16, down), mix(0.05, 0.38, down), 30);
       if (star.visible && since > 9) star.visible = false;
       if (since > 11.4) leave();
     },
@@ -2001,11 +1753,13 @@ export function ride(S, fair) {
   };
   const leave = () => {
     const afloat = ph === 'sea',
-      f = over;
+      f = over,
+      // (where each of them sits now)
+      seats = Object.fromEntries(riders.map(r => [r.who, [r.f.x, r.f.z, r.f.y]]));
     release();
     S.stopPlay();
     over = null;
-    f?.();
+    f?.(seats);
     if (!afloat && mine(S, me)) home(S, me, 1);
   };
 
@@ -2105,7 +1859,6 @@ export function ride(S, fair) {
       gushed += dt;
       if (ph !== 'sea') splashAt(gushed);
       fire.step(dt);
-      stepFar();
       stepStreaks(dt, (ph === 'rails' && !under()) || ph === 'fly' ? clamp((v - 13) / 14, 0, 1) : 0);
       const eve = S.eve(),
         waits = fair.past('ribbon') && !fair.past('done');
@@ -2135,7 +1888,6 @@ export function ride(S, fair) {
         if (g.userData.cloud !== undefined) g.quaternion.copy(S.camera.quaternion);
       // (and when a film looks up at the star)
       if (!ph && waits) partClouds(S.camera, STAR);
-      if (ph !== 'sea') showMama(dt, false, 0);
       if (!ph) {
         torn = -1;
         // (as long as they do not have it the star hangs up there, over the end of the rails)

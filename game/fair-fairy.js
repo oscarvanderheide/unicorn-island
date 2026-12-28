@@ -1809,7 +1809,11 @@ export function fairy(S, fair) {
     seenOut = 0;
   const open = () => torn.map(n => n > 2);
   // (how she feels: fair.mood)
+  let lent = false;
   fair.parts.fairy = {
+    /** she, and whether somebody else moves her now (at the jetty: fair-jetty.js) */
+    f,
+    lend: b => (lent = b),
     both: () => open()[0] && open()[1],
     /** from the fairy's no until both screens stand: what is going on here? */
     puzzling: () => film?.name === 'vraagt' && !!film.b && (film.part || 0) < 3 && film.t - film.b > 0.9
@@ -2338,7 +2342,7 @@ export function fairy(S, fair) {
       if (film) return;
       if (at === 'square') stirs(dt);
       else if (at === 'asked' || at === 'paper') work(dt);
-      else if (at !== null && at !== 'jungle') byHerself(at, dt);
+      else if (at !== null && at !== 'jungle' && !lent) byHerself(at, dt);
       // (she has brought it all the way: near enough to give it to her)
       if (at === 'small' && near(f.x, f.z, 1.5) && !S.playing()) give();
       if (at === 'party') {
