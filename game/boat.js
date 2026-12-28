@@ -395,10 +395,16 @@ export function ferry(S, ends0) {
   };
   const isles = regenboogLand().isles,
     discoveries = islets(S, [ORIGIN.regenboog[0] + isles[0], ORIGIN.regenboog[1] + isles[1]]);
+  // (looked up once a step)
+  let dodge = 0,
+    around = [],
+    lookedAt = -1;
   const way = waterway(() => {
-    const all = [];
-    for (const f of S.shared.afloat) all.push(...f());
-    return all;
+    if (lookedAt !== t) {
+      lookedAt = t;
+      around = S.shared.afloat.flatMap(f => f());
+    }
+    return around;
   });
   const boat = { x: 0, z: 0, a: 0, v: 0 }; // where the boat is and which way it points (a: as atan2(-dz, dx), so rotation.y = a)
   const dock = i => {
@@ -768,8 +774,10 @@ export function ferry(S, ends0) {
       }
       if (mode === 'sail') {
         // steering: turn towards where she wants to go, row faster the straighter the boat points there; let go and it drifts to a stop
-        const m0 = discoveries.steer(boat, inp.move, inp.destination),
-          m = way.round(boat, m0, inp.destination, dt);
+        // (bumped into land on her way to a place on the water beyond: for a while she looks for a way that has none)
+        dodge = inp.destination ? dodge - dt : 0;
+        const m0 = dodge > 0 ? inp.move : discoveries.steer(boat, inp.move, inp.destination),
+          m = way.round(boat, m0, inp.destination, dt, dodge > 0 ? S.dry : null);
         // (alongside what she tapped: there she is)
         if (m0 && !m) S.unsteer();
         // (put down in it beside the jetty, `launch`: a push or a tap towards the planks and they climb out)
@@ -822,6 +830,7 @@ export function ferry(S, ends0) {
         let bumped = false;
         if (boat.v > 0.05 && [0, 0.45, -0.45].some(o => S.dry(nx + fx * REACH - fz * o, nz + fz * REACH + fx * o))) {
           bumped = true;
+          if (inp.destination && !S.dry(...inp.destination)) dodge = 4;
           if (boat.v > 0.8) {
             sfx.thud();
             bumps++;

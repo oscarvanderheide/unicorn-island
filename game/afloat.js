@@ -33,8 +33,9 @@ export function waterway(list) {
   };
   return {
     /** the way she wants to go, `m` = [x, z] of length 1, turned as little as it takes to get past what lies there. `goal`: the place she
-     *  is going to, if there is one: what lies behind it is not in her way. Is it one of these things itself, she comes alongside: null, there */
-    round(boat, m, goal, dt = 0) {
+     *  is going to, if there is one: what lies behind it is not in her way. Is it one of these things itself, she comes alongside: null, there. `ground(x, z)`: is it land there (given once she has bumped
+     *  into it on her way: then she looks for the way round the other side) */
+    round(boat, m, goal, dt = 0, ground = null) {
       if (!m) return m;
       kept -= dt;
       const to = goal && list().find(o => off(o, ...goal)[0] < WIDTH + 0.3);
@@ -43,6 +44,7 @@ export function waterway(list) {
         near = list().filter(o => o !== to && !(to && o.x === to.x && o.z === to.z) && Math.hypot(Math.max(0, Math.abs(o.x - boat.x) - (o.l || 0)), o.z - boat.z) < o.r + 5),
         // (it counts from where she is now: what she lies against already is only in the way ahead)
         clear = (x, z) =>
+          !(ground && [1.3, 1.9, 2.5].some(d => ground(boat.x + x * d, boat.z + z * d))) &&
           near.every(o => {
             const now = off(o, boat.x, boat.z)[0];
             for (let d = 0.7; d <= Math.max(0.7, reach); d += 0.45) {
@@ -51,7 +53,7 @@ export function waterway(list) {
             }
             return true;
           });
-      if (!near.length || clear(m[0], m[1])) return m;
+      if ((!near.length && !ground) || clear(m[0], m[1])) return m;
       const a = Math.atan2(m[1], m[0]);
       for (const t of TURNS)
         for (const s of [side, -side]) {
