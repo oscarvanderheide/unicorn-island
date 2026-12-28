@@ -1,7 +1,7 @@
 // The beach's way in (docs/islands/strand-dune-plan.md): from the bridge's gap she walks the fishing jetty, climbs the
 // stair over the big dune, sees the beach and the sea from the lookout, and goes down onto the sand. Shoots each beat at
 // 750 x 313 (Oscar's phone lying down), and walks back over the dune to the jetty.
-//   SERVE=<port> PORT=<cdp> LIMIT=1500 node cdp.mjs tests/t-paper-dune.mjs   (BACK=0: only the way in; STEP=back: only
+//   SERVE=<port> PORT=<cdp> LONG=1 LIMIT=1500 node cdp.mjs tests/t-paper-dune.mjs   (BACK=0: only the way in; STEP=back: only
 //   the way back, from the beach to the bridge)
 import assert from 'node:assert/strict';
 

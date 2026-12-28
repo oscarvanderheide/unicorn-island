@@ -54,13 +54,12 @@ Ship as often as there is something worth showing. When the task is finished, af
 
 ## Checking a change
 
-Three levels. The skill `testing` says how; read it before the first run of a task.
+**Change it, look once at the phone lying down (750 × 313), put it on the test address, say so.** Nothing else. The owner tests it by playing, and a small bug found that way is fine.
 
-- **Look, the default:** build it, one run with a few pictures at 750 × 313 (a phone, lying down), fix what is wrong, ship. The owner tests it by playing.
-- **Path:** one run of the one test that covers it, only when a change could stop the girls from finishing the story or changes where she can walk.
-- **Thorough:** only when the owner points at something, or before a version goes to the children's own address.
-
-At every level: never repeat a test that passed, never let anyone wait for a test when there is already something to see, and say in one line what was not checked.
+- **One look:** one run with a few pictures of what changed. If the change could lock her in or stop the story, let that same run walk through that spot. Fix what is wrong and ship; a plain fix needs no second look.
+- **A run is stopped after two minutes** (`cdp.mjs`). `LONG=1` lifts that, only when the owner asked for a thorough test in so many words; never on your own judgment, and never by splitting a long test into many runs.
+- **`task.sh ship` runs no tests** beyond whether the files parse. Don't run the routine checks (`tests/solid.sh`, `tests/feet.sh`) beside it, and don't report them as missing.
+- Never upright, never measure for its own sake, never repeat a run that passed.
 
 - **Run a test** from the worktree root: `ONLY=<part> node cdp.mjs tests/<test>.mjs`, in the background, never a second copy of one that is waiting. It goes to the machine roodnoot by itself and falls back to the Mac. Go there only through `cdp.mjs`, no ssh, scp or rsync of your own: it holds patient data. Never copy Claude, keys or logins there.
 - **Small pictures.** They come back 600 wide in `tmp-shots/`; `PICS=400` when less will do. Full ones cost the tunnel's monthly limit: fetch only the one you need (`node .claude/tools/roodnoot.mjs full tmp-shots/<picture>.png`).

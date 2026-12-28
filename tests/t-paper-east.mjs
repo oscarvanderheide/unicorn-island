@@ -1,6 +1,6 @@
 // The meadow's east (docs/islands/wei-east-plan.md): over the gorge's stones and through the waterfall and back, up the
 // mountain by one tap on its last wall, and down the water slide. Stills: tmp-shots/east-*.png
-//   SPEED=1 SERVE=<port> PORT=<cdp port> LIMIT=1500 node cdp.mjs tests/t-paper-east.mjs   (ONLY=gorge,climb,slide)
+//   SPEED=1 SERVE=<port> PORT=<cdp port> LONG=1 LIMIT=1500 node cdp.mjs tests/t-paper-east.mjs   (ONLY=gorge,climb,slide)
 // (the spots are from before the mountain moved six steps east: 44.15 + 6)
 export default async function (t) {
   const port = process.env.SERVE, W = (x, z) => `${x + 50.15}, ${z + 1.53}`;
