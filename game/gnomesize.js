@@ -55,7 +55,7 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
     // round the open middle of the yard they run on, once out of a door
     RING = Array.from({ length: 16 }, (_, n) => near(0.1 + 0.95 * Math.cos((n * Math.PI) / 8), -0.6 + 0.42 * Math.sin((n * Math.PI) / 8))),
     // how far out of the yard a place is: 1 at its edge
-    out = (x, z) => Math.hypot((x - mid[0] - 0.3) / 3.35, (z - mid[1] + 0.4) / 2.1),
+    out = (x, z) => Math.hypot((x - mid[0] - 0.6) / 3.35, (z - mid[1] + 0.6) / 2.25),
     her = () => [girl.x - ox, girl.z - oz];
 
   const bottles = [0, 2].map(n => partCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, n) }, 0.5, 2.4)),
@@ -550,8 +550,8 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
     if (near01 > 0.01) {
       const q = near01;
       S.lens({
-        ax: ox + mid[0] + 0.1 * q,
-        az: oz + mid[1] - 0.38 - 0.14 * q,
+        ax: ox + mid[0] + 0.45 + 0.1 * q,
+        az: oz + mid[1] - 0.5 - 0.14 * q,
         fx: lerp(0.32, 0.17, q),
         fz: lerp(0.32, 0.22, q),
         span: lerp(7.6, 6.6, q),

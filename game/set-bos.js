@@ -739,15 +739,15 @@ export default {
     const orchardTree = S.lollipop(SQ3[0] + 0.5, SQ3[1] - 0.2, H_GRASS, 0.65, '#93b071', '#b3c98d', 481, 1.4);
 
     /* ---------------- the wood: thick between the rooms, low on each room's camera side ---------------- */
-    // A pocket in the pine fringe. Blue leaves the track to the nook open, pink comes
-    // forward on the right. [x,z,turn] in gnome order, also used for the little girls' exits.
+    // A pocket in the pine fringe, at the glade's closed end: the way to the nook leaves at its north-west corner, and
+    // nothing of theirs, crown included, stands in its mouth. Pink comes forward on the right. [x,z,turn] in gnome order, also used for the little girls' exits.
     const HOMES = [
-      [1.35, -1.91, -0.22],
-      [-0.51, -2.36, 0.06],
-      [-2.26, -1.22, 0.36],
-      [2.54, -0.58, -0.45]
+      [1.95, -2.05, -0.25],
+      [0.35, -2.75, 0.05],
+      [-1.2, -2.3, 0.25],
+      [3, -0.65, -0.45]
     ].map(([dx, dz, turn]) => [BELLS[0] + dx, BELLS[1] + dz, turn]);
-    const GNOMES = [...HOMES, [BELLS[0] + 3.22, BELLS[1] - 0.12]];
+    const GNOMES = [...HOMES, [BELLS[0] + 3.7, BELLS[1] - 0.2]];
     // Where the tests and the toys stand her: kept clear of trunks
     const KEEP = [
       [nx + 2.6, nz + 0.4],
@@ -803,6 +803,9 @@ export default {
         const { s } = LANE.find(x, z);
         if (w !== WAYS[0] || s < LANE.s0 || s > LANE.s1) SEEN.push([x, z, WAYCAM]);
       }
+    // (the gnomes' two right-hand doorsteps and the bluebells, down to the grass: so from a little behind them)
+    for (const [x, z] of [HOMES[0], HOMES[3], GNOMES.at(-1)])
+      for (const k of [-0.5, 0, 0.5]) SEEN.push([x + k, z - 0.6, CAMS.bluebells]);
     // (the lane has cameras of its own, that look along it)
     for (let s = LANE.s0; s < LANE.s1; s += 0.5) {
       const [x, z] = LANE.at(s);
@@ -1069,7 +1072,7 @@ export default {
       rings = findSpots(FR, 6, 5, anywhere, inWood, fernBeds),
       carpets = findSpots(FR, 12, 3.4, anywhere, inWood, rings),
       bells = [
-        [BELLS[0] + 3.22, BELLS[1] - 0.12, 0.39, 0.34, 14],
+        [BELLS[0] + 3.7, BELLS[1] - 0.2, 0.39, 0.34, 14],
         [gx - 1.8, gz - 2.1, 1.2, 0.7, 12]
       ]; // (none by the nook: there they stood between her and the witch)
     // the ferns and the fairy rings' toadstools cut from paper, all of them one piece (cardfield.js)
@@ -1093,6 +1096,8 @@ export default {
         if (OWL_HIDES.some(([x, z, kind]) => kind === 'log' && Math.abs(at[0] - x) < 0.95 && at[2] < z + 0.12)) continue;
         // (nor half behind the fern the fawn leaps over: LEAPS, below)
         if (Math.abs(at[0] - ox - 0.62) < 0.6 && at[2] < oz - 1.7) continue;
+        // (nor on the gnomes' doorsteps)
+        if (HOMES.some(([px, pz]) => Math.hypot(at[0] - px, at[2] - pz) < 1.6)) continue;
         shrooms.add('toadstool', at[0], at[1], at[2], { scale });
       }
     // Little families of caps follow the damp sides of the roots and hollow stump.
@@ -1296,7 +1301,7 @@ export default {
       live.eekhoorn3
     ]);
     const flies = {
-      vlinder1: butterfly(S, BELLS[0] + 3.16, BELLS[1] - 0.1, 'v1'),
+      vlinder1: butterfly(S, BELLS[0] + 3.64, BELLS[1] - 0.18, 'v1'),
       vlinder2: butterfly(S, ox, oz + 0.3, 'v2', '#bba6ea', '#f6efe2')
     };
 
@@ -1744,9 +1749,9 @@ export default {
         },
         {
           name: 'klokjes',
-          zone: [BELLS[0] - 2.45, BELLS[1] - 2, BELLS[0] + 2.7, BELLS[1] + 1.5],
-          ax: BELLS[0],
-          az: BELLS[1] - 0.38,
+          zone: [BELLS[0] - 2.45, BELLS[1] - 2, BELLS[0] + 3.1, BELLS[1] + 1.5],
+          ax: BELLS[0] + 0.45,
+          az: BELLS[1] - 0.5,
           fx: 0.32,
           fz: 0.32,
           span: 7.6,
