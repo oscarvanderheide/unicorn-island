@@ -1706,6 +1706,15 @@ function buildSet(def) {
     bits: pocket,
     /** her row at the top drawn again (after a thing of hers changed: the giant's bell); `pop` the one that just came */
     row: pop => showCoins(pop),
+    /** the potion in her row at the top, for as long as it is needed: a tap on it is fn(). `calls`: it blinks softly, for now is the time. null: as it was.
+     *  Gives where it is on the screen */
+    potion(fn, calls) {
+      potionTap = fn;
+      potionCalls = !!fn && calls;
+      showCoins();
+      const b = coinRow.querySelector('.drank')?.getBoundingClientRect();
+      return b ? [b.left + b.width / 2, b.top + b.height / 2] : null;
+    },
     /** what a tap on the bell in her row does besides ringing (the giant: wake up, if she is near) */
     bellHook: fn => {
       bellHook = fn;
@@ -4645,7 +4654,7 @@ function showCoins(pop) {
     }),
     // (the potion itself, while she has it and the pumpkin is still big: Oscar, 2026-12-22, "show a potion icon in the top
     // left next to the coin counter")
-    ...(gear.potion && !purse.seen.has('pompoen') ? [potionImg()] : []),
+    ...(potionTap || (gear.potion && !purse.seen.has('pompoen')) ? [potionImg()] : []),
     ...(gear.potion ? [] : gear.bits || []).map((b, i) => {
       const f = new Image();
       f.src = bitImg(b);
@@ -4654,7 +4663,9 @@ function showCoins(pop) {
     })
   );
 } // (and what she has found for the witch's potion, until it is brewed)
-let potionSrc = null;
+let potionSrc = null,
+  potionTap = null,
+  potionCalls = false;
 function potionImg() {
   const i = new Image();
   i.src =
@@ -4666,7 +4677,13 @@ function potionImg() {
       PAPER,
       1
     ).toDataURL());
-  i.className = 'veer drank';
+  i.className = 'veer drank' + (potionCalls ? ' roep' : '');
+  i.addEventListener('pointerdown', e => {
+    if (!potionCalls) return;
+    e.stopPropagation();
+    e.preventDefault();
+    potionTap();
+  });
   return i;
 }
 const bitImgs = {};

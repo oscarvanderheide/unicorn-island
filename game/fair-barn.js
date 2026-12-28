@@ -9,7 +9,7 @@
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
 import { E, C, S as SM, U, P, piece, ink } from './cut.js';
 import { partCard } from './cardfield.js';
-import { ARCH, LINES, SPOTS, PAPERS } from './fair.js';
+import { ARCH, LINES, SPOTS, PAPERS, BARNDOOR } from './fair.js';
 import { PUDDLES } from './fair-puddles.js';
 
 const WALLS = ['#3f6f74', '#457a7e'],
@@ -262,11 +262,97 @@ export function barn(S, fair, choose) {
     walls.add(g);
   };
   wall(x0, ZB, 0, x1 - x0);
-  wall(x0 - 0.05, ZB, -Math.PI / 2, west - ZB);
+  wall(x0 - 0.05, ZB, -Math.PI / 2, west - ZB + 0.2);
   wall(x1 + 0.05, ZB, -Math.PI / 2, east - ZB);
   for (const x of [x0, 11.75, MID + 3.15, x1]) put(walls, box(-0.17, 0, 0.17, HIGH + 0.1), BEAM, x, 0, ZB + 0.2, 0.26);
-  for (const [x, z] of [[x0 - 0.05, west], [x1 + 0.05, east]]) put(walls, box(-0.15, 0, 0.15, HIGH + 0.1), BEAM, x, 0, z, 0.3);
+  for (const [x, z] of [[x0 - 0.05, west + 0.2], [x1 + 0.05, east]]) put(walls, box(-0.15, 0, 0.15, HIGH + 0.1), BEAM, x, 0, z, 0.3);
   put(walls, box(x0, 0, x1, 0.34), BEAM, 0, HIGH - 0.3, ZB + 0.3, 0.3);
+
+  /* ---- left, before them: the same boards on, turned a little towards us, and in them the one door. The same two leaves as in the street, a footprint on each;
+     they slide apart as she comes near, on whichever side ---- */
+  const D = BARNDOOR,
+    HALF = D.wide / 2,
+    LOWER = 3.7,
+    doorway = new THREE.Group();
+  const frontWall = (g, a, b, y, h, i) => put(g, box(a, y, b - 0.03, h), WALLS[i % 2], 0, 0, 0, 0.1);
+  {
+    const g = new THREE.Group();
+    g.position.set(D.x, 0, D.z);
+    g.rotation.y = D.turn;
+    const E = [-1.45, -1.05, -HALF, 0, HALF, 1.25, 1.85];
+    E.slice(1).forEach((b, i) => frontWall(g, E[i], b, i === 2 || i === 3 ? D.high : 0, LOWER, i));
+    // (the frame round the hole, and the rail)
+    for (const s of [-1, 1]) put(g, box(-0.08, 0, 0.08, D.high + 0.08), CREAM, s * (HALF + 0.04), 0, 0.07, 0.08);
+    put(g, box(-HALF - 0.12, 0, HALF + 0.12, 0.16), CREAM, 0, D.high, 0.07, 0.08);
+    put(g, box(-1.42, 0, 1.5, 0.1), BEAM, 0, D.high + 0.32, 0.16, 0.07);
+    put(g, box(-1.5, 0, 1.9, 0.26), BEAM, 0, LOWER - 0.2, 0.08, 0.2);
+    for (const x of [-1.45, 1.87]) put(g, box(-0.13, 0, 0.13, LOWER + 0.1), BEAM, x, 0, 0, 0.26);
+    walls.add(g);
+    // the corner to the wall behind, and on to the front from its other end
+    const c = Math.cos(D.turn),
+      n = Math.sin(D.turn),
+      [ex, ez] = [D.x + 1.87 * c, D.z - 1.87 * n],
+      [fx, fz] = [D.x - 1.45 * c, D.z + 1.45 * n];
+    const along = (xa, za, xb, zb) => {
+      const q = new THREE.Group(),
+        long = Math.hypot(xb - xa, zb - za),
+        k = Math.max(1, Math.round(long / 0.7));
+      q.position.set(xa, 0, za);
+      q.rotation.y = -Math.atan2(zb - za, xb - xa);
+      for (let i = 0; i < k; i++) frontWall(q, (i * long) / k, ((i + 1) * long) / k, 0, LOWER, i);
+      walls.add(q);
+    };
+    along(x0 - 0.05, west + 0.2, ex, ez);
+    along(fx, fz, fx - 0.05, front);
+  }
+  const sole = (g, s, col) => {
+    const oval = (a, b, u, v) => circlePts(1, 7, 24).map(([p, q]) => [0.5 * (u + a * p * (1 + 0.16 * q)), 0.5 * (v + b * q)]);
+    for (const pts of [oval(0.19, 0.3, 0, 0.2), oval(0.14, 0.14, 0.03 * s, -0.33)]) {
+      const m = put(g, pts, col, 0, 1.0, 0.1, 0.02);
+      m.rotation.z = -0.12 * s;
+    }
+  };
+  doorway.position.set(D.x, 0, D.z);
+  doorway.rotation.y = D.turn;
+  doorway.userData.live = doorway.userData.tapWhenVisible = doorway.userData.walkIn = true;
+  const leaves = [-1, 1].map(s => {
+    const slide = new THREE.Group(),
+      g = new THREE.Group(),
+      w = HALF + 0.03;
+    for (let i = 0; i < 2; i++) put(g, box(-w / 2 + (i * w) / 2, 0.05, -w / 2 + ((i + 1) * w) / 2 - 0.015, D.high + 0.1), i % 2 ? '#5fb3a6' : '#6cc0b2', 0, 0, 0, 0.05);
+    for (const y of [0.2, D.high - 0.2]) put(g, box(-w / 2 + 0.02, 0, w / 2 - 0.02, 0.12), CREAM, 0, y, 0.05, 0.03);
+    put(g, circlePts(0.27, 13, 26).map(([a, b]) => [a, b * 1.2]), CREAM, 0, 1.0, 0.06, 0.03);
+    for (const x of [-0.17, 0.17]) put(g, box(-0.03, D.high, 0.03, D.high + 0.4), BEAM, x, 0, 0.05, 0.03);
+    sole(g, s, s < 0 ? '#ef5f86' : '#5aa6d6');
+    slide.add(g);
+    slide.position.z = 0.2;
+    doorway.add(slide);
+    return { slide, s };
+  });
+  root.add(doorway);
+  S.tap(doorway, () => fair.parts.gateway?.(), 'schuurdeur-binnen');
+  // the stick: a push at it, a little beside it, leads her to its middle and through (an island has one S.guide: fair-street.js asks this)
+  fair.parts.steerDoor = (ix, iz) => {
+    if (!fair.gate('stage')) return null;
+    const n = [Math.sin(D.turn), Math.cos(D.turn)],
+      dx = S.girl.x - ox - D.x,
+      dz = S.girl.z - oz - D.z,
+      a = dx * n[0] + dz * n[1],
+      b = dx * n[1] - dz * n[0],
+      l = Math.hypot(ix, iz),
+      p = (ix * n[0] + iz * n[1]) / l;
+    if (Math.abs(p) < 0.5 || a * p > 0.3 || Math.abs(a) > 1.8 || Math.abs(b) > 1.5) return null;
+    const on = Math.sign(p) * (Math.abs(b) > 0.35 && Math.abs(a) < 0.8 ? 0.15 : 0.8),
+      to = Math.max(-1, Math.min(1, -b * 2)),
+      k = l / Math.hypot(on, to);
+    return [(n[0] * on + n[1] * to) * k, (n[1] * on - n[0] * to) * k];
+  };
+  let ajar = 0;
+  const stepDoor = dt => {
+    const near = S.where() === 'regenboog' && fair.gate('stage') && (fair.parts.rolling?.() || Math.hypot(S.girl.x - ox - D.x, S.girl.z - oz - D.z) < 3.4);
+    ajar += ((near ? 1 : 0) - ajar) * Math.min(1, dt * 6);
+    for (const { slide, s } of leaves) slide.position.x = s * (HALF / 2 + (HALF + 0.05) * ajar);
+  };
 
   /* ---- left: her paint shelves, and the bench under them ---- */
   const L0 = x0 + 0.35,
@@ -416,7 +502,7 @@ export function barn(S, fair, choose) {
   pool.renderOrder = 3;
   lamp.add(pool);
   root.add(lamp);
-  gay.push(lamp, ...pots.map(q => q.g), ...rolls.map(q => q.g));
+  gay.push(doorway, lamp, ...pots.map(q => q.g), ...rolls.map(q => q.g));
 
   // nobody goes round behind the walls, or stands in them: she stops a good step inside, where all of her is seen
   S.wall((x0 + 27) / 2, ZB - 3, (27 - x0) / 2 + 0.3, 3);
@@ -464,6 +550,7 @@ export function barn(S, fair, choose) {
     /** wanted: she is here and has no paper yet */
     step(dt, time, wanted) {
       const b = blank();
+      stepDoor(dt);
       for (const [g, w] of shown) {
         g.visible = !b;
         w.visible = b;

@@ -271,8 +271,11 @@ export default async function (t) {
       ok(await until(async () => (await film()) === 'wait', 25), 'stuck in the stage door; the bottle');
       await shot('stuck-roll');
       for (let i = 0; i < 3; i++) {
-        await t.click(W / 2, H / 2);
-        await t.sleep(1200);
+        await until(async () => (await film()) === 'wait', 8);
+        // (the potion's button blinks, and only that starts it)
+        const b = (await js(`(b => b && [b.left + b.width / 2, b.top + b.height / 2])(document.querySelector('#coins .roep')?.getBoundingClientRect())`));
+        await t.click(b[0], b[1]);
+        await t.sleep(700);
       }
       await reach('small', 16);
       await free();

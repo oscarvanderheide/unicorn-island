@@ -63,6 +63,9 @@ export const LINES = {
 };
 /** the two gates in the street, each with an alley behind it (to the bridge, and to the stage door): their middle, and their turn */
 export const ARCH = { garden: [-9.4, 17.2, 0.62], work: [3.4, 17.2, -0.62] };
+/** the workshop's one door, on the inside: in the barn's left wall, which stands a little aslant there, so that one looks at it. Its middle, its turn, and the
+ *  hole in it. Far too small for the big roll. Behind it a short way to the gate in the street, which nobody ever gets to see */
+export const BARNDOOR = { x: 7.95, z: 16.9, turn: 1.18, wide: 1.3, high: 1.95 };
 /** which step opens what for good. (The great doors open a little sooner, as she stands before them: fair.unlock) */
 export const GATES = { stage: 'asked', doors: 'square', bridge: 'ribbon' };
 /** where she is put when a save is opened whose own spot is shut (or has changed) */

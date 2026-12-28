@@ -2,13 +2,12 @@
 // everybody who came to surprise her. Until the surprise all of it is blank white card, seen from the back and held up with a
 // strut and a piece of tape: what she pushes answers once and stands still again, and now and then somebody giggles.
 //   houses       leaning, down both sides, two gates between them, and the town hall at the end: fair-street.js, fair-townhall.js
-//   stage door   at the end of the alley behind the east gate, set aslant
 //   to play with the gumball machine's crank, and the ball bath over in the garden: fair-play.js
 //   guests       a wobble while they are blank. At the surprise they turn round on their foot, one after the other.
 //                Who they are and what each does in colour: fair-guests.js
 // The fairy's film asks for it: fair.parts.square.stage() in the dark, .turnOne() for each of them, .turn() as the clock strikes, .come() and
 // .push() as they all go to the girl with the parcels (fair-fairy.js, docs/islands/regenboog-surprise.md). Not asked for (a save opened after it), they simply stand there in colour.
-import { THREE, card, slab, blob, circlePts, paper, whiteEdge } from './kit.js';
+import { THREE, card, paper, whiteEdge } from './kit.js';
 import { C as LIMB, P, piece } from './cut.js';
 import { LINES, SPOTS } from './fair.js';
 import { street } from './fair-street.js';
@@ -18,16 +17,12 @@ import { keepers } from './fair-keepers.js';
 import { parade } from './fair-parade.js';
 
 const ROSE = '#e8798f',
-  CREAM = '#fff4e2',
   GOLD = '#f0c04e',
   MINT = '#7fcabb',
   SKY = '#86bfe2',
   LILAC = '#b79be3',
   ORANGE = '#ee9a5c',
   PLUM = '#5b4358',
-  // blank card, a little on the blue side: the light here is yellow
-  BLANK = '#f4f5fb',
-  WOOD = '#cbb38f',
   // (the struts behind the blank guests: bare card too. The one coloured thing in the white street is the handle of the workshop's gate)
   STRUT = '#dcdce4',
   TAPE = '#c9ccd8',
@@ -53,116 +48,8 @@ export function square(S, fair) {
     g.add(m);
     return m;
   };
-  /** the coloured group and its blank back: another group, that only shows while the fair is white */
-  const twoSided = (g, back) => {
-    const w = fair.twin(g);
-    w.clear();
-    back(w);
-    root.add(g, w);
-    S.glue(g);
-    S.glue(w);
-    return w;
-  };
-  const stand = (g, back, x, z, turn = 0) => {
-    at(g, x, z, turn);
-    twoSided(g, back);
-  };
   // (the houses, the gates, the paving, the lights)
   const houses = street(S, fair);
-
-  // along the workshop's side low boards
-  const boards = (x0, z0, x1, z1, h) => {
-    const long = Math.hypot(x1 - x0, z1 - z0),
-      n = Math.round(long / 0.62),
-      s = long / n,
-      turn = -Math.atan2(z1 - z0, x1 - x0);
-    const g = new THREE.Group();
-    for (let i = 0; i < n; i++) put(g, [[-s / 2, 0], [s / 2, 0], [s / 2, h], [0, h + 0.18], [-s / 2, h]], i % 2 ? CREAM : ROSE, 0, 0, s * (i + 0.5));
-    stand(
-      g,
-      b => {
-        put(b, box(0, 0, long, h + 0.1), BLANK, 0);
-      },
-      x0,
-      z0,
-      turn
-    );
-  };
-  boards(F.x + 0.7, SPOTS.stage[1] + LINES.stage.wide / 2, F.x + 0.1, LINES.wall.z - 0.6, 2.0);
-
-  /* the stage door: aslant in the row, an arch and one leaf that swings right round and lies flat along the boards */
-  const [dx, dz] = SPOTS.stage,
-    HOLE = 0.8,
-    TOP = 2.0,
-    SKEW = -0.82,
-    arch = (r, y) => [
-      [-r, 0],
-      [r, 0],
-      [r, y - r * 0.55],
-      [r * 0.72, y - r * 0.14],
-      [0, y],
-      [-r * 0.72, y - r * 0.14],
-      [-r, y - r * 0.55]
-    ];
-  const frame = (wall, edge) => {
-    const g = new THREE.Group();
-    g.add(card([[-1.05, 0], [1.05, 0], [1.05, 2.5], [0, 2.85], [-1.05, 2.5]], 0.12, paper(wall), whiteEdge, [arch(HOLE, TOP)]));
-    if (edge) g.add(card(arch(HOLE + 0.14, TOP + 0.14), 0.06, paper(edge), whiteEdge, [arch(HOLE, TOP)]));
-    g.children.at(-1).position.z = edge ? 0.09 : 0;
-    g.userData.walkIn = true;
-    return at(g, dx, dz, SKEW);
-  };
-  {
-    const g = frame('#e9d3f2', GOLD),
-      b = frame(BLANK, '#d5d9e6');
-    const t = fair.twin(g);
-    t.clear();
-    t.add(...b.children);
-    t.userData.walkIn = true;
-    root.add(g, t);
-  }
-  const leaf = new THREE.Group();
-  leaf.userData.live = leaf.userData.walkIn = leaf.userData.tapWhenVisible = true;
-  leaf.position.set(dx + HOLE * Math.cos(SKEW), 0, dz - HOLE * Math.sin(SKEW));
-  {
-    const pts = arch(HOLE - 0.03, TOP - 0.03).map(([x, y]) => [x - HOLE, y]);
-    // blank on the side of the square; on the inside it was never white: warm yellow, with splashes of paint
-    put(leaf, pts, BLANK, 0.03, 0, 0, 0.05);
-    put(leaf, circlePts(0.09, 3, 14), WOOD, 0.08, 0.95, -HOLE * 1.65);
-    put(leaf, pts, '#f3bf4f', -0.03, 0, 0, 0.05);
-    for (const [x, y, r, c] of [
-      [-0.45, 1.3, 0.2, SKY],
-      [-1.05, 0.85, 0.24, ROSE],
-      [-0.5, 0.5, 0.15, MINT]
-    ])
-      put(leaf, blob(0, 0, r, r * 0.85, 40 + r * 100, 20, 0.14), c, -0.075, y, x, 0.03);
-  }
-  root.add(leaf);
-  // warm light that falls out of it, and a few spots of paint on the sill
-  const light = new THREE.Group();
-  light.userData.live = light.userData.walkIn = true;
-  {
-    const m = new THREE.Mesh(
-      slab([[0.75, -0.7], [0.75, 0.85], [-2.7, 2.5], [-3.3, -0.2]], 0.056, 0.002, paper(GOLD), whiteEdge).geometry,
-      new THREE.MeshBasicMaterial({ color: '#ffe08c', transparent: true, opacity: 0.8, depthWrite: false })
-    );
-    light.add(m);
-    for (const [x, z, r, c] of [
-      [-0.5, 0.35, 0.26, SKY],
-      [-1.2, 0.95, 0.2, ROSE],
-      [-1.55, 0.3, 0.14, MINT],
-      [-0.2, -0.2, 0.15, ROSE]
-    ])
-      light.add(slab(blob(x, z, r, r * 0.8, 60 + r * 100, 22, 0.16), 0.062, 0.004, paper(c), paper(c)));
-  }
-  root.add(at(light, dx, dz));
-  let swing = 0;
-  const throughDoor = () => {
-    if (!fair.gate('stage')) return sfx.knock();
-    const [x, z] = S.at([dx + 2.2, dz]);
-    S.walkThen(x, z, () => {}, 0.5);
-  };
-  S.tap(leaf, throughDoor, 'toneeldeur');
 
   /* ---------------- everybody who waits for the surprise ---------------- */
   /** drawing 0: blank, from behind, a strut taped to it; after that its own drawings, one further on */
@@ -462,12 +349,6 @@ export function square(S, fair) {
         here = S.where() === 'regenboog';
       if (white && !fair.parts.staged) held = false;
       houses.step(dt);
-      // the stage door
-      const open = fair.gate('stage');
-      swing += ((open ? 1 : 0) - swing) * Math.min(1, dt * 3);
-      leaf.rotation.y = SKEW + 2.3 * swing;
-      // (in the white street nothing of it shows: only the round handle of the workshop's gate has colour there)
-      light.visible = swing > 0.25 && !fair.white();
       // the guests: blank, or turning round, or in colour
       if (held && wave >= 0) {
         wave += dt;
@@ -533,6 +414,6 @@ export function square(S, fair) {
         state: () => ({ ...houses.state(), white: fair.white(), held, guests: guests.map(q => +q.k.toFixed(1)), acts: guests.map(q => q.act.state()), door: +swing.toFixed(2) })
       }
     },
-    spots: { ...play.spots, ...staff.spots, ...houses.hall.spots, toneeldeur: [dx, 1, dz] }
+    spots: { ...play.spots, ...staff.spots, ...houses.hall.spots }
   };
 }

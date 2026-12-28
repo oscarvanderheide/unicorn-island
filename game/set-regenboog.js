@@ -313,12 +313,9 @@ export default {
           range: 3,
           play: false
         },
-        // the two alleys behind the street's gates, seen from the garden and from the workshop: from straight before them the front
-        // houses would stand between
-        ...[
-          ['steeg-tuin', [-12.7, 14.6, -9.75, 19.4], -13.3, -0.42],
-          ['steeg-werk', [3.75, 14.6, 6.7, 19.4], 7.3, 0.42]
-        ].map(([name, zone, ax, yaw]) => ({
+        // the alley behind the street's garden gate, seen from the garden: from straight before it the front houses would stand between.
+        // (Behind the workshop's gate the picture goes straight to the barn, where she comes in by its door)
+        ...[['steeg-tuin', [-12.7, 14.6, -9.75, 19.4], -13.3, -0.42]].map(([name, zone, ax, yaw]) => ({
           name,
           zone,
           pad: 0.1,

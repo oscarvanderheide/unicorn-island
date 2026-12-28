@@ -8,7 +8,7 @@
 //   white    the same street as blank card: dark windows, no wares, no lights, and struts with tape behind it
 // One half is the mirror of the other, about the middle of the street (x = -3).
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
-import { ARCH, LINES, SPOTS } from './fair.js';
+import { ARCH, LINES, SPOTS, BARNDOOR } from './fair.js';
 import { sweep } from './fair-dark.js';
 import { townhall } from './fair-townhall.js';
 
@@ -686,9 +686,10 @@ export function street(S, fair) {
     [mirror, '#eec07c', '#dba35f']
   ]) {
     // the alley: high along the north, low along the south, or it hides her
-    wall(2.6, m(0) ? col : '#5c9f66', [m(-9.1), 15.7], [m(-12.6), 15.7]);
-    // (it narrows towards the bridge and the stage door, so that a push that way ends up in the middle)
-    wall(0.55, low, [m(-10.75), 18.5], [m(-11.7), 18.5], [m(-12.45), 17.95]);
+    // (behind the workshop's gate nobody ever looks: she is through its other door, in the barn, before the picture is there. One bare wall, seen through the arch)
+    wall(2.6, m(0) ? col : '#5c9f66', [m(-9.1), 15.7], [m(0) ? 7.5 : -12.6, 15.7]);
+    // (it narrows towards the bridge, so that a push that way ends up in the middle)
+    if (!m(0)) wall(0.55, low, [m(-10.75), 18.5], [m(-11.7), 18.5], [m(-12.45), 17.95]);
     // on the garden's side it is a hedge: that is what one sees through the arch (its flowers and its lamps: `shine`, below)
     if (!m(0)) {
       const g = place(airy, -9.1, 15.79);
@@ -726,7 +727,12 @@ export function street(S, fair) {
         i * 0.66
       );
   }
-  wall(2.5, '#eec07c', [6.6, 15.7], [7.5, 16.15]);
+  // (the way to the workshop's other door: nothing to be seen of it, but she keeps to it)
+  for (const [x0, z0, x1, z1] of [
+    [6.2, 15.75, BARNDOOR.x + 0.3, BARNDOOR.z - 0.95],
+    [4.7, 18.0, BARNDOOR.x - 0.35, BARNDOOR.z + 0.85]
+  ])
+    post(x0, z0, -Math.atan2(z1 - z0, x1 - x0), 0, Math.hypot(x1 - x0, z1 - z0));
 
   /* ---------------- the gumball machine, by the sweet shop's wall: as tall as the girls ---------------- */
   const GUMS = [1.62, 10.3],
@@ -1060,7 +1066,7 @@ export function street(S, fair) {
         k = l / Math.hypot(on, to);
       return [(nx * on + nz * to) * k, (nz * on - nx * to) * k];
     }
-    return null;
+    return fair.parts.steerDoor?.(ix, iz) ?? null;
   });
   /* ---------------- the garden's gate: two leaves of blue bars that swing in ---------------- */
   const [gx, gz, gr] = ARCH.garden,
@@ -1085,15 +1091,22 @@ export function street(S, fair) {
     });
   /** right through a gate, whichever side she is on: to the alley's far end, or out onto the street */
   const through = (gate, far) => {
-    const [x, z, r] = gate,
+    // (behind the workshop's: through its other door too)
+    const inner = gate === ARCH.work ? [[7, BARNDOOR.z - 0.05]] : [],
+      [x, z, r] = gate,
       at = d => [x + Math.sin(r) * d, z + Math.cos(r) * d],
       a = side(gate),
       // (the gates stand aslant: right beside the arch, along the houses, she is past its line and still on the street)
       street = a > 0 || (S.girl.x - S.at([x, z])[0]) * (x < -3 ? -1 : 1) < -0.5;
     // down the middle of the arch, from before it to behind it: a straight line past the post kept her shuffling against it
     const way = street
-      ? [...(a > 1.1 || a < 0.5 ? [at(0.95)] : []), at(-0.9), far]
-      : [...(a < -1.1 ? [at(-0.95)] : []), at(0.95), at(2.1)];
+      ? [...(a > 1.1 || a < 0.5 ? [at(0.95)] : []), at(-0.9), ...inner, far]
+      : [
+          ...(inner.length && S.girl.x - S.at([0, 0])[0] > 7.6 ? [far, ...inner] : []),
+          ...(a < -1.1 ? [at(-0.95)] : []),
+          at(0.95),
+          at(2.1)
+        ];
     const next = () => {
       const p = way.shift();
       if (p) S.walkThen(...S.at(p), next, way.length ? 0.3 : 0.5);
@@ -1118,8 +1131,10 @@ export function street(S, fair) {
   };
   const GATE = {
     garden: [ARCH.garden, [-12.1, 17], 'bridge'],
-    work: [ARCH.work, [SPOTS.stage[0] + 2.2, SPOTS.stage[1]], 'stage']
+    work: [ARCH.work, [BARNDOOR.x + 1.35, BARNDOOR.z + 0.15], 'stage']
   };
+  // (the barn's door has it: fair-barn.js)
+  fair.parts.gateway = () => through(...GATE.work);
   for (const { hinge } of leaves) {
     hinge.userData.tapWhenVisible = true;
     S.tap(hinge, () => (fair.gate('bridge') ? through(...GATE.garden) && undefined : sfx.knock()), 'tuinhek');
