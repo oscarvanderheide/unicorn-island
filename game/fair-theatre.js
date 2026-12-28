@@ -1,39 +1,36 @@
-// The theatre in the fair's jungle (docs/islands/regenboog-theatre.md): the guests of the fair play what the two sisters did.
-// Until the surprise nothing shows of it, the wood stands there (fair-jungle.js, `fair.parts.jungle.stage()`); after it a path with two lanterns
-// leads there from the great doors.
-//   a tap on the stage   the scene that waits there plays, a few seconds; then the curtain falls, a bump and a rattle, and it opens on the next
-//   after the last one   they bow, the curtain shuts, and a tap begins again
-// She can walk off at any moment: the play has its own clock and waits where it was. The guests are borrowed from the street for as
-// long as she is on this side (`fair.parts.square.lend`), the lion and the parrot from the jungle.
+// The theatre in the fair's town hall (docs/islands/regenboog-theatre.md): the guests of the fair play what the two sisters did.
+// Rough version. Until the surprise is over nothing shows of it; then the house grows, its front folds aside (fair-townhall.js), and there is a curtain
+// with lamps under the clock, at the end of the street.
+//   a tap on the curtain  the clock strikes, whoever plays runs in behind it, and the scene that waits there plays, a few seconds; then the curtain
+//                         falls, a bump and a rattle, and it opens on the next
+//   after the last one    they bow, the curtain shuts, and a tap begins again
+// She can walk off at any moment: the curtain falls, the guests go back to the street, and the play goes on with the same scene next time. They are only
+// gone from the street (`fair.parts.square.lend`) while the picture is the stage's own, which shows nothing of the street.
 // How it is made: fair-theatre-front.js; the scenes: fair-theatre-play.js.
-import { THREE, slab, blob, paper, whiteEdge, ribbon, facet } from './kit.js';
+import { THREE, paper } from './kit.js';
+import { SPOTS } from './fair.js';
+import { leap } from './fair-guests.js';
 import { run, come, mine, home } from './sister.js';
 import { thePlay, put, box, disc, ramp, carrotCard } from './fair-theatre-play.js';
 import { SAMPLE } from './paperworks.js';
 import { theFront, FLOOR, EDGE } from './fair-theatre-front.js';
 
-/** the middle of the boards, in the set's measure */
-export const STAGE = [11, 32.6];
-const [X, Z] = STAGE,
-  LAMPS = [
-    [1.3, 31.55],
-    [5.0, 32.55]
-  ],
+/** the middle of the boards, in the set's measure, and how large all of it is: as the house it stands in (its floor at the height of the highest step) */
+const K = 0.9,
+  [X, HZ] = SPOTS.hall,
+  Z = HZ - 1.1,
+  LOW = -0.036,
+  // where the picture is the stage's own: [x0, z0, x1, z1]
+  ZONE = [-7.6, 3, 1.6, 13],
   // [middle, long]
   LOGS = [
-    [8.1, 36.6, 2.5],
-    [13.9, 36.6, 2.5],
-    [7.6, 38.1, 2.3],
-    [14.4, 38.1, 2.3]
+    [-5.75, 11.5, 1.7],
+    [-0.25, 11.5, 1.7]
   ],
-  WAY = [
-    [-2.2, 31.0],
-    [-0.6, 32.0],
-    [1.6, 32.7],
-    [4.0, 33.3],
-    [6.4, 34.7],
-    [8.0, 35.6]
-  ],
+  // the house grows and opens: how long after they are together again, and how long it takes
+  LATER = 5,
+  GROW = 3.4,
+  CALL = 1.7,
   // how long the curtain takes, how long it stays shut, and the breath after a scene
   DRAW = 0.9,
   SHUT = 1.7,
@@ -41,22 +38,21 @@ const [X, Z] = STAGE,
 
 export function theatre(S, fair) {
   const { girl, sfx, root } = S,
-    jungle = fair.parts.jungle,
-    open = jungle.stage;
+    open = () => fair.past('ribbon') && !fair.white();
 
   /* ---------------- what stands there ---------------- */
-  const front = theFront(),
+  const front = theFront({ bare: true }),
     house = front.root;
-  house.position.set(X, 0, Z);
+  house.position.set(X, LOW, Z);
+  house.scale.setScalar(K);
   house.userData.live = house.userData.walkIn = true;
   S.glue(front.still);
-  // (it goes down with the wood when she is behind the wall)
-  jungle.wood.add(house);
+  root.add(house);
   const play = thePlay({
     ...Object.fromEntries(['splash', 'sniff', 'sneeze', 'whoosh', 'thud', 'giggle', 'rumble', 'lion', 'pop', 'boing', 'rattle', 'knock', 'clap', 'cheer', 'chime', 'flutter', 'squeak', 'rustle', 'heart', 'hop', 'bonk'].map(k => [k, (...a) => near() && sfx[k]?.(...a)])),
     // (the hippo's horn has rolled down the steps)
     carrot: () => (carrot.lies = true),
-    confetti: (x, y, z, ...a) => near() && S.confetti(...(([wx, wz]) => [wx, y + FLOOR, wz])(S.at([X + x, Z + z])), ...a)
+    confetti: (x, y, z, ...a) => near() && S.confetti(...(([wx, wz]) => [wx, (y + FLOOR) * K, wz])(S.at([X + x * K, Z + z * K])), ...a)
   }, () => (fair.prints().length ? fair.prints() : SAMPLE));
   play.root.position.y = FLOOR;
   house.add(play.root);
@@ -66,63 +62,38 @@ export function theatre(S, fair) {
     g.visible = false;
   }
 
-  // the clearing with its logs, and the path with the lanterns
+  // two benches, left and right of the way up to it
   const ground = new THREE.Group();
   ground.userData.live = true;
   root.add(ground);
-  const sand = paper('#e5c48e');
-  ground.add(slab(ribbon(WAY, 1.35, 77), 0.032, 0.02, sand, whiteEdge));
-  ground.add(slab(blob(X, 36.6, 5.3, 3.35, 33, 60, 0.035), 0.036, 0.02, sand, whiteEdge));
-  for (const [x, z] of LAMPS) {
-    const g = new THREE.Group();
-    g.position.set(x, 0, z);
-    put(g, box(-0.05, 0, 0.05, 2.3), '#4a3550', 0, 0, 0, 0.1);
-    put(g, [[-0.17, 0], [0.17, 0], [0.22, 0.42], [-0.22, 0.42]], paper('#ffe3a0', { extra: { emissive: '#ffc050', emissiveIntensity: 0.95 } }), 0, 2.25, 0, 0.3); // prettier-ignore
-    put(g, [[-0.3, 0], [0.3, 0], [0, 0.26]], '#4a3550', 0, 2.67, 0, 0.32); // prettier-ignore
-    put(g, box(-0.16, 0, 0.16, 0.08), '#4a3550', 0, 0.02, 0, 0.3);
-    ground.add(g);
-  }
   const logs = LOGS.map(([x, z, w]) => {
     const log = new THREE.Group();
     log.userData.live = true;
+    log.position.set(x, 0, z);
     ground.add(log);
-    const bark = facet(new THREE.CylinderGeometry(0.25, 0.25, w, 8, 1, true)),
-      m = new THREE.Mesh(bark, paper('#a8734a'));
-    m.rotation.set(0, 0, Math.PI / 2);
-    m.position.set(x, 0.24, z);
-    m.castShadow = m.receiveShadow = true;
-    log.add(m);
-    const end = Array.from({ length: 8 }, (_, i) => [Math.cos(((i + 0.5) * Math.PI) / 4) * 0.25, Math.sin(((i + 0.5) * Math.PI) / 4) * 0.25]);
-    for (const s of [-1, 1]) {
-      const e = put(log, end, '#e8c795', x + (s * w) / 2, 0.24, z, 0.03);
-      e.rotation.y = Math.PI / 2;
-    }
+    put(log, box(-w / 2, 0, w / 2, 0.08), '#cc4f55', 0, 0.36, 0, 0.44);
+    for (const s of [-1, 1]) put(log, box(-0.06, 0, 0.06, 0.36), '#a8734a', s * (w / 2 - 0.2), 0, 0, 0.36);
     S.glue(log);
     return log;
   });
-  S.glue(ground);
-  // (all of it only while it is open: `x0, z0, x1, z1`)
-  const stops = [
-    [X - 3.5, 31.3, X + 3.5, Z + EDGE],
-    [X - 0.9, Z + EDGE, X + 0.9, Z + EDGE + 0.62],
-    ...LOGS.map(([x, z, w]) => [x - w / 2, z - 0.25, x + w / 2, z + 0.25]),
-    ...LAMPS.map(([x, z]) => [x - 0.1, z - 0.1, x + 0.1, z + 0.1])
-  ].map(([x0, z0, x1, z1]) => {
-    const w = S.wall((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2);
-    return { w, hx: w[2], hz: w[3] };
+  const stops = LOGS.map(([x, z, w]) => {
+    const q = S.wall(x, z, w / 2, 0.25);
+    return { w: q, hx: q[2], hz: q[3] };
   });
 
   /* ---------------- the play ---------------- */
   const [ox, oz] = S.at([0, 0]),
     here = () => S.where() === 'regenboog' && open(),
-    near = () => here() && Math.hypot(girl.x - ox - X, girl.z - oz - Z - 2) < 9;
+    near = () => here() && Math.hypot(girl.x - ox - X, girl.z - oz - HZ - 2) < 9,
+    // (the picture is the stage's)
+    before = () => here() && !S.flying?.() && girl.x - ox > ZONE[0] && girl.x - ox < ZONE[2] && girl.z - oz > ZONE[1] && girl.z - oz < ZONE[3];
   /* the carrot at the foot of the steps: the real unicorn eats it */
   const carrot = { m: carrotCard(), lies: false, eats: -1 };
   carrot.m.userData.live = carrot.m.userData.walkIn = true;
   carrot.m.rotation.z = Math.PI / 2;
   ground.add(carrot.m);
   const CX = X + 0.7,
-    CZ = Z + 2.25;
+    CZ = HZ + 2.7;
   const eat = dt => {
     const u = S.uni;
     carrot.m.visible = carrot.lies;
@@ -165,7 +136,7 @@ export function theatre(S, fair) {
 
   /* on the logs: her sister sits down as soon as they are there, the girl when she taps one. In front of it, as it is seen from here, so that
      nobody ever stands in it */
-  const SEAT = 0.4,
+  const SEAT = 0.34,
     me = {},
     // (a hop onto it, and a hop off: how far on, 0 to 1)
     onLog = new Map(),
@@ -199,7 +170,7 @@ export function theatre(S, fair) {
     const z = S.zus(),
       gx = girl.x - ox,
       gz = girl.z - oz,
-      want = z && z.out && !z.leave && here() && !S.playing() && !S.flying?.() && gx > (sits ? 6.6 : 7.6) && gz > 34.2;
+      want = z && z.out && !z.leave && before() && !S.playing() && gz > (sits ? 8 : 8.8);
     if (sits && (!want || !mine(S, me))) {
       seated = false;
       if (mine(S, me)) {
@@ -219,7 +190,7 @@ export function theatre(S, fair) {
     }
     if (seated) return bottom(z, dt);
     // (on the log the girl is not at)
-    const [x, y] = LOGS[mySeat === 1 || (!mySeat && gx > 12.4) ? 0 : 1];
+    const [x, y] = LOGS[mySeat === 1 || (mySeat === null && gx > X) ? 0 : 1];
     if (run(z, ...S.at([x + (x > X ? -0.4 : 0.4), y + 0.5]), dt, 3)) {
       seated = true;
     }
@@ -235,7 +206,7 @@ export function theatre(S, fair) {
   };
 
   let n = 0,
-    // 'shut' (they are behind the curtain, until the first tap), 'opens', 'waits', 'plays', 'rests', 'closes', 'between'
+    // 'shut' (until the first tap), 'calls' (the clock strikes, and they run in), 'opens', 'waits', 'plays', 'rests', 'closes', 'between'
     does = 'shut',
     t = 0,
     clock = 0,
@@ -252,16 +223,15 @@ export function theatre(S, fair) {
     if (!open() || S.playing()) return;
     if (does === 'shut') {
       then = true;
-      go('opens');
-      sfx.whoosh();
-      sfx.chime();
+      go('calls');
+      fair.parts.hall.strike();
     } else if (does === 'waits') go('plays');
     else if (does === 'opens') then = true;
   };
   const onTap = () => {
     if (S.playing() || !open()) return;
-    if (near()) return tapped();
-    S.walkThen(...S.at([X - 0.2, Z + 3.0]), tapped, 0.8);
+    if (before()) return tapped();
+    S.walkThen(...S.at([X - 0.2, HZ + 4.4]), tapped, 0.8);
   };
   S.tap(house, onTap, 'toneel');
   logs.forEach((log, i) => S.tap(log, sit(i), 'boomstam-' + i));
@@ -278,7 +248,8 @@ export function theatre(S, fair) {
     });
     return { g, two, i };
   });
-  const LOOKS = ['elephant', 'panda', 'lion'],
+  // (only who is not on the street as well)
+  const LOOKS = ['lion', 'lion', 'lion'],
     busyBehind = is => {
       for (const { g, two, i } of feet) {
         const p = clock * (0.55 + i * 0.13) + i * 2,
@@ -309,14 +280,14 @@ export function theatre(S, fair) {
     }
     if (!bird) return;
     const { f } = bird,
-      [bx, bz] = S.at([X + 1.15, Z + 1.3]),
+      [bx, bz] = S.at([X + 1.15, HZ + 0.62]),
       k = Math.min(1, (bird.t += dt) / 1.3),
       e = k * k * (3 - 2 * k),
       laughs = does === 'plays' && t > JOKES[n] - 0.5 && t < JOKES[n] + 0.7;
     f.g.visible = open();
     f.x = bx - 5.5 * (1 - e);
     f.z = bz;
-    f.floatY = f.y = 5.72 + 1.4 * (1 - e) + (laughs ? 0.05 * Math.abs(Math.sin(clock * 16)) : 0);
+    f.floatY = f.y = 4.42 + 1.4 * (1 - e) + (laughs ? 0.05 * Math.abs(Math.sin(clock * 16)) : 0);
     f.face = k < 1 ? 1 : -1;
     f.lean = laughs ? Math.sin(clock * 16) * 0.08 : 0;
     const d = k < 1 ? Math.floor(clock / 0.14) % 2 : laughs ? 4 + (Math.floor(clock / 0.13) % 2) : clock % 4 < 0.5 ? 3 : 0;
@@ -330,6 +301,14 @@ export function theatre(S, fair) {
     const at = s => was < s && t >= s;
     let k = 1;
     if (does === 'shut') k = 0;
+    if (does === 'calls') {
+      k = 0;
+      if (t > CALL) {
+        go('opens');
+        sfx.whoosh();
+        sfx.chime();
+      }
+    }
     if (does === 'opens') {
       k = ramp(t, 0, DRAW);
       if (t > DRAW + 0.35) {
@@ -364,30 +343,65 @@ export function theatre(S, fair) {
     if (does === 'plays' && at(JOKES[n] - 0.45) && near()) sfx.giggle();
     const long = play.scenes[n].long;
     // (shut: nothing of the scene shows through the gap)
-    play.pose(does === 'shut' ? -1 : n, does === 'plays' ? Math.min(t, long) : does === 'rests' || does === 'closes' ? long : 0);
-    const peep = busyBehind(does === 'shut');
+    play.pose(does === 'shut' || does === 'calls' ? -1 : n, does === 'plays' ? Math.min(t, long) : does === 'rests' || does === 'closes' ? long : 0);
+    const peep = busyBehind(does === 'shut' || does === 'calls');
     front.curtain(k, { peep, sway: clock, push: does === 'between' ? [Math.sin(t * 3.1) * 1.5, 0.14 * Math.max(0, Math.sin(t * 7))] : null });
+  };
+
+  /* the house grows, once, while she is there to see it; opened later it simply is so */
+  let grown = null,
+    late = 0;
+  const grow = dt => {
+    if (!open()) return (grown = 0);
+    if (grown === null) return (grown = 1);
+    if (grown >= 1) return 1;
+    const onStreet = here() && girl.x - ox > -9.5 && girl.z - oz < 26;
+    if (!onStreet) return (grown = 1);
+    if (S.playing() || (late += dt) < LATER) return grown;
+    if (!grown) {
+      fair.parts.hall.strike();
+      sfx.rumble?.();
+    }
+    return (grown = Math.min(1, grown + dt / GROW));
+  };
+  /* the hippo dances before the cake shop, in the stage's own picture: she runs in by herself, up the steps, and back again */
+  let hippo = null;
+  const hippoIn = dt => {
+    hippo ||= fair.parts.square.borrow('nijlpaard');
+    if (hippo) leap(S, hippo, ...S.at([X - 1.9, HZ + 2.1]), dt);
+  };
+  const hippoOut = () => {
+    if (hippo) hippo.way = 0;
+    hippo = null;
   };
 
   return {
     step({ dt }) {
-      const is = open();
-      ground.visible = is;
-      house.visible = is;
+      const is = open(),
+        up = grow(dt);
+      fair.parts.hall.open(up);
+      ground.visible = up >= 1;
+      house.visible = up > 0.45;
       for (const { w, hx, hz } of stops) {
-        w[2] = is ? hx : -9;
-        w[3] = is ? hz : -9;
+        w[2] = up >= 1 ? hx : -9;
+        w[3] = up >= 1 ? hz : -9;
       }
-      const here2 = here() && girl.z - oz > 28 && !S.flying?.();
-      // (they come over while she is on the path, and are back in the street when she is)
-      const want = here2 && girl.x - ox > (lent ? 4.7 : 5.2);
+      const here2 = before() && up >= 1;
+      if (!here2 && does !== 'shut') {
+        // (she walks off: shut it is, and it waits with this scene)
+        go('shut');
+        then = false;
+        hippoOut();
+      }
+      if (does === 'calls' && here2) hippoIn(dt);
+      const want = here2 && does !== 'shut' && does !== 'calls';
       if (want !== lent) {
         lent = want;
+        if (lent) hippoOut();
         fair.parts.lion?.lend(lent);
       }
       // (every frame: the street ends it by itself when the story goes on)
       fair.parts.square?.lend?.(lent);
-      // (he sleeps behind the scenery until it is his turn)
       if (lent && fair.parts.lion) fair.parts.lion.f.g.visible = false;
       if (mySeat !== null) {
         if (girl.walking || S.playing() || S.riding?.() || !is) {
@@ -397,38 +411,42 @@ export function theatre(S, fair) {
       }
       sister(dt);
       down(dt);
-      if (is && here2) {
-        step(dt);
-        eat(dt);
-      }
+      if (is && here() && girl.z - oz < 27) step(dt);
+      if (here2) eat(dt);
       prompter(dt);
     },
     toys: {
       toneel: {
-        state: () => ({ open: open(), n, does, t: +t.toFixed(2), lent, sits: seated, mine: mySeat, carrot: carrot.lies, of: count(), at: [ox + X, 2, oz + Z + 1] }),
+        state: () => ({ open: open(), n, does, t: +t.toFixed(2), lent, sits: seated, mine: mySeat, carrot: carrot.lies, of: count(), at: [ox + X, 2, oz + HZ], grown }),
         tap: tapped,
+        /** the house shut again, to see it open */
+        again: () => {
+          grown = 0;
+          late = LATER;
+        },
         go: (k, what = 'waits') => {
           n = k;
           go(what);
         }
       }
     },
-    spots: { toneel: [X, 2, Z + 1] },
+    spots: { toneel: [X, 2, HZ] },
     shots: [
       {
         name: 'toneel',
-        zone: [4.6, 27, 26, 45],
-        when: open,
+        zone: ZONE,
+        when: () => open() && grown >= 1,
+        pad: 0,
         ax: X,
-        az: 35.2,
-        fx: 0.3,
-        fz: 0.75,
-        lag: 0.7,
-        span: 17,
-        tall: 9.5,
-        rise: 0.2,
+        az: 10.6,
+        fx: 0.25,
+        fz: 0.4,
+        lag: 0.8,
+        span: 13.5,
+        tall: 9,
+        rise: 0.17,
         riseTall: 0.26,
-        ly: 2.45,
+        ly: 2.7,
         fy: 1,
         dof: 0.4,
         range: 5

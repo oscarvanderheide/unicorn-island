@@ -20,7 +20,8 @@ export { FLOOR, EDGE };
 const bow = (cx, cy, rx, ry, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos(a0 + ((a1 - a0) * i) / n) * rx, cy + Math.sin(a0 + ((a1 - a0) * i) / n) * ry]);
 const leaf = k => [[0, 0], [0.2, 0.32], [0.2, 0.74], [0, 1.2], [-0.2, 0.74], [-0.2, 0.32]].map(([x, y]) => [x * k, y * k]); // prettier-ignore
 
-export function theFront() {
+/** `bare`: only boards, footlights, scallops and curtain, for inside a house (fair-townhall.js) */
+export function theFront({ bare = false } = {}) {
   const root = new THREE.Group(),
     still = new THREE.Group(),
     glow = paper('#ffdf86', { extra: { emissive: '#ffb94a', emissiveIntensity: 0.55 } });
@@ -29,11 +30,12 @@ export function theFront() {
   still.add(slab([[-2.85, -1.15], [2.85, -1.15], [2.85, EDGE], [-2.85, EDGE]], FLOOR, 0.1, paper(WOOD), paper(WOOD2))); // prettier-ignore
   put(still, box(-2.85, 0, 2.85, FLOOR - 0.08), WOOD2, 0, 0, EDGE - 0.06, 0.08);
   for (let i = -5; i <= 5; i++) put(still, box(-0.012, 0.04, 0.012, FLOOR - 0.12), '#8f5f3b', i * 0.5, 0, EDGE - 0.01, 0.02);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 3 && !bare; i++) {
     const h = 0.18 * (3 - i),
       z = EDGE + i * 0.2;
     still.add(slab([[-0.85, z], [0.85, z], [0.85, z + 0.2], [-0.85, z + 0.2]], h, h, paper(i % 2 ? '#e4cdb4' : '#efdcc6'), paper('#c9ab8c'))); // prettier-ignore
   }
+  if (!bare) {
   // what closes it off behind
   put(still, box(-3.1, 0, 3.1, 4.6), '#4a3550', 0, 0, -1.12, 0.06);
   for (const s of [-1, 1]) {
@@ -64,8 +66,10 @@ export function theFront() {
     put(s, [...bow(0, -0.03, 0.21, 0.2, Math.PI * 1.1, Math.PI * 1.9, 12), ...bow(0, 0.02, 0.19, 0.16, Math.PI * 1.9, Math.PI * 1.1, 12)], '#4a3550', 0, 0, 0.09, 0.02);
     for (const x of [-0.27, 0.27]) put(s, disc(0.06, 0, 0, 12), '#f3a27a', x, -0.06, 0.085, 0.015);
   }
+  }
   // footlights
   for (let i = 0; i < 7; i++) put(still, bow(0, 0, 0.19, 0.19, 0, Math.PI, 12), glow, -2.31 + i * 0.77, FLOOR, EDGE - 0.08, 0.07);
+  if (!bare) {
   // big leaves all round
   const R = rng(17);
   for (const s of [-1, 1])
@@ -73,6 +77,7 @@ export function theFront() {
   for (let i = 0; i < 9; i++) {
     const a = (Math.PI * (i + 0.5)) / 9;
     put(still, leaf(1), LEAVES[i % 3], Math.cos(a) * 2.7, 4.6 + Math.sin(a) * 1.2, 0.86, 0.03).rotation.z = a - Math.PI / 2;
+  }
   }
   // the scalloped edge the curtain hangs behind
   for (let i = 0; i < 9; i++) put(still, [...bow(0, 0, 0.31, 0.27, Math.PI, TAU, 12), [0.31, 0.55], [-0.31, 0.55]], i % 2 ? RED2 : RED3, -2.24 + i * 0.56, 3.92, 1.0 - (i % 2) * 0.03, 0.03);

@@ -1001,7 +1001,7 @@ export function street(S, fair) {
   stands.userData.live = true;
   stands.add(town, blank, gums, gumsBare, ...hall.groups);
   root.add(stands, crank);
-  for (const g of [town, blank, gums, gumsBare, ...hall.groups.slice(0, 2)]) S.glue(g);
+  for (const g of [town, blank, gums, gumsBare, ...hall.groups.slice(0, 2), ...hall.glue]) S.glue(g);
 
   /* ---------------- light on the ground: under the lanterns, before the shops ---------------- */
   const light = (list, y = 0.052) => {

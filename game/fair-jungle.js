@@ -598,9 +598,10 @@ export function jungle(S, fair) {
     ['curtain', 12.0, 30.9, 8.6, 1]
   ])
     plant(p, tall);
+  // (rough version: the theatre is in the town hall now, so here it stays wood. When that holds, the second way and what asks for it can go)
   /* the east of it stands two ways: until the surprise it is all wood; after it a path goes through it from the doors to the theatre
      (fair-theatre.js), and the wood stands round that */
-  const stage = () => fair.past('ribbon') && !fair.white(),
+  const stage = () => false,
     ways = [false, true].map(is => {
       const [t, w] = [tall, wood].map(parent => {
         const g = new THREE.Group();
