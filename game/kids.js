@@ -464,6 +464,17 @@ export const liaanPoints = who => ({
   reach: rig(KID[who], 'side', 'liaanr', 0).handN
 });
 const clamp01 = v => Math.max(0, Math.min(1, v));
+/** how steep her arm goes up in the poses that touch a spot on a wall (radians) */
+const REACH = { reik: 0.84, reikm: 0.68, reikv: 0.42 },
+  /** how far her pointing finger sticks out past the middle of her hand */
+  FINGER = 14;
+/** the tip of that finger, seen from the side: [ahead of her middle, above the ground], in the world's measure */
+export function reachOf(who, pose) {
+  const { shN, handN } = rig(KID[who], 'side', pose, 0),
+    [dx, dy] = [handN[0] - shN[0], handN[1] - shN[1]],
+    k = 1 + FINGER / Math.hypot(dx, dy);
+  return [(shN[0] + dx * k - 100) / 200, (KID[who].foot - shN[1] - dy * k) / 200];
+}
 function rig(o, view, pose, f) {
   // ('duik': lying along under water, both arms ahead as in 'up')
   const diving = pose === 'duik';
@@ -896,6 +907,16 @@ function rig(o, view, pose, f) {
     if (pose === 'wijs') {
       r.handN = [cx + 13 + A * 1.15, sh - A * 0.5];
       r.bent = true;
+      r.finger = true;
+    }
+    // her finger on a spot of the drawing in the egg's cave (set-hol.js): 'reik' steep up, just past her face; 'reikm' and 'reikv' lower before her
+    if (REACH[pose]) {
+      const [c, n] = [Math.cos(REACH[pose]), Math.sin(REACH[pose])];
+      // (Anna's short arm a little longer, or her hand is behind her head)
+      const long = Math.max(A * 1.5, 62);
+      r.handN = [cx + 13 + long * c, sh - long * n];
+      r.bent = true;
+      r.finger = true;
     }
     // jumping bales of straw (strawjump.js). 'bok' the leapfrog: her legs out before her, one each side, her hands down on the top bale;
     // 'sprong' the hop: one leg far ahead, the other behind, her arms up; 'duw' both hands flat against the pile;
@@ -2957,7 +2978,16 @@ function kidSide(g, o, R, wear, eyes) {
   // near arm with a round hand (thinking, it is bent up to her chin: drawn after her face)
   if (!R.think && !R.armless) {
     if (R.elbowN) piece(g, sk, U(C(...R.shN, ...R.elbowN, 6.5, 7), C(...R.elbowN, ...R.handN, 7, 8)));
-    else piece(g, sk, C(...R.shN, ...R.handN, 6.5, 8));
+    else if (R.finger) {
+      // (one finger out: what she points at is where it ends)
+      const [dx, dy] = [R.handN[0] - R.shN[0], R.handN[1] - R.shN[1]],
+        k = (FINGER - 3.4) / Math.hypot(dx, dy);
+      piece(
+        g,
+        sk,
+        U(C(...R.shN, ...R.handN, 6.5, 7.5), C(...R.handN, R.handN[0] + dx * k, R.handN[1] + dy * k, 4, 3.4))
+      );
+    } else piece(g, sk, C(...R.shN, ...R.handN, 6.5, 8));
     if (on) piece(g, o.skin, E(...R.handN, 6, 6), 0.4);
     if (boy) sleeve(g, sc, R.shN, R.elbowN || R.handN);
   }
