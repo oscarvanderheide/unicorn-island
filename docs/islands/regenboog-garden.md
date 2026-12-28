@@ -106,10 +106,11 @@ Every ride goes differently, so there is a reason to get in again (`fair-wheel.j
 
 - **It stops at the tap.** A tap on the wheel or on a seat: at once it slows down and stands still within about three seconds, never faster than it went, with a seat at the bottom. A long wait, or a wheel that first
   speeds up, loses her.
-- **They stand in line.** She stands before it on the planks, her sister and the unicorn after her. Three of the square come running and join the end of the line, side by side along the
-  bank: the elephant, the hippo and the giraffe (`fair-wheel-guests.js`). They are the same three (`borrow` in `fair-square.js`), never a second one.
-- **They get in one by one.** The first hops into the seat that hangs there, it brings the next empty one and stops again, till everybody sits. She gets the seat she tapped only if that one is just coming down
-  when the wheel stops: turning on to it is the long wait again. Then it chimes and off it goes.
+- **All three get in at once.** She stands at the end of the planks, her sister and the unicorn a step behind her on either side. She hops into the seat at the bottom, they into the two beside it, so that no two
+  cross. Then it chimes and off it goes: well under ten seconds after the tap, because getting in one by one with everybody was too long a wait. She gets the seat she tapped only if that one is just coming down when
+  the wheel stops: turning on to it is the long wait again.
+- **The guests do not hold it up.** Three of the square come running: the elephant, the hippo and the giraffe (`fair-wheel-guests.js`). They are the same three (`borrow` in `fair-square.js`), never a second one. They
+  stand at the planks' end, and each hops into an empty seat as it swings by the bottom.
 - **Out** (a tap on the planks, or left alone): it stops within the same three seconds, and whoever is at the bottom then gets out, after that the girls, then the guests. To the next one it starts softly after a breath and goes only a little faster than a ride: a stop followed at once by a dash read as not stopping at all.
 - **Only then there is something to play with.** Before that a tap makes somebody in the line hop.
 - **Eight seats, no two alike** (`fair-wheel-seats.js`): a bath full of foam, a teapot that bows and pours, a nest with a chick that flies a round, a cloud that rains, a basket whose balloons pull it up while two slip off, a shell that

@@ -1,9 +1,10 @@
 // The big wheel in the garden's pond (docs/islands/regenboog-garden.md, "The big wheel"). Eight seats, no two alike (fair-wheel-seats.js).
 //   a tap      at once it slows down and stands still within about three seconds, never faster than it went, with a seat at the bottom
-//              (the one she tapped if that is just coming down). They walk out on its planks and stand in line, and three of the square
-//              come running and join it (fair-wheel-guests.js)
-//   getting in the first in the line hops into the seat that hangs there, it brings the next empty one, the next hops in, till
-//              everybody has a seat. Nothing else can be played with before that
+//              (the one she tapped if that is just coming down). The girls and the unicorn walk out on its planks
+//   getting in all three hop in at once: she into the seat at the bottom, the others into the ones beside it. Nothing else can be
+//              played with before that
+//   the guests three of the square come running (fair-wheel-guests.js). It does not wait for them: they stand at the planks' end and
+//              each hops into an empty seat as it swings by
 //   riding     off it goes. A tap on any seat and it does what it does; anywhere else is a shove: faster, the seats swing out, and low
 //              down they slap the water so that the flamingos flap. Over the top for the first time each seat shows by itself what it can
 //   getting out  left alone for a while, or a tap on the planks: it stands still within about three seconds, and then each gets out
@@ -141,16 +142,22 @@ export function bigWheel(S, fair, splash) {
     sfx.ratchet();
   };
   const hop = (i, v) => (leaps[i] = v);
-  // the line: the first at the wheel, the next where the planks begin, the rest side by side along the bank, so that nobody hides anybody
+  // the guests' line: the first at the wheel, the next where the planks begin, the third on the bank, far enough apart that
+  // nobody hides anybody
   const LINE = [
       [wx, END + 0.35],
-      [wx - 0.45, 9.75],
-      [wx - 1.2, 10.95],
-      [wx - 2.25, 11.2],
-      [wx - 3.3, 11.3],
-      [wx - 4.15, 11.4]
+      [wx - 0.5, 10.7],
+      [wx - 2.5, 11.3]
     ],
     spot = n => LINE[Math.min(n, LINE.length - 1)];
+  // where the three wait to hop in all at once, and which seat each takes, seen from the one at the bottom: she the bottom one,
+  // her sister the one to its left, the unicorn the one to its right, so that no two cross
+  const BY = [
+      [0, END + 0.35],
+      [-0.55, END + 0.85],
+      [0.55, END + 1.3]
+    ],
+    SIDE = [0, 7, 1];
   let riders = [],
     quit = null;
   const play = seatPlay(S, { at: cup, groups: [...cups.children], hop, tilt, race: () => (push = 1.9) }),
@@ -186,9 +193,11 @@ export function bigWheel(S, fair, splash) {
     halt = { go: coast(v, i === undefined ? v * 1.2 : far(i)), until: wait };
   };
   const all = SEATS.map((_, i) => i),
+    middle = i => ![i, (i + 7) % 8, (i + 1) % 8].some(j => crowd.has(j)),
     /** (from a tap on the wheel: an empty seat, the one she tapped if it is just coming down) */
     halting = (want, wait) => {
-      const free = all.filter(i => !crowd.has(i));
+      // (one with an empty seat on either side, for the other two)
+      const free = all.filter(middle);
       stop(wait, free.includes(want) ? [want] : [], free);
     };
   /** which seat is under the finger, by how near its middle is: -1 for none */
@@ -221,17 +230,17 @@ export function bigWheel(S, fair, splash) {
       u = S.uni && !S.uni.away ? S.uni : null,
       near = f => Math.hypot(f.x - girl.x, f.z - girl.z) < 9;
     // (`c` the seat, -1: still in line; `k` how far into it, `off` how far out of it; `there`: at its place in the line)
-    riders = [girl, ...(z && z.out && near(z) ? [z] : []), ...(u && near(u) ? [u] : [])].map((f, i) => ({
+    // (`i` 0 she, 1 her sister, 2 the unicorn: its place beside the planks' end and its side)
+    riders = [girl, z && z.out && near(z) ? z : null, u && near(u) ? u : null].flatMap((f, i) => !f ? [] : [{
       f,
       i,
       c: -1,
       k: 0,
       off: 0,
-      place: i,
       there: false,
       shown: false,
       done: false
-    }));
+    }]);
     let q = 0,
       calm = 0,
       down = 0,
@@ -304,46 +313,53 @@ export function bigWheel(S, fair, splash) {
         if (phase === 'ride') calm += dt;
         if (phase !== 'out' && ((inp?.y > 0.5 && q > 1) || calm > 26)) leave();
         // the line: whoever is in front has place 0
-        const line = [...waiting(), ...crowd.line()];
-        line.forEach((m, n) => (m.place = n));
+        crowd.line().forEach((m, n) => (m.place = n));
         const hopping = riders.some(r => (r.c >= 0 && r.k < 1) || (r.off && !r.done)) || crowd.busy();
         if (phase === 'line') {
-          // (everybody in the line, or it has taken too long: then the wheel stops)
-          rest = line.every(m => m.there) || q > 11 ? rest + dt : 0;
-          if (rest > 0.5) {
-            crowd.dismiss(true);
+          // (the girls and the unicorn beside the planks' end, or it has taken too long. Nobody waits for the guests)
+          rest = waiting().every(r => r.there) || q > 11 ? rest + dt : 0;
+          if (rest > 0.2) {
+            for (const r of waiting())
+              if (!r.there) {
+                r.done = true;
+                r.f.walking = false;
+              }
             phase = 'board';
-            // (stopped, or nearly: from here it brings seat after seat)
+            rest = 0;
+            // (stopped, or nearly: else it brings a seat from here)
             if (!halt?.go) halt = null;
-            rest = 0.2;
           }
         } else if (phase === 'board') {
-          if (hopping) rest = 0;
-          else if ((rest += dt) > 0.15) {
-            const m = line[0];
-            if (!m) {
-              // (all in: a moment, and off it goes)
-              if (rest > 0.8) {
-                phase = 'ride';
-                halt = null;
-                aim = -1;
-                calm = 0;
-                sfx.chime();
-                sfx.cheer();
+          const todo = waiting();
+          if (todo.length) {
+            if (aim < 0 || !middle(aim)) bring(first(all.filter(middle)));
+            if (brought()) {
+              // (all at once)
+              for (const r of todo) {
+                r.c = (aim + SIDE[r.i]) % 8;
+                r.from = [r.f.x, r.f.z, (r.f.y || 0) + (r.f.lift || 0)];
               }
-            } else {
-              const free = SEATS.map((_, i) => i).filter(i => !crowd.has(i) && !riders.some(r => r.c === i));
-              if (aim < 0 || !free.includes(aim)) bring(m === riders[0] && free.includes(asked) ? asked : first(free));
-              if (brought() && m.there) {
-                if (m.q) crowd.board(m, aim);
-                else {
-                  m.c = aim;
-                  m.from = [m.f.x, m.f.z, (m.f.y || 0) + (m.f.lift || 0)];
-                  sfx.hop();
-                }
-                rest = 0;
-              }
+              sfx.hop();
+              rest = 0;
             }
+          } else if (hopping) rest = 0;
+          else if ((rest += dt) > 0.6) {
+            // (all in: a moment, and off it goes)
+            phase = 'ride';
+            halt = null;
+            aim = -1;
+            calm = 0;
+            sfx.chime();
+            sfx.cheer();
+          }
+        } else if (phase === 'ride') {
+          // the guests hop into an empty seat as it swings by the bottom: it does not stop for them
+          const m = crowd.line()[0];
+          if (m?.there && w > 0.15 && w < 0.9 && !crowd.busy()) {
+            const i = all.find(
+              i => !crowd.has(i) && !riders.some(r => r.c === i) && cup(i).togo > w * 0.2 && cup(i).togo < w * 0.6
+            );
+            if (i !== undefined) crowd.board(m, i);
           }
         } else if (phase === 'out' && !hopping) {
           // whoever the stop brought down gets out, a girl or a guest; from there the girls first
@@ -368,7 +384,7 @@ export function bigWheel(S, fair, splash) {
           if (f === u) u.busy = true;
           if (r.done) continue;
           if (r.c < 0) {
-            r.there = run(f, ...S.at(spot(r.place)), dt, 3.4);
+            r.there = run(f, ...S.at([wx + BY[r.i][0], BY[r.i][1]]), dt, 3.4);
             // (her sister looks back at who comes running)
             if (r.there)
               f.view =
