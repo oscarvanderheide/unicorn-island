@@ -62,7 +62,7 @@ import huis from './set-huis.js';
 import wei from './set-wei.js';
 import { THINGS } from './things.js';
 import { ding } from './giant.js';
-import { piece, line, S as S2 } from './cut.js';
+import { piece, line, S as S2, footOf } from './cut.js';
 import { seatSheet } from './seats.js';
 import { umbrellaTree, pineTree } from './flowercards.js';
 import { uniPet } from './unipet.js';
@@ -571,10 +571,13 @@ const treeCards = new Map();
 function treeCard(key, D, W, H) {
   let k = treeCards.get(key);
   if (!k) {
-    const map = lazyTex(() => cutout(D.w, D.h, D.draw, PAPER, 1.6));
+    // (it stands on its lowest paper: footOf in cut.js)
+    const foot = footOf(D),
+      map = lazyTex(() => cutout(D.w, D.h + foot.pad, D.draw, PAPER, 1.6));
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 4;
     k = {
+      foot,
       get cv() {
         return map.image;
       },
@@ -592,9 +595,13 @@ function treeCard(key, D, W, H) {
     };
     treeCards.set(key, k);
   }
-  const geo = new THREE.PlaneGeometry(W, H);
-  geo.translate(0, H / 2, 0);
+  const unit = H / D.h,
+    tall = H + k.foot.pad * unit,
+    under = (k.foot.pad + k.foot.low) * unit,
+    geo = new THREE.PlaneGeometry(W, tall);
+  geo.translate(0, tall / 2 - under, 0);
   const m = new THREE.Mesh(geo, k.mat);
+  m.userData.under = under;
   m.castShadow = true;
   m.customDepthMaterial = k.depth;
   m.userData.live = true;
@@ -1810,6 +1817,7 @@ function buildSet(def) {
       }
     });
   }
+  ontoGround(s);
   bake(root);
   s.farTrees = glueTrees(s);
   into = null;
@@ -1857,6 +1865,42 @@ function topAt(x, z, h) {
     }
   }
   return best;
+}
+/** what stands a hair under the card that is drawn there (a lawn or a path lies a little over the floor it is on) goes up onto it: trees, the
+ *  plants of a card field, and every standCard. `userData.inGround` on a card, or on the group it is in: it is meant to be in it */
+const DIP = 0.07;
+function ontoGround(s) {
+  const [ox, oy, oz] = s.root.position.toArray(),
+    hits = [];
+  /** how far up from (x, y, z), the set's measure */
+  const up = (x, y, z) => {
+    let best = 0;
+    for (const { m, box } of s.slabs) {
+      if (box[4] <= y + 0.002 || box[4] > y + DIP || x < box[0] || x > box[2] || z < box[1] || z > box[3]) continue;
+      footRay.set(footFrom.set(x + ox, box[4] + oy + 0.05, z + oz), footDown);
+      footRay.far = 0.1;
+      hits.length = 0;
+      m.raycast(footRay, hits);
+      for (const h of hits) if (h.face && h.face.normal.y > 0.9) best = Math.max(best, h.point.y - oy - y);
+    }
+    return best;
+  };
+  for (const t of s.trees) if (t.card) t.g.position.y += up(t.x, t.g.position.y, t.z);
+  const v = new THREE.Vector3(),
+    k = new THREE.Vector3();
+  s.root.traverse(o => {
+    if (o.userData.field) o.userData.field.rise(up);
+    if (!o.userData.stands) return;
+    for (let q = o; q; q = q.parent) if (q.userData.inGround) return;
+    o.getWorldPosition(v);
+    const { x, z } = v,
+      d = up(x - ox, v.y - oy, z - oz);
+    if (!d) return;
+    // (with the groups that turn about its foot: what else hangs in them comes along)
+    let g = o;
+    while (g.parent !== s.root && Math.hypot(g.parent.getWorldPosition(v).x - x, v.z - z) < 0.02) g = g.parent;
+    g.position.y += d / g.parent.getWorldScale(k).y;
+  });
 }
 /** every tree of a set once more, all glued into one piece that stands still: what is drawn of them while she is on another
  *  set (a tree only moves when she taps it). The trees themselves are shown again the moment she steps onto their set */
@@ -1913,7 +1957,7 @@ function glueTrees(s) {
     if (!m || !m.geometry.parameters) continue;
     let lot = cardLots.get(m.material.uuid);
     if (!lot) cardLots.set(m.material.uuid, (lot = { m, list: [] }));
-    lot.list.push({ t, hw: m.geometry.parameters.width / 2, H: m.geometry.parameters.height });
+    lot.list.push({ t, hw: m.geometry.parameters.width / 2, H: m.geometry.parameters.height, under: m.userData.under || 0 });
   }
   s.farCards = [];
   for (const lot of cardLots.values()) {
@@ -1950,11 +1994,11 @@ function layFarCards(s) {
   for (const { m, list } of s.farCards) {
     const P = m.geometry.attributes.position.array,
       N = m.geometry.attributes.normal.array;
-    list.forEach(({ t, hw, H }, i) => {
+    list.forEach(({ t, hw, H, under }, i) => {
       const a = Math.atan2(cx - (t.x + s.ox), cz - (t.z + s.oz)) * 0.85,
         rx = Math.cos(a) * hw,
         rz = -Math.sin(a) * hw,
-        y = t.g.position.y,
+        y = t.g.position.y - under,
         k = i * 12;
       P.set([t.x - rx, y, t.z - rz, t.x + rx, y, t.z + rz, t.x + rx, y + H, t.z + rz, t.x - rx, y + H, t.z - rz], k);
       for (let j = 0; j < 4; j++) N.set([Math.sin(a), 0, Math.cos(a)], k + j * 3);
@@ -2134,6 +2178,24 @@ function makeFigure(name, spec0) {
     h = h0,
     size = size0,
     kid = kid0;
+  // it stands on its lowest paper (footOf in cut.js): the card is longer below when the drawing runs off it, and `sole` is how much
+  // bare card is left under its feet, which goes into the ground. Not a drawing that hangs high on its card (a bird, a cloud), and not the girls
+  let sole = 0;
+  if (!kid && draw && spec0.sole !== false) {
+    // (the lowest of standing and walking)
+    const feet = [0, 1, 2].slice(0, spec0.thing ? 1 : frames || 1).map(i => footOf(spec0, i)),
+      low = Math.min(...feet.map(q => q.low)),
+      pad = Math.max(...feet.map(q => q.pad));
+    size *= (h + pad) / h;
+    h += pad;
+    if (low + pad < h * 0.12) sole = ((low + pad) / h) * size;
+    // (a thing whose drawings do not all reach as low, a pine that sleeps and wakes: each on its own foot)
+    if (spec0.thing && frames > 1)
+      sole = i => {
+        const l = footOf(spec0, i).low + pad;
+        return l < h * 0.12 ? (l / h) * size : 0;
+      };
+  }
   // (`shared`: many of the same thing, one set of drawings between them: the lane's eighteen pines)
   const views = { side: draw, front, back },
     cache = spec0.shared ? (spec0.drawings ??= new Map()) : new Map();
@@ -2187,6 +2249,7 @@ function makeFigure(name, spec0) {
     h,
     W,
     H,
+    sole,
     // (more drawings than a walk has are a walk, unless the figure says it is `still`: the gummy bear's colours)
     cyc: frames > WALK && !spec0.still,
     view: 'side',
@@ -2361,9 +2424,17 @@ function makeFigure(name, spec0) {
   return fig;
 }
 const fig = (name, k) => makeFigure(name, FIGS[k]);
+/** how much bare card under its feet a figure has in the ground: only while it stands on some, not in the water, held or put at a height */
+const soleOf = f => {
+  if (!f.sole || f.floatY !== undefined || f.lift || f.flat || f.sink) return 0;
+  const on = f.stood?.f;
+  if (on && (on.swim || on.wade)) return 0;
+  // (on ground that rolls one foot is in it sooner than the other above it: half)
+  return (typeof f.sole === 'function' ? f.sole(f.frame) : f.sole) * (on && on.fn && !f.thing && !f.spec?.thing ? 0.5 : 1);
+};
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {
-  return f.kid && /^(sit|roei|ride|bal|glijv?|wip\w|lig\d+)$/.test(f.poseName || '')
+  return f.kid && /^(sit|roei|boot|vaar|ride|bal|glijv?|wip\w|lig\d+)$/.test(f.poseName || '')
     ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
     : 0;
 }
@@ -9608,7 +9679,7 @@ function frame(now) {
                 ? Math.floor(f.flossClock / STEP) % FLOSS
                 : f.poseName === 'scratch'
                   ? f.scratch || 0
-                  : f.poseName === 'graaf' || f.poseName === 'roei' || f.poseName === 'sup'
+                  : f.poseName === 'graaf' || f.poseName === 'roei' || f.poseName === 'vaar' || f.poseName === 'sup'
                     ? f.stroke || 0 // (digging: which drawing, and for how long, is the spade's to say: beach2.js)
                     : 0,
           f.view
@@ -9629,7 +9700,7 @@ function frame(now) {
       }
       if (f.act) f.act(tick); // what only this one does (the duck bobs and dives)
       // pose = position snapped to the frame, so even a hop moves in little steps
-      f.pose.position.y = f.bob + Math.round(f.hop * 24) / 24 - (f.sink || 0) - (f.sitY || 0) - (f.swimY || 0);
+      f.pose.position.y = f.bob + Math.round(f.hop * 24) / 24 - (f.sink || 0) - (f.sitY || 0) - (f.swimY || 0) - soleOf(f);
       f.pose.rotation.z = f.tilt * f.face;
       f.mesh.scale.x = f.view === 'side' ? f.face : 1;
     }

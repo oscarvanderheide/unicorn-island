@@ -9,6 +9,7 @@
 //   blast     and the island comes up under them (boat.js), and under the star too: far off it is thrown up as well
 // Where the star comes down is shown once she has slid off the rainbow (biscuit-gate.js, starFalls).
 import { WATER_Y } from './kit.js';
+import { SEATS } from './boat.js';
 
 const ease = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k));
 /** a line through [t, v] points, eased between them */
@@ -167,6 +168,7 @@ export function starChase(S, ferry, over) {
       pull: t > T.hold ? 0 : Math.min(1, speed(t) / 2.6),
       free: t > T.hold,
       shake: g,
+      view: t > T.first + 0.6 && t < T.first + 1.8 ? 'front' : null,
       after() {
         const kn = ease((t - T.hold) / 1.1);
         if (t > T.first + 0.6 && t < T.first + 1.8) {
@@ -202,10 +204,11 @@ export function starChase(S, ferry, over) {
         if (uni.away) return;
         // her baby: a hop over her head to the bow, and there she stays, looking out
         const h = Math.max(0, Math.min(1, (t - T.hop) / (T.landed - T.hop))),
-          u = -0.73 + 1.5 * ease(h);
+          u = SEATS.uni + (0.77 - SEATS.uni) * ease(h);
         uni.x = x + fx * u;
         uni.z = z + fz * u;
         uni.lift += Math.sin(h * Math.PI) * 1.35;
+        uni.inBoat = !h || h === 1;
         uni.view = (t > T.first + 0.4 && t < T.first + 1.6) || t > T.still ? 'front' : 'side';
         uni.lean = h < 1 ? 0 : Math.sin(t * 17) * 0.05 * g;
         if (hit(T.hop)) sfx.hop();

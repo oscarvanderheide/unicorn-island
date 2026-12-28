@@ -465,6 +465,18 @@ const BABY_POSES = {
     ],
     tail: [36, 100, 0.9],
     head: [120, 86, -0.2, 'wide']
+  },
+  // in the rowing boat (boat.js): down on her haunches like a dog, her front hooves before her
+  sit: {
+    body: [96, 143, -0.8],
+    legs: [
+      [76, 172, 112, 187],
+      [90, 168, 124, 183],
+      [118, 140, 130, 187],
+      [130, 136, 143, 183]
+    ],
+    tail: [52, 150, 0.5],
+    head: [126, 92, -0.04, 'open']
   }
 };
 const POSE_LIST = Object.values(BABY_POSES);

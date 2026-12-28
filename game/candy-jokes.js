@@ -2,7 +2,7 @@
 // 2026-12-22: "Sounds nice, nice ideas"). One beat a tap, slow enough to see, and it ends by itself. The first alpaca, the
 // second one and the two marshmallow lambs are wanderers (candy.js): these are their `joke`s.
 import { KAUWBEL } from './cards3.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { THREE, paper } from './kit.js';
 
 const FLUFF = ['#f4ecdc', '#e2d6c1', '#ffffff'];
@@ -74,7 +74,7 @@ export const hairdos = S => (f, me) => {
 export const bubbleGum = S => (f, me) => {
   const R = [0, 0.13, 0.23, 0.36],
     MOUTH = [189, 66],
-    ball = standCard(KAUWBEL, 1);
+    ball = partCard(KAUWBEL, 1);
   ball.geometry.translate(0, -0.5, 0);
   ball.visible = false;
   f.mesh.add(ball);

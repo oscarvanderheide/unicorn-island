@@ -26,7 +26,7 @@ import { broomFor } from './witchfly.js';
 import { FIGS } from './figures.js';
 import { E as cE, P as cP, S as cS, piece as cPiece, ink as cInk, cutout } from './cut.js';
 import { portrait } from './portrait.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { drawWing } from './wing.js';
 
 /* the witch's two feather films (Oscar, 2026-12-02): at her aha she thinks of the feather the girl wears in her hair and
@@ -1757,19 +1757,22 @@ export function witch(S, x, z, house = null) {
   // (a flat card cut from paper, turned to the camera like her, Oscar, 2026-12-01: "the witches pot should be flat paper i
   // dont like it currently"): a plum belly on three stubby legs with a dark rim band, standing a little in front of her so
   // its front hides her spoon's bowl
-  const potCard = standCard(POTCARD, 0.95);
-  // (sunk a little onto the fire: the rim lies under her hands, so the spoon is seen going in)
-  potCard.position.set(0, -0.13, POT_Z);
+  const potCard = partCard(POTCARD, 0.95);
+  // (a squat pot on its three legs: the rim lies under her hands, so the spoon is seen going in)
+  const SQUAT = 0.86;
+  potCard.scale.y = SQUAT;
+  potCard.position.set(0, 0, POT_Z);
   pot.add(potCard);
   // (just behind her; lowered by what the camera's downward look would lift it above the front half)
-  const potBack = standCard(POTBACK, 0.95);
-  potBack.position.set(0, -0.17, -0.06);
+  const potBack = partCard(POTBACK, 0.95);
+  potBack.scale.y = SQUAT;
+  potBack.position.set(0, -0.04, -0.06);
   potBack.castShadow = false;
   pot.add(potBack);
   // bubbles that swell and pop on the brew while the fire burns
   const bubbles = [-0.17, 0.02, 0.2].map((bx, i) => {
     const m = new THREE.Mesh(new THREE.CircleGeometry(0.045, 14), paper(i % 2 ? '#c9e6bd' : '#a9d3a4'));
-    m.position.set(bx, 0.95 - 0.13 - (0.95 * (BREW_Y - 4)) / 190, i % 2 ? -0.045 : POT_Z + 0.01);
+    m.position.set(bx, SQUAT * (0.95 - (0.95 * (BREW_Y - 4)) / 190), i % 2 ? -0.045 : POT_Z + 0.01);
     m.userData.live = true;
     pot.add(m);
     return m;

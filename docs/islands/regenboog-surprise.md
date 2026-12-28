@@ -30,3 +30,6 @@ for pictures at those seconds after both have come to their places.
 - **While it is white it stays white:** the lamps and windows shine on blank paper. The colour is kept for the clock.
 - **It can be broken off** (the story book, leaving): the street is at once as the step of the story says. A save made during it opens at the two parcels, with everybody round them.
 - **The unwrapping:** one tear every 1.9 seconds by itself, faster with taps. When the second one is out, they look at each other for a moment, and then they run. Without a tap each parcel opens by itself after 22 seconds.
+- **The hug:** first the two sisters, then the unicorn, each in turn (`reunite`). It has a clock of its own; the film's stands still meanwhile. Test: `t-fair-hug.mjs`, every frame of it, in both orders of
+  unwrapping (`ORDER`), with either girl (`WHO`), also on a slow phone (`SLOW=40`).
+- **None of these films can hold her:** each has a longest time (`most`), and then the story stands where the film would have left it.

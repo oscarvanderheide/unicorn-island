@@ -58,6 +58,9 @@ Any order she can come in must make sense: the boat before the lighthouse, the p
 - Both sisters and the baby are there when it concerns them, and none stands behind another or a tree.
 - Do not show the goal too early. Hold back what will be a reveal.
 - If a moment is quiet, leave it quiet: no toy, no bubble, no camera trick on top of the dune.
+- **A film can never hold her.** Wherever it waits for somebody to arrive, the wait has an end (two to three seconds), and what has begun is never taken back.
+  A film whose clock stands still is held before anything reads that clock, and only one line at a time says where a figure goes: on a slow phone two of them pulled the unicorn
+  to and fro for ever. The whole film has a longest time too, after which the story simply goes on (`most` and `then` in `fair-fairy.js`). Try it as on a slow phone (`SLOW=40` in `t-fair-hug.mjs`).
 
 ### Pace
 

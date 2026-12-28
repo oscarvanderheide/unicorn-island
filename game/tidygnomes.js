@@ -4,7 +4,7 @@
 // at it, and cannot help it: they jump in themselves. And it starts again.
 // The leaves are leafpile.js's; the gnomes are cut like those of the tower (gnometower.js).
 import { THREE } from './kit.js';
-import { standCard } from './cardfield.js';
+import { standCard, partCard } from './cardfield.js';
 import { C, P, piece } from './cut.js';
 import { TALL, HEAD, body, hat } from './gnometower.js';
 
@@ -82,7 +82,7 @@ export function tidyGnomes(S, { leaves, heap, at, wide, ground }) {
       cards = o.rake
         ? Object.fromEntries(Object.entries(POSES).map(([n, h]) => [n, standCard(body(o, false, h), h.h * k)]))
         : { stand: standCard(body(o, false), 122 * k), high: standCard(body(o, true), 122 * k) },
-      cap = standCard(hat(o.hat, false), 104 * k),
+      cap = partCard(hat(o.hat, false), 104 * k),
       x = px + o.rest[0],
       z = pz + o.rest[1];
     g.add(...Object.values(cards), cap);

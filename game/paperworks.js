@@ -8,7 +8,7 @@
 //                          wraps the star in (partytable.js, foldcake.js)
 import { THREE, PAPER, paper, whiteEdge, slab, circlePts } from './kit.js';
 import { E, P, piece, cutout } from './cut.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { LOLLY } from './sweetcards.js';
 
 /* ---- colours of paint mixed, as on a palette: two of the three make orange, green or purple. No other two mix (null): green
@@ -298,7 +298,7 @@ export function paperWorks(S, at, y, puddles, water, table) {
   S.tap(roll, () => pull(), 'papierrol');
 
   /* ---- the big lollipop that stands on it ---- */
-  const lolly = standCard({ w: LOLLY.w, h: LOLLY.h, draw: g => LOLLY.draw(g, 0) }, 1.9, 2.4),
+  const lolly = partCard({ w: LOLLY.w, h: LOLLY.h, draw: g => LOLLY.draw(g, 0) }, 1.9, 2.4),
     LX = X1 - 0.75,
     LZ = Z0 + 0.6;
   lolly.position.set(LX, y + 0.012, LZ);
@@ -559,7 +559,7 @@ export function paperWorks(S, at, y, puddles, water, table) {
   function send(list) {
     gear.paper = list;
     S.shared.paperComing = true;
-    const m = standCard(paperCard(() => list), 0.42, 2);
+    const m = partCard(paperCard(() => list), 0.42, 2);
     m.userData.walkIn = true;
     root.add(m);
     way = { m, t: -0.9 };

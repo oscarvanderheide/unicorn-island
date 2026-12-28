@@ -8,7 +8,7 @@
 //   coloured rolls in their rack on the right. A tap: a length of its paper rolls out like a tongue, and her sheet is of that paper
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
 import { E, C, S as SM, U, P, piece, ink } from './cut.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { ARCH, LINES, SPOTS, PAPERS } from './fair.js';
 import { PUDDLES } from './fair-puddles.js';
 
@@ -279,7 +279,7 @@ export function barn(S, fair, choose) {
   SHELF.forEach((y, k) =>
     RAINBOW.forEach((col, i) => {
       const g = new THREE.Group();
-      g.add(standCard(pot(col), 0.62, 2));
+      g.add(partCard(pot(col), 0.62, 2));
       g.position.set(L0 + STEP * (i + 0.5), y, ZB + 0.42);
       if (k) return walls.add(g);
       const q = { g, y, hop: 0 };
@@ -309,7 +309,7 @@ export function barn(S, fair, choose) {
       put(sign, [[0, 0.06], [s * 0.34, 0.24], [s * 0.5, 0.1], [s * 0.46, -0.14], [s * 0.3, -0.2], [0, -0.06]], BOW, 0, 0, 0, 0.05);
     put(sign, circlePts(0.12, 5, 14), '#b48ad4', 0, 0, 0.04, 0.06);
     walls.add(sign);
-    const m = standCard(reel, 0.46, 2);
+    const m = partCard(reel, 0.46, 2);
     m.position.set(X + 1.66, BENCH, Z);
     walls.add(m);
   }
@@ -431,8 +431,8 @@ export function barn(S, fair, choose) {
   /* ---- the parcels ---- */
   const list = PARCELS.map((p, i) => {
     const g = new THREE.Group(),
-      shut = standCard(scrap(p.what, p.pts, p.bow), p.size, 2.4),
-      open = standCard(bare(p.what), p.size, 2.4);
+      shut = partCard(scrap(p.what, p.pts, p.bow), p.size, 2.4),
+      open = partCard(bare(p.what), p.size, 2.4);
     open.visible = false;
     g.userData.live = g.userData.tapWhenVisible = g.userData.walkIn = true;
     g.position.set(X + p.x, BENCH, Z + 0.1);

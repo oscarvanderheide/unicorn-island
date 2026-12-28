@@ -18,7 +18,7 @@
 // the egg's cave (up and right), the witch (left), the treehouse (right), the village (down and right, the bridge).
 import { THREE, rng } from './kit.js';
 import { prints } from './walkfx.js';
-import { standCard } from './cardfield.js';
+import { standCard, partCard } from './cardfield.js';
 import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
 import { come, run, home, mine, seen } from './sister.js';
 
@@ -458,12 +458,11 @@ function beech(S, x, z, onTap) {
   g.add(turn);
   const wood = standCard(BEECH_WOOD, 2.8);
   // (it takes no shadows: they drew a weave of fine lines on it. The crown's shade is printed on)
-  wood.position.y = -0.07;
   turn.add(wood);
   const crown = new THREE.Group();
   crown.position.y = 2.75;
   turn.add(crown);
-  const leaves = standCard(BEECH_CROWN, 2.1);
+  const leaves = partCard(BEECH_CROWN, 2.1);
   leaves.position.set(0, -0.82, 0.3);
   crown.add(leaves);
   S.solid({ x, z, r: 0.58 });
@@ -578,7 +577,8 @@ function plant(S, x, z, v, mid, onSquish) {
   const turn = new THREE.Group();
   g.add(turn);
   const stalk = standCard(plantDrawing(v), STALK);
-  stalk.position.y = -8 * UNIT;
+  // (the berries sit on the stalk as it is drawn, so they go by how far it went up to stand)
+  const up = stalk.userData.foot;
   turn.add(stalk);
   S.solid({ x, z, r: 0.16 });
   S.tap(g, () => drop(), 'besplant' + v);
@@ -591,7 +591,7 @@ function plant(S, x, z, v, mid, onSquish) {
       d = [0.62, 0.98, 1.3][k % 3];
     return [Math.sin(a) * d, Math.cos(a) * d];
   });
-  const card = standCard(ripe(color), 0.138);
+  const card = partCard(ripe(color), 0.138);
   card.geometry.translate(0, -0.069, 0);
   let wob = 0,
     next = 0;
@@ -610,7 +610,7 @@ function plant(S, x, z, v, mid, onSquish) {
     function grow() {
       const [px, py] = at(t);
       turn.add(berry);
-      berry.position.set((px + side - 60) * UNIT, (180 - py) * UNIT, 0.012 + i * 0.003);
+      berry.position.set((px + side - 60) * UNIT, (188 - py) * UNIT + up, 0.012 + i * 0.003);
       berry.rotation.set(0, 0, 0);
       berry.scale.setScalar(size);
       berry.visible = true;
@@ -750,9 +750,9 @@ export function crossing(S, c, SP, mid, spots, ways) {
     col: '#c53356',
     tint: () => juiceColor,
     ground: '#b4c376',
-    // (three times as long as at first: Oscar, 2026-12-22)
-    life: 10.8,
-    max: 40,
+    // (seconds: a print keeps its colour for the first 6/10 of it, about twenty, and then fades away)
+    life: 32.4,
+    max: 60,
     lift: 0.042,
     on: () => {
       if (!stepsLeft || S.where() !== 'bos' || S.riding?.()) return false;

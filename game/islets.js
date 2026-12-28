@@ -21,7 +21,7 @@ export function islets(S, [bx, bz]) {
   const box = (g, x, y, z, w, h, d, c) => put(g, new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paper(c)), x, y, z);
   const doll = (g, name, size, x, z, f = 0) => {
     const a = ANIMALS2[name];
-    return put(g, standCard({ ...a, draw: b => a.draw(b, f) }, size), x, -(a.rest || 0) * size, z);
+    return put(g, standCard({ ...a, draw: b => a.draw(b, f) }, size), x, 0, z);
   };
   const islands = spots.map(([x, z], i) => {
     const g = put(sea, new THREE.Group(), x, WATER_Y + 0.23, z);

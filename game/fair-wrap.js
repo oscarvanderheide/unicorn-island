@@ -10,7 +10,7 @@
 // without it: on top of its middle) and `wrap: { out: 'sneeze' | 'spin' | 'hiccup' }`.
 import { THREE, paper } from './kit.js';
 import { E, S as SM, piece } from './cut.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { drawKid } from './kids.js';
 import { FIGS } from './figures.js';
 import { drawPrints, SAMPLE } from './paperworks.js';
@@ -202,7 +202,7 @@ export function wrapping(S, fair) {
   /* ---------------- who is in paper now ---------------- */
   const parcels = []; // { who, f (what is seen), spec, t, out, n, bow }
   const bows = Array.from({ length: 4 }, () => {
-    const m = standCard(BOW, 0.34, 2);
+    const m = partCard(BOW, 0.34, 2);
     m.userData.walkIn = true;
     m.visible = false;
     S.root.add(m);

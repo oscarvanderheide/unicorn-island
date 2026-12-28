@@ -22,6 +22,7 @@ export function bigWheel(S, fair, splash) {
     [wx, wz] = SPOTS.wheel,
     END = wz + 0.35, // (the planks' end, just clear of the gondolas)
     SHORE = 10.15,
+    FOOT = 10.56,
     live = (x, y, z) => {
       const g = new THREE.Group();
       g.userData.live = true;
@@ -30,14 +31,15 @@ export function bigWheel(S, fair, splash) {
     };
 
   /* ---------------- the planks out to it ---------------- */
-  for (let z = END; z < SHORE - 0.02; z += 0.32)
+  // (they run on up onto the round end of the path, which comes this far at their corners: no strip of grass between)
+  for (let z = END; z < FOOT - 0.02; z += 0.32)
     root.add(
       slab(
         [
           [wx - 0.8, z],
           [wx + 0.8, z],
-          [wx + 0.8, Math.min(z + 0.28, SHORE)],
-          [wx - 0.8, Math.min(z + 0.28, SHORE)]
+          [wx + 0.8, Math.min(z + 0.28, FOOT)],
+          [wx - 0.8, Math.min(z + 0.28, FOOT)]
         ],
         PIER,
         0.03,

@@ -85,6 +85,8 @@ export const POSES = [
   'scratch',
   'hink',
   'roei',
+  'boot',
+  'vaar',
   'leeg',
   'koud',
   'sup'
@@ -449,8 +451,10 @@ const fromBehind = o => {
  *  jumpy/jittery"): her arms went from her sides to out before her in one drawing. PLUK drawings lie in between: she bows a
  *  little and reaches down in front of her (at PLUKLOW of the way her hands are at their lowest), then comes up with it into
  *  the pose 'hold'. Which drawing when: paper.js stepArms */
-/** one stroke of rowing with empty hands, the pose 'roei' */
+/** in the rowing boat (boat.js) she sits on a low bench, her knees bent and her feet on its floor: 'boot' her hands in her lap,
+ *  'vaar' both hands round the oar, 'roei' rowing with nothing in them. One stroke of 'vaar' and 'roei' is so many drawings */
 export const ROEI = 8;
+const ABOARD = ['boot', 'vaar', 'roei'];
 export const PLUK = 11;
 export const PLUKLOW = 0.35;
 const plukAt = f => {
@@ -470,7 +474,7 @@ const SANDY = {
   kietel1: [0.42, [60, 28], [66, 46]]
 };
 /** two sisters in each other's arms, standing (fair-fairy.js): how far she leans to her, and how far round her arm goes. 'omA': arms open */
-const ARMS = { omA: [0.05, 0], om1: [0.11, 1.52], om2: [0.16, 1.62] };
+export const ARMS = { omA: [0.05, 0], om1: [0.11, 1.52], om2: [0.16, 1.62] };
 /** the hug's drawings: how far she bends, how far she goes down on her knees, how far round her arm goes */
 const HUGS = { hugA: [0.1, 8, 0], hug1: [0.3, 8, 1.12], hug2: [0.36, 9, 1.2] };
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
@@ -527,7 +531,7 @@ function rig(o, view, pose, f) {
       handN: [cx + 20 + s * 9, sh + A],
       handF: [cx - 19 - s * 9, sh + A]
     };
-    if (pose === 'sit' || pose === 'roei') {
+    if (pose === 'sit') {
       r.toe = 1;
       r.hipN = [cx + 6, o.hem - 8];
       r.hipF = [cx - 2, o.hem - 12];
@@ -555,9 +559,21 @@ function rig(o, view, pose, f) {
       r.handN = [cx + to(27, 20), sh + A * to(0.86, 1)];
       r.handF = [cx - to(8, 19), sh + A * to(0.9, 1)];
     }
-    // rowing with nothing in her hands (boat.js): sitting, her two fists out before her, going round as if they held an
-    // oar. ROEI drawings make one stroke
-    if (pose === 'roei') {
+    // in the boat: her knees bent, her shins down inside it
+    if (ABOARD.includes(pose)) {
+      r.over = true;
+      const knee = L * 0.55;
+      r.hipN = [cx + 6, o.hem - 8];
+      r.hipF = [cx - 2, o.hem - 12];
+      r.kneeN = [cx + 11 + knee, o.hem - 5];
+      r.kneeF = [cx + 5 + knee, o.hem - 9];
+      r.footN = [cx + 12 + knee, o.hem + 22];
+      r.footF = [cx + 4 + knee, o.hem + 18];
+      r.handN = [cx + 10 + knee * 0.7, Math.min(sh + A, o.hem - 14)];
+      r.handF = [cx + 17 + knee * 0.7, Math.min(sh + A, o.hem - 14) - 4];
+    }
+    // rowing: her two fists out before her, going round. ROEI drawings make one stroke
+    if (pose === 'roei' || pose === 'vaar') {
       const a = (f / ROEI) * TAU,
         c = Math.cos(a) * 0.4,
         up = Math.sin(a) * 0.24;
@@ -1040,7 +1056,22 @@ function rig(o, view, pose, f) {
     handL: [cx - w0 - 9, sh + A - s * 5],
     handR: [cx + w0 + 9, sh + A + s * 5]
   };
-  if (pose === 'sit' || pose === 'roei') {
+  if (ABOARD.includes(pose)) {
+    // (her knees towards us, her shins down)
+    const l = o.foot - o.hem - 22,
+      a = (f / ROEI) * TAU;
+    r.legs = [
+      [-9, l],
+      [9, l]
+    ];
+    r.armsFront = view === 'front';
+    // (her two fists one behind the other on the oar, or in her lap)
+    const row = pose === 'vaar',
+      y = row ? sh + A * (0.56 - 0.12 * Math.sin(a)) : sh + A * 0.86;
+    r.handL = [cx - 8, y];
+    r.handR = [cx + 8, y + (row ? 3 : 0)];
+  }
+  if (pose === 'sit') {
     r.legs = [
       [-9, L * 0.45],
       [9, L * 0.45]
@@ -1171,6 +1202,11 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
     r = rig(o, view, pose, f),
     top = [r.cx + (view === 'side' ? 4 : 0), o.headY - o.head - 8],
     seat = [r.cx, o.hem + 6];
+  // (rowing: her two fists, for what closes them round the oar, boat.js; from behind her back hides them)
+  if (pose === 'vaar') {
+    const fists = view === 'side' ? [r.handN, r.handF] : view === 'front' ? [r.handL, r.handR] : [];
+    return { hand: fists[0] || r.handL, hold: view === 'side' ? r.handN : [r.cx, (r.handL[1] + r.handR[1]) / 2], top, seat, fists };
+  }
   if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar, foot: r.footN };
   if (pose === 'spade') {
     const hand = view === 'side' ? r.handN : view === 'front' ? r.handR : r.handL;

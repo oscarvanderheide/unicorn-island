@@ -10,7 +10,7 @@
 //   mole    lives in the tall house in front. When it smells popcorn down there it lets its basket down on a string, and up it goes again, full.
 //           A tap: the basket comes down at once
 import { THREE, card, paper, whiteEdge } from './kit.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { BITS } from './fair-folk.js';
 import { KEEPERS } from './fair-keepers-card.js';
 import { HOUSES, SHOP } from './fair-street.js';
@@ -45,7 +45,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
 
   /* ---------------- corn that is thrown to somebody: in an arc, from here to there ---------------- */
   const flying = Array.from({ length: 16 }, () => {
-    const m = standCard(BITS.popcorn, 0.2);
+    const m = partCard(BITS.popcorn, 0.2);
     m.visible = false;
     m.userData.live = m.userData.walkIn = true;
     root.add(m);
@@ -249,7 +249,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
     out = (u, v) => [hx + u * Math.cos(hr) + v * Math.sin(hr), hz - u * Math.sin(hr) + v * Math.cos(hr)],
     SILL = SHOP + 0.36,
     basket = [0, 1].map(k => {
-      const q = standCard({ ...KEEPERS.mand, draw: g => KEEPERS.mand.draw(g, k) }, KEEPERS.mand.size);
+      const q = partCard({ ...KEEPERS.mand, draw: g => KEEPERS.mand.draw(g, k) }, KEEPERS.mand.size);
       q.visible = false;
       q.userData.live = q.userData.walkIn = true;
       root.add(q);

@@ -111,6 +111,11 @@ first unless you were told to go ahead.
 - **Open ground has a use you can name** (running, the ball, sitting round the music, landing). If you cannot name it, it
   is leftover: shrink the area or give the corner to a group. A corner as big as a whole group, with another group
   crowded next to it, is leftover too, whatever you call it.
+- **What stands, stands on the ground, by itself.** A tree, a plant of a card field, a `standCard` and a figure show the whole of their
+  foot, white rim and all, on the ground that is drawn there. So give the ground's own height and never a little less "to
+  plant it". Something meant to be in the ground says so with `userData.inGround = true` (a kind of a card field: `inGround: true`).
+  A piece of something else (a lid, a hat, what hangs, floats or is held) is a `partCard`, which stays as it was drawn. A plant beside a rock or a
+  bank stands clear of it on both sides: a card is as wide as its drawing.
 - **What is drawn is solid, by itself** (`game/footing.js`). She, and the unicorn she rides, stop at whatever is drawn
   standing between her knees and her neck. So do not type a solid beside a drawing. Leave a way of 0.8 or more between
   things she must get past, 1 where she rides. What she is meant to walk through (tall grass, a leaf pile, a bead

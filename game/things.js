@@ -28,68 +28,6 @@ const round = (pts, r) =>
   );
 /** a bent strip of paper: capsules along a row of points */
 const strip = (pts, r) => U(...pts.slice(1).map((q, i) => C(...pts[i], ...q, r)));
-/** The push mower (mower.js). Its handle is set to whoever pushes it, so that the bar is where her two hands are: `f` is a
- *  sixteenth turn of the wheel (0 .. 3), + 4 for the bigger sister, + 8 with nobody's hands on it; 16: put away, its handle up against the wall */
-const MOWER = {
-  wheel: [160, 156],
-  // the bar from the side, and how high it is from the front (the card leans back to her there)
-  side: [
-    [86, 95],
-    [70, 51]
-  ],
-  away: [82, 20],
-  front: [74, 42],
-  skin: ['#F4CDB0', '#F2C8A8']
-};
-function mowerSide(g, f) {
-  const [x, y] = MOWER.wheel,
-    away = f === 16,
-    [bx, by] = away ? MOWER.away : MOWER.side[(f >> 2) & 1],
-    l = Math.hypot(x - bx, y - by),
-    at = d => [bx + ((x - bx) * d) / l, by + ((y - by) * d) / l],
-    a = ((f & 3) * PI) / 8;
-  piece(g, '#B98A5A', E(114, 183, 11, 11));
-  piece(g, '#6FA3A8', C(114, 181, x, y, 5));
-  piece(g, '#C79A66', C(...at(0), ...at(l - 34), 5));
-  piece(g, '#6FA3A8', C(...at(l - 48), ...at(l - 6), 7));
-  piece(g, '#5E6B6E', C(...at(-7), ...at(9), 6.5));
-  piece(g, '#D9705A', E(x, y, 37, 37));
-  piece(g, '#F2DFC0', E(x, y, 25, 25), 0);
-  for (let i = 0; i < 4; i++) {
-    const c = Math.cos(a + (i * PI) / 2),
-      n = Math.sin(a + (i * PI) / 2);
-    line(g, '#8D9A9C', 6, [
-      [x, y],
-      [x + c * 15 - n * 4, y + n * 15 + c * 4],
-      [x + c * 24, y + n * 24]
-    ]);
-  }
-  piece(g, '#F2C65C', E(x, y, 8, 8));
-}
-/** from the front (her two hands closed round the bar), or from behind (`back`: her hands are before her, out of sight) */
-function mowerFront(g, f, back) {
-  const big = (f >> 2) & 1,
-    y = MOWER.front[big];
-  piece(g, '#C79A66', C(110, 122, 110, y, 5));
-  piece(g, '#6FA3A8', C(64, 154, 110, 118, 6));
-  piece(g, '#6FA3A8', C(156, 154, 110, 118, 6));
-  piece(g, '#5E6B6E', C(84, y, 136, y, 6.5));
-  if (!back && f < 8) for (const x of [98, 122]) piece(g, MOWER.skin[big], E(x, y, 9, 9));
-  // the reel: slanting blades that move along as it turns
-  piece(g, '#5E6B6E', C(62, 162, 158, 162, 19));
-  for (let i = 0; i < 5; i++) {
-    const x = 60 + i * 21 + (f & 3) * 5.2;
-    if (x < 152)
-      line(g, '#DDE3DF', 6, [
-        [x, 176],
-        [x + 15, 148]
-      ]);
-  }
-  for (const x of [48, 172]) {
-    piece(g, '#D9705A', E(x, 156, 13, 37));
-    piece(g, '#F2C65C', E(x, 156, 5, 8), 0);
-  }
-}
 const mir = (pts, cx = 100) => pts.map(([x, y]) => [2 * cx - x, y]).reverse();
 
 // the watering can, from the side: spout and rose to the right, a big loop of a handle at the left.
@@ -1288,19 +1226,6 @@ export const THINGS = {
       piece(g, '#E0A93A', E(100, 62, 12, 12));
       nozzle(dy > 0 ? -1 : 1);
     }
-  },
-  // the push mower from the garden shed (mower.js): its drawings are above, at MOWER
-  maaier: {
-    w: 220,
-    h: 200,
-    frames: 8,
-    still: true,
-    size: 0.82,
-    parts: MOWER,
-    does: ['rolls', 'rolls', 'rolls', 'rolls', 'rolls, bigger sister', 'rolls', 'rolls', 'rolls'],
-    draw: mowerSide,
-    front: (g, f) => mowerFront(g, f),
-    back: (g, f) => mowerFront(g, f, true)
   },
   // the farm's soup pot (soup.js): a blue enamel pan with a cream rim, on a low brick stove with the fire inside it. Two
   // drawings, the flames and the steam a little different in each; the soup itself and what floats in it are laid on the

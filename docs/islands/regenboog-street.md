@@ -127,12 +127,14 @@ paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays wit
 - **The paint** is three big puddles on the floor (`fair-puddles.js`): yellow before the bench, blue at the front, red right of the sheet. Nothing to operate: she walks, runs or
   hops through. **They lie far apart, with free floor between:** she chooses a colour without walking through another. Her shoes have the puddle's colour, mixed with what was on
   them (blue, then yellow: green; once more through the yellow, and it is yellower), and in the puddle she draws a streak of the mixture that sinks away. The pogo stick splashes
-  blots round about, and stamps in that colour for a while after it.
+  blots round about, and from then on stamps in that puddle's own colour.
 - **The shapes** (`fair-stamps.js`): five blocks in a bow along the front of the sheet: heart, fish, flower, star, moon. The one the pogo stick lands on is what it stamps from then
   on. A tap on one while nobody rides: it goes there by itself, and home again. **Puddles give the colour, blocks the shape: both are chosen by going there, never from a menu.**
   They must be in the picture wherever she is on the sheet, and on no way from a puddle to the sheet.
+- **The pogo stick prints one colour at a time**, and wears it on its foot: orange to begin with, and after a puddle that puddle's. Nothing else changes it, and it does not mix. When she steps off, it hops back to its
+  own place.
 - **The pogo stick shows it all once by itself**, a little after she has come in: through the blue puddle, over the paper, onto the heart, and hearts on the paper.
-- **The glitter** (`fair-glitter.js`): a finger takes the jar along, and where it is let go it pours out a heap; a tap on it, and she shakes a heap onto the sheet. Walking,
+- **The glitter** (`fair-glitter.js`): a finger takes the jar along, and where it is let go it pours out a heap; a tap on it, and she carries it over the sheet and shakes out a heap before her feet. What falls, falls straight down out of its mouth, and it stays tipped until it is empty. Walking,
   running or hopping through a heap makes it fly up and spread, as the leaves in the forest and the hay in the meadow (`leafpile.js`, the same thing). On the boards it can be
   kicked again; on the paper it sticks, and is rolled up with it. Five heaps at most, then the oldest goes; it is drawn into the paper only when nothing falls any more (phones).
 - **Only the red cushion on the snapper's nose cuts** (`fair-snapper.js`): cutting ends her painting, so it must be meant. A finger has some room round it, up and to the left over

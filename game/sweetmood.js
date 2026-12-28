@@ -4,7 +4,7 @@
 //   length      tall for a moment, and springs back
 //   chocolate   round the mouth, licked off after about eight
 import { E, U, piece, ink } from './cut.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { airUp } from './lift.js';
 
 const AIR = 10,
@@ -42,7 +42,7 @@ export function sweetMood(S, bear) {
   };
   // the chocolate on the baby and the bear: a small card on the drawing (hers is in her own: kids.js), only seen side on for the baby
   const beard = (f, px, py, high) => {
-    const m = standCard(BEARD, high, 2);
+    const m = partCard(BEARD, high, 2);
     m.castShadow = false;
     m.position.set((px / f.w - 0.5) * f.W, (1 - py / f.h) * f.H - high, 0.03);
     m.visible = false;

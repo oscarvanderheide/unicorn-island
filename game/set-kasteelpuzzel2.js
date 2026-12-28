@@ -16,7 +16,7 @@
 // Stuck for a long time: an old picture's worn paint flutters, and the owl looks at it. That is all the help there is.
 import { THREE, paper, card, circlePts, clamp } from './kit.js';
 import { roomShell, roomShot } from './rooms.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { ANIMALS } from './animals.js';
 import { carriedKey, keyCard, KEYCOL } from './castlekey.js';
 import { keyReward } from './keyreward.js';
@@ -246,14 +246,14 @@ export default {
     const wood = PLACES.findIndex(q => q.name === 'wood'),
       sky = PLACES.findIndex(q => q.name === 'sky');
     const pot = new THREE.Group(),
-      potCard = standCard(art.POT, 0.62);
+      potCard = partCard(art.POT, 0.62);
     pot.userData.live = true;
     pot.add(potCard);
     T.add(pot);
     const POT_X = 0.92;
     const clouds = new THREE.Group();
     clouds.userData.live = true;
-    clouds.add(standCard(art.CLOUDS, 0.4));
+    clouds.add(partCard(art.CLOUDS, 0.4));
     T.add(clouds);
 
     /* ---------------- the curtain ---------------- */
@@ -408,7 +408,7 @@ export default {
     ].map(([k, h, x, snd], i) => {
       const g = new THREE.Group(),
         spec = ANIMALS[k],
-        m = standCard({ w: spec.w, h: spec.h, draw: c => spec.draw(c, 0) }, h);
+        m = partCard({ w: spec.w, h: spec.h, draw: c => spec.draw(c, 0) }, h);
       g.userData.live = true;
       g.add(m);
       put(g, BOX[0] + x, BOX[1] + 0.12, BOX[2] + 0.02);

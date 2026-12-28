@@ -9,7 +9,7 @@
 //   the steps  a note each
 // Nothing is saved, and it never strikes by itself. `hallSteps(S)`: the floors of the steps, asked for before the ground's.
 import { THREE, card, circlePts, paper, whiteEdge } from './kit.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { FOLK } from './fair-folk.js';
 import { SPOTS } from './fair.js';
 
@@ -245,7 +245,7 @@ export function townhall(S, fair, { put, as, tub, strut, lit, bareTwin }) {
     const g = sub(moves, 0, FOOT - 0.02 + BALCONY, LINE),
       spec = FOLK[name],
       two = frames.map(n => {
-        const m = standCard({ ...spec, draw: q => spec.draw(q, n) }, high);
+        const m = partCard({ ...spec, draw: q => spec.draw(q, n) }, high);
         g.add(m);
         return m;
       });

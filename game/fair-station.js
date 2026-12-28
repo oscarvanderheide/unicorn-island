@@ -64,8 +64,8 @@ export function station(S, fair) {
         [
           [x + 0.75 + i * 0.48, z + 0.1],
           [x + 1.19 + i * 0.48, z + 0.1],
-          [x + 1.19 + i * 0.48, z + 1.9],
-          [x + 0.75 + i * 0.48, z + 1.9]
+          [x + 1.19 + i * 0.48, z + 2.2],
+          [x + 0.75 + i * 0.48, z + 2.2]
         ],
         0.02,
         0.03,
@@ -75,7 +75,7 @@ export function station(S, fair) {
     );
 
   /* the last parcel: her own paper round the boat, five pieces that fall open, with a bow on top */
-  const W = 2.5,
+  const W = 3,
     H = 1.75,
     D = 1.15,
     parcel = new THREE.Group(),

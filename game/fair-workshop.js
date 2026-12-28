@@ -6,8 +6,8 @@
 //                  colour of the puddle, or of both
 //   the pogo stick its foot is a stamp. It stands at the sheet's near corner, in the picture from the first step on, and hops to the next spot and back, a
 //                  stamp under it each time: that is what it does. Once, soon after she has come in, it goes through a puddle, over the paper, onto
-//                  the heart and over the paper again. A tap: she rides it, and every hop stamps where it lands, each in another colour; straight out of the paint in that colour. A
-//                  finger steers; a tap on it and she is off
+//                  the heart and over the paper again. A tap: she rides it, and every hop stamps where it lands, all in the one colour that is on its foot: orange, until
+//                  it lands in a puddle, and then that one's. A finger steers; a tap on it and she is off, and it hops back to its place by itself
 //   the shapes     five blocks on the floor (fair-stamps.js): the one it lands on is what it stamps from then on
 //   the glitter    fair-glitter.js: heaps of it, to walk and hop through. It sticks to the paper. Only for pretty: it is on the roll and on the parcels too
 //   the snapper    fair-snapper.js. A jump on its nose cuts the sheet off the store roll, whenever she likes
@@ -20,7 +20,7 @@
 // How things stand follows from fair.at() (the plan, "The seam"): `sync` puts everything right after a reload or a jump.
 import { THREE, slab, card, ribbon, paper, whiteEdge } from './kit.js';
 import { E, C, S as SM, U, P, piece, ink } from './cut.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { STORY } from './story.js';
 import { SPOTS, LINES, PAPERS } from './fair.js';
 import { drawPrints, printPath, stampPts, SPARKS, SAMPLE } from './paperworks.js';
@@ -43,8 +43,6 @@ const YELLOW = '#f2d86b',
   BLUE = '#8fc3e0',
   RED = '#e98f8f',
   ORANGE = '#f2a35e';
-// what the horse stamps, one after the other
-const STARS = [ORANGE, '#8fcf7a', '#a98bd8', YELLOW, RED, BLUE];
 const SHOE = 0.2, // how large a print is
   STAR = 0.34,
   GAP = 0.42,
@@ -68,8 +66,8 @@ const starPts = (r, n = 5) =>
     return [Math.cos(a) * q, Math.sin(a) * q];
   });
 
-/** the pogo stick: two grips, two pegs for her feet, a fat spring, and for a foot a big stamp, with what it stamps on it (`foot`: stampPts). Frame 1: the spring pushed in */
-const pogoOn = foot => ({
+/** the pogo stick: two grips, two pegs for her feet, a fat spring, and for a foot a big stamp, with what it stamps on it (`foot`: stampPts), in the colour `dye` it prints in. Frame 1: the spring pushed in */
+const pogoOn = (foot, dye) => ({
   w: 150,
   h: 276,
   size: 1.66,
@@ -93,7 +91,7 @@ const pogoOn = foot => ({
     // the stamp
     piece(g, '#c9975f', SM([[cx - 27, 212], [cx + 27, 212], [cx + 37, 228], [cx + 38, 254], [cx - 38, 254], [cx - 37, 228]]));
     piece(g, '#e8786e', C(cx - 34, 258, cx + 34, 258, 7));
-    piece(g, ORANGE, P(stampPts(foot, 17).map(([x, y]) => [x + cx, y + 234])), 0.4);
+    piece(g, dye, P(stampPts(foot, 17).map(([x, y]) => [x + cx, y + 234])), 0.4);
   }
 });
 const HAND = 0.3, // how far before her the stick is
@@ -443,8 +441,8 @@ export function workshop(S, fair) {
 
   /* ---------------- the potion ---------------- */
   const bottle = new THREE.Group(),
-    shut = standCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 0) }, 1.7, 2.4),
-    open = standCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 2) }, 1.7, 2.4);
+    shut = partCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 0) }, 1.7, 2.4),
+    open = partCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 2) }, 1.7, 2.4);
   shut.position.y = open.position.y = -0.85;
   bottle.userData.live = bottle.userData.tapWhenVisible = bottle.userData.walkIn = true;
   bottle.visible = false;
@@ -511,7 +509,7 @@ export function workshop(S, fair) {
   };
 
   /* ---------------- the horse ---------------- */
-  const pogo = S.figure('pogo', pogoOn(2));
+  const pogo = S.figure('pogo', pogoOn(2, ORANGE));
   let ride = null, // { ph, t, from, air, go }
     ridden = 0,
     stamps = 0,
@@ -536,12 +534,17 @@ export function workshop(S, fair) {
   const shapes5 = blocks(S);
   let foot = 2,
     errand = false; // (sent to a shape by a tap: there, and home again)
+  // the one colour it prints in, to be seen on its foot too. A puddle changes it, and nothing else does
+  let dye = ORANGE;
+  const refoot = (shape, col) => {
+    if (shape === foot && col === dye) return;
+    foot = shape;
+    dye = col;
+    pogo.become(pogoOn(foot, dye));
+  };
   const takeShape = p => {
     shapes5.press(p);
-    if (p.kind !== foot) {
-      foot = p.kind;
-      pogo.become(pogoOn(foot));
-    }
+    refoot(p.kind, dye);
     sfx.thud(0.35);
     sfx.chime();
     S.confetti(ox + p.x, 0.2, oz + p.z, [p.col, '#fff6ee'], 12, undefined, 2.4);
@@ -551,7 +554,9 @@ export function workshop(S, fair) {
   const HOP = 0.52,
     HIGH = 0.55;
   /** the pogo stick lands in a puddle: blots of it fly round about, and lie there */
-  const splat = (p, x, z, col) => {
+  const splat = (p, x, z) => {
+    const col = mixed(p.is);
+    refoot(foot, col);
     sfx.splash(1);
     S.confetti(ox + x, 0.15, oz + z, [p.col, p.col, '#fff6ee'], 18, undefined, 3);
     wetFloor.tread(p, x, z, col, 0.42);
@@ -569,22 +574,16 @@ export function workshop(S, fair) {
       z = pogo.z - oz,
       p = paintAt(x, z);
     if (p) {
-      ride.mix = stir(p, ride.n > 0 ? ride.mix : null);
-      ride.col = mixed(ride.mix);
-      ride.n = 8;
-      splat(p, x, z, ride.col);
+      splat(p, x, z);
       return;
     }
     const other = shapes5.at(x, z);
     if (other) return takeShape(other);
     jar.puff(x, z);
     stamps++;
-    // (out of the paint it stamps in that colour for a while. Else every time another)
-    const wetFoot = ride.n-- > 0,
-      col = wetFoot ? ride.col : STARS[stamps % STARS.length];
-    print(x, z, slant(stamps), foot, col);
+    print(x, z, slant(stamps), foot, dye);
     sfx.note([523, 587, 659, 784, 880][stamps % 5]);
-    S.confetti(pogo.x, 0.15, pogo.z, [col], 5, S.starGeo, 1.5);
+    S.confetti(pogo.x, 0.15, pogo.z, [dye], 5, S.starGeo, 1.5);
   };
   /** on its pegs, both hands on the grips; `up`: how high its foot is, `down`: how far the spring is pushed in (0 .. 1) */
   const saddle = (up, down = 0) => {
@@ -654,9 +653,11 @@ export function workshop(S, fair) {
     girl.poseName = null;
     const x = girl.x,
       z = girl.z,
+      // (out of its way: it hops home as soon as she is off)
+      s = pogo.x > ox + HOME[0] ? 1 : -1,
       to = [
-        [x - 1.05, z + 0.1],
-        [x + 1.05, z + 0.1],
+        [x + s * 1.05, z + 0.1],
+        [x - s * 1.05, z + 0.1],
         [x, z + 0.7],
         [x, z - 0.7]
       ].find(p => S.free(p[0], p[1])) || [x, z + 0.3];
@@ -673,6 +674,10 @@ export function workshop(S, fair) {
         if (k < 1) return;
         S.stopPlay();
         was = null;
+        // back to where it stands, by itself
+        if (Math.hypot(pogo.x - ox - HOME[0], pogo.z - oz - HOME[1]) < 0.05) return;
+        goTo(HOME);
+        sfx.boing();
       }
     });
     // (still up on it, till the hop begins: a stopped toy puts her on the ground)
@@ -695,7 +700,7 @@ export function workshop(S, fair) {
       () => {
         if (S.playing()) return;
         if (home) landed();
-        ride = { ph: 'up', off: pogo.face * HAND, t: 0, from: [girl.x, girl.z], air: -1, col: null, n: 0 };
+        ride = { ph: 'up', off: pogo.face * HAND, t: 0, from: [girl.x, girl.z], air: -1 };
         girl.view = 'side';
         S.play(riding);
         sfx.boing();
@@ -720,7 +725,6 @@ export function workshop(S, fair) {
     }
     sfx.boing();
   };
-  let paw = null; // (the colour on its foot)
   const landed = () => {
     [pogo.x, pogo.z] = home.to;
     pogo.lift = 0;
@@ -728,16 +732,13 @@ export function workshop(S, fair) {
       x = pogo.x - ox,
       z = pogo.z - oz;
     if (m === 'dip') {
-      const p = paintAt(x, z);
-      paw = mixed(p.is);
-      splat(p, x, z, paw);
+      splat(paintAt(x, z), x, z);
     } else if (m === 'foot') takeShape(shapes5.at(x, z));
     else if (m) {
-      const col = paw || STARS[way.length % STARS.length];
       jar.puff(x, z);
-      print(x, z, slant(way.length), foot, col);
+      print(x, z, slant(way.length), foot, dye);
       sfx.note([523, 587, 659, 784, 880][way.length % 5]);
-      S.confetti(pogo.x, 0.15, pogo.z, [col], 5, S.starGeo, 1.5);
+      S.confetti(pogo.x, 0.15, pogo.z, [dye], 5, S.starGeo, 1.5);
     }
     if (m) {
       // (and on; or, the last one done or somebody wants to ride it, it stays or goes home)
@@ -746,24 +747,28 @@ export function workshop(S, fair) {
       return;
     }
     // (one star at each end: more on top of them is a smudge)
-    if (home.star && calls < 3) loose[foot].add(pogo.x - ox, pogo.z - oz, slant(calls), STARS[calls % STARS.length]);
-    errand = false;
+    if (home.star && calls < 3) loose[foot].add(pogo.x - ox, pogo.z - oz, slant(calls), dye);
     home = null;
+    // (a shape was tapped while it hopped home: off to that one)
+    if (way.length) leg();
+    else errand = false;
   };
   for (const p of shapes5.list)
     S.tap(
       p.g,
       () => {
-        if (ride || home || S.playing() || film || stage() !== 'asked') return shapes5.press(p), sfx.thud(0.3);
+        if (ride || S.playing() || film || stage() !== 'asked') return shapes5.press(p), sfx.thud(0.3);
         errand = true;
         way = [[p.x, p.z, 'foot']];
-        leg();
+        if (!home) leg();
       },
       'stempel' + p.kind
     );
   // (wherever she left it, it hops back to its corner by itself before the roll comes)
   const clearPogo = () => {
     way = [];
+    // (it may be on its way already)
+    if (home && Math.hypot(home.to[0] - ox - HOME[0], home.to[1] - oz - HOME[1]) < 0.05) return;
     goTo(HOME);
   };
 
@@ -1224,6 +1229,7 @@ export function workshop(S, fair) {
     curl = curled = played = squash = near = drops = 0;
     size = 1;
     loosen();
+    refoot(foot, ORANGE);
     wet = pool = was = null;
     bottle.visible = drop.visible = false;
     bottle.scale.setScalar(1);
@@ -1403,6 +1409,7 @@ export function workshop(S, fair) {
           stamps,
           glitter: kept.filter(p => p[3] === 4).length,
           foot,
+          dye,
           grains: jar.state(),
           hearts: kept.filter(p => p[3] === 3).length,
           snap: snap.state(),

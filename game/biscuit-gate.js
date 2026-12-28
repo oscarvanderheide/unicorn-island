@@ -16,7 +16,7 @@ import {
   honeyPot,
   flossBasket
 } from './biscuit-cards.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { CLOUD } from './sweetcards.js';
 import { rainbow, BANDS } from './wonders.js';
 import { wobbles } from './wobble.js';
@@ -246,7 +246,7 @@ export function biscuitGate(S) {
   const latch = wall(0, 0, 2, 0.52);
   // A line of high cloud behind the rainbow catches the eye at the top of the arc.
   const clouds = group(0, 0, 0, stage);
-  const cloud = standCard(CLOUD, 2.38);
+  const cloud = partCard(CLOUD, 2.38);
   for (const [i, [x, y]] of [
     [-18, 8],
     [-12, 11.1],

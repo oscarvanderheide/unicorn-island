@@ -24,7 +24,7 @@ import { fox } from './fox.js';
 import { deerLeaps, digger, cheeks, rubber, FERN, BUSH, LOG } from './forest-jokes.js';
 import { findSpots, inOval, plantAt, FERNCARD, TOADSTOOL, fallenLeaf } from './flora.js';
 import { E, C, piece } from './cut.js';
-import { cardField, standCard } from './cardfield.js';
+import { cardField, partCard } from './cardfield.js';
 import { pineTree } from './flowercards.js';
 import { playSolo } from './music.js';
 import { musician, witch } from './folk.js';
@@ -667,21 +667,21 @@ export default {
     // the old beech, its signpost and the berry plants on its grass, and hide and seek (crossing.js)
     // (at the back rim: nobody walks behind its crown)
     const BEECH = [CR[0] - 1.8, CR[1] - 3.4];
-    // six berry plants, a colour each, in two small groups in the shade at the rim, the middle left open for running: the
-    // three colours that mix (red, yellow, blue) by the beech's foot, the other three at the wood's edge north of the way west.
-    // In the order red, orange, yellow, green, teal, blue, purple;
-    // third and fourth: which way its berries roll, else to the clearing's middle (not against the beech's roots, nor
-    // in between the other plants, where she cannot step)
+    // six berry plants, a colour each, in two tight rows of three in the shade at the rim, the middle left open for running:
+    // the three colours that mix (red, yellow, blue) by the beech's foot, the other three at the wood's edge north of the way
+    // west. In the order red, orange, yellow, green, teal, blue, purple;
+    // third and fourth: which way its berries roll, straight out of its row (not against the beech's roots, nor in between
+    // the other plants, where she cannot step)
     const PLANTS = [
-      [-4.35, -3.6, -3.6, 0],
-      [-4.6, -1.35],
-      [-3.6, -3.9, -3.6, 0],
+      [-4.32, -3.55, -4.32, 0],
+      [-4.75, -1.25, -4.75, 2],
+      [-3.72, -3.55, -3.72, 0],
       // (no green one: hard to see on the grass)
       null,
-      [-6.05, -0.85, -5.9, 2],
-      [-3.2, -3.25, -3.6, 0],
-      [-5.4, -1.5, -3.6, -2.2]
-    ].map(q => q && [CR[0] + q[0], CR[1] + q[1], CR[0] + (q[2] || 0), CR[1] + (q[3] || 0)]);
+      [-5.95, -1.25, -5.95, 2],
+      [-3.12, -3.55, -3.12, 0],
+      [-5.35, -1.25, -5.35, 2]
+    ].map(q => q && [CR[0] + q[0], CR[1] + q[1], CR[0] + q[2], CR[1] + q[3]]);
     // (each board of its signpost points the way its path leaves the clearing: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
     const wayOut = (L, k) => {
@@ -695,6 +695,12 @@ export default {
     const LEAFY = [
       [-0.8, 1.9]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
+    // (the world's measure)
+    const CUT = [
+      [2.98, -51.779],
+      [2.895, -50.083],
+      [21.882, -45.779]
+    ].map(([x, z]) => [x - S.at([0, 0])[0], z - S.at([0, 0])[1]]);
     const HIDE_PINES = [
       [-6.0, -2.9],
       [3.6, -4.6],
@@ -734,12 +740,13 @@ export default {
     /* ---------------- the wood: thick between the rooms, low on each room's camera side ---------------- */
     // where the tests and the toys stand her: kept clear of trunks
     // the gnomes' home (gnometower.js): the old pine in the far corner of the bluebells' glade, where no way goes on, turned
-    // to look out over it; the stump on the other side, short of the way to the hedgehog's nook, which stays free. And how
+    // to look out over it; the stump closes the circle on the left, before the end of
+    // the pine's root and turned to the others, short of the way to the hedgehog's nook, which stays free. And how
     // far the pine's roots reach, kept clear
     const GNOMEPINE = [BELLS[0] + 1.05, BELLS[1] - 1.65, -0.38],
-      GNOMELOG = [BELLS[0] - 1.9, BELLS[1] - 1.7];
+      GNOMELOG = [BELLS[0] - 1.86, BELLS[1] - 1.54];
     const GNOMES = [
-      [-1.9, -1.7],
+      [-1.86, -1.54],
       [-0.7, -2.3],
       [0.15, -2.0],
       [1.05, -1.65],
@@ -933,6 +940,8 @@ export default {
         if (inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < 0.5) continue;
         // (nor where the gnomes' trees stand)
         if (GNOMES.some(([hx3, hz3]) => Math.hypot(x - hx3, z - hz3) < 1.05)) continue;
+        // (nor where a bank or a rock would cut into its branches: tests/t-paper-feet.mjs, `side`)
+        if (CUT.some(([hx4, hz4]) => Math.hypot(x - hx4, z - hz4) < 0.05)) continue;
         const hh = Math.min(h, rockCap(x, z));
         if (hh < 0.95) continue;
         TREEPTS.push([x, z]);
@@ -963,7 +972,7 @@ export default {
     // Only the tapped trees open their eyes: two dark ovals, the same as the sleepy pines' when they wake, and no mouth
     // (Oscar, 2026-12-20: smiling trees "looks creepy/cringe. maybe just the eyes like the trees that get woken up").
     // Share the artwork and move it with the swaying card.
-    const smile = standCard(
+    const smile = partCard(
       {
         w: 120,
         h: 72,
@@ -1245,7 +1254,6 @@ export default {
       rest: 0,
       end: 3,
       from: [0.33, 1.0],
-      sink: 0.09,
       solid: 0,
       once: true,
       rim: CONCERT_RIM,
@@ -1490,7 +1498,7 @@ export default {
         const r = ROOMS.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
         return inPoly(r.floor, x, z) || edgeDist(r.floor, x, z) < 2.5 ? r.cam.u : WAYCAM.u;
       },
-      hues: ['#446637', '#557a42', '#5c8044', '#76975a']
+      hues: ['#2f5029', '#3f632f', '#446b33', '#5c8046']
     });
     return {
       table,

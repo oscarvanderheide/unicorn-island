@@ -389,7 +389,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   // his fork and a bucket at the end wall, the trough beyond them
   {
     const f = puppet(VORK, 1.4);
-    f.position.set(X + A5 + 0.34, Y, Z + 0.12);
+    f.position.set(X + A5 + 0.34, Y + 0.06, Z + 0.12);
     f.rotation.z = 0.14;
     root.add(f);
     const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.26, 10), P0('#c9a878'));
