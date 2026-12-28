@@ -25,7 +25,9 @@ import {
   WATER_Y,
   lazyTex,
   LATER,
-  HELD
+  HELD,
+  SHOWN,
+  letPicturesGo
 } from './kit.js';
 import {
   FIGS,
@@ -10502,6 +10504,7 @@ function frame(now) {
   if (photos.wants()) photos.grab(canvas, finder && finder.shutter);
   if (watch.on) watchFrame(dt, wasCut);
   drawAhead(now);
+  if (++SHOWN.frame % 60 === 0) letPicturesGo();
   measure(now);
   requestAnimationFrame(frame);
 }

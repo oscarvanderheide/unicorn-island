@@ -195,6 +195,8 @@ function step() {
     // to another island: the old track fades out as the new one fades in
     if (now) fadeOut(now.p, t);
     now = { name: want, p: playOnce(want, t + 0.05, FADE) };
+    // (unpacked, a track is up to 75 MB: those of the islands she left go, or an iPhone runs out of memory on a long trip)
+    for (const n of new Set(Object.values(TRACKS))) if (n !== want) delete buffers[n];
     return;
   }
   // the same island: the next play starts a little before (a loop) or a while after (a piece) this one ends

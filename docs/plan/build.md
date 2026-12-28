@@ -49,10 +49,12 @@ All of them, built once at the start (`WORLDS` in `lands.js`: the first test isl
 
 Safari on an iPhone closes a page that takes too much memory, without a word: it looks like a crash after some seconds of walking. A peak of 1.8 GB in Safari's engine on the Mac runs on an iPhone 17 Pro, 3.4 GB does not. Chrome's own figures say little about it.
 
-- **Measure it** after adding an island or many pictures: `sh tests/tools/safari/run.sh http://127.0.0.1:<port>/game/` (`TOUR=1` goes past the islands). Stay under 1.9 GB.
+- **Measure it** after adding an island or many pictures: `sh tests/tools/safari/run.sh http://127.0.0.1:<port>/game/` (`TOUR=1` goes past the islands, with the music playing). Stay under 1.9 GB in the village and about 2.25 GB after the trip, as the children's version does. Run it alone, twice: two at once, or one run, say nothing about a few hundred MB.
 - **The sea is cut where the camera looks** (`seaPieces`, `cutPiece`): whole, it has four million corners.
 - **A picture lets go of its canvas** once the graphics chip has it (`lazyTex`). Ask `t.ahead()` to make one early; `t.image` draws it again. Keep what is read from a picture by its texture, never by its canvas.
 - **Only the island she is on is drawn ahead**, and at most 32 MB of pictures nobody has seen (`drawAhead`, `HELD`).
+- **What she has left goes again**: the music of the other islands (unpacked, a track is up to 75 MB, `music.js`), and, when the chip holds more than 40 million pixels, the pictures longest out of sight (`letPicturesGo`). They are drawn again when she comes back; one painted on after it was made stays.
+- **Nothing is saved before her game is back** (`saving`): the world is built with breaths between, and the save timer runs in them.
 - **A set's glued sheets keep only the places of their corners** in the page (`letGo`); their colours and facings are on the chip alone. If the chip loses its memory the game starts again from its save.
 - **The world is built with a breath after every set**, and the title's letters run without the page.
 

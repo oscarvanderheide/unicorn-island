@@ -8,7 +8,7 @@ func footprint(_ pid: pid_t) -> Int {
   return ok == 0 ? Int(r.ri_phys_footprint / 1048576) : -1
 }
 class D: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate {
-  var w: NSWindow!, v: WKWebView!, peakW = 0, peakG = 0
+  var w: NSWindow!, v: WKWebView!, peakW = 0, peakG = 0, told = false
   func pid(_ k: String) -> pid_t { v.responds(to: NSSelectorFromString(k)) ? pid_t((v.value(forKey: k) as? Int) ?? 0) : 0 }
   func applicationDidFinishLaunching(_ n: Notification) {
     let c = WKWebViewConfiguration(); c.websiteDataStore = .nonPersistent(); c.mediaTypesRequiringUserActionForPlayback = []
@@ -27,6 +27,7 @@ class D: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDe
     v.load(URLRequest(url: URL(string: args[1])!))
     Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
       let a = footprint(self.pid("_webProcessIdentifier")), b = footprint(self.pid("_gpuProcessIdentifier")); self.peakW = max(self.peakW, a); self.peakG = max(self.peakG, b)
+      if self.peakG > 0 && !self.told { self.told = true; print("PID", self.pid("_webProcessIdentifier")) }
       print("    footprint page \(a) MB, gpu \(b) MB"); fflush(stdout) }
     Timer.scheduledTimer(withTimeInterval: Double(args[2])!, repeats: false) { _ in
       print("PEAK page \(self.peakW) MB, gpu \(self.peakG) MB, together \(self.peakW + self.peakG)"); fflush(stdout); exit(0) }

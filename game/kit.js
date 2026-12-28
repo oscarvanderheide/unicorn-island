@@ -25,12 +25,43 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const LATER = [];
 /** the pictures drawn that nobody has seen yet, in pixels: the stage stops drawing ahead when there are many (`drawAhead`) */
 export const HELD = { px: 0 };
+/** the pictures the graphics chip has: how many pixels, and which frame it is (the stage counts them, `frame`) */
+export const SHOWN = { px: 0, frame: 0, all: new Set() };
+/** Pictures of islands she has left would pile up until an iPhone's Safari closes the page. So when the chip holds more than
+ *  `most` pixels, those longest out of sight go (never one seen in the last half minute); they are drawn again when she comes back */
+export function letPicturesGo(most = 40e6) {
+  if (SHOWN.px <= most) return;
+  const old = [...SHOWN.all].filter(p => SHOWN.frame - p.seen > 1800).sort((a, b) => a.seen - b.seen);
+  for (const p of old) {
+    if (SHOWN.px <= most) return;
+    p.go();
+  }
+}
 export function lazyTex(make) {
   const t = new THREE.CanvasTexture();
   let cv = null,
     gone = false,
     drawn = false,
-    px = 0;
+    given = false,
+    leaving = false,
+    version = t.version,
+    px = 0,
+    size = 0;
+  // (three asks for the version of every picture it draws with, each frame: so that says when this one was last seen)
+  const mine = { seen: 0, px: 0, go: null };
+  Object.defineProperty(t, 'version', {
+    get: () => {
+      mine.seen = SHOWN.frame;
+      return version;
+    },
+    set: v => {
+      version = v;
+    },
+    configurable: true
+  });
+  const offChip = () => {
+    if (SHOWN.all.delete(mine)) SHOWN.px -= mine.px;
+  };
   const held = n => {
     HELD.px += n - px;
     px = n;
@@ -41,11 +72,13 @@ export function lazyTex(make) {
       if (!cv) {
         cv = make();
         held(cv.width * cv.height);
+        size = px;
       }
       return cv;
     },
     set: v => {
       cv = v;
+      given = true;
       drawn = true;
     },
     configurable: true
@@ -55,20 +88,35 @@ export function lazyTex(make) {
   t.onUpdate = () => {
     cv = null;
     held(0);
+    offChip();
+    // (one that was painted on afterwards cannot be drawn again as it was: it stays)
+    if (given || version > 1 || !size) return;
+    mine.px = size;
+    mine.seen = SHOWN.frame;
+    SHOWN.px += size;
+    SHOWN.all.add(mine);
   };
   /** draw it if it never was: what is made ahead asks this, never `t.image`, or a picture already shown is drawn again */
   t.ahead = () => {
     if (!drawn) t.image;
   };
   t.addEventListener('dispose', () => {
-    gone = true;
+    if (!leaving) gone = true;
     cv = null;
     held(0);
+    offChip();
   });
   // (one thrown away is not drawn ahead; drawn when it is asked for all the same)
   const job = () => gone || t.ahead();
   job.made = () => gone || drawn;
   LATER.push(job);
+  mine.go = () => {
+    leaving = true;
+    t.dispose();
+    leaving = false;
+    drawn = false;
+    LATER.push(job);
+  };
   return t;
 }
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
