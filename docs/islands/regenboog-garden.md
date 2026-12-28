@@ -33,7 +33,7 @@ otherwise about the garden, this page holds.
 | Teacups | -41.6, 5.0 | saucer 2.85 from middle to edge, tent 4.4 |
 | Ball bath | -31.6, 23.0 | an oval pit in the land (`pitOutline`): 3.3 to each side and 2.5 to the front and back, and 0.5 more with its cushion (north edge at z 20.0); open lawn south and west of it. On its east side the path runs into the soft steps to jump from: middle about -27.1, 23.4, the highest (0.82) by the cushion |
 | Maypole | -18.6, 24.6 | south of the way |
-| Station, platform | -46, 14 and -44.4, 15.2 | |
+| Station, and before its steps | -47.2, 13.6 and -45.5, 17 | `atStation(a, b)` in `fair-track.js`: along the rails, and towards us |
 | Jetty | -49, 20, planks x -55.3..-49.9 | she stands at (-53.8, 20) after the ride |
 | Boardwalk | x -51.8..-48.9, z 4.2..25.2 | look-out round (-50.6, 4.0), radius 2 |
 | Alpacas | (-22, 22.8) and (-17, 13) | |
@@ -68,7 +68,7 @@ tent's cloth stop her; flowers, reeds and the willow's strips do not. The ball b
 | Ball bath | A knee-high hedge north and west of it, with an elephant, a giraffe and a snail clipped out of its top |
 | Along the way | One lamp at (-22.6, 15.3); a few small stones; flowers of one kind to a stretch along the wall and the canal. No poplars: they stood before the teacups and closed the swings in |
 
-**Goes out of the picture** (all of it, nothing half): the tent while she is behind its cloth; the station's awning while she is at the teacups (`fair-station.js`);
+**Goes out of the picture** (all of it, nothing half): the tent while she is behind its cloth; the station's fan while she is at the teacups (`fair-station.js`);
 the ball bath's hedge while she is behind it.
 
 White before the surprise, like everything else (`fair.twin`).
@@ -135,7 +135,7 @@ in the cups before anybody rides. A tap on it is its own joke and no ride; in a 
 ![the boardwalk](regenboog-garden/boardwalk.jpg)
 
 `Edge2` in the draft, 12 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; an empty round look-out at the north end,
-one bench, two lamps. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
+one bench with a lamp beside it, and a lamp by the look-out. Seen from the side of the sea by the bench, past the station's fan. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
 
 No telescope on it: that belongs to the treehouse. What comes in its place is something the game has nowhere yet.
 

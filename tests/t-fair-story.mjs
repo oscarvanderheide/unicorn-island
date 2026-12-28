@@ -360,10 +360,10 @@ export default async function (t) {
       // (upright the elephant of the hedge is drawn over the near side of the path)
       await walk([[-30, 16.4], [-35.5, UP ? 15.8 : 16.6], [-40, 17.2], [-44.2, 15.2]]);
       await shot('station');
-      await touch(-46, 1.2, 14.6);
+      await touch(-47.2, 1.4, 13.8);
       if (!(await until(async () => (await step()) === 'boat', 7))) {
         await free();
-        await touch(-46, 1.2, 14.6);
+        await touch(-47.2, 1.4, 13.8);
       }
       await reach('boat', 8);
       if (eyes) await t.sleep(6000);
@@ -376,7 +376,7 @@ export default async function (t) {
       await free();
       // (and the picture is back)
       await t.sleep(1500);
-      await touch(-46, 0.9, 14.3);
+      await touch(-47.2, 1.3, 13.7);
       const ride = () => js(`__p.toy('achtbaan')`);
       ok(await until(async () => (await ride()).ph === 'rails', 10), 'the ride begins');
       for (const q of [60, 130, 220, 330]) {

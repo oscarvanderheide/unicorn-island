@@ -5,6 +5,7 @@
 // The rule that keeps it whole after a reload, a jump in the story book or a new round: how a thing stands is READ every
 // frame (`fair.past('party')`, `fair.gate('stage')`, `fair.white()`), never remembered by the piece itself. `fair.on` is only
 // for what happens once, a film or a burst of confetti.
+import { atStation } from './fair-track.js';
 import { THREE, paper, card, whiteEdge, lazyTex, paperBump } from './kit.js';
 import { drawPrints, SAMPLE } from './paperworks.js';
 import { starPast } from './loststar.js';
@@ -41,8 +42,9 @@ export const SPOTS = {
   maypole: [-18.6, 24.6],
   wheel: [-19.4, 7.0],
   swings: [-31, 5.0],
-  station: [-46, 14],
-  platform: [-44.4, 15.2],
+  // (before the lowest of its steps: fair-station.js)
+  station: atStation(0, 0),
+  platform: atStation(-0.2, 3.9),
   jetty: [-49.0, 20]
 };
 /** till the surprise: her sister and her unicorn, each under a white cover, left and right of the foot of the town hall's steps, like two statues
@@ -83,7 +85,7 @@ const STANDS = {
   party: [-6.0, 20.6],
   ribbon: [-4.4, 21.0],
   boat: 'platform',
-  // (on the planks, the boat before her)
+  // (the boat before her)
   done: [-53.8, 20]
 };
 const idx = step => STEPS.indexOf(step);

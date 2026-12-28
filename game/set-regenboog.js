@@ -26,7 +26,7 @@ import { garden } from './fair-garden.js';
 import { ride } from './fair-ride.js';
 import { along } from './fair-along.js';
 import { wrapping } from './fair-wrap.js';
-import { station } from './fair-station.js';
+import { station, stationFloors } from './fair-station.js';
 import { swings } from './fair-swings.js';
 import { planting } from './fair-planting.js';
 import { boardwalk } from './fair-boardwalk.js';
@@ -99,6 +99,7 @@ export default {
     const planks = boardwalk(S, fair, SAND);
     // (before the ground: the first floor that holds a spot counts)
     hallSteps(S);
+    stationFloors(S);
     S.floor(0, SAND, 0.22);
     ways(S, fair);
     const green = lawn(S, fair, SAND);
@@ -393,6 +394,21 @@ export default {
           fz: 0.6,
           side: SIDE
         },
+        // (by the bench: from the side of the sea, past the station's fan, that would stand before her)
+        {
+          ...GARDEN,
+          name: 'bankje',
+          zone: [-52.2, 7.2, -48.2, 13.2],
+          ax: -50.6,
+          az: 10.4,
+          span: 11,
+          rise: 0.29,
+          ly: 1.3,
+          fx: 0.3,
+          fz: 0.8,
+          side: 0.8,
+          yaw: -0.5
+        },
         {
           ...GARDEN,
           name: 'boulevard',
@@ -490,11 +506,11 @@ export default {
           ...GARDEN,
           name: 'station',
           zone: [-48.9, 10.8, -40.6, 22],
-          ax: -45.6,
-          az: 16.4,
-          span: 10,
-          rise: 0.34,
-          ly: 0.7,
+          ax: -45.4,
+          az: 15.6,
+          span: 11.5,
+          rise: 0.3,
+          ly: 1.35,
           fx: 0.55,
           fz: 0.6,
           side: SIDE

@@ -219,7 +219,7 @@ export default async function (t) {
         await t.sleep(6000);
         await until(async () => !(await js('__p.info()')).playing, 45);
         await t.sleep(1500);
-        await f.tap(...(await screen(-46, 0.9, 14.3)));
+        await f.tap(...(await screen(-47.2, 1.3, 13.7)));
         const ride = () => js(`__p.toy('achtbaan')`);
         ok(await until(async () => (await ride()).ph === 'rails', 10), 'the ride begins');
         await pace('on the rails', 28);

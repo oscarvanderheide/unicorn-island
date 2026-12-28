@@ -196,7 +196,7 @@ The look of the whole island hangs on this, so it is made once, in piece 0, and 
 It has to be the most fun of the whole island: a real roller coaster. High, very fast, over its head, hairpins; it never stops halfway, and nothing on it can be missed or done wrong.
 How long: some 34 seconds on the rails, 10 in the air, 13 in the water.
 
-- **Where:** in the sea north of the garden, on few, slender legs and far out to the east, so that the garden has its open sea and no ride stands behind a ride. Only the first bend comes over land, from the station (-46, 14)
+- **Where:** in the sea north of the garden, on few, slender legs and far out to the east, so that the garden has its open sea and no ride stands behind a ride. Only the first bend comes over land, from the station (-47.2, 13.6)
   along the boardwalk's end. When she rows round the corner to the castle the whole coaster slides down into the sea, like the scenery of a toy theatre, just as the cliff comes up: she passes where it stands. It comes up again behind her. `fair-track.js` lays it piece by piece, as a toy train's rails (`PIECES`: how long, how far it turns, how steep), and says how fast the boat goes: pulled up the lift, falling
   as real things fall, shot off along the last straight. Look at its shape and its speeds without the game: `tests/tools/ride-feel.mjs`.
 - **The parts:** the lift, as high as a tower, clack by clack; a breath at the top; straight down, into the sea; two slow, quiet seconds under water; out of it again and
@@ -214,7 +214,10 @@ How long: some 34 seconds on the rails, 10 in the air, 13 in the water.
 - **A finger on the picture:** arms up, and a cheer. They also go up by themselves where it is wildest.
 - **The star is taken in full flight,** never standing still. Time goes slowly up there for three seconds, no more. No steering, no swinging, no waiting for a tap.
 - **Mama and the castle come after the splash,** when it is quiet: a breath at the end, not in the middle.
-- **Again:** a tap on the ordinary cart at the station. The same ride without the star; at the top of the flight a big striped parasol opens over the cart. It comes down slowly over the lit fair, the parasol folds up, and it glides in level over the boardwalk, under the station's roof onto the beginning of the rails: so the end does meet the beginning. Then it stands there for the next ride.
+- **The station** (`fair-station.js`) is a small stage right beside the boardwalk, turned so that its steps look at us: four wide steps, boards as high as the cart's floor, a low side left and right that funnels her up. Behind the cart a paper fan as large as a house, and on it a round sign with the looping: it shows from across the garden where one gets in, and what happens there. No loose planks, no roof.
+- **Getting in:** all three come to the foot of the steps, walk up side by side, and hop in at once. The same in the boat and in the cart. Coming home they hop out onto the boards together.
+- **What they sit in fits them:** the red cart is as long and as wide as their cards at every turn, or the unicorn's tail sticks through its back (`__p.call('achtbaan', 'fits')` measures it).
+- **Again:** a tap on the ordinary cart at the station. The same ride without the star; at the top of the flight a big striped parasol opens over the cart, and it comes down slowly over the sea. At rest a roll of striped paper sits at the back of the station; now it shoots out over the boardwalk and the water, as a party blower does, the cart comes down on it just as fast as it then rolls, folds its parasol and rolls in to a stand, all in one movement. When they are out the tongue curls up again. It only lies there while they ride, so it is never in the way of whoever walks on the boardwalk.
 - **Fireworks** (`fireworks.js`), cut from paper: they climb, unfold and come down in bits, soft, with no flash. Each opens beside the way just before they come past (`SHOW`), a row of them along the last straight and
   round them in the air; after the splash the sky fills, round the castle and mama and never in front of them. In the cart a third of them.
 
