@@ -43,7 +43,10 @@ export const HULL_SIZE = { back: -1.28, taper: 0.68, bow: 1.4, wide: 0.42 };
 /** who sits where: along the boat from its middle towards its bow, and how high above the water: the girls on the benches,
  *  the unicorn on the floor. Whoever is put in the boat elsewhere (fair-ride.js, fair-cliff.js, starchase.js) goes by this too */
 export const SEATS = { uni: -0.84, girl: -0.13, zus: 0.52, bench: 0.26, floor: 0.1 };
-const BENCH_EDGE = 0.16;
+/** how far forward on her bench she sits, by how we see her, so that her shins hang free before it (in its middle it cuts through them; from
+ *  behind they are not drawn), and how far she rocks along it as she rows */
+export const FORWARD = { side: 0.13, front: 0.21, back: 0 };
+const ROCK = { side: 0.06, front: 0.025, back: 0.09 };
 /** the unicorn sitting down in the boat, whenever `uni.inBoat` is set and she is seen from the side and does nothing else
  *  (`uni.boatPose`: a film gives her another pose there, fair-cliff.js) */
 export function sitsInBoat(uni) {
@@ -504,8 +507,8 @@ export function ferry(S, ends0) {
     const c = Math.cos(ph) * k,
       fx = Math.cos(boat.a),
       fz = -Math.sin(boat.a);
-    girl.x += fx * c * 0.09;
-    girl.z += fz * c * 0.09;
+    girl.x += fx * c * ROCK[seen];
+    girl.z += fz * c * ROCK[seen];
     girl.lift += Math.max(0, Math.sin(ph)) * 0.05 * k;
     girl.lean = seen === 'side' ? -c * 0.09 * girl.face : 0;
     const o = oars[0].o;
@@ -598,8 +601,7 @@ export function ferry(S, ends0) {
     z.ownerSet = S.where();
     onBench(z, k, sx, sz);
   };
-  /** towards us they sit on the front edge of their bench, their shins down before it: in its middle it would cut through them */
-  const edge = () => (seen === 'front' ? BENCH_EDGE : 0);
+  const edge = () => FORWARD[seen];
   /** her sister on the bench in the bow (`k` under 1: on her way there from (sx, sz)) */
   const onBench = (z, k = 1, sx = 0, sz = 0) => {
     const face = turned(),
@@ -687,7 +689,7 @@ export function ferry(S, ends0) {
         // she climbs in from the jetty, her unicorn hops in behind
         const k = Math.min(1, t / 0.5),
           [sx, sz] = ends[at].stand;
-        const [bx, bz] = inIt(SEATS.girl),
+        const [bx, bz] = inIt(SEATS.girl + FORWARD.side),
           [ux, uz] = inIt(SEATS.uni);
         girl.x = sx + (bx - sx) * k;
         girl.z = sz + (bz - sz) * k;
@@ -886,7 +888,7 @@ export function ferry(S, ends0) {
         // out onto the jetty
         const k = Math.min(1, t / 0.5),
           [sx, sz] = ends[at].stand;
-        const [bx, bz] = inIt(SEATS.girl),
+        const [bx, bz] = inIt(SEATS.girl + FORWARD.side),
           [vx, vz] = inIt(SEATS.uni);
         girl.x = bx + (sx - bx) * k;
         girl.z = bz + (sz - bz) * k;
