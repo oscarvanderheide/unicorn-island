@@ -6681,7 +6681,7 @@ function stroke(f, deep, dt) {
   if (go) {
     f.poseName = 'swim';
     f.stroking = true;
-  } else if (f.poseName === 'swim' && !f.acting) f.poseName = null;
+  } else if (f.poseName === 'swim') f.poseName = null;
   if (!f.stroking) return;
   if (playing) {
     // (a toy has her now: it leans her itself)
@@ -9952,7 +9952,7 @@ function frame(now) {
           f.view = viewFor(f);
           if (f.poseName === 'sit') f.poseName = null;
         }
-        // (`f.acting` { view, frame, back }: a drawing of its own while she goes along, `back`: feet first; fair-bath-moves.js)
+        // (`f.acting` { view, frame }: a drawing of its own while she goes along; fair-bath-moves.js)
         if (f.acting) f.view = f.acting.view;
         if (f.kid) {
           // a sister blinks now and then while she stands (eyes shut for two stop-motion ticks)
@@ -9994,7 +9994,7 @@ function frame(now) {
       // pose = position snapped to the frame, so even a hop moves in little steps
       f.pose.position.y = f.bob + Math.round(f.hop * 24) / 24 - (f.sink || 0) - (f.sitY || 0) - (f.swimY || 0) - soleOf(f);
       f.pose.rotation.z = f.tilt * f.face;
-      f.mesh.scale.x = f.view === 'side' ? f.face * (f.acting?.back ? -1 : 1) : 1;
+      f.mesh.scale.x = f.view === 'side' ? f.face : 1;
     }
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
     f.g.position.set(

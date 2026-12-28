@@ -1063,27 +1063,6 @@ function rig(o, view, pose, f) {
       r.footN = [cx + 6 + k, o.foot - 2];
       r.footF = [cx - 6 - k, o.foot - 2];
     }
-    // on her back in the ball pit (fair-bath-moves.js lays the card down, her face to the sky): her feet kick, her arms go up and down
-    // beside her in turn
-    if (pose === 'rug') {
-      const a = (f / WALK) * TAU,
-        k = Math.sin(a * 2) * 9,
-        arm = ([x, y], u) => [x + Math.sin(u) * A * 1.08, y - Math.cos(u) * A * 1.08];
-      r.shN = [cx + 6, sh];
-      r.shF = [cx - 2, sh];
-      r.handN = arm(r.shN, 1.95 + 0.7 * Math.sin(a));
-      r.handF = arm(r.shF, 1.95 - 0.7 * Math.sin(a));
-      r.footN = [cx + 6 + k, o.foot - 2];
-      r.footF = [cx - 6 - k, o.foot - 2];
-      r.bent = true;
-    }
-    // a big ball between her two hands before her chest, and thrown from there, underhand
-    if (pose === 'gooi0' || pose === 'gooi1') {
-      const out = pose === 'gooi1';
-      r.handN = out ? [cx + 13 + A * 1.04, sh - 2] : [cx + 30, sh + 17];
-      r.handF = out ? [cx + 8 + A * 1.1, sh - 10] : [cx + 35, sh + 8];
-      r.bent = true;
-    }
     // (lying along the water or diving through it, her head is up, looking where she goes: turned back about her neck)
     if (pose === 'swim' || diving) {
       const px = cx + 2,

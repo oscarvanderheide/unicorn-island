@@ -508,7 +508,7 @@ export function bath(S, fair) {
     },
     keep(i, x, y, z) {
       busy = Math.max(busy, 1);
-      // (it comes to her hands, it is not there at once)
+      // (it comes to her, it is not there at once)
       const k = 0.35;
       for (const [e, v] of [x, y, z].entries()) P[i * 3 + e] += (v - P[i * 3 + e]) * (Math.abs(v - P[i * 3 + e]) < 0.12 ? 1 : k);
     },
@@ -802,7 +802,6 @@ export function bath(S, fair) {
         jumping = S.playing()?.name === 'ballenbak',
         plays = !white && !S.playing() && !S.riding();
       let pace = WADE;
-      if (plays) moves.answer(dt);
       for (const f of [girl, S.uni, S.zus()?.out && S.zus()]) {
         if (!f) continue;
         const x = f.x - wx,
@@ -842,7 +841,6 @@ export function bath(S, fair) {
         if (old) {
           const u = (x - old.x) / dt,
             w = (z - old.z) / dt;
-          if (m?.long) feet.push({ x: x - m.ux * m.long, z: z - m.uz * m.long, y: -0.4, tall: 0.7, u, w, v: 0, in: inn, f });
           feet.push({ x, z, y: (m ? f.lift : Math.max(0, f.lift || 0)) - now.s, tall: f === S.uni ? 0.8 : 1.15, u, w, v: Math.min(6, Math.hypot(u, w)), in: inn, f });
         }
       }

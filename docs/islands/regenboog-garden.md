@@ -80,9 +80,9 @@ Something to come back to: she runs in, and every time something else happens. N
 - **It is dug into the lawn**, full to the brim with balls of six soft pastels, mixed, with a soft cushion lying round it. She is in it, not on it: a pile on top of the grass felt like stacked balls. Under the
   loose balls lies a layer that never moves, so no floor ever shows.
 - **Wading** (`fair-bath.js`). She hops over the cushion, sinks in up to her middle and goes slowly. The balls press against her and flow back behind her, as water does.
-- **A tap in the balls** is a place to go, and each time she goes there another way (`fair-bath-moves.js`): hopping like a frog, swimming, on her back with her feet kicking balls up, head over heels, or head first
-  under the balls, where only a wandering heap shows her, and up again with a ball on her head. Now and then she does not go at all: she digs up a ball and throws it to where the finger was, and if her sister is in there
-  too, one comes back. Never the same way twice running, and all of them before any comes again. Towards us or away from us only what looks right from there. Her sister picks her own way when she comes after her.
+- **A tap in the balls** is a place to go, and she goes there one of two ways, as it comes (`fair-bath-moves.js`): hopping like a frog, one hop higher than the other, or diving, head first under the balls, where only a wandering
+  heap shows her, and up again with a ball on her head. Never three times running the same. The dive only sideways: towards us or away from us nobody sees that it is one, so there she hops. Swimming, floating on her back, rolling and
+  throwing a ball were tried and taken out: they did not look good among the balls. Her sister picks her own way when she comes after her.
   A new tap in the middle of it: she ends it and goes there. A finger held down, the stick, or a tap close by: she wades.
   With something in her hands she only hops. A tap on her sister brings her beside her, never on top of her, and her sister waits till she is there before she comes too: two at once ran through each other.
 - **The jump** has a thing of its own: three soft steps, dusty rose and cream like the cushion. The path swings round and runs up into them from the east, so all three are seen from the side: they are as wide as the path and bent along the cushion's curve. A tap on them, or walking on against the lowest: she
