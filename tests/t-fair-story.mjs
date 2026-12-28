@@ -287,7 +287,7 @@ export default async function (t) {
       ok(!(await fee()).film, 'nothing begins in the workshop');
       await shot('carry');
       // (as a child does it: a tap at the picture's left edge, where the door is, and again, till she is out)
-      for (let i = 1; i < 9 && (await me())[0] > 3; i++) {
+      for (let i = 1; i < 9 && (await me())[0] > 4.5; i++) {
         const y = [70, 110, 90][i % 3];
         console.log('     tap', i, 'on', await t.ev(`JSON.stringify(__p.tapPoint(28, ${y}))`), 'she is at', await me());
         await t.click(28, y);
