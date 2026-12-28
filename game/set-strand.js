@@ -1498,7 +1498,7 @@ export default {
         stuurwiel: ko.spots.stuurwiel,
         kanon: ko.spots.kanon,
         koschip: ko.spots.koschip,
-        duikplek: [7.6, WATER_Y + 0.05, 12.0],
+        duikplek: [14.6, WATER_Y + 0.05, 12.6],
         paal: [0, DECK + 0.7, GAP[1] + 0.12],
         paalnoord: [0, DECK + 0.7, GAP[0] - 0.12],
         zandkasteel: [-3.6, 0.08, 3.75],
