@@ -349,8 +349,8 @@ const NUMBERS = Array.from({ length: 10 }, (_, k) => {
 /** a leafy lump of paper: one piece cut round a few overlapping ovals ([x, y, r], a little flatter than round) */
 const lumps = (g, col, list, lift = 1, flat = 0.8) =>
   piece(g, col, U(...list.map(([x, y, r]) => E(x, y, r, r * flat))), lift);
-// The exposed tip of the bough turns gold first. Over the trunk the leaves are
-// still green, with a low pocket where her sister can hide.
+// All in autumn colours: brown in the shade below, orange and rust in the middle, yellow on top where the sun is.
+// Over the trunk is a low pocket where her sister can hide.
 const BEECH_CROWN = {
   w: 760,
   h: 290,
@@ -365,11 +365,11 @@ const BEECH_CROWN = {
       }
       lumps(g, col, all, lift, 0.72);
     };
-    const dark = '#527348',
-      green = '#729448',
-      leaf = '#86a546',
-      lime = '#9cb744',
-      sun = '#b9c94e',
+    const dark = '#8f5a34',
+      copper = '#b9682f',
+      amber = '#d98534',
+      honey = '#e8a03c',
+      sun = '#f5c955',
       rust = '#c9742f',
       orange = '#ea9536',
       gold = '#f3b844';
@@ -387,22 +387,22 @@ const BEECH_CROWN = {
     tuft(440, 116, 108, dark);
     tuft(580, 150, 104, dark);
     tuft(664, 168, 78, dark);
-    tuft(576, 184, 62, green);
-    tuft(640, 196, 58, leaf);
-    tuft(684, 140, 56, green);
+    tuft(576, 184, 62, copper);
+    tuft(640, 196, 58, amber);
+    tuft(684, 140, 56, copper);
     tuft(74, 158, 58, orange);
     tuft(142, 168, 56, orange);
     tuft(186, 116, 72, gold);
     tuft(118, 124, 54, gold);
-    tuft(268, 104, 70, lime);
-    tuft(356, 122, 62, green);
-    tuft(446, 124, 70, green);
-    tuft(532, 128, 66, leaf);
-    tuft(612, 112, 66, lime);
+    tuft(268, 104, 70, honey);
+    tuft(356, 122, 62, copper);
+    tuft(446, 124, 70, copper);
+    tuft(532, 128, 66, amber);
+    tuft(612, 112, 66, honey);
     tuft(240, 72, 58, sun);
-    tuft(330, 66, 70, lime);
-    tuft(430, 64, 70, leaf);
-    tuft(522, 72, 62, lime);
+    tuft(330, 66, 70, honey);
+    tuft(430, 64, 70, amber);
+    tuft(522, 72, 62, honey);
     tuft(382, 42, 50, sun);
     tuft(480, 42, 46, sun);
     tuft(588, 78, 44, sun);
@@ -542,8 +542,8 @@ const BEECH_WOOD = {
     for (let i = 0; i < 8; i++) {
       const x = 280 + i * 12,
         y = 88 + Math.sin((i * Math.PI) / 7) * 38;
-      if (i) piece(g, '#758543', C(x - 12, 88 + Math.sin(((i - 1) * Math.PI) / 7) * 38, x, y, 1.8));
-      piece(g, i % 2 ? '#99b84b' : '#b7c956', E(x + 3, y + 7, 4, 10, i % 2 ? 0.54 : -0.55));
+      if (i) piece(g, '#8a6440', C(x - 12, 88 + Math.sin(((i - 1) * Math.PI) / 7) * 38, x, y, 1.8));
+      piece(g, i % 2 ? '#e39a3a' : '#f2c14e', E(x + 3, y + 7, 4, 10, i % 2 ? 0.54 : -0.55));
     }
   }
 };
