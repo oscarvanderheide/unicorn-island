@@ -1,67 +1,50 @@
-// The ride round the whole fair (docs/islands/regenboog-fair-plan.md, "The ride"): rails round the fair and a side track into the sea, their
-// own boat on wheels, the last hill as a swing, the star at the top, the drop, and afloat to the jetty. Later the ordinary cart.
+// The roller coaster (docs/islands/regenboog-fair-plan.md, "The ride"): their own boat on wheels, up a lift as high as a tower, down, over
+// its head in a looping, over the hills, to and fro, and off the end of the rails: far too high into the sky, where the star is, and
+// down into the sea. Later the ordinary cart, that comes home under a parasol.
 // How it moves is in fair-track.js (sums only); here is what is seen: rails, boat, cart, who sits where, and the camera.
 //   fair.parts.ride = { go(then, again), on(), boat, cart }    `then` runs when it is over; `again`: the cart, no star, home by itself.
 //   Whichever stands at the station is shown by fair-station.js (`visible`); in between the ride has it
-// The hull is a copy of the real boat's, taken when that is there. Poses with flying hair: zoef0, zoef1 (kids.js)
-import { THREE, card, slab, paper, whiteEdge, circlePts, WATER_Y } from './kit.js';
+// The camera is the ride's own (`toy.eye`, asked for by paper.js after its own): SHOTS says where it is. It also sets the three of them in
+// the boat, exactly: their cards stand up as the boat does, head down in the looping too, and turn only about that.
+// The hull is a copy of the real boat's, taken when that is there. Poses with flying hair: gil0, gil1, waai0, waai1 (kids.js)
+import { THREE, card, slab, paper, whiteEdge, circlePts, WATER_Y, rng } from './kit.js';
 import { regenboogLand } from './lands.js';
 import { come, home, mine, run } from './sister.js';
 import { mamaSky } from './mamasky.js';
-import { SPOTS, LINES } from './fair.js';
+import { SPOTS } from './fair.js';
 import { track } from './fair-track.js';
 import { fireworks } from './fireworks.js';
 import { SEATS } from './boat.js';
+import { babyPose } from './figures.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   mix = (a, b, k) => a + (b - a) * k,
   ease = k => ((k = clamp(k, 0, 1)), k * k * (3 - 2 * k)),
+  TAU = Math.PI * 2,
   PINK = '#ef6f8e',
   LILAC = '#c9a9e0',
   // the boat's middle above the rail it rolls on
   UP = 0.3,
-  // who sits where, in steps from the boat's middle towards its bow: on the rails, and as the real boat has them (boat.js)
-  SEAT = { girl: -0.72, uni: -0.06, zus: 0.6 },
-  AFLOAT = SEATS,
-  // the camera along the way: [x, z of the loop, turned, how wide, how high]. It stands outside the loop, so that the fair is behind them
-  VIEW = [
-    [-46, 14.0, 0, 10.5, 0.32],
-    [-48.7, 19.2, -0.35, 12, 0.36],
-    [-44, 25.9, -0.15, 12.5, 0.4],
-    [-3.0, 27.0, 0, 12.5, 0.4],
-    [15.0, 27.0, 0.15, 12.5, 0.42],
-    [24.2, 20.6, 0.8, 12.5, 0.42],
-    [24.5, 14.0, 1.1, 12.5, 0.42],
-    [23.6, 7.6, 1.0, 12.5, 0.4],
-    // (along the north we go round behind them, out over the sea: the whole fair with its lamps lies before them. Round on the outside of
-    // the corner, and back over the rails while they are on the second hill, high enough to clear them)
-    [19.7, 1.5, 1.8, 14, 0.34],
-    [14.4, -0.5, 2.25, 15, 0.34],
-    [1.2, -0.6, 2.4, 16, 0.33],
-    [-7.6, -0.6, 1.6, 16, 0.5],
-    // (over the big wheel, which stands before these rails: nothing of it comes between)
-    [-13.2, -0.6, 0.7, 16, 0.8],
-    [-19.4, -0.6, 0.3, 16, 0.88],
-    [-25.0, -0.6, 0.15, 16, 0.82],
-    [-32.4, -0.6, 0.1, 16, 0.28],
-    [-44, -0.6, 0, 13, 0.3],
-    [-48.2, 5.4, 0, 12.5, 0.34],
-    [-45, 12.2, 0, 11, 0.32]
-  ];
+  // the girls sit a little aside of each other, so that nobody is behind anybody's head, from the front or from behind
+  ASIDE = { girl: 0.2, uni: 0, zus: -0.2 };
 
 export function ride(S, fair) {
   const { girl, sfx, root } = S,
+    V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z),
     BR = regenboogLand().bridge,
     // (where boat.js lets it lie at this jetty: set-strand.js)
     T = track(THREE, [BR.x0 - 1.24, (BR.z0 + BR.z1) / 2]),
+    { PART } = T,
     [ox, oz] = S.at([0, 0]);
 
   /* ---------------- the rails ---------------- */
   const live = g => ((g.userData.live = g.userData.walkIn = true), g),
-    // a broad band of card along `curve` from a to b (in steps): pink sides, a white rim, a white top
-    band = (curve, len, a, b, into) => {
-      const n = Math.max(2, Math.round((b - a) / 0.42)),
-        P = [],
+    // a broad band of card along the way from a to b (in steps): pink sides, a white rim, a white top. It leans and turns over as the way does
+    band = (a, b, into) => {
+      const every = 0.45,
+        n = Math.max(2, Math.round((b - a) / every)),
+        Q = [],
+        q = T.frame(),
         CUT = [
           [-0.27, -0.2],
           [-0.27, -0.045],
@@ -70,15 +53,19 @@ export function ride(S, fair) {
           [0.13, 0],
           [0.27, 0],
           [0.27, -0.045],
-          [0.27, -0.2]
+          [0.27, -0.2],
+          [-0.27, -0.2]
         ],
-        HUE = [PINK, '#fbf5ea', '#fbf5ea', '#f7b9c8', '#fbf5ea', '#fbf5ea', PINK];
+        HUE = [PINK, '#fbf5ea', '#fbf5ea', '#f7b9c8', '#fbf5ea', '#fbf5ea', PINK, PINK];
       for (let i = 0; i <= n; i++) {
-        const u = clamp(mix(a, b, i / n) / len, 0, 1),
-          p = curve.getPointAt(u),
-          d = curve.getTangentAt(u),
-          l = Math.hypot(d.x, d.z) || 1;
-        P.push(CUT.map(([c, y]) => [p.x - (d.z / l) * c, p.y + y, p.z + (d.x / l) * c]));
+        T.at(mix(a, b, i / n), q);
+        Q.push(
+          CUT.map(([c, y]) => [
+            q.p.x + q.side.x * c + q.up.x * y,
+            q.p.y + q.side.y * c + q.up.y * y,
+            q.p.z + q.side.z * c + q.up.z * y
+          ])
+        );
       }
       for (const hue of new Set(HUE)) {
         const v = [],
@@ -86,9 +73,9 @@ export function ride(S, fair) {
         for (let i = 0; i < n; i++)
           HUE.forEach((h, j) => {
             if (h !== hue) return;
-            v.push(...P[i][j], ...P[i][j + 1], ...P[i + 1][j + 1], ...P[i][j], ...P[i + 1][j + 1], ...P[i + 1][j]);
-            const w = i * 0.42;
-            uv.push(0, w, 0.3, w, 0.3, w + 0.42, 0, w, 0.3, w + 0.42, 0, w + 0.42);
+            v.push(...Q[i][j], ...Q[i][j + 1], ...Q[i + 1][j + 1], ...Q[i][j], ...Q[i + 1][j + 1], ...Q[i + 1][j]);
+            const w = i * every;
+            uv.push(0, w, 0.3, w, 0.3, w + every, 0, w, 0.3, w + every, 0, w + every);
           });
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
@@ -99,92 +86,109 @@ export function ride(S, fair) {
         into.add(m);
       }
     },
-    beam = (ax, ay, az, bx, by, bz, w, into, hue = LILAC) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, Math.hypot(bx - ax, by - ay, bz - az), w), paper(hue));
-      m.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
-      m.quaternion.setFromUnitVectors(
-        new THREE.Vector3(0, 1, 0),
-        new THREE.Vector3(bx - ax, by - ay, bz - az).normalize()
-      );
+    beam = (a, b, w, into, hue = LILAC) => {
+      const d = b.clone().sub(a),
+        m = new THREE.Mesh(new THREE.BoxGeometry(w, d.length(), w), paper(hue));
+      m.position.copy(a).add(b).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
       m.castShadow = true;
       into.add(m);
     },
-    // trestles: two legs that stand wider the higher it is, rungs between them, and a slanting beam from each to the next, up and down in turn
-    posts = (curve, len, a, b, into) => {
+    footAt = (x, z) => (S.heightAt(ox + x, oz + z) === null ? -1.2 : 0),
+    // (is any other piece of the rails in the way of a leg here, from `y` down?)
+    taken = (x, y, z, s) =>
+      T.P.some((o, i) => i % 6 === 0 && Math.abs(i * T.STEP - s) > 5 && o.p.y < y + 2.6 && Math.hypot(o.p.x - x, o.p.z - z) < 1.7),
+    // two legs that stand a little wider the higher it is, rungs between them, and a slanting beam from each pair to the next
+    posts = (a, b, every, into) => {
       let was = null,
         turn = 0;
-      for (let s = a; s <= b; s += 2.3) {
-        const u = clamp(s / len, 0, 1),
-          p = curve.getPointAt(u),
-          d = curve.getTangentAt(u),
-          l = Math.hypot(d.x, d.z) || 1,
-          nx = -d.z / l,
-          nz = d.x / l,
-          onWall = Math.abs(p.z - LINES.wall.z) < 0.6 && p.x > LINES.wall.x0 && p.x < LINES.wall.x1,
-          foot = onWall ? LINES.wall.high : S.heightAt(ox + p.x, oz + p.z) === null ? -1.2 : 0,
-          h = p.y - foot;
-        // (none in the doorway, none before the jetty, none where it lies on the ground)
-        if (
-          h < 0.45 ||
-          (onWall && Math.abs(p.x - LINES.doors.x) < LINES.doors.wide / 2 + 0.3) ||
-          (p.x < -44 && Math.abs(p.z - 20) < 1.4)
-        ) {
+      const q = T.frame();
+      for (let s = a; s <= b; s += every) {
+        T.at(s, q);
+        const flat = Math.hypot(q.t.x, q.t.z) || 1,
+          nx = -q.t.z / flat,
+          nz = q.t.x / flat,
+          p = q.p.clone(),
+          foot = footAt(p.x, p.z),
+          h = p.y - foot,
+          wide = y => 0.22 + 0.032 * (p.y - y),
+          leg = (side, y) => V(p.x + nx * side * wide(y), y, p.z + nz * side * wide(y));
+        // (none where it lies on its side or upside down, none where it nearly lies on the ground)
+        if (q.up.y < 0.35 || h < 0.45 || [-1, 1].some(i => taken(leg(i, foot).x, p.y - 1.4, leg(i, foot).z, s))) {
           was = null;
           continue;
         }
-        const wide = y => 0.2 + (onWall ? 0.02 : 0.1) * (p.y - 0.12 - y),
-          leg = (side, y) => [p.x + nx * side * wide(y), y, p.z + nz * side * wide(y)];
+        const thick = h > 12 ? 0.2 : 0.13;
         for (const side of [-1, 1]) {
-          beam(...leg(side, foot), ...leg(side, p.y - 0.12), 0.12, into);
+          beam(leg(side, foot), leg(side, p.y - 0.16), thick, into);
           if (foot >= 0) {
-            const [fx, , fz] = leg(side, foot),
-              m = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.3), paper('#fbf5ea'));
-            m.position.set(fx, foot + 0.06, fz);
+            const m = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.3), paper('#fbf5ea'));
+            m.position.copy(leg(side, foot)).setY(foot + 0.06);
             m.receiveShadow = true;
             into.add(m);
           }
         }
-        for (let y = p.y - 0.75; y > foot + 0.5; y -= 1.5) beam(...leg(-1, y), ...leg(1, y), 0.08, into, '#e4d3f0');
-        if (was && Math.min(was.h, h) > 1.3) {
-          const low = (q, f) => Math.max(f + 0.3, q.y - 2.4),
-            [hi, lo] = turn++ % 2 ? [was, { p, foot }] : [{ p, foot }, was];
-          beam(hi.p.x, hi.p.y - 0.25, hi.p.z, lo.p.x, low(lo.p, lo.foot), lo.p.z, 0.08, into, '#e4d3f0');
+        for (let y = p.y - 1.1; y > foot + 0.8; y -= 3) beam(leg(-1, y), leg(1, y), 0.09, into, '#e4d3f0');
+        if (was && Math.min(was.h, h) > 2) {
+          // (crosswise between this pair and the last, storey by storey)
+          const low = Math.min(was.p.y, p.y) - 0.3;
+          for (let y = low, i = turn++; y > foot + 2.4; y -= 5, i++) {
+            const y1 = Math.max(foot + 0.4, y - 5);
+            if (i % 2) beam(was.leg(1, y), leg(1, y1), 0.09, into, '#e4d3f0');
+            else beam(was.leg(1, y1), leg(1, y), 0.09, into, '#e4d3f0');
+          }
         }
-        was = { p, h, foot };
+        was = { p, h, leg };
       }
-    },
-    sWest = near([-48.6, 18.2]),
-    sEast = near([24.0, 21.6]);
-  /** how far along the loop the place nearest to [x, z] is */
-  function near([x, z]) {
-    let best = 0,
-      bd = 1e9;
-    for (let s = 0; s < T.LEN; s += 0.2) {
-      const q = T.loop.getPointAt(s / T.LEN),
-        e = Math.hypot(q.x - x, q.z - z);
-      if (e < bd) ((bd = e), (best = s));
+    };
+  const rails = live(new THREE.Group());
+  band(0, T.LEN, rails);
+  posts(6, PART.lift, 3.4, rails);
+  posts(PART.lift + 2, PART.drop + 1, 4.6, rails);
+  posts(PART.skim - 6, PART.loop - 1, 4.2, rails);
+  posts(PART.round + 1, PART.launch, 5.2, rails);
+  posts(PART.launch + 2, PART.ramp + 5, 5, rails);
+  // the looping is held up by a mast on either side; the ramp's end by one behind it
+  const LOOP = { x0: 1e9, x1: -1e9, y1: 0, z: 0 };
+  {
+    let i0 = 0,
+      i1 = 0;
+    T.P.forEach((q, i) => {
+      const s = i * T.STEP;
+      if (s < PART.loop + 3 || s > PART.round - 3) return;
+      if (q.p.x < LOOP.x0) ((LOOP.x0 = q.p.x), (i0 = i));
+      if (q.p.x > LOOP.x1) ((LOOP.x1 = q.p.x), (i1 = i));
+      LOOP.y1 = Math.max(LOOP.y1, q.p.y);
+    });
+    LOOP.z = (T.P[i0].p.z + T.P[i1].p.z) / 2;
+    for (const [i, out] of [
+      [i0, -1],
+      [i1, 1]
+    ]) {
+      const { p } = T.P[i],
+        far = p.x + out * 2.6;
+      for (const z of [-0.5, 0.5]) {
+        beam(V(far + out * 0.8, -1.2, p.z + z * 2.4), V(far - out * 1.1, p.y + 4.6, p.z + z * 0.6), 0.2, rails);
+        beam(V(far - out * 0.35, p.y, p.z + z), V(p.x + out * 0.2, p.y, p.z), 0.13, rails, '#e4d3f0');
+        beam(V(far - out * 1.1, p.y + 4.6, p.z + z * 0.6), V(p.x - out * 0.9, p.y + 3.4, p.z), 0.13, rails, '#e4d3f0');
+      }
+      for (let y = 1; y < p.y + 3; y += 3) beam(V(far + out * (0.7 - y * 0.12), y, p.z - 1), V(far + out * (0.7 - y * 0.12), y, p.z + 1), 0.09, rails, '#e4d3f0');
     }
-    return best;
+    const e = T.P[T.P.length - 1].p,
+      k = T.P[Math.round((T.LEN - 6) / T.STEP)].p;
+    for (const z of [-0.6, 0.6]) {
+      beam(V(e.x - 2.4, -1.2, e.z + z * 2), V(e.x - 0.3, e.y - 1.4, e.z + z * 0.4), 0.2, rails);
+      beam(V(e.x - 1.7, 3.4, e.z + z * 1.6), V(k.x, k.y - 0.2, k.z + z * 0.4), 0.13, rails, '#e4d3f0');
+    }
   }
-  // round the west, north and east; and the piece on the wall, which goes down with it while she is north of it (fair-doors.js)
-  const round = live(new THREE.Group()),
-    south = live(new THREE.Group());
-  band(T.loop, T.LEN, sEast, T.LEN, round);
-  band(T.loop, T.LEN, 0, sWest, round);
-  posts(T.loop, T.LEN, sEast, T.LEN - 1, round);
-  band(T.side, T.SLEN, 0.3, 14.6, round);
-  posts(T.side, T.SLEN, 2.5, 13, round);
-  band(T.loop, T.LEN, sWest, sEast, south);
-  posts(T.loop, T.LEN, sWest, sEast, south);
-  const roundW = fair.twin(round),
-    southW = fair.twin(south);
-  for (const g of [round, roundW, south, southW]) {
+  const railsW = fair.twin(rails);
+  for (const g of [rails, railsW]) {
     live(g);
     root.add(g);
     S.glue(g);
   }
 
-  /* lamps along both edges of the rails, warm balls of paper that burn in the evening; the ones on the wall go down with it */
+  /* lamps along both edges of the rails, warm balls of paper that burn in the evening */
   const glowMap = (() => {
       const c = document.createElement('canvas');
       c.width = c.height = 64;
@@ -208,33 +212,23 @@ export function ride(S, fair) {
       blending: THREE.AdditiveBlending
     }),
     DAY = new THREE.Color('#d9c79a'),
-    LIT = new THREE.Color('#ffd983');
-  const lamps = parts => {
-    const g = live(new THREE.Group()),
-      at = [];
-    for (const [curve, len, a, b] of parts)
-      for (let s = a + 0.6, i = 0; s < b; s += 1.15, i++) {
-        const q = curve.getPointAt(clamp(s / len, 0, 1)),
-          e = curve.getTangentAt(clamp(s / len, 0, 1)),
-          l = Math.hypot(e.x, e.z) || 1,
-          side = i % 2 ? 0.34 : -0.34;
-        at.push(new THREE.Vector3(q.x - (e.z / l) * side, q.y - 0.04, q.z + (e.x / l) * side));
-      }
-    const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.085, 8, 6), bulbMat, at.length),
+    LIT = new THREE.Color('#ffd983'),
+    lamps = live(new THREE.Group());
+  {
+    const at = [],
+      q = T.frame(),
       mm = new THREE.Matrix4();
+    for (let s = 0.6, i = 0; s < T.LEN; s += 1.5, i++) {
+      T.at(s, q);
+      at.push(q.p.clone().addScaledVector(q.side, i % 2 ? 0.34 : -0.34).addScaledVector(q.up, -0.04));
+    }
+    const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.095, 8, 6), bulbMat, at.length),
+      halo = new THREE.Points(new THREE.BufferGeometry().setFromPoints(at), haloMat);
     at.forEach((q, i) => balls.setMatrixAt(i, mm.makeTranslation(q.x, q.y, q.z)));
-    balls.frustumCulled = false;
-    const halo = new THREE.Points(new THREE.BufferGeometry().setFromPoints(at), haloMat);
-    halo.frustumCulled = false;
-    g.add(balls, halo);
-    root.add(g);
-    return g;
-  };
-  const roundL = lamps([
-      [T.loop, T.LEN, sEast, T.LEN],
-      [T.loop, T.LEN, 0, sWest]
-    ]),
-    southL = lamps([[T.loop, T.LEN, sWest, sEast]]);
+    balls.frustumCulled = halo.frustumCulled = false;
+    lamps.add(balls, halo);
+    root.add(lamps);
+  }
 
   /* ---------------- the boat on its wheels, and the ordinary cart ---------------- */
   const vehicle = (ends, wide) => {
@@ -324,10 +318,38 @@ export function ride(S, fair) {
     }
   };
 
-  /* ---------------- the star over the last top, and mama far behind it ---------------- */
+
+  /* the parasol that carries the cart home: folded away till it opens over them with a clap */
+  const parasol = live(new THREE.Group());
+  {
+    const n = 12,
+      R = 2.5,
+      rib = i => V(Math.cos((i / n) * TAU) * R, 2.75, Math.sin((i / n) * TAU) * R),
+      tip = V(0, 3.75, 0);
+    for (const [k, hue] of ['#f2ca62', '#fbf5ea', '#e98f8f'].entries()) {
+      const v = [];
+      for (let i = k; i < n; i += 3) v.push(...tip.toArray(), ...rib(i + 1).toArray(), ...rib(i).toArray());
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+      g.computeVertexNormals();
+      const m = new THREE.Mesh(g, paper(hue, { side: THREE.DoubleSide }));
+      m.castShadow = true;
+      parasol.add(m);
+    }
+    beam(V(0, 0, 0), V(0, 3.8, 0), 0.07, parasol, '#fbf5ea');
+    for (let i = 0; i < n; i += 3) beam(V(0, 2.2, 0), rib(i).lerp(V(0, 3.1, 0), 0.35), 0.04, parasol, '#fbf5ea');
+    parasol.position.set(-0.45, 0, 0);
+    parasol.visible = false;
+    cart.add(parasol);
+  }
+
+  /* ---------------- far up: the star, clouds of card and small stars of paper round the way they fly ---------------- */
   let halo = null;
   const star = live(new THREE.Group()),
-    HANG = [T.loop.getPointAt(T.sTop / T.LEN).x - 0.5, T.high(T.sTop) + 2.4, T.loop.getPointAt(T.sTop / T.LEN).z];
+    HANG = (() => {
+      const q = T.fly(T.TOP + 0.12, T.frame());
+      return [q.p.x, q.p.y + 2.5, q.p.z];
+    })();
   star.add(
     card(
       Array.from({ length: 10 }, (_, i) => {
@@ -357,30 +379,20 @@ export function ride(S, fair) {
     halo.position.z = -0.12;
     star.add(halo);
   }
+
   star.visible = false;
   root.add(star);
-  // a cloud of card on either side of it (they can close before it: showCloud)
-  const cloud = live(new THREE.Group()),
-    PUFFS = [
-      [
-        [-0.95, -0.15, 0.5],
-        [-0.45, 0.3, 0.62],
-        [0.15, 0.1, 0.62],
-        [-0.35, -0.3, 0.5]
-      ],
-      [
-        [0.95, -0.12, 0.48],
-        [0.5, 0.35, 0.56],
-        [-0.1, 0.0, 0.62],
-        [0.4, -0.3, 0.5]
-      ]
-    ].map((balls, i) => {
-      // (the outline round a few balls: from the middle outwards to the farthest one)
-      const pts = Array.from({ length: 72 }, (_, k) => {
-          const a = (k / 72) * Math.PI * 2,
+  const heights = live(new THREE.Group());
+  {
+    const cloudOf = seed => {
+      const R = rng(seed),
+        balls = Array.from({ length: 5 }, (_, i) => [(i - 2) * 0.62 + (R() - 0.5) * 0.2, R() * 0.35 - (i % 4 ? 0 : 0.18), 0.5 + 0.22 * R() + (i % 4 ? 0.14 : 0)]),
+        pts = Array.from({ length: 80 }, (_, k) => {
+          // (the outline round a few balls: from the middle outwards to the farthest one)
+          const a = (k / 80) * TAU,
             c = Math.cos(a),
             n = Math.sin(a);
-          let far = 0;
+          let far = 0.3;
           for (const [x, y, q] of balls) {
             const along = x * c + y * n,
               off = x * n - y * c;
@@ -389,28 +401,143 @@ export function ride(S, fair) {
           return [c * far, n * far];
         }),
         g = new THREE.Group(),
-        back = card(pts, 0.05, paper('#b9c4ec', { extra: { emissive: '#3c4a86' } }), whiteEdge),
-        front = card(pts, 0.05, paper('#f1f3ff', { extra: { emissive: '#4d5a94' } }), whiteEdge);
-      back.position.set(i ? 0.2 : -0.2, 0.16, -0.09);
+        back = card(pts, 0.05, paper('#aab6e6', { extra: { emissive: '#36427c' } }), whiteEdge),
+        front = card(pts, 0.05, paper('#eef1ff', { extra: { emissive: '#46528c' } }), whiteEdge);
+      back.position.set(0.3, 0.22, -0.12);
       g.add(back, front);
-      cloud.add(g);
       return g;
+    };
+    // [when in the flight, how far to the west, to the south, how large]: never across their way
+    const q = T.frame();
+    [
+      [0.42, 3.4, 1.6, 1.5],
+      [0.55, -3.8, -2.4, 1.9],
+      [0.8, 0.6, -4.2, 1.7],
+      [1.05, -4.4, 2.2, 1.8],
+      [1.5, 4.4, -2.6, 2.1],
+      [1.75, -4.8, -0.6, 1.7],
+      [2.25, 5.2, 3.8, 1.9],
+      [2.5, 6.5, -5.0, 2.4],
+      [2.95, 8.5, 1.2, 2.2],
+      [3.5, 5.6, 5.5, 1.8]
+    ].forEach(([at, x, z, k], i) => {
+      const g = cloudOf(60 + i * 7);
+      T.fly(at, q);
+      g.position.set(q.p.x + x, q.p.y - (at > 2 ? 1.6 : 0), q.p.z + z);
+      g.scale.setScalar(k);
+      g.rotation.y = Math.atan2(-x, -z) * 0.5;
+      g.userData.cloud = i;
+      heights.add(g);
     });
-  cloud.position.set(HANG[0], HANG[1] - 0.05, HANG[2] + 0.4);
-  cloud.visible = false;
-  root.add(cloud);
-  let apart = 0;
-  const showCloud = (dt, want) => {
-    apart += clamp(want - apart, -dt * 0.9, dt * 0.9);
-    const k = ease(apart);
-    PUFFS.forEach((g, i) => {
-      const side = i ? 1 : -1;
-      g.position.set(
-        side * (0.42 + (i ? 1.3 : 1.55) * k),
-        Math.sin(performance.now() / 900 + i * 2) * 0.05 - 0.25 * k,
-        i * 0.12
+    const pts = new THREE.Shape(
+        Array.from({ length: 10 }, (_, i) => {
+          const a = Math.PI / 2 + (i * Math.PI) / 5,
+            r = i % 2 ? 0.42 : 1;
+          return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r);
+        })
+      ),
+      R = rng(77),
+      N = 150,
+      small = new THREE.InstancedMesh(new THREE.ShapeGeometry(pts), new THREE.MeshBasicMaterial({ color: '#fff3cf', fog: false, side: THREE.DoubleSide }), N),
+      o = new THREE.Object3D(),
+      mid = V(HANG[0], HANG[1] - 14, HANG[2]);
+    for (let i = 0; i < N; i++) {
+      const a = R() * TAU,
+        up = -0.1 + 1.1 * R(),
+        far = 55 + R() * 30,
+        w = Math.sqrt(Math.max(0, 1 - up * up));
+      o.position.set(mid.x + Math.cos(a) * w * far, mid.y + up * far, mid.z + Math.sin(a) * w * far);
+      o.lookAt(mid);
+      o.rotateZ(R() * TAU);
+      o.scale.setScalar(0.16 + 0.3 * R() ** 2);
+      o.updateMatrix();
+      small.setMatrixAt(i, o.matrix);
+    }
+    small.frustumCulled = false;
+    heights.add(small);
+  }
+  heights.visible = false;
+  root.add(heights);
+
+  /* a hoop over the last straight with a sheet of paper in it, a star on it: they go right through */
+  const hoop = live(new THREE.Group()),
+    HOOP = PART.launch + 13,
+    bitsOfIt = [];
+  {
+    const q = T.at(HOOP, T.frame()),
+      R = 1.75,
+      ring = Array.from({ length: 40 }, (_, i) => [Math.cos((i / 40) * TAU) * (R + 0.24), Math.sin((i / 40) * TAU) * (R + 0.24)]),
+      hole = Array.from({ length: 40 }, (_, i) => [Math.cos((i / 40) * TAU) * R, Math.sin((i / 40) * TAU) * R]);
+    hoop.add(card(ring, 0.16, paper('#f2ca62'), whiteEdge, [hole]));
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * TAU,
+        b = ((i + 1) / 10) * TAU,
+        m = card(
+          [
+            [0, 0],
+            [Math.cos(a) * R, Math.sin(a) * R],
+            [Math.cos((a + b) / 2) * R, Math.sin((a + b) / 2) * R],
+            [Math.cos(b) * R, Math.sin(b) * R]
+          ],
+          0.03,
+          paper(i % 2 ? '#f7b9c8' : '#fbf5ea'),
+          whiteEdge
+        ),
+        g = new THREE.Group();
+      g.userData.a = (a + b) / 2;
+      g.add(m);
+      hoop.add(g);
+      bitsOfIt.push(g);
+    }
+    hoop.position.copy(q.p).addScaledVector(q.up, 1.2);
+    hoop.rotation.y = Math.atan2(q.t.x, q.t.z);
+    for (const s of [-1, 1]) beam(V(s * 1.2, -1.45, 0), V(s * 1.45, -hoop.position.y - 1, 0), 0.16, hoop);
+    hoop.visible = false;
+    root.add(hoop);
+  }
+  let torn = -1;
+  const stepHoop = dt => {
+    if (torn >= 0) torn += dt;
+    for (const [i, g] of bitsOfIt.entries()) {
+      const k = Math.max(0, torn),
+        a = g.userData.a;
+      g.visible = torn < 1.6;
+      g.position.set(Math.cos(a) * k * 3.4, Math.sin(a) * k * 3 - 3.4 * k * k, k * (7 + (i % 3) * 2.4));
+      g.rotation.set(k * (4 + (i % 4)), k * (3 + (i % 3)), k * 2);
+    }
+  };
+
+  /* strips of paper that fly past when they go fast */
+  const streaks = live(new THREE.Group()),
+    STREAK = Array.from({ length: 24 }, (_, i) => {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(1, 0.035),
+        new THREE.MeshBasicMaterial({ color: ['#ffffff', '#cfe4f7', '#ffe9b8'][i % 3], fog: false, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
       );
-      g.scale.setScalar(1 - 0.42 * k);
+      m.frustumCulled = false;
+      streaks.add(m);
+      return { m, on: 0, a: i * 2.4, r: 0 };
+    });
+  root.add(streaks);
+  const stepStreaks = (dt, fast) => {
+    streaks.visible = fast > 0.02;
+    if (!streaks.visible) return;
+    STREAK.forEach((k, i) => {
+      k.on -= dt * v;
+      if (k.on < -9) {
+        k.on = 9 + Math.random() * 14;
+        k.a += 2.4;
+        k.r = 2.1 + Math.random() * 2.6;
+      }
+      k.m.visible = i / STREAK.length < fast;
+      k.m.position
+        .copy(F.p)
+        .addScaledVector(F.t, k.on)
+        .addScaledVector(F.side, Math.cos(k.a) * k.r)
+        .addScaledVector(F.up, 0.8 + Math.sin(k.a) * k.r);
+      B.makeBasis(F.t, X.copy(F.up).multiplyScalar(-Math.sin(k.a)).addScaledVector(F.side, -Math.cos(k.a)).normalize().cross(F.t).normalize(), Y.crossVectors(F.t, X));
+      k.m.quaternion.setFromRotationMatrix(B);
+      k.m.scale.x = 0.6 + v * 0.05;
     });
   };
 
@@ -756,122 +883,84 @@ export function ride(S, fair) {
     mama.set(ease(mamaK) * 0.8, 0, beat);
   };
 
+
   /* ---------------- fireworks that go with the ride ----------------
-     Nothing here has a place of its own on the island: the hills are looked up in the rails, and each burst opens at a place in the
-     picture, a good way behind the boat. So it keeps working when the rails move.
-     It builds up: stardust behind the wheels, one burst over the first hill, more over each next one, one for every push that counts on the
-     last hill; quiet at the star; and when the unicorn wears it the sky is full, behind the castle and mama, who stay free. In the cart,
-     later, it is gentle: a little dust and one small burst over each hill */
+     Each opens at a place of its own beside the way, a little before they come past: over the lift's top, in the looping, along the hills, a
+     row beside the last straight, round them as they go up, and they fall down between them. Afloat the sky is full, round the castle and mama,
+     who stay free. In the cart, later, it is a few of them.
+     [phase, when (steps, or how far into the flight), how much ahead, aside, higher, size, kind] */
   const fire = fireworks(S),
-    TOPS = [];
-  for (let q = 1; q < T.sDip - 1; q += 0.5)
-    if (T.high(q) > 4 && T.high(q) >= T.high(q - 0.5) && T.high(q) > T.high(q + 0.5)) TOPS.push(q);
-  // (each: how far along, which hill, up or down)
-  const SHOW = TOPS.flatMap((q, i) => [
-    [q - 4.5, i, 1],
-    [q + 5, i, 0]
-  ]);
+    SHOW = [
+      ['rails', PART.top - 9, 15, -9, 1, 2.6, 'flower'],
+      ['rails', PART.top - 6, 13, 9, -2, 2.4, 'star'],
+      ['rails', PART.round + 3, 16, 7, 4, 2.8, 'heart'],
+      ['rails', PART.round + 14, 17, -6, 2, 2.6, 'flower'],
+      ['rails', PART.hills + 2, 20, 6, 2, 2.6, 'star'],
+      ['rails', PART.twist - 4, 20, -7, 3, 2.8, 'flower'],
+      ['rails', PART.twist + 9, 20, 7, 2, 2.8, 'heart'],
+      ['rails', PART.zigzag + 8, 12, -8, 4, 2.4, 'ring'],
+      ['rails', PART.launch - 14, 32, 6, 3, 2.4, 'flower'],
+      ['rails', PART.launch - 8, 36, 6, 5, 2.4, 'star'],
+      ['rails', PART.launch, 38, 7, 4, 2.6, 'heart'],
+      ['fly', 0.02, 0.75, 7, 0, 3, 'flower'],
+      ['fly', 0.3, 0.8, -7, 0, 3, 'star'],
+      ['fly', 0.75, 0.75, 8, 0, 3.2, 'heart'],
+      ['fly', T.TOP + 0.75, 0.95, -9, 0, 3.2, 'flower'],
+      ['fly', T.TOP + 0.95, 1.1, 8, 0, 3.2, 'star'],
+      ['fly', T.TOP + 1.15, 1.2, -8, 0, 3.4, 'heart'],
+      ['fly', T.TOP + 1.4, 1.2, 9, 0, 3.4, 'flower']
+    ],
+    G2 = T.frame();
+  /** one burst at a place in the picture (from left to right, from below to above), that far off */
+  const skyBurst = (nx, ny, size, o, far = FAR + 8) => {
+      const [at, unit] = fire.at(nx, ny, far);
+      fire.shoot(at, unit * size, o);
+    },
+    show = (kind, was, now) =>
+      SHOW.forEach(([ph, at, on, aside, up, size, form], i) => {
+        if (ph !== kind || was >= at || now < at || (again && i % 3)) return;
+        if (ph === 'rails') T.at(Math.min(T.LEN, at + on), G2);
+        else T.fly(Math.min(T.DOWN, at + on), G2);
+        const n = Math.hypot(G2.side.x, G2.side.z) || 1;
+        fire.shoot(
+          [ox + G2.p.x + (G2.side.x / n) * aside, Math.max(3, G2.p.y + up), oz + G2.p.z + (G2.side.z / n) * aside],
+          size,
+          { kind: form, hue: i, rise: 1.6, sound: i % 2 === 0 }
+        );
+      });
   let dusted = 0,
     dusts = 0;
-  /** one burst at a place in the picture (from left to right, from below to above), `deep` times as far off as the boat */
-  const burst = (nx, ny, size, o = {}, deep = 1.35) => {
-      const c = S.camera.position,
-        far = Math.hypot(c.x - ox - p.x, c.y - p.y, c.z - oz - p.z);
-      let [at, unit] = fire.at(nx, ny, far * deep);
-      // (never into the ground: then nearer)
-      for (let k = deep; at[1] < 1.6 && k > 1.02;) [at, unit] = fire.at(nx, ny, far * (k -= 0.06));
-      fire.shoot(at, unit * size, o);
-    },
-    /** the same, for a place in the picture as it will be when they are at `q` on the rails: the camera climbs and turns with them, and a
-     *  burst placed in the picture of now would sink out of it, or hang before the boat, by the time it is open. `on`: ahead of them */
-    burstAt = (q, on, ny, size, o, deep = 1.35) => {
-      const c = S.camera.position,
-        far = Math.hypot(c.x - ox - p.x, c.y - p.y, c.z - oz - p.z),
-        [yaw, span, rise] = viewAt(q),
-        there = (far * span) / cam.span,
-        hh = Math.tan((S.camera.fov * Math.PI) / 360) * there,
-        hw = hh * S.camera.aspect,
-        e = Math.atan(rise + (S.camera.aspect < 1 ? 0.06 : 0)),
-        b = T.loop.getPointAt((q / T.LEN) % 1),
-        to = T.loop.getTangentAt((q / T.LEN) % 1),
-        nx = on * (Math.sign(to.x * Math.cos(yaw) - to.z * Math.sin(yaw)) || 1);
-      const place = deep => {
-        const x = nx * hw * deep,
-          y = ny * hh * deep,
-          back = (deep - 1) * there,
-          // (level, away from the camera)
-          away = y * Math.sin(e) + back * Math.cos(e);
-        return [
-          ox + b.x + Math.cos(yaw) * x - Math.sin(yaw) * away,
-          b.y + 0.5 + y * Math.cos(e) - back * Math.sin(e),
-          oz + b.z - Math.sin(yaw) * x - Math.cos(yaw) * away
-        ];
-      };
-      let at = place(deep);
-      while (at[1] < 1.6 && deep > 1.02) at = place((deep -= 0.06));
-      fire.shoot(at, Math.min(hh, hw * 0.6) * deep * size, o);
-    },
-    // (which way they go in the picture: a burst opens ahead of them, and they ride past it)
-    ahead = () => Math.sign(d.x * Math.cos(cam.yaw) - d.z * Math.sin(cam.yaw)) || 1,
-    /** in the sky behind the castle, that far off: it can cover nothing */
-    skyBurst = (nx, ny, size, o) => {
-      const [at, unit] = fire.at(nx, ny, FAR + 8);
-      fire.shoot(at, unit * size, o);
-    },
-    show = was => {
-      SHOW.forEach(([q, i, rising]) => {
-        if (was >= q || s < q) return;
-        const h = ahead();
-        if (again) {
-          if (rising && i === 1) burstAt(q + 6.5, 0.5, 0.12, 0.26, { hue: i });
-          else if (rising) burst(h * 0.5, 0.5, 0.26, { hue: i });
-          return;
-        }
-        const big = 0.3 + 0.05 * i;
-        if (rising) {
-          const first = { hue: i * 2, kind: ['flower', 'star', 'heart', 'flower'][i % 4] };
-          // (on the second hill the camera climbs and turns most)
-          if (i === 1) burstAt(q + 6.5, 0.5, 0.12, big, first);
-          else burst(h * 0.62, i ? 0.2 : 0.5, big, first);
-          // (only there: after the third they dive at once, through whatever hangs on this side)
-          if (i === 1) burst(h * 0.12, 0.62, big * 0.75, { hue: i * 2 + 1, kind: 'ring', wait: 0.35 });
-          if (i > 1) burst(h * 0.92, -0.1, big * 0.85, { hue: i * 2 + 2, kind: 'star', wait: 0.6 });
-        } else if (i > 1) burstAt(q + 15, 0.6, 0.42, big, { kind: 'willow', rise: 1.2 }, 1.7);
-        else burst(h * 0.75, 0.45, big, { kind: 'willow', rise: 1.2 });
-      });
-    },
-    // stardust that stays hanging where the wheels have been
-    dust = () => {
-      dusted += Math.abs(v) * 0.016;
-      const every = again ? 1.5 : 0.5;
-      if (dusted < every) return;
-      dusted = 0;
-      dusts++;
-      const side = (dusts % 3) - 1;
-      fire.dust(
-        [
-          ox + p.x - d.x * 1.3 - d.z * side * 0.35,
-          p.y + 0.15 + (dusts % 4) * 0.13,
-          oz + p.z - d.z * 1.3 + d.x * side * 0.35
-        ],
-        dusts
-      );
-    };
+  // stardust that stays hanging where the wheels have been
+  const dust = dt => {
+    dusted += v * dt;
+    const every = again ? 3 : 1.5;
+    if (dusted < every) return;
+    dusted = 0;
+    const side = (++dusts % 3) - 1;
+    fire.dust(
+      [ox + F.p.x - F.t.x * 1.6 + F.side.x * side * 0.4, F.p.y - F.t.y * 1.6 + 0.15, oz + F.p.z - F.t.z * 1.6 + F.side.z * side * 0.4],
+      dusts
+    );
+  };
 
   /* ---------------- the ride itself ---------------- */
-  const p = new THREE.Vector3(),
-    d = new THREE.Vector3(),
-    me = {},
-    views = VIEW.map(([x, z, ...v]) => [near([x, z]), ...v]);
-  views[0][0] = 0;
+  const F = T.frame(), // (where the boat is and how it stands)
+    { p, t: d } = F,
+    X = V(),
+    Y = V(),
+    Z = V(),
+    B = new THREE.Matrix4(),
+    Q = new THREE.Quaternion(),
+    me = {};
   let frozen = null, // (tests only)
     ph = null,
     t = 0,
-    s = 0,
+    s = 0, // steps along the rails
+    q = 0, // how far into the flight
     v = 0,
-    m = null, // (the swing: fair-track.js)
     hands = false,
     up = 0, // how long their arms stay up by themselves
+    air = 0, // how far they come up off their seats
     kick = 0,
     hop = 0,
     cheered = 0,
@@ -880,162 +969,259 @@ export function ride(S, fair) {
     over = null,
     riders = [],
     wet = -1,
-    turned = 0,
     given = 0,
-    pushes = 0, // (the ones that counted)
-    held = 0,
     all = 0; // (seconds since it began)
   const phase = name => {
     ph = name;
     t = 0;
   };
-  const cheer = () => {
+  const cheer = (every = 1.5) => {
     if (all < cheered) return;
-    cheered = all + 1.6;
+    cheered = all + every;
     sfx.cheer();
   };
-  const push = () => {
-    if (ph !== 'swing') return;
-    const got = m.push();
-    kick = 1;
-    up = 0.5;
-    // (every tap is heard and seen; one that counts sounds higher the higher they come)
-    if (got > 0) {
-      sfx.whoosh();
-      sfx.note(330 * Math.pow(2, clamp(m.goal, 0, 1)));
-      S.confetti(ox + p.x - d.x, p.y + 0.2, oz + p.z - d.z, ['#ffe27a', '#fff6d8', '#f7b9c8'], 8, undefined, 1.6);
-      // (her own firework, each higher and larger. Between the star and the castle, or low on the left: never over either)
-      pushes++;
-      const g = clamp(m.goal, 0, 1);
-      burst(
-        [-0.1, -0.75, 0.1, -0.5][pushes % 4] - (S.camera.aspect < 1 ? 0.5 : 0),
-        [0.35, 0.1, 0.5, 0.25][pushes % 4] * (0.5 + 0.5 * g),
-        0.22 + 0.2 * g,
-        {
-          hue: pushes,
-          kind: ['flower', 'star', 'ring', 'heart'][pushes % 4]
-        },
-        2.2
+  /** the boat to its place, as the way stands there */
+  const place = () => {
+    it.quaternion.setFromRotationMatrix(B.makeBasis(F.t, F.up, F.side));
+    it.position.copy(F.p).addScaledVector(F.up, UP);
+  };
+  /** everybody into it. How their cards stand and which side of them we see is done with the camera: `eye` */
+  const sit = dt => {
+    const e = it.matrix.compose(it.position, it.quaternion, it.scale).elements,
+      wild = v > 9 && wet < 0,
+      high = (hands || up > 0) && ph !== 'in';
+    for (const r of riders) {
+      if (r.in !== undefined && r.in < 1) continue;
+      const { f, who } = r,
+        uni = who === 'uni';
+      r.air = mix(r.air || 0, air * (uni ? 1.5 : 1), 1 - Math.exp(-dt * 9));
+      const lift =
+          (uni ? SEATS.floor + 0.005 : SEATS.bench - 0.01) +
+          r.air +
+          kick * Math.sin(kick * Math.PI) * 0.16 +
+          (uni ? Math.sin(hop * Math.PI) * 0.55 : 0),
+        along = SEATS[who],
+        aside = ASIDE[who] * apart;
+      r.at.set(
+        it.position.x + e[0] * along + e[4] * lift + e[8] * aside,
+        it.position.y + e[1] * along + e[5] * lift + e[9] * aside,
+        it.position.z + e[2] * along + e[6] * lift + e[10] * aside
       );
-    } else sfx.hop();
+      f.x = ox + r.at.x;
+      f.floatY = f.y = r.at.y;
+      f.z = oz + r.at.z;
+      f.walking = false;
+      f.lean = 0;
+      const flap = Math.floor(all * 9 + (who === 'zus' ? 0.5 : 0)) % 2;
+      if (!uni) f.poseName = high ? 'gil' + flap : wild ? 'waai' + flap : 'boot';
+      else {
+        f.inBoat = !hop;
+        r.pose = hop || f.view !== 'side' ? null : wild || r.air > 0.06 ? 'swing2' : 'sit';
+      }
+    }
+  };
+  /** what throws them up off their seats: how much lighter than nothing they are there */
+  const E1 = T.frame(),
+    E2 = T.frame();
+  const lightness = () => {
+    T.at(Math.max(0, s - 0.6), E1);
+    T.at(Math.min(T.LEN, s + 0.6), E2);
+    X.copy(E2.t)
+      .sub(E1.t)
+      .multiplyScalar((v * v) / 1.2);
+    return clamp(-(X.dot(F.up) + 9.8 * F.up.y) / 60, 0, 0.42);
   };
 
-  /* the camera: where to look, how far turned, how wide, how high. From one part of the ride to the next it glides (`off`) */
-  const cam = { yaw: 0, span: 10.5, rise: 0.32, off: [0, 0, 0], was: null, ph: null };
+  /* ---- the camera ----
+     It goes along with the boat: `az` where it is round it (0 behind, half a turn before it, less than 0 to its left), `h` how high, `d` how far off,
+     `on` how far ahead and `ly` how high it looks, `roll` how much it leans over with them, `r` how quickly it comes round.
+     From behind to before them it cuts; else it glides. `at`: where in the ride it begins */
+  const SHOTS = {
+      rails: [
+        { at: 0, az: 2.45, h: 1.5, d: 5.4, fov: 34, on: 0.1, ly: 0.75, r: 3 },
+        { at: PART.bend - 6, az: 0.42, h: 1.5, d: 4.8, fov: 42, on: 2.4, ly: 1.1, r: 2.2 },
+        { at: PART.lift + 16, az: -1.25, h: 7.4, d: 9.5, fov: 40, on: 0, ly: 0, r: 1.5 },
+        { at: PART.top - 5, cut: 'their faces at the top', az: Math.PI - 0.3, h: 0.95, d: 3.5, fov: 40, on: 0, ly: 0.75, r: 6 },
+        { at: PART.drop + 2.4, cut: 'down', az: 0, h: 2.1, d: 3.3, fov: 60, on: 4, ly: 0.7, r: 5 },
+        { at: PART.loop - 7, cut: 'the looping from the side', loop: true, fov: 48 },
+        { at: PART.round - 1, cut: 'out of the looping', az: 0.1, h: 1.9, d: 4, fov: 58, on: 3, ly: 0.7, roll: 0.5, r: 6 },
+        { at: PART.hills - 2, cut: 'their faces on the hills', az: Math.PI - 0.22, h: 0.95, d: 3.4, fov: 46, on: 0, ly: 0.7, r: 7 },
+        { at: PART.zigzag - 1, cut: 'to and fro', az: 0, h: 2.5, d: 4.4, fov: 58, on: 2.4, ly: 0.5, roll: 0.55, r: 6 },
+        { at: PART.launch, az: 0, h: 1.75, d: 3.5, fov: 68, on: 5, ly: 0.8, r: 3 }
+      ],
+      fly: [
+        { at: 0, az: 0, h: 1.9, d: 3.7, fov: 66, on: 5, ly: 0.8, r: 4 },
+        // (from above: they come up at us, and the whole island gets smaller and smaller)
+        { at: 0.5, cut: 'the island far below', off: [-1.5, 5.2, -1.3], fov: 56, look: 0.6, r: 5 },
+        { at: T.TOP - 0.75, off: [-4.6, 0.7, 0.5], fov: 40, look: 1.2, r: 2.6 },
+        { at: T.TOP + 0.78, off: [-1.9, 4.6, -1.7], fov: 58, look: 0.4, r: 2.4 },
+        { at: T.DOWN - 0.62, cut: 'they fall into the sea', sea: true, fov: 46 }
+      ],
+      // (the cart, later: slowly down under its parasol, the whole fair below it)
+      drift: [
+        { at: 0, off: [-5.2, 2.2, 2.4], fov: 46, look: 1.4, r: 1.6 },
+        { at: 0.3, off: [-4.6, 4.6, -5.4], fov: 46, look: 0.6, r: 0.7 },
+        { at: 0.8, off: [3.2, 2.6, 7.4], fov: 38, look: 1, r: 1.1 }
+      ]
+    },
+    eyeAt = V(), // (from the boat)
+    eyeUp = V(0, 1, 0),
+    eyeTo = V(),
+    from = V(),
+    to = V(),
+    was = { list: null, i: -1, fov: 40 };
+  let own = 0, // (how much of the picture is the ride's own: 0 the stage's)
+    apart = 0;
+  const shotNow = () => {
+    const list = SHOTS[ph === 'sea' ? 'fly' : ph],
+      now = ph === 'rails' ? s : ph === 'fly' ? q : ph === 'sea' ? 99 : t / DRIFT;
+    if (!list) return null;
+    let i = 0;
+    while (i < list.length - 1 && list[i + 1].at <= now) i++;
+    return { ...list[i], first: was.list !== list || was.i !== i, list, i };
+  };
+  /** the camera's own place in this frame. `from`, `to`: where it is and what it looks at, in the set's measure */
+  const frameIt = dt => {
+    const c = shotNow();
+    if (!c) return false;
+    const tall = S.camera.aspect < 1,
+      snap = !was.list || (c.first && c.cut),
+      far = tall ? 1.35 : 1;
+    if (c.first && c.cut && was.list) S.cut(c.cut);
+    was.list = c.list;
+    was.i = c.i;
+    const k = snap ? 1 : 1 - Math.exp(-dt * (c.r || 5));
+    if (c.loop) {
+      from.set((LOOP.x0 + LOOP.x1) / 2 - 1.5, 5.6, LOOP.z + (tall ? 27 : 18.5));
+      to.set((LOOP.x0 + LOOP.x1) / 2, LOOP.y1 * 0.5, LOOP.z).lerp(p, 0.42);
+      eyeUp.set(0, 1, 0);
+      eyeTo.copy(to).sub(p);
+    } else if (c.sea) {
+      from.set(T.LAND[0] + 2.6, 1.1, T.LAND[1] + (tall ? 11 : 8.6));
+      to.set(T.LAND[0], Math.min(9, Math.max(p.y, 0)) + 0.5, T.LAND[1]).lerp(p, 0.5);
+      to.y = Math.min(to.y, 14);
+      if (ph === 'sea') to.y = mix(to.y, 0.7, 0.4);
+      eyeUp.set(0, 1, 0);
+    } else {
+      if (c.off) {
+        X.set(...c.off).multiplyScalar(far);
+        Y.set(0, c.look, 0);
+        Z.set(0, 1, 0);
+      } else {
+        Z.copy(F.up0)
+          .lerp(F.up, c.roll || 0)
+          .normalize();
+        // (which way is aside: level, whatever the boat does)
+        Y.crossVectors(F.t, Z).normalize();
+        X.copy(F.t)
+          .multiplyScalar(-Math.cos(c.az) * c.d * far)
+          .addScaledVector(Y, Math.sin(c.az) * c.d * far)
+          .addScaledVector(Z, c.h);
+        Y.copy(F.t)
+          .multiplyScalar(c.on)
+          .addScaledVector(Z, c.ly);
+      }
+      eyeAt.lerp(X, k);
+      eyeTo.lerp(Y, k);
+      eyeUp.lerp(Z, k).normalize();
+      from.copy(p).add(eyeAt);
+      to.copy(p).add(eyeTo);
+      // (never under the water)
+      from.y = Math.max(from.y, WATER_Y + 0.9);
+    }
+    was.fov = snap ? c.fov : mix(was.fov, c.fov, 1 - Math.exp(-dt * 3));
+    return true;
+  };
+  const lookAtIt = V(),
+    tremble = V();
+  /** paper.js asks this after it has set its own camera: gives back what is looked at */
+  const eye = (camera, camPos, camLook, dt) => {
+    if (own > 0 && frameIt(dt)) {
+      const k = ease(own),
+        shake = clamp((v - 14) / 20, 0, 1) * 0.028 * (wet < 0 ? 1 : 0);
+      tremble.set(Math.sin(all * 47), Math.sin(all * 61 + 1), Math.sin(all * 53 + 2)).multiplyScalar(shake);
+      from.x += ox;
+      from.z += oz;
+      to.x += ox;
+      to.z += oz;
+      camPos.lerp(from.add(tremble), k);
+      lookAtIt.copy(camLook).lerp(to, k);
+      camera.position.copy(camPos);
+      camera.up.set(0, 1, 0).lerp(eyeUp, k).normalize();
+      camera.lookAt(lookAtIt);
+      camera.up.set(0, 1, 0);
+      const fov = mix(camera.fov, was.fov * (camera.aspect < 1 ? 1.25 : 1), k);
+      if (Math.abs(camera.fov - fov) > 0.01) {
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
+    } else lookAtIt.copy(camLook);
+    camera.updateMatrixWorld();
+    if (ph && ph !== 'in' && ph !== 'out') cards(camera);
+    return lookAtIt;
+  };
+  /** their cards: upright in the boat, whichever way up that is, turned about that towards the camera; and drawn from the side we see */
+  const cards = camera => {
+    const e = it.matrix.elements;
+    for (const r of riders) {
+      if (r.in !== undefined && r.in < 1) continue;
+      const { f } = r;
+      Y.set(e[4], e[5], e[6]).normalize();
+      Z.set(camera.position.x - ox - r.at.x, camera.position.y - r.at.y, camera.position.z - oz - r.at.z);
+      Z.addScaledVector(Y, -Z.dot(Y)).normalize();
+      X.crossVectors(Y, Z);
+      const ahead = e[0] * Z.x + e[1] * Z.y + e[2] * Z.z,
+        right = e[0] * X.x + e[1] * X.y + e[2] * X.z,
+        edge = f.view === 'side' ? 0.78 : 0.66,
+        view = ahead > edge ? 'front' : ahead < -edge ? 'back' : 'side';
+      f.view = view;
+      if (Math.abs(right) > 0.2) f.face = Math.sign(right);
+      f.g.position.copy(r.at);
+      f.g.position.x += ox;
+      f.g.position.z += oz;
+      f.g.quaternion.setFromRotationMatrix(B.makeBasis(X, Y, Z));
+      f.g.updateMatrixWorld(true);
+      r.X.copy(X);
+      r.Y.copy(Y);
+      r.Z.copy(Z);
+    }
+    // (its flag stands on the far side of whoever sits there, never before a face)
+    if (flag) {
+      const near = (camera.position.x - ox - p.x) * e[8] + (camera.position.y - p.y) * e[9] + (camera.position.z - oz - p.z) * e[10];
+      flag.position.z += ((near > 0 ? -0.3 : 0.3) - flag.position.z) * 0.15;
+    }
+    starGoes();
+  };
+
+  /* the stage's own camera, for the station and for the end: where to look, how far turned, how wide, how high */
+  const cam = { yaw: 0, span: 10.5, rise: 0.32, was: null };
   const aim = (dt, at, yaw, span, rise, quick = 1.6) => {
-    if (cam.was && cam.ph !== ph) cam.off = cam.was.map((q, i) => q - at[i]);
-    cam.ph = ph;
-    const fade = Math.exp(-dt * 1.7),
-      now = at.map((q, i) => q + (cam.off[i] *= fade)),
-      k = 1 - Math.exp(-dt * quick),
-      // (the stage's camera comes after by a quarter of a second: it is told where they will be by then)
-      lead = now.map((q, i) => (cam.was && dt > 0 ? clamp((q - cam.was[i]) / dt, -16, 16) / 4 : 0));
-    cam.was = now;
+    const k = 1 - Math.exp(-dt * quick);
     cam.yaw += (yaw - cam.yaw) * k;
     cam.span += (span - cam.span) * k;
     cam.rise += (rise - cam.rise) * k;
-    toy.look = [ox + now[0] + lead[0], oz + now[2] + lead[2]];
+    toy.look = [ox + at[0], oz + at[2]];
     Object.assign(toy.shot, {
       yaw: cam.yaw,
       span: cam.span,
       tall: cam.span * 0.75,
       rise: cam.rise,
       riseTall: cam.rise + 0.06,
-      ly: now[1] + lead[1] - 0.5
+      ly: at[1] - 0.5
     });
-    toy.rate = mix(1.3, 14, ease((all - 0.4) / 2.4));
-  };
-  const viewAt = q => {
-    let i = 0;
-    while (i < views.length - 2 && views[i + 1][0] <= q) i++;
-    const a = views[i],
-      b = views[i + 1],
-      k = ease((q - a[0]) / (b[0] - a[0]));
-    return [1, 2, 3].map(j => mix(a[j], b[j], k));
-  };
-
-  const onLoop = () => {
-      const u = (((s / T.LEN) % 1) + 1) % 1;
-      T.loop.getPointAt(u, p);
-      T.loop.getTangentAt(u, d);
-    },
-    onSide = () => {
-      const u = clamp(s / T.SLEN, 0, 1);
-      T.side.getPointAt(u, p);
-      T.side.getTangentAt(u, d);
-    };
-  /** where the star hangs on the unicorn's ribbon, however far she leans (figures.js draws it there) */
-  let slope = 0;
-  const neckOf = f => {
-    const c = Math.cos(slope),
-      n = Math.sin(slope);
-    return [f.x - ox + f.face * (0.15 * c - 0.28 * n), f.y + 0.15 * n + 0.28 * c, f.z - oz + 0.14];
-  };
-  /** the boat to its place on the rails or the water, and everybody into it */
-  const sit = (dt, water = 0) => {
-    const flat = Math.hypot(d.x, d.z) || 1;
-    let yaw = Math.atan2(-d.z, d.x),
-      pitch = Math.atan2(d.y, flat);
-    const bob = water * Math.sin(all * 3) * 0.05 * (1 - turned);
-    if (water) {
-      // (afloat it turns by itself till its bow points out to sea, as it lies at the jetty)
-      let a = Math.PI - yaw;
-      a = Math.atan2(Math.sin(a), Math.cos(a));
-      yaw += a * turned;
-      pitch = mix(pitch, Math.sin(all * 2.3) * 0.07 * (1 - turned), water);
-    }
-    slope = pitch * 0.9;
-    const hx = Math.cos(yaw),
-      hz = -Math.sin(yaw),
-      cp = Math.cos(pitch),
-      sp = Math.sin(pitch),
-      y = mix(p.y + UP, WATER_Y, water) + bob;
-    it.position.set(p.x, y, p.z);
-    it.rotation.set(0, yaw, pitch);
-    // (its flag stands on the far side of whoever sits there, never before a face)
-    if (flag) flag.position.z += ((Math.cos(yaw - cam.yaw) > 0 ? -0.3 : 0.3) - flag.position.z) * Math.min(1, dt * 6);
-    // (which way it goes in the picture)
-    const across = hx * Math.cos(cam.yaw) - hz * Math.sin(cam.yaw),
-      raised = (hands || up > 0) && ph !== 'take';
-    for (const r of riders) {
-      if (r.in !== undefined && r.in < 1) continue;
-      const { f, who } = r,
-        k = wet < 0 ? 0 : ease((all - wet - 0.1) / 0.8),
-        along = mix(SEAT[who], AFLOAT[who], k),
-        isUni = who === 'uni',
-        stands = raised && !isUni,
-        lift =
-          (isUni ? SEATS.floor + 0.005 : stands ? 0.13 : SEATS.bench - 0.01) +
-          Math.sin(k * Math.PI) * 0.85 +
-          kick * Math.sin(kick * Math.PI) * 0.16 +
-          (isUni ? Math.sin(hop * Math.PI) * 0.75 : 0);
-      f.x = ox + p.x + hx * (along * cp - lift * sp);
-      f.z = oz + p.z + hz * (along * cp - lift * sp) + (who === 'girl' ? 0.05 * k : 0);
-      f.floatY = f.y = y + along * sp + lift * cp;
-      f.walking = false;
-      if (Math.abs(across) > 0.18) f.face = Math.sign(across);
-      // (arms high and laughing at us, down the drop and while a finger holds; in the swing she looks where she wants to go)
-      // (fast down: side on, for then their hair flies behind them)
-      const races = stands && wet < 0 && d.y < -0.12 && v > 3;
-      f.view = stands && !races && wet < 0 && hands && ph === 'round' ? 'front' : 'side';
-      f.lean = pitch * across * 0.9;
-      if (!isUni)
-        f.poseName = races ? 'zoef' + (Math.floor(all * 9 + (who === 'zus' ? 0.5 : 0)) % 2) : stands ? 'up' : 'boot';
-      else f.inBoat = !hop;
-    }
   };
 
   const toy = {
     cinema: true,
     rate: 1.3,
     look: [0, 0],
-    shot: { fy: 0, fx: 1, fz: 1, lag: 1, min: 3, glide: 1, dof: 0.12, range: 14 },
+    // (`haze`: the picture reaches far, for the view from up there)
+    shot: { fy: 0, fx: 1, fz: 1, lag: 1, min: 3, glide: 1, dof: 0.12, range: 14, haze: 1 },
+    eye,
     touch() {
       hands = true;
-      if (ph === 'swing') push();
-      // (the tap that brought them up is not yet a tap on the star)
-      else if (ph === 'top') t = t > 2.2 ? Math.max(t, 4) : t;
-      else if (ph === 'round' || ph === 'drop') cheer();
+      kick = Math.max(kick, 0.7);
+      if (ph === 'rails' || ph === 'fly' || ph === 'drift') cheer();
       const off = () => {
         hands = false;
       };
@@ -1054,41 +1240,74 @@ export function ride(S, fair) {
       STEP[ph](dt);
     }
   };
-  /* one function for each part of the ride */
+  const DRIFT = 11; // (seconds under the parasol)
   const turnWheels = dt => {
       for (const w of it.userData.wheels.children) w.rotation.z -= (v * dt) / 0.2;
     },
-    rattle = was => {
-      if (Math.floor(s / 1.3) !== Math.floor(was / 1.3)) sfx.tick();
-    },
-    follow = (dt, y = 0.55) => {
-      const [yaw, span, rise] = viewAt(s);
-      // (a little ahead of them)
-      aim(dt, [p.x + d.x * 1.2, p.y + y, p.z + d.z * 0.6], yaw, span, rise);
-    };
+    seeStation = dt => aim(dt, [p.x + 0.5, p.y + 0.55, p.z], 0, 10.5, 0.32);
   // when, where in the picture, how large: round the castle and mama, who stand at the right (upright: at the right, halfway up)
   const CROWN = [
-      [5.5, -0.82, 0.42, 0.3, 'flower'],
-      [5.85, 0.0, 0.52, 0.27, 'heart'],
-      [6.25, -0.45, 0.56, 0.32, 'star'],
-      [6.55, 0.93, 0.5, 0.24, 'ring'],
-      [6.9, -0.72, 0.2, 0.22, 'ring'],
-      [7.2, 0.12, 0.2, 0.2, 'star'],
-      [7.5, -0.18, 0.62, 0.3, 'willow']
+      [3.4, -0.82, 0.42, 0.3, 'flower'],
+      [3.75, 0.0, 0.52, 0.27, 'heart'],
+      [4.15, -0.45, 0.56, 0.32, 'star'],
+      [4.45, 0.93, 0.5, 0.24, 'ring'],
+      [4.8, -0.72, 0.2, 0.22, 'ring'],
+      [5.1, 0.12, 0.2, 0.2, 'star'],
+      [5.4, -0.18, 0.62, 0.3, 'willow']
     ],
     CROWN_UP = [
-      [5.5, -0.6, 0.55, 0.34, 'flower'],
-      [5.85, 0.5, 0.62, 0.34, 'heart'],
-      [6.25, -0.1, 0.68, 0.36, 'star'],
-      [6.55, 0.8, 0.45, 0.24, 'ring'],
-      [6.9, -0.75, 0.3, 0.26, 'ring'],
-      [7.2, 0.1, 0.42, 0.26, 'flower'],
-      [7.5, -0.3, 0.5, 0.32, 'willow']
+      [3.4, -0.6, 0.55, 0.34, 'flower'],
+      [3.75, 0.5, 0.62, 0.34, 'heart'],
+      [4.15, -0.1, 0.68, 0.36, 'star'],
+      [4.45, 0.8, 0.45, 0.24, 'ring'],
+      [4.8, -0.75, 0.3, 0.26, 'ring'],
+      [5.1, 0.1, 0.42, 0.26, 'flower'],
+      [5.4, -0.3, 0.5, 0.32, 'willow']
     ];
+  /** the star from where it hangs into her hands, and round the unicorn's neck. Placed with their cards: `eye` */
+  const starGoes = () => {
+    if (!star.visible || again || (ph !== 'fly' && ph !== 'sea')) return;
+    const u = riders.find(r => r.who === 'uni'),
+      g = riders.find(r => r.who === 'girl');
+    X.copy(g.at)
+      .addScaledVector(g.Y, 1.12)
+      .addScaledVector(g.Z, 0.14);
+    if (u)
+      Y.copy(u.at)
+        .addScaledVector(u.X, u.f.view === 'side' ? u.f.face * 0.13 : 0)
+        .addScaledVector(u.Y, 0.3)
+        .addScaledVector(u.Z, u.f.view === 'back' ? -0.1 : 0.16);
+    else Y.copy(X);
+    const a = ph === 'sea' ? 1 : ease((q - T.TOP + 0.28) / 0.4),
+      b = ph === 'sea' ? 1 : ease((q - T.TOP - 0.5) / 0.42);
+    star.position.set(...HANG).lerp(X, a).lerp(Y, b);
+    star.position.y += Math.sin(b * Math.PI) * 0.35;
+    star.scale.setScalar(mix(mix(1, 0.5, a), 0.24, b));
+    halo.scale.setScalar(mix(1, 0.6, b));
+    star.quaternion.copy(S.camera.quaternion);
+    if (b >= 1 && !given) {
+      given = 1;
+      S.starTo('worn');
+      hop = 1;
+      sfx.chime();
+      sfx.neigh();
+      S.confetti(ox + Y.x, Y.y, oz + Y.z, ['#ffe27a', '#ffffff'], 24, undefined, 2);
+    }
+  };
+  const hitWas = {};
+  /** true once, when `now` passes `at` */
+  const once = (name, now, at) => {
+    const w = hitWas[name] ?? -1;
+    hitWas[name] = now;
+    return w < at && now >= at;
+  };
+  const Q0 = new THREE.Quaternion();
   const STEP = {
     // they hop in, one after the other
     in(dt) {
-      onLoop();
+      s = 0;
+      T.at(0, F);
+      place();
       sit(dt);
       let last = true;
       riders.forEach((r, i) => {
@@ -1113,222 +1332,195 @@ export function ride(S, fair) {
         if (!r.in || r.in >= 1) return;
         const e = ease(r.in),
           l = Math.hypot(d.x, d.z);
-        r.f.x = mix(r.from[0], ox + p.x + (d.x / l) * SEAT[r.who], e);
-        r.f.z = mix(r.from[2], oz + p.z + (d.z / l) * SEAT[r.who], e);
+        r.f.x = mix(r.from[0], ox + p.x + (d.x / l) * SEATS[r.who], e);
+        r.f.z = mix(r.from[2], oz + p.z + (d.z / l) * SEATS[r.who], e);
         r.f.floatY = r.f.y = mix(r.from[1], p.y + UP + SEATS.bench, r.in) + Math.sin(r.in * Math.PI) * 0.7;
-        r.f.face = -1;
+        r.f.face = 1;
         r.f.view = 'side';
       });
-      follow(dt);
+      seeStation(dt);
       if (last) {
         sfx.bell?.();
         cheer();
-        phase('round');
+        up = 0.9;
+        phase('rails');
         v = 0;
       }
     },
-    round(dt) {
-      if (frozen) {
-        s = frozen[0];
-        onLoop();
-        sit(dt);
-        const [, yaw, span, rise, dx = 0, dy = 0.55, dz = 0] = frozen;
-        aim(dt, [p.x + dx, p.y + dy, p.z + dz], yaw, span, rise, 20);
-        return;
-      }
-      const was = s;
-      v = T.speed(s, !again) * mix(0.12, 1, ease(t / 2.6));
-      if (again) v = Math.min(v, 0.5 + Math.max(0, T.LEN - s) * 0.85);
-      s += v * dt;
-      if (!again && s >= T.sDip) {
-        m = T.swing();
-        s = m.s;
-        phase('swing');
-        farOn = true;
-        star.visible = cloud.visible = true;
-        sfx.chime();
-      } else if (again && s >= T.LEN - 0.04) {
-        s = 0;
-        phase('out');
-      }
-      onLoop();
+    rails(dt) {
+      own = Math.min(1, own + dt / 1.5);
+      apart = Math.min(1, apart + dt / 1.2);
+      const before = s;
+      if (frozen === null) {
+        v = T.speed(s, v, dt);
+        s = Math.min(T.LEN, s + Math.max(v, 0.25) * dt);
+      } else ((s = frozen), (v = 20));
+      T.at(s, F);
+      place();
       turnWheels(dt);
-      rattle(was);
+      const passed = at => before < at && s >= at;
+      // (clack, clack, clack, up the lift; then the wheels only rush)
+      const teeth = s < PART.top ? 0.95 : 4.5;
+      if (Math.floor(s / teeth) !== Math.floor(before / teeth)) sfx.tick();
+      if (passed(PART.drop + 1.2)) {
+        cheered = 0;
+        cheer();
+        sfx.whoosh();
+      }
+      if (passed(PART.loop + 4) || passed(PART.twist) || passed(PART.launch + 1)) {
+        sfx.whoosh();
+        cheer();
+      }
+      if (passed(PART.hills + 8) || passed(PART.zigzag + 20)) cheer();
+      if (passed(PART.hills + 13)) sfx.neigh();
+      for (let i = 0; i < 4; i++) if (passed(PART.zigzag + 5 + i * 13)) sfx.swish(3);
+      // (arms up: down the drop, over the head, over the hills, and off)
+      if ((s > PART.drop + 1.5 && s < PART.round) || (s > PART.hills && s < PART.zigzag) || s > PART.launch + 6) up = 0.15;
+      air = lightness();
       sit(dt);
-      if (again && s > T.sTop + 1 && s < T.sTop + 9) up = 0.2;
-      follow(dt);
-      show(was);
-      dust();
-    },
-    swing(dt) {
-      const was = s,
-        say = m.step(dt);
-      s = m.s;
-      v = m.v;
-      // (a finger that stays down goes on pushing: a second finger is not felt while the first one rests there)
-      held = hands ? held + dt : 0;
-      if (held > 0.8) {
-        held = 0;
-        push();
+      // (through the spray)
+      if (p.y < 1.7 && v > 14 && S.heightAt(ox + p.x, oz + p.z) === null && Math.floor(all * 14) !== Math.floor((all - dt) * 14))
+        for (const k of [-1, 1])
+          S.confetti(ox + p.x + F.side.x * k * 0.9, WATER_Y + 0.2, oz + p.z + F.side.z * k * 0.9, ['#cfeaf0', '#ffffff', '#9fd3e0'], 4, undefined, 3.2);
+      if (passed(HOOP)) {
+        torn = 0;
+        sfx.pop();
+        sfx.rustle(2);
+        S.confetti(ox + p.x, p.y + 1, oz + p.z, ['#f7b9c8', '#fbf5ea', '#f2ca62'], 26, undefined, 3);
       }
-      if (say === 'help') {
-        // (nobody tapped: the unicorn hops, and it helps)
-        hop = 1;
-        kick = 1;
-        sfx.neigh();
-      }
-      onLoop();
-      turnWheels(dt);
-      rattle(was);
-      sit(dt);
-      showCloud(dt, 1);
-      dust();
-      if (say === 'top') {
-        phase('top');
-        sfx.chime();
-      }
-      // (nearly still and wide, over the dip and up to the last top: the first climb shows the star's glow, the next the star)
-      aim(
-        dt,
-        [mix(-37.5, p.x, 0.6), mix(6.4, p.y + 0.9, 0.6), p.z],
-        0,
-        20,
-        mix(0.21, 0.12, ease((m.goal - 0.4) / 0.6))
-      );
-    },
-    // slow and quiet: she taps the star, or reaches for it by herself
-    top(dt) {
-      showCloud(dt, 1);
-      s += (T.sTop - s) * Math.min(1, dt * 1.8);
-      v = 0;
-      onLoop();
-      sit(dt);
-      if (t > 4) {
-        phase('take');
-        given = 0;
-        sfx.chime();
-      }
-      topView(dt);
-    },
-    // The biggest moment, one thing at a time: into her hands, and she looks at it (till 2.8); round the unicorn's neck (3.9); a quiet while
-    // with only them, the star and mama; the sky fills (5.5 to 7.5); a breath; and down (9.8)
-    take(dt) {
-      showCloud(dt, 1);
-      onLoop();
-      sit(dt);
-      const u = riders.find(r => r.who === 'uni'),
-        her = [girl.x - ox, girl.y + 1.35, girl.z - oz + 0.12],
-        neck = u ? neckOf(u.f) : her,
-        a = ease(t / 1.1),
-        b = ease((t - 2.8) / 1.1);
-      girl.poseName = t < 3.3 ? 'up' : 'boot';
-      if (t < 3.3) girl.floatY = girl.y -= 0.24;
-      star.position.set(
-        mix(mix(HANG[0], her[0], a), neck[0], b),
-        mix(mix(HANG[1], her[1], a), neck[1], b) + Math.sin(b * Math.PI) * 0.35,
-        mix(mix(HANG[2], her[2], a), neck[2], b)
-      );
-      star.scale.setScalar(mix(mix(1, 0.62, a), 0.26, b) * (given ? 1 + 0.12 * Math.sin(all * 5) : 1));
-      halo.scale.setScalar(mix(1, 0.55, b));
-      if (t > 3.9 && !given) {
-        given = 1;
-        S.starTo('worn');
-        hop = 1;
-        sfx.chime();
-        S.confetti(ox + neck[0], neck[1], oz + neck[2], ['#ffe27a', '#ffffff'], 24, undefined, 2);
-      }
-      // (the sky full of them, round the castle and mama)
-      const wasT = t - dt;
-      (S.camera.aspect < 1 ? CROWN_UP : CROWN).forEach(([from, nx, ny, size, kind], i) => {
-        if (wasT < from && t >= from) skyBurst(nx, ny, size, { kind, hue: i, sound: i % 2 === 0 });
-      });
-      if (t > 9.8) {
-        phase('drop');
-        s = 0;
-        v = 0.5;
-        wet = -1;
-        turned = 0;
-      }
-      topView(dt);
-    },
-    drop(dt) {
-      const wasT = t - dt,
-        hit = x => wasT < x && t >= x;
-      const [s1, v1] = T.drop(s, v, dt);
-      s = s1;
-      v = v1;
-      onSide();
-      if (wet < 0 && t > 0.9) up = 0.3;
-      if (wet < 0 && t > 1.0 && !dropped) {
-        dropped = true;
+      show('rails', before, s);
+      dust(dt);
+      if (own < 1) seeStation(dt);
+      if (s >= T.LEN) {
+        phase('fly');
+        q = 0;
+        farOn = false;
+        star.visible = !again;
         sfx.whoosh();
         cheered = 0;
         cheer();
       }
-      if (wet < 0) dust();
-      // (they ride down under two of them, that open behind the rails: so far on from the top, that high)
-      if (t - dt <= 0) topX = p.x;
-      const overDrop = (on, y, back, size, o) =>
-        fire.shoot([ox + topX + Math.sign(d.x) * on, y, oz + p.z - back], size, o);
-      if (hit(1.15)) overDrop(8, 3.6, 7, 1.15, { kind: 'star', hue: 3, rise: 1.6 });
-      if (hit(1.9)) overDrop(14, 1.75, 3, 1.1, { kind: 'flower', hue: 0, rise: 1.6 });
-      if (wet < 0 && p.y < -0.2) {
+    },
+    fly(dt) {
+      const before = q,
+        slow = T.pace(q);
+      q = Math.min(T.DOWN, q + dt * slow);
+      v = Math.abs(q - T.TOP) * 12 * slow;
+      T.fly(q, F);
+      place();
+      turnWheels(dt * 0.4);
+      const passed = at => before < at && q >= at;
+      // (they float up out of their seats; hands up, till the star is round her neck)
+      air = 0.12 + 0.2 * ease((q - 0.3) / 0.8);
+      if (q < T.TOP + 0.5 || q > T.TOP + 1) up = 0.15;
+      if (passed(T.TOP - 0.3) && !again) sfx.chime();
+      if (passed(T.TOP - 0.05) && !again) {
+        sfx.giggle();
+        S.confetti(ox + HANG[0], HANG[1], oz + HANG[2], ['#ffe27a', '#fff6d8'], 16, undefined, 1.4);
+      }
+      if (passed(T.TOP + 1.05)) {
+        cheered = 0;
+        cheer();
+        sfx.whoosh();
+      }
+      if (passed(T.TOP + 2)) sfx.neigh();
+      sit(dt);
+      show('fly', before, q);
+      if (q < 1.6 || q > T.TOP + 1) dust(dt);
+      if (again && q >= T.TOP) {
+        phase('drift');
+        parasol.visible = true;
+        sfx.fwoop();
+        return;
+      }
+      if (q > T.DOWN - 0.62 && !farOn && !again) farOn = true;
+      if (q >= T.DOWN) {
+        phase('sea');
         wet = all;
+        v = 0;
+        Q0.copy(it.quaternion);
         it.userData.wheels.visible = false;
         setAdrift(p.x, p.z);
-        sfx.splash(1.6);
+        sfx.splash(2.2);
+        sfx.thud?.();
         for (const [dx, n, h] of [
-          [0, 46, 5],
-          [-1.2, 30, 4],
-          [0.8, 24, 3.4]
+          [0, 60, 7],
+          [-1.4, 36, 5.4],
+          [1.2, 36, 5]
         ])
           S.confetti(ox + p.x + dx, WATER_Y + 0.1, oz + p.z + 0.4, ['#cfeaf0', '#ffffff', '#9fd3e0'], n, undefined, h);
+        Object.assign(cam, { yaw: 0, span: 11, rise: 0.07 });
       }
-      // (first the splash itself; then, afloat and the camera at rest, a last few over the water and the fair)
-      if (wet >= 0)
-        [
-          [1.8, -0.5, 0.2, 0.28, 'flower'],
-          [2.5, 0.05, 0.42, 0.26, 'heart'],
-          [3.2, -0.45, 0.4, 0.28, 'star']
-        ].forEach(([from, nx, ny, size, kind], i) => {
-          if (all - dt - wet < from && all - wet >= from) burst(nx, ny, size, { kind, hue: i, rise: 1.2 }, 1.25);
-        });
-      const since = wet < 0 ? 0 : all - wet,
-        water = wet < 0 ? 0 : ease(since / 0.35),
-        left = T.SLEN - s;
-      turned = wet < 0 ? 0 : Math.max(turned, ease((7.5 - left) / 6.6));
-      turnWheels(dt);
-      if (wet > 0 && Math.floor(since * 2.5) !== Math.floor((since - dt) * 2.5) && since < 3)
-        S.confetti(ox + p.x - d.x, WATER_Y + 0.1, oz + p.z - d.z, ['#cfeaf0', '#ffffff'], 6, undefined, 1.6);
-      sit(dt, water);
-      // (the star on its ribbon goes along, glowing, till they are in the water)
-      const u = riders.find(r => r.who === 'uni');
-      if (u && star.visible) {
-        star.position.set(...neckOf(u.f));
-        star.scale.setScalar(0.26 * (1 - ease((since - 1.5) / 1.5)) + 0.001);
+    },
+    /* in the water, one thing at a time: the splash, and up they bob; then a quiet while with only them, the star and mama over the far castle;
+       the sky fills (3.4 to 5.4); and they float to the jetty */
+    sea(dt) {
+      const since = t,
+        k = mix(0.4 * (1 - Math.exp(-since * 0.9)), 1, ease((since - 6.4) / 4.4)),
+        lvl = ease((since - 0.12) / 0.55),
+        turned = ease((since - 7) / 3.4);
+      T.float(k, F);
+      let yaw = Math.atan2(-d.z, d.x),
+        a = Math.PI - yaw;
+      // (it turns by itself till its bow points out to sea, as it lies at the jetty)
+      a = Math.atan2(Math.sin(a), Math.cos(a));
+      yaw += a * turned;
+      const calm = Math.exp(-Math.max(0, since - 0.3) * 1.3);
+      // (under for a moment, up again too high, and at rest)
+      it.position.set(p.x, WATER_Y - 0.75 * Math.sin(Math.min(1, since / 0.5) * Math.PI) + Math.sin(since * 5 - 2.5) * 0.3 * calm * lvl + Math.sin(all * 3) * 0.04, p.z);
+      Q.setFromEuler(new THREE.Euler(0, yaw, 0.34 * Math.sin(since * 4.6) * calm + Math.sin(all * 2.3) * 0.05 * (1 - turned), 'YZX'));
+      it.quaternion.copy(Q0).slerp(Q, lvl);
+      air = since < 0.25 ? 0.3 : 0;
+      apart = 1 - ease((since - 1.4) / 1.2);
+      if (since > 0.5 && since < 2) up = 0.2;
+      if (once('laugh', since, 0.7)) sfx.giggle();
+      if (once('glad', since, 2.4)) {
+        hop = 1;
+        sfx.neigh();
       }
-      cloud.visible = t < 2;
-      // (afloat, the camera looks down at the water: then the islands come back)
-      if (since > 1.4 && toy.alone) others(false);
+      sit(dt);
       if (since < 0.6) splash.position.set(p.x, WATER_Y, p.z + 0.1);
-      splashAt(wet < 0 ? -1 : since);
-      if (wet < 0) aim(dt, [p.x + d.x * 1.3, p.y + 0.3 + d.y * 0.9, p.z], 0, 14.5, 0.24, 2.2);
-      else {
-        // (afloat: the fair with all its lamps behind them)
-        const k = ease((since - 0.5) / 2);
-        aim(
-          dt,
-          [p.x + 1.6 * k, 0.4, p.z],
-          -0.5 * k * (1 - ease((3.5 - left) / 3)),
-          mix(13.5, 16, k),
-          mix(0.24, 0.38, k)
-        );
+      splash.scale.setScalar(1.7);
+      splashAt(since);
+      own = 1 - clamp((since - 1.3) / 1.5, 0, 1);
+      showMama(dt, since > 2 && since < 7.2, 0.5 + 0.5 * Math.sin(all * 4));
+      (S.camera.aspect < 1 ? CROWN_UP : CROWN).forEach(([from, nx, ny, size, kind], i) => {
+        if (since - dt < from && since >= from) skyBurst(nx, ny, size, { kind, hue: i, sound: i % 2 === 0 });
+      });
+      // (then the camera looks down at the water: the islands come back)
+      const down = ease((since - 6.8) / 2.2);
+      if (since > 8.2 && toy.alone) others(false);
+      toy.rate = 14;
+      aim(dt, [p.x + mix(1.3, 1.6, down), mix(1.5, 0.4, down), p.z], 0, mix(11, 16, down), mix(0.05, 0.38, down), 30);
+      if (star.visible && since > 9) star.visible = false;
+      if (since > 11.4) leave();
+    },
+    // (the cart, later: home under the parasol)
+    drift(dt) {
+      const k = Math.min(1, t / DRIFT);
+      v = 0;
+      T.drift(k, F);
+      place();
+      parasol.scale.setScalar(ease(t / 0.35) * (1 + 0.12 * Math.sin(t * 9) * Math.exp(-t * 2)) + 0.001);
+      air = 0.3 * Math.exp(-t * 3);
+      up = t < 1.2 || (k > 0.45 && k < 0.6) ? 0.2 : up;
+      if (once('open', t, 0.3)) (cheer(), sfx.giggle());
+      sit(dt);
+      show('fly', 0, 0);
+      seeStation(dt);
+      if (k > 0.9) own = clamp((1 - k) / 0.1, 0, 1);
+      if (k >= 1) {
+        sfx.thud?.();
+        own = 0;
+        phase('out');
       }
-      if (left < 0.12 && since > 3) leave();
     },
     // (home again in the cart: they hop out)
     out(dt) {
-      onLoop();
+      T.at(0, F);
+      place();
+      parasol.scale.setScalar(Math.max(0.001, 1 - ease(t / 0.4)));
+      if (t > 0.4) parasol.visible = false;
       let last = t > 0.6;
       riders.forEach((r, i) => {
         const k = clamp((t - 0.2 - i * 0.3) / 0.65, 0, 1),
@@ -1342,6 +1534,7 @@ export function ride(S, fair) {
           r.f.poseName = null;
           r.f.inBoat = false;
           r.f.lean = 0;
+          r.f.g.rotation.set(0, 0, 0);
           sfx.hop();
         }
         const e = ease(k),
@@ -1352,26 +1545,20 @@ export function ride(S, fair) {
         r.f.view = 'front';
       });
       sit(dt);
-      follow(dt);
+      seeStation(dt);
       if (last) leave();
     }
   };
-  let dropped = false,
-    topX = 0; // (where the drop began)
-  const topView = dt => {
-    showMama(dt, true, ph === 'take' && given ? 0.5 + 0.5 * Math.sin(all * 4) : 0.2);
-    // (low, against the sky)
-    aim(dt, [p.x + 1.2, p.y + 1.95, p.z], 0, 11, 0.05, 1.5);
-  };
   /** everybody and everything as it was before the ride */
   const release = () => {
-    const afloat = ph === 'drop';
+    const afloat = ph === 'sea' || ph === 'fly';
     ph = null;
     splash.visible = false;
     hands = false;
+    own = apart = air = 0;
     it.visible = false;
     it.userData.wheels.visible = true;
-    star.visible = cloud.visible = false;
+    parasol.visible = streaks.visible = star.visible = false;
     others();
     for (const r of riders) {
       r.f.floatY = undefined;
@@ -1380,12 +1567,14 @@ export function ride(S, fair) {
       r.f.inBoat = false;
       r.f.finger = r.was;
       r.f.busy = false;
+      r.f.g.rotation.set(0, 0, 0);
+      if (r.act) r.f.act = r.act;
       if (afloat) r.f.y = 0;
     }
     riders = [];
   };
   const leave = () => {
-    const afloat = ph === 'drop',
+    const afloat = ph === 'sea',
       f = over;
     release();
     S.stopPlay();
@@ -1394,10 +1583,25 @@ export function ride(S, fair) {
     if (!afloat && mine(S, me)) home(S, me, 1);
   };
 
+  let nudge = 0,
+    flare = 0; // (the star flares up softly, twice)
+  // from the station to the end of the rails and on, straight up, to the star: what a film shows of it (fair-station.js)
+  const RISE = new THREE.CatmullRomCurve3([
+    T.P[0].p.clone(),
+    V(-49.5, 4, 1),
+    T.P[T.P.length - 1].p.clone().add(V(1, -4, 0)),
+    T.fly(0.7, T.frame()).p.clone(),
+    V(...HANG)
+  ]);
   fair.parts.ride = {
     boat,
     cart,
     on: () => ph !== null,
+    star: HANG,
+    nudge: k => (nudge = k),
+    twinkle: () => (flare = 1),
+    /** from the station up to the star: 0 to 1, in the set's measure */
+    back: k => RISE.getPoint(k).toArray(),
     go(then, more = false) {
       if (ph) return false;
       hull();
@@ -1413,6 +1617,7 @@ export function ride(S, fair) {
         ...(z ? [{ who: 'zus', f: z, runs: Math.hypot(z.x - girl.x, z.z - girl.z) > 2.6 }] : [])
       ];
       for (const r of riders) {
+        Object.assign(r, { at: V(), X: V(1), Y: V(0, 1), Z: V(0, 0, 1), air: 0, pose: null });
         // (carried, so faster than she walks: watch.js)
         r.was = r.f.finger;
         r.f.finger = true;
@@ -1420,41 +1625,39 @@ export function ride(S, fair) {
         r.f.walking = false;
         r.f.floatY = r.f.y;
         r.in = 0;
-        // (the two drawings with her hair flying, made while they still get in)
-        if (r.who !== 'uni') for (const q of ['zoef0', 'zoef1', 'up']) r.f.prime?.(0, q);
+        // (her drawings with her hair on end, made while they still get in)
+        if (r.who !== 'uni')
+          for (const view of ['side', 'front', 'back'])
+            for (const n of ['gil0', 'gil1', 'waai0', 'waai1', 'boot']) r.f.prime?.(0, n, view);
+        else {
+          // (what the unicorn does in it: sits, or holds on with her eyes wide)
+          r.act = r.f.act;
+          r.f.act = (...b) => (r.pose && r.f.view === 'side' ? r.f.setFrame(babyPose(r.pose), 'side') : r.act?.(...b));
+        }
       }
-      s = v = kick = hop = up = all = cheered = given = pushes = 0;
-      wet = -1;
-      turned = 0;
-      hands = dropped = false;
+      s = q = v = kick = hop = up = all = cheered = given = air = own = apart = 0;
+      wet = torn = -1;
+      hands = false;
+      frozen = null;
+      was.list = null;
+      for (const n in hitWas) delete hitWas[n];
       it.visible = true;
       it.userData.wheels.visible = true;
-      // (from the garden she has seen it up there: it stays in sight, there they go)
-      star.visible = cloud.visible = !again;
-      // (up there only the castle, far away; in the cart, later, the islands are simply there)
-      others(again ? undefined : true);
+      star.visible = !again;
+      heights.visible = hoop.visible = true;
+      // (no other island in the picture: from up there one sees only the fair, and far away the castle)
+      others(true);
       star.position.set(...HANG);
       star.scale.setScalar(1);
       halo.scale.setScalar(1);
-      apart = 1;
-      showCloud(0, 1);
-      Object.assign(cam, { yaw: 0, span: 10.5, rise: 0.32, off: [0, 0, 0], was: null, ph: 'in' });
+      Object.assign(cam, { yaw: 0, span: 10.5, rise: 0.32 });
+      toy.rate = 1.3;
       phase('in');
-      onLoop();
-      follow(0);
+      T.at(0, F);
+      seeStation(0);
       return true;
     }
   };
-  let down = null,
-    nudge = 0,
-    flare = 0; // (the star flares up softly, twice)
-  Object.assign(fair.parts.ride, {
-    star: HANG,
-    nudge: q => (nudge = q),
-    twinkle: () => (flare = 1),
-    /** from the station back along the rails to the top: 0 to 1, in the set's measure */
-    back: k => T.loop.getPointAt(mix(1, T.sTop / T.LEN, k)).toArray()
-  });
   return {
     step({ dt }) {
       hull();
@@ -1464,20 +1667,32 @@ export function ride(S, fair) {
         over = null;
       }
       stepAdrift(dt);
+      stepHoop(dt);
       fire.step(dt);
       stepFar();
-      const eve = S.eve();
+      stepStreaks(dt, ph === 'rails' || ph === 'fly' ? clamp((v - 13) / 14, 0, 1) : 0);
+      const eve = S.eve(),
+        waits = fair.past('ribbon') && !fair.past('done');
       bulbMat.color.lerpColors(DAY, LIT, eve);
       haloMat.opacity = 0.75 * eve;
-      if (star.visible) star.rotation.z = Math.sin(performance.now() / 700) * 0.12;
-      if (ph !== 'top' && ph !== 'take') showMama(dt, false, 0);
+      lamps.visible = !fair.white();
+      hoop.visible = !!ph || !fair.white();
+      heights.visible = !!ph || waits;
+      for (const g of heights.children)
+        if (g.userData.cloud !== undefined && ph) {
+          const a = Math.atan2(S.camera.position.x - ox - g.position.x, S.camera.position.z - oz - g.position.z);
+          g.rotation.y = a * 0.85;
+        }
+      if (ph !== 'sea') showMama(dt, false, 0);
       if (!ph) {
-        // (as long as they do not have it the star hangs over the top of the rails)
-        star.visible = cloud.visible = fair.past('ribbon') && !fair.past('done');
+        torn = -1;
+        // (as long as they do not have it the star hangs up there, over the end of the rails)
+        star.visible = waits;
         if (star.visible) {
           star.position.set(...HANG);
+          star.rotation.set(0, 0, Math.sin(performance.now() / 700) * 0.12);
           flare = Math.max(0, flare - dt / 2.2);
-          const b = Math.sin(flare * Math.PI * 2) ** 2;
+          const b = Math.sin(flare * TAU) ** 2;
           star.scale.setScalar(1 + 0.22 * b);
           halo.scale.setScalar(1 + 0.12 * b);
           if (flare && Math.floor(flare * 14) !== Math.floor((flare + dt / 2.2) * 14)) {
@@ -1487,29 +1702,16 @@ export function ride(S, fair) {
               Math.floor(flare * 14)
             );
           }
-          apart = 1;
-          showCloud(dt, 1);
         }
         // (waiting at the station; it can roll a little to and fro there: `nudge`)
         for (const w of boat.userData.wheels.children) w.rotation.z -= (nudge - s) / 0.2;
         s = nudge;
-        onLoop();
+        T.at(Math.max(0, nudge + 0.45), F);
         for (const g of [boat, cart]) {
-          g.position.set(p.x, p.y + UP, p.z);
-          g.rotation.set(0, Math.atan2(-d.z, d.x), Math.atan2(d.y, Math.hypot(d.x, d.z)));
+          g.position.copy(F.p).addScaledVector(F.up, UP);
+          g.quaternion.setFromRotationMatrix(B.makeBasis(F.t, F.up, F.side));
         }
       }
-      // the rails on the wall go down with it, as far as it is, out of the picture, while she is north of it and not on them
-      const [, lz] = S.at([0, LINES.wall.z + 0.1]),
-        sink = !ph && S.where() === 'regenboog' && girl.z < lz && !S.flying() ? (fair.parts.bell?.sunk() ?? 1) : 0;
-      down = down === null ? sink : down + (sink - down) * Math.min(1, dt * (sink ? 14 : 4));
-      for (const g of [south, southW]) {
-        g.position.y = -8 * down;
-        if (down > 0.98) g.visible = false;
-      }
-      roundL.visible = !fair.white();
-      southL.visible = !fair.white() && down < 0.98;
-      southL.position.y = -8 * down;
     },
     toys: {
       achtbaan: {
@@ -1518,19 +1720,18 @@ export function ride(S, fair) {
           ph,
           t: +t.toFixed(1),
           s: +s.toFixed(1),
+          q: +q.toFixed(2),
           v: +v.toFixed(1),
-          goal: m ? +m.goal.toFixed(2) : 0,
           y: +p.y.toFixed(1),
           len: +T.LEN.toFixed(0),
-          dip: +T.sDip.toFixed(0),
-          top: +T.sTop.toFixed(0),
-          tops: TOPS
+          top: +T.TOP.toFixed(2),
+          parts: PART
         }),
-        push,
-        // (for a test: at once to just before the last hill but one)
-        skip: () => ph === 'round' && ((s = T.sHill - 9), true),
-        // (to look for a view: it stands still at `at` steps along the loop, seen [turned, how wide, how high, dx, dy, dz])
-        still: (at, ...view) => ph === 'round' && ((frozen = [at, ...view]), true)
+        // (for a test: at once to this place along the rails, or this far into the flight)
+        skip: (to, fast = 20) => ph === 'rails' && ((s = to), (v = fast), (own = apart = 1), true),
+        soar: to => (ph === 'rails' || ph === 'fly') && (phase('fly'), (q = to), (own = apart = 1), (star.visible = !again), true),
+        // (to look for a view: it stands still there)
+        still: to => ph === 'rails' && ((frozen = to), (own = apart = 1), true)
       }
     }
   };

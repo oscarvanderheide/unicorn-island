@@ -1,208 +1,235 @@
 // The way of the fair's roller coaster and how the boat moves on it (docs/islands/regenboog-fair-plan.md, "The ride"). Only sums, nothing
-// drawn, so that the feel can be tried without the game: tests/tools/ride-feel.mjs. What it looks like: fair-ride.js.
-//   loop      the closed way round the fair, from the station over the wall, round the east, along the north, up the last hill, home
-//   side      from the last top down into the sea and floating on to the jetty
-//   speed     how fast it goes at a place of the loop: slow over the tops, fast through the dips
-//   swing     the last hill. What she has pushed so far (`goal`) is never lost, so any tapping gets her over, and so does waiting
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
-  G = 13; // (a little heavier than the world: the swing stays lively)
+// drawn, so that its shape and its speed can be tried without the game: tests/tools/ride-feel.mjs. What it looks like: fair-ride.js.
+//   at(s, out)       the place `s` steps along the rails and how the boat stands there: { p, t, up, side }, t ahead, side to its right
+//   speed(s, v, dt)  the lift pulls it up; from the top on it falls and rises as a real one does; the last straight shoots it off
+//   PART             where each piece begins, in steps along the rails
+//   fly(k, out)      off the end of the rails (k 0 to 1): up, over the top where the star hangs, and down into the sea
+//   float(k, out)    on the water, to where it is moored; drift(k, out): under a parasol back to the station
+// It stands in the sea north of the garden, clear of the rides, the tall parts farthest out: the station is one end, the ramp the other
 export const WATER = -0.5;
-const DIP_X = -32.4,
-  TOP_X = -44,
-  HILL_X = -9.4,
-  NORTH = -0.6,
-  LOW = 1.5,
-  HIGH = 9,
-  HILL = 7.4;
-// a hill as a swing wants it: round at the foot, round at the top
-const wave = (x0, y0, x1, y1, n) =>
-  Array.from({ length: n }, (_, i) => {
-    const k = (i + 1) / (n + 1);
-    return [x0 + (x1 - x0) * k, y0 + ((y1 - y0) * (1 - Math.cos(k * Math.PI))) / 2, NORTH];
-  });
-// [x, height, z] in the set's measure
-const LOOP = [
-    [-46, 0.7, 14.0],
-    [-48, 0.9, 16.0],
-    [-48.7, 1.7, 19.2],
-    [-47.4, 2.6, 22.8],
-    [-44, 3.2, 25.9],
-    [-38.6, 3.5, 27.0],
-    [-32.6, 3.7, 27.0],
-    [-12.0, 4.3, 27.0],
-    [-3.0, 6.0, 27.0],
-    [6.0, 4.3, 27.0],
-    [15.0, 3.6, 27.0],
-    [21.4, 3.5, 25.4],
-    [24.2, 2.6, 20.6],
-    [24.5, 1.6, 14.0],
-    [23.6, 2.4, 7.6],
-    [20.6, 4.6, 2.2],
-    [15.0, 6.4, -0.4],
-    [9.2, 3.6, NORTH],
-    [4.0, 4.2, NORTH],
-    [-2.6, 4.9, NORTH],
-    [HILL_X, HILL, NORTH],
-    // (down early and then low for a long way: nothing of it shows behind the big wheel and the swing ride)
-    [-11.6, 6.0, NORTH],
-    [-13.8, 3.6, NORTH],
-    [-16.4, 2.6, NORTH],
-    [-21.0, 2.2, NORTH],
-    [-27.0, 1.7, NORTH],
-    [DIP_X, LOW, NORTH],
-    ...wave(DIP_X, LOW, TOP_X, HIGH, 4),
-    [TOP_X, HIGH, NORTH],
-    [-47.4, 7.4, 1.4],
-    [-48.2, 4.4, 5.4],
-    [-46.8, 1.9, 9.2],
-    [-45, 0.85, 12.2]
-  ],
-  SEA = [
-    [TOP_X, HIGH, NORTH],
-    [-46.2, 8.55, -0.55],
-    [-48.6, 6.6, -0.4],
-    [-50.8, 3.9, -0.1],
-    [-52.8, 1.4, 0.4],
-    [-54.8, WATER + 0.1, 1.2],
-    [-57.2, WATER, 2.8],
-    [-58.6, WATER, 6.2],
-    [-58, WATER, 11.0],
-    [-56, WATER, 16.4]
+const G = 12,
+  STEP = 0.05,
+  TAU = Math.PI * 2,
+  R = Math.PI / 180,
+  clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+  ease = k => ((k = clamp(k, 0, 1)), k * k * (3 - 2 * k));
+
+/* The rails are laid piece by piece, as with a toy train: each goes on from where the last one ended.
+     go: how long, turn: degrees to the right (less than 0: left), tilt: degrees up, roll: degrees over to the right, loop: once head over heels, and how
+     far aside it comes down again; lean: how much of the leaning into a bend it does by itself (1) */
+const START = { at: [-46, 0.7, 14], yaw: -52, tilt: 0 },
+  PIECES = [
+    ['station', { go: 0.8 }],
+    // along the shore, and out over the sea
+    ['out', { go: 6, turn: -66 }],
+    ['', { go: 4.2, tilt: 5 }],
+    ['', { go: 5, turn: 28, tilt: 17 }],
+    ['', { go: 7.5 }],
+    ['bend', { go: 9.5, turn: 90, tilt: 2 }],
+    // up and up
+    ['lift', { go: 6, tilt: 22 }],
+    ['', { go: 30 }],
+    ['', { go: 6, tilt: -44 }],
+    // over the edge, and down
+    ['top', { go: 1.4 }],
+    ['drop', { go: 6.5, tilt: -80 }],
+    ['', { go: 23.4 }],
+    ['', { go: 15.6, tilt: 80 }],
+    ['skim', { go: 4 }],
+    ['loop', { go: 50, loop: 3.4 }],
+    // round over the sea, lying on its side
+    ['round', { go: 7, tilt: 42, turn: -16 }],
+    ['', { go: 20, turn: -148, tilt: -42 }],
+    ['', { go: 4, turn: -16 }],
+    // hills that lift them off their seats
+    ['hills', { go: 6, tilt: -38 }],
+    ['', { go: 9, tilt: 77 }],
+    // (over this one they turn right round on the way, upside down for a moment)
+    ['twist', { go: 17, tilt: -77, roll: 360 }],
+    ['', { go: 10.5, tilt: 74 }],
+    ['', { go: 8.5, tilt: -50 }],
+    // to and fro, and to and fro, a little lower every time
+    ['zigzag', { go: 2 }],
+    ['', { go: 10, turn: -180 }],
+    ['', { go: 3 }],
+    ['', { go: 10, turn: 180 }],
+    ['', { go: 3 }],
+    ['', { go: 10, turn: -180 }],
+    ['', { go: 3 }],
+    ['', { go: 10, turn: 180 }],
+    ['', { go: 4, tilt: 14 }],
+    // low over the water, faster and faster, and off
+    ['launch', { go: 23 }],
+    ['ramp', { go: 13, tilt: 80 }],
+    ['', { go: 3 }],
+    ['end', { go: 0 }]
   ];
 
-/** `moor`: where the boat lies at the jetty, [x, z] in the set's measure */
-export function track(THREE, moor) {
-  const vec = l => l.map(p => new THREE.Vector3(...p)),
-    loop = new THREE.CatmullRomCurve3(vec(LOOP), true, 'centripetal'),
-    side = new THREE.CatmullRomCurve3(vec([...SEA, [moor[0], WATER, moor[1]]]), false, 'centripetal');
-  loop.arcLengthDivisions = side.arcLengthDivisions = 900;
-  const LEN = loop.getLength(),
-    SLEN = side.getLength(),
-    N = 1600,
-    H = loop.getSpacedPoints(N).map(p => p.y),
-    // how far along the loop point i of the list lies
-    along = i => {
-      const at = i / LOOP.length,
-        l = loop.getLengths();
-      return l[Math.round(at * (l.length - 1))];
-    },
-    lowest = (a, b, sign) => {
-      let best = a;
-      for (let s = a; s <= b; s += 0.05) if (sign * high(s) < sign * high(best)) best = s;
-      return best;
-    };
-  const high = s => {
-      const q = ((((s / LEN) % 1) + 1) % 1) * N,
-        i = Math.floor(q),
-        k = q - i;
-      return H[i % N] * (1 - k) + H[(i + 1) % N] * k;
-    },
-    slope = s => (high(s + 0.12) - high(s - 0.12)) / 0.24;
-  const at = x => LOOP.findIndex(q => q[0] === x && q[2] === NORTH),
-    sHill = lowest(along(at(HILL_X)) - 1.5, along(at(HILL_X)) + 1.5, -1),
-    sDip = lowest(along(at(DIP_X)) - 2, along(at(DIP_X)) + 2, 1),
-    sTop = lowest(along(at(TOP_X)) - 1.5, along(at(TOP_X)) + 1.5, -1),
-    RISE = high(sTop) - high(sDip),
-    // behind the dip the rails run low for a long way, and it would roll back to the big wheel: there it swings as if a hill stood
-    // behind it too, BEHIND long and a little higher than the last one, so that it is soon back for the next push
-    BEHIND = 9,
-    back = s => (RISE * 1.12 * (1 - Math.cos(Math.PI * clamp((sDip - s) / BEHIND, 0, 1)))) / 2,
-    lift = s => (s < sDip ? back(s) : high(s) - high(sDip)),
-    steep = s => (s < sDip ? (back(s + 0.12) - back(s - 0.12)) / 0.24 : slope(s)),
-    FORE = 0.2, // her tap as it goes forwards, and any other tap
-    AFT = 0.12,
-    FIRST = 0.36; // how much of the last hill it climbs by itself
-  const vDip = Math.sqrt(2 * G * RISE * FIRST);
-  const free = s => Math.sqrt(3 + 2 * 4 * Math.max(0, HIGH - high(s)));
-  return {
-    loop,
-    side,
-    LEN,
-    SLEN,
-    sHill,
-    sDip,
-    sTop,
-    high,
-    /** `last`: down from the hill before the dip in the first ride, gathering speed for the swing */
-    speed(s, last = true) {
-      if (!last || s < sHill) return free(s);
-      const v0 = free(sHill),
-        k = clamp((high(sHill) - high(s)) / (high(sHill) - high(sDip)), 0, 1);
-      return Math.sqrt(v0 * v0 + (vDip * vDip - v0 * v0) * k);
-    },
-    swing() {
-      const TICK = 1 / 120,
-        E1 = G * RISE,
-        pot = s => (G * lift(s)) / E1,
-        m = {
-          s: sDip,
-          v: vDip,
-          goal: FIRST, // how high it will come, 1 is the top
-          room: FORE, // what one swing one way can still take: however fast she taps, it stays a swing
-          idle: 0,
-          turns: 0,
-          over: false,
-          /** her tap. As it goes forwards it counts for more */
-          push() {
-            m.idle = 0;
-            return m.add(m.v > 0.5 ? FORE : AFT);
-          },
-          add(k) {
-            const q = Math.min(k, m.room);
-            m.room -= q;
-            m.goal += q;
-            if (m.goal > 0.95) m.goal = 1.03;
-            return q;
-          },
-          /** 'help' when it has helped itself (nobody tapped for a while), 'turn' as it turns round, 'top' once it is up */
-          step(dt) {
-            let say = null;
-            m.idle += dt;
-            // (and only as it goes forwards, so that it is seen to help)
-            if (m.idle > 5 && m.v > 1 && Math.abs(m.s - sDip) < 3) {
-              m.idle = 2.2;
-              m.room = Math.max(m.room, 0.2);
-              m.add(0.2);
-              say = 'help';
-            }
-            m.left = (m.left || 0) + Math.min(dt, 0.1);
-            for (; m.left >= TICK; m.left -= TICK) {
-              const e = (m.v * m.v) / 2 / E1 + pot(m.s),
-                way = m.v >= 0 ? 1 : -1,
-                // what it has too little of comes as a push the way it goes, what it has too much of wears off
-                a = way * clamp(((m.goal - e) * E1 * 3) / Math.max(1, Math.abs(m.v)), -3, 7),
-                was = m.v;
-              m.v += (-G * steep(m.s) + a) * TICK;
-              // (nearly up: it creeps over, it does not fall back)
-              if (m.goal > 1 && m.s > sTop - 3 && m.v < 1.3 && was > 0) m.v = 1.3;
-              m.s += m.v * TICK;
-              if (was * m.v < 0) {
-                m.turns++;
-                m.room = m.v > 0 ? FORE : AFT;
-                say = say || 'turn';
-              }
-              if (m.s >= sTop - 0.25) {
-                m.over = true;
-                return 'top';
-              }
-            }
-            return say;
-          }
-        };
-      return m;
-    },
-    /** the drop: gravity on the rails, and the water that holds it. `s`, `v` in, the new ones out */
-    drop(s, v, dt) {
-      const p = side.getPointAt(clamp(s / SLEN, 0, 1)),
-        d = side.getTangentAt(clamp(s / SLEN, 0, 1));
-      if (p.y > WATER + 0.25) v = Math.min(13.5, v + (-10.5 * d.y + 0.2) * dt);
-      else {
-        // (hard at first, then it floats on, and comes to rest at its mooring)
-        const left = SLEN - s,
-          want = Math.min(5.2, 0.35 + left * 0.75);
-        v += (want - v) * Math.min(1, dt * 5);
+export function track(THREE, moor = [-56.54, 20]) {
+  const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z),
+    P = [],
+    PART = {};
+  // (P: one for every STEP: the place, where it points and how it stands)
+  {
+    let [x, y, z] = START.at,
+      yaw = START.yaw * R,
+      tilt = START.tilt * R;
+    for (const [name, o] of PIECES) {
+      if (name) PART[name] = P.length * STEP;
+      const n = Math.round(o.go / STEP),
+        yaw0 = yaw,
+        tilt0 = tilt;
+      for (let i = 0; i < n; i++) {
+        const k = (i + 0.5) / n,
+          e = ease(k);
+        yaw = yaw0 + (o.turn || 0) * R * e;
+        // (a looping is wide below and narrow at its top, as real ones are: else it presses hardest where they come in)
+        tilt = o.loop ? tilt0 + TAU * (k - (0.42 * Math.sin(TAU * k)) / TAU) : tilt0 + (o.tilt || 0) * R * e;
+        const side = V(-Math.sin(yaw), 0, Math.cos(yaw)),
+          t = V(Math.cos(tilt) * Math.cos(yaw), Math.sin(tilt), Math.cos(tilt) * Math.sin(yaw)),
+          off = o.loop ? (-o.loop / o.go) * 1.5 * 4 * k * (1 - k) : 0;
+        P.push({
+          p: V(x, y, z),
+          t: t.clone(),
+          side,
+          up: side.clone().cross(t).normalize(),
+          up0: side.clone().cross(t).normalize(), // (without the leaning: for the camera)
+          bend: ((o.turn || 0) * R * 6 * k * (1 - k)) / o.go,
+          roll: ((o.roll || 0) * R * e)
+        });
+        x += (t.x + side.x * off) * STEP;
+        y += t.y * STEP;
+        z += (t.z + side.z * off) * STEP;
       }
-      return [Math.min(SLEN, s + v * dt), v];
+      yaw = yaw0 + (o.turn || 0) * R;
+      tilt = o.loop ? tilt0 : tilt0 + (o.tilt || 0) * R;
     }
+  }
+  const LEN = (P.length - 1) * STEP;
+  PART.end = LEN;
+  const LIFT = 6.4,
+    CREST = 2.4;
+  const high = s => P[Math.round(clamp(s / STEP, 0, P.length - 1))].p.y,
+    speed = (s, v, dt) => {
+      const q = P[Math.round(clamp(s / STEP, 0, P.length - 1))];
+      if (s < PART.top - 5) return v + (LIFT - v) * Math.min(1, dt * 1.3);
+      // (over the top it nearly stands still)
+      if (s < PART.drop + 1) return v + (CREST - v) * Math.min(1, dt * 2.6);
+      if (s > PART.launch && s < PART.ramp) return Math.min(35, v + 17 * dt);
+      // (the air holds it back a little; so that it never crawls either)
+      return Math.max(s > PART.hills ? 13.5 : 7, v - (G * q.t.y + (s > PART.round ? 0.007 : 0.002) * v * v) * dt);
+    };
+  // how fast it goes at every place, once, to lean it into its bends
+  {
+    let v = 0.5,
+      s = 0,
+      i = 0;
+    while (i < P.length) {
+      v = speed(s, v, 1 / 240);
+      s += Math.max(v, 0.3) / 240;
+      while (i < P.length && i * STEP <= s) P[i++].v = v;
+    }
+    for (const q of P) {
+      const a = q.roll + clamp(Math.atan((q.v * q.v * q.bend) / G) * 0.8, -1.2, 1.2);
+      q.up.applyAxisAngle(q.t, a);
+      q.side.applyAxisAngle(q.t, a);
+    }
+  }
+  const at = (s, out) => {
+    const f = clamp(s / STEP, 0, P.length - 1.001),
+      i = Math.floor(f),
+      k = f - i,
+      a = P[i],
+      b = P[i + 1];
+    out.p.lerpVectors(a.p, b.p, k);
+    out.t.lerpVectors(a.t, b.t, k).normalize();
+    out.up.lerpVectors(a.up, b.up, k).normalize();
+    out.up0.lerpVectors(a.up0, b.up0, k).normalize();
+    out.side.crossVectors(out.t, out.up).normalize();
+    return out;
+  };
+  /* off the end of the rails: thrown up as a ball is, slower and slower, and down again. Near the top time itself goes slowly (`UP_THERE`),
+     so there is a moment to take the star. On the way it turns from the west to the south, over the open water before the jetty */
+  const last = P[P.length - 1],
+    UP_V = 36,
+    PULL = 12.6,
+    TOP = UP_V / PULL,
+    LAND = [-56.2, 7.4],
+    // when it is in the water, counted as the ball does
+    DOWN = TOP + Math.sqrt((2 * (last.p.y + (UP_V * UP_V) / (2 * PULL) - WATER)) / PULL),
+    A = [last.p.x, last.p.z],
+    B = [last.p.x - 9.5, last.p.z],
+    C = [LAND[0] - 1.5, LAND[1] - 13],
+    bez = (i, u) => {
+      const w = 1 - u;
+      return w * w * w * A[i] + 3 * w * w * u * B[i] + 3 * w * u * u * C[i] + u * u * u * LAND[i];
+    };
+  const fly = (q, out) => {
+    const place = (q, v) => {
+      const u = clamp(q / DOWN, 0, 1);
+      return v.set(bez(0, u), last.p.y + UP_V * q - (PULL * q * q) / 2, bez(1, u));
+    };
+    place(q, out.p);
+    place(q + 0.03, out.t).sub(place(q - 0.03, out.up));
+    const flat = Math.hypot(out.t.x, out.t.z),
+      yaw = Math.atan2(out.t.z, out.t.x),
+      // (from how the rails let go of it over into how it flies)
+      tilt = Math.atan2(out.t.y, flat);
+    out.t.set(Math.cos(tilt) * Math.cos(yaw), Math.sin(tilt), Math.cos(tilt) * Math.sin(yaw));
+    out.side.set(-Math.sin(yaw), 0, Math.cos(yaw));
+    out.up.crossVectors(out.side, out.t).normalize();
+    out.up0.copy(out.up);
+    return out;
+  };
+  /** how fast time goes at `q` of the flight: nearly standing still round the top */
+  const pace = q => 1 - 0.74 * ease(1 - Math.abs(q - TOP - 0.3) / 1.15);
+  /** in the ordinary cart, later: from the top of the flight slowly down under a parasol, home to the station. k: 0 to 1 */
+  const top = V(),
+    drift = (k, out) => {
+      fly(TOP, out);
+      top.copy(out.p);
+      const e = ease(k),
+        down = 1 - (1 - k) * (1 - k * 0.35),
+        a = Math.atan2(P[0].t.z, P[0].t.x),
+        sway = Math.sin(k * 21) * 0.13 * Math.min(1, k * 8) * (1 - ease((k - 0.82) / 0.18));
+      out.p.lerpVectors(top, P[0].p, e);
+      out.p.y = top.y + (P[0].p.y - top.y) * down;
+      out.p.x += sway * 5;
+      const yaw = Math.PI / 2 + (a - Math.PI / 2) * e;
+      out.t.set(Math.cos(sway) * Math.cos(yaw), Math.sin(sway), Math.cos(sway) * Math.sin(yaw));
+      out.side.set(-Math.sin(yaw), 0, Math.cos(yaw));
+      out.up.crossVectors(out.side, out.t).normalize();
+      out.up0.copy(out.up);
+      return out;
+    };
+  /** on the water, from where they fell in to the jetty. k: 0 to 1 */
+  const WLEN = Math.hypot(moor[0] - LAND[0], moor[1] - LAND[1]),
+    float = (k, out) => {
+      const bow = Math.sin(k * Math.PI) * 0.9;
+      out.p.set(LAND[0] + (moor[0] - LAND[0]) * k - bow, WATER, LAND[1] + (moor[1] - LAND[1]) * k);
+      out.t.set(moor[0] - LAND[0] - Math.cos(k * Math.PI) * Math.PI * 0.9, 0, moor[1] - LAND[1]).normalize();
+      out.up.set(0, 1, 0);
+      out.up0.set(0, 1, 0);
+      out.side.crossVectors(out.t, out.up);
+      return out;
+    };
+  return {
+    P,
+    STEP,
+    LEN,
+    PART,
+    TOP,
+    DOWN,
+    LAND,
+    high,
+    speed,
+    at,
+    fly,
+    pace,
+    drift,
+    float,
+    WLEN,
+    moor,
+    frame: () => ({ p: V(), t: V(1), up: V(0, 1), up0: V(0, 1), side: V(0, 0, 1) })
   };
 }

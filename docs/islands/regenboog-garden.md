@@ -68,8 +68,7 @@ tent's cloth stop her; flowers, reeds and the willow's strips do not. The ball b
 | Ball bath | A knee-high hedge north and west of it, with an elephant, a giraffe and a snail clipped out of its top |
 | Along the way | One lamp at (-22.6, 15.3); a few small stones; flowers of one kind to a stretch along the wall and the canal. No poplars: they stood before the teacups and closed the swings in |
 
-**Goes out of the picture** (all of it, nothing half): the tent, the blossom trees, their flowers, the willow and the swing ride while she rides over the rails at the back, north of z 0.4;
-the tent also while she is behind its cloth; the station's awning while she is at the teacups (`fair-station.js`);
+**Goes out of the picture** (all of it, nothing half): the tent while she is behind its cloth; the station's awning while she is at the teacups (`fair-station.js`);
 the ball bath's hedge while she is behind it.
 
 White before the surprise, like everything else (`fair.twin`).
@@ -145,45 +144,15 @@ No telescope on it: that belongs to the treehouse. What comes in its place is so
 ## The sea round it
 
 - The voyage's rings, whale and turtle lie west and south of the boardwalk (`voyage.js`). Its places are measured from the beach, so they have to be looked at when the island grows.
-- **To the castle:** the boat's first look ahead shows the castle with the last hill out of the picture. She rows north past the coaster's end in the water; there the picture turns to the east, or she would row
+- **To the castle:** the boat's first look ahead shows the castle with the last hill out of the picture. She rows north past the end of the coaster's ramp (its mast stands at x -59, z -10); there the picture turns to the east, or she would row
   into the meadow (`fair-cliff.js`: `NORTH`, `CASTLE`, `view`).
 
 ## What was tried
 
 - **The first ride, whole:** station, round, last hill by tapping, star, sea, jetty; and an ordinary round past the planting up to the last hill. Nothing stands in the way, and at the star no other island is in the picture.
-- **The last hill swings in its own way** (`BEHIND` in `fair-track.js`). The rails run low behind the rides for a long way, and the boat rolled back as far as the big wheel. Now it swings as if a hill stood
-  behind it too, and with steady tapping it is at the top after some 12 seconds.
-
-**The ride on the new rails:** after the third hill the boat dives while the camera turns a long way round, and what hangs on the garden's side ends up before the boat. So there the fireworks open on the
-sea's side, and the last one is placed for where the camera will be (`burstAt` in `fair-ride.js`). The waves of the splash stay low before the boat, so she is always to be seen. The last hill takes some
-12 seconds with calm tapping and 19 when nobody taps.
-At the star nothing falls on top of anything else: the picture first (a tap counts after 2 seconds), then she holds the star and looks at it, then it goes round the unicorn's neck, a quiet while with only them
-and mama, the fireworks, a breath, the drop. After the splash the fireworks wait till the water is calm.
-
-**Along the big wheel** the camera looks down from high over it, so that no gondola comes before the boat.
+- **The ride round the island was turned down:** flat, along the edges, a last hill by swinging that took all speed out of it, and a star taken standing still. How it is now: `regenboog-fair-plan.md`, "The ride".
 
 **Where the star shows:** the garden's own pictures look down, so the star is in none of them. It has a picture of its own, once, past the bridge (`glimpse` in `fair-station.js`), and one at the end of the
 unwrapping. Both look up from low, so that behind the star there is only sky.
 
 **Not tried:** a real phone, the sound. A pretend one: the end of `regenboog-fair-playtest.md`.
-
-## The coaster thought through again: proposed; star A turned down, the rest not chosen, nothing built
-
-Pictures drawn by `tests/islands/ride-ideas.js` (`ONLY=boat,ride,fire,star node cdp.mjs tests/t-ride-ideas.mjs`): [boat](regenboog-garden/ride-ideas-boat.jpg), [ride](regenboog-garden/ride-ideas-ride.jpg),
-[fireworks](regenboog-garden/ride-ideas-fire.jpg), [star](regenboog-garden/ride-ideas-star.jpg). What is wrong with the first version: a box is no boat and it stands on dry land; the rails are nearly flat along the
-south and the camera holds the boat still in the picture, so speed never shows; the bursts are all of one kind; nobody sees the star arrive.
-
-- **The boat** lies wrapped in its own shape, oar and all, on a slip beside the jetty. Who put it there: the fairy, where a boat belongs. The paper flies off, it slides into the sea, they hop in, and
-  the rails come up out of the water with a little wagon that takes it. So nobody has to understand wheels on a boat, and the splash at the end brings it back to the same jetty. The ordinary cart keeps the station.
-- **The ride, about 50 seconds, four moments.** (1) The climb, clack by clack, to right over the big doors, and two seconds of quiet with the whole fair below. (2) The dive, behind the workshop, through three sheets of
-  her painted paper that hang there to dry; each keeps a hole. (3) Once round over the sea behind the town hall, on its side, the low side through the water. (4) Over the last hill, and the
-  rails end in the air: the boat leaves its wagon, floats for some seconds, and splashes down off the jetty. With star B or C the rails run on over the last hill instead. The camera
-  hangs back on the climb, falls behind them in the dive and catches up, and leans along in the turn.
-- **The fireworks** show how they are folded: fans at each clack of the climb, accordion streamers along the dive, flowers that open ring after ring as they float with the star, and last, in the calm water, a curtain of
-  gold that parts before mama.
-- **The star**, last seen flying off over their heads at the eruption. How it gets there and how they get it are one small story; swinging up to a star that hangs at the top is gone in A and C.
-  - (A, turned down) After the hug it comes floating down at last, slow as a leaf, over the street and out over the sea. They leap off the end of the rails, all goes slow, and a finger on the boat steers it to
-    the star. Missed: it floats down after them into the boat.
-  - (B) It has been there all along, white like the rest of the frozen fair, and stays white when the colour comes back. At the top the boat stops by itself; each touch gives one point its gold, and the fifth sets it free.
-  - (C) It fell into the little cart, which rolls off with it. The ride is a chase: taps make the boat go faster, and it always gets there; at the bump the star tumbles over into the boat.
-- **Hard:** the climb and the turn must not stand in the pictures of the garden and the square; the hill over the big doors is close to the camera there and has to be tried first.

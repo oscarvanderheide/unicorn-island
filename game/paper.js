@@ -2474,7 +2474,7 @@ const soleOf = f => {
 };
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {
-  return f.kid && /^(sit|roei|boot\w*|vaar|ride|bal|glijv?|wip\w|lig\d+)$/.test(f.poseName || '')
+  return f.kid && /^(sit|roei|boot\w*|vaar|ride|bal|glijv?|wip\w|lig\d+|gil\d|waai\d)$/.test(f.poseName || '')
     ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
     : 0;
 }
@@ -9902,7 +9902,7 @@ function frame(now) {
   moon.position.y = lerp(22, 4.8, eve);
   // (from the candy island the village's painted sky is a small piece with a hard edge, its foot the sunset's orange)
   // (nor in thick steam: it does not fade with the rest)
-  sky.visible = !skyOff && misty < 0.6 && !(set.name === 'regenboog' && eve > 0.4);
+  sky.visible = !skyOff && misty < 0.6 && !(set.name === 'regenboog' && eve > 0.4) && !playing?.eye;
   for (const s of stars.children) s.position.y = lerp(28, 3.5 + (s.id % 5) * 0.7, eve);
   // rain: grey and soft, the sun pulled up, grey clouds let down; after it, the rainbow a while (rain.js)
   {
@@ -10195,7 +10195,9 @@ function frame(now) {
     );
     camera.position.copy(camPos);
     camera.lookAt(camLook);
-    camYaw = Math.atan2(camPos.x - camLook.x, camPos.z - camLook.z);
+    // (`eye`: a toy that takes the camera along itself, the roller coaster; it says what is looked at: fair-ride.js)
+    const seen = playing?.eye?.(camera, camPos, camLook, dt) || camLook;
+    camYaw = Math.atan2(camPos.x - seen.x, camPos.z - seen.z);
     seaFacing(camYaw);
     if (shadowFollow) {
       // the shadow sheet goes where the camera looks, in whole stitches of its own weave, so shadows never crawl
@@ -10203,9 +10205,9 @@ function frame(now) {
         rt = sunRight.crossVectors(UP, d).normalize(),
         up = sunUp.crossVectors(d, rt),
         st = (2 * shadowFollow) / key.shadow.mapSize.x;
-      const a = Math.round(camLook.dot(rt) / st) * st,
-        b = Math.round(camLook.dot(up) / st) * st,
-        c = camLook.dot(d);
+      const a = Math.round(seen.dot(rt) / st) * st,
+        b = Math.round(seen.dot(up) / st) * st,
+        c = seen.dot(d);
       key.target.position.set(0, 0, 0).addScaledVector(rt, a).addScaledVector(up, b).addScaledVector(d, c);
       key.position.copy(key.target.position).add(sun3);
     }

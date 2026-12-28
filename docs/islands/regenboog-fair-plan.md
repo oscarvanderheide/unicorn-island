@@ -12,7 +12,7 @@ The girls are nearly at the star when an island erupts under the boat. One girl 
 are gone. A parrot leads her to enormous doors. Behind them lies a fair that is frozen, silent and completely white. A silly fairy with a hiccuping
 wand needs wrapping paper. The girl makes it with her own painted feet. The wand waves, everything goes black, only eyes, and then: surprise. Everything
 turns round in colour, and out of her own paper come her sister and her unicorn. But the star! One more parcel: their own boat, on the rails of
-the roller coaster. Round the whole fair, up to the star, and down into the sea.
+the roller coaster. High up, over their heads, off the end of the rails to the star, and down into the sea.
 
 ## How it feels
 
@@ -23,7 +23,7 @@ not tried yet. The fair must feel like something that was meant to be fun and ha
   exactly this: too much, too confusing, parts that worked alone and made no sense together.
 - **One job before the surprise (the paper), only play after it.** Nothing is fetched for anybody.
 - **No candy town.** Sweets may be a theme here and there. No gummy bears, lost cubs, painter's palette, big red button, folding cake, honey bear.
-- **Nobody has the star.** No character hides it or hands it over. It is at the top of the ride.
+- **Nobody has the star.** No character hides it or hands it over. It is far up in the sky, over the end of the ride's rails.
 - **It is a welcome, no birthday.**
 - One thing is one shape, joined up, nothing hanging in the air. No thing is placed because there was room.
 
@@ -63,10 +63,10 @@ The map as it is to be built (the garden in the west, because the boat, the beac
 | 13. Giving it | Out through the gate: there stands the fairy, on the street, both arms out, and hops harder the nearer she comes | walks up to her with the roll, or taps her | Only now it goes on. The fairy hugs the roll, and both go to their places, left and right of the middle. First wave: hiccup, only her own boots turn from white to pink. Second wave: the dark closes in round the star on her wand, and **everything is black.** Quiet. The rest is on `regenboog-surprise.md` | (film) | |
 | 14. Surprise | In the dark scissors go through paper and paper is folded. Then lamp after lamp comes on by itself, faster and faster, and there is nothing to see but lights; then the whole white street. One by one they turn round, and the colour comes up the street with them; the clock is the last, it strikes, and they all come to her with the two parcels (`regenboog-surprise.md`). They stand round them, a string of flags held up between the giraffe and the one on stilts | taps the two parcels in her own paper | Each is wrapped tight in its own shape, horn, tail, ponytail and all: you see who it is, and nothing of them sticks out of the paper. Each tap tears some paper; at the third out comes her unicorn, her sister. **The hug is the one after the hatching:** in turns, cheek to cheek, eyes shut, over four seconds each. First the two sisters, standing; then the unicorn trots to her and she goes down on her knees for it, while her sister waits with her hands together. Nobody stands before a face. Everybody is glad. Then the girls look at each other. Bubble over both: the star! | They turn to the fairy | A parcel wriggles |
 | 15. Into the garden | After the hug the sisters turn to the fairy and think of the star: she holds out her empty hands, no idea. They think of their boat: hands behind her back, whistling, off on tiptoe, one look to see whether they are still looking, a hiccup, both hands before her mouth. She knows something; what, she does not say | looks round by herself | The garden's gate opens and the bridge behind it folds down. **Nothing points the way:** no arrow, nobody walks ahead, no ribbon on the ground. The gate itself is what one sees: the garden has grown out through it, with a hedge in lamplight behind. They find the boat by exploring. **Once, just past the bridge, the unicorn neighs and they look up: high over the top of the rails hangs the star.** The picture goes up to it, stays a moment and comes back; a tap shortens it. It shows the goal, not the boat: that she finds herself. She may stop and play anywhere | The gate in flower and in light; in the garden nothing but the wide way | On the square only when she asks: from the third tap on the fairy leans towards the garden's gate for a second |
-| 16. The last parcel | At the station, on the rails: something enormous in her own paper, with a big bow | taps it, from near by or from as far as it shows: she walks there and opens it | The paper falls open: **our boat**! They hop for joy; then close by, it rolls a little to and fro on four little wheels; then they look up and the picture follows the rails to the star at the top. A tap on the boat in the meantime counts: straight in | All three hop in | The boat rings its bell |
+| 16. The last parcel | At the station, on the rails: something enormous in her own paper, with a big bow | taps it, from near by or from as far as it shows: she walks there and opens it | The paper falls open: **our boat**! They hop for joy; then close by, it rolls a little to and fro on four little wheels; then they look up and the picture follows the rails to where they end, and on, straight up, to the star. A tap on the boat in the meantime counts: straight in | All three hop in | The boat rings its bell |
 | 17. The ride | See "The ride" | | | | |
-| 18. The star | The top, slow and quiet | taps the star, or waits 4 seconds: she reaches for it by herself | The star comes into her hands, shrinks and hangs on a ribbon round the unicorn's neck (`S.starTo('worn')`). Mama, faint, in the stars above the castle's tower; the tip of her horn is empty. They look | The boat tips forward | |
-| 19. The drop | The sea | arms up on a finger | The rails run down into the sea. Splash, close to the jetty: one after the other the four wheels pop off in a high bow and float away, and it is an ordinary boat again | The jetty right beside them, the fair glittering behind it, music | |
+| 18. The star | The end of the rails, and nothing after it | nothing: arms up on a finger | The boat shoots off the rails, straight up, far too high; the island gets smaller and smaller under them. Up there it floats, and there hangs the star: into her hands, and round the unicorn's neck (`S.starTo('worn')`), without the boat ever standing still | The unicorn neighs, the boat tips over | |
+| 19. The fall | Down, between the fireworks, the island coming up at them | arms up on a finger | A huge splash close to the jetty: one after the other the four wheels pop off in a high bow and float away, and it is an ordinary boat again. They bob up, laugh, and it is quiet: far away the castle, and over its tower mama, faint, in the stars; the tip of her horn is empty. The sky fills round her, and the boat floats to the jetty | The jetty right beside them, the fair glittering behind it, music | |
 | 20. Free | They sit in the boat at the jetty | steps out and goes back into the fair, or rows off | **End of the island:** they have the star, they know mama is at the castle, and the whole sea is open. The ordinary cart stands at the station: the ride again, as often as they like | As soon as they sit in the boat the picture goes north along the water, evening falls, and there is the castle with mama in the stars above it; then back to the boat. Lying still, or on the jetty: after 4 seconds the unicorn looks that way and calls, after 8 she thinks of mama | |
 
 ### After the island
@@ -137,12 +137,12 @@ One set, `regenboog`, same name, so that saves, the boat, the voyage and the sto
 
 ```
         x -31        -13            7           24
- z 1    +-------------+-------------+------------+   the hills of the roller coaster, along the north shore
+ z 1    +-------------+-------------+------------+   the roller coaster stands in the sea north of it
         | GARDEN      | SQUARE      | WORKSHOP   |
         | station,    | fronts all  | behind the |
  z 14   | wheel, pond,| round,      | fronts     |
         | maypole,cups| town hall   |            |
- z 26   +-------------+----DOORS----+------------+   the wall, shore to shore, rails on top of it
+ z 26   +-------------+----DOORS----+------------+   the wall, shore to shore
         |          JUNGLE (x -28 .. 1)           |
  z 41   +----------------------------------------+
 ```
@@ -157,7 +157,7 @@ One set, `regenboog`, same name, so that saves, the boat, the voyage and the sto
 
 - **The jetty moves** from z 38 to z 20 (`regenboogLand().bridge`): it must lie beside the station, out of sight of the jungle. The sandbanks hang on the jetty's
   mooring (`islets(S, ends0[1].moor)`): give them the old numbers, so they and the course of the rings stay where they are. The place where the blast happens stays too.
-- **The wall between camera and square.** Our camera always looks north. From inside the fair the wall, its doors, the rails on it and the tall jungle would stand before the lens, so they
+- **The wall between camera and square.** Our camera always looks north. From inside the fair the wall, its doors and the tall jungle would stand before the lens, so they
   sink out of the picture while she is north of the wall, as `biscuit-gate.js` does with its doors (`cutaway`). Same for a side front she walks close behind.
 - **Order of opening:** jungle, then the great doors (stay open), the workshop's gate (step 7, stays open), the bridge (step 15, stays open). Through the great
   doors she can always walk back into the jungle.
@@ -193,24 +193,24 @@ The look of the whole island hangs on this, so it is made once, in piece 0, and 
 
 ## The ride
 
-The riskiest part and the one that has to be the most fun. If time runs out, the ride gets simpler, not later: a plain round trip with the star and the splash comes first.
+It has to be the most fun of the whole island: a real roller coaster. High, very fast, over its head, hairpins; it never stops halfway, and nothing on it can be missed or done wrong.
+How long: some 30 seconds on the rails, 8 in the air, 11 in the water.
 
-- **One closed loop** and one side track, one `CatmullRomCurve3` each. From the station (-28, 14) south, up onto the wall, east along it over the doors (view down into the jungle: parrot, snake),
-  north along the east shore behind the workshop, west along the north shore over two hills (the fair below, everything they have not tried yet turning and lit), down into a dip at about
-  (-14, 1.5), and up the last hill to (-26, 1.5), about 9 high. After it a switch: the side track drops west into the sea near the jetty; the loop comes down to the station.
-- **Rails in sight:** low along the sides (0.6 to 1), on the wall in front, hills only at the back, so nothing stands between camera and girl. White before the surprise, like all the rest.
-- **The boat** is the real boat's look (`boat.js` hull) on four wheels, all three in it, the unicorn between the girls. The cart for later: a simple open carriage.
-- **The camera** rides along beside and a little above it, looking at the boat with the fair behind it, never at bare sea for long. About 25 seconds round, up to the dip.
-- **A finger on the picture:** arms up. That is all there is to do until the dip.
-- **The last hill is a swing.** In the dip the boat rolls up one side, back, up the other side. Every tap gives it a push. Any tap helps; a tap when it is just going forwards helps twice as much. Six ordinary
-  taps are enough. Without any tap for 5 seconds the unicorn hops and it goes a bit higher by itself: nobody ever stays stuck. The star hangs over the top all the time, from step 15 on, between two small clouds.
-- **Over the top:** steps 18 and 19. Fast down, hands up, hair up, splash.
-- **Again:** a tap on the cart at the station. The same ride without the star; the cart swings up the last hill by itself in one go and rolls home.
-- **Fireworks** (`fireworks.js`), cut from paper: they climb, unfold and come down in bits, soft, with no flash. They build up: stardust behind
-  the wheels, one burst over the first hill, more over each next one, one for every push that counts on the last hill. At the star it is quiet.
-  When the unicorn wears it the sky fills, round the castle and mama and never in front of them. In the cart only a little dust and one small
-  burst per hill. They have no places on the island: they follow the rails and the picture, so the rails may move.
-- `partytrain.js` is a working example: rail from a curve, carriages, three passengers, camera, arms up. Take it as the base.
+- **Where:** in the sea north of the garden, on few, slender legs, so that the garden has its open sea and no ride stands behind a ride. Only the first bend comes over land, from the station (-46, 14)
+  along the boardwalk's end. `fair-track.js` lays it piece by piece, as a toy train's rails (`PIECES`: how long, how far it turns, how steep), and says how fast the boat goes: pulled up the lift, falling
+  as real things fall, shot off along the last straight. Look at its shape and its speeds without the game: `tests/tools/ride-feel.mjs`.
+- **The parts:** the lift, as high as a tower, clack by clack; a breath at the top; straight down to the water, spray on both sides; the looping; round on its side; hills that lift them out of
+  their seats, over one of them they turn right round; four hairpins; the last straight, faster and faster, through a hoop with paper in it; up the ramp, and off its end.
+- **The camera is the ride's own** (`SHOTS` in `fair-ride.js`, asked for by `paper.js` as `playing.eye`). Close behind them where it goes down and round, so that we go too; close before them at
+  the top and over the hills, for their faces; from the side only for the looping, or it does not look like one; from above as they fly up, with the island shrinking under them. From behind to before them it cuts, a few times; else it glides.
+- **Who sits how:** as in the rowing boat (`SEATS` in `boat.js`), the girls a little aside of each other so that no head hides another. Their cards stand up as the boat does, upside down too, and turn only
+  about that towards the camera. Hair on end, mouths wide open (`gil0`, `gil1`, `waai0`, `waai1` in `kids.js`); the unicorn's eyes wide.
+- **A finger on the picture:** arms up, and a cheer. They also go up by themselves where it is wildest.
+- **The star is taken in full flight,** never standing still. Time goes slowly up there for three seconds, no more. No steering, no swinging, no waiting for a tap.
+- **Mama and the castle come after the splash,** when it is quiet: a breath at the end, not in the middle.
+- **Again:** a tap on the ordinary cart at the station. The same ride without the star; at the top of the flight a big striped parasol opens over the cart, and it comes down slowly over the lit fair, back onto its rails at the station.
+- **Fireworks** (`fireworks.js`), cut from paper: they climb, unfold and come down in bits, soft, with no flash. Each opens beside the way just before they come past (`SHOW`), a row of them along the last straight and
+  round them in the air; after the splash the sky fills, round the castle and mama and never in front of them. In the cart a third of them.
 
 ## Who and what: reused and new
 
@@ -380,7 +380,7 @@ Rough does **not** mean: a cut story, a step that needs explaining, a wrong size
 | **1. Jungle** | Path between flat green shapes, the parrot who flies ahead and calls, doors at full size, rope, bell, eyes, the wall that sinks | Layers of leaves, vines, light; the parrot's giggle and look; the snake; the great doors sliding apart |
 | **2. Square** | The street, teacups that turn, five or six white figures, the fairy with four drawings (stand, pull, arms out, wave), sheet that wriggles, bubble, black, eyes, turning round, two parcels that open | The rest of the fairy's drawings and her hiccups; gumball machine and ball bath in place; everybody at the welcome; merry-go-round ride; each front its own trade |
 | **3. Workshop** | Prints with her feet, the horse that hops and stamps, roll, too big, potion, carrying | Puddles whose colours mix, how the sheet curls, the roll with exactly her prints, the backs of the fronts |
-| **4. Ride** | Curve, boat, camera, the last hill as a swing, star, drop, splash, the cart. **The feel of the swing and the drop counts as rough:** get that right first, on bare rails | Trestles, lamps, cloud for the star, arms and hair, the wheels that drift off, view over what is below |
+| **4. Ride** | Track, boat, camera, flight, star, splash, the cart. **Speed and pace are judged at normal speed, as a clip** | Trestles, lamps, cloud for the star, arms and hair, the wheels that drift off, view over what is below |
 | **5. Garden** | Bridge, flat lawn, pond and wheel as scenery | Flamingos, maypole, alpacas as they play now; the wheel turned by the water |
 | **6. To the castle** | Cliff, bump, three taps to stack, whale, up and down, mama over the edge, feather, bubbles | The fall in a heap, the breath in the air, the look of the fountain and the cliff, the whale's faces, the whale as a toy |
 

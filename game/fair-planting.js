@@ -247,8 +247,7 @@ export function planting(S, fair) {
   };
 
   /* ---------------- the swing ride's orchard, the willow and the tent ---------------- */
-  const BACK = (x, z) => z < 0.4 && fair.parts.ride?.on(),
-    [TX, TZ] = [SPOTS.carousel[0], SPOTS.carousel[1] - 0.1],
+  const [TX, TZ] = [SPOTS.carousel[0], SPOTS.carousel[1] - 0.1],
     CLOTH = 4.4;
   bed((g, airy) => {
     const shakes = TREES.map(([x, z, h, k, c]) => {
@@ -264,13 +263,13 @@ export function planting(S, fair) {
     });
     FLOWERS.forEach(([x, z, s], i) => tuft(at(airy, x, z, s, ((i % 3) - 1) * 0.2), i, ['#f8cbd4', CREAM]));
     return { shakes };
-  }, BACK);
+  });
   bed((g, airy) => {
     const spot = [-23.9, 10.4, 0.92];
     return { shakes: [[willow(at(g, ...spot), at(airy, ...spot), 1), WILLOW]] };
-  }, BACK);
+  });
   const behind = (x, z) => z < TZ + 3 && x > TX - CLOTH - 2 && x < TX + CLOTH + 1 && Math.hypot(x - TX, z - TZ) > CLOTH;
-  bed(g => tent(at(g, TX, TZ), CLOTH), (x, z) => (fair.parts.ride?.on() ? BACK(x, z) : !S.flying() && behind(x, z)));
+  bed(g => tent(at(g, TX, TZ), CLOTH), (x, z) => !fair.parts.ride?.on() && !S.flying() && behind(x, z));
 
   // (its cloth stops her also while it is out of the picture, as the wall does)
   for (let i = 0; i <= 36; i++) {

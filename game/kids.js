@@ -512,6 +512,10 @@ function rig(o, view, pose, f) {
   const flap = /^(boot)?vlap(\d)$/.exec(pose),
     aboard = /^boot(vlap|lach|denk|reik|houd|kap)/.exec(pose)?.[1];
   if (flap || aboard) pose = aboard ? 'boot' : 'stand';
+  // (on the roller coaster, in the boat, fair-ride.js: her hair on end, laughing out loud. 'gil0', 'gil1' with both arms up in the air,
+  // 'waai0', 'waai1' holding on; two drawings of each, for the flutter)
+  const wild = /^(gil|waai)([01])$/.exec(pose || '');
+  if (wild) pose = 'boot';
   // ('bal': on the bouncy ball, hopball.js: astride as on her unicorn, from every side, a hand round each of its ears)
   const ears = pose === 'bal';
   if (ears) pose = view === 'side' ? 'ride' : 'hold';
@@ -1034,6 +1038,15 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 1.3, sh - A * 0.95];
       r.handF = [cx - 12 - A * 1.45, sh - A * 0.8];
     }
+    if (wild) {
+      r.hairUp = +wild[2] ? 0.85 : 0.6;
+      r.yell = 1;
+      if (wild[1] === 'gil') {
+        const w = +wild[2] ? 3 : -3;
+        r.handN = [cx + 13 + A * 1.28 + w, sh - A * 0.95];
+        r.handF = [cx - 12 - A * 1.15 + w, sh - A * 1.05];
+      }
+    }
     if (pose === 'swim') {
       // the crawl: her card lies along the water (paper.js leans it), so 'up' is ahead and +x is down in the water
       const a = (f / WALK) * TAU,
@@ -1192,6 +1205,17 @@ function rig(o, view, pose, f) {
   if (pose === 'up') {
     r.handL = [cx - w0 - 2 - A, sh - A * 0.75];
     r.handR = [cx + w0 + 2 + A, sh - A * 0.75];
+  }
+  if (wild) {
+    r.hairUp = +wild[2] ? 0.85 : 0.6;
+    r.yell = 1;
+    r.k = +wild[2] ? 7 : -7;
+    if (wild[1] === 'gil') {
+      const w = +wild[2] ? 4 : -4;
+      r.armsFront = false;
+      r.handL = [cx - w0 - A * 0.82 + w, sh - A * 1.02];
+      r.handR = [cx + w0 + A * 0.82 + w, sh - A * 1.02];
+    }
   }
   // the floss from the front or the back: both arms straight and side by side, swung out past one hip; her hips to the other
   // side, her feet apart on the ground. `front` is the arm drawn over her dress: from the front the one crossing her belly,
@@ -1583,6 +1607,23 @@ function moody(g, mood, l, r, m, col, brows = [true, true]) {
 }
 /** her head goes along with it: sad it hangs a little, confused it is on one side */
 const MOOD_TIP = { sad: 0.05, confused: -0.12 };
+/** her mouth wide open, laughing and screaming at once (on the roller coaster): a dark half moon with her tongue in it */
+function yell(g, x, y, w) {
+  ink(
+    g,
+    '#7d2a3c',
+    S([
+      [x - w, y - 1],
+      [x - w * 0.5, y - 3],
+      [x + w * 0.5, y - 3],
+      [x + w, y - 1],
+      [x + w * 0.82, y + w * 0.75],
+      [x, y + w * 1.3],
+      [x - w * 0.82, y + w * 0.75]
+    ])
+  );
+  ink(g, '#ee8a94', E(x, y + w * 0.82, w * 0.5, w * 0.34));
+}
 /** "hmm": a small shut mouth pushed to one side, thinking (her pose 'think') */
 function hmm(g, x, y, col = '#8a3d4c') {
   if (!g.colour) return;
@@ -2319,6 +2360,8 @@ function falling(g, R, o, draw, at = [R.cx - o.head * 0.55, o.headY - o.head * 0
   g.save();
   g.translate(...at);
   g.rotate(R.hairUp * 1.5);
+  // (long hair stays within her card)
+  if (R.yell && o.style === 'lang') g.scale(0.62, 0.62);
   g.translate(-at[0], -at[1]);
   draw();
   g.restore();
@@ -2468,10 +2511,51 @@ function hairSideTop(g, o, R) {
   piece(g, o.clip, E(bx - 3, by, 5, 5), 0.9);
 }
 /* seen from the front: what peeks out behind her; the hair behind her face; the hair on top with its fringe */
+/** her hair on end, seen from the front or the back (`R.hairUp`): what else hangs down streams up over her head. True when it did */
+function hairOnEnd(g, o, R) {
+  const { cx, k } = R,
+    hy = o.headY,
+    r = o.head,
+    top = hy - r;
+  if (!R.hairUp || !['staart', 'lang'].includes(o.style)) return false;
+  const h = Math.min(top - 6, o.style === 'lang' ? 44 : 22 + o.pony * 0.5),
+    w = o.style === 'lang' ? r * 0.86 : 15;
+  piece(
+    g,
+    o.hair,
+    S([
+      [cx - w, top + 18],
+      [cx - w * 1.05 + k * 0.4, top - h * 0.4],
+      [cx - w * 0.8 + k, top - h * 0.82],
+      [cx - w * 0.3 + k * 0.8, top - h * 0.5],
+      [cx + k * 1.4, top - h],
+      [cx + w * 0.4 + k * 0.8, top - h * 0.55],
+      [cx + w * 0.95 + k, top - h * 0.86],
+      [cx + w * 1.05 + k * 0.4, top - h * 0.35],
+      [cx + w, top + 18]
+    ])
+  );
+  line(g, o.hair2, 2.6, [
+    [cx - 2, top + 4],
+    [cx + k * 0.9, top - h * 0.66]
+  ]);
+  return true;
+}
+/** the same for a bunch at the side of her head (`d`: which): turned up about where it is tied */
+function bunchOnEnd(g, R, d, x, y, draw) {
+  if (!R.hairUp) return draw();
+  g.save();
+  g.translate(x, y);
+  g.rotate(-d * (2.05 + R.hairUp * 0.5));
+  g.translate(-x, -y);
+  draw();
+  g.restore();
+}
 function hairFrontBehind(g, o, R) {
   const { cx, k } = R,
     hy = o.headY,
     r = o.head;
+  if (hairOnEnd(g, o, R)) return;
   if (o.style === 'staart')
     piece(
       g,
@@ -2563,7 +2647,9 @@ function hairFrontTop(g, o, R) {
   }
   if (o.style === 'twee') {
     for (const d of [-1, 1]) {
-      bunch(g, o, cx + d * (r + 2), hy - 6, d, o.pony * 0.7 + 10, k);
+      bunchOnEnd(g, R, d, cx + d * (r + 2), hy - 6, () =>
+        bunch(g, o, cx + d * (r + 2), hy - 6, d, o.pony * 0.7 + 10, k)
+      );
       tie(g, o, cx + d * (r + 4), hy - 9, d * 0.5);
     }
     return;
@@ -2605,6 +2691,7 @@ function hairBack(g, o, R) {
         [cx - 2, hy - r * (o.style === 'twee' ? -0.2 : 0.55)]
       ])
     ); // the parting
+  if (hairOnEnd(g, o, R)) return;
   if (o.style === 'staart') {
     // the ponytail hangs down the middle
     piece(
@@ -2659,7 +2746,9 @@ function hairBack(g, o, R) {
   }
   if (o.style === 'twee') {
     for (const d of [-1, 1]) {
-      bunch(g, o, cx + d * (r + 2), hy - 6, d, o.pony * 0.7 + 10, k);
+      bunchOnEnd(g, R, d, cx + d * (r + 2), hy - 6, () =>
+        bunch(g, o, cx + d * (r + 2), hy - 6, d, o.pony * 0.7 + 10, k)
+      );
       tie(g, o, cx + d * (r + 4), hy - 9, d * 0.5);
     }
     return;
@@ -2938,7 +3027,8 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
     hmm(g, cx + 21, hy + 21, o.mouth);
     chinArm(g, sk, sk2, R.shN, R.elbowN, R.handN);
     if (boy) sleeve(g, sc, R.shN, R.elbowN);
-  } else if (o.mood)
+  } else if (R.yell) yell(g, cx + 20, hy + 18, 9);
+  else if (o.mood)
     moody(g, o.mood, [cx + 8, hy + 6], [cx + 28, hy + 6], [cx + 20, hy + 21], wear.baard ? '#4a2320' : o.mouth, [
       wear.dress !== 'piraat',
       true
@@ -3274,7 +3364,8 @@ function kidFB(g, o, R, wear, eyes, back) {
   if (R.think) {
     hmm(g, cx + 2, hy + 20, o.mouth);
     chinArm(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, R.shR, R.elbowR, R.handR);
-  } else if (R.cold) hmm(g, cx - 1, hy + 21, wear.baard ? '#4a2320' : o.mouth);
+  } else if (R.yell) yell(g, cx, hy + 17, 11);
+  else if (R.cold) hmm(g, cx - 1, hy + 21, wear.baard ? '#4a2320' : o.mouth);
   else if (o.mood)
     moody(g, o.mood, [cx - 14, hy + 8], [cx + 14, hy + 8], [cx, hy + 21], wear.baard ? '#4a2320' : o.mouth, [
       wear.dress !== 'piraat',
