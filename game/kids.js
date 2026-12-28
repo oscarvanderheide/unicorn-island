@@ -5,7 +5,7 @@
 //   kidPoints('anna', view, pose, f) -> where her hand, the top of her head and her seat are (for things she holds or sits on)
 // Plain (no pose, nothing on) she is drawn exactly as before the dolls had joints.
 import { maneBehind, maneFront, maneBack, lionTail, lionNose } from './lion-suit.js';
-import { DRAGON, hoodBehind, hoodFront, hoodSideBehind, hoodSide, hoodBack, tummy, backSide, backBack, dragonTail, smallWing, dragonIcon, backRound, tailSize } from './dragon-suit.js'; // prettier-ignore
+import { DRAGON, hoodBehind, hoodFront, hoodSideBehind, hoodSide, hoodBack, tummy, backSide, backBack, dragonTail, dragonIcon, backRound, tailSize } from './dragon-suit.js'; // prettier-ignore
 import { E, S, C, U, P, TAU, piece, ink, line, swing, WALK } from './cut.js';
 
 export const KID = {
@@ -227,7 +227,7 @@ const ONESIE = {
   onesie: { kind: 'unicorn', c: PINK, c2: PINK2, belly: '#FBD9E6', btn: '#F58DB9' },
   onesiepoes: { kind: 'cat', c: '#F2A65A', c2: '#D6883C', belly: '#FCE6C8', btn: '#C9722E' },
   onesiekonijn: { kind: 'rabbit', c: '#EFE9F7', c2: '#CFC3E2', belly: '#FBD9E6', btn: '#F58DB9' },
-  // (its hood, belly, plates, tail and wings are its own: dragon-suit.js)
+  // (its hood, belly, plates and tail are its own: dragon-suit.js)
   onesiedraak: { kind: 'dragon', c: DRAGON.c, c2: DRAGON.c2 }
 };
 /** the suit she has on (its colours and kind), or undefined */
@@ -2887,7 +2887,6 @@ function kidSide(g, o, R, wear, eyes) {
     suit = wear.leeuw || '',
     dragon = on?.kind === 'dragon',
     ho = on || suit.includes('m') ? tucked(o) : o;
-  if (dragon && !wear.back && !wear.flat) smallWing(g, cx - 4, sh + 4, -1, 1, true);
   // (bent over, all but her legs is turned about her waist: the legs are drawn with that undone)
   const H = R.hinge,
     straight = leg => () => {
@@ -2931,7 +2930,6 @@ function kidSide(g, o, R, wear, eyes) {
   if (dragon) backSide(g, cx - 17, o.neck + 6, cx - 23, o.hem - 12);
   dress(g, o, cx, wear, 'side');
   if ((!o.boy || on) && !dragon) collar(g, o, cx);
-  if (dragon && !wear.back && !wear.flat) smallWing(g, cx - 10, sh + 12, -1);
   if (wg) {
     wing(g, cx - 14, sh + 6, -1, 0.85, false, wg);
     piece(g, wg[0], E(cx - 13, sh + 8, 5, 6), 0.6);
@@ -3179,7 +3177,6 @@ function kidFB(g, o, R, wear, eyes, back) {
     suit = wear.leeuw || '',
     mane = suit.includes('m'),
     dragon = on?.kind === 'dragon',
-    ownWings = dragon && !wear.back && !wear.flat,
     ho = on || mane ? tucked(o) : o;
   const boy = o.boy && !on;
   // (`only` 'L' or 'R': that one arm, for the floss, where one is in front of her and the other behind)
@@ -3201,10 +3198,7 @@ function kidFB(g, o, R, wear, eyes, back) {
   const hip = R.hip || 0;
   const wg = WINGS[wear.back];
   if (!back && suit.includes('s')) lionTail(g, cx + 14, o.hem - 18, 1);
-  if (!back && dragon) {
-    dragonTail(g, cx + 12, o.hem - 12, 1, tailSize(o));
-    if (ownWings) for (const s of [-1, 1]) smallWing(g, cx + s * 15, sh + 12, s);
-  }
+  if (!back && dragon) dragonTail(g, cx + 12, o.hem - 12, 1, tailSize(o));
   if (!back && wg) {
     wing(g, cx + 12, sh + 2, 1, 1, false, wg);
     wing(g, cx - 12, sh + 2, -1, 1, false, wg);
@@ -3309,7 +3303,6 @@ function kidFB(g, o, R, wear, eyes, back) {
       piece(g, RED, capeShape(o, cx, o.neck - 5), 0.8);
       ink(g, '#F7D76A', star5(cx, (o.neck + o.hem) / 2 + 4, 11));
     }
-    if (ownWings) for (const s of [-1, 1]) smallWing(g, cx + s * 8, sh + 12, s, 1.1);
     // the back of her head is all hair (her ponytail hangs down the middle)
     tip();
     piece(g, o.skin2, U(E(cx - r + 2, hy + 6, 7, 9), E(cx + r - 2, hy + 6, 7, 9))); // ears
@@ -3966,14 +3959,14 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
     const o = dollOf(who, look),
       R = rig(o, 'front', 'stand', 0);
     pillow(g, o, R.cx, nap, '#C9433F');
-    kidFB(g, o, R, { ...(wear || NONE), flat: true }, eyes, false);
+    kidFB(g, o, R, wear || NONE, eyes, false);
     return;
   }
   if (bed) {
     const o = dollOf(who, look),
       R = rig(o, 'front', 'stand', 0);
     pillow(g, o, R.cx, bed);
-    kidFB(g, o, R, { ...(wear || NONE), flat: true }, eyes, false);
+    kidFB(g, o, R, wear || NONE, eyes, false);
     const part = bm[2] === undefined ? 1 : +bm[2] / QUILTS;
     if (part) quilt(g, o, who, R.cx, bed, part);
     return;
@@ -3998,7 +3991,7 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
       g.scale(-1, 1);
     }
     // (no wings and nothing in her hand to lie on)
-    kidFB(g, o, R, { ...(wear || NONE), back: null, hand: null, flat: true }, eyes, false);
+    kidFB(g, o, R, { ...(wear || NONE), back: null, hand: null }, eyes, false);
     g.restore();
     return;
   }

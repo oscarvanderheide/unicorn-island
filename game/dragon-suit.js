@@ -1,6 +1,6 @@
 // The dragon suit of the clothes shop (`dress: 'onesiedraak'`), all that makes it more than a green one: kids.js draws these
 // pieces with her, in every pose. The hood is a sleepy little dragon's head with its snout over her forehead; a row of soft
-// plates runs from between its horns down her back to the end of a fat tail; two small wings, unless she wears others.
+// plates runs from between its horns down her back to the end of a fat tail. No wings of its own.
 import { piece, ink, line, E, S, C, P, U } from './cut.js';
 
 export const DRAGON = {
@@ -10,9 +10,7 @@ export const DRAGON = {
   band: '#E8C98A',
   plate: '#F08A5B',
   plate2: '#D66F49',
-  horn: '#FFF3D6',
-  wing: '#F5B45E',
-  wing2: '#DB9343'
+  horn: '#FFF3D6'
 };
 const K = DRAGON,
   PI = Math.PI;
@@ -141,7 +139,7 @@ export function backBack(g, x, y0, y1) {
   for (let i = n - 1; i >= 0; i--) plates(g, K.plate, [[x, y0 + ((y1 - y0) * (i + 1)) / n, -PI / 2, 21, 10]]);
 }
 /** the tail from (x, y), to the side `d`: fat where it begins, its end curled up, a leaf on it.
- *  `k` how big (smaller on the little one, or its end lies against her wing) */
+ *  `k` how big (smaller on the little one, or its end lies against her arm) */
 export function dragonTail(g, x, y, d, k = 1, col = K.c2) {
   const mid = [[0, 0, 15], [14, 5, 13.5], [27, 5.5, 11], [38, 1, 8.5], [45, -8, 6.5], [47, -18, 5]].map(([a, b, r]) => [x + d * a * k, y + b * k, r * k]); // prettier-ignore
   const up = [[1, -PI / 2 + d * 0.1], [2, -PI / 2], [3, -PI / 2 - d * 0.35]].map(([i, a]) => [mid[i][0] - d * 2, mid[i][1] - mid[i][2] + 2, a, 12 * k, 7.5 * k]); // prettier-ignore
@@ -151,15 +149,6 @@ export function dragonTail(g, x, y, d, k = 1, col = K.c2) {
   piece(g, K.plate, S([leaf(-3, 6), leaf(-15, -4), leaf(-8, -12), leaf(3, -27), leaf(12, -10), leaf(16, 0), leaf(4, 6)]), 0.6); // prettier-ignore
   piece(g, col, U(...mid.slice(1).map((q, i) => C(mid[i][0], mid[i][1], q[0], q[1], mid[i][2], q[2]))), 0.6);
 }
-/** one little wing from her shoulder at (x, y), to the side `d` */
-export function smallWing(g, x, y, d, k = 1, far = false) {
-  const m = pts => pts.map(([px, py]) => [x + d * px * k, y + py * k]);
-  const skin = S(m([[-4, 7], [2, -8], [30, -38], [39, -37], [47, -16], [50, -3], [36, -6], [32, 8], [21, 2], [10, 14]])); // prettier-ignore
-  piece(g, far ? K.wing2 : K.wing, skin, 0.7);
-  if (far) return;
-  line(g, K.wing2, 2.4, m([[6, -1], [31, -26]])); // prettier-ignore
-  line(g, K.wing2, 2.4, m([[8, 2], [33, -10]])); // prettier-ignore
-}
 /** for the picture in the shop: the whole suit by itself, on a card of 120 by 120 */
 export function dragonIcon(g) {
   g.save();
@@ -168,7 +157,6 @@ export function dragonIcon(g) {
   const r = 40,
     body = S([[-20, 20], [20, 20], [29, 40], [30, 66], [22, 78], [0, 81], [-22, 78], [-30, 66], [-29, 40]]); // prettier-ignore
   dragonTail(g, 14, 58, 1);
-  for (const s of [-1, 1]) smallWing(g, s * 16, 40, s, 1.05);
   for (const s of [-1, 1]) {
     piece(g, K.c2, E(s * 14, 80, 12, 8));
     piece(g, K.c, C(s * 22, 34, s * 37, 56, 9, 10));
