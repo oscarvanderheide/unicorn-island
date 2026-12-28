@@ -64,7 +64,7 @@ export default async function (t) {
             if (out <= 0 && v.y < SEATS.bench - 0.045 && Math.abs(v.z) < H.wide - 0.02) for (const px of [SEATS.girl, SEATS.zus]) if (Math.abs(v.x - px) < 0.1) bench = Math.max(bench, SEATS.bench - 0.045 - v.y);
             if (out <= 0 && v.y < SEATS.floor + 0.02) floor = Math.max(floor, SEATS.floor + 0.02 - v.y);
           }
-          M.note(who, 'side' + hop, side, f, sx); M.note(who, 'floor' + hop, floor, f, ''); M.note(who, 'bench' + hop, bench, f, '');
+          M.note(who, 'side' + hop, side, f, sx); M.note(who, 'floor' + hop, floor, f, ''); v.set(f.x, 0, f.z).applyMatrix4(inv); M.note(who, 'bench' + hop, bench, f, 'sits at ' + v.x.toFixed(2) + ' view ' + f.view); if (bench > 0.015) (M.cuts ||= []).push([who, +__p.clock().toFixed(2), +v.x.toFixed(2), f.drawnView, f.view, f.drawnPose, +bench.toFixed(2), +st.a.toFixed(2)].join(' '));
           if (hop) continue;
           const through = (p, r, name, d) => { a.copy(p).applyMatrix4(f.minv); b.copy(r).applyMatrix4(f.minv); if (a.z * b.z >= 0) return; const k = a.z / (a.z - b.z), u = a.x + (b.x - a.x) * k, w = a.y + (b.y - a.y) * k; if (q.has(u, w)) M.note(who, name, 1, f, 'at ' + (1 - w / f.H).toFixed(2) + ' down her'); };
           (f.minv ||= new THREE.Matrix4()).copy(f.mesh.matrixWorld).invert();
@@ -79,6 +79,7 @@ export default async function (t) {
     requestAnimationFrame(loop);
   })()`);
   const report = async label => {
+    if (process.env.CUTS) console.log(await t.ev('(__m.cuts || []).splice(0).join("\\n")'));
     const n = await t.ev('__m.n'),
       l = await js('__m.take()');
     console.log(`== ${label}: ${n} frames`, (await t.ev('__m.err')) || '');

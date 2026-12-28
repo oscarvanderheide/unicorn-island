@@ -302,7 +302,7 @@ export function voyage(S, ferry, over = null) {
   S.shared.afloat.push(() => {
     const all = [];
     if (W.up > 0.5 && W.t < 5.6) all.push({ x: wp.x, z: wp.z, l: 3.3, r: 0.9 });
-    if (tm === 'round') all.push({ x: turtle.x, z: turtle.z, l: 0.3, r: 0.35 });
+    if (tm === 'round') all.push({ x: turtle.x, z: turtle.z, l: 0.3, r: 0.5 });
     // (a ring stands in the water with both its sides: through it, not through them)
     for (const r of rings)
       if (r.up > 0.7)
