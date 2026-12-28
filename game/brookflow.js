@@ -1,6 +1,6 @@
 // Which way the village's brook runs: from the pond to the sea. Two quiet things, nothing to tap:
 //   ripples   thin strips of paper a shade lighter than the water, that come up, drift a little way down the stream and go
-//             again, on the brook, on the beach and out over the sheets of its mouth
+//             again, on the brook and over the beach as far as its mouth
 //   leaves    now and then one comes down from a tree at the pool or at the hammock, floats under the footbridge and down the
 //             little fall, and is lost between the waves. A finger drawn through the water takes it along, as everything there
 // Both go exactly as fast as what is thrown in (brookplay.js). One mesh for all ripples and two leaves, made once.
@@ -111,7 +111,7 @@ export function brookFlow(S, o) {
     l.t += dt;
     const p = way.at(l.d, l.v),
       up = 1 - Math.min(1, l.t / FALL),
-      out = Math.min(1, (way.L - l.d) / 0.6);
+      out = Math.min(1, (way.L - l.d) / 0.9);
     if (up === 0) {
       const pull = o.brook.pull(),
         near = pull ? Math.hypot(l.d - pull.d, (l.v - pull.v) * p.half) : 9;

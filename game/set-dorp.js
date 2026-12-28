@@ -1963,12 +1963,15 @@ export default {
       theFlow = brookFlow(S, {
         path: [
           ...BROOK_WAY.slice(0, -2),
+          // (over the three sheets, then round the north side of the sandbank)
           [MX + 0.4, MOUTH_Y, MZ + 0.5],
-          [MX + 1.1, MOUTH_Y, MZ + 0.85],
-          [MX + 1.95, MOUTH_Y - 0.045, MZ + 0.85],
-          [MX + 2.05, MOUTH_Y - 0.09, MZ + 0.82],
-          [MX + 3.0, MOUTH_Y - 0.09, MZ + 0.6],
-          [MX + 3.6, -0.62, MZ + 0.5]
+          [MX + 0.92, MOUTH_Y, MZ + 0.43],
+          [MX + 1.12, MOUTH_Y - 0.045, MZ + 0.31],
+          [MX + 1.47, MOUTH_Y - 0.045, MZ + 0.08],
+          [MX + 1.62, MOUTH_Y - 0.09, MZ + 0.01],
+          [MX + 2.07, MOUTH_Y - 0.09, MZ - 0.22],
+          [MX + 2.3, -0.58, MZ - 0.33],
+          [MX + 3.4, -0.6, MZ - 0.82]
         ],
         wide: brookWide(),
         from: [SILL.at[0] + SILL.u[0] * 1.1, SILL.at[1] + SILL.u[1] * 1.1],
