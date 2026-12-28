@@ -43,6 +43,17 @@ All of them, built once at the start (`WORLDS` in `lands.js`: the first test isl
 
 **Firefox and the processor** (2026-12-21; the game lagged in Firefox, the Mac's default browser, while headless Chrome said 60). The village had grown to 500 to 700 draws, and the frame was bound by the main thread, not by pixels: 13 ms of script a frame in Chrome and 20 in Firefox, walking in the village. Making one paper drawing (`cutout`) takes 0.3 ms in Chrome and about 5 in Firefox, and three thousand were made ahead, one or more a frame, for a minute and a half. Since then: `drawAhead` makes the drawings of the island she is on first and the other islands' only in frames with time to spare; an island out of sight dozes (its figures and trees; its own step goes on; `?sleep=0` to compare); a figure standing still keeps the floor it stands on (`groundUnder`). `tests/t-paper-doze.mjs` checks the arriving. Judge smoothness by late frames and script time a frame, in Firefox too, with no other test running: an average of 60 in Chrome says little. Simpler shadows are not worth it: at the fountain in Firefox a frame's script takes about 11.5 ms, still 11 to 12.5 with no shadows from parts smaller than 0.45 (260 draws fewer), and 10 with no shadows at all.
 
+### What an iPhone lets a page have
+
+Safari on an iPhone closes a page that takes too much memory, without a word: it looks like a crash after some seconds of walking. A peak of 1.8 GB in Safari's engine on the Mac runs on an iPhone 17 Pro, 3.4 GB does not. Chrome's own figures say little about it.
+
+- **Measure it** after adding an island or many pictures: `sh tests/tools/safari/run.sh http://127.0.0.1:<port>/game/` (`TOUR=1` goes past the islands). Stay under 1.9 GB.
+- **The sea is cut where the camera looks** (`seaPieces`, `cutPiece`): whole, it has four million corners.
+- **A picture lets go of its canvas** once the graphics chip has it (`lazyTex`). Ask `t.ahead()` to make one early; `t.image` draws it again. Keep what is read from a picture by its texture, never by its canvas.
+- **Only the island she is on is drawn ahead**, and at most 32 MB of pictures nobody has seen (`drawAhead`, `HELD`).
+- **A set's glued sheets keep only the places of their corners** in the page (`letGo`); their colours and facings are on the chip alone. If the chip loses its memory the game starts again from its save.
+- **The world is built with a breath after every set**, and the title's letters run without the page.
+
 ## How to work
 
 - **Tests.** `tests/t-paper-smoke.mjs` is the half-minute look (loads, every named place can be walked to, pictures of a few places: `AT=fountain,swing SET=bos`). `tests/t-paper-play.mjs` has one part per thing to play with (`ONLY=swing|slide|house|dog|animals|farm|forest|flowers|meadow|people|seesaw|plane|beach|rainbow|castle|swim|hook`). `tests/t-paper-look.mjs` guards the first island's picture: run it when the stage's light, lens or gluing changes. `t-paper.mjs` (first island), `t-paper-dorp.mjs`, `t-paper-cross.mjs` are older and longer; the last two still carry places from before the spreading out.
