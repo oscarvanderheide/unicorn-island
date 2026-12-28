@@ -119,8 +119,28 @@ export default async function (t) {
   await t.sleep(400);
   await t.ev('__p.keys([])');
   await t.sleep(1200);
+  // (the half of the third stone nearest the rock is a step too)
+  await tapAt(-19.3, 16.5);
+  await t.sleep(3000);
+  say((await st()).mode === null, 'from the rock, a tap on the nearest stone: she stays up', await girl());
+  await tapAt(-19.6, 17.2);
+  await until(q => q.mode === 'sit', 8);
+  await t.sleep(900);
+  await tapAt(-19.6, 17.2);
+  await t.sleep(600);
+  say((await st()).mode === 'sit' || (await st()).mode === null, 'a tap on the rock behind her', await st());
+  await tapAt(-19.3, 16.5);
+  await t.sleep(4000);
+  say((await st()).mode === null && (await girl())[0] > -20, 'seated, one tap on the nearest stone: up and over to it', await girl());
   await tapAt(-17.75, 14.5);
   await t.sleep(4000);
   say((await girl())[1] < 15.2 && (await st()).mode === null, 'from the rock, a tap on the first stone: walks back', await girl());
+  // the view from the shore: the two fish beside the stones
+  await t.ev('__p.placeAt(-16.9, 13.1)');
+  await t.sleep(3000);
+  for (let i = 0; i < 3; i++) {
+    await t.shot(`tmp-shots/toes-shore${i}.png`);
+    await t.sleep(700);
+  }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 5)));
 }

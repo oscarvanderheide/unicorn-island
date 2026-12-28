@@ -6,7 +6,10 @@
 //   kicks      a tap on her or on the water: a splash, and they are off. They come back, and each time one more dares to
 // The fish swim just behind one wave of the paper sea (S.seaCrest), so its card hides their bellies: a back and a head come by, one behind
 // the other and all the same way, and dip under at the end. Back they go under water, unseen: so they never swim through each other. Never in front of a wave: there they seem to hang over the water.
-// The stick towards the sea is a kick too; any other way, or a tap beside her, and she stands on the rock again.
+// The stick towards the sea is a kick too; any other way, and she stands on the rock again. A tap on the rock, a stone or the shore
+// stands her up and walks her there.
+// A rough tap on a stone, the rock or the water round it takes her there (tap(), asked by the set); once she is out on the stones, a
+// tap on a stone is just a step.
 import { THREE } from './kit.js';
 import { kidPoints } from './kids.js';
 import { fish as drawFish } from './people.js';
@@ -60,13 +63,15 @@ export function tickleToes(S, { rim, y, back, stones }) {
     const f = S.figure('stapvis' + i, { ...card(COLORS[(i + 2) % COLORS.length]), size: 0.42, thing: true, critter: true });
     f.onTap = () => sitDown();
     f.mesh.castShadow = false;
-    const [ax, az] = S.at([x0, z]),
-      wave = S.seaCrest(ax, az)?.z ?? az;
-    return { f, x0: ax, x1: S.at([x1, z])[0], z: wave - 0.095, wave, a: i * 0.5, up: -0.36, hop: 0, next: 1 + i * 1.6, half: f.H / 2 };
+    const [ax, az] = S.at([x0, z]);
+    return { f, x0: ax, x1: S.at([x1, z])[0], az, wave: null, a: i * 0.5, up: -0.36, hop: 0, next: 1 + i * 1.6, half: f.H / 2 };
   });
   /** along its wave with its back out, under at the end, back to the start unseen; a leap now and then while she is near */
   const patrol = (q, dt) => {
     const { f } = q;
+    // (its wave, once the sea is there: the sea is built after the set)
+    q.wave ??= S.seaCrest(q.x0, q.az)?.z ?? null;
+    if (q.wave === null) return void (f.g.visible = false);
     q.a = (q.a + dt / 7) % 1;
     const x = mix(q.x0, q.x1, q.a),
       crestY = S.seaCrest(x, q.wave)?.y ?? WATER,
@@ -89,7 +94,7 @@ export function tickleToes(S, { rim, y, back, stones }) {
     f.face = 1;
     f.g.visible = up > -0.27;
     f.x = x;
-    f.z = q.z;
+    f.z = q.wave - 0.095;
     f.floatY = f.y = crestY + up - q.half;
     f.tilt = tilt;
   };
@@ -211,7 +216,7 @@ export function tickleToes(S, { rim, y, back, stones }) {
       if (mode !== 'sit') return true;
       const p = S.groundAt(cx, cy);
       // (on her, or on the water before her)
-      if (d < 44 || (p && (onRock(p[0], p[1]) || (p[0] < rx + 0.1 && Math.hypot(p[0] - rx, p[1] - rz) < 3.2)))) {
+      if (d < 44 || (p && p[0] < rx + 0.1 && (onRock(p[0], p[1]) || Math.hypot(p[0] - rx, p[1] - rz) < 3.2))) {
         splashing();
         return true;
       }
@@ -389,7 +394,11 @@ export function tickleToes(S, { rim, y, back, stones }) {
     sitDown,
     /** a tap on the ground or the water (the world's measure): true if it meant the fish */
     tap(x, z) {
-      if (S.playing() || S.flying() || !(onRock(x, z) || (onStones(x, z) && !outThere()))) return false;
+      if (S.playing() || S.flying()) return false;
+      // (out there, a stone under the finger is a step, also where it lies close to the rock)
+      const out = outThere();
+      if (out && PATH.slice(0, -1).some(([px, pz]) => Math.hypot(x - px, z - pz) < 0.55)) return false;
+      if (!(onRock(x, z) || (onStones(x, z) && !out))) return false;
       sitDown();
       return true;
     },
