@@ -5310,7 +5310,9 @@ function dismount(quick) {
       [0, 0.8]
     ]
       .map(([dx, dz]) => [girl.x + dx, girl.z + dz])
-      .find(([x, z]) => heightAt(x, z) !== null && free(x, z, heightAt(x, z), uni));
+      .filter(([x, z]) => heightAt(x, z) !== null && free(x, z, heightAt(x, z), uni))
+      // (beside her on the same ground if there is room: on top of a rock not down below it)
+      .sort((a, b) => (Math.abs(heightAt(...a) - girl.y) > 0.4) - (Math.abs(heightAt(...b) - girl.y) > 0.4))[0];
     if (side) [uni.x, uni.z] = side;
     girl.hopV = 2.4;
     sfx.hop();
@@ -5978,11 +5980,17 @@ function stepFlight(dt) {
     flight.h = to + off;
     flight.alt = Math.max(0, flight.h - g);
   } else {
+    // (coming down: from here on she counts from the ground right under her, which may still have been on its way up to her)
+    if (flight.h !== null && flight.on) {
+      const under = heightAt(girl.x, girl.z, girl) ?? g;
+      flight.alt = Math.max(0, flight.h - under);
+      girl.y = uni.y = under;
+    }
     flight.h = null;
     flight.alt -= Math.min(flight.alt * Math.min(1, dt * 2.4), 8.7 * dt);
     flight.low += (g - flight.low) * Math.min(1, dt * 2.4);
   }
-  flight.rise = flight.on && !flight.intro ? Math.max(0, g + flight.alt - flight.low - ALT) : 0;
+  flight.rise = flight.on && !flight.intro ? Math.max(0, (girl.y || 0) + flight.alt - flight.low - ALT) : 0;
   if (flight.on && flight.landing && down) {
     target = null;
     [girl.x, girl.z] = flight.landAt;
@@ -9944,6 +9952,11 @@ function frame(now) {
       continue;
     }
     let ground = f.floatY ?? groundUnder(f) ?? f.y;
+    // (she rides at the edge of a rock: her unicorn, a hand's width beside her, stands on the rock too and not down below it)
+    if (f === uni && ride.on && f.floatY === undefined && !f.hopping && !f.swimming && !playing) {
+      const hers = floorAt(girl.x, girl.z, girl);
+      if (hers && !hers.swim && hers.h - ground > 0.34 && !floorAt(f.x, f.z, f)?.swim) ground = hers.h;
+    }
     if (f.floatY === undefined && !f.swimming && f.g.visible) {
       const k = f.foot;
       if (k && Math.abs(k[0] - f.x) < 0.03 && Math.abs(k[1] - f.z) < 0.03 && k[2] === ground) ground = k[3];

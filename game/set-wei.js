@@ -2353,6 +2353,15 @@ export default {
     );
     // (the otter in the tarn at its foot slides down it too)
     herd.otter.flume = glide;
+    // for who comes flying: a few coins on each of the four little caps on the gorge's rock, in front of the tree if one
+    // stands there. Nobody gets up there on foot. (Last of all: a coin is remembered by its number on the island)
+    const CAPS = [
+      [5.0, [40.7, -6.3], [41.4, -6.1]],
+      [6.6, [44.8, -6.8], [45.5, -6.4], [46.2, -6.8]],
+      [7.0, [52.0, -7.5], [52.6, -7.0], [53.1, -7.6]],
+      [5.5, [45.3, 3.2], [45.9, 2.7], [46.4, 3.3]]
+    ];
+    for (const [y, ...at] of CAPS) for (const [x, z] of at) S.coinAt(x, z, y);
     return {
       // from the air: anywhere on the rock, but not on the low ground behind it or in its clefts, where the rock stands between
       // her and the camera

@@ -64,6 +64,44 @@ export default async function (t) {
   const clip = process.env.CLIP;
   if (clip)
     await t.ev(`(() => { const c = document.querySelector('canvas'), r = (window.__rec = new MediaRecorder(c.captureStream(25), { mimeType: 'video/webm', videoBitsPerSecond: 5e6 })), b = (window.__bits = []); r.ondataavailable = e => b.push(e.data); r.start(500); return true; })()`);
+  // on each little cap: down among the coins, off the unicorn, on again, and away
+  if (only.includes('caps'))
+    for (const [n, x, z, h] of [
+      ['west', 41.0, -6.4, 5.0],
+      ['tree', 45.5, -7.0, 6.6],
+      ['high', 52.6, -7.4, 7.0],
+      ['south', 45.9, 3.1, 5.5]
+    ]) {
+      if (!(await t.ev('__p.ride().on'))) await t.ev('__p.mount()');
+      if (!(await t.ev('__p.ride().fly'))) await t.ev('__p.fly()');
+      const coins = () => t.ev(`__p.fallen().filter(o => o.kind === 'munt').length`),
+        was = await coins();
+      for (let i = 0; i < 90 && !(await t.ev(`(__p.flyTo(${x + OX}, ${z + OZ}), Math.hypot(__p.info().girl[0] - ${x + OX}, __p.info().girl[1] - ${z + OZ}) < 0.15)`)); i++) await t.sleep(150);
+      await t.sleep(1200);
+      ok((await coins()) === was, `${n}: no coin taken from the air (${was} lie there)`);
+      await t.shot(`tmp-shots/cap-${n}-air.png`);
+      await t.ev('__p.fly()');
+      const down = await until('!__p.ride().fly', 12);
+      await t.sleep(1800);
+      const y = await t.ev('__p.dbg.girl().y');
+      ok(down && Math.abs(y - h) < 0.1, `${n}: she stands on the cap (${y.toFixed(2)}), coins left ${await coins()}, shot ${await t.ev('__p.info().shot')}`);
+      await t.shot(`tmp-shots/cap-${n}-down.png`);
+      await t.ev('__p.mount()');
+      await t.sleep(900);
+      const u = await t.ev('__p.dbg.heightAt(...__p.info().uni)');
+      console.log(`     off the unicorn: it stands at ${u}`);
+      // (a tap beside her, at the mountain's side of the picture: she stays up here, whole)
+      await t.click(690, 120);
+      await t.sleep(1500);
+      const y2 = await t.ev('__p.dbg.girl().y');
+      ok(Math.abs(y2 - h) < 0.1 && !(await t.ev('__p.info().playing')), `${n}: a tap to the side leaves her on the cap (${y2.toFixed(2)})`);
+      await t.ev('__p.mount()');
+      await t.sleep(700);
+      const uy = await t.ev(`__p.dbg.figures.find(f => f.name === 'unicorn').y`);
+      ok(Math.abs(uy - h) < 0.1, `${n}: on again at the edge, the unicorn on the cap too (${uy.toFixed(2)})`);
+      await t.ev('__p.fly()');
+      ok(await until('__p.ride().alt > 2', 6), `${n}: and off again`);
+    }
   for (const n of only) {
     if (!WAYS[n]) continue;
     const [from, ...to] = WAYS[n];
