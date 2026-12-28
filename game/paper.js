@@ -10025,7 +10025,7 @@ function frame(now) {
 
   // camera: a still diorama shot that leans a little towards her
   // (was this frame a cut: for the watchdog, after the picture is drawn)
-  const wasCut = camCut;
+  let wasCut = camCut;
   {
     const next = shotFor(girl.x, girl.z);
     if (next !== shot) {
@@ -10199,6 +10199,12 @@ function frame(now) {
     camera.lookAt(camLook);
     // (`eye`: a toy that takes the camera along itself, the roller coaster; it says what is looked at: fair-ride.js)
     const seen = playing?.eye?.(camera, camPos, camLook, dt) || camLook;
+    // (its cuts are made here, in this very frame)
+    if (camCut) {
+      wasCut = true;
+      allAwake = drawn + 3;
+      camCut = false;
+    }
     camYaw = Math.atan2(camPos.x - seen.x, camPos.z - seen.z);
     seaFacing(camYaw);
     if (shadowFollow) {

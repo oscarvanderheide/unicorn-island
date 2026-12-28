@@ -96,7 +96,8 @@ export default async function (t) {
     }
     console.log('     it went', [...seen].join(', '), '- up to', high, '- at most', fast, 'steps a second');
     ok(!o.ph && seen.has(only === 'cart' ? 'drift' : 'sea'), 'all the way');
-    await t.sleep(3000);
+    // (then the picture looks along the sea, to the castle)
+    await until(async () => !(await js('__p.info()')).playing, 25);
     const now = await js('__p.info()'),
       k = await js(`__p.toy('kermis')`);
     ok(k.step === 'done', 'the story: ' + k.step);

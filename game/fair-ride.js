@@ -437,6 +437,7 @@ export function ride(S, fair) {
       g.position.set(q.p.x + x, q.p.y - (at > 2 ? 3.6 : 0), q.p.z + z);
       g.scale.setScalar(k);
       g.userData.cloud = i;
+      g.userData.home = g.position.clone();
       heights.add(g);
     });
     const pts = new THREE.Shape(
@@ -577,8 +578,10 @@ export function ride(S, fair) {
       const m = one(i % 2 ? 'visA' : 'visB', i % 2 ? SEA.fishA : SEA.fishB, 0.42);
       FISH.push({ m, at: [mid - 6 + (i % 5) * 1.1 + (i % 2) * 0.5, -3.6 - (i % 4) * 0.62, z0 + 3.6 + (i % 3) * 0.8], w: i });
     }
-    const whale = one('walvis', SEA.whale, 5.2);
-    FISH.push({ m: whale, at: [a + 5, -9.4, z0 - 9], w: 0, slow: true });
+    const whale = one('walvis', SEA.whale, 4.6);
+    // (his head towards them)
+    whale.scale.x = -1;
+    FISH.push({ m: whale, at: [a - 3, -8.6, z0 - 10.5], w: 0, slow: true });
     for (let i = 0; i < 34; i++) {
       const m = new THREE.Mesh(new THREE.CircleGeometry(0.05 + 0.1 * R(), 14), new THREE.MeshBasicMaterial({ color: '#dff6fb', transparent: true, opacity: 0.8, fog: false }));
       m.visible = false;
@@ -590,7 +593,7 @@ export function ride(S, fair) {
   }
   let bubbled = 0;
   const stepDeep = (dt, camera) => {
-    deep.visible = under() && camera.position.y < BED;
+    deep.visible = ph === 'rails' && s > WET_IN - 1 && s < WET_OUT && camera.position.y < BED;
     if (!deep.visible) return;
     JELLIES.forEach((j, i) => {
       const u = Math.sin(all * 2.6 + j.w);
@@ -1212,25 +1215,28 @@ export function ride(S, fair) {
      From behind to before them it cuts; else it glides. `at`: where in the ride it begins */
   const SHOTS = {
       rails: [
-        { at: 0, az: -2.45, h: 1.4, d: 5.2, fov: 36, on: 0.1, ly: 0.85, r: 4 },
+        // (in from the station's own picture, which looks north; then behind them along to the side of the sea)
+        { at: 0, az: 0.75, h: 2, d: 5.4, fov: 40, on: 0.3, ly: 0.9, r: 4 },
+        { at: 7, az: -1.75, h: 1.4, d: 5.2, fov: 38, on: 0.1, ly: 0.9, r: 4 },
         { at: PART.bend - 4, az: -0.5, h: 1.5, d: 4.8, fov: 44, on: 2.4, ly: 1.1, r: 3 },
         { at: PART.lift + 14, az: -1.25, h: 6.6, d: 8.6, fov: 42, on: 0, ly: 0.2, r: 3 },
         { at: PART.top - 5, cut: 'their faces at the top', along: 4, h: 0.65, aside: 1.5, fov: 46, on: 0, ly: 1 },
-        { at: PART.drop + 0.4, cut: 'down', along: -4.2, h: 2.4, fov: 62, on: 5, ly: 0.6, roll: 0.3 },
-        { at: WET_IN + 1.2, cut: 'under water, their cheeks full of air', along: 4.3, h: 1, aside: 1.5, fov: 50, on: 0, ly: 0.95 },
+        { at: PART.drop + 0.4, cut: 'down', az: 0, h: 2.4, d: 4.4, fov: 62, on: 2.4, ly: 0.8, roll: 0.6, r: 4.5 },
+        { at: WET_IN - 1, cut: 'under water, their cheeks full of air', along: 4.3, h: 1, aside: 1.5, fov: 50, on: 0, ly: 0.95 },
         { at: WET_OUT - 4.8, cut: 'out of the sea and into the looping, from the side', loop: true, fov: 47 },
-        { at: PART.round - 1, cut: 'out of the looping', along: -4.4, h: 2.2, fov: 60, on: 3, ly: 0.8, roll: 0.8 },
-        { at: PART.hills - 2, cut: 'their faces on the hills', along: 4.2, h: 1.35, aside: 1.5, fov: 47, on: 0, ly: 0.95, roll: 1 },
-        { at: PART.zigzag - 1, cut: 'to and fro', az: 0, h: 2.3, d: 4.4, fov: 60, on: 1.4, ly: 0.7, roll: 0.55, r: 5 },
-        { at: PART.launch, along: -4, h: 1.95, fov: 70, on: 5, ly: 0.9, roll: 0.4 }
+        { at: PART.round - 1, cut: 'out of the looping', az: 0, h: 1.9, d: 4.6, fov: 58, on: 0.8, ly: 0.85, roll: 0.85, r: 7 },
+        { at: PART.hills + 5, cut: 'their faces on the hills', along: 3.7, h: 1.6, aside: 2.4, fov: 48, on: 0, ly: 0.95, roll: 1 },
+        { at: PART.zigzag - 1, cut: 'to and fro', az: 0, h: 1.9, d: 4.8, fov: 58, on: 0.5, ly: 0.85, roll: 0.9, r: 6 },
+        { at: PART.launch, az: 0, h: 1.8, d: 4, fov: 68, on: 2.6, ly: 0.95, roll: 0.6, r: 10 }
       ],
       fly: [
         { at: 0, az: 0, h: 1.95, d: 4, fov: 66, on: 5, ly: 0.9, roll: 1, r: 12 },
         // (from above: they come up at us, and the whole island gets smaller and smaller)
-        { at: 0.45, cut: 'the island far below', az: Math.PI - 0.35, h: 0.9, d: 4, fov: 60, on: 0, ly: 0.8, roll: 1, r: 9 },
+        { at: 0.45, cut: 'the island far below', az: Math.PI - 0.6, h: 1, d: 4.5, fov: 58, on: 0, ly: 0.95, roll: 1, r: 9 },
         { at: T.TOP - 0.85, az: Math.PI / 2 + 0.1, h: 1.2, d: 6.8, fov: 42, on: 0, ly: 1.35, roll: 1, r: 9 },
-        { at: T.TOP + 0.98, cut: 'over the edge', az: 0, h: 2.5, d: 4.2, fov: 64, on: 5, ly: 0.6, roll: 1, r: 12 },
-        { at: T.TOP + 1.75, cut: 'their faces as they fall', az: Math.PI - 0.4, h: 0.8, d: 4, fov: 54, on: 0, ly: 0.9, roll: 1, r: 12 },
+        { at: T.TOP + 0.98, cut: 'over the edge', az: 0, h: 2.5, d: 4.6, fov: 64, on: 3, ly: 0.6, roll: 1, r: 12 },
+        // (and round them as they fall, till we see their faces)
+        { at: T.TOP + 1.45, az: Math.PI - 0.5, h: 0.9, d: 5.4, fov: 56, on: 0, ly: 0.95, roll: 1, r: 12 },
         { at: T.DOWN - 0.5, cut: 'they fall into the sea', sea: true, fov: 46 }
       ],
       // (the cart, later: slowly down under its parasol, the whole fair below it)
@@ -1256,7 +1262,9 @@ export function ride(S, fair) {
       now = ph === 'rails' ? s : ph === 'fly' ? q : ph === 'sea' ? 99 : t / DRIFT;
     if (!list) return null;
     let i = 0;
-    while (i < list.length - 1 && list[i + 1].at <= now) i++;
+    // (held upright the camera is farther ahead of them, so it is out of the water sooner)
+    const early = S.camera.aspect < 1 ? 2.6 : 0;
+    while (i < list.length - 1 && list[i + 1].at - (list[i + 1].loop ? early : 0) <= now) i++;
     return { ...list[i], first: was.list !== list || was.i !== i, list, i };
   };
   /** the camera's own place in this frame. `from`, `to`: where it is and what it looks at, in the set's measure */
@@ -1277,7 +1285,7 @@ export function ride(S, fair) {
       up = (at, roll = 0) => Z.copy(at.up0).lerp(at.up, roll).normalize();
     if (c.loop) {
       from.set((LOOP.x0 + LOOP.x1) / 2 - 4, 5.4, LOOP.z + (tall ? 30 : 22.5));
-      to.set((LOOP.x0 + LOOP.x1) / 2, LOOP.y1 * 0.5, LOOP.z).lerp(p, mix(0.8, 0.4, ease((s - WET_OUT) / (PART.loop + 6 - WET_OUT))));
+      to.set((LOOP.x0 + LOOP.x1) / 2, LOOP.y1 * 0.53, LOOP.z).lerp(p, mix(0.8, 0.4, ease((s - WET_OUT) / (PART.loop + 6 - WET_OUT))));
       eyeUp.set(0, 1, 0);
     } else if (c.sea) {
       from.set(T.LAND[0] + 2.6, 1.1, T.LAND[1] + (tall ? 11 : 8.6));
@@ -1297,8 +1305,9 @@ export function ride(S, fair) {
         above.copy(up(F, c.roll));
         Object.assign(lens, { on: c.on, ly: c.ly });
       } else {
-        const g = snap || other ? 1 : 1 - Math.exp(-dt * 2.4);
-        for (const n in lens) lens[n] = mix(lens[n], c[n], g);
+        const g = snap || other ? 1 : 1 - Math.exp(-dt * (ph === 'fly' && q > T.TOP ? 3.6 : 2.2));
+        // (they come to the middle of the picture before it goes round them)
+        for (const n in lens) lens[n] = mix(lens[n], c[n], n === 'on' && !(snap || other) ? 1 - (1 - g) ** 2.5 : g);
         ahead.lerp(F.t, k).normalize();
         above.lerp(up(F, c.roll), k).normalize();
         // (which way is aside: level, whatever the boat does)
@@ -1316,11 +1325,28 @@ export function ride(S, fair) {
       slip.multiplyScalar(Math.exp(-dt * 3.2));
       from.add(slip);
       // (never under the water)
-      from.y = Math.max(from.y, WATER_Y + 0.9);
+      if (ph !== 'rails' || s < WET_IN - 1 || s > WET_OUT) from.y = Math.max(from.y, WATER_Y + 0.9);
     }
     was.p.copy(p);
     was.fov = snap ? c.fov : mix(was.fov, c.fov, 1 - Math.exp(-dt * 3));
     return true;
+  };
+  /** the clouds give way, as mist does: never one before the lens, nor between the lens and them */
+  const partClouds = camera => {
+    for (const g of heights.children) {
+      const { home } = g.userData;
+      if (!home) continue;
+      X.copy(camera.position);
+      X.x -= ox;
+      X.z -= oz;
+      Y.copy(p).sub(X);
+      const along = clamp(Z.copy(home).sub(X).dot(Y) / Math.max(0.01, Y.lengthSq()), 0, 1);
+      Z.sub(Y.multiplyScalar(along));
+      const off = Z.length(),
+        room = g.scale.x * 2.3 + 0.8;
+      g.position.copy(home);
+      if (off < room) g.position.addScaledVector(Z, (room - off) / Math.max(0.01, off));
+    }
   };
   const lookAtIt = V(),
     tremble = V(),
@@ -1349,7 +1375,7 @@ export function ride(S, fair) {
       const fov = mix(camera.fov, was.fov * (camera.aspect < 1 ? 1.25 : 1), k);
       // (the light comes along, from over the camera's shoulder)
       X.copy(camPos).sub(lookAtIt).normalize();
-      X.y += 0.75;
+      X.addScaledVector(eyeUp, 0.75);
       X.normalize();
       toy.sun ||= V(-7, 11, 8);
       const full = Math.hypot(...SUN);
@@ -1366,6 +1392,7 @@ export function ride(S, fair) {
     }
     camera.updateMatrixWorld();
     stepDeep(dt, camera);
+    if (ph === 'fly') partClouds(camera);
     if (ph && ph !== 'in' && ph !== 'out') cards(camera);
     return lookAtIt;
   };
@@ -1498,6 +1525,8 @@ export function ride(S, fair) {
     star.scale.setScalar(mix(mix(1, 0.5, a), 0.24, b));
     halo.scale.setScalar(mix(mix(1, 0.5, a), 0.4, b));
     star.quaternion.copy(S.camera.quaternion);
+    // (a little behind them till she has it: its light is no veil over their faces)
+    star.position.addScaledVector(g.Z, -0.9 * (1 - a));
     if (b >= 1 && !given) {
       given = 1;
       S.starTo('worn');

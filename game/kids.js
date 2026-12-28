@@ -1629,10 +1629,10 @@ function yell(g, x, y, w) {
 /** she holds her breath (on the roller coaster, under water): both cheeks round as balls, and a tiny shut mouth between them */
 function puffed(g, o, cheeks, x, y) {
   for (const [cx, cy, r] of cheeks) {
-    ink(g, 'rgba(120,60,50,.28)', E(cx, cy + 1.2, r + 1.2, r + 0.6));
+    // (only shaded below: a ring round them reads as a pair of glasses)
+    ink(g, 'rgba(150,80,60,.22)', E(cx, cy + 2.2, r * 0.94, r * 0.9));
     ink(g, o.skin, E(cx, cy, r, r * 0.94));
-    ink(g, 'rgba(240,110,130,.5)', E(cx, cy + 0.5, r * 0.72, r * 0.64));
-    ink(g, 'rgba(255,255,255,.55)', E(cx - r * 0.3, cy - r * 0.42, r * 0.2, r * 0.14));
+    ink(g, 'rgba(240,120,135,.38)', E(cx, cy + 1, r * 0.8, r * 0.7));
   }
   ink(g, '#8a3d4c', E(x, y, 3.2, 2.4));
 }

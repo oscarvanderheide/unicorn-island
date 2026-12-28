@@ -71,7 +71,7 @@ export default async function (t) {
     }
     if (!strip) await t.ev('__p.speed(0.8)');
     let o;
-    for (let i = 0; i < 700 && !past((o = await toy()), m) && o.ph; i++) await t.sleep(10);
+    for (let i = 0; i < 2500 && !past((o = await toy()), m) && o.ph; i++) await t.sleep(10);
     if (strip) {
       const f = await film(t, { every: +(process.env.EVERY || 0.12), n: +(process.env.N || 20), cols: 5, crop: UP ? [0, 0, 390, 700] : [75, 0, 600, 313], scale: 0.62,
         info: `(o => o.ph + ' s' + o.s + ' q' + o.q + ' v' + o.v)(__p.toy('achtbaan'))` });

@@ -71,7 +71,8 @@ export default {
         m.position.set(x, -0.5, z);
         root.add(m);
       }
-    S.sea({ land: [SAND, BEACH], x0: -78, x1: 50, z0: -38, z1: 66, deep: [230, 180, 0, 0], fine: 1.8 });
+    // (far to the east: the roller coaster stands in it)
+    S.sea({ land: [SAND, BEACH], x0: -78, x1: 86, z0: -38, z1: 66, deep: [230, 180, 0, 0], fine: 1.8 });
     S.floorBox(0.02, J0, BR.z0, JE, BR.z1);
     const planks = boardwalk(S, fair, SAND);
     // (before the ground: the first floor that holds a spot counts)
