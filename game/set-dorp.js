@@ -67,6 +67,7 @@ import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
 import { paperBoat, reeds, rushes } from './brook.js';
 import { brookPlay, brookAnimals } from './brookplay.js';
+import { brookFlow } from './brookflow.js';
 import { mudKitchen } from './mudkitchen.js';
 import { nestBirds } from './nestbirds.js';
 import { PEOPLE3, RAAM_SILL, HOUSE_WALLS } from './people3.js';
@@ -1957,6 +1958,27 @@ export default {
       }),
       theKitchen = mudKitchen(S, { x: -10.65, z: 10.7, a: 0.17, y: H_GRASS, brook: theBrook }),
       theHerd = brookAnimals(S, theBrook, { raccoon: [-8.4, 12.3], hen: [-5.7, 11.9], dog: theDog, crates: theCrates });
+    // which way the water runs: ripples and a leaf now and then, all the way over the sheets of the mouth and in between the waves
+    const MOUTH_Y = BROOK_SAND_Y + 0.02,
+      theFlow = brookFlow(S, {
+        path: [
+          ...BROOK_WAY.slice(0, -2),
+          [MX + 0.4, MOUTH_Y, MZ + 0.5],
+          [MX + 1.1, MOUTH_Y, MZ + 0.85],
+          [MX + 1.95, MOUTH_Y - 0.045, MZ + 0.85],
+          [MX + 2.05, MOUTH_Y - 0.09, MZ + 0.82],
+          [MX + 3.0, MOUTH_Y - 0.09, MZ + 0.6],
+          [MX + 3.6, -0.62, MZ + 0.5]
+        ],
+        wide: brookWide(),
+        from: [SILL.at[0] + SILL.u[0] * 1.1, SILL.at[1] + SILL.u[1] * 1.1],
+        brook: theBrook,
+        // (an apple tree's red at the pool, the green of the hammock's right tree)
+        trees: [
+          [-11.2, 8.4, '#cf6a45'],
+          [3.6, 8.3, '#8fa64a']
+        ]
+      });
     // what lies along the shore
     shoreDress(S, {
       shore: SAND0,
@@ -2344,6 +2366,7 @@ export default {
         post.step(e);
         theBoat.step(e);
         theBrook.step(e);
+        theFlow.step(e);
         theHerd.step(e);
         theKitchen.step(e);
         theCrates.step(e);
@@ -2387,6 +2410,7 @@ export default {
         dorpskat: cat,
         bootje: theBoat,
         beek: theBrook,
+        stroom: theFlow,
         ketsen: theSkips,
         tenen: theToes,
         stapstenen: theCove.way,
