@@ -66,7 +66,7 @@ tent's cloth stop her; flowers, reeds and the willow's strips do not. The ball b
 | Teacups | Only the striped tent, open to the south, and a clipped tree in a striped tub on the right of the way in (on its left the rails go by) |
 | Big wheel | Open water with lilies, reeds at the back, one weeping willow west of it |
 | Ball bath | A knee-high hedge north and west of it, with an elephant, a giraffe and a snail clipped out of its top |
-| Along the way | One lamp at (-22.6, 15.3); a few small stones; flowers of one kind to a stretch along the wall and the canal. No poplars: they stood before the teacups and closed the swings in |
+| Along the way | One lantern at (-22.6, 15.3), the village's own; a few small stones; flowers of one kind to a stretch along the wall and the canal. No poplars: they stood before the teacups and closed the swings in |
 
 **Goes out of the picture** (all of it, nothing half): the tent while she is behind its cloth;
 the ball bath's hedge while she is behind it.
@@ -135,7 +135,7 @@ in the cups before anybody rides. A tap on it is its own joke and no ride; in a 
 ![the boardwalk](regenboog-garden/boardwalk.jpg)
 
 `Edge2` in the draft, 18 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; a round look-out at the north end,
-one bench at the back of the look-out, straight along its rope and facing us (askew and half in the grass it was no bench at a glance), and small lanterns on some of the rope's posts. No tall lamps: they stood before her, and before the cart that comes home behind the look-out. The pictures here are from before the west side was widened. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
+one bench at the back of the look-out, straight along its rope and facing us (askew and half in the grass it was no bench at a glance), and small lanterns on some of the rope's posts, the village's lamp without its post. They are lit only in the evening, as all the garden's lanterns are. No tall lamps: they stood before her, and before the cart that comes home behind the look-out. The pictures here are from before the west side was widened. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
 
 No telescope on it: that belongs to the treehouse. What comes in its place is something the game has nowhere yet.
 

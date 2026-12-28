@@ -476,13 +476,10 @@ export function station(S, fair) {
   );
   const getIn = there(() => {
     if (fair.at() !== 'boat') return;
-    fair.parts.ride.go(() => {
+    fair.parts.jetty.wait();
+    fair.parts.ride.go(seats => {
       fair.go('done');
-      // (no boat to put them in: then on the jetty)
-      if (!S.shared.boat?.launch('regenboog')) {
-        [girl.x, girl.z] = fair.stand('done');
-        S.cut('off the ride, no boat');
-      }
+      fair.parts.jetty.begin(seats);
     });
   });
   S.tap(boat, getIn, 'bootopwielen');

@@ -2,6 +2,7 @@
 // look-out at its north end. The jetty leaves it halfway (set-regenboog.js). Every plank runs on over the shore, so that there is no water between it and the garden.
 // On it a low rope on the sea's side, open at the jetty, one bench, and small lanterns on some of its posts. The look-out is open floor, but for the bench at its back. No other railing or posts.
 import { THREE, slab, card, blob, paper, whiteEdge, circlePts } from './kit.js';
+import { lanternHead, lanternGlass, LANTERN_FOOT } from './props.js';
 
 const SEA = -58.4,
   // where the planks end on the garden's side, at least
@@ -126,7 +127,8 @@ export function boardwalk(S, fair, sand) {
       const a = ((165 + i * 42) * Math.PI) / 180;
       return [OUT[0] + Math.cos(a) * 1.82, OUT[1] + Math.sin(a) * 1.73];
     }),
-    LIT = [round[0], round[4], north[1], north[3], south[0], south[2]];
+    // (none at the jetty's near corner: it would stand before whoever waits there)
+    LIT = [round[0], round[4], north[1], north[3], south[1], south[2]];
   rope(round);
 
   // the bench: at the back of the look-out, straight along its rope, so that one sees at once what it is, and from it the whole boardwalk and the sea
@@ -143,22 +145,13 @@ export function boardwalk(S, fair, sand) {
     for (const z of [-0.09, 0.1]) solid(q, new THREE.BoxGeometry(1.5, 0.06, 0.17), BLUE).position.set(0, 0.38, z);
     for (const y of [0.5, 0.7]) put(q, box(-0.75, 0, 0.75, 0.15), BLUE, { y, z: -0.13 });
   }
-  // small lanterns on some of the rope's posts: low, so that none ever stands before her, or before the cart that comes home behind the look-out
-  const GLOW = paper('#ffe3a0', { extra: { emissive: '#ffc050', emissiveIntensity: 0.95 } });
+  // small lanterns on some of the rope's posts, the village's lamp without its post: low, so that none ever stands before her, or before the cart that comes home
+  // behind the look-out
+  const glass = lanternGlass();
   for (const [x, z] of LIT) {
     const q = place(low, x, z);
-    put(q, box(-0.13, 0, 0.13, 0.05), PLUM, { y: 0.5, t: 0.24 });
-    put(q, box(-0.1, 0, 0.1, 0.24), '', { y: 0.55, t: 0.18, mat: GLOW });
-    put(
-      q,
-      [
-        [-0.17, 0],
-        [0.17, 0],
-        [0, 0.17]
-      ],
-      PLUM,
-      { y: 0.79, t: 0.26 }
-    );
+    q.position.y += 0.5 - LANTERN_FOOT;
+    lanternHead(q, glass);
   }
 
   for (const g of [things, low]) {
@@ -191,6 +184,7 @@ export function boardwalk(S, fair, sand) {
   return {
     step() {
       light.visible = !fair.white() && S.eve() > 0.3;
+      glass.emissiveIntensity = light.visible ? 1.6 : 0;
     }
   };
 }

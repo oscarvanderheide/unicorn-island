@@ -28,6 +28,7 @@ import { along } from './fair-along.js';
 import { wrapping } from './fair-wrap.js';
 import { station, stationFloors } from './fair-station.js';
 import { swings } from './fair-swings.js';
+import { jetty } from './fair-jetty.js';
 import { planting } from './fair-planting.js';
 import { boardwalk } from './fair-boardwalk.js';
 import { ways } from './fair-ways.js';
@@ -221,6 +222,7 @@ export default {
       garden: garden(S, fair),
       ride: ride(S, fair),
       station: station(S, fair),
+      jetty: jetty(S, fair),
       swings: swings(S, fair, SPOTS.swings),
       planting: planting(S, fair),
       along: along(S, fair),

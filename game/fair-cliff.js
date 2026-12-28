@@ -1798,7 +1798,8 @@ export function castleCliff(S, ferry) {
     if (s.mode === 'sail') {
       // (just off from the fair's jetty, or splashed down beside it)
       const [mx, mz] = s.moors[s.at];
-      if (!sailed && s.lies === 'regenboog' && Math.hypot(b.x - mx, b.z - mz) < 4) lookAhead();
+      // (who has just seen it from the jetty, in the fairy's light, need not see it again: fair-jetty.js)
+      if (!sailed && !S.shared.sawStars && s.lies === 'regenboog' && Math.hypot(b.x - mx, b.z - mz) < 4) lookAhead();
       sailed = true;
       if (ahead >= 0) {
         stepAhead(dt);

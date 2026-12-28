@@ -4,7 +4,6 @@
 //
 //   townhouse   a narrow house with its gable to the square, as in a Dutch village street: a stepped, a bell-shaped or a
 //               plain pointed gable, a door, windows on two floors whose panes glow in the evening, a chimney. Solid.
-//   hedge       a clipped hedge of beech, flat on top, along a line, with gaps where a way goes through. Solid.
 //   arch        a white wooden arch over a gap in the hedge, roses on it.
 //   footbridge  a few planks over the brook with a low rail each side; she walks over it (a floor of its own).
 //   wade        the brook answers her feet: walking through it she splashes, softly, now and then.
@@ -361,63 +360,6 @@ export function townhouse(S, x, y, z, o = {}) {
       }
     }
   };
-}
-
-/** a clipped hedge along a line of points [[x, z], ...] on ground y (a number or a function of x, z), with gaps
- *  [[x, z, half], ...] where nothing grows: flat-topped blocks of dark beech, each a little different. Solid */
-export function hedge(S, line, y, gaps = [], seed = 1, high = 0.95) {
-  // (2026-12-21, Oscar: "i dont really like the design of the green ... used as like a fence": it was a row of dark round
-  // pillars. Now one clipped hedge that runs along its line in a single piece: a broad lower band and a narrower rounded
-  // top of lighter leaf, a blossom here and there)
-  const R = rng(seed),
-    LOW = paper('#6f9652'),
-    TOP = paper('#86ad62'),
-    SIDE = paper('#5f8546'),
-    BLOOM = [paper('#f8dde4'), paper('#fcf8f1'), paper('#f4a6c4')],
-    at = typeof y === 'function' ? y : () => y,
-    pts = [];
-  for (let i = 0; i < line.length - 1; i++) {
-    const [ax, az] = line[i],
-      [bx, bz] = line[i + 1],
-      L = Math.hypot(bx - ax, bz - az),
-      n = Math.max(1, Math.round(L / 0.42));
-    for (let k = 0; k < n; k++) pts.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
-  }
-  pts.push(line[line.length - 1]);
-  const open = ([x, z]) => gaps.some(([gx, gz, half]) => Math.hypot(x - gx, z - gz) < half);
-  // the stretches between the gaps, each one piece
-  const runs = [];
-  let run = [];
-  for (const p of pts) {
-    if (open(p)) {
-      if (run.length) runs.push(run);
-      run = [];
-    } else run.push(p);
-  }
-  if (run.length) runs.push(run);
-  runs.forEach((r, n) => {
-    if (r.length < 2) r = [r[0], [r[0][0] + 0.3, r[0][1]]];
-    // (every third point carries the line: it bends, it does not wobble)
-    const spine = r.filter((_, i) => i % 3 === 0 || i === r.length - 1),
-      g0 = at(...r[Math.floor(r.length / 2)]),
-      low = high * 0.72;
-    S.root.add(slab(ribbon(spine, 0.62, seed * 31 + n, 0.05), g0 + low, low, LOW, SIDE));
-    S.root.add(slab(ribbon(spine, 0.4, seed * 37 + n, 0.07), g0 + high, high - low + 0.02, TOP, LOW));
-    // blossoms lying on its top, a few
-    r.forEach(([x, z], i) => {
-      if ((i + n) % 4 !== 1) return;
-      const b = new THREE.Mesh(new THREE.CircleGeometry(0.05 + R() * 0.02, 7), BLOOM[(i + n) % 3]);
-      b.rotation.x = -Math.PI / 2;
-      b.position.set(x + (R() - 0.5) * 0.16, g0 + high + 0.008, z + (R() - 0.5) * 0.16);
-      S.root.add(b);
-    });
-  });
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [ax, az] = pts[i],
-      [bx, bz] = pts[i + 1];
-    if (open(pts[i]) || open(pts[i + 1])) continue;
-    S.wall((ax + bx) / 2, (az + bz) / 2, Math.abs(bx - ax) / 2 + 0.28, Math.abs(bz - az) / 2 + 0.28);
-  }
 }
 
 /** a low picket fence along a line of points [[x, z], ...] on ground y: cream pickets cut from card, each with a round

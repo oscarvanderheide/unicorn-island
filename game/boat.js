@@ -1258,7 +1258,7 @@ export function ferry(S, ends0) {
       oarsGo(0, 0);
       hidden(true);
     },
-    /** she sits in it at jetty `name`, ready to row off (the end of the fair's ride: a splash, and there they are) */
+    /** she sits in it at jetty `name`, ready to row off (the story book's jumps to the open sea) */
     launch(name) {
       allEnds();
       const i = ends.findIndex(e => e.name === name);

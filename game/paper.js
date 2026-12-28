@@ -7708,13 +7708,17 @@ canvas.addEventListener('pointerdown', e => {
   walk();
   hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), walk, from: [e.clientX, e.clientY] };
 });
-/** On a set that says `comes` (the village) a tap always brings her there: a thing that only answers where it stands (a
- *  pigeon, a lantern, a ladybird) has her walk up beside it as well. For a small child a tap is "go there", and one that
- *  moves nothing looks broken. `was`: where she was going before the tap; what the thing itself had her do comes first */
+/** On a set that says `comes` a tap always brings her there: a thing that only answers where it stands (a pigeon, a
+ *  lantern, a ladybird) has her walk up beside it as well. For a small child a tap is "go there", and one that moves
+ *  nothing looks broken. `was`: where she was going before the tap; what the thing itself had her do comes first.
+ *  `comes: 'level'`, where there are ledges, cliffs and water: only to what stands on ground about as high as hers */
 function comeUp(was, fig, x, z) {
   if (!set?.comes || target !== was || playing || through || dragging || flight.on) return;
   if ([girl, uni, zus].includes(fig) || Math.hypot(girl.x - x, girl.z - z) < 1.4) return;
-  target = goTo(...besideSpot(x, z, 0.8));
+  const to = besideSpot(x, z, 0.8),
+    h = heightAt(...to);
+  if (set.comes === 'level' && (h === null || Math.abs(h - (girl.y || 0)) > 0.4)) return;
+  target = goTo(...to);
 }
 let dragging = null;
 const drags = []; // the pieces of things that can be dragged (S.drag); each piece's userData.drag answers start / move / end
@@ -10752,10 +10756,10 @@ function drawStage() {
     drawn++;
     for (const [i, s] of sets.entries()) {
       const inView = view.intersectsBox(s.box3);
-      // (a toy with `alone: true`, the ride up to the star: no other island in the picture. Each goes and comes back while the camera
+      // (a toy with `alone: true`, the ride up to the star: no other island in the picture; or the name of the one that stays. Each goes and comes back while the camera
       // looks another way, so nobody sees it happen; when the toy is over they are all there again at once)
       const alone = playing?.alone;
-      if (alone === undefined || !inView) s.away = !!alone && s !== set;
+      if (alone === undefined || !inView) s.away = !!alone && s !== set && s.name !== alone;
       s.root.visible = s.sunk !== 'down' && !s.away && (s === set || inView);
       if (s.away) {
         s.awayFigs = s.awayFigs || s.figs.filter(f => f.pose.visible);

@@ -39,7 +39,7 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
    her unicorn. *Bubble over the sisters: the star. Then: their boat.* The film: [regenboog-surprise.md](regenboog-surprise.md).
 5. **Into the garden** (`ribbon`). The garden's gate opens: roses round the arch, a hedge in lamplight behind it. Nothing leads to the boat, they find it by exploring. Past the bridge they look up and see the star, high over the rails.
 6. **The last parcel** (`boat`). In it is their own boat, on wheels. Up a lift as high as a tower, down, over their heads, round hairpins, and off the end of the rails far into the sky; there is the star. Down into the sea, and mama in the stars over the castle.
-7. **Free** (`done`). They sit in the boat at the jetty; the whole sea is open.
+7. **Free** (`done`). The boat floats to the jetty by itself; the fairy waits there and wakes the star with her wand, its light draws mama above the castle's tower, and the whole sea is open.
 
 **After that** they row to the castle and find a cliff. On each other's shoulders, on the whale's fountain: nearly. The parrot flies over it and back, as if it were nothing. *Bubble, the unicorn: herself with wings, over the cliff.* She has none. He thinks, has an idea, and shows them how to flap; they flap along, three
 times, wilder each time, and he laughs a feather loose. The unicorn flaps it as hard as she can: nothing happens. *Bubble, she: a helicopter.* The girls laugh. *Then "...", then the witch on her broom.* He leads them to her in [the forest](bos.md).

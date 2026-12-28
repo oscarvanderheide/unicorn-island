@@ -1,11 +1,11 @@
 // As small as the gnomes (gnomesize.js) and what they do then (gnomeplay.js). Real taps.
-// PART=shrink|fire|dance|plank|grow (all, in a row). STRIP=1: each move of the dance as a strip. EGG=1: before the unicorn has hatched. AT=dx,dz: where she stands, from the yard's middle
+// PART=shrink|fire|dance|plank|ride|grow (all, in a row). STRIP=1: each move of the dance as a strip. EGG=1: before the unicorn has hatched. AT=dx,dz: where she stands, from the yard's middle
 // pictures: tmp-shots/tiny-*.png (EGG: tinyegg-*.png)
 import { film } from './film.mjs';
 export default async function (t) {
   const T = "__p.toy('kabouterklein')",
     st = () => t.ev(T),
-    parts = (process.env.PART || 'shrink,fire,dance,plank,grow').split(','),
+    parts = (process.env.PART || 'shrink,fire,dance,plank,ride,grow').split(','),
     ok = (yes, what) => console.log(yes ? 'ok  ' : 'FAIL', what),
     until = async (what, s) => {
       for (let i = 0; i < s * 20; i++) {
@@ -37,8 +37,10 @@ export default async function (t) {
   const r = await t.ev("(b => [b.left + b.width * 0.5, b.top + b.height * 0.5, b.width, b.height])(document.querySelector('.drank').getBoundingClientRect())");
   console.log('the button', JSON.stringify(r));
   if (parts.includes('shrink')) await t.ev('__p.speed?.(1)');
+  // (how long the game itself takes to answer, whatever the machine is doing: from the finger coming up to the first frame of it)
+  await t.ev(`window.__tap = null; addEventListener('pointerup', () => { const a = performance.now(); let n = 0; (function f() { n++; if (${T}.mode !== 'big') window.__tap = [Math.round(performance.now() - a), n]; else requestAnimationFrame(f); })(); }, { once: true, capture: true })`);
   await t.click(r[0] + r[2] * 0.4, r[1] + r[3] * 0.4);
-  ok(await until(`${T}.mode === 'film'`, 1), 'one tap and it begins');
+  ok(await until('!!window.__tap', 4), 'one tap and it begins: [ms, frames] ' + JSON.stringify(await t.ev('window.__tap')));
   if (parts.includes('shrink')) {
     const reel = await film(t, { every: 0.3, n: 16, crop: [150, 20, 450, 290], cols: 4, info: `${T}.k.toFixed(2) + ' ' + ${T}.kp.toFixed(2) + ' ' + ${T}.kz.toFixed(2)` });
     await reel.save('tmp-shots/tiny-film.jpg');
@@ -116,6 +118,35 @@ export default async function (t) {
       }
     }
     await until(`!${T}.play.act`, 14);
+  }
+  if (parts.includes('ride')) {
+    await tap(doors[3][0], 0.12, doors[3][1]);
+    ok(await until(`${T}.play.rides`, 14), 'the pink door: she is on the ladybird');
+    await t.sleep(400);
+    await shot('r-on');
+    for (const who of [3, 0, 1, 2]) {
+      await until(`${T}.play.pads.some(p => p[0] === ${who})`, 9);
+      const q = (await st()).play.pads.find(p => p[0] === who);
+      if (q) await tap(...q.slice(1));
+      ok(await until(`${T}.play.string.includes(${who})`, 9), who + ' hangs on');
+      await t.sleep(120);
+      await shot('r-' + who);
+    }
+    ok(await until(`${T}.play.air?.ph === 'round'`, 9), 'off they go');
+    if (process.env.STRIP) {
+      const reel = await film(t, { every: 0.4, n: 24, crop: [100, 0, 600, 290], cols: 3, info: `(${T}.play.air?.went || 0).toFixed(1)` });
+      await reel.save('tmp-shots/ride.jpg');
+    }
+    if (!process.env.STRIP) {
+      await until(`${T}.play.air.went > 0.6`, 5);
+      await t.click(300, 200);
+      ok(await until(`${T}.play.air?.done > 0`, 9), 'a tap: a loop');
+      await t.sleep(150);
+      await shot('r-loop');
+      await t.sleep(250);
+      await shot('r-air');
+    }
+    ok(await until(`!${T}.play.air`, 20), 'down again');
   }
   if (parts.includes('grow')) {
     await t.ev(`__p.walkTo(${mid[0] - 2.2}, ${mid[1] + 3})`);

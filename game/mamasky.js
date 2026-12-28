@@ -45,21 +45,26 @@ export function mamaSky(S) {
     q.rotation.z = Math.atan2(dy, dx);
     into.add(q);
   };
+  // (what lights up as the light passes: which star it comes to, and the thing itself)
+  const drawn = [];
   const P = DOTS.map(pos),
     lineM = lit('#ffe9a8', 0.85),
     starM = lit('#fff6d0', 1);
   P.forEach((p, i) => {
     const q = P[(i + 1) % P.length],
-      part = 0.6;
+      part = 0.6,
+      had = g.children.length;
     // (the horn's two lines stop short of the missing star)
     if (i === 0) stick(q, [q[0] + (p[0] - q[0]) * part, q[1] + (p[1] - q[1]) * part], 0.045, lineM);
     else if (i === P.length - 1) stick(p, [p[0] + (q[0] - p[0]) * part, p[1] + (q[1] - p[1]) * part], 0.045, lineM);
     else stick(p, q, 0.045, lineM);
+    drawn.push([i + 1, g.children[had]]);
     if (!i) return;
     const s = card(ring(4, 0.17, 0.06), 0.01, starM);
     s.castShadow = s.receiveShadow = false;
     s.position.set(p[0], p[1], 0.02);
     g.add(s);
+    drawn.push([i, s]);
   });
   const gapM = lit('#fff6d0', 0),
     gapFill = lit('#ffe9a8', 0),
@@ -131,6 +136,7 @@ export function mamaSky(S) {
   }
   const ease = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k));
   let shown = 0,
+    traced = 1,
     open = 0;
   return {
     /** where the picture's middle hangs ([x, y, z], the world's measure), how big, and what it faces ([x, z]) */
@@ -151,12 +157,28 @@ export function mamaSky(S) {
     gapAt() {
       return g.localToWorld(new THREE.Vector3(P[0][0], P[0][1], 0.05)).toArray();
     },
+    /** how much of the picture is there, star by star (0 to 1; 1 unless somebody says so): the light that draws it is at `spot(k)`, in the world's
+     *  measure. Before `set` */
+    count: P.length,
+    trace(k) {
+      traced = k;
+      for (const [i, o] of drawn) o.visible = k >= 1 || i <= k * P.length;
+    },
+    spot(k) {
+      const a = Math.max(0, Math.min(1, k)) * P.length,
+        i = Math.floor(a) % P.length,
+        q = P[(i + 1) % P.length],
+        f = a - Math.floor(a);
+      return g.localToWorld(new THREE.Vector3(P[i][0] + (q[0] - P[i][0]) * f, P[i][1] + (q[1] - P[i][1]) * f, 0.3)).toArray();
+    },
     /** show: 0 to 1; wings: folded 0 to wide open 1; beat: 0 to 1, the empty spot's blink */
     set(show, wings, beat) {
       shown = show;
       open = wings;
       g.visible = show > 0.001;
       for (const q of mats) q.m.opacity = q.k * show;
+      // (herself, faint, only as the last star is there)
+      her.material.opacity *= ease((traced - 0.8) / 0.2);
       gapM.opacity = show * (0.35 + 0.65 * beat);
       gapFill.opacity = show * 0.45 * beat;
       const k = ease(wings);

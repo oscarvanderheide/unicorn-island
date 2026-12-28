@@ -62,7 +62,8 @@ import { cove, sandbank } from './cove.js';
 import { tickleToes } from './tickletoes.js';
 import { skipStones } from './skipstones.js';
 import { shoreDress } from './shoredress.js';
-import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
+import { hedge, growHedges } from './hedge.js';
+import { townhouse, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
 import { paperBoat, reeds, rushes } from './brook.js';
@@ -1710,7 +1711,7 @@ export default {
         done: f => folk.muzikant.state().mode || f.onTap()
       })
     ];
-    // the park's hedge: clipped beech from the hill's corner down to the brook, the lane through a white arch with roses
+    // the park's hedge: from the hill's corner down to the brook, the lane through a white arch with roses
     // (village.js). It parts the park from the square, it does not shut it: the arch is always open
     // behind the shop, from each back corner to the foot of her shelf: nobody walks round the back of it, out of sight
     for (const sx of [-1.65, 1.65]) {
@@ -1730,7 +1731,7 @@ export default {
         0.7
       );
     }
-    // the neighbours' back gardens: the same clipped beech from house to house, along the lane to the forest's bridge and
+    // the neighbours' back gardens: the same rose hedge from house to house, along the lane to the forest's bridge and
     // round behind by the beach. From the square nobody can be seen behind the houses, and there is nothing there for her.
     // Open stay the stair, the lane, and the lawn round the drawbridge's winch
     {
@@ -2341,6 +2342,7 @@ export default {
       );
     for (const [x, z, col, scale] of tulips) inGrassFlowers.add('tulip', x, yAt(x, z), z, { v: bloomVariant('tulip', col, DR), scale });
     inGrassFlowers.build();
+    const theHedges = growHedges(S);
     // the push mower in the shed (mower.js): it cuts the high grass, which grows again
     theMower = mower(S, {
       door: [SHED[0] - 0.6, SHED[1] + 1.25],
@@ -2399,6 +2401,7 @@ export default {
         garden.step(e);
         highGrass.step(e);
         inGrassFlowers.step(e);
+        theHedges.step(e);
         theFountain.step(e);
         pigeons.step(e);
         feeder.step(e);
