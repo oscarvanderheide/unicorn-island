@@ -7,7 +7,7 @@
 //   riding     off it goes. A tap on any seat and it does what it does; anywhere else is a shove: faster, the seats swing out, and low
 //              down they slap the water so that the flamingos flap. Over the top for the first time each seat shows by itself what it can
 //   getting out  left alone for a while, or a tap on the planks: it stands still within about three seconds, and then each gets out
-//              as their seat comes down, a girl or a guest
+//              as their seat comes down: first whoever is at the bottom, then the girls, then the guests
 import { THREE, card, circlePts, paper, slab, whiteEdge, edgeMat } from './kit.js';
 import { SPOTS } from './fair.js';
 import { run } from './sister.js';
@@ -114,6 +114,7 @@ export function bigWheel(S, fair, splash) {
     phase = null,
     aim = -1, // the seat it brings down, to stop there
     still = 0, // how long it has stood there
+    pause = 0, // a breath before it turns on to the next one getting out
     halt = null, // coming to rest after a tap: { go: its coast, until: how long it waits for her there }
     asked = -1; // the seat she tapped, to get into
   const none = () => SEATS.map(() => 0),
@@ -165,6 +166,7 @@ export function bigWheel(S, fair, splash) {
     if (i === aim || halt?.go) return;
     aim = i;
     still = 0;
+    pause = phase === 'board' ? 0 : 0.5;
   };
   /** it hangs down there and has stood still for a moment */
   const brought = () => aim >= 0 && w === 0 && still > 0.22;
@@ -175,7 +177,8 @@ export function bigWheel(S, fair, splash) {
     const v = Math.max(w, 0.05),
       far = i => cup(i).togo,
       i = lists
-        .map(l => l.find(i => far(i) >= v * 0.3 && far(i) <= v * 2.9))
+        // (turning fast it takes a longer way, or the stop is a jerk)
+        .map(l => l.find(i => far(i) >= v * (v > 0.6 ? 0.8 : 0.3) && far(i) <= v * 2.9))
         .find(i => i !== undefined);
     aim = i ?? -1;
     still = 0;
@@ -254,6 +257,8 @@ export function bigWheel(S, fair, splash) {
       halt = null;
       aim = -1;
       // (if none of them can be down in time, it stops all the same, and goes on to them from there)
+      // (of the girls' seats the one that gets down first: the others then follow close behind it)
+      ours.sort((a, b) => cup(a).togo - cup(b).togo);
       if (taken.length) stop(Infinity, ours, taken, all);
     };
     const toy = {
@@ -341,12 +346,12 @@ export function bigWheel(S, fair, splash) {
             }
           }
         } else if (phase === 'out' && !hopping) {
-          // whoever is down gets out, a girl or a guest, and then the one who gets down next
+          // whoever the stop brought down gets out, a girl or a guest; from there the girls first
           const left = riders.filter(seated),
             guests = crowd.seated();
           if (left.length) {
             const taken = [...left.map(r => r.c), ...guests.map(g => g.c)];
-            if (!taken.includes(aim)) bring(first(taken));
+            if (!taken.includes(aim)) bring(first(left.map(r => r.c)));
             const r = left.find(r => r.c === aim),
               g = guests.find(g => g.c === aim);
             if (brought() && r) {
@@ -509,8 +514,12 @@ export function bigWheel(S, fair, splash) {
         // to the seat it brings, and there it stops
         const far = aim < 0 ? 0 : cup(aim).togo,
           at = aim < 0 || far < 0.004 || far > TAU - 0.06;
-        w += ((at ? 0 : Math.min(1.2, 0.1 + far * 2.2)) - w) * Math.min(1, dt * (aim < 0 ? 4 : 7));
-        if (aim >= 0) turn += at ? 0 : Math.min(dt * w, far);
+        // (getting in it is brisk; to let somebody out it starts softly and goes no faster than a ride)
+        const calm = phase !== 'board';
+        pause = Math.max(0, pause - dt);
+        const to = at || pause ? 0 : Math.min(calm ? 0.7 : 1.2, 0.1 + far * 2.2);
+        w += (to - w) * Math.min(1, dt * (aim < 0 ? 4 : calm && to > w ? 2 : 7));
+        if (aim >= 0) turn += at || pause ? 0 : Math.min(dt * w, far);
         else turn += dt * w;
         if (at && (aim >= 0 || w < 0.03)) w = 0;
         still = at ? still + dt : 0;

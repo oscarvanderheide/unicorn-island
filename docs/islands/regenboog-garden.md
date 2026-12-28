@@ -110,7 +110,7 @@ Every ride goes differently, so there is a reason to get in again (`fair-wheel.j
   bank: the elephant, the hippo and the giraffe (`fair-wheel-guests.js`). They are the same three (`borrow` in `fair-square.js`), never a second one.
 - **They get in one by one.** The first hops into the seat that hangs there, it brings the next empty one and stops again, till everybody sits. She gets the seat she tapped only if that one is just coming down
   when the wheel stops: turning on to it is the long wait again. Then it chimes and off it goes.
-- **Out** (a tap on the planks, or left alone): it stops within the same three seconds, and each gets out as their seat comes down, a girl or a guest.
+- **Out** (a tap on the planks, or left alone): it stops within the same three seconds, and whoever is at the bottom then gets out, after that the girls, then the guests. To the next one it starts softly after a breath and goes only a little faster than a ride: a stop followed at once by a dash read as not stopping at all.
 - **Only then there is something to play with.** Before that a tap makes somebody in the line hop.
 - **Eight seats, no two alike** (`fair-wheel-seats.js`): a bath full of foam, a teapot that bows and pours, a nest with a chick that flies a round, a cloud that rains, a basket whose balloons pull it up while two slip off, a shell that
   shuts over whoever is in it, a rocket that makes the whole wheel race, a drum that makes every seat hop. A tap on a seat, also on somebody else's, and it does its own thing. Over the top for the first time each shows it by itself.
