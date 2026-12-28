@@ -122,6 +122,8 @@ export function gnomeSize(S, { crew, mid, from, ground }) {
     done: () => fresh()
   });
 
+  me.stepSister = () => play.holdSister(S.zus());
+
   /* ---------------- one tap ---------------- */
   const button = on => {
     if (on === asked) return;

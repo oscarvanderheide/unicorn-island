@@ -1,11 +1,11 @@
 // As small as the gnomes (gnomesize.js) and what they do then (gnomeplay.js). Real taps.
-// PART=shrink|fire|grow (all, in a row). EGG=1: before the unicorn has hatched. AT=dx,dz: where she stands, from the yard's middle
+// PART=shrink|fire|dance|plank|grow (all, in a row). STRIP=1: each move of the dance as a strip. EGG=1: before the unicorn has hatched. AT=dx,dz: where she stands, from the yard's middle
 // pictures: tmp-shots/tiny-*.png (EGG: tinyegg-*.png)
 import { film } from './film.mjs';
 export default async function (t) {
   const T = "__p.toy('kabouterklein')",
     st = () => t.ev(T),
-    parts = (process.env.PART || 'shrink,fire,grow').split(','),
+    parts = (process.env.PART || 'shrink,fire,dance,plank,grow').split(','),
     ok = (yes, what) => console.log(yes ? 'ok  ' : 'FAIL', what),
     until = async (what, s) => {
       for (let i = 0; i < s * 20; i++) {
@@ -70,6 +70,52 @@ export default async function (t) {
       ok(await until(`${T}.play.draws && ${T}.play.fed === ${n + 1} && ${T}.play.drawT > 1.4`, 12), 'the sparks draw ' + (await st()).play.draws);
       await shot('f5-' + n);
     }
+  }
+  if (parts.includes('dance')) {
+    await door(1);
+    ok(await until(`${T}.play.ph === 'dance'`, 12), 'the yellow door: they dance');
+    for (const who of (process.env.WHO || '1,0,zij,pal').split(',')) {
+      await until(`!${T}.play.move`, 12);
+      const q = (await st()).play.pads.find(p => String(p[0]) === who);
+      if (!q) {
+        ok(false, 'nobody to tap: ' + who);
+        continue;
+      }
+      for (let n = +process.env.TIMES || 1; n; n--) {
+        await tap(...q.slice(1));
+        await t.sleep(60);
+      }
+      ok(await until(`String(${T}.play.move?.who) === '${who}' && ${T}.play.move.all`, 9), who + ' shows it, and all do it: ' + JSON.stringify((await st()).play.move));
+      if (process.env.STRIP) {
+        const reel = await film(t, { every: 0.1, n: 12, crop: [230, 60, 380, 170], cols: 3 });
+        await reel.save(`tmp-shots/dance-${who}.jpg`);
+      } else {
+        await t.sleep(130);
+        await shot('d-' + who);
+      }
+    }
+  }
+  if (parts.includes('plank')) {
+    await door(0);
+    ok(await until(`${T}.play.ph === 'ready' && ${T}.play.stands`, 14), 'the red door: she stands on the plank');
+    for (const [n, who] of (process.env.WHO || '3,2,1,0,pal').split(',').entries()) {
+      // (the smallest goes by himself, to show it)
+      if (n || who !== '3') {
+        await until(`!${T}.play.act`, 14);
+        const q = (await st()).play.pads.find(p => String(p[0]) === who);
+        await tap(...q.slice(1));
+      }
+      ok(await until(`String(${T}.play.act?.who) === '${who}' && ${T}.play.act.ph === 'leap'`, 8), who + ' jumps');
+      if (process.env.STRIP && process.env.STRIP.split(',').includes(who)) {
+        const reel = await film(t, { every: who === 'pal' ? 0.32 : 0.2, n: 21, crop: [200, 0, 500, 260], cols: 3, info: `${T}.play.act?.ph` });
+        await reel.save(`tmp-shots/plank-${who}.jpg`);
+      } else {
+        await until(`${T}.play.act?.ph === 'fly'`, 8);
+        await t.sleep(150);
+        await shot('p-' + who);
+      }
+    }
+    await until(`!${T}.play.act`, 14);
   }
   if (parts.includes('grow')) {
     await t.ev(`__p.walkTo(${mid[0] - 2.2}, ${mid[1] + 3})`);

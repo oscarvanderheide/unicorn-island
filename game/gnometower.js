@@ -482,7 +482,7 @@ export function gnomeTower(S, { homes, colours, spots, ground, flutter }) {
       .add(f.g.position);
     h.cap.rotation.copy(f.g.rotation);
     h.cap.visible = f.g.visible;
-    h.cap.scale.setScalar(f.g.scale.x);
+    h.cap.scale.set(f.g.scale.x, f.g.scale.z, f.g.scale.z);
     h.flat.visible = squashed;
     h.point.visible = !squashed;
   }
@@ -499,7 +499,9 @@ export function gnomeTower(S, { homes, colours, spots, ground, flutter }) {
       z = hz + ((z - hz) / d) * 0.5;
     }
     f.step += dt * 9;
-    f.g.position.set(x, ground(x, z) + 0.05 * Math.abs(Math.sin(f.step)), z);
+    // (sent home from up high: down he hops first)
+    f.drop = Math.max(0, (f.drop || 0) - dt * 2.6);
+    f.g.position.set(x, ground(x, z) + f.drop + 0.05 * Math.abs(Math.sin(f.step)), z);
     f.lean = Math.floor(f.step / Math.PI) % 2 ? 0.1 : -0.1;
     // (small in the doorway, his own size on the grass)
     f.g.scale.setScalar(0.55 + 0.45 * clamp(fromDoor(f) / 0.5));
@@ -591,12 +593,17 @@ export function gnomeTower(S, { homes, colours, spots, ground, flutter }) {
         f.g.rotation.z = f.lean;
         f.squash = squash;
         f.g.scale.y = f.g.scale.x * squash;
+        // (`turn`: he turns round, a flat card: narrow, wide the other way about, and back)
+        if (f.does === 'line' && f.turn) {
+          const w = Math.cos(f.turn * Math.PI * 2);
+          f.g.scale.x *= Math.abs(w) < 0.16 ? (w < 0 ? -0.16 : 0.16) : w;
+        }
         const pose = f.does === 'line' ? f.pose : null;
         f.up.visible = !pose && (helps || greets || (f.does === 'line' && f.cheer));
         f.down.visible = !pose && !f.up.visible;
         for (const q of f.poses.values()) q.card.visible = q === pose;
         if (f.does !== 'fall')
-          wear(f, carries, greets ? 0.17 * Math.abs(Math.sin(clamp((t - 0.35) / 1.5) * Math.PI * 2)) : 0);
+          wear(f, carries || (f.does === 'line' && f.under), greets ? 0.17 * Math.abs(Math.sin(clamp((t - 0.35) / 1.5) * Math.PI * 2)) : 0);
       }
       // the door: open while he goes through it
       const through = ((f.does === 'out' || f.does === 'back') && fromDoor(f) < 0.75) || !!small?.open(i);
@@ -707,6 +714,8 @@ export function gnomeTower(S, { homes, colours, spots, ground, flutter }) {
         f.wears = i;
         f.tilt = 0;
         f.cheer = false;
+        f.turn = 0;
+        f.under = false; // (somebody stands on his hat)
         f.pose = null;
         f.does = 'line';
         return f;
@@ -732,7 +741,9 @@ export function gnomeTower(S, { homes, colours, spots, ground, flutter }) {
         if (f.does !== 'line') return;
         f.pose = null;
         f.g.visible = true;
-        const { x, z } = f.g.position;
+        const { x, y, z } = f.g.position;
+        f.drop = Math.max(0, y - ground(x, z));
+        f.under = false;
         go(f, 'back', [x, z], [f.x, f.z + 0.12]);
       }
     },
