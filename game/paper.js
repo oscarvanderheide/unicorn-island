@@ -10000,9 +10000,9 @@ function frame(now) {
   } // (mama is only where a set or the ending shows her)
   // the two real lights go to the two lit lamps nearest her
   {
-    // (an island that lies on the bottom of the sea lights nothing up here)
-    const lit = sets
-      .filter(q => q.sunk !== 'down')
+    // (a film may do without them: `dark`. The lamp on the castle's stair goes along with her everywhere: thrown into the air it made a white spot on
+    //  what came up under her)
+    const lit = (playing?.dark ? [] : sets)
       .flatMap(q => q.lamps.filter(Boolean).map(d => ({ d, q })))
       .filter(o => o.d.intensity > 0.001)
       .map(o => ({ ...o, far: Math.hypot(o.d.position.x + o.q.ox - girl.x, o.d.position.z + o.q.oz - girl.z) }))

@@ -190,6 +190,9 @@ export default async function (t) {
       await save('erupt');
     },
     async sea() {
+      // (after `erupt` the page's address still asks for that)
+      await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+      await ready();
       await story('The fair: washed ashore');
       await t.ev(`__p.toyDo('aangespoeld', 'film')`);
       await start();

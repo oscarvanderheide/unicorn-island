@@ -341,7 +341,8 @@ export function ashore(S, fair, BEACH) {
       root.add(g);
       return { g, foam };
     });
-  // the water that runs up the sand with her and back: a sheet and its white rim, bent over the edge of the land
+  // the water that runs up the sand with her and back: a sheet and its white rim. It swells out of the water's edge and shrinks back into it, so it has no
+  // sides of its own
   const tongue = ['#fbf7ee', '#93cbcf'].map((col, i) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 30, 18), paper(col, { side: THREE.DoubleSide }));
     m.receiveShadow = true;
@@ -352,23 +353,37 @@ export function ashore(S, fair, BEACH) {
     root.add(m);
     return { m, i };
   });
-  /** its front edge at `z0` (the set's measure), round `x0` */
-  const runUp = (x0, z0) => {
+  /** the water's edge at `x` */
+  const all = inset(BEACH, -0.45);
+  const coast = x => {
+    let z = -1e9;
+    for (let i = 0; i < all.length; i++) {
+      const [a, b] = [all[i], all[(i + 1) % all.length]];
+      if (a[0] === b[0] || (x - a[0]) * (x - b[0]) > 0) continue;
+      z = Math.max(z, a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0]));
+    }
+    return z;
+  };
+  /** so far up the sand (in steps), round `x0` */
+  const runUp = (x0, far) => {
     for (const { m, i } of tongue) {
-      m.visible = z0 < 49.6;
+      m.visible = far > 0.02;
       if (!m.visible) continue;
       const p = m.geometry.attributes.position,
         rim = i ? 0 : 0.17;
-      for (let r = 0; r <= 18; r++)
-        for (let c = 0; c <= 30; c++) {
-          const u = c / 15 - 1,
-            v = r / 18,
-            x = u * (2.1 + rim) * (0.9 + 0.12 * v),
-            // (round in front, with three scallops)
-            front = z0 - rim + u * u * u * u * 1.5 + 0.13 * Math.cos(u * 9.4),
-            z = front + (50.7 - front) * v;
-          p.setXYZ(r * 31 + c, x0 + x, LOW + 0.05 + i * 0.012 - Math.max(0, z - 48.5) * 0.3, z);
+      for (let c = 0; c <= 30; c++) {
+        const u = c / 15 - 1,
+          x = x0 + u * (3.5 + rim * 1.5),
+          foot = coast(x) + 0.12,
+          // (round in front, with small scallops, and thin at both ends)
+          h = (far + rim) * (1 - Math.abs(u) ** 2.6) ** 1.5 * (1 + 0.035 * Math.cos(u * 14));
+        for (let r = 0; r <= 18; r++) {
+          const z = foot - h * (1 - r / 18),
+            // (over the edge of the dry land and down to the water)
+            down = soft(between(z, foot - 0.75, foot - 0.3));
+          p.setXYZ(r * 31 + c, x, LOW + 0.05 - 0.13 * down + i * 0.012, z);
         }
+      }
       p.needsUpdate = true;
       m.geometry.computeVertexNormals();
     }
@@ -569,7 +584,7 @@ export function ashore(S, fair, BEACH) {
       {
         const q = between(t, T.roll - 0.35, T.sand + 0.1),
           home_ = between(t, T.sand + 0.55, T.sand + 2.6);
-        if (q > 0 && home_ < 1) runUp(1.4, 50.5 - 5.1 * (1 - (1 - q) ** 1.7) + 5.2 * soft(home_));
+        if (q > 0 && home_ < 1) runUp(1.2, 4.3 * (1 - (1 - q) ** 1.7) * (1 - soft(home_)));
         else for (const { m } of tongue) m.visible = false;
       }
       if (at(T.roll)) {

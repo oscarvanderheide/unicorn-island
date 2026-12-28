@@ -111,6 +111,9 @@ export function starChase(S, ferry, over) {
     const near = ease((t - 10.4) / 3),
       sh = 0.13 * g;
     if (t >= T.bars) {
+      // (plain sky, from while the picture is all water: the painted clouds end in a hard edge over there. A number does that, paper.js. And the haze
+      //  lifts while they come nearer, or the island that comes up would be grey)
+      ferry.toy.clearAir = ease((t - T.first) / 3);
       const close = {
           look: [
             x + dir[0] * (2.5 - 1.6 * near) + Math.sin(t * 23) * sh,
@@ -123,8 +126,6 @@ export function starChase(S, ferry, over) {
             riseTall: 0.3,
             ly: 0.1,
             yaw,
-            // (the haze lifts while they come nearer: a gap between the clouds stood in it as a hard blue block)
-            clearAir: t > T.first && t < T.still + erupt.T.wide - 0.4,
             dof: 0.25,
             range: 6,
             fx: 1,
@@ -148,6 +149,7 @@ export function starChase(S, ferry, over) {
       const u = t - T.still,
         q = erupt.step(u, dt, a);
       if (hit(T.still + erupt.T.pop)) {
+        ferry.toy.dark = true;
         const star = S.shared.seaStar;
         fly = 0;
         q0 = [star.x, WATER_Y - 0.28, star.z];
@@ -227,6 +229,8 @@ export function starChase(S, ferry, over) {
     S.shared.starFell = true;
     S.shared.seaStar.take(null);
     fly = -1;
+    delete ferry.toy.clearAir;
+    delete ferry.toy.dark;
     ferry.lost();
     S.cut('under water');
     S.shared.island.now();

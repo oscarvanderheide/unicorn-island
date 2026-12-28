@@ -358,9 +358,9 @@ Everybody made with `S.figure` on this island can be wrapped without doing anyth
 **Saving:** the game is kept at every step and at the end of every film or toy, with the place where it brought her. At `party` a place in the workshop does not count: she is put beside the parcels. At the splash the jetty is kept, though they still sit in the boat.
 
 **The island in the eruption is a picture of its own** (`eruption.js`): four cards and five trees, about 15 steps wide. The real one is 75 wide: it never fits a picture in which the girls can still
-be seen, and it would give away the white fair. So nobody follows her over the island. The camera stands still, and the place changes once, while the picture is all under water (`watersheet.js`).
+be seen, and it would give away the white fair. So nobody follows her over the island. On the rock the camera is near enough to see their faces; then it goes back, once, and stands still for all the rest. The place changes once, while the picture is all under water (`watersheet.js`).
 
-**The sea round the real island is cut a little every frame** meanwhile and kept back (`S.seaLand(true, 'held')`, `S.seaShow()`, `cutSea` in `paper.js`): all at once it takes a second, and the film stood
+**The sea round the real island is cut, and its pictures are drawn, a little every frame** meanwhile and kept back (`S.seaLand(true, 'held')`, `S.seaShow()`, `cutSea` in `paper.js`): all at once it takes a second, and the film stood
 still.
 
 **The waves that bring her in** (`fair-ashore.js`) are ten rows of card before the rows of the sea. Each only comes up and goes down, one after the other; nothing slides over the sea.
