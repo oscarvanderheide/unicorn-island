@@ -28,7 +28,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   // the boat's middle above the rail it rolls on
   UP = 0.3,
   // the girls sit a little aside of each other, so that nobody is behind anybody's head, from the front or from behind
-  ASIDE = { girl: 0.2, uni: 0, zus: -0.2 };
+  ASIDE = { girl: 0.2, uni: 0, zus: -0.2 },
+  // the red cart: from its back to its nose, and half its width
+  CART = { back: -1.5, nose: 1.14, wide: 0.6 };
 
 export function ride(S, fair) {
   const { girl, sfx, root } = S,
@@ -268,47 +270,66 @@ export function ride(S, fair) {
     return g;
   };
   const boat = vehicle([-0.78, 0.5], 0.48),
-    cart = vehicle([-0.55, 0.42], 0.4);
+    cart = vehicle([-0.98, 0.66], 0.42);
   {
-    // (an open carriage: a floor, two low sides, a back and a front)
+    // (an open carriage, as long and as wide as whoever sits in it needs: the unicorn's tail inside the back, their skirts inside the sides)
     const at = (m, x, y, z, ry = 0) => {
         m.position.set(x, y, z);
         m.rotation.y = ry;
         cart.add(m);
+        return m;
       },
-      edge = [
-        [-0.95, -0.06],
-        [0.9, -0.06],
-        [1.05, 0.2],
-        [1.0, 0.44],
-        [0.6, 0.34],
-        [-0.55, 0.34],
-        [-0.8, 0.5],
-        [-1.0, 0.52]
-      ],
-      end = [
-        [-0.36, 0],
-        [0.36, 0],
-        [0.36, 0.4],
-        [-0.36, 0.4]
+      curve = pts => new THREE.SplineCurve(pts.map(q => new THREE.Vector2(...q))).getPoints(26).map(q => [q.x, q.y]),
+      // the upper edge of a side: high round the unicorn's back, low where the girls get in, up again to a round nose
+      rim = curve([
+        [CART.nose, 0.3],
+        [CART.nose - 0.06, 0.52],
+        [CART.nose - 0.34, 0.5],
+        [0.3, 0.38],
+        [-0.5, 0.4],
+        [-1.12, 0.6],
+        [-1.4, 0.74],
+        [CART.back, 0.66]
+      ]),
+      side = [[CART.back + 0.04, 0.0], [CART.nose - 0.16, 0.0], [CART.nose - 0.04, 0.1], ...rim],
+      // (a cream band along that edge)
+      band = [...rim, ...rim.map(([x, y]) => [clamp(x, CART.back + 0.02, CART.nose - 0.1), y - 0.11]).reverse()],
+      end = (h, round) => [
+        [-CART.wide, 0],
+        [CART.wide, 0],
+        [CART.wide, h - round],
+        ...Array.from({ length: 13 }, (_, i) => {
+          const a = (i / 12) * Math.PI;
+          return [Math.cos(a) * CART.wide, h - round + Math.sin(a) * round];
+        }),
+        [-CART.wide, h - round]
       ];
-    for (const z of [-0.36, 0.36]) at(card(edge, 0.05, paper('#e98f8f'), whiteEdge), 0, 0, z);
-    at(card(end, 0.05, paper('#c96a7c'), whiteEdge), -0.96, 0.05, 0, Math.PI / 2);
-    at(card(end, 0.05, paper('#c96a7c'), whiteEdge), 0.98, -0.02, 0, Math.PI / 2);
-    cart.add(
-      slab(
-        [
-          [-0.95, -0.34],
-          [0.95, -0.34],
-          [0.95, 0.34],
-          [-0.95, 0.34]
-        ],
-        0.1,
-        0.04,
-        paper('#f2d6a8'),
-        whiteEdge
-      )
-    );
+    for (const s of [-1, 1]) {
+      at(card(side, 0.05, paper('#e98f8f'), whiteEdge), 0, 0, s * CART.wide);
+      at(card(band, 0.02, paper('#fbf5ea'), whiteEdge), 0, 0, s * (CART.wide + 0.035));
+      // (three yellow dots, as on their boat)
+      for (const x of [-0.95, -0.12, 0.62]) at(card(circlePts(0.085, 33), 0.02, paper('#f2ca62'), whiteEdge), x, 0.17, s * (CART.wide + 0.035));
+    }
+    at(card(end(0.76, 0.12), 0.05, paper('#c96a7c'), whiteEdge), CART.back + 0.03, 0.02, 0, Math.PI / 2);
+    at(card(end(0.44, 0.06), 0.05, paper('#c96a7c'), whiteEdge), CART.nose - 0.1, 0.04, 0, Math.PI / 2);
+    const across = (x0, x1, y, hue) =>
+      cart.add(
+        slab(
+          [
+            [x0, -CART.wide + 0.02],
+            [x1, -CART.wide + 0.02],
+            [x1, CART.wide - 0.02],
+            [x0, CART.wide - 0.02]
+          ],
+          y,
+          0.04,
+          paper(hue),
+          whiteEdge
+        )
+      );
+    across(CART.back + 0.03, CART.nose - 0.1, SEATS.floor, '#f2d6a8');
+    // (a bench for each of the girls)
+    for (const x of [SEATS.girl, SEATS.zus]) across(x - 0.1, x + 0.1, SEATS.bench, '#c96a7c');
   }
   /* the hull is the real boat's own, copied once it is there: boat.js makes it for the beach, and it is the same boat */
   let hulled = false,
@@ -346,9 +367,11 @@ export function ride(S, fair) {
       m.castShadow = true;
       parasol.add(m);
     }
-    beam(V(0, 0, 0), V(0, 3.8, 0), 0.07, parasol, '#fbf5ea');
-    for (let i = 0; i < n; i += 3) beam(V(0, 2.2, 0), rib(i).lerp(V(0, 3.1, 0), 0.35), 0.04, parasol, '#fbf5ea');
-    parasol.position.set(-0.45, 0, 0);
+    // (its stick is stuck in the cart's back, behind the unicorn, and bends forward over them)
+    const stick = [V(CART.back + 0.35, 0.05, 0), V(CART.back + 0.35, 1.5, 0), V(-0.25, 2.3, 0), V(0, 2.75, 0), V(0, 3.8, 0)];
+    stick.slice(1).forEach((q, i) => beam(stick[i], q, 0.07, parasol, '#fbf5ea'));
+    for (let i = 0; i < n; i += 3) beam(V(0, 2.75, 0), rib(i).lerp(V(0, 3.1, 0), 0.35), 0.04, parasol, '#fbf5ea');
+    parasol.position.set(-0.35, 0, 0);
     parasol.visible = false;
     cart.add(parasol);
   }
@@ -1185,7 +1208,7 @@ export function ride(S, fair) {
           kick * Math.sin(kick * Math.PI) * 0.16 +
           (uni ? Math.sin(hop * Math.PI) * 0.55 : 0),
         along = SEATS[who],
-        aside = ASIDE[who] * apart;
+        aside = ASIDE[who] * apart * (it === cart ? 0.4 : 1);
       r.at.set(
         it.position.x + e[0] * along + e[4] * lift + e[8] * aside,
         it.position.y + e[1] * along + e[5] * lift + e[9] * aside,
@@ -2054,7 +2077,29 @@ export function ride(S, fair) {
         skip: (to, fast = 20) => ph === 'rails' && ((s = to), (v = fast), (own = apart = 1), true),
         soar: to => (ph === 'rails' || ph === 'fly') && (phase('fly'), (q = to), (own = apart = 1), (star.visible = !again), true),
         // (to look for a view: it stands still there)
-        still: to => ph === 'rails' && ((frozen = to), (own = apart = 1), true)
+        still: to => ph === 'rails' && ((frozen = to), (own = apart = 1), true),
+        // (how far everybody's card reaches in what they ride in: along it, up and aside, and the same of all below its edge)
+        fits: () => {
+          const back = new THREE.Matrix4().copy(it.matrixWorld).invert(),
+            v = V();
+          return riders.map(({ f, who }) => {
+            const m = new THREE.Matrix4().multiplyMatrices(back, f.mesh.matrixWorld),
+              at = f.mesh.geometry.attributes.position,
+              all = [9, -9, 9, -9, 9, -9],
+              low = [9, -9, 9, -9];
+            for (let i = 0; i < at.count; i++) {
+              v.fromBufferAttribute(at, i).applyMatrix4(m);
+              v.toArray().forEach((c, k) => ((all[2 * k] = Math.min(all[2 * k], c)), (all[2 * k + 1] = Math.max(all[2 * k + 1], c))));
+              if (v.y > 0.5) continue;
+              low[0] = Math.min(low[0], v.x);
+              low[1] = Math.max(low[1], v.x);
+              low[2] = Math.min(low[2], v.z);
+              low[3] = Math.max(low[3], v.z);
+            }
+            const r = a => a.map(c => +c.toFixed(2));
+            return { who, view: f.view, frame: f.frameName ?? f.poseName ?? '', all: r(all), low: r(low) };
+          });
+        }
       }
     }
   };
