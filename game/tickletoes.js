@@ -28,8 +28,9 @@ const DROPS = ['#cfeaf0', '#f6efe2', '#9ccfda'],
   mix = (a, b, k) => a + (b - a) * k,
   card = col => ({ w: 106, h: 62, draw: g => drawFish(g, 55, 33, 1.08, 0, col), frames: 1 });
 
-/** o (the set's own measure): { rim: [x, z] of the step's western edge, where she sits, y: its top, back: [x, z, y] where she stands up again on the rock } */
-export function tickleToes(S, { rim, y, back }) {
+/** o (the set's own measure): { rim: [x, z] of the step's western edge, where she sits, y: its top, back: [x, z, y] where she stands up again on the rock,
+ *  stones: [x, z, how wide, how deep] from the shore outward, the last the broad rock } */
+export function tickleToes(S, { rim, y, back, stones }) {
   const { girl, sfx } = S,
     [rx, rz] = S.at(rim),
     [bx, bz] = S.at(back),
@@ -39,17 +40,59 @@ export function tickleToes(S, { rim, y, back }) {
     SEA = WAVE + 0.05,
     crest = x => S.seaCrest(x, WAVE)?.y ?? WATER,
     // where they come up when nobody sits there, how long the stretch is, and how many seconds they take for it
-    FAR = rx - 3.5,
+    FAR = rx - 2.8,
     LONG = 3.1,
     ROUND = 11;
   const school = COLORS.map((col, i) => {
-    const f = S.figure('teenvis' + i, { ...card(col), size: i % 2 ? 0.33 : 0.38, thing: true, critter: true });
+    const f = S.figure('teenvis' + i, { ...card(col), size: i % 2 ? 0.4 : 0.45, thing: true, critter: true });
     f.onTap = () => sitDown();
     // (no shadow on the water behind it: that lifts it out of the sea)
     f.mesh.castShadow = false;
     // (up: how far its middle is above the crest)
     return { f, i, x: FAR, up: -0.34, st: 'swim', t: 0, hop: 0, a: i / COLORS.length, half: f.H / 2, z: WAVE - 0.095 + 0.013 * i };
   });
+  // two more beside the stepping stones, in the picture already from the shore: they say that fish live here
+  // [from x, to x, z] (the set's measure), each along one wave
+  const scouts = [
+    [-20.9, -19.2, 15.4],
+    [-21.6, -20.0, 15.9]
+  ].map(([x0, x1, z], i) => {
+    const f = S.figure('stapvis' + i, { ...card(COLORS[(i + 2) % COLORS.length]), size: 0.42, thing: true, critter: true });
+    f.onTap = () => sitDown();
+    f.mesh.castShadow = false;
+    const [ax, az] = S.at([x0, z]),
+      wave = S.seaCrest(ax, az)?.z ?? az;
+    return { f, x0: ax, x1: S.at([x1, z])[0], z: wave - 0.095, wave, a: i * 0.5, up: -0.36, hop: 0, next: 1 + i * 1.6, half: f.H / 2 };
+  });
+  /** along its wave with its back out, under at the end, back to the start unseen; a leap now and then while she is near */
+  const patrol = (q, dt) => {
+    const { f } = q;
+    q.a = (q.a + dt / 7) % 1;
+    const x = mix(q.x0, q.x1, q.a),
+      crestY = S.seaCrest(x, q.wave)?.y ?? WATER,
+      deep = q.a > 0.88 || q.a < 0.08;
+    q.next -= dt;
+    if (near && q.next <= 0 && q.a > 0.2 && q.a < 0.7) {
+      q.hop = 1;
+      q.next = 3 + Math.random() * 3;
+    }
+    q.up += ((deep ? -0.36 : (near ? 0.07 : 0.02) + Math.sin(t * 2.6 + q.a * 9) * 0.035) - q.up) * (1 - Math.exp(-dt * 5));
+    let up = q.up,
+      tilt = 0;
+    if (q.hop > 0) {
+      q.hop = Math.max(0, q.hop - dt / 0.8);
+      const k = 1 - q.hop;
+      up += Math.sin(k * Math.PI) * 0.55;
+      tilt = 0.9 - 1.8 * k;
+      if (!q.hop) S.confetti(x, crestY + 0.05, q.wave + 0.05, DROPS, 5, S.circleGeo, 1.3);
+    }
+    f.face = 1;
+    f.g.visible = up > -0.27;
+    f.x = x;
+    f.z = q.z;
+    f.floatY = f.y = crestY + up - q.half;
+    f.tilt = tilt;
+  };
   // whose turn it is at her toes: the first one nibbles, the others wait behind it
   const order = school.map(q => q.i);
   const big = S.figure('teenvis-groot', { ...card(BIG), size: 0.66, thing: true, critter: true });
@@ -65,10 +108,37 @@ export function tickleToes(S, { rim, y, back }) {
     turnIn = 0,
     kiss = null,
     leapIn = 4,
+    near = false,
     from = [0, 0, 0],
     bump = 0,
-    held = false;
+    held = false,
+    then = null,
+    onward = null;
   const COUNT = { sits: 0, kicks: 0, tickles: 0, kisses: 0 };
+
+  /* ---- where a finger means the fish ---- */
+  const PATH = stones.map(([x, z]) => S.at([x, z])),
+    [mx, mz] = PATH.at(-1),
+    // (the sand's edge: nearer the land than this is a tap on the shore)
+    SHORE = S.at([0, 14.0])[1];
+  /** how far (x, z) is from the row of stepping stones */
+  const fromRow = (x, z) =>
+    Math.min(
+      ...PATH.slice(1).map(([bx2, bz2], i) => {
+        const [ax, az] = PATH[i],
+          dx = bx2 - ax,
+          dz = bz2 - az,
+          k = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+        return Math.hypot(x - ax - dx * k, z - az - dz * k);
+      })
+    );
+  /** the broad rock, its step and the water round it, where the fish swim: wider to the west, where they are */
+  const onRock = (x, z) => ((x - mx) / (x < mx ? 3.6 : 1.6)) ** 2 + ((z - mz) / (z < mz ? 1.15 : 1.9)) ** 2 < 1;
+  const onStones = (x, z) => z > SHORE && fromRow(x, z) < 0.85;
+  /** she is out on the stones or the rock: there a tap on a stone is a step, back to the shore */
+  const outThere = () =>
+    Math.abs((girl.y || 0) - by) < 0.5 &&
+    ((girl.z > SHORE && fromRow(girl.x, girl.z) < 0.6) || Math.hypot(girl.x - bx, girl.z - bz) < 1.3);
 
   /** her drawing with the spot she sits on at (px, py) */
   const seat = (pose, px, py, lean = 0) => {
@@ -127,6 +197,13 @@ export function tickleToes(S, { rim, y, back }) {
     splash(toes()[0] - 0.1, 16, 2.8);
     flee();
   };
+  const stand = () => {
+    mode = 'off';
+    t = 0;
+    let_go();
+    girl.floatY = girl.y = y;
+    sfx.hop();
+  };
   const toy = {
     rest: true,
     look: [rx + 0.1, rz],
@@ -134,11 +211,15 @@ export function tickleToes(S, { rim, y, back }) {
       if (mode !== 'sit') return true;
       const p = S.groundAt(cx, cy);
       // (on her, or on the water before her)
-      if (d < 44 || (p && p[0] < rx + 0.1 && Math.hypot(p[0] - rx, p[1] - rz) < 3.2)) {
+      if (d < 44 || (p && (onRock(p[0], p[1]) || (p[0] < rx + 0.1 && Math.hypot(p[0] - rx, p[1] - rz) < 3.2)))) {
         splashing();
         return true;
       }
-      return false;
+      // (anywhere else: up, and off to there; not while the big one kisses her toes)
+      if (!p || kiss) return false;
+      stand();
+      then = p;
+      return true;
     },
     step(dt, inp) {
       t += dt;
@@ -171,11 +252,7 @@ export function tickleToes(S, { rim, y, back }) {
           // (the stick that walked her over the edge is still down: only a new push counts)
         } else if (inp.x < -0.5) splashing();
         else if (!kiss) {
-          mode = 'off';
-          t = 0;
-          let_go();
-          girl.floatY = girl.y = y;
-          sfx.hop();
+          stand();
           return;
         }
         still += dt;
@@ -207,6 +284,9 @@ export function tickleToes(S, { rim, y, back }) {
           girl.y = by;
           mode = null;
           S.stopPlay();
+          // (from the set's own step: a walk begun in here the stage throws away as the play ends)
+          onward = then;
+          then = null;
         }
       }
     }
@@ -216,6 +296,7 @@ export function tickleToes(S, { rim, y, back }) {
     from = [girl.x, girl.z, by];
     mode = 'on';
     held = true;
+    then = null;
     t = 0;
     S.play(toy);
   };
@@ -284,13 +365,13 @@ export function tickleToes(S, { rim, y, back }) {
       } else {
         // along the wave with its back out, each its own stretch behind the one before; under at the end, and up again at the start
         // (further out while she sits there: the water before her toes is for whoever's turn it is)
-        const to = FAR - (mode === 'sit' ? 1.4 : 0) + q.a * LONG,
+        const to = FAR - (mode === 'sit' ? 2.1 : 0) + q.a * LONG,
           gap = to - q.x,
           deep = Math.abs(gap) > 0.35 || q.a > 0.9 || q.a < 0.04;
         // (far from its place, from her toes or from the other end: there under water)
         if (q.up < -0.3 && Math.abs(gap) > 0.35) q.x = to;
         else q.x += clamp(gap * (1 - Math.exp(-dt * 3)), -dt * 0.9, dt * 0.9);
-        q.up += ((deep ? -0.36 : 0.02 + Math.sin(q.t * 2.6 + i * 2) * 0.035) - q.up) * (1 - Math.exp(-dt * 5));
+        q.up += ((deep ? -0.36 : (near ? 0.07 : 0.02) + Math.sin(q.t * 2.6 + i * 2) * 0.035) - q.up) * (1 - Math.exp(-dt * 5));
         if (q.up < -0.25) f.face = 1;
       }
     }
@@ -306,6 +387,12 @@ export function tickleToes(S, { rim, y, back }) {
 
   return {
     sitDown,
+    /** a tap on the ground or the water (the world's measure): true if it meant the fish */
+    tap(x, z) {
+      if (S.playing() || S.flying() || !(onRock(x, z) || (onStones(x, z) && !outThere()))) return false;
+      sitDown();
+      return true;
+    },
     state: () => ({
       mode,
       ...COUNT,
@@ -320,6 +407,10 @@ export function tickleToes(S, { rim, y, back }) {
     }),
     step({ dt }) {
       dt = Math.min(dt, 0.05);
+      if (onward && !S.playing()) {
+        S.walkThen(onward[0], onward[1], () => {});
+        onward = null;
+      }
       // (taken off it by something else)
       if (mode && S.playing() !== toy) {
         let_go();
@@ -344,6 +435,7 @@ export function tickleToes(S, { rim, y, back }) {
       }
       const foot = toes();
       for (const q of school) swim(q, dt, foot);
+      for (const q of scouts) patrol(q, dt);
       if (mode === 'sit') {
         if (!kiss && kick <= 0) {
           nextTickle -= dt;
@@ -364,9 +456,12 @@ export function tickleToes(S, { rim, y, back }) {
       } else {
         // one leaps now and then when she is about
         const d = Math.hypot(girl.x - rx, girl.z - rz);
+        // (as she comes near, one leaps at once)
+        if (!near && d < 7) leapIn = Math.min(leapIn, 0.2);
+        near = d < 7;
         leapIn -= dt;
         if (leapIn < 0 && !mode) {
-          leapIn = 3.5 + Math.random() * 4;
+          leapIn = 2.5 + Math.random() * 3;
           const q = school[Math.floor(Math.random() * 3)];
           if (d < 9 && !S.playing() && q.st !== 'away') {
             jump(q, 0.5);

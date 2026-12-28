@@ -710,6 +710,8 @@ export default {
     S.floor(DECK, between(NORTH.z0, NORTH.z1, northPoles.at(-1), northPoles[0], 6 * K, 'z'));
     // A tap on the narrow planks carries on to the far landing. A new tap can redirect her.
     S.groundTap((x, z) => {
+      // (the stepping stones and the fish off the cove: tickletoes.js)
+      if (theToes.tap(x, z)) return true;
       if (x < NORTH.x0 - 0.18 || x > NORTH.x1 + 0.18 || z < NORTH.z0 - 0.4 || z > NORTH.z1) return false;
       if (gate.closed()) {
         gate.ask();
