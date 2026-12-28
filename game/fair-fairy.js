@@ -687,6 +687,8 @@ export function fairy(S, fair) {
     tube = S.figure('fee-koker', TUBE);
   f.turns = 0.6;
   strip.g.visible = tube.g.visible = false;
+  // (the paper comes off the roll in her arms: the two belong together)
+  strip.with = f;
   // (what stands under the covers is in her way, and then what is in the parcels; gone when they are out)
   const hidden = COVERS.map(([x, z], i) => S.solid({ x, z, r: i ? 0.55 : 0.45 }));
   const lumps = [-GAP, GAP].map(d => S.solid({ x: sx + d, z: sz, r: 0.7 }));

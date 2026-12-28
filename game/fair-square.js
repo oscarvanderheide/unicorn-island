@@ -279,8 +279,10 @@ export function square(S, fair) {
     push(i, k, lift) {
       const q = byName(PUSH[i]),
         a = S.at(STAGE[PUSH[i]]);
-      q.f.x = a[0] + (q.party[0] - a[0]) * k;
-      q.f.z = a[1] + (q.party[1] - a[1]) * k;
+      // (on the way a little behind the parcel, and the elephant clear of the panda's cart, that only then sets out)
+      const way = Math.sin(Math.PI * k);
+      q.f.x = a[0] + (q.party[0] - a[0]) * k + (i ? 0 : 0.12 * way);
+      q.f.z = a[1] + (q.party[1] - a[1]) * k - 0.3 * way;
       q.f.face = i ? -1 : 1;
       q.f.lift = lift;
       q.joy = Math.max(q.joy, 0.4);

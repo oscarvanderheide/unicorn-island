@@ -497,7 +497,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
       }
       if (t > list.at(-1)[0]) cheer = null;
     }
-    if (coming?.lion && coming.wait < 1.6 && leap(S, lion, ...S.at(LION_AT), dt)) {
+    if (coming?.lion && coming.wait < 2.3 && leap(S, lion, ...S.at(LION_AT), dt)) {
       coming.lion = false;
       f.face = -1;
       f.hopV = 1.6;
@@ -546,7 +546,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
       if (is) {
         if (!fetch(true)) return;
         // (the cart only when the parcels are past: its place is between their two ways)
-        coming = fair.parts.staged === 'come' ? { cart: true, lion: true, wait: 3.5 } : null;
+        coming = fair.parts.staged === 'come' ? { cart: true, lion: true, wait: 4.2 } : null;
         if (coming) [lion.f.x, lion.f.z] = S.at(LION_IN);
         else [p.x, p.z] = S.at(PANDA_AT);
         p.face = 1;

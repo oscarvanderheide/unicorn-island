@@ -156,7 +156,7 @@ export default async function (t) {
       ? process.env.AT.split(',').map(Number)
       : [2.6, 6.9, 7.8, 10, 14.6, 20.4, 23.8, 26.4, 28.6, 31, 34.6, 37, 39, 41, 44, 46.8, 48.4, 50, 52.8, 55.4, 57.5];
     for (const s of at) {
-      await until(async () => (await fee()).beat >= s, 40);
+      await until(async () => (await fee()).beat >= s, 90);
       await shot('krijgt-beat-' + String(s).padStart(4, '0'));
     }
     await until(async () => !(await fee()).film, 40);
