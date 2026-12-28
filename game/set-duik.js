@@ -10,7 +10,9 @@
 //                On a later dive a tap opens it on its pearl (a coin, once), and it shuts again with one big bubble
 //   the crab     naps on the oyster's lid; as that goes up it slides down it, off its end, and digs in
 //   the ray      lies flat in the sand; a tap and it lifts off in a puff of sand and glides away
-//   the oar      a tap on it, or on the open oyster: she swims to it and takes it. It shines, and the boat can go
+//   the oar      a tap on it, or on the open oyster: she swims down to its handle, closes her hand round it and draws it out, blade up,
+//                all in one go, and the boat can go. It is one and the same oar all the time: the inside of the oyster is deep and cool, so
+//                that the warm wood shows on it by itself
 //   the eels     five garden eels stand in the sand like candles and stare at her, wherever she goes. A tap, or swimming by
 //                close: down they shoot, and come back up: first only the smallest, to look; the next time the tall one
 //                comes up tail first, and they all look at it; then it goes on and on, right up to the surface
@@ -20,6 +22,7 @@
 import { THREE, paper, card, edgeMat } from './kit.js';
 import { E, C, U, P, piece, ink, eye } from './cut.js';
 import { ANIMALS2 } from './animals2.js';
+import { kidPoints } from './kids.js';
 
 const SURF = 3.6,
   X0 = -6.6,
@@ -395,26 +398,8 @@ export default {
           edgeMat
         )
       );
-      // (a white sheet under it while it lies in the oyster, as round every figure: it lifts it off the pink)
-      const under = card(
-        [
-          [-0.79, -0.065],
-          [0.41, -0.065],
-          [0.42, -0.11],
-          [0.85, -0.12],
-          [0.9, 0],
-          [0.85, 0.12],
-          [0.42, 0.11],
-          [0.41, 0.065],
-          [-0.79, 0.065]
-        ],
-        0.012,
-        P3('#fcf8f1'),
-        edgeMat
-      );
-      under.position.z = -0.03;
-      g.add(under);
-      g.userData.sheet = under;
+      // (the dark end she holds it by, as on the oar in the boat)
+      g.add(card(rect(-0.76, -0.038, -0.56, 0.038), 0.05, P3('#8d6a48'), edgeMat));
       g.userData.live = true;
       root.add(g);
       const hit = new THREE.Mesh(
@@ -426,7 +411,9 @@ export default {
       g.userData.hit = hit;
       return g;
     }; // (a finger's worth round the thin oar: an invisible box to tap)
-    const oars = [{ g: oar(), x: 1.9, y: 0.75, a: Math.PI - 0.12, held: false }];
+    // (its handle to the left, where she comes from. GRIP: how far along it her hand goes)
+    const GRIP = -0.62,
+      oars = [{ g: oar(), x: 1.82, y: 0.76, a: 0.1, held: false }];
     oars.forEach(o => {
       o.g.position.set(o.x, o.y, 0.12);
       o.g.rotation.z = o.a;
@@ -481,15 +468,16 @@ export default {
       lay(oyster, sheet(k, -0.45 * high, frill * 0.7), c, 0.16 + i * 0.022).position.y = 0.055;
     });
     [
+      // (mother-of-pearl: a pale rim, and cooler and deeper towards the back, so that the oar's warm wood and pink blade show on it)
       [0.95, 1, '#fbe9ee', 0.022],
-      [0.87, 0.89, '#f6bfd2', 0.018],
-      [0.74, 0.74, '#e59dba', 0.014],
-      [0.58, 0.56, '#cb7a9f', 0.01]
+      [0.87, 0.89, '#d9cdee', 0.018],
+      [0.78, 0.78, '#9a97d0', 0.014],
+      [0.68, 0.66, '#5f629f', 0.01]
     ].forEach(([k, high, c, frill], i) => lay(inside, sheet(k, high, frill), c, -0.15 + i * 0.022));
-    // the soft bed on the lower shell: pale at the back, pink in front, and a lip before the oar that keeps it in
-    lay(bed, sheet(0.84, 0.24, 0.02, 5), '#fbe9ee', -0.055);
-    lay(bed, sheet(0.8, 0.17, 0.016, 7), '#f9cbd9', 0.05);
-    lay(bed, sheet(0.74, 0.12, 0.014, 6), '#f4a6c4', 0.13);
+    // the soft bed on the lower shell: deep at the back, paler in front, and a lip before the oar that keeps it in
+    lay(bed, sheet(0.84, 0.24, 0.02, 5), '#7f80ba', -0.055);
+    lay(bed, sheet(0.8, 0.17, 0.016, 7), '#a9a5d6', 0.05);
+    lay(bed, sheet(0.74, 0.12, 0.014, 6), '#e6d8f0', 0.13);
     const pearl = card(
       Array.from({ length: 24 }, (_, i) => [
         Math.cos((i / 24) * Math.PI * 2) * 0.17,
@@ -555,8 +543,7 @@ export default {
       open = true;
       sfx.clam();
       S.confetti(W(HX + MID), HY + 0.4, oz + 0.3, ['#f6efe2', '#cfeaf0'], 14, bubble, 1.6, true);
-      if (!S.gear.oars) shine = 2.4;
-      else {
+      if (S.gear.oars) {
         pearly = true;
         shut = 2.8;
         if (!S.coins.had('parel-duik')) {
@@ -572,7 +559,13 @@ export default {
       }
     };
     const toOar = () => {
-      goal = { x: oars[0].x - 0.5, h: 1.0, then: () => take(0) };
+      if (reach) return;
+      // (always from the left, where the handle is)
+      const go = () => {
+        reach = 0.001;
+      };
+      if (x < oars[0].x - 1.5) go();
+      else goal = { x: oars[0].x - 1.8, h: 1.6, then: go };
     };
     const tapOyster = () => {
       if (!open) openUp();
@@ -822,7 +815,9 @@ export default {
       leaving = 0,
       dives = 0,
       done = false,
-      shine = 0;
+      // reach: how long she has been reaching for the oar's handle (0: she is not); drawn: how long she has had it
+      reach = 0,
+      drawn = 0;
     const W = lx => lx + ox,
       mine = new Set([crab.g, ray.g, oyster, eelBox, legs.g, ...oars.map(o => o.g)]);
     // the beam of light down from the surface where she goes up with the oar: the way out, plain to see
@@ -864,11 +859,60 @@ export default {
     mine.add(air);
     const lamp = S.lamp(0, '#e8f6ff', 14, 1.1);
     lamp.position.set(0, SURF + 0.5, 1.5); // (down here it is light at night too)
+    const soft = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k));
+    /** her near hand, where it is drawn this very frame (her card is only put in its place after this) */
+    const handNow = () => {
+      girl.g.position.set(girl.x, girl.y + (girl.lift || 0), girl.z);
+      girl.g.rotation.z = girl.lean || 0;
+      girl.g.updateMatrixWorld(true);
+      return girl.point(kidPoints(girl.kid, 'side', 'duik', 0).hand);
+    };
+    /** where her hand has to go: the handle of the oar as it lies there */
+    const handle = o => [o.g.position.x + Math.cos(o.a) * GRIP, o.g.position.y + Math.sin(o.a) * GRIP];
+    // her fingers close round the handle: the round bit of her own drawing where her hand is, once more, before the oar. Brought towards the
+    // camera along its own line of sight, so it lies exactly over itself (as boat.js does it when she rows)
+    const fist = new THREE.Mesh(new THREE.CircleGeometry(1, 18), girl.mat),
+      eyeAt = new THREE.Vector3(),
+      nearer = new THREE.Matrix4();
+    fist.matrixAutoUpdate = false;
+    fist.frustumCulled = false;
+    fist.visible = false;
+    fist.raycast = () => {};
+    girl.mesh.add(fist);
+    let fistOf = '';
+    const closeFist = z => {
+      fist.visible = true;
+      if (fistOf !== girl.kid) {
+        fistOf = girl.kid;
+        const [px, py] = kidPoints(girl.kid, 'side', 'duik', 0).hand,
+          { position, uv } = fist.geometry.attributes;
+        for (let i = 0; i < position.count; i++) {
+          const a = ((i - 1) / 18) * Math.PI * 2,
+            u = (px + (i ? Math.cos(a) * 8.6 : 0)) / girl.w,
+            v = 1 - (py + (i ? -Math.sin(a) * 8.6 : 0)) / girl.h;
+          position.setXYZ(i, (u - 0.5) * girl.W, v * girl.H, 0);
+          uv.setXY(i, u, v);
+        }
+        position.needsUpdate = uv.needsUpdate = true;
+      }
+      girl.mesh.worldToLocal(S.camera.getWorldPosition(eyeAt));
+      const k = 1 - z / eyeAt.length();
+      fist.matrix.makeTranslation(eyeAt.x, eyeAt.y, eyeAt.z);
+      fist.matrix.multiply(nearer.makeScale(k, k, k)).multiply(nearer.makeTranslation(-eyeAt.x, -eyeAt.y, -eyeAt.z));
+      fist.matrixWorldNeedsUpdate = true;
+    };
     const take = i => {
       const o = oars[i];
       if (o.held) return;
       o.held = true;
       held++;
+      drawn = 0;
+      {
+        // (what little there still is between her hand and the handle goes while she lifts it: nothing jumps)
+        const hand = handNow(),
+          [gx, gy] = handle(o);
+        o.off = [gx - (hand.x - ox), gy - hand.y];
+      }
       mine.delete(o.g); // (in her hands it takes no finger: a finger above her steers her up)
       sfx.hello();
       S.confetti(W(o.x), o.y + 0.3, oz + 0.3, ['#fbf7ee', '#f2c65c'], 8, bubble, 1.6);
@@ -877,8 +921,8 @@ export default {
         S.shared.oarFresh = true;
         done = true;
         rise = 0;
-        upX = Math.max(X0 + 1.5, Math.min(X1 - 1.5, x - 1.4));
-        shine = 2.4;
+        // (a little further the way she faces: she does not turn round with it)
+        upX = Math.max(X0 + 1.5, Math.min(X1 - 1.5, x + 0.5));
         sfx.chime();
         S.coins.reward('roeispanen', girl.x, girl.lift + 1.0, girl.z);
       }
@@ -919,7 +963,10 @@ export default {
           mx = my = 0;
           if (rise > 1.4) goal = { x: upX, h: SURF + 0.2, then: () => {} };
         }
-        if (mx || my) goal = null;
+        if (mx || my) {
+          goal = null;
+          reach = 0;
+        }
         if (goal) {
           const dx = goal.x - x,
             dy = goal.h - h,
@@ -944,6 +991,23 @@ export default {
         }
         vx += (mx * SPEED - vx) * Math.min(1, dt * 3.5);
         vh += (my * SPEED * 0.85 - vh) * Math.min(1, dt * 3.5);
+        if (reach) {
+          // head down, her hand to the handle: her body goes where her hand asks for it, slower as it gets there
+          reach += dt;
+          const hand = handNow(),
+            [gx, gy] = handle(oars[0]),
+            ex = gx - (hand.x - ox),
+            ey = gy - hand.y,
+            far = Math.hypot(ex, ey),
+            k = Math.min(SPEED, far * 3.2) / Math.max(0.001, far);
+          vx += (ex * k - vx) * Math.min(1, dt * 7);
+          vh += (ey * k - vh) * Math.min(1, dt * 7);
+          if ((far < 0.05 && reach > 0.5) || reach > 5) {
+            reach = 0;
+            vx = vh = 0;
+            take(0);
+          }
+        }
         x = Math.max(X0, Math.min(X1, x + vx * dt));
         h = Math.max(0.55, Math.min(SURF - 0.3, h + vh * dt + Math.sin(clock * 2.2) * 0.002));
         if (h < SURF - 1.2) down = true;
@@ -951,22 +1015,30 @@ export default {
         topT = down && h >= SURF - 0.34 ? topT + dt : 0;
         if (down && !leaving && h >= SURF - 0.34 && (my > 0.1 || topT > 1.2)) {
           leaving = 1;
+          fist.visible = false;
           rise = -1;
           dives++;
           S.stopPlay();
           uni.busy = false;
           uni.lean = 0;
           girl.z = oz + 0.45;
+          // (she stays up there, the oar in her hand, while it goes dark: the door puts her on her feet on the other side)
+          girl.floatY = girl.y = h;
           sfx.splash();
           S.confetti(girl.x, SURF, girl.z, ['#fbf7ee', '#cfeaf0'], 12, undefined, 2);
           return;
         }
         // she lies along the way she swims, head first; still, she treads water nearly upright
         const sp = Math.hypot(vx, vh);
-        if (Math.abs(vx) > 0.2) girl.face = Math.sign(vx);
-        const want =
-          sp > 0.35 ? -girl.face * Math.max(0.25, Math.PI / 2 - Math.atan2(vh, Math.abs(vx))) : -girl.face * 0.3;
-        girl.lean = (girl.lean || 0) + (Math.max(-1.45, Math.min(1.45, want)) - (girl.lean || 0)) * Math.min(1, dt * 5);
+        if (reach) girl.face = 1;
+        else if (Math.abs(vx) > 0.2) girl.face = Math.sign(vx);
+        const drawing = held && drawn < 1.2,
+          want = drawing
+            ? -girl.face * 0.3
+            : sp > 0.35 ? -girl.face * Math.max(0.25, Math.PI / 2 - Math.atan2(vh, Math.abs(vx))) : -girl.face * 0.3;
+        girl.lean =
+          (girl.lean || 0) +
+          ((reach ? -1.7 : Math.max(-1.45, Math.min(1.45, want))) - (girl.lean || 0)) * Math.min(1, dt * (drawing ? 2.6 : 5));
         girl.view = 'side';
         girl.poseName = Math.abs(girl.lean || 0) > 0.8 ? 'duik' : 'up'; // (lying along, she looks ahead)
         girl.x = W(x);
@@ -987,14 +1059,24 @@ export default {
           uni.lean = up ? 0 : -girl.face * 0.22;
           if (up && Math.random() < dt * 1.5) uni.hopV = 1.2;
         }
-        // the oars she has, in her hands
-        const hand = S.hand();
-        oars.forEach((o, i) => {
+        // the oar in her hand: from the very place and slant it lay in, handle first, out of the oyster and up, until its blade points the way
+        // she looks up. It comes nearer to us only when it is clear of the shell's front
+        oars.forEach(o => {
           if (!o.held) return;
+          drawn += dt;
           o.g.userData.hit.visible = false;
-          o.g.position.set(hand.x - ox + girl.face * (i ? 0.12 : -0.05), hand.y + (i ? 0.06 : 0), 0.25 + i * 0.05);
-          o.g.rotation.z = (girl.lean || 0) + Math.PI / 2 + (i ? 0.2 : -0.1);
-          o.g.scale.x = 1;
+          const hand = handNow(),
+            k = soft(drawn / 1.1),
+            rest = 1 - soft(drawn / 0.35),
+            a = o.a + ((girl.lean || 0) + Math.PI / 2 - girl.face * 0.34 - o.a) * k,
+            z = 0.09 + 0.1 * soft((drawn - 0.35) / 0.4);
+          o.g.rotation.z = a;
+          o.g.position.set(
+            hand.x - ox + o.off[0] * rest - Math.cos(a) * GRIP,
+            hand.y + o.off[1] * rest - Math.sin(a) * GRIP,
+            z
+          );
+          closeFist(z + 0.08);
         });
         bub -= dt;
         if (bub <= 0) {
@@ -1026,6 +1108,9 @@ export default {
       down = false;
       goal = null;
       leaving = 0;
+      reach = 0;
+      // (the oar of an earlier dive is in the boat by now)
+      for (const o of oars) o.held = false;
       girl.lean = 0;
       if (!uni.away) {
         uni.x = girl.x - 1;
@@ -1087,7 +1172,6 @@ export default {
         lie();
         // the oar lies on the bed and comes up with it from behind the lower shell
         for (const o of oars) {
-          o.g.userData.sheet.visible = !o.held;
           if (!o.held) o.g.position.set(o.x, o.y - 0.3 * (1 - bed.scale.y), 0.09);
         }
         pearl.visible = gape > 0.2 && pearly;
@@ -1148,10 +1232,7 @@ export default {
           q.f.floatY = q.f.y = q.sy;
           q.f.face = Math.abs(q.vx) > 0.15 ? Math.sign(q.vx) : dir;
         }
-        if (shine > 0) {
-          shine -= dt;
-          for (const o of oars) o.g.scale.y = 1 + Math.sin(shine * 12) * 0.08 * Math.min(1, shine);
-        }
+        fist.visible = S.playing() === toy && oars.some(o => o.held);
         for (const o of oars) o.g.visible = o.held || (gape > 0.2 && !S.gear.oars); // (in the shut oyster it is not to be seen; hers already, from another dive: it is in the boat)
       },
       toys: {
