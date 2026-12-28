@@ -10,14 +10,14 @@
 //                 light paper behind the clothes in the window; a hem with stitches along the foot
 import { THREE, paper, card, edgeMat } from './kit.js';
 import { E, C, U, P as CUT, S as SM, piece, ink, line } from './cut.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 
 const WALL = 0.935, // the front wall's face, in the house's own measure
   WINDOW = 0.78; // the middle of a front window, left and right of the door
 
 /** a drawing standing or hanging before the front: (x, y) the middle of its foot */
 const put = (g, D, height, x, y, z, res) => {
-  const m = standCard(D, height, res);
+  const m = partCard(D, height, res);
   m.position.set(x, y, z);
   g.add(m);
   return m;

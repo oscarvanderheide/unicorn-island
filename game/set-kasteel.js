@@ -537,7 +537,7 @@ export default {
     ])
       S.coinAt(x, z);
 
-    // high grass at the wild edges (wildgrass.js, CASTLE), that keeps the footprints of whoever walks through: off the ways and the
+    // high grass at the wild edges (wildgrass.js, CASTLE), that swings aside for whoever walks through: off the ways and the
     // stepping stones, clear of the drops and the water, and low round the coin in the mill's meadow
     const TERRACES = [
         [land.COURT, C],
@@ -558,7 +558,7 @@ export default {
         },
         ground: (x, z) => terrace(x, z)?.[1] ?? 0,
         figs: () => [valley.draak.f].filter(Boolean),
-        hues: ['#638d3e', '#78a34c', '#80ab52', '#a2c571'],
+        hues: ['#427029', '#588738', '#5f8f3d', '#87af58'],
         fine: true,
         apart: 0.27,
         // (lilac, as the mountains are)

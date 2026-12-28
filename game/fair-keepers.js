@@ -10,7 +10,7 @@
 //   mole    lives in the tall house in front. When it smells popcorn down there it lets its basket down on a string, and up it goes again, full.
 //           A tap: the basket comes down at once
 import { THREE, card, paper, whiteEdge } from './kit.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { BITS } from './fair-folk.js';
 import { KEEPERS } from './fair-keepers-card.js';
 import { HOUSES, SHOP } from './fair-street.js';
@@ -45,7 +45,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
 
   /* ---------------- corn that is thrown to somebody: in an arc, from here to there ---------------- */
   const flying = Array.from({ length: 16 }, () => {
-    const m = standCard(BITS.popcorn, 0.2);
+    const m = partCard(BITS.popcorn, 0.2);
     m.visible = false;
     m.userData.live = m.userData.walkIn = true;
     root.add(m);
@@ -249,7 +249,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
     out = (u, v) => [hx + u * Math.cos(hr) + v * Math.sin(hr), hz - u * Math.sin(hr) + v * Math.cos(hr)],
     SILL = SHOP + 0.36,
     basket = [0, 1].map(k => {
-      const q = standCard({ ...KEEPERS.mand, draw: g => KEEPERS.mand.draw(g, k) }, KEEPERS.mand.size);
+      const q = partCard({ ...KEEPERS.mand, draw: g => KEEPERS.mand.draw(g, k) }, KEEPERS.mand.size);
       q.visible = false;
       q.userData.live = q.userData.walkIn = true;
       root.add(q);
@@ -497,7 +497,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
       }
       if (t > list.at(-1)[0]) cheer = null;
     }
-    if (coming?.lion && coming.wait < 1.6 && leap(S, lion, ...S.at(LION_AT), dt)) {
+    if (coming?.lion && coming.wait < 2.3 && leap(S, lion, ...S.at(LION_AT), dt)) {
       coming.lion = false;
       f.face = -1;
       f.hopV = 1.6;
@@ -546,7 +546,7 @@ export function keepers(S, fair, { rope, pop, guest }) {
       if (is) {
         if (!fetch(true)) return;
         // (the cart only when the parcels are past: its place is between their two ways)
-        coming = fair.parts.staged === 'come' ? { cart: true, lion: true, wait: 3.5 } : null;
+        coming = fair.parts.staged === 'come' ? { cart: true, lion: true, wait: 4.2 } : null;
         if (coming) [lion.f.x, lion.f.z] = S.at(LION_IN);
         else [p.x, p.z] = S.at(PANDA_AT);
         p.face = 1;
@@ -632,10 +632,22 @@ export function keepers(S, fair, { rope, pop, guest }) {
     step(dt) {
       const white = fair.white();
       for (const q of [P, L, M])
-        if (q.white !== white) {
-          q.white = white;
-          q.f.become(white ? q.bare : q.spec);
-          q.f.frame = null;
+        {
+          // (at the surprise each turns round as the colour comes past: fair-street.js reveal)
+          const now = white && !(fair.coloured != null && q.f.z - oz >= fair.coloured);
+          if (white && !now && q.white && !q.spin) q.spin = 0.001;
+          if (q.spin) {
+            q.spin = Math.min(1, q.spin + dt / 0.5);
+            q.f.pose.rotation.y = q.spin < 0.5 ? q.spin * Math.PI : (q.spin - 1) * Math.PI;
+          }
+          if (q.white !== now && !(q.spin && q.spin < 0.5)) {
+            q.white = now;
+            q.f.become(now ? q.bare : q.spec);
+            q.f.frame = null;
+          }
+          // (broken off halfway: straight again)
+          if (q.spin && now) q.f.pose.rotation.y = 0;
+          if (q.spin >= 1 || now) q.spin = 0;
         }
       // (nobody at the window while it is white)
       m.g.visible = !white;

@@ -24,7 +24,7 @@ import { fox } from './fox.js';
 import { deerLeaps, digger, cheeks, rubber, FERN, BUSH, LOG } from './forest-jokes.js';
 import { findSpots, inOval, plantAt, FERNCARD, TOADSTOOL, fallenLeaf } from './flora.js';
 import { E, C, piece } from './cut.js';
-import { cardField, standCard } from './cardfield.js';
+import { cardField, partCard } from './cardfield.js';
 import { pineTree } from './flowercards.js';
 import { playSolo } from './music.js';
 import { musician, witch } from './folk.js';
@@ -695,6 +695,12 @@ export default {
     const LEAFY = [
       [-0.8, 1.9]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
+    // (the world's measure)
+    const CUT = [
+      [2.98, -51.779],
+      [2.895, -50.083],
+      [21.882, -45.779]
+    ].map(([x, z]) => [x - S.at([0, 0])[0], z - S.at([0, 0])[1]]);
     const HIDE_PINES = [
       [-6.0, -2.9],
       [3.6, -4.6],
@@ -734,12 +740,13 @@ export default {
     /* ---------------- the wood: thick between the rooms, low on each room's camera side ---------------- */
     // where the tests and the toys stand her: kept clear of trunks
     // the gnomes' home (gnometower.js): the old pine in the far corner of the bluebells' glade, where no way goes on, turned
-    // to look out over it; the stump on the other side, short of the way to the hedgehog's nook, which stays free. And how
+    // to look out over it; the stump closes the circle on the left, before the end of
+    // the pine's root and turned to the others, short of the way to the hedgehog's nook, which stays free. And how
     // far the pine's roots reach, kept clear
     const GNOMEPINE = [BELLS[0] + 1.05, BELLS[1] - 1.65, -0.38],
-      GNOMELOG = [BELLS[0] - 1.9, BELLS[1] - 1.7];
+      GNOMELOG = [BELLS[0] - 1.86, BELLS[1] - 1.54];
     const GNOMES = [
-      [-1.9, -1.7],
+      [-1.86, -1.54],
       [-0.7, -2.3],
       [0.15, -2.0],
       [1.05, -1.65],
@@ -933,6 +940,8 @@ export default {
         if (inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < 0.5) continue;
         // (nor where the gnomes' trees stand)
         if (GNOMES.some(([hx3, hz3]) => Math.hypot(x - hx3, z - hz3) < 1.05)) continue;
+        // (nor where a bank or a rock would cut into its branches: tests/t-paper-feet.mjs, `side`)
+        if (CUT.some(([hx4, hz4]) => Math.hypot(x - hx4, z - hz4) < 0.05)) continue;
         const hh = Math.min(h, rockCap(x, z));
         if (hh < 0.95) continue;
         TREEPTS.push([x, z]);
@@ -963,7 +972,7 @@ export default {
     // Only the tapped trees open their eyes: two dark ovals, the same as the sleepy pines' when they wake, and no mouth
     // (Oscar, 2026-12-20: smiling trees "looks creepy/cringe. maybe just the eyes like the trees that get woken up").
     // Share the artwork and move it with the swaying card.
-    const smile = standCard(
+    const smile = partCard(
       {
         w: 120,
         h: 72,
@@ -1245,7 +1254,6 @@ export default {
       rest: 0,
       end: 3,
       from: [0.33, 1.0],
-      sink: 0.09,
       solid: 0,
       once: true,
       rim: CONCERT_RIM,
@@ -1490,7 +1498,7 @@ export default {
         const r = ROOMS.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
         return inPoly(r.floor, x, z) || edgeDist(r.floor, x, z) < 2.5 ? r.cam.u : WAYCAM.u;
       },
-      hues: ['#446637', '#557a42', '#5c8044', '#76975a']
+      hues: ['#2f5029', '#3f632f', '#446b33', '#5c8046']
     });
     return {
       table,

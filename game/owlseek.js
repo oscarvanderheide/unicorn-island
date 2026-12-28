@@ -21,7 +21,7 @@
 // o.nest: [x, z]; o.sights: [[x, z, kind], ...] what the lantern finds on the way (fireflies, glowing toadstools, a fox's eyes)
 import { THREE, paper, card, facet } from './kit.js';
 import { seatOn } from './props.js';
-import { standCard } from './cardfield.js';
+import { standCard, partCard } from './cardfield.js';
 import { E, S as SM, U, piece, ink, line } from './cut.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
 
@@ -313,7 +313,7 @@ function hollowTree(S, x, z, onTap) {
   const turn = new THREE.Group();
   turn.position.y = H - 0.35;
   g.add(turn);
-  const crown = standCard(OLD_CROWN, 1.6);
+  const crown = partCard(OLD_CROWN, 1.6);
   crown.position.z = 0.25;
   turn.add(crown);
   S.solid({ x, z, r: 0.66 });

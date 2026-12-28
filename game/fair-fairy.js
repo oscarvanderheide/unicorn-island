@@ -687,6 +687,8 @@ export function fairy(S, fair) {
     tube = S.figure('fee-koker', TUBE);
   f.turns = 0.6;
   strip.g.visible = tube.g.visible = false;
+  // (the paper comes off the roll in her arms: the two belong together)
+  strip.with = f;
   // (what stands under the covers is in her way, and then what is in the parcels; gone when they are out)
   const hidden = COVERS.map(([x, z], i) => S.solid({ x, z, r: i ? 0.55 : 0.45 }));
   const lumps = [-GAP, GAP].map(d => S.solid({ x: sx + d, z: sz, r: 0.7 }));
@@ -1000,7 +1002,9 @@ export function fairy(S, fair) {
 
   /* ---- films ---- */
   const cam = { x: 0, z: 0 };
-  const play = (name, step, { touch, ...o } = {}) => {
+  /** `most`: after so many seconds the film is over, whatever is still to come in it, and `then` makes the story go on as it would have: a step that
+   *  never comes to its end, or that breaks, must not hold her in a film for ever (as long as her own finger holds something it does not count) */
+  const play = (name, step, { touch, most = Infinity, then, ...o } = {}) => {
     if (film || S.playing()) return;
     [cam.x, cam.z] = [girl.x, girl.z];
     const toy = {
@@ -1014,7 +1018,19 @@ export function fairy(S, fair) {
         film.t += dt;
         // (a jump in the story book, or a new round: no film goes on over that)
         if (!fair.at() || S.where() !== 'regenboog') return stop();
-        step(film.t, dt);
+        let broke = null;
+        try {
+          step(film.t, dt);
+        } catch (e) {
+          if (!then) throw e;
+          broke = e;
+        }
+        if (film && !film.held) film.age += dt;
+        if (broke || film?.age > most) {
+          console.error('the film', name, 'is ended early', broke || 'it took too long');
+          stop();
+          return then();
+        }
         const k = 1 - Math.exp(-dt * 2.4);
         if (film?.lookX !== undefined) {
           cam.x += (film.lookX - cam.x) * k;
@@ -1023,7 +1039,7 @@ export function fairy(S, fair) {
         toy.look = [cam.x, cam.z];
       }
     };
-    film = { name, t: 0, done: new Set() };
+    film = { name, t: 0, age: 0, done: new Set() };
     girl.walking = false;
     busy = null;
     S.play(toy);
@@ -1033,7 +1049,7 @@ export function fairy(S, fair) {
   const stop = () => {
     if (film?.name === 'samen') {
       if (S.uni) {
-        S.uni.busy = false;
+        S.uni.busy = S.uni.strolling = false;
         S.uni.lean = 0;
       }
       const z = S.zus();
@@ -1389,6 +1405,8 @@ export function fairy(S, fair) {
         strip.lean = drop ? Math.sin(Math.min(drop, 0.7) * 6) * 0.25 : f.lean;
       }
     }, {
+      most: 90,
+      then: () => fair.go('asked'),
       touch(far, x, y) {
         if (part !== 5 || film.by) return true;
         // (to the right, away from the roll; let go halfway it stays as it is, and a short tap pulls all of it)
@@ -1497,25 +1515,29 @@ export function fairy(S, fair) {
       // and with the parcels nearer and nearer, till it is only them)
       const sq = fair.parts.square,
         wide = u > DARK && u < ARRIVE,
-        // (on its face till it has struck and beamed; then the colour comes down the street in the wide picture)
-        face = u > CLOCK - 0.5 && u < STRIKE + 1.2,
+        // (a little nearer while they turn round; then up to its face, till it has struck and beamed)
+        face = u > WAKE - 0.4 && u < STRIKE + 1.6,
+        near2 = ease((u - TURN - 0.8) / 4) * (u < STRIKE ? 1 : 0),
         k = ease((u - COME - 1.8) / (ARRIVE - COME - 1.8));
       if (face) frame(9.5, 4.1);
-      else if (wide) frame(20.6 + (CLOSE - 20.6) * k, 3.0 + (0.6 - 3.0) * k);
+      else if (wide) frame(20.6 - 5.4 * near2 + (CLOSE - 20.6) * k, 3.0 + (0.6 - 3.0) * k);
       else frame(CLOSE, 0.6);
       S.playing().shot.rise = face ? 0.16 : wide ? 0.26 + 0.06 * k : 0.32;
       if (face) lookAt(sx, 9.5);
-      else lookAt(sx + 0.1, sz + (wide ? 1.1 - 0.6 * k : 0.5));
+      else lookAt(sx + 0.1, sz + (wide ? 1.1 - 0.6 * k - 2.4 * near2 : 0.5));
       beat(DARK, () => {
         [cam.x, cam.z] = [film.lookX, film.lookZ];
         S.cut('in the black');
       });
-      // the roll lies ready on the ground; at the second wave it leaps up and away, up the street, to the two under their covers
+      // the roll lies ready on the ground; it rises with the wand, and at the second wave it is up and away, up the street, to the two under their covers
       if (u < 0.4) rollTo('fee', 'floor', u / 0.4, 0.2);
       else if (u < WAVE2) {
         rollTo('floor', 'floor', 1, 0);
-        arm.position.y += Math.max(0, Math.sin((u - WAVE1) * 8)) * 0.14 * Math.max(0, 1 - Math.abs(u - WAVE1 - 0.2) * 2) + (u > RAISE ? Math.abs(Math.sin(u * 13)) * 0.08 : 0);
-      } else if (u < DARK) rollTo('floor', 'up', (u - WAVE2) / 0.6, 0.3, 2);
+        arm.position.y += Math.max(0, Math.sin((u - WAVE1) * 8)) * 0.14 * Math.max(0, 1 - Math.abs(u - WAVE1 - 0.2) * 2) + LIFT * ease((u - RAISE - 0.3) / 1.2) + (u > RAISE ? Math.sin(u * 13) * 0.04 : 0);
+      } else if (u < WAVE2 + 0.6) {
+        rollTo('floor', 'up', (u - WAVE2) / 0.6, 0.3, 2);
+        arm.position.y += LIFT * (1 - (u - WAVE2) / 0.6);
+      }
       else arm.visible = false;
       if (u < WAVE1) {
         f.face = -1;
@@ -1544,8 +1566,9 @@ export function fairy(S, fair) {
         pose('swish');
         sfx.whoosh();
       });
-      // the lights go out, once the roll hangs up there: within half a second
-      beat(OUT, () => sfx.tune('G4 D4 G3:2', 'harp', 0.13, 0.8));
+      // and with that same swing it gets dark: the night closes in round the star on her wand, and then that goes out as well
+      beat(WAVE2 + 0.25, () => sfx.tune('G5 E5 C5 G4 E4 C4:3', 'harp', 0.12, 0.8));
+      beat(DARK - 0.2, () => sfx.pop());
       beat(DARK + 0.05, () => {
         film.dim = true;
         S.cut('they go to their places in the black');
@@ -1555,42 +1578,58 @@ export function fairy(S, fair) {
         pose('stand');
         girl.view = 'front';
       });
-      if (u < DARK + 0.05) return dark.show(ease((u - OUT) / 0.45));
+      if (u < DARK + 0.05) {
+        const v = u - WAVE2;
+        if (v < 0) return;
+        const q = ease(v / 0.3),
+          c = ease((v - 0.15) / 1.15),
+          out = Math.min(1, Math.max(0, (DARK - u) / 0.2));
+        // (the star: from over her head to beside her, as she swings)
+        return dark.show(Math.min(1, v / 0.4), [], [0, 0], 0, [[f.x + f.face * (0.22 + 0.26 * q), 0.87 - 0.5 * q, f.z + 0.02, 0.5 + 14 * (1 - c) ** 2, out, c]]);
+      }
       // (white until the clock strikes)
       if (u < STRIKE) fair.white(true);
       surprise(u, beat, sq);
       if (u > END) stop();
-    });
+    }, { most: END + 30, then: () => fair.past('party') || fair.go('party') });
   };
 
   /* ---- the surprise itself, `u` seconds after both have come to their places ----
-     nothing; her own eyes, looking about; the fairy's; scissors go through paper, paper is folded, and somebody giggles; everybody's eyes, and all of them look at her.
-     They shut. Then, all by themselves, the lights: the lantern beside her, the next ones, along the string, up the street
-     window by window, and the clock. That opens one eye, and the other, and strikes: the colour runs down the street, everybody
-     turns round. And then they come to her, with the two parcels before them */
+     nothing; her own eyes, looking about; the fairy's; scissors go through paper, paper is folded, and somebody giggles; everybody's eyes, and all of
+     them look at her. They shut. Then, all by themselves, the lights, and nothing but the lights: lantern, lantern, lantern, lantern, along the string,
+     and window by window up the street, faster and faster, to the clock. A breath; and there is the whole street, still white. Then they turn round, one
+     after the other, each with the houses beside it, quicker and quicker. The clock is the last: one eye, the other, and it strikes. And
+     then they come to her, with the two parcels before them */
   const WAVE1 = 1.5, // the one that goes wrong
-    RAISE = 4.6, // the wand up again
-    WAVE2 = 5.7,
-    OUT = 6.6, // the lights begin to go out
-    DARK = 7.1, // black; and for a breath nothing at all
-    HERS = 8.2, // the girl's eyes
-    FAIRYS = 10.2, // the fairy's
-    CUT = 11.3, // up the street somebody is being wrapped: scissors through paper, and one more every .62
-    FOLD = 13.9, // and the paper folded round, three times
-    GIGGLE = 16.6,
-    ALL = 18.2, // everybody's eyes, one pair after the other
-    SHUT = 22.2,
-    LAMPS = 23.7, // the first lantern; and one more every
-    STEP = 0.8,
-    STRING = LAMPS + 4 * STEP,
-    ROWS = STRING + 1.8, // the first row of windows; and one more every
-    ROW = 0.48,
-    CLOCK = ROWS + 6 * ROW + 0.6, // before its face
-    STRIKE = CLOCK + 3.8,
-    DOWN = 7.2, // how fast the colour comes down the street, in steps a second (fair-square.js turns everybody round as fast)
-    COME = STRIKE + 4.3,
+    RAISE = 4.6, // the wand up again, and the roll with it
+    LIFT = 0.75,
+    WAVE2 = 6.4, // the swing that makes it dark
+    DARK = 8.3, // black; and for a breath nothing at all
+    HERS = 9.3, // the girl's eyes
+    FAIRYS = 11.0, // the fairy's
+    CUT = 12.0, // up the street somebody is being wrapped: scissors through paper, and one more every .62
+    FOLD = 14.5, // and the paper folded round, three times
+    GIGGLE = 17.1,
+    ALL = 18.5, // everybody's eyes, one pair after the other
+    SHUT = 22.0,
+    LAMPS = 23.4, // the lanterns, so long after each other:
+    POSTS = [0, 1.0, 1.85, 2.55],
+    STRING = LAMPS + 3.15, // the lamps on the string
+    STRUNG = 2.5,
+    WINDOWS = STRING + STRUNG + 0.1, // the windows, all of them in so long
+    ROWED = 4.4,
+    CLOCK = WINDOWS + ROWED + 0.5, // its face, the last light of all
+    FULL = CLOCK + 1.7, // everything
+    TURN = FULL + 2.2, // they turn round, so long after each other:
+    TURNS = [0, 1.5, 2.8, 3.8, 4.6, 5.2],
+    WAKE = TURN + 6.6, // before its face
+    STRIKE = WAKE + 3.0,
+    COME = STRIKE + 3.6,
     ARRIVE = COME + 4.8,
     END = ARRIVE + 2.8;
+  // (how far up the street the colour is after each of them has turned)
+  const TO = [22.6, 19.2, 15.4, 12.1, 9.3, 4];
+  const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093];
   const LANDING = [sx, 7.75];
   const surprise = (u, beat, sq) => {
     if (!sq) return;
@@ -1616,44 +1655,72 @@ export function fairy(S, fair) {
     for (let i = 0; i < 14; i++) beat(ALL + i * 0.14, () => i % 2 || sfx.note([392, 440, 494, 587, 659, 740, 784][i >> 1]));
     beat(SHUT - 0.05, () => sfx.giggle());
     /* the lights, one after the other */
-    const lamps = u < LAMPS ? -1 : u < STRING ? Math.floor((u - LAMPS) / STEP) : u < ROWS ? 3 : 10 + Math.floor((u - ROWS) / ROW),
-      strung = u < STRING ? 0 : Math.ceil(((u - STRING) / 1.3) * 13),
-      since = at => Math.max(0, Math.min(1, (u - at) / 0.35)),
-      holes = [];
-    if (u < STRIKE + 22 / DOWN) sq.reveal.set({ lamps: Math.min(15, lamps), string: strung, colour: u < STRIKE ? -99 : 6 + (u - STRIKE) * DOWN });
-    else if (u < STRIKE + 22 / DOWN + 0.3) sq.reveal.set(null);
-    sq.reveal.LANTERNS.forEach(([x, z], i) => holes.push([W(x, z)[0], 1.7, W(x, z)[1], 3.1, 0.95 * since(LAMPS + i * STEP)]));
-    for (let i = 0; i < 13; i += 2) {
-      const [x, y, z] = sq.rope.at(1 - (i + 0.5) / 13);
-      holes.push([W(x, z)[0], y, W(x, z)[1], 1.5, 0.75 * since(STRING + (i / 13) * 1.3)]);
+    const holes = [],
+      since = at => Math.max(0, Math.min(1, (u - at) / 0.16)),
+      // (it flares up a little as it comes on, and settles)
+      glow = (at, [x, y, z], r, b) => u > at && holes.push([W(x, z)[0], y, W(x, z)[1], r * (1 + 0.55 * Math.max(0, 1 - (u - at) / 0.5)), b * since(at)]),
+      // (the later, the closer together)
+      windows = sq.reveal.windows(),
+      strungAt = i => STRING + STRUNG * (i / 13) ** 0.85,
+      windowAt = i => WINDOWS + ROWED * (i / windows.length) ** 0.62;
+    let turned = 0;
+    while (turned < 6 && u >= TURN + TURNS[turned]) turned++;
+    const c0 = turned > 1 ? TO[turned - 2] : 30,
+      colour = turned ? c0 + (TO[turned - 1] - c0) * ease((u - TURN - TURNS[turned - 1]) / 0.6) : 99;
+    if (u < STRIKE) sq.reveal.set({ lamps: u < LAMPS ? -1 : 15, string: u < STRING ? 0 : 13, colour });
+    // (one beat for each moment: a second one at the same second would never come)
+    else beat(STRIKE + 0.001, () => sq.reveal.set(null));
+    if (u < FULL + 0.8) {
+      sq.reveal.LANTERNS.forEach(([x, z], i) => glow(LAMPS + POSTS[i], [x, 1.8, z], 1.1, 1));
+      for (let i = 0; i < 13; i++) glow(strungAt(i), sq.rope.at(1 - (i + 0.5) / 13), 0.5, 1);
+      windows.forEach((w, i) => glow(windowAt(i), w, 0.78, 1));
+      // (the clock's own face, the last of them)
+      const face = sq.clock();
+      if (u > CLOCK) holes.push([face[0], face[1], face[2], 1.9 * (1 + 0.4 * Math.max(0, 1 - (u - CLOCK) / 0.6)), 0.95 * since(CLOCK), 2.2]);
     }
-    sq.reveal.ROWS.forEach((z, i) => {
-      for (const s of [-1, 1]) holes.push([W(sx + s * (4.4 + z * 0.1), z)[0], 2.6, W(0, z)[1], 3.0, 0.8 * since(ROWS + i * ROW)]);
-    });
-    // (the clock's own face, the last of them)
-    const face = sq.clock();
-    holes.push([face[0], face[1], face[2], 2.6, 0.95 * since(CLOCK)]);
-    beat(CLOCK, () => sfx.tune('G5:2', 'musicbox', 0.16));
-    beat(LAMPS + 0.3, () => {
-      f.face = -1;
-      pose('arms');
-    });
-    ['C5', 'E5', 'G5', 'C6'].forEach((n, i) =>
-      beat(LAMPS + i * STEP, () => {
-        sfx.tune(n + ':2', 'musicbox', 0.16);
+    POSTS.forEach((s, i) =>
+      beat(LAMPS + s, () => {
+        sfx.tick();
+        sfx.note(SCALE[i]);
         // (she follows it)
         if (i === 0) girl.hopV = 1.2;
         faceTo(girl, W(sq.reveal.LANTERNS[i][0], 0)[0]);
       })
     );
-    beat(STRING, () => sfx.tune('C5 D5 E5 G5 A5 C6 D6 E6 G6', 'musicbox', 0.14));
-    beat(STRING + 0.9, () => (girl.view = 'back'));
-    ['F4 A4 C5', 'G4 B4 D5', 'A4 C5 E5', 'B4 D5 F5', 'C5 E5 G5', 'D5 F5 A5'].forEach((n, i) => beat(ROWS + i * ROW, () => sfx.tune(n, 'harp', 0.1)));
-    beat(CLOCK + 1.3, () => {
+    for (let i = 0; i < 13; i += 1) beat(strungAt(i), () => sfx.note(SCALE[3 + Math.floor(i / 2)]));
+    beat(WINDOWS - 0.05, () => (girl.view = 'back'));
+    // (a note for each window; where they come too close together, for as many as one can hear)
+    windows.forEach((w, i) =>
+      beat(windowAt(i), () => {
+        if (u - (film.rang ?? 0) < 0.085) return;
+        film.rang = u;
+        sfx.note(SCALE[Math.min(15, 5 + Math.floor((i / windows.length) * 11))]);
+      })
+    );
+    beat(CLOCK, () => sfx.tune('G4+C5+E5+G5:3'.replaceAll('+', ' '), 'harp', 0.045));
+    /* and there it all is: white, and everybody with their backs to her */
+    beat(FULL, () => {
+      sfx.tune('C4 G4 C5 E5 G5 C6:3', 'harp', 0.05, 1.2);
+      girl.hopV = 1.8;
+    });
+    beat(FULL + 1.2, () => sfx.giggle());
+    /* they turn round */
+    TURNS.forEach((s, i) =>
+      beat(TURN + s, () => {
+        const at = sq.turnOne();
+        sfx.whoosh();
+        sfx.tune(['C4 E4 G4:2', 'D4 F4 A4:2', 'E4 G4 B4:2', 'F4 A4 C5:2', 'G4 B4 D5:2', 'A4 C5 E5:2'][i], 'trumpet', 0.07, 0.8 + i * 0.08);
+        if (!at) return;
+        S.confetti(at[0], at[1] + 0.2, at[2] + 0.2, PARTY, 16, undefined, 2);
+        girl.hopV = 1.2 + i * 0.12;
+      })
+    );
+    /* all of them but one */
+    beat(WAKE + 0.7, () => {
       sq.peek(1);
       sfx.tick();
     });
-    beat(CLOCK + 2.4, () => {
+    beat(WAKE + 1.7, () => {
       sq.peek(2);
       sfx.tick();
     });
@@ -1662,19 +1729,23 @@ export function fairy(S, fair) {
       fair.white(null);
       sq.turn();
       sfx.cheer();
-      sfx.tune('C5 E5 G5 C6:2 G5 C6:3', 'flute', 0.16);
+      sfx.tune('C5 E5 G5 C6:2 G5 C6:3', 'trumpet', 0.16);
       girl.hopV = 2.6;
       const c = sq.clock();
       S.confetti(c[0], c[1], c[2] + 0.4, PARTY, 40, undefined, 3);
     });
     for (let i = 0; i < 5; i++)
-      beat(STRIKE + (2.5 + i * 3.4) / DOWN, () => {
+      beat(STRIKE + 1.5 + i * 0.28, () => {
         const [x, z] = W(sx, 8.5 + i * 3.4);
         for (const d of [-3.4, 0, 3.4]) S.confetti(x + d, 3.4, z, PARTY, 14, undefined, 2);
       });
-    beat(STRIKE + 3.0, () => {
+    beat(STRIKE + 1.9, () => {
       sfx.clap();
       sq.cheer(3);
+    });
+    beat(LAMPS + 0.3, () => {
+      f.face = -1;
+      pose('arms');
     });
     if (u > STRIKE + 0.4 && u < END) pose(Math.floor(u / 0.3) % 2 ? 'cheer' : 'arms');
     /* they come, the two parcels before them */
@@ -1708,16 +1779,8 @@ export function fairy(S, fair) {
       sfx.giggle();
       sq.cheer(2);
     });
-    // how dark it is: a little less with every light, and nothing left of it once it strikes
-    const base =
-      u < LAMPS
-        ? 1
-        : u < STRING
-          ? 1 - 0.045 * (u - LAMPS) / STEP
-          : u < ROWS
-            ? 0.82 - 0.04 * ((u - STRING) / (ROWS - STRING))
-            : 0.78 - 0.2 * Math.min(1, (u - ROWS) / (6 * ROW));
-    dark.show(u < STRIKE ? base : 0.58 * (1 - ease((u - STRIKE) / 0.6)), list, look, u, holes);
+    // how dark it is: black, whatever lights there are; till all of them are on
+    dark.show(1 - ease((u - FULL) / 0.8), list, look, u, holes);
   };
 
   /* ---- the two parcels: her sister left, her unicorn right ---- */
@@ -1748,8 +1811,8 @@ export function fairy(S, fair) {
   // (how she feels: fair.mood)
   fair.parts.fairy = {
     both: () => open()[0] && open()[1],
-    /** she has seen the two parcels coming, or finds them there */
-    gifts: () => fair.at() === 'party' && !(film?.name === 'krijgt' && film.t - film.b < COME + 1.8)
+    /** from the fairy's no until both screens stand: what is going on here? */
+    puzzling: () => film?.name === 'vraagt' && !!film.b && (film.part || 0) < 3 && film.t - film.b > 0.9
   };
   const tear = i => {
     if (torn[i] > 2 || fair.at() !== 'party' || film) return;
@@ -1848,8 +1911,9 @@ export function fairy(S, fair) {
     TROT = 1.1, // (they let go, and the unicorn comes)
     BABY = 4.8,
     AFTER = SISTERS + TROT + BABY,
-    BESIDE = 0.57, // how close two sisters stand in it, and how close the unicorn does
+    BESIDE = 0.44, // how close two sisters stand in it, and how close the unicorn does
     NEAR = 0.68,
+    AFTERWARDS = 0.86,
     ASK = { glad: 6.4, apart: 8.4, turn: 9.2, star: 10.2, dunno: 14.4, look: 17.6, boat: 19, startle: 22.4, innocent: 23.6, after: 25.8, peek: 27.2, hic: 28.6, laugh: 30, end: 32.2 };
   // the baby's drawing in the hug, or null: its own
   let shows = null,
@@ -1888,19 +1952,26 @@ export function fairy(S, fair) {
       heart.scale.setScalar(Math.max(0.01, 1.3 * Math.min(1, k * 6) * (1 - ease((k - 0.65) / 0.35))));
     };
   let k = -1;
+  const PATIENCE = 2.5; // (how long one of them is waited for, and no longer: then it goes on with everybody where they are)
   const reunite = () => {
     const z = S.zus();
-    let meet = [];
+    let meet = [],
+      waited = 0,
+      came = false;
     k = -1;
     const to = (q, x, v, dt) => {
       const d = x - q.x;
       q.walking = Math.abs(d) > 0.02;
       q.x += Math.sign(d) * Math.min(Math.abs(d), v * dt);
+      // (seen from the side: walking, her view goes by where she is going)
+      if (q.walking) [q.dirX, q.dirZ] = [Math.sign(d), 0];
+      // (the stage itself says whether the unicorn's legs go: this tells it)
+      if (q === S.uni) q.strolling = q.walking;
       return !q.walking;
     };
-    /** the hug, till `k` is at its end; true while it lasts */
+    /** the hug, till `k` is at its end */
     const hug = (u, dt) => {
-      if (k >= AFTER) return false;
+      if (k >= AFTER) return;
       const near2 = !meet.length && !girl.walking,
         was = k,
         at = q => was < q && k >= q;
@@ -1915,7 +1986,11 @@ export function fairy(S, fair) {
           z.poseName = z.walking ? null : 'omA';
         }
         if (near2) girl.poseName = 'omA';
-        if (there) k = z ? 0 : SISTERS;
+        if (near2) waited += dt;
+        if (there || waited > PATIENCE) {
+          k = z ? 0 : SISTERS;
+          waited = 0;
+        }
       } else k += dt;
       const m = k - SISTERS - TROT,
         squeeze = (q, a) => Math.floor(q / a) % 2 === 1;
@@ -1947,8 +2022,14 @@ export function fairy(S, fair) {
         u.view = 'side';
         // (it waits a little to the side till it is its turn)
         const its = k >= SISTERS + 0.25 && m < BABY - 0.5;
-        const there = to(u, girl.x + (its ? NEAR : 1.35), its ? 1.3 : 1.6, dt);
-        if (its && !there && m > -dt) k = SISTERS + TROT - dt;
+        // (not before the girl is there, or it went along with her; and afterwards one small step back, to where it stays)
+        const there = (near2 || k >= 0) && to(u, girl.x + (its ? NEAR : m > 0 ? AFTERWARDS : 1.35), its ? 1.3 : m > 0 ? 0.6 : 1.6, dt);
+        // (the hug waits till it is there, once: what has begun is never taken back)
+        if (its && !came && m > -dt) {
+          waited += dt;
+          came = there || waited > PATIENCE;
+          if (!came) k = SISTERS + TROT - dt;
+        }
         u.face = -1;
         u.z += (girl.z - 0.14 - u.z) * Math.min(1, dt * 6);
         if (its) {
@@ -1968,10 +2049,12 @@ export function fairy(S, fair) {
         girl.poseName = null;
         if (z) z.poseName = null;
       }
-      return true;
     };
-    play('samen', (t, dt) => {
-      const u = S.uni;
+    play('samen', (now, dt) => {
+      const u = S.uni,
+        // as long as they hold each other the film's own clock stands still, just before they are glad. Held here, before anything looks at it:
+        // on a slow phone one step is long enough to go past that point, and what comes after the hug pulled the unicorn out of it again
+        t = (film.t = k < AFTER ? Math.min(now, ASK.glad - 0.05) : now);
       if (u) takeBaby(u);
       heartStep(dt);
       // (close by: this is what it was all for)
@@ -1989,13 +2072,12 @@ export function fairy(S, fair) {
         girl.walking = false;
         faceTo(girl, girl.x - 1);
       }
-      // (as long as they hold each other the film's own clock stands still, just before they are glad)
-      if (hug(u, dt)) film.t = Math.min(film.t, ASK.glad - 0.05);
+      hug(u, dt);
       if (u && !close) {
         // (beside her, and glad)
-        const there = to(u, girl.x + 0.86, 1.6, dt);
+        to(u, girl.x + AFTERWARDS, 1.6, dt);
         u.view = 'side';
-        u.face = t < ASK.turn && there ? -1 : 1;
+        u.face = t < ASK.turn ? -1 : 1;
         u.lean = 0;
       }
       once(ASK.glad, () => {
@@ -2083,11 +2165,10 @@ export function fairy(S, fair) {
         fair.parts.square?.cheer(1.6);
       });
       if (t > ASK.end) {
-        if (u) u.busy = false;
         stop();
         fair.go('ribbon');
       }
-    });
+    }, { most: ASK.end + AFTER + 12, then: () => fair.go('ribbon') });
   };
 
   f.onTap = () => {

@@ -27,7 +27,7 @@ round it, into it, or climbs or sits on it.** So mostly buildings, and besides t
 Read `docs/STYLE.md` before you draw: few clean pieces, round and chubby, dot eyes, warm dusty colours, held poses. Besides that, what often goes wrong:
 
 - **Everything has to be cut out.** What sticks out (arms, a rod, ears) is a `piece()`, not a printed line, or it is missing from the card.
-- Arms are one soft curve, no elbows, and hands do not cover the eyes.
+- Arms are one soft curve, no elbows, and hands do not cover the eyes. An arm is never drawn longer than it is, not in a hug either: whoever cannot reach stands closer.
 - Someone lying down lies: crown away from the feet, nose to the sky.
 - **One object is one thing.** Every part visibly joins the next: a wheel on its board, a ribbon that runs on under the lid, a bow with its knot and
   tails, a pipe that goes into something. No part floats beside or merely touches another. Draw a thing as one card where it does not have to

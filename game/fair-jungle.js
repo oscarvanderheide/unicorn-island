@@ -5,7 +5,7 @@
 // Everything with a colour of its own is the parrot's: the plants stay green and quiet, so the eye goes to him.
 //   fair.parts.parrot = { to(i), peck(), at() }   for the doors: where he sits (PERCH), and a peck at what he sits on
 import { THREE, slab, blob, paper, whiteEdge, ribbon, lazyTex, paperBump, PAPER } from './kit.js';
-import { cutout, piece, ink, line, rng, E, S as SM, C, P } from './cut.js';
+import { cutout, footOf, piece, ink, line, rng, E, S as SM, C, P } from './cut.js';
 import { SNAKE, PARROT } from './fair-jungle-cast.js';
 import { SPOTS } from './fair.js';
 import { tallGrass } from './tallgrass.js';
@@ -13,10 +13,15 @@ import { tallGrass } from './tallgrass.js';
 /* ---------------- flat drawings ---------------- */
 const pics = new Map();
 /** a drawing D ({ w, h, draw(g) }) as a flat card `high` steps high, its foot in the middle at 0; cut once per `key` */
-export function picture(key, D, high, border = 4, res = 1) {
+// `stands`: it stands on the ground with its lowest paper (footOf in cut.js); else the bottom of its drawing is at 0
+export function picture(key, D, high0, border = 4, res = 1, stands = false) {
+  const { low, pad } = stands ? footOf(D, 0, border) : { low: 0, pad: 0 },
+    unit = high0 / D.h,
+    high = high0 + pad * unit;
+  if (stands) key += '|stands';
   let m = pics.get(key);
   if (!m) {
-    const map = lazyTex(() => cutout(D.w, D.h, D.draw, PAPER, res, border));
+    const map = lazyTex(() => cutout(D.w, D.h + pad, D.draw, PAPER, res, border));
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 4;
     m = new THREE.MeshStandardMaterial({
@@ -29,9 +34,10 @@ export function picture(key, D, high, border = 4, res = 1) {
     });
     pics.set(key, m);
   }
-  const g = new THREE.PlaneGeometry((high * D.w) / D.h, high);
-  g.translate(0, high / 2, 0);
+  const g = new THREE.PlaneGeometry(D.w * unit, high);
+  g.translate(0, high / 2 - (pad + low) * unit, 0);
   const mesh = new THREE.Mesh(g, m);
+  if (stands) mesh.userData.stands = true;
   mesh.castShadow = true;
   return mesh;
 }
@@ -205,7 +211,7 @@ const trunkPic = {
   }
 };
 // the crown of a high tree: leaves all the way round, so it is whole from below and from the air too
-const treetop = (c1, c2, rib) => ({
+export const treetop = (c1, c2, rib) => ({
   w: 420,
   h: 330,
   draw(g) {
@@ -435,7 +441,7 @@ export function jungle(S, fair) {
     };
   const plant = ([kind, x, z, h, flip, y = 0], into = { trunk: tall, canopy: hang, curtain: hedge }[kind] || wood) => {
     const [D, border] = KINDS[kind],
-      m = picture('fair-' + kind, D, h, border);
+      m = picture('fair-' + kind, D, h, border, 1, !y && !['canopy', 'curtain'].includes(kind));
     m.position.set(x, y, clear(m, x, y, z));
     if (flip) m.rotation.y = Math.PI;
     into.add(m);
@@ -1128,11 +1134,12 @@ export function jungle(S, fair) {
       az: wz,
       fx: 0,
       fz: 0,
-      span: 16,
+      // (the doors whole, up to their point)
+      span: 20,
       tall: 10,
-      rise: 0.13,
+      rise: 0.12,
       riseTall: 0.16,
-      ly: 2.75,
+      ly: 3.2,
       fy: 0,
       dof: 0.35,
       range: 5
@@ -1173,7 +1180,7 @@ export function jungle(S, fair) {
       if (at(next ? 10.6 : 12.2)) {
         film = -1;
         S.stopPlay();
-        next?.watch();
+        if (next) next.watch();
       }
     }
   };
@@ -1299,8 +1306,7 @@ export function jungle(S, fair) {
       // the leaves: apart for good once she has pushed them, and for whoever is behind them already
       const open = leavesOpen(),
         there = stage();
-      // (not yet while the sea throws her through the air: the picture comes over these trees, fair-ashore.js)
-      front.visible = girl.z - oz > 41.4 && girl.y + (girl.lift || 0) < 4.2;
+      front.visible = girl.z - oz > 41.4;
       for (const q of ways) q.t.visible = q.w.visible = q.h.visible = q.is === there;
       for (const { is, w, hx, hz } of EDGES) {
         w[2] = is === there ? hx : -9;

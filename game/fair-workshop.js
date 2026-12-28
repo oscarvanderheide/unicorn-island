@@ -6,23 +6,24 @@
 //                  colour of the puddle, or of both
 //   the pogo stick its foot is a stamp. It stands at the sheet's near corner, in the picture from the first step on, and hops to the next spot and back, a
 //                  stamp under it each time: that is what it does. Once, soon after she has come in, it goes through a puddle, over the paper, onto
-//                  the heart and over the paper again. A tap: she rides it, and every hop stamps where it lands, each in another colour; straight out of the paint in that colour. A
-//                  finger steers; a tap on it and she is off
+//                  the heart and over the paper again. A tap: she rides it, and every hop stamps where it lands, all in the one colour that is on its foot: orange, until
+//                  it lands in a puddle, and then that one's. A finger steers; a tap on it and she is off, and it hops back to its place by itself
 //   the shapes     five blocks on the floor (fair-stamps.js): the one it lands on is what it stamps from then on
 //   the glitter    fair-glitter.js: heaps of it, to walk and hop through. It sticks to the paper. Only for pretty: it is on the roll and on the parcels too
 //   the snapper    fair-snapper.js. A jump on its nose cuts the sheet off the store roll, whenever she likes
 //   the sheet      with five stamps on it (or after a minute of printing without them) the snapper calls; cut loose, its far edge curls up and rocks. A tap on that: she pushes, and it
 //                  rolls up. Walking or hopping over it does nothing: whoever is still playing is left to play
-//   the big roll   taller than she is. A tap, or walking up against it: she rolls it to the stage door, trots round to its far end and shoves it in head
-//                  first. It sticks, twice: far too fat. The picture turns to the door for it. The potion comes out of her pocket by itself
-//   the potion     a tap, a drop, a pop, and the roll is a size smaller; after three it hops into her arms, her prints large on it
+//   the big roll   taller than she is. A tap, or walking up against it: she rolls it to the door, up against it, and once
+//                  more, harder. It is far longer than the door is wide. She plops down on her bottom. The picture turns to the door for it. Then the potion's button at the top blinks
+//   the potion     a tap on its button (or on the bottle over the roll): a drop, and the roll slowly shrinks a size. After three it hops into her arms, her
+//                  prints large on it. Nothing else starts it
 // The barn round it, and what stands along its walls: fair-barn.js.
 // How things stand follows from fair.at() (the plan, "The seam"): `sync` puts everything right after a reload or a jump.
 import { THREE, slab, card, ribbon, paper, whiteEdge } from './kit.js';
 import { E, C, S as SM, U, P, piece, ink } from './cut.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { STORY } from './story.js';
-import { SPOTS, LINES, PAPERS } from './fair.js';
+import { SPOTS, LINES, PAPERS, BARNDOOR, ARCH } from './fair.js';
 import { drawPrints, printPath, stampPts, SPARKS, SAMPLE } from './paperworks.js';
 import { snapper } from './fair-snapper.js';
 import { barn } from './fair-barn.js';
@@ -37,14 +38,11 @@ const WIDE = 6, // the sheet, in steps
   X1 = SX + WIDE / 2,
   Z0 = SZ - DEEP / 2,
   Z1 = SZ + DEEP / 2,
-  [DX, DOOR] = SPOTS.stage,
   WHITE = '#fbf8f0';
 const YELLOW = '#f2d86b',
   BLUE = '#8fc3e0',
   RED = '#e98f8f',
   ORANGE = '#f2a35e';
-// what the horse stamps, one after the other
-const STARS = [ORANGE, '#8fcf7a', '#a98bd8', YELLOW, RED, BLUE];
 const SHOE = 0.2, // how large a print is
   STAR = 0.34,
   GAP = 0.42,
@@ -52,12 +50,13 @@ const SHOE = 0.2, // how large a print is
   SMALL = 0.175, // what is left of its length after three drops, and it has grown a little slimmer too: 0.7 long and 0.12 thick, the same as in the fairy's arms
   SIZES = [1, 0.66, 0.38, SMALL],
   SLIM = [1, 0.96, 0.9, 0.8],
+  SHRINKS = 1.5, // a drop on it, and in so many seconds it is a size smaller
   LONG = DEEP / 2; // from its middle to its end
-// the stage door stands askew in its row (fair-square.js): the way in, from the workshop out to the square
-const SKEW = -0.82,
-  IN = [Math.sin(SKEW), Math.cos(SKEW)],
-  JAM = [DX - IN[0] * (LONG + 0.1), DOOR - IN[1] * (LONG + 0.1)], // the roll's middle, when its nose is stuck in the door
-  RUNUP = 1.35;
+// the workshop's door stands a little aslant: OUT is the way into the barn from it. The roll comes at it broadside, as it rolls: longer than the hole and nearly as high
+const OUT = [Math.sin(BARNDOOR.turn), Math.cos(BARNDOOR.turn)],
+  YAW = BARNDOOR.turn - Math.PI / 2,
+  JAM = [BARNDOOR.x + OUT[0] * (BIG + 0.3), BARNDOOR.z + OUT[1] * (BIG + 0.3)], // the roll's middle, when it is up against the door
+  RUNUP = 1.1;
 const ease = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k)),
   lerp = (a, b, k) => a + (b - a) * k,
   clamp01 = k => Math.max(0, Math.min(1, k));
@@ -68,8 +67,8 @@ const starPts = (r, n = 5) =>
     return [Math.cos(a) * q, Math.sin(a) * q];
   });
 
-/** the pogo stick: two grips, two pegs for her feet, a fat spring, and for a foot a big stamp, with what it stamps on it (`foot`: stampPts). Frame 1: the spring pushed in */
-const pogoOn = foot => ({
+/** the pogo stick: two grips, two pegs for her feet, a fat spring, and for a foot a big stamp, with what it stamps on it (`foot`: stampPts), in the colour `dye` it prints in. Frame 1: the spring pushed in */
+const pogoOn = (foot, dye) => ({
   w: 150,
   h: 276,
   size: 1.66,
@@ -93,7 +92,7 @@ const pogoOn = foot => ({
     // the stamp
     piece(g, '#c9975f', SM([[cx - 27, 212], [cx + 27, 212], [cx + 37, 228], [cx + 38, 254], [cx - 38, 254], [cx - 37, 228]]));
     piece(g, '#e8786e', C(cx - 34, 258, cx + 34, 258, 7));
-    piece(g, ORANGE, P(stampPts(foot, 17).map(([x, y]) => [x + cx, y + 234])), 0.4);
+    piece(g, dye, P(stampPts(foot, 17).map(([x, y]) => [x + cx, y + 234])), 0.4);
   }
 });
 const HAND = 0.3, // how far before her the stick is
@@ -427,6 +426,7 @@ export function workshop(S, fair) {
   let curl = 0, // how many steps of the sheet are rolled up
     drops = 0,
     size = 1,
+    thin = SLIM[0],
     squash = 0;
   const lies = { x: X0, z: SZ, yaw: 0 }; // where the big roll is, once it is loose
   const loosen = () => Object.assign(lies, { x: X0, z: SZ, yaw: 0 });
@@ -443,13 +443,14 @@ export function workshop(S, fair) {
 
   /* ---------------- the potion ---------------- */
   const bottle = new THREE.Group(),
-    shut = standCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 0) }, 1.7, 2.4),
-    open = standCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 2) }, 1.7, 2.4);
+    shut = partCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 0) }, 1.7, 2.4),
+    open = partCard({ ...STORY.drankje, draw: g => STORY.drankje.draw(g, 2) }, 1.7, 2.4);
   shut.position.y = open.position.y = -0.85;
   bottle.userData.live = bottle.userData.tapWhenVisible = bottle.userData.walkIn = true;
   bottle.visible = false;
   bottle.add(shut, open);
   root.add(bottle);
+  S.tap(bottle, () => pour(), 'flesje');
   const drop = card(
     [
       [0, 0.32],
@@ -511,7 +512,7 @@ export function workshop(S, fair) {
   };
 
   /* ---------------- the horse ---------------- */
-  const pogo = S.figure('pogo', pogoOn(2));
+  const pogo = S.figure('pogo', pogoOn(2, ORANGE));
   let ride = null, // { ph, t, from, air, go }
     ridden = 0,
     stamps = 0,
@@ -536,12 +537,17 @@ export function workshop(S, fair) {
   const shapes5 = blocks(S);
   let foot = 2,
     errand = false; // (sent to a shape by a tap: there, and home again)
+  // the one colour it prints in, to be seen on its foot too. A puddle changes it, and nothing else does
+  let dye = ORANGE;
+  const refoot = (shape, col) => {
+    if (shape === foot && col === dye) return;
+    foot = shape;
+    dye = col;
+    pogo.become(pogoOn(foot, dye));
+  };
   const takeShape = p => {
     shapes5.press(p);
-    if (p.kind !== foot) {
-      foot = p.kind;
-      pogo.become(pogoOn(foot));
-    }
+    refoot(p.kind, dye);
     sfx.thud(0.35);
     sfx.chime();
     S.confetti(ox + p.x, 0.2, oz + p.z, [p.col, '#fff6ee'], 12, undefined, 2.4);
@@ -551,7 +557,9 @@ export function workshop(S, fair) {
   const HOP = 0.52,
     HIGH = 0.55;
   /** the pogo stick lands in a puddle: blots of it fly round about, and lie there */
-  const splat = (p, x, z, col) => {
+  const splat = (p, x, z) => {
+    const col = mixed(p.is);
+    refoot(foot, col);
     sfx.splash(1);
     S.confetti(ox + x, 0.15, oz + z, [p.col, p.col, '#fff6ee'], 18, undefined, 3);
     wetFloor.tread(p, x, z, col, 0.42);
@@ -560,7 +568,7 @@ export function workshop(S, fair) {
         d = 1.1 + Math.random() * 1.1,
         [bx, bz] = [x + Math.cos(a) * d, z + Math.sin(a) * d * 0.8];
       // (on the boards only: not on her paper, nor in a puddle or a wall)
-      if (paintAt(bx, bz) || bx < 8 || bx > 22 || bz > 21.3 || bz < 10 || (bx > X0 - 0.2 && bx < X1 + 0.2 && bz > Z0 - 0.5 && bz < Z1 + 0.2) || shapes5.at(bx, bz)) continue;
+      if (paintAt(bx, bz) || bx < 8.9 || bx > 22 || bz > 21.3 || bz < 10 || (bx > X0 - 0.2 && bx < X1 + 0.2 && bz > Z0 - 0.5 && bz < Z1 + 0.2) || shapes5.at(bx, bz)) continue;
       blots.add(bx, bz, a, p.col);
     }
   };
@@ -569,22 +577,16 @@ export function workshop(S, fair) {
       z = pogo.z - oz,
       p = paintAt(x, z);
     if (p) {
-      ride.mix = stir(p, ride.n > 0 ? ride.mix : null);
-      ride.col = mixed(ride.mix);
-      ride.n = 8;
-      splat(p, x, z, ride.col);
+      splat(p, x, z);
       return;
     }
     const other = shapes5.at(x, z);
     if (other) return takeShape(other);
     jar.puff(x, z);
     stamps++;
-    // (out of the paint it stamps in that colour for a while. Else every time another)
-    const wetFoot = ride.n-- > 0,
-      col = wetFoot ? ride.col : STARS[stamps % STARS.length];
-    print(x, z, slant(stamps), foot, col);
+    print(x, z, slant(stamps), foot, dye);
     sfx.note([523, 587, 659, 784, 880][stamps % 5]);
-    S.confetti(pogo.x, 0.15, pogo.z, [col], 5, S.starGeo, 1.5);
+    S.confetti(pogo.x, 0.15, pogo.z, [dye], 5, S.starGeo, 1.5);
   };
   /** on its pegs, both hands on the grips; `up`: how high its foot is, `down`: how far the spring is pushed in (0 .. 1) */
   const saddle = (up, down = 0) => {
@@ -635,7 +637,7 @@ export function workshop(S, fair) {
       if (Math.abs(dx) > 0.15) pogo.face = dx < 0 ? -1 : 1;
       // (it keeps to the workshop: not out by the little door)
       girl.x = pogo.x;
-      if (girl.x - ox + dx * far > LINES.fronts.x + 1.2 || dx > 0) S.move(girl, dx * far, dz * far);
+      if (girl.x - ox + dx * far > BARNDOOR.x + 1 || dx > 0) S.move(girl, dx * far, dz * far);
       pogo.x = girl.x;
       pogo.z = girl.z - 0.05;
       const up = Math.max(0, 4 * HIGH * ride.air * (1 - ride.air));
@@ -654,9 +656,11 @@ export function workshop(S, fair) {
     girl.poseName = null;
     const x = girl.x,
       z = girl.z,
+      // (out of its way: it hops home as soon as she is off)
+      s = pogo.x > ox + HOME[0] ? 1 : -1,
       to = [
-        [x - 1.05, z + 0.1],
-        [x + 1.05, z + 0.1],
+        [x + s * 1.05, z + 0.1],
+        [x - s * 1.05, z + 0.1],
         [x, z + 0.7],
         [x, z - 0.7]
       ].find(p => S.free(p[0], p[1])) || [x, z + 0.3];
@@ -673,6 +677,10 @@ export function workshop(S, fair) {
         if (k < 1) return;
         S.stopPlay();
         was = null;
+        // back to where it stands, by itself
+        if (Math.hypot(pogo.x - ox - HOME[0], pogo.z - oz - HOME[1]) < 0.05) return;
+        goTo(HOME);
+        sfx.boing();
       }
     });
     // (still up on it, till the hop begins: a stopped toy puts her on the ground)
@@ -695,7 +703,7 @@ export function workshop(S, fair) {
       () => {
         if (S.playing()) return;
         if (home) landed();
-        ride = { ph: 'up', off: pogo.face * HAND, t: 0, from: [girl.x, girl.z], air: -1, col: null, n: 0 };
+        ride = { ph: 'up', off: pogo.face * HAND, t: 0, from: [girl.x, girl.z], air: -1 };
         girl.view = 'side';
         S.play(riding);
         sfx.boing();
@@ -720,7 +728,6 @@ export function workshop(S, fair) {
     }
     sfx.boing();
   };
-  let paw = null; // (the colour on its foot)
   const landed = () => {
     [pogo.x, pogo.z] = home.to;
     pogo.lift = 0;
@@ -728,16 +735,13 @@ export function workshop(S, fair) {
       x = pogo.x - ox,
       z = pogo.z - oz;
     if (m === 'dip') {
-      const p = paintAt(x, z);
-      paw = mixed(p.is);
-      splat(p, x, z, paw);
+      splat(paintAt(x, z), x, z);
     } else if (m === 'foot') takeShape(shapes5.at(x, z));
     else if (m) {
-      const col = paw || STARS[way.length % STARS.length];
       jar.puff(x, z);
-      print(x, z, slant(way.length), foot, col);
+      print(x, z, slant(way.length), foot, dye);
       sfx.note([523, 587, 659, 784, 880][way.length % 5]);
-      S.confetti(pogo.x, 0.15, pogo.z, [col], 5, S.starGeo, 1.5);
+      S.confetti(pogo.x, 0.15, pogo.z, [dye], 5, S.starGeo, 1.5);
     }
     if (m) {
       // (and on; or, the last one done or somebody wants to ride it, it stays or goes home)
@@ -746,24 +750,28 @@ export function workshop(S, fair) {
       return;
     }
     // (one star at each end: more on top of them is a smudge)
-    if (home.star && calls < 3) loose[foot].add(pogo.x - ox, pogo.z - oz, slant(calls), STARS[calls % STARS.length]);
-    errand = false;
+    if (home.star && calls < 3) loose[foot].add(pogo.x - ox, pogo.z - oz, slant(calls), dye);
     home = null;
+    // (a shape was tapped while it hopped home: off to that one)
+    if (way.length) leg();
+    else errand = false;
   };
   for (const p of shapes5.list)
     S.tap(
       p.g,
       () => {
-        if (ride || home || S.playing() || film || stage() !== 'asked') return shapes5.press(p), sfx.thud(0.3);
+        if (ride || S.playing() || film || stage() !== 'asked') return shapes5.press(p), sfx.thud(0.3);
         errand = true;
         way = [[p.x, p.z, 'foot']];
-        leg();
+        if (!home) leg();
       },
       'stempel' + p.kind
     );
   // (wherever she left it, it hops back to its corner by itself before the roll comes)
   const clearPogo = () => {
     way = [];
+    // (it may be on its way already)
+    if (home && Math.hypot(home.to[0] - ox - HOME[0], home.to[1] - oz - HOME[1]) < 0.05) return;
     goTo(HOME);
   };
 
@@ -865,8 +873,8 @@ export function workshop(S, fair) {
     girl.face = -1;
     girl.view = 'side';
   };
-  // the picture turns to the stage door: the roll lies before it from the left to the right, and she is at its far end
-  const TO_DOOR = { fx: 1, fz: 1, lag: 1, side: 99, near: 99, span: 11, tall: 9, rise: 0.4, riseTall: 0.55, yaw: 1.12, ly: 0.75, dof: 0.25, range: 4 };
+  // the picture turns to the door: the roll before it, and she behind the roll
+  const TO_DOOR = { fx: 1, fz: 1, lag: 1, side: 99, near: 99, span: 11, tall: 9, rise: 0.46, riseTall: 0.55, yaw: 0.4, ly: 0.9, dof: 0.25, range: 4 };
   const turnBy = (dx, r) => (spin.rotation.z += dx / r);
   const rollUp = () => {
     if (!ready()) return;
@@ -894,13 +902,11 @@ export function workshop(S, fair) {
     if (stage() !== 'paper' || film || S.playing()) return;
     if (after()) {
       // (she knows by now: straight to the potion)
-      film = { ph: 'bottle', t: 0, v: 0, n: 0, s: 0 };
+      film = { ph: 'wait', t: 0, v: 0, n: 0, s: 0 };
       delete pushing.shot;
       delete pushing.look;
-      bottle.visible = true;
-      bottle.scale.setScalar(1);
       S.play(pushing);
-      sfx.chime();
+      callPotion();
       return;
     }
     film = { ph: 'roll', t: 0, v: 0, n: 0, s: 0, up: { x: girl.x, z: girl.z, k: 0 } };
@@ -912,18 +918,42 @@ export function workshop(S, fair) {
     if (stage() !== 'paper' || film || S.playing()) return;
     S.walkThen(ox + X0 + BIG + 0.45, oz + SZ + 0.8, startDoor, 1.6);
   };
+  // the button at the top blinks until she taps it. The first time the bottle comes out of it, and over the roll; then every tap is a drop
+  const callPotion = () => {
+    phase('wait');
+    asked = true;
+    icon = S.potion(pour, true) || icon;
+  };
+  let asked = false,
+    icon = [170, 40];
   const pour = () => {
-    if (!film || film.ph !== 'wait') return;
-    phase('drop');
-    drop.visible = true;
+    if (film?.ph !== 'wait') return;
+    icon = S.potion(pour, false) || icon;
     sfx.gulp();
+    if (bottle.visible) {
+      phase('drop');
+      drop.visible = true;
+      return;
+    }
+    const cam = S.camera.position,
+      v = new THREE.Vector3((icon[0] / innerWidth) * 2 - 1, 1 - (icon[1] / innerHeight) * 2, 0.5).unproject(S.camera).sub(cam).normalize(),
+      far = 0.6 * Math.hypot(cam.x - ox - lies.x, cam.y, cam.z - oz - lies.z);
+    film.out = [cam.x - ox + v.x * far, cam.y + v.y * far, cam.z - oz + v.z * far];
+    bottle.position.set(...film.out);
+    bottle.scale.setScalar(0.3);
+    bottle.visible = true;
+    sfx.chime();
+    phase('bottle');
+  };
+  const putAway = () => {
+    if (asked) S.potion(null);
+    asked = false;
   };
   const pushing = {
     walks: false,
-    touch() {
-      pour();
-      return true;
-    },
+    touch: () => true,
+    // (the bottle itself, over the roll, is as good as its button)
+    lets: o => film?.ph === 'wait' && inside(o, bottle),
     step(dt, inp) {
       const f = film;
       f.t += dt;
@@ -959,11 +989,11 @@ export function workshop(S, fair) {
       // (the picture glides from her to the door)
       if (pushing.look) {
         const k = 1 - Math.exp(-dt * 2.2);
-        pushing.look = [lerp(pushing.look[0], ox + 8.6, k), lerp(pushing.look[1], oz + 15.4, k)];
+        pushing.look = [lerp(pushing.look[0], ox + 9.8, k), lerp(pushing.look[1], oz + 17.2, k)];
       }
-      const back = [JAM[0] - IN[0] * RUNUP, JAM[1] - IN[1] * RUNUP];
+      const back = [JAM[0] + OUT[0] * RUNUP, JAM[1] + OUT[1] * RUNUP];
       if (f.ph === 'roll') {
-        // over to the door, and swinging round as it goes: she pushes at the end that has to go in
+        // over to the door, she behind it
         f.v = Math.min(2.4, f.v + dt * 4);
         const len = Math.hypot(back[0] - X0, back[1] - SZ),
           d = Math.min(f.v * dt, len - f.s);
@@ -971,37 +1001,25 @@ export function workshop(S, fair) {
         const k = f.s / len;
         lies.x = lerp(X0, back[0], k);
         lies.z = lerp(SZ, back[1], k);
-        lies.yaw = SKEW * ease(k);
+        lies.yaw = YAW * ease(k);
         turnBy(d, BIG);
-        by(BIG + 0.4, 0.8, f.up);
+        by(BIG + 0.4, lerp(0.8, 0.1, ease(k)), f.up);
         girl.poseName = 'hold';
         pushing.walks = true;
         if (Math.floor(f.t / 0.5) !== Math.floor((f.t - dt) / 0.5)) sfx.rustle(0.5);
-        if (k > 0.999) phase('round');
-        return;
-      }
-      if (f.ph === 'round') {
-        // she trots round to its far end
-        const k = Math.min(1, f.t / 1.2),
-          turn = Math.min(1, k / 0.68),
-          last = Math.max(0, (k - 0.68) / 0.32);
-        by(lerp(BIG + 0.4, 0, last), lerp(0.8, -LONG - 0.42, turn));
-        girl.face = k < 1 ? 1 : -1;
-        girl.poseName = null;
-        pushing.walks = true;
-        if (k < 1) return;
-        f.v = 0;
-        phase('run');
+        if (k > 0.999) phase('run');
         return;
       }
       if (f.ph === 'run') {
-        // head first into the door; the second time harder
+        // up against the door; the second time harder
+        const was = f.n === f.was ? f.s : 0;
         f.v = Math.min(f.n ? 5 : 3, f.v + dt * (f.n ? 12 : 6));
-        f.s = Math.min(RUNUP, (f.n === f.was ? f.s : 0) + f.v * dt);
+        f.s = Math.min(RUNUP, was + f.v * dt);
         f.was = f.n;
-        lies.x = back[0] + IN[0] * f.s;
-        lies.z = back[1] + IN[1] * f.s;
-        by(0, -LONG - 0.42);
+        lies.x = back[0] - OUT[0] * f.s;
+        lies.z = back[1] - OUT[1] * f.s;
+        turnBy(f.s - was, BIG);
+        by(BIG + 0.4, 0.1);
         girl.poseName = 'hold';
         pushing.walks = true;
         if (f.s < RUNUP) return;
@@ -1009,19 +1027,21 @@ export function workshop(S, fair) {
         squash = 1;
         sfx.bonk(1, f.n > 1 ? 0.7 : 1);
         sfx.thud(f.n > 1 ? 1 : 0.6);
-        for (const y of [0.5, 1.8]) S.confetti(ox + DX + 0.3, y, oz + DOOR - 0.3, ['#efe6d4', '#d9c9a8', RED], f.n > 1 ? 14 : 7, undefined, 2.4);
+        for (const y of [0.5, 1.8]) S.confetti(ox + BARNDOOR.x + 0.3, y, oz + BARNDOOR.z + 0.1, ['#efe6d4', '#d9c9a8', RED], f.n > 1 ? 14 : 7, undefined, 2.4);
         phase(f.n > 1 ? 'sit' : 'back');
         f.g0 = [girl.x, girl.z];
         return;
       }
       if (f.ph === 'back') {
-        // it bounces off, and she steps back with it
-        const k = RUNUP * (1 - ease(f.t / 0.6));
-        lies.x = back[0] + IN[0] * k;
-        lies.z = back[1] + IN[1] * k;
-        by(0, -LONG - 0.42);
+        // it rolls back from it, and she steps back with it
+        const was = lies.x,
+          k = RUNUP * (1 - ease(f.t / 0.6));
+        lies.x = back[0] - OUT[0] * k;
+        lies.z = back[1] - OUT[1] * k;
+        turnBy(was - lies.x, BIG);
+        by(BIG + 0.4, 0.1);
         girl.poseName = f.t < 0.6 ? 'duw' : null;
-        if (f.t > 1.3) {
+        if (f.t > 1.5) {
           f.v = 0;
           phase('run');
         }
@@ -1030,58 +1050,56 @@ export function workshop(S, fair) {
       if (f.ph === 'sit') {
         // plop, on her bottom; and up again
         const k = Math.min(1, f.t / 0.35);
-        girl.x = f.g0[0] - IN[0] * 0.7 * k;
-        girl.z = f.g0[1] - IN[1] * 0.7 * k;
+        girl.x = f.g0[0] + OUT[0] * 0.7 * k;
+        girl.z = f.g0[1] + OUT[1] * 0.7 * k;
         girl.lift = f.t < 0.35 ? Math.sin(k * Math.PI) * 0.35 : 0;
         girl.poseName = f.t < 1.7 ? 'sit' : null;
         if (f.t - dt < 0.35 && f.t >= 0.35) {
           sfx.thud(0.5);
           sfx.giggle();
         }
-        if (f.t > 2.3) {
-          phase('bottle');
-          bottle.visible = true;
-          sfx.chime();
-        }
+        if (f.t > 2.3) callPotion();
         return;
       }
-      const over = [lies.x, 2 * BIG * size * SLIM[drops] + 0.98, lies.z];
+      const over = [lies.x, 2 * BIG * size * thin + 0.98, lies.z];
       if (f.ph === 'bottle') {
-        // out of her pocket, up past her face, and over the roll
-        const k = ease(f.t / 1.6),
-          px = girl.x - ox + 0.15,
-          pz = girl.z - oz + 0.1;
-        bottle.position.set(lerp(px, over[0], ease((f.t - 0.7) / 0.9)), lerp(0.5, over[1], k), lerp(pz, over[2], k));
-        girl.poseName = f.t > 0.8 ? 'wijs' : null;
-        if (f.t > 1.7) phase('wait');
+        // out of its button, and over the roll
+        const k = ease(f.t / 1.1);
+        bottle.position.set(lerp(f.out[0], over[0], k), lerp(f.out[1], over[1], k) + Math.sin(k * Math.PI) * 0.3, lerp(f.out[2], over[2], k));
+        bottle.scale.setScalar(lerp(0.3, 1, k));
+        girl.poseName = 'wijs';
+        if (f.t < 1.25) return;
+        phase('drop');
+        drop.visible = true;
         return;
       }
       if (f.ph === 'wait') {
-        bottle.position.set(
-          over[0],
-          lerp(bottle.position.y, over[1], Math.min(1, dt * 5)) + Math.sin(time * 4) * 0.004,
-          over[2]
-        );
+        if (bottle.visible) bottle.position.set(over[0], lerp(bottle.position.y, over[1], Math.min(1, dt * 5)) + Math.sin(time * 4) * 0.004, over[2]);
         girl.poseName = 'wijs';
-        // (it twinkles)
-        if (Math.floor(f.t / 0.7) !== Math.floor((f.t - dt) / 0.7))
-          S.confetti(ox + bottle.position.x, bottle.position.y, oz + bottle.position.z, ['#ee5f97', '#ffe9a8'], 4, S.starGeo, 1.2);
-        // (nobody has to know: after a while it drips by itself)
-        if (f.t > (drops ? 2.6 : 8)) pour();
         return;
       }
       if (f.ph === 'drop') {
         const fall = ease((f.t - 0.22) / 0.3),
-          top = 2 * BIG * size * SLIM[drops];
+          top = 2 * BIG * size * thin;
         drop.visible = f.t > 0.2 && fall < 1;
         drop.position.set(over[0], lerp(over[1] - 0.7, top, fall), over[2]);
         if (fall < 1) return;
         drops++;
-        size = SIZES[drops];
         squash = -1.3;
         sfx.pop();
+        sfx.tune('A5 G5 E5 D5 C5 A4', 'musicbox', 0.1, 0.8);
         S.confetti(ox + lies.x + 0.3, BIG * size + 0.5, oz + lies.z + 0.3, ['#ee5f97', '#fbc3d6', WHITE], 16, S.starGeo, 2.4);
-        if (drops < 3) return phase('wait');
+        phase('shrink');
+        return;
+      }
+      if (f.ph === 'shrink') {
+        // slowly, so that it is seen to shrink
+        const k = ease(f.t / SHRINKS);
+        size = lerp(SIZES[drops - 1], SIZES[drops], k);
+        thin = lerp(SLIM[drops - 1], SLIM[drops], k);
+        bottle.position.y = lerp(bottle.position.y, over[1], Math.min(1, dt * 5));
+        if (f.t < SHRINKS + 0.15) return;
+        if (drops < 3) return callPotion();
         sfx.chime();
         phase('catch');
         f.g0 = [girl.x, girl.z];
@@ -1096,6 +1114,7 @@ export function workshop(S, fair) {
         if (k > 0) carry(k);
         if (f.t < 1.35) return;
         bottle.visible = false;
+        putAway();
         film = null;
         S.stopPlay();
         girl.hopV = 2;
@@ -1128,13 +1147,12 @@ export function workshop(S, fair) {
   const tapRoll = () => (stage() === 'asked' ? rollUp() : stage() === 'paper' ? toDoor() : 'on');
   S.tap(roll, tapRoll, 'rol');
 
-  // the row of fronts stands before the lens on both sides of the stage door: a tap on it is for what lies behind, so through the door
-  S.groundTap(x => {
-    const F = LINES.fronts.x,
-      inShop = girl.x - ox > F;
-    if (Math.abs(x - ox - F) > 0.35 || !fair.gate('stage') || S.where() !== 'regenboog') return false;
-    if (girl.z - oz > LINES.wall.z - 1 || Math.abs(girl.x - ox - F) > 9) return false;
-    S.walkThen(ox + F + (inShop ? -1.3 : 1.3), oz + DOOR, () => {}, 0.5);
+  // the wall round the door, down to the front: a tap on it, or behind it, is for the door too
+  S.groundTap((x, z) => {
+    const F = LINES.fronts.x;
+    if (S.where() !== 'regenboog' || !fair.gate('stage') || girl.x - ox < F || girl.z - oz > LINES.wall.z - 1) return false;
+    if (x - ox < F - 3 || x - ox > F + 0.9 || z - oz < LINES.barn.west || z - oz > LINES.wall.z - 1) return false;
+    fair.parts.gateway?.();
     return true;
   });
 
@@ -1223,7 +1241,10 @@ export function workshop(S, fair) {
     calls = 0;
     curl = curled = played = squash = near = drops = 0;
     size = 1;
+    thin = SLIM[0];
+    putAway();
     loosen();
+    refoot(foot, ORANGE);
     wet = pool = was = null;
     bottle.visible = drop.visible = false;
     bottle.scale.setScalar(1);
@@ -1243,6 +1264,8 @@ export function workshop(S, fair) {
   fair.parts.wrapping = wrapping;
   /** is the small roll in her arms, hers to give? */
   fair.parts.holdsRoll = () => fair.at() === 'small' && !fair.parts.rollTaken && !film;
+  /** is the big roll on its way to the door? (it stands open for it: fair-barn.js) */
+  fair.parts.rolling = () => !!film && stage() === 'paper';
   fair.parts.rollPaper = giftPaper;
   return {
     step({ dt, time: now }) {
@@ -1265,6 +1288,8 @@ export function workshop(S, fair) {
       const x = girl.x - ox,
         z = girl.z - oz,
         inShop = here && x > LINES.fronts.x && z < LINES.wall.z;
+      // (nobody sees her between the gate and the door: she is through in no time)
+      if (here && !S.playing() && x > ARCH.work[0] + 0.6 && x < BARNDOOR.x - 0.4 && z > 15 && z < 18.4) S.slow(1.7);
       if (then && !S.playing()) {
         const f = then;
         then = null;
@@ -1273,7 +1298,7 @@ export function workshop(S, fair) {
       squash *= Math.exp(-dt * 7);
       shut.visible = !drops && film?.ph !== 'drop';
       open.visible = !shut.visible;
-      bottle.scale.setScalar(film?.ph === 'wait' ? 1 + 0.08 * Math.sin(time * 6) : bottle.scale.x);
+      if (film?.ph === 'wait') bottle.scale.setScalar(1 + 0.06 * Math.sin(time * 4));
       bottle.rotation.z = lerp(
         bottle.rotation.z,
         film?.ph === 'drop' ? 2.3 : film?.ph === 'wait' ? 0.25 + Math.sin(time * 3) * 0.12 : 0,
@@ -1341,7 +1366,7 @@ export function workshop(S, fair) {
           if (inShop && !S.playing() && girl.walking && was0x !== null && x < was0x - 0.001 && x > X0 && x < X0 + BIG + 0.42 && Math.abs(z - SZ) < LONG) startDoor();
         }
         if (film?.ph !== 'catch') {
-          layRoll(lies.x - rock, lies.z, lies.yaw, BIG * SLIM[drops]);
+          layRoll(lies.x - rock, lies.z, lies.yaw, BIG * thin);
           if (rock) spin.rotation.z = rock / BIG;
         }
       }
@@ -1403,6 +1428,7 @@ export function workshop(S, fair) {
           stamps,
           glitter: kept.filter(p => p[3] === 4).length,
           foot,
+          dye,
           grains: jar.state(),
           hearts: kept.filter(p => p[3] === 3).length,
           snap: snap.state(),
@@ -1427,11 +1453,11 @@ export function workshop(S, fair) {
     },
     spots: { vel: [SX, 0, SZ], rol: [X0, BIG, SZ] },
     shots: [
-      // (no paper yet: a step back, so that from the stage door on she sees the empty crocodile and the rack with the rolls)
+      // (no paper yet: a step back, so that from the door on she sees the empty crocodile and the rack with the rolls)
       {
         name: 'werkplaats-kiezen',
         when: () => stage() === 'asked' && fresh === 0,
-        zone: [LINES.fronts.x, 4, 26, 27.5],
+        zone: [ARCH.work[0] + 0.4, 4, 26, 27.5],
         pad: 0,
         ax: SX - 1.1,
         az: SZ - 0.5,
@@ -1449,10 +1475,10 @@ export function workshop(S, fair) {
         dof: 0.3,
         range: 5
       },
-      // the whole workshop in one calm picture, from the stage door to the horse
+      // the whole workshop in one calm picture, from the door to the rack
       {
         name: 'werkplaats',
-        zone: [LINES.fronts.x, 4, 26, 27.5],
+        zone: [ARCH.work[0] + 0.4, 4, 26, 27.5],
         pad: 0,
         ax: SX - 1.2,
         az: SZ - 0.5,

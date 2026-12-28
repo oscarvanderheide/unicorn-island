@@ -13,7 +13,7 @@
 //   the pot    a tap rattles its lid. All the cups flat out at once: off goes the lid, on a fountain of bubbles
 // Nothing is saved.
 import { THREE, card, slab, circlePts, paper, whiteEdge } from './kit.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { BITS } from './fair-folk.js';
 import {
   ROUND,
@@ -116,7 +116,7 @@ export function teacups(S, fair) {
       parts = {};
     for (const [name, list, k] of specs)
       parts[name] = list.map(spec => {
-        const m = standCard(spec, spec.h / k);
+        const m = partCard(spec, spec.h / k);
         m.visible = false;
         g.add(m);
         return m;
@@ -173,7 +173,7 @@ export function teacups(S, fair) {
   /* ---------------- bubbles out of the spout: they drift up; a tap, or time, and one bursts ---------------- */
   const [ox, oz] = S.at([0, 0]);
   const bubbles = Array.from({ length: 14 }, () => {
-    const m = standCard(BITS.bel, 1);
+    const m = partCard(BITS.bel, 1);
     m.visible = false;
     m.userData.walkIn = true;
     root.add(m);
@@ -316,8 +316,8 @@ export function teacups(S, fair) {
 
   /* ---------------- who lives in the last cup, in its hot bath ---------------- */
   const bath = S.figure('kermiscapibara', BATHER),
-    orange = standCard(ORANGE, 0.27),
-    jets = [0, 1].map(f => standCard(JET(f), 0.75)),
+    orange = partCard(ORANGE, 0.27),
+    jets = [0, 1].map(f => partCard(JET(f), 0.75)),
     // (`does`: calm, look, sink, under, up, blow, land; `t` for how long; `high` the jet; `fly` how far the orange is off its head)
     hot = {
       kind: 'bath',

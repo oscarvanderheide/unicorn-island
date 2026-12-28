@@ -4,11 +4,11 @@
 //            its awning; its mat and its wares lie out on the street
 //   gates    west to the bridge: blue bars, and the garden has grown out through the arch and up the house, with a hedge in lamplight
 //            behind it; east to the workshop: two barn doors with a footprint on
-//            each; between them a sheet with prints hangs in the light. Behind each a short alley. They read fair.gate() every frame
+//            each; between them a sheet with prints hangs in the light. Behind the garden's a short alley, behind the workshop's one wall. They read fair.gate() every frame
 //   white    the same street as blank card: dark windows, no wares, no lights, and struts with tape behind it
 // One half is the mirror of the other, about the middle of the street (x = -3).
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge, rng } from './kit.js';
-import { ARCH, LINES, SPOTS } from './fair.js';
+import { ARCH, LINES, SPOTS, BARNDOOR } from './fair.js';
 import { sweep } from './fair-dark.js';
 import { townhall } from './fair-townhall.js';
 
@@ -208,7 +208,7 @@ export function street(S, fair) {
       R = rng(3),
       F = LINES.fronts;
     g.userData.live = g.userData.walkIn = true;
-    g.add(slab(box(F.west + 0.1, 4.8, F.x + 0.6, LINES.wall.z - 0.5), 0.026, 0.006, paper(base), whiteEdge));
+    g.add(slab(box(F.west + 0.1, 4.8, F.x + 0.3, LINES.wall.z - 0.5), 0.026, 0.006, paper(base), whiteEdge));
     for (let r = 0; r < 24; r++)
       for (let i = 0; i < 21; i++) {
         const z = 26 - r * 0.86,
@@ -686,9 +686,10 @@ export function street(S, fair) {
     [mirror, '#eec07c', '#dba35f']
   ]) {
     // the alley: high along the north, low along the south, or it hides her
-    wall(2.6, m(0) ? col : '#5c9f66', [m(-9.1), 15.7], [m(-12.6), 15.7]);
-    // (it narrows towards the bridge and the stage door, so that a push that way ends up in the middle)
-    wall(0.55, low, [m(-10.75), 18.5], [m(-11.7), 18.5], [m(-12.45), 17.95]);
+    // (behind the workshop's gate nobody ever looks: she is through its other door, in the barn, before the picture is there. One bare wall, seen through the arch)
+    wall(2.6, m(0) ? col : '#5c9f66', [m(-9.1), 15.7], [m(0) ? 7.5 : -12.6, 15.7]);
+    // (it narrows towards the bridge, so that a push that way ends up in the middle)
+    if (!m(0)) wall(0.55, low, [m(-10.75), 18.5], [m(-11.7), 18.5], [m(-12.45), 17.95]);
     // on the garden's side it is a hedge: that is what one sees through the arch (its flowers and its lamps: `shine`, below)
     if (!m(0)) {
       const g = place(airy, -9.1, 15.79);
@@ -726,7 +727,12 @@ export function street(S, fair) {
         i * 0.66
       );
   }
-  wall(2.5, '#eec07c', [6.6, 15.7], [7.5, 16.15]);
+  // (the way to the workshop's other door: nothing to be seen of it, but she keeps to it)
+  for (const [x0, z0, x1, z1] of [
+    [6.2, 15.75, BARNDOOR.x + 0.3, BARNDOOR.z - 0.95],
+    [4.7, 18.0, BARNDOOR.x - 0.35, BARNDOOR.z + 0.85]
+  ])
+    post(x0, z0, -Math.atan2(z1 - z0, x1 - x0), 0, Math.hypot(x1 - x0, z1 - z0));
 
   /* ---------------- the gumball machine, by the sweet shop's wall: as tall as the girls ---------------- */
   const GUMS = [1.62, 10.3],
@@ -1060,7 +1066,7 @@ export function street(S, fair) {
         k = l / Math.hypot(on, to);
       return [(nx * on + nz * to) * k, (nz * on - nx * to) * k];
     }
-    return null;
+    return fair.parts.steerDoor?.(ix, iz) ?? null;
   });
   /* ---------------- the garden's gate: two leaves of blue bars that swing in ---------------- */
   const [gx, gz, gr] = ARCH.garden,
@@ -1085,15 +1091,22 @@ export function street(S, fair) {
     });
   /** right through a gate, whichever side she is on: to the alley's far end, or out onto the street */
   const through = (gate, far) => {
-    const [x, z, r] = gate,
+    // (behind the workshop's: through its other door too)
+    const inner = gate === ARCH.work ? [[7, BARNDOOR.z - 0.05]] : [],
+      [x, z, r] = gate,
       at = d => [x + Math.sin(r) * d, z + Math.cos(r) * d],
       a = side(gate),
       // (the gates stand aslant: right beside the arch, along the houses, she is past its line and still on the street)
       street = a > 0 || (S.girl.x - S.at([x, z])[0]) * (x < -3 ? -1 : 1) < -0.5;
     // down the middle of the arch, from before it to behind it: a straight line past the post kept her shuffling against it
     const way = street
-      ? [...(a > 1.1 || a < 0.5 ? [at(0.95)] : []), at(-0.9), far]
-      : [...(a < -1.1 ? [at(-0.95)] : []), at(0.95), at(2.1)];
+      ? [...(a > 1.1 || a < 0.5 ? [at(0.95)] : []), at(-0.9), ...inner, far]
+      : [
+          ...(inner.length && S.girl.x - S.at([0, 0])[0] > 7.6 ? [far, ...inner] : []),
+          ...(a < -1.1 ? [at(-0.95)] : []),
+          at(0.95),
+          at(2.1)
+        ];
     const next = () => {
       const p = way.shift();
       if (p) S.walkThen(...S.at(p), next, way.length ? 0.3 : 0.5);
@@ -1118,8 +1131,10 @@ export function street(S, fair) {
   };
   const GATE = {
     garden: [ARCH.garden, [-12.1, 17], 'bridge'],
-    work: [ARCH.work, [SPOTS.stage[0] + 2.2, SPOTS.stage[1]], 'stage']
+    work: [ARCH.work, [BARNDOOR.x + 1.35, BARNDOOR.z + 0.15], 'stage']
   };
+  // (the barn's door has it: fair-barn.js)
+  fair.parts.gateway = () => through(...GATE.work);
   for (const { hinge } of leaves) {
     hinge.userData.tapWhenVisible = true;
     S.tap(hinge, () => (fair.gate('bridge') ? through(...GATE.garden) && undefined : sfx.knock()), 'tuinhek');
@@ -1151,7 +1166,7 @@ export function street(S, fair) {
     }
     return false;
   });
-  /* ---------------- the workshop's: two barn doors that slide apart along a rail, a big footprint in paint on each, and behind them the alley in
+  /* ---------------- the workshop's: two barn doors that slide apart along a rail, a big footprint in paint on each, and behind them one wall in
      lamplight. In the white street all of that is blank too, shut and open. Only the round handle of the left door keeps its colour: the one
      coloured thing there is, small, to be found by looking ---------------- */
   const [wx, wz, wr] = ARCH.work,
@@ -1419,18 +1434,18 @@ export function street(S, fair) {
       }
       return best;
     },
-    // (a lantern by its number, a window by the row its house stands in, from 10; colour by how far from the town hall, a house all at once)
+    // (a lantern by its number, a window by the row its house stands in, from 10; colour by how far up the street, a house all at once)
     key = (x, z, lit) => {
       const post = LANTERNS.findIndex(([a, b]) => Math.hypot(a - x, b - z) < 0.5),
         front = post < 0 ? whose(x, z) : null;
       if (lit) return post >= 0 ? post : front ? 10 + ROWS.indexOf(front[1]) : 10;
-      return front ? front[1] : post >= 0 ? LANTERNS[post][1] : z;
+      return -(front ? front[1] : post >= 0 ? LANTERNS[post][1] : z);
     },
     halves = [
       sweep(town, key),
       sweep(blank, (x, z) => key(x, z, false)),
-      sweep(floorGay, (x, z) => z),
-      sweep(floorWhite, (x, z) => z)
+      sweep(floorGay, (x, z) => -z),
+      sweep(floorWhite, (x, z) => -z)
     ];
   WINDOW.polygonOffset = true;
   WINDOW.polygonOffsetFactor = WINDOW.polygonOffsetUnits = -2;
@@ -1439,18 +1454,43 @@ export function street(S, fair) {
       for (const m of o.children)
         if (m.material.emissive?.getHex())
           Object.assign(m.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  let windows = null;
   let show = null; // { lamps, string, colour }: how far it is
   const reveal = {
     LANTERNS,
     ROWS,
+    /** every window with light in it, [x, y, z] in the set's measure: up the street, left and right by turns */
+    windows() {
+      if (windows) return windows;
+      const all = [];
+      for (const o of town.children)
+        if (o.name === 'baked')
+          for (const m of o.children) {
+            if (!m.material.emissive?.getHex()) continue;
+            const p = m.geometry.attributes.position;
+            for (let i = 0; i < p.count; i += 3) {
+              const at = [0, 1, 2].map(c => (p.getComponent(i, c) + p.getComponent(i + 1, c) + p.getComponent(i + 2, c)) / 3);
+              if (LANTERNS.some(([a, b]) => Math.hypot(a - at[0], b - at[2]) < 0.5)) continue;
+              const w = all.find(q => Math.hypot(q[0] - at[0], q[1] - at[1], q[2] - at[2]) < 0.6);
+              if (w) w[3]++;
+              else all.push([...at, 1]);
+            }
+          }
+      const row = w => ROWS.indexOf(whose(w[0], w[2])?.[1]),
+        sides = [-1, 1].map(s => all.filter(w => Math.sign(w[0] + 3) === s).sort((a, b) => row(a) - row(b) || a[1] - b[1] || b[2] - a[2]));
+      windows = [];
+      for (let i = 0; i < Math.max(...sides.map(q => q.length)); i++) for (const q of sides) if (q[i]) windows.push(q[i].slice(0, 3));
+      return windows;
+    },
     /** `lamps`: up to which lantern (0 .. 3) or row of windows (10 .. 15) there is light; `string`: how many lamps of the string;
-     *  `colour`: how far down the street there is colour, as a z. Null: all as it always is */
+     *  `colour`: how far up the street there is colour, from us to this z. Null: all as it always is */
     set(now) {
       if (now) {
-        halves[0].show(now.lamps, now.colour);
-        halves[1].hide(now.colour);
-        halves[2].show(now.colour, now.colour);
-        halves[3].hide(now.colour);
+        const c = -now.colour;
+        halves[0].show(now.lamps, c);
+        halves[1].hide(c);
+        halves[2].show(c, c);
+        halves[3].hide(c);
         fair.both = new Set([town, ...twins.map(q => q[0])]);
       } else if (show) {
         for (const h of halves) h.whole();
@@ -1458,6 +1498,8 @@ export function street(S, fair) {
       }
       for (const [i, q] of rope.lamps.entries()) q.early = !!now && i < now.string;
       show = now;
+      // (who works on the street turns round with it: fair-keepers.js)
+      fair.coloured = now ? now.colour : null;
     }
   };
 
@@ -1477,22 +1519,22 @@ export function street(S, fair) {
       swing += ((fair.gate('bridge') ? 1 : 0) - swing) * Math.min(1, dt * 2.4);
       bolt(shut[0], !fair.gate('bridge'));
       bolt(shut[1], !fair.gate('stage'));
-      // (the left one right back against the alley's wall: half open it stood in the middle of the alley, and she stuck to its edge)
+      // (the left one right back against the wall: half open it stood in the middle of the way, and she stuck to its edge)
       for (const { hinge, s } of leaves) hinge.rotation.y = gr - s * (s < 0 ? 2.5 : 1.85) * swing;
       part += ((fair.gate('stage') ? 1 : 0) - part) * Math.min(1, dt * 3.2);
       shake = Math.max(0, shake - dt);
       for (const { slide, s } of doors)
         slide.position.x = s * (0.45 + 0.88 * part) + Math.sin(shake * 40) * 0.02 * shake;
       // (at the surprise the gates change with the row they stand in)
-      const past = !show || show.colour >= ARCH.work[1];
+      const past = !show || show.colour <= ARCH.work[1];
       for (const [g, w] of twins) {
         for (const o of g.children) o.visible = past;
         for (const o of w.children) o.visible = !show || !past;
       }
       spill.visible = part > 0.3;
       glow.visible = show ? past : !white;
-      // (not to be seen from the jungle; and it sinks away as the colour comes down from the town hall)
-      const down = show ? ease((show.colour - 6) / 9) : 0;
+      // (not to be seen from the jungle; and it sinks away as the colour comes to the last houses)
+      const down = show ? ease((13 - show.colour) / 7) : 0;
       behind.visible = (white || !!show) && fair.gate('doors') && down < 1;
       behind.position.y = -13 * down;
       shine.visible = swing > 0.3 && !white;

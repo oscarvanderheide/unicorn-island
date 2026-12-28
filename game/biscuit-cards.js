@@ -1,5 +1,5 @@
 // Cut paper scenery for the two sides of the biscuit doors.
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 
 const milk = '#fff4d6',
   chocolate = '#663949',
@@ -8,7 +8,7 @@ const milk = '#fff4d6',
   mint = '#53b7a3';
 const candy = [jam, honey, mint, '#9672bc', '#ff976b'];
 function print(w, h, size, draw) {
-  return standCard(
+  return partCard(
     {
       w,
       h,

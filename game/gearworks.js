@@ -22,7 +22,7 @@
 // only be added): after loading, the parts stand on their shelves; only the win is kept, by the caller.
 import { THREE, paper, card, lazyTex, circlePts, PAPER } from './kit.js';
 import { cutout, piece, ink, line, eye, E, S as SH, C, P, U } from './cut.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { run } from './sister.js';
 
 /* ---------------- the layout, on the wall: u to the right, v up, both from the middle of the workshop's foot ---------------- */
@@ -785,7 +785,7 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
 
   /* the automata: a small figure beside a peg, a brass rod from a crank on the peg's shaft to it */
   const pic = (D, h) => {
-    const m = standCard(D, h, 2);
+    const m = partCard(D, h, 2);
     m.castShadow = false;
     return m;
   };

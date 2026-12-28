@@ -7,7 +7,7 @@
 // A tap on a thing: it hops.
 import { THREE, paper, slab, card, whiteEdge } from './kit.js';
 import { E, P, S as SM, C, U, piece, ink, line } from './cut.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { drawSweet, outline } from './sweet.js';
 import { paperCard, drawPrints, redraw, SAMPLE } from './paperworks.js';
 
@@ -226,7 +226,7 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
   const thing = (name, spec, high, px, pz, sound) => {
     const g = new THREE.Group();
     g.userData.live = true;
-    g.add(standCard(spec, high, 2));
+    g.add(partCard(spec, high, 2));
     at(g, px, H + 0.02, pz);
     const q = { g, t: 0, y: H + 0.02, name };
     things.push(q);
@@ -253,7 +253,7 @@ export function partyTable(S, x, z, have = { sweets: true, balloons: true, prese
   let on = [], // { b, m, spot, fly }
     shown = null;
   const lay = (b, spot, fly) => {
-    const m = standCard(sweetSpec(b), HIGH, 3),
+    const m = partCard(sweetSpec(b), HIGH, 3),
       q = { b, m, spot, fly, home: [SPOTS[spot][0] * U1, SPOTS[spot][1] * U1 - HIGH * 0.13, 0.02 + spot * 0.004] };
     m.userData.walkIn = true;
     stand.add(m);

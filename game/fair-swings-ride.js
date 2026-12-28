@@ -4,7 +4,7 @@
 //   theSwings()  -> { root, still, crew, chairs, riders, pose(s), sitter(chair, yaw), moving() }   (`crew`: who sits in it, apart from the rest)
 // Everything folded has flat sides; its riders are cards.
 import { THREE, slab, card, circlePts, paper, whiteEdge, rng } from './kit.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { FLIERS } from './fair-swings-cast.js';
 
 const TAU = Math.PI * 2,
@@ -227,7 +227,7 @@ export function theSwings() {
     const g = new THREE.Group(),
       k = D.size / D.h,
       cards = [0, 1, 2, 3].map(f => {
-        const m = standCard({ w: D.w, h: D.h, draw: q => D.draw(q, f) }, D.size, 2);
+        const m = partCard({ w: D.w, h: D.h, draw: q => D.draw(q, f) }, D.size, 2);
         m.position.set(-(D.at[0] - D.w / 2) * k, -(D.h - D.at[1]) * k, 0);
         m.visible = !f;
         g.add(m);

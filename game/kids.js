@@ -85,6 +85,8 @@ export const POSES = [
   'scratch',
   'hink',
   'roei',
+  'boot',
+  'vaar',
   'leeg',
   'koud',
   'sup'
@@ -449,8 +451,10 @@ const fromBehind = o => {
  *  jumpy/jittery"): her arms went from her sides to out before her in one drawing. PLUK drawings lie in between: she bows a
  *  little and reaches down in front of her (at PLUKLOW of the way her hands are at their lowest), then comes up with it into
  *  the pose 'hold'. Which drawing when: paper.js stepArms */
-/** one stroke of rowing with empty hands, the pose 'roei' */
+/** in the rowing boat (boat.js) she sits on a low bench, her knees bent and her feet on its floor: 'boot' her hands in her lap,
+ *  'vaar' both hands round the oar, 'roei' rowing with nothing in them. One stroke of 'vaar' and 'roei' is so many drawings */
 export const ROEI = 8;
+const ABOARD = ['boot', 'vaar', 'roei'];
 export const PLUK = 11;
 export const PLUKLOW = 0.35;
 const plukAt = f => {
@@ -469,8 +473,9 @@ const SANDY = {
   kietel0: [0.42, [66, 44], [58, 30]],
   kietel1: [0.42, [60, 28], [66, 46]]
 };
-/** two sisters in each other's arms, standing (fair-fairy.js): how far she leans to her, and how far round her arm goes. 'omA': arms open */
-const ARMS = { omA: [0.05, 0], om1: [0.11, 1.52], om2: [0.16, 1.62] };
+/** two sisters in each other's arms, standing (fair-fairy.js): how far the smaller one leans to her, how far her arm goes, in her own arm's length (no
+ *  longer than it is: they stand closer instead), and how far the taller one leans: a little back, or her face is behind her sister's hair. 'omA': arms open */
+export const ARMS = { omA: [0.05, 0, 0.05], om1: [0.03, 1, -0.05], om2: [0.06, 1.04, -0.035] };
 /** the hug's drawings: how far she bends, how far she goes down on her knees, how far round her arm goes */
 const HUGS = { hugA: [0.1, 8, 0], hug1: [0.3, 8, 1.12], hug2: [0.36, 9, 1.2] };
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
@@ -483,6 +488,13 @@ const HEAD_UP = 0.8;
 export const KLIM = { rung: 31, slant: 0.2235, foot: 10 };
 /** the seesaw's handle from its seat (toys.js), in her card's measure, and half of how far the plank tips */
 export const WIP = { at: [50, 46], tip: 0.165 };
+/** hanging on a liana (fair-disguise.js), on her card: where it passes under her feet (ahead of her middle), and how far she leans back from it (rad) */
+export const LIAAN = { at: 26, lean: 0.31 };
+/** the points of a sister on it, in drawing units: `foot` where it goes under her feet, `reach` her stretched hand */
+export const liaanPoints = who => ({
+  foot: [102 + LIAAN.at, KID[who].foot + 2],
+  reach: rig(KID[who], 'side', 'liaanr', 0).handN
+});
 const clamp01 = v => Math.max(0, Math.min(1, v));
 function rig(o, view, pose, f) {
   // ('duik': lying along under water, both arms ahead as in 'up')
@@ -494,6 +506,16 @@ function rig(o, view, pose, f) {
   // ('zoef0' and 'zoef1': racing down with both arms up, her hair flying behind her; two drawings, for the flutter)
   const racing = pose === 'zoef0' ? 0.55 : pose === 'zoef1' ? 0.8 : 0;
   if (racing) pose = 'up';
+  // (flapping her arms like wings: 'vlap0' up, 'vlap1' out, 'vlap2' down. And sitting in the boat, fair-cliff.js: 'bootvlap0' to 2 the same;
+  //  'bootlach' laughing, her hands on her tummy; 'bootdenk' thinking; 'bootreik' reaching out before her; 'boothoud' holding up what she
+  //  took; 'bootkap' her hand at the back of her hair)
+  const flap = /^(boot)?vlap(\d)$/.exec(pose),
+    aboard = /^boot(vlap|lach|denk|reik|houd|kap)/.exec(pose)?.[1];
+  if (flap || aboard) pose = aboard ? 'boot' : 'stand';
+  // (on the roller coaster, in the boat, fair-ride.js: her hair on end, laughing out loud. 'duik0', 'duik1': under water, holding her breath; 'gil0', 'gil1' with both arms up in the air,
+  // 'waai0', 'waai1' holding on; two drawings of each, for the flutter)
+  const wild = /^(gil|waai|duik)([01])$/.exec(pose || '');
+  if (wild) pose = 'boot';
   // ('bal': on the bouncy ball, hopball.js: astride as on her unicorn, from every side, a hand round each of its ears)
   const ears = pose === 'bal';
   if (ears) pose = view === 'side' ? 'ride' : 'hold';
@@ -520,7 +542,7 @@ function rig(o, view, pose, f) {
       handN: [cx + 20 + s * 9, sh + A],
       handF: [cx - 19 - s * 9, sh + A]
     };
-    if (pose === 'sit' || pose === 'roei') {
+    if (pose === 'sit') {
       r.toe = 1;
       r.hipN = [cx + 6, o.hem - 8];
       r.hipF = [cx - 2, o.hem - 12];
@@ -548,9 +570,45 @@ function rig(o, view, pose, f) {
       r.handN = [cx + to(27, 20), sh + A * to(0.86, 1)];
       r.handF = [cx - to(8, 19), sh + A * to(0.9, 1)];
     }
-    // rowing with nothing in her hands (boat.js): sitting, her two fists out before her, going round as if they held an
-    // oar. ROEI drawings make one stroke
-    if (pose === 'roei') {
+    // in the boat: her knees bent, her shins down inside it
+    if (ABOARD.includes(pose)) {
+      r.over = true;
+      const knee = L * 0.55;
+      r.hipN = [cx + 6, o.hem - 8];
+      r.hipF = [cx - 2, o.hem - 12];
+      r.kneeN = [cx + 11 + knee, o.hem - 5];
+      r.kneeF = [cx + 5 + knee, o.hem - 9];
+      r.footN = [cx + 12 + knee, o.hem + 22];
+      r.footF = [cx + 4 + knee, o.hem + 18];
+      r.handN = [cx + 10 + knee * 0.7, Math.min(sh + A, o.hem - 14)];
+      r.handF = [cx + 17 + knee * 0.7, Math.min(sh + A, o.hem - 14) - 4];
+    }
+    if (flap) {
+      // (stretched, one each way: they have to show beside a big head of hair)
+      const [n, m] = [
+        [-0.95, -0.85],
+        [-0.12, -0.02],
+        [0.72, 0.78]
+      ][flap[2]];
+      const out = flap[2] === '1' ? 1.5 : 1.25;
+      r.handN = [cx + 13 + A * out, sh + A * n];
+      r.handF = [cx - 12 - A * out, sh + A * m];
+    }
+    if (aboard === 'lach') {
+      r.laugh = true;
+      r.handN = [cx + 17, sh + A * 0.72];
+      r.handF = [cx + 24, sh + A * 0.82];
+    }
+    if (aboard === 'denk') {
+      r.think = true;
+      r.elbowN = [cx + 30, sh + A * 0.62];
+      r.handN = [cx + 24, o.headY + o.head + 1];
+    }
+    if (aboard === 'reik') r.handN = [cx + 13 + A * 1.35, sh - A * 0.1];
+    if (aboard === 'houd') r.handN = [cx + 13 + A * 1.15, sh - A * 0.2];
+    if (aboard === 'kap') r.handN = [cx - 14, o.headY - o.head - 9];
+    // rowing: her two fists out before her, going round. ROEI drawings make one stroke
+    if (pose === 'roei' || pose === 'vaar') {
       const a = (f / ROEI) * TAU,
         c = Math.cos(a) * 0.4,
         up = Math.sin(a) * 0.24;
@@ -806,7 +864,8 @@ function rig(o, view, pose, f) {
       r.at = { near: to(r.handN), far: to(r.handN) };
     }
     if (ARMS[pose]) {
-      const [bend, reach] = ARMS[pose],
+      const [low, reach, tall] = ARMS[pose],
+        bend = A > 40 ? tall : low,
         px = cx - 2,
         py = o.hem - 14,
         c = Math.cos(bend),
@@ -936,6 +995,26 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 0.85, sh - A * 0.55];
       r.handF = [cx - 12 - A * 0.7, sh - A * 0.35];
     }
+    // at a bell's rope (fair-doors.js): both hands round it out before her, one over the other, so it hangs clear of her face
+    if (pose === 'trek') {
+      r.handN = [cx + 60, sh - A * 0.42];
+      r.handF = [cx + 60, sh - A * 0.1];
+      r.shF = [cx - 2, sh];
+    }
+    // on a liana: her feet on its knot, both hands round it before her, one over the other; she hangs back from it, so it never crosses her
+    // face. 'liaanr': the near hand lets go and reaches out ahead,
+    // past the liana: up, when she hangs back in a high swing
+    if (pose === 'liaan' || pose === 'liaanr') {
+      const on = y => [cx + LIAAN.at + (o.foot + 2 - y) * Math.tan(LIAAN.lean), y];
+      r.over = true;
+      r.hipN = [cx + 6, thigh + 2];
+      r.hipF = [cx - 2, thigh];
+      r.footN = [cx + LIAAN.at - 5, o.foot - 5];
+      r.footF = [cx + LIAAN.at + 3, o.foot - 7];
+      r.handF = on(sh + A * (pose === 'liaan' ? 0.1 : -0.3));
+      r.handN = pose === 'liaan' ? on(sh - A * 0.35) : [cx + 30 + A * 1.3, sh + A * 0.12];
+      r.shF = [cx - 2, sh];
+    }
     if (pose === 'duw') {
       r.footN = [cx + 12, o.foot - 2];
       r.footF = [cx - 24, o.foot - 3];
@@ -959,6 +1038,16 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 1.3, sh - A * 0.95];
       r.handF = [cx - 12 - A * 1.45, sh - A * 0.8];
     }
+    if (wild) {
+      r.hairUp = +wild[2] ? 0.85 : 0.6;
+      r.yell = wild[1] !== 'duik';
+      r.puff = !r.yell;
+      if (wild[1] === 'gil') {
+        const w = +wild[2] ? 3 : -3;
+        r.handN = [cx + 13 + A * 1.28 + w, sh - A * 0.95];
+        r.handF = [cx - 12 - A * 1.15 + w, sh - A * 1.05];
+      }
+    }
     if (pose === 'swim') {
       // the crawl: her card lies along the water (paper.js leans it), so 'up' is ahead and +x is down in the water
       const a = (f / WALK) * TAU,
@@ -970,6 +1059,27 @@ function rig(o, view, pose, f) {
       r.handF = [cx - 5 - Math.sin(a) * L2, sh + Math.cos(a) * L2];
       r.footN = [cx + 6 + k, o.foot - 2];
       r.footF = [cx - 6 - k, o.foot - 2];
+    }
+    // on her back in the ball pit (fair-bath-moves.js lays the card down, her face to the sky): her feet kick, her arms go up and down
+    // beside her in turn
+    if (pose === 'rug') {
+      const a = (f / WALK) * TAU,
+        k = Math.sin(a * 2) * 9,
+        arm = ([x, y], u) => [x + Math.sin(u) * A * 1.08, y - Math.cos(u) * A * 1.08];
+      r.shN = [cx + 6, sh];
+      r.shF = [cx - 2, sh];
+      r.handN = arm(r.shN, 1.95 + 0.7 * Math.sin(a));
+      r.handF = arm(r.shF, 1.95 - 0.7 * Math.sin(a));
+      r.footN = [cx + 6 + k, o.foot - 2];
+      r.footF = [cx - 6 - k, o.foot - 2];
+      r.bent = true;
+    }
+    // a big ball between her two hands before her chest, and thrown from there, underhand
+    if (pose === 'gooi0' || pose === 'gooi1') {
+      const out = pose === 'gooi1';
+      r.handN = out ? [cx + 13 + A * 1.04, sh - 2] : [cx + 30, sh + 17];
+      r.handF = out ? [cx + 8 + A * 1.1, sh - 10] : [cx + 35, sh + 8];
+      r.bent = true;
     }
     // (lying along the water or diving through it, her head is up, looking where she goes: turned back about her neck)
     if (pose === 'swim' || diving) {
@@ -1013,7 +1123,22 @@ function rig(o, view, pose, f) {
     handL: [cx - w0 - 9, sh + A - s * 5],
     handR: [cx + w0 + 9, sh + A + s * 5]
   };
-  if (pose === 'sit' || pose === 'roei') {
+  if (ABOARD.includes(pose)) {
+    // (her knees towards us, her shins down)
+    const l = o.foot - o.hem - 22,
+      a = (f / ROEI) * TAU;
+    r.legs = [
+      [-9, l],
+      [9, l]
+    ];
+    r.armsFront = view === 'front';
+    // (her two fists one behind the other on the oar, or in her lap)
+    const row = pose === 'vaar',
+      y = row ? sh + A * (0.56 - 0.12 * Math.sin(a)) : sh + A * 0.86;
+    r.handL = [cx - 8, y];
+    r.handR = [cx + 8, y + (row ? 3 : 0)];
+  }
+  if (pose === 'sit') {
     r.legs = [
       [-9, L * 0.45],
       [9, L * 0.45]
@@ -1042,7 +1167,12 @@ function rig(o, view, pose, f) {
     r.handL = [cx - 9, sh + A * 0.62];
     r.handR = [cx + 9, sh + A * 0.62];
     r.armsFront = view === 'front';
-    if (ears) for (const [q, a] of [['L', -1], ['R', 1]]) r['hand' + q] = [cx + a * 21, o.hem - 40];
+    if (ears)
+      for (const [q, a] of [
+        ['L', -1],
+        ['R', 1]
+      ])
+        r['hand' + q] = [cx + a * 21, o.hem - 40];
     if (flower && view === 'back') r.handL = [cx - w0 - A * 0.9, sh + A * 0.55];
   }
   if (pose === 'pluk') {
@@ -1076,6 +1206,18 @@ function rig(o, view, pose, f) {
   if (pose === 'up') {
     r.handL = [cx - w0 - 2 - A, sh - A * 0.75];
     r.handR = [cx + w0 + 2 + A, sh - A * 0.75];
+  }
+  if (wild) {
+    r.hairUp = +wild[2] ? 0.85 : 0.6;
+    r.yell = wild[1] !== 'duik';
+      r.puff = !r.yell;
+    r.k = +wild[2] ? 7 : -7;
+    if (wild[1] === 'gil') {
+      const w = +wild[2] ? 4 : -4;
+      r.armsFront = false;
+      r.handL = [cx - w0 - A * 0.82 + w, sh - A * 1.02];
+      r.handR = [cx + w0 + A * 0.82 + w, sh - A * 1.02];
+    }
   }
   // the floss from the front or the back: both arms straight and side by side, swung out past one hip; her hips to the other
   // side, her feet apart on the ground. `front` is the arm drawn over her dress: from the front the one crossing her belly,
@@ -1139,6 +1281,11 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
     r = rig(o, view, pose, f),
     top = [r.cx + (view === 'side' ? 4 : 0), o.headY - o.head - 8],
     seat = [r.cx, o.hem + 6];
+  // (rowing: her two fists, for what closes them round the oar, boat.js; from behind her back hides them)
+  if (pose === 'vaar') {
+    const fists = view === 'side' ? [r.handN, r.handF] : view === 'front' ? [r.handL, r.handR] : [];
+    return { hand: fists[0] || r.handL, hold: view === 'side' ? r.handN : [r.cx, (r.handL[1] + r.handR[1]) / 2], top, seat, fists };
+  }
   if (r.bar) return { hand: r.handN, hold: r.bar, top, seat, bar: r.bar, foot: r.footN };
   if (pose === 'spade') {
     const hand = view === 'side' ? r.handN : view === 'front' ? r.handR : r.handL;
@@ -1462,6 +1609,33 @@ function moody(g, mood, l, r, m, col, brows = [true, true]) {
 }
 /** her head goes along with it: sad it hangs a little, confused it is on one side */
 const MOOD_TIP = { sad: 0.05, confused: -0.12 };
+/** her mouth wide open, laughing and screaming at once (on the roller coaster): a dark half moon with her tongue in it */
+function yell(g, x, y, w) {
+  ink(
+    g,
+    '#7d2a3c',
+    S([
+      [x - w, y - 1],
+      [x - w * 0.5, y - 3],
+      [x + w * 0.5, y - 3],
+      [x + w, y - 1],
+      [x + w * 0.82, y + w * 0.75],
+      [x, y + w * 1.3],
+      [x - w * 0.82, y + w * 0.75]
+    ])
+  );
+  ink(g, '#ee8a94', E(x, y + w * 0.82, w * 0.5, w * 0.34));
+}
+/** she holds her breath (on the roller coaster, under water): both cheeks round as balls, and a tiny shut mouth between them */
+function puffed(g, o, cheeks, x, y) {
+  for (const [cx, cy, r] of cheeks) {
+    // (only shaded below: a ring round them reads as a pair of glasses)
+    ink(g, 'rgba(150,80,60,.22)', E(cx, cy + 2.2, r * 0.94, r * 0.9));
+    ink(g, o.skin, E(cx, cy, r, r * 0.94));
+    ink(g, 'rgba(240,120,135,.38)', E(cx, cy + 1, r * 0.8, r * 0.7));
+  }
+  ink(g, '#8a3d4c', E(x, y, 3.2, 2.4));
+}
 /** "hmm": a small shut mouth pushed to one side, thinking (her pose 'think') */
 function hmm(g, x, y, col = '#8a3d4c') {
   if (!g.colour) return;
@@ -2198,6 +2372,8 @@ function falling(g, R, o, draw, at = [R.cx - o.head * 0.55, o.headY - o.head * 0
   g.save();
   g.translate(...at);
   g.rotate(R.hairUp * 1.5);
+  // (long hair stays within her card)
+  if ((R.yell || R.puff) && o.style === 'lang') g.scale(0.62, 0.62);
   g.translate(-at[0], -at[1]);
   draw();
   g.restore();
@@ -2347,10 +2523,51 @@ function hairSideTop(g, o, R) {
   piece(g, o.clip, E(bx - 3, by, 5, 5), 0.9);
 }
 /* seen from the front: what peeks out behind her; the hair behind her face; the hair on top with its fringe */
+/** her hair on end, seen from the front or the back (`R.hairUp`): what else hangs down streams up over her head. True when it did */
+function hairOnEnd(g, o, R) {
+  const { cx, k } = R,
+    hy = o.headY,
+    r = o.head,
+    top = hy - r;
+  if (!R.hairUp || !['staart', 'lang'].includes(o.style)) return false;
+  const h = Math.min(top - 6, o.style === 'lang' ? 44 : 22 + o.pony * 0.5),
+    w = o.style === 'lang' ? r * 0.86 : 15;
+  piece(
+    g,
+    o.hair,
+    S([
+      [cx - w, top + 18],
+      [cx - w * 1.05 + k * 0.4, top - h * 0.4],
+      [cx - w * 0.8 + k, top - h * 0.82],
+      [cx - w * 0.3 + k * 0.8, top - h * 0.5],
+      [cx + k * 1.4, top - h],
+      [cx + w * 0.4 + k * 0.8, top - h * 0.55],
+      [cx + w * 0.95 + k, top - h * 0.86],
+      [cx + w * 1.05 + k * 0.4, top - h * 0.35],
+      [cx + w, top + 18]
+    ])
+  );
+  line(g, o.hair2, 2.6, [
+    [cx - 2, top + 4],
+    [cx + k * 0.9, top - h * 0.66]
+  ]);
+  return true;
+}
+/** the same for a bunch at the side of her head (`d`: which): turned up about where it is tied */
+function bunchOnEnd(g, R, d, x, y, draw) {
+  if (!R.hairUp) return draw();
+  g.save();
+  g.translate(x, y);
+  g.rotate(-d * (2.05 + R.hairUp * 0.5));
+  g.translate(-x, -y);
+  draw();
+  g.restore();
+}
 function hairFrontBehind(g, o, R) {
   const { cx, k } = R,
     hy = o.headY,
     r = o.head;
+  if (hairOnEnd(g, o, R)) return;
   if (o.style === 'staart')
     piece(
       g,
@@ -2442,7 +2659,9 @@ function hairFrontTop(g, o, R) {
   }
   if (o.style === 'twee') {
     for (const d of [-1, 1]) {
-      bunch(g, o, cx + d * (r + 2), hy - 6, d, o.pony * 0.7 + 10, k);
+      bunchOnEnd(g, R, d, cx + d * (r + 2), hy - 6, () =>
+        bunch(g, o, cx + d * (r + 2), hy - 6, d, o.pony * 0.7 + 10, k)
+      );
       tie(g, o, cx + d * (r + 4), hy - 9, d * 0.5);
     }
     return;
@@ -2484,6 +2703,7 @@ function hairBack(g, o, R) {
         [cx - 2, hy - r * (o.style === 'twee' ? -0.2 : 0.55)]
       ])
     ); // the parting
+  if (hairOnEnd(g, o, R)) return;
   if (o.style === 'staart') {
     // the ponytail hangs down the middle
     piece(
@@ -2538,7 +2758,9 @@ function hairBack(g, o, R) {
   }
   if (o.style === 'twee') {
     for (const d of [-1, 1]) {
-      bunch(g, o, cx + d * (r + 2), hy - 6, d, o.pony * 0.7 + 10, k);
+      bunchOnEnd(g, R, d, cx + d * (r + 2), hy - 6, () =>
+        bunch(g, o, cx + d * (r + 2), hy - 6, d, o.pony * 0.7 + 10, k)
+      );
       tie(g, o, cx + d * (r + 4), hy - 9, d * 0.5);
     }
     return;
@@ -2806,7 +3028,7 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
   if (!mane) hatOn(g, wear, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
   // face: two dot eyes (the far one a little smaller), rosy cheeks, a small smile
   // (her eyes shut in the hug)
-  const look = R.around ? 'shut' : eyes === 'open' ? (R.think ? 'up' : o.mood || eyes) : eyes;
+  const look = R.around || R.laugh ? 'shut' : eyes === 'open' ? (R.think ? 'up' : o.mood || eyes) : eyes;
   eyeAt(g, cx + 28, hy + 6, 5, look);
   if (wear.dress === 'piraat') patch(g, cx + 8, hy + 6, [cx - 22, hy - 14], [cx + 34, hy - 12]);
   else eyeAt(g, cx + 8, hy + 6, 4.3, look);
@@ -2817,7 +3039,9 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
     hmm(g, cx + 21, hy + 21, o.mouth);
     chinArm(g, sk, sk2, R.shN, R.elbowN, R.handN);
     if (boy) sleeve(g, sc, R.shN, R.elbowN);
-  } else if (o.mood)
+  } else if (R.puff) puffed(g, o, [[cx + 32, hy + 17, 10], [cx + 6, hy + 18, 8.5]], cx + 21, hy + 19);
+  else if (R.yell) yell(g, cx + 20, hy + 18, 9);
+  else if (o.mood)
     moody(g, o.mood, [cx + 8, hy + 6], [cx + 28, hy + 6], [cx + 20, hy + 21], wear.baard ? '#4a2320' : o.mouth, [
       wear.dress !== 'piraat',
       true
@@ -3032,15 +3256,16 @@ function kidFB(g, o, R, wear, eyes, back) {
         C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR)
       );
       if (wear.sock && i === (back ? 0 : 1)) sock(g, o, [cx + sx - 4, o.foot - 2 - l], R.big);
-      else piece(
-        g,
-        back ? o.shoe2 : o.shoe,
-        back
-          ? E(cx + sx, o.foot + 1 - l, 10, 7)
-          : R.big
-            ? E(cx + sx, o.foot + 3 - l, 11.5, 10.5)
-            : E(cx + sx, o.foot + 4 - l, 10.5, 8)
-      );
+      else
+        piece(
+          g,
+          back ? o.shoe2 : o.shoe,
+          back
+            ? E(cx + sx, o.foot + 1 - l, 10, 7)
+            : R.big
+              ? E(cx + sx, o.foot + 3 - l, 11.5, 10.5)
+              : E(cx + sx, o.foot + 4 - l, 10.5, 8)
+        );
       if (boy) shortLeg(g, [cx + sx + hip, thigh - 4], [cx + sx, o.foot - 2 - l], back);
     }
   // arms at her sides, swinging forwards and back (seen as a little longer and shorter)
@@ -3152,7 +3377,9 @@ function kidFB(g, o, R, wear, eyes, back) {
   if (R.think) {
     hmm(g, cx + 2, hy + 20, o.mouth);
     chinArm(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, R.shR, R.elbowR, R.handR);
-  } else if (R.cold) hmm(g, cx - 1, hy + 21, wear.baard ? '#4a2320' : o.mouth);
+  } else if (R.puff) puffed(g, o, [[cx - 19, hy + 18, 12], [cx + 19, hy + 18, 12]], cx, hy + 19);
+  else if (R.yell) yell(g, cx, hy + 17, 11);
+  else if (R.cold) hmm(g, cx - 1, hy + 21, wear.baard ? '#4a2320' : o.mouth);
   else if (o.mood)
     moody(g, o.mood, [cx - 14, hy + 8], [cx + 14, hy + 8], [cx, hy + 21], wear.baard ? '#4a2320' : o.mouth, [
       wear.dress !== 'piraat',

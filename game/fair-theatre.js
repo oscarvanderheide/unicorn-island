@@ -240,8 +240,7 @@ export function theatre(S, fair) {
     t = 0,
     clock = 0,
     then = false, // it plays at once when the curtain is open
-    lent = false,
-    under = 0;
+    lent = false;
   const count = () => play.scenes.length,
     // (the star only once it is hers)
     after = k => ((k + 1) % count()) + (play.scenes[(k + 1) % count()].name === 'ster' && !fair.past('done') ? 1 : 0),
@@ -373,11 +372,8 @@ export function theatre(S, fair) {
   return {
     step({ dt }) {
       const is = open();
-      // (from the boat on its rails she would look at its bare back: it goes down with the high trees, fair-doors.js)
-      under += ((fair.parts.ride?.on() ? 1 : 0) - under) * Math.min(1, dt * 5);
-      house.position.y = -7 * under;
       ground.visible = is;
-      house.visible = is && under < 0.99;
+      house.visible = is;
       for (const { w, hx, hz } of stops) {
         w[2] = is ? hx : -9;
         w[3] = is ? hz : -9;

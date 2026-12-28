@@ -1882,7 +1882,7 @@ export default {
         trail(S3, [49.5, 4.6], 4.0, 3, 1, 1.15),
         cushion(S3, [50.8, 4.6], 1.7, 0, 1.1, true),
         cushion(S3, [48.6, 4.8], 2.2, 2, 1),
-        trail(S4, [52.2, 3.7], 4.3, 2, 2, 0.95),
+        trail(S4, [52.2, 3.7], 4.3, 1, 2, 0.95),
         cushion(S4, [51.9, 4.0], 2.0, 1, 1, true),
         // the first ledges
         trail(T1W, [54.6, -5.8], H_T1, 2, 0),
@@ -1899,8 +1899,8 @@ export default {
         // (on the two needles in the split)
         trail(NEEDLES[1].at(H_T2 + 0.1), [61.85, -11.0], H_T2 + 0.2, 1, 1, 0.75),
         cushion(NEEDLES[0].at(3.7), [60.1, -10.4], 3.7, 2, 0.9),
-        fern(NEEDLES[0].at(H_GRASS), 59.8, -9.8, H_GRASS, 1.1),
-        fern(NEEDLES[1].at(H_GRASS), 62.0, -9.8, H_GRASS, 1.2),
+        fern(NEEDLES[0].at(H_GRASS), 59.8, -9.8, H_GRASS, 0.55),
+        fern(NEEDLES[1].at(H_GRASS), 62.0, -9.8, H_GRASS, 0.6),
         cushion(T2E, [62.9, -9.9], 4.9, 0, 0.9),
         // and up to the top
         trail(T3, [55.8, -12.6], H_T3, 2, 0),

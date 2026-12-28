@@ -62,7 +62,7 @@ import huis from './set-huis.js';
 import wei from './set-wei.js';
 import { THINGS } from './things.js';
 import { ding } from './giant.js';
-import { piece, line, S as S2 } from './cut.js';
+import { piece, line, S as S2, footOf } from './cut.js';
 import { seatSheet } from './seats.js';
 import { umbrellaTree, pineTree } from './flowercards.js';
 import { uniPet } from './unipet.js';
@@ -571,10 +571,13 @@ const treeCards = new Map();
 function treeCard(key, D, W, H) {
   let k = treeCards.get(key);
   if (!k) {
-    const map = lazyTex(() => cutout(D.w, D.h, D.draw, PAPER, 1.6));
+    // (it stands on its lowest paper: footOf in cut.js)
+    const foot = footOf(D),
+      map = lazyTex(() => cutout(D.w, D.h + foot.pad, D.draw, PAPER, 1.6));
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 4;
     k = {
+      foot,
       get cv() {
         return map.image;
       },
@@ -592,9 +595,13 @@ function treeCard(key, D, W, H) {
     };
     treeCards.set(key, k);
   }
-  const geo = new THREE.PlaneGeometry(W, H);
-  geo.translate(0, H / 2, 0);
+  const unit = H / D.h,
+    tall = H + k.foot.pad * unit,
+    under = (k.foot.pad + k.foot.low) * unit,
+    geo = new THREE.PlaneGeometry(W, tall);
+  geo.translate(0, tall / 2 - under, 0);
   const m = new THREE.Mesh(geo, k.mat);
+  m.userData.under = under;
   m.castShadow = true;
   m.customDepthMaterial = k.depth;
   m.userData.live = true;
@@ -669,14 +676,21 @@ const view = new THREE.Frustum(),
   viewM = new THREE.Matrix4();
 /* Cutting it takes a second. So it is work that can stop after any row: at once when a set is built, and a few milliseconds a frame when the
    island comes up in the middle of a film. The old sea lies there until the new one is whole */
-let seaWork = null;
-function buildSea(soon = false) {
+let seaWork = null,
+  // (cut ahead, and kept back until a film has something before it: `seaLand(true, 'held')`, `seaShow()`)
+  seaHeld = false;
+function buildSea(soon = false, held = false) {
+  seaHeld = held;
   seaWork = cutSea();
   if (!soon) seaStep(Infinity);
 }
 function seaStep(ms) {
   const till = performance.now() + ms;
-  while (seaWork && performance.now() < till) if (seaWork.next().done) seaWork = null;
+  while (seaWork && performance.now() < till) {
+    const q = seaWork.next();
+    if (q.done) seaWork = null;
+    else if (q.value === 'held') return;
+  }
 }
 function* cutSea() {
   const root = new THREE.Group(),
@@ -758,6 +772,7 @@ function* cutSea() {
     yield* turnedSea(waveMasks, { x0, x1, z0, z1, fine, blues }, root, turned);
     yield* bakeSea(turned, root, chunks, true);
   }
+  while (seaHeld) yield 'held';
   swap();
   yield* buildSeaLife(land, x0, x1, z0, z1);
 }
@@ -1370,7 +1385,25 @@ function buildSet(def) {
       if (!s.seaAsk) return;
       s.seaAsk.land = on ? s.seaAsk.all : [];
       // ('soon': a little every frame, in a film)
-      if (now) buildSea(now === 'soon');
+      if (now) buildSea(now === 'soon' || now === 'held', now === 'held');
+    },
+    /** the sea that was cut ahead (`seaLand(true, 'held')`): there it is, whole */
+    seaShow: () => {
+      seaHeld = false;
+      seaStep(Infinity);
+    },
+    /** this set's pictures that nobody has seen yet, drawn a few at a time (`ms` a call): in a quiet moment of a film, before the set is there all at once */
+    drawSoon: ms => {
+      sortAhead();
+      const q = pile.get(s),
+        till = performance.now() + ms;
+      if (!q) return 0;
+      for (const kind of ['rest', 'walks'])
+        while (q[kind].length && performance.now() < till) {
+          const job = q[kind].shift();
+          if (!job.made?.()) job();
+        }
+      return q.rest.length + q.walks.length;
     },
     myFigures: () => s.figs, // the camera jumps instead of gliding (the treehouse's telescope: from the room to an island far off, and back)
     // for toys (toys.js): take her over, give her back, send her somewhere first, ask where she can stand (the world's measure)
@@ -1378,6 +1411,11 @@ function buildSet(def) {
     stopPlay,
     playing: () => playing,
     walkThen,
+    /** where a tap has sent her: [x, z, is it a finger still held down], or null. `goal(null)`: she stays where she is */
+    goal: to => {
+      if (to === null) target = hold = null;
+      return target ? [target.gx ?? target.x, target.gz ?? target.z, target.gx === undefined] : null;
+    },
     camera, // (to draw a thing a little before another: the bottle's teat, farmbits.js)
     /** the unicorn flutters in a bow to (x, z), over what is in between (a hedge that closed between her and it) */
     leap: (x, z) => flutter(x, z),
@@ -1694,6 +1732,15 @@ function buildSet(def) {
     bits: pocket,
     /** her row at the top drawn again (after a thing of hers changed: the giant's bell); `pop` the one that just came */
     row: pop => showCoins(pop),
+    /** the potion in her row at the top, for as long as it is needed: a tap on it is fn(). `calls`: it blinks softly, for now is the time. null: as it was.
+     *  Gives where it is on the screen */
+    potion(fn, calls) {
+      potionTap = fn;
+      potionCalls = !!fn && calls;
+      showCoins();
+      const b = coinRow.querySelector('.drank')?.getBoundingClientRect();
+      return b ? [b.left + b.width / 2, b.top + b.height / 2] : null;
+    },
     /** what a tap on the bell in her row does besides ringing (the giant: wake up, if she is near) */
     bellHook: fn => {
       bellHook = fn;
@@ -1810,6 +1857,7 @@ function buildSet(def) {
       }
     });
   }
+  ontoGround(s);
   bake(root);
   s.farTrees = glueTrees(s);
   into = null;
@@ -1857,6 +1905,42 @@ function topAt(x, z, h) {
     }
   }
   return best;
+}
+/** what stands a hair under the card that is drawn there (a lawn or a path lies a little over the floor it is on) goes up onto it: trees, the
+ *  plants of a card field, and every standCard. `userData.inGround` on a card, or on the group it is in: it is meant to be in it */
+const DIP = 0.07;
+function ontoGround(s) {
+  const [ox, oy, oz] = s.root.position.toArray(),
+    hits = [];
+  /** how far up from (x, y, z), the set's measure */
+  const up = (x, y, z) => {
+    let best = 0;
+    for (const { m, box } of s.slabs) {
+      if (box[4] <= y + 0.002 || box[4] > y + DIP || x < box[0] || x > box[2] || z < box[1] || z > box[3]) continue;
+      footRay.set(footFrom.set(x + ox, box[4] + oy + 0.05, z + oz), footDown);
+      footRay.far = 0.1;
+      hits.length = 0;
+      m.raycast(footRay, hits);
+      for (const h of hits) if (h.face && h.face.normal.y > 0.9) best = Math.max(best, h.point.y - oy - y);
+    }
+    return best;
+  };
+  for (const t of s.trees) if (t.card) t.g.position.y += up(t.x, t.g.position.y, t.z);
+  const v = new THREE.Vector3(),
+    k = new THREE.Vector3();
+  s.root.traverse(o => {
+    if (o.userData.field) o.userData.field.rise(up);
+    if (!o.userData.stands) return;
+    for (let q = o; q; q = q.parent) if (q.userData.inGround) return;
+    o.getWorldPosition(v);
+    const { x, z } = v,
+      d = up(x - ox, v.y - oy, z - oz);
+    if (!d) return;
+    // (with the groups that turn about its foot: what else hangs in them comes along)
+    let g = o;
+    while (g.parent !== s.root && Math.hypot(g.parent.getWorldPosition(v).x - x, v.z - z) < 0.02) g = g.parent;
+    g.position.y += d / g.parent.getWorldScale(k).y;
+  });
 }
 /** every tree of a set once more, all glued into one piece that stands still: what is drawn of them while she is on another
  *  set (a tree only moves when she taps it). The trees themselves are shown again the moment she steps onto their set */
@@ -1913,7 +1997,7 @@ function glueTrees(s) {
     if (!m || !m.geometry.parameters) continue;
     let lot = cardLots.get(m.material.uuid);
     if (!lot) cardLots.set(m.material.uuid, (lot = { m, list: [] }));
-    lot.list.push({ t, hw: m.geometry.parameters.width / 2, H: m.geometry.parameters.height });
+    lot.list.push({ t, hw: m.geometry.parameters.width / 2, H: m.geometry.parameters.height, under: m.userData.under || 0 });
   }
   s.farCards = [];
   for (const lot of cardLots.values()) {
@@ -1950,11 +2034,11 @@ function layFarCards(s) {
   for (const { m, list } of s.farCards) {
     const P = m.geometry.attributes.position.array,
       N = m.geometry.attributes.normal.array;
-    list.forEach(({ t, hw, H }, i) => {
+    list.forEach(({ t, hw, H, under }, i) => {
       const a = Math.atan2(cx - (t.x + s.ox), cz - (t.z + s.oz)) * 0.85,
         rx = Math.cos(a) * hw,
         rz = -Math.sin(a) * hw,
-        y = t.g.position.y,
+        y = t.g.position.y - under,
         k = i * 12;
       P.set([t.x - rx, y, t.z - rz, t.x + rx, y, t.z + rz, t.x + rx, y + H, t.z + rz, t.x - rx, y + H, t.z - rz], k);
       for (let j = 0; j < 4; j++) N.set([Math.sin(a), 0, Math.cos(a)], k + j * 3);
@@ -2134,6 +2218,24 @@ function makeFigure(name, spec0) {
     h = h0,
     size = size0,
     kid = kid0;
+  // it stands on its lowest paper (footOf in cut.js): the card is longer below when the drawing runs off it, and `sole` is how much
+  // bare card is left under its feet, which goes into the ground. Not a drawing that hangs high on its card (a bird, a cloud), and not the girls
+  let sole = 0;
+  if (!kid && draw && spec0.sole !== false) {
+    // (the lowest of standing and walking)
+    const feet = [0, 1, 2].slice(0, spec0.thing ? 1 : frames || 1).map(i => footOf(spec0, i)),
+      low = Math.min(...feet.map(q => q.low)),
+      pad = Math.max(...feet.map(q => q.pad));
+    size *= (h + pad) / h;
+    h += pad;
+    if (low + pad < h * 0.12) sole = ((low + pad) / h) * size;
+    // (a thing whose drawings do not all reach as low, a pine that sleeps and wakes: each on its own foot)
+    if (spec0.thing && frames > 1)
+      sole = i => {
+        const l = footOf(spec0, i).low + pad;
+        return l < h * 0.12 ? (l / h) * size : 0;
+      };
+  }
   // (`shared`: many of the same thing, one set of drawings between them: the lane's eighteen pines)
   const views = { side: draw, front, back },
     cache = spec0.shared ? (spec0.drawings ??= new Map()) : new Map();
@@ -2187,6 +2289,7 @@ function makeFigure(name, spec0) {
     h,
     W,
     H,
+    sole,
     // (more drawings than a walk has are a walk, unless the figure says it is `still`: the gummy bear's colours)
     cyc: frames > WALK && !spec0.still,
     view: 'side',
@@ -2361,9 +2464,17 @@ function makeFigure(name, spec0) {
   return fig;
 }
 const fig = (name, k) => makeFigure(name, FIGS[k]);
+/** how much bare card under its feet a figure has in the ground: only while it stands on some, not in the water, held or put at a height */
+const soleOf = f => {
+  if (!f.sole || f.floatY !== undefined || f.lift || f.flat || f.sink) return 0;
+  const on = f.stood?.f;
+  if (on && (on.swim || on.wade)) return 0;
+  // (on ground that rolls one foot is in it sooner than the other above it: half)
+  return (typeof f.sole === 'function' ? f.sole(f.frame) : f.sole) * (on && on.fn && !f.thing && !f.spec?.thing ? 0.5 : 1);
+};
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {
-  return f.kid && /^(sit|roei|ride|bal|glijv?|wip\w|lig\d+)$/.test(f.poseName || '')
+  return f.kid && /^(sit|roei|boot\w*|vaar|ride|bal|glijv?|wip\w|lig\d+|gil\d|waai\d|duik\d)$/.test(f.poseName || '')
     ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
     : 0;
 }
@@ -4569,7 +4680,7 @@ function showCoins(pop) {
     }),
     // (the potion itself, while she has it and the pumpkin is still big: Oscar, 2026-12-22, "show a potion icon in the top
     // left next to the coin counter")
-    ...(gear.potion && !purse.seen.has('pompoen') ? [potionImg()] : []),
+    ...(potionTap || (gear.potion && !purse.seen.has('pompoen')) ? [potionImg()] : []),
     ...(gear.potion ? [] : gear.bits || []).map((b, i) => {
       const f = new Image();
       f.src = bitImg(b);
@@ -4578,7 +4689,9 @@ function showCoins(pop) {
     })
   );
 } // (and what she has found for the witch's potion, until it is brewed)
-let potionSrc = null;
+let potionSrc = null,
+  potionTap = null,
+  potionCalls = false;
 function potionImg() {
   const i = new Image();
   i.src =
@@ -4590,7 +4703,13 @@ function potionImg() {
       PAPER,
       1
     ).toDataURL());
-  i.className = 'veer drank';
+  i.className = 'veer drank' + (potionCalls ? ' roep' : '');
+  i.addEventListener('pointerdown', e => {
+    if (!potionCalls) return;
+    e.stopPropagation();
+    e.preventDefault();
+    potionTap();
+  });
   return i;
 }
 const bitImgs = {};
@@ -5963,7 +6082,8 @@ function stepAlone() {
   if (!aloneStep()) aloneSays = null;
   const is = isAlone();
   // (how she looks while she has lost them: read every frame, so it is right after a reload and a jump in the story book too)
-  girl.feel(aloneStep() ? set.mood?.() : null);
+  // (`ownMood`: a film says itself how she looks, fair-cliff.js)
+  if (!girl.ownMood) girl.feel(aloneStep() ? set.mood?.() : null);
   girl.dressUp(aloneStep() ? set.suit?.() : '');
   // (out of the first parcel comes only one of them: the button for the other sister waits for the step after it)
   if (whoBtn && whoBtn.hidden !== (is || aloneStep())) whoBtn.hidden = is || aloneStep();
@@ -6503,7 +6623,7 @@ function stroke(f, deep, dt) {
   if (go) {
     f.poseName = 'swim';
     f.stroking = true;
-  } else if (f.poseName === 'swim') f.poseName = null;
+  } else if (f.poseName === 'swim' && !f.acting) f.poseName = null;
   if (!f.stroking) return;
   if (playing) {
     // (a toy has her now: it leans her itself)
@@ -8670,16 +8790,16 @@ if (!STORY && ASK.has('bay')) {
     shared.island.now();
     uni.become(uniSpec());
     if (!leaving) {
-      const bow = shared.rainbow;
-      [girl.x, girl.lift, girl.z] = bow.top;
-      bow.land();
+      shared.rainbow.land();
       camCut = true;
     }
   } else if (set.name === 'strand' && part === 'eruption') {
     gear.wings = false;
+    // (her sister is with them on this trip: `crew`, set-regenboog.js)
+    Object.assign(gear, { star: 'seen', oars: true, island: false, fair: null });
+    quest.stage = 'baby';
     uni.become(uniSpec());
-    const [x, z] = sets.find(q => q.name === 'strand').toys.voyage.state().over;
-    shared.boat.previewBlast(x, z);
+    sets.find(q => q.name === 'strand').toys.voyage.erupt();
     camCut = true;
   } else if (set.name === 'strand' && part === 'voyage') {
     gear.wings = false;
@@ -9087,6 +9207,8 @@ function frame(now) {
     if (p) target = { x: p.x, z: p.z };
   }
   filmBars(!!(playing && playing.cinema));
+  // (`whole`: a film without the bars, the whole picture)
+  document.body.classList.toggle('whole', !!playing?.whole);
   if (playing) {
     let px = Math.abs(pad.move[0]) > 0.5 ? Math.sign(pad.move[0]) : 0;
     if (keys.has('arrowleft') || keys.has('a')) px -= 1;
@@ -9594,13 +9716,17 @@ function frame(now) {
           f.view = viewFor(f);
           if (f.poseName === 'sit') f.poseName = null;
         }
+        // (`f.acting` { view, frame, back }: a drawing of its own while she goes along, `back`: feet first; fair-bath-moves.js)
+        if (f.acting) f.view = f.acting.view;
         if (f.kid) {
           // a sister blinks now and then while she stands (eyes shut for two stop-motion ticks)
           if (tick >= (f.blinkAt || 0) + 2) f.blinkAt = tick + 36 + Math.floor(Math.random() * 36);
           f.eyes = f.asleep || (!still && !f.walking && f.armF == null && tick >= f.blinkAt) ? 'shut' : 'open';
         }
         f.setFrame(
-          f.walking
+          f.acting
+            ? f.acting.frame
+            : f.walking
             ? 1 + ph
             : f.armF != null
               ? f.armF
@@ -9608,7 +9734,7 @@ function frame(now) {
                 ? Math.floor(f.flossClock / STEP) % FLOSS
                 : f.poseName === 'scratch'
                   ? f.scratch || 0
-                  : f.poseName === 'graaf' || f.poseName === 'roei' || f.poseName === 'sup'
+                  : f.poseName === 'graaf' || f.poseName === 'roei' || f.poseName === 'vaar' || f.poseName === 'sup'
                     ? f.stroke || 0 // (digging: which drawing, and for how long, is the spade's to say: beach2.js)
                     : 0,
           f.view
@@ -9622,6 +9748,7 @@ function frame(now) {
           f.pose.scale.y = 1 + (f.walking ? 0 : 0.04 * tired * Math.sin(tick * 0.62));
           f.panted = tired > 0;
         }
+        if (f.acting) f.bob = f.tilt = 0;
         if (!f.walking) f.phase = 0;
       } else {
         f.bob = 0;
@@ -9629,9 +9756,9 @@ function frame(now) {
       }
       if (f.act) f.act(tick); // what only this one does (the duck bobs and dives)
       // pose = position snapped to the frame, so even a hop moves in little steps
-      f.pose.position.y = f.bob + Math.round(f.hop * 24) / 24 - (f.sink || 0) - (f.sitY || 0) - (f.swimY || 0);
+      f.pose.position.y = f.bob + Math.round(f.hop * 24) / 24 - (f.sink || 0) - (f.sitY || 0) - (f.swimY || 0) - soleOf(f);
       f.pose.rotation.z = f.tilt * f.face;
-      f.mesh.scale.x = f.view === 'side' ? f.face : 1;
+      f.mesh.scale.x = f.view === 'side' ? f.face * (f.acting?.back ? -1 : 1) : 1;
     }
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
     f.g.position.set(
@@ -9777,7 +9904,7 @@ function frame(now) {
   moon.position.y = lerp(22, 4.8, eve);
   // (from the candy island the village's painted sky is a small piece with a hard edge, its foot the sunset's orange)
   // (nor in thick steam: it does not fade with the rest)
-  sky.visible = !skyOff && misty < 0.6 && !(set.name === 'regenboog' && eve > 0.4);
+  sky.visible = !skyOff && misty < 0.6 && !(set.name === 'regenboog' && eve > 0.4) && !playing?.eye;
   for (const s of stars.children) s.position.y = lerp(28, 3.5 + (s.id % 5) * 0.7, eve);
   // rain: grey and soft, the sun pulled up, grey clouds let down; after it, the rainbow a while (rain.js)
   {
@@ -9875,7 +10002,9 @@ function frame(now) {
   } // (mama is only where a set or the ending shows her)
   // the two real lights go to the two lit lamps nearest her
   {
-    const lit = sets
+    // (a film may do without them: `dark`. The lamp on the castle's stair goes along with her everywhere: thrown into the air it made a white spot on
+    //  what came up under her)
+    const lit = (playing?.dark ? [] : sets)
       .flatMap(q => q.lamps.filter(Boolean).map(d => ({ d, q })))
       .filter(o => o.d.intensity > 0.001)
       .map(o => ({ ...o, far: Math.hypot(o.d.position.x + o.q.ox - girl.x, o.d.position.z + o.q.oz - girl.z) }))
@@ -9896,7 +10025,7 @@ function frame(now) {
 
   // camera: a still diorama shot that leans a little towards her
   // (was this frame a cut: for the watchdog, after the picture is drawn)
-  const wasCut = camCut;
+  let wasCut = camCut;
   {
     const next = shotFor(girl.x, girl.z);
     if (next !== shot) {
@@ -10009,6 +10138,8 @@ function frame(now) {
       if (typeof air === 'number') {
         scene.fog.near = lerp(30 + far * 1.6, 75, air);
         scene.fog.far = lerp(95 + far * 3, 250, air);
+        // (`veil`: as long as the haze is there it lies over the sky too, or an island coming out of it stands against bright blue as a white shape)
+        if (playing.veil) scene.background.lerp(scene.fog.color, playing.veil);
       }
       // (the first flight's look towards the castle: the haze draws back for it, and comes again)
       // (rough: a sea mist that lets the other islands fade, on top of the beach's dune)
@@ -10066,19 +10197,32 @@ function frame(now) {
     );
     camera.position.copy(camPos);
     camera.lookAt(camLook);
-    camYaw = Math.atan2(camPos.x - camLook.x, camPos.z - camLook.z);
+    // (`eye`: a toy that takes the camera along itself, the roller coaster; it says what is looked at: fair-ride.js)
+    const seen = playing?.eye?.(camera, camPos, camLook, dt) || camLook;
+    // (its cuts are made here, in this very frame)
+    if (camCut) {
+      wasCut = true;
+      allAwake = drawn + 3;
+      camCut = false;
+    }
+    camYaw = Math.atan2(camPos.x - seen.x, camPos.z - seen.z);
     seaFacing(camYaw);
     if (shadowFollow) {
       // the shadow sheet goes where the camera looks, in whole stitches of its own weave, so shadows never crawl
-      const d = sunDir.copy(sun3).normalize(),
+      // (`sun`: a toy whose camera goes everywhere brings its light along, or half its faces are dark)
+      // (a ride with a light of its own: the soft light comes along with it a little, or whoever goes straight up is dark from behind)
+      hemi.position.set(0, 1, 0);
+      if (playing?.sun) hemi.position.addScaledVector(playing.sun, 1.3 / playing.sun.length());
+      const from = playing?.sun || sun3,
+        d = sunDir.copy(from).normalize(),
         rt = sunRight.crossVectors(UP, d).normalize(),
         up = sunUp.crossVectors(d, rt),
         st = (2 * shadowFollow) / key.shadow.mapSize.x;
-      const a = Math.round(camLook.dot(rt) / st) * st,
-        b = Math.round(camLook.dot(up) / st) * st,
-        c = camLook.dot(d);
+      const a = Math.round(seen.dot(rt) / st) * st,
+        b = Math.round(seen.dot(up) / st) * st,
+        c = seen.dot(d);
       key.target.position.set(0, 0, 0).addScaledVector(rt, a).addScaledVector(up, b).addScaledVector(d, c);
-      key.position.copy(key.target.position).add(sun3);
+      key.position.copy(key.target.position).addScaledVector(d, sun3.length());
     }
     post.uniforms.dof.value = dofBase * cam.dof;
     post.uniforms.range.value = cam.range;

@@ -125,8 +125,9 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
   };
   const still = l => !l.flying && !l.back && !l.gone && !l.stuck;
   return {
-    /** heap i is put down at (x, z): it comes pouring out of `from` ([x, y, z]), the bottom first. Whatever was left of it elsewhere is gone */
-    put(i, x, z, from) {
+    /** heap i is put down at (x, z): it comes pouring out of `from` ([x, y, z], or a function that says where that is by then), the bottom first,
+     *  in `secs` seconds. Whatever was left of it elsewhere is gone */
+    put(i, x, z, from, secs = 1.26) {
       const h = heaps[i],
         mine = leaves.filter(l => l.pile === i);
       mine.forEach((l, k) => {
@@ -137,8 +138,9 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         q.y = ground(q.x, q.z) + up;
         // (the bottom ones are last in the list)
         const wait = (mine.length - 1 - k) / mine.length;
-        Object.assign(l, { gone: false, stuck: false, flying: false, wet: null, x: from[0], y: from[1], z: from[2] });
-        l.back = { x: from[0], y: from[1], z: from[2], rz: l.rz, t: -wait * 1.8, d: 0.42, from: true };
+        const [fx, fy, fz] = typeof from === 'function' ? from() : from;
+        Object.assign(l, { gone: false, stuck: false, flying: false, wet: null, x: fx, y: fy, z: fz });
+        l.back = { x: fx, y: fy, z: fz, rz: l.rz, t: (-wait * secs) / 0.42, d: 0.42, from };
       });
       h.px = x;
       h.pz = z;
@@ -366,7 +368,10 @@ export function leafPiles(S, piles, ground, free, kind = {}) {
         if (!b) continue;
         moved = true;
         b.t += dt / b.d;
-        if (b.t <= 0) continue;
+        if (b.t <= 0) {
+          if (typeof b.from === 'function') [b.x, b.y, b.z] = b.from();
+          continue;
+        }
         const k = Math.min(1, b.t),
           e = k * k * (3 - 2 * k),
           h = l.home;

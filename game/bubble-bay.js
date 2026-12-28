@@ -1,5 +1,5 @@
 import { THREE, paper, card, whiteEdge } from './kit.js';
-import { standCard } from './cardfield.js';
+import { standCard, partCard } from './cardfield.js';
 import { ANIMALS2 } from './animals2.js';
 import { CLOUD } from './sweetcards.js';
 import { BANDS } from './wonders.js';
@@ -266,7 +266,7 @@ export function bubbleBay(S, folk, lawn) {
     [0.05, 15.8],
     [2.5, 14.8]
   ].map(([x, z], i) => {
-    const m = standCard({ ...CLOUD, draw: g => CLOUD.draw(g, i % 2) }, 1.05);
+    const m = partCard({ ...CLOUD, draw: g => CLOUD.draw(g, i % 2) }, 1.05);
     root.add(m);
     m.position.set(x, 0, z);
     const c = { m, x, z, up: 0, inside: false };

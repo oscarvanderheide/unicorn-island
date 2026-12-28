@@ -1,7 +1,7 @@
 // The fair's workshop by a finger on the ground and on the things: paint, prints, the pogo stick, the roll, stuck in the door, the potion
 // (game/fair-workshop.js). A picture of every step.
 //   node cdp.mjs tests/t-fair-workshop.mjs            FROM=paper begins with the big roll, FROM=small with it in her arms
-//   LAZY=1: she stays on the pogo stick, taps the curled edge from the saddle, walks up against the big roll, and does nothing when the potion comes
+//   LAZY=1: she stays on the pogo stick, taps the curled edge from the saddle, and walks up against the big roll
 //   BENCH=1: only what stands along the walls: the fairy's parcels, the pots, the coloured rolls
 const NAMES = {
     asked: 'The fair: the fairy has asked, the stage door is open',
@@ -77,7 +77,6 @@ export default async function (t) {
     await go(5.4, 17);
     await until(async () => (await me())[0] > 5, 12);
     await t.sleep(900);
-    await shot('steeg');
     await go(8.4, 17);
     await until(async () => (await me())[0] > 8, 6);
     await t.sleep(2600);
@@ -232,21 +231,20 @@ export default async function (t) {
     ok(await until(async () => (await toy()).film === 'roll', 8), 'to the door');
     await t.sleep(350);
     await shot('9-a-roll');
-    ok(await until(async () => (await toy()).film === 'round', 8, 40), 'round to its far end');
-    await shot('9-b-round');
-    ok(await until(async () => (await toy()).film === 'back', 8), 'stuck once');
+    ok(await until(async () => (await toy()).film === 'back', 8), 'up against the door once');
     await shot('9-stuck');
-    ok(await until(async () => (await toy()).film === 'sit', 8), 'stuck twice');
+    ok(await until(async () => (await toy()).film === 'sit', 8), 'and once more');
     await t.sleep(500);
     await shot('10-sit');
     ok(await until(async () => (await toy()).film === 'wait', 8), 'the potion');
     await shot('11-potion');
     for (let i = 1; i < 4; i++) {
       await until(async () => (await toy()).film === 'wait', 4, 60);
-      if (!process.env.LAZY) await t.click(420, 150);
+      const b = await js(`(b => [b.left + b.width / 2, b.top + b.height / 2])(document.querySelector('#coins .roep').getBoundingClientRect())`);
+      await t.click(b[0], b[1]);
       if (i < 3) {
-        await until(async () => (await toy()).drops === i, process.env.LAZY ? 12 : 4, 60);
-        await t.sleep(500);
+        await until(async () => (await toy()).drops === i, 4, 60);
+        await t.sleep(700);
         await shot('12-drop' + i);
       }
     }

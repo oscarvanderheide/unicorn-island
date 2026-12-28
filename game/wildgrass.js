@@ -1,10 +1,10 @@
-// The high grass in the village and the forest that keeps the footprints of whoever walks through (tallgrass.js): where it grows, and how high.
+// The high grass in the village, the forest and at the castle that swings aside for whoever walks through (tallgrass.js): where it grows, and how high.
 // The village has patches with short lawn between them, chosen on the map in docs/islands/grass-maps. The forest has it among the
 // trees that shut her out, so that the wood is dense, and on one way only, the lane of sleeping pines, from pine to pine.
 //   VILLAGE, CASTLE   the patches: [name, how high (1 is her knees), its corners in the world's measure (rounded off here)]
 //   wildGrass(S, spots, o)   puts them down in one piece
 //     o.ok(x, z, tall)   how much of it may grow there, 0 .. 1 (the set's measure): not on a way, in the water, on a bed
-//     o.figs()           the figures of this island that walk or lie in it: they leave footprints too
+//     o.figs()           the figures of this island that walk or lie in it: it swings aside for them too
 //   forestGrass(S, o)   the forest's: { trunks [x, z, how high], low, near(x, z), lane, box, ok(x, z), figs, hues,
 //     toCam(x, z): the way from there to the camera that looks at it }, all in the set's measure
 //     o.ground, o.hues, o.daisies   as in tallgrass.js

@@ -288,7 +288,11 @@ candy island, and the witch only came in at the end. The plan that was chosen: s
 cannot leave till she has it; the feather there makes her think of the witch; the witch tries it, shows one feather is not
 enough, and sends her for the gull's and the owl's. Built so far, as a prototype he approved:
 - **The boat is cut from card and has one oar** (`boat.js`): painted card sides with white cut edges, the bow swept up, a
-  floor and two seats; she rows with one oar on her side. Small paper drops (`rain.js`) fly up where the blade goes in and out and at the bow. Under the pier there is one oar too, under the crab (`set-duik.js`).
+  floor and two low benches; she rows with one oar on her side, both hands round its grip.
+  It is long and wide enough for three behind one another: the girls on the benches with their knees bent and their feet on
+  the floor, the unicorn sitting on the floor in the back. Nothing comes through its sides whichever way it points: going
+  away from us or towards us they are drawn from the back or the front. Who sits where is `SEATS` in `boat.js`, also for
+  the films and the ride. Small paper drops (`rain.js`) fly up where the blade goes in and out and at the bow. Under the pier there is one oar too, under the crab (`set-duik.js`).
 - **The grab** (`parrotoar.js`): when she comes near the boat at the candy island's jetty while the parrot's feather is
   wanted, the camera goes to the boat: the parrot tugs the oar out, tumbles over backwards, and drags it (it is twice its
   size) walking backwards to the candy drums, now by the jetty.
@@ -671,9 +675,9 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
    go wide round it in the south instead: its shore lies on the short way). The rings lead the way by themselves; the star
    stays at its one spot in the sea and nobody rows after it. Past the last ring (through it, or round it however wide, also when she left one out) she
    sails on a little to the east in the ordinary picture. Then the black bars slide in and the film begins: calm, a first growl, she
-   stops and looks round, the sea boils, she holds on to her baby, a second of silence, and up they go, the star as well.
-   Her sister sails along on this trip: she runs up the jetty, hops in after them and sits in the bow. The blast throws her and the unicorn
-   away over the back of the island, so the girl lands alone and misses both (`crew` in `set-regenboog.js`, one line). Once she has slid off the rainbow
+   stops and looks round, the sea boils, she holds on to her baby, a second of silence, and the island pops up under them, the star flies up as well.
+   Her sister sails along on this trip: she runs up the jetty, hops in after them and sits in the bow. She and the unicorn come
+   down behind the island (`eruption.js`), so the girl lands alone and misses both (`crew` in `set-regenboog.js`, one line). Once she has slid off the rainbow
    the star comes down behind the biscuit doors (`biscuit-gate.js`); sparkles rise there till they are open. A tap on the
    shut doors: *Girl: the star*, then the bear.
 5. **The cake's top** (`mamafly.js`, `mamasky.js`; now the folding cake on the square, `foldcake.js`: the gummy

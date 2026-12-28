@@ -1,6 +1,6 @@
 // What grows round the rides in the garden (docs/islands/regenboog-garden.md, "Planting"): every ride has a kind of its own, with air between.
 //   the swing ride   blossom trees on both sides, pink and cream, petals in the grass; behind it only the sea
-//   the teacups      a striped tent, open to us, and a clipped tree in a tub on either side of the way in
+//   the teacups      a striped tent, open to us, and a clipped tree in a tub on the right of the way in
 //   the big wheel    lilies, reeds at the back, one weeping willow
 //   the wide way     one lamp; white fences and what is left unmown are in fair-lawn.js
 // A tap on a tree shakes some petals or leaves out of it, and she walks on to the ground behind it.
@@ -247,8 +247,7 @@ export function planting(S, fair) {
   };
 
   /* ---------------- the swing ride's orchard, the willow and the tent ---------------- */
-  const BACK = (x, z) => z < 0.4 && fair.parts.ride?.on(),
-    [TX, TZ] = [SPOTS.carousel[0], SPOTS.carousel[1] - 0.1],
+  const [TX, TZ] = [SPOTS.carousel[0], SPOTS.carousel[1] - 0.1],
     CLOTH = 4.4;
   bed((g, airy) => {
     const shakes = TREES.map(([x, z, h, k, c]) => {
@@ -264,13 +263,13 @@ export function planting(S, fair) {
     });
     FLOWERS.forEach(([x, z, s], i) => tuft(at(airy, x, z, s, ((i % 3) - 1) * 0.2), i, ['#f8cbd4', CREAM]));
     return { shakes };
-  }, BACK);
+  });
   bed((g, airy) => {
     const spot = [-23.9, 10.4, 0.92];
     return { shakes: [[willow(at(g, ...spot), at(airy, ...spot), 1), WILLOW]] };
-  }, BACK);
+  });
   const behind = (x, z) => z < TZ + 3 && x > TX - CLOTH - 2 && x < TX + CLOTH + 1 && Math.hypot(x - TX, z - TZ) > CLOTH;
-  bed(g => tent(at(g, TX, TZ), CLOTH), (x, z) => (fair.parts.ride?.on() ? BACK(x, z) : !S.flying() && behind(x, z)));
+  bed(g => tent(at(g, TX, TZ), CLOTH), (x, z) => !fair.parts.ride?.on() && !S.flying() && behind(x, z));
 
   // (its cloth stops her also while it is out of the picture, as the wall does)
   for (let i = 0; i <= 36; i++) {
@@ -293,7 +292,8 @@ export function planting(S, fair) {
         }
     }
     REEDS.forEach(([x, z], i) => reeds(at(airy, x, z, 0.85), i));
-    return { shakes: [-2.8, 2.8].map((dx, i) => [clipped(at(g, SPOTS.carousel[0] + dx, 9.7, 0.95), i + 1), GREEN]) };
+    // (one, on the right of the way in: on its left the rails go by)
+    return { shakes: [2.8].map((dx, i) => [clipped(at(g, SPOTS.carousel[0] + dx, 9.7, 0.95), i + 1), GREEN]) };
   });
 
   /* ---------------- along the way ---------------- */

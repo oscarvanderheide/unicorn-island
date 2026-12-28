@@ -221,17 +221,10 @@ export default async function (t) {
         await t.sleep(1500);
         await f.tap(...(await screen(-46, 0.9, 14.3)));
         const ride = () => js(`__p.toy('achtbaan')`);
-        ok(await until(async () => (await ride()).ph === 'round', 10), 'the ride begins');
-        await pace('round on the rails', 12);
-        ok(await until(async () => (await ride()).ph === 'swing', 60), 'the dip');
-        await pace('swinging, fireworks', 20, async () => {
-          for (let i = 0; i < 24 && (await ride()).ph === 'swing'; i++) {
-            if ((await ride()).v > 0) await f.tap(W / 2, H / 2);
-            await t.sleep(600);
-            if (i === 5) await shot('speed-swing');
-          }
-        });
-        await pace('down and the splash', 10);
+        ok(await until(async () => (await ride()).ph === 'rails', 10), 'the ride begins');
+        await pace('on the rails', 28);
+        await until(async () => (await ride()).ph !== 'rails', 20);
+        await pace('through the sky and into the sea', 18);
         await shot('speed-end');
       }
     };

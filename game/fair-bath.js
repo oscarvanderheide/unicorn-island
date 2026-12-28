@@ -2,9 +2,10 @@
 // loose balls, with a soft cushion round it.
 //   walking   she hops over the cushion and sinks in up to her chest. She goes slowly, the balls press against her, well up before
 //             her and flow back behind her
-//   a tap     in the balls is a place to go, as on the lawn: she wades there
-//   the steps  three soft steps where the path runs up to the pit, bent like its cushion: a tap, and she hops up them, block by block, and jumps off the
-//             highest into the balls. She goes right under, balls fly up and come down round her, and up she comes. Her sister after her
+//   a tap     in the balls is a place to go, and every time she goes there another way: fair-bath-moves.js
+//   the steps  three soft steps where the path runs up to the pit, bent like its cushion: a tap (or walking on against the lowest), and she goes
+//             to their foot, hops up them block by block, and jumps off the highest into the balls. She goes right under, balls fly up and come
+//             down round her, and up she comes. Her sister waits on the path, and then comes up them after her. Nobody walks through them
 //   the horn  while her unicorn wades about, a ball sticks on its horn, and another; at three it shakes its head and off they fly
 //   thrown    what lands on the cushion rolls in again; what lands on the lawn stays there, to be kicked about, and the elephant
 //             sucks it up too. Nothing goes back by itself while anybody looks: that is done when she is far away
@@ -14,6 +15,7 @@
 // `pit` at the end. Heights here are measured from the lawn.
 import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
 import { SPOTS } from './fair.js';
+import { bathMoves } from './fair-bath-moves.js';
 import { run } from './sister.js';
 
 const TAU = Math.PI * 2,
@@ -112,7 +114,8 @@ export function bath(S, fair) {
         dz = z - B * out[1];
       return [dx * out[0] + dz * out[1], dz * out[0] - dx * out[1]];
     },
-    ON = S.at(SPOTS.hop),
+    // where they get on: before the lowest, in the middle of the path
+    ON = [wx + step(2.78)[0], wz + step(2.78)[1]],
     blocks = new THREE.Group();
   BLOCKS.forEach(([r0, r1, h], i) => {
     const b = new THREE.Group(),
@@ -129,6 +132,14 @@ export function bath(S, fair) {
   });
   const blocks2 = fair.twin(blocks),
     soft = BLOCKS.map(() => ({ all: [], dent: 0, to: 0 }));
+  // (whoever walks goes round them, her sister and the unicorn too: what is only drawn stops nobody but the girl who is played,
+  // and not even her in a toy. One wall for each, as wide as somebody's shoulder)
+  for (const [r0, r1] of BLOCKS) {
+    const pts = [r0 + 0.15, r1].flatMap(r => [-HALF, 0, HALF].map(v => step(r, v))),
+      [x0, x1] = [Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0]))],
+      [z0, z1] = [Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[1]))];
+    S.wall(bx + (x0 + x1) / 2, bz + (z0 + z1) / 2, (x1 - x0) / 2 + 0.2, (z1 - z0) / 2 + 0.2);
+  }
   for (const g of [blocks, blocks2]) {
     g.traverse(o => o.name.startsWith('block') && soft[+o.name.slice(5)].all.push(o));
     root.add(g);
@@ -155,7 +166,7 @@ export function bath(S, fair) {
     ins = new Uint8Array(N).fill(1),
     // for how long it has lain still
     still = new Float32Array(N),
-    // 0 loose, 1 on its way into the trunk, 2 inside it, 3 on the horn
+    // 0 loose, 1 on its way into the trunk, 2 inside it, 3 on the horn, 4 in somebody's hands
     kept = new Uint8Array(N),
     from = new Float32Array(N * 3),
     kt = new Float32Array(N),
@@ -279,11 +290,14 @@ export function bath(S, fair) {
       b = open[c + e] ? fill[c + e] : here;
     return a - b;
   };
+  // (`flung`: for so long what goes up may fly; `wild`: and over the cushion too)
   let clack = 0,
+    wild = 0,
     flung = 0;
   const roll = (feet, dt) => {
     let most = 0;
     flung -= dt;
+    wild -= dt;
     O.set(P);
     pour();
     for (let i = 0; i < N; i++) {
@@ -330,7 +344,7 @@ export function bath(S, fair) {
           low = FLOOR + R;
           if (k > edge) {
             // (only what somebody threw goes over the cushion)
-            if (flung > 0 && P[a + 1] > RIM + R * 0.6) ins[i] = 0;
+            if (wild > 0 && P[a + 1] > RIM + R * 0.6) ins[i] = 0;
             else {
               P[a] *= edge / k;
               P[a + 2] *= edge / k;
@@ -425,6 +439,7 @@ export function bath(S, fair) {
   const splash = (x, z, big = 1) => {
     busy = 4;
     if (big > 0.4) flung = 1;
+    if (big > 0.6) wild = 1;
     for (let i = 0; i < N; i++) {
       const a = i * 3,
         dx = P[a] - x,
@@ -444,9 +459,25 @@ export function bath(S, fair) {
     sfx.pop();
   };
 
+  /** the ones on top round (x, z) hop up a little: something goes by there */
+  const stir = (x, z, k) => {
+    busy = Math.max(busy, 2);
+    flung = Math.max(flung, 0.2);
+    for (let i = 0; i < N; i++) {
+      const a = i * 3;
+      if (kept[i] || !ins[i] || P[a + 1] < -0.2 || Math.hypot(P[a] - x, P[a + 2] - z) > 0.5) continue;
+      const u = (HOME[i].u * 7.3) % 1;
+      still[i] = 0;
+      V[a] += (HOME[i].u - 0.5) * 2.4 * k;
+      V[a + 1] = Math.max(V[a + 1], (3 + 4 * u) * k);
+    }
+  };
+
   /* ---------------- how deep everybody has sunk in ---------------- */
   const was = new Map();
-  let near = [];
+  let near = [],
+    leans = 0,
+    before = [0, 0];
   const deep = f => (f === S.uni || (f === girl && S.riding?.()) ? DEEP.uni : DEEP.girl * (f.H || 1.2));
   const sunk = f => was.get(f)?.s || 0;
   const sinkTo = (f, s) => {
@@ -454,6 +485,43 @@ export function bath(S, fair) {
     if (w) w.s = s;
     f.sink = s;
   };
+
+  /* ---------------- how they go about in it ---------------- */
+  const moves = bathMoves(S, {
+    mid: [wx, wz],
+    far,
+    R,
+    WADE,
+    deep,
+    splash,
+    stir,
+    // (one from the top, close to (x, z))
+    grab(x, z) {
+      let best = -1,
+        d0 = 1;
+      for (let i = 0; i < N; i++) {
+        const d = Math.hypot(P[i * 3] - x, P[i * 3 + 2] - z) - P[i * 3 + 1] * 0.6;
+        if (!kept[i] && ins[i] && d < d0) [best, d0] = [i, d];
+      }
+      if (best >= 0) kept[best] = 4;
+      return best;
+    },
+    keep(i, x, y, z) {
+      busy = Math.max(busy, 1);
+      // (it comes to her hands, it is not there at once)
+      const k = 0.35;
+      for (const [e, v] of [x, y, z].entries()) P[i * 3 + e] += (v - P[i * 3 + e]) * (Math.abs(v - P[i * 3 + e]) < 0.12 ? 1 : k);
+    },
+    let(i, v) {
+      kept[i] = 0;
+      still[i] = 0;
+      ins[i] = far(P[i * 3], P[i * 3 + 2]) < 1 ? 1 : 0;
+      V.set(v, i * 3);
+      flung = Math.max(flung, v[1] > 1 ? 0.8 : 0);
+      busy = Math.max(busy, 3);
+    }
+  });
+  let ready = false;
 
   /* ---------------- a tap on the soft blocks: up them and into the balls, and her sister after her ---------------- */
   // (`h`: how high she stands when she jumps)
@@ -494,41 +562,69 @@ export function bath(S, fair) {
     who.poseName = null;
     return true;
   };
-  const turn = (who, to) => ({ who, to, from: [who.x, who.z, 0], i: BLOCKS.length - 1, t: 0, leap: null });
-  /** one step of somebody's turn: up block by block, a moment on the highest, and the jump; true once she is up again among the balls */
+  /** how high somebody on block `i` stands: it gives under her */
+  const topOf = i => BLOCKS[i][2] * (1 - soft[i].dent);
+  /** her drawing, in this very frame */
+  const show = (who, pose) => {
+    who.walking = false;
+    if (who.poseName === pose && who.drawnPose === pose && who.drawnView === 'side') return;
+    who.view = 'side';
+    who.poseName = pose;
+    who.drawNow();
+  };
+  // (`i`: the block she is on or on her way to; -1 is the path)
+  const turn = (who, to) => ({ who, to, from: null, i: BLOCKS.length, t: 0, leap: null });
+  /** one step of somebody's turn: to the foot of the steps, up block by block, a moment on the highest, and the jump; true once she
+   *  is up again among the balls */
   const go = (q, dt) => {
     if (q.leap) return fly(q.leap, dt);
     const { who } = q;
-    q.t += dt;
-    who.walking = false;
-    if (q.i < 0) {
-      // (she sinks into the highest, and off she goes)
-      const k = Math.min(1, q.t / 0.45);
-      soft[0].to = 0.22 * Math.sin(k * Math.PI);
-      who.lift = BLOCKS[0][2] * (1 - soft[0].dent);
-      who.poseName = 'up';
-      if (k < 1) return false;
+    if (!q.from) {
+      if (!run(who, ...ON, dt, 2.3)) return false;
+      q.from = [...ON, 0];
+      q.i--;
       sfx.hop();
-      q.leap = leap(who, q.to);
-      return false;
     }
-    const [r0, r1, h] = BLOCKS[q.i],
+    q.t += dt;
+    who.face = -1;
+    const [r0, r1] = BLOCKS[q.i],
       [dx, dz] = step((r0 + r1) / 2),
       x = wx + dx,
       z = wz + dz,
-      k = Math.min(1, q.t / 0.34);
-    who.poseName = null;
-    who.view = 'side';
-    who.face = -1;
+      // (in the air, then she lands and stands a moment)
+      AIR = 0.42,
+      k = Math.min(1, q.t / AIR);
     who.x = q.from[0] + (x - q.from[0]) * k;
     who.z = q.from[1] + (z - q.from[1]) * k;
-    who.lift = q.from[2] + (h - q.from[2]) * k + 0.9 * k * (1 - k);
-    if (k < 1) return false;
-    soft[q.i].to = 0.5;
-    sfx.thud(0.2);
-    q.from = [x, z, h];
-    q.i--;
-    q.t = 0;
+    if (k < 1) {
+      // (one foot ahead of the other, over the edge of the next one)
+      show(who, 'sprong');
+      who.lift = q.from[2] + (BLOCKS[q.i][2] - q.from[2]) * k + 0.95 * k * (1 - k);
+      return false;
+    }
+    if (!q.on) {
+      q.on = true;
+      sfx.thud(0.2);
+    }
+    const stood = q.t - AIR;
+    soft[q.i].to = stood < 0.1 ? 0.3 : 0.12;
+    who.lift = topOf(q.i);
+    if (q.i) {
+      show(who, null);
+      if (stood < 0.22) return false;
+      q.from = [x, z, who.lift];
+      q.on = false;
+      q.i--;
+      q.t = 0;
+      sfx.hop();
+      return false;
+    }
+    // (on the highest she stands, sinks into it, and off she goes)
+    show(who, stood < 0.25 ? null : 'up');
+    if (stood > 0.4) soft[0].to = 0.24;
+    if (stood < 0.72) return false;
+    sfx.hop();
+    q.leap = leap(who, q.to);
     return false;
   };
   const jump = () => {
@@ -536,16 +632,16 @@ export function bath(S, fair) {
     jumps++;
     const z = S.zus(),
       along = z && z.out && Math.hypot(z.x - girl.x, z.z - girl.z) < 9,
+      // (she waits a step behind her on the path)
+      wait = [wx + step(3.7)[0], wz + step(3.7)[1]],
       hers = turn(girl, [wx + 0.9, wz + 0.1]);
-    girl.view = 'side';
-    girl.face = wx < girl.x ? -1 : 1;
-    sfx.hop();
     let mine2 = null,
       t = 0,
       done = false,
       done2 = !along;
-    S.play({
+    const toy = {
       name: 'ballenbak',
+      walks: true,
       rate: 2,
       look: [wx + 1.5, wz],
       shot: { fx: 1, fz: 1, lag: 0.9, min: 4, rise: 0.4, ly: 0.6, span: 10.5 },
@@ -553,27 +649,27 @@ export function bath(S, fair) {
       step(dt) {
         t += dt;
         done = done || go(hers, dt);
+        toy.walks = !hers.from;
         if (along && !done2) {
           if (!mine2) {
-            // (she waits where they get on till the blocks are free; is it too long, she hops up from where she is)
-            const there = run(z, ...ON, dt, 4);
-            if (hers.leap && hers.leap.t > 0.5 && (there || t > 5)) {
-              mine2 = turn(z, [wx + 1.9, wz + 1.1]);
-              sfx.hop();
-            }
+            // (till the steps are free. If she cannot get there, this time she does not jump: she never goes through anything)
+            const there = hers.from && run(z, ...wait, dt, 2.8);
+            if (hers.leap && hers.leap.t > 0.5 && there) mine2 = turn(z, [wx + 1.9, wz + 1.1]);
+            else if (t > 14) done2 = true;
           } else done2 = go(mine2, dt);
         }
         if (!done || !done2) return;
         S.stopPlay();
         for (const q of [girl, along ? z : null]) if (q) [q.poseName, q.lift] = [null, 0];
       }
-    });
+    };
+    S.play(toy);
   };
   const tapBlocks = () => {
     if (S.playing()) return;
     // (blank card before the surprise: it is stiff)
     if (fair.white()) return sfx.knock();
-    S.walkThen(...ON, jump, 0.9);
+    S.walkThen(...ON, jump, 0.3);
   };
   for (const g of [blocks, blocks2]) S.tap(g, tapBlocks, 'springblok');
 
@@ -696,9 +792,17 @@ export function bath(S, fair) {
     step(dt) {
       const white = fair.white();
       colour(!white);
+      if (S.where() !== 'regenboog') for (const f of [girl, S.zus()]) f && moves.step(f, dt, false);
       if (S.where() !== 'regenboog' || !dt) return;
+      if (!ready && !white && Math.hypot(girl.x - wx, girl.z - wz) < 9) {
+        ready = true;
+        moves.ready([girl, S.zus()].filter(Boolean));
+      }
       const feet = [],
-        jumping = S.playing()?.name === 'ballenbak';
+        jumping = S.playing()?.name === 'ballenbak',
+        plays = !white && !S.playing() && !S.riding();
+      let pace = WADE;
+      if (plays) moves.answer(dt);
       for (const f of [girl, S.uni, S.zus()?.out && S.zus()]) {
         if (!f) continue;
         const x = f.x - wx,
@@ -707,14 +811,21 @@ export function bath(S, fair) {
           old = was.get(f),
           gone = f.away || Math.abs(f.y || 0) > 0.35 || k > 1.6;
         if (gone) {
+          if (f !== S.uni) moves.step(f, dt, false);
+          f.wade = undefined;
           if (old?.s) f.sink = 0;
           was.delete(f);
           continue;
         }
         const now = { x, z, k, s: old?.s || 0 };
         was.set(f, now);
-        const inn = k < 1;
-        if (!jumping) {
+        const inn = k < 1,
+          does = f !== S.uni && moves.busy(f),
+          m = f === S.uni ? null : moves.step(f, dt, inn && plays);
+        if (m || does) now.s = f.sink;
+        if (f === girl && m) pace = m.pace;
+        if (f !== girl) f.wade = inn ? 2.3 * (m ? m.pace : 0.8) : undefined;
+        if (!jumping && !m) {
           // (over the cushion with a hop, and down she goes; out of it with a larger one)
           if (old && old.k > 1.02 && k <= 1.02 && !(f.lift > 0.05)) {
             f.hopV = 1.9;
@@ -731,15 +842,26 @@ export function bath(S, fair) {
         if (old) {
           const u = (x - old.x) / dt,
             w = (z - old.z) / dt;
-          feet.push({ x, z, y: Math.max(0, f.lift || 0) - now.s, tall: f === S.uni ? 0.8 : 1.15, u, w, v: Math.min(6, Math.hypot(u, w)), in: inn, f });
+          if (m?.long) feet.push({ x: x - m.ux * m.long, z: z - m.uz * m.long, y: -0.4, tall: 0.7, u, w, v: 0, in: inn, f });
+          feet.push({ x, z, y: (m ? f.lift : Math.max(0, f.lift || 0)) - now.s, tall: f === S.uni ? 0.8 : 1.15, u, w, v: Math.min(6, Math.hypot(u, w)), in: inn, f });
         }
       }
       near = feet;
       const inside = feet.some(f => f.in);
-      if (!jumping && !S.playing() && feet.some(f => f.in && f.f === girl)) S.slow(WADE);
+      if (!jumping && !S.playing() && feet.some(f => f.in && f.f === girl)) S.slow(pace);
       if (inside || feet.some(f => f.v > 0.1)) busy = Math.max(busy, 1.5);
       if (!white) onHorn(dt, S.uni && !S.uni.away ? S.uni : null, feet.find(f => f.in && f.f === S.uni));
       if (!hold && Math.hypot(girl.x - wx, girl.z - wz) > 17) tidy();
+      // (walking on against the lowest step takes her up, as a tap on it does)
+      const [px, pz] = S.pushing(),
+        [on, beside] = onSteps(girl.x - wx, girl.z - wz),
+        stuck = Math.hypot(girl.x - before[0], girl.z - before[1]) < 0.4 * dt;
+      before = [girl.x, girl.z];
+      leans =
+        !white && !S.playing() && !S.riding() && on > 2.2 && on < 2.95 && Math.abs(beside) < HALF * 0.8 && px * out[0] + pz * out[1] < -0.8 && stuck
+          ? leans + dt
+          : 0;
+      if (leans > 0.25) jump();
       swallow(dt);
       swell(dt);
       if (busy <= 0) {
@@ -758,7 +880,7 @@ export function bath(S, fair) {
     },
     /** for whoever plays along: in the pit's own measure, from its middle */
     pit: { at: [bx, bz], A, B, R, take, blow, splash, feet: () => near, full: () => kept.reduce((n, k) => n + (k === 2 || k === 1), 0), hold: is => (hold = is) },
-    toys: { ballenbak: { state: () => ({ jumps, balls: N, out: outside(), awake: still.filter(q => q <= 0.4).length, horn: horn.length, inside: kept.filter(q => q === 2).length }), jump } },
+    toys: { ballenbak: { state: () => ({ jumps, balls: N, out: outside(), awake: still.filter(q => q <= 0.4).length, horn: horn.length, inside: kept.filter(q => q === 2).length, moves: moves.state() }), jump, only: moves.only } },
     spots: { ballenbak: [bx, 0.15, bz], springblok: [bx + step(0.9)[0], 0.7, bz + step(0.9)[1]] }
   };
 }

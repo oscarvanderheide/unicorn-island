@@ -3,7 +3,7 @@
 // the top one looks her in the eye and lifts his hat; then the lot comes down, and they get up with each other's hats on.
 // The order matters: somebody who carries a gnome much bigger than himself gives way at once.
 import { THREE } from './kit.js';
-import { standCard } from './cardfield.js';
+import { standCard, partCard } from './cardfield.js';
 import { E, S as curve, P, C, U, piece, ink, line, eye, rng } from './cut.js';
 
 const SKIN = '#F3C6A0',
@@ -654,7 +654,7 @@ const flower = col => ({
 });
 
 const FOLDS = [
-  [100, 0.62],
+  [100, 0.3],
   [100, 0.5]
 ];
 const clamp = k => Math.max(0, Math.min(1, k)),
@@ -692,15 +692,16 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
     whole = new THREE.Group();
   whole.position.set(pine[0], foot0, pine[1]);
   whole.rotation.y = turned;
-  tree.position.y = -7 * unit;
   {
     // (only the foot is folded: the crown above it stays flat)
-    const high = oldPine.h * unit,
-      geo = new THREE.PlaneGeometry(oldPine.w * unit, high, 72, 34).translate(0, high / 2, 0),
+    // (the card as standCard made it, on its lowest paper: `foot`, how far the drawing went up for that)
+    const { width, height } = tree.geometry.parameters,
+      { base, foot } = tree.userData,
+      geo = new THREE.PlaneGeometry(width, height, 72, 34).translate(0, base + height / 2, 0),
       at = geo.attributes.position;
     for (let n = 0; n < at.count; n++) {
       const x = at.getX(n),
-        low = 1 - ease(clamp((at.getY(n) / unit - 135) / 32)),
+        low = 1 - ease(clamp(((at.getY(n) - foot) / unit - 135) / 32)),
         [bx, out] = bent(x / unit);
       at.setX(n, x + (bx - x) * low);
       at.setZ(n, out * low);
@@ -726,17 +727,16 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
     const wood = i === 2 ? standCard(stump, 130 * unit) : null,
       size = DOORS[i]?.s ?? 1;
     if (wood) {
-      wood.position.y = -7 * unit;
       place.add(wood);
     }
     // the door, on its hinge, down on the grass behind its step
-    const leaf = standCard(door(o.hat), 56 * unit * 0.86 * size),
+    const leaf = partCard(door(o.hat), 56 * unit * 0.86 * size),
       hinge = new THREE.Group(),
       stone = standCard(doorstep, 20 * unit * size);
     leaf.position.x = 17 * unit * size;
     hinge.position.set(-17 * unit * size, -2 * unit, 0.02);
     hinge.add(leaf);
-    stone.position.set(0, -6 * unit * size, 0.07);
+    stone.position.set(0, 0, 0.07);
     place.add(hinge, stone);
     // what a finger finds: the whole foot of the trunk and the grass round it, for the door itself is small
     // (the smallest door's lies out along its root: that is turned to the middle door, and it would take the taps beside
@@ -752,11 +752,11 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
     S.solid({ x, z, r: i === 2 ? 0.34 : 0.42 });
 
     const g = new THREE.Group(),
-      down = standCard(body(o, false), 122 * k),
-      up = standCard(body(o, true), 122 * k),
+      down = partCard(body(o, false), 122 * k),
+      up = partCard(body(o, true), 122 * k),
       cap = new THREE.Group(),
-      point = standCard(hat(o.hat, false), 104 * k),
-      flat = standCard(hat(o.hat, true), 104 * k);
+      point = partCard(hat(o.hat, false), 104 * k),
+      flat = partCard(hat(o.hat, true), 104 * k);
     g.add(down, up);
     cap.add(point, flat);
     for (const m of [g, cap]) {
@@ -1021,7 +1021,11 @@ export function gnomeTower(S, { pine, log, spots, ground, flutter }) {
       f.open += (Number(through) - f.open) * Math.min(1, dt * 12);
       f.rattle = Math.max(0, f.rattle - dt);
       f.hinge.scale.x = 1 - 0.8 * f.open - 0.12 * Math.abs(Math.sin(f.rattle * 40)) * Math.min(1, f.rattle * 4);
-      f.wood?.userData.turn(S, f.place);
+      if (f.wood) {
+        f.wood.userData.turn(S, f.place);
+        // (and a little to the others: it is one yard, and the stump is its left end)
+        f.place.rotation.y += 0.3;
+      }
     }
 
     if (mode === 'build') {

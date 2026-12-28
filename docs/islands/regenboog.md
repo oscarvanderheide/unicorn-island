@@ -10,7 +10,7 @@ to go straight back in after the ride for what they have not tried yet.
 
 - **At one glance a four-year-old sees who is there and what to do.** One thing to look at in each picture.
 - **One job before the surprise (the paper), only play after it.** Nobody has to be fetched anything.
-- **Nobody has the star.** It is at the top of the roller coaster, in sight once from the garden.
+- **Nobody has the star.** It hangs far up in the sky, over the end of the roller coaster's rails, in sight once from the garden.
 - **It is a welcome, no birthday,** and no candy town.
 - **The street is a town square:** no rides on it. The rides are in the garden, each in a place of its own with planting no other ride has.
 - Everybody who lives here lives nowhere else in the game.
@@ -19,16 +19,17 @@ to go straight back in after the ride for what they have not tried yet.
 
 Bubble = what is in the thought bubble. The step in brackets is what the save keeps (`gear.fair.step`). Every beat in full: [the plan](regenboog-fair-plan.md).
 
-1. **Thrown ashore** (`jungle`). After the seven rings the sea bursts open under the boat. She falls into the sea, alone; a wave rolls her onto a shore, she sits up and
-   spits out a small fish. *Bubble, she: her sister and her unicorn.* One quiet way leads along the water, past coral and weed that stood on the sea's bottom a minute ago, and round the
+1. **Thrown ashore** (`jungle`). After the seven rings it is quite still. A rock lifts the boat out of the sea, and then the whole island pops up under it like a page of a pop-up book, in
+   one still picture: everybody flies straight up, her sister, the unicorn and the boat come down behind it, she before it, into the sea. She comes up, floats and looks round; three waves,
+   each higher than the last, and the third rolls her onto a shore. She sits up and spits out a small fish. *Bubble, she: her sister and her unicorn.* One quiet way leads along the water, past coral and weed that stood on the sea's bottom a minute ago, and round the
    corner to where the wood opens. The parrot
    giggles like her sister and leads her to a curtain of huge leaves. Behind it stand enormous old
-   fairground doors with a sleeping sun on them, between round bushes. She hears steps and hides behind a bush: the lion strolls by, rings, two eyes look out,
+   doors of dark old planks and iron, without anything funny on them (that is for the eyes), between round bushes. She hears steps and hides behind a bush: the lion strolls by, rings, two eyes look out,
    glad to see him, and the great doors slide open for him, and shut again. She rings too: the eyes get a fright, shake no, and the hatch slams. (Behind the doors her surprise is
    being made: she is the one who may not come in.) The parrot puts petals round his head and roars. *Bubble, she: herself as a lion.* So she dresses up with what grows there, in any order,
-   and wears each piece at once: a big orange flower for a mane, a tassel for a tail, a berry for a nose. She may ring with half of it on: the eyes look at each piece, doubt, and no.
+   and wears each piece at once: a big orange flower for a mane, a tassel for a tail (it hangs high up: she holds the liana and swings higher with every tap, until she can grab it), a berry for a nose. She may ring with half of it on: the eyes look at each piece, doubt, and no.
    With all of it on she roars, they fall for it, and the great doors slide apart: no small door in them. She walks in, the camera goes ahead of her, and doors, bushes and
-   wood sink into the ground behind her. Inside she shakes it all off, and the wind takes it: the street stays white.
+   wood sink into the ground behind her. Inside she shakes it all off, and it goes up in sparkles: the street stays white.
 2. **The white fair** (`square`). A street of blank card, quiet, and she may wander as long as she likes. Before the town hall stand two white covers, one with her sister's shape and
    one with her unicorn's. She touches one, lifts it, and the fairy comes running to stop her: not yet! She hides both behind folding screens and wants to wrap them as presents, but the girl pulls the last bit of paper off her roll. *Bubble, the fairy: a full roll of wrapping paper.* The workshop's gate
    stands open from then on. Its round pink handle is the only thing with colour in the whole white street. Nobody points at it.
@@ -37,11 +38,11 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
 4. **The surprise** (`party`). Everything goes black, only eyes. Lamp after lamp goes on, the colour runs down the street, and everybody comes to her with two parcels in her own paper: her sister and
    her unicorn. *Bubble over the sisters: the star. Then: their boat.* The film: [regenboog-surprise.md](regenboog-surprise.md).
 5. **Into the garden** (`ribbon`). The garden's gate opens: roses round the arch, a hedge in lamplight behind it. Nothing leads to the boat, they find it by exploring. Past the bridge they look up and see the star, high over the rails.
-6. **The last parcel** (`boat`). In it is their own boat, on wheels. Round the whole fair, up the last hill by swinging, the star at the top, mama in the sky, and down into the sea.
+6. **The last parcel** (`boat`). In it is their own boat, on wheels. Up a lift as high as a tower, down, over their heads, round hairpins, and off the end of the rails far into the sky; there is the star. Down into the sea, and mama in the stars over the castle.
 7. **Free** (`done`). They sit in the boat at the jetty; the whole sea is open.
 
-**After that** they row to the castle and find a cliff. On each other's shoulders, on the whale's fountain: nearly. The parrot flies up without any trouble and loses a feather. *Bubbles: a
-helicopter, "...", then the witch on her broom.* He leads them to her in [the forest](bos.md).
+**After that** they row to the castle and find a cliff. On each other's shoulders, on the whale's fountain: nearly. The parrot shows them how to flap; they flap along, three
+times, wilder each time, and he laughs a feather loose. The unicorn flaps it as hard as she can: nothing happens. *Bubble, she: a helicopter.* The girls laugh. *Then "...", then the witch on her broom.* He leads them to her in [the forest](bos.md).
 
 ## Just to play
 
@@ -75,8 +76,9 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 - **How a thing stands is read every frame** (`fair.past('party')`, `fair.gate('stage')`, `fair.white()`), never remembered by the piece itself. That keeps it whole after a reload or a jump in the story book.
 - **Everything has a blank white twin** (`fair.twin`) until the surprise, also what is added to the garden. Never change a shared `paper()` material. Not white: she, the parrot, the jungle, the fairy, the workshop's two doors and what is behind them.
 - **She is alone from `jungle` to `party`** (`ALONE` in `fair.js`): no sister, no unicorn, no way off the island.
-- **Her face follows the story, also while she walks and stands** (`mood` in `fair.js`): sad, but only a little (thin brows that hardly slant, a small mouth; more looks heartbroken), from the landing until she is through the doors, confused from her first sight of the white fair,
-  glad from the moment she sees the two parcels come. Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a picture at each step.
+- **Her face follows the story, and only for the moment itself** (`mood` in `fair.js`): sad while she thinks of her sister and her unicorn on the shore, confused while the fairy says no and
+  hides the two behind screens; everywhere else she is glad, also when she walks through the jungle and the white fair. Long sadness does not fit her. Sad is only a little (thin brows that
+  hardly slant, a small mouth; more looks heartbroken). Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a check at each step.
 - **Camera:** one still picture per place that glides into the next, no zoom for a toy. A place that gets a picture of its own needs it upright too: `tall` and `riseTall`, and `up` for a film's shot
   with a fixed `dist` and `fov`. Upright such a shot is only a quarter as wide.
 - **What stands south of her must not hide her.** The doors, the wall and the wood sink step by step as she walks away from them, never all at once. The ball bath's hedge sinks away while she is behind it.

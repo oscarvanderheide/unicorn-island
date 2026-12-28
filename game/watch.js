@@ -43,6 +43,7 @@ export function makeWatch(on) {
     return w;
   }
   const prevCam = new THREE.Vector3(),
+    prevHer = new THREE.Vector3(),
     prevDir = new THREE.Vector3(),
     dir = new THREE.Vector3(),
     v = new THREE.Vector3(),
@@ -346,7 +347,8 @@ export function makeWatch(on) {
     }
     // ---- the camera
     if (!letOff && havePrev) {
-      const moved = cam.position.distanceTo(prevCam),
+      // (a camera that races along with her, on the roller coaster, does not jump: what counts is how it moves against her)
+      const moved = Math.min(cam.position.distanceTo(prevCam), v.copy(cam.position).sub(prevCam).sub(s.girl).add(prevHer).length()),
         turned = THREE.MathUtils.radToDeg(Math.acos(Math.max(-1, Math.min(1, dir.dot(prevDir))))),
         // (the camera's distance from her: a jump is measured against how far back it stands)
         far = Math.max(2, cam.position.distanceTo(v.set(s.girl.x, s.girl.y + 0.5, s.girl.z)));
@@ -606,6 +608,7 @@ export function makeWatch(on) {
     // an overlap not seen this frame is over
     for (const [k, o] of open) if (!live.has(k) && o.last !== frameNo) open.delete(k);
     prevCam.copy(cam.position);
+    prevHer.set(s.girl.x, s.girl.y, s.girl.z);
     prevDir.copy(dir);
     havePrev = !letOff;
     if (s.cut) {

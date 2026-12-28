@@ -4,7 +4,7 @@
 //   the basket    its balloons pull it up, two slip off and rise    the shell     shuts over whoever is in it, and opens again
 //   the rocket    fire out of its tail, and the whole wheel races  the drum      a boom, and every seat hops
 import { THREE, paper } from './kit.js';
-import { standCard } from './cardfield.js';
+import { partCard } from './cardfield.js';
 import { E, S as Soft, C, U, P as Poly, piece, ink, line } from './cut.js';
 
 const TAU = Math.PI * 2,
@@ -447,7 +447,7 @@ export const SEATS = [
   ['trom', DRUM]
 ];
 const stands = (D, z, f = 0) => {
-  const m = standCard({ w: D.w, h: D.h, draw: g => D.draw(g, f) }, (D.wide * D.h) / D.w, 2),
+  const m = partCard({ w: D.w, h: D.h, draw: g => D.draw(g, f) }, (D.wide * D.h) / D.w, 2),
     high = (D.wide * D.h) / D.w;
   m.position.set(0, D.rim ? -high * (1 - D.rim / D.h) : 0, z);
   return m;
