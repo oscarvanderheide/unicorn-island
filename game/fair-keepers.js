@@ -632,10 +632,22 @@ export function keepers(S, fair, { rope, pop, guest }) {
     step(dt) {
       const white = fair.white();
       for (const q of [P, L, M])
-        if (q.white !== white) {
-          q.white = white;
-          q.f.become(white ? q.bare : q.spec);
-          q.f.frame = null;
+        {
+          // (at the surprise each turns round as the colour comes past: fair-street.js reveal)
+          const now = white && !(fair.coloured != null && q.f.z - oz >= fair.coloured);
+          if (white && !now && q.white && !q.spin) q.spin = 0.001;
+          if (q.spin) {
+            q.spin = Math.min(1, q.spin + dt / 0.5);
+            q.f.pose.rotation.y = q.spin < 0.5 ? q.spin * Math.PI : (q.spin - 1) * Math.PI;
+          }
+          if (q.white !== now && !(q.spin && q.spin < 0.5)) {
+            q.white = now;
+            q.f.become(now ? q.bare : q.spec);
+            q.f.frame = null;
+          }
+          // (broken off halfway: straight again)
+          if (q.spin && now) q.f.pose.rotation.y = 0;
+          if (q.spin >= 1 || now) q.spin = 0;
         }
       // (nobody at the window while it is white)
       m.g.visible = !white;

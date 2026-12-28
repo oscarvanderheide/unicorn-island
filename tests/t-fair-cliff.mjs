@@ -1,6 +1,6 @@
 // By boat to the castle (docs/islands/regenboog-fair-plan.md): rowed, tapped and watched, a picture at every beat.
 //   SPEED=3 ONLY=where,row,try,whale,again,on,west,land node cdp.mjs tests/t-fair-cliff.mjs      (on: to the witch by taps on the parrot; BEATS=top,heli: only these pictures; ONLY=castle CASTLE='The castle island')
-//   UP=1: the phone upright
+//   UP=1: the phone upright. With whale: WHO=fenna she rows, FROM=145 they come to the cliff there
 const [W, H] = process.env.UP ? [390, 700] : [750, 313];
 export default async function (t) {
   const fs = await import('node:fs');
@@ -15,7 +15,7 @@ export default async function (t) {
       );
     };
   await t.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test${process.env.WHO ? '&who=' + process.env.WHO : ''}`);
   await ready();
   const open = async name => {
       await t.ev(`__p.story(${JSON.stringify(name)})`);
@@ -146,7 +146,8 @@ export default async function (t) {
   if (PART.includes('whale')) {
     if (!PART.includes('try')) {
       await open('By boat to the castle: the first try is done');
-      await t.sleep(6000);
+      await t.sleep(process.env.FROM ? 1500 : 6000);
+      for (let i = 0; process.env.FROM && i < 30 && !(await cliff()).ph; i++) (await t.ev(`__p.sail(${process.env.FROM}, 17)`), await t.sleep(600));
       console.log('lying still:', JSON.stringify(await cliff()));
       await shot('still');
       for (let i = 0; i < 9 && !(await cliff()).ph; i++) (await tap(375, 70), await t.sleep(1400));
@@ -164,17 +165,40 @@ export default async function (t) {
     await beat('top', 8, 'top-hang');
     await beat('down', 0.8, 'down');
     await beat('wet', 1.6, 'wet');
+    // the parrot: he shows them how to flap, a tap and they do it too, three times
     await beat('bird', 1.4, 'bird1');
-    await beat('bird', 3.9, 'bird2');
-    await beat('bird', 6.8, 'bird3');
-    await beat('bird', 10.6, 'feather');
-    await beat('bird', 13, 'feather2');
-    await beat('idea', 1.4, 'kick');
-    await beat('idea', 4.4, 'heli');
-    await beat('idea', 12, 'dots');
-    await beat('idea', 17, 'witch');
+    await beat('bird', 4.2, 'bird2');
+    for (const n of [0, 1, 2]) {
+      await beat('show', 0.6, 'show' + n);
+      await tap(375, 156);
+      await beat('along', 0.7, `along${n}a`);
+      await beat('along', 1.5, `along${n}b`);
+      if (n === 2) await beat('along', 2.3, 'along2c');
+    }
+    for (const [ph, p, name] of [
+      ['laugh', 2.6, 'laugh'],
+      ['laugh', 4.4, 'loose'],
+      ['laugh', 6, 'falling'],
+      ['wing', 0.8, 'on-back'],
+      ['wing', 3.4, 'flap-soft'],
+      ['wing', 8, 'flap-hard'],
+      ['wing', 9.9, 'nothing'],
+      ['sad', 2, 'sad'],
+      ['sad', 3.7, 'take'],
+      ['sad', 4.9, 'hold'],
+      ['sad', 5.85, 'hair'],
+      ['idea', 2.6, 'heli'],
+      ['idea', 4.4, 'heli-laugh'],
+      ['idea', 11, 'dots'],
+      ['idea', 16, 'witch'],
+      ['idea', 19.2, 'witch-cheer']
+    ])
+      await beat(ph, p, name);
     for (let i = 0; i < 200 && (await cliff()).ph; i++) await t.sleep(300);
-    console.log('after', JSON.stringify(await js('__p.gear ? { s: __p.gear().sawMama, f: __p.gear().feathers, c: __p.gear().cliff } : null')), JSON.stringify(await cliff()));
+    // the story goes on: seen, saved, the feather hers and in her hair, the parrot ahead of them
+    const c = await cliff();
+    console.log('after', JSON.stringify(c), JSON.stringify(await js('__p.hint()')), JSON.stringify(await js('__p.ride().feathers')));
+    if (c.ph || c.wanted || !c.aboard || !(await js('__p.ride().feathers')).includes('papegaai')) throw new Error('the story does not go on');
     if (PART.includes('again')) return again();
     await t.sleep(600);
     await tap(150, 270);

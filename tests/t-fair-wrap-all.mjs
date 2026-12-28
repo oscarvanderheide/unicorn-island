@@ -84,7 +84,8 @@ export default async function (t) {
     await shot('0-potion');
     for (let i = 0; i < 3; i++) {
       await until(async () => (await shop()).film === 'wait', 6);
-      await t.click(420, 150);
+      const b = (await js(`(b => b && [b.left + b.width / 2, b.top + b.height / 2])(document.querySelector('#coins .roep')?.getBoundingClientRect())`));
+      await t.click(b[0], b[1]);
       await until(async () => (await shop()).film !== 'wait', 2);
     }
     ok(await until(async () => (await toy()).left > 0, 9), 'a roll in her arms');

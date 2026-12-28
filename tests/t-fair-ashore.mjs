@@ -34,8 +34,8 @@ export default async function (t) {
   await ready();
   if (process.env.FROM !== 'walk') {
     if ((await v()).film < 0) await t.ev(`__p.toyDo('aangespoeld', 'film')`);
-    for (const s of [0.2, 1.0, 1.9, 3.2, 4.3, 5.1, 5.7, 6.4, 7.0, 7.6, 9.8, 11.2, 11.7, 12.3, 13.5, 15, 18.5, 21]) {
-      await until(async () => (await v()).film >= s || (await v()).film < 0, 14);
+    for (const s of [0.6, 1.9, 3.4, 5.8, 7.2, 8.8, 10.9, 13.0, 13.8, 14.6, 15.1, 15.5, 16.4, 18.4, 19.9, 22, 27, 31]) {
+      await until(async () => (await v()).film >= s || (await v()).film < 0, 20);
       await shot('film-' + s);
     }
     ok(await free(), 'the film is over');

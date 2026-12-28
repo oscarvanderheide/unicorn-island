@@ -676,14 +676,21 @@ const view = new THREE.Frustum(),
   viewM = new THREE.Matrix4();
 /* Cutting it takes a second. So it is work that can stop after any row: at once when a set is built, and a few milliseconds a frame when the
    island comes up in the middle of a film. The old sea lies there until the new one is whole */
-let seaWork = null;
-function buildSea(soon = false) {
+let seaWork = null,
+  // (cut ahead, and kept back until a film has something before it: `seaLand(true, 'held')`, `seaShow()`)
+  seaHeld = false;
+function buildSea(soon = false, held = false) {
+  seaHeld = held;
   seaWork = cutSea();
   if (!soon) seaStep(Infinity);
 }
 function seaStep(ms) {
   const till = performance.now() + ms;
-  while (seaWork && performance.now() < till) if (seaWork.next().done) seaWork = null;
+  while (seaWork && performance.now() < till) {
+    const q = seaWork.next();
+    if (q.done) seaWork = null;
+    else if (q.value === 'held') return;
+  }
 }
 function* cutSea() {
   const root = new THREE.Group(),
@@ -765,6 +772,7 @@ function* cutSea() {
     yield* turnedSea(waveMasks, { x0, x1, z0, z1, fine, blues }, root, turned);
     yield* bakeSea(turned, root, chunks, true);
   }
+  while (seaHeld) yield 'held';
   swap();
   yield* buildSeaLife(land, x0, x1, z0, z1);
 }
@@ -1377,7 +1385,25 @@ function buildSet(def) {
       if (!s.seaAsk) return;
       s.seaAsk.land = on ? s.seaAsk.all : [];
       // ('soon': a little every frame, in a film)
-      if (now) buildSea(now === 'soon');
+      if (now) buildSea(now === 'soon' || now === 'held', now === 'held');
+    },
+    /** the sea that was cut ahead (`seaLand(true, 'held')`): there it is, whole */
+    seaShow: () => {
+      seaHeld = false;
+      seaStep(Infinity);
+    },
+    /** this set's pictures that nobody has seen yet, drawn a few at a time (`ms` a call): in a quiet moment of a film, before the set is there all at once */
+    drawSoon: ms => {
+      sortAhead();
+      const q = pile.get(s),
+        till = performance.now() + ms;
+      if (!q) return 0;
+      for (const kind of ['rest', 'walks'])
+        while (q[kind].length && performance.now() < till) {
+          const job = q[kind].shift();
+          if (!job.made?.()) job();
+        }
+      return q.rest.length + q.walks.length;
     },
     myFigures: () => s.figs, // the camera jumps instead of gliding (the treehouse's telescope: from the room to an island far off, and back)
     // for toys (toys.js): take her over, give her back, send her somewhere first, ask where she can stand (the world's measure)
@@ -1385,6 +1411,11 @@ function buildSet(def) {
     stopPlay,
     playing: () => playing,
     walkThen,
+    /** where a tap has sent her: [x, z, is it a finger still held down], or null. `goal(null)`: she stays where she is */
+    goal: to => {
+      if (to === null) target = hold = null;
+      return target ? [target.gx ?? target.x, target.gz ?? target.z, target.gx === undefined] : null;
+    },
     camera, // (to draw a thing a little before another: the bottle's teat, farmbits.js)
     /** the unicorn flutters in a bow to (x, z), over what is in between (a hedge that closed between her and it) */
     leap: (x, z) => flutter(x, z),
@@ -1701,6 +1732,15 @@ function buildSet(def) {
     bits: pocket,
     /** her row at the top drawn again (after a thing of hers changed: the giant's bell); `pop` the one that just came */
     row: pop => showCoins(pop),
+    /** the potion in her row at the top, for as long as it is needed: a tap on it is fn(). `calls`: it blinks softly, for now is the time. null: as it was.
+     *  Gives where it is on the screen */
+    potion(fn, calls) {
+      potionTap = fn;
+      potionCalls = !!fn && calls;
+      showCoins();
+      const b = coinRow.querySelector('.drank')?.getBoundingClientRect();
+      return b ? [b.left + b.width / 2, b.top + b.height / 2] : null;
+    },
     /** what a tap on the bell in her row does besides ringing (the giant: wake up, if she is near) */
     bellHook: fn => {
       bellHook = fn;
@@ -2434,7 +2474,7 @@ const soleOf = f => {
 };
 /** how far a sister's card goes down when she sits (or lies back from sitting), so that her seat is where she is put */
 function seatDrop(f) {
-  return f.kid && /^(sit|roei|boot|vaar|ride|bal|glijv?|wip\w|lig\d+)$/.test(f.poseName || '')
+  return f.kid && /^(sit|roei|boot\w*|vaar|ride|bal|glijv?|wip\w|lig\d+)$/.test(f.poseName || '')
     ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
     : 0;
 }
@@ -4640,7 +4680,7 @@ function showCoins(pop) {
     }),
     // (the potion itself, while she has it and the pumpkin is still big: Oscar, 2026-12-22, "show a potion icon in the top
     // left next to the coin counter")
-    ...(gear.potion && !purse.seen.has('pompoen') ? [potionImg()] : []),
+    ...(potionTap || (gear.potion && !purse.seen.has('pompoen')) ? [potionImg()] : []),
     ...(gear.potion ? [] : gear.bits || []).map((b, i) => {
       const f = new Image();
       f.src = bitImg(b);
@@ -4649,7 +4689,9 @@ function showCoins(pop) {
     })
   );
 } // (and what she has found for the witch's potion, until it is brewed)
-let potionSrc = null;
+let potionSrc = null,
+  potionTap = null,
+  potionCalls = false;
 function potionImg() {
   const i = new Image();
   i.src =
@@ -4661,7 +4703,13 @@ function potionImg() {
       PAPER,
       1
     ).toDataURL());
-  i.className = 'veer drank';
+  i.className = 'veer drank' + (potionCalls ? ' roep' : '');
+  i.addEventListener('pointerdown', e => {
+    if (!potionCalls) return;
+    e.stopPropagation();
+    e.preventDefault();
+    potionTap();
+  });
   return i;
 }
 const bitImgs = {};
@@ -6034,7 +6082,8 @@ function stepAlone() {
   if (!aloneStep()) aloneSays = null;
   const is = isAlone();
   // (how she looks while she has lost them: read every frame, so it is right after a reload and a jump in the story book too)
-  girl.feel(aloneStep() ? set.mood?.() : null);
+  // (`ownMood`: a film says itself how she looks, fair-cliff.js)
+  if (!girl.ownMood) girl.feel(aloneStep() ? set.mood?.() : null);
   girl.dressUp(aloneStep() ? set.suit?.() : '');
   // (out of the first parcel comes only one of them: the button for the other sister waits for the step after it)
   if (whoBtn && whoBtn.hidden !== (is || aloneStep())) whoBtn.hidden = is || aloneStep();
@@ -6574,7 +6623,7 @@ function stroke(f, deep, dt) {
   if (go) {
     f.poseName = 'swim';
     f.stroking = true;
-  } else if (f.poseName === 'swim') f.poseName = null;
+  } else if (f.poseName === 'swim' && !f.acting) f.poseName = null;
   if (!f.stroking) return;
   if (playing) {
     // (a toy has her now: it leans her itself)
@@ -8741,16 +8790,16 @@ if (!STORY && ASK.has('bay')) {
     shared.island.now();
     uni.become(uniSpec());
     if (!leaving) {
-      const bow = shared.rainbow;
-      [girl.x, girl.lift, girl.z] = bow.top;
-      bow.land();
+      shared.rainbow.land();
       camCut = true;
     }
   } else if (set.name === 'strand' && part === 'eruption') {
     gear.wings = false;
+    // (her sister is with them on this trip: `crew`, set-regenboog.js)
+    Object.assign(gear, { star: 'seen', oars: true, island: false, fair: null });
+    quest.stage = 'baby';
     uni.become(uniSpec());
-    const [x, z] = sets.find(q => q.name === 'strand').toys.voyage.state().over;
-    shared.boat.previewBlast(x, z);
+    sets.find(q => q.name === 'strand').toys.voyage.erupt();
     camCut = true;
   } else if (set.name === 'strand' && part === 'voyage') {
     gear.wings = false;
@@ -9665,13 +9714,17 @@ function frame(now) {
           f.view = viewFor(f);
           if (f.poseName === 'sit') f.poseName = null;
         }
+        // (`f.acting` { view, frame, back }: a drawing of its own while she goes along, `back`: feet first; fair-bath-moves.js)
+        if (f.acting) f.view = f.acting.view;
         if (f.kid) {
           // a sister blinks now and then while she stands (eyes shut for two stop-motion ticks)
           if (tick >= (f.blinkAt || 0) + 2) f.blinkAt = tick + 36 + Math.floor(Math.random() * 36);
           f.eyes = f.asleep || (!still && !f.walking && f.armF == null && tick >= f.blinkAt) ? 'shut' : 'open';
         }
         f.setFrame(
-          f.walking
+          f.acting
+            ? f.acting.frame
+            : f.walking
             ? 1 + ph
             : f.armF != null
               ? f.armF
@@ -9693,6 +9746,7 @@ function frame(now) {
           f.pose.scale.y = 1 + (f.walking ? 0 : 0.04 * tired * Math.sin(tick * 0.62));
           f.panted = tired > 0;
         }
+        if (f.acting) f.bob = f.tilt = 0;
         if (!f.walking) f.phase = 0;
       } else {
         f.bob = 0;
@@ -9702,7 +9756,7 @@ function frame(now) {
       // pose = position snapped to the frame, so even a hop moves in little steps
       f.pose.position.y = f.bob + Math.round(f.hop * 24) / 24 - (f.sink || 0) - (f.sitY || 0) - (f.swimY || 0) - soleOf(f);
       f.pose.rotation.z = f.tilt * f.face;
-      f.mesh.scale.x = f.view === 'side' ? f.face : 1;
+      f.mesh.scale.x = f.view === 'side' ? f.face * (f.acting?.back ? -1 : 1) : 1;
     }
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
     f.g.position.set(
@@ -9946,7 +10000,9 @@ function frame(now) {
   } // (mama is only where a set or the ending shows her)
   // the two real lights go to the two lit lamps nearest her
   {
-    const lit = sets
+    // (a film may do without them: `dark`. The lamp on the castle's stair goes along with her everywhere: thrown into the air it made a white spot on
+    //  what came up under her)
+    const lit = (playing?.dark ? [] : sets)
       .flatMap(q => q.lamps.filter(Boolean).map(d => ({ d, q })))
       .filter(o => o.d.intensity > 0.001)
       .map(o => ({ ...o, far: Math.hypot(o.d.position.x + o.q.ox - girl.x, o.d.position.z + o.q.oz - girl.z) }))
@@ -10080,6 +10136,8 @@ function frame(now) {
       if (typeof air === 'number') {
         scene.fog.near = lerp(30 + far * 1.6, 75, air);
         scene.fog.far = lerp(95 + far * 3, 250, air);
+        // (`veil`: as long as the haze is there it lies over the sky too, or an island coming out of it stands against bright blue as a white shape)
+        if (playing.veil) scene.background.lerp(scene.fog.color, playing.veil);
       }
       // (the first flight's look towards the castle: the haze draws back for it, and comes again)
       // (rough: a sea mist that lets the other islands fade, on top of the beach's dune)

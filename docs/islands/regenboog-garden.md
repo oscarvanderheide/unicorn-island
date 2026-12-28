@@ -51,7 +51,7 @@ Most of the lawn is grass to walk through, up to the girls' knees (`tallgrass.js
 - **It is one drawing on the screen**, however many tufts. Too slow somewhere: `apart` larger, so fewer tufts.
 - Flat land. A hill under the swing ride was tried, high and low, and looked like a hill for its own sake.
 
-**White wooden fences**, low, each from something to something: round the alpaca's little meadow by the bridge, along the outside of the bend to the swings, before the bellflowers near the teacups. They stand behind the path or beside it, never
+**White wooden fences**, low and solid (nobody walks through them), each from something to something: round the alpaca's little meadow by the bridge, along the outside of the bend to the swings, before the bellflowers near the teacups. They stand behind the path or beside it, never
 between us and her, and never round a ride.
 
 ## Planting
@@ -81,7 +81,11 @@ Something to come back to: she runs in, and every time something else happens. N
 - **It is dug into the lawn**, full to the brim with balls of six soft pastels, mixed, with a soft cushion lying round it. She is in it, not on it: a pile on top of the grass felt like stacked balls. Under the
   loose balls lies a layer that never moves, so no floor ever shows.
 - **Wading** (`fair-bath.js`). She hops over the cushion, sinks in up to her middle and goes slowly. The balls press against her and flow back behind her, as water does.
-- **A tap in the balls** is a place to go, as on the lawn: she wades there. It never makes her jump.
+- **A tap in the balls** is a place to go, and each time she goes there another way (`fair-bath-moves.js`): hopping like a frog, swimming, on her back with her feet kicking balls up, head over heels, or head first
+  under the balls, where only a wandering heap shows her, and up again with a ball on her head. Now and then she does not go at all: she digs up a ball and throws it to where the finger was, and if her sister is in there
+  too, one comes back. Never the same way twice running, and all of them before any comes again. Towards us or away from us only what looks right from there. Her sister picks her own way when she comes after her.
+  A new tap in the middle of it: she ends it and goes there. A finger held down, the stick, or a tap close by: she wades.
+  With something in her hands she only hops. A tap on her sister brings her beside her, never on top of her, and her sister waits till she is there before she comes too: two at once ran through each other.
 - **The jump** has a thing of its own: three soft steps, dusty rose and cream like the cushion. The path swings round and runs up into them from the east, so all three are seen from the side: they are as wide as the path and bent along the cushion's curve. A tap on them, or walking on against the lowest: she
   goes to their foot, hops up block by block, each gives a little under her feet, and off the highest she jumps. She goes right under, balls fly mostly straight up and come down round her, and up she comes. Her sister waits on the path till they are free, and comes up them and jumps after her. The blocks stop everybody else, the unicorn too (`S.wall`): they go round. No trampoline and no springboard: the meadow and the beach have those.
 - **The balls are paper:** each a flat round of one plain colour with a cut edge, facing the camera. No stripe or lighter part. They move as real balls do.

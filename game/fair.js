@@ -58,11 +58,14 @@ export const LINES = {
   bridge: { z: 17, wide: 1.9 },
   fronts: { x: 7, half: 0.3, z0: -1.4, z1: 26.4, north: 5.4, west: -12.7 },
   stage: { z: 17, wide: 1.5 },
-  // the workshop's barn: its back wall (z), how far to us the two side walls come, and where its floor ends. The stage door and the big roll's way stay free
+  // the workshop's barn: its back wall (z), how far to us the two side walls come, and where its floor ends. The left one goes on to the front, with the door in it (BARNDOOR)
   barn: { x0: 7.6, x1: 22.4, z: 8.6, west: 14.8, east: 17.6, front: 21.7 }
 };
-/** the two gates in the street, each with an alley behind it (to the bridge, and to the stage door): their middle, and their turn */
+/** the two gates in the street, to the bridge and to the workshop: their middle, and their turn */
 export const ARCH = { garden: [-9.4, 17.2, 0.62], work: [3.4, 17.2, -0.62] };
+/** the workshop's one door, on the inside: in the barn's left wall, which stands a little aslant there, so that one looks at it. Its middle, its turn, and the
+ *  hole in it. Far too small for the big roll. Behind it a short way to the gate in the street, which nobody ever gets to see */
+export const BARNDOOR = { x: 7.95, z: 16.9, turn: 1.18, wide: 1.3, high: 1.95 };
 /** which step opens what for good. (The great doors open a little sooner, as she stands before them: fair.unlock) */
 export const GATES = { stage: 'asked', doors: 'square', bridge: 'ribbon' };
 /** where she is put when a save is opened whose own spot is shut (or has changed) */
@@ -289,11 +292,11 @@ export function theFair(S) {
     /* ---- alone ---- */
     /** her sister and her unicorn are back, a moment before the save says so (as they jump out of the parcels) */
     together: () => S.alone(false),
-    /** how she feels, all of it: sad in the jungle, for she has lost them; confused from her first sight of the white fair; glad
-     *  (null) as soon as she sees the two parcels come */
+    /** how she feels, all of it: glad (null), except while the story says something else. Sad as she thinks of the two she has lost (fair-ashore.js),
+     *  confused while the fairy hides something from her (fair-fairy.js); both only for that moment */
     mood() {
-      if (!at() || past('ribbon') || fair.parts.fairy?.gifts()) return null;
-      return at() === 'jungle' && S.girl.z > S.at([0, LINES.wall.z])[1] ? 'sad' : 'confused';
+      if (!at() || past('ribbon')) return null;
+      return fair.parts.ashore?.sad() ? 'sad' : fair.parts.fairy?.puzzling() ? 'confused' : null;
     },
 
     /* ---- where, in the world's measure ---- */
@@ -343,9 +346,11 @@ export function theFair(S) {
       const w = fair.white();
       for (const [a, b] of pairs) {
         // (`both`: at the surprise the colour walks down the street, and each of the two shows a part: fair-street.js reveal)
-        const part = fair.both?.has(a);
-        a.visible = part || !w;
-        b.visible = part || w;
+        const part = fair.both?.has(a),
+          // (and what stands on the street by itself turns with the houses beside it. The town hall, north of 9, waits for the strike)
+          blank = w && !(fair.coloured != null && a.position.z > 9 && a.position.z >= fair.coloured);
+        a.visible = part || !blank;
+        b.visible = part || blank;
       }
     },
     state: () => ({

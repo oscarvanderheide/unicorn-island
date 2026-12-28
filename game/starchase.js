@@ -6,10 +6,10 @@
 //   growing   the sea growls louder and louder, the water boils, the boat rocks
 //   hold      she lets go of the oar and holds on to her baby
 //   silence   everything is still for a second
-//   blast     and the island comes up under them (boat.js), and under the star too: far off it is thrown up as well
-// Where the star comes down is shown once she has slid off the rainbow (biscuit-gate.js, starFalls).
+//   then the island comes up under them, and everybody is thrown into the air (eruption.js), the star too
 import { WATER_Y } from './kit.js';
 import { SEATS } from './boat.js';
+import { eruption } from './eruption.js';
 
 const ease = k => ((k = Math.max(0, Math.min(1, k))), k * k * (3 - 2 * k));
 /** a line through [t, v] points, eased between them */
@@ -23,7 +23,7 @@ const curve = pts => t => {
     }
   return pts[pts.length - 1][1];
 };
-const T = { bars: 2.6, hop: 3.5, landed: 4.3, first: 5.2, on: 7.5, hold: 11.9, still: 13.9, blast: 15.1 };
+const T = { bars: 2.6, hop: 3.5, landed: 4.3, first: 5.2, on: 7.5, hold: 11.9, still: 13.9 };
 const speed = curve([
     [0, 3],
     [2.6, 2.8],
@@ -33,7 +33,7 @@ const speed = curve([
     [8.9, 1.3],
     [11.5, 1.3],
     [13, 0.2],
-    [13.9, 0.02]
+    [13.9, 0]
   ]),
   growl = curve([
     [5, 0],
@@ -46,7 +46,7 @@ const speed = curve([
   ]);
 const DT = 0.05,
   way = [0];
-for (let t = 0; t < T.blast; t += DT) way.push(way[way.length - 1] + speed(t) * DT);
+for (let t = 0; t < T.still; t += DT) way.push(way[way.length - 1] + speed(t) * DT);
 const along = t => {
   const i = Math.max(0, Math.min(way.length - 1.001, t / DT)),
     j = Math.floor(i);
@@ -55,7 +55,8 @@ const along = t => {
 
 /** over: { x, z } where the island comes up */
 export function starChase(S, ferry, over) {
-  const { girl, sfx } = S;
+  const { girl, sfx } = S,
+    erupt = eruption(S, ferry, over);
   let t = -1,
     a0 = null,
     dir = [1, 0],
@@ -67,7 +68,7 @@ export function starChase(S, ferry, over) {
     lastGrowl = 0,
     runs = 0,
     fly = -1,
-    q = null;
+    q0 = null;
   const splashes = (x, z, r, n, up) => {
     const a = Math.random() * 6.283;
     S.confetti(
@@ -109,57 +110,54 @@ export function starChase(S, ferry, over) {
     // the camera: the ordinary one (boat.js) till the film begins; then low beside the boat, and slowly closer
     const near = ease((t - 10.4) / 3),
       sh = 0.13 * g;
-    if (t >= T.bars)
-      ferry.cine({
-        look: [
-          x + dir[0] * (2.5 - 1.6 * near) + Math.sin(t * 23) * sh,
-          z + dir[1] * (2.5 - 1.6 * near) + Math.sin(t * 19 + 1) * sh
-        ],
-        shot: {
-          span: 13.5 - 5 * near,
-          tall: 9 - 2.6 * near,
-          rise: 0.2 - 0.06 * near,
-          riseTall: 0.3,
-          ly: 0.1,
-          yaw,
-          // (the haze lifts while they come nearer: a gap between the clouds stood in it as a hard blue block)
-          clearAir: t > T.first,
-          dof: 0.25,
-          range: 6,
-          fx: 1,
-          fz: 1,
-          lag: 1
-        },
-        rate: t < T.bars + 2.4 ? 1.1 : 5
-      });
-    if (t >= T.blast) {
-      t = -1;
-      ferry.auto(null);
-      ferry.toy.cinema = true;
-      fly = 0;
-      const star = S.shared.seaStar;
-      q = [star.x, WATER_Y - 0.28, star.z];
-      star.take({ x: q[0], y: q[1], z: q[2] });
-      if (
-        ferry.blast({
-          wait: 0,
-          yaw0: yaw,
-          to: S.shared.rainbow.top,
-          wet: S.shared.rainbow.wet,
-          uniTo: S.shared.rainbow.foot,
-          uniY: 0,
-          boatTo: S.shared.rainbow.boatTo,
-          onUp: () => S.shared.island.rise(true),
-          onLand: () => {
-            ferry.toy.cinema = false;
-            S.shared.rainbow.land();
+    if (t >= T.bars) {
+      // (plain sky, from while the picture is all water: the painted clouds end in a hard edge over there. A number does that, paper.js. And the haze
+      //  lifts while they come nearer, or the island that comes up would be grey)
+      ferry.toy.clearAir = ease((t - T.first) / 3);
+      ferry.toy.veil = 1 - ferry.toy.clearAir;
+      const close = {
+          look: [
+            x + dir[0] * (2.5 - 1.6 * near) + Math.sin(t * 23) * sh,
+            z + dir[1] * (2.5 - 1.6 * near) + Math.sin(t * 19 + 1) * sh
+          ],
+          shot: {
+            span: 13.5 - 5 * near,
+            tall: 9 - 2.6 * near,
+            rise: 0.2 - 0.06 * near,
+            riseTall: 0.3,
+            ly: 0.1,
+            yaw,
+            dof: 0.25,
+            range: 6,
+            fx: 1,
+            fz: 1,
+            lag: 1
           }
-        })
-      ) {
-        S.starTo('cake');
-        S.shared.starFell = true;
+        },
+        // (all quiet: back a little; and when it growls under them far back, to where the whole island will be in the picture. There it stays)
+        u = t - T.still,
+        to = ({ look, shot }, w) => {
+          if (w <= 0) return;
+          const mix = (p, q) => p + (q - p) * w;
+          close.look = close.look.map((v, i) => mix(v, look[i]));
+          for (const n of Object.keys(shot)) if (typeof shot[n] === 'number') close.shot[n] = mix(close.shot[n] ?? 0, shot[n]);
+        };
+      to(erupt.NEAR, ease((u - 0.4) / (erupt.T.near - 0.4)));
+      to(erupt.WIDE, ease((u - erupt.T.back) / (erupt.T.wide - erupt.T.back)));
+      ferry.cine({ ...close, rate: t < T.bars + 2.4 ? 1.1 : 5 });
+    }
+    if (t >= T.still) {
+      const u = t - T.still,
+        q = erupt.step(u, dt, a);
+      if (hit(T.still + erupt.T.pop)) {
+        ferry.toy.dark = true;
+        const star = S.shared.seaStar;
+        fly = 0;
+        q0 = [star.x, WATER_Y - 0.28, star.z];
+        star.take({ x: q0[0], y: q0[1], z: q0[2] });
       }
-      return null;
+      if (!q) end();
+      return q;
     }
     return {
       x,
@@ -218,6 +216,28 @@ export function starChase(S, ferry, over) {
       }
     };
   };
+  // behind the water that fills the picture: the real island is there, and she comes up by its shore. The others are gone (they are on it somewhere)
+  const end = () => {
+    const mate = ferry.mate();
+    t = -1;
+    erupt.clear();
+    if (mate) {
+      mate.out = false;
+      mate.owner = mate.poseName = null;
+      mate.lift = mate.lean = 0;
+    }
+    S.starTo('cake');
+    S.shared.starFell = true;
+    S.shared.seaStar.take(null);
+    fly = -1;
+    delete ferry.toy.clearAir;
+    delete ferry.toy.dark;
+    delete ferry.toy.veil;
+    ferry.lost();
+    S.cut('under water');
+    S.shared.island.now();
+    S.shared.rainbow.land();
+  };
   const NEAR = 20;
   const begin = () => {
     a0 = { x: ferry.boat.x, z: ferry.boat.z, a: ferry.boat.a };
@@ -264,26 +284,33 @@ export function starChase(S, ferry, over) {
       } else begin();
       return true;
     },
-    /** the star in the air: up as they go up, spinning, and away over their heads, out of the picture */
+    /** the star in the air: up as they go up, spinning, and out of the picture */
     step(dt) {
       if (fly < 0) return;
       const star = S.shared.seaStar;
       fly += dt;
-      const r = S.shared.rainbow.top,
-        // (off as they are, boat.js)
-        k = (fly < 0.35 ? (fly * fly) / 0.7 : fly - 0.175) / 2.6;
+      // (as fast as they go up, eruption.js, and it does not come down again)
+      const k = fly / 1.6;
       if (k >= 1) {
+        // (it stays up there, out of the picture, till the film is over)
         fly = -1;
-        star.take(null);
+        star.take({ x: q0[0], y: 80, z: q0[2] });
         return;
       }
       star.shine(1);
-      const x = q[0] + (r[0] + 6 - q[0]) * k,
-        y = q[1] + 19 * Math.sin((k * Math.PI) / 2),
-        z = q[2] + (r[2] - 4 - q[2]) * k;
+      const x = q0[0] + 2.4 * k,
+        y = q0[1] + 24 * k,
+        z = q0[2] - 2 * k;
       star.take({ x, y, z, spin: fly * 7 });
       if (Math.floor(fly * 14) !== Math.floor((fly - dt) * 14))
         S.confetti(x, y + 0.5, z, ['#fff6d0', '#ffe9a8', '#fbf5ea'], 3, S.starGeo, 0.7);
+    },
+    /** straight to the moment when all is still, just before the island comes up (?set=strand&bay=eruption, and for tests) */
+    now() {
+      begin();
+      yaw = 0.12;
+      t = T.still - 0.8;
+      ferry.toy.cinema = true;
     },
     /** (for a test: on to this second of the film) */
     seek(to) {

@@ -473,8 +473,9 @@ const SANDY = {
   kietel0: [0.42, [66, 44], [58, 30]],
   kietel1: [0.42, [60, 28], [66, 46]]
 };
-/** two sisters in each other's arms, standing (fair-fairy.js): how far she leans to her, and how far round her arm goes. 'omA': arms open */
-export const ARMS = { omA: [0.05, 0], om1: [0.11, 1.52], om2: [0.16, 1.62] };
+/** two sisters in each other's arms, standing (fair-fairy.js): how far the smaller one leans to her, how far her arm goes, in her own arm's length (no
+ *  longer than it is: they stand closer instead), and how far the taller one leans: a little back, or her face is behind her sister's hair. 'omA': arms open */
+export const ARMS = { omA: [0.05, 0, 0.05], om1: [0.03, 1, -0.05], om2: [0.06, 1.04, -0.035] };
 /** the hug's drawings: how far she bends, how far she goes down on her knees, how far round her arm goes */
 const HUGS = { hugA: [0.1, 8, 0], hug1: [0.3, 8, 1.12], hug2: [0.36, 9, 1.2] };
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
@@ -505,6 +506,12 @@ function rig(o, view, pose, f) {
   // ('zoef0' and 'zoef1': racing down with both arms up, her hair flying behind her; two drawings, for the flutter)
   const racing = pose === 'zoef0' ? 0.55 : pose === 'zoef1' ? 0.8 : 0;
   if (racing) pose = 'up';
+  // (flapping her arms like wings: 'vlap0' up, 'vlap1' out, 'vlap2' down. And sitting in the boat, fair-cliff.js: 'bootvlap0' to 2 the same;
+  //  'bootlach' laughing, her hands on her tummy; 'bootdenk' thinking; 'bootreik' reaching out before her; 'boothoud' holding up what she
+  //  took; 'bootkap' her hand at the back of her hair)
+  const flap = /^(boot)?vlap(\d)$/.exec(pose),
+    aboard = /^boot(vlap|lach|denk|reik|houd|kap)/.exec(pose)?.[1];
+  if (flap || aboard) pose = aboard ? 'boot' : 'stand';
   // ('bal': on the bouncy ball, hopball.js: astride as on her unicorn, from every side, a hand round each of its ears)
   const ears = pose === 'bal';
   if (ears) pose = view === 'side' ? 'ride' : 'hold';
@@ -572,6 +579,30 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 10 + knee * 0.7, Math.min(sh + A, o.hem - 14)];
       r.handF = [cx + 17 + knee * 0.7, Math.min(sh + A, o.hem - 14) - 4];
     }
+    if (flap) {
+      // (stretched, one each way: they have to show beside a big head of hair)
+      const [n, m] = [
+        [-0.95, -0.85],
+        [-0.12, -0.02],
+        [0.72, 0.78]
+      ][flap[2]];
+      const out = flap[2] === '1' ? 1.5 : 1.25;
+      r.handN = [cx + 13 + A * out, sh + A * n];
+      r.handF = [cx - 12 - A * out, sh + A * m];
+    }
+    if (aboard === 'lach') {
+      r.laugh = true;
+      r.handN = [cx + 17, sh + A * 0.72];
+      r.handF = [cx + 24, sh + A * 0.82];
+    }
+    if (aboard === 'denk') {
+      r.think = true;
+      r.elbowN = [cx + 30, sh + A * 0.62];
+      r.handN = [cx + 24, o.headY + o.head + 1];
+    }
+    if (aboard === 'reik') r.handN = [cx + 13 + A * 1.35, sh - A * 0.1];
+    if (aboard === 'houd') r.handN = [cx + 13 + A * 1.15, sh - A * 0.2];
+    if (aboard === 'kap') r.handN = [cx - 14, o.headY - o.head - 9];
     // rowing: her two fists out before her, going round. ROEI drawings make one stroke
     if (pose === 'roei' || pose === 'vaar') {
       const a = (f / ROEI) * TAU,
@@ -829,7 +860,8 @@ function rig(o, view, pose, f) {
       r.at = { near: to(r.handN), far: to(r.handN) };
     }
     if (ARMS[pose]) {
-      const [bend, reach] = ARMS[pose],
+      const [low, reach, tall] = ARMS[pose],
+        bend = A > 40 ? tall : low,
         px = cx - 2,
         py = o.hem - 14,
         c = Math.cos(bend),
@@ -1013,6 +1045,27 @@ function rig(o, view, pose, f) {
       r.handF = [cx - 5 - Math.sin(a) * L2, sh + Math.cos(a) * L2];
       r.footN = [cx + 6 + k, o.foot - 2];
       r.footF = [cx - 6 - k, o.foot - 2];
+    }
+    // on her back in the ball pit (fair-bath-moves.js lays the card down, her face to the sky): her feet kick, her arms go up and down
+    // beside her in turn
+    if (pose === 'rug') {
+      const a = (f / WALK) * TAU,
+        k = Math.sin(a * 2) * 9,
+        arm = ([x, y], u) => [x + Math.sin(u) * A * 1.08, y - Math.cos(u) * A * 1.08];
+      r.shN = [cx + 6, sh];
+      r.shF = [cx - 2, sh];
+      r.handN = arm(r.shN, 1.95 + 0.7 * Math.sin(a));
+      r.handF = arm(r.shF, 1.95 - 0.7 * Math.sin(a));
+      r.footN = [cx + 6 + k, o.foot - 2];
+      r.footF = [cx - 6 - k, o.foot - 2];
+      r.bent = true;
+    }
+    // a big ball between her two hands before her chest, and thrown from there, underhand
+    if (pose === 'gooi0' || pose === 'gooi1') {
+      const out = pose === 'gooi1';
+      r.handN = out ? [cx + 13 + A * 1.04, sh - 2] : [cx + 30, sh + 17];
+      r.handF = out ? [cx + 8 + A * 1.1, sh - 10] : [cx + 35, sh + 8];
+      r.bent = true;
     }
     // (lying along the water or diving through it, her head is up, looking where she goes: turned back about her neck)
     if (pose === 'swim' || diving) {
@@ -2874,7 +2927,7 @@ function headSide(g, o, ho, R, wear, eyes, { on, boy, sk, sk2, sc }) {
   if (!mane) hatOn(g, wear, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
   // face: two dot eyes (the far one a little smaller), rosy cheeks, a small smile
   // (her eyes shut in the hug)
-  const look = R.around ? 'shut' : eyes === 'open' ? (R.think ? 'up' : o.mood || eyes) : eyes;
+  const look = R.around || R.laugh ? 'shut' : eyes === 'open' ? (R.think ? 'up' : o.mood || eyes) : eyes;
   eyeAt(g, cx + 28, hy + 6, 5, look);
   if (wear.dress === 'piraat') patch(g, cx + 8, hy + 6, [cx - 22, hy - 14], [cx + 34, hy - 12]);
   else eyeAt(g, cx + 8, hy + 6, 4.3, look);

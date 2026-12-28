@@ -33,7 +33,7 @@ export function darkness(S) {
   return {
     /** `k` how dark (0 .. 1); `list`: where eyes are open, [x, y, z, size] in the world, null for a pair that is still shut;
      *  `look`: [x, y] where they look, or a place in the world [x, y, z]; `t` for their blinking;
-     *  `holes`: lights, [x, y, z, how far it shines, how bright 0 .. 1] in the world */
+     *  `holes`: lights, [x, y, z, how far it shines, how bright 0 .. 1, how warm (1)] in the world */
     show(k, list = [], look = [0, 0], t = 0, holes = []) {
       const on = k > 0.004 || list.some(Boolean);
       el.style.visibility = on ? 'visible' : 'hidden';
@@ -49,23 +49,25 @@ export function darkness(S) {
       g.fillRect(0, 0, W, H);
       const pools = holes
         .filter(h => h[4] > 0.01)
-        .map(([x, y, z, r, b]) => {
+        .map(([x, y, z, r, b, warm = 1]) => {
           const [px, py] = S.onScreen(x, y, z),
             [qx] = S.onScreen(x + r, y, z);
-          return [px * s, py * s, Math.max(4, Math.abs(qx - px) * s), b];
+          return [px * s, py * s, Math.max(4, Math.abs(qx - px) * s), b, warm];
         });
-      const pool = ([x, y, r], a, b, c) => {
+      const pool = ([x, y, r], a, b, c, d) => {
         const q = g.createRadialGradient(x, y, 0, x, y, r);
         q.addColorStop(0, a);
-        q.addColorStop(0.45, b);
-        q.addColorStop(1, c);
+        q.addColorStop(0.34, b);
+        q.addColorStop(0.6, c);
+        q.addColorStop(1, d);
         g.fillStyle = q;
         g.fillRect(x - r, y - r, r * 2, r * 2);
       };
       g.globalCompositeOperation = 'destination-out';
-      for (const p of pools) pool(p, `rgba(0,0,0,${p[3]})`, `rgba(0,0,0,${p[3] * 0.72})`, 'rgba(0,0,0,0)');
+      // (the light itself clear, and round it only a shimmer: what stands beside it stays in the dark)
+      for (const p of pools) pool(p, `rgba(0,0,0,${p[3]})`, `rgba(0,0,0,${p[3] * 0.9})`, `rgba(0,0,0,${p[3] * 0.2})`, 'rgba(0,0,0,0)');
       g.globalCompositeOperation = 'source-over';
-      for (const p of pools) pool(p, `rgba(255,196,92,${0.2 * p[3] * k})`, `rgba(255,170,80,${0.1 * p[3] * k})`, 'rgba(255,170,80,0)');
+      for (const p of pools) if (p[4] * k > 0.01) pool(p, `rgba(255,196,92,${0.2 * p[3] * p[4] * k})`, `rgba(255,186,86,${0.18 * p[3] * p[4] * k})`, `rgba(255,170,80,${0.1 * p[3] * p[4] * k})`, 'rgba(255,170,80,0)');
       while (pairs.length < list.length) pairs.push(make());
       const to = look.length > 2 ? S.onScreen(...look) : null;
       pairs.forEach((p, i) => {

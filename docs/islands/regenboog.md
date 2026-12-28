@@ -19,8 +19,9 @@ to go straight back in after the ride for what they have not tried yet.
 
 Bubble = what is in the thought bubble. The step in brackets is what the save keeps (`gear.fair.step`). Every beat in full: [the plan](regenboog-fair-plan.md).
 
-1. **Thrown ashore** (`jungle`). After the seven rings the sea bursts open under the boat. She falls into the sea, alone; a wave rolls her onto a shore, she sits up and
-   spits out a small fish. *Bubble, she: her sister and her unicorn.* One quiet way leads along the water, past coral and weed that stood on the sea's bottom a minute ago, and round the
+1. **Thrown ashore** (`jungle`). After the seven rings it is quite still. A rock lifts the boat out of the sea, and then the whole island pops up under it like a page of a pop-up book, in
+   one still picture: everybody flies straight up, her sister, the unicorn and the boat come down behind it, she before it, into the sea. She comes up, floats and looks round; three waves,
+   each higher than the last, and the third rolls her onto a shore. She sits up and spits out a small fish. *Bubble, she: her sister and her unicorn.* One quiet way leads along the water, past coral and weed that stood on the sea's bottom a minute ago, and round the
    corner to where the wood opens. The parrot
    giggles like her sister and leads her to a curtain of huge leaves. Behind it stand enormous old
    doors of dark old planks and iron, without anything funny on them (that is for the eyes), between round bushes. She hears steps and hides behind a bush: the lion strolls by, rings, two eyes look out,
@@ -40,8 +41,8 @@ Bubble = what is in the thought bubble. The step in brackets is what the save ke
 6. **The last parcel** (`boat`). In it is their own boat, on wheels. Round the whole fair, up the last hill by swinging, the star at the top, mama in the sky, and down into the sea.
 7. **Free** (`done`). They sit in the boat at the jetty; the whole sea is open.
 
-**After that** they row to the castle and find a cliff. On each other's shoulders, on the whale's fountain: nearly. The parrot flies up without any trouble and loses a feather. *Bubbles: a
-helicopter, "...", then the witch on her broom.* He leads them to her in [the forest](bos.md).
+**After that** they row to the castle and find a cliff. On each other's shoulders, on the whale's fountain: nearly. The parrot shows them how to flap; they flap along, three
+times, wilder each time, and he laughs a feather loose. The unicorn flaps it as hard as she can: nothing happens. *Bubble, she: a helicopter.* The girls laugh. *Then "...", then the witch on her broom.* He leads them to her in [the forest](bos.md).
 
 ## Just to play
 
@@ -75,8 +76,9 @@ Set's measure: x east, z south. World = set + (155.05, 53.53). The places are in
 - **How a thing stands is read every frame** (`fair.past('party')`, `fair.gate('stage')`, `fair.white()`), never remembered by the piece itself. That keeps it whole after a reload or a jump in the story book.
 - **Everything has a blank white twin** (`fair.twin`) until the surprise, also what is added to the garden. Never change a shared `paper()` material. Not white: she, the parrot, the jungle, the fairy, the workshop's two doors and what is behind them.
 - **She is alone from `jungle` to `party`** (`ALONE` in `fair.js`): no sister, no unicorn, no way off the island.
-- **Her face follows the story, also while she walks and stands** (`mood` in `fair.js`): sad, but only a little (thin brows that hardly slant, a small mouth; more looks heartbroken), from the landing until she is through the doors, confused from her first sight of the white fair,
-  glad from the moment she sees the two parcels come. Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a picture at each step.
+- **Her face follows the story, and only for the moment itself** (`mood` in `fair.js`): sad while she thinks of her sister and her unicorn on the shore, confused while the fairy says no and
+  hides the two behind screens; everywhere else she is glad, also when she walks through the jungle and the white fair. Long sadness does not fit her. Sad is only a little (thin brows that
+  hardly slant, a small mouth; more looks heartbroken). Drawn in `kids.js` (`moody`); `t-faces` has the drawings on one sheet, `t-fair-mood` a check at each step.
 - **Camera:** one still picture per place that glides into the next, no zoom for a toy. A place that gets a picture of its own needs it upright too: `tall` and `riseTall`, and `up` for a film's shot
   with a fixed `dist` and `fov`. Upright such a shot is only a quarter as wide.
 - **What stands south of her must not hide her.** The doors, the wall and the wood sink step by step as she walks away from them, never all at once. The ball bath's hedge sinks away while she is behind it.

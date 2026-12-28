@@ -1,6 +1,6 @@
 // By boat to the castle (docs/islands/regenboog-fair-plan.md, "By boat to the castle"): they row to mama, and a cliff stands in the
 // way. On each other's shoulders: nearly nothing. On the whale's fountain: nearly, and over the edge there is mama. The parrot
-// simply flies up. So that is it: they want to fly, and who flies? The witch.
+// comes and shows them how one flies: they flap along, till he laughs a feather loose. The unicorn flaps with that: nothing. So who can fly? The witch.
 // Belongs to the sea: voyage.js makes it and calls its step. All in the world's measure.
 //   the cliff    only for the boat: folded cards along the castle's shore, up while she rows there, gone otherwise
 //   the view     near the castle the camera comes down to the water, so the castle stands before them (`ferry.cine`)
@@ -18,6 +18,7 @@ import { MAMA_KEY } from './loststar.js';
 import { mamaSky } from './mamasky.js';
 import { come, home, mine } from './sister.js';
 import { SEATS } from './boat.js';
+import { kidPoints } from './kids.js';
 import { E, C, piece, ink, line } from './cut.js';
 
 const EDGE = 6.5, // how high the cliff is
@@ -33,6 +34,7 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   BRIGHT = { extra: { emissive: '#8d8996', emissiveIntensity: 0.6 } },
   ease = k => ((k = clamp(k)), k * k * (3 - 2 * k)),
   mix = (a, b, k) => a + (b - a) * k;
+const POSES = ['bootvlap0', 'bootvlap1', 'bootvlap2', 'vlap0', 'vlap1', 'vlap2', 'bootlach', 'bootreik', 'boothoud', 'bootkap', 'bootdenk'];
 const BESIDE = 5.4; // the whale's middle lies this far behind the boat's
 /** he goes under for a moment at t0 and comes up another way (upright, or lying again): how far up he is; halfway he changes */
 const DIP = 0.9,
@@ -112,7 +114,8 @@ export function castleCliff(S, ferry) {
   };
 
   /* ---------------- the cliff: tall sheets of card, folded like a screen, leaning over a little at the top ---------------- */
-  const cliff = new THREE.Group();
+  const cliff = new THREE.Group(),
+    tops = []; // (the points along the top of the lowest sheets, where the parrot can sit: [x, y, z])
   {
     const LILAC = ['#c5b8de', '#b7a9d3', '#cfc3e4', '#bdb1da'],
       MID = ['#b3a5cf', '#ab9dc9', '#b9abd4'],
@@ -144,7 +147,7 @@ export function castleCliff(S, ferry) {
       out.push(run.at(-1));
       return out;
     };
-    const row = (pts, high, colours, seed, lean, rough = 0.7, extra = null) => {
+    const row = (pts, high, colours, seed, lean, rough = 0.7, extra = null, tops = null) => {
       let was = high + 0.2;
       for (let i = 0; i + 1 < pts.length; i++) {
         const [ax, az] = pts[i],
@@ -170,6 +173,12 @@ export function castleCliff(S, ferry) {
           stand = new THREE.Group();
         const was0 = was;
         was = next;
+        for (const [k, y] of [
+          [0.3, h(3) + 0.15],
+          [0.55, h(2) - 0.12],
+          [0.78, h(1) + 0.1]
+        ])
+          tops?.push([ax + (bx - ax) * k, y - 1, az + (bz - az) * k]);
         sheet.rotation.x = lean;
         stand.add(sheet);
         extra?.(sheet, l, i, was0, next);
@@ -229,7 +238,8 @@ export function castleCliff(S, ferry) {
         const f = strip(l, WATER_Y + 1.14, WATER_Y + 1.14, 0.3, FOAM, 0, i);
         f.position.z = 0.1;
         sheet.add(f);
-      }
+      },
+      tops
     );
     cliff.position.y = -1;
     cliff.visible = false;
@@ -341,6 +351,9 @@ export function castleCliff(S, ferry) {
     up = 0,
     k0 = 0, // how near the view is
     still = 0, // (how long they lie still)
+    round = 0, // (how often they have flapped along with the parrot)
+    kick = 0, // (a tap while they flap: the boat gets a push)
+    perch = [0, 0, 0], // where he sits
     looks = 0,
     ahead = -1, // the look ahead to the castle, from the fair: how long it has been going on
     ahead0 = 0,
@@ -428,10 +441,15 @@ export function castleCliff(S, ferry) {
       return [...q, len];
     });
     from = { x: b.x, z: b.z, a: b.a };
-    n = puffs = 0;
+    n = puffs = round = kick = 0;
     up = 0;
     clock = 0;
     aboard = false;
+    // the parrot's rock: a high point of the low sheets, to the right of the boat
+    const good = ([px, py, pz]) => py - Math.abs(px - spot[0] - 3.8) * 0.5 - Math.max(0, spot[1] - 2.5 - pz) * 0.6;
+    perch = tops.reduce((a, q) => (good(q) > good(a) ? q : a));
+    // (his feather is hers already, from a film that was left halfway: she gets it once more)
+    S.feathers.inHair('papegaai', false);
     night0 = S.eve();
     ferry.toy.cinema = true;
     ferry.toy.clearAir = 1;
@@ -451,9 +469,15 @@ export function castleCliff(S, ferry) {
       if (!f) continue;
       f.lean = 0;
       f.with = null;
+      f.mood = null;
       f.view = 'side';
     }
-    if (S.uni) S.uni.strolling = false;
+    if (S.uni) {
+      S.uni.strolling = false;
+      S.uni.boatPose = null;
+    }
+    girl.ownMood = false;
+    S.feathers.inHair('papegaai', true);
     jet.visible = whale.g.visible = bird.g.visible = plume.g.visible = false;
     sky.set(0, 0, 0);
     return null;
@@ -557,6 +581,7 @@ export function castleCliff(S, ferry) {
       if (!u || u.away || !ph) return end();
       let after = null,
         shake = 0,
+        rock = 0,
         q = { x, z: zz, a: 0, pull: 0, free: true };
       // (`after` runs once the boat has seated them: it shows this moment, also when the next beat has just begun)
       const now = [ph, p, was],
@@ -867,67 +892,235 @@ export function castleCliff(S, ferry) {
           }
           go('bird');
         }
+        // (their drawings for what comes, one at a time)
+        if (!again && Math.floor(p * 6) !== Math.floor(was * 6)) {
+          const next = POSES[Math.floor(p * 6)];
+          for (const f of [girl, z]) if (next) f?.prime?.(0, next);
+        }
       } else if (ph === 'bird') {
-        // the parrot, from the fair: past them, up, and up, no trouble at all, and there he sits on the edge
-        const A = [x - 7, 1.6, zz + 5],
-          B = [x - 0.6, 1.9, zz + 0.9],
-          E = [x + 1.7, EDGE + 0.15, OZ + 15.4 + FOOT + 0.35],
-          k1 = part(p, 0, 1.8),
-          k2 = part(p, 1.8, 5.8),
-          f = bird;
-        f.g.visible = true;
-        f.g.scale.setScalar(1.35);
-        f.x = mix(mix(A[0], B[0], k1), E[0], k2);
-        f.z = mix(mix(A[2], B[2], k1), E[2], k2);
-        f.floatY = f.y = mix(mix(A[1], B[1], k1), E[1], k2) + Math.sin(k2 * Math.PI) * 0.5;
-        f.face = p < 5.8 ? 1 : -1;
-        flap += dt;
-        f.setFrame(p < 5.8 ? (Math.floor(flap * 9) % 3 ? 1 : 0) : on(6.4, 7.8) ? (Math.floor(p * 6) % 2 ? 2 : 0) : 0);
-        if (p < 5.8 && Math.floor(p * 3) !== Math.floor(was * 3)) sfx.flutter();
+        // the parrot, from the fair: over their heads without any trouble, and down on a rock beside the boat. He looks at them
+        const k = part(p, 0, 3.6),
+          A = [x - 8, 1.9, zz + 2.5],
+          B = [x - 0.5, 2.8, zz + 1],
+          at2 = i => (1 - k) * (1 - k) * A[i] + 2 * k * (1 - k) * B[i] + k * k * perch[i];
+        parrot(at2(0), at2(1), at2(2), 1, p < 3.5 && Math.floor(p * 9) % 3 ? 1 : 0);
+        if (p > 3.6) bird.face = -1;
+        if (p < 3.4 && Math.floor(p * 3) !== Math.floor(was * 3)) sfx.flutter();
         if (at(0.5)) sfx.parrot();
-        if (at(6.4)) sfx.giggle();
-        if (at(6.4) || at(7.1)) f.hopV = 1.4;
-        // his feather: it comes loose, and rocks down to her
-        const t0 = 9,
-          gone = gear.feathers.includes('papegaai') && !S.feathers.floating(),
-          q1 = p - t0,
-          fy = E[1] - 0.1 - q1 * 1.15,
-          drop = q1 >= 0 && !gone && puffs === 0;
-        if (at(t0)) {
-          f.hopV = 1.6;
-          sfx.pop();
+        if (at(4.4)) {
+          bird.hopV = 1.3;
+          sfx.parrot();
         }
-        plume.g.visible = false;
-        if (drop && fy > 2.3) {
-          const s = Math.sin(q1 * 2.3);
-          plume.g.visible = true;
-          plume.x = mix(E[0] - 0.3, girl.x, ease(q1 / 3.6)) + s * 0.55;
-          plume.z = E[2] + 0.4 + (girl.z + 0.1 - E[2] - 0.4) * ease(q1 / 2);
-          plume.floatY = plume.y = fy;
-          plume.act = () => plume.setFrame(0);
-          plume.lean = -Math.cos(q1 * 2.3) * 0.5;
-        } else if (drop) {
-          puffs = 1;
-          S.feathers.float('papegaai', girl.x, fy, girl.z + 0.1);
-        }
-        const watch = part(p, 1.2, 4.8) * (1 - part(p, t0 + 0.4, t0 + 3.6));
-        cam(mix(x, x + 0.5, watch), zz, { span: 13, ly: LOW + watch * 5 }, 4);
+        near(0.35 + 0.35 * part(p, 0.6, 1.6) * (1 - part(p, 2.6, 3.8)));
         after = () => {
-          if (on(2.6, t0 - 0.2)) back();
-          else if (p > t0 - 0.2) lookUp(1 - part(p, t0 + 2.6, t0 + 4));
+          for (const f of [girl, z, u]) if (f) f.face = p < 1.9 ? -1 : 1;
+          if (on(0.8, 3.2)) lookUp(part(p, 0.8, 1.3) * (1 - part(p, 2.7, 3.2)));
         };
-        if (p > t0 + 1 && (gone || p > t0 + 12)) {
-          if (!gear.feathers.includes('papegaai')) gear.feathers.push('papegaai');
-          puffs = 0;
-          go('idea');
+        if (p > 5.4) go('show');
+      } else if (ph === 'show') {
+        // look, like this! Three beats of his wings, each time a bit wilder, and he waits for them. After a while they do it by themselves
+        const beats = p % 2.6 < 1.35,
+          wild = round * 0.09;
+        parrot(...perch, -1, beats && (p % 2.6) % 0.45 < 0.29 ? 1 : 0);
+        bird.lean = beats ? Math.sin(p * 9) * wild : 0;
+        if (beats && Math.floor(p / 0.45) !== Math.floor(was / 0.45)) {
+          sfx.flutter();
+          if (round) bird.hopV = 0.7 + round * 0.4;
         }
+        if (at(1.4) || at(4)) sfx.parrot();
+        near(0.35);
+        if ((tap && p > 0.5) || p > 5) {
+          kick = 0;
+          go('along');
+          sfx.hop();
+        }
+      } else if (ph === 'along') {
+        // and they flap along, all three. First sitting down, then bouncing on their benches, then on their feet, round and round
+        const T = [2.6, 3, 3.9][round],
+          EACH = [0.2, 0.15, 0.115][round],
+          r = round,
+          // (they stop a moment before the end, and sit)
+          go1 = 1 - part(p, T - 0.35, T - 0.05);
+        if (tap) {
+          kick = 1;
+          sfx.hop();
+          splash(x + (Math.floor(p * 9) % 2 ? 1.5 : -1.5), zz + 0.45, 7, 1.8);
+        }
+        kick = Math.max(0, kick - dt * 1.4);
+        rock = Math.sin(p * [4.5, 6, 7.4][r]) * ([0.015, 0.045, 0.085][r] + kick * 0.035) * go1 * part(p, 0, 0.5);
+        parrot(...perch, -1, go1 > 0.5 && Math.floor(p / 0.2) % 2 === 0 ? 1 : 0);
+        if (Math.floor(p / 0.5) !== Math.floor(was / 0.5) && go1 > 0.5) sfx.flutter();
+        if (at(0.7)) sfx.giggle();
+        if (r && at(1.7)) sfx.neigh();
+        if (r === 2 && at(2.4)) sfx.cheer();
+        if (r && go1 > 0.5 && Math.floor(p / 0.6) !== Math.floor(was / 0.6))
+          splash(x + (Math.floor(p / 0.6) % 2 ? 1.45 : -1.45), zz + 0.45, 4 + r * 4, 1.2 + r * 0.6);
+        near(0.35);
+        after = () => {
+          // (a little further apart, one card before the other: nobody's arm goes over somebody's face)
+          const room = part(p, 0, 0.4) * go1;
+          girl.z += 0.02 * room;
+          u.z += 0.09 * room;
+          u.x -= 0.08 * room;
+          if (z) {
+            z.x += 0.14 * room;
+            z.z -= 0.06 * room;
+          }
+          if (go1 <= 0.5) return;
+          const WINGS = [0, 1, 2, 1],
+            bounce = i => Math.abs(Math.sin((p / EACH / 4 + i * 0.33) * Math.PI)) * [0, 0.13, 0.17][r] * go1;
+          [girl, z].forEach((f, i) => {
+            if (!f) return;
+            f.poseName = (r === 2 ? 'vlap' : 'bootvlap') + WINGS[Math.floor(p / EACH + i * r) % 4];
+            f.lift += bounce(i);
+            // (round and round, one after the other)
+            if (r === 2 && p > 1) f.face = Math.floor(p / 0.55 + i * 0.5) % 2 ? -1 : 1;
+          });
+          u.boatPose = Math.floor(p / EACH / 2) % 2 ? 'flapDown' : 'flapUp';
+          u.lift += bounce(2);
+          u.lean = (u.boatPose === 'flapUp' ? 0.1 : -0.03) + Math.sin(p * 8) * 0.04 * r;
+        };
+        if (p > T) {
+          round++;
+          if (r === 2) {
+            sfx.boing();
+            ferry.bump();
+            splash(x - 1.4, zz + 0.45, 12, 2.4);
+            splash(x + 1.4, zz + 0.45, 12, 2.4);
+          }
+          go(r === 2 ? 'laugh' : 'show');
+        }
+      } else if (ph === 'laugh') {
+        // he looks at them for a moment, and then he has to laugh, harder and harder, till a feather comes loose. It goes up, and rocks down
+        const LOOSE = 3.9,
+          DOWN = 3.9,
+          fun = part(p, 1, 3) * (1 - part(p, LOOSE, LOOSE + 0.2)),
+          fly = p - LOOSE;
+        shake = 0.6 * (1 - clamp(p / 1.2));
+        parrot(...perch, -1, fly > 0 ? (fly < 0.35 ? 1 : 0) : p > 1 ? (Math.floor(p * 7) % 2 ? 2 : 0) : 0);
+        bird.lean = -0.22 * fun + Math.sin(p * 24) * 0.09 * fun;
+        if (at(1) || at(1.9) || at(2.7) || at(3.3)) {
+          sfx.giggle();
+          bird.hopV = 0.9 + p * 0.25;
+        }
+        if (at(1.4)) sfx.parrot();
+        if (at(LOOSE)) {
+          sfx.pop();
+          bird.hopV = 1.8;
+        }
+        if (at(LOOSE + 0.5)) sfx.flutter();
+        if (fly >= 0) {
+          // (up from his tail, over their heads, and down on the unicorn's back)
+          const k = clamp(fly / DOWN),
+            [bx, by] = onBack(u),
+            sw = Math.sin(fly * 2.4) * (1 - part(k, 0.82, 1));
+          feather(
+            mix(perch[0] + 0.4, bx, ease(k * 1.18)) + sw * 0.4,
+            k < 0.16
+              ? mix(perch[1] + 0.35, perch[1] + 0.95, Math.sin((k / 0.16) * 1.57))
+              : mix(perch[1] + 0.95, 1.95, part(k, 0.16, 0.5)) + (by - 1.95) * part(k, 0.72, 1),
+            mix(perch[2] + 0.1, u.z + 0.05, ease(k * 1.4)),
+            mix(-Math.cos(fly * 2.4) * 0.5, REST_AT, part(k, 0.8, 1))
+          );
+        }
+        near(0.35 + 0.4 * part(fly, 0, 0.8) * (1 - part(fly, 2.6, 3.8)));
+        after = () => {
+          if (on(1.9, LOOSE)) {
+            for (const [f, i] of [
+              [girl, 0],
+              [z, 2]
+            ])
+              if (f) {
+                f.poseName = 'bootlach';
+                f.lean = Math.sin(p * 13 + i) * 0.04;
+              }
+          }
+          if (fly > 0.5) {
+            lookUp(part(fly, 0.5, 0.9) * (1 - part(fly, 2.4, 3)));
+            for (const f of [girl, z]) if (f && fly > 2.5) f.face = -1;
+          }
+        };
+        if (fly >= DOWN) go('wing');
+      } else if (ph === 'wing') {
+        // there it lies on her back, like a wing! She flaps it: nothing. As hard as she can: nothing at all
+        const T1 = 2.9,
+          T2 = 5.8,
+          OUT = 9;
+        parrot(...perch, -1, 0);
+        const hard = on(T2, OUT),
+          soft = on(T1, T1 + 2.1);
+        if (soft && Math.floor((p - T1) / 0.7) !== Math.floor((was - T1) / 0.7)) sfx.flutter();
+        if (hard && Math.floor(p / 0.3) !== Math.floor(was / 0.3)) sfx.flutter();
+        if (at(0.25)) sfx.peep();
+        if (at(1.7)) {
+          u.hopV = 1.5;
+          sfx.neigh();
+        }
+        if (at(T2 + 1.2)) sfx.squeeze?.();
+        if (at(OUT)) {
+          sfx.thud(0.4);
+          ferry.bump();
+        }
+        rock = hard ? Math.sin(p * 15) * 0.008 * part(p, T2, T2 + 1.2) : 0;
+        near(0.3, 8.6);
+        after = () => {
+          u.boatPose = p < 1.5 ? 'freeze' : hard ? 'strain' : p > OUT ? 'phew' : 'nose';
+          u.x -= 0.09 * part(p, 0, 0.6);
+          for (const f of [girl, z]) if (f) f.face = -1;
+          if (on(T2 + 0.5, OUT - 0.2)) for (const f of [girl, z]) if (f) f.lean = 0.07;
+          const beat = soft
+            ? Math.sin(((p - T1) / 0.7) * Math.PI * 2 - 1.57) * 0.5 + 0.5
+            : hard
+              ? Math.sin(((p - T2) / mix(0.4, 0.24, part(p, T2, OUT))) * Math.PI * 2 - 1.57) * 0.5 + 0.5
+              : 0;
+          feather(...onBack(u), p > OUT ? mix(REST_AT, LIMP, part(p, OUT, OUT + 0.5)) : mix(REST_AT, LOW_BEAT, beat));
+        };
+        if (p > OUT + 1.5) go('sad');
+      } else if (ph === 'sad') {
+        // so that is not it. Her head hangs. The girl takes the feather from her back, looks at it, and puts it in her own hair
+        const TAKE = 3.6,
+          HAIR = 5.7;
+        parrot(...perch, -1, 0);
+        if (at(0.7)) sfx.sigh();
+        if (at(TAKE + 0.4)) sfx.whoosh();
+        if (at(HAIR + 0.35)) {
+          if (!gear.feathers.includes('papegaai')) gear.feathers.push('papegaai');
+          S.feathers.inHair('papegaai', true);
+          S.save();
+          plume.g.visible = false;
+          sfx.chime();
+        }
+        near(0.3, 8.6);
+        after = () => {
+          u.x -= 0.09 * (1 - part(p, HAIR + 0.6, HAIR + 1.4));
+          u.boatPose = p > 0.35 && p < HAIR + 0.8 ? 'sitLow' : p < 0.35 ? 'phew' : 'sit';
+          for (const f of [girl, z])
+            if (f) {
+              f.face = -1;
+              if (on(1, TAKE - 0.4)) f.mood = 'sad';
+            }
+          if (on(TAKE - 0.4, TAKE + 0.4)) girl.poseName = 'bootreik';
+          else if (on(TAKE + 0.4, HAIR)) girl.poseName = 'boothoud';
+          else if (on(HAIR, HAIR + 0.7)) girl.poseName = 'bootkap';
+          if (p < TAKE + 0.4) feather(...onBack(u), LIMP);
+          else if (p < HAIR + 0.35) {
+            // (from her back into the girl's hand, and in her hand up to her hair)
+            const h = girl.point(kidPoints(girl.kid, 'side', girl.poseName).hand),
+              k = part(p, TAKE + 0.4, TAKE + 1.1),
+              [bx, by, bz] = onBack(u);
+            feather(mix(bx, h.x, k), mix(by, h.y - 0.05, k) + Math.sin(k * Math.PI) * 0.3, mix(bz, girl.z - 0.02, k), mix(LIMP, 0.3, k));
+          }
+        };
+        if (p > HAIR + 1.6) go('idea');
       } else if (ph === 'idea') {
-        q.after = null;
         after = idea(x, zz, u, z);
-        if (p > 24) {
+        if (p > IDEA) {
+          if (!gear.feathers.includes('papegaai')) gear.feathers.push('papegaai');
           gear.sawMama = true;
           S.save();
           aboard = !!(z && z.out);
+          // (off his rock he flies ahead: `guide`)
+          Object.assign(G, { on: true, gone: false, x: perch[0], y: perch[1], z: perch[2], wait: 2, call: 0 });
           return end();
         }
       }
@@ -937,52 +1130,104 @@ export function castleCliff(S, ferry) {
         ...q,
         up,
         shake,
+        rock,
         after: () => {
           if (u.view === 'back') u.view = 'side';
+          u.boatPose = null;
+          for (const f of [girl, z]) if (f) f.mood = null;
+          girl.ownMood = true;
+          for (const f of [girl, z, u]) if (f) f.lean = 0;
           const next = [ph, p, was];
           [ph, p, was] = now;
           after?.();
+          // (whoever sits in it goes up and down with its bow and stern)
+          if (rock)
+            for (const f of [girl, z, u])
+              if (f) {
+                f.lift += (f.x - x) * rock;
+                f.lean = (f.lean || 0) + rock;
+              }
           [ph, p, was] = next;
         }
       };
     }
   };
-  /** the unicorn has seen how he does it: she kicks with her legs. A helicopter! No, she has none. The girls think, and think, and: the witch */
+  /* the parrot on his rock and his feather: how it lies on the unicorn's back, how far it goes down when she beats it, and when she gives up */
+  const REST_AT = 0.75,
+    LOW_BEAT = 1.85,
+    LIMP = 2,
+    IDEA = 21.5;
+  const parrot = (px, py, pz, face, frame) => {
+    bird.g.visible = true;
+    bird.g.scale.setScalar(1.6);
+    bird.x = px;
+    bird.z = pz + 0.12;
+    bird.floatY = bird.y = py - 0.03;
+    bird.face = face;
+    bird.lean = 0;
+    bird.setFrame(frame);
+  };
+  /** the feather, the end of its quill here, turned so far (0: straight up) */
+  const feather = (px, py, pz, turn) => {
+    plume.g.visible = true;
+    plume.g.scale.setScalar(1.75);
+    plume.x = px;
+    plume.z = pz;
+    plume.floatY = plume.y = py;
+    plume.lean = turn;
+    plume.with = S.uni;
+  };
+  /** where a wing would be on her */
+  const onBack = u => {
+    const q = u.point([98, 112]);
+    return [q.x, q.y, u.z + 0.05];
+  };
+  /** the boat with the three of them, and the parrot's rock beside it */
+  const near = (ly, span = 9.6) => cam(spot[0] + (span < 9 ? 0.5 : 1), spot[1], { span, tall: 10, ly, rise: 0.05 }, 1.8);
+  /** the unicorn thinks of something that flies: a helicopter! The girls have to laugh, and so has she. They think, and think, and: the witch */
   const idea = (x, zz, u, z) => {
-    cam(x, zz, { span: 11.5, ly: LOW + 0.05, rise: 0.05 }, 1.6);
-    if (at(0.8)) sfx.flutter();
-    if (at(1.6)) sfx.neigh();
-    if (at(3)) {
-      heli.show(5.2, headOf, u.H * 0.82, -1);
+    cam(x + 0.7, zz, { span: 11.5, ly: LOW + 0.1, rise: 0.05 }, 1.6);
+    parrot(...perch, -1, on(4.6, 6) && Math.floor(p * 6) % 2 ? 2 : 0);
+    if (at(0.9)) {
+      u.hopV = 1.8;
+      sfx.neigh();
+    }
+    if (at(1.5)) {
+      heli.show(5, headOf, u.H * 0.82, -1);
       sfx.whirr();
     }
-    if (at(4.4) || at(6)) u.hopV = 1.6;
-    if (at(8.6)) sfx.note(294);
-    if (at(9.2)) sfx.note(247);
-    if (at(9.8)) dotsA.show(4.6, girl, null, -1);
-    if (at(10.6) && z?.out) dotsB.show(3.8, z, null, 1);
-    if (at(14.6)) {
-      dotsA.hide();
-      dotsB.hide();
+    // (first they see what she means: then they laugh)
+    if (at(3.6) || at(4.6) || at(5.6)) sfx.giggle();
+    if (at(5.2) || at(5.9)) u.hopV = 1.4;
+    if (at(5.3)) sfx.neigh();
+    if (at(8.2)) sfx.note(294);
+    if (at(8.8)) sfx.note(247);
+    if (at(8.4)) dotsA.show(4.4, girl, null, -1);
+    if (at(9.2) && z?.out) dotsB.show(3.6, z, null, 1);
+    if (at(13.4)) {
       girl.hopV = 2.6;
       if (z) z.hopV = 2.2;
       sfx.chime();
       S.confetti(girl.x, 1.2, girl.z + 0.2, GOLD, 22, S.starGeo, 2.4);
     }
-    if (at(15.6)) z?.out ? witchBoth.show(7.6, girl, z) : witch.show(7.6, girl, null, 1);
-    if (at(17.4)) {
+    if (at(14.3)) z?.out ? witchBoth.show(5.6, girl, z) : witch.show(5.6, girl, null, 1);
+    if (at(16.4)) {
       u.hopV = 2;
       sfx.neigh();
     }
-    if (at(21)) sfx.cheer();
+    if (at(18.6)) sfx.cheer();
     return () => {
-      if (on(0.6, 2.6)) {
-        u.strolling = true;
-        u.lift += Math.abs(Math.sin(p * 9)) * 0.08;
-        u.lean = 0.14;
-      }
-      if (on(8.6, 17)) u.lean = -0.2 * part(p, 8.6, 9.4);
-      if (p > 17) u.lean = 0.12 * (1 - part(p, 20, 21));
+      const kids = [girl, z].filter(Boolean);
+      if (on(1.6, 7.2)) for (const f of kids) f.face = -1;
+      if (on(3.6, 6.8))
+        kids.forEach((f, i) => {
+          f.poseName = 'bootlach';
+          f.lean = Math.sin(p * 13 + i * 2) * 0.05;
+          f.lift += Math.abs(Math.sin(p * 6.5 + i)) * 0.03;
+        });
+      if (on(7.7, 13.2)) for (const f of kids) f.poseName = 'bootdenk';
+      if (on(13.4, 14.1) || on(18.6, 20.4))
+        kids.forEach((f, i) => (f.poseName = p < 15 ? 'bootvlap0' : 'bootvlap' + [0, 1, 2, 1][Math.floor(p / 0.17 + i) % 4]));
     };
   };
 
@@ -1491,6 +1736,8 @@ export function castleCliff(S, ferry) {
     state: () => ({
       ph,
       p: +p.toFixed(1),
+      round,
+      perch,
       n,
       up: +up.toFixed(2),
       wanted: wanted(),

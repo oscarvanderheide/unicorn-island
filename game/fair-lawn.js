@@ -336,6 +336,9 @@ export function lawn(S, fair, SAND) {
   FENCES.forEach(line => {
     const at = steps(line, 0.25),
       wood = paper('#fffaf0');
+    // (rails this thin are not to be left to what is drawn (footing.js): her sister and a walk that goes past drawings went
+    //  through them. Posts all along it that nobody passes, whoever walks)
+    at.forEach(([x, z]) => S.solid({ x, z, r: 0.08 }));
     at.forEach(([x, z, tx, tz], i) => {
       const post = i % 6 === 0 || i === at.length - 1,
         w = post ? 0.075 : 0.055,

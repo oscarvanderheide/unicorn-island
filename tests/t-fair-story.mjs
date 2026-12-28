@@ -88,6 +88,14 @@ export default async function (t) {
   await ready();
   const from = process.env.FROM || 'jungle',
     to = process.env.TO || 'done';
+  // WHO=fenna: the other girl (a story point keeps who is played; at the very start of the game they cannot change places yet)
+  if (process.env.WHO && (await js('__p.who()')).girl !== process.env.WHO) {
+    await t.ev(`__p.story(${JSON.stringify(NAMES.ribbon)})`);
+    await t.sleep(2500);
+    await ready();
+    await t.ev('__p.swap()');
+    ok((await js('__p.who()')).girl === process.env.WHO, 'played by ' + process.env.WHO);
+  }
   await t.ev(`__p.story(${JSON.stringify(from === 'blast' ? 'The beach: the boat, the seven rings and the star' : NAMES[from])})`);
   await t.sleep(2500);
   await ready();
@@ -129,7 +137,7 @@ export default async function (t) {
         if (k % 4 === 0) await shot('film-' + k);
       }
       ok(await until(async () => (await js(`__p.toy('voyage')`)).blasts, 60), 'thrown up');
-      for (let k = 1; k < 40 && (await js('__p.info()')).playing; k++) {
+      for (let k = 1; k < 70 && (await js('__p.info()')).playing; k++) {
         await t.sleep(+(process.env.EVERY || 700));
         await shot('blast-' + k);
       }
@@ -268,11 +276,14 @@ export default async function (t) {
       await shot('roll');
       const r = (await js(`__p.toy('werkplaats')`)).roll;
       await touch(r[0], 0.8, r[2]);
-      ok(await until(async () => (await film()) === 'wait', 25), 'stuck in the stage door; the bottle');
+      ok(await until(async () => (await film()) === 'wait', 25), 'too big for the door; the button blinks');
       await shot('stuck-roll');
       for (let i = 0; i < 3; i++) {
-        await t.click(W / 2, H / 2);
-        await t.sleep(1200);
+        await until(async () => (await film()) === 'wait', 8);
+        // (the potion's button blinks, and only that starts it)
+        const b = (await js(`(b => b && [b.left + b.width / 2, b.top + b.height / 2])(document.querySelector('#coins .roep')?.getBoundingClientRect())`));
+        await t.click(b[0], b[1]);
+        await t.sleep(700);
       }
       await reach('small', 16);
       await free();
@@ -280,11 +291,11 @@ export default async function (t) {
     },
     async small() {
       const fee = () => js(`__p.toy('fee')`);
-      // (out through the stage door and the gate with it, to the fairy on the street)
+      // (out through the door and the gate with it, to the fairy on the street)
       ok(!(await fee()).film, 'nothing begins in the workshop');
       await shot('carry');
       // (as a child does it: a tap at the picture's left edge, where the door is, and again, till she is out)
-      for (let i = 1; i < 9 && (await me())[0] > 3; i++) {
+      for (let i = 1; i < 9 && (await me())[0] > 4.5; i++) {
         const y = [70, 110, 90][i % 3];
         console.log('     tap', i, 'on', await t.ev(`JSON.stringify(__p.tapPoint(28, ${y}))`), 'she is at', await me());
         await t.click(28, y);

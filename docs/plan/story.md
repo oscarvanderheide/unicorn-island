@@ -675,9 +675,9 @@ it gets the right one from what she has done (`starFor`); a new dream clears it.
    go wide round it in the south instead: its shore lies on the short way). The rings lead the way by themselves; the star
    stays at its one spot in the sea and nobody rows after it. Past the last ring (through it, or round it however wide, also when she left one out) she
    sails on a little to the east in the ordinary picture. Then the black bars slide in and the film begins: calm, a first growl, she
-   stops and looks round, the sea boils, she holds on to her baby, a second of silence, and up they go, the star as well.
-   Her sister sails along on this trip: she runs up the jetty, hops in after them and sits in the bow. The blast throws her and the unicorn
-   away over the back of the island, so the girl lands alone and misses both (`crew` in `set-regenboog.js`, one line). Once she has slid off the rainbow
+   stops and looks round, the sea boils, she holds on to her baby, a second of silence, and the island pops up under them, the star flies up as well.
+   Her sister sails along on this trip: she runs up the jetty, hops in after them and sits in the bow. She and the unicorn come
+   down behind the island (`eruption.js`), so the girl lands alone and misses both (`crew` in `set-regenboog.js`, one line). Once she has slid off the rainbow
    the star comes down behind the biscuit doors (`biscuit-gate.js`); sparkles rise there till they are open. A tap on the
    shut doors: *Girl: the star*, then the bear.
 5. **The cake's top** (`mamafly.js`, `mamasky.js`; now the folding cake on the square, `foldcake.js`: the gummy

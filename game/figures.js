@@ -477,6 +477,43 @@ const BABY_POSES = {
     ],
     tail: [52, 150, 0.5],
     head: [126, 92, -0.04, 'open']
+  },
+  // flapping in the boat (fair-cliff.js): on her haunches, her front hooves up and out, and down
+  flapUp: {
+    body: [88, 140, -0.72],
+    legs: [
+      [70, 170, 100, 187],
+      [84, 166, 112, 183],
+      [112, 134, 174, 138],
+      [120, 126, 184, 120]
+    ],
+    tail: [44, 142, 0.7],
+    head: [114, 86, -0.24, 'wide']
+  },
+  flapDown: {
+    body: [90, 141, -0.72],
+    legs: [
+      [70, 170, 100, 187],
+      [84, 166, 112, 183],
+      [114, 138, 152, 174],
+      [124, 130, 168, 162]
+    ],
+    tail: [46, 150, 0.3],
+    head: [121, 92, -0.06, 'shut']
+  },
+  // trying as hard as she can: on the points of her hooves, her eyes shut tight
+  strain: tips(TIPS, [141, 95, -0.02, 'shut']),
+  // it did not work: down on her haunches, her head low
+  sitLow: {
+    body: [96, 145, -0.66],
+    legs: [
+      [76, 172, 112, 187],
+      [90, 168, 124, 183],
+      [118, 144, 132, 187],
+      [130, 140, 146, 183]
+    ],
+    tail: [50, 158, 0.1],
+    head: [130, 112, 0.34, 'open']
   }
 };
 const POSE_LIST = Object.values(BABY_POSES);

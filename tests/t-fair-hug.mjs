@@ -1,5 +1,5 @@
 // The two parcels and the hug, frame by frame: does it come to its end, does anybody jerk, how long are the arms.
-//   ORDER=su|us (sister or unicorn first)  WHO=anna|fenna  SHOTS=0.9,1.8 (the hug's own clock; SHOTS=none)  node cdp.mjs tests/t-fair-hug.mjs
+//   ORDER=su,us (sister or unicorn first)  WHO=anna,fenna  SHOTS=0.9,1.8 (the hug's own clock, the game held still for each; SHOTS=none)  node cdp.mjs tests/t-fair-hug.mjs
 //   SLOW=40: so many ms more for every frame, as on a slow phone (from 50 ms a frame on, the hug once never ended)
 //   BREAK=1: a step of the film breaks halfway. She must be free all the same
 /** the hug's own clock only runs on, and nobody goes to and fro between two drawings or two places */
@@ -36,23 +36,41 @@ export const judge = rec => {
   return bad;
 };
 export default async function (t) {
+  for (const who of (process.env.WHO || 'anna').split(',')) for (const order of (process.env.ORDER || 'su').split(',')) await hug(t, who, order);
+}
+async function hug(t, who, order) {
   const js = async e => JSON.parse((await t.ev(`JSON.stringify(${e})`)) ?? 'null'),
     [OX, OZ] = [155.05, 53.53],
-    order = process.env.ORDER || 'su',
-    who = process.env.WHO || 'anna',
     name = `${who}-${order}`,
     ready = async () => {
       for (let i = 0; i < 50 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
       await t.sleep(2500);
     };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test&who=${who}`);
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await ready();
+  // (the story point keeps who is played; at the very start of the game they cannot change places yet)
+  if ((await js('__p.who()')).girl !== who && (await t.ev('__p.swap()')) !== true) {
+    await t.ev(`__p.story('The fair: together again')`);
+    await t.sleep(2500);
+    await ready();
+    await t.ev('__p.swap()');
+  }
   await t.ev(`__p.story('The fair: surprise, two parcels')`);
   await t.sleep(2500);
   await ready();
-  console.log('who', JSON.stringify(await js('__p.who()')));
-  if (process.env.SLOW) await t.ev(`(() => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => setTimeout(() => raf(f), ${+process.env.SLOW}); })()`);
+  const played = (await js('__p.who()')).girl;
+  if (played !== who) console.log('FAIL  played is', played, 'instead of', who);
+  // (and the game stands still once the hug's clock has come to __stop, for a picture of just that moment)
+  await t.ev(`(() => {
+    const raf = window.requestAnimationFrame.bind(window), slow = ${+process.env.SLOW || 0};
+    window.__stop = null;
+    window.requestAnimationFrame = f => {
+      if (f.name !== 'frame') return raf(f);
+      const go = () => (__stop !== null && __p.toy('fee').hug >= __stop ? setTimeout(go, 20) : raf(f));
+      slow ? setTimeout(go, slow) : go();
+    };
+  })()`);
   // every frame: who is where, and in which drawing
   await t.ev(`(() => {
     window.__errs = [];
@@ -84,10 +102,13 @@ export default async function (t) {
   const shots = process.env.SHOTS || '0.05,0.9,1.8,3.6,4.7,5.2,6,7,8,9.4',
     at = shots === 'none' ? [] : shots.split(',').map(Number);
   for (const s of at) {
-    for (let i = 0; i < 150 && (await fee()).hug < s; i++) await t.sleep(60);
+    await t.ev(`__stop = ${s}`);
+    for (let i = 0; i < 200 && (await fee()).hug < s; i++) await t.sleep(150);
+    await t.sleep(200);
     await t.shot(`tmp-shots/hug-${name}-${String(s).padStart(4, '0')}.png`);
   }
-  for (let i = 0; i < 100 && (await fee()).film !== 'samen'; i++) await t.sleep(200);
+  await t.ev('__stop = null');
+  for (let i = 0; i < 100 && (await fee()).film !== 'samen' && (await fee()).hug < 0; i++) await t.sleep(200);
   let end = null;
   for (let i = 0; i < 300; i++) {
     end = await fee();
@@ -101,6 +122,7 @@ export default async function (t) {
   const rec = await js('__rec');
   fs.writeFileSync(`tests/tmp/hug-${name}.json`, JSON.stringify(rec));
   console.log('errors', JSON.stringify(await js('__errs')), rec.length, 'frames');
+  console.log('=====', name);
   if (process.env.BREAK) return;
   const bad = judge(rec);
   console.log(bad.length ? 'FAIL  ' + bad.join('; ') : 'ok    the hug runs on without a jerk');

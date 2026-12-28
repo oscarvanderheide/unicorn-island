@@ -28,9 +28,9 @@ Houses: middle of the front, turn (radians, plus looks east), floors, roof. 2.7 
 | (-8.75, 10.7) 0.9, 2, gable | (2.75, 10.7) -0.9, 2, stepped |
 | (-7.5, 7.9) 0.55, 3, mansard | (1.5, 7.9) -0.55, 3, gable |
 
-- **Gates.** Each is a house with an arch she walks through, and an alley behind it: west to the bridge (x -13.5, z 17), east to the stage door (7, 17). Garden gate: blue bars,
+- **Gates.** Each is a house with an arch she walks through, west an alley to the bridge (x -13.5, z 17), east straight on into the workshop. Garden gate: blue bars,
   and **the garden has grown out through it**: green and roses thick round the arch, lawn and the garden's path out onto the paving, and behind it a hedge instead of a wall. As it opens the hedge lights up, with
-  lamps on a string and among the roses: green and light between pink and brown houses, that is how one notices it. No sign, no arrow. White like the rest till the colours come. Workshop gate: two green barn doors on a rail, a big footprint in paint on each; they slide apart, and behind them is the alley in warm lamplight. **In the white street they are blank too, shut and open, with the alley and the light behind them. Only the round pink handle of the left door keeps its colour: the one coloured thing there is, small, so that it has to be found.** Nobody and nothing points at it, and no paper hangs in it. They open when bridge and stage door open. Alley walls: north (z 15.7) 2.6 high, **south (z 18.5)
+  lamps on a string and among the roses: green and light between pink and brown houses, that is how one notices it. No sign, no arrow. White like the rest till the colours come. Workshop gate: two green barn doors on a rail, a big footprint in paint on each; they slide apart, and behind them is one wall in warm lamplight. **In the white street they are blank too, shut and open, with the wall and the light behind them. Only the round pink handle of the left door keeps its colour: the one coloured thing there is, small, so that it has to be found.** Nobody and nothing points at it, and no paper hangs in it. They open when bridge and workshop open. The garden's alley: its north wall (z 15.7) 2.6 high, **its south one (z 18.5)
   at most 0.55**, or it hides her.
 - **Town hall** (-3, 6.6), `SPOTS.hall`: `regenboog-townhall.md`. Nothing stands on the middle before it for good: this is the town square, without rides. The teacups
   are in the garden.
@@ -88,15 +88,15 @@ the wide way, west of the maypole, between station and jetty. White until the pa
 `plein` (set's measure): `ax -3, az 16.5, fx 0.45, fz 0.55, lag 0.7, span 17, rise 0.25, ly 2.9, near -1, side 2.5, dof 0.4, range 5`. Lower and looking up a little more than
 before, so that roofs and the clock are in the picture.
 
-Zones: `plein` x -9.75..3.75, `tuin` west of it, `werkplaats` east of it, and an alley each its own: `steeg-tuin` and `steeg-werk`, turned 0.42 (from the garden's side and from
-the workshop's), because from straight before them the front houses stand between. The border lies just behind the gates: before a shut one the picture stays the street's.
+Zones: `plein` x -9.75..3.75, `tuin` west of it, `werkplaats` from the workshop's gate on, and the garden's alley its own: `steeg-tuin`, turned 0.42 (from the garden's side),
+because from straight before it the front houses stand between. The border lies just behind the gates: before a shut one the picture stays the street's.
 
 **Taps:** one in a gate, or on the house it stands in, takes her right through, either way; from the garden also one on the alley's high wall or on the backs of the houses.
 From the garden's gate to the boat's parcel is four taps along the wide way, or one on the parcel as soon as it shows.
 
 ## Checked in the draft, at 750 × 313
 
-- She is seen everywhere she needs to be: at the doors, in the middle, at all shops, in both gates and alleys, on the town hall's steps. Hidden only for about a step in each gate's doorway.
+- She is seen everywhere she needs to be: at the doors, in the middle, at all shops, in both gates and the garden's alley, on the town hall's steps. Hidden only for about a step in each gate's doorway.
 - From the middle (-3, 20.6) both gates, the town hall, the crank, every guest and the shops are in the picture and clear of the buttons, except the front shop on the east
   side: the unicorn button covers its keeper. It is free again from the doors, and when she walks to it.
 - The rails run along z 27 (over the wall) and z -0.6: all houses stand between z 7 and 25.5, so nothing touches them.
@@ -118,9 +118,13 @@ From the garden's gate to the boat's parcel is four taps along the wide way, or 
 `fair-barn.js` (floor, walls, what stands along them, lamp) and `fair-snapper.js` (the giant roll). A place of its own: dark walls, warm lamplight, everything about paper and
 paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays with: puddles of paint, sheet, snapper, pogo stick with five shapes, glitter (`fair-workshop.js`).
 
-- **Walls**, dark green boards 5.6 high with brown posts, no roof (`LINES.barn`): back at z 8.6 from x 7.6 to 22.4; west side from the back to z 14.8, so that the stage door
-  (z 17) and the way of the big roll stay free; east side from the back to z 17.6, a step inside the rails. Nobody can walk behind them or under the hanging paper. She stops 0.45
+- **Walls**, dark green boards 5.6 high with brown posts, no roof (`LINES.barn`): back at z 8.6 from x 7.6 to 22.4; west side from the back to z 15, and then, 3.7 high and
+  turned a little towards us, on to the front with the door in it; east side from the back to z 17.6, a step inside the rails. Nobody can walk behind them or under the hanging paper. She stops 0.45
   inside the side walls: nearer she stands in the card, half hidden.
+- **The door** (`BARNDOOR` in `fair.js`) is the one way in and out, and the one thing to look at in that wall: the street's two leaves with their footprints, white daylight behind them. Between it
+  and the gate nothing is ever shown: as she steps through the gate the picture goes straight to the barn, and there she comes in. A tap on the door, or on the wall beside it, takes her out.
+- **The big roll** comes at that door broadside, as it rolls: 4 long, and the door is 1.3 wide. That is how one sees at once that it does not fit. **The potion**: its button at the top left blinks softly;
+  a tap on it (or on the bottle over the roll) is a drop, and the roll takes a second and a half to shrink a size. Nothing else starts it, and it does not start by itself.
 - **The giant roll** hangs on the back wall, (16.3, 3.55, 9.85), 6 wide, over the sheet (`SPOTS.sheet`). The paper comes down from it into the snapper's mouth and out as her sheet: she sees where paper comes from.
 - **Left of it** three shelves with pots of paint in the order of the rainbow. The lowest row answers: a note for each, and a hop. Under them the fairy's bench (`SPOTS.bench`)
   with the three badly wrapped parcels.
@@ -143,12 +147,12 @@ paint. The draft it was made from: `Wb` in `draft-scenes.js`. What she plays wit
 - **No paper lies ready.** The floor is bare, only a tube hangs on the back wall, the snapper's mouth is empty: she chooses first (`fair.chosen()`). **Right of him**, close by his
   head and well before the back wall, a rack with six big rolls (`PAPERS` in `fair.js`: pink, mint, night blue, lilac, brown, sea green; no white, for with little on it nobody
   sees that it is hers). As long as she has none they peep out one after the other, each with the end of its paper out. Nobody points at them. Till then the picture stands a step
-  back, so that the rack is in it from the stage door on.
+  back, so that the rack is in it from the door on.
 - **A tap on a roll:** it flies up onto the tube and grows as wide as the sheet, the paper comes down into the snapper's mouth and out over the floor, over whatever was dropped
   there. Its place in the rack is empty as long as her sheet is of it. **Another one later:** the new colour runs down over the sheet, her prints stay. The colour goes along with
   the paper: rolled up, small after the potion, round her sister, the unicorn and everybody she wraps. Once it is rolled up it can no longer change. After the story she takes a
   roll again for every sheet. The big scissors hang on the wall behind.
-- **The small roll** is really small: 0.7 long, 0.12 thick, the same in the fairy's arms. She carries it out through the stage door herself; no film takes her there. `fair.parts.holdsRoll()`
+- **The small roll** is really small: 0.7 long, 0.12 thick, the same in the fairy's arms. She carries it out through the door herself; no film takes her there. `fair.parts.holdsRoll()`
   says whether she has it.
   - Every roll must be free to tap from anywhere at that end of the sheet: not behind the snapper's head, not under the picture's buttons. That is why the rack stands forward.
   - Every paint and every mixture must show on every paper: no paper as yellow, blue or red as a puddle.
@@ -167,7 +171,7 @@ Each place has its own floor, light and edge, and she goes from one to the next 
 | From, to | What she goes through | What changes |
 | --- | --- | --- |
 | jungle, street | the big doors | earth to paving, green dusk to lamplight; the tower at the end of the street is the first thing she sees |
-| street, workshop | coloured barn doors, short lamplit alley, stage door | paving to boards, open air to a lamplit barn |
+| street, workshop | coloured barn doors, and the same doors again on the inside | paving to boards, open air to a lamplit barn |
 | street, garden | gate with flowers, short alley, bridge over the canal | paving to grass, noise and lamps to water, reeds and quiet |
 
 - The gates are the brightest spots in their rows of houses, so that they can be told from shop doors at a glance.
