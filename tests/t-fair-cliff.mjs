@@ -165,9 +165,24 @@ export default async function (t) {
     await beat('top', 8, 'top-hang');
     await beat('down', 0.8, 'down');
     await beat('wet', 1.6, 'wet');
-    // the parrot: he shows them how to flap, a tap and they do it too, three times
+    // the parrot: over the cliff and back, wings are what one needs, he thinks, and
+    // he shows them how to flap, a tap and they do it too, three times
     await beat('bird', 1.4, 'bird1');
-    await beat('bird', 4.2, 'bird2');
+    for (const [ph, p, name] of [
+      ['bird', 4.6, 'bird2'],
+      ['up', 2, 'up1'],
+      ['up', 3, 'up2'],
+      ['up', 4.7, 'up-over'],
+      ['up', 6, 'up-gone'],
+      ['up', 7.2, 'up-pop'],
+      ['up', 8.1, 'up-looks'],
+      ['up', 10.4, 'up-down'],
+      ['wings', 2.6, 'wings'],
+      ['wings', 6.8, 'no-wings'],
+      ['ponder', 2.9, 'ponder'],
+      ['ponder', 5.75, 'aha']
+    ])
+      await beat(ph, p, name);
     for (const n of [0, 1, 2]) {
       await beat('show', 0.6, 'show' + n);
       await tap(375, 156);
@@ -194,7 +209,7 @@ export default async function (t) {
       ['idea', 19.2, 'witch-cheer']
     ])
       await beat(ph, p, name);
-    for (let i = 0; i < 200 && (await cliff()).ph; i++) await t.sleep(300);
+    for (let i = 0; i < 400 && (await cliff()).ph; i++) await t.sleep(300);
     // the story goes on: seen, saved, the feather hers and in her hair, the parrot ahead of them
     const c = await cliff();
     console.log('after', JSON.stringify(c), JSON.stringify(await js('__p.hint()')), JSON.stringify(await js('__p.ride().feathers')));

@@ -37,7 +37,7 @@ export default async function (t) {
         await t.ev(`__p.toyDo('achtbaan', 'skip', ${parts.launch - 2}, 17)`);
       }
       const f = await film(t, { every, n: +(process.env.N || 36), cols: 6, crop: UP ? [0, 0, 390, 700] : [40, 0, 670, 313], scale: UP ? 0.5 : 0.5,
-        info: `(o => o.ph + ' s' + o.s + ' q' + o.q + ' v' + o.v)(__p.toy('achtbaan'))` });
+        info: `(o => o.ph + ' s' + o.s + ' q' + o.q + ' v' + o.v + ' f' + o.fov)(__p.toy('achtbaan'))` });
       await f.save(`tmp-shots/ride-whole-${name}${k + 1}.jpg`);
     }
     for (const l of t.logs) if (/EXC|error|undefined/i.test(l)) console.log('LOG', l.slice(0, 700));
@@ -74,7 +74,7 @@ export default async function (t) {
     for (let i = 0; i < 2500 && !past((o = await toy()), m) && o.ph; i++) await t.sleep(10);
     if (strip) {
       const f = await film(t, { every: +(process.env.EVERY || 0.12), n: +(process.env.N || 20), cols: 5, crop: UP ? [0, 0, 390, 700] : [75, 0, 600, 313], scale: 0.62,
-        info: `(o => o.ph + ' s' + o.s + ' q' + o.q + ' v' + o.v)(__p.toy('achtbaan'))` });
+        info: `(o => o.ph + ' s' + o.s + ' q' + o.q + ' v' + o.v + ' f' + o.fov)(__p.toy('achtbaan'))` });
       await f.save(`tmp-shots/ride-strip-${name}${n}.jpg`);
       break;
     }

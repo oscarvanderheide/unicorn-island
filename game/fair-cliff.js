@@ -1,6 +1,6 @@
 // By boat to the castle (docs/islands/regenboog-fair-plan.md, "By boat to the castle"): they row to mama, and a cliff stands in the
 // way. On each other's shoulders: nearly nothing. On the whale's fountain: nearly, and over the edge there is mama. The parrot
-// comes and shows them how one flies: they flap along, till he laughs a feather loose. The unicorn flaps with that: nothing. So who can fly? The witch.
+// flies over it, as if it were nothing, and back. If only one had wings! He thinks, and has an idea: he teaches them. They flap along, till he laughs a feather loose. The unicorn flaps with that: nothing. So who can fly? The witch.
 // Belongs to the sea: voyage.js makes it and calls its step. All in the world's measure.
 //   the cliff    only for the boat: folded cards along the castle's shore, up while she rows there, gone otherwise
 //   the view     near the castle the camera comes down to the water, so the castle stands before them (`ferry.cine`)
@@ -15,11 +15,13 @@ import { THINGS } from './things.js';
 import { bubbleOver, bubbleOverTwo, THOUGHTS } from './bubble.js';
 import { HELI, WITCH_FLYING } from './mamafly.js';
 import { MAMA_KEY } from './loststar.js';
+import { drawBaby } from './figures.js';
+import { drawWing } from './wing.js';
 import { mamaSky } from './mamasky.js';
 import { come, home, mine } from './sister.js';
 import { SEATS } from './boat.js';
 import { kidPoints } from './kids.js';
-import { E, C, piece, ink, line } from './cut.js';
+import { E, C, P, piece, ink, line } from './cut.js';
 
 const EDGE = 6.5, // how high the cliff is
   TOP = 7.7, // how high the fountain lifts the boat: over the edge, but two steps away from it
@@ -34,6 +36,46 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   BRIGHT = { extra: { emissive: '#8d8996', emissiveIntensity: 0.6 } },
   ease = k => ((k = clamp(k)), k * k * (3 - 2 * k)),
   mix = (a, b, k) => a + (b - a) * k;
+/** what she thinks of when she has seen him go over it: herself, with wings that beat, high over the edge */
+const WINGED = {
+  w: 220,
+  h: 184,
+  frames: 2,
+  size: 0.55,
+  film: [0, 1],
+  beat: 0.34,
+  coat: true,
+  draw(g, f) {
+    // (a bit of blue sky, so that she and her white wings stand out in the white cloud)
+    piece(g, '#8FC3E0', E(110, 92, 106, 82), 0.5);
+    // the cliff, as it is here: lilac, with snow over its edge
+    g.save();
+    g.beginPath();
+    E(110, 92, 106, 82)(g);
+    g.clip();
+    ink(g, '#a99bc8', P([[84, 190], [96, 156], [230, 144], [230, 190]]));
+    ink(g, '#f8f4ec', C(98, 157, 230, 145, 8));
+    for (let i = 0; i < 6; i++) ink(g, '#f8f4ec', E(106 + i * 22, 163 - i * 2, 11, 9));
+    g.restore();
+    const y = f ? 1 : -6,
+      wing = (dx, under, over) => {
+        g.save();
+        g.translate(100 + dx, 86 + y);
+        g.rotate(f ? -0.55 : 0.7);
+        drawWing(g, 0, 0, 60, 1, under, over);
+        g.restore();
+      };
+    // (one wing behind her, one before)
+    wing(18, '#A48FD8', '#E4DAF5');
+    g.save();
+    g.translate(26, 8 + y);
+    g.rotate(-0.1);
+    g.scale(0.7, 0.7);
+    drawBaby(g, 1, false);
+    g.restore();
+    wing(0, '#BBA6EA', '#FFFDF8');
+  }
+};
 const POSES = ['bootvlap0', 'bootvlap1', 'bootvlap2', 'vlap0', 'vlap1', 'vlap2', 'bootlach', 'bootreik', 'boothoud', 'bootkap', 'bootdenk'];
 const BESIDE = 5.4; // the whale's middle lies this far behind the boat's
 /** he goes under for a moment at t0 and comes up another way (upright, or lying again): how far up he is; halfway he changes */
@@ -115,7 +157,8 @@ export function castleCliff(S, ferry) {
 
   /* ---------------- the cliff: tall sheets of card, folded like a screen, leaning over a little at the top ---------------- */
   const cliff = new THREE.Group(),
-    tops = []; // (the points along the top of the lowest sheets, where the parrot can sit: [x, y, z])
+    tops = [], // (the points along the top of the lowest sheets, where the parrot can sit: [x, y, z, and how high the straight line from end to end is there])
+    edge = []; // (and along the cliff's own edge)
   {
     const LILAC = ['#c5b8de', '#b7a9d3', '#cfc3e4', '#bdb1da'],
       MID = ['#b3a5cf', '#ab9dc9', '#b9abd4'],
@@ -178,7 +221,7 @@ export function castleCliff(S, ferry) {
           [0.55, h(2) - 0.12],
           [0.78, h(1) + 0.1]
         ])
-          tops?.push([ax + (bx - ax) * k, y - 1, az + (bz - az) * k]);
+          tops?.push([ax + (bx - ax) * k, y - 1, az + (bz - az) * k, was0 + (next - was0) * k - 1]);
         sheet.rotation.x = lean;
         stand.add(sheet);
         extra?.(sheet, l, i, was0, next);
@@ -216,7 +259,7 @@ export function castleCliff(S, ferry) {
         band = strip(l, h, h - 0.35 + ((i * 3) % 4) * 0.2, 0.2 + (i % 2) * 0.12, BAND[i % 2], 0.06, i + 4);
       band.position.z = 0.09;
       sheet.add(band);
-    });
+    }, edge);
     // (and two lower ones before it, each darker: the foot, where the waves have been)
     row(
       corners(5.2, 0.5, 1.5).map(([x, z]) => [x, z + 0.35]),
@@ -277,6 +320,21 @@ export function castleCliff(S, ferry) {
     },
     mama = bubbleOver(S, 'gedachte-kliffmama', MAMA_KEY, 0, 1.35),
     heli = bubbleOver(S, 'gedachte-kliffheli', HELI, 0, 1.15),
+    winged = bubbleOver(S, 'gedachte-kliffvleugels', WINGED, 0, 1.6),
+    // (the parrot's head: he is a card made bigger, and the puffs end just over it)
+    birdHead = {
+      lean: 0,
+      get x() {
+        return bird.x;
+      },
+      get z() {
+        return bird.z;
+      },
+      get y() {
+        return bird.floatY;
+      }
+    },
+    dotsP = bubbleOver(S, 'gedachte-kliffpuntjes-papegaai', THOUGHTS.dots, 0, 0.9, true),
     dotsA = bubbleOver(S, 'gedachte-kliffpuntjes', THOUGHTS.dots, 0, 0.9, true),
     dotsB = bubbleOver(S, 'gedachte-kliffpuntjes-zus', THOUGHTS.dots, 0, 0.9, true),
     witch = bubbleOver(S, 'gedachte-kliffheks', WITCH_FLYING, 0, 1.25),
@@ -354,6 +412,7 @@ export function castleCliff(S, ferry) {
     round = 0, // (how often they have flapped along with the parrot)
     kick = 0, // (a tap while they flap: the boat gets a push)
     perch = [0, 0, 0], // where he sits
+    seat = [0, 0, 0],
     looks = 0,
     ahead = -1, // the look ahead to the castle, from the fair: how long it has been going on
     ahead0 = 0,
@@ -447,7 +506,10 @@ export function castleCliff(S, ferry) {
     aboard = false;
     // the parrot's rock: a high point of the low sheets, to the right of the boat
     const good = ([px, py, pz]) => py - Math.abs(px - spot[0] - 3.8) * 0.5 - Math.max(0, spot[1] - 2.5 - pz) * 0.6;
-    perch = tops.reduce((a, q) => (good(q) > good(a) ? q : a));
+    perch = tops.reduce((a, q) => (good(q) > good(a) ? q : a)).slice(0, 3);
+    // and where he looks over the edge: his feet on its snow (a straight strip, and it leans over a little)
+    const top = edge.reduce((a, q) => (Math.abs(q[0] - spot[0] - 1.7) < Math.abs(a[0] - spot[0] - 1.7) ? q : a));
+    seat = [top[0], top[3], top[2] + 0.42];
     // (his feather is hers already, from a film that was left halfway: she gets it once more)
     S.feathers.inHair('papegaai', false);
     night0 = S.eve();
@@ -480,6 +542,8 @@ export function castleCliff(S, ferry) {
     S.feathers.inHair('papegaai', true);
     jet.visible = whale.g.visible = bird.g.visible = plume.g.visible = false;
     sky.set(0, 0, 0);
+    winged.hide();
+    dotsP.hide();
     return null;
   };
 
@@ -916,7 +980,76 @@ export function castleCliff(S, ferry) {
           for (const f of [girl, z, u]) if (f) f.face = p < 1.9 ? -1 : 1;
           if (on(0.8, 3.2)) lookUp(part(p, 0.8, 1.3) * (1 - part(p, 2.7, 3.2)));
         };
-        if (p > 5.4) go('show');
+        if (p > 5.4) go('up');
+      } else if (ph === 'up') {
+        // up along the cliff he goes, over the edge, and gone! Then he looks over it: easy, isn't it? And down again to them
+        const AWAY = 4.4,
+          POP = 6.8,
+          DOWN = 9.1,
+          LAND = 11.8,
+          HIGH = [x + 1.1, EDGE + 0.55, RIMZ + 0.3],
+          HID = [x + 0.5, EDGE - 1.6, RIMZ - 1.8],
+          // (on the snow of the edge, wherever that is just here)
+          SEAT = seat,
+          curve = (A, B, D, k) => A.map((a, i) => (1 - k) * (1 - k) * a + 2 * k * (1 - k) * B[i] + k * k * D[i]),
+          beat = Math.floor(p * 8) % 2;
+        if (p < 1.1) parrot(...perch, -1, on(0.4, 0.65) || p > 0.9 ? 1 : 0);
+        else if (p < AWAY) parrot(...curve(perch, [x + 3.4, EDGE - 0.6, RIMZ + 1.6], HIGH, part(p, 1.1, AWAY)), -1, beat);
+        else if (p < POP) {
+          parrot(...curve(HIGH, [x + 0.7, EDGE + 0.7, RIMZ - 1.4], HID, part(p, AWAY, AWAY + 0.9)), -1, beat);
+          bird.g.visible = p < AWAY + 0.9;
+        } else if (p < DOWN) {
+          parrot(
+            ...curve([SEAT[0], HID[1], HID[2]], [SEAT[0], EDGE + 1.5, RIMZ - 1.4], SEAT, part(p, POP, POP + 0.6)),
+            -1,
+            p < POP + 0.6 ? 1 : on(POP + 0.9, POP + 1.9) && Math.floor(p * 6) % 2 ? 2 : 0
+          );
+          if (p > POP + 0.6) bird.lean = 0.14;
+        } else {
+          parrot(...curve(SEAT, [x + 3.2, EDGE - 0.6, RIMZ + 2], perch, part(p, DOWN, LAND)), p < LAND - 0.1 ? 1 : -1, p < LAND - 0.15 ? 1 : 0);
+        }
+        if ((on(1.1, AWAY + 0.5) || on(DOWN, LAND - 0.6)) && Math.floor(p * 3) !== Math.floor(was * 3)) sfx.flutter();
+        if (at(POP + 0.1)) sfx.boing();
+        if (at(POP + 0.9)) sfx.parrot();
+        if (at(LAND + 0.5)) {
+          bird.hopV = 1.3;
+          sfx.parrot();
+        }
+        const w = part(p, 0.8, 3.6) * (1 - part(p, DOWN + 0.2, LAND - 0.3));
+        cam(x + 1, zz, { span: mix(9.6, 13, w), tall: 10, ly: mix(0.35, EDGE - 0.1, w), rise: 0.05 }, mix(1.8, 4, clamp(p)));
+        after = () => {
+          for (const f of [girl, z, u]) if (f) f.face = 1;
+          if (on(1.9, LAND - 0.9)) back();
+          else if (p < 1.9) lookUp(part(p, 1.1, 1.8));
+        };
+        if (p > LAND + 1.5) go('wings');
+      } else if (ph === 'wings') {
+        // with wings, that is how! She sees it before her. And she looks round at her own back: none there
+        parrot(...perch, -1, 0);
+        near(0.62, 10.6);
+        if (at(0.9)) u.hopV = 1.5;
+        if (at(1.1)) winged.show(4.3, headOf, u.H * 0.82, -1);
+        if (at(2)) sfx.neigh();
+        if (at(6.9)) sfx.sigh();
+        after = () => {
+          for (const f of [girl, z]) if (f) f.face = on(1.5, 7.6) ? -1 : 1;
+          if (on(5.9, 7.5)) u.boatPose = 'lookBack';
+        };
+        if (p > 8) go('ponder');
+      } else if (ph === 'ponder') {
+        // no wings... The parrot looks at them, his head to this side and to that, and thinks. And there it is: he can teach them!
+        const AHA = 5.6;
+        parrot(...perch, -1, on(AHA, AHA + 1) && Math.floor((p - AHA) / 0.22) % 2 === 0 ? 1 : 0);
+        bird.lean = Math.sin(p * 2.6) * 0.13 * part(p, 0.4, 1) * (1 - part(p, 4.6, 5));
+        near(0.5, 10);
+        if (at(0.9)) dotsP.show(4, birdHead, HEADUP, -1);
+        if (at(AHA)) {
+          bird.hopV = 2.4;
+          sfx.chime();
+          S.confetti(perch[0], perch[1] + 1, perch[2] + 0.3, GOLD, 16, S.starGeo, 2);
+        }
+        if (at(AHA + 0.5)) sfx.parrot();
+        if (p > AHA + 1.7) go('show');
       } else if (ph === 'show') {
         // look, like this! Three beats of his wings, each time a bit wilder, and he waits for them. After a while they do it by themselves
         const beats = p % 2.6 < 1.35,
@@ -1156,7 +1289,10 @@ export function castleCliff(S, ferry) {
   const REST_AT = 0.75,
     LOW_BEAT = 1.85,
     LIMP = 2,
-    IDEA = 21.5;
+    IDEA = 21.5,
+    // (how high the top of his head is over his feet, and where the cliff's edge is)
+    HEADUP = 0.82,
+    RIMZ = OZ + 15.4 + FOOT;
   const parrot = (px, py, pz, face, frame) => {
     bird.g.visible = true;
     bird.g.scale.setScalar(1.6);
@@ -1755,7 +1891,7 @@ export function castleCliff(S, ferry) {
       spot
     }),
     step({ dt }) {
-      for (const q of [mama, heli, dotsA, dotsB, witch, witchBoth]) q.step(dt);
+      for (const q of [mama, winged, dotsP, heli, dotsA, dotsB, witch, witchBoth]) q.step(dt);
       const s = ferry.state(),
         b = ferry.boat;
       // the cliff comes up out of the sea as they come near, and is there for nobody else

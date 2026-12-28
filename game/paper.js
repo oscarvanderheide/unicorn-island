@@ -10236,9 +10236,10 @@ function frame(now) {
   if (eyeToy && playing !== eyeToy) eyeToy = null;
   post.uniforms.focus.value = camera.position.distanceTo(new THREE.Vector3(girl.x, girl.y + 0.5, girl.z));
   {
+    // (a toy with a camera of its own, `eye`, has a lens of its own too)
     // first person: the camera from the director, glided into her eyes; she (and the unicorn she rides) out of the way
     const top = (1 - kidPoints(girl.kid, 'front').top[1] / girl.h) * girl.H,
-      s = eyeView.apply(camera, [girl.x, girl.y + (girl.lift || 0) + top - 0.2, girl.z], cam.fov || camFov, dt),
+      s = eyeView.apply(camera, [girl.x, girl.y + (girl.lift || 0) + top - 0.2, girl.z], playing?.eye ? camera.fov : cam.fov || camFov, dt),
       hide = s > 0.55;
     if (hide !== eyeHid.length > 0) {
       if (hide) {

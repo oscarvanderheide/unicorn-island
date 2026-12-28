@@ -124,7 +124,7 @@ export function track(THREE, moor = [-56.54, 20]) {
       // (over the top it nearly stands still)
       if (s < PART.drop + 1) return v + (CREST - v) * Math.min(1, dt * 2.6);
       // (the water holds it, and then throws it out)
-      if (s > PART.dive + 7 && s < PART.burst) return v + (11 - v) * Math.min(1, dt * 5);
+      if (s > PART.dive + 7 && s < PART.burst) return v + (9.5 - v) * Math.min(1, dt * 4);
       if (s >= PART.burst && s < PART.loop - 2) return Math.min(29.5, v + 42 * dt);
       if (s > PART.launch && s < PART.ramp) return Math.min(35, v + 17 * dt);
       // (the air holds it back a little; so that it never crawls either)
@@ -192,20 +192,28 @@ export function track(THREE, moor = [-56.54, 20]) {
     out.up0.copy(out.up);
     return out;
   };
-  /** how fast time goes at `q` of the flight: nearly standing still round the top */
-  const pace = q => 1 - 0.74 * ease(1 - Math.abs(q - TOP - 0.3) / 1.15);
+  /** how fast time goes at `q` of the flight: nearly standing still round the top, and slower again just before the water */
+  const pace = q => 1 - 0.74 * ease(1 - Math.abs(q - TOP - 0.3) / 1.15) - 0.45 * ease((q - DOWN + 1.5) / 0.9);
   /** in the ordinary cart, later: from the top of the flight slowly down under a parasol, home to the station. k: 0 to 1 */
   const top = V(),
     drift = (k, out) => {
       fly(TOP, out);
       top.copy(out.p);
-      const e = ease(k),
-        down = 1 - (1 - k) * (1 - k * 0.35),
+      // (first down, then level and from behind, as a plane lands: in under the roof of the station and onto the beginning of the rails)
+      // (it hangs still for a moment when the parasol opens, and only then begins to sink)
+      const g = (k < 0.2 ? 2.5 * k * k : k - 0.1) / 0.9,
+        u = 1 - (1 - g) * (1 - g * 0.45),
+        w = 1 - u,
         a = Math.atan2(P[0].t.z, P[0].t.x),
-        sway = Math.sin(k * 21) * 0.13 * Math.min(1, k * 8) * (1 - ease((k - 0.82) / 0.18));
-      out.p.lerpVectors(top, P[0].p, e);
-      out.p.y = top.y + (P[0].p.y - top.y) * down;
-      out.p.x += sway * 5;
+        e = ease(k / 0.72),
+        sway = Math.sin(k * 21) * 0.13 * Math.min(1, k * 8) * (1 - ease((k - 0.55) / 0.2)),
+        [b0, b1, b2, b3] = [w * w * w, 3 * w * w * u, 3 * w * u * u, u * u * u],
+        near = [P[0].p.x - P[0].t.x * 12, P[0].p.y + 0.2, P[0].p.z - P[0].t.z * 12];
+      out.p.set(
+        top.x * (b0 + b1) + near[0] * b2 + P[0].p.x * b3 + sway * 5,
+        top.y * b0 + (top.y - 40) * b1 + near[1] * b2 + P[0].p.y * b3,
+        top.z * (b0 + b1) + near[2] * b2 + P[0].p.z * b3
+      );
       const yaw = Math.PI / 2 + (a - Math.PI / 2) * e;
       out.t.set(Math.cos(sway) * Math.cos(yaw), Math.sin(sway), Math.cos(sway) * Math.sin(yaw));
       out.side.set(-Math.sin(yaw), 0, Math.cos(yaw));
