@@ -658,6 +658,12 @@ export function disguise(S, fair) {
     };
   loosePic('fair-kwastrank', tasselVine, 3, hangs, 1).position.y = -3;
   loosePic('fair-schommelkwast', tasselPic, 0.5, tassel, 2).position.y = -0.5;
+  {
+    // (there from the start: until she comes near nothing moves here, and it would lie in the middle of the street)
+    const [x, y] = grip(-HIGH - 0.02);
+    hangs.position.set(x, y + 2.96, HOOK[1] + 0.02);
+    tassel.position.set(x, y + 0.06, HOOK[1] + 0.03);
+  }
   let waves = 0;
   const hold = () => {
     // (she faces the tassel all the way, forth and back, as on any swing)
@@ -796,6 +802,9 @@ export function disguise(S, fair) {
     m.position.set(0.735, -0.125, 0);
   }
   tongue.visible = false;
+  // (these too)
+  stem.position.set(-0.05, 0, SHY[1] - 0.12);
+  fruit.position.set(FRUIT[0], FRUIT[1], SHY[1] + 0.1);
   // (he stands square: turned after the camera, as others are, his head came out before his stalk of berries and beside his own tongue)
   shy.yaw = 0;
   let coat = [0, 0],
