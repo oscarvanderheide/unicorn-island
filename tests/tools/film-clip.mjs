@@ -274,10 +274,14 @@ export default async function (t) {
       await story('The fair: the roll is small, to the fairy');
       await start();
       await t.ev(`__p.placeAt(155.05 + 1.4, 53.53 + 18.9)`);
-      await rest(900);
-      await tap(-1.9, 0.5, 18.4);
-      await until(async () => (await toy('fee')).film === 'krijgt', 12);
-      await until(async () => !(await toy('fee')).film, 90);
+      // (on a busy machine the camera is late, and the tap lands beside her)
+      for (let i = 0; i < 4 && (await toy('fee')).film !== 'krijgt'; i++) {
+        await rest(1500);
+        await tap(-1.9, 0.5, 18.4);
+        for (let n = 0; n < 40 && (await toy('fee')).film !== 'krijgt'; n++) await rest(100);
+      }
+      if ((await toy('fee')).film !== 'krijgt') return console.log('FAIL she never got to the fairy');
+      await until(async () => !(await toy('fee')).film, 180);
       await rest(1500);
       await save('give');
     },

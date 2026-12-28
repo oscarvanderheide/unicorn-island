@@ -154,20 +154,20 @@ export default async function (t) {
     // (the surprise, fair-fairy.js: eyes, lamp after lamp, the clock, the colour, and they all come)
     const at = process.env.AT
       ? process.env.AT.split(',').map(Number)
-      : [2.6, 10.6, 14.6, 19.4, 22.9, 24.2, 25.7, 27.8, 30.4, 32.7, 35, 36.4, 37.4, 38.8, 40.8, 43, 44.4, 46];
+      : [2.6, 6.9, 7.8, 10, 14.6, 20.4, 23.8, 26.4, 28.6, 31, 34.6, 37, 39, 41, 44, 46.8, 48.4, 50, 52.8, 55.4, 57.5];
     for (const s of at) {
       await until(async () => (await fee()).beat >= s, 40);
       await shot('krijgt-beat-' + String(s).padStart(4, '0'));
     }
-    await until(async () => !(await fee()).film, 12);
+    await until(async () => !(await fee()).film, 40);
     await t.sleep(1500);
     await shot('5-party');
   }
   // the story book in the middle of the surprise: the street is whole again, in white and in colour
   if (only === 'break') {
     for (const [s, name] of [
-      [27, 'The fair: through the great doors, all white'],
-      [37.8, 'The fair: together again']
+      [31, 'The fair: through the great doors, all white'],
+      [42, 'The fair: together again']
     ]) {
       await story('The fair: the roll is small, to the fairy');
       // (out on the street with it, to the fairy)
@@ -175,7 +175,7 @@ export default async function (t) {
       await t.sleep(900);
       await shot('4b-street');
       await tap(-1.9, 0.5, 18.4);
-      await until(async () => (await fee()).beat >= s, 45);
+      await until(async () => (await fee()).beat >= s, 70);
       await story(name);
       await t.sleep(1200);
       const p = await js(`__p.toy('plein')`);

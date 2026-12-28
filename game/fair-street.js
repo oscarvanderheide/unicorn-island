@@ -1419,18 +1419,18 @@ export function street(S, fair) {
       }
       return best;
     },
-    // (a lantern by its number, a window by the row its house stands in, from 10; colour by how far from the town hall, a house all at once)
+    // (a lantern by its number, a window by the row its house stands in, from 10; colour by how far up the street, a house all at once)
     key = (x, z, lit) => {
       const post = LANTERNS.findIndex(([a, b]) => Math.hypot(a - x, b - z) < 0.5),
         front = post < 0 ? whose(x, z) : null;
       if (lit) return post >= 0 ? post : front ? 10 + ROWS.indexOf(front[1]) : 10;
-      return front ? front[1] : post >= 0 ? LANTERNS[post][1] : z;
+      return -(front ? front[1] : post >= 0 ? LANTERNS[post][1] : z);
     },
     halves = [
       sweep(town, key),
       sweep(blank, (x, z) => key(x, z, false)),
-      sweep(floorGay, (x, z) => z),
-      sweep(floorWhite, (x, z) => z)
+      sweep(floorGay, (x, z) => -z),
+      sweep(floorWhite, (x, z) => -z)
     ];
   WINDOW.polygonOffset = true;
   WINDOW.polygonOffsetFactor = WINDOW.polygonOffsetUnits = -2;
@@ -1439,18 +1439,43 @@ export function street(S, fair) {
       for (const m of o.children)
         if (m.material.emissive?.getHex())
           Object.assign(m.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  let windows = null;
   let show = null; // { lamps, string, colour }: how far it is
   const reveal = {
     LANTERNS,
     ROWS,
+    /** every window with light in it, [x, y, z] in the set's measure: up the street, left and right by turns */
+    windows() {
+      if (windows) return windows;
+      const all = [];
+      for (const o of town.children)
+        if (o.name === 'baked')
+          for (const m of o.children) {
+            if (!m.material.emissive?.getHex()) continue;
+            const p = m.geometry.attributes.position;
+            for (let i = 0; i < p.count; i += 3) {
+              const at = [0, 1, 2].map(c => (p.getComponent(i, c) + p.getComponent(i + 1, c) + p.getComponent(i + 2, c)) / 3);
+              if (LANTERNS.some(([a, b]) => Math.hypot(a - at[0], b - at[2]) < 0.5)) continue;
+              const w = all.find(q => Math.hypot(q[0] - at[0], q[1] - at[1], q[2] - at[2]) < 0.6);
+              if (w) w[3]++;
+              else all.push([...at, 1]);
+            }
+          }
+      const row = w => ROWS.indexOf(whose(w[0], w[2])?.[1]),
+        sides = [-1, 1].map(s => all.filter(w => Math.sign(w[0] + 3) === s).sort((a, b) => row(a) - row(b) || a[1] - b[1] || b[2] - a[2]));
+      windows = [];
+      for (let i = 0; i < Math.max(...sides.map(q => q.length)); i++) for (const q of sides) if (q[i]) windows.push(q[i].slice(0, 3));
+      return windows;
+    },
     /** `lamps`: up to which lantern (0 .. 3) or row of windows (10 .. 15) there is light; `string`: how many lamps of the string;
-     *  `colour`: how far down the street there is colour, as a z. Null: all as it always is */
+     *  `colour`: how far up the street there is colour, from us to this z. Null: all as it always is */
     set(now) {
       if (now) {
-        halves[0].show(now.lamps, now.colour);
-        halves[1].hide(now.colour);
-        halves[2].show(now.colour, now.colour);
-        halves[3].hide(now.colour);
+        const c = -now.colour;
+        halves[0].show(now.lamps, c);
+        halves[1].hide(c);
+        halves[2].show(c, c);
+        halves[3].hide(c);
         fair.both = new Set([town, ...twins.map(q => q[0])]);
       } else if (show) {
         for (const h of halves) h.whole();
@@ -1458,6 +1483,8 @@ export function street(S, fair) {
       }
       for (const [i, q] of rope.lamps.entries()) q.early = !!now && i < now.string;
       show = now;
+      // (who works on the street turns round with it: fair-keepers.js)
+      fair.coloured = now ? now.colour : null;
     }
   };
 
@@ -1484,15 +1511,15 @@ export function street(S, fair) {
       for (const { slide, s } of doors)
         slide.position.x = s * (0.45 + 0.88 * part) + Math.sin(shake * 40) * 0.02 * shake;
       // (at the surprise the gates change with the row they stand in)
-      const past = !show || show.colour >= ARCH.work[1];
+      const past = !show || show.colour <= ARCH.work[1];
       for (const [g, w] of twins) {
         for (const o of g.children) o.visible = past;
         for (const o of w.children) o.visible = !show || !past;
       }
       spill.visible = part > 0.3;
       glow.visible = show ? past : !white;
-      // (not to be seen from the jungle; and it sinks away as the colour comes down from the town hall)
-      const down = show ? ease((show.colour - 6) / 9) : 0;
+      // (not to be seen from the jungle; and it sinks away as the colour comes to the last houses)
+      const down = show ? ease((13 - show.colour) / 7) : 0;
       behind.visible = (white || !!show) && fair.gate('doors') && down < 1;
       behind.position.y = -13 * down;
       shine.visible = swing > 0.3 && !white;

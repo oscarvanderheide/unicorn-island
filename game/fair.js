@@ -343,9 +343,11 @@ export function theFair(S) {
       const w = fair.white();
       for (const [a, b] of pairs) {
         // (`both`: at the surprise the colour walks down the street, and each of the two shows a part: fair-street.js reveal)
-        const part = fair.both?.has(a);
-        a.visible = part || !w;
-        b.visible = part || w;
+        const part = fair.both?.has(a),
+          // (and what stands on the street by itself turns with the houses beside it. The town hall, north of 9, waits for the strike)
+          blank = w && !(fair.coloured != null && a.position.z > 9 && a.position.z >= fair.coloured);
+        a.visible = part || !blank;
+        b.visible = part || blank;
       }
     },
     state: () => ({

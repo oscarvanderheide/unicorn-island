@@ -4,9 +4,9 @@
 //   houses       leaning, down both sides, two gates between them, and the town hall at the end: fair-street.js, fair-townhall.js
 //   stage door   at the end of the alley behind the east gate, set aslant
 //   to play with the gumball machine's crank, and the ball bath over in the garden: fair-play.js
-//   guests       a wobble while they are blank. At the surprise they turn round on their foot as the colour reaches them.
+//   guests       a wobble while they are blank. At the surprise they turn round on their foot, one after the other.
 //                Who they are and what each does in colour: fair-guests.js
-// The fairy's film asks for the wave: fair.parts.square.stage() in the dark, .turn() as the clock strikes, .come() and
+// The fairy's film asks for it: fair.parts.square.stage() in the dark, .turnOne() for each of them, .turn() as the clock strikes, .come() and
 // .push() as they all go to the girl with the parcels (fair-fairy.js, docs/islands/regenboog-surprise.md). Not asked for (a save opened after it), they simply stand there in colour.
 import { THREE, card, slab, blob, circlePts, paper, whiteEdge } from './kit.js';
 import { C as LIMB, P, piece } from './cut.js';
@@ -191,7 +191,7 @@ export function square(S, fair) {
     const f = S.figure('gast-' + name, bothSides(spec, 0));
     [f.x, f.z] = S.at([x, z]);
     f.face = face;
-    const q = { f, glad: glad.map(n => n + 1), far: Math.hypot(x - cx, z - cz), k: 0, wob: 0, joy: 0, shown: -1, peek: 0, face, home: S.at([x, z]), party: S.at([px + PARTY[name][0], pz + PARTY[name][1]]), way: null, wait: 0, lean: 0 };
+    const q = { f, glad: glad.map(n => n + 1), far: Math.hypot(x - cx, z - cz), k: 0, go: -1, wob: 0, joy: 0, shown: -1, peek: 0, face, home: S.at([x, z]), party: S.at([px + PARTY[name][0], pz + PARTY[name][1]]), way: null, wait: 0, lean: 0 };
     f.onTap = () => {
       if (q.k < 1) {
         // (stiff card on a strut: it rocks once, and holds its laugh)
@@ -380,9 +380,7 @@ export function square(S, fair) {
         const at = STAGE[GUESTS[i][0]];
         [q.f.x, q.f.z] = at ? S.at(at) : q.home;
         q.f.face = q.face;
-        // (the colour comes from the town hall, as fast as over the houses)
-        q.far = (q.f.z - S.at([0, SPOTS.hall[1]])[1]) * 0.77;
-        Object.assign(q, { way: null, there: false, joy: 0 });
+        Object.assign(q, { way: null, there: false, joy: 0, go: -1 });
       }
     },
     /** they all come to her. The two at the parcels are moved by the film (push) */
@@ -412,9 +410,18 @@ export function square(S, fair) {
     rope: houses.rope,
     clock: () => houses.hall.eyes()[0],
     peek: n => houses.hall.peek(n),
-    /** the light is on: round they turn */
+    /** round turns the next of them, the nearest to us first; gives back where, [x, y, z] in the world */
+    turnOne() {
+      const q = guests.filter(g => g.go < 0).sort((a, b) => b.f.z - a.f.z)[0];
+      if (!q) return null;
+      q.go = 0;
+      q.f.hopV = 2.4;
+      return [q.f.x, q.f.H, q.f.z];
+    },
+    /** the clock strikes: whoever has not turned yet does it now */
     turn() {
       wave = 0;
+      for (const q of guests) if (q.go < 0) q.go = 0;
       houses.hall.wake();
     },
     /** all of them glad, for so long */
@@ -464,7 +471,7 @@ export function square(S, fair) {
       // the guests: blank, or turning round, or in colour
       if (held && wave >= 0) {
         wave += dt;
-        if (wave > 3.6) held = false;
+        if (wave > 0.8) held = false;
       }
       if (lent && (white || !here || lent.at !== fair.at())) lend(false);
       acts.step(dt);
@@ -478,7 +485,8 @@ export function square(S, fair) {
           q.f.g.visible = false;
           continue;
         }
-        q.k = white || (held && wave < 0) ? 0 : held ? Math.max(0, Math.min(1, (wave - q.far * 0.18) / 0.5)) : 1;
+        if (held && q.go >= 0) q.go += dt;
+        q.k = held ? Math.max(0, Math.min(1, q.go / 0.5)) : white ? 0 : 1;
         const e = q.k;
         q.f.pose.rotation.y = e < 0.5 ? e * Math.PI : (e - 1) * Math.PI;
         // blank, and behind her back: it has turned a little her way. The moment she looks it stands as still as card
@@ -496,7 +504,7 @@ export function square(S, fair) {
         } else q.peek *= Math.exp(-dt * 3);
         q.f.pose.rotation.y += q.peek;
         q.joy = Math.max(0, q.joy - dt);
-        if (held && wave >= 0 && e >= 1 && !q.joy) q.joy = 2.5;
+        if (held && e >= 1 && !q.joy) q.joy = 2.5;
         const does = e >= 1 ? q.act.step(dt) : null;
         if (does !== null) q.f.pose.rotation.y += q.act.me.turn;
         show(q, e < 0.5 ? 0 : does !== null ? does + 1 : q.joy > 0 && !q.act.me.rest ? q.glad[Math.floor(q.joy / 0.34) % 2] : q.act.me.rest + 1);
