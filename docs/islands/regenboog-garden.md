@@ -134,8 +134,8 @@ in the cups before anybody rides. A tap on it is its own joke and no ride; in a 
 
 ![the boardwalk](regenboog-garden/boardwalk.jpg)
 
-`Edge2` in the draft, 18 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; an empty round look-out at the north end,
-one bench, and small lanterns on some of the rope's posts. No tall lamps: they stood before her, and before the cart that comes home behind the look-out. The pictures here are from before the west side was widened. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
+`Edge2` in the draft, 18 to the west of the numbers there (`R1w`). Planks over the water on posts, a low rope on the sea's side only, open at the jetty; a round look-out at the north end,
+one bench at the back of the look-out, straight along its rope and facing us (askew and half in the grass it was no bench at a glance), and small lanterns on some of the rope's posts. No tall lamps: they stood before her, and before the cart that comes home behind the look-out. The pictures here are from before the west side was widened. Along the rest of the shore stones and low green, and reeds round the jungle. No railing and no other posts.
 
 No telescope on it: that belongs to the treehouse. What comes in its place is something the game has nowhere yet.
 

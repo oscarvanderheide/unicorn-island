@@ -1,6 +1,6 @@
 // The boardwalk along the sea, on the garden's west side (docs/islands/regenboog-garden.md): planks over the water on posts, wide enough to run on, with a round
 // look-out at its north end. The jetty leaves it halfway (set-regenboog.js). Every plank runs on over the shore, so that there is no water between it and the garden.
-// On it a low rope on the sea's side, open at the jetty, one bench, and small lanterns on some of its posts. The look-out is empty: open floor. No other railing or posts.
+// On it a low rope on the sea's side, open at the jetty, one bench, and small lanterns on some of its posts. The look-out is open floor, but for the bench at its back. No other railing or posts.
 import { THREE, slab, card, blob, paper, whiteEdge, circlePts } from './kit.js';
 
 const SEA = -58.4,
@@ -126,18 +126,23 @@ export function boardwalk(S, fair, sand) {
       const a = ((165 + i * 42) * Math.PI) / 180;
       return [OUT[0] + Math.cos(a) * 1.82, OUT[1] + Math.sin(a) * 1.73];
     }),
-    LIT = [round[0], round[2], round[4], north[1], north[3], south[0], south[2]];
+    LIT = [round[0], round[4], north[1], north[3], south[0], south[2]];
   rope(round);
 
-  // the bench, turned to the sea
+  // the bench: at the back of the look-out, straight along its rope, so that one sees at once what it is, and from it the whole boardwalk and the sea
   {
-    const q = place(things, -55.75, 15.2, -0.9);
-    for (const x of [-0.6, 0.6]) put(q, box(-0.05, 0, 0.05, 0.34), PLUM, { x, t: 0.36 });
-    solid(q, new THREE.BoxGeometry(1.5, 0.07, 0.42), BLUE).position.y = 0.37;
-    for (const y of [0.5, 0.69]) put(q, box(-0.75, 0, 0.75, 0.13), BLUE, { y, z: -0.2 });
+    const q = place(things, OUT[0], OUT[1] - 1.12);
+    for (const x of [-0.62, 0.62]) {
+      // (a leg before, and one behind that goes on up: it holds the back)
+      put(q, box(-0.05, 0, 0.05, 0.36), PLUM, { x, z: 0.15, t: 0.08 });
+      put(q, box(-0.05, 0, 0.05, 0.88), PLUM, { x, z: -0.2, t: 0.08 });
+      // (an arm to lean on)
+      put(q, box(-0.04, 0.36, 0.04, 0.56), PLUM, { x, z: 0.15, t: 0.07 });
+      solid(q, new THREE.BoxGeometry(0.11, 0.05, 0.44), CREAM).position.set(x, 0.58, -0.02);
+    }
+    for (const z of [-0.09, 0.1]) solid(q, new THREE.BoxGeometry(1.5, 0.06, 0.17), BLUE).position.set(0, 0.38, z);
+    for (const y of [0.5, 0.7]) put(q, box(-0.75, 0, 0.75, 0.15), BLUE, { y, z: -0.13 });
   }
-  // (nobody stands in its back)
-  for (const k of [-0.5, 0, 0.5]) S.solid({ x: -55.75 + Math.cos(0.9) * k + 0.1, z: 15.2 + Math.sin(0.9) * k, r: 0.3 });
   // small lanterns on some of the rope's posts: low, so that none ever stands before her, or before the cart that comes home behind the look-out
   const GLOW = paper('#ffe3a0', { extra: { emissive: '#ffc050', emissiveIntensity: 0.95 } });
   for (const [x, z] of LIT) {
