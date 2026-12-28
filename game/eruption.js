@@ -357,7 +357,7 @@ export function eruption(S, ferry, over) {
         z: z + (fly ? between(0, -2.9, part(t, T.pop + 1, T.boat)) : 0),
         a: a + (fly ? (t - T.pop) * 0.9 : 0),
         up: fly ? by - WATER_Y : Math.max(0, hump - 0.1),
-        roll: fly ? (bk < 0 ? (t - T.pop) * 1.2 : 2.6 + bk * 2.4) : -0.07 * ease((t - T.bump - 0.4) / 0.4),
+        rock: fly ? (bk < 0 ? (t - T.pop) * 1.2 : 2.6 + bk * 2.4) : -0.07 * ease((t - T.bump - 0.4) / 0.4),
         gone: bk >= 1,
         pull: 0,
         free: true,
